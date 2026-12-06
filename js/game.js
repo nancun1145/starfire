@@ -17,107 +17,556 @@
         biomass: { id: 'biomass', name: '生物质', sub: '血肉组织', color: '#3f6212', stroke: '#65a30d', bar: 'bg-lime-700',   baseCap: 180 }
       };
 
+      function getResourceSub(resId, evo) {
+        const base = RESOURCES[resId] ? RESOURCES[resId].sub : '';
+        if (!evo || evo.rank < 4) return base;
+        if (resId === 'biomass') {
+          if (evo.kingdom === 'plant') return '枝叶组织';
+          if (evo.kingdom === 'fungi') return '菌丝实体';
+          return '血肉组织';
+        }
+        if (resId === 'atp') {
+          if (evo.kingdom === 'plant') return '光合能量';
+          if (evo.kingdom === 'fungi') return '代谢能量';
+          return '身体能量';
+        }
+        if (resId === 'protein') {
+          if (evo.kingdom === 'plant') return '植物蛋白';
+          if (evo.kingdom === 'fungi') return '分解酶蛋白';
+          return '身体材料';
+        }
+        return base;
+      }
+
+      /* =====================================================================
+       * 3-TIER MULTI-REALM STRUCTURES（分阶段身体构造）
+       * Tier 1: 单细胞构造（cell）
+       * Tier 2: 多细胞早期躯体（animal_early / plant_early / fungi_early），从 0 起步
+       * Tier 3: 进阶躯体（animal_land / animal_sea / plant_adv / fungi_adv），从 0 起步
+       * 前代已建构造自动固化为「底层基础」，其产出、上限、基因点与防卫等级永久保留。
+       * ===================================================================== */
+      const STRUCTURE_REALM_TITLES = {
+        cell:         { title: '细胞构造',     hint: '点击升级，打造单细胞基础' },
+        animal_early: { title: '多细胞早期躯体', hint: '进入多细胞时代！旧细胞构造已固化，从头搭建动物躯体' },
+        plant_early:  { title: '藻植早期构造',  hint: '进入多细胞藻植时代！旧细胞构造已固化，从头生长植物组织' },
+        fungi_early:  { title: '菌丝网络构造',  hint: '进入菌丝时代！旧细胞构造已固化，从头织就分解菌网' },
+        animal_land:  { title: '陆地进阶躯体',  hint: '踏上陆地新纪元！前代结构已固化，从头塑造陆生体格' },
+        animal_sea:   { title: '海洋进阶躯体',  hint: '称霸海洋新纪元！前代结构已固化，从头强化水栖机能' },
+        plant_adv:    { title: '进阶植物构造',  hint: '步入高阶植物时代！前代组织已固化，打造维管与感知网' },
+        fungi_adv:    { title: '进阶真菌构造',  hint: '步入林下真菌时代！前代菌丝已固化，筑起巨型分解网' }
+      };
+
       const STRUCTURES = [
+        // -------------------- Tier 1 · 细胞构造 --------------------
         {
-          id: 'membrane',
-          name: '细胞膜',
-          tag: '上限',
+          id: 'membrane', eraTier: 1, realm: 'cell',
+          name: '细胞膜', short: '膜', tag: '上限',
           unlockHint: '初始可用',
           desc: '把细胞包起来，能装更多遗传物质。',
-          baseCost: { rna: 14 },
-          scale: 1.24,
+          baseCost: { rna: 14 }, scale: 1.24,
+          caps: { rna: 75, dna: 40 },
           effectDesc: 'RNA 上限 +75 · DNA 上限 +40',
           unlocked: () => true
         },
         {
-          id: 'organelle',
-          name: '细胞器',
-          tag: '产出',
+          id: 'organelle', eraTier: 1, realm: 'cell',
+          name: '细胞器', short: '细胞器', tag: '产出',
           unlockHint: '需：细胞膜 1 级 或 研究「形成细胞」',
           desc: '在海水里自动吸收养分，持续产出 RNA。',
-          baseCost: { rna: 24, dna: 5 },
-          scale: 1.25,
+          baseCost: { rna: 24, dna: 5 }, scale: 1.25,
+          rates: { rna: 0.95 },
           effectDesc: 'RNA +0.95 / 秒',
-          unlocked: (s) => s.structures.membrane >= 1 || !!s.techs.lipid_vesicle
+          unlocked: (s) => (s.structures.membrane || 0) >= 1 || !!s.techs.lipid_vesicle
         },
         {
-          id: 'ribosome',
-          name: '核糖体',
-          tag: '蛋白',
+          id: 'ribosome', eraTier: 1, realm: 'cell',
+          name: '核糖体', short: '核糖体', tag: '蛋白',
           unlockHint: '需研究：「合成蛋白质」',
           desc: '组装蛋白质的小车间，每个还给 1 个基因点。',
-          baseCost: { rna: 60, dna: 18 },
-          scale: 1.26,
-          effectDesc: '蛋白质 +0.60 / 秒 · 基因点 +1',
+          baseCost: { rna: 60, dna: 18 }, scale: 1.26,
+          rates: { protein: 0.60 }, caps: { protein: 48 }, genePts: 1,
+          effectDesc: '蛋白质 +0.60 / 秒 · 蛋白上限 +48 · 基因点 +1',
           unlocked: (s) => !!s.techs.rna_translation
         },
         {
-          id: 'nucleus',
-          name: '细胞核',
-          tag: '基因',
+          id: 'nucleus', eraTier: 1, realm: 'cell',
+          name: '细胞核', short: '细胞核', tag: '基因',
           unlockHint: '需研究：「DNA 复制」与「合成蛋白质」',
           desc: '专门保存并复制 DNA，每个也给 1 个基因点。',
-          baseCost: { rna: 95, dna: 32, protein: 24 },
-          scale: 1.27,
+          baseCost: { rna: 95, dna: 32, protein: 24 }, scale: 1.27,
+          rates: { dna: 0.68 }, caps: { dna: 65 }, genePts: 1,
           effectDesc: 'DNA +0.68 / 秒 · 上限 +65 · 基因点 +1',
           unlocked: (s) => !!s.techs.nucleic_replication && !!s.techs.rna_translation
         },
         {
-          id: 'lysosome',
-          name: '溶酶体',
-          tag: '杀毒',
+          id: 'lysosome', eraTier: 1, realm: 'cell',
+          name: '溶酶体', short: '溶酶体', tag: '杀毒',
           unlockHint: '需研究：「免疫防御」',
           desc: '自动消灭来偷资源的病毒，拆解成额外 RNA 和 DNA。',
-          baseCost: { dna: 48, protein: 38 },
-          scale: 1.30,
+          baseCost: { dna: 48, protein: 38 }, scale: 1.30,
+          defenseLv: 1, lootPct: 0.25,
           effectDesc: '自动杀病毒 · 掉落奖励 +25%/级',
           unlocked: (s) => !!s.techs.innate_immunity
         },
         {
-          id: 'flagellum',
-          name: '鞭毛',
-          tag: '游动',
+          id: 'flagellum', eraTier: 1, realm: 'cell',
+          name: '鞭毛', short: '鞭毛', tag: '游动',
           unlockHint: '需研究：「摆尾游动」',
           desc: '长出尾巴主动找吃的，加快所有产出与点击采集。',
-          baseCost: { dna: 58, protein: 46 },
-          scale: 1.29,
+          baseCost: { dna: 58, protein: 46 }, scale: 1.29,
+          globalPct: 0.08, clickPct: 0.20,
           effectDesc: '总产出 +8% · 点击采集 +20%',
           unlocked: (s) => !!s.techs.motility
         },
         {
-          id: 'mitochondria',
-          name: '线粒体',
-          tag: '供能',
+          id: 'mitochondria', eraTier: 1, realm: 'cell',
+          name: '线粒体', short: '线粒体', tag: '供能',
           unlockHint: '需研究：「有氧呼吸」',
           desc: '细胞的发电厂，用氧气高效生产 ATP 能量。',
-          baseCost: { dna: 95, protein: 78 },
-          scale: 1.28,
+          baseCost: { dna: 95, protein: 78 }, scale: 1.28,
+          rates: { atp: 1.15 }, caps: { atp: 85 },
           effectDesc: 'ATP +1.15 / 秒 · ATP 上限 +85',
           unlocked: (s) => !!s.techs.aerobic_respiration
         },
+
+        // -------------------- Tier 2 · 多细胞动物早期躯体 --------------------
         {
-          id: 'colony',
-          name: '多细胞群',
-          tag: '体型',
-          unlockHint: '需研究：多细胞（动物 / 藻类 / 菌丝）',
-          desc: '很多细胞连成一体，开始长出生物质。',
-          baseCost: { dna: 145, protein: 115, atp: 90 },
-          scale: 1.30,
-          effectDesc: '生物质 +0.95 / 秒 · 蛋白上限 +60',
-          unlocked: (s) => evoFlagIn(s, 'multicell')
+          id: 'ani_body', eraTier: 2, realm: 'animal_early',
+          name: '体壁与肌纤维', short: '肌纤维', tag: '体型',
+          unlockHint: '进入多细胞动物解锁',
+          desc: '细胞排成结实的体壁与肌纤维，开始长出真正的动物躯体。',
+          baseCost: { dna: 130, protein: 115, atp: 85 }, scale: 1.25,
+          rates: { biomass: 1.1 }, caps: { protein: 80, biomass: 80 },
+          effectDesc: '生物质 +1.1/秒 · 蛋白与生物质上限 +80',
+          unlocked: (s) => evoFlagIn(s, 'multicell') && getKingdom(s) === 'animal'
         },
         {
-          id: 'neural',
-          name: '神经节',
-          tag: '脑力',
-          unlockHint: '需完成多细胞后的首个分岔',
-          desc: '长出感知与信号传导网络，大幅加快整体发育。',
-          baseCost: { dna: 220, atp: 175, biomass: 115 },
-          scale: 1.32,
-          effectDesc: '总产出 +14% · 生物质上限 +90',
-          unlocked: (s) => evoFlagIn(s, 'neural')
+          id: 'ani_gut', eraTier: 2, realm: 'animal_early',
+          name: '消化腔', short: '消化腔', tag: '消化',
+          unlockHint: '进入多细胞动物解锁',
+          desc: '体内围出专门消化食物的空腔，吸收养分比单细胞快得多。',
+          baseCost: { dna: 140, protein: 120 }, scale: 1.24,
+          rates: { rna: 2.2, protein: 1.4 }, caps: { rna: 120 },
+          effectDesc: 'RNA +2.2/秒 · 蛋白 +1.4/秒 · RNA 上限 +120',
+          unlocked: (s) => evoFlagIn(s, 'multicell') && getKingdom(s) === 'animal'
+        },
+        {
+          id: 'ani_gill', eraTier: 2, realm: 'animal_early',
+          name: '鳃与循环', short: '鳃循环', tag: '供能',
+          unlockHint: '进入多细胞动物解锁',
+          desc: '体表长出换气鳃丝与体液循环，把海水氧气送进每层组织。',
+          baseCost: { dna: 155, protein: 130, biomass: 45 }, scale: 1.25,
+          rates: { atp: 2.0 }, caps: { atp: 130 },
+          effectDesc: 'ATP +2.0/秒 · ATP 上限 +130',
+          unlocked: (s) => evoFlagIn(s, 'multicell') && getKingdom(s) === 'animal'
+        },
+        {
+          id: 'ani_fin', eraTier: 2, realm: 'animal_early',
+          name: '鳍足与运动', short: '鳍足', tag: '游动',
+          unlockHint: '进入多细胞动物解锁',
+          desc: '长出划水的鳍叶与附肢主动追食，全面取代单细胞鞭毛。',
+          baseCost: { dna: 165, protein: 140, atp: 110 }, scale: 1.26,
+          globalPct: 0.09, clickPct: 0.22,
+          effectDesc: '总产出 +9% · 点击采集 +22%',
+          unlocked: (s) => evoFlagIn(s, 'multicell') && getKingdom(s) === 'animal'
+        },
+        {
+          id: 'ani_defense', eraTier: 2, realm: 'animal_early',
+          name: '棘刺与自卫器官', short: '棘刺', tag: '捕猎防卫',
+          unlockHint: '进入多细胞动物解锁',
+          desc: '体表长出护体棘刺与毒囊，自动反击海生天敌并协助追捕猎物。',
+          baseCost: { protein: 150, atp: 120, biomass: 60 }, scale: 1.27,
+          defenseLv: 1, lootPct: 0.25,
+          effectDesc: '自动防卫捕猎 · 掉落奖励 +25%/级',
+          unlocked: (s) => evoFlagIn(s, 'multicell') && getKingdom(s) === 'animal'
+        },
+        {
+          id: 'ani_ganglion', eraTier: 2, realm: 'animal_early',
+          name: '原始神经节', short: '神经节', tag: '神经',
+          unlockHint: '进入多细胞动物解锁',
+          desc: '神经细胞聚成团块，感知水流与猎物动向，统筹躯体发育。',
+          baseCost: { dna: 210, atp: 170, biomass: 110 }, scale: 1.28,
+          rates: { dna: 1.4 }, caps: { dna: 110 }, genePts: 1, globalPct: 0.10,
+          effectDesc: 'DNA +1.4/秒 · DNA 上限 +110 · 基因点 +1 · 总产出 +10%',
+          unlocked: (s) => evoFlagIn(s, 'multicell') && getKingdom(s) === 'animal'
+        },
+
+        // -------------------- Tier 2 · 多细胞藻植早期构造 --------------------
+        {
+          id: 'plt_wall', eraTier: 2, realm: 'plant_early',
+          name: '纤维素细胞壁', short: '细胞壁', tag: '上限',
+          unlockHint: '进入多细胞藻类解锁',
+          desc: '给植物细胞套上坚韧纤维素外墙，大幅撑开全资源储量。',
+          baseCost: { dna: 125, protein: 110, atp: 80 }, scale: 1.25,
+          capAllPct: 0.10, caps: { biomass: 90 },
+          effectDesc: '全资源上限 +10% · 生物质上限 +90',
+          unlocked: (s) => evoFlagIn(s, 'multicell') && getKingdom(s) === 'plant'
+        },
+        {
+          id: 'plt_plastid', eraTier: 2, realm: 'plant_early',
+          name: '密布叶绿体层', short: '叶绿体层', tag: '光合',
+          unlockHint: '进入多细胞藻类解锁',
+          desc: '把叶片面向阳光摊开，源源不断把阳光化成能量与遗传原料。',
+          baseCost: { dna: 135, protein: 115 }, scale: 1.24,
+          rates: { rna: 2.4, atp: 1.9 },
+          effectDesc: 'RNA +2.4/秒 · ATP +1.9/秒',
+          unlocked: (s) => evoFlagIn(s, 'multicell') && getKingdom(s) === 'plant'
+        },
+        {
+          id: 'plt_holdfast', eraTier: 2, realm: 'plant_early',
+          name: '固着器与根须', short: '固着根', tag: '扎根',
+          unlockHint: '进入多细胞藻类解锁',
+          desc: '紧紧抓住岩石与湿泥吸收矿质，提高蛋白合成与手动采集。',
+          baseCost: { dna: 150, atp: 110 }, scale: 1.25,
+          rates: { protein: 1.4 }, clickPct: 0.22, caps: { protein: 90 },
+          effectDesc: '蛋白 +1.4/秒 · 点击采集 +22% · 蛋白上限 +90',
+          unlocked: (s) => evoFlagIn(s, 'multicell') && getKingdom(s) === 'plant'
+        },
+        {
+          id: 'plt_toxin', eraTier: 2, realm: 'plant_early',
+          name: '苦碱与棘刺', short: '苦碱刺', tag: '防啃抗虫',
+          unlockHint: '进入多细胞藻类解锁',
+          desc: '叶片里存满苦味物质和细刺，自动赶走啃食海胆与害虫。',
+          baseCost: { protein: 145, atp: 115, biomass: 50 }, scale: 1.27,
+          defenseLv: 1, lootPct: 0.25,
+          effectDesc: '自动防啃抗虫 · 掉落/吸收 +25%/级',
+          unlocked: (s) => evoFlagIn(s, 'multicell') && getKingdom(s) === 'plant'
+        },
+        {
+          id: 'plt_meristem', eraTier: 2, realm: 'plant_early',
+          name: '分生组织', short: '分生组织', tag: '生长',
+          unlockHint: '进入多细胞藻类解锁',
+          desc: '茎尖与叶基不断分裂出新细胞，持续长出嫩枝与稳定基因。',
+          baseCost: { dna: 175, protein: 135, atp: 120 }, scale: 1.26,
+          rates: { biomass: 1.2, dna: 1.3 }, caps: { dna: 100 }, genePts: 1,
+          effectDesc: '生物质 +1.2/秒 · DNA +1.3/秒 · DNA 上限 +100 · 基因点 +1',
+          unlocked: (s) => evoFlagIn(s, 'multicell') && getKingdom(s) === 'plant'
+        },
+
+        // -------------------- Tier 2 · 真菌菌丝网络构造 --------------------
+        {
+          id: 'fng_chitin', eraTier: 2, realm: 'fungi_early',
+          name: '几丁质菌壁', short: '几丁质壁', tag: '护壁',
+          unlockHint: '进入菌丝阶段解锁',
+          desc: '厚实耐酸的几丁质外壳，扩大全资源容量并抵御外来菌群窃取。',
+          baseCost: { dna: 125, protein: 115, atp: 80 }, scale: 1.25,
+          capAllPct: 0.10, drainMult: 0.85,
+          effectDesc: '全资源上限 +10% · 天敌偷取再减 15%',
+          unlocked: (s) => evoFlagIn(s, 'multicell') && getKingdom(s) === 'fungi'
+        },
+        {
+          id: 'fng_enzyme', eraTier: 2, realm: 'fungi_early',
+          name: '胞外分解酶', short: '分解酶', tag: '分解',
+          unlockHint: '进入菌丝阶段解锁',
+          desc: '往泥土与倒木分泌强力消化酶，分解枯木残骸收获大增。',
+          baseCost: { dna: 135, protein: 115 }, scale: 1.24,
+          rates: { rna: 2.3, protein: 1.5 }, decompLootPct: 0.25,
+          effectDesc: 'RNA +2.3/秒 · 蛋白 +1.5/秒 · 枯木分解 +25%/级',
+          unlocked: (s) => evoFlagIn(s, 'multicell') && getKingdom(s) === 'fungi'
+        },
+        {
+          id: 'fng_hypha', eraTier: 2, realm: 'fungi_early',
+          name: '蔓延菌丝束', short: '菌丝束', tag: '蔓延',
+          unlockHint: '进入菌丝阶段解锁',
+          desc: '成束的菌丝往四面八方钻进湿土，加快全部产出与手动分解。',
+          baseCost: { dna: 150, protein: 125, atp: 95 }, scale: 1.26,
+          rates: { biomass: 1.2 }, globalPct: 0.09, clickPct: 0.22,
+          effectDesc: '生物质 +1.2/秒 · 总产出 +9% · 点击 +22%',
+          unlocked: (s) => evoFlagIn(s, 'multicell') && getKingdom(s) === 'fungi'
+        },
+        {
+          id: 'fng_antibio', eraTier: 2, realm: 'fungi_early',
+          name: '抗菌素腺', short: '抗菌腺', tag: '抗菌防卫',
+          unlockHint: '进入菌丝阶段解锁',
+          desc: '自动分泌抗菌素驱逐竞争霉菌与食菌虫，并回收额外养分。',
+          baseCost: { protein: 150, atp: 115, biomass: 55 }, scale: 1.27,
+          defenseLv: 1, lootPct: 0.25,
+          effectDesc: '自动抗菌驱虫 · 奖励 +25%/级',
+          unlocked: (s) => evoFlagIn(s, 'multicell') && getKingdom(s) === 'fungi'
+        },
+        {
+          id: 'fng_spore', eraTier: 2, realm: 'fungi_early',
+          name: '孢子基因库', short: '孢子库', tag: '孢子',
+          unlockHint: '进入菌丝阶段解锁',
+          desc: '把适应环境的基因打包成无数孢子，提供基因点与充沛能量。',
+          baseCost: { dna: 185, protein: 140, biomass: 75 }, scale: 1.27,
+          rates: { dna: 1.4, atp: 1.8 }, caps: { dna: 110, atp: 110 }, genePts: 1,
+          effectDesc: 'DNA +1.4/秒 · ATP +1.8/秒 · DNA/ATP 上限 +110 · 基因点 +1',
+          unlocked: (s) => evoFlagIn(s, 'multicell') && getKingdom(s) === 'fungi'
+        },
+
+        // -------------------- Tier 3 · 陆地动物进阶躯体 --------------------
+        {
+          id: 'land_skeleton', eraTier: 3, realm: 'animal_land',
+          name: '骨骼 / 几丁质外甲', short: '骨骼甲', tag: '体格',
+          unlockHint: '动物登陆后解锁',
+          desc: '撑起摆脱浮力后的沉重躯体，让陆地生命长得更大更结实。',
+          baseCost: { protein: 340, atp: 290, biomass: 260 }, scale: 1.26,
+          rates: { biomass: 3.2 }, caps: { protein: 240, biomass: 240 },
+          effectDesc: '生物质 +3.2/秒 · 蛋白与生物质上限 +240',
+          unlocked: (s) => getActiveStructureTier(s).realm === 'animal_land'
+        },
+        {
+          id: 'land_lung', eraTier: 3, realm: 'animal_land',
+          name: '肺与气管系统', short: '肺气管', tag: '呼吸',
+          unlockHint: '动物登陆后解锁',
+          desc: '直接呼吸富含氧气的陆地空气，爆发远超水中的高能代谢。',
+          baseCost: { dna: 360, protein: 320, biomass: 280 }, scale: 1.26,
+          rates: { atp: 4.8 }, caps: { atp: 260 },
+          effectDesc: 'ATP +4.8/秒 · ATP 上限 +260',
+          unlocked: (s) => getActiveStructureTier(s).realm === 'animal_land'
+        },
+        {
+          id: 'land_limb', eraTier: 3, realm: 'animal_land',
+          name: '强健四肢 / 翅翼', short: '四肢', tag: '行动',
+          unlockHint: '动物登陆后解锁',
+          desc: '奔跑、攀爬或振翅翱翔，大范围觅食大幅拉高全部产出。',
+          baseCost: { dna: 390, atp: 350, biomass: 310 }, scale: 1.27,
+          globalPct: 0.12, clickPct: 0.28, rates: { rna: 4.5 },
+          effectDesc: '总产出 +12% · 点击 +28% · RNA +4.5/秒',
+          unlocked: (s) => getActiveStructureTier(s).realm === 'animal_land'
+        },
+        {
+          id: 'land_hunt', eraTier: 3, realm: 'animal_land',
+          name: '利爪与感官捕猎', short: '利爪', tag: '捕猎防卫',
+          unlockHint: '动物登陆后解锁',
+          desc: '敏锐嗅觉视力配合尖牙利爪，自动协助狩猎并威慑陆地天敌。',
+          baseCost: { protein: 420, atp: 380, biomass: 340 }, scale: 1.28,
+          defenseLv: 1, lootPct: 0.30, rates: { protein: 3.4 },
+          effectDesc: '自动捕猎防卫 +1 · 掉落 +30%/级 · 蛋白 +3.4/秒',
+          unlocked: (s) => getActiveStructureTier(s).realm === 'animal_land'
+        },
+        {
+          id: 'land_cortex', eraTier: 3, realm: 'animal_land',
+          name: '大脑皮层与协作', short: '大脑', tag: '智慧',
+          unlockHint: '动物登陆后解锁',
+          desc: '发达的大脑皮层带来记忆、学习与群体配合，直指智慧觉醒。',
+          baseCost: { dna: 540, atp: 480, biomass: 420 }, scale: 1.30,
+          rates: { dna: 3.6 }, caps: { dna: 240 }, genePts: 2, globalPct: 0.15,
+          effectDesc: 'DNA +3.6/秒 · DNA 上限 +240 · 基因点 +2 · 总产出 +15%',
+          unlocked: (s) => getActiveStructureTier(s).realm === 'animal_land'
+        },
+
+        // -------------------- Tier 3 · 海洋动物进阶躯体 --------------------
+        {
+          id: 'sea_heart', eraTier: 3, realm: 'animal_sea',
+          name: '高压循环系统', short: '高压循环', tag: '供能',
+          unlockHint: '海洋动物进阶后解锁',
+          desc: '强力心脏与闭管循环，在深水高压下依然保持澎湃动力。',
+          baseCost: { dna: 350, protein: 320, biomass: 270 }, scale: 1.26,
+          rates: { atp: 4.8 }, caps: { atp: 260, rna: 260 },
+          effectDesc: 'ATP +4.8/秒 · ATP 与 RNA 上限 +260',
+          unlocked: (s) => getActiveStructureTier(s).realm === 'animal_sea'
+        },
+        {
+          id: 'sea_mantle', eraTier: 3, realm: 'animal_sea',
+          name: '喷水推进 / 尾鳍', short: '尾鳍', tag: '游速',
+          unlockHint: '海洋动物进阶后解锁',
+          desc: '像箭一样在礁海与远洋穿梭，极大提升觅食速度与总产出。',
+          baseCost: { dna: 380, atp: 340, biomass: 300 }, scale: 1.27,
+          globalPct: 0.12, clickPct: 0.28, rates: { rna: 4.5 },
+          effectDesc: '总产出 +12% · 点击 +28% · RNA +4.5/秒',
+          unlocked: (s) => getActiveStructureTier(s).realm === 'animal_sea'
+        },
+        {
+          id: 'sea_tentacle', eraTier: 3, realm: 'animal_sea',
+          name: '灵巧腕足 / 螯钳', short: '腕足', tag: '捕猎',
+          unlockHint: '海洋动物进阶后解锁',
+          desc: '既能精准撬开贝壳与捕鱼，又能搬石头修筑海底石穴。',
+          baseCost: { protein: 410, atp: 370, biomass: 330 }, scale: 1.28,
+          rates: { protein: 3.5, biomass: 3.2 }, lootPct: 0.30,
+          effectDesc: '蛋白 +3.5/秒 · 生物质 +3.2/秒 · 捕猎掉落 +30%/级',
+          unlocked: (s) => getActiveStructureTier(s).realm === 'animal_sea'
+        },
+        {
+          id: 'sea_sonar', eraTier: 3, realm: 'animal_sea',
+          name: '变色发光 / 感知网', short: '感知网', tag: '智识防卫',
+          unlockHint: '海洋动物进阶后解锁',
+          desc: '靠发光、声呐与皮肤变色交流预警，自动索敌反击并催生海洋智慧。',
+          baseCost: { dna: 520, atp: 460, biomass: 400 }, scale: 1.30,
+          rates: { dna: 3.6 }, caps: { dna: 240 }, genePts: 2, defenseLv: 1, globalPct: 0.15,
+          effectDesc: 'DNA +3.6/秒 · DNA 上限 +240 · 基因点 +2 · 自动反击 +1 · 总产出 +15%',
+          unlocked: (s) => getActiveStructureTier(s).realm === 'animal_sea'
+        },
+
+        // -------------------- Tier 3 · 进阶植物构造 --------------------
+        {
+          id: 'plt_vascular', eraTier: 3, realm: 'plant_adv',
+          name: '维管输导束', short: '维管束', tag: '输导',
+          unlockHint: '植物进阶后解锁',
+          desc: '纵贯根茎叶的高速输水与养分管道，撑起庞大的植物躯体。',
+          baseCost: { dna: 340, protein: 310, biomass: 260 }, scale: 1.26,
+          rates: { atp: 4.6, protein: 3.2 }, capAllPct: 0.12,
+          effectDesc: 'ATP +4.6/秒 · 蛋白 +3.2/秒 · 全上限 +12%',
+          unlocked: (s) => getActiveStructureTier(s).realm === 'plant_adv'
+        },
+        {
+          id: 'plt_canopy', eraTier: 3, realm: 'plant_adv',
+          name: '冠层枝叶', short: '冠层', tag: '光合',
+          unlockHint: '植物进阶后解锁',
+          desc: '高高舒展的枝叶冠层抢占整片阳光，持续堆积茂密枝叶。',
+          baseCost: { dna: 380, atp: 340, biomass: 290 }, scale: 1.27,
+          rates: { rna: 4.8, biomass: 3.4 }, clickPct: 0.28,
+          effectDesc: 'RNA +4.8/秒 · 生物质 +3.4/秒 · 点击 +28%',
+          unlocked: (s) => getActiveStructureTier(s).realm === 'plant_adv'
+        },
+        {
+          id: 'plt_defense', eraTier: 3, realm: 'plant_adv',
+          name: '树皮硬甲 / 防虫毒腺', short: '护甲', tag: '防啃抗虫',
+          unlockHint: '植物进阶后解锁',
+          desc: '厚实木质树皮配防虫树脂，自动驱赶啃叶虫群并协助吸收肥力。',
+          baseCost: { protein: 410, atp: 370, biomass: 330 }, scale: 1.28,
+          defenseLv: 1, lootPct: 0.30,
+          effectDesc: '自动防啃/捕虫 +1 · 奖励 +30%/级',
+          unlocked: (s) => getActiveStructureTier(s).realm === 'plant_adv'
+        },
+        {
+          id: 'plt_network', eraTier: 3, realm: 'plant_adv',
+          name: '根际共生与电信号网', short: '电信号网', tag: '感知',
+          unlockHint: '植物进阶后解锁',
+          desc: '根系在地底彼此相连，以化学与动作电位传讯，孕育植物智慧。',
+          baseCost: { dna: 520, atp: 460, biomass: 400 }, scale: 1.30,
+          rates: { dna: 3.6 }, caps: { dna: 240 }, genePts: 2, globalPct: 0.15,
+          effectDesc: 'DNA +3.6/秒 · DNA 上限 +240 · 基因点 +2 · 总产出 +15%',
+          unlocked: (s) => getActiveStructureTier(s).realm === 'plant_adv'
+        },
+
+        // -------------------- Tier 3 · 进阶真菌构造 --------------------
+        {
+          id: 'fng_digester', eraTier: 3, realm: 'fungi_adv',
+          name: '强效木质素分解', short: '木质分解', tag: '分解',
+          unlockHint: '真菌进阶后解锁',
+          desc: '分泌罕见的木质素分解酶，连最硬的古树倒木也能彻底化成养分。',
+          baseCost: { dna: 340, protein: 310, biomass: 260 }, scale: 1.26,
+          rates: { rna: 4.8, protein: 3.6, atp: 4.2 }, decompLootPct: 0.35,
+          effectDesc: 'RNA +4.8 · 蛋白 +3.6 · ATP +4.2/秒 · 枯木分解 +35%/级',
+          unlocked: (s) => getActiveStructureTier(s).realm === 'fungi_adv'
+        },
+        {
+          id: 'fng_fruiting', eraTier: 3, realm: 'fungi_adv',
+          name: '子实体群', short: '子实体', tag: '体型',
+          unlockHint: '真菌进阶后解锁',
+          desc: '雨后成片涌出的巨型菌盖与子实体群，快速扩充菌体储量。',
+          baseCost: { dna: 380, atp: 340, biomass: 290 }, scale: 1.27,
+          rates: { biomass: 3.4 }, caps: { biomass: 260, protein: 260 },
+          effectDesc: '生物质 +3.4/秒 · 生物质与蛋白上限 +260',
+          unlocked: (s) => getActiveStructureTier(s).realm === 'fungi_adv'
+        },
+        {
+          id: 'fng_shield', eraTier: 3, realm: 'fungi_adv',
+          name: '化学护域', short: '化学护域', tag: '抗菌防卫',
+          unlockHint: '真菌进阶后解锁',
+          desc: '在整片领地布下精准抗菌化学屏障，自动压制竞争霉菌与食菌虫。',
+          baseCost: { protein: 410, atp: 370, biomass: 330 }, scale: 1.28,
+          defenseLv: 1, lootPct: 0.30,
+          effectDesc: '自动抗菌驱虫 +1 · 奖励 +30%/级',
+          unlocked: (s) => getActiveStructureTier(s).realm === 'fungi_adv'
+        },
+        {
+          id: 'fng_woodwide', eraTier: 3, realm: 'fungi_adv',
+          name: '地下通信菌网', short: '地下菌网', tag: '菌网',
+          unlockHint: '真菌进阶后解锁',
+          desc: '连接整座森林的地下菌丝互联网，靠脉冲传递养分与林地信息。',
+          baseCost: { dna: 530, atp: 470, biomass: 410 }, scale: 1.30,
+          rates: { dna: 3.8 }, caps: { dna: 250 }, genePts: 2, globalPct: 0.15,
+          effectDesc: 'DNA +3.8/秒 · DNA 上限 +250 · 基因点 +2 · 总产出 +15%',
+          unlocked: (s) => getActiveStructureTier(s).realm === 'fungi_adv'
         }
       ];
+
+      const STRUCT_BY_ID = {};
+      STRUCTURES.forEach((d) => { STRUCT_BY_ID[d.id] = d; });
+
+      function isFlytrapRoute(s = state, evo = null) {
+        if (s && s.techs && (s.techs.plant_carnivorous || s.techs.leaf_dionaean)) return true;
+        return !!(evo && evo.speciesId === 'dionaean');
+      }
+
+      // 当前所处的构造大阶（1 = 单细胞 / 2 = 多细胞早期 / 3 = 陆地或海洋/高阶专精）
+      function getActiveStructureTier(s = state, evoArg = null) {
+        if (!evoFlagIn(s, 'multicell')) {
+          return { tier: 1, realm: 'cell', ...STRUCTURE_REALM_TITLES.cell };
+        }
+        const k = getKingdom(s) || (evoArg && evoArg.kingdom) || 'animal';
+        const t = (s && s.techs) || {};
+        if (k === 'plant') {
+          if (t.plant_vascular || t.kelp_forest) {
+            return { tier: 3, realm: 'plant_adv', ...STRUCTURE_REALM_TITLES.plant_adv };
+          }
+          return { tier: 2, realm: 'plant_early', ...STRUCTURE_REALM_TITLES.plant_early };
+        }
+        if (k === 'fungi') {
+          if (t.fungi_prototaxites || t.fungi_woodrot || t.lichen_rock || t.lichen_extreme) {
+            return { tier: 3, realm: 'fungi_adv', ...STRUCTURE_REALM_TITLES.fungi_adv };
+          }
+          return { tier: 2, realm: 'fungi_early', ...STRUCTURE_REALM_TITLES.fungi_early };
+        }
+        // Animal kingdom: sea specialist (cephalopod / crustacean / return-to-sea cetacean) vs land specialist
+        if (t.mam_cetacean || t.mol_cephalopod || t.arth_sea || t.crust_armor || t.crust_tide) {
+          return { tier: 3, realm: 'animal_sea', ...STRUCTURE_REALM_TITLES.animal_sea };
+        }
+        if (t.tetrapod_land || t.arth_land || (evoArg && evoArg.habitat === 'land')) {
+          return { tier: 3, realm: 'animal_land', ...STRUCTURE_REALM_TITLES.animal_land };
+        }
+        return { tier: 2, realm: 'animal_early', ...STRUCTURE_REALM_TITLES.animal_early };
+      }
+
+      // 针对细分物种路线微调极少数 Tier 3 结构展示名（如捕蝇草「捕虫夹阵」、仙人掌「厚皮储水茎」、地衣「共生叶状体」）
+      function getStructureDisplay(def, evo = null, opts = null) {
+        if (!def) return { name: '', short: '', tag: '', desc: '', effectDesc: '' };
+        if (opts && opts.forceCell) {
+          return { name: def.name, short: def.short || def.name, tag: def.tag, desc: def.desc, effectDesc: def.effectDesc };
+        }
+        const s = state;
+        const t = (s && s.techs) || {};
+        if (def.id === 'plt_canopy') {
+          if (isFlytrapRoute(s, evo)) {
+            return {
+              name: '捕虫夹阵', short: '捕虫夹', tag: '捕虫',
+              desc: '灵敏带齿的捕虫夹连成一片，既晒太阳又能随时合拢捕虫补肥。',
+              effectDesc: def.effectDesc
+            };
+          }
+          if (t.plant_succulent || (evo && evo.speciesId === 'cactoid')) {
+            return {
+              name: '厚皮储水茎', short: '储水茎', tag: '储水',
+              desc: '肥厚多汁的绿色肉质茎，锁住每一滴雨水并持续光合生长。',
+              effectDesc: def.effectDesc
+            };
+          }
+          if (t.plant_kelp || (evo && evo.speciesId === 'laminarian')) {
+            return {
+              name: '巨藻浮叶冠', short: '浮叶冠', tag: '光合',
+              desc: '由气囊托到海面的绵长巨藻叶片，把整片海域的阳光收入囊中。',
+              effectDesc: def.effectDesc
+            };
+          }
+        }
+        if (def.id === 'plt_defense') {
+          if (isFlytrapRoute(s, evo)) {
+            return {
+              name: '捕虫毒腺与诱捕', short: '捕虫腺', tag: '捕虫防啃',
+              desc: '散发蜜香诱捕路过飞虫，并分泌酸液消化养分、驱赶害虫。',
+              effectDesc: def.effectDesc
+            };
+          }
+          if (t.plant_succulent || (evo && evo.speciesId === 'cactoid')) {
+            return {
+              name: '荒漠刺甲', short: '刺甲', tag: '防啃抗虫',
+              desc: '浑身密布坚硬尖刺，自动挡住啃食害虫并保护宝贵水分。',
+              effectDesc: def.effectDesc
+            };
+          }
+        }
+        if (def.id === 'fng_fruiting' && (t.fungi_lichen || (evo && evo.speciesId === 'lichenoid'))) {
+          return {
+            name: '共生叶状体', short: '叶状体', tag: '共生',
+            desc: '真菌与绿藻紧密交织的耐旱叶状体，贴着岩石也能稳稳扩张。',
+            effectDesc: def.effectDesc
+          };
+        }
+        return { name: def.name, short: def.short || def.name, tag: def.tag, desc: def.desc, effectDesc: def.effectDesc };
+      }
 
       /* =====================================================================
        * EVOLUTION TREE（数据驱动）· 进化路线的唯一数据来源
@@ -1075,7 +1524,7 @@
       /* ---- 效果说明自动生成：effectDesc / pros / cons 没手写时，按 effects 拼出来 ---- */
       const EFFECT_LABELS = {
         rate_rna: 'RNA 产出', rate_dna: 'DNA 产出', rate_protein: '蛋白质产出', rate_atp: 'ATP 产出', rate_biomass: '生物质产出',
-        cap_all: '资源上限', global: '总产出', click: '点击采集', loot: '拾取奖励', scale: '器官涨价', drain: '病毒偷取',
+        cap_all: '资源上限', global: '总产出', click: '点击采集', loot: '拾取奖励', scale: '构造涨价', drain: '外敌袭扰',
         dna_click_cost: '合成 DNA 花费', dna_click_gain: '合成 DNA 产出'
       };
       const EFFECT_LOWER_IS_GOOD = { scale: 1, drain: 1, dna_click_cost: 1 };
@@ -1422,7 +1871,7 @@
           latin: '鳞甲变温系',
           badgeCls: 'bg-emerald-100 text-emerald-900 border-emerald-300',
           sharedTrait: { name: '厚鳞耐旱', desc: '口粮和饮水省 18%，天生鳞片减伤 15%。' },
-          era0Desc: '资源上限 +12% · 病毒偷取少 30%',
+          era0Desc: '资源上限 +12% · 外敌袭扰少 30%',
           era0Fx: { cap_all: 1.12, drain: 0.7 }
         },
         {
@@ -1745,10 +2194,434 @@
       ];
 
       const SEASONS = [
-        { name: '☀ 暖水', envLabel: '温暖浅海', rnaMult: 1.15, atpMult: 1.0,  desc: '阳光充足，RNA +15%' },
-        { name: '🌊 暗流', envLabel: '养分上涌', rnaMult: 1.05, atpMult: 1.2,  desc: '海底养分翻涌，ATP 与蛋白 +20%' },
-        { name: '🌙 平潮', envLabel: '平静海湾', rnaMult: 1.0,  atpMult: 1.08, desc: '海面平稳，ATP +8%' }
+        {
+          rnaMult: 1.15, atpMult: 1.0,
+          water: { name: '☀ 暖水',       envLabel: '温暖浅海', shortBonus: 'RNA +15%',      desc: '阳光充足，RNA +15%' },
+          land:  { name: '☀ 晴暖日照',   envLabel: '晴朗暖季', shortBonus: 'RNA +15%',      desc: '阳光和煦充沛，RNA +15%' }
+        },
+        {
+          rnaMult: 1.05, atpMult: 1.2,
+          water: { name: '🌊 洋流富营养', envLabel: '丰沛洋流', shortBonus: 'ATP/蛋白 +20%', desc: '洋流翻涌带来丰富养分，ATP 与蛋白 +20%' },
+          land:  { name: '🌧 丰沛雨季',   envLabel: '湿润雨季', shortBonus: 'ATP/蛋白 +20%', desc: '充沛雨水滋润大地，ATP 与蛋白 +20%' }
+        },
+        {
+          rnaMult: 1.0,  atpMult: 1.15,
+          water: { name: '🌋 热泉活跃',   envLabel: '热泉暖流', shortBonus: 'ATP/蛋白 +15%', desc: '海底热泉活跃涌出暖流，ATP 与蛋白 +15%' },
+          land:  { name: '🌤 暖风晴昼',   envLabel: '干暖微风', shortBonus: 'ATP/蛋白 +15%', desc: '暖风拂过林野，ATP 与蛋白 +15%' }
+        },
+        {
+          rnaMult: 1.0,  atpMult: 1.08,
+          water: { name: '❄ 寒流',       envLabel: '微凉海水', shortBonus: 'ATP/蛋白 +8%',  desc: '微凉寒流掠过浅海，代谢平稳，ATP 与蛋白 +8%' },
+          land:  { name: '🍃 凉爽季风',   envLabel: '清凉季风', shortBonus: 'ATP/蛋白 +8%',  desc: '清凉季风吹拂原野，ATP 与蛋白 +8%' }
+        }
       ];
+
+      function isLandSeason(evo = null, sceneInfo = null) {
+        const sc = sceneInfo || (typeof getSceneInfo === 'function' ? getSceneInfo() : null);
+        const view = sc && sc.layout ? sc.layout.view : 'underwater';
+        if (view === 'land') return true;
+        if (view === 'shore') return !!(evo && evo.rank >= 4 && evo.habitat === 'land');
+        return false;
+      }
+
+      function getSeasonDisplay(seasonIdx = state.seasonIdx, evo = null, sceneInfo = null) {
+        const idx = ((seasonIdx || 0) % SEASONS.length + SEASONS.length) % SEASONS.length;
+        const base = SEASONS[idx] || SEASONS[0];
+        const land = isLandSeason(evo, sceneInfo);
+        const theme = land ? base.land : base.water;
+        return {
+          idx, land,
+          rnaMult: base.rnaMult,
+          atpMult: base.atpMult,
+          name: theme.name,
+          envLabel: theme.envLabel,
+          shortBonus: theme.shortBonus,
+          desc: theme.desc
+        };
+      }
+
+      /* =====================================================================
+       * STAGE-ADAPTED VIEWPORT ENCOUNTERS & FLOATING BOONS（分阶段视窗遭遇与机缘）
+       * ===================================================================== */
+      const ENCOUNTERS = {
+        phage: {
+          id: 'phage', kind: 'threat',
+          name: '红晶噬菌体', shortName: '病毒', tag: '威胁',
+          badgeVerb: '病毒', drainLabel: '病毒偷取',
+          sprite: 'phage', fallbackSprite: null, w: 36, h: 42, scale: 1,
+          hp: 3, duration: 0, drainPct: 0.18,
+          lootRes: ['rna', 'dna'],
+          hitColor: '#e11d48', hitMsg: '击中病毒', winMsg: '消灭病毒', autoMsg: '自动杀毒',
+          desc: '红晶噬菌体正偷吸你的 RNA 和 DNA！',
+          appearLog: '红晶噬菌体侵入浅海！点击病毒击退，或升级「溶酶体」自动消灭。'
+        },
+
+        // ---- 海洋动物 · 天敌 ----
+        anomalocaris: {
+          id: 'anomalocaris', kind: 'threat',
+          name: '奇虾', shortName: '奇虾', tag: '海生天敌',
+          badgeVerb: '奇虾 · 驱赶', drainLabel: '奇虾袭扰',
+          sprite: 'anomalocaris', fallbackSprite: null, w: 46, h: 32, scale: 1,
+          hp: 4, duration: 0, drainPct: 0.18,
+          lootRes: ['protein', 'biomass', 'dna'],
+          hitColor: '#e11d48', hitMsg: '击退奇虾', winMsg: '赶跑奇虾', autoMsg: '护体反击',
+          desc: '寒武纪的巨型海洋捕食者正在逼近，搅乱你的觅食与生长。',
+          appearLog: '一头奇虾游入海域袭扰！点击画面驱赶它，反抢蛋白质与生物质。'
+        },
+        nautiloid: {
+          id: 'nautiloid', kind: 'threat',
+          name: '巨型直壳鹦鹉螺', shortName: '直壳巨螺', tag: '礁海天敌',
+          badgeVerb: '巨螺 · 驱赶', drainLabel: '巨螺袭扰',
+          sprite: 'nautiloid', fallbackSprite: null, w: 42, h: 32, scale: 1,
+          hp: 4, duration: 0, drainPct: 0.18,
+          lootRes: ['protein', 'biomass', 'dna'],
+          hitColor: '#e11d48', hitMsg: '击中巨螺', winMsg: '逼退巨螺', autoMsg: '护体反击',
+          desc: '顶着尖长外壳的远古巨螺盯上了这片礁海，正在干扰捕食。',
+          appearLog: '一只巨型直壳鹦鹉螺游近礁海！点击将其赶走，收获额外蛋白与生物质。'
+        },
+        enc_eurypterid: {
+          id: 'enc_eurypterid', kind: 'threat',
+          name: '广翅鲎（海蝎）', shortName: '海蝎', tag: '浅海天敌',
+          badgeVerb: '海蝎 · 驱赶', drainLabel: '海蝎袭扰',
+          sprite: 'enc_eurypterid', fallbackSprite: null, w: 44, h: 32, scale: 1,
+          hp: 4, duration: 0, drainPct: 0.18,
+          lootRes: ['protein', 'biomass', 'atp'],
+          hitColor: '#e11d48', hitMsg: '击退海蝎', winMsg: '击溃海蝎', autoMsg: '护体反击',
+          desc: '挥舞大钳的远古海蝎潜伏过来，抢占你的领地与养分。',
+          appearLog: '广翅鲎（海蝎）闯入浅海领地！点击反击驱离，缴获丰厚蛋白质。'
+        },
+        enc_shark_early: {
+          id: 'enc_shark_early', kind: 'threat',
+          name: '古鲨', shortName: '古鲨', tag: '海域天敌',
+          badgeVerb: '古鲨 · 驱赶', drainLabel: '古鲨袭扰',
+          sprite: 'enc_shark_early', fallbackSprite: null, w: 46, h: 30, scale: 1,
+          hp: 5, duration: 0, drainPct: 0.18,
+          lootRes: ['protein', 'biomass', 'atp'],
+          hitColor: '#e11d48', hitMsg: '击中古鲨', winMsg: '赶走古鲨', autoMsg: '护体反击',
+          desc: '敏捷的远古鲨鱼在附近盘旋，压迫你的活动空间。',
+          appearLog: '一头古鲨游入近海！点击驱赶反击，赢取大量蛋白与生物质。'
+        },
+
+        // ---- 海洋动物 · 猎物 ----
+        trilobite: {
+          id: 'trilobite', kind: 'prey',
+          name: '三叶虫群', shortName: '三叶虫', tag: '猎物',
+          badgeVerb: '发现猎物 · 捕猎', pillLabel: '发现三叶虫 · 点击捕猎',
+          sprite: 'trilobite', fallbackSprite: null, w: 34, h: 24, scale: 1,
+          hp: 3, duration: 25, drainPct: 0,
+          lootRes: ['protein', 'biomass', 'atp'],
+          hitColor: '#f59e0b', hitMsg: '追捕三叶虫', winMsg: '捕获三叶虫', autoMsg: '自动捕猎',
+          desc: '一群肥美的三叶虫正从砂底爬过，趁它们溜走前点击追捕！',
+          appearLog: '发现三叶虫群经过！快点击画面追捕，收获丰厚蛋白质与生物质。'
+        },
+        tangfish: {
+          id: 'tangfish', kind: 'prey',
+          name: '巡游鱼群', shortName: '鱼群', tag: '猎物',
+          badgeVerb: '发现鱼群 · 捕猎', pillLabel: '发现鱼群 · 点击捕猎',
+          sprite: 'tangfish', fallbackSprite: 'clownfish', w: 36, h: 24, scale: 1,
+          hp: 3, duration: 24, drainPct: 0,
+          lootRes: ['protein', 'biomass', 'atp'],
+          hitColor: '#f59e0b', hitMsg: '围捕鱼群', winMsg: '捕获鱼群', autoMsg: '自动捕猎',
+          desc: '一大群鲜活古鱼游过附近水域，抓住就能大补一顿！',
+          appearLog: '巡游鱼群游入视野！点击追捕可获得大量蛋白质、生物质与 ATP。'
+        },
+        enc_crab_prey: {
+          id: 'enc_crab_prey', kind: 'prey',
+          name: '小蟹与贝群', shortName: '小蟹群', tag: '猎物',
+          badgeVerb: '发现蟹贝 · 捕猎', pillLabel: '发现蟹贝 · 点击捕猎',
+          sprite: 'enc_crab_prey', fallbackSprite: null, w: 34, h: 26, scale: 1,
+          hp: 3, duration: 26, drainPct: 0,
+          lootRes: ['protein', 'biomass', 'atp'],
+          hitColor: '#f59e0b', hitMsg: '夹捕小蟹', winMsg: '满载而归', autoMsg: '自动捕猎',
+          desc: '礁石缝里爬出一群肥嫩的小蟹和贝类，是难得的好口粮。',
+          appearLog: '礁石旁冒出一群小蟹与贝类！点击捕猎收获满满的蛋白与生物质。'
+        },
+
+        // ---- 陆地动物 · 天敌与猎物 ----
+        enc_arthropleura: {
+          id: 'enc_arthropleura', kind: 'threat',
+          name: '巨型掠食节肢', shortName: '巨节肢', tag: '沼泽天敌',
+          badgeVerb: '巨节肢 · 驱赶', drainLabel: '巨节肢袭扰',
+          sprite: 'enc_arthropleura', fallbackSprite: null, w: 46, h: 30, scale: 1,
+          hp: 4, duration: 0, drainPct: 0.18,
+          lootRes: ['protein', 'biomass', 'dna'],
+          hitColor: '#e11d48', hitMsg: '击退巨节肢', winMsg: '赶跑巨节肢', autoMsg: '爪牙反击',
+          desc: '高氧沼泽里的巨型多足掠食者逼近领地，干扰你的采食。',
+          appearLog: '一头巨型掠食节肢爬进领地！点击反击驱赶，夺取蛋白质与生物质。'
+        },
+        enc_raptor: {
+          id: 'enc_raptor', kind: 'threat',
+          name: '掠食恐龙', shortName: '掠食龙', tag: '陆地天敌',
+          badgeVerb: '掠食龙 · 驱赶', drainLabel: '掠食龙袭扰',
+          sprite: 'enc_raptor', fallbackSprite: null, w: 44, h: 36, scale: 1,
+          hp: 5, duration: 0, drainPct: 0.18,
+          lootRes: ['protein', 'biomass', 'dna'],
+          hitColor: '#e11d48', hitMsg: '逼退掠食龙', winMsg: '击退掠食龙', autoMsg: '爪牙反击',
+          desc: '凶猛的肉食恐龙正虎视眈眈逼近，压制了族群的活动。',
+          appearLog: '一头掠食恐龙闯入林地！点击将其击退，缴获丰厚生物质与蛋白。'
+        },
+        enc_hyena: {
+          id: 'enc_hyena', kind: 'threat',
+          name: '古鬣狗', shortName: '古鬣狗', tag: '草原天敌',
+          badgeVerb: '古鬣狗 · 驱赶', drainLabel: '古鬣狗袭扰',
+          sprite: 'enc_hyena', fallbackSprite: null, w: 44, h: 34, scale: 1,
+          hp: 5, duration: 0, drainPct: 0.18,
+          lootRes: ['protein', 'biomass', 'dna'],
+          hitColor: '#e11d48', hitMsg: '喝退古鬣狗', winMsg: '赶跑古鬣狗', autoMsg: '爪牙反击',
+          desc: '游荡的古鬣狗盯上了你的食物，正在营地边不断骚扰。',
+          appearLog: '一头古鬣狗闯进领地！点击将其赶走，获得额外蛋白与生物质。'
+        },
+        enc_dragonfly: {
+          id: 'enc_dragonfly', kind: 'prey',
+          name: '巨脉蜻蜓', shortName: '古飞虫', tag: '猎物',
+          badgeVerb: '发现飞虫 · 捕猎', pillLabel: '发现古飞虫 · 点击捕猎',
+          sprite: 'enc_dragonfly', fallbackSprite: null, w: 38, h: 28, scale: 1,
+          hp: 3, duration: 24, drainPct: 0,
+          lootRes: ['protein', 'biomass', 'atp'],
+          hitColor: '#f59e0b', hitMsg: '扑击飞虫', winMsg: '捕到巨蜻蜓', autoMsg: '自动捕猎',
+          desc: '一只巴掌大的远古巨脉蜻蜓在低空盘旋，快点击抓住它！',
+          appearLog: '一只巨脉蜻蜓飞过低空！快点击捕猎，获取蛋白质与生物质。'
+        },
+        enc_gazelle: {
+          id: 'enc_gazelle', kind: 'prey',
+          name: '林间小兽', shortName: '小兽', tag: '猎物',
+          badgeVerb: '发现猎物 · 捕猎', pillLabel: '发现猎物 · 点击捕猎',
+          sprite: 'enc_gazelle', fallbackSprite: null, w: 40, h: 32, scale: 1,
+          hp: 3, duration: 25, drainPct: 0,
+          lootRes: ['protein', 'biomass', 'dna'],
+          hitColor: '#f59e0b', hitMsg: '追赶猎物', winMsg: '狩猎丰收', autoMsg: '自动捕猎',
+          desc: '一只敏捷的林间小兽正在草丛边觅食，快趁它惊跑前狩猎！',
+          appearLog: '草丛边出现一只林间小兽！点击追捕可赢取丰厚的蛋白与生物质。'
+        },
+
+        // ---- 植物 · 虫害、捕虫与养分良机 ----
+        enc_urchin: {
+          id: 'enc_urchin', kind: 'threat',
+          name: '啃藻海胆群', shortName: '海胆群', tag: '啃藻威胁',
+          badgeVerb: '海胆 · 驱散', drainLabel: '海胆啃藻',
+          sprite: 'enc_urchin', fallbackSprite: null, w: 36, h: 32, scale: 1,
+          hp: 4, duration: 0, drainPct: 0.18,
+          lootRes: ['biomass', 'protein', 'atp'],
+          hitColor: '#e11d48', hitMsg: '分泌苦碱', winMsg: '驱散海胆', autoMsg: '苦碱驱敌',
+          desc: '一群饥饿的海胆爬上固着器啃咬藻叶，拖慢了生长速度！',
+          appearLog: '啃藻海胆群爬上了巨藻根部！点击分泌苦碱驱散，回收养分。'
+        },
+        enc_upwelling_fish: {
+          id: 'enc_upwelling_fish', kind: 'prey',
+          name: '富矿上升流鱼群', shortName: '上升流鱼群', tag: '养分良机',
+          badgeVerb: '鱼群过境 · 吸收', pillLabel: '上升流养分 · 点击吸收',
+          sprite: 'tangfish', fallbackSprite: 'clownfish', w: 36, h: 24, scale: 1,
+          hp: 3, duration: 25, drainPct: 0,
+          lootRes: ['biomass', 'atp', 'rna'],
+          hitColor: '#10b981', hitMsg: '吸收养分', winMsg: '养分丰收', autoMsg: '叶片自吸',
+          desc: '顺着富含矿物的上升流游来一群鱼，带来充沛的氮磷养分！',
+          appearLog: '富含矿物的上升流鱼群经过藻林！点击趁机吸收额外生物质与 ATP。'
+        },
+        enc_beetle_pest: {
+          id: 'enc_beetle_pest', kind: 'threat',
+          name: '啃叶虫群', shortName: '啃叶虫', tag: '虫害威胁',
+          badgeVerb: '啃叶虫 · 驱虫', drainLabel: '啃叶虫啃咬',
+          sprite: 'enc_beetle_pest', fallbackSprite: null, w: 38, h: 30, scale: 1,
+          hp: 4, duration: 0, drainPct: 0.18,
+          lootRes: ['biomass', 'protein', 'dna'],
+          hitColor: '#e11d48', hitMsg: '分泌苦碱', winMsg: '驱散虫群', autoMsg: '棘刺驱虫',
+          desc: '一群啃叶虫落到枝叶上啃咬汁液，快点击分泌苦碱把它们赶跑！',
+          appearLog: '啃叶虫群飞落枝叶开始啃咬！点击分泌苦碱驱虫，并吸收残余养分。'
+        },
+        enc_flytrap_bug: {
+          id: 'enc_flytrap_bug', kind: 'prey',
+          name: '路过飞虫', shortName: '飞虫', tag: '捕虫良机',
+          badgeVerb: '合拢捕虫夹', pillLabel: '飞虫靠近 · 点击夹捕',
+          sprite: 'enc_dragonfly', fallbackSprite: null, w: 38, h: 28, scale: 1,
+          hp: 3, duration: 24, drainPct: 0,
+          lootRes: ['protein', 'biomass', 'atp'],
+          hitColor: '#f59e0b', hitMsg: '合拢捕虫夹', winMsg: '夹捕成功', autoMsg: '捕虫夹自捕',
+          desc: '一只肥美的飞虫正被蜜香吸引靠近捕虫夹，快点击合拢抓下它！',
+          appearLog: '一只飞虫靠近捕虫夹！快点击合拢夹捕，消化出丰厚的蛋白质与生物质。'
+        },
+        enc_leaf_litter: {
+          id: 'enc_leaf_litter', kind: 'decomp',
+          name: '林下腐叶堆', shortName: '腐叶堆', tag: '养分良机',
+          badgeVerb: '腐叶堆 · 吸收', pillLabel: '林下腐叶 · 点击吸收',
+          sprite: 'enc_deadlog', fallbackSprite: null, w: 42, h: 28, scale: 1,
+          hp: 3, duration: 26, drainPct: 0,
+          lootRes: ['biomass', 'protein', 'atp'],
+          hitColor: '#10b981', hitMsg: '扎根吸收', winMsg: '吸尽肥力', autoMsg: '根系吸收',
+          desc: '风吹落了一堆富含矿物质的湿润腐叶，伸出根须就能大口吸收！',
+          appearLog: '根旁聚起一堆肥沃的林下腐叶！点击扎根吸收生物质与蛋白质。'
+        },
+
+        // ---- 真菌 · 分解良机与竞争威胁 ----
+        enc_deadlog: {
+          id: 'enc_deadlog', kind: 'decomp',
+          name: '新倒枯木与残骸', shortName: '枯木残骸', tag: '分解良机',
+          badgeVerb: '枯木残骸 · 分解', pillLabel: '枯木残骸 · 点击分解',
+          sprite: 'enc_deadlog', fallbackSprite: null, w: 44, h: 30, scale: 1,
+          hp: 3, duration: 27, drainPct: 0,
+          lootRes: ['biomass', 'protein', 'atp'],
+          hitColor: '#d97706', hitMsg: '分泌分解酶', winMsg: '彻底分解', autoMsg: '菌丝分解',
+          desc: '一截湿润的新倒枯木与生物残骸落在附近，点击分解能收获大量养分！',
+          appearLog: '附近倒下一截新鲜枯木与残骸！点击分泌分解酶，收获丰厚生物质与蛋白。'
+        },
+        enc_mold_rival: {
+          id: 'enc_mold_rival', kind: 'threat',
+          name: '竞争霉菌团', shortName: '竞争霉菌', tag: '领地威胁',
+          badgeVerb: '竞争霉菌 · 抑菌', drainLabel: '竞争霉菌',
+          sprite: 'enc_mold_rival', fallbackSprite: null, w: 38, h: 32, scale: 1,
+          hp: 4, duration: 0, drainPct: 0.18,
+          lootRes: ['biomass', 'dna', 'protein'],
+          hitColor: '#e11d48', hitMsg: '释放抗菌素', winMsg: '吞并霉菌', autoMsg: '抗菌护网',
+          desc: '一团外来竞争霉菌蔓延到菌网边缘，正在抢夺你的土壤养分！',
+          appearLog: '竞争霉菌团入侵领地抢夺养分！点击释放抗菌素清除并反吸生物质。'
+        },
+        enc_fungus_gnat: {
+          id: 'enc_fungus_gnat', kind: 'threat',
+          name: '食菌虫', shortName: '食菌虫', tag: '啃食威胁',
+          badgeVerb: '食菌虫 · 驱虫', drainLabel: '食菌虫啃咬',
+          sprite: 'enc_beetle_pest', fallbackSprite: null, w: 38, h: 30, scale: 1,
+          hp: 4, duration: 0, drainPct: 0.18,
+          lootRes: ['protein', 'biomass', 'dna'],
+          hitColor: '#e11d48', hitMsg: '分泌驱虫液', winMsg: '驱走食菌虫', autoMsg: '抗菌护网',
+          desc: '一群专吃菌丝和蘑菇的小虫钻了过来，正在啃食菌体！',
+          appearLog: '食菌虫群钻进菌丝啃食！点击释放防御物质驱逐，回收蛋白质。'
+        }
+      };
+
+      function getEncounterPool(evo = getEvoStage(), sceneKey = null) {
+        const scKey = sceneKey || (typeof getSceneInfo === 'function' ? getSceneInfo().key : DEFAULT_SCENE);
+        if (!evo || evo.rank < 4) {
+          return [{ id: 'phage', weight: 100 }];
+        }
+        const k = evo.kingdom || 'animal';
+        const age = state.ageMa || 0;
+        if (k === 'plant') {
+          if (evo.habitat === 'water' || scKey === 'map_kelp_forest' || evo.speciesId === 'laminarian') {
+            return [
+              { id: 'enc_urchin', weight: 45 },
+              { id: 'enc_upwelling_fish', weight: 55 }
+            ];
+          }
+          if (isFlytrapRoute(state, evo)) {
+            return [
+              { id: 'enc_flytrap_bug', weight: 65 },
+              { id: 'enc_beetle_pest', weight: 35 }
+            ];
+          }
+          return [
+            { id: 'enc_leaf_litter', weight: 55 },
+            { id: 'enc_beetle_pest', weight: 45 }
+          ];
+        }
+        if (k === 'fungi') {
+          return [
+            { id: 'enc_deadlog', weight: 65 },
+            { id: 'enc_mold_rival', weight: 23 },
+            { id: 'enc_fungus_gnat', weight: 12 }
+          ];
+        }
+        // Animal kingdom
+        const scLayout = typeof getMapLayout === 'function' ? getMapLayout(scKey) : null;
+        const isOcean = evo.habitat === 'water' || (scLayout && scLayout.view === 'underwater');
+        if (isOcean) {
+          if (scKey === 'map_ep4_cambrian' || age > 495) {
+            return [
+              { id: 'anomalocaris', weight: 40 },
+              { id: 'trilobite', weight: 36 },
+              { id: 'tangfish', weight: 24 }
+            ];
+          }
+          if (scKey === 'map_ord_cephalopod_reef' || scKey === 'map_crisis_ord_ice' || age > 420) {
+            return [
+              { id: 'nautiloid', weight: 22 },
+              { id: 'enc_eurypterid', weight: 18 },
+              { id: 'trilobite', weight: 30 },
+              { id: 'tangfish', weight: 30 }
+            ];
+          }
+          return [
+            { id: 'enc_shark_early', weight: 24 },
+            { id: 'enc_eurypterid', weight: 16 },
+            { id: 'enc_crab_prey', weight: 32 },
+            { id: 'tangfish', weight: 28 }
+          ];
+        }
+        // Animal · Land
+        if (scKey === 'map_sil_tidal' || scKey === 'map_early_land' || scKey === 'map_carb_swamp' || age > 295) {
+          return [
+            { id: 'enc_arthropleura', weight: 40 },
+            { id: 'enc_dragonfly', weight: 60 }
+          ];
+        }
+        if (scKey === 'map_perm_basin' || scKey === 'map_meso_forest' || scKey === 'map_crisis_permian' || scKey === 'map_crisis_impact' || age > 65) {
+          return [
+            { id: 'enc_raptor', weight: 40 },
+            { id: 'enc_gazelle', weight: 38 },
+            { id: 'enc_dragonfly', weight: 22 }
+          ];
+        }
+        return [
+          { id: 'enc_hyena', weight: 40 },
+          { id: 'enc_gazelle', weight: 42 },
+          { id: 'enc_dragonfly', weight: 18 }
+        ];
+      }
+
+      function getEncounterStageKey(evo = getEvoStage(), sceneKey = null) {
+        const scKey = sceneKey || (typeof getSceneInfo === 'function' ? getSceneInfo().key : DEFAULT_SCENE);
+        return `${evo.rank < 4 ? 'cell' : 'multi'}|${evo.kingdom || 'none'}|${evo.habitat || 'water'}|${isFlytrapRoute(state, evo) ? 'ft' : 'n'}|${scKey}`;
+      }
+
+      function getActiveEncounter() {
+        return ENCOUNTERS[predator.id] || ENCOUNTERS.phage;
+      }
+
+      function getVesicleTheme(evo = getEvoStage(), sceneInfo = null) {
+        const sc = sceneInfo || (typeof getSceneInfo === 'function' ? getSceneInfo() : null);
+        const isLand = isLandSeason(evo, sc);
+        if (!evo || evo.rank < 4) {
+          return {
+            name: '金色营养泡', tag: '限时奖励', shape: 'pearl',
+            desc: '顺着水流漂过的营养囊泡，别让它溜走。',
+            inspectMeta: '点击拾取：拿一笔 RNA/DNA，并加速 18 秒！',
+            logVerb: '捡到金色营养泡', buffName: '营养加速 ×1.4',
+            hi: '#fef9c3', mid: '#fbbf24', lo: '#d97706', border: '#451a03', spark: '#fef08a', light: 'rgba(254, 240, 138, 0.40)'
+          };
+        }
+        if (evo.kingdom === 'fungi') {
+          return {
+            name: '腐殖营养团', tag: '林下机缘', shape: 'spore',
+            desc: '潮湿土壤里凝结出的肥厚腐殖营养团，趁它散掉前快吸收！',
+            inspectMeta: '点击吸收：获得一笔遗传与生长养分，加速 18 秒！',
+            logVerb: '吸收腐殖营养团', buffName: '养分丰沛 ×1.4',
+            hi: '#fef3c7', mid: '#e7c27d', lo: '#a16207', border: '#451a03', spark: '#fde68a', light: 'rgba(253, 230, 138, 0.38)'
+          };
+        }
+        if (evo.kingdom === 'plant' && isLand) {
+          return {
+            name: '肥沃阳光露珠', tag: '阳光机缘', shape: 'sunmote',
+            desc: '落满温暖阳光与矿质的晨露，点一下马上补足养分！',
+            inspectMeta: '点击汲取：获得一笔养分，光合生长加速 18 秒！',
+            logVerb: '汲取肥沃阳光露珠', buffName: '日照丰盈 ×1.4',
+            hi: '#fef9c3', mid: '#a3e635', lo: '#15803d', border: '#052e16', spark: '#fef08a', light: 'rgba(217, 249, 157, 0.40)'
+          };
+        }
+        if (!isLand) {
+          return {
+            name: '富营养浮游群', tag: '海域机缘', shape: 'plankton',
+            desc: '随洋流漂来的金青色浮游生物群，鲜美又顶饱！',
+            inspectMeta: '点击捕食：拿一笔养分，并获得 18 秒产出 ×1.4！',
+            logVerb: '捕食富营养浮游群', buffName: '洋流丰收 ×1.4',
+            hi: '#ecfeff', mid: '#38bdf8', lo: '#0284c7', border: '#0c4a6e', spark: '#fef08a', light: 'rgba(125, 211, 252, 0.40)'
+          };
+        }
+        return {
+          name: '成熟野果', tag: '野外机缘', shape: 'berry',
+          desc: '林野间刚熟透的香甜野果与蜜团，快趁小兽发现前采走！',
+          inspectMeta: '点击采集：补足养分，并触发 18 秒精力充沛 ×1.4！',
+          logVerb: '采到成熟野果', buffName: '精力充沛 ×1.4',
+          hi: '#fef08a', mid: '#fb923c', lo: '#c2410c', border: '#431407', spark: '#fde68a', light: 'rgba(251, 191, 36, 0.40)'
+        };
+      }
 
       /* =====================================================================
        * 2. CHIPTUNE / ORGANIC SYNTH AUDIO ENGINE
@@ -1796,6 +2669,15 @@
       /* =====================================================================
        * 3. GAME STATE, DETERMINISTIC FORMULAS & OFFLINE CATCH-UP
        * ===================================================================== */
+      function createDefaultStructures() {
+        const map = {};
+        for (const d of STRUCTURES) map[d.id] = 0;
+        // 兼容旧版 v5 存档字段（隐藏保留，不再出现在建造面板）
+        map.colony = 0;
+        map.neural = 0;
+        return map;
+      }
+
       function createDefaultState() {
         return {
           version: SAVE_VERSION,
@@ -1809,17 +2691,7 @@
           lastSavedAt: Date.now(),
           resources: { rna: 0, dna: 0, protein: 0, atp: 0, biomass: 0 },
           unlockedRes: { rna: true, dna: true, protein: false, atp: false, biomass: false },
-          structures: {
-            membrane: 0,
-            organelle: 0,
-            ribosome: 0,
-            nucleus: 0,
-            lysosome: 0,
-            flagellum: 0,
-            mitochondria: 0,
-            colony: 0,
-            neural: 0
-          },
+          structures: createDefaultStructures(),
           techs: {},          // 走过的进化节点（EVO_NODES 的 id，含分岔选项）
           evoPath: [],        // 走过的顺序（用于名字修饰、日志、P1 物种判定）
           activeCrisis: null,
@@ -1852,9 +2724,15 @@
       let hoveredTarget = null; // Live hover target for dynamic inspector refresh!
       const historySeries = { rna: [], dna: [], protein: [], atp: [], biomass: [] };
 
-      // Interactive 2.5D Pixel Diorama Entities (Coordinates in 1120 x 625 world pixel space)
-      let predator = { active: false, x: 690, y: 285, hp: 2, maxHp: 2, cooldown: 24, autoTimer: 0, hitFlash: 0 };
-      let vesicle = { active: false, x: 355, y: 398, vx: 42, vy: 0, cooldown: 10 };
+      // Interactive 2.5D Pixel Diorama Entities (416 x 234 native world pixel space)
+      let predator = {
+        active: false, id: 'phage', kind: 'threat',
+        x: 260, y: 120, vx: 0, vy: 0,
+        hp: 3, maxHp: 3, ttl: 0, maxTtl: 0,
+        flipX: false, moveTimer: 0, stageKey: '', forced: false,
+        cooldown: 24, autoTimer: 0, hitFlash: 0
+      };
+      let vesicle = { active: false, x: 170, y: 138, vx: 6, vy: 0, cooldown: 10 };
       let cellRecoil = 0;
       let pixelFXParticles = []; // Click burst pixel particles & bubbles
 
@@ -1913,7 +2791,30 @@
       }
 
       function getTotalGenePoints() {
-        return (state.structures.ribosome || 0) + (state.structures.nucleus || 0);
+        let total = 0;
+        for (const d of STRUCTURES) {
+          if (d.genePts) total += (state.structures[d.id] || 0) * d.genePts;
+        }
+        return total;
+      }
+
+      function getDefenseLevel() {
+        let lv = 0;
+        for (const d of STRUCTURES) {
+          if (d.defenseLv) lv += (state.structures[d.id] || 0) * d.defenseLv;
+        }
+        return lv;
+      }
+
+      function getLootStructBonus(encKind = 'threat') {
+        let bonus = 1;
+        for (const d of STRUCTURES) {
+          const cnt = state.structures[d.id] || 0;
+          if (!cnt) continue;
+          if (d.lootPct) bonus += cnt * d.lootPct;
+          if (encKind === 'decomp' && d.decompLootPct) bonus += cnt * d.decompLootPct;
+        }
+        return bonus;
       }
 
       function getUsedGenePoints() {
@@ -1927,11 +2828,23 @@
       }
 
       function getParasiteDrainPct() {
-        return 0.18 * evoEffect('drain');
+        const enc = predator.active ? getActiveEncounter() : null;
+        let pct = (enc && typeof enc.drainPct === 'number') ? enc.drainPct : 0.18;
+        if (pct <= 0) return 0;
+        pct *= evoEffect('drain');
+        for (const d of STRUCTURES) {
+          if (d.drainMult) {
+            const cnt = state.structures[d.id] || 0;
+            if (cnt > 0) pct *= Math.pow(d.drainMult, Math.min(6, cnt));
+          }
+        }
+        return Math.max(0.03, pct);
       }
 
       function getParasiteDrainFactor() {
         if (!predator.active) return 1;
+        const enc = getActiveEncounter();
+        if (!enc || enc.kind !== 'threat' || !(enc.drainPct > 0)) return 1;
         const basePenalty = getParasiteDrainPct();
         const repShield = genusFx('drain');
         return 1 - basePenalty * repShield;
@@ -1942,8 +2855,22 @@
         const gId = getActiveGenusDef().id;
         const flagRate = gId === 'avian' ? 0.092 : 0.08;
         const neurRate = gId === 'humanoid' ? 0.157 : 0.14;
-        m *= (1 + (state.structures.flagellum || 0) * flagRate);
-        m *= (1 + (state.structures.neural || 0) * neurRate);
+        let t1Add = 0, t2Add = 0, t3Add = 0;
+        for (const d of STRUCTURES) {
+          const cnt = state.structures[d.id] || 0;
+          if (!cnt || !d.globalPct) continue;
+          let rate = d.globalPct;
+          if (d.id === 'flagellum') rate = flagRate;
+          if ((d.id === 'land_cortex' || d.id === 'sea_sonar') && gId === 'humanoid') rate *= 1.12;
+          if (d.eraTier === 1) t1Add += cnt * rate;
+          else if (d.eraTier === 2) t2Add += cnt * rate;
+          else t3Add += cnt * rate;
+        }
+        m *= (1 + t1Add);
+        if (t2Add > 0) m *= (1 + t2Add);
+        if (t3Add > 0) m *= (1 + t3Add);
+        // 兼容旧版 v5 存档遗留的 neural 计数
+        if ((state.structures.neural || 0) > 0) m *= (1 + state.structures.neural * neurRate);
         m *= evoEffect('global');
         for (const [cid, done] of Object.entries(state.resolvedCrises)) {
           const cd = done && getCrisisDef(cid);
@@ -1957,14 +2884,38 @@
       function getCaps() {
         const bioCapMult = 1 + (state.geneAlloc.bioenergy || 0) * 0.08;
         const genusCapMult = genusFx('cap_all');
-        const mult = evoEffect('cap_all') * bioCapMult * genusCapMult;
+        const base = {
+          rna: RESOURCES.rna.baseCap,
+          dna: RESOURCES.dna.baseCap,
+          protein: RESOURCES.protein.baseCap,
+          atp: RESOURCES.atp.baseCap,
+          biomass: RESOURCES.biomass.baseCap
+        };
+        let structCapAll = 1;
+        for (const d of STRUCTURES) {
+          const cnt = state.structures[d.id] || 0;
+          if (!cnt) continue;
+          if (d.caps) {
+            for (const [k, v] of Object.entries(d.caps)) base[k] += cnt * v;
+          }
+          if (d.capAllPct) structCapAll += cnt * d.capAllPct;
+        }
+        // 兼容旧版 v5 存档遗留字段
+        if ((state.structures.colony || 0) > 0) {
+          base.protein += state.structures.colony * 60;
+          base.biomass += state.structures.colony * 75;
+        }
+        if ((state.structures.neural || 0) > 0) {
+          base.biomass += state.structures.neural * 90;
+        }
+        const mult = evoEffect('cap_all') * bioCapMult * genusCapMult * structCapAll;
 
         return {
-          rna:     Math.round((RESOURCES.rna.baseCap + state.structures.membrane * 75) * mult),
-          dna:     Math.round((RESOURCES.dna.baseCap + state.structures.membrane * 40 + state.structures.nucleus * 65) * mult),
-          protein: Math.round((RESOURCES.protein.baseCap + state.structures.ribosome * 48 + state.structures.colony * 60) * mult),
-          atp:     Math.round((RESOURCES.atp.baseCap + state.structures.mitochondria * 85) * mult),
-          biomass: Math.round((RESOURCES.biomass.baseCap + state.structures.colony * 75 + state.structures.neural * 90) * mult)
+          rna:     Math.round(base.rna * mult),
+          dna:     Math.round(base.dna * mult),
+          protein: Math.round(base.protein * mult),
+          atp:     Math.round(base.atp * mult),
+          biomass: Math.round(base.biomass * mult)
         };
       }
 
@@ -1985,12 +2936,20 @@
         const atpGenus = genusFx('rate_atp');
         const bioGenus = genusFx('rate_biomass');
 
+        const base = { rna: 0, dna: 0, protein: 0, atp: 0, biomass: 0 };
+        for (const d of STRUCTURES) {
+          const cnt = state.structures[d.id] || 0;
+          if (!cnt || !d.rates) continue;
+          for (const [k, v] of Object.entries(d.rates)) base[k] += cnt * v;
+        }
+        if ((state.structures.colony || 0) > 0) base.biomass += state.structures.colony * 0.95;
+
         return {
-          rna:     state.structures.organelle * 0.95 * repBoost * season.rnaMult * evo('rna') * rnaGenus * gMult,
-          dna:     state.structures.nucleus * 0.68 * repBoost * evo('dna') * dnaGenus * gMult,
-          protein: state.structures.ribosome * 0.60 * synBoost * season.atpMult * evo('protein') * proGenus * gMult,
-          atp:     state.structures.mitochondria * 1.15 * nrgBoost * season.atpMult * evo('atp') * atpGenus * gMult,
-          biomass: state.structures.colony * 0.95 * synBoost * evo('biomass') * bioGenus * gMult
+          rna:     base.rna * repBoost * season.rnaMult * evo('rna') * rnaGenus * gMult,
+          dna:     base.dna * repBoost * evo('dna') * dnaGenus * gMult,
+          protein: base.protein * synBoost * season.atpMult * evo('protein') * proGenus * gMult,
+          atp:     base.atp * nrgBoost * season.atpMult * evo('atp') * atpGenus * gMult,
+          biomass: base.biomass * synBoost * evo('biomass') * bioGenus * gMult
         };
       }
 
@@ -2381,10 +3340,13 @@
         const showSpecies = !!(previewSpecies3D || state.speciesFinalized || leafSpeciesId);
         let cellTitle = base.cellTitle || '细胞';
         const sp = speciesId ? getSpeciesDef(speciesId) : null;
+        const cellKindLabel = kingdom === 'plant' ? '植物细胞' : (kingdom === 'fungi' ? '真菌细胞' : '动物细胞');
         if (showSpecies && sp) {
           const g = getGenusDef(sp.genusId) || NO_GENUS;
           label = `${sp.name} (${g.shortName})`;
-          cellTitle = `${sp.name}的身体细胞`;
+          cellTitle = `${sp.name}的单个${cellKindLabel}`;
+        } else if (rank >= 4) {
+          cellTitle = `${label}的单个${cellKindLabel}`;
         }
         return {
           stage, rank: showSpecies ? STAGE_RANK.species : rank, node, kingdom,
@@ -3773,7 +4735,17 @@
         cytoHi: hexU32('#b4eee0'), cytoMid: hexU32('#93ddcc'), cytoLo: hexU32('#74c8b8'), cytoDeep: hexU32('#5aaea0'),
         outline: hexU32('#0c2832'), head: hexU32('#e6fffa'), tail: hexU32('#3fb3a3'), inner: hexU32('#2b7d73'),
         siHead: hexU32('#f8fffe'), siTail: hexU32('#9fd8cf'),
-        nbHi: hexU32('#7fcfc0'), nbLo: hexU32('#5fb3a5'), nbEdge: hexU32('#d5f7ef')
+        nbHi: hexU32('#7fcfc0'), nbLo: hexU32('#5fb3a5'), nbEdge: hexU32('#d5f7ef'),
+        // Plant cell interior palette (botanical cellulose wall + bright jade cytoplasm)
+        pBgA: hexU32('#103020'), pBgB: hexU32('#16412b'), pBgC: hexU32('#1e5438'),
+        pWallOut: hexU32('#092214'), pWallHi: hexU32('#86efac'), pWallMid: hexU32('#3f8f4e'), pWallLo: hexU32('#266335'), pWallIn: hexU32('#144023'),
+        pCytoHi: hexU32('#d2f6cf'), pCytoMid: hexU32('#b2e8b4'), pCytoLo: hexU32('#92d69a'), pCytoDeep: hexU32('#75bf84'),
+        pNbHi: hexU32('#7fc988'), pNbLo: hexU32('#5ca868'), pNbEdge: hexU32('#bbf7d0'),
+        // Fungi cell interior palette (warm ochre chitin wall + cream-amber cytoplasm)
+        fBgA: hexU32('#221710'), fBgB: hexU32('#312116'), fBgC: hexU32('#402c1e'),
+        fWallOut: hexU32('#231105'), fWallHi: hexU32('#f4d6a0'), fWallMid: hexU32('#c88d43'), fWallLo: hexU32('#925b1f'), fWallIn: hexU32('#5c330d'),
+        fCytoHi: hexU32('#f7e8c9'), fCytoMid: hexU32('#e8d2a6'), fCytoLo: hexU32('#d4b987'), fCytoDeep: hexU32('#bd9f6b'),
+        fNbHi: hexU32('#d8b884'), fNbLo: hexU32('#b5925d'), fNbEdge: hexU32('#fde68a')
       };
       // 多细胞阶段：画面边缘露出的相邻细胞
       const CELL_NEIGHBORS = [
@@ -3796,8 +4768,17 @@
         return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
       }
 
-      // 细胞轮廓（归一化半径）：硅质硬壳 = 八角晶壳；柔软薄皮 = 缓慢蠕动
-      function cellShapeEdge(ang, t) {
+      // 细胞轮廓（归一化半径）：植物 = 六边形纤维素壁；真菌 = 坚韧圆角几丁质壁；硅质硬壳 = 八角晶壳；柔软薄皮 = 缓慢蠕动
+      function cellShapeEdge(ang, t, kingdom = null) {
+        const k = kingdom || getEvoStage().kingdom;
+        if (k === 'plant') {
+          const seg = Math.PI / 3;
+          const a = ((ang % seg) + seg) % seg - seg / 2;
+          return 0.96 / Math.cos(a * 0.80);
+        }
+        if (k === 'fungi') {
+          return 1.0 + Math.cos(ang * 2) * 0.025;
+        }
         if (hasMut('silicate_wall')) {
           const seg = Math.PI / 4;
           const a = ((ang % seg) + seg) % seg - seg / 2;
@@ -3810,24 +4791,26 @@
       }
 
       // 细胞膜上某个角度的像素坐标；inset > 0 往里缩，< 0 往外推
-      function cellEdgePoint(ang, t, inset) {
-        const e = cellShapeEdge(ang, t);
+      function cellEdgePoint(ang, t, inset, kingdom = null) {
+        const e = cellShapeEdge(ang, t, kingdom);
         const c = Math.cos(ang), s = Math.sin(ang);
         const localR = Math.hypot(c * CELL_RX, s * CELL_RY);
         const k = e - (inset || 0) / localR;
         return { x: CELL_CX + c * CELL_RX * k, y: CELL_CY + s * CELL_RY * k };
       }
 
-      // 在细胞内取一个固定的随机位置（同一序号每帧位置不变），尽量避开细胞核
-      function cellSpot(i, salt, rMin, rMax, avoid) {
+      // 在细胞内取一个固定的随机位置（同一序号每帧位置不变），尽量避开细胞核与中央液泡
+      function cellSpot(i, salt, rMin, rMax, avoid, avoid2 = null) {
         let p = null;
-        for (let tries = 0; tries < 8; tries++) {
+        for (let tries = 0; tries < 12; tries++) {
           const u = cellHash(i * 7 + tries * 131, salt);
           const v = cellHash(i * 13 + tries * 71, salt + 101);
           const r = Math.sqrt(rMin * rMin + u * (rMax * rMax - rMin * rMin));
           const a = v * Math.PI * 2;
           p = { x: CELL_CX + Math.cos(a) * CELL_RX * r, y: CELL_CY + Math.sin(a) * CELL_RY * r, a };
-          if (!avoid || Math.hypot((p.x - avoid.x) * 0.9, p.y - avoid.y) > avoid.r) return p;
+          const ok1 = !avoid || Math.hypot((p.x - avoid.x) * 0.9, p.y - avoid.y) > avoid.r;
+          const ok2 = !avoid2 || Math.hypot((p.x - avoid2.x) / (avoid2.rx || avoid2.r), (p.y - avoid2.y) / (avoid2.ry || avoid2.r)) > 1.08;
+          if (ok1 && ok2) return p;
         }
         return p;
       }
@@ -3851,7 +4834,7 @@
         return getCellFeatures().title;
       }
 
-      // 背景层：海水 + 相邻细胞 + 磷脂双层膜 + 细胞质（逐像素 Bayer 抖动，写入 ImageData）
+      // 背景层：环境底色 + 相邻细胞 +（植物纤维素壁/真菌几丁质壁）+ 磷脂双层膜 + 细胞质（逐像素 Bayer 抖动）
       function paintCellBackdrop(t, f) {
         if (!cellBgImage) {
           cellBgImage = cCtx.createImageData(WORLD_W, WORLD_H);
@@ -3859,10 +4842,29 @@
         }
         const P = CELL_PAL;
         const buf = cellBgBuf;
-        const silicate = hasMut('silicate_wall');
+        const isPlant = f.kingdom === 'plant' && f.hasMembrane;
+        const isFungi = f.kingdom === 'fungi' && f.hasMembrane;
+        const silicate = hasMut('silicate_wall') && !isPlant && !isFungi;
         const layers = 1 + Math.min(3, Math.floor((f.s.membrane || 0) / 5));
         const memBand = 1 + layers * 2;
-        const nbCount = f.isMulti ? Math.min(CELL_NEIGHBORS.length, Math.max(1, f.s.colony || 1)) : 0;
+        const wallBand = isPlant ? 8 : (isFungi ? 7 : 0);
+        const totalEdgeBand = wallBand + memBand;
+        const multiCount = (f.s.colony || 0) + (f.s.ani_body || 0) + (f.s.plt_wall || 0) + (f.s.fng_chitin || 0)
+          + (f.s.land_skeleton || 0) + (f.s.sea_heart || 0) + (f.s.plt_canopy || 0) + (f.s.fng_fruiting || 0);
+        const nbCount = f.isMulti ? Math.min(CELL_NEIGHBORS.length, Math.max(2, multiCount)) : 0;
+
+        const bgA = isPlant ? P.pBgA : (isFungi ? P.fBgA : P.waterA);
+        const bgB = isPlant ? P.pBgB : (isFungi ? P.fBgB : P.waterB);
+        const bgC = isPlant ? P.pBgC : (isFungi ? P.fBgC : P.waterC);
+        const cytoHi = isPlant ? P.pCytoHi : (isFungi ? P.fCytoHi : P.cytoHi);
+        const cytoMid = isPlant ? P.pCytoMid : (isFungi ? P.fCytoMid : P.cytoMid);
+        const cytoLo = isPlant ? P.pCytoLo : (isFungi ? P.fCytoLo : P.cytoLo);
+        const cytoDeep = isPlant ? P.pCytoDeep : (isFungi ? P.fCytoDeep : P.cytoDeep);
+        const nbHi = isPlant ? P.pNbHi : (isFungi ? P.fNbHi : P.nbHi);
+        const nbLo = isPlant ? P.pNbLo : (isFungi ? P.fNbLo : P.nbLo);
+        const nbEdge = isPlant ? P.pNbEdge : (isFungi ? P.fNbEdge : P.nbEdge);
+        const outCol = isPlant ? P.pWallOut : (isFungi ? P.fWallOut : P.outline);
+
         for (let y = 0; y < WORLD_H; y++) {
           const bRow = BAYER4[y & 3];
           const ny = (y - CELL_CY) / CELL_RY;
@@ -3873,7 +4875,7 @@
             const d = Math.sqrt(nx * nx + ny * ny);
             let col = 0;
             let edge = 1;
-            if (f.hasMembrane && d > 0.82 && d < 1.2) edge = cellShapeEdge(Math.atan2(ny, nx), t);
+            if (f.hasMembrane && d > 0.78 && d < 1.24) edge = cellShapeEdge(Math.atan2(ny, nx), t, f.kingdom);
             if (!f.hasMembrane || d > edge) {
               for (let k = 0; k < nbCount; k++) {
                 const nb = CELL_NEIGHBORS[k];
@@ -3882,36 +4884,50 @@
                 if (d2 <= nb.r * nb.r) {
                   const dd = Math.sqrt(d2);
                   const kk = nb.r - dd;
-                  if (kk < 1) col = P.outline;
-                  else if (kk < 3) col = P.nbEdge;
+                  if (kk < 1) col = outCol;
+                  else if (isPlant && kk < 6) col = (kk < 3 ? P.pWallMid : P.pWallHi);
+                  else if (isFungi && kk < 5) col = (kk < 3 ? P.fWallMid : P.fWallHi);
+                  else if (kk < 3) col = nbEdge;
                   else if (kk < 4) col = P.inner;
-                  else col = (bay > 0.5 + (dd / nb.r - 0.6)) ? P.nbHi : P.nbLo;
+                  else col = (bay > 0.5 + (dd / nb.r - 0.6)) ? nbHi : nbLo;
                   break;
                 }
               }
               if (!col) {
                 const v = 1 - y / WORLD_H + (bay - 0.5) * 0.3;
-                col = v > 0.68 ? P.waterC : (v > 0.36 ? P.waterB : P.waterA);
+                col = v > 0.68 ? bgC : (v > 0.36 ? bgB : bgA);
               }
             } else {
               const inv = d > 0.0001 ? 1 / d : 0;
               const localR = d > 0.0001 ? Math.hypot(nx * inv * CELL_RX, ny * inv * CELL_RY) : CELL_RY;
               const k = (edge - d) * localR;
-              if (k < 1) col = P.outline;
-              else if (k < memBand) {
-                const row = Math.floor(k - 1);
+              if (k < 1) col = outCol;
+              else if (isPlant && k < wallBand) {
+                if (k >= wallBand - 1) col = P.pWallIn;
+                else {
+                  const litW = (-0.5 * nx - 0.7 * ny) * 0.45 + 0.52 + (bay - 0.5) * 0.30;
+                  col = litW > 0.66 ? P.pWallHi : (litW > 0.34 ? P.pWallMid : P.pWallLo);
+                }
+              } else if (isFungi && k < wallBand) {
+                if (k >= wallBand - 1) col = P.fWallIn;
+                else {
+                  const litW = (-0.5 * nx - 0.7 * ny) * 0.42 + 0.50 + (bay - 0.5) * 0.32;
+                  col = litW > 0.64 ? P.fWallHi : (litW > 0.34 ? P.fWallMid : P.fWallLo);
+                }
+              } else if (k < totalEdgeBand) {
+                const row = Math.floor(k - wallBand - 1);
                 col = (row % 2 === 0) ? (silicate ? P.siHead : P.head) : (silicate ? P.siTail : P.tail);
-              } else if (k < memBand + 1) col = P.inner;
+              } else if (k < totalEdgeBand + 1) col = P.inner;
               else {
                 const lit = (-0.5 * nx - 0.75 * ny) * 0.32 + 0.56 - Math.max(0, d - 0.72) * 0.9 + (bay - 0.5) * 0.24;
-                col = lit > 0.72 ? P.cytoHi : (lit > 0.47 ? P.cytoMid : (lit > 0.24 ? P.cytoLo : P.cytoDeep));
+                col = lit > 0.72 ? cytoHi : (lit > 0.47 ? cytoMid : (lit > 0.24 ? cytoLo : cytoDeep));
               }
             }
             buf[rowBase + x] = col;
           }
         }
         cCtx.putImageData(cellBgImage, 0, 0);
-        return { layers, memBand, nbCount };
+        return { layers, memBand, wallBand, totalEdgeBand, nbCount };
       }
 
       // 胶囊形细胞器（线粒体 / 细菌），带 1px 描边与可选的内嵴
@@ -3952,6 +4968,76 @@
         }
       }
 
+      // 植物专属：叶绿体（翠绿椭圆 + 1px 深绿描边 + 内部叠层类囊体片层）
+      function drawPixelChloroplast(ctx, cx, cy, ang) {
+        const ca = Math.cos(ang), sa = Math.sin(ang);
+        const rx = 8.5, ry = 4.6;
+        const ext = 10;
+        const ix = Math.round(cx), iy = Math.round(cy);
+        const inside = (px, py) => {
+          const dx = px - cx, dy = py - cy;
+          const u = (dx * ca + dy * sa) / rx;
+          const v = (-dx * sa + dy * ca) / ry;
+          return u * u + v * v <= 1;
+        };
+        for (let py = iy - ext; py <= iy + ext; py++) {
+          const bRow = BAYER4[py & 3];
+          for (let px = ix - ext; px <= ix + ext; px++) {
+            if (!inside(px, py)) continue;
+            if (!inside(px - 1, py) || !inside(px + 1, py) || !inside(px, py - 1) || !inside(px, py + 1)) {
+              ctx.fillStyle = '#052e16';
+              ctx.fillRect(px, py, 1, 1);
+              continue;
+            }
+            const dx = px - cx, dy = py - cy;
+            const u = dx * ca + dy * sa;
+            const v = -dx * sa + dy * ca;
+            // 类囊体基粒条纹（3 组横向叠片）
+            if (Math.abs(v) < 2.4 && (Math.abs(u + 3.4) < 1.3 || Math.abs(u) < 1.4 || Math.abs(u - 3.4) < 1.3)) {
+              ctx.fillStyle = Math.round(v) % 2 === 0 ? '#14532d' : '#86efac';
+              ctx.fillRect(px, py, 1, 1);
+              continue;
+            }
+            const lit = (-0.55 * (dx / rx) - 0.75 * (dy / ry)) * 0.5 + 0.52 + (bRow[px & 3] - 0.5) * 0.22;
+            ctx.fillStyle = lit > 0.68 ? '#bbf7d0' : (lit > 0.36 ? '#22c55e' : '#15803d');
+            ctx.fillRect(px, py, 1, 1);
+          }
+        }
+      }
+
+      // 植物专属：中央大液泡（1px 液泡膜描边 + 4x4 Bayer 棋盘格晶莹水感）
+      function drawPlantCentralVacuole(ctx, cx, cy, rx, ry, t) {
+        const ix = Math.round(cx), iy = Math.round(cy);
+        const inside = (px, py) => {
+          const dx = (px - cx) / rx;
+          const dy = (py - cy) / ry;
+          const ang = Math.atan2(dy, dx);
+          const wob = 1 + Math.sin(ang * 3 + t * 0.7) * 0.04 + Math.cos(ang * 2 - t * 0.5) * 0.03;
+          return dx * dx + dy * dy <= wob * wob;
+        };
+        for (let py = iy - ry - 4; py <= iy + ry + 4; py++) {
+          const bRow = BAYER4[py & 3];
+          for (let px = ix - rx - 4; px <= ix + rx + 4; px++) {
+            if (!inside(px, py)) continue;
+            if (!inside(px - 1, py) || !inside(px + 1, py) || !inside(px, py - 1) || !inside(px, py + 1)) {
+              ctx.fillStyle = '#0f766e';
+              ctx.fillRect(px, py, 1, 1);
+              continue;
+            }
+            const nx = (px - cx) / rx, ny = (py - cy) / ry;
+            const edgeD = Math.sqrt(nx * nx + ny * ny);
+            const lit = (-0.55 * nx - 0.75 * ny) * 0.45 + 0.55 + (bRow[px & 3] - 0.5) * 0.28;
+            // Bayer 稀疏透明质感：保留少许底层细胞质绿点，晶莹却不糊边
+            if (bRow[px & 3] > 0.76 && edgeD < 0.78) continue;
+            ctx.fillStyle = lit > 0.68 ? '#ecfeff' : (lit > 0.40 ? '#cffafe' : '#a5f3fc');
+            ctx.fillRect(px, py, 1, 1);
+          }
+        }
+        // 液泡高光弧
+        pxDot(ctx, cx - rx * 0.55, cy - ry * 0.48, '#ffffff', 6, 1);
+        pxDot(ctx, cx - rx * 0.65, cy - ry * 0.36, '#ffffff', 2, 2);
+      }
+
       // 一小段 RNA 链（青/黄碱基 + 深色描边）
       function drawRnaStrand(ctx, x0, y0, t, i, amp) {
         const ox = x0 + Math.sin(t * 0.35 + i * 1.7) * 6;
@@ -3971,6 +5057,8 @@
       function renderCellFrame(t, dt) {
         const f = getCellFeatures();
         const s = f.s;
+        const isPlant = f.kingdom === 'plant' && f.hasMembrane;
+        const isFungi = f.kingdom === 'fungi' && f.hasMembrane;
         const hits = [];
         const reps = {};
         const addHit = (id, x, y, r) => {
@@ -3984,13 +5072,16 @@
         const caps = getCaps();
         const rnaFill = clamp01((state.resources.rna || 0) / Math.max(1, caps.rna));
 
-        // —— 海水里漂浮的小颗粒 ——
+        // —— 细胞外漂浮的小颗粒 ——
         for (let i = 0; i < 26; i++) {
           const px = (cellHash(i, 3) * WORLD_W + t * (3 + cellHash(i, 4) * 5)) % WORLD_W;
           const py = cellHash(i, 5) * WORLD_H + Math.sin(t * 0.7 + i) * 3;
           const nx = (px - CELL_CX) / CELL_RX, ny = (py - CELL_CY) / CELL_RY;
           if (f.hasMembrane && nx * nx + ny * ny < 1.15) continue;
-          pxDot(cCtx, px, py, i % 4 === 0 ? '#99f6e4' : 'rgba(204, 251, 241, 0.45)', 1, 1);
+          const dotCol = isPlant
+            ? (i % 3 === 0 ? '#bbf7d0' : 'rgba(187, 247, 208, 0.42)')
+            : (isFungi ? (i % 3 === 0 ? '#fde68a' : 'rgba(253, 230, 138, 0.40)') : (i % 4 === 0 ? '#99f6e4' : 'rgba(204, 251, 241, 0.45)'));
+          pxDot(cCtx, px, py, dotCol, 1, 1);
         }
 
         // —— 还没有细胞膜：原始汤里漂着 RNA 片段 ——
@@ -4008,33 +5099,56 @@
           return;
         }
 
+        // —— 植物细胞壁的胞间连丝（Plasmodesmata） ——
+        if (isPlant) {
+          for (let i = 0; i < 10; i++) {
+            const a = (i / 10) * Math.PI * 2 + 0.25;
+            const pOut = cellEdgePoint(a, t, 1, 'plant');
+            const pIn = cellEdgePoint(a, t, mem.wallBand - 1, 'plant');
+            for (let step = 0; step <= 6; step++) {
+              const u = step / 6;
+              const px = pOut.x + (pIn.x - pOut.x) * u;
+              const py = pOut.y + (pIn.y - pOut.y) * u;
+              pxDot(cCtx, px - 1, py - 1, '#092214', 3, 3);
+              pxDot(cCtx, px, py, step % 2 === 0 ? '#fef08a' : '#86efac', 1, 1);
+            }
+          }
+          const wp = cellEdgePoint(-Math.PI * 0.78, t, 2, 'plant');
+          reps.cell_wall = { x: wp.x, y: wp.y - 4 };
+        } else if (isFungi) {
+          const wp = cellEdgePoint(-Math.PI * 0.78, t, 2, 'fungi');
+          reps.chitin_wall = { x: wp.x, y: wp.y - 4 };
+        }
+
         // —— 细胞外：相邻细胞的连接点 ——
         for (let k = 0; k < mem.nbCount; k++) {
           const nb = CELL_NEIGHBORS[k];
           const a = Math.atan2((nb.y - CELL_CY) / CELL_RY, (nb.x - CELL_CX) / CELL_RX);
           for (let j = -1; j <= 1; j++) {
-            const p = cellEdgePoint(a + j * 0.06, t, -1);
+            const p = cellEdgePoint(a + j * 0.06, t, -1, f.kingdom);
             pxDot(cCtx, p.x - 1, p.y - 1, '#0c2832', 3, 3);
             pxDot(cCtx, p.x, p.y, '#fde047', 1, 1);
           }
           addHit('colony', Math.max(14, Math.min(WORLD_W - 14, nb.x)), Math.max(14, Math.min(WORLD_H - 14, nb.y)), 16);
         }
 
-        // —— 神经纤维（顶部穿过，电脉冲来回跑） ——
-        if ((s.neural || 0) > 0) {
+        // —— 神经 / 电信号 / 菌网纤维（顶部穿过，电脉冲来回跑） ——
+        const neuralSignalLv = (s.neural || 0) + (s.ani_ganglion || 0) + (s.land_cortex || 0)
+          + (s.sea_sonar || 0) + (s.plt_network || 0) + (s.fng_woodwide || 0);
+        if (neuralSignalLv > 0) {
           const yAt = (x) => 12 + Math.sin(x * 0.025 + 0.6) * 6;
           for (let x = 0; x < WORLD_W; x++) {
             const y = yAt(x);
             pxDot(cCtx, x, y - 2, '#0c2832', 1, 5);
             pxDot(cCtx, x, y - 1, (Math.floor(x / 14) % 2) ? '#fef3c7' : '#fde68a', 1, 3);
           }
-          const tip = cellEdgePoint(-Math.PI / 2 - 0.3, t, -1);
+          const tip = cellEdgePoint(-Math.PI / 2 - 0.3, t, -1, f.kingdom);
           const bx = tip.x, by0 = yAt(tip.x);
           for (let y = Math.round(by0); y <= tip.y; y++) {
             pxDot(cCtx, bx - 1 + Math.sin(y * 0.4) * 1, y, '#0c2832', 3, 1);
             pxDot(cCtx, bx + Math.sin(y * 0.4) * 1, y, '#fde68a', 1, 1);
           }
-          const nPulse = Math.min(8, s.neural);
+          const nPulse = Math.min(8, neuralSignalLv);
           for (let i = 0; i < nPulse; i++) {
             const px = (t * 70 + i * (WORLD_W / nPulse)) % WORLD_W;
             pxDot(cCtx, px - 1, yAt(px) - 2, '#5eead4', 4, 3);
@@ -4044,11 +5158,12 @@
           addHit('neural', bx, (by0 + tip.y) / 2, 7);
         }
 
-        // —— 鞭毛（左侧）与纤毛（一圈） ——
-        const nFlag = Math.min(6, (s.flagellum || 0) || (state.techs.motility ? 1 : 0));
+        // —— 鞭毛（左侧）与纤毛（仅单细胞与动物保留；植物/真菌多细胞不画鞭毛） ——
+        const showFlagella = !f.isMulti || (!isPlant && !isFungi);
+        const nFlag = showFlagella ? Math.min(6, (s.flagellum || 0) || (state.techs.motility ? 1 : 0)) : 0;
         for (let fi = 0; fi < nFlag; fi++) {
           const baseAng = Math.PI + (fi - (nFlag - 1) / 2) * 0.16;
-          const bp = cellEdgePoint(baseAng, t, 0);
+          const bp = cellEdgePoint(baseAng, t, 0, f.kingdom);
           const dirx = Math.cos(baseAng), diry = Math.sin(baseAng);
           const pts = [];
           for (let seg = 0; seg < 30; seg++) {
@@ -4061,11 +5176,11 @@
           drawCelPixelSphere(cCtx, bp.x + 3, bp.y, 3, '#fde68a', '#f59e0b', '#b45309', '#451a03');
           addHit('flagellum', pts[10][0], pts[10][1], 9);
         }
-        if ((s.flagellum || 0) >= 3) {
+        if (showFlagella && (s.flagellum || 0) >= 3) {
           for (let ci = 0; ci < 56; ci++) {
             const a = (ci / 56) * Math.PI * 2;
             if (Math.cos(a) < -0.9) continue;
-            const p0 = cellEdgePoint(a, t, -1);
+            const p0 = cellEdgePoint(a, t, -1, f.kingdom);
             const sw = Math.sin(t * 9 + ci * 0.8) * 0.35;
             for (let k = 1; k <= 4; k++) {
               pxDot(cCtx, p0.x + Math.cos(a + sw) * k, p0.y + Math.sin(a + sw) * k, k > 2 ? '#ccfbf1' : '#5eead4', 1, 1);
@@ -4073,11 +5188,11 @@
           }
         }
 
-        // —— 硅质硬壳的晶刺 ——
-        if (hasMut('silicate_wall')) {
+        // —— 硅质硬壳的晶刺（单细胞 / 动物硅质印记保留） ——
+        if (hasMut('silicate_wall') && !isPlant && !isFungi) {
           for (let k = 0; k < 8; k++) {
             const a = (k / 8) * Math.PI * 2;
-            const p0 = cellEdgePoint(a, t, 0);
+            const p0 = cellEdgePoint(a, t, 0, f.kingdom);
             const ca = Math.cos(a), sa = Math.sin(a);
             for (let sp = 1; sp <= 7; sp++) pxDot(cCtx, p0.x + ca * sp - 1, p0.y + sa * sp - 1, '#0c2832', 3, 3);
             for (let sp = 1; sp <= 7; sp++) pxDot(cCtx, p0.x + ca * sp, p0.y + sa * sp, sp > 4 ? '#ffffff' : '#a5f3fc', 1, 1);
@@ -4085,7 +5200,7 @@
         }
 
         // —— 海底化能：从左边热泉方向流进来的能量 ——
-        if (hasMut('chemosynthesis')) {
+        if (hasMut('chemosynthesis') && !f.isMulti) {
           for (let k = 0; k < 10; k++) {
             const prog = (t * 0.5 + k / 10) % 1;
             const ex = prog * 46;
@@ -4094,12 +5209,12 @@
           }
         }
 
-        // —— 来袭病毒趴在细胞膜外（方向与海洋里病毒的位置一致） ——
+        // —— 仅在细胞时代遭遇噬菌体（predator.id === 'phage'）时才画趴在细胞膜外的病毒！ ——
         cellView.phagePos = null;
-        if (predator.active) {
+        if (predator.active && predator.id === 'phage') {
           const hp = getHeroWorldPos();
           const a = Math.atan2((predator.y - hp.y) / CELL_RY, (predator.x - hp.x) / CELL_RX);
-          const p = cellEdgePoint(a, t, -14);
+          const p = cellEdgePoint(a, t, -14, f.kingdom);
           const bob = Math.sin(t * 5) * 1.5;
           const sc = 1 + predator.hitFlash * 0.15;
           drawCrispSpritePx(cCtx, IMG_POOL.phage, p.x, p.y + bob, 24 * sc, 28 * sc, false, 1);
@@ -4108,9 +5223,17 @@
         }
 
         // —— 细胞内部 ——
-        const nucR = f.isEuk ? 20 + Math.min(12, Math.floor((s.nucleus || 1) * 1.6)) : 0;
-        const NX = CELL_CX + 10, NY = CELL_CY + 2;
-        const avoid = f.isEuk ? { x: NX, y: NY, r: nucR + 20 } : (f.isProk ? { x: CELL_CX, y: CELL_CY, r: 30 } : null);
+        const nucR = f.isEuk ? 19 + Math.min(11, Math.floor((s.nucleus || 1) * 1.5)) : 0;
+        const NX = isPlant ? (CELL_CX + 58) : (CELL_CX + 10);
+        const NY = isPlant ? (CELL_CY - 8) : (CELL_CY + 2);
+        const vacAvoid = isPlant ? { x: CELL_CX - 38, y: CELL_CY + 6, rx: 48, ry: 32 } : null;
+        const avoid = f.isEuk ? { x: NX, y: NY, r: nucR + 18 } : (f.isProk ? { x: CELL_CX, y: CELL_CY, r: 30 } : null);
+
+        // —— 植物专属：中央大液泡 ——
+        if (isPlant) {
+          drawPlantCentralVacuole(cCtx, vacAvoid.x, vacAvoid.y, 44, 29, t);
+          addHit('central_vacuole', vacAvoid.x, vacAvoid.y, 26);
+        }
 
         const riboTotal = Math.min(140, (s.ribosome || 0) * 4 + (state.techs.rna_translation ? 4 : 0));
         let riboOnEr = 0;
@@ -4182,9 +5305,24 @@
           }
         }
 
+        // —— 植物专属：叶绿体群（带类囊体叠层条纹） ——
+        if (isPlant) {
+          const nChloro = Math.min(14, Math.max(5, 4 + Math.floor(((s.organelle || 0) + (s.plt_plastid || 0) * 2) * 0.6)));
+          for (let i = 0; i < nChloro; i++) {
+            const a = (i / nChloro) * Math.PI * 2 + 0.35;
+            const p = cellEdgePoint(a, t, mem.totalEdgeBand + 16 + (i % 2) * 7, 'plant');
+            if (avoid && Math.hypot(p.x - avoid.x, p.y - avoid.y) < avoid.r - 4) continue;
+            const cx = p.x + Math.sin(t * 0.35 + i * 1.3) * 1.8;
+            const cy = p.y + Math.cos(t * 0.3 + i) * 1.4;
+            const ang = a + Math.PI * 0.5 + Math.sin(t * 0.25 + i) * 0.15;
+            drawPixelChloroplast(cCtx, cx, cy, ang);
+            addHit('chloroplast', cx, cy, 8);
+          }
+        }
+
         // 游离核糖体
         for (let k = riboOnEr; k < riboTotal; k++) {
-          const p = cellSpot(k, 17, 0.12, 0.86, avoid);
+          const p = cellSpot(k, 17, 0.14, 0.80, avoid, vacAvoid);
           const px = p.x + Math.sin(t * 0.6 + k * 1.3) * 1.5, py = p.y + Math.cos(t * 0.5 + k) * 1.5;
           pxDot(cCtx, px - 1, py - 1, '#7c2d12', 2, 2);
           pxDot(cCtx, px - 1, py - 1, '#fb923c', 1, 1);
@@ -4192,18 +5330,18 @@
         }
 
         // RNA 片段：RNA 存得越多，细胞里漂得越多
-        const nRna = 2 + Math.round(rnaFill * (f.isEuk ? 6 : 9));
+        const nRna = 2 + Math.round(rnaFill * (f.isEuk ? 5 : 9));
         for (let i = 0; i < nRna; i++) {
-          const p = cellSpot(i, 29, 0.2, 0.7, avoid);
+          const p = cellSpot(i, 29, 0.22, 0.72, avoid, vacAvoid);
           const q = drawRnaStrand(cCtx, p.x, p.y, t, i + 3, 1.1);
           addHit('rna_strand', q.x, q.y, 6);
         }
 
         // 线粒体 + 周围冒出的 ATP 火花
-        const nMito = Math.min(16, (s.mitochondria || 0) || (state.techs.aerobic_respiration ? 1 : 0));
+        const nMito = Math.min(isPlant ? 8 : 16, (s.mitochondria || 0) || (state.techs.aerobic_respiration ? 1 : 0));
         const atpFill = state.unlockedRes.atp ? clamp01((state.resources.atp || 0) / Math.max(1, caps.atp)) : 0;
         for (let i = 0; i < nMito; i++) {
-          const p = cellSpot(i, 53, 0.32, 0.78, avoid);
+          const p = cellSpot(i, 53, 0.32, 0.74, avoid, vacAvoid);
           const mx = p.x + Math.sin(t * 0.3 + i) * 2, my = p.y + Math.cos(t * 0.25 + i) * 1.5;
           const ang = cellHash(i, 54) * Math.PI + Math.sin(t * 0.3 + i) * 0.25;
           drawPixelCapsule(cCtx, mx, my, 18, 5, ang, '#fed7aa', '#fb923c', '#c2410c', '#431407', '#fef08a');
@@ -4215,10 +5353,10 @@
           addHit('mitochondria', mx, my, 8);
         }
 
-        // 细胞器（吸收养分的绿色小泡）
-        const nOrg = Math.min(24, s.organelle || 0);
+        // 细胞器（吸收养分的绿色小泡；植物细胞已画叶绿体，减少重复绿泡）
+        const nOrg = Math.min(isPlant ? 8 : 22, s.organelle || 0);
         for (let i = 0; i < nOrg; i++) {
-          const p = cellSpot(i, 37, 0.18, 0.84, avoid);
+          const p = cellSpot(i, 37, 0.18, 0.78, avoid, vacAvoid);
           const ox = p.x + Math.sin(t * 0.5 + i * 1.7) * 2.5, oy = p.y + Math.cos(t * 0.45 + i) * 2;
           const r = i % 3 === 0 ? 5 : 4;
           drawCelPixelSphere(cCtx, ox, oy, r, '#ecfccb', '#86efac', '#16a34a', '#052e16');
@@ -4227,18 +5365,34 @@
         }
 
         // 异养吞食：食物泡里关着一个小细菌
-        if (hasMut('heterotrophy')) {
+        if (hasMut('heterotrophy') && !isPlant) {
           const fx = CELL_CX - 78, fy = CELL_CY + 34;
           drawCelPixelSphere(cCtx, fx, fy, 11, '#fef9c3', '#fde68a', '#eab308', '#713f12');
           drawPixelCapsule(cCtx, fx, fy, 11, 3, t * 0.4, '#bbf7d0', '#4ade80', '#166534', '#052e16', null);
           addHit('food_vacuole', fx, fy, 11);
         }
         // 海底化能：储能的硫粒
-        if (hasMut('chemosynthesis')) {
+        if (hasMut('chemosynthesis') && !isPlant) {
           for (let k = 0; k < 6; k++) {
-            const p = cellEdgePoint(Math.PI * 0.75 + k * 0.12, t, mem.memBand + 6);
+            const p = cellEdgePoint(Math.PI * 0.75 + k * 0.12, t, mem.totalEdgeBand + 6, f.kingdom);
             drawCelPixelSphere(cCtx, p.x, p.y, 2, '#fef9c3', '#facc15', '#a16207', '#422006');
             if (k === 0) addHit('chemo', p.x, p.y, 5);
+          }
+        }
+
+        // —— 真菌专属：分解酶分泌囊泡（沿几丁质细胞壁内侧运出酶液） ——
+        if (isFungi) {
+          const nEnz = Math.min(12, 6 + (s.fng_enzyme || 0) + (s.fng_digester || 0));
+          for (let i = 0; i < nEnz; i++) {
+            const a = t * 0.18 + (i / nEnz) * Math.PI * 2 + 0.4;
+            const pulse = ((t * 0.6 + i * 0.27) % 1);
+            const pIn = cellEdgePoint(a, t, mem.totalEdgeBand + 12 - pulse * 5, 'fungi');
+            drawCelPixelSphere(cCtx, pIn.x, pIn.y, 4, '#fef9c3', '#f59e0b', '#b45309', '#451a03');
+            pxDot(cCtx, pIn.x - 1, pIn.y - 1, '#ffffff', 1, 1);
+            // 穿壁而出的微量消化酶粒子
+            const pOut = cellEdgePoint(a, t, -3 - pulse * 8, 'fungi');
+            pxDot(cCtx, pOut.x, pOut.y, pulse < 0.5 ? '#fde047' : '#fbbf24', 2, 1);
+            addHit('enzyme_vesicle', pIn.x, pIn.y, 6);
           }
         }
 
@@ -4246,7 +5400,7 @@
         const nLyso = Math.min(14, s.lysosome || 0);
         for (let i = 0; i < nLyso; i++) {
           const a = t * 0.22 + (i / Math.max(1, nLyso)) * Math.PI * 2;
-          const p = cellEdgePoint(a, t, mem.memBand + 9 + Math.sin(t + i) * 2);
+          const p = cellEdgePoint(a, t, mem.totalEdgeBand + 9 + Math.sin(t + i) * 2, f.kingdom);
           drawCelPixelSphere(cCtx, p.x, p.y, 4, '#ffe4e6', '#fb7185', '#be123c', '#4c0519');
           if (Math.sin(t * 5 + i) > 0.3) pxDot(cCtx, p.x + 1, p.y - 1, '#fff1f2', 1, 1);
           addHit('lysosome', p.x, p.y, 5);
@@ -4256,11 +5410,11 @@
         const nCh = Math.min(36, 4 + (s.membrane || 0) * 2);
         for (let i = 0; i < nCh; i++) {
           const a = (i / nCh) * Math.PI * 2 + 0.13;
-          const p = cellEdgePoint(a, t, mem.memBand * 0.5 + 0.5);
+          const p = cellEdgePoint(a, t, mem.wallBand + mem.memBand * 0.5 + 0.5, f.kingdom);
           pxDot(cCtx, p.x - 2, p.y - 2, '#0c2832', 4, 4);
           pxDot(cCtx, p.x - 1, p.y - 1, i % 3 === 0 ? '#f59e0b' : '#fb7185', 2, 2);
         }
-        reps.membrane = cellEdgePoint(-Math.PI * 0.62, t, -4);
+        reps.membrane = cellEdgePoint(-Math.PI * 0.56, t, mem.wallBand - 2, f.kingdom);
 
         finishCellFrame(t, dt, hits, reps);
       }
@@ -4268,7 +5422,7 @@
       function finishCellFrame(t, dt, hits, reps) {
         // 指向的细胞器高亮
         const hid = cellView.hoverId;
-        if (hid && hid !== 'cytoplasm' && hid !== 'water' && hid !== 'membrane') {
+        if (hid && hid !== 'cytoplasm' && hid !== 'water' && hid !== 'membrane' && hid !== 'cell_wall' && hid !== 'chitin_wall') {
           let n = 0;
           for (let i = 0; i < hits.length && n < 30; i++) {
             const h = hits[i];
@@ -4302,31 +5456,48 @@
           const h = hits[i];
           const d = Math.hypot(wx - h.x, wy - h.y);
           if (d <= Math.max(4, h.r + 1.5)) {
-            const score = (h.id === 'phage' ? -1000 : 0) + h.r * 2 + d;
+            const score = (h.id === 'phage' ? -1000 : 0) + (h.id === 'central_vacuole' ? 120 : 0) + h.r * 2 + d;
             if (score < bestScore) { bestScore = score; best = h.id; }
           }
         }
         if (best) return best;
-        if (!getCellFeatures().hasMembrane) return 'water';
+        const f = getCellFeatures();
+        if (!f.hasMembrane) return 'water';
         const nx = (wx - CELL_CX) / CELL_RX, ny = (wy - CELL_CY) / CELL_RY;
         const d = Math.sqrt(nx * nx + ny * ny);
-        const edge = cellShapeEdge(Math.atan2(ny, nx), performance.now() * 0.001);
-        if (Math.abs(edge - d) * CELL_RY < 5) return 'membrane';
+        const edge = cellShapeEdge(Math.atan2(ny, nx), performance.now() * 0.001, f.kingdom);
+        const inv = d > 0.0001 ? 1 / d : 0;
+        const localR = d > 0.0001 ? Math.hypot(nx * inv * CELL_RX, ny * inv * CELL_RY) : CELL_RY;
+        const k = (edge - d) * localR;
+        if (f.kingdom === 'plant' && k >= -2 && k <= 9) return 'cell_wall';
+        if (f.kingdom === 'fungi' && k >= -2 && k <= 8) return 'chitin_wall';
+        if (Math.abs(k) < 5) return 'membrane';
         return d < edge ? 'cytoplasm' : 'water';
       }
 
       function inspectCellPart(id) {
-        if (STRUCTURES.some(d => d.id === id)) { inspectStructure(id); return; }
+        if (STRUCT_BY_ID[id] && STRUCT_BY_ID[id].eraTier === 1) {
+          inspectStructure(id, { forceCell: true });
+          return;
+        }
+        const f = getCellFeatures();
         const info = {
-          nucleoid:     ['拟核 DNA 环', '原核细胞', '原核细胞还没有细胞核，基因是一圈裸露的 DNA 环，直接泡在细胞质里。', '长出细胞核后，DNA 会被包进核里'],
-          plasmid:      ['质粒', '小 DNA 环', '额外的小基因环，能在细胞之间互相交换。', '数量随核糖体增加'],
-          er:           ['内质网', '真核细胞', '包在细胞核外的一层层膜，上面挂满核糖体，是加工蛋白质的流水线。', '核糖体越多，内质网层数越多'],
-          rna_strand:   ['RNA 片段', '资源', '漂在细胞里的遗传小片段。RNA 存得越多，这里漂得越多。', `当前 RNA：${fmt(state.resources.rna || 0)}`],
-          food_vacuole: ['食物泡', '异养吞食', '把吞进来的小细菌包起来，慢慢消化成养分。', '来自印记「异养吞食」'],
-          chemo:        ['硫粒', '化能合成', '储存从热泉化学物质里拿到的能量。', '来自印记「化能合成」'],
-          phage:        ['来袭病毒', '敌人', '病毒正趴在细胞膜外，想把自己的基因注射进来！', `点它消灭（剩 ${predator.hp}/${predator.maxHp} 下）`],
-          cytoplasm:    ['细胞质', '细胞内部', '细胞里像果冻一样的液体，所有细胞器都泡在里面。', '左键点击：采集 RNA'],
-          water:        ['细胞外的海水', '环境', '原始海洋里溶着各种小分子，是生命的原料。', '左键点击：采集 RNA']
+          colony:          ['相邻细胞', '多细胞组织', '与当前细胞紧挨着的伙伴细胞，通过连接点互通养分与信号。', '多细胞生物的组织基础'],
+          neural:          ['信号传导纤维', '感知网络', '细胞外传过的高速电信号或化学脉冲，协调全身动作与发育。', '由神经节 / 大脑 / 电信号网 / 地下菌网提供'],
+          cell_wall:       ['纤维素细胞壁', '植物细胞', '由坚韧纤维素搭成的多边形外墙，既撑起挺拔体形，又留有胞间连丝与相邻细胞互通养分。', '植物界专属结构'],
+          chloroplast:     ['叶绿体', '光合工厂', '绿色的椭圆形细胞器，里面叠着类囊体片层，能把阳光和水直接变成能量。', '植物界专属 · 随光合构造增多'],
+          central_vacuole: ['中央液泡', '储水库', '占满植物细胞大片空间的晶莹水囊，储存水分、矿物质与防虫苦碱，撑起挺拔枝叶。', '植物界专属结构'],
+          chitin_wall:     ['几丁质细胞壁', '真菌细胞', '厚实耐酸的几丁质外壳，保护菌丝钻进土壤和腐木时不被撑破。', '真菌界专属结构'],
+          enzyme_vesicle:  ['分解酶囊泡', '分泌工具', '装满胞外消化酶的金色小泡，送到细胞壁外释放，把枯木和残骸化作养料。', '真菌界专属 · 随分解构造增多'],
+          nucleoid:        ['拟核 DNA 环', '原核细胞', '原核细胞还没有细胞核，基因是一圈裸露的 DNA 环，直接泡在细胞质里。', '长出细胞核后，DNA 会被包进核里'],
+          plasmid:         ['质粒', '小 DNA 环', '额外的小基因环，能在细胞之间互相交换。', '数量随核糖体增加'],
+          er:              ['内质网', '真核细胞', '包在细胞核外的一层层膜，上面挂满核糖体，是加工蛋白质的流水线。', '核糖体越多，内质网层数越多'],
+          rna_strand:      ['RNA 片段', '资源', '漂在细胞里的遗传小片段。RNA 存得越多，这里漂得越多。', `当前 RNA：${fmt(state.resources.rna || 0)}`],
+          food_vacuole:    ['食物泡', '异养吞食', '把吞进来的小细菌包起来，慢慢消化成养分。', '来自印记「异养吞食」'],
+          chemo:           ['硫粒', '化能合成', '储存从热泉化学物质里拿到的能量。', '来自印记「化能合成」'],
+          phage:           ['来袭病毒', '敌人', '病毒正趴在细胞膜外，想把自己的基因注射进来！', `点它消灭（剩 ${predator.hp}/${predator.maxHp} 下）`],
+          cytoplasm:       ['细胞质', '细胞内部', '细胞里像果冻一样的液体，所有细胞器都泡在里面。', '左键点击：采集 RNA'],
+          water:           [f.kingdom === 'plant' ? '细胞间隙' : (f.kingdom === 'fungi' ? '菌丝外基质' : '细胞外液'), '环境', '包围在细胞外侧的液态与营养环境，溶着各种小分子原料。', '左键点击：采集 RNA']
         }[id];
         if (info) setInspector(info[0], info[1], info[2], info[3]);
       }
@@ -4334,8 +5505,10 @@
       const cellBadgeEls = {};
       const CELL_BADGE_NAMES = {
         nucleus: '细胞核', ribosome: '核糖体', mitochondria: '线粒体', organelle: '细胞器',
-        lysosome: '溶酶体', flagellum: '鞭毛', colony: '相邻细胞', neural: '神经',
-        membrane: '细胞膜', nucleoid: '拟核 DNA', er: '内质网', food_vacuole: '食物泡', rna_strand: 'RNA'
+        lysosome: '溶酶体', flagellum: '鞭毛', colony: '相邻细胞', neural: '信号纤维',
+        membrane: '细胞膜', nucleoid: '拟核 DNA', er: '内质网', food_vacuole: '食物泡', rna_strand: 'RNA',
+        cell_wall: '纤维素细胞壁', chloroplast: '叶绿体', central_vacuole: '中央液泡',
+        chitin_wall: '几丁质细胞壁', enzyme_vesicle: '分解酶囊泡', phage: '来袭病毒'
       };
       function updateCellBadges(vt, show) {
         const layer = document.getElementById('cellBadgeLayer');
@@ -4356,7 +5529,7 @@
               layer.appendChild(el);
               cellBadgeEls[id] = el;
             }
-            const c = s[id];
+            const c = (STRUCT_BY_ID[id] && STRUCT_BY_ID[id].eraTier === 1) ? s[id] : 0;
             const txt = (typeof c === 'number' && c > 0) ? `${name} ×${c}` : name;
             if (el.textContent !== txt) el.textContent = txt;
             el.style.left = p.pctX.toFixed(1) + '%';
@@ -4385,6 +5558,11 @@
         if (hint) hint.classList.toggle('hidden', !inCell);
         const title = document.getElementById('cellViewTitle');
         if (title && inCell) title.textContent = getCellViewTitle();
+        const exitBtn = document.getElementById('btnExitCellView');
+        if (exitBtn) {
+          const land = isLandSeason(getEvoStage(), getSceneInfo());
+          exitBtn.textContent = land ? '返回陆地' : '返回海洋';
+        }
         const focusBar = document.getElementById('camFocusBar');
         if (focusBar) focusBar.style.opacity = cellView.mode === 'world' ? '' : '0.45';
         if (!inCell) updateCellBadges(null, false);
@@ -4398,6 +5576,8 @@
         cellView.prog = 0;
         cellView.hoverId = null;
         hoveredLandmarkAction = null;
+        hoveredTarget = null;
+        lastDefaultTipKey = '';
         AudioFX.tap(360, 0.12, 'sine', 0.035);
         setTimeout(() => AudioFX.tap(540, 0.14, 'sine', 0.03), 380);
         syncCellViewOverlay();
@@ -4408,6 +5588,8 @@
         cellView.mode = 'exit';
         cellView.prog = 0;
         cellView.hoverId = null;
+        hoveredTarget = null;
+        lastDefaultTipKey = '';
         cellView.bursts.length = 0;
         AudioFX.tap(520, 0.12, 'sine', 0.03);
         setTimeout(() => AudioFX.tap(340, 0.14, 'sine', 0.03), 300);
@@ -4938,23 +6120,53 @@
           }
         }
 
-        // 7. Cel-Shaded Golden Nutrient Pearl & 36x42 PixelOE Bacteriophage!
+        // 7. Stage-Adapted Floating Boon & Viewport Encounter!
+        const evoForFx = getEvoStage();
+        const vTheme = getVesicleTheme(evoForFx, epInfo);
         if (vesicle.active) {
           const vx = Math.round(vesicle.x);
-          const vy = Math.round(vesicle.y + Math.sin(t * 3.8) * 2.5);
-          drawPixelOvalShadow(wCtx, vx, vesicle.y + 9, 5, 2);
-          drawCelPixelSphere(wCtx, vx, vy, 5, '#fef9c3', '#fbbf24', '#d97706', '#451a03');
-          pxDot(wCtx, vx - 2, vy - 2, '#ffffff', 2, 1);
-          if (Math.sin(t * 5.0) > 0) pxDot(wCtx, vx + 6, vy - 4, '#fef08a', 2, 1);
+          const vy = Math.round(vesicle.y + Math.sin(t * 3.8) * 2.2);
+          drawStageVesicle(wCtx, vx, vy, t, vTheme);
         }
 
         if (predator.active) {
-          const py = predator.y + Math.sin(t * 5.0) * 2.2;
+          const enc = getActiveEncounter();
+          const isDecomp = enc.kind === 'decomp';
+          const bobAmp = isDecomp ? 0 : (enc.kind === 'prey' ? 1.8 : 2.2);
+          const py = predator.y + Math.sin(t * (enc.kind === 'prey' ? 6.2 : 5.0)) * bobAmp;
           const pScale = (hoveredLandmarkAction === 'phage' ? 1.08 : 1.0) * (1 + predator.hitFlash * 0.14);
           if (predator.hitFlash > 0) predator.hitFlash = Math.max(0, predator.hitFlash - dt * 10);
-          drawPixelOvalShadow(wCtx, predator.x, predator.y + 19, 10, 3);
-          drawCrispSpritePx(wCtx, IMG_POOL.phage, predator.x, py, 36 * pScale, 42 * pScale, false, 1);
-          document.getElementById('badgePhage').textContent = `病毒 (再点 ${predator.hp} 下)`;
+          const ew = (enc.w || 36) * (enc.scale || 1);
+          const eh = (enc.h || 32) * (enc.scale || 1);
+          drawPixelOvalShadow(wCtx, predator.x, predator.y + Math.round(eh * 0.44), Math.round(ew * 0.30), 3);
+
+          const sprImg = imgReady(enc.sprite)
+            ? IMG_POOL[enc.sprite]
+            : (enc.fallbackSprite && imgReady(enc.fallbackSprite) ? IMG_POOL[enc.fallbackSprite] : null);
+          if (sprImg) {
+            if (enc.sprite === 'anomalocaris' || enc.sprite === 'tangfish' || enc.sprite === 'clownfish') {
+              drawSwimmingSpritePx(wCtx, sprImg, predator.x, py, ew * pScale, eh * pScale, t, 6.0, 1.2, predator.flipX);
+            } else {
+              drawCrispSpritePx(wCtx, sprImg, predator.x, py, ew * pScale, eh * pScale, predator.flipX, 1);
+            }
+          } else {
+            drawProceduralEncounter(wCtx, enc.sprite, predator.x, py, t, pScale, predator.flipX);
+          }
+
+          const badgeEl = document.getElementById('badgePhage');
+          if (badgeEl) {
+            const cls = enc.kind === 'threat'
+              ? 'pixel-badge pixel-badge-danger'
+              : (enc.kind === 'decomp' ? 'pixel-badge pixel-badge-decomp' : 'pixel-badge pixel-badge-hunt');
+            if (badgeEl.className !== cls && !badgeEl.classList.contains('hidden')) badgeEl.className = cls;
+            else if (badgeEl.classList.contains('hidden')) badgeEl.className = cls + ' hidden';
+            const badgeText = enc.id === 'phage'
+              ? `病毒 (再点 ${predator.hp} 下)`
+              : (enc.kind === 'threat'
+                ? `${enc.badgeVerb} (再点 ${predator.hp} 下)`
+                : `${enc.badgeVerb} (剩 ${predator.hp} 下)`);
+            if (badgeEl.textContent !== badgeText) badgeEl.textContent = badgeText;
+          }
         }
 
         for (let i = burstParticles.length - 1; i >= 0; i--) {
@@ -4967,7 +6179,8 @@
           pxDot(wCtx, p.x, p.y, p.col, p.sz, p.sz);
         }
 
-        // 8. Dynamic Weather Motes (Snowball Ice / Permian Volcanic Ash / Impact Embers / Plankton)
+        // 8. Dynamic Weather Motes (Snowball Ice / Permian Ash / Impact Embers / Water Plankton / Land Rain & Pollen)
+        const landSeasonMode = isLandSeason(evoForFx, epInfo);
         if (isSnow) {
           for (let i = 0; i < envMotes.length; i++) {
             const m = envMotes[i];
@@ -4997,6 +6210,38 @@
             }
             pxDot(wCtx, m.x, m.y, i % 5 === 0 ? '#fb923c' : 'rgba(203, 213, 225, 0.42)', 1, 1);
           }
+        } else if (landSeasonMode) {
+          if (seasonIdx === 1) {
+            // 陆地雨季：细密斜雨丝
+            for (let i = 0; i < 28; i++) {
+              const m = envMotes[i];
+              if (!state.paused) {
+                m.y = (m.y + (m.vy * 4.2 + 48) * dt) % WORLD_H;
+                m.x = (m.x + 16 * dt) % WORLD_W;
+              }
+              pxDot(wCtx, m.x, m.y, i % 3 === 0 ? '#e0f2fe' : '#93c5fd', 1, 3);
+            }
+          } else if (seasonIdx === 0 || seasonIdx === 2) {
+            // 晴暖日照 / 暖风晴昼：轻盈金色花粉与暖光尘
+            for (let i = 0; i < 18; i++) {
+              const m = envMotes[i];
+              if (!state.paused) {
+                m.x = (m.x + (seasonIdx === 2 ? m.vx * 1.1 : m.vx * 0.5) * dt) % WORLD_W;
+                m.y = (m.y + Math.sin(t * 1.5 + m.ph) * 4 * dt + WORLD_H) % WORLD_H;
+              }
+              pxDot(wCtx, m.x, m.y, i % 2 === 0 ? '#fef08a' : '#dcfce7', 1, 1);
+            }
+          } else {
+            // 凉爽季风：轻风与落叶点
+            for (let i = 0; i < 18; i++) {
+              const m = envMotes[i];
+              if (!state.paused) {
+                m.x = (m.x + m.vx * 1.6 * dt) % WORLD_W;
+                m.y = (m.y + (m.vy * 0.55) * dt) % WORLD_H;
+              }
+              pxDot(wCtx, m.x, m.y, i % 3 === 0 ? '#d9f99d' : '#f1f5f9', i % 5 === 0 ? 2 : 1, 1);
+            }
+          }
         } else if (seasonIdx === 1 && isWater) {
           for (let i = 0; i < 22; i++) {
             const m = envMotes[i];
@@ -5022,10 +6267,14 @@
           }
         }
         if (vesicle.active) {
-          drawBayerPixelLight(wCtx, vesicle.x, vesicle.y, 13, 'rgba(254, 240, 138, 0.40)', 0.55);
+          drawBayerPixelLight(wCtx, vesicle.x, vesicle.y, 13, vTheme.light || 'rgba(254, 240, 138, 0.40)', 0.55);
         }
         if (predator.active) {
-          drawBayerPixelLight(wCtx, predator.x, predator.y, 17, 'rgba(251, 113, 133, 0.34)', 0.48);
+          const enc = getActiveEncounter();
+          const encLight = enc.kind === 'threat'
+            ? 'rgba(251, 113, 133, 0.34)'
+            : (enc.kind === 'decomp' ? 'rgba(52, 211, 153, 0.34)' : 'rgba(251, 191, 36, 0.36)');
+          drawBayerPixelLight(wCtx, predator.x, predator.y, 17, encLight, 0.48);
         }
         // 鼠标指向地标时的光圈（lm.glow）；有精灵的地标自己会放大，不再加光圈
         if (hoveredLandmarkAction) {
@@ -5036,7 +6285,7 @@
           }
         }
 
-        if (seasonIdx === 3 && !epInfo.crisis) {
+        if (seasonIdx === 3 && !epInfo.crisis && !landSeasonMode) {
           wCtx.fillStyle = 'rgba(56, 189, 248, 0.08)';
           wCtx.fillRect(0, 0, WORLD_W, WORLD_H);
         }
@@ -5092,13 +6341,300 @@
         for (const elId of Object.values(LANDMARK_BADGE_EL)) {
           if (!usedBadges[elId]) projectBadge(elId, 0, 0, false, vt);
         }
-        projectBadge('badgePhage',   predator.x, predator.y - 23, predator.active, vt);
+        const activeEnc = predator.active ? getActiveEncounter() : null;
+        const badgeOffY = activeEnc ? Math.round((activeEnc.h || 32) * 0.5 + 8) : 23;
+        projectBadge('badgePhage', predator.x, predator.y - badgeOffY, predator.active, vt);
 
         if (cvMode === 'enter' || cvMode === 'exit') {
           hideWorldBadges();
           blitCellTransition(vt, t, dt || 0);
           if (cellView.prog >= 1) finishCellTransition();
         }
+      }
+
+      // 分阶段漂浮机缘绘制（全 1px 深色描边）
+      function drawStageVesicle(ctx, vx, vy, t, vTheme) {
+        drawPixelOvalShadow(ctx, vx, vesicle.y + 9, 6, 2);
+        if (vTheme.shape === 'berry') {
+          // 成熟野果簇
+          drawCelPixelSphere(ctx, vx - 3, vy + 1, 4, '#fed7aa', '#f97316', '#c2410c', '#431407');
+          drawCelPixelSphere(ctx, vx + 3, vy + 1, 4, '#fef08a', '#fb923c', '#ea580c', '#431407');
+          drawCelPixelSphere(ctx, vx, vy - 2, 4, '#fef9c3', '#ef4444', '#b91c1c', '#450a0a');
+          pxDot(ctx, vx - 1, vy - 7, '#14532d', 4, 2);
+          pxDot(ctx, vx, vy - 7, '#4ade80', 2, 1);
+        } else if (vTheme.shape === 'sunmote') {
+          // 阳光暖露
+          drawCelPixelSphere(ctx, vx, vy, 5, '#fef9c3', '#bef264', '#16a34a', '#052e16');
+          pxDot(ctx, vx - 1, vy - 7, '#052e16', 3, 3);
+          pxDot(ctx, vx, vy - 6, '#fef9c3', 1, 2);
+          pxDot(ctx, vx - 2, vy - 2, '#ffffff', 2, 1);
+        } else if (vTheme.shape === 'plankton') {
+          // 富营养浮游群
+          drawCelPixelSphere(ctx, vx, vy, 4, '#ecfeff', '#38bdf8', '#0284c7', '#0c4a6e');
+          drawCelPixelSphere(ctx, vx - 5, vy + 2, 3, '#fef9c3', '#fbbf24', '#d97706', '#451a03');
+          drawCelPixelSphere(ctx, vx + 5, vy - 2, 3, '#ccfbf1', '#2dd4bf', '#0f766e', '#042f2e');
+        } else if (vTheme.shape === 'spore') {
+          // 腐殖营养团
+          drawCelPixelSphere(ctx, vx - 2, vy + 1, 4, '#fef3c7', '#e7c27d', '#a16207', '#451a03');
+          drawCelPixelSphere(ctx, vx + 3, vy, 4, '#fef9c3', '#f59e0b', '#b45309', '#451a03');
+          pxDot(ctx, vx - 1, vy - 2, '#ffffff', 2, 1);
+        } else {
+          // 细胞时代：金色营养泡
+          drawCelPixelSphere(ctx, vx, vy, 5, vTheme.hi, vTheme.mid, vTheme.lo, vTheme.border);
+          pxDot(ctx, vx - 2, vy - 2, '#ffffff', 2, 1);
+        }
+        if (Math.sin(t * 5.0) > 0) pxDot(ctx, vx + 6, vy - 4, vTheme.spark || '#fef08a', 2, 1);
+      }
+
+      // 12 种新遭遇精灵的 1px 深色描边程序化像素后备（assets_manifest 登记 enc_*.webp 后自动切为精修精灵图）
+      function drawProceduralEncounter(ctx, key, cx, cy, t, scale = 1, flipX = false) {
+        const sc = Math.max(0.8, Math.min(1.3, scale || 1));
+        ctx.save();
+        ctx.translate(Math.round(cx), Math.round(cy));
+        if (flipX) ctx.scale(-1, 1);
+        if (Math.abs(sc - 1) > 0.02) ctx.scale(sc, sc);
+
+        if (key === 'enc_eurypterid') {
+          // 广翅鲎（海蝎）：分段深褐青甲壳 + 双螯 + 尾刺
+          for (let i = -3; i <= 3; i++) {
+            const w = Math.max(3, 8 - Math.abs(i));
+            pxDot(ctx, i * 4 - 2, -Math.floor(w / 2) - 1, '#1c1917', 6, w + 2);
+            pxDot(ctx, i * 4 - 1, -Math.floor(w / 2), i < 0 ? '#65a30d' : '#4d7c0f', 4, w);
+            pxDot(ctx, i * 4 - 1, -Math.floor(w / 2), '#bef264', 2, 1);
+          }
+          // 游泳桨与前螯
+          pxDot(ctx, -15, -6, '#1c1917', 6, 4); pxDot(ctx, -14, -5, '#a3e635', 4, 2);
+          pxDot(ctx, -15, 2, '#1c1917', 6, 4);  pxDot(ctx, -14, 3, '#a3e635', 4, 2);
+          pxDot(ctx, 13, -1, '#1c1917', 8, 3);  pxDot(ctx, 14, 0, '#d97706', 6, 1);
+          pxDot(ctx, -9, -2, '#fef08a', 2, 2);
+        } else if (key === 'enc_shark_early') {
+          // 古鲨：流线青灰躯干 + 背鳍 + 月牙尾
+          drawPixelCapsule(ctx, 0, 0, 28, 6, 0, '#cbd5e1', '#64748b', '#334155', '#0f172a', null);
+          pxDot(ctx, -4, -11, '#0f172a', 7, 7); pxDot(ctx, -3, -10, '#475569', 5, 5);
+          pxDot(ctx, 12, -8, '#0f172a', 6, 16); pxDot(ctx, 13, -6, '#64748b', 4, 12);
+          pxDot(ctx, -10, 2, '#f8fafc', 14, 3);
+          pxDot(ctx, -10, -2, '#0f172a', 2, 2); pxDot(ctx, -10, -2, '#fde047', 1, 1);
+          pxDot(ctx, -4, -1, '#0f172a', 1, 4); pxDot(ctx, -2, -1, '#0f172a', 1, 4);
+        } else if (key === 'enc_crab_prey') {
+          // 小蟹与贝群
+          drawCelPixelSphere(ctx, -3, 2, 7, '#fed7aa', '#fb923c', '#c2410c', '#431407');
+          pxDot(ctx, -12, -3, '#431407', 5, 5); pxDot(ctx, -11, -2, '#f97316', 3, 3);
+          pxDot(ctx, 3, -4, '#431407', 5, 5);   pxDot(ctx, 4, -3, '#f97316', 3, 3);
+          pxDot(ctx, -6, -3, '#ffffff', 2, 2); pxDot(ctx, -5, -3, '#0f172a', 1, 1);
+          pxDot(ctx, -1, -3, '#ffffff', 2, 2); pxDot(ctx, 0, -3, '#0f172a', 1, 1);
+          // 旁边的贝壳
+          drawCelPixelSphere(ctx, 10, 5, 4, '#fef9c3', '#e7e5e4', '#a8a29e', '#292524');
+        } else if (key === 'enc_urchin') {
+          // 啃藻海胆群
+          for (let i = 0; i < 12; i++) {
+            const a = (i / 12) * Math.PI * 2 + Math.sin(t * 2 + i) * 0.06;
+            for (let r = 5; r <= 12; r++) {
+              pxDot(ctx, Math.cos(a) * r - 1, Math.sin(a) * r - 1, '#1e1b4b', 3, 3);
+              pxDot(ctx, Math.cos(a) * r, Math.sin(a) * r, r > 9 ? '#e9d5ff' : '#9333ea', 1, 1);
+            }
+          }
+          drawCelPixelSphere(ctx, 0, 0, 7, '#d8b4fe', '#7e22ce', '#3b0764', '#1e1b4b');
+          drawCelPixelSphere(ctx, 9, 5, 4, '#e9d5ff', '#9333ea', '#4c1d95', '#1e1b4b');
+        } else if (key === 'enc_dragonfly') {
+          // 巨脉蜻蜓（振翅）
+          const flap = Math.round(Math.sin(t * 24) * 3);
+          // 四片翼（1px 深边 + 浅青透亮纹）
+          pxDot(ctx, -14, -6 + flap, '#064e3b', 13, 5); pxDot(ctx, -13, -5 + flap, '#cffafe', 11, 3);
+          pxDot(ctx, 1, -6 - flap, '#064e3b', 13, 5);   pxDot(ctx, 2, -5 - flap, '#cffafe', 11, 3);
+          pxDot(ctx, -11, 0 - flap, '#064e3b', 10, 4);  pxDot(ctx, -10, 1 - flap, '#a5f3fc', 8, 2);
+          pxDot(ctx, 1, 0 + flap, '#064e3b', 10, 4);    pxDot(ctx, 2, 1 + flap, '#a5f3fc', 8, 2);
+          // 细长翠绿身躯 + 复眼
+          pxDot(ctx, -2, -7, '#052e16', 4, 18);
+          pxDot(ctx, -1, -6, '#2dd4bf', 2, 16);
+          pxDot(ctx, -3, -8, '#451a03', 6, 4);
+          pxDot(ctx, -2, -7, '#fbbf24', 2, 2); pxDot(ctx, 1, -7, '#fbbf24', 2, 2);
+        } else if (key === 'enc_arthropleura') {
+          // 巨型掠食节肢（弯曲分节多足）
+          for (let i = -4; i <= 4; i++) {
+            const sx = i * 4;
+            const sy = Math.round(Math.sin(t * 5 + i * 0.8) * 2);
+            drawCelPixelSphere(ctx, sx, sy, i === -4 ? 5 : 4, '#fdba74', '#c2410c', '#7c2d12', '#291509');
+            pxDot(ctx, sx, sy + 4, '#291509', 2, 4);
+          }
+          pxDot(ctx, -20, -2, '#291509', 4, 2); pxDot(ctx, -20, 2, '#291509', 4, 2);
+          pxDot(ctx, -17, -2, '#fef08a', 2, 1);
+        } else if (key === 'enc_raptor') {
+          // 掠食恐龙（双足敏捷兽脚类）
+          // 尾巴
+          pxDot(ctx, 5, -3, '#291509', 14, 5); pxDot(ctx, 6, -2, '#b45309', 12, 3);
+          // 躯干与头
+          drawCelPixelSphere(ctx, 0, 0, 8, '#fde68a', '#d97706', '#92400e', '#291509');
+          drawCelPixelSphere(ctx, -9, -7, 6, '#fed7aa', '#ea580c', '#9a3412', '#291509');
+          pxDot(ctx, -16, -8, '#291509', 7, 5); pxDot(ctx, -15, -7, '#ea580c', 5, 3);
+          pxDot(ctx, -11, -9, '#fef08a', 2, 2); pxDot(ctx, -11, -9, '#0f172a', 1, 1);
+          // 斑纹与后腿
+          pxDot(ctx, -2, -5, '#451a03', 2, 4); pxDot(ctx, 2, -4, '#451a03', 2, 4);
+          const step = Math.round(Math.sin(t * 7) * 2);
+          pxDot(ctx, -3, 7, '#291509', 4, 8 + step); pxDot(ctx, -2, 7, '#92400e', 2, 7 + step);
+          pxDot(ctx, 2, 7, '#291509', 4, 8 - step);  pxDot(ctx, 3, 7, '#b45309', 2, 7 - step);
+        } else if (key === 'enc_gazelle') {
+          // 林间小兽 / 羚羊
+          drawPixelCapsule(ctx, 0, 0, 20, 6, 0, '#fef3c7', '#d4a373', '#9c6644', '#422006', null);
+          drawCelPixelSphere(ctx, -10, -6, 5, '#fef9c3', '#d4a373', '#9c6644', '#422006');
+          pxDot(ctx, -11, -13, '#422006', 2, 5); pxDot(ctx, -8, -13, '#422006', 2, 5);
+          pxDot(ctx, -12, -7, '#1c1917', 2, 2);
+          pxDot(ctx, 7, -1, '#ffffff', 4, 4);
+          const hop = Math.round(Math.sin(t * 9) * 2);
+          pxDot(ctx, -7, 5, '#422006', 3, 8 + hop); pxDot(ctx, -6, 5, '#d4a373', 1, 7 + hop);
+          pxDot(ctx, 5, 5, '#422006', 3, 8 - hop);  pxDot(ctx, 6, 5, '#d4a373', 1, 7 - hop);
+        } else if (key === 'enc_hyena') {
+          // 古鬣狗（斑点土褐）
+          drawPixelCapsule(ctx, 0, 0, 22, 7, 0.1, '#fde68a', '#b08968', '#7f5539', '#291509', null);
+          drawCelPixelSphere(ctx, -10, -4, 6, '#e6ccb2', '#b08968', '#6f4e37', '#291509');
+          pxDot(ctx, -16, -3, '#291509', 5, 4); // 黑吻部
+          pxDot(ctx, -11, -11, '#291509', 4, 4); pxDot(ctx, -10, -10, '#d4a373', 2, 2);
+          pxDot(ctx, -11, -6, '#fef08a', 2, 2); pxDot(ctx, -11, -6, '#0f172a', 1, 1);
+          [[-3, -2], [2, 1], [6, -2], [0, 3]].forEach(([dx, dy]) => pxDot(ctx, dx, dy, '#451a03', 2, 2));
+          pxDot(ctx, -7, 6, '#291509', 3, 7); pxDot(ctx, 6, 6, '#291509', 3, 6);
+        } else if (key === 'enc_beetle_pest') {
+          // 啃叶虫群（两只带斑点鞘翅甲虫）
+          const drawBug = (bx, by, r) => {
+            drawCelPixelSphere(ctx, bx, by, r, '#bef264', '#65a30d', '#365314', '#14532d');
+            pxDot(ctx, bx - r - 2, by - 2, '#14532d', 4, 4);
+            pxDot(ctx, bx - 2, by - 1, '#451a03', 2, 2);
+            pxDot(ctx, bx + 2, by + 1, '#451a03', 2, 2);
+            pxDot(ctx, bx - r - 3, by - 3, '#14532d', 2, 1);
+            pxDot(ctx, bx - r - 3, by + 2, '#14532d', 2, 1);
+          };
+          drawBug(-4, -1, 6);
+          drawBug(8, 4, 5);
+        } else if (key === 'enc_deadlog') {
+          // 新倒枯木与残骸 / 腐叶堆
+          drawPixelCapsule(ctx, 0, 2, 30, 7, -0.06, '#b08968', '#7f5539', '#582f0e', '#291509', null);
+          // 树干断面年轮
+          drawCelPixelSphere(ctx, -13, 3, 6, '#fef3c7', '#d4a373', '#9c6644', '#291509');
+          pxDot(ctx, -14, 2, '#7f5539', 2, 2);
+          // 苔藓与小木耳
+          drawCelPixelSphere(ctx, -2, -5, 4, '#bef264', '#4ade80', '#15803d', '#052e16');
+          drawCelPixelSphere(ctx, 7, -4, 4, '#fef9c3', '#f59e0b', '#b45309', '#451a03');
+          drawCelPixelSphere(ctx, 11, -2, 3, '#fef3c7', '#fbbf24', '#92400e', '#451a03');
+        } else if (key === 'enc_mold_rival') {
+          // 竞争霉菌团（紫靛菌团与孢子囊）
+          drawCelPixelSphere(ctx, 0, 3, 9, '#c4b5fd', '#7c3aed', '#4c1d95', '#1e1b4b');
+          drawCelPixelSphere(ctx, -8, 5, 6, '#a5b4fc', '#6366f1', '#3730a3', '#1e1b4b');
+          drawCelPixelSphere(ctx, 8, 5, 6, '#d8b4fe', '#9333ea', '#581c87', '#1e1b4b');
+          [[-6, -7], [0, -10], [6, -6]].forEach(([dx, dy], i) => {
+            pxDot(ctx, dx - 1, dy, '#1e1b4b', 3, 9);
+            pxDot(ctx, dx, dy + 1, '#c4b5fd', 1, 7);
+            drawCelPixelSphere(ctx, dx, dy, 3, '#f5d0fe', '#a855f7', '#581c87', '#1e1b4b');
+            if (Math.sin(t * 4 + i) > 0) pxDot(ctx, dx + 3, dy - 3, '#e9d5ff', 1, 1);
+          });
+        } else {
+          drawCelPixelSphere(ctx, 0, 0, 9, '#fef08a', '#f59e0b', '#b45309', '#451a03');
+        }
+        ctx.restore();
+      }
+
+      // 统一刷出视窗遭遇（支持随机按权重、按类型 'prey'|'threat'|'decomp'、或按精确 id）
+      function spawnEncounter(kindOrId = null, opts = {}) {
+        if (kindOrId === 'clear' || kindOrId === false) {
+          predator.active = false;
+          predator.forced = false;
+          predator.cooldown = 18;
+          refreshFastUI();
+          return null;
+        }
+        const evo = getEvoStage();
+        const scInfo = getSceneInfo();
+        const pool = getEncounterPool(evo, scInfo.key);
+        let enc = null;
+
+        if (kindOrId && ENCOUNTERS[kindOrId]) {
+          enc = ENCOUNTERS[kindOrId];
+        } else if (kindOrId === 'threat' || kindOrId === 'prey' || kindOrId === 'decomp') {
+          const matching = pool.filter(p => ENCOUNTERS[p.id] && ENCOUNTERS[p.id].kind === kindOrId);
+          const pickFrom = matching.length
+            ? matching
+            : Object.values(ENCOUNTERS).filter(e => e.kind === kindOrId).map(e => ({ id: e.id, weight: 1 }));
+          const totalW = pickFrom.reduce((s, p) => s + (p.weight || 1), 0);
+          let r = Math.random() * totalW;
+          let pickedId = pickFrom[0].id;
+          for (const p of pickFrom) {
+            r -= (p.weight || 1);
+            if (r <= 0) { pickedId = p.id; break; }
+          }
+          enc = ENCOUNTERS[pickedId];
+        } else {
+          const totalW = pool.reduce((s, p) => s + (p.weight || 1), 0);
+          let r = Math.random() * totalW;
+          let pickedId = pool[0].id;
+          for (const p of pool) {
+            r -= (p.weight || 1);
+            if (r <= 0) { pickedId = p.id; break; }
+          }
+          enc = ENCOUNTERS[pickedId] || ENCOUNTERS.phage;
+        }
+        if (!enc) return null;
+
+        const hp = getHeroWorldPos();
+        const z = getSwimZone();
+        const ring = getActiveLayout().predatorRing || [62, 34];
+        let sx = opts.x, sy = opts.y;
+        if (typeof sx !== 'number' || typeof sy !== 'number') {
+          if (enc.kind === 'threat') {
+            const ang = (opts.forced ? 0.35 : Math.random() * Math.PI * 2);
+            sx = hp.x + Math.cos(ang) * ring[0];
+            sy = hp.y + Math.sin(ang) * ring[1];
+          } else if (enc.kind === 'decomp') {
+            const side = Math.random() < 0.5 ? -1 : 1;
+            sx = hp.x + side * (46 + Math.random() * 24);
+            sy = Math.min(z[3] - 6, Math.max(z[1] + 10, hp.y + 8 + (Math.random() - 0.5) * 18));
+          } else {
+            // prey inside swimZone, offset away from hero center
+            sx = z[0] + 14 + Math.random() * Math.max(20, z[2] - z[0] - 28);
+            sy = z[1] + 10 + Math.random() * Math.max(16, z[3] - z[1] - 20);
+            if (Math.hypot(sx - hp.x, sy - hp.y) < 34) {
+              sx = hp.x + (sx >= hp.x ? 48 : -48);
+            }
+          }
+        }
+        sx = Math.max(42, Math.min(WORLD_W - 42, sx));
+        sy = Math.max(46, Math.min(WORLD_H - 34, sy));
+
+        const baseHp = enc.id === 'phage' ? (state.techs.eukaryote ? 4 : 3) : (enc.hp || 3);
+        predator.active = true;
+        predator.id = enc.id;
+        predator.kind = enc.kind;
+        predator.x = sx;
+        predator.y = sy;
+        predator.maxHp = baseHp;
+        predator.hp = baseHp;
+        predator.maxTtl = enc.duration || 0;
+        predator.ttl = enc.duration || 0;
+        predator.autoTimer = 0;
+        predator.hitFlash = 0;
+        predator.moveTimer = 2.0 + Math.random() * 1.5;
+        predator.stageKey = getEncounterStageKey(evo, scInfo.key);
+        predator.forced = !!opts.forced;
+        if (enc.kind === 'prey') {
+          const ang = Math.random() * Math.PI * 2;
+          const spd = 13 + Math.random() * 6;
+          predator.vx = Math.cos(ang) * spd;
+          predator.vy = Math.sin(ang) * (spd * 0.65);
+          predator.flipX = predator.vx < 0;
+        } else {
+          predator.vx = 0;
+          predator.vy = 0;
+          predator.flipX = hp.x < sx;
+        }
+
+        if (!opts.silent && enc.appearLog) {
+          addLog(enc.appearLog, enc.kind === 'threat' ? 'crisis' : 'info');
+        }
+        if (opts.forced) {
+          refreshFastUI();
+          if (ctx2d && pxCanvas) renderPixelScene(performance.now(), 0.016);
+        }
+        return {
+          id: enc.id, kind: enc.kind, name: enc.name,
+          x: Math.round(predator.x), y: Math.round(predator.y),
+          hp: predator.hp, maxHp: predator.maxHp, ttl: predator.ttl
+        };
       }
 
       function updateViewportEntities(dt) {
@@ -5122,35 +6658,85 @@
           vesicle.y = Math.max(z[1] - 2, Math.min(z[3] + 2, vesicle.y));
         }
 
-        const hasDna = state.unlockedRes.dna && (state.structures.organelle >= 2 || state.techs.nucleic_replication);
+        const hasDna = state.unlockedRes.dna && ((state.structures.organelle || 0) >= 2 || state.techs.nucleic_replication || evoFlagIn(state, 'multicell'));
         if (!hasDna) return;
+
+        // 阶段/场景切换清理：若当前自然刷出的遭遇已不属于新阶段池，则安静离场并缩短刷新冷却
+        if (predator.active && !predator.forced) {
+          const curEvo = getEvoStage();
+          const curSc = getSceneInfo().key;
+          const curStageKey = getEncounterStageKey(curEvo, curSc);
+          if (predator.stageKey && predator.stageKey !== curStageKey) {
+            const curPool = getEncounterPool(curEvo, curSc);
+            if (!curPool.some(p => p.id === predator.id)) {
+              predator.active = false;
+              predator.cooldown = Math.min(predator.cooldown || 8, 6);
+              return;
+            }
+            predator.stageKey = curStageKey;
+          }
+        }
 
         if (!predator.active) {
           predator.cooldown -= dt;
           if (predator.cooldown <= 0) {
-            predator.active = true;
-            predator.maxHp = state.techs.eukaryote ? 4 : 3;
-            predator.hp = predator.maxHp;
-            const ang = Math.random() * Math.PI * 2;
-            const php = getHeroWorldPos();
-            const ring = getActiveLayout().predatorRing || [62, 34];
-            predator.x = php.x + Math.cos(ang) * ring[0];
-            predator.y = php.y + Math.sin(ang) * ring[1];
-            predator.autoTimer = 0;
-            addLog('红晶噬菌体侵入浅海！点击病毒击退，或升级「溶酶体」自动消灭。', 'crisis');
+            spawnEncounter(null, { silent: false, forced: false });
           }
         } else {
+          const enc = getActiveEncounter();
           const hp = getHeroWorldPos();
-          const dx = hp.x - predator.x;
-          const dy = hp.y - predator.y;
-          const dist = Math.hypot(dx, dy);
-          if (dist > 32) {
-            predator.x += (dx / dist) * 7.5 * dt;
-            predator.y += (dy / dist) * 6.0 * dt;
+          if (enc.kind === 'threat') {
+            const dx = hp.x - predator.x;
+            const dy = hp.y - predator.y;
+            const dist = Math.hypot(dx, dy);
+            if (dist > 32) {
+              predator.x += (dx / dist) * 7.5 * dt;
+              predator.y += (dy / dist) * 6.0 * dt;
+            }
+            if (Math.abs(dx) > 2) predator.flipX = dx < 0;
+          } else if (enc.kind === 'prey') {
+            predator.moveTimer -= dt;
+            if (predator.moveTimer <= 0) {
+              predator.moveTimer = 2.0 + Math.random() * 2.0;
+              const ang = Math.random() * Math.PI * 2;
+              const spd = 12 + Math.random() * 8;
+              predator.vx = Math.cos(ang) * spd;
+              predator.vy = Math.sin(ang) * (spd * 0.65);
+            }
+            predator.x += predator.vx * dt;
+            predator.y += predator.vy * dt;
+            const z = getSwimZone();
+            if (predator.x < z[0] + 6) { predator.x = z[0] + 6; predator.vx = Math.abs(predator.vx); }
+            if (predator.x > z[2] - 6) { predator.x = z[2] - 6; predator.vx = -Math.abs(predator.vx); }
+            if (predator.y < z[1] + 6) { predator.y = z[1] + 6; predator.vy = Math.abs(predator.vy); }
+            if (predator.y > z[3] - 6) { predator.y = z[3] - 6; predator.vy = -Math.abs(predator.vy); }
+            if (Math.abs(predator.vx) > 0.5) predator.flipX = predator.vx < 0;
+
+            if (predator.maxTtl > 0) {
+              predator.ttl -= dt;
+              if (predator.ttl <= 0) {
+                predator.active = false;
+                predator.forced = false;
+                predator.cooldown = 16 + Math.random() * 12;
+                return;
+              }
+            }
+          } else if (enc.kind === 'decomp') {
+            if (predator.maxTtl > 0) {
+              predator.ttl -= dt;
+              if (predator.ttl <= 0) {
+                predator.active = false;
+                predator.forced = false;
+                predator.cooldown = 16 + Math.random() * 12;
+                return;
+              }
+            }
           }
-          const lyso = state.structures.lysosome || 0;
-          if (lyso > 0) {
-            predator.autoTimer += dt * (0.48 + lyso * 0.35);
+
+          const defLv = getDefenseLevel();
+          if (defLv > 0) {
+            const autoRate = enc.kind === 'threat' ? (0.48 + defLv * 0.35) : (0.14 + defLv * 0.11);
+            predator.autoTimer += dt * autoRate;
             if (predator.autoTimer >= 1) {
               predator.autoTimer = 0;
               hitPredator(undefined, undefined, true);
@@ -5182,7 +6768,11 @@
       }
 
       function getClickBonusMult() {
-        let m = 1 + (state.structures.flagellum || 0) * 0.2;
+        let add = 0;
+        for (const d of STRUCTURES) {
+          if (d.clickPct) add += (state.structures[d.id] || 0) * d.clickPct;
+        }
+        let m = 1 + add;
         m *= evoEffect('click');
         m *= genusFx('click');
         return m;
@@ -5227,8 +6817,8 @@
       }
 
       function hitTestPixelWorld(wx, wy) {
-        if (predator.active && Math.hypot(wx - predator.x, wy - predator.y) < 22) return 'phage';
-        if (vesicle.active && Math.hypot(wx - vesicle.x, wy - vesicle.y) < 14) return 'vesicle';
+        if (predator.active && Math.hypot(wx - predator.x, wy - predator.y) < 24) return 'phage';
+        if (vesicle.active && Math.hypot(wx - vesicle.x, wy - vesicle.y) < 15) return 'vesicle';
         const lms = (getActiveLayout().landmarks || []).filter(lm => LANDMARK_ACTION[lm.role] && isLandmarkActive(lm));
         for (const lm of lms) {
           if (lm.front && landmarkHit(lm, wx, wy)) return LANDMARK_ACTION[lm.role];
@@ -5338,31 +6928,67 @@
 
       function hitPredator(clientX, clientY, isAuto = false) {
         if (!predator.active) return;
+        const enc = getActiveEncounter();
         predator.hp -= 1;
         predator.hitFlash = 1;
-        spawnPixelBurst(predator.x, predator.y, '#e11d48', 8);
+        spawnPixelBurst(predator.x, predator.y, enc.hitColor || '#e11d48', 8);
 
         if (predator.hp > 0) {
-          AudioFX.tap(320, 0.05, 'square', 0.03);
-          if (!isAuto) spawnFloat(`击中病毒 (${predator.hp}/${predator.maxHp})`, '#be123c', clientX, clientY);
+          AudioFX.tap(enc.kind === 'threat' ? 320 : 510, 0.05, enc.kind === 'threat' ? 'square' : 'triangle', 0.032);
+          // 猎物被点中时灵巧躲闪跳跃一小段距离，增加追捕手感
+          if (enc.kind === 'prey' && !isAuto) {
+            const z = getSwimZone();
+            const hopAng = Math.random() * Math.PI * 2;
+            const hopDist = 22 + Math.random() * 14;
+            predator.x = Math.max(z[0] + 8, Math.min(z[2] - 8, predator.x + Math.cos(hopAng) * hopDist));
+            predator.y = Math.max(z[1] + 8, Math.min(z[3] - 8, predator.y + Math.sin(hopAng) * hopDist));
+            predator.vx = Math.cos(hopAng) * 16;
+            predator.vy = Math.sin(hopAng) * 10;
+            predator.flipX = predator.vx < 0;
+          }
+          const hitCol = enc.kind === 'threat' ? '#be123c' : (enc.kind === 'decomp' ? '#047857' : '#b45309');
+          if (!isAuto) spawnFloat(`${enc.hitMsg} (${predator.hp}/${predator.maxHp})`, hitCol, clientX, clientY);
+          refreshFastUI();
           return;
         }
 
         predator.active = false;
-        predator.cooldown = 34 + Math.random() * 18;
+        predator.forced = false;
+        predator.cooldown = enc.kind === 'threat' ? (30 + Math.random() * 16) : (20 + Math.random() * 14);
         spawnPixelBurst(predator.x, predator.y, '#fbbf24', 14);
 
         const caps = getCaps();
-        const lysoBonus = 1 + (state.structures.lysosome || 0) * 0.25;
+        const structLootBonus = getLootStructBonus(enc.kind);
         const phagoBonus = evoEffect('loot') * genusFx('loot');
-        const rLoot = Math.max(14, Math.round(caps.rna * 0.12 * lysoBonus * phagoBonus));
-        const dLoot = Math.max(8, Math.round(caps.dna * 0.14 * lysoBonus * phagoBonus));
-        addResource('rna', rLoot);
-        addResource('dna', dLoot);
+        const mult = structLootBonus * phagoBonus;
+
+        const drops = [];
+        if (enc.id === 'phage') {
+          const rLoot = Math.max(14, Math.round(caps.rna * 0.12 * mult));
+          const dLoot = Math.max(8, Math.round(caps.dna * 0.14 * mult));
+          addResource('rna', rLoot);
+          addResource('dna', dLoot);
+          drops.push({ res: 'rna', amt: rLoot }, { res: 'dna', amt: dLoot });
+        } else {
+          let poolRes = (enc.lootRes || ['protein', 'biomass']).filter(r => state.unlockedRes[r]);
+          if (!poolRes.length) poolRes = ['rna', 'dna'];
+          const pcts = enc.kind === 'threat' ? [0.11, 0.10, 0.08] : [0.13, 0.12, 0.09];
+          const mins = [16, 12, 10];
+          poolRes.forEach((r, idx) => {
+            const p = pcts[Math.min(idx, pcts.length - 1)];
+            const amt = Math.max(mins[Math.min(idx, mins.length - 1)], Math.round((caps[r] || 100) * p * mult));
+            addResource(r, amt);
+            drops.push({ res: r, amt });
+          });
+        }
 
         AudioFX.chord();
-        spawnFloat(`${isAuto ? '自动杀毒' : '消灭病毒'} +${dLoot} DNA!`, '#be123c', clientX, clientY);
-        addLog(`${isAuto ? '溶酶体自动消灭' : '手动消灭'}来袭病毒，抢回 +${rLoot} RNA、+${dLoot} DNA！`, 'crisis');
+        const mainDrop = drops[0] || { res: 'dna', amt: 10 };
+        const floatCol = enc.kind === 'threat' ? '#be123c' : (enc.kind === 'decomp' ? '#047857' : '#b45309');
+        spawnFloat(`${isAuto ? enc.autoMsg : enc.winMsg} +${fmt(mainDrop.amt)} ${RESOURCES[mainDrop.res]?.name || mainDrop.res}!`, floatCol, clientX, clientY);
+        const dropText = drops.map(d => `+${fmt(d.amt)} ${RESOURCES[d.res]?.name || d.res}`).join('、');
+        const logPrefix = isAuto ? `${enc.autoMsg}完成「${enc.name}」` : `${enc.winMsg}「${enc.name}」`;
+        addLog(`${logPrefix}，收获 ${dropText}！`, enc.kind === 'threat' ? 'crisis' : 'info');
         refreshFastUI();
       }
 
@@ -5376,17 +7002,18 @@
         if (hit === 'vesicle') {
           vesicle.active = false;
           vesicle.cooldown = 20 + Math.random() * 14;
+          const vTheme = getVesicleTheme(getEvoStage(), getSceneInfo());
           const caps = getCaps();
-          const phago = evoEffect('loot');
+          const phago = evoEffect('loot') * genusFx('loot');
           const rGain = Math.max(14, Math.floor(caps.rna * 0.16 * phago));
           const dGain = Math.max(6, Math.floor(caps.dna * 0.14 * phago));
           addResource('rna', rGain);
           addResource('dna', dGain);
-          state.activeBuff = { name: '加速 ×1.4', mult: 1.4, remainingSec: 18 };
+          state.activeBuff = { name: vTheme.buffName || '加速 ×1.4', mult: 1.4, remainingSec: 18 };
           AudioFX.chord();
-          spawnPixelBurst(wx, wy, '#fbbf24', 12);
-          spawnFloat(`+${rGain} RNA · +${dGain} DNA`, '#b45309', e.clientX, e.clientY);
-          addLog(`捡到金色营养泡：+${rGain} RNA、+${dGain} DNA，18 秒内产出 ×1.4！`, 'info');
+          spawnPixelBurst(wx, wy, vTheme.mid || '#fbbf24', 12);
+          spawnFloat(`+${fmt(rGain)} RNA · +${fmt(dGain)} DNA`, '#b45309', e.clientX, e.clientY);
+          addLog(`${vTheme.logVerb}：+${fmt(rGain)} RNA、+${fmt(dGain)} DNA，18 秒内产出 ×1.4！`, 'info');
           refreshFastUI();
           return;
         }
@@ -5404,7 +7031,19 @@
        * 6. PERSISTENT-DOM UI ENGINE (Fixes Click-Swallowing Bug 100%!)
        * ===================================================================== */
       let structGridSignature = '';
+      let retiredStructsSig = '';
       let quickTechSignature = '';
+
+      function pruneRetiredQueueItems() {
+        const tierInfo = getActiveStructureTier(state, getEvoStage());
+        const before = state.queue.length;
+        state.queue = state.queue.filter((item) => {
+          if (item.kind !== 'struct') return true;
+          const d = STRUCT_BY_ID[item.id];
+          return !!(d && d.eraTier === tierInfo.tier && d.realm === tierInfo.realm);
+        });
+        return before - state.queue.length;
+      }
 
       // 危机由节点数据触发：走过的节点带 crisis，且该危机的 requires 都已解决
       function getPendingCrisis(s = state) {
@@ -5468,6 +7107,7 @@
           if (!canAfford(cost)) return false;
           payCost(cost);
         }
+        const prevTier = getActiveStructureTier(state);
         state.techs[id] = true;
         if (!Array.isArray(state.evoPath)) state.evoPath = [];
         state.evoPath.push(id);
@@ -5489,6 +7129,21 @@
           try { n.onTake(state, { silent: !!opts.silent }); } catch (err) { console.warn('[starfire] onTake 出错', id, err); }
         }
 
+        const nextEvo = getEvoStage();
+        const nextTier = getActiveStructureTier(state, nextEvo);
+        const tierChanged = nextTier.tier !== prevTier.tier || nextTier.realm !== prevTier.realm;
+        if (tierChanged) {
+          pruneRetiredQueueItems();
+        }
+        // 切换时代/场景时若当前视窗遭遇已不适配新阶段池，则安静离场
+        if (predator.active && !predator.forced) {
+          const newPool = getEncounterPool(nextEvo, getSceneInfo().key);
+          if (!newPool.some(p => p.id === predator.id)) {
+            predator.active = false;
+            predator.cooldown = Math.min(predator.cooldown || 8, 6);
+          }
+        }
+
         if (opts.silent) return true;
 
         AudioFX.chord();
@@ -5501,6 +7156,9 @@
         } else {
           addLog(`阶段突破【${n.name}】：${n.desc}`, 'milestone');
           showToast(n.isLeaf ? `抵达终点物种：${(getSpeciesDef(n.species) || n).name}` : `演化突破：${n.name}`);
+        }
+        if (tierChanged) {
+          addLog(`身体构造迈入新阶【${nextTier.title}】！前代构造已固化为底层基础（产出永久保留），全新躯体构造已从头开放！`, 'milestone');
         }
         if (n.takeLog) addLog(n.takeLog, 'milestone');
 
@@ -5525,10 +7183,14 @@
       }
 
       function handleStructureAction(structId, forceQueue = false) {
-        const def = STRUCTURES.find(s => s.id === structId);
+        const def = STRUCT_BY_ID[structId];
         if (!def) return;
+        const evo = getEvoStage();
+        const tierInfo = getActiveStructureTier(state, evo);
+        if (def.eraTier !== tierInfo.tier || def.realm !== tierInfo.realm || !def.unlocked(state)) return;
+        const disp = getStructureDisplay(def, evo);
         if (forceQueue || state.queueMode || holdQKey) {
-          enqueueItem('struct', def.id, def.name);
+          enqueueItem('struct', def.id, disp.name);
           return;
         }
         const bulk = getBulkInfo(def);
@@ -5541,7 +7203,7 @@
         AudioFX.tap(390 + state.structures[structId] * 16, 0.07, 'triangle', 0.045);
 
         if (prev === 0) {
-          addLog(`首次演化出「${def.name}」：${def.desc}`, 'milestone');
+          addLog(`首次演化出「${disp.name}」：${disp.desc}`, 'milestone');
         }
         renderAllPanels(true);
       }
@@ -5561,15 +7223,23 @@
         if (!state.queue.length) return;
         const head = state.queue[0];
         if (head.kind === 'struct') {
-          const def = STRUCTURES.find(s => s.id === head.id);
-          if (!def || !def.unlocked(state)) return;
+          const def = STRUCT_BY_ID[head.id];
+          const evo = getEvoStage();
+          const tierInfo = getActiveStructureTier(state, evo);
+          if (!def || def.eraTier !== tierInfo.tier || def.realm !== tierInfo.realm) {
+            state.queue.shift();
+            renderQueue();
+            return;
+          }
+          if (!def.unlocked(state)) return;
           const stepCost = getStructureSingleCost(def, 0);
           if (canAfford(stepCost)) {
+            const disp = getStructureDisplay(def, evo);
             payCost(stepCost);
             state.structures[def.id] = (state.structures[def.id] || 0) + 1;
             state.queue.shift();
             AudioFX.tap(460, 0.05, 'triangle', 0.035);
-            addLog(`队列自动完成：「${def.name}」升至 Lv.${state.structures[def.id]}`, 'info');
+            addLog(`队列自动完成：「${disp.name}」升至 Lv.${state.structures[def.id]}`, 'info');
             renderAllPanels(true);
           }
         } else if (head.kind === 'tech') {
@@ -5623,6 +7293,7 @@
         const container = document.getElementById('resourceList');
         const caps = getCaps();
         const rates = getRates();
+        const evo = getEvoStage();
 
         for (const r of Object.values(RESOURCES)) {
           let row = document.getElementById(`res-row-${r.id}`);
@@ -5630,6 +7301,7 @@
             if (row) row.classList.add('hidden');
             continue;
           }
+          const subText = getResourceSub(r.id, evo);
           if (!row) {
             row = document.createElement('div');
             row.id = `res-row-${r.id}`;
@@ -5637,7 +7309,7 @@
             row.className = 'rounded-md bg-white/94 border border-stone-300 px-2.5 py-1.5 shadow-2xs transition';
             row.innerHTML = `
               <div class="flex items-center justify-between text-xs">
-                <span class="font-bold" style="color:${r.color}">${r.name} <span class="text-[10px] font-normal text-stone-500">${r.sub}</span></span>
+                <span class="font-bold" style="color:${r.color}">${r.name} <span id="res-sub-${r.id}" class="text-[10px] font-normal text-stone-500">${subText}</span></span>
                 <div class="flex items-center gap-1.5">
                   <svg width="42" height="12" class="inline-block opacity-75"><polyline id="res-spark-${r.id}" fill="none" stroke="${r.stroke}" stroke-width="1.3" points="" /></svg>
                   <span id="res-rate-${r.id}" class="mono text-[11px] font-semibold text-stone-400">+0/s</span>
@@ -5654,6 +7326,8 @@
             container.appendChild(row);
           }
           row.classList.remove('hidden');
+          const subEl = document.getElementById(`res-sub-${r.id}`);
+          if (subEl && subEl.textContent !== subText) subEl.textContent = subText;
 
           const val = state.resources[r.id] || 0;
           const cap = caps[r.id];
@@ -5674,10 +7348,40 @@
           document.getElementById(`res-spark-${r.id}`).setAttribute('points', buildSparklinePoints(r.id));
         }
 
+        // 左上角视窗遭遇状态胶囊：威胁显示红色减产，猎物/分解显示友好绿色/琥珀色机会提示
         const drainBadge = document.getElementById('parasiteDrainBadge');
-        drainBadge.classList.toggle('hidden', !predator.active);
-        if (predator.active) {
-          drainBadge.textContent = `病毒 -${Math.round(getParasiteDrainPct() * 100)}%`;
+        if (drainBadge) {
+          if (!predator.active) {
+            drainBadge.classList.add('hidden');
+          } else {
+            const enc = getActiveEncounter();
+            drainBadge.classList.remove('hidden');
+            if (enc.kind === 'threat') {
+              drainBadge.className = 'text-[10px] px-1.5 py-0.2 rounded bg-rose-100 text-rose-800 border border-rose-300 font-bold mono';
+              drainBadge.textContent = `${enc.drainLabel || enc.shortName} -${Math.round(getParasiteDrainPct() * 100)}%`;
+            } else if (enc.kind === 'decomp') {
+              drainBadge.className = 'text-[10px] px-1.5 py-0.2 rounded bg-emerald-100 text-emerald-900 border border-emerald-300 font-bold';
+              drainBadge.textContent = enc.pillLabel || `${enc.shortName} · 点击分解`;
+            } else {
+              drainBadge.className = 'text-[10px] px-1.5 py-0.2 rounded bg-amber-100 text-amber-900 border border-amber-400 font-bold';
+              drainBadge.textContent = enc.pillLabel || `发现${enc.shortName} · 点击捕猎`;
+            }
+          }
+        }
+
+        // 左侧手动按钮标题随阶段/三界自然变化
+        const rnaBtnLbl = document.getElementById('btnSynthRnaLabel');
+        const dnaBtnLbl = document.getElementById('btnSynthDnaLabel');
+        if (rnaBtnLbl && dnaBtnLbl) {
+          let rLabel = '采集 RNA', dLabel = '合成 DNA';
+          if (evo.rank >= 4) {
+            dLabel = '基因演化';
+            if (evo.kingdom === 'plant') rLabel = '光合吸收';
+            else if (evo.kingdom === 'fungi') rLabel = '分泌分解';
+            else rLabel = '觅食采补';
+          }
+          if (rnaBtnLbl.textContent !== rLabel) rnaBtnLbl.textContent = rLabel;
+          if (dnaBtnLbl.textContent !== dLabel) dnaBtnLbl.textContent = dLabel;
         }
 
         const cMult = getClickBonusMult();
@@ -5738,45 +7442,59 @@
         btn.textContent = ready ? '立即适应过关' : (!prereqOk ? '先满足前置' : '资源不足');
       }
 
-      // PERSISTENT-DOM Evolve Grid: Only rebuilds skeleton when unlocked set changes, patches numbers in-place every frame!
+      // PERSISTENT-DOM 3-Tier Evolve Grid: 只渲染当前构造大阶的新结构，前代构造折叠收纳为「已固化前代基础」
       function renderEvolveGrid(forceRebuild = false) {
         const sGrid = document.getElementById('gridStructures');
-        const unlockedList = STRUCTURES.filter(d => d.unlocked(state));
-        const lockedList = STRUCTURES.filter(d => !d.unlocked(state)).slice(0, 2);
+        const evo = getEvoStage();
+        const tierInfo = getActiveStructureTier(state, evo);
+        const activeTierStructs = STRUCTURES.filter(d => d.eraTier === tierInfo.tier && d.realm === tierInfo.realm);
+        const unlockedList = activeTierStructs.filter(d => d.unlocked(state));
+        const lockedList = activeTierStructs.filter(d => !d.unlocked(state)).slice(0, 2);
 
-        document.getElementById('structCountBadge').textContent = `(${unlockedList.length}/${STRUCTURES.length})`;
+        const secTitle = document.getElementById('structSectionTitle');
+        const secHint = document.getElementById('structSectionHint');
+        if (secTitle && secTitle.textContent !== tierInfo.title) secTitle.textContent = tierInfo.title;
+        if (secHint && secHint.textContent !== tierInfo.hint) secHint.textContent = tierInfo.hint;
+        document.getElementById('structCountBadge').textContent = `(${unlockedList.length}/${activeTierStructs.length})`;
 
-        const newStructSig = unlockedList.map(d => d.id).join(',') + '|' + lockedList.map(d => d.id).join(',');
+        const variantTag = `${tierInfo.tier}:${tierInfo.realm}:${isFlytrapRoute(state, evo) ? 'ft' : 'n'}:${state.techs.plant_succulent ? 'c' : ''}${state.techs.plant_kelp ? 'k' : ''}${state.techs.fungi_lichen ? 'l' : ''}`;
+        const newStructSig = variantTag + '|' + unlockedList.map(d => d.id).join(',') + '|' + lockedList.map(d => d.id).join(',');
         if (forceRebuild || newStructSig !== structGridSignature) {
           structGridSignature = newStructSig;
-          let html = unlockedList.map(def => `
+          let html = unlockedList.map(def => {
+            const disp = getStructureDisplay(def, evo);
+            return `
             <button id="card-struct-${def.id}" data-struct="${def.id}" class="evolve-btn p-2.5 text-left flex flex-col justify-between min-h-[82px]">
               <div class="flex items-start justify-between gap-1 pointer-events-none">
                 <div>
-                  <span class="text-xs font-bold text-stone-900">${def.name}</span>
-                  <span class="ml-1 text-[10px] px-1.5 py-0.2 rounded bg-stone-200/90 text-stone-700 font-medium">${def.tag}</span>
+                  <span class="text-xs font-bold text-stone-900">${disp.name}</span>
+                  <span class="ml-1 text-[10px] px-1.5 py-0.2 rounded bg-stone-200/90 text-stone-700 font-medium">${disp.tag}</span>
                 </div>
                 <span id="struct-cnt-${def.id}" class="mono text-xs font-bold px-1.5 py-0.2 rounded bg-teal-50 border border-teal-200/80 text-teal-900">0</span>
               </div>
-              <div class="text-[11px] text-teal-900 font-medium mt-1 pointer-events-none">${def.effectDesc}</div>
+              <div class="text-[11px] text-teal-900 font-medium mt-1 pointer-events-none">${disp.effectDesc}</div>
               <div class="text-[10px] mono mt-1.5 flex items-end justify-between gap-1.5 pointer-events-none">
                 <span id="struct-cost-${def.id}" class="leading-snug"></span>
                 <span id="struct-pct-${def.id}" class="text-stone-400 shrink-0">0%</span>
               </div>
               <div id="struct-fill-${def.id}" class="evolve-btn-fill" style="width:0%"></div>
             </button>
-          `).join('');
+          `;
+          }).join('');
 
-          html += lockedList.map(def => `
+          html += lockedList.map(def => {
+            const disp = getStructureDisplay(def, evo);
+            return `
             <div class="evolve-ghost-card p-2.5 flex flex-col justify-between min-h-[82px] select-none">
               <div class="flex items-center justify-between">
-                <span class="text-xs font-semibold text-stone-600">🔒 ${def.name}</span>
+                <span class="text-xs font-semibold text-stone-600">🔒 ${disp.name}</span>
                 <span class="text-[10px] px-1.5 rounded bg-stone-200/70 text-stone-500">待演化</span>
               </div>
-              <div class="text-[10px] text-stone-500 mt-1">${def.effectDesc}</div>
+              <div class="text-[10px] text-stone-500 mt-1">${disp.effectDesc}</div>
               <div class="text-[10px] text-amber-800/85 font-medium mt-1">${def.unlockHint}</div>
             </div>
-          `).join('');
+          `;
+          }).join('');
           sGrid.innerHTML = html;
         }
 
@@ -5802,6 +7520,60 @@
             pctEl.className = 'text-stone-400 shrink-0';
           }
           document.getElementById(`struct-fill-${def.id}`).style.width = `${pct.toFixed(0)}%`;
+        }
+
+        // 已固化前代基础（可折叠只读明细，产出与上限永久保留）
+        const retiredWrap = document.getElementById('retiredStructsWrap');
+        if (retiredWrap) {
+          const retiredBuilt = STRUCTURES.filter(d => (d.eraTier !== tierInfo.tier || d.realm !== tierInfo.realm) && (state.structures[d.id] || 0) > 0);
+          if (!retiredBuilt.length) {
+            retiredWrap.classList.add('hidden');
+            retiredStructsSig = '';
+          } else {
+            retiredWrap.classList.remove('hidden');
+            const newRetSig = tierInfo.realm + '|' + retiredBuilt.map(d => `${d.id}:${state.structures[d.id]}`).join(',');
+            if (forceRebuild || newRetSig !== retiredStructsSig) {
+              const prevDetails = document.getElementById('retiredStructsDetails');
+              const wasOpen = !!(prevDetails && prevDetails.open);
+              retiredStructsSig = newRetSig;
+              const byRealm = {};
+              let totalLv = 0;
+              for (const d of retiredBuilt) {
+                const cnt = state.structures[d.id] || 0;
+                totalLv += cnt;
+                (byRealm[d.realm] = byRealm[d.realm] || []).push({ def: d, cnt });
+              }
+              const realmSummary = Object.entries(byRealm).map(([rm, arr]) => {
+                const rmTitle = (STRUCTURE_REALM_TITLES[rm] && STRUCTURE_REALM_TITLES[rm].title) || rm;
+                const lv = arr.reduce((sum, x) => sum + x.cnt, 0);
+                return `${rmTitle} ${lv} 级`;
+              }).join(' + ');
+
+              const rowsHtml = Object.entries(byRealm).map(([rm, arr]) => {
+                const rmTitle = (STRUCTURE_REALM_TITLES[rm] && STRUCTURE_REALM_TITLES[rm].title) || rm;
+                const pills = arr.map(({ def, cnt }) => {
+                  const dInfo = getStructureDisplay(def, evo);
+                  return `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-white border border-stone-300/90 text-[10px] text-stone-700" title="${dInfo.effectDesc}"><span class="font-semibold text-stone-800">${dInfo.name}</span><span class="mono text-teal-800 font-bold">Lv.${cnt}</span></span>`;
+                }).join('');
+                return `
+                  <div class="pt-1.5 first:pt-1">
+                    <div class="text-[10px] font-bold text-stone-500 mb-1">${rmTitle}（已固化）</div>
+                    <div class="flex flex-wrap gap-1">${pills}</div>
+                  </div>
+                `;
+              }).join('');
+
+              retiredWrap.innerHTML = `
+                <details id="retiredStructsDetails" class="rounded-lg bg-stone-100/90 border border-stone-300/90 px-2.5 py-1.5 text-[10.5px] text-stone-700" ${wasOpen ? 'open' : ''}>
+                  <summary class="cursor-pointer select-none font-semibold text-stone-700 hover:text-teal-800 flex items-center justify-between gap-2">
+                    <span class="truncate">已固化前代基础（${realmSummary} · 共 ${totalLv} 级，持续提供底层产出）</span>
+                    <span class="text-[10px] text-stone-500 shrink-0">明细</span>
+                  </summary>
+                  <div class="mt-1.5 border-t border-stone-200/90 space-y-1">${rowsHtml}</div>
+                </details>
+              `;
+            }
+          }
         }
 
         // Persistent Quick Milestones Grid（含当前待选分岔 / 抵达终点物种的快捷跳转提示）
@@ -5918,6 +7690,7 @@
         return getGroupOptions(groupId).some(n => state.techs[n.id] || isNodeAvailable(n, state, true));
       }
 
+      let lastMutPanelSig = '';
       function renderMutationsPanel(onlyBadges = false) {
         const groups = getRelevantGroups();
         const chosenGroups = groups.filter(g => !!getGroupChoice(g.id));
@@ -5943,6 +7716,14 @@
         if (onlyBadges) return;
 
         const gateCrisis = isCrisisBlockingEvo();
+        const sig = [
+          gateCrisis ? gateCrisis.id : '',
+          openGroups.map(g => g.id + ':' + getGroupOptions(g.id).map(o => (isNodeAvailable(o) && canAfford(o.cost || {}) ? '1' : '0') + (isNodeLocked(o) ? 'L' : '')).join('')).join('|'),
+          chosenGroups.map(g => g.id + '=' + getGroupChoice(g.id)).join('|'),
+          futureGroups.map(g => g.id).join(',')
+        ].join('||');
+        if (sig === lastMutPanelSig) return;
+        lastMutPanelSig = sig;
         const renderGroupCard = (tier) => {
           const picked = getGroupChoice(tier.id);
           const opts = getGroupOptions(tier.id);
@@ -6063,6 +7844,21 @@
         document.getElementById('dnaActiveContent').classList.remove('hidden');
         document.getElementById('genePointsAvail').textContent = avail;
         document.getElementById('genePointsTotal').textContent = total;
+
+        const hintEl = document.getElementById('genePanelHint');
+        if (hintEl) {
+          const evo = getEvoStage();
+          const tierInfo = getActiveStructureTier(state, evo);
+          if (tierInfo.tier === 1) {
+            hintEl.textContent = '每个「核糖体」和「细胞核」给 1 点，缺什么资源就往哪边加。';
+          } else {
+            const sources = STRUCTURES
+              .filter(d => d.eraTier === tierInfo.tier && d.realm === tierInfo.realm && (d.genePts || 0) > 0)
+              .map(d => `「${getStructureDisplay(d, evo).name}」(+${d.genePts}点/级)`);
+            const srcText = sources.length ? `升级${sources.join('、')}可获得新基因点；` : '';
+            hintEl.textContent = `${srcText}前代已固化的基因点永久保留，缺什么资源就往哪边加。`;
+          }
+        }
 
         const list = document.getElementById('geneChannelsList');
         list.innerHTML = GENE_CHANNELS.map(ch => {
@@ -6825,7 +8621,7 @@
       function computeNextGoal() {
         const c = state.activeCrisis && getCrisisDef(state.activeCrisis);
         if (c) return c.goal || `⚠ 先解除「${c.title}」`;
-        if ((state.structures.membrane || 0) < 1) return '攒 14 RNA 造第 1 层「细胞膜」';
+        if (!hasEvoFlag('multicell') && (state.structures.membrane || 0) < 1) return '攒 14 RNA 造第 1 层「细胞膜」';
         const evo = getEvoStage();
         const nextTech = EVO_NODES.find(n => n.kind === 'tech' && isNodeAvailable(n));
         if (nextTech) return nextTech.goalHint || `研究「${nextTech.name}」`;
@@ -6856,12 +8652,23 @@
 
         const s = state.structures;
         const evo = getEvoStage();
+        const tierInfo = getActiveStructureTier(state, evo);
         const actGenus = getActiveGenusDef();
         const actSp = getActiveSpeciesDef();
         const morphName = getOrganismStageLabel();
-        document.getElementById('overlayStatus').textContent =
-          `${morphName} · 膜 ${s.membrane} · 细胞器 ${s.organelle}` +
-          (s.mitochondria > 0 ? ` · 线粒体 ${s.mitochondria}` : '');
+        const overlayParts = [morphName];
+        if (tierInfo.tier === 1) {
+          overlayParts.push(`膜 ${s.membrane || 0}`, `细胞器 ${s.organelle || 0}`);
+          if ((s.mitochondria || 0) > 0) overlayParts.push(`线粒体 ${s.mitochondria}`);
+        } else {
+          const tierDefs = STRUCTURES.filter(d => d.eraTier === tierInfo.tier && d.realm === tierInfo.realm);
+          const built = tierDefs.filter(d => (s[d.id] || 0) > 0);
+          (built.length ? built : tierDefs).slice(0, 3).forEach(d => {
+            const disp = getStructureDisplay(d, evo);
+            overlayParts.push(`${disp.short || disp.name} ${s[d.id] || 0}`);
+          });
+        }
+        document.getElementById('overlayStatus').textContent = overlayParts.join(' · ');
 
         const pct = computeProgressPct(state);
         document.getElementById('statMilestonePct').textContent = `${pct}%`;
@@ -6869,8 +8676,18 @@
         document.getElementById('nextGoalText').textContent = computeNextGoal();
 
         document.getElementById('statGlobalMult').textContent = `${Math.round(getGlobalMultiplier() * 100)}%`;
-        const lyso = state.structures.lysosome || 0;
-        document.getElementById('statImmunity').textContent = lyso > 0 ? `自动 Lv.${lyso}` : '手动点击';
+        const immLabelEl = document.getElementById('statImmunityLabel');
+        if (immLabelEl) {
+          let immLabel = '杀毒防御';
+          if (evo.rank >= 4) {
+            if (evo.kingdom === 'plant') immLabel = isFlytrapRoute(state, evo) ? '捕虫与防啃' : '防啃抗虫';
+            else if (evo.kingdom === 'fungi') immLabel = '抗菌护网';
+            else immLabel = '捕猎与防卫';
+          }
+          if (immLabelEl.textContent !== immLabel) immLabelEl.textContent = immLabel;
+        }
+        const defLv = getDefenseLevel();
+        document.getElementById('statImmunity').textContent = defLv > 0 ? `自动 Lv.${defLv}` : '手动点击';
         const imprints = getImprints();
         document.getElementById('statMutationCount').textContent = `${imprints.length} 项`;
 
@@ -6891,8 +8708,8 @@
               : 'ml-1 px-1.5 py-0.2 rounded-full bg-amber-100 text-amber-900 text-[10px] mono font-semibold');
         }
 
-        const season = SEASONS[state.seasonIdx] || SEASONS[0];
-        document.getElementById('seasonBadge').textContent = `${season.name} · ${season.desc.split('，')[1] || ''}`;
+        const sd = getSeasonDisplay(state.seasonIdx, evo, getSceneInfo());
+        document.getElementById('seasonBadge').textContent = `${sd.name} · ${sd.shortBonus}`;
         document.getElementById('elapsedTime').textContent = formatAgeMa(state.ageMa, true);
 
         let stageLabel = evo.stageLabel || '原初细胞';
@@ -6908,11 +8725,11 @@
           buffEl.textContent = `${state.activeBuff.name} (${Math.ceil(state.activeBuff.remainingSec)}s)`;
           buffEl.className = 'mono font-bold text-amber-700';
         } else {
-          buffEl.textContent = season.envLabel;
+          buffEl.textContent = sd.envLabel;
           buffEl.className = 'mono text-stone-600';
         }
 
-        // Live-refresh Hover Inspector countdown!
+        // Live-refresh Hover Inspector countdown or stage-adapted default tip!
         refreshActiveInspector();
       }
 
@@ -6930,6 +8747,8 @@
       /* =====================================================================
        * 7. LIVE FORMULA INSPECTOR
        * ===================================================================== */
+      let lastDefaultTipKey = '';
+
       function setInspector(title, tag, desc, meta) {
         document.getElementById('hoverTitle').textContent = title;
         document.getElementById('hoverTag').textContent = tag;
@@ -6937,9 +8756,90 @@
         document.getElementById('hoverMeta').innerHTML = meta;
       }
 
-      function inspectStructure(structId) {
-        const def = STRUCTURES.find(s => s.id === structId);
+      function refreshDefaultInspectorTip(evo = getEvoStage()) {
+        if (hoveredTarget) return;
+        const key = `${evo.rank < 4 ? 'cell' : (evo.kingdom || 'animal')}|${evo.habitat || 'water'}|${isFlytrapRoute(state, evo) ? 'ft' : 'n'}|${cellView.mode}`;
+        if (key === lastDefaultTipKey) return;
+        lastDefaultTipKey = key;
+
+        if (cellView.mode === 'cell') {
+          setInspector(
+            '正在观察单个细胞内部',
+            '微观视图',
+            '鼠标移到细胞器、细胞壁或液泡上可以查看详细说明，随时可切回外面世界。',
+            '点击右上角返回按钮、滚轮缩小或按 Esc 退出细胞视图'
+          );
+          return;
+        }
+        if (evo.rank < 4) {
+          setInspector(
+            '点热泉采集 RNA，点中央细胞放大看内部',
+            '提示',
+            '左侧可以查看资源和一键合成，上方画面里的地标都能直接点击，鼠标移到任何按钮上都能看说明。',
+            '按住 Ctrl/Shift/Alt 批量升级，按住 Q 排队'
+          );
+          return;
+        }
+        if (evo.kingdom === 'plant') {
+          if (isFlytrapRoute(state, evo)) {
+            setInspector(
+              '点地标吸收养分，飞虫经过时点击合拢捕虫夹',
+              '提示',
+              '叶片自动进行光合积累，路过的飞虫不会扣产出、点击捕虫加餐；害虫啃食时点击分泌毒腺驱赶。',
+              '点画面主角可放大观察单个植物细胞 · 滚轮可缩放镜头'
+            );
+          } else if (evo.habitat === 'water') {
+            setInspector(
+              '点地标汲取养分，海胆啃藻时点击驱赶',
+              '提示',
+              '巨藻随洋流自动光合生长，海胆啃咬时点它释放苦碱；矿物质鱼群游过时点击汲取丰富养分。',
+              '点画面主角可放大观察单个植物细胞 · 滚轮可缩放镜头'
+            );
+          } else {
+            setInspector(
+              '点地标吸收养分，林下腐叶堆可直接点取补肥',
+              '提示',
+              '枝叶与根系自动积累养分，遇到林下腐叶堆点击加快吸收；害虫啃叶时点击分泌苦碱棘刺驱赶。',
+              '点画面主角可放大观察单个植物细胞 · 滚轮可缩放镜头'
+            );
+          }
+          return;
+        }
+        if (evo.kingdom === 'fungi') {
+          setInspector(
+            '点新倒枯木加快分解，竞争霉菌出现时点击驱逐',
+            '提示',
+            '菌丝网络持续分解林下腐殖质，遇到倒木残骸点击收获丰厚生物质；竞争霉菌或食菌虫来袭时点击抗菌。',
+            '点画面主角可放大观察单个真菌细胞 · 滚轮可缩放镜头'
+          );
+          return;
+        }
+        setInspector(
+          '点画面地标采资源，遇到猎物快点击追捕',
+          '提示',
+          '天敌袭扰时会拖慢产出，点击即可反击驱赶；发现猎物不会扣产出，趁它溜走前点击能大赚蛋白与生物质。',
+          '点画面主角仍可放大观察单个动物细胞 · 滚轮可缩放镜头'
+        );
+      }
+
+      function inspectStructure(structId, opts = null) {
+        const def = STRUCT_BY_ID[structId];
         if (!def) return;
+        const evo = getEvoStage();
+        const disp = getStructureDisplay(def, evo, opts);
+        const tierInfo = getActiveStructureTier(state, evo);
+        const isRetired = !(opts && opts.forceCell) && (def.eraTier !== tierInfo.tier || def.realm !== tierInfo.realm);
+
+        if (isRetired) {
+          setInspector(
+            `${disp.name} (${state.structures[def.id] || 0} 级)`,
+            '已固化前代基础',
+            `${disp.desc}（${disp.effectDesc}）`,
+            '<span class="text-teal-800 font-semibold">前代构造已固化，持续提供底层产出与上限</span>'
+          );
+          return;
+        }
+
         const bulk = getBulkInfo(def);
         const capBlock = isCapBlocked(bulk.cost);
         const wait = estimateWaitSeconds(bulk.cost);
@@ -6954,9 +8854,9 @@
           waitStr = `大约再等 ${Math.ceil(wait)} 秒攒够`;
         }
         setInspector(
-          `${def.name} (${state.structures[def.id] || 0} 级)`,
+          `${disp.name} (${state.structures[def.id] || 0} 级)`,
           `涨价 ×${getEffectiveScale(def)}`,
-          `${def.desc}（${def.effectDesc}）`,
+          `${disp.desc}（${disp.effectDesc}）`,
           waitStr
         );
       }
@@ -6982,8 +8882,9 @@
         if (!r) return;
         const rates = getRates();
         const caps = getCaps();
+        const sub = getResourceSub(resId, getEvoStage());
         setInspector(
-          `${r.name}（${r.sub}）`,
+          `${r.name}（${sub}）`,
           '资源',
           `当前 ${fmt(state.resources[resId] || 0)} / 上限 ${fmt(caps[resId])}。`,
           `每秒 +${fmt(rates[resId] || 0)} · 总倍率 ${Math.round(getGlobalMultiplier() * 100)}%`
@@ -7011,12 +8912,24 @@
           else if (role === 'biomass') meta = `左键点击：花 2 ATP 采集 +${fmt(1.4 * mult)} 生物质`;
           setInspector(title, '可点击', desc, meta);
         } else if (lmId === 'phage') {
-          setInspector('来袭病毒', '敌人', '正在偷吸你的 RNA 和 DNA！', `快点它消灭（剩 ${predator.hp}/${predator.maxHp} 下），能反抢一笔基因资源`);
+          const enc = getActiveEncounter();
+          const ttlStr = (enc.kind !== 'threat' && predator.ttl > 0) ? `（约 ${Math.ceil(predator.ttl)} 秒后离开）` : '';
+          let meta = '';
+          if (enc.kind === 'threat') {
+            meta = `快点击驱赶（剩 ${predator.hp}/${predator.maxHp} 下），解除减产并赢取战利品`;
+          } else if (enc.kind === 'decomp') {
+            meta = `点击分解吸收（剩 ${predator.hp}/${predator.maxHp} 下）${ttlStr}，收获丰厚养分`;
+          } else {
+            meta = `点击追捕（剩 ${predator.hp}/${predator.maxHp} 下）${ttlStr}，不扣产出，捕获大赚一笔`;
+          }
+          setInspector(enc.name, enc.tag || '遭遇', enc.desc, meta);
         } else if (lmId === 'vesicle') {
-          setInspector('金色营养泡', '限时奖励', '顺着水流漂过的营养团，别让它溜走。', '点击拾取：拿一笔 RNA/DNA，并加速 18 秒！');
+          const vTheme = getVesicleTheme(getEvoStage(), getSceneInfo());
+          setInspector(vTheme.name, vTheme.tag, vTheme.desc, vTheme.inspectMeta);
         } else if (lmId === 'cell') {
           const evo = getEvoStage();
           const shownSp = evo.speciesId ? getSpeciesDef(evo.speciesId) : null;
+          const zoomHint = evo.rank >= 4 ? '左键点击：放大观察单个细胞内部' : '左键点击：放大进入细胞内部';
           if (evo.showSpecies && shownSp) {
             const g = getGenusDef(shownSp.genusId) || NO_GENUS;
             const bonusText = getLeafSpeciesId() === shownSp.id ? `已激活类群加成：${g.era0Desc}` : `外观预览（未定型）`;
@@ -7024,21 +8937,24 @@
               shownSp.name,
               g.name,
               `${shownSp.lore} 优点：${shownSp.posTraits.map(p => p.name).join('、')}；短板：${shownSp.negTrait.name}。`,
-              `${bonusText} · 左键点击：放大进入细胞内部`
+              `${bonusText} · ${zoomHint}`
             );
           } else {
             setInspector(
               evo.label || '你的细胞',
               '主角',
               evo.heroDesc || '你的细胞里装着基因、核糖体和各种细胞器，数量越多，里面越热闹。',
-              '左键点击：放大进入细胞内部'
+              zoomHint
             );
           }
         }
       }
 
       function refreshActiveInspector() {
-        if (!hoveredTarget) return;
+        if (!hoveredTarget) {
+          refreshDefaultInspectorTip(getEvoStage());
+          return;
+        }
         if (hoveredTarget.kind === 'struct') inspectStructure(hoveredTarget.id);
         else if (hoveredTarget.kind === 'tech') inspectTech(hoveredTarget.id);
         else if (hoveredTarget.kind === 'res') inspectResource(hoveredTarget.id);
@@ -7130,7 +9046,8 @@
         if (state.activeCrisis && getPendingCrisis(state) !== state.activeCrisis) state.activeCrisis = null;
 
         state.queue = (Array.isArray(parsed.queue) ? parsed.queue : []).filter((q) =>
-          q && ((q.kind === 'struct' && STRUCTURES.some((d) => d.id === q.id)) || (q.kind === 'tech' && EVO_BY_ID[q.id] && !state.techs[q.id])));
+          q && ((q.kind === 'struct' && !!STRUCT_BY_ID[q.id]) || (q.kind === 'tech' && EVO_BY_ID[q.id] && !state.techs[q.id])));
+        pruneRetiredQueueItems();
         if (!EVO_BY_ID[state.selectedTechId]) state.selectedTechId = 'lipid_vesicle';
         state.treeMode = state.treeMode === 'active' ? 'active' : 'all';
         state.logs = Array.isArray(parsed.logs) && parsed.logs.length ? parsed.logs.filter((l) => l && typeof l.text === 'string').slice(0, 80) : fresh.logs;
@@ -7174,6 +9091,10 @@
         }
 
         treeSvgSignature = '';
+        structGridSignature = '';
+        retiredStructsSig = '';
+        hoveredTarget = null;
+        lastDefaultTipKey = '';
         document.getElementById('chkQueueMode').checked = !!state.queueMode;
         document.getElementById('btnPause').textContent = state.paused ? '继续' : '暂停';
         document.getElementById('btnSpeed').textContent = `${state.speed || 1}x`;
@@ -7233,10 +9154,32 @@
        * 每个预设 = 一条进化路线（按顺序免费走过）+ 建筑 / 资源 / 危机 / 年代。
        * 路线经过 takeEvoNode，所以和真实游玩得到的状态完全一样（分岔锁定、解锁资源都对）。 */
       const CELL_PATH = ['lipid_vesicle', 'rna_translation', 'nucleic_replication', 'innate_immunity', 'motility'];
-      const MID_STRUCT = { membrane: 8, organelle: 8, ribosome: 6, nucleus: 5, lysosome: 3, flagellum: 3, mitochondria: 5, colony: 4, neural: 2 };
+      const CELL_BASE_STRUCT = { membrane: 7, organelle: 7, ribosome: 5, nucleus: 4, lysosome: 2, flagellum: 3, mitochondria: 5 };
       const MID_RES = { rna: 920, dna: 520, protein: 420, atp: 380, biomass: 310 };
-      const FULL_STRUCT = { membrane: 12, organelle: 12, ribosome: 8, nucleus: 7, lysosome: 5, flagellum: 5, mitochondria: 8, colony: 6, neural: 5 };
       const FULL_RES = { rna: 1650, dna: 1120, protein: 980, atp: 1180, biomass: 960 };
+
+      // 按目标路线所在构造大阶自动填入「前代已固化基础 + 当前大阶合理等级」
+      function buildPresetStructures(path, useFull = false, opts = {}) {
+        const tmp = { techs: {}, evoPath: path.slice() };
+        for (const id of path) tmp.techs[id] = true;
+        const tierInfo = getActiveStructureTier(tmp);
+        const k = getKingdom(tmp) || 'animal';
+        const out = Object.assign({}, CELL_BASE_STRUCT);
+        if (tierInfo.tier >= 2 && !opts.freshTier2) {
+          const t2Realm = k === 'plant' ? 'plant_early' : (k === 'fungi' ? 'fungi_early' : 'animal_early');
+          const t2Defs = STRUCTURES.filter(d => d.eraTier === 2 && d.realm === t2Realm);
+          t2Defs.forEach((d, idx) => {
+            out[d.id] = tierInfo.tier >= 3 ? (idx < 3 ? 4 : 3) : (idx < 3 ? 3 : 2);
+          });
+        }
+        if (tierInfo.tier >= 3 && !opts.freshTier3) {
+          const t3Defs = STRUCTURES.filter(d => d.eraTier === 3 && d.realm === tierInfo.realm);
+          t3Defs.forEach((d, idx) => {
+            out[d.id] = useFull ? (idx < 2 ? 4 : 3) : (idx < 2 ? 2 : 1);
+          });
+        }
+        return out;
+      }
 
       // 给定目标节点，自动反推完整前置路线、插入早期印记，并把沿途危机标为已渡过（排除正在测试的 activeCrisis）
       function buildPathPreset(targetId, opts = {}) {
@@ -7265,7 +9208,7 @@
         const useFull = opts.full || (targetNode && (targetNode.isLeaf || targetNode.tier >= 9));
         return {
           path,
-          structures: opts.structures || (useFull ? FULL_STRUCT : MID_STRUCT),
+          structures: opts.structures || buildPresetStructures(path, useFull, opts),
           resources: opts.resources || (useFull ? FULL_RES : MID_RES),
           resolved: [...resolvedSet],
           crisis: opts.crisis || null,
@@ -7287,9 +9230,8 @@
           resources: { rna: 390, dna: 185, protein: 125 },
           crisis: 'oxidation', ageMa: 2410.5,
           setup: () => {
-            predator.active = true;
+            spawnEncounter('phage', { x: 232, y: 123, silent: true, forced: true });
             predator.hp = 3; predator.maxHp = 3;
-            predator.x = 232; predator.y = 123;
             vesicle.active = true; vesicle.x = 160; vesicle.y = 144;
           }
         },
@@ -7302,7 +9244,7 @@
         cambrian_animal: buildPathPreset('multicellular', { ageMa: 565 }),
         snowball_colony: {
           path: [...CELL_PATH, 'silicate_wall', 'chemosynthesis', 'eukaryote', 'aerobic_respiration', 'kingdom_animal', 'multicellular'],
-          structures: { membrane: 8, organelle: 9, ribosome: 6, nucleus: 5, lysosome: 3, flagellum: 3, mitochondria: 5, colony: 5 },
+          structures: Object.assign({}, CELL_BASE_STRUCT, { ani_body: 3, ani_gut: 2, ani_gill: 2, ani_fin: 2, ani_defense: 1 }),
           resources: { rna: 780, dna: 410, protein: 320, atp: 290, biomass: 185 },
           resolved: ['oxidation'], crisis: 'snowball', ageMa: 715
         },
@@ -7312,17 +9254,17 @@
 
         // 中后期典型路线预设
         route_cephalopod: buildPathPreset('mol_cephalopod'),
-        route_crustacean: buildPathPreset('arth_crustacean'),
+        route_crustacean: buildPathPreset('arth_sea'),
         route_insect: buildPathPreset('arth_insect'),
         route_arachnid: buildPathPreset('arth_arachnid'),
-        route_amphibian: buildPathPreset('amph_water'),
+        route_amphibian: buildPathPreset('tet_amphibian'),
         route_mammal: buildPathPreset('mammal'),
         route_reptile: buildPathPreset('sau_reptile'),
         route_dinosaur: buildPathPreset('sau_dinosaur'),
         route_pterosaur: buildPathPreset('sau_pterosaur'),
         route_kelp: buildPathPreset('kelp_float'),
         route_plant_land: buildPathPreset('plant_vascular'),
-        route_fungi_land: buildPathPreset('fungi_land'),
+        route_fungi_land: buildPathPreset('fungi_woodrot'),
 
         // 路线危机专项验证预设
         crisis_ord_ice: buildPathPreset('mol_cephalopod', { crisis: 'ord_ice', ageMa: 445 }),
@@ -7353,6 +9295,16 @@
         state.speciesFinalized = null;
         state.era0Result = null;
         treeSvgSignature = '';
+        structGridSignature = '';
+        retiredStructsSig = '';
+        hoveredTarget = null;
+        lastDefaultTipKey = '';
+        if (cellView.mode !== 'world') {
+          cellView.mode = 'world';
+          cellView.prog = 0;
+          cellView.hoverId = null;
+          syncCellViewOverlay();
+        }
         for (const r of (p.resolved || [])) state.resolvedCrises[r] = true;
         for (const id of p.path) {
           if (!takeEvoNode(id, { free: true, silent: true })) console.warn('[starfire] 预设路线走不通：', id);
@@ -7377,7 +9329,7 @@
 
         const nextAvail = EVO_NODES.find(x => isNodeAvailable(x));
         state.selectedTechId = nextAvail ? nextAvail.id : (state.evoPath[state.evoPath.length - 1] || 'lipid_vesicle');
-        predator.active = false; predator.cooldown = 30;
+        predator.active = false; predator.forced = false; predator.cooldown = 30;
         vesicle.active = false; vesicle.cooldown = 8;
         // 镜头回到全景（上一个预设可能放大过）
         panU = 208; panV = 117; camZoom = 1.0; camGlideTarget = null;
@@ -7414,6 +9366,11 @@
         renderPixelScene(performance.now(), 0.016);
         return true;
       };
+      window.__spawnEncounter = function (kindOrId) {
+        const enc = spawnEncounter(kindOrId, { forced: true, silent: false });
+        renderPixelScene(performance.now(), 0.016);
+        return enc;
+      };
       window.__epochPresets = Object.keys(EPOCH_PRESETS);
       // 调试 / 自动测试用的入口（控制台：__sf.state、__sf.evo()、__sf.scene()、__sf.progress() 等）
       window.__sf = {
@@ -7424,6 +9381,16 @@
         progress: () => computeProgressPct(state),
         reachableSpecies: () => getReachableSpecies(state).map(s => s.id),
         crisis: () => (state.activeCrisis ? getCrisisDef(state.activeCrisis) : null),
+        structTier: () => getActiveStructureTier(state, getEvoStage()),
+        encounter: () => (predator.active ? Object.assign({}, predator, { def: getActiveEncounter() }) : null),
+        spawnEncounter: (kindOrId) => window.__spawnEncounter(kindOrId),
+        enterCellView: () => enterCellView(),
+        exitCellView: () => exitCellView(),
+        setSeason: (idx) => {
+          state.seasonIdx = ((idx || 0) % SEASONS.length + SEASONS.length) % SEASONS.length;
+          refreshFastUI();
+          renderPixelScene(performance.now(), 0.016);
+        },
         finalize: () => finalizeSpecies(),
         exportSave: () => encodeSave(),
         decodeSave: (str) => decodeSave(str),
@@ -7573,8 +9540,8 @@
           if (state.seasonTimer >= 40) {
             state.seasonTimer %= 40;
             state.seasonIdx = (state.seasonIdx + 1) % SEASONS.length;
-            const s = SEASONS[state.seasonIdx];
-            addLog(`浅海潮汐转换至「${s.name}」：${s.desc}。`, 'info');
+            const sd = getSeasonDisplay(state.seasonIdx, getEvoStage(), getSceneInfo());
+            addLog(`${sd.land ? '陆地气候' : '海流气候'}转换至「${sd.name}」：${sd.desc}。`, 'info');
           }
 
           const rates = getRates();
@@ -8183,8 +10150,19 @@
           e.target.textContent = '清空重置';
           state = createDefaultState();
           treeSvgSignature = '';
+          structGridSignature = '';
+          retiredStructsSig = '';
+          hoveredTarget = null;
+          lastDefaultTipKey = '';
           predator.active = false;
+          predator.forced = false;
           vesicle.active = false;
+          if (cellView.mode !== 'world') {
+            cellView.mode = 'world';
+            cellView.prog = 0;
+            cellView.hoverId = null;
+            syncCellViewOverlay();
+          }
           try {
             localStorage.removeItem(SAVE_KEY);
             LEGACY_KEYS.forEach(k => localStorage.removeItem(k));

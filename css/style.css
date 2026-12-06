@@ -186,6 +186,18 @@
       color: #9f1239;
     }
 
+    .pixel-badge-hunt {
+      background: rgba(254, 249, 195, 0.96);
+      border-color: #b45309;
+      color: #78350f;
+    }
+
+    .pixel-badge-decomp {
+      background: rgba(236, 253, 245, 0.96);
+      border-color: #047857;
+      color: #065f46;
+    }
+
     .svg-interactive {
       cursor: pointer;
       transition: filter 0.14s ease;

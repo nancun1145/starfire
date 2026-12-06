@@ -78,11 +78,11 @@
           <!-- Manual Actions -->
           <div class="grid grid-cols-2 gap-1.5 mt-1.5">
             <button id="btnSynthRna" class="evolve-btn px-2 py-1.5 text-left">
-              <div class="text-xs font-bold text-teal-800">采集 RNA</div>
+              <div id="btnSynthRnaLabel" class="text-xs font-bold text-teal-800">采集 RNA</div>
               <div id="rnaClickHint" class="text-[10px] text-stone-600 mono mt-0.5">+1 / 次</div>
             </button>
             <button id="btnSynthDna" class="evolve-btn px-2 py-1.5 text-left">
-              <div class="text-xs font-bold text-amber-800">合成 DNA</div>
+              <div id="btnSynthDnaLabel" class="text-xs font-bold text-amber-800">合成 DNA</div>
               <div id="dnaClickHint" class="text-[10px] text-stone-600 mono mt-0.5">2 RNA → 1</div>
             </button>
           </div>
@@ -110,7 +110,7 @@
               <span id="statGlobalMult" class="mono font-bold text-teal-800">100%</span>
             </div>
             <div class="flex justify-between">
-              <span class="text-stone-500">杀毒防御</span>
+              <span id="statImmunityLabel" class="text-stone-500">杀毒防御</span>
               <span id="statImmunity" class="mono font-semibold text-lime-800">手动点击</span>
             </div>
             <div class="flex justify-between">
@@ -266,10 +266,11 @@
 
             <div>
               <div class="flex items-center justify-between mb-1 px-0.5">
-                <span class="text-[11px] font-bold text-stone-600">身体结构</span>
-                <span class="text-[10px] text-stone-500">点击升级，自动生产资源</span>
+                <span id="structSectionTitle" class="text-[11px] font-bold text-stone-600">细胞构造</span>
+                <span id="structSectionHint" class="text-[10px] text-stone-500">点击升级，自动生产资源</span>
               </div>
               <div id="gridStructures" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-1.5"></div>
+              <div id="retiredStructsWrap" class="hidden mt-2"></div>
             </div>
           </div>
 
@@ -292,7 +293,7 @@
               <div class="rounded-lg bg-amber-50/90 border border-amber-300 p-2.5 flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <div class="text-xs font-bold text-stone-800">基因加点（随时可改）</div>
-                  <p class="text-[11px] text-stone-600 mt-0.5">每个「核糖体」和「细胞核」给 1 点，缺什么资源就往哪边加。</p>
+                  <p id="genePanelHint" class="text-[11px] text-stone-600 mt-0.5">每个「核糖体」和「细胞核」给 1 点，缺什么资源就往哪边加。</p>
                 </div>
                 <div class="px-2.5 py-1 rounded bg-white border border-stone-300 mono text-xs font-bold text-teal-800 shadow-2xs">
                   可用：<span id="genePointsAvail">0</span> / <span id="genePointsTotal">0</span>
