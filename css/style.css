@@ -1,0 +1,205 @@
+:root {
+      --bg-linen: #f4eee1;
+      --bg-sidebar: #ebe2cf;
+      --bg-card: #fffdf9;
+      --bg-card-disabled: #ede5d4;
+      --border-sand: #d2c3a8;
+      --border-strong: #b8a586;
+      --ink-900: #261e15;
+      --ink-700: #4d3f2f;
+      --ink-500: #786855;
+      --teal-700: #0f766e;
+      --amber-700: #b45309;
+      --terra-700: #c2410c;
+      --olive-700: #3f6212;
+      --rose-700: #be123c;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background-color: var(--bg-linen);
+      color: var(--ink-900);
+    }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .evolve-header {
+      background: linear-gradient(180deg, #ece3cf 0%, #e1d5bc 100%);
+      border-bottom: 1px solid var(--border-strong);
+      box-shadow: 0 1px 4px rgba(45, 32, 16, 0.08);
+    }
+
+    .evolve-col-left {
+      background: linear-gradient(180deg, #efe7d5 0%, #e6dbc4 100%);
+      border-right: 1px solid var(--border-strong);
+    }
+
+    .evolve-col-center {
+      background: radial-gradient(ellipse at 50% 0%, #fdfbf6 0%, #f3ecdd 100%);
+    }
+
+    .evolve-col-right {
+      background: linear-gradient(180deg, #efe7d5 0%, #e6dbc4 100%);
+      border-left: 1px solid var(--border-strong);
+    }
+
+    /* Pixel Canvas crisp nearest-neighbor upscaling */
+    .pixel-canvas {
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    /* Tactile Evolve Cards */
+    .evolve-btn {
+      position: relative;
+      background: linear-gradient(180deg, #ffffff 0%, #fbf7ee 100%);
+      border: 1px solid var(--border-sand);
+      border-radius: 7px;
+      box-shadow: 0 1px 2px rgba(40, 30, 18, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.92);
+      transition: background 0.12s ease, border-color 0.12s ease, transform 0.06s ease, box-shadow 0.12s ease;
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .evolve-btn:hover:not(.is-disabled) {
+      background: #fffefb;
+      border-color: #0d9488;
+      box-shadow: 0 4px 12px rgba(15, 118, 110, 0.15);
+    }
+
+    .evolve-btn:active:not(.is-disabled) {
+      transform: translateY(1px);
+    }
+
+    .evolve-btn.is-disabled {
+      background: var(--bg-card-disabled);
+      border-color: #d7cab2;
+      color: #847460;
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+
+    .evolve-btn.is-tech-ready {
+      background: linear-gradient(180deg, #fffbeb 0%, #fef3c7 100%);
+      border-color: #d97706;
+      box-shadow: 0 2px 9px rgba(217, 119, 6, 0.18);
+    }
+
+    .evolve-btn-fill {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      height: 3px;
+      background: linear-gradient(90deg, #0d9488, #d97706);
+      transition: width 0.15s ease;
+      pointer-events: none;
+    }
+
+    .evolve-ghost-card {
+      background: rgba(232, 222, 203, 0.48);
+      border: 1px dashed #bfb094;
+      border-radius: 7px;
+      color: #82725e;
+    }
+
+    /* Clean Evolve Tabs */
+    .evolve-tab {
+      position: relative;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-700);
+      border-bottom: 2.5px solid transparent;
+      transition: color 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+      border-radius: 6px 6px 0 0;
+      white-space: nowrap;
+    }
+
+    .evolve-tab:hover {
+      color: var(--ink-900);
+      background: rgba(180, 83, 9, 0.06);
+    }
+
+    .evolve-tab.active {
+      color: var(--teal-700);
+      border-bottom-color: var(--teal-700);
+      background: rgba(15, 118, 110, 0.08);
+    }
+
+    @keyframes pulseSoft {
+      0%, 100% { opacity: 0.55; }
+      50% { opacity: 1; }
+    }
+
+    @keyframes dashFlow {
+      to { stroke-dashoffset: -20; }
+    }
+
+    @keyframes floatUp {
+      0% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -32px) scale(1.06); }
+    }
+
+    .pulse-soft { animation: pulseSoft 2.2s ease-in-out infinite; }
+    .flow-line { stroke-dasharray: 5 5; animation: dashFlow 1.1s linear infinite; }
+
+    .floating-text {
+      position: absolute;
+      pointer-events: none;
+      font-weight: 800;
+      font-size: 12px;
+      text-shadow: 0 1px 0 #fffbeb, 0 -1px 0 #fffbeb, 1px 0 0 #fffbeb, -1px 0 0 #fffbeb, 0 2px 4px rgba(38, 30, 21, 0.35);
+      animation: floatUp 0.82s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      z-index: 30;
+    }
+
+    /* Pixel-styled crisp floating landmark badges */
+    #pixelStageCanvas { image-rendering: pixelated; image-rendering: crisp-edges; }
+    .pixel-art-img { image-rendering: pixelated; image-rendering: crisp-edges; }
+    .pixel-badge {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      padding: 1px 5px;
+      font-size: 9.5px;
+      font-weight: 700;
+      border-radius: 4px;
+      background: rgba(255, 252, 240, 0.88);
+      border: 1px solid rgba(146, 64, 14, 0.75);
+      color: #572806;
+      box-shadow: 0 1px 3px rgba(38, 28, 18, 0.22);
+      pointer-events: none;
+      white-space: nowrap;
+      z-index: 20;
+    }
+
+    .pixel-badge-danger {
+      background: rgba(255, 241, 242, 0.95);
+      border-color: #be123c;
+      color: #9f1239;
+    }
+
+    .svg-interactive {
+      cursor: pointer;
+      transition: filter 0.14s ease;
+    }
+    .svg-interactive:hover {
+      filter: brightness(1.07) drop-shadow(0 2px 5px rgba(15, 118, 110, 0.3));
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: rgba(210, 196, 172, 0.28); }
+    ::-webkit-scrollbar-thumb { background: rgba(140, 122, 98, 0.45); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(105, 90, 70, 0.7); }
+
+    .cap-near {
+      background: #fffbeb !important;
+      border-color: #f59e0b !important;
+    }

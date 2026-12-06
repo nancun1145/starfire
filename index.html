@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>星火纪元 · 史前演化 (EPOCH: Genesis)</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="stylesheet" href="./css/style.css" />
+</head>
+<body class="antialiased selection:bg-amber-200/75 selection:text-stone-900 overflow-x-hidden md:overflow-hidden">
+
+  <div class="w-full md:h-screen flex flex-col">
+
+    <!-- ===================================================================
+         TOP TELEMETRY & CONTROLS BAR
+         =================================================================== -->
+    <header class="evolve-header px-3 py-1 flex flex-wrap items-center justify-between gap-2 shrink-0 z-20">
+      <div class="flex items-center gap-2 flex-wrap">
+        <span class="px-1.5 py-0.5 rounded bg-teal-800 text-amber-50 font-bold mono text-[11px] shadow-2xs">史前</span>
+        <span class="font-bold text-sm text-stone-900 tracking-tight">生命起源</span>
+        <span id="stageBadge" class="text-[11px] px-2 py-0.5 rounded-full bg-amber-100 text-amber-950 border border-amber-400/80 font-semibold">
+          原初细胞
+        </span>
+        <span id="seasonBadge" class="hidden sm:inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-full bg-teal-50 text-teal-900 border border-teal-300 font-medium">
+          ☀ 暖水 · RNA +15%
+        </span>
+        <span id="crisisHeaderBadge" class="hidden items-center gap-1 text-[11px] px-2 py-0.5 rounded-full bg-rose-100 text-rose-900 border border-rose-400 font-bold pulse-soft">
+          ⚠ 环境危机
+        </span>
+      </div>
+
+      <div class="flex items-center gap-1.5 text-xs">
+        <div class="flex items-center bg-stone-200/90 border border-stone-300 rounded p-0.5 mono text-[11px]" title="按住 Ctrl(10x) / Shift(25x) / Alt(100x)">
+          <button data-mult="1" class="mult-btn px-1.5 py-0.5 rounded bg-white text-teal-800 font-bold shadow-2xs">1x</button>
+          <button data-mult="10" class="mult-btn px-1.5 py-0.5 rounded text-stone-600 hover:text-stone-900">10x</button>
+          <button data-mult="25" class="mult-btn px-1.5 py-0.5 rounded text-stone-600 hover:text-stone-900">25x</button>
+          <button data-mult="100" class="mult-btn px-1.5 py-0.5 rounded text-stone-600 hover:text-stone-900">100x</button>
+          <button data-mult="max" class="mult-btn px-1.5 py-0.5 rounded text-stone-600 hover:text-stone-900">MAX</button>
+        </div>
+
+        <div class="hidden xl:flex items-center gap-1 px-2 py-1 rounded bg-amber-50/90 border border-stone-300 text-stone-700 mono text-[11px]">
+          <span id="elapsedTime" class="font-bold text-teal-800">40.0 亿年前</span>
+        </div>
+
+        <button id="btnPause" class="px-2.5 py-1 rounded bg-white hover:bg-stone-50 border border-stone-300 text-stone-700 font-medium transition shadow-2xs">
+          暂停
+        </button>
+        <button id="btnSpeed" class="px-2 py-1 rounded bg-white hover:bg-stone-50 border border-stone-300 text-amber-800 font-bold mono transition shadow-2xs" title="切换演算倍速（1x 为 8~15 分钟标准体验）">
+          1x
+        </button>
+        <button id="btnMute" class="px-2 py-1 rounded bg-white hover:bg-stone-50 border border-stone-300 text-stone-600 transition shadow-2xs">
+          音效: 开
+        </button>
+        <button id="btnSaveModal" class="px-2.5 py-1 rounded bg-white hover:bg-stone-50 border border-stone-300 text-stone-700 font-medium transition shadow-2xs">
+          存档
+        </button>
+      </div>
+    </header>
+
+    <!-- ===================================================================
+         MAIN 3-COLUMN HORIZONTAL WORKSPACE
+         =================================================================== -->
+    <main class="flex-1 min-h-0 flex flex-col md:flex-row overflow-hidden">
+
+      <!-- LEFT COLUMN: Compact Resource List + Progress -->
+      <aside class="evolve-col-left w-full md:w-[214px] lg:w-[232px] shrink-0 flex flex-col min-h-0 p-2 gap-2 overflow-y-auto">
+        <div>
+          <div class="flex items-center justify-between px-0.5 mb-1">
+            <span class="text-[11px] font-bold text-stone-700">资源</span>
+            <span id="parasiteDrainBadge" class="hidden text-[10px] px-1.5 py-0.2 rounded bg-rose-100 text-rose-800 border border-rose-300 font-bold mono">
+              病毒偷取 -18%
+            </span>
+          </div>
+
+          <div id="resourceList" class="space-y-1"></div>
+
+          <!-- Manual Actions -->
+          <div class="grid grid-cols-2 gap-1.5 mt-1.5">
+            <button id="btnSynthRna" class="evolve-btn px-2 py-1.5 text-left">
+              <div class="text-xs font-bold text-teal-800">采集 RNA</div>
+              <div id="rnaClickHint" class="text-[10px] text-stone-600 mono mt-0.5">+1 / 次</div>
+            </button>
+            <button id="btnSynthDna" class="evolve-btn px-2 py-1.5 text-left">
+              <div class="text-xs font-bold text-amber-800">合成 DNA</div>
+              <div id="dnaClickHint" class="text-[10px] text-stone-600 mono mt-0.5">2 RNA → 1</div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Compact Progress Card -->
+        <div class="rounded-lg bg-white/88 border border-stone-300 p-2 space-y-1.5 shadow-2xs">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold text-stone-800">演化进度</span>
+            <span id="statMilestonePct" class="text-[11px] font-bold mono text-teal-800">0%</span>
+          </div>
+          <div class="w-full h-1.5 bg-stone-200 rounded-full overflow-hidden">
+            <div id="milestoneBar" class="h-full bg-gradient-to-r from-teal-600 via-emerald-500 to-amber-500 transition-all duration-300" style="width: 0%"></div>
+          </div>
+
+          <div id="eraStepper" class="grid grid-cols-5 gap-0.5 pt-0.5 text-center text-[9.5px]"></div>
+
+          <div id="nextGoalText" class="text-[10.5px] text-stone-700 bg-amber-50/80 border border-amber-200 rounded px-2 py-1 leading-snug">
+            下一步：攒 14 RNA 造「细胞膜」
+          </div>
+
+          <div class="pt-1 border-t border-stone-200 space-y-1 text-[10.5px]">
+            <div class="flex justify-between">
+              <span class="text-stone-500">总产出</span>
+              <span id="statGlobalMult" class="mono font-bold text-teal-800">100%</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-stone-500">杀毒防御</span>
+              <span id="statImmunity" class="mono font-semibold text-lime-800">手动点击</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-stone-500">已选突变</span>
+              <span id="statMutationCount" class="mono font-semibold text-amber-800">0 / 3</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-stone-500">目标种族</span>
+              <span id="statActiveGenus" class="mono font-semibold text-teal-800">类人 · 人类</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-stone-500">环境状态</span>
+              <span id="statBuffStatus" class="mono text-stone-600">温暖浅海</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Selected Species Summary -->
+        <div id="speciesSummaryCard" class="hidden rounded-lg bg-amber-50 border border-amber-400 p-2 shadow-xs">
+          <div class="flex items-center justify-between">
+            <span class="text-[10.5px] font-bold text-amber-900">已定型种族</span>
+            <span class="text-[9.5px] px-1.5 py-0.2 rounded bg-amber-200 text-amber-950 font-bold mono">可上岸</span>
+          </div>
+          <div id="speciesSummaryName" class="text-xs font-bold text-stone-900 mt-0.5"></div>
+          <div id="speciesSummaryTraits" class="text-[10px] text-stone-700 mt-1 space-y-0.5"></div>
+        </div>
+      </aside>
+
+      <!-- =================================================================
+           CENTER COLUMN: True 16-Bit Pixel-Art Ecosystem + Persistent Action Deck
+           ================================================================= -->
+      <section class="evolve-col-center flex-1 min-w-0 flex flex-col min-h-0 p-2 gap-1.5 overflow-hidden">
+
+        <!-- Crisis Banner -->
+        <div id="crisisBanner" class="hidden rounded-lg bg-gradient-to-r from-rose-50 via-amber-50 to-orange-50 border border-rose-400 px-3 py-1.5 shrink-0 shadow-xs">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="px-1.5 py-0.5 rounded bg-rose-700 text-white text-[10px] font-bold">危机</span>
+                <span id="crisisTitle" class="text-xs font-bold text-rose-950">氧气危机</span>
+                <span id="crisisPenaltyTag" class="text-[10px] px-1.5 py-0.2 rounded bg-rose-100 border border-rose-300 font-semibold text-rose-800">RNA/蛋白 -30%</span>
+              </div>
+              <p id="crisisDesc" class="text-[10.5px] text-stone-700 mt-0.5 leading-tight truncate"></p>
+            </div>
+            <button id="btnResolveCrisis" class="px-3 py-1 rounded bg-rose-700 hover:bg-rose-800 text-white text-xs font-bold transition disabled:opacity-45 shrink-0">
+              适应环境
+            </button>
+          </div>
+        </div>
+
+        <!-- ===============================================================
+             ENLARGED 2.5D PURE-VOXEL DIORAMA VIEWPORT (Hero Centerpiece!)
+             =============================================================== -->
+        <div class="rounded-lg border-2 border-[#bca788] bg-[#e8dec6] shadow-sm overflow-hidden shrink-0 select-none">
+          <div class="px-2.5 py-1 bg-[#e1d4b7] border-b border-[#c5b395] flex items-center justify-between gap-2 text-[11px] whitespace-nowrap overflow-hidden">
+            <div class="flex items-center gap-1.5 font-bold text-stone-800 min-w-0">
+              <span class="w-2 h-2 rounded-xs bg-teal-700 pulse-soft shrink-0"></span>
+              <span id="sceneEpochBadge" class="shrink-0 px-1.5 py-0.5 rounded bg-teal-800 text-amber-50 text-[10px] font-semibold">环境：荒芜原始海</span>
+              <span id="overlayStatus" class="font-normal mono text-[10px] px-2 py-0.5 rounded bg-amber-50/90 border border-stone-300 text-stone-700 truncate">
+                裸露 RNA 团 · 膜 0 · 细胞器 0
+              </span>
+            </div>
+            <div class="flex items-center gap-1 text-[10px] text-stone-600 shrink-0">
+              <div id="camFocusBar" class="hidden md:flex items-center gap-0.5 bg-amber-50/85 px-1 py-0.5 rounded border border-[#c5b395]">
+                <button data-camfocus="all" class="cam-focus-btn px-1.5 py-0.2 rounded bg-teal-700 text-white font-semibold">全景</button>
+                <button data-camfocus="vent" class="cam-focus-btn px-1.5 py-0.2 rounded text-stone-700 hover:bg-amber-100">热泉</button>
+                <button data-camfocus="cell" class="cam-focus-btn px-1.5 py-0.2 rounded text-stone-700 hover:bg-amber-100">主角</button>
+                <button data-camfocus="mineral" id="focusBtnMineral" class="cam-focus-btn hidden px-1.5 py-0.2 rounded text-stone-700 hover:bg-amber-100">晶洞</button>
+                <button data-camfocus="reef" class="cam-focus-btn px-1.5 py-0.2 rounded text-stone-700 hover:bg-amber-100">叠层石</button>
+                <button data-camfocus="shore" id="focusBtnShore" class="cam-focus-btn hidden px-1.5 py-0.2 rounded text-stone-700 hover:bg-amber-100">浅滩</button>
+              </div>
+              <button id="btnCycleSceneEpoch" class="px-1.5 py-0.5 rounded bg-teal-50 hover:bg-teal-100 border border-teal-300 text-teal-900 font-medium" title="切换实时环境或预览5个地质演化纪元">环境: 实时</button>
+              <button id="btnToggleBadges" class="px-1.5 py-0.5 rounded bg-white/90 hover:bg-white border border-stone-300 text-stone-700 font-medium" title="显示或隐藏场景文字标签">标签: 开</button>
+              <button id="btnExpandStage" class="px-1.5 py-0.5 rounded bg-amber-50 hover:bg-amber-100 border border-amber-400 text-amber-950 font-semibold" title="切换超大视窗模式">大屏视窗</button>
+              <button id="btnResetCam" class="px-1.5 py-0.5 rounded bg-white/90 hover:bg-white border border-stone-300 text-stone-700 font-medium">复位</button>
+            </div>
+          </div>
+
+          <div id="bioStage" class="relative w-full h-[310px] sm:h-[375px] lg:h-[428px] transition-[height] duration-200 overflow-hidden cursor-grab active:cursor-grabbing bg-[#cbe8e2]">
+            <!-- WebGL 2.5D Atmospheric Diorama Canvas -->
+            <canvas id="pixelStageCanvas" class="w-full h-full block pixel-art-img"></canvas>
+            <!-- Subtle Sunlit Showcase Vignette -->
+            <div class="pointer-events-none absolute inset-0 z-10" style="background: radial-gradient(120% 95% at 50% 8%, rgba(255,251,235,0.20) 0%, rgba(255,251,235,0.0) 52%, rgba(28,42,38,0.14) 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,0.55), inset 0 -8px 18px rgba(38,28,18,0.10);"></div>
+
+            <!-- 3D Species Preview Banner -->
+            <div id="speciesPreviewBanner" class="hidden absolute top-2 left-2.5 z-20 items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-50/95 border border-teal-600 shadow-sm text-[10.5px] text-stone-800">
+              <span class="w-1.5 h-1.5 rounded-full bg-teal-600 pulse-soft"></span>
+              <span>形态预览：<strong id="speciesPreviewLabel" class="text-teal-900">人类</strong></span>
+              <button id="btnExitSpeciesPreview" class="ml-1 px-1.5 py-0.2 rounded bg-teal-700 hover:bg-teal-800 text-white font-semibold transition">返回</button>
+            </div>
+
+            <!-- 3D Projected Landmark Badges -->
+            <div id="badgeVent" class="pixel-badge">热泉 +RNA</div>
+            <div id="badgeMineral" class="pixel-badge hidden" style="border-color:#c2410c; color:#9a3412;">晶洞 +蛋白</div>
+            <div id="badgeReef" class="pixel-badge" style="border-color:#4d7c0f; color:#365314;">叠层石 +DNA</div>
+            <div id="badgeShore" class="pixel-badge hidden" style="border-color:#854d0e; color:#713f12;">浅滩 +生物质</div>
+            <div id="badgePhage" class="pixel-badge pixel-badge-danger hidden">病毒 (点击消灭)</div>
+
+          </div>
+        </div>
+
+        <!-- Concise Evolve Sub-Tab Navigation -->
+        <div class="flex items-center justify-between border-b border-stone-300 px-1 shrink-0">
+          <div class="flex items-center gap-0.5 sm:gap-1 overflow-x-auto">
+            <button data-tab="evolve" class="evolve-tab active">
+              演化 <span id="structCountBadge" class="ml-1 text-[10px] mono text-stone-500">(1/9)</span>
+            </button>
+            <button data-tab="mutations" class="evolve-tab">
+              突变 <span id="mutBadge" class="ml-1 px-1.5 py-0.2 rounded-full bg-stone-200 text-stone-600 text-[10px] mono">0/3</span>
+            </button>
+            <button data-tab="dna" id="tabDnaBtn" class="evolve-tab">
+              基因点 <span id="freeGeneBadge" class="ml-1 px-1.5 py-0.2 rounded-full bg-stone-200 text-stone-600 text-[10px] mono">未开</span>
+            </button>
+            <button data-tab="tree" class="evolve-tab">
+              路线图 <span id="techBadge" class="hidden ml-1 px-1.5 py-0.2 rounded-full bg-amber-600 text-white text-[10px] mono">!</span>
+            </button>
+            <button data-tab="species" id="tabSpeciesBtn" class="evolve-tab whitespace-nowrap">
+              种族 <span id="speciesTabBadge" class="ml-1 px-1.5 py-0.2 rounded-full bg-amber-100 text-amber-900 text-[10px] mono font-semibold">12</span>
+            </button>
+          </div>
+          <div class="text-[10.5px] text-stone-500 hidden xl:block whitespace-nowrap shrink-0">
+            拖拽平移画面 · 滚轮缩放 · <span class="mono">Q+点</span> 排队
+          </div>
+        </div>
+
+        <!-- TAB CONTENT AREA -->
+        <div class="flex-1 min-h-0 overflow-y-auto pr-1">
+
+          <!-- TAB 1: Evolve Structures & Techs -->
+          <div id="panelEvolve" class="space-y-2 pb-2">
+            <div id="quickTechSection">
+              <div class="flex items-center justify-between mb-1 px-0.5">
+                <span class="text-[11px] font-bold text-amber-900">可研究的突破</span>
+                <span class="text-[10px] text-stone-500">研究后解锁新器官与新场景</span>
+              </div>
+              <div id="gridQuickTechs" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-1.5"></div>
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between mb-1 px-0.5">
+                <span class="text-[11px] font-bold text-stone-600">身体结构</span>
+                <span class="text-[10px] text-stone-500">点击升级，自动生产资源</span>
+              </div>
+              <div id="gridStructures" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-1.5"></div>
+            </div>
+          </div>
+
+          <!-- TAB 2: Mutations -->
+          <div id="panelMutations" class="hidden space-y-1.5 pb-1">
+            <div class="rounded-lg bg-amber-50/90 border border-amber-300 px-3 py-1.5 flex items-center justify-between gap-2">
+              <span class="text-[11px] text-stone-700"><strong class="text-stone-900">进化二选一：</strong>每次分岔只能选一边，决定你的种族路线。</span>
+              <span id="mutHeaderProgress" class="text-[11px] font-bold mono px-2 py-0.5 rounded bg-white border border-stone-300 text-amber-900 shrink-0">0 / 3</span>
+            </div>
+            <div id="mutationTiersList" class="space-y-1.5"></div>
+          </div>
+
+          <!-- TAB 3: Gene Points -->
+          <div id="panelDna" class="hidden space-y-2 pb-2">
+            <div id="dnaLockedBanner" class="rounded-lg bg-stone-200/75 border border-stone-300 p-3 text-center">
+              <div class="text-xs font-bold text-stone-700">基因加点暂未开启</div>
+              <p class="text-[11px] text-stone-600 mt-0.5">先研究 <strong>合成蛋白质</strong> 造出核糖体，就能随时加减基因点。</p>
+            </div>
+            <div id="dnaActiveContent" class="hidden space-y-2">
+              <div class="rounded-lg bg-amber-50/90 border border-amber-300 p-2.5 flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <div class="text-xs font-bold text-stone-800">基因加点（随时可改）</div>
+                  <p class="text-[11px] text-stone-600 mt-0.5">每个「核糖体」和「细胞核」给 1 点，缺什么资源就往哪边加。</p>
+                </div>
+                <div class="px-2.5 py-1 rounded bg-white border border-stone-300 mono text-xs font-bold text-teal-800 shadow-2xs">
+                  可用：<span id="genePointsAvail">0</span> / <span id="genePointsTotal">0</span>
+                </div>
+              </div>
+              <div id="geneChannelsList" class="grid grid-cols-1 sm:grid-cols-3 gap-2"></div>
+            </div>
+          </div>
+
+          <!-- TAB 4: Tech Tree -->
+          <div id="panelTree" class="hidden flex-col gap-2 pb-2">
+            <div class="rounded-lg bg-[#faf5e8] border border-stone-300 p-2 overflow-x-auto shadow-inner">
+              <svg id="techTreeSvg" viewBox="0 0 760 205" class="w-full min-w-[620px] h-[186px]"></svg>
+            </div>
+            <div class="rounded-lg bg-white border border-stone-300 p-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 shadow-2xs">
+              <div>
+                <div id="inspTitle" class="text-xs font-bold text-stone-900">点击上方节点查看</div>
+                <div id="inspDesc" class="text-[11px] text-stone-600 mt-0.5">从单细胞一步步长出脊椎和四肢，最终走上陆地。</div>
+                <div id="inspCost" class="text-[11px] mono text-teal-800 mt-1"></div>
+              </div>
+              <button id="btnResearchSelected" class="px-3 py-1.5 rounded bg-teal-700 hover:bg-teal-800 text-amber-50 text-xs font-semibold transition disabled:opacity-40 disabled:cursor-not-allowed shrink-0" disabled>
+                研究
+              </button>
+            </div>
+          </div>
+
+          <!-- TAB 5: Species Codex -->
+          <div id="panelSpecies" class="hidden space-y-1.5 pb-2">
+            <div class="rounded-lg bg-gradient-to-r from-teal-50 via-amber-50/75 to-white border border-teal-300 px-2.5 py-1.5 flex flex-col lg:flex-row lg:items-center justify-between gap-2 shadow-2xs">
+              <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="text-xs font-bold text-teal-950">选择演化种族（6 类 12 族）</span>
+                  <span id="speciesAffinityBadge" class="text-[10px] mono px-1.5 py-0.2 rounded bg-amber-100 text-amber-900 border border-amber-300 font-semibold">突变契合 +0%</span>
+                </div>
+                <div class="text-[11px] text-stone-600 mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                  <span>当前：<strong id="predictedSpeciesName" class="text-amber-900">人类 · 河谷平原</strong></span>
+                  <span id="era0GenusBonusTag" class="text-[10.5px] font-semibold text-teal-800">（当前加成：DNA 与神经效率 +12%）</span>
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+                <button id="btnPreviewSpecies3D" class="px-2.5 py-1 rounded border border-teal-600 bg-white hover:bg-teal-50 text-teal-900 text-xs font-semibold transition shadow-2xs">
+                  👁 预览 3D 外观
+                </button>
+                <button id="btnFinalizeSpecies" class="px-2.5 py-1 rounded bg-amber-700 hover:bg-amber-800 text-white text-xs font-semibold transition disabled:opacity-45 disabled:cursor-not-allowed shrink-0 shadow-xs" disabled>
+                  需先研究「诞生智慧」
+                </button>
+              </div>
+            </div>
+
+            <!-- 6 Biological Genera Filter Pills -->
+            <div id="genusFilterBar" class="flex flex-wrap items-center gap-1"></div>
+
+            <!-- Master-Detail Split: Left 12 Species Selector Grid + Right Physiological Dossier & Biome -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-2 items-start">
+              <div id="speciesCardsGrid" class="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-1.5"></div>
+              <div id="traitChoicesContainer" class="lg:col-span-6 space-y-1.5"></div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- RIGHT COLUMN: Compact Details + Queue + Log -->
+      <aside class="evolve-col-right w-full md:w-[218px] lg:w-[238px] shrink-0 flex flex-col min-h-0 p-2 gap-2 overflow-hidden">
+
+        <!-- Hover Detail Box -->
+        <div class="rounded-lg bg-white/92 border border-stone-300 p-2 shrink-0 min-h-[104px] flex flex-col justify-between shadow-2xs">
+          <div>
+            <div class="flex items-center justify-between gap-1">
+              <span id="hoverTitle" class="text-xs font-bold text-stone-800">说明</span>
+              <span id="hoverTag" class="text-[10px] mono px-1.5 py-0.2 rounded bg-amber-100 text-amber-900 font-medium">提示</span>
+            </div>
+            <p id="hoverDesc" class="text-[11px] text-stone-600 mt-1 leading-snug">
+              鼠标移到任意按钮或海底物体上，这里会显示具体作用和还差多少秒攒够。
+            </p>
+          </div>
+          <div id="hoverMeta" class="text-[10px] mono text-teal-800 pt-1 border-t border-stone-200 mt-1">
+            点画面里的热泉或细胞采集 RNA
+          </div>
+        </div>
+
+        <!-- Queue -->
+        <div class="rounded-lg bg-white/90 border border-stone-300 p-2 shrink-0 shadow-2xs">
+          <div class="flex items-center justify-between mb-1">
+            <div class="flex items-center gap-1">
+              <span class="text-[11px] font-bold text-stone-700">建造队列</span>
+              <span id="queueCountBadge" class="text-[10px] mono px-1.5 rounded bg-stone-200 text-stone-700">0/5</span>
+            </div>
+            <label class="flex items-center gap-1 text-[10.5px] text-stone-600 cursor-pointer select-none">
+              <input type="checkbox" id="chkQueueMode" class="accent-teal-700 rounded" />
+              <span>排队(Q)</span>
+            </label>
+          </div>
+          <div id="queueList" class="space-y-1 text-[10.5px] max-h-[88px] overflow-y-auto"></div>
+        </div>
+
+        <!-- Log -->
+        <div class="rounded-lg bg-white/90 border border-stone-300 p-2 flex-1 min-h-[160px] flex flex-col overflow-hidden shadow-2xs">
+          <div class="flex items-center justify-between mb-1 shrink-0">
+            <span class="text-[11px] font-bold text-stone-700">事件记录</span>
+            <div class="flex items-center gap-0.5 text-[10px]">
+              <button data-logfilter="all" class="log-filter-btn px-1.5 py-0.5 rounded bg-teal-700 text-white font-medium">全部</button>
+              <button data-logfilter="milestone" class="log-filter-btn px-1.5 py-0.5 rounded text-stone-600 hover:bg-stone-200">进展</button>
+              <button data-logfilter="crisis" class="log-filter-btn px-1.5 py-0.5 rounded text-stone-600 hover:bg-stone-200">危机</button>
+            </div>
+          </div>
+          <div id="logContainer" class="flex-1 overflow-y-auto space-y-1 pr-1 text-[10.5px] leading-snug"></div>
+        </div>
+      </aside>
+
+    </main>
+  </div>
+
+  <!-- Save / Export Modal -->
+  <div id="saveModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-stone-900/45 backdrop-blur-xs p-4">
+    <div class="bg-[#fcf9f2] rounded-xl max-w-md w-full p-5 border border-stone-300 shadow-xl">
+      <div class="flex items-center justify-between mb-2">
+        <h3 class="text-sm font-bold text-stone-800">存档与基因种子管理</h3>
+        <button id="btnCloseSaveModal" class="text-stone-500 hover:text-stone-800 text-sm px-2">✕</button>
+      </div>
+      <p class="text-xs text-stone-600 mb-2.5">游戏每 10 秒自动保存在本地存储，切出标签页再切回时也会自动按真实时间差结算离线产出。</p>
+      <textarea id="saveStringBox" rows="4" class="w-full rounded-lg bg-white border border-stone-300 p-2 text-[11px] mono text-stone-800 focus:outline-none focus:border-teal-600"></textarea>
+      <div class="mt-3 flex flex-wrap gap-2">
+        <button id="btnExportSave" class="px-3 py-1.5 rounded bg-teal-700 hover:bg-teal-800 text-white text-xs font-medium">导出并复制</button>
+        <button id="btnImportSave" class="px-3 py-1.5 rounded bg-amber-700 hover:bg-amber-800 text-white text-xs font-medium">导入存档</button>
+        <button id="btnHardReset" class="ml-auto px-3 py-1.5 rounded bg-rose-100 hover:bg-rose-200 border border-rose-300 text-rose-800 text-xs font-medium">清空重置</button>
+      </div>
+      <div id="saveFeedback" class="text-xs text-teal-800 font-medium mt-2 h-4"></div>
+    </div>
+  </div>
+
+  <!-- Era 0 Completion Ceremony Modal -->
+  <div id="ceremonyModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-stone-900/50 backdrop-blur-xs p-4">
+    <div class="bg-[#fcf9f2] rounded-2xl max-w-lg w-full p-6 border border-amber-400 shadow-2xl text-center">
+      <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-100 border border-amber-300 text-amber-900 text-xs font-semibold mb-2">
+        第 0 时代圆满达成 · 准备踏上远古陆地
+      </div>
+      <h3 id="ceremonyTitle" class="text-lg font-bold text-stone-900"></h3>
+      <p id="ceremonyDesc" class="text-xs text-stone-700 mt-2 leading-relaxed"></p>
+      <div id="ceremonyStats" class="mt-4 grid grid-cols-3 gap-2 text-left bg-white rounded-lg p-3 border border-stone-300 text-xs"></div>
+      <div class="mt-5 flex flex-wrap items-center justify-center gap-2.5">
+        <button id="btnContinueSandbox" class="px-4 py-2 rounded-lg text-xs font-semibold bg-stone-200 hover:bg-stone-300 text-stone-800">
+          留在史前浅海继续观察
+        </button>
+        <button id="btnCopyEraSeed" class="px-4 py-2 rounded-lg text-xs font-semibold bg-teal-700 hover:bg-teal-800 text-white">
+          复制物种档案码（衔接石器时代）
+        </button>
+      </div>
+      <div id="ceremonyFeedback" class="text-xs text-teal-800 font-medium mt-2 h-4"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 px-3.5 py-1.5 rounded-lg bg-stone-800 text-amber-50 text-xs shadow-lg opacity-0 pointer-events-none transition-opacity duration-200"></div>
+
+  <script src="./js/assets_manifest.js"></script>
+  <script src="./js/game.js"></script>
+</body>
+</html>
