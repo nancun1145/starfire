@@ -2514,130 +2514,6 @@
         }
       }
 
-      // ---- Snowball crisis: pixel-art ice floes (3/4 top-down, pre-rendered once) ----
-      // Faceted polygon top face + visible side thickness + 1px dark outline,
-      // dithered underwater shadow, waterline foam sparkles. No translucent blobs.
-      const ICE_FLOES = [
-        { x: 94,  y: 18, rx: 20, th: 3, seed: 11, drift: 6 },
-        { x: 188, y: 24, rx: 25, th: 4, seed: 23, drift: 5 },
-        { x: 290, y: 16, rx: 16, th: 3, seed: 37, drift: 7 },
-        { x: 140, y: 11, rx: 8,  th: 2, seed: 41, drift: 9 },
-        { x: 152, y: 33, rx: 5,  th: 2, seed: 47, drift: 10 },
-        { x: 240, y: 34, rx: 7,  th: 2, seed: 53, drift: 8 },
-        { x: 322, y: 31, rx: 5,  th: 2, seed: 67, drift: 9 },
-        { x: 252, y: 9,  rx: 4,  th: 1, seed: 71, drift: 11 }
-      ];
-
-      function buildIceFloeSprite(f) {
-        let s = (f.seed * 7919) % 2147483647 || 1;
-        const rnd = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
-        const rx = f.rx, ry = Math.max(2, Math.round(rx * 0.44)), th = f.th;
-        // Faceted outline: N jittered vertices -> straight ice-break edges
-        const n = rx >= 12 ? 8 + Math.floor(rnd() * 3) : 5 + Math.floor(rnd() * 2);
-        const poly = [];
-        for (let i = 0; i < n; i++) {
-          const a = (i + (rnd() - 0.5) * 0.55) / n * Math.PI * 2;
-          const r = 0.74 + rnd() * 0.3;
-          poly.push([Math.cos(a) * r, Math.sin(a) * r]);
-        }
-        const inPoly = (px, py) => {
-          let c = false;
-          for (let i = 0, j = n - 1; i < n; j = i++) {
-            const [xi, yi] = poly[i], [xj, yj] = poly[j];
-            if ((yi > py) !== (yj > py) && px < (xj - xi) * (py - yi) / (yj - yi) + xi) c = !c;
-          }
-          return c;
-        };
-        const pad = 2;
-        const W = rx * 2 + pad * 2 + 1, H = ry * 2 + th + pad * 2 + 4;
-        const ox = rx + pad, oy = ry + pad;
-        const idx = (x, y) => y * W + x;
-        const ok = (x, y) => x >= 0 && y >= 0 && x < W && y < H;
-        const top = new Uint8Array(W * H), side = new Uint8Array(W * H);
-        for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-          if (inPoly((x - ox + 0.5) / rx, (y - oy + 0.5) / ry)) top[idx(x, y)] = 1;
-        }
-        const T = (x, y) => ok(x, y) && top[idx(x, y)] === 1;
-        for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-          if (T(x, y)) continue;
-          for (let k = 1; k <= th; k++) if (T(x, y - k)) { side[idx(x, y)] = k; break; }
-        }
-        const solid = (x, y) => ok(x, y) && (top[idx(x, y)] || side[idx(x, y)]);
-
-        const floe = document.createElement('canvas'); floe.width = W; floe.height = H;
-        const fc = floe.getContext('2d');
-        const put = (c, x, y, col) => { c.fillStyle = col; c.fillRect(x, y, 1, 1); };
-        const foam = [];
-        for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-          const i = idx(x, y);
-          if (top[i]) {
-            const b = BAYER4[y & 3][x & 3];
-            const shade = ((x - ox) / rx + (y - oy) / ry) * 0.5 + 0.5; // 0 top-left .. 1 bottom-right
-            let col = '#f1f8fd';
-            if (!T(x, y - 1) || !T(x - 1, y)) col = '#ffffff';            // sun-lit rim
-            else if (!T(x, y + 1)) col = '#c4e2f4';                       // front lip
-            else if (shade > 0.62 && b < (shade - 0.62) * 2.2) col = '#dcedf8'; // dithered snow shade
-            put(fc, x, y, col);
-          } else if (side[i]) {
-            const k = side[i];
-            put(fc, x, y, k === th ? '#0369a1' : (k === 1 ? '#7dd3fc' : '#38bdf8'));
-          } else if (solid(x - 1, y) || solid(x + 1, y) || solid(x, y - 1) || solid(x, y + 1)) {
-            put(fc, x, y, '#0c4a6e');
-            if (solid(x, y - 1) && !solid(x, y + 1)) foam.push([x, y + 1]);
-          }
-        }
-        // Cracks on larger floes: jagged walk across the top, with a lit pixel above for depth
-        if (rx >= 12) {
-          const nc = 1 + (rnd() < 0.6 ? 1 : 0);
-          for (let c = 0; c < nc; c++) {
-            let cx = Math.round(ox - rx * 0.55 + rnd() * rx * 0.4), cy = Math.round(oy - ry * 0.3 + rnd() * ry * 0.6);
-            const len = Math.round(rx * (0.7 + rnd() * 0.5));
-            for (let k = 0; k < len; k++) {
-              if (T(cx, cy) && T(cx, cy + 1) && T(cx, cy - 1)) {
-                put(fc, cx, cy, '#93c5fd');
-                if (rnd() < 0.5) put(fc, cx, cy - 1, '#ffffff');
-              }
-              cx += 1;
-              const r = rnd();
-              if (r < 0.25) cy -= 1; else if (r > 0.75) cy += 1;
-            }
-          }
-          // Snow drifts
-          for (let d = 0; d < 3; d++) {
-            const dx = Math.round(ox + (rnd() - 0.5) * rx), dy = Math.round(oy + (rnd() - 0.6) * ry);
-            if (T(dx, dy) && T(dx + 1, dy) && T(dx, dy + 1)) { put(fc, dx, dy, '#ffffff'); put(fc, dx + 1, dy, '#ffffff'); put(fc, dx, dy + 1, '#e2f0f9'); }
-          }
-        }
-        // Underwater shadow: top mask pushed down, 50% checker dither (no alpha blobs)
-        const shadow = document.createElement('canvas'); shadow.width = W; shadow.height = H;
-        const sc = shadow.getContext('2d');
-        const off = th + 2;
-        for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-          if (solid(x, y) || !T(x, y - off) || ((x + y) & 1)) continue;
-          put(sc, x, y, '#0e4f6b');
-        }
-        return { floe, shadow, ox, oy, foam };
-      }
-
-      function drawIceFloes(ctx, t) {
-        for (let i = 0; i < ICE_FLOES.length; i++) {
-          const f = ICE_FLOES[i];
-          const sp = f.sprite || (f.sprite = buildIceFloeSprite(f));
-          const fx = Math.round(f.x + Math.sin(t * 0.32 + f.seed) * f.drift) - sp.ox;
-          const fy = f.y - sp.oy;
-          const bob = Math.round(Math.sin(t * 1.15 + f.seed * 0.7) * 0.6);
-          ctx.drawImage(sp.shadow, fx, fy);
-          ctx.drawImage(sp.floe, fx, fy + bob);
-          // Waterline foam sparkles
-          const tick = Math.floor(t * 3);
-          for (let k = 0; k < sp.foam.length; k++) {
-            if ((k * 5 + tick + i) % 9 !== 0) continue;
-            const [wx, wy] = sp.foam[k];
-            pxDot(ctx, fx + wx, fy + wy + bob, '#ffffff', 1, 1);
-          }
-        }
-      }
-
       function renderPixelScene(nowMs, dt) {
         if (!ctx2d || !pxCanvas) return;
         syncOrganism3DVoxels();
@@ -2878,7 +2754,6 @@
 
         // 8. Dynamic Weather Motes (Snowball Ice & Snow / Hadean Volcanic Ash / Ocean Current Plankton)
         if (epInfo.crisis === 'snowball') {
-          drawIceFloes(wCtx, t);
           for (let i = 0; i < envMotes.length; i++) {
             const m = envMotes[i];
             if (!state.paused) {
