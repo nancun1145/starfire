@@ -10189,6 +10189,18 @@
             document.getElementById('ceremonyFeedback').textContent = '物种档案码已复制！随时可进入石器时代。';
           });
         });
+        const btnEnterStone = document.getElementById('btnEnterStoneAge');
+        if (btnEnterStone) {
+          btnEnterStone.addEventListener('click', () => {
+            const handoff = state.era0Result || buildEra0Result(state);
+            if (handoff) state.era0Result = handoff;
+            saveGame();
+            try {
+              if (handoff) localStorage.setItem('starfire_era0_handoff', JSON.stringify(handoff));
+            } catch (_) {}
+            window.location.href = './stone.html?from=era0';
+          });
+        }
       }
 
       function switchTab(tabName) {

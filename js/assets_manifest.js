@@ -76,6 +76,8 @@ window.STARFIRE_ASSET_PATHS = {
   "map_ord_cephalopod_reef": "./assets/maps/map_ord_cephalopod_reef.webp",
   "map_perm_basin": "./assets/maps/map_perm_basin.webp",
   "map_sil_tidal": "./assets/maps/map_sil_tidal.webp",
+  "map_stone_farm": "./assets/maps/map_stone_farm.webp",
+  "map_stone_overview_land": "./assets/maps/map_stone_overview_land.webp",
   "mycelial": "./assets/sprites/mycelial.webp",
   "nautiloid": "./assets/sprites/nautiloid.webp",
   "octigoran": "./assets/sprites/octigoran.webp",

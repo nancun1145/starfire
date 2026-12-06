@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>星火纪元 · 石器时代 (EPOCH: Stone Age)</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23b45309'/%3E%3Cpath d='M16 5l3 8 8 3-8 3-3 8-3-8-8-3 8-3z' fill='%23fef3c7'/%3E%3C/svg%3E" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="stylesheet" href="./css/style.css" />
+</head>
+<body class="antialiased selection:bg-amber-200/75 selection:text-stone-900 overflow-x-hidden md:overflow-hidden">
+
+  <div class="w-full md:h-screen flex flex-col">
+
+    <!-- ===================================================================
+         TOP TELEMETRY & CONTROLS BAR
+         =================================================================== -->
+    <header class="evolve-header px-3 py-1 flex flex-wrap items-center justify-between gap-2 shrink-0 z-20">
+      <div class="flex items-center gap-2 flex-wrap">
+        <div class="inline-flex items-center rounded bg-stone-200/90 border border-stone-300 p-0.5 mono text-[11px] shadow-2xs">
+          <a href="./index.html" class="px-1.5 py-0.5 rounded text-stone-700 hover:bg-white hover:text-teal-900 font-semibold transition" title="返回第 0 时代 · 史前演化">史前</a>
+          <span class="px-1.5 py-0.5 rounded bg-amber-700 text-amber-50 font-bold">石器</span>
+        </div>
+        <span id="tribeTitle" class="font-bold text-sm text-stone-900 tracking-tight">部落营地</span>
+        <span id="tierBadge" class="text-[11px] px-2 py-0.5 rounded-full bg-amber-100 text-amber-950 border border-amber-400/80 font-semibold">
+          原始营地
+        </span>
+        <span id="clockWeatherBadge" class="hidden sm:inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-full bg-teal-50 text-teal-900 border border-teal-300 font-medium">
+          ☀ 春季 · 第1天 · 晴暖
+        </span>
+        <span id="moraleBadge" class="inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-full bg-white/90 text-stone-800 border border-stone-300 font-semibold mono">
+          士气 100%
+        </span>
+      </div>
+
+      <div class="flex items-center gap-1.5 text-xs">
+        <div class="flex items-center bg-stone-200/90 border border-stone-300 rounded p-0.5 mono text-[11px]" title="批量建造与打造数量">
+          <button data-mult="1" class="mult-btn px-1.5 py-0.5 rounded bg-white text-teal-800 font-bold shadow-2xs">1x</button>
+          <button data-mult="5" class="mult-btn px-1.5 py-0.5 rounded text-stone-600 hover:text-stone-900">5x</button>
+          <button data-mult="10" class="mult-btn px-1.5 py-0.5 rounded text-stone-600 hover:text-stone-900">10x</button>
+          <button data-mult="max" class="mult-btn px-1.5 py-0.5 rounded text-stone-600 hover:text-stone-900">MAX</button>
+        </div>
+
+        <button id="btnPause" class="px-2 py-1 rounded bg-white hover:bg-stone-50 border border-stone-300 text-stone-700 font-medium transition shadow-2xs">
+          暂停
+        </button>
+        <button id="btnSpeed" class="px-2 py-1 rounded bg-white hover:bg-stone-50 border border-stone-300 text-amber-800 font-bold mono transition shadow-2xs" title="切换演算倍速（1x / 2x / 5x）">
+          1x
+        </button>
+        <button id="btnMute" class="px-2 py-1 rounded bg-white hover:bg-stone-50 border border-stone-300 text-stone-600 transition shadow-2xs">
+          音效: 开
+        </button>
+        <button id="btnSwitchTribe" class="px-2 py-1 rounded bg-amber-50 hover:bg-amber-100 border border-amber-400 text-amber-950 font-medium transition shadow-2xs" title="继承史前存档或换物种重新开局">
+          物种
+        </button>
+        <button id="btnSaveModal" class="px-2 py-1 rounded bg-white hover:bg-stone-50 border border-stone-300 text-stone-700 font-medium transition shadow-2xs">
+          存档
+        </button>
+      </div>
+    </header>
+
+    <!-- ===================================================================
+         MAIN 3-COLUMN WORKSPACE
+         =================================================================== -->
+    <main class="flex-1 min-h-0 flex flex-col md:flex-row overflow-hidden">
+
+      <!-- LEFT COLUMN: Base Resources + Crafted Goods + Manual Gather + Tribe Status -->
+      <aside class="evolve-col-left w-full md:w-[224px] lg:w-[242px] shrink-0 flex flex-col min-h-0 p-2 gap-2 overflow-y-auto">
+        <div>
+          <div class="flex items-center justify-between px-0.5 mb-1">
+            <span class="text-[11px] font-bold text-stone-700">部落资源</span>
+            <span id="foodWarnBadge" class="hidden text-[10px] px-1.5 py-0.2 rounded bg-rose-100 text-rose-800 border border-rose-300 font-bold mono">
+              缺粮 -50%
+            </span>
+          </div>
+          <div id="baseResourceList" class="space-y-1"></div>
+        </div>
+
+        <!-- Crafted Goods (uncapped) -->
+        <div id="craftSection" class="hidden">
+          <div class="flex items-center justify-between px-0.5 mb-1">
+            <span class="text-[11px] font-bold text-amber-900">手工成品</span>
+            <span class="text-[10px] text-stone-500">无上限 · 点 +1 打造</span>
+          </div>
+          <div id="craftResourceList" class="space-y-1"></div>
+        </div>
+
+        <!-- Quick Manual Gather Actions -->
+        <div>
+          <div class="text-[10.5px] font-bold text-stone-600 px-0.5 mb-1">亲手采集</div>
+          <div id="manualGatherGrid" class="grid grid-cols-2 gap-1.5">
+            <button id="btnGatherFood" class="evolve-btn px-2 py-1.5 text-left">
+              <div id="lblGatherFood" class="text-xs font-bold text-emerald-800">采集野果</div>
+              <div id="hintGatherFood" class="text-[10px] text-stone-600 mono mt-0.5">+2 食物</div>
+            </button>
+            <button id="btnGatherLumber" class="evolve-btn px-2 py-1.5 text-left">
+              <div id="lblGatherLumber" class="text-xs font-bold text-amber-900">拾取木柴</div>
+              <div id="hintGatherLumber" class="text-[10px] text-stone-600 mono mt-0.5">+2 木材</div>
+            </button>
+            <button id="btnGatherStone" class="evolve-btn hidden px-2 py-1.5 text-left">
+              <div id="lblGatherStone" class="text-xs font-bold text-stone-700">采集石块</div>
+              <div id="hintGatherStone" class="text-[10px] text-stone-600 mono mt-0.5">+2 石料</div>
+            </button>
+            <button id="btnGatherHunt" class="evolve-btn hidden px-2 py-1.5 text-left">
+              <div id="lblGatherHunt" class="text-xs font-bold text-orange-800">出外狩猎</div>
+              <div id="hintGatherHunt" class="text-[10px] text-stone-600 mono mt-0.5">+3 食物</div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Compact Tribe Status Card -->
+        <div class="rounded-lg bg-white/88 border border-stone-300 p-2 space-y-1.5 shadow-2xs">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold text-stone-800">部落概况</span>
+            <span id="statEraPct" class="text-[11px] font-bold mono text-teal-800">0%</span>
+          </div>
+          <div class="w-full h-1.5 bg-stone-200 rounded-full overflow-hidden">
+            <div id="eraProgressBar" class="h-full bg-gradient-to-r from-amber-600 via-orange-500 to-teal-600 transition-all duration-300" style="width: 0%"></div>
+          </div>
+
+          <div id="nextGoalText" class="text-[10.5px] text-stone-700 bg-amber-50/85 border border-amber-200 rounded px-2 py-1 leading-snug">
+            下一步：攒 10 木材研究「打制木棍」
+          </div>
+
+          <div class="pt-1 border-t border-stone-200 space-y-1 text-[10.5px]">
+            <div class="flex justify-between items-center">
+              <span class="text-stone-500">人口 / 上限</span>
+              <span id="statPop" class="mono font-bold text-teal-800">0 / 0</span>
+            </div>
+            <div class="w-full h-1 bg-stone-200 rounded-full overflow-hidden">
+              <div id="popGrowthBar" class="h-full bg-teal-600 transition-all duration-200" style="width: 0%"></div>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-stone-500">部落士气</span>
+              <span id="statMorale" class="mono font-semibold text-amber-800">100%</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-stone-500">粮仓状态</span>
+              <span id="statFoodState" class="mono text-stone-700">平稳</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-stone-500">防卫战力</span>
+              <span id="statGuardPower" class="mono font-semibold text-stone-700">0</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-stone-500">当前物种</span>
+              <span id="statSpeciesMini" class="font-semibold text-teal-900">人类 · 河谷平原</span>
+            </div>
+          </div>
+
+          <button id="btnOpenCeremony" class="hidden w-full mt-1 px-2.5 py-1 rounded bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-bold transition shadow-2xs">
+            ✨ 查看石器收官仪式
+          </button>
+        </div>
+      </aside>
+
+      <!-- CENTER COLUMN: 416x234 Pixel Viewport + Persistent Action Deck -->
+      <section class="evolve-col-center flex-1 min-w-0 flex flex-col min-h-0 p-2 gap-1.5 overflow-hidden">
+
+        <!-- Raid Alert Banner -->
+        <div id="raidBanner" class="hidden rounded-lg bg-gradient-to-r from-rose-50 via-amber-50 to-orange-50 border border-rose-400 px-3 py-1.5 shrink-0 shadow-xs">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span id="raidPhaseTag" class="px-1.5 py-0.5 rounded bg-rose-700 text-white text-[10px] font-bold">袭扰预警</span>
+                <span id="raidTitle" class="text-xs font-bold text-rose-950">饥饿野猪群</span>
+                <span id="raidCountdown" class="text-[10px] px-1.5 py-0.2 rounded bg-white border border-rose-300 font-bold mono text-rose-800">15秒</span>
+              </div>
+              <p id="raidDesc" class="text-[10.5px] text-stone-700 mt-0.5 leading-tight truncate"></p>
+            </div>
+            <button id="btnRepelRaid" class="px-3 py-1 rounded bg-rose-700 hover:bg-rose-800 text-white text-xs font-bold transition shrink-0">
+              集结驱赶
+            </button>
+          </div>
+        </div>
+
+        <!-- 16:9 LOCKED PIXEL DIORAMA VIEWPORT -->
+        <div id="stageWrap" class="stage-wrap rounded-lg border-2 border-[#bca788] bg-[#e8dec6] shadow-sm overflow-hidden shrink-0 select-none">
+          <div class="px-2.5 py-1 bg-[#e1d4b7] border-b border-[#c5b395] flex items-center justify-between gap-2 text-[11px] whitespace-nowrap overflow-hidden">
+            <div class="flex items-center gap-1.5 font-bold text-stone-800 min-w-0">
+              <span class="w-2 h-2 rounded-xs bg-amber-600 pulse-soft shrink-0"></span>
+              <span id="zoneStatusBadge" class="shrink-0 px-1.5 py-0.5 rounded bg-amber-800 text-amber-50 text-[10px] font-semibold">部落总览</span>
+              <span id="stageQuickStatus" class="font-normal mono text-[10px] px-2 py-0.5 rounded bg-amber-50/90 border border-stone-300 text-stone-700 truncate">
+                点击地图五个区域进入互动，或在下方建设营地
+              </span>
+            </div>
+            <div class="flex items-center gap-1 text-[10px] text-stone-600 shrink-0">
+              <div id="zoneNavBar" class="hidden md:flex items-center gap-0.5 bg-amber-50/85 px-1 py-0.5 rounded border border-[#c5b395]">
+                <button data-zone="overview" class="zone-nav-btn px-1.5 py-0.2 rounded bg-teal-700 text-white font-semibold">总览</button>
+                <button data-zone="hearth" class="zone-nav-btn px-1.5 py-0.2 rounded text-stone-700 hover:bg-amber-100">篝火</button>
+                <button data-zone="farm" class="zone-nav-btn px-1.5 py-0.2 rounded text-stone-700 hover:bg-amber-100">农田</button>
+                <button data-zone="forest" class="zone-nav-btn px-1.5 py-0.2 rounded text-stone-700 hover:bg-amber-100">林地</button>
+                <button data-zone="quarry" class="zone-nav-btn px-1.5 py-0.2 rounded text-stone-700 hover:bg-amber-100">矿崖</button>
+                <button data-zone="river" class="zone-nav-btn px-1.5 py-0.2 rounded text-stone-700 hover:bg-amber-100">河岸</button>
+              </div>
+              <button id="btnExitZone" class="hidden px-1.5 py-0.5 rounded bg-teal-700 hover:bg-teal-800 text-white font-semibold">← 返回总览</button>
+              <button id="btnToggleBadges" class="px-1.5 py-0.5 rounded bg-white/90 hover:bg-white border border-stone-300 text-stone-700 font-medium">标签: 开</button>
+              <button id="btnExpandStage" class="px-1.5 py-0.5 rounded bg-amber-50 hover:bg-amber-100 border border-amber-400 text-amber-950 font-semibold">大屏视窗</button>
+            </div>
+          </div>
+
+          <div id="stageFrame" class="stage-frame w-full flex items-center justify-center">
+            <div id="bioStage" class="relative overflow-hidden bg-[#1b3a3a]" style="width:100%;aspect-ratio:416/234;">
+              <canvas id="pixelStageCanvas" class="w-full h-full block pixel-art-img"></canvas>
+              <div class="pointer-events-none absolute inset-0 z-10" style="background: radial-gradient(120% 95% at 50% 8%, rgba(255,251,235,0.16) 0%, rgba(255,251,235,0.0) 54%, rgba(28,24,18,0.16) 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,0.45), inset 0 -8px 16px rgba(38,28,18,0.12);"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sub-Tab Navigation -->
+        <div class="flex items-center justify-between border-b border-stone-300 px-1 shrink-0">
+          <div class="flex items-center gap-0.5 sm:gap-1 overflow-x-auto">
+            <button data-tab="build" class="evolve-tab active">
+              营地建设 <span id="buildTabBadge" class="ml-1 text-[10px] mono text-stone-500">(0)</span>
+            </button>
+            <button data-tab="jobs" class="evolve-tab">
+              人口岗位 <span id="jobsTabBadge" class="ml-1 px-1.5 py-0.2 rounded-full bg-stone-200 text-stone-700 text-[10px] mono">0/0</span>
+            </button>
+            <button data-tab="tech" class="evolve-tab">
+              科技树 <span id="techTabBadge" class="ml-1 px-1.5 py-0.2 rounded-full bg-amber-100 text-amber-900 text-[10px] mono">0/18</span>
+            </button>
+            <button data-tab="traits" class="evolve-tab">
+              部落特质 <span id="traitsTabBadge" class="ml-1 px-1.5 py-0.2 rounded-full bg-teal-100 text-teal-900 text-[10px] mono">查看</span>
+            </button>
+          </div>
+          <div class="text-[10.5px] text-stone-500 hidden xl:block whitespace-nowrap shrink-0">
+            点击地图切入子场景 · <span class="mono">Q+点</span> 加入建造队列 · <span class="mono">Esc</span> 返回总览
+          </div>
+        </div>
+
+        <!-- TAB CONTENT AREA (Persistent DOM!) -->
+        <div id="tabContentScroll" class="flex-1 min-h-0 overflow-y-auto pr-1">
+
+          <!-- TAB 1: Camp Building & Quick Techs -->
+          <div id="panelBuild" class="space-y-2 pb-2">
+            <div id="quickTechSection">
+              <div class="flex items-center justify-between mb-1 px-0.5">
+                <span class="text-[11px] font-bold text-amber-900">可研究的石器突破</span>
+                <span class="text-[10px] text-stone-500">优先解锁住所、农耕、工坊与初铜冶炼</span>
+              </div>
+              <div id="gridQuickTechs" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-1.5"></div>
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between mb-1 px-0.5">
+                <span class="text-[11px] font-bold text-stone-700">部落建筑</span>
+                <span class="text-[10px] text-stone-500">按住 Q 点击可加入右侧建造队列</span>
+              </div>
+              <div id="gridBuildings" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-1.5"></div>
+            </div>
+          </div>
+
+          <!-- TAB 2: Jobs, Crafting Focus & Scouting -->
+          <div id="panelJobs" class="hidden space-y-2 pb-2">
+            <div class="rounded-lg bg-amber-50/90 border border-amber-300 px-3 py-1.5 flex flex-wrap items-center justify-between gap-2">
+              <span class="text-[11px] text-stone-700">
+                <strong class="text-stone-900">分工调度：</strong>点击任意不封顶岗位标题，可将其设为 <strong class="text-teal-800">★默认岗位</strong>（新增长的族人会自动补位）。
+              </span>
+              <span id="jobsHeaderSummary" class="text-[11px] font-bold mono px-2 py-0.5 rounded bg-white border border-stone-300 text-teal-900 shrink-0">
+                总人口 0 / 0
+              </span>
+            </div>
+
+            <div id="jobsLockedNotice" class="rounded-lg bg-stone-200/75 border border-stone-300 p-3 text-center text-xs text-stone-700">
+              先研究 <strong>搭建住所</strong> 并建造首座居所，即可迎来首批族人并分配岗位。
+            </div>
+
+            <div id="jobsList" class="grid grid-cols-1 lg:grid-cols-2 gap-1.5"></div>
+
+            <!-- Crafter Focus Selector -->
+            <div id="crafterFocusBar" class="hidden rounded-lg bg-white border border-stone-300 px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+              <div class="text-[11px] text-stone-700">
+                <strong class="text-stone-900">工匠自动打造重心：</strong>
+                <span id="crafterFocusHint" class="text-stone-500">自动消耗原材料持续生产无上限成品</span>
+              </div>
+              <div id="crafterFocusBtns" class="flex items-center gap-1 text-[11px]"></div>
+            </div>
+
+            <!-- Scouting & Harvest Festival Strip -->
+            <div id="scoutAndRitePanel" class="hidden rounded-lg bg-white/95 border border-stone-300 p-2.5 space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="text-xs font-bold text-stone-800">探路队与部落祭典</div>
+                <div class="flex items-center gap-2">
+                  <span id="scoutActiveBadge" class="hidden text-[10.5px] mono px-2 py-0.5 rounded bg-teal-50 border border-teal-300 text-teal-900 font-semibold"></span>
+                  <button id="btnFestival" class="hidden px-2.5 py-1 rounded bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-semibold transition disabled:opacity-45">
+                    🎉 举办丰收祭典
+                  </button>
+                </div>
+              </div>
+              <div id="scoutList" class="grid grid-cols-1 sm:grid-cols-3 gap-1.5"></div>
+            </div>
+          </div>
+
+          <!-- TAB 3: Stone Age Tech Tree -->
+          <div id="panelTech" class="hidden space-y-2.5 pb-2">
+            <div id="techTreeSections" class="space-y-2.5"></div>
+          </div>
+
+          <!-- TAB 4: Tribe Traits & Era 0 Legacy -->
+          <div id="panelTraits" class="hidden space-y-2 pb-2">
+            <div id="traitsHeroCard" class="rounded-lg bg-gradient-to-r from-amber-50 via-white to-teal-50/70 border border-amber-300 p-3 shadow-2xs"></div>
+            <div>
+              <div class="flex items-center justify-between mb-1 px-0.5">
+                <span class="text-[11px] font-bold text-stone-700">当前生效的全部物种、类群、地形与印记修正</span>
+                <span id="activeEffectsCount" class="text-[10px] mono text-stone-500">0 项生效</span>
+              </div>
+              <div id="activeEffectsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-1.5"></div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- RIGHT COLUMN: Hover Inspector + Build Queue + Event Log -->
+      <aside class="evolve-col-right w-full md:w-[224px] lg:w-[244px] shrink-0 flex flex-col min-h-0 p-2 gap-2 overflow-hidden">
+
+        <!-- Hover Inspector -->
+        <div class="rounded-lg bg-white/92 border border-stone-300 p-2 shrink-0 min-h-[108px] flex flex-col justify-between shadow-2xs">
+          <div>
+            <div class="flex items-center justify-between gap-1">
+              <span id="hoverTitle" class="text-xs font-bold text-stone-800">说明</span>
+              <span id="hoverTag" class="text-[10px] mono px-1.5 py-0.2 rounded bg-amber-100 text-amber-900 font-medium">提示</span>
+            </div>
+            <p id="hoverDesc" class="text-[11px] text-stone-600 mt-1 leading-snug">
+              把鼠标移到建筑、科技、岗位或地图区域上，这里会显示详细作用和还差多久攒够。
+            </p>
+          </div>
+          <div id="hoverMeta" class="text-[10px] mono text-teal-800 pt-1 border-t border-stone-200 mt-1">
+            先手动拾柴采果，攒够资源就能研究科技
+          </div>
+        </div>
+
+        <!-- Build Queue -->
+        <div class="rounded-lg bg-white/90 border border-stone-300 p-2 shrink-0 shadow-2xs">
+          <div class="flex items-center justify-between mb-1">
+            <div class="flex items-center gap-1">
+              <span class="text-[11px] font-bold text-stone-700">建造队列</span>
+              <span id="queueCountBadge" class="text-[10px] mono px-1.5 rounded bg-stone-200 text-stone-700">0/5</span>
+            </div>
+            <label class="flex items-center gap-1 text-[10.5px] text-stone-600 cursor-pointer select-none">
+              <input type="checkbox" id="chkQueueMode" class="accent-teal-700 rounded" />
+              <span>排队(Q)</span>
+            </label>
+          </div>
+          <div id="queueList" class="space-y-1 text-[10.5px] max-h-[88px] overflow-y-auto"></div>
+        </div>
+
+        <!-- Event Log -->
+        <div class="rounded-lg bg-white/90 border border-stone-300 p-2 flex-1 min-h-[160px] flex flex-col overflow-hidden shadow-2xs">
+          <div class="flex items-center justify-between mb-1 shrink-0">
+            <span class="text-[11px] font-bold text-stone-700">部落记事</span>
+            <div class="flex items-center gap-0.5 text-[10px]">
+              <button data-logfilter="all" class="log-filter-btn px-1.5 py-0.5 rounded bg-teal-700 text-white font-medium">全部</button>
+              <button data-logfilter="milestone" class="log-filter-btn px-1.5 py-0.5 rounded text-stone-600 hover:bg-stone-200">进展</button>
+              <button data-logfilter="crisis" class="log-filter-btn px-1.5 py-0.5 rounded text-stone-600 hover:bg-stone-200">危情</button>
+            </div>
+          </div>
+          <div id="logContainer" class="flex-1 overflow-y-auto space-y-1 pr-1 text-[10.5px] leading-snug"></div>
+        </div>
+      </aside>
+
+    </main>
+  </div>
+
+  <!-- ===================================================================
+       ONBOARDING / ERA 0 INHERITANCE & QUICK SPECIES MODAL
+       =================================================================== -->
+  <div id="stoneStartModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-stone-900/55 backdrop-blur-xs p-3 sm:p-4">
+    <div class="bg-[#fcf9f2] rounded-2xl max-w-3xl w-full border-2 border-amber-400/90 shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
+      <div class="px-5 py-3 bg-[#ece2cd] border-b border-stone-300 flex items-center justify-between gap-2 shrink-0">
+        <div>
+          <h2 class="text-base font-bold text-stone-900">进入第 1 时代 · 石器部落营地</h2>
+          <p class="text-[11px] text-stone-600">继承你在史前演化出的物种与印记，或自由挑选全部 23 族立即试玩！</p>
+        </div>
+        <button id="btnCloseStartModal" class="hidden px-2.5 py-1 rounded bg-white hover:bg-stone-100 border border-stone-300 text-xs text-stone-700">✕ 取消</button>
+      </div>
+
+      <!-- Modal Mode Tabs -->
+      <div class="px-5 pt-2.5 bg-[#f7f1e3] border-b border-stone-300 flex items-center gap-2 shrink-0">
+        <button data-starttab="inherit" class="start-tab-btn px-3 py-1.5 rounded-t-lg text-xs font-bold border border-b-0 border-stone-300 bg-[#fcf9f2] text-teal-900">
+          📜 继承史前档案
+        </button>
+        <button data-starttab="quick" class="start-tab-btn px-3 py-1.5 rounded-t-lg text-xs font-semibold border border-b-0 border-transparent text-stone-600 hover:text-stone-900">
+          ⚡ 快速体验 · 自选物种与地形
+        </button>
+      </div>
+
+      <div class="p-4 sm:p-5 overflow-y-auto flex-1 space-y-4">
+        <!-- Tab 1: Inherit Era 0 -->
+        <div id="startTabInherit" class="space-y-3">
+          <div id="inheritDetectedBox" class="rounded-xl bg-white border border-stone-300 p-3.5"></div>
+
+          <div class="rounded-xl bg-amber-50/75 border border-amber-300/80 p-3.5 space-y-2">
+            <div class="text-xs font-bold text-amber-950">粘贴史前物种档案码（Base64）</div>
+            <p class="text-[11px] text-stone-600">如果你在别的浏览器或窗口复制了第 0 时代档案码，可直接贴在这里解析继承。</p>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <textarea id="inheritCodeInput" rows="2" placeholder="在此粘贴史前时代导出的 Base64 档案码..." class="flex-1 rounded-lg bg-white border border-stone-300 p-2 text-[11px] mono text-stone-800 focus:outline-none focus:border-teal-600"></textarea>
+              <button id="btnParseEra0Code" class="px-3.5 py-2 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold shrink-0 transition">
+                解析并载入
+              </button>
+            </div>
+            <div id="inheritCodeMsg" class="text-[11px] text-teal-800 font-medium h-4"></div>
+          </div>
+        </div>
+
+        <!-- Tab 2: Quick Pick 23 Species + 6 Habitats + Early Imprints -->
+        <div id="startTabQuick" class="hidden space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-1" id="quickFilterBar">
+              <button data-qfilter="all" class="qfilter-btn px-2 py-0.5 rounded bg-teal-700 text-white text-[11px] font-semibold">全部 (23)</button>
+              <button data-qfilter="land_animal" class="qfilter-btn px-2 py-0.5 rounded bg-white border border-stone-300 text-stone-700 text-[11px]">陆地动物</button>
+              <button data-qfilter="aquatic" class="qfilter-btn px-2 py-0.5 rounded bg-white border border-stone-300 text-stone-700 text-[11px]">水栖海底 (5)</button>
+              <button data-qfilter="plant" class="qfilter-btn px-2 py-0.5 rounded bg-white border border-stone-300 text-stone-700 text-[11px]">植物 (4)</button>
+              <button data-qfilter="fungi" class="qfilter-btn px-2 py-0.5 rounded bg-white border border-stone-300 text-stone-700 text-[11px]">真菌 (3)</button>
+            </div>
+            <span class="text-[11px] text-stone-500">点击卡片立即预览该族风貌与特质</span>
+          </div>
+
+          <div id="quickSpeciesGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-1.5 max-h-[220px] overflow-y-auto pr-1"></div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
+            <div class="rounded-xl bg-white border border-stone-300 p-3 space-y-2">
+              <div class="text-xs font-bold text-stone-800">选择初始落脚地形</div>
+              <div id="quickHabitatList" class="grid grid-cols-2 gap-1.5"></div>
+            </div>
+            <div class="rounded-xl bg-white border border-stone-300 p-3 space-y-2">
+              <div class="text-xs font-bold text-stone-800">携带史前早期印记（可选）</div>
+              <div id="quickImprintList" class="space-y-1.5"></div>
+            </div>
+          </div>
+
+          <div id="quickSelectionSummary" class="rounded-xl bg-amber-50 border border-amber-300 p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div id="quickSummaryText" class="text-xs text-stone-800 leading-snug"></div>
+            <button id="btnQuickStart" class="px-4 py-2 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold shrink-0 shadow-xs transition">
+              以此配置开启石器时代 →
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Save / Export Modal -->
+  <div id="saveModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-stone-900/45 backdrop-blur-xs p-4">
+    <div class="bg-[#fcf9f2] rounded-xl max-w-md w-full p-5 border border-stone-300 shadow-xl">
+      <div class="flex items-center justify-between mb-2">
+        <h3 class="text-sm font-bold text-stone-800">石器时代存档管理</h3>
+        <button id="btnCloseSaveModal" class="text-stone-500 hover:text-stone-800 text-sm px-2">✕</button>
+      </div>
+      <p class="text-xs text-stone-600 mb-2.5">存档独立保存在 <span class="mono">starfire_era1_v1</span>，每 10 秒自动保存，不影响史前时代进度。</p>
+      <textarea id="saveStringBox" rows="4" class="w-full rounded-lg bg-white border border-stone-300 p-2 text-[11px] mono text-stone-800 focus:outline-none focus:border-teal-600"></textarea>
+      <div class="mt-3 flex flex-wrap gap-2">
+        <button id="btnExportSave" class="px-3 py-1.5 rounded bg-teal-700 hover:bg-teal-800 text-white text-xs font-medium">导出并复制</button>
+        <button id="btnImportSave" class="px-3 py-1.5 rounded bg-amber-700 hover:bg-amber-800 text-white text-xs font-medium">导入存档</button>
+        <button id="btnHardReset" class="ml-auto px-3 py-1.5 rounded bg-rose-100 hover:bg-rose-200 border border-rose-300 text-rose-800 text-xs font-medium">清空重置</button>
+      </div>
+      <div id="saveFeedback" class="text-xs text-teal-800 font-medium mt-2 h-4"></div>
+    </div>
+  </div>
+
+  <!-- Era 1 Completion Ceremony Modal -->
+  <div id="ceremonyModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-stone-900/50 backdrop-blur-xs p-4">
+    <div class="bg-[#fcf9f2] rounded-2xl max-w-lg w-full p-6 border border-amber-400 shadow-2xl text-center max-h-[92vh] overflow-y-auto">
+      <div id="ceremonyBannerTag" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-100 border border-amber-300 text-amber-900 text-xs font-semibold mb-2">
+        第 1 时代圆满达成 · 青铜曙光已现
+      </div>
+      <h3 id="ceremonyTitle" class="text-lg font-bold text-stone-900"></h3>
+      <p id="ceremonyDesc" class="text-xs text-stone-700 mt-2 leading-relaxed"></p>
+      <div id="ceremonyStats" class="mt-3.5 grid grid-cols-3 gap-2 text-left bg-white rounded-lg p-3 border border-stone-300 text-xs"></div>
+      <div id="ceremonyLegacy" class="mt-2.5 text-left bg-amber-50/80 rounded-lg p-2.5 border border-amber-300/80 text-[11px] space-y-1"></div>
+      <div class="mt-4 flex flex-wrap items-center justify-center gap-2.5">
+        <button id="btnContinueSandbox" class="px-4 py-2 rounded-lg text-xs font-semibold bg-stone-200 hover:bg-stone-300 text-stone-800">
+          留在石器世界继续建设
+        </button>
+        <button id="btnCopyEra1Seed" class="px-4 py-2 rounded-lg text-xs font-bold bg-amber-600 hover:bg-amber-700 text-white shadow-xs">
+          复制青铜衔接档案码
+        </button>
+      </div>
+      <div id="ceremonyFeedback" class="text-xs text-teal-800 font-medium mt-2 h-4"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 px-3.5 py-1.5 rounded-lg bg-stone-800 text-amber-50 text-xs shadow-lg opacity-0 pointer-events-none transition-opacity duration-200"></div>
+
+  <script src="./js/assets_manifest.js"></script>
+  <script src="./js/shared_species.js"></script>
+  <script src="./js/stone_data.js"></script>
+  <script src="./js/stone_scene.js"></script>
+  <script src="./js/stone_age.js"></script>
+</body>
+</html>
