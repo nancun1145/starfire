@@ -1,0 +1,167 @@
+{
+ "view": "underwater",
+ "hero": [
+  212,
+  134
+ ],
+ "heroSpots": {
+  "water": [
+   212,
+   134
+  ],
+  "swim": [
+   212,
+   134
+  ],
+  "fly": [
+   212,
+   112
+  ],
+  "land": [
+   212,
+   144
+  ]
+ },
+ "landmarks": [
+  {
+   "id": "seagrass_meadow",
+   "kind": "energy",
+   "role": "rna",
+   "x": 76,
+   "y": 60,
+   "r": 46,
+   "label": "海草甸 +RNA",
+   "badge": [
+    76,
+    14
+   ],
+   "focus": [
+    82,
+    66,
+    1.6
+   ],
+   "glow": [
+    76,
+    60,
+    36
+   ]
+  },
+  {
+   "id": "coral_reef",
+   "kind": "gene",
+   "role": "dna",
+   "x": 356,
+   "y": 52,
+   "r": 44,
+   "label": "珊瑚礁 +DNA",
+   "badge": [
+    352,
+    12
+   ],
+   "focus": [
+    350,
+    58,
+    1.6
+   ],
+   "glow": [
+    356,
+    52,
+    36
+   ]
+  },
+  {
+   "id": "nummulite_bank",
+   "kind": "mineral",
+   "role": "protein",
+   "x": 58,
+   "y": 196,
+   "r": 44,
+   "label": "货币虫壳滩 +蛋白",
+   "badge": [
+    64,
+    152
+   ],
+   "focus": [
+    64,
+    202,
+    1.6
+   ],
+   "glow": [
+    58,
+    196,
+    36
+   ]
+  },
+  {
+   "id": "oyster_ledge",
+   "kind": "food",
+   "role": "biomass",
+   "x": 344,
+   "y": 186,
+   "r": 44,
+   "label": "牡蛎鱼群 +生物质",
+   "badge": [
+    340,
+    142
+   ],
+   "focus": [
+    338,
+    192,
+    1.6
+   ],
+   "glow": [
+    344,
+    186,
+    36
+   ]
+  }
+ ],
+ "swimZone": [
+  150,
+  95,
+  285,
+  185
+ ],
+ "predatorRing": [
+  62,
+  34
+ ],
+ "lights": [],
+ "decor": {
+  "caustics": [
+   90,
+   70,
+   330,
+   220
+  ],
+  "sunbeams": [
+   [
+    160,
+    16,
+    90,
+    0.0
+   ],
+   [
+    196,
+    12,
+    80,
+    1.6
+   ]
+  ],
+  "reefBubbles": [
+   [
+    150,
+    80
+   ],
+   [
+    340,
+    70
+   ],
+   [
+    330,
+    170
+   ]
+  ]
+ },
+ "fauna": {}
+}

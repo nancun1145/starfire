@@ -1,0 +1,132 @@
+{
+ "view": "land",
+ "hero": [
+  212,
+  128
+ ],
+ "heroSpots": {
+  "land": [
+   212,
+   128
+  ],
+  "water": [
+   312,
+   62
+  ],
+  "swim": [
+   312,
+   62
+  ],
+  "fly": [
+   212,
+   46
+  ]
+ },
+ "landmarks": [
+  {
+   "id": "acacia_shade",
+   "kind": "food",
+   "role": "biomass",
+   "x": 112,
+   "y": 62,
+   "r": 46,
+   "label": "金合欢 +生物质",
+   "badge": [
+    112,
+    14
+   ],
+   "focus": [
+    118,
+    68,
+    1.6
+   ],
+   "glow": [
+    112,
+    62,
+    36
+   ]
+  },
+  {
+   "id": "waterhole",
+   "kind": "energy",
+   "role": "rna",
+   "x": 314,
+   "y": 60,
+   "r": 44,
+   "label": "水坑 +RNA",
+   "badge": [
+    314,
+    18
+   ],
+   "focus": [
+    308,
+    66,
+    1.6
+   ],
+   "glow": [
+    314,
+    60,
+    36
+   ]
+  },
+  {
+   "id": "kopje",
+   "kind": "mineral",
+   "role": "protein",
+   "x": 60,
+   "y": 190,
+   "r": 46,
+   "label": "花岗岩丘 +蛋白",
+   "badge": [
+    66,
+    146
+   ],
+   "focus": [
+    66,
+    196,
+    1.6
+   ],
+   "glow": [
+    60,
+    190,
+    36
+   ]
+  },
+  {
+   "id": "termite_mound",
+   "kind": "gene",
+   "role": "dna",
+   "x": 342,
+   "y": 172,
+   "r": 44,
+   "label": "白蚁丘 +DNA",
+   "badge": [
+    342,
+    128
+   ],
+   "focus": [
+    336,
+    178,
+    1.6
+   ],
+   "glow": [
+    342,
+    172,
+    36
+   ]
+  }
+ ],
+ "swimZone": [
+  150,
+  85,
+  285,
+  175
+ ],
+ "predatorRing": [
+  62,
+  34
+ ],
+ "lights": [],
+ "decor": {},
+ "fauna": {}
+}

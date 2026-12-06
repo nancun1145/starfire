@@ -1,0 +1,147 @@
+{
+ "view": "underwater",
+ "hero": [
+  212,
+  140
+ ],
+ "heroSpots": {
+  "water": [
+   212,
+   140
+  ],
+  "swim": [
+   212,
+   140
+  ],
+  "fly": [
+   212,
+   118
+  ],
+  "land": [
+   212,
+   150
+  ]
+ },
+ "landmarks": [
+  {
+   "id": "algae_mat",
+   "kind": "energy",
+   "role": "rna",
+   "x": 305,
+   "y": 80,
+   "r": 42,
+   "label": "腐烂藻席 +RNA",
+   "badge": [
+    305,
+    36
+   ],
+   "focus": [
+    300,
+    86,
+    1.6
+   ],
+   "glow": [
+    305,
+    80,
+    34
+   ]
+  },
+  {
+   "id": "coral_mound",
+   "kind": "mineral",
+   "role": "protein",
+   "x": 90,
+   "y": 68,
+   "r": 42,
+   "label": "死珊瑚丘 +蛋白",
+   "badge": [
+    92,
+    16
+   ],
+   "focus": [
+    96,
+    74,
+    1.65
+   ],
+   "glow": [
+    90,
+    66,
+    34
+   ]
+  },
+  {
+   "id": "crinoid_garden",
+   "kind": "gene",
+   "role": "dna",
+   "x": 70,
+   "y": 180,
+   "r": 44,
+   "label": "枯萎海百合 +DNA",
+   "badge": [
+    70,
+    132
+   ],
+   "focus": [
+    82,
+    172,
+    1.6
+   ],
+   "glow": [
+    70,
+    176,
+    34
+   ]
+  },
+  {
+   "id": "shell_ledge",
+   "kind": "food",
+   "role": "biomass",
+   "x": 345,
+   "y": 192,
+   "r": 44,
+   "label": "空壳礁 +生物质",
+   "badge": [
+    342,
+    148
+   ],
+   "focus": [
+    334,
+    182,
+    1.6
+   ],
+   "glow": [
+    345,
+    190,
+    34
+   ]
+  }
+ ],
+ "swimZone": [
+  150,
+  100,
+  280,
+  185
+ ],
+ "predatorRing": [
+  62,
+  34
+ ],
+ "lights": [],
+ "decor": {
+  "reefBubbles": [
+   [
+    150,
+    60
+   ],
+   [
+    305,
+    80
+   ],
+   [
+    270,
+    170
+   ]
+  ]
+ },
+ "fauna": {}
+}
