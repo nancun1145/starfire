@@ -1,0 +1,159 @@
+{
+ "view": "shore",
+ "hero": [
+  210,
+  128
+ ],
+ "heroSpots": {
+  "land": [
+   200,
+   118
+  ],
+  "water": [
+   268,
+   186
+  ],
+  "swim": [
+   268,
+   186
+  ],
+  "fly": [
+   212,
+   64
+  ]
+ },
+ "landmarks": [
+  {
+   "id": "cooksonia_patch",
+   "kind": "energy",
+   "role": "rna",
+   "x": 86,
+   "y": 50,
+   "r": 44,
+   "label": "库克逊蕨 +RNA",
+   "badge": [
+    86,
+    12
+   ],
+   "focus": [
+    92,
+    58,
+    1.6
+   ],
+   "glow": [
+    86,
+    50,
+    36
+   ]
+  },
+  {
+   "id": "stromatolite_pools",
+   "kind": "mineral",
+   "role": "protein",
+   "x": 316,
+   "y": 52,
+   "r": 44,
+   "label": "叠层石潮池 +蛋白",
+   "badge": [
+    316,
+    12
+   ],
+   "focus": [
+    312,
+    60,
+    1.6
+   ],
+   "glow": [
+    316,
+    52,
+    36
+   ]
+  },
+  {
+   "id": "eurypterid_pool",
+   "kind": "gene",
+   "role": "dna",
+   "x": 76,
+   "y": 180,
+   "r": 44,
+   "label": "广翅鲎水洼 +DNA",
+   "badge": [
+    76,
+    136
+   ],
+   "focus": [
+    84,
+    174,
+    1.6
+   ],
+   "glow": [
+    76,
+    180,
+    36
+   ]
+  },
+  {
+   "id": "shell_shallows",
+   "kind": "food",
+   "role": "biomass",
+   "x": 306,
+   "y": 190,
+   "r": 44,
+   "label": "浅滩贝床 +生物质",
+   "badge": [
+    306,
+    146
+   ],
+   "focus": [
+    298,
+    184,
+    1.6
+   ],
+   "glow": [
+    306,
+    190,
+    36
+   ]
+  }
+ ],
+ "swimZone": [
+  150,
+  92,
+  285,
+  180
+ ],
+ "predatorRing": [
+  62,
+  34
+ ],
+ "lights": [],
+ "decor": {
+  "caustics": [
+   230,
+   120,
+   416,
+   234
+  ]
+ },
+ "fauna": {
+  "trilobites": {
+   "minEpoch": 0,
+   "spots": [
+    [
+     300,
+     168,
+     16,
+     5,
+     0.45
+    ],
+    [
+     272,
+     196,
+     18,
+     5,
+     0.38
+    ]
+   ]
+  }
+ }
+}

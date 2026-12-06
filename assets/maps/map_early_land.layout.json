@@ -1,0 +1,141 @@
+{
+ "view": "land",
+ "hero": [
+  212,
+  124
+ ],
+ "heroSpots": {
+  "land": [
+   212,
+   124
+  ],
+  "water": [
+   326,
+   52
+  ],
+  "swim": [
+   326,
+   52
+  ],
+  "fly": [
+   212,
+   50
+  ]
+ },
+ "landmarks": [
+  {
+   "id": "prototaxites_grove",
+   "kind": "gene",
+   "role": "dna",
+   "x": 72,
+   "y": 62,
+   "r": 48,
+   "label": "原杉藻柱 +DNA",
+   "badge": [
+    72,
+    18
+   ],
+   "focus": [
+    78,
+    72,
+    1.6
+   ],
+   "glow": [
+    72,
+    62,
+    36
+   ]
+  },
+  {
+   "id": "moss_pool",
+   "kind": "energy",
+   "role": "rna",
+   "x": 328,
+   "y": 50,
+   "r": 44,
+   "label": "苔藓水池 +RNA",
+   "badge": [
+    328,
+    12
+   ],
+   "focus": [
+    324,
+    58,
+    1.6
+   ],
+   "glow": [
+    328,
+    50,
+    36
+   ]
+  },
+  {
+   "id": "lichen_boulders",
+   "kind": "mineral",
+   "role": "protein",
+   "x": 58,
+   "y": 196,
+   "r": 44,
+   "label": "地衣石 +蛋白",
+   "badge": [
+    58,
+    152
+   ],
+   "focus": [
+    70,
+    188,
+    1.6
+   ],
+   "glow": [
+    58,
+    196,
+    36
+   ]
+  },
+  {
+   "id": "damp_gully",
+   "kind": "food",
+   "role": "biomass",
+   "x": 350,
+   "y": 196,
+   "r": 44,
+   "label": "湿沟 +生物质",
+   "badge": [
+    350,
+    152
+   ],
+   "focus": [
+    340,
+    188,
+    1.6
+   ],
+   "glow": [
+    350,
+    196,
+    36
+   ]
+  }
+ ],
+ "swimZone": [
+  150,
+  80,
+  280,
+  165
+ ],
+ "predatorRing": [
+  62,
+  34
+ ],
+ "lights": [],
+ "decor": {
+  "sunbeams": [
+   [
+    300,
+    16,
+    80,
+    0.0
+   ]
+  ]
+ },
+ "fauna": {}
+}

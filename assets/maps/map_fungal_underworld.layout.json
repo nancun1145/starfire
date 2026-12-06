@@ -1,0 +1,132 @@
+{
+ "view": "land",
+ "hero": [
+  212,
+  136
+ ],
+ "heroSpots": {
+  "land": [
+   212,
+   136
+  ],
+  "water": [
+   212,
+   146
+  ],
+  "swim": [
+   212,
+   146
+  ],
+  "fly": [
+   212,
+   60
+  ]
+ },
+ "landmarks": [
+  {
+   "id": "bracket_log",
+   "kind": "food",
+   "role": "biomass",
+   "x": 116,
+   "y": 68,
+   "r": 48,
+   "label": "层孔菌倒木 +生物质",
+   "badge": [
+    116,
+    24
+   ],
+   "focus": [
+    120,
+    76,
+    1.6
+   ],
+   "glow": [
+    116,
+    68,
+    36
+   ]
+  },
+  {
+   "id": "cup_fungi",
+   "kind": "energy",
+   "role": "rna",
+   "x": 340,
+   "y": 44,
+   "r": 42,
+   "label": "杯菌与黏菌 +RNA",
+   "badge": [
+    340,
+    12
+   ],
+   "focus": [
+    336,
+    54,
+    1.6
+   ],
+   "glow": [
+    340,
+    44,
+    34
+   ]
+  },
+  {
+   "id": "mycelium_bank",
+   "kind": "gene",
+   "role": "dna",
+   "x": 70,
+   "y": 178,
+   "r": 48,
+   "label": "地下菌网 +DNA",
+   "badge": [
+    70,
+    134
+   ],
+   "focus": [
+    80,
+    170,
+    1.6
+   ],
+   "glow": [
+    70,
+    178,
+    36
+   ]
+  },
+  {
+   "id": "hollow_stump",
+   "kind": "mineral",
+   "role": "protein",
+   "x": 350,
+   "y": 172,
+   "r": 44,
+   "label": "空心树桩 +蛋白",
+   "badge": [
+    350,
+    128
+   ],
+   "focus": [
+    342,
+    168,
+    1.6
+   ],
+   "glow": [
+    350,
+    172,
+    36
+   ]
+  }
+ ],
+ "swimZone": [
+  150,
+  92,
+  285,
+  180
+ ],
+ "predatorRing": [
+  62,
+  34
+ ],
+ "lights": [],
+ "decor": {},
+ "fauna": {}
+}
