@@ -170,25 +170,37 @@ def full_studio_pixelize(rgb_in, target_w, target_h, patch_size=4, thickness=2, 
     bgr_clean = cleanup_isolated_speckles(bgr_q, lbl_map, lum_preserve_delta=36)
     return cv2.cvtColor(bgr_clean, cv2.COLOR_BGR2RGB)
 
-# Run comparison on bg_ocean_panorama & sprites!
-src_bg = np.array(Image.open('artifacts/file_generation/ttl=63d/intermediate/pixel_assets/bg_ocean_panorama.webp').convert('RGB'))
+def _demo_compare(src_path, out_path):
+    """Original notebook demo: raw vs naive box vs two PixelOE variants (4-way grid)."""
+    src_bg = np.array(Image.open(src_path).convert('RGB'))
 
-# Naive box (previous method) vs PixelOE @ 384x216 vs PixelOE @ 448x252 (28 colors vs 36 colors)
-naive_288 = np.array(Image.fromarray(src_bg).resize((288, 162), Image.Resampling.BOX).quantize(colors=40, dither=Image.Dither.NONE).convert('RGB'))
-poe_360 = full_studio_pixelize(src_bg, 360, 202, patch_size=4, thickness=2, n_colors=28)
-poe_448 = full_studio_pixelize(src_bg, 448, 252, patch_size=4, thickness=2, n_colors=32)
+    # Naive box (previous method) vs PixelOE @ 384x216 vs PixelOE @ 448x252 (28 colors vs 36 colors)
+    naive_288 = np.array(Image.fromarray(src_bg).resize((288, 162), Image.Resampling.BOX).quantize(colors=40, dither=Image.Dither.NONE).convert('RGB'))
+    poe_360 = full_studio_pixelize(src_bg, 360, 202, patch_size=4, thickness=2, n_colors=28)
+    poe_448 = full_studio_pixelize(src_bg, 448, 252, patch_size=4, thickness=2, n_colors=32)
 
-# Crop an informative zoomed region (vent + arch + lagoon + stromatolite + waterfall!) and upscale to exact same display size 960x540 to compare pixel quality!
-disp_w, disp_h = 720, 405
-c1 = Image.fromarray(naive_288).resize((disp_w, disp_h), Image.Resampling.NEAREST)
-c2 = Image.fromarray(poe_360).resize((disp_w, disp_h), Image.Resampling.NEAREST)
-c3 = Image.fromarray(poe_448).resize((disp_w, disp_h), Image.Resampling.NEAREST)
-c0 = Image.fromarray(src_bg).resize((disp_w, disp_h), Image.Resampling.NEAREST)
+    # Crop an informative zoomed region (vent + arch + lagoon + stromatolite + waterfall!) and upscale to exact same display size 960x540 to compare pixel quality!
+    disp_w, disp_h = 720, 405
+    c1 = Image.fromarray(naive_288).resize((disp_w, disp_h), Image.Resampling.NEAREST)
+    c2 = Image.fromarray(poe_360).resize((disp_w, disp_h), Image.Resampling.NEAREST)
+    c3 = Image.fromarray(poe_448).resize((disp_w, disp_h), Image.Resampling.NEAREST)
+    c0 = Image.fromarray(src_bg).resize((disp_w, disp_h), Image.Resampling.NEAREST)
 
-grid = Image.new('RGB', (disp_w * 2 + 16, disp_h * 2 + 16), (20, 24, 30))
-grid.paste(c0, (4, 4))                   # Top-Left: Raw AI ("Nano Banana")
-grid.paste(c1, (disp_w + 12, 4))         # Top-Right: Previous Naive Box 288x162
-grid.paste(c2, (4, disp_h + 12))         # Bot-Left: PixelOE + Bilateral + Clean 360x202 (28 colors)
-grid.paste(c3, (disp_w + 12, disp_h + 12)) # Bot-Right: PixelOE + Bilateral + Clean 448x252 (32 colors)
-grid.save('artifacts/file_generation/ttl=63d/intermediate/pixel_tools/compare_4way.png')
-print("Saved compare_4way.png!")
+    grid = Image.new('RGB', (disp_w * 2 + 16, disp_h * 2 + 16), (20, 24, 30))
+    grid.paste(c0, (4, 4))                   # Top-Left: Raw AI ("Nano Banana")
+    grid.paste(c1, (disp_w + 12, 4))         # Top-Right: Previous Naive Box 288x162
+    grid.paste(c2, (4, disp_h + 12))         # Bot-Left: PixelOE + Bilateral + Clean 360x202 (28 colors)
+    grid.paste(c3, (disp_w + 12, disp_h + 12)) # Bot-Right: PixelOE + Bilateral + Clean 448x252 (32 colors)
+    grid.save(out_path)
+    print(f"Saved {out_path}")
+
+
+# Run comparison on bg_ocean_panorama & sprites! (only when executed directly, never on import)
+#   python3 tools/pixeloe_core.py [src.webp] [out.png]
+if __name__ == '__main__':
+    import os
+    import sys
+    _root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    _src = sys.argv[1] if len(sys.argv) > 1 else os.path.join(_root, 'assets', 'hd_masters', 'bg_ocean_panorama.webp')
+    _out = sys.argv[2] if len(sys.argv) > 2 else 'compare_4way.png'
+    _demo_compare(_src, _out)

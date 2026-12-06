@@ -1,7 +1,12 @@
+import os
+import sys
+
 import cv2
 import numpy as np
 from PIL import Image
-from test_pixeloe_pipeline import (
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from pixeloe_core import (  # noqa: E402  (formerly test_pixeloe_pipeline)
     pixeloe_outline_expansion,
     pixeloe_contrast_downscale,
     pixeloe_quantize_lab,
@@ -48,7 +53,7 @@ def aseprite_l_corner_thin(bgr_img, label_map, dark_thresh=62):
                 is_dark[y, x] = False
     return out
 
-def studio_aseprite_map(rgb_in, target_w=416, target_h=234, n_colors=38, water_dither_amp=5.5):
+def studio_aseprite_map(rgb_in, target_w=416, target_h=234, n_colors=38, water_dither_amp=5.5, sat_boost=1.12):
     bgr = cv2.cvtColor(rgb_in, cv2.COLOR_RGB2BGR)
 
     # 1. Gentle Bilateral Cel-Flattening (eliminates AI smooth gradient mush while keeping fine rock/coral detail!)
@@ -75,7 +80,7 @@ def studio_aseprite_map(rgb_in, target_w=416, target_h=234, n_colors=38, water_d
 
     # Punchy retro color saturation
     hsv = cv2.cvtColor(bgr_dith, cv2.COLOR_BGR2HSV).astype(np.float32)
-    hsv[:, :, 1] = np.clip(hsv[:, :, 1] * 1.12, 0, 255)
+    hsv[:, :, 1] = np.clip(hsv[:, :, 1] * sat_boost, 0, 255)
     bgr_dith = cv2.cvtColor(hsv.astype(np.uint8), cv2.COLOR_HSV2BGR)
 
     # 5. Weighted LAB K-Means Quantization (38 curated scene colors)
@@ -159,21 +164,28 @@ def studio_aseprite_sprite(src_path, target_wh, n_colors=20):
 
     return Image.fromarray(canvas, 'RGBA')
 
-import sys
-sys.path.insert(0, 'artifacts/file_generation/ttl=63d/intermediate')
-src_bg = np.array(Image.open('artifacts/file_generation/ttl=63d/intermediate/pixel_assets/bg_ocean_panorama.webp').convert('RGB'))
-res_416 = studio_aseprite_map(src_bg, 416, 234, n_colors=38, water_dither_amp=5.5)
+def _demo(out_path='aseprite_416_3x.png'):
+    """Original notebook demo: panorama map + 3 sprites composited, saved at 3x nearest."""
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    hd = os.path.join(root, 'assets', 'hd_masters')
+    src_bg = np.array(Image.open(os.path.join(hd, 'bg_ocean_panorama.webp')).convert('RGB'))
+    res_416 = studio_aseprite_map(src_bg, 416, 234, n_colors=38, water_dither_amp=5.5)
 
-tik = studio_aseprite_sprite('artifacts/file_generation/ttl=63d/intermediate/pixel_assets/tiktaalik.webp', (68, 38), 22)
-hs  = studio_aseprite_sprite('artifacts/file_generation/ttl=63d/intermediate/pixel_assets/homo_sapiens.webp', (48, 48), 22)
-geo = studio_aseprite_sprite('artifacts/file_generation/ttl=63d/intermediate/pixel_assets/geode.webp', (44, 44), 22)
+    tik = studio_aseprite_sprite(os.path.join(hd, 'tiktaalik.webp'), (68, 38), 22)
+    hs  = studio_aseprite_sprite(os.path.join(hd, 'homo_sapiens.webp'), (48, 48), 22)
+    geo = studio_aseprite_sprite(os.path.join(hd, 'geode.webp'), (44, 44), 22)
 
-comp = Image.fromarray(res_416).convert('RGBA')
-comp.alpha_composite(geo, (65, 118))
-comp.alpha_composite(tik, (162, 112))
-comp.alpha_composite(hs,  (258, 66))
+    comp = Image.fromarray(res_416).convert('RGBA')
+    comp.alpha_composite(geo, (65, 118))
+    comp.alpha_composite(tik, (162, 112))
+    comp.alpha_composite(hs,  (258, 66))
 
-# Save 3x nearest-neighbor upscale + 5x zoomed detail crop!
-up3 = comp.convert('RGB').resize((416 * 3, 234 * 3), Image.Resampling.NEAREST)
-up3.save('artifacts/file_generation/ttl=63d/intermediate/pixel_tools/aseprite_416_3x.png')
-print("Saved aseprite_416_3x.png!")
+    # Save 3x nearest-neighbor upscale + 5x zoomed detail crop!
+    up3 = comp.convert('RGB').resize((416 * 3, 234 * 3), Image.Resampling.NEAREST)
+    up3.save(out_path)
+    print(f"Saved {out_path}")
+
+
+# Demo only when executed directly (never on import):  python3 tools/aseprite_grade.py [out.png]
+if __name__ == '__main__':
+    _demo(*sys.argv[1:2])
