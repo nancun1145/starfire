@@ -2514,6 +2514,164 @@
         }
       }
 
+      // ---- Snowball crisis FX: brinicles, cold water, light edge frost ----
+      // Camera is underwater, so no sea surface / floating ice. Instead:
+      //  * Brinicles (盐水冰柱): cold brine sinks from the sea ice above the frame,
+      //    freezing a hollow ice tube that grows down and spreads ice on the seafloor.
+      //  * Cold water: mild desaturate + blue grade, ambient motion slowed.
+      //  * Edge frost: crystals creep a little way in from the corners (kept light).
+      const snowFx = { t: 0, coldK: 0, frostP: 0, clock: null, lastNow: null, frostStages: null };
+      window.__snowFx = snowFx; // debug hook (like __epochLoadStage)
+      const BRINICLES = [
+        { x: 300, floorY: 50,  w: 3, seed: 3,  delay: 0 },
+        { x: 266, floorY: 106, w: 5, seed: 13, delay: 11 },
+        { x: 142, floorY: 150, w: 6, seed: 7,  delay: 5 }
+      ];
+      function fxHash(a, b) {
+        let h = (a * 374761393 + b * 668265263) | 0;
+        h = Math.imul(h ^ (h >>> 13), 1274126177);
+        return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+      }
+
+      function drawBrinicle(ctx, b, t) {
+        const L = b.floorY;
+        const growDur = 28 + L * 0.18;
+        const g = Math.max(0, Math.min(1, (snowFx.t - b.delay) / growDur));
+        if (g <= 0) return;
+        const grow = 1 - (1 - g) * (1 - g);
+        const cur = Math.max(2, Math.round(L * grow));
+        const colX = (y) => b.x + Math.round(Math.sin(y * 0.09 + b.seed) * 1.2);
+
+        // Seafloor ice spreading once the tube touches down
+        if (g >= 1) {
+          const s = Math.min(1, (snowFx.t - b.delay - growDur) / 40);
+          const rx = Math.round(3 + (b.w * 2.6) * s), ry = Math.max(1, Math.round(rx * 0.4));
+          const fx = colX(L), fy = L;
+          for (let dy = -ry; dy <= ry; dy++) {
+            const py = fy + dy;
+            if (py < 0 || py >= WORLD_H) continue;
+            for (let dx = -rx; dx <= rx; dx++) {
+              const d = Math.hypot(dx / rx, dy / ry);
+              if (d > 1) continue;
+              const px = fx + dx;
+              if (px < 0 || px >= WORLD_W) continue;
+              if (BAYER4[py & 3][px & 3] < (1 - d) * 0.85) pxDot(ctx, px, py, d < 0.45 ? '#ffffff' : '#e0f2fe', 1, 1);
+            }
+          }
+          for (let k = 0; k < 6; k++) {
+            const a = (k / 6) * Math.PI * 2 + b.seed;
+            const len = rx * (0.9 + fxHash(k, b.seed) * 0.5);
+            for (let r = 2; r < len; r++) {
+              const px = Math.round(fx + Math.cos(a) * r), py = Math.round(fy + Math.sin(a) * r * 0.4);
+              pxDot(ctx, px, py + 1, '#7dd3fc', 1, 1);
+              pxDot(ctx, px, py, '#ffffff', 1, 1);
+            }
+          }
+        }
+
+        // The ice tube itself: flared where it hangs from the sea ice, knobbly, hollow brine core
+        for (let y = 0; y <= cur; y++) {
+          const u = y / L;
+          let half = b.w * 0.5 * (1 - 0.45 * u) + Math.pow(1 - u, 5) * b.w * 0.9;
+          if (g >= 1) half += Math.pow(Math.max(0, (y - L + 6) / 6), 2) * b.w * 0.5; // foot flare
+          if (y > cur - 3 && g < 1) half *= 0.55 + (cur - y) * 0.15;                // rounded growing tip
+          half += (fxHash(y >> 2, b.seed) - 0.5) * 1.1;
+          half = Math.max(0, Math.round(half));
+          const cx = colX(y);
+          ctx.fillStyle = '#0c4a6e';
+          ctx.fillRect(cx - half - 1, y, 1, 1);
+          ctx.fillRect(cx + half + 1, y, 1, 1);
+          ctx.fillStyle = '#bae6fd';
+          ctx.fillRect(cx - half, y, half * 2 + 1, 1);
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(cx - half, y, half >= 3 ? 2 : 1, 1);
+          if (half >= 1) { ctx.fillStyle = '#7dd3fc'; ctx.fillRect(cx + half, y, 1, 1); }
+          if (half >= 2 && (y % 3) !== 0) { ctx.fillStyle = '#93c5fd'; ctx.fillRect(cx, y, 1, 1); }
+        }
+        const tipX = colX(cur);
+        pxDot(ctx, tipX - 1, cur + 1, '#0c4a6e', 3, 1);
+
+        if (g < 1) {
+          // Sinking brine + cold shimmer at the growing tip
+          for (let k = 0; k < 3; k++) {
+            const p = ((t * 0.9 + k / 3 + b.seed * 0.13) % 1);
+            pxDot(ctx, tipX + (k - 1), cur + 2 + Math.round(p * 12), p > 0.7 ? '#bae6fd' : '#e0f2fe', 1, 2);
+          }
+          drawBayerPixelLight(ctx, tipX, cur, 7, 'rgba(224, 247, 255, 0.55)', 0.5);
+        }
+      }
+
+      function buildFrostStages() {
+        const W = WORLD_W, H = WORLD_H;
+        const birth = new Float32Array(W * H).fill(9);
+        const col = new Uint8Array(W * H);
+        let s = 98765;
+        const rnd = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
+        const cornerW = (a) => Math.pow(Math.max(0, 1 - a / 70), 2);
+        const set = (x, y, b, c) => {
+          if (x < 0 || y < 0 || x >= W || y >= H) return;
+          const i = y * W + x;
+          if (b < birth[i]) { birth[i] = b; col[i] = c; }
+        };
+        // Dithered rime band hugging the edges, thicker toward the corners
+        for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+          const ex = Math.min(x, W - 1 - x), ey = Math.min(y, H - 1 - y);
+          const e = Math.min(ex, ey);
+          if (e > 12) continue;
+          const along = ey <= ex ? ex : ey;
+          const cw = cornerW(along);
+          const depth = 0.6 + 9 * cw + fxHash(along >> 2, ey <= ex ? 1 : 2) * 1.4;
+          if (e >= depth) continue;
+          const r = e / depth;
+          if (BAYER4[y & 3][x & 3] < r * 0.95 - 0.05) continue;
+          set(x, y, 0.04 + r * 0.45 + (1 - cw) * 0.35, r < 0.35 ? 3 : 1);
+        }
+        // Branching ice crystals growing inward, mostly from the corners
+        const corners = [[0, 0, 1, 1], [W - 1, 0, -1, 1], [0, H - 1, 1, -1], [W - 1, H - 1, -1, -1]];
+        const grow = (x0, y0, ang, len, b0, depth) => {
+          let x = x0, y = y0;
+          for (let step = 0; step < len; step++) {
+            x += Math.cos(ang); y += Math.sin(ang);
+            const bx = Math.round(x), by = Math.round(y);
+            const b = b0 + (step / Math.max(1, len)) * (1 - b0) * 0.9;
+            set(bx + 1, by + 1, b, 2);
+            set(bx, by, b, depth === 0 ? 3 : 1);
+            if (depth < 2 && step > 1 && step % 3 === 0 && len - step > 2) {
+              const side = (step / 3) % 2 ? 1 : -1;
+              grow(x, y, ang + side * Math.PI / 3, (len - step) * 0.45, b, depth + 1);
+            }
+          }
+        };
+        for (let n = 0; n < 46; n++) {
+          const [cx, cy, sx, sy] = corners[Math.floor(rnd() * 4)];
+          const a = Math.pow(rnd(), 1.6) * 90;
+          const cw = cornerW(a);
+          const onTop = rnd() < 0.62;
+          const x0 = onTop ? cx + sx * a : cx, y0 = onTop ? cy : cy + sy * a * 0.6;
+          const base = onTop ? Math.atan2(sy, 0) : Math.atan2(0, sx);
+          const ang = base + (rnd() - 0.5) * 1.1;
+          const len = 2 + (8 + rnd() * 7) * cw;
+          if (len < 3) continue;
+          grow(x0, y0, ang, len, 0.1 + (1 - cw) * 0.4, 0);
+        }
+        const COLS = [null, [240, 249, 255], [125, 211, 252], [255, 255, 255]];
+        const stages = [];
+        for (let k = 0; k < 6; k++) {
+          const p = (k + 1) / 6;
+          const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+          const c = cv.getContext('2d');
+          const img = c.createImageData(W, H);
+          for (let i = 0; i < W * H; i++) {
+            if (birth[i] > p || !col[i]) continue;
+            const rgb = COLS[col[i]];
+            img.data[i * 4] = rgb[0]; img.data[i * 4 + 1] = rgb[1]; img.data[i * 4 + 2] = rgb[2]; img.data[i * 4 + 3] = 255;
+          }
+          c.putImageData(img, 0, 0);
+          stages.push(cv);
+        }
+        return stages;
+      }
+
       function renderPixelScene(nowMs, dt) {
         if (!ctx2d || !pxCanvas) return;
         syncOrganism3DVoxels();
@@ -2548,7 +2706,16 @@
 
         const epInfo = getSceneEpochInfo();
         const epNum = epInfo.num;
-        const t = nowMs * 0.001;
+        // Real-clock delta (render may be called extra times on UI events, so don't trust dt here)
+        const fxDt = snowFx.lastNow == null ? 0 : Math.max(0, Math.min(0.1, (nowMs - snowFx.lastNow) * 0.001));
+        snowFx.lastNow = nowMs;
+        const isSnow = epInfo.crisis === 'snowball';
+        snowFx.t = isSnow ? Math.min(900, snowFx.t + fxDt) : 0;
+        snowFx.coldK = isSnow ? Math.min(1, snowFx.coldK + fxDt / 4) : Math.max(0, snowFx.coldK - fxDt / 4);
+        snowFx.frostP = isSnow ? Math.min(1, snowFx.frostP + fxDt / 90) : Math.max(0, snowFx.frostP - fxDt / 5);
+        // Cold water: ambient animation runs up to 40% slower
+        snowFx.clock = snowFx.clock == null ? nowMs * 0.001 : snowFx.clock + fxDt * (1 - 0.4 * snowFx.coldK);
+        const t = snowFx.clock;
         const seasonIdx = state.seasonIdx || 0;
 
         wCtx.imageSmoothingEnabled = false;
@@ -2610,6 +2777,8 @@
             wCtx.fillRect(ix, 62, 2, ih);
             pxDot(wCtx, ix, 62 + ih, '#ffffff', 1, 3);
           });
+          // Brinicles, far (higher floor point) to near
+          for (let i = 0; i < BRINICLES.length; i++) drawBrinicle(wCtx, BRINICLES[i], t);
         } else {
           for (let i = 0; i < waterfallDrops.length; i++) {
             const d = waterfallDrops[i];
@@ -2806,6 +2975,19 @@
           wCtx.fillStyle = 'rgba(56, 189, 248, 0.08)';
           wCtx.fillRect(0, 0, WORLD_W, WORLD_H);
         }
+        if (snowFx.coldK > 0) {
+          // Cold water: uniform mild desaturation + icy blue grade (fades in/out over ~4s)
+          wCtx.save();
+          wCtx.globalCompositeOperation = 'saturation';
+          wCtx.globalAlpha = 0.32 * snowFx.coldK;
+          wCtx.fillStyle = '#808080';
+          wCtx.fillRect(0, 0, WORLD_W, WORLD_H);
+          wCtx.globalCompositeOperation = 'multiply';
+          wCtx.globalAlpha = 0.5 * snowFx.coldK;
+          wCtx.fillStyle = '#cfe2f3';
+          wCtx.fillRect(0, 0, WORLD_W, WORLD_H);
+          wCtx.restore();
+        }
         if (epochTransitionFlash > 0) {
           wCtx.fillStyle = `rgba(254, 249, 195, ${(epochTransitionFlash * 0.25).toFixed(3)})`;
           wCtx.fillRect(0, 0, WORLD_W, WORLD_H);
@@ -2822,6 +3004,13 @@
           0, 0, WORLD_W, WORLD_H,
           vt.ox, vt.oy, Math.round(WORLD_W * vt.scale), Math.round(WORLD_H * vt.scale)
         );
+
+        // Edge frost sits on the "lens" (screen space), so it stays put while zooming/panning
+        if (snowFx.frostP > 0) {
+          if (!snowFx.frostStages) snowFx.frostStages = buildFrostStages();
+          const k = Math.min(5, Math.floor(snowFx.frostP * 6 - 1e-6));
+          ctx2d.drawImage(snowFx.frostStages[Math.max(0, k)], 0, 0, WORLD_W, WORLD_H, 0, 0, vt.cw, vt.ch);
+        }
 
         const reefEl = document.getElementById('badgeReef');
         if (reefEl) reefEl.textContent = epNum === 1 ? '矿物礁 +DNA' : '叠层石 +DNA';
@@ -3083,6 +3272,7 @@
           state.ageMa = Math.min(state.ageMa, 720.0);
           AudioFX.alert();
           addLog('⚠ 全球冰封：海面结冰减产！攒够 ATP 和生物质点顶部红条抗寒过关。', 'crisis');
+          addLog('头顶的海冰往下渗出又冷又咸的卤水，冻成一根根冰柱，正慢慢长向海底。', 'crisis');
           showToast('⚠ 全球冰封降临！');
         }
       }
