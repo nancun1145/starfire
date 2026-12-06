@@ -203,3 +203,37 @@
       background: #fffbeb !important;
       border-color: #f59e0b !important;
     }
+
+    /* ===== 视窗比例与大屏模式 ===== */
+    .stage-frame {
+      background:
+        repeating-linear-gradient(45deg, rgba(255,255,255,0.025) 0 6px, rgba(0,0,0,0) 6px 12px),
+        #10303a;
+      overflow: hidden;
+    }
+    .stage-wrap.is-expanded {
+      position: fixed;
+      inset: 8px;
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 0 0 9999px rgba(20, 16, 10, 0.72), 0 12px 40px rgba(0,0,0,0.45);
+    }
+    .stage-wrap.is-expanded .stage-frame {
+      flex: 1 1 auto;
+      min-height: 0;
+    }
+    .cell-badge {
+      position: absolute;
+      transform: translate(-50%, -100%);
+      padding: 1px 5px;
+      font-size: 9.5px;
+      font-weight: 700;
+      border-radius: 4px;
+      white-space: nowrap;
+      background: rgba(255, 251, 235, 0.92);
+      border: 1px solid #0f766e;
+      color: #134e4a;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.18);
+      pointer-events: none;
+    }

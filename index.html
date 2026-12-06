@@ -163,7 +163,7 @@
         <!-- ===============================================================
              ENLARGED 2.5D PURE-VOXEL DIORAMA VIEWPORT (Hero Centerpiece!)
              =============================================================== -->
-        <div class="rounded-lg border-2 border-[#bca788] bg-[#e8dec6] shadow-sm overflow-hidden shrink-0 select-none">
+        <div id="stageWrap" class="stage-wrap rounded-lg border-2 border-[#bca788] bg-[#e8dec6] shadow-sm overflow-hidden shrink-0 select-none">
           <div class="px-2.5 py-1 bg-[#e1d4b7] border-b border-[#c5b395] flex items-center justify-between gap-2 text-[11px] whitespace-nowrap overflow-hidden">
             <div class="flex items-center gap-1.5 font-bold text-stone-800 min-w-0">
               <span class="w-2 h-2 rounded-xs bg-teal-700 pulse-soft shrink-0"></span>
@@ -188,9 +188,22 @@
             </div>
           </div>
 
-          <div id="bioStage" class="relative w-full h-[310px] sm:h-[375px] lg:h-[428px] transition-[height] duration-200 overflow-hidden cursor-grab active:cursor-grabbing bg-[#cbe8e2]">
+          <!-- 视窗外框：舞台始终保持 416:234（16:9）比例，多余空间用深色边框填充，保证能看到全景 -->
+          <div id="stageFrame" class="stage-frame w-full flex items-center justify-center">
+          <div id="bioStage" class="relative overflow-hidden cursor-grab active:cursor-grabbing bg-[#143844]" style="width:100%;aspect-ratio:416/234;">
             <!-- WebGL 2.5D Atmospheric Diorama Canvas -->
             <canvas id="pixelStageCanvas" class="w-full h-full block pixel-art-img"></canvas>
+
+            <!-- 细胞内部视图：顶栏、提示与细胞器标签层 -->
+            <div id="cellBadgeLayer" class="absolute inset-0 z-10 pointer-events-none"></div>
+            <div id="cellViewBar" class="hidden absolute top-2 left-2 right-2 z-20 items-center justify-between gap-2 pointer-events-none">
+              <div class="pointer-events-auto flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-50/95 border border-teal-600 shadow-sm text-[11px] text-stone-800">
+                <span class="w-1.5 h-1.5 rounded-full bg-teal-600 pulse-soft"></span>
+                <span>细胞内部：<strong id="cellViewTitle" class="text-teal-900">原核细胞</strong></span>
+              </div>
+              <button id="btnExitCellView" class="pointer-events-auto px-2.5 py-1 rounded-full bg-teal-700 hover:bg-teal-800 text-white text-[11px] font-semibold shadow-sm transition">返回海洋</button>
+            </div>
+            <div id="cellViewHint" class="hidden absolute bottom-2 left-1/2 -translate-x-1/2 z-20 px-2 py-0.5 rounded bg-stone-900/60 text-amber-50 text-[10px] pointer-events-none whitespace-nowrap">点细胞里面采集 RNA · 指向细胞器看说明 · 滚轮缩小或按 Esc 返回</div>
             <!-- Subtle Sunlit Showcase Vignette -->
             <div class="pointer-events-none absolute inset-0 z-10" style="background: radial-gradient(120% 95% at 50% 8%, rgba(255,251,235,0.20) 0%, rgba(255,251,235,0.0) 52%, rgba(28,42,38,0.14) 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,0.55), inset 0 -8px 18px rgba(38,28,18,0.10);"></div>
 
@@ -208,6 +221,7 @@
             <div id="badgeShore" class="pixel-badge hidden" style="border-color:#854d0e; color:#713f12;">浅滩 +生物质</div>
             <div id="badgePhage" class="pixel-badge pixel-badge-danger hidden">病毒 (点击消灭)</div>
 
+          </div>
           </div>
         </div>
 
@@ -354,7 +368,7 @@
             </p>
           </div>
           <div id="hoverMeta" class="text-[10px] mono text-teal-800 pt-1 border-t border-stone-200 mt-1">
-            点画面里的热泉或细胞采集 RNA
+            点热泉采集 RNA，点细胞放大看内部
           </div>
         </div>
 

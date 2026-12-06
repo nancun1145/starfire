@@ -565,7 +565,7 @@
           activeBuff: null,
           logFilter: 'all',
           logs: [
-            { time: '40.0亿年前', type: 'milestone', text: '生命在温暖浅海萌芽。点击画面里的「热泉」、中央细胞或左侧按钮采集 RNA。' }
+            { time: '40.0亿年前', type: 'milestone', text: '生命在温暖浅海萌芽。点击画面里的「热泉」或左侧按钮采集 RNA；点中央细胞可以放大看里面。' }
           ]
         };
       }
@@ -1058,17 +1058,14 @@
 
       function getViewTransform() {
         const cw = pxCanvas.width || 800;
-        const ch = pxCanvas.height || 428;
-        const baseScale = Math.max(cw / WORLD_W, ch / WORLD_H);
+        const ch = pxCanvas.height || 450;
+        // contain：缩放 1 时完整显示整张 416×234 场景（舞台本身已锁定同比例，几乎无黑边）
+        const baseScale = Math.min(cw / WORLD_W, ch / WORLD_H);
         const scale = baseScale * camZoom;
         const halfW = (cw * 0.5) / scale;
         const halfH = (ch * 0.5) / scale;
-        const minX = Math.min(WORLD_W * 0.5, halfW);
-        const maxX = Math.max(WORLD_W * 0.5, WORLD_W - halfW);
-        const minY = Math.min(WORLD_H * 0.5, halfH);
-        const maxY = Math.max(WORLD_H * 0.5, WORLD_H - halfH);
-        panU = Math.max(minX, Math.min(maxX, panU));
-        panV = Math.max(minY, Math.min(maxY, panV));
+        panU = halfW >= WORLD_W * 0.5 ? WORLD_W * 0.5 : Math.max(halfW, Math.min(WORLD_W - halfW, panU));
+        panV = halfH >= WORLD_H * 0.5 ? WORLD_H * 0.5 : Math.max(halfH, Math.min(WORLD_H - halfH, panV));
         return {
           cw, ch, scale,
           ox: Math.round(cw * 0.5 - panU * scale),
@@ -1082,11 +1079,29 @@
 
       function resizeScene3D() {
         const stageEl = document.getElementById('bioStage');
+        const frameEl = document.getElementById('stageFrame');
         if (!stageEl || !pxCanvas) return;
-        const w = Math.max(300, stageEl.clientWidth || 800);
-        const h = Math.max(200, stageEl.clientHeight || 428);
-        pxCanvas.width = Math.round(w);
-        pxCanvas.height = Math.round(h);
+        const ratio = WORLD_W / WORLD_H;
+        const availW = Math.max(280, (frameEl && frameEl.clientWidth) || stageEl.parentElement.clientWidth || 800);
+        let maxH;
+        if (stageExpanded && frameEl) {
+          maxH = Math.max(200, frameEl.clientHeight || (window.innerHeight - 60));
+        } else {
+          // 标准视窗：高度不超过屏幕高度的 56%，避免把下方面板挤没
+          maxH = Math.max(200, Math.min(window.innerHeight * 0.56, 680));
+        }
+        let w = availW;
+        let h = w / ratio;
+        if (h > maxH) { h = maxH; w = h * ratio; }
+        w = Math.floor(w); h = Math.floor(h);
+        stageEl.style.width = w + 'px';
+        stageEl.style.height = h + 'px';
+        stageEl.style.aspectRatio = '';
+        if (frameEl && !stageExpanded) frameEl.style.height = h + 'px';
+        else if (frameEl) frameEl.style.height = '';
+        const dpr = Math.min(3, Math.max(1, window.devicePixelRatio || 1));
+        pxCanvas.width = Math.round(w * dpr);
+        pxCanvas.height = Math.round(h * dpr);
         ctx2d.imageSmoothingEnabled = false;
         getViewTransform();
       }
@@ -1691,15 +1706,804 @@
           const la = -t * 1.55 + (li / Math.max(1, visLyso)) * Math.PI * 2;
           const lx = Math.round(cx + Math.cos(la) * (R + 6));
           const ly = Math.round(py + Math.sin(la) * (R * 0.74 + 4));
-          drawCelPixelSphere(ctx, lx, ly, 3, '#dcfce7', '#4ade80', '#15803d', '#052e16');
+          drawCelPixelSphere(ctx, lx, ly, 3, '#ffe4e6', '#fb7185', '#be123c', '#4c0519');
+        }
+      }
+
+      /* =====================================================================
+       * 4B. 细胞内部视图：点击主角 → 放大动画切入 → 按实际数量绘制各种细胞器
+       *     同样使用 416×234 原生像素画布 + 4×4 Bayer 抖动 + 1px 深色描边
+       * ===================================================================== */
+      const cellCanvas = document.createElement('canvas');
+      cellCanvas.width = WORLD_W;
+      cellCanvas.height = WORLD_H;
+      const cCtx = cellCanvas.getContext('2d');
+      cCtx.imageSmoothingEnabled = false;
+      const cellMaskCanvas = document.createElement('canvas');
+      cellMaskCanvas.width = WORLD_W;
+      cellMaskCanvas.height = WORLD_H;
+      const cellMaskCtx = cellMaskCanvas.getContext('2d');
+      let cellBgImage = null, cellBgBuf = null;
+      let cellMaskImage = null, cellMaskBuf = null;
+
+      const CELL_CX = 208, CELL_CY = 121, CELL_RX = 166, CELL_RY = 90;
+      const CELL_ENTER_SEC = 1.05;
+      const CELL_EXIT_SEC = 0.85;
+      const CELL_DIVE_ZOOM = 5.5;
+      const cellView = {
+        mode: 'world',     // world | enter | cell | exit
+        prog: 0,
+        savedCam: null,
+        hits: [],
+        reps: {},
+        bursts: [],
+        hoverId: null,
+        phagePos: null
+      };
+
+      function hexU32(hex) {
+        const n = parseInt(hex.slice(1), 16);
+        const r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+        return ((255 << 24) | (b << 16) | (g << 8) | r) >>> 0;
+      }
+      const CELL_PAL = {
+        waterA: hexU32('#0e3540'), waterB: hexU32('#134a57'), waterC: hexU32('#1a5f6d'),
+        cytoHi: hexU32('#b4eee0'), cytoMid: hexU32('#93ddcc'), cytoLo: hexU32('#74c8b8'), cytoDeep: hexU32('#5aaea0'),
+        outline: hexU32('#0c2832'), head: hexU32('#e6fffa'), tail: hexU32('#3fb3a3'), inner: hexU32('#2b7d73'),
+        siHead: hexU32('#f8fffe'), siTail: hexU32('#9fd8cf'),
+        nbHi: hexU32('#7fcfc0'), nbLo: hexU32('#5fb3a5'), nbEdge: hexU32('#d5f7ef')
+      };
+      // 多细胞阶段：画面边缘露出的相邻细胞
+      const CELL_NEIGHBORS = [
+        { x: -58, y: 40,  r: 92 },
+        { x: 474, y: 196, r: 90 },
+        { x: 470, y: 22,  r: 80 },
+        { x: -50, y: 214, r: 86 },
+        { x: 208, y: 300, r: 82 },
+        { x: 150, y: -62, r: 76 }
+      ];
+
+      const easeInCubic = (x) => x * x * x;
+      const easeOutCubic = (x) => 1 - Math.pow(1 - x, 3);
+      const easeInOutQuad = (x) => (x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2);
+      const clamp01 = (x) => Math.max(0, Math.min(1, x));
+
+      function cellHash(i, salt) {
+        let h = (Math.imul(i + 1, 374761393) ^ Math.imul(salt + 7, 668265263)) | 0;
+        h = Math.imul(h ^ (h >>> 13), 1274126177);
+        return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+      }
+
+      // 细胞轮廓（归一化半径）：硅质硬壳 = 八角晶壳；柔软薄皮 = 缓慢蠕动
+      function cellShapeEdge(ang, t) {
+        if (hasMut('silicate_wall')) {
+          const seg = Math.PI / 4;
+          const a = ((ang % seg) + seg) % seg - seg / 2;
+          return 0.97 / Math.cos(a);
+        }
+        if (hasMut('fluid_membrane')) {
+          return 1 + Math.sin(ang * 3 + t * 1.8) * 0.035 + Math.cos(ang * 5 - t * 1.3) * 0.02;
+        }
+        return 1 + Math.sin(ang * 2 + t * 1.2) * 0.012;
+      }
+
+      // 细胞膜上某个角度的像素坐标；inset > 0 往里缩，< 0 往外推
+      function cellEdgePoint(ang, t, inset) {
+        const e = cellShapeEdge(ang, t);
+        const c = Math.cos(ang), s = Math.sin(ang);
+        const localR = Math.hypot(c * CELL_RX, s * CELL_RY);
+        const k = e - (inset || 0) / localR;
+        return { x: CELL_CX + c * CELL_RX * k, y: CELL_CY + s * CELL_RY * k };
+      }
+
+      // 在细胞内取一个固定的随机位置（同一序号每帧位置不变），尽量避开细胞核
+      function cellSpot(i, salt, rMin, rMax, avoid) {
+        let p = null;
+        for (let tries = 0; tries < 8; tries++) {
+          const u = cellHash(i * 7 + tries * 131, salt);
+          const v = cellHash(i * 13 + tries * 71, salt + 101);
+          const r = Math.sqrt(rMin * rMin + u * (rMax * rMax - rMin * rMin));
+          const a = v * Math.PI * 2;
+          p = { x: CELL_CX + Math.cos(a) * CELL_RX * r, y: CELL_CY + Math.sin(a) * CELL_RY * r, a };
+          if (!avoid || Math.hypot((p.x - avoid.x) * 0.9, p.y - avoid.y) > avoid.r) return p;
+        }
+        return p;
+      }
+
+      function getCellFeatures() {
+        const s = state.structures;
+        const showSpecies = previewSpecies3D || !!state.speciesFinalized;
+        const isVert = !!state.techs.nervous_system || !!state.techs.sentience;
+        const isMulti = !!state.techs.multicellular || (s.colony || 0) > 0;
+        const isEuk = !!state.techs.eukaryote || (s.nucleus || 0) > 0 || (s.mitochondria || 0) > 0;
+        const isProk = !!state.techs.rna_translation || !!state.techs.nucleic_replication || (s.ribosome || 0) > 0;
+        const hasMembrane = (s.membrane || 0) > 0 || !!state.techs.lipid_vesicle;
+        return { s, showSpecies, isVert, isMulti, isEuk, isProk, hasMembrane };
+      }
+
+      function getCellViewTitle() {
+        const f = getCellFeatures();
+        if (f.showSpecies) return `${getActiveSpeciesDef().name}的身体细胞`;
+        if (f.isVert) return '四足鱼的身体细胞';
+        if (f.isMulti) return '多细胞生物的一个细胞';
+        if (f.isEuk) return '真核细胞';
+        if (f.isProk) return '原核细胞';
+        if (f.hasMembrane) return '原始脂质泡';
+        return '原始汤（还没有细胞膜）';
+      }
+
+      // 背景层：海水 + 相邻细胞 + 磷脂双层膜 + 细胞质（逐像素 Bayer 抖动，写入 ImageData）
+      function paintCellBackdrop(t, f) {
+        if (!cellBgImage) {
+          cellBgImage = cCtx.createImageData(WORLD_W, WORLD_H);
+          cellBgBuf = new Uint32Array(cellBgImage.data.buffer);
+        }
+        const P = CELL_PAL;
+        const buf = cellBgBuf;
+        const silicate = hasMut('silicate_wall');
+        const layers = 1 + Math.min(3, Math.floor((f.s.membrane || 0) / 5));
+        const memBand = 1 + layers * 2;
+        const nbCount = f.isMulti ? Math.min(CELL_NEIGHBORS.length, Math.max(1, f.s.colony || 1)) : 0;
+        for (let y = 0; y < WORLD_H; y++) {
+          const bRow = BAYER4[y & 3];
+          const ny = (y - CELL_CY) / CELL_RY;
+          const rowBase = y * WORLD_W;
+          for (let x = 0; x < WORLD_W; x++) {
+            const bay = bRow[x & 3];
+            const nx = (x - CELL_CX) / CELL_RX;
+            const d = Math.sqrt(nx * nx + ny * ny);
+            let col = 0;
+            let edge = 1;
+            if (f.hasMembrane && d > 0.82 && d < 1.2) edge = cellShapeEdge(Math.atan2(ny, nx), t);
+            if (!f.hasMembrane || d > edge) {
+              for (let k = 0; k < nbCount; k++) {
+                const nb = CELL_NEIGHBORS[k];
+                const ddx = x - nb.x, ddy = y - nb.y;
+                const d2 = ddx * ddx + ddy * ddy;
+                if (d2 <= nb.r * nb.r) {
+                  const dd = Math.sqrt(d2);
+                  const kk = nb.r - dd;
+                  if (kk < 1) col = P.outline;
+                  else if (kk < 3) col = P.nbEdge;
+                  else if (kk < 4) col = P.inner;
+                  else col = (bay > 0.5 + (dd / nb.r - 0.6)) ? P.nbHi : P.nbLo;
+                  break;
+                }
+              }
+              if (!col) {
+                const v = 1 - y / WORLD_H + (bay - 0.5) * 0.3;
+                col = v > 0.68 ? P.waterC : (v > 0.36 ? P.waterB : P.waterA);
+              }
+            } else {
+              const inv = d > 0.0001 ? 1 / d : 0;
+              const localR = d > 0.0001 ? Math.hypot(nx * inv * CELL_RX, ny * inv * CELL_RY) : CELL_RY;
+              const k = (edge - d) * localR;
+              if (k < 1) col = P.outline;
+              else if (k < memBand) {
+                const row = Math.floor(k - 1);
+                col = (row % 2 === 0) ? (silicate ? P.siHead : P.head) : (silicate ? P.siTail : P.tail);
+              } else if (k < memBand + 1) col = P.inner;
+              else {
+                const lit = (-0.5 * nx - 0.75 * ny) * 0.32 + 0.56 - Math.max(0, d - 0.72) * 0.9 + (bay - 0.5) * 0.24;
+                col = lit > 0.72 ? P.cytoHi : (lit > 0.47 ? P.cytoMid : (lit > 0.24 ? P.cytoLo : P.cytoDeep));
+              }
+            }
+            buf[rowBase + x] = col;
+          }
+        }
+        cCtx.putImageData(cellBgImage, 0, 0);
+        return { layers, memBand, nbCount };
+      }
+
+      // 胶囊形细胞器（线粒体 / 细菌），带 1px 描边与可选的内嵴
+      function drawPixelCapsule(ctx, cx, cy, len, rad, ang, colHi, colMid, colLo, colBorder, cristaeCol) {
+        const ca = Math.cos(ang), sa = Math.sin(ang);
+        const half = Math.max(0, len * 0.5 - rad);
+        const ext = Math.ceil(len * 0.5 + 2);
+        const ix = Math.round(cx), iy = Math.round(cy);
+        const inside = (px, py) => {
+          const dx = px - cx, dy = py - cy;
+          const u = dx * ca + dy * sa, v = -dx * sa + dy * ca;
+          const uu = Math.max(-half, Math.min(half, u));
+          return (u - uu) * (u - uu) + v * v <= rad * rad;
+        };
+        for (let py = iy - ext; py <= iy + ext; py++) {
+          const bRow = BAYER4[py & 3];
+          for (let px = ix - ext; px <= ix + ext; px++) {
+            if (!inside(px, py)) continue;
+            if (!inside(px - 1, py) || !inside(px + 1, py) || !inside(px, py - 1) || !inside(px, py + 1)) {
+              ctx.fillStyle = colBorder;
+              ctx.fillRect(px, py, 1, 1);
+              continue;
+            }
+            const dx = px - cx, dy = py - cy;
+            const u = dx * ca + dy * sa, v = -dx * sa + dy * ca;
+            if (cristaeCol && Math.abs(v) < rad - 1.2 && Math.abs(u) < half + rad - 2.5) {
+              const zig = Math.round(u + (v > 0 ? 1 : 0));
+              if (((zig % 4) + 4) % 4 === 0) {
+                ctx.fillStyle = cristaeCol;
+                ctx.fillRect(px, py, 1, 1);
+                continue;
+              }
+            }
+            const lit = (-0.6 * (dx / ext) - 0.8 * (dy / ext)) * 0.6 + 0.5 + (bRow[px & 3] - 0.5) * 0.25;
+            ctx.fillStyle = lit > 0.66 ? colHi : (lit > 0.36 ? colMid : colLo);
+            ctx.fillRect(px, py, 1, 1);
+          }
+        }
+      }
+
+      // 一小段 RNA 链（青/黄碱基 + 深色描边）
+      function drawRnaStrand(ctx, x0, y0, t, i, amp) {
+        const ox = x0 + Math.sin(t * 0.35 + i * 1.7) * 6;
+        const oy = y0 + Math.cos(t * 0.3 + i) * 4;
+        const ang = cellHash(i, 21) * Math.PI;
+        const ca = Math.cos(ang), sa = Math.sin(ang);
+        const pts = [];
+        for (let k = -6; k <= 6; k++) {
+          const w = Math.sin(t * 3 + k * 0.7 + i) * amp;
+          pts.push([ox + ca * k * 1.2 - sa * w, oy + sa * k * 1.2 + ca * w]);
+        }
+        for (let k = 0; k < pts.length; k++) pxDot(ctx, pts[k][0] - 1, pts[k][1] - 1, '#0c2832', 3, 3);
+        for (let k = 0; k < pts.length; k++) pxDot(ctx, pts[k][0], pts[k][1], k % 2 ? '#67e8f9' : '#fde047', 1, 1);
+        return { x: ox, y: oy };
+      }
+
+      function renderCellFrame(t, dt) {
+        const f = getCellFeatures();
+        const s = f.s;
+        const hits = [];
+        const reps = {};
+        const addHit = (id, x, y, r) => {
+          hits.push({ id, x, y, r });
+          if (!reps[id]) reps[id] = { x, y: y - r - 2 };
+        };
+        cCtx.globalCompositeOperation = 'source-over';
+        cCtx.globalAlpha = 1;
+        cCtx.imageSmoothingEnabled = false;
+        const mem = paintCellBackdrop(t, f);
+        const caps = getCaps();
+        const rnaFill = clamp01((state.resources.rna || 0) / Math.max(1, caps.rna));
+
+        // —— 海水里漂浮的小颗粒 ——
+        for (let i = 0; i < 26; i++) {
+          const px = (cellHash(i, 3) * WORLD_W + t * (3 + cellHash(i, 4) * 5)) % WORLD_W;
+          const py = cellHash(i, 5) * WORLD_H + Math.sin(t * 0.7 + i) * 3;
+          const nx = (px - CELL_CX) / CELL_RX, ny = (py - CELL_CY) / CELL_RY;
+          if (f.hasMembrane && nx * nx + ny * ny < 1.15) continue;
+          pxDot(cCtx, px, py, i % 4 === 0 ? '#99f6e4' : 'rgba(204, 251, 241, 0.45)', 1, 1);
+        }
+
+        // —— 还没有细胞膜：原始汤里漂着 RNA 片段 ——
+        if (!f.hasMembrane) {
+          const nStr = 5 + Math.round(rnaFill * 14);
+          for (let i = 0; i < nStr; i++) {
+            const p = drawRnaStrand(cCtx, 46 + cellHash(i, 11) * 324, 44 + cellHash(i, 12) * 146, t, i, 1.4);
+            addHit('rna_strand', p.x, p.y, 7);
+          }
+          for (let k = 0; k < 72; k += 2) {
+            const a = (k / 72) * Math.PI * 2 + t * 0.05;
+            pxDot(cCtx, CELL_CX + Math.cos(a) * CELL_RX * 0.72, CELL_CY + Math.sin(a) * CELL_RY * 0.72, 'rgba(204, 251, 241, 0.5)', 2, 1);
+          }
+          finishCellFrame(t, dt, hits, reps);
+          return;
+        }
+
+        // —— 细胞外：相邻细胞的连接点 ——
+        for (let k = 0; k < mem.nbCount; k++) {
+          const nb = CELL_NEIGHBORS[k];
+          const a = Math.atan2((nb.y - CELL_CY) / CELL_RY, (nb.x - CELL_CX) / CELL_RX);
+          for (let j = -1; j <= 1; j++) {
+            const p = cellEdgePoint(a + j * 0.06, t, -1);
+            pxDot(cCtx, p.x - 1, p.y - 1, '#0c2832', 3, 3);
+            pxDot(cCtx, p.x, p.y, '#fde047', 1, 1);
+          }
+          addHit('colony', Math.max(14, Math.min(WORLD_W - 14, nb.x)), Math.max(14, Math.min(WORLD_H - 14, nb.y)), 16);
+        }
+
+        // —— 神经纤维（顶部穿过，电脉冲来回跑） ——
+        if ((s.neural || 0) > 0) {
+          const yAt = (x) => 12 + Math.sin(x * 0.025 + 0.6) * 6;
+          for (let x = 0; x < WORLD_W; x++) {
+            const y = yAt(x);
+            pxDot(cCtx, x, y - 2, '#0c2832', 1, 5);
+            pxDot(cCtx, x, y - 1, (Math.floor(x / 14) % 2) ? '#fef3c7' : '#fde68a', 1, 3);
+          }
+          const tip = cellEdgePoint(-Math.PI / 2 - 0.3, t, -1);
+          const bx = tip.x, by0 = yAt(tip.x);
+          for (let y = Math.round(by0); y <= tip.y; y++) {
+            pxDot(cCtx, bx - 1 + Math.sin(y * 0.4) * 1, y, '#0c2832', 3, 1);
+            pxDot(cCtx, bx + Math.sin(y * 0.4) * 1, y, '#fde68a', 1, 1);
+          }
+          const nPulse = Math.min(8, s.neural);
+          for (let i = 0; i < nPulse; i++) {
+            const px = (t * 70 + i * (WORLD_W / nPulse)) % WORLD_W;
+            pxDot(cCtx, px - 1, yAt(px) - 2, '#5eead4', 4, 3);
+            pxDot(cCtx, px, yAt(px) - 1, '#ffffff', 2, 1);
+          }
+          addHit('neural', 70, yAt(70), 9);
+          addHit('neural', bx, (by0 + tip.y) / 2, 7);
+        }
+
+        // —— 鞭毛（左侧）与纤毛（一圈） ——
+        const nFlag = Math.min(6, (s.flagellum || 0) || (state.techs.motility ? 1 : 0));
+        for (let fi = 0; fi < nFlag; fi++) {
+          const baseAng = Math.PI + (fi - (nFlag - 1) / 2) * 0.16;
+          const bp = cellEdgePoint(baseAng, t, 0);
+          const dirx = Math.cos(baseAng), diry = Math.sin(baseAng);
+          const pts = [];
+          for (let seg = 0; seg < 30; seg++) {
+            const along = seg * 2.2;
+            const wav = Math.sin(t * 8 - seg * 0.45 + fi * 1.3) * (1 + seg * 0.22);
+            pts.push([bp.x + dirx * along - diry * wav, bp.y + diry * along + dirx * wav]);
+          }
+          for (let k = 0; k < pts.length; k++) pxDot(cCtx, pts[k][0] - 1, pts[k][1] - 1, '#0c2832', 3, 3);
+          for (let k = 0; k < pts.length; k++) pxDot(cCtx, pts[k][0], pts[k][1], k % 2 ? '#14b8a6' : '#99f6e4', 1, 1);
+          drawCelPixelSphere(cCtx, bp.x + 3, bp.y, 3, '#fde68a', '#f59e0b', '#b45309', '#451a03');
+          addHit('flagellum', pts[10][0], pts[10][1], 9);
+        }
+        if ((s.flagellum || 0) >= 3) {
+          for (let ci = 0; ci < 56; ci++) {
+            const a = (ci / 56) * Math.PI * 2;
+            if (Math.cos(a) < -0.9) continue;
+            const p0 = cellEdgePoint(a, t, -1);
+            const sw = Math.sin(t * 9 + ci * 0.8) * 0.35;
+            for (let k = 1; k <= 4; k++) {
+              pxDot(cCtx, p0.x + Math.cos(a + sw) * k, p0.y + Math.sin(a + sw) * k, k > 2 ? '#ccfbf1' : '#5eead4', 1, 1);
+            }
+          }
+        }
+
+        // —— 硅质硬壳的晶刺 ——
+        if (hasMut('silicate_wall')) {
+          for (let k = 0; k < 8; k++) {
+            const a = (k / 8) * Math.PI * 2;
+            const p0 = cellEdgePoint(a, t, 0);
+            const ca = Math.cos(a), sa = Math.sin(a);
+            for (let sp = 1; sp <= 7; sp++) pxDot(cCtx, p0.x + ca * sp - 1, p0.y + sa * sp - 1, '#0c2832', 3, 3);
+            for (let sp = 1; sp <= 7; sp++) pxDot(cCtx, p0.x + ca * sp, p0.y + sa * sp, sp > 4 ? '#ffffff' : '#a5f3fc', 1, 1);
+          }
+        }
+
+        // —— 海底化能：从左边热泉方向流进来的能量 ——
+        if (hasMut('chemosynthesis')) {
+          for (let k = 0; k < 10; k++) {
+            const prog = (t * 0.5 + k / 10) % 1;
+            const ex = prog * 46;
+            const ey = CELL_CY + 38 + Math.sin(prog * 9 + t * 4) * 4;
+            pxDot(cCtx, ex, ey, k % 2 === 0 ? '#fde047' : '#5eead4', 2, 1);
+          }
+        }
+
+        // —— 来袭病毒趴在细胞膜外（方向与海洋里病毒的位置一致） ——
+        cellView.phagePos = null;
+        if (predator.active) {
+          const hp = getHeroWorldPos();
+          const a = Math.atan2((predator.y - hp.y) / CELL_RY, (predator.x - hp.x) / CELL_RX);
+          const p = cellEdgePoint(a, t, -14);
+          const bob = Math.sin(t * 5) * 1.5;
+          const sc = 1 + predator.hitFlash * 0.15;
+          drawCrispSpritePx(cCtx, IMG_POOL.phage, p.x, p.y + bob, 24 * sc, 28 * sc, false, 1);
+          cellView.phagePos = { x: p.x, y: p.y };
+          addHit('phage', p.x, p.y, 14);
+        }
+
+        // —— 细胞内部 ——
+        const nucR = f.isEuk ? 20 + Math.min(12, Math.floor((s.nucleus || 1) * 1.6)) : 0;
+        const NX = CELL_CX + 10, NY = CELL_CY + 2;
+        const avoid = f.isEuk ? { x: NX, y: NY, r: nucR + 20 } : (f.isProk ? { x: CELL_CX, y: CELL_CY, r: 30 } : null);
+
+        const riboTotal = Math.min(140, (s.ribosome || 0) * 4 + (state.techs.rna_translation ? 4 : 0));
+        let riboOnEr = 0;
+
+        if (f.isEuk) {
+          // 内质网：包在细胞核外的一层层膜，上面挂核糖体
+          const nArcs = Math.min(3, 1 + Math.floor((s.ribosome || 0) / 4));
+          const erSlots = [];
+          for (let j = 0; j < nArcs; j++) {
+            const rr = nucR + 7 + j * 6;
+            const a0 = Math.PI * 0.35, a1 = Math.PI * 1.45;
+            const pts = [];
+            for (let th = a0; th <= a1; th += 1 / rr) {
+              pts.push([NX + Math.cos(th) * rr * 1.15, NY + Math.sin(th) * rr * 0.92 + Math.sin(th * 6 + t * 0.8 + j) * 1.3]);
+            }
+            for (let k = 0; k < pts.length; k++) pxDot(cCtx, pts[k][0] - 1, pts[k][1] - 1, '#312e81', 3, 3);
+            for (let k = 0; k < pts.length; k++) pxDot(cCtx, pts[k][0], pts[k][1], '#a5b4fc', 1, 1);
+            for (let k = 2; k < pts.length; k += 5) erSlots.push(pts[k]);
+            const mid = pts[Math.floor(pts.length / 2)];
+            if (mid) addHit('er', mid[0], mid[1], 6);
+          }
+          riboOnEr = Math.min(erSlots.length, Math.floor(riboTotal * 0.5));
+          for (let k = 0; k < riboOnEr; k++) {
+            const p = erSlots[k];
+            pxDot(cCtx, p[0] - 1, p[1] - 2, '#7c2d12', 2, 2);
+            pxDot(cCtx, p[0] - 1, p[1] - 2, '#fb923c', 1, 1);
+            addHit('ribosome', p[0], p[1] - 2, 2.5);
+          }
+
+          // 细胞核：双层核膜 + 核孔 + 染色质 + 核仁
+          drawPixelRing(cCtx, NX, NY, nucR + 2, '#2e1065');
+          drawCelPixelSphere(cCtx, NX, NY, nucR, '#ddd6fe', '#8b5cf6', '#5b21b6', '#2e1065');
+          const nChrom = 3 + Math.min(6, s.nucleus || 1);
+          for (let c = 0; c < nChrom; c++) {
+            const ca = cellHash(c, 41) * Math.PI * 2 + t * 0.15;
+            const cr = nucR * (0.25 + cellHash(c, 42) * 0.4);
+            const ccx = NX + Math.cos(ca) * cr, ccy = NY + Math.sin(ca) * cr;
+            for (let k = -3; k <= 3; k++) {
+              pxDot(cCtx, ccx + k, ccy + Math.sin(t * 1.5 + k + c) * 1.5, k % 2 ? '#f5d0fe' : '#e9d5ff', 1, 1);
+            }
+          }
+          drawCelPixelSphere(cCtx, NX - nucR * 0.28, NY + nucR * 0.22, Math.max(3, nucR * 0.28), '#c4b5fd', '#6d28d9', '#3b0764', '#1e0538');
+          const nPores = Math.min(28, 6 + (s.nucleus || 1) * 2);
+          for (let k = 0; k < nPores; k++) {
+            const a = (k / nPores) * Math.PI * 2 + 0.2;
+            const px = NX + Math.cos(a) * (nucR + 1), py = NY + Math.sin(a) * (nucR + 1);
+            pxDot(cCtx, px - 1, py - 1, '#fdf4ff', 2, 2);
+          }
+          pxDot(cCtx, NX - nucR * 0.45, NY - nucR * 0.55, '#ffffff', 3, 1);
+          addHit('nucleus', NX, NY, nucR);
+        } else if (f.isProk) {
+          // 原核细胞：没有细胞核，只有一圈缠绕的 DNA 环（拟核）+ 小质粒
+          const pts = [];
+          for (let k = 0; k < 96; k++) {
+            const th = (k / 96) * Math.PI * 2;
+            const r = 20 + Math.sin(th * 5 + t * 0.8) * 5 + Math.sin(th * 3 - t * 0.5) * 3;
+            pts.push([CELL_CX + Math.cos(th) * r * 1.3, CELL_CY + Math.sin(th) * r]);
+          }
+          for (let k = 0; k < pts.length; k++) pxDot(cCtx, pts[k][0] - 1, pts[k][1] - 1, '#451a03', 3, 3);
+          for (let k = 0; k < pts.length; k++) pxDot(cCtx, pts[k][0], pts[k][1], k % 2 ? '#fbbf24' : '#fef08a', 1, 1);
+          addHit('nucleoid', CELL_CX, CELL_CY, 24);
+          const nPl = Math.min(4, Math.floor((s.ribosome || 0) / 2));
+          for (let k = 0; k < nPl; k++) {
+            const p = cellSpot(k, 61, 0.45, 0.75, null);
+            const px = p.x + Math.sin(t * 0.4 + k) * 3, py = p.y + Math.cos(t * 0.35 + k) * 2;
+            drawPixelRing(cCtx, px, py, 4, '#451a03');
+            drawPixelRing(cCtx, px, py, 3, '#fbbf24');
+            addHit('plasmid', px, py, 5);
+          }
+        }
+
+        // 游离核糖体
+        for (let k = riboOnEr; k < riboTotal; k++) {
+          const p = cellSpot(k, 17, 0.12, 0.86, avoid);
+          const px = p.x + Math.sin(t * 0.6 + k * 1.3) * 1.5, py = p.y + Math.cos(t * 0.5 + k) * 1.5;
+          pxDot(cCtx, px - 1, py - 1, '#7c2d12', 2, 2);
+          pxDot(cCtx, px - 1, py - 1, '#fb923c', 1, 1);
+          addHit('ribosome', px, py, 2.5);
+        }
+
+        // RNA 片段：RNA 存得越多，细胞里漂得越多
+        const nRna = 2 + Math.round(rnaFill * (f.isEuk ? 6 : 9));
+        for (let i = 0; i < nRna; i++) {
+          const p = cellSpot(i, 29, 0.2, 0.7, avoid);
+          const q = drawRnaStrand(cCtx, p.x, p.y, t, i + 3, 1.1);
+          addHit('rna_strand', q.x, q.y, 6);
+        }
+
+        // 线粒体 + 周围冒出的 ATP 火花
+        const nMito = Math.min(16, (s.mitochondria || 0) || (state.techs.aerobic_respiration ? 1 : 0));
+        const atpFill = state.unlockedRes.atp ? clamp01((state.resources.atp || 0) / Math.max(1, caps.atp)) : 0;
+        for (let i = 0; i < nMito; i++) {
+          const p = cellSpot(i, 53, 0.32, 0.78, avoid);
+          const mx = p.x + Math.sin(t * 0.3 + i) * 2, my = p.y + Math.cos(t * 0.25 + i) * 1.5;
+          const ang = cellHash(i, 54) * Math.PI + Math.sin(t * 0.3 + i) * 0.25;
+          drawPixelCapsule(cCtx, mx, my, 18, 5, ang, '#fed7aa', '#fb923c', '#c2410c', '#431407', '#fef08a');
+          const nSpark = Math.round(atpFill * 3);
+          for (let k = 0; k < nSpark; k++) {
+            const sa = t * 2.2 + k * 2.1 + i;
+            if (Math.sin(t * 6 + k + i) > 0.1) pxDot(cCtx, mx + Math.cos(sa) * 11, my + Math.sin(sa) * 7, '#fde047', 2, 1);
+          }
+          addHit('mitochondria', mx, my, 8);
+        }
+
+        // 细胞器（吸收养分的绿色小泡）
+        const nOrg = Math.min(24, s.organelle || 0);
+        for (let i = 0; i < nOrg; i++) {
+          const p = cellSpot(i, 37, 0.18, 0.84, avoid);
+          const ox = p.x + Math.sin(t * 0.5 + i * 1.7) * 2.5, oy = p.y + Math.cos(t * 0.45 + i) * 2;
+          const r = i % 3 === 0 ? 5 : 4;
+          drawCelPixelSphere(cCtx, ox, oy, r, '#ecfccb', '#86efac', '#16a34a', '#052e16');
+          pxDot(cCtx, ox - 1, oy - 2, '#ffffff', 1, 1);
+          addHit('organelle', ox, oy, r + 1);
+        }
+
+        // 吞食猎物：食物泡里关着一个小细菌
+        if (hasMut('phagocytosis')) {
+          const fx = CELL_CX - 78, fy = CELL_CY + 34;
+          drawCelPixelSphere(cCtx, fx, fy, 11, '#fef9c3', '#fde68a', '#eab308', '#713f12');
+          drawPixelCapsule(cCtx, fx, fy, 11, 3, t * 0.4, '#bbf7d0', '#4ade80', '#166534', '#052e16', null);
+          addHit('food_vacuole', fx, fy, 11);
+        }
+        // 海底化能：储能的硫粒
+        if (hasMut('chemosynthesis')) {
+          for (let k = 0; k < 6; k++) {
+            const p = cellEdgePoint(Math.PI * 0.75 + k * 0.12, t, mem.memBand + 6);
+            drawCelPixelSphere(cCtx, p.x, p.y, 2, '#fef9c3', '#facc15', '#a16207', '#422006');
+            if (k === 0) addHit('chemo', p.x, p.y, 5);
+          }
+        }
+
+        // 溶酶体：沿着细胞膜内侧巡逻
+        const nLyso = Math.min(14, s.lysosome || 0);
+        for (let i = 0; i < nLyso; i++) {
+          const a = t * 0.22 + (i / Math.max(1, nLyso)) * Math.PI * 2;
+          const p = cellEdgePoint(a, t, mem.memBand + 9 + Math.sin(t + i) * 2);
+          drawCelPixelSphere(cCtx, p.x, p.y, 4, '#ffe4e6', '#fb7185', '#be123c', '#4c0519');
+          if (Math.sin(t * 5 + i) > 0.3) pxDot(cCtx, p.x + 1, p.y - 1, '#fff1f2', 1, 1);
+          addHit('lysosome', p.x, p.y, 5);
+        }
+
+        // 细胞膜上的通道蛋白：细胞膜越多，通道越多
+        const nCh = Math.min(36, 4 + (s.membrane || 0) * 2);
+        for (let i = 0; i < nCh; i++) {
+          const a = (i / nCh) * Math.PI * 2 + 0.13;
+          const p = cellEdgePoint(a, t, mem.memBand * 0.5 + 0.5);
+          pxDot(cCtx, p.x - 2, p.y - 2, '#0c2832', 4, 4);
+          pxDot(cCtx, p.x - 1, p.y - 1, i % 3 === 0 ? '#f59e0b' : '#fb7185', 2, 2);
+        }
+        reps.membrane = cellEdgePoint(-Math.PI * 0.62, t, -4);
+
+        finishCellFrame(t, dt, hits, reps);
+      }
+
+      function finishCellFrame(t, dt, hits, reps) {
+        // 指向的细胞器高亮
+        const hid = cellView.hoverId;
+        if (hid && hid !== 'cytoplasm' && hid !== 'water' && hid !== 'membrane') {
+          let n = 0;
+          for (let i = 0; i < hits.length && n < 30; i++) {
+            const h = hits[i];
+            if (h.id !== hid) continue;
+            drawPixelRing(cCtx, h.x, h.y, Math.max(3, h.r + 2), Math.sin(t * 8) > 0 ? '#fef08a' : '#ffffff');
+            n++;
+          }
+        }
+        // 左上方的柔和暖光（像素抖动，不糊掉描边）
+        drawBayerPixelLight(cCtx, 112, 34, 72, 'rgba(255, 249, 219, 0.30)', 0.30);
+
+        // 点击爆点
+        const bs = cellView.bursts;
+        for (let i = bs.length - 1; i >= 0; i--) {
+          const p = bs[i];
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.vy += 55 * dt;
+          p.life -= dt;
+          if (p.life <= 0) { bs.splice(i, 1); continue; }
+          pxDot(cCtx, p.x, p.y, p.col, p.sz, p.sz);
+        }
+        cellView.hits = hits;
+        cellView.reps = reps;
+      }
+
+      function hitTestCell(wx, wy) {
+        const hits = cellView.hits;
+        let best = null, bestScore = Infinity;
+        for (let i = 0; i < hits.length; i++) {
+          const h = hits[i];
+          const d = Math.hypot(wx - h.x, wy - h.y);
+          if (d <= Math.max(4, h.r + 1.5)) {
+            const score = (h.id === 'phage' ? -1000 : 0) + h.r * 2 + d;
+            if (score < bestScore) { bestScore = score; best = h.id; }
+          }
+        }
+        if (best) return best;
+        if (!getCellFeatures().hasMembrane) return 'water';
+        const nx = (wx - CELL_CX) / CELL_RX, ny = (wy - CELL_CY) / CELL_RY;
+        const d = Math.sqrt(nx * nx + ny * ny);
+        const edge = cellShapeEdge(Math.atan2(ny, nx), performance.now() * 0.001);
+        if (Math.abs(edge - d) * CELL_RY < 5) return 'membrane';
+        return d < edge ? 'cytoplasm' : 'water';
+      }
+
+      function inspectCellPart(id) {
+        if (STRUCTURES.some(d => d.id === id)) { inspectStructure(id); return; }
+        const info = {
+          nucleoid:     ['拟核 DNA 环', '原核细胞', '原核细胞还没有细胞核，基因是一圈裸露的 DNA 环，直接泡在细胞质里。', '长出细胞核后，DNA 会被包进核里'],
+          plasmid:      ['质粒', '小 DNA 环', '额外的小基因环，能在细胞之间互相交换。', '数量随核糖体增加'],
+          er:           ['内质网', '真核细胞', '包在细胞核外的一层层膜，上面挂满核糖体，是加工蛋白质的流水线。', '核糖体越多，内质网层数越多'],
+          rna_strand:   ['RNA 片段', '资源', '漂在细胞里的遗传小片段。RNA 存得越多，这里漂得越多。', `当前 RNA：${fmt(state.resources.rna || 0)}`],
+          food_vacuole: ['食物泡', '吞食猎物', '把吞进来的小细菌包起来，慢慢消化成养分。', '来自突变「吞食猎物」'],
+          chemo:        ['硫粒', '海底化能', '储存从热泉化学物质里拿到的能量。', '来自突变「海底化能」'],
+          phage:        ['来袭病毒', '敌人', '病毒正趴在细胞膜外，想把自己的基因注射进来！', `点它消灭（剩 ${predator.hp}/${predator.maxHp} 下）`],
+          cytoplasm:    ['细胞质', '细胞内部', '细胞里像果冻一样的液体，所有细胞器都泡在里面。', '左键点击：采集 RNA'],
+          water:        ['细胞外的海水', '环境', '原始海洋里溶着各种小分子，是生命的原料。', '左键点击：采集 RNA']
+        }[id];
+        if (info) setInspector(info[0], info[1], info[2], info[3]);
+      }
+
+      const cellBadgeEls = {};
+      const CELL_BADGE_NAMES = {
+        nucleus: '细胞核', ribosome: '核糖体', mitochondria: '线粒体', organelle: '细胞器',
+        lysosome: '溶酶体', flagellum: '鞭毛', colony: '相邻细胞', neural: '神经',
+        membrane: '细胞膜', nucleoid: '拟核 DNA', er: '内质网', food_vacuole: '食物泡', rna_strand: 'RNA'
+      };
+      function updateCellBadges(vt, show) {
+        const layer = document.getElementById('cellBadgeLayer');
+        if (!layer) return;
+        const used = {};
+        if (show && badgesVisible && vt) {
+          const s = state.structures;
+          Object.keys(cellView.reps).forEach((id) => {
+            const name = CELL_BADGE_NAMES[id];
+            if (!name) return;
+            const rp = cellView.reps[id];
+            const p = worldToScreenPct(rp.x, rp.y, vt);
+            if (p.pctX < 3 || p.pctX > 97 || p.pctY < 7 || p.pctY > 97) return;
+            let el = cellBadgeEls[id];
+            if (!el) {
+              el = document.createElement('div');
+              el.className = 'cell-badge';
+              layer.appendChild(el);
+              cellBadgeEls[id] = el;
+            }
+            const c = s[id];
+            const txt = (typeof c === 'number' && c > 0) ? `${name} ×${c}` : name;
+            if (el.textContent !== txt) el.textContent = txt;
+            el.style.left = p.pctX.toFixed(1) + '%';
+            el.style.top = p.pctY.toFixed(1) + '%';
+            el.style.display = '';
+            used[id] = true;
+          });
+        }
+        Object.keys(cellBadgeEls).forEach((id) => {
+          if (!used[id]) cellBadgeEls[id].style.display = 'none';
+        });
+      }
+
+      function hideWorldBadges() {
+        ['badgeVent', 'badgeMineral', 'badgeReef', 'badgeShore', 'badgePhage'].forEach((id) => {
+          const el = document.getElementById(id);
+          if (el) el.classList.add('hidden');
+        });
+      }
+
+      function syncCellViewOverlay() {
+        const inCell = cellView.mode === 'cell';
+        const bar = document.getElementById('cellViewBar');
+        const hint = document.getElementById('cellViewHint');
+        if (bar) { bar.classList.toggle('hidden', !inCell); bar.classList.toggle('flex', inCell); }
+        if (hint) hint.classList.toggle('hidden', !inCell);
+        const title = document.getElementById('cellViewTitle');
+        if (title && inCell) title.textContent = getCellViewTitle();
+        const focusBar = document.getElementById('camFocusBar');
+        if (focusBar) focusBar.style.opacity = cellView.mode === 'world' ? '' : '0.45';
+        if (!inCell) updateCellBadges(null, false);
+      }
+
+      function enterCellView() {
+        if (cellView.mode !== 'world') return;
+        cellView.savedCam = { u: panU, v: panV, zoom: camZoom };
+        camGlideTarget = null;
+        cellView.mode = 'enter';
+        cellView.prog = 0;
+        cellView.hoverId = null;
+        hoveredLandmarkAction = null;
+        AudioFX.tap(360, 0.12, 'sine', 0.035);
+        setTimeout(() => AudioFX.tap(540, 0.14, 'sine', 0.03), 380);
+        syncCellViewOverlay();
+      }
+
+      function exitCellView() {
+        if (cellView.mode !== 'cell') return;
+        cellView.mode = 'exit';
+        cellView.prog = 0;
+        cellView.hoverId = null;
+        cellView.bursts.length = 0;
+        AudioFX.tap(520, 0.12, 'sine', 0.03);
+        setTimeout(() => AudioFX.tap(340, 0.14, 'sine', 0.03), 300);
+        syncCellViewOverlay();
+      }
+
+      function cellTransitionEase() {
+        return cellView.mode === 'enter' ? cellView.prog : 1 - cellView.prog;
+      }
+
+      // 过渡镜头：先平移到主角，再加速推近
+      function applyCellTransitionCamera() {
+        const sc = cellView.savedCam || { u: WORLD_W / 2, v: WORLD_H / 2, zoom: 1 };
+        const e = cellTransitionEase();
+        const hp = getHeroWorldPos();
+        const zk = easeInCubic(clamp01(e / 0.78));
+        const pk = easeInOutQuad(clamp01(e / 0.55));
+        camZoom = sc.zoom + (CELL_DIVE_ZOOM - sc.zoom) * zk;
+        panU = sc.u + (hp.x - sc.u) * pk;
+        panV = sc.v + (hp.y - sc.v) * pk;
+      }
+
+      function finishCellTransition() {
+        burstParticles.length = 0;
+        if (cellView.mode === 'enter') {
+          cellView.mode = 'cell';
+          panU = WORLD_W / 2; panV = WORLD_H / 2; camZoom = 1;
+        } else if (cellView.mode === 'exit') {
+          cellView.mode = 'world';
+          const sc = cellView.savedCam || { u: WORLD_W / 2, v: WORLD_H / 2, zoom: 1 };
+          panU = sc.u; panV = sc.v; camZoom = sc.zoom;
+        }
+        cellView.prog = 0;
+        syncCellViewOverlay();
+      }
+
+      // Bayer 棋盘格溶解：从中心向外逐格显现细胞内部
+      function applyCellDissolve(m) {
+        if (m >= 1) return;
+        if (!cellMaskImage) {
+          cellMaskImage = cellMaskCtx.createImageData(WORLD_W, WORLD_H);
+          cellMaskBuf = new Uint32Array(cellMaskImage.data.buffer);
+        }
+        const buf = cellMaskBuf;
+        for (let y = 0; y < WORLD_H; y++) {
+          const bRow = BAYER4[y & 3];
+          const ny = (y - CELL_CY) / CELL_RY;
+          const rowBase = y * WORLD_W;
+          for (let x = 0; x < WORLD_W; x++) {
+            const nx = (x - CELL_CX) / CELL_RX;
+            const dist = Math.min(1, Math.sqrt(nx * nx + ny * ny) / 1.3);
+            buf[rowBase + x] = (dist * 0.6 + bRow[x & 3] * 0.4 < m) ? 0xffffffff : 0;
+          }
+        }
+        cellMaskCtx.putImageData(cellMaskImage, 0, 0);
+        cCtx.globalCompositeOperation = 'destination-in';
+        cCtx.drawImage(cellMaskCanvas, 0, 0);
+        cCtx.globalCompositeOperation = 'source-over';
+      }
+
+      function blitCellTransition(vt, t, dt) {
+        const e = cellTransitionEase();
+        const m = clamp01((e - 0.42) / 0.45);
+        if (m <= 0) return;
+        renderCellFrame(t, dt);
+        applyCellDissolve(m);
+        const sc = 0.58 + 0.42 * easeOutCubic(clamp01((e - 0.42) / 0.58));
+        const base = Math.min(vt.cw / WORLD_W, vt.ch / WORLD_H) * sc;
+        const w = Math.round(WORLD_W * base), h = Math.round(WORLD_H * base);
+        ctx2d.imageSmoothingEnabled = false;
+        ctx2d.drawImage(cellCanvas, Math.round((vt.cw - w) / 2), Math.round((vt.ch - h) / 2), w, h);
+      }
+
+      function renderCellView(t, dt) {
+        renderCellFrame(t, dt);
+        const vt = getViewTransform();
+        ctx2d.imageSmoothingEnabled = false;
+        ctx2d.fillStyle = '#0e3540';
+        ctx2d.fillRect(0, 0, vt.cw, vt.ch);
+        ctx2d.drawImage(
+          cellCanvas,
+          0, 0, WORLD_W, WORLD_H,
+          vt.ox, vt.oy, Math.round(WORLD_W * vt.scale), Math.round(WORLD_H * vt.scale)
+        );
+        updateCellBadges(vt, true);
+        const title = document.getElementById('cellViewTitle');
+        const tt = getCellViewTitle();
+        if (title && title.textContent !== tt) title.textContent = tt;
+      }
+
+      function handleCellViewClick(e) {
+        const { wx, wy } = screenClientToWorld(e.clientX, e.clientY);
+        const hit = hitTestCell(wx, wy);
+        if (hit === 'phage') { hitPredator(e.clientX, e.clientY, false); return; }
+        clickRna(e.clientX, e.clientY, wx, wy);
+        if (hit) {
+          hoveredTarget = { kind: 'cellpart', id: hit };
+          inspectCellPart(hit);
         }
       }
 
       function spawnPixelBurst(wx, wy, colorHex, count = 10) {
+        let target = burstParticles;
+        if (cellView.mode === 'cell') {
+          target = cellView.bursts;
+          // 病毒的世界坐标 → 细胞视图里它趴着的位置
+          if (predator && wx === predator.x && wy === predator.y && cellView.phagePos) {
+            wx = cellView.phagePos.x;
+            wy = cellView.phagePos.y;
+          }
+        }
         for (let i = 0; i < count; i++) {
           const ang = (Math.PI * 2 * i) / count + Math.random() * 0.5;
           const spd = 16 + Math.random() * 34;
-          burstParticles.push({
+          target.push({
             x: wx, y: wy,
             vx: Math.cos(ang) * spd,
             vy: Math.sin(ang) * spd - 10,
@@ -1714,6 +2518,13 @@
         if (!ctx2d || !pxCanvas) return;
         syncOrganism3DVoxels();
 
+        const cvMode = cellView.mode;
+        if (cvMode === 'enter' || cvMode === 'exit') {
+          cellView.prog = Math.min(1, cellView.prog + Math.min(0.1, dt || 0) / (cvMode === 'enter' ? CELL_ENTER_SEC : CELL_EXIT_SEC));
+          camGlideTarget = null;
+          applyCellTransitionCamera();
+        }
+
         if (camGlideTarget) {
           const k = Math.min(1, dt * 8.5);
           panU += (camGlideTarget.u - panU) * k;
@@ -1727,6 +2538,12 @@
             panU = camGlideTarget.u; panV = camGlideTarget.v; camZoom = camGlideTarget.zoom;
             camGlideTarget = null;
           }
+        }
+
+        if (cvMode === 'cell') {
+          hideWorldBadges();
+          renderCellView(nowMs * 0.001, dt || 0);
+          return;
         }
 
         const epInfo = getSceneEpochInfo();
@@ -2022,6 +2839,12 @@
         projectBadge('badgeReef',    280, 142, true, vt);
         projectBadge('badgeShore',   351, 55,  !!state.unlockedRes.biomass, vt);
         projectBadge('badgePhage',   predator.x, predator.y - 23, predator.active, vt);
+
+        if (cvMode === 'enter' || cvMode === 'exit') {
+          hideWorldBadges();
+          blitCellTransition(vt, t, dt || 0);
+          if (cellView.prog >= 1) finishCellTransition();
+        }
       }
 
       function updateViewportEntities(dt) {
@@ -2218,6 +3041,8 @@
 
       function handlePixelCanvasClick(e) {
         if (dragMoved) return;
+        if (cellView.mode === 'enter' || cellView.mode === 'exit') return;
+        if (cellView.mode === 'cell') { handleCellViewClick(e); return; }
         const { wx, wy } = screenClientToWorld(e.clientX, e.clientY);
         const hit = hitTestPixelWorld(wx, wy);
         if (hit === 'phage') { hitPredator(e.clientX, e.clientY, false); return; }
@@ -2242,13 +3067,7 @@
         if (hit === 'dna') { clickDna(e.clientX, e.clientY, wx, wy); return; }
         if (hit === 'biomass') { clickShoreLandmark(e.clientX, e.clientY); return; }
         if (hit === 'cell') {
-          const bulk = getBulkInfo(STRUCTURES[0]);
-          if (bulk.affordable && !previewSpecies3D && !state.speciesFinalized) {
-            handleStructureAction('membrane', false);
-            spawnFloat('细胞膜 +1!', '#0f766e', e.clientX, e.clientY);
-          } else {
-            clickRna(e.clientX, e.clientY, wx, wy);
-          }
+          enterCellView();
           return;
         }
         clickRna(e.clientX, e.clientY, wx, wy);
@@ -3236,15 +4055,15 @@
               sp.name,
               g.name,
               `${sp.lore} 优点：${sp.posTraits.map(p => p.name).join('、')}；短板：${sp.negTrait.name}。`,
-              `当前加成：${g.era0Desc}`
+              `当前加成：${g.era0Desc} · 左键点击：放大进入细胞内部`
             );
           } else {
             const isVert = !!state.techs.nervous_system || !!state.techs.sentience;
             setInspector(
               isVert ? '早期四足鱼' : '你的细胞',
               '主角',
-              isVert ? '长出了鱼鳍、外鳃和四条小短腿，离爬上陆地只有一步之遥。' : '切开一半能看到里面的双螺旋基因、细胞核、核糖体和线粒体。',
-              '左键点击也能采集 RNA'
+              isVert ? '长出了鱼鳍、外鳃和四条小短腿，离爬上陆地只有一步之遥。' : '你的细胞里装着基因、核糖体和各种细胞器，数量越多，里面越热闹。',
+              '左键点击：放大进入细胞内部'
             );
           }
         }
@@ -3256,6 +4075,7 @@
         else if (hoveredTarget.kind === 'tech') inspectTech(hoveredTarget.id);
         else if (hoveredTarget.kind === 'res') inspectResource(hoveredTarget.id);
         else if (hoveredTarget.kind === 'landmark') inspectLandmark(hoveredTarget.id);
+        else if (hoveredTarget.kind === 'cellpart') inspectCellPart(hoveredTarget.id);
       }
 
       /* =====================================================================
@@ -3546,6 +4366,10 @@
       function bindEvents() {
         window.addEventListener('keydown', (e) => {
           if (e.target && (e.target.tagName === 'TEXTAREA' || e.target.tagName === 'INPUT')) return;
+          if (e.key === 'Escape') {
+            if (cellView.mode === 'cell') { exitCellView(); return; }
+            if (stageExpanded) { setStageExpanded(false); return; }
+          }
           if (e.key === 'q' || e.key === 'Q') holdQKey = true;
           const prev = heldModifierMult;
           if (e.altKey) heldModifierMult = 100;
@@ -3601,6 +4425,20 @@
         pxCanvas.addEventListener('mousemove', (e) => {
           if (isDraggingCam) return;
           const { wx, wy } = screenClientToWorld(e.clientX, e.clientY);
+          if (cellView.mode !== 'world') {
+            if (cellView.mode === 'cell') {
+              const ch = hitTestCell(wx, wy);
+              cellView.hoverId = ch;
+              if (ch) {
+                hoveredTarget = { kind: 'cellpart', id: ch };
+                inspectCellPart(ch);
+              }
+              pxCanvas.style.cursor = (ch && ch !== 'water' && ch !== 'cytoplasm') ? 'pointer' : '';
+            } else {
+              pxCanvas.style.cursor = '';
+            }
+            return;
+          }
           const hit = hitTestPixelWorld(wx, wy);
           if (hit) {
             hoveredLandmarkAction = hit;
@@ -3614,6 +4452,7 @@
         });
         pxCanvas.addEventListener('mouseleave', () => {
           hoveredLandmarkAction = null;
+          cellView.hoverId = null;
           pxCanvas.style.cursor = '';
         });
 
@@ -3652,6 +4491,14 @@
 
         pxCanvas.addEventListener('wheel', (e) => {
           e.preventDefault();
+          if (cellView.mode === 'enter' || cellView.mode === 'exit') return;
+          // 细胞内部已缩到最小时继续滚轮缩小 → 返回海洋
+          if (cellView.mode === 'cell' && e.deltaY > 0 && camZoom <= 1.001) { exitCellView(); return; }
+          // 海洋里放到最大后对着主角继续放大 → 钻进细胞
+          if (cellView.mode === 'world' && e.deltaY < 0 && camZoom >= 2.249) {
+            const wp = screenClientToWorld(e.clientX, e.clientY);
+            if (hitTestPixelWorld(wp.wx, wp.wy) === 'cell') { enterCellView(); return; }
+          }
           camGlideTarget = null;
           camZoom = Math.max(1.0, Math.min(2.25, camZoom - e.deltaY * 0.0012));
           updateCamera3DTransform();
@@ -3669,6 +4516,10 @@
           const btn = e.target.closest('[data-camfocus]');
           if (!btn) return;
           e.stopPropagation();
+          if (cellView.mode !== 'world') {
+            if (cellView.mode === 'cell') exitCellView();
+            return;
+          }
           const key = btn.getAttribute('data-camfocus');
           setFocusBtnHighlight(key);
           if (key === 'all') {
@@ -3707,27 +4558,38 @@
           renderPixelScene(performance.now(), 0.016);
         });
 
-        document.getElementById('btnExpandStage').addEventListener('click', (e) => {
-          stageExpanded = !stageExpanded;
-          const st = document.getElementById('bioStage');
-          if (stageExpanded) {
-            st.className = 'relative w-full h-[460px] sm:h-[530px] lg:h-[560px] transition-[height] duration-200 overflow-hidden cursor-grab active:cursor-grabbing bg-[#cbe8e2]';
-            e.target.textContent = '标准视窗';
-          } else {
-            st.className = 'relative w-full h-[310px] sm:h-[375px] lg:h-[428px] transition-[height] duration-200 overflow-hidden cursor-grab active:cursor-grabbing bg-[#cbe8e2]';
-            e.target.textContent = '大屏视窗';
-          }
-          setTimeout(() => {
+        function setStageExpanded(on) {
+          stageExpanded = !!on;
+          const wrap = document.getElementById('stageWrap');
+          const btn = document.getElementById('btnExpandStage');
+          wrap.classList.toggle('is-expanded', stageExpanded);
+          btn.textContent = stageExpanded ? '退出大屏' : '大屏视窗';
+          requestAnimationFrame(() => {
             resizeScene3D();
-            renderPixelScene(performance.now(), 0.016, true);
-          }, 220);
-        });
+            renderPixelScene(performance.now(), 0.016);
+          });
+        }
+        document.getElementById('btnExpandStage').addEventListener('click', () => setStageExpanded(!stageExpanded));
 
         document.getElementById('btnResetCam').addEventListener('click', () => {
           setFocusBtnHighlight('all');
           camGlideTarget = { u: 208, v: 117, zoom: 1.0 };
         });
         window.addEventListener('resize', resizeScene3D);
+        if (window.ResizeObserver) {
+          let lastWrapW = 0;
+          new ResizeObserver(() => {
+            const wEl = document.getElementById('stageWrap');
+            const w = wEl ? wEl.clientWidth : 0;
+            if (Math.abs(w - lastWrapW) < 1) return;
+            lastWrapW = w;
+            resizeScene3D();
+          }).observe(document.getElementById('stageWrap'));
+        }
+        document.getElementById('btnExitCellView').addEventListener('click', (e) => {
+          e.stopPropagation();
+          exitCellView();
+        });
 
         const panelEvolve = document.getElementById('panelEvolve');
         panelEvolve.addEventListener('click', (e) => {
