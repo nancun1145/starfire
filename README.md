@@ -14,6 +14,7 @@
 - `assets/hd_masters/`：未降采样的高清原始分层母版素材备份
 - `tools/`：`PixelOE` 对比度扩边、有序抖动与 `1px` 选色描边像素化处理脚本
 - `reference/`：从官方 `Evolve` 源码解析整理的种族、特质与地形参考数据
+- `reference/evolve/`：Evolve 完整源码快照（MPL-2.0，未修改，仅供参考，说明见 `SOURCE_NOTE.md`）
 - `standalone/starfire_prehistoric_singlefile.html`：单文件离线独立版（双击即可玩）
 
 ## 部署到 GitHub Pages

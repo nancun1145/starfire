@@ -38,6 +38,7 @@
 | `assets/hd_masters/` | 未降采样的原始高清透明母版素材备份（便于后续重切或改色） |
 | `tools/` | `pixeloe_core.py`、`aseprite_grade.py`、`build_aseprite_v4_assets.py` 像素化处理管线 |
 | `reference/` | 从官方 `Evolve` 源码提取的 `evolve_parsed_database.json` 与索引说明 |
+| `reference/evolve/` | Evolve 完整源码快照（MPL-2.0，未修改），见 `SOURCE_NOTE.md` |
 | `standalone/` | `starfire_prehistoric_singlefile.html` 单文件离线独立版备份 |
 
 ## 4. 第 0 阶段（史前时代）已落地内容
