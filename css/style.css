@@ -237,3 +237,32 @@
       box-shadow: 0 1px 2px rgba(0,0,0,0.18);
       pointer-events: none;
     }
+
+    /* ===== 可滚动分叉进化树 ===== */
+    .tree-viewport {
+      background-image:
+        radial-gradient(rgba(168, 149, 118, 0.16) 1px, transparent 1px);
+      background-size: 18px 18px;
+      scrollbar-gutter: stable;
+    }
+    .tree-node {
+      cursor: pointer;
+      transition: filter 0.12s ease, opacity 0.12s ease;
+    }
+    .tree-node:hover {
+      filter: brightness(1.04) drop-shadow(0 2px 4px rgba(15, 118, 110, 0.25));
+    }
+    .tree-node.is-locked {
+      opacity: 0.46;
+    }
+    .tree-node.is-locked:hover {
+      opacity: 0.78;
+    }
+    .species-emblem {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      user-select: none;
+    }

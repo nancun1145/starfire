@@ -59,7 +59,7 @@ RNA → 形成细胞 → 原核 → 真核 → 有氧呼吸 → 多细胞。现�
 ```
 原型：蜜环菌巨型菌丝体、菌根网络、地衣、原杉藻（志留纪巨型真菌）。
 
-### 2.5 结局物种：共 22 个
+### 2.5 结局物种：共 23 个（12 现有 + 4 新增动物 + 4 新增植物 + 3 新增真菌）
 - 现有 12：homo_sapiens, homo_borealis, lupine, felid, gecko, tortoisan, corvid, pterosaur, antid, mantis, octigoran, chlorosalamander
 - 新增动物 4：teuthid 乌贼族, carcinid 蟹族, arachnid 蛛族, cetacean 鲸豚族
 - 新增植物 4：laminarian 巨藻族, arborean 巨木族, cactoid 仙人掌族, dionaean 捕蝇草族
@@ -117,3 +117,12 @@ teuthid · carcinid · arachnid · cetacean · laminarian · arborean · cactoid
 - **P3 场景接入**：各地图地标、生物、危机；植物/真菌路线的视窗玩法（不会游动的主角 → 点击生长/扩张）。
 - **P4 平衡与测试**：每条路线都跑通到结局。
 同一时间只允许一个 subagent 修改 `js/game.js` / `index.html` / `css/style.css`；美术 subagent 只改 `tools/`、`assets/`、`js/assets_manifest.js`（登记新资产时）。
+
+## 六、实现备注（P1 已落地）
+- **节点与物种**：`js/game.js` 落地 101 个进化节点（含 15 组互斥分岔与 23 个 `isLeaf: true` 终点物种节点）、9 个类群（类人 / 兽类 / 爬行类 / 鸟类 / 节肢 / 水栖 / 两栖 / 植物 / 真菌）共 23 个结局物种，并在启动时由 `validateEvoData()` 自动校验（零警告）。
+- **路径定型与印记**：取消自由选族与预选切类群加成；「路线展望 / 种族」页展示当前可达物种、已锁死物种与封闭原因、已选进化印记；抵达任意终点物种即激活类群加成并解锁智慧定型仪式，进度由 95% 升至 100%。
+- **跨时代导出结构**：存档版本 `v5`（`starfire_era0_save_v5`）定型后写入 `state.era0Result = { speciesId, speciesName, genusId, genusName, kingdom, path, imprints, habitat, habitatName, habitatBiome, crisesSurvived, ageMa, sharedTrait, posTraits, negTrait }`，并在导入/重载后完整保留。
+- **危机与路线变体**：6 场危机全部数据驱动接入（`oxidation` / `snowball` / `ord_ice` / `anoxia` / `permian` / `impact`），哺乳动物分化分支（灵长/食肉/鲸豚）亦在 6600 万年前触发小行星撞击危机；真菌在撞击危机获腐木生物质 `+30%` 增益、翼龙惩罚加重至 `-55%`、海藻在缺氧危机减产减轻、地衣在二叠纪大灭绝减产减轻。
+- **缺图程序化后备**：未登记/未绘制完成的 `hero_*` 与植物/真菌新物种形象在渲染层自动回退至程序化像素形态（巨藻、苔藓、蕨类、大树、仙人掌、捕蝇草、地衣、地下菌网、蘑菇）或已有精灵；固着（`sessile`）主角不再在水中乱游。
+- **调试预设**：`EPOCH_PRESETS` 自动为全部 23 个终点物种生成 `leaf_<speciesId>` 预设，并保留早期节点、典型路线与专项危机预设（`window.__epochLoadStage('<key>')`、`window.__sf`）。
+
