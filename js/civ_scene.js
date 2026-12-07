@@ -26,7 +26,7 @@
     'bld_ocean_hut', 'bld_ocean_longhouse', 'bld_ocean_granary',
     'bld_ocean_workshop', 'bld_ocean_stele', 'bld_ocean_smelter',
     'bld_ocean_tower', 'bld_ocean_mine', 'bld_ocean_pen',
-    'bld_prop_kelp_rack', 'bld_prop_stones',
+    'bld_prop_kelp_rack', 'bld_ocean_basalt_blocks',
     'bld_wonder_ocean_s1', 'bld_wonder_ocean_s2',
     // Era 2 水栖建筑 / 通用金属货箱 / 水栖奇观
     'bld_b_ocean_house', 'bld_b_ocean_villa', 'bld_b_ocean_granary',
@@ -99,59 +99,59 @@
     bld_b_textile:           { footInsetRatio: 0.04, shadowRxRatio: 0.44, shadowRyRatio: 0.15, shadowYOff: 1, doorOffX: 0.42, doorOffY: 0.72 },
     bld_b_market:            { footInsetRatio: 0.04, shadowRxRatio: 0.44, shadowRyRatio: 0.15, shadowYOff: 1, doorOffX: 0.46, doorOffY: 0.68 },
     bld_b_bank:              { footInsetRatio: 0.04, shadowRxRatio: 0.44, shadowRyRatio: 0.15, shadowYOff: 1, doorOffX: 0.44, doorOffY: 0.72 },
-    bld_b_wharf:             { footInsetRatio: 0.04, shadowRxRatio: 0.46, shadowRyRatio: 0.15, shadowYOff: 1, doorOffX: 0.36, doorOffY: 0.68 },
-    bld_b_library:           { footInsetRatio: 0.04, shadowRxRatio: 0.45, shadowRyRatio: 0.15, shadowYOff: 1, doorOffX: 0.36, doorOffY: 0.72 },
-    bld_b_theatre:           { footInsetRatio: 0.04, shadowRxRatio: 0.46, shadowRyRatio: 0.16, shadowYOff: 1, doorOffX: 0.50, doorOffY: 0.56 },
+    bld_b_wharf:             { footInsetRatio: 0.11, shadowRxRatio: 0.44, shadowRyRatio: 0.14, shadowYOff: -1, doorOffX: 0.36, doorOffY: 0.68 },
+    bld_b_library:           { footInsetRatio: 0.06, shadowRxRatio: 0.45, shadowRyRatio: 0.15, shadowYOff: 0, doorOffX: 0.36, doorOffY: 0.72 },
+    bld_b_theatre:           { footInsetRatio: 0.05, shadowRxRatio: 0.46, shadowRyRatio: 0.16, shadowYOff: 1, doorOffX: 0.50, doorOffY: 0.56 },
     bld_b_temple:            { footInsetRatio: 0.08, shadowRxRatio: 0.45, shadowRyRatio: 0.15, shadowYOff: 1, doorOffX: 0.50, doorOffY: 0.44 },
-    bld_b_barracks:          { footInsetRatio: 0.04, shadowRxRatio: 0.46, shadowRyRatio: 0.15, shadowYOff: 1, doorOffX: 0.36, doorOffY: 0.76 },
-    bld_b_wall:              { footInsetRatio: 0.04, shadowRxRatio: 0.34, shadowRyRatio: 0.13, shadowYOff: 1, doorOffX: 0.50, doorOffY: 0.34 },
-    bld_b_mine:              { footInsetRatio: 0.04, shadowRxRatio: 0.46, shadowRyRatio: 0.14, shadowYOff: 1, doorOffX: 0.56, doorOffY: 0.66 },
-    bld_b_furnace:           { footInsetRatio: 0.04, shadowRxRatio: 0.45, shadowRyRatio: 0.15, shadowYOff: 1, doorOffX: 0.50, doorOffY: 0.80 },
-    bld_b_ocean_house:       { footInsetRatio: 0.04, shadowRxRatio: 0.44, shadowRyRatio: 0.15, shadowYOff: 1, doorOffX: 0.62, doorOffY: 0.72 },
-    bld_b_ocean_villa:       { footInsetRatio: 0.04, shadowRxRatio: 0.46, shadowRyRatio: 0.15, shadowYOff: 1, doorOffX: 0.50, doorOffY: 0.74 },
-    bld_b_ocean_granary:     { footInsetRatio: 0.04, shadowRxRatio: 0.38, shadowRyRatio: 0.14, shadowYOff: 1, doorOffX: 0.50, doorOffY: 0.72 },
-    bld_b_ocean_foundry:     { footInsetRatio: 0.04, shadowRxRatio: 0.45, shadowRyRatio: 0.15, shadowYOff: 1, doorOffX: 0.34, doorOffY: 0.72 },
-    bld_b_ocean_market:      { footInsetRatio: 0.04, shadowRxRatio: 0.44, shadowRyRatio: 0.15, shadowYOff: 1, doorOffX: 0.50, doorOffY: 0.64 },
-    bld_b_ocean_wharf:       { footInsetRatio: 0.04, shadowRxRatio: 0.46, shadowRyRatio: 0.15, shadowYOff: 1, doorOffX: 0.50, doorOffY: 0.66 },
-    bld_b_ocean_library:     { footInsetRatio: 0.04, shadowRxRatio: 0.45, shadowRyRatio: 0.15, shadowYOff: 1, doorOffX: 0.50, doorOffY: 0.62 },
-    bld_b_ocean_temple:      { footInsetRatio: 0.04, shadowRxRatio: 0.45, shadowRyRatio: 0.15, shadowYOff: 1, doorOffX: 0.50, doorOffY: 0.34 },
-    bld_b_ocean_barracks:    { footInsetRatio: 0.04, shadowRxRatio: 0.45, shadowRyRatio: 0.15, shadowYOff: 1, doorOffX: 0.58, doorOffY: 0.78 },
-    bld_b_ocean_furnace:     { footInsetRatio: 0.04, shadowRxRatio: 0.46, shadowRyRatio: 0.15, shadowYOff: 1, doorOffX: 0.36, doorOffY: 0.78 },
-    bld_b_prop_ingots:       { footInsetRatio: 0.05, shadowRxRatio: 0.42, shadowRyRatio: 0.14, shadowYOff: 0 },
-    bld_b_prop_crates:       { footInsetRatio: 0.05, shadowRxRatio: 0.42, shadowRyRatio: 0.14, shadowYOff: 0 },
+    bld_b_barracks:          { footInsetRatio: 0.09, shadowRxRatio: 0.44, shadowRyRatio: 0.14, shadowYOff: -1, doorOffX: 0.36, doorOffY: 0.76 },
+    bld_b_wall:              { footInsetRatio: 0.05, shadowRxRatio: 0.34, shadowRyRatio: 0.13, shadowYOff: 0, doorOffX: 0.50, doorOffY: 0.34 },
+    bld_b_mine:              { footInsetRatio: 0.05, shadowRxRatio: 0.46, shadowRyRatio: 0.14, shadowYOff: 0, doorOffX: 0.56, doorOffY: 0.66 },
+    bld_b_furnace:           { footInsetRatio: 0.05, shadowRxRatio: 0.45, shadowRyRatio: 0.15, shadowYOff: 0, doorOffX: 0.50, doorOffY: 0.80 },
+    bld_b_ocean_house:       { footInsetRatio: 0.05, shadowRxRatio: 0.44, shadowRyRatio: 0.15, shadowYOff: 0, doorOffX: 0.62, doorOffY: 0.72 },
+    bld_b_ocean_villa:       { footInsetRatio: 0.05, shadowRxRatio: 0.46, shadowRyRatio: 0.15, shadowYOff: 0, doorOffX: 0.50, doorOffY: 0.74 },
+    bld_b_ocean_granary:     { footInsetRatio: 0.05, shadowRxRatio: 0.38, shadowRyRatio: 0.14, shadowYOff: 0, doorOffX: 0.50, doorOffY: 0.72 },
+    bld_b_ocean_foundry:     { footInsetRatio: 0.06, shadowRxRatio: 0.45, shadowRyRatio: 0.15, shadowYOff: 0, doorOffX: 0.34, doorOffY: 0.72 },
+    bld_b_ocean_market:      { footInsetRatio: 0.05, shadowRxRatio: 0.44, shadowRyRatio: 0.15, shadowYOff: 0, doorOffX: 0.50, doorOffY: 0.64 },
+    bld_b_ocean_wharf:       { footInsetRatio: 0.06, shadowRxRatio: 0.46, shadowRyRatio: 0.15, shadowYOff: 0, doorOffX: 0.50, doorOffY: 0.66 },
+    bld_b_ocean_library:     { footInsetRatio: 0.05, shadowRxRatio: 0.45, shadowRyRatio: 0.15, shadowYOff: 0, doorOffX: 0.50, doorOffY: 0.62 },
+    bld_b_ocean_temple:      { footInsetRatio: 0.05, shadowRxRatio: 0.45, shadowRyRatio: 0.15, shadowYOff: 0, doorOffX: 0.50, doorOffY: 0.34 },
+    bld_b_ocean_barracks:    { footInsetRatio: 0.06, shadowRxRatio: 0.45, shadowRyRatio: 0.15, shadowYOff: 0, doorOffX: 0.58, doorOffY: 0.78 },
+    bld_b_ocean_furnace:     { footInsetRatio: 0.06, shadowRxRatio: 0.46, shadowRyRatio: 0.15, shadowYOff: 0, doorOffX: 0.36, doorOffY: 0.78 },
+    bld_b_prop_ingots:       { footInsetRatio: 0.06, shadowRxRatio: 0.42, shadowRyRatio: 0.14, shadowYOff: 0 },
+    bld_b_prop_crates:       { footInsetRatio: 0.08, shadowRxRatio: 0.40, shadowRyRatio: 0.13, shadowYOff: -1 },
     bld_b_wonder_land_s1:    { footInsetRatio: 0.04, shadowRxRatio: 0.46, shadowRyRatio: 0.16, shadowYOff: 0 },
     bld_b_wonder_land_s2:    { footInsetRatio: 0.04, shadowRxRatio: 0.48, shadowRyRatio: 0.16, shadowYOff: 0 },
     bld_b_wonder_ocean_s1:   { footInsetRatio: 0.04, shadowRxRatio: 0.46, shadowRyRatio: 0.16, shadowYOff: 0 },
     bld_b_wonder_ocean_s2:   { footInsetRatio: 0.04, shadowRxRatio: 0.48, shadowRyRatio: 0.16, shadowYOff: 0 },
     // Era 3 Land & Ocean
-    bld_i_house:             { footInsetRatio: 0.04, shadowRxRatio: 0.42, shadowRyRatio: 0.14, shadowYOff: 1, doorOffX: 0.36, doorOffY: 0.72 },
-    bld_i_insula:            { footInsetRatio: 0.04, shadowRxRatio: 0.46, shadowRyRatio: 0.15, shadowYOff: 1, doorOffX: 0.36, doorOffY: 0.68 },
-    bld_i_watermill:         { footInsetRatio: 0.04, shadowRxRatio: 0.45, shadowRyRatio: 0.15, shadowYOff: 1, doorOffX: 0.34, doorOffY: 0.72 },
-    bld_i_silo:              { footInsetRatio: 0.04, shadowRxRatio: 0.38, shadowRyRatio: 0.14, shadowYOff: 1, doorOffX: 0.46, doorOffY: 0.78 },
-    bld_i_iron_mine:         { footInsetRatio: 0.04, shadowRxRatio: 0.42, shadowRyRatio: 0.14, shadowYOff: 1, doorOffX: 0.48, doorOffY: 0.72 },
-    bld_i_coal_mine:         { footInsetRatio: 0.05, shadowRxRatio: 0.45, shadowRyRatio: 0.15, shadowYOff: 1, doorOffX: 0.42, doorOffY: 0.66 },
-    bld_i_furnace:           { footInsetRatio: 0.04, shadowRxRatio: 0.42, shadowRyRatio: 0.14, shadowYOff: 1, doorOffX: 0.48, doorOffY: 0.80 },
-    bld_i_cement:            { footInsetRatio: 0.04, shadowRxRatio: 0.44, shadowRyRatio: 0.15, shadowYOff: 1, doorOffX: 0.48, doorOffY: 0.62 },
-    bld_i_glass:             { footInsetRatio: 0.04, shadowRxRatio: 0.44, shadowRyRatio: 0.15, shadowYOff: 1, doorOffX: 0.32, doorOffY: 0.70 },
-    bld_i_academy:           { footInsetRatio: 0.04, shadowRxRatio: 0.46, shadowRyRatio: 0.15, shadowYOff: 1, doorOffX: 0.40, doorOffY: 0.70 },
-    bld_i_observatory:       { footInsetRatio: 0.04, shadowRxRatio: 0.38, shadowRyRatio: 0.14, shadowYOff: 1, doorOffX: 0.48, doorOffY: 0.80 },
-    bld_i_mint:              { footInsetRatio: 0.04, shadowRxRatio: 0.45, shadowRyRatio: 0.15, shadowYOff: 1, doorOffX: 0.42, doorOffY: 0.70 },
-    bld_i_port:              { footInsetRatio: 0.04, shadowRxRatio: 0.46, shadowRyRatio: 0.15, shadowYOff: 1, doorOffX: 0.46, doorOffY: 0.70 },
-    bld_i_fortress:          { footInsetRatio: 0.05, shadowRxRatio: 0.46, shadowRyRatio: 0.16, shadowYOff: 1, doorOffX: 0.44, doorOffY: 0.76 },
-    bld_i_printing:          { footInsetRatio: 0.04, shadowRxRatio: 0.44, shadowRyRatio: 0.15, shadowYOff: 1, doorOffX: 0.38, doorOffY: 0.72 },
-    bld_i_boiler:            { footInsetRatio: 0.04, shadowRxRatio: 0.44, shadowRyRatio: 0.15, shadowYOff: 1, doorOffX: 0.36, doorOffY: 0.64 },
-    bld_i_ocean_house:       { footInsetRatio: 0.05, shadowRxRatio: 0.44, shadowRyRatio: 0.15, shadowYOff: 1, doorOffX: 0.74, doorOffY: 0.68 },
-    bld_i_ocean_insula:      { footInsetRatio: 0.04, shadowRxRatio: 0.42, shadowRyRatio: 0.15, shadowYOff: 1, doorOffX: 0.50, doorOffY: 0.78 },
-    bld_i_ocean_turbine:     { footInsetRatio: 0.04, shadowRxRatio: 0.45, shadowRyRatio: 0.15, shadowYOff: 1, doorOffX: 0.50, doorOffY: 0.30 },
-    bld_i_ocean_silo:        { footInsetRatio: 0.04, shadowRxRatio: 0.42, shadowRyRatio: 0.14, shadowYOff: 1, doorOffX: 0.56, doorOffY: 0.68 },
-    bld_i_ocean_furnace:     { footInsetRatio: 0.04, shadowRxRatio: 0.40, shadowRyRatio: 0.14, shadowYOff: 1, doorOffX: 0.46, doorOffY: 0.62 },
-    bld_i_ocean_academy:     { footInsetRatio: 0.04, shadowRxRatio: 0.46, shadowRyRatio: 0.15, shadowYOff: 1, doorOffX: 0.46, doorOffY: 0.54 },
-    bld_i_ocean_observatory: { footInsetRatio: 0.04, shadowRxRatio: 0.36, shadowRyRatio: 0.14, shadowYOff: 1, doorOffX: 0.54, doorOffY: 0.18 },
-    bld_i_ocean_port:        { footInsetRatio: 0.04, shadowRxRatio: 0.46, shadowRyRatio: 0.15, shadowYOff: 1, doorOffX: 0.52, doorOffY: 0.68 },
-    bld_i_ocean_fortress:    { footInsetRatio: 0.04, shadowRxRatio: 0.46, shadowRyRatio: 0.16, shadowYOff: 1, doorOffX: 0.42, doorOffY: 0.74 },
-    bld_i_ocean_boiler:      { footInsetRatio: 0.05, shadowRxRatio: 0.46, shadowRyRatio: 0.15, shadowYOff: 1, doorOffX: 0.38, doorOffY: 0.72 },
-    bld_i_prop_steel:        { footInsetRatio: 0.05, shadowRxRatio: 0.42, shadowRyRatio: 0.14, shadowYOff: 0 },
-    bld_i_prop_gears:        { footInsetRatio: 0.06, shadowRxRatio: 0.42, shadowRyRatio: 0.14, shadowYOff: 0 },
+    bld_i_house:             { footInsetRatio: 0.05, shadowRxRatio: 0.42, shadowRyRatio: 0.14, shadowYOff: 0, doorOffX: 0.36, doorOffY: 0.72 },
+    bld_i_insula:            { footInsetRatio: 0.05, shadowRxRatio: 0.46, shadowRyRatio: 0.15, shadowYOff: 0, doorOffX: 0.36, doorOffY: 0.68 },
+    bld_i_watermill:         { footInsetRatio: 0.05, shadowRxRatio: 0.45, shadowRyRatio: 0.15, shadowYOff: 0, doorOffX: 0.34, doorOffY: 0.72 },
+    bld_i_silo:              { footInsetRatio: 0.05, shadowRxRatio: 0.38, shadowRyRatio: 0.14, shadowYOff: 0, doorOffX: 0.46, doorOffY: 0.78 },
+    bld_i_iron_mine:         { footInsetRatio: 0.07, shadowRxRatio: 0.42, shadowRyRatio: 0.14, shadowYOff: 0, doorOffX: 0.48, doorOffY: 0.72 },
+    bld_i_coal_mine:         { footInsetRatio: 0.08, shadowRxRatio: 0.45, shadowRyRatio: 0.15, shadowYOff: 0, doorOffX: 0.42, doorOffY: 0.66 },
+    bld_i_furnace:           { footInsetRatio: 0.05, shadowRxRatio: 0.42, shadowRyRatio: 0.14, shadowYOff: 0, doorOffX: 0.48, doorOffY: 0.80 },
+    bld_i_cement:            { footInsetRatio: 0.07, shadowRxRatio: 0.44, shadowRyRatio: 0.15, shadowYOff: 0, doorOffX: 0.48, doorOffY: 0.62 },
+    bld_i_glass:             { footInsetRatio: 0.06, shadowRxRatio: 0.44, shadowRyRatio: 0.15, shadowYOff: 0, doorOffX: 0.32, doorOffY: 0.70 },
+    bld_i_academy:           { footInsetRatio: 0.07, shadowRxRatio: 0.46, shadowRyRatio: 0.15, shadowYOff: 0, doorOffX: 0.40, doorOffY: 0.70 },
+    bld_i_observatory:       { footInsetRatio: 0.06, shadowRxRatio: 0.38, shadowRyRatio: 0.14, shadowYOff: 0, doorOffX: 0.48, doorOffY: 0.80 },
+    bld_i_mint:              { footInsetRatio: 0.05, shadowRxRatio: 0.45, shadowRyRatio: 0.15, shadowYOff: 0, doorOffX: 0.42, doorOffY: 0.70 },
+    bld_i_port:              { footInsetRatio: 0.07, shadowRxRatio: 0.46, shadowRyRatio: 0.15, shadowYOff: 0, doorOffX: 0.46, doorOffY: 0.70 },
+    bld_i_fortress:          { footInsetRatio: 0.07, shadowRxRatio: 0.46, shadowRyRatio: 0.15, shadowYOff: 0, doorOffX: 0.44, doorOffY: 0.76 },
+    bld_i_printing:          { footInsetRatio: 0.06, shadowRxRatio: 0.44, shadowRyRatio: 0.15, shadowYOff: 0, doorOffX: 0.38, doorOffY: 0.72 },
+    bld_i_boiler:            { footInsetRatio: 0.08, shadowRxRatio: 0.44, shadowRyRatio: 0.14, shadowYOff: -1, doorOffX: 0.36, doorOffY: 0.64 },
+    bld_i_ocean_house:       { footInsetRatio: 0.05, shadowRxRatio: 0.44, shadowRyRatio: 0.15, shadowYOff: 0, doorOffX: 0.74, doorOffY: 0.68 },
+    bld_i_ocean_insula:      { footInsetRatio: 0.05, shadowRxRatio: 0.42, shadowRyRatio: 0.15, shadowYOff: 0, doorOffX: 0.50, doorOffY: 0.78 },
+    bld_i_ocean_turbine:     { footInsetRatio: 0.05, shadowRxRatio: 0.45, shadowRyRatio: 0.15, shadowYOff: 0, doorOffX: 0.50, doorOffY: 0.30 },
+    bld_i_ocean_silo:        { footInsetRatio: 0.05, shadowRxRatio: 0.42, shadowRyRatio: 0.14, shadowYOff: 0, doorOffX: 0.56, doorOffY: 0.68 },
+    bld_i_ocean_furnace:     { footInsetRatio: 0.06, shadowRxRatio: 0.40, shadowRyRatio: 0.14, shadowYOff: 0, doorOffX: 0.46, doorOffY: 0.62 },
+    bld_i_ocean_academy:     { footInsetRatio: 0.06, shadowRxRatio: 0.46, shadowRyRatio: 0.15, shadowYOff: 0, doorOffX: 0.46, doorOffY: 0.54 },
+    bld_i_ocean_observatory: { footInsetRatio: 0.06, shadowRxRatio: 0.36, shadowRyRatio: 0.14, shadowYOff: 0, doorOffX: 0.54, doorOffY: 0.18 },
+    bld_i_ocean_port:        { footInsetRatio: 0.06, shadowRxRatio: 0.46, shadowRyRatio: 0.15, shadowYOff: 0, doorOffX: 0.52, doorOffY: 0.68 },
+    bld_i_ocean_fortress:    { footInsetRatio: 0.06, shadowRxRatio: 0.46, shadowRyRatio: 0.16, shadowYOff: 0, doorOffX: 0.42, doorOffY: 0.74 },
+    bld_i_ocean_boiler:      { footInsetRatio: 0.07, shadowRxRatio: 0.46, shadowRyRatio: 0.15, shadowYOff: 0, doorOffX: 0.38, doorOffY: 0.72 },
+    bld_i_prop_steel:        { footInsetRatio: 0.06, shadowRxRatio: 0.42, shadowRyRatio: 0.14, shadowYOff: 0 },
+    bld_i_prop_gears:        { footInsetRatio: 0.07, shadowRxRatio: 0.42, shadowRyRatio: 0.14, shadowYOff: 0 },
     bld_i_wonder_land_s1:    { footInsetRatio: 0.04, shadowRxRatio: 0.46, shadowRyRatio: 0.16, shadowYOff: 0 },
     bld_i_wonder_land_s2:    { footInsetRatio: 0.04, shadowRxRatio: 0.46, shadowRyRatio: 0.16, shadowYOff: 0 },
     bld_i_wonder_ocean_s1:   { footInsetRatio: 0.04, shadowRxRatio: 0.46, shadowRyRatio: 0.16, shadowYOff: 0 },
@@ -184,14 +184,14 @@
     overview: {
       1: {
         land: {
-          centerPos: [208, 116],
+          centerPos: [208, 118],
           zones: {
-            center:   { id: 'center', x: 208, y: 120, r: 42, badge: [208, 152], wonderPos: [208, 82], hutSlots: [[168, 94], [258, 94], [146, 134], [270, 124], [182, 164], [242, 162]], libraryPos: [246, 102], culturePos: [232, 92], workshopPos: [170, 124], smelterPos: [248, 132], marketPos: [164, 148], shedPos: [148, 112] },
-            industry: { id: 'industry', x: 94, y: 68, r: 38, badge: [94, 94], lumberSlots: [[116, 82], [134, 84], [124, 72]], weaverPos: [72, 74] },
-            farm:     { id: 'farm', x: 96, y: 164, r: 38, badge: [96, 194], soilBounds: [14, 142, 162, 220], granaryPos: [46, 148], pasturePos: [148, 186] },
-            quarry:   { id: 'quarry', x: 322, y: 68, r: 38, badge: [322, 94], minePos: [358, 66], stoneSlots: [[292, 82], [308, 86], [284, 72]], oreGlints: [[336, 56], [366, 38], [364, 72]] },
-            river:    { id: 'river', x: 322, y: 164, r: 38, badge: [322, 194], fortressPos: [286, 142], campPos: [316, 154], pasturePos: [352, 136] },
-            academy:  { id: 'academy', x: 208, y: 36, r: 28, badge: [208, 16], hidden: true }
+            center:   { id: 'center', x: 208, y: 120, r: 42, badge: [208, 156], wonderPos: [208, 76], hutSlots: [[160, 102], [256, 102], [150, 134], [268, 130], [184, 166], [238, 164]], libraryPos: [242, 82], culturePos: [272, 92], workshopPos: [134, 120], smelterPos: [282, 116], marketPos: [168, 148], shedPos: [148, 92] },
+            industry: { id: 'industry', x: 94, y: 68, r: 38, badge: [94, 96], lumberSlots: [[108, 80], [134, 80], [122, 66]], weaverPos: [68, 74] },
+            farm:     { id: 'farm', x: 96, y: 168, r: 38, badge: [96, 198], soilBounds: [14, 142, 162, 220], granaryPos: [44, 148], pasturePos: [150, 186] },
+            quarry:   { id: 'quarry', x: 322, y: 68, r: 38, badge: [322, 96], minePos: [358, 66], stoneSlots: [[292, 80], [312, 84], [282, 70]], oreGlints: [[336, 56], [366, 38], [364, 72]] },
+            river:    { id: 'river', x: 322, y: 164, r: 38, badge: [322, 196], fortressPos: [290, 140], campPos: [324, 150], pasturePos: [358, 134] },
+            academy:  { id: 'academy', x: 208, y: 36, r: 28, badge: [208, 20], hidden: true }
           },
           roads: {
             industry: [[208, 120], [166, 104], [132, 94], [96, 76]],
@@ -203,12 +203,12 @@
         ocean: {
           centerPos: [208, 116],
           zones: {
-            center:   { id: 'center', x: 208, y: 120, r: 42, badge: [208, 152], wonderPos: [208, 82], hutSlots: [[168, 94], [258, 94], [146, 134], [270, 124], [182, 164], [242, 162]], libraryPos: [246, 102], culturePos: [232, 92], workshopPos: [170, 124], smelterPos: [248, 132], marketPos: [164, 148], shedPos: [148, 112] },
-            industry: { id: 'industry', x: 94, y: 68, r: 38, badge: [94, 94], lumberSlots: [[116, 82], [134, 84], [124, 72]], weaverPos: [72, 74] },
-            farm:     { id: 'farm', x: 96, y: 164, r: 38, badge: [96, 194], soilBounds: [12, 142, 166, 220], granaryPos: [46, 148], pasturePos: [148, 186] },
-            quarry:   { id: 'quarry', x: 322, y: 68, r: 38, badge: [322, 94], minePos: [358, 66], stoneSlots: [[292, 82], [308, 86], [284, 72]], oreGlints: [[336, 56], [366, 36], [366, 72]] },
-            river:    { id: 'river', x: 322, y: 164, r: 38, badge: [322, 194], fortressPos: [286, 144], campPos: [316, 156], pasturePos: [354, 142] },
-            academy:  { id: 'academy', x: 208, y: 36, r: 28, badge: [208, 16], hidden: true }
+            center:   { id: 'center', x: 208, y: 120, r: 42, badge: [208, 156], wonderPos: [208, 76], hutSlots: [[160, 102], [256, 102], [150, 134], [268, 130], [184, 166], [238, 164]], libraryPos: [242, 82], culturePos: [272, 92], workshopPos: [134, 120], smelterPos: [282, 116], marketPos: [168, 148], shedPos: [148, 92] },
+            industry: { id: 'industry', x: 94, y: 68, r: 38, badge: [94, 96], lumberSlots: [[108, 80], [134, 80], [122, 66]], weaverPos: [68, 74] },
+            farm:     { id: 'farm', x: 96, y: 168, r: 38, badge: [96, 198], soilBounds: [12, 142, 166, 220], granaryPos: [44, 148], pasturePos: [150, 186] },
+            quarry:   { id: 'quarry', x: 322, y: 68, r: 38, badge: [322, 96], minePos: [358, 66], stoneSlots: [[292, 80], [312, 84], [282, 70]], oreGlints: [[336, 56], [366, 36], [366, 72]] },
+            river:    { id: 'river', x: 322, y: 164, r: 38, badge: [322, 196], fortressPos: [290, 142], campPos: [324, 152], pasturePos: [358, 138] },
+            academy:  { id: 'academy', x: 208, y: 36, r: 28, badge: [208, 20], hidden: true }
           },
           roads: {
             industry: [[208, 120], [164, 102], [126, 90], [94, 74]],
@@ -222,15 +222,15 @@
         land: {
           centerPos: [208, 118],
           zones: {
-            center:   { id: 'center', x: 208, y: 114, r: 42, badge: [208, 152], wonderPos: [208, 84], stoneWonderPos: [152, 96], libraryPos: [172, 82], templePos: [248, 82], bankPos: [146, 114], marketPos: [270, 114], culturePos: [208, 146], hutSlots: [[176, 104], [240, 104], [176, 134], [240, 134], [148, 140], [268, 140]] },
-            industry: { id: 'industry', x: 96, y: 70, r: 38, badge: [96, 96], smelterPos: [92, 60], workshopPos: [124, 60], weaverPos: [62, 74], lumberPos: [106, 44], ingotsPos: [106, 80] },
-            farm:     { id: 'farm', x: 96, y: 166, r: 38, badge: [96, 196], granaryPos: [44, 154], pasturePos: [148, 184], fieldBounds: [20, 148, 156, 220] },
-            quarry:   { id: 'quarry', x: 320, y: 70, r: 38, badge: [320, 96], minePos: [358, 66], quarryPos: [306, 80], wallPos: [274, 88], oreGlints: [[306, 44], [342, 54], [382, 52]] },
-            river:    { id: 'river', x: 320, y: 166, r: 38, badge: [320, 196], wharfPos: [314, 166], fortressPos: [352, 146], cratesPos: [286, 174], shipPath: [[408, 144], [364, 162], [336, 188], [292, 218]] },
-            academy:  { id: 'academy', x: 208, y: 34, r: 28, badge: [208, 16], hidden: true }
+            center:   { id: 'center', x: 208, y: 116, r: 42, badge: [208, 156], wonderPos: [208, 86], stoneWonderPos: [164, 92], libraryPos: [176, 84], templePos: [244, 84], bankPos: [158, 116], marketPos: [258, 116], culturePos: [208, 144], hutSlots: [[180, 106], [236, 106], [178, 134], [238, 134], [154, 138], [262, 138]] },
+            industry: { id: 'industry', x: 100, y: 56, r: 38, badge: [98, 96], smelterPos: [100, 48], workshopPos: [130, 56], weaverPos: [68, 56], lumberPos: [100, 36], ingotsPos: [102, 70] },
+            farm:     { id: 'farm', x: 94, y: 170, r: 38, badge: [94, 200], granaryPos: [38, 152], pasturePos: [154, 184], fieldBounds: [14, 144, 154, 222] },
+            quarry:   { id: 'quarry', x: 320, y: 68, r: 38, badge: [320, 96], minePos: [358, 66], quarryPos: [308, 78], wallPos: [274, 86], oreGlints: [[306, 44], [342, 54], [382, 52]] },
+            river:    { id: 'river', x: 320, y: 166, r: 38, badge: [320, 198], wharfPos: [314, 168], fortressPos: [354, 140], cratesPos: [290, 174], shipPath: [[408, 144], [364, 162], [336, 188], [292, 218]] },
+            academy:  { id: 'academy', x: 208, y: 34, r: 28, badge: [208, 20], hidden: true }
           },
           roads: {
-            industry: [[208, 118], [166, 98], [132, 78], [98, 66]],
+            industry: [[208, 118], [166, 98], [132, 78], [100, 62]],
             farm:     [[208, 118], [174, 134], [140, 154], [100, 168]],
             quarry:   [[208, 118], [250, 102], [286, 86], [320, 74]],
             river:    [[208, 118], [248, 136], [284, 154], [312, 168]]
@@ -239,12 +239,12 @@
         ocean: {
           centerPos: [208, 116],
           zones: {
-            center:   { id: 'center', x: 208, y: 114, r: 42, badge: [208, 152], wonderPos: [208, 84], stoneWonderPos: [152, 96], libraryPos: [172, 82], templePos: [248, 82], bankPos: [146, 114], marketPos: [270, 114], culturePos: [208, 146], hutSlots: [[176, 104], [240, 104], [176, 134], [240, 134], [148, 140], [268, 140]] },
-            industry: { id: 'industry', x: 96, y: 70, r: 38, badge: [96, 96], smelterPos: [90, 64], workshopPos: [126, 62], weaverPos: [64, 78], lumberPos: [106, 46], ingotsPos: [106, 82] },
-            farm:     { id: 'farm', x: 96, y: 166, r: 38, badge: [96, 196], granaryPos: [44, 154], pasturePos: [148, 184], fieldBounds: [18, 146, 162, 220] },
-            quarry:   { id: 'quarry', x: 320, y: 70, r: 38, badge: [320, 96], minePos: [358, 66], quarryPos: [306, 80], wallPos: [274, 88], oreGlints: [[306, 44], [342, 54], [382, 52]] },
-            river:    { id: 'river', x: 320, y: 166, r: 38, badge: [320, 196], wharfPos: [310, 174], fortressPos: [348, 150], cratesPos: [284, 182], shipPath: [[406, 146], [362, 166], [338, 196], [296, 222]] },
-            academy:  { id: 'academy', x: 208, y: 34, r: 28, badge: [208, 16], hidden: true }
+            center:   { id: 'center', x: 208, y: 116, r: 42, badge: [208, 156], wonderPos: [208, 86], stoneWonderPos: [164, 92], libraryPos: [176, 84], templePos: [244, 84], bankPos: [158, 116], marketPos: [258, 116], culturePos: [208, 144], hutSlots: [[180, 106], [236, 106], [178, 134], [238, 134], [154, 138], [262, 138]] },
+            industry: { id: 'industry', x: 96, y: 62, r: 38, badge: [96, 96], smelterPos: [96, 56], workshopPos: [128, 60], weaverPos: [66, 68], lumberPos: [104, 44], ingotsPos: [104, 76] },
+            farm:     { id: 'farm', x: 94, y: 170, r: 38, badge: [94, 200], granaryPos: [38, 152], pasturePos: [152, 184], fieldBounds: [14, 146, 160, 218] },
+            quarry:   { id: 'quarry', x: 320, y: 68, r: 38, badge: [320, 96], minePos: [358, 66], quarryPos: [308, 78], wallPos: [274, 86], oreGlints: [[306, 44], [342, 54], [382, 52]] },
+            river:    { id: 'river', x: 320, y: 166, r: 38, badge: [320, 198], wharfPos: [312, 174], fortressPos: [350, 148], cratesPos: [286, 182], shipPath: [[406, 146], [362, 166], [338, 196], [296, 222]] },
+            academy:  { id: 'academy', x: 208, y: 34, r: 28, badge: [208, 20], hidden: true }
           },
           roads: {
             industry: [[208, 118], [164, 98], [128, 80], [98, 68]],
@@ -258,17 +258,17 @@
         land: {
           centerPos: [208, 118],
           zones: {
-            center:   { id: 'center', x: 208, y: 118, r: 42, badge: [208, 156], wonderPos: [208, 88], stoneWonderPos: [154, 98], bronzeWonderPos: [262, 98], bankPos: [256, 118], boilerPos: [158, 118], marketPos: [254, 140], culturePos: [162, 140], hutSlots: [[180, 110], [236, 110], [182, 138], [234, 138]] },
-            industry: { id: 'industry', x: 96, y: 66, r: 38, badge: [96, 98], smelterPos: [100, 62], workshopPos: [68, 78], glassPos: [134, 76], boilerPos: [72, 48], steelPos: [102, 84] },
-            farm:     { id: 'farm', x: 96, y: 168, r: 38, badge: [96, 198], granaryPos: [44, 154], watermillPos: [148, 180], fieldBounds: [26, 142, 154, 214] },
-            quarry:   { id: 'quarry', x: 208, y: 28, r: 30, badge: [208, 12], minePos: [184, 34], coalMinePos: [232, 34], quarryPos: [208, 40], oreGlints: [[174, 24], [242, 24]] },
-            academy:  { id: 'academy', x: 344, y: 46, r: 38, badge: [344, 82], academyPos: [346, 36], observatoryPos: [386, 44], printingPos: [310, 38], gearsPos: [348, 56] },
-            river:    { id: 'river', x: 320, y: 170, r: 38, badge: [320, 198], fortressPos: [364, 142], wharfPos: [312, 178], campPos: [274, 166], shipPath: [[408, 154], [362, 182], [326, 208], [274, 224]] }
+            center:   { id: 'center', x: 208, y: 118, r: 42, badge: [208, 158], wonderPos: [208, 88], stoneWonderPos: [158, 96], bronzeWonderPos: [258, 96], bankPos: [256, 118], boilerPos: [158, 118], marketPos: [252, 140], culturePos: [164, 140], hutSlots: [[182, 108], [234, 108], [182, 138], [234, 138]] },
+            industry: { id: 'industry', x: 96, y: 58, r: 38, badge: [96, 98], smelterPos: [104, 54], workshopPos: [72, 72], glassPos: [134, 62], boilerPos: [68, 48], steelPos: [112, 72] },
+            farm:     { id: 'farm', x: 92, y: 174, r: 38, badge: [92, 200], granaryPos: [36, 150], watermillPos: [150, 182], fieldBounds: [12, 144, 154, 222] },
+            quarry:   { id: 'quarry', x: 208, y: 36, r: 30, badge: [208, 20], minePos: [184, 44], coalMinePos: [232, 44], quarryPos: [208, 48], oreGlints: [[174, 34], [242, 34]] },
+            academy:  { id: 'academy', x: 344, y: 46, r: 38, badge: [344, 86], academyPos: [344, 46], observatoryPos: [386, 52], printingPos: [302, 46], gearsPos: [348, 62] },
+            river:    { id: 'river', x: 320, y: 170, r: 38, badge: [320, 200], fortressPos: [358, 134], wharfPos: [314, 178], campPos: [264, 172], shipPath: [[408, 154], [362, 182], [326, 208], [274, 224]] }
           },
           roads: {
-            industry: [[208, 118], [166, 98], [132, 78], [98, 66]],
+            industry: [[208, 118], [166, 98], [132, 78], [98, 62]],
             farm:     [[208, 118], [174, 136], [140, 154], [98, 168]],
-            quarry:   [[208, 118], [208, 86], [208, 56], [208, 32]],
+            quarry:   [[208, 118], [208, 86], [208, 60], [208, 42]],
             academy:  [[208, 118], [254, 100], [296, 80], [340, 56]],
             river:    [[208, 118], [248, 138], [284, 154], [312, 174]]
           }
@@ -276,17 +276,17 @@
         ocean: {
           centerPos: [208, 116],
           zones: {
-            center:   { id: 'center', x: 208, y: 118, r: 42, badge: [208, 156], wonderPos: [208, 88], stoneWonderPos: [154, 98], bronzeWonderPos: [262, 98], bankPos: [256, 118], boilerPos: [158, 118], marketPos: [254, 140], culturePos: [162, 140], hutSlots: [[180, 110], [236, 110], [182, 138], [234, 138]] },
-            industry: { id: 'industry', x: 96, y: 66, r: 38, badge: [96, 98], smelterPos: [98, 62], workshopPos: [68, 78], glassPos: [132, 76], boilerPos: [72, 48], steelPos: [100, 84] },
-            farm:     { id: 'farm', x: 96, y: 168, r: 38, badge: [96, 198], granaryPos: [42, 152], watermillPos: [148, 180], fieldBounds: [22, 142, 156, 214] },
-            quarry:   { id: 'quarry', x: 208, y: 28, r: 30, badge: [208, 12], minePos: [184, 34], coalMinePos: [232, 34], quarryPos: [208, 40], oreGlints: [[174, 24], [242, 24]] },
-            academy:  { id: 'academy', x: 324, y: 62, r: 38, badge: [326, 92], academyPos: [324, 56], observatoryPos: [346, 62], printingPos: [302, 60], gearsPos: [326, 74] },
-            river:    { id: 'river', x: 320, y: 170, r: 38, badge: [320, 198], fortressPos: [366, 146], wharfPos: [314, 174], campPos: [274, 166], shipPath: [[406, 150], [366, 182], [328, 210], [278, 224]] }
+            center:   { id: 'center', x: 208, y: 118, r: 42, badge: [208, 158], wonderPos: [208, 88], stoneWonderPos: [158, 96], bronzeWonderPos: [258, 96], bankPos: [256, 118], boilerPos: [158, 118], marketPos: [252, 140], culturePos: [164, 140], hutSlots: [[182, 108], [234, 108], [182, 138], [234, 138]] },
+            industry: { id: 'industry', x: 94, y: 66, r: 38, badge: [94, 98], smelterPos: [96, 62], workshopPos: [68, 76], glassPos: [128, 72], boilerPos: [72, 48], steelPos: [100, 82] },
+            farm:     { id: 'farm', x: 92, y: 174, r: 38, badge: [92, 200], granaryPos: [38, 150], watermillPos: [150, 180], fieldBounds: [22, 142, 156, 212] },
+            quarry:   { id: 'quarry', x: 208, y: 36, r: 30, badge: [208, 20], minePos: [184, 42], coalMinePos: [232, 42], quarryPos: [208, 46], oreGlints: [[174, 32], [242, 32]] },
+            academy:  { id: 'academy', x: 326, y: 62, r: 38, badge: [326, 94], academyPos: [324, 58], observatoryPos: [346, 62], printingPos: [302, 60], gearsPos: [326, 74] },
+            river:    { id: 'river', x: 322, y: 172, r: 38, badge: [322, 200], fortressPos: [342, 166], wharfPos: [306, 182], campPos: [276, 164], shipPath: [[406, 150], [366, 182], [328, 210], [278, 224]] }
           },
           roads: {
             industry: [[208, 116], [166, 98], [132, 80], [100, 66]],
             farm:     [[208, 116], [174, 136], [138, 156], [98, 168]],
-            quarry:   [[208, 116], [208, 84], [208, 54], [208, 30]],
+            quarry:   [[208, 116], [208, 84], [208, 56], [208, 40]],
             academy:  [[208, 116], [250, 98], [288, 80], [326, 64]],
             river:    [[208, 116], [248, 138], [284, 156], [312, 174]]
           }
@@ -301,12 +301,12 @@
         wonderPos: [208, 66],
         anvilPos: [80, 174],
         marketPos: [146, 188],
-        libraryPos: [336, 54],
+        libraryPos: [336, 56],
         smelterPos: [298, 166],
         shedPos: [66, 70],
         patrolRoad: [356, 186],
         hutSlots: [[134, 72], [274, 74], [98, 122], [320, 116], [152, 114], [264, 116], [196, 192], [244, 188]],
-        workerZone: [96, 60, 326, 182],
+        workerZone: [96, 64, 324, 182],
         raidPos: [336, 168],
         guardPatrol: [[352, 184], [312, 194], [280, 198], [344, 202]]
       },
@@ -320,7 +320,7 @@
         culturePos: [208, 206],
         libraryAltPos: [374, 108],
         hutSlots: [[148, 104], [268, 104], [146, 168], [270, 168], [372, 174]],
-        workerZone: [110, 88, 306, 172],
+        workerZone: [116, 86, 300, 174],
         raidPos: [334, 184],
         guardPatrol: [[336, 184], [304, 194], [278, 206], [356, 206]]
       },
@@ -334,7 +334,7 @@
         culturePos: [208, 198],
         libraryAltPos: [76, 178],
         hutSlots: [[150, 104], [266, 104], [146, 168], [270, 168], [370, 164]],
-        workerZone: [118, 88, 298, 168],
+        workerZone: [120, 88, 296, 168],
         raidPos: [334, 184],
         guardPatrol: [[334, 184], [302, 196], [276, 206], [356, 204]]
       },
@@ -348,7 +348,7 @@
         eastPadPos: [332, 138],
         culturePos: [208, 210],
         hutSlots: [[142, 94], [274, 94], [140, 168], [276, 164], [374, 108]],
-        workerZone: [112, 86, 304, 174],
+        workerZone: [118, 86, 298, 174],
         raidPos: [334, 184],
         guardPatrol: [[336, 184], [304, 194], [278, 206], [358, 206]]
       },
@@ -362,7 +362,7 @@
         eastPadPos: [314, 132],
         culturePos: [208, 206],
         hutSlots: [[142, 88], [274, 88], [142, 168], [274, 168], [368, 134]],
-        workerZone: [120, 88, 296, 170],
+        workerZone: [122, 88, 294, 170],
         raidPos: [334, 184],
         guardPatrol: [[334, 184], [302, 196], [276, 206], [356, 204]]
       },
@@ -370,10 +370,10 @@
       farm_all: {
         storagePad: { x: 102, y: 64, footY: 78, r: 30, steps: [102, 95] },
         sluicePad:  { x: 355, y: 115, footY: 126, r: 30 },
-        pasturePos: [34, 186],
+        pasturePos: [388, 178],
         cropPlots: FARM_PLOTS_SHARED,
         canalPath: [[316, 0], [340, 32], [358, 66], [356, 115], [352, 152], [332, 190], [282, 234]],
-        workerZone: [64, 104, 316, 126]
+        workerZone: [72, 66, 324, 172]
       },
 
       industry_1: {
@@ -388,54 +388,59 @@
         weaverPos: [258, 132],
         smelterPos: [314, 134],
         forageNode: { x: 306, y: 174, r: 30 },
-        workerZone: [128, 102, 276, 160],
+        workerZone: [102, 88, 314, 168],
         raidPos: [220, 148]
       },
       industry_2_land: {
-        smelterPos: [100, 134],
+        lumberPos: [104, 76],
         furnacePos: [208, 78],
-        workshopPos: [318, 134],
-        weaverPos: [100, 198],
-        ingotSlots: [[208, 194], [232, 198], [208, 138]],
-        workerZone: [154, 96, 262, 154],
+        cratePos: [312, 76],
+        smelterPos: [104, 136],
+        anvilPos: [208, 128],
+        workshopPos: [312, 136],
+        weaverPos: [104, 200],
+        ingotSlots: [[208, 198], [312, 198], [208, 136]],
+        workerZone: [112, 72, 304, 192],
         raidPos: [208, 144]
       },
       industry_2_ocean: {
-        smelterPos: [138, 122],
-        furnacePos: [216, 82],
-        workshopPos: [312, 122],
-        weaverPos: [112, 186],
-        ingotSlots: [[234, 176], [254, 166]],
-        workerZone: [164, 102, 266, 150],
+        lumberPos: [128, 114],
+        smelterPos: [132, 122],
+        furnacePos: [222, 92],
+        cratePos: [314, 116],
+        workshopPos: [312, 124],
+        weaverPos: [112, 182],
+        ingotSlots: [[234, 178], [316, 180]],
+        workerZone: [130, 96, 294, 172],
         raidPos: [212, 138]
       },
       industry_3_land: {
         ironVein: { x: 102, y: 56, r: 30, glints: [[68, 62], [96, 54], [122, 46], [138, 40]] },
         coalVein: { x: 230, y: 52, r: 32, glints: [[194, 58], [224, 50], [254, 42], [276, 32]] },
-        ironMinePos: [64, 90],
-        coalMinePos: [292, 90],
-        workshopPos: [112, 134],
-        smelterPos: [210, 144],
-        glassPos: [316, 134],
-        boilerPos: [143, 184],
-        steelPropAltPos: [210, 186],
-        gearsPropPos: [296, 182],
+        ironMinePos: [66, 98],
+        coalMinePos: [320, 94],
+        workshopPos: [113, 146],
+        smelterPos: [213, 150],
+        glassPos: [315, 144],
+        boilerPos: [142, 192],
+        steelPropAltPos: [315, 144],
+        gearsPropPos: [286, 192],
         raidPos: [210, 166],
-        workerZone: [130, 138, 286, 174]
+        workerZone: [120, 140, 312, 192]
       },
       industry_3_ocean: {
         ironVein: { x: 82, y: 52, r: 30, glints: [[52, 58], [78, 50], [102, 42], [116, 36]] },
         coalVein: { x: 222, y: 48, r: 32, glints: [[188, 52], [216, 46], [244, 40], [262, 34]] },
-        ironMinePos: [66, 90],
-        coalMinePos: [292, 90],
-        workshopPos: [112, 138],
-        smelterPos: [210, 146],
-        glassPos: [314, 138],
-        boilerPos: [142, 186],
-        steelPropAltPos: [214, 186],
-        gearsPropPos: [296, 186],
+        ironMinePos: [66, 88],
+        coalMinePos: [324, 88],
+        workshopPos: [110, 144],
+        smelterPos: [210, 152],
+        glassPos: [314, 144],
+        boilerPos: [142, 190],
+        steelPropAltPos: [314, 144],
+        gearsPropPos: [296, 190],
         raidPos: [210, 168],
-        workerZone: [132, 140, 284, 176]
+        workerZone: [116, 134, 310, 188]
       },
 
       quarry_1: {
@@ -444,7 +449,7 @@
         mineShaft: { x: 344, y: 84, r: 34 },
         stonePad: { x: 96, y: 164, r: 32 },
         stoneSlots: [[74, 162], [116, 160], [95, 184], [126, 184]],
-        workerZone: [154, 132, 356, 202],
+        workerZone: [72, 124, 338, 178],
         raidPos: [232, 160]
       },
       quarry_23_land: {
@@ -452,22 +457,22 @@
         vein2: { x: 226, y: 56, r: 30, glints: [[196, 68], [224, 56], [254, 42], [276, 30]] },
         minePos: [342, 96],
         leftPadPos: [98, 174],
-        midStonePos: [204, 168],
-        wallPos: [288, 192],
-        wallPos2: [352, 174],
+        midStonePos: [192, 170],
+        wallPos: [304, 160],
+        wallPos2: [352, 154],
         raidPos: [216, 154],
-        workerZone: [148, 132, 284, 184]
+        workerZone: [76, 128, 336, 176]
       },
       quarry_23_ocean: {
         vein1: { x: 80, y: 62, r: 30, glints: [[48, 72], [74, 62], [96, 50], [108, 44]] },
         vein2: { x: 226, y: 56, r: 30, glints: [[196, 68], [224, 56], [254, 42], [276, 30]] },
         minePos: [342, 96],
         leftPadPos: [101, 178],
-        midStonePos: [206, 170],
-        wallPos: [302, 188],
-        wallPos2: [358, 174],
+        midStonePos: [194, 170],
+        wallPos: [308, 160],
+        wallPos2: [356, 154],
         raidPos: [216, 154],
-        workerZone: [148, 132, 284, 184]
+        workerZone: [76, 128, 336, 176]
       },
 
       river_1: {
@@ -478,23 +483,25 @@
         huntingCampPos: [362, 54],
         signpostPos: { x: 368, y: 194, r: 30 },
         preySpawns: [[232, 92], [284, 76], [254, 138], [296, 98]],
-        workerZone: [228, 72, 344, 176],
+        workerZone: [144, 68, 332, 174],
         raidPos: [262, 128]
       },
       river_2_land: {
-        wharfPos: [236, 108],
-        spyPos: [298, 90],
-        fortressPos: [118, 114],
-        crateSlots: [[142, 138], [174, 146], [176, 114]],
+        wharfPos: [236, 106],
+        spyPos: [298, 82],
+        fortressPos: [122, 114],
+        warehousePos: [176, 84],
+        crateSlots: [[150, 146], [102, 142], [268, 98]],
         dockPoint: [290, 174],
         shipPath: [[412, 128], [358, 156], [312, 184], [244, 206], [164, 226]],
-        workerZone: [130, 96, 286, 142],
-        raidPos: [212, 124]
+        workerZone: [96, 68, 296, 136],
+        raidPos: [212, 112]
       },
       river_2_ocean: {
         wharfPos: [232, 104],
         spyPos: [276, 84],
         fortressPos: [112, 112],
+        warehousePos: [172, 82],
         crateSlots: [[138, 124], [166, 134], [176, 100]],
         dockPoint: [274, 174],
         shipPath: [[408, 120], [346, 148], [284, 176], [218, 204], [116, 222]],
@@ -502,14 +509,16 @@
         raidPos: [208, 120]
       },
       river_3_land: {
-        fortressPos: [106, 62],
-        wharfPos: [136, 172],
-        campPos: [224, 118],
+        fortressPos: [106, 64],
+        wharfPos: [144, 168],
+        campPos: [224, 106],
+        depotPos: [256, 86],
+        cratePos: [268, 126],
         provincePos: [364, 186],
         dockPoint: [122, 196],
         shipPath: [[18, 184], [78, 204], [148, 208], [218, 218], [248, 224]],
-        workerZone: [174, 86, 286, 146],
-        raidPos: [262, 138]
+        workerZone: [184, 78, 294, 136],
+        raidPos: [252, 116]
       },
       river_3_ocean: {
         fortressPos: [108, 68],
@@ -524,20 +533,20 @@
 
       academy_land: {
         centerPos: [208, 122],
-        academyPos: [208, 60],
-        observatoryPos: [336, 70],
-        printingPos: [84, 130],
-        gearsPos: [332, 134],
-        workerZone: [132, 96, 284, 168],
+        academyPos: [208, 63],
+        observatoryPos: [336, 68],
+        printingPos: [86, 134],
+        gearsPos: [333, 136],
+        workerZone: [108, 76, 316, 162],
         raidPos: [208, 128]
       },
       academy_ocean: {
         centerPos: [208, 130],
         academyPos: [114, 108],
-        observatoryPos: [306, 104],
+        observatoryPos: [304, 104],
         printingPos: [118, 178],
-        gearsPos: [302, 178],
-        workerZone: [146, 108, 272, 162],
+        gearsPos: [298, 178],
+        workerZone: [124, 102, 292, 172],
         raidPos: [208, 130]
       }
     }
@@ -623,6 +632,8 @@
 
   const floatingHints = [];
   const fxParticles = [];
+  const workParticles = [];
+  const workGlows = [];
   const weatherParticles = [];
   for (let i = 0; i < 48; i++) {
     weatherParticles.push({
@@ -684,6 +695,7 @@
   };
 
   const overviewVillagers = [];
+  let lastOverviewRouteSig = '';
   const subVillagers = { center: [], industry: [], farm: [], quarry: [], river: [], academy: [] };
   let villagerIdSeq = 1;
 
@@ -1128,7 +1140,7 @@
         if (flags.veins) d = Math.min(d, sdRoundRect(x, y, 22, 18, 294, 96, 12));
         if (flags.mine) d = Math.min(d, sdRoundRect(x, y, 250, 56, 412, 124, 12));
         if (flags.barracks) d = Math.min(d, sdRoundRect(x, y, 40, 134, 166, 202, 12));
-        if (flags.wall) d = Math.min(d, sdRoundRect(x, y, 198, 142, 414, 232, 16));
+        if (flags.wall) d = Math.min(d, sdCapsule(x, y, 232, 232, 412, 172, 20));
       }
       return d;
     }
@@ -1157,7 +1169,7 @@
       if (flags.veins) d = Math.min(d, sdRoundRect(x, y, 22, 18, 294, 96, 12));
       if (flags.mine) d = Math.min(d, sdRoundRect(x, y, 250, 56, 412, 124, 12));
       if (flags.barracks) d = Math.min(d, sdRoundRect(x, y, 40, 134, 166, 202, 12));
-      if (flags.wall) d = Math.min(d, sdRoundRect(x, y, 198, 142, 414, 232, 16));
+      if (flags.wall) d = Math.min(d, sdCapsule(x, y, 232, 232, 412, 172, 20));
     } else if (zoneId === 'farm') {
       const activeN = flags.plots || 0;
       let maxCorr = 0;
@@ -1205,6 +1217,27 @@
       progScratchCtx.clearRect(0, 0, WORLD_W, WORLD_H);
       progScratchCtx.drawImage(img, 0, 0, WORLD_W, WORLD_H);
       const data = progScratchCtx.getImageData(0, 0, WORLD_W, WORLD_H).data;
+      if (key === 'map_iron_steelworks_ocean' || key === 'map_iron_steelworks_ocean_early') {
+        for (let y = 44; y < 214; y++) {
+          const xMin = y < 112 ? 42 : 70;
+          const xMax = y < 112 ? 156 : 360;
+          const row = y * WORLD_W;
+          for (let x = xMin; x < xMax; x++) {
+            const idx = (row + x) << 2;
+            const r = data[idx], g = data[idx + 1], b = data[idx + 2];
+            if (r > 72 && (r - b) > 16) {
+              const lum = (r * 0.52 + g * 0.48) / 255;
+              if (lum > 0.64) {
+                data[idx] = 56; data[idx + 1] = 208; data[idx + 2] = 232;
+              } else if (lum > 0.46) {
+                data[idx] = 20; data[idx + 1] = 134; data[idx + 2] = 166;
+              } else {
+                data[idx] = 18; data[idx + 1] = 66; data[idx + 2] = 88;
+              }
+            }
+          }
+        }
+      }
       const u32 = new Uint32Array(data.buffer.slice(0));
       mapPixelCache[key] = { url, u32 };
       return u32;
@@ -1337,11 +1370,15 @@
     prevProgressionOrigin = '';
     lastRenderedEra = 0;
     lastRenderedOrigin = '';
+    lastOverviewRouteSig = '';
+    overviewVillagers.length = 0;
     eraTrans.active = false;
     eraTrans.prog = 1;
     eraTrans.hasSnap = false;
     floatingHints.length = 0;
     fxParticles.length = 0;
+    workParticles.length = 0;
+    workGlows.length = 0;
     for (const k of Object.keys(progCanvasCache)) delete progCanvasCache[k];
   }
 
@@ -1667,8 +1704,10 @@
     const padX = o.padX || 5;
     const bw = tw + padX * 2;
     const bh = o.bh || 13;
-    const bx = Math.max(2, Math.min(WORLD_W - bw - 2, Math.round(cx - bw / 2)));
-    const by = Math.max(2, Math.min(WORLD_H - bh - 2, Math.round(cy - bh / 2)));
+    const safeCx = o.clampSafe ? Math.max(42, Math.min(374, cx)) : cx;
+    const safeCy = o.clampSafe ? Math.max(18, Math.min(216, cy)) : cy;
+    const bx = Math.max(4, Math.min(WORLD_W - bw - 4, Math.round(safeCx - bw / 2)));
+    const by = Math.max(10, Math.min(WORLD_H - bh - 4, Math.round(safeCy - bh / 2)));
     ctx.fillStyle = '#0f172a';
     ctx.fillRect(bx - 1, by - 1, bw + 2, bh + 2);
     ctx.fillStyle = o.border || '#475569';
@@ -1680,6 +1719,47 @@
     ctx.textBaseline = 'middle';
     ctx.fillText(text, bx + bw * 0.5, by + bh * 0.5 + 0.5);
     ctx.restore();
+  }
+
+  // ---- 精确整数 Bresenham 像素线段与 1px Sel-Out 描边基元（零旋转抗锯齿模糊！） ----
+  function plotBresenhamLine(x0, y0, x1, y1, out) {
+    let ix0 = Math.round(x0), iy0 = Math.round(y0);
+    const ix1 = Math.round(x1), iy1 = Math.round(y1);
+    const dx = Math.abs(ix1 - ix0), sx = ix0 < ix1 ? 1 : -1;
+    const dy = -Math.abs(iy1 - iy0), sy = iy0 < iy1 ? 1 : -1;
+    let err = dx + dy;
+    let guard = 0;
+    while (guard++ < 96) {
+      out.push(ix0, iy0);
+      if (ix0 === ix1 && iy0 === iy1) break;
+      const e2 = 2 * err;
+      if (e2 >= dy) { err += dy; ix0 += sx; }
+      if (e2 <= dx) { err += dx; iy0 += sy; }
+    }
+    return out;
+  }
+
+  function drawPixelSegment(ctx, x0, y0, x1, y1, color, outlineColor = '#0f172a', hiColor = null) {
+    const pts = plotBresenhamLine(x0, y0, x1, y1, []);
+    if (outlineColor) {
+      ctx.fillStyle = outlineColor;
+      for (let i = 0; i < pts.length; i += 2) {
+        const pxX = pts[i], pxY = pts[i + 1];
+        ctx.fillRect(pxX - 1, pxY, 3, 1);
+        ctx.fillRect(pxX, pxY - 1, 1, 3);
+      }
+    }
+    ctx.fillStyle = color;
+    for (let i = 0; i < pts.length; i += 2) {
+      ctx.fillRect(pts[i], pts[i + 1], 1, 1);
+    }
+    if (hiColor && pts.length >= 4) {
+      ctx.fillStyle = hiColor;
+      for (let i = 2; i < pts.length; i += 4) {
+        ctx.fillRect(pts[i], pts[i + 1], 1, 1);
+      }
+    }
+    return pts;
   }
 
   function spawnFxBurst(zoneId, x, y, colors, count = 7, opts = {}) {
@@ -1756,6 +1836,332 @@
     }
   }
 
+  function updateAndRenderWorkParticles(ctx, dt, zoneId) {
+    // 1. 短暂锻打/熔炼冲击 Bayer 余烬光晕
+    for (let i = workGlows.length - 1; i >= 0; i--) {
+      const g = workGlows[i];
+      g.age += dt;
+      if (g.age >= g.life) { workGlows.splice(i, 1); continue; }
+      if (g.zone !== zoneId) continue;
+      const k = 1 - g.age / g.life;
+      drawBayerPixelLight(ctx, g.x, g.y, Math.max(4, Math.round(g.rad * (0.7 + 0.3 * k))), g.color, g.strength * k);
+    }
+    // 2. 1px–2px 职业劳动飞溅粒子（木屑/叶瓣/矿石火星/铁砧火花/水滴/气泡/星芒）
+    for (let i = workParticles.length - 1; i >= 0; i--) {
+      const p = workParticles[i];
+      p.age += dt;
+      if (p.age >= p.life) { workParticles.splice(i, 1); continue; }
+      if (p.zone !== zoneId) continue;
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.vy += p.grav * dt;
+      if (p.floorY && p.y > p.floorY && p.vy > 0) {
+        p.y = p.floorY;
+        p.vy = -p.vy * 0.38;
+        p.vx *= 0.65;
+      }
+      const ix = Math.round(p.x), iy = Math.round(p.y);
+      if (p.shape === 'spark') {
+        ctx.fillStyle = p.outline || '#0f172a';
+        ctx.fillRect(ix - 1, iy - 1, p.size + 2, p.size + 2);
+        ctx.fillStyle = p.age < p.life * 0.38 ? '#ffffff' : p.color;
+        ctx.fillRect(ix, iy, p.size, p.size);
+      } else if (p.shape === 'twinkle') {
+        const s = p.age < p.life * 0.55 ? 1 : 0;
+        ctx.fillStyle = p.outline || '#0f172a';
+        ctx.fillRect(ix - s, iy - s, 1 + s * 2, 1 + s * 2);
+        ctx.fillStyle = p.color;
+        if (s > 0) {
+          ctx.fillRect(ix, iy - 1, 1, 3);
+          ctx.fillRect(ix - 1, iy, 3, 1);
+          ctx.fillStyle = '#ffffff';
+        }
+        ctx.fillRect(ix, iy, 1, 1);
+      } else if (p.shape === 'bubble') {
+        ctx.fillStyle = '#0c4a6e';
+        ctx.fillRect(ix - 1, iy - 1, 3, 3);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(ix, iy, 1, 1);
+      } else if (p.shape === 'chip') {
+        ctx.fillStyle = p.outline || '#0f172a';
+        ctx.fillRect(ix - 1, iy - 1, p.w + 2, p.h + 2);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(ix, iy, p.w, p.h);
+      } else {
+        if (p.size >= 2) {
+          ctx.fillStyle = p.outline || '#0f172a';
+          ctx.fillRect(ix - 1, iy - 1, p.size + 1, p.size + 1);
+        }
+        ctx.fillStyle = p.color;
+        ctx.fillRect(ix, iy, p.size, p.size);
+      }
+    }
+  }
+
+  // ---- 深海玄武岩与青蓝矿脉石块（彻底取代水下干燥沙黄 bld_prop_stones！） ----
+  function drawOceanBasaltBlocks(ctx, footX, footY, scale = 1, opts = {}) {
+    const fx = Math.round(footX), fy = Math.round(footY);
+    const sc = Math.max(0.35, scale);
+    const w = Math.max(12, Math.round(34 * sc));
+    const h = Math.max(10, Math.round(24 * sc));
+    const dx = Math.round(fx - w * 0.5);
+    const dy = Math.round(fy - h + Math.round(h * 0.14));
+
+    if (activeSpriteTracker && opts.track !== false) {
+      activeSpriteTracker.add('bld_ocean_basalt_blocks');
+    }
+    if (!opts.noShadow) {
+      drawPixelOvalShadow(ctx, fx, fy, Math.max(5, Math.round(w * 0.44)), Math.max(2, Math.round(w * 0.15)));
+    }
+    if (opts.isHovered) {
+      drawBayerPixelLight(ctx, fx, Math.round(dy + h * 0.5), Math.round(Math.max(w, h) * 0.62), 'rgba(56, 189, 248, 0.56)', 0.46);
+    }
+
+    const bd = '#07151f';
+    const drawBlock = (bx, by, bw, bh, veinFlip) => {
+      const rx = Math.round(bx), ry = Math.round(by);
+      const rw = Math.max(4, Math.round(bw)), rh = Math.max(4, Math.round(bh));
+      drawOutlinedRect(ctx, rx, ry, rw, rh, '#1b3547', bd);
+      // 顶部玄武岩受光面
+      px(ctx, rx, ry, '#325a73', rw, Math.max(1, Math.round(rh * 0.36)));
+      px(ctx, rx + 1, ry, '#4e7f9c', Math.max(1, rw - 2), 1);
+      // 右下暗面斜切
+      px(ctx, rx + Math.round(rw * 0.58), ry + Math.round(rh * 0.36), '#0f2331', Math.max(1, rw - Math.round(rw * 0.58)), Math.max(1, rh - Math.round(rh * 0.36)));
+      // 青蓝发光矿脉与微晶高光
+      const vx = rx + Math.round(rw * (veinFlip ? 0.28 : 0.52));
+      const vy = ry + Math.max(1, Math.round(rh * 0.35));
+      px(ctx, vx, vy, '#14b8a6', Math.max(1, Math.round(rw * 0.24)), 1);
+      px(ctx, vx + (veinFlip ? 1 : -1), vy + 1, '#67e8f9', Math.max(1, Math.round(rw * 0.18)), 1);
+    };
+
+    // 2.5D 堆叠三块深海玄武矿块（前左、前右、顶块）
+    const bw = Math.round(13 * sc), bh = Math.round(10 * sc);
+    drawBlock(fx - bw + 1, fy - bh - 1, bw, bh, false);
+    drawBlock(fx - 1, fy - bh, bw, bh, true);
+    drawBlock(fx - Math.round(bw * 0.55), fy - Math.round(bh * 1.65), Math.round(bw * 1.05), Math.round(bh * 0.92), false);
+
+    if (opts.isHovered) {
+      ctx.save();
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 1;
+      ctx.setLineDash([3, 2]);
+      ctx.strokeRect(dx - 0.5, dy - 0.5, w + 1, h + 1);
+      ctx.restore();
+    }
+    return { key: 'bld_ocean_basalt_blocks', x: dx, y: dy, w, h, footX: fx, footY: fy, doorX: fx, doorY: Math.round(fy - h * 0.35) };
+  }
+
+  // ---- 总览地图农田/潮汐藻园等轴作物行（告别裸泥/裸沙方格！） ----
+  function drawOverviewFarmCrops(ctx, era, isOcean, activePlots, t, viewData) {
+    if (activePlots <= 0) return;
+    const profile = (viewData && viewData.profile) || {};
+    const isFungi = !isOcean && !!profile.isFungi;
+    const isCarn = !isOcean && !!profile.isCarnivore;
+    const seasonId = (viewData && viewData.season && viewData.season.id) || 'spring';
+    const isWinter = seasonId === 'winter';
+
+    const fillIsoQuad = (q, rows, cols, plotIdx) => {
+      const [p0, p1, p2, p3] = q;
+      for (let r = 0; r < rows; r++) {
+        const v = (r + 0.5) / rows;
+        const lx = p0[0] + (p3[0] - p0[0]) * v;
+        const ly = p0[1] + (p3[1] - p0[1]) * v;
+        const rx = p1[0] + (p2[0] - p1[0]) * v;
+        const ry = p1[1] + (p2[1] - p1[1]) * v;
+        for (let c = 0; c < cols; c++) {
+          const u = (c + 0.5) / cols;
+          const x = Math.round(lx + (rx - lx) * u);
+          const y = Math.round(ly + (ry - ly) * u);
+          const sway = Math.round(Math.sin(t * 2.5 + x * 0.14 + y * 0.11 + plotIdx) * 0.7);
+          if (isOcean) {
+            px(ctx, x - 1, y, '#064e3b', 3, 2);
+            const h = ((r + c + plotIdx) % 3 === 0) ? 4 : 3;
+            px(ctx, x + sway, y - h + 1, '#0f766e', 2, h);
+            px(ctx, x + sway, y - h + 1, ((c + r) & 1) ? '#5eead4' : '#2dd4bf', 2, 1);
+            if (((c + r + plotIdx) % 5 === 0) && Math.sin(t * 3.2 + c + r) > 0.25) {
+              px(ctx, x + sway, y - h, '#a3e635', 1, 1);
+            }
+          } else if (isFungi) {
+            px(ctx, x, y - 1, '#fef3c7', 1, 2);
+            px(ctx, x - 1, y - 3, '#291509', 3, 2);
+            px(ctx, x - 1, y - 2, ((r + c) & 1) ? '#f59e0b' : '#d97706', 3, 1);
+          } else if (isCarn) {
+            px(ctx, x - 1, y - 2, '#291509', 3, 3);
+            px(ctx, x, y - 2, '#b91c1c', 2, 2);
+            px(ctx, x, y - 2, '#fdba74', 1, 1);
+          } else {
+            const ripe = (plotIdx % 2 === 0) || activePlots >= 4;
+            if (ripe) {
+              px(ctx, x - 1, y, '#422006', 3, 2);
+              px(ctx, x + sway - 1, y - 3, '#78350f', 3, 3);
+              px(ctx, x + sway, y - 3, isWinter ? '#ca8a04' : '#eab308', 2, 2);
+              px(ctx, x + sway, y - 3, '#fef08a', 1, 1);
+            } else {
+              px(ctx, x - 1, y, '#14532d', 3, 2);
+              px(ctx, x + sway, y - 2, isWinter ? '#65a30d' : '#22c55e', 2, 2);
+              px(ctx, x + sway, y - 2, '#86efac', 1, 1);
+            }
+          }
+        }
+      }
+    };
+
+    if (!isOcean && era === 1) {
+      fillIsoQuad([[36, 154], [116, 154], [142, 192], [28, 196]], 5, 11, 0);
+      fillIsoQuad([[42, 194], [134, 192], [114, 212], [54, 212]], 2, 8, 1);
+    } else if (!isOcean && era >= 2) {
+      const diamonds = [
+        [[82, 148], [108, 160], [82, 172], [56, 160]],
+        [[36, 172], [64, 184], [38, 198], [12, 186]],
+        [[124, 172], [148, 184], [122, 196], [98, 184]],
+        [[84, 196], [110, 208], [84, 218], [58, 208]]
+      ];
+      const showN = Math.min(4, Math.max(2, activePlots));
+      for (let i = 0; i < showN; i++) fillIsoQuad(diamonds[i], 3, 6, i);
+    } else if (isOcean && era === 1) {
+      fillIsoQuad([[56, 156], [134, 168], [146, 200], [30, 196]], 4, 10, 0);
+    } else if (isOcean && era === 2) {
+      fillIsoQuad([[64, 150], [140, 178], [104, 204], [28, 176]], 4, 9, 0);
+    } else {
+      fillIsoQuad([[82, 150], [138, 174], [88, 198], [32, 174]], 4, 9, 0);
+    }
+  }
+
+  // ---- 工业区主铁砧与淬火槽（精雕手绘像素风格：砧角+铁箍橡木墩+炽热铁坯+水波淬火桶） ----
+  function drawMasterAnvilProp(ctx, footX, footY, t, isOcean, era = 2) {
+    const fx = Math.round(footX), fy = Math.round(footY);
+    const bd = isOcean ? '#07151f' : '#0f172a';
+    drawPixelOvalShadow(ctx, fx + 2, fy + 1, 15, 4);
+    drawOutlinedRect(ctx, fx - 6, fy - 7, 10, 7, isOcean ? '#1e3a4c' : '#78350f', bd);
+    px(ctx, fx - 5, fy - 6, isOcean ? '#325a73' : '#92400e', 8, 2);
+    px(ctx, fx - 5, fy - 3, isOcean ? '#0e7490' : '#475569', 8, 1);
+    px(ctx, fx - 4, fy - 3, isOcean ? '#67e8f9' : '#94a3b8', 2, 1);
+    drawOutlinedRect(ctx, fx - 5, fy - 10, 8, 3, era >= 3 ? '#475569' : '#334155', bd);
+    drawOutlinedRect(ctx, fx - 8, fy - 13, 14, 4, era >= 3 ? '#64748b' : '#475569', bd);
+    px(ctx, fx - 7, fy - 13, era >= 3 ? '#e2e8f0' : '#cbd5e1', 12, 1);
+    px(ctx, fx - 7, fy - 12, era >= 3 ? '#94a3b8' : '#64748b', 12, 1);
+    px(ctx, fx - 11, fy - 13, bd, 4, 3);
+    px(ctx, fx - 10, fy - 12, '#cbd5e1', 3, 1);
+    const pulse = Math.sin(t * 6.4) * 0.5 + 0.5;
+    px(ctx, fx - 4, fy - 14, bd, 7, 2);
+    px(ctx, fx - 3, fy - 14, isOcean ? (pulse > 0.5 ? '#a5f3fc' : '#22d3ee') : (pulse > 0.45 ? '#fef08a' : '#fb923c'), 5, 2);
+    if (pulse > 0.55) px(ctx, fx - 2, fy - 14, '#ffffff', 3, 1);
+    drawOutlinedRect(ctx, fx + 9, fy - 7, 8, 7, isOcean ? '#164e63' : '#78350f', bd);
+    px(ctx, fx + 10, fy - 4, isOcean ? '#0e7490' : '#475569', 6, 1);
+    px(ctx, fx + 10, fy - 6, isOcean ? '#22d3ee' : '#38bdf8', 6, 2);
+    px(ctx, fx + 11 + (Math.floor(t * 2) & 1), fy - 6, '#e0f2fe', 3, 1);
+  }
+
+  // ---- 学院西露台抄经/印刷工坊 & 海洋声纹典藏台（杜绝西露台大片空白！） ----
+  function drawAcademyWestScriptorium(ctx, footX, footY, t, isOcean) {
+    const fx = Math.round(footX), fy = Math.round(footY);
+    const bd = isOcean ? '#07151f' : '#1e293b';
+    drawPixelOvalShadow(ctx, fx, fy + 1, 20, 6);
+    if (isOcean) {
+      // 深海声纹晶柱典藏台
+      drawOutlinedRect(ctx, fx - 16, fy - 8, 32, 8, '#164e63', bd);
+      px(ctx, fx - 15, fy - 8, '#0e7490', 30, 3);
+      px(ctx, fx - 13, fy - 7, '#67e8f9', 26, 1);
+      for (let i = -1; i <= 1; i++) {
+        const cx = fx + i * 9;
+        const ch = i === 0 ? 18 : 13;
+        drawOutlinedRect(ctx, cx - 3, fy - 8 - ch, 6, ch, '#0f766e', bd);
+        px(ctx, cx - 2, fy - 7 - ch, '#2dd4bf', 4, ch - 2);
+        px(ctx, cx - 1, fy - 6 - ch, '#ccfbf1', 2, Math.max(2, ch - 5));
+      }
+      const pulse = Math.sin(t * 3.8) * 0.5 + 0.5;
+      drawBayerPixelLight(ctx, fx, fy - 18, 14, 'rgba(103, 232, 249, 0.58)', 0.34 + pulse * 0.16);
+    } else {
+      // 帝国学院活字抄经案台 + 书架 + 浑天仪小架
+      drawOutlinedRect(ctx, fx - 18, fy - 18, 36, 10, '#78350f', bd);
+      px(ctx, fx - 17, fy - 17, '#92400e', 34, 2);
+      // 书架彩色卷轴格
+      const cols = ['#fef3c7', '#fde68a', '#bae6fd', '#fca5a5', '#fef3c7', '#a7f3d0'];
+      for (let i = 0; i < 6; i++) {
+        px(ctx, fx - 15 + i * 5, fy - 15, cols[i], 4, 5);
+        px(ctx, fx - 15 + i * 5, fy - 13, '#451a03', 4, 1);
+      }
+      // 前方雕花大理石抄经印刷桌
+      drawOutlinedRect(ctx, fx - 16, fy - 7, 32, 7, '#d6d3d1', bd);
+      px(ctx, fx - 15, fy - 7, '#f5f5f4', 30, 2);
+      // 展开卷轴与青铜压印架
+      drawOutlinedRect(ctx, fx - 11, fy - 11, 10, 4, '#fef9c3', bd);
+      px(ctx, fx - 10, fy - 10, '#78350f', 7, 1);
+      drawOutlinedRect(ctx, fx + 3, fy - 13, 10, 6, '#92400e', bd);
+      px(ctx, fx + 5, fy - 16, bd, 6, 3);
+      px(ctx, fx + 6, fy - 15, '#eab308', 4, 2);
+      if (Math.sin(t * 4.4) > 0.35) {
+        px(ctx, fx + 8, fy - 16, '#fef08a', 2, 1);
+      }
+    }
+  }
+
+  // ---- 帝国学院北大理石高台翼侧灯柱与学者讲台 ----
+  function drawAcademyPlinthAccents(ctx, t) {
+    const wings = [164, 252];
+    for (let i = 0; i < wings.length; i++) {
+      const wx = wings[i], wy = 58;
+      drawPixelOvalShadow(ctx, wx, wy + 1, 6, 2);
+      drawOutlinedRect(ctx, wx - 3, wy - 10, 6, 10, '#e7e5e4', '#1e293b');
+      px(ctx, wx - 2, wy - 10, '#fafaf9', 4, 2);
+      drawOutlinedRect(ctx, wx - 4, wy - 13, 8, 3, '#b45309', '#1e293b');
+      const fl = Math.sin(t * 7.2 + i * 2.1) > 0 ? 1 : 0;
+      px(ctx, wx - 1, wy - 15 - fl, '#f59e0b', 3, 2 + fl);
+      px(ctx, wx, wy - 15, '#fef08a', 1, 1);
+    }
+  }
+
+  // ---- E1 Ocean center 东北圆台柔和海床礁缘过渡 ----
+  function drawOceanTerraceRimBlend(ctx, cx, cy, rx, ry, t) {
+    const ix = Math.round(cx), iy = Math.round(cy);
+    const minY = Math.max(0, iy - ry - 6), maxY = Math.min(WORLD_H - 1, iy + ry + 6);
+    const minX = Math.max(0, ix - rx - 6), maxX = Math.min(WORLD_W - 1, ix + rx + 6);
+    for (let y = minY; y <= maxY; y++) {
+      const bRow = BAYER4[y & 3];
+      const dy = (y - iy) / ry;
+      for (let x = minX; x <= maxX; x++) {
+        const dx = (x - ix) / rx;
+        const r = Math.hypot(dx, dy);
+        if (r > 0.84 && r < 1.22) {
+          const edge = 1 - Math.abs(r - 1.0) / 0.22;
+          if (edge * 0.78 > bRow[x & 3]) {
+            ctx.fillStyle = r > 0.98 ? 'rgba(12, 74, 110, 0.62)' : 'rgba(20, 184, 166, 0.28)';
+            ctx.fillRect(x, y, 1, 1);
+          }
+        }
+      }
+    }
+    const accents = [
+      [cx - rx + 3, cy + 7], [cx + rx - 5, cy + 5],
+      [cx - 18, cy + ry - 1], [cx + 2, cy + ry + 1], [cx + 18, cy + ry - 2]
+    ];
+    for (let i = 0; i < accents.length; i++) {
+      const ax = Math.round(accents[i][0]), ay = Math.round(accents[i][1]);
+      px(ctx, ax - 3, ay, '#0c4a6e', 6, 2);
+      px(ctx, ax - 1, ay - 1, i % 2 === 0 ? '#14b8a6' : '#0284c7', 3, 2);
+      if (Math.sin(t * 2.4 + i) > 0.25) px(ctx, ax, ay - 1, '#99f6e4', 1, 1);
+    }
+  }
+
+  // ---- E3 Ocean industry 建筑与章鱼底层青蓝导管脉冲（底图橙线已像素级转换为青蓝，此处仅加柔和流动脉点！） ----
+  function drawOceanIndustryConduits(ctx, t) {
+    const segs = [
+      [126, 146, 198, 152],
+      [304, 146, 224, 152],
+      [154, 194, 286, 194],
+      [152, 182, 198, 160],
+      [288, 182, 224, 160]
+    ];
+    for (let s = 0; s < segs.length; s++) {
+      const [x0, y0, x1, y1] = segs[s];
+      const u = (t * 0.42 + s * 0.21) % 1;
+      const mx = Math.round(x0 + (x1 - x0) * u);
+      const my = Math.round(y0 + (y1 - y0) * u);
+      px(ctx, mx - 1, my, '#0e7490', 3, 1);
+      px(ctx, mx, my, '#a5f3fc', 2, 1);
+    }
+  }
+
   // =========================================================================
   // 6. 100% 手绘像素建筑/奇观/活态实体渲染库（严格 OCEAN_SAFE_SPRITES 守卫！）
   // =========================================================================
@@ -1769,6 +2175,9 @@
 
   function drawBuildingSprite(ctx, key, footX, footY, scale = 1, opts = {}) {
     if (!key) return null;
+    if (opts.isOcean && key === 'bld_prop_stones') {
+      return drawOceanBasaltBlocks(ctx, footX, footY, scale, opts);
+    }
     if (opts.isOcean && !OCEAN_SAFE_SPRITES.has(key)) return null;
     const img = getImageByKey(key);
     if (!isImgReady(img)) return null;
@@ -2644,84 +3053,445 @@
   }
 
   // =========================================================================
-  // 7. 23 物种真实精灵小人动画系统（10 大统一岗位、2.5D 挤压步行、工具工作弧与气泡）
+  // 7. 23 物种真实精灵小人动画系统（四阶段工作曲线、Bresenham 旋转像素工具、定点工位与防踩水围栏）
   // =========================================================================
   function getJobDisplayName(jobId, state, profile) {
     if (DATA && DATA.getJobDisplay) return DATA.getJobDisplay(jobId, state, profile).name;
     return '族人';
   }
 
+  function getEraToolMetal(era) {
+    if (era >= 3) return { base: '#cbd5e1', hi: '#f8fafc', dark: '#64748b' }; // Era 3 精钢/锻铁
+    if (era === 2) return { base: '#d97706', hi: '#fde047', dark: '#92400e' }; // Era 2 青铜
+    return { base: '#d6d3d1', hi: '#f5f5f4', dark: '#94a3b8' };               // Era 1 燧石/兽骨
+  }
+
+  function getJobCycleSpeed(job) {
+    if (job === 'smelter' || job === 'artisan') return 0.86;
+    if (job === 'lumberjack' || job === 'quarry' || job === 'miner' || job === 'coal_miner') return 0.72;
+    if (job === 'farmer') return 0.66;
+    if (job === 'scholar' || job === 'banker') return 0.38;
+    if (job === 'soldier') return 0.30;
+    return 0.68;
+  }
+
+  function evalWorkActionCurve(u, job, dir) {
+    if (job === 'scholar') {
+      const sway = Math.sin(u * Math.PI * 2);
+      return {
+        angle: -0.25 + sway * 0.10,
+        leanX: dir * 0.45 * sway,
+        scaleX: 1.0,
+        scaleY: 1.0 + 0.018 * sway,
+        handOffX: dir * 0.5 * sway,
+        handOffY: -0.4 * sway
+      };
+    }
+    if (job === 'banker') {
+      const sway = Math.sin(u * Math.PI * 2);
+      return {
+        angle: sway * 0.14,
+        leanX: 0,
+        scaleX: 1.0,
+        scaleY: 1.0 + 0.015 * sway,
+        handOffX: 0,
+        handOffY: -0.3 * sway
+      };
+    }
+    if (job === 'soldier') {
+      const breath = Math.sin(u * Math.PI * 2);
+      return {
+        angle: -Math.PI * 0.5,
+        leanX: 0,
+        scaleX: 1.0,
+        scaleY: 1.0 + 0.015 * breath,
+        handOffX: 0,
+        handOffY: 0.4 * breath
+      };
+    }
+
+    // 四阶段力学工作曲线：蓄力 (0.00-0.38) → 极速挥击 (0.38-0.54) → 撞击缓冲回位 (0.54-1.00)
+    // 蓄力上举至头顶前上方 (-1.38 rad)，绝不折返遮挡面部，下劈直击目标 (+0.62 rad)！
+    const restAng = -0.35;
+    const windAng = -1.38;
+    const hitAng = 0.62;
+    if (u < 0.38) {
+      const p = easeOutCubic(u / 0.38);
+      return {
+        angle: restAng + (windAng - restAng) * p,
+        leanX: -dir * 1.1 * p,
+        scaleX: 1.0 - 0.03 * p,
+        scaleY: 1.0 + 0.04 * p,
+        handOffX: -dir * 0.9 * p,
+        handOffY: -2.2 * p
+      };
+    }
+    if (u < 0.54) {
+      const p = easeInCubic((u - 0.38) / 0.16);
+      return {
+        angle: windAng + (hitAng - windAng) * p,
+        leanX: dir * (-1.1 + 2.8 * p),
+        scaleX: 0.97 + 0.10 * p,
+        scaleY: 1.04 - 0.11 * p,
+        handOffX: dir * (-0.9 + 2.5 * p),
+        handOffY: -2.2 + 3.4 * p
+      };
+    }
+    const p = easeOutCubic((u - 0.54) / 0.46);
+    return {
+      angle: hitAng + (restAng - hitAng) * p,
+      leanX: dir * 1.7 * (1 - p),
+      scaleX: 1.07 - 0.07 * p,
+      scaleY: 0.93 + 0.07 * p,
+      handOffX: dir * 1.6 * (1 - p),
+      handOffY: 1.2 * (1 - p)
+    };
+  }
+
+  function getToolContactTip(x, y, job, flipX) {
+    const dir = flipX ? -1 : 1;
+    const handX = x + dir * 5 + dir * 1.6;
+    const handY = y + 1.2;
+    if (job === 'scholar' || job === 'banker') {
+      return { tipX: Math.round(x + dir * 7), tipY: Math.round(y - 2) };
+    }
+    const len = (job === 'smelter' || job === 'artisan') ? 9.0 : 10.5;
+    const worldAng = dir > 0 ? 0.62 : (Math.PI - 0.62);
+    return {
+      tipX: Math.round(handX + Math.cos(worldAng) * len),
+      tipY: Math.round(handY + Math.sin(worldAng) * len)
+    };
+  }
+
+  function emitWorkImpactParticles(zoneId, job, tipX, tipY, dir, isOcean, era) {
+    if (zoneId !== activeZone) return;
+    const pushP = (p) => {
+      workParticles.push({
+        zone: zoneId,
+        x: tipX - dir * (1.2 + Math.random() * 2.2) + (Math.random() - 0.5) * 3.2,
+        y: tipY - (1.4 + Math.random() * 2.6),
+        vx: p.vx, vy: p.vy, grav: p.grav,
+        color: p.color, outline: p.outline || (isOcean ? '#07151f' : '#0f172a'),
+        size: p.size || 1, w: p.w || 2, h: p.h || 1,
+        shape: p.shape || 'pixel',
+        floorY: p.floorY || (tipY + 7),
+        age: 0, life: p.life || 0.52
+      });
+    };
+
+    if (job === 'lumberjack') {
+      if (isOcean) {
+        const cols = ['#2dd4bf', '#34d399', '#a7f3d0', '#67e8f9'];
+        for (let i = 0; i < 5; i++) {
+          pushP({
+            vx: -dir * (10 + Math.random() * 14) + (Math.random() - 0.5) * 10,
+            vy: -14 - Math.random() * 15, grav: 16,
+            color: cols[i % cols.length], shape: 'chip', w: 2, h: 2, life: 0.56 + Math.random() * 0.18
+          });
+        }
+        for (let i = 0; i < 3; i++) {
+          pushP({
+            vx: (Math.random() - 0.5) * 8, vy: -16 - Math.random() * 10, grav: -6,
+            color: '#e0f2fe', shape: 'bubble', floorY: 0, life: 0.64
+          });
+        }
+      } else {
+        const woodCols = ['#f59e0b', '#fde68a', '#d97706', '#fef3c7'];
+        for (let i = 0; i < 5; i++) {
+          pushP({
+            vx: -dir * (10 + Math.random() * 18) + (Math.random() - 0.5) * 12,
+            vy: -20 - Math.random() * 16, grav: 74,
+            color: woodCols[i % woodCols.length], shape: 'chip', w: 2, h: 1, life: 0.52 + Math.random() * 0.18
+          });
+        }
+        for (let i = 0; i < 2; i++) {
+          pushP({
+            vx: -dir * (7 + Math.random() * 11), vy: -22 - Math.random() * 10, grav: 22,
+            color: i === 0 ? '#4ade80' : '#86efac', shape: 'chip', w: 2, h: 2, life: 0.64
+          });
+        }
+      }
+    } else if (job === 'quarry' || job === 'miner' || job === 'coal_miner') {
+      if (isOcean) {
+        const spCols = ['#67e8f9', '#ffffff', '#22d3ee', '#a5f3fc'];
+        for (let i = 0; i < 5; i++) {
+          pushP({
+            vx: -dir * (12 + Math.random() * 20) + (Math.random() - 0.5) * 16,
+            vy: -20 - Math.random() * 18, grav: 52,
+            color: spCols[i % spCols.length], shape: 'spark', size: i < 2 ? 2 : 1, life: 0.46 + Math.random() * 0.16
+          });
+        }
+        for (let i = 0; i < 3; i++) {
+          pushP({
+            vx: -dir * (8 + Math.random() * 14), vy: -15 - Math.random() * 12, grav: 60,
+            color: i === 0 ? '#2dd4bf' : '#325a73', shape: 'chip', w: 2, h: 2, life: 0.56
+          });
+        }
+        for (let i = 0; i < 2; i++) {
+          pushP({ vx: (Math.random() - 0.5) * 7, vy: -16 - i * 4, grav: -8, color: '#ccfbf1', shape: 'bubble', floorY: 0, life: 0.62 });
+        }
+      } else {
+        const spCols = ['#ffffff', '#fef08a', '#fb923c', '#fde047'];
+        for (let i = 0; i < 5; i++) {
+          pushP({
+            vx: -dir * (14 + Math.random() * 22) + (Math.random() - 0.5) * 18,
+            vy: -24 - Math.random() * 18, grav: 78,
+            color: spCols[i % spCols.length], shape: 'spark', size: i < 2 ? 2 : 1, life: 0.46 + Math.random() * 0.16
+          });
+        }
+        const chipCol = job === 'coal_miner' ? '#334155' : (job === 'miner' ? (era >= 3 ? '#fb923c' : '#34d399') : '#e2e8f0');
+        for (let i = 0; i < 3; i++) {
+          pushP({
+            vx: -dir * (8 + Math.random() * 16), vy: -15 - Math.random() * 12, grav: 84,
+            color: i === 0 ? chipCol : '#94a3b8', shape: 'chip', w: 2, h: 2, life: 0.56
+          });
+        }
+      }
+    } else if (job === 'smelter' || job === 'artisan') {
+      if (isOcean) {
+        const cols = ['#67e8f9', '#a5f3fc', '#5eead4', '#e0f2fe', '#38bdf8'];
+        for (let i = 0; i < 7; i++) {
+          pushP({
+            vx: (Math.random() - 0.5) * 30 - dir * 6,
+            vy: -18 - Math.random() * 18, grav: i % 2 === 0 ? -8 : 32,
+            color: cols[i % cols.length], shape: i % 2 === 0 ? 'bubble' : 'spark',
+            size: i < 2 ? 2 : 1, floorY: i % 2 === 0 ? 0 : tipY + 7, life: 0.54 + Math.random() * 0.18
+          });
+        }
+        workGlows.push({ zone: zoneId, x: tipX, y: tipY, rad: 12, color: 'rgba(103, 232, 249, 0.78)', strength: 0.64, age: 0, life: 0.24 });
+      } else {
+        const cols = ['#ffffff', '#fef08a', '#fb923c', '#f97316', '#fde047'];
+        for (let i = 0; i < 8; i++) {
+          pushP({
+            vx: (Math.random() - 0.5) * 36 - dir * 8,
+            vy: -24 - Math.random() * 20, grav: 84,
+            color: cols[i % cols.length], shape: 'spark', size: i < 3 ? 2 : 1, life: 0.48 + Math.random() * 0.18
+          });
+        }
+        workGlows.push({ zone: zoneId, x: tipX, y: tipY, rad: 13, color: 'rgba(251, 146, 60, 0.82)', strength: 0.68, age: 0, life: 0.24 });
+      }
+    } else if (job === 'farmer') {
+      if (isOcean) {
+        const cols = ['#5eead4', '#67e8f9', '#a3e635', '#ccfbf1'];
+        for (let i = 0; i < 5; i++) {
+          pushP({
+            vx: dir * (4 + Math.random() * 10) + (Math.random() - 0.5) * 8,
+            vy: -12 - Math.random() * 12, grav: -5,
+            color: cols[i % cols.length], shape: i < 2 ? 'bubble' : 'spark', size: 1, floorY: 0, life: 0.60
+          });
+        }
+      } else {
+        pushP({ vx: -dir * 9, vy: -16, grav: 64, color: '#92400e', shape: 'chip', w: 2, h: 2, life: 0.48 });
+        pushP({ vx: dir * 7, vy: -18, grav: 56, color: '#facc15', shape: 'chip', w: 2, h: 2, life: 0.54 });
+        pushP({ vx: (Math.random() - 0.5) * 14, vy: -20, grav: 60, color: '#38bdf8', shape: 'spark', size: 1, life: 0.52 });
+        pushP({ vx: dir * 11, vy: -17, grav: 54, color: '#fef08a', shape: 'spark', size: 1, life: 0.52 });
+      }
+    } else if (job === 'scholar') {
+      pushP({
+        vx: (Math.random() - 0.5) * 4, vy: -9, grav: -2,
+        color: isOcean ? '#67e8f9' : '#7dd3fc', shape: 'twinkle', floorY: 0, life: 0.65
+      });
+    } else if (job === 'banker') {
+      pushP({
+        vx: (Math.random() - 0.5) * 4, vy: -8, grav: -2,
+        color: isOcean ? '#5eead4' : '#fde047', shape: 'twinkle', floorY: 0, life: 0.60
+      });
+    }
+    if (workParticles.length > 200) workParticles.splice(0, workParticles.length - 200);
+    if (workGlows.length > 28) workGlows.splice(0, workGlows.length - 28);
+  }
+
+  // ---- 紧凑精致像素肩扛/胸抱物资包（木捆/石板/矿筐/麦束/陶罐/钢箱/海藻捆/珍珠舱） ----
   function drawVillagerBundle(ctx, x, y, kind, isOcean = false) {
     const ix = Math.round(x), iy = Math.round(y);
-    const bd = isOcean ? '#0a161d' : '#0f172a';
+    const bd = isOcean ? '#07151f' : '#0f172a';
     if (kind === 'grain') {
-      drawOutlinedRect(ctx, ix - 2, iy - 2, 5, 4, isOcean ? '#0f766e' : '#eab308', bd);
-      px(ctx, ix - 1, iy - 1, isOcean ? '#fef9c3' : '#fef08a', 3, 2);
-    } else if (kind === 'ore' || kind === 'steel') {
-      drawOutlinedRect(ctx, ix - 3, iy - 2, 6, 4, '#64748b', bd);
-      px(ctx, ix - 2, iy - 1, '#e2e8f0', 4, 1);
+      if (isOcean) {
+        drawOutlinedRect(ctx, ix - 3, iy - 2, 6, 4, '#0f766e', bd);
+        px(ctx, ix - 2, iy - 1, '#5eead4', 4, 2);
+        px(ctx, ix, iy - 1, '#fef9c3', 1, 2);
+      } else {
+        drawOutlinedRect(ctx, ix - 3, iy - 2, 6, 4, '#ca8a04', bd);
+        px(ctx, ix - 2, iy - 2, '#facc15', 4, 2);
+        px(ctx, ix - 2, iy - 1, '#fef08a', 2, 1);
+        px(ctx, ix, iy - 2, '#78350f', 1, 4); // 麦束腰绳
+      }
+    } else if (kind === 'logs') {
+      if (isOcean) {
+        drawOutlinedRect(ctx, ix - 3, iy - 2, 6, 4, '#065f46', bd);
+        px(ctx, ix - 2, iy - 1, '#2dd4bf', 4, 1);
+        px(ctx, ix, iy - 2, '#67e8f9', 1, 4);
+      } else {
+        drawOutlinedRect(ctx, ix - 3, iy - 2, 6, 4, '#78350f', bd);
+        px(ctx, ix - 2, iy - 2, '#b45309', 4, 1);
+        px(ctx, ix - 2, iy, '#92400e', 4, 1);
+        px(ctx, ix, iy - 2, '#fef3c7', 1, 4); // 捆绳
+      }
+    } else if (kind === 'stone') {
+      if (isOcean) {
+        drawOutlinedRect(ctx, ix - 3, iy - 2, 6, 4, '#1b3547', bd);
+        px(ctx, ix - 2, iy - 2, '#325a73', 4, 1);
+        px(ctx, ix - 1, iy, '#67e8f9', 2, 1);
+      } else {
+        drawOutlinedRect(ctx, ix - 3, iy - 2, 6, 4, '#94a3b8', bd);
+        px(ctx, ix - 2, iy - 2, '#e2e8f0', 4, 2);
+      }
+    } else if (kind === 'ore') {
+      if (isOcean) {
+        // 深海结晶矿簇（菱形晶体剪影，杜绝双点方盒感）
+        px(ctx, ix - 2, iy - 3, bd, 5, 6);
+        px(ctx, ix - 3, iy - 1, bd, 7, 3);
+        px(ctx, ix - 1, iy - 2, '#0e7490', 3, 4);
+        px(ctx, ix - 2, iy, '#22d3ee', 5, 1);
+        px(ctx, ix, iy - 2, '#a5f3fc', 1, 3);
+      } else {
+        drawOutlinedRect(ctx, ix - 3, iy - 2, 6, 4, '#57534e', bd);
+        px(ctx, ix - 2, iy - 2, '#fb923c', 2, 2);
+        px(ctx, ix + 1, iy - 1, '#cbd5e1', 2, 2);
+      }
+    } else if (kind === 'steel') {
+      drawOutlinedRect(ctx, ix - 3, iy - 2, 6, 4, isOcean ? '#0e7490' : '#475569', bd);
+      px(ctx, ix - 2, iy - 2, isOcean ? '#bae6fd' : '#e2e8f0', 4, 1);
+      px(ctx, ix - 2, iy, isOcean ? '#38bdf8' : '#94a3b8', 4, 1);
     } else if (kind === 'scroll') {
-      drawOutlinedRect(ctx, ix - 2, iy - 2, 5, 4, isOcean ? '#164e63' : '#fef3c7', bd);
-      px(ctx, ix - 1, iy - 1, isOcean ? '#67e8f9' : '#0f766e', 3, 1);
+      drawOutlinedRect(ctx, ix - 3, iy - 2, 6, 3, isOcean ? '#164e63' : '#fef3c7', bd);
+      px(ctx, ix - 2, iy - 1, isOcean ? '#67e8f9' : '#b45309', 4, 1);
     } else {
-      drawOutlinedRect(ctx, ix - 2, iy - 2, 5, 4, isOcean ? '#1e3a4c' : '#92400e', bd);
-      px(ctx, ix - 1, iy - 1, isOcean ? '#67e8f9' : '#fde047', 3, 2);
+      // 商港货箱 / 陶罐 / 深海珍珠舱
+      drawOutlinedRect(ctx, ix - 3, iy - 2, 6, 4, isOcean ? '#0e7490' : '#b45309', bd);
+      px(ctx, ix - 2, iy - 2, isOcean ? '#67e8f9' : '#f59e0b', 4, 1);
+      px(ctx, ix - 1, iy, isOcean ? '#fef9c3' : '#fde68a', 2, 1);
     }
   }
 
-  function drawVillagerTool(ctx, x, y, job, workPhase, flipX, isOcean) {
+  // ---- 紧扣角色手部的纯整数 Bresenham 旋转像素工具（零漂浮脱节、零抗锯齿模糊！） ----
+  function drawRotatingToolPx(ctx, handX, handY, angle, job, flipX, isOcean, era, u) {
     const dir = flipX ? -1 : 1;
-    const swing = Math.sin(workPhase);
-    const ix = Math.round(x + dir * 10), iy = Math.round(y - 2);
-    const bd = isOcean ? '#0a161d' : '#0f172a';
-    const arcHit = swing > 0.72;
+    const bd = isOcean ? '#07151f' : '#0f172a';
+    const metal = getEraToolMetal(era);
+    const handleCol = isOcean ? '#334155' : '#92400e';
+    const handleHi = isOcean ? '#64748b' : '#d97706';
 
-    if (job === 'smelter') {
-      const sy = Math.round(swing * 4);
-      px(ctx, ix - 1, iy - 5 + sy, bd, 3, 9);
-      px(ctx, ix, iy - 4 + sy, '#94a3b8', 1, 7);
-      drawOutlinedRect(ctx, ix + (dir > 0 ? 0 : -4), iy - 6 + sy, 5, 3, isOcean ? '#38bdf8' : '#fb923c', bd);
-      if (arcHit) px(ctx, ix + dir * 5, iy - 7 + sy, isOcean ? '#67e8f9' : '#fef08a', 2, 2);
-    } else if (job === 'artisan') {
-      const sy = Math.round(swing * 4);
-      px(ctx, ix - 1, iy - 5 + sy, bd, 2, 9);
-      drawOutlinedRect(ctx, ix - 2, iy - 8 + sy, 5, 4, isOcean ? '#38bdf8' : '#cbd5e1', bd);
-      if (arcHit) px(ctx, ix + dir * 3, iy - 8 + sy, '#ffffff', 2, 2);
-    } else if (job === 'quarry' || job === 'miner' || job === 'coal_miner') {
-      const sy = Math.round(swing * 6);
-      px(ctx, ix - 1, iy - 7 + sy, bd, 3, 10);
-      px(ctx, ix, iy - 6 + sy, isOcean ? '#94a3b8' : '#78350f', 1, 8);
-      drawOutlinedRect(ctx, ix - 3, iy - 8 + sy, 7, 2, '#cbd5e1', bd);
-      if (arcHit) px(ctx, ix + dir * 4, iy - 9 + sy, isOcean ? '#67e8f9' : '#fef08a', 2, 2);
-      if (job === 'coal_miner') px(ctx, Math.round(x + dir * 2), Math.round(y - 11), isOcean ? '#67e8f9' : '#fef08a', 2, 2);
-    } else if (job === 'farmer') {
-      const sy = Math.round(swing * 4);
-      px(ctx, ix - 1, iy - 5 + sy, bd, 2, 10);
-      px(ctx, ix, iy - 4 + sy, isOcean ? '#67e8f9' : '#78350f', 1, 8);
-      drawOutlinedRect(ctx, ix + (dir > 0 ? 0 : -4), iy + 3 + sy, 4, 2, '#cbd5e1', bd);
-    } else if (job === 'lumberjack') {
-      const sy = Math.round(swing * 5);
-      px(ctx, ix - 1, iy - 6 + sy, bd, 3, 9);
-      px(ctx, ix, iy - 5 + sy, isOcean ? '#94a3b8' : '#78350f', 1, 7);
-      drawOutlinedRect(ctx, ix + (dir > 0 ? 1 : -5), iy - 7 + sy, 4, 4, '#cbd5e1', bd);
-      if (arcHit) px(ctx, ix + dir * 5, iy - 7 + sy, '#ffffff', 2, 2);
-    } else if (job === 'soldier') {
-      const thrust = Math.round(Math.max(0, swing) * 4);
-      const sx = ix + dir * thrust;
-      px(ctx, sx - 1, iy - 13, bd, 3, 18);
-      px(ctx, sx, iy - 12, isOcean ? '#38bdf8' : '#64748b', 1, 16);
-      drawOutlinedRect(ctx, sx - 2, iy - 16, 4, 4, '#cbd5e1', bd);
-      drawOutlinedRect(ctx, ix - dir * 5, iy - 5, 5, 7, isOcean ? '#0e7490' : '#475569', bd);
-      px(ctx, ix - dir * 5 + 1, iy - 4, isOcean ? '#67e8f9' : '#facc15', 3, 2);
-    } else if (job === 'scholar') {
-      const bob = Math.round(swing * 1.5);
-      drawOutlinedRect(ctx, ix - 2, iy - 5 + bob, 5, 6, isOcean ? '#0e7490' : '#fef3c7', bd);
-      px(ctx, ix - 1, iy - 4 + bob, isOcean ? '#bae6fd' : '#0f766e', 3, 1);
-      px(ctx, ix + dir * 2, iy - 6 + bob, '#facc15', 2, 2);
-    } else if (job === 'banker') {
-      drawOutlinedRect(ctx, ix - 2, iy - 3, 5, 4, '#eab308', bd);
-      px(ctx, ix - 1, iy - 2, '#fef08a', 3, 2);
+    // 站岗卫兵：稳重竖持长矛/戟/三叉戟 + 贴身盾牌（绝不对空乱戳！）
+    if (job === 'soldier') {
+      const sx = Math.round(handX + dir * 1);
+      const sy = Math.round(handY + 1);
+      const poleCol = isOcean ? '#334155' : (era >= 3 ? '#475569' : '#78350f');
+      drawPixelSegment(ctx, sx, sy + 5, sx, sy - 10, poleCol, bd, isOcean ? '#64748b' : '#b45309');
+      if (isOcean) {
+        drawPixelSegment(ctx, sx, sy - 10, sx, sy - 14, '#67e8f9', bd);
+        drawPixelSegment(ctx, sx - 2, sy - 11, sx - 2, sy - 13, '#2dd4bf', bd);
+        drawPixelSegment(ctx, sx + 2, sy - 11, sx + 2, sy - 13, '#2dd4bf', bd);
+        px(ctx, sx - 2, sy - 10, '#67e8f9', 5, 1);
+      } else if (era >= 3) {
+        drawPixelSegment(ctx, sx, sy - 10, sx, sy - 14, metal.base, bd, metal.hi);
+        drawOutlinedRect(ctx, sx + (dir > 0 ? 1 : -3), sy - 12, 3, 4, metal.base, bd);
+        px(ctx, sx + (dir > 0 ? 2 : -3), sy - 12, metal.hi, 1, 3);
+      } else {
+        drawPixelSegment(ctx, sx, sy - 10, sx, sy - 13, metal.base, bd, metal.hi);
+        px(ctx, sx, sy - 13, metal.hi, 1, 1);
+      }
+      const shX = Math.round(handX - dir * 6);
+      const shY = Math.round(handY - 2);
+      drawOutlinedRect(ctx, shX - 2, shY - 2, 4, 6, isOcean ? '#0e7490' : (era >= 3 ? '#475569' : '#92400e'), bd);
+      px(ctx, shX - 1, shY - 1, isOcean ? '#67e8f9' : (era >= 2 ? '#facc15' : '#e2e8f0'), 2, 2);
+      return { tipX: sx, tipY: sy - 13 };
     }
+
+    // 学者：沉静持卷研读 / 调校浑天仪（绝不疯狂挥舞！）
+    if (job === 'scholar') {
+      const ix = Math.round(handX + dir * 2);
+      const iy = Math.round(handY - 1);
+      if (isOcean) {
+        drawOutlinedRect(ctx, ix - 2, iy - 3, 5, 5, '#0e7490', bd);
+        px(ctx, ix - 1, iy - 2, '#67e8f9', 3, 1);
+        px(ctx, ix - 1, iy, '#ccfbf1', 2, 1);
+      } else {
+        drawOutlinedRect(ctx, ix - 2, iy - 3, 5, 5, '#fef3c7', bd);
+        px(ctx, ix - 1, iy - 2, '#78350f', 3, 1);
+        px(ctx, ix - 1, iy, '#0f766e', 2, 1);
+      }
+      return { tipX: ix, tipY: iy - 2 };
+    }
+
+    // 财官：稳持天平/账册（柔和左右微倾，无杂乱黄方块！）
+    if (job === 'banker') {
+      const ix = Math.round(handX + dir * 2);
+      const iy = Math.round(handY - 1);
+      const tilt = Math.round(Math.sin((u || 0) * Math.PI * 2) * 1.2);
+      drawPixelSegment(ctx, ix, iy + 2, ix, iy - 3, isOcean ? '#475569' : '#92400e', bd);
+      drawPixelSegment(ctx, ix - 3, iy - 3 + tilt, ix + 3, iy - 3 - tilt, isOcean ? '#67e8f9' : '#eab308', bd);
+      px(ctx, ix - 3, iy - 1 + tilt, isOcean ? '#ccfbf1' : '#fef08a', 2, 1);
+      px(ctx, ix + 2, iy - 1 - tilt, isOcean ? '#ccfbf1' : '#fef08a', 2, 1);
+      return { tipX: ix, tipY: iy - 3 };
+    }
+
+    // 旋转挥击类工具（斧/珊瑚锯、矿镐/热泉压电镐、锻锤/压力钳、锄镰/海藻耙）
+    const worldAng = dir > 0 ? angle : (Math.PI - angle);
+    const ux = Math.cos(worldAng), uy = Math.sin(worldAng);
+    const nx = -dir * uy, ny = dir * ux;
+
+    const len = (job === 'smelter' || job === 'artisan') ? 9.0 : 10.5;
+    const gripX = handX - ux * 1.8, gripY = handY - uy * 1.8;
+    const tipX = handX + ux * len, tipY = handY + uy * len;
+
+    // 1. 清晰握柄（从掌心自然穿出）
+    drawPixelSegment(ctx, gripX, gripY, tipX, tipY, handleCol, bd, handleHi);
+
+    // 2. 时代升级的锐利像素工具头（水栖装备带青蓝能源刃口，在深海甲板上清晰醒目！）
+    if (job === 'lumberjack') {
+      if (isOcean) {
+        const s0x = handX + ux * 4.2, s0y = handY + uy * 4.2;
+        drawPixelSegment(ctx, s0x + nx * 1.8, s0y + ny * 1.8, tipX + nx * 2.6, tipY + ny * 2.6, '#22d3ee', bd, '#ccfbf1');
+        px(ctx, Math.round(tipX + nx * 2.6), Math.round(tipY + ny * 2.6), '#ffffff', 1, 1);
+      } else {
+        const b0x = tipX - ux * 2.6, b0y = tipY - uy * 2.6;
+        drawPixelSegment(ctx, b0x + nx * 0.8, b0y + ny * 0.8, b0x + nx * 4.0, b0y + ny * 4.0, metal.base, bd);
+        drawPixelSegment(ctx, tipX + nx * 0.8, tipY + ny * 0.8, tipX + nx * 4.2, tipY + ny * 4.2, metal.base, bd, metal.hi);
+        drawPixelSegment(ctx, b0x + nx * 4.0, b0y + ny * 4.0, tipX + nx * 4.2, tipY + ny * 4.2, metal.hi, bd);
+      }
+    } else if (job === 'quarry' || job === 'miner' || job === 'coal_miner') {
+      const p1x = tipX + nx * 4.2 - ux * 1.4, p1y = tipY + ny * 4.2 - uy * 1.4;
+      const p2x = tipX - nx * 3.4 - ux * 1.1, p2y = tipY - ny * 3.4 - uy * 1.1;
+      const headCol = isOcean ? '#22d3ee' : metal.base;
+      const edgeCol = isOcean ? '#ecfeff' : metal.hi;
+      drawPixelSegment(ctx, p2x, p2y, tipX, tipY, headCol, bd);
+      drawPixelSegment(ctx, tipX, tipY, p1x, p1y, headCol, bd, edgeCol);
+      px(ctx, Math.round(p1x), Math.round(p1y), edgeCol, 1, 1);
+    } else if (job === 'smelter' || job === 'artisan') {
+      const h1x = tipX - nx * 2.2, h1y = tipY - ny * 2.2;
+      const h2x = tipX + nx * 3.0, h2y = tipY + ny * 3.0;
+      const b1x = h1x - ux * 1.8, b1y = h1y - uy * 1.8;
+      const b2x = h2x - ux * 1.8, b2y = h2y - uy * 1.8;
+      const headCol = isOcean ? '#0284c7' : metal.base;
+      const faceCol = isOcean ? '#a5f3fc' : (job === 'smelter' ? '#fde047' : metal.hi);
+      drawPixelSegment(ctx, b1x, b1y, b2x, b2y, headCol, bd);
+      drawPixelSegment(ctx, h1x, h1y, h2x, h2y, headCol, bd, faceCol);
+      px(ctx, Math.round(h2x), Math.round(h2y), faceCol, 1, 1);
+    } else if (job === 'farmer') {
+      if (isOcean) {
+        drawPixelSegment(ctx, tipX, tipY, tipX + nx * 4.0, tipY + ny * 4.0, '#2dd4bf', bd, '#ecfeff');
+        drawPixelSegment(ctx, tipX - ux * 2.2, tipY - uy * 2.2, tipX - ux * 2.2 + nx * 3.4, tipY - uy * 2.2 + ny * 3.4, '#2dd4bf', bd, '#a5f3fc');
+      } else {
+        const bladeLen = era >= 2 ? 4.8 : 3.8;
+        drawPixelSegment(ctx, tipX, tipY, tipX + nx * bladeLen - ux * 1.4, tipY + ny * bladeLen - uy * 1.4, metal.base, bd, metal.hi);
+      }
+    }
+
+    return { tipX: Math.round(tipX + nx * 2), tipY: Math.round(tipY + ny * 2) };
+  }
+
+  // ---- 隆冬手提小暖灯（仅 winterFactor > 0.45 时握于手中，绝不在春夏秋漂浮杂块！） ----
+  function drawWinterLantern(ctx, handX, handY, isOcean, isSub, winterW) {
+    const lx = Math.round(handX);
+    const ly = Math.round(handY);
+    const bd = isOcean ? '#07151f' : '#1e293b';
+    px(ctx, lx, ly - 1, bd, 1, 2); // 提环
+    drawOutlinedRect(ctx, lx - 1, ly + 1, 3, 3, isOcean ? '#38bdf8' : '#f59e0b', bd);
+    px(ctx, lx, ly + 2, isOcean ? '#e0f2fe' : '#fef08a', 1, 1);
+    drawBayerPixelLight(ctx, lx, ly + 2, isSub ? 10 : 7,
+      isOcean ? 'rgba(56, 189, 248, 0.42)' : 'rgba(251, 191, 36, 0.44)',
+      0.24 + clamp01(winterW) * 0.24);
   }
 
   function drawSessileTendril(ctx, x0, y0, x1, y1, t, seed, profile) {
@@ -2754,26 +3524,46 @@
     const spImg = getSpeciesSprite(species);
     const isMoving = !!opts.isMoving;
     const isSub = size >= 22;
+    const era = opts.era || 1;
+    const dir = v.flipX ? -1 : 1;
     const jumpDy = v.jumpTimer > 0 ? -Math.sin((v.jumpTimer / 0.45) * Math.PI) * (isSub ? 9 : 5) : 0;
 
-    let drawX = v.x, drawY = v.y + jumpDy;
-    let shadowY = v.y + Math.round(size * 0.42);
+    // 计算四阶段工作姿态变形（前倾、后仰蓄力与撞击挤压）
+    const isWorking = isSub && opts.showTool && !isMoving && !v.carry;
+    const workU = ((v.workPhase % 1) + 1) % 1;
+    const pose = isWorking ? evalWorkActionCurve(workU, v.job, dir) : null;
+
+    let drawX = v.x + (pose ? pose.leanX : 0);
+    let drawY = v.y + jumpDy;
+    const shadowY = v.y + Math.round(size * 0.42);
+    let bodyScaleX = pose ? pose.scaleX : 1.0;
+    let bodyScaleY = pose ? pose.scaleY : 1.0;
 
     if (loco === 'fly') {
       drawX += Math.cos(t * 2.2 + v.seed) * (isSub ? 0.9 : 0.5);
-      drawY -= (isSub ? 7.2 : 5.2) + Math.sin(t * 3.8 + v.seed) * 1.8;
-      drawPixelOvalShadow(ctx, drawX, shadowY + 2, Math.round(size * 0.28), isSub ? 3 : 2);
+      drawY -= (isSub ? 7.0 : 5.0) + Math.sin(t * 4.2 + v.seed) * 1.7;
+      bodyScaleY *= 1 + Math.sin(t * 9.5 + v.seed) * 0.08;
+      drawPixelOvalShadow(ctx, v.x, shadowY + 2, Math.round(size * 0.28), isSub ? 3 : 2);
     } else if (loco === 'swim') {
-      drawX += Math.sin(t * 1.6 + v.seed) * (isSub ? 0.7 : 0.4);
-      drawY += Math.sin(t * 2.8 + v.seed) * 1.35;
-      drawPixelOvalShadow(ctx, drawX, shadowY + 2, Math.round(size * 0.30), isSub ? 3 : 2);
+      drawX += Math.sin(t * 1.8 + v.seed) * (isSub ? 0.65 : 0.4);
+      drawY += Math.sin(t * 3.0 + v.seed) * (isMoving ? 1.5 : 1.05);
+      drawPixelOvalShadow(ctx, v.x, shadowY + 2, Math.round(size * 0.30), isSub ? 3 : 2);
     } else if (loco === 'sessile') {
-      drawPixelOvalShadow(ctx, drawX, shadowY, Math.round(size * 0.34), isSub ? 3 : 2);
-      if (opts.tendrilTarget) drawSessileTendril(ctx, drawX, shadowY, opts.tendrilTarget[0], opts.tendrilTarget[1], t, v.seed, profile);
+      drawPixelOvalShadow(ctx, v.x, shadowY, Math.round(size * 0.34), isSub ? 3 : 2);
+      const tTarget = v.workTarget || opts.tendrilTarget;
+      if (tTarget) drawSessileTendril(ctx, v.x, shadowY, tTarget[0], tTarget[1], t, v.seed, profile);
     } else {
       const stepWave = Math.pow(Math.abs(Math.sin(v.phase)), 0.78);
-      drawY += isMoving ? -stepWave * (isSub ? 2.2 : 1.5) : Math.sin(t * 2.3 + v.seed) * (isSub ? 0.55 : 0.35);
-      drawPixelOvalShadow(ctx, drawX, shadowY, Math.round(size * 0.30), isSub ? 3 : 2);
+      if (isMoving) {
+        drawY -= stepWave * (isSub ? 2.1 : 1.4);
+        drawX += dir * Math.sin(v.phase * 2) * (isSub ? 0.45 : 0.25);
+        const sq = Math.sin(v.phase * 2) * 0.065;
+        bodyScaleX *= (1 - sq);
+        bodyScaleY *= (1 + sq);
+      } else if (!isWorking) {
+        drawY += Math.sin(t * 2.3 + v.seed) * (isSub ? 0.45 : 0.30);
+      }
+      drawPixelOvalShadow(ctx, v.x, shadowY, Math.round(size * 0.30), isSub ? 3 : 2);
     }
 
     if (opts.isHovered) {
@@ -2784,58 +3574,44 @@
 
     if (spImg) {
       if (loco === 'swim') {
-        drawSwimmingSpritePx(ctx, spImg, drawX, drawY, size, size, t + v.seed, 5.2, isSub ? 1.3 : 0.9, v.flipX);
+        drawSwimmingSpritePx(ctx, spImg, drawX, drawY, size * bodyScaleX, size * bodyScaleY, t + v.seed, isMoving ? 6.0 : 4.6, isSub ? 1.25 : 0.85, v.flipX);
       } else if (loco === 'sessile') {
-        drawSwayingSpritePx(ctx, spImg, drawX, drawY, size, size, t, v.seed, v.flipX);
-      } else if (loco === 'walk' && isMoving) {
-        const sq = Math.sin(v.phase * 2) * 0.08;
-        drawCrispSpritePx(ctx, spImg, drawX, drawY, size, size, v.flipX, 1, 1 - sq, 1 + sq);
+        drawSwayingSpritePx(ctx, spImg, drawX, drawY, size * bodyScaleX, size * bodyScaleY, t, v.seed, v.flipX);
       } else {
-        drawCrispSpritePx(ctx, spImg, drawX, drawY, size, size, v.flipX);
+        drawCrispSpritePx(ctx, spImg, drawX, drawY, size, size, v.flipX, 1, bodyScaleX, bodyScaleY);
       }
     }
 
+    // 紧贴胸肩高度的搬运物资包（与步幅同步微震！）
+    const handX = drawX + dir * (isSub ? 5 : 3) + (pose ? pose.handOffX : 0);
+    const handY = drawY + (pose ? pose.handOffY : 0);
     if (v.carry) {
-      drawVillagerBundle(ctx, drawX + (v.flipX ? -Math.round(size * 0.36) : Math.round(size * 0.36)), drawY + Math.round(size * 0.08), v.carry, isOcean);
+      drawVillagerBundle(ctx, drawX + dir * (isSub ? 4 : 3), drawY - (isSub ? 1 : 0), v.carry, isOcean);
     }
 
-    const glow = clamp01(opts.warmGlow || 0);
-    if (isSub && opts.showTool) {
-      drawVillagerTool(ctx, drawX, drawY, v.job, v.workPhase, v.flipX, isOcean);
-    } else if (glow > 0.28) {
-      const ox = Math.round(drawX + (v.flipX ? -Math.round(size * 0.38) : Math.round(size * 0.38)));
-      const oy = Math.round(drawY - 2);
-      px(ctx, ox - 1, oy - 1, isOcean ? '#0a161d' : '#1e293b', 4, 4);
-      px(ctx, ox, oy, isOcean ? '#bae6fd' : '#fef08a', 2, 2);
-      drawBayerPixelLight(ctx, ox, oy, isSub ? 9 : 6, isOcean ? 'rgba(56, 189, 248, 0.44)' : 'rgba(251, 191, 36, 0.44)', 0.28 + glow * 0.16);
+    // 紧贴角色手部的 Bresenham 旋转像素工具 / 仅隆冬手持暖灯
+    const winterFactor = clamp01(opts.winterFactor || 0);
+    if (isWorking && pose) {
+      drawRotatingToolPx(ctx, handX, handY, pose.angle, v.job, v.flipX, isOcean, era, workU);
+    } else if (!v.carry && winterFactor > 0.45) {
+      drawWinterLantern(ctx, handX, handY, isOcean, isSub, winterFactor);
     }
 
-    if (isSub && v.chatTimer > 0) {
-      const bx = Math.round(drawX + 7), by = Math.round(drawY - size * 0.55 - 6);
-      const bd = isOcean ? '#0a161d' : '#0f172a';
-      if (v.job === 'scholar') {
-        px(ctx, bx, by - 2, bd, 3, 7); px(ctx, bx - 2, by, bd, 7, 3);
-        px(ctx, bx + 1, by - 1, isOcean ? '#67e8f9' : '#7dd3fc', 1, 5);
-        px(ctx, bx - 1, by + 1, isOcean ? '#67e8f9' : '#7dd3fc', 5, 1);
-      } else if (v.job === 'banker') {
-        drawOutlinedRect(ctx, bx - 2, by - 2, 5, 5, '#eab308', bd);
-        px(ctx, bx - 1, by - 1, '#fef08a', 2, 2);
-      } else if (v.job === 'smelter' || v.job === 'artisan') {
-        px(ctx, bx - 2, by - 2, bd, 5, 5);
-        px(ctx, bx - 1, by - 2, '#94a3b8', 3, 5);
-        px(ctx, bx - 2, by - 1, '#94a3b8', 5, 3);
-        px(ctx, bx, by, isOcean ? '#38bdf8' : '#fbbf24', 1, 1);
-      } else if ((opts.morale || 100) >= 105 && ((v.seed * 10) % 1) > 0.42) {
+    // 稀有温和气泡（彻底移除漂浮黄/蓝调试感方块！）
+    if (isSub && v.chatTimer > 0 && !isWorking) {
+      const bx = Math.round(drawX + 6), by = Math.round(drawY - size * 0.55 - 5);
+      const bd = isOcean ? '#07151f' : '#0f172a';
+      if ((opts.morale || 100) >= 105 && ((v.seed * 10) % 1) > 0.55) {
         px(ctx, bx - 2, by - 2, bd, 5, 4);
         px(ctx, bx - 2, by - 1, '#f43f5e', 2, 2);
         px(ctx, bx + 1, by - 1, '#f43f5e', 2, 2);
         px(ctx, bx - 1, by, '#fb7185', 3, 2);
         px(ctx, bx, by + 2, '#f43f5e', 1, 1);
       } else {
-        drawOutlinedRect(ctx, bx - 4, by - 3, 9, 6, isOcean ? '#f0f9ff' : '#f8fafc', bd);
-        px(ctx, bx - 2, by, isOcean ? '#0e7490' : '#334155', 1, 1);
-        px(ctx, bx, by, isOcean ? '#0e7490' : '#334155', 1, 1);
-        px(ctx, bx + 2, by, isOcean ? '#0e7490' : '#334155', 1, 1);
+        drawOutlinedRect(ctx, bx - 4, by - 3, 9, 5, isOcean ? '#ecfeff' : '#f8fafc', bd);
+        px(ctx, bx - 2, by - 1, isOcean ? '#0e7490' : '#475569', 1, 1);
+        px(ctx, bx, by - 1, isOcean ? '#0e7490' : '#475569', 1, 1);
+        px(ctx, bx + 2, by - 1, isOcean ? '#0e7490' : '#475569', 1, 1);
       }
     }
   }
@@ -2847,12 +3623,23 @@
     const species = viewData && viewData.species;
     const loco = getSpeciesLocomotion(species, profile);
     const rawPop = Math.floor((state && state.pop) || 0);
-    // Day 1 pop === 0 时仅保留 1 位探索先驱在空地活动，人口增长后最多 18 名！
-    const pop = Math.max(1, Math.min(18, rawPop || 1));
+    // 总览小人保持清爽疏密（最多 12 名均匀分流至全部已解锁支路，绝不在单条路排成长蛇队列！）
+    const pop = Math.max(1, Math.min(12, rawPop ? Math.max(2, Math.ceil(rawPop * 0.45)) : 1));
 
     const openRoutes = ['industry', 'farm', 'quarry', 'river', 'academy'].filter(z => isZoneOpen(z, state) && layout.roads[z]);
     const routes = openRoutes.length ? openRoutes : ['industry'];
-    const bundleMap = { industry: 'steel', farm: 'grain', quarry: 'ore', river: 'cargo', academy: 'scroll' };
+    const routeSig = `${era}|${profile.isAquatic ? 'o' : 'l'}|${routes.join(',')}`;
+    if (routeSig !== lastOverviewRouteSig) {
+      overviewVillagers.length = 0;
+      lastOverviewRouteSig = routeSig;
+    }
+    const bundleMap = {
+      industry: era >= 3 ? 'steel' : (era === 2 ? 'ore' : 'logs'),
+      farm: 'grain',
+      quarry: era >= 2 ? 'ore' : 'stone',
+      river: 'cargo',
+      academy: 'scroll'
+    };
 
     while (overviewVillagers.length < pop) {
       const idx = overviewVillagers.length;
@@ -2867,10 +3654,11 @@
         routeZone: rz,
         wpIdx: goingBack ? segIdx : Math.min(pts.length - 1, segIdx + 1),
         dir: goingBack ? -1 : 1,
-        x: p0[0] + (p1[0] - p0[0]) * frac + (Math.random() - 0.5) * 10,
-        y: p0[1] + (p1[1] - p0[1]) * frac + (Math.random() - 0.5) * 8,
+        x: p0[0] + (p1[0] - p0[0]) * frac + (Math.random() - 0.5) * 8,
+        y: p0[1] + (p1[1] - p0[1]) * frac + (Math.random() - 0.5) * 6,
         speed: 15 + (idx % 4) * 3.5,
         phase: Math.random() * 6,
+        workPhase: (idx * 0.23) % 1,
         carry: (rawPop > 0 && goingBack) ? (bundleMap[rz] || 'cargo') : null,
         flipX: false,
         jumpTimer: 0,
@@ -2898,14 +3686,14 @@
         v.routeZone = routes[i % routes.length];
         const resetPts = layout.roads[v.routeZone] || [[208, 118], [98, 66]];
         v.wpIdx = 1; v.dir = 1;
-        v.x = resetPts[0][0] + (Math.random() - 0.5) * 14;
-        v.y = resetPts[0][1] + (Math.random() - 0.5) * 10;
+        v.x = resetPts[0][0] + (Math.random() - 0.5) * 10;
+        v.y = resetPts[0][1] + (Math.random() - 0.5) * 8;
         v.carry = null;
       }
       const pts = layout.roads[v.routeZone] || [[208, 118], [98, 66]];
       const target = pts[Math.max(0, Math.min(pts.length - 1, v.wpIdx))];
-      const tx = target[0] + Math.sin(v.seed * 4) * 5;
-      const ty = target[1] + Math.cos(v.seed * 3) * 4;
+      const tx = target[0] + Math.sin(v.seed * 4) * 4;
+      const ty = target[1] + Math.cos(v.seed * 3) * 3;
       const dx = tx - v.x, dy = ty - v.y, d = Math.hypot(dx, dy);
       if (d <= 2.5) {
         v.wpIdx += v.dir;
@@ -2923,11 +3711,11 @@
         v.phase += dt * 8.2;
         v.dustTimer -= dt;
         if (v.dustTimer <= 0) {
-          v.dustTimer = 0.55 + Math.random() * 0.35;
-          if (loco === 'walk') {
-            fxParticles.push({ zone: 'overview', x: v.x, y: v.y + 6, vx: -dx / d * 3, vy: -3, grav: 0, color: '#cbd5e1', size: 1, shape: 'pixel', age: 0, life: 0.30 });
+          v.dustTimer = 0.58 + Math.random() * 0.38;
+          if (loco === 'walk' && v.carry) {
+            fxParticles.push({ zone: 'overview', x: v.x, y: v.y + 6, vx: -dx / d * 3, vy: -2.5, grav: 0, color: '#d6d3d1', size: 1, shape: 'pixel', age: 0, life: 0.28 });
           } else if (loco === 'swim') {
-            fxParticles.push({ zone: 'overview', x: v.x, y: v.y, vx: 0, vy: -10, grav: 0, color: '#bae6fd', size: 1, shape: 'bubble', age: 0, life: 0.52 });
+            fxParticles.push({ zone: 'overview', x: v.x, y: v.y, vx: 0, vy: -9, grav: 0, color: '#bae6fd', size: 1, shape: 'bubble', age: 0, life: 0.48 });
           }
         }
       }
@@ -2971,6 +3759,322 @@
     return list.slice(0, 7);
   }
 
+  // ---- 严格地形安全围栏（彻底杜绝河港踩水与奇观底座穿模！） ----
+  function clampZoneVillagerPoint(zoneId, era, isOcean, pxVal, pyVal, L, fallbackSeed) {
+    let x = Math.max(22, Math.min(WORLD_W - 22, pxVal));
+    let y = Math.max(38, Math.min(WORLD_H - 18, pyVal));
+
+    if (zoneId === 'river' && !isOcean) {
+      if (era === 1) {
+        // E1 河岸：严格限定在北/东干燥草地与芦苇岸线之上，严禁踏入河水！
+        x = Math.max(116, Math.min(362, x));
+        let maxDryY;
+        if (x < 190) maxDryY = 104;
+        else if (x < 242) maxDryY = 104 + (x - 190) * 1.38;
+        else maxDryY = 192;
+        y = Math.max(58, Math.min(maxDryY, y));
+      } else if (era === 2) {
+        // E2 河港：严格限定于干燥石砌码头多边形（y <= quayWaterEdge(x) - 12px 安全余量！）
+        x = Math.max(82, Math.min(306, x));
+        const minQuayY = Math.max(48, 120 - (x - 76) * 0.44, 48 + Math.max(0, (x - 234) * 0.36));
+        const maxQuayY = Math.min(156, 156 - (x - 132) * 0.455);
+        y = Math.max(minQuayY, Math.min(maxQuayY, y));
+      } else {
+        // E3 铁壁大港：严格限定于主东石砌码头广场或西南栈桥/北堡高台，绝不踩水！
+        if (x < 168 && y > 132) {
+          // 港口栈桥面
+          x = Math.max(122, Math.min(182, x));
+          y = Math.max(146, Math.min(172, y));
+        } else if (x < 158 && y < 96) {
+          // 铁壁高台
+          x = Math.max(66, Math.min(152, x));
+          y = Math.max(48, Math.min(76, y));
+        } else {
+          // 主东码头石坪
+          x = Math.max(182, Math.min(306, x));
+          const minQuayY = 74 + Math.max(0, (x - 246) * 0.42);
+          const maxQuayY = Math.min(142, 86 + (x - 172) * 0.45);
+          y = Math.max(minQuayY, Math.min(maxQuayY, y));
+        }
+      }
+      return [x, y];
+    }
+
+    if (zoneId === 'center' && L) {
+      // 避让中枢喷泉/火塘与三大奇观/主建筑底座，确保小人沿铺石环廊自然走动
+      const wz = L.workerZone || [110, 82, 304, 176];
+      x = Math.max(wz[0], Math.min(wz[2], x));
+      y = Math.max(wz[1], Math.min(wz[3], y));
+      if (L.centerPos) {
+        const avoidRx = era >= 2 ? 52 : 27;
+        const avoidRy = era >= 2 ? 36 : 22;
+        const dx = x - L.centerPos[0], dy = y - L.centerPos[1];
+        const ell = Math.hypot(dx / avoidRx, dy / avoidRy);
+        if (ell < 1.0) {
+          const ang = ell > 0.02 ? Math.atan2(dy / avoidRy, dx / avoidRx) : fallbackSeed;
+          x = L.centerPos[0] + Math.cos(ang) * (avoidRx + 3);
+          y = L.centerPos[1] + Math.sin(ang) * (avoidRy + 3);
+        }
+      }
+      const plinths = [L.wonderPos, L.stoneWonderPos, L.bronzeWonderPos, L.culturePos];
+      for (let p = 0; p < plinths.length; p++) {
+        const pt = plinths[p];
+        if (!pt) continue;
+        const dx = x - pt[0], dy = y - (pt[1] - 8);
+        const dist = Math.hypot(dx, dy);
+        if (dist < 22) {
+          const ang = dist > 0.5 ? Math.atan2(dy, dx) : (fallbackSeed + p);
+          x = pt[0] + Math.cos(ang) * 23;
+          y = (pt[1] - 8) + Math.sin(ang) * 23;
+        }
+      }
+      return [Math.max(wz[0], Math.min(wz[2], x)), Math.max(wz[1], Math.min(wz[3], y))];
+    }
+
+    return [x, y];
+  }
+
+  // ---- 六大子场景全时代真实工位与搬运路线表（直指实际农垄/矿壁/炉砧/树干/讲台/货箱！） ----
+  function getZoneWorkStations(zoneId, era, isOcean, state, L) {
+    if (zoneId === 'farm') {
+      const activeN = Math.max(1, getFarmActivePlots(state));
+      // 打破僵硬单排队列：农夫直接站在各农田垄沟旁面向作物耕作，1-2 名挑夫往返西北粮仓，1 名看护东侧水闸/水车！
+      const furrowSlots = [
+        { x: 147, y: 74,  workTarget: [176, 70],  mode: 'work' },
+        { x: 204, y: 70,  workTarget: [232, 68],  mode: 'work' },
+        { x: 258, y: 74,  workTarget: [286, 72],  mode: 'work' },
+        { x: 142, y: 162, workTarget: [112, 160], mode: 'work' },
+        { x: 226, y: 162, workTarget: [194, 160], mode: 'work' },
+        { x: 226, y: 152, workTarget: [262, 158], mode: 'work' }
+      ];
+      const stations = [
+        furrowSlots[0],
+        furrowSlots[Math.min(1, activeN - 1)],
+        // 挑夫：搬运谷束/巨藻捆往返作物与西北粮仓阶梯
+        { x: 124, y: 108, workTarget: [102, 82], mode: 'haul', haulFrom: [168, 114], haulTo: [104, 96], carry: 'grain' },
+        furrowSlots[Math.min(3, activeN - 1)],
+        // 东侧水闸/水车/潮汐轮机技工
+        { x: 324, y: 116, workTarget: [352, 114], mode: 'work' },
+        furrowSlots[Math.min(4, activeN - 1)]
+      ];
+      return stations;
+    }
+
+    if (zoneId === 'industry') {
+      if (era === 1) {
+        return [
+          { jobPref: 'lumberjack', x: 112, y: 94,  workTarget: [92, 86],   mode: 'work' },
+          { jobPref: 'lumberjack', x: 198, y: 90,  workTarget: [220, 84],  mode: 'work' },
+          { jobPref: 'smelter',    x: 292, y: 138, workTarget: [314, 130], mode: 'work' },
+          { jobPref: 'artisan',    x: 130, y: 152, workTarget: [152, 144], mode: 'work' },
+          { jobPref: 'artisan',    x: 236, y: 138, workTarget: [258, 130], mode: 'work' },
+          { jobPref: 'smelter',    x: 170, y: 158, workTarget: [152, 146], mode: 'haul', haulFrom: [118, 156], haulTo: [294, 140], carry: 'logs' },
+          { jobPref: 'lumberjack', x: 322, y: 96,  workTarget: [344, 88],  mode: 'work' }
+        ];
+      }
+      if (era === 2) {
+        if (isOcean) {
+          return [
+            { jobPref: 'smelter',    x: 196, y: 96,  workTarget: [222, 88],  mode: 'work' },
+            { jobPref: 'smelter',    x: 156, y: 124, workTarget: [132, 118], mode: 'work' },
+            { jobPref: 'artisan',    x: 286, y: 124, workTarget: [312, 120], mode: 'work' },
+            { jobPref: 'artisan',    x: 136, y: 182, workTarget: [112, 178], mode: 'work' },
+            { jobPref: 'lumberjack', x: 256, y: 178, workTarget: [234, 174], mode: 'work' },
+            { jobPref: 'smelter',    x: 204, y: 146, workTarget: [234, 176], mode: 'haul', haulFrom: [234, 172], haulTo: [142, 124], carry: 'ore' }
+          ];
+        }
+        return [
+          { jobPref: 'smelter',    x: 130, y: 134, workTarget: [104, 130], mode: 'work' },
+          { jobPref: 'smelter',    x: 182, y: 78,  workTarget: [208, 74],  mode: 'work' },
+          { jobPref: 'artisan',    x: 286, y: 134, workTarget: [312, 130], mode: 'work' },
+          { jobPref: 'artisan',    x: 188, y: 128, workTarget: [208, 124], mode: 'work' },
+          { jobPref: 'lumberjack', x: 130, y: 76,  workTarget: [104, 72],  mode: 'work' },
+          { jobPref: 'artisan',    x: 130, y: 198, workTarget: [104, 194], mode: 'work' },
+          { jobPref: 'smelter',    x: 234, y: 196, workTarget: [208, 194], mode: 'haul', haulFrom: [212, 192], haulTo: [128, 136], carry: 'ore' }
+        ];
+      }
+      // Era 3 Land & Ocean 钢铁工区：紧贴五大基座高炉/水泥/玻璃/锅炉/齿轮台劳作，绝不挤在过道中央！
+      if (isOcean) {
+        return [
+          { jobPref: 'smelter',    x: 184, y: 146, workTarget: [210, 144], mode: 'work' },
+          { jobPref: 'smelter',    x: 236, y: 146, workTarget: [210, 144], mode: 'work' },
+          { jobPref: 'artisan',    x: 136, y: 138, workTarget: [110, 136], mode: 'work' },
+          { jobPref: 'artisan',    x: 288, y: 138, workTarget: [314, 136], mode: 'work' },
+          { jobPref: 'smelter',    x: 168, y: 186, workTarget: [142, 184], mode: 'work' },
+          { jobPref: 'lumberjack', x: 270, y: 186, workTarget: [296, 184], mode: 'work' },
+          { jobPref: 'lumberjack', x: 88,  y: 92,  workTarget: [66, 86],   mode: 'work' }
+        ];
+      }
+      return [
+        { jobPref: 'smelter',    x: 186, y: 148, workTarget: [213, 144], mode: 'work' },
+        { jobPref: 'smelter',    x: 240, y: 148, workTarget: [213, 144], mode: 'work' },
+        { jobPref: 'artisan',    x: 140, y: 144, workTarget: [113, 140], mode: 'work' },
+        { jobPref: 'artisan',    x: 288, y: 144, workTarget: [315, 140], mode: 'work' },
+        { jobPref: 'smelter',    x: 170, y: 190, workTarget: [142, 186], mode: 'work' },
+        { jobPref: 'lumberjack', x: 258, y: 190, workTarget: [286, 186], mode: 'work' },
+        { jobPref: 'lumberjack', x: 92,  y: 98,  workTarget: [66, 94],   mode: 'work' }
+      ];
+    }
+
+    if (zoneId === 'quarry') {
+      if (era === 1) {
+        // 紧贴崖壁、矿脉、洞口与石堆采凿！
+        return [
+          { jobPref: 'quarry',     x: 78,  y: 126, workTarget: [76, 108],  mode: 'work' },
+          { jobPref: 'miner',      x: 204, y: 124, workTarget: [214, 104], mode: 'work' },
+          { jobPref: 'miner',      x: 246, y: 128, workTarget: [242, 108], mode: 'work' },
+          { jobPref: 'quarry',     x: 138, y: 164, workTarget: [116, 160], mode: 'work' },
+          { jobPref: 'coal_miner', x: 316, y: 130, workTarget: [336, 114], mode: 'work' },
+          { jobPref: 'soldier',    x: 280, y: 162, workTarget: [310, 164], mode: 'work' },
+          { jobPref: 'quarry',     x: 164, y: 154, workTarget: [116, 160], mode: 'haul', haulFrom: [204, 130], haulTo: [132, 164], carry: 'stone' }
+        ];
+      }
+      // Era 2 & Era 3 岩崖矿堡：矿工直面岩崖矿脉与竖井洞口，卫兵守卫高台堡垒（绝不踩碎石路！）
+      return [
+        { jobPref: 'miner',      x: 76,  y: 130, workTarget: [74, 110],  mode: 'work' },
+        { jobPref: 'miner',      x: 196, y: 128, workTarget: [212, 106], mode: 'work' },
+        { jobPref: 'coal_miner', x: 130, y: 174, workTarget: [100, 170], mode: 'work' },
+        { jobPref: 'quarry',     x: 236, y: 130, workTarget: [238, 110], mode: 'work' },
+        { jobPref: 'coal_miner', x: 312, y: 102, workTarget: [340, 94],  mode: 'work' },
+        { jobPref: 'soldier',    x: 274, y: 158, workTarget: [304, 158], mode: 'work' },
+        { jobPref: 'quarry',     x: 168, y: 166, workTarget: [192, 166], mode: 'haul', haulFrom: [196, 132], haulTo: [188, 168], carry: 'ore' }
+      ];
+    }
+
+    if (zoneId === 'river') {
+      if (era === 1) {
+        if (isOcean) {
+          return [
+            { jobPref: 'farmer',  x: 190, y: 112, workTarget: [152, 128], mode: 'work' },
+            { jobPref: 'farmer',  x: 242, y: 146, workTarget: [210, 156], mode: 'work' },
+            { jobPref: 'soldier', x: 136, y: 66,  workTarget: [164, 72],  mode: 'work' },
+            { jobPref: 'soldier', x: 282, y: 112, workTarget: [312, 120], mode: 'work' },
+            { jobPref: 'banker',  x: 318, y: 140, workTarget: [338, 134], mode: 'work' },
+            { jobPref: 'soldier', x: 332, y: 74,  workTarget: [358, 56],  mode: 'work' }
+          ];
+        }
+        // E1 陆地河岸：渔猎者沿草地河岸与芦苇滩面向河水/晾晒架，哨兵守望哨塔山坡！
+        return [
+          { jobPref: 'farmer',  x: 184, y: 100, workTarget: [156, 124], mode: 'work' },
+          { jobPref: 'farmer',  x: 236, y: 148, workTarget: [204, 158], mode: 'work' },
+          { jobPref: 'soldier', x: 138, y: 68,  workTarget: [166, 76],  mode: 'work' },
+          { jobPref: 'soldier', x: 266, y: 98,  workTarget: [294, 98],  mode: 'work' },
+          { jobPref: 'banker',  x: 310, y: 138, workTarget: [336, 134], mode: 'work' },
+          { jobPref: 'soldier', x: 334, y: 68,  workTarget: [360, 56],  mode: 'work' }
+        ];
+      }
+      if (era === 2) {
+        if (isOcean) {
+          return [
+            { jobPref: 'banker',  x: 204, y: 106, workTarget: [232, 102], mode: 'work' },
+            { jobPref: 'banker',  x: 158, y: 122, workTarget: [138, 124], mode: 'haul', haulFrom: [146, 124], haulTo: [222, 106], carry: 'cargo' },
+            { jobPref: 'soldier', x: 140, y: 108, workTarget: [176, 112], mode: 'work' },
+            { jobPref: 'soldier', x: 254, y: 92,  workTarget: [276, 86],  mode: 'work' },
+            { jobPref: 'farmer',  x: 184, y: 94,  workTarget: [210, 100], mode: 'work' },
+            { jobPref: 'soldier', x: 212, y: 122, workTarget: [238, 114], mode: 'work' }
+          ];
+        }
+        // E2 陆地河港：全部严格站立于干燥石砌码头面之上，搬运工沿码头斜轴往返搬箱！
+        return [
+          { jobPref: 'banker',  x: 212, y: 104, workTarget: [236, 102], mode: 'work' },
+          { jobPref: 'banker',  x: 174, y: 126, workTarget: [152, 140], mode: 'haul', haulFrom: [154, 132], haulTo: [228, 100], carry: 'cargo' },
+          { jobPref: 'soldier', x: 148, y: 112, workTarget: [178, 122], mode: 'work' },
+          { jobPref: 'soldier', x: 266, y: 78,  workTarget: [294, 80],  mode: 'work' },
+          { jobPref: 'farmer',  x: 122, y: 142, workTarget: [148, 144], mode: 'work' },
+          { jobPref: 'farmer',  x: 202, y: 84,  workTarget: [178, 82],  mode: 'work' },
+          { jobPref: 'soldier', x: 238, y: 74,  workTarget: [262, 82],  mode: 'work' }
+        ];
+      }
+      // Era 3 铁壁大港：干燥东石坪搬运钢箱 + 堡垒卫兵守岗（零踩水！）
+      if (isOcean) {
+        return [
+          { jobPref: 'soldier', x: 138, y: 72,  workTarget: [164, 78],  mode: 'work' },
+          { jobPref: 'banker',  x: 252, y: 104, workTarget: [284, 92],  mode: 'work' },
+          { jobPref: 'banker',  x: 214, y: 122, workTarget: [130, 144], mode: 'haul', haulFrom: [274, 102], haulTo: [188, 134], carry: 'steel' },
+          { jobPref: 'soldier', x: 274, y: 136, workTarget: [306, 148], mode: 'work' },
+          { jobPref: 'farmer',  x: 162, y: 142, workTarget: [132, 144], mode: 'work' },
+          { jobPref: 'soldier', x: 234, y: 132, workTarget: [264, 136], mode: 'work' }
+        ];
+      }
+      return [
+        { jobPref: 'soldier', x: 138, y: 66,  workTarget: [164, 72],  mode: 'work' },
+        { jobPref: 'banker',  x: 244, y: 112, workTarget: [224, 106], mode: 'work' },
+        { jobPref: 'banker',  x: 216, y: 92,  workTarget: [256, 86],  mode: 'haul', haulFrom: [222, 98], haulTo: [276, 122], carry: 'steel' },
+        { jobPref: 'soldier', x: 288, y: 116, workTarget: [314, 126], mode: 'work' },
+        { jobPref: 'farmer',  x: 152, y: 158, workTarget: [138, 160], mode: 'work' },
+        { jobPref: 'soldier', x: 204, y: 86,  workTarget: [232, 96],  mode: 'work' },
+        { jobPref: 'farmer',  x: 284, y: 130, workTarget: [268, 126], mode: 'work' }
+      ];
+    }
+
+    if (zoneId === 'academy') {
+      if (isOcean) {
+        return [
+          { jobPref: 'scholar', x: 146, y: 108, workTarget: [114, 104], mode: 'work' },
+          { jobPref: 'scholar', x: 272, y: 104, workTarget: [304, 100], mode: 'work' },
+          { jobPref: 'scholar', x: 150, y: 170, workTarget: [118, 172], mode: 'work' },
+          { jobPref: 'scholar', x: 208, y: 114, workTarget: [208, 130], mode: 'work' },
+          { jobPref: 'artisan', x: 268, y: 172, workTarget: [298, 174], mode: 'work' }
+        ];
+      }
+      return [
+        { jobPref: 'scholar', x: 180, y: 78,  workTarget: [208, 60],  mode: 'work' },
+        { jobPref: 'scholar', x: 304, y: 80,  workTarget: [336, 66],  mode: 'work' },
+        { jobPref: 'scholar', x: 118, y: 132, workTarget: [86, 130],  mode: 'work' },
+        { jobPref: 'scholar', x: 236, y: 124, workTarget: [208, 122], mode: 'work' },
+        { jobPref: 'artisan', x: 302, y: 136, workTarget: [333, 134], mode: 'work' }
+      ];
+    }
+
+    // center：沿中枢铺石环廊分配自然工位（远离奇观与喷泉底座）
+    if (era === 1) {
+      return [
+        { jobPref: 'artisan', x: 104, y: 168, workTarget: [80, 170],  mode: 'work' },
+        { jobPref: 'scholar', x: 306, y: 66,  workTarget: [334, 56],  mode: 'work' },
+        { jobPref: 'banker',  x: 168, y: 174, workTarget: [146, 182], mode: 'work' },
+        { jobPref: 'soldier', x: 320, y: 174, workTarget: [348, 182], mode: 'work' },
+        { jobPref: 'farmer',  x: 176, y: 126, workTarget: [208, 114], mode: 'haul', haulFrom: [164, 136], haulTo: [248, 136], carry: 'grain' },
+        { jobPref: 'farmer',  x: 248, y: 124, workTarget: [208, 114], mode: 'work' }
+      ];
+    }
+    return [
+      { jobPref: 'banker',  x: 122, y: 124, workTarget: [92, 124],  mode: 'work' },
+      { jobPref: 'banker',  x: 294, y: 132, workTarget: [324, 134], mode: 'work' },
+      { jobPref: 'scholar', x: 296, y: 92,  workTarget: [336, 72],  mode: 'work' },
+      { jobPref: 'scholar', x: 162, y: 158, workTarget: [208, 120], mode: 'work' },
+      { jobPref: 'artisan', x: 126, y: 146, workTarget: [94, 128],  mode: 'work' },
+      { jobPref: 'soldier', x: 288, y: 168, workTarget: [328, 182], mode: 'work' },
+      { jobPref: 'farmer',  x: 256, y: 156, workTarget: [208, 120], mode: 'haul', haulFrom: [148, 152], haulTo: [268, 152], carry: 'cargo' }
+    ];
+  }
+
+  function assignStationsToRoster(roster, stations) {
+    const used = new Set();
+    const out = new Array(roster.length);
+    // 第一轮：优先匹配职业一致的工位
+    for (let i = 0; i < roster.length; i++) {
+      const job = roster[i].job;
+      for (let s = 0; s < stations.length; s++) {
+        if (used.has(s)) continue;
+        if (stations[s].jobPref === job) {
+          used.add(s);
+          out[i] = stations[s];
+          break;
+        }
+      }
+    }
+    // 第二轮：按顺序分配剩余工位
+    let cursor = 0;
+    for (let i = 0; i < roster.length; i++) {
+      if (out[i]) continue;
+      while (cursor < stations.length && used.has(cursor)) cursor++;
+      const pick = cursor < stations.length ? stations[cursor] : stations[i % stations.length];
+      used.add(cursor);
+      out[i] = pick;
+    }
+    return out;
+  }
+
   function updateSubVillagers(zoneId, dt, t, state, viewData) {
     const arr = subVillagers[zoneId];
     if (!arr) return;
@@ -2978,47 +4082,47 @@
     const isOcean = !!profile.isAquatic;
     const era = getEra(state, viewData);
     const L = getSubLayout(zoneId, era, isOcean);
-    const wz = L.workerZone || [110, 96, 300, 174];
     const roster = desiredZoneRoster(zoneId, state);
     const loco = getSpeciesLocomotion(viewData && viewData.species, profile);
+    const stations = getZoneWorkStations(zoneId, era, isOcean, state, L);
+    const assigned = assignStationsToRoster(roster, stations);
+    const layoutSig = `${zoneId}|${era}|${isOcean ? 'o' : 'l'}`;
 
-    const avoidRx = (zoneId === 'center' && L.centerPos) ? (era >= 2 ? 52 : 26) : 0;
-    const avoidRy = (zoneId === 'center' && L.centerPos) ? (era >= 2 ? 35 : 22) : 0;
-    const clampOutsideCenter = (pxVal, pyVal, fallbackAng) => {
-      if (!avoidRx || !L.centerPos) return [pxVal, pyVal];
-      const cx = L.centerPos[0], cy = L.centerPos[1];
-      const dx = pxVal - cx, dy = pyVal - cy;
-      const nx = dx / avoidRx, ny = dy / avoidRy;
-      const ellDist = Math.hypot(nx, ny);
-      if (ellDist >= 1.0) return [pxVal, pyVal];
-      const ang = ellDist > 0.02 ? Math.atan2(ny, nx) : fallbackAng;
-      return [
-        Math.max(wz[0], Math.min(wz[2], cx + Math.cos(ang) * (avoidRx + 2))),
-        Math.max(wz[1], Math.min(wz[3], cy + Math.sin(ang) * (avoidRy + 2)))
-      ];
-    };
+    const initWorkPhases = [0.46, 0.22, 0.53, 0.74, 0.38, 0.62, 0.14];
 
     while (arr.length < roster.length) {
       const idx = arr.length;
       const spec = roster[idx];
-      const rawX = wz[0] + ((idx * 47 + 22) % Math.max(24, wz[2] - wz[0]));
-      const rawY = wz[1] + ((idx * 31 + 14) % Math.max(20, wz[3] - wz[1]));
-      const [sx, sy] = clampOutsideCenter(rawX, rawY, idx * 1.15 + 0.4);
+      const st = assigned[idx] || { x: 208, y: 120, workTarget: [208, 108], mode: 'work' };
+      const [sx, sy] = clampZoneVillagerPoint(zoneId, era, isOcean, st.x, st.y, L, idx * 1.15 + 0.4);
+      const isHauler = st.mode === 'haul' && loco !== 'sessile';
+      const wPh = initWorkPhases[idx % initWorkPhases.length];
       arr.push({
         id: villagerIdSeq++,
         job: spec.job,
+        layoutSig,
         x: sx, y: sy,
-        tx: sx, ty: sy,
-        speed: 19 + (idx % 3) * 3.5,
-        phase: Math.random() * 6,
-        workPhase: Math.random() * 6,
-        state: 'work',
-        stateTimer: 1.5 + Math.random() * 2.5,
-        flipX: idx % 2 === 1,
-        carry: null,
+        tx: isHauler ? st.haulTo[0] : sx,
+        ty: isHauler ? st.haulTo[1] : sy,
+        homeX: sx, homeY: sy,
+        workTarget: st.workTarget ? st.workTarget.slice() : [sx + 18, sy],
+        mode: isHauler ? 'haul' : 'work',
+        haulFrom: st.haulFrom ? st.haulFrom.slice() : null,
+        haulTo: st.haulTo ? st.haulTo.slice() : null,
+        haulLeg: 0,
+        haulCarryKind: st.carry || 'cargo',
+        speed: isHauler ? (18 + (idx % 3) * 2.5) : (20 + (idx % 3) * 3.0),
+        phase: idx * 1.3,
+        workPhase: wPh,
+        prevWorkU: wPh,
+        state: isHauler ? 'move' : 'work',
+        stateTimer: 4.5 + (idx % 3) * 1.6,
+        flipX: st.workTarget ? (st.workTarget[0] < sx) : (idx % 2 === 1),
+        carry: isHauler ? (st.carry || 'cargo') : null,
         jumpTimer: 0,
         inspireCd: 0,
-        chatTimer: Math.random() < 0.35 ? 2.4 : 0,
+        chatTimer: 0,
+        dustTimer: 0.25 + (idx % 3) * 0.18,
         seed: idx * 1.63 + 0.7
       });
     }
@@ -3026,49 +4130,140 @@
 
     for (let i = 0; i < arr.length; i++) {
       const v = arr[i];
+      const st = assigned[i] || { x: 208, y: 120, workTarget: [208, 108], mode: 'work' };
       v.job = roster[i].job;
+
+      // 当时代演进或陆海切换时，立即重绑定到当前布局的精准工位，避免停留在旧坐标或水中！
+      if (v.layoutSig !== layoutSig) {
+        const [nx, ny] = clampZoneVillagerPoint(zoneId, era, isOcean, st.x, st.y, L, v.seed);
+        const isHauler = st.mode === 'haul' && loco !== 'sessile';
+        v.layoutSig = layoutSig;
+        v.x = nx; v.y = ny;
+        v.homeX = nx; v.homeY = ny;
+        v.workTarget = st.workTarget ? st.workTarget.slice() : [nx + 18, ny];
+        v.mode = isHauler ? 'haul' : 'work';
+        v.haulFrom = st.haulFrom ? st.haulFrom.slice() : null;
+        v.haulTo = st.haulTo ? st.haulTo.slice() : null;
+        v.haulLeg = 0;
+        v.haulCarryKind = st.carry || 'cargo';
+        v.tx = isHauler && v.haulTo ? v.haulTo[0] : nx;
+        v.ty = isHauler && v.haulTo ? v.haulTo[1] : ny;
+        v.state = isHauler ? 'move' : 'work';
+        v.carry = isHauler ? v.haulCarryKind : null;
+        v.flipX = v.workTarget[0] < v.x;
+      } else {
+        v.workTarget = st.workTarget ? st.workTarget.slice() : v.workTarget;
+      }
+
       if (v.jumpTimer > 0) v.jumpTimer = Math.max(0, v.jumpTimer - dt);
       if (v.inspireCd > 0) v.inspireCd = Math.max(0, v.inspireCd - dt);
       if (v.chatTimer > 0) v.chatTimer = Math.max(0, v.chatTimer - dt);
-      else if (Math.random() < dt * 0.14) v.chatTimer = 2.6 + Math.random() * 1.4;
+      else if (Math.random() < dt * 0.045) v.chatTimer = 2.0 + Math.random() * 1.0;
 
+      const cycSpd = getJobCycleSpeed(v.job);
       if (loco === 'sessile') {
-        v.workPhase += dt * 4.2;
-        if (avoidRx) {
-          const [cx2, cy2] = clampOutsideCenter(v.x, v.y, v.seed);
-          v.x = cx2; v.y = cy2;
+        const prevU = ((v.workPhase % 1) + 1) % 1;
+        v.workPhase += dt * cycSpd;
+        const curU = ((v.workPhase % 1) + 1) % 1;
+        v.flipX = v.workTarget ? (v.workTarget[0] < v.x) : v.flipX;
+        const [cx2, cy2] = clampZoneVillagerPoint(zoneId, era, isOcean, v.homeX, v.homeY, L, v.seed);
+        v.x = cx2; v.y = cy2;
+        if (prevU < 0.54 && curU >= 0.54) {
+          const tip = getToolContactTip(v.x, v.y, v.job, v.flipX);
+          emitWorkImpactParticles(zoneId, v.job, tip.tipX, tip.tipY, v.flipX ? -1 : 1, isOcean, era);
         }
         continue;
       }
 
+      // 搬运工循环模式：在起点与终点之间往返搬运清晰像素货包
+      if (v.mode === 'haul' && v.haulFrom && v.haulTo) {
+        const tgt = v.haulLeg === 0 ? v.haulTo : v.haulFrom;
+        const [clTx, clTy] = clampZoneVillagerPoint(zoneId, era, isOcean, tgt[0], tgt[1], L, v.seed);
+        v.tx = clTx; v.ty = clTy;
+        const dx = v.tx - v.x, dy = v.ty - v.y, d = Math.hypot(dx, dy);
+        if (d <= 2.5) {
+          v.haulLeg = v.haulLeg === 0 ? 1 : 0;
+          v.carry = v.haulLeg === 0 ? v.haulCarryKind : null;
+        } else {
+          v.state = 'move';
+          v.x += (dx / d) * v.speed * dt;
+          v.y += (dy / d) * v.speed * dt;
+          v.flipX = dx < 0;
+          v.phase += dt * 8.6;
+          v.dustTimer -= dt;
+          if (v.dustTimer <= 0) {
+            v.dustTimer = 0.42 + Math.random() * 0.25;
+            if (loco === 'walk') {
+              workParticles.push({
+                zone: zoneId, x: v.x, y: v.y + 9, vx: -dx / d * 4, vy: -3, grav: 12,
+                color: '#d6d3d1', outline: '#1e293b', size: 1, shape: 'pixel', floorY: v.y + 11, age: 0, life: 0.28
+              });
+            } else if (loco === 'swim') {
+              workParticles.push({
+                zone: zoneId, x: v.x, y: v.y + 2, vx: -dx / d * 3, vy: -10, grav: -4,
+                color: '#bae6fd', shape: 'bubble', floorY: 0, age: 0, life: 0.48
+              });
+            }
+          }
+        }
+        const [fx, fy] = clampZoneVillagerPoint(zoneId, era, isOcean, v.x, v.y, L, v.seed);
+        v.x = fx; v.y = fy;
+        continue;
+      }
+
+      // 固定工位精耕细作模式（大部分时间面向工位挥动工具 + 偶尔在工位小范围微移调位）
       v.stateTimer -= dt;
       if (v.state === 'move') {
         const dx = v.tx - v.x, dy = v.ty - v.y, d = Math.hypot(dx, dy);
-        if (d <= 2.5 || v.stateTimer <= 0) {
+        if (d <= 2.0 || v.stateTimer <= 0) {
           v.state = 'work';
-          v.stateTimer = 2.4 + Math.random() * 2.8;
+          v.stateTimer = 4.6 + Math.random() * 3.2;
+          if (v.workTarget) v.flipX = v.workTarget[0] < v.x;
         } else {
           v.x += (dx / d) * v.speed * dt;
           v.y += (dy / d) * v.speed * dt;
           v.flipX = dx < 0;
-          v.phase += dt * 8.5;
+          v.phase += dt * 8.2;
+          if (loco === 'swim') {
+            v.dustTimer -= dt;
+            if (v.dustTimer <= 0) {
+              v.dustTimer = 0.55;
+              workParticles.push({
+                zone: zoneId, x: v.x, y: v.y + 2, vx: 0, vy: -9, grav: -4,
+                color: '#bae6fd', shape: 'bubble', floorY: 0, age: 0, life: 0.45
+              });
+            }
+          }
         }
       } else {
-        v.workPhase += dt * 6.8;
+        // 严格面向实际工位目标！
+        if (v.workTarget) v.flipX = v.workTarget[0] < v.x;
+        const prevU = ((v.workPhase % 1) + 1) % 1;
+        v.workPhase += dt * cycSpd;
+        const curU = ((v.workPhase % 1) + 1) % 1;
+        v.prevWorkU = prevU;
+
+        // 边沿触发每周期仅发射一次精准撞击粒子！
+        const triggerThreshold = (v.job === 'scholar' || v.job === 'banker') ? 0.50 : 0.54;
+        if (v.job !== 'soldier' && prevU < triggerThreshold && curU >= triggerThreshold) {
+          const tip = getToolContactTip(v.x, v.y, v.job, v.flipX);
+          emitWorkImpactParticles(zoneId, v.job, tip.tipX, tip.tipY, v.flipX ? -1 : 1, isOcean, era);
+        }
+
         if (v.stateTimer <= 0) {
+          // 仅在工位周边极小范围 ±6px 调整站姿，绝不脱离工位乱跑！
           v.state = 'move';
-          v.stateTimer = 3.5 + Math.random() * 2.0;
-          const rawTx = wz[0] + Math.random() * Math.max(20, wz[2] - wz[0]);
-          const rawTy = wz[1] + Math.random() * Math.max(16, wz[3] - wz[1]);
-          const [ntx, nty] = clampOutsideCenter(rawTx, rawTy, v.seed + t);
+          v.stateTimer = 1.4 + Math.random() * 0.8;
+          const jx = v.homeX + (Math.random() - 0.5) * 10;
+          const jy = v.homeY + (Math.random() - 0.5) * 6;
+          const [ntx, nty] = clampZoneVillagerPoint(zoneId, era, isOcean, jx, jy, L, v.seed + t);
           v.tx = ntx;
           v.ty = nty;
         }
       }
-      if (avoidRx) {
-        const [cx2, cy2] = clampOutsideCenter(v.x, v.y, v.seed);
-        v.x = cx2; v.y = cy2;
-      }
+
+      const [fx, fy] = clampZoneVillagerPoint(zoneId, era, isOcean, v.x, v.y, L, v.seed);
+      v.x = fx; v.y = fy;
     }
   }
 
@@ -3221,6 +4416,12 @@
     const techs = (state && state.techs) || {};
     const showBadges = !(viewData && viewData.badgesVisible === false);
 
+    // 总览农田/潮汐藻园作物层（位于建筑与小人之下，彻底告别空泥/空沙地块！）
+    const activeOvPlots = Math.max(b.farm || 0, getFarmActivePlots(state));
+    if (isZoneOpen('farm', state) && activeOvPlots >= 1) {
+      drawOverviewFarmCrops(ctx, era, isOcean, activeOvPlots, t, viewData);
+    }
+
     const drawables = [];
     let seq = 0;
     const pushD = (ySort, fn) => drawables.push({ ySort, seq: seq++, fn });
@@ -3244,28 +4445,29 @@
       pushD(zC.bronzeWonderPos[1], () => drawEraWonder(ctx, 2, zC.bronzeWonderPos[0], zC.bronzeWonderPos[1], 4, t, isOcean, sw, { isOverview: true, isAncestral: true, scale: 0.28 }));
     }
 
-    // 住房（housing + mansion 原地升级精灵）
+    // 住房（housing + mansion 原地升级精灵，舒朗错落布局）
     const totalH = Math.min(zC.hutSlots.length, (b.housing || 0) + (b.mansion || 0));
     const mansionSlots = Math.min(totalH, Math.min(2, b.mansion || 0));
+    const houseScale = era === 1 ? 0.48 : (era === 2 ? 0.38 : 0.42);
     for (let i = 0; i < totalH; i++) {
       const slot = zC.hutSlots[i];
       const bldId = i < mansionSlots ? 'mansion' : 'housing';
-      pushD(slot[1], () => drawUnifiedHousing(ctx, slot[0], slot[1], bldId, state, profile, sw, t, era === 1 ? 0.56 : 0.44));
+      pushD(slot[1], () => drawUnifiedHousing(ctx, slot[0], slot[1], bldId, state, profile, sw, t, houseScale));
     }
 
     if (era === 1) {
-      if ((b.library || 0) > 0 && zC.libraryPos) pushD(zC.libraryPos[1], () => drawBuildingSprite(ctx, getUpgradedSpriteKey('library', state, profile), zC.libraryPos[0], zC.libraryPos[1], 0.52, { isOcean }));
-      if ((b.culture || 0) > 0 && zC.culturePos) pushD(zC.culturePos[1], () => drawBuildingSprite(ctx, getUpgradedSpriteKey('culture', state, profile), zC.culturePos[0], zC.culturePos[1], 0.52, { isOcean }));
-      if ((b.workshop || 0) > 0 && zC.workshopPos) pushD(zC.workshopPos[1], () => drawBuildingSprite(ctx, getUpgradedSpriteKey('workshop', state, profile), zC.workshopPos[0], zC.workshopPos[1], 0.52, { isOcean }));
-      if ((b.smelter || 0) > 0 && zC.smelterPos) pushD(zC.smelterPos[1], () => drawUnifiedSmelter(ctx, zC.smelterPos[0], zC.smelterPos[1], state, profile, sw, t, 0.50));
-      if ((b.market || 0) > 0 && zC.marketPos) pushD(zC.marketPos[1], () => drawBuildingSprite(ctx, getUpgradedSpriteKey('market', state, profile), zC.marketPos[0], zC.marketPos[1], 0.50, { isOcean }));
-      if ((b.shed || 0) > 0 && zC.shedPos) pushD(zC.shedPos[1], () => drawBuildingSprite(ctx, getUpgradedSpriteKey('shed', state, profile), zC.shedPos[0], zC.shedPos[1], 0.48, { isOcean }));
+      if ((b.library || 0) > 0 && zC.libraryPos) pushD(zC.libraryPos[1], () => drawBuildingSprite(ctx, getUpgradedSpriteKey('library', state, profile), zC.libraryPos[0], zC.libraryPos[1], 0.46, { isOcean }));
+      if ((b.culture || 0) > 0 && zC.culturePos) pushD(zC.culturePos[1], () => drawBuildingSprite(ctx, getUpgradedSpriteKey('culture', state, profile), zC.culturePos[0], zC.culturePos[1], 0.46, { isOcean }));
+      if ((b.workshop || 0) > 0 && zC.workshopPos) pushD(zC.workshopPos[1], () => drawBuildingSprite(ctx, getUpgradedSpriteKey('workshop', state, profile), zC.workshopPos[0], zC.workshopPos[1], 0.46, { isOcean }));
+      if ((b.smelter || 0) > 0 && zC.smelterPos) pushD(zC.smelterPos[1], () => drawUnifiedSmelter(ctx, zC.smelterPos[0], zC.smelterPos[1], state, profile, sw, t, 0.46));
+      if ((b.market || 0) > 0 && zC.marketPos) pushD(zC.marketPos[1], () => drawBuildingSprite(ctx, getUpgradedSpriteKey('market', state, profile), zC.marketPos[0], zC.marketPos[1], 0.46, { isOcean }));
+      if ((b.shed || 0) > 0 && zC.shedPos) pushD(zC.shedPos[1], () => drawBuildingSprite(ctx, getUpgradedSpriteKey('shed', state, profile), zC.shedPos[0], zC.shedPos[1], 0.44, { isOcean }));
     } else if (era === 2) {
-      if ((b.library || 0) > 0 && zC.libraryPos) pushD(zC.libraryPos[1], () => drawBuildingSprite(ctx, getUpgradedSpriteKey('library', state, profile), zC.libraryPos[0], zC.libraryPos[1], 0.42, { isOcean }));
-      if ((b.sun_temple || 0) > 0 && zC.templePos) pushD(zC.templePos[1], () => drawBuildingSprite(ctx, getUpgradedSpriteKey('sun_temple', state, profile), zC.templePos[0], zC.templePos[1], 0.42, { isOcean }));
-      if ((b.treasury_bank || 0) > 0 && zC.bankPos) pushD(zC.bankPos[1], () => drawBuildingSprite(ctx, getUpgradedSpriteKey('treasury_bank', state, profile), zC.bankPos[0], zC.bankPos[1], 0.42, { isOcean }));
-      if ((b.market || 0) > 0 && zC.marketPos) pushD(zC.marketPos[1], () => drawBuildingSprite(ctx, getUpgradedSpriteKey('market', state, profile), zC.marketPos[0], zC.marketPos[1], 0.42, { isOcean }));
-      if ((b.culture || 0) > 0 && zC.culturePos) pushD(zC.culturePos[1], () => drawBuildingSprite(ctx, getUpgradedSpriteKey('culture', state, profile), zC.culturePos[0], zC.culturePos[1], 0.40, { isOcean }));
+      if ((b.library || 0) > 0 && zC.libraryPos) pushD(zC.libraryPos[1], () => drawBuildingSprite(ctx, getUpgradedSpriteKey('library', state, profile), zC.libraryPos[0], zC.libraryPos[1], 0.39, { isOcean }));
+      if ((b.sun_temple || 0) > 0 && zC.templePos) pushD(zC.templePos[1], () => drawBuildingSprite(ctx, getUpgradedSpriteKey('sun_temple', state, profile), zC.templePos[0], zC.templePos[1], 0.40, { isOcean }));
+      if ((b.treasury_bank || 0) > 0 && zC.bankPos) pushD(zC.bankPos[1], () => drawBuildingSprite(ctx, getUpgradedSpriteKey('treasury_bank', state, profile), zC.bankPos[0], zC.bankPos[1], 0.39, { isOcean }));
+      if ((b.market || 0) > 0 && zC.marketPos) pushD(zC.marketPos[1], () => drawBuildingSprite(ctx, getUpgradedSpriteKey('market', state, profile), zC.marketPos[0], zC.marketPos[1], 0.39, { isOcean }));
+      if ((b.culture || 0) > 0 && zC.culturePos) pushD(zC.culturePos[1], () => drawBuildingSprite(ctx, getUpgradedSpriteKey('culture', state, profile), zC.culturePos[0], zC.culturePos[1], 0.38, { isOcean }));
     } else {
       if ((b.treasury_bank || 0) > 0 && zC.bankPos) pushD(zC.bankPos[1], () => drawBuildingSprite(ctx, getUpgradedSpriteKey('treasury_bank', state, profile), zC.bankPos[0], zC.bankPos[1], 0.40, { isOcean }));
       if ((b.steam_boiler || 0) > 0 && zC.boilerPos) pushD(zC.boilerPos[1], () => drawSteamBoilerSprite(ctx, zC.boilerPos[0], zC.boilerPos[1], t, isOcean, sw, (viewData && viewData.activeBoilers) > 0, 0.40));
@@ -3273,25 +4475,26 @@
       if ((b.culture || 0) > 0 && zC.culturePos) pushD(zC.culturePos[1], () => drawBuildingSprite(ctx, getUpgradedSpriteKey('culture', state, profile), zC.culturePos[0], zC.culturePos[1], 0.40, { isOcean }));
     }
 
-    // B. 工区（NW）
+    // B. 工区（NW 围墙工庭）
     const zI = L.zones.industry;
     if (era === 1) {
       const lc = Math.min(3, b.lumber_camp || 0);
       for (let i = 0; i < lc; i++) {
         const s = zI.lumberSlots[i];
-        pushD(s[1], () => drawBuildingSprite(ctx, getUpgradedSpriteKey('lumber_camp', state, profile), s[0], s[1], 0.48, { isOcean }));
+        pushD(s[1], () => drawBuildingSprite(ctx, getUpgradedSpriteKey('lumber_camp', state, profile), s[0], s[1], 0.46, { isOcean }));
       }
-      if ((b.weaver || 0) > 0 && zI.weaverPos) pushD(zI.weaverPos[1], () => drawBuildingSprite(ctx, getUpgradedSpriteKey('weaver', state, profile), zI.weaverPos[0], zI.weaverPos[1], 0.46, { isOcean }));
+      if ((b.weaver || 0) > 0 && zI.weaverPos) pushD(zI.weaverPos[1], () => drawBuildingSprite(ctx, getUpgradedSpriteKey('weaver', state, profile), zI.weaverPos[0], zI.weaverPos[1], 0.44, { isOcean }));
     } else if (era === 2) {
-      if ((b.smelter || 0) > 0) pushD(zI.smelterPos[1], () => drawUnifiedSmelter(ctx, zI.smelterPos[0], zI.smelterPos[1], state, profile, sw, t, 0.46));
-      if ((b.workshop || 0) > 0) pushD(zI.workshopPos[1], () => drawBuildingSprite(ctx, getUpgradedSpriteKey('workshop', state, profile), zI.workshopPos[0], zI.workshopPos[1], 0.44, { isOcean }));
-      if ((b.weaver || 0) > 0) pushD(zI.weaverPos[1], () => drawBuildingSprite(ctx, getUpgradedSpriteKey('weaver', state, profile), zI.weaverPos[0], zI.weaverPos[1], 0.42, { isOcean }));
-      if ((b.smelter || 0) > 0) pushD(zI.ingotsPos[1], () => drawBuildingSprite(ctx, 'bld_b_prop_ingots', zI.ingotsPos[0], zI.ingotsPos[1], 0.48, { isOcean }));
+      if ((b.smelter || 0) > 0) pushD(zI.smelterPos[1], () => drawUnifiedSmelter(ctx, zI.smelterPos[0], zI.smelterPos[1], state, profile, sw, t, 0.45));
+      if ((b.workshop || 0) > 0) pushD(zI.workshopPos[1], () => drawBuildingSprite(ctx, getUpgradedSpriteKey('workshop', state, profile), zI.workshopPos[0], zI.workshopPos[1], 0.42, { isOcean }));
+      if ((b.weaver || 0) > 0) pushD(zI.weaverPos[1], () => drawBuildingSprite(ctx, getUpgradedSpriteKey('weaver', state, profile), zI.weaverPos[0], zI.weaverPos[1], 0.40, { isOcean }));
+      if ((b.smelter || 0) > 0) pushD(zI.ingotsPos[1], () => drawBuildingSprite(ctx, 'bld_b_prop_ingots', zI.ingotsPos[0], zI.ingotsPos[1], 0.44, { isOcean }));
     } else {
-      if ((b.smelter || 0) > 0) pushD(zI.smelterPos[1], () => drawUnifiedSmelter(ctx, zI.smelterPos[0], zI.smelterPos[1], state, profile, sw, t, 0.46));
+      if ((b.smelter || 0) > 0) pushD(zI.smelterPos[1], () => drawUnifiedSmelter(ctx, zI.smelterPos[0], zI.smelterPos[1], state, profile, sw, t, 0.48));
       if ((b.workshop || 0) > 0) pushD(zI.workshopPos[1], () => drawBuildingSprite(ctx, getUpgradedSpriteKey('workshop', state, profile), zI.workshopPos[0], zI.workshopPos[1], 0.44, { isOcean }));
       if ((b.glass_foundry || 0) > 0) pushD(zI.glassPos[1], () => drawBuildingSprite(ctx, getUpgradedSpriteKey('glass_foundry', state, profile), zI.glassPos[0], zI.glassPos[1], 0.44, { isOcean }));
-      if ((b.steam_boiler || 0) > 0) pushD(zI.boilerPos[1], () => drawSteamBoilerSprite(ctx, zI.boilerPos[0], zI.boilerPos[1], t, isOcean, sw, (viewData && viewData.activeBoilers) > 0, 0.40));
+      else if ((b.workshop || 0) > 0) pushD(zI.glassPos[1], () => drawBuildingSprite(ctx, 'bld_i_prop_gears', zI.glassPos[0], zI.glassPos[1], 0.44, { isOcean }));
+      if ((b.steam_boiler || 0) > 0) pushD(zI.boilerPos[1], () => drawSteamBoilerSprite(ctx, zI.boilerPos[0], zI.boilerPos[1], t, isOcean, sw, (viewData && viewData.activeBoilers) > 0, 0.42));
       if ((b.smelter || 0) > 0) pushD(zI.steelPos[1], () => drawBuildingSprite(ctx, 'bld_i_prop_steel', zI.steelPos[0], zI.steelPos[1], 0.46, { isOcean }));
     }
 
@@ -3330,7 +4533,7 @@
         for (let i = 0; i < zQ.oreGlints.length; i++) {
           if (Math.sin(t * 4.2 + i * 1.9) > 0.45) {
             const g = zQ.oreGlints[i];
-            px(ctx, g[0], g[1], era >= 3 ? '#fb923c' : (isOcean ? '#5eead4' : '#fde047'), 2, 2);
+            px(ctx, g[0], g[1], era >= 3 ? (isOcean ? '#67e8f9' : '#fb923c') : (isOcean ? '#5eead4' : '#fde047'), 2, 2);
           }
         }
       }
@@ -3340,7 +4543,7 @@
     const zR = L.zones.river;
     if (isZoneOpen('river', state)) {
       if ((b.fortress || 0) > 0 && zR.fortressPos) {
-        pushD(zR.fortressPos[1], () => drawUnifiedFortress(ctx, zR.fortressPos[0], zR.fortressPos[1], state, profile, sw, t, 0.48));
+        pushD(zR.fortressPos[1], () => drawUnifiedFortress(ctx, zR.fortressPos[0], zR.fortressPos[1], state, profile, sw, t, 0.46));
       }
       if (era >= 2 && (b.harbor_wharf || 0) > 0 && zR.wharfPos) {
         pushD(zR.wharfPos[1], () => drawUnifiedWharf(ctx, zR.wharfPos[0], zR.wharfPos[1], state, profile, sw, t, 0.46));
@@ -3354,13 +4557,23 @@
       }
     }
 
-    // F. 第 6 区：帝国学院 / 深海博物院（Era 3 NE 露台）
+    // F. 第 6 区：帝国学院 / 深海博物院（Era 3 NE 露台居中大气排布！）
     const zA = L.zones.academy;
     if (era >= 3 && zA && !zA.hidden && isZoneOpen('academy', state)) {
-      if ((b.library || 0) > 0 && zA.academyPos) pushD(zA.academyPos[1], () => drawBuildingSprite(ctx, getUpgradedSpriteKey('library', state, profile), zA.academyPos[0], zA.academyPos[1], 0.44, { isOcean }));
-      if ((b.observatory || 0) > 0 && zA.observatoryPos) pushD(zA.observatoryPos[1], () => drawObservatorySprite(ctx, zA.observatoryPos[0], zA.observatoryPos[1], t, isOcean, sw, !!(viewData && viewData.powerActive && viewData.powerActive.academy), false, 0.42));
-      if ((b.printing_hall || 0) > 0 && zA.printingPos) pushD(zA.printingPos[1], () => drawBuildingSprite(ctx, getUpgradedSpriteKey('printing_hall', state, profile), zA.printingPos[0], zA.printingPos[1], 0.42, { isOcean }));
-      if (zA.gearsPos && ((b.observatory || 0) > 0 || (b.printing_hall || 0) > 0)) pushD(zA.gearsPos[1], () => drawBuildingSprite(ctx, 'bld_i_prop_gears', zA.gearsPos[0], zA.gearsPos[1], 0.46, { isOcean }));
+      if (((b.library || 0) > 0 || techs.imperial_academy) && zA.academyPos) {
+        pushD(zA.academyPos[1], () => drawBuildingSprite(ctx, getUpgradedSpriteKey('library', state, profile), zA.academyPos[0], zA.academyPos[1], isOcean ? 0.48 : 0.56, { isOcean }));
+      }
+      if ((b.observatory || 0) > 0 && zA.observatoryPos) {
+        pushD(zA.observatoryPos[1], () => drawObservatorySprite(ctx, zA.observatoryPos[0], zA.observatoryPos[1], t, isOcean, sw, !!(viewData && viewData.powerActive && viewData.powerActive.academy), false, isOcean ? 0.46 : 0.52));
+      }
+      if ((b.printing_hall || 0) > 0 && zA.printingPos) {
+        pushD(zA.printingPos[1], () => drawBuildingSprite(ctx, getUpgradedSpriteKey('printing_hall', state, profile), zA.printingPos[0], zA.printingPos[1], isOcean ? 0.44 : 0.50, { isOcean }));
+      } else if (!isOcean && zA.printingPos) {
+        pushD(zA.printingPos[1], () => drawBuildingSprite(ctx, 'bld_i_prop_gears', zA.printingPos[0], zA.printingPos[1], 0.46, { isOcean: false }));
+      }
+      if (zA.gearsPos && ((b.observatory || 0) > 0 || (b.printing_hall || 0) > 0)) {
+        pushD(zA.gearsPos[1], () => drawBuildingSprite(ctx, 'bld_i_prop_gears', zA.gearsPos[0], zA.gearsPos[1], 0.44, { isOcean }));
+      }
     }
 
     // G. 活跃商车 / 深海洋流商队沿总览大道巡行
@@ -3379,7 +4592,7 @@
     for (let i = 0; i < overviewVillagers.length; i++) {
       const v = overviewVillagers[i];
       pushD(v.y, () => drawSpeciesVillager(ctx, v, 15, t, viewData && viewData.species, profile, {
-        isMoving: true, warmGlow: sw.warmGlow, morale: viewData && viewData.morale
+        isMoving: true, era, winterFactor: sw.winter, morale: viewData && viewData.morale
       }));
     }
 
@@ -3389,7 +4602,7 @@
     // 生态生灵（飞鸟 / 游鱼 / 荧光水母）
     drawAmbientWildlife(ctx, t, isOcean, sw, 'overview');
 
-    // 区域名牌徽章与警戒提示
+    // 区域名牌徽章与警戒提示（严格钳位至 [x: 42..374, y: 18..216]，杜绝切边！）
     if (showBadges) {
       const zOrder = ['center', 'industry', 'farm', 'quarry', 'river', 'academy'];
       for (let i = 0; i < zOrder.length; i++) {
@@ -3400,8 +4613,8 @@
         const isHov = hoveredTarget && (hoveredTarget.kind === 'zone' || hoveredTarget.kind === 'locked_zone') && hoveredTarget.id === zid;
         const name = DATA ? DATA.getZoneDisplayName(zid, state, profile) : zid;
         const alert = getOverviewZoneAlert(zid, state, viewData);
-        const bx = lz.badge ? lz.badge[0] : lz.x;
-        const by = lz.badge ? lz.badge[1] : (lz.y + 24);
+        const bx = Math.max(42, Math.min(374, lz.badge ? lz.badge[0] : lz.x));
+        const by = Math.max(18, Math.min(216, lz.badge ? lz.badge[1] : (lz.y + 24)));
 
         if (isHov) {
           ctx.save();
@@ -3414,6 +4627,7 @@
           ctx.restore();
         }
         drawPixelPill(ctx, bx, by, unlocked ? (alert === 'raid' ? `⚔ ${name}` : name) : `🔒 ${name}`, {
+          clampSafe: true,
           bg: alert === 'raid' ? '#ffe4e6' : (isHov ? (isOcean ? '#e0f2fe' : '#fef3c7') : (unlocked ? (isOcean ? '#ecfeff' : '#fffbeb') : '#e7e5e4')),
           border: alert === 'raid' ? '#e11d48' : (unlocked ? (isOcean ? '#0284c7' : '#b45309') : '#78716c'),
           fg: alert === 'raid' ? '#9f1239' : (unlocked ? (isOcean ? '#0c4a6e' : '#451a03') : '#44403c')
@@ -3425,7 +4639,7 @@
   // =========================================================================
   // 10. 六大子场景精细 2.5D Y 排序渲染（center / industry / farm / quarry / river / academy）
   // =========================================================================
-  function pushSubVillagers(drawables, seqRef, ctx, zoneId, t, viewData, sw, tendrilTarget) {
+  function pushSubVillagers(drawables, seqRef, ctx, zoneId, t, viewData, sw, tendrilTarget, era) {
     const arr = subVillagers[zoneId] || [];
     const profile = (viewData && viewData.profile) || {};
     for (let i = 0; i < arr.length; i++) {
@@ -3438,7 +4652,8 @@
           isMoving: v.state === 'move',
           showTool: v.state === 'work',
           isHovered: isHov,
-          warmGlow: sw.warmGlow,
+          era: era || 1,
+          winterFactor: sw.winter,
           morale: viewData && viewData.morale,
           tendrilTarget
         })
@@ -3455,7 +4670,7 @@
       const oy = (i % 2) * 8 + Math.round(Math.cos(t * 5.0 + i * 1.4) * 2);
       drawActorSprite(ctx, key, rx + ox, ry + oy, 26, 26, { isOcean, flipX: ox > 0, shadow: true, isHovered: isHov });
     }
-    drawPixelPill(ctx, rx, ry - 20, '⚔ 点击击退!', { bg: '#ffe4e6', border: '#e11d48', fg: '#9f1239' });
+    drawPixelPill(ctx, rx, ry - 20, '⚔ 点击击退!', { clampSafe: true, bg: '#ffe4e6', border: '#e11d48', fg: '#9f1239' });
   }
 
   function renderSubScene(ctx, zoneId, dt, t, state, viewData) {
@@ -3473,6 +4688,11 @@
 
     // ==================== 1. CENTER (石器火塘 → 青铜王庭 → 铁器帝都) ====================
     if (zoneId === 'center') {
+      // E1 Ocean center 东北圆台柔和海床礁缘融合（置于所有建筑与角色之下！）
+      if (era === 1 && isOcean) {
+        drawOceanTerraceRimBlend(ctx, 336, 54, 44, 24, t);
+      }
+
       const wPlan = resolveWonderDisplayPlan(state);
       const hasFire = era >= 2 || !!techs.fire;
       pushD(L.centerPos[1] - 2, () => drawCenterpiece(ctx, L.centerPos[0], L.centerPos[1], era, t, hasFire, isOcean, sw, state.buffs && state.buffs.prod > 0, !!(state && state.unified), true));
@@ -3509,10 +4729,14 @@
           });
         }
         if (techs.sundial || (b.library || 0) > 0) {
-          pushD(L.libraryPos[1], () => drawBuildingSprite(ctx, getUpgradedSpriteKey('library', state, profile), L.libraryPos[0] - ((b.culture || 0) > 0 ? 12 : 0), L.libraryPos[1], 0.82, { isOcean, isHovered: isHovAction('observe_stars') }));
+          const lx = L.libraryPos[0] - ((b.culture || 0) > 0 ? 12 : 0);
+          const ly = L.libraryPos[1] + (isOcean ? 3 : 0);
+          pushD(ly, () => drawBuildingSprite(ctx, getUpgradedSpriteKey('library', state, profile), lx, ly, 0.82, { isOcean, isHovered: isHovAction('observe_stars') }));
         }
         if ((b.culture || 0) > 0) {
-          pushD(L.libraryPos[1] + 2, () => drawBuildingSprite(ctx, getUpgradedSpriteKey('culture', state, profile), L.libraryPos[0] + 18, L.libraryPos[1] + 2, 0.84, { isOcean, isHovered: isHovAction('hold_festival') }));
+          const cx = L.libraryPos[0] + (isOcean ? 15 : 18);
+          const cy = L.libraryPos[1] + (isOcean ? 4 : 2);
+          pushD(cy, () => drawBuildingSprite(ctx, getUpgradedSpriteKey('culture', state, profile), cx, cy, 0.84, { isOcean, isHovered: isHovAction('hold_festival') }));
         }
         if ((b.smelter || 0) > 0) {
           pushD(L.smelterPos[1], () => drawUnifiedSmelter(ctx, L.smelterPos[0], L.smelterPos[1], state, profile, sw, t, 0.84, isHovAction('stoke_smelter')));
@@ -3566,7 +4790,7 @@
       }
     }
 
-    // ==================== 2. FARM (6 地块 + UL 粮仓升级 + 右水渠/水车磨坊) ====================
+    // ==================== 2. FARM (6 地块 + UL 粮仓升级 + 右水渠/水车磨坊 + 东岸开阔牧场) ====================
     else if (zoneId === 'farm') {
       const activeN = getFarmActivePlots(state);
       const hasMill = (b.watermill || 0) > 0;
@@ -3581,9 +4805,10 @@
         const pp = L.cropPlots[sceneSim.farmPest.plotIdx];
         const pxX = pp.cx + Math.round(Math.sin(t * 5.2) * 8);
         const pxY = pp.cy + Math.round(Math.cos(t * 4.2) * 5);
+        const pillY = pxY < 74 ? (pxY + 18) : (pxY - 16);
         pushD(pxY + 12, () => {
           drawActorSprite(ctx, isOcean ? 'spr_pest_urchin' : 'spr_pest_locust', pxX, pxY, 22, 18, { isOcean, shadow: true, isHovered: hoveredTarget && hoveredTarget.kind === 'pest' });
-          drawPixelPill(ctx, pxX, pxY - 14, isOcean ? '点击除海胆!' : '点击除害!', { bg: '#fef3c7', border: '#d97706', fg: '#78350f' });
+          drawPixelPill(ctx, pxX, pillY, isOcean ? '点击除海胆!' : '点击除害!', { clampSafe: true, bg: '#fef3c7', border: '#d97706', fg: '#78350f' });
         });
       }
       if ((b.granary || 0) > 0 || (b.shed || 0) > 0) {
@@ -3597,11 +4822,11 @@
         pushD(L.sluicePad.footY, () => drawWatermillSprite(ctx, L.sluicePad.x, L.sluicePad.footY, t, isOcean, sw, powerSlots, 0.90, isHovAction('toggle_mill_wheel')));
       }
       if ((b.pasture || 0) > 0) {
-        pushD(L.pasturePos[1], () => drawPastureSprite(ctx, L.pasturePos[0], L.pasturePos[1], t, isOcean, sw, 0.66, isHovAction('harvest_crop')));
+        pushD(L.pasturePos[1], () => drawPastureSprite(ctx, L.pasturePos[0], L.pasturePos[1], t, isOcean, sw, 0.78, isHovAction('harvest_crop')));
       }
     }
 
-    // ==================== 3. INDUSTRY (石器林地 → 青铜铸坊 → 铁器钢铁工区) ====================
+    // ==================== 3. INDUSTRY (石器林地 → 青铜九格铸坊 → 铁器五大精钢基座) ====================
     else if (zoneId === 'industry') {
       if (era === 1) {
         const lc = Math.min(4, b.lumber_camp || 0);
@@ -3613,6 +4838,24 @@
         if ((b.weaver || 0) > 0) pushD(L.weaverPos[1], () => drawBuildingSprite(ctx, getUpgradedSpriteKey('weaver', state, profile), L.weaverPos[0], L.weaverPos[1], 0.82, { isOcean, isHovered: isHovAction('craft_bench') }));
         if ((b.smelter || 0) > 0) pushD(L.smelterPos[1], () => drawUnifiedSmelter(ctx, L.smelterPos[0], L.smelterPos[1], state, profile, sw, t, 0.86, isHovAction('stoke_smelter')));
       } else if (era === 2) {
+        // 完整填充 NW / NE / 中央铸砧 / SE 工场庭院，告别空洞角落！
+        if (!isOcean) {
+          if (L.lumberPos && ((b.lumber_camp || 0) > 0 || (b.workshop || 0) > 0)) {
+            const lk = (b.lumber_camp || 0) > 0 ? getUpgradedSpriteKey('lumber_camp', state, profile) : 'bld_workshop';
+            pushD(L.lumberPos[1], () => drawBuildingSprite(ctx, lk, L.lumberPos[0], L.lumberPos[1], 0.82, { isOcean: false, isHovered: isHovAction('gather_industry') }));
+          }
+          if (L.cratePos && ((b.workshop || 0) > 0 || (b.smelter || 0) > 0)) {
+            pushD(L.cratePos[1], () => drawBuildingSprite(ctx, 'bld_b_prop_crates', L.cratePos[0], L.cratePos[1], 0.86, { isOcean: false, isHovered: isHovAction('gather_industry') }));
+          }
+          if (L.anvilPos) {
+            pushD(L.anvilPos[1], () => drawMasterAnvilProp(ctx, L.anvilPos[0], L.anvilPos[1], t, false, 2));
+          }
+          if (L.ingotSlots && L.ingotSlots[1] && ((b.workshop || 0) > 0 || (b.quarry_pit || 0) > 0)) {
+            pushD(L.ingotSlots[1][1], () => drawBuildingSprite(ctx, 'bld_prop_stones', L.ingotSlots[1][0], L.ingotSlots[1][1], 0.84, { isOcean: false }));
+          }
+        } else if (L.ingotSlots && L.ingotSlots[1] && (b.smelter || 0) > 0) {
+          pushD(L.ingotSlots[1][1], () => drawBuildingSprite(ctx, 'bld_b_prop_crates', L.ingotSlots[1][0], L.ingotSlots[1][1], 0.82, { isOcean: true }));
+        }
         if ((b.smelter || 0) > 0) pushD(L.smelterPos[1], () => drawUnifiedSmelter(ctx, L.smelterPos[0], L.smelterPos[1], state, profile, sw, t, 0.88, isHovAction('stoke_smelter')));
         if ((b.smelter || 0) >= 2 || techs.high_heat_trial) pushD(L.furnacePos[1], () => drawUnifiedSmelter(ctx, L.furnacePos[0], L.furnacePos[1], state, profile, sw, t, 0.86, isHovAction('stoke_smelter'), true));
         else if ((b.lumber_camp || 0) > 0) pushD(L.furnacePos[1], () => drawBuildingSprite(ctx, getUpgradedSpriteKey('lumber_camp', state, profile), L.furnacePos[0], L.furnacePos[1], 0.82, { isOcean, isHovered: isHovAction('gather_industry') }));
@@ -3622,11 +4865,13 @@
           pushD(L.ingotSlots[0][1], () => drawBuildingSprite(ctx, 'bld_b_prop_ingots', L.ingotSlots[0][0], L.ingotSlots[0][1], 0.82, { isOcean, isHovered: isHovAction('gather_industry') }));
         }
       } else {
-        // Era 3 钢铁工区（双轴鼓风高炉 + 精密机械工坊 + 玻璃工坊 + 蒸汽锅炉 + 铁煤矿脉）
+        // Era 3 钢铁工区：先铺设深海底层静音水电导管（严格位于所有建筑与章鱼之下！）
+        if (isOcean) drawOceanIndustryConduits(ctx, t);
+
         for (const vein of [L.ironVein, L.coalVein]) {
           for (let i = 0; i < vein.glints.length; i++) {
             if (Math.sin(t * 4.5 + i * 1.7) > 0.35) {
-              px(ctx, vein.glints[i][0], vein.glints[i][1], vein === L.ironVein ? '#fb923c' : '#94a3b8', 2, 2);
+              px(ctx, vein.glints[i][0], vein.glints[i][1], vein === L.ironVein ? (isOcean ? '#67e8f9' : '#fb923c') : '#94a3b8', 2, 2);
             }
           }
         }
@@ -3634,6 +4879,8 @@
         if ((b.coal_mine || 0) > 0) pushD(L.coalMinePos[1], () => drawBuildingSprite(ctx, getUpgradedSpriteKey('coal_mine', state, profile), L.coalMinePos[0], L.coalMinePos[1], 0.82, { isOcean, isHovered: isHovAction('mine_cliff') }));
         if ((b.workshop || 0) > 0) pushD(L.workshopPos[1], () => drawBuildingSprite(ctx, getUpgradedSpriteKey('workshop', state, profile), L.workshopPos[0], L.workshopPos[1], 0.88, { isOcean, isHovered: isHovAction('pour_masonry') }));
         if ((b.smelter || 0) > 0) pushD(L.smelterPos[1], () => drawUnifiedSmelter(ctx, L.smelterPos[0], L.smelterPos[1], state, profile, sw, t, 0.92, isHovAction('stoke_smelter')));
+
+        // 3 号右上基座：已建玻璃工坊显示玻璃工坊；未建时稳妥放置精钢堆料与锻砧，彻底消除空台且绝不占用过道！
         if ((b.glass_foundry || 0) > 0) {
           pushD(L.glassPos[1], () => {
             const box = drawBuildingSprite(ctx, getUpgradedSpriteKey('glass_foundry', state, profile), L.glassPos[0], L.glassPos[1], 0.88, { isOcean, isHovered: isHovAction('craft_bench') });
@@ -3642,15 +4889,20 @@
               drawBayerPixelLight(ctx, gx, gy, 13, 'rgba(56, 189, 248, 0.64)', 0.48);
             }
           });
+        } else if ((b.smelter || 0) > 0 || (b.workshop || 0) > 0) {
+          pushD(L.glassPos[1], () => {
+            drawBuildingSprite(ctx, 'bld_i_prop_steel', L.glassPos[0] - (isOcean ? 0 : 8), L.glassPos[1], 0.84, { isOcean, isHovered: isHovAction('gather_industry') });
+            if (!isOcean) drawMasterAnvilProp(ctx, L.glassPos[0] + 15, L.glassPos[1] - 2, t, false, 3);
+          });
         }
+
         if ((b.steam_boiler || 0) > 0) {
           pushD(L.boilerPos[1], () => drawSteamBoilerSprite(ctx, L.boilerPos[0], L.boilerPos[1], t, isOcean, sw, (viewData && viewData.activeBoilers) > 0, 0.86, isHovAction('stoke_smelter')));
-          pushD(L.steelPropAltPos[1], () => drawBuildingSprite(ctx, 'bld_i_prop_steel', L.steelPropAltPos[0], L.steelPropAltPos[1], 0.80, { isOcean }));
         } else if ((b.smelter || 0) > 0) {
-          pushD(L.boilerPos[1], () => drawBuildingSprite(ctx, 'bld_i_prop_steel', L.boilerPos[0], L.boilerPos[1], 0.82, { isOcean, isHovered: isHovAction('gather_industry') }));
+          pushD(L.boilerPos[1], () => drawBuildingSprite(ctx, 'bld_i_prop_steel', L.boilerPos[0], L.boilerPos[1], 0.84, { isOcean, isHovered: isHovAction('gather_industry') }));
         }
         if ((b.workshop || 0) > 0 || (b.lumber_camp || 0) > 0) {
-          pushD(L.gearsPropPos[1], () => drawBuildingSprite(ctx, 'bld_i_prop_gears', L.gearsPropPos[0], L.gearsPropPos[1], 0.82, { isOcean, isHovered: isHovAction('gather_industry') }));
+          pushD(L.gearsPropPos[1], () => drawBuildingSprite(ctx, 'bld_i_prop_gears', L.gearsPropPos[0], L.gearsPropPos[1], 0.84, { isOcean, isHovered: isHovAction('gather_industry') }));
         }
       }
     }
@@ -3671,7 +4923,7 @@
         for (const v of [L.vein1, L.vein2]) {
           for (let i = 0; i < v.glints.length; i++) {
             if (Math.sin(t * 4.6 + i * 1.8) > 0.35) {
-              const col = era >= 3 ? (v === L.vein1 ? '#fb923c' : '#94a3b8') : (v === L.vein1 ? '#34d399' : '#bae6fd');
+              const col = era >= 3 ? (v === L.vein1 ? (isOcean ? '#67e8f9' : '#fb923c') : '#94a3b8') : (v === L.vein1 ? '#34d399' : '#bae6fd');
               px(ctx, v.glints[i][0], v.glints[i][1], col, 2, 2);
             }
           }
@@ -3679,17 +4931,17 @@
         if ((b.metal_mine || 0) > 0) pushD(L.minePos[1], () => drawBuildingSprite(ctx, getUpgradedSpriteKey('metal_mine', state, profile), L.minePos[0], L.minePos[1], 0.88, { isOcean, isHovered: isHovAction('mine_cliff') }));
         if (era >= 3 && (b.coal_mine || 0) > 0) {
           pushD(L.leftPadPos[1], () => drawBuildingSprite(ctx, getUpgradedSpriteKey('coal_mine', state, profile), L.leftPadPos[0], L.leftPadPos[1], 0.88, { isOcean, isHovered: isHovAction('mine_cliff') }));
-          if ((b.fortress || 0) > 0) pushD(L.wallPos[1], () => drawUnifiedFortress(ctx, L.wallPos[0], L.wallPos[1], state, profile, sw, t, 0.82, isHovAction('drill_fortress')));
+          if ((b.fortress || 0) > 0) pushD(L.wallPos[1], () => drawUnifiedFortress(ctx, L.wallPos[0], L.wallPos[1], state, profile, sw, t, 0.84, isHovAction('drill_fortress')));
         } else {
           if ((b.fortress || 0) > 0) {
             pushD(L.leftPadPos[1], () => drawUnifiedFortress(ctx, L.leftPadPos[0], L.leftPadPos[1], state, profile, sw, t, 0.86, isHovAction('drill_fortress')));
             if (!isOcean && (b.fortress || 0) >= 2) {
-              pushD(L.wallPos[1], () => drawBuildingSprite(ctx, 'bld_b_wall', L.wallPos[0], L.wallPos[1], 0.82, { isOcean: false }));
+              pushD(L.wallPos[1], () => drawBuildingSprite(ctx, 'bld_b_wall', L.wallPos[0], L.wallPos[1], 0.80, { isOcean: false }));
             }
           }
         }
         if ((b.quarry_pit || 0) > 0) {
-          pushD(L.midStonePos[1], () => drawBuildingSprite(ctx, era >= 3 ? 'bld_i_prop_steel' : 'bld_prop_stones', L.midStonePos[0], L.midStonePos[1], 0.80, { isOcean }));
+          pushD(L.midStonePos[1], () => drawBuildingSprite(ctx, era >= 3 ? 'bld_i_prop_steel' : 'bld_prop_stones', L.midStonePos[0], L.midStonePos[1], 0.82, { isOcean }));
         }
       }
     }
@@ -3711,7 +4963,11 @@
         }
       } else if (era === 2) {
         if ((b.harbor_wharf || 0) > 0) pushD(L.wharfPos[1], () => drawUnifiedWharf(ctx, L.wharfPos[0], L.wharfPos[1], state, profile, sw, t, 0.88, isHovAction('dispatch_ship')));
-        if ((b.fortress || 0) > 0) pushD(L.fortressPos[1], () => drawUnifiedFortress(ctx, L.fortressPos[0], L.fortressPos[1], state, profile, sw, t, 0.78, isHovAction('drill_fortress')));
+        if ((b.fortress || 0) > 0) pushD(L.fortressPos[1], () => drawUnifiedFortress(ctx, L.fortressPos[0], L.fortressPos[1], state, profile, sw, t, 0.80, isHovAction('drill_fortress')));
+        // 充实左右码头货场（商栈仓房 + 货箱 + 铜锭堆）
+        if ((b.harbor_wharf || 0) > 0 && L.warehousePos) {
+          pushD(L.warehousePos[1], () => drawBuildingSprite(ctx, isOcean ? 'bld_b_ocean_market' : 'bld_b_market', L.warehousePos[0], L.warehousePos[1], 0.76, { isOcean, isHovered: isHovAction('patrol_river') }));
+        }
         if (techs.diplomatic_envoys || (b.harbor_wharf || 0) > 0) {
           pushD(L.spyPos[1], () => {
             const box = drawBuildingSprite(ctx, isOcean ? 'bld_b_ocean_house' : 'bld_b_house', L.spyPos[0], L.spyPos[1], 0.74, { isOcean, isHovered: isHovAction('meet_spy') });
@@ -3719,7 +4975,9 @@
           });
         }
         if ((b.harbor_wharf || 0) > 0 && L.crateSlots) {
-          pushD(L.crateSlots[0][1], () => drawBuildingSprite(ctx, 'bld_b_prop_crates', L.crateSlots[0][0], L.crateSlots[0][1], 0.80, { isOcean, isHovered: isHovAction('patrol_river') }));
+          pushD(L.crateSlots[0][1], () => drawBuildingSprite(ctx, 'bld_b_prop_crates', L.crateSlots[0][0], L.crateSlots[0][1], 0.82, { isOcean, isHovered: isHovAction('patrol_river') }));
+          if (L.crateSlots[1]) pushD(L.crateSlots[1][1], () => drawBuildingSprite(ctx, 'bld_b_prop_ingots', L.crateSlots[1][0], L.crateSlots[1][1], 0.76, { isOcean }));
+          if (!isOcean && L.crateSlots[2]) pushD(L.crateSlots[2][1], () => drawBuildingSprite(ctx, 'bld_b_prop_crates', L.crateSlots[2][0], L.crateSlots[2][1], 0.72, { isOcean: false }));
         }
         // 青铜动态商船（spr_bronze_galley / spr_bronze_sub_pod）
         for (let i = 0; i < ((b.harbor_wharf || 0) >= 2 ? 2 : 1); i++) {
@@ -3731,7 +4989,15 @@
         // Era 3 铁壁要塞与帝国大港
         if ((b.fortress || 0) > 0) pushD(L.fortressPos[1], () => drawUnifiedFortress(ctx, L.fortressPos[0], L.fortressPos[1], state, profile, sw, t, 0.90, isHovAction('drill_fortress')));
         if ((b.harbor_wharf || 0) > 0) pushD(L.wharfPos[1], () => drawUnifiedWharf(ctx, L.wharfPos[0], L.wharfPos[1], state, profile, sw, t, 0.90, isHovAction('dispatch_ship')));
-        if ((b.hunting_camp || 0) > 0) pushD(L.campPos[1], () => drawBuildingSprite(ctx, 'bld_i_prop_steel', L.campPos[0], L.campPos[1], 0.86, { isOcean, isHovered: isHovAction('patrol_river') }));
+        if (!isOcean && L.depotPos && ((b.harbor_wharf || 0) > 0 || (b.hunting_camp || 0) > 0)) {
+          pushD(L.depotPos[1], () => drawBuildingSprite(ctx, 'bld_i_house', L.depotPos[0], L.depotPos[1], 0.78, { isOcean: false, isHovered: isHovAction('patrol_river') }));
+        }
+        if ((b.hunting_camp || 0) > 0 || (b.harbor_wharf || 0) > 0) {
+          pushD(L.campPos[1], () => drawBuildingSprite(ctx, 'bld_i_prop_steel', L.campPos[0], L.campPos[1], 0.84, { isOcean, isHovered: isHovAction('patrol_river') }));
+        }
+        if (!isOcean && L.cratePos && (b.harbor_wharf || 0) > 0) {
+          pushD(L.cratePos[1], () => drawBuildingSprite(ctx, 'bld_b_prop_crates', L.cratePos[0], L.cratePos[1], 0.78, { isOcean: false }));
+        }
         pushD(L.provincePos[1], () => drawProvinceMilestone(ctx, L.provincePos[0], L.provincePos[1], t, isOcean, sw, state, viewData, isHovAction('meet_spy')));
         // 铁器卡拉克巨舰 / 深海重钢潜水货艇
         for (let i = 0; i < ((b.harbor_wharf || 0) >= 2 ? 2 : 1); i++) {
@@ -3746,33 +5012,39 @@
     else if (zoneId === 'academy') {
       const acadPow = !!(viewData && viewData.powerActive && viewData.powerActive.academy);
       const resBoost = !!(state && state.buffs && state.buffs.research > 0);
+      if (!isOcean) {
+        pushD(58, () => drawAcademyPlinthAccents(ctx, t));
+      }
       if ((b.library || 0) > 0 || techs.imperial_academy) {
         pushD(L.academyPos[1], () => {
-          const box = drawBuildingSprite(ctx, getUpgradedSpriteKey('library', state, profile), L.academyPos[0], L.academyPos[1], 0.92, { isOcean, isHovered: isHovAction('debate_academy') });
+          const box = drawBuildingSprite(ctx, getUpgradedSpriteKey('library', state, profile), L.academyPos[0], L.academyPos[1], isOcean ? 0.98 : 1.08, { isOcean, isHovered: isHovAction('debate_academy') });
           if (box && (acadPow || sceneSim.academyFlash > 0)) {
             drawBayerPixelLight(ctx, box.footX, box.y + Math.round(box.h * 0.44), 26, isOcean ? 'rgba(103,232,249,0.72)' : 'rgba(153,246,228,0.68)', 0.54);
           }
         });
       }
       if ((b.observatory || 0) > 0) {
-        pushD(L.observatoryPos[1], () => drawObservatorySprite(ctx, L.observatoryPos[0], L.observatoryPos[1], t, isOcean, sw, acadPow, resBoost, 0.92, isHovAction('observe_stars')));
+        pushD(L.observatoryPos[1], () => drawObservatorySprite(ctx, L.observatoryPos[0], L.observatoryPos[1], t, isOcean, sw, acadPow, resBoost, isOcean ? 0.98 : 1.00, isHovAction('observe_stars')));
       }
+      // 西侧石露台 / 西南圆台：已建活字印书坊显示建筑，否则稳妥摆放帝国抄经压印案台 / 深海声纹典藏台！
       if ((b.printing_hall || 0) > 0) {
         pushD(L.printingPos[1], () => {
-          const box = drawBuildingSprite(ctx, getUpgradedSpriteKey('printing_hall', state, profile), L.printingPos[0], L.printingPos[1], 0.88, { isOcean, isHovered: isHovAction('press_books') });
+          const box = drawBuildingSprite(ctx, getUpgradedSpriteKey('printing_hall', state, profile), L.printingPos[0], L.printingPos[1], isOcean ? 0.92 : 0.96, { isOcean, isHovered: isHovAction('press_books') });
           if (box && (resBoost || sceneSim.pressFlash > 0)) {
             drawBayerPixelLight(ctx, box.footX, box.y + Math.round(box.h * 0.48), 22, isOcean ? 'rgba(103,232,249,0.72)' : 'rgba(254,240,138,0.70)', 0.56);
           }
         });
+      } else {
+        pushD(L.printingPos[1] - 2, () => drawAcademyWestScriptorium(ctx, L.printingPos[0], L.printingPos[1] - 2, t, isOcean));
       }
-      if ((b.observatory || 0) > 0 || (b.printing_hall || 0) > 0 || (b.library || 0) >= 2) {
-        pushD(L.gearsPos[1], () => drawBuildingSprite(ctx, 'bld_i_prop_gears', L.gearsPos[0], L.gearsPos[1], 0.88, { isOcean }));
+      if ((b.observatory || 0) > 0 || (b.printing_hall || 0) > 0 || (b.library || 0) >= 1) {
+        pushD(L.gearsPos[1], () => drawBuildingSprite(ctx, 'bld_i_prop_gears', L.gearsPos[0], L.gearsPos[1], 0.92, { isOcean }));
       }
     }
 
     // 23 物种 Y 排序小人 + 袭扰来敌
     const tendrilTarget = L.centerPos || [208, 120];
-    pushSubVillagers(drawables, seqRef, ctx, zoneId, t, viewData, sw, tendrilTarget);
+    pushSubVillagers(drawables, seqRef, ctx, zoneId, t, viewData, sw, tendrilTarget, era);
     if (state && state.raid && state.raid.zone === zoneId && L.raidPos) {
       pushD(L.raidPos[1] + 6, () => drawSubRaiders(ctx, zoneId, t, state, isOcean, L.raidPos[0], L.raidPos[1]));
     }
@@ -4022,6 +5294,7 @@
       if (isActiveRender && actSet) lastRenderedActorSprites = Array.from(actSet).sort();
     }
 
+    updateAndRenderWorkParticles(targetCtx, dt, effectiveZone);
     updateAndRenderFxParticles(targetCtx, dt, effectiveZone);
     renderAtmosphere(targetCtx, dt, t, state, viewData, effectiveZone);
   }
@@ -4046,8 +5319,10 @@
         const lz = L.zones[zid];
         if (!lz || lz.hidden) continue;
         const r = lz.r || 34;
+        const bx = Math.max(42, Math.min(374, lz.badge ? lz.badge[0] : lz.x));
+        const by = Math.max(18, Math.min(216, lz.badge ? lz.badge[1] : (lz.y + 24)));
         const hitBody = Math.hypot(wx - lz.x, wy - lz.y) <= r;
-        const hitBadge = lz.badge && Math.abs(wx - lz.badge[0]) <= 34 && Math.abs(wy - lz.badge[1]) <= 9;
+        const hitBadge = Math.abs(wx - bx) <= 34 && Math.abs(wy - by) <= 9;
         if (hitBody || hitBadge) {
           const unlocked = isZoneOpen(zid, state);
           const name = DATA ? DATA.getZoneDisplayName(zid, state, profile) : zid;
@@ -4122,7 +5397,7 @@
       if (era === 1) {
         if (Math.hypot(wx - L.anvilPos[0], wy - L.anvilPos[1]) <= 28) return { kind: 'action', id: 'craft_bench', x: L.anvilPos[0], y: L.anvilPos[1], label: isOcean ? '礁砧整备工坊' : '石砧整备工坊', desc: '亲手整备器具，加速成品加工 +25%(18s) 并整理建材。' };
         if ((b.market || 0) > 0 && Math.hypot(wx - L.marketPos[0], wy - L.marketPos[1]) <= 28) return { kind: 'action', id: 'visit_market', x: L.marketPos[0], y: L.marketPos[1], label: isOcean ? '巡访浅礁易货台' : '巡访易物市集', desc: '巡访部落市集，收获顺手易得的补给。' };
-        if ((b.culture || 0) > 0 && Math.hypot(wx - (L.libraryPos[0] + 18), wy - L.libraryPos[1]) <= 24) return { kind: 'action', id: 'hold_festival', x: L.libraryPos[0] + 18, y: L.libraryPos[1], label: isOcean ? '圣石欢聚助威' : '图腾欢聚助威', desc: '举行氏族欢聚，令全文明士气 +5%(25s)。' };
+        if ((b.culture || 0) > 0 && Math.hypot(wx - (L.libraryPos[0] + 16), wy - L.libraryPos[1]) <= 24) return { kind: 'action', id: 'hold_festival', x: L.libraryPos[0] + 16, y: L.libraryPos[1], label: isOcean ? '圣石欢聚助威' : '图腾欢聚助威', desc: '举行氏族欢聚，令全文明士气 +5%(25s)。' };
         if ((techs.sundial || (b.library || 0) > 0) && Math.hypot(wx - L.libraryPos[0], wy - L.libraryPos[1]) <= 28) return { kind: 'action', id: 'observe_stars', x: L.libraryPos[0], y: L.libraryPos[1], label: isOcean ? '观潮刻石记事' : '观晷推演历法', desc: '观测日影与潮汐节律，科研 +20%(25s) 并收获知识！' };
         if ((b.smelter || 0) > 0 && Math.hypot(wx - L.smelterPos[0], wy - L.smelterPos[1]) <= 28) return { kind: 'action', id: 'stoke_smelter', x: L.smelterPos[0], y: L.smelterPos[1], label: isOcean ? '热泉熔腔增压' : '鼓风旺窑', desc: '加速冶炼产出 +15%(20s) 并顺手采收铜矿。' };
       } else if (era === 2) {
@@ -4151,6 +5426,9 @@
           return { kind: 'action', id: 'toggle_mill_wheel', x: L.sluicePad.x, y: L.sluicePad.y, label: isOcean ? '潮汐轮机加速' : '水车磨坊传动加速', desc: '加速水车/潮汐轮机运转，增益持续 25 秒！' };
         }
         return { kind: 'action', id: 'tend_canal', x: L.sluicePad.x, y: L.sluicePad.y, label: isOcean ? '疏通暖流导流渠' : '疏通灌溉水渠', desc: '疏通渠闸提升收成 +15%(20s) 并采集食源。' };
+      }
+      if ((b.pasture || 0) > 0 && Math.hypot(wx - L.pasturePos[0], wy - (L.pasturePos[1] - 10)) <= 24) {
+        return { kind: 'action', id: 'harvest_crop', x: L.pasturePos[0], y: L.pasturePos[1] - 8, label: isOcean ? '巡检深海养殖栏' : '巡视驯化畜栏', desc: '照料畜栏兽群，立即收获一批食源！' };
       }
       // 运河上下段仍可点击疏通水渠（Era 3 水车旁也能触发 tend_canal）
       if (wx >= 312 && wx <= 390 && (wy < 80 || wy > 152)) {
@@ -4182,8 +5460,12 @@
           return { kind: 'action', id: 'stoke_smelter', x: L.smelterPos[0], y: L.smelterPos[1], label: isOcean ? '深海青铜铸室增压' : '青铜铸坊鼓风旺炉', desc: '冶炼加速 +15%(20s) 并顺手收获金属矿。' };
         }
         if (Math.hypot(wx - L.workshopPos[0], wy - L.workshopPos[1]) <= 32) return { kind: 'action', id: 'pour_masonry', x: L.workshopPos[0], y: L.workshopPos[1], label: isOcean ? '热泉压砖整备' : '砖窑整备砌料', desc: '加工效率 +25%(15s) 并采收石料。' };
-        if (Math.hypot(wx - L.weaverPos[0], wy - L.weaverPos[1]) <= 30) return { kind: 'action', id: 'craft_bench', x: L.weaverPos[0], y: L.weaverPos[1], label: isOcean ? '发光藻锦坊整备' : '精纺染坊整备', desc: '工匠加速 +25%(18s) 并整理建材。' };
-        if (Math.hypot(wx - 216, wy - 188) <= 32) return { kind: 'action', id: 'gather_industry', x: 216, y: 188, label: isOcean ? '整理热泉成材' : '清点堆料工场', desc: '收集一批基础建材。' };
+        if (Math.hypot(wx - L.weaverPos[0], wy - L.weaverPos[1]) <= 30 || (L.anvilPos && Math.hypot(wx - L.anvilPos[0], wy - L.anvilPos[1]) <= 26)) {
+          return { kind: 'action', id: 'craft_bench', x: wx, y: wy, label: isOcean ? '发光藻锦坊整备' : '铸砧与精纺整备', desc: '工匠加速 +25%(18s) 并整理建材。' };
+        }
+        if (Math.hypot(wx - 208, wy - 194) <= 32 || (L.lumberPos && Math.hypot(wx - L.lumberPos[0], wy - L.lumberPos[1]) <= 28)) {
+          return { kind: 'action', id: 'gather_industry', x: wx, y: wy, label: isOcean ? '整理热泉成材' : '清点堆料工场', desc: '收集一批基础建材。' };
+        }
       } else {
         if (Math.hypot(wx - L.ironVein.x, wy - L.ironVein.y) <= 32 || Math.hypot(wx - L.coalVein.x, wy - L.coalVein.y) <= 32 || Math.hypot(wx - L.ironMinePos[0], wy - L.ironMinePos[1]) <= 28 || Math.hypot(wx - L.coalMinePos[0], wy - L.coalMinePos[1]) <= 28) {
           return { kind: 'action', id: 'mine_cliff', x: wx, y: wy, label: isOcean ? '采掘裂谷铁碳脉' : '采掘铁煤矿脉', desc: '亲自采掘矿崖，收获石料与金属矿石！' };
@@ -4192,7 +5474,7 @@
           return { kind: 'action', id: 'stoke_smelter', x: L.smelterPos[0], y: L.smelterPos[1], label: isOcean ? '双轴热泉高炉增压' : '双轴鼓风高炉旺炉', desc: '冶炼产出 +15%(20s) 并顺手采收铁矿！' };
         }
         if (Math.hypot(wx - L.workshopPos[0], wy - L.workshopPos[1]) <= 32) return { kind: 'action', id: 'pour_masonry', x: L.workshopPos[0], y: L.workshopPos[1], label: isOcean ? '火山灰水泥搅炼' : '水泥机械工坊整备', desc: '工坊加工 +25%(15s) 并采收石料。' };
-        if (Math.hypot(wx - L.glassPos[0], wy - L.glassPos[1]) <= 32) return { kind: 'action', id: 'craft_bench', x: L.glassPos[0], y: L.glassPos[1], label: isOcean ? '热泉晶镜室调校' : '光学玻璃工坊整备', desc: '百工加速 +25%(18s) 并整理建材。' };
+        if (Math.hypot(wx - L.glassPos[0], wy - L.glassPos[1]) <= 32) return { kind: 'action', id: (b.glass_foundry || 0) > 0 ? 'craft_bench' : 'gather_industry', x: L.glassPos[0], y: L.glassPos[1], label: (b.glass_foundry || 0) > 0 ? (isOcean ? '热泉晶镜室调校' : '光学玻璃工坊整备') : (isOcean ? '清点精钢配材' : '精钢锻台整备'), desc: '加速工业生产并整理重工建材。' };
         if (Math.hypot(wx - L.gearsPropPos[0], wy - L.gearsPropPos[1]) <= 30) return { kind: 'action', id: 'gather_industry', x: L.gearsPropPos[0], y: L.gearsPropPos[1], label: isOcean ? '清点机械配材' : '清点重工建材', desc: '收集一批工业建材。' };
       }
     }
@@ -4241,7 +5523,7 @@
         if (spyP && Math.hypot(wx - spyP[0], wy - spyP[1]) <= 32) {
           return { kind: 'action', id: 'meet_spy', x: spyP[0], y: spyP[1], label: era >= 3 ? (isOcean ? '检阅三海省信标' : '检阅三行省界碑') : (isOcean ? '暗流密探联络' : '密探行会回报'), desc: '听取周边情报回报，立即收获知识！' };
         }
-        if (Math.hypot(wx - 170, wy - 126) <= 36 || (L.campPos && Math.hypot(wx - L.campPos[0], wy - L.campPos[1]) <= 30)) {
+        if (Math.hypot(wx - 170, wy - 126) <= 36 || (L.campPos && Math.hypot(wx - L.campPos[0], wy - L.campPos[1]) <= 30) || (L.warehousePos && Math.hypot(wx - L.warehousePos[0], wy - L.warehousePos[1]) <= 28)) {
           return { kind: 'action', id: 'patrol_river', x: wx, y: wy, label: isOcean ? '洋流巡弋补给' : '沿岸巡查补给', desc: '巡视港区周边，收获食源与毛皮。' };
         }
       }
@@ -4251,8 +5533,8 @@
       if ((b.observatory || 0) > 0 && Math.hypot(wx - L.observatoryPos[0], wy - (L.observatoryPos[1] - 12)) <= 34) {
         return { kind: 'action', id: 'observe_stars', x: L.observatoryPos[0], y: L.observatoryPos[1] - 10, label: isOcean ? '晶镜观潮台观测' : '观星天文台观测', desc: '调校精密镜组，科学产出 +20%(25s) 并收获知识！' };
       }
-      if ((b.printing_hall || 0) > 0 && Math.hypot(wx - L.printingPos[0], wy - (L.printingPos[1] - 10)) <= 34) {
-        return { kind: 'action', id: 'press_books', x: L.printingPos[0], y: L.printingPos[1] - 10, label: isOcean ? '声纹铭印厅刊印' : '活字印书坊刊印', desc: '批量印制学术典籍，科研 +20%(25s)！' };
+      if (Math.hypot(wx - L.printingPos[0], wy - (L.printingPos[1] - 10)) <= 34) {
+        return { kind: 'action', id: (b.printing_hall || 0) > 0 ? 'press_books' : 'debate_academy', x: L.printingPos[0], y: L.printingPos[1] - 10, label: (b.printing_hall || 0) > 0 ? (isOcean ? '声纹铭印厅刊印' : '活字印书坊刊印') : (isOcean ? '声纹典藏台研读' : '抄经卷轴台研读'), desc: '整编典籍并激发学术灵感，收获科研进展！' };
       }
       if (Math.hypot(wx - L.academyPos[0], wy - (L.academyPos[1] - 10)) <= 38 || Math.hypot(wx - L.centerPos[0], wy - L.centerPos[1]) <= 34) {
         return { kind: 'action', id: 'debate_academy', x: L.academyPos[0], y: L.academyPos[1] - 10, label: isOcean ? '博物总院声纹研辩' : '帝国学院格物辩论', desc: '主持学者前沿论辩，立即收获丰厚知识！' };
@@ -4503,6 +5785,13 @@
       cam: { ...cam },
       overviewVillagerCount: overviewVillagers.length,
       subVillagerCounts: Object.fromEntries(Object.entries(subVillagers).map(([k, v]) => [k, v.length])),
+      subVillagerStates: (subVillagers[activeZone] || []).map((v) => ({
+        job: v.job, x: Math.round(v.x * 10) / 10, y: Math.round(v.y * 10) / 10,
+        state: v.state, isWorking: v.state === 'work', isHauler: !!v.isHauler,
+        workTarget: v.workTarget ? [Math.round(v.workTarget[0]), Math.round(v.workTarget[1])] : null,
+        flipX: !!v.flipX, workPhase: Math.round((v.workPhase || 0) * 100) / 100
+      })),
+      workParticleCount: workParticles.length,
       farmActivePlots: activePlots,
       progression,
       hitTestWorld: (wx, wy) => hitTest(wx, wy)

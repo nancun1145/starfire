@@ -132,7 +132,7 @@
           <div class="pt-1 border-t border-stone-200 space-y-1 text-xs">
             <div class="flex justify-between items-center">
               <span class="text-stone-500">人口 / 上限</span>
-              <span id="statPop" class="mono font-bold text-teal-800">0 / 0</span>
+              <span id="statPop" class="mono font-bold text-teal-800">1 / 1</span>
             </div>
             <div class="w-full h-1 bg-stone-200 rounded-full overflow-hidden">
               <div id="popGrowthBar" class="h-full bg-teal-600 transition-all duration-200" style="width: 0%"></div>
@@ -244,13 +244,13 @@
               <span id="buildTabLabel">文明建设</span> <span id="buildTabBadge" class="ml-1 text-xs mono text-stone-500">(0)</span>
             </button>
             <button data-tab="industry" class="evolve-tab">
-              <span id="industryTabLabel">人口与工业</span> <span id="jobsTabBadge" class="ml-1 px-1.5 py-0.5 rounded-full bg-stone-200 text-stone-800 text-xs mono">0/0</span>
+              <span id="industryTabLabel">人口与工业</span> <span id="jobsTabBadge" class="ml-1 px-1.5 py-0.5 rounded-full bg-stone-200 text-stone-800 text-xs mono">1/1</span>
             </button>
             <button data-tab="civic" id="tabCivicBtn" class="evolve-tab hidden">
               <span id="civicTabLabel">政商外交</span> <span id="civicTabBadge" class="ml-1 px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-950 text-xs mono">易物</span>
             </button>
             <button data-tab="tech" class="evolve-tab">
-              科技树 <span id="techTabBadge" class="ml-1 px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-xs mono">0/84</span>
+              科技树 <span id="techTabBadge" class="ml-1 px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-xs mono">0/88</span>
             </button>
             <button data-tab="traits" class="evolve-tab">
               特质与理念 <span id="traitsTabBadge" class="ml-1 px-1.5 py-0.5 rounded-full bg-teal-100 text-teal-900 text-xs mono">0/6</span>
@@ -261,17 +261,18 @@
         <!-- TAB CONTENT AREA (Persistent DOM!) -->
         <div id="tabContentScroll" class="flex-1 min-h-0 overflow-y-auto pr-1">
 
-          <!-- TAB 1: Wonders, Quick Techs & 27 Unified Buildings -->
+          <!-- TAB 1: Wonders, Quick Techs & 27 Categorized Unified Buildings -->
           <div id="panelBuild" class="space-y-2 pb-2">
             <!-- Completed Ancient Wonders Badges -->
             <div id="completedWondersBar" class="hidden flex flex-wrap items-center gap-1.5"></div>
 
-            <!-- Active 4-Stage Wonder Card -->
+            <!-- Active 4-Stage Optional Wonder Card -->
             <div id="wonderSection" class="hidden wonder-card rounded-lg p-2.5 space-y-2">
               <div class="flex flex-wrap items-center justify-between gap-1.5">
-                <div class="flex items-center gap-1.5 min-w-0">
+                <div class="flex flex-wrap items-center gap-1.5 min-w-0">
                   <span id="wonderTitle" class="text-sm font-bold text-amber-950">🏛 四阶奇观</span>
                   <span id="wonderStageBadge" class="text-xs mono px-2 py-0.5 rounded-full bg-amber-700 text-amber-50 font-bold">0 / 4 阶</span>
+                  <span id="wonderOptionalTag" class="text-xs px-2 py-0.5 rounded-full bg-teal-50 border border-teal-300 text-teal-900 font-semibold">可选奇观 · 永久全局加成（不卡时代晋升）</span>
                 </div>
                 <span id="wonderDiscountBadge" class="hidden text-xs px-2 py-0.5 rounded bg-teal-100 border border-teal-300 text-teal-900 font-semibold">造价减免</span>
               </div>
@@ -302,10 +303,11 @@
 
             <div>
               <div class="flex items-center justify-between mb-1 px-0.5">
-                <span id="lblBuildingsSection" class="text-xs font-bold text-stone-700">文明建筑（原地升级保留数量）</span>
+                <span id="lblBuildingsSection" class="text-xs font-bold text-stone-700">文明建筑（分类浏览 · 原地升级保留数量）</span>
                 <span class="text-xs text-stone-500">悬停看详卡 · Q 排队</span>
               </div>
-              <div id="gridBuildings" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-1.5"></div>
+              <div id="buildCatFilterBar" class="hidden flex flex-wrap items-center gap-1 mb-1.5"></div>
+              <div id="gridBuildings" class="space-y-2"></div>
             </div>
           </div>
 
@@ -431,7 +433,7 @@
                 人口分工 <span class="font-normal text-stone-500">· 点岗位名设 ★ 默认 · 永不清零</span>
               </span>
               <span id="jobsHeaderSummary" class="text-xs font-bold mono px-2 py-0.5 rounded bg-white border border-stone-300 text-stone-900 shrink-0">
-                总人口 0 / 0
+                总人口 1 / 1
               </span>
             </div>
 
@@ -562,17 +564,17 @@
             </div>
           </div>
 
-          <!-- TAB 4: 84-TECH CONTINUOUS TREE (3 ERAS x 3 ACTS) -->
+          <!-- TAB 4: 88-TECH CONTINUOUS TREE (3 ERAS x 3 ACTS) -->
           <div id="panelTech" class="hidden space-y-2.5 pb-2">
             <div class="flex flex-wrap items-center justify-between gap-2 px-0.5">
               <div id="techEraFilterBar" class="flex flex-wrap items-center gap-1 text-xs">
                 <button data-techera="current" class="tech-era-btn px-2.5 py-1 rounded bg-teal-700 text-white font-bold">当前时代</button>
-                <button data-techera="1" class="tech-era-btn px-2.5 py-1 rounded bg-white border border-stone-300 text-stone-700">石器 (26)</button>
-                <button data-techera="2" class="tech-era-btn px-2.5 py-1 rounded bg-white border border-stone-300 text-stone-700">青铜 (28)</button>
+                <button data-techera="1" class="tech-era-btn px-2.5 py-1 rounded bg-white border border-stone-300 text-stone-700">石器 (27)</button>
+                <button data-techera="2" class="tech-era-btn px-2.5 py-1 rounded bg-white border border-stone-300 text-stone-700">青铜 (31)</button>
                 <button data-techera="3" class="tech-era-btn px-2.5 py-1 rounded bg-white border border-stone-300 text-stone-700">铁器 (30)</button>
-                <button data-techera="all" class="tech-era-btn px-2.5 py-1 rounded bg-white border border-stone-300 text-stone-700">全部 (84)</button>
+                <button data-techera="all" class="tech-era-btn px-2.5 py-1 rounded bg-white border border-stone-300 text-stone-700">全部 (88)</button>
               </div>
-              <span id="techProgressSummary" class="text-xs mono text-stone-600 font-semibold">0 / 84</span>
+              <span id="techProgressSummary" class="text-xs mono text-stone-600 font-semibold">0 / 88</span>
             </div>
             <div id="techTreeSections" class="space-y-2.5"></div>
           </div>

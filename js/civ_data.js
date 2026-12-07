@@ -15,20 +15,20 @@
       oceanName: '浅礁石器时代',
       title: '石器聚落',
       oceanTitle: '浅礁聚落',
-      subtitle: '采石生火、农耕定居与巨石星阵',
-      oceanSubtitle: '磨刃引泉、藻贝养殖与潮汐巨碑',
+      subtitle: '打制石器、可控用火、原始农耕与青铜配比试炼',
+      oceanSubtitle: '磨刃引泉、藻贝养殖与热泉铜锡试炼',
       badgeCls: 'bg-amber-100 text-amber-950 border-amber-400',
       foodPerPop: 0.78,
       acts: {
         land: [
-          { act: 1, title: '第一幕 · 原始求生', subtitle: '打石生火、搭建住所、历法与农耕' },
-          { act: 2, title: '第二幕 · 定居与器作', subtitle: '仓储粮仓、编绳工坊、制陶与哨戒' },
-          { act: 3, title: '第三幕 · 繁盛与青铜曙光', subtitle: '长屋灌溉、易物红铜与四阶巨石星阵' }
+          { act: 1, title: '第一幕 · 原始求生', subtitle: '奥杜威石器、可控用火、定居茅舍与原始农耕' },
+          { act: 2, title: '第二幕 · 定居与器作', subtitle: '干栏仓储、器作工坊、快轮制陶与哨望防御' },
+          { act: 3, title: '第三幕 · 铜冶探索与青铜曙光', subtitle: '红铜冷锻、孔雀石高温陶窑还原与锡铜配比试炼' }
         ],
         ocean: [
-          { act: 1, title: '第一幕 · 浅礁求生', subtitle: '磨刃引泉、营建礁穴、潮汐历与藻耕' },
-          { act: 2, title: '第二幕 · 定礁与器作', subtitle: '冷窖储洞、编网礁坊、压坯与哨阵' },
-          { act: 3, title: '第三幕 · 繁盛与青铜曙光', subtitle: '珊瑚大穴、热泉红铜与四阶潮汐巨碑' }
+          { act: 1, title: '第一幕 · 浅礁求生', subtitle: '礁骨打制、热泉温槽、定居岩穴与藻贝养殖' },
+          { act: 2, title: '第二幕 · 定礁与器作', subtitle: '冷流礁窖、深海工室、矿泥压坯与珊瑚哨阵' },
+          { act: 3, title: '第三幕 · 铜冶探索与深海青铜曙光', subtitle: '自然铜冷锻、热泉高压熔腔与铜锡配比试炼' }
         ]
       }
     },
@@ -39,20 +39,20 @@
       oceanName: '深海青铜时代',
       title: '青铜城邦',
       oceanTitle: '深海礁邦',
-      subtitle: '铜锡铸冶、币制税政、商路与列邦外交',
-      oceanSubtitle: '热泉合金、珠贝税政、洋流商路与礁邦外交',
+      subtitle: '铜锡合铸、成文法典、商路外交与块炼海绵铁',
+      oceanSubtitle: '热泉合铸、成文法典、洋流商路与裂谷海绵铁',
       badgeCls: 'bg-emerald-100 text-emerald-950 border-emerald-400',
       foodPerPop: 0.88,
       acts: {
         land: [
-          { act: 1, title: '第一幕 · 铜锡铸冶与城邦升级', subtitle: '寻锡双矿、青铜铸坊、夯砖民居与铸币税率' },
-          { act: 2, title: '第二幕 · 政体商路与邻邦经略', subtitle: '城邦政体、河港被动商路、石墙甲兵与外交' },
-          { act: 3, title: '第三幕 · 太阳神殿与铁器黎明', subtitle: '祭司神庙、精铸方阵与青铜太阳阶梯塔' }
+          { act: 1, title: '第一幕 · 铜锡合铸与城邦筑基', subtitle: '锡石勘探、双釜青铜、楔形文字与吕底亚金币' },
+          { act: 2, title: '第二幕 · 法典商路与列邦经略', subtitle: '《汉谟拉比法典》、腓尼基河港、甲兵与阿马尔奈外交' },
+          { act: 3, title: '第三幕 · 陨铁试炼与锻铁黎明', subtitle: '陨铁初探、鼓风提温、块炼海绵铁与折叠锻打排渣' }
         ],
         ocean: [
-          { act: 1, title: '第一幕 · 热泉铸铜与礁邦升级', subtitle: '海岭探锡、青铜铸室、珊瑚民居与珠贝税政' },
-          { act: 2, title: '第二幕 · 礁政商路与邻邦经略', subtitle: '礁邦政体、洋流商路、礁甲军营与深海外交' },
-          { act: 3, title: '第三幕 · 潮汐圣殿与铁器黎明', subtitle: '潮汐圣殿、高压模铸与深海青铜潮汐神殿' }
+          { act: 1, title: '第一幕 · 热泉合铸与礁邦筑基', subtitle: '海岭探锡、双腔压铸、玄武铭板与珠贝铸币' },
+          { act: 2, title: '第二幕 · 法典商路与邻礁经略', subtitle: '礁邦法典、洋流商栈、礁甲军制与暗流外交' },
+          { act: 3, title: '第三幕 · 陨铁试炼与淬铁黎明', subtitle: '深海陨铁、裂谷增压、热腔海绵铁与折叠锻压排渣' }
         ]
       }
     },
@@ -63,20 +63,20 @@
       oceanName: '裂谷铁器时代',
       title: '铁器帝国',
       oceanTitle: '裂谷海国',
-      subtitle: '双轴鼓风高炉、机械动力网格、三省一统与蒸汽初鸣',
+      subtitle: '水排双轴高炉、机械动力网格、三省一统与蒸汽初鸣',
       oceanSubtitle: '双轴热泉高炉、潮汐动力网格、三海省一统与动力初鸣',
       badgeCls: 'bg-slate-200 text-slate-900 border-slate-400',
       foodPerPop: 0.94,
       acts: {
         land: [
-          { act: 1, title: '第一幕 · 铁煤开掘与高炉筑城', subtitle: '块炼熟铁、煤矿竖井、双轴高炉与石砌民宅' },
-          { act: 2, title: '第二幕 · 精钢动力与学院协同', subtitle: '渗碳炼钢、机械动力网格、光学玻璃与帝国学院' },
-          { act: 3, title: '第三幕 · 帝国大一统与工业黎明', subtitle: '三省整合、钢铁灯塔奇观、蒸汽锅炉与工业曙光' }
+          { act: 1, title: '第一幕 · 铁煤开掘与水排高炉', subtitle: '锻铁铁砧、深层煤炭、阿基米德矿道与汉代水排高炉' },
+          { act: 2, title: '第二幕 · 坩埚精钢与博学学院', subtitle: '乌兹高碳钢、水轮传动、活字印刷与亚历山大博学学院' },
+          { act: 3, title: '第三幕 · 焦炭炼钢与蒸汽工业黎明', subtitle: '达比焦炭炼铁、威尔金森高压钢缸、纽科门泵与瓦特蒸汽机' }
         ],
         ocean: [
-          { act: 1, title: '第一幕 · 铁砂硫碳与热泉高炉', subtitle: '裂谷淬铁、硫碳矿井、双轴热泉高炉与玄武礁居' },
-          { act: 2, title: '第二幕 · 合金动力与博物协同', subtitle: '合金钢冶炼、潮汐动力网格、热泉晶镜与博物总院' },
-          { act: 3, title: '第三幕 · 深海大一统与动力黎明', subtitle: '三海省整合、钢骨观测穹顶、超压涡轮与动力曙光' }
+          { act: 1, title: '第一幕 · 铁砂硫碳与双轴热泉高炉', subtitle: '裂谷熟铁、热泉硫碳、螺旋矿道与潮驱热泉高炉' },
+          { act: 2, title: '第二幕 · 密封合金钢与博物总院', subtitle: '坩埚合金钢、潮汐传动、声纹铭印与深海博物总院' },
+          { act: 3, title: '第三幕 · 硫碳精炼与深海动力黎明', subtitle: '高纯硫碳精炼、耐压合金钢缸与双级循环热泉动力机' }
         ]
       }
     }
@@ -229,8 +229,8 @@
     },
     {
       id: 'knowledge', era: 1, defaultName: '知识', oceanName: '潮汐铭典',
-      desc: '从日晷历法演进至泥板典籍与学院科学，驱动 84 项连贯科技突破。',
-      oceanDesc: '从潮汐石标演进至玄武铭典与深海博物学，驱动 84 项连贯科技突破。',
+      desc: '从日晷历法演进至泥板典籍与学院科学，驱动 88 项连贯科技突破。',
+      oceanDesc: '从潮汐石标演进至玄武铭典与深海博物学，驱动 88 项连贯科技突破。',
       color: '#0f766e', barCls: 'bg-teal-600', textCls: 'text-teal-800',
       baseCap: 80, initialUnlocked: false, unlockTech: 'sundial', tradeable: false
     },
@@ -438,20 +438,30 @@
   ];
 
   // =========================================================================
-  // 5. 27 座统一连贯建筑（10 座核心原地升级 + 17 座连贯扩展建筑）
+  // 5. 7 大 Evolve 风格建筑分类 + 27 座统一连贯建筑（10 核心原地升级 + 17 扩展）
   // =========================================================================
+  const BUILDING_CATEGORIES = [
+    { id: 'housing',  name: '居住与人口',     oceanName: '礁居与族群', icon: '🏠', accentCls: 'bld-cat-housing' },
+    { id: 'food',     name: '农粮与供给',     oceanName: '藻粮与捕捞', icon: '🌾', accentCls: 'bld-cat-food' },
+    { id: 'storage',  name: '仓储与后勤',     oceanName: '礁窖与仓储', icon: '📦', accentCls: 'bld-cat-storage' },
+    { id: 'resource', name: '资源采掘',       oceanName: '礁矿与采割', icon: '⛏', accentCls: 'bld-cat-resource' },
+    { id: 'industry', name: '工坊与动力',     oceanName: '工室与动力', icon: '⚙', accentCls: 'bld-cat-industry' },
+    { id: 'science',  name: '科研与文教',     oceanName: '铭典与礼乐', icon: '📚', accentCls: 'bld-cat-science' },
+    { id: 'civic',    name: '商贸市政与军防', oceanName: '商盟与海防', icon: '🏛', accentCls: 'bld-cat-civic' }
+  ];
+
   const BUILDINGS = [
     // ---------- A. 10 座原地换代升级核心建筑 ----------
     {
-      id: 'housing', core: true, isHousing: true, era: 1, zone: 'center',
+      id: 'housing', category: 'housing', core: true, isHousing: true, era: 1, zone: 'center',
       unlockTech: 'shelter', baseCost: { lumber: 24, stone: 12 }, costScale: 1.24,
       tiers: [
         {
           era: 1, upgradeTech: null,
           landName: '简易窝棚', oceanName: '浅礁居穴',
           sprite: 'bld_hut', oceanSprite: 'bld_ocean_hut',
-          desc: '遮风挡雨的部落居所，每座提供 +2 人口上限（后续随科技原地升级为夯砖民居与石砌民宅）。',
-          oceanDesc: '遮挡暗流的浅礁居室，每座提供 +2 人口上限（后续随科技原地升级为珊瑚民居与玄武礁居）。',
+          desc: '遮风挡雨的部落居所，每座提供 +2 人口上限（营地火塘自带 1 基础容量；后续随科技原地升级为夯砖民居与石砌民宅）。',
+          oceanDesc: '遮挡暗流的浅礁居室，每座提供 +2 人口上限（浅礁营心自带 1 基础容量；后续随科技原地升级为珊瑚民居与玄武礁居）。',
           shortFx: '+2 人口上限', oceanShortFx: '+2 人口上限',
           stats: { popCap: 2 }
         },
@@ -476,7 +486,7 @@
       ]
     },
     {
-      id: 'mansion', core: true, isHousing: true, era: 1, zone: 'center',
+      id: 'mansion', category: 'housing', core: true, isHousing: true, era: 1, zone: 'center',
       unlockTech: 'longhouse_tech', baseCost: { lumber: 125, stone: 115, tools: 5, fabric: 5 }, costScale: 1.29,
       tiers: [
         {
@@ -509,7 +519,7 @@
       ]
     },
     {
-      id: 'farm', core: true, era: 1, zone: 'farm',
+      id: 'farm', category: 'food', core: true, era: 1, zone: 'farm',
       unlockTech: 'farming', baseCost: { lumber: 24, food: 20 }, costScale: 1.28,
       tiers: [
         {
@@ -542,7 +552,7 @@
       ]
     },
     {
-      id: 'granary', core: true, isStorage: true, era: 1, zone: 'farm',
+      id: 'granary', category: 'storage', core: true, isStorage: true, era: 1, zone: 'farm',
       unlockTech: 'storage', baseCost: { lumber: 44, stone: 30 }, costScale: 1.28,
       tiers: [
         {
@@ -575,7 +585,7 @@
       ]
     },
     {
-      id: 'shed', core: true, isStorage: true, era: 1, zone: 'center',
+      id: 'shed', category: 'storage', core: true, isStorage: true, era: 1, zone: 'center',
       unlockTech: 'storage', baseCost: { lumber: 48, stone: 36 }, costScale: 1.28,
       tiers: [
         {
@@ -608,7 +618,7 @@
       ]
     },
     {
-      id: 'workshop', core: true, era: 1, zone: 'industry',
+      id: 'workshop', category: 'industry', core: true, era: 1, zone: 'industry',
       unlockTech: 'workshop_tech', baseCost: { lumber: 58, stone: 52, tools: 2 }, costScale: 1.30,
       tiers: [
         {
@@ -641,7 +651,7 @@
       ]
     },
     {
-      id: 'market', core: true, isStorage: true, era: 1, zone: 'center',
+      id: 'market', category: 'civic', core: true, isStorage: true, era: 1, zone: 'center',
       unlockTech: 'barter_post', baseCost: { lumber: 130, stone: 115, masonry: 5, fabric: 6 }, costScale: 1.34,
       tiers: [
         {
@@ -674,7 +684,7 @@
       ]
     },
     {
-      id: 'metal_mine', core: true, isStorage: true, era: 1, zone: 'quarry',
+      id: 'metal_mine', category: 'resource', core: true, isStorage: true, era: 1, zone: 'quarry',
       unlockTech: 'prospecting', baseCost: { lumber: 120, stone: 145, tools: 6, fabric: 5 }, costScale: 1.35,
       tiers: [
         {
@@ -707,7 +717,7 @@
       ]
     },
     {
-      id: 'smelter', core: true, era: 1, zone: 'industry', fireRelated: true,
+      id: 'smelter', category: 'industry', core: true, era: 1, zone: 'industry', fireRelated: true,
       unlockTech: 'high_kiln', baseCost: { stone: 280, masonry: 16, copper: 140, tools: 12 }, costScale: 1.38,
       tiers: [
         {
@@ -740,7 +750,7 @@
       ]
     },
     {
-      id: 'library', core: true, isStorage: true, era: 1, zone: 'center',
+      id: 'library', category: 'science', core: true, isStorage: true, era: 1, zone: 'center',
       unlockTech: 'oral_tradition', baseCost: { lumber: 66, stone: 70, fabric: 3 }, costScale: 1.28,
       tiers: [
         {
@@ -775,7 +785,7 @@
 
     // ---------- B. 17 座连贯扩展建筑（8 石器 + 3 青铜 + 6 铁器） ----------
     {
-      id: 'lumber_camp', core: false, isStorage: true, era: 1, zone: 'industry',
+      id: 'lumber_camp', category: 'resource', core: false, isStorage: true, era: 1, zone: 'industry',
       unlockTech: 'stone_axe', baseCost: { lumber: 32, stone: 18 }, costScale: 1.30,
       tiers: [
         {
@@ -799,7 +809,7 @@
       ]
     },
     {
-      id: 'quarry_pit', core: false, isStorage: true, era: 1, zone: 'quarry',
+      id: 'quarry_pit', category: 'resource', core: false, isStorage: true, era: 1, zone: 'quarry',
       unlockTech: 'quarrying', baseCost: { lumber: 34, stone: 24 }, costScale: 1.30,
       tiers: [
         {
@@ -823,7 +833,7 @@
       ]
     },
     {
-      id: 'hunting_camp', core: false, era: 1, zone: 'river',
+      id: 'hunting_camp', category: 'food', core: false, era: 1, zone: 'river',
       unlockTech: 'cordage', baseCost: { lumber: 52, stone: 26, furs: 8 }, costScale: 1.32,
       tiers: [
         {
@@ -838,7 +848,7 @@
       ]
     },
     {
-      id: 'pasture', core: false, isStorage: true, era: 1, zone: 'farm',
+      id: 'pasture', category: 'food', core: false, isStorage: true, era: 1, zone: 'farm',
       unlockTech: 'animal_taming', baseCost: { lumber: 90, food: 75, fabric: 4 }, costScale: 1.34,
       tiers: [
         {
@@ -853,7 +863,7 @@
       ]
     },
     {
-      id: 'weaver', core: false, era: 1, zone: 'industry',
+      id: 'weaver', category: 'industry', core: false, era: 1, zone: 'industry',
       unlockTech: 'weaving', baseCost: { lumber: 88, furs: 38, fabric: 5 }, costScale: 1.32,
       tiers: [
         {
@@ -877,7 +887,7 @@
       ]
     },
     {
-      id: 'irrigation', core: false, era: 1, zone: 'farm',
+      id: 'irrigation', category: 'food', core: false, era: 1, zone: 'farm',
       unlockTech: 'irrigation_tech', baseCost: { stone: 85, lumber: 55, tools: 4 }, costScale: 1.34,
       tiers: [
         {
@@ -901,7 +911,7 @@
       ]
     },
     {
-      id: 'culture', core: false, era: 1, zone: 'center',
+      id: 'culture', category: 'science', core: false, era: 1, zone: 'center',
       unlockTech: 'totem_rite', baseCost: { stone: 130, lumber: 95, masonry: 5, furs: 36 }, costScale: 1.36,
       tiers: [
         {
@@ -925,7 +935,7 @@
       ]
     },
     {
-      id: 'fortress', core: false, era: 1, zone: 'river',
+      id: 'fortress', category: 'civic', core: false, era: 1, zone: 'river',
       unlockTech: 'watchtower_tech', baseCost: { lumber: 78, stone: 56, fabric: 4 }, costScale: 1.36,
       tiers: [
         {
@@ -959,7 +969,7 @@
     },
     // 青铜时代新增（3）
     {
-      id: 'treasury_bank', core: false, isStorage: true, era: 2, zone: 'center',
+      id: 'treasury_bank', category: 'civic', core: false, isStorage: true, era: 2, zone: 'center',
       unlockTech: 'coinage', baseCost: { stone: 190, masonry: 14, bronze: 8, gold: 120 }, costScale: 1.38,
       tiers: [
         {
@@ -983,7 +993,7 @@
       ]
     },
     {
-      id: 'harbor_wharf', core: false, era: 2, zone: 'river',
+      id: 'harbor_wharf', category: 'civic', core: false, era: 2, zone: 'river',
       unlockTech: 'river_wharf', baseCost: { lumber: 240, stone: 190, bronze: 14, fabric: 10, gold: 220 }, costScale: 1.38,
       tiers: [
         {
@@ -1007,7 +1017,7 @@
       ]
     },
     {
-      id: 'sun_temple', core: false, era: 2, zone: 'center',
+      id: 'sun_temple', category: 'civic', core: false, era: 2, zone: 'center',
       unlockTech: 'sun_cult', baseCost: { stone: 280, masonry: 24, bronze: 18, gold: 320 }, costScale: 1.42,
       tiers: [
         {
@@ -1023,7 +1033,7 @@
     },
     // 铁器时代新增（6）
     {
-      id: 'coal_mine', core: false, isStorage: true, era: 3, zone: 'quarry',
+      id: 'coal_mine', category: 'resource', core: false, isStorage: true, era: 3, zone: 'quarry',
       unlockTech: 'coal_prospecting', baseCost: { lumber: 280, stone: 340, iron: 16, gold: 480 }, costScale: 1.38,
       tiers: [
         {
@@ -1038,7 +1048,7 @@
       ]
     },
     {
-      id: 'watermill', core: false, era: 3, zone: 'farm',
+      id: 'watermill', category: 'industry', core: false, era: 3, zone: 'farm',
       unlockTech: 'mechanical_power', baseCost: { lumber: 320, stone: 360, iron: 22, masonry: 18, gold: 620 }, costScale: 1.38,
       tiers: [
         {
@@ -1053,7 +1063,7 @@
       ]
     },
     {
-      id: 'observatory', core: false, isStorage: true, era: 3, zone: 'academy',
+      id: 'observatory', category: 'science', core: false, isStorage: true, era: 3, zone: 'academy',
       unlockTech: 'optical_astronomy', baseCost: { stone: 460, masonry: 28, glass: 16, steel: 14, gold: 1200 }, costScale: 1.40,
       tiers: [
         {
@@ -1068,7 +1078,7 @@
       ]
     },
     {
-      id: 'printing_hall', core: false, isStorage: true, era: 3, zone: 'academy',
+      id: 'printing_hall', category: 'science', core: false, isStorage: true, era: 3, zone: 'academy',
       unlockTech: 'movable_type', baseCost: { lumber: 380, iron: 28, steel: 18, fabric: 24, gold: 1050 }, costScale: 1.40,
       tiers: [
         {
@@ -1083,7 +1093,7 @@
       ]
     },
     {
-      id: 'glass_foundry', core: false, era: 3, zone: 'industry', fireRelated: true,
+      id: 'glass_foundry', category: 'industry', core: false, era: 3, zone: 'industry', fireRelated: true,
       unlockTech: 'glass_blowing', baseCost: { stone: 360, coal: 160, iron: 20, masonry: 20, gold: 820 }, costScale: 1.38,
       tiers: [
         {
@@ -1098,7 +1108,7 @@
       ]
     },
     {
-      id: 'steam_boiler', core: false, era: 3, zone: 'industry', fireRelated: true,
+      id: 'steam_boiler', category: 'industry', core: false, era: 3, zone: 'industry', fireRelated: true,
       unlockTech: 'experimental_steam', baseCost: { steel: 140, iron: 90, masonry: 65, coal: 650, gold: 3200 }, costScale: 1.48,
       tiers: [
         {
@@ -1115,960 +1125,1013 @@
   ];
 
   // =========================================================================
-  // 6. 84 项无重复连贯科技树（26 石器 + 28 青铜 + 30 铁器 = 84）
+  // 6. 88 项著名历史发明连贯科技树（27 石器 + 31 青铜 + 30 铁器 = 88）
+  //    所有时代晋升均由真实历史冶金/工艺探索链驱动，三座奇观为可选永久加成！
   // =========================================================================
   const TECHS = [
-    // ==================== ERA 1 · 石器时代（26 项） ====================
+    // ==================== ERA 1 · 石器时代（27 项） ====================
     // Act 1 (8)
     {
-      id: 'club', era: 1, act: 1, name: '打制木棍',
+      id: 'club', era: 1, act: 1, name: '奥杜威打制石器',
       prereqs: [], cost: { lumber: 10 },
-      desc: '削尖硬木作为趁手采集与防身器具，并开辟河岸猎场。',
+      desc: '以砾石相互敲击出锋利刃缘，开启最古老的奥杜威石器工具工艺，并开辟河岸猎场。',
       effectTag: '手动采食/采木 +50% · 开辟河岸猎场',
-      goalHint: '攒 10 木材研究「打制木棍」',
+      goalHint: '攒 10 木材研究「奥杜威打制石器」',
       ocean: {
-        name: '礁骨长矛',
-        desc: '削磨坚硬海兽骨作为采集与护身器具，并开辟洋流海沟。',
+        name: '深礁骨刃打制',
+        desc: '削磨坚硬海兽骨与黑曜砾石作为采集与护身器具，并开辟洋流海沟。',
         effectTag: '手动采藻/割木 +50% · 开辟洋流海沟',
-        goalHint: '攒 10 巨藻韧木研究「礁骨长矛」'
+        goalHint: '攒 10 巨藻韧木研究「深礁骨刃打制」'
       }
     },
     {
-      id: 'bone_tools', era: 1, act: 1, name: '骨石工具',
+      id: 'bone_tools', era: 1, act: 1, name: '阿舍利手斧与骨器',
       prereqs: ['club'], cost: { food: 22, lumber: 26 },
-      desc: '将兽骨与锋利燧石绑成凿具刮刀，开始稳定采石并开辟矿崖石场。',
+      desc: '双面精修对称的阿舍利手斧与骨凿刮刀，开始稳定开采石料并开辟矿崖石场。',
       effectTag: '解锁石料 · 开辟矿崖石场 · 手动采集 +25%',
-      goalHint: '研究「骨石工具」解锁石料并开辟矿崖',
+      goalHint: '研究「阿舍利手斧与骨器」解锁石料并开辟矿崖',
       ocean: {
-        name: '贝刃礁具',
-        desc: '将巨贝利刃与黑曜岩片绑成采掘工具，开始开采玄武礁石并开辟岩崖。',
+        name: '黑曜贝斧与骨器',
+        desc: '双面精磨黑曜岩片与巨贝骨凿，开始开采玄武礁石并开辟岩崖。',
         effectTag: '解锁玄武礁石 · 开辟玄武岩崖 · 手动采集 +25%',
-        goalHint: '研究「贝刃礁具」解锁礁石并开辟岩崖'
+        goalHint: '研究「黑曜贝斧与骨器」解锁礁石并开辟岩崖'
       }
     },
     {
-      id: 'fire', era: 1, act: 1, name: '生火取暖', fireRelated: true,
+      id: 'fire', era: 1, act: 1, name: '可控用火与火塘', fireRelated: true,
       prereqs: ['bone_tools'], cost: { lumber: 44, stone: 30 },
-      desc: '保留火种熟食取暖、驱散严寒，提升部落士气并节省口粮。',
+      desc: '以石圈筑起可控火塘，掌握熟食、取暖与驱兽技艺，稳住寒季并大幅省粮。',
       effectTag: '士气 +6% · 口粮消耗 -10% · 寒冬保暖',
-      goalHint: '研究「生火取暖」稳住寒季与士气',
+      goalHint: '研究「可控用火与火塘」稳住寒季与士气',
       ocean: {
-        name: '导引热泉',
+        name: '热泉温槽导引',
         desc: '用玄武岩槽引流温暖海底热泉供暖保鲜，提升礁群士气并省下口粮。',
         effectTag: '士气 +6% · 口粮消耗 -10% · 寒流保暖',
-        goalHint: '研究「导引热泉」稳住寒流与士气'
+        goalHint: '研究「热泉温槽导引」稳住寒流与士气'
       }
     },
     {
-      id: 'shelter', era: 1, act: 1, name: '搭建住所',
+      id: 'shelter', era: 1, act: 1, name: '新石器定居茅舍',
       prereqs: ['bone_tools'], cost: { lumber: 46, stone: 34 },
-      desc: '搭起遮风挡雨的聚落窝棚，正式迎来人口增长与分工。',
-      effectTag: '解锁简易窝棚、人口增长与分工',
-      goalHint: '研究「搭建住所」迎来首批族人',
+      desc: '立柱覆草筑起定居茅舍，突破营地 1 人基础上限，迎来人口繁衍与分工。',
+      effectTag: '解锁简易窝棚，突破 1 人上限并开启人口增长',
+      goalHint: '研究「新石器定居茅舍」兴建居所扩充人口',
       ocean: {
-        name: '营建礁穴',
-        desc: '在浅礁岩坡筑起遮挡暗流的居穴，正式迎来族群增长与分工。',
-        effectTag: '解锁浅礁居穴、人口增长与分工',
-        goalHint: '研究「营建礁穴」迎来首批族人'
+        name: '浅礁定居岩穴',
+        desc: '在浅礁岩坡筑起遮挡暗流的居穴，突破营心 1 人基础上限，迎来族群繁衍。',
+        effectTag: '解锁浅礁居穴，突破 1 人上限并开启族群增长',
+        goalHint: '研究「浅礁定居岩穴」扩建礁穴增加人口'
       }
     },
     {
-      id: 'basketry', era: 1, act: 1, name: '编篓储食',
+      id: 'basketry', era: 1, act: 1, name: '绳纹编篮储食',
       prereqs: ['shelter'], cost: { food: 54, lumber: 62, stone: 40 },
-      desc: '用韧条编织背篓与储筐，增加携带量并拓宽初期基础储量。',
+      desc: '用柔韧藤条编织绳纹背篓与储筐，提升携带量并拓宽初期基础储量上限。',
       effectTag: '食/木/石基础上限 +35 · 手动采集 +25%',
-      goalHint: '研究「编篓储食」扩大储量并加速采集',
+      goalHint: '研究「绳纹编篮储食」扩大储量并加速采集',
       ocean: {
-        name: '编囊储鲜',
-        desc: '用坚韧海藻编成背囊与浮篮，提高采集载量并拓宽初期礁储。',
+        name: '巨藻编囊储鲜',
+        desc: '用坚韧海藻编成背囊与浮篮，提高采集载量并拓宽初期礁储上限。',
         effectTag: '藻/韧木/礁石上限 +35 · 手动采集 +25%',
-        goalHint: '研究「编囊储鲜」扩大礁储并加速采集'
+        goalHint: '研究「巨藻编囊储鲜」扩大礁储并加速采集'
       }
     },
     {
-      id: 'herbalism', era: 1, act: 1, name: '草药辨识',
+      id: 'herbalism', era: 1, act: 1, name: '本草草药辨识',
       prereqs: ['shelter'], cost: { food: 60, lumber: 50, stone: 32 },
-      desc: '辨识疗伤退热草药，加快人口繁衍并降低外敌袭扰伤损。',
+      desc: '总结百草疗伤退热经验，加快族群繁衍并减轻外敌袭扰造成的损失。',
       effectTag: '人口增长 +15% · 袭扰损失 -15%',
-      goalHint: '研究「草药辨识」守护族人康健',
+      goalHint: '研究「本草草药辨识」守护族人康健',
       ocean: {
-        name: '药藻辨识',
+        name: '共生药藻辨识',
         desc: '辨识疗伤共生海藻与海绵分泌物，加快繁衍并降低袭扰伤损。',
         effectTag: '人口增长 +15% · 袭扰损失 -15%',
-        goalHint: '研究「药藻辨识」守护礁群康健'
+        goalHint: '研究「共生药藻辨识」守护礁群康健'
       }
     },
     {
-      id: 'sundial', era: 1, act: 1, name: '巨石日晷',
+      id: 'sundial', era: 1, act: 1, name: '巨石日晷与回归年',
       prereqs: ['fire', 'shelter'], cost: { lumber: 72, stone: 76 },
-      desc: '立石观影记录寒暑节气，开启知识积累与四季历法。',
+      desc: '立石观影测定二至二分与回归年节气，开启系统化的知识积累与四季历法。',
       effectTag: '解锁知识与历法 · 基础 +0.38 知识/s',
-      goalHint: '研究「巨石日晷」开启知识积累',
+      goalHint: '研究「巨石日晷与回归年」开启知识积累',
       ocean: {
-        name: '潮汐石标',
+        name: '潮汐石标与大潮历',
         desc: '立起玄武石标观测大潮与洋流节律，开启潮汐铭典与四季历法。',
         effectTag: '解锁潮汐铭典 · 基础 +0.38 铭典/s',
-        goalHint: '研究「潮汐石标」开启潮汐铭典'
+        goalHint: '研究「潮汐石标与大潮历」开启潮汐铭典'
       }
     },
     {
-      id: 'farming', era: 1, act: 1, name: '原始农耕',
+      id: 'farming', era: 1, act: 1, name: '新月沃地原始农耕',
       prereqs: ['shelter', 'basketry'], cost: { food: 58, lumber: 68, stone: 44 },
-      desc: '留种播撒开垦河谷沃土，开辟农田沃土并稳住全族粮食。',
+      desc: '驯化野生禾谷留种播撒，在新月沃地般的河谷沃土开启定居农耕革命。',
       effectTag: '开辟农田沃土 · 解锁开垦农田',
-      goalHint: '研究「原始农耕」开辟农田沃土',
+      goalHint: '研究「新月沃地原始农耕」开辟农田沃土',
       ocean: {
-        name: '藻贝养殖',
-        desc: '选育丰产巨藻与双壳贝苗，开辟潮汐礁坪并稳住全族粮产。',
+        name: '潮坪巨藻贝类养殖',
+        desc: '选育丰产巨藻与双壳贝苗，开辟潮汐礁坪并建立稳定的深海粮产。',
         effectTag: '开辟潮汐礁坪 · 解锁潮汐藻贝田',
-        goalHint: '研究「藻贝养殖」开辟潮汐礁坪'
+        goalHint: '研究「潮坪巨藻贝类养殖」开辟潮汐礁坪'
       }
     },
 
     // Act 2 (9)
     {
-      id: 'stone_axe', era: 1, act: 2, name: '磨制石斧',
+      id: 'stone_axe', era: 1, act: 2, name: '新石器磨制石斧',
       prereqs: ['shelter'], cost: { lumber: 60, stone: 54 },
-      desc: '绑紧磨光石斧，正式设立林木工岗位与伐木营地。',
+      desc: '将石刃精细通体磨光并装柄绑紧，正式设立林木工岗位与伐木营地。',
       effectTag: '解锁伐木营地与林木工岗位',
-      goalHint: '研究「磨制石斧」自动产木',
+      goalHint: '研究「新石器磨制石斧」稳定自动产木',
       ocean: {
-        name: '磨制礁刃',
-        desc: '打磨锋利玄武割刃，设立巨藻采工岗位与巨藻采割棚。',
+        name: '深海磨制玄武刃',
+        desc: '通体磨光锋利玄武割刃，设立巨藻采工岗位与巨藻采割棚。',
         effectTag: '解锁巨藻采割棚与巨藻采工岗位',
-        goalHint: '研究「磨制礁刃」自动采割巨藻'
+        goalHint: '研究「深海磨制玄武刃」自动采割巨藻'
       }
     },
     {
-      id: 'quarrying', era: 1, act: 2, name: '开山采石',
+      id: 'quarrying', era: 1, act: 2, name: '燧石与黑曜石采掘',
       prereqs: ['bone_tools', 'shelter'], cost: { lumber: 64, stone: 64 },
-      desc: '以木楔与石锤沿石缝撬裂岩壁，稳定获取优质石料。',
+      desc: '沿岩层节理系统开凿燧石、黑曜石与大块建筑石料，解锁采石坑与石工。',
       effectTag: '解锁采石坑与石工岗位',
-      goalHint: '研究「开山采石」稳定产石',
+      goalHint: '研究「燧石与黑曜石采掘」稳定产石',
       ocean: {
-        name: '裂礁采石',
-        desc: '借热胀冷缩与石楔撬裂玄武岩壁，稳定采掘优质礁石。',
+        name: '裂礁玄武黑曜采掘',
+        desc: '借热胀冷缩与石楔撬裂玄武岩壁，稳定采掘优质礁石与黑曜片。',
         effectTag: '解锁玄武采礁坑与采礁工岗位',
-        goalHint: '研究「裂礁采石」稳定产礁石'
+        goalHint: '研究「裂礁玄武黑曜采掘」稳定产礁石'
       }
     },
     {
-      id: 'storage', era: 1, act: 2, name: '仓储棚屋',
-      prereqs: ['sundial', 'farming'], cost: { lumber: 96, stone: 86, knowledge: 28 },
-      desc: '修建防潮储物棚与架空粮仓，突破初期上限并大幅减少余粮腐败。',
+      id: 'storage', era: 1, act: 2, name: '干栏式仓储棚屋',
+      prereqs: ['sundial', 'farming'], cost: { lumber: 112, stone: 100, knowledge: 40 },
+      desc: '架高立柱修建通风防潮的干栏式粮仓与储物棚，突破储量上限并减轻腐败。',
       effectTag: '解锁储物棚与架空粮仓（可原地升级三代）',
-      goalHint: '研究「仓储棚屋」突破容量上限',
+      goalHint: '研究「干栏式仓储棚屋」突破容量上限',
       ocean: {
-        name: '储洞冷窖',
+        name: '冷流礁窖与珊瑚储洞',
         desc: '开凿珊瑚储洞与冷流储鲜窖，突破初期上限并大幅降低贝肉损耗。',
         effectTag: '解锁珊瑚储洞与冷流储鲜窖（可原地升级三代）',
-        goalHint: '研究「储洞冷窖」突破容量上限'
+        goalHint: '研究「冷流礁窖与珊瑚储洞」突破容量上限'
       }
     },
     {
-      id: 'cordage', era: 1, act: 2, name: '编绳织网',
-      prereqs: ['farming', 'stone_axe'], cost: { food: 78, lumber: 88, knowledge: 32 },
-      desc: '捻合坚韧纤维与兽皮制成绳网，解锁毛皮、织物与渔猎营棚。',
+      id: 'cordage', era: 1, act: 2, name: '麻绳结网工艺',
+      prereqs: ['farming', 'stone_axe'], cost: { food: 92, lumber: 105, knowledge: 48 },
+      desc: '搓捻植物韧皮纤维与兽皮制成粗索渔网，解锁毛皮、绳网织物与渔猎营棚。',
       effectTag: '解锁毛皮、绳网织物与渔猎营棚',
-      goalHint: '研究「编绳织网」解锁毛皮与渔猎',
+      goalHint: '研究「麻绳结网工艺」解锁毛皮与渔猎',
       ocean: {
-        name: '巨藻编网',
+        name: '巨藻绞绳结网术',
         desc: '绞合柔韧巨藻细丝与海兽韧皮，解锁海兽韧皮、藻网与洋流捕捞站。',
         effectTag: '解锁海兽韧皮、海藻绳网与捕捞站',
-        goalHint: '研究「巨藻编网」解锁韧皮与捕捞'
+        goalHint: '研究「巨藻绞绳结网术」解锁韧皮与捕捞'
       }
     },
     {
-      id: 'oral_tradition', era: 1, act: 2, name: '口述传承',
-      prereqs: ['sundial'], cost: { food: 82, stone: 84, knowledge: 42 },
-      desc: '围绕火塘传颂历法与技艺，解锁长老火塘、学者与首组部落理念分岔！',
+      id: 'oral_tradition', era: 1, act: 2, name: '部落口述史诗',
+      prereqs: ['sundial'], cost: { food: 98, stone: 102, knowledge: 66 },
+      desc: '围绕长老火塘吟诵部族谱系、农时与技艺史诗，解锁学者与首组文明理念分岔！',
       effectTag: '解锁长老火塘、学者岗位与理念分岔 ①',
-      goalHint: '研究「口述传承」建火塘增知识上限',
+      goalHint: '研究「部落口述史诗」建火塘增知识上限',
       ocean: {
-        name: '声纹记事',
-        desc: '在热泉议事礁以声波与铭石传承技艺，解锁议事礁、学者与理念分岔 ①！',
+        name: '深海声纹史诗记事',
+        desc: '在热泉议事礁以声波与铭石传承技艺史诗，解锁议事礁、学者与理念分岔 ①！',
         effectTag: '解锁热泉议事礁、学者岗位与理念分岔 ①',
-        goalHint: '研究「声纹记事」建议事礁增铭典上限'
+        goalHint: '研究「深海声纹史诗记事」建议事礁增上限'
       }
     },
     {
-      id: 'workshop_tech', era: 1, act: 2, name: '器作工坊',
-      prereqs: ['quarrying', 'cordage'], cost: { lumber: 120, stone: 115, knowledge: 56 },
-      desc: '建立专业器作坊，解锁百工匠师自动制造石器骨具等成品。',
+      id: 'workshop_tech', era: 1, act: 2, name: '专业化器作工坊',
+      prereqs: ['quarrying', 'cordage'], cost: { lumber: 150, stone: 145, knowledge: 88 },
+      desc: '分工设立专业化器作工坊，让百工匠师批量打磨石器骨具与建筑构件。',
       effectTag: '解锁石器工坊、石器骨具与工匠岗位',
-      goalHint: '研究「器作工坊」开启自动加工',
+      goalHint: '研究「专业化器作工坊」开启自动加工',
       ocean: {
-        name: '礁石工坊',
-        desc: '建立深海专业器作室，解锁深海工匠自动打磨骨礁工具。',
+        name: '深海专业礁石工室',
+        desc: '建立深海专业器作室，解锁深海工匠自动打磨骨礁工具与压坯构件。',
         effectTag: '解锁礁石工坊、骨礁工具与工匠岗位',
-        goalHint: '研究「礁石工坊」开启自动加工'
+        goalHint: '研究「深海专业礁石工室」开启自动加工'
       }
     },
     {
-      id: 'pottery', era: 1, act: 2, name: '制陶烧坯', fireRelated: true,
-      prereqs: ['fire', 'workshop_tech'], cost: { stone: 135, lumber: 105, knowledge: 74 },
-      desc: '用陶土与碎石塑坯定型，解锁核心建筑砌材「陶砖石坯」。',
+      id: 'pottery', era: 1, act: 2, name: '快轮制陶与彩陶', fireRelated: true,
+      prereqs: ['fire', 'workshop_tech'], cost: { stone: 175, lumber: 135, knowledge: 115 },
+      desc: '发明旋转陶轮并掌握控温烧造彩陶与砖坯技术，解锁核心砌材「陶砖石坯」。',
       effectTag: '解锁陶砖石坯（后续进化为烧制砖石与水泥）',
-      goalHint: '研究「制陶烧坯」解锁建筑砖坯',
+      goalHint: '研究「快轮制陶与彩陶」解锁建筑砌材',
       ocean: {
-        name: '压制礁坯',
+        name: '热泉矿泥高压压坯',
         desc: '以热泉矿泥与玄武岩粉高压定型，解锁核心建筑砌材「礁泥石坯」。',
         effectTag: '解锁礁泥石坯（后续进化为玄武砖与水泥）',
-        goalHint: '研究「压制礁坯」解锁深海砖坯'
+        goalHint: '研究「热泉矿泥高压压坯」解锁深海砌材'
       }
     },
     {
-      id: 'weaving', era: 1, act: 2, name: '纺线织布',
-      prereqs: ['cordage', 'workshop_tech'], cost: { lumber: 118, furs: 56, fabric: 4, knowledge: 84 },
-      desc: '设立织布坊批量精编纤维，提高织物转化并改善聚落生活。',
+      id: 'weaving', era: 1, act: 2, name: '原始纺轮与亚麻织布',
+      prereqs: ['cordage', 'workshop_tech'], cost: { lumber: 150, furs: 72, fabric: 6, knowledge: 128 },
+      desc: '推广陶制纺轮与原始织架精编亚麻织物，提升织物转化率并改善族人衣着。',
       effectTag: '解锁织布坊 · 织物产出 +10%',
-      goalHint: '研究「纺线织布」建织布坊增产织物',
+      goalHint: '研究「原始纺轮与亚麻织布」建织布坊增产织物',
       ocean: {
-        name: '藻丝密织',
-        desc: '设立藻网织室精编发光藻丝，提高藻网转化并改善礁群生活。',
+        name: '深海纺轮与藻丝密织',
+        desc: '设立藻网织室以旋轮精编发光藻丝，提高藻网转化并改善礁群生活。',
         effectTag: '解锁藻网织室 · 藻网产出 +10%',
-        goalHint: '研究「藻丝密织」建织室增产藻网'
+        goalHint: '研究「深海纺轮与藻丝密织」建织室增产藻网'
       }
     },
     {
-      id: 'watchtower_tech', era: 1, act: 2, name: '哨戒守卫',
-      prereqs: ['cordage', 'stone_axe'], cost: { lumber: 130, stone: 95, fabric: 4, knowledge: 78 },
-      desc: '构筑木栅哨塔、训练常备守卫并开启野外探路队任务！',
+      id: 'watchtower_tech', era: 1, act: 2, name: '部落木栅哨望台',
+      prereqs: ['cordage', 'stone_axe'], cost: { lumber: 160, stone: 120, fabric: 6, knowledge: 118 },
+      desc: '环绕聚落竖立木栅与高台哨望，训练常备部落守卫并派出野外探路队！',
       effectTag: '解锁木栅哨塔、卫兵岗位与探路队',
-      goalHint: '研究「哨戒守卫」防备袭扰并派探路队',
+      goalHint: '研究「部落木栅哨望台」防备袭扰并派探路队',
       ocean: {
-        name: '珊瑚哨阵',
-        desc: '构筑珊瑚哨塔、训练常备礁卫并开启海沟探路队任务！',
+        name: '浅礁珊瑚哨望阵',
+        desc: '构筑珊瑚哨塔、训练常备礁卫并开启深海海沟探路队任务！',
         effectTag: '解锁珊瑚哨塔、卫士岗位与海沟探路',
-        goalHint: '研究「珊瑚哨阵」防备袭扰并派探路队'
+        goalHint: '研究「浅礁珊瑚哨望阵」防备袭扰并派探路队'
       }
     },
 
-    // Act 3 (9)
+    // Act 3 (10) —— 真实历史红铜→高温陶窑还原→砷铜/锡铜配比试炼→青铜黎明！
     {
-      id: 'animal_taming', era: 1, act: 3, name: '牲畜驯化',
-      prereqs: ['farming', 'cordage'], cost: { food: 185, lumber: 145, fabric: 6, knowledge: 115 },
-      desc: '驯养温顺兽群建立畜栏，稳定供应肉乳、毛皮并扩充粮限。',
+      id: 'animal_taming', era: 1, act: 3, name: '新石器家畜驯化',
+      prereqs: ['farming', 'cordage'], cost: { food: 245, lumber: 190, fabric: 10, knowledge: 175 },
+      desc: '将野生羊牛圈养驯化为温顺家畜，稳定产出肉乳与毛皮并扩充粮限。',
       effectTag: '解锁驯化畜栏（自动产粮与毛皮）',
-      goalHint: '研究「牲畜驯化」建畜栏稳供毛皮与粮',
+      goalHint: '研究「新石器家畜驯化」建畜栏稳供毛皮与粮',
       ocean: {
-        name: '海兽驯养',
+        name: '温顺海兽与巨贝驯养',
         desc: '围礁驯养温顺海兽与巨贝，稳定供应藻贝与海兽韧皮。',
         effectTag: '解锁深海养殖栏（自动产藻贝与韧皮）',
-        goalHint: '研究「海兽驯养」建养殖栏稳供韧皮'
+        goalHint: '研究「温顺海兽与巨贝驯养」建养殖栏稳供韧皮'
       }
     },
     {
-      id: 'irrigation_tech', era: 1, act: 3, name: '引水灌溉',
-      prereqs: ['farming', 'workshop_tech'], cost: { stone: 175, lumber: 145, tools: 6, knowledge: 125 },
-      desc: '修筑引水沟渠润泽田亩，大幅提升食源产出并抵御酷旱。',
+      id: 'irrigation_tech', era: 1, act: 3, name: '两河引水沟渠',
+      prereqs: ['farming', 'workshop_tech'], cost: { stone: 235, lumber: 190, tools: 10, knowledge: 195 },
+      desc: '开挖纵横引水沟渠将河水引入旱田，令食源大幅稳产并显著抵御酷旱。',
       effectTag: '解锁灌溉水渠（可原地升级为高架石渠）',
-      goalHint: '研究「引水灌溉」修建水渠增产粮食',
+      goalHint: '研究「两河引水沟渠」修建水渠增产粮食',
       ocean: {
-        name: '导流温渠',
+        name: '深海暖流导引槽渠',
         desc: '开凿海底洋流导流槽润泽藻坪，大幅提升藻贝收成并抗贫营养期。',
         effectTag: '解锁洋流导流渠（可原地升级为暖流干渠）',
-        goalHint: '研究「导流温渠」修建渠槽增产藻贝'
+        goalHint: '研究「深海暖流导引槽渠」修建渠槽增产藻贝'
       }
     },
     {
-      id: 'longhouse_tech', era: 1, act: 3, name: '木石长屋',
-      prereqs: ['storage', 'workshop_tech'], cost: { lumber: 210, stone: 185, tools: 7, fabric: 6, knowledge: 145 },
-      desc: '掌握粗木梁柱与石基多室营造法，建造大型氏族长屋。',
+      id: 'longhouse_tech', era: 1, act: 3, name: '新石器木石长屋',
+      prereqs: ['storage', 'workshop_tech'], cost: { lumber: 280, stone: 245, tools: 12, fabric: 10, knowledge: 225 },
+      desc: '掌握重梁立柱与石基多室营造法，建成宽敞坚固的新石器氏族长屋。',
       effectTag: '解锁木石长屋（后续升级为柱廊庭院与帝国公寓）',
-      goalHint: '研究「木石长屋」大幅扩充人口上限',
+      goalHint: '研究「新石器木石长屋」大幅扩充人口上限',
       ocean: {
-        name: '珊瑚大穴',
+        name: '多室玄武珊瑚大穴',
         desc: '掌握巨藻桁架与玄武拱顶多室营造法，建造大型珊瑚大穴。',
         effectTag: '解锁珊瑚大穴（后续升级为拱顶礁宅与钢骨礁厦）',
-        goalHint: '研究「珊瑚大穴」大幅扩充人口上限'
+        goalHint: '研究「多室玄武珊瑚大穴」大幅扩充人口上限'
       }
     },
     {
-      id: 'totem_rite', era: 1, act: 3, name: '图腾祭礼',
-      prereqs: ['oral_tradition', 'pottery'], cost: { stone: 205, lumber: 165, masonry: 6, knowledge: 165 },
-      desc: '立起族群图腾与议事广场，凝聚全族意志并开启石器理念分岔 ②。',
+      id: 'totem_rite', era: 1, act: 3, name: '巨石历法祭礼',
+      prereqs: ['oral_tradition', 'pottery'], cost: { stone: 275, lumber: 220, masonry: 11, knowledge: 255 },
+      desc: '围绕历法石柱举行四季祭典，凝聚全族意志并开启石器理念分岔 ②。',
       effectTag: '解锁图腾广场与石器理念分岔 ②',
-      goalHint: '研究「图腾祭礼」提升士气与士气上限',
+      goalHint: '研究「巨石历法祭礼」提升士气与士气上限',
       ocean: {
-        name: '潮汐圣碑',
+        name: '潮汐圣碑共振礼制',
         desc: '立起族群铭文圣石与共鸣礁台，凝聚礁心并开启深海理念分岔 ②。',
         effectTag: '解锁圣石礁台与深海理念分岔 ②',
-        goalHint: '研究「潮汐圣碑」提升士气与士气上限'
+        goalHint: '研究「潮汐圣碑共振礼制」提升士气与士气上限'
       }
     },
     {
-      id: 'barter_post', era: 1, act: 3, name: '易物市集',
-      prereqs: ['pottery', 'weaving'], cost: { lumber: 225, stone: 205, masonry: 7, fabric: 7, knowledge: 190 },
-      desc: '辟出部落交易场地，开启以物易物调剂余缺，为未来城邦商贸奠基。',
+      id: 'barter_post', era: 1, act: 3, name: '黑曜石易物集市',
+      prereqs: ['pottery', 'weaving'], cost: { lumber: 300, stone: 275, masonry: 12, fabric: 12, knowledge: 290 },
+      desc: '以珍稀黑曜石与彩陶为媒介辟出跨氏族易物市集，为未来城邦商贸奠基。',
       effectTag: '解锁易物市集与以物易物（后续升级为城邦集市）',
-      goalHint: '研究「易物市集」调剂稀缺物资',
+      goalHint: '研究「黑曜石易物集市」调剂稀缺物资',
       ocean: {
-        name: '浅礁易货',
-        desc: '辟出礁群公共交易平台，开启以物易物，为未来洋流商贸奠基。',
+        name: '浅礁黑曜易货台',
+        desc: '以黑曜岩片与发光藻网辟出礁群公共交易台，开启以物易物。',
         effectTag: '解锁浅礁易货台与以物易物（后续升级为易货广场）',
-        goalHint: '研究「浅礁易货」调剂稀缺物资'
+        goalHint: '研究「浅礁黑曜易货台」调剂稀缺物资'
       }
     },
     {
-      id: 'prospecting', era: 1, act: 3, name: '红铜勘探',
-      prereqs: ['quarrying', 'workshop_tech', 'oral_tradition'], cost: { stone: 220, lumber: 160, tools: 7, knowledge: 195 },
-      desc: '辨认孔雀石与赤铜矿脉，开启露天铜矿与金属矿工岗位！',
-      effectTag: '解锁铜矿、露天铜矿与金属矿工',
-      goalHint: '研究「红铜勘探」开采首批金属矿脉',
+      id: 'prospecting', era: 1, act: 3, name: '天然红铜冷锻与退火',
+      prereqs: ['quarrying', 'workshop_tech', 'oral_tradition'], cost: { stone: 350, lumber: 260, tools: 15, knowledge: 375 },
+      desc: '【青铜探索 ①】发掘自然铜块并摸索冷锤塑形与加热退火工艺，正式踏出金属冶炼第一步！',
+      effectTag: '解锁铜矿、露天铜矿与金属矿工 · 开启青铜探索链',
+      goalHint: '研究「天然红铜冷锻与退火」开采首批金属矿脉',
       ocean: {
-        name: '热泉探铜',
-        desc: '沿着海底热泉烟囱探明富铜矿脉，开启热泉铜矿口与矿员岗位！',
-        effectTag: '解锁热泉铜矿、矿口与热泉矿员',
-        goalHint: '研究「热泉探铜」开采首批深海金属'
+        name: '热泉自然铜冷锻工艺',
+        desc: '【深海青铜探索 ①】沿热泉烟囱采集自然铜块并摸索锤锻退火，开启深海金属冶炼第一步！',
+        effectTag: '解锁热泉铜矿、矿口与热泉矿员 · 开启青铜探索链',
+        goalHint: '研究「热泉自然铜冷锻工艺」开采首批深海金属'
       }
     },
     {
-      id: 'megalith_plan', era: 1, act: 3, name: '巨石奇观图谱',
-      prereqs: ['totem_rite', 'prospecting'], cost: { stone: 225, lumber: 170, masonry: 7, tools: 7, knowledge: 235 },
-      desc: '统筹星历、人力与巨石搬运法，启动四阶石器奇观「巨石星阵」！',
-      effectTag: '解锁四阶石器奇观「巨石星阵」（永久留存加成）',
-      goalHint: '研究「巨石奇观图谱」启动巨石星阵施工',
+      id: 'megalith_plan', era: 1, act: 3, name: '巨石阵星轨蓝图', optionalWonder: true,
+      prereqs: ['totem_rite', 'prospecting'], cost: { stone: 320, lumber: 240, masonry: 14, tools: 12, knowledge: 385 },
+      desc: '筹划四阶可选奇观「巨石星阵」（不卡时代晋升），落成后永久矗立城中并提供丰厚全局祝福！',
+      effectTag: '可选奇观 · 永久全局加成（不卡时代晋升）',
+      goalHint: '可选：研究「巨石阵星轨蓝图」修建巨石星阵获取永久加成',
       ocean: {
-        name: '潮汐巨碑图谱',
-        desc: '统筹大潮历法、浮囊力学与玄武巨石，启动四阶奇观「潮汐玄武巨碑」！',
-        effectTag: '解锁四阶奇观「潮汐玄武巨碑」（永久留存加成）',
-        goalHint: '研究「潮汐巨碑图谱」启动潮汐巨碑施工'
+        name: '潮汐玄武巨碑蓝图',
+        desc: '筹划四阶可选奇观「潮汐玄武巨碑」（不卡时代晋升），落成后永久矗立礁心并提供全局祝福！',
+        effectTag: '可选奇观 · 永久全局加成（不卡时代晋升）',
+        goalHint: '可选：研究「潮汐玄武巨碑蓝图」修建潮汐巨碑获取永久加成'
       }
     },
     {
-      id: 'high_kiln', era: 1, act: 3, name: '高温陶窑', fireRelated: true,
-      prereqs: ['pottery', 'prospecting'], cost: { stone: 250, copper: 85, masonry: 8, tools: 8, knowledge: 280 },
-      desc: '以耐火石砖砌成鼓风高温窑炉，能够熔化红铜并迈向青铜冶金。',
-      effectTag: '解锁高温陶窑（后续原地升级为青铜铸坊与双轴高炉！）',
-      goalHint: '研究并建造「高温陶窑」准备晋升青铜',
+      id: 'high_kiln', era: 1, act: 3, name: '孔雀石高温陶窑还原', fireRelated: true,
+      prereqs: ['pottery', 'prospecting'], cost: { stone: 495, copper: 235, masonry: 24, tools: 20, knowledge: 580 },
+      desc: '【青铜探索 ②】改良彩陶窑炉与强力鼓风道，在千度高温下将翠绿孔雀石还原炼出液态红铜！',
+      effectTag: '解锁高温陶窑（可原地升级三代） · 开启配比试炼',
+      goalHint: '研究「孔雀石高温陶窑还原」并建造高温陶窑',
       ocean: {
-        name: '热泉高温腔',
-        desc: '以厚重玄武岩筑成热泉超压熔腔，能够熔炼赤铜并迈向青铜冶金。',
-        effectTag: '解锁热泉高温腔（后续原地升级为青铜铸室与热泉高炉！）',
-        goalHint: '研究并建造「热泉高温腔」准备晋升青铜'
+        name: '热泉富铜高压熔腔',
+        desc: '【深海青铜探索 ②】以玄武岩构筑高压热泉熔腔，从富铜矿砂中稳定还原出高纯红铜！',
+        effectTag: '解锁热泉高温腔（可原地升级三代） · 开启配比试炼',
+        goalHint: '研究「热泉富铜高压熔腔」并建造热泉高温腔'
       }
     },
     {
-      id: 'dawn_of_bronze', era: 1, act: 3, name: '青铜铸冶与城邦黎明',
-      prereqs: ['megalith_plan', 'high_kiln'],
-      extraReq: { wonderStone: 4, buildings: { smelter: 1 } },
-      cost: { stone: 420, copper: 180, masonry: 14, tools: 12, knowledge: 520 },
-      desc: '在落成的巨石奇观见证下点亮青铜合金火种，让既有聚落原地晋升为第 2 时代·青铜城邦（零清零）！',
-      effectTag: '★ 原地晋升第 2 时代·青铜时代（全部人口/建筑/奇观完整保留！）',
-      goalHint: '完成 4/4 石器奇观并建好高温陶窑后，研究本科技原地晋升青铜时代！',
+      id: 'alloy_ratio_trials', era: 1, act: 3, name: '砷铜与锡铜配比试炼', fireRelated: true,
+      prereqs: ['high_kiln'], cost: { stone: 650, copper: 370, masonry: 34, tools: 27, knowledge: 740 },
+      desc: '【青铜探索 ③】反复熔融试验不同伴生矿的掺杂比例，权衡硬度与脆性，终获约一成锡铜的黄金青铜配方！',
+      effectTag: '铜矿 +10% · 工具与砌材转化 +6% · 通往青铜时代最后一步',
+      goalHint: '研究「砷铜与锡铜配比试炼」破译最佳青铜合金配比',
       ocean: {
-        name: '深海青铜与礁邦黎明',
-        desc: '在落成的潮汐巨碑见证下点亮深海青铜工艺，让既有礁群原地晋升为第 2 时代·深海礁邦（零清零）！',
-        effectTag: '★ 原地晋升第 2 时代·深海青铜时代（全部人口/建筑/奇观完整保留！）',
-        goalHint: '完成 4/4 潮汐巨碑并建好热泉高温腔后，研究本科技原地晋升青铜时代！'
+        name: '深海铜锡合金配比试炼',
+        desc: '【深海青铜探索 ③】反复压熔试验海岭伴生矿的掺杂比例，权衡耐蚀与韧性，终获黄金青铜配方！',
+        effectTag: '热泉铜 +10% · 礁具与砌材转化 +6% · 通往青铜时代最后一步',
+        goalHint: '研究「深海铜锡合金配比试炼」破译最佳深海青铜配比'
+      }
+    },
+    {
+      id: 'dawn_of_bronze', era: 1, act: 3, name: '合范铸铜 · 青铜时代黎明',
+      prereqs: ['high_kiln', 'alloy_ratio_trials'],
+      extraReq: { buildings: { smelter: 1, metal_mine: 1 } },
+      cost: { stone: 840, copper: 490, masonry: 46, tools: 36, knowledge: 880 },
+      desc: '【青铜探索 ④】掌握双合石范浇铸工艺，将熔融青铜浇铸成锋利斧戈与重器，聚落原地晋升为第 2 时代·青铜城邦（零清零）！',
+      effectTag: '★ 原地晋升第 2 时代·青铜时代（全部人口/建筑/资源完整保留！）',
+      goalHint: '建好高温陶窑与露天铜矿后，研究「合范铸铜 · 青铜时代黎明」晋升青铜时代！',
+      ocean: {
+        name: '热泉合铸 · 深海青铜黎明',
+        desc: '【深海青铜探索 ④】掌握耐压合模铸造工艺，将深海青铜批量成型为耐蚀重器，礁群原地晋升为第 2 时代·深海礁邦（零清零）！',
+        effectTag: '★ 原地晋升第 2 时代·深海青铜时代（全部人口/建筑/资源完整保留！）',
+        goalHint: '建好热泉高温腔与铜矿口后，研究「热泉合铸 · 深海青铜黎明」晋升青铜时代！'
       }
     },
 
-    // ==================== ERA 2 · 青铜时代（28 项） ====================
+    // ==================== ERA 2 · 青铜时代（31 项） ====================
     // Act 1 (9)
     {
-      id: 'tin_prospecting', era: 2, act: 1, name: '寻锡探脉',
-      prereqs: ['dawn_of_bronze'], cost: { stone: 420, copper: 240, tools: 18, knowledge: 620 },
-      desc: '深入矿脉寻找伴生锡矿，将既有全部露天铜矿原地升级为「铜锡双矿井」！',
+      id: 'tin_prospecting', era: 2, act: 1, name: '锡石矿脉勘探',
+      prereqs: ['dawn_of_bronze'], cost: { stone: 440, copper: 240, tools: 16, knowledge: 640 },
+      desc: '沿河谷与山脉系统探寻珍贵锡石矿脉，将既有露天铜矿原地升级为「铜锡双矿井」！',
       effectTag: '解锁锡矿 · 原地升级所有金属矿 → T2 铜锡双矿井',
-      goalHint: '研究「寻锡探脉」解锁锡矿并升级矿井',
+      goalHint: '研究「锡石矿脉勘探」解锁锡矿并升级矿井',
       ocean: {
-        name: '海岭探锡',
-        desc: '沿海底海岭探明稀有锡砂，将既有热泉铜矿口原地升级为「海岭铜锡矿」！',
+        name: '海岭锡砂矿脉勘探',
+        desc: '沿海底海岭探明稀有锡砂沉积脉，将既有热泉铜矿口原地升级为「海岭铜锡矿」！',
         effectTag: '解锁海岭锡砂 · 原地升级金属矿 → T2 海岭铜锡矿',
-        goalHint: '研究「海岭探锡」解锁锡砂并升级矿口'
+        goalHint: '研究「海岭锡砂矿脉勘探」解锁锡砂并升级矿口'
       }
     },
     {
-      id: 'bronze_smelting', era: 2, act: 1, name: '双釜铸铜', fireRelated: true,
-      prereqs: ['tin_prospecting'], cost: { copper: 310, tin: 165, masonry: 24, knowledge: 740 },
-      desc: '掌握铜锡配比合金铸造法，将既有陶窑原地升级为「青铜铸坊」并开启冶铸炉工！',
+      id: 'bronze_smelting', era: 2, act: 1, name: '双釜合铸青铜法', fireRelated: true,
+      prereqs: ['tin_prospecting'], cost: { copper: 310, tin: 160, masonry: 20, knowledge: 740 },
+      desc: '设立铜锡分熔、双釜合浇的规整铸坊，将高温陶窑原地升级为「青铜铸坊」并开启炉工！',
       effectTag: '解锁青铜锭与炉工 · 原地升级陶窑 → T2 青铜铸坊',
-      goalHint: '研究「双釜铸铜」开启青铜锭冶炼',
+      goalHint: '研究「双釜合铸青铜法」开启青铜锭量产',
       ocean: {
-        name: '热泉压铸青铜',
-        desc: '掌握热泉铜与海岭锡砂高压铸合，将高温腔原地升级为「深海青铜铸室」！',
+        name: '双腔热泉压铸青铜法',
+        desc: '掌握热泉铜与海岭锡砂双腔高压铸合，将高温腔原地升级为「深海青铜铸室」！',
         effectTag: '解锁深海青铜锭与炉师 · 原地升级高温腔 → T2 青铜铸室',
-        goalHint: '研究「热泉压铸青铜」开启深海青铜铸造'
+        goalHint: '研究「双腔热泉压铸青铜法」开启深海青铜铸造'
       }
     },
     {
-      id: 'brick_firing', era: 2, act: 1, name: '窑砖固化', fireRelated: true,
-      prereqs: ['dawn_of_bronze'], cost: { stone: 480, lumber: 360, masonry: 24, knowledge: 660 },
-      desc: '普及高温规整砖石工艺，将既有粮仓与工坊原地升级为 T2，石坯进化为「烧制砖石」！',
+      id: 'brick_firing', era: 2, act: 1, name: '巴比伦窑砖工艺', fireRelated: true,
+      prereqs: ['dawn_of_bronze'], cost: { stone: 460, lumber: 340, masonry: 18, knowledge: 680 },
+      desc: '效法两河模压高温窑砖工艺，将既有粮仓与工坊原地升级为 T2，石坯进化为「烧制砖石」！',
       effectTag: '原地升级粮仓/工坊 → T2 · 石坯进化为烧制砖石',
-      goalHint: '研究「窑砖固化」原地升级粮仓与工坊',
+      goalHint: '研究「巴比伦窑砖工艺」原地升级粮仓与工坊',
       ocean: {
-        name: '高压凝结玄武砖',
+        name: '热泉高压凝结玄武砖',
         desc: '普及热泉高压凝砖工艺，将冷窖与礁坊原地升级为 T2，石坯进化为「凝结玄武砖」！',
         effectTag: '原地升级冷窖/礁坊 → T2 · 石坯进化为凝结玄武砖',
-        goalHint: '研究「高压凝结玄武砖」原地升级冷窖与礁坊'
+        goalHint: '研究「热泉高压凝结玄武砖」原地升级冷窖与礁坊'
       }
     },
     {
-      id: 'brick_housing', era: 2, act: 1, name: '夯砖筑屋',
-      prereqs: ['brick_firing'], cost: { stone: 520, lumber: 400, masonry: 30, knowledge: 820 },
-      desc: '全面翻修民居墙体与屋顶，将既有全部简易窝棚原地升级为「夯砖民居」（+2→+3 人）！',
+      id: 'brick_housing', era: 2, act: 1, name: '恰塔尔休于夯砖民居',
+      prereqs: ['brick_firing'], cost: { stone: 500, lumber: 380, masonry: 24, knowledge: 820 },
+      desc: '以规整夯砖连片筑起坚固城邦民宅，将既有全部简易窝棚原地升级为「夯砖民居」（+2→+3 人）！',
       effectTag: '原地升级所有窝棚 → T2 夯砖民居（+3 人口/座）',
-      goalHint: '研究「夯砖筑屋」原地升级全部民居！',
+      goalHint: '研究「恰塔尔休于夯砖民居」原地升级全部民居！',
       ocean: {
-        name: '珊瑚砖居',
+        name: '深海珊瑚砖拱民居',
         desc: '以珊瑚砖全面加固礁穴居室，将既有全部浅礁居穴原地升级为「珊瑚民居」（+2→+3 人）！',
         effectTag: '原地升级所有礁穴 → T2 珊瑚民居（+3 人口/座）',
-        goalHint: '研究「珊瑚砖居」原地升级全部礁穴！'
+        goalHint: '研究「深海珊瑚砖拱民居」原地升级全部礁穴！'
       }
     },
     {
-      id: 'bronze_plough', era: 2, act: 1, name: '青铜深犁',
-      prereqs: ['bronze_smelting'], cost: { food: 540, lumber: 420, bronze: 22, knowledge: 880 },
-      desc: '打造青铜重犁深翻沃土，将既有全部农田原地升级为「灌溉庄园」，工具进化为青铜农具件！',
+      id: 'bronze_plough', era: 2, act: 1, name: '美索不达米亚青铜深犁',
+      prereqs: ['bronze_smelting'], cost: { food: 520, lumber: 400, bronze: 18, knowledge: 880 },
+      desc: '以青铜犁铧配畜力深耕肥沃冲积平原，将既有农田原地升级为「灌溉庄园」，工具进化为青铜农具件！',
       effectTag: '原地升级农田 → T2 灌溉庄园 · 工具进化为青铜农具件',
-      goalHint: '研究「青铜深犁」原地升级全部农田',
+      goalHint: '研究「美索不达米亚青铜深犁」原地升级全部农田',
       ocean: {
-        name: '铜刃翻耙',
+        name: '耐蚀青铜礁坪翻耙',
         desc: '打造耐蚀青铜翻耙整修礁坪，将既有藻贝田原地升级为「梯级藻贝田」，器具进化为青铜礁具！',
         effectTag: '原地升级藻田 → T2 梯级藻贝田 · 器具进化为青铜礁具',
-        goalHint: '研究「铜刃翻耙」原地升级全部藻田'
+        goalHint: '研究「耐蚀青铜礁坪翻耙」原地升级全部藻田'
       }
     },
     {
-      id: 'bronze_sawmill', era: 2, act: 1, name: '青铜锯木',
-      prereqs: ['bronze_smelting'], cost: { lumber: 520, stone: 380, bronze: 20, knowledge: 860 },
-      desc: '普及青铜长锯与斧刃，将既有伐木营地原地升级为「大型锯木厂」。',
+      id: 'bronze_sawmill', era: 2, act: 1, name: '埃及青铜木工锯',
+      prereqs: ['bronze_smelting'], cost: { lumber: 500, stone: 360, bronze: 16, knowledge: 860 },
+      desc: '铸造带齿青铜长锯与精准榫卯工具，将既有伐木营地原地升级为「大型锯木厂」。',
       effectTag: '原地升级伐木营地 → T2 大型锯木厂',
-      goalHint: '研究「青铜锯木」升级建材生产',
+      goalHint: '研究「埃及青铜木工锯」升级建材生产',
       ocean: {
-        name: '铜刃割藻',
-        desc: '普及耐蚀青铜割刃与滑轮，将既有巨藻采割棚原地升级为「巨藻成材室」。',
+        name: '耐蚀青铜巨藻割刃',
+        desc: '普及耐蚀青铜割刃与滑轮组，将既有巨藻采割棚原地升级为「巨藻成材室」。',
         effectTag: '原地升级采割棚 → T2 巨藻成材室',
-        goalHint: '研究「铜刃割藻」升级韧木生产'
+        goalHint: '研究「耐蚀青铜巨藻割刃」升级韧木生产'
       }
     },
     {
-      id: 'clay_tablets', era: 2, act: 1, name: '泥板刻字',
-      prereqs: ['dawn_of_bronze', 'brick_firing'], cost: { stone: 540, masonry: 32, knowledge: 920 },
-      desc: '以楔形刻文记录税账、历法与工艺，将既有长老火塘原地升级为「泥板书库」（科限跃升）！',
+      id: 'clay_tablets', era: 2, act: 1, name: '苏美尔楔形文字',
+      prereqs: ['dawn_of_bronze', 'brick_firing'], cost: { stone: 520, masonry: 24, knowledge: 840 },
+      desc: '以芦苇管在湿泥板上压刻楔形文字记录税账、法典与星历，将长老火塘原地升级为「泥板书库」！',
       effectTag: '原地升级长老火塘 → T2 泥板书库（+2学者 · 科限+440）',
-      goalHint: '研究「泥板刻字」原地升级书库突破知识上限！',
+      goalHint: '研究「苏美尔楔形文字」原地升级书库突破知识上限！',
       ocean: {
-        name: '玄武铭板',
-        desc: '以细密刻纹镌录潮汐法典与海图，将既有议事礁原地升级为「潮汐铭典馆」（上限跃升）！',
+        name: '深海玄武铭文石板',
+        desc: '以细密刻纹在玄武薄板上镌录法典与海图，将既有议事礁原地升级为「潮汐铭典馆」！',
         effectTag: '原地升级议事礁 → T2 潮汐铭典馆（+2学者 · 限+440）',
-        goalHint: '研究「玄武铭板」原地升级铭典馆突破上限！'
+        goalHint: '研究「深海玄武铭文石板」原地升级铭典馆突破上限！'
       }
     },
     {
-      id: 'coinage', era: 2, act: 1, name: '铸币通行',
-      prereqs: ['bronze_smelting', 'clay_tablets'], cost: { copper: 380, tin: 220, bronze: 28, knowledge: 1120 },
-      desc: '铸造标准金属钱币，开启金币国库、城邦金库、司库财官与 0%–40% 税率调节！',
+      id: 'coinage', era: 2, act: 1, name: '吕底亚琥珀金币',
+      prereqs: ['bronze_smelting', 'clay_tablets'], cost: { copper: 360, tin: 200, bronze: 22, knowledge: 1080 },
+      desc: '铸造加盖官方徽记的标准化金属钱币，开启金币国库、城邦金库、司库财官与 0%–40% 税率调节！',
       effectTag: '解锁金币国库、城邦金库、财官与税率滑块',
-      goalHint: '研究「铸币通行」开启税收与国库体系',
+      goalHint: '研究「吕底亚琥珀金币」开启税收与国库体系',
       ocean: {
-        name: '珠贝铸币',
+        name: '深海珠贝合金铸币',
         desc: '规范深海珠贝合金标准币，开启珠贝国库、珠贝司库、铭币财官与 0%–40% 税率调节！',
         effectTag: '解锁珠贝国库、珠贝司库、财官与税率滑块',
-        goalHint: '研究「珠贝铸币」开启税收与国库体系'
+        goalHint: '研究「深海珠贝合金铸币」开启税收与国库体系'
       }
     },
     {
-      id: 'agora_market', era: 2, act: 1, name: '城邦集市法',
-      prereqs: ['coinage'], cost: { stone: 620, masonry: 36, gold: 240, knowledge: 1260 },
-      desc: '立下市集衡器与商税规约，将既有易物市集原地升级为「城邦集市」并开启 4:1 金币买卖！',
+      id: 'agora_market', era: 2, act: 1, name: '雅典阿哥拉集市法',
+      prereqs: ['coinage'], cost: { stone: 600, masonry: 26, gold: 220, knowledge: 1200 },
+      desc: '效法阿哥拉广场立下市集衡器与商税律令，将易物市集原地升级为「城邦集市」并开启 4:1 金币买卖！',
       effectTag: '原地升级易物市集 → T2 城邦集市 · 开启 4:1 金币市场',
-      goalHint: '研究「城邦集市法」开启金币市场买卖',
+      goalHint: '研究「雅典阿哥拉集市法」开启金币市场买卖',
       ocean: {
-        name: '暖流易货法',
+        name: '暖流易货广场规约',
         desc: '立下深海广场交易规约，将既有浅礁易货台原地升级为「暖流易货广场」并开启 4:1 珠贝买卖！',
         effectTag: '原地升级易货台 → T2 暖流易货广场 · 开启 4:1 珠贝市场',
-        goalHint: '研究「暖流易货法」开启珠贝市场买卖'
+        goalHint: '研究「暖流易货广场规约」开启珠贝市场买卖'
       }
     },
 
     // Act 2 (10)
     {
-      id: 'loom_weaving', era: 2, act: 2, name: '精纺织机',
-      prereqs: ['brick_firing', 'bronze_plough'], cost: { lumber: 640, furs: 240, fabric: 24, gold: 320, knowledge: 1380 },
-      desc: '改良多梭立式织机，将织布坊原地升级为「精纺染坊」，织物进化为「精纺织物」！',
+      id: 'loom_weaving', era: 2, act: 2, name: '竖式织机与紫染精纺',
+      prereqs: ['brick_firing', 'bronze_plough'], cost: { lumber: 620, furs: 220, fabric: 18, gold: 290, knowledge: 1320 },
+      desc: '改良重锤竖式织机并掌握骨螺紫染工艺，将织布坊原地升级为「精纺染坊」，进化为「精纺织物」！',
       effectTag: '原地升级织布坊 → T2 精纺染坊 · 进化为精纺织物',
-      goalHint: '研究「精纺织机」升级织坊与织物',
+      goalHint: '研究「竖式织机与紫染精纺」升级织坊与织物',
       ocean: {
-        name: '发光藻锦织法',
-        desc: '改良深海发光藻丝密织机，将藻网织室升级为「发光藻锦坊」，织物进化为「发光藻锦」！',
+        name: '深海竖机与发光藻锦',
+        desc: '改良深海发光藻丝竖式密织机，将藻网织室升级为「发光藻锦坊」，进化为「发光藻锦」！',
         effectTag: '原地升级藻网织室 → T2 发光藻锦坊 · 进化为发光藻锦',
-        goalHint: '研究「发光藻锦织法」升级织室与藻锦'
+        goalHint: '研究「深海竖机与发光藻锦」升级织室与藻锦'
       }
     },
     {
-      id: 'standard_weights', era: 2, act: 2, name: '统一度量衡',
-      prereqs: ['coinage', 'agora_market'], cost: { stone: 700, bronze: 36, gold: 420, knowledge: 1520 },
-      desc: '全邦统一尺斗权衡，将既有储物棚原地升级为「砖石货栈」，并降低集市采购费用 6%！',
+      id: 'standard_weights', era: 2, act: 2, name: '尼普尔统一度量衡',
+      prereqs: ['coinage', 'agora_market'], cost: { stone: 680, bronze: 26, gold: 380, knowledge: 1440 },
+      desc: '以标准青铜砝码与铜尺统一全邦度量衡，将储物棚原地升级为「砖石货栈」并省采购费 6%！',
       effectTag: '原地升级储物棚 → T2 砖石货栈 · 采购省 6%',
-      goalHint: '研究「统一度量衡」扩容全邦货栈',
+      goalHint: '研究「尼普尔统一度量衡」扩容全邦货栈',
       ocean: {
-        name: '深海统一度量',
-        desc: '全礁邦统一容积与压重标准，将珊瑚储洞原地升级为「玄武货栈」，并降低采购费用 6%！',
+        name: '海邦统一压重度量衡',
+        desc: '全礁邦统一容积与压重标准，将珊瑚储洞原地升级为「玄武货栈」并省采购费 6%！',
         effectTag: '原地升级珊瑚储洞 → T2 玄武货栈 · 采购省 6%',
-        goalHint: '研究「深海统一度量」扩容全礁货栈'
+        goalHint: '研究「海邦统一压重度量衡」扩容全礁货栈'
       }
     },
     {
-      id: 'masonry_engineering', era: 2, act: 2, name: '巨石垒砌术',
-      prereqs: ['brick_firing', 'bronze_sawmill'], cost: { stone: 780, masonry: 42, bronze: 34, gold: 380, knowledge: 1580 },
-      desc: '完善巨石切割与拱券工法，将采石坑原地升级为「大型石矿场」，全建筑造价 -4%！',
+      id: 'masonry_engineering', era: 2, act: 2, name: '迈锡尼巨石垒砌术',
+      prereqs: ['brick_firing', 'bronze_sawmill'], cost: { stone: 740, masonry: 30, bronze: 24, gold: 350, knowledge: 1500 },
+      desc: '掌握严丝合缝的巨石切割与叠涩拱门工法，将采石坑原地升级为「大型石矿场」，全建筑造价 -4%！',
       effectTag: '原地升级采石坑 → T2 大型石矿场 · 建筑造价 -4%',
-      goalHint: '研究「巨石垒砌术」强化采石并省建费',
+      goalHint: '研究「迈锡尼巨石垒砌术」强化采石并省建费',
       ocean: {
-        name: '玄武互锁术',
+        name: '深海玄武巨石榫卯术',
         desc: '完善玄武条石榫卯互锁工法，将采礁坑原地升级为「深海玄武采场」，全营建造价 -4%！',
         effectTag: '原地升级采礁坑 → T2 深海玄武采场 · 营建造价 -4%',
-        goalHint: '研究「玄武互锁术」强化采礁并省建费'
+        goalHint: '研究「深海玄武巨石榫卯术」强化采礁并省建费'
       }
     },
     {
-      id: 'city_charter', era: 2, act: 2, name: '城邦宪章',
-      prereqs: ['coinage', 'clay_tablets'], cost: { stone: 720, masonry: 44, fabric: 26, gold: 520, knowledge: 1750 },
-      desc: '终结松散部族共治，解锁 4 大青铜政体切换与青铜理念分岔 ①！',
+      id: 'city_charter', era: 2, act: 2, name: '《汉谟拉比法典》',
+      prereqs: ['coinage', 'clay_tablets'], cost: { stone: 700, masonry: 32, fabric: 20, gold: 460, knowledge: 1640 },
+      desc: '镌刻玄武岩柱成文法典，确立城邦权责、契约与行政秩序，解锁 4 大青铜政体与理念分岔 ①！',
       effectTag: '解锁 4 大青铜政体与青铜理念分岔 ①',
-      goalHint: '研究「城邦宪章」确立城邦政体',
+      goalHint: '研究「《汉谟拉比法典》」确立城邦政体',
       ocean: {
-        name: '礁邦宪章',
-        desc: '终结松散礁群共治，解锁 4 大深海政体切换与深海青铜理念分岔 ①！',
+        name: '《深海礁邦成文法典》',
+        desc: '在黑玄武巨柱镌刻礁邦成文法典，终结松散共治，解锁 4 大深海政体与理念分岔 ①！',
         effectTag: '解锁 4 大深海政体与青铜理念分岔 ①',
-        goalHint: '研究「礁邦宪章」确立礁邦政体'
+        goalHint: '研究「《深海礁邦成文法典》」确立礁邦政体'
       }
     },
     {
-      id: 'river_wharf', era: 2, act: 2, name: '河港商栈',
-      prereqs: ['agora_market', 'bronze_sawmill'], cost: { lumber: 820, stone: 680, bronze: 42, fabric: 28, gold: 580, knowledge: 1850 },
-      desc: '沿主干河道兴建大型商船码头，开启持续自动运货的「被动商路」系统！',
+      id: 'river_wharf', era: 2, act: 2, name: '腓尼基河港与桨船',
+      prereqs: ['agora_market', 'bronze_sawmill'], cost: { lumber: 780, stone: 640, bronze: 30, fabric: 22, gold: 520, knowledge: 1740 },
+      desc: '效法腓尼基人修建深水河港与龙骨商船，开启持续自动运货的「被动商路」系统！',
       effectTag: '解锁河港商栈与被动商路系统',
       goalHint: '研究并建造「河港商栈」开通被动商路',
       ocean: {
-        name: '洋流商栈',
-        desc: '沿深海洋流干道兴建商舟转运码头，开启持续自动运货的「被动商路」系统！',
+        name: '深海洋流商栈与潜舟',
+        desc: '沿深海洋流干道兴建商舟转运码头与流线货舟，开启持续自动运货的「被动商路」系统！',
         effectTag: '解锁洋流商栈与被动商路系统',
         goalHint: '研究并建造「洋流商栈」开通被动商路'
       }
     },
     {
-      id: 'bronze_levy', era: 2, act: 2, name: '青铜甲兵制',
-      prereqs: ['bronze_smelting', 'city_charter'], cost: { stone: 780, bronze: 54, masonry: 44, gold: 640, knowledge: 1980 },
-      desc: '编练青铜甲兵并将既有哨塔原地升级为「石墙兵营」，开启周边 3 大城邦外交与征伐！',
+      id: 'bronze_levy', era: 2, act: 2, name: '苏美尔青铜甲兵制',
+      prereqs: ['bronze_smelting', 'city_charter'], cost: { stone: 740, bronze: 38, masonry: 32, gold: 580, knowledge: 1860 },
+      desc: '按户籍征召配盾持矛的青铜常备甲兵，将哨塔原地升级为「石墙兵营」并开启 3 大邻邦外交！',
       effectTag: '原地升级哨塔 → T2 石墙兵营 · 开启 3 邻邦外交',
-      goalHint: '研究「青铜甲兵制」开启周边列邦经略',
+      goalHint: '研究「苏美尔青铜甲兵制」开启周边列邦经略',
       ocean: {
-        name: '礁甲军制',
+        name: '海邦礁甲常备军制',
         desc: '编练礁甲卫士并将珊瑚哨塔原地升级为「礁甲军营」，开启周边 3 大礁邦外交与征伐！',
         effectTag: '原地升级哨塔 → T2 礁甲军营 · 开启 3 邻礁外交',
-        goalHint: '研究「礁甲军制」开启周边礁邦经略'
+        goalHint: '研究「海邦礁甲常备军制」开启周边礁邦经略'
       }
     },
     {
-      id: 'stone_aqueduct', era: 2, act: 2, name: '高架石渠',
-      prereqs: ['masonry_engineering', 'bronze_plough'], cost: { stone: 920, masonry: 52, bronze: 44, gold: 680, knowledge: 2120 },
-      desc: '以砖石拱桥跨越山谷远距引水，将既有灌溉水渠原地升级为「石砌高架水渠」！',
+      id: 'stone_aqueduct', era: 2, act: 2, name: '坎儿井与高架石渠',
+      prereqs: ['masonry_engineering', 'bronze_plough'], cost: { stone: 860, masonry: 36, bronze: 32, gold: 620, knowledge: 1980 },
+      desc: '开凿暗渠坎儿井并架起石砌高架输水渠，将既有灌溉水渠原地升级为「石砌高架水渠」！',
       effectTag: '原地升级灌溉水渠 → T2 石砌高架水渠',
-      goalHint: '研究「高架石渠」大幅抬升粮产',
+      goalHint: '研究「坎儿井与高架石渠」大幅抬升粮产',
       ocean: {
-        name: '承压暖流干渠',
+        name: '承压玄武暖流干渠',
         desc: '以玄武石管跨越海谷精准输送暖流，将导流渠原地升级为「承压暖流干渠」！',
         effectTag: '原地升级导流渠 → T2 承压暖流干渠',
-        goalHint: '研究「承压暖流干渠」大幅抬升藻产'
+        goalHint: '研究「承压玄武暖流干渠」大幅抬升藻产'
       }
     },
     {
-      id: 'courtyard_villa_tech', era: 2, act: 2, name: '柱廊庭院建筑',
-      prereqs: ['brick_housing', 'stone_aqueduct'], cost: { stone: 980, masonry: 58, fabric: 36, gold: 780, knowledge: 2260 },
-      desc: '引入活水与柱廊中庭设计，将既有木石长屋原地升级为「柱廊庭院」（+5→+7 人）！',
+      id: 'courtyard_villa_tech', era: 2, act: 2, name: '克里特柱廊庭院',
+      prereqs: ['brick_housing', 'stone_aqueduct'], cost: { stone: 920, masonry: 40, fabric: 26, gold: 700, knowledge: 2100 },
+      desc: '引入陶管给排水与克里特式彩绘柱廊中庭，将既有木石长屋原地升级为「柱廊庭院」（+5→+7 人）！',
       effectTag: '原地升级所有长屋 → T2 柱廊庭院（+7 人口/座）',
-      goalHint: '研究「柱廊庭院建筑」原地升级全部长屋',
+      goalHint: '研究「克里特柱廊庭院」原地升级全部长屋',
       ocean: {
-        name: '拱顶礁宅工艺',
+        name: '深海拱顶暖流礁宅',
         desc: '引入暖流循环与玄武拱顶中厅，将既有珊瑚大穴原地升级为「拱顶礁宅」（+5→+7 人）！',
         effectTag: '原地升级所有大穴 → T2 拱顶礁宅（+7 人口/座）',
-        goalHint: '研究「拱顶礁宅工艺」原地升级全部大穴'
+        goalHint: '研究「深海拱顶暖流礁宅」原地升级全部大穴'
       }
     },
     {
-      id: 'civic_theatre', era: 2, act: 2, name: '露天剧场与礼乐',
-      prereqs: ['city_charter', 'loom_weaving'], cost: { stone: 940, masonry: 56, fabric: 40, gold: 820, knowledge: 2380 },
-      desc: '将既有图腾广场原地升级为「露天剧场」，大幅提升士气并开启青铜理念分岔 ②！',
+      id: 'civic_theatre', era: 2, act: 2, name: '迪奥尼索斯露天剧场',
+      prereqs: ['city_charter', 'loom_weaving'], cost: { stone: 880, masonry: 38, fabric: 28, gold: 740, knowledge: 2200 },
+      desc: '依山建起声学极佳的半圆形石阶剧场，将图腾广场升级为「露天剧场」并开启青铜理念分岔 ②！',
       effectTag: '原地升级图腾广场 → T2 露天剧场 · 开启青铜理念 ②',
-      goalHint: '研究「露天剧场与礼乐」提振城邦士气',
+      goalHint: '研究「迪奥尼索斯露天剧场」提振城邦士气',
       ocean: {
-        name: '声波礼堂和鸣',
-        desc: '将既有圣石礁台原地升级为「声波礼堂」，以深海和鸣提振士气并开启理念分岔 ②！',
+        name: '深海声波和鸣礼堂',
+        desc: '将既有圣石礁台原地升级为「声波礼堂」，以深海声波共鸣提振士气并开启理念分岔 ②！',
         effectTag: '原地升级圣石礁台 → T2 声波礼堂 · 开启青铜理念 ②',
-        goalHint: '研究「声波礼堂和鸣」提振礁邦士气'
+        goalHint: '研究「深海声波和鸣礼堂」提振礁邦士气'
       }
     },
     {
-      id: 'diplomatic_envoys', era: 2, act: 2, name: '常驻使节与密探',
-      prereqs: ['river_wharf', 'bronze_levy'], cost: { fabric: 44, bronze: 54, gold: 920, knowledge: 2520 },
-      desc: '派驻外交使团与情报密探，刺探省 20%、额外 +1 条商路且邻邦纳贡收益 +15%。',
+      id: 'diplomatic_envoys', era: 2, act: 2, name: '阿马尔奈外交信使',
+      prereqs: ['river_wharf', 'bronze_levy'], cost: { fabric: 30, bronze: 38, gold: 820, knowledge: 2320 },
+      desc: '建立以泥板国书通联列强的常驻信使制度，刺探省 20%、额外 +1 条商路且纳贡收益 +15%。',
       effectTag: '商路 +1 条 · 刺探省 20% · 纳贡 +15%',
-      goalHint: '研究「常驻使节与密探」拓展商贸与情报',
+      goalHint: '研究「阿马尔奈外交信使」拓展商贸与情报',
       ocean: {
-        name: '暗流使节与谍网',
+        name: '暗流声纹外交信使',
         desc: '派驻深海声纹使团与暗流密探，刺探省 20%、额外 +1 条洋流商路且纳贡 +15%。',
         effectTag: '商路 +1 条 · 刺探省 20% · 纳贡 +15%',
-        goalHint: '研究「暗流使节与谍网」拓展商贸与情报'
+        goalHint: '研究「暗流声纹外交信使」拓展商贸与情报'
       }
     },
 
-    // Act 3 (9)
+    // Act 3 (12) —— 真实历史陨铁初探→鼓风提温→块炼海绵铁→折叠锻打排渣→赫梯渗碳淬火！
     {
-      id: 'sun_cult', era: 2, act: 3, name: '祭司神庙礼制',
-      prereqs: ['civic_theatre', 'masonry_engineering'], cost: { stone: 1180, masonry: 72, bronze: 64, gold: 1120, knowledge: 2740 },
-      desc: '兴建宏伟的祭司神庙，以庄严国礼稳步提升全城邦全局产出与士气。',
+      id: 'sun_cult', era: 2, act: 3, name: '卡尔纳克太阳神庙',
+      prereqs: ['civic_theatre', 'masonry_engineering'], cost: { stone: 1080, masonry: 48, bronze: 44, gold: 980, knowledge: 2500 },
+      desc: '竖立巍峨多柱大厅与方尖碑圣殿，以庄严国礼稳步提升全城邦全局产出与士气。',
       effectTag: '解锁祭司神庙（每座全局 +2% · 士气 +3%）',
       goalHint: '研究并兴建「祭司神庙」提升国运',
       ocean: {
-        name: '潮汐圣殿礼制',
-        desc: '兴建宏伟的潮汐圣殿，以庄严海礼稳步提升全礁邦全局产出与士气。',
+        name: '深海潮汐圣殿礼制',
+        desc: '兴建宏伟的深海潮汐圣殿，以庄严海礼稳步提升全礁邦全局产出与士气。',
         effectTag: '解锁潮汐圣殿（每座全局 +2% · 士气 +3%）',
         goalHint: '研究并兴建「潮汐圣殿」提升海国国运'
       }
     },
     {
-      id: 'double_bellows', era: 2, act: 3, name: '双风箱鼓熔', fireRelated: true,
-      prereqs: ['bronze_smelting', 'standard_weights'], cost: { lumber: 1050, copper: 680, tin: 420, bronze: 74, gold: 1080, knowledge: 2860 },
-      desc: '为青铜铸坊加装交替双风箱，显著提速冶铸并提升青铜转化率。',
+      id: 'double_bellows', era: 2, act: 3, name: '双皮囊持续鼓风', fireRelated: true,
+      prereqs: ['bronze_smelting', 'standard_weights'], cost: { lumber: 960, copper: 620, tin: 380, bronze: 50, gold: 960, knowledge: 2620 },
+      desc: '为冶铸炉加装脚踏双皮囊交替送风，炉火连绵不绝，大幅提速冶铸并提高青铜转化率。',
       effectTag: '炉工冶铸速 +16% · 青铜转化 +6%',
-      goalHint: '研究「双风箱鼓熔」加速青铜铸造',
+      goalHint: '研究「双皮囊持续鼓风」加速青铜铸造并筹备高温冶炼',
       ocean: {
-        name: '裂隙双腔增压',
-        desc: '为深海铸室加装交替热泉增压腔，显著提速压铸并提升青铜转化率。',
+        name: '裂隙双腔持续增压',
+        desc: '为深海铸室加装交替热泉增压腔，显著提速压铸并提升深海青铜转化率。',
         effectTag: '炉师压铸速 +16% · 深海青铜转化 +6%',
-        goalHint: '研究「裂隙双腔增压」加速深海青铜铸造'
+        goalHint: '研究「裂隙双腔持续增压」加速深海青铜铸造'
       }
     },
     {
-      id: 'merchant_fleet', era: 2, act: 3, name: '远航商队法',
-      prereqs: ['river_wharf', 'diplomatic_envoys'], cost: { lumber: 1250, fabric: 62, bronze: 70, gold: 1320, knowledge: 3040 },
-      desc: '制定护航与海损分摊规约，大幅扩充被动商路运量并再增 1 条商路。',
+      id: 'merchant_fleet', era: 2, act: 3, name: '腓尼基远航商路法',
+      prereqs: ['river_wharf', 'diplomatic_envoys'], cost: { lumber: 1120, fabric: 42, bronze: 48, gold: 1160, knowledge: 2780 },
+      desc: '制定跨海商站、护航与共同海损律例，大幅扩充被动商路运量并再增 1 条商路。',
       effectTag: '商路运量 +20% · 商路 +1 条',
-      goalHint: '研究「远航商队法」扩大被动商路收益',
+      goalHint: '研究「腓尼基远航商路法」扩大被动商路收益',
       ocean: {
-        name: '深海洋流商队',
-        desc: '制定洋流护航与分摊规约，大幅扩充深海商路运量并再增 1 条商路。',
+        name: '深海洋流远航商队法',
+        desc: '制定深海洋流商站护航与分摊规约，大幅扩充洋流商路运量并再增 1 条商路。',
         effectTag: '洋流商路运量 +20% · 商路 +1 条',
-        goalHint: '研究「深海洋流商队」扩大被动商路收益'
+        goalHint: '研究「深海洋流远航商队法」扩大被动商路收益'
       }
     },
     {
-      id: 'phalanx_tactics', era: 2, act: 3, name: '青铜方阵战术',
-      prereqs: ['bronze_levy', 'double_bellows'], cost: { bronze: 92, fabric: 56, gold: 1380, knowledge: 3180 },
-      desc: '整训盾矛齐进的青铜重步兵方阵，大幅提升常备军战力并压低伤损。',
+      id: 'phalanx_tactics', era: 2, act: 3, name: '霍普利特青铜方阵',
+      prereqs: ['bronze_levy', 'double_bellows'], cost: { bronze: 62, fabric: 38, gold: 1220, knowledge: 2920 },
+      desc: '整训圆盾相叠、长矛如林的重装步兵方阵，大幅提升常备军战力并压低伤损。',
       effectTag: '全军战力 +22% · 袭扰损失 -15%',
-      goalHint: '研究「青铜方阵战术」强化城邦军力',
+      goalHint: '研究「霍普利特青铜方阵」强化城邦军力',
       ocean: {
-        name: '礁甲圆阵战术',
+        name: '深海礁甲立体圆阵',
         desc: '整训立体协同的深海礁甲圆阵，大幅提升礁卫战力并压低海战伤损。',
         effectTag: '礁甲战力 +22% · 袭扰损失 -15%',
-        goalHint: '研究「礁甲圆阵战术」强化礁邦军力'
+        goalHint: '研究「深海礁甲立体圆阵」强化礁邦军力'
       }
     },
     {
-      id: 'codified_calendar', era: 2, act: 3, name: '城邦大历法',
-      prereqs: ['clay_tablets', 'sun_cult'], cost: { stone: 1320, masonry: 82, gold: 1450, knowledge: 3340 },
-      desc: '编纂精确的农时与天文大历，提升知识产出并减轻寒冬农产减益。',
+      id: 'codified_calendar', era: 2, act: 3, name: '巴比伦阴阳合历',
+      prereqs: ['clay_tablets', 'sun_cult'], cost: { stone: 1200, masonry: 54, gold: 1280, knowledge: 3060 },
+      desc: '推算置闰规律编纂精密阴阳合历，提升知识产出并减轻寒冬农产减益。',
       effectTag: '知识产出 +12% · 寒冬减产 -20%',
-      goalHint: '研究「城邦大历法」提速典籍与稳农时',
+      goalHint: '研究「巴比伦阴阳合历」提速典籍与稳农时',
       ocean: {
-        name: '深海大潮历',
-        desc: '编纂精确的洋流大潮与矿汛总历，提升铭典产出并减轻寒流减益。',
+        name: '深海大潮星汐总历',
+        desc: '编纂精确的大潮汐与洋流矿汛总历，提升铭典产出并减轻寒流减益。',
         effectTag: '潮汐铭典 +12% · 寒流减产 -20%',
-        goalHint: '研究「深海大潮历」提速铭典与稳藻汛'
+        goalHint: '研究「深海大潮星汐总历」提速铭典与稳藻汛'
       }
     },
     {
-      id: 'metallurgy_casting', era: 2, act: 3, name: '失蜡精铸术', fireRelated: true,
-      prereqs: ['double_bellows', 'codified_calendar'], cost: { copper: 880, tin: 560, bronze: 112, gold: 1680, knowledge: 3620 },
-      desc: '攻克复杂构件精铸工法，全面提升工具与青铜等手工成品转化率。',
+      id: 'metallurgy_casting', era: 2, act: 3, name: '商周失蜡精铸术', fireRelated: true,
+      prereqs: ['double_bellows', 'codified_calendar'], cost: { copper: 800, tin: 500, bronze: 74, gold: 1480, knowledge: 3250 },
+      desc: '以蜂蜡制模、外敷细泥脱蜡浇铸精巧礼器与机械构件，全面提升工具与青铜转化率。',
       effectTag: '全局成品转化 +6% · 青铜/工具 +10%',
-      goalHint: '研究「失蜡精铸术」迈向高级冶金',
+      goalHint: '研究「商周失蜡精铸术」登峰青铜铸造技艺',
       ocean: {
-        name: '高压模铸术',
-        desc: '攻克深海复杂构件高压模铸工法，全面提升礁具与青铜成品转化率。',
+        name: '深海高压精模铸造术',
+        desc: '攻克深海复杂构件高压精模铸造工法，全面提升礁具与深海青铜转化率。',
         effectTag: '全局成品转化 +6% · 深海青铜/礁具 +10%',
-        goalHint: '研究「高压模铸术」迈向高级冶金'
+        goalHint: '研究「深海高压精模铸造术」登峰青铜铸造技艺'
       }
     },
     {
-      id: 'ziggurat_blueprint', era: 2, act: 3, name: '阶梯圣塔蓝图',
-      prereqs: ['sun_cult', 'courtyard_villa_tech'], cost: { stone: 1580, masonry: 105, bronze: 118, gold: 1920, knowledge: 3880 },
-      desc: '在既有石器奇观旁筹建四阶青铜奇观「青铜太阳阶梯塔」（与石器奇观叠加生效！）',
-      effectTag: '解锁四阶青铜奇观「青铜太阳阶梯塔」',
-      goalHint: '研究「阶梯圣塔蓝图」启动青铜奇观施工',
+      id: 'ziggurat_blueprint', era: 2, act: 3, name: '乌尔阶梯圣塔蓝图', optionalWonder: true,
+      prereqs: ['sun_cult', 'courtyard_villa_tech'], cost: { stone: 1450, masonry: 75, bronze: 82, gold: 1680, knowledge: 3450 },
+      desc: '筹建四阶可选青铜奇观「青铜太阳阶梯塔」（不卡时代晋升），与巨石星阵同城叠加永久祝福！',
+      effectTag: '可选奇观 · 永久全局加成（不卡时代晋升）',
+      goalHint: '可选：研究「乌尔阶梯圣塔蓝图」修建青铜圣塔获取永久加成',
       ocean: {
-        name: '潮汐神殿蓝图',
-        desc: '在既有潮汐巨碑旁筹建四阶青铜奇观「深海青铜潮汐神殿」（与巨碑叠加生效！）',
-        effectTag: '解锁四阶青铜奇观「深海青铜潮汐神殿」',
-        goalHint: '研究「潮汐神殿蓝图」启动青铜神殿施工'
+        name: '深海青铜潮汐神殿蓝图',
+        desc: '筹建四阶可选青铜奇观「深海青铜潮汐神殿」（不卡时代晋升），与巨碑叠加永久祝福！',
+        effectTag: '可选奇观 · 永久全局加成（不卡时代晋升）',
+        goalHint: '可选：研究「深海青铜潮汐神殿蓝图」修建潮汐神殿获取永久加成'
       }
     },
     {
-      id: 'high_heat_trial', era: 2, act: 3, name: '高温试铁熔验', fireRelated: true,
-      prereqs: ['metallurgy_casting', 'phalanx_tactics'], cost: { stone: 1650, copper: 980, bronze: 132, gold: 2150, knowledge: 4180 },
-      desc: '持续推高炉温试炼黑色赤铁矿砂，提升矿业产出并为踏入铁器时代做好准备。',
-      effectTag: '全金属采矿 +12% · 开启块炼铁法前提',
-      goalHint: '研究「高温试铁熔验」筹备铁器晋升',
+      id: 'meteoric_iron_study', era: 2, act: 3, name: '陨铁锤锻初探',
+      prereqs: ['double_bellows', 'phalanx_tactics'], cost: { stone: 1380, copper: 780, bronze: 86, gold: 1850, knowledge: 3420 },
+      desc: '【铁器探索 ①】收集坠落天铁试行锤锻匕首与刃器，首次惊觉这种暗银金属的硬度竟远超青铜！',
+      effectTag: '全军战力 +8% · 金属采矿 +6% · 开启铁冶探索链',
+      goalHint: '研究「陨铁锤锻初探」揭开铁器探索序幕',
       ocean: {
-        name: '裂谷高热淬验',
-        desc: '引聚更深层黑烟囱高热试淬裂谷铁砂，提升深海采矿并为铁器时代做好准备。',
-        effectTag: '全深海采矿 +12% · 开启裂谷淬铁前提',
-        goalHint: '研究「裂谷高热淬验」筹备铁器晋升'
+        name: '深海陨铁锤压初探',
+        desc: '【深海铁器探索 ①】收集沉入海沟的铁镍陨核试行冷压制刃，惊觉其硬度远胜青铜！',
+        effectTag: '礁甲战力 +8% · 深海采矿 +6% · 开启铁冶探索链',
+        goalHint: '研究「深海陨铁锤压初探」揭开铁器探索序幕'
       }
     },
     {
-      id: 'dawn_of_iron', era: 2, act: 3, name: '块炼铁法与帝国黎明',
-      prereqs: ['ziggurat_blueprint', 'high_heat_trial'],
-      extraReq: { wonderBronze: 4, buildings: { smelter: 3, harbor_wharf: 1 } },
-      cost: { stone: 2450, masonry: 215, bronze: 235, fabric: 115, gold: 4800, knowledge: 5200 },
-      desc: '在两座奇观交相辉映之下正式破译锻铁之道，让城邦原地晋升为第 3 时代·铁器帝国（零清零）！',
-      effectTag: '★ 原地晋升第 3 时代·铁器时代（全部建筑/人口/奇观完整继承！）',
-      goalHint: '完成 4/4 青铜奇观、拥有 3 座铸坊与 1 座河港后，研究本科技晋升铁器时代！',
+      id: 'high_heat_trial', era: 2, act: 3, name: '木炭鼓风提温试炼', fireRelated: true,
+      prereqs: ['metallurgy_casting', 'meteoric_iron_study'], cost: { stone: 1520, lumber: 1180, copper: 840, bronze: 98, gold: 2180, knowledge: 3620 },
+      desc: '【铁器探索 ②】以致密硬木炭配双皮囊强力鼓风筑起竖炉，尝试将炉温推上千二百度还原赤铁矿！',
+      effectTag: '全金属采矿 +12% · 炉工冶铸速 +8% · 逼近铁矿还原温区',
+      goalHint: '研究「木炭鼓风提温试炼」攻克赤铁矿还原炉温',
       ocean: {
-        name: '裂谷淬铁与海国黎明',
-        desc: '在两座深海奇观交相辉映之下正式破译淬铁之道，让礁邦原地晋升为第 3 时代·裂谷海国（零清零）！',
-        effectTag: '★ 原地晋升第 3 时代·裂谷铁器时代（全部建筑/人口/奇观完整继承！）',
-        goalHint: '完成 4/4 青铜神殿、拥有 3 座铸室与 1 座洋流商栈后，研究本科技晋升铁器时代！'
+        name: '裂谷超热增压试炼',
+        desc: '【深海铁器探索 ②】引聚更深层黑烟囱超热高压流体试炼裂谷铁砂，逼近固态还原阈值！',
+        effectTag: '全深海采矿 +12% · 炉师压铸速 +8% · 逼近铁砂还原温区',
+        goalHint: '研究「裂谷超热增压试炼」攻克铁砂还原阈值'
+      }
+    },
+    {
+      id: 'bloomery_sponge_iron', era: 2, act: 3, name: '块炼炉制取海绵铁', fireRelated: true,
+      prereqs: ['high_heat_trial'], cost: { stone: 1750, masonry: 90, bronze: 120, gold: 2750, knowledge: 3920 },
+      desc: '【铁器探索 ③】虽尚未达铁水熔点，但竖式块炼炉在固态还原下成功析出多孔夹渣的「海绵铁」铁块！',
+      effectTag: '炉工冶铸速 +10% · 青铜/工具转化 +5% · 首次炼出海绵铁',
+      goalHint: '研究「块炼炉制取海绵铁」攻克固态还原炼铁法',
+      ocean: {
+        name: '裂谷热腔析出海绵铁',
+        desc: '【深海铁器探索 ③】在高压热泉还原腔中成功从裂谷铁砂中析出多孔夹渣的「海绵铁」矿团！',
+        effectTag: '炉师压铸速 +10% · 深海青铜/礁具转化 +5% · 首次析出海绵铁',
+        goalHint: '研究「裂谷热腔析出海绵铁」攻克固态还原炼铁法'
+      }
+    },
+    {
+      id: 'folded_forging_slag', era: 2, act: 3, name: '反复折叠锻打排渣', fireRelated: true,
+      prereqs: ['bloomery_sponge_iron'], cost: { stone: 1980, masonry: 110, bronze: 142, fabric: 60, gold: 3350, knowledge: 4250 },
+      desc: '【铁器探索 ④】将烧红的海绵铁置于铁砧反复折叠、重锤锻打挤出液态炉渣，终得致密坚韧的熟铁！',
+      effectTag: '全军战力 +10% · 全局成品转化 +5% · 掌握锻打熟铁工艺',
+      goalHint: '研究「反复折叠锻打排渣」将海绵铁锻打为坚韧熟铁',
+      ocean: {
+        name: '高压折叠锻压排渣',
+        desc: '【深海铁器探索 ④】将热腔海绵铁在超压锻砧上反复折叠压挤排出矿渣，终得致密淬海熟铁！',
+        effectTag: '礁甲战力 +10% · 全局成品转化 +5% · 掌握锻压熟铁工艺',
+        goalHint: '研究「高压折叠锻压排渣」将海绵铁锻压为熟铁'
+      }
+    },
+    {
+      id: 'dawn_of_iron', era: 2, act: 3, name: '赫梯渗碳淬火 · 铁器时代黎明', fireRelated: true,
+      prereqs: ['folded_forging_slag'],
+      extraReq: { buildings: { smelter: 3 } },
+      cost: { stone: 2300, masonry: 138, bronze: 175, fabric: 78, gold: 4050, knowledge: 4650 },
+      desc: '【铁器探索 ⑤】效法赫梯工匠将锻打熟铁渗碳增硬并急水淬火，铁刃彻底超越青铜！城邦原地晋升为第 3 时代·铁器帝国（零清零）！',
+      effectTag: '★ 原地晋升第 3 时代·铁器时代（全部建筑/人口/外交完整继承！）',
+      goalHint: '拥有 3 座青铜铸坊后，研究「赫梯渗碳淬火 · 铁器时代黎明」晋升铁器时代！',
+      ocean: {
+        name: '裂谷渗碳淬火 · 深海铁器黎明',
+        desc: '【深海铁器探索 ⑤】将锻压熟铁经热泉碳脉渗碳并急流冷淬，铁刃彻底超越青铜！礁邦原地晋升为第 3 时代·裂谷海国（零清零）！',
+        effectTag: '★ 原地晋升第 3 时代·裂谷铁器时代（全部建筑/人口/外交完整继承！）',
+        goalHint: '拥有 3 座青铜铸室后，研究「裂谷渗碳淬火 · 深海铁器黎明」晋升铁器时代！'
       }
     },
 
     // ==================== ERA 3 · 铁器时代（30 项） ====================
     // Act 1 (10)
     {
-      id: 'bloomery_iron', era: 3, act: 1, name: '块炼熟铁', fireRelated: true,
-      prereqs: ['dawn_of_iron'], cost: { stone: 1750, bronze: 105, gold: 2600, knowledge: 5200 },
-      desc: '全面铺开赤铁矿开采与块炼锻铁，解锁铁矿、熟铁锭，工具进化为「精铁工具」！',
+      id: 'bloomery_iron', era: 3, act: 1, name: '锻铁农具与铁砧', fireRelated: true,
+      prereqs: ['dawn_of_iron'], cost: { stone: 1700, bronze: 75, gold: 2200, knowledge: 4500 },
+      desc: '普及铁砧锻坊与规模化赤铁矿采掘，解锁铁矿、熟铁锭，工具原地进化为「精铁工具」！',
       effectTag: '解锁铁矿与熟铁锭 · 工具进化为精铁工具',
-      goalHint: '研究「块炼熟铁」开启铁矿与熟铁生产',
+      goalHint: '研究「锻铁农具与铁砧」开启铁矿与熟铁量产',
       ocean: {
-        name: '裂谷淬铁',
-        desc: '全面铺开黑烟囱铁砂采掘与热泉淬铁，解锁裂谷铁砂、淬海熟铁，器具进化为「精钢礁具」！',
+        name: '裂谷熟铁器具与铁砧',
+        desc: '普及深海锻砧与黑烟囱铁砂规模采掘，解锁裂谷铁砂、淬海熟铁，器具进化为「精钢礁具」！',
         effectTag: '解锁裂谷铁砂与淬海熟铁 · 器具进化为精钢礁具',
-        goalHint: '研究「裂谷淬铁」开启铁砂与熟铁生产'
+        goalHint: '研究「裂谷熟铁器具与铁砧」开启铁砂与熟铁量产'
       }
     },
     {
-      id: 'coal_prospecting', era: 3, act: 1, name: '煤矿勘探',
-      prereqs: ['dawn_of_iron'], cost: { stone: 1850, lumber: 1450, gold: 2700, knowledge: 5400 },
-      desc: '探明高热值深层煤脉，解锁煤炭、煤矿竖井与煤矿工岗位！',
+      id: 'coal_prospecting', era: 3, act: 1, name: '深层煤炭勘探',
+      prereqs: ['dawn_of_iron'], cost: { stone: 1750, lumber: 1320, gold: 2350, knowledge: 4650 },
+      desc: '探明高热值深层石炭煤脉，解锁煤炭、煤矿竖井与煤矿工岗位！',
       effectTag: '解锁煤炭、煤矿竖井与煤矿工',
-      goalHint: '研究「煤矿勘探」建立煤炭燃料供应',
+      goalHint: '研究「深层煤炭勘探」建立煤炭能源供应',
       ocean: {
-        name: '热泉硫碳勘探',
+        name: '裂谷热泉硫碳勘探',
         desc: '探明海底裂隙高能硫碳矿团，解锁热泉硫碳、硫碳井与硫碳矿员！',
         effectTag: '解锁热泉硫碳、硫碳井与硫碳矿员',
-        goalHint: '研究「热泉硫碳勘探」建立深海能源供应'
+        goalHint: '研究「裂谷热泉硫碳勘探」建立深海能源供应'
       }
     },
     {
-      id: 'deep_iron_mining', era: 3, act: 1, name: '深井矿道工程',
-      prereqs: ['bloomery_iron', 'coal_prospecting'], cost: { lumber: 1950, stone: 2150, iron: 48, gold: 3200, knowledge: 5800 },
-      desc: '架设深井支护与排水提升，将既有全部铜锡双矿井原地升级为「深井金属矿」（铜+锡+铁）！',
+      id: 'deep_iron_mining', era: 3, act: 1, name: '阿基米德螺旋排水矿道',
+      prereqs: ['bloomery_iron', 'coal_prospecting'], cost: { lumber: 1850, stone: 1950, iron: 30, gold: 2700, knowledge: 4950 },
+      desc: '架设阿基米德螺旋提水器排干深井地下水，将铜锡双矿井原地升级为「深井金属矿」（铜+锡+铁）！',
       effectTag: '原地升级所有金属矿 → T3 深井金属矿（铜+锡+铁）',
-      goalHint: '研究「深井矿道工程」原地升级矿井产铁',
+      goalHint: '研究「阿基米德螺旋排水矿道」原地升级矿井产铁',
       ocean: {
-        name: '裂谷深井采掘',
-        desc: '架设深海承压井道，将既有海岭铜锡矿原地升级为「裂谷深井矿」（铜+锡+铁砂）！',
+        name: '螺旋排压深海裂谷矿道',
+        desc: '架设螺旋排压井道深入裂谷，将海岭铜锡矿原地升级为「裂谷深井矿」（铜+锡+铁砂）！',
         effectTag: '原地升级所有金属矿 → T3 裂谷深井矿（铜+锡+铁砂）',
-        goalHint: '研究「裂谷深井采掘」原地升级矿井产铁砂'
+        goalHint: '研究「螺旋排压深海裂谷矿道」原地升级矿井产铁砂'
       }
     },
     {
-      id: 'iron_plough', era: 3, act: 1, name: '重型铁犁与轮作',
-      prereqs: ['bloomery_iron'], cost: { food: 2200, lumber: 1800, iron: 42, gold: 2900, knowledge: 5600 },
-      desc: '铸造重型熟铁犁铧并推行三圃轮作，将既有灌溉庄园原地升级为「铁犁大庄园」！',
+      id: 'iron_plough', era: 3, act: 1, name: '三圃轮作与重型铁犁',
+      prereqs: ['bloomery_iron'], cost: { food: 1950, lumber: 1620, iron: 26, gold: 2550, knowledge: 4800 },
+      desc: '铸造带轮重型铁犁深翻黏土并推行三圃休耕轮作，将灌溉庄园原地升级为「铁犁大庄园」！',
       effectTag: '原地升级所有农田 → T3 铁犁大庄园',
-      goalHint: '研究「重型铁犁与轮作」原地升级庄园',
+      goalHint: '研究「三圃轮作与重型铁犁」原地升级庄园',
       ocean: {
-        name: '熟铁耕耙轮作',
-        desc: '铸造熟铁深海耕耙并推行多季藻贝轮作，将梯级藻贝田原地升级为「深海轮作藻场」！',
+        name: '深海三季轮作与重型铁耙',
+        desc: '铸造熟铁深海耕耙并推行三季藻贝轮作，将梯级藻贝田原地升级为「深海轮作藻场」！',
         effectTag: '原地升级所有藻田 → T3 深海轮作藻场',
-        goalHint: '研究「熟铁耕耙轮作」原地升级藻场'
+        goalHint: '研究「深海三季轮作与重型铁耙」原地升级藻场'
       }
     },
     {
-      id: 'stone_townhouse_tech', era: 3, act: 1, name: '石砌连栋民宅',
-      prereqs: ['bloomery_iron'], cost: { stone: 2250, masonry: 125, iron: 44, gold: 3100, knowledge: 5900 },
-      desc: '普及铁钉石梁多层民宅，将既有全部夯砖民居原地升级为「石砌民宅」（+3→+4 人）！',
+      id: 'stone_townhouse_tech', era: 3, act: 1, name: '罗马连栋石砌民宅',
+      prereqs: ['bloomery_iron'], cost: { stone: 2000, masonry: 56, iron: 28, gold: 2700, knowledge: 5050 },
+      desc: '以熟铁锚件与石梁建成规整连栋多层民宅，将既有夯砖民居原地升级为「石砌民宅」（+3→+4 人）！',
       effectTag: '原地升级所有民居 → T3 石砌民宅（+4 人口/座）',
-      goalHint: '研究「石砌连栋民宅」原地升级全城民居',
+      goalHint: '研究「罗马连栋石砌民宅」原地升级全城民居',
       ocean: {
-        name: '玄武耐压礁居',
-        desc: '普及熟铁铆接玄武拱顶，将既有全部珊瑚民居原地升级为「玄武礁居」（+3→+4 人）！',
+        name: '深海玄武连栋耐压礁居',
+        desc: '普及熟铁铆接玄武拱顶，将既有珊瑚民居原地升级为「玄武礁居」（+3→+4 人）！',
         effectTag: '原地升级所有礁居 → T3 玄武礁居（+4 人口/座）',
-        goalHint: '研究「玄武耐压礁居」原地升级全海礁居'
+        goalHint: '研究「深海玄武连栋耐压礁居」原地升级全海礁居'
       }
     },
     {
-      id: 'blast_furnace_tech', era: 3, act: 1, name: '双轴鼓风高炉', fireRelated: true,
-      prereqs: ['deep_iron_mining', 'coal_prospecting'], cost: { stone: 2600, iron_ore: 780, coal: 480, iron: 68, gold: 3900, knowledge: 6300 },
-      desc: '将既有青铜铸坊原地升级为「双轴鼓风高炉」！开启双轴调配面板与铁器理念分岔 ①！',
+      id: 'blast_furnace_tech', era: 3, act: 1, name: '汉代水排双轴高炉', fireRelated: true,
+      prereqs: ['deep_iron_mining', 'coal_prospecting'], cost: { stone: 2300, iron_ore: 720, coal: 440, iron: 40, gold: 3250, knowledge: 5350 },
+      desc: '以水力曲柄水排驱动高炉持续鼓风，将青铜铸坊原地升级为「双轴鼓风高炉」并开启铁器理念 ①！',
       effectTag: '原地升级铸坊 → T3 双轴鼓风高炉 · 开启高炉双轴与理念 ①',
-      goalHint: '研究「双轴鼓风高炉」解锁高炉双轴核心！',
+      goalHint: '研究「汉代水排双轴高炉」解锁双轴高炉核心！',
       ocean: {
-        name: '双轴热泉高炉',
-        desc: '将既有深海青铜铸室原地升级为「双轴热泉高炉」！开启双轴调配面板与深海理念分岔 ①！',
+        name: '深海潮驱双轴热泉高炉',
+        desc: '以强潮轮驱增压热泉高炉，将深海青铜铸室原地升级为「双轴热泉高炉」并开启理念 ①！',
         effectTag: '原地升级铸室 → T3 双轴热泉高炉 · 开启双轴与理念 ①',
-        goalHint: '研究「双轴热泉高炉」解锁热泉高炉核心！'
+        goalHint: '研究「深海潮驱双轴热泉高炉」解锁热泉高炉核心！'
       }
     },
     {
-      id: 'mint_reform', era: 3, act: 1, name: '帝国币制改革',
-      prereqs: ['bloomery_iron'], cost: { bronze: 105, iron: 54, gold: 3600, knowledge: 6100 },
-      desc: '统一帝国成色铸币，将既有城邦金库原地升级为「帝国铸币厂」，税率上限 +5%！',
+      id: 'mint_reform', era: 3, act: 1, name: '银本位帝国铸币局',
+      prereqs: ['bloomery_iron'], cost: { bronze: 75, iron: 32, gold: 3050, knowledge: 5200 },
+      desc: '设立中央铸币局推行银本位标准钱币，将城邦金库原地升级为「帝国铸币厂」，税率上限 +5%！',
       effectTag: '原地升级金库 → T2 帝国铸币厂 · 税率上限 +5%',
-      goalHint: '研究「帝国币制改革」原地升级铸币厂',
+      goalHint: '研究「银本位帝国铸币局」原地升级铸币厂',
       ocean: {
-        name: '深海铭币改革',
+        name: '标准合金深海铭币署',
         desc: '统一深海合金铭币成色，将既有珠贝司库原地升级为「深海铭币署」，税率上限 +5%！',
         effectTag: '原地升级司库 → T2 深海铭币署 · 税率上限 +5%',
-        goalHint: '研究「深海铭币改革」原地升级铭币署'
+        goalHint: '研究「标准合金深海铭币署」原地升级铭币署'
       }
     },
     {
-      id: 'pozzolan_cement', era: 3, act: 1, name: '火山灰水泥工艺', fireRelated: true,
-      prereqs: ['coal_prospecting', 'stone_townhouse_tech'], cost: { stone: 2850, coal: 520, masonry: 155, gold: 4100, knowledge: 6500 },
-      desc: '研配速凝灰浆水泥，将既有砖石货栈原地升级为「帝国大仓库」，砖石进化为「灰浆水泥」！',
+      id: 'pozzolan_cement', era: 3, act: 1, name: '罗马火山灰混凝土', fireRelated: true,
+      prereqs: ['coal_prospecting', 'stone_townhouse_tech'], cost: { stone: 2450, coal: 460, masonry: 66, gold: 3450, knowledge: 5450 },
+      desc: '将石灰与火山灰拌合浇筑水硬混凝土，将砖石货栈原地升级为「帝国大仓库」，砖石进化为「灰浆水泥」！',
       effectTag: '原地升级货栈 → T3 帝国大仓库 · 砖石进化为灰浆水泥',
-      goalHint: '研究「火山灰水泥工艺」进化水泥并大扩容',
+      goalHint: '研究「罗马火山灰混凝土」进化水泥并大扩容',
       ocean: {
-        name: '水下速凝水泥',
-        desc: '研配海底火山灰速凝浆料，将玄武货栈原地升级为「深海钢骨仓」，玄武砖进化为「火山灰水泥」！',
+        name: '海底水硬火山灰水泥',
+        desc: '研配海底火山灰水硬速凝浆料，将玄武货栈原地升级为「深海钢骨仓」，进化为「火山灰水泥」！',
         effectTag: '原地升级货栈 → T3 深海钢骨仓 · 进化为火山灰水泥',
-        goalHint: '研究「水下速凝水泥」进化水泥并大扩容'
+        goalHint: '研究「海底水硬火山灰水泥」进化水泥并大扩容'
       }
     },
     {
-      id: 'iron_silos', era: 3, act: 1, name: '钢箍密封粮库',
-      prereqs: ['pozzolan_cement', 'iron_plough'], cost: { stone: 2700, iron: 68, masonry: 165, gold: 4200, knowledge: 6600 },
-      desc: '用熟铁环箍与水泥穹顶加固储仓，将既有砖砌大粮仓原地升级为「钢箍粮库」！',
+      id: 'iron_silos', era: 3, act: 1, name: '钢箍密封防潮粮仓',
+      prereqs: ['pozzolan_cement', 'iron_plough'], cost: { stone: 2380, iron: 40, masonry: 68, gold: 3550, knowledge: 5550 },
+      desc: '用熟铁环箍与混凝土穹顶加固储粮仓，将砖砌大粮仓原地升级为「钢箍粮库」！',
       effectTag: '原地升级所有粮仓 → T3 钢箍粮库',
-      goalHint: '研究「钢箍密封粮库」原地升级全部粮仓',
+      goalHint: '研究「钢箍密封防潮粮仓」原地升级全部粮仓',
       ocean: {
-        name: '钢骨承压鲜仓',
+        name: '钢骨密封承压保鲜仓',
         desc: '用合金钢肋与火山灰水泥加固冷仓，将承压保鲜仓原地升级为「钢骨保鲜仓」！',
         effectTag: '原地升级所有保鲜仓 → T3 钢骨保鲜仓',
-        goalHint: '研究「钢骨承压鲜仓」原地升级全部鲜仓'
+        goalHint: '研究「钢骨密封承压保鲜仓」原地升级全部鲜仓'
       }
     },
     {
-      id: 'provincial_governor', era: 3, act: 1, name: '行省总督体制',
-      prereqs: ['mint_reform', 'stone_townhouse_tech'], cost: { masonry: 160, iron: 66, gold: 4700, knowledge: 6800 },
-      desc: '建立直属行省总督与帝国公署，解锁帝国级政体「帝国君主」与「匠师公会」！',
+      id: 'provincial_governor', era: 3, act: 1, name: '波斯行省总督与御道',
+      prereqs: ['mint_reform', 'stone_townhouse_tech'], cost: { masonry: 70, iron: 38, gold: 3850, knowledge: 5700 },
+      desc: '效法波斯行省制与驿站御道统筹广袤疆域，解锁帝国级政体「帝国君主」与「匠师公会」！',
       effectTag: '解锁帝国君主与匠师公会政体',
-      goalHint: '研究「行省总督体制」开启帝国级政体',
+      goalHint: '研究「波斯行省总督与御道」开启帝国级政体',
       ocean: {
-        name: '海省总督体制',
-        desc: '建立直属海省总督与海国公署，解锁海国级政体「深海帝制」与「工匠商盟」！',
+        name: '海省总督与洋流干道',
+        desc: '建立直属海省总督与洋流信标干道，解锁海国级政体「深海帝制」与「工匠商盟」！',
         effectTag: '解锁深海帝制与工匠商盟政体',
-        goalHint: '研究「海省总督体制」开启海国级政体'
+        goalHint: '研究「海省总督与洋流干道」开启海国级政体'
       }
     },
 
     // Act 2 (10)
     {
-      id: 'steel_carburizing', era: 3, act: 2, name: '渗碳炼钢术', fireRelated: true,
-      prereqs: ['blast_furnace_tech'], cost: { iron_ore: 1200, coal: 780, iron: 105, gold: 5400, knowledge: 7100 },
-      desc: '以精准煤碳渗入高温铁水，解锁双轴高炉「精钢冶炼模式」与精钢锭！',
+      id: 'steel_carburizing', era: 3, act: 2, name: '乌兹坩埚高碳钢', fireRelated: true,
+      prereqs: ['blast_furnace_tech'], cost: { iron_ore: 1120, coal: 720, iron: 62, gold: 4400, knowledge: 5850 },
+      desc: '【蒸汽工业探索 ①】在密闭耐火坩埚中精准渗碳熔炼高纯乌兹高碳钢，解锁双轴高炉「精钢冶炼模式」！',
       effectTag: '解锁精钢锭与双轴高炉精钢冶炼槽',
-      goalHint: '研究「渗碳炼钢术」开启高炉精钢冶炼',
+      goalHint: '研究「乌兹坩埚高碳钢」开启高炉精钢冶炼',
       ocean: {
-        name: '热泉渗碳合金钢',
-        desc: '以高纯硫碳在高压热泉腔渗炼铁砂，解锁双轴高炉「合金钢模式」与深海合金钢！',
+        name: '热泉密封坩埚合金钢',
+        desc: '【深海动力探索 ①】以高纯硫碳在密封高压热泉坩埚渗炼铁砂，解锁高炉「合金钢模式」与合金钢！',
         effectTag: '解锁深海合金钢与热泉高炉合金钢槽',
-        goalHint: '研究「热泉渗碳合金钢」开启合金钢冶炼'
+        goalHint: '研究「热泉密封坩埚合金钢」开启合金钢冶炼'
       }
     },
     {
-      id: 'mechanical_power', era: 3, act: 2, name: '水力机械传动',
-      prereqs: ['steel_carburizing', 'iron_plough'], cost: { lumber: 2900, stone: 2800, iron: 110, steel: 240, gold: 6200, knowledge: 7500 },
-      desc: '以齿轮连杆传导水轮动能，解锁「水车磨坊」与「机械动力网格 (4 大配电模块)」！',
+      id: 'mechanical_power', era: 3, act: 2, name: '水轮凸轮机械传动',
+      prereqs: ['steel_carburizing', 'iron_plough'], cost: { lumber: 2650, stone: 2550, iron: 68, steel: 240, gold: 5200, knowledge: 6150 },
+      desc: '以水轮、凸轮与连杆将自然动能传往矿井工坊，解锁「水车磨坊」与「机械动力网格 (MW)」！',
       effectTag: '解锁水车磨坊与机械动力网格 (MW)',
-      goalHint: '研究「水力机械传动」开启机械动力网格',
+      goalHint: '研究「水轮凸轮机械传动」开启机械动力网格',
       ocean: {
-        name: '潮汐涡轮传动',
-        desc: '以耐蚀钢齿轮传导深海强潮动能，解锁「潮汐轮机站」与「潮汐动力网格 (4 大模块)」！',
+        name: '强潮涡轮凸轮传动',
+        desc: '以耐蚀钢齿轮与凸轮传导深海强潮动能，解锁「潮汐轮机站」与「潮汐动力网格 (MW)」！',
         effectTag: '解锁潮汐轮机站与潮汐动力网格 (MW)',
-        goalHint: '研究「潮汐涡轮传动」开启潮汐动力网格'
+        goalHint: '研究「强潮涡轮凸轮传动」开启潮汐动力网格'
       }
     },
     {
-      id: 'glass_blowing', era: 3, act: 2, name: '高温玻璃吹制', fireRelated: true,
-      prereqs: ['coal_prospecting', 'pozzolan_cement'], cost: { stone: 3100, coal: 860, masonry: 195, gold: 5900, knowledge: 7300 },
-      desc: '熔炼高纯石英砂吹制光学镜坯，解锁「光学玻璃」与「玻璃工坊」！',
+      id: 'glass_blowing', era: 3, act: 2, name: '叙利亚吹制光学玻璃', fireRelated: true,
+      prereqs: ['coal_prospecting', 'pozzolan_cement'], cost: { stone: 2700, coal: 760, masonry: 80, gold: 4850, knowledge: 6000 },
+      desc: '掌握长管吹制与高纯石英退火工艺，量产透光精镜，解锁「光学玻璃」与「玻璃工坊」！',
       effectTag: '解锁光学玻璃与玻璃工坊',
-      goalHint: '研究「高温玻璃吹制」量产光学玻璃',
+      goalHint: '研究「叙利亚吹制光学玻璃」量产光学玻璃',
       ocean: {
-        name: '热泉耐压晶镜',
+        name: '热泉压铸耐压光学晶镜',
         desc: '以热泉高温熔铸高纯矽砂，解锁「热泉晶镜」与「热泉晶镜室」！',
         effectTag: '解锁热泉晶镜与热泉晶镜室',
-        goalHint: '研究「热泉耐压晶镜」量产耐压晶镜'
+        goalHint: '研究「热泉压铸耐压光学晶镜」量产耐压晶镜'
       }
     },
     {
-      id: 'iron_rebar', era: 3, act: 2, name: '钢筋混凝土大厦',
-      prereqs: ['steel_carburizing', 'pozzolan_cement'], cost: { stone: 3400, masonry: 240, steel: 360, gold: 7200, knowledge: 7800 },
-      desc: '将精钢骨筋浇入水泥，将既有柱廊庭院原地升级为「帝国公寓楼」（+7→+10 人）且砌材省 10%！',
+      id: 'iron_rebar', era: 3, act: 2, name: '《建筑十书》拱券大厦',
+      prereqs: ['steel_carburizing', 'pozzolan_cement'], cost: { stone: 3000, masonry: 98, steel: 360, gold: 5900, knowledge: 6750 },
+      desc: '集古典建筑力学大成，以精钢肋骨配混凝土筑起多层拱券大厦，柱廊庭院升级为「帝国公寓楼」(+10人)！',
       effectTag: '原地升级庭院 → T3 帝国公寓楼 (+10人) · 水泥省 10%',
-      goalHint: '研究「钢筋混凝土大厦」原地升级公寓楼',
+      goalHint: '研究「《建筑十书》拱券大厦」原地升级公寓楼',
       ocean: {
-        name: '钢骨礁厦结构',
+        name: '深海钢骨拱券礁厦典范',
         desc: '将合金钢肋浇入火山灰水泥，将拱顶礁宅原地升级为「多层钢骨礁厦」（+7→+10 人）且水泥省 10%！',
         effectTag: '原地升级礁宅 → T3 多层钢骨礁厦 (+10人) · 水泥省 10%',
-        goalHint: '研究「钢骨礁厦结构」原地升级钢骨礁厦'
+        goalHint: '研究「深海钢骨拱券礁厦典范」原地升级钢骨礁厦'
       }
     },
     {
-      id: 'iron_infantry', era: 3, act: 2, name: '铁甲常备军团',
-      prereqs: ['steel_carburizing', 'provincial_governor'], cost: { iron: 140, steel: 420, gold: 7800, knowledge: 7900 },
-      desc: '将既有石墙兵营原地升级为「铁甲要塞」，并开启周边三大行省「占领/归附/并购」三路径整合！',
+      id: 'iron_infantry', era: 3, act: 2, name: '罗马百人队常备军团',
+      prereqs: ['steel_carburizing', 'provincial_governor'], cost: { iron: 84, steel: 420, gold: 6450, knowledge: 6950 },
+      desc: '编成纪律严明的钢甲常备军团，将石墙兵营升级为「铁甲要塞」并开启三大行省三路径整合！',
       effectTag: '原地升级兵营 → T3 铁甲要塞 · 开启三省整合与大一统',
-      goalHint: '研究「铁甲常备军团」启动三省整合',
+      goalHint: '研究「罗马百人队常备军团」启动三省整合',
       ocean: {
-        name: '钢甲常备卫团',
+        name: '深海钢甲常备卫团',
         desc: '将既有礁甲军营原地升级为「深海钢堡」，并开启周边三大海省「占领/归附/并购」三路径整合！',
         effectTag: '原地升级军营 → T3 深海钢堡 · 开启三海省整合与大一统',
-        goalHint: '研究「钢甲常备卫团」启动三海省整合'
+        goalHint: '研究「深海钢甲常备卫团」启动三海省整合'
       }
     },
     {
-      id: 'grand_harbor_tech', era: 3, act: 2, name: '帝国深水大港',
-      prereqs: ['pozzolan_cement', 'mint_reform'], cost: { lumber: 3200, masonry: 225, iron: 120, fabric: 125, gold: 7400, knowledge: 7700 },
-      desc: '以灰浆水泥筑成深水大港，将河港商栈原地升级为「帝国大港」，织物进化为「工业帆布」！',
+      id: 'grand_harbor_tech', era: 3, act: 2, name: '亚历山大深水大港',
+      prereqs: ['pozzolan_cement', 'mint_reform'], cost: { lumber: 2900, masonry: 92, iron: 72, fabric: 58, gold: 6100, knowledge: 6550 },
+      desc: '以水硬混凝土筑成防波堤深水大港，将河港商栈升级为「帝国大港」，织物进化为「工业帆布」！',
       effectTag: '原地升级河港 → T2 帝国大港 · 织物进化为工业帆布',
-      goalHint: '研究「帝国深水大港」升级商港与工业帆布',
+      goalHint: '研究「亚历山大深水大港」升级商港与工业帆布',
       ocean: {
-        name: '深海洋流总港',
+        name: '深海洋流枢纽总港',
         desc: '以火山灰水泥筑成洋流总港，将洋流商栈原地升级为「洋流总港」，藻锦进化为「钢丝藻网」！',
         effectTag: '原地升级商栈 → T2 洋流总港 · 进化为钢丝藻网',
-        goalHint: '研究「深海洋流总港」升级总港与钢丝藻网'
+        goalHint: '研究「深海洋流枢纽总港」升级总港与钢丝藻网'
       }
     },
     {
-      id: 'imperial_exchange', era: 3, act: 2, name: '帝国商贸交易所',
-      prereqs: ['grand_harbor_tech', 'provincial_governor'], cost: { stone: 3300, masonry: 245, steel: 380, gold: 8400, knowledge: 8000 },
-      desc: '将既有城邦集市原地升级为「帝国交易所」，大幅扩充金库上限并提升贸易卖出价 12%！',
+      id: 'imperial_exchange', era: 3, act: 2, name: '威尼斯复式记账交易所',
+      prereqs: ['grand_harbor_tech', 'provincial_governor', 'steel_carburizing'], cost: { stone: 2950, masonry: 100, steel: 380, gold: 6950, knowledge: 7150 },
+      desc: '引入借贷平衡复式账簿与大宗汇兑，将城邦集市原地升级为「帝国交易所」，贸易卖出价 +12%！',
       effectTag: '原地升级集市 → T3 帝国交易所 · 卖出收益 +12%',
-      goalHint: '研究「帝国商贸交易所」升级商业中枢',
+      goalHint: '研究「威尼斯复式记账交易所」升级商业中枢',
       ocean: {
-        name: '深海总商所',
-        desc: '将既有暖流易货广场原地升级为「深海总商所」，大幅扩充国库上限并提升洋流卖出价 12%！',
+        name: '深海复式记账总商所',
+        desc: '引入复式铭账与大宗海汇，将暖流易货广场原地升级为「深海总商所」，洋流卖出价 +12%！',
         effectTag: '原地升级广场 → T3 深海总商所 · 卖出收益 +12%',
-        goalHint: '研究「深海总商所」升级深海商业中枢'
+        goalHint: '研究「深海复式记账总商所」升级深海商业中枢'
       }
     },
     {
-      id: 'imperial_academy', era: 3, act: 2, name: '帝国学院建立',
-      prereqs: ['glass_blowing', 'provincial_governor'], cost: { stone: 3800, masonry: 265, glass: 72, gold: 9200, knowledge: 8200 },
-      desc: '将既有泥板书库原地升级为「帝国学院」（科限飙升），开辟第 6 场景区「帝国学院」与铁器理念 ②！',
+      id: 'imperial_academy', era: 3, act: 2, name: '亚历山大博学学院',
+      prereqs: ['glass_blowing', 'provincial_governor'], cost: { stone: 3250, masonry: 102, glass: 34, gold: 7200, knowledge: 6350 },
+      desc: '汇聚天下学者建立博学学院与大书库，泥板书库升级为「帝国学院」（科限飙升）并开辟第 6 区！',
       effectTag: '原地升级书库 → T3 帝国学院 · 开辟第 6 区与铁器理念 ②',
-      goalHint: '研究「帝国学院建立」开辟学院区并飙升科学上限！',
+      goalHint: '研究「亚历山大博学学院」开辟学院区并飙升科学上限！',
       ocean: {
         name: '深海博物总院',
         desc: '将既有潮汐铭典馆原地升级为「深海博物总院」（上限飙升），开辟第 6 场景区「博物院」与理念 ②！',
@@ -2077,177 +2140,177 @@
       }
     },
     {
-      id: 'optical_astronomy', era: 3, act: 2, name: '光学天文观测',
-      prereqs: ['imperial_academy', 'glass_blowing'], cost: { steel: 680, glass: 135, masonry: 280, gold: 11200, knowledge: 14500 },
-      desc: '精磨大型折射镜建造「观星天文台」，接入机械动力网格后极大拓宽科学上限！',
+      id: 'optical_astronomy', era: 3, act: 2, name: '托勒密星盘与光学天文',
+      prereqs: ['imperial_academy', 'glass_blowing', 'steel_carburizing'], cost: { steel: 720, glass: 68, masonry: 118, gold: 9600, knowledge: 12200 },
+      desc: '精磨光学镜片并配齐黄铜星盘建造「观星天文台」，接入机械动力网格后极大拓宽科学上限！',
       effectTag: '解锁观星天文台（通电 +1650 科学上限/座）',
       goalHint: '研究并建造通电「观星天文台」突破科学上限',
       ocean: {
-        name: '晶镜观潮测绘',
+        name: '深海晶镜星潮测绘学',
         desc: '精磨深海耐压晶镜建造「晶镜观潮台」，接入潮汐动力网格后极大拓宽博物上限！',
         effectTag: '解锁晶镜观潮台（通电 +1650 博物上限/座）',
         goalHint: '研究并建造通电「晶镜观潮台」突破博物上限'
       }
     },
     {
-      id: 'movable_type', era: 3, act: 2, name: '活字印刷术',
-      prereqs: ['imperial_academy', 'steel_carburizing'], cost: { lumber: 3600, iron: 175, steel: 620, fabric: 165, gold: 10800, knowledge: 14000 },
-      desc: '以精铁活字批量刊印学术著作，解锁「活字印书坊」与帝国学院产生强劲交叉协同！',
+      id: 'movable_type', era: 3, act: 2, name: '毕昇-古腾堡活字印刷术',
+      prereqs: ['imperial_academy', 'steel_carburizing'], cost: { lumber: 3450, iron: 108, steel: 660, fabric: 82, gold: 9200, knowledge: 11600 },
+      desc: '融合泥活字与金属活字压印机批量刊印典籍，解锁「活字印书坊」与帝国学院产生强劲交叉协同！',
       effectTag: '解锁活字印书坊（每座与帝国学院叠加协同科学！）',
       goalHint: '研究并建造「活字印书坊」激活学院协同',
       ocean: {
-        name: '声纹铭印术',
+        name: '合金母模声纹铭印术',
         desc: '以合金声纹母模批量复制晶板典籍，解锁「声纹铭印厅」与博物总院产生交叉协同！',
         effectTag: '解锁声纹铭印厅（每座与博物总院叠加协同博物！）',
         goalHint: '研究并建造「声纹铭印厅」激活总院协同'
       }
     },
 
-    // Act 3 (10)
+    // Act 3 (10) —— 真实历史达比焦炭炼铁→威尔金森精密镗床高压钢缸→纽科门泵→瓦特分离冷凝蒸汽机！
     {
-      id: 'precision_machinery', era: 3, act: 3, name: '精密齿轮工坊',
-      prereqs: ['mechanical_power', 'steel_carburizing'], cost: { iron: 210, steel: 960, glass: 145, gold: 12800, knowledge: 17500 },
-      desc: '将既有砖纺大工坊原地升级为「精密机械工坊」，并令每座水车磨坊额外 +1 MW 动力！',
+      id: 'precision_machinery', era: 3, act: 3, name: '安提基特拉精密齿轮',
+      prereqs: ['mechanical_power', 'steel_carburizing', 'glass_blowing'], cost: { iron: 132, steel: 1020, glass: 76, gold: 11200, knowledge: 14800 },
+      desc: '精密铣削差动齿轮与传动轴承，将砖纺大工坊原地升级为「精密机械工坊」，每座轮机额外 +1 MW！',
       effectTag: '原地升级工坊 → T3 精密机械工坊 · 轮机 +1 MW/座',
-      goalHint: '研究「精密齿轮工坊」升级工坊并增动力',
+      goalHint: '研究「安提基特拉精密齿轮」升级工坊并增动力',
       ocean: {
-        name: '深海精密涡轮室',
+        name: '深海耐蚀精密齿轮组',
         desc: '将既有压砖工室原地升级为「深海精密工室」，并令每座潮汐轮机额外 +1 MW 动力！',
         effectTag: '原地升级工室 → T3 深海精密工室 · 轮机 +1 MW/座',
-        goalHint: '研究「深海精密涡轮室」升级工室并增动力'
+        goalHint: '研究「深海耐蚀精密齿轮组」升级工室并增动力'
       }
     },
     {
-      id: 'civic_republic', era: 3, act: 3, name: '共和议会宪政',
-      prereqs: ['imperial_academy', 'movable_type'], cost: { masonry: 320, fabric: 185, gold: 13600, knowledge: 18600 },
-      desc: '以成文宪法与议会辩论汇聚民智，解锁高科研高士气政体「共和议会」！',
+      id: 'civic_republic', era: 3, act: 3, name: '《十二铜表法》与元老院宪政',
+      prereqs: ['imperial_academy', 'movable_type'], cost: { masonry: 138, fabric: 88, gold: 11800, knowledge: 15800 },
+      desc: '公布成文公民法典与代议元老院宪政，解锁高科研高士气政体「共和议会」！',
       effectTag: '解锁「共和议会」政体（科学 +15% · 士气 +5%）',
-      goalHint: '研究「共和议会宪政」解锁共和议会',
+      goalHint: '研究「《十二铜表法》与元老院宪政」解锁共和议会',
       ocean: {
-        name: '深海共和议会',
-        desc: '以铭文海宪与公开声纹辩论汇聚民智，解锁高科研政体「深海共和议会」！',
+        name: '《深海铭石法》与议会宪政',
+        desc: '以铭石海宪与公开声纹议会汇聚民智，解锁高科研政体「深海共和议会」！',
         effectTag: '解锁「深海共和议会」政体（博物 +15% · 士气 +5%）',
-        goalHint: '研究「深海共和议会」解锁海国共和政体'
+        goalHint: '研究「《深海铭石法》与议会宪政」解锁海国共和政体'
       }
     },
     {
-      id: 'coke_smelting', era: 3, act: 3, name: '焦炭高温炼钢', fireRelated: true,
-      prereqs: ['steel_carburizing', 'precision_machinery'], cost: { iron_ore: 2400, coal: 1650, steel: 1350, gold: 14200, knowledge: 19800 },
-      desc: '提炼高纯焦炭注入鼓风高炉，精钢冶炼产出 +18% 且煤炭燃料消耗降低 15%！',
+      id: 'coke_smelting', era: 3, act: 3, name: '达比焦炭炼铁与搅炼脱碳法', fireRelated: true,
+      prereqs: ['steel_carburizing', 'precision_machinery'], cost: { iron_ore: 2350, coal: 1600, steel: 1450, gold: 12800, knowledge: 16800 },
+      desc: '【蒸汽工业探索 ②】以干馏焦炭打破木炭瓶颈并结合搅炼炉脱碳除杂，高炉精钢 +18% 且煤耗 -15%！',
       effectTag: '高炉精钢产出 +18% · 煤耗 -15%',
-      goalHint: '研究「焦炭高温炼钢」跃升炼钢效率',
+      goalHint: '研究「达比焦炭炼铁与搅炼脱碳法」跃升炼钢效率',
       ocean: {
-        name: '提纯硫碳精炼',
-        desc: '提纯高能硫碳注入热泉高炉，深海合金钢产出 +18% 且硫碳消耗降低 15%！',
+        name: '高纯硫碳精炼与搅炼脱杂法',
+        desc: '【深海动力探索 ②】提纯高能硫碳并结合热泉搅炼脱杂，深海合金钢 +18% 且硫碳耗 -15%！',
         effectTag: '热泉高炉合金钢 +18% · 硫碳耗 -15%',
-        goalHint: '研究「提纯硫碳精炼」跃升合金钢效率'
+        goalHint: '研究「高纯硫碳精炼与搅炼脱杂法」跃升合金钢效率'
       }
     },
     {
-      id: 'steel_logistics', era: 3, act: 3, name: '铁甲后勤补给',
-      prereqs: ['iron_infantry', 'grand_harbor_tech'], cost: { food: 3400, steel: 1250, fabric: 195, gold: 14800, knowledge: 20400 },
-      desc: '以标准粮械车船保障前线，全军战力 +20%，占领行省常备驻军需求减免 1 人！',
+      id: 'steel_logistics', era: 3, act: 3, name: '帝国驰道与铁甲后勤',
+      prereqs: ['iron_infantry', 'grand_harbor_tech'], cost: { food: 3200, steel: 1320, fabric: 94, gold: 13000, knowledge: 17400 },
+      desc: '铺筑条石帝国驰道与标准粮械转运站，全军战力 +20%，占领行省常备驻军需求减免 1 人！',
       effectTag: '全军战力 +20% · 占领行省驻军需求 -1',
-      goalHint: '研究「铁甲后勤补给」助力行省整合',
+      goalHint: '研究「帝国驰道与铁甲后勤」助力行省整合',
       ocean: {
-        name: '钢卫洋流补给',
-        desc: '以标准洋流补给舟保障前线，钢甲战力 +20%，占领海省常备驻军需求减免 1 人！',
+        name: '洋流补给道与钢甲后勤',
+        desc: '以标准洋流补给站与货舟保障前线，钢甲战力 +20%，占领海省常备驻军需求减免 1 人！',
         effectTag: '钢甲战力 +20% · 占领海省驻军需求 -1',
-        goalHint: '研究「钢卫洋流补给」助力海省整合'
+        goalHint: '研究「洋流补给道与钢甲后勤」助力海省整合'
       }
     },
     {
-      id: 'continental_federation', era: 3, act: 3, name: '大陆联邦宪章',
-      prereqs: ['civic_republic', 'iron_infantry'], cost: { masonry: 360, steel: 1550, glass: 190, gold: 16800, knowledge: 22600 },
-      desc: '缔结诸省共治的大陆联邦宪章，解锁终极政体「大陆联邦」，放大帝国大一统红利！',
+      id: 'continental_federation', era: 3, act: 3, name: '德洛斯-大陆联邦同盟',
+      prereqs: ['civic_republic', 'iron_infantry'], cost: { masonry: 152, steel: 1680, glass: 96, gold: 14200, knowledge: 19200 },
+      desc: '缔结诸省共治共荣的大陆联邦宪章，解锁终极政体「大陆联邦」，放大帝国大一统红利！',
       effectTag: '解锁「大陆联邦」政体（免行省维护 · 一统红利 +22%）',
-      goalHint: '研究「大陆联邦宪章」解锁大陆联邦',
+      goalHint: '研究「德洛斯-大陆联邦同盟」解锁大陆联邦',
       ocean: {
-        name: '深海诸省联邦',
+        name: '深海诸省联邦同盟',
         desc: '缔结各海省共治的深海联邦宪章，解锁终极政体「深海诸省联邦」，放大深海大一统红利！',
         effectTag: '解锁「深海诸省联邦」政体（免海省维护 · 一统红利 +22%）',
-        goalHint: '研究「深海诸省联邦」解锁深海诸省联邦'
+        goalHint: '研究「深海诸省联邦同盟」解锁深海诸省联邦'
       }
     },
     {
-      id: 'scientific_method', era: 3, act: 3, name: '格物实验科学',
-      prereqs: ['optical_astronomy', 'movable_type'], cost: { steel: 1750, glass: 245, gold: 17600, knowledge: 24200 },
-      desc: '确立可重复验证的格物实验方法，令学院×观星台×印书坊三重协同效率再升 +20%！',
+      id: 'scientific_method', era: 3, act: 3, name: '培根实证科学方法',
+      prereqs: ['optical_astronomy', 'movable_type'], cost: { steel: 1900, glass: 122, gold: 15400, knowledge: 20800 },
+      desc: '确立受控实验、量化归纳与同行印证的现代科学方法，令学院×观星台×印书坊三重协同再升 +20%！',
       effectTag: '科学产出 +14% · 学院三重协同 +20%',
-      goalHint: '研究「格物实验科学」爆发帝国科学',
+      goalHint: '研究「培根实证科学方法」爆发帝国科学',
       ocean: {
-        name: '深海格物实证',
+        name: '深海流体与光学实证科学',
         desc: '确立可重复验证的深海流体与光学实验法，令博物院×观潮台×铭印厅协同再升 +20%！',
         effectTag: '深海博物学 +14% · 博物三重协同 +20%',
-        goalHint: '研究「深海格物实证」爆发深海博物学'
+        goalHint: '研究「深海流体与光学实证科学」爆发深海博物学'
       }
     },
     {
-      id: 'iron_wonder_blueprint', era: 3, act: 3, name: '星仪灯塔总蓝图',
-      prereqs: ['scientific_method', 'iron_rebar'], cost: { masonry: 440, steel: 2400, glass: 280, gold: 19800, knowledge: 26400 },
-      desc: '绘制四阶铁器奇观「星仪大图书馆与钢铁灯塔」工程蓝图，三代奇观同城共耀！',
-      effectTag: '解锁四阶铁器奇观「星仪大图书馆与钢铁灯塔」',
-      goalHint: '研究「星仪灯塔总蓝图」启动铁器奇观施工',
+      id: 'iron_wonder_blueprint', era: 3, act: 3, name: '亚历山大灯塔总蓝图', optionalWonder: true,
+      prereqs: ['scientific_method', 'iron_rebar'], cost: { masonry: 205, steel: 2300, glass: 140, gold: 16600, knowledge: 21800 },
+      desc: '绘制四阶可选铁器奇观「星仪大图书馆与钢铁灯塔」总蓝图（不卡工业黎明），三代奇观同城共耀！',
+      effectTag: '可选奇观 · 永久全局加成（不卡时代晋升）',
+      goalHint: '可选：研究「亚历山大灯塔总蓝图」兴建钢铁灯塔获取永久加成',
       ocean: {
-        name: '钢骨穹顶总蓝图',
-        desc: '绘制四阶深海奇观「裂谷钢骨观测穹顶」工程蓝图，三代深海奇观同城共耀！',
-        effectTag: '解锁四阶铁器奇观「裂谷钢骨观测穹顶」',
-        goalHint: '研究「钢骨穹顶总蓝图」启动观测穹顶施工'
+        name: '裂谷钢骨观测穹顶蓝图',
+        desc: '绘制四阶可选深海奇观「裂谷钢骨观测穹顶」总蓝图（不卡动力黎明），三代奇观同礁共耀！',
+        effectTag: '可选奇观 · 永久全局加成（不卡时代晋升）',
+        goalHint: '可选：研究「裂谷钢骨观测穹顶蓝图」兴建观测穹顶获取永久加成'
       }
     },
     {
-      id: 'high_pressure_vessel', era: 3, act: 3, name: '高压钢制容器', fireRelated: true,
-      prereqs: ['coke_smelting', 'precision_machinery'], cost: { iron: 290, steel: 2800, coal: 2100, gold: 20500, knowledge: 27800 },
-      desc: '铆接耐压精钢厚板容器，提升熟铁与精钢转化 +8%，为蒸汽动力打通最后瓶颈。',
-      effectTag: '熟铁/精钢产出 +8% · 开启实验蒸汽机前提',
-      goalHint: '研究「高压钢制容器」筹备实验蒸汽锅炉',
+      id: 'high_pressure_vessel', era: 3, act: 3, name: '威尔金森精密镗床与高压钢缸', fireRelated: true,
+      prereqs: ['coke_smelting', 'precision_machinery'], cost: { iron: 185, steel: 3050, coal: 2050, gold: 17800, knowledge: 23000 },
+      desc: '【蒸汽工业探索 ③】以炮筒精密镗床加工出严密不漏气的高压铁缸与活塞，彻底打通热机气密瓶颈！',
+      effectTag: '熟铁/精钢产出 +8% · 开启大气蒸汽泵前提',
+      goalHint: '研究「威尔金森精密镗床与高压钢缸」突破气密汽缸工艺',
       ocean: {
-        name: '耐压合金压力腔',
-        desc: '铆接深海耐压合金钢舱壁，提升熟铁与合金钢产出 +8%，打通超压涡轮瓶颈。',
-        effectTag: '熟铁/合金钢产出 +8% · 开启超压涡轮前提',
-        goalHint: '研究「耐压合金压力腔」筹备超压涡轮'
+        name: '精密镗削与深海高压合金腔',
+        desc: '【深海动力探索 ③】精密镗削严密耐压的合金钢压力腔与转子，打通超压涡轮气密瓶颈！',
+        effectTag: '熟铁/合金钢产出 +8% · 开启压差涡轮前提',
+        goalHint: '研究「精密镗削与深海高压合金腔」突破耐压舱壁工艺'
       }
     },
     {
-      id: 'experimental_steam', era: 3, act: 3, name: '实验蒸汽机', fireRelated: true,
-      prereqs: ['high_pressure_vessel', 'scientific_method'], cost: { steel: 3600, glass: 340, coal: 2400, gold: 23500, knowledge: 29800 },
-      desc: '将煤炭热能化作往复活塞与旋转动力，解锁收官动力地标「实验蒸汽锅炉」！',
-      effectTag: '解锁「实验蒸汽锅炉」(+6 MW · 收官必备)',
-      goalHint: '研究并建造「实验蒸汽锅炉」准备工业黎明',
+      id: 'experimental_steam', era: 3, act: 3, name: '纽科门大气蒸汽泵试验', fireRelated: true,
+      prereqs: ['high_pressure_vessel', 'scientific_method'], cost: { steel: 4200, glass: 158, coal: 2400, gold: 20500, knowledge: 25200 },
+      desc: '【蒸汽工业探索 ④】建成首台以蒸汽冷凝形成真空、驱动摇臂抽水的纽科门大气蒸汽机，解锁「实验蒸汽锅炉」！',
+      effectTag: '解锁「实验蒸汽锅炉」(+6 MW · 工业黎明必备)',
+      goalHint: '研究并建造「实验蒸汽锅炉」筹备瓦特蒸汽机突破',
       ocean: {
-        name: '热泉超压涡轮机',
-        desc: '将热泉硫碳高压温差化作高速涡轮动力，解锁收官动力地标「热泉超压涡轮」！',
-        effectTag: '解锁「热泉超压涡轮」(+6 MW · 收官必备)',
-        goalHint: '研究并建造「热泉超压涡轮」准备动力黎明'
+        name: '热泉压差涡轮原型试验',
+        desc: '【深海动力探索 ④】建成首台将热泉硫碳高压温差化作连续机械转矩的原型机，解锁「热泉超压涡轮」！',
+        effectTag: '解锁「热泉超压涡轮」(+6 MW · 动力黎明必备)',
+        goalHint: '研究并建造「热泉超压涡轮」筹备动力黎明突破'
       }
     },
     {
-      id: 'dawn_of_steam', era: 3, act: 3, name: '蒸汽初鸣 · 工业黎明',
-      prereqs: ['iron_wonder_blueprint', 'experimental_steam'],
-      extraReq: { wonderIron: 4, buildings: { steam_boiler: 1 } },
-      cost: { masonry: 680, steel: 5800, glass: 440, coal: 2800, gold: 28500, knowledge: 33500 },
-      desc: '三座跨越石器、青铜与铁器的奇观交相辉映，蒸汽锅炉第一声长鸣响彻大陆，宣告工业纪元正式启幕！',
+      id: 'dawn_of_steam', era: 3, act: 3, name: '瓦特分离冷凝蒸汽机 · 工业黎明', fireRelated: true,
+      prereqs: ['experimental_steam', 'precision_machinery'],
+      extraReq: { buildings: { steam_boiler: 1 } },
+      cost: { masonry: 280, steel: 6800, glass: 205, coal: 2900, gold: 25500, knowledge: 27800 },
+      desc: '【蒸汽工业探索 ⑤】加装分离冷凝器、飞球调速器与行星齿轮，将热效率成倍跃升并输出稳定旋转动力——工业纪元正式启幕！',
       effectTag: '★ 达成石器→青铜→铁器三时代大圆满 · 开启工业黎明盛典！',
-      goalHint: '完成 4/4 铁器奇观并建成实验蒸汽锅炉后，研究本科技迎来工业黎明！',
+      goalHint: '建成实验蒸汽锅炉后，研究「瓦特分离冷凝蒸汽机 · 工业黎明」迎来工业纪元！',
       ocean: {
-        name: '动力初鸣 · 深海工业黎明',
-        desc: '三座跨越石器、青铜与铁器的深海奇观交相辉映，超压涡轮轰鸣响彻海渊，宣告深海工业纪元启幕！',
+        name: '双级循环热泉动力机 · 工业黎明',
+        desc: '【深海动力探索 ⑤】加装双级冷凝循环腔、精密调速阀与行星齿轮，超压动力轰鸣响彻海渊——深海工业纪元启幕！',
         effectTag: '★ 达成石器→青铜→铁器三时代大圆满 · 开启深海工业盛典！',
-        goalHint: '完成 4/4 观测穹顶并建成热泉超压涡轮后，研究本科技迎来深海工业黎明！'
+        goalHint: '建成热泉超压涡轮后，研究「双级循环热泉动力机 · 工业黎明」迎来深海工业纪元！'
       }
     }
   ];
 
   // =========================================================================
-  // 7. 三座永久共存的四阶奇观大工程（石器 / 青铜 / 铁器，全部永久叠加！）
+  // 7. 三座可选永久四阶奇观大工程（不卡时代晋升 · 永久叠加全局祝福与天际线地标！）
   // =========================================================================
   const WONDERS = {
     stone: {
       id: 'stone', era: 1, unlockTech: 'megalith_plan',
       landName: '巨石星阵',
       oceanName: '潮汐玄武巨碑',
-      landSubtitle: '第 1 时代奇观 · 永久保留先祖圣石加成，4/4 落成是晋升青铜前提。',
-      oceanSubtitle: '第 1 时代奇观 · 永久保留潮汐巨碑加成，4/4 落成是晋升青铜前提。',
+      landSubtitle: '可选奇观 · 永久全局加成（不卡时代晋升），4/4 落成后永久矗立聚落中轴。',
+      oceanSubtitle: '可选奇观 · 永久全局加成（不卡时代晋升），4/4 落成后永久矗立礁心。',
       stages: [
         {
           stage: 1, name: '夯土奠基', oceanName: '礁盘筑基',
@@ -2278,8 +2341,8 @@
           desc: '将闪耀赤铜铭纹嵌入星阵中轴，巨石星阵落成并永久护佑全文明！',
           oceanDesc: '将精炼赤铜核心嵌合热泉导管，潮汐巨碑璀璨落成并永久护佑全海国！',
           cost: { stone: 620, masonry: 14, copper: 165, tools: 12, knowledge: 460 },
-          rewardTag: '永久：全局产出再 +4% · 达成晋升青铜前提',
-          oceanRewardTag: '永久：全局产出再 +4% · 达成晋升青铜前提'
+          rewardTag: '永久：全局产出再 +4% · 巨石星阵落成永耀文明',
+          oceanRewardTag: '永久：全局产出再 +4% · 潮汐巨碑落成永耀海国'
         }
       ]
     },
@@ -2287,8 +2350,8 @@
       id: 'bronze', era: 2, unlockTech: 'ziggurat_blueprint',
       landName: '青铜太阳阶梯塔',
       oceanName: '深海青铜潮汐神殿',
-      landSubtitle: '第 2 时代奇观 · 与巨石星阵同城辉映，4/4 落成是晋升铁器前提。',
-      oceanSubtitle: '第 2 时代奇观 · 与潮汐巨碑同城辉映，4/4 落成是晋升铁器前提。',
+      landSubtitle: '可选奇观 · 永久全局加成（不卡时代晋升），与巨石星阵同城辉映。',
+      oceanSubtitle: '可选奇观 · 永久全局加成（不卡时代晋升），与潮汐巨碑同礁辉映。',
       stages: [
         {
           stage: 1, name: '夯石台基', oceanName: '玄武潮基',
@@ -2319,8 +2382,8 @@
           desc: '将鎏金青铜日轮圣殿安放塔巅，青铜奇观永铸城邦荣光！',
           oceanDesc: '将辉光青铜潮核圣穹封顶合拢，深海青铜神殿璀璨落成！',
           cost: { stone: 3300, masonry: 290, bronze: 295, fabric: 152, gold: 6200, knowledge: 5350 },
-          rewardTag: '永久：全局产出 +5% · 达成晋升铁器前提',
-          oceanRewardTag: '永久：全局产出 +5% · 达成晋升铁器前提'
+          rewardTag: '永久：全局产出 +5% · 青铜圣塔落成永耀城邦',
+          oceanRewardTag: '永久：全局产出 +5% · 潮汐神殿落成永耀海国'
         }
       ]
     },
@@ -2328,8 +2391,8 @@
       id: 'iron', era: 3, unlockTech: 'iron_wonder_blueprint',
       landName: '星仪大图书馆与钢铁灯塔',
       oceanName: '裂谷钢骨观测穹顶',
-      landSubtitle: '第 3 时代终极奇观 · 三代奇观同城共耀，4/4 落成开启工业黎明！',
-      oceanSubtitle: '第 3 时代终极奇观 · 三代奇观同城共耀，4/4 落成开启动力黎明！',
+      landSubtitle: '可选奇观 · 永久全局加成（不卡时代晋升），三代奇观同城共耀！',
+      oceanSubtitle: '可选奇观 · 永久全局加成（不卡时代晋升），三代奇观同礁共耀！',
       stages: [
         {
           stage: 1, name: '水泥巨基', oceanName: '玄武水泥基盘',
@@ -2357,11 +2420,11 @@
         },
         {
           stage: 4, name: '镜光旋转灯塔 · 落成', oceanName: '热泉声呐光核 · 落成',
-          desc: '在塔巅安装精钢齿轮驱动的多面旋转灯塔，光柱穿透百里照亮蒸汽工业黎明！',
-          oceanDesc: '在穹顶中枢激活超导热泉声呐光核，辉光穿透海渊宣告深海工业动力黎明！',
+          desc: '在塔巅安装精钢齿轮驱动的多面旋转灯塔，光柱穿透百里照耀帝国天际线！',
+          oceanDesc: '在穹顶中枢激活超导热泉声呐光核，辉光穿透海渊永耀深海帝国！',
           cost: { masonry: 880, steel: 8600, glass: 520, coal: 2800, gold: 29500, knowledge: 32000 },
-          rewardTag: '永久：全局产出 +6% · 达成工业黎明收官前提',
-          oceanRewardTag: '永久：全局产出 +6% · 达成动力黎明收官前提'
+          rewardTag: '永久：全局产出 +6% · 旋转灯塔光束照耀大陆',
+          oceanRewardTag: '永久：全局产出 +6% · 超导声呐光核照耀海渊'
         }
       ]
     }
@@ -3247,6 +3310,7 @@
   // =========================================================================
   const TECH_BY_ID = Object.fromEntries(TECHS.map(t => [t.id, t]));
   const BUILDING_BY_ID = Object.fromEntries(BUILDINGS.map(b => [b.id, b]));
+  const BUILDING_CAT_BY_ID = Object.fromEntries(BUILDING_CATEGORIES.map(c => [c.id, c]));
   const JOB_BY_ID = Object.fromEntries(JOBS.map(j => [j.id, j]));
   const BASE_RES_BY_ID = Object.fromEntries(BASE_RESOURCES.map(r => [r.id, r]));
   const CRAFT_RES_BY_ID = Object.fromEntries(CRAFT_RESOURCES.map(r => [r.id, r]));
@@ -3671,7 +3735,7 @@
         mods.allProdMult *= 1.02;
         mods.moraleBonus += 3;
         mods.armyPowerMult *= 0.92;
-        pushFx('种族优点', '善于创造', '全部 84 项科技花费 -8%', 'pos');
+        pushFx('种族优点', '善于创造', '全部科技研究花费 -8%', 'pos');
         pushFx('种族优点', '适应力强', '全文明产出 +2%，基础士气 +3%', 'pos');
         pushFx('种族短板', '想法太多', '常备军力 -8%', 'neg');
         break;
@@ -3974,6 +4038,7 @@
     BASE_RESOURCES,
     CRAFT_RESOURCES,
     JOBS,
+    BUILDING_CATEGORIES,
     BUILDINGS,
     TECHS,
     WONDERS,
@@ -3992,6 +4057,7 @@
     RAID_TEMPLATES,
     TECH_BY_ID,
     BUILDING_BY_ID,
+    BUILDING_CAT_BY_ID,
     JOB_BY_ID,
     BASE_RES_BY_ID,
     CRAFT_RES_BY_ID,

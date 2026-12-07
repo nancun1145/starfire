@@ -128,6 +128,8 @@
 
   function createFreshState(origin) {
     const norm = SHARED.normalizeOrigin(origin, origin && origin.source) || createDefaultOrigin();
+    const initJobs = createZeroJobs();
+    initJobs.farmer = 1;
     return {
       version: 1,
       era: 1,
@@ -141,9 +143,9 @@
         tools: 0, fabric: 0, masonry: 0, bronze: 0, iron: 0, steel: 0, glass: 0
       },
       buildings: createZeroBuildings(),
-      jobs: createZeroJobs(),
+      jobs: initJobs,
       defaultJob: 'farmer',
-      pop: 0,
+      pop: 1,
       popProgress: 0,
       techs: {},
       wonders: { stone: 0, bronze: 0, iron: 0 },
@@ -189,6 +191,8 @@
   let buyMult = 1;
   let activeTab = 'build';
   let techEraFilter = 'current';
+  let buildCategoryFilter = 'all';
+  const collapsedBuildCats = new Set();
   let logFilter = 'all';
   let badgesVisible = true;
   let stageExpanded = false;
@@ -589,9 +593,9 @@
     const mods = getMods();
     const hSt = DATA.getBuildingTier('housing', state).tier.stats;
     const mSt = DATA.getBuildingTier('mansion', state).tier.stats;
-    const raw = (state.buildings.housing || 0) * hSt.popCap + (state.buildings.mansion || 0) * mSt.popCap;
-    if (raw <= 0) return 0;
-    return Math.max(1, Math.floor(raw * mods.housingCapMult));
+    const builtRaw = (state.buildings.housing || 0) * hSt.popCap + (state.buildings.mansion || 0) * mSt.popCap;
+    const builtCap = builtRaw > 0 ? Math.max(1, Math.floor(builtRaw * mods.housingCapMult)) : 0;
+    return 1 + builtCap;
   }
 
   function getJobCap(jobId) {
@@ -758,6 +762,8 @@
     let mult = mods.armyPowerMult;
     mult *= 1 + (state.buildings.fortress || 0) * (fSt.armyBonus || 0);
     if (state.techs.phalanx_tactics) mult *= 1.22;
+    if (state.techs.meteoric_iron_study) mult *= 1.08;
+    if (state.techs.folded_forging_slag) mult *= 1.10;
     if (state.techs.steel_logistics) mult *= 1.20;
     if (state.gov === 'autocracy') mult *= 1.28;
     else if (state.gov === 'empire_monarchy') mult *= 1.32;
@@ -981,8 +987,10 @@
       const smSt = DATA.getBuildingTier('smelter', state).tier.stats;
       add += Math.min(0.10, (b.smelter || 0) * (smSt.masonryYield || 0));
     }
+    if ((craftId === 'tools' || craftId === 'masonry') && state.techs.alloy_ratio_trials) add += 0.06;
     if (craftId === 'bronze' && state.techs.double_bellows) add += 0.06;
     if ((craftId === 'bronze' || craftId === 'tools') && state.techs.metallurgy_casting) add += 0.08;
+    if ((craftId === 'bronze' || craftId === 'tools') && state.techs.bloomery_sponge_iron) add += 0.05;
     if (craftId === 'glass') add += Math.min(0.12, (b.glass_foundry || 0) * 0.05) + (hasDoctrine('natural_optics') ? 0.12 : 0);
     if ((craftId === 'iron' || craftId === 'steel') && state.techs.high_pressure_vessel) add += 0.08;
 
@@ -990,6 +998,7 @@
     if ((state.wonders.bronze || 0) >= 3 && craftId === 'bronze') add += 0.08;
     if ((state.wonders.iron || 0) >= 3 && (craftId === 'steel' || craftId === 'masonry' || craftId === 'glass')) add += 0.10;
     if (state.techs.metallurgy_casting) add += 0.05;
+    if (state.techs.folded_forging_slag) add += 0.05;
     if (state.gov === 'guild_commonwealth') add += 0.08;
     if (hasDoctrine('artisan_craft')) add += 0.05;
     if (hasDoctrine('codified_law')) add += 0.05;
@@ -1118,12 +1127,13 @@
     const mineSt = DATA.getBuildingTier('metal_mine', state).tier.stats;
     const smSt = DATA.getBuildingTier('smelter', state).tier.stats;
     let oreMult = mods.oreMult * (1 + (b.metal_mine || 0) * mineSt.minerBonus);
+    if (state.techs.meteoric_iron_study) oreMult *= 1.06;
     if (state.techs.high_heat_trial) oreMult *= 1.12;
     if (hasDoctrine('artisan_craft')) oreMult *= 1.10;
     if (hasDoctrine('frontier_hegemony')) oreMult *= 1.10;
     if (pwr.active.mines) oreMult *= (1 + 0.18 * pwr.doctrinePowerScale);
 
-    const copperExtra = 1 + (b.smelter || 0) * (smSt.copperBonus || 0);
+    const copperExtra = 1 + (b.smelter || 0) * (smSt.copperBonus || 0) + (state.techs.alloy_ratio_trials ? 0.10 : 0);
     let copperProd = 0;
     if (isBaseResUnlocked('copper')) {
       copperProd = ((j.miner || 0) * 0.95 + (b.metal_mine || 0) * mineSt.passiveCopper) * oreMult * copperExtra * globalFinal * hungerMult;
@@ -1320,6 +1330,8 @@
 
     let smSpeed = (j.smelter || 0) * (1 + (b.smelter || 0) * (smSt.smeltSpeed || 0.10)) * globalFinal * hungerMult * PRESTIGE.getCraftSpeedMult();
     if (state.techs.double_bellows) smSpeed *= 1.16;
+    if (state.techs.high_heat_trial) smSpeed *= 1.08;
+    if (state.techs.bloomery_sponge_iron) smSpeed *= 1.10;
     if (pwr.active.craft) smSpeed *= (1 + 0.18 * pwr.doctrinePowerScale);
     if ((state.buffs.furnace || 0) > 0) smSpeed *= 1.20;
 
@@ -1465,7 +1477,7 @@
       let growSec = 18 / mods.popGrowthMult;
       if (state.techs.herbalism) growSec /= 1.15;
       if (hasDoctrine('agrarian_settle')) growSec /= 1.16;
-      if (state.pop === 0) growSec = Math.min(growSec, 4); // 首名族人迅速落脚
+      if (state.pop <= 1) growSec = Math.min(growSec, 6); // 建成首座居所后迅速迎来第二名族人
       state.popProgress += dt / growSec;
       if (state.popProgress >= 1) {
         state.popProgress -= 1;
@@ -1728,9 +1740,17 @@
     const ei = getEraInfo(newEra);
     if (banner && titleEl && descEl) {
       titleEl.textContent = `✨ 文明原地晋升：第 ${newEra} 时代 · ${ei.name}！`;
-      descEl.textContent = newEra === 2
-        ? '你的全部人口、资源、建筑与石器奇观 100% 保留！立即研究「寻锡探脉」「夯砖筑屋」「铸币通行」开启青铜城邦与原地建筑升级！'
-        : '你的全部人口、资源、建筑与双时代奇观 100% 保留！立即研究「块炼熟铁」「双轴鼓风高炉」「水力/潮汐机械传动」开启铁器帝国时代！';
+      if (newEra === 2) {
+        const t1 = getTechView(DATA.TECH_BY_ID.tin_prospecting).name;
+        const t2 = getTechView(DATA.TECH_BY_ID.brick_housing).name;
+        const t3 = getTechView(DATA.TECH_BY_ID.coinage).name;
+        descEl.textContent = `你的全部人口、资源与建筑 100% 保留！立即研究「${t1}」「${t2}」「${t3}」开启青铜城邦与原地建筑换代升级！`;
+      } else {
+        const t1 = getTechView(DATA.TECH_BY_ID.bloomery_iron).name;
+        const t2 = getTechView(DATA.TECH_BY_ID.blast_furnace_tech).name;
+        const t3 = getTechView(DATA.TECH_BY_ID.mechanical_power).name;
+        descEl.textContent = `你的全部人口、资源、建筑与邦交 100% 保留！立即研究「${t1}」「${t2}」「${t3}」开启铁器帝国时代！`;
+      }
       banner.classList.remove('hidden');
     }
   }
@@ -1779,7 +1799,7 @@
       state.era = 2;
       state.eraTimestamps[2] = Math.round(state.totalPlaySec);
       const ei = getEraInfo(2);
-      addLog(`★ 历史性飞跃！聚落原地晋升为第 2 时代「${ei.name}」，所有人口、建筑与巨石奇观 100% 继承！`, 'milestone');
+      addLog(`★ 历史性飞跃！聚落原地晋升为第 2 时代「${ei.name}」，所有人口、建筑与资源 100% 继承！`, 'milestone');
       showToast(`✨ 原地晋升 ${ei.name}！（零清零）`);
       showEraPromotionBanner(2);
       if (SCENE.triggerEraTransition) SCENE.triggerEraTransition(2);
@@ -1799,7 +1819,7 @@
         }
       }
       const ei = getEraInfo(3);
-      addLog(`★ 历史性飞跃！城邦原地晋升为第 3 时代「${ei.name}」，全部建筑、双时代奇观与列邦邦交完整延续！`, 'milestone');
+      addLog(`★ 历史性飞跃！城邦原地晋升为第 3 时代「${ei.name}」，全部建筑、人口与列邦邦交完整延续！`, 'milestone');
       showToast(`✨ 原地晋升 ${ei.name}！（零清零）`);
       showEraPromotionBanner(3);
       if (SCENE.triggerEraTransition) SCENE.triggerEraTransition(3);
@@ -1824,8 +1844,8 @@
     state.buildings[bldId] = prevCount + bundle.count;
     state.stats.buildingsBuilt = (state.stats.buildingsBuilt || 0) + bundle.count;
 
-    // 首次建房立即迎来首名族人，手感流畅
-    if (bldId === 'housing' && prevCount === 0 && state.pop === 0) {
+    // 防御兜底：确保人口至少为 1
+    if (state.pop < 1) {
       state.pop = 1;
       state.jobs.farmer = 1;
     }
@@ -2774,16 +2794,17 @@
 
     if (titleEl) titleEl.textContent = `${sp ? sp.name : '智慧生命'} · 工业纪元黎明`;
     if (descEl) {
+      const hasIronW = (state.wonders.iron || 0) >= 4;
       descEl.textContent = prof.isAquatic
-        ? '从第一座浅礁居穴到双轴热泉高炉与钢骨观测穹顶，你的海国全程一脉相承、永未中断，此刻超压涡轮轰鸣响彻海渊！'
-        : '从第一座简易窝棚到双轴鼓风高炉与旋转钢铁灯塔，你的文明全程一脉相承、永未清零，此刻蒸汽初鸣响彻大陆！';
+        ? `从第一座浅礁营心到双轴热泉高炉${hasIronW ? '与钢骨观测穹顶' : '与双级循环热泉动力机'}，你的海国全程一脉相承、永未中断，此刻超压动力轰鸣响彻海渊！`
+        : `从第一簇可控火塘到汉代水排双轴高炉${hasIronW ? '与旋转钢铁灯塔' : '与瓦特分离冷凝蒸汽机'}，你的文明全程一脉相承、永未清零，此刻蒸汽初鸣响彻大陆！`;
     }
     if (statsEl) {
       const mins = Math.max(1, Math.round(state.totalPlaySec / 60));
       const techCnt = Object.keys(state.techs).filter(k => state.techs[k]).length;
       statsEl.innerHTML = `
         <div><div class="text-stone-500">最终人口</div><div class="font-bold mono text-teal-800">${state.pop} / ${getPopCap()}</div></div>
-        <div><div class="text-stone-500">三代奇观</div><div class="font-bold mono text-amber-800">石${state.wonders.stone} 青${state.wonders.bronze} 铁${state.wonders.iron}</div></div>
+        <div><div class="text-stone-500">可选奇观</div><div class="font-bold mono text-amber-800">石${state.wonders.stone} 青${state.wonders.bronze} 铁${state.wonders.iron}</div></div>
         <div><div class="text-stone-500">科技突破</div><div class="font-bold mono text-slate-800">${techCnt} / ${DATA.TECHS.length}</div></div>
         <div><div class="text-stone-500">演化历时</div><div class="font-bold mono text-stone-800">${mins} 分钟</div></div>
       `;
@@ -2852,6 +2873,7 @@
       seenEvents: Array.isArray(raw.seenEvents) ? raw.seenEvents.slice(0, 30) : [],
       logs: Array.isArray(raw.logs) ? raw.logs.slice(0, 60) : []
     };
+    state.pop = Math.max(1, Math.floor(state.pop || 0));
     cachedOriginKey = '';
     syncFurnaceSlots();
     syncPowerSlots();
@@ -2972,6 +2994,7 @@
   let baseResSig = '';
   let craftResSig = '';
   let wonderSig = '';
+  let buildCatBarSig = '';
   let buildSig = '';
   let quickTechSig = '';
   let jobsSig = '';
@@ -2987,34 +3010,39 @@
   let traitsSig = '';
 
   function resetAllUISignatures() {
-    baseResSig = craftResSig = wonderSig = buildSig = quickTechSig = '';
+    baseResSig = craftResSig = wonderSig = buildCatBarSig = buildSig = quickTechSig = '';
     jobsSig = powerModSig = scoutSig = barterSig = govSig = marketSig = '';
     routesSig = neighborsSig = techTreeSig = doctrinesSig = traitsSig = '';
   }
 
   function computeEraProgressPct() {
-    const total = DATA.TECHS.length;
-    const done = DATA.TECHS.filter(t => state.techs[t.id]).length;
-    const wSum = (state.wonders.stone || 0) + (state.wonders.bronze || 0) + (state.wonders.iron || 0);
-    return Math.min(100, Math.round(((done + wSum * 1.5) / (total + 18)) * 100));
+    if (state.completed) return 100;
+    const coreTechs = DATA.TECHS.filter(t => !t.optionalWonder);
+    const done = coreTechs.filter(t => state.techs[t.id]).length;
+    return Math.min(99, Math.round((done / Math.max(1, coreTechs.length)) * 100));
   }
 
   function getNextGoalHint() {
     const prof = getProfile();
-    const avail = DATA.TECHS.find(t => isTechAvailable(t) && areTechExtraReqsMet(t));
-    if (avail) {
-      const tv = getTechView(avail);
+    const availCore = DATA.TECHS.find(t => !t.optionalWonder && isTechAvailable(t) && areTechExtraReqsMet(t));
+    if (availCore) {
+      const tv = getTechView(availCore);
       return `下一步：${tv.goalHint || `研究「${tv.name}」`}`;
-    }
-    const wk = getActiveWonderKey();
-    if (wk) {
-      const wd = DATA.getWonderDisplay(wk, prof);
-      return `下一步：推进奇观「${wd.name}」至 ${(state.wonders[wk] || 0) + 1}/4 阶`;
     }
     const blocked = DATA.TECHS.find(t => isTechAvailable(t) && !areTechExtraReqsMet(t));
     if (blocked) {
       const tv = getTechView(blocked);
       return `晋升条件：${getTechExtraReqText(blocked)} → 「${tv.name}」`;
+    }
+    const availOpt = DATA.TECHS.find(t => t.optionalWonder && isTechAvailable(t) && areTechExtraReqsMet(t));
+    if (availOpt) {
+      const tv = getTechView(availOpt);
+      return `可选奇观：${tv.goalHint || `研究「${tv.name}」`}`;
+    }
+    const wk = getActiveWonderKey();
+    if (wk) {
+      const wd = DATA.getWonderDisplay(wk, prof);
+      return `可选奇观：推进「${wd.name}」至 ${(state.wonders[wk] || 0) + 1}/4 阶`;
     }
     if (state.completed) return '🌟 三时代大圆满达成！可继续扩建你的伟大文明。';
     return '稳步建设建筑、分配人口并推进科技树。';
@@ -3218,11 +3246,11 @@
           btn.addEventListener('click', () => buildWonderStage(wk));
           bindHover(btn, 'wonder_' + wk + '_' + stg, () => ({
             title: `${wd.name} · 第 ${stg + 1} 阶「${nextObj.name}」`,
-            tag: '四阶奇观',
+            tag: '可选奇观 · 不卡晋升',
             desc: nextObj.desc,
             effect: nextObj.rewardTag,
             costHtml: formatCostInline(getWonderStageCost(wk, stg)),
-            extra: getCostEtaText(getWonderStageCost(wk, stg))
+            extra: `可选奇观 · 永久全局加成（不卡时代晋升）｜${getCostEtaText(getWonderStageCost(wk, stg))}`
           }));
           actionSlot.appendChild(btn);
         }
@@ -3246,8 +3274,23 @@
     }
   }
 
+  function setBuildCategoryFilter(catId) {
+    const next = (catId && (catId === 'all' || DATA.BUILDING_CAT_BY_ID[catId])) ? catId : 'all';
+    buildCategoryFilter = next;
+    if (next !== 'all') collapsedBuildCats.delete(next);
+    renderBuildPanel(true);
+  }
+
+  function toggleBuildCategory(catId) {
+    if (!catId || !DATA.BUILDING_CAT_BY_ID[catId]) return;
+    if (collapsedBuildCats.has(catId)) collapsedBuildCats.delete(catId);
+    else collapsedBuildCats.add(catId);
+    renderBuildPanel(true);
+  }
+
   function renderBuildPanel(force = false) {
     renderWonderPanel(force);
+    const prof = getProfile();
 
     // 行政松弛与理念提醒条
     const driftStrip = document.getElementById('govDriftAlertStrip');
@@ -3256,7 +3299,7 @@
       driftStrip.classList.toggle('hidden', driftPen <= 0);
       if (driftPen > 0) {
         const dt = document.getElementById('govDriftAlertText');
-        if (dt) dt.textContent = `⚠ 部族共治人口超 16 导致全局产出 -${Math.round(driftPen * 100)}%，请研究宪章并前往确立政体！`;
+        if (dt) dt.textContent = `⚠ 部族共治人口超 16 导致全局产出 -${Math.round(driftPen * 100)}%，请研究法典并前往确立政体！`;
       }
     }
     const docStrip = document.getElementById('doctrineAlertStrip');
@@ -3264,16 +3307,18 @@
     if (docStrip) {
       docStrip.classList.toggle('hidden', !unpicked);
       if (unpicked) {
-        const fd = DATA.getDoctrineForkDisplay(unpicked, getProfile());
+        const fd = DATA.getDoctrineForkDisplay(unpicked, prof);
         const dTxt = document.getElementById('doctrineAlertText');
         if (dTxt) dTxt.textContent = `🧭 新的永久文明理念分岔已解锁：「${fd.title}」，二选一跨时代生效！`;
       }
     }
 
-    // 1. 可研究科技快选（简洁卡片 .sf-compact-card）
+    // 1. 可研究科技快选（简洁卡片 .sf-compact-card，优先展示主线/冶金突破，可选奇观标明不卡晋升）
     const qtSec = document.getElementById('quickTechSection');
     const qtGrid = document.getElementById('gridQuickTechs');
-    const availTechs = DATA.TECHS.filter(t => isTechAvailable(t)).slice(0, 6);
+    const availTechs = DATA.TECHS.filter(t => isTechAvailable(t))
+      .sort((a, b) => (a.optionalWonder ? 1 : 0) - (b.optionalWonder ? 1 : 0))
+      .slice(0, 6);
     if (qtSec && qtGrid) {
       qtSec.classList.toggle('hidden', availTechs.length === 0);
       const qSig = availTechs.map(t => `${t.id}:${areTechExtraReqsMet(t) ? 1 : 0}`).join(',') + '|' + originSig(state.origin);
@@ -3284,13 +3329,17 @@
           const tv = getTechView(t);
           const extraOk = areTechExtraReqsMet(t);
           const isEraAdvance = t.id === 'dawn_of_bronze' || t.id === 'dawn_of_iron' || t.id === 'dawn_of_steam';
+          const badgeCls = isEraAdvance
+            ? 'bg-amber-200 text-amber-950 font-bold'
+            : (t.optionalWonder ? 'bg-teal-100 text-teal-900 font-semibold' : 'bg-stone-200 text-stone-700');
+          const badgeTxt = t.optionalWonder ? '可选奇观' : `E${t.era}·M${t.act}`;
           const btn = document.createElement('button');
           btn.dataset.qtech = t.id;
           btn.className = 'evolve-btn sf-compact-card text-left';
           btn.innerHTML = `
             <div class="flex items-center justify-between gap-1">
               <span class="text-xs font-bold ${isEraAdvance ? 'text-amber-900' : 'text-stone-900'} truncate">${isEraAdvance ? '★ ' : ''}${tv.name}</span>
-              <span class="text-xs mono px-1.5 rounded ${isEraAdvance ? 'bg-amber-200 text-amber-950 font-bold' : 'bg-stone-200 text-stone-700'} shrink-0">E${t.era}·M${t.act}</span>
+              <span class="text-xs mono px-1.5 rounded ${badgeCls} shrink-0">${badgeTxt}</span>
             </div>
             ${!extraOk ? `<div class="text-xs text-rose-700 font-semibold mt-0.5 truncate">需：${getTechExtraReqText(t)}</div>` : ''}
             <div class="text-xs mono mt-1 truncate" data-qtcost="${t.id}"></div>
@@ -3305,7 +3354,7 @@
             const curTv = getTechView(t);
             return {
               title: curTv.name,
-              tag: `Era ${t.era} · 第 ${t.act} 幕`,
+              tag: t.optionalWonder ? '可选奇观 · 不卡时代晋升' : `Era ${t.era} · 第 ${t.act} 幕`,
               desc: curTv.desc,
               effect: curTv.effectTag,
               costHtml: formatCostInline(c),
@@ -3329,70 +3378,190 @@
       }
     }
 
-    // 2. 27 座统一建筑（已解锁列表，核心建筑带 T1/T2/T3 原地升级徽章！）
+    // 2. Evolve 风格分类建筑栏（快选胶囊 + 可折叠分类分组，严格持久 DOM 签名更新）
+    const catBar = document.getElementById('buildCatFilterBar');
     const bGrid = document.getElementById('gridBuildings');
     if (!bGrid) return;
+
     const unlockedBlds = DATA.BUILDINGS.filter(b => !b.unlockTech || state.techs[b.unlockTech]);
-    const bSig = unlockedBlds.map(b => `${b.id}:${DATA.getBuildingTier(b.id, state).tierIndex}`).join(',') + '|' + buyMult + '|' + originSig(state.origin);
-    if (force || bSig !== buildSig) {
-      buildSig = bSig;
-      bGrid.innerHTML = '';
-      for (const b of unlockedBlds) {
-        const bv = getBldView(b.id);
-        const tierBadge = bv.maxTiers > 1
-          ? `<span class="text-xs mono px-1 rounded ${bv.tierNum >= 3 ? 'bg-indigo-100 text-indigo-900' : (bv.tierNum === 2 ? 'bg-emerald-100 text-emerald-900' : 'bg-amber-100 text-amber-900')} font-bold">T${bv.tierNum}</span>`
-          : '';
-        const btn = document.createElement('button');
-        btn.dataset.bld = b.id;
-        btn.className = 'evolve-btn sf-compact-card text-left';
-        btn.innerHTML = `
-          <div class="flex items-center justify-between gap-1">
-            <div class="flex items-center gap-1 min-w-0">
-              <span class="text-xs font-bold text-stone-900 truncate" data-bname="${b.id}">${bv.name}</span>
-              ${tierBadge}
-            </div>
-            <span class="text-xs mono font-extrabold px-1.5 rounded bg-stone-200 text-stone-900 shrink-0" data-bcnt="${b.id}">${state.buildings[b.id] || 0}</span>
-          </div>
-          <div class="text-xs mono mt-1 truncate" data-bcost="${b.id}"></div>
-          <div class="evolve-btn-fill" data-bfill="${b.id}" style="width:0%"></div>
-        `;
-        btn.addEventListener('click', () => {
-          if (qKeyDown || state.queueMode) enqueueItem('building', b.id);
-          else buildStructure(b.id, false);
-        });
-        bindHover(btn, 'bld_' + b.id, () => {
-          const curBv = getBldView(b.id);
-          const bundle = getBulkBuildingCost(b.id, buyMult);
-          const nextTier = b.tiers[curBv.tierIndex + 1];
-          const upgLine = nextTier && nextTier.upgradeTech
-            ? `下一代升级：研究「${getTechView(DATA.TECH_BY_ID[nextTier.upgradeTech]).name}」后全部既有建筑原地升级！`
-            : (curBv.maxTiers > 1 ? '已升至最高现代形态！' : '');
-          return {
-            title: `${curBv.name}（已建 ${state.buildings[b.id] || 0} 座）`,
-            tag: curBv.maxTiers > 1 ? `原地升级 T${curBv.tierNum}/${curBv.maxTiers}` : `时代 ${b.era}`,
-            desc: curBv.desc,
-            effect: curBv.shortFx,
-            lines: upgLine ? [upgLine] : [],
-            costHtml: `建造 ×${bundle.count}：${formatCostInline(bundle.cost)}`,
-            extra: getCostEtaText(bundle.cost)
-          };
-        });
-        bGrid.appendChild(btn);
+    const byCat = new Map();
+    for (const cat of DATA.BUILDING_CATEGORIES) {
+      const list = unlockedBlds.filter(b => b.category === cat.id);
+      if (list.length > 0) byCat.set(cat.id, list);
+    }
+    const unlockedCats = DATA.BUILDING_CATEGORIES.filter(cat => byCat.has(cat.id));
+    if (buildCategoryFilter !== 'all' && !byCat.has(buildCategoryFilter)) {
+      buildCategoryFilter = 'all';
+    }
+
+    // 2a. 顶部快速分类筛选胶囊栏（仅显示已解锁分类 + 全部）
+    if (catBar) {
+      catBar.classList.toggle('hidden', unlockedCats.length === 0);
+      const catBarSig = `${unlockedCats.map(c => c.id).join(',')}|${buildCategoryFilter}|${originSig(state.origin)}`;
+      if (force || catBarSig !== buildCatBarSig) {
+        buildCatBarSig = catBarSig;
+        catBar.innerHTML = '';
+        if (unlockedCats.length > 0) {
+          const allBtn = document.createElement('button');
+          allBtn.type = 'button';
+          allBtn.dataset.catpill = 'all';
+          allBtn.className = `bld-cat-pill ${buildCategoryFilter === 'all' ? 'is-active' : ''}`;
+          allBtn.innerHTML = `<span>全部</span><span class="bld-cat-pill-cnt mono" data-catpill-cnt="all">0</span>`;
+          allBtn.addEventListener('click', () => setBuildCategoryFilter('all'));
+          catBar.appendChild(allBtn);
+
+          for (const cat of unlockedCats) {
+            const cName = prof.isAquatic ? cat.oceanName : cat.name;
+            const pill = document.createElement('button');
+            pill.type = 'button';
+            pill.dataset.catpill = cat.id;
+            pill.className = `bld-cat-pill ${buildCategoryFilter === cat.id ? 'is-active' : ''}`;
+            pill.innerHTML = `<span>${cat.icon} ${cName}</span><span class="bld-cat-pill-cnt mono" data-catpill-cnt="${cat.id}">0</span>`;
+            pill.addEventListener('click', () => setBuildCategoryFilter(cat.id));
+            catBar.appendChild(pill);
+          }
+        }
+      }
+
+      // 动态刷新胶囊徽标计数（不重建按钮）
+      if (unlockedCats.length > 0) {
+        let totalBuiltAll = 0;
+        for (const cat of unlockedCats) {
+          const list = byCat.get(cat.id) || [];
+          const builtSum = list.reduce((s, b) => s + (state.buildings[b.id] || 0), 0);
+          totalBuiltAll += builtSum;
+          const cntEl = catBar.querySelector(`[data-catpill-cnt="${cat.id}"]`);
+          if (cntEl) cntEl.textContent = String(builtSum);
+        }
+        const allCntEl = catBar.querySelector('[data-catpill-cnt="all"]');
+        if (allCntEl) allCntEl.textContent = String(totalBuiltAll);
       }
     }
 
-    for (const b of unlockedBlds) {
-      const btn = bGrid.querySelector(`[data-bld="${b.id}"]`);
-      if (!btn) continue;
-      const bundle = getBulkBuildingCost(b.id, buyMult);
-      const ok = canAfford(bundle.cost);
-      btn.classList.toggle('is-disabled', !ok);
-      const cntEl = btn.querySelector(`[data-bcnt="${b.id}"]`);
-      const costEl = btn.querySelector(`[data-bcost="${b.id}"]`);
-      const fillEl = btn.querySelector(`[data-bfill="${b.id}"]`);
-      if (cntEl) cntEl.textContent = String(state.buildings[b.id] || 0);
-      if (costEl) costEl.innerHTML = formatCostInline(bundle.cost);
-      if (fillEl) fillEl.style.width = Math.round(getCostProgress(bundle.cost) * 100) + '%';
+    // 2b. 分组可折叠建筑区域（选择「全部」按分类分组，点击单分类瞬时过滤）
+    const catsToShow = buildCategoryFilter === 'all'
+      ? unlockedCats
+      : unlockedCats.filter(c => c.id === buildCategoryFilter);
+    const collapsedKey = [...collapsedBuildCats].sort().join(',');
+    const bSig = `${unlockedBlds.map(b => `${b.id}:${DATA.getBuildingTier(b.id, state).tierIndex}`).join(',')}|${buyMult}|${buildCategoryFilter}|${collapsedKey}|${originSig(state.origin)}`;
+
+    if (force || bSig !== buildSig) {
+      buildSig = bSig;
+      bGrid.innerHTML = '';
+
+      if (unlockedBlds.length === 0) {
+        const emptyEl = document.createElement('div');
+        emptyEl.className = 'evolve-ghost-card px-3 py-2.5 text-xs text-stone-600';
+        const shName = getTechView(DATA.TECH_BY_ID.shelter).name;
+        const axName = getTechView(DATA.TECH_BY_ID.stone_axe).name;
+        emptyEl.textContent = `尚未解锁聚落建筑：请先研究「${shName}」或「${axName}」开启首座建设！`;
+        bGrid.appendChild(emptyEl);
+        return;
+      }
+
+      for (const cat of catsToShow) {
+        const list = byCat.get(cat.id) || [];
+        const cName = prof.isAquatic ? cat.oceanName : cat.name;
+        const isCollapsed = buildCategoryFilter === 'all' && collapsedBuildCats.has(cat.id);
+        const builtSum = list.reduce((s, b) => s + (state.buildings[b.id] || 0), 0);
+
+        const sec = document.createElement('div');
+        sec.className = 'bld-cat-section';
+        sec.dataset.catsec = cat.id;
+
+        const header = document.createElement('button');
+        header.type = 'button';
+        header.dataset.cathead = cat.id;
+        header.className = `bld-cat-header ${cat.accentCls}`;
+        header.innerHTML = `
+          <div class="flex items-center gap-1.5 min-w-0">
+            <span>${cat.icon}</span>
+            <span class="truncate">${cName}</span>
+            <span class="text-xs font-normal text-stone-500">(${list.length} 种)</span>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <span class="mono text-xs font-bold px-1.5 py-0.5 rounded bg-white/90 border border-stone-300 text-stone-700" data-cat-sum="${cat.id}">已建 ${builtSum}</span>
+            ${buildCategoryFilter === 'all' ? `<span class="mono text-xs text-stone-600 font-bold" data-cat-chev="${cat.id}">${isCollapsed ? '▸' : '▾'}</span>` : ''}
+          </div>
+        `;
+        if (buildCategoryFilter === 'all') {
+          header.addEventListener('click', () => toggleBuildCategory(cat.id));
+        } else {
+          header.addEventListener('click', () => setBuildCategoryFilter('all'));
+        }
+        sec.appendChild(header);
+
+        if (!isCollapsed) {
+          const cardsGrid = document.createElement('div');
+          cardsGrid.className = 'grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-1.5 mt-1.5';
+          for (const b of list) {
+            const bv = getBldView(b.id);
+            const tierBadge = bv.maxTiers > 1
+              ? `<span class="text-xs mono px-1 rounded ${bv.tierNum >= 3 ? 'bg-indigo-100 text-indigo-900' : (bv.tierNum === 2 ? 'bg-emerald-100 text-emerald-900' : 'bg-amber-100 text-amber-900')} font-bold">T${bv.tierNum}</span>`
+              : '';
+            const btn = document.createElement('button');
+            btn.dataset.bld = b.id;
+            btn.className = 'evolve-btn sf-compact-card text-left';
+            btn.innerHTML = `
+              <div class="flex items-center justify-between gap-1">
+                <div class="flex items-center gap-1 min-w-0">
+                  <span class="text-xs font-bold text-stone-900 truncate" data-bname="${b.id}">${bv.name}</span>
+                  ${tierBadge}
+                </div>
+                <span class="text-xs mono font-extrabold px-1.5 rounded bg-stone-200 text-stone-900 shrink-0" data-bcnt="${b.id}">${state.buildings[b.id] || 0}</span>
+              </div>
+              <div class="text-xs mono mt-1 truncate" data-bcost="${b.id}"></div>
+              <div class="evolve-btn-fill" data-bfill="${b.id}" style="width:0%"></div>
+            `;
+            btn.addEventListener('click', () => {
+              if (qKeyDown || state.queueMode) enqueueItem('building', b.id);
+              else buildStructure(b.id, false);
+            });
+            bindHover(btn, 'bld_' + b.id, () => {
+              const curBv = getBldView(b.id);
+              const bundle = getBulkBuildingCost(b.id, buyMult);
+              const nextTier = b.tiers[curBv.tierIndex + 1];
+              const upgLine = nextTier && nextTier.upgradeTech
+                ? `下一代升级：研究「${getTechView(DATA.TECH_BY_ID[nextTier.upgradeTech]).name}」后全部既有建筑原地升级！`
+                : (curBv.maxTiers > 1 ? '已升至最高现代形态！' : '');
+              return {
+                title: `${curBv.name}（已建 ${state.buildings[b.id] || 0} 座）`,
+                tag: curBv.maxTiers > 1 ? `原地升级 T${curBv.tierNum}/${curBv.maxTiers}` : `${cName} · 时代 ${b.era}`,
+                desc: curBv.desc,
+                effect: curBv.shortFx,
+                lines: upgLine ? [upgLine] : [],
+                costHtml: `建造 ×${bundle.count}：${formatCostInline(bundle.cost)}`,
+                extra: getCostEtaText(bundle.cost)
+              };
+            });
+            cardsGrid.appendChild(btn);
+          }
+          sec.appendChild(cardsGrid);
+        }
+
+        bGrid.appendChild(sec);
+      }
+    }
+
+    // 2c. 轻量就地更新可见建筑与分组汇总（100ms 刷新零闪烁）
+    for (const cat of catsToShow) {
+      const list = byCat.get(cat.id) || [];
+      const builtSum = list.reduce((s, b) => s + (state.buildings[b.id] || 0), 0);
+      const sumEl = bGrid.querySelector(`[data-cat-sum="${cat.id}"]`);
+      if (sumEl) sumEl.textContent = `已建 ${builtSum}`;
+      for (const b of list) {
+        const btn = bGrid.querySelector(`[data-bld="${b.id}"]`);
+        if (!btn) continue;
+        const bundle = getBulkBuildingCost(b.id, buyMult);
+        const ok = canAfford(bundle.cost);
+        btn.classList.toggle('is-disabled', !ok);
+        const cntEl = btn.querySelector(`[data-bcnt="${b.id}"]`);
+        const costEl = btn.querySelector(`[data-bcost="${b.id}"]`);
+        const fillEl = btn.querySelector(`[data-bfill="${b.id}"]`);
+        if (cntEl) cntEl.textContent = String(state.buildings[b.id] || 0);
+        if (costEl) costEl.innerHTML = formatCostInline(bundle.cost);
+        if (fillEl) fillEl.style.width = Math.round(getCostProgress(bundle.cost) * 100) + '%';
+      }
     }
   }
 
@@ -3904,6 +4073,19 @@
     const sumEl = document.getElementById('techProgressSummary');
     if (sumEl) sumEl.textContent = `${doneCnt} / ${DATA.TECHS.length} 已研究`;
 
+    // 动态同步时代筛选按钮科技数
+    const filterBar = document.getElementById('techEraFilterBar');
+    if (filterBar) {
+      const c1 = DATA.TECHS.filter(t => t.era === 1).length;
+      const c2 = DATA.TECHS.filter(t => t.era === 2).length;
+      const c3 = DATA.TECHS.filter(t => t.era === 3).length;
+      const setBtn = (k, txt) => { const b = filterBar.querySelector(`[data-techera="${k}"]`); if (b && b.textContent !== txt) b.textContent = txt; };
+      setBtn('1', `石器 (${c1})`);
+      setBtn('2', `青铜 (${c2})`);
+      setBtn('3', `铁器 (${c3})`);
+      setBtn('all', `全部 (${DATA.TECHS.length})`);
+    }
+
     const erasToShow = techEraFilter === 'all' ? [1, 2, 3]
       : (techEraFilter === 'current' ? [state.era] : [Number(techEraFilter) || state.era]);
     const sig = `${erasToShow.join(',')}|${state.era}|${doneCnt}|${state.wonders.stone}:${state.wonders.bronze}:${state.wonders.iron}|${originSig(state.origin)}`;
@@ -3938,16 +4120,21 @@
             const tv = getTechView(t);
             const done = !!state.techs[t.id];
             const avail = !done && isTechAvailable(t);
+            const isEraAdv = t.id === 'dawn_of_bronze' || t.id === 'dawn_of_iron' || t.id === 'dawn_of_steam';
             const btn = document.createElement('button');
             btn.dataset.treeTech = t.id;
             btn.className = done
               ? 'rounded-lg bg-teal-50/90 border border-teal-400 px-2.5 py-2 text-left text-xs'
               : (avail ? 'evolve-btn sf-compact-card text-left' : 'evolve-ghost-card px-2.5 py-2 text-left text-xs');
             const c = getTechCost(t.id);
+            const rightTag = done
+              ? '<span class="text-teal-700 font-bold shrink-0">完成</span>'
+              : (t.optionalWonder ? '<span class="text-xs px-1 rounded bg-teal-100 text-teal-900 font-semibold shrink-0">可选奇观</span>'
+                : (isEraAdv ? '<span class="text-xs px-1 rounded bg-amber-200 text-amber-950 font-bold shrink-0">时代晋升</span>' : ''));
             btn.innerHTML = `
               <div class="flex items-center justify-between gap-1">
-                <span class="font-bold ${done ? 'text-teal-950' : 'text-stone-900'} truncate">${done ? '✓ ' : ''}${tv.name}</span>
-                ${done ? '<span class="text-teal-700 font-bold shrink-0">完成</span>' : ''}
+                <span class="font-bold ${done ? 'text-teal-950' : (isEraAdv ? 'text-amber-950' : 'text-stone-900')} truncate">${done ? '✓ ' : (isEraAdv ? '★ ' : '')}${tv.name}</span>
+                ${rightTag}
               </div>
               <div class="text-xs text-stone-600 truncate mt-0.5">${tv.effectTag}</div>
               ${!done ? `<div class="text-xs mono mt-0.5 truncate" data-ttcost="${t.id}">${formatCostInline(c)}</div>` : ''}
@@ -3964,9 +4151,10 @@
               const lines = [];
               if (prereqNames.length) lines.push(`前置科技：${prereqNames.join(' + ')}`);
               if (t.extraReq) lines.push(`额外前提：${getTechExtraReqText(t)}`);
+              if (t.optionalWonder) lines.push('可选奇观 · 永久全局加成（不卡时代晋升）');
               return {
                 title: curTv.name,
-                tag: done ? '已掌握' : (avail ? '可研究' : `第 ${t.era} 时代`),
+                tag: done ? '已掌握' : (t.optionalWonder ? '可选奇观 · 不卡晋升' : (avail ? '可研究' : `第 ${t.era} 时代`)),
                 desc: curTv.desc,
                 effect: curTv.effectTag,
                 lines,
@@ -4812,6 +5000,8 @@
     handleZoneAction,
     stepSimulation,
     switchTab,
+    setBuildCategoryFilter,
+    toggleBuildCategory,
     openCeremony: openCeremonyModal,
     setSeasonProgress(v) {
       state.seasonProgress = (((Number(v) || 0) % 4) + 4) % 4;
