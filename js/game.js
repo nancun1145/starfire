@@ -9,12 +9,20 @@
       const SAVE_VERSION = 5;
       const LEGACY_KEYS = ['epoch_genesis_era0_v4', 'epoch_genesis_era0_v3', 'epoch_genesis_era0_v2'];
 
+      const getPrestige = () => (typeof window !== 'undefined' && window.STARFIRE_PRESTIGE) ? window.STARFIRE_PRESTIGE : null;
+      const pGlobalMult   = () => { const p = getPrestige(); return p ? p.getGlobalMult() : 1.0; };
+      const pCreepDelta   = () => { const p = getPrestige(); return p ? p.getCreepDelta() : 0.0; };
+      const pStorageMult  = () => { const p = getPrestige(); return p ? p.getStorageMult() : 1.0; };
+      const pEvoCostMult  = () => { const p = getPrestige(); return p ? p.getEvoCostMult() : 1.0; };
+      const pEvoRapidMult = () => { const p = getPrestige(); return p ? p.getEvoRapidMult() : 1.0; };
+      const pQueueMult    = () => { const p = getPrestige(); return p ? p.getQueueMult() : 1; };
+
       const RESOURCES = {
-        rna:     { id: 'rna',     name: 'RNA',    sub: '基础遗传', color: '#0f766e', stroke: '#0d9488', bar: 'bg-teal-600',   baseCap: 120 },
-        dna:     { id: 'dna',     name: 'DNA',    sub: '稳定基因', color: '#b45309', stroke: '#d97706', bar: 'bg-amber-600',  baseCap: 75 },
-        protein: { id: 'protein', name: '蛋白质', sub: '身体材料', color: '#c2410c', stroke: '#ea580c', bar: 'bg-orange-600', baseCap: 100 },
-        atp:     { id: 'atp',     name: 'ATP',    sub: '细胞能量', color: '#a16207', stroke: '#ca8a04', bar: 'bg-yellow-600', baseCap: 150 },
-        biomass: { id: 'biomass', name: '生物质', sub: '血肉组织', color: '#3f6212', stroke: '#65a30d', bar: 'bg-lime-700',   baseCap: 180 }
+        rna:     { id: 'rna',     name: 'RNA',    sub: '基础遗传', color: '#0f766e', stroke: '#0d9488', bar: 'bg-teal-600',   baseCap: 60 },
+        dna:     { id: 'dna',     name: 'DNA',    sub: '稳定基因', color: '#b45309', stroke: '#d97706', bar: 'bg-amber-600',  baseCap: 35 },
+        protein: { id: 'protein', name: '蛋白质', sub: '身体材料', color: '#c2410c', stroke: '#ea580c', bar: 'bg-orange-600', baseCap: 40 },
+        atp:     { id: 'atp',     name: 'ATP',    sub: '细胞能量', color: '#a16207', stroke: '#ca8a04', bar: 'bg-yellow-600', baseCap: 55 },
+        biomass: { id: 'biomass', name: '生物质', sub: '血肉组织', color: '#3f6212', stroke: '#65a30d', bar: 'bg-lime-700',   baseCap: 60 }
       };
 
       function getResourceSub(resId, evo) {
@@ -63,9 +71,9 @@
           name: '细胞膜', short: '膜', tag: '上限',
           unlockHint: '初始可用',
           desc: '把细胞包起来，能装更多遗传物质。',
-          baseCost: { rna: 14 }, scale: 1.24,
-          caps: { rna: 75, dna: 40 },
-          effectDesc: 'RNA 上限 +75 · DNA 上限 +40',
+          baseCost: { rna: 14 }, scale: 1.26,
+          caps: { rna: 50, dna: 28 },
+          effectDesc: 'RNA 上限 +50 · DNA 上限 +28',
           unlocked: () => true
         },
         {
@@ -73,9 +81,9 @@
           name: '细胞器', short: '细胞器', tag: '产出',
           unlockHint: '需：细胞膜 1 级 或 研究「形成细胞」',
           desc: '在海水里自动吸收养分，持续产出 RNA。',
-          baseCost: { rna: 24, dna: 5 }, scale: 1.25,
-          rates: { rna: 0.95 },
-          effectDesc: 'RNA +0.95 / 秒',
+          baseCost: { rna: 22, dna: 5 }, scale: 1.27,
+          rates: { rna: 1.25 },
+          effectDesc: 'RNA +1.25 / 秒',
           unlocked: (s) => (s.structures.membrane || 0) >= 1 || !!s.techs.lipid_vesicle
         },
         {
@@ -83,9 +91,9 @@
           name: '核糖体', short: '核糖体', tag: '蛋白',
           unlockHint: '需研究：「合成蛋白质」',
           desc: '组装蛋白质的小车间，每个还给 1 个基因点。',
-          baseCost: { rna: 60, dna: 18 }, scale: 1.26,
-          rates: { protein: 0.60 }, caps: { protein: 48 }, genePts: 1,
-          effectDesc: '蛋白质 +0.60 / 秒 · 蛋白上限 +48 · 基因点 +1',
+          baseCost: { rna: 54, dna: 16 }, scale: 1.28,
+          rates: { protein: 0.85 }, caps: { protein: 34 }, genePts: 1,
+          effectDesc: '蛋白质 +0.85 / 秒 · 蛋白上限 +34 · 基因点 +1',
           unlocked: (s) => !!s.techs.rna_translation
         },
         {
@@ -93,9 +101,9 @@
           name: '细胞核', short: '细胞核', tag: '基因',
           unlockHint: '需研究：「DNA 复制」与「合成蛋白质」',
           desc: '专门保存并复制 DNA，每个也给 1 个基因点。',
-          baseCost: { rna: 95, dna: 32, protein: 24 }, scale: 1.27,
-          rates: { dna: 0.68 }, caps: { dna: 65 }, genePts: 1,
-          effectDesc: 'DNA +0.68 / 秒 · 上限 +65 · 基因点 +1',
+          baseCost: { rna: 78, dna: 25, protein: 20 }, scale: 1.29,
+          rates: { dna: 1.05 }, caps: { dna: 42 }, genePts: 1,
+          effectDesc: 'DNA +1.05 / 秒 · 上限 +42 · 基因点 +1',
           unlocked: (s) => !!s.techs.nucleic_replication && !!s.techs.rna_translation
         },
         {
@@ -103,9 +111,9 @@
           name: '溶酶体', short: '溶酶体', tag: '杀毒',
           unlockHint: '需研究：「免疫防御」',
           desc: '自动消灭来偷资源的病毒，拆解成额外 RNA 和 DNA。',
-          baseCost: { dna: 48, protein: 38 }, scale: 1.30,
-          defenseLv: 1, lootPct: 0.25,
-          effectDesc: '自动杀病毒 · 掉落奖励 +25%/级',
+          baseCost: { dna: 46, protein: 36 }, scale: 1.32,
+          defenseLv: 1, lootPct: 0.12,
+          effectDesc: '自动杀病毒 · 掉落奖励 +12%/级',
           unlocked: (s) => !!s.techs.innate_immunity
         },
         {
@@ -113,9 +121,9 @@
           name: '鞭毛', short: '鞭毛', tag: '游动',
           unlockHint: '需研究：「摆尾游动」',
           desc: '长出尾巴主动找吃的，加快所有产出与点击采集。',
-          baseCost: { dna: 58, protein: 46 }, scale: 1.29,
-          globalPct: 0.08, clickPct: 0.20,
-          effectDesc: '总产出 +8% · 点击采集 +20%',
+          baseCost: { dna: 56, protein: 44 }, scale: 1.32,
+          globalPct: 0.04, clickPct: 0.14,
+          effectDesc: '总产出 +4% · 点击采集 +14%',
           unlocked: (s) => !!s.techs.motility
         },
         {
@@ -123,9 +131,9 @@
           name: '线粒体', short: '线粒体', tag: '供能',
           unlockHint: '需研究：「有氧呼吸」',
           desc: '细胞的发电厂，用氧气高效生产 ATP 能量。',
-          baseCost: { dna: 95, protein: 78 }, scale: 1.28,
-          rates: { atp: 1.15 }, caps: { atp: 85 },
-          effectDesc: 'ATP +1.15 / 秒 · ATP 上限 +85',
+          baseCost: { dna: 80, protein: 66 }, scale: 1.30,
+          rates: { atp: 1.55 }, caps: { atp: 58 },
+          effectDesc: 'ATP +1.55 / 秒 · ATP 上限 +58',
           unlocked: (s) => !!s.techs.aerobic_respiration
         },
 
@@ -135,9 +143,9 @@
           name: '体壁与肌纤维', short: '肌纤维', tag: '体型',
           unlockHint: '进入多细胞动物解锁',
           desc: '细胞排成结实的体壁与肌纤维，开始长出真正的动物躯体。',
-          baseCost: { dna: 130, protein: 115, atp: 85 }, scale: 1.25,
-          rates: { biomass: 1.1 }, caps: { protein: 80, biomass: 80 },
-          effectDesc: '生物质 +1.1/秒 · 蛋白与生物质上限 +80',
+          baseCost: { dna: 120, protein: 95, atp: 65 }, scale: 1.28,
+          rates: { biomass: 1.05 }, caps: { protein: 55, biomass: 60 },
+          effectDesc: '生物质 +1.05/秒 · 蛋白上限 +55 · 生物质上限 +60',
           unlocked: (s) => evoFlagIn(s, 'multicell') && getKingdom(s) === 'animal'
         },
         {
@@ -145,9 +153,9 @@
           name: '消化腔', short: '消化腔', tag: '消化',
           unlockHint: '进入多细胞动物解锁',
           desc: '体内围出专门消化食物的空腔，吸收养分比单细胞快得多。',
-          baseCost: { dna: 140, protein: 120 }, scale: 1.24,
-          rates: { rna: 2.2, protein: 1.4 }, caps: { rna: 120 },
-          effectDesc: 'RNA +2.2/秒 · 蛋白 +1.4/秒 · RNA 上限 +120',
+          baseCost: { dna: 125, protein: 100 }, scale: 1.28,
+          rates: { rna: 1.8, protein: 1.15 }, caps: { rna: 70 },
+          effectDesc: 'RNA +1.8/秒 · 蛋白 +1.15/秒 · RNA 上限 +70',
           unlocked: (s) => evoFlagIn(s, 'multicell') && getKingdom(s) === 'animal'
         },
         {
@@ -155,9 +163,9 @@
           name: '鳃与循环', short: '鳃循环', tag: '供能',
           unlockHint: '进入多细胞动物解锁',
           desc: '体表长出换气鳃丝与体液循环，把海水氧气送进每层组织。',
-          baseCost: { dna: 155, protein: 130, biomass: 45 }, scale: 1.25,
-          rates: { atp: 2.0 }, caps: { atp: 130 },
-          effectDesc: 'ATP +2.0/秒 · ATP 上限 +130',
+          baseCost: { dna: 135, protein: 105, biomass: 45 }, scale: 1.29,
+          rates: { atp: 1.65 }, caps: { atp: 75 },
+          effectDesc: 'ATP +1.65/秒 · ATP 上限 +75',
           unlocked: (s) => evoFlagIn(s, 'multicell') && getKingdom(s) === 'animal'
         },
         {
@@ -165,9 +173,9 @@
           name: '鳍足与运动', short: '鳍足', tag: '游动',
           unlockHint: '进入多细胞动物解锁',
           desc: '长出划水的鳍叶与附肢主动追食，全面取代单细胞鞭毛。',
-          baseCost: { dna: 165, protein: 140, atp: 110 }, scale: 1.26,
-          globalPct: 0.09, clickPct: 0.22,
-          effectDesc: '总产出 +9% · 点击采集 +22%',
+          baseCost: { dna: 150, protein: 120, atp: 90 }, scale: 1.31,
+          globalPct: 0.04, clickPct: 0.15,
+          effectDesc: '总产出 +4% · 点击采集 +15%',
           unlocked: (s) => evoFlagIn(s, 'multicell') && getKingdom(s) === 'animal'
         },
         {
@@ -175,9 +183,9 @@
           name: '棘刺与自卫器官', short: '棘刺', tag: '捕猎防卫',
           unlockHint: '进入多细胞动物解锁',
           desc: '体表长出护体棘刺与毒囊，自动反击海生天敌并协助追捕猎物。',
-          baseCost: { protein: 150, atp: 120, biomass: 60 }, scale: 1.27,
-          defenseLv: 1, lootPct: 0.25,
-          effectDesc: '自动防卫捕猎 · 掉落奖励 +25%/级',
+          baseCost: { protein: 135, atp: 105, biomass: 55 }, scale: 1.32,
+          defenseLv: 1, lootPct: 0.12,
+          effectDesc: '自动防卫捕猎 · 掉落奖励 +12%/级',
           unlocked: (s) => evoFlagIn(s, 'multicell') && getKingdom(s) === 'animal'
         },
         {
@@ -185,9 +193,9 @@
           name: '原始神经节', short: '神经节', tag: '神经',
           unlockHint: '进入多细胞动物解锁',
           desc: '神经细胞聚成团块，感知水流与猎物动向，统筹躯体发育。',
-          baseCost: { dna: 210, atp: 170, biomass: 110 }, scale: 1.28,
-          rates: { dna: 1.4 }, caps: { dna: 110 }, genePts: 1, globalPct: 0.10,
-          effectDesc: 'DNA +1.4/秒 · DNA 上限 +110 · 基因点 +1 · 总产出 +10%',
+          baseCost: { dna: 140, atp: 130, biomass: 90 }, scale: 1.33,
+          rates: { dna: 1.15 }, caps: { dna: 65 }, genePts: 1, globalPct: 0.05,
+          effectDesc: 'DNA +1.15/秒 · DNA 上限 +65 · 基因点 +1 · 总产出 +5%',
           unlocked: (s) => evoFlagIn(s, 'multicell') && getKingdom(s) === 'animal'
         },
 
@@ -196,10 +204,10 @@
           id: 'plt_wall', eraTier: 2, realm: 'plant_early',
           name: '纤维素细胞壁', short: '细胞壁', tag: '上限',
           unlockHint: '进入多细胞藻类解锁',
-          desc: '给植物细胞套上坚韧纤维素外墙，大幅撑开全资源储量。',
-          baseCost: { dna: 125, protein: 110, atp: 80 }, scale: 1.25,
-          capAllPct: 0.10, caps: { biomass: 90 },
-          effectDesc: '全资源上限 +10% · 生物质上限 +90',
+          desc: '给植物细胞套上坚韧纤维素外墙，稳步扩充全资源储量。',
+          baseCost: { dna: 115, protein: 95, atp: 65 }, scale: 1.29,
+          capAllPct: 0.04, caps: { biomass: 55 },
+          effectDesc: '全资源上限 +4% · 生物质上限 +55',
           unlocked: (s) => evoFlagIn(s, 'multicell') && getKingdom(s) === 'plant'
         },
         {
@@ -207,9 +215,9 @@
           name: '密布叶绿体层', short: '叶绿体层', tag: '光合',
           unlockHint: '进入多细胞藻类解锁',
           desc: '把叶片面向阳光摊开，源源不断把阳光化成能量与遗传原料。',
-          baseCost: { dna: 135, protein: 115 }, scale: 1.24,
-          rates: { rna: 2.4, atp: 1.9 },
-          effectDesc: 'RNA +2.4/秒 · ATP +1.9/秒',
+          baseCost: { dna: 125, protein: 100 }, scale: 1.28,
+          rates: { rna: 1.9, atp: 1.6 }, caps: { atp: 60 },
+          effectDesc: 'RNA +1.9/秒 · ATP +1.6/秒 · ATP 上限 +60',
           unlocked: (s) => evoFlagIn(s, 'multicell') && getKingdom(s) === 'plant'
         },
         {
@@ -217,9 +225,9 @@
           name: '固着器与根须', short: '固着根', tag: '扎根',
           unlockHint: '进入多细胞藻类解锁',
           desc: '紧紧抓住岩石与湿泥吸收矿质，提高蛋白合成与手动采集。',
-          baseCost: { dna: 150, atp: 110 }, scale: 1.25,
-          rates: { protein: 1.4 }, clickPct: 0.22, caps: { protein: 90 },
-          effectDesc: '蛋白 +1.4/秒 · 点击采集 +22% · 蛋白上限 +90',
+          baseCost: { dna: 135, atp: 95 }, scale: 1.29,
+          rates: { protein: 1.15 }, clickPct: 0.15, caps: { protein: 55 },
+          effectDesc: '蛋白 +1.15/秒 · 点击采集 +15% · 蛋白上限 +55',
           unlocked: (s) => evoFlagIn(s, 'multicell') && getKingdom(s) === 'plant'
         },
         {
@@ -227,9 +235,9 @@
           name: '苦碱与棘刺', short: '苦碱刺', tag: '防啃抗虫',
           unlockHint: '进入多细胞藻类解锁',
           desc: '叶片里存满苦味物质和细刺，自动赶走啃食海胆与害虫。',
-          baseCost: { protein: 145, atp: 115, biomass: 50 }, scale: 1.27,
-          defenseLv: 1, lootPct: 0.25,
-          effectDesc: '自动防啃抗虫 · 掉落/吸收 +25%/级',
+          baseCost: { protein: 135, atp: 105, biomass: 50 }, scale: 1.32,
+          defenseLv: 1, lootPct: 0.12,
+          effectDesc: '自动防啃抗虫 · 掉落/吸收 +12%/级',
           unlocked: (s) => evoFlagIn(s, 'multicell') && getKingdom(s) === 'plant'
         },
         {
@@ -237,9 +245,9 @@
           name: '分生组织', short: '分生组织', tag: '生长',
           unlockHint: '进入多细胞藻类解锁',
           desc: '茎尖与叶基不断分裂出新细胞，持续长出嫩枝与稳定基因。',
-          baseCost: { dna: 175, protein: 135, atp: 120 }, scale: 1.26,
-          rates: { biomass: 1.2, dna: 1.3 }, caps: { dna: 100 }, genePts: 1,
-          effectDesc: '生物质 +1.2/秒 · DNA +1.3/秒 · DNA 上限 +100 · 基因点 +1',
+          baseCost: { dna: 140, protein: 115, atp: 100 }, scale: 1.31,
+          rates: { biomass: 1.05, dna: 1.1 }, caps: { dna: 65 }, genePts: 1,
+          effectDesc: '生物质 +1.05/秒 · DNA +1.1/秒 · DNA 上限 +65 · 基因点 +1',
           unlocked: (s) => evoFlagIn(s, 'multicell') && getKingdom(s) === 'plant'
         },
 
@@ -249,19 +257,19 @@
           name: '几丁质菌壁', short: '几丁质壁', tag: '护壁',
           unlockHint: '进入菌丝阶段解锁',
           desc: '厚实耐酸的几丁质外壳，扩大全资源容量并抵御外来菌群窃取。',
-          baseCost: { dna: 125, protein: 115, atp: 80 }, scale: 1.25,
-          capAllPct: 0.10, drainMult: 0.85,
-          effectDesc: '全资源上限 +10% · 天敌偷取再减 15%',
+          baseCost: { dna: 115, protein: 95, atp: 65 }, scale: 1.29,
+          capAllPct: 0.04, caps: { biomass: 50, protein: 45 }, drainMult: 0.85,
+          effectDesc: '全上限 +4% · 生物质 +50 / 蛋白 +45 · 天敌偷取 -15%',
           unlocked: (s) => evoFlagIn(s, 'multicell') && getKingdom(s) === 'fungi'
         },
         {
           id: 'fng_enzyme', eraTier: 2, realm: 'fungi_early',
           name: '胞外分解酶', short: '分解酶', tag: '分解',
           unlockHint: '进入菌丝阶段解锁',
-          desc: '往泥土与倒木分泌强力消化酶，分解枯木残骸收获大增。',
-          baseCost: { dna: 135, protein: 115 }, scale: 1.24,
-          rates: { rna: 2.3, protein: 1.5 }, decompLootPct: 0.25,
-          effectDesc: 'RNA +2.3/秒 · 蛋白 +1.5/秒 · 枯木分解 +25%/级',
+          desc: '往泥土与倒木分泌强力消化酶，分解枯木残骸收获增加。',
+          baseCost: { dna: 125, protein: 100 }, scale: 1.28,
+          rates: { rna: 1.9, protein: 1.2 }, decompLootPct: 0.14,
+          effectDesc: 'RNA +1.9/秒 · 蛋白 +1.2/秒 · 枯木分解 +14%/级',
           unlocked: (s) => evoFlagIn(s, 'multicell') && getKingdom(s) === 'fungi'
         },
         {
@@ -269,9 +277,9 @@
           name: '蔓延菌丝束', short: '菌丝束', tag: '蔓延',
           unlockHint: '进入菌丝阶段解锁',
           desc: '成束的菌丝往四面八方钻进湿土，加快全部产出与手动分解。',
-          baseCost: { dna: 150, protein: 125, atp: 95 }, scale: 1.26,
-          rates: { biomass: 1.2 }, globalPct: 0.09, clickPct: 0.22,
-          effectDesc: '生物质 +1.2/秒 · 总产出 +9% · 点击 +22%',
+          baseCost: { dna: 135, protein: 110, atp: 85 }, scale: 1.31,
+          rates: { biomass: 1.05 }, globalPct: 0.04, clickPct: 0.15,
+          effectDesc: '生物质 +1.05/秒 · 总产出 +4% · 点击 +15%',
           unlocked: (s) => evoFlagIn(s, 'multicell') && getKingdom(s) === 'fungi'
         },
         {
@@ -279,9 +287,9 @@
           name: '抗菌素腺', short: '抗菌腺', tag: '抗菌防卫',
           unlockHint: '进入菌丝阶段解锁',
           desc: '自动分泌抗菌素驱逐竞争霉菌与食菌虫，并回收额外养分。',
-          baseCost: { protein: 150, atp: 115, biomass: 55 }, scale: 1.27,
-          defenseLv: 1, lootPct: 0.25,
-          effectDesc: '自动抗菌驱虫 · 奖励 +25%/级',
+          baseCost: { protein: 135, atp: 105, biomass: 55 }, scale: 1.32,
+          defenseLv: 1, lootPct: 0.12,
+          effectDesc: '自动抗菌驱虫 · 奖励 +12%/级',
           unlocked: (s) => evoFlagIn(s, 'multicell') && getKingdom(s) === 'fungi'
         },
         {
@@ -289,9 +297,9 @@
           name: '孢子基因库', short: '孢子库', tag: '孢子',
           unlockHint: '进入菌丝阶段解锁',
           desc: '把适应环境的基因打包成无数孢子，提供基因点与充沛能量。',
-          baseCost: { dna: 185, protein: 140, biomass: 75 }, scale: 1.27,
-          rates: { dna: 1.4, atp: 1.8 }, caps: { dna: 110, atp: 110 }, genePts: 1,
-          effectDesc: 'DNA +1.4/秒 · ATP +1.8/秒 · DNA/ATP 上限 +110 · 基因点 +1',
+          baseCost: { dna: 140, protein: 115, biomass: 70 }, scale: 1.32,
+          rates: { dna: 1.15, atp: 1.55 }, caps: { dna: 65, atp: 65 }, genePts: 1,
+          effectDesc: 'DNA +1.15/秒 · ATP +1.55/秒 · DNA/ATP 上限 +65 · 基因点 +1',
           unlocked: (s) => evoFlagIn(s, 'multicell') && getKingdom(s) === 'fungi'
         },
 
@@ -301,9 +309,9 @@
           name: '骨骼 / 几丁质外甲', short: '骨骼甲', tag: '体格',
           unlockHint: '动物登陆后解锁',
           desc: '撑起摆脱浮力后的沉重躯体，让陆地生命长得更大更结实。',
-          baseCost: { protein: 340, atp: 290, biomass: 260 }, scale: 1.26,
-          rates: { biomass: 3.2 }, caps: { protein: 240, biomass: 240 },
-          effectDesc: '生物质 +3.2/秒 · 蛋白与生物质上限 +240',
+          baseCost: { protein: 195, atp: 155, biomass: 110 }, scale: 1.32,
+          rates: { biomass: 1.25 }, caps: { protein: 105, biomass: 110 },
+          effectDesc: '生物质 +1.25/秒 · 蛋白上限 +105 · 生物质上限 +110',
           unlocked: (s) => getActiveStructureTier(s).realm === 'animal_land'
         },
         {
@@ -311,19 +319,19 @@
           name: '肺与气管系统', short: '肺气管', tag: '呼吸',
           unlockHint: '动物登陆后解锁',
           desc: '直接呼吸富含氧气的陆地空气，爆发远超水中的高能代谢。',
-          baseCost: { dna: 360, protein: 320, biomass: 280 }, scale: 1.26,
-          rates: { atp: 4.8 }, caps: { atp: 260 },
-          effectDesc: 'ATP +4.8/秒 · ATP 上限 +260',
+          baseCost: { dna: 185, protein: 210, biomass: 150 }, scale: 1.32,
+          rates: { atp: 1.75 }, caps: { atp: 120 },
+          effectDesc: 'ATP +1.75/秒 · ATP 上限 +120',
           unlocked: (s) => getActiveStructureTier(s).realm === 'animal_land'
         },
         {
           id: 'land_limb', eraTier: 3, realm: 'animal_land',
           name: '强健四肢 / 翅翼', short: '四肢', tag: '行动',
           unlockHint: '动物登陆后解锁',
-          desc: '奔跑、攀爬或振翅翱翔，大范围觅食大幅拉高全部产出。',
-          baseCost: { dna: 390, atp: 350, biomass: 310 }, scale: 1.27,
-          globalPct: 0.12, clickPct: 0.28, rates: { rna: 4.5 },
-          effectDesc: '总产出 +12% · 点击 +28% · RNA +4.5/秒',
+          desc: '奔跑、攀爬或振翅翱翔，大范围觅食提升全部产出。',
+          baseCost: { dna: 260, atp: 280, biomass: 230 }, scale: 1.34,
+          globalPct: 0.04, clickPct: 0.18, rates: { rna: 2.0 },
+          effectDesc: '总产出 +4% · 点击 +18% · RNA +2.0/秒',
           unlocked: (s) => getActiveStructureTier(s).realm === 'animal_land'
         },
         {
@@ -331,9 +339,9 @@
           name: '利爪与感官捕猎', short: '利爪', tag: '捕猎防卫',
           unlockHint: '动物登陆后解锁',
           desc: '敏锐嗅觉视力配合尖牙利爪，自动协助狩猎并威慑陆地天敌。',
-          baseCost: { protein: 420, atp: 380, biomass: 340 }, scale: 1.28,
-          defenseLv: 1, lootPct: 0.30, rates: { protein: 3.4 },
-          effectDesc: '自动捕猎防卫 +1 · 掉落 +30%/级 · 蛋白 +3.4/秒',
+          baseCost: { protein: 270, atp: 270, biomass: 220 }, scale: 1.34,
+          defenseLv: 1, lootPct: 0.15, rates: { protein: 1.35 },
+          effectDesc: '自动捕猎防卫 +1 · 掉落 +15%/级 · 蛋白 +1.35/秒',
           unlocked: (s) => getActiveStructureTier(s).realm === 'animal_land'
         },
         {
@@ -341,9 +349,9 @@
           name: '大脑皮层与协作', short: '大脑', tag: '智慧',
           unlockHint: '动物登陆后解锁',
           desc: '发达的大脑皮层带来记忆、学习与群体配合，直指智慧觉醒。',
-          baseCost: { dna: 540, atp: 480, biomass: 420 }, scale: 1.30,
-          rates: { dna: 3.6 }, caps: { dna: 240 }, genePts: 2, globalPct: 0.15,
-          effectDesc: 'DNA +3.6/秒 · DNA 上限 +240 · 基因点 +2 · 总产出 +15%',
+          baseCost: { dna: 195, atp: 320, biomass: 270 }, scale: 1.35,
+          rates: { dna: 1.35 }, caps: { dna: 125 }, genePts: 2, globalPct: 0.05,
+          effectDesc: 'DNA +1.35/秒 · DNA 上限 +125 · 基因点 +2 · 总产出 +5%',
           unlocked: (s) => getActiveStructureTier(s).realm === 'animal_land'
         },
 
@@ -353,19 +361,19 @@
           name: '高压循环系统', short: '高压循环', tag: '供能',
           unlockHint: '海洋动物进阶后解锁',
           desc: '强力心脏与闭管循环，在深水高压下依然保持澎湃动力。',
-          baseCost: { dna: 350, protein: 320, biomass: 270 }, scale: 1.26,
-          rates: { atp: 4.8 }, caps: { atp: 260, rna: 260 },
-          effectDesc: 'ATP +4.8/秒 · ATP 与 RNA 上限 +260',
+          baseCost: { dna: 185, protein: 210, biomass: 140 }, scale: 1.32,
+          rates: { atp: 1.85 }, caps: { atp: 120, rna: 110 },
+          effectDesc: 'ATP +1.85/秒 · ATP 上限 +120 · RNA 上限 +110',
           unlocked: (s) => getActiveStructureTier(s).realm === 'animal_sea'
         },
         {
           id: 'sea_mantle', eraTier: 3, realm: 'animal_sea',
           name: '喷水推进 / 尾鳍', short: '尾鳍', tag: '游速',
           unlockHint: '海洋动物进阶后解锁',
-          desc: '像箭一样在礁海与远洋穿梭，极大提升觅食速度与总产出。',
-          baseCost: { dna: 380, atp: 340, biomass: 300 }, scale: 1.27,
-          globalPct: 0.12, clickPct: 0.28, rates: { rna: 4.5 },
-          effectDesc: '总产出 +12% · 点击 +28% · RNA +4.5/秒',
+          desc: '像箭一样在礁海与远洋穿梭，提升觅食速度与总产出。',
+          baseCost: { dna: 260, atp: 280, biomass: 230 }, scale: 1.34,
+          globalPct: 0.04, clickPct: 0.18, rates: { rna: 2.0 },
+          effectDesc: '总产出 +4% · 点击 +18% · RNA +2.0/秒',
           unlocked: (s) => getActiveStructureTier(s).realm === 'animal_sea'
         },
         {
@@ -373,9 +381,9 @@
           name: '灵巧腕足 / 螯钳', short: '腕足', tag: '捕猎',
           unlockHint: '海洋动物进阶后解锁',
           desc: '既能精准撬开贝壳与捕鱼，又能搬石头修筑海底石穴。',
-          baseCost: { protein: 410, atp: 370, biomass: 330 }, scale: 1.28,
-          rates: { protein: 3.5, biomass: 3.2 }, lootPct: 0.30,
-          effectDesc: '蛋白 +3.5/秒 · 生物质 +3.2/秒 · 捕猎掉落 +30%/级',
+          baseCost: { protein: 185, atp: 150 }, scale: 1.32,
+          rates: { protein: 1.3, biomass: 1.2 }, caps: { protein: 105, biomass: 110 }, lootPct: 0.15,
+          effectDesc: '蛋白 +1.3/秒 · 生物质 +1.2/秒 · 蛋白/生物质上限 +105/+110 · 掉落 +15%',
           unlocked: (s) => getActiveStructureTier(s).realm === 'animal_sea'
         },
         {
@@ -383,9 +391,9 @@
           name: '变色发光 / 感知网', short: '感知网', tag: '智识防卫',
           unlockHint: '海洋动物进阶后解锁',
           desc: '靠发光、声呐与皮肤变色交流预警，自动索敌反击并催生海洋智慧。',
-          baseCost: { dna: 520, atp: 460, biomass: 400 }, scale: 1.30,
-          rates: { dna: 3.6 }, caps: { dna: 240 }, genePts: 2, defenseLv: 1, globalPct: 0.15,
-          effectDesc: 'DNA +3.6/秒 · DNA 上限 +240 · 基因点 +2 · 自动反击 +1 · 总产出 +15%',
+          baseCost: { dna: 195, atp: 320, biomass: 270 }, scale: 1.35,
+          rates: { dna: 1.3 }, caps: { dna: 125 }, genePts: 2, defenseLv: 1, globalPct: 0.05,
+          effectDesc: 'DNA +1.3/秒 · DNA 上限 +125 · 基因点 +2 · 自动反击 +1 · 总产出 +5%',
           unlocked: (s) => getActiveStructureTier(s).realm === 'animal_sea'
         },
 
@@ -395,9 +403,9 @@
           name: '维管输导束', short: '维管束', tag: '输导',
           unlockHint: '植物进阶后解锁',
           desc: '纵贯根茎叶的高速输水与养分管道，撑起庞大的植物躯体。',
-          baseCost: { dna: 340, protein: 310, biomass: 260 }, scale: 1.26,
-          rates: { atp: 4.6, protein: 3.2 }, capAllPct: 0.12,
-          effectDesc: 'ATP +4.6/秒 · 蛋白 +3.2/秒 · 全上限 +12%',
+          baseCost: { dna: 180, protein: 185, atp: 145 }, scale: 1.32,
+          rates: { atp: 2.1, protein: 1.6 }, capAllPct: 0.04, caps: { atp: 90, protein: 90 },
+          effectDesc: 'ATP +2.1/秒 · 蛋白 +1.6/秒 · 全上限 +4% · ATP/蛋白上限 +90',
           unlocked: (s) => getActiveStructureTier(s).realm === 'plant_adv'
         },
         {
@@ -405,9 +413,9 @@
           name: '冠层枝叶', short: '冠层', tag: '光合',
           unlockHint: '植物进阶后解锁',
           desc: '高高舒展的枝叶冠层抢占整片阳光，持续堆积茂密枝叶。',
-          baseCost: { dna: 380, atp: 340, biomass: 290 }, scale: 1.27,
-          rates: { rna: 4.8, biomass: 3.4 }, clickPct: 0.28,
-          effectDesc: 'RNA +4.8/秒 · 生物质 +3.4/秒 · 点击 +28%',
+          baseCost: { dna: 215, atp: 225, biomass: 140 }, scale: 1.33,
+          rates: { rna: 2.3, biomass: 1.65 }, caps: { biomass: 110 }, clickPct: 0.18,
+          effectDesc: 'RNA +2.3/秒 · 生物质 +1.65/秒 · 生物质上限 +110 · 点击 +18%',
           unlocked: (s) => getActiveStructureTier(s).realm === 'plant_adv'
         },
         {
@@ -415,9 +423,9 @@
           name: '树皮硬甲 / 防虫毒腺', short: '护甲', tag: '防啃抗虫',
           unlockHint: '植物进阶后解锁',
           desc: '厚实木质树皮配防虫树脂，自动驱赶啃叶虫群并协助吸收肥力。',
-          baseCost: { protein: 410, atp: 370, biomass: 330 }, scale: 1.28,
-          defenseLv: 1, lootPct: 0.30,
-          effectDesc: '自动防啃/捕虫 +1 · 奖励 +30%/级',
+          baseCost: { protein: 270, atp: 270, biomass: 220 }, scale: 1.34,
+          defenseLv: 1, lootPct: 0.15,
+          effectDesc: '自动防啃/捕虫 +1 · 奖励 +15%/级',
           unlocked: (s) => getActiveStructureTier(s).realm === 'plant_adv'
         },
         {
@@ -425,9 +433,9 @@
           name: '根际共生与电信号网', short: '电信号网', tag: '感知',
           unlockHint: '植物进阶后解锁',
           desc: '根系在地底彼此相连，以化学与动作电位传讯，孕育植物智慧。',
-          baseCost: { dna: 520, atp: 460, biomass: 400 }, scale: 1.30,
-          rates: { dna: 3.6 }, caps: { dna: 240 }, genePts: 2, globalPct: 0.15,
-          effectDesc: 'DNA +3.6/秒 · DNA 上限 +240 · 基因点 +2 · 总产出 +15%',
+          baseCost: { dna: 195, atp: 320, biomass: 270 }, scale: 1.35,
+          rates: { dna: 1.65 }, caps: { dna: 125 }, genePts: 2, globalPct: 0.06,
+          effectDesc: 'DNA +1.65/秒 · DNA 上限 +125 · 基因点 +2 · 总产出 +6%',
           unlocked: (s) => getActiveStructureTier(s).realm === 'plant_adv'
         },
 
@@ -437,9 +445,9 @@
           name: '强效木质素分解', short: '木质分解', tag: '分解',
           unlockHint: '真菌进阶后解锁',
           desc: '分泌罕见的木质素分解酶，连最硬的古树倒木也能彻底化成养分。',
-          baseCost: { dna: 340, protein: 310, biomass: 260 }, scale: 1.26,
-          rates: { rna: 4.8, protein: 3.6, atp: 4.2 }, decompLootPct: 0.35,
-          effectDesc: 'RNA +4.8 · 蛋白 +3.6 · ATP +4.2/秒 · 枯木分解 +35%/级',
+          baseCost: { dna: 180, protein: 185 }, scale: 1.32,
+          rates: { rna: 2.0, protein: 1.4, atp: 1.7 }, caps: { atp: 115 }, decompLootPct: 0.18,
+          effectDesc: 'RNA +2.0 · 蛋白 +1.4 · ATP +1.7/秒 · ATP 上限 +115 · 枯木分解 +18%/级',
           unlocked: (s) => getActiveStructureTier(s).realm === 'fungi_adv'
         },
         {
@@ -447,9 +455,9 @@
           name: '子实体群', short: '子实体', tag: '体型',
           unlockHint: '真菌进阶后解锁',
           desc: '雨后成片涌出的巨型菌盖与子实体群，快速扩充菌体储量。',
-          baseCost: { dna: 380, atp: 340, biomass: 290 }, scale: 1.27,
-          rates: { biomass: 3.4 }, caps: { biomass: 260, protein: 260 },
-          effectDesc: '生物质 +3.4/秒 · 生物质与蛋白上限 +260',
+          baseCost: { dna: 185, protein: 195, atp: 160 }, scale: 1.33,
+          rates: { biomass: 1.45 }, caps: { biomass: 110, protein: 105 },
+          effectDesc: '生物质 +1.45/秒 · 生物质上限 +110 · 蛋白上限 +105',
           unlocked: (s) => getActiveStructureTier(s).realm === 'fungi_adv'
         },
         {
@@ -457,9 +465,9 @@
           name: '化学护域', short: '化学护域', tag: '抗菌防卫',
           unlockHint: '真菌进阶后解锁',
           desc: '在整片领地布下精准抗菌化学屏障，自动压制竞争霉菌与食菌虫。',
-          baseCost: { protein: 410, atp: 370, biomass: 330 }, scale: 1.28,
-          defenseLv: 1, lootPct: 0.30,
-          effectDesc: '自动抗菌驱虫 +1 · 奖励 +30%/级',
+          baseCost: { protein: 270, atp: 270, biomass: 220 }, scale: 1.34,
+          defenseLv: 1, lootPct: 0.15,
+          effectDesc: '自动抗菌驱虫 +1 · 奖励 +15%/级',
           unlocked: (s) => getActiveStructureTier(s).realm === 'fungi_adv'
         },
         {
@@ -467,9 +475,9 @@
           name: '地下通信菌网', short: '地下菌网', tag: '菌网',
           unlockHint: '真菌进阶后解锁',
           desc: '连接整座森林的地下菌丝互联网，靠脉冲传递养分与林地信息。',
-          baseCost: { dna: 530, atp: 470, biomass: 410 }, scale: 1.30,
-          rates: { dna: 3.8 }, caps: { dna: 250 }, genePts: 2, globalPct: 0.15,
-          effectDesc: 'DNA +3.8/秒 · DNA 上限 +250 · 基因点 +2 · 总产出 +15%',
+          baseCost: { dna: 195, atp: 320, biomass: 270 }, scale: 1.35,
+          rates: { dna: 1.55 }, caps: { dna: 125 }, genePts: 2, globalPct: 0.06,
+          effectDesc: 'DNA +1.55/秒 · DNA 上限 +125 · 基因点 +2 · 总产出 +6%',
           unlocked: (s) => getActiveStructureTier(s).realm === 'fungi_adv'
         }
       ];
@@ -514,8 +522,11 @@
       // 针对细分物种路线微调极少数 Tier 3 结构展示名（如捕蝇草「捕虫夹阵」、仙人掌「厚皮储水茎」、地衣「共生叶状体」）
       function getStructureDisplay(def, evo = null, opts = null) {
         if (!def) return { name: '', short: '', tag: '', desc: '', effectDesc: '' };
+        const effDesc = (def.id === 'organelle' && def.rates && def.rates.rna && pEvoRapidMult() > 1)
+          ? `RNA +${(def.rates.rna * pEvoRapidMult()).toFixed(2).replace(/\.00$/, '').replace(/(\.\d)0$/, '$1')} / 秒`
+          : def.effectDesc;
         if (opts && opts.forceCell) {
-          return { name: def.name, short: def.short || def.name, tag: def.tag, desc: def.desc, effectDesc: def.effectDesc };
+          return { name: def.name, short: def.short || def.name, tag: def.tag, desc: def.desc, effectDesc: effDesc };
         }
         const s = state;
         const t = (s && s.techs) || {};
@@ -524,21 +535,21 @@
             return {
               name: '捕虫夹阵', short: '捕虫夹', tag: '捕虫',
               desc: '灵敏带齿的捕虫夹连成一片，既晒太阳又能随时合拢捕虫补肥。',
-              effectDesc: def.effectDesc
+              effectDesc: effDesc
             };
           }
           if (t.plant_succulent || (evo && evo.speciesId === 'cactoid')) {
             return {
               name: '厚皮储水茎', short: '储水茎', tag: '储水',
               desc: '肥厚多汁的绿色肉质茎，锁住每一滴雨水并持续光合生长。',
-              effectDesc: def.effectDesc
+              effectDesc: effDesc
             };
           }
           if (t.plant_kelp || (evo && evo.speciesId === 'laminarian')) {
             return {
               name: '巨藻浮叶冠', short: '浮叶冠', tag: '光合',
               desc: '由气囊托到海面的绵长巨藻叶片，把整片海域的阳光收入囊中。',
-              effectDesc: def.effectDesc
+              effectDesc: effDesc
             };
           }
         }
@@ -547,14 +558,14 @@
             return {
               name: '捕虫毒腺与诱捕', short: '捕虫腺', tag: '捕虫防啃',
               desc: '散发蜜香诱捕路过飞虫，并分泌酸液消化养分、驱赶害虫。',
-              effectDesc: def.effectDesc
+              effectDesc: effDesc
             };
           }
           if (t.plant_succulent || (evo && evo.speciesId === 'cactoid')) {
             return {
               name: '荒漠刺甲', short: '刺甲', tag: '防啃抗虫',
               desc: '浑身密布坚硬尖刺，自动挡住啃食害虫并保护宝贵水分。',
-              effectDesc: def.effectDesc
+              effectDesc: effDesc
             };
           }
         }
@@ -562,10 +573,10 @@
           return {
             name: '共生叶状体', short: '叶状体', tag: '共生',
             desc: '真菌与绿藻紧密交织的耐旱叶状体，贴着岩石也能稳稳扩张。',
-            effectDesc: def.effectDesc
+            effectDesc: effDesc
           };
         }
-        return { name: def.name, short: def.short || def.name, tag: def.tag, desc: def.desc, effectDesc: def.effectDesc };
+        return { name: def.name, short: def.short || def.name, tag: def.tag, desc: def.desc, effectDesc: effDesc };
       }
 
       /* =====================================================================
@@ -695,8 +706,8 @@
           id: 'eukaryote', kind: 'tech', route: 'cell', tier: 4, parent: 'innate_immunity',
           name: '真核细胞',
           prereqs: ['innate_immunity', 'motility'], cost: { rna: 230, dna: 95, protein: 68 },
-          desc: '内部结构升级，所有资源上限 +80%，开启「走哪条生命之路」大分岔（会引来氧气危机）。',
-          effects: { cap_all: 1.8 },
+          desc: '内部结构升级，所有资源上限 +30%，开启「走哪条生命之路」大分岔（会引来氧气危机）。',
+          effects: { cap_all: 1.3 },
           stage: 'eukaryote', formLabel: '真核大细胞', stageLabel: '真核细胞', cellTitle: '真核细胞',
           heroForm: 'cell', scene: 'map_ep3_proterozoic', ageMa: 2450,
           crisis: 'oxidation',
@@ -720,9 +731,9 @@
           name: '柔软薄皮',
           prereqs: ['lipid_vesicle'], cost: { dna: 15 },
           desc: '表皮薄，吸收海水养分更快。',
-          effects: { rate_rna: 1.22, rate_protein: 1.22 },
-          effectDesc: 'RNA 与蛋白质自动产出 +22%',
-          pros: '吸收快：RNA、蛋白质产出 +22%', cons: '皮薄：病毒照样偷',
+          effects: { rate_rna: 1.14, rate_protein: 1.14 },
+          effectDesc: 'RNA 与蛋白质自动产出 +14%',
+          pros: '吸收快：RNA、蛋白质产出 +14%', cons: '皮薄：病毒照样偷',
           labelMods: { protocell: '柔膜囊泡' }
         },
         {
@@ -730,9 +741,9 @@
           name: '坚硬外壳',
           prereqs: ['lipid_vesicle'], cost: { dna: 15 },
           desc: '体表长出硬壳骨刺，耐撞防毒。',
-          effects: { cap_all: 1.3, drain: 0.5 },
-          effectDesc: '全资源上限 +30%，病毒偷取减半',
-          pros: '能装：上限 +30%，病毒偷得少', cons: '壳厚：产出没有加成',
+          effects: { cap_all: 1.15, drain: 0.5 },
+          effectDesc: '全资源上限 +15%，病毒偷取减半',
+          pros: '能装：上限 +15%，病毒偷得少', cons: '壳厚：产出没有加成',
           labelMods: { protocell: '硅壳囊泡', prokaryote: '硅甲原核菌' }
         },
 
@@ -742,9 +753,9 @@
           name: '化能合成',
           prereqs: ['rna_translation'], cost: { dna: 45, protein: 20 },
           desc: '靠海底热泉里的化学物质过活，没阳光也不受影响。',
-          effects: { rate_atp: 1.25, rate_rna: 1.25, snow_immune: true },
-          effectDesc: '不怕冰封减产，ATP 与 RNA +25%',
-          pros: '靠热泉：不怕冰封，ATP、RNA +25%', cons: '守着热泉：点击没有加成',
+          effects: { rate_atp: 1.1, rate_rna: 1.1, snow_immune: true },
+          effectDesc: '不怕冰封减产，ATP 与 RNA +10%',
+          pros: '靠热泉：不怕冰封，ATP、RNA +10%', cons: '守着热泉：点击没有加成',
           labelMods: { eukaryote: '化能真核细胞' }
         },
         {
@@ -752,9 +763,9 @@
           name: '异养吞食',
           prereqs: ['rna_translation'], cost: { dna: 45, protein: 20 },
           desc: '吃海里现成的有机物，主动出击，抢资源快。',
-          effects: { loot: 2, click: 1.45 },
-          effectDesc: '抓营养泡和杀病毒奖励翻倍，点击 +45%',
-          pros: '会抢食：拾取奖励翻倍，点击 +45%', cons: '靠吃别人：冰封时照样减产',
+          effects: { loot: 1.3, click: 1.25 },
+          effectDesc: '抓营养泡和杀病毒奖励 +30%，点击 +25%',
+          pros: '会抢食：拾取奖励 +30%，点击 +25%', cons: '靠吃别人：冰封时照样减产',
           labelMods: { eukaryote: '捕食真核细胞' }
         },
 
@@ -764,9 +775,9 @@
           name: '动物 · 吞噬作用',
           prereqs: ['eukaryote'], cost: { dna: 120, protein: 80 },
           desc: '把别的细胞整个吞下去。以后会动、会捕食。',
-          effects: { click: 1.25, loot: 1.25, rate_rna: 0.92 },
-          effectDesc: '点击 +25%，营养泡和病毒奖励 +25%；RNA 产出 -8%',
-          pros: '会动会抓：点击、拾取 +25%', cons: '得一直找吃的：RNA 产出 -8%',
+          effects: { click: 1.2, loot: 1.2, rate_rna: 0.94 },
+          effectDesc: '点击 +20%，营养泡和病毒奖励 +20%；RNA 产出 -6%',
+          pros: '会动会抓：点击、拾取 +20%', cons: '得一直找吃的：RNA 产出 -6%',
           labelMods: { eukaryote: '吞噬真核细胞' }, ageMa: 1800
         },
         {
@@ -774,9 +785,9 @@
           name: '植物 · 叶绿体',
           prereqs: ['eukaryote'], cost: { dna: 120, protein: 80 },
           desc: '把蓝藻收进细胞里当叶绿体，晒太阳就有能量，但不会动。',
-          effects: { rate_atp: 1.2, rate_rna: 1.12, click: 0.8 },
-          effectDesc: 'ATP +20%、RNA +12%；点击采集 -20%',
-          pros: '晒太阳就有能量：ATP +20%、RNA +12%', cons: '不会动：点击采集 -20%',
+          effects: { rate_atp: 1.14, rate_rna: 1.08, click: 0.85 },
+          effectDesc: 'ATP +14%、RNA +8%；点击采集 -15%',
+          pros: '晒太阳就有能量：ATP +14%、RNA +8%', cons: '不会动：点击采集 -15%',
           labelMods: { eukaryote: '带叶绿体的细胞' }, ageMa: 1800
         },
         {
@@ -784,9 +795,9 @@
           name: '真菌 · 几丁质',
           prereqs: ['eukaryote'], cost: { dna: 120, protein: 80 },
           desc: '长出几丁质细胞壁，什么都能分解，以后用菌丝连成网。',
-          effects: { cap_all: 1.15, loot: 1.5, rate_atp: 0.9 },
-          effectDesc: '资源上限 +15%，病毒和营养泡奖励 +50%；ATP -10%',
-          pros: '分解万物：上限 +15%，拾取 +50%', cons: '不能晒太阳：ATP -10%',
+          effects: { cap_all: 1.1, loot: 1.25, rate_atp: 0.92 },
+          effectDesc: '资源上限 +10%，病毒和营养泡奖励 +25%；ATP -8%',
+          pros: '分解万物：上限 +10%，拾取 +25%', cons: '不能晒太阳：ATP -8%',
           labelMods: { eukaryote: '几丁质细胞' }, ageMa: 1800
         },
 
@@ -808,7 +819,7 @@
           id: 'bp_mollusc', group: 'body_plan', prereqs: ['multicellular'], mix: 'dp', flags: ['neural'],
           name: '软体动物', short: '软体',
           desc: '身子软软的，背上长一层壳，在海底慢慢爬。以后能长成章鱼、乌贼。',
-          effects: { cap_all: 1.15, drain: 0.7, click: 0.9 }, pro: '有壳护身', con: '爬得慢',
+          effects: { cap_all: 1.08, drain: 0.75, click: 0.92 }, pro: '有壳护身', con: '爬得慢',
           stage: 'mollusc', formLabel: '早期软体动物', stageLabel: '软体动物',
           heroForm: 'hero_mollusc', heroFallback: ['nautiloid', 'medusa'], scene: 'map_ep4_cambrian', ageMa: 530,
           heroDesc: '一只背着小壳的软体动物，正用肉足在海底慢慢爬。'
@@ -817,7 +828,7 @@
           id: 'bp_arthropod', group: 'body_plan', prereqs: ['multicellular'], mix: 'dp', flags: ['neural'],
           name: '节肢动物', short: '节肢',
           desc: '身上长出一节一节的硬甲和腿。以后能长成螃蟹、昆虫、蜘蛛。',
-          effects: { rate_protein: 1.25, scale: 0.94, rate_rna: 0.92 }, pro: '硬甲分节', con: '甲壳费料',
+          effects: { rate_protein: 1.14, scale: 0.97, rate_rna: 0.94 }, pro: '硬甲分节', con: '甲壳费料',
           stage: 'arthropod', formLabel: '早期节肢动物', stageLabel: '节肢动物',
           heroForm: 'hero_arthropod_sea', heroFallback: ['trilobite', 'pikaia'], scene: 'map_ep4_cambrian', ageMa: 530,
           heroDesc: '一身分节的硬甲，很多条小腿在海底飞快地划。'
@@ -826,7 +837,7 @@
           id: 'bp_chordate', group: 'body_plan', prereqs: ['multicellular'], mix: 'dp', flags: ['neural'],
           name: '脊索动物', short: '脊索',
           desc: '背上长出一根软软的脊索，游得又快又稳。以后能长成鱼、青蛙、恐龙和人。',
-          effects: { rate_biomass: 1.3, queue: 2, cap_all: 0.95 }, pro: '流线身体', con: '没有护甲',
+          effects: { rate_biomass: 1.16, queue: 2, cap_all: 0.96 }, pro: '流线身体', con: '没有护甲',
           stage: 'chordate', formLabel: '早期脊索动物', stageLabel: '脊索动物',
           heroForm: 'pikaia', scene: 'map_ep4_cambrian', ageMa: 530,
           heroDesc: '细长的身子里有一根脊索，左右一摆就游出去老远。'
@@ -837,7 +848,7 @@
           id: 'mol_shell', prereqs: ['bp_mollusc'], mix: 'pa',
           name: '浮力外壳', short: '浮力壳',
           desc: '壳里隔出一间间气室，能像潜水艇一样上浮下沉。',
-          effects: { rate_atp: 1.2 },
+          effects: { rate_atp: 1.12 },
           stage: 'nautiloid', formLabel: '长壳鹦鹉螺', stageLabel: '鹦鹉螺',
           heroForm: 'nautiloid', heroFallback: 'medusa', scene: 'map_ord_cephalopod_reef', ageMa: 485
         },
@@ -845,7 +856,7 @@
           id: 'mol_cephalopod', prereqs: ['mol_shell'], mix: 'pab',
           name: '头足类 · 甩掉外壳', short: '头足类',
           desc: '不再背着重壳，靠喷水飞快游动，腕足越来越灵活。',
-          effects: { click: 1.3, rate_biomass: 1.15 },
+          effects: { click: 1.2, rate_biomass: 1.1 },
           stage: 'cephalopod', formLabel: '早期头足类', stageLabel: '头足类',
           heroForm: 'hero_cephalopod', heroFallback: ['octigoran', 'medusa'], ageMa: 445,
           crisis: 'ord_ice'
@@ -854,14 +865,14 @@
           id: 'mol_brain', prereqs: ['mol_cephalopod'], mix: 'dab',
           name: '大脑与腕足', short: '大脑',
           desc: '大脑变大，每条腕足都长出自己的「小脑子」，能分头干活。',
-          effects: { rate_dna: 1.25, queue: 1 },
+          effects: { rate_dna: 1.14, queue: 1 },
           stage: 'cephalopod_brain', formLabel: '聪明的头足类', stageLabel: '会思考的腕足', ageMa: 410
         },
         {
           id: 'mol_skin', prereqs: ['mol_brain'], mix: 'dpb',
           name: '变色皮肤', short: '变色皮',
           desc: '皮肤里长出色素小囊，一眨眼就能变颜色，躲敌人、吓对手都用它。',
-          effects: { loot: 1.3, drain: 0.7 },
+          effects: { loot: 1.18, drain: 0.75 },
           stage: 'cephalopod_skin', formLabel: '变色头足类', stageLabel: '变色伪装',
           scene: 'map_ocean_den', ageMa: 372, crisis: 'anoxia'
         },
@@ -869,14 +880,14 @@
           id: 'leaf_octigoran', group: 'ceph_life', prereqs: ['mol_skin'], mix: 'dpab', isLeaf: true, species: 'octigoran',
           name: '独居 · 八腕巧手', short: '章鱼族',
           desc: '一个人住在石洞里，八条腕足各干各的活，手巧得惊人。',
-          effects: { queue: 1, click: 1.2, loot: 0.85 }, pro: '八腕巧手', con: '不爱合群',
+          effects: { queue: 1, click: 1.15, loot: 0.9 }, pro: '八腕巧手', con: '不爱合群',
           ageMa: 300, heroForm: 'octigoran', heroFallback: ['medusa']
         },
         {
           id: 'leaf_teuthid', group: 'ceph_life', prereqs: ['mol_skin'], mix: 'dpab', isLeaf: true, species: 'teuthid',
           name: '群居 · 发光交流', short: '乌贼族',
           desc: '成群结队地游，身上一闪一闪地发光，用光来说话。',
-          effects: { global: 1.08, rate_rna: 1.15, click: 0.85 }, pro: '发光交流', con: '身子太软',
+          effects: { global: 1.05, rate_rna: 1.1, click: 0.9 }, pro: '发光交流', con: '身子太软',
           ageMa: 300, heroForm: 'teuthid', heroFallback: ['octigoran', 'medusa']
         },
 
@@ -885,7 +896,7 @@
           id: 'arth_sea', group: 'arthro_way', prereqs: ['bp_arthropod'], mix: 'pa',
           name: '留在海里 · 甲壳类', short: '甲壳类',
           desc: '留在海里，把外壳长得更厚更硬。以后能长成螃蟹。',
-          effects: { cap_all: 1.2, drain: 0.6, click: 0.85 }, pro: '甲厚安全', con: '笨重',
+          effects: { cap_all: 1.1, drain: 0.7, click: 0.9 }, pro: '甲厚安全', con: '笨重',
           stage: 'crustacean', formLabel: '早期甲壳动物', stageLabel: '甲壳类',
           heroForm: 'hero_arthropod_sea', heroFallback: ['trilobite'], scene: 'map_ord_cephalopod_reef', ageMa: 485
         },
@@ -893,7 +904,7 @@
           id: 'arth_land', group: 'arthro_way', prereqs: ['bp_arthropod'], mix: 'pab',
           name: '登陆 · 气管呼吸', short: '登陆',
           desc: '身上长出细细的气管直接吸空气，爬上潮湿的岸边。以后能长成昆虫或蜘蛛。',
-          effects: { rate_biomass: 1.25, rate_atp: 1.1, cap_all: 0.9 }, pro: '陆上没对手', con: '怕晒干',
+          effects: { rate_biomass: 1.14, rate_atp: 1.08, cap_all: 0.94 }, pro: '陆上没对手', con: '怕晒干',
           stage: 'arthropod_land', formLabel: '登陆节肢动物', stageLabel: '节肢登陆',
           heroForm: 'hero_insect_early', heroFallback: ['trilobite'], habitat: 'land', scene: 'map_sil_tidal', ageMa: 430
         },
@@ -901,7 +912,7 @@
           id: 'crust_armor', prereqs: ['arth_sea'], mix: 'pb',
           name: '钙化硬壳', short: '钙壳',
           desc: '从海水里吸收钙，把甲壳长得像石头一样硬。',
-          effects: { rate_protein: 1.2 },
+          effects: { rate_protein: 1.12 },
           stage: 'crustacean_armor', formLabel: '硬壳甲壳动物', stageLabel: '钙化硬壳',
           ageMa: 445, crisis: 'ord_ice'
         },
@@ -909,7 +920,7 @@
           id: 'crust_tide', prereqs: ['crust_armor'], mix: 'dpb',
           name: '潮汐筑巢', short: '筑巢',
           desc: '学会在潮水边搬石头筑巢，涨潮躲进去，退潮出来找吃的。',
-          effects: { rate_dna: 1.2, cap_all: 1.1 },
+          effects: { rate_dna: 1.12, cap_all: 1.06 },
           stage: 'crustacean_den', formLabel: '筑巢甲壳动物', stageLabel: '潮汐筑巢',
           scene: 'map_sil_tidal', ageMa: 372, crisis: 'anoxia'
         },
@@ -917,21 +928,21 @@
           id: 'leaf_carcinid', prereqs: ['crust_tide'], mix: 'dpab', isLeaf: true, species: 'carcinid',
           name: '蟹族 · 大钳与石巢', short: '蟹族',
           desc: '身子缩成扁圆，两只大钳又能干活又能打架，住进了海边的石巢。',
-          effects: { cap_all: 1.1, loot: 1.15 },
+          effects: { cap_all: 1.06, loot: 1.12 },
           ageMa: 300, scene: 'map_ocean_den', heroForm: 'carcinid', heroFallback: ['trilobite']
         },
         {
           id: 'arth_insect', group: 'arthro_land', prereqs: ['arth_land'], mix: 'pab',
           name: '六条腿 · 昆虫', short: '昆虫',
           desc: '身体分成头、胸、腹三段，六条腿跑得飞快，生得也快。',
-          effects: { rate_biomass: 1.2, scale: 0.95, cap_all: 0.9 }, pro: '生得快', con: '个头小',
+          effects: { rate_biomass: 1.12, scale: 0.97, cap_all: 0.94 }, pro: '生得快', con: '个头小',
           stage: 'insect', formLabel: '早期昆虫', stageLabel: '昆虫', ageMa: 400
         },
         {
           id: 'arth_arachnid', group: 'arthro_land', prereqs: ['arth_land'], mix: 'pab',
           name: '八条腿 · 蛛形类', short: '蛛形类',
           desc: '八条长腿加一对毒牙，躲在暗处等猎物上门。',
-          effects: { loot: 1.5, click: 1.15, rate_biomass: 0.9 }, pro: '会伏击', con: '生得慢',
+          effects: { loot: 1.25, click: 1.12, rate_biomass: 0.92 }, pro: '会伏击', con: '生得慢',
           stage: 'arachnid', formLabel: '早期蛛形动物', stageLabel: '蛛形类',
           heroForm: 'hero_arachnid_early', heroFallback: ['mantis', 'trilobite'], ageMa: 400
         },
@@ -939,7 +950,7 @@
           id: 'insect_wings', prereqs: ['arth_insect'], mix: 'pa',
           name: '长出翅膀', short: '翅膀',
           desc: '背上长出两对薄翅，成了地球上第一批会飞的动物。',
-          effects: { rate_atp: 1.25, click: 1.15 },
+          effects: { rate_atp: 1.14, click: 1.12 },
           stage: 'insect_wing', formLabel: '有翅昆虫', stageLabel: '会飞的昆虫',
           heroFallback: ['mantis', 'trilobite'], scene: 'map_carb_swamp', ageMa: 320
         },
@@ -947,7 +958,7 @@
           id: 'insect_meta', prereqs: ['insect_wings'], mix: 'dab',
           name: '完全变态', short: '变态',
           desc: '小时候是虫子，长大变成另一副模样，大小不抢同一口饭。',
-          effects: { rate_biomass: 1.25 },
+          effects: { rate_biomass: 1.14 },
           stage: 'insect_meta', formLabel: '变态昆虫', stageLabel: '完全变态',
           scene: 'map_perm_basin', ageMa: 252, crisis: 'permian'
         },
@@ -955,21 +966,21 @@
           id: 'leaf_antid', group: 'insect_life', prereqs: ['insect_meta'], mix: 'dpab', isLeaf: true, species: 'antid',
           name: '群居 · 分工蚁巢', short: '蚁族',
           desc: '成千上万只住在一个巢里，有的挖洞、有的找吃的、有的看家。',
-          effects: { global: 1.1, scale: 0.92, click: 0.85 }, pro: '分工合作', con: '个个都一样',
+          effects: { global: 1.06, scale: 0.96, click: 0.9 }, pro: '分工合作', con: '个个都一样',
           ageMa: 120, scene: 'map_meso_forest', heroForm: 'antid', heroFallback: ['trilobite']
         },
         {
           id: 'leaf_mantis', group: 'insect_life', prereqs: ['insect_meta'], mix: 'dpab', isLeaf: true, species: 'mantis',
           name: '独居 · 镰刀猎手', short: '螳螂族',
           desc: '前腿长成两把镰刀，一个人埋伏，一下就抓住猎物。',
-          effects: { click: 1.3, loot: 1.3, global: 0.95 }, pro: '快刀猎手', con: '不爱合群',
+          effects: { click: 1.2, loot: 1.18, global: 0.96 }, pro: '快刀猎手', con: '不爱合群',
           ageMa: 120, scene: 'map_meso_forest', heroForm: 'mantis', heroFallback: ['trilobite']
         },
         {
           id: 'spider_silk', prereqs: ['arth_arachnid'], mix: 'pa',
           name: '吐丝', short: '吐丝',
           desc: '肚子末端能吐出又细又韧的丝，拿来包卵、拉绳、搭窝。',
-          effects: { cap_all: 1.15 },
+          effects: { cap_all: 1.08 },
           stage: 'arachnid_silk', formLabel: '吐丝蛛形动物', stageLabel: '吐丝',
           scene: 'map_carb_swamp', ageMa: 380
         },
@@ -977,7 +988,7 @@
           id: 'spider_web', prereqs: ['spider_silk'], mix: 'dab',
           name: '织网', short: '织网',
           desc: '把丝织成一张大网挂在路口，飞虫撞上来就跑不掉。',
-          effects: { loot: 1.3, rate_dna: 1.15 },
+          effects: { loot: 1.18, rate_dna: 1.1 },
           stage: 'arachnid_web', formLabel: '织网蜘蛛', stageLabel: '织网',
           scene: 'map_perm_basin', ageMa: 252, crisis: 'permian'
         },
@@ -985,7 +996,7 @@
           id: 'leaf_arachnid', prereqs: ['spider_web'], mix: 'dpab', isLeaf: true, species: 'arachnid',
           name: '蛛族 · 丝线巧手', short: '蛛族',
           desc: '用丝编绳、织网、搭桥，耐心和手艺都是一流。',
-          effects: { loot: 1.15, click: 1.1 },
+          effects: { loot: 1.12, click: 1.1 },
           ageMa: 180, scene: 'map_meso_forest', heroForm: 'arachnid', heroFallback: ['mantis', 'trilobite']
         },
 
@@ -994,7 +1005,7 @@
           id: 'jawed_fish', prereqs: ['bp_chordate'], mix: 'dp',
           name: '有颌鱼 · 长出下巴', short: '有颌鱼',
           desc: '长出能开合的下巴，什么都能咬得动，成了海里的大鱼。',
-          effects: { click: 1.2, rate_protein: 1.15 },
+          effects: { click: 1.15, rate_protein: 1.1 },
           stage: 'fish', formLabel: '早期有颌鱼', stageLabel: '有颌鱼',
           heroForm: 'hero_fish_jawed', heroFallback: ['tangfish', 'pikaia'], scene: 'map_ord_cephalopod_reef', ageMa: 443,
           crisis: 'ord_ice'
@@ -1003,7 +1014,7 @@
           id: 'lobe_fin', prereqs: ['jawed_fish'], mix: 'pab',
           name: '肉鳍鱼 · 鳍里长骨头', short: '肉鳍鱼',
           desc: '鱼鳍里长出一节节骨头，能撑着身子在浅水底爬。',
-          effects: { rate_biomass: 1.2, rate_dna: 1.15 },
+          effects: { rate_biomass: 1.12, rate_dna: 1.1 },
           stage: 'lobe_fish', formLabel: '肉鳍鱼', stageLabel: '肉鳍鱼',
           heroForm: 'tiktaalik', heroFallback: ['pikaia'], scene: 'map_ep5_devonian', ageMa: 400
         },
@@ -1011,7 +1022,7 @@
           id: 'tetrapod_land', prereqs: ['lobe_fin'], mix: 'dab',
           name: '登陆 · 提塔利克', short: '登陆',
           desc: '长出脖子和四条小短腿，第一次把头伸出水面呼吸空气。',
-          effects: { rate_atp: 1.2, cap_all: 1.1 },
+          effects: { rate_atp: 1.08, cap_all: 1.06 },
           stage: 'tetrapod', formLabel: '早期四足鱼', stageLabel: '四足鱼登陆', cellTitle: '四足鱼的身体细胞',
           heroForm: 'hero_tiktaalik', heroFallback: ['tiktaalik', 'pikaia'], ageMa: 370, crisis: 'anoxia',
           heroDesc: '长出了鱼鳍、外鳃和四条小短腿，离爬上陆地只有一步之遥。'
@@ -1020,7 +1031,7 @@
           id: 'tet_amphibian', group: 'tetrapod_egg', prereqs: ['tetrapod_land'], mix: 'pab',
           name: '水里产卵 · 两栖类', short: '两栖',
           desc: '小时候在水里，长大爬上岸，皮肤湿湿的也能呼吸。',
-          effects: { rate_rna: 1.2, rate_biomass: 1.15, cap_all: 0.9 }, pro: '水陆都能住', con: '离不开水边',
+          effects: { rate_rna: 1.12, rate_biomass: 1.1, cap_all: 0.94 }, pro: '水陆都能住', con: '离不开水边',
           stage: 'amphibian', formLabel: '早期两栖动物', stageLabel: '两栖类',
           heroForm: 'hero_amphibian', heroFallback: ['chlorosalamander', 'tiktaalik'], habitat: 'land', scene: 'map_carb_swamp', ageMa: 340
         },
@@ -1028,7 +1039,7 @@
           id: 'tet_amniote', group: 'tetrapod_egg', prereqs: ['tetrapod_land'], mix: 'dab',
           name: '带壳的蛋 · 羊膜卵', short: '羊膜卵',
           desc: '蛋外面包一层壳，在干地上也能孵出小宝宝，再也不用回水里。',
-          effects: { cap_all: 1.2, rate_atp: 1.1, rate_protein: 0.9 }, pro: '彻底离开水', con: '生蛋费料',
+          effects: { cap_all: 1.1, rate_atp: 1.06, rate_protein: 0.93 }, pro: '彻底离开水', con: '生蛋费料',
           stage: 'amniote', formLabel: '早期羊膜动物', stageLabel: '羊膜动物',
           heroForm: 'hero_reptile_early', heroFallback: ['gecko', 'tiktaalik'], habitat: 'land', scene: 'map_carb_swamp', ageMa: 312
         },
@@ -1036,14 +1047,14 @@
           id: 'amph_skin', prereqs: ['tet_amphibian'], mix: 'pa',
           name: '会呼吸的皮肤', short: '湿皮',
           desc: '湿润的皮肤直接吸氧气，躲在水边泥里也能过日子。',
-          effects: { rate_atp: 1.2 },
+          effects: { rate_atp: 1.08 },
           stage: 'amphibian_skin', formLabel: '湿皮两栖动物', stageLabel: '湿皮呼吸', ageMa: 300
         },
         {
           id: 'amph_algae', prereqs: ['amph_skin'], mix: 'dab',
           name: '皮里住进绿藻', short: '共生藻',
           desc: '让绿藻住进半透明的皮肤里，晒晒太阳就能分到吃的。',
-          effects: { rate_rna: 1.2, rate_biomass: 1.1 },
+          effects: { rate_rna: 1.12, rate_biomass: 1.08 },
           stage: 'amphibian_algae', formLabel: '绿皮两栖动物', stageLabel: '藻类共生',
           heroForm: 'chlorosalamander', heroFallback: ['tiktaalik'], ageMa: 252, crisis: 'permian'
         },
@@ -1051,14 +1062,14 @@
           id: 'leaf_chlorosalamander', prereqs: ['amph_algae'], mix: 'dpab', isLeaf: true, species: 'chlorosalamander',
           name: '绿螈族 · 晒太阳回血', short: '绿螈族',
           desc: '绿皮肤晒太阳就顶饿，断了尾巴还能再长出来。',
-          effects: { rate_atp: 1.1, cap_all: 1.1 },
+          effects: { rate_atp: 1.08, cap_all: 1.06 },
           ageMa: 150, scene: 'map_meso_forest'
         },
         {
           id: 'am_synapsid', group: 'amniote_line', prereqs: ['tet_amniote'], mix: 'dab',
           name: '合弓类 · 似哺乳爬行动物', short: '合弓类',
           desc: '牙齿分出门牙和大牙，身子开始保温，是哺乳动物的老祖宗。',
-          effects: { rate_atp: 1.2, click: 1.1, rate_biomass: 0.9 }, pro: '身子暖和', con: '吃得多',
+          effects: { rate_atp: 1.08, click: 1.08, rate_biomass: 0.93 }, pro: '身子暖和', con: '吃得多',
           stage: 'synapsid', formLabel: '合弓类', stageLabel: '合弓类',
           heroForm: 'hero_synapsid', heroFallback: ['gecko', 'lupine'], scene: 'map_perm_basin', ageMa: 300
         },
@@ -1066,7 +1077,7 @@
           id: 'am_sauropsid', group: 'amniote_line', prereqs: ['tet_amniote'], mix: 'dpb',
           name: '蜥形类 · 鳞片护身', short: '蜥形类',
           desc: '全身长满鳞片，不怕晒不怕干。以后能长成蜥蜴、乌龟、恐龙和鸟。',
-          effects: { cap_all: 1.15, drain: 0.7, rate_biomass: 1.1, rate_atp: 0.9 }, pro: '鳞片耐旱', con: '冷血怕冷',
+          effects: { cap_all: 1.08, drain: 0.75, rate_biomass: 1.08, rate_atp: 0.93 }, pro: '鳞片耐旱', con: '冷血怕冷',
           stage: 'sauropsid', formLabel: '蜥形类', stageLabel: '蜥形类',
           heroForm: 'hero_reptile_early', heroFallback: ['gecko'], scene: 'map_perm_basin', ageMa: 300
         },
@@ -1076,7 +1087,7 @@
           id: 'mammal', prereqs: ['am_synapsid'], mix: 'dpb',
           name: '哺乳动物 · 喂奶长毛', short: '哺乳',
           desc: '长出一身毛保暖，用奶水喂大孩子，躲在地洞里熬过大灭绝。',
-          effects: { global: 1.1, rate_dna: 1.15 },
+          effects: { global: 1.06, rate_dna: 1.1 },
           stage: 'mammal', formLabel: '早期哺乳动物', stageLabel: '哺乳动物',
           heroForm: 'hero_mammal_early', heroFallback: ['felid', 'lupine'], scene: 'map_meso_forest', ageMa: 250,
           crisis: 'permian'
@@ -1085,7 +1096,7 @@
           id: 'mam_primate', group: 'mammal_order', prereqs: ['mammal'], mix: 'dpab',
           name: '上树 · 灵长类', short: '灵长',
           desc: '爬上大树，手指会抓握，两只眼睛朝前看得准。',
-          effects: { rate_dna: 1.2, click: 1.1, rate_biomass: 0.9 }, pro: '手巧脑大', con: '长得慢',
+          effects: { rate_dna: 1.12, click: 1.08, rate_biomass: 0.93 }, pro: '手巧脑大', con: '长得慢',
           stage: 'primate', formLabel: '早期灵长类', stageLabel: '灵长类',
           heroForm: 'hero_primate', heroFallback: ['homo_sapiens'], scene: 'map_ceno_grassland', ageMa: 66, crisis: 'impact'
         },
@@ -1093,7 +1104,7 @@
           id: 'mam_carnivora', group: 'mammal_order', prereqs: ['mammal'], mix: 'dpab',
           name: '打猎 · 食肉类', short: '食肉',
           desc: '长出尖牙利爪和灵敏的鼻子，靠打猎过日子。',
-          effects: { click: 1.25, loot: 1.25, rate_rna: 0.9 }, pro: '尖牙利爪', con: '饿得快',
+          effects: { click: 1.18, loot: 1.18, rate_rna: 0.93 }, pro: '尖牙利爪', con: '饿得快',
           stage: 'carnivore', formLabel: '早期食肉兽', stageLabel: '食肉类',
           heroForm: 'lupine', heroFallback: ['felid'], scene: 'map_ceno_grassland', ageMa: 66, crisis: 'impact'
         },
@@ -1101,7 +1112,7 @@
           id: 'mam_cetacean', group: 'mammal_order', prereqs: ['mammal'], mix: 'dpab',
           name: '回到大海 · 鲸豚类', short: '回归海洋',
           desc: '走回海里，前腿变成鳍，后腿慢慢消失，成了海里最大的动物。',
-          effects: { cap_all: 1.2, rate_rna: 1.1, rate_protein: 0.9 }, pro: '大海很大', con: '上不了岸',
+          effects: { cap_all: 1.1, rate_rna: 1.08, rate_protein: 0.93 }, pro: '大海很大', con: '上不了岸',
           stage: 'cetacean', formLabel: '早期鲸', stageLabel: '鲸豚类',
           heroForm: 'cetacean', heroFallback: ['tangfish'], habitat: 'water', scene: 'map_ceno_coast', ageMa: 66, crisis: 'impact'
         },
@@ -1109,35 +1120,35 @@
           id: 'leaf_homo_sapiens', group: 'primate_line', prereqs: ['mam_primate'], mix: 'dpab', isLeaf: true, species: 'homo_sapiens',
           name: '走出草原 · 人类', short: '人类',
           desc: '站起来用两条腿走路，空出两只手做工具、生火。',
-          effects: { global: 1.08, click: 0.9 }, pro: '什么都会一点', con: '没有尖牙利爪',
+          effects: { global: 1.05, click: 0.92 }, pro: '什么都会一点', con: '没有尖牙利爪',
           ageMa: 0.3, heroForm: 'homo_sapiens'
         },
         {
           id: 'leaf_homo_borealis', group: 'primate_line', prereqs: ['mam_primate'], mix: 'dpab', isLeaf: true, species: 'homo_borealis',
           name: '留在冰原 · 冰原人', short: '冰原人',
           desc: '在冰川边上住下，长得又矮又壮，一点也不怕冷。',
-          effects: { cap_all: 1.15, snow_immune: true, rate_biomass: 0.9 }, pro: '不怕冷', con: '吃得多',
+          effects: { cap_all: 1.08, snow_immune: true, rate_biomass: 0.93 }, pro: '不怕冷', con: '吃得多',
           ageMa: 0.4, heroForm: 'homo_borealis', heroFallback: ['homo_sapiens']
         },
         {
           id: 'leaf_lupine', group: 'carnivora_line', prereqs: ['mam_carnivora'], mix: 'dpab', isLeaf: true, species: 'lupine',
           name: '成群打猎 · 狼族', short: '狼族',
           desc: '一家子一起打猎，嚎叫一声全队都知道该往哪跑。',
-          effects: { loot: 1.3, rate_rna: 0.95 }, pro: '群猎', con: '不爱种地',
+          effects: { loot: 1.18, rate_rna: 0.95 }, pro: '群猎', con: '不爱种地',
           ageMa: 1.0, heroForm: 'lupine'
         },
         {
           id: 'leaf_felid', group: 'carnivora_line', prereqs: ['mam_carnivora'], mix: 'dpab', isLeaf: true, species: 'felid',
           name: '夜里伏击 · 猫族', short: '猫族',
           desc: '眼睛在夜里也看得清，一个人悄悄靠近，一扑就中。',
-          effects: { click: 1.3, cap_all: 0.95 }, pro: '夜里眼尖', con: '不爱干重活',
+          effects: { click: 1.2, cap_all: 0.96 }, pro: '夜里眼尖', con: '不爱干重活',
           ageMa: 1.0, heroForm: 'felid'
         },
         {
           id: 'leaf_cetacean', prereqs: ['mam_cetacean'], mix: 'dpab', isLeaf: true, species: 'cetacean',
           name: '鲸豚族 · 远海歌者', short: '鲸豚族',
           desc: '脑子越来越大，用歌声隔着很远聊天，把大海当成家。',
-          effects: { rate_rna: 1.1, global: 1.05 },
+          effects: { rate_rna: 1.08, global: 1.04 },
           ageMa: 5, scene: 'map_ceno_coast'
         },
 
@@ -1146,7 +1157,7 @@
           id: 'sau_reptile', group: 'sauro_line', prereqs: ['am_sauropsid'], mix: 'dpb',
           name: '贴地生活 · 爬行类', short: '爬行',
           desc: '贴着地面过日子，省吃俭用，一顿能撑好多天。',
-          effects: { cap_all: 1.15, drain: 0.7, click: 0.9 }, pro: '省吃俭用', con: '动作慢',
+          effects: { cap_all: 1.08, drain: 0.75, click: 0.92 }, pro: '省吃俭用', con: '动作慢',
           stage: 'reptile', formLabel: '早期爬行动物', stageLabel: '爬行类',
           heroForm: 'gecko', heroFallback: ['tortoisan'], ageMa: 250, crisis: 'permian'
         },
@@ -1154,7 +1165,7 @@
           id: 'sau_dinosaur', group: 'sauro_line', prereqs: ['am_sauropsid'], mix: 'dab',
           name: '站起来跑 · 恐龙', short: '恐龙',
           desc: '腿长到身子正下方，站起来跑得飞快，成了陆地的霸主。',
-          effects: { global: 1.12, rate_biomass: 1.15, rate_atp: 0.9 }, pro: '陆地霸主', con: '个头大吃得多',
+          effects: { global: 1.07, rate_biomass: 1.1, rate_atp: 0.93 }, pro: '陆地霸主', con: '个头大吃得多',
           stage: 'dinosaur', formLabel: '早期恐龙', stageLabel: '恐龙',
           heroForm: 'hero_dinosaur', heroFallback: ['gecko'], scene: 'map_meso_forest', ageMa: 240, crisis: 'permian'
         },
@@ -1162,7 +1173,7 @@
           id: 'sau_pterosaur', group: 'sauro_line', prereqs: ['am_sauropsid'], mix: 'pab',
           name: '张开皮翼 · 翼龙', short: '翼龙',
           desc: '长长的手指撑起一张皮翼，第一批会飞的脊椎动物。（小行星撞击时会更难熬）',
-          effects: { rate_atp: 1.25, click: 1.15, cap_all: 0.9 }, pro: '会飞', con: '撞击时最难熬',
+          effects: { rate_atp: 1.1, click: 1.12, cap_all: 0.94 }, pro: '会飞', con: '撞击时最难熬',
           stage: 'pterosaur', formLabel: '早期翼龙', stageLabel: '翼龙',
           heroForm: 'hero_pterosaur_early', heroFallback: ['pterosaur'], scene: 'map_meso_forest', ageMa: 228, crisis: 'permian'
         },
@@ -1170,21 +1181,21 @@
           id: 'leaf_gecko', group: 'reptile_line', prereqs: ['sau_reptile'], mix: 'dpab', isLeaf: true, species: 'gecko',
           name: '爬墙变色 · 壁虎族', short: '壁虎族',
           desc: '脚掌能贴住峭壁，皮肤会变色，敌人很难找到。',
-          effects: { drain: 0.8, click: 1.15 }, pro: '变色躲藏', con: '怕冷',
+          effects: { drain: 0.8, click: 1.12 }, pro: '变色躲藏', con: '怕冷',
           ageMa: 40, scene: 'map_ceno_grassland', heroForm: 'gecko'
         },
         {
           id: 'leaf_tortoisan', group: 'reptile_line', prereqs: ['sau_reptile'], mix: 'dpab', isLeaf: true, species: 'tortoisan',
           name: '背上硬壳 · 陆龟族', short: '陆龟族',
           desc: '背着一座小房子过日子，慢是慢，但活得特别久。',
-          effects: { cap_all: 1.2, global: 0.95 }, pro: '活得久', con: '慢性子',
+          effects: { cap_all: 1.1, global: 0.96 }, pro: '活得久', con: '慢性子',
           ageMa: 40, scene: 'map_ceno_grassland', heroForm: 'tortoisan'
         },
         {
           id: 'bird', prereqs: ['sau_dinosaur'], mix: 'dpab',
           name: '羽毛与翅膀 · 鸟类', short: '鸟类',
           desc: '小个子恐龙长出羽毛和翅膀，躲过了小行星，成了今天的鸟。',
-          effects: { rate_atp: 1.2, click: 1.15 },
+          effects: { rate_atp: 1.12, click: 1.12 },
           stage: 'bird', formLabel: '早期鸟类', stageLabel: '鸟类',
           heroForm: 'corvid', heroFallback: ['pterosaur'], scene: 'map_ceno_grassland', ageMa: 66, crisis: 'impact'
         },
@@ -1192,14 +1203,14 @@
           id: 'leaf_corvid', prereqs: ['bird'], mix: 'dpab', isLeaf: true, species: 'corvid',
           name: '鸦族 · 巧嘴智禽', short: '鸦族',
           desc: '鸟里最聪明的一支，会用嘴编东西，还会藏余粮。',
-          effects: { rate_dna: 1.15, cap_all: 1.1 },
+          effects: { rate_dna: 1.1, cap_all: 1.06 },
           ageMa: 10, heroForm: 'corvid'
         },
         {
           id: 'ptero_glide', prereqs: ['sau_pterosaur'], mix: 'dpab',
           name: '中空骨与翼膜', short: '滑翔',
           desc: '骨头变空变轻，翼膜更大，能乘着海风滑翔一整天。',
-          effects: { rate_atp: 1.2, global: 1.05 },
+          effects: { rate_atp: 1.12, global: 1.04 },
           stage: 'pterosaur_glide', formLabel: '滑翔翼龙', stageLabel: '乘风滑翔',
           heroForm: 'pterosaur', scene: 'map_ceno_coast', ageMa: 66, crisis: 'impact'
         },
@@ -1207,7 +1218,7 @@
           id: 'leaf_pterosaur', prereqs: ['ptero_glide'], mix: 'dpab', isLeaf: true, species: 'pterosaur',
           name: '翼龙族 · 跨海滑翔', short: '翼龙族',
           desc: '撞击后活下来的最后一支翼龙，张开皮翼飞越海峡和高山。',
-          effects: { click: 1.15, rate_atp: 1.1 },
+          effects: { click: 1.12, rate_atp: 1.08 },
           ageMa: 20, scene: 'map_ceno_coast', heroForm: 'pterosaur'
         },
 
@@ -1227,7 +1238,7 @@
           id: 'plant_kelp', group: 'plant_way', prereqs: ['plant_multicell'], mix: 'pa', flags: ['neural'],
           name: '留在海里 · 巨藻', short: '巨藻',
           desc: '扎根在浅海石头上，叶子往上长，一直长到海面晒太阳。',
-          effects: { rate_rna: 1.2, rate_atp: 1.1, cap_all: 0.9 }, pro: '不缺水', con: '浪大站不稳',
+          effects: { rate_rna: 1.12, rate_atp: 1.08, cap_all: 0.94 }, pro: '不缺水', con: '浪大站不稳',
           stage: 'kelp', formLabel: '早期巨藻', stageLabel: '巨藻',
           heroForm: 'hero_alga', heroFallback: ['kelp'], habitat: 'water', sessile: true, scene: 'map_kelp_forest', ageMa: 480,
           heroDesc: '一丛巨藻扎根在海底石头上，叶片随着海浪轻轻摆动。'
@@ -1236,7 +1247,7 @@
           id: 'plant_moss', group: 'plant_way', prereqs: ['plant_multicell'], mix: 'pb', flags: ['neural'],
           name: '登陆 · 苔藓', short: '苔藓',
           desc: '长出不怕干的表皮，爬上潮湿的岩石，成了第一批陆地植物。',
-          effects: { rate_biomass: 1.25, cap_all: 1.1, rate_rna: 0.9 }, pro: '陆地没人抢', con: '怕干',
+          effects: { rate_biomass: 1.14, cap_all: 1.06, rate_rna: 0.93 }, pro: '陆地没人抢', con: '怕干',
           stage: 'land_plant', formLabel: '早期苔藓', stageLabel: '登陆苔藓', cellTitle: '苔藓的一个细胞',
           heroForm: 'hero_moss', heroFallback: ['moss'], habitat: 'land', sessile: true, scene: 'map_early_land', ageMa: 470,
           heroDesc: '一小片绿苔趴在岸边石头上，靠阳光和雨水慢慢长大。'
@@ -1245,35 +1256,35 @@
           id: 'kelp_float', prereqs: ['plant_kelp'], mix: 'pa',
           name: '气囊浮叶', short: '气囊',
           desc: '叶子根部鼓起小气囊，把叶片托到有阳光的水面。',
-          effects: { cap_all: 1.15 },
+          effects: { cap_all: 1.08 },
           stage: 'kelp_float', formLabel: '浮叶巨藻', stageLabel: '气囊浮叶', ageMa: 445, crisis: 'ord_ice'
         },
         {
           id: 'kelp_forest', prereqs: ['kelp_float'], mix: 'pab',
           name: '海底森林', short: '海底林',
           desc: '一株挨一株连成整片海底森林，小鱼小虾都来这里安家。',
-          effects: { rate_biomass: 1.25, rate_atp: 1.1 },
+          effects: { rate_biomass: 1.14, rate_atp: 1.08 },
           stage: 'kelp_forest', formLabel: '巨藻林', stageLabel: '海底森林', ageMa: 372, crisis: 'anoxia'
         },
         {
           id: 'kelp_sense', prereqs: ['kelp_forest'], mix: 'dab',
           name: '潮汐感知', short: '感知',
           desc: '整片巨藻林能一起感觉到潮水和阳光的变化，提前做好准备。',
-          effects: { rate_dna: 1.2, global: 1.05 },
+          effects: { rate_dna: 1.12, global: 1.04 },
           stage: 'kelp_sense', formLabel: '会感知的巨藻林', stageLabel: '潮汐感知', ageMa: 330
         },
         {
           id: 'leaf_laminarian', prereqs: ['kelp_sense'], mix: 'dpab', isLeaf: true, species: 'laminarian',
           name: '巨藻族 · 海底森林', short: '巨藻族',
           desc: '整片海带林像一个大家庭，随潮水一起摇，一起「想事情」。',
-          effects: { cap_all: 1.1, rate_rna: 1.1 },
+          effects: { cap_all: 1.06, rate_rna: 1.08 },
           ageMa: 300, heroForm: 'laminarian', heroFallback: ['hero_alga', 'kelp']
         },
         {
           id: 'plant_vascular', prereqs: ['plant_moss'], mix: 'pab',
           name: '维管植物 · 长出茎', short: '维管',
           desc: '身体里长出运水的细管，能把水从根送到顶，越长越高。',
-          effects: { rate_biomass: 1.2, rate_rna: 1.15 },
+          effects: { rate_biomass: 1.12, rate_rna: 1.1 },
           stage: 'vascular', formLabel: '早期蕨类', stageLabel: '维管植物',
           heroForm: 'hero_fern', heroFallback: ['fern'], scene: 'map_sil_tidal', ageMa: 400
         },
@@ -1281,7 +1292,7 @@
           id: 'plant_tree', group: 'plant_form', prereqs: ['plant_vascular'], mix: 'dab',
           name: '长成大树', short: '大树',
           desc: '茎变成又粗又硬的树干，长得比谁都高，抢到最多的阳光。',
-          effects: { cap_all: 1.25, scale: 1.05 }, pro: '又高又大', con: '长得慢',
+          effects: { cap_all: 1.12, scale: 1.04 }, pro: '又高又大', con: '长得慢',
           stage: 'tree', formLabel: '早期大树', stageLabel: '树木',
           heroForm: 'hero_tree_early', heroFallback: ['tree'], scene: 'map_carb_swamp', ageMa: 360
         },
@@ -1289,7 +1300,7 @@
           id: 'plant_succulent', group: 'plant_form', prereqs: ['plant_vascular'], mix: 'dpb',
           name: '肉质储水 · 多肉', short: '多肉',
           desc: '叶子和茎变得又厚又多汁，把水存起来，去最干的地方过日子。',
-          effects: { cap_all: 1.1, drain: 0.6, rate_biomass: 0.9 }, pro: '不怕旱', con: '长得慢',
+          effects: { cap_all: 1.06, drain: 0.7, rate_biomass: 0.93 }, pro: '不怕旱', con: '长得慢',
           stage: 'succulent', formLabel: '早期多肉植物', stageLabel: '多肉植物',
           heroForm: 'cactus', scene: 'map_perm_basin', ageMa: 270
         },
@@ -1297,7 +1308,7 @@
           id: 'plant_carnivorous', group: 'plant_form', prereqs: ['plant_vascular'], mix: 'pab',
           name: '会抓虫 · 食虫植物', short: '食虫',
           desc: '叶子变成小陷阱，在贫瘠的泥地里靠抓虫子补充养料。',
-          effects: { click: 1.3, loot: 1.3, cap_all: 0.9 }, pro: '会抓虫', con: '只能在湿地',
+          effects: { click: 1.2, loot: 1.18, cap_all: 0.94 }, pro: '会抓虫', con: '只能在湿地',
           stage: 'carnivorous_plant', formLabel: '早期食虫植物', stageLabel: '食虫植物',
           heroForm: 'flytrap', scene: 'map_meso_forest', ageMa: 90
         },
@@ -1305,56 +1316,56 @@
           id: 'tree_roots', prereqs: ['plant_tree'], mix: 'dpb',
           name: '根系连网', short: '根网',
           desc: '地下的根和根连在一起，互相分水、分养料、传消息。',
-          effects: { global: 1.08, rate_dna: 1.15 },
+          effects: { global: 1.05, rate_dna: 1.1 },
           stage: 'tree_roots', formLabel: '连根大树', stageLabel: '根系连网', ageMa: 300
         },
         {
           id: 'tree_heart', prereqs: ['tree_roots'], mix: 'dab',
           name: '坚硬心材', short: '心材',
           desc: '树干中心变得又硬又耐烂，大火和干旱都烧不死。',
-          effects: { cap_all: 1.15 },
+          effects: { cap_all: 1.08 },
           stage: 'tree_heart', formLabel: '硬木大树', stageLabel: '坚硬心材', ageMa: 252, crisis: 'permian'
         },
         {
           id: 'leaf_arborean', prereqs: ['tree_heart'], mix: 'dpab', isLeaf: true, species: 'arborean',
           name: '巨木族 · 千年古木', short: '巨木族',
           desc: '一片根连根的大树林，长老能活上千年，记得很多事。',
-          effects: { cap_all: 1.1, rate_dna: 1.1 },
+          effects: { cap_all: 1.06, rate_dna: 1.08 },
           ageMa: 150, scene: 'map_meso_forest', heroForm: 'arborean', heroFallback: ['hero_tree_early', 'tree']
         },
         {
           id: 'succ_store', prereqs: ['plant_succulent'], mix: 'pab',
           name: '厚皮储水', short: '储水',
           desc: '外皮长出蜡层，一滴水也舍不得漏，熬过最热最干的年代。',
-          effects: { cap_all: 1.15 },
+          effects: { cap_all: 1.08 },
           stage: 'succ_store', formLabel: '储水植物', stageLabel: '厚皮储水', ageMa: 252, crisis: 'permian'
         },
         {
           id: 'succ_spines', prereqs: ['succ_store'], mix: 'dab',
           name: '叶子变刺', short: '尖刺',
           desc: '叶子缩成一根根尖刺，又省水又能防着被啃。',
-          effects: { drain: 0.7, loot: 1.2 },
+          effects: { drain: 0.75, loot: 1.15 },
           stage: 'succ_spines', formLabel: '带刺植物', stageLabel: '叶子变刺', ageMa: 120
         },
         {
           id: 'leaf_cactoid', prereqs: ['succ_spines'], mix: 'dpab', isLeaf: true, species: 'cactoid',
           name: '仙人掌族 · 荒漠储水', short: '仙人掌族',
           desc: '在最干的荒漠里扎下根，一场雨能撑好几个月。',
-          effects: { drain: 0.8, cap_all: 1.1 },
+          effects: { drain: 0.82, cap_all: 1.06 },
           ageMa: 30, scene: 'map_perm_basin', heroForm: 'cactoid', heroFallback: ['cactus']
         },
         {
           id: 'carn_trap', prereqs: ['plant_carnivorous'], mix: 'pab',
           name: '夹子叶', short: '夹子叶',
           desc: '叶子长成两片带齿的夹子，虫子一碰就合上。',
-          effects: { click: 1.2 },
+          effects: { click: 1.15 },
           stage: 'carn_trap', formLabel: '夹子叶植物', stageLabel: '夹子叶', ageMa: 80
         },
         {
           id: 'carn_signal', prereqs: ['carn_trap'], mix: 'dab',
           name: '电信号', short: '电信号',
           desc: '叶子里传出像神经一样的电信号，反应快得像动物。',
-          effects: { rate_dna: 1.2 },
+          effects: { rate_dna: 1.12 },
           stage: 'carn_signal', formLabel: '会放电的食虫植物', stageLabel: '电信号',
           scene: 'map_ceno_grassland', ageMa: 66, crisis: 'impact'
         },
@@ -1362,7 +1373,7 @@
           id: 'leaf_dionaean', prereqs: ['carn_signal'], mix: 'dpab', isLeaf: true, species: 'dionaean',
           name: '捕蝇草族 · 电闪捕手', short: '捕蝇草族',
           desc: '反应最快的植物，靠电信号指挥叶子，抓虫当肥料。',
-          effects: { click: 1.15, loot: 1.15 },
+          effects: { click: 1.12, loot: 1.12 },
           ageMa: 30, heroForm: 'dionaean', heroFallback: ['flytrap']
         },
 
@@ -1382,7 +1393,7 @@
           id: 'fungi_lichen', group: 'fungi_way', prereqs: ['fungi_hyphae'], mix: 'pa', flags: ['neural'],
           name: '和藻类搭伙 · 地衣', short: '地衣',
           desc: '把绿藻包进菌丝里，一个出房子一个出饭，光秃秃的石头上也能活。',
-          effects: { rate_atp: 1.2, cap_all: 1.1, snow_immune: true, rate_biomass: 0.85 }, pro: '什么苦都能吃', con: '长得极慢',
+          effects: { rate_atp: 1.12, cap_all: 1.06, snow_immune: true, rate_biomass: 0.9 }, pro: '什么苦都能吃', con: '长得极慢',
           stage: 'lichen', formLabel: '早期地衣', stageLabel: '地衣',
           heroForm: 'hero_lichen', heroFallback: ['lichen'], habitat: 'land', sessile: true, scene: 'map_early_land', ageMa: 480,
           heroDesc: '一片斑斑点点的地衣贴在石头上，绿藻和菌丝挤在一起过日子。'
@@ -1391,7 +1402,7 @@
           id: 'fungi_land', group: 'fungi_way', prereqs: ['fungi_hyphae'], mix: 'pb', flags: ['neural'],
           name: '登陆 · 腐生', short: '腐生',
           desc: '跟着早期植物一起上岸，分解枯死的东西过活。',
-          effects: { loot: 1.3, rate_biomass: 1.2, rate_atp: 0.9 }, pro: '到处有吃的', con: '得等别人先死',
+          effects: { loot: 1.18, rate_biomass: 1.12, rate_atp: 0.93 }, pro: '到处有吃的', con: '得等别人先死',
           stage: 'land_fungi', formLabel: '早期真菌', stageLabel: '登陆真菌', cellTitle: '真菌的一个细胞',
           heroForm: 'hero_mycelium', heroFallback: ['mycelium'], habitat: 'land', sessile: true, scene: 'map_early_land', ageMa: 460,
           heroDesc: '菌丝在湿泥和枯藻里织成一张网，悄悄把它们分解掉。'
@@ -1400,35 +1411,35 @@
           id: 'lichen_rock', prereqs: ['fungi_lichen'], mix: 'pa',
           name: '溶石成土', short: '溶石',
           desc: '分泌酸水把石头一点点化开，变成第一层薄薄的土。',
-          effects: { rate_protein: 1.25 },
+          effects: { rate_protein: 1.14 },
           stage: 'lichen_rock', formLabel: '溶石地衣', stageLabel: '溶石成土', ageMa: 420
         },
         {
           id: 'lichen_extreme', prereqs: ['lichen_rock'], mix: 'pab',
           name: '极限求生', short: '极限',
           desc: '冻上几年、晒干几年，下一场雨又活过来。',
-          effects: { cap_all: 1.2 },
+          effects: { cap_all: 1.1 },
           stage: 'lichen_extreme', formLabel: '耐苦地衣', stageLabel: '极限求生', ageMa: 252, crisis: 'permian'
         },
         {
           id: 'lichen_spread', prereqs: ['lichen_extreme'], mix: 'dab',
           name: '粉芽繁殖', short: '粉芽',
           desc: '身上掉下一粒粒带着藻的小粉团，风一吹就去别处安家。',
-          effects: { global: 1.08 },
+          effects: { global: 1.05 },
           stage: 'lichen_spread', formLabel: '满山地衣', stageLabel: '粉芽繁殖', ageMa: 120
         },
         {
           id: 'leaf_lichenoid', prereqs: ['lichen_spread'], mix: 'dpab', isLeaf: true, species: 'lichenoid',
           name: '地衣族 · 石上先锋', short: '地衣族',
           desc: '冰原、荒漠、高山顶上都有它们，是最能吃苦的一族。',
-          effects: { cap_all: 1.1, rate_protein: 1.1 },
+          effects: { cap_all: 1.06, rate_protein: 1.08 },
           ageMa: 40, scene: 'map_early_land', heroForm: 'lichenoid', heroFallback: ['hero_lichen', 'lichen']
         },
         {
           id: 'fungi_prototaxites', prereqs: ['fungi_land'], mix: 'pab',
           name: '原杉藻巨柱', short: '巨柱',
           desc: '长成好几米高的大柱子，是当时陆地上最高的生物。',
-          effects: { cap_all: 1.15, rate_biomass: 1.1 },
+          effects: { cap_all: 1.08, rate_biomass: 1.08 },
           stage: 'prototaxites', formLabel: '原杉藻', stageLabel: '原杉藻巨柱',
           heroForm: 'hero_mushroom', heroFallback: ['mushroom'], ageMa: 420
         },
@@ -1436,7 +1447,7 @@
           id: 'fungi_woodrot', prereqs: ['fungi_prototaxites'], mix: 'dab',
           name: '分解木头', short: '腐木',
           desc: '学会分解又硬又难啃的木头，满地倒下的大树都成了吃的。',
-          effects: { loot: 1.3, rate_rna: 1.15 },
+          effects: { loot: 1.18, rate_rna: 1.1 },
           stage: 'woodrot', formLabel: '腐木真菌', stageLabel: '分解木头',
           heroForm: 'hero_mycelium', heroFallback: ['mycelium'], scene: 'map_fungal_underworld', ageMa: 300
         },
@@ -1444,7 +1455,7 @@
           id: 'fungi_net', group: 'fungi_form', prereqs: ['fungi_woodrot'], mix: 'dpb',
           name: '地下大网', short: '菌网',
           desc: '菌丝在地下连成好几里的大网，还跟树根搭伙交换养料。',
-          effects: { cap_all: 1.2, global: 1.05, click: 0.85 }, pro: '全身相连', con: '见不得光',
+          effects: { cap_all: 1.1, global: 1.04, click: 0.9 }, pro: '全身相连', con: '见不得光',
           stage: 'fungi_net', formLabel: '地下菌网', stageLabel: '地下菌网',
           heroForm: 'hero_mycelium', heroFallback: ['mycelium'], ageMa: 250
         },
@@ -1452,7 +1463,7 @@
           id: 'fungi_cap', group: 'fungi_form', prereqs: ['fungi_woodrot'], mix: 'pab',
           name: '冒出伞盖', short: '伞菌',
           desc: '在地面上撑起一把把伞，把孢子撒向四面八方。',
-          effects: { rate_biomass: 1.25, loot: 1.2, cap_all: 0.9 }, pro: '扩张快', con: '伞盖不耐久',
+          effects: { rate_biomass: 1.14, loot: 1.15, cap_all: 0.94 }, pro: '扩张快', con: '伞盖不耐久',
           stage: 'mushroom', formLabel: '伞菌', stageLabel: '伞菌',
           heroForm: 'hero_mushroom', heroFallback: ['mushroom'], ageMa: 250
         },
@@ -1460,7 +1471,7 @@
           id: 'net_dark', prereqs: ['fungi_net'], mix: 'dab',
           name: '撞击后的黑暗', short: '黑暗',
           desc: '小行星把天遮黑，植物大批死去，地下菌网吃得饱饱的。',
-          effects: { rate_biomass: 1.15 },
+          effects: { rate_biomass: 1.1 },
           stage: 'fungi_net_dark', formLabel: '黑暗菌网', stageLabel: '撞击后的黑暗',
           ageMa: 66, crisis: 'impact'
         },
@@ -1468,7 +1479,7 @@
           id: 'cap_dark', prereqs: ['fungi_cap'], mix: 'dab',
           name: '撞击后的黑暗', short: '黑暗',
           desc: '小行星把天遮黑，倒下的大树遍地都是，蘑菇长满了大地。',
-          effects: { rate_biomass: 1.15 },
+          effects: { rate_biomass: 1.1 },
           stage: 'mushroom_dark', formLabel: '遍地蘑菇', stageLabel: '撞击后的黑暗',
           ageMa: 66, crisis: 'impact'
         },
@@ -1476,14 +1487,14 @@
           id: 'leaf_mycelial', prereqs: ['net_dark'], mix: 'dpab', isLeaf: true, species: 'mycelial',
           name: '菌网族 · 地下大网', short: '菌网族',
           desc: '整片林子底下是一张会思考的大网，哪里有事马上都知道。',
-          effects: { global: 1.05, cap_all: 1.1 },
+          effects: { global: 1.04, cap_all: 1.06 },
           ageMa: 20, scene: 'map_fungal_underworld', heroForm: 'mycelial', heroFallback: ['hero_mycelium', 'mycelium']
         },
         {
           id: 'leaf_agaric', prereqs: ['cap_dark'], mix: 'dpab', isLeaf: true, species: 'agaric',
           name: '伞菌族 · 孢子云', short: '伞菌族',
           desc: '一夜之间冒出一大片蘑菇，风一吹孢子飘满天。',
-          effects: { rate_biomass: 1.1, loot: 1.15 },
+          effects: { rate_biomass: 1.08, loot: 1.12 },
           ageMa: 20, scene: 'map_fungal_underworld', heroForm: 'agaric', heroFallback: ['hero_mushroom', 'mushroom']
         }
       ];
@@ -1549,8 +1560,8 @@
        *    level = 10 × 第几步 / 这条路线到物种一共几步（有多个物种就取平均），
        *    花费 = 路线权重 × 起步价 × (终点价 / 起步价)^(level/10)，路线越长每步越便宜，总花费差不多
        * 4. 叶子（isLeaf）= 最后一步：finale、物种形态 */
-      const AUTO_COST_BASE0  = { dna: 185, protein: 135, atp: 85,  biomass: 120 };
-      const AUTO_COST_BASE10 = { dna: 950, protein: 720, atp: 780, biomass: 680 };
+      const AUTO_COST_BASE0  = { dna: 165, protein: 125, atp: 85,  biomass: 105 };
+      const AUTO_COST_BASE10 = { dna: 1420, protein: 1120, atp: 1220, biomass: 1040 };
       const MIX_RES = { d: 'dna', p: 'protein', a: 'atp', b: 'biomass' };
       const EVO_CHILDREN = {};
       const LEAF_BY_SPECIES = {};
@@ -1606,7 +1617,7 @@
           const leaves = [...leavesUnder(n.id)].map(id => getDepth(EVO_BY_ID[id]));
           if (!leaves.length) leaves.push(d);
           const L = leaves.reduce((s, N) => s + 10 * d / N, 0) / leaves.length;
-          const w = leaves.reduce((s, N) => s + Math.sqrt(7 / N), 0) / leaves.length;
+          const w = n.isLeaf ? 1.0 : leaves.reduce((s, N) => s + Math.pow(5.5 / N, 0.85), 0) / leaves.length;
           n.cost = {};
           n.costLevel = Math.round(L * 10) / 10;
           for (const ch of n.mix) {
@@ -1633,15 +1644,15 @@
           id: 'oxidation',
           title: '氧气危机',
           penaltyDesc: '氧气中毒：RNA 与蛋白 -30%',
-          desc: '海里蓝藻放出大量氧气！先研究「有氧呼吸」，再花 45 蛋白质、30 ATP 适应氧气。',
+          desc: '海里蓝藻放出大量氧气！先研究「有氧呼吸」，再消耗蛋白质与 ATP 适应氧气。',
           resolveCost: { protein: 45, atp: 30 },
           canResolve: (s) => !!s.techs.aerobic_respiration,
-          rewardLog: '成功适应氧气！氧气不再有毒，总产出永久 +15%。',
+          rewardLog: '成功适应氧气！氧气不再有毒，危机适应总产出 +6%。',
           requires: [],                      // 需要先解决的危机
           ageMa: 2420,                       // 爆发时时钟拨到这里
           scene: 'map_crisis_oxygen',
           penaltyRates: { rna: 0.70, protein: 0.70 },
-          rewardGlobal: 1.15,
+          rewardAdd: 0.06,
           startLogs: ['⚠ 氧气危机：海里氧气过多导致中毒！先研究「有氧呼吸」再点顶部红条解除。'],
           toast: '⚠ 氧气危机爆发！',
           goal: '⚠ 先研究「有氧呼吸」并解除氧气危机',
@@ -1652,16 +1663,16 @@
           id: 'snowball',
           title: '全球冰封',
           penaltyDesc: '海水结冰：产出 -35%（热泉流不怕）',
-          desc: '地球冻成雪球！花 110 ATP、65 生物质合成抗冻蛋白扛过去。',
+          desc: '地球冻成雪球！消耗 ATP 与生物质合成抗冻蛋白扛过去。',
           resolveCost: { atp: 110, biomass: 65 },
           canResolve: () => true,
-          rewardLog: '成功熬过冰河期！冰雪融化带来大量养分，总产出永久 +20%。',
+          rewardLog: '成功熬过冰河期！冰雪融化带来大量养分，危机适应总产出 +6%。',
           requires: ['oxidation'],
           ageMa: 720,
           scene: 'map_crisis_snowball',
           penaltyRates: { rna: 0.65, dna: 0.65, protein: 0.65, biomass: 0.65 },
           immuneEffect: 'snow_immune',       // 有这个效果的路线不受减产
-          rewardGlobal: 1.20,
+          rewardAdd: 0.06,
           startLogs: [
             '⚠ 全球冰封：海面结冰减产！攒够 ATP 和生物质点顶部红条抗寒过关。',
             '头顶的海冰往下渗出又冷又咸的卤水，冻成一根根冰柱，正慢慢长向海底。'
@@ -1682,16 +1693,16 @@
           title: '奥陶纪末冰期',
           penaltyDesc: '海水变冷变浅：RNA、蛋白质、生物质 -30%',
           desc: '南边的大陆盖满冰川，海面下降，浅海一片片干掉。冰期过去之前没法继续进化。',
-          resolveCost: { atp: 240, biomass: 170 },
+          resolveCost: { atp: 200, biomass: 145 },
           canResolve: () => true,
-          rewardLog: '熬过了奥陶纪末冰期！活下来的生物占满了空出来的海，总产出永久 +10%。',
+          rewardLog: '熬过了奥陶纪末冰期！活下来的生物占满了空出来的海，危机适应总产出 +6%。',
           requires: ['snowball'],
           ageMa: 445,
           scene: 'map_crisis_ord_ice',
           visual: 'snowball', gate: true, showCost: true,
           penaltyRates: { rna: 0.70, protein: 0.70, biomass: 0.70 },
           immuneEffect: 'snow_immune',
-          rewardGlobal: 1.10,
+          rewardAdd: 0.06,
           startLogs: ['⚠ 奥陶纪末冰期：冰川扩张，浅海大片干涸，很多海里的生物没能活下来。攒够资源点顶部红条过关。'],
           toast: '⚠ 奥陶纪末冰期来了！',
           goal: '⚠ 攒 ATP 和生物质，熬过奥陶纪末冰期',
@@ -1703,15 +1714,15 @@
           title: '泥盆纪晚期海洋缺氧',
           penaltyDesc: '海水缺氧发臭：ATP -40%、生物质 -30%、蛋白质 -20%',
           desc: '陆上植物把大量泥土和养料冲进海里，藻类疯长又烂掉，海水里的氧气越来越少。',
-          resolveCost: { atp: 340, protein: 250 },
+          resolveCost: { atp: 270, protein: 210 },
           canResolve: () => true,
-          rewardLog: '撑过了海洋缺氧！海水重新变清，总产出永久 +12%。',
+          rewardLog: '撑过了海洋缺氧！海水重新变清，危机适应总产出 +6%。',
           requires: ['snowball'],
           ageMa: 372,
           scene: 'map_crisis_anoxia',
           visual: 'oxidation', gate: true, showCost: true,
           penaltyRates: { atp: 0.60, biomass: 0.70, protein: 0.80 },
-          rewardGlobal: 1.12,
+          rewardAdd: 0.06,
           startLogs: ['⚠ 泥盆纪晚期海洋缺氧：海水发臭缺氧，大批鱼类和珊瑚死去。攒够资源点顶部红条过关。'],
           toast: '⚠ 海洋缺氧！',
           goal: '⚠ 攒 ATP 和蛋白质，撑过海洋缺氧',
@@ -1726,15 +1737,15 @@
           title: '二叠纪末大灭绝',
           penaltyDesc: '火山喷发、天地大热：所有产出 -40%',
           desc: '西伯利亚的大火山喷了几十万年，空气变热、海水变酸，绝大多数物种都消失了。',
-          resolveCost: { dna: 460, atp: 500, biomass: 380 },
+          resolveCost: { dna: 360, atp: 400, biomass: 310 },
           canResolve: () => true,
-          rewardLog: '挺过了史上最惨的大灭绝！空出来的世界任你发展，总产出永久 +18%。',
+          rewardLog: '挺过了史上最惨的大灭绝！空出来的世界任你发展，危机适应总产出 +6%。',
           requires: ['snowball'],
           ageMa: 252,
           scene: 'map_crisis_permian',
           gate: true, showCost: true,
           penaltyRates: { rna: 0.60, dna: 0.60, protein: 0.60, atp: 0.60, biomass: 0.60 },
-          rewardGlobal: 1.18,
+          rewardAdd: 0.06,
           startLogs: ['⚠ 二叠纪末大灭绝：火山灰遮天、海水变酸，十个物种里活不下一个。攒够资源点顶部红条过关。'],
           toast: '⚠ 二叠纪末大灭绝！',
           goal: '⚠ 攒 DNA、ATP 和生物质，挺过大灭绝',
@@ -1749,15 +1760,15 @@
           title: '白垩纪末小行星',
           penaltyDesc: '天黑了好几年：所有产出 -45%',
           desc: '一颗大石头从天上砸进海湾，烟尘遮住太阳好几年，恐龙和很多大动物都没了。',
-          resolveCost: { dna: 560, atp: 620, biomass: 500 },
+          resolveCost: { dna: 430, atp: 480, biomass: 390 },
           canResolve: () => true,
-          rewardLog: '熬过了小行星撞击后的漫长黑夜！太阳重新出来，总产出永久 +20%。',
+          rewardLog: '熬过了小行星撞击后的漫长黑夜！太阳重新出来，危机适应总产出 +6%。',
           requires: ['snowball'],
           ageMa: 66,
           scene: 'map_crisis_impact',
           gate: true, showCost: true,
           penaltyRates: { rna: 0.55, dna: 0.55, protein: 0.55, atp: 0.55, biomass: 0.55 },
-          rewardGlobal: 1.20,
+          rewardAdd: 0.06,
           startLogs: ['⚠ 白垩纪末小行星：天上掉下一座山那么大的石头，世界陷入黑暗。攒够资源点顶部红条过关。'],
           toast: '⚠ 小行星撞击！',
           goal: '⚠ 攒 DNA、ATP 和生物质，熬过撞击后的黑暗',
@@ -1769,10 +1780,10 @@
                 title: '白垩纪末小行星（真菌的好机会）',
                 penaltyDesc: '满地腐木：生物质 +30%',
                 desc: '大石头砸下来，天黑了好几年，大树大兽成片死去——对真菌来说，到处都是吃的。',
-                resolveCost: { dna: 280, atp: 310, biomass: 250 },
+                resolveCost: { dna: 320, atp: 360, biomass: 290 },
                 penaltyRates: { biomass: 1.30 },
-                rewardGlobal: 1.35,
-                rewardLog: '在撞击后的黑暗里大吃了一顿！真菌铺满了整个世界，总产出永久 +35%。',
+                rewardAdd: 0.09,
+                rewardLog: '在撞击后的黑暗里大吃了一顿！真菌铺满了整个世界，危机适应总产出 +9%。',
                 statusLabel: '🍄 腐木盛宴',
                 badgeCls: 'bg-amber-700 text-white'
               };
@@ -1781,7 +1792,7 @@
               return {
                 title: '白垩纪末小行星（翼龙更难）',
                 penaltyDesc: '个头大、吃得多，又找不到鱼：所有产出 -55%',
-                resolveCost: { dna: 840, atp: 930, biomass: 750 },
+                resolveCost: { dna: 640, atp: 720, biomass: 580 },
                 penaltyRates: { rna: 0.45, dna: 0.45, protein: 0.45, atp: 0.45, biomass: 0.45 }
               };
             }
@@ -1833,9 +1844,9 @@
       const PREVIEW_SCENES = ['map_ep1_hadean', 'map_ep2_archean', 'map_ep3_proterozoic', 'map_ep4_cambrian', 'map_ep5_devonian'];
 
       const GENE_CHANNELS = [
-        { id: 'replication', name: '加速复制', desc: '每点：RNA、DNA 自动产出 +18%', color: 'text-teal-800', badgeBg: 'bg-teal-50 border-teal-200' },
-        { id: 'synthesis',   name: '加速长身体', desc: '每点：蛋白质、生物质自动产出 +20%', color: 'text-orange-800', badgeBg: 'bg-orange-50 border-orange-200' },
-        { id: 'bioenergy',   name: '强化供能', desc: '每点：ATP +22%，所有上限 +8%', color: 'text-amber-800', badgeBg: 'bg-amber-50 border-amber-200' }
+        { id: 'replication', name: '加速复制', desc: '每点：RNA、DNA 自动产出 +8%', color: 'text-teal-800', badgeBg: 'bg-teal-50 border-teal-200' },
+        { id: 'synthesis',   name: '加速长身体', desc: '每点：蛋白质、生物质自动产出 +9%', color: 'text-orange-800', badgeBg: 'bg-orange-50 border-orange-200' },
+        { id: 'bioenergy',   name: '强化供能', desc: '每点：ATP +10%，所有上限 +4%', color: 'text-amber-800', badgeBg: 'bg-amber-50 border-amber-200' }
       ];
 
       /* =====================================================================
@@ -1851,8 +1862,8 @@
           latin: '灵长支系',
           badgeCls: 'bg-amber-100 text-amber-900 border-amber-300',
           sharedTrait: { name: '双手灵巧', desc: '做工具和盖房快 12%，什么地形都能住。' },
-          era0Desc: 'DNA 与神经产出 +12%',
-          era0Fx: { rate_dna: 1.12 }
+          era0Desc: 'DNA 与神经产出 +10%',
+          era0Fx: { rate_dna: 1.1 }
         },
         {
           id: 'carnivora', kingdom: 'animal',
@@ -1861,8 +1872,8 @@
           latin: '食肉哺乳系',
           badgeCls: 'bg-orange-100 text-orange-900 border-orange-300',
           sharedTrait: { name: '嗅觉灵敏', desc: '打猎与探路收益 +18%，风雪天不受影响。' },
-          era0Desc: '手动采集与杀病毒奖励 +22%',
-          era0Fx: { click: 1.22, loot: 1.22 }
+          era0Desc: '手动采集与杀病毒奖励 +16%',
+          era0Fx: { click: 1.16, loot: 1.16 }
         },
         {
           id: 'reptilian', kingdom: 'animal',
@@ -1871,8 +1882,8 @@
           latin: '鳞甲变温系',
           badgeCls: 'bg-emerald-100 text-emerald-900 border-emerald-300',
           sharedTrait: { name: '厚鳞耐旱', desc: '口粮和饮水省 18%，天生鳞片减伤 15%。' },
-          era0Desc: '资源上限 +12% · 外敌袭扰少 30%',
-          era0Fx: { cap_all: 1.12, drain: 0.7 }
+          era0Desc: '资源上限 +8% · 外敌袭扰少 25%',
+          era0Fx: { cap_all: 1.08, drain: 0.75 }
         },
         {
           id: 'avian', kingdom: 'animal',
@@ -1881,8 +1892,8 @@
           latin: '中空羽翼系',
           badgeCls: 'bg-sky-100 text-sky-900 border-sky-300',
           sharedTrait: { name: '轻骨远视', desc: '盖房省石料 20%，视野和预警范围翻倍。' },
-          era0Desc: 'ATP +15% · 鞭毛加速 +15%',
-          era0Fx: { rate_atp: 1.15 }
+          era0Desc: 'ATP +12% · 鞭毛加速 +15%',
+          era0Fx: { rate_atp: 1.12 }
         },
         {
           id: 'insectoid', kingdom: 'animal',
@@ -1891,8 +1902,8 @@
           latin: '外骨骼系',
           badgeCls: 'bg-lime-100 text-lime-900 border-lime-300',
           sharedTrait: { name: '甲壳分工', desc: '建筑涨价更慢，人再多也不容易乱。' },
-          era0Desc: '蛋白质 +12% · 器官涨价慢 4%',
-          era0Fx: { rate_protein: 1.12, scale: 0.96 }
+          era0Desc: '蛋白质 +10% · 器官涨价慢 3%',
+          era0Fx: { rate_protein: 1.1, scale: 0.97 }
         },
         {
           id: 'aquatic_symbiotic', kingdom: 'animal',
@@ -1901,8 +1912,8 @@
           latin: '海洋智慧系',
           badgeCls: 'bg-teal-100 text-teal-900 border-teal-300',
           sharedTrait: { name: '亲水体质', desc: '海边捕捞 +25%，生物合成快 15%。' },
-          era0Desc: 'RNA 与生物质 +12%',
-          era0Fx: { rate_rna: 1.12, rate_biomass: 1.12 }
+          era0Desc: 'RNA 与生物质 +10%',
+          era0Fx: { rate_rna: 1.1, rate_biomass: 1.1 }
         },
         {
           id: 'amphibian', kingdom: 'animal',
@@ -1911,8 +1922,8 @@
           latin: '湿皮两栖系',
           badgeCls: 'bg-cyan-100 text-cyan-900 border-cyan-300',
           sharedTrait: { name: '水陆两栖', desc: '水边和陆上都能住，捕鱼和采集 +12%。' },
-          era0Desc: 'RNA 与 ATP +10%',
-          era0Fx: { rate_rna: 1.1, rate_atp: 1.1 }
+          era0Desc: 'RNA 与 ATP +8%',
+          era0Fx: { rate_rna: 1.08, rate_atp: 1.08 }
         },
         {
           id: 'plant', kingdom: 'plant',
@@ -1921,8 +1932,8 @@
           latin: '光合扎根系',
           badgeCls: 'bg-green-100 text-green-900 border-green-300',
           sharedTrait: { name: '光合作用', desc: '晒太阳就能长，口粮需求 -25%，但很难搬家。' },
-          era0Desc: 'ATP 与生物质 +12%',
-          era0Fx: { rate_atp: 1.12, rate_biomass: 1.12 }
+          era0Desc: 'ATP 与生物质 +10%',
+          era0Fx: { rate_atp: 1.1, rate_biomass: 1.1 }
         },
         {
           id: 'fungi', kingdom: 'fungi',
@@ -1931,8 +1942,8 @@
           latin: '分解菌网系',
           badgeCls: 'bg-yellow-100 text-yellow-900 border-yellow-300',
           sharedTrait: { name: '分解循环', desc: '垃圾和尸体都能变成养料，仓库损耗 -30%。' },
-          era0Desc: '资源上限 +10% · 拾取 +20%',
-          era0Fx: { cap_all: 1.1, loot: 1.2 }
+          era0Desc: '资源上限 +8% · 拾取 +15%',
+          era0Fx: { cap_all: 1.08, loot: 1.15 }
         }
       ];
 
@@ -2195,24 +2206,24 @@
 
       const SEASONS = [
         {
-          rnaMult: 1.15, atpMult: 1.0,
-          water: { name: '☀ 暖水',       envLabel: '温暖浅海', shortBonus: 'RNA +15%',      desc: '阳光充足，RNA +15%' },
-          land:  { name: '☀ 晴暖日照',   envLabel: '晴朗暖季', shortBonus: 'RNA +15%',      desc: '阳光和煦充沛，RNA +15%' }
+          rnaMult: 1.08, atpMult: 1.0,
+          water: { name: '☀ 暖水',       envLabel: '温暖浅海', shortBonus: 'RNA +8%',         desc: '阳光温和充沛，RNA +8%' },
+          land:  { name: '☀ 晴暖日照',   envLabel: '晴朗暖季', shortBonus: 'RNA +8%',         desc: '阳光和煦充沛，RNA +8%' }
         },
         {
-          rnaMult: 1.05, atpMult: 1.2,
-          water: { name: '🌊 洋流富营养', envLabel: '丰沛洋流', shortBonus: 'ATP/蛋白 +20%', desc: '洋流翻涌带来丰富养分，ATP 与蛋白 +20%' },
-          land:  { name: '🌧 丰沛雨季',   envLabel: '湿润雨季', shortBonus: 'ATP/蛋白 +20%', desc: '充沛雨水滋润大地，ATP 与蛋白 +20%' }
+          rnaMult: 1.02, atpMult: 1.08,
+          water: { name: '🌊 洋流富营养', envLabel: '丰沛洋流', shortBonus: 'ATP/蛋白 +8%',    desc: '洋流翻涌带来养分，ATP 与蛋白 +8%，RNA +2%' },
+          land:  { name: '🌧 丰沛雨季',   envLabel: '湿润雨季', shortBonus: 'ATP/蛋白 +8%',    desc: '充沛雨水滋润大地，ATP 与蛋白 +8%，RNA +2%' }
         },
         {
-          rnaMult: 1.0,  atpMult: 1.15,
-          water: { name: '🌋 热泉活跃',   envLabel: '热泉暖流', shortBonus: 'ATP/蛋白 +15%', desc: '海底热泉活跃涌出暖流，ATP 与蛋白 +15%' },
-          land:  { name: '🌤 暖风晴昼',   envLabel: '干暖微风', shortBonus: 'ATP/蛋白 +15%', desc: '暖风拂过林野，ATP 与蛋白 +15%' }
+          rnaMult: 0.98, atpMult: 1.06,
+          water: { name: '🌋 热泉活跃',   envLabel: '热泉暖流', shortBonus: 'ATP/蛋白 +6%',    desc: '海底热泉活跃涌出暖流，ATP 与蛋白 +6%，RNA -2%' },
+          land:  { name: '🌤 暖风晴昼',   envLabel: '干暖微风', shortBonus: 'ATP/蛋白 +6%',    desc: '暖风拂过林野，ATP 与蛋白 +6%，RNA -2%' }
         },
         {
-          rnaMult: 1.0,  atpMult: 1.08,
-          water: { name: '❄ 寒流',       envLabel: '微凉海水', shortBonus: 'ATP/蛋白 +8%',  desc: '微凉寒流掠过浅海，代谢平稳，ATP 与蛋白 +8%' },
-          land:  { name: '🍃 凉爽季风',   envLabel: '清凉季风', shortBonus: 'ATP/蛋白 +8%',  desc: '清凉季风吹拂原野，ATP 与蛋白 +8%' }
+          rnaMult: 0.92, atpMult: 0.92,
+          water: { name: '❄ 寒流',       envLabel: '微凉海水', shortBonus: '产出 -8%',        desc: '寒流掠过浅海，代谢趋缓，RNA、ATP 与蛋白 -8%' },
+          land:  { name: '🍃 凉爽季风',   envLabel: '清凉季风', shortBonus: '产出 -8%',        desc: '清冷季风吹拂原野，RNA、ATP 与蛋白 -8%' }
         }
       ];
 
@@ -2582,8 +2593,8 @@
           return {
             name: '金色营养泡', tag: '限时奖励', shape: 'pearl',
             desc: '顺着水流漂过的营养囊泡，别让它溜走。',
-            inspectMeta: '点击拾取：拿一笔 RNA/DNA，并加速 18 秒！',
-            logVerb: '捡到金色营养泡', buffName: '营养加速 ×1.4',
+            inspectMeta: '点击拾取：拿一笔 RNA/DNA，并加速 12 秒（×1.15）！',
+            logVerb: '捡到金色营养泡', buffName: '营养加速 ×1.15',
             hi: '#fef9c3', mid: '#fbbf24', lo: '#d97706', border: '#451a03', spark: '#fef08a', light: 'rgba(254, 240, 138, 0.40)'
           };
         }
@@ -2591,8 +2602,8 @@
           return {
             name: '腐殖营养团', tag: '林下机缘', shape: 'spore',
             desc: '潮湿土壤里凝结出的肥厚腐殖营养团，趁它散掉前快吸收！',
-            inspectMeta: '点击吸收：获得一笔遗传与生长养分，加速 18 秒！',
-            logVerb: '吸收腐殖营养团', buffName: '养分丰沛 ×1.4',
+            inspectMeta: '点击吸收：获得一笔遗传与生长养分，加速 12 秒（×1.15）！',
+            logVerb: '吸收腐殖营养团', buffName: '养分丰沛 ×1.15',
             hi: '#fef3c7', mid: '#e7c27d', lo: '#a16207', border: '#451a03', spark: '#fde68a', light: 'rgba(253, 230, 138, 0.38)'
           };
         }
@@ -2600,8 +2611,8 @@
           return {
             name: '肥沃阳光露珠', tag: '阳光机缘', shape: 'sunmote',
             desc: '落满温暖阳光与矿质的晨露，点一下马上补足养分！',
-            inspectMeta: '点击汲取：获得一笔养分，光合生长加速 18 秒！',
-            logVerb: '汲取肥沃阳光露珠', buffName: '日照丰盈 ×1.4',
+            inspectMeta: '点击汲取：获得一笔养分，光合生长加速 12 秒（×1.15）！',
+            logVerb: '汲取肥沃阳光露珠', buffName: '日照丰盈 ×1.15',
             hi: '#fef9c3', mid: '#a3e635', lo: '#15803d', border: '#052e16', spark: '#fef08a', light: 'rgba(217, 249, 157, 0.40)'
           };
         }
@@ -2609,16 +2620,16 @@
           return {
             name: '富营养浮游群', tag: '海域机缘', shape: 'plankton',
             desc: '随洋流漂来的金青色浮游生物群，鲜美又顶饱！',
-            inspectMeta: '点击捕食：拿一笔养分，并获得 18 秒产出 ×1.4！',
-            logVerb: '捕食富营养浮游群', buffName: '洋流丰收 ×1.4',
+            inspectMeta: '点击捕食：拿一笔养分，并获得 12 秒产出 ×1.15！',
+            logVerb: '捕食富营养浮游群', buffName: '洋流丰收 ×1.15',
             hi: '#ecfeff', mid: '#38bdf8', lo: '#0284c7', border: '#0c4a6e', spark: '#fef08a', light: 'rgba(125, 211, 252, 0.40)'
           };
         }
         return {
           name: '成熟野果', tag: '野外机缘', shape: 'berry',
           desc: '林野间刚熟透的香甜野果与蜜团，快趁小兽发现前采走！',
-          inspectMeta: '点击采集：补足养分，并触发 18 秒精力充沛 ×1.4！',
-          logVerb: '采到成熟野果', buffName: '精力充沛 ×1.4',
+          inspectMeta: '点击采集：补足养分，并触发 12 秒精力充沛 ×1.15！',
+          logVerb: '采到成熟野果', buffName: '精力充沛 ×1.15',
           hi: '#fef08a', mid: '#fb923c', lo: '#c2410c', border: '#431407', spark: '#fde68a', light: 'rgba(251, 191, 36, 0.40)'
         };
       }
@@ -2783,7 +2794,7 @@
 
       function getMaxQueue() {
         const sp = getActiveSpeciesDef();
-        return 5 + evoEffect('queue') + ((sp && sp.queueBonus) || 0);
+        return (5 + evoEffect('queue') + ((sp && sp.queueBonus) || 0)) * pQueueMult();
       }
 
       function getEffectiveMult() {
@@ -2853,37 +2864,47 @@
       function getGlobalMultiplier() {
         let m = 1;
         const gId = getActiveGenusDef().id;
-        const flagRate = gId === 'avian' ? 0.092 : 0.08;
-        const neurRate = gId === 'humanoid' ? 0.157 : 0.14;
-        let t1Add = 0, t2Add = 0, t3Add = 0;
+        const flagRate = gId === 'avian' ? 0.046 : 0.04;
+        const neurRate = gId === 'humanoid' ? 0.056 : 0.05;
+        // Tier 1 / Tier 2 / Tier 3 全部结构的 globalPct 合并为单一加法池，杜绝三阶连乘雪球
+        let totalStructGlobalPct = 0;
         for (const d of STRUCTURES) {
           const cnt = state.structures[d.id] || 0;
           if (!cnt || !d.globalPct) continue;
           let rate = d.globalPct;
           if (d.id === 'flagellum') rate = flagRate;
           if ((d.id === 'land_cortex' || d.id === 'sea_sonar') && gId === 'humanoid') rate *= 1.12;
-          if (d.eraTier === 1) t1Add += cnt * rate;
-          else if (d.eraTier === 2) t2Add += cnt * rate;
-          else t3Add += cnt * rate;
+          totalStructGlobalPct += cnt * rate;
         }
-        m *= (1 + t1Add);
-        if (t2Add > 0) m *= (1 + t2Add);
-        if (t3Add > 0) m *= (1 + t3Add);
-        // 兼容旧版 v5 存档遗留的 neural 计数
-        if ((state.structures.neural || 0) > 0) m *= (1 + state.structures.neural * neurRate);
+        // 兼容旧版 v5 存档遗留的 neural 计数（并入同一加法池）
+        if ((state.structures.neural || 0) > 0) totalStructGlobalPct += state.structures.neural * neurRate;
+        m *= (1 + totalStructGlobalPct);
+
         m *= evoEffect('global');
+
+        // 已渡过危机改为单一加法池（每场 +6%，真菌小行星 +9%，上限 +40%）
+        let crisisAdd = 0;
         for (const [cid, done] of Object.entries(state.resolvedCrises)) {
           const cd = done && getCrisisDef(cid);
-          if (cd && cd.rewardGlobal) m *= cd.rewardGlobal;
+          if (cd) {
+            const bonus = typeof cd.rewardAdd === 'number'
+              ? cd.rewardAdd
+              : (cd.rewardGlobal ? Math.max(0, cd.rewardGlobal - 1) : 0);
+            crisisAdd += bonus;
+          }
         }
+        m *= (1 + Math.min(0.40, crisisAdd));
+
         if (state.activeBuff && state.activeBuff.remainingSec > 0) m *= state.activeBuff.mult;
         m *= getParasiteDrainFactor();
+        m *= pGlobalMult();
         return m;
       }
 
       function getCaps() {
-        const bioCapMult = 1 + (state.geneAlloc.bioenergy || 0) * 0.08;
+        const bioCapMult = 1 + (state.geneAlloc.bioenergy || 0) * 0.04;
         const genusCapMult = genusFx('cap_all');
+        const storeMult = pStorageMult();
         const base = {
           rna: RESOURCES.rna.baseCap,
           dna: RESOURCES.dna.baseCap,
@@ -2896,17 +2917,17 @@
           const cnt = state.structures[d.id] || 0;
           if (!cnt) continue;
           if (d.caps) {
-            for (const [k, v] of Object.entries(d.caps)) base[k] += cnt * v;
+            for (const [k, v] of Object.entries(d.caps)) base[k] += cnt * v * storeMult;
           }
-          if (d.capAllPct) structCapAll += cnt * d.capAllPct;
+          if (d.capAllPct) structCapAll += cnt * d.capAllPct * storeMult;
         }
         // 兼容旧版 v5 存档遗留字段
         if ((state.structures.colony || 0) > 0) {
-          base.protein += state.structures.colony * 60;
-          base.biomass += state.structures.colony * 75;
+          base.protein += state.structures.colony * 40 * storeMult;
+          base.biomass += state.structures.colony * 45 * storeMult;
         }
         if ((state.structures.neural || 0) > 0) {
-          base.biomass += state.structures.neural * 90;
+          base.biomass += state.structures.neural * 55 * storeMult;
         }
         const mult = evoEffect('cap_all') * bioCapMult * genusCapMult * structCapAll;
 
@@ -2922,9 +2943,10 @@
       function getRates() {
         const gMult = getGlobalMultiplier();
         const season = SEASONS[state.seasonIdx] || SEASONS[0];
-        const repBoost = 1 + (state.geneAlloc.replication || 0) * 0.18;
-        const synBoost = 1 + (state.geneAlloc.synthesis || 0) * 0.20;
-        const nrgBoost = 1 + (state.geneAlloc.bioenergy || 0) * 0.22;
+        const repBoost = 1 + (state.geneAlloc.replication || 0) * 0.08;
+        const synBoost = 1 + (state.geneAlloc.synthesis || 0) * 0.09;
+        const nrgBoost = 1 + (state.geneAlloc.bioenergy || 0) * 0.10;
+        const rapidMult = pEvoRapidMult();
 
         // 进化节点效果（EVO_NODES.effects）× 当前危机减产（CRISES.penaltyRates）
         const evo = (k) => evoEffect('rate_' + k) * getCrisisPenalty(k);
@@ -2940,9 +2962,12 @@
         for (const d of STRUCTURES) {
           const cnt = state.structures[d.id] || 0;
           if (!cnt || !d.rates) continue;
-          for (const [k, v] of Object.entries(d.rates)) base[k] += cnt * v;
+          for (const [k, v] of Object.entries(d.rates)) {
+            const mult = (d.id === 'organelle' && k === 'rna') ? rapidMult : 1;
+            base[k] += cnt * v * mult;
+          }
         }
-        if ((state.structures.colony || 0) > 0) base.biomass += state.structures.colony * 0.95;
+        if ((state.structures.colony || 0) > 0) base.biomass += state.structures.colony * 0.70;
 
         return {
           rna:     base.rna * repBoost * season.rnaMult * evo('rna') * rnaGenus * gMult,
@@ -2954,18 +2979,39 @@
       }
 
       function getEffectiveScale(def) {
-        let delta = def.scale - 1;
-        delta *= evoEffect('scale');
-        delta *= genusFx('scale');
+        let delta = (def.scale - 1) * evoEffect('scale') * genusFx('scale') + pCreepDelta();
+        delta = Math.max(0.08, delta);
         return Number((1 + delta).toFixed(3));
+      }
+
+      function getNodeCost(n) {
+        const raw = (n && n.cost) || {};
+        const m = pEvoCostMult();
+        if (m === 1) return raw;
+        const out = {};
+        for (const [k, v] of Object.entries(raw)) {
+          out[k] = Math.max(1, Math.round(v * m));
+        }
+        return out;
+      }
+
+      function getCrisisCost(c) {
+        const raw = (c && c.resolveCost) || {};
+        const m = pEvoCostMult();
+        if (m === 1) return raw;
+        const out = {};
+        for (const [k, v] of Object.entries(raw)) {
+          out[k] = Math.max(1, Math.round(v * m));
+        }
+        return out;
       }
 
       function getStructureSingleCost(def, offset = 0) {
         const owned = (state.structures[def.id] || 0) + offset;
-        const factor = Math.pow(getEffectiveScale(def), owned);
+        const factor = Math.pow(getEffectiveScale(def), owned) * pEvoCostMult();
         const c = {};
         for (const [k, base] of Object.entries(def.baseCost)) {
-          c[k] = Math.ceil(base * factor);
+          c[k] = Math.max(1, Math.ceil(base * factor));
         }
         return c;
       }
@@ -6847,7 +6893,7 @@
         cellRecoil = 1;
         if (typeof wx !== 'number') { const hp = getHeroWorldPos(); wx = hp.x; wy = hp.y; }
         const base = evoEffect('click_rna_base');
-        const gain = base * getClickBonusMult();
+        const gain = base * getClickBonusMult() * pEvoRapidMult();
         const added = addResource('rna', gain);
         AudioFX.tap(480 + Math.random() * 60, 0.05, 'triangle', 0.035);
         spawnPixelBurst(wx, wy, '#2dd4bf', 9);
@@ -6954,7 +7000,7 @@
 
         predator.active = false;
         predator.forced = false;
-        predator.cooldown = enc.kind === 'threat' ? (30 + Math.random() * 16) : (20 + Math.random() * 14);
+        predator.cooldown = enc.kind === 'threat' ? (32 + Math.random() * 16) : (22 + Math.random() * 14);
         spawnPixelBurst(predator.x, predator.y, '#fbbf24', 14);
 
         const caps = getCaps();
@@ -6964,16 +7010,16 @@
 
         const drops = [];
         if (enc.id === 'phage') {
-          const rLoot = Math.max(14, Math.round(caps.rna * 0.12 * mult));
-          const dLoot = Math.max(8, Math.round(caps.dna * 0.14 * mult));
+          const rLoot = Math.max(6, Math.round(caps.rna * 0.05 * mult));
+          const dLoot = Math.max(4, Math.round(caps.dna * 0.045 * mult));
           addResource('rna', rLoot);
           addResource('dna', dLoot);
           drops.push({ res: 'rna', amt: rLoot }, { res: 'dna', amt: dLoot });
         } else {
           let poolRes = (enc.lootRes || ['protein', 'biomass']).filter(r => state.unlockedRes[r]);
           if (!poolRes.length) poolRes = ['rna', 'dna'];
-          const pcts = enc.kind === 'threat' ? [0.11, 0.10, 0.08] : [0.13, 0.12, 0.09];
-          const mins = [16, 12, 10];
+          const pcts = enc.kind === 'threat' ? [0.045, 0.04, 0.035] : [0.05, 0.045, 0.04];
+          const mins = [7, 5, 4];
           poolRes.forEach((r, idx) => {
             const p = pcts[Math.min(idx, pcts.length - 1)];
             const amt = Math.max(mins[Math.min(idx, mins.length - 1)], Math.round((caps[r] || 100) * p * mult));
@@ -6983,13 +7029,35 @@
         }
 
         AudioFX.chord();
-        const mainDrop = drops[0] || { res: 'dna', amt: 10 };
+        const mainDrop = drops[0] || { res: 'dna', amt: 5 };
         const floatCol = enc.kind === 'threat' ? '#be123c' : (enc.kind === 'decomp' ? '#047857' : '#b45309');
         spawnFloat(`${isAuto ? enc.autoMsg : enc.winMsg} +${fmt(mainDrop.amt)} ${RESOURCES[mainDrop.res]?.name || mainDrop.res}!`, floatCol, clientX, clientY);
         const dropText = drops.map(d => `+${fmt(d.amt)} ${RESOURCES[d.res]?.name || d.res}`).join('、');
         const logPrefix = isAuto ? `${enc.autoMsg}完成「${enc.name}」` : `${enc.winMsg}「${enc.name}」`;
         addLog(`${logPrefix}，收获 ${dropText}！`, enc.kind === 'threat' ? 'crisis' : 'info');
         refreshFastUI();
+      }
+
+      function collectVesicle(wx, wy, clientX, clientY) {
+        if (!vesicle.active) return false;
+        vesicle.active = false;
+        vesicle.cooldown = 22 + Math.random() * 14;
+        const vTheme = getVesicleTheme(getEvoStage(), getSceneInfo());
+        const caps = getCaps();
+        const phago = evoEffect('loot') * genusFx('loot');
+        const rGain = Math.max(6, Math.floor(caps.rna * 0.06 * phago));
+        const dGain = Math.max(3, Math.floor(caps.dna * 0.05 * phago));
+        addResource('rna', rGain);
+        addResource('dna', dGain);
+        state.activeBuff = { name: vTheme.buffName || '加速 ×1.15', mult: 1.15, remainingSec: 12 };
+        AudioFX.chord();
+        if (typeof wx === 'number' && typeof wy === 'number') {
+          spawnPixelBurst(wx, wy, vTheme.mid || '#fbbf24', 12);
+        }
+        spawnFloat(`+${fmt(rGain)} RNA · +${fmt(dGain)} DNA`, '#b45309', clientX, clientY);
+        addLog(`${vTheme.logVerb}：+${fmt(rGain)} RNA、+${fmt(dGain)} DNA，12 秒内产出 ×1.15！`, 'info');
+        refreshFastUI();
+        return true;
       }
 
       function handlePixelCanvasClick(e) {
@@ -7000,21 +7068,7 @@
         const hit = hitTestPixelWorld(wx, wy);
         if (hit === 'phage') { hitPredator(e.clientX, e.clientY, false); return; }
         if (hit === 'vesicle') {
-          vesicle.active = false;
-          vesicle.cooldown = 20 + Math.random() * 14;
-          const vTheme = getVesicleTheme(getEvoStage(), getSceneInfo());
-          const caps = getCaps();
-          const phago = evoEffect('loot') * genusFx('loot');
-          const rGain = Math.max(14, Math.floor(caps.rna * 0.16 * phago));
-          const dGain = Math.max(6, Math.floor(caps.dna * 0.14 * phago));
-          addResource('rna', rGain);
-          addResource('dna', dGain);
-          state.activeBuff = { name: vTheme.buffName || '加速 ×1.4', mult: 1.4, remainingSec: 18 };
-          AudioFX.chord();
-          spawnPixelBurst(wx, wy, vTheme.mid || '#fbbf24', 12);
-          spawnFloat(`+${fmt(rGain)} RNA · +${fmt(dGain)} DNA`, '#b45309', e.clientX, e.clientY);
-          addLog(`${vTheme.logVerb}：+${fmt(rGain)} RNA、+${fmt(dGain)} DNA，18 秒内产出 ×1.4！`, 'info');
-          refreshFastUI();
+          collectVesicle(wx, wy, e.clientX, e.clientY);
           return;
         }
         if (hit === 'protein') { clickProteinLandmark(e.clientX, e.clientY); return; }
@@ -7077,8 +7131,9 @@
       function resolveActiveCrisis() {
         if (!state.activeCrisis) return;
         const c = getCrisisDef(state.activeCrisis);
-        if (!c || !c.canResolve(state) || !canAfford(c.resolveCost)) return;
-        payCost(c.resolveCost);
+        const cost = getCrisisCost(c);
+        if (!c || !c.canResolve(state) || !canAfford(cost)) return;
+        payCost(cost);
         state.resolvedCrises[c.id] = true;
         state.activeCrisis = null;
         AudioFX.chord();
@@ -7102,7 +7157,7 @@
         const n = EVO_BY_ID[id];
         if (!n || state.techs[id]) return false;
         if (!isNodeAvailable(n)) return false;
-        const cost = n.cost || {};
+        const cost = getNodeCost(n);
         if (!opts.free) {
           if (!canAfford(cost)) return false;
           payCost(cost);
@@ -7254,7 +7309,7 @@
             renderQueue();
             return;
           }
-          if (isTechAvailable(tech) && canAfford(tech.cost)) {
+          if (isTechAvailable(tech) && canAfford(getNodeCost(tech))) {
             state.queue.shift();
             takeEvoNode(tech.id);
           }
@@ -7385,7 +7440,7 @@
         }
 
         const cMult = getClickBonusMult();
-        const rnaClick = evoEffect('click_rna_base') * cMult;
+        const rnaClick = evoEffect('click_rna_base') * cMult * pEvoRapidMult();
         document.getElementById('rnaClickHint').textContent = `+${fmt(rnaClick)} / 次`;
 
         const rnaNeed = getDnaClickCost();
@@ -7425,11 +7480,12 @@
         document.getElementById('crisisPenaltyTag').textContent = c.penaltyDesc;
         document.getElementById('crisisDesc').textContent = c.desc;
 
+        const cost = getCrisisCost(c);
         const costEl = document.getElementById('crisisCostInline');
         if (costEl) {
-          if (c.resolveCost && Object.keys(c.resolveCost).length) {
+          if (cost && Object.keys(cost).length) {
             costEl.classList.remove('hidden');
-            costEl.innerHTML = `过关消耗：${formatInlineCost(c.resolveCost)}`;
+            costEl.innerHTML = `过关消耗：${formatInlineCost(cost)}`;
           } else {
             costEl.classList.add('hidden');
           }
@@ -7437,7 +7493,7 @@
 
         const btn = document.getElementById('btnResolveCrisis');
         const prereqOk = c.canResolve(state);
-        const ready = prereqOk && canAfford(c.resolveCost);
+        const ready = prereqOk && canAfford(cost);
         btn.disabled = !ready;
         btn.textContent = ready ? '立即适应过关' : (!prereqOk ? '先满足前置' : '资源不足');
       }
@@ -7657,11 +7713,12 @@
           for (const t of availTechs) {
             const btn = document.getElementById(`card-qtech-${t.id}`);
             if (!btn) continue;
-            const ok = canAfford(t.cost);
-            const pct = getCostProgressPct(t.cost);
+            const cost = getNodeCost(t);
+            const ok = canAfford(cost);
+            const pct = getCostProgressPct(cost);
             btn.classList.toggle('is-tech-ready', ok);
             btn.classList.toggle('is-disabled', !ok);
-            document.getElementById(`qtech-cost-${t.id}`).innerHTML = formatInlineCost(t.cost);
+            document.getElementById(`qtech-cost-${t.id}`).innerHTML = formatInlineCost(cost);
             document.getElementById(`qtech-pct-${t.id}`).textContent = `${Math.floor(pct)}%`;
             document.getElementById(`qtech-fill-${t.id}`).style.width = `${pct.toFixed(0)}%`;
           }
@@ -7699,7 +7756,7 @@
 
         let readyTiers = 0;
         for (const g of openGroups) {
-          if (getGroupOptions(g.id).some(n => isNodeAvailable(n) && canAfford(n.cost || {}))) readyTiers++;
+          if (getGroupOptions(g.id).some(n => isNodeAvailable(n) && canAfford(getNodeCost(n)))) readyTiers++;
         }
 
         const badge = document.getElementById('mutBadge');
@@ -7718,7 +7775,7 @@
         const gateCrisis = isCrisisBlockingEvo();
         const sig = [
           gateCrisis ? gateCrisis.id : '',
-          openGroups.map(g => g.id + ':' + getGroupOptions(g.id).map(o => (isNodeAvailable(o) && canAfford(o.cost || {}) ? '1' : '0') + (isNodeLocked(o) ? 'L' : '')).join('')).join('|'),
+          openGroups.map(g => g.id + ':' + getGroupOptions(g.id).map(o => (isNodeAvailable(o) && canAfford(getNodeCost(o)) ? '1' : '0') + (isNodeLocked(o) ? 'L' : '')).join('')).join('|'),
           chosenGroups.map(g => g.id + '=' + getGroupChoice(g.id)).join('|'),
           futureGroups.map(g => g.id).join(',')
         ].join('||');
@@ -7727,7 +7784,7 @@
         const renderGroupCard = (tier) => {
           const picked = getGroupChoice(tier.id);
           const opts = getGroupOptions(tier.id);
-          const sameCost = opts.every(o => JSON.stringify(o.cost || {}) === JSON.stringify(opts[0].cost || {}));
+          const sameCost = opts.every(o => JSON.stringify(getNodeCost(o)) === JSON.stringify(getNodeCost(opts[0])));
           const cols = opts.length >= 3 ? 'sm:grid-cols-3' : 'sm:grid-cols-2';
           const tagHtml = tier.imprint
             ? '<span class="text-[9.5px] px-1.5 py-0.2 rounded bg-teal-50 text-teal-800 border border-teal-200 font-semibold">进化印记</span>'
@@ -7741,7 +7798,7 @@
                   <span class="text-[11.5px] font-bold text-stone-900">${tier.title}</span>
                   ${tagHtml}
                 </div>
-                <span class="text-[10.5px] mono">${picked ? '<span class="text-teal-800 font-bold">✓ 已定型</span>' : (sameCost ? `消耗：${formatInlineCost(opts[0].cost || {})}` : '')}</span>
+                <span class="text-[10.5px] mono">${picked ? '<span class="text-teal-800 font-bold">✓ 已定型</span>' : (sameCost ? `消耗：${formatInlineCost(getNodeCost(opts[0]))}` : '')}</span>
               </div>
               ${!picked && gateCrisis ? `<div class="text-[10px] text-rose-700 font-semibold mb-1">⚠ 需先解除「${gateCrisis.title}」才能做选择</div>` : ''}
               ${!picked && !gateCrisis ? '<div class="text-[10px] text-amber-800 mb-1">互斥选择：选定后其余路线将永久封闭，不可回头。</div>' : ''}
@@ -7749,7 +7806,8 @@
                 ${opts.map(opt => {
                   const isChosen = picked === opt.id;
                   const isLockedOut = !isChosen && isNodeLocked(opt);
-                  const affordable = !picked && isNodeAvailable(opt) && canAfford(opt.cost || {});
+                  const optCost = getNodeCost(opt);
+                  const affordable = !picked && isNodeAvailable(opt) && canAfford(optCost);
                   const leafSp = opt.isLeaf && opt.species ? getSpeciesDef(opt.species) : null;
                   return `
                     <button data-mut-tier="${tier.id}" data-mut-opt="${opt.id}" class="text-left px-2.5 py-1.5 rounded border transition ${
@@ -7764,7 +7822,7 @@
                       <div class="text-[10.5px] font-semibold text-teal-800 mt-0.5 leading-tight pointer-events-none">长处：${opt.pros || opt.effectDesc || '—'}</div>
                       ${opt.cons ? `<div class="text-[10px] text-rose-700 mt-0.5 leading-tight pointer-events-none">短处：${opt.cons}</div>` : ''}
                       <div class="text-[10px] text-stone-500 mt-0.5 leading-tight pointer-events-none">${opt.desc}</div>
-                      ${!sameCost && !picked ? `<div class="text-[10px] mono mt-1 pointer-events-none">消耗：${formatInlineCost(opt.cost || {})}</div>` : ''}
+                      ${!sameCost && !picked ? `<div class="text-[10px] mono mt-1 pointer-events-none">消耗：${formatInlineCost(optCost)}</div>` : ''}
                     </button>
                   `;
                 }).join('')}
@@ -8055,7 +8113,7 @@
       }
 
       function renderTechTree(onlyBadge = false) {
-        const readyCount = EVO_NODES.filter(n => isNodeAvailable(n) && canAfford(n.cost || {})).length;
+        const readyCount = EVO_NODES.filter(n => isNodeAvailable(n) && canAfford(getNodeCost(n))).length;
         const badge = document.getElementById('techBadge');
         badge.classList.toggle('hidden', readyCount === 0);
         if (readyCount > 0) badge.textContent = readyCount;
@@ -8085,7 +8143,7 @@
           mode,
           sel ? sel.id : '',
           state.activeCrisis || '',
-          visible.map(n => (state.techs[n.id] ? '1' : (isNodeLocked(n) ? 'X' : (isNodeAvailable(n) ? (canAfford(n.cost || {}) ? 'R' : 'A') : '0')))).join('')
+          visible.map(n => (state.techs[n.id] ? '1' : (isNodeLocked(n) ? 'X' : (isNodeAvailable(n) ? (canAfford(getNodeCost(n)) ? 'R' : 'A') : '0')))).join('')
         ].join('|');
 
         const svg = document.getElementById('techTreeSvg');
@@ -8138,7 +8196,7 @@
             const done = !!state.techs[t.id];
             const locked = isNodeLocked(t);
             const avail = isNodeAvailable(t);
-            const ok = avail && canAfford(t.cost || {});
+            const ok = avail && canAfford(getNodeCost(t));
             const isSel = sel && sel.id === t.id;
             const isFork = t.kind === 'fork';
             const isLeaf = !!t.isLeaf;
@@ -8177,7 +8235,8 @@
           const locked = isNodeLocked(sel);
           const avail = isNodeAvailable(sel);
           const gateCrisis = isCrisisBlockingEvo();
-          const ok = avail && canAfford(sel.cost || {});
+          const selCost = getNodeCost(sel);
+          const ok = avail && canAfford(selCost);
           const sp = sel.isLeaf && sel.species ? getSpeciesDef(sel.species) : null;
           const g = sel.group && EVO_GROUPS[sel.group];
           const cDef = sel.crisis && getCrisisDef(sel.crisis);
@@ -8232,7 +8291,7 @@
           } else if (locked) {
             costEl.innerHTML = '<span class="text-stone-500">此路线已因前置分岔封闭</span>';
           } else {
-            costEl.innerHTML = `消耗：${formatInlineCost(sel.cost || {})}` + (!avail && !gateCrisis ? `<div class="text-amber-800 mt-0.5">${getMissingPrereqText(sel)}</div>` : '');
+            costEl.innerHTML = `消耗：${formatInlineCost(selCost)}` + (!avail && !gateCrisis ? `<div class="text-amber-800 mt-0.5">${getMissingPrereqText(sel)}</div>` : '');
           }
 
           const btn = document.getElementById('btnResearchSelected');
@@ -8864,7 +8923,7 @@
       function inspectTech(techId) {
         const t = EVO_BY_ID[techId];
         if (!t) return;
-        const cost = t.cost || {};
+        const cost = getNodeCost(t);
         const wait = estimateWaitSeconds(cost);
         const gateCrisis = isCrisisBlockingEvo();
         let meta;
@@ -8906,7 +8965,7 @@
           const title = lm.name || String(lm.label || '').split(/\s+/)[0] || '地标';
           const desc = lm.desc || LANDMARK_DEFAULT_DESC[role];
           let meta = '';
-          if (role === 'rna') meta = `左键点击：+${fmt(evoEffect('click_rna_base') * mult)} RNA`;
+          if (role === 'rna') meta = `左键点击：+${fmt(evoEffect('click_rna_base') * mult * pEvoRapidMult())} RNA`;
           else if (role === 'protein') meta = `左键点击：花 1.5 RNA 合成 +${fmt(1.1 * mult)} 蛋白质`;
           else if (role === 'dna') meta = `左键点击：花 ${getDnaClickCost()} RNA 合成 +${fmt(getDnaClickGain())} DNA`;
           else if (role === 'biomass') meta = `左键点击：花 2 ATP 采集 +${fmt(1.4 * mult)} 生物质`;
@@ -9395,7 +9454,13 @@
         exportSave: () => encodeSave(),
         decodeSave: (str) => decodeSave(str),
         switchTab: (tab) => switchTab(tab),
-        nodes: EVO_NODES, groups: EVO_GROUPS, species: SPECIES_CATALOG, genera: GENERA, layouts: MAP_LAYOUTS
+        globalMult: () => getGlobalMultiplier(),
+        caps: () => getCaps(),
+        rates: () => getRates(),
+        maxQueue: () => getMaxQueue(),
+        nodeCost: (id) => getNodeCost(EVO_BY_ID[id]),
+        effectiveScale: (id) => (STRUCT_BY_ID[id] ? getEffectiveScale(STRUCT_BY_ID[id]) : null),
+        nodes: EVO_NODES, groups: EVO_GROUPS, species: SPECIES_CATALOG, genera: GENERA, layouts: MAP_LAYOUTS, structures: STRUCTURES
       };
 
       function copyText(str) {

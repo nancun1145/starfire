@@ -4,6 +4,14 @@
 
   const SHARED = window.STARFIRE_SHARED;
   const DATA = window.STARFIRE_IRON_DATA;
+  const PRESTIGE = window.STARFIRE_PRESTIGE || {
+    getGlobalMult: () => 1.0,
+    getCreepDelta: () => 0.0,
+    getStorageMult: () => 1.0,
+    getCraftSpeedMult: () => 1.0,
+    getCraftYieldMult: () => 1.0,
+    getQueueMult: () => 1
+  };
 
   const NOOP_SCENE = {
     init() {},
@@ -162,37 +170,36 @@
     const norm = normalizeIronOrigin(origin) || normalizeIronOrigin({ speciesId: 'homo_sapiens', habitat: 'valley' });
     const prof = DATA.getTribeProfile(norm);
     const buildings = createZeroBuildings();
-    buildings.stone_townhouse = 2; // 初始 2 座连屋 -> 8 人口上限
+    buildings.stone_townhouse = 1; // Evolve 冷启动：仅 1 座连屋 -> 4 人口上限
 
     const jobs = createZeroJobs();
-    jobs.farmer = 3;
-    jobs.lumberjack = 2;
-    jobs.iron_miner = 2;
-    jobs.scholar = 1;
+    jobs.farmer = 1;
+    jobs.lumberjack = 1;
+    jobs.iron_miner = 1;
 
     const firstTechName = DATA.getTechDisplay(DATA.TECH_BY_ID.bloomery_iron, prof).name;
-    const legacyGold = (norm.era2WonderStage >= 4) ? 80 : 0;
+    const legacyGold = (norm.era2WonderStage >= 4) ? 25 : 0;
 
     return {
       version: SAVE_VERSION,
       started: true,
       origin: norm,
       resources: {
-        food: 95,
-        lumber: 80,
-        stone: 80,
-        iron_ore: 38,
+        food: 28,
+        lumber: 22,
+        stone: 20,
+        iron_ore: 8,
         coal: 0,
-        gold: 60 + legacyGold,
-        knowledge: 10
+        gold: 15 + legacyGold,
+        knowledge: 0
       },
       crafts: { iron: 0, steel: 0, cement: 0, glass: 0 },
       buildings,
       techs: {},
       wonderStage: 0,
-      pop: 8,
+      pop: 3,
       popProgress: 0,
-      peakPop: 8,
+      peakPop: 3,
       jobs,
       defaultJob: 'farmer',
       artisanFocus: 'auto', // 'auto' | 'iron' | 'glass'
@@ -216,11 +223,13 @@
       festivalTimer: 0,
       festivalCooldown: 0,
       furnaceBoostTimer: 0,
+      craftBoostTimer: 0,
       millBoostTimer: 0,
       siloAirTimer: 0,
       observeBoostTimer: 0,
       pressBoostTimer: 0,
       drillBoostTimer: 0,
+      hotspotCooldowns: {},
       raid: { phase: 'none', id: '', name: '', zone: 'citadel', power: 0, manualHits: 0, remaining: 0, maxTime: 0, sprite: '', nextIn: 175 },
       era3Completed: false,
       era3Result: null,
@@ -231,8 +240,8 @@
           day: 1,
           cat: 'milestone',
           text: prof.isAquatic
-            ? `🌊 【${norm.speciesName}】在${norm.habitatName}奠基铁器时代首座深海海国！8 位先驱整装待发，先研究「${firstTechName}」迈向裂谷炼钢与潮汐动力。`
-            : `⚙ 【${norm.speciesName}】在${norm.habitatName}奠基铁器时代首座帝国王都！8 位先驱整装待发，先研究「${firstTechName}」迈向鼓风炼钢与机械动力。`
+            ? `🌊 【${norm.speciesName}】在${norm.habitatName}奠基铁器时代首座深海海国！3 位先驱白手起家，先研究「${firstTechName}」迈向裂谷炼钢与潮汐动力。`
+            : `⚙ 【${norm.speciesName}】在${norm.habitatName}奠基铁器时代首座帝国王都！3 位先驱白手起家，先研究「${firstTechName}」迈向鼓风炼钢与机械动力。`
         }
       ],
       nextLogId: 2,
@@ -428,6 +437,14 @@
     return state.power;
   }
 
+  function getPowerModuleMW(pm) {
+    if (!pm) return 0;
+    if (pm.id === 'academy') {
+      return pm.mw + (state.buildings.observatory || 0);
+    }
+    return pm.mw;
+  }
+
   function computePowerState() {
     syncPowerSlots();
     const mills = state.buildings.watermill_estate || 0;
@@ -437,42 +454,44 @@
     const boilers = state.buildings.steam_boiler || 0;
     const hasCoalForBoiler = boilers > 0 && isBaseResUnlocked('coal') && ((state.resources.coal || 0) > 0.5 || (state.buildings.coal_mine || 0) > 0 || (state.jobs.coal_miner || 0) > 0);
     const activeBoilers = hasCoalForBoiler ? boilers : 0;
-    const wonderMW = (state.wonderStage || 0) >= 3 ? 4 : 0;
+    const wonderMW = (state.wonderStage || 0) >= 3 ? 3 : 0;
 
-    const powerProd = millPowerSlots * 2 + activeBoilers * 6 + wonderMW;
+    const powerProd = millPowerSlots * 2 + activeBoilers * 5 + wonderMW;
     let remaining = powerProd;
     let powerUsed = 0;
     let powerDemand = 0;
 
     const active = {};
     const brownout = {};
+    const moduleMW = {};
     const gridUnlocked = !!state.techs.waterwheel_drive || powerProd > 0;
 
     for (const pm of DATA.POWER_MODULES) {
+      const needMw = getPowerModuleMW(pm);
+      moduleMW[pm.id] = needMw;
       const en = !!state.power.enabled[pm.id];
       if (!gridUnlocked || !en) {
         active[pm.id] = false;
         brownout[pm.id] = false;
         continue;
       }
-      powerDemand += pm.mw;
-      if (remaining >= pm.mw) {
+      powerDemand += needMw;
+      if (remaining >= needMw) {
         active[pm.id] = true;
         brownout[pm.id] = false;
-        remaining -= pm.mw;
-        powerUsed += pm.mw;
+        remaining -= needMw;
+        powerUsed += needMw;
       } else {
         active[pm.id] = false;
         brownout[pm.id] = true;
       }
     }
 
-    const boostScale = (state.techs.mechanical_gears ? 1.25 : 1.0) * (state.techs.high_pressure_boiler ? 1.15 : 1.0);
-    const mineBonusPct = (state.techs.mine_drainage_pump ? 0.32 : 0.22) * boostScale;
-    const cementBonusPct = 0.28 * boostScale;
-    const craftBonusPct = 0.25 * boostScale;
-    const academyCapPct = 0.45;
-    const academyRatePct = 0.20 * boostScale;
+    const boostScale = (state.techs.mechanical_gears ? 1.15 : 1.0) * (state.techs.high_pressure_boiler ? 1.10 : 1.0);
+    const mineBonusPct = (state.techs.mine_drainage_pump ? 0.24 : 0.18) * boostScale;
+    const cementBonusPct = 0.20 * boostScale;
+    const craftBonusPct = 0.18 * boostScale;
+    const academyRatePct = 0.15 * boostScale;
 
     return {
       gridUnlocked,
@@ -481,19 +500,19 @@
       millGrindSlots,
       boilers,
       activeBoilers,
-      boilerCoalBurn: activeBoilers * 0.45,
+      boilerCoalBurn: activeBoilers * 0.40,
       wonderMW,
       powerProd,
       powerUsed,
       powerDemand,
       powerFree: Math.max(0, powerProd - powerUsed),
+      moduleMW,
       active,
       brownout,
       boostScale,
       mineBonusPct,
       cementBonusPct,
       craftBonusPct,
-      academyCapPct,
       academyRatePct
     };
   }
@@ -564,8 +583,8 @@
     if (state.gov === 'federation') mult *= 0.90;
     if (state.techs.rail_canal_grid) mult *= 0.90;
     const integrated = getIntegratedProvinceCount();
-    if (integrated > 0) mult *= Math.max(0.82, 1 - integrated * 0.05);
-    return Math.max(0.45, mult);
+    if (integrated > 0) mult *= Math.max(0.85, 1 - integrated * 0.04);
+    return Math.max(0.50, mult);
   }
 
   function getTradeSellBonusMult() {
@@ -592,8 +611,8 @@
     const t = state.techs;
     const ws = state.wonderStage || 0;
     const pwr = computePowerState();
+    const storageMult = PRESTIGE.getStorageMult();
 
-    let cap = def.baseCap;
     const silo = b.iron_silo || 0;
     const imine = b.iron_mine || 0;
     const cmine = b.coal_mine || 0;
@@ -606,53 +625,60 @@
     const obs = b.observatory || 0;
     const prt = b.printing_hall || 0;
 
+    if (resId === 'knowledge') {
+      // Evolve 真·知识上限墙：学院 + 通电观星台 + 印书坊（总科技/一统倍率严格 ≤ 1.45×）
+      const acadSynergy = t.academic_journals ? (1 + 0.03 * prt) : 1.0;
+      const acadCap = acad * 550 * acadSynergy;
+      const obsPerBld = pwr.active.academy ? (t.grand_astrolabe ? 1200 : 950) : 450;
+      const obsCap = obs * obsPerBld;
+      const prtPerBld = t.movable_type ? 240 : 180;
+      const prtCap = prt * prtPerBld;
+      const bldCap = (acadCap + obsCap + prtCap + mint * 220 + port * 220 + gls * 200) * storageMult;
+      const flatBonus = (t.imperial_roads ? 220 : 0)
+        + (t.provincial_governor ? 320 : 0)
+        + (t.civic_republic ? 400 : 0)
+        + (ws >= 2 ? 600 : 0);
+      const knowTechMult = Math.min(1.45, 1
+        + (t.imperial_roads ? 0.05 : 0)
+        + (t.provincial_governor ? 0.05 : 0)
+        + (t.movable_type ? 0.08 : 0)
+        + (t.mechanical_clock ? 0.07 : 0)
+        + (ws >= 1 ? 0.05 : 0)
+        + (state.unified ? 0.15 : 0));
+      return Math.round((def.baseCap + flatBonus + bldCap) * knowTechMult * mods.knowledgeCapMult * mods.capMult);
+    }
+
+    // 非知识基础资源：仓储建筑增量接入 PRESTIGE.getStorageMult() 与大一统 +35%
+    let bldCap = 0;
     if (resId === 'food') {
-      cap += silo * 750 + port * 200;
+      bldCap = silo * 480 + port * 180;
     } else if (resId === 'lumber') {
-      cap += silo * 240 + port * 200;
-      if (t.lumber_sawmill) cap *= 1.35;
+      bldCap = silo * 240 + port * 180;
     } else if (resId === 'stone') {
-      cap += silo * 240 + imine * 220 + cem * 240 + port * 200;
+      bldCap = silo * 240 + imine * 180 + cem * 180 + port * 180;
     } else if (resId === 'iron_ore') {
-      cap += imine * 220 + bf * 180 + port * 200;
-      if (t.mine_drainage_pump) cap *= 1.30;
+      bldCap = imine * 180 + bf * 140 + port * 180;
     } else if (resId === 'coal') {
-      cap += cmine * 220 + bf * 180 + port * 200;
-      if (t.mine_drainage_pump) cap *= 1.30;
+      bldCap = cmine * 180 + bf * 140 + port * 180;
     } else if (resId === 'gold') {
-      cap += mint * 640 + port * 360;
-    } else if (resId === 'knowledge') {
-      const obsPerAcad = t.grand_astrolabe ? 0.18 : 0.12;
-      const acadCap = acad * 420 * (1 + obs * obsPerAcad);
-      cap += acadCap + mint * 80 + gls * 120 + prt * 180 + (t.civic_republic ? 180 : 0) + (ws >= 2 ? 500 : 0);
+      bldCap = mint * 750 + port * 420;
     }
 
-    if (resId !== 'knowledge') {
-      if (t.imperial_roads) cap *= 1.15;
-      if (t.iron_rebar) cap *= 1.15;
-      if (t.crane_hoists) cap *= 1.22;
-      if (ws >= 1) cap *= 1.20;
-    } else {
-      if (t.imperial_roads) cap *= 1.25;
-      if (t.provincial_governor) cap *= 1.30;
-      if (t.movable_type) cap *= 1.25;
-      if (t.grand_astrolabe) cap *= 1.35;
-      if (t.mechanical_clock) cap *= 1.25;
-      if (ws >= 1) cap *= 1.20;
-      if (pwr.active.academy) cap *= (1 + pwr.academyCapPct);
-      cap *= mods.knowledgeCapMult;
-    }
+    const uniStoreMult = state.unified ? 1.35 : 1.0;
+    let cap = def.baseCap + bldCap * storageMult * uniStoreMult;
 
-    if (resId === 'gold') {
-      if (t.rail_canal_grid) cap *= 1.30;
-    }
+    let techCapAdd = (t.imperial_roads ? 0.10 : 0)
+      + (t.iron_rebar ? 0.10 : 0)
+      + (t.crane_hoists ? 0.12 : 0)
+      + (ws >= 1 ? 0.12 : 0);
+    if (resId === 'lumber' && t.lumber_sawmill) techCapAdd += 0.20;
+    if ((resId === 'iron_ore' || resId === 'coal') && t.mine_drainage_pump) techCapAdd += 0.20;
+    if (resId === 'gold' && t.rail_canal_grid) techCapAdd += 0.25;
 
-    // 帝国大一统永久库容飞跃：全资源上限 +50%，国库再 +25%！
-    if (state.unified) {
-      cap *= 1.50;
-      if (resId === 'gold') cap *= 1.25;
+    cap *= (1 + techCapAdd);
+    if (resId === 'gold' && state.unified) {
+      cap *= 1.20;
     }
-
     cap *= mods.capMult;
     return Math.round(cap);
   }
@@ -675,7 +701,7 @@
     }
     if (jobId === 'scholar') {
       if (state.techs.imperial_roads) cap += 1;
-      if (state.techs.provincial_governor) cap += 1;
+      if (state.techs.provincial_governor) cap += 2;
     }
     if (Array.isArray(j.capBuildings)) {
       cap += j.capBuildings.reduce((acc, cb) => acc + (state.buildings[cb.id] || 0) * (cb.per || 1), 0);
@@ -691,7 +717,11 @@
   }
 
   function getQueueCap() {
-    return 5 + (getMods().queueCapBonus || 0);
+    return (5 + (getMods().queueCapBonus || 0)) * PRESTIGE.getQueueMult();
+  }
+
+  function getMaxQueue() {
+    return getQueueCap();
   }
 
   function getSeason() {
@@ -724,109 +754,136 @@
     const t = state.techs;
     const ws = state.wonderStage || 0;
 
+    // Step 1: 正面士气先汇总并按 maxMorale 封顶（杜绝溢出士气白嫖 40% 重税！）
     const parts = [];
-    let total = 100;
+    let posTotal = 100;
+    let postCapDrag = 0;
     parts.push('基础 100%');
 
-    if (mods.moraleBonus) {
-      total += mods.moraleBonus;
-      parts.push(`特质 ${mods.moraleBonus > 0 ? '+' : ''}${mods.moraleBonus}%`);
+    if (mods.moraleBonus > 0) {
+      posTotal += mods.moraleBonus;
+      parts.push(`特质 +${mods.moraleBonus}%`);
+    } else if (mods.moraleBonus < 0) {
+      postCapDrag += -mods.moraleBonus;
+      parts.push(`特质 ${mods.moraleBonus}%`);
     }
     if ((b.grand_insula || 0) > 0) {
-      const ib = b.grand_insula * 3;
-      total += ib;
+      const ib = b.grand_insula * 2;
+      posTotal += ib;
       parts.push(`${getBldName('grand_insula')} +${ib}%`);
     }
     if ((b.field_hospital || 0) > 0) {
-      const hb = b.field_hospital * 5;
-      total += hb;
+      const hb = b.field_hospital * 4;
+      posTotal += hb;
       parts.push(`${getBldName('field_hospital')} +${hb}%`);
     }
     if ((b.grand_academy || 0) > 0) {
-      const ab = b.grand_academy * 2;
-      total += ab;
+      const ab = b.grand_academy * 1;
+      posTotal += ab;
       parts.push(`${getBldName('grand_academy')} +${ab}%`);
     }
-    if (state.gov === 'empire_monarchy') {
-      total -= 4;
-      parts.push(`${getGovView('empire_monarchy').name} -4%`);
-    } else if (state.gov === 'republic') {
-      total += 6;
-      parts.push(`${getGovView('republic').name} +6%`);
+    if (state.gov === 'republic') {
+      posTotal += 5;
+      parts.push(`${getGovView('republic').name} +5%`);
     }
     if (state.unified) {
-      total += 10;
-      parts.push('帝国大一统 +10%');
-    } else {
-      const annexStress = getAnnexStressCount();
-      if (annexStress > 0) {
-        const s = annexStress * 3;
-        total -= s;
-        parts.push(`归附行政压力 -${s}%`);
-      }
+      posTotal += 8;
+      parts.push('帝国大一统 +8%');
     }
     if (state.festivalTimer > 0) {
-      total += 16;
-      parts.push(`${prof.isAquatic ? '深海庆典' : '帝国盛典'} +16%`);
-    }
-    if (state.warWearyTimer > 0 && state.gov !== 'empire_monarchy') {
-      const ww = t.field_medicine ? 2 : 4;
-      total -= ww;
-      parts.push(`出征厌战 -${ww}%`);
+      posTotal += 14;
+      parts.push(`${prof.isAquatic ? '深海庆典' : '帝国盛典'} +14%`);
     }
 
-    // 税率 ↔ 士气耦合
+    // 税率 ↔ 士气耦合：低税 (<20%) 计入正面士气与上限；高税 (>20%) 严格在封顶后扣减！
     let taxMoraleDelta = 0;
     let lowTaxCapBonus = 0;
     if (t.mint_reform) {
       const tr = Math.max(0, Math.min(getMaxTaxRate(), Number(state.taxRate) || 0));
-      let rawDelta = (20 - tr) - Math.max(0, tr - 35) * 0.5;
-      if (rawDelta < 0) {
-        if (state.gov === 'guild_commonwealth') rawDelta *= 0.50;
-        if (state.gov === 'republic') rawDelta *= 0.75;
-        if (t.civic_republic) rawDelta *= 0.80;
-      }
-      taxMoraleDelta = Math.round(rawDelta);
-      if (taxMoraleDelta !== 0) {
-        total += taxMoraleDelta;
-        parts.push(`税率(${tr}%) ${taxMoraleDelta > 0 ? '+' : ''}${taxMoraleDelta}%`);
-      }
       if (tr < 20) {
-        lowTaxCapBonus = Math.min(10, Math.round((20 - tr) * 0.5));
+        taxMoraleDelta = Math.round(20 - tr);
+        posTotal += taxMoraleDelta;
+        lowTaxCapBonus = Math.min(6, Math.round((20 - tr) * 0.3));
+        parts.push(`轻税(${tr}%) +${taxMoraleDelta}%`);
+      } else if (tr > 20) {
+        let rawPen = (tr - 20) + Math.max(0, tr - 35) * 0.5;
+        if (state.gov === 'guild_commonwealth') rawPen *= 0.60;
+        if (state.gov === 'republic') rawPen *= 0.80;
+        if (t.civic_republic) rawPen *= 0.85;
+        const pen = Math.max(1, Math.round(rawPen));
+        taxMoraleDelta = -pen;
+        postCapDrag += pen;
+        parts.push(`重税(${tr}%) -${pen}%`);
       }
     }
 
-    // 天气士气
+    // 天气士气（正面计入封顶前，负面计入封顶后）
     let wMod = weather.moraleMod || 0;
     if (prof.isAquatic && weather.isWet && wMod < 0) wMod = 0;
-    if (wMod < 0) wMod = Math.round(wMod * mods.weatherPenaltyMult);
-    if (wMod !== 0) {
-      total += wMod;
+    if (wMod > 0) {
+      posTotal += wMod;
       const wName = prof.isAquatic ? weather.oceanName : weather.landName;
-      parts.push(`${wName} ${wMod > 0 ? '+' : ''}${wMod}%`);
-    }
-
-    // 拥挤压力
-    const comfortPop = 22 + (b.grand_insula || 0) * 8 + (b.field_hospital || 0) * 4;
-    if (state.pop > comfortPop) {
-      const pen = Math.floor((state.pop - comfortPop) * 1.0 * mods.overcrowdMoralePenaltyMult);
-      if (pen > 0) {
-        total -= pen;
-        parts.push(`都会拥挤 -${pen}%`);
+      parts.push(`${wName} +${wMod}%`);
+    } else if (wMod < 0) {
+      const wPen = Math.round((-wMod) * mods.weatherPenaltyMult);
+      if (wPen > 0) {
+        postCapDrag += wPen;
+        const wName = prof.isAquatic ? weather.oceanName : weather.landName;
+        parts.push(`${wName} -${wPen}%`);
       }
     }
 
-    const maxMorale = 122
+    const rawMaxMorale = 105
       + lowTaxCapBonus
-      + (b.field_hospital || 0) * 4
-      + (t.civic_republic ? 8 : 0)
-      + (state.gov === 'republic' ? 10 : 0)
-      + (t.mechanical_clock ? 8 : 0)
-      + (ws >= 1 ? 8 : 0)
-      + (state.unified ? 10 : 0)
-      + (state.festivalTimer > 0 ? 12 : 0);
+      + Math.min(8, (b.field_hospital || 0) * 2)
+      + (t.civic_republic ? 4 : 0)
+      + (state.gov === 'republic' ? 5 : 0)
+      + (t.mechanical_clock ? 4 : 0)
+      + (ws >= 1 ? 5 : 0)
+      + (state.unified ? 5 : 0)
+      + (state.festivalTimer > 0 ? 8 : 0);
+    const maxMorale = Math.min(130, rawMaxMorale);
 
-    const clamped = Math.max(50, Math.min(maxMorale, Math.round(total)));
+    // Step 2: 封顶后再统一扣除工人压力、驻军压力、重税、集权/厌战/拥挤
+    const posClamped = Math.min(maxMorale, Math.round(posTotal));
+
+    const workerStress = Math.round(state.pop * 0.20);
+    if (workerStress > 0) {
+      postCapDrag += workerStress;
+      parts.push(`劳工压力 -${workerStress}%`);
+    }
+    const garrisonStress = Math.round((state.jobs.soldier || 0) * 0.45);
+    if (garrisonStress > 0) {
+      postCapDrag += garrisonStress;
+      parts.push(`驻军压力 -${garrisonStress}%`);
+    }
+    if (state.gov === 'empire_monarchy') {
+      postCapDrag += 4;
+      parts.push(`${getGovView('empire_monarchy').name} -4%`);
+    }
+    if (!state.unified) {
+      const annexStress = getAnnexStressCount();
+      if (annexStress > 0) {
+        const s = annexStress * 3;
+        postCapDrag += s;
+        parts.push(`归附行政压力 -${s}%`);
+      }
+    }
+    if (state.warWearyTimer > 0 && state.gov !== 'empire_monarchy') {
+      const ww = t.field_medicine ? 2 : 4;
+      postCapDrag += ww;
+      parts.push(`出征厌战 -${ww}%`);
+    }
+    const comfortPop = 28 + (b.grand_insula || 0) * 10 + (b.field_hospital || 0) * 5;
+    if (state.pop > comfortPop) {
+      const ovPen = Math.floor((state.pop - comfortPop) * 0.5 * mods.overcrowdMoralePenaltyMult);
+      if (ovPen > 0) {
+        postCapDrag += ovPen;
+        parts.push(`都会拥挤 -${ovPen}%`);
+      }
+    }
+
+    const clamped = Math.max(50, Math.round(posClamped - postCapDrag));
     const prodMult = clamped < 100 ? clamped / 100 : 1 + (clamped - 100) / 200;
     return { value: clamped, max: maxMorale, prodMult, taxMoraleDelta, lowTaxCapBonus, breakdown: parts.join(' · ') };
   }
@@ -845,7 +902,7 @@
     if (state.gov === 'empire_monarchy') mult *= 1.30;
     else if (state.gov === 'guild_commonwealth') mult *= 0.90;
     else if (state.gov === 'republic') mult *= 0.88;
-    if (state.drillBoostTimer > 0) mult *= 1.15;
+    if (state.drillBoostTimer > 0) mult *= 1.12;
     return Math.round(base * mult);
   }
 
@@ -900,11 +957,11 @@
     if (!def) return {};
     const mods = getMods();
     const lv = typeof level === 'number' ? level : (state.buildings[bldId] || 0);
-    const craneDelta = state.techs.crane_hoists ? -0.015 : 0;
-    const domeHousingDelta = (state.techs.steel_dome_craft && def.isHousing) ? -0.03 : 0;
-    const scale = Math.max(1.06, def.costScale + mods.costScaleDelta + craneDelta + domeHousingDelta);
+    const craneDelta = state.techs.crane_hoists ? -0.01 : 0;
+    const domeHousingDelta = (state.techs.steel_dome_craft && def.isHousing) ? -0.015 : 0;
+    const scale = Math.max(1.06, def.costScale + mods.costScaleDelta + craneDelta + domeHousingDelta + PRESTIGE.getCreepDelta());
     const factor = Math.pow(scale, lv);
-    const cementDiscount = state.techs.iron_rebar ? 0.85 : 1.0;
+    const cementDiscount = state.techs.iron_rebar ? 0.90 : 1.0;
 
     const cost = {};
     for (const [k, v] of Object.entries(def.baseCost)) {
@@ -949,10 +1006,10 @@
     if (!t) return {};
     const mods = getMods();
     const printingHalls = state.buildings.printing_hall || 0;
-    // 每座印书坊使科技知识花费递减 -10%（底线 0.50）
-    const printingKnowMult = Math.max(0.50, Math.pow(0.90, printingHalls));
-    const movDisc = state.techs.movable_type ? 0.92 : 1.0;
-    const cementDisc = state.techs.iron_rebar ? 0.85 : 1.0;
+    // 每座印书坊省知 -2.5%，严格封顶 -15%（底线 0.85，杜绝 -50% 破限！）
+    const printingKnowMult = Math.max(0.85, 1 - printingHalls * 0.025);
+    const movDisc = state.techs.movable_type ? 0.95 : 1.0;
+    const cementDisc = state.techs.iron_rebar ? 0.90 : 1.0;
 
     const cost = {};
     for (const [k, v] of Object.entries(t.cost)) {
@@ -971,8 +1028,8 @@
     const mods = getMods();
     let discount = mods.buildCostMult;
     if (state.techs.steel_dome_craft) discount *= 0.88;
-    const cementDisc = state.techs.iron_rebar ? 0.85 : 1.0;
-    const printingKnowMult = Math.max(0.55, Math.pow(0.92, state.buildings.printing_hall || 0));
+    const cementDisc = state.techs.iron_rebar ? 0.90 : 1.0;
+    const printingKnowMult = Math.max(0.85, 1 - (state.buildings.printing_hall || 0) * 0.025);
 
     const cost = {};
     for (const [k, v] of Object.entries(stg.cost)) {
@@ -1040,6 +1097,43 @@
   // =========================================================================
   // 4. 完整每秒产出与双轴高炉 / 机械动力网格 / 学院协同 / 行省结算
   // =========================================================================
+  function computeCraftYieldMult(craftId) {
+    const mods = getMods();
+    const b = state.buildings;
+    const t = state.techs;
+    const ws = state.wonderStage || 0;
+    let add = Math.max(0, (mods.craftMult || 1) - 1);
+    if (state.gov === 'guild_commonwealth') add += 0.08;
+    add += Math.min(0.10, (b.steam_boiler || 0) * 0.05);
+
+    if (craftId === 'iron') {
+      add += Math.max(0, (mods.ironCraftMult || 1) - 1);
+      if (t.wrought_forging) add += 0.12;
+      if (t.mechanical_gears) add += 0.08;
+      if (t.crucible_steel) add += 0.10;
+    } else if (craftId === 'steel') {
+      add += Math.max(0, (mods.steelCraftMult || 1) - 1);
+      if (t.crucible_steel) add += 0.12;
+      if (t.bessemer_proto) add += 0.12;
+      if (t.hot_blast_stove) add += 0.12;
+      if (t.steel_dome_craft) add += 0.10;
+      if (ws >= 3) add += 0.10;
+    } else if (craftId === 'cement') {
+      add += Math.max(0, (mods.cementCraftMult || 1) - 1);
+      if (t.mechanical_gears) add += 0.08;
+      if (t.crane_hoists) add += 0.12;
+      if (t.steel_dome_craft) add += 0.10;
+      if (ws >= 3) add += 0.10;
+    } else if (craftId === 'glass') {
+      add += Math.max(0, (mods.glassCraftMult || 1) - 1);
+      if (t.optical_lenses) add += 0.12;
+      if (t.steel_dome_craft) add += 0.10;
+      if (ws >= 3) add += 0.10;
+    }
+    const baseYield = Math.min(1.60, 1 + add);
+    return baseYield * PRESTIGE.getCraftYieldMult();
+  }
+
   function computeRates() {
     const mods = getMods();
     const season = getSeason();
@@ -1053,7 +1147,7 @@
     const pwr = computePowerState();
     const fur = syncFurnaceSlots();
 
-    // 1. 环境与全局乘数
+    // 1. 环境与压缩后的单一加法帝国池（Late Unified Peak 锁定在 1.40×–1.85×！）
     let envMult = 1.0;
     if (night) envMult *= mods.nightProdMult;
     else if (weather.isSunny) envMult *= mods.sunnyDayProdMult;
@@ -1074,24 +1168,22 @@
 
     const driftPenalty = computeConfederacyDrift();
     const integratedCount = getIntegratedProvinceCount();
-    const perProvBonus = state.gov === 'federation' ? 0.08 : 0.06;
+    const perProvBonus = state.gov === 'federation' ? 0.04 : 0.03;
     const provGlobalBonus = integratedCount * perProvBonus;
-    const unifyGlobalMult = state.unified ? (state.gov === 'federation' ? 1.32 : 1.25) : 1.0;
-
-    const techGlobal = (t.imperial_roads ? 1.05 : 1.0)
-      * (t.continental_federation ? 1.10 : 1.0)
-      * (t.mechanical_clock ? 1.12 : 1.0)
-      * (t.steel_dome_craft ? 1.10 : 1.0);
-    const wonderGlobal = ws >= 4 ? 1.25 : 1.0;
+    const techGlobalAdd = (t.imperial_roads ? 0.03 : 0)
+      + (t.continental_federation ? 0.04 : 0)
+      + (t.mechanical_clock ? 0.05 : 0);
+    const wonderGlobalAdd = ws >= 4 ? 0.08 : 0;
+    const empirePoolMult = 1 + provGlobalBonus + techGlobalAdd + wonderGlobalAdd;
+    const unifyGlobalMult = state.unified ? (state.gov === 'federation' ? 1.24 : 1.18) : 1.0;
 
     const globalBase = mods.allProdMult
       * morale.prodMult
       * envMult
       * (1 - driftPenalty)
-      * (1 + provGlobalBonus)
+      * empirePoolMult
       * unifyGlobalMult
-      * techGlobal
-      * wonderGlobal;
+      * PRESTIGE.getGlobalMult();
 
     let seasonFoodMult = season.foodMult;
     if (season.winterCold) {
@@ -1106,107 +1198,70 @@
     const drain = { food: 0, lumber: 0, stone: 0, iron_ore: 0, coal: 0, gold: 0, knowledge: 0 };
     const crafts = { iron: 0, steel: 0, cement: 0, glass: 0 };
 
-    // 2. 农夫、铁犁大农场与水车磨坊（磨粮模式每座 +6% & +1.8/s）
+    // 2. 农夫、铁犁大农场与水车磨坊（砍掉白送高额无工粮，保留 +5% 农夫磨粮协同）
     const farmerN = j.farmer || 0;
     const farmB = b.mechanized_farm || 0;
-    const ploughMult = t.iron_plough ? 1.25 : 1.0;
-    const millGrindFoodMult = 1 + pwr.millGrindSlots * 0.06 * (t.mechanical_gears ? 1.40 : 1.0);
-    const millFlatFood = pwr.millGrindSlots * 1.80 * (t.mechanical_gears ? 1.40 : 1.0);
-    const millBoost = state.millBoostTimer > 0 ? 1.25 : 1.0;
-    const farmBonus = 1 + farmB * 0.20;
-    const fungiExtra = mods.fungiCompostBonus ? farmB * 1.1 : 0;
-    prod.food += (farmerN * 2.10 * farmBonus + farmB * 2.40 + millFlatFood + fungiExtra)
-      * ploughMult * millGrindFoodMult * millBoost * mods.farmMult * mods.foodMult * seasonFoodMult * globalBase;
+    const ploughMult = t.iron_plough ? 1.20 : 1.0;
+    const gearFoodMult = t.mechanical_gears ? 1.25 : 1.0;
+    const millGrindFoodMult = 1 + pwr.millGrindSlots * 0.05 * gearFoodMult;
+    const millFlatFood = pwr.millGrindSlots * 0.35 * gearFoodMult;
+    const millBoost = state.millBoostTimer > 0 ? 1.15 : 1.0;
+    const farmBonus = 1 + farmB * 0.16;
+    const fungiExtra = mods.fungiCompostBonus ? farmB * 0.30 : 0;
+    prod.food += (farmerN * 3.10 * farmBonus * millGrindFoodMult + farmB * 0.25 + millFlatFood + fungiExtra)
+      * ploughMult * millBoost * mods.farmMult * mods.foodMult * seasonFoodMult * globalBase;
 
-    // 3. 原木 / 巨藻深木
+    // 3. 原木 / 巨藻深木（加法压缩科技池）
     const lumN = j.lumberjack || 0;
-    const lumTech = (t.wrought_forging ? 1.20 : 1.0)
-      * (t.lumber_sawmill ? 1.45 : 1.0)
-      * (1 + (b.iron_silo || 0) * 0.07);
-    prod.lumber += lumN * 2.15 * lumTech * mods.lumberMult * globalBase;
+    const lumTech = 1 + (t.wrought_forging ? 0.18 : 0) + (t.lumber_sawmill ? 0.30 : 0) + Math.min(0.28, (b.iron_silo || 0) * 0.04);
+    prod.lumber += lumN * 1.95 * lumTech * mods.lumberMult * globalBase;
 
-    // 4. 铁矿工、煤矿工、深井铁矿、煤矿竖井（先算基础产出，再叠机械动力与高炉铁矿增幅）
+    // 4. 铁矿工、煤矿工、深井铁矿、煤矿竖井（矿井科技加法合并，杜绝 50x+ 铁矿爆炸）
     const ironMinerN = j.iron_miner || 0;
     const coalMinerN = j.coal_miner || 0;
     const imineB = b.iron_mine || 0;
     const cmineB = b.coal_mine || 0;
-    const minePowerMult = pwr.active.mines ? (1 + pwr.mineBonusPct) : 1.0;
-    const bpMult = t.black_powder_mining ? 1.40 : 1.0;
-    const pumpMult = t.mine_drainage_pump ? 1.35 : 1.0;
+    const minePowerBonus = pwr.active.mines ? pwr.mineBonusPct : 0;
+    const stoneTechMult = 1 + (t.black_powder_mining ? 0.20 : 0);
+    const oreTechMult = 1 + (t.bloomery_iron ? 0.12 : 0) + (t.black_powder_mining ? 0.20 : 0) + (t.mine_drainage_pump ? 0.20 : 0) + minePowerBonus;
+    const coalTechMult = 1 + (t.black_powder_mining ? 0.20 : 0) + (t.mine_drainage_pump ? 0.20 : 0) + minePowerBonus;
 
-    prod.stone += (ironMinerN * 1.38 * (1 + imineB * 0.14) + imineB * 0.85) * bpMult * mods.stoneMult * globalBase;
+    prod.stone += (ironMinerN * 1.35 * (1 + imineB * 0.12) + imineB * 0.45) * stoneTechMult * mods.stoneMult * globalBase;
     if (mods.sappyStoneRate > 0) {
-      prod.stone += mods.sappyStoneRate * (1 + state.pop * 0.12) * globalBase;
+      prod.stone += mods.sappyStoneRate * (1 + state.pop * 0.08) * globalBase;
     }
     if (mods.stoneToFoodBonus && ironMinerN > 0) {
-      prod.food += ironMinerN * 0.45 * mods.foodMult * globalBase;
+      prod.food += ironMinerN * 0.25 * mods.foodMult * globalBase;
     }
 
-    const baseIronOre = (ironMinerN * 0.88 * (1 + imineB * 0.18) * (t.bloomery_iron ? 1.20 : 1.0) + imineB * 1.60)
-      * bpMult * pumpMult * minePowerMult * mods.oreMult * globalBase;
+    const baseIronOre = (ironMinerN * 0.90 * (1 + imineB * 0.15) + imineB * 0.55)
+      * oreTechMult * mods.oreMult * globalBase;
     prod.iron_ore += baseIronOre;
 
     if (isBaseResUnlocked('coal')) {
-      prod.coal += (coalMinerN * 0.82 * (1 + cmineB * 0.18) + cmineB * 1.35)
-        * bpMult * pumpMult * minePowerMult * mods.coalMult * globalBase;
+      prod.coal += (coalMinerN * 0.85 * (1 + cmineB * 0.15) + cmineB * 0.45)
+        * coalTechMult * mods.coalMult * globalBase;
     }
 
     // 5. 已整合行省按秒产出
     for (const p of DATA.PROVINCES) {
       const st = state.provinces[p.id];
       if (!st || st.status === 'independent') continue;
-      const mult = state.unified ? 1.35 : 1.0;
+      const mult = state.unified ? 1.25 : 1.0;
       for (const [rk, rv] of Object.entries(p.yieldPerSec)) {
         if (isBaseResUnlocked(rk)) prod[rk] += rv * mult;
       }
     }
 
-    // 6. 学院三方交叉科研（grand_academy × observatory × printing_hall + 动力网格 +20%）
-    const scholarN = j.scholar || 0;
-    const acadB = b.grand_academy || 0;
-    const obsB = b.observatory || 0;
-    const prtB = b.printing_hall || 0;
-    const prtPerScholar = t.movable_type ? 0.12 : 0.08;
-    const scholarBaseOut = 0.94 * (1 + prtB * prtPerScholar);
-    const acadRateMult = 1 + acadB * 0.14;
-    const obsRateMult = 1 + obsB * 0.06;
-    const pwrAcadRateMult = pwr.active.academy ? (1 + pwr.academyRatePct) : 1.0;
-    const knowTechMult = (t.glass_blowing ? 1.15 : 1.0)
-      * (t.grand_astrolabe ? 1.25 : 1.0)
-      * (ws >= 2 ? 1.20 : 1.0)
-      * (state.observeBoostTimer > 0 ? 1.25 : 1.0)
-      * (state.pressBoostTimer > 0 ? 1.20 : 1.0);
-    const govKnowMult = state.gov === 'republic' ? 1.18
-      : (state.gov === 'empire_monarchy' ? 0.95 : (state.gov === 'guild_commonwealth' ? 0.94 : 1.0));
-
-    prod.knowledge += (0.45 + scholarN * scholarBaseOut * acadRateMult)
-      * obsRateMult * pwrAcadRateMult * knowTechMult * govKnowMult * mods.knowledgeMult * globalBase;
-
-    // 7. 帝国税收、铸币厂与财官（含并购行省 12% 维护扣减，联邦与大一统豁免）
-    const bankers = j.banker || 0;
-    const mintB = b.imperial_mint || 0;
-    const taxBonus = (1 + mintB * 0.08)
-      * (t.rail_canal_grid ? 1.30 : 1.0)
-      * (state.gov === 'federation' ? 0.92 : 1.0)
-      * mods.goldMult;
-    const purchaseUpkeepMult = Math.max(0.40, 1 - getPurchasedUpkeepCount() * 0.12);
-
-    const baseCommerce = (0.75 + bankers * 0.62) * taxBonus * globalBase;
-    let taxIncome = 0;
-    if (t.mint_reform && state.taxRate > 0) {
-      taxIncome = Math.max(0, state.pop) * 0.56 * (1 + 0.12 * bankers) * (state.taxRate / 20) * taxBonus * purchaseUpkeepMult * globalBase;
-    }
-    prod.gold += baseCommerce + taxIncome;
-
-    // 8. 人口口粮、腐败与实验蒸汽锅炉耗煤
-    let consumePerPop = 0.45 * mods.foodConsumeMult;
+    // 6. 人口口粮（0.95 粮/s/人）、腐败与实验蒸汽锅炉耗煤（先算饥荒，确保饥荒禁用财官税率加成！）
+    let consumePerPop = 0.95 * mods.foodConsumeMult;
     if (weather.isSunny && !night) consumePerPop *= mods.sunnyFoodConsumeMult;
     if (weather.isDrought) consumePerPop *= mods.droughtFoodConsumeMult;
     const foodConsume = state.pop * consumePerPop;
 
-    let spoilRate = 0.0024 * mods.spoilageMult;
+    let spoilRate = 0.0022 * mods.spoilageMult;
     if ((b.iron_silo || 0) >= 1) {
-      spoilRate *= 0.40 * Math.pow(0.82, Math.max(0, (b.iron_silo || 0) - 1));
+      spoilRate *= 0.40 * Math.pow(0.84, Math.max(0, (b.iron_silo || 0) - 1));
     }
     if (state.siloAirTimer > 0) spoilRate *= 0.50;
     const foodSpoil = state.resources.food > 50 ? (state.resources.food - 40) * spoilRate : 0;
@@ -1217,16 +1272,54 @@
     }
 
     const starving = state.pop > 0 && state.resources.food <= 0.05 && (prod.food - drain.food) < 0;
+    const hungerMult = starving ? 0.50 : 1.0;
+
+    // 7. 学院三方协同科研（加法速率池 + 印书坊 +5%/座）
+    const scholarN = j.scholar || 0;
+    const acadB = b.grand_academy || 0;
+    const obsB = b.observatory || 0;
+    const prtB = b.printing_hall || 0;
+    const knowAdd = prtB * 0.05
+      + obsB * 0.03
+      + acadB * 0.03
+      + (t.glass_blowing ? 0.10 : 0)
+      + (t.grand_astrolabe ? 0.12 : 0)
+      + (ws >= 2 ? 0.12 : 0)
+      + (pwr.active.academy ? pwr.academyRatePct : 0)
+      + (state.observeBoostTimer > 0 ? 0.15 : 0)
+      + (state.pressBoostTimer > 0 ? 0.12 : 0);
+    const govKnowMult = state.gov === 'republic' ? 1.15
+      : (state.gov === 'empire_monarchy' ? 0.95 : (state.gov === 'guild_commonwealth' ? 0.94 : 1.0));
+
+    prod.knowledge += (0.15 + scholarN * 0.48)
+      * (1 + knowAdd) * govKnowMult * mods.knowledgeMult * globalBase;
+
+    // 8. 帝国税收、铸币厂与财官（饥荒时严格禁用财官税率加成！）
+    const bankers = j.banker || 0;
+    const mintB = b.imperial_mint || 0;
+    const taxBonus = (1 + mintB * 0.06 + (t.rail_canal_grid ? 0.20 : 0))
+      * (state.gov === 'federation' ? 0.92 : 1.0)
+      * mods.goldMult;
+    const purchaseUpkeepMult = Math.max(0.40, 1 - getPurchasedUpkeepCount() * 0.12);
+
+    const baseCommerce = (0.40 + bankers * 0.48) * taxBonus * globalBase;
+    let taxIncome = 0;
+    if (t.mint_reform && state.taxRate > 0) {
+      const bankerTaxMult = starving ? 1.0 : (1 + 0.10 * bankers);
+      taxIncome = Math.max(0, state.pop) * 0.30 * bankerTaxMult * (state.taxRate / 20) * taxBonus * purchaseUpkeepMult * globalBase * hungerMult;
+    }
+    prod.gold += baseCommerce * hungerMult + taxIncome;
+
+    // 饥荒腰斩全部非粮非币基础产出与知识（gold 已按 hungerMult 结算）
     if (starving) {
-      for (const k of ['lumber', 'stone', 'iron_ore', 'coal', 'gold', 'knowledge']) {
-        prod[k] *= 0.5;
+      for (const k of ['lumber', 'stone', 'iron_ore', 'coal', 'knowledge']) {
+        prod[k] *= hungerMult;
       }
     }
 
     // 9. 帝国大港被动商路结算（每座大港 +3 条）
     let tradeNetGold = 0;
-    const routeVolMult = (t.grand_harbor_tech ? 1.20 : 1.0)
-      * (t.rail_canal_grid ? 1.35 : 1.0)
+    const routeVolMult = (1 + (t.grand_harbor_tech ? 0.18 : 0) + (t.rail_canal_grid ? 0.25 : 0))
       * mods.tradeVolumeMult;
     if (getTradeRouteCap() > 0) {
       for (const resId of ['food', 'lumber', 'stone', 'iron_ore', 'coal']) {
@@ -1235,7 +1328,7 @@
         const routes = -cnt;
         const def = DATA.BASE_RES_BY_ID[resId];
         const vol = routes * def.routeVol * routeVolMult;
-        const unitSell = getMarketUnitPrice(resId, 'sell') * 1.16;
+        const unitSell = getMarketUnitPrice(resId, 'sell') * 1.14;
         const goldGain = vol * unitSell;
         const canSupply = (prod[resId] - drain[resId]) >= vol * 0.5 || (state.resources[resId] || 0) > vol * 2;
         if (canSupply) {
@@ -1249,7 +1342,7 @@
         if (cnt <= 0 || !isBaseResUnlocked(resId)) continue;
         const def = DATA.BASE_RES_BY_ID[resId];
         const vol = cnt * def.routeVol * routeVolMult;
-        const unitBuy = getMarketUnitPrice(resId, 'buy') * 0.62;
+        const unitBuy = getMarketUnitPrice(resId, 'buy') * 0.65;
         const goldCost = vol * unitBuy;
         const notFull = (state.resources[resId] || 0) < getResourceCap(resId) - 0.5;
         const canPay = (prod.gold - drain.gold) >= goldCost * 0.5 || (state.resources.gold || 0) > goldCost * 2;
@@ -1261,12 +1354,12 @@
       }
     }
 
-    // 10. 双轴鼓风高炉结算（燃料轴：原木 2.6/s vs 煤炭 0.35/s+12%炉效；产出轴：铁矿乘法增幅 vs 精钢冶炼；缺燃料先停精钢保铁矿！）
+    // 10. 双轴鼓风高炉结算（True Evolve Smelter Math：严格原料守恒 + 加法增铁 + 炼钢上限 ~1.85/槽！）
     const furnaceOps = j.furnace_op || 0;
     const totalFurnaces = b.blast_furnace || 0;
-    const furnaceFuelOpMult = Math.max(0.70, 1 - furnaceOps * 0.03);
-    const woodBurnPerSlot = 2.60 * (t.lumber_sawmill ? 0.80 : 1.0) * furnaceFuelOpMult;
-    const coalBurnPerSlot = 0.35 * (t.bessemer_proto ? 0.85 : 1.0) * furnaceFuelOpMult;
+    const furnaceFuelOpMult = Math.max(0.82, 1 - furnaceOps * 0.015);
+    const woodBurnPerSlot = 3.00 * (t.lumber_sawmill ? 0.80 : 1.0) * furnaceFuelOpMult;
+    const coalBurnPerSlot = 0.30 * (t.bessemer_proto ? 0.85 : 1.0) * furnaceFuelOpMult;
 
     let sustainedCoalSlots = 0;
     if (isBaseResUnlocked('coal') && fur.coalSlots > 0 && !starving) {
@@ -1293,37 +1386,51 @@
     }
 
     const activeFueledSlots = Math.min(totalFurnaces, sustainedCoalSlots + sustainedWoodSlots);
-    // 缺燃料时严格先保铁矿增幅模式，再供精钢冶炼模式！
+    // 缺燃料时严格先保铁矿增幅模式，再供精钢冶炼模式
     const activeIronSlots = Math.min(fur.ironModeSlots, activeFueledSlots);
     const fuelLeftForSteel = Math.max(0, activeFueledSlots - activeIronSlots);
     const fuelFedSteelSlots = Math.min(fur.steelModeSlots, fuelLeftForSteel);
 
-    const coalEffBonus = t.hot_blast_stove ? 0.18 : 0.12;
+    const coalEffBonus = t.hot_blast_stove ? 0.12 : 0.08;
     const coalShare = activeFueledSlots > 0 ? (sustainedCoalSlots / activeFueledSlots) : 0;
-    const coalEffMult = 1 + coalShare * coalEffBonus;
+    const coalBonus = coalShare * coalEffBonus;
+    const coalEffMult = 1 + coalBonus;
 
-    // 10a. 铁矿乘法增幅（每炉 +12% -> +14% -> +16%）
-    const perIronBoost = t.hot_blast_stove ? 0.16 : (t.bessemer_proto ? 0.14 : 0.12);
+    // 10a. 铁矿增幅模式：加法叠加（每炉 +10% -> +12%），绝不指数爆炸
+    const perIronBoost = t.hot_blast_stove ? 0.12 : 0.10;
     const furnaceIronMult = activeIronSlots > 0
-      ? Math.pow(1 + perIronBoost * coalEffMult, activeIronSlots)
+      ? (1 + activeIronSlots * perIronBoost * coalEffMult)
       : 1.0;
     if (furnaceIronMult > 1.0001) {
       prod.iron_ore *= furnaceIronMult;
     }
 
-    // 先扣除已激活铁矿炉与待激活精钢炉对应的燃料
+    // 扣除已激活槽位的燃料消耗
     const coalFuelUsedFirst = Math.min(sustainedCoalSlots, activeIronSlots + fuelFedSteelSlots);
     const woodFuelUsedFirst = Math.min(sustainedWoodSlots, Math.max(0, activeIronSlots + fuelFedSteelSlots - coalFuelUsedFirst));
     if (coalFuelUsedFirst > 0) drain.coal += coalFuelUsedFirst * coalBurnPerSlot;
     if (woodFuelUsedFirst > 0) drain.lumber += woodFuelUsedFirst * woodBurnPerSlot;
 
-    // 10b. 精钢冶炼模式（每炉耗 2.0 铁矿/s + 0.30 煤炭/s -> 产 1.0 精钢/s * 倍率）
+    // 10b. 精钢冶炼模式：每槽严格耗 2.0 铁矿/s + 0.35 煤炭/s（外加燃料！）→ 产 1.0 × steelYieldMult（封顶 ~1.85/s）
+    const steelAdd = coalBonus
+      + (t.crucible_steel ? 0.12 : 0)
+      + (t.bessemer_proto ? 0.15 : 0)
+      + (t.hot_blast_stove ? 0.12 : 0)
+      + (ws >= 3 ? 0.10 : 0)
+      + (state.gov === 'guild_commonwealth' ? 0.08 : 0)
+      + (state.furnaceBoostTimer > 0 ? 0.15 : 0)
+      + Math.min(0.10, (b.steam_boiler || 0) * 0.05)
+      + Math.max(0, (mods.steelCraftMult || 1) - 1);
+    const steelBaseYield = Math.min(1.65, 1 + steelAdd);
+    const opBonusPct = Math.min(0.12, furnaceOps * 0.03);
+    const steelPerSlot = Math.min(1.85, steelBaseYield * (1 + opBonusPct)) * PRESTIGE.getCraftYieldMult();
+
     let activeSteelSlots = 0;
     let steelOreThrottled = false;
     if (fuelFedSteelSlots > 0 && isCraftUnlocked('steel') && !starving) {
       for (let i = 1; i <= fuelFedSteelSlots; i++) {
         const oreNeed = i * 2.0;
-        const coalNeed = i * 0.30;
+        const coalNeed = i * 0.35;
         const okOre = (prod.iron_ore - drain.iron_ore) >= oreNeed * 0.65 || (state.resources.iron_ore || 0) > oreNeed * 2.0;
         const okCoal = (prod.coal - drain.coal) >= coalNeed * 0.65 || (state.resources.coal || 0) > coalNeed * 2.0;
         if (okOre && okCoal) activeSteelSlots = i;
@@ -1331,20 +1438,8 @@
       }
       if (activeSteelSlots > 0) {
         drain.iron_ore += activeSteelSlots * 2.0;
-        drain.coal += activeSteelSlots * 0.30;
-        const guildMult = state.gov === 'guild_commonwealth' ? 1.22 : 1.0;
-        const boilerIndMult = 1 + (b.steam_boiler || 0) * 0.25;
-        const steelYieldMult = coalEffMult
-          * (1 + furnaceOps * 0.14)
-          * (t.crucible_steel ? 1.35 : 1.0)
-          * (t.bessemer_proto ? 1.30 : 1.0)
-          * (t.hot_blast_stove ? 1.35 : 1.0)
-          * (t.steel_dome_craft ? 1.30 : 1.0)
-          * (ws >= 3 ? 1.25 : 1.0)
-          * (state.furnaceBoostTimer > 0 ? 1.30 : 1.0)
-          * guildMult * boilerIndMult * mods.craftMult * mods.steelCraftMult
-          * morale.prodMult * (state.unified ? (state.gov === 'federation' ? 1.15 : 1.10) : 1.0);
-        crafts.steel += activeSteelSlots * 1.0 * steelYieldMult;
+        drain.coal += activeSteelSlots * 0.35;
+        crafts.steel += activeSteelSlots * steelPerSlot;
       }
     }
 
@@ -1363,30 +1458,27 @@
       coalEffMult,
       perIronBoost,
       furnaceIronMult,
+      opBonusPct,
+      steelPerSlot,
       fuelThrottled,
       steelOreThrottled
     };
 
-    // 11. 水泥工自动生产灰浆水泥（受水泥磨坊与水泥机械传动 +28% 放大）
-    const guildIndMult = state.gov === 'guild_commonwealth' ? 1.22 : 1.0;
-    const boilerIndMult = 1 + (b.steam_boiler || 0) * 0.25;
+    // 11. 水泥工自动生产灰浆水泥（Evolve 慢速周期 ~62s/件，提速同步等比耗料！）
+    const craftSpeedPrestige = PRESTIGE.getCraftSpeedMult();
+    const craftHasteMult = state.craftBoostTimer > 0 ? 1.12 : 1.0;
     const cementN = j.cement_worker || 0;
     if (cementN > 0 && isCraftUnlocked('cement') && !starving) {
       const cr = DATA.CRAFT_RES_BY_ID.cement;
-      const millSpd = 1 + (b.cement_mill || 0) * 0.20;
-      const pwrCemMult = pwr.active.cement ? (1 + pwr.cementBonusPct) : 1.0;
-      const yieldMult = mods.craftMult * mods.cementCraftMult * guildIndMult * boilerIndMult
-        * pwrCemMult
-        * (t.mechanical_gears ? 1.15 : 1.0)
-        * (t.crane_hoists ? 1.30 : 1.0)
-        * (t.steel_dome_craft ? 1.30 : 1.0)
-        * (ws >= 3 ? 1.25 : 1.0);
-      const recipeRate = cementN * 0.102 * millSpd * globalBase;
+      const millSpd = 1 + (b.cement_mill || 0) * 0.08;
+      const pwrCemSpd = pwr.active.cement ? (1 + pwr.cementBonusPct) : 1.0;
+      const yieldMult = computeCraftYieldMult('cement');
+      const recipeRate = cementN * (1 / 62) * millSpd * pwrCemSpd * craftHasteMult * globalBase * craftSpeedPrestige;
       let canFeed = true;
       for (const [rk, rv] of Object.entries(cr.recipe)) {
         const need = rv * recipeRate;
-        const safeFloor = Math.min(95, getResourceCap(rk) * 0.20);
-        if ((prod[rk] - drain[rk]) < need * 1.1 && (state.resources[rk] || 0) < Math.max(safeFloor, need * 2)) {
+        const safeFloor = Math.min(60, getResourceCap(rk) * 0.15);
+        if ((prod[rk] - drain[rk]) < need * 1.02 && (state.resources[rk] || 0) < Math.max(safeFloor, need * 3)) {
           canFeed = false; break;
         }
       }
@@ -1396,42 +1488,32 @@
       }
     }
 
-    // 12. 铁镜工匠（+炉工助锻熟铁）自动生产熟铁锭与光学玻璃（精密工坊机械传动 +25%）
+    // 12. 铁镜工匠（+炉工助锻熟铁）自动生产熟铁锭（~52s）与光学玻璃（~68s），严格按配方耗料！
     const artisanN = j.artisan || 0;
-    const effIronWorkers = artisanN + furnaceOps * 0.35;
+    const effIronWorkers = artisanN + furnaceOps * 0.25;
     const artisanCrafts = ['iron', 'glass'].filter(id => isCraftUnlocked(id));
     if (effIronWorkers > 0 && artisanCrafts.length > 0 && !starving) {
       const targets = (state.artisanFocus !== 'auto' && isCraftUnlocked(state.artisanFocus))
         ? [state.artisanFocus]
         : artisanCrafts;
       const share = 1 / targets.length;
-      const pwrCraftMult = pwr.active.craft ? (1 + pwr.craftBonusPct) : 1.0;
+      const pwrCraftSpd = pwr.active.craft ? (1 + pwr.craftBonusPct) : 1.0;
 
       for (const cid of targets) {
         const cr = DATA.CRAFT_RES_BY_ID[cid];
-        const workers = cid === 'iron' ? (artisanN * share + furnaceOps * 0.35) : (artisanN * share);
+        const workers = cid === 'iron' ? (artisanN * share + furnaceOps * 0.25) : (artisanN * share);
         if (workers <= 0) continue;
+        const baseSec = cid === 'iron' ? 52 : 56;
         const bldSpd = cid === 'iron'
-          ? (1 + (b.blast_furnace || 0) * 0.14)
-          : (1 + (b.glass_foundry || 0) * 0.20);
-        let yieldMult = mods.craftMult * guildIndMult * boilerIndMult * pwrCraftMult;
-        if (cid === 'iron') {
-          yieldMult *= mods.ironCraftMult
-            * (t.wrought_forging ? 1.30 : 1.0)
-            * (t.mechanical_gears ? 1.15 : 1.0)
-            * (t.crucible_steel ? 1.25 : 1.0);
-        } else {
-          yieldMult *= mods.glassCraftMult
-            * (t.optical_lenses ? 1.25 : 1.0)
-            * (t.steel_dome_craft ? 1.30 : 1.0)
-            * (ws >= 3 ? 1.25 : 1.0);
-        }
-        const recipeRate = workers * 0.098 * bldSpd * globalBase;
+          ? (1 + (b.blast_furnace || 0) * 0.06)
+          : (1 + (b.glass_foundry || 0) * 0.12);
+        const yieldMult = computeCraftYieldMult(cid);
+        const recipeRate = workers * (1 / baseSec) * bldSpd * pwrCraftSpd * craftHasteMult * globalBase * craftSpeedPrestige;
         let canFeed = true;
         for (const [rk, rv] of Object.entries(cr.recipe)) {
           const need = rv * recipeRate;
-          const safeFloor = Math.min(95, getResourceCap(rk) * 0.20);
-          if ((prod[rk] - drain[rk]) < need * 1.1 && (state.resources[rk] || 0) < Math.max(safeFloor, need * 2)) {
+          const safeFloor = Math.min(60, getResourceCap(rk) * 0.15);
+          if ((prod[rk] - drain[rk]) < need * 1.02 && (state.resources[rk] || 0) < Math.max(safeFloor, need * 3)) {
             canFeed = false; break;
           }
         }
@@ -1487,16 +1569,16 @@
   function getManualGain(type) {
     const mods = getMods();
     const t = state.techs;
-    const click = mods.gatherClickMult * (t.wrought_forging ? 1.35 : 1.0);
-    if (type === 'food') return Math.max(3, Math.round(6.5 * (t.iron_plough ? 1.35 : 1) * mods.foodMult * click));
-    if (type === 'lumber') return Math.max(3, Math.round(5.5 * (t.lumber_sawmill ? 1.35 : 1) * mods.lumberMult * click));
-    if (type === 'stone') return Math.max(3, Math.round(5.5 * (t.black_powder_mining ? 1.35 : 1) * mods.stoneMult * click));
+    const click = mods.gatherClickMult * (t.wrought_forging ? 1.25 : 1.0);
+    if (type === 'food') return Math.max(3, Math.round(5.0 * (t.iron_plough ? 1.25 : 1) * mods.foodMult * click));
+    if (type === 'lumber') return Math.max(2, Math.round(4.2 * (t.lumber_sawmill ? 1.25 : 1) * mods.lumberMult * click));
+    if (type === 'stone') return Math.max(2, Math.round(4.2 * (t.black_powder_mining ? 1.25 : 1) * mods.stoneMult * click));
     if (type === 'ore') {
-      const fe = Math.max(2, Math.round(4.2 * (t.black_powder_mining ? 1.35 : 1) * mods.oreMult * click));
-      const co = isBaseResUnlocked('coal') ? Math.max(2, Math.round(3.0 * (t.black_powder_mining ? 1.35 : 1) * mods.coalMult * click)) : 0;
+      const fe = Math.max(2, Math.round(3.2 * (t.black_powder_mining ? 1.25 : 1) * mods.oreMult * click));
+      const co = isBaseResUnlocked('coal') ? Math.max(1, Math.round(2.4 * (t.black_powder_mining ? 1.25 : 1) * mods.coalMult * click)) : 0;
       return { iron_ore: fe, coal: co };
     }
-    return 3;
+    return 2;
   }
 
   function doManualGather(type, zoneHint) {
@@ -1532,23 +1614,8 @@
   function craftManual(craftId, times = 1) {
     const cr = DATA.CRAFT_RES_BY_ID[craftId];
     if (!cr || !isCraftUnlocked(craftId)) return false;
-    const mods = getMods();
-    const t = state.techs;
-    const ws = state.wonderStage || 0;
-    const pwr = computePowerState();
 
-    let yieldPer = mods.craftMult * (state.gov === 'guild_commonwealth' ? 1.22 : 1.0);
-    if (craftId === 'iron') {
-      yieldPer *= mods.ironCraftMult * (t.wrought_forging ? 1.30 : 1.0) * (t.crucible_steel ? 1.25 : 1.0) * (pwr.active.craft ? 1.25 : 1.0);
-    } else if (craftId === 'steel') {
-      yieldPer *= mods.steelCraftMult * (t.crucible_steel ? 1.30 : 1.0) * (t.hot_blast_stove ? 1.25 : 1.0) * (ws >= 3 ? 1.20 : 1.0);
-    } else if (craftId === 'cement') {
-      yieldPer *= mods.cementCraftMult * (t.crane_hoists ? 1.25 : 1.0) * (pwr.active.cement ? 1.25 : 1.0) * (ws >= 3 ? 1.20 : 1.0);
-    } else if (craftId === 'glass') {
-      yieldPer *= mods.glassCraftMult * (t.optical_lenses ? 1.25 : 1.0) * (pwr.active.craft ? 1.25 : 1.0) * (ws >= 3 ? 1.20 : 1.0);
-    }
-    yieldPer = Math.max(1, Number(yieldPer.toFixed(2)));
-
+    const yieldPer = Math.max(1, Number(computeCraftYieldMult(craftId).toFixed(2)));
     const maxAttempts = times === 'max' ? 50 : Math.max(1, Number(times) || 1);
     let made = 0;
     for (let i = 0; i < maxAttempts; i++) {
@@ -1852,11 +1919,11 @@
       const ws = state.wonderStage || 0;
       const finaleName = getTechView(DATA.TECH_BY_ID.dawn_of_steam).name;
       if (ws >= 4) {
-        addLog(`🏆 首座「${bName}」(+6 MW) 鸣笛运转！收官前提全部达成，立即研究「${finaleName}」！`, 'milestone');
+        addLog(`🏆 首座「${bName}」(+5 MW) 鸣笛运转！收官前提全部达成，立即研究「${finaleName}」！`, 'milestone');
       } else {
-        addLog(`⚡ 首座「${bName}」(+6 MW) 运转！再将「${prof.wonderName}」推进至 4/4（现 ${ws}/4），即可研究「${finaleName}」！`, 'milestone');
+        addLog(`⚡ 首座「${bName}」(+5 MW) 运转！再将「${prof.wonderName}」推进至 4/4（现 ${ws}/4），即可研究「${finaleName}」！`, 'milestone');
       }
-      showToast(`⚡ 「${bName}」运转 (+6 MW)！`);
+      showToast(`⚡ 「${bName}」运转 (+5 MW)！`);
     }
 
     renderAllPanels(true);
@@ -2118,7 +2185,7 @@
       return false;
     }
     const mods = getMods();
-    const lootMult = mods.raidLootMult * (state.techs.heavy_cataphracts ? 1.30 : 1.0);
+    const lootMult = mods.raidLootMult * (state.techs.heavy_cataphracts ? 1.25 : 1.0);
     const got = [];
     for (const [k, v] of Object.entries(p.raidLoot)) {
       if (DATA.BASE_RES_BY_ID[k] && !isBaseResUnlocked(k)) continue;
@@ -2128,8 +2195,8 @@
       got.push(`${getResName(k)} +${amt}`);
     }
     st.hstl = Math.min(100, (st.hstl || 0) + 10);
-    st.cooldown = 22;
-    if (state.gov !== 'empire_monarchy') state.warWearyTimer = 22;
+    st.cooldown = 45;
+    if (state.gov !== 'empire_monarchy') state.warWearyTimer = 25;
 
     const pv = getProvinceView(provId);
     AudioFX.chord();
@@ -2163,7 +2230,7 @@
     if (state.gov !== 'empire_monarchy') state.warWearyTimer = 28;
 
     const pv = getProvinceView(provId);
-    const bonusPct = state.gov === 'federation' ? 8 : 6;
+    const bonusPct = state.gov === 'federation' ? 4 : 3;
     AudioFX.chord();
     addLog(`⚔ 铁甲围城占领「${pv.name}」！锁定 ${reqLock} 名驻军（大一统后解除），永久全局产出 +${bonusPct}% 并按秒上缴矿粮！`, 'milestone');
     showToast(`⚔ 已占领「${pv.name}」(${getIntegratedProvinceCount()}/3)`);
@@ -2206,7 +2273,7 @@
     st.lockedSoldiers = 0;
     st.hstl = 0;
     const pv = getProvinceView(provId);
-    const bonusPct = state.gov === 'federation' ? 8 : 6;
+    const bonusPct = state.gov === 'federation' ? 4 : 3;
     AudioFX.chord();
     addLog(`🕊 「${pv.name}」仰慕声望和平归附！永久全局产出 +${bonusPct}% 并贡献行省产出！`, 'milestone');
     showToast(`🕊 「${pv.name}」和平归附 (${getIntegratedProvinceCount()}/3)`);
@@ -2233,7 +2300,7 @@
     st.status = 'purchased';
     st.lockedSoldiers = 0;
     const pv = getProvinceView(provId);
-    const bonusPct = state.gov === 'federation' ? 8 : 6;
+    const bonusPct = state.gov === 'federation' ? 4 : 3;
     const upkeepNote = state.gov === 'federation' ? '（联邦政体免除 12% 维护税！）' : '（税收维护 -12%，联邦或大一统后免除）';
     AudioFX.chord();
     addLog(`💰 国库斥资 ${goldCost} ${getResName('gold')}完成「${pv.name}」财政并购！永久全局产出 +${bonusPct}% ${upkeepNote}`, 'milestone');
@@ -2255,12 +2322,12 @@
       if (state.provinces[p.id]) state.provinces[p.id].lockedSoldiers = 0;
     }
     const prof = getProfile();
-    const gPct = state.gov === 'federation' ? 32 : 25;
+    const gPct = state.gov === 'federation' ? 24 : 18;
     AudioFX.chord();
     addLog(prof.isAquatic
-      ? `👑 【深海帝国大一统】宣告达成！一切驻军锁定与财政维护清零，永久获得全局产出 +${gPct}%、全库容 +50%、铭币上限 +25%！`
-      : `👑 【帝国大一统】宣告达成！一切占领驻军锁定与并购税收维护清零，永久获得全局产出 +${gPct}%、全库容 +50%、国库上限 +25%！`, 'milestone');
-    showToast(`👑 帝国大一统达成！全局 +${gPct}% · 全库容 +50%！`);
+      ? `👑 【深海帝国大一统】宣告达成！一切驻军锁定与财政维护清零，永久获得全局产出 +${gPct}%、仓储建筑库容 +35%、铭币上限 +20%、博物上限 +15%！`
+      : `👑 【帝国大一统】宣告达成！一切占领驻军锁定与并购税收维护清零，永久获得全局产出 +${gPct}%、仓储建筑库容 +35%、国库上限 +20%、科学上限 +15%！`, 'milestone');
+    showToast(`👑 帝国大一统达成！全局 +${gPct}% · 仓储 +35%！`);
     SCENE.spawnInteractiveHint('capital', `👑 帝国大一统 +${gPct}%!`, '#fde047');
     saveGame();
     renderAllPanels(true);
@@ -2311,8 +2378,8 @@
     state.festivalTimer = 45;
     state.festivalCooldown = 95;
     AudioFX.chord();
-    addLog(`🎉 全境举行为期 45 秒的「${festName}」！士气 +16%、士气上限 +12%。`, 'milestone');
-    SCENE.spawnInteractiveHint('capital', `${festName} 士气+16%!`, '#fde047');
+    addLog(`🎉 全境举行为期 45 秒的「${festName}」！士气 +14%、士气上限 +8%。`, 'milestone');
+    SCENE.spawnInteractiveHint('capital', `${festName} 士气+14%!`, '#fde047');
     refreshFastUI();
     return true;
   }
@@ -2497,6 +2564,22 @@
     });
   }
 
+  function checkAndStartHotspotCooldown(cdKey, durationSec, zoneId, hx, hy) {
+    if (!state.hotspotCooldowns || typeof state.hotspotCooldowns !== 'object') {
+      state.hotspotCooldowns = {};
+    }
+    const rem = state.hotspotCooldowns[cdKey] || 0;
+    if (rem > 0.05) {
+      const msg = `冷却中 (${Math.ceil(rem)}s)`;
+      AudioFX.tap(240, 0.04, 'square', 0.02);
+      SCENE.spawnInteractiveHint(zoneId || 'capital', msg, '#cbd5e1', hx, hy);
+      showToast(msg);
+      return false;
+    }
+    state.hotspotCooldowns[cdKey] = durationSec;
+    return true;
+  }
+
   function handleZoneAction(zoneId, actionId, payload) {
     const mods = getMods();
     const prof = getProfile();
@@ -2506,18 +2589,20 @@
 
     if (zoneId && zoneId !== 'overview' && !DATA.isZoneUnlocked(zoneId, state)) {
       handleLockedZoneClick(zoneId);
-      return;
+      return false;
     }
 
     if (actionId === 'repel_raid') {
       if (state.raid.phase !== 'none') {
         repelRaidClick();
-      } else {
-        state.drillBoostTimer = 30;
-        AudioFX.tap(480, 0.055, 'triangle', 0.036);
-        SCENE.spawnInteractiveHint(zoneId || 'citadel', '边防戒备 军力+15%(30s)!', '#fecdd3', hx, hy);
+        return true;
       }
-      return;
+      if (!checkAndStartHotspotCooldown('drill_legion', 15, zoneId || 'citadel', hx, hy)) return false;
+      state.drillBoostTimer = 25;
+      AudioFX.tap(480, 0.055, 'triangle', 0.036);
+      SCENE.spawnInteractiveHint(zoneId || 'citadel', '边防戒备 军力+12%(25s)!', '#fecdd3', hx, hy);
+      refreshFastUI();
+      return true;
     }
 
     if (actionId === 'inspect_wonder') {
@@ -2537,32 +2622,32 @@
           : `研究蓝图后在此立起${prof.wonderName}`,
         '#fde047', hx, hy);
     } else if (actionId === 'collect_mint') {
-      const gAmt = Math.max(5, Math.round((8 + state.pop * 0.5 + (state.jobs.banker || 0) * 3.5) * mods.goldMult * mods.gatherClickMult));
+      if (!checkAndStartHotspotCooldown('collect_mint', 15, 'capital', hx, hy)) return false;
+      const gAmt = Math.max(5, Math.round((5 + state.pop * 0.15) * mods.goldMult));
       addResource('gold', gAmt);
       AudioFX.tap(620, 0.055, 'triangle', 0.035);
-      SCENE.spawnInteractiveHint('capital', `巡查铸币 +${gAmt} ${getResName('gold')}`, '#fde047', hx, hy);
+      SCENE.spawnInteractiveHint('capital', `巡查${prof.isAquatic ? '铭币' : '铸币'} +${gAmt} ${getResName('gold')}`, '#fde047', hx, hy);
     } else if (actionId === 'press_books') {
-      state.pressBoostTimer = 25;
-      const kn = Math.max(3, Math.round((4.5 + (state.buildings.printing_hall || 0) * 2.5) * mods.knowledgeMult * mods.gatherClickMult));
+      if (!checkAndStartHotspotCooldown('press_books', 18, 'capital', hx, hy)) return false;
+      state.pressBoostTimer = 15;
+      const kn = Math.max(4, Math.round(4 * mods.knowledgeMult));
       addResource('knowledge', kn);
       AudioFX.tap(650, 0.055, 'triangle', 0.036);
-      SCENE.spawnInteractiveHint('capital', `${prof.isAquatic ? '晶板铭印' : '督印典籍'} +20%(25s) · +${kn}`, '#99f6e4', hx, hy);
+      SCENE.spawnInteractiveHint('capital', `${prof.isAquatic ? '晶板铭印' : '督印典籍'} +12%(15s) · +${kn}`, '#99f6e4', hx, hy);
     } else if (actionId === 'stoke_blast') {
-      state.furnaceBoostTimer = 25;
-      if (isCraftUnlocked('steel') && canAfford(DATA.CRAFT_RES_BY_ID.steel.recipe)) {
-        craftManual('steel', 1);
-      } else if (isCraftUnlocked('iron') && canAfford(DATA.CRAFT_RES_BY_ID.iron.recipe)) {
-        craftManual('iron', 1);
-      } else {
-        const og = getManualGain('ore');
-        addResource('iron_ore', og.iron_ore);
-        if (og.coal > 0) addResource('coal', og.coal);
-        AudioFX.tap(520, 0.06, 'triangle', 0.038);
-        SCENE.spawnInteractiveHint('steelworks', prof.isAquatic ? `热泉增压 +30%(25s) · +${og.iron_ore}铁砂` : `鼓风旺炉 +30%(25s) · +${og.iron_ore}铁`, '#fde047', hx, hy);
-      }
+      if (!checkAndStartHotspotCooldown('stoke_blast', 15, 'steelworks', hx, hy)) return false;
+      state.furnaceBoostTimer = 15;
+      const rawOre = Math.max(2, Math.round(3 * mods.oreMult));
+      addResource('iron_ore', rawOre);
+      AudioFX.tap(520, 0.06, 'triangle', 0.038);
+      SCENE.spawnInteractiveHint('steelworks',
+        prof.isAquatic ? `热泉增压 +15%(15s) · +${rawOre}铁砂` : `炉势助推 +15%(15s) · +${rawOre}铁矿`,
+        '#fde047', hx, hy);
     } else if (actionId === 'mine_iron_coal') {
+      if (!checkAndStartHotspotCooldown('mine_iron_coal', 8, 'steelworks', hx, hy)) return false;
       doManualGather('ore', 'steelworks');
     } else if (actionId === 'pour_cement') {
+      if (!checkAndStartHotspotCooldown('pour_cement', 12, 'steelworks', hx, hy)) return false;
       if (isCraftUnlocked('cement') && canAfford(DATA.CRAFT_RES_BY_ID.cement.recipe)) {
         craftManual('cement', 1);
       } else {
@@ -2572,54 +2657,64 @@
         SCENE.spawnInteractiveHint('steelworks', `${prof.isAquatic ? '采掘玄武粉' : '整备灰浆石'} +${st} ${getResName('stone')}`, '#e7e5e4', hx, hy);
       }
     } else if (actionId === 'observe_stars') {
-      state.observeBoostTimer = 25;
-      const kn = Math.max(4, Math.round((5 + (state.buildings.observatory || 0) * 3) * mods.knowledgeMult * mods.gatherClickMult));
+      if (!checkAndStartHotspotCooldown('observe_stars', 18, 'academy', hx, hy)) return false;
+      state.observeBoostTimer = 15;
+      const kn = Math.max(5, Math.round(5 * mods.knowledgeMult));
       addResource('knowledge', kn);
       AudioFX.tap(680, 0.055, 'sine', 0.036);
-      SCENE.spawnInteractiveHint('academy', `${prof.isAquatic ? '观潮校准' : '观星校准'} +25%(25s) · +${kn}`, '#7dd3fc', hx, hy);
+      SCENE.spawnInteractiveHint('academy', `${prof.isAquatic ? '观潮校准' : '观星校准'} +15%(15s) · +${kn}`, '#7dd3fc', hx, hy);
     } else if (actionId === 'debate_academy') {
-      const kn = Math.max(4, Math.round((5.5 + (state.buildings.grand_academy || 0) * 2.5) * mods.knowledgeMult * mods.gatherClickMult));
+      if (!checkAndStartHotspotCooldown('debate_academy', 18, 'academy', hx, hy)) return false;
+      const kn = Math.max(4, Math.round(4 * mods.knowledgeMult));
       addResource('knowledge', kn);
       AudioFX.tap(620, 0.055, 'triangle', 0.035);
       SCENE.spawnInteractiveHint('academy', `${prof.isAquatic ? '博物论辩' : '学院论辩'} +${kn} ${getResName('knowledge')}`, '#99f6e4', hx, hy);
     } else if (actionId === 'harvest_crop') {
-      const mult = p.ripe ? 1.65 : 1.0;
-      const amt = Math.max(4, Math.round(getManualGain('food') * mult));
+      const plotKey = 'harvest_crop:' + (p.plotId !== undefined && p.plotId !== null ? String(p.plotId) : 'default');
+      if (!checkAndStartHotspotCooldown(plotKey, 8, 'estate', hx, hy)) return false;
+      const mult = p.ripe ? 1.45 : 1.0;
+      const amt = Math.max(3, Math.round(getManualGain('food') * mult));
       addResource('food', amt);
       AudioFX.tap(p.ripe ? 610 : 510, 0.055, 'triangle', 0.036);
-      SCENE.spawnInteractiveHint('estate', `${prof.isAquatic ? '藻园丰收' : '农场抢收'} +${amt} ${getResName('food')}`, '#bbf7d0', hx, hy);
+      SCENE.spawnInteractiveHint('estate', `${prof.isAquatic ? '藻园采收' : '庄园抢收'} +${amt} ${getResName('food')}`, '#bbf7d0', hx, hy);
     } else if (actionId === 'toggle_mill_wheel') {
-      state.millBoostTimer = 25;
       const mills = state.buildings.watermill_estate || 0;
       if (mills > 0) {
         const cur = state.power.millPowerSlots || 0;
         const next = cur >= mills ? 0 : cur + 1;
         state.power.millPowerSlots = next;
+        const canBoost = checkAndStartHotspotCooldown('toggle_mill_wheel', 12, 'estate', hx, hy);
+        if (canBoost) state.millBoostTimer = 15;
         AudioFX.tap(560, 0.06, 'sine', 0.036);
-        SCENE.spawnInteractiveHint('estate', `轮机切换：动力 ${next}/${mills} (+${next * 2}MW) · 增效25s`, '#bae6fd', hx, hy);
+        SCENE.spawnInteractiveHint('estate', `轮机切换：动力 ${next}/${mills} (+${next * 2}MW)${canBoost ? ' · 增效15s' : ''}`, '#bae6fd', hx, hy);
       } else {
+        if (!checkAndStartHotspotCooldown('toggle_mill_wheel', 12, 'estate', hx, hy)) return false;
         const amt = getManualGain('food');
         addResource('food', amt);
         AudioFX.tap(540, 0.055, 'sine', 0.035);
         SCENE.spawnInteractiveHint('estate', `调试轮轴 +${amt} ${getResName('food')}`, '#bae6fd', hx, hy);
       }
     } else if (actionId === 'clear_pest') {
-      const amt = Math.max(4, Math.round(getManualGain('food') * 1.45));
+      if (!checkAndStartHotspotCooldown('clear_pest', 10, 'estate', hx, hy)) return false;
+      const amt = Math.max(3, Math.round(getManualGain('food') * 1.25));
       addResource('food', amt);
       AudioFX.tap(620, 0.06, 'triangle', 0.038);
       SCENE.spawnInteractiveHint('estate', `${prof.isAquatic ? '清除噬藻海胆' : '除害护庄'} +${amt} ${getResName('food')}`, '#86efac', hx, hy);
     } else if (actionId === 'check_silo') {
-      state.siloAirTimer = 40;
-      const saved = Math.max(4, Math.round(getManualGain('food') * 1.15));
+      if (!checkAndStartHotspotCooldown('check_silo', 15, 'estate', hx, hy)) return false;
+      state.siloAirTimer = 30;
+      const saved = Math.max(3, Math.round(getManualGain('food') * 0.85));
       addResource('food', saved);
       AudioFX.tap(500, 0.055, 'triangle', 0.035);
-      SCENE.spawnInteractiveHint('estate', prof.isAquatic ? `保鲜仓巡检 减损(40s) +${saved}` : `铁仓通风 腐败减半(40s) +${saved}`, '#fef08a', hx, hy);
+      SCENE.spawnInteractiveHint('estate', prof.isAquatic ? `保鲜仓巡检 减损(30s) +${saved}` : `铁仓通风 腐败减半(30s) +${saved}`, '#fef08a', hx, hy);
     } else if (actionId === 'drill_legion') {
-      state.drillBoostTimer = 30;
+      if (!checkAndStartHotspotCooldown('drill_legion', 15, 'citadel', hx, hy)) return false;
+      state.drillBoostTimer = 25;
       AudioFX.tap(480, 0.06, 'triangle', 0.038);
-      SCENE.spawnInteractiveHint('citadel', `${prof.isAquatic ? '钢卫演武' : '铁军演武'} 军力+15%(30s)!`, '#fecdd3', hx, hy);
+      SCENE.spawnInteractiveHint('citadel', `${prof.isAquatic ? '钢卫演武' : '铁军演武'} 军力+12%(25s)!`, '#fecdd3', hx, hy);
     } else if (actionId === 'dispatch_port') {
-      const g = Math.max(8, Math.round((12 + getUsedTradeRoutes() * 4.5) * mods.goldMult * mods.gatherClickMult));
+      if (!checkAndStartHotspotCooldown('dispatch_port', 18, 'citadel', hx, hy)) return false;
+      const g = Math.max(8, Math.round((10 + getUsedTradeRoutes() * 1.5) * mods.goldMult));
       addResource('gold', g);
       AudioFX.tap(600, 0.055, 'triangle', 0.036);
       SCENE.spawnInteractiveHint('citadel', prof.isAquatic ? `催发洋流商舟 +${g}${getResName('gold')}` : `催发大港货轮 +${g}${getResName('gold')}`, '#fde047', hx, hy);
@@ -2627,38 +2722,67 @@
       if (activeTab !== 'civic') switchTab('civic');
       const sec = document.getElementById('provincesSection');
       if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      const kn = Math.max(3, Math.round(4 * mods.knowledgeMult * mods.gatherClickMult));
+      if (!checkAndStartHotspotCooldown('inspect_province', 15, 'citadel', hx, hy)) return false;
+      const kn = Math.max(3, Math.round(3 * mods.knowledgeMult));
       addResource('knowledge', kn);
       AudioFX.tap(640, 0.055, 'triangle', 0.035);
       SCENE.spawnInteractiveHint('citadel', `${prof.isAquatic ? '检视三海省军情' : '检视三行省军情'} +${kn} ${getResName('knowledge')}`, '#99f6e4', hx, hy);
     } else if (actionId === 'inspire_villager') {
       const job = p.job || 'farmer';
-      if (job === 'iron_miner' || job === 'coal_miner') doManualGather('ore', zoneId);
-      else if (job === 'lumberjack') doManualGather('lumber', zoneId);
-      else if (job === 'scholar') {
-        const kn = Math.max(3, Math.round(4.5 * mods.knowledgeMult * mods.gatherClickMult));
+      if (!checkAndStartHotspotCooldown('inspire_villager:' + job, 10, zoneId || 'capital', hx, hy)) return false;
+      if (job === 'iron_miner' || job === 'coal_miner') {
+        const og = getManualGain('ore');
+        addResource('iron_ore', Math.max(2, Math.round(og.iron_ore * 0.75)));
+        if (og.coal > 0) addResource('coal', Math.max(1, Math.round(og.coal * 0.75)));
+        AudioFX.tap(480, 0.05, 'triangle', 0.034);
+        SCENE.spawnInteractiveHint(zoneId, `矿班鼓舞 +${Math.max(2, Math.round(og.iron_ore * 0.75))} ${getResName('iron_ore')}`, '#cbd5e1', hx, hy);
+      } else if (job === 'lumberjack') {
+        const amt = Math.max(2, Math.round(getManualGain('lumber') * 0.75));
+        addResource('lumber', amt);
+        AudioFX.tap(420, 0.05, 'triangle', 0.032);
+        SCENE.spawnInteractiveHint(zoneId, `采材鼓舞 +${amt} ${getResName('lumber')}`, '#fde68a', hx, hy);
+      } else if (job === 'scholar') {
+        const kn = Math.max(3, Math.round(3 * mods.knowledgeMult));
         addResource('knowledge', kn);
         AudioFX.tap(660, 0.055, 'triangle', 0.035);
         SCENE.spawnInteractiveHint(zoneId, `格物启迪 +${kn} ${getResName('knowledge')}`, '#99f6e4', hx, hy);
       } else if (job === 'banker') {
-        const g = Math.max(6, Math.round(11 * mods.goldMult * mods.gatherClickMult));
+        const g = Math.max(5, Math.round(6 * mods.goldMult));
         addResource('gold', g);
         AudioFX.tap(620, 0.055, 'triangle', 0.035);
         SCENE.spawnInteractiveHint(zoneId, `核账增收 +${g} ${getResName('gold')}`, '#fde047', hx, hy);
-      } else if (job === 'furnace_op' && (isCraftUnlocked('steel') || isCraftUnlocked('iron'))) {
-        const tgt = isCraftUnlocked('steel') ? 'steel' : 'iron';
-        addResource(tgt, 1);
+      } else if (job === 'furnace_op') {
+        // 严禁零原料白送精钢/熟铁：改为短暂高炉提效 + 微量铁矿原料
+        state.furnaceBoostTimer = Math.max(state.furnaceBoostTimer, 12);
+        const oreAmt = Math.max(2, Math.round(3 * mods.oreMult));
+        addResource('iron_ore', oreAmt);
         AudioFX.tap(600, 0.055, 'triangle', 0.036);
-        SCENE.spawnInteractiveHint(zoneId, `巧匠加锻 +1 ${getResName(tgt)}`, '#fef08a', hx, hy);
-      } else if (job === 'cement_worker' && isCraftUnlocked('cement')) {
-        addResource('cement', 1);
+        SCENE.spawnInteractiveHint(zoneId, `炉班鼓舞 +15%(12s) · +${oreAmt} ${getResName('iron_ore')}`, '#fef08a', hx, hy);
+      } else if (job === 'cement_worker') {
+        // 严禁零原料白送水泥：改为短暂工坊提速 + 微量石料原料
+        state.craftBoostTimer = Math.max(state.craftBoostTimer, 12);
+        const stAmt = Math.max(3, Math.round(4 * mods.stoneMult));
+        addResource('stone', stAmt);
         AudioFX.tap(580, 0.055, 'triangle', 0.036);
-        SCENE.spawnInteractiveHint(zoneId, `加速拌料 +1 ${getResName('cement')}`, '#e7e5e4', hx, hy);
+        SCENE.spawnInteractiveHint(zoneId, `拌料提速 +12%(12s) · +${stAmt} ${getResName('stone')}`, '#e7e5e4', hx, hy);
+      } else if (job === 'artisan') {
+        // 严禁零原料白送熟铁/玻璃：改为短暂工坊提速 + 微量矿石原料
+        state.craftBoostTimer = Math.max(state.craftBoostTimer, 12);
+        const oreAmt = Math.max(2, Math.round(2 * mods.oreMult));
+        const stAmt = Math.max(2, Math.round(3 * mods.stoneMult));
+        addResource('iron_ore', oreAmt);
+        addResource('stone', stAmt);
+        AudioFX.tap(590, 0.055, 'triangle', 0.036);
+        SCENE.spawnInteractiveHint(zoneId, `工坊提速 +12%(12s) · +${oreAmt}${getResName('iron_ore')}/+${stAmt}${getResName('stone')}`, '#bae6fd', hx, hy);
       } else {
-        doManualGather('food', zoneId);
+        const amt = Math.max(3, Math.round(getManualGain('food') * 0.75));
+        addResource('food', amt);
+        AudioFX.tap(510, 0.045, 'triangle', 0.032);
+        SCENE.spawnInteractiveHint(zoneId, `劳作鼓舞 +${amt} ${getResName('food')}`, '#bbf7d0', hx, hy);
       }
     }
     refreshFastUI();
+    return true;
   }
 
   // =========================================================================
@@ -2756,7 +2880,7 @@
 
     const imprints = (res.imprints || []).map(id => SHARED.getEarlyImprintById(id)?.name || id);
     document.getElementById('ceremonyLegacy').innerHTML = `
-      <div class="font-bold text-slate-900">传承至未来工业/蒸汽时代的帝国档案 (starfire_era3_handoff)</div>
+      <div class="font-bold text-slate-900">${prof.isAquatic ? '传承至未来工业/动力时代的深海档案' : '传承至未来工业/蒸汽时代的帝国档案'} (starfire_era3_handoff)</div>
       <div class="text-stone-700">物种与政体：<strong>${res.speciesName}</strong>（${res.genusName} · ${res.habitatName} · ${res.govName}）</div>
       <div class="text-stone-700">奇观与版图：<strong>${prof.wonderName} ${res.wonderStage}/4</strong> · ${res.unified ? '👑 帝国大一统已成' : `已整合 ${res.integratedProvinces}/3 省`} · 动力 ${res.powerProdMW} MW</div>
       <div class="text-stone-700">史前印记：${imprints.length ? imprints.join('、') : '无额外印记'}</div>
@@ -2809,6 +2933,7 @@
     if (state.festivalTimer > 0) state.festivalTimer = Math.max(0, state.festivalTimer - simDt);
     if (state.festivalCooldown > 0) state.festivalCooldown = Math.max(0, state.festivalCooldown - simDt);
     if (state.furnaceBoostTimer > 0) state.furnaceBoostTimer = Math.max(0, state.furnaceBoostTimer - simDt);
+    if (state.craftBoostTimer > 0) state.craftBoostTimer = Math.max(0, state.craftBoostTimer - simDt);
     if (state.millBoostTimer > 0) state.millBoostTimer = Math.max(0, state.millBoostTimer - simDt);
     if (state.siloAirTimer > 0) state.siloAirTimer = Math.max(0, state.siloAirTimer - simDt);
     if (state.observeBoostTimer > 0) state.observeBoostTimer = Math.max(0, state.observeBoostTimer - simDt);
@@ -2816,6 +2941,14 @@
     if (state.drillBoostTimer > 0) state.drillBoostTimer = Math.max(0, state.drillBoostTimer - simDt);
     if (state.mercBoostTimer > 0) state.mercBoostTimer = Math.max(0, state.mercBoostTimer - simDt);
     if (state.warWearyTimer > 0) state.warWearyTimer = Math.max(0, state.warWearyTimer - simDt);
+
+    if (state.hotspotCooldowns && typeof state.hotspotCooldowns === 'object') {
+      for (const k of Object.keys(state.hotspotCooldowns)) {
+        const next = (state.hotspotCooldowns[k] || 0) - simDt;
+        if (next <= 0) delete state.hotspotCooldowns[k];
+        else state.hotspotCooldowns[k] = next;
+      }
+    }
 
     for (const p of DATA.PROVINCES) {
       const st = state.provinces[p.id];
@@ -2835,18 +2968,19 @@
       if (rates.crafts[c.id] > 0) addResource(c.id, rates.crafts[c.id] * simDt);
     }
 
-    // 4. 人口自然增长（受战地医馆与医学科技加速）
+    // 4. 人口自然增长（Evolve 节奏：18s/人，每次迁入消耗 12 口粮）
     const popCap = getPopCap();
-    if (state.pop < popCap && state.resources.food > 5 && !rates.starving) {
-      const medMult = (state.techs.field_medicine ? 1.20 : 1.0) * (1 + (state.buildings.field_hospital || 0) * 0.12);
-      const interval = 12.2 / (mods.popGrowthMult * medMult);
+    if (state.pop < popCap && (state.resources.food || 0) >= 12 && !rates.starving) {
+      const medMult = (state.techs.field_medicine ? 1.15 : 1.0) * (1 + (state.buildings.field_hospital || 0) * 0.08);
+      const interval = 18.0 / (mods.popGrowthMult * medMult);
       state.popProgress += simDt / interval;
       if (state.popProgress >= 1) {
         state.popProgress = 0;
+        addResource('food', -12);
         state.pop += 1;
         state.peakPop = Math.max(state.peakPop || 0, state.pop);
         syncPopIntegrity();
-        addLog(`🌱 新子民迁入（现 ${state.pop}/${popCap} 人），自动编入「${getJobName(state.defaultJob)}」。`, 'info');
+        addLog(`🌱 新子民迁入（现 ${state.pop}/${popCap} 人，消耗 12 ${getResName('food')}），自动编入「${getJobName(state.defaultJob)}」。`, 'info');
       }
     } else if (state.pop >= popCap) {
       state.popProgress = 0;
@@ -2913,6 +3047,8 @@
     state.power = Object.assign(createDefaultPower(), raw.power || {});
     state.power.enabled = Object.assign({ mines: true, cement: true, craft: true, academy: true }, (raw.power && raw.power.enabled) || {});
     state.tradeRoutes = Object.assign(createZeroTradeRoutes(), raw.tradeRoutes || {});
+    state.hotspotCooldowns = (raw.hotspotCooldowns && typeof raw.hotspotCooldowns === 'object') ? Object.assign({}, raw.hotspotCooldowns) : {};
+    state.craftBoostTimer = Math.max(0, Number(raw.craftBoostTimer) || 0);
     const freshProv = createFreshProvinces();
     if (raw.provinces && typeof raw.provinces === 'object') {
       for (const p of DATA.PROVINCES) {
@@ -3264,7 +3400,7 @@
       }
       if (discEl) {
         const tags = [];
-        if (hasRebar) tags.push('水泥 -15%');
+        if (hasRebar) tags.push('水泥 -10%');
         if (hasDome) tags.push('穹顶工艺 -12%');
         discEl.classList.toggle('hidden', tags.length === 0);
         discEl.textContent = tags.join(' · ');
@@ -3584,7 +3720,7 @@
       document.getElementById('btnFurnaceWoodDec').disabled = fur.woodSlots <= 0;
       document.getElementById('btnFurnaceWoodInc').disabled = fur.woodSlots >= bfTotal;
 
-      const coalPct = state.techs.hot_blast_stove ? 18 : 12;
+      const coalPct = state.techs.hot_blast_stove ? 12 : 8;
       document.getElementById('lblFuelCoal').textContent = `${getResName('coal')}供能`;
       document.getElementById('furnaceCoalDesc').textContent = `耗 ${fs.coalBurnPerSlot.toFixed(2)} ${getResName('coal')}/s · +${coalPct}% 炉效`;
       document.getElementById('furnaceCoalCount').textContent = String(fur.coalSlots);
@@ -3592,7 +3728,7 @@
       document.getElementById('btnFurnaceCoalInc').disabled = !isBaseResUnlocked('coal') || fur.coalSlots >= bfTotal;
 
       document.getElementById('lblModeIron').textContent = `${getResName('iron_ore')}增幅模式`;
-      document.getElementById('furnaceIronDesc').textContent = `每炉 ${getResName('iron_ore')} ×${(1 + fs.perIronBoost * fs.coalEffMult).toFixed(2)}（当前总 ×${fs.furnaceIronMult.toFixed(2)}）`;
+      document.getElementById('furnaceIronDesc').textContent = `每炉 ${getResName('iron_ore')} +${Math.round(fs.perIronBoost * fs.coalEffMult * 100)}%（当前总 ×${fs.furnaceIronMult.toFixed(2)}）`;
       document.getElementById('furnaceIronCount').textContent = String(fur.ironModeSlots);
       document.getElementById('btnFurnaceIronDec').disabled = fur.ironModeSlots <= 0;
       document.getElementById('btnFurnaceIronInc').disabled = fur.ironModeSlots >= bfTotal;
@@ -3600,14 +3736,14 @@
       const steelUnlocked = isCraftUnlocked('steel');
       document.getElementById('lblModeSteel').textContent = `${getResName('steel')}冶炼模式`;
       document.getElementById('furnaceSteelDesc').textContent = steelUnlocked
-        ? `每炉耗 2.0${getResName('iron_ore')}+0.3${getResName('coal')}/s → 产${getResName('steel')}`
+        ? `每炉耗 2.0${getResName('iron_ore')}+0.35${getResName('coal')}/s(+燃料) → 产 ${(fs.steelPerSlot || 1).toFixed(2)}${getResName('steel')}/s`
         : `需研究「${getTechView(DATA.TECH_BY_ID.steel_carburizing).name}」解锁`;
       document.getElementById('furnaceSteelCount').textContent = String(fur.steelModeSlots);
       document.getElementById('btnFurnaceSteelDec').disabled = fur.steelModeSlots <= 0;
       document.getElementById('btnFurnaceSteelInc').disabled = !steelUnlocked || fur.steelModeSlots >= bfTotal;
 
       document.getElementById('furnaceLiveSummary').textContent =
-        `炉效 ×${fs.coalEffMult.toFixed(2)} · 炉工 ${state.jobs.furnace_op || 0}人 (+${(state.jobs.furnace_op || 0) * 14}%钢) · 运行：增铁 ${fs.activeIronSlots} / 炼钢 ${fs.activeSteelSlots}`;
+        `炉效 ×${fs.coalEffMult.toFixed(2)} · 炉工 ${state.jobs.furnace_op || 0}人 (+${Math.round((fs.opBonusPct || 0) * 100)}%钢) · 运行：增铁 ${fs.activeIronSlots} / 炼钢 ${fs.activeSteelSlots}`;
       document.getElementById('btnFurnacePresetSteel').disabled = !steelUnlocked;
       document.getElementById('btnFurnacePresetBal').disabled = !steelUnlocked;
     }
@@ -3625,7 +3761,7 @@
     const pwrBoiler = document.getElementById('powerBoilerBadge');
     if (pwrBoiler) {
       const parts = [];
-      if (pwr.boilers > 0) parts.push(`${getBldName('steam_boiler')} +${pwr.activeBoilers * 6} MW`);
+      if (pwr.boilers > 0) parts.push(`${getBldName('steam_boiler')} +${pwr.activeBoilers * 5} MW`);
       if (pwr.wonderMW > 0) parts.push(`奇观穹架 +${pwr.wonderMW} MW`);
       pwrBoiler.textContent = parts.length ? parts.join(' · ') : `剩余 ${pwr.powerFree} MW`;
     }
@@ -3640,10 +3776,10 @@
     if (pwrBody) pwrBody.classList.toggle('hidden', !pwr.gridUnlocked);
 
     if (pwr.gridUnlocked) {
-      const gearMult = state.techs.mechanical_gears ? 1.40 : 1.0;
+      const gearMult = state.techs.mechanical_gears ? 1.25 : 1.0;
       document.getElementById('lblMillSwitcher').textContent = `${getBldName('watermill_estate')} 模式分配（共 ${pwr.mills} 座）`;
       document.getElementById('millGrindInfo').textContent =
-        `${prof.isAquatic ? '加工增产' : '磨粮增产'}：${pwr.millGrindSlots} 座（${getResName('food')} +${Math.round(pwr.millGrindSlots * 6 * gearMult)}% · +${(pwr.millGrindSlots * 1.8 * gearMult).toFixed(1)}/s）`;
+        `${prof.isAquatic ? '加工增产' : '磨粮增产'}：${pwr.millGrindSlots} 座（${getJobName('farmer')} +${Math.round(pwr.millGrindSlots * 5 * gearMult)}% · +${(pwr.millGrindSlots * 0.35 * gearMult).toFixed(2)}/s）`;
       document.getElementById('millPowerCount').textContent = `${pwr.millPowerSlots}/${pwr.mills} 动力`;
       document.getElementById('millPowerInfo').textContent = `+${pwr.millPowerSlots * 2} MW`;
       document.getElementById('btnMillPowerDec').disabled = pwr.millPowerSlots <= 0;
@@ -3668,7 +3804,7 @@
             </div>
             <div class="flex items-center justify-between gap-1 mt-1">
               <span data-fx class="text-[10px] text-stone-600">${pv.effect}</span>
-              <span class="mono text-[10px] font-bold text-sky-800 shrink-0">${pm.mw} MW</span>
+              <span data-mw class="mono text-[10px] font-bold text-sky-800 shrink-0">${pm.mw} MW</span>
             </div>
           `;
           btn.addEventListener('click', () => togglePowerModule(pm.id));
@@ -3676,11 +3812,13 @@
           powerModEls[pm.id] = {
             btn,
             statusEl: btn.querySelector('[data-status]'),
-            fxEl: btn.querySelector('[data-fx]')
+            fxEl: btn.querySelector('[data-fx]'),
+            mwEl: btn.querySelector('[data-mw]')
           };
         });
       }
 
+      const obsPowCap = state.techs.grand_astrolabe ? 1200 : 950;
       for (const pm of DATA.POWER_MODULES) {
         const refs = powerModEls[pm.id];
         if (!refs) continue;
@@ -3690,6 +3828,9 @@
         refs.btn.classList.toggle('is-powered', act);
         refs.btn.classList.toggle('is-brownout', brn);
         refs.btn.classList.toggle('is-off', !en);
+        if (refs.mwEl) {
+          refs.mwEl.textContent = `${(pwr.moduleMW && pwr.moduleMW[pm.id]) || pm.mw} MW`;
+        }
         if (!en) {
           refs.statusEl.textContent = '已关闭';
           refs.statusEl.className = 'text-[9.5px] mono px-1.5 py-0.2 rounded font-bold bg-stone-200 text-stone-600';
@@ -3703,11 +3844,11 @@
         if (pm.id === 'mines') {
           refs.fxEl.textContent = `${getResName('iron_ore')}与${getResName('coal')} +${Math.round(pwr.mineBonusPct * 100)}%`;
         } else if (pm.id === 'cement') {
-          refs.fxEl.textContent = `${getResName('cement')}产出 +${Math.round(pwr.cementBonusPct * 100)}%`;
+          refs.fxEl.textContent = `${getResName('cement')}提速 +${Math.round(pwr.cementBonusPct * 100)}%`;
         } else if (pm.id === 'craft') {
-          refs.fxEl.textContent = `${getResName('iron')}与${getResName('glass')} +${Math.round(pwr.craftBonusPct * 100)}%`;
+          refs.fxEl.textContent = `${getResName('iron')}与${getResName('glass')}提速 +${Math.round(pwr.craftBonusPct * 100)}%`;
         } else if (pm.id === 'academy') {
-          refs.fxEl.textContent = `${getResName('knowledge')}上限 +${Math.round(pwr.academyCapPct * 100)}% · 产出 +${Math.round(pwr.academyRatePct * 100)}%`;
+          refs.fxEl.textContent = `${prof.isAquatic ? '观潮台' : '观星台'}通电(+${obsPowCap}) · 产出 +${Math.round(pwr.academyRatePct * 100)}%`;
         }
       }
     }
@@ -4061,19 +4202,19 @@
             };
           }
         }
-        const volMult = (state.techs.grand_harbor_tech ? 1.20 : 1.0) * (state.techs.rail_canal_grid ? 1.35 : 1.0) * getMods().tradeVolumeMult;
+        const volMult = (1 + (state.techs.grand_harbor_tech ? 0.18 : 0) + (state.techs.rail_canal_grid ? 0.25 : 0)) * getMods().tradeVolumeMult;
         for (const r of tradeable) {
           const refs = routeEls[r.id];
           if (!refs) continue;
           const cnt = Math.trunc(state.tradeRoutes[r.id] || 0);
           const vol = Math.abs(cnt) * r.routeVol * volMult;
           if (cnt > 0) {
-            const gCost = vol * getMarketUnitPrice(r.id, 'buy') * 0.62;
+            const gCost = vol * getMarketUnitPrice(r.id, 'buy') * 0.65;
             refs.badge.textContent = `进口 ×${cnt}`;
             refs.badge.className = 'trade-route-badge mono text-[10px] px-1.5 py-0.2 rounded bg-teal-100 text-teal-900 border border-teal-300 font-bold';
             refs.flow.textContent = `+${vol.toFixed(1)}/s · 花 -${gCost.toFixed(1)}币/s`;
           } else if (cnt < 0) {
-            const gGain = vol * getMarketUnitPrice(r.id, 'sell') * 1.16;
+            const gGain = vol * getMarketUnitPrice(r.id, 'sell') * 1.14;
             refs.badge.textContent = `出口 ×${-cnt}`;
             refs.badge.className = 'trade-route-badge mono text-[10px] px-1.5 py-0.2 rounded bg-amber-100 text-amber-950 border border-amber-300 font-bold';
             refs.flow.textContent = `-${vol.toFixed(1)}/s · 赚 +${gGain.toFixed(1)}币/s`;
@@ -4127,14 +4268,14 @@
         const uTitle = document.getElementById('unificationTitle');
         const uDesc = document.getElementById('unificationDesc');
         const uBtn = document.getElementById('btnDeclareUnification');
-        const uniPct = state.gov === 'federation' ? 32 : 25;
+        const uniPct = state.gov === 'federation' ? 24 : 18;
         if (state.unified) {
           uTitle.textContent = prof.isAquatic ? `👑 深海帝国大一统已达成！（全局 +${uniPct}%）` : `👑 帝国大一统已达成！（全局 +${uniPct}%）`;
-          uDesc.textContent = `全部驻军锁定与财政并购维护税已永久免除！当前永久生效：全局产出 +${uniPct}%、全基础资源上限 +50%、${getResName('gold')}上限额外 +25%、士气 +10%/上限 +10%！`;
+          uDesc.textContent = `全部驻军锁定与财政并购维护税已永久免除！当前永久生效：全局产出 +${uniPct}%、仓储建筑库容 +35%、${getResName('gold')}上限 +20%、${getResName('knowledge')}上限 +15%、士气 +8%/上限 +5%！`;
           uBtn.classList.add('hidden');
         } else {
           uTitle.textContent = `👑 ${prof.isAquatic ? '三海省' : '三行省'}整合进度：${integrated} / 3`;
-          uDesc.textContent = `通过「围城占领 / 外交归附 / 财政并购」整合全部三省后，即可宣告大一统：免除一切驻军锁定与并购税收维护，永久获得全局 +${uniPct}%、全库容 +50%、国库 +25%！`;
+          uDesc.textContent = `通过「围城占领 / 外交归附 / 财政并购」整合全部三省后，即可宣告大一统：免除一切驻军锁定与并购税收维护，永久获得全局 +${uniPct}%、仓储建筑 +35%、国库 +20%、科学上限 +15%！`;
           uBtn.classList.remove('hidden');
           uBtn.disabled = integrated < DATA.PROVINCES.length;
         }
@@ -4188,7 +4329,7 @@
                   <span data-unrest class="text-teal-800 font-semibold">动荡 ${st.unrest}%</span>
                 </div>
                 <div class="text-[9.5px] text-slate-800 bg-slate-100/80 border border-slate-200 rounded px-1.5 py-0.5">
-                  整合收益：${yieldPreview} · 全局 +6% (联邦 +8%)
+                  整合收益：${yieldPreview} · 全局 +3% (联邦 +4%)
                 </div>
               </div>
               <div class="${isInt ? 'hidden' : 'space-y-1'}">
@@ -4202,7 +4343,7 @@
                   <button data-purchase class="px-1 py-1 rounded bg-slate-800 hover:bg-slate-900 text-amber-100 text-[9.5px] font-bold transition disabled:opacity-40">并购</button>
                 </div>
               </div>
-              ${isInt ? `<div class="text-[10px] text-teal-900 font-semibold bg-white/80 border border-teal-200 rounded px-2 py-1 text-center">${state.unified ? '已纳入大一统版图 · 全额无维护产出中 (+35%)' : '已整合纳入帝国版图 · 持续贡献产出'}</div>` : ''}
+              ${isInt ? `<div class="text-[10px] text-teal-900 font-semibold bg-white/80 border border-teal-200 rounded px-2 py-1 text-center">${state.unified ? '已纳入大一统版图 · 全额无维护产出中 (+25%)' : '已整合纳入帝国版图 · 持续贡献产出'}</div>` : ''}
             `;
             const bSpy = card.querySelector('[data-spy]');
             const bRaid = card.querySelector('[data-raid]');
@@ -5274,12 +5415,12 @@
         if (t.id !== 'dawn_of_steam') state.techs[t.id] = true;
       }
       state.buildings = Object.assign(createZeroBuildings(), {
-        stone_townhouse: 6, grand_insula: 5, watermill_estate: 5, mechanized_farm: 5, iron_silo: 3,
-        iron_mine: 5, coal_mine: 5, blast_furnace: 4, cement_mill: 3, glass_foundry: 3,
-        grand_academy: 4, observatory: 3, imperial_mint: 3, grand_port: 3,
-        iron_fortress: 3, field_hospital: 2, printing_hall: 3, steam_boiler: 1
+        stone_townhouse: 7, grand_insula: 6, watermill_estate: 6, mechanized_farm: 6, iron_silo: 6,
+        iron_mine: 6, coal_mine: 6, blast_furnace: 5, cement_mill: 4, glass_foundry: 4,
+        grand_academy: 10, observatory: 7, imperial_mint: 7, grand_port: 6,
+        iron_fortress: 3, field_hospital: 3, printing_hall: 7, steam_boiler: 2
       });
-      state.furnace = { woodSlots: 0, coalSlots: 4, ironModeSlots: 2, steelModeSlots: 2 };
+      state.furnace = { woodSlots: 0, coalSlots: 5, ironModeSlots: 2, steelModeSlots: 3 };
       state.power = { millPowerSlots: 4, enabled: { mines: true, cement: true, craft: true, academy: true } };
       state.gov = 'federation';
       state.taxRate = 20;
@@ -5289,24 +5430,24 @@
         state.provinces[p.id].hstl = 0;
       }
       state.unified = true;
-      state.pop = Math.min(getPopCap(), 58);
+      state.pop = Math.min(getPopCap(), 76);
       state.peakPop = state.pop;
       state.jobs = Object.assign(createZeroJobs(), {
-        farmer: 6, lumberjack: 5, iron_miner: 8, coal_miner: 7, furnace_op: 6, cement_worker: 5, artisan: 6, banker: 4, scholar: 7, soldier: 4
+        farmer: 10, lumberjack: 6, iron_miner: 10, coal_miner: 9, furnace_op: 6, cement_worker: 6, artisan: 7, banker: 6, scholar: 12, soldier: 4
       });
       syncPopIntegrity();
-      state.resources = { food: 2400, lumber: 1800, stone: 2400, iron_ore: 1600, coal: 1200, gold: 4500, knowledge: 4200 };
-      state.crafts = { iron: 160, steel: 240, cement: 250, glass: 180 };
-      state.totalDays = 165;
+      state.resources = { food: 2600, lumber: 2400, stone: 3200, iron_ore: 2200, coal: 2400, gold: 18000, knowledge: 28000 };
+      state.crafts = { iron: 260, steel: 2200, cement: 460, glass: 340 };
+      state.totalDays = 240;
     } else if (presetName === 'steam') {
       for (const t of DATA.TECHS) state.techs[t.id] = true;
       state.buildings = Object.assign(createZeroBuildings(), {
-        stone_townhouse: 6, grand_insula: 5, watermill_estate: 5, mechanized_farm: 5, iron_silo: 3,
-        iron_mine: 5, coal_mine: 5, blast_furnace: 4, cement_mill: 3, glass_foundry: 3,
-        grand_academy: 4, observatory: 3, imperial_mint: 3, grand_port: 3,
-        iron_fortress: 3, field_hospital: 2, printing_hall: 3, steam_boiler: 2
+        stone_townhouse: 7, grand_insula: 6, watermill_estate: 6, mechanized_farm: 6, iron_silo: 6,
+        iron_mine: 6, coal_mine: 6, blast_furnace: 5, cement_mill: 4, glass_foundry: 4,
+        grand_academy: 10, observatory: 8, imperial_mint: 7, grand_port: 6,
+        iron_fortress: 3, field_hospital: 3, printing_hall: 7, steam_boiler: 2
       });
-      state.furnace = { woodSlots: 0, coalSlots: 4, ironModeSlots: 2, steelModeSlots: 2 };
+      state.furnace = { woodSlots: 0, coalSlots: 5, ironModeSlots: 2, steelModeSlots: 3 };
       state.power = { millPowerSlots: 4, enabled: { mines: true, cement: true, craft: true, academy: true } };
       state.gov = 'federation';
       state.taxRate = 20;
@@ -5316,11 +5457,11 @@
         state.provinces[p.id].hstl = 0;
       }
       state.unified = true;
-      state.pop = Math.min(getPopCap(), 62);
+      state.pop = Math.min(getPopCap(), 80);
       state.peakPop = state.pop;
       state.era3Completed = true;
       state.era3Result = buildEra3Result();
-      state.totalDays = 190;
+      state.totalDays = 300;
     }
 
     syncFurnaceSlots();
@@ -5348,6 +5489,9 @@
     rates: () => lastRates || computeRates(),
     getPowerState: computePowerState,
     getResourceCap,
+    getQueueCap,
+    getMaxQueue,
+    computeCraftYieldMult,
     getTechCost,
     getBuildingCost,
     getWonderStageCost,

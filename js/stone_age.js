@@ -6,6 +6,38 @@
   const DATA = window.STARFIRE_STONE_DATA;
   const SCENE = window.STARFIRE_STONE_SCENE;
 
+  const PRESTIGE_FALLBACK = {
+    getGlobalMult: () => 1.0,
+    getCreepDelta: () => 0.0,
+    getStorageMult: () => 1.0,
+    getCraftSpeedMult: () => 1.0,
+    getCraftYieldMult: () => 1.0,
+    getQueueMult: () => 1
+  };
+  function getPrestige() {
+    return window.STARFIRE_PRESTIGE || PRESTIGE_FALLBACK;
+  }
+
+  // 静态场景热点独立冷却表（秒），杜绝零冷却连点绕过经济
+  const HOTSPOT_COOLDOWNS = {
+    stoke_fire: 12,
+    craft_bench: 10,
+    elder_stone: 15,
+    check_granary: 15,
+    tend_canal: 15,
+    chop_timber: 6,
+    chip_stone: 6,
+    mine_copper: 12,
+    hunt_fish: 8,
+    patrol_watch: 15,
+    tend_pasture: 15,
+    pioneer_forage: 6,
+    forage_berry: 10,
+    harvest_crop: 6,
+    scout_post: 12,
+    inspire_villager: 8
+  };
+
   const SAVE_KEY = 'starfire_era1_v1';
   const ERA0_HANDOFF_KEY = 'starfire_era0_handoff';
   const ERA0_SAVE_KEY = 'starfire_era0_v5';
@@ -101,6 +133,8 @@
       canalBoostTimer: 0,
       granaryAirTimer: 0,
       douseBonusTimer: 0,
+      craftHasteTimer: 0,
+      hotspotCds: {},
       raid: { phase: 'none', id: '', name: '', zone: 'river', power: 0, manualHits: 0, remaining: 0, maxTime: 0, sprite: '', nextIn: 140 },
       scout: { active: false, missionId: '', name: '', remaining: 0, duration: 0 },
       era1Completed: false,
@@ -280,26 +314,29 @@
     const mods = getMods();
     const b = state.buildings;
     const t = state.techs;
-    const storageMult = t.reinforced_storage ? 1.75 : 1.0;
+    const storageMult = t.reinforced_storage ? 1.50 : 1.0;
+    const prestigeStorageMult = getPrestige().getStorageMult();
     const wonderStage = state.wonderStage || 0;
 
-    let cap = def.baseCap + (t.basketry ? 120 : 0);
+    // 编篓储食仅扩容食/木/石 +35（不免费送知识与铜矿上限！）
+    const basketBonus = (t.basketry && (resId === 'food' || resId === 'lumber' || resId === 'stone')) ? 35 : 0;
+    let cap = def.baseCap + basketBonus;
     if (resId === 'food') {
-      cap += (b.granary || 0) * 450 * storageMult + (b.pasture || 0) * 200;
+      cap += (b.granary || 0) * 240 * storageMult * prestigeStorageMult + (b.pasture || 0) * 100;
     } else if (resId === 'lumber') {
-      cap += (b.lumber_camp || 0) * 120 + (b.shed || 0) * 140 * storageMult;
+      cap += (b.lumber_camp || 0) * 55 + (b.shed || 0) * 100 * storageMult * prestigeStorageMult;
     } else if (resId === 'stone') {
-      cap += (b.quarry_pit || 0) * 120 + (b.shed || 0) * 140 * storageMult;
+      cap += (b.quarry_pit || 0) * 55 + (b.shed || 0) * 100 * storageMult * prestigeStorageMult;
     } else if (resId === 'furs') {
-      cap += (b.shed || 0) * 90 * storageMult + (b.hunting_camp || 0) * 45;
+      cap += (b.shed || 0) * 60 * storageMult * prestigeStorageMult + (b.hunting_camp || 0) * 25;
     } else if (resId === 'knowledge') {
-      cap += (b.elder_circle || 0) * 160 + (wonderStage >= 2 ? 150 : 0);
+      cap += (b.elder_circle || 0) * 100 * prestigeStorageMult + (wonderStage >= 2 ? 100 : 0);
     } else if (resId === 'copper') {
-      cap += (b.copper_mine || 0) * 120 + (b.shed || 0) * 80 * storageMult;
+      cap += (b.copper_mine || 0) * 55 + (b.shed || 0) * 50 * storageMult * prestigeStorageMult;
     }
-    if (t.pottery) cap *= 1.30;
-    if (t.timber_bracing) cap *= 1.20;
-    if (resId === 'knowledge' && t.calendar_art) cap *= 1.45;
+    if (t.pottery) cap *= 1.18;
+    if (t.timber_bracing) cap *= 1.12;
+    if (resId === 'knowledge' && t.calendar_art) cap *= 1.20;
     cap *= mods.capMult;
     if (resId === 'knowledge') cap *= mods.knowledgeCapMult;
     return Math.round(cap);
@@ -333,8 +370,12 @@
     return !!state.techs[j.unlockTech];
   }
 
+  function getMaxQueue() {
+    return Math.max(1, Math.round((5 + (getMods().queueCapBonus || 0)) * getPrestige().getQueueMult()));
+  }
+
   function getQueueCap() {
-    return 5 + (getMods().queueCapBonus || 0);
+    return getMaxQueue();
   }
 
   function getSeason() {
@@ -362,72 +403,97 @@
     const b = state.buildings;
     const wonderStage = state.wonderStage || 0;
 
+    // Evolve 不对称士气 + 封顶后压力拖累：
+    // 先结算全部正面士气并按 maxMorale 封顶，再扣减劳作压力/守卫压力/恶劣天气/拥挤压力
     const parts = [];
-    let total = 100;
+    let posTotal = 100;
     parts.push('基础 100%');
 
     if (mods.moraleBonus) {
-      total += mods.moraleBonus;
+      posTotal += mods.moraleBonus;
       parts.push(`特质 ${mods.moraleBonus > 0 ? '+' : ''}${mods.moraleBonus}%`);
     }
     if (state.techs.fire) {
-      total += 10;
-      parts.push(`${prof.isAquatic ? '热泉保暖' : '篝火温暖'} +10%`);
+      posTotal += 8;
+      parts.push(`${prof.isAquatic ? '热泉保暖' : '篝火温暖'} +8%`);
     }
     if (state.techs.weaving && (season.winterCold || weather.isCold)) {
-      total += 6;
-      parts.push(`${prof.isAquatic ? '密织海藻甲御寒' : '织布御寒'} +6%`);
+      posTotal += 5;
+      parts.push(`${prof.isAquatic ? '密织海藻甲御寒' : '织布御寒'} +5%`);
     }
     if (state.fireStokeTimer > 0) {
-      total += 6;
-      parts.push(`${prof.isAquatic ? '热泉涌暖' : '火塘旺盛'} +6%`);
+      posTotal += 5;
+      parts.push(`${prof.isAquatic ? '热泉涌暖' : '火塘旺盛'} +5%`);
     }
     if (state.douseBonusTimer > 0) {
-      total += 4;
+      posTotal += 4;
       parts.push(`${prof.isAquatic ? '疏通海流' : '扑灭林火'} +4%`);
     }
     if ((b.longhouse || 0) > 0) {
       const lb = b.longhouse * 2;
-      total += lb;
+      posTotal += lb;
       parts.push(`${getBldName('longhouse')} +${lb}%`);
     }
     if ((b.weaver || 0) > 0) {
-      const wb = b.weaver * 3;
-      total += wb;
+      const wb = b.weaver * 2;
+      posTotal += wb;
       parts.push(`${getBldName('weaver')} +${wb}%`);
     }
     if ((b.totem || 0) > 0) {
-      const tb = b.totem * 10;
-      total += tb;
+      const tb = b.totem * 6;
+      posTotal += tb;
       parts.push(`${getBldName('totem')} +${tb}%`);
     }
     if (state.festivalTimer > 0) {
-      total += 18;
-      parts.push(`${prof.isAquatic ? '丰潮庆典' : '丰收祭典'} +18%`);
+      posTotal += 12;
+      parts.push(`${prof.isAquatic ? '丰潮庆典' : '丰收祭典'} +12%`);
     }
 
-    // 天气士气（水栖免疫降雨/暴雨士气减益）
+    // 天气士气：正面天气计入封顶前，负面天气作为封顶后拖累
     let wMod = weather.moraleMod || 0;
     if (prof.isAquatic && weather.isWet && wMod < 0) wMod = 0;
     if (wMod < 0) wMod = Math.round(wMod * mods.weatherPenaltyMult);
-    if (wMod !== 0) {
-      total += wMod;
-      const wName = prof.isAquatic ? weather.oceanName : weather.landName;
-      parts.push(`${wName} ${wMod > 0 ? '+' : ''}${wMod}%`);
+    const wName = prof.isAquatic ? weather.oceanName : weather.landName;
+    if (wMod > 0) {
+      posTotal += wMod;
+      parts.push(`${wName} +${wMod}%`);
     }
 
-    // 高人口轻微拥挤压力（节肢类群减半，长屋/珊瑚大穴扩大舒适阈值）
+    const maxMorale = Math.min(
+      125,
+      105 + (b.totem || 0) * 2 + (wonderStage >= 1 ? 4 : 0) + (state.festivalTimer > 0 ? 8 : 0)
+    );
+    const cappedPos = Math.min(maxMorale, posTotal);
+    parts.push(`正面上限 ${maxMorale}%`);
+
+    let drag = 0;
+    // 劳作人口压力（-pop * 0.25%）与守卫驻防压力（-guards * 0.4%）
+    const workerStress = state.pop * 0.25;
+    if (workerStress >= 0.25) {
+      drag += workerStress;
+      parts.push(`劳作压力 -${workerStress.toFixed(1)}%`);
+    }
+    const guardStress = (state.jobs.guard || 0) * 0.4;
+    if (guardStress >= 0.4) {
+      drag += guardStress;
+      parts.push(`${getJobName('guard')}压力 -${guardStress.toFixed(1)}%`);
+    }
+    if (wMod < 0) {
+      drag += -wMod;
+      parts.push(`${wName} ${wMod}%`);
+    }
+
+    // 高人口拥挤压力（节肢类群减半，长屋/珊瑚大穴扩大舒适阈值）
     const comfortPop = 14 + (b.longhouse || 0) * 4;
     if (state.pop > comfortPop) {
-      const pen = Math.floor((state.pop - comfortPop) * 1.5 * mods.overcrowdMoralePenaltyMult);
-      if (pen > 0) {
-        total -= pen;
-        parts.push(`人多拥挤 -${pen}%`);
+      const pen = (state.pop - comfortPop) * 1.2 * mods.overcrowdMoralePenaltyMult;
+      if (pen >= 0.5) {
+        drag += pen;
+        parts.push(`人多拥挤 -${pen.toFixed(1)}%`);
       }
     }
 
-    const maxMorale = 120 + (b.totem || 0) * 4 + (wonderStage >= 1 ? 6 : 0) + (state.festivalTimer > 0 ? 15 : 0);
-    const clamped = Math.max(50, Math.min(maxMorale, Math.round(total)));
+    const clamped = Math.max(50, Math.min(maxMorale, Math.round(cappedPos - drag)));
     const prodMult = clamped < 100 ? clamped / 100 : 1 + (clamped - 100) / 200;
     return { value: clamped, max: maxMorale, prodMult, breakdown: parts.join(' · ') };
   }
@@ -437,8 +503,9 @@
     if (!def) return {};
     const mods = getMods();
     const lv = typeof level === 'number' ? level : (state.buildings[bldId] || 0);
-    const masonryScaleDelta = state.techs.stone_masonry ? -0.025 : 0;
-    const scale = Math.max(1.06, def.costScale + mods.costScaleDelta + masonryScaleDelta);
+    const masonryScaleDelta = state.techs.stone_masonry ? -0.01 : 0;
+    const prestigeCreepDelta = getPrestige().getCreepDelta();
+    const scale = Math.max(1.06, def.costScale + mods.costScaleDelta + masonryScaleDelta + prestigeCreepDelta);
     const factor = Math.pow(scale, lv);
     const cost = {};
     for (const [k, v] of Object.entries(def.baseCost)) {
@@ -580,6 +647,31 @@
     return Math.round(base * bowMult * mods.guardPowerMult);
   }
 
+  // 统一手工/自动成品转化效率（严格原料守恒：首轮锁在 1.0x~1.55x，再乘声望加成）
+  function getCraftYieldMult(craftId) {
+    const mods = getMods();
+    const t = state.techs;
+    const b = state.buildings;
+    const wonderStage = state.wonderStage || 0;
+    let bonus = Math.min(0.18, Math.max(-0.20, (mods.craftMult - 1) * 0.55));
+    if (t.copper_tools) bonus += 0.15;
+    if (wonderStage >= 3) bonus += 0.08;
+    if (craftId === 'tools') {
+      bonus += (mods.toolsCraftMult - 1) * 0.5;
+      if (t.polished_stone) bonus += 0.10;
+    } else if (craftId === 'rope') {
+      bonus += (mods.ropeCraftMult - 1) * 0.5;
+      if (t.weaving) bonus += 0.10;
+      bonus += Math.min(0.12, (b.weaver || 0) * 0.04);
+    } else if (craftId === 'brick') {
+      bonus += (mods.brickCraftMult - 1) * 0.5;
+      if (t.charcoal_fuel) bonus += 0.10;
+      bonus += Math.min(0.12, (b.kiln || 0) * 0.06);
+    }
+    const run1Yield = Math.max(1.0, Math.min(1.55, 1 + bonus));
+    return run1Yield * getPrestige().getCraftYieldMult();
+  }
+
   function computeRates() {
     const mods = getMods();
     const prof = getProfile();
@@ -591,6 +683,7 @@
     const t = state.techs;
     const wonderStage = state.wonderStage || 0;
     const morale = computeMorale();
+    const P = getPrestige();
 
     // 环境总产出系数
     let envMult = 1.0;
@@ -614,16 +707,18 @@
       envMult *= Math.max(0.55, 1 - baseCold * mods.winterPenaltyMult);
     }
 
-    const marketGlobalMult = 1 + (b.market || 0) * 0.04;
-    const wonderGlobalMult = (wonderStage >= 3 ? 1.15 : 1.0) * (wonderStage >= 4 ? 1.20 : 1.0);
-    const globalBase = mods.allProdMult * morale.prodMult * envMult * marketGlobalMult * wonderGlobalMult;
+    // 易物市集 (+2%/座，封顶 +8%) 与 奇观三/四阶 (+6% / +8%) 合并为分区加法池，防止全局倍率连乘爆炸
+    const marketGlobalBonus = Math.min(0.08, (b.market || 0) * 0.02);
+    const wonderGlobalBonus = (wonderStage >= 3 ? 0.06 : 0) + (wonderStage >= 4 ? 0.08 : 0);
+    const civicGlobalMult = 1 + marketGlobalBonus + wonderGlobalBonus;
+    const globalBase = mods.allProdMult * morale.prodMult * envMult * civicGlobalMult * P.getGlobalMult();
 
-    const copperToolsBasicMult = t.copper_tools ? 1.25 : 1.0;
-    const heavyPlowMult = t.heavy_plow ? 1.35 : 1.0;
-    const bowHuntMult = t.bow_spear ? 1.30 : 1.0;
-    const flintStoneMult = t.flint_knap ? 1.15 : 1.0;
-    const polishedLumStoneMult = t.polished_stone ? 1.20 : 1.0;
-    const wonder1LumStoneMult = wonderStage >= 1 ? 1.10 : 1.0;
+    const copperToolsBasicMult = t.copper_tools ? 1.15 : 1.0;
+    const heavyPlowMult = t.heavy_plow ? 1.20 : 1.0;
+    const bowHuntMult = t.bow_spear ? 1.20 : 1.0;
+    const flintStoneMult = t.flint_knap ? 1.10 : 1.0;
+    const polishedLumStoneMult = t.polished_stone ? 1.15 : 1.0;
+    const wonder1LumStoneMult = wonderStage >= 1 ? 1.08 : 1.0;
 
     // 食物季节系数（灌溉水渠显著缓解干旱）
     let seasonFoodMult = season.foodMult;
@@ -648,108 +743,109 @@
     const idleN = j.idle || 0;
     if (idleN > 0) {
       if (mods.idleAutoHunt) {
-        prod.food += idleN * 1.25 * bowHuntMult * mods.huntMult * mods.foodMult * copperToolsBasicMult * globalBase;
+        prod.food += idleN * 0.95 * bowHuntMult * mods.huntMult * mods.foodMult * copperToolsBasicMult * globalBase;
         if (isBaseResUnlocked('furs')) {
-          prod.furs += idleN * 0.32 * bowHuntMult * mods.huntMult * mods.fursMult * globalBase;
+          prod.furs += idleN * 0.25 * bowHuntMult * mods.huntMult * mods.fursMult * globalBase;
         }
       } else {
         prod.food += idleN * 0.55 * mods.foodMult * copperToolsBasicMult * globalBase;
-        prod.lumber += idleN * 0.35 * mods.lumberMult * copperToolsBasicMult * globalBase;
+        prod.lumber += idleN * 0.30 * mods.lumberMult * copperToolsBasicMult * globalBase;
       }
     }
 
     // 2. 食物区（农田 / 腐木菌床堆肥 / 烟熏狩猎架）+ 驯化畜栏 / 圈养鱼礁
-    const irrBonus = (1 + (b.irrigation || 0) * 0.35) * (state.canalBoostTimer > 0 ? 1.25 : 1.0);
+    const canalBoost = state.canalBoostTimer > 0 ? 1.15 : 1.0;
+    const irrAdd = (b.irrigation || 0) * 0.18;
     if (prof.useCompost) {
       // 真菌：无需农民，每座腐木菌床自动分解少量木屑/落叶产粮
       const beds = b.farm || 0;
       if (beds > 0) {
-        const needLum = beds * 0.22;
+        const needLum = beds * 0.52;
         const hasLum = state.resources.lumber > 1 || (j.lumberjack || 0) > 0;
         if (hasLum) drain.lumber += needLum;
         const eff = hasLum ? 1.0 : 0.62;
-        prod.food += beds * 2.45 * eff * irrBonus * heavyPlowMult * copperToolsBasicMult * mods.compostMult * mods.foodMult * seasonFoodMult * globalBase;
+        prod.food += beds * 1.54 * eff * (1 + irrAdd) * canalBoost * heavyPlowMult * copperToolsBasicMult * mods.compostMult * mods.foodMult * seasonFoodMult * globalBase;
       }
     } else if (prof.useSmokehouse) {
-      // 食肉类：烟熏猎手 + 烟熏狩猎架加成
+      // 食肉类：烟熏猎手 + 烟熏狩猎架加成（与灌溉共用加法效率池，杜绝连乘膨胀）
       const farmB = b.farm || 0;
       const farmerN = j.farmer || 0;
-      const smokeBonus = 1 + farmB * 0.18;
-      prod.food += (farmerN * 1.55 * smokeBonus + farmB * 0.55) * irrBonus * heavyPlowMult * copperToolsBasicMult * mods.farmMult * mods.huntMult * 0.92 * mods.foodMult * seasonFoodMult * globalBase;
+      const smokePool = (1 + farmB * 0.12 + irrAdd) * canalBoost;
+      prod.food += (farmerN * 1.10 * smokePool + farmB * 0.15) * heavyPlowMult * copperToolsBasicMult * mods.farmMult * mods.huntMult * 0.94 * mods.foodMult * seasonFoodMult * globalBase;
       if (isBaseResUnlocked('furs') && farmerN > 0) {
-        prod.furs += farmerN * 0.24 * mods.huntMult * mods.fursMult * globalBase;
+        prod.furs += farmerN * 0.20 * mods.huntMult * mods.fursMult * globalBase;
       }
     } else {
-      // 常规农田与农民
+      // 常规农田与农民（基础 1.15/s，+12%/田 +18%/水渠 加法池，无工人田仅 +0.15/s）
       const farmB = b.farm || 0;
       const farmerN = j.farmer || 0;
-      const farmBonus = 1 + farmB * 0.20;
-      prod.food += (farmerN * 1.65 * farmBonus + farmB * 0.60) * irrBonus * heavyPlowMult * copperToolsBasicMult * mods.farmMult * mods.foodMult * seasonFoodMult * globalBase;
+      const farmIrrPool = (1 + farmB * 0.12 + irrAdd) * canalBoost;
+      prod.food += (farmerN * 1.15 * farmIrrPool + farmB * 0.15) * heavyPlowMult * copperToolsBasicMult * mods.farmMult * mods.foodMult * seasonFoodMult * globalBase;
     }
 
     if ((b.pasture || 0) > 0) {
-      prod.food += b.pasture * 1.60 * mods.foodMult * copperToolsBasicMult * globalBase;
+      prod.food += b.pasture * 0.45 * mods.foodMult * copperToolsBasicMult * globalBase;
       if (isBaseResUnlocked('furs')) {
-        prod.furs += b.pasture * 0.55 * mods.fursMult * globalBase;
+        prod.furs += b.pasture * 0.40 * mods.fursMult * globalBase;
       }
     }
 
     // 3. 伐木工 / 采藻工
     const lumN = j.lumberjack || 0;
-    const lumBonus = 1 + (b.lumber_camp || 0) * 0.12;
-    prod.lumber += lumN * 1.38 * lumBonus * polishedLumStoneMult * wonder1LumStoneMult * copperToolsBasicMult * mods.lumberMult * globalBase;
+    const lumBonus = 1 + (b.lumber_camp || 0) * 0.10;
+    prod.lumber += lumN * 1.45 * lumBonus * polishedLumStoneMult * wonder1LumStoneMult * copperToolsBasicMult * mods.lumberMult * globalBase;
 
     // 4. 石工（解锁探矿后兼采表层铜矿；地衣族石工顺带溶石成土产粮！）
     const quarryN = j.quarry || 0;
-    const quarryBonus = 1 + (b.quarry_pit || 0) * 0.12;
+    const quarryBonus = 1 + (b.quarry_pit || 0) * 0.10;
     if (isBaseResUnlocked('stone')) {
-      prod.stone += quarryN * 1.22 * quarryBonus * flintStoneMult * polishedLumStoneMult * wonder1LumStoneMult * copperToolsBasicMult * mods.quarryMult * globalBase;
+      prod.stone += quarryN * 1.35 * quarryBonus * flintStoneMult * polishedLumStoneMult * wonder1LumStoneMult * copperToolsBasicMult * mods.quarryMult * globalBase;
       if (mods.sappyStoneRate > 0 && state.pop > 0) {
         prod.stone += mods.sappyStoneRate * (1 + state.pop * 0.12) * globalBase;
       }
       if (mods.stoneToFoodBonus && quarryN > 0) {
-        prod.food += quarryN * 0.42 * mods.foodMult * globalBase;
+        prod.food += quarryN * 0.35 * mods.foodMult * globalBase;
       }
     }
     if (isBaseResUnlocked('copper')) {
-      const deepQuarryMult = t.deep_quarry ? 1.60 : 1.0;
-      const braceMineMult = t.timber_bracing ? 1.45 : 1.0;
-      const charcoalCopperMult = t.charcoal_fuel ? 1.25 : 1.0;
-      const kilnCopperMult = 1 + (b.kiln || 0) * 0.25;
-      prod.copper += (quarryN * 0.28 * deepQuarryMult + (b.copper_mine || 0) * 1.35 * braceMineMult) * charcoalCopperMult * kilnCopperMult * mods.copperMult * globalBase;
+      const deepQuarryMult = t.deep_quarry ? 1.40 : 1.0;
+      const braceMineMult = t.timber_bracing ? 1.30 : 1.0;
+      const charcoalCopperMult = t.charcoal_fuel ? 1.15 : 1.0;
+      const kilnCopperMult = 1 + (b.kiln || 0) * 0.15;
+      prod.copper += (quarryN * 0.18 * deepQuarryMult + (b.copper_mine || 0) * 0.90 * braceMineMult) * charcoalCopperMult * kilnCopperMult * mods.copperMult * globalBase;
     }
 
     // 5. 渔猎手
     const huntN = j.hunter || 0;
-    const huntBldBonus = 1 + (b.hunting_camp || 0) * 0.12 + (prof.useSmokehouse ? (b.farm || 0) * 0.12 : 0);
+    const huntBldBonus = 1 + (b.hunting_camp || 0) * 0.10 + (prof.useSmokehouse ? (b.farm || 0) * 0.08 : 0);
     if (huntN > 0) {
-      prod.food += huntN * 1.95 * huntBldBonus * bowHuntMult * copperToolsBasicMult * mods.huntMult * mods.foodMult * globalBase;
+      prod.food += huntN * 1.35 * huntBldBonus * bowHuntMult * copperToolsBasicMult * mods.huntMult * mods.foodMult * globalBase;
       if (isBaseResUnlocked('furs')) {
-        prod.furs += huntN * 0.82 * huntBldBonus * bowHuntMult * mods.huntMult * mods.fursMult * globalBase;
+        prod.furs += huntN * 0.62 * huntBldBonus * bowHuntMult * mods.huntMult * mods.fursMult * globalBase;
       }
     }
 
     // 6. 守卫（除防卫外，平时巡猎产出食物与毛皮）
     const guardN = j.guard || 0;
     if (guardN > 0) {
-      prod.food += guardN * 0.78 * bowHuntMult * mods.huntMult * mods.foodMult * globalBase;
+      prod.food += guardN * 0.45 * bowHuntMult * mods.huntMult * mods.foodMult * globalBase;
       if (isBaseResUnlocked('furs')) {
-        prod.furs += guardN * 0.34 * bowHuntMult * mods.huntMult * mods.fursMult * globalBase;
+        prod.furs += guardN * 0.22 * bowHuntMult * mods.huntMult * mods.fursMult * globalBase;
       }
     }
 
     // 7. 学者与日晷基线知识
     if (isBaseResUnlocked('knowledge')) {
       const schN = j.scholar || 0;
-      const oralMult = t.oral_tradition ? 1.20 : 1.0;
-      const calArtSchMult = t.calendar_art ? 1.30 : 1.0;
-      const wonder2KnowMult = wonderStage >= 2 ? 1.20 : 1.0;
-      prod.knowledge += (0.42 + schN * 1.25 * calArtSchMult) * oralMult * wonder2KnowMult * mods.knowledgeMult * globalBase;
+      const oralMult = t.oral_tradition ? 1.15 : 1.0;
+      const calArtSchMult = t.calendar_art ? 1.20 : 1.0;
+      const wonder2KnowMult = wonderStage >= 2 ? 1.15 : 1.0;
+      prod.knowledge += (0.35 + schN * 1.32 * calArtSchMult) * oralMult * wonder2KnowMult * mods.knowledgeMult * globalBase;
     }
 
-    // 8. 人口吃粮与粮仓腐败
-    let consumePerPop = 0.42 * mods.foodConsumeMult;
-    if (t.fire) consumePerPop *= 0.85;
+    // 8. 人口吃粮与粮仓腐败（Evolve 真实口粮压力：0.80/s/人，生火/热泉 x0.88 -> 0.70/s）
+    let consumePerPop = 0.80 * mods.foodConsumeMult;
+    if (t.fire) consumePerPop *= 0.88;
     if (weather.isSunny && !night) consumePerPop *= mods.sunnyFoodConsumeMult;
     if (weather.isDrought) consumePerPop *= mods.droughtFoodConsumeMult;
     const foodConsume = state.pop * consumePerPop;
@@ -768,8 +864,9 @@
     const foodSpoil = state.resources.food > 28 ? (state.resources.food - 20) * spoilRate : 0;
     drain.food += foodConsume + foodSpoil;
 
-    // 缺粮检测：食物见底且净产出为负 -> 非食物产出 -50%
-    const starving = state.pop > 0 && state.resources.food <= 0.05 && (prod.food - drain.food) < 0;
+    // 缺粮检测：食物见底且无正余粮 -> Evolve hunger = 0.50（全非食物产出腰斩！）
+    const starving = state.pop > 0 && (state.resources.food || 0) <= 0.05 && (prod.food - drain.food) < 0.01;
+    const hungerMult = starving ? 0.5 : 1.0;
     if (starving) {
       prod.lumber *= 0.5;
       prod.stone *= 0.5;
@@ -778,41 +875,57 @@
       prod.copper *= 0.5;
     }
 
-    // 9. 工匠自动打造（消耗原材料，产出无上限成品；科技/特质/奇观加成提高每次打造产出而非加倍耗料）
+    // 9. 工匠自动打造（严格原料守恒：任何提速都等比例耗料；基础 0.034 次/工匠/秒 ≈ 29s/件）
     const crafterN = j.crafter || 0;
     const unlockedCrafts = DATA.CRAFT_RESOURCES.filter(c => isCraftUnlocked(c.id));
-    if (crafterN > 0 && unlockedCrafts.length > 0 && !starving) {
-      const wsMult = 1 + (b.workshop || 0) * 0.12;
-      const speedBonus = t.bellows_draft ? 1.25 : 1.0;
-      const globalCraftYield = (t.copper_tools ? 1.40 : 1.0)
-        * (wonderStage >= 3 ? 1.20 : 1.0);
+    if (crafterN > 0 && unlockedCrafts.length > 0) {
+      const wsMult = 1 + (b.workshop || 0) * 0.10;
+      const speedBonus = (t.bellows_draft ? 1.25 : 1.0) * (state.craftHasteTimer > 0 ? 1.15 : 1.0);
+      const prestigeCraftSpeed = P.getCraftSpeedMult();
       const targets = (state.crafterFocus !== 'auto' && isCraftUnlocked(state.crafterFocus))
         ? [DATA.CRAFT_RES_BY_ID[state.crafterFocus]]
         : unlockedCrafts;
       const share = 1 / targets.length;
-      for (const cr of targets) {
-        let yieldMult = mods.craftMult * globalCraftYield;
-        if (cr.id === 'tools') yieldMult *= mods.toolsCraftMult * (t.polished_stone ? 1.30 : 1.0);
-        if (cr.id === 'rope') yieldMult *= mods.ropeCraftMult * (t.weaving ? 1.35 : 1.0) * (1 + (b.weaver || 0) * 0.25);
-        if (cr.id === 'brick') yieldMult *= mods.brickCraftMult * (t.charcoal_fuel ? 1.25 : 1.0) * (1 + (b.kiln || 0) * 0.25);
-        const recipeRate = crafterN * share * 0.075 * wsMult * speedBonus * globalBase;
-        const outRate = recipeRate * yieldMult;
-        // 仅在原料正产出足以供给、或库存充裕（保留基础建材缓冲）时自动打造
-        let canFeed = true;
-        for (const [rk, rv] of Object.entries(cr.recipe)) {
-          const needPerSec = rv * recipeRate;
-          const cap = getResourceCap(rk);
-          const safeFloor = Math.min(80, cap * 0.22);
-          if ((prod[rk] - drain[rk]) < needPerSec && (state.resources[rk] || 0) < Math.max(safeFloor, needPerSec * 2)) {
-            canFeed = false;
-            break;
-          }
+      const planned = targets.map(cr => {
+        const yieldMult = getCraftYieldMult(cr.id);
+        const recipeRate = crafterN * share * 0.034 * wsMult * speedBonus * prestigeCraftSpeed * globalBase * hungerMult;
+        return { cr, yieldMult, recipeRate };
+      });
+      // 先汇总全部目标配方的原始每秒耗料：库容 < 50% 时全工坊合计最多占用 65% 基础产出（保证净产 >= 35% 绝不卡死建材），满半仓则全速转化
+      const totalDemand = {};
+      for (const item of planned) {
+        for (const [rk, rv] of Object.entries(item.cr.recipe)) {
+          totalDemand[rk] = (totalDemand[rk] || 0) + rv * item.recipeRate;
         }
-        if (canFeed) {
-          for (const [rk, rv] of Object.entries(cr.recipe)) {
-            drain[rk] += rv * recipeRate;
+      }
+      const rawScale = {};
+      for (const [rk, totNeed] of Object.entries(totalDemand)) {
+        if (totNeed <= 0) { rawScale[rk] = 1; continue; }
+        const cap = getResourceCap(rk);
+        const cur = state.resources[rk] || 0;
+        const totalProd = prod[rk] || 0;
+        const preDrain = drain[rk] || 0;
+        const availRate = Math.max(0, totalProd - preDrain);
+        if (cur >= cap * 0.50) {
+          rawScale[rk] = (availRate >= totNeed || cur >= totNeed * 2) ? 1.0 : Math.max(0, availRate / totNeed);
+        } else if (totalProd > 0) {
+          const budget = Math.max(0, totalProd * 0.65 - preDrain);
+          rawScale[rk] = budget >= totNeed ? 1.0 : Math.max(0, budget / totNeed);
+        } else {
+          rawScale[rk] = cur >= 35 ? 1.0 : 0;
+        }
+      }
+      for (const item of planned) {
+        let throttle = 1.0;
+        for (const rk of Object.keys(item.cr.recipe)) {
+          throttle = Math.min(throttle, rawScale[rk] ?? 1.0);
+        }
+        if (throttle > 0.01) {
+          const effRecipeRate = item.recipeRate * throttle;
+          for (const [rk, rv] of Object.entries(item.cr.recipe)) {
+            drain[rk] += rv * effRecipeRate;
           }
-          crafts[cr.id] += outRate;
+          crafts[item.cr.id] += effRecipeRate * item.yieldMult;
         }
       }
     }
@@ -865,15 +978,15 @@
     const clubBonus = t.club ? 1.5 : 1.0;
     const flintBonus = t.flint_knap ? 1.25 : 1.0;
     const boneBonus = t.bone_tools ? 1.25 : 1.0;
-    const basketFoodLum = t.basketry ? 1.30 : 1.0;
-    const bowHunt = t.bow_spear ? 1.30 : 1.0;
+    const basketFoodLum = t.basketry ? 1.25 : 1.0;
+    const bowHunt = t.bow_spear ? 1.20 : 1.0;
     const click = mods.gatherClickMult * flintBonus;
     if (type === 'food') return Math.max(1, Math.round(2.4 * clubBonus * basketFoodLum * mods.foodMult * click));
     if (type === 'lumber') return Math.max(1, Math.round(2.2 * clubBonus * basketFoodLum * mods.lumberMult * click));
     if (type === 'stone') return Math.max(1, Math.round(2.2 * boneBonus * mods.quarryMult * click));
     if (type === 'hunt') return {
-      food: Math.max(2, Math.round(3.6 * clubBonus * bowHunt * mods.huntMult * mods.foodMult * click)),
-      furs: isBaseResUnlocked('furs') ? Math.max(1, Math.round(1.6 * bowHunt * mods.huntMult * mods.fursMult * click)) : 0
+      food: Math.max(2, Math.round(3.4 * clubBonus * bowHunt * mods.huntMult * mods.foodMult * click)),
+      furs: isBaseResUnlocked('furs') ? Math.max(1, Math.round(1.5 * bowHunt * mods.huntMult * mods.fursMult * click)) : 0
     };
     return 1;
   }
@@ -913,17 +1026,8 @@
   function craftManual(craftId, times = 1) {
     const cr = DATA.CRAFT_RES_BY_ID[craftId];
     if (!cr || !isCraftUnlocked(craftId)) return false;
-    const mods = getMods();
-    const t = state.techs;
-    const b = state.buildings;
-    const globalCraft = (t.bellows_draft ? 1.25 : 1.0)
-      * (t.copper_tools ? 1.40 : 1.0)
-      * ((state.wonderStage || 0) >= 3 ? 1.20 : 1.0);
-    let yieldPer = mods.craftMult * globalCraft;
-    if (craftId === 'tools') yieldPer *= mods.toolsCraftMult * (t.polished_stone ? 1.30 : 1.0);
-    if (craftId === 'rope') yieldPer *= mods.ropeCraftMult * (t.weaving ? 1.35 : 1.0) * (1 + (b.weaver || 0) * 0.25);
-    if (craftId === 'brick') yieldPer *= mods.brickCraftMult * (t.charcoal_fuel ? 1.25 : 1.0) * (1 + (b.kiln || 0) * 0.25);
-    yieldPer = Math.max(1, Number(yieldPer.toFixed(2)));
+    // 与自动工匠完全共用 getCraftYieldMult：bellows_draft 仅加速自动耗料打造，不给手点白送产出
+    const yieldPer = Math.max(1, Number(getCraftYieldMult(craftId).toFixed(2)));
 
     const maxAttempts = times === 'max' ? 50 : Math.max(1, Number(times) || 1);
     let made = 0;
@@ -1311,8 +1415,8 @@
     state.festivalTimer = 45;
     state.festivalCooldown = 95;
     AudioFX.chord();
-    addLog(`🎉 全族在${getBldName('totem')}举行${festName}！士气大涨 +18%，持续 45 秒。`, 'milestone');
-    SCENE.spawnInteractiveHint('hearth', `${festName} 士气+18%!`, '#fde047');
+    addLog(`🎉 全族在${getBldName('totem')}举行${festName}！士气 +12%、士气上限 +8%，持续 45 秒。`, 'milestone');
+    SCENE.spawnInteractiveHint('hearth', `${festName} 士气+12% 上限+8%!`, '#fde047');
     renderJobsPanel(true);
     return true;
   }
@@ -1410,6 +1514,28 @@
     });
   }
 
+  function getHotspotCd(key) {
+    if (!state.hotspotCds || typeof state.hotspotCds !== 'object') state.hotspotCds = {};
+    return Math.max(0, Number(state.hotspotCds[key]) || 0);
+  }
+
+  function blockIfHotspotOnCd(key, zoneId, hx, hy) {
+    const rem = getHotspotCd(key);
+    if (rem > 0.05) {
+      const msg = `冷却中 (${Math.ceil(rem)}s)`;
+      AudioFX.tap(240, 0.035, 'triangle', 0.018);
+      SCENE.spawnInteractiveHint(zoneId || 'hearth', msg, '#cbd5e1', hx, hy);
+      showToast(msg);
+      return true;
+    }
+    return false;
+  }
+
+  function setHotspotCd(key, sec) {
+    if (!state.hotspotCds || typeof state.hotspotCds !== 'object') state.hotspotCds = {};
+    if (sec > 0) state.hotspotCds[key] = sec;
+  }
+
   function handleZoneAction(zoneId, actionId, payload) {
     const mods = getMods();
     const prof = getProfile();
@@ -1429,6 +1555,14 @@
 
     if (actionId === 'inspire_villager') {
       const job = p.job || 'idle';
+      if (job === 'guard' && state.raid.phase !== 'none') {
+        repelRaidClick();
+        return;
+      }
+      const cdKey = `inspire_villager:${job}`;
+      if (blockIfHotspotOnCd(cdKey, zoneId, hx, hy)) return;
+      setHotspotCd(cdKey, HOTSPOT_COOLDOWNS.inspire_villager);
+
       let txt = '';
       let col = '#fef08a';
       if (job === 'farmer') {
@@ -1458,10 +1592,6 @@
           txt = `鼓舞干劲! +${amt} ${getResName('lumber')}`;
         }
       } else if (job === 'hunter' || job === 'guard') {
-        if (job === 'guard' && state.raid.phase !== 'none') {
-          repelRaidClick();
-          return;
-        }
         const hg = getManualGain('hunt');
         addResource('food', hg.food);
         txt = `鼓舞干劲! +${hg.food} ${getResName('food')}`;
@@ -1482,18 +1612,17 @@
           txt = `鼓舞干劲! +${amt} ${getResName('food')}`;
         }
       } else if (job === 'crafter') {
-        const focus = (state.crafterFocus !== 'auto' && isCraftUnlocked(state.crafterFocus))
-          ? state.crafterFocus
-          : (isCraftUnlocked('tools') ? 'tools' : (isCraftUnlocked('rope') ? 'rope' : (isCraftUnlocked('brick') ? 'brick' : '')));
-        if (focus) {
-          addResource(focus, 1);
-          txt = `巧手加速! +1 ${getResName(focus)}`;
-          col = '#fef08a';
-        } else {
-          const lum = getManualGain('lumber');
-          addResource('lumber', lum);
-          txt = `鼓舞干劲! +${lum} ${getResName('lumber')}`;
+        // 严禁零原料白送手工成品：改为 15s 自动打造提速 + 微量基础原料
+        state.craftHasteTimer = 15;
+        const lum = Math.max(2, Math.round(2 * mods.lumberMult * mods.gatherClickMult));
+        addResource('lumber', lum);
+        txt = `巧手提速 +15%(15s) · +${lum}${getResName('lumber')}`;
+        if (isBaseResUnlocked('stone')) {
+          const st = Math.max(2, Math.round(2 * mods.quarryMult * mods.gatherClickMult));
+          addResource('stone', st);
+          txt += ` +${st}${getResName('stone')}`;
         }
+        col = '#fef08a';
       } else {
         const fAmt = Math.max(1, Math.round(getManualGain('food') * 0.85));
         const lAmt = Math.max(1, Math.round(getManualGain('lumber') * 0.85));
@@ -1504,6 +1633,8 @@
       AudioFX.tap(660, 0.055, 'triangle', 0.036);
       SCENE.spawnInteractiveHint(zoneId, txt, col, hx, hy);
     } else if (actionId === 'pioneer_forage') {
+      if (blockIfHotspotOnCd('pioneer_forage', 'hearth', hx, hy)) return;
+      setHotspotCd('pioneer_forage', HOTSPOT_COOLDOWNS.pioneer_forage);
       const fAmt = Math.max(1, Math.round(getManualGain('food') * 0.7));
       const lAmt = Math.max(1, Math.round(getManualGain('lumber') * 0.7));
       addResource('food', fAmt);
@@ -1514,36 +1645,37 @@
         : `寻觅枝果 +${fAmt}${getResName('food')} +${lAmt}${getResName('lumber')}`, '#bbf7d0', hx, hy);
     } else if (actionId === 'stoke_fire') {
       if (!state.techs.fire) return;
+      if (blockIfHotspotOnCd('stoke_fire', 'hearth', hx, hy)) return;
+      setHotspotCd('stoke_fire', HOTSPOT_COOLDOWNS.stoke_fire);
       state.fireStokeTimer = 25;
       const bonus = Math.max(1, Math.round(2 * mods.gatherClickMult));
       addResource('food', bonus);
       AudioFX.tap(520, 0.06, 'triangle', 0.038);
       SCENE.spawnInteractiveHint('hearth', prof.isAquatic
-        ? `疏通热泉，暖流涌动！士气 +6% · +${bonus}${getResName('food')}`
-        : `火塘旺盛 士气+6% · +${bonus}${getResName('food')}`, '#fde047', hx, hy);
+        ? `疏通热泉，暖流涌动！士气 +5% · +${bonus}${getResName('food')}`
+        : `火塘旺盛 士气+5% · +${bonus}${getResName('food')}`, '#fde047', hx, hy);
     } else if (actionId === 'craft_bench') {
       if (!state.techs.workshop_tech && !(state.buildings.workshop > 0)) return;
-      const targetCraft = (state.crafterFocus !== 'auto' && isCraftUnlocked(state.crafterFocus))
-        ? state.crafterFocus
-        : (isCraftUnlocked('tools') ? 'tools' : (isCraftUnlocked('rope') ? 'rope' : (isCraftUnlocked('brick') ? 'brick' : '')));
-      if (targetCraft && DATA.CRAFT_RES_BY_ID[targetCraft] && canAfford(DATA.CRAFT_RES_BY_ID[targetCraft].recipe)) {
-        craftManual(targetCraft, 1);
-        return;
-      }
-      const lum = Math.max(1, Math.round(2 * mods.lumberMult * mods.gatherClickMult));
+      if (blockIfHotspotOnCd('craft_bench', 'hearth', hx, hy)) return;
+      setHotspotCd('craft_bench', HOTSPOT_COOLDOWNS.craft_bench);
+      // 严禁零原料白送成品：提供 15s 工坊提速 + 基础原料整理
+      state.craftHasteTimer = 15;
+      const lum = Math.max(2, Math.round(2 * mods.lumberMult * mods.gatherClickMult));
       addResource('lumber', lum);
-      let txt = `+${lum} ${getResName('lumber')}`;
+      let txt = `${prof.isAquatic ? '礁坊提速' : '工坊提速'} +15%(15s) · +${lum}${getResName('lumber')}`;
       if (isBaseResUnlocked('stone')) {
-        const st = Math.max(1, Math.round(2 * mods.quarryMult * mods.gatherClickMult));
+        const st = Math.max(2, Math.round(2 * mods.quarryMult * mods.gatherClickMult));
         addResource('stone', st);
-        txt += ` +${st} ${getResName('stone')}`;
+        txt += ` +${st}${getResName('stone')}`;
       }
       AudioFX.tap(430, 0.055, 'triangle', 0.035);
       SCENE.spawnInteractiveHint('hearth', txt, prof.isAquatic ? '#99f6e4' : '#fed7aa', hx, hy);
     } else if (actionId === 'elder_stone') {
       if (!state.techs.sundial && !(state.buildings.elder_circle > 0)) return;
+      if (blockIfHotspotOnCd('elder_stone', 'hearth', hx, hy)) return;
+      setHotspotCd('elder_stone', HOTSPOT_COOLDOWNS.elder_stone);
       if (isBaseResUnlocked('knowledge')) {
-        const kn = Math.max(1, Math.round(2.5 * mods.knowledgeMult * mods.gatherClickMult));
+        const kn = 3;
         addResource('knowledge', kn);
         AudioFX.tap(640, 0.055, 'triangle', 0.034);
         SCENE.spawnInteractiveHint('hearth', `+${kn} ${getResName('knowledge')}`, '#99f6e4', hx, hy);
@@ -1552,21 +1684,27 @@
       }
     } else if (actionId === 'harvest_crop') {
       if (!state.techs.farming) return;
-      const ripeMult = p.ripe ? 1.85 : 0.95;
-      const plowMult = state.techs.heavy_plow ? 1.40 : 1.0;
+      if (!p.ripe) {
+        if (blockIfHotspotOnCd('harvest_crop', 'farm', hx, hy)) return;
+        setHotspotCd('harvest_crop', HOTSPOT_COOLDOWNS.harvest_crop);
+      }
+      const ripeMult = p.ripe ? 1.75 : 0.95;
+      const plowMult = state.techs.heavy_plow ? 1.30 : 1.0;
       const amt = Math.max(2, Math.round(getManualGain('food') * ripeMult * plowMult));
       addResource('food', amt);
       AudioFX.tap(p.ripe ? 610 : 510, 0.055, 'triangle', 0.036);
       SCENE.spawnInteractiveHint('farm', `${p.ripe ? (prof.isAquatic ? '藻贝丰收! ' : '丰收抢割! ') : ''}+${amt} ${getResName('food')}`, p.ripe ? '#fde047' : '#bbf7d0', hx, hy);
     } else if (actionId === 'tend_canal') {
       if (!state.techs.irrigation_tech && !(state.buildings.irrigation > 0)) return;
+      if (blockIfHotspotOnCd('tend_canal', 'farm', hx, hy)) return;
+      setHotspotCd('tend_canal', HOTSPOT_COOLDOWNS.tend_canal);
       state.canalBoostTimer = 20;
       const amt = Math.max(2, Math.round(getManualGain('food') * 1.1));
       addResource('food', amt);
       AudioFX.tap(560, 0.06, 'sine', 0.036);
       SCENE.spawnInteractiveHint('farm', prof.isAquatic
-        ? `导流引潮 +25% (20s) · +${amt}${getResName('food')}`
-        : `引水润田 +25% (20s) · +${amt}${getResName('food')}`, '#bae6fd', hx, hy);
+        ? `导流引潮 +15% (20s) · +${amt}${getResName('food')}`
+        : `引水润田 +15% (20s) · +${amt}${getResName('food')}`, '#bae6fd', hx, hy);
     } else if (actionId === 'clear_pest') {
       if (!state.techs.farming) return;
       const amt = Math.max(3, Math.round(getManualGain('food') * 1.55));
@@ -1575,6 +1713,8 @@
       SCENE.spawnInteractiveHint('farm', `${prof.isAquatic ? '清理海胆保藻' : '除害保收'}! +${amt} ${getResName('food')}`, '#86efac', hx, hy);
     } else if (actionId === 'check_granary') {
       if (!((state.buildings.granary || 0) > 0 || (state.buildings.shed || 0) > 0)) return;
+      if (blockIfHotspotOnCd('check_granary', 'farm', hx, hy)) return;
+      setHotspotCd('check_granary', HOTSPOT_COOLDOWNS.check_granary);
       const airDur = state.techs.drying_smoke ? 45 : 30;
       state.granaryAirTimer = airDur;
       const saved = Math.max(2, Math.round(getManualGain('food') * 1.15));
@@ -1584,6 +1724,8 @@
         ? `冷窖保鲜 腐败减半(${airDur}s) · +${saved}${getResName('food')}`
         : `通风护粮 腐败减半(${airDur}s) · +${saved}${getResName('food')}`, '#fef08a', hx, hy);
     } else if (actionId === 'chop_timber') {
+      if (blockIfHotspotOnCd('chop_timber', 'forest', hx, hy)) return;
+      setHotspotCd('chop_timber', HOTSPOT_COOLDOWNS.chop_timber);
       const twigsOnly = !!p.twigsOnly || !state.techs.stone_axe;
       const amt = twigsOnly ? Math.max(1, Math.round(getManualGain('lumber') * 0.75)) : getManualGain('lumber');
       addResource('lumber', amt);
@@ -1592,6 +1734,8 @@
         ? `${prof.isAquatic ? '捡取断藻' : '拾取枯枝'} +${amt} ${getResName('lumber')}`
         : `+${amt} ${getResName('lumber')}`, prof.isAquatic ? '#99f6e4' : '#fde68a', hx, hy);
     } else if (actionId === 'forage_berry') {
+      if (blockIfHotspotOnCd('forage_berry', 'forest', hx, hy)) return;
+      setHotspotCd('forage_berry', HOTSPOT_COOLDOWNS.forage_berry);
       const fAmt = Math.max(2, Math.round(getManualGain('food') * 1.35));
       const lAmt = Math.max(1, Math.round(getManualGain('lumber') * 0.75));
       addResource('food', fAmt);
@@ -1610,10 +1754,14 @@
       const lum = Math.max(3, Math.round(getManualGain('lumber') * 1.4));
       addResource('lumber', lum);
       AudioFX.tap(480, 0.065, 'sine', 0.038);
-      SCENE.spawnInteractiveHint('forest', `扑灭火星 士气+4% · +${lum}${getResName('lumber')}`, '#7dd3fc', hx, hy);
+      SCENE.spawnInteractiveHint('forest', prof.isAquatic
+        ? `疏通浊流 士气+4% · +${lum}${getResName('lumber')}`
+        : `扑灭火星 士气+4% · +${lum}${getResName('lumber')}`, '#7dd3fc', hx, hy);
     } else if (actionId === 'chip_stone') {
+      if (blockIfHotspotOnCd('chip_stone', 'quarry', hx, hy)) return;
+      setHotspotCd('chip_stone', HOTSPOT_COOLDOWNS.chip_stone);
       if (isBaseResUnlocked('stone')) {
-        const dqMult = state.techs.deep_quarry ? 1.35 : 1.0;
+        const dqMult = state.techs.deep_quarry ? 1.25 : 1.0;
         const amt = Math.max(1, Math.round(getManualGain('stone') * dqMult));
         addResource('stone', amt);
         AudioFX.tap(320, 0.05, 'triangle', 0.036);
@@ -1623,9 +1771,11 @@
       }
     } else if (actionId === 'mine_copper') {
       if (!state.techs.prospecting) return;
+      if (blockIfHotspotOnCd('mine_copper', 'quarry', hx, hy)) return;
+      setHotspotCd('mine_copper', HOTSPOT_COOLDOWNS.mine_copper);
       if (isBaseResUnlocked('copper')) {
-        const dqMult = state.techs.deep_quarry ? 1.35 : 1.0;
-        const cu = Math.max(1, Math.round(2.4 * dqMult * mods.copperMult * mods.gatherClickMult));
+        const dqMult = state.techs.deep_quarry ? 1.25 : 1.0;
+        const cu = Math.max(1, Math.round(2.2 * dqMult * mods.copperMult * mods.gatherClickMult));
         addResource('copper', cu);
         AudioFX.tap(490, 0.055, 'triangle', 0.038);
         SCENE.spawnInteractiveHint('quarry', `+${cu} ${getResName('copper')}`, '#67e8f9', hx, hy);
@@ -1639,12 +1789,14 @@
       }
     } else if (actionId === 'clear_rockfall') {
       const target = isBaseResUnlocked('stone') ? 'stone' : 'lumber';
-      const dqMult = state.techs.deep_quarry ? 1.35 : 1.0;
+      const dqMult = state.techs.deep_quarry ? 1.25 : 1.0;
       const amt = Math.max(4, Math.round(getManualGain(target) * 1.9 * dqMult));
       addResource(target, amt);
       AudioFX.tap(290, 0.065, 'triangle', 0.04);
       SCENE.spawnInteractiveHint('quarry', `${prof.isAquatic ? '排险清礁' : '排险采石'}! +${amt} ${getResName(target)}`, '#fef08a', hx, hy);
     } else if (actionId === 'hunt_fish') {
+      if (blockIfHotspotOnCd('hunt_fish', 'river', hx, hy)) return;
+      setHotspotCd('hunt_fish', HOTSPOT_COOLDOWNS.hunt_fish);
       if (state.techs.club) {
         const hg = getManualGain('hunt');
         addResource('food', hg.food);
@@ -1673,6 +1825,8 @@
     } else if (actionId === 'scout_post') {
       if (!state.techs.watchtower_tech && !(state.buildings.palisade > 0)) return;
       if (state.scout.active) {
+        if (blockIfHotspotOnCd('scout_post', 'river', hx, hy)) return;
+        setHotspotCd('scout_post', HOTSPOT_COOLDOWNS.scout_post);
         state.scout.remaining = Math.max(0.5, state.scout.remaining - 3);
         AudioFX.tap(620, 0.055, 'triangle', 0.036);
         SCENE.spawnInteractiveHint('river', prof.isAquatic ? '顺流催程! 探路耗时 -3秒' : '快马催程! 探路耗时 -3秒', '#5eead4', hx, hy);
@@ -1681,6 +1835,8 @@
           SCENE.spawnInteractiveHint('river', prof.isAquatic ? '派出浅礁寻贝探路队!' : '派出近郊寻食探路队!', '#99f6e4', hx, hy);
         }
       } else {
+        if (blockIfHotspotOnCd('scout_post', 'river', hx, hy)) return;
+        setHotspotCd('scout_post', HOTSPOT_COOLDOWNS.scout_post);
         const fAmt = Math.max(2, Math.round(getManualGain('food') * 0.9));
         const lAmt = Math.max(1, Math.round(getManualGain('lumber') * 0.8));
         addResource('food', fAmt);
@@ -1692,10 +1848,14 @@
       if (!state.techs.watchtower_tech && !(state.buildings.palisade > 0)) return;
       if (state.raid.phase !== 'none') {
         repelRaidClick();
-      } else if (state.techs.club) {
-        doManualGather('hunt', 'river');
       } else {
-        doManualGather('food', 'river');
+        if (blockIfHotspotOnCd('patrol_watch', 'river', hx, hy)) return;
+        setHotspotCd('patrol_watch', HOTSPOT_COOLDOWNS.patrol_watch);
+        if (state.techs.club) {
+          doManualGather('hunt', 'river');
+        } else {
+          doManualGather('food', 'river');
+        }
       }
     } else if (actionId === 'inspect_wonder') {
       const ws = state.wonderStage || 0;
@@ -1730,6 +1890,8 @@
       SCENE.spawnInteractiveHint('hearth', `⚖ ${prof.barterTitle}`, prof.isAquatic ? '#99f6e4' : '#fde68a', hx, hy);
     } else if (actionId === 'tend_pasture') {
       if (!(state.buildings.pasture > 0)) return;
+      if (blockIfHotspotOnCd('tend_pasture', 'river', hx, hy)) return;
+      setHotspotCd('tend_pasture', HOTSPOT_COOLDOWNS.tend_pasture);
       const pastureBonus = 1 + Math.min(1.0, Math.max(0, (state.buildings.pasture || 1) - 1) * 0.15);
       const fAmt = Math.max(2, Math.round(getManualGain('food') * 1.15 * pastureBonus));
       addResource('food', fAmt);
@@ -1876,13 +2038,21 @@
       }
     }
 
-    // 2. 临时 Buff 计时
+    // 2. 临时 Buff 与场景热点冷却计时
     if (state.festivalTimer > 0) state.festivalTimer = Math.max(0, state.festivalTimer - simDt);
     if (state.festivalCooldown > 0) state.festivalCooldown = Math.max(0, state.festivalCooldown - simDt);
     if (state.fireStokeTimer > 0) state.fireStokeTimer = Math.max(0, state.fireStokeTimer - simDt);
     if (state.canalBoostTimer > 0) state.canalBoostTimer = Math.max(0, state.canalBoostTimer - simDt);
     if (state.granaryAirTimer > 0) state.granaryAirTimer = Math.max(0, state.granaryAirTimer - simDt);
     if (state.douseBonusTimer > 0) state.douseBonusTimer = Math.max(0, state.douseBonusTimer - simDt);
+    if (state.craftHasteTimer > 0) state.craftHasteTimer = Math.max(0, state.craftHasteTimer - simDt);
+    if (state.hotspotCds && typeof state.hotspotCds === 'object') {
+      for (const k of Object.keys(state.hotspotCds)) {
+        const next = (Number(state.hotspotCds[k]) || 0) - simDt;
+        if (next <= 0) delete state.hotspotCds[k];
+        else state.hotspotCds[k] = next;
+      }
+    }
 
     // 3. 资源产出结算
     const rates = computeRates();
@@ -1896,17 +2066,18 @@
       if (rates.crafts[c.id] > 0) addResource(c.id, rates.crafts[c.id] * simDt);
     }
 
-    // 4. 人口自然增长
+    // 4. 人口自然增长（早期 6s -> 常规 14s/人，每位新族人消耗 8 份食物）
     const popCap = getPopCap();
-    if (state.pop < popCap && state.resources.food > 2 && !rates.starving) {
-      const interval = (state.pop < 2 ? 3.5 : 8.5) / mods.popGrowthMult;
+    if (state.pop < popCap && (state.resources.food || 0) >= 8 && !rates.starving) {
+      const interval = (state.pop < 4 ? 6.0 : 14.0) / mods.popGrowthMult;
       state.popProgress += simDt / interval;
       if (state.popProgress >= 1) {
         state.popProgress = 0;
+        addResource('food', -8);
         state.pop += 1;
         state.peakPop = Math.max(state.peakPop || 0, state.pop);
         syncPopIntegrity();
-        addLog(`🌱 新族人加入部落（现 ${state.pop}/${popCap} 人），自动编入「${getJobName(state.defaultJob)}」。`, 'info');
+        addLog(`🌱 新族人加入部落（现 ${state.pop}/${popCap} 人，耗粮 8），自动编入「${getJobName(state.defaultJob)}」。`, 'info');
       }
     } else if (state.pop >= popCap) {
       state.popProgress = 0;
@@ -1985,6 +2156,14 @@
     state.wonderStage = Number.isFinite(Number(raw.wonderStage))
       ? Math.max(0, Math.min(DATA.WONDER_STAGES.length, Math.floor(Number(raw.wonderStage))))
       : 0;
+    state.craftHasteTimer = Math.max(0, Number(raw.craftHasteTimer) || 0);
+    state.hotspotCds = {};
+    if (raw.hotspotCds && typeof raw.hotspotCds === 'object') {
+      for (const [k, v] of Object.entries(raw.hotspotCds)) {
+        const n = Number(v);
+        if (Number.isFinite(n) && n > 0) state.hotspotCds[k] = n;
+      }
+    }
     if (!Array.isArray(state.queue)) state.queue = [];
     if (!Array.isArray(state.logs) || !state.logs.length) state.logs = base.logs;
     if (!state.raid || typeof state.raid !== 'object') state.raid = base.raid;
@@ -2397,7 +2576,7 @@
     const rateBadge = document.getElementById('barterRateBadge');
     const hintEl = document.getElementById('barterHint');
     if (titleEl) titleEl.textContent = `⚖ ${prof.barterTitle}`;
-    if (rateBadge) rateBadge.textContent = `兑换 ×${rateMult.toFixed(2)} · 全局 +${markets * 4}%`;
+    if (rateBadge) rateBadge.textContent = `兑换 ×${rateMult.toFixed(2)} · 全局 +${Math.min(8, markets * 2)}%`;
     if (hintEl) hintEl.textContent = prof.barterDesc;
 
     if (curSig !== sig.barter) {
@@ -3824,46 +4003,46 @@
       }
       state.buildings = Object.assign(createZeroBuildings(), {
         housing: 6, longhouse: 3, farm: 5, pasture: 2, lumber_camp: 3, quarry_pit: 3,
-        shed: 3, granary: 2, hunting_camp: 2, workshop: 3, weaver: 2, irrigation: 2,
-        elder_circle: 4, market: 2, palisade: 2, totem: 2, copper_mine: 3, kiln: 1
+        shed: 5, granary: 3, hunting_camp: 2, workshop: 3, weaver: 2, irrigation: 2,
+        elder_circle: 6, market: 2, palisade: 2, totem: 2, copper_mine: 4, kiln: 1
       });
       state.wonderStage = 2;
-      state.pop = Math.min(getPopCap(), 24);
-      state.peakPop = state.pop;
-      state.jobs = createZeroJobs();
-      state.jobs.lumberjack = 4;
-      state.jobs.quarry = 4;
-      state.jobs.hunter = 2;
-      state.jobs.crafter = 4;
-      state.jobs.scholar = 4;
-      state.jobs.guard = 3;
-      if (!getProfile().hideFarmer) state.jobs.farmer = 3;
-      else state.jobs.idle = 3;
-      syncPopIntegrity();
-      state.resources = { food: 1200, lumber: 950, stone: 1350, furs: 360, knowledge: 1450, copper: 420 };
-      state.crafts = { tools: 65, rope: 45, brick: 85 };
-      state.totalDays = 112;
-    } else if (presetName === 'bronze') {
-      for (const t of DATA.TECHS) state.techs[t.id] = true;
-      state.buildings = Object.assign(createZeroBuildings(), {
-        housing: 6, longhouse: 3, farm: 6, pasture: 2, lumber_camp: 3, quarry_pit: 3,
-        shed: 4, granary: 3, hunting_camp: 2, workshop: 3, weaver: 2, irrigation: 2,
-        elder_circle: 4, market: 2, palisade: 2, totem: 2, copper_mine: 3, kiln: 1
-      });
-      state.wonderStage = 4;
       state.pop = Math.min(getPopCap(), 26);
       state.peakPop = state.pop;
       state.jobs = createZeroJobs();
       state.jobs.lumberjack = 4;
       state.jobs.quarry = 4;
       state.jobs.hunter = 2;
-      state.jobs.crafter = 5;
-      state.jobs.scholar = 4;
+      state.jobs.crafter = 4;
+      state.jobs.scholar = 5;
       state.jobs.guard = 3;
       if (!getProfile().hideFarmer) state.jobs.farmer = 4;
       else state.jobs.idle = 4;
       syncPopIntegrity();
-      state.resources = { food: 1400, lumber: 980, stone: 1200, furs: 380, knowledge: 1500, copper: 480 };
+      state.resources = { food: 1200, lumber: 950, stone: 1300, furs: 360, knowledge: 1200, copper: 420 };
+      state.crafts = { tools: 65, rope: 45, brick: 85 };
+      state.totalDays = 112;
+    } else if (presetName === 'bronze') {
+      for (const t of DATA.TECHS) state.techs[t.id] = true;
+      state.buildings = Object.assign(createZeroBuildings(), {
+        housing: 6, longhouse: 3, farm: 6, pasture: 2, lumber_camp: 3, quarry_pit: 3,
+        shed: 5, granary: 3, hunting_camp: 2, workshop: 3, weaver: 2, irrigation: 2,
+        elder_circle: 6, market: 2, palisade: 2, totem: 2, copper_mine: 4, kiln: 1
+      });
+      state.wonderStage = 4;
+      state.pop = Math.min(getPopCap(), 27);
+      state.peakPop = state.pop;
+      state.jobs = createZeroJobs();
+      state.jobs.lumberjack = 4;
+      state.jobs.quarry = 4;
+      state.jobs.hunter = 2;
+      state.jobs.crafter = 5;
+      state.jobs.scholar = 5;
+      state.jobs.guard = 3;
+      if (!getProfile().hideFarmer) state.jobs.farmer = 4;
+      else state.jobs.idle = 4;
+      syncPopIntegrity();
+      state.resources = { food: 1400, lumber: 980, stone: 1200, furs: 380, knowledge: 1200, copper: 480 };
       state.crafts = { tools: 42, rope: 34, brick: 48 };
       state.totalDays = 148;
       state.era1Completed = true;
@@ -3890,9 +4069,17 @@
     mods: () => getMods(),
     profile: () => getProfile(),
     rates: () => lastRates || computeRates(),
+    computeRates: () => computeRates(),
     getResourceCap: (id) => getResourceCap(id),
+    getPopCap: () => getPopCap(),
+    getJobCap: (id) => getJobCap(id),
+    getQueueCap: () => getQueueCap(),
+    getMaxQueue: () => getMaxQueue(),
+    getBuildingCost: (id, lv) => getBuildingCost(id, lv),
     getTechCost: (id) => getTechCost(id),
     getWonderStageCost: (idx) => getWonderStageCost(idx),
+    getCraftYieldMult: (id) => getCraftYieldMult(id),
+    getHotspotCooldown: (key) => getHotspotCd(key),
     startWith(speciesId, habitatId, imprints) {
       startNewTribe({
         speciesId,
@@ -3904,6 +4091,15 @@
       return state;
     },
     loadPreset,
+    step: (dt) => stepSimulation(dt),
+    assignJob: (jobId, delta) => assignJob(jobId, delta),
+    setDefaultJob: (jobId) => setDefaultJob(jobId),
+    setCrafterFocus: (focus) => { state.crafterFocus = focus; renderJobsPanel(true); },
+    manualGather: (type, zoneHint) => doManualGather(type, zoneHint),
+    craftManual: (craftId, times = 1) => craftManual(craftId, times),
+    triggerFestival: () => triggerFestival(),
+    startScout: (id) => startScoutMission(id),
+    triggerZoneAction: (zoneId, actionId, payload) => handleZoneAction(zoneId, actionId, payload),
     enterZone: (z) => { const ok = SCENE.enterZone(z); syncZoneNavLabels(); return ok; },
     exitZone: () => { SCENE.exitToOverview(); syncZoneNavLabels(); },
     isZoneUnlocked: (z) => DATA.isZoneUnlocked(z, state),

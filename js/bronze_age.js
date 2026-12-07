@@ -5,6 +5,19 @@
   const SHARED = window.STARFIRE_SHARED;
   const DATA = window.STARFIRE_BRONZE_DATA;
 
+  function getPrestige() {
+    const P = window.STARFIRE_PRESTIGE;
+    if (P) return P;
+    return {
+      getGlobalMult: () => 1.0,
+      getCreepDelta: () => 0.0,
+      getStorageMult: () => 1.0,
+      getCraftSpeedMult: () => 1.0,
+      getCraftYieldMult: () => 1.0,
+      getQueueMult: () => 1
+    };
+  }
+
   // 安全降级：若 Wave 2 视窗脚本尚未载入，则使用无害空实现防止任何抛错
   const NOOP_SCENE = {
     init() {},
@@ -125,25 +138,24 @@
     const norm = normalizeBronzeOrigin(origin) || normalizeBronzeOrigin({ speciesId: 'homo_sapiens', habitat: 'valley' });
     const prof = DATA.getTribeProfile(norm);
     const buildings = createZeroBuildings();
-    buildings.mudbrick_house = 2; // 初始 2 座民居 -> 6 人口上限
+    buildings.mudbrick_house = 1; // 初始 1 座民居 -> 3 人口上限
 
     const jobs = createZeroJobs();
-    jobs.farmer = 2;
-    jobs.lumberjack = 2;
-    jobs.miner = 2;
+    jobs.farmer = 1;
+    jobs.lumberjack = 1;
 
     const firstTechName = DATA.getTechDisplay(DATA.TECH_BY_ID.tin_prospecting, prof).name;
-    const wonderBonusFood = (norm.era1WonderStage >= 4) ? 30 : 0;
+    const wonderBonusFood = (norm.era1WonderStage >= 4) ? 12 : 0;
 
     return {
       version: SAVE_VERSION,
       started: true,
       origin: norm,
       resources: {
-        food: 65 + wonderBonusFood,
-        lumber: 55,
-        stone: 55,
-        copper: 24,
+        food: 24 + wonderBonusFood,
+        lumber: 18,
+        stone: 16,
+        copper: 6,
         tin: 0,
         gold: 0,
         knowledge: 0
@@ -152,9 +164,9 @@
       buildings,
       techs: {},
       wonderStage: 0,
-      pop: 6,
+      pop: 2,
       popProgress: 0,
-      peakPop: 6,
+      peakPop: 2,
       jobs,
       defaultJob: 'farmer',
       artisanFocus: 'auto', // 'auto' | 'brick' | 'linen'
@@ -175,9 +187,12 @@
       festivalTimer: 0,
       festivalCooldown: 0,
       foundryBoostTimer: 0,
+      artisanBoostTimer: 0,
       canalBoostTimer: 0,
       granaryAirTimer: 0,
       drillBoostTimer: 0,
+      hotspotCooldowns: {},
+      lastStarving: false,
       raid: { phase: 'none', id: '', name: '', zone: 'frontier', power: 0, manualHits: 0, remaining: 0, maxTime: 0, sprite: '', nextIn: 170 },
       era2Completed: false,
       era2Result: null,
@@ -188,8 +203,8 @@
           day: 1,
           cat: 'milestone',
           text: prof.isAquatic
-            ? `🌊 【${norm.speciesName}】在${norm.habitatName}立起青铜时代首座深海礁邦！6 位先驱各司其职，先研究「${firstTechName}」开启深海青铜铸造。`
-            : `🏛 【${norm.speciesName}】在${norm.habitatName}立起青铜时代首座城邦！6 位先驱各司其职，先研究「${firstTechName}」开启青铜熔铸。`
+            ? `🌊 【${norm.speciesName}】在${norm.habitatName}立起青铜时代首座深海礁邦！2 位先驱各司其职，先研究「${firstTechName}」开启深海青铜铸造。`
+            : `🏛 【${norm.speciesName}】在${norm.habitatName}立起青铜时代首座城邦！2 位先驱各司其职，先研究「${firstTechName}」开启青铜熔铸。`
         }
       ],
       nextLogId: 2,
@@ -417,6 +432,7 @@
     const b = state.buildings;
     const t = state.techs;
     const ws = state.wonderStage || 0;
+    const storeMult = getPrestige().getStorageMult();
 
     let cap = def.baseCap;
     const mkt = b.market_plaza || 0;
@@ -430,32 +446,34 @@
     const furnace = b.high_furnace || 0;
 
     if (resId === 'food') {
-      cap += granary * 600 + mkt * 140 + wharf * 160;
+      cap += (granary * 340 + mkt * 90 + wharf * 130) * storeMult;
     } else if (resId === 'lumber') {
-      cap += granary * 180 + mkt * 140 + wharf * 160;
+      cap += (granary * 130 + mkt * 90 + wharf * 130) * storeMult;
     } else if (resId === 'stone') {
-      cap += granary * 180 + kiln * 160 + mine * 180 + mkt * 140 + wharf * 160;
+      cap += (granary * 130 + kiln * 120 + mine * 130 + mkt * 90 + wharf * 130) * storeMult;
     } else if (resId === 'copper') {
-      cap += mine * 180 + foundry * 120 + furnace * 240 + mkt * 140 + wharf * 160;
+      cap += (mine * 120 + foundry * 90 + furnace * 180 + mkt * 90 + wharf * 130) * storeMult;
     } else if (resId === 'tin') {
-      cap += mine * 180 + foundry * 120 + furnace * 240 + mkt * 140 + wharf * 160;
+      cap += (mine * 110 + foundry * 80 + furnace * 160 + mkt * 90 + wharf * 130) * storeMult;
     } else if (resId === 'gold') {
-      cap += mkt * 240 + bank * 560 + wharf * 280;
+      cap += (mkt * 160 + bank * 380 + wharf * 180) * storeMult;
     } else if (resId === 'knowledge') {
-      const libMult = t.grand_library ? 1.6 : 1.0;
-      cap += lib * 300 * libMult + furnace * 240 + (ws >= 3 ? 250 : 0);
+      const libMult = t.grand_library ? 1.35 : 1.0;
+      cap += (lib * 220 * libMult + furnace * 200) * storeMult + (ws >= 3 ? 200 : 0);
     }
 
-    if (t.city_fortification && resId !== 'knowledge') cap *= 1.15;
-    if (t.standard_weights && resId !== 'knowledge') cap *= 1.20;
-    if (t.lime_mortar && resId !== 'knowledge') cap *= 1.20;
+    if (resId !== 'knowledge' && resId !== 'gold') {
+      if (t.city_fortification) cap *= 1.12;
+      if (t.standard_weights) cap *= 1.15;
+      if (t.lime_mortar) cap *= 1.12;
+    }
     if (resId === 'gold') {
-      if (t.royal_vault) cap *= 1.30;
-      if (t.celestial_navigation) cap *= 1.30;
+      if (t.royal_vault) cap *= 1.15;
+      if (t.celestial_navigation) cap *= 1.20;
     }
     if (resId === 'knowledge') {
-      if (t.hieroglyph_archive) cap *= 1.35;
-      if (t.calendar_astronomy) cap *= 1.45;
+      if (t.hieroglyph_archive) cap *= 1.18;
+      if (t.calendar_astronomy) cap *= 1.20;
       cap *= mods.knowledgeCapMult;
     }
 
@@ -468,7 +486,7 @@
     const villas = state.buildings.courtyard_villa || 0;
     const raw = houses * 3 + villas * 7;
     if (raw <= 0) return 0;
-    return Math.max(4, Math.round(raw * getMods().housingCapMult));
+    return Math.max(2, Math.round(raw * getMods().housingCapMult));
   }
 
   function getJobCap(jobId) {
@@ -489,8 +507,10 @@
   }
 
   function getQueueCap() {
-    return 5 + (getMods().queueCapBonus || 0);
+    const mult = getPrestige().getQueueMult();
+    return Math.max(1, Math.round((5 + (getMods().queueCapBonus || 0)) * mult));
   }
+  const getMaxQueue = getQueueCap;
 
   function getSeason() {
     const idx = Math.floor(((state.totalDays - 1) / DATA.DAYS_PER_SEASON)) % DATA.SEASONS.length;
@@ -509,7 +529,7 @@
     return (state.dayCycle || 0) >= 0.62;
   }
 
-  function computeMorale() {
+  function computeMorale(starvingOverride) {
     const mods = getMods();
     const prof = getProfile();
     const weather = getWeather();
@@ -519,113 +539,145 @@
     const ws = state.wonderStage || 0;
 
     const parts = [];
-    let total = 100;
+    let posTotal = 100;
+    let negTotal = 0;
     parts.push('基础 100%');
 
-    if (mods.moraleBonus) {
-      total += mods.moraleBonus;
-      parts.push(`特质 ${mods.moraleBonus > 0 ? '+' : ''}${mods.moraleBonus}%`);
+    if (mods.moraleBonus > 0) {
+      posTotal += mods.moraleBonus;
+      parts.push(`特质 +${mods.moraleBonus}%`);
+    } else if (mods.moraleBonus < 0) {
+      negTotal += Math.abs(mods.moraleBonus);
+      parts.push(`特质 ${mods.moraleBonus}%`);
     }
     if (t.loom_weaving) {
-      total += 4;
-      parts.push(`${prof.isAquatic ? '藻锦民生' : '精纺服饰'} +4%`);
+      posTotal += 3;
+      parts.push(`${prof.isAquatic ? '藻锦民生' : '精纺服饰'} +3%`);
+    }
+    if (t.civic_theatre) {
+      posTotal += 2;
+      parts.push(`${prof.isAquatic ? '声波乐礼' : '城邦剧艺'} +2%`);
     }
     if (t.gilded_bronze) {
-      total += 8;
-      parts.push(`${prof.isAquatic ? '辉光礼器' : '鎏金礼器'} +8%`);
+      posTotal += 5;
+      parts.push(`${prof.isAquatic ? '辉光礼器' : '鎏金礼器'} +5%`);
     }
     if ((b.courtyard_villa || 0) > 0) {
-      const vb = b.courtyard_villa * 3;
-      total += vb;
+      const vb = b.courtyard_villa * 2;
+      posTotal += vb;
       parts.push(`${getBldName('courtyard_villa')} +${vb}%`);
     }
     if ((b.textile_hall || 0) > 0) {
       const tb = b.textile_hall * 2;
-      total += tb;
+      posTotal += tb;
       parts.push(`${getBldName('textile_hall')} +${tb}%`);
     }
 
     const demTheatreMult = state.gov === 'democracy' ? 1.30 : 1.0;
     if ((b.amphitheatre || 0) > 0) {
-      const ab = Math.round(b.amphitheatre * 8 * demTheatreMult);
-      total += ab;
+      const ab = Math.round(b.amphitheatre * 4 * demTheatreMult);
+      posTotal += ab;
       parts.push(`${getBldName('amphitheatre')} +${ab}%`);
     }
     if ((j.entertainer || 0) > 0) {
-      const eb = Math.round(j.entertainer * 4 * demTheatreMult);
-      total += eb;
+      const eb = Math.round(j.entertainer * 3 * demTheatreMult);
+      posTotal += eb;
       parts.push(`${getJobName('entertainer')} +${eb}%`);
     }
     if ((b.sun_temple || 0) > 0) {
-      const sb = b.sun_temple * 5;
-      total += sb;
+      const sb = b.sun_temple * 3;
+      posTotal += sb;
       parts.push(`${getBldName('sun_temple')} +${sb}%`);
     }
-    if (state.gov === 'autocracy') {
-      total -= 4;
-      parts.push(`${getGovView('autocracy').name} -4%`);
-    }
     if (state.festivalTimer > 0) {
-      total += 16;
-      parts.push(`${prof.isAquatic ? '深海和鸣庆典' : '城邦礼乐庆典'} +16%`);
-    }
-    if (state.warWearyTimer > 0 && state.gov !== 'autocracy') {
-      total -= 4;
-      parts.push('出征厌战 -4%');
+      posTotal += 10;
+      parts.push(`${prof.isAquatic ? '深海和鸣庆典' : '城邦礼乐庆典'} +10%`);
     }
 
-    // 税率 ↔ 士气耦合（设计规范精确公式）
+    // 低税正面激励与上限加成（<20%）计入正面士气；高税惩罚（>20%）留到封顶之后强制扣减！
     let taxMoraleDelta = 0;
     let lowTaxCapBonus = 0;
+    let highTaxPen = 0;
+    const tr = t.tax_law ? Math.max(0, Math.min(getMaxTaxRate(), Number(state.taxRate) || 0)) : 0;
     if (t.tax_law) {
-      const tr = Math.max(0, Math.min(getMaxTaxRate(), Number(state.taxRate) || 0));
-      let rawDelta = (20 - tr) - Math.max(0, tr - 35) * 0.5;
-      if (rawDelta < 0) {
-        if (state.gov === 'oligarchy') rawDelta *= 0.5;
-        if (t.written_code) rawDelta *= 0.75;
-      }
-      taxMoraleDelta = Math.round(rawDelta);
-      if (taxMoraleDelta !== 0) {
-        total += taxMoraleDelta;
-        parts.push(`税率(${tr}%) ${taxMoraleDelta > 0 ? '+' : ''}${taxMoraleDelta}%`);
-      }
       if (tr < 20) {
-        lowTaxCapBonus = Math.min(10, Math.round((20 - tr) * 0.5));
+        const lowBonus = Math.round((20 - tr) * 0.5);
+        posTotal += lowBonus;
+        taxMoraleDelta = lowBonus;
+        lowTaxCapBonus = Math.min(8, Math.round((20 - tr) * 0.4));
+        if (lowBonus > 0) parts.push(`低税(${tr}%) +${lowBonus}%`);
+      } else if (tr > 20) {
+        highTaxPen = (tr - 20) * 1.0 + Math.max(0, tr - 35) * 0.5;
+        if (state.gov === 'oligarchy') highTaxPen *= 0.5;
+        if (t.written_code) highTaxPen *= 0.75;
+        taxMoraleDelta = -Math.round(highTaxPen);
       }
     }
 
-    // 天气士气
+    // 天气士气：正面入上限，负面在封顶后扣减
     let wMod = weather.moraleMod || 0;
     if (prof.isAquatic && weather.isWet && wMod < 0) wMod = 0;
     if (wMod < 0) wMod = Math.round(wMod * mods.weatherPenaltyMult);
-    if (wMod !== 0) {
-      total += wMod;
+    if (wMod > 0) {
+      posTotal += wMod;
       const wName = prof.isAquatic ? weather.oceanName : weather.landName;
-      parts.push(`${wName} ${wMod > 0 ? '+' : ''}${wMod}%`);
+      parts.push(`${wName} +${wMod}%`);
     }
 
-    // 高人口城市拥挤压力（庭院与剧场抬升舒适人口上限）
-    const comfortPop = 18 + (b.courtyard_villa || 0) * 6 + (b.amphitheatre || 0) * 3;
+    // 1) 正面士气先按 maxMorale 封顶
+    const maxMorale = 105
+      + lowTaxCapBonus
+      + (b.amphitheatre || 0) * 2
+      + (b.sun_temple || 0) * 1
+      + (ws >= 1 ? 4 : 0)
+      + (state.festivalTimer > 0 ? 8 : 0);
+
+    const cappedPos = Math.min(maxMorale, posTotal);
+    if (posTotal > maxMorale) parts.push(`正面封顶 ${maxMorale}%`);
+
+    // 2) 全部负面拖累在封顶之后扣除（彻底根除“溢出士气白嫖 40% 重税”漏洞）
+    const workerStress = state.pop * 0.22;
+    if (workerStress > 0.05) {
+      negTotal += workerStress;
+      parts.push(`人口劳顿 -${workerStress.toFixed(1)}%`);
+    }
+    const soldierStress = (j.soldier || 0) * 0.45;
+    if (soldierStress > 0.05) {
+      negTotal += soldierStress;
+      parts.push(`驻军负担 -${soldierStress.toFixed(1)}%`);
+    }
+    const comfortPop = 22 + (b.courtyard_villa || 0) * 7 + (b.amphitheatre || 0) * 4;
     if (state.pop > comfortPop) {
-      const pen = Math.floor((state.pop - comfortPop) * 1.2 * mods.overcrowdMoralePenaltyMult);
-      if (pen > 0) {
-        total -= pen;
-        parts.push(`人口拥挤 -${pen}%`);
+      const overPen = (state.pop - comfortPop) * 0.5 * mods.overcrowdMoralePenaltyMult;
+      if (overPen > 0.05) {
+        negTotal += overPen;
+        parts.push(`拥挤 -${overPen.toFixed(1)}%`);
       }
     }
+    if (highTaxPen > 0) {
+      negTotal += highTaxPen;
+      parts.push(`重税(${tr}%) -${highTaxPen.toFixed(1)}%`);
+    }
+    if (state.gov === 'autocracy') {
+      negTotal += 4;
+      parts.push(`${getGovView('autocracy').name} -4%`);
+    }
+    if (state.warWearyTimer > 0 && state.gov !== 'autocracy') {
+      negTotal += 5;
+      parts.push('出征厌战 -5%');
+    }
+    if (wMod < 0) {
+      negTotal += Math.abs(wMod);
+      const wName = prof.isAquatic ? weather.oceanName : weather.landName;
+      parts.push(`${wName} ${wMod}%`);
+    }
+    const isStarving = typeof starvingOverride === 'boolean' ? starvingOverride : !!state.lastStarving;
+    if (isStarving) {
+      negTotal += 10;
+      parts.push('缺粮饥荒 -10%');
+    }
 
-    const maxMorale = 120
-      + lowTaxCapBonus
-      + (b.amphitheatre || 0) * 4
-      + (j.entertainer || 0) * 1
-      + (b.sun_temple || 0) * 3
-      + (t.civic_theatre ? 4 : 0)
-      + (t.solar_priesthood ? 6 : 0)
-      + (t.written_code ? 6 : 0)
-      + (ws >= 1 ? 8 : 0)
-      + (state.festivalTimer > 0 ? 12 : 0);
-
-    const clamped = Math.max(50, Math.min(maxMorale, Math.round(total)));
+    const clamped = Math.max(50, Math.min(maxMorale, Math.round(cappedPos - negTotal)));
     const prodMult = clamped < 100 ? clamped / 100 : 1 + (clamped - 100) / 200;
     return { value: clamped, max: maxMorale, prodMult, taxMoraleDelta, lowTaxCapBonus, breakdown: parts.join(' · ') };
   }
@@ -644,8 +696,8 @@
     if (state.mercBoostTimer > 0) base += 20;
     let mult = (1 + barracks * 0.15 + walls * 0.22) * mods.armyPowerMult;
     if (state.techs.city_fortification) mult *= 1.15;
-    if (state.techs.bronze_chariots) mult *= 1.40;
-    if (state.techs.imperial_tribute) mult *= 1.25;
+    if (state.techs.bronze_chariots) mult *= 1.35;
+    if (state.techs.imperial_tribute) mult *= 1.20;
     if (state.gov === 'autocracy') mult *= 1.32;
     else if (state.gov === 'democracy') mult *= 0.90;
     if (state.drillBoostTimer > 0) mult *= 1.15;
@@ -674,10 +726,10 @@
 
   function getNeighborSpyCost(nbId) {
     const nb = DATA.NEIGHBOR_BY_ID[nbId];
-    if (!nb) return 80;
+    if (!nb) return 110;
     const guilds = state.buildings.spy_guild || 0;
     const mult = Math.max(0.45, 1 - Math.max(0, guilds - 1) * 0.15);
-    return Math.max(25, Math.round(nb.spyCost * mult));
+    return Math.max(30, Math.round(nb.spyCost * mult));
   }
 
   function getBuildingCost(bldId, level) {
@@ -685,8 +737,9 @@
     if (!def) return {};
     const mods = getMods();
     const lv = typeof level === 'number' ? level : (state.buildings[bldId] || 0);
-    const mortarDelta = state.techs.lime_mortar ? -0.02 : 0;
-    const scale = Math.max(1.06, def.costScale + mods.costScaleDelta + mortarDelta);
+    const mortarDelta = state.techs.lime_mortar ? -0.01 : 0;
+    const prestigeCreep = getPrestige().getCreepDelta();
+    const scale = Math.max(1.06, def.costScale + mods.costScaleDelta + mortarDelta + prestigeCreep);
     const factor = Math.pow(scale, lv);
     const cost = {};
     for (const [k, v] of Object.entries(def.baseCost)) {
@@ -806,6 +859,31 @@
     }).join(' · ');
   }
 
+  function getCraftYieldMult(craftId) {
+    const mods = getMods();
+    const t = state.techs;
+    const ws = state.wonderStage || 0;
+    let bonus = Math.max(0, (mods.craftMult || 1) - 1);
+    if (t.guild_apprentices) bonus += 0.10;
+    if (craftId === 'bronze') {
+      bonus += Math.max(0, (mods.bronzeCraftMult || 1) - 1);
+      if (t.lost_wax_casting) bonus += 0.12;
+      if (t.gilded_bronze) bonus += 0.10;
+      if (ws >= 3) bonus += 0.10;
+    } else if (craftId === 'brick') {
+      bonus += Math.max(0, (mods.brickCraftMult || 1) - 1);
+      if (t.lime_mortar) bonus += 0.12;
+      if (t.refractory_brick) bonus += 0.14;
+      if (ws >= 1) bonus += 0.08;
+    } else if (craftId === 'linen') {
+      bonus += Math.max(0, (mods.linenCraftMult || 1) - 1);
+      if (t.gilded_bronze) bonus += 0.12;
+    }
+    // 首轮严格锁死在 1.0x–1.60x，杜绝无原料炼金；再乘声望工坊成品倍率
+    const baseYield = Math.max(1.0, Math.min(1.60, 1 + bonus));
+    return baseYield * getPrestige().getCraftYieldMult();
+  }
+
   function computeRates() {
     const mods = getMods();
     const season = getSeason();
@@ -815,9 +893,10 @@
     const j = state.jobs;
     const t = state.techs;
     const ws = state.wonderStage || 0;
+    const P = getPrestige();
     const morale = computeMorale();
 
-    // 1. 环境与全局乘数
+    // 1. 环境与单池加法城邦全局乘数（首轮峰值锁死在 1.25x–1.65x）
     let envMult = 1.0;
     if (night) envMult *= mods.nightProdMult;
     else if (weather.isSunny) envMult *= mods.sunnyDayProdMult;
@@ -837,31 +916,36 @@
     }
 
     const anarchyPenalty = computeAnarchyPenalty();
-    const marketGlobal = 1 + (b.market_plaza || 0) * 0.03;
-    const templePerBld = state.gov === 'theocracy' ? 0.12 : 0.06;
-    const templeGlobal = 1 + (b.sun_temple || 0) * templePerBld;
-    const leagueBoost = t.city_league ? 1.35 : 1.0;
+    const marketGlobalBonus = (b.market_plaza || 0) * 0.015;
+    const templePerBld = state.gov === 'theocracy' ? 0.04 : 0.02;
+    const templeGlobalBonus = (b.sun_temple || 0) * templePerBld;
     let diploGlobalBonus = 0;
+    let diploPartners = 0;
     for (const nb of DATA.NEIGHBORS) {
       const st = state.neighbors[nb.id];
       if (!st) continue;
-      if (st.status === 'allied') diploGlobalBonus += nb.allyProdBonus * leagueBoost;
-      else if (st.status === 'tributary') diploGlobalBonus += nb.tributeProdBonus * leagueBoost;
+      if (st.status === 'allied') {
+        diploGlobalBonus += nb.allyProdBonus;
+        diploPartners += 1;
+      } else if (st.status === 'tributary') {
+        diploGlobalBonus += nb.tributeProdBonus;
+        diploPartners += 1;
+      }
     }
-    const techGlobal = (t.city_league ? 1.10 : 1.0)
-      * (t.written_code ? 1.12 : 1.0)
-      * (t.gilded_bronze ? 1.12 : 1.0);
-    const wonderGlobal = ws >= 4 ? 1.22 : 1.0;
+    if (t.city_league && diploPartners > 0) diploGlobalBonus += 0.02;
+    const techGlobalBonus = (t.city_league ? 0.04 : 0)
+      + (t.written_code ? 0.05 : 0)
+      + (t.gilded_bronze ? 0.06 : 0);
+    const wonderGlobalBonus = ws >= 4 ? 0.08 : 0;
 
-    const globalBase = mods.allProdMult
+    const civicGlobalPool = 1 + marketGlobalBonus + templeGlobalBonus + diploGlobalBonus + techGlobalBonus + wonderGlobalBonus;
+
+    const globalBase = civicGlobalPool
+      * mods.allProdMult
       * morale.prodMult
       * envMult
       * (1 - anarchyPenalty)
-      * marketGlobal
-      * templeGlobal
-      * (1 + diploGlobalBonus)
-      * techGlobal
-      * wonderGlobal;
+      * P.getGlobalMult();
 
     // 季节粮食修正
     let seasonFoodMult = season.foodMult;
@@ -878,78 +962,24 @@
     const drain = { food: 0, lumber: 0, stone: 0, copper: 0, tin: 0, gold: 0, knowledge: 0 };
     const crafts = { bronze: 0, brick: 0, linen: 0 };
 
-    // 2. 农夫 & 灌溉庄园
+    // 2. 农夫 & 灌溉庄园（大幅削减无工人固定产粮，靠农夫与庄园配合）
     const farmerN = j.farmer || 0;
     const estateB = b.irrigated_estate || 0;
     const ploughMult = t.bronze_plough ? 1.25 : 1.0;
-    const aqueMult = t.stone_aqueduct ? 1.35 : 1.0;
-    const canalMult = state.canalBoostTimer > 0 ? 1.25 : 1.0;
-    const estateBonus = 1 + estateB * 0.18;
-    const fungiExtra = mods.fungiCompostBonus ? estateB * 0.9 : 0;
-    prod.food += (farmerN * 1.90 * estateBonus + estateB * 1.35 + fungiExtra)
+    const aqueMult = t.stone_aqueduct ? 1.25 : 1.0;
+    const canalMult = state.canalBoostTimer > 0 ? 1.20 : 1.0;
+    const estateBonus = 1 + estateB * 0.12;
+    const fungiExtra = mods.fungiCompostBonus ? estateB * 0.25 : 0;
+    prod.food += (farmerN * 1.25 * estateBonus + estateB * 0.20 + fungiExtra)
       * ploughMult * aqueMult * canalMult * mods.farmMult * mods.foodMult * seasonFoodMult * globalBase;
 
-    // 3. 伐木工 / 割藻工
-    const lumN = j.lumberjack || 0;
-    const lumTech = (t.bronze_plough ? 1.22 : 1.0) * (t.lime_mortar ? 1.18 : 1.0) * (1 + (b.silo_granary || 0) * 0.08);
-    prod.lumber += lumN * 1.85 * lumTech * mods.lumberMult * globalBase;
-
-    // 4. 铜锡矿工 & 铜锡矿井
+    // 3. 矿工附带食物与附庸城邦纳贡（先算粮食项以准确判定饥荒）
     const minerN = j.miner || 0;
-    const mineB = b.copper_tin_mine || 0;
-    const mineBonus = 1 + mineB * 0.16;
-    const hemMult = t.hematite_study ? 1.35 : 1.0;
-    const w1StoneMult = ws >= 1 ? 1.12 : 1.0;
-
-    prod.stone += minerN * 1.24 * mineBonus * hemMult * w1StoneMult * mods.stoneMult * globalBase;
-    if (mods.sappyStoneRate > 0) {
-      prod.stone += mods.sappyStoneRate * (1 + state.pop * 0.12) * globalBase;
-    }
     if (mods.stoneToFoodBonus && minerN > 0) {
-      prod.food += minerN * 0.40 * mods.foodMult * globalBase;
+      prod.food += minerN * 0.30 * mods.foodMult * globalBase;
     }
 
-    prod.copper += (minerN * 0.42 * mineBonus + mineB * 0.80) * hemMult * mods.oreMult * globalBase;
-    if (isBaseResUnlocked('tin')) {
-      prod.tin += (minerN * 0.28 * mineBonus + mineB * 0.52) * hemMult * mods.oreMult * globalBase;
-    }
-
-    // 5. 书吏学者 & 典籍知识
-    if (isBaseResUnlocked('knowledge')) {
-      const scribeN = j.scribe || 0;
-      const libBonus = 1 + (b.scribe_library || 0) * 0.12;
-      const archMult = t.hieroglyph_archive ? 1.25 : 1.0;
-      const grandMult = t.grand_library ? 1.30 : 1.0;
-      const astroMult = t.calendar_astronomy ? 1.35 : 1.0;
-      const w3KnowMult = ws >= 3 ? 1.20 : 1.0;
-      const govKnowMult = state.gov === 'democracy' ? 1.12 : (state.gov === 'oligarchy' ? 0.92 : 1.0);
-      const scribeGovMult = state.gov === 'theocracy' ? 0.85 : 1.0;
-
-      prod.knowledge += (0.36 + scribeN * 0.96 * libBonus * scribeGovMult)
-        * archMult * grandMult * astroMult * w3KnowMult * govKnowMult * mods.knowledgeMult * globalBase;
-    }
-
-    // 6. 税收、司库税官与金币国库（严格遵循设计文档税收公式）
-    let taxIncome = 0;
-    if (isBaseResUnlocked('gold')) {
-      const bankers = j.banker || 0;
-      const bankB = b.treasury_bank || 0;
-      const taxBonus = (1 + bankB * 0.06)
-        * (t.standard_weights ? 1.20 : 1.0)
-        * (ws >= 2 ? 1.15 : 1.0)
-        * (t.imperial_tribute ? 1.15 : 1.0)
-        * mods.goldMult;
-      // 基础铸币商贸流 + 税官自产
-      const baseCommerce = (0.60 + bankers * 0.48) * taxBonus * globalBase;
-      if (t.tax_law && state.taxRate > 0) {
-        const workingPop = Math.max(0, state.pop);
-        taxIncome = workingPop * 0.48 * (1 + 0.12 * bankers) * (state.taxRate / 20) * taxBonus * globalBase;
-      }
-      prod.gold += baseCommerce + taxIncome;
-    }
-
-    // 7. 附庸城邦按秒纳贡
-    const tributeMult = t.imperial_tribute ? 1.50 : 1.0;
+    const tributeMult = t.imperial_tribute ? 1.35 : 1.0;
     for (const nb of DATA.NEIGHBORS) {
       const st = state.neighbors[nb.id];
       if (!st || st.status !== 'tributary') continue;
@@ -960,8 +990,8 @@
       }
     }
 
-    // 8. 人口吃粮与腐败
-    let consumePerPop = 0.46 * mods.foodConsumeMult;
+    // 4. 人口吃粮（0.90/人/秒）与余粮腐败 -> 判定 Evolve 级饥荒
+    let consumePerPop = 0.90 * mods.foodConsumeMult;
     if (weather.isSunny && !night) consumePerPop *= mods.sunnyFoodConsumeMult;
     if (weather.isDrought) consumePerPop *= mods.droughtFoodConsumeMult;
     const foodConsume = state.pop * consumePerPop;
@@ -974,21 +1004,79 @@
     const foodSpoil = state.resources.food > 40 ? (state.resources.food - 30) * spoilRate : 0;
     drain.food += foodConsume + foodSpoil;
 
-    // 缺粮惩罚
-    const starving = state.pop > 0 && state.resources.food <= 0.05 && (prod.food - drain.food) < 0;
+    const starving = state.pop > 0 && (state.resources.food || 0) <= 0.05 && (prod.food - drain.food) < 0;
+    state.lastStarving = starving;
+    const hungerMult = starving ? 0.50 : 1.0;
+
+    // 5. 伐木工 / 割藻工
+    const lumN = j.lumberjack || 0;
+    const lumTech = (t.bronze_plough ? 1.18 : 1.0) * (t.lime_mortar ? 1.15 : 1.0) * (1 + (b.silo_granary || 0) * 0.05);
+    prod.lumber += lumN * 1.25 * lumTech * mods.lumberMult * globalBase;
+
+    // 6. 铜锡矿工 & 铜锡矿井
+    const mineB = b.copper_tin_mine || 0;
+    const mineBonus = 1 + mineB * 0.12;
+    const hemMult = t.hematite_study ? 1.25 : 1.0;
+    const w1StoneMult = ws >= 1 ? 1.10 : 1.0;
+
+    prod.stone += minerN * 1.05 * mineBonus * hemMult * w1StoneMult * mods.stoneMult * globalBase;
+    if (mods.sappyStoneRate > 0) {
+      prod.stone += mods.sappyStoneRate * (1 + state.pop * 0.10) * globalBase;
+    }
+
+    prod.copper += (minerN * 0.40 * mineBonus + mineB * 0.30) * hemMult * mods.oreMult * globalBase;
+    if (isBaseResUnlocked('tin')) {
+      prod.tin += (minerN * 0.27 * mineBonus + mineB * 0.20) * hemMult * mods.oreMult * globalBase;
+    }
+
+    // 7. 书吏学者 & 典籍知识
+    if (isBaseResUnlocked('knowledge')) {
+      const scribeN = j.scribe || 0;
+      const libBonus = 1 + (b.scribe_library || 0) * 0.08;
+      const archMult = t.hieroglyph_archive ? 1.15 : 1.0;
+      const grandMult = t.grand_library ? 1.18 : 1.0;
+      const astroMult = t.calendar_astronomy ? 1.20 : 1.0;
+      const w3KnowMult = ws >= 3 ? 1.12 : 1.0;
+      const govKnowMult = state.gov === 'democracy' ? 1.10 : (state.gov === 'oligarchy' ? 0.92 : 1.0);
+      const scribeGovMult = state.gov === 'theocracy' ? 0.85 : 1.0;
+
+      prod.knowledge += (0.10 + scribeN * 0.46 * libBonus * scribeGovMult)
+        * archMult * grandMult * astroMult * w3KnowMult * govKnowMult * mods.knowledgeMult * globalBase;
+    }
+
+    // 8. 税收、司库税官与金币国库（饥荒时司库税率加成完全失效）
+    let taxIncome = 0;
+    if (isBaseResUnlocked('gold')) {
+      const bankers = j.banker || 0;
+      const effectiveBankers = starving ? 0 : bankers;
+      const bankB = b.treasury_bank || 0;
+      const taxBonus = (1 + bankB * 0.04
+        + (t.standard_weights ? 0.12 : 0)
+        + (ws >= 2 ? 0.10 : 0)
+        + (t.imperial_tribute ? 0.10 : 0))
+        * mods.goldMult;
+      const baseCommerce = (0.15 + effectiveBankers * 0.28) * taxBonus * globalBase;
+      if (t.tax_law && state.taxRate > 0) {
+        const workingPop = Math.max(0, state.pop);
+        taxIncome = workingPop * 0.34 * (1 + 0.08 * effectiveBankers) * (state.taxRate / 20) * taxBonus * globalBase;
+      }
+      prod.gold += baseCommerce + taxIncome;
+    }
+
+    // 应用 Evolve 饥荒腰斩（全部非粮基础产出 ×0.50）
     if (starving) {
       for (const k of ['lumber', 'stone', 'copper', 'tin', 'gold', 'knowledge']) {
-        prod[k] *= 0.5;
+        prod[k] *= hungerMult;
       }
+      taxIncome *= hungerMult;
     }
 
     // 9. 被动城邦商路结算（出口富余赚金币 / 进口紧缺矿料）
     let tradeNetGold = 0;
-    const routeVolMult = (t.sailing_rig ? 1.30 : 1.0)
-      * (t.celestial_navigation ? 1.25 : 1.0)
+    const routeVolMult = (t.sailing_rig ? 1.25 : 1.0)
+      * (t.celestial_navigation ? 1.20 : 1.0)
       * mods.tradeVolumeMult;
     if (getTradeRouteCap() > 0 && isBaseResUnlocked('gold')) {
-      // 先跑出口（赚金币），再跑进口（花金币）
       for (const resId of ['food', 'lumber', 'stone', 'copper', 'tin']) {
         const cnt = Math.trunc(state.tradeRoutes[resId] || 0);
         if (cnt >= 0 || !isBaseResUnlocked(resId)) continue;
@@ -1021,37 +1109,36 @@
       }
     }
 
-    // 10. 铸铜师自动熔铸青铜锭（受铸坊 & 高温炉加速）
+    // 10. 铸铜师自动熔铸青铜锭（严格原料守恒：所有提速等比例增加铜/锡/木消耗）
+    const craftSpeedPrestige = P.getCraftSpeedMult();
     const smelterN = j.smelter || 0;
     if (smelterN > 0 && isCraftUnlocked('bronze') && !starving) {
       const cr = DATA.CRAFT_RES_BY_ID.bronze;
-      const foundrySpd = (1 + (b.bronze_foundry || 0) * 0.15)
-        * (t.lost_wax_casting ? 1.20 : 1.0)
-        * (t.twin_bellows ? 1.25 : 1.0)
-        * (state.foundryBoostTimer > 0 ? 1.30 : 1.0);
-      const yieldMult = mods.craftMult * mods.bronzeCraftMult
-        * (1 + (b.high_furnace || 0) * 0.35)
-        * (t.lost_wax_casting ? 1.35 : 1.0)
-        * (t.guild_apprentices ? 1.30 : 1.0)
-        * (t.gilded_bronze ? 1.35 : 1.0)
-        * (ws >= 3 ? 1.20 : 1.0);
-      const recipeRate = smelterN * 0.062 * foundrySpd * globalBase;
-      let canFeed = true;
+      const foundrySpd = (1 + (b.bronze_foundry || 0) * 0.12 + (b.high_furnace || 0) * 0.20)
+        * (t.lost_wax_casting ? 1.15 : 1.0)
+        * (t.twin_bellows ? 1.20 : 1.0)
+        * (state.foundryBoostTimer > 0 ? 1.25 : 1.0);
+      const yieldMult = getCraftYieldMult('bronze');
+      const recipeRate = smelterN * 0.025 * foundrySpd * globalBase * craftSpeedPrestige;
+      let throttle = 1.0;
       for (const [rk, rv] of Object.entries(cr.recipe)) {
         const need = rv * recipeRate;
-        const safeFloor = Math.min(90, getResourceCap(rk) * 0.22);
-        if ((prod[rk] - drain[rk]) < need * 1.15 && (state.resources[rk] || 0) < Math.max(safeFloor, need * 2)) {
-          canFeed = false;
-          break;
+        if (need <= 0) continue;
+        const reserve = Math.min(24, getResourceCap(rk) * 0.08);
+        if ((state.resources[rk] || 0) <= reserve) {
+          const availRate = (prod[rk] - drain[rk]);
+          if (availRate <= 0) { throttle = 0; break; }
+          throttle = Math.min(throttle, Math.min(1, availRate / need));
         }
       }
-      if (canFeed) {
-        for (const [rk, rv] of Object.entries(cr.recipe)) drain[rk] += rv * recipeRate;
-        crafts.bronze += recipeRate * yieldMult;
+      const effRate = recipeRate * throttle;
+      if (effRate > 1e-6) {
+        for (const [rk, rv] of Object.entries(cr.recipe)) drain[rk] += rv * effRate;
+        crafts.bronze += effRate * yieldMult;
       }
     }
 
-    // 11. 砖纺工匠自动生产烧制砖石 & 精纺织物
+    // 11. 砖纺工匠自动生产烧制砖石 & 精纺织物（严格原料守恒）
     const artisanN = j.artisan || 0;
     const artisanCrafts = ['brick', 'linen'].filter(id => isCraftUnlocked(id));
     if (artisanN > 0 && artisanCrafts.length > 0 && !starving) {
@@ -1059,33 +1146,31 @@
         ? [state.artisanFocus]
         : artisanCrafts;
       const share = 1 / targets.length;
+      const artisanHaste = state.artisanBoostTimer > 0 ? 1.25 : 1.0;
       for (const cid of targets) {
         const cr = DATA.CRAFT_RES_BY_ID[cid];
-        const bldSpd = cid === 'brick'
-          ? (1 + (b.brick_kiln || 0) * 0.18 + (b.high_furnace || 0) * 0.35)
-          : (1 + (b.textile_hall || 0) * 0.18);
-        let yieldMult = mods.craftMult * (t.guild_apprentices ? 1.30 : 1.0);
-        if (cid === 'brick') {
-          yieldMult *= mods.brickCraftMult
-            * (t.lime_mortar ? 1.30 : 1.0)
-            * (t.refractory_brick ? 1.35 : 1.0)
-            * (ws >= 1 ? 1.12 : 1.0);
-        } else {
-          yieldMult *= mods.linenCraftMult * (t.gilded_bronze ? 1.35 : 1.0);
-        }
-        const recipeRate = artisanN * share * 0.068 * bldSpd * globalBase;
-        let canFeed = true;
+        const bldSpd = (cid === 'brick'
+          ? (1 + (b.brick_kiln || 0) * 0.12 + (b.high_furnace || 0) * 0.20)
+          : (1 + (b.textile_hall || 0) * 0.12)) * artisanHaste;
+        const yieldMult = getCraftYieldMult(cid);
+        const recipeRate = artisanN * share * 0.0245 * bldSpd * globalBase * craftSpeedPrestige;
+        let throttle = 1.0;
         for (const [rk, rv] of Object.entries(cr.recipe)) {
           const need = rv * recipeRate;
-          const safeFloor = Math.min(100, getResourceCap(rk) * 0.24);
-          if ((prod[rk] - drain[rk]) < need * 1.15 && (state.resources[rk] || 0) < Math.max(safeFloor, need * 2)) {
-            canFeed = false;
-            break;
+          if (need <= 0) continue;
+          const reserve = rk === 'food'
+            ? Math.min(50, getResourceCap(rk) * 0.15)
+            : Math.min(24, getResourceCap(rk) * 0.08);
+          if ((state.resources[rk] || 0) <= reserve) {
+            const availRate = (prod[rk] - drain[rk]);
+            if (availRate <= 0) { throttle = 0; break; }
+            throttle = Math.min(throttle, Math.min(1, availRate / need));
           }
         }
-        if (canFeed) {
-          for (const [rk, rv] of Object.entries(cr.recipe)) drain[rk] += rv * recipeRate;
-          crafts[cid] += recipeRate * yieldMult;
+        const effRate = recipeRate * throttle;
+        if (effRate > 1e-6) {
+          for (const [rk, rv] of Object.entries(cr.recipe)) drain[rk] += rv * effRate;
+          crafts[cid] += effRate * yieldMult;
         }
       }
     }
@@ -1108,6 +1193,7 @@
       foodConsume,
       foodSpoil,
       envMult,
+      civicGlobalPool,
       globalBase
     };
   }
@@ -1134,12 +1220,12 @@
     const mods = getMods();
     const t = state.techs;
     const click = mods.gatherClickMult;
-    if (type === 'food') return Math.max(2, Math.round(5.5 * (t.bronze_plough ? 1.35 : 1) * mods.foodMult * click));
-    if (type === 'lumber') return Math.max(2, Math.round(4.5 * (t.bronze_plough ? 1.25 : 1) * mods.lumberMult * click));
-    if (type === 'stone') return Math.max(2, Math.round(4.5 * (t.hematite_study ? 1.35 : 1) * mods.stoneMult * click));
+    if (type === 'food') return Math.max(2, Math.round(4.0 * (t.bronze_plough ? 1.25 : 1) * mods.foodMult * click));
+    if (type === 'lumber') return Math.max(2, Math.round(3.2 * (t.bronze_plough ? 1.20 : 1) * mods.lumberMult * click));
+    if (type === 'stone') return Math.max(2, Math.round(3.2 * (t.hematite_study ? 1.25 : 1) * mods.stoneMult * click));
     if (type === 'ore') {
-      const cu = Math.max(2, Math.round(3.4 * (t.hematite_study ? 1.35 : 1) * mods.oreMult * click));
-      const ti = isBaseResUnlocked('tin') ? Math.max(1, Math.round(2.2 * (t.hematite_study ? 1.35 : 1) * mods.oreMult * click)) : 0;
+      const cu = Math.max(1, Math.round(2.4 * (t.hematite_study ? 1.25 : 1) * mods.oreMult * click));
+      const ti = isBaseResUnlocked('tin') ? Math.max(1, Math.round(1.6 * (t.hematite_study ? 1.25 : 1) * mods.oreMult * click)) : 0;
       return { copper: cu, tin: ti };
     }
     return 2;
@@ -1178,25 +1264,8 @@
   function craftManual(craftId, times = 1) {
     const cr = DATA.CRAFT_RES_BY_ID[craftId];
     if (!cr || !isCraftUnlocked(craftId)) return false;
-    const mods = getMods();
-    const t = state.techs;
-    const b = state.buildings;
-    const ws = state.wonderStage || 0;
 
-    let yieldPer = mods.craftMult * (t.guild_apprentices ? 1.25 : 1.0);
-    if (craftId === 'bronze') {
-      yieldPer *= mods.bronzeCraftMult
-        * (t.lost_wax_casting ? 1.30 : 1.0)
-        * (t.gilded_bronze ? 1.25 : 1.0)
-        * (1 + (b.high_furnace || 0) * 0.25)
-        * (ws >= 3 ? 1.15 : 1.0);
-    } else if (craftId === 'brick') {
-      yieldPer *= mods.brickCraftMult * (t.lime_mortar ? 1.25 : 1.0) * (t.refractory_brick ? 1.25 : 1.0);
-    } else if (craftId === 'linen') {
-      yieldPer *= mods.linenCraftMult * (t.gilded_bronze ? 1.25 : 1.0);
-    }
-    yieldPer = Math.max(1, Number(yieldPer.toFixed(2)));
-
+    const yieldPer = Math.max(1, Number(getCraftYieldMult(craftId).toFixed(2)));
     const maxAttempts = times === 'max' ? 50 : Math.max(1, Number(times) || 1);
     let made = 0;
     for (let i = 0; i < maxAttempts; i++) {
@@ -1324,7 +1393,7 @@
       const ws = state.wonderStage || 0;
       const finaleName = getTechView(DATA.TECH_BY_ID.dawn_of_iron).name;
       if (ws >= 4) {
-        addLog(`🏆 首座「${bName}」点火运转！全部收官前提已达成，立即研究「${finaleName}」迈向铁器时代！`, 'milestone');
+        addLog(`🏆 首座「${bName}」${prof.isAquatic ? '加压运转' : '点火运转'}！全部收官前提已达成，立即研究「${finaleName}」迈向铁器时代！`, 'milestone');
       } else {
         addLog(`✨ 首座「${bName}」落成！再把「${prof.wonderName}」推进至 4/4（现 ${ws}/4），即可研究「${finaleName}」！`, 'milestone');
       }
@@ -1588,7 +1657,7 @@
     st.rel = 100;
     const nv = getNeighborView(nbId);
     AudioFX.chord();
-    addLog(`🤝 与「${nv.name}」缔结永久商盟！全局产出 +5%（城邦同盟额外放大）且集市/商路采购再享 -6% 优惠！`, 'milestone');
+    addLog(`🤝 与「${nv.name}」缔结永久商盟！全局产出 +3%（城邦同盟额外协同）且集市/商路采购再享 -6% 优惠！`, 'milestone');
     showToast(`🤝 与「${nv.name}」正式结盟！`);
     SCENE.spawnInteractiveHint('harbor', `结盟 ${nv.name}!`, '#bbf7d0');
     saveGame();
@@ -1617,7 +1686,7 @@
     }
 
     const mods = getMods();
-    const lootMult = mods.raidLootMult * (state.techs.bronze_chariots ? 1.25 : 1.0);
+    const lootMult = mods.raidLootMult * (state.techs.bronze_chariots ? 1.20 : 1.0);
     const got = [];
     for (const [k, v] of Object.entries(nb.raidLoot)) {
       if (DATA.BASE_RES_BY_ID[k] && !isBaseResUnlocked(k)) continue;
@@ -1626,8 +1695,8 @@
       got.push(`${getResName(k)} +${amt}`);
     }
     st.rel = Math.max(0, st.rel - 12);
-    st.cooldown = 28;
-    if (state.gov !== 'autocracy') state.warWearyTimer = 25;
+    st.cooldown = 60;
+    if (state.gov !== 'autocracy') state.warWearyTimer = 30;
 
     const nv = getNeighborView(nbId);
     AudioFX.chord();
@@ -1660,7 +1729,7 @@
     const nv = getNeighborView(nbId);
     const tribDesc = Object.entries(nb.tribute).map(([k, v]) => `${getResName(k)} +${v}/s`).join('、');
     AudioFX.chord();
-    addLog(`👑 围城收服「${nv.name}」为纳贡附庸！永久按秒进贡（${tribDesc}）并授予全局产出 +6%！`, 'milestone');
+    addLog(`👑 围城收服「${nv.name}」为纳贡附庸！永久按秒进贡（${tribDesc}）并授予全局产出 +4%！`, 'milestone');
     showToast(`👑 「${nv.name}」已俯首纳贡！`);
     SCENE.spawnInteractiveHint('frontier', `${nv.name} 纳贡归附!`, '#fde047');
     saveGame();
@@ -1670,7 +1739,7 @@
 
   function hireMercenaries() {
     if (!state.techs.bronze_levy || !isBaseResUnlocked('gold')) return false;
-    const costGold = 120;
+    const costGold = 240;
     if ((state.resources.gold || 0) + 1e-6 < costGold) {
       showToast(`重金募兵需要 ${costGold} ${getResName('gold')}`);
       return false;
@@ -1703,17 +1772,17 @@
       showToast(`${festName}冷却中，还需 ${Math.ceil(state.festivalCooldown)} 秒`);
       return false;
     }
-    const cost = isBaseResUnlocked('gold') ? { food: 110, gold: 80 } : { food: 120, lumber: 60 };
+    const cost = isBaseResUnlocked('gold') ? { food: 180, gold: 160 } : { food: 180, lumber: 90 };
     if (!canAfford(cost)) {
       showToast(`举办${festName}资源不足`);
       return false;
     }
     spendCost(cost);
-    state.festivalTimer = 45;
-    state.festivalCooldown = 95;
+    state.festivalTimer = 40;
+    state.festivalCooldown = 120;
     AudioFX.chord();
-    addLog(`🎉 全邦举行为期 45 秒的「${festName}」！士气 +16%、士气上限 +12%。`, 'milestone');
-    SCENE.spawnInteractiveHint('acropolis', `${festName} 士气+16%!`, '#fde047');
+    addLog(`🎉 全邦举行为期 40 秒的「${festName}」！士气 +10%、士气上限 +8%。`, 'milestone');
+    SCENE.spawnInteractiveHint('acropolis', `${festName} 士气+10%!`, '#fde047');
     refreshFastUI();
     return true;
   }
@@ -1888,6 +1957,26 @@
     });
   }
 
+  function getHotspotCooldown(key) {
+    if (!state.hotspotCooldowns || typeof state.hotspotCooldowns !== 'object') {
+      state.hotspotCooldowns = {};
+    }
+    return Math.max(0, Number(state.hotspotCooldowns[key]) || 0);
+  }
+
+  function consumeHotspotCooldown(key, cdSec, zoneId, hx, hy) {
+    const rem = getHotspotCooldown(key);
+    if (rem > 0.05) {
+      const sec = Math.ceil(rem);
+      AudioFX.tap(240, 0.04, 'square', 0.02);
+      SCENE.spawnInteractiveHint(zoneId || 'acropolis', `冷却中 (${sec}s)`, '#e7e5e4', hx, hy);
+      showToast(`冷却中 (${sec}s)`);
+      return false;
+    }
+    state.hotspotCooldowns[key] = cdSec;
+    return true;
+  }
+
   function handleZoneAction(zoneId, actionId, payload) {
     const mods = getMods();
     const prof = getProfile();
@@ -1897,12 +1986,12 @@
 
     if (zoneId && zoneId !== 'overview' && !DATA.isZoneUnlocked(zoneId, state)) {
       handleLockedZoneClick(zoneId);
-      return;
+      return false;
     }
 
     if (actionId === 'repel_raid') {
       repelRaidClick();
-      return;
+      return true;
     }
 
     if (actionId === 'inspect_wonder') {
@@ -1922,8 +2011,9 @@
           : `研究蓝图后在此立起${prof.wonderName}`,
         '#fde047', hx, hy);
     } else if (actionId === 'collect_tax') {
+      if (!consumeHotspotCooldown('collect_tax', 15, 'acropolis', hx, hy)) return false;
       if (isBaseResUnlocked('gold')) {
-        const gAmt = Math.max(4, Math.round((6 + state.pop * 0.45 + (state.jobs.banker || 0) * 3) * mods.goldMult * mods.gatherClickMult));
+        const gAmt = Math.max(4, Math.round((4 + state.pop * 0.15) * mods.goldMult));
         addResource('gold', gAmt);
         AudioFX.tap(620, 0.055, 'triangle', 0.035);
         SCENE.spawnInteractiveHint('acropolis', `巡查税关 +${gAmt} ${getResName('gold')}`, '#fde047', hx, hy);
@@ -1931,9 +2021,10 @@
         doManualGather('food', 'acropolis');
       }
     } else if (actionId === 'hold_festival') {
+      if (!consumeHotspotCooldown('hold_festival', 30, 'acropolis', hx, hy)) return false;
       if (!triggerFestival()) {
         if (isBaseResUnlocked('knowledge')) {
-          const kn = Math.max(2, Math.round(3.5 * mods.knowledgeMult * mods.gatherClickMult));
+          const kn = Math.max(2, Math.round(2.5 * mods.knowledgeMult));
           addResource('knowledge', kn);
           SCENE.spawnInteractiveHint('acropolis', `礼乐切磋 +${kn} ${getResName('knowledge')}`, '#99f6e4', hx, hy);
         } else {
@@ -1951,62 +2042,66 @@
       AudioFX.tap(560, 0.055, 'triangle', 0.035);
       SCENE.spawnInteractiveHint('acropolis', prof.isAquatic ? '巡访暖流广场' : '巡访城邦集市', '#fde68a', hx, hy);
     } else if (actionId === 'stoke_foundry') {
-      state.foundryBoostTimer = 25;
-      if (isCraftUnlocked('bronze') && canAfford(DATA.CRAFT_RES_BY_ID.bronze.recipe)) {
-        craftManual('bronze', 1);
-      } else {
-        const og = getManualGain('ore');
-        addResource('copper', og.copper);
-        if (og.tin > 0) addResource('tin', og.tin);
-        AudioFX.tap(520, 0.06, 'triangle', 0.038);
-        SCENE.spawnInteractiveHint('foundry', prof.isAquatic ? `裂隙增压 +30% (25s) · +${og.copper}铜` : `鼓风旺炉 +30% (25s) · +${og.copper}铜`, '#fde047', hx, hy);
-      }
+      if (!consumeHotspotCooldown('stoke_foundry', 12, 'foundry', hx, hy)) return false;
+      state.foundryBoostTimer = Math.max(state.foundryBoostTimer || 0, 15);
+      const cu = Math.max(1, Math.round(2 * mods.oreMult));
+      const ti = isBaseResUnlocked('tin') ? Math.max(1, Math.round(1 * mods.oreMult)) : 0;
+      addResource('copper', cu);
+      if (ti > 0) addResource('tin', ti);
+      AudioFX.tap(520, 0.06, 'triangle', 0.038);
+      const oreTxt = ti > 0 ? `+${cu}铜/+${ti}锡` : `+${cu}铜`;
+      SCENE.spawnInteractiveHint('foundry', prof.isAquatic ? `裂隙增压 +25% (15s) · ${oreTxt}` : `鼓风旺炉 +25% (15s) · ${oreTxt}`, '#fde047', hx, hy);
     } else if (actionId === 'pull_bricks') {
-      if (isCraftUnlocked('brick') && canAfford(DATA.CRAFT_RES_BY_ID.brick.recipe)) {
-        craftManual('brick', 1);
-      } else {
-        const st = getManualGain('stone');
-        addResource('stone', st);
-        AudioFX.tap(360, 0.055, 'triangle', 0.036);
-        SCENE.spawnInteractiveHint('foundry', `${prof.isAquatic ? '整备玄武岩' : '整理窑坯'} +${st} ${getResName('stone')}`, '#fed7aa', hx, hy);
-      }
+      if (!consumeHotspotCooldown('pull_bricks', 12, 'foundry', hx, hy)) return false;
+      state.artisanBoostTimer = Math.max(state.artisanBoostTimer || 0, 15);
+      const st = Math.max(2, Math.round(3 * mods.stoneMult));
+      addResource('stone', st);
+      AudioFX.tap(360, 0.055, 'triangle', 0.036);
+      SCENE.spawnInteractiveHint('foundry', `${prof.isAquatic ? '整备玄武岩 +25%(15s)' : '整理窑坯 +25%(15s)'} · +${st}${getResName('stone')}`, '#fed7aa', hx, hy);
     } else if (actionId === 'harvest_crop') {
-      const mult = p.ripe ? 1.65 : 1.0;
-      const amt = Math.max(3, Math.round(getManualGain('food') * mult));
+      const plotKey = `harvest_crop:${p.plotId || 'default'}`;
+      if (!consumeHotspotCooldown(plotKey, 8, 'farmland', hx, hy)) return false;
+      const mult = p.ripe ? 1.35 : 1.0;
+      const amt = Math.max(2, Math.round(getManualGain('food') * mult));
       addResource('food', amt);
       AudioFX.tap(p.ripe ? 610 : 510, 0.055, 'triangle', 0.036);
       SCENE.spawnInteractiveHint('farmland', `${prof.isAquatic ? '藻庄丰收' : '庄园抢收'} +${amt} ${getResName('food')}`, '#bbf7d0', hx, hy);
     } else if (actionId === 'tend_canal') {
-      state.canalBoostTimer = 25;
-      const amt = Math.max(3, Math.round(getManualGain('food') * 1.1));
+      if (!consumeHotspotCooldown('tend_canal', 15, 'farmland', hx, hy)) return false;
+      state.canalBoostTimer = Math.max(state.canalBoostTimer || 0, 20);
+      const amt = Math.max(2, Math.round(3 * mods.foodMult));
       addResource('food', amt);
       AudioFX.tap(560, 0.06, 'sine', 0.036);
-      SCENE.spawnInteractiveHint('farmland', prof.isAquatic ? `疏通暖流渠 +25%(25s) · +${amt}粮` : `疏通水渠 +25%(25s) · +${amt}粮`, '#bae6fd', hx, hy);
+      SCENE.spawnInteractiveHint('farmland', prof.isAquatic ? `疏通暖流渠 +20%(20s) · +${amt}粮` : `疏通水渠 +20%(20s) · +${amt}粮`, '#bae6fd', hx, hy);
     } else if (actionId === 'clear_pest') {
-      const amt = Math.max(4, Math.round(getManualGain('food') * 1.45));
+      if (!consumeHotspotCooldown('clear_pest', 10, 'farmland', hx, hy)) return false;
+      const amt = Math.max(3, Math.round(getManualGain('food') * 1.2));
       addResource('food', amt);
       AudioFX.tap(620, 0.06, 'triangle', 0.038);
       SCENE.spawnInteractiveHint('farmland', `${prof.isAquatic ? '清除噬藻海胆' : '除害护庄'} +${amt} ${getResName('food')}`, '#86efac', hx, hy);
     } else if (actionId === 'check_granary') {
-      state.granaryAirTimer = 40;
-      const saved = Math.max(3, Math.round(getManualGain('food') * 1.15));
+      if (!consumeHotspotCooldown('check_granary', 15, 'farmland', hx, hy)) return false;
+      state.granaryAirTimer = Math.max(state.granaryAirTimer || 0, 30);
+      const saved = Math.max(2, Math.round(3 * mods.foodMult));
       addResource('food', saved);
       AudioFX.tap(500, 0.055, 'triangle', 0.035);
-      SCENE.spawnInteractiveHint('farmland', prof.isAquatic ? `冷仓巡检 保鲜(40s) +${saved}粮` : `粮仓通风 腐败减半(40s) +${saved}粮`, '#fef08a', hx, hy);
+      SCENE.spawnInteractiveHint('farmland', prof.isAquatic ? `冷仓巡检 保鲜(30s) +${saved}粮` : `粮仓通风 腐败减半(30s) +${saved}粮`, '#fef08a', hx, hy);
     } else if (actionId === 'unload_cargo') {
-      const lum = Math.max(3, Math.round(getManualGain('lumber') * 1.2));
+      if (!consumeHotspotCooldown('unload_cargo', 15, 'harbor', hx, hy)) return false;
+      const lum = Math.max(2, Math.round(3 * mods.lumberMult));
       addResource('lumber', lum);
       let txt = `卸货入库 +${lum}${getResName('lumber')}`;
       if (isBaseResUnlocked('gold')) {
-        const g = Math.max(4, Math.round(8 * mods.goldMult * mods.gatherClickMult));
+        const g = Math.max(3, Math.round(4 * mods.goldMult));
         addResource('gold', g);
         txt += ` +${g}${getResName('gold')}`;
       }
       AudioFX.tap(520, 0.055, 'triangle', 0.035);
       SCENE.spawnInteractiveHint('harbor', txt, '#fde68a', hx, hy);
     } else if (actionId === 'dispatch_ship') {
+      if (!consumeHotspotCooldown('dispatch_ship', 18, 'harbor', hx, hy)) return false;
       if (isBaseResUnlocked('gold')) {
-        const g = Math.max(6, Math.round((10 + getUsedTradeRoutes() * 4) * mods.goldMult * mods.gatherClickMult));
+        const g = Math.max(6, Math.round((8 + getUsedTradeRoutes() * 1.5) * mods.goldMult));
         addResource('gold', g);
         AudioFX.tap(600, 0.055, 'triangle', 0.036);
         SCENE.spawnInteractiveHint('harbor', prof.isAquatic ? `催发洋流商舟 +${g}${getResName('gold')}` : `催发商船 +${g}${getResName('gold')}`, '#fde047', hx, hy);
@@ -2017,57 +2112,72 @@
       if (activeTab !== 'civic') switchTab('civic');
       const sec = document.getElementById('neighborsSection');
       if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      if (!consumeHotspotCooldown('meet_spy', 18, 'harbor', hx, hy)) return false;
       if (isBaseResUnlocked('knowledge')) {
-        const kn = Math.max(2, Math.round(3.5 * mods.knowledgeMult * mods.gatherClickMult));
+        const kn = 3;
         addResource('knowledge', kn);
         SCENE.spawnInteractiveHint('harbor', `${prof.isAquatic ? '暗流密报' : '密探回报'} +${kn} ${getResName('knowledge')}`, '#99f6e4', hx, hy);
       } else {
-        SCENE.spawnInteractiveHint('harbor', '查阅周边城邦情报', '#99f6e4', hx, hy);
+        SCENE.spawnInteractiveHint('harbor', prof.isAquatic ? '查阅周边礁邦情报' : '查阅周边城邦情报', '#99f6e4', hx, hy);
       }
       AudioFX.tap(640, 0.055, 'triangle', 0.035);
     } else if (actionId === 'mine_ore') {
+      if (!consumeHotspotCooldown('mine_ore', 8, 'frontier', hx, hy)) return false;
       doManualGather('ore', 'frontier');
     } else if (actionId === 'drill_garrison') {
-      state.drillBoostTimer = 30;
+      if (!consumeHotspotCooldown('drill_garrison', 15, 'frontier', hx, hy)) return false;
+      state.drillBoostTimer = Math.max(state.drillBoostTimer || 0, 25);
       AudioFX.tap(480, 0.06, 'triangle', 0.038);
-      SCENE.spawnInteractiveHint('frontier', '演武整军 军力+15%(30s)!', '#fecdd3', hx, hy);
+      SCENE.spawnInteractiveHint('frontier', '演武整军 军力+15%(25s)!', '#fecdd3', hx, hy);
     } else if (actionId === 'patrol_wall') {
       if (state.raid.phase !== 'none') {
         repelRaidClick();
       } else {
-        const st = getManualGain('stone');
+        if (!consumeHotspotCooldown('patrol_wall', 15, 'frontier', hx, hy)) return false;
+        const st = Math.max(2, Math.round(3 * mods.stoneMult));
         addResource('stone', st);
         AudioFX.tap(360, 0.055, 'triangle', 0.035);
         SCENE.spawnInteractiveHint('frontier', `${prof.isAquatic ? '巡查礁壁' : '巡查城墙'} +${st} ${getResName('stone')}`, '#e7e5e4', hx, hy);
       }
     } else if (actionId === 'inspire_villager') {
       const job = p.job || 'farmer';
-      if (job === 'miner') doManualGather('ore', zoneId);
-      else if (job === 'lumberjack') doManualGather('lumber', zoneId);
-      else if (job === 'scribe' && isBaseResUnlocked('knowledge')) {
-        const kn = Math.max(2, Math.round(3.5 * mods.knowledgeMult * mods.gatherClickMult));
+      if (!consumeHotspotCooldown(`inspire_villager:${job}`, 10, zoneId || 'acropolis', hx, hy)) return false;
+      if (job === 'miner') {
+        doManualGather('ore', zoneId);
+      } else if (job === 'lumberjack') {
+        doManualGather('lumber', zoneId);
+      } else if (job === 'scribe' && isBaseResUnlocked('knowledge')) {
+        const kn = Math.max(2, Math.round(2.5 * mods.knowledgeMult));
         addResource('knowledge', kn);
         AudioFX.tap(660, 0.055, 'triangle', 0.035);
         SCENE.spawnInteractiveHint(zoneId, `灵感迸发 +${kn} ${getResName('knowledge')}`, '#99f6e4', hx, hy);
       } else if (job === 'banker' && isBaseResUnlocked('gold')) {
-        const g = Math.max(5, Math.round(9 * mods.goldMult * mods.gatherClickMult));
+        const g = Math.max(3, Math.round(4 * mods.goldMult));
         addResource('gold', g);
         AudioFX.tap(620, 0.055, 'triangle', 0.035);
         SCENE.spawnInteractiveHint(zoneId, `核账增收 +${g} ${getResName('gold')}`, '#fde047', hx, hy);
-      } else if (job === 'smelter' && isCraftUnlocked('bronze')) {
-        addResource('bronze', 1);
+      } else if (job === 'smelter') {
+        // 严禁无原料白送成品：给予短暂工坊提速 + 微量原矿
+        state.foundryBoostTimer = Math.max(state.foundryBoostTimer || 0, 12);
+        const cu = Math.max(1, Math.round(2 * mods.oreMult));
+        addResource('copper', cu);
+        const ti = isBaseResUnlocked('tin') ? 1 : 0;
+        if (ti > 0) addResource('tin', ti);
         AudioFX.tap(600, 0.055, 'triangle', 0.036);
-        SCENE.spawnInteractiveHint(zoneId, `匠师赶工 +1 ${getResName('bronze')}`, '#fef08a', hx, hy);
-      } else if (job === 'artisan' && (isCraftUnlocked('brick') || isCraftUnlocked('linen'))) {
-        const target = isCraftUnlocked('brick') ? 'brick' : 'linen';
-        addResource(target, 1);
+        SCENE.spawnInteractiveHint(zoneId, `鼓舞铸师 +25%(12s) · +${cu}铜${ti > 0 ? `/+${ti}锡` : ''}`, '#fef08a', hx, hy);
+      } else if (job === 'artisan') {
+        // 严禁无原料白送成品：给予短暂工坊提速 + 微量原石
+        state.artisanBoostTimer = Math.max(state.artisanBoostTimer || 0, 12);
+        const st = Math.max(2, Math.round(3 * mods.stoneMult));
+        addResource('stone', st);
         AudioFX.tap(600, 0.055, 'triangle', 0.036);
-        SCENE.spawnInteractiveHint(zoneId, `巧匠赶工 +1 ${getResName(target)}`, '#fef08a', hx, hy);
+        SCENE.spawnInteractiveHint(zoneId, `鼓舞工匠 +25%(12s) · +${st}${getResName('stone')}`, '#fef08a', hx, hy);
       } else {
         doManualGather('food', zoneId);
       }
     }
     refreshFastUI();
+    return true;
   }
 
   // =========================================================================
@@ -2211,11 +2321,20 @@
     if (state.festivalTimer > 0) state.festivalTimer = Math.max(0, state.festivalTimer - simDt);
     if (state.festivalCooldown > 0) state.festivalCooldown = Math.max(0, state.festivalCooldown - simDt);
     if (state.foundryBoostTimer > 0) state.foundryBoostTimer = Math.max(0, state.foundryBoostTimer - simDt);
+    if (state.artisanBoostTimer > 0) state.artisanBoostTimer = Math.max(0, state.artisanBoostTimer - simDt);
     if (state.canalBoostTimer > 0) state.canalBoostTimer = Math.max(0, state.canalBoostTimer - simDt);
     if (state.granaryAirTimer > 0) state.granaryAirTimer = Math.max(0, state.granaryAirTimer - simDt);
     if (state.drillBoostTimer > 0) state.drillBoostTimer = Math.max(0, state.drillBoostTimer - simDt);
     if (state.mercBoostTimer > 0) state.mercBoostTimer = Math.max(0, state.mercBoostTimer - simDt);
     if (state.warWearyTimer > 0) state.warWearyTimer = Math.max(0, state.warWearyTimer - simDt);
+
+    if (state.hotspotCooldowns && typeof state.hotspotCooldowns === 'object') {
+      for (const k of Object.keys(state.hotspotCooldowns)) {
+        const nextV = (Number(state.hotspotCooldowns[k]) || 0) - simDt;
+        if (nextV <= 0.01) delete state.hotspotCooldowns[k];
+        else state.hotspotCooldowns[k] = nextV;
+      }
+    }
 
     for (const nb of DATA.NEIGHBORS) {
       const st = state.neighbors[nb.id];
@@ -2235,17 +2354,18 @@
       if (rates.crafts[c.id] > 0) addResource(c.id, rates.crafts[c.id] * simDt);
     }
 
-    // 4. 人口自然增长
+    // 4. 人口自然增长（16s/人，每次新生耗 10 口粮）
     const popCap = getPopCap();
-    if (state.pop < popCap && state.resources.food > 5 && !rates.starving) {
-      const interval = 10.2 / mods.popGrowthMult;
+    if (state.pop < popCap && (state.resources.food || 0) >= 12 && !rates.starving) {
+      const interval = 16.0 / mods.popGrowthMult;
       state.popProgress += simDt / interval;
       if (state.popProgress >= 1) {
         state.popProgress = 0;
+        addResource('food', -10);
         state.pop += 1;
         state.peakPop = Math.max(state.peakPop || 0, state.pop);
         syncPopIntegrity();
-        addLog(`🌱 新子民迁入（现 ${state.pop}/${popCap} 人），自动编入「${getJobName(state.defaultJob)}」。`, 'info');
+        addLog(`🌱 新子民迁入（现 ${state.pop}/${popCap} 人，耗 10 ${getResName('food')}），自动编入「${getJobName(state.defaultJob)}」。`, 'info');
       }
     } else if (state.pop >= popCap) {
       state.popProgress = 0;
@@ -2323,6 +2443,9 @@
     if (!Array.isArray(state.queue)) state.queue = [];
     if (!Array.isArray(state.logs) || !state.logs.length) state.logs = base.logs;
     if (!state.raid || typeof state.raid !== 'object') state.raid = base.raid;
+    if (!state.hotspotCooldowns || typeof state.hotspotCooldowns !== 'object') state.hotspotCooldowns = {};
+    if (!Number.isFinite(Number(state.artisanBoostTimer))) state.artisanBoostTimer = 0;
+    state.lastStarving = false;
     cachedOriginSig = '';
     syncPopIntegrity();
     if (SCENE.resetProgressionTracker) SCENE.resetProgressionTracker();
@@ -2996,8 +3119,8 @@
     const festBtn = document.getElementById('btnFestival');
     if (festBtn) {
       const festName = prof.isAquatic ? '深海和鸣庆典' : '城邦礼乐庆典';
-      const cost = isBaseResUnlocked('gold') ? { food: 110, gold: 80 } : { food: 120, lumber: 60 };
-      const costLbl = isBaseResUnlocked('gold') ? `110${getResName('food').slice(0, 1)}/80${getResName('gold').slice(0, 1)}` : `120${getResName('food').slice(0, 1)}/60${getResName('lumber').slice(0, 1)}`;
+      const cost = isBaseResUnlocked('gold') ? { food: 180, gold: 160 } : { food: 180, lumber: 90 };
+      const costLbl = isBaseResUnlocked('gold') ? `180${getResName('food').slice(0, 1)}/160${getResName('gold').slice(0, 1)}` : `180${getResName('food').slice(0, 1)}/90${getResName('lumber').slice(0, 1)}`;
       festBtn.disabled = state.festivalCooldown > 0 || !canAfford(cost);
       festBtn.textContent = state.festivalTimer > 0
         ? `🎉 ${festName}进行中 (${Math.ceil(state.festivalTimer)}s)`
@@ -3008,10 +3131,10 @@
       const showRec = !!state.techs.bronze_levy && isBaseResUnlocked('gold');
       recBtn.classList.toggle('hidden', !showRec);
       if (showRec) {
-        recBtn.disabled = (state.resources.gold || 0) < 120;
+        recBtn.disabled = (state.resources.gold || 0) < 240;
         recBtn.textContent = state.mercBoostTimer > 0
           ? `⚔ 雇佣先锋助阵 (${Math.ceil(state.mercBoostTimer)}s)`
-          : `⚔ 重金募兵 (120 ${getResName('gold')})`;
+          : `⚔ 重金募兵 (240 ${getResName('gold')})`;
       }
     }
   }
@@ -3042,12 +3165,16 @@
     const slider = document.getElementById('taxSlider');
     const maxLbl = document.getElementById('taxSliderMaxLbl');
 
+    const zeroTaxBtn = document.querySelector('.tax-preset-btn[data-taxset="0"]');
+    if (zeroTaxBtn && zeroTaxBtn.textContent !== '0% 休养(+8%上限)') {
+      zeroTaxBtn.textContent = '0% 休养(+8%上限)';
+    }
     if (taxLock) {
       taxLock.classList.toggle('hidden', taxUnlocked);
       if (!taxUnlocked) {
         const tlName = getTechView(DATA.TECH_BY_ID.tax_law).name;
         const oligName = getGovView('oligarchy').name;
-        taxLock.textContent = `研究「${tlName}」后开启 0%–40% 税率滑块（${oligName}可提升至 55%）。低税（<20%）额外提高士气上限最高 +10%！`;
+        taxLock.textContent = `研究「${tlName}」后开启 0%–40% 税率滑块（${oligName}可提升至 55%）。低税（<20%）额外提高士气上限最高 +8%！`;
       }
     }
     if (taxBody) taxBody.classList.toggle('hidden', !taxUnlocked);
@@ -3055,8 +3182,9 @@
     if (taxPill) taxPill.textContent = taxUnlocked ? `${state.taxRate}%` : '未开征';
     if (taxLive) {
       const bankers = state.jobs.banker || 0;
+      const bankerTag = rates.starving ? '饥荒失效' : `+${bankers * 8}%`;
       taxLive.textContent = taxUnlocked
-        ? `税收 +${fmt(rates.taxIncome)}/s · ${getJobName('banker')} ${bankers}人 (+${bankers * 12}%)`
+        ? `税收 +${fmt(rates.taxIncome)}/s · ${getJobName('banker')} ${bankers}人 (${bankerTag})`
         : `${getResName('gold')}净收入 ${fmtRate(rates.net.gold || 0)}`;
     }
     if (taxUnlocked && slider) {
@@ -3245,7 +3373,7 @@
             };
           }
         }
-        const volMult = (state.techs.sailing_rig ? 1.30 : 1.0) * (state.techs.celestial_navigation ? 1.25 : 1.0) * getMods().tradeVolumeMult;
+        const volMult = (state.techs.sailing_rig ? 1.25 : 1.0) * (state.techs.celestial_navigation ? 1.20 : 1.0) * getMods().tradeVolumeMult;
         for (const r of tradeable) {
           const refs = routeEls[r.id];
           if (!refs) continue;
@@ -3284,17 +3412,17 @@
     if (wwBadge) {
       const showWw = state.warWearyTimer > 0 && state.gov !== 'autocracy';
       wwBadge.classList.toggle('hidden', !showWw);
-      if (showWw) wwBadge.textContent = `厌战 -4% (${Math.ceil(state.warWearyTimer)}s)`;
+      if (showWw) wwBadge.textContent = `厌战 -5% (${Math.ceil(state.warWearyTimer)}s)`;
     }
     const mercBtn = document.getElementById('btnHireMercs');
     if (mercBtn) {
       const showMerc = !!state.techs.bronze_levy && isBaseResUnlocked('gold');
       mercBtn.classList.toggle('hidden', !showMerc);
       if (showMerc) {
-        mercBtn.disabled = (state.resources.gold || 0) < 120;
+        mercBtn.disabled = (state.resources.gold || 0) < 240;
         mercBtn.textContent = state.mercBoostTimer > 0
           ? `🪙 雇佣兵助阵 (${Math.ceil(state.mercBoostTimer)}s)`
-          : `🪙 重金募兵 (120${getResName('gold').slice(0, 1)})`;
+          : `🪙 重金募兵 (240${getResName('gold').slice(0, 1)})`;
       }
     }
 
@@ -3340,7 +3468,7 @@
                   <span data-intel class="text-teal-800 font-semibold">情报 Lv.${st.intel}</span>
                 </div>
                 <div class="text-[9.5px] text-amber-900 bg-amber-50/70 border border-amber-200/80 rounded px-1.5 py-0.5">
-                  附庸岁贡：${tribPreview} · 全局 +6%
+                  附庸岁贡：${tribPreview} · 全局 +4%
                 </div>
               </div>
               <div class="grid grid-cols-2 gap-1">
@@ -3365,7 +3493,7 @@
               return {
                 title: `${nv.name}（${statusText}）`,
                 tag: nv.specialty,
-                desc: `结盟需 ${allyTxt}（永久全局 +5% & 贸易 -6%）；奇袭需 ${Math.round(effM * 0.72)} 军力；围城纳贡需 ${effM} 军力。`,
+                desc: `结盟需 ${allyTxt}（永久全局 +3% & 贸易 -6%）；奇袭需 ${Math.round(effM * 0.72)} 军力；围城纳贡需 ${effM} 军力。`,
                 meta: `派遣密探需 ${getNeighborSpyCost(nb.id)} ${getResName('gold')}（可削弱守军与结盟花费）`
               };
             });
@@ -4364,39 +4492,39 @@
         if (t.id !== 'dawn_of_iron') state.techs[t.id] = true;
       }
       state.buildings = Object.assign(createZeroBuildings(), {
-        mudbrick_house: 6, courtyard_villa: 5, irrigated_estate: 6, silo_granary: 3,
+        mudbrick_house: 6, courtyard_villa: 5, irrigated_estate: 6, silo_granary: 4,
         copper_tin_mine: 5, bronze_foundry: 3, brick_kiln: 3, textile_hall: 2,
-        market_plaza: 3, treasury_bank: 3, harbor_wharf: 3, scribe_library: 5,
+        market_plaza: 3, treasury_bank: 5, harbor_wharf: 3, scribe_library: 7,
         amphitheatre: 2, sun_temple: 2, bronze_barracks: 3, city_wall: 2, spy_guild: 2, high_furnace: 1
       });
       state.gov = 'democracy';
       state.taxRate = 20;
       state.wonderStage = 3;
-      state.pop = Math.min(getPopCap(), 46);
+      state.pop = Math.min(getPopCap(), 48);
       state.peakPop = state.pop;
       state.jobs = Object.assign(createZeroJobs(), {
-        farmer: 6, lumberjack: 5, miner: 7, smelter: 6, artisan: 6, banker: 4, scribe: 6, entertainer: 2, soldier: 4
+        farmer: 11, lumberjack: 4, miner: 6, smelter: 6, artisan: 5, banker: 5, scribe: 6, entertainer: 2, soldier: 3
       });
       syncPopIntegrity();
-      state.resources = { food: 1800, lumber: 1300, stone: 1900, copper: 1100, tin: 750, gold: 2200, knowledge: 2800 };
-      state.crafts = { bronze: 145, brick: 165, linen: 110 };
-      state.totalDays = 140;
+      state.resources = { food: 2200, lumber: 1400, stone: 2800, copper: 1600, tin: 1100, gold: 4100, knowledge: 3500 };
+      state.crafts = { bronze: 220, brick: 240, linen: 150 };
+      state.totalDays = 210;
     } else if (presetName === 'iron') {
       for (const t of DATA.TECHS) state.techs[t.id] = true;
       state.buildings = Object.assign(createZeroBuildings(), {
-        mudbrick_house: 6, courtyard_villa: 5, irrigated_estate: 6, silo_granary: 3,
+        mudbrick_house: 6, courtyard_villa: 5, irrigated_estate: 6, silo_granary: 4,
         copper_tin_mine: 5, bronze_foundry: 3, brick_kiln: 3, textile_hall: 2,
-        market_plaza: 3, treasury_bank: 3, harbor_wharf: 3, scribe_library: 5,
+        market_plaza: 3, treasury_bank: 5, harbor_wharf: 3, scribe_library: 7,
         amphitheatre: 2, sun_temple: 2, bronze_barracks: 3, city_wall: 2, spy_guild: 2, high_furnace: 1
       });
       state.gov = 'theocracy';
       state.taxRate = 20;
       state.wonderStage = 4;
-      state.pop = Math.min(getPopCap(), 48);
+      state.pop = Math.min(getPopCap(), 50);
       state.peakPop = state.pop;
       state.era2Completed = true;
       state.era2Result = buildEra2Result();
-      state.totalDays = 165;
+      state.totalDays = 240;
     }
 
     if (SCENE.resetProgressionTracker) SCENE.resetProgressionTracker();
@@ -4419,7 +4547,15 @@
     mods: () => getMods(),
     profile: () => getProfile(),
     rates: () => lastRates || computeRates(),
+    computeRates,
+    computeMorale,
     getResourceCap,
+    getPopCap,
+    getJobCap,
+    getQueueCap,
+    getMaxQueue,
+    getCraftYieldMult,
+    getHotspotCooldown,
     getTechCost,
     getBuildingCost,
     getWonderStageCost,
