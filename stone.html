@@ -142,6 +142,10 @@
               <span class="text-stone-500">防卫战力</span>
               <span id="statGuardPower" class="mono font-semibold text-stone-700">0</span>
             </div>
+            <div id="wonderStatusRow" class="hidden flex justify-between">
+              <span id="lblWonderMini" class="text-stone-500">奇观工程</span>
+              <span id="statWonderMini" class="mono font-bold text-amber-800">0 / 4</span>
+            </div>
             <div class="flex justify-between">
               <span class="text-stone-500">当前物种</span>
               <span id="statSpeciesMini" class="font-semibold text-teal-900">人类 · 河谷平原</span>
@@ -217,7 +221,7 @@
               人口岗位 <span id="jobsTabBadge" class="ml-1 px-1.5 py-0.2 rounded-full bg-stone-200 text-stone-700 text-[10px] mono">0/0</span>
             </button>
             <button data-tab="tech" class="evolve-tab">
-              科技树 <span id="techTabBadge" class="ml-1 px-1.5 py-0.2 rounded-full bg-amber-100 text-amber-900 text-[10px] mono">0/18</span>
+              科技树 <span id="techTabBadge" class="ml-1 px-1.5 py-0.2 rounded-full bg-amber-100 text-amber-900 text-[10px] mono">0/38</span>
             </button>
             <button data-tab="traits" class="evolve-tab">
               部落特质 <span id="traitsTabBadge" class="ml-1 px-1.5 py-0.2 rounded-full bg-teal-100 text-teal-900 text-[10px] mono">查看</span>
@@ -231,8 +235,22 @@
         <!-- TAB CONTENT AREA (Persistent DOM!) -->
         <div id="tabContentScroll" class="flex-1 min-h-0 overflow-y-auto pr-1">
 
-          <!-- TAB 1: Camp Building & Quick Techs -->
+          <!-- TAB 1: Wonder Mega-Project, Quick Techs, Camp Building & Barter Market -->
           <div id="panelBuild" class="space-y-2 pb-2">
+            <!-- 4-Stage Wonder Mega-Project (unlocked by megalith_plan) -->
+            <div id="wonderSection" class="hidden wonder-card rounded-lg p-2.5 space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-1.5">
+                <div class="flex items-center gap-1.5 min-w-0">
+                  <span id="wonderTitle" class="text-xs font-bold text-amber-950">奇观大工程 · 巨石星阵</span>
+                  <span id="wonderStageBadge" class="text-[10px] mono px-1.5 py-0.2 rounded-full bg-amber-700 text-amber-50 font-bold">0 / 4 阶</span>
+                </div>
+                <span id="wonderMasonryBadge" class="hidden text-[10px] px-1.5 py-0.2 rounded bg-teal-100 border border-teal-300 text-teal-900 font-semibold">巨石砌筑 -15% 造价</span>
+              </div>
+              <div id="wonderStepsBar" class="grid grid-cols-2 sm:grid-cols-4 gap-1"></div>
+              <div id="wonderActiveBonuses" class="hidden text-[10.5px] text-teal-900 bg-teal-50/85 border border-teal-200 rounded px-2 py-1 leading-snug"></div>
+              <div id="wonderActionSlot"></div>
+            </div>
+
             <div id="quickTechSection">
               <div class="flex items-center justify-between mb-1 px-0.5">
                 <span class="text-[11px] font-bold text-amber-900">可研究的石器突破</span>
@@ -247,6 +265,18 @@
                 <span class="text-[10px] text-stone-500">按住 Q 点击可加入右侧建造队列</span>
               </div>
               <div id="gridBuildings" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-1.5"></div>
+            </div>
+
+            <!-- Barter Market Exchange Card (unlocked when market >= 1) -->
+            <div id="barterSection" class="hidden rounded-lg bg-white/92 border border-amber-300/90 p-2.5 space-y-1.5 shadow-2xs">
+              <div class="flex flex-wrap items-center justify-between gap-1.5">
+                <div class="flex items-center gap-1.5">
+                  <span id="barterTitle" class="text-xs font-bold text-amber-950">易物市集 · 资源调剂</span>
+                  <span id="barterRateBadge" class="text-[10px] mono px-1.5 py-0.2 rounded bg-amber-100 border border-amber-300 text-amber-900 font-semibold">兑换 ×1.00 · 全局 +4%</span>
+                </div>
+                <span id="barterHint" class="text-[10px] text-stone-500">点击即刻以富余物资换取紧缺材料</span>
+              </div>
+              <div id="barterGrid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-1.5"></div>
             </div>
           </div>
 
@@ -466,7 +496,7 @@
       </div>
       <h3 id="ceremonyTitle" class="text-lg font-bold text-stone-900"></h3>
       <p id="ceremonyDesc" class="text-xs text-stone-700 mt-2 leading-relaxed"></p>
-      <div id="ceremonyStats" class="mt-3.5 grid grid-cols-3 gap-2 text-left bg-white rounded-lg p-3 border border-stone-300 text-xs"></div>
+      <div id="ceremonyStats" class="mt-3.5 grid grid-cols-2 sm:grid-cols-4 gap-2 text-left bg-white rounded-lg p-3 border border-stone-300 text-xs"></div>
       <div id="ceremonyLegacy" class="mt-2.5 text-left bg-amber-50/80 rounded-lg p-2.5 border border-amber-300/80 text-[11px] space-y-1"></div>
       <div class="mt-4 flex flex-wrap items-center justify-center gap-2.5">
         <button id="btnContinueSandbox" class="px-4 py-2 rounded-lg text-xs font-semibold bg-stone-200 hover:bg-stone-300 text-stone-800">

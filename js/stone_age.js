@@ -81,6 +81,7 @@
       crafts: { tools: 0, rope: 0, brick: 0 },
       buildings: createZeroBuildings(),
       techs: {},
+      wonderStage: 0,
       pop: 0,
       popProgress: 0,
       peakPop: 0,
@@ -141,8 +142,10 @@
   const sig = {
     baseRes: '',
     craftRes: '',
+    wonder: '',
     quickTech: '',
     buildings: '',
+    barter: '',
     jobs: '',
     crafterFocus: '',
     scout: '',
@@ -276,21 +279,27 @@
     if (!def) return Infinity;
     const mods = getMods();
     const b = state.buildings;
-    let cap = def.baseCap;
+    const t = state.techs;
+    const storageMult = t.reinforced_storage ? 1.75 : 1.0;
+    const wonderStage = state.wonderStage || 0;
+
+    let cap = def.baseCap + (t.basketry ? 120 : 0);
     if (resId === 'food') {
-      cap += (b.granary || 0) * 450;
+      cap += (b.granary || 0) * 450 * storageMult + (b.pasture || 0) * 200;
     } else if (resId === 'lumber') {
-      cap += (b.lumber_camp || 0) * 120 + (b.shed || 0) * 140;
+      cap += (b.lumber_camp || 0) * 120 + (b.shed || 0) * 140 * storageMult;
     } else if (resId === 'stone') {
-      cap += (b.quarry_pit || 0) * 120 + (b.shed || 0) * 140;
+      cap += (b.quarry_pit || 0) * 120 + (b.shed || 0) * 140 * storageMult;
     } else if (resId === 'furs') {
-      cap += (b.shed || 0) * 90 + (b.hunting_camp || 0) * 45;
+      cap += (b.shed || 0) * 90 * storageMult + (b.hunting_camp || 0) * 45;
     } else if (resId === 'knowledge') {
-      cap += (b.elder_circle || 0) * 160;
+      cap += (b.elder_circle || 0) * 160 + (wonderStage >= 2 ? 150 : 0);
     } else if (resId === 'copper') {
-      cap += (b.copper_mine || 0) * 120 + (b.shed || 0) * 80;
+      cap += (b.copper_mine || 0) * 120 + (b.shed || 0) * 80 * storageMult;
     }
-    if (state.techs.pottery) cap *= 1.30;
+    if (t.pottery) cap *= 1.30;
+    if (t.timber_bracing) cap *= 1.20;
+    if (resId === 'knowledge' && t.calendar_art) cap *= 1.45;
     cap *= mods.capMult;
     if (resId === 'knowledge') cap *= mods.knowledgeCapMult;
     return Math.round(cap);
@@ -298,16 +307,20 @@
 
   function getPopCap() {
     const houses = state.buildings.housing || 0;
-    if (houses <= 0) return 0;
+    const longhouses = state.buildings.longhouse || 0;
+    const rawSlots = houses * 2 + longhouses * 5;
+    if (rawSlots <= 0) return 0;
     const mods = getMods();
-    const raw = houses * 2 * mods.housingCapMult;
-    return Math.max(2, Math.round(raw));
+    return Math.max(2, Math.round(rawSlots * mods.housingCapMult));
   }
 
   function getJobCap(jobId) {
     const j = DATA.JOB_BY_ID[jobId];
     if (!j) return 0;
     if (j.uncapped) return Infinity;
+    if (Array.isArray(j.capBuildings)) {
+      return j.capBuildings.reduce((acc, cb) => acc + (state.buildings[cb.id] || 0) * (cb.per || 1), 0);
+    }
     if (!j.capBuilding) return 0;
     return (state.buildings[j.capBuilding] || 0) * (j.capPerBld || 1);
   }
@@ -344,8 +357,10 @@
   function computeMorale() {
     const mods = getMods();
     const prof = getProfile();
+    const season = getSeason();
     const weather = getWeather();
     const b = state.buildings;
+    const wonderStage = state.wonderStage || 0;
 
     const parts = [];
     let total = 100;
@@ -359,6 +374,10 @@
       total += 10;
       parts.push(`${prof.isAquatic ? '热泉保暖' : '篝火温暖'} +10%`);
     }
+    if (state.techs.weaving && (season.winterCold || weather.isCold)) {
+      total += 6;
+      parts.push(`${prof.isAquatic ? '密织海藻甲御寒' : '织布御寒'} +6%`);
+    }
     if (state.fireStokeTimer > 0) {
       total += 6;
       parts.push(`${prof.isAquatic ? '热泉涌暖' : '火塘旺盛'} +6%`);
@@ -366,6 +385,16 @@
     if (state.douseBonusTimer > 0) {
       total += 4;
       parts.push(`${prof.isAquatic ? '疏通海流' : '扑灭林火'} +4%`);
+    }
+    if ((b.longhouse || 0) > 0) {
+      const lb = b.longhouse * 2;
+      total += lb;
+      parts.push(`${getBldName('longhouse')} +${lb}%`);
+    }
+    if ((b.weaver || 0) > 0) {
+      const wb = b.weaver * 3;
+      total += wb;
+      parts.push(`${getBldName('weaver')} +${wb}%`);
     }
     if ((b.totem || 0) > 0) {
       const tb = b.totem * 10;
@@ -387,16 +416,17 @@
       parts.push(`${wName} ${wMod > 0 ? '+' : ''}${wMod}%`);
     }
 
-    // 高人口轻微拥挤压力（节肢类群减半）
-    if (state.pop > 14) {
-      const pen = Math.floor((state.pop - 14) * 1.5 * mods.overcrowdMoralePenaltyMult);
+    // 高人口轻微拥挤压力（节肢类群减半，长屋/珊瑚大穴扩大舒适阈值）
+    const comfortPop = 14 + (b.longhouse || 0) * 4;
+    if (state.pop > comfortPop) {
+      const pen = Math.floor((state.pop - comfortPop) * 1.5 * mods.overcrowdMoralePenaltyMult);
       if (pen > 0) {
         total -= pen;
         parts.push(`人多拥挤 -${pen}%`);
       }
     }
 
-    const maxMorale = 120 + (b.totem || 0) * 4 + (state.festivalTimer > 0 ? 15 : 0);
+    const maxMorale = 120 + (b.totem || 0) * 4 + (wonderStage >= 1 ? 6 : 0) + (state.festivalTimer > 0 ? 15 : 0);
     const clamped = Math.max(50, Math.min(maxMorale, Math.round(total)));
     const prodMult = clamped < 100 ? clamped / 100 : 1 + (clamped - 100) / 200;
     return { value: clamped, max: maxMorale, prodMult, breakdown: parts.join(' · ') };
@@ -407,7 +437,8 @@
     if (!def) return {};
     const mods = getMods();
     const lv = typeof level === 'number' ? level : (state.buildings[bldId] || 0);
-    const scale = Math.max(1.06, def.costScale + mods.costScaleDelta);
+    const masonryScaleDelta = state.techs.stone_masonry ? -0.025 : 0;
+    const scale = Math.max(1.06, def.costScale + mods.costScaleDelta + masonryScaleDelta);
     const factor = Math.pow(scale, lv);
     const cost = {};
     for (const [k, v] of Object.entries(def.baseCost)) {
@@ -460,6 +491,32 @@
       cost[k] = Math.max(1, Math.round(val));
     }
     return cost;
+  }
+
+  function getWonderStageCost(stageIdx) {
+    const stg = DATA.WONDER_STAGES[stageIdx];
+    if (!stg) return {};
+    const mods = getMods();
+    const masonryMult = state.techs.stone_masonry ? 0.85 : 1.0;
+    const cost = {};
+    for (const [k, v] of Object.entries(stg.cost)) {
+      let val = v * masonryMult * mods.buildCostMult;
+      if (k === 'stone') val *= mods.stoneBuildCostMult;
+      cost[k] = Math.max(1, Math.round(val));
+    }
+    return cost;
+  }
+
+  function getBarterRateMult() {
+    const m = state.buildings.market || 0;
+    if (m <= 0) return 1.0;
+    // 上限 +35%（65 * 1.35 = 88 < 100），杜绝双向循环套利
+    return Number((1 + Math.min(0.35, Math.max(0, m - 1) * 0.07)).toFixed(2));
+  }
+
+  function getBarterOutput(trade) {
+    if (!trade) return 0;
+    return Math.max(1, Math.round(trade.toAmt * getBarterRateMult()));
   }
 
   function canAfford(cost) {
@@ -518,8 +575,9 @@
     const mods = getMods();
     const guards = state.jobs.guard || 0;
     const palisade = state.buildings.palisade || 0;
+    const bowMult = state.techs.bow_spear ? 1.25 : 1.0;
     const base = guards * 10 * (1 + palisade * 0.25) + palisade * 4;
-    return Math.round(base * mods.guardPowerMult);
+    return Math.round(base * bowMult * mods.guardPowerMult);
   }
 
   function computeRates() {
@@ -530,6 +588,8 @@
     const night = isNightTime();
     const b = state.buildings;
     const j = state.jobs;
+    const t = state.techs;
+    const wonderStage = state.wonderStage || 0;
     const morale = computeMorale();
 
     // 环境总产出系数
@@ -554,7 +614,16 @@
       envMult *= Math.max(0.55, 1 - baseCold * mods.winterPenaltyMult);
     }
 
-    const globalBase = mods.allProdMult * morale.prodMult * envMult;
+    const marketGlobalMult = 1 + (b.market || 0) * 0.04;
+    const wonderGlobalMult = (wonderStage >= 3 ? 1.15 : 1.0) * (wonderStage >= 4 ? 1.20 : 1.0);
+    const globalBase = mods.allProdMult * morale.prodMult * envMult * marketGlobalMult * wonderGlobalMult;
+
+    const copperToolsBasicMult = t.copper_tools ? 1.25 : 1.0;
+    const heavyPlowMult = t.heavy_plow ? 1.35 : 1.0;
+    const bowHuntMult = t.bow_spear ? 1.30 : 1.0;
+    const flintStoneMult = t.flint_knap ? 1.15 : 1.0;
+    const polishedLumStoneMult = t.polished_stone ? 1.20 : 1.0;
+    const wonder1LumStoneMult = wonderStage >= 1 ? 1.10 : 1.0;
 
     // 食物季节系数（灌溉水渠显著缓解干旱）
     let seasonFoodMult = season.foodMult;
@@ -579,17 +648,17 @@
     const idleN = j.idle || 0;
     if (idleN > 0) {
       if (mods.idleAutoHunt) {
-        prod.food += idleN * 1.25 * mods.huntMult * mods.foodMult * globalBase;
+        prod.food += idleN * 1.25 * bowHuntMult * mods.huntMult * mods.foodMult * copperToolsBasicMult * globalBase;
         if (isBaseResUnlocked('furs')) {
-          prod.furs += idleN * 0.32 * mods.huntMult * mods.fursMult * globalBase;
+          prod.furs += idleN * 0.32 * bowHuntMult * mods.huntMult * mods.fursMult * globalBase;
         }
       } else {
-        prod.food += idleN * 0.55 * mods.foodMult * globalBase;
-        prod.lumber += idleN * 0.35 * mods.lumberMult * globalBase;
+        prod.food += idleN * 0.55 * mods.foodMult * copperToolsBasicMult * globalBase;
+        prod.lumber += idleN * 0.35 * mods.lumberMult * copperToolsBasicMult * globalBase;
       }
     }
 
-    // 2. 食物区（农田 / 腐木菌床堆肥 / 烟熏狩猎架）
+    // 2. 食物区（农田 / 腐木菌床堆肥 / 烟熏狩猎架）+ 驯化畜栏 / 圈养鱼礁
     const irrBonus = (1 + (b.irrigation || 0) * 0.35) * (state.canalBoostTimer > 0 ? 1.25 : 1.0);
     if (prof.useCompost) {
       // 真菌：无需农民，每座腐木菌床自动分解少量木屑/落叶产粮
@@ -599,14 +668,14 @@
         const hasLum = state.resources.lumber > 1 || (j.lumberjack || 0) > 0;
         if (hasLum) drain.lumber += needLum;
         const eff = hasLum ? 1.0 : 0.62;
-        prod.food += beds * 2.45 * eff * irrBonus * mods.compostMult * mods.foodMult * seasonFoodMult * globalBase;
+        prod.food += beds * 2.45 * eff * irrBonus * heavyPlowMult * copperToolsBasicMult * mods.compostMult * mods.foodMult * seasonFoodMult * globalBase;
       }
     } else if (prof.useSmokehouse) {
       // 食肉类：烟熏猎手 + 烟熏狩猎架加成
       const farmB = b.farm || 0;
       const farmerN = j.farmer || 0;
       const smokeBonus = 1 + farmB * 0.18;
-      prod.food += (farmerN * 1.55 * smokeBonus + farmB * 0.55) * irrBonus * mods.farmMult * mods.huntMult * 0.92 * mods.foodMult * seasonFoodMult * globalBase;
+      prod.food += (farmerN * 1.55 * smokeBonus + farmB * 0.55) * irrBonus * heavyPlowMult * copperToolsBasicMult * mods.farmMult * mods.huntMult * 0.92 * mods.foodMult * seasonFoodMult * globalBase;
       if (isBaseResUnlocked('furs') && farmerN > 0) {
         prod.furs += farmerN * 0.24 * mods.huntMult * mods.fursMult * globalBase;
       }
@@ -615,19 +684,26 @@
       const farmB = b.farm || 0;
       const farmerN = j.farmer || 0;
       const farmBonus = 1 + farmB * 0.20;
-      prod.food += (farmerN * 1.65 * farmBonus + farmB * 0.60) * irrBonus * mods.farmMult * mods.foodMult * seasonFoodMult * globalBase;
+      prod.food += (farmerN * 1.65 * farmBonus + farmB * 0.60) * irrBonus * heavyPlowMult * copperToolsBasicMult * mods.farmMult * mods.foodMult * seasonFoodMult * globalBase;
+    }
+
+    if ((b.pasture || 0) > 0) {
+      prod.food += b.pasture * 1.60 * mods.foodMult * copperToolsBasicMult * globalBase;
+      if (isBaseResUnlocked('furs')) {
+        prod.furs += b.pasture * 0.55 * mods.fursMult * globalBase;
+      }
     }
 
     // 3. 伐木工 / 采藻工
     const lumN = j.lumberjack || 0;
     const lumBonus = 1 + (b.lumber_camp || 0) * 0.12;
-    prod.lumber += lumN * 1.38 * lumBonus * mods.lumberMult * globalBase;
+    prod.lumber += lumN * 1.38 * lumBonus * polishedLumStoneMult * wonder1LumStoneMult * copperToolsBasicMult * mods.lumberMult * globalBase;
 
     // 4. 石工（解锁探矿后兼采表层铜矿；地衣族石工顺带溶石成土产粮！）
     const quarryN = j.quarry || 0;
     const quarryBonus = 1 + (b.quarry_pit || 0) * 0.12;
     if (isBaseResUnlocked('stone')) {
-      prod.stone += quarryN * 1.22 * quarryBonus * mods.quarryMult * globalBase;
+      prod.stone += quarryN * 1.22 * quarryBonus * flintStoneMult * polishedLumStoneMult * wonder1LumStoneMult * copperToolsBasicMult * mods.quarryMult * globalBase;
       if (mods.sappyStoneRate > 0 && state.pop > 0) {
         prod.stone += mods.sappyStoneRate * (1 + state.pop * 0.12) * globalBase;
       }
@@ -636,44 +712,50 @@
       }
     }
     if (isBaseResUnlocked('copper')) {
+      const deepQuarryMult = t.deep_quarry ? 1.60 : 1.0;
+      const braceMineMult = t.timber_bracing ? 1.45 : 1.0;
+      const charcoalCopperMult = t.charcoal_fuel ? 1.25 : 1.0;
       const kilnCopperMult = 1 + (b.kiln || 0) * 0.25;
-      prod.copper += (quarryN * 0.26 + (b.copper_mine || 0) * 1.25) * kilnCopperMult * mods.copperMult * globalBase;
+      prod.copper += (quarryN * 0.28 * deepQuarryMult + (b.copper_mine || 0) * 1.35 * braceMineMult) * charcoalCopperMult * kilnCopperMult * mods.copperMult * globalBase;
     }
 
     // 5. 渔猎手
     const huntN = j.hunter || 0;
     const huntBldBonus = 1 + (b.hunting_camp || 0) * 0.12 + (prof.useSmokehouse ? (b.farm || 0) * 0.12 : 0);
     if (huntN > 0) {
-      prod.food += huntN * 1.95 * huntBldBonus * mods.huntMult * mods.foodMult * globalBase;
+      prod.food += huntN * 1.95 * huntBldBonus * bowHuntMult * copperToolsBasicMult * mods.huntMult * mods.foodMult * globalBase;
       if (isBaseResUnlocked('furs')) {
-        prod.furs += huntN * 0.82 * huntBldBonus * mods.huntMult * mods.fursMult * globalBase;
+        prod.furs += huntN * 0.82 * huntBldBonus * bowHuntMult * mods.huntMult * mods.fursMult * globalBase;
       }
     }
 
     // 6. 守卫（除防卫外，平时巡猎产出食物与毛皮）
     const guardN = j.guard || 0;
     if (guardN > 0) {
-      prod.food += guardN * 0.78 * mods.huntMult * mods.foodMult * globalBase;
+      prod.food += guardN * 0.78 * bowHuntMult * mods.huntMult * mods.foodMult * globalBase;
       if (isBaseResUnlocked('furs')) {
-        prod.furs += guardN * 0.34 * mods.huntMult * mods.fursMult * globalBase;
+        prod.furs += guardN * 0.34 * bowHuntMult * mods.huntMult * mods.fursMult * globalBase;
       }
     }
 
     // 7. 学者与日晷基线知识
     if (isBaseResUnlocked('knowledge')) {
       const schN = j.scholar || 0;
-      const oralMult = state.techs.oral_tradition ? 1.20 : 1.0;
-      prod.knowledge += (0.42 + schN * 1.20) * oralMult * mods.knowledgeMult * globalBase;
+      const oralMult = t.oral_tradition ? 1.20 : 1.0;
+      const calArtSchMult = t.calendar_art ? 1.30 : 1.0;
+      const wonder2KnowMult = wonderStage >= 2 ? 1.20 : 1.0;
+      prod.knowledge += (0.42 + schN * 1.25 * calArtSchMult) * oralMult * wonder2KnowMult * mods.knowledgeMult * globalBase;
     }
 
     // 8. 人口吃粮与粮仓腐败
     let consumePerPop = 0.42 * mods.foodConsumeMult;
-    if (state.techs.fire) consumePerPop *= 0.85;
+    if (t.fire) consumePerPop *= 0.85;
     if (weather.isSunny && !night) consumePerPop *= mods.sunnyFoodConsumeMult;
     if (weather.isDrought) consumePerPop *= mods.droughtFoodConsumeMult;
     const foodConsume = state.pop * consumePerPop;
 
     let spoilRate = 0.0038 * mods.spoilageMult;
+    if (t.drying_smoke) spoilRate *= 0.65;
     if ((b.granary || 0) >= 1) {
       spoilRate *= 0.50 * Math.pow(0.84, Math.max(0, (b.granary || 0) - 1));
     }
@@ -696,35 +778,41 @@
       prod.copper *= 0.5;
     }
 
-    // 9. 工匠自动打造（消耗原材料，产出无上限成品）
+    // 9. 工匠自动打造（消耗原材料，产出无上限成品；科技/特质/奇观加成提高每次打造产出而非加倍耗料）
     const crafterN = j.crafter || 0;
     const unlockedCrafts = DATA.CRAFT_RESOURCES.filter(c => isCraftUnlocked(c.id));
     if (crafterN > 0 && unlockedCrafts.length > 0 && !starving) {
       const wsMult = 1 + (b.workshop || 0) * 0.12;
+      const speedBonus = t.bellows_draft ? 1.25 : 1.0;
+      const globalCraftYield = (t.copper_tools ? 1.40 : 1.0)
+        * (wonderStage >= 3 ? 1.20 : 1.0);
       const targets = (state.crafterFocus !== 'auto' && isCraftUnlocked(state.crafterFocus))
         ? [DATA.CRAFT_RES_BY_ID[state.crafterFocus]]
         : unlockedCrafts;
       const share = 1 / targets.length;
       for (const cr of targets) {
-        let spMult = mods.craftMult;
-        if (cr.id === 'tools') spMult *= mods.toolsCraftMult;
-        if (cr.id === 'rope') spMult *= mods.ropeCraftMult;
-        if (cr.id === 'brick') spMult *= mods.brickCraftMult * (1 + (b.kiln || 0) * 0.25);
-        const speed = crafterN * share * 0.22 * wsMult * spMult * globalBase;
-        // 只有原材料充足（库存>15 或有正产出）才自动扣除原料打造
+        let yieldMult = mods.craftMult * globalCraftYield;
+        if (cr.id === 'tools') yieldMult *= mods.toolsCraftMult * (t.polished_stone ? 1.30 : 1.0);
+        if (cr.id === 'rope') yieldMult *= mods.ropeCraftMult * (t.weaving ? 1.35 : 1.0) * (1 + (b.weaver || 0) * 0.25);
+        if (cr.id === 'brick') yieldMult *= mods.brickCraftMult * (t.charcoal_fuel ? 1.25 : 1.0) * (1 + (b.kiln || 0) * 0.25);
+        const recipeRate = crafterN * share * 0.075 * wsMult * speedBonus * globalBase;
+        const outRate = recipeRate * yieldMult;
+        // 仅在原料正产出足以供给、或库存充裕（保留基础建材缓冲）时自动打造
         let canFeed = true;
         for (const [rk, rv] of Object.entries(cr.recipe)) {
-          const needPerSec = rv * speed;
-          if ((state.resources[rk] || 0) < Math.max(4, needPerSec * 1.5) && (prod[rk] - drain[rk]) < needPerSec) {
+          const needPerSec = rv * recipeRate;
+          const cap = getResourceCap(rk);
+          const safeFloor = Math.min(80, cap * 0.22);
+          if ((prod[rk] - drain[rk]) < needPerSec && (state.resources[rk] || 0) < Math.max(safeFloor, needPerSec * 2)) {
             canFeed = false;
             break;
           }
         }
         if (canFeed) {
           for (const [rk, rv] of Object.entries(cr.recipe)) {
-            drain[rk] += rv * speed;
+            drain[rk] += rv * recipeRate;
           }
-          crafts[cr.id] += speed;
+          crafts[cr.id] += outRate;
         }
       }
     }
@@ -773,15 +861,19 @@
 
   function getManualGain(type) {
     const mods = getMods();
-    const clubBonus = state.techs.club ? 1.5 : 1.0;
-    const boneBonus = state.techs.bone_tools ? 1.25 : 1.0;
-    const click = mods.gatherClickMult;
-    if (type === 'food') return Math.max(1, Math.round(2.4 * clubBonus * mods.foodMult * click));
-    if (type === 'lumber') return Math.max(1, Math.round(2.2 * clubBonus * mods.lumberMult * click));
+    const t = state.techs;
+    const clubBonus = t.club ? 1.5 : 1.0;
+    const flintBonus = t.flint_knap ? 1.25 : 1.0;
+    const boneBonus = t.bone_tools ? 1.25 : 1.0;
+    const basketFoodLum = t.basketry ? 1.30 : 1.0;
+    const bowHunt = t.bow_spear ? 1.30 : 1.0;
+    const click = mods.gatherClickMult * flintBonus;
+    if (type === 'food') return Math.max(1, Math.round(2.4 * clubBonus * basketFoodLum * mods.foodMult * click));
+    if (type === 'lumber') return Math.max(1, Math.round(2.2 * clubBonus * basketFoodLum * mods.lumberMult * click));
     if (type === 'stone') return Math.max(1, Math.round(2.2 * boneBonus * mods.quarryMult * click));
     if (type === 'hunt') return {
-      food: Math.max(2, Math.round(3.6 * clubBonus * mods.huntMult * mods.foodMult * click)),
-      furs: isBaseResUnlocked('furs') ? Math.max(1, Math.round(1.6 * mods.huntMult * mods.fursMult * click)) : 0
+      food: Math.max(2, Math.round(3.6 * clubBonus * bowHunt * mods.huntMult * mods.foodMult * click)),
+      furs: isBaseResUnlocked('furs') ? Math.max(1, Math.round(1.6 * bowHunt * mods.huntMult * mods.fursMult * click)) : 0
     };
     return 1;
   }
@@ -822,10 +914,15 @@
     const cr = DATA.CRAFT_RES_BY_ID[craftId];
     if (!cr || !isCraftUnlocked(craftId)) return false;
     const mods = getMods();
-    let yieldPer = 1;
-    if (craftId === 'tools') yieldPer *= mods.craftMult * mods.toolsCraftMult;
-    if (craftId === 'rope') yieldPer *= mods.craftMult * mods.ropeCraftMult;
-    if (craftId === 'brick') yieldPer *= mods.craftMult * mods.brickCraftMult;
+    const t = state.techs;
+    const b = state.buildings;
+    const globalCraft = (t.bellows_draft ? 1.25 : 1.0)
+      * (t.copper_tools ? 1.40 : 1.0)
+      * ((state.wonderStage || 0) >= 3 ? 1.20 : 1.0);
+    let yieldPer = mods.craftMult * globalCraft;
+    if (craftId === 'tools') yieldPer *= mods.toolsCraftMult * (t.polished_stone ? 1.30 : 1.0);
+    if (craftId === 'rope') yieldPer *= mods.ropeCraftMult * (t.weaving ? 1.35 : 1.0) * (1 + (b.weaver || 0) * 0.25);
+    if (craftId === 'brick') yieldPer *= mods.brickCraftMult * (t.charcoal_fuel ? 1.25 : 1.0) * (1 + (b.kiln || 0) * 0.25);
     yieldPer = Math.max(1, Number(yieldPer.toFixed(2)));
 
     const maxAttempts = times === 'max' ? 50 : Math.max(1, Number(times) || 1);
@@ -845,14 +942,46 @@
     return false;
   }
 
+  function areTechPrereqsMet(tech) {
+    if (!tech) return false;
+    return (tech.prereqs || []).every(p => !!state.techs[p]);
+  }
+
+  function areTechExtraReqsMet(tech) {
+    if (!tech) return false;
+    if (tech.requiresKiln && (state.buildings.kiln || 0) < 1) return false;
+    if (tech.requiresWonderStage && (state.wonderStage || 0) < tech.requiresWonderStage) return false;
+    return true;
+  }
+
+  function getTechExtraReqText(tech) {
+    if (!tech) return '';
+    const prof = getProfile();
+    const reqs = [];
+    if (tech.requiresKiln) {
+      const k = state.buildings.kiln || 0;
+      reqs.push(`${getBldName('kiln')} ${Math.min(1, k)}/1`);
+    }
+    if (tech.requiresWonderStage) {
+      const ws = state.wonderStage || 0;
+      reqs.push(`${prof.wonderName} ${Math.min(tech.requiresWonderStage, ws)}/${tech.requiresWonderStage}`);
+    }
+    return reqs.join(' · ');
+  }
+
   function isTechAvailable(tech) {
     if (!tech || state.techs[tech.id]) return false;
-    return (tech.prereqs || []).every(p => !!state.techs[p]);
+    return areTechPrereqsMet(tech) && areTechExtraReqsMet(tech);
   }
 
   function researchTech(techId) {
     const tech = DATA.TECH_BY_ID[techId];
-    if (!tech || !isTechAvailable(tech)) return false;
+    if (!tech || state.techs[techId]) return false;
+    if (!areTechPrereqsMet(tech)) return false;
+    if (!areTechExtraReqsMet(tech)) {
+      showToast(`需先达成：${getTechExtraReqText(tech)}`);
+      return false;
+    }
     const cost = getTechCost(techId);
     if (!canAfford(cost)) return false;
     spendCost(cost);
@@ -862,7 +991,7 @@
     AudioFX.chord();
     addLog(`✨ 研究完成「${tv.name}」：${tv.effectTag}`, 'milestone');
 
-    // 关键节点即时回馈（新区域开辟 + 篝火/热泉点亮 + 住所与青铜突破）
+    // 关键节点即时回馈（新区域开辟 + 篝火/热泉点亮 + 住所、奇观与青铜曙光）
     const unlockedZone = DATA.TECH_UNLOCKS_ZONE && DATA.TECH_UNLOCKS_ZONE[techId];
     if (unlockedZone) {
       const zName = DATA.getZoneDisplayName(unlockedZone, state, prof);
@@ -879,10 +1008,15 @@
       if (SCENE.triggerZoneReveal) SCENE.triggerZoneReveal('hearth');
     } else if (techId === 'shelter' && state.buildings.housing === 0) {
       addLog(`🏠 现在建造首座「${getBldName('housing')}」，马上就能迎来第一批族人！`, 'milestone');
+    } else if (techId === 'megalith_plan') {
+      addLog(`🗿 四阶奇观「${prof.wonderName}」已立项！在「营地建设」顶部即可分段施工，每完成一阶均获永久部落祝福！`, 'milestone');
+      showToast(`🗿 已开启四阶奇观「${prof.wonderName}」！`);
+    } else if (techId === 'barter_post') {
+      addLog(`⚖ 现在建造首座「${getBldName('market')}」，即可开启「${prof.barterTitle}」互通余缺！`, 'milestone');
     } else if (techId === 'bronze_smelt') {
-      addLog(prof.isAquatic
-        ? `✨ ${tv.name}突破完成！建造首座「${getBldName('kiln')}」即可在海底提纯赤铜、举行石器时代收官仪式！`
-        : `🔥 ${tv.name}技术突破！建造首座「${getBldName('kiln')}」即可点燃青铜曙光、举行石器时代收官仪式！`, 'milestone');
+      addLog(`✨ ${tv.name}突破完成！建造首座「${getBldName('kiln')}」并完工 4/4 「${prof.wonderName}」，即可研究「${getTechView(DATA.TECH_BY_ID.dawn_of_bronze).name}」！`, 'milestone');
+    } else if (techId === 'dawn_of_bronze') {
+      completeEra1();
     }
 
     // 清理队列里已完成项
@@ -904,19 +1038,84 @@
     AudioFX.tap(390 + Math.min(200, state.buildings[bldId] * 14), 0.065, 'triangle', 0.042);
 
     const bName = getBldName(bldId);
+    const prof = getProfile();
     SCENE.spawnInteractiveHint(def.zone, `建成 ${bName} ×${bundle.count}`, '#fef3c7');
 
-    // 首座窝棚加速迎来前两位开营族人
-    if (bldId === 'housing' && before === 0 && state.pop === 0) {
+    // 首座窝棚/长屋加速迎来前两位开营族人
+    if ((bldId === 'housing' || bldId === 'longhouse') && before === 0 && state.pop === 0) {
       state.pop = 2;
       state.peakPop = Math.max(state.peakPop, 2);
       state.jobs[state.defaultJob] = (state.jobs[state.defaultJob] || 0) + 2;
       addLog(`👥 首座「${bName}」落成，2 位先驱族人入驻营地！前往「人口岗位」安排分工。`, 'milestone');
-    } else if (bldId === 'kiln' && !state.era1Completed) {
-      completeEra1();
+    } else if (bldId === 'market' && before === 0) {
+      addLog(`⚖ 首座「${bName}」落成！「${prof.barterTitle}」已开放，可随时拿富余物资换取紧缺材料。`, 'milestone');
+      showToast(`⚖ 已开启「${prof.barterTitle}」！`);
+    } else if (bldId === 'kiln' && before === 0) {
+      const ws = state.wonderStage || 0;
+      const finaleName = getTechView(DATA.TECH_BY_ID.dawn_of_bronze).name;
+      if (ws >= 4) {
+        addLog(`🏆 首座「${bName}」落成！全部前提已达成，立即研究「${finaleName}」迈向青铜时代！`, 'milestone');
+      } else {
+        addLog(`✨ 首座「${bName}」落成！再把「${prof.wonderName}」建至 4/4（现 ${ws}/4），即可研究「${finaleName}」！`, 'milestone');
+      }
+      showToast(`✨ 「${bName}」落成！`);
     }
 
     renderAllPanels(true);
+    return true;
+  }
+
+  function buildWonderStage() {
+    if (!state.techs.megalith_plan) return false;
+    const curStage = state.wonderStage || 0;
+    if (curStage >= DATA.WONDER_STAGES.length) return false;
+    const cost = getWonderStageCost(curStage);
+    if (!canAfford(cost)) return false;
+
+    spendCost(cost);
+    state.wonderStage = curStage + 1;
+    const prof = getProfile();
+    const stgView = DATA.getWonderStageDisplay(DATA.WONDER_STAGES[curStage], prof);
+    AudioFX.chord();
+    addLog(`🗿 「${prof.wonderName}」第 ${state.wonderStage}/4 阶「${stgView.name}」完工！获得${stgView.rewardTag}`, 'milestone');
+    showToast(`🗿 ${prof.wonderName} ${state.wonderStage}/4「${stgView.name}」完工！`);
+    SCENE.spawnInteractiveHint('hearth', `${prof.wonderName} ${state.wonderStage}/4 完工!`, '#fde047');
+    if (SCENE.triggerZoneReveal) SCENE.triggerZoneReveal('hearth');
+
+    if (state.wonderStage >= 4) {
+      const finaleName = getTechView(DATA.TECH_BY_ID.dawn_of_bronze).name;
+      if ((state.buildings.kiln || 0) >= 1 && state.techs.bronze_smelt && state.techs.stone_masonry) {
+        addLog(`✨ 宏伟奇观「${prof.wonderName}」圆满落成！现在即可研究「${finaleName}」开启青铜收官仪式！`, 'milestone');
+      } else {
+        addLog(`✨ 宏伟奇观「${prof.wonderName}」4/4 圆满落成！备妥「${getBldName('kiln')}」即可研究「${finaleName}」！`, 'milestone');
+      }
+    }
+
+    saveGame();
+    renderAllPanels(true);
+    return true;
+  }
+
+  function executeBarterTrade(tradeId) {
+    if ((state.buildings.market || 0) < 1) return false;
+    const trade = DATA.BARTER_BY_ID[tradeId];
+    if (!trade) return false;
+    if (!isBaseResUnlocked(trade.from) || !isBaseResUnlocked(trade.to)) return false;
+    if ((state.resources[trade.from] || 0) + 1e-6 < trade.fromAmt) {
+      showToast(`${getResName(trade.from)}不足（需 ${trade.fromAmt}）`);
+      return false;
+    }
+    const toCap = getResourceCap(trade.to);
+    if ((state.resources[trade.to] || 0) >= toCap - 0.5) {
+      showToast(`${getResName(trade.to)}已满仓，无需兑换`);
+      return false;
+    }
+    const outAmt = getBarterOutput(trade);
+    addResource(trade.from, -trade.fromAmt);
+    addResource(trade.to, outAmt);
+    AudioFX.tap(540, 0.05, 'triangle', 0.036);
+    SCENE.spawnInteractiveHint('hearth', `易物 +${outAmt} ${getResName(trade.to)}`, '#fde68a');
+    refreshFastUI();
     return true;
   }
 
@@ -1354,7 +1553,8 @@
     } else if (actionId === 'harvest_crop') {
       if (!state.techs.farming) return;
       const ripeMult = p.ripe ? 1.85 : 0.95;
-      const amt = Math.max(2, Math.round(getManualGain('food') * ripeMult));
+      const plowMult = state.techs.heavy_plow ? 1.40 : 1.0;
+      const amt = Math.max(2, Math.round(getManualGain('food') * ripeMult * plowMult));
       addResource('food', amt);
       AudioFX.tap(p.ripe ? 610 : 510, 0.055, 'triangle', 0.036);
       SCENE.spawnInteractiveHint('farm', `${p.ripe ? (prof.isAquatic ? '藻贝丰收! ' : '丰收抢割! ') : ''}+${amt} ${getResName('food')}`, p.ripe ? '#fde047' : '#bbf7d0', hx, hy);
@@ -1375,13 +1575,14 @@
       SCENE.spawnInteractiveHint('farm', `${prof.isAquatic ? '清理海胆保藻' : '除害保收'}! +${amt} ${getResName('food')}`, '#86efac', hx, hy);
     } else if (actionId === 'check_granary') {
       if (!((state.buildings.granary || 0) > 0 || (state.buildings.shed || 0) > 0)) return;
-      state.granaryAirTimer = 30;
+      const airDur = state.techs.drying_smoke ? 45 : 30;
+      state.granaryAirTimer = airDur;
       const saved = Math.max(2, Math.round(getManualGain('food') * 1.15));
       addResource('food', saved);
       AudioFX.tap(500, 0.055, 'triangle', 0.035);
       SCENE.spawnInteractiveHint('farm', prof.isAquatic
-        ? `冷窖保鲜 腐败减半(30s) · +${saved}${getResName('food')}`
-        : `通风护粮 腐败减半(30s) · +${saved}${getResName('food')}`, '#fef08a', hx, hy);
+        ? `冷窖保鲜 腐败减半(${airDur}s) · +${saved}${getResName('food')}`
+        : `通风护粮 腐败减半(${airDur}s) · +${saved}${getResName('food')}`, '#fef08a', hx, hy);
     } else if (actionId === 'chop_timber') {
       const twigsOnly = !!p.twigsOnly || !state.techs.stone_axe;
       const amt = twigsOnly ? Math.max(1, Math.round(getManualGain('lumber') * 0.75)) : getManualGain('lumber');
@@ -1412,7 +1613,8 @@
       SCENE.spawnInteractiveHint('forest', `扑灭火星 士气+4% · +${lum}${getResName('lumber')}`, '#7dd3fc', hx, hy);
     } else if (actionId === 'chip_stone') {
       if (isBaseResUnlocked('stone')) {
-        const amt = getManualGain('stone');
+        const dqMult = state.techs.deep_quarry ? 1.35 : 1.0;
+        const amt = Math.max(1, Math.round(getManualGain('stone') * dqMult));
         addResource('stone', amt);
         AudioFX.tap(320, 0.05, 'triangle', 0.036);
         SCENE.spawnInteractiveHint('quarry', `+${amt} ${getResName('stone')}`, '#e7e5e4', hx, hy);
@@ -1422,7 +1624,8 @@
     } else if (actionId === 'mine_copper') {
       if (!state.techs.prospecting) return;
       if (isBaseResUnlocked('copper')) {
-        const cu = Math.max(1, Math.round(2.4 * mods.copperMult * mods.gatherClickMult));
+        const dqMult = state.techs.deep_quarry ? 1.35 : 1.0;
+        const cu = Math.max(1, Math.round(2.4 * dqMult * mods.copperMult * mods.gatherClickMult));
         addResource('copper', cu);
         AudioFX.tap(490, 0.055, 'triangle', 0.038);
         SCENE.spawnInteractiveHint('quarry', `+${cu} ${getResName('copper')}`, '#67e8f9', hx, hy);
@@ -1436,7 +1639,8 @@
       }
     } else if (actionId === 'clear_rockfall') {
       const target = isBaseResUnlocked('stone') ? 'stone' : 'lumber';
-      const amt = Math.max(4, Math.round(getManualGain(target) * 1.9));
+      const dqMult = state.techs.deep_quarry ? 1.35 : 1.0;
+      const amt = Math.max(4, Math.round(getManualGain(target) * 1.9 * dqMult));
       addResource(target, amt);
       AudioFX.tap(290, 0.065, 'triangle', 0.04);
       SCENE.spawnInteractiveHint('quarry', `${prof.isAquatic ? '排险清礁' : '排险采石'}! +${amt} ${getResName(target)}`, '#fef08a', hx, hy);
@@ -1504,6 +1708,7 @@
     const o = state.origin;
     const sp = SHARED.getSpeciesById(o.speciesId);
     const genus = SHARED.getGenusById(o.genusId);
+    const prof = getProfile();
     return {
       era: 1,
       eraName: '石器时代',
@@ -1519,6 +1724,9 @@
       daysSurvived: state.totalDays,
       peakPop: Math.max(state.peakPop || 0, state.pop),
       techCount: Object.keys(state.techs).filter(k => state.techs[k]).length,
+      totalTechs: DATA.TECHS.length,
+      wonderStage: state.wonderStage || 0,
+      wonderName: prof.wonderName,
       buildings: { ...state.buildings },
       sharedTrait: genus ? genus.sharedTrait : null,
       posTraits: sp ? sp.posTraits : [],
@@ -1533,8 +1741,8 @@
     const prof = getProfile();
     AudioFX.chord();
     addLog(prof.isAquatic
-      ? `🏆 【${state.origin.speciesName}】在${getBldName('kiln')}借海底热泉完成熔铸、提纯出首批赤铜！石器时代圆满收官，青铜时代的大门已敞开！`
-      : `🏆 【${state.origin.speciesName}】在${getBldName('kiln')}炼出首批赤铜！石器时代圆满收官，青铜时代的大门已敞开！`, 'milestone');
+      ? `🏆 【${state.origin.speciesName}】在「${prof.wonderName}」落成与「${getBldName('kiln')}」熔铸见证下铸出首批深海青铜器！石器时代圆满收官，青铜时代的大门已敞开！`
+      : `🏆 【${state.origin.speciesName}】在「${prof.wonderName}」落成与「${getBldName('kiln')}」熔铸见证下铸出首批青铜器！石器时代圆满收官，青铜时代的大门已敞开！`, 'milestone');
     try {
       localStorage.setItem(ERA1_HANDOFF_KEY, JSON.stringify(state.era1Result));
     } catch (_) {}
@@ -1548,7 +1756,7 @@
   function openCeremonyModal() {
     const modal = document.getElementById('ceremonyModal');
     if (!modal) return;
-    const res = state.era1Result || buildEra1Result();
+    const res = buildEra1Result();
     state.era1Result = res;
     const prof = getProfile();
 
@@ -1556,16 +1764,17 @@
       `第 1 时代圆满达成 · ${res.speciesName} · ${res.habitatName}`;
     document.getElementById('ceremonyTitle').textContent =
       prof.isAquatic
-        ? `【${res.speciesName}】在热泉熔铸室点亮海底青铜曙光！`
-        : `【${res.speciesName}】告别蒙昧石器，步入青铜黎明！`;
+        ? `【${res.speciesName}】竖起${prof.wonderName}，点亮深海青铜曙光！`
+        : `【${res.speciesName}】筑起${prof.wonderName}，告别石器迈向青铜黎明！`;
     document.getElementById('ceremonyDesc').textContent = prof.isAquatic
-      ? `历经 ${res.daysSurvived} 天潮汐与四季更迭，海底部落发展至 ${res.peakPop} 位族人，掌握 ${res.techCount} 项深海石器突破并建成「${getBldName('kiln')}」，借海底热泉裂隙锻压出首批赤铜。复制下方档案码即可衔接未来的青铜时代。`
-      : `历经 ${res.daysSurvived} 天四季更迭，部落发展至 ${res.peakPop} 位族人，掌握 ${res.techCount} 项石器突破并建成「${getBldName('kiln')}」。复制下方档案码即可衔接未来的青铜时代。`;
+      ? `历经 ${res.daysSurvived} 天潮汐与四季更迭，海底部落发展至 ${res.peakPop} 位族人，掌握 ${res.techCount}/${DATA.TECHS.length} 项深海石器突破、建成「${getBldName('kiln')}」并完成 ${res.wonderStage}/4 阶「${prof.wonderName}」，正式铸出首批深海青铜器。复制下方档案码即可衔接未来的青铜时代。`
+      : `历经 ${res.daysSurvived} 天四季更迭，部落发展至 ${res.peakPop} 位族人，掌握 ${res.techCount}/${DATA.TECHS.length} 项石器突破、建成「${getBldName('kiln')}」并完成 ${res.wonderStage}/4 阶「${prof.wonderName}」，正式步入青铜黎明。复制下方档案码即可衔接未来的青铜时代。`;
 
     document.getElementById('ceremonyStats').innerHTML = `
       <div><div class="text-stone-500">历时天数</div><div class="mono font-bold text-teal-800 mt-0.5">第 ${res.daysSurvived} 天</div></div>
       <div><div class="text-stone-500">峰值人口</div><div class="mono font-bold text-amber-800 mt-0.5">${res.peakPop} 人</div></div>
       <div><div class="text-stone-500">石器突破</div><div class="mono font-bold text-stone-800 mt-0.5">${res.techCount} / ${DATA.TECHS.length}</div></div>
+      <div><div class="text-stone-500">${prof.wonderName}</div><div class="mono font-bold text-amber-900 mt-0.5">${res.wonderStage} / ${DATA.WONDER_STAGES.length} 阶</div></div>
     `;
 
     const imprints = (res.imprints || []).map(id => {
@@ -1575,6 +1784,7 @@
     document.getElementById('ceremonyLegacy').innerHTML = `
       <div class="font-bold text-amber-950">传承至青铜时代的族群档案</div>
       <div class="text-stone-700">物种：<strong>${res.speciesName}</strong>（${res.genusName} · ${res.habitatName}）</div>
+      <div class="text-stone-700">奇观成就：<strong>${prof.wonderName}</strong>（${res.wonderStage}/${DATA.WONDER_STAGES.length} 阶）</div>
       <div class="text-stone-700">史前印记：${imprints.length ? imprints.join('、') : '无额外印记'}</div>
     `;
     document.getElementById('ceremonyFeedback').textContent = '';
@@ -1728,6 +1938,9 @@
     state.buildings = Object.assign(createZeroBuildings(), raw.buildings || {});
     state.jobs = Object.assign(createZeroJobs(), raw.jobs || {});
     state.techs = Object.assign({}, raw.techs || {});
+    state.wonderStage = Number.isFinite(Number(raw.wonderStage))
+      ? Math.max(0, Math.min(DATA.WONDER_STAGES.length, Math.floor(Number(raw.wonderStage))))
+      : 0;
     if (!Array.isArray(state.queue)) state.queue = [];
     if (!Array.isArray(state.logs) || !state.logs.length) state.logs = base.logs;
     if (!state.raid || typeof state.raid !== 'object') state.raid = base.raid;
@@ -1790,25 +2003,40 @@
   // =========================================================================
   function getSettlementTier() {
     const isAq = getProfile().isAquatic;
-    if (state.era1Completed || state.techs.bronze_smelt || state.pop >= 16) return isAq ? '青铜前夜礁城' : '青铜前夜城镇';
-    if (state.pop >= 10 || state.techs.workshop_tech) return isAq ? '海底石器村落' : '石器村落';
-    if (state.pop >= 4 || state.techs.farming) return isAq ? '礁穴氏族聚落' : '氏族聚落';
-    return isAq ? '海底原始营地' : '原始营地';
+    if (state.era1Completed || state.techs.dawn_of_bronze) return isAq ? '青铜黎明深海城' : '青铜黎明城邦';
+    if (state.techs.prospecting || state.techs.megalith_plan || (state.wonderStage || 0) >= 1) return isAq ? '热泉巨碑礁城' : '红铜巨石大邑';
+    if (state.techs.longhouse_tech || state.techs.pottery || state.pop >= 14) return isAq ? '深海珊瑚大邑' : '新石器繁盛镇落';
+    if (state.techs.farming || state.techs.workshop_tech || state.pop >= 5) return isAq ? '礁穴氏族聚落' : '中石器氏族聚落';
+    return isAq ? '海底原始营地' : '旧石器原始营地';
   }
 
   function computeEraProgressPct() {
     const done = DATA.TECHS.filter(t => state.techs[t.id]).length;
+    const wonderDone = Math.min(DATA.WONDER_STAGES.length, state.wonderStage || 0);
     const kilnBonus = (state.buildings.kiln || 0) > 0 ? 1 : 0;
-    return Math.min(100, Math.round(((done + kilnBonus) / (DATA.TECHS.length + 1)) * 100));
+    const total = DATA.TECHS.length + DATA.WONDER_STAGES.length + 1;
+    return Math.min(100, Math.round(((done + wonderDone + kilnBonus) / total) * 100));
   }
 
   function getNextGoalHint() {
+    const prof = getProfile();
     if (state.era1Completed) return '石器时代已圆满达成！可随时复制青铜衔接档案码或继续自由建设。';
-    if (state.techs.bronze_smelt && (state.buildings.kiln || 0) === 0) {
-      return `最后一步：建造首座「${getBldName('kiln')}」，开启石器时代收官仪式！`;
-    }
-    if (state.techs.shelter && (state.buildings.housing || 0) === 0) {
+    if (state.techs.shelter && (state.buildings.housing || 0) === 0 && (state.buildings.longhouse || 0) === 0) {
       return `下一步：建造首座「${getBldName('housing')}」迎来首批族人`;
+    }
+    const finaleTech = DATA.TECH_BY_ID.dawn_of_bronze;
+    if (finaleTech && areTechPrereqsMet(finaleTech) && !state.techs.dawn_of_bronze) {
+      if ((state.buildings.kiln || 0) < 1) {
+        return `收官前提：建造首座「${getBldName('kiln')}」（并完成 4/4 「${prof.wonderName}」）`;
+      }
+      if ((state.wonderStage || 0) < 4) {
+        return `收官前提：推进奇观「${prof.wonderName}」至 4/4 阶（现 ${state.wonderStage || 0}/4）`;
+      }
+      const fv = getTechView(finaleTech);
+      return `最后一步：研究「${fv.name}」，开启石器时代收官仪式！`;
+    }
+    if (state.techs.megalith_plan && (state.wonderStage || 0) < 4 && !DATA.TECHS.some(t => t.id !== 'dawn_of_bronze' && isTechAvailable(t))) {
+      return `推进奇观「${prof.wonderName}」施工（${state.wonderStage || 0}/4 阶）`;
     }
     const nextTech = DATA.TECHS.find(t => isTechAvailable(t));
     if (nextTech) {
@@ -1828,7 +2056,7 @@
       titleEl.textContent = '营地指南';
       tagEl.textContent = getSettlementTier();
       descEl.textContent = getNextGoalHint();
-      metaEl.textContent = '指向任意科技、建筑、岗位或视窗区域可查看详情与耗时';
+      metaEl.textContent = '指向任意科技、建筑、奇观、岗位或视窗区域可查看详情与耗时';
       return;
     }
     titleEl.textContent = info.title || '说明';
@@ -1977,15 +2205,215 @@
     }
   }
 
-  // ----- 营地建设页：可研究突破 + 14 种建筑（持久 DOM） -----
+  // ----- 四阶奇观大工程面板（持久 DOM，签名守卫杜绝按钮失灵） -----
+  let wonderActionRefs = null;
+  function renderWonderPanel(force = false) {
+    if (force) sig.wonder = '';
+    const sec = document.getElementById('wonderSection');
+    if (!sec) return;
+    const unlocked = !!state.techs.megalith_plan;
+    sec.classList.toggle('hidden', !unlocked);
+    if (!unlocked) return;
+
+    const prof = getProfile();
+    const ws = state.wonderStage || 0;
+    const hasMasonry = !!state.techs.stone_masonry;
+    const curSig = `${originSig(state.origin)}|${ws}|${hasMasonry ? 1 : 0}`;
+
+    if (curSig !== sig.wonder) {
+      sig.wonder = curSig;
+      wonderActionRefs = null;
+
+      const titleEl = document.getElementById('wonderTitle');
+      const badgeEl = document.getElementById('wonderStageBadge');
+      const masonryEl = document.getElementById('wonderMasonryBadge');
+      const stepsBar = document.getElementById('wonderStepsBar');
+      const bonusBox = document.getElementById('wonderActiveBonuses');
+      const actionSlot = document.getElementById('wonderActionSlot');
+
+      if (titleEl) titleEl.textContent = `🗿 奇观大工程 · ${prof.wonderName}`;
+      if (badgeEl) {
+        badgeEl.textContent = ws >= 4 ? '✨ 4 / 4 已落成' : `阶段 ${ws} / 4`;
+        badgeEl.className = ws >= 4
+          ? 'text-[10px] mono px-1.5 py-0.2 rounded-full bg-teal-700 text-amber-50 font-bold'
+          : 'text-[10px] mono px-1.5 py-0.2 rounded-full bg-amber-700 text-amber-50 font-bold';
+      }
+      if (masonryEl) {
+        masonryEl.classList.toggle('hidden', !hasMasonry);
+        masonryEl.textContent = `${getTechView(DATA.TECH_BY_ID.stone_masonry).name} -15% 造价`;
+      }
+
+      if (stepsBar) {
+        stepsBar.innerHTML = '';
+        DATA.WONDER_STAGES.forEach((st, idx) => {
+          const sv = DATA.getWonderStageDisplay(st, prof);
+          const done = ws > idx;
+          const isCur = ws === idx;
+          const cell = document.createElement('div');
+          cell.className = `wonder-step ${done ? 'is-done' : (isCur ? 'is-current' : 'opacity-65')}`;
+          cell.innerHTML = `
+            <div class="flex items-center justify-between text-[10px] font-bold">
+              <span>${idx + 1}阶 · ${sv.name.split(' · ')[0]}</span>
+              <span>${done ? '✓' : (isCur ? '施工中' : '待建')}</span>
+            </div>
+            <div class="text-[9.5px] opacity-85 truncate mt-0.5">${sv.rewardTag.replace(/^永久：/, '')}</div>
+          `;
+          bindHover(cell, 'wonder_step:' + idx, () => ({
+            title: `${prof.wonderName} · 第 ${idx + 1} 阶「${sv.name}」`,
+            tag: done ? '已完工' : (isCur ? '当前施工阶段' : '后续阶段'),
+            desc: sv.desc,
+            meta: sv.rewardTag
+          }));
+          stepsBar.appendChild(cell);
+        });
+      }
+
+      if (bonusBox) {
+        bonusBox.classList.toggle('hidden', ws === 0);
+        if (ws > 0) {
+          const fx = DATA.WONDER_STAGES.slice(0, ws).map(st => DATA.getWonderStageDisplay(st, prof).rewardTag.replace(/^永久：/, ''));
+          bonusBox.textContent = `已生效永久加成：${fx.join(' ｜ ')}`;
+        }
+      }
+
+      if (actionSlot) {
+        actionSlot.innerHTML = '';
+        if (ws < DATA.WONDER_STAGES.length) {
+          const nextStg = DATA.WONDER_STAGES[ws];
+          const sv = DATA.getWonderStageDisplay(nextStg, prof);
+          const btn = document.createElement('button');
+          btn.id = 'btnBuildWonderStage';
+          btn.className = 'evolve-btn w-full p-2 text-left flex flex-col justify-between';
+          btn.innerHTML = `
+            <div class="flex flex-wrap items-center justify-between gap-1">
+              <span class="text-xs font-bold text-amber-950">推进施工 · 第 ${ws + 1}/4 阶「${sv.name}」</span>
+              <span class="text-[10px] px-1.5 py-0.2 rounded bg-amber-100 border border-amber-300 text-amber-900 font-semibold">${sv.rewardTag}</span>
+            </div>
+            <div class="text-[10.5px] text-stone-600 mt-0.5 leading-snug">${sv.desc}</div>
+            <div class="text-[10px] mono mt-1.5 pt-1 border-t border-stone-200/80 leading-tight" data-cost></div>
+            <div class="evolve-btn-fill" data-fill style="width:0%"></div>
+          `;
+          btn.addEventListener('click', () => buildWonderStage());
+          bindHover(btn, 'wonder_build:' + ws, () => ({
+            title: `${prof.wonderName} · 第 ${ws + 1} 阶「${sv.name}」`,
+            tag: '四阶奇观施工',
+            desc: `${sv.desc} 完成后：${sv.rewardTag}`,
+            meta: getCostEtaText(getWonderStageCost(ws))
+          }));
+          actionSlot.appendChild(btn);
+          wonderActionRefs = {
+            stageIdx: ws,
+            btn,
+            costEl: btn.querySelector('[data-cost]'),
+            fillEl: btn.querySelector('[data-fill]'),
+            lastCostHtml: ''
+          };
+        } else {
+          const finaleName = getTechView(DATA.TECH_BY_ID.dawn_of_bronze).name;
+          const doneDiv = document.createElement('div');
+          doneDiv.className = 'rounded-md bg-teal-50 border border-teal-400 px-2.5 py-1.5 text-[11px] text-teal-950 font-semibold flex items-center justify-between gap-2';
+          doneDiv.innerHTML = `<span>✨ 「${prof.wonderName}」四阶全部巍然落成！全部永久奇观祝福已激活。</span><span class="mono text-[10px] text-teal-800 shrink-0">${state.techs.dawn_of_bronze ? '青铜已启' : `可研究「${finaleName}」`}</span>`;
+          actionSlot.appendChild(doneDiv);
+        }
+      }
+    }
+
+    if (wonderActionRefs && wonderActionRefs.stageIdx === ws && ws < DATA.WONDER_STAGES.length) {
+      const cost = getWonderStageCost(ws);
+      const ok = canAfford(cost);
+      const html = formatCostInline(cost);
+      if (wonderActionRefs.lastCostHtml !== html) {
+        wonderActionRefs.lastCostHtml = html;
+        wonderActionRefs.costEl.innerHTML = html;
+      }
+      wonderActionRefs.fillEl.style.width = `${Math.round(getCostProgress(cost) * 100)}%`;
+      wonderActionRefs.btn.classList.toggle('is-tech-ready', ok);
+      wonderActionRefs.btn.classList.toggle('is-disabled', !ok);
+    }
+  }
+
+  // ----- 易物市集 · 资源调剂面板（持久 DOM） -----
+  const barterEls = {};
+  function renderBarterPanel(force = false) {
+    if (force) sig.barter = '';
+    const sec = document.getElementById('barterSection');
+    const grid = document.getElementById('barterGrid');
+    if (!sec || !grid) return;
+
+    const markets = state.buildings.market || 0;
+    sec.classList.toggle('hidden', markets < 1);
+    if (markets < 1) return;
+
+    const prof = getProfile();
+    const visibleTrades = DATA.BARTER_TRADES.filter(tr => isBaseResUnlocked(tr.from) && isBaseResUnlocked(tr.to));
+    const rateMult = getBarterRateMult();
+    const curSig = `${originSig(state.origin)}|${markets}|${visibleTrades.map(x => x.id).join(',')}`;
+
+    const titleEl = document.getElementById('barterTitle');
+    const rateBadge = document.getElementById('barterRateBadge');
+    const hintEl = document.getElementById('barterHint');
+    if (titleEl) titleEl.textContent = `⚖ ${prof.barterTitle}`;
+    if (rateBadge) rateBadge.textContent = `兑换 ×${rateMult.toFixed(2)} · 全局 +${markets * 4}%`;
+    if (hintEl) hintEl.textContent = prof.barterDesc;
+
+    if (curSig !== sig.barter) {
+      sig.barter = curSig;
+      grid.innerHTML = '';
+      for (const tr of visibleTrades) {
+        const outAmt = getBarterOutput(tr);
+        const btn = document.createElement('button');
+        btn.className = 'barter-btn';
+        btn.dataset.barterId = tr.id;
+        btn.innerHTML = `
+          <div class="flex items-center justify-between gap-1 text-[11px] font-bold">
+            <span class="text-stone-700">${tr.fromAmt} ${getResName(tr.from)}</span>
+            <span class="text-amber-700">→</span>
+            <span class="text-teal-800">+${outAmt} ${getResName(tr.to)}</span>
+          </div>
+          <div class="text-[9.5px] mono text-stone-500 mt-0.5" data-state>点击立即兑换</div>
+        `;
+        btn.addEventListener('click', () => executeBarterTrade(tr.id));
+        bindHover(btn, 'barter:' + tr.id, () => {
+          const outNow = getBarterOutput(tr);
+          const cap = getResourceCap(tr.to);
+          return {
+            title: `${getResName(tr.from)} 换 ${getResName(tr.to)}`,
+            tag: getBldName('market'),
+            desc: `付出 ${tr.fromAmt} ${getResName(tr.from)}，即刻换取 ${outNow} ${getResName(tr.to)}（多建${getBldName('market')}可进一步提升兑换率）。`,
+            meta: `${getResName(tr.to)}库存：${fmt(state.resources[tr.to])} / ${fmt(cap)}`
+          };
+        });
+        grid.appendChild(btn);
+        barterEls[tr.id] = {
+          btn,
+          stateEl: btn.querySelector('[data-state]')
+        };
+      }
+    }
+
+    for (const tr of visibleTrades) {
+      const refs = barterEls[tr.id];
+      if (!refs) continue;
+      const hasEnough = (state.resources[tr.from] || 0) + 1e-6 >= tr.fromAmt;
+      const targetFull = (state.resources[tr.to] || 0) >= getResourceCap(tr.to) - 0.5;
+      refs.btn.disabled = !hasEnough || targetFull;
+      refs.stateEl.textContent = targetFull ? `${getResName(tr.to)}已满仓` : (hasEnough ? '可立即兑换' : `${getResName(tr.from)}不足`);
+    }
+  }
+
+  // ----- 营地建设页：奇观大工程 + 可研究突破 + 18 种建筑 + 易物市集（持久 DOM） -----
   const quickTechEls = {};
   const bldEls = {};
 
   function renderBuildPanel(force = false) {
     if (force) {
+      sig.wonder = '';
       sig.quickTech = '';
       sig.buildings = '';
+      sig.barter = '';
     }
+    renderWonderPanel(force);
+
     const qtSec = document.getElementById('quickTechSection');
     const qtGrid = document.getElementById('gridQuickTechs');
     const bGrid = document.getElementById('gridBuildings');
@@ -1995,28 +2423,30 @@
     const qtHintEl = document.getElementById('quickTechHint');
     if (qtHintEl) {
       qtHintEl.textContent = prof.isAquatic
-        ? '优先解锁礁穴、藻贝养殖、礁石工坊与热泉炼铜'
-        : '优先解锁住所、农耕、工坊与初铜冶炼';
+        ? '四幕 38 项深海突破：从礁穴藻贝到四阶巨碑与裂隙青铜'
+        : '四幕 38 项石器突破：从生火农耕到四阶巨石奇观与青铜曙光';
     }
 
-    // 1. 可研究科技
-    const availTechs = DATA.TECHS.filter(t => isTechAvailable(t));
+    // 1. 可研究科技（包括前置科技已齐但待建陶窑/奇观的收官科技，让玩家清晰看见进度）
+    const availTechs = DATA.TECHS.filter(t => !state.techs[t.id] && areTechPrereqsMet(t));
     qtSec.classList.toggle('hidden', availTechs.length === 0);
-    const qtSig = originSig(state.origin) + '|' + availTechs.map(t => t.id).join(',');
+    const qtSig = originSig(state.origin) + '|' + availTechs.map(t => `${t.id}:${areTechExtraReqsMet(t) ? 1 : 0}`).join(',');
     if (qtSig !== sig.quickTech) {
       sig.quickTech = qtSig;
       qtGrid.innerHTML = '';
       for (const t of availTechs) {
         const tv = getTechView(t);
+        const extraOk = areTechExtraReqsMet(t);
         const btn = document.createElement('button');
-        btn.className = 'evolve-btn p-2 text-left flex flex-col justify-between min-h-[72px]';
+        btn.className = 'evolve-btn p-2 text-left flex flex-col justify-between min-h-[74px]';
         btn.innerHTML = `
           <div>
             <div class="flex items-center justify-between gap-1">
               <span class="text-xs font-bold text-amber-950">${tv.name}</span>
-              <span class="text-[9.5px] px-1.5 py-0.2 rounded bg-amber-100 border border-amber-300 text-amber-900 font-semibold shrink-0">突破</span>
+              <span class="text-[9.5px] px-1.5 py-0.2 rounded ${t.id === 'dawn_of_bronze' ? 'bg-teal-700 text-amber-50' : 'bg-amber-100 border border-amber-300 text-amber-900'} font-semibold shrink-0">${t.id === 'dawn_of_bronze' ? '收官' : `第${t.tier}幕`}</span>
             </div>
             <div class="text-[10.5px] text-stone-600 mt-0.5 leading-snug">${tv.effectTag}</div>
+            ${(t.requiresKiln || t.requiresWonderStage) ? `<div class="text-[10px] mono mt-0.5 ${extraOk ? 'text-teal-800 font-semibold' : 'text-rose-700 font-semibold'}" data-extrareq></div>` : ''}
           </div>
           <div class="text-[10px] mono mt-1.5 pt-1 border-t border-stone-200/80 leading-tight" data-cost></div>
           <div class="evolve-btn-fill" data-fill style="width:0%"></div>
@@ -2028,17 +2458,23 @@
             researchTech(t.id);
           }
         });
-        bindHover(btn, 'tech:' + t.id, () => ({
-          title: tv.name,
-          tag: `第 ${t.tier} 阶石器科技`,
-          desc: tv.desc,
-          meta: getCostEtaText(getTechCost(t.id))
-        }));
+        bindHover(btn, 'tech:' + t.id, () => {
+          const ex = getTechExtraReqText(t);
+          const extraNote = ex ? `前提：${ex} ｜ ` : '';
+          return {
+            title: tv.name,
+            tag: `第 ${t.tier} 幕石器科技`,
+            desc: tv.desc,
+            meta: extraNote + getCostEtaText(getTechCost(t.id))
+          };
+        });
         qtGrid.appendChild(btn);
         quickTechEls[t.id] = {
           btn,
           costEl: btn.querySelector('[data-cost]'),
-          fillEl: btn.querySelector('[data-fill]')
+          extraEl: btn.querySelector('[data-extrareq]'),
+          fillEl: btn.querySelector('[data-fill]'),
+          lastCostHtml: ''
         };
       }
     }
@@ -2047,7 +2483,11 @@
       const refs = quickTechEls[t.id];
       if (!refs) continue;
       const cost = getTechCost(t.id);
-      const ok = canAfford(cost);
+      const extraOk = areTechExtraReqsMet(t);
+      const ok = extraOk && canAfford(cost);
+      if (refs.extraEl) {
+        refs.extraEl.textContent = `前提：${getTechExtraReqText(t)}`;
+      }
       const html = formatCostInline(cost);
       if (refs.lastCostHtml !== html) {
         refs.lastCostHtml = html;
@@ -2058,7 +2498,7 @@
       refs.btn.classList.toggle('is-disabled', !ok && !queueMode);
     }
 
-    // 2. 已解锁建筑
+    // 2. 已解锁建筑（18 项）
     const unlockedBlds = DATA.BUILDINGS.filter(b => state.techs[b.unlockTech]);
     const bSig = originSig(state.origin) + '|' + unlockedBlds.map(b => b.id).join(',');
     if (bSig !== sig.buildings) {
@@ -2066,13 +2506,15 @@
       bGrid.innerHTML = '';
       if (!unlockedBlds.length) {
         const t1 = getTechView(DATA.TECH_BY_ID.club).name;
-        const t2 = getTechView(DATA.TECH_BY_ID.bone_tools).name;
-        const t3 = getTechView(DATA.TECH_BY_ID.shelter).name;
-        bGrid.innerHTML = `<div class="col-span-full rounded-lg bg-stone-200/65 border border-dashed border-stone-400 p-3 text-center text-xs text-stone-600">先研究上方「${t1} → ${t2} → ${t3}」，即可开始建设营地建筑！</div>`;
+        const t2 = getTechView(DATA.TECH_BY_ID.flint_knap).name;
+        const t3 = getTechView(DATA.TECH_BY_ID.bone_tools).name;
+        const t4 = getTechView(DATA.TECH_BY_ID.shelter).name;
+        bGrid.innerHTML = `<div class="col-span-full rounded-lg bg-stone-200/65 border border-dashed border-stone-400 p-3 text-center text-xs text-stone-600">先研究上方「${t1} → ${t2} → ${t3} → ${t4}」，即可开始建设营地建筑！</div>`;
       } else {
         for (const b of unlockedBlds) {
           const btn = document.createElement('button');
           btn.className = 'evolve-btn p-2 text-left flex flex-col justify-between min-h-[78px]';
+          btn.dataset.bldId = b.id;
           const shortFx = getBldShortFx(b.id);
           btn.innerHTML = `
             <div>
@@ -2106,7 +2548,8 @@
             btn,
             lvlEl: btn.querySelector('[data-lvl]'),
             costEl: btn.querySelector('[data-cost]'),
-            fillEl: btn.querySelector('[data-fill]')
+            fillEl: btn.querySelector('[data-fill]'),
+            lastCostHtml: ''
           };
         }
       }
@@ -2131,6 +2574,9 @@
     }
     const buildBadge = document.getElementById('buildTabBadge');
     if (buildBadge) buildBadge.textContent = `(${totalBuilt})`;
+
+    // 3. 易物市集
+    renderBarterPanel(force);
   }
 
   // ----- 人口岗位页（持久 DOM） -----
@@ -2190,11 +2636,14 @@
         card.querySelector('[data-all]').addEventListener('click', () => assignJob(j.id, 999));
         bindHover(card, 'job:' + j.id, () => {
           const cap = getJobCap(j.id);
+          const capSrc = Array.isArray(j.capBuildings)
+            ? j.capBuildings.map(cb => getBldName(cb.id)).join(' / ')
+            : getBldName(j.capBuilding);
           return {
             title: getJobName(j.id),
             tag: j.uncapped ? '不封顶岗位' : `岗位上限 ${cap}`,
             desc: jDesc,
-            meta: j.uncapped ? '点击标题可设为新族人默认岗位' : `由「${getBldName(j.capBuilding)}」提供岗位名额`
+            meta: j.uncapped ? '点击标题可设为新族人默认岗位' : `由「${capSrc}」提供岗位名额`
           };
         });
         list.appendChild(card);
@@ -2301,69 +2750,136 @@
     }
   }
 
-  // ----- 科技树总览页（持久 DOM） -----
+  // ----- 四幕 38 科技树总览页（持久 DOM + 实时高亮刷新） -----
+  const techTreeEls = {};
   function renderTechTreePanel(force = false) {
     if (force) sig.techTree = '';
     const wrap = document.getElementById('techTreeSections');
     if (!wrap) return;
-    const doneKeys = DATA.TECHS.map(t => (state.techs[t.id] ? '2' : (isTechAvailable(t) ? '1' : '0'))).join('');
-    const curSig = originSig(state.origin) + '|' + doneKeys;
-    if (curSig === sig.techTree) return;
-    sig.techTree = curSig;
 
     const prof = getProfile();
-    const tierMeta = prof.isAquatic ? [
-      { tier: 1, title: '一阶 · 礁穴营地（贝刃引热、营建礁穴）' },
-      { tier: 2, title: '二阶 · 海底聚落（藻贝养殖、礁坊哨阵）' },
-      { tier: 3, title: '三阶 · 深海青铜前夜（导流胶砖、热泉炼铜）' }
-    ] : [
-      { tier: 1, title: '一阶 · 原始营地（打石生火、搭建住所）' },
-      { tier: 2, title: '二阶 · 农耕定居（耕作采伐、工坊哨戒）' },
-      { tier: 3, title: '三阶 · 青铜前夜（灌溉烧砖、探矿炼铜）' }
-    ];
+    const ws = state.wonderStage || 0;
+    const kilnCnt = (state.buildings.kiln || 0) > 0 ? 1 : 0;
+    const doneKeys = DATA.TECHS.map(t => (state.techs[t.id] ? '2' : (areTechPrereqsMet(t) ? (areTechExtraReqsMet(t) ? '1' : '3') : '0'))).join('');
+    const curSig = `${originSig(state.origin)}|${doneKeys}|w${ws}|k${kilnCnt}`;
 
-    wrap.innerHTML = '';
-    for (const tm of tierMeta) {
-      const box = document.createElement('div');
-      box.className = 'space-y-1.5';
-      box.innerHTML = `<div class="text-[11px] font-bold text-stone-700 px-0.5">${tm.title}</div>`;
-      const grid = document.createElement('div');
-      grid.className = 'grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-1.5';
+    if (curSig !== sig.techTree) {
+      sig.techTree = curSig;
+      const tierMeta = DATA.ACT_META[prof.isAquatic ? 'ocean' : 'land'];
 
-      for (const t of DATA.TECHS.filter(x => x.tier === tm.tier)) {
-        const done = !!state.techs[t.id];
-        const avail = isTechAvailable(t);
-        const tv = getTechView(t);
-        const cost = getTechCost(t.id);
-        const card = document.createElement('button');
-        card.className = done
-          ? 'rounded-lg bg-teal-50/90 border border-teal-400 p-2 text-left cursor-default'
-          : (avail
-            ? `evolve-btn p-2 text-left ${canAfford(cost) ? 'is-tech-ready' : ''}`
-            : 'evolve-ghost-card p-2 text-left cursor-default');
-        card.innerHTML = `
-          <div class="flex items-center justify-between gap-1">
-            <span class="text-xs font-bold ${done ? 'text-teal-950' : (avail ? 'text-stone-900' : 'text-stone-500')}">${tv.name}</span>
-            <span class="text-[9.5px] px-1.5 py-0.2 rounded mono font-semibold ${done ? 'bg-teal-700 text-white' : (avail ? 'bg-amber-100 text-amber-900 border border-amber-300' : 'bg-stone-200 text-stone-600')}">
-              ${done ? '已掌握' : (avail ? '可研究' : '待前置')}
-            </span>
+      wrap.innerHTML = '';
+      for (const tm of tierMeta) {
+        const actTechs = DATA.TECHS.filter(x => x.tier === tm.tier);
+        const doneCount = actTechs.filter(x => state.techs[x.id]).length;
+        const pct = Math.round((doneCount / Math.max(1, actTechs.length)) * 100);
+        const allDone = doneCount === actTechs.length;
+
+        const box = document.createElement('div');
+        box.className = 'space-y-1.5';
+        const badgeCls = allDone
+          ? 'bg-teal-700 text-amber-50'
+          : (doneCount > 0 ? 'bg-amber-100 text-amber-900 border border-amber-300' : 'bg-stone-200 text-stone-600');
+        const wonderTag = tm.tier === 4 && state.techs.megalith_plan
+          ? `<span class="text-[10px] mono px-1.5 py-0.2 rounded ${ws >= 4 ? 'bg-teal-100 text-teal-900 border border-teal-300' : 'bg-amber-50 text-amber-900 border border-amber-300'} font-semibold">${prof.wonderName} ${ws}/4</span>`
+          : '';
+        box.innerHTML = `
+          <div class="act-header-card flex flex-wrap items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-[11.5px] font-bold text-stone-900">${tm.title}</div>
+              <div class="text-[10px] text-stone-500">${tm.subtitle}</div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              ${wonderTag}
+              <span class="text-[10px] mono px-1.5 py-0.2 rounded-full font-bold ${badgeCls}">${doneCount} / ${actTechs.length}</span>
+              <div class="w-14 h-1.5 bg-stone-200 rounded-full overflow-hidden hidden sm:block">
+                <div class="h-full ${allDone ? 'bg-teal-600' : 'bg-amber-600'}" style="width:${pct}%"></div>
+              </div>
+            </div>
           </div>
-          <div class="text-[10.5px] ${done ? 'text-teal-900/80' : 'text-stone-600'} mt-0.5 leading-snug">${tv.effectTag}</div>
-          ${done ? '' : `<div class="text-[10px] mono mt-1 pt-1 border-t border-stone-200/70">${formatCostInline(cost)}</div>`}
         `;
-        if (avail) {
-          card.addEventListener('click', () => researchTech(t.id));
+        const grid = document.createElement('div');
+        grid.className = 'grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-1.5';
+
+        for (const t of actTechs) {
+          const done = !!state.techs[t.id];
+          const prereqOk = areTechPrereqsMet(t);
+          const extraOk = areTechExtraReqsMet(t);
+          const avail = !done && prereqOk && extraOk;
+          const tv = getTechView(t);
+          const cost = getTechCost(t.id);
+          const card = document.createElement('button');
+          card.dataset.techId = t.id;
+          card.className = done
+            ? 'rounded-lg bg-teal-50/90 border border-teal-400 p-2 text-left cursor-default'
+            : (prereqOk
+              ? `evolve-btn p-2 text-left flex flex-col justify-between ${avail && canAfford(cost) ? 'is-tech-ready' : ''}`
+              : 'evolve-ghost-card p-2 text-left cursor-default');
+
+          const missingPrereqs = (t.prereqs || [])
+            .filter(pid => !state.techs[pid])
+            .map(pid => getTechView(DATA.TECH_BY_ID[pid]).name);
+          const statusLabel = done ? '已掌握' : (avail ? '可研究' : (prereqOk ? '待前提' : '待前置'));
+          const statusCls = done
+            ? 'bg-teal-700 text-white'
+            : (avail ? 'bg-amber-100 text-amber-900 border border-amber-300' : (prereqOk ? 'bg-rose-100 text-rose-800 border border-rose-300' : 'bg-stone-200 text-stone-600'));
+
+          card.innerHTML = `
+            <div>
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-xs font-bold ${done ? 'text-teal-950' : (prereqOk ? 'text-stone-900' : 'text-stone-500')}">${tv.name}</span>
+                <span class="text-[9.5px] px-1.5 py-0.2 rounded mono font-semibold shrink-0 ${statusCls}">${statusLabel}</span>
+              </div>
+              <div class="text-[10.5px] ${done ? 'text-teal-900/80' : 'text-stone-600'} mt-0.5 leading-snug">${tv.effectTag}</div>
+              ${!done && missingPrereqs.length ? `<div class="text-[9.5px] text-stone-500 mt-0.5">需前置：${missingPrereqs.join('、')}</div>` : ''}
+              ${!done && (t.requiresKiln || t.requiresWonderStage) ? `<div class="text-[9.5px] mono mt-0.5 ${extraOk ? 'text-teal-800 font-semibold' : 'text-rose-700 font-semibold'}">前提：${getTechExtraReqText(t)}</div>` : ''}
+            </div>
+            ${done ? '' : `<div class="text-[10px] mono mt-1 pt-1 border-t border-stone-200/70" data-cost>${formatCostInline(cost)}</div>`}
+          `;
+          if (prereqOk && !done) {
+            card.addEventListener('click', () => researchTech(t.id));
+          }
+          bindHover(card, 'techtree:' + t.id, () => {
+            const ex = getTechExtraReqText(t);
+            const exPrefix = !done && ex ? `前提：${ex} ｜ ` : '';
+            return {
+              title: tv.name,
+              tag: done ? `第 ${t.tier} 幕 · 已完成` : (avail ? `第 ${t.tier} 幕 · 可研究` : `第 ${t.tier} 幕 · 未解锁`),
+              desc: tv.desc,
+              meta: done ? tv.effectTag : exPrefix + getCostEtaText(getTechCost(t.id))
+            };
+          });
+          grid.appendChild(card);
+          techTreeEls[t.id] = {
+            card,
+            done,
+            prereqOk,
+            extraOk,
+            costEl: card.querySelector('[data-cost]'),
+            lastCostHtml: ''
+          };
         }
-        bindHover(card, 'techtree:' + t.id, () => ({
-          title: tv.name,
-          tag: done ? '已完成' : (avail ? '可研究' : '前置未解锁'),
-          desc: tv.desc,
-          meta: done ? tv.effectTag : getCostEtaText(cost)
-        }));
-        grid.appendChild(card);
+        box.appendChild(grid);
+        wrap.appendChild(box);
       }
-      box.appendChild(grid);
-      wrap.appendChild(box);
+    }
+
+    // 高频增量更新（仅改文案与高亮类，绝不重建按钮 DOM）
+    for (const t of DATA.TECHS) {
+      const refs = techTreeEls[t.id];
+      if (!refs || refs.done) continue;
+      const cost = getTechCost(t.id);
+      if (refs.costEl) {
+        const html = formatCostInline(cost);
+        if (refs.lastCostHtml !== html) {
+          refs.lastCostHtml = html;
+          refs.costEl.innerHTML = html;
+        }
+      }
+      if (refs.prereqOk) {
+        const ok = refs.extraOk && canAfford(cost);
+        refs.card.classList.toggle('is-tech-ready', ok);
+        refs.card.classList.toggle('is-disabled', !ok);
+      }
     }
   }
 
@@ -2623,10 +3139,22 @@
       ? '缺粮减产 -50%'
       : (rates.foodSpoil > 0.05 ? `腐败 -${fmt(rates.foodSpoil)}/s` : (prof.isAquatic ? '冷窖保鲜稳固' : '储粮稳固'));
     document.getElementById('statGuardPower').textContent = String(computeGuardPower());
+    const wonderRow = document.getElementById('wonderStatusRow');
+    if (wonderRow) {
+      const showW = !!state.techs.megalith_plan || (state.wonderStage || 0) > 0;
+      wonderRow.classList.toggle('hidden', !showW);
+      if (showW) {
+        const lblW = document.getElementById('lblWonderMini');
+        const valW = document.getElementById('statWonderMini');
+        if (lblW) lblW.textContent = prof.wonderName;
+        const ws = state.wonderStage || 0;
+        if (valW) valW.textContent = ws >= 4 ? '4 / 4 落成' : `${ws} / 4 阶`;
+      }
+    }
     document.getElementById('statSpeciesMini').textContent = `${state.origin.speciesName} · ${state.origin.habitatName}`;
 
     const cerBtn = document.getElementById('btnOpenCeremony');
-    if (cerBtn) cerBtn.classList.toggle('hidden', !(state.era1Completed || state.techs.bronze_smelt));
+    if (cerBtn) cerBtn.classList.toggle('hidden', !(state.era1Completed || state.techs.dawn_of_bronze));
 
     // 标签页小徽标
     const jobsBadge = document.getElementById('jobsTabBadge');
@@ -2646,7 +3174,7 @@
         document.getElementById('raidPhaseTag').textContent = r.phase === 'warn' ? '袭扰预警' : '正在袭扰';
         document.getElementById('raidTitle').textContent = `${r.name}（目标：${DATA.getZoneDisplayName(r.zone, state, prof)}）`;
         document.getElementById('raidCountdown').textContent = `${Math.ceil(r.remaining)}秒`;
-        document.getElementById('raidDesc').textContent = `我方战力 ${def} vs 敌群战力 ${r.power} — 派守卫上岗或点击右侧按钮亲自协助驱赶！`;
+        document.getElementById('raidDesc').textContent = `我方战力 ${def} vs 敌群战力 ${r.power} — 派${getJobName('guard')}上岗或点击右侧按钮亲自协助驱赶！`;
       }
     }
 
@@ -2712,6 +3240,8 @@
     SCENE.exitToOverview();
     saveGame();
     closeStartModal();
+    hoveredKey = null;
+    hoveredFn = null;
     renderAllPanels(true);
     setHoverBox(null);
     showToast(`欢迎【${state.origin.speciesName}】开启石器时代！`);
@@ -3192,71 +3722,106 @@
     cachedOriginSig = '';
 
     if (presetName === 'early') {
-      state.techs = { club: true, bone_tools: true, fire: true, shelter: true, sundial: true, farming: true };
+      state.techs = {
+        club: true, flint_knap: true, bone_tools: true, fire: true,
+        shelter: true, basketry: true, sundial: true, farming: true
+      };
       state.buildings.housing = 2;
       state.buildings.farm = 2;
       state.pop = 4;
       state.peakPop = 4;
-      state.resources = { food: 90, lumber: 85, stone: 70, furs: 0, knowledge: 30, copper: 0 };
+      state.resources = { food: 120, lumber: 110, stone: 95, furs: 0, knowledge: 45, copper: 0 };
       if (getProfile().hideFarmer) {
         state.jobs.idle = 4;
       } else {
         state.jobs.farmer = 2;
         state.jobs.idle = 2;
       }
-      state.totalDays = 6;
+      state.totalDays = 10;
     } else if (presetName === 'village') {
-      const techs = ['club', 'bone_tools', 'fire', 'shelter', 'sundial', 'farming', 'stone_axe', 'quarrying', 'storage', 'cordage', 'workshop_tech', 'oral_tradition', 'watchtower_tech'];
+      const techs = [
+        'club', 'flint_knap', 'bone_tools', 'fire', 'shelter', 'basketry', 'sundial',
+        'farming', 'stone_axe', 'quarrying', 'bow_spear', 'storage', 'cordage',
+        'drying_smoke', 'workshop_tech', 'polished_stone', 'oral_tradition',
+        'watchtower_tech', 'animal_taming', 'weaving', 'longhouse_tech', 'pottery', 'barter_post'
+      ];
       for (const t of techs) state.techs[t] = true;
       state.buildings = Object.assign(createZeroBuildings(), {
-        housing: 6, farm: 4, lumber_camp: 2, quarry_pit: 2, shed: 2, granary: 2,
-        hunting_camp: 2, workshop: 2, elder_circle: 2, palisade: 2
+        housing: 5, longhouse: 1, farm: 4, pasture: 1, lumber_camp: 2, quarry_pit: 2,
+        shed: 2, granary: 2, hunting_camp: 2, workshop: 2, weaver: 1,
+        elder_circle: 2, market: 1, palisade: 2
       });
-      state.pop = Math.min(getPopCap(), 12);
+      state.pop = Math.min(getPopCap(), 15);
       state.peakPop = state.pop;
       state.jobs = createZeroJobs();
       if (getProfile().hideFarmer) {
         state.jobs.lumberjack = 3;
-        state.jobs.quarry = 2;
+        state.jobs.quarry = 3;
         state.jobs.hunter = 2;
-        state.jobs.crafter = 2;
-        state.jobs.scholar = 1;
+        state.jobs.crafter = 3;
+        state.jobs.scholar = 2;
         state.jobs.guard = 2;
       } else {
         state.jobs.farmer = 3;
-        state.jobs.lumberjack = 2;
+        state.jobs.lumberjack = 3;
         state.jobs.quarry = 2;
         state.jobs.hunter = 1;
-        state.jobs.crafter = 1;
-        state.jobs.scholar = 1;
+        state.jobs.crafter = 2;
+        state.jobs.scholar = 2;
         state.jobs.guard = 2;
       }
       syncPopIntegrity();
-      state.resources = { food: 380, lumber: 260, stone: 240, furs: 95, knowledge: 120, copper: 0 };
-      state.crafts = { tools: 8, rope: 8, brick: 0 };
-      state.totalDays = 28;
+      state.resources = { food: 560, lumber: 380, stone: 360, furs: 130, knowledge: 260, copper: 0 };
+      state.crafts = { tools: 12, rope: 12, brick: 8 };
+      state.totalDays = 42;
+    } else if (presetName === 'wonder') {
+      for (const t of DATA.TECHS) {
+        if (t.id !== 'dawn_of_bronze') state.techs[t.id] = true;
+      }
+      state.buildings = Object.assign(createZeroBuildings(), {
+        housing: 6, longhouse: 3, farm: 5, pasture: 2, lumber_camp: 3, quarry_pit: 3,
+        shed: 3, granary: 2, hunting_camp: 2, workshop: 3, weaver: 2, irrigation: 2,
+        elder_circle: 4, market: 2, palisade: 2, totem: 2, copper_mine: 3, kiln: 1
+      });
+      state.wonderStage = 2;
+      state.pop = Math.min(getPopCap(), 24);
+      state.peakPop = state.pop;
+      state.jobs = createZeroJobs();
+      state.jobs.lumberjack = 4;
+      state.jobs.quarry = 4;
+      state.jobs.hunter = 2;
+      state.jobs.crafter = 4;
+      state.jobs.scholar = 4;
+      state.jobs.guard = 3;
+      if (!getProfile().hideFarmer) state.jobs.farmer = 3;
+      else state.jobs.idle = 3;
+      syncPopIntegrity();
+      state.resources = { food: 1200, lumber: 950, stone: 1350, furs: 360, knowledge: 1450, copper: 420 };
+      state.crafts = { tools: 65, rope: 45, brick: 85 };
+      state.totalDays = 112;
     } else if (presetName === 'bronze') {
       for (const t of DATA.TECHS) state.techs[t.id] = true;
       state.buildings = Object.assign(createZeroBuildings(), {
-        housing: 9, farm: 5, lumber_camp: 3, quarry_pit: 3, shed: 3, granary: 2,
-        hunting_camp: 2, workshop: 2, irrigation: 2, elder_circle: 3, palisade: 2,
-        totem: 2, copper_mine: 2, kiln: 1
+        housing: 6, longhouse: 3, farm: 6, pasture: 2, lumber_camp: 3, quarry_pit: 3,
+        shed: 4, granary: 3, hunting_camp: 2, workshop: 3, weaver: 2, irrigation: 2,
+        elder_circle: 4, market: 2, palisade: 2, totem: 2, copper_mine: 3, kiln: 1
       });
-      state.pop = Math.min(getPopCap(), 17);
+      state.wonderStage = 4;
+      state.pop = Math.min(getPopCap(), 26);
       state.peakPop = state.pop;
       state.jobs = createZeroJobs();
-      state.jobs.lumberjack = 3;
-      state.jobs.quarry = 3;
+      state.jobs.lumberjack = 4;
+      state.jobs.quarry = 4;
       state.jobs.hunter = 2;
-      state.jobs.crafter = 2;
-      state.jobs.scholar = 3;
-      state.jobs.guard = 2;
-      if (!getProfile().hideFarmer) state.jobs.farmer = 2;
-      else state.jobs.idle = 2;
+      state.jobs.crafter = 5;
+      state.jobs.scholar = 4;
+      state.jobs.guard = 3;
+      if (!getProfile().hideFarmer) state.jobs.farmer = 4;
+      else state.jobs.idle = 4;
       syncPopIntegrity();
-      state.resources = { food: 650, lumber: 420, stone: 460, furs: 180, knowledge: 420, copper: 160 };
-      state.crafts = { tools: 18, rope: 15, brick: 16 };
-      state.totalDays = 64;
+      state.resources = { food: 1400, lumber: 980, stone: 1200, furs: 380, knowledge: 1500, copper: 480 };
+      state.crafts = { tools: 42, rope: 34, brick: 48 };
+      state.totalDays = 148;
       state.era1Completed = true;
       state.era1Result = buildEra1Result();
     }
@@ -3267,7 +3832,12 @@
     }
     saveGame();
     closeStartModal();
+    const cm = document.getElementById('ceremonyModal');
+    if (cm) { cm.classList.add('hidden'); cm.classList.remove('flex'); }
+    hoveredKey = null;
+    hoveredFn = null;
     renderAllPanels(true);
+    setHoverBox(null);
     return state;
   }
 
@@ -3276,6 +3846,9 @@
     mods: () => getMods(),
     profile: () => getProfile(),
     rates: () => lastRates || computeRates(),
+    getResourceCap: (id) => getResourceCap(id),
+    getTechCost: (id) => getTechCost(id),
+    getWonderStageCost: (idx) => getWonderStageCost(idx),
     startWith(speciesId, habitatId, imprints) {
       startNewTribe({
         speciesId,
@@ -3292,11 +3865,14 @@
     isZoneUnlocked: (z) => DATA.isZoneUnlocked(z, state),
     researchTech: (id) => researchTech(id),
     buildStructure: (id, single = true) => buildStructure(id, single),
+    buildWonderStage: () => buildWonderStage(),
+    barterTrade: (id) => executeBarterTrade(id),
     triggerRaid: () => startRaid(true),
     spawnSceneInteractive: (zoneId, kind) => SCENE.spawnInteractive && SCENE.spawnInteractive(zoneId, kind),
     setNight: (on) => { state.dayCycle = on ? 0.78 : 0.22; refreshFastUI(); return state.dayCycle; },
     sceneInfo: () => SCENE.getDebugInfo && SCENE.getDebugInfo(),
     openCeremony: () => openCeremonyModal(),
+    hydrateSave: (raw) => { const ok = hydrateSave(raw); if (ok) renderAllPanels(true); return ok; },
     save: saveGame
   };
 
@@ -3382,6 +3958,7 @@
         morale: rates.morale.value,
         pop: state.pop,
         popCap: getPopCap(),
+        wonderStage: state.wonderStage || 0,
         raid: state.raid,
         scout: state.scout,
         badgesVisible

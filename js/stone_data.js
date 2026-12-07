@@ -102,13 +102,18 @@
     { id: 'lumberjack', defaultName: '伐木工',   uncapped: true,  unlockTech: 'stone_axe',       desc: '砍伐木材并运回营地。' },
     { id: 'quarry',     defaultName: '石工',     uncapped: true,  unlockTech: 'quarrying',       desc: '开采石料；解锁探矿后顺带采集表层铜矿。' },
     { id: 'hunter',     defaultName: '渔猎手',   uncapped: false, unlockTech: 'cordage',         capBuilding: 'hunting_camp', capPerBld: 2, desc: '狩猎与捕捞，稳定产出食物与毛皮。' },
-    { id: 'crafter',    defaultName: '工匠',     uncapped: false, unlockTech: 'workshop_tech',   capBuilding: 'workshop',     capPerBld: 1, desc: '在工坊自动把原材料打造成石器、绳网或陶砖。' },
+    {
+      id: 'crafter',    defaultName: '工匠',     uncapped: false, unlockTech: 'workshop_tech',
+      capBuilding: 'workshop', capPerBld: 1,
+      capBuildings: [{ id: 'workshop', per: 1 }, { id: 'weaver', per: 1 }],
+      desc: '在工坊与织作坊自动把原材料打造成石器、绳网或陶砖。'
+    },
     { id: 'scholar',    defaultName: '学者',     uncapped: false, unlockTech: 'oral_tradition',  capBuilding: 'elder_circle', capPerBld: 1, desc: '在长老火塘整理历法与经验，稳定产出知识。' },
     { id: 'guard',      defaultName: '守卫',     uncapped: false, unlockTech: 'watchtower_tech', capBuilding: 'palisade',     capPerBld: 2, desc: '巡逻防备猛兽袭扰，平时顺带捕猎并执行探路任务。' }
   ];
 
   // =========================================================================
-  // 4. 建筑（14 项，横跨石器 3 阶段）
+  // 4. 建筑（18 项，横跨石器 4 幕）
   // =========================================================================
   const BUILDINGS = [
     {
@@ -118,10 +123,22 @@
       effectShort: '+2 人口上限'
     },
     {
+      id: 'longhouse', phase: 3, zone: 'hearth', defaultName: '木石长屋',
+      unlockTech: 'longhouse_tech', baseCost: { lumber: 120, stone: 110, tools: 4, rope: 4 }, costScale: 1.24,
+      desc: '以粗木梁柱与石基垒砌的多室大屋，每座提供 +5 人口上限、+2% 部落士气，并缓解高人口拥挤压力。',
+      effectShort: '+5 人口上限 · 士气 +2%'
+    },
+    {
       id: 'farm', phase: 1, zone: 'farm', defaultName: '开垦农田',
       unlockTech: 'farming', baseCost: { lumber: 22, food: 18 }, costScale: 1.18,
       desc: '平整肥沃土地，每块提升农民产出 +20% 并额外提供少量基础收成。',
       effectShort: '农产 +20% · +0.6 食物/秒'
+    },
+    {
+      id: 'pasture', phase: 3, zone: 'river', defaultName: '驯化畜栏',
+      unlockTech: 'animal_taming', baseCost: { lumber: 95, food: 80, rope: 4 }, costScale: 1.22,
+      desc: '围栏圈养驯化草食兽群，稳定提供肉乳与毛皮，每座额外 +200 食物上限。',
+      effectShort: '+1.6 食物/s · +0.55 毛皮/s · 食限 +200'
     },
     {
       id: 'lumber_camp', phase: 1, zone: 'forest', defaultName: '伐木营地',
@@ -149,7 +166,7 @@
     },
     {
       id: 'hunting_camp', phase: 2, zone: 'river', defaultName: '渔猎营棚',
-      unlockTech: 'cordage', baseCost: { lumber: 48, furs: 14, rope: 2 }, costScale: 1.22,
+      unlockTech: 'cordage', baseCost: { lumber: 52, stone: 24, furs: 10 }, costScale: 1.22,
       desc: '河岸林边的捕捞狩猎据点，每座 +2 渔猎手岗位、+12% 渔猎收获。',
       effectShort: '+2 渔猎手 · 渔猎 +12%'
     },
@@ -160,8 +177,14 @@
       effectShort: '+1 工匠 · 手工 +12%'
     },
     {
-      id: 'irrigation', phase: 2, zone: 'farm', defaultName: '灌溉水渠',
-      unlockTech: 'irrigation_tech', baseCost: { stone: 75, lumber: 45, tools: 3 }, costScale: 1.24,
+      id: 'weaver', phase: 3, zone: 'hearth', defaultName: '织布坊',
+      unlockTech: 'weaving', baseCost: { lumber: 90, furs: 40, rope: 5 }, costScale: 1.24,
+      desc: '架设木框织机纺线织布，每座 +1 工匠岗位、绳网打造 +25%、士气 +3%。',
+      effectShort: '+1 工匠 · 绳网 +25% · 士气 +3%'
+    },
+    {
+      id: 'irrigation', phase: 3, zone: 'farm', defaultName: '灌溉水渠',
+      unlockTech: 'irrigation_tech', baseCost: { stone: 85, lumber: 55, tools: 4 }, costScale: 1.24,
       desc: '引水入田，每条水渠令农田/菌床/猎营产出 +35%，减轻干旱损失。',
       effectShort: '食源产出 +35% · 抗旱'
     },
@@ -172,37 +195,58 @@
       effectShort: '+1 学者 · 知识上限 +160'
     },
     {
-      id: 'palisade', phase: 2, zone: 'river', defaultName: '木栅哨塔',
-      unlockTech: 'watchtower_tech', baseCost: { lumber: 72, stone: 48, rope: 4 }, costScale: 1.24,
+      id: 'market', phase: 3, zone: 'hearth', defaultName: '易物市集',
+      unlockTech: 'barter_post', baseCost: { lumber: 130, stone: 120, brick: 5, rope: 6 }, costScale: 1.26,
+      desc: '氏族互通有无的交换场地，解锁「以物易物」调剂余缺，每座提升兑换比率并 +4% 全局产出。',
+      effectShort: '解锁以物易物 · 全局产出 +4%'
+    },
+    {
+      id: 'palisade', phase: 3, zone: 'river', defaultName: '木栅哨塔',
+      unlockTech: 'watchtower_tech', baseCost: { lumber: 78, stone: 54, rope: 4 }, costScale: 1.24,
       desc: '加固营地外围并设高台望哨，每座 +2 守卫岗位、+25% 袭扰防御。',
       effectShort: '+2 守卫 · 守家 +25%'
     },
     {
       id: 'totem', phase: 3, zone: 'hearth', defaultName: '图腾广场',
-      unlockTech: 'totem_rite', baseCost: { stone: 110, lumber: 85, brick: 4, furs: 35 }, costScale: 1.26,
+      unlockTech: 'totem_rite', baseCost: { stone: 130, lumber: 95, brick: 5, furs: 42 }, costScale: 1.26,
       desc: '树立族群图腾与议事石台，每座 +10% 士气、+4% 士气上限。',
       effectShort: '士气 +10% · 士气上限 +4%'
     },
     {
-      id: 'copper_mine', phase: 3, zone: 'quarry', defaultName: '露天铜矿井',
-      unlockTech: 'prospecting', baseCost: { lumber: 105, stone: 130, tools: 6, rope: 4 }, costScale: 1.26,
-      desc: '顺着孔雀石矿脉开掘，每座自动产出 +1.2 铜矿/秒，+120 铜矿上限。',
-      effectShort: '+1.2 铜矿/秒 · 铜上限 +120'
+      id: 'copper_mine', phase: 4, zone: 'quarry', defaultName: '露天铜矿井',
+      unlockTech: 'prospecting', baseCost: { lumber: 135, stone: 165, tools: 8, rope: 6 }, costScale: 1.26,
+      desc: '顺着孔雀石矿脉开掘，每座自动产出 +1.35 铜矿/秒，+120 铜矿上限。',
+      effectShort: '+1.35 铜矿/秒 · 铜上限 +120'
     },
     {
-      id: 'kiln', phase: 3, zone: 'hearth', defaultName: '高温陶窑',
-      unlockTech: 'bronze_smelt', baseCost: { stone: 200, brick: 10, copper: 42, tools: 8 }, costScale: 1.32,
+      id: 'kiln', phase: 4, zone: 'hearth', defaultName: '高温陶窑',
+      unlockTech: 'bronze_smelt', baseCost: { stone: 420, brick: 24, copper: 140, tools: 18 }, costScale: 1.32,
       fireRelated: true,
-      desc: '鼓风提温的泥砖大窑，可炼出红亮初铜并开启石器时代收官仪式！',
-      effectShort: '陶砖/铜产 +25% · 开启石器收官'
+      desc: '鼓风提温的耐火大窑，每座提升陶砖与铜矿产出 +25%，也是开启青铜曙光的必备设施！',
+      effectShort: '陶砖/铜产 +25% · 收官必备'
     }
   ];
 
   // =========================================================================
-  // 5. 石器科技树（18 项，三阶段渐进解锁）
+  // 5. 石器科技树（38 项，横跨 4 幕，校准 ~25 分钟通关节奏）
   // =========================================================================
+  const ACT_META = {
+    land: [
+      { tier: 1, title: '第一幕 · 旧石器求生', subtitle: '打石生火、搭棚聚族、立晷记时' },
+      { tier: 2, title: '第二幕 · 中石器精进', subtitle: '农耕定居、分工采作、工坊与传承' },
+      { tier: 3, title: '第三幕 · 新石器繁盛', subtitle: '长屋蓄牧、织布易物、灌溉与祭典' },
+      { tier: 4, title: '第四幕 · 红铜与巨石奇观', subtitle: '深采炼铜、筑起四阶奇观、迎来青铜曙光' }
+    ],
+    ocean: [
+      { tier: 1, title: '第一幕 · 深海旧石器求生', subtitle: '磨刃引泉、营建礁穴、立标观潮' },
+      { tier: 2, title: '第二幕 · 浅礁中石器精进', subtitle: '藻贝养殖、礁坊索网、光波刻石传承' },
+      { tier: 3, title: '第三幕 · 珊瑚新石器繁盛', subtitle: '珊瑚大穴、鱼礁编藻、导流与易货' },
+      { tier: 4, title: '第四幕 · 热泉红铜与巨碑奇观', subtitle: '热泉采铜、竖起四阶巨碑、点亮青铜曙光' }
+    ]
+  };
+
   const TECHS = [
-    // Tier 1: 原始营地
+    // ----- 第一幕 · 旧石器求生（7 项，~0–4.5 分钟） -----
     {
       id: 'club', tier: 1, name: '打制木棍',
       prereqs: [], cost: { lumber: 10 },
@@ -211,15 +255,22 @@
       goalHint: '攒 10 木材研究「打制木棍」'
     },
     {
+      id: 'flint_knap', tier: 1, name: '压制打石',
+      prereqs: ['club'], cost: { food: 18, lumber: 20 },
+      desc: '用硬石反复压剥燧石边缘，敲出规整锋利的薄石片。',
+      effectTag: '全手动采集 +25% · 采石产出 +15%',
+      goalHint: '研究「压制打石」打磨锋利石片'
+    },
+    {
       id: 'bone_tools', tier: 1, name: '骨石工具',
-      prereqs: ['club'], cost: { food: 16, lumber: 20 },
-      desc: '用兽骨与燧石敲出锋利刃口，开始稳定采集石料。',
+      prereqs: ['flint_knap'], cost: { food: 26, lumber: 30 },
+      desc: '把兽骨与燧石片绑成凿具与刮刀，开始稳定开采石料。',
       effectTag: '解锁石料采集 · 开辟矿崖石场',
-      goalHint: '研究「骨石工具」解锁石料'
+      goalHint: '研究「骨石工具」解锁石料并开辟矿崖'
     },
     {
       id: 'fire', tier: 1, name: '生火取暖',
-      prereqs: ['bone_tools'], cost: { lumber: 28, stone: 16 },
+      prereqs: ['bone_tools'], cost: { lumber: 46, stone: 32 },
       fireRelated: true,
       desc: '留住火种烤熟食物、照亮黑夜，大幅提升营地士气并省下口粮。',
       effectTag: '士气 +10% · 口粮消耗 -15% · 夜间保暖',
@@ -227,115 +278,324 @@
     },
     {
       id: 'shelter', tier: 1, name: '搭建住所',
-      prereqs: ['bone_tools'], cost: { lumber: 34, stone: 22 },
-      desc: '用木杆、树皮或礁石搭起遮风避雨的棚屋，真正聚族而居。',
+      prereqs: ['bone_tools'], cost: { lumber: 48, stone: 36 },
+      desc: '用木杆、树皮与石块搭起遮风避雨的棚屋，真正聚族而居。',
       effectTag: '解锁窝棚、人口增长与岗位分工',
       goalHint: '研究「搭建住所」迎来首批族人'
     },
     {
+      id: 'basketry', tier: 1, name: '编篓储食',
+      prereqs: ['shelter'], cost: { food: 58, lumber: 66, stone: 42 },
+      desc: '用韧条编成轻便背篓与储筐，一次能带回更多收获并扩容营地堆场。',
+      effectTag: '全基础资源上限 +120 · 手动食/木 +30%',
+      goalHint: '研究「编篓储食」扩大储量并提速采集'
+    },
+    {
       id: 'sundial', tier: 1, name: '巨石日晷',
-      prereqs: ['fire', 'shelter'], cost: { lumber: 42, stone: 48 },
-      desc: '立石观影、记录潮汐与寒暑，开启知识积累与四季历法。',
-      effectTag: '解锁「知识」与历法 · 基础 +0.4 知识/秒',
+      prereqs: ['fire', 'shelter'], cost: { lumber: 74, stone: 78 },
+      desc: '立石观影、记录寒暑与节气，开启知识积累与四季历法。',
+      effectTag: '解锁「知识」与历法 · 基础 +0.42 知识/秒',
       goalHint: '研究「巨石日晷」开启知识与四季'
     },
 
-    // Tier 2: 农耕定居与村落分工
+    // ----- 第二幕 · 中石器精进（10 项，~4.5–11 分钟） -----
     {
       id: 'farming', tier: 2, name: '原始农耕',
-      prereqs: ['shelter'], cost: { food: 35, lumber: 40, stone: 18 },
+      prereqs: ['shelter', 'basketry'], cost: { food: 54, lumber: 66, stone: 42 },
       desc: '留种播撒、堆肥育菌或熏肉囤粮，让食物来源不再全凭运气。',
       effectTag: '开辟农田沃土 · 解锁农田与食物岗位',
       goalHint: '研究「原始农耕」稳住部落粮食'
     },
     {
-      id: 'stone_axe', tier: 2, name: '石斧伐木',
-      prereqs: ['shelter'], cost: { lumber: 36, stone: 36 },
-      desc: '绑紧磨光石斧，放倒粗壮大树或成片巨藻的效率成倍提高。',
-      effectTag: '解锁伐木营与伐木工岗位',
-      goalHint: '研究「石斧伐木」自动产木'
+      id: 'stone_axe', tier: 2, name: '磨制石斧',
+      prereqs: ['shelter'], cost: { lumber: 58, stone: 54 },
+      desc: '绑紧磨光石斧，放倒粗壮大树的效率成倍提高。',
+      effectTag: '解锁伐木营与伐木工岗位 · 可伐古林巨木',
+      goalHint: '研究「磨制石斧」自动产木'
     },
     {
       id: 'quarrying', tier: 2, name: '开山采石',
-      prereqs: ['shelter'], cost: { lumber: 40, stone: 44 },
+      prereqs: ['shelter', 'flint_knap'], cost: { lumber: 62, stone: 64 },
       desc: '用木楔与石锤沿石缝撬裂岩壁，稳定获取优质建材。',
       effectTag: '解锁采石坑与石工岗位',
       goalHint: '研究「开山采石」稳定产石'
     },
     {
+      id: 'bow_spear', tier: 2, name: '复合投矛与弓箭',
+      prereqs: ['club', 'sundial'], cost: { lumber: 86, stone: 74, knowledge: 26 },
+      desc: '用韧木与兽筋制成远射投矛与长弓，捕猎更准、守卫也更有威慑力。',
+      effectTag: '渔猎产出 +30% · 守卫防卫战力 +25%',
+      goalHint: '研究「复合投矛与弓箭」强化渔猎与防卫'
+    },
+    {
       id: 'storage', tier: 2, name: '仓储棚屋',
-      prereqs: ['sundial', 'farming'], cost: { lumber: 65, stone: 55, knowledge: 25 },
+      prereqs: ['sundial', 'farming'], cost: { lumber: 96, stone: 84, knowledge: 24 },
       desc: '搭起防潮储物棚与架空粮仓，把丰收余粮留到寒冬。',
       effectTag: '解锁储物棚与粮仓（防腐败、大扩容）',
       goalHint: '研究「仓储棚屋」扩大库容并建粮仓'
     },
     {
       id: 'cordage', tier: 2, name: '编绳织网',
-      prereqs: ['sundial'], cost: { food: 55, lumber: 55, knowledge: 22 },
+      prereqs: ['sundial'], cost: { food: 78, lumber: 88, knowledge: 20 },
       desc: '搓草皮韧丝为绳，织成捕鱼猎兽的大网并剥制实用毛皮。',
       effectTag: '解锁毛皮、绳网织物、渔猎营与渔猎手',
       goalHint: '研究「编绳织网」解锁毛皮与渔猎'
     },
     {
-      id: 'workshop_tech', tier: 2, name: '部落工坊',
-      prereqs: ['quarrying', 'cordage'], cost: { lumber: 80, stone: 85, knowledge: 42 },
-      desc: '由巧手族人专门打磨骨石器与绳网，告别全靠临时拼凑。',
-      effectTag: '解锁石器骨具、石器工坊与工匠岗位',
-      goalHint: '研究「部落工坊」开启石器打造与自动工匠'
-    },
-    {
       id: 'oral_tradition', tier: 2, name: '口述传承',
-      prereqs: ['sundial', 'storage'], cost: { food: 90, lumber: 70, knowledge: 55 },
+      prereqs: ['sundial', 'storage'], cost: { food: 140, lumber: 120, stone: 86, knowledge: 40 },
       desc: '围坐火塘传授历法、草药与手艺，让族群经验代代相传。',
       effectTag: '解锁长老火塘、学者岗位 · 知识 +20%',
       goalHint: '研究「口述传承」培养专职学者'
     },
     {
-      id: 'watchtower_tech', tier: 2, name: '哨戒守卫',
-      prereqs: ['cordage', 'workshop_tech'], cost: { lumber: 95, stone: 75, knowledge: 62, tools: 3 },
+      id: 'drying_smoke', tier: 2, name: '晾晒烟熏',
+      prereqs: ['fire', 'storage'], cost: { food: 125, lumber: 108, knowledge: 52 },
+      desc: '将谷物日晒风干、肉食架火烟熏，大幅减缓仓内食物腐败。',
+      effectTag: '食物腐败 -35% · 通风护粮时长 +50%',
+      goalHint: '研究「晾晒烟熏」减少余粮腐败'
+    },
+    {
+      id: 'workshop_tech', tier: 2, name: '部落工坊',
+      prereqs: ['quarrying', 'cordage'], cost: { lumber: 128, stone: 124, knowledge: 58 },
+      desc: '由巧手族人专门打磨骨石器与绳网，告别全靠临时拼凑。',
+      effectTag: '解锁石器骨具、石器工坊与工匠岗位',
+      goalHint: '研究「部落工坊」开启石器打造与自动工匠'
+    },
+    {
+      id: 'polished_stone', tier: 2, name: '磨制石器',
+      prereqs: ['workshop_tech'], cost: { lumber: 150, stone: 162, knowledge: 84, tools: 4 },
+      desc: '在砂石水槽里细磨刃面并钻孔安柄，工具更锋利耐用。',
+      effectTag: '石器打造 +30% · 木材与石料产出 +20%',
+      goalHint: '研究「磨制石器」全面提速伐木与采石'
+    },
+
+    // ----- 第三幕 · 新石器繁盛（11 项，~11–18 分钟） -----
+    {
+      id: 'watchtower_tech', tier: 3, name: '哨戒守卫',
+      prereqs: ['bow_spear', 'workshop_tech'], cost: { lumber: 145, stone: 135, knowledge: 105, tools: 4, rope: 4 },
       desc: '在河岸与林缘立起木栅瞭望台，轮班守夜并派出探路小队。',
       effectTag: '解锁木栅哨塔、守卫岗位与探路队',
       goalHint: '研究「哨戒守卫」建立防线与探路队'
     },
-
-    // Tier 3: 村落繁荣与青铜前夜
+    {
+      id: 'animal_taming', tier: 3, name: '驯化家畜',
+      prereqs: ['farming', 'cordage'], cost: { food: 195, lumber: 150, furs: 50, knowledge: 120, rope: 5 },
+      desc: '把幼兽引入围栏喂养繁育，不必每次冒险外出也能稳定收肉取皮。',
+      effectTag: '解锁驯化畜栏（自动产食物/毛皮 + 食限）',
+      goalHint: '研究「驯化家畜」建造驯化畜栏'
+    },
     {
       id: 'irrigation_tech', tier: 3, name: '引水灌溉',
-      prereqs: ['farming', 'workshop_tech'], cost: { lumber: 105, stone: 120, knowledge: 85, tools: 4 },
-      desc: '挖渠引流河水或潮汐，旱季也能保住满满粮仓。',
+      prereqs: ['farming', 'polished_stone'], cost: { lumber: 165, stone: 190, knowledge: 145, tools: 6 },
+      desc: '挖渠引流河水润泽农田，旱季也能保住满满粮仓。',
       effectTag: '解锁灌溉水渠（农产 +35% 且抗旱）',
       goalHint: '研究「引水灌溉」大幅提高产粮'
     },
     {
+      id: 'weaving', tier: 3, name: '原始织布',
+      prereqs: ['cordage', 'workshop_tech'], cost: { lumber: 155, furs: 68, knowledge: 155, rope: 6 },
+      desc: '用纺锤与简易木架将纤维与兽毛织成厚实布帛，御寒又耐用。',
+      effectTag: '解锁织布坊 · 绳网打造 +35% · 寒季保暖士气 +6%',
+      goalHint: '研究「原始织布」建造织布坊扩充工匠'
+    },
+    {
+      id: 'longhouse_tech', tier: 3, name: '木石长屋',
+      prereqs: ['polished_stone', 'storage'], cost: { lumber: 195, stone: 190, knowledge: 170, tools: 7, rope: 5 },
+      desc: '以夯土石基与长木梁柱营建大型聚居长屋，容纳成倍族人安居。',
+      effectTag: '解锁二阶住房「木石长屋」（每座 +5 人口）',
+      goalHint: '研究「木石长屋」大幅扩充部落人口'
+    },
+    {
       id: 'pottery', tier: 3, name: '制陶烧砖',
-      prereqs: ['storage', 'workshop_tech'], cost: { stone: 135, lumber: 95, knowledge: 105, tools: 5 },
+      prereqs: ['fire', 'workshop_tech', 'storage'], cost: { stone: 220, lumber: 190, knowledge: 195, tools: 8 },
       fireRelated: true,
       desc: '捏泥入火烧成陶罐与硬砖，储物更稳，也能承受更高窑温。',
       effectTag: '解锁陶砖石坯 · 全基础资源上限 +30%',
       goalHint: '研究「制陶烧砖」解锁陶砖并提升全库容'
     },
     {
+      id: 'reinforced_storage', tier: 3, name: '加固仓棚',
+      prereqs: ['pottery', 'longhouse_tech'], cost: { lumber: 255, stone: 270, knowledge: 230, brick: 6, tools: 8 },
+      desc: '用石砖砌底、大梁加撑改造全部仓库，库容瞬间翻倍有余。',
+      effectTag: '储物棚与粮仓的库容加成提升至 1.75 倍',
+      goalHint: '研究「加固仓棚」为后期大工程备足库容'
+    },
+    {
+      id: 'barter_post', tier: 3, name: '以物易物市集',
+      prereqs: ['oral_tradition', 'weaving'], cost: { food: 250, lumber: 220, furs: 84, knowledge: 240, rope: 7 },
+      desc: '在营地要道划定定期易物集市，拿富余物资换取紧缺材料。',
+      effectTag: '解锁易物市集与「以物易物」资源调剂',
+      goalHint: '研究「以物易物市集」互通余缺'
+    },
+    {
+      id: 'calendar_art', tier: 3, name: '岩画与星历',
+      prereqs: ['oral_tradition', 'pottery'], cost: { stone: 265, knowledge: 275, brick: 8, tools: 8 },
+      desc: '以矿物颜料在石壁绘制星图与耕作纪事，让知识积累更深远。',
+      effectTag: '知识上限 +45% · 学者产出 +30%',
+      goalHint: '研究「岩画与星历」大幅提升知识上限与效率'
+    },
+    {
       id: 'totem_rite', tier: 3, name: '图腾祭典',
-      prereqs: ['oral_tradition', 'pottery'], cost: { food: 180, furs: 55, knowledge: 135, brick: 4 },
+      prereqs: ['oral_tradition', 'watchtower_tech'], cost: { food: 295, furs: 95, knowledge: 300, brick: 9, rope: 8 },
       desc: '竖立氏族图腾、举办丰收祭典，凝聚全族人心大幅鼓舞干劲。',
       effectTag: '解锁图腾广场与主动「丰收祭典」鼓舞',
       goalHint: '研究「图腾祭典」修建图腾广场提振士气'
     },
     {
-      id: 'prospecting', tier: 3, name: '原始探矿',
-      prereqs: ['quarrying', 'pottery', 'watchtower_tech'], cost: { stone: 170, knowledge: 165, tools: 7, rope: 6 },
+      id: 'heavy_plow', tier: 3, name: '石犁深耕',
+      prereqs: ['irrigation_tech', 'animal_taming'], cost: { food: 325, lumber: 270, stone: 290, knowledge: 320, tools: 10 },
+      desc: '以驯化牲畜牵引沉重石犁深翻沃土，亩产再上一个台阶。',
+      effectTag: '农田/堆肥/熏肉产出 +35% · 手动收割 +40%',
+      goalHint: '研究「石犁深耕」确保大部落口粮充沛'
+    },
+
+    // ----- 第四幕 · 红铜与巨石奇观（10 项，~18–26 分钟） -----
+    {
+      id: 'prospecting', tier: 4, name: '原始探矿',
+      prereqs: ['pottery', 'calendar_art'], cost: { stone: 360, knowledge: 380, tools: 10, rope: 9, brick: 9 },
       desc: '辨认岩壁中翠绿的孔雀石与自然铜块，迈出金属时代第一步。',
       effectTag: '解锁「铜矿」与露天铜矿井 · 石工兼采铜',
       goalHint: '研究「原始探矿」开采铜矿'
     },
     {
-      id: 'bronze_smelt', tier: 3, name: '初铜冶炼',
-      prereqs: ['prospecting', 'totem_rite'], cost: { knowledge: 260, copper: 75, brick: 10, tools: 10 },
+      id: 'deep_quarry', tier: 4, name: '阶梯采矿',
+      prereqs: ['prospecting', 'reinforced_storage'], cost: { stone: 455, copper: 55, knowledge: 470, tools: 14, rope: 10 },
+      desc: '沿山崖修筑阶梯作业面与滑道，深采矿脉、大幅提高石铜收益。',
+      effectTag: '石工兼采铜 +60% · 矿崖排险与敲石 +35%',
+      goalHint: '研究「阶梯采矿」提升采铜与采石收益'
+    },
+    {
+      id: 'timber_bracing', tier: 4, name: '矿道支护',
+      prereqs: ['prospecting', 'longhouse_tech'], cost: { lumber: 430, stone: 420, copper: 68, knowledge: 520, tools: 14 },
+      desc: '用粗木拱架支撑深层矿道与大跨仓顶，矿井稳产且全仓扩容。',
+      effectTag: '铜矿井产出 +45% · 全基础资源上限 +20%',
+      goalHint: '研究「矿道支护」拉高铜矿产出与全库容'
+    },
+    {
+      id: 'charcoal_fuel', tier: 4, name: '烧炭蓄热',
+      prereqs: ['pottery', 'prospecting'], cost: { lumber: 420, stone: 390, copper: 75, knowledge: 560, brick: 14 },
       fireRelated: true,
-      desc: '在鼓风高温陶窑里熔炼孔雀石，浇铸出第一批闪耀金红光泽的铜器！',
-      effectTag: '解锁高温陶窑 · 开启第 1 时代收官仪式',
-      goalHint: '研究「初铜冶炼」并建造高温陶窑迈向青铜时代！'
+      desc: '闷烧硬木制成高热值木炭，火焰温度足以软化铜矿并烧透厚砖。',
+      effectTag: '陶砖打造与铜矿产出 +25%',
+      goalHint: '研究「烧炭蓄热」为高温冶炼准备燃料'
+    },
+    {
+      id: 'megalith_plan', tier: 4, name: '巨石奇观筹建',
+      prereqs: ['totem_rite', 'calendar_art', 'reinforced_storage'], cost: { stone: 520, lumber: 430, knowledge: 590, brick: 16, rope: 14 },
+      desc: '动员全族丈量星轨、勘定中轴，启动跨越数代人的四阶「巨石星阵」大工程！',
+      effectTag: '开启四阶奇观「巨石星阵」分段施工',
+      goalHint: '研究「巨石奇观筹建」启动四阶奇观大工程'
+    },
+    {
+      id: 'bellows_draft', tier: 4, name: '皮囊鼓风',
+      prereqs: ['charcoal_fuel', 'weaving'], cost: { furs: 150, copper: 95, knowledge: 640, rope: 16, brick: 16 },
+      fireRelated: true,
+      desc: '用厚实熟皮缝制双囊鼓风器，把强风持续送入炉膛大幅提温。',
+      effectTag: '全部手工打造速度 +25% · 冶炼必备前置',
+      goalHint: '研究「皮囊鼓风」攻克高温鼓风难题'
+    },
+    {
+      id: 'stone_masonry', tier: 4, name: '巨石砌筑',
+      prereqs: ['megalith_plan', 'pottery'], cost: { stone: 620, knowledge: 700, brick: 20, tools: 18 },
+      desc: '以榫槽、滚木与泥灰精准修整巨石构件，显著节省大工程与建村耗材。',
+      effectTag: '奇观各阶造价 -15% · 全建筑涨价更平缓',
+      goalHint: '研究「巨石砌筑」降低奇观与建筑成本'
+    },
+    {
+      id: 'copper_tools', tier: 4, name: '锻打红铜工具',
+      prereqs: ['bellows_draft', 'deep_quarry'], cost: { stone: 560, copper: 130, knowledge: 760, tools: 20, brick: 18 },
+      fireRelated: true,
+      desc: '将自然铜与初炼红铜退火锻打出耐用凿斧，百业效率齐头并进。',
+      effectTag: '全手工成品 +40% · 食/木/石产出 +25%',
+      goalHint: '研究「锻打红铜工具」让生产力跃升'
+    },
+    {
+      id: 'bronze_smelt', tier: 4, name: '高温陶窑与初铜冶炼',
+      prereqs: ['bellows_draft', 'copper_tools', 'timber_bracing'], cost: { copper: 185, knowledge: 940, brick: 26, tools: 22, rope: 18 },
+      fireRelated: true,
+      desc: '建造耐火高温陶窑稳定熔炼孔雀石，成批浇铸出闪耀金红光泽的初铜锭！',
+      effectTag: '解锁高温陶窑（陶砖/铜产 +25%）',
+      goalHint: '研究「高温陶窑与初铜冶炼」并建造高温陶窑'
+    },
+    {
+      id: 'dawn_of_bronze', tier: 4, name: '铜锡初试 · 青铜曙光',
+      prereqs: ['bronze_smelt', 'stone_masonry'],
+      requiresKiln: true,
+      requiresWonderStage: 4,
+      cost: { copper: 245, knowledge: 1150, brick: 32, tools: 26 },
+      fireRelated: true,
+      desc: '在巍然落成的巨石星阵见证下，将伴生锡砂掺入铜液铸出坚硬青铜刃——石器时代圆满落幕！',
+      effectTag: '完成第 1 时代收官仪式 · 导出青铜传承档案',
+      goalHint: '建好高温陶窑并完工 4/4 奇观后，研究「铜锡初试 · 青铜曙光」迈向青铜时代！'
     }
+  ];
+
+  // =========================================================================
+  // 5B. 四阶巨石 / 潮汐奇观大工程（分段施工，每阶永久加成）
+  // =========================================================================
+  const WONDER_INFO = {
+    landName: '巨石星阵',
+    landSubtitle: '横跨四阶的氏族宏伟奇观，每完成一阶即获永久部落祝福，4/4 落成是青铜收官前提。',
+    oceanName: '潮汐玄武巨碑',
+    oceanSubtitle: '横跨四阶的深海宏伟奇观，每完成一阶即获永久族群祝福，4/4 落成是青铜收官前提。'
+  };
+
+  const WONDER_STAGES = [
+    {
+      stage: 1,
+      name: '夯土奠基',
+      oceanName: '礁盘筑基',
+      desc: '平整中轴祭台基址并夯实深厚土石地基，为竖立巨石做好准备。',
+      oceanDesc: '清理深海平坦礁坪并以玄武条石垒砌稳固基座，抗住深海暗流。',
+      cost: { stone: 280, lumber: 210, tools: 10, rope: 8 },
+      rewardTag: '永久：士气上限 +6% · 石料与木材产出 +10%',
+      oceanRewardTag: '永久：士气上限 +6% · 礁石与海藻产出 +10%'
+    },
+    {
+      stage: 2,
+      name: '竖立巨石柱',
+      oceanName: '竖起玄武主碑',
+      desc: '百人协作以滚木与粗索将巨型石柱矗立成环，铭刻氏族历代传承。',
+      oceanDesc: '借浮囊与海藻长索将巨型玄武碑柱稳稳立入基槽，镌刻族群潮汐记忆。',
+      cost: { stone: 460, lumber: 290, brick: 14, tools: 16, knowledge: 280 },
+      rewardTag: '永久：知识产出 +20% · 知识上限 +150',
+      oceanRewardTag: '永久：潮汐记事产出 +20% · 记事上限 +150'
+    },
+    {
+      stage: 3,
+      name: '架设星轨横梁',
+      oceanName: '镶嵌潮汐铜环',
+      desc: '按冬夏至星影精准架设巨石横梁，统筹四季农时与百工协作。',
+      oceanDesc: '按大潮周期精准镶嵌测量铜环与发光石标，统筹洋流时令与礁坊协作。',
+      cost: { stone: 760, brick: 26, copper: 145, rope: 20, tools: 24, knowledge: 560 },
+      rewardTag: '永久：全局产出 +15% · 手工打造 +20%',
+      oceanRewardTag: '永久：全局产出 +15% · 手工打造 +20%'
+    },
+    {
+      stage: 4,
+      name: '铸嵌初铜圣徽 · 奇观落成',
+      oceanName: '点亮热泉铜核 · 巨碑落成',
+      desc: '将闪耀赤铜铭纹嵌入巨石星阵中轴，宏伟奇观巍然落成，照亮青铜黎明！',
+      oceanDesc: '将精炼赤铜核心嵌合热泉导流导管，潮汐巨碑璀璨落成，照亮深海青铜黎明！',
+      cost: { stone: 1020, brick: 38, copper: 265, tools: 32, knowledge: 880 },
+      rewardTag: '永久：全局产出再 +20% · 解锁青铜收官条件',
+      oceanRewardTag: '永久：全局产出再 +20% · 解锁青铜收官条件'
+    }
+  ];
+
+  // =========================================================================
+  // 5C. 易物市集 · 以物易物方案（基础兑换率受易物市集数量提升，上限严格防套利）
+  // =========================================================================
+  const BARTER_TRADES = [
+    { id: 'food_to_lumber',    from: 'food',   fromAmt: 100, to: 'lumber',    toAmt: 65 },
+    { id: 'food_to_stone',     from: 'food',   fromAmt: 100, to: 'stone',     toAmt: 65 },
+    { id: 'lumber_to_stone',   from: 'lumber', fromAmt: 100, to: 'stone',     toAmt: 65 },
+    { id: 'lumber_to_furs',    from: 'lumber', fromAmt: 100, to: 'furs',      toAmt: 50 },
+    { id: 'stone_to_lumber',   from: 'stone',  fromAmt: 100, to: 'lumber',    toAmt: 65 },
+    { id: 'stone_to_copper',   from: 'stone',  fromAmt: 120, to: 'copper',    toAmt: 55 },
+    { id: 'furs_to_copper',    from: 'furs',   fromAmt: 80,  to: 'copper',    toAmt: 50 },
+    { id: 'food_to_knowledge', from: 'food',   fromAmt: 150, to: 'knowledge', toAmt: 45 }
   ];
 
   // =========================================================================
@@ -434,17 +694,21 @@
       housing: isAquatic
         ? (spId === 'laminarian' ? '藻林根穴' : '礁穴居所')
         : (isFungi ? '菌丝巢室' : (isPlant ? '树丛居所' : (isAvian ? '高枝巢屋' : '简易窝棚'))),
+      longhouse: isAquatic ? '多室珊瑚大穴' : '木石长屋',
       farm: isAquatic
         ? '潮汐藻贝田'
         : (isFungi ? '腐木菌床' : (isCarnivore ? '烟熏狩猎架' : (isPlant ? '日光沃土畦' : '开垦农田'))),
+      pasture: isAquatic ? '圈养鱼礁' : '驯化畜栏',
       lumber_camp: isAquatic ? '巨藻采收站' : (isPlant ? '枯枝林场' : '伐木营地'),
       quarry_pit: isAquatic ? '火山岩矿坑' : '采石坑',
       shed: isAquatic ? '礁岩储藏洞' : '储物棚',
       granary: isAquatic ? '冷流储鲜窖' : (isFungi ? '孢子营养窖' : (isCarnivore ? '熏肉冷窖' : '架空粮仓')),
       hunting_camp: isAquatic ? '洋流渔猎站' : (isCarnivore ? '围猎大营' : '渔猎营棚'),
       workshop: isAquatic ? '礁石工坊' : '石器工坊',
+      weaver: isAquatic ? '编藻坊' : '织布坊',
       irrigation: isAquatic ? '洋流导流渠' : (isFungi ? '湿润滴灌沟' : '灌溉水渠'),
       elder_circle: isAquatic ? '热泉议事礁' : (isFungi ? '菌网中枢' : '长老火塘'),
+      market: isAquatic ? '礁湾易货礁' : '易物市集',
       palisade: isAquatic ? '珊瑚哨戒阵' : '木栅哨塔',
       totem: isAquatic ? '潮汐石碑' : '图腾广场',
       copper_mine: isAquatic ? '热泉铜矿口' : '露天铜矿井',
@@ -453,33 +717,41 @@
 
     const buildingDescs = isAquatic ? {
       housing: '用珊瑚石块与巨藻索搭出避流礁穴，每座提供 +2 人口上限。',
+      longhouse: '扩凿多层珊瑚石室与承压穹顶，每座提供 +5 人口上限、+2% 部落士气，并缓解高人口拥挤压力。',
       farm: '在礁坪围出潮汐藻贝田，每片提升藻贝农产出 +20% 并提供稳定基础收成。',
+      pasture: '在礁湾围设富藻鱼贝圈养礁池，稳定产出海藻贝肉与海兽韧皮，每座额外 +200 贝肉上限。',
       lumber_camp: '集中捆扎巨藻茎柄与打磨礁刃，每座 +12% 采藻效率、+120 海藻韧木上限。',
       quarry_pit: '沿海底玄武岩壁撬采礁石，每座 +12% 采礁效率、+120 玄武礁石上限。',
       shed: '开凿在礁岩壁里的公用储藏洞，大幅提高海藻韧木、礁石、韧皮与铜矿上限。',
       granary: '引深海冷流循环保鲜的珊瑚玄武穹顶窖，每座 +450 海藻贝肉上限，首座使腐败减半。',
       hunting_camp: '设在海沟洋流口的捕捞据点，每座 +2 深海渔手岗位、+12% 捕捞收获。',
       workshop: '以玄武礁砧与巨砗磲台搭建的海底工坊，每座 +1 工匠岗位、+12% 打造效率。',
+      weaver: '用密织海藻韧丝编结耐压护网与大索，每座 +1 工匠岗位、海藻绳网 +25%、士气 +3%。',
       irrigation: '开凿礁石导流沟把富营养洋流引入藻贝田，每条令藻贝产出 +35%，减轻贫营养期损失。',
       elder_circle: '围绕海底热泉的议事礁台，以声波、变色与刻石记事，每座 +1 观潮长老、+160 潮汐记事上限。',
+      market: '在暖流交汇礁坪开辟的易货交换礁台，解锁「礁湾易货」调剂余缺，每座提升兑换比率并 +4% 全局产出。',
       palisade: '布设棘刺珊瑚礁阵与发光珍珠哨塔，每座 +2 礁阵守卫岗位、+25% 袭扰防御。',
       totem: '竖起刻满族群记忆的潮汐石碑与发光纹环，每座 +10% 士气、+4% 士气上限。',
-      copper_mine: '顺着海底热泉裂隙开采富铜硫化物矿脉，每座自动产出 +1.2 热泉铜矿/秒，+120 上限。',
-      kiln: '扣在超高温海底热泉裂隙上的封闭玄武岩熔铸室，可提纯锻压出首批赤铜并开启石器时代收官仪式！'
+      copper_mine: '顺着海底热泉裂隙开采富铜硫化物矿脉，每座自动产出 +1.35 热泉铜矿/秒，+120 上限。',
+      kiln: '扣在超高温海底热泉裂隙上的封闭玄武岩熔铸室，每座提升火山岩砖与热泉铜矿产出 +25%，也是开启青铜曙光的必备设施！'
     } : {};
 
     const buildingShortFx = isAquatic ? {
+      longhouse: '+5 人口上限 · 士气 +2%',
       farm: '藻贝 +20% · +0.6 贝肉/秒',
+      pasture: '+1.6 贝肉/s · +0.55 韧皮/s · 贝限 +200',
       lumber_camp: '藻木 +12% · 上限 +120',
       quarry_pit: '礁石 +12% · 上限 +120',
       shed: '藻/石 +140 · 皮 +90 · 铜 +80 上限',
       granary: '贝肉上限 +450 · 冷流保鲜',
       hunting_camp: '+2 深海渔手 · 捕捞 +12%',
+      weaver: '+1 工匠 · 海藻绳网 +25% · 士气 +3%',
       irrigation: '藻贝产出 +35% · 抗贫营养',
       elder_circle: '+1 观潮长老 · 记事上限 +160',
+      market: '解锁礁湾易货 · 全局产出 +4%',
       palisade: '+2 礁阵守卫 · 守家 +25%',
-      copper_mine: '+1.2 热泉铜矿/秒 · 上限 +120',
-      kiln: '岩砖/铜产 +25% · 开启石器收官'
+      copper_mine: '+1.35 热泉铜矿/秒 · 上限 +120',
+      kiln: '岩砖/铜产 +25% · 收官必备'
     } : {};
 
     const jobNames = {
@@ -499,7 +771,7 @@
       lumberjack: '挥舞礁刃收割巨藻茎柄并捆扎运回礁穴。',
       quarry: '采掘海底玄武礁石；解锁热泉探矿后顺带采集热泉铜矿。',
       hunter: '在海沟洋流张网捕鱼与追猎海兽，稳定产出海藻贝肉与海兽韧皮。',
-      crafter: '在礁石工坊自动把原材料打造成骨礁工具、海藻绳网或火山岩砖。',
+      crafter: '在礁石工坊与编藻坊自动把原材料打造成骨礁工具、海藻绳网或火山岩砖。',
       scholar: '在热泉议事礁观测潮汐、刻石整理海流历法与经验，稳定产出潮汐记事。',
       guard: '驻守珊瑚哨戒阵防备深海掠食者，平时顺带捕捞并执行海沟探路任务。'
     } : {};
@@ -528,11 +800,18 @@
     };
 
     const techOverrides = isAquatic ? {
+      // Act 1 (7)
       club: {
         name: '礁骨长矛',
         desc: '削尖硬骨与玄武岩片，捕猎海鱼海兽更顺手，并能驱赶深海小兽。',
         effectTag: '手动捕捞/采藻 +50% · 开辟洋流渔猎海沟',
         goalHint: '攒 10 海藻韧木研究「礁骨长矛」'
+      },
+      flint_knap: {
+        name: '碎壳磨刃',
+        desc: '反复敲击硬壳与黑曜玄武岩边缘，磨出规整锋利的深海石刃。',
+        effectTag: '全手动采集 +25% · 采礁产出 +15%',
+        goalHint: '研究「碎壳磨刃」打磨锋利玄武石刃'
       },
       bone_tools: {
         name: '贝刃与石器',
@@ -552,12 +831,19 @@
         effectTag: '解锁礁穴居所、人口增长与岗位分工',
         goalHint: '研究「营建礁穴」迎来首批族人'
       },
+      basketry: {
+        name: '编藻提篮',
+        desc: '用柔韧巨藻茎叶编织提篮与储囊，一次带回更多礁贝藻木并扩充储量。',
+        effectTag: '全基础资源上限 +120 · 手动贝/藻 +30%',
+        goalHint: '研究「编藻提篮」扩大储量并提速采集'
+      },
       sundial: {
         name: '潮汐石标',
         desc: '立起测潮石柱记录涨落潮与月相周期，开启潮汐记事与海流历法。',
-        effectTag: '解锁「潮汐记事」与海流历法 · 基础 +0.4 记事/秒',
+        effectTag: '解锁「潮汐记事」与海流历法 · 基础 +0.42 记事/秒',
         goalHint: '研究「潮汐石标」开启潮汐记事与四季'
       },
+      // Act 2 (10)
       farming: {
         name: '潮汐藻贝养殖',
         desc: '在礁坪围出潮汐藻贝田，稳定培育巨藻与贝类。',
@@ -567,14 +853,20 @@
       stone_axe: {
         name: '礁刃采藻',
         desc: '用锋利玄武岩片收割坚韧巨藻柄，大幅提升建材产量。',
-        effectTag: '解锁巨藻采收站与采藻工岗位',
+        effectTag: '解锁巨藻采收站与采藻工岗位 · 可采高大巨藻丛',
         goalHint: '研究「礁刃采藻」自动采收海藻韧木'
       },
       quarrying: {
         name: '采掘火山岩',
-        desc: '用石楔撬开海底玄武岩壁，源源不断开采礁石。',
+        desc: '用硬岩楔撬开海底玄武岩壁，源源不断开采礁石。',
         effectTag: '解锁火山岩矿坑与礁石工岗位',
         goalHint: '研究「采掘火山岩」稳定开采玄武礁石'
+      },
+      bow_spear: {
+        name: '弹射骨镖',
+        desc: '用弹性巨藻韧筋与礁骨制成水下弹射骨镖，围猎更准、礁阵防卫更强。',
+        effectTag: '深海捕捞产出 +30% · 礁阵守卫战力 +25%',
+        goalHint: '研究「弹射骨镖」强化捕捞与防卫'
       },
       storage: {
         name: '开凿礁岩储洞',
@@ -588,11 +880,23 @@
         effectTag: '解锁海兽韧皮、海藻绳网、洋流渔猎站与深海渔手',
         goalHint: '研究「海藻索网」解锁海兽韧皮与深海捕捞'
       },
+      drying_smoke: {
+        name: '冷流盐渍',
+        desc: '将海产引入深海浓盐冷泉池浸渍保鲜，大幅减缓储窖内贝肉腐败。',
+        effectTag: '贝肉腐败 -35% · 冷窖保鲜时长 +50%',
+        goalHint: '研究「冷流盐渍」减少储窖腐败损耗'
+      },
       workshop_tech: {
         name: '礁石工坊',
         desc: '建起专门的礁砧工坊，安排工匠持续打造骨礁工具与海藻索网。',
         effectTag: '解锁骨礁工具、礁石工坊与工匠岗位',
         goalHint: '研究「礁石工坊」开启骨礁工具与自动工匠'
+      },
+      polished_stone: {
+        name: '精磨黑曜刃',
+        desc: '在细腻珊瑚砂槽中精磨黑曜石与玄武刃口，锋利耐水蚀。',
+        effectTag: '骨礁工具打造 +30% · 藻木与礁石产出 +20%',
+        goalHint: '研究「精磨黑曜刃」全面提速采藻与采礁'
       },
       oral_tradition: {
         name: '光波刻石传承',
@@ -600,11 +904,18 @@
         effectTag: '解锁热泉议事礁、观潮长老岗位 · 记事 +20%',
         goalHint: '研究「光波刻石传承」培养观潮长老'
       },
+      // Act 3 (11)
       watchtower_tech: {
         name: '珊瑚哨戒阵',
         desc: '布设珊瑚礁哨戒阵并派驻守卫，抵御深海掠食者并派海沟探路队。',
         effectTag: '解锁珊瑚哨戒阵、礁阵守卫与海沟探路队',
         goalHint: '研究「珊瑚哨戒阵」建立海底防线与探路队'
+      },
+      animal_taming: {
+        name: '圈养鱼贝',
+        desc: '用珊瑚格栅围起天然鱼礁池圈养温顺鱼群与巨贝，稳产贝肉与韧皮。',
+        effectTag: '解锁圈养鱼礁（自动产贝肉/韧皮 + 贝限）',
+        goalHint: '研究「圈养鱼贝」建造圈养鱼礁'
       },
       irrigation_tech: {
         name: '洋流导流渠',
@@ -612,11 +923,41 @@
         effectTag: '解锁洋流导流渠（藻贝产出 +35% · 抗贫营养）',
         goalHint: '研究「洋流导流渠」大幅提高藻贝产出'
       },
+      weaving: {
+        name: '密织海藻甲',
+        desc: '将巨藻韧丝与海兽韧筋交叉密织成保暖防流软甲与大网。',
+        effectTag: '解锁编藻坊 · 海藻绳网 +35% · 寒流保暖士气 +6%',
+        goalHint: '研究「密织海藻甲」建造编藻坊扩充工匠'
+      },
+      longhouse_tech: {
+        name: '多室珊瑚大穴',
+        desc: '以拱形玄武岩梁支撑多层珊瑚洞室，容纳成倍族人安居深海。',
+        effectTag: '解锁二阶居所「多室珊瑚大穴」（每座 +5 人口）',
+        goalHint: '研究「多室珊瑚大穴」大幅扩充部落人口'
+      },
       pottery: {
         name: '热泉胶结石砖',
         desc: '利用海底热泉沉淀的矿质与火山灰胶结硬化成耐压石砖与储罐，全库容 +30%。',
         effectTag: '解锁火山岩砖 · 全基础资源上限 +30%',
         goalHint: '研究「热泉胶结石砖」解锁火山岩砖并扩容'
+      },
+      reinforced_storage: {
+        name: '承压大储洞',
+        desc: '用火山岩砖砌衬拱壁、加固储洞与冷流窖，深海库容瞬间倍增。',
+        effectTag: '礁岩储藏洞与冷流储鲜窖的库容加成提升至 1.75 倍',
+        goalHint: '研究「承压大储洞」为后期巨碑工程备足库容'
+      },
+      barter_post: {
+        name: '礁湾易货礁',
+        desc: '在暖流交汇处设立定期易货礁台，拿富余海产矿石调剂紧缺物资。',
+        effectTag: '解锁礁湾易货礁与「礁湾易货」资源调剂',
+        goalHint: '研究「礁湾易货礁」互通余缺'
+      },
+      calendar_art: {
+        name: '潮汐星图',
+        desc: '在平整玄武壁面雕凿月相潮汐与洋流周期星图，让族群记事更深远。',
+        effectTag: '潮汐记事上限 +45% · 观潮长老产出 +30%',
+        goalHint: '研究「潮汐星图」大幅提升记事上限与效率'
       },
       totem_rite: {
         name: '潮汐碑铭',
@@ -624,17 +965,72 @@
         effectTag: '解锁潮汐石碑与主动「丰潮庆典」鼓舞',
         goalHint: '研究「潮汐碑铭」竖立潮汐石碑提振士气'
       },
+      heavy_plow: {
+        name: '深泥培藻',
+        desc: '用重型玄武耙深翻富矿海底淤泥，让潮汐藻贝田产量再度飞跃。',
+        effectTag: '藻贝田产出 +35% · 手动采收藻贝 +40%',
+        goalHint: '研究「深泥培藻」确保大海底部落口粮充沛'
+      },
+      // Act 4 (10)
       prospecting: {
         name: '热泉探矿',
         desc: '顺着海底热泉裂隙寻觅富铜硫化物矿脉，开启铜矿开采。',
         effectTag: '解锁「热泉铜矿」与热泉铜矿口 · 礁石工兼采铜',
         goalHint: '研究「热泉探矿」开采热泉铜矿'
       },
+      deep_quarry: {
+        name: '玄武深采',
+        desc: '沿火山岩壁开凿阶梯作业台与导槽，深采富矿岩层、大幅提高礁铜收益。',
+        effectTag: '礁石工兼采铜 +60% · 矿崖排险与敲礁 +35%',
+        goalHint: '研究「玄武深采」提升采铜与采礁收益'
+      },
+      timber_bracing: {
+        name: '拱石承压',
+        desc: '用互锁玄武拱石加固深层矿口与大跨储洞，铜矿稳产且全洞扩容。',
+        effectTag: '热泉铜矿口产出 +45% · 全基础资源上限 +20%',
+        goalHint: '研究「拱石承压」拉高铜矿产出与全库容'
+      },
+      charcoal_fuel: {
+        name: '深泉引流',
+        desc: '以密闭岩管将深海超高温热泉汇聚导流，提供稳定持续的冶炼热源。',
+        effectTag: '火山岩砖打造与热泉铜矿产出 +25%',
+        goalHint: '研究「深泉引流」为高温熔铸汇聚热源'
+      },
+      megalith_plan: {
+        name: '潮汐巨碑筹建',
+        desc: '动员全族测绘深海潮轴、平整巨基，启动跨越数代人的四阶「潮汐玄武巨碑」大工程！',
+        effectTag: '开启四阶奇观「潮汐玄武巨碑」分段施工',
+        goalHint: '研究「潮汐巨碑筹建」启动四阶深海巨碑工程'
+      },
+      bellows_draft: {
+        name: '虹吸增压流',
+        desc: '用海兽韧囊与窄口岩管构成虹吸增压水流，把过热泉流精准压入熔铸腔。',
+        effectTag: '全部手工打造速度 +25% · 热泉炼铜必备前置',
+        goalHint: '研究「虹吸增压流」攻克深海增压提温难题'
+      },
+      stone_masonry: {
+        name: '礁石精砌',
+        desc: '以互锁榫槽与热泉矿物灰浆精砌巨型玄武构件，显著节省巨碑与营建耗材。',
+        effectTag: '巨碑各阶造价 -15% · 全建筑涨价更平缓',
+        goalHint: '研究「礁石精砌」降低巨碑与建筑成本'
+      },
+      copper_tools: {
+        name: '锻压海铜具',
+        desc: '将热泉富铜块反复冷热锻压成型，制出耐海水腐蚀的锋利铜刃。',
+        effectTag: '全手工成品 +40% · 贝/藻/礁石产出 +25%',
+        goalHint: '研究「锻压海铜具」让深海生产力跃升'
+      },
       bronze_smelt: {
         name: '热泉裂隙炼铜',
-        desc: '利用超高温海底热泉裂隙，在封闭玄武岩熔铸室里提纯铜矿并锻压出首批铜器！',
-        effectTag: '解锁热泉熔铸室 · 开启第 1 时代收官仪式',
-        goalHint: '研究「热泉裂隙炼铜」并建造热泉熔铸室迈向青铜时代！'
+        desc: '扣在超高温海底热泉裂隙上的封闭玄武岩熔铸室，可稳定提纯赤铜锭！',
+        effectTag: '解锁热泉熔铸室（岩砖/铜产 +25%）',
+        goalHint: '研究「热泉裂隙炼铜」并建造热泉熔铸室'
+      },
+      dawn_of_bronze: {
+        name: '裂隙青铜曙光',
+        desc: '在璀璨落成的潮汐玄武巨碑见证下，将伴生锡矿融入赤铜铸出首批深海青铜器——石器时代圆满落幕！',
+        effectTag: '完成第 1 时代收官仪式 · 导出青铜传承档案',
+        goalHint: '建好热泉熔铸室并完工 4/4 巨碑后，研究「裂隙青铜曙光」迈向青铜时代！'
       }
     } : {
       farming: isFungi
@@ -657,6 +1053,10 @@
       idleAutoHunt: spId === 'lupine',
       mapOverviewKey: isAquatic ? 'map_stone_overview_ocean' : 'map_stone_overview_land',
       fallbackOverviewKey: isAquatic ? 'map_ocean_den' : (isFungi ? 'map_fungal_underworld' : 'map_ceno_grassland'),
+      wonderName: isAquatic ? WONDER_INFO.oceanName : WONDER_INFO.landName,
+      wonderSubtitle: isAquatic ? WONDER_INFO.oceanSubtitle : WONDER_INFO.landSubtitle,
+      barterTitle: isAquatic ? '礁湾易货 · 资源调剂' : '易物市集 · 资源调剂',
+      barterDesc: isAquatic ? '在礁湾易货礁以富余资源调换紧缺材料' : '在易物市集以富余资源调换紧缺材料',
       resNames,
       craftNames,
       craftDescs,
@@ -680,6 +1080,17 @@
       desc: (ov && ov.desc) || tech.desc,
       effectTag: (ov && ov.effectTag) || tech.effectTag,
       goalHint: (ov && ov.goalHint) || tech.goalHint
+    };
+  }
+
+  function getWonderStageDisplay(stageObj, profile) {
+    if (!stageObj) return { stage: 0, name: '', desc: '', rewardTag: '' };
+    const isAq = !!(profile && profile.isAquatic);
+    return {
+      stage: stageObj.stage,
+      name: (isAq && stageObj.oceanName) || stageObj.name,
+      desc: (isAq && stageObj.oceanDesc) || stageObj.desc,
+      rewardTag: (isAq && stageObj.oceanRewardTag) || stageObj.rewardTag
     };
   }
 
@@ -1115,7 +1526,7 @@
       mods.winterImmune = true;
       mods.quarryMult *= 1.08;
       mods.copperMult *= 1.10;
-      pushFx('史前印记', '化能合成', '冬季严寒不减产，采石 +8%、铜矿 +10%', 'pos');
+      pushFx('史前印记', '化能合成', isAq ? '深海寒流不减产，采礁 +8%、热泉铜矿 +10%' : '冬季严寒不减产，采石 +8%、铜矿 +10%', 'pos');
     }
     if (imprintIds.includes('heterotrophy')) {
       mods.huntMult *= 1.15;
@@ -1140,6 +1551,7 @@
   const BASE_RES_BY_ID = Object.fromEntries(BASE_RESOURCES.map(r => [r.id, r]));
   const CRAFT_RES_BY_ID = Object.fromEntries(CRAFT_RESOURCES.map(r => [r.id, r]));
   const ZONE_BY_ID = Object.fromEntries(ZONES.map(z => [z.id, z]));
+  const BARTER_BY_ID = Object.fromEntries(BARTER_TRADES.map(t => [t.id, t]));
 
   function isZoneUnlocked(zoneId, state) {
     if (!zoneId || zoneId === 'overview') return true;
@@ -1206,8 +1618,13 @@
     JOB_BY_ID,
     BUILDINGS,
     BUILDING_BY_ID,
+    ACT_META,
     TECHS,
     TECH_BY_ID,
+    WONDER_INFO,
+    WONDER_STAGES,
+    BARTER_TRADES,
+    BARTER_BY_ID,
     DAYS_PER_SEASON,
     SECONDS_PER_DAY,
     DAY_CYCLE_SECONDS,
@@ -1217,6 +1634,7 @@
     RAID_TEMPLATES,
     getTribeProfile,
     getTechDisplay,
+    getWonderStageDisplay,
     getScoutDisplay,
     computeTraitModifiers,
     isZoneUnlocked,

@@ -278,3 +278,64 @@
       letter-spacing: -0.02em;
       user-select: none;
     }
+
+    /* ===== 石器时代四阶奇观大工程、四幕科技树与易物市集 ===== */
+    .wonder-card {
+      background: linear-gradient(135deg, #fffbeb 0%, #fef6e4 52%, #f0fdfa 100%);
+      border: 1.5px solid #d97706;
+      box-shadow: 0 2px 10px rgba(180, 83, 9, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    }
+
+    .wonder-step {
+      border-radius: 6px;
+      padding: 4px 6px;
+      border: 1px solid var(--border-sand);
+      background: rgba(255, 255, 255, 0.72);
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .wonder-step.is-done {
+      background: rgba(240, 253, 250, 0.95);
+      border-color: #0d9488;
+      color: #134e4a;
+    }
+
+    .wonder-step.is-current {
+      background: rgba(254, 243, 199, 0.92);
+      border-color: #d97706;
+      color: #78350f;
+    }
+
+    .act-header-card {
+      background: linear-gradient(90deg, rgba(235, 226, 207, 0.75) 0%, rgba(255, 253, 249, 0.85) 100%);
+      border: 1px solid var(--border-sand);
+      border-radius: 7px;
+      padding: 5px 9px;
+    }
+
+    .barter-btn {
+      position: relative;
+      background: linear-gradient(180deg, #fffefb 0%, #faf3e5 100%);
+      border: 1px solid var(--border-sand);
+      border-radius: 6px;
+      padding: 5px 8px;
+      text-align: left;
+      cursor: pointer;
+      transition: border-color 0.12s ease, background 0.12s ease, transform 0.06s ease;
+    }
+
+    .barter-btn:hover:not(:disabled) {
+      border-color: #d97706;
+      background: #fffbeb;
+    }
+
+    .barter-btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    .barter-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      background: var(--bg-card-disabled);
+    }
+
