@@ -339,3 +339,144 @@
       background: var(--bg-card-disabled);
     }
 
+    /* ===== 第 2 时代 · 青铜时代政商外交组件 ===== */
+    .bronze-civic-card {
+      background: linear-gradient(180deg, #fffefb 0%, #f9f4e8 100%);
+      border: 1px solid var(--border-sand);
+      box-shadow: 0 1px 4px rgba(40, 30, 18, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.92);
+    }
+
+    .tax-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 7px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #059669 0%, #d97706 55%, #be123c 100%);
+      outline: none;
+      cursor: pointer;
+    }
+
+    .tax-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #fffbeb;
+      border: 2px solid #065f46;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.28);
+      cursor: pointer;
+    }
+
+    .tax-slider::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #fffbeb;
+      border: 2px solid #065f46;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.28);
+      cursor: pointer;
+    }
+
+    .gov-card {
+      transition: border-color 0.14s ease, box-shadow 0.14s ease, background 0.14s ease;
+    }
+
+    .gov-card.is-active {
+      background: linear-gradient(135deg, #ecfdf5 0%, #f0fdfa 100%);
+      border-color: #059669;
+      box-shadow: 0 2px 8px rgba(5, 150, 105, 0.14);
+    }
+
+    .trade-route-badge {
+      display: inline-flex;
+      align-items: center;
+      line-height: 1.25;
+      white-space: nowrap;
+    }
+
+    .neighbor-card {
+      transition: border-color 0.14s ease, box-shadow 0.14s ease;
+      box-shadow: 0 1px 3px rgba(40, 30, 18, 0.05);
+    }
+
+    .neighbor-card:hover {
+      border-color: #0d9488;
+      box-shadow: 0 3px 10px rgba(15, 118, 110, 0.12);
+    }
+
+    /* ===== 第 3 时代 · 铁器时代双轴高炉、机械动力网格与帝国行省一统 ===== */
+    .iron-panel-card {
+      background: linear-gradient(180deg, #fffefb 0%, #f5f4f0 100%);
+      border: 1px solid #c5bfb2;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.94);
+    }
+
+    .iron-furnace-card {
+      background: linear-gradient(135deg, #fffdf9 0%, #f8f5ef 55%, #eef2f7 100%);
+      border: 1.5px solid #64748b;
+      box-shadow: 0 2px 10px rgba(30, 41, 59, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.92);
+    }
+
+    .iron-axis-box {
+      background: rgba(255, 255, 255, 0.88);
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 8px;
+    }
+
+    .iron-power-card {
+      background: linear-gradient(135deg, #f8fafc 0%, #f0f9ff 60%, #fefce8 100%);
+      border: 1.5px solid #0284c7;
+      box-shadow: 0 2px 10px rgba(2, 132, 199, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.92);
+    }
+
+    .power-module-btn {
+      position: relative;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      padding: 7px 9px;
+      text-align: left;
+      transition: border-color 0.14s ease, background 0.14s ease, box-shadow 0.14s ease;
+      cursor: pointer;
+    }
+
+    .power-module-btn.is-powered {
+      background: linear-gradient(135deg, #ecfeff 0%, #f0fdf4 100%);
+      border-color: #0d9488;
+      box-shadow: 0 2px 7px rgba(13, 148, 136, 0.14);
+    }
+
+    .power-module-btn.is-brownout {
+      background: linear-gradient(135deg, #fff7ed 0%, #fef2f2 100%);
+      border-color: #ea580c;
+    }
+
+    .power-module-btn.is-off {
+      background: #f1f5f9;
+      border-color: #cbd5e1;
+      opacity: 0.78;
+    }
+
+    .iron-unify-banner {
+      background: linear-gradient(135deg, #1e293b 0%, #334155 55%, #0f4c5c 100%);
+      border: 1.5px solid #f59e0b;
+      color: #fef3c7;
+      box-shadow: 0 3px 14px rgba(15, 23, 42, 0.22);
+    }
+
+    .iron-unify-banner.is-unified {
+      background: linear-gradient(135deg, #064e3b 0%, #0f766e 55%, #1e3a5f 100%);
+      border-color: #fbbf24;
+    }
+
+    .province-card {
+      transition: border-color 0.14s ease, box-shadow 0.14s ease;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+    }
+
+    .province-card:hover {
+      border-color: #475569;
+      box-shadow: 0 3px 10px rgba(30, 41, 59, 0.12);
+    }
