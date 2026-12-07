@@ -110,7 +110,9 @@
           id: 1,
           day: 1,
           cat: 'milestone',
-          text: `🔥 【${norm.speciesName}】抵达${norm.habitatName}，在${prof.zoneNames.hearth}扎下第一座石器营地！先拾柴采果，研究「打制木棍」。`
+          text: prof.isAquatic
+            ? `🌊 【${norm.speciesName}】抵达${norm.habitatName}，在${prof.zoneNames.hearth}扎下第一座海底营地！先${prof.manualLabels.food}、${prof.manualLabels.lumber}，研究「${DATA.getTechDisplay(DATA.TECH_BY_ID.club, prof).name}」。`
+            : `🔥 【${norm.speciesName}】抵达${norm.habitatName}，在${prof.zoneNames.hearth}扎下第一座石器营地！先${prof.manualLabels.food}、${prof.manualLabels.lumber}，研究「${DATA.getTechDisplay(DATA.TECH_BY_ID.club, prof).name}」。`
         }
       ],
       nextLogId: 2,
@@ -202,18 +204,39 @@
     return (p.buildingNames && p.buildingNames[bldId]) || (DATA.BUILDING_BY_ID[bldId] && DATA.BUILDING_BY_ID[bldId].defaultName) || bldId;
   }
 
+  function getBldDesc(bldId) {
+    const p = getProfile();
+    return (p.buildingDescs && p.buildingDescs[bldId]) || (DATA.BUILDING_BY_ID[bldId] && DATA.BUILDING_BY_ID[bldId].desc) || '';
+  }
+
+  function getBldShortFx(bldId) {
+    const p = getProfile();
+    if (bldId === 'farm' && p.useCompost) return '自动堆肥产粮（无需农民）';
+    if (bldId === 'farm' && p.useSmokehouse) return '肉食防腐 · 强化渔猎产出';
+    return (p.buildingShortFx && p.buildingShortFx[bldId]) || (DATA.BUILDING_BY_ID[bldId] && DATA.BUILDING_BY_ID[bldId].effectShort) || '';
+  }
+
   function getJobName(jobId) {
     const p = getProfile();
     return (p.jobNames && p.jobNames[jobId]) || (DATA.JOB_BY_ID[jobId] && DATA.JOB_BY_ID[jobId].defaultName) || jobId;
   }
 
-  function getTechView(tech) {
+  function getJobDesc(jobId) {
     const p = getProfile();
-    const ov = p.techOverrides && p.techOverrides[tech.id];
-    return {
-      name: (ov && ov.name) || tech.name,
-      desc: (ov && ov.desc) || tech.desc
-    };
+    return (p.jobDescs && p.jobDescs[jobId]) || (DATA.JOB_BY_ID[jobId] && DATA.JOB_BY_ID[jobId].desc) || '';
+  }
+
+  function getCraftDesc(craftId) {
+    const p = getProfile();
+    return (p.craftDescs && p.craftDescs[craftId]) || (DATA.CRAFT_RES_BY_ID[craftId] && DATA.CRAFT_RES_BY_ID[craftId].desc) || '';
+  }
+
+  function getTechView(tech) {
+    return DATA.getTechDisplay(tech, getProfile());
+  }
+
+  function getScoutView(mission) {
+    return DATA.getScoutDisplay(mission, getProfile());
   }
 
   function isBaseResUnlocked(resId) {
@@ -338,11 +361,11 @@
     }
     if (state.fireStokeTimer > 0) {
       total += 6;
-      parts.push('火塘旺盛 +6%');
+      parts.push(`${prof.isAquatic ? '热泉涌暖' : '火塘旺盛'} +6%`);
     }
     if (state.douseBonusTimer > 0) {
       total += 4;
-      parts.push('扑灭林火 +4%');
+      parts.push(`${prof.isAquatic ? '疏通海流' : '扑灭林火'} +4%`);
     }
     if ((b.totem || 0) > 0) {
       const tb = b.totem * 10;
@@ -351,7 +374,7 @@
     }
     if (state.festivalTimer > 0) {
       total += 18;
-      parts.push('丰收祭典 +18%');
+      parts.push(`${prof.isAquatic ? '丰潮庆典' : '丰收祭典'} +18%`);
     }
 
     // 天气士气（水栖免疫降雨/暴雨士气减益）
@@ -835,14 +858,17 @@
     spendCost(cost);
     state.techs[techId] = true;
     const tv = getTechView(tech);
+    const prof = getProfile();
     AudioFX.chord();
-    addLog(`✨ 研究完成「${tv.name}」：${tech.effectTag}`, 'milestone');
+    addLog(`✨ 研究完成「${tv.name}」：${tv.effectTag}`, 'milestone');
 
     // 关键节点即时回馈
     if (techId === 'shelter' && state.buildings.housing === 0) {
       addLog(`🏠 现在建造首座「${getBldName('housing')}」，马上就能迎来第一批族人！`, 'milestone');
     } else if (techId === 'bronze_smelt') {
-      addLog(`🔥 初铜冶炼技术突破！建造首座「${getBldName('kiln')}」即可点燃青铜曙光、举行石器时代收官仪式！`, 'milestone');
+      addLog(prof.isAquatic
+        ? `✨ ${tv.name}突破完成！建造首座「${getBldName('kiln')}」即可在海底提纯赤铜、举行石器时代收官仪式！`
+        : `🔥 ${tv.name}技术突破！建造首座「${getBldName('kiln')}」即可点燃青铜曙光、举行石器时代收官仪式！`, 'milestone');
     }
 
     // 清理队列里已完成项
@@ -1008,8 +1034,9 @@
   // 6. 探路队、丰收祭典与野兽袭扰
   // =========================================================================
   function startScoutMission(missionId) {
+    const prof = getProfile();
     if (state.scout.active) {
-      showToast('已有探路小队正在野外行进');
+      showToast(prof.isAquatic ? '已有海沟探路队正在巡游' : '已有探路小队正在野外行进');
       return false;
     }
     const m = DATA.SCOUT_MISSIONS.find(x => x.id === missionId);
@@ -1018,17 +1045,18 @@
       showToast(`需至少指派 ${m.minGuards} 位${getJobName('guard')}才能出发`);
       return false;
     }
+    const sv = getScoutView(m);
     const mods = getMods();
     const dur = Math.max(8, Math.round(m.baseDuration / mods.scoutSpeedMult));
     state.scout = {
       active: true,
       missionId: m.id,
-      name: m.name,
+      name: sv.name,
       remaining: dur,
       duration: dur
     };
     AudioFX.tap(520, 0.06, 'triangle', 0.036);
-    addLog(`🧭 派出「${m.name}」小队，预计 ${dur} 秒后携物资归来。`, 'info');
+    addLog(`🧭 派出「${sv.name}」小队，预计 ${dur} 秒后携物资归来。`, 'info');
     renderJobsPanel(true);
     return true;
   }
@@ -1037,6 +1065,7 @@
     const m = DATA.SCOUT_MISSIONS.find(x => x.id === state.scout.missionId);
     state.scout = { active: false, missionId: '', name: '', remaining: 0, duration: 0 };
     if (!m) return;
+    const sv = getScoutView(m);
     const mods = getMods();
     const got = [];
     for (const [rk, range] of Object.entries(m.rewards)) {
@@ -1047,28 +1076,30 @@
       got.push(`${getResName(rk)} +${amt}`);
     }
     AudioFX.chord();
-    addLog(`🎒 探路小队完成「${m.name}」满载而归：${got.join('、')}！`, 'milestone');
+    addLog(`🎒 探路小队完成「${sv.name}」满载而归：${got.join('、')}！`, 'milestone');
     SCENE.spawnInteractiveHint('river', `探路归来! ${got[0] || ''}`, '#a7f3d0');
     renderJobsPanel(true);
   }
 
   function triggerFestival() {
     if (!state.techs.totem_rite) return false;
+    const prof = getProfile();
+    const festName = prof.isAquatic ? '丰潮庆典' : '丰收祭典';
     if (state.festivalCooldown > 0) {
-      showToast(`祭典冷却中，还需 ${Math.ceil(state.festivalCooldown)} 秒`);
+      showToast(`${festName}冷却中，还需 ${Math.ceil(state.festivalCooldown)} 秒`);
       return false;
     }
     const cost = { food: 65, furs: 18 };
     if (!canAfford(cost)) {
-      showToast(`举办祭典需要 ${getResName('food')} 65、${getResName('furs')} 18`);
+      showToast(`举办${festName}需要 ${getResName('food')} 65、${getResName('furs')} 18`);
       return false;
     }
     spendCost(cost);
     state.festivalTimer = 45;
     state.festivalCooldown = 95;
     AudioFX.chord();
-    addLog(`🎉 全族在${getBldName('totem')}举行丰收祭典！士气大涨 +18%，持续 45 秒。`, 'milestone');
-    SCENE.spawnInteractiveHint('hearth', '丰收祭典 士气+18%!', '#fde047');
+    addLog(`🎉 全族在${getBldName('totem')}举行${festName}！士气大涨 +18%，持续 45 秒。`, 'milestone');
+    SCENE.spawnInteractiveHint('hearth', `${festName} 士气+18%!`, '#fde047');
     renderJobsPanel(true);
     return true;
   }
@@ -1235,7 +1266,7 @@
         const lAmt = Math.max(1, Math.round(getManualGain('lumber') * 0.85));
         addResource('food', fAmt);
         addResource('lumber', lAmt);
-        txt = `干劲倍增! +${fAmt}食 +${lAmt}木`;
+        txt = prof.isAquatic ? `干劲倍增! +${fAmt}贝 +${lAmt}藻` : `干劲倍增! +${fAmt}食 +${lAmt}木`;
       }
       AudioFX.tap(660, 0.055, 'triangle', 0.036);
       SCENE.spawnInteractiveHint(zoneId, txt, col, hx, hy);
@@ -1244,7 +1275,9 @@
       const bonus = Math.max(1, Math.round(2 * mods.gatherClickMult));
       addResource('food', bonus);
       AudioFX.tap(520, 0.06, 'triangle', 0.038);
-      SCENE.spawnInteractiveHint('hearth', `${prof.isAquatic ? '热泉涌暖' : '火塘旺盛'} 士气+6% · +${bonus}${getResName('food')}`, '#fde047', hx, hy);
+      SCENE.spawnInteractiveHint('hearth', prof.isAquatic
+        ? `疏通热泉，暖流涌动！士气 +6% · +${bonus}${getResName('food')}`
+        : `火塘旺盛 士气+6% · +${bonus}${getResName('food')}`, '#fde047', hx, hy);
     } else if (actionId === 'craft_bench') {
       const targetCraft = (state.crafterFocus !== 'auto' && isCraftUnlocked(state.crafterFocus))
         ? state.crafterFocus
@@ -1262,7 +1295,7 @@
         txt += ` +${st} ${getResName('stone')}`;
       }
       AudioFX.tap(430, 0.055, 'triangle', 0.035);
-      SCENE.spawnInteractiveHint('hearth', txt, '#fed7aa', hx, hy);
+      SCENE.spawnInteractiveHint('hearth', txt, prof.isAquatic ? '#99f6e4' : '#fed7aa', hx, hy);
     } else if (actionId === 'elder_stone') {
       if (isBaseResUnlocked('knowledge')) {
         const kn = Math.max(1, Math.round(2.5 * mods.knowledgeMult * mods.gatherClickMult));
@@ -1277,35 +1310,39 @@
       const amt = Math.max(2, Math.round(getManualGain('food') * ripeMult));
       addResource('food', amt);
       AudioFX.tap(p.ripe ? 610 : 510, 0.055, 'triangle', 0.036);
-      SCENE.spawnInteractiveHint('farm', `${p.ripe ? '丰收抢割! ' : ''}+${amt} ${getResName('food')}`, p.ripe ? '#fde047' : '#bbf7d0', hx, hy);
+      SCENE.spawnInteractiveHint('farm', `${p.ripe ? (prof.isAquatic ? '藻贝丰收! ' : '丰收抢割! ') : ''}+${amt} ${getResName('food')}`, p.ripe ? '#fde047' : '#bbf7d0', hx, hy);
     } else if (actionId === 'tend_canal') {
       state.canalBoostTimer = 20;
       const amt = Math.max(2, Math.round(getManualGain('food') * 1.1));
       addResource('food', amt);
       AudioFX.tap(560, 0.06, 'sine', 0.036);
-      SCENE.spawnInteractiveHint('farm', `引水润田 +25% (20s) · +${amt}${getResName('food')}`, '#bae6fd', hx, hy);
+      SCENE.spawnInteractiveHint('farm', prof.isAquatic
+        ? `导流引潮 +25% (20s) · +${amt}${getResName('food')}`
+        : `引水润田 +25% (20s) · +${amt}${getResName('food')}`, '#bae6fd', hx, hy);
     } else if (actionId === 'clear_pest') {
       const amt = Math.max(3, Math.round(getManualGain('food') * 1.55));
       addResource('food', amt);
       AudioFX.tap(620, 0.06, 'triangle', 0.038);
-      SCENE.spawnInteractiveHint('farm', `除害保收! +${amt} ${getResName('food')}`, '#86efac', hx, hy);
+      SCENE.spawnInteractiveHint('farm', `${prof.isAquatic ? '清理海胆保藻' : '除害保收'}! +${amt} ${getResName('food')}`, '#86efac', hx, hy);
     } else if (actionId === 'check_granary') {
       state.granaryAirTimer = 30;
       const saved = Math.max(2, Math.round(getManualGain('food') * 1.15));
       addResource('food', saved);
       AudioFX.tap(500, 0.055, 'triangle', 0.035);
-      SCENE.spawnInteractiveHint('farm', `通风护粮 腐败减半(30s) · +${saved}${getResName('food')}`, '#fef08a', hx, hy);
+      SCENE.spawnInteractiveHint('farm', prof.isAquatic
+        ? `冷窖保鲜 腐败减半(30s) · +${saved}${getResName('food')}`
+        : `通风护粮 腐败减半(30s) · +${saved}${getResName('food')}`, '#fef08a', hx, hy);
     } else if (actionId === 'chop_timber') {
       const amt = getManualGain('lumber');
       addResource('lumber', amt);
       AudioFX.tap(390, 0.05, 'triangle', 0.036);
-      SCENE.spawnInteractiveHint('forest', `+${amt} ${getResName('lumber')}`, '#fde68a', hx, hy);
+      SCENE.spawnInteractiveHint('forest', `+${amt} ${getResName('lumber')}`, prof.isAquatic ? '#99f6e4' : '#fde68a', hx, hy);
     } else if (actionId === 'forage_berry') {
       const fAmt = Math.max(2, Math.round(getManualGain('food') * 1.35));
       const lAmt = Math.max(1, Math.round(getManualGain('lumber') * 0.75));
       addResource('food', fAmt);
       addResource('lumber', lAmt);
-      let txt = `林间丰获! +${fAmt}${getResName('food')} +${lAmt}${getResName('lumber')}`;
+      let txt = `${prof.isAquatic ? '礁林丰获' : '林间丰获'}! +${fAmt}${getResName('food')} +${lAmt}${getResName('lumber')}`;
       if (isBaseResUnlocked('furs')) {
         const fu = Math.max(1, Math.round(1.2 * mods.fursMult));
         addResource('furs', fu);
@@ -1347,7 +1384,7 @@
       const amt = Math.max(4, Math.round(getManualGain(target) * 1.9));
       addResource(target, amt);
       AudioFX.tap(290, 0.065, 'triangle', 0.04);
-      SCENE.spawnInteractiveHint('quarry', `排险采石! +${amt} ${getResName(target)}`, '#fef08a', hx, hy);
+      SCENE.spawnInteractiveHint('quarry', `${prof.isAquatic ? '排险清礁' : '排险采石'}! +${amt} ${getResName(target)}`, '#fef08a', hx, hy);
     } else if (actionId === 'hunt_fish') {
       if (state.techs.club) {
         const hg = getManualGain('hunt');
@@ -1366,7 +1403,7 @@
       const hg = getManualGain('hunt');
       const fAmt = Math.max(4, Math.round(hg.food * 1.65));
       addResource('food', fAmt);
-      let txt = `伏猎得手! +${fAmt}${getResName('food')}`;
+      let txt = `${prof.isAquatic ? '礁滩伏猎得手' : '伏猎得手'}! +${fAmt}${getResName('food')}`;
       if (isBaseResUnlocked('furs')) {
         const fu = Math.max(2, Math.round((hg.furs || 2) * 1.65));
         addResource('furs', fu);
@@ -1378,10 +1415,10 @@
       if (state.scout.active) {
         state.scout.remaining = Math.max(0.5, state.scout.remaining - 3);
         AudioFX.tap(620, 0.055, 'triangle', 0.036);
-        SCENE.spawnInteractiveHint('river', '快马催程! 探路耗时 -3秒', '#5eead4', hx, hy);
+        SCENE.spawnInteractiveHint('river', prof.isAquatic ? '顺流催程! 探路耗时 -3秒' : '快马催程! 探路耗时 -3秒', '#5eead4', hx, hy);
       } else if (state.techs.watchtower_tech && (state.jobs.guard || 0) >= 1) {
         if (startScoutMission('forage')) {
-          SCENE.spawnInteractiveHint('river', '派出近郊寻食探路队!', '#99f6e4', hx, hy);
+          SCENE.spawnInteractiveHint('river', prof.isAquatic ? '派出浅礁寻贝探路队!' : '派出近郊寻食探路队!', '#99f6e4', hx, hy);
         }
       } else {
         const fAmt = Math.max(2, Math.round(getManualGain('food') * 0.9));
@@ -1389,7 +1426,7 @@
         addResource('food', fAmt);
         addResource('lumber', lAmt);
         AudioFX.tap(510, 0.05, 'triangle', 0.034);
-        SCENE.spawnInteractiveHint('river', `沿途搜寻 +${fAmt}食 +${lAmt}木`, '#fef3c7', hx, hy);
+        SCENE.spawnInteractiveHint('river', prof.isAquatic ? `海沟搜寻 +${fAmt}贝 +${lAmt}藻` : `沿途搜寻 +${fAmt}食 +${lAmt}木`, '#fef3c7', hx, hy);
       }
     } else if (actionId === 'patrol_watch') {
       if (state.raid.phase !== 'none') {
@@ -1436,8 +1473,11 @@
   function completeEra1() {
     state.era1Completed = true;
     state.era1Result = buildEra1Result();
+    const prof = getProfile();
     AudioFX.chord();
-    addLog(`🏆 【${state.origin.speciesName}】在${getBldName('kiln')}炼出首批赤铜！石器时代圆满收官，青铜时代的大门已敞开！`, 'milestone');
+    addLog(prof.isAquatic
+      ? `🏆 【${state.origin.speciesName}】在${getBldName('kiln')}借海底热泉完成熔铸、提纯出首批赤铜！石器时代圆满收官，青铜时代的大门已敞开！`
+      : `🏆 【${state.origin.speciesName}】在${getBldName('kiln')}炼出首批赤铜！石器时代圆满收官，青铜时代的大门已敞开！`, 'milestone');
     try {
       localStorage.setItem(ERA1_HANDOFF_KEY, JSON.stringify(state.era1Result));
     } catch (_) {}
@@ -1459,10 +1499,11 @@
       `第 1 时代圆满达成 · ${res.speciesName} · ${res.habitatName}`;
     document.getElementById('ceremonyTitle').textContent =
       prof.isAquatic
-        ? `【${res.speciesName}】在热泉冶炉点亮海底青铜曙光！`
+        ? `【${res.speciesName}】在热泉熔铸室点亮海底青铜曙光！`
         : `【${res.speciesName}】告别蒙昧石器，步入青铜黎明！`;
-    document.getElementById('ceremonyDesc').textContent =
-      `历经 ${res.daysSurvived} 天四季更迭，部落发展至 ${res.peakPop} 位族人，掌握 ${res.techCount} 项石器突破并建成「${getBldName('kiln')}」。复制下方档案码即可衔接未来的青铜时代。`;
+    document.getElementById('ceremonyDesc').textContent = prof.isAquatic
+      ? `历经 ${res.daysSurvived} 天潮汐与四季更迭，海底部落发展至 ${res.peakPop} 位族人，掌握 ${res.techCount} 项深海石器突破并建成「${getBldName('kiln')}」，借海底热泉裂隙锻压出首批赤铜。复制下方档案码即可衔接未来的青铜时代。`
+      : `历经 ${res.daysSurvived} 天四季更迭，部落发展至 ${res.peakPop} 位族人，掌握 ${res.techCount} 项石器突破并建成「${getBldName('kiln')}」。复制下方档案码即可衔接未来的青铜时代。`;
 
     document.getElementById('ceremonyStats').innerHTML = `
       <div><div class="text-stone-500">历时天数</div><div class="mono font-bold text-teal-800 mt-0.5">第 ${res.daysSurvived} 天</div></div>
@@ -1687,10 +1728,11 @@
   // 11. 持久 DOM 渲染（结构签名保护，零按钮失灵！）
   // =========================================================================
   function getSettlementTier() {
-    if (state.era1Completed || state.techs.bronze_smelt || state.pop >= 16) return '青铜前夜城镇';
-    if (state.pop >= 10 || state.techs.workshop_tech) return '石器村落';
-    if (state.pop >= 4 || state.techs.farming) return '氏族聚落';
-    return '原始营地';
+    const isAq = getProfile().isAquatic;
+    if (state.era1Completed || state.techs.bronze_smelt || state.pop >= 16) return isAq ? '青铜前夜礁城' : '青铜前夜城镇';
+    if (state.pop >= 10 || state.techs.workshop_tech) return isAq ? '海底石器村落' : '石器村落';
+    if (state.pop >= 4 || state.techs.farming) return isAq ? '礁穴氏族聚落' : '氏族聚落';
+    return isAq ? '海底原始营地' : '原始营地';
   }
 
   function computeEraProgressPct() {
@@ -1710,7 +1752,7 @@
     const nextTech = DATA.TECHS.find(t => isTechAvailable(t));
     if (nextTech) {
       const tv = getTechView(nextTech);
-      return `下一步：研究「${tv.name}」— ${nextTech.effectTag}`;
+      return `下一步：研究「${tv.name}」— ${tv.effectTag}`;
     }
     return '继续积累资源、壮大部落人口与分工';
   }
@@ -1779,7 +1821,7 @@
           const rate = lastRates ? (lastRates.net[r.id] || 0) : 0;
           let extra = `当前库存 ${fmt(state.resources[r.id])} / 上限 ${fmt(cap)}`;
           if (r.id === 'food' && lastRates) {
-            extra = `产出 +${fmt(lastRates.prod.food)}/s · 吃粮 -${fmt(lastRates.foodConsume)}/s · 腐败 -${fmt(lastRates.foodSpoil)}/s`;
+            extra = `产出 +${fmt(lastRates.prod.food)}/s · 口粮 -${fmt(lastRates.foodConsume)}/s · 腐败 -${fmt(lastRates.foodSpoil)}/s`;
           }
           return {
             title: getResName(r.id),
@@ -1848,7 +1890,7 @@
         bindHover(row, 'craft:' + c.id, () => ({
           title: getResName(c.id),
           tag: '手工成品（无上限）',
-          desc: c.desc,
+          desc: getCraftDesc(c.id),
           meta: '配方：' + Object.entries(c.recipe).map(([rk, rv]) => `${getResName(rk)} ${rv}`).join(' + ')
         }));
         wrap.appendChild(row);
@@ -1888,6 +1930,14 @@
     const bGrid = document.getElementById('gridBuildings');
     if (!qtGrid || !bGrid) return;
 
+    const prof = getProfile();
+    const qtHintEl = document.getElementById('quickTechHint');
+    if (qtHintEl) {
+      qtHintEl.textContent = prof.isAquatic
+        ? '优先解锁礁穴、藻贝养殖、礁石工坊与热泉炼铜'
+        : '优先解锁住所、农耕、工坊与初铜冶炼';
+    }
+
     // 1. 可研究科技
     const availTechs = DATA.TECHS.filter(t => isTechAvailable(t));
     qtSec.classList.toggle('hidden', availTechs.length === 0);
@@ -1905,7 +1955,7 @@
               <span class="text-xs font-bold text-amber-950">${tv.name}</span>
               <span class="text-[9.5px] px-1.5 py-0.2 rounded bg-amber-100 border border-amber-300 text-amber-900 font-semibold shrink-0">突破</span>
             </div>
-            <div class="text-[10.5px] text-stone-600 mt-0.5 leading-snug">${t.effectTag}</div>
+            <div class="text-[10.5px] text-stone-600 mt-0.5 leading-snug">${tv.effectTag}</div>
           </div>
           <div class="text-[10px] mono mt-1.5 pt-1 border-t border-stone-200/80 leading-tight" data-cost></div>
           <div class="evolve-btn-fill" data-fill style="width:0%"></div>
@@ -1948,21 +1998,21 @@
     }
 
     // 2. 已解锁建筑
-    const prof = getProfile();
     const unlockedBlds = DATA.BUILDINGS.filter(b => state.techs[b.unlockTech]);
     const bSig = originSig(state.origin) + '|' + unlockedBlds.map(b => b.id).join(',');
     if (bSig !== sig.buildings) {
       sig.buildings = bSig;
       bGrid.innerHTML = '';
       if (!unlockedBlds.length) {
-        bGrid.innerHTML = '<div class="col-span-full rounded-lg bg-stone-200/65 border border-dashed border-stone-400 p-3 text-center text-xs text-stone-600">先研究上方「打制木棍 → 骨石工具 → 搭建住所」，即可开始建设营地建筑！</div>';
+        const t1 = getTechView(DATA.TECH_BY_ID.club).name;
+        const t2 = getTechView(DATA.TECH_BY_ID.bone_tools).name;
+        const t3 = getTechView(DATA.TECH_BY_ID.shelter).name;
+        bGrid.innerHTML = `<div class="col-span-full rounded-lg bg-stone-200/65 border border-dashed border-stone-400 p-3 text-center text-xs text-stone-600">先研究上方「${t1} → ${t2} → ${t3}」，即可开始建设营地建筑！</div>`;
       } else {
         for (const b of unlockedBlds) {
           const btn = document.createElement('button');
           btn.className = 'evolve-btn p-2 text-left flex flex-col justify-between min-h-[78px]';
-          let shortFx = b.effectShort;
-          if (b.id === 'farm' && prof.useCompost) shortFx = '自动堆肥产粮（无需农民）';
-          else if (b.id === 'farm' && prof.useSmokehouse) shortFx = '肉食防腐 · 强化渔猎产出';
+          const shortFx = getBldShortFx(b.id);
           btn.innerHTML = `
             <div>
               <div class="flex items-center justify-between gap-1">
@@ -1986,7 +2036,7 @@
             return {
               title: `${getBldName(b.id)} (现有 ${state.buildings[b.id] || 0})`,
               tag: prof.zoneNames[b.zone] || '营地建筑',
-              desc: b.desc,
+              desc: getBldDesc(b.id),
               meta: `建 ${bundle.count} 座：${getCostEtaText(bundle.cost)}`
             };
           });
@@ -2035,10 +2085,17 @@
     const summary = document.getElementById('jobsHeaderSummary');
     if (!list) return;
 
+    const prof = getProfile();
     const popCap = getPopCap();
     if (summary) summary.textContent = `总人口 ${state.pop} / ${popCap}`;
     const hasShelter = !!state.techs.shelter && popCap > 0;
-    if (locked) locked.classList.toggle('hidden', hasShelter);
+    if (locked) {
+      locked.classList.toggle('hidden', hasShelter);
+      if (!hasShelter) {
+        const shTech = getTechView(DATA.TECH_BY_ID.shelter).name;
+        locked.innerHTML = `先研究 <strong>${shTech}</strong> 并建造首座${getBldName('housing')}，即可迎来首批族人并分配岗位。`;
+      }
+    }
 
     const visibleJobs = hasShelter ? DATA.JOBS.filter(j => isJobVisible(j.id)) : [];
     const curSig = originSig(state.origin) + '|' + state.defaultJob + '|' + visibleJobs.map(j => j.id).join(',');
@@ -2047,6 +2104,7 @@
       list.innerHTML = '';
       for (const j of visibleJobs) {
         const isDef = state.defaultJob === j.id;
+        const jDesc = getJobDesc(j.id);
         const card = document.createElement('div');
         card.className = `rounded-lg bg-white border ${isDef ? 'border-teal-600 ring-1 ring-teal-200' : 'border-stone-300'} px-2.5 py-2 flex items-center justify-between gap-2 shadow-2xs`;
         card.innerHTML = `
@@ -2055,7 +2113,7 @@
               <span>${getJobName(j.id)}</span>
               ${isDef ? '<span class="text-[10px] px-1 py-0.2 rounded bg-teal-700 text-amber-50 font-semibold">★默认</span>' : (j.uncapped ? '<span class="text-[9.5px] text-stone-400 font-normal">设为默认</span>' : '')}
             </button>
-            <div class="text-[10.5px] text-stone-500 truncate mt-0.5">${j.desc}</div>
+            <div class="text-[10.5px] text-stone-500 truncate mt-0.5">${jDesc}</div>
           </div>
           <div class="flex items-center gap-1 shrink-0">
             <button data-dec class="w-6 h-6 rounded bg-stone-100 hover:bg-stone-200 border border-stone-300 text-stone-800 font-bold text-xs">-</button>
@@ -2074,7 +2132,7 @@
           return {
             title: getJobName(j.id),
             tag: j.uncapped ? '不封顶岗位' : `岗位上限 ${cap}`,
-            desc: j.desc,
+            desc: jDesc,
             meta: j.uncapped ? '点击标题可设为新族人默认岗位' : `由「${getBldName(j.capBuilding)}」提供岗位名额`
           };
         });
@@ -2104,7 +2162,7 @@
         for (const c of DATA.CRAFT_RESOURCES) {
           if (isCraftUnlocked(c.id)) opts.push({ id: c.id, label: getResName(c.id) });
         }
-        const cfSig = state.crafterFocus + '|' + opts.map(o => o.id).join(',');
+        const cfSig = originSig(state.origin) + '|' + state.crafterFocus + '|' + opts.map(o => o.id).join(',');
         if (cfSig !== sig.crafterFocus) {
           sig.crafterFocus = cfSig;
           cfBtns.innerHTML = '';
@@ -2123,14 +2181,18 @@
       }
     }
 
-    // 探路队与丰收祭典
+    // 探路队与庆典/祭典
     const scPanel = document.getElementById('scoutAndRitePanel');
+    const scTitle = document.getElementById('scoutAndRiteTitle');
     const scList = document.getElementById('scoutList');
     const scBadge = document.getElementById('scoutActiveBadge');
     const festBtn = document.getElementById('btnFestival');
     if (scPanel && scList) {
       const showSc = !!state.techs.watchtower_tech || !!state.techs.totem_rite;
       scPanel.classList.toggle('hidden', !showSc);
+      if (scTitle) {
+        scTitle.textContent = prof.isAquatic ? '海沟探路队与丰潮庆典' : '探路队与部落祭典';
+      }
       if (showSc) {
         if (scBadge) {
           scBadge.classList.toggle('hidden', !state.scout.active);
@@ -2139,11 +2201,13 @@
           }
         }
         if (festBtn) {
+          const festName = prof.isAquatic ? '丰潮庆典' : '丰收祭典';
+          const costTag = prof.isAquatic ? '65贝/18皮' : '65食/18皮';
           festBtn.classList.toggle('hidden', !state.techs.totem_rite);
           festBtn.disabled = state.festivalCooldown > 0 || !canAfford({ food: 65, furs: 18 });
           festBtn.textContent = state.festivalTimer > 0
-            ? `🎉 祭典进行中 (${Math.ceil(state.festivalTimer)}s)`
-            : (state.festivalCooldown > 0 ? `祭典冷却 (${Math.ceil(state.festivalCooldown)}s)` : '🎉 丰收祭典 (65食/18皮)');
+            ? `🎉 ${festName}进行中 (${Math.ceil(state.festivalTimer)}s)`
+            : (state.festivalCooldown > 0 ? `${festName}冷却 (${Math.ceil(state.festivalCooldown)}s)` : `🎉 ${festName} (${costTag})`);
         }
 
         const scSig = originSig(state.origin) + '|' + (state.techs.watchtower_tech ? '1' : '0') + '|' + (state.scout.active ? '1' : '0') + '|' + (state.jobs.guard || 0);
@@ -2153,6 +2217,7 @@
           if (state.techs.watchtower_tech) {
             const mods = getMods();
             for (const m of DATA.SCOUT_MISSIONS) {
+              const sv = getScoutView(m);
               const dur = Math.max(8, Math.round(m.baseDuration / mods.scoutSpeedMult));
               const canSend = !state.scout.active && (state.jobs.guard || 0) >= m.minGuards;
               const btn = document.createElement('button');
@@ -2160,10 +2225,10 @@
               btn.disabled = !canSend;
               btn.innerHTML = `
                 <div class="flex items-center justify-between gap-1">
-                  <span class="text-xs font-bold text-stone-900">${m.name}</span>
+                  <span class="text-xs font-bold text-stone-900">${sv.name}</span>
                   <span class="mono text-[10px] text-teal-800">${dur}秒</span>
                 </div>
-                <div class="text-[10px] text-stone-600 mt-0.5 leading-snug">${m.desc}</div>
+                <div class="text-[10px] text-stone-600 mt-0.5 leading-snug">${sv.desc}</div>
                 <div class="text-[10px] mono text-amber-800 mt-1">需 ${m.minGuards} 名${getJobName('guard')}</div>
               `;
               btn.addEventListener('click', () => startScoutMission(m.id));
@@ -2185,7 +2250,12 @@
     if (curSig === sig.techTree) return;
     sig.techTree = curSig;
 
-    const tierMeta = [
+    const prof = getProfile();
+    const tierMeta = prof.isAquatic ? [
+      { tier: 1, title: '一阶 · 礁穴营地（贝刃引热、营建礁穴）' },
+      { tier: 2, title: '二阶 · 海底聚落（藻贝养殖、礁坊哨阵）' },
+      { tier: 3, title: '三阶 · 深海青铜前夜（导流胶砖、热泉炼铜）' }
+    ] : [
       { tier: 1, title: '一阶 · 原始营地（打石生火、搭建住所）' },
       { tier: 2, title: '二阶 · 农耕定居（耕作采伐、工坊哨戒）' },
       { tier: 3, title: '三阶 · 青铜前夜（灌溉烧砖、探矿炼铜）' }
@@ -2217,7 +2287,7 @@
               ${done ? '已掌握' : (avail ? '可研究' : '待前置')}
             </span>
           </div>
-          <div class="text-[10.5px] ${done ? 'text-teal-900/80' : 'text-stone-600'} mt-0.5 leading-snug">${t.effectTag}</div>
+          <div class="text-[10.5px] ${done ? 'text-teal-900/80' : 'text-stone-600'} mt-0.5 leading-snug">${tv.effectTag}</div>
           ${done ? '' : `<div class="text-[10px] mono mt-1 pt-1 border-t border-stone-200/70">${formatCostInline(cost)}</div>`}
         `;
         if (avail) {
@@ -2227,7 +2297,7 @@
           title: tv.name,
           tag: done ? '已完成' : (avail ? '可研究' : '前置未解锁'),
           desc: tv.desc,
-          meta: done ? t.effectTag : getCostEtaText(cost)
+          meta: done ? tv.effectTag : getCostEtaText(cost)
         }));
         grid.appendChild(card);
       }
@@ -2396,7 +2466,11 @@
       const zName = prof.zoneNames[active] || active;
       if (badge) badge.textContent = `子场景：${zName}`;
       if (exitBtn) exitBtn.classList.remove('hidden');
-      if (quickStatus) quickStatus.textContent = '点击地标、作物或干活族人鼓舞收获 · 滚轮缩小 / Esc 返回总览';
+      if (quickStatus) {
+        quickStatus.textContent = prof.isAquatic
+          ? '点击地标、藻田或干活族人鼓舞收获 · 滚轮缩小 / Esc 返回总览'
+          : '点击地标、作物或干活族人鼓舞收获 · 滚轮缩小 / Esc 返回总览';
+      }
     }
   }
 
@@ -2421,7 +2495,7 @@
       const dn = night ? '🌙 夜' : '☀ 昼';
       cwEl.textContent = state.techs.sundial
         ? `${dn} · ${season.icon}${season.name} 第${getDayInSeason()}天 · ${wName}`
-        : `${dn} · ${wName}（建日晷开启历法）`;
+        : `${dn} · ${wName}（${prof.isAquatic ? '立潮汐石标开启历法' : '建日晷开启历法'}）`;
     }
 
     const moraleEl = document.getElementById('moraleBadge');
@@ -2449,7 +2523,9 @@
     btnHunt.classList.toggle('hidden', !state.techs.club);
     const hg = getManualGain('hunt');
     document.getElementById('lblGatherHunt').textContent = prof.manualLabels.hunt;
-    document.getElementById('hintGatherHunt').textContent = hg.furs > 0 ? `+${hg.food}食 +${hg.furs}皮` : `+${hg.food} ${getResName('food')}`;
+    document.getElementById('hintGatherHunt').textContent = hg.furs > 0
+      ? (prof.isAquatic ? `+${hg.food}贝 +${hg.furs}皮` : `+${hg.food}食 +${hg.furs}皮`)
+      : `+${hg.food} ${getResName('food')}`;
 
     // 左侧部落概况卡片
     document.getElementById('statEraPct').textContent = `${pct}%`;
@@ -2458,9 +2534,11 @@
     document.getElementById('statPop').textContent = `${state.pop} / ${popCap}`;
     document.getElementById('popGrowthBar').style.width = `${Math.round(Math.min(1, state.popProgress) * 100)}%`;
     document.getElementById('statMorale').textContent = `${rates.morale.value}% (×${rates.morale.prodMult.toFixed(2)})`;
+    const foodLbl = document.getElementById('lblFoodState');
+    if (foodLbl) foodLbl.textContent = prof.isAquatic ? '储鲜状态' : '粮仓状态';
     document.getElementById('statFoodState').textContent = rates.starving
       ? '缺粮减产 -50%'
-      : (rates.foodSpoil > 0.05 ? `腐败 -${fmt(rates.foodSpoil)}/s` : '储粮稳固');
+      : (rates.foodSpoil > 0.05 ? `腐败 -${fmt(rates.foodSpoil)}/s` : (prof.isAquatic ? '冷窖保鲜稳固' : '储粮稳固'));
     document.getElementById('statGuardPower').textContent = String(computeGuardPower());
     document.getElementById('statSpeciesMini').textContent = `${state.origin.speciesName} · ${state.origin.habitatName}`;
 

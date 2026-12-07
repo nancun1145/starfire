@@ -159,9 +159,9 @@
       raiderPath: [[414, 228], [376, 198], [336, 168], [296, 146], [252, 128]],
       guardPatrol: [[352, 184], [312, 168], [280, 190], [334, 200]],
       hotspots: [
-        { id: 'stoke_fire',  x: 208, y: 114, r: 32, label: '添柴旺火', oceanLabel: '疏通热泉', desc: '拨旺火塘提升士气 +6%，并收集营地零散口粮' },
-        { id: 'craft_bench', x: 84,  y: 174, r: 30, label: '石砧打磨', oceanLabel: '礁石工台', desc: '亲手在石砧上敲制骨石工具或整理建材' },
-        { id: 'elder_stone', x: 336, y: 54,  r: 34, label: '观晷记事', oceanLabel: '刻礁记潮', desc: '在圣石祭台与日晷推演历法，收获知识灵感' }
+        { id: 'stoke_fire',  x: 208, y: 114, r: 32, label: '添柴旺火', oceanLabel: '疏通热泉', desc: '拨旺火塘提升士气 +6%，并收集营地零散口粮', oceanDesc: '疏通海底热泉烟囱，涌出暖流提振士气 +6%，并收集周边藻贝' },
+        { id: 'craft_bench', x: 84,  y: 174, r: 30, label: '石砧打磨', oceanLabel: '礁砧打磨', desc: '亲手在石砧上敲制骨石工具或整理建材', oceanDesc: '亲手在玄武礁砧与砗磲台上打磨骨礁工具或整理建材' },
+        { id: 'elder_stone', x: 336, y: 54,  r: 34, label: '观晷记事', oceanLabel: '观潮刻石', desc: '在圣石祭台与日晷推演历法，收获知识灵感', oceanDesc: '在潮汐石标与议事礁台记录涨落潮与海流历法，收获潮汐记事灵感' }
       ]
     },
 
@@ -169,8 +169,8 @@
       key: 'map_stone_farm',
       view: 'land',
       size: [416, 234],
-      storagePad: { id: 'check_granary', label: '粮仓地台', x: 101, y: 64, r: 28, padBounds: [69, 45, 133, 82], steps: [101, 94] },
-      sluiceGate: { id: 'tend_canal', label: '引水闸门', x: 357, y: 116, r: 28, gateBounds: [328, 94, 386, 138] },
+      storagePad: { id: 'check_granary', label: '粮仓地台', oceanLabel: '冷窖基台', x: 101, y: 64, r: 28, padBounds: [69, 45, 133, 82], steps: [101, 94] },
+      sluiceGate: { id: 'tend_canal', label: '引水闸门', oceanLabel: '导流引潮', x: 357, y: 116, r: 28, gateBounds: [328, 94, 386, 138] },
       cropPlots: [
         { id: 'plot_1', row: 0, col: 0, x: 153, y: 43,  w: 46, h: 53, cx: 176, cy: 70 },
         { id: 'plot_2', row: 0, col: 1, x: 207, y: 43,  w: 49, h: 53, cx: 232, cy: 70 },
@@ -190,9 +190,9 @@
       view: 'land',
       size: [416, 234],
       harvestTrees: [
-        { id: 'tree_ul',  label: '古橡巨木', x: 92,  y: 66, r: 34, trunkBase: [92, 96] },
-        { id: 'tree_top', label: '盘根老树', x: 218, y: 60, r: 34, trunkBase: [218, 92] },
-        { id: 'tree_ur',  label: '松柏古林', x: 344, y: 74, r: 34, trunkBase: [338, 114] }
+        { id: 'tree_ul',  label: '古橡巨木', oceanLabel: '巨藻丛', x: 92,  y: 66, r: 34, trunkBase: [92, 96] },
+        { id: 'tree_top', label: '盘根老树', oceanLabel: '珊瑚林', x: 218, y: 60, r: 34, trunkBase: [218, 92] },
+        { id: 'tree_ur',  label: '松柏古林', oceanLabel: '巨藻丛', x: 344, y: 74, r: 34, trunkBase: [338, 114] }
       ],
       timberYard: { x: 148, y: 146, r: 32, padBounds: [78, 110, 212, 178] },
       lumberSlots: [[124, 152], [156, 142], [182, 152], [152, 164]],
@@ -255,6 +255,8 @@
   let activeZone = 'overview';
   let lastState = null;
   let lastView = null;
+  let lastBgKey = '';
+  let lastBgDedicated = false;
 
   const cam = {
     u: WORLD_W * 0.5,
@@ -359,22 +361,22 @@
 
     if (zoneId === 'overview') {
       dedicatedKeys = isOcean ? ['map_stone_overview_ocean'] : ['map_stone_overview_land'];
-      fallbackKeys = isOcean ? ['map_ocean_den'] : (isFungi ? ['map_fungal_underworld', 'map_ceno_grassland'] : ['map_ceno_grassland']);
+      fallbackKeys = isOcean ? ['map_ocean_den', 'map_ord_cephalopod_reef'] : (isFungi ? ['map_fungal_underworld', 'map_ceno_grassland'] : ['map_ceno_grassland']);
     } else if (zoneId === 'hearth') {
-      dedicatedKeys = isOcean ? ['map_stone_hearth_ocean', 'map_stone_hearth'] : ['map_stone_hearth'];
-      fallbackKeys = isOcean ? ['map_stone_overview_ocean', 'map_ocean_den'] : ['map_stone_overview_land', 'map_ceno_grassland'];
+      dedicatedKeys = isOcean ? ['map_stone_hearth_ocean'] : ['map_stone_hearth'];
+      fallbackKeys = isOcean ? ['map_ocean_den', 'map_stone_overview_ocean'] : ['map_stone_overview_land', 'map_ceno_grassland'];
     } else if (zoneId === 'farm') {
       dedicatedKeys = isOcean ? ['map_stone_farm_ocean'] : ['map_stone_farm'];
-      fallbackKeys = isOcean ? ['map_sil_tidal', 'map_stone_overview_ocean'] : ['map_stone_farm', 'map_early_land'];
+      fallbackKeys = isOcean ? ['map_ceno_coast', 'map_stone_overview_ocean'] : ['map_stone_farm', 'map_early_land'];
     } else if (zoneId === 'forest') {
       dedicatedKeys = isOcean ? ['map_stone_forest_ocean'] : ['map_stone_forest'];
-      fallbackKeys = isOcean ? ['map_kelp_forest'] : ['map_meso_forest'];
+      fallbackKeys = isOcean ? ['map_kelp_forest', 'map_stone_overview_ocean'] : ['map_meso_forest'];
     } else if (zoneId === 'quarry') {
-      dedicatedKeys = isOcean ? ['map_stone_quarry_ocean', 'map_stone_quarry'] : ['map_stone_quarry'];
-      fallbackKeys = isOcean ? ['map_ep1_hadean'] : ['map_perm_basin'];
+      dedicatedKeys = isOcean ? ['map_stone_quarry_ocean'] : ['map_stone_quarry'];
+      fallbackKeys = isOcean ? ['map_ep1_hadean', 'map_ocean_den'] : ['map_perm_basin'];
     } else if (zoneId === 'river') {
-      dedicatedKeys = isOcean ? ['map_stone_river_ocean', 'map_stone_river'] : ['map_stone_river'];
-      fallbackKeys = isOcean ? ['map_ord_cephalopod_reef'] : ['map_ceno_coast', 'map_sil_tidal'];
+      dedicatedKeys = isOcean ? ['map_stone_river_ocean'] : ['map_stone_river'];
+      fallbackKeys = isOcean ? ['map_ord_cephalopod_reef', 'map_ceno_coast'] : ['map_ceno_coast', 'map_sil_tidal'];
     }
 
     for (const k of dedicatedKeys) {
@@ -809,11 +811,99 @@
     }
   }
 
-  // 篝火 / 海底热泉（dedicated 底图上只画跃动火焰与 Bayer 暖光，完整露出手绘石圈与交错柴堆！）
+  // 篝火（陆地）/ 海底热泉烟囱（水栖：分层玄武岩与矿质环、青金热泉核心、4×4 Bayer 光晕与持续上升气泡）
   function drawHearthFire(ctx, x, y, t, hasFire, isOcean, isNight, stoked, large = false, hasPaintedRing = true) {
     const ix = Math.round(x);
     const iy = Math.round(y);
     const sc = large ? 1.4 : 1.0;
+
+    if (isOcean) {
+      // 严禁水下画火焰/柴堆/烟雾！海底热泉烟囱：分层玄武岩与矿质环 + 青金地热核心 + 4×4 Bayer 光晕 + 持续上升气泡
+      const boost = (stoked ? 1.32 : 1.0) + Math.min(0.45, sceneSim.hearthFireFlare * 0.45);
+      const pulse = Math.sin(t * 4.2) * 0.5 + 0.5;
+      const mouthY = hasPaintedRing ? (iy - Math.round(4.5 * sc)) : (iy - Math.round(9 * sc));
+
+      // 1. 若已研究「引热泉取暖」，先铺开 4×4 Bayer 青金热泉光晕（暗海夜晚更耀眼）
+      if (hasFire) {
+        const glowR = Math.round((isNight ? 58 : 34) * sc * boost);
+        drawBayerPixelLight(
+          ctx, ix, mouthY, glowR,
+          isNight ? 'rgba(45, 212, 191, 0.72)' : 'rgba(94, 234, 212, 0.46)',
+          isNight ? 0.72 : 0.44
+        );
+        drawBayerPixelLight(
+          ctx, ix, mouthY - Math.round(1 * sc), Math.round(glowR * 0.52),
+          isNight ? 'rgba(253, 230, 138, 0.54)' : 'rgba(254, 249, 195, 0.38)',
+          isNight ? 0.56 : 0.36
+        );
+      }
+
+      if (!hasPaintedRing) {
+        // 回退海洋底图：程序化绘制完整分层暗玄武岩 + 浅青矿质结壳环烟囱
+        drawPixelOvalShadow(ctx, ix, iy + Math.round(6 * sc), Math.round(16 * sc), Math.round(6 * sc));
+        drawPixelOval(ctx, ix, iy + Math.round(2 * sc), Math.round(15 * sc), Math.round(6 * sc), '#243b46', '#4a6b78', '#152730', '#0a161d');
+        drawPixelDome(ctx, ix, iy + Math.round(2 * sc), Math.round(10 * sc), Math.round(9 * sc), '#294450', '#587d8c', '#162b34', '#0a161d');
+        px(ctx, ix - Math.round(7 * sc), iy - Math.round(1 * sc), '#0f766e', Math.round(14 * sc), Math.max(1, Math.round(2 * sc)));
+        px(ctx, ix - Math.round(5 * sc), iy - Math.round(1 * sc), '#5eead4', Math.round(4 * sc), 1);
+        drawPixelDome(ctx, ix, iy - Math.round(4 * sc), Math.round(7 * sc), Math.round(6 * sc), '#1e424a', '#4db6ac', '#112930', '#0a161d');
+        drawPixelOval(ctx, ix, iy - Math.round(8 * sc), Math.round(5 * sc), Math.round(2.4 * sc), '#14585c', '#99f6e4', '#0d363a', '#0a161d');
+      }
+
+      // 2. 热泉喷口核心（未解锁时微弱休眠；解锁后呈现青金地热矿液辉光）
+      if (hasFire) {
+        if (hasPaintedRing) {
+          // 精准嵌入底图手绘玄武岩热泉口内腔的青金地热辉光
+          drawPixelOval(ctx, ix, mouthY, Math.round(6.5 * sc), Math.round(2.6 * sc), '#0d9488', '#5eead4', '#115e59', '#0a161d');
+          const coreW = Math.max(4, Math.round((stoked ? 9 : 7) * sc));
+          const coreH = Math.max(2, Math.round(2.4 * sc));
+          px(ctx, ix - Math.floor(coreW / 2), mouthY - 1, '#5eead4', coreW, coreH);
+          px(ctx, ix - Math.floor(coreW / 2) + 1, mouthY - 1, pulse > 0.45 ? '#fef9c3' : '#fde68a', Math.max(2, coreW - 2), Math.max(1, coreH - 1));
+          if (stoked || pulse > 0.65) {
+            px(ctx, ix - Math.round(4 * sc), mouthY + Math.round(2 * sc), '#5eead4', 2, 1);
+            px(ctx, ix + Math.round(3 * sc), mouthY + Math.round(3 * sc), '#99f6e4', 2, 1);
+          }
+        } else {
+          const coreW = Math.max(3, Math.round(6 * sc));
+          const coreH = Math.max(2, Math.round(2.5 * sc));
+          px(ctx, ix - Math.floor(coreW / 2), mouthY, '#2dd4bf', coreW, coreH);
+          px(ctx, ix - Math.floor(coreW / 2) + 1, mouthY, pulse > 0.45 ? '#fef9c3' : '#fde68a', Math.max(2, coreW - 2), Math.max(1, coreH - 1));
+          px(ctx, ix + Math.round(2 * sc), iy - Math.round(5 * sc), '#5eead4', 1, Math.max(2, Math.round(3 * sc)));
+          px(ctx, ix - Math.round(3 * sc), iy - Math.round(3 * sc), '#99f6e4', 1, Math.max(2, Math.round(2 * sc)));
+        }
+      } else {
+        if (!hasPaintedRing) {
+          px(ctx, ix - Math.round(2 * sc), mouthY, '#081720', Math.round(4 * sc), Math.max(2, Math.round(2 * sc)));
+        }
+        px(ctx, ix - Math.round(1.5 * sc), mouthY, '#14b8a6', Math.round(3 * sc), 1);
+      }
+
+      // 3. 持续上升的 1–2px 淡青/珍珠气泡柱与暖热微光粒
+      const bubbleCount = hasFire ? (stoked ? 10 : 8) : 3;
+      const maxRise = Math.round((hasFire ? (stoked ? 34 : 26) : 14) * sc);
+      for (let i = 0; i < bubbleCount; i++) {
+        const phase = (t * (hasFire ? 0.95 : 0.45) + i / bubbleCount) % 1;
+        const bx = ix + Math.round(Math.sin(t * 2.8 + i * 2.1) * (2.5 + phase * 5.0) * sc);
+        const by = mouthY - Math.round(2 * sc + phase * maxRise);
+        const isBig = (i % 3 === 0) && hasFire && phase < 0.85;
+        if (isBig) {
+          px(ctx, bx - 1, by - 1, '#0d4a52', 3, 3);
+          px(ctx, bx, by, (i % 2 === 0) ? '#e0f2fe' : '#ccfbf1', 2, 2);
+          px(ctx, bx, by, '#ffffff', 1, 1);
+        } else {
+          px(ctx, bx, by, (i % 2 === 0) ? '#ccfbf1' : '#fef9c3', 1, 1);
+        }
+      }
+      if (hasFire) {
+        // 上升青金地热微闪点
+        for (let k = 0; k < 4; k++) {
+          const sp = (t * 1.35 + k * 0.25) % 1;
+          const sx = ix + Math.round(Math.cos(t * 3.6 + k * 2.1) * 6 * sc);
+          const sy = mouthY - Math.round(3 * sc + sp * 20 * sc);
+          px(ctx, sx, sy, k % 2 === 1 ? '#fde68a' : '#5eead4', 1, 1);
+        }
+      }
+      return;
+    }
 
     if (!hasPaintedRing) {
       drawPixelOvalShadow(ctx, ix, iy + 5, Math.round(11 * sc), Math.round(4 * sc));
@@ -827,43 +917,187 @@
     const boost = (stoked ? 1.28 : 1.0) + Math.min(0.45, sceneSim.hearthFireFlare * 0.45);
     const glowR = Math.round((isNight ? 54 : 30) * sc * boost);
 
-    if (isOcean) {
-      drawBayerPixelLight(ctx, ix, iy - 4, glowR, isNight ? 'rgba(94, 234, 212, 0.72)' : 'rgba(94, 234, 212, 0.46)', isNight ? 0.72 : 0.44);
-      // 柔和上升青金热泉羽流
-      drawPitchedRoof(ctx, ix, iy - Math.round(10 * sc), 1, Math.round(4 * sc), Math.round(9 * sc), '#0d9488', '#5eead4', '#115e59', '#102a30');
-      px(ctx, ix - Math.round(1.5 * sc), iy - Math.round(7 * sc) + Math.round(flick * 0.5), '#fef9c3', Math.round(3 * sc), Math.round(5 * sc));
-    } else {
-      drawBayerPixelLight(ctx, ix, iy - 4, glowR, isNight ? 'rgba(251, 191, 36, 0.78)' : 'rgba(251, 191, 36, 0.48)', isNight ? 0.78 : 0.46);
-      const fh = Math.round((8 + (stoked ? 2 : 0)) * sc);
-      drawPitchedRoof(ctx, ix, iy - fh, 1, Math.round(5 * sc), fh, '#ea580c', '#facc15', '#c2410c', '#431407');
-      px(ctx, ix - Math.round(2 * sc), iy - Math.round(fh * 0.75) + Math.round(flick * 0.7), '#fef08a', Math.round(4 * sc), Math.round(fh * 0.55));
-      px(ctx, ix - Math.round(1 * sc), iy - Math.round(fh * 0.45), '#ffffff', Math.round(2 * sc), Math.round(fh * 0.35));
-      // 飘升小火星与炊烟
-      const emY = iy - Math.round(11 * sc + ((t * 14) % 14));
-      px(ctx, ix + Math.round(Math.sin(t * 5) * 4), emY, '#fef08a', 1, 1);
-      if (flick2 > 0) px(ctx, ix - Math.round(flick2 * 5), emY - 3, '#fb923c', 1, 1);
-      const smY = iy - Math.round(15 * sc + ((t * 9) % 18));
-      px(ctx, ix + Math.round(Math.sin(t * 1.8) * 3), smY, 'rgba(226, 232, 240, 0.62)', 2, 2);
+    drawBayerPixelLight(ctx, ix, iy - 4, glowR, isNight ? 'rgba(251, 191, 36, 0.78)' : 'rgba(251, 191, 36, 0.48)', isNight ? 0.78 : 0.46);
+    const fh = Math.round((8 + (stoked ? 2 : 0)) * sc);
+    drawPitchedRoof(ctx, ix, iy - fh, 1, Math.round(5 * sc), fh, '#ea580c', '#facc15', '#c2410c', '#431407');
+    px(ctx, ix - Math.round(2 * sc), iy - Math.round(fh * 0.75) + Math.round(flick * 0.7), '#fef08a', Math.round(4 * sc), Math.round(fh * 0.55));
+    px(ctx, ix - Math.round(1 * sc), iy - Math.round(fh * 0.45), '#ffffff', Math.round(2 * sc), Math.round(fh * 0.35));
+    // 飘升小火星与炊烟
+    const emY = iy - Math.round(11 * sc + ((t * 14) % 14));
+    px(ctx, ix + Math.round(Math.sin(t * 5) * 4), emY, '#fef08a', 1, 1);
+    if (flick2 > 0) px(ctx, ix - Math.round(flick2 * 5), emY - 3, '#fb923c', 1, 1);
+    const smY = iy - Math.round(15 * sc + ((t * 9) % 18));
+    px(ctx, ix + Math.round(Math.sin(t * 1.8) * 3), smY, 'rgba(226, 232, 240, 0.62)', 2, 2);
+  }
+
+  // 海底专属建筑基元：捆扎巨藻束（压浅色海石，替代陆地木堆）
+  function drawOceanKelpBundle(ctx, x, y, scale = 1) {
+    const ix = Math.round(x), iy = Math.round(y), s = scale;
+    drawPixelOvalShadow(ctx, ix, iy + Math.round(4 * s), Math.round(10 * s), Math.round(3 * s));
+    // 底层深橄榄绿巨藻束
+    drawOutlinedRect(ctx, ix - Math.round(9 * s), iy - Math.round(2 * s), Math.round(18 * s), Math.round(5 * s), '#365314', '#142614');
+    px(ctx, ix - Math.round(8 * s), iy - Math.round(1 * s), '#4d7c0f', Math.round(16 * s), Math.max(1, Math.round(2 * s)));
+    px(ctx, ix - Math.round(7 * s), iy - Math.round(1 * s), '#84cc16', Math.round(5 * s), 1);
+    // 露出两端的藻叶卷梢
+    px(ctx, ix - Math.round(11 * s), iy - Math.round(1 * s), '#4d7c0f', Math.round(2 * s), Math.round(3 * s));
+    px(ctx, ix + Math.round(9 * s), iy, '#65a30d', Math.round(2 * s), Math.round(2 * s));
+    // 上层叠放藻束
+    if (s >= 0.85) {
+      drawOutlinedRect(ctx, ix - Math.round(7 * s), iy - Math.round(6 * s), Math.round(14 * s), Math.round(4 * s), '#4d7c0f', '#142614');
+      px(ctx, ix - Math.round(6 * s), iy - Math.round(5 * s), '#84cc16', Math.round(10 * s), 1);
+    }
+    // 淡青海藻索捆扎带
+    px(ctx, ix - Math.round(4 * s), iy - Math.round((s >= 0.85 ? 6 : 2) * s), '#99f6e4', 1, Math.round((s >= 0.85 ? 9 : 5) * s));
+    px(ctx, ix + Math.round(3 * s), iy - Math.round((s >= 0.85 ? 6 : 2) * s), '#99f6e4', 1, Math.round((s >= 0.85 ? 9 : 5) * s));
+    // 压在藻束上的浅灰白海石（防止巨藻浮走）
+    drawPixelOval(ctx, ix, iy - Math.round((s >= 0.85 ? 6 : 2) * s), Math.max(2, Math.round(3 * s)), Math.max(1, Math.round(2 * s)), '#94a3b8', '#e2e8f0', '#64748b', '#1e293b');
+  }
+
+  // 海底专属建筑基元：棘刺珊瑚玄武岩哨戒尖塔 + 发光珍珠灯标（替代木栅哨塔）
+  function drawOceanReefTower(ctx, x, y, t, isNight, scale = 1) {
+    const ix = Math.round(x), iy = Math.round(y), s = scale;
+    const pulse = Math.sin(t * 3.8) * 0.5 + 0.5;
+    drawPixelOvalShadow(ctx, ix, iy + Math.round(10 * s), Math.round(20 * s), Math.round(5 * s));
+
+    // 左右刻刺珊瑚礁防线（无棕木桩！）
+    const spikeXs = [-16, -11, 11, 16];
+    for (let i = 0; i < spikeXs.length; i++) {
+      const sx = ix + Math.round(spikeXs[i] * s);
+      const sh = Math.round((8 + (i % 2) * 3) * s);
+      drawPitchedRoof(ctx, sx, iy + Math.round(4 * s) - sh, 1, Math.max(2, Math.round(3 * s)), sh, '#0f766e', '#5eead4', '#134e4a', '#0a161d');
+      px(ctx, sx, iy + Math.round(4 * s) - sh, '#ccfbf1', 1, Math.max(1, Math.round(2 * s)));
+    }
+
+    // 中央暗玄武岩+珊瑚哨戒尖塔主体
+    drawPixelDome(ctx, ix, iy + Math.round(6 * s), Math.round(9 * s), Math.round(7 * s), '#243b46', '#4a6b78', '#14242c', '#0a161d');
+    drawPitchedRoof(ctx, ix, iy - Math.round(17 * s), Math.max(2, Math.round(3 * s)), Math.round(8 * s), Math.round(21 * s), '#1e3a46', '#476b78', '#122630', '#0a161d');
+    // 珊瑚纹肋与瞭望暗槽
+    px(ctx, ix - Math.round(3 * s), iy - Math.round(8 * s), '#081820', Math.round(6 * s), Math.max(2, Math.round(3 * s)));
+    px(ctx, ix - Math.round(4 * s), iy - Math.round(2 * s), '#14b8a6', Math.round(8 * s), Math.max(1, Math.round(2 * s)));
+    // 顶部珊瑚托架与发光生物珍珠灯标
+    const py = iy - Math.round(20 * s);
+    px(ctx, ix - Math.round(3 * s), py + 1, '#0f766e', Math.round(6 * s), Math.max(2, Math.round(2 * s)));
+    drawPixelOval(ctx, ix, py - Math.round(1 * s), Math.max(2, Math.round(3.2 * s)), Math.max(2, Math.round(3.2 * s)), '#5eead4', '#ffffff', '#0d9488', '#0a161d');
+    if (pulse > 0.35) px(ctx, ix, py - Math.round(1 * s), '#fef9c3', 1, 1);
+
+    const glowR = Math.round((isNight ? 26 : 16) * s);
+    drawBayerPixelLight(ctx, ix, py - 1, glowR, isNight ? 'rgba(94, 234, 212, 0.72)' : 'rgba(94, 234, 212, 0.42)', isNight ? 0.62 : 0.36);
+  }
+
+  // 海底专属建筑基元：珊瑚拱顶海藻网渔猎站（替代木制渔猎营棚）
+  function drawOceanFishingPavilion(ctx, x, y, scale = 1) {
+    const ix = Math.round(x), iy = Math.round(y), s = scale;
+    drawPixelOvalShadow(ctx, ix, iy + Math.round(6 * s), Math.round(14 * s), Math.round(4 * s));
+    drawPixelDome(ctx, ix, iy + Math.round(4 * s), Math.round(12 * s), Math.round(11 * s), '#0f766e', '#5eead4', '#134e4a', '#0a161d');
+    px(ctx, ix - Math.round(5 * s), iy - Math.round(1 * s), '#081c24', Math.round(10 * s), Math.round(5 * s));
+    // 垂挂的海藻渔网与珍珠贝浮标
+    px(ctx, ix - Math.round(9 * s), iy - Math.round(2 * s), '#65a30d', Math.round(4 * s), 1);
+    px(ctx, ix - Math.round(8 * s), iy, '#4d7c0f', Math.round(3 * s), Math.round(3 * s));
+    px(ctx, ix + Math.round(6 * s), iy - Math.round(2 * s), '#fef9c3', 2, 2);
+    px(ctx, ix - Math.round(8 * s), iy - Math.round(4 * s), '#fef9c3', 2, 2);
+  }
+
+  // 海底专属建筑基元：火山玄武岩矿洞拱门 + 生物发光矿晶（替代木框矿井）
+  function drawOceanBasaltMineArch(ctx, x, y, t, isNight, scale = 1) {
+    const ix = Math.round(x), iy = Math.round(y), s = scale;
+    drawPixelOvalShadow(ctx, ix, iy + Math.round(4 * s), Math.round(19 * s), Math.round(5 * s));
+    // 暗玄武岩矿洞拱门
+    drawPixelDome(ctx, ix, iy + Math.round(2 * s), Math.round(18 * s), Math.round(24 * s), '#243b46', '#4a6b78', '#14242c', '#0a161d');
+    // 深幽火山岩洞口
+    drawPixelDome(ctx, ix, iy + Math.round(2 * s), Math.round(11 * s), Math.round(16 * s), '#071219', '#0e222e', '#040b10', '#0a161d');
+    // 拱顶楔石纹
+    px(ctx, ix - Math.round(3 * s), iy - Math.round(18 * s), '#64748b', Math.round(6 * s), Math.max(2, Math.round(3 * s)));
+    px(ctx, ix - Math.round(14 * s), iy - Math.round(8 * s), '#334155', Math.round(3 * s), Math.round(8 * s));
+    px(ctx, ix + Math.round(11 * s), iy - Math.round(8 * s), '#334155', Math.round(3 * s), Math.round(8 * s));
+
+    // 洞口两侧发光青绿矿晶簇
+    const gl = Math.sin(t * 4.5) > 0 ? '#ccfbf1' : '#5eead4';
+    const drawCrystal = (cx, cy, h) => {
+      drawPitchedRoof(ctx, cx, cy - h, 1, Math.max(2, Math.round(3 * s)), h, '#0d9488', gl, '#115e59', '#081820');
+      px(ctx, cx, cy - h + 1, '#fef9c3', 1, Math.max(1, Math.round(2 * s)));
+    };
+    drawCrystal(ix - Math.round(15 * s), iy + Math.round(1 * s), Math.round(9 * s));
+    drawCrystal(ix + Math.round(15 * s), iy + Math.round(1 * s), Math.round(10 * s));
+    drawCrystal(ix + Math.round(12 * s), iy + Math.round(2 * s), Math.round(6 * s));
+
+    drawBayerPixelLight(
+      ctx, ix + Math.round(14 * s), iy - Math.round(4 * s),
+      Math.round((isNight ? 24 : 18) * s), 'rgba(45, 212, 191, 0.62)', isNight ? 0.56 : 0.44
+    );
+    drawBayerPixelLight(
+      ctx, ix - Math.round(14 * s), iy - Math.round(3 * s),
+      Math.round((isNight ? 20 : 14) * s), 'rgba(94, 234, 212, 0.52)', isNight ? 0.48 : 0.36
+    );
+  }
+
+  // 海底专属建筑基元：冷流储鲜穹顶窖（珊瑚+玄武岩，总览与藻田复用）
+  function drawOceanColdVault(ctx, x, y, count, isNight, flash, scale = 1) {
+    const ix = Math.round(x), iy = Math.round(y), s = scale;
+    drawPixelOvalShadow(ctx, ix, iy + Math.round(10 * s), Math.round(20 * s), Math.round(5 * s));
+    // 玄武岩底环
+    drawPixelOval(ctx, ix, iy + Math.round(7 * s), Math.round(18 * s), Math.round(5 * s), '#243b46', '#4a6b78', '#14242c', '#0a161d');
+    // 青碧珊瑚冷流穹顶
+    drawPixelDome(ctx, ix, iy + Math.round(7 * s), Math.round(16 * s), Math.round(15 * s), '#0f766e', '#5eead4', '#115e59', '#0a161d');
+    // 顶部冷流循环通风栅与珍珠封门
+    px(ctx, ix - Math.round(5 * s), iy - Math.round(4 * s), '#082026', Math.round(10 * s), Math.max(1, Math.round(2 * s)));
+    px(ctx, ix - Math.round(4 * s), iy - Math.round(4 * s), '#99f6e4', Math.round(3 * s), 1);
+    px(ctx, ix + Math.round(1 * s), iy - Math.round(4 * s), '#99f6e4', Math.round(3 * s), 1);
+    drawPixelDome(ctx, ix, iy + Math.round(7 * s), Math.max(3, Math.round(5 * s)), Math.max(4, Math.round(7 * s)), '#082026', '#164e63', '#041217', '#0a161d');
+    px(ctx, ix - 1, iy + Math.round(2 * s), '#5eead4', 2, 2);
+
+    if (count >= 2 && s >= 0.85) {
+      drawPixelDome(ctx, ix + Math.round(17 * s), iy + Math.round(7 * s), Math.round(8 * s), Math.round(8 * s), '#115e59', '#2dd4bf', '#0c3e3c', '#0a161d');
+      px(ctx, ix + Math.round(15 * s), iy + Math.round(3 * s), '#082026', Math.round(4 * s), Math.round(4 * s));
+    }
+    if (flash) {
+      drawBayerPixelLight(ctx, ix, iy - Math.round(2 * s), Math.round(24 * s), 'rgba(153, 246, 228, 0.72)', 0.65);
+    } else if (isNight) {
+      drawBayerPixelLight(ctx, ix, iy + Math.round(2 * s), Math.round(16 * s), 'rgba(94, 234, 212, 0.48)', 0.42);
     }
   }
 
-  // 架空粮仓 / 熏肉冷窖 / 孢子大菌仓（坐落于 farm storagePad [101, 64]）
+  // 海底专属建筑基元：礁岩储藏洞（热泉子场景西北侧，替代木储物棚）
+  function drawOceanStorageCavern(ctx, x, y) {
+    const ix = Math.round(x), iy = Math.round(y);
+    drawPixelOvalShadow(ctx, ix, iy + 8, 17, 5);
+    drawPixelDome(ctx, ix, iy + 6, 15, 13, '#243b46', '#4a6b78', '#14242c', '#0a161d');
+    drawPixelDome(ctx, ix, iy + 6, 10, 8, '#081820', '#132e3b', '#040c10', '#0a161d');
+    px(ctx, ix - 11, iy - 3, '#0f766e', 22, 2);
+    px(ctx, ix - 8, iy - 3, '#5eead4', 6, 1);
+    // 洞口整齐堆放的巨藻束与玄武岩块
+    drawOutlinedRect(ctx, ix - 7, iy + 1, 6, 4, '#4d7c0f', '#142614');
+    drawOutlinedRect(ctx, ix + 1, iy + 1, 6, 4, '#64748b', '#0f172a');
+    px(ctx, ix + 2, iy + 2, '#cbd5e1', 4, 1);
+  }
+
+  // 架空粮仓 / 冷流储鲜窖 / 孢子大菌仓（坐落于 farm storagePad [101, 64]）
   function drawFarmGranary(ctx, x, y, count, profile, isNight) {
     const ix = Math.round(x);
     const iy = Math.round(y);
+    const isOcean = !!(profile && profile.isAquatic);
     if (count <= 0) {
       drawPixelOvalShadow(ctx, ix, iy + 5, 13, 4);
-      drawPixelOval(ctx, ix - 5, iy + 1, 5, 3, '#eab308', '#fef08a', '#b45309', '#261e15');
-      drawPixelOval(ctx, ix + 5, iy + 2, 5, 3, '#d97706', '#fde68a', '#92400e', '#261e15');
+      if (isOcean) {
+        // 编织海藻贝筐与珠贝篮（无陆地谷袋）
+        drawPixelOval(ctx, ix - 5, iy + 1, 5, 3, '#0f766e', '#5eead4', '#134e4a', '#0a161d');
+        px(ctx, ix - 7, iy, '#fef9c3', 3, 2);
+        drawPixelOval(ctx, ix + 5, iy + 2, 5, 3, '#365314', '#84cc16', '#1a2e05', '#0a161d');
+        px(ctx, ix + 4, iy + 1, '#e0f2fe', 3, 2);
+      } else {
+        drawPixelOval(ctx, ix - 5, iy + 1, 5, 3, '#eab308', '#fef08a', '#b45309', '#261e15');
+        drawPixelOval(ctx, ix + 5, iy + 2, 5, 3, '#d97706', '#fde68a', '#92400e', '#261e15');
+      }
       return;
     }
     const flash = sceneSim.granaryFlash > 0;
-    drawPixelOvalShadow(ctx, ix, iy + 11, 22, 6);
 
-    if (profile && profile.isAquatic) {
-      drawPixelDome(ctx, ix, iy + 9, 18, 16, '#0f766e', '#5eead4', '#115e59', '#102a30');
-      px(ctx, ix - 4, iy + 1, '#082026', 8, 8);
-    } else if (profile && profile.isFungi) {
+    if (isOcean) {
+      drawOceanColdVault(ctx, ix, iy, count, isNight, flash, 1.0);
+      return;
+    }
+
+    drawPixelOvalShadow(ctx, ix, iy + 11, 22, 6);
+    if (profile && profile.isFungi) {
       drawOutlinedRect(ctx, ix - 11, iy - 3, 22, 13, '#fef3c7', '#291509');
       drawPixelDome(ctx, ix, iy - 1, 19, 13, '#b45309', '#f59e0b', '#78350f', '#291509');
       px(ctx, ix - 8, iy - 8, '#fef9c3', 3, 3);
@@ -894,7 +1128,7 @@
     }
   }
 
-  // 巨石日晷与图腾台（hearth [336, 56] — dedicated 底图自带精绘圆形祭台，直接立石碑与图腾！）
+  // 巨石日晷与图腾台（陆地）/ 雕刻珊瑚玄武岩潮汐石标与潮汐石碑（水栖）
   function drawSundialAndTotem(ctx, x, y, t, state, viewData, isDedicatedMap) {
     const ix = Math.round(x);
     const iy = Math.round(y);
@@ -902,9 +1136,64 @@
     const techs = state.techs || {};
     const isOcean = !!(viewData.profile && viewData.profile.isAquatic);
 
+    if (isOcean) {
+      // 珊瑚玄武岩观潮石台基座（无干地日影、无棕木图腾柱！）
+      if (!isDedicatedMap) {
+        drawPixelOvalShadow(ctx, ix, iy + 8, 22, 8);
+        drawPixelOval(ctx, ix, iy + 4, 20, 8, '#1e3a46', '#4a6b78', '#10222b', '#0a161d');
+      }
+
+      if (techs.sundial || (b.elder_circle || 0) > 0) {
+        // 雕刻珊瑚玄武岩潮汐石柱 + 随潮汐周期上下脉动的发光潮位刻环
+        drawPitchedRoof(ctx, ix, iy - 21, 1, 5, 23, '#1e3a46', '#4a6b78', '#122630', '#0a161d');
+        const tideLvl = Math.round((Math.sin((viewData.dayPhase || 0.2) * Math.PI * 2 + t * 0.4) * 0.5 + 0.5) * 2);
+        const ringYs = [iy - 4, iy - 9, iy - 14];
+        for (let r = 0; r < ringYs.length; r++) {
+          const lit = r <= tideLvl;
+          const rw = 8 - r * 2;
+          px(ctx, ix - Math.floor(rw / 2), ringYs[r], lit ? '#5eead4' : '#0f766e', rw, 1);
+          if (lit) px(ctx, ix - 1, ringYs[r], '#fef9c3', 2, 1);
+        }
+        drawBayerPixelLight(ctx, ix, iy - 11, 15, 'rgba(94, 234, 212, 0.45)', 0.36);
+      } else {
+        drawPixelOval(ctx, ix, iy - 1, 6, 4, '#243b46', '#587d8c', '#14242c', '#0a161d');
+      }
+
+      // 热泉议事礁环石凳
+      const circles = Math.min(3, b.elder_circle || 0);
+      const stoneOffsets = [[-22, 6], [22, 6], [0, 14]];
+      for (let i = 0; i < circles; i++) {
+        const [ox, oy] = stoneOffsets[i];
+        drawPixelOval(ctx, ix + ox, iy + oy, 5, 3, '#1e3a46', '#5eead4', '#10222b', '#0a161d');
+      }
+
+      // 潮汐石碑（建成 totem 后矗立于祭台右侧：深玄武岩雕刻碑身 + 发光珊瑚珠冠与潮纹环）
+      if ((b.totem || 0) > 0) {
+        const tx = ix + 18, ty = iy - 2;
+        drawPixelOvalShadow(ctx, tx, ty + 6, 7, 3);
+        drawPitchedRoof(ctx, tx, ty - 25, 2, 5, 29, '#1c3540', '#4a6b78', '#10222b', '#0a161d');
+        // 两侧雕刻珊瑚翼鳍
+        drawOutlinedRect(ctx, tx - 8, ty - 16, 16, 3, '#0f766e', '#0a161d');
+        px(ctx, tx - 7, ty - 15, '#5eead4', 14, 1);
+        // 碑身发光潮汐纹环与顶端珍珠冠
+        px(ctx, tx - 2, ty - 20, '#5eead4', 4, 2);
+        px(ctx, tx - 1, ty - 11, '#2dd4bf', 2, 3);
+        drawPixelOval(ctx, tx, ty - 27, 3, 3, '#5eead4', '#ffffff', '#0d9488', '#0a161d');
+        if (state.festivalTimer > 0) {
+          drawBayerPixelLight(ctx, tx, ty - 16, 26, 'rgba(94, 234, 212, 0.72)', 0.65);
+          drawBayerPixelLight(ctx, tx, ty - 24, 16, 'rgba(254, 240, 138, 0.58)', 0.52);
+        }
+      }
+
+      if (sceneSim.hearthSundialFlash > 0) {
+        drawBayerPixelLight(ctx, ix, iy - 6, 24, 'rgba(153, 246, 228, 0.75)', 0.65);
+      }
+      return;
+    }
+
     if (!isDedicatedMap) {
       drawPixelOvalShadow(ctx, ix, iy + 8, 22, 8);
-      drawPixelOval(ctx, ix, iy + 4, 20, 8, isOcean ? '#0f766e' : '#d6d3d1', '#f5f5f4', '#a8a29e', '#261e15');
+      drawPixelOval(ctx, ix, iy + 4, 20, 8, '#d6d3d1', '#f5f5f4', '#a8a29e', '#261e15');
     }
 
     // 立石日晷指针 + 随昼夜转动的阴影
@@ -912,7 +1201,7 @@
       const sunAng = ((viewData.dayPhase || 0.2) * Math.PI * 1.4) - 0.7;
       const shX = Math.round(Math.sin(sunAng) * 12);
       px(ctx, ix + Math.min(0, shX), iy + 2, 'rgba(28, 25, 23, 0.42)', Math.abs(shX) + 3, 2);
-      drawPitchedRoof(ctx, ix, iy - 19, 1, 4, 21, isOcean ? '#0d9488' : '#78716c', isOcean ? '#99f6e4' : '#e7e5e4', '#44403c', '#261e15');
+      drawPitchedRoof(ctx, ix, iy - 19, 1, 4, 21, '#78716c', '#e7e5e4', '#44403c', '#261e15');
       px(ctx, ix, iy - 11, '#f59e0b', 1, 3);
       px(ctx, ix, iy - 6, '#2dd4bf', 1, 3);
     } else {
@@ -948,10 +1237,46 @@
     }
   }
 
-  // 石砧工坊（hearth [78, 168] — dedicated 底图自带手绘巨石砧与碎燧石！）
+  // 石砧工坊（陆地）/ 玄武岩与巨砗磲礁石工台（水栖：无木棚木柱！）
   function drawStoneAnvilWorkshop(ctx, x, y, workshopCount, isOcean, isDedicatedMap) {
     const ix = Math.round(x);
     const iy = Math.round(y);
+
+    if (isOcean) {
+      if (!isDedicatedMap) {
+        drawPixelOvalShadow(ctx, ix, iy + 8, 22, 7);
+        drawPixelOval(ctx, ix, iy + 4, 20, 7, '#1d3640', '#3d6370', '#10222b', '#0a161d');
+      }
+      // 玄武岩打磨礁砧 + 旁侧巨砗磲贝工具托盘
+      drawPixelOval(ctx, ix - 2, iy + 1, 10, 5, '#243b46', '#64748b', '#14242c', '#0a161d');
+      drawOutlinedRect(ctx, ix - 5, iy - 4, 6, 3, '#5eead4', '#0a161d');
+      px(ctx, ix - 4, iy - 3, '#ffffff', 3, 1);
+      // 巨砗磲贝壳工作托盘（盛放黑曜石楔与贝刃）
+      drawPixelOval(ctx, ix + 11, iy + 3, 7, 4, '#cbd5e1', '#f8fafc', '#94a3b8', '#0f172a');
+      px(ctx, ix + 8, iy + 2, '#99f6e4', 5, 2);
+      px(ctx, ix + 10, iy + 1, '#334155', 2, 2);
+
+      // 建成礁石工坊后：活珊瑚拱骨 + 垂悬发光珍珠灯笼 + 石楔架（绝无木棚顶！）
+      if (workshopCount > 0) {
+        // 左右玄武珊瑚柱与弧形珊瑚肋拱
+        drawPitchedRoof(ctx, ix - 18, iy - 16, 2, 4, 20, '#0f766e', '#5eead4', '#134e4a', '#0a161d');
+        drawPitchedRoof(ctx, ix + 18, iy - 16, 2, 4, 20, '#0f766e', '#5eead4', '#134e4a', '#0a161d');
+        drawOutlinedRect(ctx, ix - 16, iy - 19, 32, 4, '#115e59', '#0a161d');
+        px(ctx, ix - 14, iy - 18, '#5eead4', 28, 1);
+        // 悬挂的发光珍珠灯笼
+        px(ctx, ix, iy - 15, '#99f6e4', 1, 4);
+        drawPixelOval(ctx, ix, iy - 10, 3, 3, '#ccfbf1', '#ffffff', '#2dd4bf', '#0a161d');
+        drawBayerPixelLight(ctx, ix, iy - 10, 18, 'rgba(94, 234, 212, 0.56)', 0.45);
+        // 挂在右侧珊瑚柱上的玄武石楔与贝刃
+        px(ctx, ix + 14, iy - 9, '#94a3b8', 3, 4);
+        px(ctx, ix + 15, iy - 5, '#e2e8f0', 1, 5);
+      }
+
+      if (sceneSim.hearthAnvilFlash > 0) {
+        drawBayerPixelLight(ctx, ix, iy - 4, 22, 'rgba(94, 234, 212, 0.78)', 0.68);
+      }
+      return;
+    }
 
     if (!isDedicatedMap) {
       drawPixelOvalShadow(ctx, ix, iy + 8, 22, 7);
@@ -969,7 +1294,7 @@
       px(ctx, ix + 19, iy - 19, '#261e15', 3, 22);
       px(ctx, ix - 21, iy - 18, '#78350f', 1, 20);
       px(ctx, ix + 20, iy - 18, '#78350f', 1, 20);
-      drawPitchedRoof(ctx, ix, iy - 27, 14, 24, 9, isOcean ? '#0f766e' : '#b45309', isOcean ? '#5eead4' : '#f59e0b', isOcean ? '#115e59' : '#78350f', '#261e15');
+      drawPitchedRoof(ctx, ix, iy - 27, 14, 24, 9, '#b45309', '#f59e0b', '#78350f', '#261e15');
       // 挂在右侧柱上的磨光石斧
       px(ctx, ix + 15, iy - 10, '#d6d3d1', 3, 4);
       px(ctx, ix + 16, iy - 7, '#78350f', 1, 7);
@@ -980,25 +1305,53 @@
     }
   }
 
-  // 蜂窝圆穹高温陶窑（hearth [294, 152]）
-  function drawKiln(ctx, x, y, t, isOcean) {
+  // 高温陶窑（陆地）/ 玄武岩热泉熔铸室（水栖：扣在热泉矿脉裂隙上的火山岩穹室 + 青琥珀地热光 + 气泡柱）
+  function drawKiln(ctx, x, y, t, isOcean, scale = 1) {
     const ix = Math.round(x);
     const iy = Math.round(y);
-    drawPixelOvalShadow(ctx, ix, iy + 8, 15, 5);
-    drawBayerPixelLight(ctx, ix, iy + 1, 28, isOcean ? 'rgba(45,212,191,0.68)' : 'rgba(249,115,22,0.72)', 0.62);
+    const s = scale;
+    drawPixelOvalShadow(ctx, ix, iy + Math.round(8 * s), Math.round(15 * s), Math.round(5 * s));
+
+    if (isOcean) {
+      // 4×4 Bayer 青金地热光晕（绝非橙色泥窑！）
+      drawBayerPixelLight(ctx, ix, iy + Math.round(1 * s), Math.round(28 * s), 'rgba(45, 212, 191, 0.68)', 0.58);
+      drawBayerPixelLight(ctx, ix, iy + Math.round(3 * s), Math.round(15 * s), 'rgba(253, 224, 71, 0.45)', 0.44);
+      // 顶部耐压排气矿管
+      drawOutlinedRect(ctx, ix - Math.round(3 * s), iy - Math.round(19 * s), Math.max(4, Math.round(6 * s)), Math.max(4, Math.round(7 * s)), '#243b46', '#0a161d');
+      px(ctx, ix - Math.round(2 * s), iy - Math.round(18 * s), '#2dd4bf', Math.max(2, Math.round(4 * s)), 1);
+      // 封闭暗玄武岩熔铸穹顶
+      drawPixelDome(ctx, ix, iy + Math.round(6 * s), Math.round(13 * s), Math.round(19 * s), '#1e313b', '#476573', '#101d24', '#0a161d');
+      // 穹顶青铜矿脉紧固石带
+      px(ctx, ix - Math.round(10 * s), iy - Math.round(3 * s), '#0f766e', Math.round(20 * s), Math.max(1, Math.round(2 * s)));
+      px(ctx, ix - Math.round(7 * s), iy - Math.round(3 * s), '#5eead4', Math.round(5 * s), 1);
+      // 底部紧扣热泉裂隙的青琥珀地热熔铸窗口
+      const fl = Math.sin(t * 9.5) > 0 ? '#fef9c3' : '#fde68a';
+      drawPixelDome(ctx, ix, iy + Math.round(6 * s), Math.max(3, Math.round(5 * s)), Math.max(4, Math.round(6 * s)), '#2dd4bf', fl, '#0f766e', '#0a161d');
+      px(ctx, ix - Math.max(1, Math.round(2 * s)), iy + Math.round(3 * s), fl, Math.max(2, Math.round(4 * s)), Math.max(2, Math.round(2 * s)));
+      // 从排气矿管持续上升的热泉气泡柱（无炊烟！）
+      for (let k = 0; k < 4; k++) {
+        const ph = (t * 1.1 + k * 0.25) % 1;
+        const bx = ix + Math.round(Math.sin(t * 3 + k * 2) * 2.5 * s);
+        const by = iy - Math.round((20 + ph * 16) * s);
+        px(ctx, bx, by, k % 2 === 0 ? '#e0f2fe' : '#99f6e4', k === 0 && s >= 0.8 ? 2 : 1, k === 0 && s >= 0.8 ? 2 : 1);
+      }
+      return;
+    }
+
+    drawBayerPixelLight(ctx, ix, iy + Math.round(1 * s), Math.round(28 * s), 'rgba(249,115,22,0.72)', 0.62);
     // 顶部烟囱
-    drawOutlinedRect(ctx, ix - 3, iy - 19, 6, 7, '#57534e', '#261e15');
+    drawOutlinedRect(ctx, ix - Math.round(3 * s), iy - Math.round(19 * s), Math.max(4, Math.round(6 * s)), Math.max(4, Math.round(7 * s)), '#57534e', '#261e15');
     // 蜂窝粘土圆穹窑体
-    drawPixelDome(ctx, ix, iy + 6, 13, 19, isOcean ? '#0f766e' : '#b45309', isOcean ? '#5eead4' : '#ea580c', isOcean ? '#115e59' : '#7c2d12', '#261e15');
+    drawPixelDome(ctx, ix, iy + Math.round(6 * s), Math.round(13 * s), Math.round(19 * s), '#b45309', '#ea580c', '#7c2d12', '#261e15');
     // 拱形耀眼窑口
     const fl = Math.sin(t * 11) > 0 ? '#fef08a' : '#fb923c';
-    drawPixelDome(ctx, ix, iy + 6, 5, 6, fl, '#ffffff', '#ea580c', '#431407');
-    const sy = iy - 23 - Math.round((t * 11) % 14);
-    px(ctx, ix + Math.round(Math.sin(t * 2.5) * 3), sy, 'rgba(226,232,240,0.72)', 3, 2);
+    drawPixelDome(ctx, ix, iy + Math.round(6 * s), Math.max(3, Math.round(5 * s)), Math.max(4, Math.round(6 * s)), fl, '#ffffff', '#ea580c', '#431407');
+    const sy = iy - Math.round(23 * s) - Math.round((t * 11) % Math.max(6, Math.round(14 * s)));
+    px(ctx, ix + Math.round(Math.sin(t * 2.5) * 3 * s), sy, 'rgba(226,232,240,0.72)', Math.max(2, Math.round(3 * s)), Math.max(1, Math.round(2 * s)));
   }
 
   // 农田 6 块动态作物畦（严格贴合 map_stone_farm.layout.json 坐标！）
-  function drawFarmCropPlot(ctx, plot, plotSim, active, t, viewData) {
+  function drawFarmCropPlot(ctx, plot, plotSim, active, t, viewData, isDedicatedMap = true) {
     const profile = viewData.profile || {};
     const seasonId = (viewData.season && viewData.season.id) || 'spring';
     const isWinter = seasonId === 'winter';
@@ -1006,9 +1359,15 @@
     const isFungi = !!profile.isFungi;
     const isCarn = !!profile.isCarnivore;
 
+    // 在非专属海底回退底图上，为潮汐藻贝池勾勒低矮玄武礁围石，使 6 块藻田清晰贴合海底！
+    if (isOcean && !isDedicatedMap) {
+      drawOutlinedRect(ctx, plot.x + 1, plot.y + 1, plot.w - 2, plot.h - 2, 'rgba(13, 64, 72, 0.52)', '#0c2730');
+      px(ctx, plot.x + 2, plot.y + 2, '#1f4e56', plot.w - 4, 2);
+    }
+
     if (!active) {
-      px(ctx, plot.x + 8, plot.y + 12, '#65a30d', 2, 2);
-      px(ctx, plot.x + plot.w - 12, plot.y + plot.h - 14, '#4d7c0f', 2, 2);
+      px(ctx, plot.x + 8, plot.y + 12, isOcean ? '#0d9488' : '#65a30d', 2, 2);
+      px(ctx, plot.x + plot.w - 12, plot.y + plot.h - 14, isOcean ? '#115e59' : '#4d7c0f', 2, 2);
       return;
     }
 
@@ -1102,23 +1461,32 @@
     }
 
     if (plotSim.harvestFlash > 0) {
-      drawBayerPixelLight(ctx, plot.cx, plot.cy, 20, 'rgba(254, 240, 138, 0.72)', 0.6);
+      drawBayerPixelLight(ctx, plot.cx, plot.cy, 20, isOcean ? 'rgba(94, 234, 212, 0.72)' : 'rgba(254, 240, 138, 0.72)', 0.6);
     }
   }
 
-  // 有机多簇树冠大树（仅在 fallback 底图绘制；dedicated map_stone_forest 已自带手绘巨木！）
+  // 有机多簇树冠大树 / 摇曳海底巨藻丛与珊瑚（仅在 fallback 底图绘制）
   function drawFallbackTree(ctx, x, y, shake, t, isOcean, isHov) {
     const ix = Math.round(x + (shake > 0 ? Math.sin(shake * 55) * 2.2 : 0));
     const iy = Math.round(y);
     drawPixelOvalShadow(ctx, Math.round(x), iy + 24, 18, 6);
 
     if (isOcean) {
+      // 玄武岩礁根座与珊瑚簇
+      drawPixelOval(ctx, ix, iy + 22, 13, 5, '#243b46', '#4a6b78', '#14242c', '#0a161d');
+      drawPixelOval(ctx, ix - 7, iy + 18, 5, 4, '#0f766e', '#5eead4', '#134e4a', '#0a161d');
+      // 摇曳橄榄绿巨藻长带 + 气囊
       for (let i = -2; i <= 2; i++) {
         const bx = ix + i * 5;
-        const sw = Math.round(Math.sin(t * 2.4 + i) * 2.5);
-        px(ctx, bx - 1, iy - 12, '#042f2e', 5, 36);
-        px(ctx, bx, iy - 11, i % 2 === 0 ? '#0d9488' : '#14b8a6', 3, 34);
-        px(ctx, bx + sw, iy - 20, '#5eead4', 3, 12);
+        const h = 34 + (i === 0 ? 8 : (Math.abs(i) === 1 ? 4 : -2));
+        for (let seg = 0; seg < h; seg += 3) {
+          const u = seg / h;
+          const sw = Math.round(Math.sin(t * 2.4 + i * 1.1 + u * 2.6) * (2.6 * u));
+          const sy = iy + 21 - seg;
+          px(ctx, bx + sw - 1, sy, '#142614', 5, 3);
+          px(ctx, bx + sw, sy, (i + seg) % 2 === 0 ? '#4d7c0f' : '#65a30d', 3, 3);
+          if (seg % 9 === 0) px(ctx, bx + sw + 2, sy, '#a3e635', 2, 2);
+        }
       }
     } else {
       // 展根树干
@@ -1134,16 +1502,16 @@
     }
 
     if (isHov) {
-      drawBayerPixelLight(ctx, ix, iy - 4, 24, 'rgba(254, 240, 138, 0.52)', 0.42);
+      drawBayerPixelLight(ctx, ix, iy - 4, 24, isOcean ? 'rgba(94, 234, 212, 0.52)' : 'rgba(254, 240, 138, 0.52)', 0.42);
     }
   }
 
-  // 采石场阶梯砂岩崖壁（仅在 fallback 底图绘制，温暖砂岩质感绝不画灰色大矩形！）
+  // 采石场阶梯砂岩崖壁 / 海底玄武岩矿崖（仅在 fallback 底图绘制）
   function drawFallbackQuarryCliff(ctx, isOcean) {
-    const main = isOcean ? '#334155' : '#c4a97e';
-    const hi = isOcean ? '#64748b' : '#e3cfa6';
-    const sh = isOcean ? '#1e293b' : '#8f7958';
-    const bd = '#261e15';
+    const main = isOcean ? '#243b46' : '#c4a97e';
+    const hi = isOcean ? '#4a6b78' : '#e3cfa6';
+    const sh = isOcean ? '#14242c' : '#8f7958';
+    const bd = isOcean ? '#0a161d' : '#261e15';
     const blocks = [
       [26, 26, 76, 62], [100, 20, 82, 68], [180, 18, 92, 70], [270, 22, 118, 68],
       [44, 62, 68, 38], [126, 58, 74, 42], [208, 60, 72, 40], [286, 68, 108, 38]
@@ -1164,24 +1532,40 @@
     return '族人';
   }
 
-  function drawVillagerBundle(ctx, x, y, kind) {
+  function drawVillagerBundle(ctx, x, y, kind, isOcean = false) {
     const ix = Math.round(x), iy = Math.round(y);
     if (kind === 'grain') {
-      drawOutlinedRect(ctx, ix - 2, iy - 2, 5, 4, '#facc15', '#261e15');
-      px(ctx, ix - 1, iy - 1, '#fef08a', 3, 1);
-      px(ctx, ix, iy - 2, '#92400e', 1, 4);
+      if (isOcean) {
+        drawOutlinedRect(ctx, ix - 2, iy - 2, 5, 4, '#0f766e', '#0a161d');
+        px(ctx, ix - 1, iy - 1, '#fef9c3', 3, 2);
+      } else {
+        drawOutlinedRect(ctx, ix - 2, iy - 2, 5, 4, '#facc15', '#261e15');
+        px(ctx, ix - 1, iy - 1, '#fef08a', 3, 1);
+        px(ctx, ix, iy - 2, '#92400e', 1, 4);
+      }
     } else if (kind === 'log') {
-      drawOutlinedRect(ctx, ix - 3, iy - 2, 6, 3, '#92400e', '#261e15');
-      px(ctx, ix - 2, iy - 1, '#d97706', 4, 1);
+      if (isOcean) {
+        drawOutlinedRect(ctx, ix - 3, iy - 2, 6, 3, '#4d7c0f', '#142614');
+        px(ctx, ix - 2, iy - 1, '#84cc16', 4, 1);
+        px(ctx, ix, iy - 2, '#99f6e4', 1, 3);
+      } else {
+        drawOutlinedRect(ctx, ix - 3, iy - 2, 6, 3, '#92400e', '#261e15');
+        px(ctx, ix - 2, iy - 1, '#d97706', 4, 1);
+      }
     } else if (kind === 'stone') {
-      drawOutlinedRect(ctx, ix - 2, iy - 2, 5, 4, '#a8a29e', '#261e15');
-      px(ctx, ix - 1, iy - 1, '#e7e5e4', 2, 1);
+      drawOutlinedRect(ctx, ix - 2, iy - 2, 5, 4, isOcean ? '#334155' : '#a8a29e', isOcean ? '#0f172a' : '#261e15');
+      px(ctx, ix - 1, iy - 1, isOcean ? '#94a3b8' : '#e7e5e4', 2, 1);
     } else if (kind === 'copper') {
       drawOutlinedRect(ctx, ix - 2, iy - 2, 5, 4, '#0d9488', '#132a2e');
       px(ctx, ix - 1, iy - 1, '#5eead4', 2, 2);
     } else if (kind === 'fur') {
-      drawOutlinedRect(ctx, ix - 2, iy - 2, 5, 4, '#ea580c', '#261e15');
-      px(ctx, ix - 1, iy - 1, '#fed7aa', 2, 2);
+      if (isOcean) {
+        drawOutlinedRect(ctx, ix - 2, iy - 2, 5, 4, '#0e7490', '#0a161d');
+        px(ctx, ix - 1, iy - 1, '#a5f3fc', 2, 2);
+      } else {
+        drawOutlinedRect(ctx, ix - 2, iy - 2, 5, 4, '#ea580c', '#261e15');
+        px(ctx, ix - 1, iy - 1, '#fed7aa', 2, 2);
+      }
     }
   }
 
@@ -1190,6 +1574,54 @@
     const swing = Math.sin(workPhase);
     const ix = Math.round(x + dir * 10);
     const iy = Math.round(y - 2);
+
+    if (isOcean) {
+      // 水下工具：黑曜贝刃、珊瑚长矛、海藻篮、玄武岩楔、海藻抛网与珍珠微光球（绝无木柄、火把或铁叉！）
+      if (job === 'crafter') {
+        const sy = Math.round(swing * 5);
+        px(ctx, ix - 1, iy - 5 + sy, '#0a161d', 3, 8);
+        px(ctx, ix, iy - 4 + sy, '#e2e8f0', 1, 6); // 骨柄
+        drawOutlinedRect(ctx, ix + (dir > 0 ? 0 : -4), iy - 6 + sy, 5, 3, '#334155', '#0a161d');
+        px(ctx, ix + (dir > 0 ? 1 : -3), iy - 5 + sy, '#5eead4', 3, 1);
+      } else if (job === 'lumberjack') {
+        // 弧形黑曜贝壳割藻刀
+        const sy = Math.round(swing * 6);
+        px(ctx, ix - 1, iy - 6 + sy, '#0a161d', 3, 9);
+        px(ctx, ix, iy - 5 + sy, '#cbd5e1', 1, 7);
+        drawOutlinedRect(ctx, ix + (dir > 0 ? 1 : -5), iy - 7 + sy, 4, 5, '#0f766e', '#0a161d');
+        px(ctx, ix + (dir > 0 ? 2 : -4), iy - 6 + sy, '#99f6e4', 2, 3);
+      } else if (job === 'quarry') {
+        // 骨柄玄武岩撬楔
+        const sy = Math.round(swing * 6);
+        px(ctx, ix - 1, iy - 7 + sy, '#0a161d', 3, 10);
+        px(ctx, ix, iy - 6 + sy, '#cbd5e1', 1, 8);
+        drawOutlinedRect(ctx, ix - 3, iy - 8 + sy, 7, 2, '#475569', '#0a161d');
+        px(ctx, ix - 2, iy - 8 + sy, '#94a3b8', 5, 1);
+      } else if (job === 'farmer') {
+        // 编织海藻贝筐与贝壳小铲
+        const sy = Math.round(swing * 3);
+        drawOutlinedRect(ctx, ix - 2, iy - 2 + sy, 6, 5, '#365314', '#0a161d');
+        px(ctx, ix - 1, iy - 1 + sy, '#84cc16', 4, 1);
+        px(ctx, ix, iy + sy, '#fef9c3', 2, 2);
+      } else if (job === 'guard' || job === 'hunter') {
+        // 珊瑚骨刺长矛
+        const thrust = Math.round(Math.max(0, swing) * 4);
+        const sx = ix + dir * thrust;
+        px(ctx, sx - 1, iy - 12, '#0a161d', 3, 17);
+        px(ctx, sx, iy - 11, '#99f6e4', 1, 15);
+        drawOutlinedRect(ctx, sx - 1, iy - 15, 3, 4, '#5eead4', '#0a161d');
+        px(ctx, sx, iy - 14, '#ffffff', 1, 2);
+      } else if (job === 'fisher') {
+        // 编织海藻抛网 + 诱鱼珍珠微光球
+        const netX = ix + dir * 3;
+        px(ctx, netX, iy - 8, '#14b8a6', 1, 10);
+        px(ctx, netX + dir * 2, iy - 6, '#5eead4', 1, 8);
+        px(ctx, netX - 1, iy - 4, '#2dd4bf', 5, 1);
+        px(ctx, netX - 1, iy - 1, '#2dd4bf', 5, 1);
+        px(ctx, netX + dir * 3, iy - 9, '#fef9c3', 2, 2);
+      }
+      return;
+    }
 
     if (job === 'crafter') {
       const sy = Math.round(swing * 5);
@@ -1200,7 +1632,7 @@
       const sy = Math.round(swing * 6);
       px(ctx, ix - 1, iy - 7 + sy, '#261e15', 3, 10);
       px(ctx, ix, iy - 6 + sy, '#78350f', 1, 8);
-      drawOutlinedRect(ctx, ix + (dir > 0 ? 1 : -5), iy - 7 + sy, 4, 4, isOcean ? '#5eead4' : '#d6d3d1', '#261e15');
+      drawOutlinedRect(ctx, ix + (dir > 0 ? 1 : -5), iy - 7 + sy, 4, 4, '#d6d3d1', '#261e15');
     } else if (job === 'quarry') {
       const sy = Math.round(swing * 6);
       px(ctx, ix - 1, iy - 7 + sy, '#261e15', 3, 10);
@@ -1253,6 +1685,7 @@
   }
 
   function drawSpeciesVillager(ctx, v, size, t, species, profile, opts = {}) {
+    const isOcean = !!(profile && profile.isAquatic);
     const loco = getSpeciesLocomotion(species, profile);
     const spImg = getSpeciesSprite(species);
     const isMoving = !!opts.isMoving;
@@ -1305,11 +1738,19 @@
     if (v.carry) {
       const bx = drawX + (v.flipX ? -Math.round(size * 0.36) : Math.round(size * 0.36));
       const by = drawY + Math.round(size * 0.08);
-      drawVillagerBundle(ctx, bx, by, v.carry);
+      drawVillagerBundle(ctx, bx, by, v.carry, isOcean);
     }
 
     if (isSub && opts.showTool) {
-      drawVillagerTool(ctx, drawX, drawY, opts.toolKind || v.job, v.workPhase, v.flipX, !!(profile && profile.isAquatic));
+      drawVillagerTool(ctx, drawX, drawY, opts.toolKind || v.job, v.workPhase, v.flipX, isOcean);
+    } else if (isOcean && opts.isNight) {
+      // 水下暗夜携带发光珍珠微光球（绝非火把！）
+      const ox = Math.round(drawX + (v.flipX ? -Math.round(size * 0.38) : Math.round(size * 0.38)));
+      const oy = Math.round(drawY - 2);
+      px(ctx, ox - 1, oy - 1, '#0a161d', 4, 4);
+      px(ctx, ox, oy, '#99f6e4', 2, 2);
+      px(ctx, ox, oy, '#ffffff', 1, 1);
+      drawBayerPixelLight(ctx, ox, oy, isSub ? 9 : 6, 'rgba(94, 234, 212, 0.45)', 0.38);
     }
 
     if (isSub && v.chatTimer > 0) {
@@ -1318,13 +1759,14 @@
       if (v.job === 'scholar') {
         px(ctx, bx, by - 2, '#261e15', 3, 7);
         px(ctx, bx - 2, by, '#261e15', 7, 3);
-        px(ctx, bx + 1, by - 1, '#fef08a', 1, 5);
-        px(ctx, bx - 1, by + 1, '#fef08a', 5, 1);
+        px(ctx, bx + 1, by - 1, isOcean ? '#5eead4' : '#fef08a', 1, 5);
+        px(ctx, bx - 1, by + 1, isOcean ? '#5eead4' : '#fef08a', 5, 1);
       } else {
-        drawOutlinedRect(ctx, bx - 4, by - 3, 9, 6, '#fffbeb', '#261e15');
-        px(ctx, bx - 2, by, '#78350f', 1, 1);
-        px(ctx, bx, by, '#78350f', 1, 1);
-        px(ctx, bx + 2, by, '#78350f', 1, 1);
+        drawOutlinedRect(ctx, bx - 4, by - 3, 9, 6, isOcean ? '#f0fdfa' : '#fffbeb', isOcean ? '#0a161d' : '#261e15');
+        const dotC = isOcean ? '#0f766e' : '#78350f';
+        px(ctx, bx - 2, by, dotC, 1, 1);
+        px(ctx, bx, by, dotC, 1, 1);
+        px(ctx, bx + 2, by, dotC, 1, 1);
       }
     }
   }
@@ -1606,12 +2048,12 @@
         const L = STONE_LAYOUTS.map_stone_hearth;
         if (v.role === 'anvil') {
           v.flipX = v.x > L.anvilPos[0];
-          v.taskText = '正在打制石器';
+          v.taskText = isOcean ? '正在礁砧打磨' : '正在打制石器';
           if (struck) {
-            spawnFxBurst('hearth', L.anvilPos[0] + (Math.random() - 0.5) * 6, L.anvilPos[1] - 4, ['#fef08a', '#fb923c', '#f97316'], 3, { spdMin: 16, spdSpan: 24, vyBias: -24, life: 0.34 });
+            spawnFxBurst('hearth', L.anvilPos[0] + (Math.random() - 0.5) * 6, L.anvilPos[1] - 4, isOcean ? ['#99f6e4', '#5eead4', '#e0f2fe'] : ['#fef08a', '#fb923c', '#f97316'], 3, { spdMin: 16, spdSpan: 24, vyBias: -24, life: 0.34 });
           }
         } else if (v.role === 'sundial') {
-          v.taskText = '正在观晷研习';
+          v.taskText = isOcean ? '正在观潮刻石' : '正在观晷研习';
           if (loco !== 'sessile') {
             const pxX = L.sundialPos[0] + Math.cos(t * 0.65 + v.seed) * 26;
             const pyY = L.sundialPos[1] + 24 + Math.sin(t * 0.65 + v.seed) * 8;
@@ -1627,7 +2069,7 @@
           }
         } else if (v.role === 'patrol') {
           const pt = L.guardPatrol[Math.floor((t * 0.35 + i) % L.guardPatrol.length)];
-          v.taskText = '持矛外围巡逻';
+          v.taskText = isOcean ? '持珊瑚矛巡礁' : '持矛外围巡逻';
           if (loco !== 'sessile') {
             const dx = pt[0] - v.x, dy = pt[1] - v.y, d = Math.hypot(dx, dy);
             if (d > 2) {
@@ -1637,7 +2079,9 @@
           }
         } else {
           v.flipX = v.x > L.firePit[0];
-          v.taskText = viewData.isNight ? '围火夜话取暖' : '整理营地物资';
+          v.taskText = viewData.isNight
+            ? (isOcean ? '围聚热泉取暖' : '围火夜话取暖')
+            : (isOcean ? '整理礁穴物资' : '整理营地物资');
           if (v.stateTimer <= 0) {
             v.stateTimer = 4.5 + Math.random() * 4.5;
             v.chatTimer = 1.8;
@@ -1653,7 +2097,9 @@
           const tx = toGranary ? 101 : plot.cx;
           const ty = toGranary ? 96 : 114;
           const dx = tx - v.x, dy = ty - v.y, d = Math.hypot(dx, dy);
-          v.taskText = toGranary ? '搬运收成入仓' : '巡田收割食粮';
+          v.taskText = toGranary
+            ? (isOcean ? '搬运藻贝入冷窖' : '搬运收成入仓')
+            : (isOcean ? '巡礁采收藻贝' : '巡田收割食粮');
           if (d < 3) v.carry = toGranary ? null : 'grain';
           else { v.x += (dx / d) * 24 * dt; v.y += (dy / d) * 24 * dt; v.flipX = dx < 0; v.phase += dt * 8; }
         } else {
@@ -1671,12 +2117,14 @@
           if (v.role === 'water') {
             v.taskText = isOcean ? '导流照料藻田' : '引水浇灌农田';
             if (struck) {
-              spawnFxBurst('farm', plot.cx + (Math.random() - 0.5) * 16, plot.cy, ['#38bdf8', '#bae6fd', '#e0f2fe'], 3, { spdMin: 10, spdSpan: 14, vyBias: -14, life: 0.36 });
+              spawnFxBurst('farm', plot.cx + (Math.random() - 0.5) * 16, plot.cy, isOcean ? ['#5eead4', '#ccfbf1', '#e0f2fe'] : ['#38bdf8', '#bae6fd', '#e0f2fe'], 3, { spdMin: 10, spdSpan: 14, vyBias: -14, life: 0.36 });
             }
           } else {
-            v.taskText = profile.isFungi ? '照料腐木菌床' : (profile.isCarnivore ? '翻烤烟熏肉架' : '挥锄松土耕作');
+            v.taskText = isOcean
+              ? '照料潮汐藻贝池'
+              : (profile.isFungi ? '照料腐木菌床' : (profile.isCarnivore ? '翻烤烟熏肉架' : '挥锄松土耕作'));
             if (struck) {
-              spawnFxBurst('farm', v.x + (v.flipX ? -10 : 10), v.y + 4, ['#a16207', '#d97706', '#fef08a'], 2, { spdMin: 8, spdSpan: 14, vyBias: -14, life: 0.32 });
+              spawnFxBurst('farm', v.x + (v.flipX ? -10 : 10), v.y + 4, isOcean ? ['#2dd4bf', '#99f6e4', '#ccfbf1'] : ['#a16207', '#d97706', '#fef08a'], 2, { spdMin: 8, spdSpan: 14, vyBias: -14, life: 0.32 });
             }
           }
         }
@@ -1694,10 +2142,10 @@
           else { v.x += (dx / d) * 22 * dt; v.y += (dy / d) * 22 * dt; v.flipX = dx < 0; v.phase += dt * 8; }
         } else {
           v.flipX = v.x > tr.trunkBase[0];
-          v.taskText = isOcean ? '收割巨藻林' : '挥斧伐木采材';
+          v.taskText = isOcean ? '礁刃收割巨藻' : '挥斧伐木采材';
           if (struck) {
             sceneSim.forestTreeShake[treeIdx] = Math.max(sceneSim.forestTreeShake[treeIdx], 0.16);
-            spawnFxBurst('forest', tr.trunkBase[0] + (v.flipX ? 6 : -6), tr.trunkBase[1] - 4, isOcean ? ['#5eead4', '#ccfbf1'] : ['#b45309', '#fde68a', '#4ade80'], 3, { spdMin: 14, spdSpan: 22, vyBias: -16, life: 0.38 });
+            spawnFxBurst('forest', tr.trunkBase[0] + (v.flipX ? 6 : -6), tr.trunkBase[1] - 4, isOcean ? ['#5eead4', '#84cc16', '#ccfbf1'] : ['#b45309', '#fde68a', '#4ade80'], 3, { spdMin: 14, spdSpan: 22, vyBias: -16, life: 0.38 });
           }
         }
       } else if (zoneId === 'quarry') {
@@ -1709,14 +2157,16 @@
           const tx = toYard ? L.stonePad.x + 14 : 210;
           const ty = toYard ? L.stonePad.y + 4 : 134;
           const dx = tx - v.x, dy = ty - v.y, d = Math.hypot(dx, dy);
-          v.taskText = '搬运石块堆放';
+          v.taskText = isOcean ? '搬运玄武礁石' : '搬运石块堆放';
           if (d < 3.5) v.carry = toYard ? null : (state.techs.prospecting ? 'copper' : 'stone');
           else { v.x += (dx / d) * 20 * dt; v.y += (dy / d) * 20 * dt; v.flipX = dx < 0; v.phase += dt * 7.5; }
         } else {
           v.flipX = v.x > node.x;
-          v.taskText = isCopper ? '挥镐开采铜脉' : '挥镐撬采岩块';
+          v.taskText = isCopper
+            ? (isOcean ? '撬采热泉铜脉' : '挥镐开采铜脉')
+            : (isOcean ? '撬采火山岩块' : '挥镐撬采岩块');
           if (struck) {
-            const cols = isCopper ? ['#2dd4bf', '#fef08a', '#5eead4'] : ['#d6d3d1', '#a8a29e', '#fef9c3'];
+            const cols = isCopper ? ['#2dd4bf', '#fef08a', '#5eead4'] : (isOcean ? ['#94a3b8', '#5eead4', '#e2e8f0'] : ['#d6d3d1', '#a8a29e', '#fef9c3']);
             spawnFxBurst('quarry', node.x + (Math.random() - 0.5) * 14, node.y + 18, cols, 3, { spdMin: 16, spdSpan: 24, vyBias: -20, life: 0.36 });
           }
         }
@@ -1724,7 +2174,7 @@
         const L = STONE_LAYOUTS.map_stone_river;
         if (v.role === 'fish') {
           v.flipX = true;
-          v.taskText = isOcean ? '洋流张网捕捞' : '河湾甩竿捕鱼';
+          v.taskText = isOcean ? '洋流张网捕鱼' : '河湾甩竿捕鱼';
           if (v.stateTimer <= 0) {
             v.stateTimer = 3.0 + Math.random() * 2.4;
             spawnRipple('river', L.fishEddy.x + (Math.random() - 0.5) * 18, L.fishEddy.y + (Math.random() - 0.5) * 10, '#e0f2fe');
@@ -1733,14 +2183,14 @@
             }
           }
         } else if (v.role === 'stalk') {
-          v.taskText = '草丛潜行追猎';
+          v.taskText = isOcean ? '礁滩潜行伏猎' : '草丛潜行追猎';
           if (loco !== 'sessile') {
             const pt = L.preySpawns[Math.floor((t * 0.28 + i) % L.preySpawns.length)];
             const dx = pt[0] - v.x, dy = pt[1] - v.y, d = Math.hypot(dx, dy);
             if (d > 3) { v.x += (dx / d) * 20 * dt; v.y += (dy / d) * 20 * dt; v.flipX = dx < 0; v.phase += dt * 7; }
           }
         } else {
-          v.taskText = '河岸哨戒巡逻';
+          v.taskText = isOcean ? '海沟礁阵巡逻' : '河岸哨戒巡逻';
           if (loco !== 'sessile') {
             const pxX = 250 + Math.sin(t * 0.6 + v.seed) * 44;
             const pyY = 162 + Math.cos(t * 0.5 + v.seed) * 12;
@@ -1787,7 +2237,7 @@
       }
     }
 
-    // 2. 农田害虫 / 杂草
+    // 2. 农田害虫 / 海胆藻害
     if (!sceneSim.farmPest.active) {
       sceneSim.farmPest.cooldown -= dt;
       if (sceneSim.farmPest.cooldown <= 0 && activePlots > 0) {
@@ -1803,7 +2253,7 @@
       }
     }
 
-    // 3. 林地野果刷新 & 旱季林缘火星
+    // 3. 林地野果/礁贝刷新 & 陆地旱季林缘火星（水下绝对禁火！）
     if (!sceneSim.forestForage.active) {
       sceneSim.forestForage.respawn -= dt;
       if (sceneSim.forestForage.respawn <= 0) sceneSim.forestForage.active = true;
@@ -1844,7 +2294,7 @@
       }
     }
 
-    // 5. 河岸跃鱼与草丛猎物
+    // 5. 洄水鱼群与猎物/礁蟹群
     if (!sceneSim.riverFishJump.active) {
       sceneSim.riverFishJump.nextIn -= dt;
       if (sceneSim.riverFishJump.nextIn <= 0) {
@@ -1906,7 +2356,7 @@
       return { text: raid.phase === 'warn' ? `⚠ 预警:${raid.name}` : '⚠ 袭扰! 击退', tone: 'danger' };
     }
     if (zoneId === 'farm') {
-      if (sceneSim.farmPest.active) return { text: '🐛 田间除害', tone: 'warn' };
+      if (sceneSim.farmPest.active) return { text: isOcean ? '🟣 清理海胆' : '🐛 田间除害', tone: 'warn' };
       const b = (state && state.buildings) || {};
       const activeN = Math.max(1, Math.min(6, (b.farm || 0) + (state && state.techs && state.techs.farming ? 1 : 0)));
       const hasRipe = sceneSim.farmPlots.slice(0, activeN).some(p => p.growth >= 0.85);
@@ -1915,14 +2365,14 @@
         return { text: txt, tone: 'gold' };
       }
     } else if (zoneId === 'forest') {
-      if (sceneSim.forestFire.active) return { text: '🔥 林缘火星', tone: 'danger' };
-      if (sceneSim.forestForage.active) return { text: isOcean ? '🐚 礁间贝果' : '🫐 林间野果', tone: 'gold' };
+      if (sceneSim.forestFire.active && !isOcean) return { text: '🔥 林缘火星', tone: 'danger' };
+      if (sceneSim.forestForage.active) return { text: isOcean ? '🐚 采摘礁贝' : '🫐 林间野果', tone: 'gold' };
     } else if (zoneId === 'quarry') {
-      if (sceneSim.quarryRockfall.active) return { text: '🪨 松动落石', tone: 'warn' };
-      if (state && state.techs && state.techs.prospecting) return { text: '✨ 铜脉闪光', tone: 'teal' };
+      if (sceneSim.quarryRockfall.active) return { text: isOcean ? '🪨 排险清礁' : '🪨 松动落石', tone: 'warn' };
+      if (state && state.techs && state.techs.prospecting) return { text: isOcean ? '✨ 热泉铜脉' : '✨ 铜脉闪光', tone: 'teal' };
     } else if (zoneId === 'river') {
       if (sceneSim.riverPrey.active) {
-        return { text: isOcean ? '🦀 蟹群出没' : '🦌 猎物出没', tone: 'gold' };
+        return { text: isOcean ? '🦀 礁滩伏猎' : '🦌 猎物出没', tone: 'gold' };
       }
     }
     return null;
@@ -1941,7 +2391,7 @@
     const seasonId = (viewData.season && viewData.season.id) || 'spring';
     const Z = layout.zones;
 
-    // 1. 农田土壤作物条纹（冬季采用金褐麦茬+细雪点，不再出现生硬白块！）
+    // 1. 农田/藻贝田条纹 + 粮仓/冷流储鲜窖
     const farmN = Math.min(5, b.farm || 0);
     if (farmN > 0) {
       const sb = Z.farm.soilBounds;
@@ -1952,7 +2402,7 @@
       for (let i = 0; i < farmN; i++) {
         const rx = sb[0] + 18 + (i % 2) * 58;
         const ry = sb[1] + 12 + Math.floor(i / 2) * 18;
-        drawOutlinedRect(ctx, rx, ry, 46, 12, isOcean ? '#0f766e' : '#582f0e', '#261e15');
+        drawOutlinedRect(ctx, rx, ry, 46, 12, isOcean ? '#0f766e' : '#582f0e', isOcean ? '#0a161d' : '#261e15');
         for (let r = 0; r < 3; r++) {
           px(ctx, rx + 3, ry + 2 + r * 3, cropCol, 40, 2);
           if (seasonId === 'winter' && !isOcean) {
@@ -1961,22 +2411,30 @@
         }
       }
       if ((b.granary || 0) > 0) {
-        drawOutlinedRect(ctx, sb[0] + 22, sb[1] - 3, 14, 9, '#b45309', '#261e15');
-        drawPitchedRoof(ctx, sb[0] + 29, sb[1] - 9, 2, 9, 6, '#f59e0b', '#fef08a', '#b45309', '#261e15');
+        if (isOcean) {
+          drawOceanColdVault(ctx, sb[0] + 29, sb[1] - 2, b.granary, isNight, false, 0.56);
+        } else {
+          drawOutlinedRect(ctx, sb[0] + 22, sb[1] - 3, 14, 9, '#b45309', '#261e15');
+          drawPitchedRoof(ctx, sb[0] + 29, sb[1] - 9, 2, 9, 6, '#f59e0b', '#fef08a', '#b45309', '#261e15');
+        }
       }
     }
 
-    // 2. 林地伐木柴堆
+    // 2. 林地伐木柴堆 / 海底捆扎巨藻束
     if ((b.lumber_camp || 0) > 0) {
       const [lx, ly] = Z.forest.timberPos;
       const stacks = Math.min(3, b.lumber_camp);
       for (let i = 0; i < stacks; i++) {
-        drawOutlinedRect(ctx, lx - 10 + i * 11, ly + (i % 2) * 3, 10, 5, isOcean ? '#0f766e' : '#92400e', '#261e15');
-        px(ctx, lx - 9 + i * 11, ly + 1 + (i % 2) * 3, isOcean ? '#5eead4' : '#d97706', 8, 2);
+        if (isOcean) {
+          drawOceanKelpBundle(ctx, lx - 6 + i * 12, ly + (i % 2) * 4, 0.65);
+        } else {
+          drawOutlinedRect(ctx, lx - 10 + i * 11, ly + (i % 2) * 3, 10, 5, '#92400e', '#261e15');
+          px(ctx, lx - 9 + i * 11, ly + 1 + (i % 2) * 3, '#d97706', 8, 2);
+        }
       }
     }
 
-    // 3. 采石矿崖：铜脉闪烁与木框矿洞口
+    // 3. 采石矿崖：铜脉闪烁与矿洞口（陆地木框 / 海底玄武岩拱门+发光矿晶）
     if (techs.prospecting || (b.copper_mine || 0) > 0) {
       for (let i = 0; i < Z.quarry.oreGlints.length; i++) {
         const [ox, oy] = Z.quarry.oreGlints[i];
@@ -1990,28 +2448,40 @@
     }
     if ((b.copper_mine || 0) > 0) {
       const [mx, my] = Z.quarry.minePos;
-      drawOutlinedRect(ctx, mx - 8, my - 6, 16, 12, '#78350f', '#261e15');
-      px(ctx, mx - 5, my - 3, '#1c1917', 10, 9);
-      px(ctx, mx - 7, my - 5, '#d97706', 14, 2);
-      if (isNight) drawBayerPixelLight(ctx, mx, my + 2, 14, 'rgba(251,191,36,0.55)', 0.45);
+      if (isOcean) {
+        drawOceanBasaltMineArch(ctx, mx, my + 4, t, isNight, 0.56);
+      } else {
+        drawOutlinedRect(ctx, mx - 8, my - 6, 16, 12, '#78350f', '#261e15');
+        px(ctx, mx - 5, my - 3, '#1c1917', 10, 9);
+        px(ctx, mx - 7, my - 5, '#d97706', 14, 2);
+        if (isNight) drawBayerPixelLight(ctx, mx, my + 2, 14, 'rgba(251,191,36,0.55)', 0.45);
+      }
     }
 
-    // 4. 河岸木栅哨塔与渔猎营
+    // 4. 河岸木栅哨塔与渔猎营 / 海沟珊瑚哨戒阵与渔猎站
     if ((b.palisade || 0) > 0) {
       const [tx, ty] = Z.river.towerPos;
-      for (let i = 0; i < 5; i++) {
-        drawOutlinedRect(ctx, tx - 14 + i * 5, ty + 2, 3, 10, '#78350f', '#261e15');
+      if (isOcean) {
+        drawOceanReefTower(ctx, tx + 6, ty + 2, t, isNight, 0.65);
+      } else {
+        for (let i = 0; i < 5; i++) {
+          drawOutlinedRect(ctx, tx - 14 + i * 5, ty + 2, 3, 10, '#78350f', '#261e15');
+        }
+        drawOutlinedRect(ctx, tx + 10, ty - 10, 10, 19, '#92400e', '#261e15');
+        drawPitchedRoof(ctx, tx + 15, ty - 16, 2, 8, 6, '#d97706', '#fbbf24', '#92400e', '#261e15');
+        if (isNight) drawBayerPixelLight(ctx, tx + 15, ty - 12, 16, 'rgba(251,191,36,0.55)', 0.45);
       }
-      drawOutlinedRect(ctx, tx + 10, ty - 10, 10, 19, '#92400e', '#261e15');
-      drawPitchedRoof(ctx, tx + 15, ty - 16, 2, 8, 6, '#d97706', '#fbbf24', '#92400e', '#261e15');
-      if (isNight) drawBayerPixelLight(ctx, tx + 15, ty - 12, 16, 'rgba(251,191,36,0.55)', 0.45);
     }
     if ((b.hunting_camp || 0) > 0) {
       const [cx, cy] = Z.river.campPos;
-      drawPitchedRoof(ctx, cx, cy - 6, 2, 7, 8, '#b45309', '#fde68a', '#78350f', '#261e15');
+      if (isOcean) {
+        drawOceanFishingPavilion(ctx, cx, cy, 0.62);
+      } else {
+        drawPitchedRoof(ctx, cx, cy - 6, 2, 7, 8, '#b45309', '#fde68a', '#78350f', '#261e15');
+      }
     }
 
-    // 5. 篝火营地：8 坑位有机草棚/礁穴 + 日晷 + 图腾 + 工坊 + 陶窑 + 中央篝火
+    // 5. 核心聚落：8 坑位有机草棚/礁穴 + 日晷/潮汐石标 + 图腾/潮汐石碑 + 工坊 + 陶窑/熔铸室 + 中央篝火/热泉
     const hZ = Z.hearth;
     const hutCount = Math.min(hZ.hutSlots.length, b.housing || 0);
     for (let i = 0; i < hutCount; i++) {
@@ -2021,23 +2491,46 @@
     }
     if (techs.sundial) {
       const [sx, sy] = hZ.sundialPos;
-      drawPitchedRoof(ctx, sx, sy - 9, 1, 2, 10, '#78716c', '#e7e5e4', '#57534e', '#261e15');
+      if (isOcean) {
+        drawPitchedRoof(ctx, sx, sy - 11, 1, 3, 12, '#1e3a46', '#4a6b78', '#122630', '#0a161d');
+        px(ctx, sx - 1, sy - 7, '#5eead4', 3, 1);
+        px(ctx, sx - 1, sy - 4, '#2dd4bf', 3, 1);
+      } else {
+        drawPitchedRoof(ctx, sx, sy - 9, 1, 2, 10, '#78716c', '#e7e5e4', '#57534e', '#261e15');
+      }
     }
     if ((b.totem || 0) > 0) {
       const [tx, ty] = hZ.totemPos;
-      drawOutlinedRect(ctx, tx - 2, ty - 11, 4, 13, '#78350f', '#261e15');
-      drawOutlinedRect(ctx, tx - 5, ty - 9, 10, 3, '#f59e0b', '#261e15');
+      if (isOcean) {
+        drawPitchedRoof(ctx, tx, ty - 13, 1, 3, 15, '#1c3540', '#4a6b78', '#10222b', '#0a161d');
+        drawOutlinedRect(ctx, tx - 4, ty - 8, 8, 2, '#0f766e', '#0a161d');
+        px(ctx, tx - 1, ty - 14, '#5eead4', 2, 2);
+      } else {
+        drawOutlinedRect(ctx, tx - 2, ty - 11, 4, 13, '#78350f', '#261e15');
+        drawOutlinedRect(ctx, tx - 5, ty - 9, 10, 3, '#f59e0b', '#261e15');
+      }
     }
     if ((b.workshop || 0) > 0) {
       const [wx, wy] = hZ.workshopPos;
-      drawOutlinedRect(ctx, wx - 6, wy - 3, 12, 6, '#78716c', '#261e15');
-      drawPitchedRoof(ctx, wx, wy - 8, 3, 8, 5, '#d97706', '#fbbf24', '#92400e', '#261e15');
+      if (isOcean) {
+        drawPixelOval(ctx, wx - 2, wy + 1, 6, 3, '#243b46', '#64748b', '#14242c', '#0a161d');
+        drawPixelOval(ctx, wx + 5, wy + 2, 4, 2, '#cbd5e1', '#f8fafc', '#94a3b8', '#0f172a');
+        drawOutlinedRect(ctx, wx - 6, wy - 7, 13, 2, '#0f766e', '#0a161d');
+        px(ctx, wx, wy - 5, '#99f6e4', 2, 2);
+      } else {
+        drawOutlinedRect(ctx, wx - 6, wy - 3, 12, 6, '#78716c', '#261e15');
+        drawPitchedRoof(ctx, wx, wy - 8, 3, 8, 5, '#d97706', '#fbbf24', '#92400e', '#261e15');
+      }
     }
     if ((b.kiln || 0) > 0) {
       const [kx, ky] = hZ.kilnPos;
-      drawBayerPixelLight(ctx, kx, ky, 16, 'rgba(249,115,22,0.6)', 0.52);
-      drawPixelDome(ctx, kx, ky + 4, 6, 9, '#b45309', '#ea580c', '#7c2d12', '#261e15');
-      px(ctx, kx - 2, ky + 1, '#fef08a', 4, 3);
+      if (isOcean) {
+        drawKiln(ctx, kx, ky, t, true, 0.56);
+      } else {
+        drawBayerPixelLight(ctx, kx, ky, 16, 'rgba(249,115,22,0.6)', 0.52);
+        drawPixelDome(ctx, kx, ky + 4, 6, 9, '#b45309', '#ea580c', '#7c2d12', '#261e15');
+        px(ctx, kx - 2, ky + 1, '#fef08a', 4, 3);
+      }
     }
 
     drawHearthFire(ctx, layout.firePit[0], layout.firePit[1], t, !!techs.fire, isOcean, isNight, (state && state.fireStokeTimer > 0), false, isDedicatedMap);
@@ -2060,7 +2553,10 @@
     }
     const sortedOv = overviewVillagers.slice().sort((a, c) => a.y - c.y);
     for (const v of sortedOv) {
-      drawSpeciesVillager(ctx, v, 17, t, viewData.species, profile, { isMoving: !isNight || Math.hypot(v.x - 208, v.y - 124) > 30 });
+      drawSpeciesVillager(ctx, v, 17, t, viewData.species, profile, {
+        isMoving: !isNight || Math.hypot(v.x - 208, v.y - 124) > 30,
+        isNight
+      });
     }
 
     // 7. 袭扰敌群
@@ -2128,17 +2624,21 @@
     if (zoneId === 'hearth') {
       const L = STONE_LAYOUTS.map_stone_hearth;
 
-      // 储物棚（建 shed > 0 后显示于西北侧空地）
+      // 储物棚 / 礁岩储藏洞（建 shed > 0 后显示于西北侧空地）
       if ((b.shed || 0) > 0) {
         const [sx, sy] = L.shedPos;
-        drawPixelOvalShadow(ctx, sx, sy + 8, 16, 5);
-        drawOutlinedRect(ctx, sx - 13, sy - 3, 26, 10, '#92400e', '#261e15');
-        drawPitchedRoof(ctx, sx, sy - 11, 5, 16, 8, '#d97706', '#fbbf24', '#92400e', '#261e15');
-        px(ctx, sx - 9, sy + 1, '#a8a29e', 5, 4);
-        px(ctx, sx + 4, sy + 1, '#facc15', 5, 4);
+        if (isOcean) {
+          drawOceanStorageCavern(ctx, sx, sy);
+        } else {
+          drawPixelOvalShadow(ctx, sx, sy + 8, 16, 5);
+          drawOutlinedRect(ctx, sx - 13, sy - 3, 26, 10, '#92400e', '#261e15');
+          drawPitchedRoof(ctx, sx, sy - 11, 5, 16, 8, '#d97706', '#fbbf24', '#92400e', '#261e15');
+          px(ctx, sx - 9, sy + 1, '#a8a29e', 5, 4);
+          px(ctx, sx + 4, sy + 1, '#facc15', 5, 4);
+        }
       }
 
-      // 圣石祭台（日晷与图腾）
+      // 圣石祭台（日晷与图腾 / 潮汐石标与潮汐石碑）
       drawSundialAndTotem(ctx, L.monumentBase[0], L.monumentBase[1], t, state, viewData, isDedicatedMap);
 
       // 上排生长居所（精确对应 map_stone_hearth.layout.json 10 个 hutSlots）
@@ -2149,13 +2649,13 @@
         }
       }
 
-      // 中央大篝火 [208, 114]（在精绘石圈上直接点燃火焰与 Bayer 暖光！）
+      // 中央大篝火 / 海底热泉烟囱 [208, 114]
       drawHearthFire(ctx, L.firePit[0], L.firePit[1], t, !!techs.fire, isOcean, isNight, state.fireStokeTimer > 0, true, isDedicatedMap);
 
-      // 石砧工坊 [78, 168] & 高温陶窑 [294, 152]
+      // 石砧工坊 / 礁石工坊 [78, 168] & 高温陶窑 / 玄武岩热泉熔铸室 [294, 152]
       drawStoneAnvilWorkshop(ctx, L.anvilPos[0], L.anvilPos[1], b.workshop || 0, isOcean, isDedicatedMap);
       if ((b.kiln || 0) > 0) {
-        drawKiln(ctx, L.kilnPos[0], L.kilnPos[1], t, isOcean);
+        drawKiln(ctx, L.kilnPos[0], L.kilnPos[1], t, isOcean, 1.0);
       }
 
       // 下排生长居所
@@ -2183,6 +2683,19 @@
       const L = STONE_LAYOUTS.map_stone_farm;
       const activePlots = Math.max(1, Math.min(6, (b.farm || 0) + (techs.farming ? 1 : 0)));
 
+      if (isOcean && !isDedicatedMap) {
+        // 回退海底图上绘制洋流导流礁石沟与闸门基石
+        ctx.save();
+        ctx.strokeStyle = 'rgba(13, 148, 136, 0.42)';
+        ctx.lineWidth = 14;
+        ctx.beginPath();
+        L.canalPath.forEach((pt, idx) => idx === 0 ? ctx.moveTo(pt[0], pt[1]) : ctx.lineTo(pt[0], pt[1]));
+        ctx.stroke();
+        ctx.restore();
+        drawPixelOval(ctx, L.sluiceGate.x, L.sluiceGate.y + 4, 14, 6, '#1e3a46', '#4a6b78', '#10222b', '#0a161d');
+        px(ctx, L.sluiceGate.x - 6, L.sluiceGate.y - 2, '#5eead4', 12, 2);
+      }
+
       drawFarmCanalEffects(ctx, L, t, (b.irrigation || 0) > 0 || (state && state.canalBoostTimer > 0), isOcean);
 
       const storageCount = (b.granary || 0) + (b.shed || 0);
@@ -2192,7 +2705,7 @@
         const plot = L.cropPlots[i];
         const ps = sceneSim.farmPlots[i];
         const isHov = hoveredTarget && hoveredTarget.kind === 'plot' && hoveredTarget.plotIdx === i;
-        drawFarmCropPlot(ctx, plot, ps, i < activePlots, t, viewData);
+        drawFarmCropPlot(ctx, plot, ps, i < activePlots, t, viewData, isDedicatedMap);
         if (isHov) {
           ctx.save();
           ctx.strokeStyle = '#facc15';
@@ -2214,9 +2727,9 @@
         if (isImgReady(pestImg)) {
           drawCrispSpritePx(ctx, pestImg, pxX, pyY + Math.sin(t * 8) * 1.5, 22, 22, Math.sin(t * 2) < 0);
         } else {
-          drawPixelOval(ctx, pxX, pyY, 6, 5, '#65a30d', '#bef264', '#365314', '#14532d');
+          drawPixelOval(ctx, pxX, pyY, 6, 5, isOcean ? '#581c87' : '#65a30d', isOcean ? '#c084fc' : '#bef264', isOcean ? '#3b0764' : '#365314', '#142614');
         }
-        drawPixelPill(ctx, pxX, pyY - 16, '🐛 点击除害', { bg: '#fff1f2', border: '#be123c', fg: '#9f1239' });
+        drawPixelPill(ctx, pxX, pyY - 16, isOcean ? '🟣 清理海胆' : '🐛 点击除害', { bg: '#fff1f2', border: '#be123c', fg: '#9f1239' });
       }
 
       drawSubSceneRaiders(ctx, 'farm', t, viewData, 208, 194);
@@ -2228,8 +2741,10 @@
 
       const hovGran = hoveredTarget && hoveredTarget.kind === 'action' && hoveredTarget.id === 'check_granary';
       const hovSluice = hoveredTarget && hoveredTarget.kind === 'action' && hoveredTarget.id === 'tend_canal';
-      drawHotspotCue(ctx, L.storagePad.x, L.storagePad.y, 24, storageCount > 0 ? '通风护粮' : '粮仓地台', hovGran, viewData.badgesVisible !== false);
-      drawHotspotCue(ctx, L.sluiceGate.x, L.sluiceGate.y, 24, isOcean ? '调节潮闸' : '开闸引水', hovSluice, viewData.badgesVisible !== false);
+      drawHotspotCue(ctx, L.storagePad.x, L.storagePad.y, 24,
+        isOcean ? (storageCount > 0 ? '冷窖保鲜' : '冷窖基台') : (storageCount > 0 ? '通风护粮' : '粮仓地台'),
+        hovGran, viewData.badgesVisible !== false);
+      drawHotspotCue(ctx, L.sluiceGate.x, L.sluiceGate.y, 24, isOcean ? '导流引潮' : '开闸引水', hovSluice, viewData.badgesVisible !== false);
       // 选一块没有害虫的成熟田畦挂标牌，避免与害虫标牌堆叠
       if (viewData.badgesVisible !== false) {
         const pestIdx = sceneSim.farmPest.active ? (sceneSim.farmPest.plotIdx % 6) : -1;
@@ -2237,7 +2752,7 @@
         if (ripeIdx < 0) ripeIdx = sceneSim.farmPlots.findIndex((p, idx) => idx < activePlots && p.growth >= 0.85);
         if (ripeIdx >= 0 && ripeIdx !== pestIdx) {
           const rp = L.cropPlots[ripeIdx];
-          const ripeLbl = isOcean ? '✨ 采收藻贝' : (profile.isFungi ? '🍄 采收菌菇' : (profile.isCarnivore ? '🥩 收取熏肉' : '✨ 熟穗可收'));
+          const ripeLbl = isOcean ? '✨ 藻贝可收' : (profile.isFungi ? '🍄 采收菌菇' : (profile.isCarnivore ? '🥩 收取熏肉' : '✨ 熟穗可收'));
           drawPixelPill(ctx, rp.cx, rp.y - 4 + Math.round(Math.sin(t * 4) * 1.5), ripeLbl, {
             bg: '#fefce8', border: '#ca8a04', fg: '#854d0e'
           });
@@ -2246,7 +2761,7 @@
 
     } else if (zoneId === 'forest') {
       const L = STONE_LAYOUTS.map_stone_forest;
-      // 1. 三棵可伐巨木（dedicated 底图已精绘 3 棵巨木，仅叠加砍伐震叶光效与悬停高亮！）
+      // 1. 三处可采巨木 / 巨藻丛与珊瑚林
       for (let i = 0; i < L.harvestTrees.length; i++) {
         const tr = L.harvestTrees[i];
         const isHov = hoveredTarget && hoveredTarget.kind === 'tree' && hoveredTarget.treeIdx === i;
@@ -2254,48 +2769,52 @@
           drawFallbackTree(ctx, tr.x, tr.y, sceneSim.forestTreeShake[i], t, isOcean, isHov);
         } else {
           if (sceneSim.forestTreeShake[i] > 0) {
-            drawBayerPixelLight(ctx, tr.trunkBase[0], tr.trunkBase[1] - 6, 22, 'rgba(254, 240, 138, 0.58)', 0.5);
+            drawBayerPixelLight(ctx, tr.trunkBase[0], tr.trunkBase[1] - 6, 22, isOcean ? 'rgba(94, 234, 212, 0.58)' : 'rgba(254, 240, 138, 0.58)', 0.5);
             const drop = Math.round((0.28 - sceneSim.forestTreeShake[i]) * 55);
-            px(ctx, tr.x - 10 + Math.sin(t * 20) * 4, tr.y + drop, '#86efac', 2, 2);
-            px(ctx, tr.x + 8 - Math.sin(t * 18) * 3, tr.y + 4 + drop, '#4ade80', 2, 2);
+            px(ctx, tr.x - 10 + Math.sin(t * 20) * 4, tr.y + drop, isOcean ? '#5eead4' : '#86efac', 2, 2);
+            px(ctx, tr.x + 8 - Math.sin(t * 18) * 3, tr.y + 4 + drop, isOcean ? '#84cc16' : '#4ade80', 2, 2);
           }
           if (isHov) {
-            drawBayerPixelLight(ctx, tr.x, tr.y, 28, 'rgba(254, 240, 138, 0.45)', 0.38);
+            drawBayerPixelLight(ctx, tr.x, tr.y, 28, isOcean ? 'rgba(94, 234, 212, 0.45)' : 'rgba(254, 240, 138, 0.45)', 0.38);
           }
         }
       }
 
-      // 2. 伐木堆场原木堆（精确落于 lumberSlots [[124,152],[156,142],[182,152],[152,164]]）
+      // 2. 原木堆 / 捆扎巨藻束（压海石）
       const camps = Math.min(L.lumberSlots.length, b.lumber_camp || 0);
       for (let i = 0; i < camps; i++) {
         const [lx, ly] = L.lumberSlots[i];
-        drawPixelOvalShadow(ctx, lx, ly + 4, 11, 3);
-        drawOutlinedRect(ctx, lx - 9, ly - 2, 18, 5, isOcean ? '#0f766e' : '#92400e', '#261e15');
-        px(ctx, lx - 8, ly - 1, isOcean ? '#5eead4' : '#d97706', 14, 2);
-        px(ctx, lx + 6, ly - 1, '#fde68a', 2, 3);
-        drawOutlinedRect(ctx, lx - 7, ly - 6, 15, 4, isOcean ? '#14b8a6' : '#b45309', '#261e15');
-        px(ctx, lx - 6, ly - 5, isOcean ? '#99f6e4' : '#f59e0b', 11, 1);
+        if (isOcean) {
+          drawOceanKelpBundle(ctx, lx, ly, 1.0);
+        } else {
+          drawPixelOvalShadow(ctx, lx, ly + 4, 11, 3);
+          drawOutlinedRect(ctx, lx - 9, ly - 2, 18, 5, '#92400e', '#261e15');
+          px(ctx, lx - 8, ly - 1, '#d97706', 14, 2);
+          px(ctx, lx + 6, ly - 1, '#fde68a', 2, 3);
+          drawOutlinedRect(ctx, lx - 7, ly - 6, 15, 4, '#b45309', '#261e15');
+          px(ctx, lx - 6, ly - 5, '#f59e0b', 11, 1);
+        }
       }
 
-      // 3. 倒木野果丛 [306, 172]（dedicated 底图已精绘倒木灌木，熟果期闪烁红橙鲜果与金菇！）
+      // 3. 倒木野果丛 / 珊瑚礁贝丛 [306, 172]
       if (sceneSim.forestForage.active) {
         const fn = L.forageNode;
-        drawBayerPixelLight(ctx, fn.x, fn.y - 2, 20, 'rgba(254, 240, 138, 0.52)', 0.42);
+        drawBayerPixelLight(ctx, fn.x, fn.y - 2, 20, isOcean ? 'rgba(94, 234, 212, 0.52)' : 'rgba(254, 240, 138, 0.52)', 0.42);
         if (!isDedicatedMap) {
           drawPixelOvalShadow(ctx, fn.x, fn.y + 8, 16, 5);
-          drawPixelOval(ctx, fn.x - 6, fn.y, 10, 7, isOcean ? '#0d9488' : '#15803d', isOcean ? '#5eead4' : '#4ade80', '#14532d', '#142614');
-          drawPixelOval(ctx, fn.x + 7, fn.y + 1, 9, 6, isOcean ? '#0f766e' : '#166534', isOcean ? '#99f6e4' : '#22c55e', '#14532d', '#142614');
+          drawPixelOval(ctx, fn.x - 6, fn.y, 10, 7, isOcean ? '#0f766e' : '#15803d', isOcean ? '#5eead4' : '#4ade80', isOcean ? '#134e4a' : '#14532d', '#0a161d');
+          drawPixelOval(ctx, fn.x + 7, fn.y + 1, 9, 6, isOcean ? '#243b46' : '#166534', isOcean ? '#99f6e4' : '#22c55e', isOcean ? '#14242c' : '#14532d', '#0a161d');
         }
-        const bCols = isOcean ? ['#fef9c3', '#5eead4', '#fde047'] : ['#ef4444', '#f97316', '#fde047'];
+        const bCols = isOcean ? ['#fef9c3', '#5eead4', '#e0f2fe'] : ['#ef4444', '#f97316', '#fde047'];
         const pts = [[-22, -6], [-12, -2], [-2, -8], [10, 2], [20, -2], [4, 6]];
         for (let k = 0; k < pts.length; k++) {
           const bx = fn.x + pts[k][0], by = fn.y + pts[k][1];
-          drawOutlinedRect(ctx, bx, by, 3, 3, bCols[k % bCols.length], '#261e15');
+          drawOutlinedRect(ctx, bx, by, 3, 3, bCols[k % bCols.length], isOcean ? '#0a161d' : '#261e15');
           px(ctx, bx, by, '#ffffff', 1, 1);
         }
       }
 
-      // 4. 旱季林缘火星
+      // 4. 旱季林缘火星（严格仅陆地）
       if (sceneSim.forestFire.active && !isOcean) {
         const [wx, wy] = L.wildfireSpots[sceneSim.forestFire.spotIdx % L.wildfireSpots.length];
         drawBayerPixelLight(ctx, wx, wy - 4, 26, 'rgba(249, 115, 22, 0.72)', 0.65);
@@ -2309,20 +2828,20 @@
         return tr.trunkBase;
       });
 
-      // 林地顶层标牌（浮于小人上方，永不遮挡文字）
+      // 林地 / 巨藻珊瑚林顶层标牌
       for (let i = 0; i < L.harvestTrees.length; i++) {
         const tr = L.harvestTrees[i];
         const isHov = hoveredTarget && hoveredTarget.kind === 'tree' && hoveredTarget.treeIdx === i;
         if (isHov || (i === 0 && viewData.badgesVisible !== false)) {
-          drawPixelPill(ctx, tr.trunkBase[0], tr.trunkBase[1] + 10, isOcean ? '收割巨藻' : tr.label, {
-            bg: isHov ? '#fef3c7' : '#fffdf5', border: isHov ? '#b45309' : '#15803d', fg: '#14532d'
+          drawPixelPill(ctx, tr.trunkBase[0], tr.trunkBase[1] + 10, isOcean ? (tr.oceanLabel || '巨藻丛') : tr.label, {
+            bg: isHov ? '#fef3c7' : '#fffdf5', border: isHov ? '#b45309' : (isOcean ? '#0f766e' : '#15803d'), fg: isOcean ? '#134e4a' : '#14532d'
           });
         }
       }
       if (sceneSim.forestForage.active) {
         const fn = L.forageNode;
         const isHov = hoveredTarget && hoveredTarget.kind === 'action' && hoveredTarget.id === 'forage_berry';
-        drawHotspotCue(ctx, fn.x, fn.y, 22, isOcean ? '拾取礁贝' : '采摘野果', isHov, viewData.badgesVisible !== false);
+        drawHotspotCue(ctx, fn.x, fn.y, 22, isOcean ? '采摘礁贝' : '采摘野果', isHov, viewData.badgesVisible !== false);
       }
       if (sceneSim.forestFire.active && !isOcean) {
         const [wx, wy] = L.wildfireSpots[sceneSim.forestFire.spotIdx % L.wildfireSpots.length];
@@ -2335,22 +2854,22 @@
         drawFallbackQuarryCliff(ctx, isOcean);
       }
 
-      // 1. 黑燧石脉 [84, 68]
+      // 1. 黑燧石脉 / 黑曜燧石脉 [84, 68]
       const hovFlint = hoveredTarget && hoveredTarget.kind === 'action' && hoveredTarget.id === 'chip_stone';
       if (!isDedicatedMap) {
-        drawPixelOval(ctx, L.flintVein.x, L.flintVein.y, 20, 12, '#44403c', '#a8a29e', '#292524', '#1c1917');
+        drawPixelOval(ctx, L.flintVein.x, L.flintVein.y, 20, 12, isOcean ? '#1e293b' : '#44403c', isOcean ? '#64748b' : '#a8a29e', isOcean ? '#0f172a' : '#292524', '#0a161d');
       }
       if (Math.sin(t * 3.8) > 0.3) {
-        px(ctx, L.flintVein.x - 6, L.flintVein.y - 4, '#f5f5f4', 1, 5);
-        px(ctx, L.flintVein.x - 8, L.flintVein.y - 2, '#f5f5f4', 5, 1);
+        px(ctx, L.flintVein.x - 6, L.flintVein.y - 4, isOcean ? '#ccfbf1' : '#f5f5f4', 1, 5);
+        px(ctx, L.flintVein.x - 8, L.flintVein.y - 2, isOcean ? '#ccfbf1' : '#f5f5f4', 5, 1);
       }
-      if (sceneSim.quarryFlintFlash > 0) drawBayerPixelLight(ctx, L.flintVein.x, L.flintVein.y, 26, 'rgba(245,245,244,0.75)', 0.65);
+      if (sceneSim.quarryFlintFlash > 0) drawBayerPixelLight(ctx, L.flintVein.x, L.flintVein.y, 26, isOcean ? 'rgba(153,246,228,0.75)' : 'rgba(245,245,244,0.75)', 0.65);
 
-      // 2. 孔雀石铜脉 [222, 62] + 5 处精确 oreGlints 闪烁！
+      // 2. 孔雀石铜脉 / 热泉铜脉 [222, 62] + 5 处精确 oreGlints 闪烁！
       const hasCopper = !!techs.prospecting || (b.copper_mine || 0) > 0;
       const hovCopper = hoveredTarget && hoveredTarget.kind === 'action' && hoveredTarget.id === 'mine_copper';
       if (!isDedicatedMap) {
-        drawPixelOval(ctx, L.copperVein.x, L.copperVein.y, 18, 11, hasCopper ? '#0f766e' : '#57534e', '#5eead4', '#115e59', '#132a2e');
+        drawPixelOval(ctx, L.copperVein.x, L.copperVein.y, 18, 11, hasCopper ? '#0f766e' : '#334155', '#5eead4', '#115e59', '#0a161d');
       }
       if (hasCopper) {
         for (let i = 0; i < L.copperVein.oreGlints.length; i++) {
@@ -2365,18 +2884,22 @@
       }
       if (sceneSim.quarryCopperFlash > 0) drawBayerPixelLight(ctx, L.copperVein.x, L.copperVein.y, 28, 'rgba(94,234,212,0.8)', 0.7);
 
-      // 3. 露天铜矿井木框矿洞口（严格立于 portalBase [344, 84] 岩壁凹台！）
+      // 3. 露天铜矿井木框矿洞口 / 火山玄武岩矿洞拱门+生物发光矿晶（严格立于 portalBase [344, 84]！）
       if ((b.copper_mine || 0) > 0) {
         const [mx, my] = L.mineShaft.portalBase;
-        drawOutlinedRect(ctx, mx - 20, my - 30, 40, 32, '#78350f', '#261e15');
-        px(ctx, mx - 15, my - 25, '#141210', 30, 27);
-        px(ctx, mx - 19, my - 29, '#d97706', 38, 4);
-        px(ctx, mx - 19, my - 25, '#92400e', 4, 27);
-        px(ctx, mx + 15, my - 25, '#92400e', 4, 27);
-        px(ctx, mx - 8, my - 2, '#92400e', 16, 2);
-        px(ctx, mx - 6, my + 2, '#78350f', 12, 2);
-        drawOutlinedRect(ctx, mx + 14, my - 18, 4, 5, '#fef08a', '#261e15');
-        drawBayerPixelLight(ctx, mx + 16, my - 16, 18, 'rgba(251, 191, 36, 0.68)', 0.58);
+        if (isOcean) {
+          drawOceanBasaltMineArch(ctx, mx, my, t, isNight, 1.0);
+        } else {
+          drawOutlinedRect(ctx, mx - 20, my - 30, 40, 32, '#78350f', '#261e15');
+          px(ctx, mx - 15, my - 25, '#141210', 30, 27);
+          px(ctx, mx - 19, my - 29, '#d97706', 38, 4);
+          px(ctx, mx - 19, my - 25, '#92400e', 4, 27);
+          px(ctx, mx + 15, my - 25, '#92400e', 4, 27);
+          px(ctx, mx - 8, my - 2, '#92400e', 16, 2);
+          px(ctx, mx - 6, my + 2, '#78350f', 12, 2);
+          drawOutlinedRect(ctx, mx + 14, my - 18, 4, 5, '#fef08a', '#261e15');
+          drawBayerPixelLight(ctx, mx + 16, my - 16, 18, 'rgba(251, 191, 36, 0.68)', 0.58);
+        }
       }
 
       // 4. 石料堆装场（stoneSlots）
@@ -2384,41 +2907,48 @@
       for (let i = 0; i < pits; i++) {
         const [sx, sy] = L.stoneSlots[i];
         drawPixelOvalShadow(ctx, sx, sy + 5, 11, 3);
-        drawOutlinedRect(ctx, sx - 9, sy - 2, 9, 6, '#a8a29e', '#261e15');
-        px(ctx, sx - 8, sy - 1, '#e7e5e4', 7, 2);
-        drawOutlinedRect(ctx, sx + 1, sy - 1, 9, 5, '#78716c', '#261e15');
-        px(ctx, sx + 2, sy, '#d6d3d1', 7, 2);
-        drawOutlinedRect(ctx, sx - 4, sy - 7, 9, 5, '#d6d3d1', '#261e15');
-        px(ctx, sx - 3, sy - 6, '#f5f5f4', 6, 2);
+        const s1 = isOcean ? '#334155' : '#a8a29e';
+        const s2 = isOcean ? '#1e293b' : '#78716c';
+        const s3 = isOcean ? '#475569' : '#d6d3d1';
+        const hi = isOcean ? '#94a3b8' : '#e7e5e4';
+        const bd = isOcean ? '#0a161d' : '#261e15';
+        drawOutlinedRect(ctx, sx - 9, sy - 2, 9, 6, s1, bd);
+        px(ctx, sx - 8, sy - 1, hi, 7, 2);
+        drawOutlinedRect(ctx, sx + 1, sy - 1, 9, 5, s2, bd);
+        px(ctx, sx + 2, sy, s3, 7, 2);
+        drawOutlinedRect(ctx, sx - 4, sy - 7, 9, 5, s3, bd);
+        px(ctx, sx - 3, sy - 6, isOcean ? '#cbd5e1' : '#f5f5f4', 6, 2);
       }
 
-      // 5. 松动落石险情
+      // 5. 松动落石 / 松动火山岩礁险情
       if (sceneSim.quarryRockfall.active) {
         const [rx, ry] = L.rockfallSpots[sceneSim.quarryRockfall.spotIdx % L.rockfallSpots.length];
         const jit = Math.round(Math.sin(t * 24) * 1.2);
         drawPixelOvalShadow(ctx, rx, ry + 10, 14, 4);
-        drawPixelOval(ctx, rx + jit, ry, 11, 9, '#78716c', '#d6d3d1', '#44403c', '#261e15');
-        px(ctx, rx - 3 + jit, ry - 4, '#261e15', 2, 5);
-        px(ctx, rx - 1 + jit, ry, '#261e15', 4, 2);
-        px(ctx, rx + 9, ry + 7, '#a8a29e', 3, 2);
+        drawPixelOval(ctx, rx + jit, ry, 11, 9, isOcean ? '#334155' : '#78716c', isOcean ? '#94a3b8' : '#d6d3d1', isOcean ? '#1e293b' : '#44403c', isOcean ? '#0a161d' : '#261e15');
+        px(ctx, rx - 3 + jit, ry - 4, '#0a161d', 2, 5);
+        px(ctx, rx - 1 + jit, ry, '#0a161d', 4, 2);
+        px(ctx, rx + 9, ry + 7, isOcean ? '#64748b' : '#a8a29e', 3, 2);
       }
 
       renderSubVillagerList(ctx, 'quarry', villagers, t, viewData, (v) => {
         return v.role === 'copper' ? [L.copperVein.x, L.copperVein.y] : [L.flintVein.x, L.flintVein.y];
       });
 
-      // 采石场顶层标牌
-      drawHotspotCue(ctx, L.flintVein.x, L.flintVein.y + 4, 24, isOcean ? '开采玄武礁' : '撬采黑燧石', hovFlint, viewData.badgesVisible !== false);
-      drawHotspotCue(ctx, L.copperVein.x, L.copperVein.y + 4, 24, hasCopper ? '敲采孔雀石铜脉' : '探查岩脉', hovCopper, viewData.badgesVisible !== false);
+      // 采石场 / 火山矿崖顶层标牌
+      drawHotspotCue(ctx, L.flintVein.x, L.flintVein.y + 4, 24, isOcean ? '撬采黑曜燧石' : '撬采黑燧石', hovFlint, viewData.badgesVisible !== false);
+      drawHotspotCue(ctx, L.copperVein.x, L.copperVein.y + 4, 24,
+        isOcean ? (hasCopper ? '敲采热泉铜脉' : '探查热泉岩脉') : (hasCopper ? '敲采孔雀石铜脉' : '探查岩脉'),
+        hovCopper, viewData.badgesVisible !== false);
       if (sceneSim.quarryRockfall.active) {
         const [rx, ry] = L.rockfallSpots[sceneSim.quarryRockfall.spotIdx % L.rockfallSpots.length];
-        drawPixelPill(ctx, rx, ry - 18, '🪨 点击排险采石', { bg: '#fff7ed', border: '#c2410c', fg: '#9a3412' });
+        drawPixelPill(ctx, rx, ry - 18, isOcean ? '🪨 排险清礁' : '🪨 点击排险采石', { bg: '#fff7ed', border: '#c2410c', fg: '#9a3412' });
       }
 
     } else if (zoneId === 'river') {
       const L = STONE_LAYOUTS.map_stone_river;
       if (!isDedicatedMap) {
-        ctx.fillStyle = isOcean ? 'rgba(20, 184, 166, 0.34)' : 'rgba(56, 189, 248, 0.38)';
+        ctx.fillStyle = isOcean ? 'rgba(20, 184, 166, 0.28)' : 'rgba(56, 189, 248, 0.38)';
         ctx.beginPath();
         ctx.moveTo(0, 92);
         ctx.quadraticCurveTo(136, 126, 248, 234);
@@ -2428,13 +2958,13 @@
         ctx.fill();
       }
 
-      // 1. 浅滩洄水鱼湾 [126, 154] + 游鱼与跃鱼动画
+      // 1. 浅滩洄水鱼湾 / 洋流鱼群 [126, 154] + 游鱼动画
       const [fx, fy] = [L.fishEddy.x, L.fishEddy.y];
       const hovFish = hoveredTarget && hoveredTarget.kind === 'action' && hoveredTarget.id === 'hunt_fish';
       for (let i = 0; i < 6; i++) {
         const wx = fx - 26 + ((i * 11 + Math.floor(t * 16)) % 52);
         const wy = fy - 12 + (i % 3) * 10;
-        px(ctx, wx, wy, 'rgba(240, 249, 255, 0.85)', 8, 1);
+        px(ctx, wx, wy, isOcean ? 'rgba(153, 246, 228, 0.78)' : 'rgba(240, 249, 255, 0.85)', 8, 1);
       }
       const fishImg = getImageByKey(isOcean ? 'clownfish' : 'tangfish');
       const f1x = fx + Math.cos(t * 1.4) * 18;
@@ -2451,40 +2981,55 @@
         drawPixelOval(ctx, jx, jy, 4, 2, '#e0f2fe', '#ffffff', '#7dd3fc', '#0c4a6e');
       }
 
-      // 2. 河湾瞭望高地 [102, 46]
+      // 2. 河湾木栅哨塔 / 珊瑚哨戒尖塔 [102, 46]
       const [wx, wy] = L.watchtowerPos.towerBase;
       const hovWatch = hoveredTarget && hoveredTarget.kind === 'action' && hoveredTarget.id === 'patrol_watch';
       if ((b.palisade || 0) > 0) {
-        drawPixelOvalShadow(ctx, wx, wy + 12, 22, 6);
-        for (let i = -3; i <= 3; i++) {
-          const pxX = wx + i * 6;
-          drawOutlinedRect(ctx, pxX - 1, wy + 1, 3, 11, '#78350f', '#261e15');
-          px(ctx, pxX, wy - 1, '#d97706', 1, 2);
+        if (isOcean) {
+          drawOceanReefTower(ctx, wx, wy, t, isNight, 1.0);
+        } else {
+          drawPixelOvalShadow(ctx, wx, wy + 12, 22, 6);
+          for (let i = -3; i <= 3; i++) {
+            const pxX = wx + i * 6;
+            drawOutlinedRect(ctx, pxX - 1, wy + 1, 3, 11, '#78350f', '#261e15');
+            px(ctx, pxX, wy - 1, '#d97706', 1, 2);
+          }
+          drawOutlinedRect(ctx, wx - 9, wy - 14, 18, 17, '#92400e', '#261e15');
+          px(ctx, wx - 6, wy - 10, '#261e15', 12, 5);
+          drawPitchedRoof(ctx, wx, wy - 24, 2, 14, 10, '#d97706', '#fbbf24', '#92400e', '#261e15');
+          const fl = Math.round(Math.sin(t * 5) * 1.5);
+          px(ctx, wx + 10, wy - 28, '#261e15', 2, 12);
+          px(ctx, wx + 12, wy - 27 + fl, '#ef4444', 6, 3);
+          if (isNight) drawBayerPixelLight(ctx, wx, wy - 14, 24, 'rgba(251,191,36,0.65)', 0.55);
         }
-        drawOutlinedRect(ctx, wx - 9, wy - 14, 18, 17, '#92400e', '#261e15');
-        px(ctx, wx - 6, wy - 10, '#261e15', 12, 5);
-        drawPitchedRoof(ctx, wx, wy - 24, 2, 14, 10, '#d97706', '#fbbf24', '#92400e', '#261e15');
-        const fl = Math.round(Math.sin(t * 5) * 1.5);
-        px(ctx, wx + 10, wy - 28, '#261e15', 2, 12);
-        px(ctx, wx + 12, wy - 27 + fl, '#ef4444', 6, 3);
-        if (isNight) drawBayerPixelLight(ctx, wx, wy - 14, 24, 'rgba(251,191,36,0.65)', 0.55);
       } else if (!isDedicatedMap) {
-        drawPixelOval(ctx, wx, wy + 2, 10, 5, '#78716c', '#d6d3d1', '#57534e', '#261e15');
+        drawPixelOval(ctx, wx, wy + 2, 10, 5, isOcean ? '#243b46' : '#78716c', isOcean ? '#5eead4' : '#d6d3d1', isOcean ? '#14242c' : '#57534e', '#0a161d');
       }
 
-      // 3. 渔猎营棚（[360, 44]）
+      // 3. 渔猎营棚 / 洋流渔猎站（[360, 44]）
       if ((b.hunting_camp || 0) > 0) {
         const [hx, hy] = L.huntingCampPos;
-        drawPixelOvalShadow(ctx, hx, hy + 8, 16, 5);
-        drawOutlinedRect(ctx, hx - 11, hy - 3, 22, 10, '#92400e', '#261e15');
-        drawPitchedRoof(ctx, hx, hy - 13, 3, 15, 10, '#d97706', '#fde68a', '#92400e', '#261e15');
-        px(ctx, hx - 3, hy + 1, '#261e15', 6, 6);
+        if (isOcean) {
+          drawOceanFishingPavilion(ctx, hx, hy, 1.0);
+        } else {
+          drawPixelOvalShadow(ctx, hx, hy + 8, 16, 5);
+          drawOutlinedRect(ctx, hx - 11, hy - 3, 22, 10, '#92400e', '#261e15');
+          drawPitchedRoof(ctx, hx, hy - 13, 3, 15, 10, '#d97706', '#fde68a', '#92400e', '#261e15');
+          px(ctx, hx - 3, hy + 1, '#261e15', 6, 6);
+        }
       }
 
-      // 4. 探路石标岔口 [368, 194]
+      // 4. 探路石标 / 海沟珊瑚探路标 [368, 194]
       const [sx, sy] = [L.signpostPos.x, L.signpostPos.y];
       const hovScout = hoveredTarget && hoveredTarget.kind === 'action' && hoveredTarget.id === 'scout_post';
-      if (!isDedicatedMap) {
+      if (isOcean) {
+        // 珊瑚玄武岩海沟路标石柱 + 发光引路珍珠（无木牌、无红布旗！）
+        drawPixelOvalShadow(ctx, sx, sy + 9, 10, 3);
+        drawPitchedRoof(ctx, sx, sy - 11, 1, 5, 18, '#1e3a46', '#4a6b78', '#122630', '#0a161d');
+        px(ctx, sx - 2, sy - 4, '#2dd4bf', 5, 1);
+        drawPixelOval(ctx, sx, sy - 13, 3, 3, '#5eead4', '#ffffff', '#0d9488', '#0a161d');
+        drawBayerPixelLight(ctx, sx, sy - 13, 14, 'rgba(94, 234, 212, 0.55)', 0.42);
+      } else if (!isDedicatedMap) {
         drawPixelOvalShadow(ctx, sx, sy + 9, 10, 3);
         drawOutlinedRect(ctx, sx - 2, sy - 10, 4, 19, '#78350f', '#261e15');
         drawOutlinedRect(ctx, sx - 10, sy - 8, 20, 5, '#d97706', '#261e15');
@@ -2498,16 +3043,16 @@
         drawBayerPixelLight(ctx, sx, sy - 10, 20, 'rgba(45, 212, 191, 0.72)', 0.62);
       }
 
-      // 5. 草滩出没野生猎物（stalk_prey）
+      // 5. 草滩出没野生猎物 / 海沟礁蟹群（stalk_prey）
       const prey = sceneSim.riverPrey;
       if (prey.active) {
         const preyKey = isOcean ? 'enc_crab_prey' : 'enc_gazelle';
         const preyImg = getImageByKey(preyKey);
         const hop = Math.abs(Math.sin(t * 6)) * 1.8;
         drawPixelOvalShadow(ctx, prey.x, prey.y + 11, 11, 3);
-        drawBayerPixelLight(ctx, prey.x, prey.y, 16, 'rgba(254, 240, 138, 0.45)', 0.38);
+        drawBayerPixelLight(ctx, prey.x, prey.y, 16, isOcean ? 'rgba(94, 234, 212, 0.45)' : 'rgba(254, 240, 138, 0.45)', 0.38);
         if (isImgReady(preyImg)) drawCrispSpritePx(ctx, preyImg, prey.x, prey.y - hop, 26, 26, prey.flipX);
-        else drawPixelOval(ctx, prey.x, prey.y - hop, 8, 5, '#d4a373', '#fef3c7', '#9c6644', '#261e15');
+        else drawPixelOval(ctx, prey.x, prey.y - hop, 8, 5, isOcean ? '#ea580c' : '#d4a373', '#fef3c7', '#9c6644', '#261e15');
       }
 
       drawSubSceneRaiders(ctx, 'river', t, viewData, 286, 148);
@@ -2516,15 +3061,19 @@
         return v.role === 'fish' ? [L.fishEddy.x, L.fishEddy.y] : [prey.x, prey.y];
       });
 
-      // 河岸顶层标牌
-      drawHotspotCue(ctx, fx, fy, 26, isOcean ? '洋流捕捞' : '撒网捕鱼', hovFish, viewData.badgesVisible !== false);
-      drawHotspotCue(ctx, wx, wy + 4, 22, (b.palisade || 0) > 0 ? '登塔巡哨' : '高地瞭望', hovWatch, viewData.badgesVisible !== false);
-      drawHotspotCue(ctx, sx, sy, 22, (state && state.scout && state.scout.active) ? '催促探路队' : '探路石标', hovScout, viewData.badgesVisible !== false);
+      // 河岸 / 洋流海沟顶层标牌
+      drawHotspotCue(ctx, fx, fy, 26, isOcean ? '洋流捕鱼' : '撒网捕鱼', hovFish, viewData.badgesVisible !== false);
+      drawHotspotCue(ctx, wx, wy + 4, 22,
+        isOcean ? ((b.palisade || 0) > 0 ? '登礁瞭哨' : '高礁瞭望') : ((b.palisade || 0) > 0 ? '登塔巡哨' : '高地瞭望'),
+        hovWatch, viewData.badgesVisible !== false);
+      drawHotspotCue(ctx, sx, sy, 22,
+        isOcean ? ((state && state.scout && state.scout.active) ? '催促海沟探路队' : '海沟探路标') : ((state && state.scout && state.scout.active) ? '催促探路队' : '探路石标'),
+        hovScout, viewData.badgesVisible !== false);
       if (prey.active) {
         const hovPrey = hoveredTarget && hoveredTarget.kind === 'prey';
         if (hovPrey || viewData.badgesVisible !== false) {
-          drawPixelPill(ctx, prey.x, prey.y - 18, isOcean ? '🦀 点击围捕' : '🦌 点击伏猎', {
-            bg: '#fefce8', border: '#b45309', fg: '#78350f'
+          drawPixelPill(ctx, prey.x, prey.y - 18, isOcean ? '🦀 礁滩伏猎' : '🦌 点击伏猎', {
+            bg: '#fefce8', border: isOcean ? '#0f766e' : '#b45309', fg: isOcean ? '#134e4a' : '#78350f'
           });
         }
       }
@@ -2577,6 +3126,7 @@
   function renderSubVillagerList(ctx, zoneId, villagers, t, viewData, tendrilFn) {
     const profile = viewData.profile || {};
     const species = viewData.species;
+    const isNight = !!(viewData && viewData.isNight);
     const sorted = villagers.slice().sort((a, b) => a.y - b.y);
     for (let i = 0; i < sorted.length; i++) {
       const v = sorted[i];
@@ -2589,7 +3139,8 @@
         showTool,
         toolKind,
         tendrilTarget,
-        isHovered: isHov
+        isHovered: isHov,
+        isNight
       });
     }
   }
@@ -2622,31 +3173,70 @@
     const isOcean = !!profile.isAquatic;
     const weather = (viewData && viewData.weather) || (DATA && DATA.WEATHERS.sunny) || { id: 'sunny' };
     const dayPhase = (viewData && typeof viewData.dayPhase === 'number') ? viewData.dayPhase : 0.2;
+    const isColdOcean = isOcean && (weather.id === 'snow' || (viewData.season && viewData.season.id === 'winter'));
+    const isStormOcean = isOcean && (weather.id === 'rain' || weather.id === 'storm');
 
-    if (isOcean && !viewData.isNight) {
-      drawBayerSunbeams(ctx, t, 0.26);
+    if (isOcean) {
+      if (!viewData.isNight) {
+        drawBayerSunbeams(ctx, t, isStormOcean ? 0.14 : 0.24);
+        // 全部 6 个水下场景的柔和海底焦散微光像素点
+        for (let k = 0; k < 22; k++) {
+          const cx = ((k * 43 + Math.sin(t * 0.9 + k * 1.7) * 14) % (WORLD_W - 12) + WORLD_W) % (WORLD_W - 12) + 6;
+          const cy = ((k * 29 + Math.cos(t * 0.7 + k * 2.3) * 8) % (WORLD_H - 18) + WORLD_H) % (WORLD_H - 18) + 10;
+          const shimmer = Math.sin(t * 2.4 + k * 1.9);
+          if (shimmer > 0.25) {
+            px(ctx, cx, cy, shimmer > 0.72 ? 'rgba(204, 251, 241, 0.55)' : 'rgba(153, 246, 228, 0.36)', shimmer > 0.72 ? 3 : 2, 1);
+          }
+        }
+      }
+      if (isColdOcean) {
+        ctx.fillStyle = 'rgba(14, 116, 144, 0.09)';
+        ctx.fillRect(0, 0, WORLD_W, WORLD_H);
+      }
     }
 
     if (viewData.isNight) {
-      ctx.fillStyle = isOcean ? 'rgba(6, 30, 50, 0.30)' : 'rgba(16, 26, 52, 0.28)';
+      ctx.fillStyle = isOcean ? 'rgba(6, 30, 50, 0.34)' : 'rgba(16, 26, 52, 0.28)';
       ctx.fillRect(0, 0, WORLD_W, WORLD_H);
       const hasFire = !!(lastState && lastState.techs && lastState.techs.fire);
       if (hasFire && (zoneId === 'overview' || zoneId === 'hearth')) {
         const fp = zoneId === 'hearth' ? STONE_LAYOUTS.map_stone_hearth.firePit : getOverviewLayout(profile).firePit;
         const glowR = zoneId === 'hearth' ? 76 : 52;
-        drawBayerPixelLight(ctx, fp[0], fp[1] - 4, glowR, isOcean ? 'rgba(94,234,212,0.42)' : 'rgba(251,191,36,0.42)', 0.42);
+        drawBayerPixelLight(ctx, fp[0], fp[1] - 4, glowR, isOcean ? 'rgba(94,234,212,0.44)' : 'rgba(251,191,36,0.42)', 0.44);
       }
     } else if (dayPhase > 0.54 && dayPhase < 0.62) {
-      ctx.fillStyle = 'rgba(234, 88, 12, 0.08)';
+      ctx.fillStyle = isOcean ? 'rgba(8, 51, 68, 0.14)' : 'rgba(234, 88, 12, 0.08)';
       ctx.fillRect(0, 0, WORLD_W, WORLD_H);
     }
 
-    for (const p of weatherParticles) {
+    for (let idx = 0; idx < weatherParticles.length; idx++) {
+      const p = weatherParticles[idx];
       if (isOcean) {
-        p.y -= (7 + p.size * 5) * dt;
-        p.x += Math.sin(t * 2 + p.phase) * 4 * dt;
-        if (p.y < 0) { p.y = WORLD_H; p.x = Math.random() * WORLD_W; }
-        px(ctx, p.x, p.y, 'rgba(204, 251, 241, 0.62)', p.size, p.size);
+        if (isStormOcean && idx % 2 === 0) {
+          // 海底暗流风暴：以高速水平海流丝替代陆地雨丝
+          p.x -= (weather.id === 'storm' ? 92 : 64) * dt;
+          p.y += Math.sin(t * 3 + p.phase) * 5 * dt;
+          if (p.x < -8) { p.x = WORLD_W + 6; p.y = Math.random() * WORLD_H; }
+          px(ctx, p.x, p.y, 'rgba(165, 243, 252, 0.58)', weather.id === 'storm' ? 6 : 4, 1);
+        } else if (isColdOcean && idx % 2 === 0) {
+          // 寒潮期：以横移漂浮的冷流浮游微粒替代陆地雪花
+          p.x -= 16 * dt;
+          p.y += Math.sin(t * 1.4 + p.phase) * 4 * dt;
+          if (p.x < -4) { p.x = WORLD_W + 4; p.y = Math.random() * WORLD_H; }
+          px(ctx, p.x, p.y, (idx % 4 === 0) ? 'rgba(165, 243, 252, 0.72)' : 'rgba(204, 251, 241, 0.65)', p.size, 1);
+        } else {
+          // 持续上升的细腻环境气泡
+          p.y -= ((isStormOcean ? 14 : 8) + p.size * 5) * dt;
+          p.x += (isStormOcean ? -18 : Math.sin(t * 2 + p.phase) * 4) * dt;
+          if (p.y < 0) { p.y = WORLD_H; p.x = Math.random() * WORLD_W; }
+          if (p.x < 0) p.x = WORLD_W;
+          if (p.size >= 2) {
+            px(ctx, p.x, p.y, 'rgba(204, 251, 241, 0.62)', 2, 2);
+            px(ctx, p.x, p.y, 'rgba(255, 255, 255, 0.85)', 1, 1);
+          } else {
+            px(ctx, p.x, p.y, 'rgba(204, 251, 241, 0.58)', 1, 1);
+          }
+        }
       } else if (weather.id === 'rain' || weather.id === 'storm') {
         p.y += (weather.id === 'storm' ? 132 : 92) * dt;
         p.x -= 24 * dt;
@@ -2724,6 +3314,10 @@
   function renderZoneToCanvas(targetCtx, zoneId, dt, t, state, viewData) {
     const profile = (viewData && viewData.profile) || {};
     const bg = resolveMapImage(zoneId, profile);
+    if (zoneId === activeZone) {
+      lastBgKey = bg.key || '';
+      lastBgDedicated = !!bg.isDedicated;
+    }
     targetCtx.imageSmoothingEnabled = false;
     if (bg.img) {
       targetCtx.drawImage(bg.img, 0, 0, WORLD_W, WORLD_H);
@@ -2759,7 +3353,11 @@
       if (raid && raid.phase === 'active') {
         const rz = Z[raid.zone] || Z.hearth;
         if (Math.hypot(wx - rz.x, wy - (rz.y - 18)) <= 26) {
-          return { kind: 'raid', id: 'repel_raid', label: `击退 ${raid.name}`, desc: '直接协助守卫驱赶袭扰野兽！', x: rz.x, y: rz.y - 18 };
+          return {
+            kind: 'raid', id: 'repel_raid', label: `击退 ${raid.name}`,
+            desc: isOcean ? '直接协助守卫驱赶深海掠食者！' : '直接协助守卫驱赶袭扰野兽！',
+            x: rz.x, y: rz.y - 18
+          };
         }
       }
       for (const zid of ['hearth', 'forest', 'farm', 'quarry', 'river']) {
@@ -2767,9 +3365,13 @@
         const zDef = DATA && DATA.ZONE_BY_ID && DATA.ZONE_BY_ID[zid];
         if (Math.hypot(wx - z.x, wy - z.y) <= (z.r || 42)) {
           const name = (profile.zoneNames && profile.zoneNames[zid]) || z.label;
+          const zHint = (profile.zoneHints && profile.zoneHints[zid])
+            || (isOcean && zDef && zDef.oceanHint)
+            || (zDef && zDef.hint)
+            || z.label;
           return {
             kind: 'zone', id: zid, label: name,
-            desc: ((zDef && zDef.hint) || z.label) + '（点击或滚轮放大进入子场景）',
+            desc: zHint + '（点击或滚轮放大进入子场景）',
             x: z.x, y: z.y
           };
         }
@@ -2783,14 +3385,23 @@
       const rx = activeZone === 'hearth' ? 336 : (activeZone === 'farm' ? 208 : 286);
       const ry = activeZone === 'hearth' ? 172 : (activeZone === 'farm' ? 194 : 148);
       if (Math.hypot(wx - rx, wy - ry) <= 34) {
-        return { kind: 'raid', id: 'repel_raid', label: `击退 ${raid.name}`, desc: '点击痛击来犯野兽，协助守卫守住营地！', x: rx, y: ry };
+        return {
+          kind: 'raid', id: 'repel_raid', label: `击退 ${raid.name}`,
+          desc: isOcean ? '点击痛击深海掠食者，协助守卫守住海底聚落！' : '点击痛击来犯野兽，协助守卫守住营地！',
+          x: rx, y: ry
+        };
       }
     }
 
     if (activeZone === 'farm' && sceneSim.farmPest.active) {
       const plot = STONE_LAYOUTS.map_stone_farm.cropPlots[sceneSim.farmPest.plotIdx % 6];
       if (Math.hypot(wx - plot.cx, wy - plot.cy) <= 22) {
-        return { kind: 'pest', id: 'clear_pest', label: '清除田间害虫', desc: '点击立即扑灭害虫/杂草，保护作物收成并获额外口粮！', x: plot.cx, y: plot.cy };
+        return {
+          kind: 'pest', id: 'clear_pest',
+          label: isOcean ? '清理海胆/海藻害' : '清除田间害虫',
+          desc: isOcean ? '点击立即清理啃食巨藻的海胆与杂藻，保护藻贝收成并获额外口粮！' : '点击立即扑灭害虫/杂草，保护作物收成并获额外口粮！',
+          x: plot.cx, y: plot.cy
+        };
       }
     }
 
@@ -2804,14 +3415,24 @@
     if (activeZone === 'quarry' && sceneSim.quarryRockfall.active) {
       const [rx, ry] = STONE_LAYOUTS.map_stone_quarry.rockfallSpots[sceneSim.quarryRockfall.spotIdx % 3];
       if (Math.hypot(wx - rx, wy - ry) <= 22) {
-        return { kind: 'rockfall', id: 'clear_rockfall', label: '排险松动落石', desc: '点击安全撬碎松动巨石，直接收获一大块石料！', x: rx, y: ry };
+        return {
+          kind: 'rockfall', id: 'clear_rockfall',
+          label: isOcean ? '排险清礁' : '排险松动落石',
+          desc: isOcean ? '点击安全撬碎松动火山岩块，直接收获一大块礁石！' : '点击安全撬碎松动巨石，直接收获一大块石料！',
+          x: rx, y: ry
+        };
       }
     }
 
     if (activeZone === 'river' && sceneSim.riverPrey.active) {
       const pr = sceneSim.riverPrey;
       if (Math.hypot(wx - pr.x, wy - pr.y) <= 22) {
-        return { kind: 'prey', id: 'stalk_prey', label: isOcean ? '围捕礁蟹群' : '伏击野羚羊', desc: '趁猎物在草丛停留迅速伏击，收获丰厚食物与毛皮！', x: pr.x, y: pr.y };
+        return {
+          kind: 'prey', id: 'stalk_prey',
+          label: isOcean ? '礁滩伏猎' : '伏击野羚羊',
+          desc: isOcean ? '趁巨型礁蟹在珊瑚丛停留迅速围捕，收获丰厚口粮与海兽皮！' : '趁猎物在草丛停留迅速伏击，收获丰厚食物与毛皮！',
+          x: pr.x, y: pr.y
+        };
       }
     }
 
@@ -2839,16 +3460,31 @@
     if (activeZone === 'hearth') {
       for (const h of STONE_LAYOUTS.map_stone_hearth.hotspots) {
         if (Math.hypot(wx - h.x, wy - h.y) <= h.r) {
-          return { kind: 'action', id: h.id, label: isOcean ? h.oceanLabel : h.label, desc: h.desc, x: h.x, y: h.y };
+          return {
+            kind: 'action', id: h.id,
+            label: isOcean ? h.oceanLabel : h.label,
+            desc: isOcean ? (h.oceanDesc || h.desc) : h.desc,
+            x: h.x, y: h.y
+          };
         }
       }
     } else if (activeZone === 'farm') {
       const L = STONE_LAYOUTS.map_stone_farm;
       if (Math.hypot(wx - L.storagePad.x, wy - L.storagePad.y) <= L.storagePad.r) {
-        return { kind: 'action', id: 'check_granary', label: '通风护粮', desc: '翻晒通风粮仓（30 秒内食物腐败减半并抢救余粮）', x: L.storagePad.x, y: L.storagePad.y };
+        return {
+          kind: 'action', id: 'check_granary',
+          label: isOcean ? '冷窖保鲜' : '通风护粮',
+          desc: isOcean ? '疏通冷流储鲜窖（30 秒内食物腐败减半并抢救余粮）' : '翻晒通风粮仓（30 秒内食物腐败减半并抢救余粮）',
+          x: L.storagePad.x, y: L.storagePad.y
+        };
       }
       if (Math.hypot(wx - L.sluiceGate.x, wy - L.sluiceGate.y) <= L.sluiceGate.r) {
-        return { kind: 'action', id: 'tend_canal', label: isOcean ? '调节潮闸' : '开闸引水', desc: '开闸引水润田：20 秒内农产 +25% 并加快作物成熟！', x: L.sluiceGate.x, y: L.sluiceGate.y };
+        return {
+          kind: 'action', id: 'tend_canal',
+          label: isOcean ? '导流引潮' : '开闸引水',
+          desc: isOcean ? '开启礁岩潮门引入富营养洋流：20 秒内藻贝产率 +25% 并加快成熟！' : '开闸引水润田：20 秒内农产 +25% 并加快作物成熟！',
+          x: L.sluiceGate.x, y: L.sluiceGate.y
+        };
       }
       const activePlots = Math.max(1, Math.min(6, (b.farm || 0) + (techs.farming ? 1 : 0)));
       for (let i = 0; i < L.cropPlots.length; i++) {
@@ -2859,8 +3495,16 @@
           const ripe = isAct && ps.growth >= 0.85;
           return {
             kind: 'plot', plotIdx: i, ripe, id: 'harvest_crop',
-            label: ripe ? (isOcean ? '采收成熟藻贝' : '抢收金黄熟穗') : (isAct ? `田畦 #${i + 1}（成熟度 ${Math.round(ps.growth * 100)}%）` : '待开垦沃土'),
-            desc: ripe ? '作物已饱满成熟！点击立即收割丰厚口粮。' : (isAct ? '正在茁壮生长，点击也可提前采集少量食粮。' : '建造更多农田即可开垦这片沃土。'),
+            label: ripe
+              ? (isOcean ? '藻贝可收' : '抢收金黄熟穗')
+              : (isAct
+                ? (isOcean ? `藻贝池 #${i + 1}（成熟度 ${Math.round(ps.growth * 100)}%）` : `田畦 #${i + 1}（成熟度 ${Math.round(ps.growth * 100)}%）`)
+                : (isOcean ? '待围垦礁坪' : '待开垦沃土')),
+            desc: ripe
+              ? (isOcean ? '巨藻与贝类已饱满成熟！点击立即采收丰厚口粮。' : '作物已饱满成熟！点击立即收割丰厚口粮。')
+              : (isAct
+                ? (isOcean ? '藻贝正在礁池里茁壮生长，点击也可提前采集少量口粮。' : '正在茁壮生长，点击也可提前采集少量食粮。')
+                : (isOcean ? '建造更多潮汐藻贝田即可围垦这片礁坪。' : '建造更多农田即可开垦这片沃土。')),
             x: p.cx, y: p.cy
           };
         }
@@ -2870,36 +3514,78 @@
       if (sceneSim.forestForage.active) {
         const fn = L.forageNode;
         if (Math.hypot(wx - fn.x, wy - fn.y) <= fn.r) {
-          return { kind: 'action', id: 'forage_berry', label: isOcean ? '拾取礁贝' : '采摘倒木野果', desc: '采集倒木旁的熟果与林产，获得食物与额外建材！', x: fn.x, y: fn.y };
+          return {
+            kind: 'action', id: 'forage_berry',
+            label: isOcean ? '采摘礁贝' : '采摘倒木野果',
+            desc: isOcean ? '在礁石群间采摘鲜美贝类与海藻，获得口粮与额外海藻木！' : '采集倒木旁的熟果与林产，获得食物与额外建材！',
+            x: fn.x, y: fn.y
+          };
         }
       }
       for (let i = 0; i < L.harvestTrees.length; i++) {
         const tr = L.harvestTrees[i];
         if (Math.hypot(wx - tr.x, wy - tr.y) <= tr.r || Math.hypot(wx - tr.trunkBase[0], wy - tr.trunkBase[1]) <= 24) {
-          return { kind: 'tree', treeIdx: i, id: 'chop_timber', label: isOcean ? '收割巨藻' : `砍伐${tr.label}`, desc: '挥斧砍伐巨木，木屑飞溅并立即获得木材！', x: tr.trunkBase[0], y: tr.trunkBase[1] };
+          return {
+            kind: 'tree', treeIdx: i, id: 'chop_timber',
+            label: isOcean ? `收割${tr.oceanLabel || '巨藻丛'}` : `砍伐${tr.label}`,
+            desc: isOcean ? '用礁刃割取粗壮巨藻与硬珊瑚枝，立即获得海藻木建材！' : '挥斧砍伐巨木，木屑飞溅并立即获得木材！',
+            x: tr.trunkBase[0], y: tr.trunkBase[1]
+          };
         }
       }
     } else if (activeZone === 'quarry') {
       const L = STONE_LAYOUTS.map_stone_quarry;
       if (Math.hypot(wx - L.flintVein.x, wy - L.flintVein.y) <= L.flintVein.r) {
-        return { kind: 'action', id: 'chip_stone', label: isOcean ? '开采玄武礁' : '撬采黑燧石脉', desc: '沿岩缝撬裂优质燧石，获得石料！', x: L.flintVein.x, y: L.flintVein.y };
+        return {
+          kind: 'action', id: 'chip_stone',
+          label: isOcean ? '撬采黑曜燧石' : '撬采黑燧石脉',
+          desc: isOcean ? '沿海底火山岩缝撬裂锋利黑曜燧石，获得礁石料！' : '沿岩缝撬裂优质燧石，获得石料！',
+          x: L.flintVein.x, y: L.flintVein.y
+        };
       }
       if (Math.hypot(wx - L.copperVein.x, wy - L.copperVein.y) <= L.copperVein.r) {
-        return { kind: 'action', id: 'mine_copper', label: techs.prospecting ? '敲采孔雀石铜脉' : '探查青绿矿脉', desc: techs.prospecting ? '敲采闪耀的孔雀石铜矿！' : '解锁「原始探矿」后可采铜，目前先采集燧石。', x: L.copperVein.x, y: L.copperVein.y };
+        return {
+          kind: 'action', id: 'mine_copper',
+          label: techs.prospecting ? (isOcean ? '敲采热泉铜脉' : '敲采孔雀石铜脉') : (isOcean ? '探查热泉矿脉' : '探查青绿矿脉'),
+          desc: techs.prospecting
+            ? (isOcean ? '敲采热泉沉淀的富铜硫化物矿脉！' : '敲采闪耀的孔雀石铜矿！')
+            : (isOcean ? '解锁「热泉探矿」后可采铜，目前先采集黑曜燧石。' : '解锁「原始探矿」后可采铜，目前先采集燧石。'),
+          x: L.copperVein.x, y: L.copperVein.y
+        };
       }
       if ((b.copper_mine || 0) > 0 && Math.hypot(wx - L.mineShaft.x, wy - L.mineShaft.y) <= L.mineShaft.r) {
-        return { kind: 'action', id: 'mine_copper', label: '露天铜矿井口', desc: '巡检矿井并运出刚采出的铜矿石！', x: L.mineShaft.x, y: L.mineShaft.y };
+        return {
+          kind: 'action', id: 'mine_copper',
+          label: isOcean ? '热泉铜矿坑口' : '露天铜矿井口',
+          desc: isOcean ? '巡检玄武岩矿道并运出刚撬采的铜矿石！' : '巡检矿井并运出刚采出的铜矿石！',
+          x: L.mineShaft.x, y: L.mineShaft.y
+        };
       }
     } else if (activeZone === 'river') {
       const L = STONE_LAYOUTS.map_stone_river;
       if (Math.hypot(wx - L.fishEddy.x, wy - L.fishEddy.y) <= L.fishEddy.r) {
-        return { kind: 'action', id: 'hunt_fish', label: isOcean ? '洋流捕捞' : '河湾撒网捕鱼', desc: '向洄水鱼群撒网捕捞，水花四溅收获食物与毛皮！', x: L.fishEddy.x, y: L.fishEddy.y };
+        return {
+          kind: 'action', id: 'hunt_fish',
+          label: isOcean ? '洋流捕鱼' : '河湾撒网捕鱼',
+          desc: isOcean ? '向洄游洋流鱼群抛出海藻大网，收获口粮与海兽皮！' : '向洄水鱼群撒网捕捞，水花四溅收获食物与毛皮！',
+          x: L.fishEddy.x, y: L.fishEddy.y
+        };
       }
       if (Math.hypot(wx - L.watchtowerPos.x, wy - L.watchtowerPos.y) <= L.watchtowerPos.r) {
-        return { kind: 'action', id: 'patrol_watch', label: '登塔巡哨', desc: '登高瞭望周边动静，遇袭可助战、平时可巡猎！', x: L.watchtowerPos.x, y: L.watchtowerPos.y };
+        return {
+          kind: 'action', id: 'patrol_watch',
+          label: isOcean ? ((b.palisade || 0) > 0 ? '登礁瞭哨' : '高礁瞭望') : '登塔巡哨',
+          desc: isOcean ? '登上珊瑚哨礁瞭望洋流与海沟动静，遇袭可助战、平时可巡猎！' : '登高瞭望周边动静，遇袭可助战、平时可巡猎！',
+          x: L.watchtowerPos.x, y: L.watchtowerPos.y
+        };
       }
       if (Math.hypot(wx - L.signpostPos.x, wy - L.signpostPos.y) <= L.signpostPos.r) {
-        return { kind: 'action', id: 'scout_post', label: '探路石标岔口', desc: '快速派出近郊寻食探路队，或为行进中的小队加速催程！', x: L.signpostPos.x, y: L.signpostPos.y };
+        return {
+          kind: 'action', id: 'scout_post',
+          label: isOcean ? '海沟探路标' : '探路石标岔口',
+          desc: isOcean ? '快速派出浅礁寻贝探路队，或为游弋中的探路小队顺流催程！' : '快速派出近郊寻食探路队，或为行进中的小队加速催程！',
+          x: L.signpostPos.x, y: L.signpostPos.y
+        };
       }
     }
     return null;
@@ -3002,7 +3688,7 @@
     if (hit.kind === 'pest') {
       sceneSim.farmPest.active = false;
       sceneSim.farmPest.cooldown = 22 + Math.random() * 10;
-      spawnFxBurst('farm', hit.x, hit.y, ['#86efac', '#fef08a', '#fb7185'], 9);
+      spawnFxBurst('farm', hit.x, hit.y, isOcean ? ['#5eead4', '#a78bfa', '#ccfbf1'] : ['#86efac', '#fef08a', '#fb7185'], 9);
       if (callbacks.onZoneAction) callbacks.onZoneAction('farm', 'clear_pest', { x: hit.x, y: hit.y });
       return;
     }
@@ -3018,7 +3704,7 @@
     if (hit.kind === 'rockfall') {
       sceneSim.quarryRockfall.active = false;
       sceneSim.quarryRockfall.cooldown = 26 + Math.random() * 12;
-      spawnFxBurst('quarry', hit.x, hit.y, ['#d6d3d1', '#78716c', '#fef9c3'], 10);
+      spawnFxBurst('quarry', hit.x, hit.y, isOcean ? ['#94a3b8', '#5eead4', '#e0f2fe'] : ['#d6d3d1', '#78716c', '#fef9c3'], 10);
       if (callbacks.onZoneAction) callbacks.onZoneAction('quarry', 'clear_rockfall', { x: hit.x, y: hit.y });
       return;
     }
@@ -3026,7 +3712,7 @@
     if (hit.kind === 'prey') {
       sceneSim.riverPrey.active = false;
       sceneSim.riverPrey.cooldown = 18 + Math.random() * 8;
-      spawnFxBurst('river', hit.x, hit.y, ['#fed7aa', '#fde047', '#ffffff'], 10);
+      spawnFxBurst('river', hit.x, hit.y, isOcean ? ['#5eead4', '#bae6fd', '#ffffff'] : ['#fed7aa', '#fde047', '#ffffff'], 10);
       if (callbacks.onZoneAction) callbacks.onZoneAction('river', 'stalk_prey', { x: hit.x, y: hit.y });
       return;
     }
@@ -3036,24 +3722,30 @@
       ps.harvestFlash = 0.35;
       if (hit.ripe) ps.growth = 0.14;
       else ps.growth = Math.max(0.1, ps.growth - 0.15);
-      spawnFxBurst('farm', hit.x, hit.y, hit.ripe ? ['#facc15', '#fef08a', '#4ade80'] : ['#86efac', '#d97706'], hit.ripe ? 10 : 6);
+      spawnFxBurst(
+        'farm', hit.x, hit.y,
+        isOcean
+          ? (hit.ripe ? ['#5eead4', '#ccfbf1', '#84cc16'] : ['#2dd4bf', '#99f6e4'])
+          : (hit.ripe ? ['#facc15', '#fef08a', '#4ade80'] : ['#86efac', '#d97706']),
+        hit.ripe ? 10 : 6
+      );
       if (callbacks.onZoneAction) callbacks.onZoneAction('farm', 'harvest_crop', { plotId: ps.id, ripe: !!hit.ripe, x: hit.x, y: hit.y });
       return;
     }
 
     if (hit.kind === 'tree') {
       sceneSim.forestTreeShake[hit.treeIdx] = 0.28;
-      spawnFxBurst('forest', hit.x, hit.y, isOcean ? ['#5eead4', '#ccfbf1', '#0d9488'] : ['#b45309', '#fde68a', '#4ade80'], 9);
+      spawnFxBurst('forest', hit.x, hit.y, isOcean ? ['#5eead4', '#ccfbf1', '#84cc16'] : ['#b45309', '#fde68a', '#4ade80'], 9);
       if (callbacks.onZoneAction) callbacks.onZoneAction('forest', 'chop_timber', { treeIdx: hit.treeIdx, x: hit.x, y: hit.y });
       return;
     }
 
     if (hit.id === 'stoke_fire') {
       sceneSim.hearthFireFlare = 1.0;
-      spawnFxBurst('hearth', hit.x, hit.y - 6, isOcean ? ['#5eead4', '#fef9c3'] : ['#fef08a', '#fb923c', '#ef4444'], 12, { vyBias: -28, grav: 24 });
+      spawnFxBurst('hearth', hit.x, hit.y - 6, isOcean ? ['#5eead4', '#ccfbf1', '#fef9c3'] : ['#fef08a', '#fb923c', '#ef4444'], 12, { vyBias: -28, grav: isOcean ? -8 : 24 });
     } else if (hit.id === 'craft_bench') {
       sceneSim.hearthAnvilFlash = 0.35;
-      spawnFxBurst('hearth', hit.x, hit.y - 4, ['#fef08a', '#fb923c', '#ffffff'], 9, { vyBias: -24 });
+      spawnFxBurst('hearth', hit.x, hit.y - 4, isOcean ? ['#99f6e4', '#bae6fd', '#ffffff'] : ['#fef08a', '#fb923c', '#ffffff'], 9, { vyBias: -24 });
     } else if (hit.id === 'elder_stone') {
       sceneSim.hearthSundialFlash = 0.4;
       spawnFxBurst('hearth', hit.x, hit.y - 8, ['#99f6e4', '#fef08a', '#ffffff'], 8, { shape: 'star', vyBias: -18, grav: 8 });
@@ -3063,14 +3755,14 @@
       spawnRipple('farm', hit.x - 10, hit.y, '#e0f2fe');
     } else if (hit.id === 'check_granary') {
       sceneSim.granaryFlash = 0.45;
-      spawnFxBurst('farm', hit.x, hit.y - 6, ['#fef08a', '#facc15', '#ffffff'], 8, { shape: 'star', vyBias: -16, grav: 12 });
+      spawnFxBurst('farm', hit.x, hit.y - 6, isOcean ? ['#5eead4', '#e0f2fe', '#ffffff'] : ['#fef08a', '#facc15', '#ffffff'], 8, { shape: 'star', vyBias: -16, grav: 12 });
     } else if (hit.id === 'forage_berry') {
       sceneSim.forestForage.active = false;
       sceneSim.forestForage.respawn = 16;
-      spawnFxBurst('forest', hit.x, hit.y, ['#f97316', '#fde047', '#4ade80'], 9);
+      spawnFxBurst('forest', hit.x, hit.y, isOcean ? ['#5eead4', '#fde047', '#ccfbf1'] : ['#f97316', '#fde047', '#4ade80'], 9);
     } else if (hit.id === 'chip_stone') {
       sceneSim.quarryFlintFlash = 0.3;
-      spawnFxBurst('quarry', hit.x, hit.y, ['#d6d3d1', '#a8a29e', '#ffffff'], 9);
+      spawnFxBurst('quarry', hit.x, hit.y, isOcean ? ['#94a3b8', '#5eead4', '#ffffff'] : ['#d6d3d1', '#a8a29e', '#ffffff'], 9);
     } else if (hit.id === 'mine_copper') {
       sceneSim.quarryCopperFlash = 0.35;
       spawnFxBurst('quarry', hit.x, hit.y, ['#2dd4bf', '#5eead4', '#fef08a'], 10);
@@ -3097,7 +3789,12 @@
     }
     if (callbacks.onHoverChange) {
       if (hit) {
-        const tagMap = {
+        const isOcean = !!(lastView && lastView.profile && lastView.profile.isAquatic);
+        const tagMap = isOcean ? {
+          zone: '海域入口', raid: '紧急防卫', villager: '族人互动',
+          pest: '清理藻害', wildfire: '海底静流', rockfall: '礁岩排险',
+          prey: '礁滩伏猎', plot: '潮汐藻贝池', tree: '巨藻采割', action: '场景交互'
+        } : {
           zone: '区域入口', raid: '紧急防卫', villager: '族人互动',
           pest: '田间除害', wildfire: '紧急扑火', rockfall: '矿崖排险',
           prey: '野外伏猎', plot: '作物田畦', tree: '林地采伐', action: '场景交互'
@@ -3157,6 +3854,7 @@
   }
 
   function spawnInteractive(zoneId, kind) {
+    const isOcean = !!(lastView && lastView.profile && lastView.profile.isAquatic);
     if (kind === 'pest' || (zoneId === 'farm' && !kind)) {
       sceneSim.farmPest.active = true;
       sceneSim.farmPest.plotIdx = 0;
@@ -3164,6 +3862,7 @@
     } else if (kind === 'ripe') {
       for (const p of sceneSim.farmPlots) p.growth = 1.0;
     } else if (kind === 'wildfire') {
+      if (isOcean) return false; // 水下禁止出现草火险情
       sceneSim.forestFire.active = true;
       sceneSim.forestFire.spotIdx = 0;
       sceneSim.forestFire.timer = 30;
@@ -3187,6 +3886,8 @@
     return {
       activeZone,
       navMode: nav.mode,
+      bgKey: lastBgKey,
+      bgDedicated: lastBgDedicated,
       cam: { ...cam },
       overviewVillagerCount: overviewVillagers.length,
       subVillagerCounts: Object.fromEntries(Object.entries(subVillagers).map(([k, v]) => [k, v.length])),

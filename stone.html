@@ -135,7 +135,7 @@
               <span id="statMorale" class="mono font-semibold text-amber-800">100%</span>
             </div>
             <div class="flex justify-between">
-              <span class="text-stone-500">粮仓状态</span>
+              <span id="lblFoodState" class="text-stone-500">粮仓状态</span>
               <span id="statFoodState" class="mono text-stone-700">平稳</span>
             </div>
             <div class="flex justify-between">
@@ -236,7 +236,7 @@
             <div id="quickTechSection">
               <div class="flex items-center justify-between mb-1 px-0.5">
                 <span class="text-[11px] font-bold text-amber-900">可研究的石器突破</span>
-                <span class="text-[10px] text-stone-500">优先解锁住所、农耕、工坊与初铜冶炼</span>
+                <span id="quickTechHint" class="text-[10px] text-stone-500">优先解锁住所、农耕、工坊与初铜冶炼</span>
               </div>
               <div id="gridQuickTechs" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-1.5"></div>
             </div>
@@ -279,7 +279,7 @@
             <!-- Scouting & Harvest Festival Strip -->
             <div id="scoutAndRitePanel" class="hidden rounded-lg bg-white/95 border border-stone-300 p-2.5 space-y-2">
               <div class="flex flex-wrap items-center justify-between gap-2">
-                <div class="text-xs font-bold text-stone-800">探路队与部落祭典</div>
+                <div id="scoutAndRiteTitle" class="text-xs font-bold text-stone-800">探路队与部落祭典</div>
                 <div class="flex items-center gap-2">
                   <span id="scoutActiveBadge" class="hidden text-[10.5px] mono px-2 py-0.5 rounded bg-teal-50 border border-teal-300 text-teal-900 font-semibold"></span>
                   <button id="btnFestival" class="hidden px-2.5 py-1 rounded bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-semibold transition disabled:opacity-45">

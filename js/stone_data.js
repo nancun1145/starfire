@@ -8,11 +8,11 @@
   // 1. 区域定义（与 docs/STONE_AGE_DESIGN.md 总览五区坐标严格对齐）
   // =========================================================================
   const ZONES = [
-    { id: 'hearth', defaultName: '篝火聚落', overviewPos: [208, 124], hotspotR: 34, hint: '部落核心、住所、工坊与长老火塘' },
-    { id: 'farm',   defaultName: '农田沃土', overviewPos: [96, 162],  hotspotR: 32, hint: '耕种农田、粮仓与引水灌溉' },
-    { id: 'forest', defaultName: '原始林地', overviewPos: [92, 68],   hotspotR: 32, hint: '采伐木材、拾取野果与林间资源' },
-    { id: 'quarry', defaultName: '矿崖石场', overviewPos: [322, 68],  hotspotR: 32, hint: '开采石料、打制燧石与露天铜矿' },
-    { id: 'river',  defaultName: '河岸猎场', overviewPos: [322, 164], hotspotR: 32, hint: '渔猎取皮、木栅哨戒与派出探路队' }
+    { id: 'hearth', defaultName: '篝火聚落', overviewPos: [208, 124], hotspotR: 34, hint: '部落核心、住所、工坊与长老火塘', oceanHint: '海底部落核心、礁穴居所、礁石工坊与热泉议事礁' },
+    { id: 'farm',   defaultName: '农田沃土', overviewPos: [96, 162],  hotspotR: 32, hint: '耕种农田、粮仓与引水灌溉', oceanHint: '潮汐藻贝田、冷流储鲜窖与洋流导流渠' },
+    { id: 'forest', defaultName: '原始林地', overviewPos: [92, 68],   hotspotR: 32, hint: '采伐木材、拾取野果与林间资源', oceanHint: '采割巨藻韧木、采摘礁贝与珊瑚林资源' },
+    { id: 'quarry', defaultName: '矿崖石场', overviewPos: [322, 68],  hotspotR: 32, hint: '开采石料、打制燧石与露天铜矿', oceanHint: '采掘玄武礁石、黑曜燧石与海底热泉铜脉' },
+    { id: 'river',  defaultName: '河岸猎场', overviewPos: [322, 164], hotspotR: 32, hint: '渔猎取皮、木栅哨戒与派出探路队', oceanHint: '洋流捕鱼取皮、珊瑚哨戒阵与海沟探路队' }
   ];
 
   // =========================================================================
@@ -301,10 +301,10 @@
   const DAY_CYCLE_SECONDS = 60.0; // 0..0.62 白昼, 0.62..1.0 夜晚
 
   const SEASONS = [
-    { id: 'spring', name: '春季', icon: '🌱', foodMult: 1.12, winterCold: false, summerHeat: false, desc: '万物复苏，食物产出 +12%' },
-    { id: 'summer', name: '夏季', icon: '☀',  foodMult: 1.08, winterCold: false, summerHeat: true,  desc: '日照充沛，作物生长快，偶发酷旱' },
-    { id: 'autumn', name: '秋季', icon: '🍂', foodMult: 1.20, winterCold: false, summerHeat: false, desc: '丰收时节，食物收获 +20%' },
-    { id: 'winter', name: '冬季', icon: '❄',  foodMult: 0.72, winterCold: true,  summerHeat: false, desc: '寒风凛冽，农产 -28%，怕冷物种更受影响' }
+    { id: 'spring', name: '春季', icon: '🌱', foodMult: 1.12, winterCold: false, summerHeat: false, desc: '万物复苏，食物产出 +12%', oceanDesc: '暖流回升，藻贝产出 +12%' },
+    { id: 'summer', name: '夏季', icon: '☀',  foodMult: 1.08, winterCold: false, summerHeat: true,  desc: '日照充沛，作物生长快，偶发酷旱', oceanDesc: '上层透光充沛，藻贝生长快，偶发贫营养期' },
+    { id: 'autumn', name: '秋季', icon: '🍂', foodMult: 1.20, winterCold: false, summerHeat: false, desc: '丰收时节，食物收获 +20%', oceanDesc: '丰沛洋流季，海产收获 +20%' },
+    { id: 'winter', name: '冬季', icon: '❄',  foodMult: 0.72, winterCold: true,  summerHeat: false, desc: '寒风凛冽，农产 -28%，怕冷物种更受影响', oceanDesc: '深海寒流涌动，藻贝 -28%，怕冷物种更受影响' }
   ];
 
   const WEATHERS = {
@@ -321,18 +321,21 @@
   // =========================================================================
   const SCOUT_MISSIONS = [
     {
-      id: 'forage', name: '近郊寻食', minGuards: 1, baseDuration: 22,
+      id: 'forage', name: '近郊寻食', oceanName: '浅礁寻贝', minGuards: 1, baseDuration: 22,
       desc: '派守卫沿周边巡查采集野果、猎物与零散木料。',
+      oceanDesc: '派礁阵守卫巡游浅礁坪，采收贝类、海鱼与漂浮海藻韧木。',
       rewards: { food: [48, 82], lumber: [25, 48] }
     },
     {
-      id: 'hunt_furs', name: '远野狩猎', minGuards: 2, baseDuration: 34,
+      id: 'hunt_furs', name: '远野狩猎', oceanName: '深沟围猎', minGuards: 2, baseDuration: 34,
       desc: '深入猎场追猎大兽，带回大批毛皮与肉食。',
+      oceanDesc: '深入海底海沟追猎大型海兽，带回大批海兽韧皮与贝肉。',
       rewards: { food: [65, 110], furs: [28, 52], knowledge: [12, 22] }
     },
     {
-      id: 'ore_survey', name: '矿崖勘探', minGuards: 2, baseDuration: 42,
+      id: 'ore_survey', name: '矿崖勘探', oceanName: '热泉探矿', minGuards: 2, baseDuration: 42,
       desc: '踏勘远方岩崖与古迹，带回石料、知识与矿石样本。',
+      oceanDesc: '沿海底热泉裂隙与远方火山岩壁勘查，带回礁石、记事与热泉铜矿样本。',
       rewards: { stone: [65, 115], knowledge: [26, 46], copper: [18, 36] }
     }
   ];
@@ -376,6 +379,12 @@
       brick: isAquatic ? '火山岩砖' : '陶砖石坯'
     };
 
+    const craftDescs = isAquatic ? {
+      tools: '打磨玄武石刃、硬骨凿与贝壳刮刀，用于礁石工坊、洋流导流与海底采矿。',
+      rope: '巨藻韧纤维搓成的强韧海索与捕鱼大网，用于洋流渔猎站、珊瑚哨戒阵与深海工程。',
+      brick: '海底热泉沉淀矿质与火山灰胶结硬化的耐压石砖，用于潮汐石碑、热泉熔铸室与初铜锻压。'
+    } : {};
+
     const buildingNames = {
       housing: isAquatic
         ? (spId === 'laminarian' ? '藻林根穴' : '礁穴居所')
@@ -383,19 +392,50 @@
       farm: isAquatic
         ? '潮汐藻贝田'
         : (isFungi ? '腐木菌床' : (isCarnivore ? '烟熏狩猎架' : (isPlant ? '日光沃土畦' : '开垦农田'))),
-      lumber_camp: isAquatic ? '巨藻采伐站' : (isPlant ? '枯枝林场' : '伐木营地'),
+      lumber_camp: isAquatic ? '巨藻采收站' : (isPlant ? '枯枝林场' : '伐木营地'),
       quarry_pit: isAquatic ? '火山岩矿坑' : '采石坑',
       shed: isAquatic ? '礁岩储藏洞' : '储物棚',
       granary: isAquatic ? '冷流储鲜窖' : (isFungi ? '孢子营养窖' : (isCarnivore ? '熏肉冷窖' : '架空粮仓')),
       hunting_camp: isAquatic ? '洋流渔猎站' : (isCarnivore ? '围猎大营' : '渔猎营棚'),
       workshop: isAquatic ? '礁石工坊' : '石器工坊',
-      irrigation: isAquatic ? '洋流引水渠' : (isFungi ? '湿润滴灌沟' : '灌溉水渠'),
+      irrigation: isAquatic ? '洋流导流渠' : (isFungi ? '湿润滴灌沟' : '灌溉水渠'),
       elder_circle: isAquatic ? '热泉议事礁' : (isFungi ? '菌网中枢' : '长老火塘'),
       palisade: isAquatic ? '珊瑚哨戒阵' : '木栅哨塔',
       totem: isAquatic ? '潮汐石碑' : '图腾广场',
       copper_mine: isAquatic ? '热泉铜矿口' : '露天铜矿井',
-      kiln: isAquatic ? '热泉冶炼炉' : '高温陶窑'
+      kiln: isAquatic ? '热泉熔铸室' : '高温陶窑'
     };
+
+    const buildingDescs = isAquatic ? {
+      housing: '用珊瑚石块与巨藻索搭出避流礁穴，每座提供 +2 人口上限。',
+      farm: '在礁坪围出潮汐藻贝田，每片提升藻贝农产出 +20% 并提供稳定基础收成。',
+      lumber_camp: '集中捆扎巨藻茎柄与打磨礁刃，每座 +12% 采藻效率、+120 海藻韧木上限。',
+      quarry_pit: '沿海底玄武岩壁撬采礁石，每座 +12% 采礁效率、+120 玄武礁石上限。',
+      shed: '开凿在礁岩壁里的公用储藏洞，大幅提高海藻韧木、礁石、韧皮与铜矿上限。',
+      granary: '引深海冷流循环保鲜的珊瑚玄武穹顶窖，每座 +450 海藻贝肉上限，首座使腐败减半。',
+      hunting_camp: '设在海沟洋流口的捕捞据点，每座 +2 深海渔手岗位、+12% 捕捞收获。',
+      workshop: '以玄武礁砧与巨砗磲台搭建的海底工坊，每座 +1 工匠岗位、+12% 打造效率。',
+      irrigation: '开凿礁石导流沟把富营养洋流引入藻贝田，每条令藻贝产出 +35%，减轻贫营养期损失。',
+      elder_circle: '围绕海底热泉的议事礁台，以声波、变色与刻石记事，每座 +1 观潮长老、+160 潮汐记事上限。',
+      palisade: '布设棘刺珊瑚礁阵与发光珍珠哨塔，每座 +2 礁阵守卫岗位、+25% 袭扰防御。',
+      totem: '竖起刻满族群记忆的潮汐石碑与发光纹环，每座 +10% 士气、+4% 士气上限。',
+      copper_mine: '顺着海底热泉裂隙开采富铜硫化物矿脉，每座自动产出 +1.2 热泉铜矿/秒，+120 上限。',
+      kiln: '扣在超高温海底热泉裂隙上的封闭玄武岩熔铸室，可提纯锻压出首批赤铜并开启石器时代收官仪式！'
+    } : {};
+
+    const buildingShortFx = isAquatic ? {
+      farm: '藻贝 +20% · +0.6 贝肉/秒',
+      lumber_camp: '藻木 +12% · 上限 +120',
+      quarry_pit: '礁石 +12% · 上限 +120',
+      shed: '藻/石 +140 · 皮 +90 · 铜 +80 上限',
+      granary: '贝肉上限 +450 · 冷流保鲜',
+      hunting_camp: '+2 深海渔手 · 捕捞 +12%',
+      irrigation: '藻贝产出 +35% · 抗贫营养',
+      elder_circle: '+1 观潮长老 · 记事上限 +160',
+      palisade: '+2 礁阵守卫 · 守家 +25%',
+      copper_mine: '+1.2 热泉铜矿/秒 · 上限 +120',
+      kiln: '岩砖/铜产 +25% · 开启石器收官'
+    } : {};
 
     const jobNames = {
       idle: spId === 'lupine' ? '游猎闲众' : (isAquatic ? '浅礁采集' : '闲置采集'),
@@ -408,6 +448,17 @@
       guard: isAquatic ? '礁阵守卫' : '守卫'
     };
 
+    const jobDescs = isAquatic ? {
+      idle: '在礁穴周边巡游采摘礁贝与漂浮海藻韧木。',
+      farmer: '照料潮汐藻贝田，稳定培育巨藻与贝类供养全族。',
+      lumberjack: '挥舞礁刃收割巨藻茎柄并捆扎运回礁穴。',
+      quarry: '采掘海底玄武礁石；解锁热泉探矿后顺带采集热泉铜矿。',
+      hunter: '在海沟洋流张网捕鱼与追猎海兽，稳定产出海藻贝肉与海兽韧皮。',
+      crafter: '在礁石工坊自动把原材料打造成骨礁工具、海藻绳网或火山岩砖。',
+      scholar: '在热泉议事礁观测潮汐、刻石整理海流历法与经验，稳定产出潮汐记事。',
+      guard: '驻守珊瑚哨戒阵防备深海掠食者，平时顺带捕捞并执行海沟探路任务。'
+    } : {};
+
     const zoneNames = {
       hearth: isAquatic ? '热泉礁穴聚落' : (isFungi ? '菌网母巢' : '篝火聚落'),
       farm: isAquatic ? '潮汐藻贝田' : (isFungi ? '腐木菌床' : (isCarnivore ? '烟熏狩猎营' : '农田沃土')),
@@ -416,6 +467,14 @@
       river: isAquatic ? '洋流渔猎海沟' : '河岸猎场'
     };
 
+    const zoneHints = isAquatic ? {
+      hearth: '海底部落核心、礁穴居所、礁石工坊与热泉议事礁',
+      farm: '潮汐藻贝田、冷流储鲜窖与洋流导流渠',
+      forest: '采割巨藻韧木、采摘礁贝与珊瑚林资源',
+      quarry: '采掘玄武礁石、黑曜燧石与海底热泉铜脉',
+      river: '洋流捕鱼取皮、珊瑚哨戒阵与海沟探路队'
+    } : {};
+
     const manualLabels = {
       food: isAquatic ? '捕捞藻贝' : (isFungi ? '收集腐殖' : (isCarnivore ? '林间捕猎' : '采集野果')),
       lumber: isAquatic ? '割海藻木' : (isPlant ? '拾取枯枝' : '拾取木柴'),
@@ -423,16 +482,121 @@
       hunt: isAquatic ? '追猎海兽' : '出外狩猎'
     };
 
-    const techOverrides = {
-      fire: isAquatic ? { name: '引热泉取暖', desc: '围拢海底热泉烟囱烘烤食物、照亮礁穴，提振士气并减少耗粮。' } : null,
-      farming: isAquatic
-        ? { name: '潮汐养殖', desc: '在浅礁围栏培育巨藻与贝类，让海底食物源源不断。' }
-        : (isFungi
-          ? { name: '腐木堆肥', desc: '建造腐木菌床自动分解木屑落叶成养分，无需专职农民！' }
-          : (isCarnivore
-            ? { name: '烟熏囤肉', desc: '搭起烟熏狩猎架大幅减少肉食腐败，强化全族围猎收获。' }
-            : null)),
-      stone_axe: isAquatic ? { name: '礁刃采藻', desc: '用锋利玄武岩片收割坚韧巨藻柄，大幅提升建材产量。' } : null
+    const techOverrides = isAquatic ? {
+      club: {
+        name: '礁骨长矛',
+        desc: '削尖硬骨与玄武岩片，捕猎海鱼海兽更顺手，并能驱赶深海小兽。',
+        effectTag: '手动捕捞/采藻 +50% · 开启贝刃与石器',
+        goalHint: '攒 10 海藻韧木研究「礁骨长矛」'
+      },
+      bone_tools: {
+        name: '贝刃与石器',
+        desc: '用坚硬贝壳和火山岩片做成刮刀与凿具，开启采岩与礁穴。',
+        effectTag: '解锁玄武礁石采集 · 开启引热泉与礁穴',
+        goalHint: '研究「贝刃与石器」解锁玄武礁石'
+      },
+      fire: {
+        name: '引热泉取暖',
+        desc: '围拢海底热泉烟囱加热食物、点亮暗海，提振士气并省下口粮。',
+        effectTag: '士气 +10% · 口粮消耗 -15% · 暗海保暖照明',
+        goalHint: '研究「引热泉取暖」点亮海底热泉'
+      },
+      shelter: {
+        name: '营建礁穴',
+        desc: '用珊瑚石块与巨藻索搭出避流礁穴，迎来首批族人。',
+        effectTag: '解锁礁穴居所、人口增长与岗位分工',
+        goalHint: '研究「营建礁穴」迎来首批族人'
+      },
+      sundial: {
+        name: '潮汐石标',
+        desc: '立起测潮石柱记录涨落潮与月相周期，开启潮汐记事与海流历法。',
+        effectTag: '解锁「潮汐记事」与海流历法 · 基础 +0.4 记事/秒',
+        goalHint: '研究「潮汐石标」开启潮汐记事与四季'
+      },
+      farming: {
+        name: '潮汐藻贝养殖',
+        desc: '在礁坪围出潮汐藻贝田，稳定培育巨藻与贝类。',
+        effectTag: '解锁潮汐藻贝田与藻贝农岗位',
+        goalHint: '研究「潮汐藻贝养殖」稳住部落海产'
+      },
+      stone_axe: {
+        name: '礁刃采藻',
+        desc: '用锋利玄武岩片收割坚韧巨藻柄，大幅提升建材产量。',
+        effectTag: '解锁巨藻采收站与采藻工岗位',
+        goalHint: '研究「礁刃采藻」自动采收海藻韧木'
+      },
+      quarrying: {
+        name: '采掘火山岩',
+        desc: '用石楔撬开海底玄武岩壁，源源不断开采礁石。',
+        effectTag: '解锁火山岩矿坑与礁石工岗位',
+        goalHint: '研究「采掘火山岩」稳定开采玄武礁石'
+      },
+      storage: {
+        name: '开凿礁岩储洞',
+        desc: '掏挖礁岩储藏洞与冷流储鲜窖，大幅提高全资源库容。',
+        effectTag: '解锁礁岩储藏洞与冷流储鲜窖（保鲜、大扩容）',
+        goalHint: '研究「开凿礁岩储洞」扩大库容并建冷流窖'
+      },
+      cordage: {
+        name: '海藻索网',
+        desc: '把巨藻纤维搓成强韧海索与捕鱼大网，提升洋流捕捞与海兽韧皮收益。',
+        effectTag: '解锁海兽韧皮、海藻绳网、洋流渔猎站与深海渔手',
+        goalHint: '研究「海藻索网」解锁海兽韧皮与深海捕捞'
+      },
+      workshop_tech: {
+        name: '礁石工坊',
+        desc: '建起专门的礁砧工坊，安排工匠持续打造骨礁工具与海藻索网。',
+        effectTag: '解锁骨礁工具、礁石工坊与工匠岗位',
+        goalHint: '研究「礁石工坊」开启骨礁工具与自动工匠'
+      },
+      oral_tradition: {
+        name: '光波刻石传承',
+        desc: '在热泉议事礁用声波、变色与贝石刻痕记录历法与手艺，代代相传。',
+        effectTag: '解锁热泉议事礁、观潮长老岗位 · 记事 +20%',
+        goalHint: '研究「光波刻石传承」培养观潮长老'
+      },
+      watchtower_tech: {
+        name: '珊瑚哨戒阵',
+        desc: '布设珊瑚礁哨戒阵并派驻守卫，抵御深海掠食者并派海沟探路队。',
+        effectTag: '解锁珊瑚哨戒阵、礁阵守卫与海沟探路队',
+        goalHint: '研究「珊瑚哨戒阵」建立海底防线与探路队'
+      },
+      irrigation_tech: {
+        name: '洋流导流渠',
+        desc: '开凿礁石导流沟把富营养洋流引入藻贝田，大幅增产。',
+        effectTag: '解锁洋流导流渠（藻贝产出 +35% · 抗贫营养）',
+        goalHint: '研究「洋流导流渠」大幅提高藻贝产出'
+      },
+      pottery: {
+        name: '热泉胶结石砖',
+        desc: '利用海底热泉沉淀的矿质与火山灰胶结硬化成耐压石砖与储罐，全库容 +30%。',
+        effectTag: '解锁火山岩砖 · 全基础资源上限 +30%',
+        goalHint: '研究「热泉胶结石砖」解锁火山岩砖并扩容'
+      },
+      totem_rite: {
+        name: '潮汐碑铭',
+        desc: '竖起刻满族群记忆的潮汐石碑，举行丰潮庆典提振全族士气。',
+        effectTag: '解锁潮汐石碑与主动「丰潮庆典」鼓舞',
+        goalHint: '研究「潮汐碑铭」竖立潮汐石碑提振士气'
+      },
+      prospecting: {
+        name: '热泉探矿',
+        desc: '顺着海底热泉裂隙寻觅富铜硫化物矿脉，开启铜矿开采。',
+        effectTag: '解锁「热泉铜矿」与热泉铜矿口 · 礁石工兼采铜',
+        goalHint: '研究「热泉探矿」开采热泉铜矿'
+      },
+      bronze_smelt: {
+        name: '热泉裂隙炼铜',
+        desc: '利用超高温海底热泉裂隙，在封闭玄武岩熔铸室里提纯铜矿并锻压出首批铜器！',
+        effectTag: '解锁热泉熔铸室 · 开启第 1 时代收官仪式',
+        goalHint: '研究「热泉裂隙炼铜」并建造热泉熔铸室迈向青铜时代！'
+      }
+    } : {
+      farming: isFungi
+        ? { name: '腐木堆肥', desc: '建造腐木菌床自动分解木屑落叶成养分，无需专职农民！', effectTag: '解锁腐木菌床自动产粮（无需农民）' }
+        : (isCarnivore
+          ? { name: '烟熏囤肉', desc: '搭起烟熏狩猎架大幅减少肉食腐败，强化全族围猎收获。', effectTag: '解锁烟熏狩猎架与烟熏猎手岗位' }
+          : null)
     };
 
     return {
@@ -450,11 +614,36 @@
       fallbackOverviewKey: isAquatic ? 'map_ocean_den' : (isFungi ? 'map_fungal_underworld' : 'map_ceno_grassland'),
       resNames,
       craftNames,
+      craftDescs,
       buildingNames,
+      buildingDescs,
+      buildingShortFx,
       jobNames,
+      jobDescs,
       zoneNames,
+      zoneHints,
       manualLabels,
       techOverrides
+    };
+  }
+
+  function getTechDisplay(tech, profile) {
+    if (!tech) return { name: '', desc: '', effectTag: '', goalHint: '' };
+    const ov = profile && profile.techOverrides && profile.techOverrides[tech.id];
+    return {
+      name: (ov && ov.name) || tech.name,
+      desc: (ov && ov.desc) || tech.desc,
+      effectTag: (ov && ov.effectTag) || tech.effectTag,
+      goalHint: (ov && ov.goalHint) || tech.goalHint
+    };
+  }
+
+  function getScoutDisplay(mission, profile) {
+    if (!mission) return { name: '', desc: '' };
+    const isAq = !!(profile && profile.isAquatic);
+    return {
+      name: (isAq && mission.oceanName) || mission.name,
+      desc: (isAq && mission.oceanDesc) || mission.desc
     };
   }
 
@@ -707,8 +896,8 @@
         mods.knowledgeMult *= 1.12;
         mods.fireSmeltCostMult *= 1.15;
         pushFx('种族优点', '八腕多开', '建造队列上限 +2（总计 7 格），手工效率 +22%', 'pos');
-        pushFx('种族优点', '变色交流', '知识产出 +12%', 'pos');
-        pushFx('种族短板', '离不开水', '生火、制陶与冶炼类花费 +15%', 'neg');
+        pushFx('种族优点', '变色交流', '潮汐记事产出 +12%', 'pos');
+        pushFx('种族短板', '离不开水', '水下高温熔炼与热泉加工多花 15%', 'neg');
         break;
       case 'chlorosalamander':
         mods.sunnyFoodConsumeMult *= 0.70;
@@ -724,8 +913,8 @@
         mods.huntMult *= 1.20;
         mods.guardPowerMult *= 1.20;
         mods.raidLossMult *= 1.20;
-        pushFx('种族优点', '发光交流', '夜晚产出 +15%，知识产出 +15%', 'pos');
-        pushFx('种族优点', '成群结队', '集体渔猎与守家战力 +20%', 'pos');
+        pushFx('种族优点', '发光交流', '暗海夜晚产出 +15%，潮汐记事 +15%', 'pos');
+        pushFx('种族优点', '成群结队', '集体捕捞与守礁战力 +20%', 'pos');
         pushFx('种族短板', '身子软', '遭袭损失 +20%', 'neg');
         break;
       case 'carcinid':
@@ -734,8 +923,8 @@
         mods.buildCostMult *= 0.88;
         mods.huntMult *= 1.22;
         mods.scoutSpeedMult *= 0.85;
-        pushFx('种族优点', '重甲护身', '遭袭损失 -35%，守卫战力 +18%', 'pos');
-        pushFx('种族优点', '潮汐筑巢', '建造省 12%，渔猎采集 +22%', 'pos');
+        pushFx('种族优点', '重甲护身', '遭袭损失 -35%，守礁战力 +18%', 'pos');
+        pushFx('种族优点', '潮汐筑巢', '建造省 12%，洋流捕捞 +22%', 'pos');
         pushFx('种族短板', '横着走路', '探路队行进速度 -15%', 'neg');
         break;
       case 'arachnid':
@@ -753,9 +942,9 @@
         mods.scoutMult *= 1.18;
         mods.lumberMult *= 0.76;
         mods.quarryMult *= 0.76;
-        pushFx('种族优点', '远距歌声', '知识产出 +15%', 'pos');
+        pushFx('种族优点', '远距歌声', '潮汐记事产出 +15%', 'pos');
         pushFx('种族优点', '大海为家', '深海捕鱼 +25%，探路收获 +18%', 'pos');
-        pushFx('种族短板', '上不了岸', '伐木采藻与采石效率 -24%', 'neg');
+        pushFx('种族短板', '上不了岸', '采藻与采掘礁石效率 -24%', 'neg');
         break;
       case 'laminarian':
         mods.raidLossMult *= 0.70;
@@ -826,42 +1015,43 @@
 
     // ----- C. 6 大初始地形 -----
     const applyHabPenalty = !mods.terrainPenaltyImmune;
+    const isAq = SHARED.isAquaticSpecies(sp.id);
     switch (hab.id) {
       case 'valley':
         mods.farmMult *= 1.20;
         mods.buildCostMult *= 0.96;
-        pushFx('落脚地形', hab.name, '农田与食源产出 +20%，建村造价 -4%', 'env');
+        pushFx('落脚地形', hab.name, isAq ? '藻贝与食源产出 +20%，营建造价 -4%' : '农田与食源产出 +20%，建村造价 -4%', 'env');
         break;
       case 'coastal':
         mods.huntMult *= 1.12;
         mods.copperMult *= 1.10;
         if (applyHabPenalty) mods.fursMult *= 0.95;
-        pushFx('落脚地形', hab.name, `捕捞 +12%、沿岸矿石 +10%${applyHabPenalty ? '；毛皮 -5%' : '（双手灵巧免疫减益）'}`, 'env');
+        pushFx('落脚地形', hab.name, `捕捞 +12%、沿岸矿石 +10%${applyHabPenalty ? (isAq ? '；海兽韧皮 -5%' : '；毛皮 -5%') : '（双手灵巧免疫减益）'}`, 'env');
         break;
       case 'highland':
         mods.copperMult *= 1.18;
         mods.quarryMult *= 1.12;
         if (applyHabPenalty) mods.farmMult *= 0.90;
-        pushFx('落脚地形', hab.name, `铜矿 +18%、采石 +12%${applyHabPenalty ? '；农产 -10%' : '（双手灵巧免疫减益）'}`, 'env');
+        pushFx('落脚地形', hab.name, `${isAq ? '热泉铜矿 +18%、采礁 +12%' : '铜矿 +18%、采石 +12%'}${applyHabPenalty ? (isAq ? '；藻贝 -10%' : '；农产 -10%') : '（双手灵巧免疫减益）'}`, 'env');
         break;
       case 'savanna':
         mods.huntMult *= 1.18;
         mods.farmMult *= 1.10;
         if (applyHabPenalty) mods.lumberMult *= 0.80;
-        pushFx('落脚地形', hab.name, `狩猎 +18%、农产 +10%${applyHabPenalty ? '；伐木 -20%' : '（双手灵巧免疫减益）'}`, 'env');
+        pushFx('落脚地形', hab.name, `${isAq ? '捕捞 +18%、藻贝 +10%' : '狩猎 +18%、农产 +10%'}${applyHabPenalty ? (isAq ? '；采藻 -20%' : '；伐木 -20%') : '（双手灵巧免疫减益）'}`, 'env');
         break;
       case 'taiga':
         mods.popGrowthMult *= 1.25;
         mods.lumberMult *= 1.12;
         mods.winterExtraCold = applyHabPenalty;
-        pushFx('落脚地形', hab.name, '人口增长 +25%、伐木 +12%（寒季更长）', 'env');
+        pushFx('落脚地形', hab.name, isAq ? '人口增长 +25%、采藻 +12%（寒流更长）' : '人口增长 +25%、伐木 +12%（寒季更长）', 'env');
         break;
       case 'desert':
         mods.quarryMult *= 1.20;
         mods.droughtChanceBonus += 0.25;
         if (applyHabPenalty) mods.lumberMult *= 0.75;
         if (sp.id === 'octigoran') mods.buildCostMult *= 1.08;
-        pushFx('落脚地形', hab.name, `采石 +20%${applyHabPenalty ? '；树少伐木 -25%' : '（双手灵巧免疫减益）'}，偶发干旱`, 'env');
+        pushFx('落脚地形', hab.name, `${isAq ? '采礁 +20%' : '采石 +20%'}${applyHabPenalty ? (isAq ? '；藻林稀疏 -25%' : '；树少伐木 -25%') : '（双手灵巧免疫减益）'}，${isAq ? '偶发贫营养期' : '偶发干旱'}`, 'env');
         break;
     }
 
@@ -927,6 +1117,8 @@
     SCOUT_MISSIONS,
     RAID_TEMPLATES,
     getTribeProfile,
+    getTechDisplay,
+    getScoutDisplay,
     computeTraitModifiers
   };
 })();
