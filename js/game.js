@@ -11471,7 +11471,7 @@
             try {
               if (handoff) localStorage.setItem('starfire_era0_handoff', JSON.stringify(handoff));
             } catch (_) {}
-            window.location.href = './stone.html?from=era0';
+            window.location.href = './civ.html?from=era0';
           });
         }
       }
