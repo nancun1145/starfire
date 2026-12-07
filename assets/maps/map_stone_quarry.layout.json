@@ -1,0 +1,67 @@
+{
+  "key": "map_stone_quarry",
+  "view": "land",
+  "size": [416, 234],
+  "cliffBounds": [0, 12, 416, 134],
+  "floorBounds": [40, 124, 396, 214],
+  "hotspots": [
+    {
+      "id": "flint_vein",
+      "kind": "chip_stone",
+      "label": "黑燧石脉",
+      "x": 84,
+      "y": 68,
+      "r": 32,
+      "veinBounds": [22, 32, 134, 96]
+    },
+    {
+      "id": "copper_vein",
+      "kind": "mine_copper",
+      "label": "孔雀石铜脉",
+      "x": 222,
+      "y": 62,
+      "r": 32,
+      "veinBounds": [170, 20, 286, 90],
+      "oreGlints": [
+        [224, 32],
+        [218, 62],
+        [254, 48],
+        [196, 72],
+        [274, 34]
+      ]
+    },
+    {
+      "id": "mine_shaft_ledge",
+      "kind": "copper_mine",
+      "label": "铜矿洞台地",
+      "x": 340,
+      "y": 84,
+      "r": 34,
+      "ledgeBounds": [272, 76, 416, 114],
+      "wallBounds": [284, 8, 416, 88],
+      "portalBase": [344, 84]
+    },
+    {
+      "id": "stone_pad",
+      "label": "石料堆装场",
+      "x": 96,
+      "y": 164,
+      "r": 32,
+      "padBounds": [44, 134, 150, 196]
+    }
+  ],
+  "stoneSlots": [
+    [70, 154],
+    [114, 154],
+    [74, 178],
+    [118, 178]
+  ],
+  "workerZone": [154, 132, 356, 202],
+  "haulPath": [
+    [0, 184],
+    [44, 204],
+    [102, 214],
+    [164, 206],
+    [214, 180]
+  ]
+}

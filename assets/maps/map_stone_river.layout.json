@@ -1,0 +1,86 @@
+{
+  "key": "map_stone_river",
+  "view": "land",
+  "size": [416, 234],
+  "hotspots": [
+    {
+      "id": "fishing_eddy",
+      "kind": "hunt_fish",
+      "label": "浅滩洄水鱼湾",
+      "x": 126,
+      "y": 154,
+      "r": 36,
+      "eddyBounds": [48, 112, 214, 198]
+    },
+    {
+      "id": "watchtower_hill",
+      "kind": "patrol_watch",
+      "label": "河湾瞭望高地",
+      "x": 102,
+      "y": 46,
+      "r": 32,
+      "hillBounds": [32, 14, 174, 96],
+      "summitBounds": [64, 24, 138, 60],
+      "towerBase": [102, 46]
+    },
+    {
+      "id": "hunting_meadow",
+      "kind": "hunt_prey",
+      "label": "草滩猎场",
+      "x": 296,
+      "y": 98,
+      "r": 38,
+      "meadowBounds": [198, 12, 408, 176]
+    },
+    {
+      "id": "scout_trailhead",
+      "kind": "scout_expedition",
+      "label": "探路石标岔口",
+      "x": 368,
+      "y": 194,
+      "r": 30,
+      "trailBounds": [332, 152, 416, 234],
+      "markerStones": [
+        [374, 174],
+        [396, 166],
+        [344, 212]
+      ]
+    }
+  ],
+  "shrubClusters": [
+    {
+      "id": "shrub_1",
+      "x": 252,
+      "y": 58,
+      "bounds": [214, 38, 294, 76]
+    },
+    {
+      "id": "shrub_2",
+      "x": 356,
+      "y": 122,
+      "bounds": [320, 98, 398, 144]
+    }
+  ],
+  "preySpawns": [
+    [248, 96],
+    [312, 76],
+    [286, 136],
+    [346, 78]
+  ],
+  "riverBounds": [0, 72, 268, 234],
+  "riverPath": [
+    [0, 92],
+    [44, 118],
+    [96, 146],
+    [134, 156],
+    [174, 168],
+    [212, 198],
+    [248, 234]
+  ],
+  "workerZone": [228, 72, 344, 176],
+  "scoutPath": [
+    [344, 184],
+    [378, 204],
+    [416, 188]
+  ]
+}

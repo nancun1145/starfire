@@ -1,0 +1,68 @@
+{
+  "key": "map_stone_forest",
+  "view": "land",
+  "size": [416, 234],
+  "hotspots": [
+    {
+      "id": "tree_ul",
+      "kind": "chop_timber",
+      "label": "古橡巨木",
+      "x": 92,
+      "y": 66,
+      "r": 34,
+      "trunkBase": [92, 96]
+    },
+    {
+      "id": "tree_top",
+      "kind": "chop_timber",
+      "label": "盘根老树",
+      "x": 218,
+      "y": 60,
+      "r": 34,
+      "trunkBase": [218, 92]
+    },
+    {
+      "id": "tree_ur",
+      "kind": "chop_timber",
+      "label": "松柏古林",
+      "x": 344,
+      "y": 74,
+      "r": 34,
+      "trunkBase": [338, 114]
+    },
+    {
+      "id": "timber_yard",
+      "label": "伐木堆场",
+      "x": 148,
+      "y": 146,
+      "r": 32,
+      "padBounds": [78, 110, 212, 178],
+      "chocks": [
+        [96, 140],
+        [122, 129],
+        [148, 118]
+      ]
+    },
+    {
+      "id": "forage_berry",
+      "label": "倒木野果丛",
+      "x": 306,
+      "y": 172,
+      "r": 32,
+      "logBounds": [250, 146, 358, 198]
+    }
+  ],
+  "lumberSlots": [
+    [124, 152],
+    [156, 142],
+    [182, 152],
+    [152, 164]
+  ],
+  "workerZone": [128, 102, 268, 156],
+  "haulPath": [
+    [268, 234],
+    [234, 206],
+    [198, 180],
+    [166, 158]
+  ]
+}
