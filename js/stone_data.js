@@ -15,6 +15,51 @@
     { id: 'river',  defaultName: '河岸猎场', overviewPos: [322, 164], hotspotR: 32, hint: '渔猎取皮、木栅哨戒与派出探路队', oceanHint: '洋流捕鱼取皮、珊瑚哨戒阵与海沟探路队' }
   ];
 
+  // 区域渐进解锁规则（开局仅开放营地与林地，河岸/矿崖/农田随关键科技逐一开辟）
+  const ZONE_UNLOCK_RULES = {
+    hearth: {
+      techId: null,
+      wildLabel: '初始营地',
+      oceanWildLabel: '浅礁营地',
+      wildHint: '刚落脚的荒野空地，先拾柴采果、点亮部落火种',
+      oceanWildHint: '刚落脚的浅礁空地，先采摘礁贝、引通海底热泉'
+    },
+    forest: {
+      techId: null,
+      wildLabel: '原始林地',
+      oceanWildLabel: '巨藻珊瑚林',
+      wildHint: '天然古林，可采摘野果与拾取林下枯枝',
+      oceanWildHint: '天然巨藻林，可采摘礁贝与捡取漂浮断藻'
+    },
+    river: {
+      techId: 'club',
+      wildLabel: '未探索荒野 · 河岸草滩',
+      oceanWildLabel: '未探索水域 · 洋流海沟',
+      wildHint: '水草丰美、鱼兽出没的河湾，配备趁手木棍后即可前往渔猎',
+      oceanWildHint: '鱼蟹成群的深流海沟，削出礁骨长矛后即可前往围猎'
+    },
+    quarry: {
+      techId: 'bone_tools',
+      wildLabel: '未探索荒野 · 乱石岩崖',
+      oceanWildLabel: '未探索水域 · 火山岩崖',
+      wildHint: '陡峭岩壁间蕴藏黑燧石与石料，掌握骨石工具后即可开凿',
+      oceanWildHint: '海底玄武岩壁蕴藏黑曜燧石，掌握贝刃与石器后即可采掘'
+    },
+    farm: {
+      techId: 'farming',
+      wildLabel: '未探索荒野 · 肥沃河谷',
+      oceanWildLabel: '未探索水域 · 平坦礁坪',
+      wildHint: '土质肥沃的溪畔谷地，掌握农耕之法后即可开垦沃土',
+      oceanWildHint: '光照充足的潮汐礁坪，掌握藻贝养殖后即可围垦耕作'
+    }
+  };
+
+  const TECH_UNLOCKS_ZONE = {
+    club: 'river',
+    bone_tools: 'quarry',
+    farming: 'farm'
+  };
+
   // =========================================================================
   // 2. 基础资源（6 项）与手工成品（3 项，无上限）
   // =========================================================================
@@ -162,14 +207,14 @@
       id: 'club', tier: 1, name: '打制木棍',
       prereqs: [], cost: { lumber: 10 },
       desc: '削尖树枝与硬木作为趁手工具，提高采集效率并能驱赶小兽。',
-      effectTag: '手动采食/采木 +50% · 开启骨石工具',
+      effectTag: '手动采食/采木 +50% · 开辟河岸猎场',
       goalHint: '攒 10 木材研究「打制木棍」'
     },
     {
       id: 'bone_tools', tier: 1, name: '骨石工具',
       prereqs: ['club'], cost: { food: 16, lumber: 20 },
       desc: '用兽骨与燧石敲出锋利刃口，开始稳定采集石料。',
-      effectTag: '解锁石料采集 · 开启生火与住所',
+      effectTag: '解锁石料采集 · 开辟矿崖石场',
       goalHint: '研究「骨石工具」解锁石料'
     },
     {
@@ -200,7 +245,7 @@
       id: 'farming', tier: 2, name: '原始农耕',
       prereqs: ['shelter'], cost: { food: 35, lumber: 40, stone: 18 },
       desc: '留种播撒、堆肥育菌或熏肉囤粮，让食物来源不再全凭运气。',
-      effectTag: '解锁农田/菌床/烟熏架与食物岗位',
+      effectTag: '开辟农田沃土 · 解锁农田与食物岗位',
       goalHint: '研究「原始农耕」稳住部落粮食'
     },
     {
@@ -486,13 +531,13 @@
       club: {
         name: '礁骨长矛',
         desc: '削尖硬骨与玄武岩片，捕猎海鱼海兽更顺手，并能驱赶深海小兽。',
-        effectTag: '手动捕捞/采藻 +50% · 开启贝刃与石器',
+        effectTag: '手动捕捞/采藻 +50% · 开辟洋流渔猎海沟',
         goalHint: '攒 10 海藻韧木研究「礁骨长矛」'
       },
       bone_tools: {
         name: '贝刃与石器',
         desc: '用坚硬贝壳和火山岩片做成刮刀与凿具，开启采岩与礁穴。',
-        effectTag: '解锁玄武礁石采集 · 开启引热泉与礁穴',
+        effectTag: '解锁玄武礁石采集 · 开辟火山岩矿崖',
         goalHint: '研究「贝刃与石器」解锁玄武礁石'
       },
       fire: {
@@ -516,7 +561,7 @@
       farming: {
         name: '潮汐藻贝养殖',
         desc: '在礁坪围出潮汐藻贝田，稳定培育巨藻与贝类。',
-        effectTag: '解锁潮汐藻贝田与藻贝农岗位',
+        effectTag: '开辟潮汐藻贝田 · 解锁藻贝田与藻贝农',
         goalHint: '研究「潮汐藻贝养殖」稳住部落海产'
       },
       stone_axe: {
@@ -1096,9 +1141,63 @@
   const CRAFT_RES_BY_ID = Object.fromEntries(CRAFT_RESOURCES.map(r => [r.id, r]));
   const ZONE_BY_ID = Object.fromEntries(ZONES.map(z => [z.id, z]));
 
+  function isZoneUnlocked(zoneId, state) {
+    if (!zoneId || zoneId === 'overview') return true;
+    if (zoneId === 'hearth' || zoneId === 'forest') return true;
+    const rule = ZONE_UNLOCK_RULES[zoneId];
+    if (!rule) return false;
+    if (!rule.techId) return true;
+    return !!(state && state.techs && state.techs[rule.techId]);
+  }
+
+  function getZoneDisplayName(zoneId, state, profile) {
+    const isAq = !!(profile && profile.isAquatic);
+    if (zoneId === 'hearth') {
+      const hasFire = !!(state && state.techs && state.techs.fire);
+      if (!hasFire) return isAq ? '浅礁营地' : '初始营地';
+    }
+    return (profile && profile.zoneNames && profile.zoneNames[zoneId])
+      || (ZONE_BY_ID[zoneId] && ZONE_BY_ID[zoneId].defaultName)
+      || zoneId;
+  }
+
+  function getZoneUnlockInfo(zoneId, profile) {
+    const rule = ZONE_UNLOCK_RULES[zoneId] || {
+      techId: null,
+      wildLabel: '未探索荒野',
+      oceanWildLabel: '未探索水域',
+      wildHint: '尚未开辟的原始荒野',
+      oceanWildHint: '尚未开辟的原始海底'
+    };
+    const isAq = !!(profile && profile.isAquatic);
+    const tech = rule.techId ? TECH_BY_ID[rule.techId] : null;
+    const reqTechName = tech ? getTechDisplay(tech, profile).name : '';
+    const zoneName = (profile && profile.zoneNames && profile.zoneNames[zoneId])
+      || (ZONE_BY_ID[zoneId] && ZONE_BY_ID[zoneId].defaultName)
+      || zoneId;
+    const shortAreaMap = {
+      farm: isAq ? '藻贝田' : (profile && profile.isFungi ? '菌床' : (profile && profile.isCarnivore ? '狩猎营' : '农田')),
+      river: isAq ? '海沟猎场' : '河岸猎场',
+      quarry: isAq ? '火山岩矿崖' : '矿崖石场'
+    };
+    const unlockTarget = shortAreaMap[zoneId] || zoneName;
+    return {
+      zoneId,
+      requiredTechId: rule.techId || null,
+      requiredTechName: reqTechName,
+      zoneName,
+      wildLabel: isAq ? rule.oceanWildLabel : rule.wildLabel,
+      wildHint: isAq ? rule.oceanWildHint : rule.wildHint,
+      unlockHint: reqTechName ? `研究「${reqTechName}」后可开辟${unlockTarget}` : '',
+      lockedToast: reqTechName ? `尚未开辟「${zoneName}」：请先研究「${reqTechName}」` : ''
+    };
+  }
+
   window.STARFIRE_STONE_DATA = {
     ZONES,
     ZONE_BY_ID,
+    ZONE_UNLOCK_RULES,
+    TECH_UNLOCKS_ZONE,
     BASE_RESOURCES,
     BASE_RES_BY_ID,
     CRAFT_RESOURCES,
@@ -1119,6 +1218,9 @@
     getTribeProfile,
     getTechDisplay,
     getScoutDisplay,
-    computeTraitModifiers
+    computeTraitModifiers,
+    isZoneUnlocked,
+    getZoneDisplayName,
+    getZoneUnlockInfo
   };
 })();

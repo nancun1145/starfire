@@ -257,6 +257,8 @@
   let lastView = null;
   let lastBgKey = '';
   let lastBgDedicated = false;
+  let lastBgComposited = false;
+  let lastWildKey = '';
 
   const cam = {
     u: WORLD_W * 0.5,
@@ -285,6 +287,13 @@
 
   // 图片缓存：严守零 404，仅请求 window.STARFIRE_ASSET_PATHS 中已登记的键
   const imgCache = {};
+  const mapPixelCache = {}; // key -> { url, u32: Uint32Array }
+  const progCanvasCache = {}; // zoneId -> { sig, canvas, ctx, imgData, u32 }
+  let progScratchCanvas = null;
+  let progScratchCtx = null;
+  let prevProgressionFlags = {};
+  let prevProgressionOrigin = '';
+
   const floatingHints = [];
   const fxParticles = [];
   const weatherParticles = [];
@@ -320,6 +329,7 @@
     riverPrey: { active: true, x: 286, y: 124, tx: 312, ty: 82, flipX: false, life: 22, cooldown: 0, moveTimer: 2 },
     riverFishJump: { active: false, t: 0, x: 126, y: 154, nextIn: 3.0 },
     hearthFireFlare: 0,
+    hearthPioneerFlash: 0,
     hearthAnvilFlash: 0,
     hearthSundialFlash: 0,
     raidHitFlash: 0
@@ -337,15 +347,35 @@
   function easeOutCubic(t) { return 1 - Math.pow(1 - t, 3); }
   function easeInOutQuad(t) { return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
 
+  function isZoneOpen(zoneId, state) {
+    if (DATA && DATA.isZoneUnlocked) return DATA.isZoneUnlocked(zoneId, state);
+    if (!zoneId || zoneId === 'overview' || zoneId === 'hearth' || zoneId === 'forest') return true;
+    const techs = (state && state.techs) || {};
+    if (zoneId === 'river') return !!techs.club;
+    if (zoneId === 'quarry') return !!techs.bone_tools;
+    if (zoneId === 'farm') return !!techs.farming;
+    return false;
+  }
+
+  function getFarmActivePlots(state) {
+    const techs = (state && state.techs) || {};
+    const b = (state && state.buildings) || {};
+    if (!techs.farming) return 0;
+    return Math.min(6, 1 + (b.farm || 0));
+  }
+
   function getImageByKey(key) {
     if (!key) return null;
     const manifest = window.STARFIRE_ASSET_PATHS || {};
     const url = manifest[key];
     if (!url) return null;
-    if (imgCache[key]) return imgCache[key];
+    const cached = imgCache[key];
+    if (cached && cached._manifestUrl === url) return cached;
     const img = new Image();
+    img._manifestUrl = url;
     img.src = url;
     imgCache[key] = img;
+    delete mapPixelCache[key];
     return img;
   }
 
@@ -388,6 +418,411 @@
       if (isImgReady(img)) return { img, key: k, isDedicated: false };
     }
     return { img: null, key: '', isDedicated: false };
+  }
+
+  // =========================================================================
+  // 3B. 4×4 Bayer 渐进地图合成器（荒野底图 *_wild + 随科技/建筑逐块揭示的建成底图）
+  // =========================================================================
+  function computeZoneProgression(zoneId, state) {
+    const techs = (state && state.techs) || {};
+    const b = (state && state.buildings) || {};
+    if (zoneId === 'overview') {
+      const flags = {
+        fire: !!techs.fire,
+        camp: !!techs.shelter && (b.housing || 0) > 0,
+        river: isZoneOpen('river', state),
+        quarry: isZoneOpen('quarry', state),
+        farm: isZoneOpen('farm', state),
+        copper: !!techs.prospecting || (b.copper_mine || 0) > 0
+      };
+      return {
+        flags,
+        sig: `fire:${flags.fire ? 1 : 0}|camp:${flags.camp ? 1 : 0}|river:${flags.river ? 1 : 0}|quarry:${flags.quarry ? 1 : 0}|farm:${flags.farm ? 1 : 0}|copper:${flags.copper ? 1 : 0}`
+      };
+    }
+    if (zoneId === 'hearth') {
+      const flags = {
+        fire: !!techs.fire,
+        workshop: !!techs.workshop_tech || (b.workshop || 0) > 0,
+        sundial: !!techs.sundial || (b.elder_circle || 0) > 0 || (b.totem || 0) > 0,
+        road: !!techs.watchtower_tech || (b.housing || 0) >= 3
+      };
+      return {
+        flags,
+        sig: `fire:${flags.fire ? 1 : 0}|workshop:${flags.workshop ? 1 : 0}|sundial:${flags.sundial ? 1 : 0}|road:${flags.road ? 1 : 0}`
+      };
+    }
+    if (zoneId === 'farm') {
+      const flags = {
+        plots: getFarmActivePlots(state),
+        granary: (b.granary || 0) > 0 || (b.shed || 0) > 0,
+        irrigation: !!techs.irrigation_tech || (b.irrigation || 0) > 0
+      };
+      return {
+        flags,
+        sig: `plots:${flags.plots}|granary:${flags.granary ? 1 : 0}|irrigation:${flags.irrigation ? 1 : 0}`
+      };
+    }
+    if (zoneId === 'forest') {
+      const flags = {
+        stone_axe: !!techs.stone_axe,
+        lumber_camp: (b.lumber_camp || 0) > 0
+      };
+      return {
+        flags,
+        sig: `lumber_camp:${flags.lumber_camp ? 1 : 0}`
+      };
+    }
+    if (zoneId === 'quarry') {
+      const flags = {
+        quarry_pit: (b.quarry_pit || 0) > 0,
+        copper: !!techs.prospecting || (b.copper_mine || 0) > 0
+      };
+      return {
+        flags,
+        sig: `quarry_pit:${flags.quarry_pit ? 1 : 0}|copper:${flags.copper ? 1 : 0}`
+      };
+    }
+    if (zoneId === 'river') {
+      const flags = {
+        watchtower: !!techs.watchtower_tech || (b.palisade || 0) > 0
+      };
+      return {
+        flags,
+        sig: `watchtower:${flags.watchtower ? 1 : 0}`
+      };
+    }
+    return { flags: {}, sig: '' };
+  }
+
+  function getProgressionState(state) {
+    const st = state || lastState || {};
+    const unlockedZones = {
+      hearth: isZoneOpen('hearth', st),
+      forest: isZoneOpen('forest', st),
+      river: isZoneOpen('river', st),
+      quarry: isZoneOpen('quarry', st),
+      farm: isZoneOpen('farm', st)
+    };
+    const zones = {};
+    for (const zid of ['overview', 'hearth', 'farm', 'forest', 'quarry', 'river']) {
+      zones[zid] = computeZoneProgression(zid, st);
+    }
+    return {
+      activeZone,
+      unlockedZones,
+      compositorActive: lastBgComposited,
+      wildKey: lastWildKey,
+      zones
+    };
+  }
+
+  function sdCircle(x, y, cx, cy, r) {
+    return Math.hypot(x - cx, y - cy) - r;
+  }
+
+  function sdEllipse(x, y, cx, cy, rx, ry) {
+    const nx = (x - cx) / rx;
+    const ny = (y - cy) / ry;
+    return (Math.hypot(nx, ny) - 1) * Math.min(rx, ry);
+  }
+
+  function sdRoundRect(x, y, x0, y0, x1, y1, rad) {
+    const cx = (x0 + x1) * 0.5;
+    const cy = (y0 + y1) * 0.5;
+    const hx = Math.max(0, (x1 - x0) * 0.5 - rad);
+    const hy = Math.max(0, (y1 - y0) * 0.5 - rad);
+    const dx = Math.max(0, Math.abs(x - cx) - hx);
+    const dy = Math.max(0, Math.abs(y - cy) - hy);
+    return Math.hypot(dx, dy) - rad;
+  }
+
+  function sdCapsule(x, y, ax, ay, bx, by, r) {
+    const pax = x - ax;
+    const pay = y - ay;
+    const bax = bx - ax;
+    const bay = by - ay;
+    const denom = bax * bax + bay * bay;
+    const h = denom > 0 ? Math.max(0, Math.min(1, (pax * bax + pay * bay) / denom)) : 0;
+    return Math.hypot(pax - bax * h, pay - bay * h) - r;
+  }
+
+  function getImagePixels(key, img) {
+    if (!key || !isImgReady(img)) return null;
+    const url = img._manifestUrl || img.src || '';
+    const cached = mapPixelCache[key];
+    if (cached && cached.url === url) return cached.u32;
+    try {
+      if (!progScratchCanvas) {
+        progScratchCanvas = document.createElement('canvas');
+        progScratchCanvas.width = WORLD_W;
+        progScratchCanvas.height = WORLD_H;
+        progScratchCtx = progScratchCanvas.getContext('2d', { willReadFrequently: true });
+        progScratchCtx.imageSmoothingEnabled = false;
+      }
+      progScratchCtx.clearRect(0, 0, WORLD_W, WORLD_H);
+      progScratchCtx.drawImage(img, 0, 0, WORLD_W, WORLD_H);
+      const data = progScratchCtx.getImageData(0, 0, WORLD_W, WORLD_H).data;
+      const u32 = new Uint32Array(data.buffer.slice(0));
+      mapPixelCache[key] = { url, u32 };
+      return u32;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function evalProgressiveMaskSdf(zoneId, x, y, flags) {
+    let d = 9999;
+    if (zoneId === 'overview') {
+      if (flags.fire) {
+        d = Math.min(d, sdCircle(x, y, 208, 116, 34));
+      }
+      if (flags.camp) {
+        d = Math.min(d,
+          sdEllipse(x, y, 208, 120, 72, 42),
+          sdCapsule(x, y, 0, 118, 152, 118, 16),
+          sdCapsule(x, y, 214, 0, 212, 92, 16)
+        );
+      }
+      if (flags.river) {
+        d = Math.min(d,
+          sdCapsule(x, y, 226, 124, 316, 116, 15),
+          sdCapsule(x, y, 316, 116, 408, 108, 14),
+          sdCapsule(x, y, 246, 126, 322, 164, 24),
+          sdEllipse(x, y, 322, 164, 68, 44)
+        );
+      }
+      if (flags.quarry) {
+        d = Math.min(d,
+          sdCapsule(x, y, 214, 110, 294, 86, 20),
+          sdEllipse(x, y, 298, 78, 46, 26)
+        );
+      }
+      if (flags.copper) {
+        d = Math.min(d, sdRoundRect(x, y, 316, 20, 404, 86, 12));
+      }
+      if (flags.farm) {
+        d = Math.min(d,
+          sdRoundRect(x, y, 4, 132, 178, 230, 14),
+          sdCapsule(x, y, 164, 174, 206, 146, 18),
+          sdCapsule(x, y, 206, 140, 194, 232, 14)
+        );
+      }
+    } else if (zoneId === 'hearth') {
+      if (flags.fire) {
+        d = Math.min(d, sdEllipse(x, y, 208, 114, 38, 30));
+      }
+      if (flags.workshop) {
+        d = Math.min(d, sdEllipse(x, y, 78, 176, 63, 38));
+      }
+      if (flags.sundial) {
+        d = Math.min(d, sdEllipse(x, y, 336, 54, 56, 38));
+      }
+      if (flags.road) {
+        d = Math.min(d, sdRoundRect(x, y, 286, 152, 416, 234, 14));
+      }
+    } else if (zoneId === 'farm') {
+      const plots = STONE_LAYOUTS.map_stone_farm.cropPlots;
+      const activeN = flags.plots || 0;
+      let maxCorridorX = 0;
+      for (let i = 0; i < activeN && i < plots.length; i++) {
+        const p = plots[i];
+        d = Math.min(d, sdRoundRect(x, y, p.x - 7, p.y - 7, p.x + p.w + 7, p.y + p.h + 7, 6));
+        if (p.x + p.w + 6 > maxCorridorX) maxCorridorX = p.x + p.w + 6;
+      }
+      if (activeN > 0) {
+        const corrEnd = flags.irrigation ? 330 : Math.max(206, maxCorridorX);
+        d = Math.min(d, sdRoundRect(x, y, 0, 110, corrEnd, 120, 3));
+      }
+      if (flags.granary) {
+        d = Math.min(d,
+          sdRoundRect(x, y, 52, 32, 148, 106, 14),
+          sdRoundRect(x, y, 10, 6, 154, 106, 10),
+          sdRoundRect(x, y, 10, 120, 52, 224, 10),
+          sdRoundRect(x, y, 14, 196, 144, 226, 8)
+        );
+      }
+      if (flags.irrigation) {
+        d = Math.min(d, sdRoundRect(x, y, 316, 86, 396, 146, 12));
+      }
+    } else if (zoneId === 'forest') {
+      if (flags.lumber_camp) {
+        d = Math.min(d,
+          sdRoundRect(x, y, 70, 106, 222, 186, 16),
+          sdCapsule(x, y, 168, 164, 268, 234, 24)
+        );
+      }
+    } else if (zoneId === 'quarry') {
+      if (flags.quarry_pit) {
+        d = Math.min(d,
+          sdRoundRect(x, y, 30, 126, 164, 206, 10),
+          sdCapsule(x, y, 0, 188, 118, 212, 22),
+          sdCapsule(x, y, 118, 212, 342, 184, 26)
+        );
+      }
+      if (flags.copper) {
+        d = Math.min(d, sdRoundRect(x, y, 164, 16, 294, 94, 12));
+      }
+    } else if (zoneId === 'river') {
+      if (flags.watchtower) {
+        d = Math.min(d,
+          sdEllipse(x, y, 102, 42, 46, 24),
+          sdRoundRect(x, y, 326, 148, 416, 234, 12)
+        );
+      }
+    }
+    return d;
+  }
+
+  function composeProgressiveMap(entry, zoneId, builtU32, wildU32, prog) {
+    const out = entry.u32;
+    const flags = prog.flags;
+    const feather = 5.5;
+    out.set(wildU32);
+
+    // 若当前区域没有任何需要从 built 贴回的已解锁特性，直接保留纯荒野底图（O(N) 极速拷贝！）
+    const hasAnyReveal = Object.values(flags).some(v => (typeof v === 'number' ? v > 0 : !!v));
+    if (hasAnyReveal) {
+      for (let y = 0; y < WORLD_H; y++) {
+        const bRow = BAYER4[y & 3];
+        const rowOff = y * WORLD_W;
+        for (let x = 0; x < WORLD_W; x++) {
+          const d = evalProgressiveMaskSdf(zoneId, x, y, flags);
+          if (d <= 0) {
+            out[rowOff + x] = builtU32[rowOff + x];
+          } else if (d < feather) {
+            const cov = 1 - d / feather;
+            if (cov > bRow[x & 3]) {
+              out[rowOff + x] = builtU32[rowOff + x];
+            }
+          }
+        }
+      }
+    }
+    entry.ctx.putImageData(entry.imgData, 0, 0);
+  }
+
+  function spawnBayerRevealSparkles(zoneId, cx, cy, isOcean) {
+    const cols = isOcean
+      ? ['#5eead4', '#ccfbf1', '#fef9c3', '#2dd4bf']
+      : ['#fde047', '#fef9c3', '#fb923c', '#86efac'];
+    spawnRipple(zoneId, cx, cy, isOcean ? '#99f6e4' : '#fef08a');
+    spawnFxBurst(zoneId, cx, cy, cols, 14, { shape: 'star', spdMin: 16, spdSpan: 34, vyBias: -20, grav: 14, life: 0.72, spread: 12 });
+    spawnFxBurst(zoneId, cx, cy, cols, 10, { shape: 'pixel', size: 2, spdMin: 10, spdSpan: 24, vyBias: -14, grav: 22, life: 0.58, spread: 16 });
+  }
+
+  function triggerZoneReveal(zoneId) {
+    const profile = (lastView && lastView.profile) || {};
+    const isOcean = !!profile.isAquatic;
+    const ovLayout = getOverviewLayout(profile);
+    const z = ovLayout && ovLayout.zones && ovLayout.zones[zoneId];
+    if (z) {
+      spawnBayerRevealSparkles('overview', z.x, z.y, isOcean);
+    }
+  }
+
+  function resetProgressionTracker() {
+    prevProgressionFlags = {};
+    prevProgressionOrigin = '';
+  }
+
+  function trackProgressionTransitions(zoneId, state, profile) {
+    if (!state) return;
+    const origKey = state.origin ? `${state.origin.speciesId}|${state.origin.habitat}` : '';
+    if (origKey !== prevProgressionOrigin) {
+      prevProgressionOrigin = origKey;
+      prevProgressionFlags = {};
+    }
+    const isOcean = !!(profile && profile.isAquatic);
+    const cur = computeZoneProgression(zoneId, state).flags;
+    const prev = prevProgressionFlags[zoneId];
+    if (!prev) {
+      prevProgressionFlags[zoneId] = { ...cur };
+      return;
+    }
+    const ovLayout = getOverviewLayout(profile);
+    if (zoneId === 'overview') {
+      if (!prev.fire && cur.fire) spawnBayerRevealSparkles('overview', ovLayout.firePit[0], ovLayout.firePit[1], isOcean);
+      if (!prev.river && cur.river) spawnBayerRevealSparkles('overview', ovLayout.zones.river.x, ovLayout.zones.river.y, isOcean);
+      if (!prev.quarry && cur.quarry) spawnBayerRevealSparkles('overview', ovLayout.zones.quarry.x, ovLayout.zones.quarry.y, isOcean);
+      if (!prev.farm && cur.farm) spawnBayerRevealSparkles('overview', ovLayout.zones.farm.x, ovLayout.zones.farm.y, isOcean);
+      if (!prev.copper && cur.copper) spawnBayerRevealSparkles('overview', 354, 52, isOcean);
+    } else if (zoneId === 'hearth') {
+      const L = STONE_LAYOUTS.map_stone_hearth;
+      if (!prev.fire && cur.fire) spawnBayerRevealSparkles('hearth', L.firePit[0], L.firePit[1], isOcean);
+      if (!prev.workshop && cur.workshop) spawnBayerRevealSparkles('hearth', L.anvilPos[0], L.anvilPos[1], isOcean);
+      if (!prev.sundial && cur.sundial) spawnBayerRevealSparkles('hearth', L.sundialPos[0], L.sundialPos[1], isOcean);
+      if (!prev.road && cur.road) spawnBayerRevealSparkles('hearth', L.patrolRoad[0], L.patrolRoad[1], isOcean);
+    } else if (zoneId === 'farm') {
+      const L = STONE_LAYOUTS.map_stone_farm;
+      if ((cur.plots || 0) > (prev.plots || 0)) {
+        for (let i = (prev.plots || 0); i < cur.plots && i < L.cropPlots.length; i++) {
+          spawnBayerRevealSparkles('farm', L.cropPlots[i].cx, L.cropPlots[i].cy, isOcean);
+        }
+      }
+      if (!prev.granary && cur.granary) spawnBayerRevealSparkles('farm', L.storagePad.x, L.storagePad.y, isOcean);
+      if (!prev.irrigation && cur.irrigation) spawnBayerRevealSparkles('farm', L.sluiceGate.x, L.sluiceGate.y, isOcean);
+    } else if (zoneId === 'forest') {
+      const L = STONE_LAYOUTS.map_stone_forest;
+      if (!prev.lumber_camp && cur.lumber_camp) spawnBayerRevealSparkles('forest', L.timberYard.x, L.timberYard.y, isOcean);
+    } else if (zoneId === 'quarry') {
+      const L = STONE_LAYOUTS.map_stone_quarry;
+      if (!prev.quarry_pit && cur.quarry_pit) spawnBayerRevealSparkles('quarry', L.stonePad.x, L.stonePad.y, isOcean);
+      if (!prev.copper && cur.copper) spawnBayerRevealSparkles('quarry', L.copperVein.x, L.copperVein.y, isOcean);
+    } else if (zoneId === 'river') {
+      const L = STONE_LAYOUTS.map_stone_river;
+      if (!prev.watchtower && cur.watchtower) {
+        spawnBayerRevealSparkles('river', L.watchtowerPos.x, L.watchtowerPos.y, isOcean);
+        spawnBayerRevealSparkles('river', L.signpostPos.x, L.signpostPos.y, isOcean);
+      }
+    }
+    prevProgressionFlags[zoneId] = { ...cur };
+  }
+
+  function getProgressiveMapCanvas(zoneId, state, profile, bg) {
+    if (!bg || !bg.isDedicated || !isImgReady(bg.img)) {
+      return { source: bg && bg.img ? bg.img : null, composited: false, wildKey: '' };
+    }
+    const wildKey = bg.key + '_wild';
+    const wildImg = getImageByKey(wildKey);
+    if (!isImgReady(wildImg)) {
+      return { source: bg.img, composited: false, wildKey: '' };
+    }
+
+    const builtU32 = getImagePixels(bg.key, bg.img);
+    const wildU32 = getImagePixels(wildKey, wildImg);
+    if (!builtU32 || !wildU32) {
+      return { source: bg.img, composited: false, wildKey: '' };
+    }
+
+    const prog = computeZoneProgression(zoneId, state);
+    const builtUrl = bg.img._manifestUrl || bg.img.src || '';
+    const wildUrl = wildImg._manifestUrl || wildImg.src || '';
+    const fullSig = `${bg.key}@${builtUrl}|${wildKey}@${wildUrl}|${prog.sig}`;
+
+    let entry = progCanvasCache[zoneId];
+    if (!entry) {
+      const c = document.createElement('canvas');
+      c.width = WORLD_W;
+      c.height = WORLD_H;
+      const cx = c.getContext('2d');
+      cx.imageSmoothingEnabled = false;
+      const imgData = cx.createImageData(WORLD_W, WORLD_H);
+      entry = {
+        sig: '',
+        canvas: c,
+        ctx: cx,
+        imgData,
+        u32: new Uint32Array(imgData.data.buffer)
+      };
+      progCanvasCache[zoneId] = entry;
+    }
+
+    if (entry.sig !== fullSig) {
+      composeProgressiveMap(entry, zoneId, builtU32, wildU32, prog);
+      entry.sig = fullSig;
+    }
+    return { source: entry.canvas, composited: true, wildKey };
   }
 
   function getOverviewLayout(profile) {
@@ -1352,6 +1787,8 @@
 
   // 农田 6 块动态作物畦（严格贴合 map_stone_farm.layout.json 坐标！）
   function drawFarmCropPlot(ctx, plot, plotSim, active, t, viewData, isDedicatedMap = true) {
+    if (!active) return;
+
     const profile = viewData.profile || {};
     const seasonId = (viewData.season && viewData.season.id) || 'spring';
     const isWinter = seasonId === 'winter';
@@ -1359,16 +1796,10 @@
     const isFungi = !!profile.isFungi;
     const isCarn = !!profile.isCarnivore;
 
-    // 在非专属海底回退底图上，为潮汐藻贝池勾勒低矮玄武礁围石，使 6 块藻田清晰贴合海底！
+    // 在非专属海底回退底图上，仅为已开垦的潮汐藻贝池勾勒低矮玄武礁围石
     if (isOcean && !isDedicatedMap) {
       drawOutlinedRect(ctx, plot.x + 1, plot.y + 1, plot.w - 2, plot.h - 2, 'rgba(13, 64, 72, 0.52)', '#0c2730');
       px(ctx, plot.x + 2, plot.y + 2, '#1f4e56', plot.w - 4, 2);
-    }
-
-    if (!active) {
-      px(ctx, plot.x + 8, plot.y + 12, isOcean ? '#0d9488' : '#65a30d', 2, 2);
-      px(ctx, plot.x + plot.w - 12, plot.y + plot.h - 14, isOcean ? '#115e59' : '#4d7c0f', 2, 2);
-      return;
     }
 
     const g = plotSim.growth;
@@ -1779,22 +2210,23 @@
     const pop = Math.max(1, Math.min(16, Math.floor(state.pop || 1)));
 
     const activeZones = ['farm', 'forest', 'quarry', 'river'].filter(z => {
+      if (!isZoneOpen(z, state)) return false;
       const b = state.buildings || {};
       const j = state.jobs || {};
       if (z === 'farm') return (b.farm || 0) > 0 || (j.farmer || 0) > 0 || !!(state.techs && state.techs.farming);
       if (z === 'forest') return true;
       if (z === 'quarry') return (b.quarry_pit || 0) > 0 || (j.quarry || 0) > 0 || !!(state.techs && state.techs.bone_tools);
-      if (z === 'river') return (b.hunting_camp || 0) > 0 || (b.palisade || 0) > 0 || (j.hunter || 0) > 0 || (j.guard || 0) > 0;
+      if (z === 'river') return (b.hunting_camp || 0) > 0 || (b.palisade || 0) > 0 || (j.hunter || 0) > 0 || (j.guard || 0) > 0 || !!(state.techs && state.techs.club);
       return false;
     });
-    const routes = activeZones.length ? activeZones : ['forest', 'farm'];
+    // 未解锁区域绝不派小人前往，保底仅走首日开放的原始林地路线
+    const routes = activeZones.length ? activeZones : ['forest'];
     const bundleMap = { farm: 'grain', forest: 'log', quarry: (state.techs && state.techs.prospecting) ? 'copper' : 'stone', river: 'fur' };
 
     while (overviewVillagers.length < pop) {
       const idx = overviewVillagers.length;
       const rz = routes[idx % routes.length];
       const pts = layout.roads[rz] || [[208, 124], [120, 100]];
-      // 均匀错落分布在四条路段的各个节点之间，首帧即显热闹繁忙！
       const segIdx = Math.floor(idx / routes.length) % (pts.length - 1);
       const frac = ((idx * 0.37) % 0.85) + 0.08;
       const p0 = pts[segIdx], p1 = pts[segIdx + 1];
@@ -1808,7 +2240,7 @@
         y: p0[1] + (p1[1] - p0[1]) * frac + (Math.random() - 0.5) * 8,
         speed: 15 + (idx % 4) * 3.5,
         phase: Math.random() * 6,
-        carry: goingBack ? (bundleMap[rz] || 'grain') : null,
+        carry: goingBack ? (bundleMap[rz] || 'log') : null,
         flipX: false,
         jumpTimer: 0,
         seed: idx * 1.37 + 0.5,
@@ -1819,18 +2251,21 @@
 
     const isNight = !!viewData.isNight;
 
+    // 固着物种锚点严格限制在已开辟区域内
+    const sessileAnchors = [
+      [184, 114], [232, 114], [190, 136], [228, 136],
+      [96, 74], [116, 84], [166, 108]
+    ];
+    if (isZoneOpen('farm', state)) sessileAnchors.push([104, 158], [84, 174], [176, 154]);
+    if (isZoneOpen('quarry', state)) sessileAnchors.push([312, 74], [336, 82], [250, 106]);
+    if (isZoneOpen('river', state)) sessileAnchors.push([312, 156], [334, 170], [258, 134]);
+
     for (let i = 0; i < overviewVillagers.length; i++) {
       const v = overviewVillagers[i];
       if (v.jumpTimer > 0) v.jumpTimer = Math.max(0, v.jumpTimer - dt);
 
       if (loco === 'sessile') {
-        const anchors = [
-          [184, 114], [232, 114], [190, 136], [228, 136],
-          [104, 158], [84, 174], [96, 74], [116, 84],
-          [312, 74], [336, 82], [312, 156], [334, 170],
-          [166, 108], [250, 106], [176, 154], [258, 134]
-        ];
-        const a = anchors[i % anchors.length];
+        const a = sessileAnchors[i % sessileAnchors.length];
         v.x = a[0]; v.y = a[1]; v.carry = null;
         continue;
       }
@@ -1849,7 +2284,15 @@
         continue;
       }
 
-      if (!routes.includes(v.routeZone)) v.routeZone = routes[i % routes.length];
+      if (!routes.includes(v.routeZone)) {
+        v.routeZone = routes[i % routes.length];
+        const resetPts = layout.roads[v.routeZone] || [[208, 124], [120, 100]];
+        v.wpIdx = 1;
+        v.dir = 1;
+        v.x = resetPts[0][0] + (Math.random() - 0.5) * 14;
+        v.y = resetPts[0][1] + (Math.random() - 0.5) * 10;
+        v.carry = null;
+      }
       const pts = layout.roads[v.routeZone] || [[208, 124], [120, 100]];
       const target = pts[Math.max(0, Math.min(pts.length - 1, v.wpIdx))];
       const tx = target[0] + Math.sin(v.seed * 4) * 5;
@@ -1860,7 +2303,7 @@
         v.wpIdx += v.dir;
         if (v.wpIdx >= pts.length) {
           v.wpIdx = pts.length - 2; v.dir = -1;
-          v.carry = bundleMap[v.routeZone] || 'grain';
+          v.carry = bundleMap[v.routeZone] || 'log';
         } else if (v.wpIdx < 0) {
           v.wpIdx = 1; v.dir = 1; v.carry = null;
           if (Math.random() < 0.35) v.routeZone = routes[(routes.indexOf(v.routeZone) + 1) % routes.length];
@@ -1893,37 +2336,47 @@
   function desiredZoneRoster(zoneId, state, profile) {
     const j = (state && state.jobs) || {};
     const b = (state && state.buildings) || {};
+    const techs = (state && state.techs) || {};
     const pop = Math.max(0, state ? (state.pop || 0) : 0);
     const list = [];
 
     if (zoneId === 'hearth') {
+      const hasWorkshop = !!techs.workshop_tech || (b.workshop || 0) > 0;
+      const hasSundial = !!techs.sundial || (b.elder_circle || 0) > 0 || (b.totem || 0) > 0;
       const idleN = Math.min(4, Math.max(pop > 0 ? 1 : 0, j.idle || 0));
       for (let i = 0; i < idleN; i++) list.push({ job: 'idle', role: 'warm' });
-      const craftN = Math.min(3, (j.crafter || 0) || ((b.workshop || 0) > 0 && pop > 0 ? 1 : 0));
+      const craftN = hasWorkshop ? Math.min(3, (j.crafter || 0) || ((b.workshop || 0) > 0 && pop > 0 ? 1 : 0)) : 0;
       for (let i = 0; i < craftN; i++) list.push({ job: 'crafter', role: 'anvil' });
-      const schN = Math.min(3, (j.scholar || 0) || ((b.elder_circle || 0) > 0 && pop > 0 ? 1 : 0));
+      const schN = hasSundial ? Math.min(3, (j.scholar || 0) || ((b.elder_circle || 0) > 0 && pop > 0 ? 1 : 0)) : 0;
       for (let i = 0; i < schN; i++) list.push({ job: 'scholar', role: 'sundial' });
       const guardN = Math.min(3, j.guard || 0);
       for (let i = 0; i < guardN; i++) list.push({ job: 'guard', role: 'patrol' });
     } else if (zoneId === 'farm') {
+      const activePlots = getFarmActivePlots(state);
+      const hasGranary = (b.granary || 0) > 0 || (b.shed || 0) > 0;
       let n = profile && profile.hideFarmer
         ? Math.min(5, Math.max((b.farm || 0) > 0 ? 1 : 0, Math.min(3, (j.idle || 0) + (b.farm || 0))))
         : Math.min(6, (j.farmer || 0));
-      if (n === 0 && pop > 0) n = 1;
+      if (n === 0 && pop > 0 && activePlots > 0) n = 1;
       for (let i = 0; i < n; i++) {
-        list.push({ job: (profile && profile.hideFarmer) ? 'idle' : 'farmer', role: i % 3 === 2 ? 'haul' : (i % 2 === 0 ? 'hoe' : 'water') });
+        const role = (hasGranary && i % 3 === 2) ? 'haul' : (i % 2 === 0 ? 'hoe' : 'water');
+        list.push({ job: (profile && profile.hideFarmer) ? 'idle' : 'farmer', role });
       }
     } else if (zoneId === 'forest') {
+      const hasCamp = (b.lumber_camp || 0) > 0;
       let n = Math.min(6, j.lumberjack || 0);
       if (n === 0 && pop > 0) n = 1;
       for (let i = 0; i < n; i++) {
-        list.push({ job: 'lumberjack', role: i % 3 === 2 ? 'haul' : 'chop' });
+        list.push({ job: 'lumberjack', role: (hasCamp && i % 3 === 2) ? 'haul' : 'chop' });
       }
     } else if (zoneId === 'quarry') {
+      const hasPit = (b.quarry_pit || 0) > 0;
+      const hasCopper = !!techs.prospecting || (b.copper_mine || 0) > 0;
       let n = Math.min(6, j.quarry || 0);
       if (n === 0 && pop > 0) n = 1;
       for (let i = 0; i < n; i++) {
-        list.push({ job: 'quarry', role: i % 3 === 2 ? 'haul' : (i % 2 === 1 && state.techs && state.techs.prospecting ? 'copper' : 'flint') });
+        const role = (hasPit && i % 3 === 2) ? 'haul' : (i % 2 === 1 && hasCopper ? 'copper' : 'flint');
+        list.push({ job: 'quarry', role });
       }
     } else if (zoneId === 'river') {
       let huntN = Math.min(4, j.hunter || 0);
@@ -1990,6 +2443,7 @@
     const species = viewData.species;
     const loco = getSpeciesLocomotion(species, profile);
     const isOcean = !!profile.isAquatic;
+    const techs = (state && state.techs) || {};
     const roster = desiredZoneRoster(zoneId, state, profile);
     const list = subVillagers[zoneId];
 
@@ -2079,9 +2533,13 @@
           }
         } else {
           v.flipX = v.x > L.firePit[0];
-          v.taskText = viewData.isNight
-            ? (isOcean ? '围聚热泉取暖' : '围火夜话取暖')
-            : (isOcean ? '整理礁穴物资' : '整理营地物资');
+          if (!techs.fire) {
+            v.taskText = isOcean ? '整理浅礁空地' : '整理初始营地';
+          } else {
+            v.taskText = viewData.isNight
+              ? (isOcean ? '围聚热泉取暖' : '围火夜话取暖')
+              : (isOcean ? '整理礁穴物资' : '整理营地物资');
+          }
           if (v.stateTimer <= 0) {
             v.stateTimer = 4.5 + Math.random() * 4.5;
             v.chatTimer = 1.8;
@@ -2089,7 +2547,7 @@
         }
       } else if (zoneId === 'farm') {
         const L = STONE_LAYOUTS.map_stone_farm;
-        const activePlotCount = Math.max(1, Math.min(6, (state.buildings.farm || 0) + (state.techs.farming ? 1 : 0)));
+        const activePlotCount = Math.max(1, getFarmActivePlots(state));
         const plot = L.cropPlots[i % activePlotCount];
 
         if (v.role === 'haul' && loco !== 'sessile') {
@@ -2142,7 +2600,9 @@
           else { v.x += (dx / d) * 22 * dt; v.y += (dy / d) * 22 * dt; v.flipX = dx < 0; v.phase += dt * 8; }
         } else {
           v.flipX = v.x > tr.trunkBase[0];
-          v.taskText = isOcean ? '礁刃收割巨藻' : '挥斧伐木采材';
+          v.taskText = techs.stone_axe
+            ? (isOcean ? '礁刃收割巨藻' : '挥斧伐木采材')
+            : (isOcean ? '捡取漂浮断藻' : '拾取林下枯枝');
           if (struck) {
             sceneSim.forestTreeShake[treeIdx] = Math.max(sceneSim.forestTreeShake[treeIdx], 0.16);
             spawnFxBurst('forest', tr.trunkBase[0] + (v.flipX ? 6 : -6), tr.trunkBase[1] - 4, isOcean ? ['#5eead4', '#84cc16', '#ccfbf1'] : ['#b45309', '#fde68a', '#4ade80'], 3, { spdMin: 14, spdSpan: 22, vyBias: -16, life: 0.38 });
@@ -2158,7 +2618,7 @@
           const ty = toYard ? L.stonePad.y + 4 : 134;
           const dx = tx - v.x, dy = ty - v.y, d = Math.hypot(dx, dy);
           v.taskText = isOcean ? '搬运玄武礁石' : '搬运石块堆放';
-          if (d < 3.5) v.carry = toYard ? null : (state.techs.prospecting ? 'copper' : 'stone');
+          if (d < 3.5) v.carry = toYard ? null : (techs.prospecting ? 'copper' : 'stone');
           else { v.x += (dx / d) * 20 * dt; v.y += (dy / d) * 20 * dt; v.flipX = dx < 0; v.phase += dt * 7.5; }
         } else {
           v.flipX = v.x > node.x;
@@ -2219,13 +2679,14 @@
     sceneSim.quarryFlintFlash = Math.max(0, sceneSim.quarryFlintFlash - dt);
     sceneSim.quarryCopperFlash = Math.max(0, sceneSim.quarryCopperFlash - dt);
     sceneSim.hearthFireFlare = Math.max(0, sceneSim.hearthFireFlare - dt);
+    sceneSim.hearthPioneerFlash = Math.max(0, sceneSim.hearthPioneerFlash - dt);
     sceneSim.hearthAnvilFlash = Math.max(0, sceneSim.hearthAnvilFlash - dt);
     sceneSim.hearthSundialFlash = Math.max(0, sceneSim.hearthSundialFlash - dt);
     sceneSim.raidHitFlash = Math.max(0, sceneSim.raidHitFlash - dt);
     for (let i = 0; i < 3; i++) sceneSim.forestTreeShake[i] = Math.max(0, sceneSim.forestTreeShake[i] - dt);
 
-    // 1. 农田 6 块作物生长
-    const activePlots = Math.max(1, Math.min(6, (b.farm || 0) + (techs.farming ? 1 : 0)));
+    // 1. 农田 6 块作物生长（仅在研究原始农耕后逐块生长）
+    const activePlots = getFarmActivePlots(state);
     const irrMult = (state && state.canalBoostTimer > 0 ? 1.65 : 1.0) * (1 + (b.irrigation || 0) * 0.25);
     const seasonSpeed = season.id === 'winter' ? 0.52 : (season.id === 'autumn' ? 1.25 : 1.0);
     for (let i = 0; i < sceneSim.farmPlots.length; i++) {
@@ -2237,32 +2698,38 @@
       }
     }
 
-    // 2. 农田害虫 / 海胆藻害
-    if (!sceneSim.farmPest.active) {
+    // 2. 农田害虫 / 海胆藻害（仅在已开垦田畦上出现）
+    if (activePlots <= 0) {
+      sceneSim.farmPest.active = false;
+    } else if (!sceneSim.farmPest.active) {
       sceneSim.farmPest.cooldown -= dt;
-      if (sceneSim.farmPest.cooldown <= 0 && activePlots > 0) {
+      if (sceneSim.farmPest.cooldown <= 0) {
         sceneSim.farmPest.active = true;
         sceneSim.farmPest.plotIdx = Math.floor(Math.random() * activePlots);
         sceneSim.farmPest.timer = 26;
       }
     } else {
-      sceneSim.farmPest.timer -= dt;
-      if (sceneSim.farmPest.timer <= 0) {
+      if (sceneSim.farmPest.plotIdx >= activePlots) {
         sceneSim.farmPest.active = false;
-        sceneSim.farmPest.cooldown = 22 + Math.random() * 10;
+      } else {
+        sceneSim.farmPest.timer -= dt;
+        if (sceneSim.farmPest.timer <= 0) {
+          sceneSim.farmPest.active = false;
+          sceneSim.farmPest.cooldown = 22 + Math.random() * 10;
+        }
       }
     }
 
-    // 3. 林地野果/礁贝刷新 & 陆地旱季林缘火星（水下绝对禁火！）
+    // 3. 林地野果/礁贝刷新 & 陆地旱季林缘火星（水下绝对禁火，且需已解锁生火！）
     if (!sceneSim.forestForage.active) {
       sceneSim.forestForage.respawn -= dt;
       if (sceneSim.forestForage.respawn <= 0) sceneSim.forestForage.active = true;
     }
-    if (!profile.isAquatic) {
+    if (!profile.isAquatic && techs.fire) {
       if (!sceneSim.forestFire.active) {
         const dryMult = (weather.id === 'drought' || season.id === 'summer') ? 1.8 : 0.45;
         sceneSim.forestFire.cooldown -= dt * dryMult;
-        if (sceneSim.forestFire.cooldown <= 0 && techs.fire) {
+        if (sceneSim.forestFire.cooldown <= 0) {
           sceneSim.forestFire.active = true;
           sceneSim.forestFire.spotIdx = Math.floor(Math.random() * STONE_LAYOUTS.map_stone_forest.wildfireSpots.length);
           sceneSim.forestFire.timer = 22;
@@ -2278,10 +2745,12 @@
       sceneSim.forestFire.active = false;
     }
 
-    // 4. 采石场松动落石
-    if (!sceneSim.quarryRockfall.active) {
+    // 4. 采石场松动落石（仅在矿崖已开辟后生效）
+    if (!isZoneOpen('quarry', state)) {
+      sceneSim.quarryRockfall.active = false;
+    } else if (!sceneSim.quarryRockfall.active) {
       sceneSim.quarryRockfall.cooldown -= dt;
-      if (sceneSim.quarryRockfall.cooldown <= 0 && (techs.bone_tools || (b.quarry_pit || 0) > 0)) {
+      if (sceneSim.quarryRockfall.cooldown <= 0) {
         sceneSim.quarryRockfall.active = true;
         sceneSim.quarryRockfall.spotIdx = Math.floor(Math.random() * STONE_LAYOUTS.map_stone_quarry.rockfallSpots.length);
         sceneSim.quarryRockfall.timer = 24;
@@ -2294,7 +2763,7 @@
       }
     }
 
-    // 5. 洄水鱼群与猎物/礁蟹群
+    // 5. 洄水鱼群与猎物/礁蟹群（仅在河岸猎场已开辟后生效）
     if (!sceneSim.riverFishJump.active) {
       sceneSim.riverFishJump.nextIn -= dt;
       if (sceneSim.riverFishJump.nextIn <= 0) {
@@ -2315,7 +2784,9 @@
 
     const prey = sceneSim.riverPrey;
     const spawns = STONE_LAYOUTS.map_stone_river.preySpawns;
-    if (prey.active) {
+    if (!isZoneOpen('river', state)) {
+      prey.active = false;
+    } else if (prey.active) {
       prey.life -= dt;
       prey.moveTimer -= dt;
       if (prey.moveTimer <= 0) {
@@ -2347,8 +2818,9 @@
     }
   }
 
-  // 总览区实况提示徽标（自动按水栖/真菌/食肉适配自然中文文案）
+  // 总览区实况提示徽标（未开辟区域绝对不显示任何警报或亮点徽标！）
   function getOverviewZoneAlert(zoneId, state, viewData) {
+    if (!isZoneOpen(zoneId, state)) return null;
     const profile = (viewData && viewData.profile) || {};
     const isOcean = !!profile.isAquatic;
     const raid = viewData && viewData.raid;
@@ -2356,9 +2828,9 @@
       return { text: raid.phase === 'warn' ? `⚠ 预警:${raid.name}` : '⚠ 袭扰! 击退', tone: 'danger' };
     }
     if (zoneId === 'farm') {
-      if (sceneSim.farmPest.active) return { text: isOcean ? '🟣 清理海胆' : '🐛 田间除害', tone: 'warn' };
-      const b = (state && state.buildings) || {};
-      const activeN = Math.max(1, Math.min(6, (b.farm || 0) + (state && state.techs && state.techs.farming ? 1 : 0)));
+      const activeN = getFarmActivePlots(state);
+      if (activeN <= 0) return null;
+      if (sceneSim.farmPest.active && sceneSim.farmPest.plotIdx < activeN) return { text: isOcean ? '🟣 清理海胆' : '🐛 田间除害', tone: 'warn' };
       const hasRipe = sceneSim.farmPlots.slice(0, activeN).some(p => p.growth >= 0.85);
       if (hasRipe) {
         const txt = isOcean ? '✨ 藻贝可收' : (profile.isFungi ? '🍄 菌床熟收' : (profile.isCarnivore ? '🥩 熏肉已成' : '✨ 熟穗可收'));
@@ -2391,8 +2863,9 @@
     const seasonId = (viewData.season && viewData.season.id) || 'spring';
     const Z = layout.zones;
 
-    // 1. 农田/藻贝田条纹 + 粮仓/冷流储鲜窖
-    const farmN = Math.min(5, b.farm || 0);
+    // 1. 农田/藻贝田条纹 + 粮仓/冷流储鲜窖（仅开辟农田后显示）
+    const farmOpen = isZoneOpen('farm', state);
+    const farmN = farmOpen ? Math.min(5, b.farm || 0) : 0;
     if (farmN > 0) {
       const sb = Z.farm.soilBounds;
       const cropCol = isOcean ? '#2dd4bf'
@@ -2434,62 +2907,66 @@
       }
     }
 
-    // 3. 采石矿崖：铜脉闪烁与矿洞口（陆地木框 / 海底玄武岩拱门+发光矿晶）
-    if (techs.prospecting || (b.copper_mine || 0) > 0) {
-      for (let i = 0; i < Z.quarry.oreGlints.length; i++) {
-        const [ox, oy] = Z.quarry.oreGlints[i];
-        px(ctx, ox - 2, oy - 1, '#0d9488', 5, 3);
-        px(ctx, ox - 1, oy - 1, '#5eead4', 3, 2);
-        if (Math.sin(t * 4.5 + i * 2.1) > 0.3) {
-          px(ctx, ox, oy - 2, '#fef9c3', 1, 5);
-          px(ctx, ox - 2, oy, '#fef9c3', 5, 1);
+    // 3. 采石矿崖：铜脉闪烁与矿洞口（仅开辟矿崖且解锁探矿/矿井后显示）
+    if (isZoneOpen('quarry', state)) {
+      if (techs.prospecting || (b.copper_mine || 0) > 0) {
+        for (let i = 0; i < Z.quarry.oreGlints.length; i++) {
+          const [ox, oy] = Z.quarry.oreGlints[i];
+          px(ctx, ox - 2, oy - 1, '#0d9488', 5, 3);
+          px(ctx, ox - 1, oy - 1, '#5eead4', 3, 2);
+          if (Math.sin(t * 4.5 + i * 2.1) > 0.3) {
+            px(ctx, ox, oy - 2, '#fef9c3', 1, 5);
+            px(ctx, ox - 2, oy, '#fef9c3', 5, 1);
+          }
         }
       }
-    }
-    if ((b.copper_mine || 0) > 0) {
-      const [mx, my] = Z.quarry.minePos;
-      if (isOcean) {
-        drawOceanBasaltMineArch(ctx, mx, my + 4, t, isNight, 0.56);
-      } else {
-        drawOutlinedRect(ctx, mx - 8, my - 6, 16, 12, '#78350f', '#261e15');
-        px(ctx, mx - 5, my - 3, '#1c1917', 10, 9);
-        px(ctx, mx - 7, my - 5, '#d97706', 14, 2);
-        if (isNight) drawBayerPixelLight(ctx, mx, my + 2, 14, 'rgba(251,191,36,0.55)', 0.45);
+      if ((b.copper_mine || 0) > 0) {
+        const [mx, my] = Z.quarry.minePos;
+        if (isOcean) {
+          drawOceanBasaltMineArch(ctx, mx, my + 4, t, isNight, 0.56);
+        } else {
+          drawOutlinedRect(ctx, mx - 8, my - 6, 16, 12, '#78350f', '#261e15');
+          px(ctx, mx - 5, my - 3, '#1c1917', 10, 9);
+          px(ctx, mx - 7, my - 5, '#d97706', 14, 2);
+          if (isNight) drawBayerPixelLight(ctx, mx, my + 2, 14, 'rgba(251,191,36,0.55)', 0.45);
+        }
       }
     }
 
-    // 4. 河岸木栅哨塔与渔猎营 / 海沟珊瑚哨戒阵与渔猎站
-    if ((b.palisade || 0) > 0) {
-      const [tx, ty] = Z.river.towerPos;
-      if (isOcean) {
-        drawOceanReefTower(ctx, tx + 6, ty + 2, t, isNight, 0.65);
-      } else {
-        for (let i = 0; i < 5; i++) {
-          drawOutlinedRect(ctx, tx - 14 + i * 5, ty + 2, 3, 10, '#78350f', '#261e15');
+    // 4. 河岸木栅哨塔与渔猎营 / 海沟珊瑚哨戒阵与渔猎站（仅开辟河岸后显示）
+    if (isZoneOpen('river', state)) {
+      if ((b.palisade || 0) > 0) {
+        const [tx, ty] = Z.river.towerPos;
+        if (isOcean) {
+          drawOceanReefTower(ctx, tx + 6, ty + 2, t, isNight, 0.65);
+        } else {
+          for (let i = 0; i < 5; i++) {
+            drawOutlinedRect(ctx, tx - 14 + i * 5, ty + 2, 3, 10, '#78350f', '#261e15');
+          }
+          drawOutlinedRect(ctx, tx + 10, ty - 10, 10, 19, '#92400e', '#261e15');
+          drawPitchedRoof(ctx, tx + 15, ty - 16, 2, 8, 6, '#d97706', '#fbbf24', '#92400e', '#261e15');
+          if (isNight) drawBayerPixelLight(ctx, tx + 15, ty - 12, 16, 'rgba(251,191,36,0.55)', 0.45);
         }
-        drawOutlinedRect(ctx, tx + 10, ty - 10, 10, 19, '#92400e', '#261e15');
-        drawPitchedRoof(ctx, tx + 15, ty - 16, 2, 8, 6, '#d97706', '#fbbf24', '#92400e', '#261e15');
-        if (isNight) drawBayerPixelLight(ctx, tx + 15, ty - 12, 16, 'rgba(251,191,36,0.55)', 0.45);
       }
-    }
-    if ((b.hunting_camp || 0) > 0) {
-      const [cx, cy] = Z.river.campPos;
-      if (isOcean) {
-        drawOceanFishingPavilion(ctx, cx, cy, 0.62);
-      } else {
-        drawPitchedRoof(ctx, cx, cy - 6, 2, 7, 8, '#b45309', '#fde68a', '#78350f', '#261e15');
+      if ((b.hunting_camp || 0) > 0) {
+        const [cx, cy] = Z.river.campPos;
+        if (isOcean) {
+          drawOceanFishingPavilion(ctx, cx, cy, 0.62);
+        } else {
+          drawPitchedRoof(ctx, cx, cy - 6, 2, 7, 8, '#b45309', '#fde68a', '#78350f', '#261e15');
+        }
       }
     }
 
     // 5. 核心聚落：8 坑位有机草棚/礁穴 + 日晷/潮汐石标 + 图腾/潮汐石碑 + 工坊 + 陶窑/熔铸室 + 中央篝火/热泉
     const hZ = Z.hearth;
-    const hutCount = Math.min(hZ.hutSlots.length, b.housing || 0);
+    const hutCount = techs.shelter ? Math.min(hZ.hutSlots.length, b.housing || 0) : 0;
     for (let i = 0; i < hutCount; i++) {
       if (hZ.hutSlots[i][1] < layout.firePit[1]) {
         drawPixelShelter(ctx, hZ.hutSlots[i][0], hZ.hutSlots[i][1], profile, isNight, 0.85);
       }
     }
-    if (techs.sundial) {
+    if (techs.sundial || (b.elder_circle || 0) > 0) {
       const [sx, sy] = hZ.sundialPos;
       if (isOcean) {
         drawPitchedRoof(ctx, sx, sy - 11, 1, 3, 12, '#1e3a46', '#4a6b78', '#122630', '#0a161d');
@@ -2533,7 +3010,10 @@
       }
     }
 
-    drawHearthFire(ctx, layout.firePit[0], layout.firePit[1], t, !!techs.fire, isOcean, isNight, (state && state.fireStokeTimer > 0), false, isDedicatedMap);
+    // 仅在研究「生火取暖 / 引热泉取暖」后才点燃中央篝火或热泉烟囱（开局零火焰、零气泡柱！）
+    if (techs.fire) {
+      drawHearthFire(ctx, layout.firePit[0], layout.firePit[1], t, true, isOcean, isNight, (state && state.fireStokeTimer > 0), false, isDedicatedMap);
+    }
 
     for (let i = 0; i < hutCount; i++) {
       if (hZ.hutSlots[i][1] >= layout.firePit[1]) {
@@ -2541,11 +3021,12 @@
       }
     }
 
-    // 6. 总览种族小人（23物种真实精灵，按 Y 排序）
+    // 6. 总览种族小人（23物种真实精灵，仅在已开辟区域间活动，按 Y 排序）
     updateOverviewVillagers(dt, t, state, viewData);
     const loco = getSpeciesLocomotion(viewData.species, profile);
     if (loco === 'sessile') {
       for (const rz of ['farm', 'forest', 'quarry', 'river']) {
+        if (!isZoneOpen(rz, state)) continue;
         const pts = layout.roads[rz];
         if (!pts || pts.length < 2) continue;
         drawSessileTendril(ctx, pts[0][0], pts[0][1], pts[pts.length - 1][0], pts[pts.length - 1][1], t, rz.length * 1.9, profile);
@@ -2571,11 +3052,14 @@
       else drawOutlinedRect(ctx, rx - 7, ry - 7 + bounce, 14, 14, '#be123c', '#261e15');
     }
 
-    // 8. 五区可点击标牌 + 实时机会/警报徽标
+    // 8. 已开辟区域标牌 + 实时机会/警报徽标（未开辟区域绝对零标牌、零脉冲、零提醒！）
     for (const zid of ['hearth', 'forest', 'farm', 'quarry', 'river']) {
+      if (!isZoneOpen(zid, state)) continue;
       const z = Z[zid];
       const isHov = hoveredTarget && hoveredTarget.kind === 'zone' && hoveredTarget.id === zid;
-      const label = (profile.zoneNames && profile.zoneNames[zid]) || z.label;
+      const label = (DATA && DATA.getZoneDisplayName)
+        ? DATA.getZoneDisplayName(zid, state, profile)
+        : ((profile.zoneNames && profile.zoneNames[zid]) || z.label);
 
       if (isHov) {
         ctx.save();
@@ -2609,7 +3093,7 @@
   }
 
   // =========================================================================
-  // 9. 五大子场景精细渲染（完美融合已核验底图 + 动态建筑 + 岗位小人）
+  // 9. 五大子场景精细渲染（完美融合已核验底图 + 动态建筑 + 岗位小人，严格按科技/建筑渐进显现）
   // =========================================================================
   function renderSubScene(ctx, zoneId, dt, t, state, viewData, isDedicatedMap) {
     const profile = viewData.profile || {};
@@ -2623,6 +3107,10 @@
 
     if (zoneId === 'hearth') {
       const L = STONE_LAYOUTS.map_stone_hearth;
+      const hasFire = !!techs.fire;
+      const hasHuts = !!techs.shelter && (b.housing || 0) > 0;
+      const hasWorkshop = !!techs.workshop_tech || (b.workshop || 0) > 0;
+      const hasSundial = !!techs.sundial || (b.elder_circle || 0) > 0 || (b.totem || 0) > 0;
 
       // 储物棚 / 礁岩储藏洞（建 shed > 0 后显示于西北侧空地）
       if ((b.shed || 0) > 0) {
@@ -2638,22 +3126,32 @@
         }
       }
 
-      // 圣石祭台（日晷与图腾 / 潮汐石标与潮汐石碑）
-      drawSundialAndTotem(ctx, L.monumentBase[0], L.monumentBase[1], t, state, viewData, isDedicatedMap);
+      // 圣石祭台（仅在研究巨石日晷 / 建成议事火塘 / 图腾后才显现！）
+      if (hasSundial) {
+        drawSundialAndTotem(ctx, L.monumentBase[0], L.monumentBase[1], t, state, viewData, isDedicatedMap);
+      }
 
-      // 上排生长居所（精确对应 map_stone_hearth.layout.json 10 个 hutSlots）
-      const hutN = Math.min(L.hutSlots.length, b.housing || 0);
+      // 上排生长居所（仅在研究搭建住所且 housing > 0 后按座显现）
+      const hutN = hasHuts ? Math.min(L.hutSlots.length, b.housing || 0) : 0;
       for (let i = 0; i < hutN; i++) {
         if (L.hutSlots[i][1] < L.firePit[1]) {
           drawPixelShelter(ctx, L.hutSlots[i][0], L.hutSlots[i][1], profile, isNight, 1.12);
         }
       }
 
-      // 中央大篝火 / 海底热泉烟囱 [208, 114]
-      drawHearthFire(ctx, L.firePit[0], L.firePit[1], t, !!techs.fire, isOcean, isNight, state.fireStokeTimer > 0, true, isDedicatedMap);
+      // 中央大篝火 / 海底热泉烟囱（研究生火前零火焰零烟囱，改为先驱营地拾枝采果交互点！）
+      if (hasFire) {
+        drawHearthFire(ctx, L.firePit[0], L.firePit[1], t, true, isOcean, isNight, state.fireStokeTimer > 0, true, isDedicatedMap);
+      } else if (sceneSim.hearthPioneerFlash > 0) {
+        drawBayerPixelLight(ctx, L.firePit[0], L.firePit[1], 22, isOcean ? 'rgba(94, 234, 212, 0.58)' : 'rgba(254, 240, 138, 0.58)', 0.52);
+      }
 
-      // 石砧工坊 / 礁石工坊 [78, 168] & 高温陶窑 / 玄武岩热泉熔铸室 [294, 152]
-      drawStoneAnvilWorkshop(ctx, L.anvilPos[0], L.anvilPos[1], b.workshop || 0, isOcean, isDedicatedMap);
+      // 石砧工坊 / 礁石工坊（仅在研究部落工坊或建成工坊后才显现！）
+      if (hasWorkshop) {
+        drawStoneAnvilWorkshop(ctx, L.anvilPos[0], L.anvilPos[1], b.workshop || 0, isOcean, isDedicatedMap);
+      }
+
+      // 高温陶窑 / 玄武岩热泉熔铸室（建成 kiln > 0 后显现）
       if ((b.kiln || 0) > 0) {
         drawKiln(ctx, L.kilnPos[0], L.kilnPos[1], t, isOcean, 1.0);
       }
@@ -2673,18 +3171,35 @@
         return L.firePit;
       });
 
-      for (const h of L.hotspots) {
-        const isHov = hoveredTarget && hoveredTarget.kind === 'action' && hoveredTarget.id === h.id;
-        const lbl = isOcean ? h.oceanLabel : h.label;
-        drawHotspotCue(ctx, h.x, h.y, h.r, lbl, isHov, viewData.badgesVisible !== false);
+      // 严格按已解锁特性绘制顶层交互热点标牌
+      if (hasFire) {
+        const hFire = L.hotspots[0];
+        const isHov = hoveredTarget && hoveredTarget.kind === 'action' && hoveredTarget.id === 'stoke_fire';
+        drawHotspotCue(ctx, hFire.x, hFire.y, hFire.r, isOcean ? hFire.oceanLabel : hFire.label, isHov, viewData.badgesVisible !== false);
+      } else {
+        const isHov = hoveredTarget && hoveredTarget.kind === 'action' && hoveredTarget.id === 'pioneer_forage';
+        drawHotspotCue(ctx, L.firePit[0], L.firePit[1], 30, isOcean ? '整理浅礁' : '整理营地', isHov, viewData.badgesVisible !== false);
+      }
+      if (hasWorkshop) {
+        const hAnv = L.hotspots[1];
+        const isHov = hoveredTarget && hoveredTarget.kind === 'action' && hoveredTarget.id === 'craft_bench';
+        drawHotspotCue(ctx, hAnv.x, hAnv.y, hAnv.r, isOcean ? hAnv.oceanLabel : hAnv.label, isHov, viewData.badgesVisible !== false);
+      }
+      if (hasSundial) {
+        const hSun = L.hotspots[2];
+        const isHov = hoveredTarget && hoveredTarget.kind === 'action' && hoveredTarget.id === 'elder_stone';
+        drawHotspotCue(ctx, hSun.x, hSun.y, hSun.r, isOcean ? hSun.oceanLabel : hSun.label, isHov, viewData.badgesVisible !== false);
       }
 
     } else if (zoneId === 'farm') {
       const L = STONE_LAYOUTS.map_stone_farm;
-      const activePlots = Math.max(1, Math.min(6, (b.farm || 0) + (techs.farming ? 1 : 0)));
+      const activePlots = getFarmActivePlots(state);
+      const storageCount = (b.granary || 0) + (b.shed || 0);
+      const hasGranary = storageCount > 0;
+      const hasIrrigation = !!techs.irrigation_tech || (b.irrigation || 0) > 0;
 
       if (isOcean && !isDedicatedMap) {
-        // 回退海底图上绘制洋流导流礁石沟与闸门基石
+        // 回退海底图上绘制自然洋流沟（仅在解锁灌溉导流后绘制闸门基石）
         ctx.save();
         ctx.strokeStyle = 'rgba(13, 148, 136, 0.42)';
         ctx.lineWidth = 14;
@@ -2692,20 +3207,26 @@
         L.canalPath.forEach((pt, idx) => idx === 0 ? ctx.moveTo(pt[0], pt[1]) : ctx.lineTo(pt[0], pt[1]));
         ctx.stroke();
         ctx.restore();
-        drawPixelOval(ctx, L.sluiceGate.x, L.sluiceGate.y + 4, 14, 6, '#1e3a46', '#4a6b78', '#10222b', '#0a161d');
-        px(ctx, L.sluiceGate.x - 6, L.sluiceGate.y - 2, '#5eead4', 12, 2);
+        if (hasIrrigation) {
+          drawPixelOval(ctx, L.sluiceGate.x, L.sluiceGate.y + 4, 14, 6, '#1e3a46', '#4a6b78', '#10222b', '#0a161d');
+          px(ctx, L.sluiceGate.x - 6, L.sluiceGate.y - 2, '#5eead4', 12, 2);
+        }
       }
 
-      drawFarmCanalEffects(ctx, L, t, (b.irrigation || 0) > 0 || (state && state.canalBoostTimer > 0), isOcean);
+      drawFarmCanalEffects(ctx, L, t, hasIrrigation, hasIrrigation && ((b.irrigation || 0) > 0 || (state && state.canalBoostTimer > 0)), isOcean);
 
-      const storageCount = (b.granary || 0) + (b.shed || 0);
-      drawFarmGranary(ctx, L.storagePad.x, L.storagePad.y, storageCount, profile, isNight);
+      // 粮仓 / 冷流储鲜窖：建成前完全空白荒草/海床，零谷袋、零建筑！
+      if (hasGranary) {
+        drawFarmGranary(ctx, L.storagePad.x, L.storagePad.y, storageCount, profile, isNight);
+      }
 
+      // 6 块农田按 activePlots = min(6, 1 + b.farm) 逐块开垦；未开垦地块保持荒野原貌
       for (let i = 0; i < L.cropPlots.length; i++) {
+        if (i >= activePlots) continue;
         const plot = L.cropPlots[i];
         const ps = sceneSim.farmPlots[i];
         const isHov = hoveredTarget && hoveredTarget.kind === 'plot' && hoveredTarget.plotIdx === i;
-        drawFarmCropPlot(ctx, plot, ps, i < activePlots, t, viewData, isDedicatedMap);
+        drawFarmCropPlot(ctx, plot, ps, true, t, viewData, isDedicatedMap);
         if (isHov) {
           ctx.save();
           ctx.strokeStyle = '#facc15';
@@ -2716,7 +3237,7 @@
         }
       }
 
-      if (sceneSim.farmPest.active) {
+      if (sceneSim.farmPest.active && sceneSim.farmPest.plotIdx < activePlots) {
         const plot = L.cropPlots[sceneSim.farmPest.plotIdx % L.cropPlots.length];
         const pxX = plot.cx + Math.round(Math.sin(t * 4) * 3);
         const pyY = plot.cy + 2;
@@ -2734,20 +3255,25 @@
 
       drawSubSceneRaiders(ctx, 'farm', t, viewData, 208, 194);
 
-      renderSubVillagerList(ctx, 'farm', villagers, t, viewData, (v, idx) => {
-        const p = L.cropPlots[idx % activePlots];
-        return [p.cx, p.cy];
-      });
+      if (activePlots > 0) {
+        renderSubVillagerList(ctx, 'farm', villagers, t, viewData, (v, idx) => {
+          const p = L.cropPlots[idx % activePlots];
+          return [p.cx, p.cy];
+        });
+      }
 
-      const hovGran = hoveredTarget && hoveredTarget.kind === 'action' && hoveredTarget.id === 'check_granary';
-      const hovSluice = hoveredTarget && hoveredTarget.kind === 'action' && hoveredTarget.id === 'tend_canal';
-      drawHotspotCue(ctx, L.storagePad.x, L.storagePad.y, 24,
-        isOcean ? (storageCount > 0 ? '冷窖保鲜' : '冷窖基台') : (storageCount > 0 ? '通风护粮' : '粮仓地台'),
-        hovGran, viewData.badgesVisible !== false);
-      drawHotspotCue(ctx, L.sluiceGate.x, L.sluiceGate.y, 24, isOcean ? '导流引潮' : '开闸引水', hovSluice, viewData.badgesVisible !== false);
-      // 选一块没有害虫的成熟田畦挂标牌，避免与害虫标牌堆叠
-      if (viewData.badgesVisible !== false) {
-        const pestIdx = sceneSim.farmPest.active ? (sceneSim.farmPest.plotIdx % 6) : -1;
+      // 仅在对应设施解锁/建成后才显示粮仓与闸门标牌！
+      if (hasGranary) {
+        const hovGran = hoveredTarget && hoveredTarget.kind === 'action' && hoveredTarget.id === 'check_granary';
+        drawHotspotCue(ctx, L.storagePad.x, L.storagePad.y, 24, isOcean ? '冷窖保鲜' : '通风护粮', hovGran, viewData.badgesVisible !== false);
+      }
+      if (hasIrrigation) {
+        const hovSluice = hoveredTarget && hoveredTarget.kind === 'action' && hoveredTarget.id === 'tend_canal';
+        drawHotspotCue(ctx, L.sluiceGate.x, L.sluiceGate.y, 24, isOcean ? '导流引潮' : '开闸引水', hovSluice, viewData.badgesVisible !== false);
+      }
+      // 选一块没有害虫的已开垦成熟田畦挂标牌，避免与害虫标牌堆叠
+      if (viewData.badgesVisible !== false && activePlots > 0) {
+        const pestIdx = (sceneSim.farmPest.active && sceneSim.farmPest.plotIdx < activePlots) ? sceneSim.farmPest.plotIdx : -1;
         let ripeIdx = sceneSim.farmPlots.findIndex((p, idx) => idx < activePlots && p.growth >= 0.85 && idx !== pestIdx);
         if (ripeIdx < 0) ripeIdx = sceneSim.farmPlots.findIndex((p, idx) => idx < activePlots && p.growth >= 0.85);
         if (ripeIdx >= 0 && ripeIdx !== pestIdx) {
@@ -2761,7 +3287,9 @@
 
     } else if (zoneId === 'forest') {
       const L = STONE_LAYOUTS.map_stone_forest;
-      // 1. 三处可采巨木 / 巨藻丛与珊瑚林
+      const hasAxe = !!techs.stone_axe;
+
+      // 1. 三处天然林木 / 巨藻丛（解锁石斧前拾取枯枝/断藻，解锁石斧后正式伐木/割藻）
       for (let i = 0; i < L.harvestTrees.length; i++) {
         const tr = L.harvestTrees[i];
         const isHov = hoveredTarget && hoveredTarget.kind === 'tree' && hoveredTarget.treeIdx === i;
@@ -2780,7 +3308,7 @@
         }
       }
 
-      // 2. 原木堆 / 捆扎巨藻束（压海石）
+      // 2. 原木堆 / 捆扎巨藻束（仅建造伐木营地 / 巨藻采收站后显现）
       const camps = Math.min(L.lumberSlots.length, b.lumber_camp || 0);
       for (let i = 0; i < camps; i++) {
         const [lx, ly] = L.lumberSlots[i];
@@ -2796,7 +3324,7 @@
         }
       }
 
-      // 3. 倒木野果丛 / 珊瑚礁贝丛 [306, 172]
+      // 3. 倒木野果丛 / 珊瑚礁贝丛 [306, 172]（首日可采！）
       if (sceneSim.forestForage.active) {
         const fn = L.forageNode;
         drawBayerPixelLight(ctx, fn.x, fn.y - 2, 20, isOcean ? 'rgba(94, 234, 212, 0.52)' : 'rgba(254, 240, 138, 0.52)', 0.42);
@@ -2814,8 +3342,8 @@
         }
       }
 
-      // 4. 旱季林缘火星（严格仅陆地）
-      if (sceneSim.forestFire.active && !isOcean) {
+      // 4. 旱季林缘火星（严格仅陆地且已研究「生火取暖」）
+      if (sceneSim.forestFire.active && !isOcean && techs.fire) {
         const [wx, wy] = L.wildfireSpots[sceneSim.forestFire.spotIdx % L.wildfireSpots.length];
         drawBayerPixelLight(ctx, wx, wy - 4, 26, 'rgba(249, 115, 22, 0.72)', 0.65);
         const fl = Math.round(Math.sin(t * 14) * 2);
@@ -2833,7 +3361,10 @@
         const tr = L.harvestTrees[i];
         const isHov = hoveredTarget && hoveredTarget.kind === 'tree' && hoveredTarget.treeIdx === i;
         if (isHov || (i === 0 && viewData.badgesVisible !== false)) {
-          drawPixelPill(ctx, tr.trunkBase[0], tr.trunkBase[1] + 10, isOcean ? (tr.oceanLabel || '巨藻丛') : tr.label, {
+          const treeLbl = hasAxe
+            ? (isOcean ? (tr.oceanLabel || '巨藻丛') : tr.label)
+            : (isOcean ? '捡取断藻' : '拾取枯枝');
+          drawPixelPill(ctx, tr.trunkBase[0], tr.trunkBase[1] + 10, treeLbl, {
             bg: isHov ? '#fef3c7' : '#fffdf5', border: isHov ? '#b45309' : (isOcean ? '#0f766e' : '#15803d'), fg: isOcean ? '#134e4a' : '#14532d'
           });
         }
@@ -2843,7 +3374,7 @@
         const isHov = hoveredTarget && hoveredTarget.kind === 'action' && hoveredTarget.id === 'forage_berry';
         drawHotspotCue(ctx, fn.x, fn.y, 22, isOcean ? '采摘礁贝' : '采摘野果', isHov, viewData.badgesVisible !== false);
       }
-      if (sceneSim.forestFire.active && !isOcean) {
+      if (sceneSim.forestFire.active && !isOcean && techs.fire) {
         const [wx, wy] = L.wildfireSpots[sceneSim.forestFire.spotIdx % L.wildfireSpots.length];
         drawPixelPill(ctx, wx, wy - 19, '🔥 点击扑灭火苗', { bg: '#fff1f2', border: '#be123c', fg: '#9f1239' });
       }
@@ -2865,13 +3396,13 @@
       }
       if (sceneSim.quarryFlintFlash > 0) drawBayerPixelLight(ctx, L.flintVein.x, L.flintVein.y, 26, isOcean ? 'rgba(153,246,228,0.75)' : 'rgba(245,245,244,0.75)', 0.65);
 
-      // 2. 孔雀石铜脉 / 热泉铜脉 [222, 62] + 5 处精确 oreGlints 闪烁！
+      // 2. 孔雀石铜脉 / 热泉铜脉 [222, 62]（研究原始探矿前完全隐藏，零闪光、零标签！）
       const hasCopper = !!techs.prospecting || (b.copper_mine || 0) > 0;
       const hovCopper = hoveredTarget && hoveredTarget.kind === 'action' && hoveredTarget.id === 'mine_copper';
-      if (!isDedicatedMap) {
-        drawPixelOval(ctx, L.copperVein.x, L.copperVein.y, 18, 11, hasCopper ? '#0f766e' : '#334155', '#5eead4', '#115e59', '#0a161d');
-      }
       if (hasCopper) {
+        if (!isDedicatedMap) {
+          drawPixelOval(ctx, L.copperVein.x, L.copperVein.y, 18, 11, '#0f766e', '#5eead4', '#115e59', '#0a161d');
+        }
         for (let i = 0; i < L.copperVein.oreGlints.length; i++) {
           const [gx, gy] = L.copperVein.oreGlints[i];
           if (Math.sin(t * 4.8 + i * 1.6) > 0.15) {
@@ -2881,10 +3412,10 @@
           }
         }
         drawBayerPixelLight(ctx, L.copperVein.x, L.copperVein.y, 26, 'rgba(45, 212, 191, 0.48)', 0.42);
+        if (sceneSim.quarryCopperFlash > 0) drawBayerPixelLight(ctx, L.copperVein.x, L.copperVein.y, 28, 'rgba(94,234,212,0.8)', 0.7);
       }
-      if (sceneSim.quarryCopperFlash > 0) drawBayerPixelLight(ctx, L.copperVein.x, L.copperVein.y, 28, 'rgba(94,234,212,0.8)', 0.7);
 
-      // 3. 露天铜矿井木框矿洞口 / 火山玄武岩矿洞拱门+生物发光矿晶（严格立于 portalBase [344, 84]！）
+      // 3. 露天铜矿井木框矿洞口 / 火山玄武岩矿洞拱门+生物发光矿晶（仅建成铜矿井后显现）
       if ((b.copper_mine || 0) > 0) {
         const [mx, my] = L.mineShaft.portalBase;
         if (isOcean) {
@@ -2902,7 +3433,7 @@
         }
       }
 
-      // 4. 石料堆装场（stoneSlots）
+      // 4. 石料堆装场（仅建成采石坑后显现）
       const pits = Math.min(L.stoneSlots.length, b.quarry_pit || 0);
       for (let i = 0; i < pits; i++) {
         const [sx, sy] = L.stoneSlots[i];
@@ -2937,9 +3468,11 @@
 
       // 采石场 / 火山矿崖顶层标牌
       drawHotspotCue(ctx, L.flintVein.x, L.flintVein.y + 4, 24, isOcean ? '撬采黑曜燧石' : '撬采黑燧石', hovFlint, viewData.badgesVisible !== false);
-      drawHotspotCue(ctx, L.copperVein.x, L.copperVein.y + 4, 24,
-        isOcean ? (hasCopper ? '敲采热泉铜脉' : '探查热泉岩脉') : (hasCopper ? '敲采孔雀石铜脉' : '探查岩脉'),
-        hovCopper, viewData.badgesVisible !== false);
+      if (hasCopper) {
+        drawHotspotCue(ctx, L.copperVein.x, L.copperVein.y + 4, 24,
+          isOcean ? '敲采热泉铜脉' : '敲采孔雀石铜脉',
+          hovCopper, viewData.badgesVisible !== false);
+      }
       if (sceneSim.quarryRockfall.active) {
         const [rx, ry] = L.rockfallSpots[sceneSim.quarryRockfall.spotIdx % L.rockfallSpots.length];
         drawPixelPill(ctx, rx, ry - 18, isOcean ? '🪨 排险清礁' : '🪨 点击排险采石', { bg: '#fff7ed', border: '#c2410c', fg: '#9a3412' });
@@ -2947,6 +3480,8 @@
 
     } else if (zoneId === 'river') {
       const L = STONE_LAYOUTS.map_stone_river;
+      const hasWatchArea = !!techs.watchtower_tech || (b.palisade || 0) > 0;
+
       if (!isDedicatedMap) {
         ctx.fillStyle = isOcean ? 'rgba(20, 184, 166, 0.28)' : 'rgba(56, 189, 248, 0.38)';
         ctx.beginPath();
@@ -2981,32 +3516,34 @@
         drawPixelOval(ctx, jx, jy, 4, 2, '#e0f2fe', '#ffffff', '#7dd3fc', '#0c4a6e');
       }
 
-      // 2. 河湾木栅哨塔 / 珊瑚哨戒尖塔 [102, 46]
+      // 2. 河湾木栅哨塔 / 珊瑚哨戒尖塔 [102, 46]（仅研究哨戒守卫或建成哨塔后显现！）
       const [wx, wy] = L.watchtowerPos.towerBase;
       const hovWatch = hoveredTarget && hoveredTarget.kind === 'action' && hoveredTarget.id === 'patrol_watch';
-      if ((b.palisade || 0) > 0) {
-        if (isOcean) {
-          drawOceanReefTower(ctx, wx, wy, t, isNight, 1.0);
-        } else {
-          drawPixelOvalShadow(ctx, wx, wy + 12, 22, 6);
-          for (let i = -3; i <= 3; i++) {
-            const pxX = wx + i * 6;
-            drawOutlinedRect(ctx, pxX - 1, wy + 1, 3, 11, '#78350f', '#261e15');
-            px(ctx, pxX, wy - 1, '#d97706', 1, 2);
+      if (hasWatchArea) {
+        if ((b.palisade || 0) > 0) {
+          if (isOcean) {
+            drawOceanReefTower(ctx, wx, wy, t, isNight, 1.0);
+          } else {
+            drawPixelOvalShadow(ctx, wx, wy + 12, 22, 6);
+            for (let i = -3; i <= 3; i++) {
+              const pxX = wx + i * 6;
+              drawOutlinedRect(ctx, pxX - 1, wy + 1, 3, 11, '#78350f', '#261e15');
+              px(ctx, pxX, wy - 1, '#d97706', 1, 2);
+            }
+            drawOutlinedRect(ctx, wx - 9, wy - 14, 18, 17, '#92400e', '#261e15');
+            px(ctx, wx - 6, wy - 10, '#261e15', 12, 5);
+            drawPitchedRoof(ctx, wx, wy - 24, 2, 14, 10, '#d97706', '#fbbf24', '#92400e', '#261e15');
+            const fl = Math.round(Math.sin(t * 5) * 1.5);
+            px(ctx, wx + 10, wy - 28, '#261e15', 2, 12);
+            px(ctx, wx + 12, wy - 27 + fl, '#ef4444', 6, 3);
+            if (isNight) drawBayerPixelLight(ctx, wx, wy - 14, 24, 'rgba(251,191,36,0.65)', 0.55);
           }
-          drawOutlinedRect(ctx, wx - 9, wy - 14, 18, 17, '#92400e', '#261e15');
-          px(ctx, wx - 6, wy - 10, '#261e15', 12, 5);
-          drawPitchedRoof(ctx, wx, wy - 24, 2, 14, 10, '#d97706', '#fbbf24', '#92400e', '#261e15');
-          const fl = Math.round(Math.sin(t * 5) * 1.5);
-          px(ctx, wx + 10, wy - 28, '#261e15', 2, 12);
-          px(ctx, wx + 12, wy - 27 + fl, '#ef4444', 6, 3);
-          if (isNight) drawBayerPixelLight(ctx, wx, wy - 14, 24, 'rgba(251,191,36,0.65)', 0.55);
+        } else if (!isDedicatedMap) {
+          drawPixelOval(ctx, wx, wy + 2, 10, 5, isOcean ? '#243b46' : '#78716c', isOcean ? '#5eead4' : '#d6d3d1', isOcean ? '#14242c' : '#57534e', '#0a161d');
         }
-      } else if (!isDedicatedMap) {
-        drawPixelOval(ctx, wx, wy + 2, 10, 5, isOcean ? '#243b46' : '#78716c', isOcean ? '#5eead4' : '#d6d3d1', isOcean ? '#14242c' : '#57534e', '#0a161d');
       }
 
-      // 3. 渔猎营棚 / 洋流渔猎站（[360, 44]）
+      // 3. 渔猎营棚 / 洋流渔猎站（[360, 44]，仅建成渔猎营后显现）
       if ((b.hunting_camp || 0) > 0) {
         const [hx, hy] = L.huntingCampPos;
         if (isOcean) {
@@ -3019,28 +3556,29 @@
         }
       }
 
-      // 4. 探路石标 / 海沟珊瑚探路标 [368, 194]
+      // 4. 探路石标 / 海沟珊瑚探路标 [368, 194]（仅研究哨戒守卫或建成哨塔后显现！）
       const [sx, sy] = [L.signpostPos.x, L.signpostPos.y];
       const hovScout = hoveredTarget && hoveredTarget.kind === 'action' && hoveredTarget.id === 'scout_post';
-      if (isOcean) {
-        // 珊瑚玄武岩海沟路标石柱 + 发光引路珍珠（无木牌、无红布旗！）
-        drawPixelOvalShadow(ctx, sx, sy + 9, 10, 3);
-        drawPitchedRoof(ctx, sx, sy - 11, 1, 5, 18, '#1e3a46', '#4a6b78', '#122630', '#0a161d');
-        px(ctx, sx - 2, sy - 4, '#2dd4bf', 5, 1);
-        drawPixelOval(ctx, sx, sy - 13, 3, 3, '#5eead4', '#ffffff', '#0d9488', '#0a161d');
-        drawBayerPixelLight(ctx, sx, sy - 13, 14, 'rgba(94, 234, 212, 0.55)', 0.42);
-      } else if (!isDedicatedMap) {
-        drawPixelOvalShadow(ctx, sx, sy + 9, 10, 3);
-        drawOutlinedRect(ctx, sx - 2, sy - 10, 4, 19, '#78350f', '#261e15');
-        drawOutlinedRect(ctx, sx - 10, sy - 8, 20, 5, '#d97706', '#261e15');
-      } else {
-        const [msx, msy] = L.signpostPos.markerStones[0];
-        const wave = Math.round(Math.sin(t * 5) * 1.5);
-        px(ctx, msx + 4, msy - 10 + wave, '#ef4444', 6, 2);
-        px(ctx, msx + 4, msy - 8 + wave, '#fef08a', 5, 1);
-      }
-      if (state && state.scout && state.scout.active) {
-        drawBayerPixelLight(ctx, sx, sy - 10, 20, 'rgba(45, 212, 191, 0.72)', 0.62);
+      if (hasWatchArea) {
+        if (isOcean) {
+          drawPixelOvalShadow(ctx, sx, sy + 9, 10, 3);
+          drawPitchedRoof(ctx, sx, sy - 11, 1, 5, 18, '#1e3a46', '#4a6b78', '#122630', '#0a161d');
+          px(ctx, sx - 2, sy - 4, '#2dd4bf', 5, 1);
+          drawPixelOval(ctx, sx, sy - 13, 3, 3, '#5eead4', '#ffffff', '#0d9488', '#0a161d');
+          drawBayerPixelLight(ctx, sx, sy - 13, 14, 'rgba(94, 234, 212, 0.55)', 0.42);
+        } else if (!isDedicatedMap) {
+          drawPixelOvalShadow(ctx, sx, sy + 9, 10, 3);
+          drawOutlinedRect(ctx, sx - 2, sy - 10, 4, 19, '#78350f', '#261e15');
+          drawOutlinedRect(ctx, sx - 10, sy - 8, 20, 5, '#d97706', '#261e15');
+        } else {
+          const [msx, msy] = L.signpostPos.markerStones[0];
+          const wave = Math.round(Math.sin(t * 5) * 1.5);
+          px(ctx, msx + 4, msy - 10 + wave, '#ef4444', 6, 2);
+          px(ctx, msx + 4, msy - 8 + wave, '#fef08a', 5, 1);
+        }
+        if (state && state.scout && state.scout.active) {
+          drawBayerPixelLight(ctx, sx, sy - 10, 20, 'rgba(45, 212, 191, 0.72)', 0.62);
+        }
       }
 
       // 5. 草滩出没野生猎物 / 海沟礁蟹群（stalk_prey）
@@ -3061,14 +3599,14 @@
         return v.role === 'fish' ? [L.fishEddy.x, L.fishEddy.y] : [prey.x, prey.y];
       });
 
-      // 河岸 / 洋流海沟顶层标牌
+      // 河岸 / 洋流海沟顶层标牌（仅在哨戒解锁后才出现哨塔与探路标！）
       drawHotspotCue(ctx, fx, fy, 26, isOcean ? '洋流捕鱼' : '撒网捕鱼', hovFish, viewData.badgesVisible !== false);
-      drawHotspotCue(ctx, wx, wy + 4, 22,
-        isOcean ? ((b.palisade || 0) > 0 ? '登礁瞭哨' : '高礁瞭望') : ((b.palisade || 0) > 0 ? '登塔巡哨' : '高地瞭望'),
-        hovWatch, viewData.badgesVisible !== false);
-      drawHotspotCue(ctx, sx, sy, 22,
-        isOcean ? ((state && state.scout && state.scout.active) ? '催促海沟探路队' : '海沟探路标') : ((state && state.scout && state.scout.active) ? '催促探路队' : '探路石标'),
-        hovScout, viewData.badgesVisible !== false);
+      if (hasWatchArea) {
+        drawHotspotCue(ctx, wx, wy + 4, 22, isOcean ? '登礁瞭哨' : '登塔巡哨', hovWatch, viewData.badgesVisible !== false);
+        drawHotspotCue(ctx, sx, sy, 22,
+          isOcean ? ((state && state.scout && state.scout.active) ? '催促海沟探路队' : '海沟探路标') : ((state && state.scout && state.scout.active) ? '催促探路队' : '探路石标'),
+          hovScout, viewData.badgesVisible !== false);
+      }
       if (prey.active) {
         const hovPrey = hoveredTarget && hoveredTarget.kind === 'prey';
         if (hovPrey || viewData.badgesVisible !== false) {
@@ -3080,7 +3618,7 @@
     }
   }
 
-  function drawFarmCanalEffects(ctx, L, t, boosted, isOcean) {
+  function drawFarmCanalEffects(ctx, L, t, hasIrrigation, boosted, isOcean) {
     const pts = L.canalPath;
     for (let i = 0; i < pts.length - 1; i++) {
       const a = pts[i], b = pts[i + 1];
@@ -3092,6 +3630,7 @@
         if (boosted) px(ctx, wx, wy + 2, '#7dd3fc', 3, 1);
       }
     }
+    if (!hasIrrigation) return;
     if (boosted || sceneSim.canalSplash > 0) {
       const gx = L.sluiceGate.x, gy = L.sluiceGate.y;
       drawBayerPixelLight(ctx, gx - 16, gy, 24, 'rgba(56, 189, 248, 0.58)', 0.5);
@@ -3313,31 +3852,37 @@
 
   function renderZoneToCanvas(targetCtx, zoneId, dt, t, state, viewData) {
     const profile = (viewData && viewData.profile) || {};
-    const bg = resolveMapImage(zoneId, profile);
-    if (zoneId === activeZone) {
+    const effectiveZone = (zoneId !== 'overview' && !isZoneOpen(zoneId, state)) ? 'overview' : zoneId;
+    const bg = resolveMapImage(effectiveZone, profile);
+    const comp = getProgressiveMapCanvas(effectiveZone, state, profile, bg);
+    trackProgressionTransitions(effectiveZone, state, profile);
+
+    if (effectiveZone === activeZone) {
       lastBgKey = bg.key || '';
       lastBgDedicated = !!bg.isDedicated;
+      lastBgComposited = !!comp.composited;
+      lastWildKey = comp.wildKey || '';
     }
     targetCtx.imageSmoothingEnabled = false;
-    if (bg.img) {
-      targetCtx.drawImage(bg.img, 0, 0, WORLD_W, WORLD_H);
+    if (comp.source) {
+      targetCtx.drawImage(comp.source, 0, 0, WORLD_W, WORLD_H);
     } else {
       targetCtx.fillStyle = profile.isAquatic ? '#134e4a' : '#5f6f52';
       targetCtx.fillRect(0, 0, WORLD_W, WORLD_H);
     }
 
-    if (zoneId === 'overview') {
+    if (effectiveZone === 'overview') {
       renderOverview(targetCtx, dt, t, state, viewData, bg.isDedicated);
     } else {
-      renderSubScene(targetCtx, zoneId, dt, t, state, viewData, bg.isDedicated);
+      renderSubScene(targetCtx, effectiveZone, dt, t, state, viewData, bg.isDedicated);
     }
 
-    updateAndRenderFxParticles(targetCtx, dt, zoneId);
-    renderAtmosphere(targetCtx, dt, t, viewData, zoneId);
+    updateAndRenderFxParticles(targetCtx, dt, effectiveZone);
+    renderAtmosphere(targetCtx, dt, t, viewData, effectiveZone);
   }
 
   // =========================================================================
-  // 12. 命中检测（与 7 张已核验布局坐标 100% 对齐）
+  // 12. 命中检测（与 7 张已核验布局坐标 100% 对齐，严格按解锁状态启用交互）
   // =========================================================================
   function hitTest(wx, wy) {
     if (!lastView || !lastState) return null;
@@ -3364,11 +3909,29 @@
         const z = Z[zid];
         const zDef = DATA && DATA.ZONE_BY_ID && DATA.ZONE_BY_ID[zid];
         if (Math.hypot(wx - z.x, wy - z.y) <= (z.r || 42)) {
-          const name = (profile.zoneNames && profile.zoneNames[zid]) || z.label;
-          const zHint = (profile.zoneHints && profile.zoneHints[zid])
+          if (!isZoneOpen(zid, lastState)) {
+            const info = (DATA && DATA.getZoneUnlockInfo)
+              ? DATA.getZoneUnlockInfo(zid, profile)
+              : { wildLabel: '未探索荒野', unlockHint: '研究对应科技后可开辟', lockedToast: '该区域尚未开辟' };
+            return {
+              kind: 'locked_zone',
+              id: zid,
+              label: info.wildLabel,
+              desc: info.unlockHint || info.wildHint,
+              meta: info.lockedToast,
+              x: z.x, y: z.y
+            };
+          }
+          const name = (DATA && DATA.getZoneDisplayName)
+            ? DATA.getZoneDisplayName(zid, lastState, profile)
+            : ((profile.zoneNames && profile.zoneNames[zid]) || z.label);
+          let zHint = (profile.zoneHints && profile.zoneHints[zid])
             || (isOcean && zDef && zDef.oceanHint)
             || (zDef && zDef.hint)
             || z.label;
+          if (zid === 'hearth' && !techs.fire && DATA && DATA.getZoneUnlockInfo) {
+            zHint = DATA.getZoneUnlockInfo('hearth', profile).wildHint;
+          }
           return {
             kind: 'zone', id: zid, label: name,
             desc: zHint + '（点击或滚轮放大进入子场景）',
@@ -3394,18 +3957,21 @@
     }
 
     if (activeZone === 'farm' && sceneSim.farmPest.active) {
-      const plot = STONE_LAYOUTS.map_stone_farm.cropPlots[sceneSim.farmPest.plotIdx % 6];
-      if (Math.hypot(wx - plot.cx, wy - plot.cy) <= 22) {
-        return {
-          kind: 'pest', id: 'clear_pest',
-          label: isOcean ? '清理海胆/海藻害' : '清除田间害虫',
-          desc: isOcean ? '点击立即清理啃食巨藻的海胆与杂藻，保护藻贝收成并获额外口粮！' : '点击立即扑灭害虫/杂草，保护作物收成并获额外口粮！',
-          x: plot.cx, y: plot.cy
-        };
+      const activePlots = getFarmActivePlots(lastState);
+      if (sceneSim.farmPest.plotIdx < activePlots) {
+        const plot = STONE_LAYOUTS.map_stone_farm.cropPlots[sceneSim.farmPest.plotIdx % 6];
+        if (Math.hypot(wx - plot.cx, wy - plot.cy) <= 22) {
+          return {
+            kind: 'pest', id: 'clear_pest',
+            label: isOcean ? '清理海胆/海藻害' : '清除田间害虫',
+            desc: isOcean ? '点击立即清理啃食巨藻的海胆与杂藻，保护藻贝收成并获额外口粮！' : '点击立即扑灭害虫/杂草，保护作物收成并获额外口粮！',
+            x: plot.cx, y: plot.cy
+          };
+        }
       }
     }
 
-    if (activeZone === 'forest' && sceneSim.forestFire.active && !isOcean) {
+    if (activeZone === 'forest' && sceneSim.forestFire.active && !isOcean && techs.fire) {
       const [fx, fy] = STONE_LAYOUTS.map_stone_forest.wildfireSpots[sceneSim.forestFire.spotIdx % 3];
       if (Math.hypot(wx - fx, wy - fy) <= 22) {
         return { kind: 'wildfire', id: 'douse_fire', label: '扑灭林缘火星', desc: '点击扑灭旱季草火，提振部落士气并收捡木炭建材！', x: fx, y: fy };
@@ -3456,9 +4022,46 @@
       }
     }
 
-    // 3. 子场景专属地标、作物畦、巨木与矿脉
+    // 3. 子场景专属地标、作物畦、巨木与矿脉（严格按科技/建筑解锁判定！）
     if (activeZone === 'hearth') {
-      for (const h of STONE_LAYOUTS.map_stone_hearth.hotspots) {
+      const L = STONE_LAYOUTS.map_stone_hearth;
+      const hasFire = !!techs.fire;
+      const hasWorkshop = !!techs.workshop_tech || (b.workshop || 0) > 0;
+      const hasSundial = !!techs.sundial || (b.elder_circle || 0) > 0 || (b.totem || 0) > 0;
+
+      // 中央热点：生火前为先驱寻觅枝果/礁贝，生火后升级为添柴旺火/疏通热泉
+      if (Math.hypot(wx - L.firePit[0], wy - L.firePit[1]) <= 32) {
+        if (hasFire) {
+          const h = L.hotspots[0];
+          return {
+            kind: 'action', id: 'stoke_fire',
+            label: isOcean ? h.oceanLabel : h.label,
+            desc: isOcean ? (h.oceanDesc || h.desc) : h.desc,
+            x: h.x, y: h.y
+          };
+        }
+        return {
+          kind: 'action', id: 'pioneer_forage',
+          label: isOcean ? '整理浅礁' : '整理营地',
+          desc: isOcean
+            ? '在浅礁空地寻觅礁贝与漂浮断藻，收获少量海藻贝肉与海藻韧木。'
+            : '在营地空地寻觅野果与散落枯枝，收获少量食物与木材。',
+          x: L.firePit[0], y: L.firePit[1]
+        };
+      }
+      if (hasWorkshop) {
+        const h = L.hotspots[1];
+        if (Math.hypot(wx - h.x, wy - h.y) <= h.r) {
+          return {
+            kind: 'action', id: h.id,
+            label: isOcean ? h.oceanLabel : h.label,
+            desc: isOcean ? (h.oceanDesc || h.desc) : h.desc,
+            x: h.x, y: h.y
+          };
+        }
+      }
+      if (hasSundial) {
+        const h = L.hotspots[2];
         if (Math.hypot(wx - h.x, wy - h.y) <= h.r) {
           return {
             kind: 'action', id: h.id,
@@ -3470,7 +4073,10 @@
       }
     } else if (activeZone === 'farm') {
       const L = STONE_LAYOUTS.map_stone_farm;
-      if (Math.hypot(wx - L.storagePad.x, wy - L.storagePad.y) <= L.storagePad.r) {
+      const hasGranary = (b.granary || 0) > 0 || (b.shed || 0) > 0;
+      const hasIrrigation = !!techs.irrigation_tech || (b.irrigation || 0) > 0;
+
+      if (hasGranary && Math.hypot(wx - L.storagePad.x, wy - L.storagePad.y) <= L.storagePad.r) {
         return {
           kind: 'action', id: 'check_granary',
           label: isOcean ? '冷窖保鲜' : '通风护粮',
@@ -3478,7 +4084,7 @@
           x: L.storagePad.x, y: L.storagePad.y
         };
       }
-      if (Math.hypot(wx - L.sluiceGate.x, wy - L.sluiceGate.y) <= L.sluiceGate.r) {
+      if (hasIrrigation && Math.hypot(wx - L.sluiceGate.x, wy - L.sluiceGate.y) <= L.sluiceGate.r) {
         return {
           kind: 'action', id: 'tend_canal',
           label: isOcean ? '导流引潮' : '开闸引水',
@@ -3486,31 +4092,28 @@
           x: L.sluiceGate.x, y: L.sluiceGate.y
         };
       }
-      const activePlots = Math.max(1, Math.min(6, (b.farm || 0) + (techs.farming ? 1 : 0)));
-      for (let i = 0; i < L.cropPlots.length; i++) {
+      // 仅允许点击已开垦的田畦（i < activePlots）；未开垦地块保持荒野原貌，不可点击收割！
+      const activePlots = getFarmActivePlots(lastState);
+      for (let i = 0; i < activePlots && i < L.cropPlots.length; i++) {
         const p = L.cropPlots[i];
         if (wx >= p.x && wx <= p.x + p.w && wy >= p.y && wy <= p.y + p.h) {
-          const isAct = i < activePlots;
           const ps = sceneSim.farmPlots[i];
-          const ripe = isAct && ps.growth >= 0.85;
+          const ripe = ps.growth >= 0.85;
           return {
             kind: 'plot', plotIdx: i, ripe, id: 'harvest_crop',
             label: ripe
               ? (isOcean ? '藻贝可收' : '抢收金黄熟穗')
-              : (isAct
-                ? (isOcean ? `藻贝池 #${i + 1}（成熟度 ${Math.round(ps.growth * 100)}%）` : `田畦 #${i + 1}（成熟度 ${Math.round(ps.growth * 100)}%）`)
-                : (isOcean ? '待围垦礁坪' : '待开垦沃土')),
+              : (isOcean ? `藻贝池 #${i + 1}（成熟度 ${Math.round(ps.growth * 100)}%）` : `田畦 #${i + 1}（成熟度 ${Math.round(ps.growth * 100)}%）`),
             desc: ripe
               ? (isOcean ? '巨藻与贝类已饱满成熟！点击立即采收丰厚口粮。' : '作物已饱满成熟！点击立即收割丰厚口粮。')
-              : (isAct
-                ? (isOcean ? '藻贝正在礁池里茁壮生长，点击也可提前采集少量口粮。' : '正在茁壮生长，点击也可提前采集少量食粮。')
-                : (isOcean ? '建造更多潮汐藻贝田即可围垦这片礁坪。' : '建造更多农田即可开垦这片沃土。')),
+              : (isOcean ? '藻贝正在礁池里茁壮生长，点击也可提前采集少量口粮。' : '正在茁壮生长，点击也可提前采集少量食粮。'),
             x: p.cx, y: p.cy
           };
         }
       }
     } else if (activeZone === 'forest') {
       const L = STONE_LAYOUTS.map_stone_forest;
+      const hasAxe = !!techs.stone_axe;
       if (sceneSim.forestForage.active) {
         const fn = L.forageNode;
         if (Math.hypot(wx - fn.x, wy - fn.y) <= fn.r) {
@@ -3525,8 +4128,18 @@
       for (let i = 0; i < L.harvestTrees.length; i++) {
         const tr = L.harvestTrees[i];
         if (Math.hypot(wx - tr.x, wy - tr.y) <= tr.r || Math.hypot(wx - tr.trunkBase[0], wy - tr.trunkBase[1]) <= 24) {
+          if (!hasAxe) {
+            return {
+              kind: 'tree', treeIdx: i, id: 'chop_timber', twigsOnly: true,
+              label: isOcean ? '捡取断藻' : '拾取枯枝',
+              desc: isOcean
+                ? '在巨藻丛下捡取海流冲断的韧藻枝干，获得海藻韧木！（研究「礁刃采藻」后可砍伐巨藻）'
+                : '在古树下拾取散落的枯枝干柴，获得木材！（研究「石斧伐木」后可砍伐巨木）',
+              x: tr.trunkBase[0], y: tr.trunkBase[1]
+            };
+          }
           return {
-            kind: 'tree', treeIdx: i, id: 'chop_timber',
+            kind: 'tree', treeIdx: i, id: 'chop_timber', twigsOnly: false,
             label: isOcean ? `收割${tr.oceanLabel || '巨藻丛'}` : `砍伐${tr.label}`,
             desc: isOcean ? '用礁刃割取粗壮巨藻与硬珊瑚枝，立即获得海藻木建材！' : '挥斧砍伐巨木，木屑飞溅并立即获得木材！',
             x: tr.trunkBase[0], y: tr.trunkBase[1]
@@ -3535,6 +4148,7 @@
       }
     } else if (activeZone === 'quarry') {
       const L = STONE_LAYOUTS.map_stone_quarry;
+      const hasCopper = !!techs.prospecting || (b.copper_mine || 0) > 0;
       if (Math.hypot(wx - L.flintVein.x, wy - L.flintVein.y) <= L.flintVein.r) {
         return {
           kind: 'action', id: 'chip_stone',
@@ -3543,13 +4157,11 @@
           x: L.flintVein.x, y: L.flintVein.y
         };
       }
-      if (Math.hypot(wx - L.copperVein.x, wy - L.copperVein.y) <= L.copperVein.r) {
+      if (hasCopper && Math.hypot(wx - L.copperVein.x, wy - L.copperVein.y) <= L.copperVein.r) {
         return {
           kind: 'action', id: 'mine_copper',
-          label: techs.prospecting ? (isOcean ? '敲采热泉铜脉' : '敲采孔雀石铜脉') : (isOcean ? '探查热泉矿脉' : '探查青绿矿脉'),
-          desc: techs.prospecting
-            ? (isOcean ? '敲采热泉沉淀的富铜硫化物矿脉！' : '敲采闪耀的孔雀石铜矿！')
-            : (isOcean ? '解锁「热泉探矿」后可采铜，目前先采集黑曜燧石。' : '解锁「原始探矿」后可采铜，目前先采集燧石。'),
+          label: isOcean ? '敲采热泉铜脉' : '敲采孔雀石铜脉',
+          desc: isOcean ? '敲采热泉沉淀的富铜硫化物矿脉！' : '敲采闪耀的孔雀石铜矿！',
           x: L.copperVein.x, y: L.copperVein.y
         };
       }
@@ -3563,6 +4175,7 @@
       }
     } else if (activeZone === 'river') {
       const L = STONE_LAYOUTS.map_stone_river;
+      const hasWatchArea = !!techs.watchtower_tech || (b.palisade || 0) > 0;
       if (Math.hypot(wx - L.fishEddy.x, wy - L.fishEddy.y) <= L.fishEddy.r) {
         return {
           kind: 'action', id: 'hunt_fish',
@@ -3571,18 +4184,18 @@
           x: L.fishEddy.x, y: L.fishEddy.y
         };
       }
-      if (Math.hypot(wx - L.watchtowerPos.x, wy - L.watchtowerPos.y) <= L.watchtowerPos.r) {
+      if (hasWatchArea && Math.hypot(wx - L.watchtowerPos.x, wy - L.watchtowerPos.y) <= L.watchtowerPos.r) {
         return {
           kind: 'action', id: 'patrol_watch',
-          label: isOcean ? ((b.palisade || 0) > 0 ? '登礁瞭哨' : '高礁瞭望') : '登塔巡哨',
+          label: isOcean ? '登礁瞭哨' : '登塔巡哨',
           desc: isOcean ? '登上珊瑚哨礁瞭望洋流与海沟动静，遇袭可助战、平时可巡猎！' : '登高瞭望周边动静，遇袭可助战、平时可巡猎！',
           x: L.watchtowerPos.x, y: L.watchtowerPos.y
         };
       }
-      if (Math.hypot(wx - L.signpostPos.x, wy - L.signpostPos.y) <= L.signpostPos.r) {
+      if (hasWatchArea && Math.hypot(wx - L.signpostPos.x, wy - L.signpostPos.y) <= L.signpostPos.r) {
         return {
           kind: 'action', id: 'scout_post',
-          label: isOcean ? '海沟探路标' : '探路石标岔口',
+          label: isOcean ? '海沟探路标' : '探路石标',
           desc: isOcean ? '快速派出浅礁寻贝探路队，或为游弋中的探路小队顺流催程！' : '快速派出近郊寻食探路队，或为行进中的小队加速催程！',
           x: L.signpostPos.x, y: L.signpostPos.y
         };
@@ -3597,12 +4210,16 @@
   function enterZone(zoneId) {
     if (!zoneId || zoneId === 'overview') {
       exitToOverview();
-      return;
+      return true;
+    }
+    if (lastState && !isZoneOpen(zoneId, lastState)) {
+      if (callbacks.onLockedZoneClick) callbacks.onLockedZoneClick(zoneId);
+      return false;
     }
     const profile = lastView && lastView.profile;
     const ovLayout = getOverviewLayout(profile);
     const z = ovLayout.zones[zoneId];
-    if (!z || activeZone === zoneId) return;
+    if (!z || activeZone === zoneId) return false;
 
     if (activeZone === 'overview') {
       nav.mode = 'enter';
@@ -3633,6 +4250,7 @@
     hoveredTarget = null;
     emitHover(null);
     if (callbacks.onEnterZone) callbacks.onEnterZone(zoneId);
+    return true;
   }
 
   function exitToOverview() {
@@ -3662,6 +4280,11 @@
   function handleCanvasClick(hit) {
     if (!hit) return;
     const isOcean = !!(lastView && lastView.profile && lastView.profile.isAquatic);
+
+    if (hit.kind === 'locked_zone') {
+      if (callbacks.onLockedZoneClick) callbacks.onLockedZoneClick(hit.id, hit);
+      return;
+    }
 
     if (hit.kind === 'zone') { enterZone(hit.id); return; }
 
@@ -3734,13 +4357,16 @@
     }
 
     if (hit.kind === 'tree') {
-      sceneSim.forestTreeShake[hit.treeIdx] = 0.28;
-      spawnFxBurst('forest', hit.x, hit.y, isOcean ? ['#5eead4', '#ccfbf1', '#84cc16'] : ['#b45309', '#fde68a', '#4ade80'], 9);
-      if (callbacks.onZoneAction) callbacks.onZoneAction('forest', 'chop_timber', { treeIdx: hit.treeIdx, x: hit.x, y: hit.y });
+      sceneSim.forestTreeShake[hit.treeIdx] = hit.twigsOnly ? 0.14 : 0.28;
+      spawnFxBurst('forest', hit.x, hit.y, isOcean ? ['#5eead4', '#ccfbf1', '#84cc16'] : ['#b45309', '#fde68a', '#4ade80'], hit.twigsOnly ? 6 : 9);
+      if (callbacks.onZoneAction) callbacks.onZoneAction('forest', 'chop_timber', { treeIdx: hit.treeIdx, twigsOnly: !!hit.twigsOnly, x: hit.x, y: hit.y });
       return;
     }
 
-    if (hit.id === 'stoke_fire') {
+    if (hit.id === 'pioneer_forage') {
+      sceneSim.hearthPioneerFlash = 0.4;
+      spawnFxBurst('hearth', hit.x, hit.y - 4, isOcean ? ['#5eead4', '#ccfbf1', '#fef9c3'] : ['#86efac', '#fde68a', '#d97706'], 8, { vyBias: -18 });
+    } else if (hit.id === 'stoke_fire') {
       sceneSim.hearthFireFlare = 1.0;
       spawnFxBurst('hearth', hit.x, hit.y - 6, isOcean ? ['#5eead4', '#ccfbf1', '#fef9c3'] : ['#fef08a', '#fb923c', '#ef4444'], 12, { vyBias: -28, grav: isOcean ? -8 : 24 });
     } else if (hit.id === 'craft_bench') {
@@ -3785,17 +4411,19 @@
     if (key === lastHoverKey) return;
     lastHoverKey = key;
     if (displayCanvas) {
-      displayCanvas.style.cursor = hit ? 'pointer' : (cam.zoom > 1.02 ? 'grab' : 'default');
+      displayCanvas.style.cursor = hit
+        ? (hit.kind === 'locked_zone' ? 'help' : 'pointer')
+        : (cam.zoom > 1.02 ? 'grab' : 'default');
     }
     if (callbacks.onHoverChange) {
       if (hit) {
         const isOcean = !!(lastView && lastView.profile && lastView.profile.isAquatic);
         const tagMap = isOcean ? {
-          zone: '海域入口', raid: '紧急防卫', villager: '族人互动',
+          zone: '海域入口', locked_zone: '未探索水域', raid: '紧急防卫', villager: '族人互动',
           pest: '清理藻害', wildfire: '海底静流', rockfall: '礁岩排险',
           prey: '礁滩伏猎', plot: '潮汐藻贝池', tree: '巨藻采割', action: '场景交互'
         } : {
-          zone: '区域入口', raid: '紧急防卫', villager: '族人互动',
+          zone: '区域入口', locked_zone: '未探索荒野', raid: '紧急防卫', villager: '族人互动',
           pest: '田间除害', wildfire: '紧急扑火', rockfall: '矿崖排险',
           prey: '野外伏猎', plot: '作物田畦', tree: '林地采伐', action: '场景交互'
         };
@@ -3803,7 +4431,9 @@
           title: hit.label,
           tag: tagMap[hit.kind] || '场景交互',
           desc: hit.desc,
-          meta: hit.kind === 'zone' ? '点击切入精细子场景 · 滚轮缩放' : '左键点击立即互动收获'
+          meta: hit.kind === 'locked_zone'
+            ? (hit.meta || hit.desc)
+            : (hit.kind === 'zone' ? '点击切入精细子场景 · 滚轮缩放' : '左键点击立即互动收获')
         });
       } else {
         callbacks.onHoverChange(null);
@@ -3883,22 +4513,31 @@
   }
 
   function getDebugInfo() {
+    const activePlots = getFarmActivePlots(lastState);
+    const progression = getProgressionState(lastState);
     return {
       activeZone,
       navMode: nav.mode,
       bgKey: lastBgKey,
       bgDedicated: lastBgDedicated,
+      bgComposited: lastBgComposited,
+      wildKey: lastWildKey,
       cam: { ...cam },
       overviewVillagerCount: overviewVillagers.length,
+      overviewVillagerRoutes: overviewVillagers.map(v => v.routeZone),
       subVillagerCounts: Object.fromEntries(Object.entries(subVillagers).map(([k, v]) => [k, v.length])),
-      farmRipeCount: sceneSim.farmPlots.filter(p => p.growth >= 0.85).length,
+      farmActivePlots: activePlots,
+      farmRipeCount: sceneSim.farmPlots.slice(0, activePlots).filter(p => p.growth >= 0.85).length,
       dynamics: {
         farmPest: sceneSim.farmPest.active,
         forestForage: sceneSim.forestForage.active,
         forestFire: sceneSim.forestFire.active,
         quarryRockfall: sceneSim.quarryRockfall.active,
         riverPrey: sceneSim.riverPrey.active
-      }
+      },
+      progression,
+      getProgressionState: () => getProgressionState(lastState),
+      hitTestWorld: (wx, wy) => hitTest(wx, wy)
     };
   }
 
@@ -4025,6 +4664,11 @@
     if (!worldCtx || !displayCtx || !subCtx) return;
     lastState = state;
     lastView = viewData;
+    if (activeZone !== 'overview' && !isZoneOpen(activeZone, state)) {
+      activeZone = 'overview';
+      nav.mode = 'idle';
+      nav.prog = 1;
+    }
     const t = nowMs * 0.001;
     const safeDt = Math.min(0.1, Math.max(0.001, dt || 0.016));
 
@@ -4128,6 +4772,9 @@
     spawnInteractiveHint,
     STONE_LAYOUTS,
     spawnInteractive,
-    getDebugInfo
+    getDebugInfo,
+    getProgressionState,
+    triggerZoneReveal,
+    resetProgressionTracker
   };
 })();

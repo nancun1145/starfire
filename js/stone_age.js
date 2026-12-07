@@ -111,8 +111,8 @@
           day: 1,
           cat: 'milestone',
           text: prof.isAquatic
-            ? `🌊 【${norm.speciesName}】抵达${norm.habitatName}，在${prof.zoneNames.hearth}扎下第一座海底营地！先${prof.manualLabels.food}、${prof.manualLabels.lumber}，研究「${DATA.getTechDisplay(DATA.TECH_BY_ID.club, prof).name}」。`
-            : `🔥 【${norm.speciesName}】抵达${norm.habitatName}，在${prof.zoneNames.hearth}扎下第一座石器营地！先${prof.manualLabels.food}、${prof.manualLabels.lumber}，研究「${DATA.getTechDisplay(DATA.TECH_BY_ID.club, prof).name}」。`
+            ? `🌊 【${norm.speciesName}】抵达${norm.habitatName}，在${DATA.getZoneDisplayName('hearth', { techs: {} }, prof)}扎下第一座海底营地！先${prof.manualLabels.food}、${prof.manualLabels.lumber}，研究「${DATA.getTechDisplay(DATA.TECH_BY_ID.club, prof).name}」。`
+            : `🔥 【${norm.speciesName}】抵达${norm.habitatName}，在${DATA.getZoneDisplayName('hearth', { techs: {} }, prof)}扎下第一座石器营地！先${prof.manualLabels.food}、${prof.manualLabels.lumber}，研究「${DATA.getTechDisplay(DATA.TECH_BY_ID.club, prof).name}」。`
         }
       ],
       nextLogId: 2,
@@ -862,8 +862,22 @@
     AudioFX.chord();
     addLog(`✨ 研究完成「${tv.name}」：${tv.effectTag}`, 'milestone');
 
-    // 关键节点即时回馈
-    if (techId === 'shelter' && state.buildings.housing === 0) {
+    // 关键节点即时回馈（新区域开辟 + 篝火/热泉点亮 + 住所与青铜突破）
+    const unlockedZone = DATA.TECH_UNLOCKS_ZONE && DATA.TECH_UNLOCKS_ZONE[techId];
+    if (unlockedZone) {
+      const zName = DATA.getZoneDisplayName(unlockedZone, state, prof);
+      addLog(`🗺 新区域开辟！已发现「${zName}」，点击总览或顶栏即可进入！`, 'milestone');
+      showToast(`🗺 新区域开辟！已发现「${zName}」`);
+      if (SCENE.triggerZoneReveal) SCENE.triggerZoneReveal(unlockedZone);
+    }
+    if (techId === 'fire') {
+      const hName = DATA.getZoneDisplayName('hearth', state, prof);
+      addLog(prof.isAquatic
+        ? `♨ 浅礁营地引通海底热泉，升级为「${hName}」！进入即可疏通热泉提振士气。`
+        : `🔥 部落火种燃起，营地升级为「${hName}」！进入即可添柴旺火提振士气。`, 'milestone');
+      showToast(prof.isAquatic ? `♨ 「${hName}」热泉已点亮！` : `🔥 「${hName}」篝火已燃起！`);
+      if (SCENE.triggerZoneReveal) SCENE.triggerZoneReveal('hearth');
+    } else if (techId === 'shelter' && state.buildings.housing === 0) {
       addLog(`🏠 现在建造首座「${getBldName('housing')}」，马上就能迎来第一批族人！`, 'milestone');
     } else if (techId === 'bronze_smelt') {
       addLog(prof.isAquatic
@@ -1111,12 +1125,13 @@
     const pool = prof.isAquatic ? DATA.RAID_TEMPLATES.ocean : DATA.RAID_TEMPLATES.land;
     const tierIdx = state.pop >= 12 ? 2 : (state.pop >= 7 ? 1 : 0);
     const tpl = pool[Math.min(pool.length - 1, forced ? Math.min(1, pool.length - 1) : tierIdx)];
+    const targetZone = DATA.isZoneUnlocked(tpl.zone, state) ? tpl.zone : 'hearth';
     const warnSec = Math.round(16 * mods.raidWarnMult);
     state.raid = {
       phase: 'warn',
       id: tpl.id,
       name: tpl.name,
-      zone: tpl.zone,
+      zone: targetZone,
       power: Math.round(tpl.power * (0.85 + Math.min(0.8, state.pop * 0.04))),
       manualHits: 0,
       remaining: warnSec,
@@ -1125,7 +1140,7 @@
       nextIn: 145
     };
     AudioFX.alert();
-    addLog(`⚠ 哨声响起！${tpl.name}正朝${prof.zoneNames[tpl.zone]}逼近（${warnSec} 秒预警）！`, 'crisis');
+    addLog(`⚠ 哨声响起！${tpl.name}正朝${DATA.getZoneDisplayName(targetZone, state, prof)}逼近（${warnSec} 秒预警）！`, 'crisis');
     refreshFastUI();
   }
 
@@ -1182,12 +1197,31 @@
   // =========================================================================
   // 7. 场景子区交互回调（与 js/stone_scene.js 解耦衔接）
   // =========================================================================
+  function handleLockedZoneClick(zoneId) {
+    const prof = getProfile();
+    const info = DATA.getZoneUnlockInfo(zoneId, prof);
+    if (!info) return;
+    AudioFX.tap(240, 0.055, 'square', 0.022);
+    showToast(info.lockedToast);
+    setHoverBox({
+      title: info.wildLabel,
+      tag: '尚未开辟',
+      desc: info.lockedToast,
+      meta: info.unlockHint
+    });
+  }
+
   function handleZoneAction(zoneId, actionId, payload) {
     const mods = getMods();
     const prof = getProfile();
     const p = payload || {};
     const hx = typeof p.x === 'number' ? p.x : undefined;
     const hy = typeof p.y === 'number' ? p.y - 12 : undefined;
+
+    if (zoneId && zoneId !== 'overview' && !DATA.isZoneUnlocked(zoneId, state)) {
+      handleLockedZoneClick(zoneId);
+      return;
+    }
 
     if (actionId === 'repel_raid') {
       repelRaidClick();
@@ -1270,7 +1304,17 @@
       }
       AudioFX.tap(660, 0.055, 'triangle', 0.036);
       SCENE.spawnInteractiveHint(zoneId, txt, col, hx, hy);
+    } else if (actionId === 'pioneer_forage') {
+      const fAmt = Math.max(1, Math.round(getManualGain('food') * 0.7));
+      const lAmt = Math.max(1, Math.round(getManualGain('lumber') * 0.7));
+      addResource('food', fAmt);
+      addResource('lumber', lAmt);
+      AudioFX.tap(480, 0.05, 'triangle', 0.032);
+      SCENE.spawnInteractiveHint('hearth', prof.isAquatic
+        ? `寻获礁贝与海藻 +${fAmt}${getResName('food')} +${lAmt}${getResName('lumber')}`
+        : `寻觅枝果 +${fAmt}${getResName('food')} +${lAmt}${getResName('lumber')}`, '#bbf7d0', hx, hy);
     } else if (actionId === 'stoke_fire') {
+      if (!state.techs.fire) return;
       state.fireStokeTimer = 25;
       const bonus = Math.max(1, Math.round(2 * mods.gatherClickMult));
       addResource('food', bonus);
@@ -1279,6 +1323,7 @@
         ? `疏通热泉，暖流涌动！士气 +6% · +${bonus}${getResName('food')}`
         : `火塘旺盛 士气+6% · +${bonus}${getResName('food')}`, '#fde047', hx, hy);
     } else if (actionId === 'craft_bench') {
+      if (!state.techs.workshop_tech && !(state.buildings.workshop > 0)) return;
       const targetCraft = (state.crafterFocus !== 'auto' && isCraftUnlocked(state.crafterFocus))
         ? state.crafterFocus
         : (isCraftUnlocked('tools') ? 'tools' : (isCraftUnlocked('rope') ? 'rope' : (isCraftUnlocked('brick') ? 'brick' : '')));
@@ -1297,6 +1342,7 @@
       AudioFX.tap(430, 0.055, 'triangle', 0.035);
       SCENE.spawnInteractiveHint('hearth', txt, prof.isAquatic ? '#99f6e4' : '#fed7aa', hx, hy);
     } else if (actionId === 'elder_stone') {
+      if (!state.techs.sundial && !(state.buildings.elder_circle > 0)) return;
       if (isBaseResUnlocked('knowledge')) {
         const kn = Math.max(1, Math.round(2.5 * mods.knowledgeMult * mods.gatherClickMult));
         addResource('knowledge', kn);
@@ -1306,12 +1352,14 @@
         doManualGather('food', 'hearth');
       }
     } else if (actionId === 'harvest_crop') {
+      if (!state.techs.farming) return;
       const ripeMult = p.ripe ? 1.85 : 0.95;
       const amt = Math.max(2, Math.round(getManualGain('food') * ripeMult));
       addResource('food', amt);
       AudioFX.tap(p.ripe ? 610 : 510, 0.055, 'triangle', 0.036);
       SCENE.spawnInteractiveHint('farm', `${p.ripe ? (prof.isAquatic ? '藻贝丰收! ' : '丰收抢割! ') : ''}+${amt} ${getResName('food')}`, p.ripe ? '#fde047' : '#bbf7d0', hx, hy);
     } else if (actionId === 'tend_canal') {
+      if (!state.techs.irrigation_tech && !(state.buildings.irrigation > 0)) return;
       state.canalBoostTimer = 20;
       const amt = Math.max(2, Math.round(getManualGain('food') * 1.1));
       addResource('food', amt);
@@ -1320,11 +1368,13 @@
         ? `导流引潮 +25% (20s) · +${amt}${getResName('food')}`
         : `引水润田 +25% (20s) · +${amt}${getResName('food')}`, '#bae6fd', hx, hy);
     } else if (actionId === 'clear_pest') {
+      if (!state.techs.farming) return;
       const amt = Math.max(3, Math.round(getManualGain('food') * 1.55));
       addResource('food', amt);
       AudioFX.tap(620, 0.06, 'triangle', 0.038);
       SCENE.spawnInteractiveHint('farm', `${prof.isAquatic ? '清理海胆保藻' : '除害保收'}! +${amt} ${getResName('food')}`, '#86efac', hx, hy);
     } else if (actionId === 'check_granary') {
+      if (!((state.buildings.granary || 0) > 0 || (state.buildings.shed || 0) > 0)) return;
       state.granaryAirTimer = 30;
       const saved = Math.max(2, Math.round(getManualGain('food') * 1.15));
       addResource('food', saved);
@@ -1333,10 +1383,13 @@
         ? `冷窖保鲜 腐败减半(30s) · +${saved}${getResName('food')}`
         : `通风护粮 腐败减半(30s) · +${saved}${getResName('food')}`, '#fef08a', hx, hy);
     } else if (actionId === 'chop_timber') {
-      const amt = getManualGain('lumber');
+      const twigsOnly = !!p.twigsOnly || !state.techs.stone_axe;
+      const amt = twigsOnly ? Math.max(1, Math.round(getManualGain('lumber') * 0.75)) : getManualGain('lumber');
       addResource('lumber', amt);
-      AudioFX.tap(390, 0.05, 'triangle', 0.036);
-      SCENE.spawnInteractiveHint('forest', `+${amt} ${getResName('lumber')}`, prof.isAquatic ? '#99f6e4' : '#fde68a', hx, hy);
+      AudioFX.tap(twigsOnly ? 440 : 390, 0.05, 'triangle', 0.036);
+      SCENE.spawnInteractiveHint('forest', twigsOnly
+        ? `${prof.isAquatic ? '捡取断藻' : '拾取枯枝'} +${amt} ${getResName('lumber')}`
+        : `+${amt} ${getResName('lumber')}`, prof.isAquatic ? '#99f6e4' : '#fde68a', hx, hy);
     } else if (actionId === 'forage_berry') {
       const fAmt = Math.max(2, Math.round(getManualGain('food') * 1.35));
       const lAmt = Math.max(1, Math.round(getManualGain('lumber') * 0.75));
@@ -1351,6 +1404,7 @@
       AudioFX.tap(550, 0.055, 'triangle', 0.035);
       SCENE.spawnInteractiveHint('forest', txt, '#bbf7d0', hx, hy);
     } else if (actionId === 'douse_fire') {
+      if (!state.techs.fire) return;
       state.douseBonusTimer = 25;
       const lum = Math.max(3, Math.round(getManualGain('lumber') * 1.4));
       addResource('lumber', lum);
@@ -1366,6 +1420,7 @@
         doManualGather('lumber', 'quarry');
       }
     } else if (actionId === 'mine_copper') {
+      if (!state.techs.prospecting) return;
       if (isBaseResUnlocked('copper')) {
         const cu = Math.max(1, Math.round(2.4 * mods.copperMult * mods.gatherClickMult));
         addResource('copper', cu);
@@ -1412,6 +1467,7 @@
       AudioFX.chord();
       SCENE.spawnInteractiveHint('river', txt, '#fed7aa', hx, hy);
     } else if (actionId === 'scout_post') {
+      if (!state.techs.watchtower_tech && !(state.buildings.palisade > 0)) return;
       if (state.scout.active) {
         state.scout.remaining = Math.max(0.5, state.scout.remaining - 3);
         AudioFX.tap(620, 0.055, 'triangle', 0.036);
@@ -1429,6 +1485,7 @@
         SCENE.spawnInteractiveHint('river', prof.isAquatic ? `海沟搜寻 +${fAmt}贝 +${lAmt}藻` : `沿途搜寻 +${fAmt}食 +${lAmt}木`, '#fef3c7', hx, hy);
       }
     } else if (actionId === 'patrol_watch') {
+      if (!state.techs.watchtower_tech && !(state.buildings.palisade > 0)) return;
       if (state.raid.phase !== 'none') {
         repelRaidClick();
       } else if (state.techs.club) {
@@ -1677,6 +1734,10 @@
     if (!state.scout || typeof state.scout !== 'object') state.scout = base.scout;
     cachedOriginSig = '';
     syncPopIntegrity();
+    if (SCENE.resetProgressionTracker) SCENE.resetProgressionTracker();
+    if (SCENE.getActiveZone && SCENE.getActiveZone() !== 'overview' && !DATA.isZoneUnlocked(SCENE.getActiveZone(), state)) {
+      SCENE.exitToOverview();
+    }
     return true;
   }
 
@@ -2431,14 +2492,19 @@
   // ----- 顶栏、手动按钮与左侧概况卡片高频更新 -----
   function syncZoneNavLabels() {
     const prof = getProfile();
-    const zSig = originSig(state.origin) + '|' + SCENE.getActiveZone();
+    let active = SCENE.getActiveZone();
+    if (active !== 'overview' && !DATA.isZoneUnlocked(active, state)) {
+      SCENE.exitToOverview();
+      active = 'overview';
+    }
+    const unlockSig = ['fire', 'club', 'bone_tools', 'farming'].map(k => (state.techs[k] ? '1' : '0')).join('');
+    const zSig = originSig(state.origin) + '|' + active + '|' + unlockSig;
     if (zSig === sig.zoneNav) return;
     sig.zoneNav = zSig;
 
-    const active = SCENE.getActiveZone();
     const shortLabels = {
       overview: '总览',
-      hearth: prof.isAquatic ? '热泉' : '篝火',
+      hearth: state.techs.fire ? (prof.isAquatic ? '热泉' : '篝火') : (prof.isAquatic ? '浅礁' : '营地'),
       farm: prof.isAquatic ? '藻田' : (prof.isFungi ? '菌床' : (prof.isCarnivore ? '熏肉' : '农田')),
       forest: prof.isAquatic ? '藻林' : '林地',
       quarry: '矿崖',
@@ -2446,24 +2512,41 @@
     };
     document.querySelectorAll('.zone-nav-btn').forEach(btn => {
       const zid = btn.getAttribute('data-zone');
-      if (shortLabels[zid]) btn.textContent = shortLabels[zid];
-      const isAct = zid === active;
+      const unlocked = zid === 'overview' || DATA.isZoneUnlocked(zid, state);
+      const baseLbl = shortLabels[zid] || zid;
+      btn.textContent = unlocked ? baseLbl : `🔒${baseLbl}`;
+      btn.dataset.locked = unlocked ? '0' : '1';
+      if (unlocked) {
+        btn.title = zid === 'overview'
+          ? (prof.isAquatic ? '海底部落总览' : '部落总览')
+          : DATA.getZoneDisplayName(zid, state, prof);
+      } else {
+        const lockInfo = DATA.getZoneUnlockInfo(zid, prof);
+        btn.title = lockInfo ? lockInfo.lockedToast : '尚未开辟';
+      }
+
+      const isAct = unlocked && zid === active;
       btn.classList.toggle('bg-teal-700', isAct);
       btn.classList.toggle('text-white', isAct);
       btn.classList.toggle('font-semibold', isAct);
-      btn.classList.toggle('text-stone-700', !isAct);
-      btn.classList.toggle('hover:bg-amber-100', !isAct);
+      btn.classList.toggle('text-stone-700', unlocked && !isAct);
+      btn.classList.toggle('hover:bg-amber-100', unlocked && !isAct);
+      btn.classList.toggle('opacity-50', !unlocked);
+      btn.classList.toggle('text-stone-500', !unlocked);
+      btn.classList.toggle('cursor-not-allowed', !unlocked);
+      btn.classList.toggle('hover:bg-stone-200/60', !unlocked);
     });
 
     const badge = document.getElementById('zoneStatusBadge');
     const exitBtn = document.getElementById('btnExitZone');
     const quickStatus = document.getElementById('stageQuickStatus');
+    const unlockedCount = ['hearth', 'farm', 'forest', 'quarry', 'river'].filter(z => DATA.isZoneUnlocked(z, state)).length;
     if (active === 'overview') {
       if (badge) badge.textContent = prof.isAquatic ? '海底部落总览' : '部落总览';
       if (exitBtn) exitBtn.classList.add('hidden');
-      if (quickStatus) quickStatus.textContent = '点击五个区域进入子场景 · 滚轮缩放 · 拖拽平移';
+      if (quickStatus) quickStatus.textContent = `已开辟 ${unlockedCount}/5 个区域 · 点击已开辟区域进入互动 · 滚轮缩放`;
     } else {
-      const zName = prof.zoneNames[active] || active;
+      const zName = DATA.getZoneDisplayName(active, state, prof);
       if (badge) badge.textContent = `子场景：${zName}`;
       if (exitBtn) exitBtn.classList.remove('hidden');
       if (quickStatus) {
@@ -2561,7 +2644,7 @@
       if (showRaid) {
         const def = computeGuardPower() + (r.manualHits || 0);
         document.getElementById('raidPhaseTag').textContent = r.phase === 'warn' ? '袭扰预警' : '正在袭扰';
-        document.getElementById('raidTitle').textContent = `${r.name}（目标：${prof.zoneNames[r.zone]}）`;
+        document.getElementById('raidTitle').textContent = `${r.name}（目标：${DATA.getZoneDisplayName(r.zone, state, prof)}）`;
         document.getElementById('raidCountdown').textContent = `${Math.ceil(r.remaining)}秒`;
         document.getElementById('raidDesc').textContent = `我方战力 ${def} vs 敌群战力 ${r.power} — 派守卫上岗或点击右侧按钮亲自协助驱赶！`;
       }
@@ -2625,6 +2708,7 @@
   function startNewTribe(origin) {
     state = createFreshState(origin);
     cachedOriginSig = '';
+    if (SCENE.resetProgressionTracker) SCENE.resetProgressionTracker();
     SCENE.exitToOverview();
     saveGame();
     closeStartModal();
@@ -2898,11 +2982,43 @@
 
     // 区域快捷切换 & 返回总览 & 标签开关 & 大屏
     document.querySelectorAll('.zone-nav-btn').forEach(btn => {
+      const z = btn.getAttribute('data-zone');
       btn.addEventListener('click', () => {
-        const z = btn.getAttribute('data-zone');
-        if (z === 'overview') SCENE.exitToOverview();
-        else SCENE.enterZone(z);
+        if (z === 'overview') {
+          SCENE.exitToOverview();
+        } else if (!DATA.isZoneUnlocked(z, state)) {
+          handleLockedZoneClick(z);
+          return;
+        } else {
+          SCENE.enterZone(z);
+        }
         syncZoneNavLabels();
+      });
+      bindHover(btn, 'zonenav_' + z, () => {
+        const prof = getProfile();
+        if (z === 'overview') {
+          return {
+            title: prof.isAquatic ? '海底部落总览' : '部落总览',
+            tag: '全景地图',
+            desc: '俯瞰整座营地与周边荒野，观察随着科技解锁而逐步开辟的区域与地貌变化。',
+            meta: '点击已开辟区域即可切入子场景'
+          };
+        }
+        if (!DATA.isZoneUnlocked(z, state)) {
+          const info = DATA.getZoneUnlockInfo(z, prof);
+          return {
+            title: info ? info.wildLabel : '未探索荒野',
+            tag: '尚未开辟',
+            desc: info ? info.lockedToast : '尚未满足开辟条件',
+            meta: info ? info.unlockHint : ''
+          };
+        }
+        return {
+          title: DATA.getZoneDisplayName(z, state, prof),
+          tag: '已开辟区域',
+          desc: '点击切入该子场景，直接互动采集或鼓舞劳作中的族人。',
+          meta: '快捷键 Esc 可随时返回部落总览'
+        };
       });
     });
     document.getElementById('btnExitZone').addEventListener('click', () => {
@@ -3033,6 +3149,8 @@
     document.getElementById('btnHardReset').addEventListener('click', () => {
       try { localStorage.removeItem(SAVE_KEY); } catch (_) {}
       state = createFreshState(state.origin);
+      if (SCENE.resetProgressionTracker) SCENE.resetProgressionTracker();
+      SCENE.exitToOverview();
       saveGame();
       renderAllPanels(true);
       saveModal.classList.add('hidden');
@@ -3143,6 +3261,10 @@
       state.era1Result = buildEra1Result();
     }
 
+    if (SCENE.resetProgressionTracker) SCENE.resetProgressionTracker();
+    if (SCENE.getActiveZone && SCENE.getActiveZone() !== 'overview' && !DATA.isZoneUnlocked(SCENE.getActiveZone(), state)) {
+      SCENE.exitToOverview();
+    }
     saveGame();
     closeStartModal();
     renderAllPanels(true);
@@ -3165,8 +3287,11 @@
       return state;
     },
     loadPreset,
-    enterZone: (z) => { SCENE.enterZone(z); syncZoneNavLabels(); },
+    enterZone: (z) => { const ok = SCENE.enterZone(z); syncZoneNavLabels(); return ok; },
     exitZone: () => { SCENE.exitToOverview(); syncZoneNavLabels(); },
+    isZoneUnlocked: (z) => DATA.isZoneUnlocked(z, state),
+    researchTech: (id) => researchTech(id),
+    buildStructure: (id, single = true) => buildStructure(id, single),
     triggerRaid: () => startRaid(true),
     spawnSceneInteractive: (zoneId, kind) => SCENE.spawnInteractive && SCENE.spawnInteractive(zoneId, kind),
     setNight: (on) => { state.dayCycle = on ? 0.78 : 0.22; refreshFastUI(); return state.dayCycle; },
@@ -3187,6 +3312,7 @@
         AudioFX.tap(420, 0.055, 'triangle', 0.032);
         syncZoneNavLabels();
       },
+      onLockedZoneClick: handleLockedZoneClick,
       onZoneAction: handleZoneAction,
       onHoverChange: (info) => {
         if (!hoveredKey) setHoverBox(info);

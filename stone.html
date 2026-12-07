@@ -181,17 +181,17 @@
               <span class="w-2 h-2 rounded-xs bg-amber-600 pulse-soft shrink-0"></span>
               <span id="zoneStatusBadge" class="shrink-0 px-1.5 py-0.5 rounded bg-amber-800 text-amber-50 text-[10px] font-semibold">部落总览</span>
               <span id="stageQuickStatus" class="font-normal mono text-[10px] px-2 py-0.5 rounded bg-amber-50/90 border border-stone-300 text-stone-700 truncate">
-                点击地图五个区域进入互动，或在下方建设营地
+                已开辟 2/5 个区域 · 点击已开辟区域进入互动 · 滚轮缩放
               </span>
             </div>
             <div class="flex items-center gap-1 text-[10px] text-stone-600 shrink-0">
               <div id="zoneNavBar" class="hidden md:flex items-center gap-0.5 bg-amber-50/85 px-1 py-0.5 rounded border border-[#c5b395]">
                 <button data-zone="overview" class="zone-nav-btn px-1.5 py-0.2 rounded bg-teal-700 text-white font-semibold">总览</button>
-                <button data-zone="hearth" class="zone-nav-btn px-1.5 py-0.2 rounded text-stone-700 hover:bg-amber-100">篝火</button>
-                <button data-zone="farm" class="zone-nav-btn px-1.5 py-0.2 rounded text-stone-700 hover:bg-amber-100">农田</button>
+                <button data-zone="hearth" class="zone-nav-btn px-1.5 py-0.2 rounded text-stone-700 hover:bg-amber-100">营地</button>
+                <button data-zone="farm" data-locked="1" class="zone-nav-btn px-1.5 py-0.2 rounded opacity-50 text-stone-500 cursor-not-allowed">🔒农田</button>
                 <button data-zone="forest" class="zone-nav-btn px-1.5 py-0.2 rounded text-stone-700 hover:bg-amber-100">林地</button>
-                <button data-zone="quarry" class="zone-nav-btn px-1.5 py-0.2 rounded text-stone-700 hover:bg-amber-100">矿崖</button>
-                <button data-zone="river" class="zone-nav-btn px-1.5 py-0.2 rounded text-stone-700 hover:bg-amber-100">河岸</button>
+                <button data-zone="quarry" data-locked="1" class="zone-nav-btn px-1.5 py-0.2 rounded opacity-50 text-stone-500 cursor-not-allowed">🔒矿崖</button>
+                <button data-zone="river" data-locked="1" class="zone-nav-btn px-1.5 py-0.2 rounded opacity-50 text-stone-500 cursor-not-allowed">🔒河岸</button>
               </div>
               <button id="btnExitZone" class="hidden px-1.5 py-0.5 rounded bg-teal-700 hover:bg-teal-800 text-white font-semibold">← 返回总览</button>
               <button id="btnToggleBadges" class="px-1.5 py-0.5 rounded bg-white/90 hover:bg-white border border-stone-300 text-stone-700 font-medium">标签: 开</button>
