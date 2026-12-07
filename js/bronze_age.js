@@ -181,7 +181,7 @@
       queueTimer: 0,
       totalDays: 1,
       dayTimer: 0,
-      dayCycle: 0.14,
+      seasonProgress: 0.15,
       weatherId: 'sunny',
       weatherTimer: 0,
       festivalTimer: 0,
@@ -192,6 +192,11 @@
       granaryAirTimer: 0,
       drillBoostTimer: 0,
       hotspotCooldowns: {},
+      doctrines: { fork_expansion: null, fork_order: null },
+      activeEvent: null,
+      eventCooldown: 95,
+      eventHistory: [],
+      eventBuffs: [],
       lastStarving: false,
       raid: { phase: 'none', id: '', name: '', zone: 'frontier', power: 0, manualHits: 0, remaining: 0, maxTime: 0, sprite: '', nextIn: 170 },
       era2Completed: false,
@@ -239,6 +244,7 @@
     jobs: '',
     artisanFocus: '',
     gov: '',
+    doctrines: '',
     market: '',
     tradeRoutes: '',
     neighbors: '',
@@ -246,7 +252,8 @@
     traits: '',
     queue: '',
     logs: '',
-    zoneNav: ''
+    zoneNav: '',
+    eventBuffs: ''
   };
 
   function originSig(o) {
@@ -367,11 +374,88 @@
   }
 
   // =========================================================================
-  // 3. 确定性数值公式（库容、人口、税率士气耦合、商路价格、军力、产出）
+  // 3. 确定性数值公式（库容、人口、税率士气耦合、商路价格、军力、产出、理念与事件修正）
   // =========================================================================
+  function getDoctrineMods() {
+    const out = {
+      routeCapBonus: 0,
+      tradeDiscountMult: 1.0,
+      taxBonus: 0,
+      armyMult: 1.0,
+      oreMult: 1.0,
+      buildCostMult: 1.0,
+      highTaxPenMult: 1.0,
+      knowledgeMult: 1.0,
+      craftYieldBonus: 0,
+      moraleDelta: 0,
+      maxMoraleBonus: 0,
+      wonderCostMult: 1.0,
+      maxTaxDelta: 0
+    };
+    const picked = state.doctrines || {};
+    for (const fork of (DATA.DOCTRINES || [])) {
+      const cid = picked[fork.id];
+      if (!cid) continue;
+      const ch = DATA.DOCTRINE_CHOICE_BY_ID && DATA.DOCTRINE_CHOICE_BY_ID[cid];
+      if (!ch || !ch.mods) continue;
+      const m = ch.mods;
+      if (m.routeCapBonus) out.routeCapBonus += m.routeCapBonus;
+      if (m.tradeDiscountMult) out.tradeDiscountMult *= m.tradeDiscountMult;
+      if (m.taxBonus) out.taxBonus += m.taxBonus;
+      if (m.armyMult) out.armyMult *= m.armyMult;
+      if (m.oreMult) out.oreMult *= m.oreMult;
+      if (m.buildCostMult) out.buildCostMult *= m.buildCostMult;
+      if (m.highTaxPenMult) out.highTaxPenMult *= m.highTaxPenMult;
+      if (m.knowledgeMult) out.knowledgeMult *= m.knowledgeMult;
+      if (m.craftYieldBonus) out.craftYieldBonus += m.craftYieldBonus;
+      if (m.moraleDelta) out.moraleDelta += m.moraleDelta;
+      if (m.maxMoraleBonus) out.maxMoraleBonus += m.maxMoraleBonus;
+      if (m.wonderCostMult) out.wonderCostMult *= m.wonderCostMult;
+      if (m.maxTaxDelta) out.maxTaxDelta += m.maxTaxDelta;
+    }
+    return out;
+  }
+
+  function getEventBuffTotals() {
+    const out = {
+      oreMult: 1.0,
+      stoneMult: 1.0,
+      armyMult: 1.0,
+      craftSpeedMult: 1.0,
+      foodMult: 1.0,
+      moraleDelta: 0,
+      popGrowthMult: 1.0,
+      knowledgeMult: 1.0,
+      tradeVolMult: 1.0,
+      buyDiscMult: 1.0,
+      globalBonus: 0,
+      taxBonus: 0
+    };
+    const buffs = Array.isArray(state.eventBuffs) ? state.eventBuffs : [];
+    for (const b of buffs) {
+      if (!b || (b.timer || 0) <= 0 || !b.mods) continue;
+      const m = b.mods;
+      if (m.oreMult) out.oreMult *= m.oreMult;
+      if (m.stoneMult) out.stoneMult *= m.stoneMult;
+      if (m.armyMult) out.armyMult *= m.armyMult;
+      if (m.craftSpeedMult) out.craftSpeedMult *= m.craftSpeedMult;
+      if (m.foodMult) out.foodMult *= m.foodMult;
+      if (m.moraleDelta) out.moraleDelta += m.moraleDelta;
+      if (m.popGrowthMult) out.popGrowthMult *= m.popGrowthMult;
+      if (m.knowledgeMult) out.knowledgeMult *= m.knowledgeMult;
+      if (m.tradeVolMult) out.tradeVolMult *= m.tradeVolMult;
+      if (m.buyDiscMult) out.buyDiscMult *= m.buyDiscMult;
+      if (m.globalBonus) out.globalBonus += m.globalBonus;
+      if (m.taxBonus) out.taxBonus += m.taxBonus;
+    }
+    return out;
+  }
+
   function getMaxTaxRate() {
     if (!state.techs.tax_law) return 0;
-    return state.gov === 'oligarchy' ? 55 : 40;
+    const doc = getDoctrineMods();
+    const base = state.gov === 'oligarchy' ? 55 : 40;
+    return Math.max(20, base + (doc.maxTaxDelta || 0));
   }
 
   function getTradeRouteCap() {
@@ -382,6 +466,8 @@
     if (state.techs.sailing_rig) cap += 1;
     if ((state.wonderStage || 0) >= 2) cap += 2;
     if (state.techs.celestial_navigation) cap += 2;
+    if (state.techs.maritime_charts) cap += 1;
+    cap += (getDoctrineMods().routeCapBonus || 0);
     return cap;
   }
 
@@ -395,10 +481,13 @@
 
   function getTradeDiscountMult() {
     const mods = getMods();
-    let mult = mods.tradeDiscountMult || 1.0;
+    const doc = getDoctrineMods();
+    const evb = getEventBuffTotals();
+    let mult = (mods.tradeDiscountMult || 1.0) * (doc.tradeDiscountMult || 1.0) * (evb.buyDiscMult || 1.0);
     if (state.gov === 'oligarchy') mult *= 0.82;
     if (state.techs.standard_weights) mult *= 0.90;
     if (state.techs.sailing_rig) mult *= 0.90;
+    if (state.techs.maritime_charts) mult *= 0.94;
     const spyGuilds = state.buildings.spy_guild || 0;
     if (spyGuilds > 0) mult *= Math.max(0.75, 1 - spyGuilds * 0.05);
     const alliedCount = DATA.NEIGHBORS.filter(n => state.neighbors[n.id]?.status === 'allied').length;
@@ -438,6 +527,7 @@
     const mkt = b.market_plaza || 0;
     const wharf = b.harbor_wharf || 0;
     const granary = b.silo_granary || 0;
+    const granMult = t.granary_accounting ? 1.15 : 1.0;
     const mine = b.copper_tin_mine || 0;
     const foundry = b.bronze_foundry || 0;
     const kiln = b.brick_kiln || 0;
@@ -446,11 +536,11 @@
     const furnace = b.high_furnace || 0;
 
     if (resId === 'food') {
-      cap += (granary * 340 + mkt * 90 + wharf * 130) * storeMult;
+      cap += (granary * 340 * granMult + mkt * 90 + wharf * 130) * storeMult;
     } else if (resId === 'lumber') {
-      cap += (granary * 130 + mkt * 90 + wharf * 130) * storeMult;
+      cap += (granary * 130 * granMult + mkt * 90 + wharf * 130) * storeMult;
     } else if (resId === 'stone') {
-      cap += (granary * 130 + kiln * 120 + mine * 130 + mkt * 90 + wharf * 130) * storeMult;
+      cap += (granary * 130 * granMult + kiln * 120 + mine * 130 + mkt * 90 + wharf * 130) * storeMult;
     } else if (resId === 'copper') {
       cap += (mine * 120 + foundry * 90 + furnace * 180 + mkt * 90 + wharf * 130) * storeMult;
     } else if (resId === 'tin') {
@@ -512,26 +602,30 @@
   }
   const getMaxQueue = getQueueCap;
 
+  function getSeasonProgress() {
+    const sp = Number(state.seasonProgress);
+    if (!Number.isFinite(sp)) return 0.15;
+    return ((sp % 4) + 4) % 4;
+  }
+
   function getSeason() {
-    const idx = Math.floor(((state.totalDays - 1) / DATA.DAYS_PER_SEASON)) % DATA.SEASONS.length;
+    const idx = Math.floor(getSeasonProgress()) % DATA.SEASONS.length;
     return DATA.SEASONS[idx];
   }
 
   function getDayInSeason() {
-    return ((state.totalDays - 1) % DATA.DAYS_PER_SEASON) + 1;
+    return Math.floor((getSeasonProgress() % 1) * DATA.DAYS_PER_SEASON) + 1;
   }
 
   function getWeather() {
     return DATA.WEATHERS[state.weatherId] || DATA.WEATHERS.sunny;
   }
 
-  function isNightTime() {
-    return (state.dayCycle || 0) >= 0.62;
-  }
-
   function computeMorale(starvingOverride) {
     const mods = getMods();
     const prof = getProfile();
+    const doc = getDoctrineMods();
+    const evb = getEventBuffTotals();
     const weather = getWeather();
     const b = state.buildings;
     const j = state.jobs;
@@ -558,12 +652,17 @@
       posTotal += 2;
       parts.push(`${prof.isAquatic ? '声波乐礼' : '城邦剧艺'} +2%`);
     }
+    if (t.gilded_frescoes) {
+      posTotal += 4;
+      parts.push(`${prof.isAquatic ? '荧光浮雕' : '彩绘壁画'} +4%`);
+    }
     if (t.gilded_bronze) {
       posTotal += 5;
       parts.push(`${prof.isAquatic ? '辉光礼器' : '鎏金礼器'} +5%`);
     }
+    const frescoMult = t.gilded_frescoes ? 1.25 : 1.0;
     if ((b.courtyard_villa || 0) > 0) {
-      const vb = b.courtyard_villa * 2;
+      const vb = Math.round(b.courtyard_villa * 2 * frescoMult);
       posTotal += vb;
       parts.push(`${getBldName('courtyard_villa')} +${vb}%`);
     }
@@ -575,7 +674,7 @@
 
     const demTheatreMult = state.gov === 'democracy' ? 1.30 : 1.0;
     if ((b.amphitheatre || 0) > 0) {
-      const ab = Math.round(b.amphitheatre * 4 * demTheatreMult);
+      const ab = Math.round(b.amphitheatre * 4 * demTheatreMult * frescoMult);
       posTotal += ab;
       parts.push(`${getBldName('amphitheatre')} +${ab}%`);
     }
@@ -592,6 +691,14 @@
     if (state.festivalTimer > 0) {
       posTotal += 10;
       parts.push(`${prof.isAquatic ? '深海和鸣庆典' : '城邦礼乐庆典'} +10%`);
+    }
+    if (doc.moraleDelta > 0) {
+      posTotal += doc.moraleDelta;
+      parts.push(`理念 +${doc.moraleDelta}%`);
+    }
+    if (evb.moraleDelta > 0) {
+      posTotal += evb.moraleDelta;
+      parts.push(`抉择 +${evb.moraleDelta}%`);
     }
 
     // 低税正面激励与上限加成（<20%）计入正面士气；高税惩罚（>20%）留到封顶之后强制扣减！
@@ -610,6 +717,7 @@
         highTaxPen = (tr - 20) * 1.0 + Math.max(0, tr - 35) * 0.5;
         if (state.gov === 'oligarchy') highTaxPen *= 0.5;
         if (t.written_code) highTaxPen *= 0.75;
+        highTaxPen *= (doc.highTaxPenMult || 1.0);
         taxMoraleDelta = -Math.round(highTaxPen);
       }
     }
@@ -630,6 +738,8 @@
       + (b.amphitheatre || 0) * 2
       + (b.sun_temple || 0) * 1
       + (ws >= 1 ? 4 : 0)
+      + (t.civic_festivals ? 2 : 0)
+      + (doc.maxMoraleBonus || 0)
       + (state.festivalTimer > 0 ? 8 : 0);
 
     const cappedPos = Math.min(maxMorale, posTotal);
@@ -657,6 +767,14 @@
     if (highTaxPen > 0) {
       negTotal += highTaxPen;
       parts.push(`重税(${tr}%) -${highTaxPen.toFixed(1)}%`);
+    }
+    if (doc.moraleDelta < 0) {
+      negTotal += Math.abs(doc.moraleDelta);
+      parts.push(`理念 ${doc.moraleDelta}%`);
+    }
+    if (evb.moraleDelta < 0) {
+      negTotal += Math.abs(evb.moraleDelta);
+      parts.push(`抉择 ${evb.moraleDelta}%`);
     }
     if (state.gov === 'autocracy') {
       negTotal += 4;
@@ -689,14 +807,17 @@
 
   function computeArmyPower() {
     const mods = getMods();
+    const doc = getDoctrineMods();
+    const evb = getEventBuffTotals();
     const soldiers = state.jobs.soldier || 0;
     const barracks = state.buildings.bronze_barracks || 0;
     const walls = state.buildings.city_wall || 0;
     let base = soldiers * 12 + barracks * 5 + walls * 4;
     if (state.mercBoostTimer > 0) base += 20;
-    let mult = (1 + barracks * 0.15 + walls * 0.22) * mods.armyPowerMult;
+    let mult = (1 + barracks * 0.15 + walls * 0.22) * mods.armyPowerMult * (doc.armyMult || 1.0) * (evb.armyMult || 1.0);
     if (state.techs.city_fortification) mult *= 1.15;
     if (state.techs.bronze_chariots) mult *= 1.35;
+    if (state.techs.siege_engineering) mult *= 1.18;
     if (state.techs.imperial_tribute) mult *= 1.20;
     if (state.gov === 'autocracy') mult *= 1.32;
     else if (state.gov === 'democracy') mult *= 0.90;
@@ -709,14 +830,16 @@
     const st = state.neighbors[nbId];
     if (!nb || !st) return 999;
     const intelFactor = Math.max(0.70, 1 - (st.intel || 0) * 0.10);
-    return Math.max(12, Math.round(nb.mil * intelFactor));
+    const siegeFactor = state.techs.siege_engineering ? 0.90 : 1.0;
+    return Math.max(12, Math.round(nb.mil * intelFactor * siegeFactor));
   }
 
   function getNeighborAllyCost(nbId) {
     const nb = DATA.NEIGHBOR_BY_ID[nbId];
     const st = state.neighbors[nbId];
     if (!nb || !st) return {};
-    const discount = Math.max(0.55, 1 - (st.intel || 0) * 0.10 - Math.max(0, (st.rel - 50) * 0.004));
+    const envoyFactor = state.techs.diplomatic_envoys ? 0.88 : 1.0;
+    const discount = Math.max(0.50, (1 - (st.intel || 0) * 0.10 - Math.max(0, (st.rel - 50) * 0.004)) * envoyFactor);
     const cost = {};
     for (const [k, v] of Object.entries(nb.allyCost)) {
       cost[k] = Math.max(1, Math.round(v * discount));
@@ -736,6 +859,7 @@
     const def = DATA.BUILDING_BY_ID[bldId];
     if (!def) return {};
     const mods = getMods();
+    const doc = getDoctrineMods();
     const lv = typeof level === 'number' ? level : (state.buildings[bldId] || 0);
     const mortarDelta = state.techs.lime_mortar ? -0.01 : 0;
     const prestigeCreep = getPrestige().getCreepDelta();
@@ -743,7 +867,7 @@
     const factor = Math.pow(scale, lv);
     const cost = {};
     for (const [k, v] of Object.entries(def.baseCost)) {
-      let val = v * factor * mods.buildCostMult;
+      let val = v * factor * mods.buildCostMult * (doc.buildCostMult || 1.0);
       if (k === 'stone') val *= mods.stoneBuildCostMult;
       if (def.fireRelated) val *= mods.fireSmeltCostMult;
       cost[k] = Math.max(1, Math.round(val));
@@ -795,7 +919,8 @@
     const stg = DATA.WONDER_STAGES[stageIdx];
     if (!stg) return {};
     const mods = getMods();
-    let discount = mods.buildCostMult;
+    const doc = getDoctrineMods();
+    let discount = mods.buildCostMult * (doc.wonderCostMult || 1.0);
     if (state.gov === 'theocracy') discount *= 0.88;
     if (state.techs.refractory_brick) discount *= 0.88;
     const cost = {};
@@ -861,12 +986,14 @@
 
   function getCraftYieldMult(craftId) {
     const mods = getMods();
+    const doc = getDoctrineMods();
     const t = state.techs;
     const ws = state.wonderStage || 0;
-    let bonus = Math.max(0, (mods.craftMult || 1) - 1);
+    let bonus = Math.max(0, (mods.craftMult || 1) - 1) + (doc.craftYieldBonus || 0);
     if (t.guild_apprentices) bonus += 0.10;
     if (craftId === 'bronze') {
       bonus += Math.max(0, (mods.bronzeCraftMult || 1) - 1);
+      if (t.alloy_hardening) bonus += 0.04;
       if (t.lost_wax_casting) bonus += 0.12;
       if (t.gilded_bronze) bonus += 0.10;
       if (ws >= 3) bonus += 0.10;
@@ -879,16 +1006,17 @@
       bonus += Math.max(0, (mods.linenCraftMult || 1) - 1);
       if (t.gilded_bronze) bonus += 0.12;
     }
-    // 首轮严格锁死在 1.0x–1.60x，杜绝无原料炼金；再乘声望工坊成品倍率
-    const baseYield = Math.max(1.0, Math.min(1.60, 1 + bonus));
+    // 首轮严格锁死在 1.0x–1.65x，杜绝无原料炼金；再乘声望工坊成品倍率
+    const baseYield = Math.max(1.0, Math.min(1.65, 1 + bonus));
     return baseYield * getPrestige().getCraftYieldMult();
   }
 
   function computeRates() {
     const mods = getMods();
+    const doc = getDoctrineMods();
+    const evb = getEventBuffTotals();
     const season = getSeason();
     const weather = getWeather();
-    const night = isNightTime();
     const b = state.buildings;
     const j = state.jobs;
     const t = state.techs;
@@ -896,10 +1024,14 @@
     const P = getPrestige();
     const morale = computeMorale();
 
-    // 1. 环境与单池加法城邦全局乘数（首轮峰值锁死在 1.25x–1.65x）
+    // 1. 连续四季与天气环境修正 + 单池加法城邦全局乘数
     let envMult = 1.0;
-    if (night) envMult *= mods.nightProdMult;
-    else if (weather.isSunny) envMult *= mods.sunnyDayProdMult;
+    if (season.winterCold || weather.isWet || weather.isCold) {
+      envMult *= (mods.winterStormProdMult || 1.0);
+    }
+    if (season.summerHeat || weather.isSunny) {
+      envMult *= (mods.sunnyDayProdMult || 1.0);
+    }
 
     let wDelta = (weather.prodMult || 1) - 1;
     if (weather.id === 'snow' && mods.snowImmune) wDelta = 0;
@@ -938,7 +1070,7 @@
       + (t.gilded_bronze ? 0.06 : 0);
     const wonderGlobalBonus = ws >= 4 ? 0.08 : 0;
 
-    const civicGlobalPool = 1 + marketGlobalBonus + templeGlobalBonus + diploGlobalBonus + techGlobalBonus + wonderGlobalBonus;
+    const civicGlobalPool = 1 + marketGlobalBonus + templeGlobalBonus + diploGlobalBonus + techGlobalBonus + wonderGlobalBonus + (evb.globalBonus || 0);
 
     const globalBase = civicGlobalPool
       * mods.allProdMult
@@ -962,18 +1094,19 @@
     const drain = { food: 0, lumber: 0, stone: 0, copper: 0, tin: 0, gold: 0, knowledge: 0 };
     const crafts = { bronze: 0, brick: 0, linen: 0 };
 
-    // 2. 农夫 & 灌溉庄园（大幅削减无工人固定产粮，靠农夫与庄园配合）
+    // 2. 农夫 & 灌溉庄园
     const farmerN = j.farmer || 0;
     const estateB = b.irrigated_estate || 0;
     const ploughMult = t.bronze_plough ? 1.25 : 1.0;
     const aqueMult = t.stone_aqueduct ? 1.25 : 1.0;
+    const dredgeFoodMult = t.river_dredging ? 1.10 : 1.0;
     const canalMult = state.canalBoostTimer > 0 ? 1.20 : 1.0;
     const estateBonus = 1 + estateB * 0.12;
     const fungiExtra = mods.fungiCompostBonus ? estateB * 0.25 : 0;
     prod.food += (farmerN * 1.25 * estateBonus + estateB * 0.20 + fungiExtra)
-      * ploughMult * aqueMult * canalMult * mods.farmMult * mods.foodMult * seasonFoodMult * globalBase;
+      * ploughMult * aqueMult * dredgeFoodMult * canalMult * (evb.foodMult || 1.0) * mods.farmMult * mods.foodMult * seasonFoodMult * globalBase;
 
-    // 3. 矿工附带食物与附庸城邦纳贡（先算粮食项以准确判定饥荒）
+    // 3. 矿工附带食物与附庸城邦纳贡
     const minerN = j.miner || 0;
     if (mods.stoneToFoodBonus && minerN > 0) {
       prod.food += minerN * 0.30 * mods.foodMult * globalBase;
@@ -992,7 +1125,7 @@
 
     // 4. 人口吃粮（0.90/人/秒）与余粮腐败 -> 判定 Evolve 级饥荒
     let consumePerPop = 0.90 * mods.foodConsumeMult;
-    if (weather.isSunny && !night) consumePerPop *= mods.sunnyFoodConsumeMult;
+    if (weather.isSunny) consumePerPop *= mods.sunnyFoodConsumeMult;
     if (weather.isDrought) consumePerPop *= mods.droughtFoodConsumeMult;
     const foodConsume = state.pop * consumePerPop;
 
@@ -1000,6 +1133,7 @@
     if ((b.silo_granary || 0) >= 1) {
       spoilRate *= 0.45 * Math.pow(0.82, Math.max(0, (b.silo_granary || 0) - 1));
     }
+    if (t.granary_accounting) spoilRate *= 0.80;
     if (state.granaryAirTimer > 0) spoilRate *= 0.50;
     const foodSpoil = state.resources.food > 40 ? (state.resources.food - 30) * spoilRate : 0;
     drain.food += foodConsume + foodSpoil;
@@ -1017,16 +1151,18 @@
     const mineB = b.copper_tin_mine || 0;
     const mineBonus = 1 + mineB * 0.12;
     const hemMult = t.hematite_study ? 1.25 : 1.0;
+    const oreTechMult = (t.alloy_hardening ? 1.10 : 1.0) * (t.proto_bloomery ? 1.10 : 1.0);
     const w1StoneMult = ws >= 1 ? 1.10 : 1.0;
 
-    prod.stone += minerN * 1.05 * mineBonus * hemMult * w1StoneMult * mods.stoneMult * globalBase;
+    prod.stone += minerN * 1.05 * mineBonus * hemMult * w1StoneMult * (evb.stoneMult || 1.0) * mods.stoneMult * globalBase;
     if (mods.sappyStoneRate > 0) {
       prod.stone += mods.sappyStoneRate * (1 + state.pop * 0.10) * globalBase;
     }
 
-    prod.copper += (minerN * 0.40 * mineBonus + mineB * 0.30) * hemMult * mods.oreMult * globalBase;
+    const totalOreMult = hemMult * oreTechMult * (doc.oreMult || 1.0) * (evb.oreMult || 1.0) * mods.oreMult;
+    prod.copper += (minerN * 0.40 * mineBonus + mineB * 0.30) * totalOreMult * globalBase;
     if (isBaseResUnlocked('tin')) {
-      prod.tin += (minerN * 0.27 * mineBonus + mineB * 0.20) * hemMult * mods.oreMult * globalBase;
+      prod.tin += (minerN * 0.27 * mineBonus + mineB * 0.20) * totalOreMult * globalBase;
     }
 
     // 7. 书吏学者 & 典籍知识
@@ -1036,12 +1172,14 @@
       const archMult = t.hieroglyph_archive ? 1.15 : 1.0;
       const grandMult = t.grand_library ? 1.18 : 1.0;
       const astroMult = t.calendar_astronomy ? 1.20 : 1.0;
+      const chartKnowMult = t.maritime_charts ? 1.08 : 1.0;
       const w3KnowMult = ws >= 3 ? 1.12 : 1.0;
       const govKnowMult = state.gov === 'democracy' ? 1.10 : (state.gov === 'oligarchy' ? 0.92 : 1.0);
       const scribeGovMult = state.gov === 'theocracy' ? 0.85 : 1.0;
 
       prod.knowledge += (0.10 + scribeN * 0.46 * libBonus * scribeGovMult)
-        * archMult * grandMult * astroMult * w3KnowMult * govKnowMult * mods.knowledgeMult * globalBase;
+        * archMult * grandMult * astroMult * chartKnowMult * w3KnowMult * govKnowMult
+        * (doc.knowledgeMult || 1.0) * (evb.knowledgeMult || 1.0) * mods.knowledgeMult * globalBase;
     }
 
     // 8. 税收、司库税官与金币国库（饥荒时司库税率加成完全失效）
@@ -1052,10 +1190,14 @@
       const bankB = b.treasury_bank || 0;
       const taxBonus = (1 + bankB * 0.04
         + (t.standard_weights ? 0.12 : 0)
+        + (t.standard_coinage ? 0.08 : 0)
         + (ws >= 2 ? 0.10 : 0)
-        + (t.imperial_tribute ? 0.10 : 0))
+        + (t.imperial_tribute ? 0.10 : 0)
+        + (doc.taxBonus || 0)
+        + (evb.taxBonus || 0))
         * mods.goldMult;
-      const baseCommerce = (0.15 + effectiveBankers * 0.28) * taxBonus * globalBase;
+      const bankerBase = t.standard_coinage ? 0.35 : 0.28;
+      const baseCommerce = (0.15 + effectiveBankers * bankerBase) * taxBonus * globalBase;
       if (t.tax_law && state.taxRate > 0) {
         const workingPop = Math.max(0, state.pop);
         taxIncome = workingPop * 0.34 * (1 + 0.08 * effectiveBankers) * (state.taxRate / 20) * taxBonus * globalBase;
@@ -1074,7 +1216,9 @@
     // 9. 被动城邦商路结算（出口富余赚金币 / 进口紧缺矿料）
     let tradeNetGold = 0;
     const routeVolMult = (t.sailing_rig ? 1.25 : 1.0)
+      * (t.river_dredging ? 1.12 : 1.0)
       * (t.celestial_navigation ? 1.20 : 1.0)
+      * (evb.tradeVolMult || 1.0)
       * mods.tradeVolumeMult;
     if (getTradeRouteCap() > 0 && isBaseResUnlocked('gold')) {
       for (const resId of ['food', 'lumber', 'stone', 'copper', 'tin']) {
@@ -1110,11 +1254,12 @@
     }
 
     // 10. 铸铜师自动熔铸青铜锭（严格原料守恒：所有提速等比例增加铜/锡/木消耗）
-    const craftSpeedPrestige = P.getCraftSpeedMult();
+    const craftSpeedPrestige = P.getCraftSpeedMult() * (evb.craftSpeedMult || 1.0);
+    const furnaceSpeedPer = t.proto_bloomery ? 0.35 : 0.20;
     const smelterN = j.smelter || 0;
     if (smelterN > 0 && isCraftUnlocked('bronze') && !starving) {
       const cr = DATA.CRAFT_RES_BY_ID.bronze;
-      const foundrySpd = (1 + (b.bronze_foundry || 0) * 0.12 + (b.high_furnace || 0) * 0.20)
+      const foundrySpd = (1 + (b.bronze_foundry || 0) * 0.12 + (b.high_furnace || 0) * furnaceSpeedPer)
         * (t.lost_wax_casting ? 1.15 : 1.0)
         * (t.twin_bellows ? 1.20 : 1.0)
         * (state.foundryBoostTimer > 0 ? 1.25 : 1.0);
@@ -1138,7 +1283,7 @@
       }
     }
 
-    // 11. 砖纺工匠自动生产烧制砖石 & 精纺织物（严格原料守恒）
+    // 11. 砖纺工匠自动生产砖石 & 织物（严格原料守恒）
     const artisanN = j.artisan || 0;
     const artisanCrafts = ['brick', 'linen'].filter(id => isCraftUnlocked(id));
     if (artisanN > 0 && artisanCrafts.length > 0 && !starving) {
@@ -1150,7 +1295,7 @@
       for (const cid of targets) {
         const cr = DATA.CRAFT_RES_BY_ID[cid];
         const bldSpd = (cid === 'brick'
-          ? (1 + (b.brick_kiln || 0) * 0.12 + (b.high_furnace || 0) * 0.20)
+          ? (1 + (b.brick_kiln || 0) * 0.12 + (b.high_furnace || 0) * furnaceSpeedPer)
           : (1 + (b.textile_hall || 0) * 0.12)) * artisanHaste;
         const yieldMult = getCraftYieldMult(cid);
         const recipeRate = artisanN * share * 0.0245 * bldSpd * globalBase * craftSpeedPrestige;
@@ -1194,7 +1339,8 @@
       foodSpoil,
       envMult,
       civicGlobalPool,
-      globalBase
+      globalBase,
+      routeVolMult
     };
   }
 
@@ -1350,7 +1496,7 @@
     } else if (techId === 'city_charter') {
       addLog(`🏛 已颁布「${tv.name}」！前往「政商外交」确立四大城邦政体并消除松散治理减产。`, 'milestone');
     } else if (techId === 'trade_routes') {
-      addLog(`⛵ 「${tv.name}」贯通！建造「${getBldName('harbor_wharf')}」即可在「政商外交」配置被动进出口商路。`, 'milestone');
+      addLog(`${prof.isAquatic ? '🌊' : '⛵'} 「${tv.name}」贯通！建造「${getBldName('harbor_wharf')}」即可在「政商外交」配置被动进出口商路。`, 'milestone');
     } else if (techId === 'bronze_levy') {
       addLog(`🛡 「${tv.name}」编成！周边三大${prof.isAquatic ? '礁邦' : '城邦'}已在「政商外交」现身，可通商结盟或兴兵征伐！`, 'milestone');
     } else if (techId === 'ziggurat_blueprint') {
@@ -1388,7 +1534,7 @@
     if (bldId === 'market_plaza' && before === 0) {
       addLog(`⚖ 首座「${bName}」开业！可在「政商外交」进行 4:1 集市买卖调剂余缺。`, 'milestone');
     } else if (bldId === 'harbor_wharf' && before === 0) {
-      addLog(`⛵ 首座「${bName}」落成！解锁商路后每座可开启 +2 条被动进出口航线。`, 'milestone');
+      addLog(`${prof.isAquatic ? '🌊' : '⛵'} 首座「${bName}」落成！解锁商路后每座可开启 +2 条被动进出口航线。`, 'milestone');
     } else if (bldId === 'high_furnace' && before === 0) {
       const ws = state.wonderStage || 0;
       const finaleName = getTechView(DATA.TECH_BY_ID.dawn_of_iron).name;
@@ -1627,12 +1773,13 @@
     addResource('gold', -goldCost);
     st.intel = Math.min(3, (st.intel || 0) + 1);
     st.rel = Math.min(100, (st.rel || 40) + 10);
-    st.cooldown = 18;
+    st.cooldown = Math.round(18 * (state.techs.diplomatic_envoys ? 0.80 : 1.0));
     const knBonus = Math.round(18 * (1 + (state.buildings.spy_guild || 1) * 0.25));
     if (isBaseResUnlocked('knowledge')) addResource('knowledge', knBonus);
     const nv = getNeighborView(nbId);
+    const prof = getProfile();
     AudioFX.tap(640, 0.06, 'triangle', 0.036);
-    addLog(`🕵 密探潜入「${nv.name}」得手！情报升至 Lv.${st.intel}（围城门槛 -${st.intel * 10}%、结盟省费），获 ${knBonus} ${getResName('knowledge')}。`, 'milestone');
+    addLog(`🕵 ${prof.isAquatic ? '探子' : '密探'}潜入「${nv.name}」得手！情报升至 Lv.${st.intel}（围攻门槛 -${st.intel * 10}%、结盟省费），获 ${knBonus} ${getResName('knowledge')}。`, 'milestone');
     SCENE.spawnInteractiveHint('harbor', `刺探${nv.name} Lv.${st.intel}!`, '#99f6e4');
     renderCivicPanel(true);
     refreshFastUI();
@@ -1656,8 +1803,9 @@
     st.status = 'allied';
     st.rel = 100;
     const nv = getNeighborView(nbId);
+    const prof = getProfile();
     AudioFX.chord();
-    addLog(`🤝 与「${nv.name}」缔结永久商盟！全局产出 +3%（城邦同盟额外协同）且集市/商路采购再享 -6% 优惠！`, 'milestone');
+    addLog(`🤝 与「${nv.name}」缔结永久商盟！全局产出 +3%（${prof.isAquatic ? '礁邦同盟' : '城邦同盟'}额外协同）且采购再享 -6% 优惠！`, 'milestone');
     showToast(`🤝 与「${nv.name}」正式结盟！`);
     SCENE.spawnInteractiveHint('harbor', `结盟 ${nv.name}!`, '#bbf7d0');
     saveGame();
@@ -1695,7 +1843,7 @@
       got.push(`${getResName(k)} +${amt}`);
     }
     st.rel = Math.max(0, st.rel - 12);
-    st.cooldown = 60;
+    st.cooldown = Math.round(60 * (state.techs.diplomatic_envoys ? 0.80 : 1.0));
     if (state.gov !== 'autocracy') state.warWearyTimer = 30;
 
     const nv = getNeighborView(nbId);
@@ -1713,13 +1861,13 @@
     const st = state.neighbors[nbId];
     if (!nb || !st || st.status === 'tributary') return false;
     if ((state.jobs.soldier || 0) < 1 && state.mercBoostTimer <= 0) {
-      showToast(`需先派驻${getJobName('soldier')}才能发起围城`);
+      showToast(`需先派驻${getJobName('soldier')}才能发起围攻`);
       return false;
     }
     const myPower = computeArmyPower();
     const reqPower = getNeighborEffectiveMil(nbId);
     if (myPower < reqPower) {
-      showToast(`军力不足！围城收服「${getNeighborView(nbId).name}」需 ${reqPower} 军力（现 ${myPower}，可派密探削弱敌防或增兵）`);
+      showToast(`军力不足！收服「${getNeighborView(nbId).name}」需 ${reqPower} 军力（现 ${myPower}，可派探子削弱敌防或增兵）`);
       return false;
     }
     st.status = 'tributary';
@@ -1729,7 +1877,7 @@
     const nv = getNeighborView(nbId);
     const tribDesc = Object.entries(nb.tribute).map(([k, v]) => `${getResName(k)} +${v}/s`).join('、');
     AudioFX.chord();
-    addLog(`👑 围城收服「${nv.name}」为纳贡附庸！永久按秒进贡（${tribDesc}）并授予全局产出 +4%！`, 'milestone');
+    addLog(`👑 收服「${nv.name}」为纳贡附庸！永久按秒进贡（${tribDesc}）并授予全局产出 +4%！`, 'milestone');
     showToast(`👑 「${nv.name}」已俯首纳贡！`);
     SCENE.spawnInteractiveHint('frontier', `${nv.name} 纳贡归附!`, '#fde047');
     saveGame();
@@ -1765,6 +1913,14 @@
     return true;
   }
 
+  function getFestivalCost() {
+    const base = isBaseResUnlocked('gold') ? { food: 180, gold: 160 } : { food: 180, lumber: 90 };
+    const mult = state.techs.civic_festivals ? 0.80 : 1.0;
+    const out = {};
+    for (const [k, v] of Object.entries(base)) out[k] = Math.max(1, Math.round(v * mult));
+    return out;
+  }
+
   function triggerFestival() {
     const prof = getProfile();
     const festName = prof.isAquatic ? '深海和鸣庆典' : '城邦礼乐庆典';
@@ -1772,19 +1928,261 @@
       showToast(`${festName}冷却中，还需 ${Math.ceil(state.festivalCooldown)} 秒`);
       return false;
     }
-    const cost = isBaseResUnlocked('gold') ? { food: 180, gold: 160 } : { food: 180, lumber: 90 };
+    const cost = getFestivalCost();
     if (!canAfford(cost)) {
       showToast(`举办${festName}资源不足`);
       return false;
     }
     spendCost(cost);
-    state.festivalTimer = 40;
+    const dur = state.techs.civic_festivals ? 55 : 40;
+    state.festivalTimer = dur;
     state.festivalCooldown = 120;
     AudioFX.chord();
-    addLog(`🎉 全邦举行为期 40 秒的「${festName}」！士气 +10%、士气上限 +8%。`, 'milestone');
+    addLog(`🎉 全邦举行为期 ${dur} 秒的「${festName}」！士气 +10%、士气上限 +8%。`, 'milestone');
     SCENE.spawnInteractiveHint('acropolis', `${festName} 士气+10%!`, '#fde047');
     refreshFastUI();
     return true;
+  }
+
+  // ----- 6B. 2 组互斥城邦理念分岔（Doctrine Forks） -----
+  function pickDoctrine(forkId, choiceId) {
+    const fork = DATA.DOCTRINE_BY_ID && DATA.DOCTRINE_BY_ID[forkId];
+    if (!fork) return false;
+    if (fork.unlockTech && !state.techs[fork.unlockTech]) {
+      showToast(`请先研究「${getTechView(DATA.TECH_BY_ID[fork.unlockTech]).name}」`);
+      return false;
+    }
+    if (!state.doctrines || typeof state.doctrines !== 'object') {
+      state.doctrines = { fork_expansion: null, fork_order: null };
+    }
+    if (state.doctrines[forkId]) {
+      showToast('该项理念路线已永久定型');
+      return false;
+    }
+    const ch = (fork.choices || []).find(c => c.id === choiceId);
+    if (!ch) return false;
+
+    state.doctrines[forkId] = choiceId;
+    if (state.taxRate > getMaxTaxRate()) state.taxRate = getMaxTaxRate();
+    const prof = getProfile();
+    const cv = DATA.getDoctrineChoiceDisplay(ch, prof);
+    AudioFX.chord();
+    addLog(`📜 确立永久路线「${cv.name}」：${cv.shortStat}（代价：${cv.flawShort}）`, 'milestone');
+    showToast(`📜 已确立「${cv.name}」`);
+    SCENE.spawnInteractiveHint('acropolis', `确立路线：${cv.name}`, '#fde047');
+    saveGame();
+    renderAllPanels(true);
+    return true;
+  }
+
+  // ----- 6C. 14 项互动抉择事件（Dilemma Events） -----
+  function getEligibleDilemmaEvents() {
+    const all = DATA.DILEMMA_EVENTS || [];
+    const unlocked = all.filter(ev => !ev.minTech || !!state.techs[ev.minTech]);
+    const recent = new Set((state.eventHistory || []).slice(-5));
+    const fresh = unlocked.filter(ev => !recent.has(ev.id));
+    return fresh.length ? fresh : unlocked;
+  }
+
+  function getEffectiveEventCost(choice) {
+    const out = {};
+    if (!choice || !choice.cost) return out;
+    for (const [k, v] of Object.entries(choice.cost)) {
+      if (DATA.BASE_RES_BY_ID[k] && !isBaseResUnlocked(k)) continue;
+      if (DATA.CRAFT_RES_BY_ID[k] && !isCraftUnlocked(k)) continue;
+      out[k] = v;
+    }
+    return out;
+  }
+
+  function triggerDilemmaEvent(forcedId) {
+    const all = DATA.DILEMMA_EVENTS || [];
+    if (!all.length) return null;
+    let ev = null;
+    if (forcedId && DATA.DILEMMA_BY_ID && DATA.DILEMMA_BY_ID[forcedId]) {
+      ev = DATA.DILEMMA_BY_ID[forcedId];
+    } else {
+      const pool = getEligibleDilemmaEvents();
+      if (!pool.length) return null;
+      ev = pool[Math.floor(Math.random() * pool.length)];
+    }
+    state.activeEvent = { id: ev.id, remaining: 90, maxTime: 90 };
+    if (!Array.isArray(state.eventHistory)) state.eventHistory = [];
+    state.eventHistory.push(ev.id);
+    if (state.eventHistory.length > 10) state.eventHistory.shift();
+    state.eventCooldown = 105 + Math.round(Math.random() * 30);
+
+    const view = DATA.getDilemmaEventDisplay(ev, getProfile());
+    AudioFX.tap(587, 0.08, 'triangle', 0.036);
+    addLog(`📜 时代抉择：「${view.title}」— 点击画面顶栏金色胶囊做出决策！`, 'milestone');
+    renderEventPill();
+    return state.activeEvent;
+  }
+
+  function closeEventModal() {
+    const modal = document.getElementById('eventModal');
+    if (!modal) return;
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+  }
+
+  function openEventModal() {
+    if (!state.activeEvent) return false;
+    const ev = DATA.DILEMMA_BY_ID && DATA.DILEMMA_BY_ID[state.activeEvent.id];
+    if (!ev) {
+      state.activeEvent = null;
+      renderEventPill();
+      return false;
+    }
+    const modal = document.getElementById('eventModal');
+    if (!modal) return false;
+    const prof = getProfile();
+    const view = DATA.getDilemmaEventDisplay(ev, prof);
+
+    const tagEl = document.getElementById('eventModalTag');
+    const titleEl = document.getElementById('eventModalTitle');
+    const timerEl = document.getElementById('eventModalTimer');
+    const descEl = document.getElementById('eventModalDesc');
+    const choicesBox = document.getElementById('eventModalChoices');
+    if (tagEl) tagEl.textContent = view.tag;
+    if (titleEl) titleEl.textContent = view.title;
+    if (timerEl) timerEl.textContent = `${Math.ceil(state.activeEvent.remaining)}s`;
+    if (descEl) descEl.textContent = view.desc;
+
+    if (choicesBox) {
+      choicesBox.innerHTML = '';
+      for (const ch of view.choices) {
+        const effCost = getEffectiveEventCost(ch);
+        const ok = canAfford(effCost);
+        const costKeys = Object.keys(effCost);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'sf-event-option';
+        btn.disabled = !ok;
+        btn.dataset.choiceId = ch.id;
+        btn.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-sm font-bold text-stone-900">${ch.label}</span>
+            ${costKeys.length ? `<span class="text-xs mono shrink-0">${formatCostInline(effCost)}</span>` : '<span class="text-xs px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-900 font-semibold shrink-0">零花费</span>'}
+          </div>
+          <div class="text-xs text-stone-600 mt-1">${ch.hint}</div>
+        `;
+        btn.addEventListener('click', () => resolveDilemmaChoice(ch.id));
+        choicesBox.appendChild(btn);
+      }
+    }
+
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+    AudioFX.tap(520, 0.05, 'triangle', 0.03);
+    return true;
+  }
+
+  function resolveDilemmaChoice(choiceId) {
+    if (!state.activeEvent) return false;
+    const ev = DATA.DILEMMA_BY_ID && DATA.DILEMMA_BY_ID[state.activeEvent.id];
+    if (!ev) return false;
+    const prof = getProfile();
+    const view = DATA.getDilemmaEventDisplay(ev, prof);
+    const ch = view.choices.find(c => c.id === choiceId);
+    if (!ch) return false;
+
+    const effCost = getEffectiveEventCost(ch);
+    if (!canAfford(effCost)) {
+      showToast('所需资源不足');
+      return false;
+    }
+    spendCost(effCost);
+
+    // 发放奖励（若某种进阶资源尚未解锁，自动折算为当前可用资源，确保每次抉择都有实在回报）
+    if (ch.reward) {
+      for (const [rk, rv] of Object.entries(ch.reward)) {
+        if (DATA.BASE_RES_BY_ID[rk]) {
+          if (isBaseResUnlocked(rk)) addResource(rk, rv);
+          else addResource(rk === 'tin' ? 'copper' : 'stone', Math.max(5, Math.round(rv * 0.7)));
+        } else if (DATA.CRAFT_RES_BY_ID[rk]) {
+          if (isCraftUnlocked(rk)) addResource(rk, rv);
+          else addResource('stone', Math.max(10, Math.round(rv * 4)));
+        }
+      }
+    }
+
+    // 施加时限状态 Buff
+    if (ch.buff && ch.buff.id) {
+      if (!Array.isArray(state.eventBuffs)) state.eventBuffs = [];
+      state.eventBuffs = state.eventBuffs.filter(b => b.id !== ch.buff.id);
+      state.eventBuffs.push({
+        id: ch.buff.id,
+        label: ch.buff.label,
+        timer: ch.buff.duration || 60,
+        mods: { ...(ch.buff.mods || {}) }
+      });
+    }
+
+    // 邻邦关系与情报变化
+    if (ch.relDelta) {
+      for (const nb of DATA.NEIGHBORS) {
+        const st = state.neighbors[nb.id];
+        if (st) st.rel = Math.max(0, Math.min(100, (st.rel || 40) + ch.relDelta));
+      }
+    }
+    if (ch.intelAll) {
+      for (const nb of DATA.NEIGHBORS) {
+        const st = state.neighbors[nb.id];
+        if (st) st.intel = Math.min(3, (st.intel || 0) + ch.intelAll);
+      }
+    }
+
+    state.activeEvent = null;
+    closeEventModal();
+    AudioFX.chord();
+    addLog(`📜 【${view.title}】${ch.log}`, 'milestone');
+    showToast(`✓ 已决断：${ch.label}`);
+    SCENE.spawnInteractiveHint('acropolis', view.title, '#fde047');
+    saveGame();
+    renderEventPill();
+    renderAllPanels(true);
+    return true;
+  }
+
+  function renderEventPill() {
+    const btn = document.getElementById('btnDilemmaEvent');
+    const titleEl = document.getElementById('dilemmaPillTitle');
+    const timerEl = document.getElementById('dilemmaPillTimer');
+    const modalTimerEl = document.getElementById('eventModalTimer');
+    if (!btn) return;
+    if (!state.activeEvent || !DATA.DILEMMA_BY_ID[state.activeEvent.id]) {
+      btn.classList.add('hidden');
+      return;
+    }
+    const ev = DATA.DILEMMA_BY_ID[state.activeEvent.id];
+    const view = DATA.getDilemmaEventDisplay(ev, getProfile());
+    const sec = Math.max(0, Math.ceil(state.activeEvent.remaining));
+    btn.classList.remove('hidden');
+    if (titleEl) titleEl.textContent = view.title;
+    if (timerEl) timerEl.textContent = `${sec}s`;
+    if (modalTimerEl) modalTimerEl.textContent = `${sec}s`;
+  }
+
+  function renderEventBuffsStrip() {
+    const strip = document.getElementById('eventBuffsStrip');
+    if (!strip) return;
+    const list = (state.eventBuffs || []).filter(b => b && b.timer > 0.2);
+    strip.classList.toggle('hidden', list.length === 0);
+    if (!list.length) {
+      sig.eventBuffs = '';
+      return;
+    }
+    const s = list.map(b => `${b.id}:${Math.ceil(b.timer)}`).join(',');
+    if (s === sig.eventBuffs) return;
+    sig.eventBuffs = s;
+    strip.innerHTML = list.map(b => {
+      const neg = b.mods && ((b.mods.moraleDelta && b.mods.moraleDelta < 0) || (b.mods.foodMult && b.mods.foodMult < 1) || (b.mods.tradeVolMult && b.mods.tradeVolMult < 1));
+      const cls = neg
+        ? 'bg-rose-50 text-rose-800 border-rose-300'
+        : 'bg-emerald-50 text-emerald-900 border-emerald-300';
+      return `<span class="text-xs mono px-1.5 py-0.5 rounded border font-semibold ${cls}">${b.label} ${Math.ceil(b.timer)}s</span>`;
+    }).join('');
   }
 
   // =========================================================================
@@ -2211,6 +2609,7 @@
       wonderName: prof.wonderName,
       gov: state.gov,
       govName: getGovView(state.gov).name,
+      doctrines: { ...(state.doctrines || {}) },
       alliedCount,
       tributaryCount,
       tradeRoutesActive: getUsedTradeRoutes(),
@@ -2267,9 +2666,17 @@
     `;
 
     const imprints = (res.imprints || []).map(id => SHARED.getEarlyImprintById(id)?.name || id);
+    const docNames = (DATA.DOCTRINES || [])
+      .map(f => {
+        const cid = res.doctrines && res.doctrines[f.id];
+        const ch = cid && DATA.DOCTRINE_CHOICE_BY_ID[cid];
+        return ch ? DATA.getDoctrineChoiceDisplay(ch, prof).name : '';
+      })
+      .filter(Boolean);
     document.getElementById('ceremonyLegacy').innerHTML = `
-      <div class="font-bold text-emerald-950">传承至铁器时代的城邦档案</div>
+      <div class="font-bold text-emerald-950">传承至铁器时代的${prof.isAquatic ? '礁邦' : '城邦'}档案</div>
       <div class="text-stone-700">物种与政体：<strong>${res.speciesName}</strong>（${res.genusName} · ${res.habitatName} · ${res.govName}）</div>
+      ${docNames.length ? `<div class="text-stone-700">城邦理念：<strong>${docNames.join(' · ')}</strong></div>` : ''}
       <div class="text-stone-700">奇观与外交：<strong>${prof.wonderName} ${res.wonderStage}/4</strong> · 盟邦 ${res.alliedCount} / 附庸 ${res.tributaryCount}</div>
       <div class="text-stone-700">史前印记：${imprints.length ? imprints.join('、') : '无额外印记'}</div>
     `;
@@ -2303,8 +2710,8 @@
     const simDt = dt * speedMult;
     const mods = getMods();
 
-    // 1. 昼夜、历法与天气
-    state.dayCycle = (state.dayCycle + simDt / DATA.DAY_CYCLE_SECONDS) % 1.0;
+    // 1. 连续四季（90秒/季）、历法与天气
+    state.seasonProgress = (getSeasonProgress() + simDt / DATA.SECONDS_PER_SEASON) % 4.0;
     state.dayTimer += simDt;
     while (state.dayTimer >= DATA.SECONDS_PER_DAY) {
       state.dayTimer -= DATA.SECONDS_PER_DAY;
@@ -2316,7 +2723,7 @@
       rollNextWeather();
     }
 
-    // 2. 临时 Buff 与冷却递减
+    // 2. 临时 Buff、抉择状态与冷却递减
     if (state.govCooldown > 0) state.govCooldown = Math.max(0, state.govCooldown - simDt);
     if (state.festivalTimer > 0) state.festivalTimer = Math.max(0, state.festivalTimer - simDt);
     if (state.festivalCooldown > 0) state.festivalCooldown = Math.max(0, state.festivalCooldown - simDt);
@@ -2327,6 +2734,32 @@
     if (state.drillBoostTimer > 0) state.drillBoostTimer = Math.max(0, state.drillBoostTimer - simDt);
     if (state.mercBoostTimer > 0) state.mercBoostTimer = Math.max(0, state.mercBoostTimer - simDt);
     if (state.warWearyTimer > 0) state.warWearyTimer = Math.max(0, state.warWearyTimer - simDt);
+
+    if (Array.isArray(state.eventBuffs) && state.eventBuffs.length) {
+      for (const b of state.eventBuffs) {
+        if (b && typeof b.timer === 'number') b.timer -= simDt;
+      }
+      state.eventBuffs = state.eventBuffs.filter(b => b && b.timer > 0.05);
+    }
+
+    if (state.activeEvent) {
+      state.activeEvent.remaining = (Number(state.activeEvent.remaining) || 0) - simDt;
+      if (state.activeEvent.remaining <= 0) {
+        const expired = DATA.DILEMMA_BY_ID && DATA.DILEMMA_BY_ID[state.activeEvent.id];
+        state.activeEvent = null;
+        closeEventModal();
+        renderEventPill();
+        if (expired) {
+          const evView = DATA.getDilemmaEventDisplay(expired, getProfile());
+          addLog(`⏳ 抉择事件「${evView.title}」因逾时未决自行散去。`, 'info');
+        }
+      }
+    } else if (state.totalDays >= 5) {
+      state.eventCooldown = (Number(state.eventCooldown) || 0) - simDt;
+      if (state.eventCooldown <= 0) {
+        triggerDilemmaEvent();
+      }
+    }
 
     if (state.hotspotCooldowns && typeof state.hotspotCooldowns === 'object') {
       for (const k of Object.keys(state.hotspotCooldowns)) {
@@ -2356,8 +2789,9 @@
 
     // 4. 人口自然增长（16s/人，每次新生耗 10 口粮）
     const popCap = getPopCap();
+    const evb = getEventBuffTotals();
     if (state.pop < popCap && (state.resources.food || 0) >= 12 && !rates.starving) {
-      const interval = 16.0 / mods.popGrowthMult;
+      const interval = 16.0 / (mods.popGrowthMult * (evb.popGrowthMult || 1.0));
       state.popProgress += simDt / interval;
       if (state.popProgress >= 1) {
         state.popProgress = 0;
@@ -2365,7 +2799,8 @@
         state.pop += 1;
         state.peakPop = Math.max(state.peakPop || 0, state.pop);
         syncPopIntegrity();
-        addLog(`🌱 新子民迁入（现 ${state.pop}/${popCap} 人，耗 10 ${getResName('food')}），自动编入「${getJobName(state.defaultJob)}」。`, 'info');
+        const prof = getProfile();
+        addLog(`🌱 新${prof.isAquatic ? '族人' : '子民'}迁入（现 ${state.pop}/${popCap} 人，耗 10 ${getResName('food')}），自动编入「${getJobName(state.defaultJob)}」。`, 'info');
       }
     } else if (state.pop >= popCap) {
       state.popProgress = 0;
@@ -2384,7 +2819,7 @@
         state.raid.remaining = 14;
         state.raid.maxTime = 14;
         AudioFX.alert();
-        addLog(`⚔ ${state.raid.name}已抵近城外！点击上方「集结迎敌」或由驻防军团击退！`, 'crisis');
+        addLog(`⚔ ${state.raid.name}已抵近外围！点击上方「集结迎敌」或由驻防军团击退！`, 'crisis');
       }
     } else if (state.raid.phase === 'active') {
       state.raid.remaining -= simDt;
@@ -2445,6 +2880,20 @@
     if (!state.raid || typeof state.raid !== 'object') state.raid = base.raid;
     if (!state.hotspotCooldowns || typeof state.hotspotCooldowns !== 'object') state.hotspotCooldowns = {};
     if (!Number.isFinite(Number(state.artisanBoostTimer))) state.artisanBoostTimer = 0;
+    if (!Number.isFinite(Number(raw.seasonProgress))) {
+      const td = Math.max(1, Number(state.totalDays) || 1);
+      state.seasonProgress = (((td - 1) / DATA.DAYS_PER_SEASON) % 4 + 4) % 4;
+    } else {
+      state.seasonProgress = ((Number(raw.seasonProgress) % 4) + 4) % 4;
+    }
+    state.doctrines = Object.assign({ fork_expansion: null, fork_order: null }, raw.doctrines || {});
+    if (!Array.isArray(state.eventHistory)) state.eventHistory = [];
+    if (!Array.isArray(state.eventBuffs)) state.eventBuffs = [];
+    if (!Number.isFinite(Number(state.eventCooldown))) state.eventCooldown = 95;
+    if (state.activeEvent && (!DATA.DILEMMA_BY_ID || !DATA.DILEMMA_BY_ID[state.activeEvent.id])) {
+      state.activeEvent = null;
+    }
+    delete state.dayCycle;
     state.lastStarving = false;
     cachedOriginSig = '';
     syncPopIntegrity();
@@ -2535,9 +2984,10 @@
 
   function getNextGoalHint() {
     const prof = getProfile();
-    if (state.era2Completed) return '青铜时代已圆满达成！可前往铁器时代或继续扩展城邦。';
+    const realm = prof.isAquatic ? '礁邦' : '城邦';
+    if (state.era2Completed) return `青铜时代已圆满达成！可前往铁器时代或继续扩展${realm}。`;
     if (state.techs.city_charter && state.gov === 'anarchy') {
-      return '下一步：前往「政商外交」确立城邦政体，消除松散治理减产';
+      return `下一步：前往「政商外交」确立${realm}政体，消除松散治理减产`;
     }
     const finale = DATA.TECH_BY_ID.dawn_of_iron;
     if (finale && areTechPrereqsMet(finale) && !state.techs.dawn_of_iron) {
@@ -2557,37 +3007,77 @@
       const tv = getTechView(nextTech);
       return `下一步：研究「${tv.name}」— ${tv.effectTag}`;
     }
-    return '壮大城邦人口、调节税率与商路，筹备四阶奇观与高温炉';
+    return `壮大${realm}人口、调节税率与商路，筹备四阶奇观与「${getBldName('high_furnace')}」`;
   }
 
-  function setHoverBox(info) {
+  let hoveredEl = null;
+  let tipSuppressedByEsc = false;
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') tipSuppressedByEsc = true;
+  });
+
+  function setHoverBox(info, opts) {
     const titleEl = document.getElementById('hoverTitle');
     const tagEl = document.getElementById('hoverTag');
     const descEl = document.getElementById('hoverDesc');
     const metaEl = document.getElementById('hoverMeta');
-    if (!titleEl) return;
+    const tip = window.STARFIRE_TOOLTIP;
+
     if (!info) {
-      titleEl.textContent = getProfile().isAquatic ? '礁邦指南' : '城邦指南';
-      tagEl.textContent = getSettlementTier();
-      descEl.textContent = getNextGoalHint();
-      metaEl.textContent = '指向任意科技、建筑、政体、商路或邻邦可查看详细数据与耗时';
+      if (titleEl) {
+        titleEl.textContent = getProfile().isAquatic ? '礁邦指南' : '城邦指南';
+        tagEl.textContent = getSettlementTier();
+        descEl.textContent = getNextGoalHint();
+        metaEl.textContent = '悬停任意建筑、科技、岗位、政体、理念、商路或邻邦查看详情';
+      }
+      if (tip) tip.hide();
       return;
     }
-    titleEl.textContent = info.title || '说明';
-    tagEl.textContent = info.tag || '详情';
-    descEl.textContent = info.desc || '';
-    metaEl.textContent = info.meta || '';
+
+    if (titleEl) {
+      titleEl.textContent = info.title || '说明';
+      tagEl.textContent = info.tag || '详情';
+      descEl.textContent = info.desc || info.body || '';
+      metaEl.textContent = info.meta || info.extra || info.effect || '';
+    }
+
+    if (tip) {
+      const isRefresh = !!(opts && opts.isRefresh);
+      if (isRefresh) {
+        if (tipSuppressedByEsc) return;
+        const stillHovered = !!(hoveredEl && hoveredEl.isConnected && hoveredEl.matches && hoveredEl.matches(':hover'));
+        if (!tip.isActive() && !stillHovered) return;
+      }
+      const tipInfo = {
+        title: info.title || '',
+        tag: info.tag || '',
+        desc: info.desc || info.body || '',
+        effect: info.effect || '',
+        lines: info.lines || null,
+        costHtml: info.costHtml || '',
+        extra: info.extra || info.meta || ''
+      };
+      tip.show(tipInfo, opts && opts.x, opts && opts.y);
+    }
   }
 
   function bindHover(el, key, infoFn) {
-    el.addEventListener('mouseenter', () => {
+    el.addEventListener('mouseenter', (e) => {
+      tipSuppressedByEsc = false;
       hoveredKey = key;
+      hoveredEl = el;
       hoveredFn = infoFn;
-      setHoverBox(infoFn());
+      setHoverBox(infoFn(), { x: e.clientX, y: e.clientY });
+    });
+    el.addEventListener('mousemove', (e) => {
+      if (hoveredKey === key && !tipSuppressedByEsc && window.STARFIRE_TOOLTIP && !window.STARFIRE_TOOLTIP.isActive()) {
+        setHoverBox(infoFn(), { x: e.clientX, y: e.clientY });
+      }
     });
     el.addEventListener('mouseleave', () => {
       if (hoveredKey === key) {
         hoveredKey = null;
+        hoveredEl = null;
         hoveredFn = null;
         setHoverBox(null);
       }
@@ -2606,33 +3096,37 @@
       wrap.innerHTML = '';
       for (const r of unlocked) {
         const row = document.createElement('div');
-        row.className = 'rounded-md bg-white/90 border border-stone-300 px-2 py-1 shadow-2xs transition';
+        row.className = 'rounded-md bg-white/90 border border-stone-300 px-2 py-1 shadow-2xs transition cursor-help';
         row.innerHTML = `
-          <div class="flex items-center justify-between text-[11px] leading-tight">
+          <div class="flex items-center justify-between text-xs leading-tight">
             <span class="font-bold ${r.textCls}">${getResName(r.id)}</span>
-            <span class="mono text-[10.5px] font-semibold text-stone-800" data-val>0 / 300</span>
+            <span class="mono text-xs font-semibold text-stone-800" data-val>0 / 300</span>
           </div>
-          <div class="flex items-center justify-between gap-2 mt-0.5">
+          <div class="flex items-center justify-between gap-2 mt-1">
             <div class="flex-1 h-1.5 bg-stone-200 rounded-full overflow-hidden">
               <div class="h-full ${r.barCls} transition-all duration-150" data-bar style="width:0%"></div>
             </div>
-            <span class="mono text-[10px] text-stone-600 shrink-0" data-rate>0/s</span>
+            <span class="mono text-xs text-stone-600 shrink-0" data-rate>0/s</span>
           </div>
         `;
         bindHover(row, 'res:' + r.id, () => {
           const cap = getResourceCap(r.id);
           const rates = lastRates || computeRates();
           const rate = rates.net[r.id] || 0;
-          let extra = getProfile().resDescs[r.id] || r.desc;
+          const desc = getProfile().resDescs[r.id] || r.desc;
+          const lines = [];
           if (r.id === 'food') {
-            extra = `产出 +${fmt(rates.prod.food)}/s · 口粮 -${fmt(rates.foodConsume)}/s · 腐败 -${fmt(rates.foodSpoil)}/s`;
+            lines.push(`产出 +${fmt(rates.prod.food)}/s · 口粮 -${fmt(rates.foodConsume)}/s · 损耗 -${fmt(rates.foodSpoil)}/s`);
           } else if (r.id === 'gold') {
-            extra = `税收 +${fmt(rates.taxIncome)}/s · 商路净额 ${fmtRate(rates.tradeNetGold)} · 库存 ${fmt(state.resources.gold)}/${fmt(cap)}`;
+            lines.push(`税收 +${fmt(rates.taxIncome)}/s · 商路净额 ${fmtRate(rates.tradeNetGold)}`);
+          } else {
+            lines.push(`产出 +${fmt(rates.prod[r.id] || 0)}/s · 消耗 -${fmt(rates.drain[r.id] || 0)}/s`);
           }
           return {
             title: getResName(r.id),
-            tag: '基础资源',
-            desc: extra,
+            tag: `${fmt(state.resources[r.id] || 0)} / ${fmt(cap)}`,
+            desc,
+            lines,
             meta: `净变化：${fmtRate(rate)}`
           };
         });
@@ -2657,7 +3151,7 @@
       refs.val.textContent = `${fmt(cur)} / ${fmt(cap)}`;
       refs.bar.style.width = `${pct.toFixed(1)}%`;
       refs.rate.textContent = fmtRate(net);
-      refs.rate.className = `mono text-[10px] shrink-0 ${net < -0.01 ? 'text-rose-700 font-bold' : (net > 0.01 ? 'text-teal-800 font-semibold' : 'text-stone-500')}`;
+      refs.rate.className = `mono text-xs shrink-0 ${net < -0.01 ? 'text-rose-700 font-bold' : (net > 0.01 ? 'text-teal-800 font-semibold' : 'text-stone-500')}`;
       refs.row.classList.toggle('cap-near', pct >= 95);
     }
   }
@@ -2678,15 +3172,15 @@
       wrap.innerHTML = '';
       for (const c of unlocked) {
         const row = document.createElement('div');
-        row.className = 'rounded-md bg-amber-50/80 border border-amber-300/80 px-2 py-1 flex items-center justify-between gap-1.5 shadow-2xs';
+        row.className = 'rounded-md bg-amber-50/80 border border-amber-300/80 px-2 py-1.5 flex items-center justify-between gap-1.5 shadow-2xs';
         row.innerHTML = `
           <div class="min-w-0">
-            <div class="text-[11px] font-bold ${c.textCls} leading-tight">${getResName(c.id)}</div>
-            <div class="mono text-[10px] text-stone-600"><span data-val>0</span> <span class="text-teal-800" data-rate></span></div>
+            <div class="text-xs font-bold ${c.textCls} leading-tight">${getResName(c.id)}</div>
+            <div class="mono text-xs text-stone-600"><span data-val>0</span> <span class="text-teal-800" data-rate></span></div>
           </div>
           <div class="flex items-center gap-1 shrink-0">
-            <button data-craft1 class="px-1.5 py-0.5 rounded bg-amber-700 hover:bg-amber-800 text-white text-[10px] font-bold mono transition disabled:opacity-40">+1</button>
-            <button data-craft5 class="px-1.5 py-0.5 rounded bg-white hover:bg-amber-100 border border-amber-400 text-amber-900 text-[10px] font-bold mono transition disabled:opacity-40">+5</button>
+            <button data-craft1 class="px-2 py-0.5 rounded bg-amber-700 hover:bg-amber-800 text-white text-xs font-bold mono transition disabled:opacity-40">+1</button>
+            <button data-craft5 class="px-2 py-0.5 rounded bg-white hover:bg-amber-100 border border-amber-400 text-amber-900 text-xs font-bold mono transition disabled:opacity-40">+5</button>
           </div>
         `;
         const b1 = row.querySelector('[data-craft1]');
@@ -2695,9 +3189,10 @@
         b5.addEventListener('click', () => craftManual(c.id, 5));
         bindHover(row, 'craft:' + c.id, () => ({
           title: getResName(c.id),
-          tag: '精炼/手工成品（无上限）',
+          tag: `成品倍率 ×${getCraftYieldMult(c.id).toFixed(2)}`,
           desc: getCraftDesc(c.id),
-          meta: '配方：' + Object.entries(c.recipe).map(([rk, rv]) => `${getResName(rk)} ${rv}`).join(' + ')
+          costHtml: `配方：${formatCostInline(c.recipe)}`,
+          meta: '手动打造或派驻工匠自动精炼（无库容上限）'
         }));
         wrap.appendChild(row);
         craftResEls[c.id] = { val: row.querySelector('[data-val]'), rate: row.querySelector('[data-rate]'), b1, b5 };
@@ -2731,7 +3226,8 @@
     const ws = state.wonderStage || 0;
     const hasTheo = state.gov === 'theocracy';
     const hasRef = !!state.techs.refractory_brick;
-    const curSig = `${originSig(state.origin)}|${ws}|t${hasTheo ? 1 : 0}|r${hasRef ? 1 : 0}`;
+    const hasRites = !!(state.doctrines && state.doctrines.fork_order === 'civic_rites');
+    const curSig = `${originSig(state.origin)}|${ws}|t${hasTheo ? 1 : 0}|r${hasRef ? 1 : 0}|d${hasRites ? 1 : 0}`;
 
     if (curSig !== sig.wonder) {
       sig.wonder = curSig;
@@ -2744,17 +3240,18 @@
       const bonusBox = document.getElementById('wonderActiveBonuses');
       const actionSlot = document.getElementById('wonderActionSlot');
 
-      if (titleEl) titleEl.textContent = `🏛 四阶青铜奇观 · ${prof.wonderName}`;
+      if (titleEl) titleEl.textContent = `🏛 ${prof.wonderName}`;
       if (badgeEl) {
-        badgeEl.textContent = ws >= 4 ? '✨ 4 / 4 已落成' : `阶段 ${ws} / 4`;
+        badgeEl.textContent = ws >= 4 ? '✨ 4 / 4 落成' : `阶段 ${ws} / 4`;
         badgeEl.className = ws >= 4
-          ? 'text-[10px] mono px-1.5 py-0.2 rounded-full bg-emerald-700 text-amber-50 font-bold'
-          : 'text-[10px] mono px-1.5 py-0.2 rounded-full bg-amber-700 text-amber-50 font-bold';
+          ? 'text-xs mono px-2 py-0.5 rounded-full bg-emerald-700 text-amber-50 font-bold'
+          : 'text-xs mono px-2 py-0.5 rounded-full bg-amber-700 text-amber-50 font-bold';
       }
       if (discEl) {
         const tags = [];
         if (hasTheo) tags.push(`${getGovView('theocracy').name} -12%`);
         if (hasRef) tags.push(`${getTechView(DATA.TECH_BY_ID.refractory_brick).name} -12%`);
+        if (hasRites) tags.push(`${prof.isAquatic ? '声波礼乐' : '礼乐教化'} -8%`);
         discEl.classList.toggle('hidden', tags.length === 0);
         discEl.textContent = tags.join(' · ');
       }
@@ -2766,19 +3263,18 @@
           const done = ws > idx;
           const isCur = ws === idx;
           const cell = document.createElement('div');
-          cell.className = `wonder-step ${done ? 'is-done' : (isCur ? 'is-current' : 'opacity-65')}`;
+          cell.className = `wonder-step cursor-help ${done ? 'is-done' : (isCur ? 'is-current' : 'opacity-65')}`;
           cell.innerHTML = `
-            <div class="flex items-center justify-between text-[10px] font-bold">
-              <span>${idx + 1}阶 · ${sv.name.split(' · ')[0]}</span>
-              <span>${done ? '✓' : (isCur ? '施工中' : '待建')}</span>
+            <div class="flex items-center justify-between text-xs font-bold gap-1">
+              <span class="truncate">${idx + 1}阶 · ${sv.name.split(' · ')[0]}</span>
+              <span class="shrink-0">${done ? '✓' : (isCur ? '施工' : '待建')}</span>
             </div>
-            <div class="text-[9.5px] opacity-85 truncate mt-0.5">${sv.rewardTag.replace(/^永久：/, '')}</div>
           `;
           bindHover(cell, 'wonder_step:' + idx, () => ({
             title: `${prof.wonderName} · 第 ${idx + 1} 阶「${sv.name}」`,
-            tag: done ? '已完工' : (isCur ? '当前施工阶段' : '后续阶段'),
+            tag: done ? '已完工' : (isCur ? '当前阶段' : '后续阶段'),
             desc: sv.desc,
-            meta: sv.rewardTag
+            effect: sv.rewardTag
           }));
           stepsBar.appendChild(cell);
         });
@@ -2788,7 +3284,7 @@
         bonusBox.classList.toggle('hidden', ws === 0);
         if (ws > 0) {
           const fx = DATA.WONDER_STAGES.slice(0, ws).map(st => DATA.getWonderStageDisplay(st, prof).rewardTag.replace(/^永久：/, ''));
-          bonusBox.textContent = `已生效永久加成：${fx.join(' ｜ ')}`;
+          bonusBox.textContent = `已生效：${fx.join(' ｜ ')}`;
         }
       }
 
@@ -2799,23 +3295,27 @@
           const sv = DATA.getWonderStageDisplay(nextStg, prof);
           const btn = document.createElement('button');
           btn.id = 'btnBuildWonderStage';
-          btn.className = 'evolve-btn w-full p-2 text-left flex flex-col justify-between';
+          btn.className = 'evolve-btn sf-compact-card w-full text-left flex flex-col justify-between';
           btn.innerHTML = `
-            <div class="flex flex-wrap items-center justify-between gap-1">
-              <span class="text-xs font-bold text-amber-950">推进施工 · 第 ${ws + 1}/4 阶「${sv.name}」</span>
-              <span class="text-[10px] px-1.5 py-0.2 rounded bg-amber-100 border border-amber-300 text-amber-900 font-semibold">${sv.rewardTag}</span>
+            <div class="flex flex-wrap items-center justify-between gap-1.5">
+              <span class="text-sm font-bold text-amber-950">施工第 ${ws + 1}/4 阶 · ${sv.name}</span>
+              <span class="text-xs px-2 py-0.5 rounded bg-amber-100 border border-amber-300 text-amber-900 font-semibold">${sv.rewardTag.replace(/^永久：/, '')}</span>
             </div>
-            <div class="text-[10.5px] text-stone-600 mt-0.5 leading-snug">${sv.desc}</div>
-            <div class="text-[10px] mono mt-1.5 pt-1 border-t border-stone-200/80 leading-tight" data-cost></div>
+            <div class="text-xs mono mt-1.5 pt-1 border-t border-stone-200/80 leading-tight" data-cost></div>
             <div class="evolve-btn-fill" data-fill style="width:0%"></div>
           `;
           btn.addEventListener('click', () => buildWonderStage());
-          bindHover(btn, 'wonder_build:' + ws, () => ({
-            title: `${prof.wonderName} · 第 ${ws + 1} 阶「${sv.name}」`,
-            tag: '四阶青铜奇观',
-            desc: `${sv.desc} 完成后：${sv.rewardTag}`,
-            meta: getCostEtaText(getWonderStageCost(ws))
-          }));
+          bindHover(btn, 'wonder_build:' + ws, () => {
+            const c = getWonderStageCost(ws);
+            return {
+              title: `${prof.wonderName} · 第 ${ws + 1} 阶「${sv.name}」`,
+              tag: '四阶青铜奇观',
+              desc: sv.desc,
+              effect: sv.rewardTag,
+              costHtml: formatCostInline(c),
+              meta: getCostEtaText(c)
+            };
+          });
           actionSlot.appendChild(btn);
           wonderActionRefs = {
             stageIdx: ws,
@@ -2827,8 +3327,8 @@
         } else {
           const finaleName = getTechView(DATA.TECH_BY_ID.dawn_of_iron).name;
           const doneDiv = document.createElement('div');
-          doneDiv.className = 'rounded-md bg-teal-50 border border-teal-400 px-2.5 py-1.5 text-[11px] text-teal-950 font-semibold flex items-center justify-between gap-2';
-          doneDiv.innerHTML = `<span>✨ 「${prof.wonderName}」四阶全部落成！全部永久奇观祝福已激活。</span><span class="mono text-[10px] text-teal-800 shrink-0">${state.techs.dawn_of_iron ? '铁器已启' : `可研究「${finaleName}」`}</span>`;
+          doneDiv.className = 'rounded-md bg-teal-50 border border-teal-400 px-3 py-2 text-xs text-teal-950 font-semibold flex items-center justify-between gap-2';
+          doneDiv.innerHTML = `<span>✨ 「${prof.wonderName}」四阶全部落成！</span><span class="mono text-xs text-teal-800 shrink-0">${state.techs.dawn_of_iron ? '铁器已启' : `可研究「${finaleName}」`}</span>`;
           actionSlot.appendChild(doneDiv);
         }
       }
@@ -2848,7 +3348,7 @@
     }
   }
 
-  // ----- 城邦建设页（奇观 + 可研究突破 + 18 座建筑） -----
+  // ----- 城邦建设页（奇观 + 极简可研究突破 + 18 座极简建筑卡） -----
   const quickTechEls = {};
   const bldEls = {};
   function renderBuildPanel(force = false) {
@@ -2869,8 +3369,8 @@
       if (showWarn) {
         const charterName = getTechView(DATA.TECH_BY_ID.city_charter).name;
         anarchyText.textContent = state.techs.city_charter
-          ? `⚠ 当前仍处于「${getGovView('anarchy').name}」${pen > 0 ? `（全局产出 -${(pen * 100).toFixed(1)}%）` : ''}，快前往「政商外交」确立正式政体！`
-          : `⚠ 人口已超过 12，松散治理导致全局产出 -${(pen * 100).toFixed(1)}%！请尽快研究「${charterName}」立宪施政。`;
+          ? `⚠ 当前为「${getGovView('anarchy').name}」${pen > 0 ? `（全产出 -${(pen * 100).toFixed(1)}%）` : ''}，前往「政商外交」确立正式政体！`
+          : `⚠ 人口 > 12，松散治理全产出 -${(pen * 100).toFixed(1)}%！请研究「${charterName}」。`;
       }
     }
 
@@ -2881,9 +3381,8 @@
 
     const qtHintEl = document.getElementById('quickTechHint');
     if (qtHintEl) {
-      qtHintEl.textContent = prof.isAquatic
-        ? '四幕 38 项深海突破：探锡铸铜、礁邦宪章、洋流商路与四阶潮汐神殿'
-        : '四幕 38 项青铜突破：寻锡铸铜、宪章税法、被动商路与四阶青铜奇观';
+      const doneN = DATA.TECHS.filter(t => state.techs[t.id]).length;
+      qtHintEl.textContent = `已掌握 ${doneN}/${DATA.TECHS.length} · 悬停卡片看详情`;
     }
 
     const availTechs = DATA.TECHS.filter(t => !state.techs[t.id] && areTechPrereqsMet(t));
@@ -2896,17 +3395,17 @@
         const tv = getTechView(t);
         const extraOk = areTechExtraReqsMet(t);
         const btn = document.createElement('button');
-        btn.className = 'evolve-btn p-2 text-left flex flex-col justify-between min-h-[74px]';
+        btn.className = 'evolve-btn sf-compact-card text-left flex flex-col justify-between';
+        btn.dataset.techId = t.id;
         btn.innerHTML = `
           <div>
-            <div class="flex items-center justify-between gap-1">
-              <span class="text-xs font-bold text-amber-950">${tv.name}</span>
-              <span class="text-[9.5px] px-1.5 py-0.2 rounded ${t.id === 'dawn_of_iron' ? 'bg-emerald-800 text-amber-50' : 'bg-amber-100 border border-amber-300 text-amber-900'} font-semibold shrink-0">${t.id === 'dawn_of_iron' ? '收官' : `第${t.tier}幕`}</span>
+            <div class="flex items-center justify-between gap-1.5">
+              <span class="text-sm font-bold text-amber-950 truncate">${tv.name}</span>
+              <span class="text-xs px-1.5 py-0.5 rounded ${t.id === 'dawn_of_iron' ? 'bg-emerald-800 text-amber-50' : 'bg-amber-100 border border-amber-300 text-amber-900'} font-semibold shrink-0">${t.id === 'dawn_of_iron' ? '收官' : `第${t.tier}幕`}</span>
             </div>
-            <div class="text-[10.5px] text-stone-600 mt-0.5 leading-snug">${tv.effectTag}</div>
-            ${(t.requiresHighFurnace || t.requiresWonderStage) ? `<div class="text-[10px] mono mt-0.5 ${extraOk ? 'text-teal-800 font-semibold' : 'text-rose-700 font-semibold'}" data-extrareq></div>` : ''}
+            ${(t.requiresHighFurnace || t.requiresWonderStage) ? `<div class="text-xs mono mt-1 ${extraOk ? 'text-teal-800 font-semibold' : 'text-rose-700 font-semibold'}" data-extrareq></div>` : ''}
           </div>
-          <div class="text-[10px] mono mt-1.5 pt-1 border-t border-stone-200/80 leading-tight" data-cost></div>
+          <div class="text-xs mono mt-1.5 pt-1 border-t border-stone-200/80 leading-snug" data-cost></div>
           <div class="evolve-btn-fill" data-fill style="width:0%"></div>
         `;
         btn.addEventListener('click', (e) => {
@@ -2915,11 +3414,14 @@
         });
         bindHover(btn, 'tech:' + t.id, () => {
           const ex = getTechExtraReqText(t);
+          const c = getTechCost(t.id);
           return {
             title: tv.name,
-            tag: `第 ${t.tier} 幕青铜科技`,
+            tag: `第 ${t.tier} 幕突破`,
             desc: tv.desc,
-            meta: (ex ? `前提：${ex} ｜ ` : '') + getCostEtaText(getTechCost(t.id))
+            effect: tv.effectTag,
+            costHtml: formatCostInline(c),
+            meta: (ex ? `前提：${ex} ｜ ` : '') + getCostEtaText(c)
           };
         });
         qtGrid.appendChild(btn);
@@ -2950,7 +3452,7 @@
       refs.btn.classList.toggle('is-disabled', !ok && !queueMode);
     }
 
-    // 18 座建筑
+    // 18 座极简建筑卡（名称 + 数量徽标 + 紧凑造价，详述入随行浮卡）
     const unlockedBlds = DATA.BUILDINGS.filter(b => !b.unlockTech || state.techs[b.unlockTech]);
     const bSig = originSig(state.origin) + '|' + unlockedBlds.map(b => b.id).join(',');
     if (bSig !== sig.buildings) {
@@ -2958,17 +3460,14 @@
       bGrid.innerHTML = '';
       for (const b of unlockedBlds) {
         const btn = document.createElement('button');
-        btn.className = 'evolve-btn p-2 text-left flex flex-col justify-between min-h-[78px]';
+        btn.className = 'evolve-btn sf-compact-card text-left flex flex-col justify-between';
         btn.dataset.bldId = b.id;
         btn.innerHTML = `
-          <div>
-            <div class="flex items-center justify-between gap-1">
-              <span class="text-xs font-bold text-stone-900">${getBldName(b.id)}</span>
-              <span class="mono text-[10.5px] font-bold px-1.5 py-0.2 rounded bg-teal-50 border border-teal-300 text-teal-900" data-lvl>0</span>
-            </div>
-            <div class="text-[10.5px] text-stone-600 mt-0.5 leading-snug">${getBldShortFx(b.id)}</div>
+          <div class="flex items-center justify-between gap-1.5">
+            <span class="text-sm font-bold text-stone-900 truncate">${getBldName(b.id)}</span>
+            <span class="mono text-xs font-bold px-2 py-0.5 rounded bg-teal-50 border border-teal-300 text-teal-900 shrink-0" data-lvl>0</span>
           </div>
-          <div class="text-[10px] mono mt-1.5 pt-1 border-t border-stone-200/80 leading-tight" data-cost></div>
+          <div class="text-xs mono mt-1.5 pt-1 border-t border-stone-200/80 leading-snug" data-cost></div>
           <div class="evolve-btn-fill" data-fill style="width:0%"></div>
         `;
         btn.addEventListener('click', (e) => {
@@ -2978,9 +3477,11 @@
         bindHover(btn, 'bld:' + b.id, () => {
           const bundle = getBulkBuildingCost(b.id, bulkMult);
           return {
-            title: `${getBldName(b.id)} (现有 ${state.buildings[b.id] || 0})`,
-            tag: prof.zoneNames[b.zone] || '城邦建筑',
+            title: `${getBldName(b.id)}（现有 ${state.buildings[b.id] || 0}）`,
+            tag: prof.zoneNames[b.zone] || (prof.isAquatic ? '礁邦工程' : '城邦建筑'),
             desc: getBldDesc(b.id),
+            effect: getBldShortFx(b.id),
+            costHtml: formatCostInline(bundle.cost),
             meta: `建 ${bundle.count} 座：${getCostEtaText(bundle.cost)}`
           };
         });
@@ -3016,7 +3517,7 @@
     if (buildBadge) buildBadge.textContent = `(${totalBuilt})`;
   }
 
-  // ----- 人口岗位页（9 岗位 + 工匠重心 + 庆典募兵） -----
+  // ----- 人口岗位页（9 极简岗位行 + 工匠重心 + 庆典募兵） -----
   const jobEls = {};
   function renderJobsPanel(force = false) {
     if (force) {
@@ -3040,20 +3541,19 @@
         const isDef = state.defaultJob === j.id;
         const jDesc = getJobDesc(j.id);
         const card = document.createElement('div');
-        card.className = `rounded-lg bg-white border ${isDef ? 'border-teal-600 ring-1 ring-teal-200' : 'border-stone-300'} px-2.5 py-2 flex items-center justify-between gap-2 shadow-2xs`;
+        card.className = `rounded-lg bg-white border ${isDef ? 'border-teal-600 ring-1 ring-teal-200' : 'border-stone-300'} px-3 py-2 flex items-center justify-between gap-2 shadow-2xs`;
         card.innerHTML = `
-          <div class="min-w-0">
-            <button data-setdef class="text-left text-xs font-bold ${j.uncapped ? 'text-stone-900 hover:text-teal-800 cursor-pointer' : 'text-stone-800 cursor-default'} flex items-center gap-1">
-              <span>${getJobName(j.id)}</span>
-              ${isDef ? '<span class="text-[10px] px-1 py-0.2 rounded bg-teal-700 text-amber-50 font-semibold">★默认</span>' : (j.uncapped ? '<span class="text-[9.5px] text-stone-400 font-normal">设为默认</span>' : '')}
+          <div class="min-w-0 flex items-center gap-1.5">
+            <button data-setdef class="text-left text-sm font-bold ${j.uncapped ? 'text-stone-900 hover:text-teal-800 cursor-pointer' : 'text-stone-800 cursor-default'} flex items-center gap-1.5 truncate">
+              <span class="truncate">${getJobName(j.id)}</span>
+              ${isDef ? '<span class="text-xs px-1.5 py-0.5 rounded bg-teal-700 text-amber-50 font-semibold shrink-0">★默认</span>' : ''}
             </button>
-            <div class="text-[10.5px] text-stone-500 truncate mt-0.5">${jDesc}</div>
           </div>
           <div class="flex items-center gap-1 shrink-0">
-            <button data-dec class="w-6 h-6 rounded bg-stone-100 hover:bg-stone-200 border border-stone-300 text-stone-800 font-bold text-xs">-</button>
-            <span data-cnt class="mono text-xs font-bold text-teal-900 min-w-[40px] text-center">0</span>
-            <button data-inc class="w-6 h-6 rounded bg-teal-700 hover:bg-teal-800 text-white font-bold text-xs">+</button>
-            <button data-all class="px-1.5 h-6 rounded bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-900 text-[10px] font-semibold">全派</button>
+            <button data-dec class="w-7 h-7 rounded bg-stone-100 hover:bg-stone-200 border border-stone-300 text-stone-800 font-bold text-sm">-</button>
+            <span data-cnt class="mono text-xs font-bold text-teal-900 min-w-[44px] text-center">0</span>
+            <button data-inc class="w-7 h-7 rounded bg-teal-700 hover:bg-teal-800 text-white font-bold text-sm">+</button>
+            <button data-all class="px-2 h-7 rounded bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-900 text-xs font-semibold">全派</button>
           </div>
         `;
         const defBtn = card.querySelector('[data-setdef]');
@@ -3068,9 +3568,9 @@
             : '';
           return {
             title: getJobName(j.id),
-            tag: j.uncapped ? '不封顶岗位' : `岗位上限 ${cap}`,
+            tag: j.uncapped ? '不封顶岗位' : `上限 ${cap}`,
             desc: jDesc,
-            meta: j.uncapped ? '点击标题可设为新增长人口默认岗位' : `岗位名额来自：${capSrc}`
+            meta: j.uncapped ? '点击标题可设为新迁人口默认岗位' : `名额来源：${capSrc}`
           };
         });
         list.appendChild(card);
@@ -3103,7 +3603,7 @@
           for (const o of opts) {
             const b = document.createElement('button');
             const act = state.artisanFocus === o.id;
-            b.className = `px-2 py-0.5 rounded border text-[11px] font-semibold transition ${act ? 'bg-teal-700 text-white border-teal-800' : 'bg-white text-stone-700 border-stone-300 hover:bg-amber-50'}`;
+            b.className = `px-2.5 py-1 rounded border text-xs font-semibold transition ${act ? 'bg-teal-700 text-white border-teal-800' : 'bg-white text-stone-700 border-stone-300 hover:bg-amber-50'}`;
             b.textContent = o.label;
             b.addEventListener('click', () => {
               state.artisanFocus = o.id;
@@ -3119,11 +3619,11 @@
     const festBtn = document.getElementById('btnFestival');
     if (festBtn) {
       const festName = prof.isAquatic ? '深海和鸣庆典' : '城邦礼乐庆典';
-      const cost = isBaseResUnlocked('gold') ? { food: 180, gold: 160 } : { food: 180, lumber: 90 };
-      const costLbl = isBaseResUnlocked('gold') ? `180${getResName('food').slice(0, 1)}/160${getResName('gold').slice(0, 1)}` : `180${getResName('food').slice(0, 1)}/90${getResName('lumber').slice(0, 1)}`;
+      const cost = getFestivalCost();
+      const costLbl = Object.entries(cost).map(([k, v]) => `${v}${getResName(k).slice(0, 1)}`).join('/');
       festBtn.disabled = state.festivalCooldown > 0 || !canAfford(cost);
       festBtn.textContent = state.festivalTimer > 0
-        ? `🎉 ${festName}进行中 (${Math.ceil(state.festivalTimer)}s)`
+        ? `🎉 ${festName} (${Math.ceil(state.festivalTimer)}s)`
         : (state.festivalCooldown > 0 ? `${festName}冷却 (${Math.ceil(state.festivalCooldown)}s)` : `🎉 ${festName} (${costLbl})`);
     }
     const recBtn = document.getElementById('btnRecruitGold');
@@ -3133,27 +3633,106 @@
       if (showRec) {
         recBtn.disabled = (state.resources.gold || 0) < 240;
         recBtn.textContent = state.mercBoostTimer > 0
-          ? `⚔ 雇佣先锋助阵 (${Math.ceil(state.mercBoostTimer)}s)`
+          ? `⚔ 雇佣先锋 (${Math.ceil(state.mercBoostTimer)}s)`
           : `⚔ 重金募兵 (240 ${getResName('gold')})`;
       }
     }
   }
 
-  // ----- 政商外交页（税率滑块 / 4政体 / 4:1集市与被动商路 / 3邻邦外交） -----
+  // ----- 政商外交页（税率滑块 / 4政体 / 2理念分岔 / 集市与商路 / 3邻邦外交） -----
   const govEls = {};
   const marketEls = {};
   const routeEls = {};
   const neighborEls = {};
 
+  function renderDoctrines(force = false) {
+    if (force) sig.doctrines = '';
+    const list = document.getElementById('doctrineList');
+    const titleEl = document.getElementById('doctrineSectionTitle');
+    const badgeEl = document.getElementById('doctrineCountBadge');
+    if (!list) return;
+
+    const prof = getProfile();
+    const picked = state.doctrines || {};
+    const forks = DATA.DOCTRINES || [];
+    const pickedCount = forks.filter(f => !!picked[f.id]).length;
+    if (titleEl) titleEl.textContent = prof.isAquatic ? '📜 礁邦理念分岔' : '📜 城邦理念分岔';
+    if (badgeEl) badgeEl.textContent = `${pickedCount} / ${forks.length}`;
+
+    const dSig = originSig(state.origin) + '|' + forks.map(f => `${f.id}:${state.techs[f.unlockTech] ? 1 : 0}:${picked[f.id] || ''}`).join(',');
+    if (dSig === sig.doctrines) return;
+    sig.doctrines = dSig;
+
+    list.innerHTML = '';
+    for (const fork of forks) {
+      const fv = DATA.getDoctrineForkDisplay(fork, prof);
+      const unlocked = !fork.unlockTech || !!state.techs[fork.unlockTech];
+      const chosenId = picked[fork.id] || null;
+      const reqTechName = fork.unlockTech && DATA.TECH_BY_ID[fork.unlockTech]
+        ? getTechView(DATA.TECH_BY_ID[fork.unlockTech]).name
+        : '';
+
+      const wrap = document.createElement('div');
+      wrap.className = 'space-y-1.5';
+      const head = document.createElement('div');
+      head.className = 'flex flex-wrap items-center justify-between gap-1 text-xs';
+      head.innerHTML = `
+        <span class="font-bold text-stone-800">第${fork.act}幕 · ${fv.title}</span>
+        <span class="mono text-xs ${chosenId ? 'text-emerald-800 font-bold' : (unlocked ? 'text-amber-900 font-semibold' : 'text-stone-500')}">
+          ${chosenId ? '已定型' : (unlocked ? '可二选一' : `需「${reqTechName}」`)}
+        </span>
+      `;
+      wrap.appendChild(head);
+
+      const grid = document.createElement('div');
+      grid.className = 'grid grid-cols-1 sm:grid-cols-2 gap-1.5';
+      for (const ch of fv.choices) {
+        const isPicked = chosenId === ch.id;
+        const isLocked = !unlocked || (chosenId && !isPicked);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.dataset.doctrineId = ch.id;
+        btn.className = `doctrine-card sf-compact-card text-left flex flex-col justify-between gap-1 ${isPicked ? 'is-picked' : (isLocked ? 'is-locked' : '')}`;
+        btn.disabled = isLocked || isPicked;
+        const statusLbl = isPicked ? '已确立' : (chosenId ? '已放弃' : (unlocked ? '抉择' : '未解锁'));
+        const statusCls = isPicked
+          ? 'bg-emerald-700 text-white'
+          : (unlocked && !chosenId ? 'bg-amber-100 text-amber-950 border border-amber-300' : 'bg-stone-200 text-stone-600');
+        btn.innerHTML = `
+          <div class="flex items-center justify-between gap-1.5">
+            <span class="text-sm font-bold ${isPicked ? 'text-emerald-950' : 'text-stone-900'} truncate">${ch.name}</span>
+            <span class="text-xs px-1.5 py-0.5 rounded font-semibold shrink-0 ${statusCls}">${statusLbl}</span>
+          </div>
+          <div class="text-xs text-emerald-900 font-medium leading-snug">${ch.shortStat}</div>
+          <div class="text-xs text-rose-800 leading-snug">代价：${ch.flawShort}</div>
+        `;
+        btn.addEventListener('click', () => pickDoctrine(fork.id, ch.id));
+        bindHover(btn, 'doctrine:' + ch.id, () => ({
+          title: ch.name,
+          tag: `${fv.title} · ${statusLbl}`,
+          desc: ch.desc,
+          effect: `增益：${ch.shortStat}`,
+          lines: [`权衡代价：${ch.flawShort}`],
+          meta: isPicked ? '已永久生效' : (chosenId ? '已选择另一路线' : (unlocked ? '点击永久确立该路线（不可更改）' : `研究「${reqTechName}」后开启抉择`))
+        }));
+        grid.appendChild(btn);
+      }
+      wrap.appendChild(grid);
+      list.appendChild(wrap);
+    }
+  }
+
   function renderCivicPanel(force = false) {
     if (force) {
       sig.gov = '';
+      sig.doctrines = '';
       sig.market = '';
       sig.tradeRoutes = '';
       sig.neighbors = '';
     }
     const prof = getProfile();
     const rates = lastRates || computeRates();
+    const realm = prof.isAquatic ? '礁邦' : '城邦';
 
     // --- 1. 税率与国库 ---
     const taxUnlocked = !!state.techs.tax_law;
@@ -3174,7 +3753,7 @@
       if (!taxUnlocked) {
         const tlName = getTechView(DATA.TECH_BY_ID.tax_law).name;
         const oligName = getGovView('oligarchy').name;
-        taxLock.textContent = `研究「${tlName}」后开启 0%–40% 税率滑块（${oligName}可提升至 55%）。低税（<20%）额外提高士气上限最高 +8%！`;
+        taxLock.textContent = `研究「${tlName}」开启 0%–40% 税率调节（${oligName}上限 55%）。`;
       }
     }
     if (taxBody) taxBody.classList.toggle('hidden', !taxUnlocked);
@@ -3185,7 +3764,7 @@
       const bankerTag = rates.starving ? '饥荒失效' : `+${bankers * 8}%`;
       taxLive.textContent = taxUnlocked
         ? `税收 +${fmt(rates.taxIncome)}/s · ${getJobName('banker')} ${bankers}人 (${bankerTag})`
-        : `${getResName('gold')}净收入 ${fmtRate(rates.net.gold || 0)}`;
+        : `${getResName('gold')}净流 ${fmtRate(rates.net.gold || 0)}`;
     }
     if (taxUnlocked && slider) {
       if (Number(slider.max) !== maxTax) slider.max = String(maxTax);
@@ -3197,10 +3776,12 @@
     if (taxNote && taxUnlocked) {
       const td = rates.morale.taxMoraleDelta;
       const capB = rates.morale.lowTaxCapBonus;
-      taxNote.textContent = `税率士气 ${td >= 0 ? '+' : ''}${td}%${capB > 0 ? ` · 士气上限 +${capB}%` : ''}`;
+      taxNote.textContent = `税率士气 ${td >= 0 ? '+' : ''}${td}%${capB > 0 ? ` · 上限 +${capB}%` : ''}`;
     }
 
-    // --- 2. 城邦政体 ---
+    // --- 2. 城邦政体（极简卡片 + 悬停利弊详情） ---
+    const govTitle = document.getElementById('govSectionTitle');
+    if (govTitle) govTitle.textContent = prof.isAquatic ? '🏛 礁邦政体' : '🏛 城邦政体';
     const govCurBadge = document.getElementById('govCurrentBadge');
     const govCdBadge = document.getElementById('govCooldownBadge');
     const govAnarchy = document.getElementById('govAnarchyInfo');
@@ -3209,16 +3790,16 @@
     if (govCurBadge) govCurBadge.textContent = curGovView.name;
     if (govCdBadge) {
       govCdBadge.textContent = !state.techs.city_charter
-        ? `需研究「${getTechView(DATA.TECH_BY_ID.city_charter).name}」`
-        : (state.govCooldown > 0 ? `改制冷却 ${Math.ceil(state.govCooldown)} 秒` : '可立即切换政体');
+        ? `需「${getTechView(DATA.TECH_BY_ID.city_charter).name}」`
+        : (state.govCooldown > 0 ? `改制冷却 ${Math.ceil(state.govCooldown)}s` : '可切换政体');
     }
     if (govAnarchy) {
       const pen = computeAnarchyPenalty();
       if (state.gov === 'anarchy') {
         govAnarchy.classList.remove('hidden');
         govAnarchy.textContent = pen > 0
-          ? `⚠ 当前为「${curGovView.name}」：人口 ${state.pop} > 12，正承受全局产出 -${(pen * 100).toFixed(1)}% 混乱惩罚！研究「${getTechView(DATA.TECH_BY_ID.city_charter).name}」后立即立制。`
-          : `当前为「${curGovView.name}」：人口超过 12 后将出现混乱减产，研究「${getTechView(DATA.TECH_BY_ID.city_charter).name}」可从以下 4 种政体任选其一。`;
+          ? `⚠ 「${curGovView.name}」：人口 ${state.pop} > 12，全产出 -${(pen * 100).toFixed(1)}%，研究「${getTechView(DATA.TECH_BY_ID.city_charter).name}」立制。`
+          : `当前「${curGovView.name}」：人口 > 12 将减产，研究「${getTechView(DATA.TECH_BY_ID.city_charter).name}」后四选一。`;
       } else {
         govAnarchy.classList.add('hidden');
       }
@@ -3233,22 +3814,31 @@
           const gv = getGovView(g.id);
           const isCur = state.gov === g.id;
           const card = document.createElement('div');
-          card.className = `gov-card rounded-lg border p-2 flex flex-col justify-between gap-1.5 ${isCur ? 'is-active' : 'bg-white border-stone-300'}`;
+          card.dataset.govId = g.id;
+          card.className = `gov-card sf-compact-card rounded-lg border flex flex-col justify-between gap-1.5 ${isCur ? 'is-active' : 'bg-white border-stone-300'}`;
           card.innerHTML = `
             <div>
-              <div class="flex items-center justify-between gap-1">
-                <span class="text-xs font-bold ${isCur ? 'text-emerald-950' : 'text-stone-900'}">${gv.name}</span>
-                <span class="text-[9.5px] px-1.5 py-0.2 rounded font-bold ${isCur ? 'bg-emerald-700 text-white' : 'bg-stone-100 text-stone-600'}">${isCur ? '执政中' : '可选'}</span>
+              <div class="flex items-center justify-between gap-1.5">
+                <span class="text-sm font-bold ${isCur ? 'text-emerald-950' : 'text-stone-900'}">${gv.name}</span>
+                <span class="text-xs px-1.5 py-0.5 rounded font-bold shrink-0 ${isCur ? 'bg-emerald-700 text-white' : 'bg-stone-100 text-stone-600'}">${isCur ? '执政中' : '可选'}</span>
               </div>
-              <div class="text-[10.5px] text-emerald-900 mt-1 leading-snug">▲ ${gv.pros}</div>
-              <div class="text-[10px] text-rose-800 mt-0.5 leading-snug">▼ ${gv.cons}</div>
+              <div class="text-xs text-stone-600 mt-1 truncate">${gv.shortTag || gv.pros}</div>
             </div>
-            <button data-pickgov class="w-full py-1 rounded text-[10.5px] font-bold transition ${isCur ? 'bg-emerald-100 text-emerald-900 cursor-default' : 'bg-emerald-700 hover:bg-emerald-800 text-white disabled:opacity-45'}">
-              ${isCur ? '当前政体' : `改制为「${gv.name}」`}
+            <button data-pickgov class="w-full py-1 rounded text-xs font-bold transition ${isCur ? 'bg-emerald-100 text-emerald-900 cursor-default' : 'bg-emerald-700 hover:bg-emerald-800 text-white disabled:opacity-45'}">
+              ${isCur ? '当前政体' : `改制`}
             </button>
           `;
           const pickBtn = card.querySelector('[data-pickgov]');
           pickBtn.addEventListener('click', () => selectGovernment(g.id));
+          bindHover(card, 'gov:' + g.id, () => ({
+            title: gv.name,
+            tag: isCur ? '当前执政政体' : `${realm}政体`,
+            desc: `核心优势：${gv.pros}`,
+            lines: [`代价权衡：${gv.cons}`],
+            meta: !state.techs.city_charter
+              ? `需先研究「${getTechView(DATA.TECH_BY_ID.city_charter).name}」`
+              : (isCur ? '当前正在实施此政体' : (state.gov !== 'anarchy' && state.govCooldown > 0 ? `改制冷却剩 ${Math.ceil(state.govCooldown)} 秒` : '点击按钮立即改制（冷却 90 秒）'))
+          }));
           govGrid.appendChild(card);
           govEls[g.id] = { btn: pickBtn };
         }
@@ -3261,9 +3851,12 @@
       }
     }
 
+    // --- 2B. 理念分岔（2 组互斥路线） ---
+    renderDoctrines(force);
+
     // --- 3. 集市买卖 (4:1) & 被动商路 ---
     const mktTitle = document.getElementById('marketSectionTitle');
-    if (mktTitle) mktTitle.textContent = prof.isAquatic ? '🌊 广场交易与深海洋流商路' : '⛵ 集市交易与被动城邦商路';
+    if (mktTitle) mktTitle.textContent = prof.isAquatic ? '🌊 暖流易货与洋流商路' : '⛵ 集市交易与被动商路';
     const hasMarket = (state.buildings.market_plaza || 0) >= 1 && isBaseResUnlocked('gold');
     const routeCap = getTradeRouteCap();
     const usedRoutes = getUsedTradeRoutes();
@@ -3273,17 +3866,17 @@
     const discBadge = document.getElementById('tradeDiscountBadge');
     if (discBadge) {
       const discPct = Math.round((1 - getTradeDiscountMult()) * 100);
-      discBadge.textContent = discPct > 0 ? `采购综合优惠 -${discPct}%` : '标准商贸价';
+      discBadge.textContent = discPct > 0 ? `采购优惠 -${discPct}%` : (discPct < 0 ? `采购溢价 +${-discPct}%` : '标准商贸价');
     }
     const mktLock = document.getElementById('marketLockedNotice');
     if (mktLock) {
       mktLock.classList.toggle('hidden', hasMarket || routeCap > 0);
       if (!hasMarket && routeCap <= 0) {
-        mktLock.textContent = `建造首座「${getBldName('market_plaza')}」开启 4:1 ${getResName('gold')}买卖；研究「${getTechView(DATA.TECH_BY_ID.trade_routes).name}」并建造「${getBldName('harbor_wharf')}」每座开启 +2 条被动商路！`;
+        mktLock.textContent = `建造「${getBldName('market_plaza')}」开启 4:1 即时交易；研究「${getTechView(DATA.TECH_BY_ID.trade_routes).name}」并建「${getBldName('harbor_wharf')}」开启被动商路。`;
       }
     }
 
-    // 手动 4:1 集市
+    // 手动 4:1 即时交易
     const mktBox = document.getElementById('marketManualBox');
     const mktGrid = document.getElementById('marketGrid');
     if (mktBox && mktGrid) {
@@ -3298,31 +3891,38 @@
             const card = document.createElement('div');
             card.className = 'rounded-lg bg-white border border-stone-300 p-2 space-y-1.5 shadow-2xs';
             card.innerHTML = `
-              <div class="flex items-center justify-between text-[11px] font-bold">
+              <div class="flex items-center justify-between text-xs font-bold">
                 <span class="${r.textCls}">${getResName(r.id)}</span>
-                <span class="mono text-[10px] text-stone-600" data-stock>0</span>
+                <span class="mono text-xs text-stone-600" data-stock>0</span>
               </div>
               <div class="grid grid-cols-2 gap-1">
-                <button data-buy class="px-1.5 py-1 rounded bg-emerald-700 hover:bg-emerald-800 text-white text-[10px] font-bold mono transition disabled:opacity-40">买25</button>
-                <button data-sell class="px-1.5 py-1 rounded bg-amber-600 hover:bg-amber-700 text-white text-[10px] font-bold mono transition disabled:opacity-40">卖25</button>
+                <button data-buy class="px-1.5 py-1 rounded bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold mono transition disabled:opacity-40">买25</button>
+                <button data-sell class="px-1.5 py-1 rounded bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold mono transition disabled:opacity-40">卖25</button>
               </div>
             `;
             const buyBtn = card.querySelector('[data-buy]');
             const sellBtn = card.querySelector('[data-sell]');
             buyBtn.addEventListener('click', () => marketTrade(r.id, 'buy', 25));
             sellBtn.addEventListener('click', () => marketTrade(r.id, 'sell', 25));
+            bindHover(card, 'mkt:' + r.id, () => ({
+              title: `${getResName(r.id)} · 即时交易`,
+              tag: '每手 ×25',
+              desc: `买入单价 ${getMarketUnitPrice(r.id, 'buy')} ${getResName('gold')} / 卖出单价 ${getMarketUnitPrice(r.id, 'sell')} ${getResName('gold')}。`,
+              meta: `当前库存 ${fmt(state.resources[r.id])}/${fmt(getResourceCap(r.id))}`
+            }));
             mktGrid.appendChild(card);
             marketEls[r.id] = { stock: card.querySelector('[data-stock]'), buyBtn, sellBtn };
           }
         }
+        const goldUnit = getResName('gold').slice(0, 1);
         for (const r of tradeable) {
           const refs = marketEls[r.id];
           if (!refs) continue;
           const buyCost = Math.max(1, Math.round(getMarketUnitPrice(r.id, 'buy') * 25));
           const sellGain = Math.max(1, Math.round(getMarketUnitPrice(r.id, 'sell') * 25));
           refs.stock.textContent = `${fmt(state.resources[r.id])}/${fmt(getResourceCap(r.id))}`;
-          refs.buyBtn.textContent = `买25 (-${buyCost}币)`;
-          refs.sellBtn.textContent = `卖25 (+${sellGain}币)`;
+          refs.buyBtn.textContent = `买 -${buyCost}${goldUnit}`;
+          refs.sellBtn.textContent = `卖 +${sellGain}${goldUnit}`;
           refs.buyBtn.disabled = (state.resources.gold || 0) < buyCost || (state.resources[r.id] || 0) >= getResourceCap(r.id) - 0.5;
           refs.sellBtn.disabled = (state.resources[r.id] || 0) < 25 || (state.resources.gold || 0) >= getResourceCap('gold') - 0.5;
         }
@@ -3335,7 +3935,7 @@
     const trNet = document.getElementById('tradeNetGoldBadge');
     if (trBox && trGrid) {
       trBox.classList.toggle('hidden', routeCap <= 0);
-      if (trNet) trNet.textContent = `商路净币流 ${fmtRate(rates.tradeNetGold || 0)}`;
+      if (trNet) trNet.textContent = `商路净流 ${fmtRate(rates.tradeNetGold || 0)}`;
       if (routeCap > 0) {
         const tradeable = DATA.BASE_RESOURCES.filter(r => r.tradeable && isBaseResUnlocked(r.id));
         const rSig = `${originSig(state.origin)}|${tradeable.map(r => r.id).join(',')}`;
@@ -3344,19 +3944,19 @@
           trGrid.innerHTML = '';
           for (const r of tradeable) {
             const row = document.createElement('div');
-            row.className = 'rounded-lg bg-white border border-stone-300 px-2.5 py-1.5 flex items-center justify-between gap-2 shadow-2xs';
+            row.className = 'rounded-lg bg-white border border-stone-300 px-2.5 py-2 flex items-center justify-between gap-2 shadow-2xs';
             row.innerHTML = `
               <div class="min-w-0">
                 <div class="flex items-center gap-1.5">
-                  <span class="text-xs font-bold ${r.textCls}">${getResName(r.id)}</span>
-                  <span data-badge class="trade-route-badge mono text-[10px] px-1.5 py-0.2 rounded">0 条</span>
+                  <span class="text-sm font-bold ${r.textCls}">${getResName(r.id)}</span>
+                  <span data-badge class="trade-route-badge mono text-xs px-1.5 py-0.5 rounded">0 条</span>
                 </div>
-                <div data-flow class="mono text-[10px] text-stone-500 mt-0.5">未分配商路</div>
+                <div data-flow class="mono text-xs text-stone-500 mt-0.5">未分配</div>
               </div>
               <div class="flex items-center gap-1 shrink-0">
-                <button data-imp class="px-1.5 py-1 rounded bg-emerald-700 hover:bg-emerald-800 text-white text-[10px] font-bold transition disabled:opacity-40">+进口</button>
-                <button data-exp class="px-1.5 py-1 rounded bg-amber-600 hover:bg-amber-700 text-white text-[10px] font-bold transition disabled:opacity-40">-出口</button>
-                <button data-clr class="px-1.5 py-1 rounded bg-stone-100 hover:bg-stone-200 border border-stone-300 text-stone-700 text-[10px] font-semibold transition disabled:opacity-40">清零</button>
+                <button data-imp class="px-2 py-1 rounded bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold transition disabled:opacity-40">+进</button>
+                <button data-exp class="px-2 py-1 rounded bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold transition disabled:opacity-40">-出</button>
+                <button data-clr class="px-2 py-1 rounded bg-stone-100 hover:bg-stone-200 border border-stone-300 text-stone-700 text-xs font-semibold transition disabled:opacity-40">0</button>
               </div>
             `;
             const bImp = row.querySelector('[data-imp]');
@@ -3365,6 +3965,16 @@
             bImp.addEventListener('click', () => adjustTradeRoute(r.id, 1));
             bExp.addEventListener('click', () => adjustTradeRoute(r.id, -1));
             bClr.addEventListener('click', () => clearTradeRoute(r.id));
+            bindHover(row, 'route:' + r.id, () => {
+              const vm = (lastRates && lastRates.routeVolMult) || 1.0;
+              const perLine = (r.routeVol * vm).toFixed(1);
+              return {
+                title: `${getResName(r.id)} · 被动商路`,
+                tag: `单线 ${perLine}/s`,
+                desc: `进口按秒花${getResName('gold')}自动补货，出口按秒出售富余赚取${getResName('gold')}（单线价优于手动集市）。`,
+                meta: `剩余可用配额：${getTradeRouteCap() - getUsedTradeRoutes()} / ${getTradeRouteCap()} 条`
+              };
+            });
             trGrid.appendChild(row);
             routeEls[r.id] = {
               badge: row.querySelector('[data-badge]'),
@@ -3373,7 +3983,8 @@
             };
           }
         }
-        const volMult = (state.techs.sailing_rig ? 1.25 : 1.0) * (state.techs.celestial_navigation ? 1.20 : 1.0) * getMods().tradeVolumeMult;
+        const volMult = rates.routeVolMult || 1.0;
+        const goldUnit = getResName('gold').slice(0, 1);
         for (const r of tradeable) {
           const refs = routeEls[r.id];
           if (!refs) continue;
@@ -3381,18 +3992,18 @@
           const vol = Math.abs(cnt) * r.routeVol * volMult;
           if (cnt > 0) {
             const gCost = vol * getMarketUnitPrice(r.id, 'buy') * 0.62;
-            refs.badge.textContent = `进口 ×${cnt}`;
-            refs.badge.className = 'trade-route-badge mono text-[10px] px-1.5 py-0.2 rounded bg-emerald-100 text-emerald-900 border border-emerald-300 font-bold';
-            refs.flow.textContent = `+${vol.toFixed(1)}/s · 花 -${gCost.toFixed(1)}币/s`;
+            refs.badge.textContent = `进 ×${cnt}`;
+            refs.badge.className = 'trade-route-badge mono text-xs px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-900 border border-emerald-300 font-bold';
+            refs.flow.textContent = `+${vol.toFixed(1)}/s · -${gCost.toFixed(1)}${goldUnit}/s`;
           } else if (cnt < 0) {
             const gGain = vol * getMarketUnitPrice(r.id, 'sell') * 1.15;
-            refs.badge.textContent = `出口 ×${-cnt}`;
-            refs.badge.className = 'trade-route-badge mono text-[10px] px-1.5 py-0.2 rounded bg-amber-100 text-amber-950 border border-amber-300 font-bold';
-            refs.flow.textContent = `-${vol.toFixed(1)}/s · 赚 +${gGain.toFixed(1)}币/s`;
+            refs.badge.textContent = `出 ×${-cnt}`;
+            refs.badge.className = 'trade-route-badge mono text-xs px-1.5 py-0.5 rounded bg-amber-100 text-amber-950 border border-amber-300 font-bold';
+            refs.flow.textContent = `-${vol.toFixed(1)}/s · +${gGain.toFixed(1)}${goldUnit}/s`;
           } else {
             refs.badge.textContent = '0 条';
-            refs.badge.className = 'trade-route-badge mono text-[10px] px-1.5 py-0.2 rounded bg-stone-100 text-stone-600 border border-stone-300';
-            refs.flow.textContent = `单线 ${ (r.routeVol * volMult).toFixed(1) }/s`;
+            refs.badge.className = 'trade-route-badge mono text-xs px-1.5 py-0.5 rounded bg-stone-100 text-stone-600 border border-stone-300';
+            refs.flow.textContent = `单线 ${(r.routeVol * volMult).toFixed(1)}/s`;
           }
           const free = routeCap - usedRoutes;
           refs.bImp.disabled = free <= 0 && cnt >= 0;
@@ -3402,12 +4013,12 @@
       }
     }
 
-    // --- 4. 周边三城邦外交与青铜军团 ---
+    // --- 4. 周边三邻邦外交与军团（极简卡片 + 悬停详卡） ---
     const nbTitle = document.getElementById('neighborsSectionTitle');
     if (nbTitle) nbTitle.textContent = prof.isAquatic ? '🛡 周边三礁邦外交与礁甲军团' : '🛡 周边三城邦外交与青铜军团';
     const armyPower = computeArmyPower();
     const gpPill = document.getElementById('garrisonPowerPill');
-    if (gpPill) gpPill.textContent = `总军力 ${armyPower} (${getJobName('soldier')} ${state.jobs.soldier || 0}/${getJobCap('soldier')})`;
+    if (gpPill) gpPill.textContent = `军力 ${armyPower} (${getJobName('soldier')} ${state.jobs.soldier || 0}/${getJobCap('soldier')})`;
     const wwBadge = document.getElementById('warWearyBadge');
     if (wwBadge) {
       const showWw = state.warWearyTimer > 0 && state.gov !== 'autocracy';
@@ -3421,7 +4032,7 @@
       if (showMerc) {
         mercBtn.disabled = (state.resources.gold || 0) < 240;
         mercBtn.textContent = state.mercBoostTimer > 0
-          ? `🪙 雇佣兵助阵 (${Math.ceil(state.mercBoostTimer)}s)`
+          ? `🪙 雇佣先锋 (${Math.ceil(state.mercBoostTimer)}s)`
           : `🪙 重金募兵 (240${getResName('gold').slice(0, 1)})`;
       }
     }
@@ -3432,7 +4043,7 @@
     if (nbLock) {
       nbLock.classList.toggle('hidden', nbUnlocked);
       if (!nbUnlocked) {
-        nbLock.textContent = `研究「${getTechView(DATA.TECH_BY_ID.bronze_levy).name}」后通联周边三大${prof.isAquatic ? '礁邦' : '城邦'}，可派遣密探、缔结商盟、奇袭掠夺或围城纳贡！`;
+        nbLock.textContent = `研究「${getTechView(DATA.TECH_BY_ID.bronze_levy).name}」后通联周边三大${realm}。`;
       }
     }
     if (nbGrid) {
@@ -3446,36 +4057,32 @@
             const nv = getNeighborView(nb.id);
             const st = state.neighbors[nb.id];
             const card = document.createElement('div');
-            card.className = `neighbor-card rounded-lg border p-2.5 flex flex-col justify-between gap-2 ${
+            card.className = `neighbor-card sf-compact-card rounded-lg border flex flex-col justify-between gap-2 ${
               st.status === 'allied' ? 'bg-emerald-50/85 border-emerald-400'
               : (st.status === 'tributary' ? 'bg-amber-50/85 border-amber-400' : 'bg-white border-stone-300')
             }`;
-            const statusText = st.status === 'allied' ? '🤝 商盟友邦' : (st.status === 'tributary' ? '👑 纳贡附庸' : '中立邻邦');
+            const statusText = st.status === 'allied' ? '🤝 商盟' : (st.status === 'tributary' ? '👑 附庸' : '中立');
             const statusCls = st.status === 'allied'
               ? 'bg-emerald-700 text-white'
               : (st.status === 'tributary' ? 'bg-amber-700 text-white' : 'bg-stone-200 text-stone-700');
-            const tribPreview = Object.entries(nb.tribute).map(([k, v]) => `${getResName(k)}+${v}/s`).join(' ');
+            const tribPreview = Object.entries(nb.tribute).map(([k, v]) => `${getResName(k)}+${v}/s`).join(' · ');
             card.innerHTML = `
               <div class="space-y-1">
-                <div class="flex items-center justify-between gap-1">
-                  <span class="text-xs font-bold text-stone-900">${nv.name}</span>
-                  <span class="text-[9.5px] px-1.5 py-0.2 rounded font-bold ${statusCls}">${statusText}</span>
+                <div class="flex items-center justify-between gap-1.5">
+                  <span class="text-sm font-bold text-stone-900 truncate">${nv.name}</span>
+                  <span class="text-xs px-1.5 py-0.5 rounded font-bold shrink-0 ${statusCls}">${statusText}</span>
                 </div>
-                <div class="text-[10px] text-stone-500">${nv.specialty}</div>
-                <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[10px] mono text-stone-700 pt-0.5">
+                <div class="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-xs mono text-stone-700">
                   <span data-mil>守军 ${nb.mil}</span>
                   <span data-rel>关系 ${st.rel}</span>
-                  <span data-intel class="text-teal-800 font-semibold">情报 Lv.${st.intel}</span>
-                </div>
-                <div class="text-[9.5px] text-amber-900 bg-amber-50/70 border border-amber-200/80 rounded px-1.5 py-0.5">
-                  附庸岁贡：${tribPreview} · 全局 +4%
+                  <span data-intel class="text-teal-800 font-semibold">情报 ${st.intel}/3</span>
                 </div>
               </div>
               <div class="grid grid-cols-2 gap-1">
-                <button data-spy class="px-1.5 py-1 rounded bg-teal-700 hover:bg-teal-800 text-white text-[10px] font-bold transition disabled:opacity-40">派遣密探</button>
-                <button data-ally class="px-1.5 py-1 rounded bg-emerald-700 hover:bg-emerald-800 text-white text-[10px] font-bold transition disabled:opacity-40">商盟结好</button>
-                <button data-raid class="px-1.5 py-1 rounded bg-amber-700 hover:bg-amber-800 text-white text-[10px] font-bold transition disabled:opacity-40">奇袭掠夺</button>
-                <button data-vassal class="px-1.5 py-1 rounded bg-rose-700 hover:bg-rose-800 text-white text-[10px] font-bold transition disabled:opacity-40">围城纳贡</button>
+                <button data-spy class="px-1.5 py-1 rounded bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold transition disabled:opacity-40">刺探</button>
+                <button data-ally class="px-1.5 py-1 rounded bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold transition disabled:opacity-40">商盟</button>
+                <button data-raid class="px-1.5 py-1 rounded bg-amber-700 hover:bg-amber-800 text-white text-xs font-bold transition disabled:opacity-40">奇袭</button>
+                <button data-vassal class="px-1.5 py-1 rounded bg-rose-700 hover:bg-rose-800 text-white text-xs font-bold transition disabled:opacity-40">收服</button>
               </div>
             `;
             const bSpy = card.querySelector('[data-spy]');
@@ -3493,8 +4100,9 @@
               return {
                 title: `${nv.name}（${statusText}）`,
                 tag: nv.specialty,
-                desc: `结盟需 ${allyTxt}（永久全局 +3% & 贸易 -6%）；奇袭需 ${Math.round(effM * 0.72)} 军力；围城纳贡需 ${effM} 军力。`,
-                meta: `派遣密探需 ${getNeighborSpyCost(nb.id)} ${getResName('gold')}（可削弱守军与结盟花费）`
+                desc: `结盟需 ${allyTxt}（永久全局 +3% 且采购 -6%）；奇袭需 ${Math.round(effM * 0.72)} 军力；收服纳贡需 ${effM} 军力。`,
+                effect: `附庸岁贡：${tribPreview} · 全局 +4%`,
+                meta: `${prof.isAquatic ? '派探子' : '派密探'}需 ${getNeighborSpyCost(nb.id)} ${getResName('gold')}（削弱守军与结盟费）`
               };
             });
             nbGrid.appendChild(card);
@@ -3508,6 +4116,7 @@
         }
 
         const hasSpy = !!state.techs.diplomatic_spies && (state.buildings.spy_guild || 0) >= 1;
+        const goldUnit = getResName('gold').slice(0, 1);
         for (const nb of DATA.NEIGHBORS) {
           const refs = neighborEls[nb.id];
           const st = state.neighbors[nb.id];
@@ -3519,26 +4128,26 @@
 
           refs.milEl.textContent = `守军 ${effMil}`;
           refs.relEl.textContent = `关系 ${st.rel}`;
-          refs.intelEl.textContent = `情报 Lv.${st.intel}/3`;
+          refs.intelEl.textContent = `情报 ${st.intel}/3`;
 
           const cdTxt = st.cooldown > 0 ? `(${Math.ceil(st.cooldown)}s)` : '';
-          refs.bSpy.textContent = st.intel >= 3 ? '情报已满' : `${prof.isAquatic ? '派探子' : '派密探'}(${spyCost}币)`;
+          refs.bSpy.textContent = st.intel >= 3 ? '情报满' : `${prof.isAquatic ? '探子' : '密探'} ${spyCost}${goldUnit}`;
           refs.bSpy.disabled = !hasSpy || st.intel >= 3 || st.cooldown > 0 || (state.resources.gold || 0) < spyCost;
 
-          refs.bAlly.textContent = st.status === 'allied' ? '已结商盟' : (st.status === 'tributary' ? '已为附庸' : `商盟(${allyCost.gold}币/${allyCost.linen}织)`);
+          refs.bAlly.textContent = st.status === 'allied' ? '已结盟' : (st.status === 'tributary' ? '已附庸' : `商盟`);
           refs.bAlly.disabled = st.status !== 'neutral' || !isCraftUnlocked('linen') || !canAfford(allyCost);
 
-          refs.bRaid.textContent = cdTxt ? `休整${cdTxt}` : `奇袭(需${raidReq}力)`;
+          refs.bRaid.textContent = cdTxt ? `休整${cdTxt}` : `奇袭(${raidReq})`;
           refs.bRaid.disabled = st.cooldown > 0 || armyPower < raidReq || ((state.jobs.soldier || 0) < 1 && state.mercBoostTimer <= 0);
 
-          refs.bVassal.textContent = st.status === 'tributary' ? '已纳贡' : `围城(需${effMil}力)`;
+          refs.bVassal.textContent = st.status === 'tributary' ? '已纳贡' : `收服(${effMil})`;
           refs.bVassal.disabled = st.status === 'tributary' || armyPower < effMil || ((state.jobs.soldier || 0) < 1 && state.mercBoostTimer <= 0);
         }
       }
     }
   }
 
-  // ----- 四幕 38 项科技树页（持久 DOM） -----
+  // ----- 四幕 48 项科技树页（极简持久 DOM + 悬浮详卡） -----
   const techTreeEls = {};
   function renderTechTreePanel(force = false) {
     if (force) sig.techTree = '';
@@ -3568,18 +4177,15 @@
           ? 'bg-emerald-700 text-amber-50'
           : (doneCount > 0 ? 'bg-amber-100 text-amber-900 border border-amber-300' : 'bg-stone-200 text-stone-600');
         const wonderTag = tm.tier === 4 && state.techs.ziggurat_blueprint
-          ? `<span class="text-[10px] mono px-1.5 py-0.2 rounded ${ws >= 4 ? 'bg-teal-100 text-teal-900 border border-teal-300' : 'bg-amber-50 text-amber-900 border border-amber-300'} font-semibold">${prof.wonderName} ${ws}/4</span>`
+          ? `<span class="text-xs mono px-2 py-0.5 rounded ${ws >= 4 ? 'bg-teal-100 text-teal-900 border border-teal-300' : 'bg-amber-50 text-amber-900 border border-amber-300'} font-semibold">${prof.wonderName} ${ws}/4</span>`
           : '';
         box.innerHTML = `
           <div class="act-header-card flex flex-wrap items-center justify-between gap-2">
-            <div class="min-w-0">
-              <div class="text-[11.5px] font-bold text-stone-900">${tm.title}</div>
-              <div class="text-[10px] text-stone-500">${tm.subtitle}</div>
-            </div>
-            <div class="flex items-center gap-1.5 shrink-0">
+            <div class="text-sm font-bold text-stone-900">${tm.title}</div>
+            <div class="flex items-center gap-2 shrink-0">
               ${wonderTag}
-              <span class="text-[10px] mono px-1.5 py-0.2 rounded-full font-bold ${badgeCls}">${doneCount} / ${actTechs.length}</span>
-              <div class="w-14 h-1.5 bg-stone-200 rounded-full overflow-hidden hidden sm:block">
+              <span class="text-xs mono px-2 py-0.5 rounded-full font-bold ${badgeCls}">${doneCount} / ${actTechs.length}</span>
+              <div class="w-16 h-1.5 bg-stone-200 rounded-full overflow-hidden hidden sm:block">
                 <div class="h-full ${allDone ? 'bg-emerald-600' : 'bg-amber-600'}" style="width:${pct}%"></div>
               </div>
             </div>
@@ -3598,10 +4204,10 @@
           const card = document.createElement('button');
           card.dataset.techId = t.id;
           card.className = done
-            ? 'rounded-lg bg-teal-50/90 border border-teal-400 p-2 text-left cursor-default'
+            ? 'sf-compact-card rounded-lg bg-teal-50/90 border border-teal-400 text-left cursor-default flex flex-col justify-between'
             : (prereqOk
-              ? `evolve-btn p-2 text-left flex flex-col justify-between ${avail && canAfford(cost) ? 'is-tech-ready' : ''}`
-              : 'evolve-ghost-card p-2 text-left cursor-default');
+              ? `evolve-btn sf-compact-card text-left flex flex-col justify-between ${avail && canAfford(cost) ? 'is-tech-ready' : ''}`
+              : 'evolve-ghost-card sf-compact-card text-left cursor-default flex flex-col justify-between');
 
           const missingPrereqs = (t.prereqs || [])
             .filter(pid => !state.techs[pid])
@@ -3613,24 +4219,32 @@
 
           card.innerHTML = `
             <div>
-              <div class="flex items-center justify-between gap-1">
-                <span class="text-xs font-bold ${done ? 'text-teal-950' : (prereqOk ? 'text-stone-900' : 'text-stone-500')}">${tv.name}</span>
-                <span class="text-[9.5px] px-1.5 py-0.2 rounded mono font-semibold shrink-0 ${statusCls}">${statusLabel}</span>
+              <div class="flex items-center justify-between gap-1.5">
+                <span class="text-sm font-bold truncate ${done ? 'text-teal-950' : (prereqOk ? 'text-stone-900' : 'text-stone-500')}">${tv.name}</span>
+                <span class="text-xs px-1.5 py-0.5 rounded mono font-semibold shrink-0 ${statusCls}">${statusLabel}</span>
               </div>
-              <div class="text-[10.5px] ${done ? 'text-teal-900/80' : 'text-stone-600'} mt-0.5 leading-snug">${tv.effectTag}</div>
-              ${!done && missingPrereqs.length ? `<div class="text-[9.5px] text-stone-500 mt-0.5">需前置：${missingPrereqs.join('、')}</div>` : ''}
-              ${!done && (t.requiresHighFurnace || t.requiresWonderStage) ? `<div class="text-[9.5px] mono mt-0.5 ${extraOk ? 'text-teal-800 font-semibold' : 'text-rose-700 font-semibold'}">前提：${getTechExtraReqText(t)}</div>` : ''}
+              ${!done && missingPrereqs.length ? `<div class="text-xs text-stone-500 mt-1 truncate">前置：${missingPrereqs.join('、')}</div>` : ''}
+              ${!done && (t.requiresHighFurnace || t.requiresWonderStage) ? `<div class="text-xs mono mt-1 ${extraOk ? 'text-teal-800 font-semibold' : 'text-rose-700 font-semibold'}">前提：${getTechExtraReqText(t)}</div>` : ''}
             </div>
-            ${done ? '' : `<div class="text-[10px] mono mt-1 pt-1 border-t border-stone-200/70" data-cost>${formatCostInline(cost)}</div>`}
+            ${done
+              ? `<div class="text-xs text-teal-800 mt-1 truncate">${tv.effectTag}</div>`
+              : `<div class="text-xs mono mt-1.5 pt-1 border-t border-stone-200/70" data-cost>${formatCostInline(cost)}</div>`}
           `;
           if (prereqOk && !done) card.addEventListener('click', () => researchTech(t.id));
           bindHover(card, 'techtree:' + t.id, () => {
             const ex = getTechExtraReqText(t);
+            const c = getTechCost(t.id);
+            const lines = [];
+            if (missingPrereqs.length) lines.push(`需先研究：${missingPrereqs.join('、')}`);
+            if (ex) lines.push(`额外前提：${ex}`);
             return {
               title: tv.name,
-              tag: done ? `第 ${t.tier} 幕 · 已完成` : (avail ? `第 ${t.tier} 幕 · 可研究` : `第 ${t.tier} 幕 · 未解锁`),
+              tag: done ? `第 ${t.tier} 幕 · 已掌握` : (avail ? `第 ${t.tier} 幕 · 可研究` : `第 ${t.tier} 幕 · 未解锁`),
               desc: tv.desc,
-              meta: done ? tv.effectTag : (ex ? `前提：${ex} ｜ ` : '') + getCostEtaText(getTechCost(t.id))
+              effect: tv.effectTag,
+              lines: lines.length ? lines : null,
+              costHtml: done ? '' : formatCostInline(c),
+              meta: done ? '效果已永久生效' : getCostEtaText(c)
             };
           });
           grid.appendChild(card);
@@ -3685,21 +4299,21 @@
       : `<div class="w-14 h-14 rounded-lg bg-teal-100 border border-teal-300 flex items-center justify-center text-lg font-bold text-teal-900 shrink-0">${sp.name.slice(0, 1)}</div>`;
 
     const modeTags = [];
-    if (prof.isAquatic) modeTags.push('<span class="px-1.5 py-0.2 rounded bg-teal-100 text-teal-900 border border-teal-300 text-[10px] font-semibold">🌊 水栖深海青铜礁邦风貌</span>');
-    if (prof.isFungi) modeTags.push('<span class="px-1.5 py-0.2 rounded bg-amber-100 text-amber-900 border border-amber-300 text-[10px] font-semibold">🍄 菌肥循环庄园</span>');
-    if (mods.queueCapBonus > 0) modeTags.push(`<span class="px-1.5 py-0.2 rounded bg-teal-100 text-teal-900 border border-teal-300 text-[10px] font-semibold">🐙 队列上限 ${getQueueCap()} 格</span>`);
-    if (o.era1WonderStage >= 4) modeTags.push('<span class="px-1.5 py-0.2 rounded bg-emerald-100 text-emerald-950 border border-emerald-300 text-[10px] font-semibold">🏛 继承石器奇观荣光</span>');
+    if (prof.isAquatic) modeTags.push('<span class="px-2 py-0.5 rounded bg-teal-100 text-teal-900 border border-teal-300 text-xs font-semibold">🌊 水栖深海青铜礁邦</span>');
+    if (prof.isFungi) modeTags.push('<span class="px-2 py-0.5 rounded bg-amber-100 text-amber-900 border border-amber-300 text-xs font-semibold">🍄 菌肥循环庄园</span>');
+    if (mods.queueCapBonus > 0) modeTags.push(`<span class="px-2 py-0.5 rounded bg-teal-100 text-teal-900 border border-teal-300 text-xs font-semibold">🐙 队列上限 ${getQueueCap()} 格</span>`);
+    if (o.era1WonderStage >= 4) modeTags.push('<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-950 border border-emerald-300 text-xs font-semibold">🏛 继承石器奇观</span>');
 
     heroEl.innerHTML = `
       <div class="flex flex-col sm:flex-row sm:items-center gap-3">
         ${spriteHtml}
         <div class="min-w-0 flex-1 space-y-1">
           <div class="flex flex-wrap items-center gap-1.5">
-            <span class="text-sm font-bold text-stone-900">${sp.name}</span>
-            <span class="text-[10.5px] px-1.5 py-0.2 rounded border ${genus.badgeCls} font-semibold">${genus.name} · ${sp.clade}</span>
-            <span class="text-[10.5px] px-1.5 py-0.2 rounded bg-white border border-stone-300 text-stone-700 font-medium">建城地形：${hab.name}</span>
+            <span class="text-base font-bold text-stone-900">${sp.name}</span>
+            <span class="text-xs px-2 py-0.5 rounded border ${genus.badgeCls} font-semibold">${genus.name} · ${sp.clade}</span>
+            <span class="text-xs px-2 py-0.5 rounded bg-white border border-stone-300 text-stone-700 font-medium">${hab.name}</span>
           </div>
-          <p class="text-[11px] text-stone-600 leading-snug">${sp.lore}</p>
+          <p class="text-xs text-stone-600 leading-snug">${sp.lore}</p>
           ${modeTags.length ? `<div class="flex flex-wrap gap-1 pt-0.5">${modeTags.join('')}</div>` : ''}
         </div>
       </div>
@@ -3713,12 +4327,12 @@
         : (fx.tone === 'neg' ? 'bg-rose-50/85 border-rose-300 text-rose-950' : 'bg-amber-50/85 border-amber-300 text-amber-950');
       const badgeCls = fx.tone === 'pos' ? 'bg-emerald-700 text-white' : (fx.tone === 'neg' ? 'bg-rose-700 text-white' : 'bg-amber-700 text-white');
       return `
-        <div class="rounded-lg border p-2 ${cls}">
-          <div class="flex items-center justify-between gap-1">
-            <span class="text-xs font-bold">${fx.name}</span>
-            <span class="text-[9.5px] px-1.5 py-0.2 rounded ${badgeCls} font-semibold shrink-0">${fx.source}</span>
+        <div class="rounded-lg border p-2.5 ${cls}">
+          <div class="flex items-center justify-between gap-1.5">
+            <span class="text-sm font-bold">${fx.name}</span>
+            <span class="text-xs px-1.5 py-0.5 rounded ${badgeCls} font-semibold shrink-0">${fx.source}</span>
           </div>
-          <div class="text-[11px] opacity-90 mt-0.5 leading-snug">${fx.desc}</div>
+          <div class="text-xs opacity-90 mt-1 leading-snug">${fx.desc}</div>
         </div>
       `;
     }).join('');
@@ -3737,16 +4351,16 @@
     sig.queue = qSig;
 
     if (!state.queue.length) {
-      list.innerHTML = '<div class="text-stone-400 text-[10.5px] py-1 text-center">暂无排队项目（按住 Q 点击可排队）</div>';
+      list.innerHTML = '<div class="text-stone-400 text-xs py-1 text-center">暂无排队（Q+点可加入）</div>';
       return;
     }
     list.innerHTML = '';
     state.queue.forEach((item, idx) => {
       const row = document.createElement('div');
-      row.className = 'flex items-center justify-between gap-1 px-1.5 py-1 rounded bg-amber-50/80 border border-stone-200';
+      row.className = 'flex items-center justify-between gap-1 px-2 py-1 rounded bg-amber-50/80 border border-stone-200 text-xs';
       const label = item.kind === 'tech'
         ? `突破：${getTechView(DATA.TECH_BY_ID[item.id]).name}`
-        : `建筑：${getBldName(item.id)}`;
+        : `工程：${getBldName(item.id)}`;
       row.innerHTML = `<span class="truncate text-stone-800 font-medium">${idx + 1}. ${label}</span><button class="text-stone-400 hover:text-rose-700 px-1 font-bold">✕</button>`;
       row.querySelector('button').addEventListener('click', () => {
         state.queue.splice(idx, 1);
@@ -3768,7 +4382,7 @@
       const cls = l.cat === 'crisis'
         ? 'bg-rose-50/90 border-rose-200 text-rose-950'
         : (l.cat === 'milestone' ? 'bg-emerald-50/90 border-emerald-200 text-stone-800' : 'bg-stone-50/80 border-stone-200/80 text-stone-700');
-      return `<div class="rounded px-1.5 py-1 border ${cls}"><span class="mono text-[9.5px] text-stone-400 mr-1">D${l.day}</span>${l.text}</div>`;
+      return `<div class="rounded px-2 py-1 border ${cls}"><span class="mono text-xs text-stone-400 mr-1">D${l.day}</span>${l.text}</div>`;
     }).join('');
   }
 
@@ -3789,7 +4403,7 @@
       overview: '总览',
       acropolis: '王庭',
       foundry: prof.isAquatic ? '铸区' : '铸坊',
-      farmland: prof.isAquatic ? '藻庄' : '良田',
+      farmland: prof.isAquatic ? '藻庄' : '农庄',
       frontier: '矿堡',
       harbor: prof.isAquatic ? '洋流' : '商栈'
     };
@@ -3822,15 +4436,16 @@
     const exitBtn = document.getElementById('btnExitZone');
     const quickStatus = document.getElementById('stageQuickStatus');
     const unlockedCount = DATA.ZONES.filter(z => DATA.isZoneUnlocked(z.id, state)).length;
+    const realm = prof.isAquatic ? '深海礁区' : '城邦区';
     if (active === 'overview') {
       if (badge) badge.textContent = prof.isAquatic ? '深海礁邦总览' : '青铜城邦总览';
       if (exitBtn) exitBtn.classList.add('hidden');
-      if (quickStatus) quickStatus.textContent = `已开辟 ${unlockedCount}/5 个城邦区 · 点击已开辟区域进入互动`;
+      if (quickStatus) quickStatus.textContent = `已开辟 ${unlockedCount}/5 ${realm} · 点击进入互动`;
     } else {
       const zName = DATA.getZoneDisplayName(active, state, prof);
-      if (badge) badge.textContent = `子场景：${zName}`;
+      if (badge) badge.textContent = zName;
       if (exitBtn) exitBtn.classList.remove('hidden');
-      if (quickStatus) quickStatus.textContent = '点击地标与城邦设施直接互动 · 滚轮缩小 / Esc 返回总览';
+      if (quickStatus) quickStatus.textContent = '点击设施直接互动 · Esc 返回总览';
     }
   }
 
@@ -3839,8 +4454,6 @@
     const prof = getProfile();
     const rates = lastRates || computeRates();
     const season = getSeason();
-    const weather = getWeather();
-    const night = isNightTime();
     const popCap = getPopCap();
     const pct = computeEraProgressPct();
 
@@ -3853,29 +4466,28 @@
 
     const cwEl = document.getElementById('clockWeatherBadge');
     if (cwEl) {
-      const wName = prof.isAquatic ? weather.oceanName : weather.landName;
-      const dn = night ? '🌙 夜' : '☀ 昼';
-      cwEl.textContent = `${dn} · ${season.icon}${season.name} 第${getDayInSeason()}天 · ${wName}`;
+      cwEl.textContent = prof.isAquatic ? season.oceanBadge : season.landBadge;
     }
 
     const moraleEl = document.getElementById('moraleBadge');
     if (moraleEl) {
       moraleEl.textContent = `士气 ${rates.morale.value}%`;
-      moraleEl.title = rates.morale.breakdown;
     }
 
     const warnEl = document.getElementById('foodWarnBadge');
     if (warnEl) warnEl.classList.toggle('hidden', !rates.starving);
 
-    // 动态适配水栖/陆地静态标题
+    // 动态适配水栖/陆地标题（零干陆漏词）
     const lblBaseRes = document.getElementById('lblBaseResTitle');
     if (lblBaseRes) lblBaseRes.textContent = prof.isAquatic ? '礁邦资源' : '城邦资源';
     const lblCitySt = document.getElementById('lblCityStatusTitle');
     if (lblCitySt) lblCitySt.textContent = prof.isAquatic ? '礁邦概况' : '城邦概况';
     const lblBlds = document.getElementById('lblBuildingsSection');
-    if (lblBlds) lblBlds.textContent = prof.isAquatic ? '深海礁邦建筑（18 座可见工程）' : '城邦建筑（18 座可见工程）';
+    if (lblBlds) lblBlds.textContent = prof.isAquatic ? '深海礁邦工程（18 座）' : '城邦建筑（18 座）';
     const lblCivicAct = document.getElementById('civicActionTitle');
-    if (lblCivicAct) lblCivicAct.textContent = prof.isAquatic ? '深海庆典与军备动员' : '城邦庆典与军备动员';
+    if (lblCivicAct) lblCivicAct.textContent = prof.isAquatic ? '深海庆典与动员' : '城邦庆典与动员';
+    const logTitle = document.getElementById('logPanelTitle');
+    if (logTitle) logTitle.textContent = prof.isAquatic ? '礁邦编年' : '城邦日志';
 
     // 手动采掘按钮
     document.getElementById('lblGatherFood').textContent = prof.manualLabels.food;
@@ -3936,10 +4548,12 @@
         document.getElementById('raidPhaseTag').textContent = r.phase === 'warn' ? '边防预警' : '敌军抵近';
         document.getElementById('raidTitle').textContent = `${r.name}（目标：${DATA.getZoneDisplayName(r.zone, state, prof)}）`;
         document.getElementById('raidCountdown').textContent = `${Math.ceil(r.remaining)}秒`;
-        document.getElementById('raidDesc').textContent = `我方军力 ${def} vs 来犯敌力 ${r.power} — 派${getJobName('soldier')}驻防或点击右侧督战迎敌！`;
+        document.getElementById('raidDesc').textContent = `我方军力 ${def} vs 来犯敌力 ${r.power} — 派${getJobName('soldier')}驻防或点击右侧迎敌！`;
       }
     }
 
+    renderEventPill();
+    renderEventBuffsStrip();
     renderBaseResources();
     renderCraftResources();
     syncZoneNavLabels();
@@ -3950,7 +4564,7 @@
     else if (activeTab === 'traits') renderTraitsPanel(false);
     renderQueue();
     renderLogs();
-    if (hoveredFn) setHoverBox(hoveredFn());
+    if (hoveredFn) setHoverBox(hoveredFn(), { isRefresh: true });
   }
 
   function renderAllPanels(force = false) {
@@ -4004,6 +4618,7 @@
     saveGame();
     closeStartModal();
     hoveredKey = null;
+    hoveredEl = null;
     hoveredFn = null;
     renderAllPanels(true);
     setHoverBox(null);
@@ -4260,13 +4875,95 @@
     document.getElementById('btnGatherStone').addEventListener('click', () => doManualGather('stone'));
     document.getElementById('btnGatherOre').addEventListener('click', () => doManualGather('ore'));
 
-    // 袭扰、庆典、募兵、立制跳转、仪式
+    // 袭扰、庆典、募兵、立制跳转、仪式、时代抉择弹窗
     document.getElementById('btnRepelRaid').addEventListener('click', repelRaidClick);
     document.getElementById('btnFestival').addEventListener('click', triggerFestival);
     document.getElementById('btnRecruitGold').addEventListener('click', hireMercenaries);
     document.getElementById('btnHireMercs').addEventListener('click', hireMercenaries);
     document.getElementById('btnJumpGov').addEventListener('click', () => switchTab('civic'));
     document.getElementById('btnOpenCeremony').addEventListener('click', openCeremonyModal);
+
+    const dilemmaBtn = document.getElementById('btnDilemmaEvent');
+    if (dilemmaBtn) dilemmaBtn.addEventListener('click', openEventModal);
+    const closeEvBtn = document.getElementById('btnCloseEventModal');
+    if (closeEvBtn) closeEvBtn.addEventListener('click', closeEventModal);
+    const evModalEl = document.getElementById('eventModal');
+    if (evModalEl) {
+      evModalEl.addEventListener('click', (e) => {
+        if (e.target === evModalEl) closeEventModal();
+      });
+    }
+
+    // 顶栏状态徽章与亲手采掘悬浮详卡
+    const cwBadge = document.getElementById('clockWeatherBadge');
+    if (cwBadge) {
+      bindHover(cwBadge, 'hdr:season', () => {
+        const prof = getProfile();
+        const s = getSeason();
+        const w = getWeather();
+        const wName = prof.isAquatic ? w.oceanName : w.landName;
+        return {
+          title: `${prof.isAquatic ? s.oceanBadge : s.landBadge}`,
+          tag: `第 ${getDayInSeason()}/${DATA.DAYS_PER_SEASON} 天 · ${wName}`,
+          desc: prof.isAquatic ? s.oceanDesc : s.desc,
+          lines: [`当前天象：${wName}（产出 ×${(w.prodMult || 1).toFixed(2)}，士气 ${(w.moraleMod || 0) >= 0 ? '+' : ''}${w.moraleMod || 0}%）`],
+          meta: `连续四季循环（每季 ${DATA.SECONDS_PER_SEASON}s · 当前累计第 ${state.totalDays} 天）`
+        };
+      });
+    }
+    const moraleBadgeEl = document.getElementById('moraleBadge');
+    if (moraleBadgeEl) {
+      bindHover(moraleBadgeEl, 'hdr:morale', () => {
+        const rates = lastRates || computeRates();
+        return {
+          title: `士气 ${rates.morale.value}%（上限 ${rates.morale.max}%）`,
+          tag: `全局效率 ×${rates.morale.prodMult.toFixed(2)}`,
+          desc: rates.morale.breakdown,
+          meta: '低于 100% 等比减产，高于 100% 每 +2% 增产 +1%；重税与饥荒在封顶后扣减'
+        };
+      });
+    }
+    const govHdrEl = document.getElementById('govHeaderBadge');
+    if (govHdrEl) {
+      bindHover(govHdrEl, 'hdr:gov', () => {
+        const gv = getGovView(state.gov);
+        return {
+          title: gv.name,
+          tag: '当前政体',
+          desc: `优势：${gv.pros}`,
+          lines: [`代价：${gv.cons}`],
+          meta: '前往「政商外交」可改制政体与确立理念路线'
+        };
+      });
+    }
+    [
+      { id: 'btnGatherFood', type: 'food' },
+      { id: 'btnGatherLumber', type: 'lumber' },
+      { id: 'btnGatherStone', type: 'stone' },
+      { id: 'btnGatherOre', type: 'ore' }
+    ].forEach(({ id, type }) => {
+      const btn = document.getElementById(id);
+      if (!btn) return;
+      bindHover(btn, 'gather:' + type, () => {
+        const prof = getProfile();
+        const label = prof.manualLabels[type];
+        if (type === 'ore') {
+          const og = getManualGain('ore');
+          return {
+            title: label,
+            tag: '亲手采掘',
+            desc: `点击立即采掘 +${og.copper} ${getResName('copper')}${og.tin > 0 ? ` 与 +${og.tin} ${getResName('tin')}` : ''}。`,
+            meta: '受物种采集特质与矿脉科技加成'
+          };
+        }
+        return {
+          title: label,
+          tag: '亲手采掘',
+          desc: `点击立即获得 +${getManualGain(type)} ${getResName(type)}。`,
+          meta: '受物种采集特质与基础科技加成'
+        };
+      });
+    });
 
     // 税率滑块（一次绑定，绝不被 100ms 刷新覆盖）
     const slider = document.getElementById('taxSlider');
@@ -4317,8 +5014,12 @@
         chkQ.checked = queueMode;
         renderBuildPanel(false);
       } else if (e.key === 'Escape') {
-        if (stageExpanded) setStageExpanded(false);
-        else if (SCENE.getActiveZone() !== 'overview') {
+        const em = document.getElementById('eventModal');
+        if (em && !em.classList.contains('hidden')) {
+          closeEventModal();
+        } else if (stageExpanded) {
+          setStageExpanded(false);
+        } else if (SCENE.getActiveZone() !== 'overview') {
           SCENE.exitToOverview();
           syncZoneNavLabels();
         }
@@ -4422,7 +5123,7 @@
       renderAllPanels(true);
       saveModal.classList.add('hidden');
       saveModal.classList.remove('flex');
-      showToast('已重置当前城邦进度');
+      showToast('已重置当前进度');
     });
 
     // 收官仪式弹窗
@@ -4458,7 +5159,7 @@
   // =========================================================================
   function loadPreset(presetName, speciesId, habitatId) {
     const spId = speciesId || state.origin.speciesId || 'homo_sapiens';
-    const habId = habitatId || state.origin.habitat || SHARED.getRecommendedHabitat(spId);
+    const habId = habitatId || (SHARED.isAquaticSpecies(spId) ? 'coastal' : (speciesId ? SHARED.getRecommendedHabitat(spId) : (state.origin.habitat || SHARED.getRecommendedHabitat(spId))));
     const imprints = state.origin.imprints && state.origin.imprints.length ? state.origin.imprints : ['fluid_membrane', 'heterotrophy'];
     state = createFreshState({ speciesId: spId, habitat: habId, imprints, crisesSurvived: ['oxygen', 'snowball'], source: 'preset' });
     cachedOriginSig = '';
@@ -4466,8 +5167,9 @@
     if (presetName === 'civic') {
       const techs = [
         'tin_prospecting', 'bronze_smelting', 'clay_tablets', 'bronze_plough', 'brick_firing', 'coinage', 'bronze_levy', 'agora_market',
+        'alloy_hardening', 'granary_accounting',
         'city_charter', 'tax_law', 'royal_vault', 'river_wharf', 'trade_routes', 'hieroglyph_archive', 'loom_weaving', 'stone_aqueduct',
-        'city_fortification', 'diplomatic_spies'
+        'city_fortification', 'diplomatic_spies', 'standard_coinage', 'river_dredging'
       ];
       for (const id of techs) state.techs[id] = true;
       state.buildings = Object.assign(createZeroBuildings(), {
@@ -4478,6 +5180,7 @@
       });
       state.gov = 'oligarchy';
       state.taxRate = 25;
+      state.tradeRoutes = { food: -1, lumber: 0, stone: 0, copper: 0, tin: 1 };
       state.pop = Math.min(getPopCap(), 26);
       state.peakPop = state.pop;
       state.jobs = Object.assign(createZeroJobs(), {
@@ -4487,6 +5190,7 @@
       state.resources = { food: 720, lumber: 540, stone: 620, copper: 380, tin: 240, gold: 850, knowledge: 520 };
       state.crafts = { bronze: 42, brick: 48, linen: 36 };
       state.totalDays = 56;
+      state.seasonProgress = 1.25;
     } else if (presetName === 'wonder') {
       for (const t of DATA.TECHS) {
         if (t.id !== 'dawn_of_iron') state.techs[t.id] = true;
@@ -4499,6 +5203,8 @@
       });
       state.gov = 'democracy';
       state.taxRate = 20;
+      state.doctrines = { fork_expansion: 'maritime_commerce', fork_order: 'civic_rites' };
+      state.tradeRoutes = { food: -1, lumber: -1, stone: 0, copper: 1, tin: 1 };
       state.wonderStage = 3;
       state.pop = Math.min(getPopCap(), 48);
       state.peakPop = state.pop;
@@ -4509,6 +5215,7 @@
       state.resources = { food: 2200, lumber: 1400, stone: 2800, copper: 1600, tin: 1100, gold: 4100, knowledge: 3500 };
       state.crafts = { bronze: 220, brick: 240, linen: 150 };
       state.totalDays = 210;
+      state.seasonProgress = 2.35;
     } else if (presetName === 'iron') {
       for (const t of DATA.TECHS) state.techs[t.id] = true;
       state.buildings = Object.assign(createZeroBuildings(), {
@@ -4519,12 +5226,14 @@
       });
       state.gov = 'theocracy';
       state.taxRate = 20;
+      state.doctrines = { fork_expansion: 'frontier_hegemony', fork_order: 'codified_law' };
       state.wonderStage = 4;
       state.pop = Math.min(getPopCap(), 50);
       state.peakPop = state.pop;
       state.era2Completed = true;
       state.era2Result = buildEra2Result();
       state.totalDays = 240;
+      state.seasonProgress = 3.25;
     }
 
     if (SCENE.resetProgressionTracker) SCENE.resetProgressionTracker();
@@ -4533,9 +5242,11 @@
     }
     saveGame();
     closeStartModal();
+    closeEventModal();
     const cm = document.getElementById('ceremonyModal');
     if (cm) { cm.classList.add('hidden'); cm.classList.remove('flex'); }
     hoveredKey = null;
+    hoveredEl = null;
     hoveredFn = null;
     renderAllPanels(true);
     setHoverBox(null);
@@ -4549,6 +5260,8 @@
     rates: () => lastRates || computeRates(),
     computeRates,
     computeMorale,
+    getDoctrineMods,
+    getEventBuffTotals,
     getResourceCap,
     getPopCap,
     getJobCap,
@@ -4562,6 +5275,13 @@
     computeArmyPower,
     getTradeRouteCap,
     getUsedTradeRoutes,
+    seasonProgress: getSeasonProgress,
+    setSeasonProgress(v) {
+      state.seasonProgress = (((Number(v) || 0) % 4) + 4) % 4;
+      lastRates = computeRates();
+      refreshFastUI();
+      return state.seasonProgress;
+    },
     startWith(speciesId, habitatId, imprints) {
       startNewCity({
         speciesId,
@@ -4584,6 +5304,11 @@
     setDefaultJob,
     setTaxRate,
     selectGovernment,
+    pickDoctrine,
+    triggerEvent: triggerDilemmaEvent,
+    openEventModal,
+    closeEventModal,
+    resolveDilemmaChoice,
     marketTrade,
     adjustTradeRoute,
     clearTradeRoute,
@@ -4671,9 +5396,8 @@
         mods: getMods(),
         species: SHARED.getSpeciesById(state.origin.speciesId),
         season: getSeason(),
+        seasonProgress: getSeasonProgress(),
         weather: getWeather(),
-        isNight: isNightTime(),
-        dayPhase: state.dayCycle,
         morale: rates.morale.value,
         pop: state.pop,
         popCap: getPopCap(),

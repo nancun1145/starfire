@@ -2251,6 +2251,655 @@
         };
       }
 
+      // 连续四季平滑进度 (0.0 → 4.0) 与平滑权重（消除季节切换瞬跳）
+      function getSeasonProgress() {
+        const idx = ((state.seasonIdx || 0) % SEASONS.length + SEASONS.length) % SEASONS.length;
+        const frac = Math.max(0, Math.min(0.9999, (state.seasonTimer || 0) / 40));
+        return (idx + frac) % SEASONS.length;
+      }
+
+      function smoothstep(edge0, edge1, x) {
+        const t = Math.max(0, Math.min(1, (x - edge0) / Math.max(1e-6, edge1 - edge0)));
+        return t * t * (3 - 2 * t);
+      }
+
+      function getSeasonWeights(progress = getSeasonProgress()) {
+        const n = SEASONS.length;
+        const p = ((progress % n) + n) % n;
+        const i0 = Math.floor(p) % n;
+        const i1 = (i0 + 1) % n;
+        const f = p - Math.floor(p);
+        // 在每个季节最后 38% 区间平滑交叉淡入下一季节，全程无突兀跳变
+        const blend = smoothstep(0.62, 1.0, f);
+        const w = [0, 0, 0, 0];
+        w[i0] = 1 - blend;
+        w[i1] += blend;
+        return { progress: p, i0, i1, blend, w };
+      }
+
+      /* =====================================================================
+       * 8 PREHISTORIC ECOLOGICAL DILEMMA EVENTS（史前古生态抉择事件）
+       * 每 ~110–160s 温和触发一次，仅以发光小胶囊停驻于舞台顶栏，90s 未点则自动消散。
+       * 收益与微幅永久动量严格封顶，保持 Run #1 15–20 分钟与 peakG ≤ 3.2× 的严谨平衡。
+       * ===================================================================== */
+      const ECO_EVENT_DURATION = 90;
+      const ECO_MOMENTUM_CAPS = { global: 0.08, cap: 0.12, rna: 0.14, dna: 0.14, protein: 0.14, atp: 0.14, biomass: 0.14 };
+
+      function nextEcoCooldown() {
+        return 110 + Math.random() * 50;
+      }
+
+      function pickUnlockedRes(s, preferred) {
+        for (const r of preferred) {
+          if (s.unlockedRes && s.unlockedRes[r]) return r;
+        }
+        return 'rna';
+      }
+
+      function ecoAmt(caps, resId, ratio, minVal = 4) {
+        return Math.max(minVal, Math.round((caps[resId] || 60) * ratio));
+      }
+
+      function addEcoMomentum(key, delta) {
+        if (!state.ecoMomentum) {
+          state.ecoMomentum = { global: 0, cap: 0, rna: 0, dna: 0, protein: 0, atp: 0, biomass: 0 };
+        }
+        const cap = ECO_MOMENTUM_CAPS[key] || 0.08;
+        const prev = state.ecoMomentum[key] || 0;
+        const next = Math.min(cap, Number((prev + delta).toFixed(4)));
+        state.ecoMomentum[key] = next;
+        return next > prev;
+      }
+
+      function setEcoBuff(name, resId, mult, sec = 60) {
+        state.ecoBuff = { name, resId, mult, remainingSec: sec };
+      }
+
+      const ECO_EVENTS = [
+        {
+          id: 'vent_plume',
+          name: '海底热液矿脉涌动',
+          shortName: '热液矿脉',
+          tag: '地质脉动',
+          desc: (evo, land) => land
+            ? '深层地热裂隙涌出富含金属离子与还原态硫化物的热泉矿脉，周围养分浓度骤然升高。'
+            : '海底黑烟囱剧烈喷涌，高浓度金属硫化物与还原态矿物质随暖流漫过栖息地。',
+          choices: (s, evo, caps) => {
+            const boostRes = pickUnlockedRes(s, ['protein', 'rna']);
+            const boostName = RESOURCES[boostRes].name;
+            const investCost = { rna: ecoAmt(caps, 'rna', 0.10, 6) };
+            const permCost = { dna: ecoAmt(caps, 'dna', 0.08, 4) };
+            const safeRna = ecoAmt(caps, 'rna', 0.055, 5);
+            const safeExtraRes = s.unlockedRes.protein ? 'protein' : 'dna';
+            const safeExtraAmt = ecoAmt(caps, safeExtraRes, 0.04, 3);
+            return [
+              {
+                label: `引流富集热液`,
+                tag: '60s 爆发',
+                summary: `60 秒内 ${boostName} 产出 +22%`,
+                cost: investCost,
+                apply: () => {
+                  setEcoBuff(`热液富集 (${boostName}+22%)`, boostRes, 1.22, 60);
+                  return `引导热液矿脉：60 秒内 ${boostName} +22%。`;
+                }
+              },
+              {
+                label: '驯化耐热催化酶',
+                tag: '永久动量',
+                summary: `永久 ${boostName} 产出 +2%（上限 +14%）`,
+                cost: permCost,
+                apply: () => {
+                  const ok = addEcoMomentum(boostRes, 0.02);
+                  if (!ok) { addResource('rna', safeRna); return `热液适应已达上限，改为采集 +${fmt(safeRna)} RNA。`; }
+                  return `催化酶定向适应：永久 ${boostName} 产出 +2%！`;
+                }
+              },
+              {
+                label: '顺流稳妥拾取',
+                tag: '零风险',
+                summary: `立刻获得 +${fmt(safeRna)} RNA、+${fmt(safeExtraAmt)} ${RESOURCES[safeExtraRes].name}`,
+                cost: {},
+                apply: () => {
+                  addResource('rna', safeRna);
+                  addResource(safeExtraRes, safeExtraAmt);
+                  return `顺流采集热液矿质：+${fmt(safeRna)} RNA、+${fmt(safeExtraAmt)} ${RESOURCES[safeExtraRes].name}。`;
+                }
+              }
+            ];
+          }
+        },
+        {
+          id: 'warm_current',
+          name: '浅海暖流营养潮',
+          shortName: '暖流营养潮',
+          tag: '洋流机遇',
+          desc: (evo, land) => land
+            ? '温暖湿润的海洋季风带来丰沛水汽与有机尘埃，河谷与浅滩迎来罕见的营养丰收期。'
+            : '赤道暖流改道掠过浅海陆架，将深处丰富的溶解无机盐与有机分子推向透光层。',
+          choices: (s, evo, caps) => {
+            const payRes = pickUnlockedRes(s, ['atp', 'rna']);
+            const investCost = { [payRes]: ecoAmt(caps, payRes, 0.10, 6) };
+            const permCost = { rna: ecoAmt(caps, 'rna', 0.09, 6) };
+            const safeRna = ecoAmt(caps, 'rna', 0.055, 5);
+            const safeDna = ecoAmt(caps, 'dna', 0.045, 3);
+            return [
+              {
+                label: '全速代谢吸收',
+                tag: '60s 增益',
+                summary: '60 秒内全资源总产出 +10%',
+                cost: investCost,
+                apply: () => {
+                  setEcoBuff('暖流盛期 (+10%)', 'all', 1.10, 60);
+                  return '乘暖流全速代谢：60 秒内全资源总产出 +10%。';
+                }
+              },
+              {
+                label: '扩容储能囊泡',
+                tag: '永久动量',
+                summary: '永久全资源上限 +2.5%（上限 +12%）',
+                cost: permCost,
+                apply: () => {
+                  const ok = addEcoMomentum('cap', 0.025);
+                  if (!ok) { addResource('rna', safeRna); return `储能扩容已满，改为吸收 +${fmt(safeRna)} RNA。`; }
+                  return '储能膜囊升级：永久全资源上限 +2.5%！';
+                }
+              },
+              {
+                label: '稳态漂流摄取',
+                tag: '零风险',
+                summary: `立刻获得 +${fmt(safeRna)} RNA、+${fmt(safeDna)} DNA`,
+                cost: {},
+                apply: () => {
+                  addResource('rna', safeRna);
+                  addResource('dna', safeDna);
+                  return `稳态汲取暖流养分：+${fmt(safeRna)} RNA、+${fmt(safeDna)} DNA。`;
+                }
+              }
+            ];
+          }
+        },
+        {
+          id: 'hgt_window',
+          name: '基因水平转移窗口',
+          shortName: '水平转移',
+          tag: '遗传奇遇',
+          desc: (evo) => evo.rank >= 4
+            ? '共生微生物与古老病毒载体带来一段罕见的可融合基因片段，种群迎来跨谱系水平基因转移窗口。'
+            : '周边解体菌群释放出大量游离质粒与完整基因片段，细胞膜正处于罕见的高通透窗口。',
+          choices: (s, evo, caps) => {
+            const permCost = { rna: ecoAmt(caps, 'rna', 0.09, 6), dna: ecoAmt(caps, 'dna', 0.06, 4) };
+            const burstCost = { rna: ecoAmt(caps, 'rna', 0.08, 5) };
+            const dnaBonus = ecoAmt(caps, 'dna', 0.04, 3);
+            const safeRna = ecoAmt(caps, 'rna', 0.06, 5);
+            const safeDna = ecoAmt(caps, 'dna', 0.04, 3);
+            return [
+              {
+                label: '深度整合外源片段',
+                tag: '永久动量',
+                summary: `永久总产出 +1.5%（上限 +8%）并立刻 +${fmt(dnaBonus)} DNA`,
+                cost: permCost,
+                apply: () => {
+                  addResource('dna', dnaBonus);
+                  const ok = addEcoMomentum('global', 0.015);
+                  return ok
+                    ? `成功整合外源有利基因：永久总产出 +1.5%，+${fmt(dnaBonus)} DNA！`
+                    : `外源整合已趋上限，直接吸收 +${fmt(dnaBonus)} DNA。`;
+                }
+              },
+              {
+                label: '触发质粒复制共振',
+                tag: '60s 爆发',
+                summary: '60 秒内 DNA 产出 +24%',
+                cost: burstCost,
+                apply: () => {
+                  setEcoBuff('质粒共振 (DNA+24%)', 'dna', 1.24, 60);
+                  return '质粒复制共振开启：60 秒内 DNA 产出 +24%。';
+                }
+              },
+              {
+                label: '拆解回收游离碱基',
+                tag: '零风险',
+                summary: `立刻获得 +${fmt(safeRna)} RNA、+${fmt(safeDna)} DNA`,
+                cost: {},
+                apply: () => {
+                  addResource('rna', safeRna);
+                  addResource('dna', safeDna);
+                  return `安全拆解游离质粒：+${fmt(safeRna)} RNA、+${fmt(safeDna)} DNA。`;
+                }
+              }
+            ];
+          }
+        },
+        {
+          id: 'meteor_organics',
+          name: '陨石有机微粒降落',
+          shortName: '星尘有机雨',
+          tag: '天外馈赠',
+          desc: () => '一颗碳质球粒陨石在高层大气解体，富含氨基酸、核碱基与磷化物的宇宙尘埃缓缓沉降。',
+          choices: (s, evo, caps) => {
+            const targetRes = pickUnlockedRes(s, ['protein', 'rna']);
+            const targetName = RESOURCES[targetRes].name;
+            const burstCost = { rna: ecoAmt(caps, 'rna', 0.09, 6) };
+            const permCost = { dna: ecoAmt(caps, 'dna', 0.08, 4) };
+            const dnaTip = ecoAmt(caps, 'dna', 0.035, 3);
+            const r1 = pickUnlockedRes(s, ['protein', 'dna']);
+            const r2 = pickUnlockedRes(s, ['atp', 'rna']);
+            const a1 = ecoAmt(caps, r1, 0.05, 4);
+            const a2 = ecoAmt(caps, r2, 0.05, 4);
+            return [
+              {
+                label: '定向合成外星氨基酸',
+                tag: '60s 爆发',
+                summary: `60 秒内 ${targetName} +24% 并立刻 +${fmt(dnaTip)} DNA`,
+                cost: burstCost,
+                apply: () => {
+                  addResource('dna', dnaTip);
+                  setEcoBuff(`星尘合成 (${targetName}+24%)`, targetRes, 1.24, 60);
+                  return `利用碳质微粒加速合成：60 秒内 ${targetName} +24%，+${fmt(dnaTip)} DNA。`;
+                }
+              },
+              {
+                label: '磷脂星尘结构强化',
+                tag: '永久动量',
+                summary: '永久全资源上限 +2.5% 且 DNA 产出 +1.5%',
+                cost: permCost,
+                apply: () => {
+                  const cOk = addEcoMomentum('cap', 0.025);
+                  const dOk = addEcoMomentum('dna', 0.015);
+                  if (!cOk && !dOk) { addResource(r1, a1); return `结构强化已达上限，改为拾取 +${fmt(a1)} ${RESOURCES[r1].name}。`; }
+                  return '磷脂结构强化：永久全上限 +2.5%、DNA 产出 +1.5%！';
+                }
+              },
+              {
+                label: '直接拾取降落微粒',
+                tag: '零风险',
+                summary: `立刻获得 +${fmt(a1)} ${RESOURCES[r1].name}、+${fmt(a2)} ${RESOURCES[r2].name}`,
+                cost: {},
+                apply: () => {
+                  addResource(r1, a1);
+                  addResource(r2, a2);
+                  return `直接收集星尘有机颗粒：+${fmt(a1)} ${RESOURCES[r1].name}、+${fmt(a2)} ${RESOURCES[r2].name}。`;
+                }
+              }
+            ];
+          }
+        },
+        {
+          id: 'ocean_storm_mix',
+          name: '古海洋风暴混合',
+          shortName: '古海风暴',
+          tag: '大气翻涌',
+          desc: (evo, land) => land
+            ? '超级热带气旋横扫古大陆边缘，暴雨冲刷岩层带来海量矿质养分，也考验着种群的韧性。'
+            : '古海洋超级风暴掀起深层上升流，把沉积千年的磷氮养分与矿物质翻涌至表层水域。',
+          choices: (s, evo, caps) => {
+            const payRes = pickUnlockedRes(s, ['atp', 'protein', 'rna']);
+            const boostRes = pickUnlockedRes(s, ['biomass', 'protein', 'rna']);
+            const boostName = RESOURCES[boostRes].name;
+            const safeRes = pickUnlockedRes(s, ['atp', 'rna']);
+            const safeAmt = ecoAmt(caps, safeRes, 0.055, 5);
+            return [
+              {
+                label: '乘上升流抢占先机',
+                tag: '60s 爆发',
+                summary: `60 秒内 ${boostName} 产出 +24%`,
+                cost: { [payRes]: ecoAmt(caps, payRes, 0.10, 6) },
+                apply: () => {
+                  setEcoBuff(`上升流红利 (${boostName}+24%)`, boostRes, 1.24, 60);
+                  return `抓住上升流翻涌时机：60 秒内 ${boostName} 产出 +24%。`;
+                }
+              },
+              {
+                label: '锻造抗逆风暴基因',
+                tag: '永久动量',
+                summary: '永久总产出 +1.5%（上限 +8%）',
+                cost: { dna: ecoAmt(caps, 'dna', 0.08, 4) },
+                apply: () => {
+                  const ok = addEcoMomentum('global', 0.015);
+                  if (!ok) { addResource(safeRes, safeAmt); return `抗逆动量已满，改为回收 +${fmt(safeAmt)} ${RESOURCES[safeRes].name}。`; }
+                  return '风暴筛选出高韧性个体：永久总产出 +1.5%！';
+                }
+              },
+              {
+                label: '蛰伏避险拾遗',
+                tag: '零风险',
+                summary: `立刻 +${fmt(safeAmt)} ${RESOURCES[safeRes].name}，60s RNA +6%`,
+                cost: {},
+                apply: () => {
+                  addResource(safeRes, safeAmt);
+                  setEcoBuff('风暴拾遗 (RNA+6%)', 'rna', 1.06, 60);
+                  return `沉潜避开乱流并拾取养分：+${fmt(safeAmt)} ${RESOURCES[safeRes].name}，60 秒 RNA +6%。`;
+                }
+              }
+            ];
+          }
+        },
+        {
+          id: 'intertidal_niche',
+          name: '潮间带新生态位',
+          shortName: '潮间生态位',
+          tag: '生态扩张',
+          desc: (evo) => evo.kingdom === 'plant'
+            ? '退潮露出的湿润岩滩阳光充足、竞争稀少，正是光合种群抢占登陆前哨的黄金生态位。'
+            : (evo.kingdom === 'fungi'
+              ? '潮汐线堆积起厚厚的海藻残骸与浮木，营养丰沛，正适合菌丝抢先一步铺开分解网。'
+              : '板块抬升造就一片阳光充沛的浅滩潮间带，昼夜涨落间藏着尚未被竞争者占据的新生态位。'),
+          choices: (s, evo, caps) => {
+            const payRes = pickUnlockedRes(s, ['biomass', 'protein', 'rna']);
+            const permRes = pickUnlockedRes(s, ['biomass', 'protein', 'rna']);
+            const permName = RESOURCES[permRes].name;
+            const safeRes = pickUnlockedRes(s, ['biomass', 'protein', 'rna']);
+            const safeAmt = ecoAmt(caps, safeRes, 0.06, 5);
+            return [
+              {
+                label: '派遣先锋群落拓殖',
+                tag: '60s 增益',
+                summary: '60 秒内全资源总产出 +11%',
+                cost: { [payRes]: ecoAmt(caps, payRes, 0.10, 6) },
+                apply: () => {
+                  setEcoBuff('新生态位 (+11%)', 'all', 1.11, 60);
+                  return '先锋群落抢占潮间带：60 秒内全资源总产出 +11%。';
+                }
+              },
+              {
+                label: '特化耐潮汐节律基因',
+                tag: '永久动量',
+                summary: `永久 ${permName} 产出 +2.5%（上限 +14%）`,
+                cost: { dna: ecoAmt(caps, 'dna', 0.08, 4) },
+                apply: () => {
+                  const ok = addEcoMomentum(permRes, 0.025);
+                  if (!ok) { addResource(safeRes, safeAmt); return `节律特化已满，转为收获 +${fmt(safeAmt)} ${RESOURCES[safeRes].name}。`; }
+                  return `适应潮汐节律：永久 ${permName} 产出 +2.5%！`;
+                }
+              },
+              {
+                label: '趁退潮采集残余养分',
+                tag: '零风险',
+                summary: `立刻获得 +${fmt(safeAmt)} ${RESOURCES[safeRes].name}`,
+                cost: {},
+                apply: () => {
+                  addResource(safeRes, safeAmt);
+                  return `采集退潮遗留养分：+${fmt(safeAmt)} ${RESOURCES[safeRes].name}。`;
+                }
+              }
+            ];
+          }
+        },
+        {
+          id: 'symbiotic_bloom',
+          name: '共生微生物集群',
+          shortName: '共生集群',
+          tag: '互利共生',
+          desc: (evo) => evo.kingdom === 'plant'
+            ? '固氮蓝菌与菌根微生物在根际聚集成群，愿用丰沛氮磷与你交换多余的光合碳源。'
+            : (evo.kingdom === 'fungi'
+              ? '微型绿藻与蓝菌聚拢到菌丝外缘，提议以新鲜光合糖分交换你的矿质溶解酶。'
+              : '一群高效固氮与化能微生物游弋在周围，正寻找提供庇护的宿主建立互利共生。'),
+          choices: (s, evo, caps) => {
+            const boostRes = pickUnlockedRes(s, ['atp', 'dna']);
+            const boostName = RESOURCES[boostRes].name;
+            const payRes = pickUnlockedRes(s, ['rna', 'atp']);
+            const permCostRes = pickUnlockedRes(s, ['protein', 'dna']);
+            const safeR1 = pickUnlockedRes(s, ['atp', 'rna']);
+            const safeR2 = pickUnlockedRes(s, ['protein', 'dna']);
+            const a1 = ecoAmt(caps, safeR1, 0.05, 4);
+            const a2 = ecoAmt(caps, safeR2, 0.05, 4);
+            return [
+              {
+                label: '缔结能量共生协议',
+                tag: '60s 爆发',
+                summary: `60 秒内 ${boostName} 产出 +24%`,
+                cost: { [payRes]: ecoAmt(caps, payRes, 0.10, 6) },
+                apply: () => {
+                  setEcoBuff(`互利共生 (${boostName}+24%)`, boostRes, 1.24, 60);
+                  return `与微生物集群互利共生：60 秒内 ${boostName} 产出 +24%。`;
+                }
+              },
+              {
+                label: '铭刻长期共生通道',
+                tag: '永久动量',
+                summary: `永久 ${boostName} +2.5% 且总产出 +1%`,
+                cost: { [permCostRes]: ecoAmt(caps, permCostRes, 0.08, 4) },
+                apply: () => {
+                  const b1 = addEcoMomentum(boostRes, 0.025);
+                  const b2 = addEcoMomentum('global', 0.01);
+                  if (!b1 && !b2) { addResource(safeR1, a1); return `共生通道已满，改为交换 +${fmt(a1)} ${RESOURCES[safeR1].name}。`; }
+                  return `建立稳定共生通道：永久 ${boostName} +2.5%、总产出 +1%！`;
+                }
+              },
+              {
+                label: '短暂交换代谢物',
+                tag: '零风险',
+                summary: `立刻获得 +${fmt(a1)} ${RESOURCES[safeR1].name}、+${fmt(a2)} ${RESOURCES[safeR2].name}`,
+                cost: {},
+                apply: () => {
+                  addResource(safeR1, a1);
+                  addResource(safeR2, a2);
+                  return `完成一轮代谢交换：+${fmt(a1)} ${RESOURCES[safeR1].name}、+${fmt(a2)} ${RESOURCES[safeR2].name}。`;
+                }
+              }
+            ];
+          }
+        },
+        {
+          id: 'paleo_warm_spike',
+          name: '古气候暖期突变',
+          shortName: '古气候暖期',
+          tag: '气候跃迁',
+          desc: () => '海底甲烷水合物短暂释放引发古气候暖期跃升，水温与生化反应速率同步攀升，演化窗口骤然打开。',
+          choices: (s, evo, caps) => {
+            const payRes = pickUnlockedRes(s, ['dna', 'rna']);
+            const permCostRes = pickUnlockedRes(s, ['protein', 'rna']);
+            const safeRna = ecoAmt(caps, 'rna', 0.055, 5);
+            const safeDna = ecoAmt(caps, 'dna', 0.05, 3);
+            return [
+              {
+                label: '借暖期全速冲刺',
+                tag: '60s 增益',
+                summary: '60 秒内全资源总产出 +12%',
+                cost: { [payRes]: ecoAmt(caps, payRes, 0.10, 5) },
+                apply: () => {
+                  setEcoBuff('热期跃迁 (+12%)', 'all', 1.12, 60);
+                  return '顺应暖期代谢跃升：60 秒内全资源总产出 +12%。';
+                }
+              },
+              {
+                label: '演化耐热蛋白折叠',
+                tag: '永久动量',
+                summary: '永久总产出 +1.5% 且全上限 +2%',
+                cost: { [permCostRes]: ecoAmt(caps, permCostRes, 0.08, 4) },
+                apply: () => {
+                  const gOk = addEcoMomentum('global', 0.015);
+                  const cOk = addEcoMomentum('cap', 0.02);
+                  if (!gOk && !cOk) { addResource('dna', safeDna); return `耐热适应已满，改为收集 +${fmt(safeDna)} DNA。`; }
+                  return '蛋白热稳定性提升：永久总产出 +1.5%、全资源上限 +2%！';
+                }
+              },
+              {
+                label: '保守恒温稳健积累',
+                tag: '零风险',
+                summary: `立刻获得 +${fmt(safeRna)} RNA、+${fmt(safeDna)} DNA`,
+                cost: {},
+                apply: () => {
+                  addResource('rna', safeRna);
+                  addResource('dna', safeDna);
+                  return `稳健度过气候暖期：+${fmt(safeRna)} RNA、+${fmt(safeDna)} DNA。`;
+                }
+              }
+            ];
+          }
+        }
+      ];
+
+      const ECO_EVENT_BY_ID = {};
+      for (const ev of ECO_EVENTS) ECO_EVENT_BY_ID[ev.id] = ev;
+
+      let ecoEventModalOpen = false;
+      let ecoModalChoicesCache = null;
+
+      function getActiveEcoEventDef() {
+        return (state.ecoEvent && ECO_EVENT_BY_ID[state.ecoEvent.id]) || null;
+      }
+
+      function renderEcoEventPill() {
+        const pill = document.getElementById('btnEcoEvent');
+        if (!pill) return;
+        const ev = getActiveEcoEventDef();
+        if (!ev || !state.ecoEvent) {
+          pill.classList.add('hidden');
+          return;
+        }
+        pill.classList.remove('hidden');
+        const titleEl = document.getElementById('ecoEventPillTitle');
+        const timerEl = document.getElementById('ecoEventPillTimer');
+        const rem = Math.max(0, Math.ceil(state.ecoEvent.remainingSec || 0));
+        if (titleEl && titleEl.textContent !== ev.shortName) titleEl.textContent = ev.shortName;
+        if (timerEl) timerEl.textContent = `${rem}s`;
+        pill.setAttribute('data-tip-title', `${ev.name}（${ev.tag}）`);
+        pill.setAttribute('data-tip-body', ev.desc(getEvoStage(), isLandSeason(getEvoStage(), getSceneInfo())));
+        pill.setAttribute('data-tip-effect', `点击打开抉择面板 · 剩余 ${rem} 秒`);
+
+        if (ecoEventModalOpen) {
+          const mt = document.getElementById('ecoEventModalTimer');
+          if (mt) mt.textContent = `剩余 ${rem}s`;
+          // 同步刷新各选项可负担状态
+          const box = document.getElementById('ecoEventChoices');
+          if (box && Array.isArray(ecoModalChoicesCache)) {
+            ecoModalChoicesCache.forEach((ch, idx) => {
+              const btn = box.querySelector(`[data-eco-choice="${idx}"]`);
+              if (btn) btn.disabled = !canAfford(ch.cost || {});
+            });
+          }
+        }
+      }
+
+      function triggerEcoEvent(forcedId = null) {
+        let ev = forcedId ? ECO_EVENT_BY_ID[forcedId] : null;
+        if (!ev) {
+          const hist = Array.isArray(state.ecoHistory) ? state.ecoHistory : [];
+          const recent = new Set(hist.slice(-3));
+          const pool = ECO_EVENTS.filter(e => !recent.has(e.id));
+          const list = pool.length ? pool : ECO_EVENTS;
+          ev = list[Math.floor(Math.random() * list.length)];
+        }
+        if (!ev) return null;
+        state.ecoEvent = { id: ev.id, remainingSec: ECO_EVENT_DURATION };
+        state.ecoEventCooldown = nextEcoCooldown();
+        if (!Array.isArray(state.ecoHistory)) state.ecoHistory = [];
+        state.ecoHistory.push(ev.id);
+        if (state.ecoHistory.length > 12) state.ecoHistory.shift();
+        AudioFX.tap(660, 0.06, 'sine', 0.028);
+        addLog(`✨ 生态事件「${ev.name}」出现，点击画布顶栏胶囊即可做出演化抉择。`, 'info');
+        renderEcoEventPill();
+        return ev;
+      }
+
+      function openEcoEventModal() {
+        const ev = getActiveEcoEventDef();
+        const modal = document.getElementById('ecoEventModal');
+        if (!ev || !modal) return;
+        hideFloatingTip(true);
+        const evo = getEvoStage();
+        const land = isLandSeason(evo, getSceneInfo());
+        const caps = getCaps();
+        const choices = ev.choices(state, evo, caps);
+        ecoModalChoicesCache = choices;
+
+        const tagEl = document.getElementById('ecoEventTag');
+        const titleEl = document.getElementById('ecoEventTitle');
+        const descEl = document.getElementById('ecoEventDesc');
+        const timerEl = document.getElementById('ecoEventModalTimer');
+        const box = document.getElementById('ecoEventChoices');
+
+        if (tagEl) tagEl.textContent = ev.tag;
+        if (titleEl) titleEl.textContent = ev.name;
+        if (descEl) descEl.textContent = ev.desc(evo, land);
+        if (timerEl) timerEl.textContent = `剩余 ${Math.max(0, Math.ceil(state.ecoEvent.remainingSec || 0))}s`;
+        if (box) {
+          box.innerHTML = choices.map((ch, idx) => {
+            const hasCost = ch.cost && Object.keys(ch.cost).length > 0;
+            const ok = canAfford(ch.cost || {});
+            return `
+              <button type="button" data-eco-choice="${idx}" class="sf-event-option" ${ok ? '' : 'disabled'}>
+                <div class="flex items-center justify-between gap-2 pointer-events-none">
+                  <span class="text-sm font-bold text-stone-900">${ch.label}</span>
+                  <span class="text-xs px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300 font-semibold shrink-0">${ch.tag}</span>
+                </div>
+                <div class="text-xs font-semibold text-teal-800 mt-1 pointer-events-none">${ch.summary}</div>
+                <div class="text-xs mono mt-1 text-stone-600 pointer-events-none">${hasCost ? `消耗：${formatInlineCost(ch.cost)}` : '<span class="text-emerald-800 font-semibold">无需消耗</span>'}</div>
+              </button>
+            `;
+          }).join('');
+        }
+        ecoEventModalOpen = true;
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      function closeEcoEventModal() {
+        const modal = document.getElementById('ecoEventModal');
+        ecoEventModalOpen = false;
+        if (modal) {
+          modal.classList.add('hidden');
+          modal.classList.remove('flex');
+        }
+      }
+
+      function resolveEcoEvent(choiceIdx) {
+        const ev = getActiveEcoEventDef();
+        if (!ev || !state.ecoEvent) return false;
+        const evo = getEvoStage();
+        const caps = getCaps();
+        const choices = Array.isArray(ecoModalChoicesCache) ? ecoModalChoicesCache : ev.choices(state, evo, caps);
+        const ch = choices[choiceIdx];
+        if (!ch) return false;
+        if (ch.cost && Object.keys(ch.cost).length && !canAfford(ch.cost)) {
+          showToast('当前资源不足以执行此选项');
+          return false;
+        }
+        if (ch.cost && Object.keys(ch.cost).length) payCost(ch.cost);
+        const msg = ch.apply(state, caps) || `完成「${ev.name}」抉择。`;
+        state.ecoEvent = null;
+        state.ecoEventCooldown = nextEcoCooldown();
+        ecoModalChoicesCache = null;
+        closeEcoEventModal();
+        AudioFX.chord();
+        heroBurst('#fde047', 12);
+        addLog(`🌿 [${ev.name}] ${msg}`, 'milestone');
+        showToast(msg);
+        renderEcoEventPill();
+        refreshFastUI();
+        return true;
+      }
+
+      function tickEcoEvent(dt) {
+        if (state.ecoBuff && state.ecoBuff.remainingSec > 0) {
+          state.ecoBuff.remainingSec -= dt;
+          if (state.ecoBuff.remainingSec <= 0) state.ecoBuff = null;
+        }
+        if (state.ecoEvent) {
+          // 玩家正在阅读弹窗时暂缓消散倒计时，关闭后再继续计时
+          if (!ecoEventModalOpen) {
+            state.ecoEvent.remainingSec -= dt;
+            if (state.ecoEvent.remainingSec <= 0) {
+              state.ecoEvent = null;
+              state.ecoEventCooldown = nextEcoCooldown();
+              ecoModalChoicesCache = null;
+              renderEcoEventPill();
+            }
+          }
+          return;
+        }
+        if (state.activeCrisis) return; // 危机期间不叠加弹窗胶囊
+        if (typeof state.ecoEventCooldown !== 'number' || !isFinite(state.ecoEventCooldown)) {
+          state.ecoEventCooldown = nextEcoCooldown();
+        }
+        state.ecoEventCooldown -= dt;
+        if (state.ecoEventCooldown <= 0) {
+          triggerEcoEvent();
+        }
+      }
+
       /* =====================================================================
        * STAGE-ADAPTED VIEWPORT ENCOUNTERS & FLOATING BOONS（分阶段视窗遭遇与机缘）
        * ===================================================================== */
@@ -2719,6 +3368,11 @@
           speciesFinalized: null,
           era0Result: null,
           activeBuff: null,
+          ecoEvent: null,
+          ecoEventCooldown: 115,
+          ecoHistory: [],
+          ecoMomentum: { global: 0, cap: 0, rna: 0, dna: 0, protein: 0, atp: 0, biomass: 0 },
+          ecoBuff: null,
           lastSceneKey: DEFAULT_SCENE,              // 上次显示的场景（刷新后不重复播报）
           seenScenes: { [DEFAULT_SCENE]: true },    // 进入过的场景
           logFilter: 'all',
@@ -2895,6 +3549,11 @@
         }
         m *= (1 + Math.min(0.40, crisisAdd));
 
+        // 史前生态事件的微幅永久动量（上限 +8%）与限时全局增益
+        const ecoGlobalMom = Math.min(ECO_MOMENTUM_CAPS.global, (state.ecoMomentum && state.ecoMomentum.global) || 0);
+        if (ecoGlobalMom > 0) m *= (1 + ecoGlobalMom);
+        if (state.ecoBuff && state.ecoBuff.remainingSec > 0 && state.ecoBuff.resId === 'all') m *= state.ecoBuff.mult;
+
         if (state.activeBuff && state.activeBuff.remainingSec > 0) m *= state.activeBuff.mult;
         m *= getParasiteDrainFactor();
         m *= pGlobalMult();
@@ -2929,7 +3588,8 @@
         if ((state.structures.neural || 0) > 0) {
           base.biomass += state.structures.neural * 55 * storeMult;
         }
-        const mult = evoEffect('cap_all') * bioCapMult * genusCapMult * structCapAll;
+        const ecoCapMult = 1 + Math.min(ECO_MOMENTUM_CAPS.cap, (state.ecoMomentum && state.ecoMomentum.cap) || 0);
+        const mult = evoEffect('cap_all') * bioCapMult * genusCapMult * structCapAll * ecoCapMult;
 
         return {
           rna:     Math.round(base.rna * mult),
@@ -2950,6 +3610,11 @@
 
         // 进化节点效果（EVO_NODES.effects）× 当前危机减产（CRISES.penaltyRates）
         const evo = (k) => evoEffect('rate_' + k) * getCrisisPenalty(k);
+        const ecoRes = (k) => {
+          const mom = 1 + Math.min(ECO_MOMENTUM_CAPS[k] || 0.14, (state.ecoMomentum && state.ecoMomentum[k]) || 0);
+          const buf = (state.ecoBuff && state.ecoBuff.remainingSec > 0 && state.ecoBuff.resId === k) ? state.ecoBuff.mult : 1;
+          return mom * buf;
+        };
 
         // 物种所属类群的进化期加成（GENERA[].era0Fx；物种定下来之前没有）
         const rnaGenus = genusFx('rate_rna');
@@ -2970,11 +3635,11 @@
         if ((state.structures.colony || 0) > 0) base.biomass += state.structures.colony * 0.70;
 
         return {
-          rna:     base.rna * repBoost * season.rnaMult * evo('rna') * rnaGenus * gMult,
-          dna:     base.dna * repBoost * evo('dna') * dnaGenus * gMult,
-          protein: base.protein * synBoost * season.atpMult * evo('protein') * proGenus * gMult,
-          atp:     base.atp * nrgBoost * season.atpMult * evo('atp') * atpGenus * gMult,
-          biomass: base.biomass * synBoost * evo('biomass') * bioGenus * gMult
+          rna:     base.rna * repBoost * season.rnaMult * evo('rna') * rnaGenus * ecoRes('rna') * gMult,
+          dna:     base.dna * repBoost * evo('dna') * dnaGenus * ecoRes('dna') * gMult,
+          protein: base.protein * synBoost * season.atpMult * evo('protein') * proGenus * ecoRes('protein') * gMult,
+          atp:     base.atp * nrgBoost * season.atpMult * evo('atp') * atpGenus * ecoRes('atp') * gMult,
+          biomass: base.biomass * synBoost * evo('biomass') * bioGenus * ecoRes('biomass') * gMult
         };
       }
 
@@ -3764,14 +4429,25 @@
           });
         }
         envMotes.length = 0;
-        for (let i = 0; i < 34; i++) {
-          envMotes.push({
-            x: Math.random() * WORLD_W,
-            y: Math.random() * WORLD_H,
-            vx: 9 + Math.random() * 14,
-            vy: 6 + Math.random() * 10,
-            ph: Math.random() * 6.28
-          });
+        for (let i = 0; i < 48; i++) {
+          if (i < 34) {
+            envMotes.push({
+              x: Math.random() * WORLD_W,
+              y: Math.random() * WORLD_H,
+              vx: 9 + Math.random() * 14,
+              vy: 6 + Math.random() * 10,
+              ph: Math.random() * 6.28
+            });
+          } else {
+            const k = i - 33;
+            envMotes.push({
+              x: ((k * 0.6180339887) % 1) * WORLD_W,
+              y: ((k * 0.3819660113 + 0.17) % 1) * WORLD_H,
+              vx: 9 + ((k * 0.7548776662) % 1) * 14,
+              vy: 6 + ((k * 0.569840291) % 1) * 10,
+              ph: ((k * 0.4142135623) % 1) * 6.28
+            });
+          }
         }
         bgFishSchool.length = 0;
         const fishTypes = ['clownfish', 'tangfish', 'clownfish', 'tangfish', 'clownfish', 'tangfish'];
@@ -3874,7 +4550,7 @@
         if (epBadge) {
           epBadge.textContent = (epInfo.preview ? '预览：' : '环境：') + epInfo.label;
           const crisisDef = epInfo.crisis ? getCrisisDef(epInfo.crisis) : null;
-          epBadge.className = 'shrink-0 px-1.5 py-0.5 rounded text-[10px] font-semibold ' + (
+          epBadge.className = 'shrink-0 px-1.5 py-0.5 rounded text-xs font-semibold ' + (
             crisisDef && crisisDef.badgeCls ? crisisDef.badgeCls :
             epInfo.preview                  ? 'bg-amber-700 text-white' :
                                               'bg-teal-800 text-amber-50'
@@ -4094,7 +4770,8 @@
         for (let i = 0; i < slices; i++) {
           const u = i / (slices - 1);
           const tailAmp = (1 - u * 0.72) * ampPx;
-          const wy = Math.round(Math.sin(t * freq - u * 3.6) * tailAmp);
+          const wave = Math.sin(t * freq - u * 3.6) * 0.78 + Math.sin(t * freq * 1.75 - u * 5.2 + 0.6) * 0.22;
+          const wy = Math.round(wave * tailAmp);
           const dx = Math.round(-dw * 0.5 + i * sliceW);
           const nextDx = Math.round(-dw * 0.5 + (i + 1) * sliceW);
           const colW = Math.max(1, nextDx - dx);
@@ -4343,7 +5020,9 @@
         const shownSpeciesId = evo.speciesId;
         const isEuk = evo.isEuk;
         const isProk = evo.isProk;
-        const bob = Math.round(Math.sin(t * 2.2) * 2.2);
+        const bob = Math.round(Math.sin(t * 1.85) * 1.8 + Math.sin(t * 3.15 + 0.9) * 0.65);
+        const breathSc = 1 + Math.sin(t * 2.1) * 0.016 + Math.cos(t * 3.4) * 0.006;
+        const driftX = Math.round(Math.cos(t * 1.15) * 0.75);
 
         // STAGE 6: 23 Playable PixelOE + Sel-Out Species!（新物种缺图时自动回退到 heroSprite 或对应叶子后备形态）
         if (showSpecies && shownSpeciesId) {
@@ -4357,18 +5036,19 @@
             : (spDef && spDef.heroSprite && imgReady(spDef.heroSprite) ? spDef.heroSprite : null);
           if (spSpriteKey) {
             const spImg = IMG_POOL[spSpriteKey];
-            const dw = Math.round(spImg.naturalWidth * recoilBoost);
-            const dh = Math.round(spImg.naturalHeight * recoilBoost);
-            const swayX = mv === 'sessile_water' ? Math.round(Math.sin(t * 1.4) * 1.0) : 0;
-            const py = cy + (isSessile ? 0 : (isFly ? Math.round(Math.sin(t * 3.2) * 3.5) : (isAq ? bob : Math.round(Math.sin(t * 2.4) * 0.8))));
-            drawPixelOvalShadow(ctx, cx, cy + (isFly ? 24 : Math.max(18, Math.round(dh * 0.42))), Math.max(12, Math.round(dw * 0.32)), 4);
+            const liveSc = (recoilBoost || 1) * (isSessile ? (1 + Math.sin(t * 1.6) * 0.01) : breathSc);
+            const dw = Math.round(spImg.naturalWidth * liveSc);
+            const dh = Math.round(spImg.naturalHeight * liveSc);
+            const swayX = mv === 'sessile_water' ? Math.round(Math.sin(t * 1.35) * 1.1 + Math.sin(t * 2.4) * 0.35) : (isAq ? driftX : 0);
+            const py = cy + (isSessile ? 0 : (isFly ? Math.round(Math.sin(t * 3.0) * 3.2 + Math.sin(t * 5.2) * 0.7) : (isAq ? bob : Math.round(Math.sin(t * 2.1) * 0.7))));
+            drawPixelOvalShadow(ctx, cx + swayX, cy + (isFly ? 24 : Math.max(18, Math.round(dh * 0.42))), Math.max(12, Math.round(dw * 0.32)), 4);
             if (isAq) {
               ctx.fillStyle = 'rgba(204, 251, 241, 0.65)';
-              const rw = 18 + Math.round(Math.sin(t * 2.4) * 3);
-              ctx.fillRect(Math.round(cx - rw), Math.round(cy + 16), rw * 2, 1);
+              const rw = 18 + Math.round(Math.sin(t * 2.1) * 2.5 + Math.cos(t * 3.5) * 0.8);
+              ctx.fillRect(Math.round(cx + swayX - rw), Math.round(cy + 16), rw * 2, 1);
             }
             if (isAq || isFly) {
-              drawSwimmingSpritePx(ctx, spImg, cx, py, dw, dh, t, 3.6, 1.4, false);
+              drawSwimmingSpritePx(ctx, spImg, cx + swayX, py, dw, dh, t, 3.6, 1.4, false);
             } else {
               drawCrispSpritePx(ctx, spImg, cx + swayX, py, dw, dh, false, 1);
             }
@@ -4567,7 +5247,7 @@
         // STAGES 1, 2 & 3: Cel-Shaded Single Cell (Protocell -> Prokaryote -> Eukaryote!)
         const py = cy + bob;
         const baseR = (isEuk ? 18 : (isProk ? 15 : 13)) + Math.min(6, Math.floor((s.membrane || 0) * 0.65));
-        const R = baseR * recoilBoost;
+        const R = baseR * recoilBoost * breathSc;
         drawPixelOvalShadow(ctx, cx, cy + R + 6, R * 0.85, 4);
 
         // (A) Outlined Pixel Whip Flagella & Cilia
@@ -4577,14 +5257,15 @@
             const yOff = (fi - (nFlag - 1) * 0.5) * 5;
             for (let seg = 0; seg < 14; seg++) {
               const fx = cx - R - seg * 2.0;
-              const fy = py + yOff + Math.sin(t * 9.5 - seg * 0.55 + fi * 1.4) * (1.4 + seg * 0.28);
+              const wave = Math.sin(t * 7.8 - seg * 0.52 + fi * 1.4) * 0.8 + Math.sin(t * 12.2 - seg * 0.85 + fi) * 0.2;
+              const fy = py + yOff + wave * (1.35 + seg * 0.26);
               pxDot(ctx, fx, fy - 1, '#0c2832', 2, 3);
               pxDot(ctx, fx, fy, seg % 2 === 0 ? '#99f6e4' : '#14b8a6', 2, 1);
             }
           }
           if ((s.flagellum || 0) >= 3) {
             for (let ci = 0; ci < 12; ci++) {
-              const ca = (ci / 12) * Math.PI * 2 + Math.sin(t * 10 + ci) * 0.12;
+              const ca = (ci / 12) * Math.PI * 2 + Math.sin(t * 8.4 + ci) * 0.12;
               pxDot(ctx, cx + Math.cos(ca) * (R + 2), py + Math.sin(ca) * (R + 2), '#ccfbf1', 2, 1);
             }
           }
@@ -4609,9 +5290,9 @@
             return (R * 0.94) / Math.max(0.88, cos8);
           }
           if (hasMut('fluid_membrane')) {
-            return R + Math.sin(ang * 3 + t * 3.6) * 2.2 + Math.cos(ang * 2 - t * 2.4) * 1.4;
+            return R + Math.sin(ang * 3 + t * 2.8) * 1.9 + Math.cos(ang * 2 - t * 1.9) * 1.2 + Math.sin(ang * 5 + t * 1.5) * 0.4;
           }
-          return R + Math.sin(ang * 2 + t * 2.6) * 0.6;
+          return R + Math.sin(ang * 2 + t * 2.0) * 0.55 + Math.cos(ang * 3 - t * 1.35) * 0.25;
         };
 
         drawCelPixelSphere(
@@ -4645,7 +5326,7 @@
 
         // Heterotrophy (异养吞食) Chomping Outlined Pseudopod Jaws!
         if (hasMut('heterotrophy')) {
-          const jawOpen = 0.25 + Math.abs(Math.sin(t * 4.2)) * 0.42;
+          const jawOpen = 0.25 + Math.abs(Math.sin(t * 3.8)) * 0.40;
           for (let step = 0; step < 6; step++) {
             [-jawOpen, jawOpen].forEach((ang) => {
               const jx = cx + Math.cos(ang) * (R - 1 + step * 1.2);
@@ -4658,17 +5339,17 @@
 
         if (hasMut('chemosynthesis')) {
           for (let k = 0; k < 8; k++) {
-            const ha = t * 1.6 + (k / 8) * Math.PI * 2;
+            const ha = t * 1.4 + (k / 8) * Math.PI * 2;
             pxDot(ctx, cx + Math.cos(ha) * (R + 3), py + Math.sin(ha) * (R + 3), k % 2 === 0 ? '#fde047' : '#67e8f9', 2, 2);
           }
         }
 
-        // (D) Outlined Cel-Shaded Internal Organelles!
+        // (D) Outlined Cel-Shaded Internal Organelles (gentler multi-harmonic orbit)!
         // 1. Emerald Metabolic Organelles (细胞器)
         const nOrg = Math.min(6, s.organelle || 0);
         for (let oi = 0; oi < nOrg; oi++) {
-          const oa = t * 0.9 + oi * 1.05;
-          const orad = R * (0.48 + (oi % 2) * 0.14);
+          const oa = t * 0.68 + oi * 1.05 + Math.sin(t * 0.9 + oi) * 0.14;
+          const orad = R * (0.47 + (oi % 2) * 0.14 + Math.sin(t * 1.3 + oi * 1.7) * 0.04);
           const ox = Math.round(cx + Math.cos(oa) * orad);
           const oy = Math.round(py + Math.sin(oa) * orad);
           pxDot(ctx, ox - 1, oy - 1, '#064e3b', 4, 4);
@@ -4679,15 +5360,15 @@
         // 2. Orange Ribosome Granules (核糖体)
         const nRibo = Math.min(7, s.ribosome || (state.techs.rna_translation ? 2 : 0));
         for (let ri = 0; ri < nRibo; ri++) {
-          const ra = -t * 0.7 + ri * 0.92 + 0.5;
-          const rrad = R * (0.36 + (ri % 3) * 0.14);
+          const ra = -t * 0.55 + ri * 0.92 + 0.5;
+          const rrad = R * (0.36 + (ri % 3) * 0.14 + Math.cos(t * 1.1 + ri) * 0.03);
           pxDot(ctx, cx + Math.cos(ra) * rrad, py + Math.sin(ra) * rrad, ri % 2 === 0 ? '#fb923c' : '#fde047', 2, 1);
         }
 
         // 3. Outlined Orange Bean Mitochondria with Yellow Pixel Cristae (线粒体)
         const nMito = Math.min(5, s.mitochondria || (state.techs.aerobic_respiration ? 1 : 0));
         for (let mi = 0; mi < nMito; mi++) {
-          const ma = t * 0.65 + (mi / Math.max(1, nMito)) * Math.PI * 2;
+          const ma = t * 0.48 + (mi / Math.max(1, nMito)) * Math.PI * 2 + Math.sin(t * 0.75 + mi) * 0.12;
           const mx = Math.round(cx + Math.cos(ma) * (R * 0.55));
           const my = Math.round(py + Math.sin(ma) * (R * 0.50));
           pxDot(ctx, mx - 3, my - 2, '#431407', 6, 4);
@@ -4704,19 +5385,19 @@
           pxDot(ctx, cx - 1, py - 2, '#fdf4ff', 2, 2);
         } else if (isProk) {
           for (let d = 0; d < 10; d++) {
-            const da = t * 1.1 + (d / 10) * Math.PI * 2;
+            const da = t * 0.95 + (d / 10) * Math.PI * 2;
             pxDot(ctx, cx + Math.cos(da) * 5.0, py + Math.sin(da) * 4.2, d % 2 === 0 ? '#fbbf24' : '#fef08a', 2, 1);
           }
         } else {
           for (let rx = -6; rx <= 6; rx++) {
-            pxDot(ctx, cx + rx, py + Math.sin(t * 4 + rx * 0.6) * 2.5, rx % 2 === 0 ? '#67e8f9' : '#fde047', 1, 2);
+            pxDot(ctx, cx + rx, py + Math.sin(t * 3.4 + rx * 0.6) * 2.5, rx % 2 === 0 ? '#67e8f9' : '#fde047', 1, 2);
           }
         }
 
         // 界分叉后的细胞小标记：植物 = 绿色叶绿体，真菌 = 土黄色几丁质壁
         if (evo.kingdom === 'plant') {
           for (let k = 0; k < 4; k++) {
-            const ka = -t * 0.45 + k * 1.57 + 0.8;
+            const ka = -t * 0.38 + k * 1.57 + 0.8;
             const kx = Math.round(cx + Math.cos(ka) * R * 0.42);
             const ky = Math.round(py + Math.sin(ka) * R * 0.40);
             pxDot(ctx, kx - 2, ky - 1, '#14532d', 5, 3);
@@ -4726,14 +5407,21 @@
           drawPixelRing(ctx, cx, py, R + 2, '#d6b37a');
         }
 
-        // Crisp specular highlight arc on outer membrane
+        // Crisp specular highlight arc + subtle gliding membrane shimmer
         pxDot(ctx, cx - Math.round(R * 0.50), py - Math.round(R * 0.58), '#ffffff', 3, 1);
         pxDot(ctx, cx - Math.round(R * 0.62), py - Math.round(R * 0.45), '#ffffff', 1, 2);
+        for (let sh = 0; sh < 2; sh++) {
+          const sa = t * 0.85 + sh * Math.PI;
+          const sr = wobbleFn(sa) - 1.5;
+          if (Math.sin(t * 2.6 + sh * 2.1) > -0.25) {
+            pxDot(ctx, cx + Math.cos(sa) * sr, py + Math.sin(sa) * sr, '#f0fdfa', 1, 1);
+          }
+        }
 
         // 5. External Patrolling Emerald Lysosome Defense Orbs (溶酶体)
         const visLyso = Math.min(4, s.lysosome || 0);
         for (let li = 0; li < visLyso; li++) {
-          const la = -t * 1.55 + (li / Math.max(1, visLyso)) * Math.PI * 2;
+          const la = -t * 1.25 + (li / Math.max(1, visLyso)) * Math.PI * 2;
           const lx = Math.round(cx + Math.cos(la) * (R + 6));
           const ly = Math.round(py + Math.sin(la) * (R * 0.74 + 4));
           drawCelPixelSphere(ctx, lx, ly, 3, '#ffe4e6', '#fb7185', '#be123c', '#4c0519');
@@ -4831,9 +5519,9 @@
           return 0.97 / Math.cos(a);
         }
         if (hasMut('fluid_membrane')) {
-          return 1 + Math.sin(ang * 3 + t * 1.8) * 0.035 + Math.cos(ang * 5 - t * 1.3) * 0.02;
+          return 1 + Math.sin(ang * 3 + t * 1.45) * 0.032 + Math.cos(ang * 5 - t * 1.05) * 0.018 + Math.sin(ang * 2 + t * 0.7) * 0.008;
         }
-        return 1 + Math.sin(ang * 2 + t * 1.2) * 0.012;
+        return 1 + Math.sin(ang * 2 + t * 1.05) * 0.013 + Math.cos(ang * 3 - t * 0.75) * 0.006;
       }
 
       // 细胞膜上某个角度的像素坐标；inset > 0 往里缩，< 0 往外推
@@ -5351,16 +6039,16 @@
           }
         }
 
-        // —— 植物专属：叶绿体群（带类囊体叠层条纹） ——
+        // —— 植物专属：叶绿体群（带类囊体叠层条纹，柔和双频漂浮） ——
         if (isPlant) {
           const nChloro = Math.min(14, Math.max(5, 4 + Math.floor(((s.organelle || 0) + (s.plt_plastid || 0) * 2) * 0.6)));
           for (let i = 0; i < nChloro; i++) {
-            const a = (i / nChloro) * Math.PI * 2 + 0.35;
+            const a = (i / nChloro) * Math.PI * 2 + 0.35 + Math.sin(t * 0.14 + i) * 0.04;
             const p = cellEdgePoint(a, t, mem.totalEdgeBand + 16 + (i % 2) * 7, 'plant');
             if (avoid && Math.hypot(p.x - avoid.x, p.y - avoid.y) < avoid.r - 4) continue;
-            const cx = p.x + Math.sin(t * 0.35 + i * 1.3) * 1.8;
-            const cy = p.y + Math.cos(t * 0.3 + i) * 1.4;
-            const ang = a + Math.PI * 0.5 + Math.sin(t * 0.25 + i) * 0.15;
+            const cx = p.x + Math.sin(t * 0.32 + i * 1.3) * 1.6 + Math.cos(t * 0.58 + i) * 0.5;
+            const cy = p.y + Math.cos(t * 0.28 + i) * 1.3;
+            const ang = a + Math.PI * 0.5 + Math.sin(t * 0.24 + i) * 0.14;
             drawPixelChloroplast(cCtx, cx, cy, ang);
             addHit('chloroplast', cx, cy, 8);
           }
@@ -5369,7 +6057,7 @@
         // 游离核糖体
         for (let k = riboOnEr; k < riboTotal; k++) {
           const p = cellSpot(k, 17, 0.14, 0.80, avoid, vacAvoid);
-          const px = p.x + Math.sin(t * 0.6 + k * 1.3) * 1.5, py = p.y + Math.cos(t * 0.5 + k) * 1.5;
+          const px = p.x + Math.sin(t * 0.52 + k * 1.3) * 1.4, py = p.y + Math.cos(t * 0.44 + k) * 1.4;
           pxDot(cCtx, px - 1, py - 1, '#7c2d12', 2, 2);
           pxDot(cCtx, px - 1, py - 1, '#fb923c', 1, 1);
           addHit('ribosome', px, py, 2.5);
@@ -5388,13 +6076,14 @@
         const atpFill = state.unlockedRes.atp ? clamp01((state.resources.atp || 0) / Math.max(1, caps.atp)) : 0;
         for (let i = 0; i < nMito; i++) {
           const p = cellSpot(i, 53, 0.32, 0.74, avoid, vacAvoid);
-          const mx = p.x + Math.sin(t * 0.3 + i) * 2, my = p.y + Math.cos(t * 0.25 + i) * 1.5;
-          const ang = cellHash(i, 54) * Math.PI + Math.sin(t * 0.3 + i) * 0.25;
+          const mx = p.x + Math.sin(t * 0.28 + i) * 1.9 + Math.cos(t * 0.51 + i * 1.3) * 0.5;
+          const my = p.y + Math.cos(t * 0.24 + i) * 1.5;
+          const ang = cellHash(i, 54) * Math.PI + Math.sin(t * 0.26 + i) * 0.22;
           drawPixelCapsule(cCtx, mx, my, 18, 5, ang, '#fed7aa', '#fb923c', '#c2410c', '#431407', '#fef08a');
           const nSpark = Math.round(atpFill * 3);
           for (let k = 0; k < nSpark; k++) {
-            const sa = t * 2.2 + k * 2.1 + i;
-            if (Math.sin(t * 6 + k + i) > 0.1) pxDot(cCtx, mx + Math.cos(sa) * 11, my + Math.sin(sa) * 7, '#fde047', 2, 1);
+            const sa = t * 1.9 + k * 2.1 + i;
+            if (Math.sin(t * 5.2 + k + i) > 0.1) pxDot(cCtx, mx + Math.cos(sa) * 11, my + Math.sin(sa) * 7, '#fde047', 2, 1);
           }
           addHit('mitochondria', mx, my, 8);
         }
@@ -5403,7 +6092,8 @@
         const nOrg = Math.min(isPlant ? 8 : 22, s.organelle || 0);
         for (let i = 0; i < nOrg; i++) {
           const p = cellSpot(i, 37, 0.18, 0.78, avoid, vacAvoid);
-          const ox = p.x + Math.sin(t * 0.5 + i * 1.7) * 2.5, oy = p.y + Math.cos(t * 0.45 + i) * 2;
+          const ox = p.x + Math.sin(t * 0.44 + i * 1.7) * 2.2 + Math.cos(t * 0.75 + i) * 0.5;
+          const oy = p.y + Math.cos(t * 0.38 + i) * 1.9;
           const r = i % 3 === 0 ? 5 : 4;
           drawCelPixelSphere(cCtx, ox, oy, r, '#ecfccb', '#86efac', '#16a34a', '#052e16');
           pxDot(cCtx, ox - 1, oy - 2, '#ffffff', 1, 1);
@@ -5414,7 +6104,7 @@
         if (hasMut('heterotrophy') && !isPlant) {
           const fx = CELL_CX - 78, fy = CELL_CY + 34;
           drawCelPixelSphere(cCtx, fx, fy, 11, '#fef9c3', '#fde68a', '#eab308', '#713f12');
-          drawPixelCapsule(cCtx, fx, fy, 11, 3, t * 0.4, '#bbf7d0', '#4ade80', '#166534', '#052e16', null);
+          drawPixelCapsule(cCtx, fx, fy, 11, 3, t * 0.35, '#bbf7d0', '#4ade80', '#166534', '#052e16', null);
           addHit('food_vacuole', fx, fy, 11);
         }
         // 海底化能：储能的硫粒
@@ -5430,8 +6120,8 @@
         if (isFungi) {
           const nEnz = Math.min(12, 6 + (s.fng_enzyme || 0) + (s.fng_digester || 0));
           for (let i = 0; i < nEnz; i++) {
-            const a = t * 0.18 + (i / nEnz) * Math.PI * 2 + 0.4;
-            const pulse = ((t * 0.6 + i * 0.27) % 1);
+            const a = t * 0.16 + (i / nEnz) * Math.PI * 2 + 0.4;
+            const pulse = ((t * 0.55 + i * 0.27) % 1);
             const pIn = cellEdgePoint(a, t, mem.totalEdgeBand + 12 - pulse * 5, 'fungi');
             drawCelPixelSphere(cCtx, pIn.x, pIn.y, 4, '#fef9c3', '#f59e0b', '#b45309', '#451a03');
             pxDot(cCtx, pIn.x - 1, pIn.y - 1, '#ffffff', 1, 1);
@@ -5442,23 +6132,33 @@
           }
         }
 
-        // 溶酶体：沿着细胞膜内侧巡逻
+        // 溶酶体：沿着细胞膜内侧柔和巡逻
         const nLyso = Math.min(14, s.lysosome || 0);
         for (let i = 0; i < nLyso; i++) {
-          const a = t * 0.22 + (i / Math.max(1, nLyso)) * Math.PI * 2;
-          const p = cellEdgePoint(a, t, mem.totalEdgeBand + 9 + Math.sin(t + i) * 2, f.kingdom);
+          const a = t * 0.19 + (i / Math.max(1, nLyso)) * Math.PI * 2;
+          const p = cellEdgePoint(a, t, mem.totalEdgeBand + 9 + Math.sin(t * 0.9 + i) * 1.8, f.kingdom);
           drawCelPixelSphere(cCtx, p.x, p.y, 4, '#ffe4e6', '#fb7185', '#be123c', '#4c0519');
-          if (Math.sin(t * 5 + i) > 0.3) pxDot(cCtx, p.x + 1, p.y - 1, '#fff1f2', 1, 1);
+          if (Math.sin(t * 4.5 + i) > 0.3) pxDot(cCtx, p.x + 1, p.y - 1, '#fff1f2', 1, 1);
           addHit('lysosome', p.x, p.y, 5);
         }
 
-        // 细胞膜上的通道蛋白：细胞膜越多，通道越多
+        // 细胞膜上的通道蛋白 + 沿膜柔和流转的脂质微光（membrane shimmer）
         const nCh = Math.min(36, 4 + (s.membrane || 0) * 2);
         for (let i = 0; i < nCh; i++) {
           const a = (i / nCh) * Math.PI * 2 + 0.13;
           const p = cellEdgePoint(a, t, mem.wallBand + mem.memBand * 0.5 + 0.5, f.kingdom);
           pxDot(cCtx, p.x - 2, p.y - 2, '#0c2832', 4, 4);
           pxDot(cCtx, p.x - 1, p.y - 1, i % 3 === 0 ? '#f59e0b' : '#fb7185', 2, 2);
+        }
+        const shimmerCol = isPlant ? '#dcfce7' : (isFungi ? '#fef3c7' : '#e0f2fe');
+        for (let sh = 0; sh < 5; sh++) {
+          const sa = t * 0.34 + (sh / 5) * Math.PI * 2;
+          if (Math.sin(t * 2.2 + sh * 1.7) > -0.25) {
+            const sp = cellEdgePoint(sa, t, mem.wallBand + 1.5, f.kingdom);
+            pxDot(cCtx, sp.x, sp.y, '#ffffff', 2, 1);
+            const sp2 = cellEdgePoint(sa - 0.04, t, mem.wallBand + 1.5, f.kingdom);
+            pxDot(cCtx, sp2.x, sp2.y, shimmerCol, 1, 1);
+          }
         }
         reps.membrane = cellEdgePoint(-Math.PI * 0.56, t, mem.wallBand - 2, f.kingdom);
 
@@ -5473,22 +6173,33 @@
           for (let i = 0; i < hits.length && n < 30; i++) {
             const h = hits[i];
             if (h.id !== hid) continue;
-            drawPixelRing(cCtx, h.x, h.y, Math.max(3, h.r + 2), Math.sin(t * 8) > 0 ? '#fef08a' : '#ffffff');
+            drawPixelRing(cCtx, h.x, h.y, Math.max(3, h.r + 2), Math.sin(t * 7) > 0 ? '#fef08a' : '#ffffff');
             n++;
           }
         }
-        // 左上方的柔和暖光（像素抖动，不糊掉描边）
-        drawBayerPixelLight(cCtx, 112, 34, 72, 'rgba(255, 249, 219, 0.30)', 0.30);
+        // 左上方的柔和暖光 + 冬季细胞微暖生物荧光呼吸
+        const cellSW = getSeasonWeights();
+        const warmPulse = 0.28 + 0.04 * Math.sin(t * 1.8) + cellSW.w[3] * 0.14;
+        drawBayerPixelLight(cCtx, 112, 34, 72, 'rgba(255, 249, 219, 0.30)', warmPulse);
+        if (cellSW.w[3] > 0.05) {
+          drawBayerPixelLight(cCtx, CELL_CX, CELL_CY, 64, 'rgba(254, 240, 138, 0.22)', 0.24 * cellSW.w[3]);
+        }
 
-        // 点击爆点
+        // 点击爆点 + 清晰像素拖尾
         const bs = cellView.bursts;
         for (let i = bs.length - 1; i >= 0; i--) {
           const p = bs[i];
+          p.prevX = p.x;
+          p.prevY = p.y;
           p.x += p.vx * dt;
           p.y += p.vy * dt;
-          p.vy += 55 * dt;
+          p.vx *= Math.max(0.84, 1 - dt * 1.4);
+          p.vy += 52 * dt;
           p.life -= dt;
           if (p.life <= 0) { bs.splice(i, 1); continue; }
+          if (p.life > 0.12 && p.prevX != null) {
+            pxDot(cCtx, (p.x + p.prevX) * 0.5, (p.y + p.prevY) * 0.5, p.trailCol || '#fef9c3', 1, 1);
+          }
           pxDot(cCtx, p.x, p.y, p.col, p.sz, p.sz);
         }
         cellView.hits = hits;
@@ -5521,9 +6232,9 @@
         return d < edge ? 'cytoplasm' : 'water';
       }
 
-      function inspectCellPart(id) {
+      function inspectCellPart(id, clientX, clientY, isRefresh = false) {
         if (STRUCT_BY_ID[id] && STRUCT_BY_ID[id].eraTier === 1) {
-          inspectStructure(id, { forceCell: true });
+          inspectStructure(id, { forceCell: true }, clientX, clientY, isRefresh);
           return;
         }
         const f = getCellFeatures();
@@ -5545,7 +6256,14 @@
           cytoplasm:       ['细胞质', '细胞内部', '细胞里像果冻一样的液体，所有细胞器都泡在里面。', '左键点击：采集 RNA'],
           water:           [f.kingdom === 'plant' ? '细胞间隙' : (f.kingdom === 'fungi' ? '菌丝外基质' : '细胞外液'), '环境', '包围在细胞外侧的液态与营养环境，溶着各种小分子原料。', '左键点击：采集 RNA']
         }[id];
-        if (info) setInspector(info[0], info[1], info[2], info[3]);
+        if (info) {
+          setInspector(info[0], info[1], info[2], info[3]);
+          if (id === 'water' || id === 'cytoplasm') {
+            if (!isRefresh) hideFloatingTip();
+          } else {
+            showFloatingTip({ title: info[0], tag: info[1], desc: info[2], effect: info[3] }, clientX, clientY, isRefresh);
+          }
+        }
       }
 
       const cellBadgeEls = {};
@@ -5624,6 +6342,7 @@
         hoveredLandmarkAction = null;
         hoveredTarget = null;
         lastDefaultTipKey = '';
+        hideFloatingTip(true);
         AudioFX.tap(360, 0.12, 'sine', 0.035);
         setTimeout(() => AudioFX.tap(540, 0.14, 'sine', 0.03), 380);
         syncCellViewOverlay();
@@ -5636,6 +6355,7 @@
         cellView.hoverId = null;
         hoveredTarget = null;
         lastDefaultTipKey = '';
+        hideFloatingTip(true);
         cellView.bursts.length = 0;
         AudioFX.tap(520, 0.12, 'sine', 0.03);
         setTimeout(() => AudioFX.tap(340, 0.14, 'sine', 0.03), 300);
@@ -5733,7 +6453,7 @@
         clickRna(e.clientX, e.clientY, wx, wy);
         if (hit) {
           hoveredTarget = { kind: 'cellpart', id: hit };
-          inspectCellPart(hit);
+          inspectCellPart(hit, e.clientX, e.clientY);
         }
       }
 
@@ -5747,16 +6467,19 @@
             wy = cellView.phagePos.y;
           }
         }
-        for (let i = 0; i < count; i++) {
-          const ang = (Math.PI * 2 * i) / count + Math.random() * 0.5;
-          const spd = 16 + Math.random() * 34;
+        const total = Math.max(4, count);
+        for (let i = 0; i < total; i++) {
+          const ang = (Math.PI * 2 * i) / total + (Math.random() - 0.5) * 0.45;
+          const spd = 18 + Math.random() * 34;
           target.push({
             x: wx, y: wy,
+            prevX: wx, prevY: wy,
             vx: Math.cos(ang) * spd,
-            vy: Math.sin(ang) * spd - 10,
+            vy: Math.sin(ang) * spd - 11,
             sz: i % 3 === 0 ? 2 : 1,
-            col: colorHex,
-            life: 0.55
+            col: i % 4 === 0 ? '#ffffff' : colorHex,
+            trailCol: colorHex,
+            life: 0.52 + Math.random() * 0.14
           });
         }
       }
@@ -5914,6 +6637,22 @@
         return stages;
       }
 
+      let visualSeasonProg = null;
+      function stepVisualSeasonProgress(dt) {
+        const target = getSeasonProgress();
+        if (visualSeasonProg == null || !isFinite(visualSeasonProg)) {
+          visualSeasonProg = target;
+          return visualSeasonProg;
+        }
+        // 在 [0, 4) 环上走最短弧平滑过渡，彻底告别季节硬切
+        let diff = target - visualSeasonProg;
+        while (diff > 2) diff -= 4;
+        while (diff < -2) diff += 4;
+        const k = Math.min(1, Math.max(0.02, (dt || 0.016) * 2.2));
+        visualSeasonProg = ((visualSeasonProg + diff * k) % 4 + 4) % 4;
+        return visualSeasonProg;
+      }
+
       function renderPixelScene(nowMs, dt) {
         if (!ctx2d || !pxCanvas) return;
         syncOrganism3DVoxels();
@@ -5966,7 +6705,10 @@
         // Cold water: ambient animation runs up to 40% slower
         snowFx.clock = snowFx.clock == null ? nowMs * 0.001 : snowFx.clock + fxDt * (1 - 0.4 * snowFx.coldK);
         const t = snowFx.clock;
-        const seasonIdx = state.seasonIdx || 0;
+        // 连续四季权重：w[0] 春/暖水, w[1] 夏/洋流雨季, w[2] 秋/热泉暖风, w[3] 冬/寒流季风
+        const smoothProg = stepVisualSeasonProgress(fxDt);
+        const sw = getSeasonWeights(smoothProg);
+        const wSpr = sw.w[0], wSum = sw.w[1], wAut = sw.w[2], wWin = sw.w[3];
         const minEp = (o) => !o || !(o.minEpoch > epNum);
 
         wCtx.imageSmoothingEnabled = false;
@@ -5999,12 +6741,12 @@
         // Subtle Swaying Leafy Seagrass Tips tucked onto Arch & Reef Rocks (layout decor.seagrass)
         if (decor.seagrass && minEp(decor.seagrass) && !isSnow) {
           const grassTufts = decor.seagrass.tufts || [];
-          const swayAmp = seasonIdx === 1 ? 2.2 : 1.1;
+          const swayAmp = 1.1 + 1.1 * wSum + 0.35 * wAut;
           for (let gi = 0; gi < grassTufts.length; gi++) {
             const [gx, gy, gph] = grassTufts[gi];
             [-2, 1].forEach((dx0, leafIdx) => {
               for (let s = 0; s < 7; s++) {
-                const lx = gx + dx0 + Math.sin(t * 2.4 + (gph || 0) + leafIdx + s * 0.35) * (s * 0.28 * swayAmp);
+                const lx = gx + dx0 + Math.sin(t * 2.2 + (gph || 0) + leafIdx + s * 0.35) * (s * 0.28 * swayAmp);
                 const ly = gy - s;
                 pxDot(wCtx, lx, ly, s > 4 ? '#4ade80' : '#15803d', s < 3 ? 2 : 1, 1);
               }
@@ -6015,10 +6757,10 @@
         // Coastal Swaying Ferns & Wildflowers (layout decor.ferns)
         if (decor.ferns && minEp(decor.ferns) && !epInfo.crisis) {
           (decor.ferns.spots || []).forEach(([fx, fy], idx) => {
-            const sway = Math.round(Math.sin(t * 2.0 + idx) * 1);
+            const sway = Math.round(Math.sin(t * 1.85 + idx) * (0.9 + 0.35 * wAut));
             pxDot(wCtx, fx + sway, fy, '#4ade80', 2, 2);
-            pxDot(wCtx, fx - 1 + sway, fy - 1, '#bef264', 2, 1);
-            if (idx % 2 === 0) pxDot(wCtx, fx + 2, fy - 1, '#fef08a', 1, 1);
+            pxDot(wCtx, fx - 1 + sway, fy - 1, wAut > 0.5 ? '#fde047' : '#bef264', 2, 1);
+            if (idx % 2 === 0) pxDot(wCtx, fx + 2, fy - 1, wSpr > 0.4 ? '#fbcfe8' : '#fef08a', 1, 1);
           });
         }
 
@@ -6096,12 +6838,13 @@
         if (fishL && minEp(fishL) && !isSnow) {
           const nFish = epNum >= (fishL.fullEpoch || 0) ? bgFishSchool.length : 2;
           const fx0 = fishL.x0, fspan = Math.max(10, fishL.x1 - fishL.x0);
+          const fishSpdMult = 1.0 + 0.4 * wSum - 0.14 * wWin;
           for (let i = 0; i < nFish; i++) {
             const f = bgFishSchool[i];
-            if (!state.paused) f.prog = (f.prog + dt * f.spd * (seasonIdx === 1 ? 1.4 : 1.0)) % 1;
+            if (!state.paused) f.prog = (f.prog + dt * f.spd * fishSpdMult) % 1;
             const fx = f.dir > 0 ? (fx0 + f.prog * fspan) : (fx0 + fspan - f.prog * fspan);
-            const fy = fishL.y + f.laneY + Math.sin(t * 2.3 + i * 1.4) * 4;
-            drawSwimmingSpritePx(wCtx, IMG_POOL[f.kind], fx, fy, 20, 14, t + i, 6.5, 1.0, f.dir < 0);
+            const fy = fishL.y + f.laneY + Math.sin(t * 2.1 + i * 1.4) * 3.6 + Math.cos(t * 3.4 + i) * 0.7;
+            drawSwimmingSpritePx(wCtx, IMG_POOL[f.kind], fx, fy, 20, 14, t + i, 6.2, 1.0, f.dir < 0);
           }
         }
 
@@ -6123,7 +6866,7 @@
             const ph = jph || 0;
             const jx = jx0 + Math.sin(t * 0.55 + ph) * 6;
             const jy = jy0 + Math.sin(t * 1.45 + ph) * 4;
-            const c = 1 + Math.sin(t * 2.6 + ph) * 0.07;
+            const c = 1 + Math.sin(t * 2.4 + ph) * 0.065;
             drawCrispSpritePx(wCtx, IMG_POOL.jellyfish, jx, jy, 26 * c, 35 / c, false, 0.94);
           });
         }
@@ -6136,7 +6879,7 @@
         drawEvolvingPixelOrganism(wCtx, hp.x, hp.y, t, recoilBoost);
 
         // 6. Rising Outlined Pixel Steam/Bubbles（起点来自 decor.ventBubbles / reefBubbles）
-        const ventSpdMult = (epNum === 1 || seasonIdx === 2) ? 1.45 : 1.0;
+        const ventSpdMult = epNum === 1 ? 1.45 : (1.0 + 0.45 * wAut + 0.18 * wWin);
         for (let i = 0; i < ventBubbles.length; i++) {
           const b = ventBubbles[i];
           if (!state.paused) {
@@ -6146,8 +6889,8 @@
               b.x = b.ox + (Math.random() - 0.5) * 9;
             }
           }
-          const bx = b.x + Math.sin(t * 3.0 + b.phase) * 1.5;
-          const isSpark = (epNum === 1 || seasonIdx === 2) && b.warm;
+          const bx = b.x + Math.sin(t * 2.8 + b.phase) * 1.5;
+          const isSpark = (epNum === 1 || wAut > 0.45 || wWin > 0.55) && b.warm;
           pxDot(wCtx, bx, b.y, isSpark ? '#fb923c' : (b.warm ? '#fde047' : '#e0f2fe'), b.sz, b.sz);
         }
 
@@ -6161,7 +6904,7 @@
                 b.x = b.ox + (Math.random() - 0.5) * 22;
               }
             }
-            const bx = b.x + Math.cos(t * 2.4 + b.phase) * 1.2;
+            const bx = b.x + Math.cos(t * 2.3 + b.phase) * 1.2;
             pxDot(wCtx, bx, b.y, crisisVis === 'oxidation' ? '#bef264' : '#ccfbf1', 1, 1);
           }
         }
@@ -6171,7 +6914,7 @@
         const vTheme = getVesicleTheme(evoForFx, epInfo);
         if (vesicle.active) {
           const vx = Math.round(vesicle.x);
-          const vy = Math.round(vesicle.y + Math.sin(t * 3.8) * 2.2);
+          const vy = Math.round(vesicle.y + Math.sin(t * 3.4) * 2.0 + Math.cos(t * 5.2) * 0.5);
           drawStageVesicle(wCtx, vx, vy, t, vTheme);
         }
 
@@ -6179,7 +6922,7 @@
           const enc = getActiveEncounter();
           const isDecomp = enc.kind === 'decomp';
           const bobAmp = isDecomp ? 0 : (enc.kind === 'prey' ? 1.8 : 2.2);
-          const py = predator.y + Math.sin(t * (enc.kind === 'prey' ? 6.2 : 5.0)) * bobAmp;
+          const py = predator.y + Math.sin(t * (enc.kind === 'prey' ? 5.6 : 4.6)) * bobAmp;
           const pScale = (hoveredLandmarkAction === 'phage' ? 1.08 : 1.0) * (1 + predator.hitFlash * 0.14);
           if (predator.hitFlash > 0) predator.hitFlash = Math.max(0, predator.hitFlash - dt * 10);
           const ew = (enc.w || 36) * (enc.scale || 1);
@@ -6215,20 +6958,27 @@
           }
         }
 
+        // Crisp click & encounter burst particles with 1px pixel motion trails
         for (let i = burstParticles.length - 1; i >= 0; i--) {
           const p = burstParticles[i];
+          p.prevX = p.x;
+          p.prevY = p.y;
           p.x += p.vx * dt;
           p.y += p.vy * dt;
-          p.vy += 55 * dt;
+          p.vx *= Math.max(0.84, 1 - dt * 1.4);
+          p.vy += 52 * dt;
           p.life -= dt;
           if (p.life <= 0) { burstParticles.splice(i, 1); continue; }
+          if (p.life > 0.12 && p.prevX != null) {
+            pxDot(wCtx, (p.x + p.prevX) * 0.5, (p.y + p.prevY) * 0.5, p.trailCol || p.col, 1, 1);
+          }
           pxDot(wCtx, p.x, p.y, p.col, p.sz, p.sz);
         }
 
-        // 8. Dynamic Weather Motes (Snowball Ice / Permian Ash / Impact Embers / Water Plankton / Land Rain & Pollen)
+        // 8. Continuous Smooth Four-Season Weather & Ocean-Current Motes (zero abrupt snaps!)
         const landSeasonMode = isLandSeason(evoForFx, epInfo);
         if (isSnow) {
-          for (let i = 0; i < envMotes.length; i++) {
+          for (let i = 0; i < Math.min(34, envMotes.length); i++) {
             const m = envMotes[i];
             if (!state.paused) {
               m.y = (m.y + m.vy * 1.4 * dt) % WORLD_H;
@@ -6238,7 +6988,7 @@
           }
         } else if (epInfo.crisis === 'permian' || epInfo.crisis === 'impact') {
           const isImpact = epInfo.crisis === 'impact';
-          for (let i = 0; i < envMotes.length; i++) {
+          for (let i = 0; i < Math.min(34, envMotes.length); i++) {
             const m = envMotes[i];
             if (!state.paused) {
               m.y = (m.y + m.vy * (isImpact ? 1.15 : 0.85) * dt) % WORLD_H;
@@ -6248,7 +6998,7 @@
             pxDot(wCtx, m.x, m.y, col, i % 6 === 0 ? 2 : 1, 1);
           }
         } else if (epNum === 1) {
-          for (let i = 0; i < 18; i++) {
+          for (let i = 0; i < Math.min(18, envMotes.length); i++) {
             const m = envMotes[i];
             if (!state.paused) {
               m.y = (m.y + m.vy * 0.7 * dt) % WORLD_H;
@@ -6256,60 +7006,94 @@
             }
             pxDot(wCtx, m.x, m.y, i % 5 === 0 ? '#fb923c' : 'rgba(203, 213, 225, 0.42)', 1, 1);
           }
-        } else if (landSeasonMode) {
-          if (seasonIdx === 1) {
-            // 陆地雨季：细密斜雨丝
-            for (let i = 0; i < 28; i++) {
-              const m = envMotes[i];
-              if (!state.paused) {
-                m.y = (m.y + (m.vy * 4.2 + 48) * dt) % WORLD_H;
-                m.x = (m.x + 16 * dt) % WORLD_W;
-              }
-              pxDot(wCtx, m.x, m.y, i % 3 === 0 ? '#e0f2fe' : '#93c5fd', 1, 3);
+        } else {
+          // 按 4 季节平滑权重分别淡入淡出：每季占用 envMotes 独立槽位 (0..11, 12..23, 24..35, 36..47)
+          const nSpr = Math.round(12 * wSpr);
+          for (let k = 0; k < nSpr && k < envMotes.length; k++) {
+            const m = envMotes[k];
+            if (!state.paused) {
+              m.x = (m.x + (landSeasonMode ? m.vx * 0.55 : m.vx * 0.65) * dt) % WORLD_W;
+              m.y = (m.y + Math.sin(t * 1.4 + m.ph) * 4.5 * dt + WORLD_H) % WORLD_H;
             }
-          } else if (seasonIdx === 0 || seasonIdx === 2) {
-            // 晴暖日照 / 暖风晴昼：轻盈金色花粉与暖光尘
-            for (let i = 0; i < 18; i++) {
-              const m = envMotes[i];
-              if (!state.paused) {
-                m.x = (m.x + (seasonIdx === 2 ? m.vx * 1.1 : m.vx * 0.5) * dt) % WORLD_W;
-                m.y = (m.y + Math.sin(t * 1.5 + m.ph) * 4 * dt + WORLD_H) % WORLD_H;
-              }
-              pxDot(wCtx, m.x, m.y, i % 2 === 0 ? '#fef08a' : '#dcfce7', 1, 1);
-            }
-          } else {
-            // 凉爽季风：轻风与落叶点
-            for (let i = 0; i < 18; i++) {
-              const m = envMotes[i];
-              if (!state.paused) {
-                m.x = (m.x + m.vx * 1.6 * dt) % WORLD_W;
-                m.y = (m.y + (m.vy * 0.55) * dt) % WORLD_H;
-              }
-              pxDot(wCtx, m.x, m.y, i % 3 === 0 ? '#d9f99d' : '#f1f5f9', i % 5 === 0 ? 2 : 1, 1);
+            if (landSeasonMode) {
+              // 春季晴暖：轻盈淡粉花瓣与暖光花粉
+              pxDot(wCtx, m.x, m.y, k % 3 === 0 ? '#fbcfe8' : (k % 2 === 0 ? '#fef08a' : '#dcfce7'), k % 4 === 0 ? 2 : 1, 1);
+            } else if (m.y > 42 && m.y < 205) {
+              // 暖水春潮：浮游微藻与晶亮氧泡
+              pxDot(wCtx, m.x, m.y, k % 3 === 0 ? '#bbf7d0' : '#99f6e4', 1, 1);
             }
           }
-        } else if (seasonIdx === 1 && isWater) {
-          for (let i = 0; i < 22; i++) {
-            const m = envMotes[i];
-            if (!state.paused) m.x = (m.x + m.vx * 1.8 * dt) % WORLD_W;
-            if (m.y > 50 && m.y < 195) pxDot(wCtx, m.x, m.y, '#99f6e4', 1, 1);
+
+          const nSum = Math.round(12 * wSum);
+          for (let k = 0; k < nSum && (12 + k) < envMotes.length; k++) {
+            const m = envMotes[12 + k];
+            if (!state.paused) {
+              if (landSeasonMode) {
+                m.y = (m.y + (m.vy * 3.8 + 44) * dt) % WORLD_H;
+                m.x = (m.x + 15 * dt) % WORLD_W;
+              } else {
+                m.x = (m.x + m.vx * 1.85 * dt) % WORLD_W;
+                m.y = (m.y + Math.sin(t * 1.8 + m.ph) * 2.5 * dt + WORLD_H) % WORLD_H;
+              }
+            }
+            if (landSeasonMode) {
+              // 丰沛雨季：细密斜雨丝
+              pxDot(wCtx, m.x, m.y, k % 3 === 0 ? '#e0f2fe' : '#93c5fd', 1, 3);
+            } else if (m.y > 46 && m.y < 200) {
+              // 富营养洋流：流动营养微粒流
+              pxDot(wCtx, m.x, m.y, k % 3 === 0 ? '#6ee7b7' : '#5eead4', k % 4 === 0 ? 2 : 1, 1);
+            }
+          }
+
+          const nAut = Math.round(12 * wAut);
+          for (let k = 0; k < nAut && (24 + k) < envMotes.length; k++) {
+            const m = envMotes[24 + k];
+            if (!state.paused) {
+              m.x = (m.x + m.vx * 1.15 * dt) % WORLD_W;
+              m.y = (m.y + (landSeasonMode ? m.vy * 0.45 : -m.vy * 0.35) * dt + WORLD_H) % WORLD_H;
+            }
+            if (landSeasonMode) {
+              // 秋季暖风：金色孢子与飘落秋叶
+              pxDot(wCtx, m.x, m.y, k % 3 === 0 ? '#f59e0b' : (k % 2 === 0 ? '#fde047' : '#fb923c'), k % 4 === 0 ? 2 : 1, 1);
+            } else if (m.y > 42 && m.y < 210) {
+              // 热泉活跃：上升暖金矿尘孢子
+              pxDot(wCtx, m.x, m.y, k % 2 === 0 ? '#fde047' : '#fb923c', 1, 1);
+            }
+          }
+
+          const nWin = Math.round(12 * wWin);
+          for (let k = 0; k < nWin && (36 + k) < envMotes.length; k++) {
+            const m = envMotes[36 + k];
+            if (!state.paused) {
+              m.y = (m.y + m.vy * (landSeasonMode ? 0.85 : 0.65) * dt) % WORLD_H;
+              m.x = (m.x + Math.sin(t * 1.2 + m.ph) * 4.5 * dt + WORLD_W) % WORLD_W;
+            }
+            // 冬季寒流/清冷季风：清透淡蓝矿物雪 / 海洋雪
+            pxDot(wCtx, m.x, m.y, k % 3 === 0 ? '#ffffff' : (k % 2 === 0 ? '#e0f2fe' : '#bae6fd'), k % 5 === 0 ? 2 : 1, 1);
           }
         }
 
         // 9. Authentic 4x4 Bayer Pixel-Dithered Sunbeams & Point Lights (Keeps 1px Outlines Razor-Sharp!)
-        const flicker = 0.86 + 0.14 * Math.sin(t * 4.3);
-        const ventStr = ((epNum === 1 || seasonIdx === 2) ? 0.58 : 0.42) * flicker;
+        const flicker = 0.88 + 0.12 * Math.sin(t * 3.8);
+        const ventStr = (epNum === 1 ? 0.58 : (0.40 + 0.20 * wAut + 0.16 * wWin)) * flicker;
         for (const lt of (sceneLayout.lights || [])) {
           drawBayerPixelLight(wCtx, lt[0], lt[1], lt[2], lt[3] || 'rgba(255, 165, 55, 0.34)', ventStr);
         }
 
+        // 冬季暖意热泉与主角细胞生物荧光（crisp winter + cozy warm bioluminescence）
+        if (wWin > 0.05 && !isSnow) {
+          const bioGlow = 0.36 * wWin * (0.88 + 0.12 * Math.sin(t * 2.4));
+          drawBayerPixelLight(wCtx, hp.x, hp.y, 24, 'rgba(254, 240, 138, 0.30)', bioGlow);
+        }
+
         if (decor.sunbeams && decor.sunbeams.length && epNum >= 3 && !isSnow) {
-          drawBayerSunbeams(wCtx, t, seasonIdx === 0 ? 0.46 : 0.32, decor.sunbeams);
+          const beamIntensity = 0.22 + 0.24 * wSpr + 0.20 * wSum + 0.12 * wAut;
+          drawBayerSunbeams(wCtx, t, beamIntensity, decor.sunbeams);
         }
         for (const lm of (sceneLayout.landmarks || [])) {
           if (lm.light && isLandmarkActive(lm)) {
             const [lx, ly, lr, lc] = lm.light;
-            drawBayerPixelLight(wCtx, lx, ly, lr, lc || 'rgba(232, 162, 255, 0.30)', 0.45 + 0.08 * Math.sin(t * 2.8));
+            drawBayerPixelLight(wCtx, lx, ly, lr, lc || 'rgba(232, 162, 255, 0.30)', 0.45 + 0.08 * Math.sin(t * 2.8) + 0.08 * wWin);
           }
         }
         if (vesicle.active) {
@@ -6331,9 +7115,19 @@
           }
         }
 
-        if (seasonIdx === 3 && !epInfo.crisis && !landSeasonMode) {
-          wCtx.fillStyle = 'rgba(56, 189, 248, 0.08)';
-          wCtx.fillRect(0, 0, WORLD_W, WORLD_H);
+        // 平滑连续四季环境色温润色（无危机遮罩时生效）
+        if (!epInfo.crisis) {
+          const pal = landSeasonMode
+            ? [[254, 249, 195, 0.045], [110, 231, 183, 0.045], [251, 146, 60, 0.055], [147, 197, 253, 0.075]]
+            : [[167, 243, 208, 0.040], [45, 212, 191, 0.048], [251, 191, 36, 0.052], [125, 211, 252, 0.082]];
+          const rr = Math.round(pal[0][0] * wSpr + pal[1][0] * wSum + pal[2][0] * wAut + pal[3][0] * wWin);
+          const gg = Math.round(pal[0][1] * wSpr + pal[1][1] * wSum + pal[2][1] * wAut + pal[3][1] * wWin);
+          const bb = Math.round(pal[0][2] * wSpr + pal[1][2] * wSum + pal[2][2] * wAut + pal[3][2] * wWin);
+          const aa = pal[0][3] * wSpr + pal[1][3] * wSum + pal[2][3] * wAut + pal[3][3] * wWin;
+          if (aa > 0.005) {
+            wCtx.fillStyle = `rgba(${rr}, ${gg}, ${bb}, ${aa.toFixed(3)})`;
+            wCtx.fillRect(0, 0, WORLD_W, WORLD_H);
+          }
         }
         if (snowFx.coldK > 0) {
           // Cold water: uniform mild desaturation + icy blue grade (fades in/out over ~4s)
@@ -7361,18 +8155,18 @@
             row = document.createElement('div');
             row.id = `res-row-${r.id}`;
             row.setAttribute('data-hover-res', r.id);
-            row.className = 'rounded-md bg-white/94 border border-stone-300 px-2.5 py-1.5 shadow-2xs transition';
+            row.className = 'rounded-md bg-white/94 border border-stone-300 px-2.5 py-1.5 shadow-2xs transition cursor-default';
             row.innerHTML = `
-              <div class="flex items-center justify-between text-xs">
-                <span class="font-bold" style="color:${r.color}">${r.name} <span id="res-sub-${r.id}" class="text-[10px] font-normal text-stone-500">${subText}</span></span>
-                <div class="flex items-center gap-1.5">
-                  <svg width="42" height="12" class="inline-block opacity-75"><polyline id="res-spark-${r.id}" fill="none" stroke="${r.stroke}" stroke-width="1.3" points="" /></svg>
-                  <span id="res-rate-${r.id}" class="mono text-[11px] font-semibold text-stone-400">+0/s</span>
+              <div class="flex items-center justify-between text-xs gap-1">
+                <span class="font-bold truncate" style="color:${r.color}">${r.name} <span id="res-sub-${r.id}" class="text-xs font-normal text-stone-500">${subText}</span></span>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <svg width="38" height="12" class="inline-block opacity-75"><polyline id="res-spark-${r.id}" fill="none" stroke="${r.stroke}" stroke-width="1.3" points="" /></svg>
+                  <span id="res-rate-${r.id}" class="mono text-xs font-semibold text-stone-400">+0/s</span>
                 </div>
               </div>
-              <div class="flex items-center justify-between text-[11px] mono text-stone-700 mt-0.5">
+              <div class="flex items-center justify-between text-xs mono text-stone-700 mt-0.5">
                 <span id="res-val-${r.id}">0 / 0</span>
-                <span id="res-pct-${r.id}" class="text-[10px] text-stone-400">0%</span>
+                <span id="res-pct-${r.id}" class="text-xs text-stone-400">0%</span>
               </div>
               <div class="w-full h-1.5 bg-stone-200/90 rounded-full overflow-hidden mt-1">
                 <div id="res-bar-${r.id}" class="h-full ${r.bar} transition-all duration-150" style="width:0%"></div>
@@ -7393,12 +8187,12 @@
           row.classList.toggle('cap-near', near);
           const rateEl = document.getElementById(`res-rate-${r.id}`);
           rateEl.textContent = `+${fmt(rate)}/s`;
-          rateEl.className = `mono text-[11px] font-semibold ${rate > 0 ? 'text-teal-800' : 'text-stone-400'}`;
+          rateEl.className = `mono text-xs font-semibold ${rate > 0 ? 'text-teal-800' : 'text-stone-400'}`;
 
           document.getElementById(`res-val-${r.id}`).innerHTML = `${fmt(val)} <span class="text-stone-400">/ ${fmt(cap)}</span>`;
           const pctEl = document.getElementById(`res-pct-${r.id}`);
           pctEl.textContent = `${Math.floor(pct)}%`;
-          pctEl.className = `text-[10px] ${near ? 'text-amber-700 font-bold' : 'text-stone-400'}`;
+          pctEl.className = `text-xs ${near ? 'text-amber-700 font-bold' : 'text-stone-400'}`;
           document.getElementById(`res-bar-${r.id}`).style.width = `${pct.toFixed(1)}%`;
           document.getElementById(`res-spark-${r.id}`).setAttribute('points', buildSparklinePoints(r.id));
         }
@@ -7412,13 +8206,13 @@
             const enc = getActiveEncounter();
             drainBadge.classList.remove('hidden');
             if (enc.kind === 'threat') {
-              drainBadge.className = 'text-[10px] px-1.5 py-0.2 rounded bg-rose-100 text-rose-800 border border-rose-300 font-bold mono';
+              drainBadge.className = 'text-xs px-1.5 py-0.5 rounded bg-rose-100 text-rose-800 border border-rose-300 font-bold mono';
               drainBadge.textContent = `${enc.drainLabel || enc.shortName} -${Math.round(getParasiteDrainPct() * 100)}%`;
             } else if (enc.kind === 'decomp') {
-              drainBadge.className = 'text-[10px] px-1.5 py-0.2 rounded bg-emerald-100 text-emerald-900 border border-emerald-300 font-bold';
+              drainBadge.className = 'text-xs px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-900 border border-emerald-300 font-bold';
               drainBadge.textContent = enc.pillLabel || `${enc.shortName} · 点击分解`;
             } else {
-              drainBadge.className = 'text-[10px] px-1.5 py-0.2 rounded bg-amber-100 text-amber-900 border border-amber-400 font-bold';
+              drainBadge.className = 'text-xs px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 border border-amber-400 font-bold';
               drainBadge.textContent = enc.pillLabel || `发现${enc.shortName} · 点击捕猎`;
             }
           }
@@ -7498,7 +8292,7 @@
         btn.textContent = ready ? '立即适应过关' : (!prereqOk ? '先满足前置' : '资源不足');
       }
 
-      // PERSISTENT-DOM 3-Tier Evolve Grid: 只渲染当前构造大阶的新结构，前代构造折叠收纳为「已固化前代基础」
+      // PERSISTENT-DOM 3-Tier Evolve Grid: 极简高易读卡片（名称 + 标签/等级 + 一行成本），详情全部交由悬停详卡呈现
       function renderEvolveGrid(forceRebuild = false) {
         const sGrid = document.getElementById('gridStructures');
         const evo = getEvoStage();
@@ -7508,9 +8302,7 @@
         const lockedList = activeTierStructs.filter(d => !d.unlocked(state)).slice(0, 2);
 
         const secTitle = document.getElementById('structSectionTitle');
-        const secHint = document.getElementById('structSectionHint');
         if (secTitle && secTitle.textContent !== tierInfo.title) secTitle.textContent = tierInfo.title;
-        if (secHint && secHint.textContent !== tierInfo.hint) secHint.textContent = tierInfo.hint;
         document.getElementById('structCountBadge').textContent = `(${unlockedList.length}/${activeTierStructs.length})`;
 
         const variantTag = `${tierInfo.tier}:${tierInfo.realm}:${isFlytrapRoute(state, evo) ? 'ft' : 'n'}:${state.techs.plant_succulent ? 'c' : ''}${state.techs.plant_kelp ? 'k' : ''}${state.techs.fungi_lichen ? 'l' : ''}`;
@@ -7520,16 +8312,15 @@
           let html = unlockedList.map(def => {
             const disp = getStructureDisplay(def, evo);
             return `
-            <button id="card-struct-${def.id}" data-struct="${def.id}" class="evolve-btn p-2.5 text-left flex flex-col justify-between min-h-[82px]">
-              <div class="flex items-start justify-between gap-1 pointer-events-none">
-                <div>
-                  <span class="text-xs font-bold text-stone-900">${disp.name}</span>
-                  <span class="ml-1 text-[10px] px-1.5 py-0.2 rounded bg-stone-200/90 text-stone-700 font-medium">${disp.tag}</span>
+            <button id="card-struct-${def.id}" data-struct="${def.id}" class="evolve-btn sf-compact-card text-left flex flex-col justify-between min-h-[60px]">
+              <div class="flex items-center justify-between gap-1.5 pointer-events-none">
+                <div class="flex items-center gap-1.5 min-w-0">
+                  <span class="text-sm font-bold text-stone-900 truncate">${disp.name}</span>
+                  <span class="text-xs px-1.5 py-0.5 rounded bg-stone-200/90 text-stone-700 font-medium shrink-0">${disp.tag}</span>
                 </div>
-                <span id="struct-cnt-${def.id}" class="mono text-xs font-bold px-1.5 py-0.2 rounded bg-teal-50 border border-teal-200/80 text-teal-900">0</span>
+                <span id="struct-cnt-${def.id}" class="mono text-xs font-bold px-1.5 py-0.5 rounded bg-teal-50 border border-teal-200/80 text-teal-900 shrink-0">0</span>
               </div>
-              <div class="text-[11px] text-teal-900 font-medium mt-1 pointer-events-none">${disp.effectDesc}</div>
-              <div class="text-[10px] mono mt-1.5 flex items-end justify-between gap-1.5 pointer-events-none">
+              <div class="text-xs mono mt-1.5 flex items-end justify-between gap-1.5 pointer-events-none">
                 <span id="struct-cost-${def.id}" class="leading-snug"></span>
                 <span id="struct-pct-${def.id}" class="text-stone-400 shrink-0">0%</span>
               </div>
@@ -7541,13 +8332,12 @@
           html += lockedList.map(def => {
             const disp = getStructureDisplay(def, evo);
             return `
-            <div class="evolve-ghost-card p-2.5 flex flex-col justify-between min-h-[82px] select-none">
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-semibold text-stone-600">🔒 ${disp.name}</span>
-                <span class="text-[10px] px-1.5 rounded bg-stone-200/70 text-stone-500">待演化</span>
+            <div data-ghost-struct="${def.id}" class="evolve-ghost-card sf-compact-card flex flex-col justify-between min-h-[60px] select-none cursor-default">
+              <div class="flex items-center justify-between gap-1 pointer-events-none">
+                <span class="text-sm font-semibold text-stone-600 truncate">🔒 ${disp.name}</span>
+                <span class="text-xs px-1.5 py-0.5 rounded bg-stone-200/70 text-stone-500 shrink-0">待演化</span>
               </div>
-              <div class="text-[10px] text-stone-500 mt-1">${disp.effectDesc}</div>
-              <div class="text-[10px] text-amber-800/85 font-medium mt-1">${def.unlockHint}</div>
+              <div class="text-xs text-amber-800/90 font-medium mt-1 truncate pointer-events-none">${def.unlockHint}</div>
             </div>
           `;
           }).join('');
@@ -7609,21 +8399,21 @@
                 const rmTitle = (STRUCTURE_REALM_TITLES[rm] && STRUCTURE_REALM_TITLES[rm].title) || rm;
                 const pills = arr.map(({ def, cnt }) => {
                   const dInfo = getStructureDisplay(def, evo);
-                  return `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-white border border-stone-300/90 text-[10px] text-stone-700" title="${dInfo.effectDesc}"><span class="font-semibold text-stone-800">${dInfo.name}</span><span class="mono text-teal-800 font-bold">Lv.${cnt}</span></span>`;
+                  return `<span data-retired-struct="${def.id}" class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-white border border-stone-300/90 text-xs text-stone-700 cursor-default"><span class="font-semibold text-stone-800">${dInfo.name}</span><span class="mono text-teal-800 font-bold">Lv.${cnt}</span></span>`;
                 }).join('');
                 return `
                   <div class="pt-1.5 first:pt-1">
-                    <div class="text-[10px] font-bold text-stone-500 mb-1">${rmTitle}（已固化）</div>
+                    <div class="text-xs font-bold text-stone-500 mb-1">${rmTitle}（已固化）</div>
                     <div class="flex flex-wrap gap-1">${pills}</div>
                   </div>
                 `;
               }).join('');
 
               retiredWrap.innerHTML = `
-                <details id="retiredStructsDetails" class="rounded-lg bg-stone-100/90 border border-stone-300/90 px-2.5 py-1.5 text-[10.5px] text-stone-700" ${wasOpen ? 'open' : ''}>
+                <details id="retiredStructsDetails" class="rounded-lg bg-stone-100/90 border border-stone-300/90 px-2.5 py-1.5 text-xs text-stone-700" ${wasOpen ? 'open' : ''}>
                   <summary class="cursor-pointer select-none font-semibold text-stone-700 hover:text-teal-800 flex items-center justify-between gap-2">
-                    <span class="truncate">已固化前代基础（${realmSummary} · 共 ${totalLv} 级，持续提供底层产出）</span>
-                    <span class="text-[10px] text-stone-500 shrink-0">明细</span>
+                    <span class="truncate">已固化前代基础（${realmSummary} · 共 ${totalLv} 级）</span>
+                    <span class="text-xs text-stone-500 shrink-0">明细</span>
                   </summary>
                   <div class="mt-1.5 border-t border-stone-200/90 space-y-1">${rowsHtml}</div>
                 </details>
@@ -7632,7 +8422,7 @@
           }
         }
 
-        // Persistent Quick Milestones Grid（含当前待选分岔 / 抵达终点物种的快捷跳转提示）
+        // Persistent Quick Milestones Grid（精简卡片：名称 + 标签 + 成本，说明交由悬浮详卡）
         const availTechs = EVO_NODES.filter(n => n.kind === 'tech' && isNodeAvailable(n));
         const openForkGroups = Object.values(EVO_GROUPS).filter(g =>
           !getGroupChoice(g.id) && getGroupOptions(g.id).some(n => isNodeAvailable(n))
@@ -7657,13 +8447,12 @@
           if (forceRebuild || newTechSig !== quickTechSignature) {
             quickTechSignature = newTechSig;
             let cardsHtml = availTechs.map(t => `
-              <button id="card-qtech-${t.id}" data-quicktech="${t.id}" class="evolve-btn p-2.5 text-left flex flex-col justify-between min-h-[80px]">
-                <div class="flex items-center justify-between gap-1 pointer-events-none">
-                  <span class="text-xs font-bold text-amber-950">${t.isLeaf ? '🌟 ' : '★ '}${t.name}</span>
-                  <span class="text-[10px] px-1.5 py-0.2 rounded ${t.isLeaf ? 'bg-teal-700 text-amber-50' : 'bg-amber-200/90 text-amber-950'} font-semibold shrink-0">${t.isLeaf ? '终点物种' : '里程碑'}</span>
+              <button id="card-qtech-${t.id}" data-quicktech="${t.id}" class="evolve-btn sf-compact-card text-left flex flex-col justify-between min-h-[60px]">
+                <div class="flex items-center justify-between gap-1.5 pointer-events-none">
+                  <span class="text-sm font-bold text-amber-950 truncate">${t.isLeaf ? '🌟 ' : '★ '}${t.name}</span>
+                  <span class="text-xs px-1.5 py-0.5 rounded ${t.isLeaf ? 'bg-teal-700 text-amber-50' : 'bg-amber-200/90 text-amber-950'} font-semibold shrink-0">${t.isLeaf ? '终点物种' : '突破'}</span>
                 </div>
-                <div class="text-[10px] text-stone-700 line-clamp-2 mt-0.5 leading-snug pointer-events-none">${t.desc}</div>
-                <div class="text-[10px] mono mt-1 flex items-end justify-between gap-1 pointer-events-none">
+                <div class="text-xs mono mt-1.5 flex items-end justify-between gap-1.5 pointer-events-none">
                   <span id="qtech-cost-${t.id}" class="leading-snug"></span>
                   <span id="qtech-pct-${t.id}" class="text-amber-800 font-semibold shrink-0">0%</span>
                 </div>
@@ -7674,35 +8463,33 @@
             if (openForkGroups.length) {
               const mainFork = openForkGroups.find(g => !g.imprint) || openForkGroups[0];
               cardsHtml += `
-                <button data-jump-tab="mutations" class="evolve-btn is-tech-ready p-2.5 text-left flex flex-col justify-between min-h-[80px]">
-                  <div class="flex items-center justify-between gap-1 pointer-events-none">
-                    <span class="text-xs font-bold text-amber-950">⚡ ${mainFork.title}</span>
-                    <span class="text-[10px] px-1.5 py-0.2 rounded bg-amber-600 text-white font-semibold shrink-0">去选分岔 →</span>
+                <button data-jump-tab="mutations" class="evolve-btn sf-compact-card is-tech-ready text-left flex flex-col justify-between min-h-[60px]" data-tip-title="⚡ ${mainFork.title}" data-tip-body="有 ${openForkGroups.length} 个进化分岔等待拍板，选定后决定后续演化路线与印记。" data-tip-effect="点击前往「分岔」页">
+                  <div class="flex items-center justify-between gap-1.5 pointer-events-none">
+                    <span class="text-sm font-bold text-amber-950 truncate">⚡ ${mainFork.title}</span>
+                    <span class="text-xs px-1.5 py-0.5 rounded bg-amber-600 text-white font-semibold shrink-0">去选分岔 →</span>
                   </div>
-                  <div class="text-[10px] text-stone-700 mt-0.5 leading-snug pointer-events-none">有 ${openForkGroups.length} 个进化分岔等待拍板，选定后决定后续路线。</div>
-                  <div class="text-[10px] text-teal-800 font-semibold mt-1 pointer-events-none">点击打开「分岔」页查看长处与短处</div>
+                  <div class="text-xs text-teal-800 font-semibold mt-1.5 pointer-events-none">${openForkGroups.length} 项待选分岔</div>
                 </button>
               `;
             }
 
             if (showFinaleCard) {
               cardsHtml += `
-                <button data-jump-tab="species" class="evolve-btn is-tech-ready p-2.5 text-left flex flex-col justify-between min-h-[80px]">
-                  <div class="flex items-center justify-between gap-1 pointer-events-none">
-                    <span class="text-xs font-bold text-teal-950">🌟 已演化为【${leafSp.name}】</span>
-                    <span class="text-[10px] px-1.5 py-0.2 rounded bg-teal-700 text-amber-50 font-semibold shrink-0">举行仪式 →</span>
+                <button data-jump-tab="species" class="evolve-btn sf-compact-card is-tech-ready text-left flex flex-col justify-between min-h-[60px]" data-tip-title="🌟 已演化为【${leafSp.name}】" data-tip-body="智慧火种已经点亮！前往「种族」页挑选初始落脚地形并举行智慧仪式。" data-tip-effect="点击前往「种族」页">
+                  <div class="flex items-center justify-between gap-1.5 pointer-events-none">
+                    <span class="text-sm font-bold text-teal-950 truncate">🌟 ${leafSp.name}</span>
+                    <span class="text-xs px-1.5 py-0.5 rounded bg-teal-700 text-amber-50 font-semibold shrink-0">举行仪式 →</span>
                   </div>
-                  <div class="text-[10px] text-stone-700 mt-0.5 leading-snug pointer-events-none">智慧火种已经点亮！前往「路线展望 / 种族」页选择初始地形并导出石器时代档案。</div>
-                  <div class="text-[10px] text-amber-900 font-semibold mt-1 pointer-events-none">点击前往「路线展望 / 种族」页</div>
+                  <div class="text-xs text-amber-900 font-semibold mt-1.5 pointer-events-none">智慧已点亮 · 选地形启程</div>
                 </button>
               `;
             }
 
             if (gateCrisis && !availTechs.length) {
               cardsHtml += `
-                <div class="rounded-lg bg-rose-50/90 border border-rose-300 p-2.5 text-left flex flex-col justify-between min-h-[72px]">
-                  <div class="text-xs font-bold text-rose-900">⚠ 正在经历「${gateCrisis.title}」</div>
-                  <div class="text-[10.5px] text-stone-700 mt-0.5 leading-snug">熬过这场危机后才能继续走下一个进化节点。先攒够上方红条所需资源过关吧。</div>
+                <div class="rounded-lg bg-rose-50/90 border border-rose-300 sf-compact-card text-left flex flex-col justify-between min-h-[60px]" data-tip-title="⚠ ${gateCrisis.title}" data-tip-body="${gateCrisis.desc}" data-tip-effect="需先在上方红条适应过关才能继续演化">
+                  <div class="text-sm font-bold text-rose-900 truncate">⚠ ${gateCrisis.title}</div>
+                  <div class="text-xs text-rose-800 mt-1">需先适应上方危机过关</div>
                 </div>
               `;
             }
@@ -7760,12 +8547,12 @@
         }
 
         const badge = document.getElementById('mutBadge');
-        badge.textContent = readyTiers > 0 ? '可选择!' : (openGroups.length > 0 ? `待选 ${openGroups.length}` : `${chosenGroups.length}`);
+        badge.textContent = readyTiers > 0 ? '可选!' : (openGroups.length > 0 ? `待选 ${openGroups.length}` : `${chosenGroups.length}`);
         badge.className = readyTiers > 0
-          ? 'ml-1 px-1.5 py-0.2 rounded-full bg-amber-600 text-white text-[10px] mono font-bold'
+          ? 'ml-1 px-1.5 py-0.5 rounded-full bg-amber-600 text-white text-xs mono font-bold'
           : (openGroups.length > 0
-            ? 'ml-1 px-1.5 py-0.2 rounded-full bg-amber-100 text-amber-900 border border-amber-300 text-[10px] mono font-semibold'
-            : 'ml-1 px-1.5 py-0.2 rounded-full bg-stone-200 text-stone-700 text-[10px] mono');
+            ? 'ml-1 px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300 text-xs mono font-semibold'
+            : 'ml-1 px-1.5 py-0.5 rounded-full bg-stone-200 text-stone-700 text-xs mono');
 
         document.getElementById('mutHeaderProgress').textContent = openGroups.length > 0
           ? `已选 ${chosenGroups.length} 项 · ${openGroups.length} 项待选`
@@ -7787,21 +8574,20 @@
           const sameCost = opts.every(o => JSON.stringify(getNodeCost(o)) === JSON.stringify(getNodeCost(opts[0])));
           const cols = opts.length >= 3 ? 'sm:grid-cols-3' : 'sm:grid-cols-2';
           const tagHtml = tier.imprint
-            ? '<span class="text-[9.5px] px-1.5 py-0.2 rounded bg-teal-50 text-teal-800 border border-teal-200 font-semibold">进化印记</span>'
+            ? '<span class="text-xs px-1.5 py-0.5 rounded bg-teal-50 text-teal-800 border border-teal-200 font-semibold">进化印记</span>'
             : (tier.final
-              ? '<span class="text-[9.5px] px-1.5 py-0.2 rounded bg-amber-100 text-amber-900 border border-amber-300 font-semibold">决定结局物种</span>'
-              : (tier.big ? '<span class="text-[9.5px] px-1.5 py-0.2 rounded bg-amber-600 text-white font-semibold">重要分岔</span>' : ''));
+              ? '<span class="text-xs px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 border border-amber-300 font-semibold">决定种族</span>'
+              : (tier.big ? '<span class="text-xs px-1.5 py-0.5 rounded bg-amber-600 text-white font-semibold">主线分岔</span>' : ''));
           return `
             <div class="rounded-lg bg-white border ${!picked && (tier.big || tier.final) ? 'border-amber-500 ring-1 ring-amber-400/35' : (picked ? 'border-teal-300' : 'border-stone-300')} px-2.5 py-2 shadow-2xs">
-              <div class="flex flex-wrap items-center justify-between gap-1 mb-1">
+              <div class="flex flex-wrap items-center justify-between gap-1.5 mb-1.5">
                 <div class="flex items-center gap-1.5">
-                  <span class="text-[11.5px] font-bold text-stone-900">${tier.title}</span>
+                  <span class="text-sm font-bold text-stone-900">${tier.title}</span>
                   ${tagHtml}
                 </div>
-                <span class="text-[10.5px] mono">${picked ? '<span class="text-teal-800 font-bold">✓ 已定型</span>' : (sameCost ? `消耗：${formatInlineCost(getNodeCost(opts[0]))}` : '')}</span>
+                <span class="text-xs mono">${picked ? '<span class="text-teal-800 font-bold">✓ 已定型</span>' : (sameCost ? `${formatInlineCost(getNodeCost(opts[0]))}` : '')}</span>
               </div>
-              ${!picked && gateCrisis ? `<div class="text-[10px] text-rose-700 font-semibold mb-1">⚠ 需先解除「${gateCrisis.title}」才能做选择</div>` : ''}
-              ${!picked && !gateCrisis ? '<div class="text-[10px] text-amber-800 mb-1">互斥选择：选定后其余路线将永久封闭，不可回头。</div>' : ''}
+              ${!picked && gateCrisis ? `<div class="text-xs text-rose-700 font-semibold mb-1.5">⚠ 需先解除「${gateCrisis.title}」</div>` : ''}
               <div class="grid grid-cols-1 ${cols} gap-1.5">
                 ${opts.map(opt => {
                   const isChosen = picked === opt.id;
@@ -7809,20 +8595,18 @@
                   const optCost = getNodeCost(opt);
                   const affordable = !picked && isNodeAvailable(opt) && canAfford(optCost);
                   const leafSp = opt.isLeaf && opt.species ? getSpeciesDef(opt.species) : null;
+                  const isDisabled = !!(picked || !affordable);
                   return `
-                    <button data-mut-tier="${tier.id}" data-mut-opt="${opt.id}" class="text-left px-2.5 py-1.5 rounded border transition ${
+                    <button type="button" data-mut-tier="${tier.id}" data-mut-opt="${opt.id}" aria-disabled="${isDisabled ? 'true' : 'false'}" class="sf-compact-card text-left rounded-lg border transition flex flex-col justify-between gap-1 ${
                       isChosen
-                        ? 'bg-teal-50/90 border-teal-600 ring-1 ring-teal-500/40'
-                        : (isLockedOut ? 'bg-stone-100 border-stone-200 opacity-50 cursor-not-allowed' : (affordable ? 'bg-amber-50/60 border-amber-400 hover:border-teal-600 cursor-pointer shadow-2xs' : 'bg-stone-50 border-stone-200 opacity-80 cursor-not-allowed'))
-                    }" ${(picked || !affordable) ? 'disabled' : ''}>
-                      <div class="flex items-center justify-between gap-1 pointer-events-none">
-                        <span class="text-xs font-bold text-stone-900">${leafSp ? '🌟 ' : ''}${opt.name}</span>
-                        <span class="text-[10px] font-bold shrink-0 ${isChosen ? 'text-teal-800' : (isLockedOut ? 'text-stone-400' : (affordable ? 'text-amber-800' : 'text-stone-500'))}">${isChosen ? '✓ 已激活' : (isLockedOut ? '已互斥' : (affordable ? '点击选择' : '资源不足'))}</span>
+                        ? 'bg-teal-50/90 border-teal-600 ring-1 ring-teal-500/40 cursor-default'
+                        : (isLockedOut ? 'bg-stone-100 border-stone-200 opacity-50 cursor-not-allowed' : (affordable ? 'bg-amber-50/75 border-amber-400 hover:border-teal-600 cursor-pointer shadow-2xs' : 'bg-stone-50 border-stone-200 opacity-80 cursor-not-allowed'))
+                    }">
+                      <div class="flex items-center justify-between gap-1.5 pointer-events-none">
+                        <span class="text-sm font-bold text-stone-900 truncate">${leafSp ? '🌟 ' : ''}${opt.name}</span>
+                        <span class="text-xs font-bold shrink-0 ${isChosen ? 'text-teal-800' : (isLockedOut ? 'text-stone-400' : (affordable ? 'text-amber-800' : 'text-stone-500'))}">${isChosen ? '✓ 已选' : (isLockedOut ? '互斥' : (affordable ? '可选' : '不足'))}</span>
                       </div>
-                      <div class="text-[10.5px] font-semibold text-teal-800 mt-0.5 leading-tight pointer-events-none">长处：${opt.pros || opt.effectDesc || '—'}</div>
-                      ${opt.cons ? `<div class="text-[10px] text-rose-700 mt-0.5 leading-tight pointer-events-none">短处：${opt.cons}</div>` : ''}
-                      <div class="text-[10px] text-stone-500 mt-0.5 leading-tight pointer-events-none">${opt.desc}</div>
-                      ${!sameCost && !picked ? `<div class="text-[10px] mono mt-1 pointer-events-none">消耗：${formatInlineCost(optCost)}</div>` : ''}
+                      ${!sameCost && !picked ? `<div class="text-xs mono pointer-events-none">${formatInlineCost(optCost)}</div>` : ''}
                     </button>
                   `;
                 }).join('')}
@@ -7836,7 +8620,7 @@
         if (openGroups.length) {
           sections.push(`
             <div class="space-y-1.5">
-              <div class="text-[10.5px] font-bold text-amber-900 px-0.5">⚡ 当前开放分岔（请拍板）</div>
+              <div class="text-xs font-bold text-amber-900 px-0.5">⚡ 当前开放分岔</div>
               ${openGroups.map(renderGroupCard).join('')}
             </div>
           `);
@@ -7844,7 +8628,7 @@
         if (chosenGroups.length) {
           sections.push(`
             <div class="space-y-1.5">
-              <div class="text-[10.5px] font-bold text-teal-900 px-0.5">✓ 已定型分岔与进化印记（${chosenGroups.length} 项）</div>
+              <div class="text-xs font-bold text-teal-900 px-0.5">✓ 已定型分岔与印记（${chosenGroups.length} 项）</div>
               ${chosenGroups.map(renderGroupCard).join('')}
             </div>
           `);
@@ -7853,17 +8637,17 @@
           const previewFuture = futureGroups.slice(0, 3);
           sections.push(`
             <div class="space-y-1">
-              <div class="text-[10.5px] font-bold text-stone-500 px-0.5">🔒 后续可能遇到的分岔（共 ${futureGroups.length} 个）</div>
+              <div class="text-xs font-bold text-stone-500 px-0.5">🔒 后续分岔（共 ${futureGroups.length} 个）</div>
               ${previewFuture.map(tier => {
                 const firstOpt = getGroupOptions(tier.id)[0];
                 const prereqText = tier.hint || (firstOpt ? getMissingPrereqText(firstOpt) : '继续推进当前路线解锁');
                 return `
                   <div class="evolve-ghost-card px-2.5 py-2 flex items-center justify-between gap-2">
                     <div class="min-w-0">
-                      <div class="text-xs font-bold text-stone-600">🔒 ${tier.title}</div>
-                      <div class="text-[10.5px] text-stone-500 mt-0.5 truncate">${prereqText}</div>
+                      <div class="text-sm font-bold text-stone-600">🔒 ${tier.title}</div>
+                      <div class="text-xs text-stone-500 mt-0.5 truncate">${prereqText}</div>
                     </div>
-                    <span class="text-[10px] mono px-2 py-0.5 rounded bg-stone-200 text-stone-500 shrink-0">待解锁</span>
+                    <span class="text-xs mono px-2 py-0.5 rounded bg-stone-200 text-stone-500 shrink-0">待解锁</span>
                   </div>
                 `;
               }).join('')}
@@ -7879,7 +8663,7 @@
 
         if (!unlocked) {
           badge.textContent = '待解锁';
-          badge.className = 'ml-1 px-1.5 py-0.2 rounded-full bg-stone-200 text-stone-500 text-[10px] mono';
+          badge.className = 'ml-1 px-1.5 py-0.5 rounded-full bg-stone-200 text-stone-500 text-xs mono';
           if (!onlyBadge) {
             document.getElementById('dnaLockedBanner').classList.remove('hidden');
             document.getElementById('dnaActiveContent').classList.add('hidden');
@@ -7893,8 +8677,8 @@
 
         badge.textContent = avail > 0 ? `+${avail}` : `${total}`;
         badge.className = avail > 0
-          ? 'ml-1 px-1.5 py-0.2 rounded-full bg-teal-700 text-amber-50 text-[10px] mono font-bold'
-          : 'ml-1 px-1.5 py-0.2 rounded-full bg-stone-200 text-stone-700 text-[10px] mono';
+          ? 'ml-1 px-1.5 py-0.5 rounded-full bg-teal-700 text-amber-50 text-xs mono font-bold'
+          : 'ml-1 px-1.5 py-0.5 rounded-full bg-stone-200 text-stone-700 text-xs mono';
 
         if (onlyBadge) return;
 
@@ -7903,36 +8687,33 @@
         document.getElementById('genePointsAvail').textContent = avail;
         document.getElementById('genePointsTotal').textContent = total;
 
-        const hintEl = document.getElementById('genePanelHint');
-        if (hintEl) {
+        const hintBadge = document.getElementById('genePanelHintBadge');
+        if (hintBadge) {
           const evo = getEvoStage();
           const tierInfo = getActiveStructureTier(state, evo);
-          if (tierInfo.tier === 1) {
-            hintEl.textContent = '每个「核糖体」和「细胞核」给 1 点，缺什么资源就往哪边加。';
-          } else {
+          let tipBody = '每个「核糖体」和「细胞核」提供 1 点，随时可免费加减重置。';
+          if (tierInfo.tier > 1) {
             const sources = STRUCTURES
               .filter(d => d.eraTier === tierInfo.tier && d.realm === tierInfo.realm && (d.genePts || 0) > 0)
               .map(d => `「${getStructureDisplay(d, evo).name}」(+${d.genePts}点/级)`);
             const srcText = sources.length ? `升级${sources.join('、')}可获得新基因点；` : '';
-            hintEl.textContent = `${srcText}前代已固化的基因点永久保留，缺什么资源就往哪边加。`;
+            tipBody = `${srcText}前代已固化的基因点永久保留，随时可免费调整分配。`;
           }
+          hintBadge.setAttribute('data-tip-body', tipBody);
         }
 
         const list = document.getElementById('geneChannelsList');
         list.innerHTML = GENE_CHANNELS.map(ch => {
           const pts = state.geneAlloc[ch.id] || 0;
           return `
-            <div class="rounded-lg bg-white border border-stone-300 p-3 flex flex-col justify-between gap-2.5 shadow-2xs">
-              <div>
-                <div class="flex items-center justify-between">
-                  <span class="text-xs font-bold ${ch.color}">${ch.name}</span>
-                  <span class="mono text-xs font-bold px-2 py-0.5 rounded border ${ch.badgeBg}">${pts} 点</span>
-                </div>
-                <p class="text-[11px] text-stone-600 mt-1.5 leading-snug">${ch.desc}</p>
+            <div data-gene-channel="${ch.id}" class="sf-compact-card rounded-lg bg-white border border-stone-300 flex flex-col justify-between gap-2 shadow-2xs cursor-default">
+              <div class="flex items-center justify-between gap-1.5 pointer-events-none">
+                <span class="text-sm font-bold ${ch.color}">${ch.name}</span>
+                <span class="mono text-xs font-bold px-2 py-0.5 rounded border ${ch.badgeBg}">${pts} 点</span>
               </div>
               <div class="flex items-center gap-1.5">
-                <button data-gene-dec="${ch.id}" class="flex-1 py-1 rounded border border-stone-300 bg-stone-100 hover:bg-stone-200 text-xs font-bold text-stone-700 disabled:opacity-40" ${pts <= 0 ? 'disabled' : ''}>- 减少</button>
-                <button data-gene-inc="${ch.id}" class="flex-1 py-1 rounded border border-teal-700 bg-teal-700 hover:bg-teal-800 text-xs font-bold text-white disabled:opacity-40" ${avail <= 0 ? 'disabled' : ''}>+ 增加</button>
+                <button type="button" data-gene-dec="${ch.id}" class="flex-1 py-1 rounded border border-stone-300 bg-stone-100 hover:bg-stone-200 text-xs font-bold text-stone-700 disabled:opacity-40" ${pts <= 0 ? 'disabled' : ''}>- 减少</button>
+                <button type="button" data-gene-inc="${ch.id}" class="flex-1 py-1 rounded border border-teal-700 bg-teal-700 hover:bg-teal-800 text-xs font-bold text-white disabled:opacity-40" ${avail <= 0 ? 'disabled' : ''}>+ 增加</button>
               </div>
             </div>
           `;
@@ -8398,35 +9179,35 @@
         const hab = HABITAT_OPTIONS.find(h => h.id === (state.selectedHabitatId || 'valley')) || HABITAT_OPTIONS[0];
 
         if (determinedSp && determinedGenus) {
-          if (headerTitle) headerTitle.textContent = `终点物种已定型：${determinedSp.name}（${determinedGenus.name}）`;
+          if (headerTitle) headerTitle.textContent = `终点物种：${determinedSp.name}（${determinedGenus.name}）`;
           if (routeBadge) {
             routeBadge.textContent = `类群加成已生效`;
-            routeBadge.className = 'text-[10px] mono px-1.5 py-0.2 rounded bg-teal-700 text-amber-50 border border-teal-800 font-semibold';
+            routeBadge.className = 'text-xs mono px-2 py-0.5 rounded bg-teal-700 text-amber-50 border border-teal-800 font-semibold';
           }
           if (predNameEl) predNameEl.textContent = `${determinedSp.name} · ${hab.name}`;
-          if (bonusEl) bonusEl.textContent = `（已激活类群加成：${determinedGenus.era0Desc}）`;
+          if (bonusEl) bonusEl.textContent = `类群加成：${determinedGenus.era0Desc}`;
         } else {
           const k = getKingdom();
-          if (headerTitle) headerTitle.textContent = '路线展望 · 进化路径决定最终种族（共 23 族）';
+          if (headerTitle) headerTitle.textContent = '路线展望 · 23 种族';
           if (routeBadge) {
-            routeBadge.textContent = `当前可达 ${reachableCount} / ${SPECIES_CATALOG.length} 族`;
-            routeBadge.className = 'text-[10px] mono px-1.5 py-0.2 rounded bg-teal-100 text-teal-900 border border-teal-300 font-semibold';
+            routeBadge.textContent = `可达 ${reachableCount} / ${SPECIES_CATALOG.length} 族`;
+            routeBadge.className = 'text-xs mono px-2 py-0.5 rounded bg-teal-100 text-teal-900 border border-teal-300 font-semibold';
           }
-          if (predNameEl) predNameEl.textContent = k ? `已走「${KINGDOM_NAMES[k]}」路线 · 还剩 ${reachableCount} 种可能` : '尚未分界 · 23 族全部可达';
-          if (bonusEl) bonusEl.textContent = '（物种由分岔路径决定，不可自由任选）';
+          if (predNameEl) predNameEl.textContent = k ? `${KINGDOM_NAMES[k]}路线 · 剩余 ${reachableCount} 族` : '尚未分界 · 23 族可达';
+          if (bonusEl) bonusEl.textContent = '';
         }
 
         // 0B. 进化印记与已选分岔条
         const impBar = document.getElementById('imprintsSummaryBar');
         if (impBar) {
           if (!imprints.length) {
-            impBar.innerHTML = '<span class="font-bold text-amber-950">进化印记：</span><span class="text-stone-600">尚未选择分岔（研究「形成细胞」后在「分岔」页开启第 1 项印记，一路带入石器时代）。</span>';
+            impBar.innerHTML = '<span class="font-bold text-amber-950">进化印记：</span><span class="text-stone-600">暂无（选择早期分岔后带入石器时代）</span>';
           } else {
-            impBar.innerHTML = `<span class="font-bold text-amber-950 shrink-0">当前路线印记 (${imprints.length})：</span>` + imprints.map(x => {
+            impBar.innerHTML = `<span class="font-bold text-amber-950 shrink-0">路线印记 (${imprints.length})：</span>` + imprints.map(x => {
               const cls = x.group.imprint
                 ? 'bg-teal-50 text-teal-900 border-teal-300'
                 : (x.group.big ? 'bg-amber-100 text-amber-950 border-amber-400 font-bold' : 'bg-white text-stone-800 border-stone-300');
-              return `<span class="px-1.5 py-0.2 rounded border text-[10px] ${cls}" title="${x.node.effectDesc || x.node.desc}">${x.node.name}</span>`;
+              return `<span class="px-2 py-0.5 rounded border text-xs cursor-default ${cls}" data-tip-title="${x.node.name}" data-tip-body="${x.node.desc}" data-tip-effect="${x.node.effectDesc || x.node.pros || ''}">${x.node.name}</span>`;
             }).join('');
           }
         }
@@ -8441,7 +9222,7 @@
           ];
           filterBar.innerHTML = tabs.map(t => {
             const on = curFilter === t.id;
-            return `<button data-genus-filter="${t.id}" class="px-2 py-0.5 rounded text-[10.5px] border transition ${
+            return `<button data-genus-filter="${t.id}" class="px-2 py-0.5 rounded text-xs border transition ${
               on ? 'bg-teal-700 text-amber-50 border-teal-800 font-semibold shadow-2xs' : 'bg-white hover:bg-amber-50 text-stone-700 border-stone-300'
             }">${t.label}</button>`;
           }).join('');
@@ -8470,12 +9251,12 @@
             const isDet = st.status === 'determined';
             const isLocked = st.status === 'locked';
             const statusPill = isDet
-              ? '<span class="text-[9px] px-1 py-0.1 rounded bg-teal-700 text-white font-bold shrink-0">✓ 已定型</span>'
+              ? '<span class="text-xs px-1.5 py-0.5 rounded bg-teal-700 text-white font-bold shrink-0">✓ 定型</span>'
               : (isLocked
-                ? '<span class="text-[9px] px-1 py-0.1 rounded bg-stone-200 text-stone-500 font-medium shrink-0">已锁死</span>'
-                : `<span class="text-[9px] px-1 py-0.1 rounded bg-emerald-100 text-emerald-900 border border-emerald-300 font-semibold shrink-0">可达 · ${st.stepsLeft}步</span>`);
+                ? '<span class="text-xs px-1.5 py-0.5 rounded bg-stone-200 text-stone-500 font-medium shrink-0">锁死</span>'
+                : `<span class="text-xs px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-900 border border-emerald-300 font-semibold shrink-0">${st.stepsLeft}步</span>`);
             return `
-              <button data-select-species="${sp.id}" class="text-left rounded-lg px-2 py-1.5 border transition flex flex-col justify-between gap-1 ${
+              <button data-select-species="${sp.id}" class="sf-compact-card text-left rounded-lg border transition flex flex-col justify-between gap-1 ${
                 isDet
                   ? 'bg-teal-50/90 border-teal-700 ring-1 ring-teal-600/50 shadow-xs'
                   : (isSel
@@ -8488,13 +9269,11 @@
                   ${renderSpeciesIconHtml(sp, 'w-9 h-9')}
                   <div class="min-w-0 flex-1">
                     <div class="flex items-center justify-between gap-1">
-                      <span class="text-[11.5px] font-bold ${isLocked ? 'text-stone-600 line-through decoration-stone-400' : 'text-stone-900'} truncate">${isSel ? '▸ ' : ''}${sp.name}</span>
+                      <span class="text-sm font-bold ${isLocked ? 'text-stone-600 line-through decoration-stone-400' : 'text-stone-900'} truncate">${isSel ? '▸ ' : ''}${sp.name}</span>
                       ${statusPill}
                     </div>
                     <div class="flex flex-wrap items-center gap-1 mt-1">
-                      <span class="text-[9px] px-1 py-0.1 rounded border font-semibold ${g.badgeCls}">${g.shortName}</span>
-                      ${sp.posTraits.map(pt => `<span class="text-[9px] px-1 py-0.1 rounded bg-emerald-50 text-emerald-900 border border-emerald-200">+${pt.name}</span>`).join('')}
-                      <span class="text-[9px] px-1 py-0.1 rounded bg-rose-50 text-rose-900 border border-rose-200">-${sp.negTrait.name}</span>
+                      <span class="text-xs px-1.5 py-0.5 rounded border font-semibold ${g.badgeCls}">${g.shortName}</span>
                     </div>
                   </div>
                 </div>
@@ -8506,10 +9285,10 @@
         // 3. Right-hand Dossier & Route Status + Founding Habitat Selector
         const box = document.getElementById('traitChoicesContainer');
         const routeBannerHtml = selRoute.status === 'determined'
-          ? '<div class="rounded px-2 py-1 bg-teal-50 border border-teal-400 text-[10.5px] text-teal-950 font-semibold">✓ 你的进化路径已抵达此物种！类群加成现已生效。</div>'
+          ? '<div class="rounded px-2.5 py-1.5 bg-teal-50 border border-teal-400 text-xs text-teal-950 font-semibold">✓ 已抵达此物种，类群加成已生效。</div>'
           : (selRoute.status === 'locked'
-            ? `<div class="rounded px-2 py-1 bg-rose-50 border border-rose-200 text-[10.5px] text-rose-800">🔒 已互斥锁死：${selRoute.reason}</div>`
-            : `<div class="rounded px-2 py-1 bg-emerald-50/80 border border-emerald-200 text-[10.5px] text-emerald-950">✓ 当前路线仍可达（还需 ${selRoute.stepsLeft} 步）${selRoute.remainingForks.length ? ` · 后续关键分岔：${selRoute.remainingForks.map(f => `「${f.short || f.name}」`).join(' → ')}` : ' · 沿当前直线继续演化即可抵达'}</div>`);
+            ? `<div class="rounded px-2.5 py-1.5 bg-rose-50 border border-rose-200 text-xs text-rose-800">🔒 已互斥锁死：${selRoute.reason}</div>`
+            : `<div class="rounded px-2.5 py-1.5 bg-emerald-50/80 border border-emerald-200 text-xs text-emerald-950">✓ 可达（还需 ${selRoute.stepsLeft} 步）${selRoute.remainingForks.length ? ` · 关键分岔：${selRoute.remainingForks.map(f => `「${f.short || f.name}」`).join(' → ')}` : ''}</div>`);
 
         const recHab = getRecommendedHabitat(determinedSp || selSp);
         box.innerHTML = `
@@ -8519,27 +9298,27 @@
               <div class="min-w-0 flex-1">
                 <div class="flex flex-wrap items-center justify-between gap-1">
                   <div>
-                    <span class="text-xs font-bold text-stone-900">${selSp.name}</span>
-                    <span class="text-[10px] text-stone-500 ml-1">${selGenus.name} · ${selSp.clade}</span>
+                    <span class="text-sm font-bold text-stone-900">${selSp.name}</span>
+                    <span class="text-xs text-stone-500 ml-1">${selGenus.name} · ${selSp.clade}</span>
                   </div>
-                  <span class="text-[10px] px-1.5 py-0.2 rounded border font-semibold ${selGenus.badgeCls}">定型加成：${selGenus.era0Desc}</span>
+                  <span class="text-xs px-1.5 py-0.5 rounded border font-semibold ${selGenus.badgeCls}">${selGenus.era0Desc}</span>
                 </div>
-                <p class="text-[11px] text-stone-700 leading-snug mt-0.5">${selSp.lore}</p>
+                <p class="text-xs text-stone-700 leading-snug mt-1">${selSp.lore}</p>
               </div>
             </div>
             ${routeBannerHtml}
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-[10.5px]">
-              <div class="rounded p-1.5 bg-teal-50/70 border border-teal-200">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs">
+              <div class="rounded p-2 bg-teal-50/70 border border-teal-200">
                 <div class="font-bold text-teal-950">类群共性 · ${selGenus.sharedTrait.name}</div>
                 <div class="text-stone-700 mt-0.5 leading-snug">${selGenus.sharedTrait.desc}</div>
               </div>
               ${selSp.posTraits.map(pt => `
-                <div class="rounded p-1.5 bg-emerald-50/70 border border-emerald-200">
+                <div class="rounded p-2 bg-emerald-50/70 border border-emerald-200">
                   <div class="font-bold text-emerald-950">优点 · ${pt.name}</div>
                   <div class="text-stone-700 mt-0.5 leading-snug">${pt.desc}</div>
                 </div>
               `).join('')}
-              <div class="rounded p-1.5 bg-rose-50/70 border border-rose-200">
+              <div class="rounded p-2 bg-rose-50/70 border border-rose-200">
                 <div class="font-bold text-rose-950">短板 · ${selSp.negTrait.name}</div>
                 <div class="text-stone-700 mt-0.5 leading-snug">${selSp.negTrait.desc}</div>
               </div>
@@ -8547,21 +9326,19 @@
           </div>
 
           <div class="rounded-lg bg-white border border-stone-300 px-2.5 py-2 shadow-2xs">
-            <div class="flex items-center justify-between gap-1 mb-1">
-              <span class="text-[11px] font-bold text-stone-800">初始落脚地形（带入石器时代）</span>
-              <span class="text-[10px] text-stone-500">${determinedSp ? `将为「${determinedSp.name}」选定起点` : '可提前挑选偏好地形'}</span>
+            <div class="flex items-center justify-between gap-1 mb-1.5">
+              <span class="text-xs font-bold text-stone-800">初始落脚地形（带入石器时代）</span>
             </div>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-1.5">
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
               ${HABITAT_OPTIONS.map(o => {
                 const active = (state.selectedHabitatId || 'valley') === o.id;
                 const isRec = o.id === recHab;
                 return `
-                  <button data-trait-group="habitat" data-trait-id="${o.id}" class="text-left px-2.5 py-1.5 rounded border transition ${active ? 'bg-amber-50 border-amber-600 text-stone-900 shadow-xs ring-1 ring-amber-500/40' : 'bg-stone-50/80 border-stone-200 hover:border-stone-400 text-stone-700'}">
+                  <button data-trait-group="habitat" data-trait-id="${o.id}" class="sf-compact-card text-left rounded-lg border transition ${active ? 'bg-amber-50 border-amber-600 text-stone-900 shadow-xs ring-1 ring-amber-500/40' : 'bg-stone-50/80 border-stone-200 hover:border-teal-500 text-stone-700'}">
                     <div class="text-xs font-bold flex items-center justify-between gap-1 pointer-events-none">
-                      <span>${o.name}${isRec ? '<span class="ml-1 text-[9px] px-1 rounded bg-teal-100 text-teal-800 font-semibold">契合</span>' : ''}</span>
-                      ${active ? '<span class="text-amber-700 text-[10px]">✓</span>' : ''}
+                      <span class="truncate">${o.name}</span>
+                      <span class="shrink-0 flex items-center gap-1">${isRec ? '<span class="text-xs px-1 rounded bg-teal-100 text-teal-800 font-semibold">契合</span>' : ''}${active ? '<span class="text-amber-700">✓</span>' : ''}</span>
                     </div>
-                    <div class="text-[10px] text-stone-600 mt-0.5 leading-tight pointer-events-none">${o.desc}</div>
                   </button>
                 `;
               }).join('')}
@@ -8607,7 +9384,7 @@
         document.getElementById('queueCountBadge').textContent = `${state.queue.length}/${maxQ}`;
         const box = document.getElementById('queueList');
         if (!state.queue.length) {
-          box.innerHTML = '<div class="text-stone-400 text-[10.5px] py-1.5 text-center bg-stone-50/70 rounded border border-dashed border-stone-200">空闲（按住 Q 点卡片可排队）</div>';
+          box.innerHTML = '<div class="text-stone-400 text-xs py-1.5 text-center bg-stone-50/70 rounded border border-dashed border-stone-200">空闲（Q+点排队）</div>';
           return;
         }
         box.innerHTML = state.queue.map((item, idx) => `
@@ -8631,7 +9408,7 @@
           const tColor = l.type === 'milestone' ? 'text-amber-800 font-bold' : (l.type === 'crisis' ? 'text-rose-800 font-bold' : 'text-teal-800 font-semibold');
           return `
             <div class="rounded border px-2 py-1.5 ${style}">
-              <span class="mono text-[10px] ${tColor}">[${l.time}]</span>
+              <span class="mono text-xs ${tColor}">[${l.time}]</span>
               <span class="ml-1">${l.text}</span>
             </div>
           `;
@@ -8670,7 +9447,7 @@
         if (key === stepperKey) return;
         stepperKey = key;
         document.getElementById('eraStepper').innerHTML = stages.map(st => `
-          <div class="rounded py-0.5 border text-[10px] font-semibold ${st.done ? 'bg-teal-700 text-amber-50 border-teal-800' : 'bg-stone-100 text-stone-500 border-stone-300/80'}">
+          <div class="flex-auto whitespace-nowrap rounded px-1 py-0.5 border text-xs font-semibold ${st.done ? 'bg-teal-700 text-amber-50 border-teal-800' : 'bg-stone-100 text-stone-500 border-stone-300/80'}">
             ${st.label}
           </div>
         `).join('');
@@ -8701,6 +9478,7 @@
       function refreshFastUI() {
         renderResources();
         renderCrisisBanner();
+        renderEcoEventPill();
         renderStepper();
 
         // Update badges cleanly without clobbering active mouse click targets!
@@ -8761,14 +9539,20 @@
         if (spBadge) {
           spBadge.textContent = state.speciesFinalized ? '✓' : (evo.finale ? '可定型!' : `${reachCount}`);
           spBadge.className = evo.finale && !state.speciesFinalized
-            ? 'ml-1 px-1.5 py-0.2 rounded-full bg-amber-600 text-white text-[10px] mono font-bold'
+            ? 'ml-1 px-1.5 py-0.5 rounded-full bg-amber-600 text-white text-xs mono font-bold'
             : (state.speciesFinalized
-              ? 'ml-1 px-1.5 py-0.2 rounded-full bg-teal-700 text-amber-50 text-[10px] mono font-bold'
-              : 'ml-1 px-1.5 py-0.2 rounded-full bg-amber-100 text-amber-900 text-[10px] mono font-semibold');
+              ? 'ml-1 px-1.5 py-0.5 rounded-full bg-teal-700 text-amber-50 text-xs mono font-bold'
+              : 'ml-1 px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-xs mono font-semibold');
         }
 
         const sd = getSeasonDisplay(state.seasonIdx, evo, getSceneInfo());
-        document.getElementById('seasonBadge').textContent = `${sd.name} · ${sd.shortBonus}`;
+        const seasonEl = document.getElementById('seasonBadge');
+        if (seasonEl) {
+          seasonEl.textContent = `${sd.name} · ${sd.shortBonus}`;
+          seasonEl.setAttribute('data-tip-title', `${sd.name}（${sd.envLabel}）`);
+          seasonEl.setAttribute('data-tip-body', `${sd.desc}。约 ${Math.max(1, Math.ceil(40 - (state.seasonTimer || 0)))} 秒后平滑过渡至下一季。`);
+          seasonEl.setAttribute('data-tip-effect', `当前气候效果：${sd.shortBonus}`);
+        }
         document.getElementById('elapsedTime').textContent = formatAgeMa(state.ageMa, true);
 
         let stageLabel = evo.stageLabel || '原初细胞';
@@ -8779,13 +9563,16 @@
         if (state.activeCrisis) {
           const crisisDef = getCrisisDef(state.activeCrisis);
           buffEl.textContent = (crisisDef && crisisDef.statusLabel) || '⚠ 危机受抑';
-          buffEl.className = 'mono font-bold text-rose-700';
+          buffEl.className = 'mono font-bold text-rose-700 truncate';
+        } else if (state.ecoBuff && state.ecoBuff.remainingSec > 0) {
+          buffEl.textContent = `${state.ecoBuff.name} (${Math.ceil(state.ecoBuff.remainingSec)}s)`;
+          buffEl.className = 'mono font-bold text-teal-800 truncate';
         } else if (state.activeBuff && state.activeBuff.remainingSec > 0) {
           buffEl.textContent = `${state.activeBuff.name} (${Math.ceil(state.activeBuff.remainingSec)}s)`;
-          buffEl.className = 'mono font-bold text-amber-700';
+          buffEl.className = 'mono font-bold text-amber-700 truncate';
         } else {
           buffEl.textContent = sd.envLabel;
-          buffEl.className = 'mono text-stone-600';
+          buffEl.className = 'mono text-stone-600 truncate';
         }
 
         // Live-refresh Hover Inspector countdown or stage-adapted default tip!
@@ -8804,9 +9591,21 @@
       }
 
       /* =====================================================================
-       * 7. LIVE FORMULA INSPECTOR
+       * 7. LIVE FORMULA INSPECTOR + GLOBAL FLOATING HOVER TOOLTIP
        * ===================================================================== */
       let lastDefaultTipKey = '';
+
+      function showFloatingTip(info, x, y, isRefresh = false) {
+        const tip = typeof window !== 'undefined' ? window.STARFIRE_TOOLTIP : null;
+        if (!tip || !info) return;
+        if (isRefresh && !tip.isActive()) return;
+        tip.show(info, x, y);
+      }
+
+      function hideFloatingTip(immediate = false) {
+        const tip = typeof window !== 'undefined' ? window.STARFIRE_TOOLTIP : null;
+        if (tip) tip.hide(immediate);
+      }
 
       function setInspector(title, tag, desc, meta) {
         document.getElementById('hoverTitle').textContent = title;
@@ -8823,79 +9622,127 @@
 
         if (cellView.mode === 'cell') {
           setInspector(
-            '正在观察单个细胞内部',
-            '微观视图',
-            '鼠标移到细胞器、细胞壁或液泡上可以查看详细说明，随时可切回外面世界。',
-            '点击右上角返回按钮、滚轮缩小或按 Esc 退出细胞视图'
+            '微观细胞内部',
+            '细胞视图',
+            '悬停细胞器、细胞壁或液泡查看详卡，点击细胞质可采集 RNA。',
+            '滚轮缩小或按 Esc 返回外部场景'
           );
           return;
         }
         if (evo.rank < 4) {
           setInspector(
-            '点热泉采集 RNA，点中央细胞放大看内部',
+            '点热泉采 RNA · 点细胞看内部',
             '提示',
-            '左侧可以查看资源和一键合成，上方画面里的地标都能直接点击，鼠标移到任何按钮上都能看说明。',
-            '按住 Ctrl/Shift/Alt 批量升级，按住 Q 排队'
+            '鼠标移至任意卡片、资源或画布地标，立即显示详卡、效果公式与攒齐时间。',
+            'Ctrl/Shift/Alt 批量 · Q+点排队'
           );
           return;
         }
         if (evo.kingdom === 'plant') {
           if (isFlytrapRoute(state, evo)) {
             setInspector(
-              '点地标吸收养分，飞虫经过时点击合拢捕虫夹',
+              '光合蓄能 · 伺机捕虫',
               '提示',
-              '叶片自动进行光合积累，路过的飞虫不会扣产出、点击捕虫加餐；害虫啃食时点击分泌毒腺驱赶。',
-              '点画面主角可放大观察单个植物细胞 · 滚轮可缩放镜头'
+              '飞虫经过时点击合拢捕虫夹加餐，害虫啃叶时点击释放毒腺驱赶。',
+              '点主角放大观察植物细胞 · 滚轮缩放'
             );
           } else if (evo.habitat === 'water') {
             setInspector(
-              '点地标汲取养分，海胆啃藻时点击驱赶',
+              '随潮光合 · 驱逐海胆',
               '提示',
-              '巨藻随洋流自动光合生长，海胆啃咬时点它释放苦碱；矿物质鱼群游过时点击汲取丰富养分。',
-              '点画面主角可放大观察单个植物细胞 · 滚轮可缩放镜头'
+              '海胆啃藻时点击释放苦碱，矿质鱼群游过时点击汲取养分。',
+              '点主角放大观察植物细胞 · 滚轮缩放'
             );
           } else {
             setInspector(
-              '点地标吸收养分，林下腐叶堆可直接点取补肥',
+              '根叶蓄能 · 林下补肥',
               '提示',
-              '枝叶与根系自动积累养分，遇到林下腐叶堆点击加快吸收；害虫啃叶时点击分泌苦碱棘刺驱赶。',
-              '点画面主角可放大观察单个植物细胞 · 滚轮可缩放镜头'
+              '遇到腐叶堆点击加速吸收，害虫来袭时点击分泌苦碱棘刺驱赶。',
+              '点主角放大观察植物细胞 · 滚轮缩放'
             );
           }
           return;
         }
         if (evo.kingdom === 'fungi') {
           setInspector(
-            '点新倒枯木加快分解，竞争霉菌出现时点击驱逐',
+            '菌丝分解 · 抗菌护网',
             '提示',
-            '菌丝网络持续分解林下腐殖质，遇到倒木残骸点击收获丰厚生物质；竞争霉菌或食菌虫来袭时点击抗菌。',
-            '点画面主角可放大观察单个真菌细胞 · 滚轮可缩放镜头'
+            '遇到倒木残骸点击收获丰厚生物质，竞争霉菌出现时点击抗菌驱逐。',
+            '点主角放大观察真菌细胞 · 滚轮缩放'
           );
           return;
         }
         setInspector(
-          '点画面地标采资源，遇到猎物快点击追捕',
+          '采补资源 · 追捕猎物',
           '提示',
-          '天敌袭扰时会拖慢产出，点击即可反击驱赶；发现猎物不会扣产出，趁它溜走前点击能大赚蛋白与生物质。',
-          '点画面主角仍可放大观察单个动物细胞 · 滚轮可缩放镜头'
+          '天敌袭扰时点击反击解除减产；发现猎物不会扣产出，点击追捕大赚养分。',
+          '点主角放大观察动物细胞 · 滚轮缩放'
         );
       }
 
-      function inspectStructure(structId, opts = null) {
+      function describeStructOwnedTotal(def, owned) {
+        if (!owned || owned <= 0) return '';
+        const parts = [];
+        if (def.rates) {
+          for (const [k, v] of Object.entries(def.rates)) {
+            parts.push(`${RESOURCES[k]?.name || k} +${fmt(v * owned)}/s`);
+          }
+        }
+        if (def.caps) {
+          for (const [k, v] of Object.entries(def.caps)) {
+            parts.push(`${RESOURCES[k]?.name || k}上限 +${fmt(v * owned)}`);
+          }
+        }
+        if (def.capAllPct) parts.push(`全上限 +${Math.round(def.capAllPct * owned * 100)}%`);
+        if (def.globalPct) parts.push(`总产出 +${Math.round(def.globalPct * owned * 100)}%`);
+        if (def.genePts) parts.push(`基因点 +${def.genePts * owned}`);
+        if (def.defenseLv) parts.push(`防卫 Lv.${def.defenseLv * owned}`);
+        return parts.length ? `已建 ${owned} 级基础累计：${parts.join(' · ')}` : '';
+      }
+
+      function inspectStructure(structId, opts = null, clientX, clientY, isRefresh = false) {
         const def = STRUCT_BY_ID[structId];
         if (!def) return;
         const evo = getEvoStage();
         const disp = getStructureDisplay(def, evo, opts);
         const tierInfo = getActiveStructureTier(state, evo);
-        const isRetired = !(opts && opts.forceCell) && (def.eraTier !== tierInfo.tier || def.realm !== tierInfo.realm);
+        const owned = state.structures[def.id] || 0;
+        const isGhost = !!(opts && opts.ghost);
+        const isRetired = !isGhost && !(opts && opts.forceCell) && (def.eraTier !== tierInfo.tier || def.realm !== tierInfo.realm);
+
+        if (isGhost) {
+          setInspector(
+            `🔒 ${disp.name}`,
+            '待解锁',
+            `${disp.desc}（${disp.effectDesc}）`,
+            `<span class="text-amber-800 font-semibold">${def.unlockHint}</span>`
+          );
+          showFloatingTip({
+            title: `🔒 ${disp.name}`,
+            tag: disp.tag || '待解锁',
+            desc: disp.desc,
+            effect: `每级效果：${disp.effectDesc}`,
+            extra: `解锁条件：${def.unlockHint}`
+          }, clientX, clientY, isRefresh);
+          return;
+        }
 
         if (isRetired) {
+          const totalLine = describeStructOwnedTotal(def, owned);
           setInspector(
-            `${disp.name} (${state.structures[def.id] || 0} 级)`,
+            `${disp.name} (Lv.${owned})`,
             '已固化前代基础',
             `${disp.desc}（${disp.effectDesc}）`,
             '<span class="text-teal-800 font-semibold">前代构造已固化，持续提供底层产出与上限</span>'
           );
+          showFloatingTip({
+            title: `${disp.name} (Lv.${owned})`,
+            tag: '已固化',
+            desc: disp.desc,
+            effect: `每级效果：${disp.effectDesc}`,
+            lines: totalLine ? [totalLine] : [],
+            extra: '前代基础永久生效，不占用当前阶建造位'
+          }, clientX, clientY, isRefresh);
           return;
         }
 
@@ -8903,51 +9750,226 @@
         const capBlock = isCapBlocked(bulk.cost);
         const wait = estimateWaitSeconds(bulk.cost);
         let waitStr = '';
+        let waitPlain = '';
         if (capBlock) {
-          waitStr = `<span class="text-rose-700 font-bold">装不下：先提高 ${RESOURCES[capBlock].name} 上限</span>`;
+          waitPlain = `上限不足：先提高 ${RESOURCES[capBlock].name} 上限`;
+          waitStr = `<span class="text-rose-700 font-bold">${waitPlain}</span>`;
         } else if (bulk.affordable) {
-          waitStr = `<span class="text-teal-800 font-semibold">够造 ×${bulk.count}（按住 Q 可排队）</span>`;
+          waitPlain = `资源充足，可建造 ×${bulk.count}（按住 Q 排队）`;
+          waitStr = `<span class="text-teal-800 font-semibold">${waitPlain}</span>`;
         } else if (wait === null) {
-          waitStr = '还没自动产出，先点画面里的地标手采';
+          waitPlain = '暂无自动产出，请先点击画布地标采集';
+          waitStr = waitPlain;
         } else {
-          waitStr = `大约再等 ${Math.ceil(wait)} 秒攒够`;
+          waitPlain = `预计 ${Math.ceil(wait)} 秒攒够（×${bulk.count}）`;
+          waitStr = waitPlain;
         }
+        const totalLine = describeStructOwnedTotal(def, owned);
         setInspector(
-          `${disp.name} (${state.structures[def.id] || 0} 级)`,
+          `${disp.name} (Lv.${owned})`,
           `涨价 ×${getEffectiveScale(def)}`,
           `${disp.desc}（${disp.effectDesc}）`,
           waitStr
         );
+        showFloatingTip({
+          title: `${disp.name} (Lv.${owned})`,
+          tag: `${disp.tag} · ×${getEffectiveScale(def)}`,
+          desc: disp.desc,
+          effect: `每级：${disp.effectDesc}`,
+          lines: totalLine ? [totalLine] : [],
+          costHtml: `消耗 (×${bulk.count})：${formatInlineCost(bulk.cost)}`,
+          extra: waitPlain
+        }, clientX, clientY, isRefresh);
       }
 
-      function inspectTech(techId) {
+      function inspectTech(techId, clientX, clientY, isRefresh = false) {
         const t = EVO_BY_ID[techId];
         if (!t) return;
         const cost = getNodeCost(t);
         const wait = estimateWaitSeconds(cost);
         const gateCrisis = isCrisisBlockingEvo();
+        const done = !!state.techs[t.id];
+        const locked = isNodeLocked(t);
+        const avail = isNodeAvailable(t);
         let meta;
-        if (state.techs[t.id]) meta = t.kind === 'fork' ? '✓ 已选' : '✓ 已研究';
-        else if (isNodeLocked(t)) meta = getNodeLockReason(t) || '这条路已经关上了';
+        if (done) meta = t.kind === 'fork' ? '✓ 已选定此分岔' : '✓ 已研究完成';
+        else if (locked) meta = getNodeLockReason(t) || '此路线已因前置分岔封闭';
         else if (gateCrisis && isNodeAvailable(t, state, true)) meta = `⚠ 需先解除「${gateCrisis.title}」`;
-        else if (!isNodeAvailable(t)) meta = getMissingPrereqText(t) || '还没满足前置条件';
-        else meta = canAfford(cost) ? (t.kind === 'fork' ? '资源已够，点击选择此分岔' : '资源已够，点击立刻研究') : (wait && isFinite(wait) ? `大约还差 ${Math.ceil(wait)} 秒` : '先攒对应资源或扩上限');
+        else if (!avail) meta = getMissingPrereqText(t) || '前置条件尚未满足';
+        else if (canAfford(cost)) meta = t.kind === 'fork' ? '资源充足，点击拍板此分岔' : '资源充足，点击立刻突破';
+        else if (isCapBlocked(cost)) meta = `上限不足：需扩充 ${RESOURCES[isCapBlocked(cost)].name} 上限`;
+        else meta = (wait && isFinite(wait)) ? `预计还差 ${Math.ceil(wait)} 秒攒够` : '先积累对应资源或扩充上限';
+
+        let effectLine = t.pros ? `长处：${t.pros}` : (t.effectDesc ? `效果：${t.effectDesc}` : '');
+        if (!effectLine) {
+          const unlockedStructs = STRUCTURES.filter(s => s.unlockHint && s.unlockHint.includes(t.name)).map(s => s.name);
+          if (unlockedStructs.length) {
+            effectLine = `解锁构造：${unlockedStructs.slice(0, 3).join('、')}`;
+          } else if (t.effects && Object.keys(t.effects).length) {
+            const efParts = [];
+            if (t.effects.global_mult) efParts.push(`全产出 ×${t.effects.global_mult}`);
+            if (t.effects.cap_all_mult) efParts.push(`全上限 ×${t.effects.cap_all_mult}`);
+            if (t.effects.click_rna_base) efParts.push(`手动采 RNA 提升至 ${t.effects.click_rna_base}`);
+            if (t.effects.dna_click_gain) efParts.push(`手合 DNA 提升`);
+            if (t.effects.gene_bonus) efParts.push(`额外基因点 +${t.effects.gene_bonus}`);
+            if (efParts.length) effectLine = `效果：${efParts.join(' · ')}`;
+          }
+          if (!effectLine && t.goalHint) effectLine = `作用：${t.goalHint}`;
+        }
+        const lines = [];
+        if (t.cons) lines.push(`短处：${t.cons}`);
+        if (t.kind === 'fork' && !done && !locked) lines.push('互斥分岔：选定后其余分支将永久封闭');
+        if (t.crisis) {
+          const cd = getCrisisDef(t.crisis);
+          if (cd) lines.push(`${state.resolvedCrises[t.crisis] ? '✓ 已渡过危机' : '⚠ 将触发危机'}：${cd.title}`);
+        }
+        if (t.isLeaf && t.species) {
+          const sp = getSpeciesDef(t.species);
+          const g = sp && getGenusDef(sp.genusId);
+          if (sp && g) lines.push(`定型种族：${sp.name}（${g.name} · ${g.era0Desc}）`);
+        }
+
+        const tag = t.isLeaf ? '终点物种' : (t.kind === 'fork' ? '进化分岔' : '演化突破');
         const extra = t.pros ? `长处：${t.pros}${t.cons ? '；短处：' + t.cons : ''}` : (t.effectDesc || '');
-        setInspector(t.name, t.isLeaf ? '终点物种' : (t.kind === 'fork' ? '分岔' : '突破'), extra ? `${t.desc}（${extra}）` : t.desc, meta);
+        setInspector(t.name, tag, extra ? `${t.desc}（${extra}）` : t.desc, meta);
+
+        const hasCost = !done && !locked && Object.keys(cost).length > 0;
+        showFloatingTip({
+          title: t.name,
+          tag,
+          desc: t.desc,
+          effect: effectLine,
+          lines,
+          costHtml: hasCost ? `消耗：${formatInlineCost(cost)}` : '',
+          extra: meta
+        }, clientX, clientY, isRefresh);
       }
 
-      function inspectResource(resId) {
+      function inspectGene(channelId, clientX, clientY, isRefresh = false) {
+        const ch = GENE_CHANNELS.find(c => c.id === channelId);
+        if (!ch) return;
+        const pts = state.geneAlloc[ch.id] || 0;
+        const total = getTotalGenePoints();
+        const avail = Math.max(0, total - getUsedGenePoints());
+        let curBonus = '';
+        if (ch.id === 'replication') curBonus = `当前生效：RNA / DNA 自动产出 +${pts * 8}%`;
+        else if (ch.id === 'synthesis') curBonus = `当前生效：蛋白质 / 生物质自动产出 +${pts * 9}%`;
+        else if (ch.id === 'bioenergy') curBonus = `当前生效：ATP +${pts * 10}% · 全资源上限 +${pts * 4}%`;
+
+        setInspector(`${ch.name} (${pts} 点)`, `可用 ${avail}/${total}`, ch.desc, curBonus);
+        showFloatingTip({
+          title: `${ch.name}（已投 ${pts} 点）`,
+          tag: `可用 ${avail}/${total}`,
+          desc: ch.desc,
+          effect: curBonus,
+          extra: '随时可免费增减调整，无惩罚'
+        }, clientX, clientY, isRefresh);
+      }
+
+      function inspectSpecies(spId, clientX, clientY, isRefresh = false) {
+        const sp = getSpeciesDef(spId);
+        if (!sp) return;
+        const g = getGenusDef(sp.genusId) || NO_GENUS;
+        const st = getSpeciesRouteStatus(spId);
+        const statusLine = st.status === 'determined'
+          ? `✓ 已定型 · 类群加成已激活：${g.era0Desc}`
+          : (st.status === 'locked'
+            ? `🔒 已互斥锁死：${st.reason}`
+            : `✓ 仍可达（还需 ${st.stepsLeft} 步）· 抵达后：${g.era0Desc}`);
+        setInspector(
+          `${sp.name}（${sp.clade}）`,
+          g.name,
+          `${sp.lore} 优点：${sp.posTraits.map(p => p.name).join('、')}；短板：${sp.negTrait.name}。`,
+          statusLine
+        );
+        showFloatingTip({
+          title: `${sp.name}（${sp.clade}）`,
+          tag: g.shortName,
+          desc: sp.lore,
+          effect: `优点：${sp.posTraits.map(p => `${p.name}(${p.desc})`).join('；')}`,
+          lines: [
+            `短板：${sp.negTrait.name} — ${sp.negTrait.desc}`,
+            `类群共性（${g.sharedTrait.name}）：${g.sharedTrait.desc}`
+          ],
+          extra: statusLine
+        }, clientX, clientY, isRefresh);
+      }
+
+      function inspectHabitat(habId, clientX, clientY, isRefresh = false) {
+        const hab = HABITAT_OPTIONS.find(h => h.id === habId);
+        if (!hab) return;
+        const active = (state.selectedHabitatId || 'valley') === hab.id;
+        setInspector(hab.name, active ? '当前地形' : '初始地形', hab.desc, '带入第 1 时代 · 石器时代生效');
+        showFloatingTip({
+          title: hab.name,
+          tag: active ? '✓ 已选' : '石器起点',
+          desc: hab.desc,
+          effect: '将作为你的石器时代初始落脚地形',
+          extra: active ? '当前已选中' : '点击切换为此地形'
+        }, clientX, clientY, isRefresh);
+      }
+
+      function inspectManualAction(kind, clientX, clientY, isRefresh = false) {
+        const cMult = getClickBonusMult();
+        if (kind === 'rna') {
+          const rnaClick = evoEffect('click_rna_base') * cMult * pEvoRapidMult();
+          const lbl = (document.getElementById('btnSynthRnaLabel') && document.getElementById('btnSynthRnaLabel').textContent) || '采集 RNA';
+          const desc = '主动采集基础遗传物质，与点击画布主地标效果相同。';
+          const effect = `每次点击：+${fmt(rnaClick)} RNA（点击倍率 ×${fmt(cMult)}）`;
+          setInspector(lbl, '手动操作', desc, effect);
+          showFloatingTip({ title: lbl, tag: '手动', desc, effect, extra: '前期攒资源与突破瓶颈时高效好用' }, clientX, clientY, isRefresh);
+        } else {
+          const rnaNeed = getDnaClickCost();
+          const dnaClick = getDnaClickGain();
+          const lbl = (document.getElementById('btnSynthDnaLabel') && document.getElementById('btnSynthDnaLabel').textContent) || '合成 DNA';
+          const desc = '将富余的 RNA 逆转录合成为稳定双链 DNA。';
+          const effect = `每次点击：消耗 ${rnaNeed} RNA → +${fmt(dnaClick)} DNA`;
+          setInspector(lbl, '手动转化', desc, effect);
+          showFloatingTip({
+            title: lbl,
+            tag: '转化',
+            desc,
+            effect,
+            extra: state.resources.rna >= rnaNeed ? '当前 RNA 足够，点击立即合成' : `需至少 ${rnaNeed} RNA`
+          }, clientX, clientY, isRefresh);
+        }
+      }
+
+      function inspectResource(resId, clientX, clientY, isRefresh = false) {
         const r = RESOURCES[resId];
         if (!r) return;
         const rates = getRates();
         const caps = getCaps();
+        const val = state.resources[resId] || 0;
+        const cap = caps[resId] || 1;
+        const rate = rates[resId] || 0;
         const sub = getResourceSub(resId, getEvoStage());
+        const pct = Math.floor(Math.min(100, (val / cap) * 100));
+        const etaFull = rate > 0 && val < cap ? `约 ${Math.ceil((cap - val) / rate)} 秒蓄满` : (val >= cap ? '储量已满，可扩充上限' : '暂无自动产出');
+        const lines = [];
+        const sd = getSeasonDisplay(state.seasonIdx, getEvoStage(), getSceneInfo());
+        if (resId === 'rna' && sd.rnaMult !== 1) lines.push(`气候影响（${sd.name}）：×${sd.rnaMult.toFixed(2)}`);
+        if ((resId === 'atp' || resId === 'protein') && sd.atpMult !== 1) lines.push(`气候影响（${sd.name}）：×${sd.atpMult.toFixed(2)}`);
+        const ecoMom = (state.ecoMomentum && state.ecoMomentum[resId]) || 0;
+        if (ecoMom > 0) lines.push(`生态动量：+${Math.round(ecoMom * 100)}%`);
+        if (state.ecoBuff && state.ecoBuff.remainingSec > 0 && (state.ecoBuff.resId === resId || state.ecoBuff.resId === 'all')) {
+          lines.push(`生态增益：${state.ecoBuff.name} (${Math.ceil(state.ecoBuff.remainingSec)}s)`);
+        }
+
         setInspector(
           `${r.name}（${sub}）`,
-          '资源',
-          `当前 ${fmt(state.resources[resId] || 0)} / 上限 ${fmt(caps[resId])}。`,
-          `每秒 +${fmt(rates[resId] || 0)} · 总倍率 ${Math.round(getGlobalMultiplier() * 100)}%`
+          `${pct}%`,
+          `当前 ${fmt(val)} / 上限 ${fmt(cap)}。`,
+          `+${fmt(rate)}/s · 总倍率 ${Math.round(getGlobalMultiplier() * 100)}%`
         );
+        showFloatingTip({
+          title: `${r.name}（${sub}）`,
+          tag: `${pct}%`,
+          desc: `储量：${fmt(val)} / ${fmt(cap)}`,
+          effect: `自动产出：+${fmt(rate)} / 秒（总倍率 ${Math.round(getGlobalMultiplier() * 100)}%）`,
+          lines,
+          extra: etaFull
+        }, clientX, clientY, isRefresh);
       }
 
       // 地标说明：名字 / 介绍优先用地图布局里的 name、desc，没写就用小标签的第一个词
@@ -8957,7 +9979,7 @@
         dna: '生命扎堆的地方，适合合成 DNA。',
         biomass: '食物多的地方，花点 ATP 就能收集生物质。'
       };
-      function inspectLandmark(lmId) {
+      function inspectLandmark(lmId, clientX, clientY, isRefresh = false) {
         const mult = getClickBonusMult();
         const role = Object.keys(LANDMARK_ACTION).find(r => LANDMARK_ACTION[r] === lmId);
         if (role) {
@@ -8970,6 +9992,7 @@
           else if (role === 'dna') meta = `左键点击：花 ${getDnaClickCost()} RNA 合成 +${fmt(getDnaClickGain())} DNA`;
           else if (role === 'biomass') meta = `左键点击：花 2 ATP 采集 +${fmt(1.4 * mult)} 生物质`;
           setInspector(title, '可点击', desc, meta);
+          showFloatingTip({ title, tag: '画布地标', desc, effect: meta }, clientX, clientY, isRefresh);
         } else if (lmId === 'phage') {
           const enc = getActiveEncounter();
           const ttlStr = (enc.kind !== 'threat' && predator.ttl > 0) ? `（约 ${Math.ceil(predator.ttl)} 秒后离开）` : '';
@@ -8982,9 +10005,11 @@
             meta = `点击追捕（剩 ${predator.hp}/${predator.maxHp} 下）${ttlStr}，不扣产出，捕获大赚一笔`;
           }
           setInspector(enc.name, enc.tag || '遭遇', enc.desc, meta);
+          showFloatingTip({ title: enc.name, tag: enc.tag || '遭遇', desc: enc.desc, effect: meta }, clientX, clientY, isRefresh);
         } else if (lmId === 'vesicle') {
           const vTheme = getVesicleTheme(getEvoStage(), getSceneInfo());
           setInspector(vTheme.name, vTheme.tag, vTheme.desc, vTheme.inspectMeta);
+          showFloatingTip({ title: vTheme.name, tag: vTheme.tag, desc: vTheme.desc, effect: vTheme.inspectMeta }, clientX, clientY, isRefresh);
         } else if (lmId === 'cell') {
           const evo = getEvoStage();
           const shownSp = evo.speciesId ? getSpeciesDef(evo.speciesId) : null;
@@ -8992,19 +10017,14 @@
           if (evo.showSpecies && shownSp) {
             const g = getGenusDef(shownSp.genusId) || NO_GENUS;
             const bonusText = getLeafSpeciesId() === shownSp.id ? `已激活类群加成：${g.era0Desc}` : `外观预览（未定型）`;
-            setInspector(
-              shownSp.name,
-              g.name,
-              `${shownSp.lore} 优点：${shownSp.posTraits.map(p => p.name).join('、')}；短板：${shownSp.negTrait.name}。`,
-              `${bonusText} · ${zoomHint}`
-            );
+            const desc = `${shownSp.lore} 优点：${shownSp.posTraits.map(p => p.name).join('、')}；短板：${shownSp.negTrait.name}。`;
+            setInspector(shownSp.name, g.name, desc, `${bonusText} · ${zoomHint}`);
+            showFloatingTip({ title: shownSp.name, tag: g.name, desc, effect: bonusText, extra: zoomHint }, clientX, clientY, isRefresh);
           } else {
-            setInspector(
-              evo.label || '你的细胞',
-              '主角',
-              evo.heroDesc || '你的细胞里装着基因、核糖体和各种细胞器，数量越多，里面越热闹。',
-              zoomHint
-            );
+            const title = evo.label || '你的细胞';
+            const desc = evo.heroDesc || '你的细胞里装着基因、核糖体和各种细胞器，数量越多，里面越热闹。';
+            setInspector(title, '主角', desc, zoomHint);
+            showFloatingTip({ title, tag: '主角', desc, extra: zoomHint }, clientX, clientY, isRefresh);
           }
         }
       }
@@ -9014,11 +10034,17 @@
           refreshDefaultInspectorTip(getEvoStage());
           return;
         }
-        if (hoveredTarget.kind === 'struct') inspectStructure(hoveredTarget.id);
-        else if (hoveredTarget.kind === 'tech') inspectTech(hoveredTarget.id);
-        else if (hoveredTarget.kind === 'res') inspectResource(hoveredTarget.id);
-        else if (hoveredTarget.kind === 'landmark') inspectLandmark(hoveredTarget.id);
-        else if (hoveredTarget.kind === 'cellpart') inspectCellPart(hoveredTarget.id);
+        if (hoveredTarget.kind === 'struct') inspectStructure(hoveredTarget.id, null, undefined, undefined, true);
+        else if (hoveredTarget.kind === 'ghost-struct') inspectStructure(hoveredTarget.id, { ghost: true }, undefined, undefined, true);
+        else if (hoveredTarget.kind === 'retired-struct') inspectStructure(hoveredTarget.id, null, undefined, undefined, true);
+        else if (hoveredTarget.kind === 'tech') inspectTech(hoveredTarget.id, undefined, undefined, true);
+        else if (hoveredTarget.kind === 'gene') inspectGene(hoveredTarget.id, undefined, undefined, true);
+        else if (hoveredTarget.kind === 'species') inspectSpecies(hoveredTarget.id, undefined, undefined, true);
+        else if (hoveredTarget.kind === 'habitat') inspectHabitat(hoveredTarget.id, undefined, undefined, true);
+        else if (hoveredTarget.kind === 'manual') inspectManualAction(hoveredTarget.id, undefined, undefined, true);
+        else if (hoveredTarget.kind === 'res') inspectResource(hoveredTarget.id, undefined, undefined, true);
+        else if (hoveredTarget.kind === 'landmark') inspectLandmark(hoveredTarget.id, undefined, undefined, true);
+        else if (hoveredTarget.kind === 'cellpart') inspectCellPart(hoveredTarget.id, undefined, undefined, true);
       }
 
       /* =====================================================================
@@ -9117,6 +10143,24 @@
         state.seasonIdx = Math.max(0, Math.min(SEASONS.length - 1, Math.floor(num(state.seasonIdx))));
         state.seasonTimer = Math.max(0, num(state.seasonTimer));
         if (state.activeBuff && !(num(state.activeBuff.remainingSec) > 0)) state.activeBuff = null;
+        if (!state.ecoEvent || !ECO_EVENT_BY_ID[state.ecoEvent.id] || !(num(state.ecoEvent.remainingSec) > 0)) {
+          state.ecoEvent = null;
+        } else {
+          state.ecoEvent = { id: state.ecoEvent.id, remainingSec: Math.min(ECO_EVENT_DURATION, num(state.ecoEvent.remainingSec, ECO_EVENT_DURATION)) };
+        }
+        state.ecoEventCooldown = Math.max(10, Math.min(200, num(state.ecoEventCooldown, 115)));
+        state.ecoHistory = Array.isArray(parsed.ecoHistory) ? parsed.ecoHistory.filter(id => !!ECO_EVENT_BY_ID[id]).slice(-12) : [];
+        const rawMom = parsed.ecoMomentum && typeof parsed.ecoMomentum === 'object' ? parsed.ecoMomentum : {};
+        state.ecoMomentum = {
+          global:  Math.max(0, Math.min(ECO_MOMENTUM_CAPS.global,  num(rawMom.global))),
+          cap:     Math.max(0, Math.min(ECO_MOMENTUM_CAPS.cap,     num(rawMom.cap))),
+          rna:     Math.max(0, Math.min(ECO_MOMENTUM_CAPS.rna,     num(rawMom.rna))),
+          dna:     Math.max(0, Math.min(ECO_MOMENTUM_CAPS.dna,     num(rawMom.dna))),
+          protein: Math.max(0, Math.min(ECO_MOMENTUM_CAPS.protein, num(rawMom.protein))),
+          atp:     Math.max(0, Math.min(ECO_MOMENTUM_CAPS.atp,     num(rawMom.atp))),
+          biomass: Math.max(0, Math.min(ECO_MOMENTUM_CAPS.biomass, num(rawMom.biomass)))
+        };
+        if (state.ecoBuff && !(num(state.ecoBuff.remainingSec) > 0)) state.ecoBuff = null;
         if (!state.seenScenes || typeof state.seenScenes !== 'object') state.seenScenes = {};
 
         // 物种由路径终点决定：校验 inspectedSpeciesId / speciesFinalized / era0Result / habitat
@@ -9358,6 +10402,8 @@
         retiredStructsSig = '';
         hoveredTarget = null;
         lastDefaultTipKey = '';
+        hideFloatingTip(true);
+        closeEcoEventModal();
         if (cellView.mode !== 'world') {
           cellView.mode = 'world';
           cellView.prog = 0;
@@ -9447,9 +10493,16 @@
         exitCellView: () => exitCellView(),
         setSeason: (idx) => {
           state.seasonIdx = ((idx || 0) % SEASONS.length + SEASONS.length) % SEASONS.length;
+          state.seasonTimer = 0;
           refreshFastUI();
           renderPixelScene(performance.now(), 0.016);
         },
+        seasonProgress: () => getSeasonProgress(),
+        triggerEcoEvent: (id) => triggerEcoEvent(id),
+        openEcoEventModal: () => openEcoEventModal(),
+        resolveEcoEvent: (choiceIdx) => resolveEcoEvent(choiceIdx),
+        ecoEvent: () => state.ecoEvent,
+        ecoEvents: ECO_EVENTS,
         finalize: () => finalizeSpecies(),
         exportSave: () => encodeSave(),
         decodeSave: (str) => decodeSave(str),
@@ -9553,7 +10606,7 @@
         const impBox = document.getElementById('ceremonyImprints');
         if (impBox) {
           const impPills = imprints.length
-            ? imprints.map(x => `<span class="inline-block px-1.5 py-0.2 rounded border text-[10px] ${x.earlyImprint ? 'bg-teal-50 text-teal-900 border-teal-300 font-semibold' : 'bg-white text-stone-800 border-stone-300'}" title="${x.effectDesc || ''}">${x.name}</span>`).join(' ')
+            ? imprints.map(x => `<span class="inline-block px-2 py-0.5 rounded border text-xs ${x.earlyImprint ? 'bg-teal-50 text-teal-900 border-teal-300 font-semibold' : 'bg-white text-stone-800 border-stone-300'}" data-tip-title="${x.name}" data-tip-body="${x.effectDesc || '随物种遗传至下一时代的进化印记'}">${x.name}</span>`).join(' ')
             : '<span class="text-stone-500">无额外分岔印记</span>';
           const traitsLine = sp
             ? `<div class="text-stone-700 pt-1 border-t border-amber-200/80"><span class="font-bold text-stone-800">种族特质：</span><span class="text-emerald-900">+${sp.posTraits.map(t => t.name).join('、+')}</span> · <span class="text-rose-800">-${sp.negTrait.name}</span> · <span class="text-teal-900">${spec.habitatName || ''}</span></div>`
@@ -9618,6 +10671,7 @@
             state.activeBuff.remainingSec -= dt;
             if (state.activeBuff.remainingSec <= 0) state.activeBuff = null;
           }
+          tickEcoEvent(dt);
 
           updateViewportEntities(Math.min(0.25, dt));
           processQueue();
@@ -9678,6 +10732,7 @@
         window.addEventListener('keydown', (e) => {
           if (e.target && (e.target.tagName === 'TEXTAREA' || e.target.tagName === 'INPUT')) return;
           if (e.key === 'Escape') {
+            if (ecoEventModalOpen) { closeEcoEventModal(); return; }
             if (cellView.mode === 'cell') { exitCellView(); return; }
             if (stageExpanded) { setStageExpanded(false); return; }
           }
@@ -9711,9 +10766,49 @@
           if (document.hidden) clearHeldKeys();
         });
 
-        document.getElementById('btnSynthRna').addEventListener('click', () => clickRna());
-        document.getElementById('btnSynthDna').addEventListener('click', () => clickDna());
+        const btnSynthRna = document.getElementById('btnSynthRna');
+        const btnSynthDna = document.getElementById('btnSynthDna');
+        btnSynthRna.addEventListener('click', () => clickRna());
+        btnSynthRna.addEventListener('mouseenter', (e) => {
+          hoveredTarget = { kind: 'manual', id: 'rna' };
+          inspectManualAction('rna', e.clientX, e.clientY);
+        });
+        btnSynthRna.addEventListener('mouseleave', () => {
+          if (hoveredTarget && hoveredTarget.kind === 'manual') hoveredTarget = null;
+          hideFloatingTip();
+        });
+        btnSynthDna.addEventListener('click', () => clickDna());
+        btnSynthDna.addEventListener('mouseenter', (e) => {
+          hoveredTarget = { kind: 'manual', id: 'dna' };
+          inspectManualAction('dna', e.clientX, e.clientY);
+        });
+        btnSynthDna.addEventListener('mouseleave', () => {
+          if (hoveredTarget && hoveredTarget.kind === 'manual') hoveredTarget = null;
+          hideFloatingTip();
+        });
         document.getElementById('btnResolveCrisis').addEventListener('click', resolveActiveCrisis);
+
+        // Prehistoric Eco-Events pill & modal listeners
+        const btnEcoEvent = document.getElementById('btnEcoEvent');
+        if (btnEcoEvent) btnEcoEvent.addEventListener('click', openEcoEventModal);
+        const btnCloseEco = document.getElementById('btnCloseEcoEvent');
+        if (btnCloseEco) btnCloseEco.addEventListener('click', closeEcoEventModal);
+        const btnDeferEco = document.getElementById('btnDeferEcoEvent');
+        if (btnDeferEco) btnDeferEco.addEventListener('click', closeEcoEventModal);
+        const ecoModalEl = document.getElementById('ecoEventModal');
+        if (ecoModalEl) {
+          ecoModalEl.addEventListener('click', (e) => {
+            if (e.target === ecoModalEl) closeEcoEventModal();
+          });
+        }
+        const ecoChoicesEl = document.getElementById('ecoEventChoices');
+        if (ecoChoicesEl) {
+          ecoChoicesEl.addEventListener('click', (e) => {
+            const btn = e.target.closest('[data-eco-choice]');
+            if (!btn || btn.disabled) return;
+            resolveEcoEvent(Number(btn.getAttribute('data-eco-choice')));
+          });
+        }
 
         // 2.5D Pixel Diorama Up/Down/Left/Right Drag-Panning + Wheel Zoom + Hit-Test Hover
         function applyPanDelta(dx, dy) {
@@ -9734,7 +10829,7 @@
           dragStartY = e.clientY;
         });
         pxCanvas.addEventListener('mousemove', (e) => {
-          if (isDraggingCam) return;
+          if (isDraggingCam) { hideFloatingTip(true); return; }
           const { wx, wy } = screenClientToWorld(e.clientX, e.clientY);
           if (cellView.mode !== 'world') {
             if (cellView.mode === 'cell') {
@@ -9742,7 +10837,7 @@
               cellView.hoverId = ch;
               if (ch) {
                 hoveredTarget = { kind: 'cellpart', id: ch };
-                inspectCellPart(ch);
+                inspectCellPart(ch, e.clientX, e.clientY);
               }
               pxCanvas.style.cursor = (ch && ch !== 'water' && ch !== 'cytoplasm') ? 'pointer' : '';
             } else {
@@ -9754,16 +10849,20 @@
           if (hit) {
             hoveredLandmarkAction = hit;
             hoveredTarget = { kind: 'landmark', id: hit };
-            inspectLandmark(hit);
+            inspectLandmark(hit, e.clientX, e.clientY);
             pxCanvas.style.cursor = 'pointer';
             return;
           }
           hoveredLandmarkAction = null;
+          if (hoveredTarget && hoveredTarget.kind === 'landmark') hoveredTarget = null;
+          hideFloatingTip();
           pxCanvas.style.cursor = '';
         });
         pxCanvas.addEventListener('mouseleave', () => {
           hoveredLandmarkAction = null;
           cellView.hoverId = null;
+          if (hoveredTarget && (hoveredTarget.kind === 'landmark' || hoveredTarget.kind === 'cellpart')) hoveredTarget = null;
+          hideFloatingTip();
           pxCanvas.style.cursor = '';
         });
 
@@ -9854,7 +10953,7 @@
           if (!wt) return;
           camGlideTarget = { u: wt.u, v: wt.v, zoom: wt.zoom };
           hoveredTarget = { kind: 'landmark', id: wt.lm };
-          inspectLandmark(wt.lm);
+          inspectLandmark(wt.lm, undefined, undefined, true);
         });
 
         pxCanvas.addEventListener('click', handlePixelCanvasClick);
@@ -9909,7 +11008,14 @@
           exitCellView();
         });
 
+        function clearDynamicHover(rel) {
+          hoveredTarget = null;
+          if (rel && rel.closest && rel.closest('[data-tip-title], [data-tip-body]')) return;
+          hideFloatingTip();
+        }
+
         const panelEvolve = document.getElementById('panelEvolve');
+        const EVOLVE_HOVER_SEL = '[data-struct], [data-ghost-struct], [data-retired-struct], [data-quicktech]';
         panelEvolve.addEventListener('click', (e) => {
           const jumpBtn = e.target.closest('[data-jump-tab]');
           if (jumpBtn) {
@@ -9927,35 +11033,96 @@
           const sBtn = e.target.closest('[data-struct]');
           if (sBtn) {
             hoveredTarget = { kind: 'struct', id: sBtn.getAttribute('data-struct') };
-            inspectStructure(hoveredTarget.id);
+            inspectStructure(hoveredTarget.id, null, e.clientX, e.clientY);
+            return;
+          }
+          const gBtn = e.target.closest('[data-ghost-struct]');
+          if (gBtn) {
+            hoveredTarget = { kind: 'ghost-struct', id: gBtn.getAttribute('data-ghost-struct') };
+            inspectStructure(hoveredTarget.id, { ghost: true }, e.clientX, e.clientY);
+            return;
+          }
+          const rBtn = e.target.closest('[data-retired-struct]');
+          if (rBtn) {
+            hoveredTarget = { kind: 'retired-struct', id: rBtn.getAttribute('data-retired-struct') };
+            inspectStructure(hoveredTarget.id, null, e.clientX, e.clientY);
             return;
           }
           const tBtn = e.target.closest('[data-quicktech]');
           if (tBtn) {
             hoveredTarget = { kind: 'tech', id: tBtn.getAttribute('data-quicktech') };
-            inspectTech(hoveredTarget.id);
+            inspectTech(hoveredTarget.id, e.clientX, e.clientY);
           }
         });
+        panelEvolve.addEventListener('mouseout', (e) => {
+          const src = e.target.closest(EVOLVE_HOVER_SEL);
+          if (!src) return;
+          const rel = e.relatedTarget;
+          if (rel && rel.closest && rel.closest(EVOLVE_HOVER_SEL)) return;
+          clearDynamicHover(rel);
+        });
+        panelEvolve.addEventListener('mouseleave', (e) => clearDynamicHover(e.relatedTarget));
 
-        document.getElementById('mutationTiersList').addEventListener('click', (e) => {
+        const mutationList = document.getElementById('mutationTiersList');
+        mutationList.addEventListener('click', (e) => {
           const btn = e.target.closest('[data-mut-tier]');
-          if (!btn || btn.disabled) return;
+          if (!btn || btn.disabled || btn.getAttribute('aria-disabled') === 'true') return;
           chooseMutation(btn.getAttribute('data-mut-tier'), btn.getAttribute('data-mut-opt'));
         });
+        mutationList.addEventListener('mouseover', (e) => {
+          const btn = e.target.closest('[data-mut-opt]');
+          if (!btn) return;
+          const optId = btn.getAttribute('data-mut-opt');
+          hoveredTarget = { kind: 'tech', id: optId };
+          inspectTech(optId, e.clientX, e.clientY);
+        });
+        mutationList.addEventListener('mouseout', (e) => {
+          const src = e.target.closest('[data-mut-opt]');
+          if (!src) return;
+          const rel = e.relatedTarget;
+          if (rel && rel.closest && rel.closest('[data-mut-opt]')) return;
+          clearDynamicHover(rel);
+        });
+        mutationList.addEventListener('mouseleave', (e) => clearDynamicHover(e.relatedTarget));
 
-        document.getElementById('resourceList').addEventListener('mouseover', (e) => {
+        const resList = document.getElementById('resourceList');
+        resList.addEventListener('mouseover', (e) => {
           const row = e.target.closest('[data-hover-res]');
           if (!row) return;
           hoveredTarget = { kind: 'res', id: row.getAttribute('data-hover-res') };
-          inspectResource(hoveredTarget.id);
+          inspectResource(hoveredTarget.id, e.clientX, e.clientY);
         });
+        resList.addEventListener('mouseout', (e) => {
+          const src = e.target.closest('[data-hover-res]');
+          if (!src) return;
+          const rel = e.relatedTarget;
+          if (rel && rel.closest && rel.closest('[data-hover-res]')) return;
+          clearDynamicHover(rel);
+        });
+        resList.addEventListener('mouseleave', (e) => clearDynamicHover(e.relatedTarget));
 
-        document.getElementById('geneChannelsList').addEventListener('click', (e) => {
+        const geneList = document.getElementById('geneChannelsList');
+        geneList.addEventListener('click', (e) => {
           const inc = e.target.closest('[data-gene-inc]');
           if (inc) { adjustGene(inc.getAttribute('data-gene-inc'), 1); return; }
           const dec = e.target.closest('[data-gene-dec]');
           if (dec) { adjustGene(dec.getAttribute('data-gene-dec'), -1); }
         });
+        geneList.addEventListener('mouseover', (e) => {
+          const card = e.target.closest('[data-gene-channel]');
+          if (!card) return;
+          const chId = card.getAttribute('data-gene-channel');
+          hoveredTarget = { kind: 'gene', id: chId };
+          inspectGene(chId, e.clientX, e.clientY);
+        });
+        geneList.addEventListener('mouseout', (e) => {
+          const src = e.target.closest('[data-gene-channel]');
+          if (!src) return;
+          const rel = e.relatedTarget;
+          if (rel && rel.closest && rel.closest('[data-gene-channel]')) return;
+          clearDynamicHover(rel);
+        });
+        geneList.addEventListener('mouseleave', (e) => clearDynamicHover(e.relatedTarget));
 
         // 路线图：拖拽平移 + 模式切换 + 定位进度 + 节点点选/直接演化
         let treePanActive = false;
@@ -10006,7 +11173,8 @@
           });
         }
 
-        document.getElementById('techTreeSvg').addEventListener('click', (e) => {
+        const techTreeSvg = document.getElementById('techTreeSvg');
+        techTreeSvg.addEventListener('click', (e) => {
           if (treeDragged) return;
           const g = e.target.closest('[data-tech]');
           if (!g) return;
@@ -10016,11 +11184,26 @@
           } else {
             state.selectedTechId = id;
             hoveredTarget = { kind: 'tech', id };
-            inspectTech(id);
+            inspectTech(id, e.clientX, e.clientY);
             AudioFX.tap(500, 0.035, 'triangle', 0.03);
             renderTechTree(false);
           }
         });
+        techTreeSvg.addEventListener('mouseover', (e) => {
+          const g = e.target.closest('[data-tech]');
+          if (!g) return;
+          const id = g.getAttribute('data-tech');
+          hoveredTarget = { kind: 'tech', id };
+          inspectTech(id, e.clientX, e.clientY);
+        });
+        techTreeSvg.addEventListener('mouseout', (e) => {
+          const src = e.target.closest('[data-tech]');
+          if (!src) return;
+          const rel = e.relatedTarget;
+          if (rel && rel.closest && rel.closest('[data-tech]')) return;
+          clearDynamicHover(rel);
+        });
+        techTreeSvg.addEventListener('mouseleave', (e) => clearDynamicHover(e.relatedTarget));
 
         document.getElementById('btnResearchSelected').addEventListener('click', () => {
           if (state.selectedTechId) handleTechAction(state.selectedTechId, false);
@@ -10035,28 +11218,17 @@
         });
 
         // 路线展望页点击任意物种卡：仅查看该物种信息与路线状态，不切换类群加成（物种由进化路径决定）
-        document.getElementById('speciesCardsGrid').addEventListener('click', (e) => {
+        const spCardsGrid = document.getElementById('speciesCardsGrid');
+        spCardsGrid.addEventListener('click', (e) => {
           const card = e.target.closest('[data-select-species]');
           if (!card) return;
           const spId = card.getAttribute('data-select-species');
           const sp = getSpeciesDef(spId);
           if (!sp) return;
           state.inspectedSpeciesId = spId;
-          const g = getGenusDef(sp.genusId) || NO_GENUS;
-          const st = getSpeciesRouteStatus(spId);
           AudioFX.tap(560, 0.04, 'triangle', 0.035);
-          hoveredTarget = { kind: 'landmark', id: 'cell' };
-          const statusLine = st.status === 'determined'
-            ? `✓ 已定型 · 已激活类群加成：${g.era0Desc}`
-            : (st.status === 'locked'
-              ? `🔒 已互斥锁死：${st.reason}`
-              : `✓ 当前路线仍可达（还需 ${st.stepsLeft} 步）· 抵达后激活：${g.era0Desc}`);
-          setInspector(
-            `${sp.name}（${sp.clade}）`,
-            g.name,
-            `${sp.lore} 优点：${sp.posTraits.map(p => p.name).join('、')}；短板：${sp.negTrait.name}。`,
-            statusLine
-          );
+          hoveredTarget = { kind: 'species', id: spId };
+          inspectSpecies(spId, e.clientX, e.clientY);
           if (previewSpecies3D) {
             const hp = getHeroWorldPos();
             camGlideTarget = { u: hp.x, v: hp.y, zoom: 1.52 };
@@ -10064,6 +11236,21 @@
           renderSpeciesPanel();
           syncOrganism3DVoxels();
         });
+        spCardsGrid.addEventListener('mouseover', (e) => {
+          const card = e.target.closest('[data-select-species]');
+          if (!card) return;
+          const spId = card.getAttribute('data-select-species');
+          hoveredTarget = { kind: 'species', id: spId };
+          inspectSpecies(spId, e.clientX, e.clientY);
+        });
+        spCardsGrid.addEventListener('mouseout', (e) => {
+          const src = e.target.closest('[data-select-species]');
+          if (!src) return;
+          const rel = e.relatedTarget;
+          if (rel && rel.closest && rel.closest('[data-select-species]')) return;
+          clearDynamicHover(rel);
+        });
+        spCardsGrid.addEventListener('mouseleave', (e) => clearDynamicHover(e.relatedTarget));
 
         document.getElementById('btnPreviewSpecies3D').addEventListener('click', () => {
           previewSpecies3D = !previewSpecies3D;
@@ -10088,7 +11275,8 @@
           syncOrganism3DVoxels();
         });
 
-        document.getElementById('traitChoicesContainer').addEventListener('click', (e) => {
+        const traitBox = document.getElementById('traitChoicesContainer');
+        traitBox.addEventListener('click', (e) => {
           const btn = e.target.closest('[data-trait-group]');
           if (!btn) return;
           const val = btn.getAttribute('data-trait-id');
@@ -10103,7 +11291,24 @@
           AudioFX.tap(540, 0.045, 'triangle', 0.035);
           renderSpeciesPanel();
           refreshFastUI();
+          hoveredTarget = { kind: 'habitat', id: val };
+          inspectHabitat(val, e.clientX, e.clientY);
         });
+        traitBox.addEventListener('mouseover', (e) => {
+          const btn = e.target.closest('[data-trait-group="habitat"]');
+          if (!btn) return;
+          const habId = btn.getAttribute('data-trait-id');
+          hoveredTarget = { kind: 'habitat', id: habId };
+          inspectHabitat(habId, e.clientX, e.clientY);
+        });
+        traitBox.addEventListener('mouseout', (e) => {
+          const src = e.target.closest('[data-trait-group="habitat"]');
+          if (!src) return;
+          const rel = e.relatedTarget;
+          if (rel && rel.closest && rel.closest('[data-trait-group="habitat"]')) return;
+          clearDynamicHover(rel);
+        });
+        traitBox.addEventListener('mouseleave', (e) => clearDynamicHover(e.relatedTarget));
 
         document.getElementById('btnFinalizeSpecies').addEventListener('click', () => {
           if (!getLeafSpeciesId() || isCrisisBlockingEvo()) return;
@@ -10213,6 +11418,9 @@
           }
           confirmReset = false;
           e.target.textContent = '清空重置';
+          closeEcoEventModal();
+          hideFloatingTip(true);
+          visualSeasonProg = null;
           state = createDefaultState();
           treeSvgSignature = '';
           structGridSignature = '';
@@ -10271,6 +11479,8 @@
       function switchTab(tabName) {
         if (!['evolve', 'mutations', 'dna', 'tree', 'species'].includes(tabName)) return;
         activeTab = tabName;
+        hoveredTarget = null;
+        hideFloatingTip(true);
         document.querySelectorAll('.evolve-tab').forEach(b => {
           b.classList.toggle('active', b.getAttribute('data-tab') === activeTab);
         });

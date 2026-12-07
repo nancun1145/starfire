@@ -480,3 +480,215 @@
       border-color: #475569;
       box-shadow: 0 3px 10px rgba(30, 41, 59, 0.12);
     }
+
+    /* ===== v3 视觉易读性：全站字号抬升（消灭 9-11px 蚂蚁字）+ 极简卡片 ===== */
+    html, body {
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    .evolve-tab {
+      font-size: 13.5px;
+      padding: 7px 13px;
+    }
+
+    .pixel-badge,
+    .cell-badge {
+      font-size: 11.5px;
+      padding: 1.5px 6px;
+    }
+
+    /* 统一抬升 Tailwind 微小字号，确保按钮、成本、资源栏清晰易读 */
+    .text-\[9px\],
+    .text-\[9\.5px\],
+    .text-\[10px\] {
+      font-size: 12px !important;
+      line-height: 1.38 !important;
+    }
+
+    .text-\[10\.5px\],
+    .text-\[11px\] {
+      font-size: 12.5px !important;
+      line-height: 1.42 !important;
+    }
+
+    .text-xs {
+      font-size: 13px !important;
+      line-height: 1.44 !important;
+    }
+
+    .text-sm {
+      font-size: 14.5px !important;
+      line-height: 1.45 !important;
+    }
+
+    /* 精简卡片：主卡片只留标题/数量/一行成本，细节交给悬停详卡 */
+    .sf-compact-card {
+      padding: 9px 11px !important;
+    }
+
+    /* ===== v3 全局悬浮提示卡（鼠标移入即显详细说明） ===== */
+    .sf-tooltip {
+      position: fixed;
+      z-index: 90;
+      max-width: 330px;
+      min-width: 210px;
+      padding: 10px 13px;
+      border-radius: 9px;
+      background: linear-gradient(180deg, #fffefb 0%, #f9f2e3 100%);
+      border: 1.5px solid #a89270;
+      box-shadow: 0 10px 28px rgba(30, 22, 12, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+      color: #261e15;
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(3px);
+      transition: opacity 0.11s ease, transform 0.11s ease;
+    }
+
+    .sf-tooltip.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .sf-tooltip-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 5px;
+      padding-bottom: 5px;
+      border-bottom: 1px solid rgba(184, 165, 134, 0.55);
+    }
+
+    .sf-tooltip-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: #1f170f;
+    }
+
+    .sf-tooltip-tag {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #f59e0b;
+      white-space: nowrap;
+    }
+
+    .sf-tooltip-body {
+      font-size: 13px;
+      line-height: 1.5;
+      color: #443728;
+    }
+
+    .sf-tooltip-effect {
+      margin-top: 6px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #0f766e;
+      line-height: 1.45;
+    }
+
+    .sf-tooltip-lines {
+      margin-top: 5px;
+      font-size: 12.5px;
+      color: #574939;
+      line-height: 1.45;
+    }
+
+    .sf-tooltip-cost {
+      margin-top: 6px;
+      padding-top: 5px;
+      border-top: 1px dashed rgba(184, 165, 134, 0.6);
+      font-size: 12.5px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      color: #574939;
+    }
+
+    .sf-tooltip-extra {
+      margin-top: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #b45309;
+      line-height: 1.4;
+    }
+
+    /* ===== v3 时代抉择事件横幅与文明理念分岔 ===== */
+    @keyframes sfEventPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(217, 119, 6, 0.42); }
+      50% { box-shadow: 0 0 0 6px rgba(217, 119, 6, 0); }
+    }
+
+    .sf-event-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #fef3c7 0%, #fde68a 100%);
+      border: 1.5px solid #d97706;
+      color: #78350f;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      animation: sfEventPulse 2s ease-in-out infinite;
+      transition: transform 0.1s ease, filter 0.12s ease;
+    }
+
+    .sf-event-pill:hover {
+      filter: brightness(1.04);
+      transform: translateY(-1px);
+    }
+
+    .sf-event-option {
+      display: block;
+      width: 100%;
+      text-align: left;
+      padding: 11px 13px;
+      border-radius: 9px;
+      background: linear-gradient(180deg, #ffffff 0%, #faf5e9 100%);
+      border: 1.5px solid #d2c3a8;
+      cursor: pointer;
+      transition: border-color 0.14s ease, box-shadow 0.14s ease, transform 0.08s ease;
+    }
+
+    .sf-event-option:hover:not(:disabled) {
+      border-color: #0f766e;
+      box-shadow: 0 4px 12px rgba(15, 118, 110, 0.14);
+      transform: translateY(-1px);
+    }
+
+    .sf-event-option:disabled {
+      opacity: 0.52;
+      cursor: not-allowed;
+    }
+
+    .doctrine-card {
+      border-radius: 8px;
+      border: 1.5px solid #d2c3a8;
+      background: linear-gradient(180deg, #fffefb 0%, #faf4e6 100%);
+      padding: 9px 11px;
+      text-align: left;
+      cursor: pointer;
+      transition: border-color 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    .doctrine-card:hover:not(:disabled) {
+      border-color: #0d9488;
+      box-shadow: 0 3px 10px rgba(15, 118, 110, 0.14);
+    }
+
+    .doctrine-card.is-picked {
+      background: linear-gradient(135deg, #ecfdf5 0%, #f0fdfa 100%);
+      border-color: #059669;
+      box-shadow: 0 2px 8px rgba(5, 150, 105, 0.16);
+    }
+
+    .doctrine-card.is-locked {
+      opacity: 0.45;
+      cursor: not-allowed;
+      background: #ede5d4;
+    }
+

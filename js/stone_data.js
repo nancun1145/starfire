@@ -228,25 +228,25 @@
   ];
 
   // =========================================================================
-  // 5. 石器科技树（38 项，横跨 4 幕，校准首轮 35–45 分钟通关节奏）
+  // 5. 石器科技树（48 项，横跨 4 幕，校准首轮 35–48 分钟通关节奏）
   // =========================================================================
   const ACT_META = {
     land: [
-      { tier: 1, title: '第一幕 · 旧石器求生', subtitle: '打石生火、搭棚聚族、立晷记时' },
-      { tier: 2, title: '第二幕 · 中石器精进', subtitle: '农耕定居、分工采作、工坊与传承' },
-      { tier: 3, title: '第三幕 · 新石器繁盛', subtitle: '长屋蓄牧、织布易物、灌溉与祭典' },
-      { tier: 4, title: '第四幕 · 红铜与巨石奇观', subtitle: '深采炼铜、筑起四阶奇观、迎来青铜曙光' }
+      { tier: 1, title: '第一幕 · 旧石器求生', subtitle: '打石生火、骨雕草药、搭棚立晷' },
+      { tier: 2, title: '第二幕 · 中石器精进', subtitle: '农耕定居、榫卯越冬、观星与工坊' },
+      { tier: 3, title: '第三幕 · 新石器繁盛', subtitle: '长屋蓄牧、鞣革记账、号角与祭典' },
+      { tier: 4, title: '第四幕 · 红铜与巨石奇观', subtitle: '淘矿滑道、筑起四阶奇观、迎来青铜曙光' }
     ],
     ocean: [
-      { tier: 1, title: '第一幕 · 深海旧石器求生', subtitle: '磨刃引泉、营建礁穴、立标观潮' },
-      { tier: 2, title: '第二幕 · 浅礁中石器精进', subtitle: '藻贝养殖、礁坊索网、光波刻石传承' },
-      { tier: 3, title: '第三幕 · 珊瑚新石器繁盛', subtitle: '珊瑚大穴、鱼礁编藻、导流与易货' },
-      { tier: 4, title: '第四幕 · 热泉红铜与巨碑奇观', subtitle: '热泉采铜、竖起四阶巨碑、点亮青铜曙光' }
+      { tier: 1, title: '第一幕 · 深海旧石器求生', subtitle: '磨刃引泉、贝雕药藻、营建礁穴' },
+      { tier: 2, title: '第二幕 · 浅礁中石器精进', subtitle: '藻贝养殖、礁榫冷窟、月潮与礁坊' },
+      { tier: 3, title: '第三幕 · 珊瑚新石器繁盛', subtitle: '珊瑚大穴、酶革贝筹、声讯与易货' },
+      { tier: 4, title: '第四幕 · 热泉红铜与巨碑奇观', subtitle: '涡流选矿、浮囊巨碑、点亮青铜曙光' }
     ]
   };
 
   const TECHS = [
-    // ----- 第一幕 · 旧石器求生（7 项，~0–5.5 分钟） -----
+    // ----- 第一幕 · 旧石器求生（9 项） -----
     {
       id: 'club', tier: 1, name: '打制木棍',
       prereqs: [], cost: { lumber: 10 },
@@ -269,11 +269,18 @@
       goalHint: '研究「骨石工具」解锁石料并开辟矿崖'
     },
     {
+      id: 'bone_carving', tier: 1, name: '骨角精雕',
+      prereqs: ['bone_tools'], cost: { food: 40, lumber: 44, stone: 28 },
+      desc: '用锋利燧石细雕兽骨鱼钩、骨针与记事刻符，渔猎更精准且鼓舞族心。',
+      effectTag: '手动狩猎 +25% · 基础士气 +2%',
+      goalHint: '研究「骨角精雕」强化狩猎与士气'
+    },
+    {
       id: 'fire', tier: 1, name: '生火取暖',
       prereqs: ['bone_tools'], cost: { lumber: 46, stone: 32 },
       fireRelated: true,
-      desc: '留住火种烤熟食物、照亮黑夜，大幅提升营地士气并省下口粮。',
-      effectTag: '士气 +8% · 口粮消耗 -12% · 夜间保暖',
+      desc: '留住火种烤熟食物、抵御寒冬霜雪，大幅提升营地士气并省下口粮。',
+      effectTag: '士气 +8% · 口粮消耗 -12% · 寒冬保暖',
       goalHint: '研究「生火取暖」点亮部落篝火'
     },
     {
@@ -291,6 +298,13 @@
       goalHint: '研究「编篓储食」扩大储量并提速采集'
     },
     {
+      id: 'herbalism', tier: 1, name: '草药辨识',
+      prereqs: ['shelter', 'basketry'], cost: { food: 62, lumber: 52, stone: 32 },
+      desc: '辨识止血退热草药与可食根茎，守护族人康健、加快繁衍并减轻伤损。',
+      effectTag: '人口增长 +15% · 袭扰损失 -15%',
+      goalHint: '研究「草药辨识」守护部落康健'
+    },
+    {
       id: 'sundial', tier: 1, name: '巨石日晷',
       prereqs: ['fire', 'shelter'], cost: { lumber: 74, stone: 78 },
       desc: '立石观影、记录寒暑与节气，开启知识积累与四季历法。',
@@ -298,7 +312,7 @@
       goalHint: '研究「巨石日晷」开启知识与四季'
     },
 
-    // ----- 第二幕 · 中石器精进（10 项，~5.5–15 分钟） -----
+    // ----- 第二幕 · 中石器精进（13 项） -----
     {
       id: 'farming', tier: 2, name: '原始农耕',
       prereqs: ['shelter', 'basketry'], cost: { food: 54, lumber: 66, stone: 42 },
@@ -342,11 +356,25 @@
       goalHint: '研究「编绳织网」解锁毛皮与渔猎'
     },
     {
+      id: 'wood_joinery', tier: 2, name: '榫卯绑扎',
+      prereqs: ['stone_axe', 'cordage'], cost: { lumber: 150, stone: 115, furs: 36, knowledge: 68 },
+      desc: '以藤索与初阶榫槽咬合木石构件，棚屋更稳固省料，工坊器作更顺手。',
+      effectTag: '建筑造价 -4% · 自动工匠速度 +12%',
+      goalHint: '研究「榫卯绑扎」省料建村并提速工坊'
+    },
+    {
       id: 'oral_tradition', tier: 2, name: '口述传承',
       prereqs: ['sundial', 'storage'], cost: { food: 140, lumber: 130, stone: 100, knowledge: 55 },
-      desc: '围坐火塘传授历法、草药与手艺，让族群经验代代相传。',
-      effectTag: '解锁长老火塘、学者岗位 · 知识 +15%',
-      goalHint: '研究「口述传承」培养专职学者'
+      desc: '围坐火塘传授历法、草药与手艺，确立部落生存传统，让族群经验代代相传。',
+      effectTag: '解锁长老火塘、学者与第一部落理念分岔 · 知识 +15%',
+      goalHint: '研究「口述传承」培养专职学者并抉择部落传统'
+    },
+    {
+      id: 'star_lore', tier: 2, name: '观星辨季',
+      prereqs: ['oral_tradition'], cost: { food: 155, stone: 140, knowledge: 92 },
+      desc: '仰观北斗与四季星象流转，提前预判节气更迭与风雪旱涝。',
+      effectTag: '学者知识 +15% · 恶劣天气减产减轻 25%',
+      goalHint: '研究「观星辨季」提速知识并减轻恶劣天气损耗'
     },
     {
       id: 'drying_smoke', tier: 2, name: '晾晒烟熏',
@@ -354,6 +382,13 @@
       desc: '将谷物日晒风干、肉食架火烟熏，大幅减缓仓内食物腐败。',
       effectTag: '食物腐败 -35% · 通风护粮时长 +50%',
       goalHint: '研究「晾晒烟熏」减少余粮腐败'
+    },
+    {
+      id: 'seasonal_cellar', tier: 2, name: '地窖越冬',
+      prereqs: ['drying_smoke'], cost: { food: 185, lumber: 130, stone: 120, knowledge: 78 },
+      desc: '挖设恒温深窖并在秋末集中储藏干果肉干，从容度过漫长霜雪寒冬。',
+      effectTag: '冬季农产减幅减半 · 粮仓容积额外 +15%',
+      goalHint: '研究「地窖越冬」稳度霜雪寒冬'
     },
     {
       id: 'workshop_tech', tier: 2, name: '部落工坊',
@@ -370,11 +405,11 @@
       goalHint: '研究「磨制石器」全面提速伐木与采石'
     },
 
-    // ----- 第三幕 · 新石器繁盛（11 项，~15–26 分钟） -----
+    // ----- 第三幕 · 新石器繁盛（14 项） -----
     {
       id: 'watchtower_tech', tier: 3, name: '哨戒守卫',
       prereqs: ['bow_spear', 'workshop_tech'], cost: { lumber: 195, stone: 185, knowledge: 125, tools: 4, rope: 4 },
-      desc: '在河岸与林缘立起木栅瞭望台，轮班守夜并派出探路小队。',
+      desc: '在河岸与林缘立起木栅瞭望台，轮班守望并派出探路小队。',
       effectTag: '解锁木栅哨塔、守卫岗位与探路队',
       goalHint: '研究「哨戒守卫」建立防线与探路队'
     },
@@ -398,6 +433,13 @@
       desc: '用纺锤与简易木架将纤维与兽毛织成厚实布帛，御寒又耐用。',
       effectTag: '解锁织布坊 · 绳网转化 +10% · 寒季保暖士气 +5%',
       goalHint: '研究「原始织布」建造织布坊扩充工匠'
+    },
+    {
+      id: 'tanning_craft', tier: 3, name: '硝皮鞣制',
+      prereqs: ['animal_taming', 'weaving'], cost: { food: 240, furs: 92, knowledge: 205, rope: 7 },
+      desc: '以草木单宁与油脂反复鞣制兽皮，成皮柔韧耐磨，防寒护体两全。',
+      effectTag: '毛皮产出 +22% · 守卫防卫战力 +15%',
+      goalHint: '研究「硝皮鞣制」增产毛皮并加固防卫'
     },
     {
       id: 'longhouse_tech', tier: 3, name: '木石长屋',
@@ -436,11 +478,25 @@
       goalHint: '研究「岩画与星历」大幅提升知识上限与效率'
     },
     {
+      id: 'trade_tallies', tier: 3, name: '契木记账',
+      prereqs: ['barter_post', 'calendar_art'], cost: { lumber: 310, stone: 280, knowledge: 345, rope: 8, brick: 6 },
+      desc: '在刻符筹木与泥板上记录氏族交易与存粮往来，易物更公允且统筹井然。',
+      effectTag: '易物兑换率 +10%（防套利封顶） · 建造队列上限 +1',
+      goalHint: '研究「契木记账」优化易物并扩充队列'
+    },
+    {
       id: 'totem_rite', tier: 3, name: '图腾祭典',
       prereqs: ['oral_tradition', 'watchtower_tech'], cost: { food: 410, furs: 135, knowledge: 370, brick: 9, rope: 8 },
-      desc: '竖立氏族图腾、举办丰收祭典，凝聚全族人心大幅鼓舞干劲。',
-      effectTag: '解锁图腾广场与主动「丰收祭典」鼓舞',
-      goalHint: '研究「图腾祭典」修建图腾广场提振士气'
+      desc: '竖立氏族图腾、举办丰收祭典并定立部落精神风尚，凝聚全族人心。',
+      effectTag: '解锁图腾广场、丰收祭典与第二部落理念分岔',
+      goalHint: '研究「图腾祭典」修建图腾广场并定立部落精神'
+    },
+    {
+      id: 'drum_signals', tier: 3, name: '号角传讯',
+      prereqs: ['watchtower_tech', 'totem_rite'], cost: { lumber: 290, furs: 110, knowledge: 355, rope: 9 },
+      desc: '以兽角与皮鼓在各哨塔间传递讯号，探路队协同提速且预警大增。',
+      effectTag: '探路速度 +25% · 探路收获 +18% · 袭扰预警 +30%',
+      goalHint: '研究「号角传讯」强化探路与哨戒预警'
     },
     {
       id: 'heavy_plow', tier: 3, name: '石犁深耕',
@@ -450,7 +506,7 @@
       goalHint: '研究「石犁深耕」确保大部落口粮充沛'
     },
 
-    // ----- 第四幕 · 红铜与巨石奇观（10 项，~26–40 分钟） -----
+    // ----- 第四幕 · 红铜与巨石奇观（12 项） -----
     {
       id: 'prospecting', tier: 4, name: '原始探矿',
       prereqs: ['pottery', 'calendar_art'], cost: { stone: 460, knowledge: 450, tools: 11, rope: 9, brick: 9 },
@@ -481,11 +537,25 @@
       goalHint: '研究「烧炭蓄热」为高温冶炼准备燃料'
     },
     {
+      id: 'ore_washing', tier: 4, name: '淘洗富矿',
+      prereqs: ['deep_quarry', 'charcoal_fuel'], cost: { stone: 580, copper: 155, knowledge: 740, tools: 15, brick: 14 },
+      desc: '借溪流斜槽淘洗碎矿分离杂石，让每批入炉铜矿纯度与产量大增。',
+      effectTag: '铜矿总产出 +20% · 铜矿上限 +18%',
+      goalHint: '研究「淘洗富矿」提纯增产铜矿'
+    },
+    {
       id: 'megalith_plan', tier: 4, name: '巨石奇观筹建',
       prereqs: ['totem_rite', 'calendar_art', 'reinforced_storage'], cost: { stone: 620, lumber: 520, knowledge: 660, brick: 16, rope: 14 },
       desc: '动员全族丈量星轨、勘定中轴，启动跨越数代人的四阶「巨石星阵」大工程！',
       effectTag: '开启四阶奇观「巨石星阵」分段施工',
       goalHint: '研究「巨石奇观筹建」启动四阶奇观大工程'
+    },
+    {
+      id: 'roller_sledges', tier: 4, name: '滚木滑道',
+      prereqs: ['megalith_plan', 'timber_bracing'], cost: { lumber: 540, stone: 580, copper: 115, knowledge: 690, rope: 14, tools: 13 },
+      desc: '铺设圆木滚道与重绳滑橇搬运数十吨巨石，大幅加速奇观施工与建材运载。',
+      effectTag: '奇观各阶造价额外 -8% · 木/石产出 +12%',
+      goalHint: '研究「滚木滑道」降低奇观耗材并提速木石'
     },
     {
       id: 'bellows_draft', tier: 4, name: '皮囊鼓风',
@@ -599,17 +669,460 @@
   ];
 
   // =========================================================================
-  // 6. 四季、天气与昼夜规则
+  // 5D. 部落理念分岔（2 组互斥传统，每组二选一，永久生效，全水栖双套文案）
+  // =========================================================================
+  const DOCTRINES = [
+    {
+      id: 'subsistence_tradition',
+      tier: 2,
+      unlockTech: 'oral_tradition',
+      title: '部落传统 · 生存之道',
+      oceanTitle: '部落传统 · 深海生计',
+      subtitle: '确立氏族的立族根基（二选一，本时代永久生效）',
+      oceanSubtitle: '确立海底部落的立族根基（二选一，本时代永久生效）',
+      choices: [
+        {
+          id: 'nomad_hunt',
+          name: '游猎尚武传统',
+          oceanName: '海沟围猎传统',
+          shortTag: '渔猎 +22% · 战力 +20% · 探路 +20%',
+          oceanShortTag: '捕捞 +22% · 守礁 +20% · 探路 +20%',
+          desc: '尊崇弓矛勇武与远野巡猎，族人矫健善战，猎获与毛皮丰盈，探路如风。',
+          oceanDesc: '尊崇骨矛围猎与海沟巡弋，族人矫健善战，海产与韧皮丰盈，探路如流。',
+          effect: '渔猎 +22% · 毛皮 +15% · 守卫战力 +20% · 探路速度 +20%（代价：农产 -8%）',
+          oceanEffect: '深海捕捞 +22% · 海兽韧皮 +15% · 守礁战力 +20% · 探路速度 +20%（代价：藻贝产率 -8%）'
+        },
+        {
+          id: 'agrarian_settle',
+          name: '农耕定居传统',
+          oceanName: '礁坪耕藻传统',
+          shortTag: '农产 +20% · 人口 +18% · 仓容 +12%',
+          oceanShortTag: '藻田 +20% · 人口 +18% · 洞容 +12%',
+          desc: '深耕沃土、修仓囤粮、安居定邑，全族繁衍兴旺且仓库殷实。',
+          oceanDesc: '深耕潮汐礁坪、扩凿储鲜窖、安礁重居，全族繁衍兴旺且洞储殷实。',
+          effect: '农田/菌床 +20% · 人口增长 +18% · 全基础上限 +12%（代价：守卫战力 -8%）',
+          oceanEffect: '藻贝田 +20% · 人口增长 +18% · 全基础上限 +12%（代价：守礁战力 -8%）'
+        }
+      ]
+    },
+    {
+      id: 'monument_ethos',
+      tier: 3,
+      unlockTech: 'totem_rite',
+      title: '部落精神 · 礼工之辩',
+      oceanTitle: '部落精神 · 圣碑与礁工',
+      subtitle: '指引新石器与奇观时代的发展重心（二选一，本时代永久生效）',
+      oceanSubtitle: '指引珊瑚大邑与巨碑时代的发展重心（二选一，本时代永久生效）',
+      choices: [
+        {
+          id: 'megalith_ritual',
+          name: '巨石祭礼崇拜',
+          oceanName: '潮汐圣碑崇拜',
+          shortTag: '知识 +18% · 士气 +5% · 奇观 -10%',
+          oceanShortTag: '记事 +18% · 士气 +5% · 巨碑 -10%',
+          desc: '崇尚星历祭典与宏伟巨石圣坛，凝聚全族敬畏之心，学者辈出、奇观易成。',
+          oceanDesc: '崇尚月潮圣律与宏伟玄武巨碑，凝聚全族敬畏之心，观潮长老辈出、巨碑易成。',
+          effect: '知识 +18% · 士气 +5% · 士气上限 +4% · 奇观造价 -10%（代价：工匠速度 -8%）',
+          oceanEffect: '潮汐记事 +18% · 士气 +5% · 士气上限 +4% · 巨碑造价 -10%（代价：工匠速度 -8%）'
+        },
+        {
+          id: 'artisan_craft',
+          name: '百工实用巧艺',
+          oceanName: '礁坊百工巧艺',
+          shortTag: '工匠 +22% · 造价 -5% · 铜矿 +15%',
+          oceanShortTag: '工匠 +22% · 造价 -5% · 铜矿 +15%',
+          desc: '崇尚精工实作与器物革新，工坊日夜精研，建材省耗且采铜冶炼迅猛。',
+          oceanDesc: '崇尚玄武精工与热泉器物革新，礁坊日夜精研，营建省料且热泉采铜迅猛。',
+          effect: '工匠速度 +22% · 成品转化 +6% · 建筑造价 -5% · 铜矿 +15%（代价：祭典士气 -4%）',
+          oceanEffect: '工匠速度 +22% · 成品转化 +6% · 营建造价 -5% · 热泉铜矿 +15%（代价：庆典士气 -4%）'
+        }
+      ]
+    }
+  ];
+
+  // =========================================================================
+  // 5E. 石器时代 12 项交互抉择事件（全陆/海双套文案，零水下违禁词）
+  // =========================================================================
+  const DILEMMA_EVENTS = [
+    {
+      id: 'wandering_kin', minPop: 2,
+      title: '迁徙散族来投', oceanTitle: '漂流散族来投',
+      tag: '部落抉择', oceanTag: '海礁抉择',
+      desc: '一支在荒野迷途的小股同族疲惫地来到营地边缘，恳求分些口粮与落脚之地。',
+      oceanDesc: '一支在暗流中离散的小股同族疲惫地游到礁坪边缘，恳求分些藻贝与避流礁穴。',
+      choices: [
+        {
+          id: 'welcome', label: '慷慨接纳同族', oceanLabel: '敞开礁穴接纳',
+          cost: { food: 28 },
+          desc: '若有空闲居所立刻迎来 +1 新族人；满员则获 士气 +8%(60s) 与知识灵感。',
+          oceanDesc: '若有空闲礁穴立刻迎来 +1 新族人；满员则获 士气 +8%(60s) 与潮汐记事。',
+          effect: { addPopOrBuff: true, moraleBonus: 8, duration: 60, fallbackRes: { knowledge: 14, food: 10 }, buffName: '同族齐心', oceanBuffName: '同礁齐心' }
+        },
+        {
+          id: 'exchange', label: '赠粮换取技艺', oceanLabel: '赠贝换取秘法',
+          cost: { food: 18 },
+          desc: '赠予路粮换取外域经验：获 知识 +20（未解锁则获建材 +26）。',
+          oceanDesc: '赠予藻贝换取远礁经验：获 潮汐记事 +20（未解锁则获礁材 +26）。',
+          effect: { res: { knowledge: 20 }, fallbackRes: { lumber: 16, stone: 14 } }
+        },
+        {
+          id: 'decline', label: '婉拒并紧守营地', oceanLabel: '婉拒并紧守礁坪',
+          desc: '省下口粮、凝聚守备：全产出 +5%（持续 45 秒）。',
+          oceanDesc: '省下藻贝、凝聚礁防：全产出 +5%（持续 45 秒）。',
+          effect: { buff: { prodMult: 1.05, duration: 45, label: '紧守自强', oceanLabel: '紧守礁坪' } }
+        }
+      ]
+    },
+    {
+      id: 'amber_vein', minPop: 2,
+      title: '异彩矿岩现世', oceanTitle: '荧光矿脉现世',
+      tag: '矿藏奇遇', oceanTag: '深海奇遇',
+      desc: '采石族人在岩缝深处发现了一块温润透亮的天然矿晶，部落众人议论纷纷。',
+      oceanDesc: '采礁族人在玄武岩缝发现了一簇幽蓝发光的深海矿晶，礁群众人议论纷纷。',
+      choices: [
+        {
+          id: 'study', label: '献予长老研习', oceanLabel: '献予长老观测',
+          desc: '获得 知识 +26，知识产出 +20%（持续 60 秒）。',
+          oceanDesc: '获得 潮汐记事 +26，记事产出 +20%（持续 60 秒）。',
+          effect: { res: { knowledge: 26 }, fallbackRes: { food: 24, lumber: 20 }, buff: { knowledgeMult: 1.20, duration: 60, label: '矿晶启智', oceanLabel: '荧晶启智' } }
+        },
+        {
+          id: 'knap', label: '敲作精良利器', oceanLabel: '磨作锋利礁刃',
+          desc: '获得 石料 +45；若已解锁工坊额外 +3 成品工具。',
+          oceanDesc: '获得 玄武礁石 +45；若已解锁礁坊额外 +3 骨礁工具。',
+          effect: { res: { stone: 45 }, fallbackRes: { lumber: 35 }, craft: { tools: 3 } }
+        },
+        {
+          id: 'revere', label: '陈列聚落振奋人心', oceanLabel: '悬于礁心振奋人心',
+          desc: '全族欢呼雀跃：士气 +10%（持续 75 秒）。',
+          oceanDesc: '幽蓝微光照亮礁群：士气 +10%（持续 75 秒）。',
+          effect: { buff: { moraleBonus: 10, duration: 75, label: '奇石吉兆', oceanLabel: '荧脉吉兆' } }
+        }
+      ]
+    },
+    {
+      id: 'migrating_herd', minPop: 3,
+      title: '迁徙兽群过境', oceanTitle: '洄游鱼潮过境',
+      tag: '野外良机', oceanTag: '洋流良机',
+      desc: '大批迁徙鹿群正沿着河谷缓缓经过，这是难得的大猎良机，但也需全族奔忙。',
+      oceanDesc: '浩荡的远洋洄游鱼群正沿洋流涌过礁湾，这是难得的丰捞良机，但也暗藏暗流辛劳。',
+      choices: [
+        {
+          id: 'all_out', label: '全力合围捕猎', oceanLabel: '全力张网围捞',
+          desc: '大获丰收：食物 +68、毛皮 +24；但奔波劳累 士气 -4%（45秒）。',
+          oceanDesc: '大获丰收：海藻贝肉 +68、海兽韧皮 +24；但逆流辛劳 士气 -4%（45秒）。',
+          effect: { res: { food: 68, furs: 24 }, buff: { moraleBonus: -4, duration: 45, label: '围猎疲惫', oceanLabel: '逆流疲惫' } }
+        },
+        {
+          id: 'steady', label: '稳健截留边缘', oceanLabel: '稳健守流捕捞',
+          desc: '稳妥收获：食物 +38、毛皮 +12，毫无损耗。',
+          oceanDesc: '稳妥收获：海藻贝肉 +38、海兽韧皮 +12，毫无损耗。',
+          effect: { res: { food: 38, furs: 12 } }
+        },
+        {
+          id: 'track', label: '记下迁徙规律', oceanLabel: '记录洄游潮律',
+          desc: '获得 知识 +22，渔猎产出 +20%（持续 75 秒）。',
+          oceanDesc: '获得 潮汐记事 +22，深海捕捞 +20%（持续 75 秒）。',
+          effect: { res: { knowledge: 22 }, fallbackRes: { food: 28 }, buff: { huntMult: 1.20, duration: 75, label: '熟知兽道', oceanLabel: '熟知鱼汛' } }
+        }
+      ]
+    },
+    {
+      id: 'storm_omen', minPop: 3,
+      title: '天际彩晕异象', oceanTitle: '深海奇潮涡流',
+      tag: '季候征兆', oceanTag: '潮汐征兆',
+      desc: '天际浮现罕见彩晕，老人们说这是季风骤变的前兆，族人心神微动。',
+      oceanDesc: '海底涌起罕见的发光涡流，观潮老者说这是洋流转向的前兆，族人心神微动。',
+      choices: [
+        {
+          id: 'reinforce', label: '趁机加固储仓', oceanLabel: '趁机加固储洞',
+          cost: { lumber: 34, stone: 24 },
+          desc: '抢收固仓：食物 +42，全局产出 +8%（持续 75 秒）。',
+          oceanDesc: '抢收固洞：海藻贝肉 +42，全局产出 +8%（持续 75 秒）。',
+          effect: { res: { food: 42 }, buff: { prodMult: 1.08, duration: 75, label: '未雨绸缪', oceanLabel: '稳固礁防' } }
+        },
+        {
+          id: 'feast', label: '举行欢聚祈安', oceanLabel: '举行暖流欢聚',
+          cost: { food: 30 },
+          desc: '安定族心：士气 +12%（持续 80 秒）。',
+          oceanDesc: '安定礁心：士气 +12%（持续 80 秒）。',
+          effect: { buff: { moraleBonus: 12, duration: 80, label: '安和欢聚', oceanLabel: '暖潮欢聚' } }
+        },
+        {
+          id: 'record', label: '冷静观象记事', oceanLabel: '冷静观流刻石',
+          desc: '记入部落历法：知识 +26。',
+          oceanDesc: '刻入潮汐石标：潮汐记事 +26。',
+          effect: { res: { knowledge: 26 }, fallbackRes: { stone: 28 } }
+        }
+      ]
+    },
+    {
+      id: 'master_knapper', minPop: 4,
+      title: '巧手工匠顿悟', oceanTitle: '巧手礁匠顿悟',
+      tag: '匠艺突破', oceanTag: '礁艺突破',
+      desc: '一位年轻族人摸索出更利落的石片剥离手法，能显著提速器作，但需耗一批原料试制。',
+      oceanDesc: '一位年轻族人摸索出更利落的黑曜贝刃打磨手法，能显著提速器具加工，但需耗一批原料试制。',
+      choices: [
+        {
+          id: 'sponsor', label: '拨料全力试制', oceanLabel: '拨礁材全力试制',
+          cost: { lumber: 30, stone: 30 },
+          desc: '工匠速度 +30%（90秒），若已解锁工坊立刻获 +4 工具。',
+          oceanDesc: '工匠速度 +30%（90秒），若已解锁礁坊立刻获 +4 骨礁工具。',
+          effect: { craft: { tools: 4 }, buff: { craftSpeedMult: 1.30, duration: 90, label: '匠心疾作', oceanLabel: '礁坊疾作' } }
+        },
+        {
+          id: 'teach', label: '广授手法于众', oceanLabel: '广授巧法于众',
+          desc: '知识 +20，全局产出 +6%（持续 60 秒）。',
+          oceanDesc: '潮汐记事 +20，全局产出 +6%（持续 60 秒）。',
+          effect: { res: { knowledge: 20 }, fallbackRes: { food: 26 }, buff: { prodMult: 1.06, duration: 60, label: '技艺共享', oceanLabel: '巧艺共享' } }
+        },
+        {
+          id: 'save', label: '留存原料稳步推进', oceanLabel: '留存礁材稳步推进',
+          desc: '整顿堆料场：木材 +32、石料 +32。',
+          oceanDesc: '整顿储洞堆场：海藻韧木 +32、玄武礁石 +32。',
+          effect: { res: { lumber: 32, stone: 32 } }
+        }
+      ]
+    },
+    {
+      id: 'blight_scare', minPop: 4,
+      title: '储粮受潮隐患', oceanTitle: '储窖暖流渗入',
+      tag: '储藏考验', oceanTag: '保鲜考验',
+      desc: '连日湿气渗入储粮堆，若不及时翻晒抢救，恐损及近期的存粮。',
+      oceanDesc: '一股异常暖流渗入储鲜窖，若不及时疏导冷流，恐损及近期的贝肉存货。',
+      choices: [
+        {
+          id: 'rescue', label: '动员族人抢救翻整', oceanLabel: '动员族人疏导冷流',
+          cost: { lumber: 24 },
+          desc: '保住仓粮并抢收 食物 +30，士气 +5%（持续 55 秒）。',
+          oceanDesc: '保住鲜窖并抢收 海藻贝肉 +30，士气 +5%（持续 55 秒）。',
+          effect: { res: { food: 30 }, buff: { moraleBonus: 5, duration: 55, label: '护仓有功', oceanLabel: '护窖有功' } }
+        },
+        {
+          id: 'share_meal', label: '趁鲜分食庆餐', oceanLabel: '趁鲜分食庆宴',
+          cost: { food: 22 },
+          desc: '化险为喜：士气 +11%（持续 75 秒）。',
+          oceanDesc: '化险为喜：士气 +11%（持续 75 秒）。',
+          effect: { buff: { moraleBonus: 11, duration: 75, label: '丰膳振心', oceanLabel: '鲜宴振心' } }
+        },
+        {
+          id: 'select_seed', label: '挑拣耐储良种', oceanLabel: '挑拣耐温良种',
+          desc: '挑去受损部分换来良种：食物产出 +18%（持续 85 秒）。',
+          oceanDesc: '挑去受损部分换来良种：藻贝产出 +18%（持续 85 秒）。',
+          effect: { buff: { foodMult: 1.18, duration: 85, label: '良种优育', oceanLabel: '良藻优育' } }
+        }
+      ]
+    },
+    {
+      id: 'neighbor_traders', minPop: 5,
+      title: '远方行商偶遇', oceanTitle: '远礁行旅偶遇',
+      tag: '部族往来', oceanTag: '礁群往来',
+      desc: '一支背负异地石料与毛皮的友好氏族途经外围，愿以物资互通有无。',
+      oceanDesc: '一支驮载异域礁石与韧皮的友好远礁旅队途经外围，愿以海产矿石互通有无。',
+      choices: [
+        {
+          id: 'swap_stone', label: '以食换取石料与毛皮', oceanLabel: '以贝肉换礁石与韧皮',
+          cost: { food: 55 },
+          desc: '即时换得：石料 +58、毛皮 +26。',
+          oceanDesc: '即时换得：玄武礁石 +58、海兽韧皮 +26。',
+          effect: { res: { stone: 58, furs: 26 }, fallbackRes: { lumber: 45 } }
+        },
+        {
+          id: 'swap_lore', label: '以建材换取知识与矿样', oceanLabel: '以藻木换记事与矿样',
+          cost: { lumber: 55 },
+          desc: '即时换得：知识 +34；若已解锁铜矿再获 +28 铜矿。',
+          oceanDesc: '即时换得：潮汐记事 +34；若已解锁热泉铜矿再获 +28 热泉铜矿。',
+          effect: { res: { knowledge: 34, copper: 28 }, fallbackRes: { stone: 48 } }
+        },
+        {
+          id: 'befriend', label: '热情款待结为友邻', oceanLabel: '以暖流礼遇结为友礁',
+          cost: { food: 30 },
+          desc: '士气 +8% 且全局产出 +6%（持续 75 秒）。',
+          oceanDesc: '士气 +8% 且全局产出 +6%（持续 75 秒）。',
+          effect: { buff: { moraleBonus: 8, prodMult: 1.06, duration: 75, label: '友邻互助', oceanLabel: '友礁互助' } }
+        }
+      ]
+    },
+    {
+      id: 'ancient_fossil', minPop: 4,
+      title: '远古巨兽遗骸', oceanTitle: '深沟巨兽化石',
+      tag: '考古发现', oceanTag: '深海遗迹',
+      desc: '溪谷塌方露出一具史前巨兽的完整骨骸，坚硬如石且蕴含久远生命脉络。',
+      oceanDesc: '海沟岩滑露出一具史前巨兽的完整骨骸，坚硬胜礁且蕴含久远海洋记忆。',
+      choices: [
+        {
+          id: 'research', label: '研读骨骼脉络', oceanLabel: '研读巨骸纹理',
+          desc: '获得 知识 +36（未解锁则获石料 +42）。',
+          oceanDesc: '获得 潮汐记事 +36（未解锁则获玄武礁石 +42）。',
+          effect: { res: { knowledge: 36 }, fallbackRes: { stone: 42, food: 22 } }
+        },
+        {
+          id: 'harvest_bone', label: '拆取坚骨制具', oceanLabel: '拆取巨骨制器',
+          desc: '获得 石料 +52、毛皮 +18，若解锁工坊再获 +3 工具。',
+          oceanDesc: '获得 玄武礁石 +52、海兽韧皮 +18，若解锁礁坊再获 +3 骨礁工具。',
+          effect: { res: { stone: 52, furs: 18 }, craft: { tools: 3 } }
+        },
+        {
+          id: 'monument', label: '立骨提振全族胆气', oceanLabel: '竖骸提振礁群胆气',
+          desc: '士气 +9% 且渔猎产出 +18%（持续 80 秒）。',
+          oceanDesc: '士气 +9% 且深海捕捞 +18%（持续 80 秒）。',
+          effect: { buff: { moraleBonus: 9, huntMult: 1.18, duration: 80, label: '巨兽之勇', oceanLabel: '巨骸之勇' } }
+        }
+      ]
+    },
+    {
+      id: 'harvest_bumper', minPop: 3,
+      title: '水土丰沛吉年', oceanTitle: '丰沛暖流奇汛',
+      tag: '丰收喜讯', oceanTag: '丰汛喜讯',
+      desc: '今年溪谷风调雨顺，野果与食源长势格外喜人，部落面临如何善用丰收的抉择。',
+      oceanDesc: '本季礁坪浮游极盛，巨藻与双壳贝长势格外喜人，部落面临如何善用丰汛的抉择。',
+      choices: [
+        {
+          id: 'stockpile', label: '尽数归仓备寒', oceanLabel: '尽数入窖备寒',
+          desc: '立刻充实储备：食物 +80。',
+          oceanDesc: '立刻充实冷窖：海藻贝肉 +80。',
+          effect: { res: { food: 80 } }
+        },
+        {
+          id: 'banquet', label: '摆宴犒劳百工', oceanLabel: '设宴犒劳礁众',
+          desc: '食物 +26，士气 +10%（持续 80 秒）。',
+          oceanDesc: '海藻贝肉 +26，士气 +10%（持续 80 秒）。',
+          effect: { res: { food: 26 }, buff: { moraleBonus: 10, duration: 80, label: '丰收欢宴', oceanLabel: '丰汛欢宴' } }
+        },
+        {
+          id: 'breed', label: '选育良种传世', oceanLabel: '选育良藻传世',
+          desc: '知识 +18，食物产出 +22%（持续 90 秒）。',
+          oceanDesc: '潮汐记事 +18，藻贝产出 +22%（持续 90 秒）。',
+          effect: { res: { knowledge: 18 }, buff: { foodMult: 1.22, duration: 90, label: '丰产良种', oceanLabel: '丰产良藻' } }
+        }
+      ]
+    },
+    {
+      id: 'rival_scouts', minPop: 5,
+      title: '陌路探子现踪', oceanTitle: '陌路游骑现踪',
+      tag: '边境讯息', oceanTag: '外海讯息',
+      desc: '外围发现了陌生氏族留下的路标与行迹，不知来意是友是敌。',
+      oceanDesc: '外围海沟发现了陌生氏族留下的珊瑚路标与游痕，不知来意是友是敌。',
+      choices: [
+        {
+          id: 'gift', label: '主动馈赠示好', oceanLabel: '主动赠贝示好',
+          cost: { food: 40 },
+          desc: '化干戈为交流：换回 知识 +30、木材 +42。',
+          oceanDesc: '化戒备为交流：换回 潮汐记事 +30、海藻韧木 +42。',
+          effect: { res: { knowledge: 30, lumber: 42 } }
+        },
+        {
+          id: 'alert', label: '严阵设防戒备', oceanLabel: '严阵布礁戒备',
+          cost: { lumber: 34 },
+          desc: '士气 +7%（90秒），巡防顺带获 毛皮 +24。',
+          oceanDesc: '士气 +7%（90秒），巡礁顺带获 海兽韧皮 +24。',
+          effect: { res: { furs: 24 }, fallbackRes: { food: 30 }, buff: { moraleBonus: 7, duration: 90, label: '严防戒备', oceanLabel: '严礁戒备' } }
+        },
+        {
+          id: 'shadow', label: '暗中追踪踏勘', oceanLabel: '暗中尾随踏勘',
+          desc: '顺藤摸瓜找到富矿点：石料 +46、知识 +16。',
+          oceanDesc: '顺流摸索找到富礁点：玄武礁石 +46、潮汐记事 +16。',
+          effect: { res: { stone: 46, knowledge: 16 } }
+        }
+      ]
+    },
+    {
+      id: 'elder_debate', minPop: 6,
+      title: '长老革新之争', oceanTitle: '观潮长老革新之争',
+      tag: '部族议事', oceanTag: '礁台议事',
+      desc: '两位德高望重的长老就“严守古法稳产”还是“放手试制新器”争执不下，请你拍板。',
+      oceanDesc: '两位德高望重的观潮长老就“严守古潮稳产”还是“放手试制新器”争执不下，请你拍板。',
+      choices: [
+        {
+          id: 'innovate', label: '支持匠作革新', oceanLabel: '支持礁艺革新',
+          cost: { food: 35 },
+          desc: '知识 +42，自动工匠速度 +28%（持续 90 秒）。',
+          oceanDesc: '潮汐记事 +42，自动工匠速度 +28%（持续 90 秒）。',
+          effect: { res: { knowledge: 42 }, buff: { craftSpeedMult: 1.28, duration: 90, label: '匠艺革新', oceanLabel: '礁艺革新' } }
+        },
+        {
+          id: 'tradition', label: '支持稳固食本', oceanLabel: '支持稳固藻本',
+          desc: '食物产出 +20%、士气 +5%（持续 90 秒）。',
+          oceanDesc: '藻贝产出 +20%、士气 +5%（持续 90 秒）。',
+          effect: { buff: { foodMult: 1.20, moraleBonus: 5, duration: 90, label: '厚本安族', oceanLabel: '厚藻安礁' } }
+        },
+        {
+          id: 'balance', label: '折中兼收并蓄', oceanLabel: '折中兼采众长',
+          desc: '部落和谐并进：全局产出 +7%（持续 75 秒）。',
+          oceanDesc: '礁群和谐并进：全局产出 +7%（持续 75 秒）。',
+          effect: { buff: { prodMult: 1.07, duration: 75, label: '兼收并蓄', oceanLabel: '海纳百川' } }
+        }
+      ]
+    },
+    {
+      id: 'copper_meteor', minPop: 6,
+      title: '天降赤矿奇石', oceanTitle: '裂隙涌出赤铜块',
+      tag: '金属曙光', oceanTag: '热泉奇矿',
+      desc: '一块泛着暗红金属光泽的奇异矿石滚落山麓，锤击竟能延展变形！',
+      oceanDesc: '海底热泉一次强喷涌出数块泛着赤红光泽的天然纯铜团块，敲击竟能延展变形！',
+      choices: [
+        {
+          id: 'smelt_study', label: '敲研赤矿奥秘', oceanLabel: '测研赤铜奥秘',
+          desc: '若已解锁铜矿获 铜矿 +48 与知识 +32；否则获石料 +70、知识 +32。',
+          oceanDesc: '若已解锁热泉铜矿获 铜矿 +48 与记事 +32；否则获玄武礁石 +70、记事 +32。',
+          effect: { res: { copper: 48, knowledge: 32 }, fallbackRes: { stone: 70, knowledge: 32 } }
+        },
+        {
+          id: 'forge_gear', label: '精制成批器坯', oceanLabel: '锻压成批器坯',
+          desc: '若已解锁砖/工具获 砖坯 +5、工具 +4；否则获木材 +50、石料 +55。',
+          oceanDesc: '若已解锁岩砖/工具获 火山岩砖 +5、骨礁工具 +4；否则获海藻韧木 +50、玄武礁石 +55。',
+          effect: { craft: { brick: 5, tools: 4 }, fallbackRes: { lumber: 50, stone: 55 } }
+        },
+        {
+          id: 'display', label: '展示全族鼓舞志气', oceanLabel: '巡展全礁鼓舞志气',
+          desc: '士气 +12% 且全局产出 +8%（持续 80 秒）。',
+          oceanDesc: '士气 +12% 且全局产出 +8%（持续 80 秒）。',
+          effect: { buff: { moraleBonus: 12, prodMult: 1.08, duration: 80, label: '赤铜奇兆', oceanLabel: '热泉铜兆' } }
+        }
+      ]
+    }
+  ];
+
+  // =========================================================================
+  // 6. 连续四季轮回与天气规则（废除生硬昼夜切黑，平滑流转春夏秋冬）
   // =========================================================================
   const DAYS_PER_SEASON = 20;
-  const SECONDS_PER_DAY = 3.0;
-  const DAY_CYCLE_SECONDS = 60.0; // 0..0.62 白昼, 0.62..1.0 夜晚
+  const SEASON_DURATION_SECONDS = 80.0; // 每季约 80 秒（1x），seasonProgress 0.0 -> 4.0 平滑循环
+  const SECONDS_PER_DAY = SEASON_DURATION_SECONDS / DAYS_PER_SEASON; // 4.0s / 天
 
   const SEASONS = [
-    { id: 'spring', name: '春季', icon: '🌱', foodMult: 1.12, winterCold: false, summerHeat: false, desc: '万物复苏，食物产出 +12%', oceanDesc: '暖流回升，藻贝产出 +12%' },
-    { id: 'summer', name: '夏季', icon: '☀',  foodMult: 1.08, winterCold: false, summerHeat: true,  desc: '日照充沛，作物生长快，偶发酷旱', oceanDesc: '上层透光充沛，藻贝生长快，偶发贫营养期' },
-    { id: 'autumn', name: '秋季', icon: '🍂', foodMult: 1.20, winterCold: false, summerHeat: false, desc: '丰收时节，食物收获 +20%', oceanDesc: '丰沛洋流季，海产收获 +20%' },
-    { id: 'winter', name: '冬季', icon: '❄',  foodMult: 0.72, winterCold: true,  summerHeat: false, desc: '寒风凛冽，农产 -28%，怕冷物种更受影响', oceanDesc: '深海寒流涌动，藻贝 -28%，怕冷物种更受影响' }
+    {
+      id: 'spring', name: '春季', icon: '🌸', oceanIcon: '🌊',
+      chip: '🌸 春季 · 新芽暖风',
+      oceanChip: '🌊 春季 · 浮游暖潮',
+      foodMult: 1.12, winterCold: false, summerHeat: false,
+      desc: '新芽暖风，万物复苏，食物产出 +12%',
+      oceanDesc: '浮游暖潮，藻贝产出 +12%'
+    },
+    {
+      id: 'summer', name: '夏季', icon: '☀', oceanIcon: '☀',
+      chip: '☀ 夏季 · 盛日丰茂',
+      oceanChip: '☀ 夏季 · 透亮碧流',
+      foodMult: 1.08, winterCold: false, summerHeat: true,
+      desc: '盛日丰茂，日照充沛，作物生长快，偶发酷旱',
+      oceanDesc: '透亮碧流，上层透光充沛，偶发贫营养期'
+    },
+    {
+      id: 'autumn', name: '秋季', icon: '🍁', oceanIcon: '🪸',
+      chip: '🍁 秋季 · 金叶麦浪',
+      oceanChip: '🪸 秋季 · 琥珀丰汛',
+      foodMult: 1.20, winterCold: false, summerHeat: false,
+      desc: '金叶麦浪，丰收时节，食物收获 +20%',
+      oceanDesc: '琥珀丰汛，富营养海产收获 +20%'
+    },
+    {
+      id: 'winter', name: '冬季', icon: '❄', oceanIcon: '❄',
+      chip: '❄ 冬季 · 霜雪清辉',
+      oceanChip: '❄ 冬季 · 寒流清澈',
+      foodMult: 0.72, winterCold: true, summerHeat: false,
+      desc: '霜雪清辉，寒风凛冽，农产 -28%，怕冷物种更受影响',
+      oceanDesc: '寒流清澈，深海寒流涌动，藻贝 -28%，怕冷物种更受影响'
+    }
   ];
 
   const WEATHERS = {
@@ -647,14 +1160,14 @@
 
   const RAID_TEMPLATES = {
     land: [
-      { id: 'boar',    name: '饥饿野猪群', power: 16, zone: 'farm',   loot: { food: 42, furs: 16 }, sprite: 'enc_hyena' },
-      { id: 'wolves',  name: '荒野掠食兽群', power: 26, zone: 'river',  loot: { food: 65, furs: 26 }, sprite: 'enc_raptor' },
-      { id: 'raiders', name: '流浪抢掠猎团', power: 38, zone: 'hearth', loot: { food: 80, stone: 45, furs: 30, tools: 2 }, sprite: 'enc_hyena' }
+      { id: 'boar',    name: '饥饿野猪群', power: 16, zone: 'farm',   loot: { food: 42, furs: 16 }, sprite: 'spr_raider_land' },
+      { id: 'wolves',  name: '荒野掠食兽群', power: 26, zone: 'river',  loot: { food: 65, furs: 26 }, sprite: 'spr_raider_land' },
+      { id: 'raiders', name: '流浪抢掠猎团', power: 38, zone: 'hearth', loot: { food: 80, stone: 45, furs: 30, tools: 2 }, sprite: 'spr_raider_land' }
     ],
     ocean: [
-      { id: 'shark',   name: '巡游古鲨群', power: 16, zone: 'river',  loot: { food: 48, furs: 16 }, sprite: 'enc_shark_early' },
-      { id: 'crab',    name: '巨螯礁蟹群', power: 26, zone: 'farm',   loot: { food: 65, stone: 35 }, sprite: 'enc_eurypterid' },
-      { id: 'squid',   name: '深沟掠食群', power: 38, zone: 'hearth', loot: { food: 85, furs: 32, tools: 2 }, sprite: 'enc_shark_early' }
+      { id: 'shark',   name: '巡游古鲨群', power: 16, zone: 'river',  loot: { food: 48, furs: 16 }, sprite: 'spr_raider_ocean' },
+      { id: 'crab',    name: '巨螯礁蟹群', power: 26, zone: 'farm',   loot: { food: 65, stone: 35 }, sprite: 'spr_raider_ocean' },
+      { id: 'squid',   name: '深沟掠食群', power: 38, zone: 'hearth', loot: { food: 85, furs: 32, tools: 2 }, sprite: 'spr_raider_ocean' }
     ]
   };
 
@@ -801,7 +1314,7 @@
     };
 
     const techOverrides = isAquatic ? {
-      // Act 1 (7)
+      // Act 1 (9)
       club: {
         name: '礁骨长矛',
         desc: '削尖硬骨与玄武岩片，捕猎海鱼海兽更顺手，并能驱赶深海小兽。',
@@ -820,11 +1333,17 @@
         effectTag: '解锁玄武礁石采集 · 开辟火山岩矿崖',
         goalHint: '研究「贝刃与石器」解锁玄武礁石'
       },
+      bone_carving: {
+        name: '贝骨精雕',
+        desc: '用锋利黑曜岩片细雕海兽骨钩、贝针与潮纹刻符，捕捞更精准且鼓舞礁心。',
+        effectTag: '手动追猎捕捞 +25% · 基础士气 +2%',
+        goalHint: '研究「贝骨精雕」强化深海捕捞与士气'
+      },
       fire: {
         name: '引热泉取暖',
-        desc: '围拢海底热泉烟囱加热食物、点亮暗海，提振士气并省下口粮。',
-        effectTag: '士气 +8% · 口粮消耗 -12% · 暗海保暖照明',
-        goalHint: '研究「引热泉取暖」点亮海底热泉'
+        desc: '围拢海底热泉喷口温热海产、抵御深海寒流，提振士气并省下口粮。',
+        effectTag: '士气 +8% · 口粮消耗 -12% · 寒流恒温',
+        goalHint: '研究「引热泉取暖」引通海底热泉'
       },
       shelter: {
         name: '营建礁穴',
@@ -838,13 +1357,19 @@
         effectTag: '贝/藻/礁石上限 +35 · 手动贝/藻 +25%',
         goalHint: '研究「编藻提篮」扩大储量并提速采集'
       },
+      herbalism: {
+        name: '药藻辨识',
+        desc: '辨识疗伤海绵与清毒药藻，守护族人康健、加快繁衍并减轻伤损。',
+        effectTag: '人口增长 +15% · 袭扰损失 -15%',
+        goalHint: '研究「药藻辨识」守护海底部落康健'
+      },
       sundial: {
         name: '潮汐石标',
         desc: '立起测潮石柱记录涨落潮与月相周期，开启潮汐记事与海流历法。',
         effectTag: '解锁「潮汐记事」与海流历法 · 基础 +0.35 记事/秒',
         goalHint: '研究「潮汐石标」开启潮汐记事与四季'
       },
-      // Act 2 (10)
+      // Act 2 (13)
       farming: {
         name: '潮汐藻贝养殖',
         desc: '在礁坪围出潮汐藻贝田，稳定培育巨藻与贝类。',
@@ -881,11 +1406,23 @@
         effectTag: '解锁海兽韧皮、海藻绳网、洋流渔猎站与深海渔手',
         goalHint: '研究「海藻索网」解锁海兽韧皮与深海捕捞'
       },
+      wood_joinery: {
+        name: '礁榫捆锁',
+        desc: '以巨藻长索与玄武石榫咬合礁穴拱顶，筑穴更稳固省料，礁坊器作更顺手。',
+        effectTag: '营建造价 -4% · 自动工匠速度 +12%',
+        goalHint: '研究「礁榫捆锁」省料营建并提速礁坊'
+      },
       drying_smoke: {
         name: '冷流盐渍',
         desc: '将海产引入深海浓盐冷泉池浸渍保鲜，大幅减缓储窖内贝肉腐败。',
         effectTag: '贝肉腐败 -35% · 冷窖保鲜时长 +50%',
         goalHint: '研究「冷流盐渍」减少储窖腐败损耗'
+      },
+      seasonal_cellar: {
+        name: '深冷保鲜窟',
+        desc: '开凿深层恒冷保鲜石窟贮藏盐渍海产，从容度过深海寒流季。',
+        effectTag: '寒流藻贝减幅减半 · 冷窖容积额外 +15%',
+        goalHint: '研究「深冷保鲜窟」稳度深海寒流'
       },
       workshop_tech: {
         name: '礁石工坊',
@@ -901,11 +1438,17 @@
       },
       oral_tradition: {
         name: '光波刻石传承',
-        desc: '在热泉议事礁用声波、变色与贝石刻痕记录历法与手艺，代代相传。',
-        effectTag: '解锁热泉议事礁、观潮长老岗位 · 记事 +15%',
-        goalHint: '研究「光波刻石传承」培养观潮长老'
+        desc: '在热泉议事礁用声波、变色与贝石刻痕记录历法与手艺，确立深海生计传统。',
+        effectTag: '解锁热泉议事礁、观潮长老与第一部落理念分岔 · 记事 +15%',
+        goalHint: '研究「光波刻石传承」培养观潮长老并抉择传统'
       },
-      // Act 3 (11)
+      star_lore: {
+        name: '月潮星律',
+        desc: '借表层透光观测月相引潮与洋流轮转，精准预判丰汛与深海寒流。',
+        effectTag: '观潮长老记事 +15% · 恶劣海流减产减轻 25%',
+        goalHint: '研究「月潮星律」提速记事并减轻海流损耗'
+      },
+      // Act 3 (14)
       watchtower_tech: {
         name: '珊瑚哨戒阵',
         desc: '布设珊瑚礁哨戒阵并派驻守卫，抵御深海掠食者并派海沟探路队。',
@@ -929,6 +1472,12 @@
         desc: '将巨藻韧丝与海兽韧筋交叉密织成保暖防流软甲与大网。',
         effectTag: '解锁编藻坊 · 海藻绳网转化 +10% · 寒流保暖士气 +5%',
         goalHint: '研究「密织海藻甲」建造编藻坊扩充工匠'
+      },
+      tanning_craft: {
+        name: '酶渍韧革',
+        desc: '以深海矿泥与贝酶反复浸渍海兽韧皮，成革耐压防蚀、保暖柔韧。',
+        effectTag: '海兽韧皮产出 +22% · 礁阵守卫战力 +15%',
+        goalHint: '研究「酶渍韧革」增产韧皮并加固礁防'
       },
       longhouse_tech: {
         name: '多室珊瑚大穴',
@@ -960,11 +1509,23 @@
         effectTag: '潮汐记事上限 +20% · 观潮长老产出 +20%',
         goalHint: '研究「潮汐星图」大幅提升记事上限与效率'
       },
+      trade_tallies: {
+        name: '贝筹记账',
+        desc: '在穿孔珍珠贝筹与玄武石板上记录礁湾易货与存窖往来，调剂更公允高效。',
+        effectTag: '礁湾易货率 +10%（防套利封顶） · 建造队列上限 +1',
+        goalHint: '研究「贝筹记账」优化易货并扩充队列'
+      },
       totem_rite: {
         name: '潮汐碑铭',
-        desc: '竖起刻满族群记忆的潮汐石碑，举行丰潮庆典提振全族士气。',
-        effectTag: '解锁潮汐石碑与主动「丰潮庆典」鼓舞',
-        goalHint: '研究「潮汐碑铭」竖立潮汐石碑提振士气'
+        desc: '竖起刻满族群记忆的潮汐石碑，举行丰潮庆典并确立深海文明风尚。',
+        effectTag: '解锁潮汐石碑、丰潮庆典与第二部落理念分岔',
+        goalHint: '研究「潮汐碑铭」竖立潮汐石碑并定立部落风尚'
+      },
+      drum_signals: {
+        name: '海螺声讯',
+        desc: '以巨螺声波在珊瑚哨阵间远距传讯，海沟探路提速且掠食预警大增。',
+        effectTag: '探路速度 +25% · 探路收获 +18% · 袭扰预警 +30%',
+        goalHint: '研究「海螺声讯」强化海沟探路与哨戒预警'
       },
       heavy_plow: {
         name: '深泥培藻',
@@ -972,7 +1533,7 @@
         effectTag: '藻贝田产出 +20% · 手动采收藻贝 +30%',
         goalHint: '研究「深泥培藻」确保大海底部落口粮充沛'
       },
-      // Act 4 (10)
+      // Act 4 (12)
       prospecting: {
         name: '热泉探矿',
         desc: '顺着海底热泉裂隙寻觅富铜硫化物矿脉，开启铜矿开采。',
@@ -997,11 +1558,23 @@
         effectTag: '火山岩砖转化 +10% · 热泉铜矿产出 +15%',
         goalHint: '研究「深泉引流」为高温熔铸汇聚热源'
       },
+      ore_washing: {
+        name: '涡流选矿',
+        desc: '借导流涡槽按比重分选热泉富铜矿砂，让每批熔铸铜矿纯度与产量大增。',
+        effectTag: '热泉铜矿总产出 +20% · 铜矿上限 +18%',
+        goalHint: '研究「涡流选矿」提纯增产热泉铜矿'
+      },
       megalith_plan: {
         name: '潮汐巨碑筹建',
         desc: '动员全族测绘深海潮轴、平整巨基，启动跨越数代人的四阶「潮汐玄武巨碑」大工程！',
         effectTag: '开启四阶奇观「潮汐玄武巨碑」分段施工',
         goalHint: '研究「潮汐巨碑筹建」启动四阶深海巨碑工程'
+      },
+      roller_sledges: {
+        name: '浮囊曳运',
+        desc: '结扎巨藻浮囊与玄武滑轨曳运巨型碑石，大幅加速深海巨碑施工与礁材运载。',
+        effectTag: '巨碑各阶造价额外 -8% · 礁石与藻木产出 +12%',
+        goalHint: '研究「浮囊曳运」降低巨碑耗材并提速礁藻'
       },
       bellows_draft: {
         name: '虹吸增压流',
@@ -1104,6 +1677,48 @@
     };
   }
 
+  function getDoctrineDisplay(fork, profile) {
+    if (!fork) return null;
+    const isAq = !!(profile && profile.isAquatic);
+    return {
+      id: fork.id,
+      tier: fork.tier,
+      unlockTech: fork.unlockTech,
+      title: (isAq && fork.oceanTitle) || fork.title,
+      subtitle: (isAq && fork.oceanSubtitle) || fork.subtitle,
+      choices: (fork.choices || []).map(c => ({
+        id: c.id,
+        name: (isAq && c.oceanName) || c.name,
+        shortTag: (isAq && c.oceanShortTag) || c.shortTag,
+        desc: (isAq && c.oceanDesc) || c.desc,
+        effect: (isAq && c.oceanEffect) || c.effect
+      }))
+    };
+  }
+
+  function getEventDisplay(ev, profile) {
+    if (!ev) return null;
+    const isAq = !!(profile && profile.isAquatic);
+    return {
+      id: ev.id,
+      title: (isAq && ev.oceanTitle) || ev.title,
+      tag: (isAq && ev.oceanTag) || ev.tag,
+      desc: (isAq && ev.oceanDesc) || ev.desc,
+      choices: (ev.choices || []).map(c => ({
+        id: c.id,
+        label: (isAq && c.oceanLabel) || c.label,
+        desc: (isAq && c.oceanDesc) || c.desc,
+        cost: c.cost || null,
+        effect: c.effect || {}
+      }))
+    };
+  }
+
+  function getSeasonChip(season, profile) {
+    if (!season) return '';
+    return (profile && profile.isAquatic && season.oceanChip) ? season.oceanChip : (season.chip || season.name);
+  }
+
   // =========================================================================
   // 9. 核心特质修正引擎：100% 兑现 23 物种 + 9 类群 + 6 地形 + 早期印记
   // =========================================================================
@@ -1162,6 +1777,7 @@
       // Morale & environment
       moraleBonus: 0,
       overcrowdMoralePenaltyMult: 1.0,
+      lowLightProdMult: 1.0,
       nightProdMult: 1.0,
       sunnyDayProdMult: 1.0,
       sunnyFoodConsumeMult: 1.0,
@@ -1224,7 +1840,7 @@
       case 'aquatic_symbiotic':
         mods.huntMult *= 1.20;
         mods.craftMult *= 1.12;
-        pushFx('类群共性', genus.sharedTrait.name, '海流捕捞 +20%、手工合成 +12%，水下不受降雨士气惩罚', 'pos');
+        pushFx('类群共性', genus.sharedTrait.name, '海流捕捞 +20%、手工合成 +12%，水下不受浊流与湿气士气惩罚', 'pos');
         break;
       case 'amphibian':
         mods.huntMult *= 1.12;
@@ -1277,13 +1893,14 @@
         pushFx('种族短板', '只爱吃肉', '农耕类产出 -20%', 'neg');
         break;
       case 'felid':
+        mods.lowLightProdMult *= 1.18;
         mods.nightProdMult *= 1.18;
         mods.huntMult *= 1.15;
         mods.craftMult *= 1.12;
         mods.knowledgeMult *= 1.12;
         mods.lumberMult *= 0.88;
         mods.quarryMult *= 0.88;
-        pushFx('种族优点', '夜行伏击', '夜晚全产出 +18%，渔猎 +15%', 'pos');
+        pushFx('种族优点', '寒冬微光敏锐', '冬季与暴雨/风雪微光环境下全产出 +18%，渔猎 +15%', 'pos');
         pushFx('种族优点', '手巧好奇', '手工打造与知识产出 +12%', 'pos');
         pushFx('种族短板', '不爱苦力', '伐木与采石速度 -12%', 'neg');
         break;
@@ -1367,12 +1984,13 @@
         pushFx('种族短板', '怕阴雨天', '阴雨或风雪天产出 -15%', 'neg');
         break;
       case 'teuthid':
+        mods.lowLightProdMult *= 1.12;
         mods.nightProdMult *= 1.12;
         mods.knowledgeMult *= 1.15;
         mods.huntMult *= 1.18;
         mods.guardPowerMult *= 1.20;
         mods.raidLossMult *= 1.20;
-        pushFx('种族优点', '发光交流', '暗海夜晚产出 +12%，潮汐记事 +15%', 'pos');
+        pushFx('种族优点', '寒流微光交流', '冬季寒流与海底浊流微光下全产出 +12%，潮汐记事 +15%', 'pos');
         pushFx('种族优点', '成群结队', '集体捕捞 +18%、守礁战力 +20%', 'pos');
         pushFx('种族短板', '身子软', '遭袭损失 +20%', 'neg');
         break;
@@ -1458,7 +2076,7 @@
         mods.sunnyDayProdMult *= 0.84;
         pushFx('种族优点', '全身相连', '知识 +15%，全局协作 +3%', 'pos');
         pushFx('种族优点', '分解万物', '堆肥产粮 +20%，腐败额外 -30%', 'pos');
-        pushFx('种族短板', '见不得光', '晴朗白昼产出 -16%（阴雨与夜间正常）', 'neg');
+        pushFx('种族短板', '喜阴避日', '晴朗强光期产出 -16%（阴雨与寒冬微光期正常）', 'neg');
         break;
       case 'agaric':
         mods.popGrowthMult *= 1.28;
@@ -1558,6 +2176,8 @@
   const CRAFT_RES_BY_ID = Object.fromEntries(CRAFT_RESOURCES.map(r => [r.id, r]));
   const ZONE_BY_ID = Object.fromEntries(ZONES.map(z => [z.id, z]));
   const BARTER_BY_ID = Object.fromEntries(BARTER_TRADES.map(t => [t.id, t]));
+  const DOCTRINE_BY_ID = Object.fromEntries(DOCTRINES.map(d => [d.id, d]));
+  const EVENT_BY_ID = Object.fromEntries(DILEMMA_EVENTS.map(e => [e.id, e]));
 
   function isZoneUnlocked(zoneId, state) {
     if (!zoneId || zoneId === 'overview') return true;
@@ -1631,9 +2251,13 @@
     WONDER_STAGES,
     BARTER_TRADES,
     BARTER_BY_ID,
+    DOCTRINES,
+    DOCTRINE_BY_ID,
+    DILEMMA_EVENTS,
+    EVENT_BY_ID,
     DAYS_PER_SEASON,
+    SEASON_DURATION_SECONDS,
     SECONDS_PER_DAY,
-    DAY_CYCLE_SECONDS,
     SEASONS,
     WEATHERS,
     SCOUT_MISSIONS,
@@ -1642,6 +2266,9 @@
     getTechDisplay,
     getWonderStageDisplay,
     getScoutDisplay,
+    getDoctrineDisplay,
+    getEventDisplay,
+    getSeasonChip,
     computeTraitModifiers,
     isZoneUnlocked,
     getZoneDisplayName,

@@ -457,7 +457,7 @@
   ];
 
   // =========================================================================
-  // 5. 四幕 38 项科技树（与 docs/BRONZE_IRON_DESIGN.md 1.5 节 100% 对应）
+  // 5. 四幕 48 项科技树（v3 扩充 +10 项青铜创新，全项配备水下硬科幻变体）
   // =========================================================================
   const ACT_META = {
     land: [
@@ -475,7 +475,7 @@
   };
 
   const TECHS = [
-    // ----- 第一幕 · 青铜立邦（8 项） -----
+    // ----- 第一幕 · 青铜立邦（10 项） -----
     {
       id: 'tin_prospecting', tier: 1, name: '寻锡探脉',
       prereqs: [], cost: { stone: 65, copper: 32, lumber: 55 },
@@ -504,6 +504,19 @@
       }
     },
     {
+      id: 'alloy_hardening', tier: 1, name: '冷锻淬硬',
+      prereqs: ['bronze_smelting', 'clay_tablets'], cost: { copper: 115, tin: 68, bronze: 6, knowledge: 75 },
+      desc: '反复冷锻捶打令青铜刃口致密坚韧，矿镐与斧具更耐久趁手。',
+      effectTag: '铜锡与石料采掘 +10% · 青铜锭成品率 +4%',
+      goalHint: '研究「冷锻淬硬」提升采掘与青铜成品率',
+      ocean: {
+        name: '寒流冷锻',
+        desc: '借深海冷流急淬与玄武重锤反复锻压合金，令深海青铜刃具致密耐蚀。',
+        effectTag: '热泉采矿与采礁 +10% · 深海青铜成品率 +4%',
+        goalHint: '研究「寒流冷锻」提升采掘与深海青铜成品率'
+      }
+    },
+    {
       id: 'clay_tablets', tier: 1, name: '泥板记事',
       prereqs: ['tin_prospecting'], cost: { stone: 95, lumber: 85, food: 100 },
       desc: '用芦苇笔在湿泥板上压刻楔形契约与账册，开启城邦典籍传承。',
@@ -527,6 +540,19 @@
         desc: '铸出耐蚀深海青铜翻耙深耕富矿礁坪，开辟潮汐藻庄并兴建保鲜仓。',
         effectTag: '开辟潮汐藻庄 · 解锁潮汐藻庄与保鲜仓 · 藻农 +25% · 割藻 +18%',
         goalHint: '研究「铜刃翻藻」开辟藻庄并稳住粮产'
+      }
+    },
+    {
+      id: 'granary_accounting', tier: 1, name: '仓廪刻筹',
+      prereqs: ['bronze_plough', 'clay_tablets'], cost: { food: 185, stone: 130, knowledge: 110 },
+      desc: '以刻筹泥签清点每座粮仓收支与防潮轮换，减少鼠耗霉变并扩容粮仓。',
+      effectTag: '余粮腐败 -20% · 砖砌粮仓库容 +15%',
+      goalHint: '研究「仓廪刻筹」降低余粮腐败并扩充粮仓',
+      ocean: {
+        name: '潮仓铭账',
+        desc: '以玄武筹片登记承压保鲜仓冷流轮换批次，大幅压低藻贝损耗并扩容。',
+        effectTag: '藻贝损耗 -20% · 承压保鲜仓库容 +15%',
+        goalHint: '研究「潮仓铭账」降低藻贝损耗并扩充保鲜仓'
       }
     },
     {
@@ -583,7 +609,7 @@
       }
     },
 
-    // ----- 第二幕 · 商路与法典（10 项） -----
+    // ----- 第二幕 · 商路与法典（13 项） -----
     {
       id: 'city_charter', tier: 2, name: '城邦宪章',
       prereqs: ['agora_market', 'clay_tablets'], cost: { stone: 220, brick: 10, knowledge: 210, gold: 130 },
@@ -714,8 +740,47 @@
         goalHint: '研究「暗流探子」刺探周边三礁邦情报'
       }
     },
+    {
+      id: 'standard_coinage', tier: 2, name: '统铸青铜币',
+      prereqs: ['coinage', 'tax_law'], cost: { copper: 230, tin: 140, bronze: 14, knowledge: 340, gold: 240 },
+      desc: '统一含铜成色与城邦印模铸币，杜绝私铸贬值，提升司库税官核算效率。',
+      effectTag: '全邦税收 +8% · 司库税官自产金币 +25%',
+      goalHint: '研究「统铸青铜币」扩大税基与司库产出',
+      ocean: {
+        name: '铭印珠贝币',
+        desc: '统一铜环徽记与成色核验深海通货，杜绝劣贝混杂，提升账官出纳效率。',
+        effectTag: '全礁邦税收 +8% · 珠贝账官自产珠贝 +25%',
+        goalHint: '研究「铭印珠贝币」扩大税基与账官产出'
+      }
+    },
+    {
+      id: 'river_dredging', tier: 2, name: '河道疏浚',
+      prereqs: ['river_wharf', 'stone_aqueduct'], cost: { stone: 390, brick: 22, bronze: 16, knowledge: 560, gold: 440 },
+      desc: '清淤加深城邦主河道与支流泊位，让重载商船顺流抵港并惠及沿岸庄园。',
+      effectTag: '被动商路运量 +12% · 灌溉庄园粮产 +10%',
+      goalHint: '研究「河道疏浚」强化水运与灌溉粮产',
+      ocean: {
+        name: '洋流清礁',
+        desc: '凿除航道碎礁并导正暖流支道，让重载洋流商舟畅行无阻并润泽藻庄。',
+        effectTag: '被动商路运量 +12% · 潮汐藻庄产出 +10%',
+        goalHint: '研究「洋流清礁」强化洋流运力与藻庄产出'
+      }
+    },
+    {
+      id: 'diplomatic_envoys', tier: 2, name: '邦交使节团',
+      prereqs: ['city_charter', 'diplomatic_spies'], cost: { linen: 18, bronze: 20, knowledge: 640, gold: 490 },
+      desc: '派驻持青铜符节的常设外交使团，降低与邻邦缔结商盟花费并缩短外交休整。',
+      effectTag: '邻邦结盟花费 -12% · 外交冷却 -20%',
+      goalHint: '研究「邦交使节团」压低结盟门槛',
+      ocean: {
+        name: '深海使节团',
+        desc: '派驻持声波符节的常设礁邦使团，降低与邻礁缔结商盟花费并缩短外交休整。',
+        effectTag: '邻礁结盟花费 -12% · 外交冷却 -20%',
+        goalHint: '研究「深海使节团」压低结盟门槛'
+      }
+    },
 
-    // ----- 第三幕 · 匠艺与礼乐（10 项） -----
+    // ----- 第三幕 · 匠艺与礼乐（13 项） -----
     {
       id: 'lost_wax_casting', tier: 3, name: '失蜡铸铜',
       prereqs: ['bronze_smelting', 'loom_weaving', 'hieroglyph_archive'],
@@ -857,8 +922,50 @@
         goalHint: '研究「深海礁邦同盟」最大化周边外交红利'
       }
     },
+    {
+      id: 'civic_festivals', tier: 3, name: '岁时大典',
+      prereqs: ['civic_theatre'],
+      cost: { food: 680, linen: 26, knowledge: 880, gold: 740 },
+      desc: '将春秋祭祀与城邦礼乐庆典制度化，延长庆典持续时长并节省筹办耗费。',
+      effectTag: '庆典持续 +15 秒 · 庆典耗费 -20% · 士气上限 +2%',
+      goalHint: '研究「岁时大典」延长庆典并抬高士气上限',
+      ocean: {
+        name: '大潮和鸣祭',
+        desc: '将大潮声波合奏与礁邦庆典制度化，延长和鸣庆典时长并节省筹办耗费。',
+        effectTag: '庆典持续 +15 秒 · 庆典耗费 -20% · 士气上限 +2%',
+        goalHint: '研究「大潮和鸣祭」延长庆典并抬高士气上限'
+      }
+    },
+    {
+      id: 'gilded_frescoes', tier: 3, name: '彩釉壁画',
+      prereqs: ['civic_theatre', 'lime_mortar'],
+      cost: { stone: 760, brick: 48, linen: 32, knowledge: 1180, gold: 980 },
+      desc: '以矿物青金与赭石在庭院、书库与神庙绘制宏丽湿壁画，全城风雅大盛。',
+      effectTag: '基础士气 +4% · 柱廊庭院与剧场士气效果 +25%',
+      goalHint: '研究「彩釉壁画」提升民居与剧场士气表现',
+      ocean: {
+        name: '辉光礁雕',
+        desc: '以荧光矿晶与深海青铜镶片雕饰拱顶礁宅与大铭殿，令深海礁邦华美璀璨。',
+        effectTag: '基础士气 +4% · 拱顶礁宅与声波礼堂士气效果 +25%',
+        goalHint: '研究「辉光礁雕」提升礁宅与礼堂士气表现'
+      }
+    },
+    {
+      id: 'siege_engineering', tier: 3, name: '攻城器械',
+      prereqs: ['bronze_chariots', 'city_fortification'],
+      cost: { lumber: 720, bronze: 54, brick: 46, knowledge: 1380, gold: 1160 },
+      desc: '打造青铜包头冲城锤与云梯盾车，压低围城纳贡所需军力门槛并强化军阵。',
+      effectTag: '青铜军团战力 +18% · 围城敌防门槛 -10%',
+      goalHint: '研究「攻城器械」攻克周边强邦纳贡',
+      ocean: {
+        name: '破礁撞角',
+        desc: '锻造重型深海青铜破礁撞角与水压投矛架，压低围礁纳贡门槛并强化军阵。',
+        effectTag: '礁甲军团战力 +18% · 围礁敌防门槛 -10%',
+        goalHint: '研究「破礁撞角」攻克周边强礁纳贡'
+      }
+    },
 
-    // ----- 第四幕 · 太阳阶梯与铁器前夜（10 项） -----
+    // ----- 第四幕 · 太阳阶梯与铁器前夜（12 项） -----
     {
       id: 'ziggurat_blueprint', tier: 4, name: '太阳阶梯蓝图',
       prereqs: ['solar_priesthood', 'lime_mortar', 'grand_library'],
@@ -960,6 +1067,20 @@
       }
     },
     {
+      id: 'maritime_charts', tier: 4, name: '青铜海图志',
+      prereqs: ['celestial_navigation', 'calendar_astronomy'],
+      cost: { linen: 82, bronze: 94, knowledge: 2450, gold: 2280 },
+      desc: '将季风航线、浅滩暗礁与城邦港埠系统刻录成册，拓展商路名额与采购议价力。',
+      effectTag: '额外 +1 被动商路 · 商路与集市采购 -6% · 典籍知识 +8%',
+      goalHint: '研究「青铜海图志」拓宽远洋航线与典籍积累',
+      ocean: {
+        name: '暗流海图志',
+        desc: '将深海暖寒流层、海岭裂口与礁邦商栈详尽铭刻成图，拓展洋流商路与议价力。',
+        effectTag: '额外 +1 被动商路 · 商路与广场采购 -6% · 潮汐铭典 +8%',
+        goalHint: '研究「暗流海图志」拓宽洋流干线与铭典积累'
+      }
+    },
+    {
       id: 'hematite_study', tier: 4, name: '赤铁矿勘验',
       prereqs: ['twin_bellows', 'calendar_astronomy'],
       cost: { copper: 1080, tin: 680, bronze: 122, knowledge: 3200, gold: 3050 },
@@ -971,6 +1092,21 @@
         desc: '系统勘测深海裂谷暗红铁砂矿脉并试验高温还原，为敲开铁器时代大门铺平道路！',
         effectTag: '铜矿/锡砂/礁石采掘 +25% · 解锁铁器时代收官前置',
         goalHint: '研究「裂谷铁砂勘验」准备深海铁器突破'
+      }
+    },
+    {
+      id: 'proto_bloomery', tier: 4, name: '块炼炉试炼',
+      prereqs: ['hematite_study', 'refractory_brick'],
+      cost: { copper: 1180, tin: 740, bronze: 132, brick: 122, knowledge: 3320, gold: 3150 },
+      fireRelated: true,
+      desc: '在耐火高温竖炉中反复试炼铁矿还原，产出首批海绵熟铁坯，距铁器黎明仅一步之遥！',
+      effectTag: '双风箱高温炉提速 +15% · 全矿产出 +10% · 铁器收官关键试炼',
+      goalHint: '研究「块炼炉试炼」完成铁器冶炼前夜试验',
+      ocean: {
+        name: '裂隙还原试炼',
+        desc: '在超压耐温裂隙熔炉中反复试炼铁砂还原，析出首批深海熟铁坯，距铁器黎明仅一步之遥！',
+        effectTag: '超压熔炉提速 +15% · 全矿产出 +10% · 铁器收官关键试炼',
+        goalHint: '研究「裂隙还原试炼」完成深海铁器前夜试验'
       }
     },
     {
@@ -989,7 +1125,7 @@
     },
     {
       id: 'dawn_of_iron', tier: 4, name: '块炼熟铁 · 铁器黎明',
-      prereqs: ['hematite_study', 'gilded_bronze', 'written_code'],
+      prereqs: ['proto_bloomery', 'gilded_bronze', 'written_code'],
       requiresHighFurnace: true,
       requiresWonderStage: 4,
       cost: { copper: 1350, tin: 880, bronze: 165, brick: 145, knowledge: 3550, gold: 3950 },
@@ -1068,6 +1204,8 @@
       selectable: false,
       name: '松散部族共治',
       oceanName: '松散礁群共治',
+      shortTag: '人口 >12 渐生混乱',
+      oceanShortTag: '人口 >12 渐生混乱',
       pros: '无改制负担，适合早期城邦起步。',
       cons: '人口超过 12 后每多 1 人全局产出 -0.5%（最高 -15%），需研究宪章立制。',
       oceanPros: '无改制负担，适合早期礁邦起步。',
@@ -1078,6 +1216,8 @@
       selectable: true,
       name: '王权专制',
       oceanName: '礁王专制',
+      shortTag: '军力 +32% · 零厌战 / 士气 -4%',
+      oceanShortTag: '军力 +32% · 零厌战 / 士气 -4%',
       pros: '军力 +32%，奇袭与围城征伐零厌战惩罚。',
       cons: '严苛军令令全局士气 -4%。',
       oceanPros: '礁甲军力 +32%，奇袭与围城征伐零厌战惩罚。',
@@ -1088,6 +1228,8 @@
       selectable: true,
       name: '公民议事',
       oceanName: '潮汐议事',
+      shortTag: '礼乐 +30% · 典籍 +10% / 军力 -10%',
+      oceanShortTag: '礼堂 +30% · 铭典 +10% / 军力 -10%',
       pros: '剧场与乐师士气效果 +30%，典籍知识产出 +10%。',
       cons: '议事掣肘导致全军战力 -10%。',
       oceanPros: '声波礼堂与乐师士气效果 +30%，潮汐铭典产出 +10%。',
@@ -1098,6 +1240,8 @@
       selectable: true,
       name: '商贾寡头',
       oceanName: '商盟寡头',
+      shortTag: '税限 55% · 商贸 -18% / 典籍 -8%',
+      oceanShortTag: '税限 55% · 商贸 -18% / 铭典 -8%',
       pros: '高税士气惩罚减半，税率上限提升至 55%，商路与集市采购优惠 +18%。',
       cons: '重利轻学导致典籍知识产出 -8%。',
       oceanPros: '高税士气惩罚减半，税率上限提升至 55%，洋流商路与广场采购优惠 +18%。',
@@ -1108,6 +1252,8 @@
       selectable: true,
       name: '神权祭司',
       oceanName: '潮汐祭司',
+      shortTag: '神庙 ×2 · 奇观 -12% / 学者 -15%',
+      oceanShortTag: '圣殿 ×2 · 神殿 -12% / 学者 -15%',
       pros: '太阳神庙全局加成翻倍（每座 +4%），青铜奇观各阶造价 -12%。',
       cons: '教义束缚导致书吏学者知识产出 -15%。',
       oceanPros: '潮汐圣殿全局加成翻倍（每座 +4%），深海神殿奇观各阶造价 -12%。',
@@ -1170,17 +1316,676 @@
   ];
 
   // =========================================================================
-  // 9. 四季、天气、昼夜与袭扰模板
+  // 8B. 2 组互斥城邦理念分岔（DOCTRINES，二选一永久定型，陆/海双文案）
   // =========================================================================
-  const DAYS_PER_SEASON = 20;
+  const DOCTRINES = [
+    {
+      id: 'fork_expansion',
+      act: 2,
+      unlockTech: 'city_charter',
+      title: '城邦拓业路线',
+      oceanTitle: '礁邦拓业路线',
+      subtitle: '二选一 · 确立后永久生效',
+      choices: [
+        {
+          id: 'maritime_commerce',
+          name: '海商重贸派',
+          oceanName: '洋流重贸派',
+          shortStat: '商路 +2 · 采购 -10% · 税收 +8%',
+          oceanShortStat: '商路 +2 · 采购 -10% · 税收 +8%',
+          flawShort: '军力 -8%',
+          oceanFlawShort: '礁甲军力 -8%',
+          desc: '倾全邦之力开辟河海商网，以黄金与商队称雄列邦，但常备军备略显单薄。',
+          oceanDesc: '倾全礁邦之力打通深海洋流干线，以珠贝与商舟纵横四海，但防务略显薄弱。',
+          mods: { routeCapBonus: 2, tradeDiscountMult: 0.90, taxBonus: 0.08, armyMult: 0.92 }
+        },
+        {
+          id: 'frontier_hegemony',
+          name: '陆疆拓土派',
+          oceanName: '海岭拓疆派',
+          shortStat: '军力 +22% · 采矿 +14% · 建造 -6%',
+          oceanShortStat: '礁甲军力 +22% · 采矿 +14% · 建造 -6%',
+          flawShort: '商路采购 +8%',
+          oceanFlawShort: '商路采购 +8%',
+          desc: '深耕边塞铜锡矿脉与常备青铜军阵，以坚实城防与铁血拓土立威，对外商贸稍逊。',
+          oceanDesc: '深耕海岭裂谷矿带与重甲礁卫，以铜戟礁壁威慑四海，对外洋流商贸稍逊。',
+          mods: { armyMult: 1.22, oreMult: 1.14, buildCostMult: 0.94, tradeDiscountMult: 1.08 }
+        }
+      ]
+    },
+    {
+      id: 'fork_order',
+      act: 3,
+      unlockTech: 'civic_theatre',
+      title: '城邦治世理念',
+      oceanTitle: '礁邦治世理念',
+      subtitle: '二选一 · 确立后永久生效',
+      choices: [
+        {
+          id: 'codified_law',
+          name: '成文法典派',
+          oceanName: '铭石法典派',
+          shortStat: '重税罚 -20% · 典籍 +12% · 成品 +6%',
+          oceanShortStat: '重税罚 -20% · 铭典 +12% · 成品 +6%',
+          flawShort: '士气 -2%',
+          oceanFlawShort: '士气 -2%',
+          desc: '以严明成文法度与统一度量治邦，书吏与工坊井然有序，唯条规繁严略损松弛。',
+          oceanDesc: '以严明玄武铭法统筹税账与工室，铭典与压铸并进，唯法度森严略损闲适。',
+          mods: { highTaxPenMult: 0.80, knowledgeMult: 1.12, craftYieldBonus: 0.06, moraleDelta: -2 }
+        },
+        {
+          id: 'civic_rites',
+          name: '礼乐教化派',
+          oceanName: '声波礼乐派',
+          shortStat: '士气 +5% · 上限 +4% · 奇观省 8%',
+          oceanShortStat: '士气 +5% · 上限 +4% · 神殿省 8%',
+          flawShort: '税率上限 -5%',
+          oceanFlawShort: '税率上限 -5%',
+          desc: '以剧场礼乐、太阳祭礼与公民德化凝聚人心，齐心共筑青铜奇观，但不宜横征暴敛。',
+          oceanDesc: '以深海和鸣礼堂与潮汐大典凝聚族群共鸣，齐心筑造潮汐神殿，但不宜重税压榨。',
+          mods: { moraleDelta: 5, maxMoraleBonus: 4, wonderCostMult: 0.92, maxTaxDelta: -5 }
+        }
+      ]
+    }
+  ];
+
+  // =========================================================================
+  // 8C. 14 项青铜城邦抉择事件（DILEMMA_EVENTS，陆/海双文案，2–3 个有意义抉择）
+  // =========================================================================
+  const DILEMMA_EVENTS = [
+    {
+      id: 'tin_caravan',
+      minTech: null,
+      title: '远方锡商商队',
+      oceanTitle: '远海锡砂商舟',
+      tag: '商贸奇遇',
+      oceanTag: '洋流商遇',
+      desc: '一支风尘仆仆的远方商队载着珍贵锡矿与异域矿图途经城邦，愿与城邦交易或借宿休整。',
+      oceanDesc: '一支横渡深海海沟的远航商舟载着珍稀海岭锡砂与矿带图谱途经礁邦，愿与礁邦互市。',
+      choices: [
+        {
+          id: 'buy_ore',
+          label: '出资收购铜锡矿料',
+          oceanLabel: '出资收购热泉铜锡',
+          hint: '消耗少量粮/币，立获铜矿与锡矿补给',
+          oceanHint: '消耗少量藻贝/珠贝，立获热泉铜矿与海岭锡砂',
+          cost: { food: 45 },
+          reward: { copper: 38, tin: 26 },
+          log: '商队留下满满一车铜锡矿料，铸坊备料顿时宽裕！',
+          oceanLog: '远海商舟卸下满舱热泉铜矿与海岭锡砂，铸室备料顿时宽裕！'
+        },
+        {
+          id: 'feast_map',
+          label: '设宴款待换取探矿图',
+          oceanLabel: '礼遇商队换取矿脉图',
+          hint: '耗 35 口粮 · 60秒采矿 +18% 并得典籍',
+          oceanHint: '耗 35 藻贝 · 60秒采矿 +18% 并得铭典',
+          cost: { food: 35 },
+          reward: { knowledge: 28 },
+          buff: { id: 'evt_mine_map', label: '探矿秘图', duration: 60, mods: { oreMult: 1.18, stoneMult: 1.12 } },
+          log: '商队首领欣然赠出沿途矿脉图，矿工效率大幅提升！',
+          oceanLog: '商舟领航员欣然献出深海裂谷矿图，采矿员效率大幅提升！'
+        },
+        {
+          id: 'collect_toll',
+          label: '按例征收过境泊税',
+          oceanLabel: '按例征收航道过境税',
+          hint: '零花费 · 立获国库货币或石料',
+          oceanHint: '零花费 · 立获珠贝或玄武礁石',
+          reward: { gold: 65, stone: 35 },
+          log: '税关按章征收过境泊税，国库平添一笔进账。',
+          oceanLog: '礁邦按章征收洋流航道税，国库平添一笔进账。'
+        }
+      ]
+    },
+    {
+      id: 'alloy_debate',
+      minTech: 'bronze_smelting',
+      title: '铸坊配比之争',
+      oceanTitle: '裂隙合金配比之议',
+      tag: '冶金抉择',
+      oceanTag: '铸室抉择',
+      desc: '城邦铸铜大匠就铜锡配比争执不下：一方主张加锡精铸硬铜兵甲，一方主张量产农具器皿。',
+      oceanDesc: '深海合金铸师就铜锡配比争执不下：一方主张高锡锻造重型铜戟，一方主张量产采掘用具。',
+      choices: [
+        {
+          id: 'high_tin',
+          label: '精铸高锡军备青铜',
+          oceanLabel: '压铸高锡重甲合金',
+          hint: '耗 24 锡矿 · 获青铜锭 +5 · 60秒军力 +14%',
+          oceanHint: '耗 24 锡砂 · 获深海青铜锭 +5 · 60秒军力 +14%',
+          cost: { tin: 24 },
+          reward: { bronze: 5 },
+          buff: { id: 'evt_hard_alloy', label: '精铸硬铜', duration: 60, mods: { armyMult: 1.14 } },
+          log: '新一批高锡青铜刃甲寒光凛冽，全军士气与战力倍增！',
+          oceanLog: '新一批高锡耐蚀合金长戟出室，礁甲卫士战力倍增！'
+        },
+        {
+          id: 'mass_tools',
+          label: '量产农工日用青铜器',
+          oceanLabel: '量产藻庄采掘合金器',
+          hint: '零花费 · 60秒铸铜提速 +22% 且粮产 +10%',
+          oceanHint: '零花费 · 60秒压铸提速 +22% 且藻产 +10%',
+          buff: { id: 'evt_civil_bronze', label: '民用铜器', duration: 60, mods: { craftSpeedMult: 1.22, foodMult: 1.10 } },
+          log: '新铸青铜工具迅速分发田野工坊，全邦生产提速！',
+          oceanLog: '新铸耐蚀合金耙具分发各处藻庄与工室，全礁邦生产提速！'
+        }
+      ]
+    },
+    {
+      id: 'harvest_tithe',
+      minTech: null,
+      title: '丰年余粮处置',
+      oceanTitle: '暖汛藻贝盈余',
+      tag: '民生内政',
+      oceanTag: '礁邦民生',
+      desc: '本季风调雨顺，庄园余粮颇丰。长老们请示如何处置这批盈余粮食。',
+      oceanDesc: '本季暖流充沛，潮汐藻庄藻贝大丰。议事官请示如何处置这批盈余藻贝。',
+      choices: [
+        {
+          id: 'distribute',
+          label: '分粮惠民、休养生息',
+          oceanLabel: '均分藻贝、休养生息',
+          hint: '零花费 · 60秒士气 +6% 且人口增长加快',
+          oceanHint: '零花费 · 60秒士气 +6% 且人口增长加快',
+          buff: { id: 'evt_feast_pop', label: '惠民分粮', duration: 60, mods: { moraleDelta: 6, popGrowthMult: 1.30 } },
+          log: '城邦开仓惠民，街巷欢声一片，新迁人口络绎不绝！',
+          oceanLog: '礁邦均分丰收藻贝，各处礁宅欢欣鼓舞，人口增速加快！'
+        },
+        {
+          id: 'store_silo',
+          label: '悉数收归官仓备荒',
+          oceanLabel: '悉数入库承压保鲜仓',
+          hint: '立获 +110 粮食 · 45秒士气 -2%',
+          oceanHint: '立获 +110 藻贝粮产 · 45秒士气 -2%',
+          reward: { food: 110 },
+          buff: { id: 'evt_strict_store', label: '官仓统收', duration: 45, mods: { moraleDelta: -2 } },
+          log: '官仓颗粒归仓，虽略有怨言，却为寒季备足底气。',
+          oceanLog: '承压保鲜仓悉数满储，虽略有微词，却为寒流期备足余粮。'
+        },
+        {
+          id: 'barter_stone',
+          label: '以余粮换取建材石料',
+          oceanLabel: '以盈余换取玄武礁石',
+          hint: '零花费 · 立获石料 +55 与木材 +45',
+          oceanHint: '零花费 · 立获玄武礁石 +55 与巨藻韧木 +45',
+          reward: { stone: 55, lumber: 45 },
+          log: '周边采石队以优质建材换走余粮，城建进度大进！',
+          oceanLog: '周边采礁队以厚重玄武礁石换走盈余藻贝，营建进度大进！'
+        }
+      ]
+    },
+    {
+      id: 'wandering_scholars',
+      minTech: 'clay_tablets',
+      title: '游方书吏求栖',
+      oceanTitle: '远游铭典师来访',
+      tag: '学术典籍',
+      oceanTag: '深海铭典',
+      desc: '几位携带古历算卷轴的游方书吏慕名来到城邦，愿在书库讲学并校勘冶金与星算泥板。',
+      oceanDesc: '几位携带古老潮汐刻板的深海铭典师顺流而至，愿在铭典馆校勘冶金与星算刻石。',
+      choices: [
+        {
+          id: 'sponsor',
+          label: '重礼延揽入书库',
+          oceanLabel: '重礼延揽入铭典馆',
+          hint: '耗 50 口粮 · 获大量典籍知识 · 60秒学者 +22%',
+          oceanHint: '耗 50 藻贝 · 获大量潮汐铭典 · 60秒学者 +22%',
+          cost: { food: 50 },
+          reward: { knowledge: 95 },
+          buff: { id: 'evt_scholar_boom', label: '群贤讲学', duration: 60, mods: { knowledgeMult: 1.22 } },
+          log: '游方学者在书库开坛讲学，典籍积累突飞猛进！',
+          oceanLog: '远游铭师在铭典馆讲授潮汐星算，铭典积累突飞猛进！'
+        },
+        {
+          id: 'copy_scrolls',
+          label: '仅抄录实用工坊图谱',
+          oceanLabel: '仅拓印实用工室刻板',
+          hint: '零花费 · 获小额知识 · 45秒工坊提速 +14%',
+          oceanHint: '零花费 · 获小额铭典 · 45秒工室提速 +14%',
+          reward: { knowledge: 35 },
+          buff: { id: 'evt_craft_notes', label: '工艺图谱', duration: 45, mods: { craftSpeedMult: 1.14 } },
+          log: '工匠们抄得几页精妙工艺图谱，打造速度悄然加快。',
+          oceanLog: '工匠们拓下数块精妙刻板，铸压与织锦速度悄然加快。'
+        }
+      ]
+    },
+    {
+      id: 'border_skirmish',
+      minTech: 'bronze_levy',
+      title: '边塞商道摩擦',
+      oceanTitle: '海岭航道摩擦',
+      tag: '边防外交',
+      oceanTag: '海防外交',
+      desc: '城邦巡逻甲兵在边境矿道与邻邦押运队发生争执，对方指责我方越界采矿。',
+      oceanDesc: '礁甲巡逻卫士在海岭裂谷与邻礁护航队发生对峙，对方指责我方越界采掘锡砂。',
+      choices: [
+        {
+          id: 'show_force',
+          label: '陈兵施压、索取赔付',
+          oceanLabel: '列阵施压、索取矿赔',
+          hint: '立获铜/锡/币 · 全邻邦关系 -8',
+          oceanHint: '立获热泉铜/锡砂/珠贝 · 全邻礁关系 -8',
+          reward: { copper: 48, tin: 30, gold: 80 },
+          relDelta: -8,
+          log: '我方青铜矛阵逼退对方，收缴一批矿料赔付，但邻邦戒心加重。',
+          oceanLog: '我方礁甲阵列逼退对方，收缴一批矿砂赔付，但邻礁戒心加重。'
+        },
+        {
+          id: 'diplomacy',
+          label: '遣使赠礼、共护商道',
+          oceanLabel: '遣使和解、共护航道',
+          hint: '耗 55 国库货币 · 全邻邦关系 +10 · 60秒商路运量 +18%',
+          oceanHint: '耗 55 珠贝 · 全邻礁关系 +10 · 60秒商路运量 +18%',
+          cost: { gold: 55 },
+          relDelta: 10,
+          buff: { id: 'evt_trade_peace', label: '商道和睦', duration: 60, mods: { tradeVolMult: 1.18 } },
+          log: '双方化干戈为玉帛，往来商船络绎不绝！',
+          oceanLog: '双方重修旧好，洋流商舟往来更加顺畅！'
+        },
+        {
+          id: 'fortify_border',
+          label: '就地加固边防哨所',
+          oceanLabel: '就地加固海岭警戒哨',
+          hint: '耗 45 石料 · 75秒全军战力 +18%',
+          oceanHint: '耗 45 玄武礁石 · 75秒礁甲军力 +18%',
+          cost: { stone: 45 },
+          buff: { id: 'evt_border_fort', label: '边防戒备', duration: 75, mods: { armyMult: 1.18 } },
+          log: '边塞哨台加固完毕，驻军士气高昂。',
+          oceanLog: '海岭警戒哨加固完毕，礁甲卫队严阵以待。'
+        }
+      ]
+    },
+    {
+      id: 'merchant_guild_charter',
+      minTech: 'agora_market',
+      title: '商行请立特许',
+      oceanTitle: '商盟请颁特许',
+      tag: '集市商贸',
+      oceanTag: '广场商贸',
+      desc: '几家大商行愿一次性献纳丰厚特许金，换取集市摊位的优先分配权。',
+      oceanDesc: '几支大型洋流货队愿献纳丰厚珠贝特许金，换取暖流易货广场核心泊位权。',
+      choices: [
+        {
+          id: 'grant_charter',
+          label: '准许特许、充实国库',
+          oceanLabel: '准许特许、充实珠贝库',
+          hint: '立获 +180 金币 · 45秒士气 -3%',
+          oceanHint: '立获 +180 珠贝 · 45秒士气 -3%',
+          reward: { gold: 180 },
+          buff: { id: 'evt_guild_monopoly', label: '商行特许', duration: 45, mods: { moraleDelta: -3 } },
+          log: '国库骤添巨额特许金，小商贩虽有微词但市场照常运转。',
+          oceanLog: '珠贝国库骤添巨额特许金，散户虽有微词但广场运转如常。'
+        },
+        {
+          id: 'free_agora',
+          label: '维持自由平价集市',
+          oceanLabel: '维持自由平价易货场',
+          hint: '零花费 · 60秒士气 +4% · 采购优惠额外 -8%',
+          oceanHint: '零花费 · 60秒士气 +4% · 采购优惠额外 -8%',
+          buff: { id: 'evt_free_market', label: '平价盛市', duration: 60, mods: { moraleDelta: 4, buyDiscMult: 0.92 } },
+          log: '公平开放的集市引来八方客商，百货价格更趋实惠！',
+          oceanLog: '公平开放的暖流广场引来八方货舟，采购价格更趋实惠！'
+        }
+      ]
+    },
+    {
+      id: 'silt_flood',
+      minTech: 'bronze_plough',
+      title: '灌渠泥沙淤积',
+      oceanTitle: '暖流导渠礁砂淤塞',
+      tag: '水利农事',
+      oceanTag: '藻庄导流',
+      desc: '连日水势暴涨带来大量泥沙，灌溉主渠出现淤塞，若不疏浚恐影响庄园收成。',
+      oceanDesc: '深海强涌携来大量玄武碎砂，堵塞潮汐藻庄导流槽，若不清理恐影响藻贝生长。',
+      choices: [
+        {
+          id: 'dredge_canal',
+          label: '调拨石料彻底清淤',
+          oceanLabel: '调拨礁石彻底清障',
+          hint: '耗 55 石料 · 获 75 粮食 · 75秒粮产 +20%',
+          oceanHint: '耗 55 玄武礁石 · 获 75 藻贝 · 75秒藻产 +20%',
+          cost: { stone: 55 },
+          reward: { food: 75 },
+          buff: { id: 'evt_fresh_canal', label: '新渠畅流', duration: 75, mods: { foodMult: 1.20 } },
+          log: '肥沃淤泥铺上田垄、石渠焕然一新，农产大幅提升！',
+          oceanLog: '富矿沉积润泽礁坪、导流槽畅通无阻，藻贝大丰收！'
+        },
+        {
+          id: 'minimal_fix',
+          label: '仅做临时清障节省建材',
+          oceanLabel: '仅做临时疏通节省礁石',
+          hint: '零花费 · 35秒粮产 -8%',
+          oceanHint: '零花费 · 35秒藻产 -8%',
+          buff: { id: 'evt_silt_slow', label: '渠流稍缓', duration: 35, mods: { foodMult: 0.92 } },
+          log: '省下了一批石料，但近几日灌溉水势略缓。',
+          oceanLog: '省下了一批玄武礁石，但近几日暖流循环略缓。'
+        }
+      ]
+    },
+    {
+      id: 'oracle_omen',
+      minTech: 'city_charter',
+      title: '日食天象异兆',
+      oceanTitle: '大潮引力异象',
+      tag: '城邦风潮',
+      oceanTag: '潮汐异象',
+      desc: '白昼天色微暗、星象奇异，城邦市井议论纷纷，祭司、学者与工匠各有主张。',
+      oceanDesc: '海流罕见逆旋、深海生物荧光骤亮，礁邦各部议论纷纷，祭司、学者与铸师各有主张。',
+      choices: [
+        {
+          id: 'hold_rite',
+          label: '举行盛大礼祭安抚城民',
+          oceanLabel: '举行潮汐和鸣安抚族群',
+          hint: '耗 65 口粮 · 75秒士气 +7% 且全局产出 +5%',
+          oceanHint: '耗 65 藻贝 · 75秒士气 +7% 且全局产出 +5%',
+          cost: { food: 65 },
+          buff: { id: 'evt_rite_bless', label: '礼祭同心', duration: 75, mods: { moraleDelta: 7, globalBonus: 0.05 } },
+          log: '庄严盛大的礼祭化解了不安，全城邦空前团结！',
+          oceanLog: '庄严共振的潮汐和鸣化解了不安，全礁邦空前团结！'
+        },
+        {
+          id: 'record_omen',
+          label: '令书吏全程观测记入历法',
+          oceanLabel: '令铭师全程测算记入潮典',
+          hint: '零花费 · 获 +120 知识 · 60秒学者产出 +18%',
+          oceanHint: '零花费 · 获 +120 铭典 · 60秒学者产出 +18%',
+          reward: { knowledge: 120 },
+          buff: { id: 'evt_omen_study', label: '历算突破', duration: 60, mods: { knowledgeMult: 1.18 } },
+          log: '学者详尽记录异象周期，城邦历算水平再上一层楼！',
+          oceanLog: '铭典学者详尽记录逆潮周期，潮汐星算水准大幅跃升！'
+        },
+        {
+          id: 'push_forge',
+          label: '趁众心专注加紧工坊赶工',
+          oceanLabel: '趁热泉涌动加紧工室压铸',
+          hint: '零花费 · 60秒全工坊提速 +25% · 40秒士气 -2%',
+          oceanHint: '零花费 · 60秒全工室提速 +25% · 40秒士气 -2%',
+          buff: { id: 'evt_forge_rush', label: '加急赶铸', duration: 60, mods: { craftSpeedMult: 1.25, moraleDelta: -2 } },
+          log: '工坊炉火不歇、叮当成片，成品产出显著提速！',
+          oceanLog: '深海铸室借热泉强压连轴赶工，成品产出显著提速！'
+        }
+      ]
+    },
+    {
+      id: 'master_artisan_visit',
+      minTech: 'brick_firing',
+      title: '异邦大匠来投',
+      oceanTitle: '远海巨匠来访',
+      tag: '匠艺传习',
+      oceanTag: '深海匠艺',
+      desc: '一位精通砖石拱券与织机工艺的流浪大匠途径城邦，愿留下来指导本地工匠。',
+      oceanDesc: '一位精通玄武压砖与藻锦织艺的深海巨匠游历至此，愿驻留指导礁邦工室。',
+      choices: [
+        {
+          id: 'hire_master',
+          label: '高薪礼聘为工坊总师',
+          oceanLabel: '高薪礼聘为工室总师',
+          hint: '耗 90 货币 · 立获砖石 +12 · 75秒工坊提速 +24%',
+          oceanHint: '耗 90 珠贝 · 立获玄武砖 +12 · 75秒工室提速 +24%',
+          cost: { gold: 90 },
+          reward: { brick: 12 },
+          buff: { id: 'evt_master_craft', label: '大匠督造', duration: 75, mods: { craftSpeedMult: 1.24 } },
+          log: '大匠改良窑模与织梭，工坊产能与成色双双跃升！',
+          oceanLog: '巨匠改良压砖石模与骨梭，工室产能与成色双双跃升！'
+        },
+        {
+          id: 'repair_homes',
+          label: '请其义务修缮民居街巷',
+          oceanLabel: '请其协助修缮礁宅廊道',
+          hint: '零花费 · 立获石料 +70 · 60秒士气 +5%',
+          oceanHint: '零花费 · 立获玄武礁石 +70 · 60秒士气 +5%',
+          reward: { stone: 70 },
+          buff: { id: 'evt_civic_repair', label: '街巷焕新', duration: 60, mods: { moraleDelta: 5 } },
+          log: '街坊民居焕然一新，城民交口称赞！',
+          oceanLog: '礁宅拱廊整修一新，礁邦族人交口称赞！'
+        }
+      ]
+    },
+    {
+      id: 'smuggler_ring',
+      minTech: 'river_wharf',
+      title: '港埠走私暗网',
+      oceanTitle: '暗流走私团伙',
+      tag: '港务治理',
+      oceanTag: '商栈治理',
+      desc: '税官在河港货栈查获一批避税私货，背后牵连往来各邦的隐秘商道。',
+      oceanDesc: '账官在洋流商栈查获一批避税私运矿砂，背后牵连深海各礁的隐秘航线。',
+      choices: [
+        {
+          id: 'seize_goods',
+          label: '铁腕查抄、悉数充公',
+          oceanLabel: '铁腕查抄、悉数充公',
+          hint: '立获货币 +140、铜 +45、锡 +30 · 30秒商路运量 -12%',
+          oceanHint: '立获珠贝 +140、铜 +45、锡砂 +30 · 30秒商路运量 -12%',
+          reward: { gold: 140, copper: 45, tin: 30 },
+          buff: { id: 'evt_port_crackdown', label: '严查港务', duration: 30, mods: { tradeVolMult: 0.88 } },
+          log: '大宗走私矿货充入官库，港埠盘查令近期航运略缓。',
+          oceanLog: '大宗走私矿砂充入礁库，商栈盘查令近期航运略缓。'
+        },
+        {
+          id: 'recruit_network',
+          label: '招安纳入情报暗网',
+          oceanLabel: '招安纳入暗流情报网',
+          hint: '耗 60 货币 · 获 +90 知识 · 全邻邦情报 +1',
+          oceanHint: '耗 60 珠贝 · 获 +90 铭典 · 全邻礁情报 +1',
+          cost: { gold: 60 },
+          reward: { knowledge: 90 },
+          intelAll: 1,
+          log: '走私头目归顺密探行会，周边城邦虚实尽入掌中！',
+          oceanLog: '暗流头目归顺情报坊，周边礁邦虚实尽入掌中！'
+        },
+        {
+          id: 'tax_amnesty',
+          label: '补缴重税准其合法通商',
+          oceanLabel: '补缴重税准其合法通航',
+          hint: '零花费 · 60秒全邦税收 +20% · 45秒士气 -2%',
+          oceanHint: '零花费 · 60秒全礁税收 +20% · 45秒士气 -2%',
+          buff: { id: 'evt_customs_boom', label: '商税补征', duration: 60, mods: { taxBonus: 0.20, moraleDelta: -2 } },
+          log: '私商补缴高额关税转为正商，国库税收显著攀升！',
+          oceanLog: '私航队补缴高额税款转为正商，珠贝税收显著攀升！'
+        }
+      ]
+    },
+    {
+      id: 'epic_poet',
+      minTech: 'civic_theatre',
+      title: '史诗吟游乐师',
+      oceanTitle: '深海长歌乐师',
+      tag: '礼乐文化',
+      oceanTag: '声波礼乐',
+      desc: '一位享誉列邦的史诗乐师登临露天剧场，愿为本邦谱写青铜创邦史诗。',
+      oceanDesc: '一位声名远播的深海长歌乐师来到声波礼堂，愿为本礁邦谱写远古创邦和鸣诗篇。',
+      choices: [
+        {
+          id: 'patron_epic',
+          label: '资助编纂城邦史诗',
+          oceanLabel: '资助谱写礁邦长歌',
+          hint: '耗 100 货币 · 获 +135 知识 · 75秒士气 +8%',
+          oceanHint: '耗 100 珠贝 · 获 +135 铭典 · 75秒士气 +8%',
+          cost: { gold: 100 },
+          reward: { knowledge: 135 },
+          buff: { id: 'evt_epic_song', label: '创邦史诗', duration: 75, mods: { moraleDelta: 8 } },
+          log: '恢弘史诗在剧场连演数日，城邦士气与典籍齐飞！',
+          oceanLog: '恢弘长歌在声波礼堂回荡不绝，礁邦士气与铭典齐飞！'
+        },
+        {
+          id: 'tour_neighbors',
+          label: '遣其巡演周边三城邦',
+          oceanLabel: '遣其巡演周边三礁邦',
+          hint: '零花费 · 全邻邦关系 +12 · 60秒全局产出 +5%',
+          oceanHint: '零花费 · 全邻礁关系 +12 · 60秒全局产出 +5%',
+          relDelta: 12,
+          buff: { id: 'evt_soft_power', label: '礼乐远播', duration: 60, mods: { globalBonus: 0.05 } },
+          log: '乐师巡演四方，周边城邦对我邦赞誉有加，商旅云集！',
+          oceanLog: '长歌巡演四海，周边礁邦对我礁邦赞誉有加，商旅云集！'
+        }
+      ]
+    },
+    {
+      id: 'tax_revolt_rumor',
+      minTech: 'tax_law',
+      title: '税率风波流言',
+      oceanTitle: '潮税怨言风波',
+      tag: '国库治理',
+      oceanTag: '礁邦税政',
+      desc: '坊间流传国库即将加征苛捐的谣言，几处工坊与商铺出现观望情绪。',
+      oceanDesc: '各处礁区流传珠贝司库即将加征重税的传闻，几处工室与货栈出现观望情绪。',
+      choices: [
+        {
+          id: 'tax_rebate',
+          label: '颁布恩诏退还部分商税',
+          oceanLabel: '颁布恩诏退还部分潮税',
+          hint: '耗 85 货币 · 60秒士气 +8%',
+          oceanHint: '耗 85 珠贝 · 60秒士气 +8%',
+          cost: { gold: 85 },
+          buff: { id: 'evt_tax_grace', label: '轻徭安民', duration: 60, mods: { moraleDelta: 8 } },
+          log: '退税恩诏立竿见影，流言消散、全邦士气大振！',
+          oceanLog: '退税通告立竿见影，传闻消散、全礁邦士气大振！'
+        },
+        {
+          id: 'publish_ledger',
+          label: '张榜公开司库税账',
+          oceanLabel: '刻石公开珠贝账目',
+          hint: '耗 60 知识 · 75秒全邦税收 +15% 且士气 +3%',
+          oceanHint: '耗 60 铭典 · 75秒全礁税收 +15% 且士气 +3%',
+          cost: { knowledge: 60 },
+          buff: { id: 'evt_open_ledger', label: '明账公信', duration: 75, mods: { taxBonus: 0.15, moraleDelta: 3 } },
+          log: '清晰透明的泥板账目赢得公信，纳税愈发踊跃！',
+          oceanLog: '清晰透明的玄武铭账赢得公信，交纳潮税愈发踊跃！'
+        },
+        {
+          id: 'enforce_tax',
+          label: '强令按章足额完税',
+          oceanLabel: '强令按章足额交纳',
+          hint: '立获 +160 货币 · 45秒士气 -4%',
+          oceanHint: '立获 +160 珠贝 · 45秒士气 -4%',
+          reward: { gold: 160 },
+          buff: { id: 'evt_iron_tax', label: '严征商税', duration: 45, mods: { moraleDelta: -4 } },
+          log: '税官强力催征充盈国库，但街巷士气一时低迷。',
+          oceanLog: '账官强力催征充盈珠贝库，但各区士气一时低迷。'
+        }
+      ]
+    },
+    {
+      id: 'wonder_quarry_vein',
+      minTech: 'ziggurat_blueprint',
+      title: '奇观石场奇脉',
+      oceanTitle: '圣殿玄武晶脉',
+      tag: '奇观工程',
+      oceanTag: '神殿工程',
+      desc: '为青铜奇观采石的工队劈开岩壁，竟发现一条罕见的洁白整石与伴生矿脉！',
+      oceanDesc: '为深海潮汐神殿开采基石的工队凿开裂壁，竟发现一条罕见的致密玄武晶岩脉！',
+      choices: [
+        {
+          id: 'quarry_wonder',
+          label: '全力开采供给奇观施工',
+          oceanLabel: '全力采掘供给神殿施工',
+          hint: '立获石料 +260 与烧制砖石 +22',
+          oceanHint: '立获玄武礁石 +260 与凝结玄武砖 +22',
+          reward: { stone: 260, brick: 22 },
+          log: '整批优质巨石与硬砖直运王庭高台，奇观工程提速！',
+          oceanLog: '整批致密玄武岩块与厚砖直运神殿基座，工程大幅提速！'
+        },
+        {
+          id: 'carve_relics',
+          label: '精雕青铜礼器献祭神殿',
+          oceanLabel: '精雕辉光礼器献祭圣殿',
+          hint: '立获青铜锭 +16、知识 +150 · 60秒士气 +6%',
+          oceanHint: '立获深海青铜锭 +16、铭典 +150 · 60秒士气 +6%',
+          reward: { bronze: 16, knowledge: 150 },
+          buff: { id: 'evt_relic_glory', label: '礼器辉光', duration: 60, mods: { moraleDelta: 6 } },
+          log: '瑰丽礼器陈列神殿，观者叹为观止，城邦威望远播！',
+          oceanLog: '瑰丽辉光礼器陈列圣殿，全礁邦士气高昂！'
+        }
+      ]
+    },
+    {
+      id: 'iron_meteor_find',
+      minTech: 'twin_bellows',
+      title: '天外陨铁坠落',
+      oceanTitle: '深海陨铁矿核',
+      tag: '铁器前兆',
+      oceanTag: '深海异矿',
+      desc: '一块漆黑沉重的天外陨铁坠落城郊，其硬度远超寻常青铜，引得全邦冶匠与学者争相围观！',
+      oceanDesc: '一块漆黑致密的深海陨铁矿核沉落海岭，其强度远超深海青铜，引得铸师与铭师争相探勘！',
+      choices: [
+        {
+          id: 'study_meteor',
+          label: '送入大书库拆解研析',
+          oceanLabel: '送入大铭殿拆解研析',
+          hint: '立获 +260 典籍知识 · 75秒学者产出 +25%',
+          oceanHint: '立获 +260 潮汐铭典 · 75秒学者产出 +25%',
+          reward: { knowledge: 260 },
+          buff: { id: 'evt_iron_study', label: '陨铁研析', duration: 75, mods: { knowledgeMult: 1.25 } },
+          log: '学者从陨铁晶纹中悟出高温炼铁奥秘，距铁器黎明更近一步！',
+          oceanLog: '铭典学者从陨铁矿核中悟出超压还原奥秘，距铁器黎明更近一步！'
+        },
+        {
+          id: 'forge_weapon',
+          label: '试锻锋锐仪仗兵刃',
+          oceanLabel: '试锻高强合金长戟',
+          hint: '立获青铜锭 +18 · 90秒全军战力 +22%',
+          oceanHint: '立获深海青铜锭 +18 · 90秒礁甲军力 +22%',
+          reward: { bronze: 18 },
+          buff: { id: 'evt_meteor_blade', label: '陨铁神兵', duration: 90, mods: { armyMult: 1.22 } },
+          log: '陨铁包刃的仪仗长矛寒芒夺目，周边强邦闻风敬畏！',
+          oceanLog: '陨铁嵌刃的深海长戟锐不可当，周边强礁闻风敬畏！'
+        },
+        {
+          id: 'enshrine_meteor',
+          label: '供奉神殿鼓舞国运',
+          oceanLabel: '供奉圣殿振奋礁运',
+          hint: '75秒全局产出 +8% 且士气 +6%',
+          oceanHint: '75秒全局产出 +8% 且士气 +6%',
+          buff: { id: 'evt_sky_gift', label: '天赐祥瑞', duration: 75, mods: { globalBonus: 0.08, moraleDelta: 6 } },
+          log: '城民视陨铁为时代更迭之瑞兆，百业干劲倍增！',
+          oceanLog: '族人视深海陨铁为纪元跃升之瑞兆，百业干劲倍增！'
+        }
+      ]
+    }
+  ];
+
+  // =========================================================================
+  // 9. 连续四季循环（90 秒/季，取代生硬昼夜切换）、天气与袭扰模板
+  // =========================================================================
+  const DAYS_PER_SEASON = 30;
   const SECONDS_PER_DAY = 3.0;
-  const DAY_CYCLE_SECONDS = 60.0;
+  const SECONDS_PER_SEASON = 90.0;
 
   const SEASONS = [
-    { id: 'spring', name: '春季', icon: '🌱', foodMult: 1.12, winterCold: false, summerHeat: false, desc: '春耕时节，粮食产出 +12%', oceanDesc: '暖流回升，藻贝粮产 +12%' },
-    { id: 'summer', name: '夏季', icon: '☀',  foodMult: 1.08, winterCold: false, summerHeat: true,  desc: '日照充沛，商贸兴旺，偶发旱情', oceanDesc: '上层透光充沛，洋流商贸兴旺，偶发贫营养期' },
-    { id: 'autumn', name: '秋季', icon: '🍂', foodMult: 1.18, winterCold: false, summerHeat: false, desc: '丰收收税季，粮食收获 +18%', oceanDesc: '丰沛洋流季，藻贝收成 +18%' },
-    { id: 'winter', name: '冬季', icon: '❄',  foodMult: 0.76, winterCold: true,  summerHeat: false, desc: '寒风凛冽，农产 -24%，怕冷物种更受影响', oceanDesc: '深海寒流涌动，藻贝 -24%，怕冷物种更受影响' }
+    {
+      id: 'spring', name: '春季', icon: '🌸', oceanIcon: '🌊',
+      landBadge: '🌸 春季 · 暖风开航',
+      oceanBadge: '🌊 春季 · 暖潮初涌',
+      foodMult: 1.12, winterCold: false, summerHeat: false,
+      desc: '暖风开航、春耕勃发，粮食产出 +12%',
+      oceanDesc: '暖潮初涌、浮游丰沛，藻贝粮产 +12%'
+    },
+    {
+      id: 'summer', name: '夏季', icon: '☀', oceanIcon: '☀',
+      landBadge: '☀ 夏季 · 烈日丰收',
+      oceanBadge: '☀ 夏季 · 透亮碧流',
+      foodMult: 1.08, winterCold: false, summerHeat: true,
+      desc: '烈日充沛、商贸兴旺，粮产 +8%，偶发旱情',
+      oceanDesc: '透亮碧流、洋流畅达，藻产 +8%，偶发贫营养期'
+    },
+    {
+      id: 'autumn', name: '秋季', icon: '🍁', oceanIcon: '🪸',
+      landBadge: '🍁 秋季 · 金秋商汛',
+      oceanBadge: '🪸 秋季 · 琥珀丰汛',
+      foodMult: 1.18, winterCold: false, summerHeat: false,
+      desc: '金秋商汛、丰收收税，粮食产出 +18%',
+      oceanDesc: '琥珀丰汛、暖流厚积，藻贝收成 +18%'
+    },
+    {
+      id: 'winter', name: '冬季', icon: '❄', oceanIcon: '❄',
+      landBadge: '❄ 冬季 · 霜雪围炉',
+      oceanBadge: '❄ 冬季 · 寒流清澈',
+      foodMult: 0.76, winterCold: true, summerHeat: false,
+      desc: '霜雪清朗、围炉铸铜，农产 -24%，怕冷物种更受影响',
+      oceanDesc: '寒流清澈、热泉映辉，藻贝 -24%，怕冷物种更受影响'
+    }
   ];
 
   const WEATHERS = {
@@ -1194,14 +1999,14 @@
 
   const RAID_TEMPLATES = {
     land: [
-      { id: 'bandits',  name: '商路流寇',     power: 24, zone: 'harbor',   loot: { gold: 75, food: 80, copper: 28 }, sprite: 'enc_hyena' },
-      { id: 'raiders',  name: '青铜掠夺轻骑', power: 44, zone: 'frontier', loot: { gold: 130, copper: 55, tin: 38 }, sprite: 'enc_raptor' },
-      { id: 'warband',  name: '敌邦攻城前锋', power: 68, zone: 'acropolis', loot: { gold: 210, copper: 75, tin: 60, bronze: 10 }, sprite: 'enc_raptor' }
+      { id: 'bandits',  name: '商路流寇',     power: 24, zone: 'harbor',   loot: { gold: 75, food: 80, copper: 28 }, sprite: 'spr_raider_land' },
+      { id: 'raiders',  name: '青铜掠夺轻骑', power: 44, zone: 'frontier', loot: { gold: 130, copper: 55, tin: 38 }, sprite: 'spr_raider_land' },
+      { id: 'warband',  name: '敌邦攻城前锋', power: 68, zone: 'acropolis', loot: { gold: 210, copper: 75, tin: 60, bronze: 10 }, sprite: 'spr_raider_land' }
     ],
     ocean: [
-      { id: 'sharks',   name: '商道掠食鲨群', power: 24, zone: 'harbor',   loot: { gold: 75, food: 85, copper: 28 }, sprite: 'enc_shark_early' },
-      { id: 'raiders',  name: '深沟劫掠蟹团', power: 44, zone: 'frontier', loot: { gold: 130, copper: 55, tin: 38 }, sprite: 'enc_eurypterid' },
-      { id: 'warband',  name: '敌礁攻城先遣队', power: 68, zone: 'acropolis', loot: { gold: 210, copper: 75, tin: 60, bronze: 10 }, sprite: 'enc_shark_early' }
+      { id: 'sharks',   name: '商道掠袭礁贼', power: 24, zone: 'harbor',   loot: { gold: 75, food: 85, copper: 28 }, sprite: 'spr_raider_ocean' },
+      { id: 'raiders',  name: '深沟劫掠蟹团', power: 44, zone: 'frontier', loot: { gold: 130, copper: 55, tin: 38 }, sprite: 'spr_raider_ocean' },
+      { id: 'warband',  name: '敌礁攻城先遣队', power: 68, zone: 'acropolis', loot: { gold: 210, copper: 75, tin: 60, bronze: 10 }, sprite: 'spr_raider_ocean' }
     ]
   };
 
@@ -1330,11 +2135,12 @@
   }
 
   function getGovDisplay(gov, profile) {
-    if (!gov) return { id: '', name: '', pros: '', cons: '' };
+    if (!gov) return { id: '', name: '', shortTag: '', pros: '', cons: '' };
     const isAq = !!(profile && profile.isAquatic);
     return {
       id: gov.id,
       name: (isAq && gov.oceanName) || gov.name,
+      shortTag: (isAq && gov.oceanShortTag) || gov.shortTag || '',
       pros: (isAq && gov.oceanPros) || gov.pros,
       cons: (isAq && gov.oceanCons) || gov.cons
     };
@@ -1347,6 +2153,49 @@
       id: nb.id,
       name: (isAq && nb.oceanName) || nb.name,
       specialty: (isAq && nb.oceanSpecialty) || nb.specialty
+    };
+  }
+
+  function getDoctrineForkDisplay(fork, profile) {
+    if (!fork) return { id: '', title: '', subtitle: '', choices: [] };
+    const isAq = !!(profile && profile.isAquatic);
+    return {
+      id: fork.id,
+      act: fork.act,
+      unlockTech: fork.unlockTech,
+      title: (isAq && fork.oceanTitle) || fork.title,
+      subtitle: fork.subtitle || '',
+      choices: (fork.choices || []).map(c => getDoctrineChoiceDisplay(c, profile))
+    };
+  }
+
+  function getDoctrineChoiceDisplay(ch, profile) {
+    if (!ch) return { id: '', name: '', shortStat: '', flawShort: '', desc: '', mods: {} };
+    const isAq = !!(profile && profile.isAquatic);
+    return {
+      id: ch.id,
+      name: (isAq && ch.oceanName) || ch.name,
+      shortStat: (isAq && ch.oceanShortStat) || ch.shortStat,
+      flawShort: (isAq && ch.oceanFlawShort) || ch.flawShort,
+      desc: (isAq && ch.oceanDesc) || ch.desc,
+      mods: ch.mods || {}
+    };
+  }
+
+  function getDilemmaEventDisplay(ev, profile) {
+    if (!ev) return null;
+    const isAq = !!(profile && profile.isAquatic);
+    return {
+      id: ev.id,
+      title: (isAq && ev.oceanTitle) || ev.title,
+      tag: (isAq && ev.oceanTag) || ev.tag,
+      desc: (isAq && ev.oceanDesc) || ev.desc,
+      choices: (ev.choices || []).map(ch => ({
+        ...ch,
+        label: (isAq && ch.oceanLabel) || ch.label,
+        hint: (isAq && ch.oceanHint) || ch.hint,
+        log: (isAq && ch.oceanLog) || ch.log
+      }))
     };
   }
 
@@ -1401,7 +2250,7 @@
 
       moraleBonus: 0,
       overcrowdMoralePenaltyMult: 1.0,
-      nightProdMult: 1.0,
+      winterStormProdMult: 1.0,
       sunnyDayProdMult: 1.0,
       sunnyFoodConsumeMult: 1.0,
       droughtFoodConsumeMult: 1.0,
@@ -1514,12 +2363,12 @@
         pushFx('种族短板', '只爱吃肉', '庄园农产 -15%', 'neg');
         break;
       case 'felid':
-        mods.nightProdMult *= 1.22;
+        mods.winterStormProdMult *= 1.22;
         mods.craftMult *= 1.06;
         mods.knowledgeMult *= 1.10;
         mods.lumberMult *= 0.88;
         mods.stoneMult *= 0.88;
-        pushFx('种族优点', '夜行伏击', '夜晚全产出 +22%', 'pos');
+        pushFx('种族优点', '寒冬敏锐', '寒冬与阴雨骤雨期全产出 +22%', 'pos');
         pushFx('种族优点', '手巧好奇', '精炼效率 +6%，知识产出 +10%', 'pos');
         pushFx('种族短板', '不爱苦力', '伐木与采石速度 -12%', 'neg');
         break;
@@ -1603,11 +2452,11 @@
         pushFx('种族短板', '怕阴雨天', '阴雨或霜雪天产出 -15%', 'neg');
         break;
       case 'teuthid':
-        mods.nightProdMult *= 1.14;
+        mods.winterStormProdMult *= 1.16;
         mods.knowledgeMult *= 1.12;
         mods.armyPowerMult *= 1.20;
         mods.raidLossMult *= 1.20;
-        pushFx('种族优点', '发光交流', '暗海夜晚产出 +14%，潮汐铭典 +12%', 'pos');
+        pushFx('种族优点', '微光敏锐', '寒冬与深海浊流期产出 +16%，潮汐铭典 +12%', 'pos');
         pushFx('种族优点', '成群结队', '礁甲军团战力 +20%', 'pos');
         pushFx('种族短板', '身子软', '遭袭损失 +20%', 'neg');
         break;
@@ -1688,10 +2537,10 @@
         mods.knowledgeMult *= 1.12;
         mods.allProdMult *= 1.04;
         mods.spoilageMult *= 0.70;
-        mods.sunnyDayProdMult *= 0.82;
+        mods.sunnyDayProdMult *= 0.85;
         pushFx('种族优点', '全身相连', '典籍知识 +12%，全邦协作 +4%', 'pos');
         pushFx('种族优点', '分解万物', '余粮腐败额外 -30%', 'pos');
-        pushFx('种族短板', '见不得光', '晴朗白昼产出 -18%（阴雨与夜间正常）', 'neg');
+        pushFx('种族短板', '见不得光', '夏季与晴朗天产出 -15%（阴雨与冬季正常）', 'neg');
         break;
       case 'agaric':
         mods.popGrowthMult *= 1.25;
@@ -1710,7 +2559,7 @@
       case 'valley':
         mods.farmMult *= 1.15;
         mods.buildCostMult *= 0.96;
-        pushFx('落脚地形', hab.name, isAq ? '藻庄产出 +15%，城建造价 -4%' : '庄园粮产 +15%，城建造价 -4%', 'env');
+        pushFx('落脚地形', hab.name, isAq ? '藻庄产出 +15%，礁邦造价 -4%' : '庄园粮产 +15%，城建造价 -4%', 'env');
         break;
       case 'coastal':
         mods.tradeVolumeMult *= 1.15;
@@ -1734,14 +2583,14 @@
         mods.popGrowthMult *= 1.20;
         mods.lumberMult *= 1.14;
         mods.winterExtraCold = applyHabPenalty;
-        pushFx('落脚地形', hab.name, isAq ? '人口增长 +20%、采藻韧木 +14%（寒流更长）' : '人口增长 +20%、伐木 +14%（寒季更长）', 'env');
+        pushFx('落脚地形', hab.name, isAq ? '人口增长 +20%、割藻 +14%（寒流更长）' : '人口增长 +20%、伐木 +14%（寒季更长）', 'env');
         break;
       case 'desert':
         mods.stoneMult *= 1.18;
         mods.goldMult *= 1.08;
         mods.droughtChanceBonus += 0.25;
         if (applyHabPenalty) mods.lumberMult *= 0.78;
-        pushFx('落脚地形', hab.name, `${isAq ? '采礁 +18%、商税 +8%' : '采石 +18%、商税 +8%'}${applyHabPenalty ? (isAq ? '；藻林稀疏 -22%' : '；林稀伐木 -22%') : '（双手灵巧免疫减益）'}`, 'env');
+        pushFx('落脚地形', hab.name, `${isAq ? '采礁 +18%、商税 +8%' : '采石 +18%、商税 +8%'}${applyHabPenalty ? (isAq ? '；藻原稀疏 -22%' : '；林稀伐木 -22%') : '（双手灵巧免疫减益）'}`, 'env');
         break;
     }
 
@@ -1754,7 +2603,7 @@
     if (imprintIds.includes('silicate_wall')) {
       mods.capMult *= 1.12;
       mods.raidLossMult *= 0.85;
-      pushFx('史前印记', '坚硬外壳', '全城邦库容 +12%，遭袭损失 -15%', 'pos');
+      pushFx('史前印记', '坚硬外壳', isAq ? '全礁邦库容 +12%，遭袭损失 -15%' : '全城邦库容 +12%，遭袭损失 -15%', 'pos');
     }
     if (imprintIds.includes('chemosynthesis')) {
       mods.winterImmune = true;
@@ -1792,6 +2641,12 @@
   const ZONE_BY_ID = Object.fromEntries(ZONES.map(z => [z.id, z]));
   const GOV_BY_ID = Object.fromEntries(GOVERNMENTS.map(g => [g.id, g]));
   const NEIGHBOR_BY_ID = Object.fromEntries(NEIGHBORS.map(n => [n.id, n]));
+  const DOCTRINE_BY_ID = Object.fromEntries(DOCTRINES.map(d => [d.id, d]));
+  const DOCTRINE_CHOICE_BY_ID = {};
+  for (const fork of DOCTRINES) {
+    for (const ch of fork.choices) DOCTRINE_CHOICE_BY_ID[ch.id] = { forkId: fork.id, ...ch };
+  }
+  const DILEMMA_BY_ID = Object.fromEntries(DILEMMA_EVENTS.map(e => [e.id, e]));
 
   function isZoneUnlocked(zoneId, state) {
     if (!zoneId || zoneId === 'overview') return true;
@@ -1861,9 +2716,14 @@
     GOV_BY_ID,
     NEIGHBORS,
     NEIGHBOR_BY_ID,
+    DOCTRINES,
+    DOCTRINE_BY_ID,
+    DOCTRINE_CHOICE_BY_ID,
+    DILEMMA_EVENTS,
+    DILEMMA_BY_ID,
     DAYS_PER_SEASON,
     SECONDS_PER_DAY,
-    DAY_CYCLE_SECONDS,
+    SECONDS_PER_SEASON,
     SEASONS,
     WEATHERS,
     RAID_TEMPLATES,
@@ -1872,6 +2732,9 @@
     getWonderStageDisplay,
     getGovDisplay,
     getNeighborDisplay,
+    getDoctrineForkDisplay,
+    getDoctrineChoiceDisplay,
+    getDilemmaEventDisplay,
     computeTraitModifiers,
     isZoneUnlocked,
     getZoneDisplayName,

@@ -33,10 +33,10 @@
         <span id="powerHeaderBadge" class="hidden lg:inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-full bg-sky-100/90 text-sky-950 border border-sky-400/80 font-semibold mono">
           ⚡ 0/0 MW
         </span>
-        <span id="clockWeatherBadge" class="hidden sm:inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-full bg-teal-50 text-teal-900 border border-teal-300 font-medium">
-          ☀ 春季 · 第1天 · 晴朗
+        <span id="clockWeatherBadge" class="hidden sm:inline-flex items-center gap-1 text-xs px-2.5 py-0.5 rounded-full bg-teal-50 text-teal-900 border border-teal-300 font-semibold cursor-help">
+          🌸 春季 · 融雪开耕 · 晴朗
         </span>
-        <span id="moraleBadge" class="inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-full bg-white/90 text-stone-800 border border-stone-300 font-semibold mono">
+        <span id="moraleBadge" class="inline-flex items-center gap-1 text-xs px-2.5 py-0.5 rounded-full bg-white/90 text-stone-800 border border-stone-300 font-semibold mono cursor-help">
           士气 100%
         </span>
       </div>
@@ -196,15 +196,16 @@
 
         <!-- 16:9 LOCKED PIXEL DIORAMA VIEWPORT -->
         <div id="stageWrap" class="stage-wrap rounded-lg border-2 border-[#9aa5b4] bg-[#e2e5ea] shadow-sm overflow-hidden shrink-0 select-none">
-          <div class="px-2.5 py-1 bg-[#dce1e8] border-b border-[#b4beca] flex items-center justify-between gap-2 text-[11px] whitespace-nowrap overflow-hidden">
+          <div class="px-2.5 py-1 bg-[#dce1e8] border-b border-[#b4beca] flex items-center justify-between gap-2 text-xs whitespace-nowrap overflow-hidden">
             <div class="flex items-center gap-1.5 font-bold text-slate-900 min-w-0">
               <span class="w-2 h-2 rounded-xs bg-slate-800 pulse-soft shrink-0"></span>
-              <span id="zoneStatusBadge" class="shrink-0 px-1.5 py-0.5 rounded bg-slate-800 text-amber-50 text-[10px] font-semibold">帝国总览</span>
-              <span id="stageQuickStatus" class="font-normal mono text-[10px] px-2 py-0.5 rounded bg-white/90 border border-slate-300 text-slate-700 truncate">
-                已开辟 2/5 个区域 · 点击已开辟区域进入互动 · 滚轮缩放
+              <span id="zoneStatusBadge" class="shrink-0 px-1.5 py-0.5 rounded bg-slate-800 text-amber-50 text-[11px] font-semibold">帝国总览</span>
+              <button id="btnEventPill" class="sf-event-pill hidden shrink-0" title="点击决断帝国事件">⚡ 帝国抉择</button>
+              <span id="stageQuickStatus" class="font-normal mono text-[11px] px-2 py-0.5 rounded bg-white/90 border border-slate-300 text-slate-700 truncate">
+                已开辟 2/5 区域
               </span>
             </div>
-            <div class="flex items-center gap-1 text-[10px] text-stone-600 shrink-0">
+            <div class="flex items-center gap-1 text-[11px] text-stone-600 shrink-0">
               <div id="zoneNavBar" class="hidden md:flex items-center gap-0.5 bg-white/85 px-1 py-0.5 rounded border border-[#b4beca]">
                 <button data-zone="overview" class="zone-nav-btn px-1.5 py-0.2 rounded bg-slate-800 text-white font-semibold">总览</button>
                 <button data-zone="capital" class="zone-nav-btn px-1.5 py-0.2 rounded text-stone-700 hover:bg-slate-200">王都</button>
@@ -231,23 +232,20 @@
         <div class="flex items-center justify-between border-b border-stone-300 px-1 shrink-0">
           <div class="flex items-center gap-0.5 sm:gap-1 overflow-x-auto">
             <button data-tab="build" class="evolve-tab active">
-              帝国建设 <span id="buildTabBadge" class="ml-1 text-[10px] mono text-stone-500">(2)</span>
+              <span id="buildTabLabel">帝国建设</span> <span id="buildTabBadge" class="ml-1 text-[11px] mono text-stone-500">(1)</span>
             </button>
             <button data-tab="industry" class="evolve-tab">
-              <span id="industryTabLabel">高炉与岗位</span> <span id="jobsTabBadge" class="ml-1 px-1.5 py-0.2 rounded-full bg-slate-200 text-slate-800 text-[10px] mono">8/8</span>
+              <span id="industryTabLabel">高炉与岗位</span> <span id="jobsTabBadge" class="ml-1 px-1.5 py-0.2 rounded-full bg-slate-200 text-slate-800 text-[11px] mono">3/4</span>
             </button>
             <button data-tab="civic" class="evolve-tab">
-              帝政与行省 <span id="civicTabBadge" class="ml-1 px-1.5 py-0.2 rounded-full bg-sky-100 text-sky-950 text-[10px] mono">0/3省</span>
+              <span id="civicTabLabel">帝政与行省</span> <span id="civicTabBadge" class="ml-1 px-1.5 py-0.2 rounded-full bg-sky-100 text-sky-950 text-[11px] mono">0/3省</span>
             </button>
             <button data-tab="tech" class="evolve-tab">
-              科技树 <span id="techTabBadge" class="ml-1 px-1.5 py-0.2 rounded-full bg-amber-100 text-amber-900 text-[10px] mono">0/38</span>
+              科技树 <span id="techTabBadge" class="ml-1 px-1.5 py-0.2 rounded-full bg-amber-100 text-amber-900 text-[11px] mono">0/48</span>
             </button>
             <button data-tab="traits" class="evolve-tab">
-              族群特质 <span id="traitsTabBadge" class="ml-1 px-1.5 py-0.2 rounded-full bg-teal-100 text-teal-900 text-[10px] mono">查看</span>
+              族群特质 <span id="traitsTabBadge" class="ml-1 px-1.5 py-0.2 rounded-full bg-teal-100 text-teal-900 text-[11px] mono">查看</span>
             </button>
-          </div>
-          <div class="text-[10.5px] text-stone-500 hidden xl:block whitespace-nowrap shrink-0">
-            点击地图切入子场景 · <span class="mono">Q+点</span> 加入建造队列 · <span class="mono">Esc</span> 返回总览
           </div>
         </div>
 
@@ -260,34 +258,40 @@
             <div id="wonderSection" class="hidden wonder-card rounded-lg p-2.5 space-y-2">
               <div class="flex flex-wrap items-center justify-between gap-1.5">
                 <div class="flex items-center gap-1.5 min-w-0">
-                  <span id="wonderTitle" class="text-xs font-bold text-amber-950">🏛 四阶铁器奇观</span>
-                  <span id="wonderStageBadge" class="text-[10px] mono px-1.5 py-0.2 rounded-full bg-slate-800 text-amber-50 font-bold">0 / 4 阶</span>
+                  <span id="wonderTitle" class="text-sm font-bold text-amber-950">🏛 四阶铁器奇观</span>
+                  <span id="wonderStageBadge" class="text-[11px] mono px-2 py-0.5 rounded-full bg-slate-800 text-amber-50 font-bold">0 / 4 阶</span>
                 </div>
-                <span id="wonderDiscountBadge" class="hidden text-[10px] px-1.5 py-0.2 rounded bg-teal-100 border border-teal-300 text-teal-900 font-semibold">造价减免生效</span>
+                <span id="wonderDiscountBadge" class="hidden text-[11px] px-2 py-0.5 rounded bg-teal-100 border border-teal-300 text-teal-900 font-semibold">造价减免</span>
               </div>
-              <div id="wonderStepsBar" class="grid grid-cols-2 sm:grid-cols-4 gap-1"></div>
-              <div id="wonderActiveBonuses" class="hidden text-[10.5px] text-teal-900 bg-teal-50/85 border border-teal-200 rounded px-2 py-1 leading-snug"></div>
+              <div id="wonderStepsBar" class="grid grid-cols-2 sm:grid-cols-4 gap-1.5"></div>
+              <div id="wonderActiveBonuses" class="hidden text-xs text-teal-900 bg-teal-50/85 border border-teal-200 rounded px-2.5 py-1 leading-snug"></div>
               <div id="wonderActionSlot"></div>
             </div>
 
             <!-- Early City-Confederacy Drift Warning -->
-            <div id="confedAlertStrip" class="hidden rounded-lg bg-rose-50/90 border border-rose-300 px-2.5 py-1.5 text-[11px] text-rose-950 flex items-center justify-between gap-2">
+            <div id="confedAlertStrip" class="hidden rounded-lg bg-rose-50/90 border border-rose-300 px-3 py-1.5 text-xs text-rose-950 flex items-center justify-between gap-2">
               <span id="confedAlertText"></span>
-              <button id="btnJumpGov" class="px-2 py-0.5 rounded bg-rose-700 hover:bg-rose-800 text-white text-[10px] font-bold shrink-0">前往改制 →</button>
+              <button id="btnJumpGov" class="px-2.5 py-1 rounded bg-rose-700 hover:bg-rose-800 text-white text-xs font-bold shrink-0">前往改制 →</button>
+            </div>
+
+            <!-- Doctrine Fork Ready Nudge -->
+            <div id="doctrineAlertStrip" class="hidden rounded-lg bg-teal-50/95 border border-teal-400 px-3 py-1.5 text-xs text-teal-950 flex items-center justify-between gap-2">
+              <span id="doctrineAlertText"></span>
+              <button id="btnJumpDoctrine" class="px-2.5 py-1 rounded bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold shrink-0">前往抉择 →</button>
             </div>
 
             <div id="quickTechSection">
               <div class="flex items-center justify-between mb-1 px-0.5">
-                <span class="text-[11px] font-bold text-amber-900">可研究的铁器突破</span>
-                <span id="quickTechHint" class="text-[10px] text-stone-500">四幕 38 项突破：高炉炼钢、机械动力、三省一统与蒸汽黎明</span>
+                <span class="text-xs font-bold text-amber-900">可研究突破</span>
+                <span id="quickTechHint" class="text-[11px] text-stone-500">悬停查看详情</span>
               </div>
               <div id="gridQuickTechs" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-1.5"></div>
             </div>
 
             <div>
               <div class="flex items-center justify-between mb-1 px-0.5">
-                <span id="lblBuildingsSection" class="text-[11px] font-bold text-stone-700">帝国建筑（18 座可见工程）</span>
-                <span class="text-[10px] text-stone-500">按住 Q 点击可加入右侧建造队列</span>
+                <span id="lblBuildingsSection" class="text-xs font-bold text-stone-700">帝国建筑 (18)</span>
+                <span class="text-[11px] text-stone-500">悬停看详情 · Q 排队</span>
               </div>
               <div id="gridBuildings" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-1.5"></div>
             </div>
@@ -317,13 +321,13 @@
                   <!-- Fuel Axis -->
                   <div class="iron-axis-box space-y-1.5">
                     <div class="flex items-center justify-between">
-                      <span class="text-[11px] font-bold text-slate-800">① 供能燃料轴</span>
-                      <span id="furnaceFuelSumBadge" class="mono text-[10px] text-stone-600">已配 0 / 0 炉</span>
+                      <span class="text-xs font-bold text-slate-800">① 供能燃料轴</span>
+                      <span id="furnaceFuelSumBadge" class="mono text-[11px] text-stone-600">0 / 0 炉</span>
                     </div>
-                    <div class="flex items-center justify-between gap-2 bg-stone-50 rounded border border-stone-200 px-2 py-1">
+                    <div id="furnaceWoodRow" class="flex items-center justify-between gap-2 bg-stone-50 rounded border border-stone-200 px-2.5 py-1.5 cursor-help">
                       <div class="min-w-0">
-                        <div id="lblFuelWood" class="text-[11px] font-bold text-amber-900">常规配材供能</div>
-                        <div id="furnaceWoodDesc" class="text-[9.5px] mono text-stone-500">耗 2.6/s</div>
+                        <div id="lblFuelWood" class="text-xs font-bold text-amber-900">常规配材供能</div>
+                        <div id="furnaceWoodDesc" class="text-[11px] mono text-stone-500">耗 3.0/s</div>
                       </div>
                       <div class="flex items-center gap-1 shrink-0">
                         <button id="btnFurnaceWoodDec" class="w-6 h-6 rounded bg-stone-200 hover:bg-stone-300 text-stone-800 font-bold text-xs disabled:opacity-40">-</button>
@@ -331,10 +335,10 @@
                         <button id="btnFurnaceWoodInc" class="w-6 h-6 rounded bg-amber-700 hover:bg-amber-800 text-white font-bold text-xs disabled:opacity-40">+</button>
                       </div>
                     </div>
-                    <div class="flex items-center justify-between gap-2 bg-slate-50 rounded border border-slate-200 px-2 py-1">
+                    <div id="furnaceCoalRow" class="flex items-center justify-between gap-2 bg-slate-50 rounded border border-slate-200 px-2.5 py-1.5 cursor-help">
                       <div class="min-w-0">
-                        <div id="lblFuelCoal" class="text-[11px] font-bold text-slate-900">高能碳矿供能</div>
-                        <div id="furnaceCoalDesc" class="text-[9.5px] mono text-teal-800">耗 0.35/s · +12% 炉效</div>
+                        <div id="lblFuelCoal" class="text-xs font-bold text-slate-900">高能碳矿供能</div>
+                        <div id="furnaceCoalDesc" class="text-[11px] mono text-teal-800">耗 0.30/s · +8%</div>
                       </div>
                       <div class="flex items-center gap-1 shrink-0">
                         <button id="btnFurnaceCoalDec" class="w-6 h-6 rounded bg-stone-200 hover:bg-stone-300 text-stone-800 font-bold text-xs disabled:opacity-40">-</button>
@@ -347,13 +351,13 @@
                   <!-- Output Axis -->
                   <div class="iron-axis-box space-y-1.5">
                     <div class="flex items-center justify-between">
-                      <span class="text-[11px] font-bold text-slate-800">② 冶炼产出轴（缺料先保铁矿）</span>
-                      <span id="furnaceOutSumBadge" class="mono text-[10px] text-stone-600">已配 0 / 0 炉</span>
+                      <span id="lblFurnaceOutputAxis" class="text-xs font-bold text-slate-800">② 冶炼产出轴</span>
+                      <span id="furnaceOutSumBadge" class="mono text-[11px] text-stone-600">0 / 0 炉</span>
                     </div>
-                    <div class="flex items-center justify-between gap-2 bg-stone-50 rounded border border-stone-200 px-2 py-1">
+                    <div id="furnaceIronRow" class="flex items-center justify-between gap-2 bg-stone-50 rounded border border-stone-200 px-2.5 py-1.5 cursor-help">
                       <div class="min-w-0">
-                        <div id="lblModeIron" class="text-[11px] font-bold text-slate-800">增产铁矿模式</div>
-                        <div id="furnaceIronDesc" class="text-[9.5px] mono text-teal-800">每炉铁矿产出 ×1.12</div>
+                        <div id="lblModeIron" class="text-xs font-bold text-slate-800">矿产增幅模式</div>
+                        <div id="furnaceIronDesc" class="text-[11px] mono text-teal-800">每炉 +10%</div>
                       </div>
                       <div class="flex items-center gap-1 shrink-0">
                         <button id="btnFurnaceIronDec" class="w-6 h-6 rounded bg-stone-200 hover:bg-stone-300 text-stone-800 font-bold text-xs disabled:opacity-40">-</button>
@@ -361,10 +365,10 @@
                         <button id="btnFurnaceIronInc" class="w-6 h-6 rounded bg-teal-700 hover:bg-teal-800 text-white font-bold text-xs disabled:opacity-40">+</button>
                       </div>
                     </div>
-                    <div class="flex items-center justify-between gap-2 bg-indigo-50/75 rounded border border-indigo-200 px-2 py-1">
+                    <div id="furnaceSteelRow" class="flex items-center justify-between gap-2 bg-indigo-50/75 rounded border border-indigo-200 px-2.5 py-1.5 cursor-help">
                       <div class="min-w-0">
-                        <div id="lblModeSteel" class="text-[11px] font-bold text-indigo-950">精钢冶炼模式</div>
-                        <div id="furnaceSteelDesc" class="text-[9.5px] mono text-indigo-800">2.0铁 + 0.3煤 → 1.0钢/s</div>
+                        <div id="lblModeSteel" class="text-xs font-bold text-indigo-950">精钢冶炼模式</div>
+                        <div id="furnaceSteelDesc" class="text-[11px] mono text-indigo-800">→ 1.0/s</div>
                       </div>
                       <div class="flex items-center gap-1 shrink-0">
                         <button id="btnFurnaceSteelDec" class="w-6 h-6 rounded bg-stone-200 hover:bg-stone-300 text-stone-800 font-bold text-xs disabled:opacity-40">-</button>
@@ -375,12 +379,12 @@
                   </div>
                 </div>
 
-                <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-200/90 text-[10.5px]">
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-200/90 text-xs">
                   <span id="furnaceLiveSummary" class="mono text-slate-800 font-semibold"></span>
                   <div class="flex flex-wrap items-center gap-1">
-                    <button id="btnFurnacePresetIron" class="px-2 py-0.5 rounded bg-white hover:bg-teal-50 border border-slate-300 text-[10px] font-semibold text-teal-900">全炉增铁</button>
-                    <button id="btnFurnacePresetBal" class="px-2 py-0.5 rounded bg-white hover:bg-slate-100 border border-slate-300 text-[10px] font-semibold text-slate-800">半铁半钢</button>
-                    <button id="btnFurnacePresetSteel" class="px-2 py-0.5 rounded bg-white hover:bg-indigo-50 border border-indigo-300 text-[10px] font-semibold text-indigo-900">全力炼钢</button>
+                    <button id="btnFurnacePresetIron" class="px-2 py-0.5 rounded bg-white hover:bg-teal-50 border border-slate-300 text-[11px] font-semibold text-teal-900">全炉增铁</button>
+                    <button id="btnFurnacePresetBal" class="px-2 py-0.5 rounded bg-white hover:bg-slate-100 border border-slate-300 text-[11px] font-semibold text-slate-800">半铁半钢</button>
+                    <button id="btnFurnacePresetSteel" class="px-2 py-0.5 rounded bg-white hover:bg-indigo-50 border border-indigo-300 text-[11px] font-semibold text-indigo-900">全力炼钢</button>
                   </div>
                 </div>
               </div>
@@ -391,32 +395,32 @@
               <div class="flex flex-wrap items-center justify-between gap-1.5">
                 <div class="flex items-center gap-1.5">
                   <span id="powerGridTitle" class="text-xs font-bold text-sky-950">⚡ 机械动力网格</span>
-                  <span id="powerBalanceBadge" class="text-[10px] mono px-2 py-0.2 rounded-full bg-sky-700 text-white font-bold">0 / 0 MW</span>
+                  <span id="powerBalanceBadge" class="text-[11px] mono px-2 py-0.2 rounded-full bg-sky-700 text-white font-bold">0 / 0 MW</span>
                 </div>
-                <span id="powerBoilerBadge" class="text-[10px] mono text-sky-900 font-semibold"></span>
+                <span id="powerBoilerBadge" class="text-[11px] mono text-sky-900 font-semibold"></span>
               </div>
 
-              <div id="powerLockedNotice" class="text-[11px] text-stone-600 bg-white/80 border border-stone-300 rounded px-2.5 py-1.5">
-                研究动力传动并建造轮机磨坊后开启机械动力网格：逐座切换「增粮 ↔ +2 MW 动力」，按优先级赋能四大工业模块！
+              <div id="powerLockedNotice" class="text-xs text-stone-600 bg-white/80 border border-stone-300 rounded px-2.5 py-1.5">
+                研究动力传动并建造轮机站后开启机械动力网格。
               </div>
 
               <div id="powerControlBody" class="hidden space-y-2">
-                <div class="rounded-lg bg-white/90 border border-sky-200 px-2.5 py-1.5 flex flex-wrap items-center justify-between gap-2">
+                <div id="millSwitcherRow" class="rounded-lg bg-white/90 border border-sky-200 px-2.5 py-1.5 flex flex-wrap items-center justify-between gap-2 cursor-help">
                   <div class="min-w-0">
-                    <div id="lblMillSwitcher" class="text-[11px] font-bold text-slate-900">动力轮机模式切换</div>
-                    <div id="millGrindInfo" class="text-[10px] mono text-emerald-800"></div>
+                    <div id="lblMillSwitcher" class="text-xs font-bold text-slate-900">动力轮机分配</div>
+                    <div id="millGrindInfo" class="text-[11px] mono text-emerald-800"></div>
                   </div>
                   <div class="flex items-center gap-1.5 shrink-0">
-                    <span class="text-[10px] text-stone-500">增粮</span>
+                    <span class="text-[11px] text-stone-500">增粮</span>
                     <button id="btnMillPowerDec" class="w-6 h-6 rounded bg-emerald-100 hover:bg-emerald-200 border border-emerald-400 text-emerald-900 font-bold text-xs disabled:opacity-40">-</button>
-                    <span id="millPowerCount" class="mono text-xs font-bold text-sky-900 min-w-[44px] text-center">0/0 动力</span>
+                    <span id="millPowerCount" class="mono text-xs font-bold text-sky-900 min-w-[48px] text-center">0/0 动力</span>
                     <button id="btnMillPowerInc" class="w-6 h-6 rounded bg-sky-700 hover:bg-sky-800 text-white font-bold text-xs disabled:opacity-40">+</button>
-                    <span id="millPowerInfo" class="mono text-[10px] font-bold text-sky-800">+0 MW</span>
+                    <span id="millPowerInfo" class="mono text-[11px] font-bold text-sky-800">+0 MW</span>
                   </div>
                 </div>
 
-                <div class="text-[10px] text-stone-600 flex items-center justify-between px-0.5">
-                  <span>点击切换开关（严格按 1→4 优先级自动配电，动力不足逐项降级）</span>
+                <div class="text-[11px] text-stone-600 flex items-center justify-between px-0.5">
+                  <span>配电开关（优先级 1→4 · 悬停看详情）</span>
                   <span id="powerEfficiencyNote" class="mono text-sky-800 font-semibold"></span>
                 </div>
                 <div id="powerModulesGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-1.5"></div>
@@ -425,11 +429,11 @@
 
             <!-- 3. 10 Jobs Allocation -->
             <div class="rounded-lg bg-slate-100/90 border border-slate-300 px-3 py-1.5 flex flex-wrap items-center justify-between gap-2">
-              <span class="text-[11px] text-stone-700">
-                <strong class="text-stone-900">帝国分工：</strong>点击任意不封顶岗位标题，可设为 <strong class="text-teal-800">★默认岗位</strong>（新人口自动补位）。
+              <span class="text-xs font-bold text-stone-800">
+                人口分工 <span class="font-normal text-stone-500">· 点标题设★默认 · 悬停看详情</span>
               </span>
-              <span id="jobsHeaderSummary" class="text-[11px] font-bold mono px-2 py-0.5 rounded bg-white border border-stone-300 text-slate-900 shrink-0">
-                总人口 8 / 8
+              <span id="jobsHeaderSummary" class="text-xs font-bold mono px-2 py-0.5 rounded bg-white border border-stone-300 text-slate-900 shrink-0">
+                总人口 3 / 4
               </span>
             </div>
 
@@ -437,59 +441,56 @@
 
             <!-- Artisan Focus Selector -->
             <div id="artisanFocusBar" class="hidden rounded-lg bg-white border border-stone-300 px-3 py-2 flex flex-wrap items-center justify-between gap-2">
-              <div class="text-[11px] text-stone-700">
-                <strong class="text-stone-900">工匠自动打造重心：</strong>
-                <span class="text-stone-500">自动消耗原材料持续生产无上限成品</span>
-              </div>
-              <div id="artisanFocusBtns" class="flex items-center gap-1 text-[11px]"></div>
+              <span class="text-xs font-bold text-stone-800">工匠打造重心</span>
+              <div id="artisanFocusBtns" class="flex items-center gap-1 text-xs"></div>
             </div>
 
             <!-- Civic Festival & Mercenary Rally Strip -->
             <div id="civicActionPanel" class="rounded-lg bg-white/95 border border-stone-300 p-2.5 flex flex-wrap items-center justify-between gap-2">
-              <div class="text-xs font-bold text-stone-800" id="civicActionTitle">帝国庆典与军备动员</div>
+              <div class="text-xs font-bold text-stone-800" id="civicActionTitle">盛典与军备动员</div>
               <div class="flex flex-wrap items-center gap-2">
-                <button id="btnFestival" class="px-2.5 py-1 rounded bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-semibold transition disabled:opacity-45">
-                  🎉 举办帝国盛典
+                <button id="btnFestival" class="px-2.5 py-1 rounded bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold transition disabled:opacity-45">
+                  🎉 举办盛典
                 </button>
-                <button id="btnRecruitGold" class="hidden px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-900 text-white text-[11px] font-semibold transition disabled:opacity-45">
+                <button id="btnRecruitGold" class="hidden px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold transition disabled:opacity-45">
                   ⚔ 重金募军
                 </button>
               </div>
             </div>
           </div>
 
-          <!-- TAB 3: TAX, IMPERIAL GOVERNANCE, GRAND PORT TRADE & 3-PATH PROVINCIAL UNIFICATION -->
+          <!-- TAB 3: TAX, IMPERIAL GOVERNANCE, DOCTRINES, GRAND PORT TRADE & 3-PATH PROVINCIAL UNIFICATION -->
           <div id="panelCivic" class="hidden space-y-2.5 pb-2">
 
             <!-- 1. Tax Rate & Treasury Card -->
             <div id="taxCard" class="iron-panel-card rounded-lg p-2.5 space-y-2">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <div class="flex items-center gap-1.5">
-                  <span class="text-xs font-bold text-stone-900">⚖ 帝国税率与财政调节</span>
-                  <span id="taxRatePill" class="text-[10.5px] mono px-2 py-0.2 rounded-full bg-amber-100 border border-amber-300 text-amber-950 font-bold">未开征</span>
+                  <span id="taxCardTitle" class="text-xs font-bold text-stone-900">⚖ 税率与财政</span>
+                  <span id="taxRatePill" class="text-[11px] mono px-2 py-0.2 rounded-full bg-amber-100 border border-amber-300 text-amber-950 font-bold">未开征</span>
                 </div>
-                <div id="taxLiveMetrics" class="text-[10.5px] mono text-teal-900 font-semibold"></div>
+                <div id="taxLiveMetrics" class="text-[11px] mono text-teal-900 font-semibold"></div>
               </div>
 
-              <div id="taxLockedNotice" class="text-[11px] text-stone-600 bg-stone-100/90 border border-stone-300 rounded px-2.5 py-1.5">
-                研究币制改革后开启 0%–45% 税率滑块（工匠商盟政体可升至 55%）。低税（&lt;20%）额外提高士气上限最高 +10%！
+              <div id="taxLockedNotice" class="text-xs text-stone-600 bg-stone-100/90 border border-stone-300 rounded px-2.5 py-1.5">
+                研究币制改革后开启 0%–45% 税率调节。
               </div>
 
               <div id="taxControlBody" class="hidden space-y-2">
                 <div class="flex items-center gap-3">
-                  <span class="mono text-[10.5px] text-stone-500 w-7">0%</span>
+                  <span class="mono text-xs text-stone-500 w-7">0%</span>
                   <input id="taxSlider" type="range" min="0" max="45" step="1" value="20" class="tax-slider flex-1" />
-                  <span id="taxSliderMaxLbl" class="mono text-[10.5px] text-stone-500 w-8 text-right">45%</span>
+                  <span id="taxSliderMaxLbl" class="mono text-xs text-stone-500 w-8 text-right">45%</span>
                 </div>
                 <div class="flex flex-wrap items-center justify-between gap-1.5">
                   <div class="flex flex-wrap items-center gap-1">
-                    <button data-taxset="0" class="tax-preset-btn px-2 py-0.5 rounded bg-white hover:bg-emerald-50 border border-stone-300 text-[10px] font-semibold text-emerald-800">0% 休养(+10%上限)</button>
-                    <button data-taxset="15" class="tax-preset-btn px-2 py-0.5 rounded bg-white hover:bg-emerald-50 border border-stone-300 text-[10px] font-semibold text-teal-800">15% 轻税</button>
-                    <button data-taxset="20" class="tax-preset-btn px-2 py-0.5 rounded bg-white hover:bg-amber-50 border border-stone-300 text-[10px] font-semibold text-stone-800">20% 均衡</button>
-                    <button data-taxset="30" class="tax-preset-btn px-2 py-0.5 rounded bg-white hover:bg-amber-50 border border-stone-300 text-[10px] font-semibold text-amber-900">30% 增税</button>
-                    <button data-taxset="max" class="tax-preset-btn px-2 py-0.5 rounded bg-white hover:bg-rose-50 border border-stone-300 text-[10px] font-semibold text-rose-800">最高税率</button>
+                    <button data-taxset="0" class="tax-preset-btn px-2 py-0.5 rounded bg-white hover:bg-emerald-50 border border-stone-300 text-[11px] font-semibold text-emerald-800">0% 休养</button>
+                    <button data-taxset="15" class="tax-preset-btn px-2 py-0.5 rounded bg-white hover:bg-emerald-50 border border-stone-300 text-[11px] font-semibold text-teal-800">15% 轻税</button>
+                    <button data-taxset="20" class="tax-preset-btn px-2 py-0.5 rounded bg-white hover:bg-amber-50 border border-stone-300 text-[11px] font-semibold text-stone-800">20% 均衡</button>
+                    <button data-taxset="30" class="tax-preset-btn px-2 py-0.5 rounded bg-white hover:bg-amber-50 border border-stone-300 text-[11px] font-semibold text-amber-900">30% 增税</button>
+                    <button data-taxset="max" class="tax-preset-btn px-2 py-0.5 rounded bg-white hover:bg-rose-50 border border-stone-300 text-[11px] font-semibold text-rose-800">最高税率</button>
                   </div>
-                  <span id="taxMoraleNote" class="text-[10.5px] mono text-stone-600"></span>
+                  <span id="taxMoraleNote" class="text-[11px] mono text-stone-600"></span>
                 </div>
               </div>
             </div>
@@ -498,40 +499,51 @@
             <div id="govSection" class="iron-panel-card rounded-lg p-2.5 space-y-2">
               <div class="flex flex-wrap items-center justify-between gap-1.5">
                 <div class="flex items-center gap-1.5">
-                  <span class="text-xs font-bold text-stone-900">🏛 帝国政体</span>
-                  <span id="govCurrentBadge" class="text-[10px] px-2 py-0.2 rounded-full bg-slate-800 text-amber-50 font-bold">松散城邦联盟</span>
+                  <span id="govSectionTitle" class="text-xs font-bold text-stone-900">🏛 政体</span>
+                  <span id="govCurrentBadge" class="text-[11px] px-2 py-0.2 rounded-full bg-slate-800 text-amber-50 font-bold">松散城邦联盟</span>
                 </div>
-                <span id="govCooldownBadge" class="text-[10px] mono text-stone-600">待立新制</span>
+                <span id="govCooldownBadge" class="text-[11px] mono text-stone-600">待立新制</span>
               </div>
-              <div id="govDriftInfo" class="text-[10.5px] text-amber-900 bg-amber-50/90 border border-amber-200 rounded px-2 py-1"></div>
+              <div id="govDriftInfo" class="text-xs text-amber-900 bg-amber-50/90 border border-amber-200 rounded px-2.5 py-1"></div>
               <div id="govGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-1.5"></div>
+            </div>
+
+            <!-- 2b. Imperial Doctrine Forks (2 Mutually Exclusive Choices) -->
+            <div id="doctrinesSection" class="iron-panel-card rounded-lg p-2.5 space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-1.5">
+                <div class="flex items-center gap-1.5">
+                  <span id="doctrinesTitle" class="text-xs font-bold text-stone-900">🧭 帝国学派与国策分岔</span>
+                  <span id="doctrinesStatusBadge" class="text-[11px] mono px-2 py-0.2 rounded-full bg-teal-100 border border-teal-300 text-teal-900 font-bold">0 / 2 已确立</span>
+                </div>
+                <span class="text-[11px] text-stone-500">二选一永久国策 · 悬停看详情</span>
+              </div>
+              <div id="doctrinesContainer" class="space-y-2"></div>
             </div>
 
             <!-- 3. Grand Port Market (4:1) & Passive Trade Routes -->
             <div id="marketTradeSection" class="iron-panel-card rounded-lg p-2.5 space-y-2.5">
               <div class="flex flex-wrap items-center justify-between gap-1.5">
                 <div class="flex items-center gap-1.5">
-                  <span id="marketSectionTitle" class="text-xs font-bold text-stone-900">⚓ 大港交易与被动商路</span>
-                  <span id="tradeRouteCountBadge" class="text-[10px] mono px-2 py-0.2 rounded-full bg-teal-100 border border-teal-300 text-teal-900 font-bold">商路 0 / 0</span>
+                  <span id="marketSectionTitle" class="text-xs font-bold text-stone-900">⚓ 大港交易与商路</span>
+                  <span id="tradeRouteCountBadge" class="text-[11px] mono px-2 py-0.2 rounded-full bg-teal-100 border border-teal-300 text-teal-900 font-bold">商路 0 / 0</span>
                 </div>
-                <span id="tradeDiscountBadge" class="text-[10px] mono text-amber-900 font-semibold"></span>
+                <span id="tradeDiscountBadge" class="text-[11px] mono text-amber-900 font-semibold"></span>
               </div>
 
-              <div id="marketLockedNotice" class="text-[11px] text-stone-600 bg-stone-100/90 border border-stone-300 rounded px-2.5 py-1.5">
-                研究大港航运并建造首座总港，即可同时开启 4:1 即时交易与每座 +3 条自动进出口被动商路！
+              <div id="marketLockedNotice" class="text-xs text-stone-600 bg-stone-100/90 border border-stone-300 rounded px-2.5 py-1.5">
+                建成首座总港后开启 4:1 即时交易与被动商路。
               </div>
 
               <div id="marketManualBox" class="hidden space-y-1.5">
-                <div class="flex items-center justify-between text-[10.5px] text-stone-600">
-                  <span class="font-bold text-stone-800">港口即时买卖（每次 ×30）</span>
-                  <span id="marketHintText">4:1 标准价差 · 公会与联邦享采购优惠</span>
+                <div class="flex items-center justify-between text-xs text-stone-600">
+                  <span class="font-bold text-stone-800">港口买卖 (×30)</span>
                 </div>
                 <div id="marketGrid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-1.5"></div>
               </div>
 
               <div id="tradeRoutesBox" class="hidden space-y-1.5 pt-2 border-t border-stone-200">
-                <div class="flex flex-wrap items-center justify-between gap-1 text-[10.5px]">
-                  <span class="font-bold text-teal-900">被动商路配额（出口富余赚币 / 进口紧缺矿料）</span>
+                <div class="flex flex-wrap items-center justify-between gap-1 text-xs">
+                  <span class="font-bold text-teal-900">被动商路配额</span>
                   <span id="tradeNetGoldBadge" class="mono font-bold text-amber-800">商路净收支 0/s</span>
                 </div>
                 <div id="tradeRoutesGrid" class="grid grid-cols-1 lg:grid-cols-2 gap-1.5"></div>
@@ -542,12 +554,12 @@
             <div id="provincesSection" class="iron-panel-card rounded-lg p-2.5 space-y-2">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <div class="flex items-center gap-1.5">
-                  <span id="provincesSectionTitle" class="text-xs font-bold text-stone-900">🛡 周边三行省整合与帝国大一统</span>
-                  <span id="garrisonPowerPill" class="text-[10px] mono px-2 py-0.2 rounded-full bg-rose-100 border border-rose-300 text-rose-900 font-bold">可用军力 0</span>
+                  <span id="provincesSectionTitle" class="text-xs font-bold text-stone-900">🛡 三省整合与大一统</span>
+                  <span id="garrisonPowerPill" class="text-[11px] mono px-2 py-0.2 rounded-full bg-rose-100 border border-rose-300 text-rose-900 font-bold">可用军力 0</span>
                 </div>
                 <div class="flex items-center gap-1.5">
-                  <span id="warWearyBadge" class="hidden text-[10px] mono px-1.5 py-0.2 rounded bg-rose-100 text-rose-800 border border-rose-300">厌战中</span>
-                  <button id="btnHireMercs" class="hidden px-2 py-0.5 rounded bg-amber-700 hover:bg-amber-800 text-white text-[10px] font-bold transition disabled:opacity-45">
+                  <span id="warWearyBadge" class="hidden text-[11px] mono px-1.5 py-0.2 rounded bg-rose-100 text-rose-800 border border-rose-300">厌战中</span>
+                  <button id="btnHireMercs" class="hidden px-2 py-0.5 rounded bg-amber-700 hover:bg-amber-800 text-white text-[11px] font-bold transition disabled:opacity-45">
                     🪙 重金募军
                   </button>
                 </div>
@@ -556,25 +568,25 @@
               <!-- Imperial Unification Hero Banner -->
               <div id="unificationBanner" class="hidden iron-unify-banner rounded-lg px-3 py-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div class="min-w-0">
-                  <div id="unificationTitle" class="text-xs font-bold text-amber-200">👑 三行省整合进度：0 / 3</div>
-                  <div id="unificationDesc" class="text-[10.5px] text-slate-200 mt-0.5 leading-snug">
-                    通过「围城占领 / 外交归附 / 财政并购」整合全部三省后，即可宣告大一统：免除一切驻军锁定与财政维护，永久获得全局 +25%（联邦 +32%）、全库容 +50%、国库 +25%！
+                  <div id="unificationTitle" class="text-xs font-bold text-amber-200">👑 三省整合：0 / 3</div>
+                  <div id="unificationDesc" class="text-[11px] text-slate-200 mt-0.5 leading-snug">
+                    整合全部三省后宣告大一统，免除驻军锁定与财政维护！
                   </div>
                 </div>
                 <button id="btnDeclareUnification" class="px-3.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold shrink-0 shadow-sm transition disabled:opacity-40 disabled:cursor-not-allowed">
-                  👑 宣告帝国大一统
+                  👑 宣告大一统
                 </button>
               </div>
 
-              <div id="provincesLockedNotice" class="text-[11px] text-stone-600 bg-stone-100/90 border border-stone-300 rounded px-2.5 py-1.5">
-                研究常备军团科技后开启周边三大行省经略，支持密探渗透、突袭缴获与占领/归附/并购三路径大一统！
+              <div id="provincesLockedNotice" class="text-xs text-stone-600 bg-stone-100/90 border border-stone-300 rounded px-2.5 py-1.5">
+                研究常备军团科技后开启周边三大省经略。
               </div>
 
               <div id="provincesGrid" class="hidden grid grid-cols-1 lg:grid-cols-3 gap-2"></div>
             </div>
           </div>
 
-          <!-- TAB 4: 4-Act 38-Tech Tree -->
+          <!-- TAB 4: 4-Act 48-Tech Tree -->
           <div id="panelTech" class="hidden space-y-2.5 pb-2">
             <div id="techTreeSections" class="space-y-2.5"></div>
           </div>
@@ -598,18 +610,18 @@
       <aside class="evolve-col-right w-full md:w-[224px] lg:w-[244px] shrink-0 flex flex-col min-h-0 p-2 gap-2 overflow-hidden">
 
         <!-- Hover Inspector -->
-        <div class="rounded-lg bg-white/92 border border-stone-300 p-2 shrink-0 min-h-[108px] flex flex-col justify-between shadow-2xs">
+        <div class="rounded-lg bg-white/92 border border-stone-300 p-2.5 shrink-0 min-h-[104px] flex flex-col justify-between shadow-2xs">
           <div>
             <div class="flex items-center justify-between gap-1">
-              <span id="hoverTitle" class="text-xs font-bold text-stone-800">帝国指南</span>
-              <span id="hoverTag" class="text-[10px] mono px-1.5 py-0.2 rounded bg-slate-200 text-slate-900 font-medium">铁器时代</span>
+              <span id="hoverTitle" class="text-xs font-bold text-stone-800">指南</span>
+              <span id="hoverTag" class="text-[11px] mono px-1.5 py-0.2 rounded bg-slate-200 text-slate-900 font-medium">铁器时代</span>
             </div>
-            <p id="hoverDesc" class="text-[11px] text-stone-600 mt-1 leading-snug">
-              把鼠标移到建筑、科技、高炉、动力模块、政体、行省或地图区域上，这里会显示详细作用与预计耗时。
+            <p id="hoverDesc" class="text-xs text-stone-600 mt-1 leading-snug">
+              移入卡片或场景热点，光标旁弹出完整详卡。
             </p>
           </div>
-          <div id="hoverMeta" class="text-[10px] mono text-teal-800 pt-1 border-t border-stone-200 mt-1">
-            先掌握熟铁与高能碳矿，再搭建双轴高炉、机械动力网格与三省一统
+          <div id="hoverMeta" class="text-[11px] mono text-teal-800 pt-1 border-t border-stone-200 mt-1">
+            研究突破、调配高炉与动力网格
           </div>
         </div>
 
@@ -617,28 +629,28 @@
         <div class="rounded-lg bg-white/90 border border-stone-300 p-2 shrink-0 shadow-2xs">
           <div class="flex items-center justify-between mb-1">
             <div class="flex items-center gap-1">
-              <span class="text-[11px] font-bold text-stone-700">建造队列</span>
-              <span id="queueCountBadge" class="text-[10px] mono px-1.5 rounded bg-stone-200 text-stone-700">0/5</span>
+              <span class="text-xs font-bold text-stone-700">建造队列</span>
+              <span id="queueCountBadge" class="text-[11px] mono px-1.5 rounded bg-stone-200 text-stone-700">0/5</span>
             </div>
-            <label class="flex items-center gap-1 text-[10.5px] text-stone-600 cursor-pointer select-none">
+            <label class="flex items-center gap-1 text-xs text-stone-600 cursor-pointer select-none">
               <input type="checkbox" id="chkQueueMode" class="accent-teal-700 rounded" />
               <span>排队(Q)</span>
             </label>
           </div>
-          <div id="queueList" class="space-y-1 text-[10.5px] max-h-[88px] overflow-y-auto"></div>
+          <div id="queueList" class="space-y-1 text-xs max-h-[88px] overflow-y-auto"></div>
         </div>
 
         <!-- Event Log -->
         <div class="rounded-lg bg-white/90 border border-stone-300 p-2 flex-1 min-h-[160px] flex flex-col overflow-hidden shadow-2xs">
           <div class="flex items-center justify-between mb-1 shrink-0">
-            <span class="text-[11px] font-bold text-stone-700">帝国编年</span>
-            <div class="flex items-center gap-0.5 text-[10px]">
+            <span id="lblLogTitle" class="text-xs font-bold text-stone-700">帝国编年</span>
+            <div class="flex items-center gap-0.5 text-[11px]">
               <button data-logfilter="all" class="log-filter-btn px-1.5 py-0.5 rounded bg-slate-800 text-white font-medium">全部</button>
               <button data-logfilter="milestone" class="log-filter-btn px-1.5 py-0.5 rounded text-stone-600 hover:bg-stone-200">进展</button>
               <button data-logfilter="crisis" class="log-filter-btn px-1.5 py-0.5 rounded text-stone-600 hover:bg-stone-200">危情</button>
             </div>
           </div>
-          <div id="logContainer" class="flex-1 overflow-y-auto space-y-1 pr-1 text-[10.5px] leading-snug"></div>
+          <div id="logContainer" class="flex-1 overflow-y-auto space-y-1 pr-1 text-xs leading-snug"></div>
         </div>
       </aside>
 
@@ -763,10 +775,28 @@
     </div>
   </div>
 
+  <!-- Interactive Dilemma Event Modal -->
+  <div id="eventModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-stone-900/50 backdrop-blur-xs p-4">
+    <div class="bg-[#fcf9f2] rounded-2xl max-w-lg w-full border-2 border-amber-600/90 shadow-2xl overflow-hidden flex flex-col max-h-[88vh]">
+      <div class="px-5 py-3 bg-gradient-to-r from-amber-100/90 via-[#f5ebd6] to-slate-100 border-b border-stone-300 flex items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-2 min-w-0">
+          <span id="eventModalTag" class="px-2 py-0.5 rounded-full bg-amber-600 text-white text-xs font-bold shrink-0">帝国抉择</span>
+          <h3 id="eventModalTitle" class="text-base font-bold text-stone-900 truncate">事件标题</h3>
+        </div>
+        <button id="btnDismissEvent" class="px-2.5 py-1 rounded bg-white/90 hover:bg-white border border-stone-300 text-xs text-stone-700 font-medium shrink-0">稍后决断</button>
+      </div>
+      <div class="p-4 sm:p-5 overflow-y-auto space-y-3">
+        <p id="eventModalDesc" class="text-sm text-stone-700 leading-relaxed"></p>
+        <div id="eventModalChoices" class="space-y-2"></div>
+      </div>
+    </div>
+  </div>
+
   <div id="toast" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 px-3.5 py-1.5 rounded-lg bg-slate-900 text-amber-50 text-xs shadow-lg opacity-0 pointer-events-none transition-opacity duration-200"></div>
 
   <script src="./js/assets_manifest.js"></script>
   <script src="./js/prestige_core.js"></script>
+  <script src="./js/ui_tooltip.js"></script>
   <script src="./js/shared_species.js"></script>
   <script src="./js/iron_data.js"></script>
   <script src="./js/iron_scene.js"></script>

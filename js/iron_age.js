@@ -196,6 +196,7 @@
       crafts: { iron: 0, steel: 0, cement: 0, glass: 0 },
       buildings,
       techs: {},
+      doctrines: { school_fork: null, empire_fork: null },
       wonderStage: 0,
       pop: 3,
       popProgress: 0,
@@ -217,7 +218,7 @@
       queueTimer: 0,
       totalDays: 1,
       dayTimer: 0,
-      dayCycle: 0.14,
+      seasonProgress: 0.15,  // 连续四季进度 0.0 -> 4.0（每季 ~100s）
       weatherId: 'sunny',
       weatherTimer: 0,
       festivalTimer: 0,
@@ -229,6 +230,11 @@
       observeBoostTimer: 0,
       pressBoostTimer: 0,
       drillBoostTimer: 0,
+      eventMoraleDelta: 0,
+      eventMoraleTimer: 0,
+      activeEvent: null,
+      eventCooldown: 85,
+      eventHistory: [],
       hotspotCooldowns: {},
       raid: { phase: 'none', id: '', name: '', zone: 'citadel', power: 0, manualHits: 0, remaining: 0, maxTime: 0, sprite: '', nextIn: 175 },
       era3Completed: false,
@@ -277,6 +283,7 @@
     jobs: '',
     artisanFocus: '',
     gov: '',
+    doctrines: '',
     market: '',
     tradeRoutes: '',
     provinces: '',
@@ -437,6 +444,48 @@
     return state.power;
   }
 
+  function hasDoctrine(choiceId) {
+    if (!state.doctrines || typeof state.doctrines !== 'object') return false;
+    return state.doctrines.school_fork === choiceId || state.doctrines.empire_fork === choiceId;
+  }
+
+  function getUnpickedUnlockedDoctrineFork() {
+    if (!DATA.DOCTRINES) return null;
+    for (const fork of DATA.DOCTRINES) {
+      if (state.techs[fork.unlockTech] && !(state.doctrines && state.doctrines[fork.id])) {
+        return fork;
+      }
+    }
+    return null;
+  }
+
+  function selectDoctrine(forkId, choiceId) {
+    const fork = DATA.DOCTRINE_BY_ID && DATA.DOCTRINE_BY_ID[forkId];
+    if (!fork) return false;
+    if (fork.unlockTech && !state.techs[fork.unlockTech]) {
+      showToast(`请先研究「${getTechView(DATA.TECH_BY_ID[fork.unlockTech]).name}」`);
+      return false;
+    }
+    if (!state.doctrines || typeof state.doctrines !== 'object') {
+      state.doctrines = { school_fork: null, empire_fork: null };
+    }
+    if (state.doctrines[forkId]) {
+      showToast('该国策分岔已永久确立，无法更改');
+      return false;
+    }
+    const ch = (fork.choices || []).find(c => c.id === choiceId);
+    if (!ch) return false;
+    state.doctrines[forkId] = choiceId;
+    const cv = DATA.getDoctrineChoiceDisplay(ch, getProfile());
+    AudioFX.chord();
+    addLog(`🧭 永久确立国策「${cv.name}」：${cv.effectTag}`, 'milestone');
+    showToast(`🧭 已确立「${cv.name}」`);
+    SCENE.spawnInteractiveHint('capital', `国策: ${cv.name}`, '#99f6e4');
+    saveGame();
+    renderAllPanels(true);
+    return true;
+  }
+
   function getPowerModuleMW(pm) {
     if (!pm) return 0;
     if (pm.id === 'academy') {
@@ -454,9 +503,10 @@
     const boilers = state.buildings.steam_boiler || 0;
     const hasCoalForBoiler = boilers > 0 && isBaseResUnlocked('coal') && ((state.resources.coal || 0) > 0.5 || (state.buildings.coal_mine || 0) > 0 || (state.jobs.coal_miner || 0) > 0);
     const activeBoilers = hasCoalForBoiler ? boilers : 0;
+    const mwPerBoiler = state.techs.pressure_safety_valves ? 6 : 5;
     const wonderMW = (state.wonderStage || 0) >= 3 ? 3 : 0;
 
-    const powerProd = millPowerSlots * 2 + activeBoilers * 5 + wonderMW;
+    const powerProd = millPowerSlots * 2 + activeBoilers * mwPerBoiler + wonderMW;
     let remaining = powerProd;
     let powerUsed = 0;
     let powerDemand = 0;
@@ -487,7 +537,10 @@
       }
     }
 
-    const boostScale = (state.techs.mechanical_gears ? 1.15 : 1.0) * (state.techs.high_pressure_boiler ? 1.10 : 1.0);
+    const boostScale = (state.techs.mechanical_gears ? 1.15 : 1.0)
+      * (state.techs.brass_bearings ? 1.08 : 1.0)
+      * (state.techs.high_pressure_boiler ? 1.10 : 1.0)
+      * (hasDoctrine('heavy_machinery') ? 1.10 : 1.0);
     const mineBonusPct = (state.techs.mine_drainage_pump ? 0.24 : 0.18) * boostScale;
     const cementBonusPct = 0.20 * boostScale;
     const craftBonusPct = 0.18 * boostScale;
@@ -500,7 +553,8 @@
       millGrindSlots,
       boilers,
       activeBoilers,
-      boilerCoalBurn: activeBoilers * 0.40,
+      mwPerBoiler,
+      boilerCoalBurn: activeBoilers * 0.40 * (state.techs.pressure_safety_valves ? 0.85 : 1.0),
       wonderMW,
       powerProd,
       powerUsed,
@@ -565,6 +619,8 @@
     let cap = ports * 3;
     if ((state.wonderStage || 0) >= 2) cap += 2;
     if (state.techs.rail_canal_grid) cap += 3;
+    if (state.techs.naval_compass) cap += 2;
+    if (hasDoctrine('autonomous_provinces')) cap += 2;
     return cap;
   }
 
@@ -581,6 +637,7 @@
     let mult = mods.tradeDiscountMult || 1.0;
     if (state.gov === 'guild_commonwealth') mult *= 0.84;
     if (state.gov === 'federation') mult *= 0.90;
+    if (state.techs.standard_iron_coinage) mult *= 0.96;
     if (state.techs.rail_canal_grid) mult *= 0.90;
     const integrated = getIntegratedProvinceCount();
     if (integrated > 0) mult *= Math.max(0.85, 1 - integrated * 0.04);
@@ -590,6 +647,7 @@
   function getTradeSellBonusMult() {
     let mult = 1.0;
     if (state.gov === 'guild_commonwealth') mult *= 1.14;
+    if (state.techs.naval_compass) mult *= 1.10;
     if (state.techs.rail_canal_grid) mult *= 1.12;
     return mult;
   }
@@ -637,6 +695,8 @@
       const flatBonus = (t.imperial_roads ? 220 : 0)
         + (t.provincial_governor ? 320 : 0)
         + (t.civic_republic ? 400 : 0)
+        + (t.public_libraries ? 350 : 0)
+        + (hasDoctrine('natural_optics') ? 400 : 0)
         + (ws >= 2 ? 600 : 0);
       const knowTechMult = Math.min(1.45, 1
         + (t.imperial_roads ? 0.05 : 0)
@@ -672,7 +732,9 @@
       + (t.crane_hoists ? 0.12 : 0)
       + (ws >= 1 ? 0.12 : 0);
     if (resId === 'lumber' && t.lumber_sawmill) techCapAdd += 0.20;
+    if ((resId === 'iron_ore' || resId === 'coal') && t.geological_cartography) techCapAdd += 0.12;
     if ((resId === 'iron_ore' || resId === 'coal') && t.mine_drainage_pump) techCapAdd += 0.20;
+    if (resId === 'gold' && t.standard_iron_coinage) techCapAdd += 0.15;
     if (resId === 'gold' && t.rail_canal_grid) techCapAdd += 0.25;
 
     cap *= (1 + techCapAdd);
@@ -702,6 +764,7 @@
     if (jobId === 'scholar') {
       if (state.techs.imperial_roads) cap += 1;
       if (state.techs.provincial_governor) cap += 2;
+      if (state.techs.public_libraries) cap += 2;
     }
     if (Array.isArray(j.capBuildings)) {
       cap += j.capBuildings.reduce((acc, cb) => acc + (state.buildings[cb.id] || 0) * (cb.per || 1), 0);
@@ -724,21 +787,23 @@
     return getQueueCap();
   }
 
+  function getSeasonProgress() {
+    const raw = Number(state.seasonProgress);
+    if (!Number.isFinite(raw)) return 0.15;
+    return ((raw % 4) + 4) % 4;
+  }
+
   function getSeason() {
-    const idx = Math.floor(((state.totalDays - 1) / DATA.DAYS_PER_SEASON)) % DATA.SEASONS.length;
+    const idx = Math.floor(getSeasonProgress()) % DATA.SEASONS.length;
     return DATA.SEASONS[idx];
   }
 
   function getDayInSeason() {
-    return ((state.totalDays - 1) % DATA.DAYS_PER_SEASON) + 1;
+    return 1 + Math.floor((getSeasonProgress() % 1) * DATA.DAYS_PER_SEASON);
   }
 
   function getWeather() {
     return DATA.WEATHERS[state.weatherId] || DATA.WEATHERS.sunny;
-  }
-
-  function isNightTime() {
-    return (state.dayCycle || 0) >= 0.62;
   }
 
   function computeConfederacyDrift() {
@@ -782,6 +847,10 @@
       posTotal += ab;
       parts.push(`${getBldName('grand_academy')} +${ab}%`);
     }
+    if (t.public_libraries) {
+      posTotal += 3;
+      parts.push(`${getTechView(DATA.TECH_BY_ID.public_libraries).name} +3%`);
+    }
     if (state.gov === 'republic') {
       posTotal += 5;
       parts.push(`${getGovView('republic').name} +5%`);
@@ -793,6 +862,13 @@
     if (state.festivalTimer > 0) {
       posTotal += 14;
       parts.push(`${prof.isAquatic ? '深海庆典' : '帝国盛典'} +14%`);
+    }
+    if (state.eventMoraleTimer > 0 && state.eventMoraleDelta > 0) {
+      posTotal += state.eventMoraleDelta;
+      parts.push(`事件抉择 +${state.eventMoraleDelta}%`);
+    } else if (state.eventMoraleTimer > 0 && state.eventMoraleDelta < 0) {
+      postCapDrag += -state.eventMoraleDelta;
+      parts.push(`事件抉择 ${state.eventMoraleDelta}%`);
     }
 
     // 税率 ↔ 士气耦合：低税 (<20%) 计入正面士气与上限；高税 (>20%) 严格在封顶后扣减！
@@ -836,7 +912,10 @@
     const rawMaxMorale = 105
       + lowTaxCapBonus
       + Math.min(8, (b.field_hospital || 0) * 2)
+      + (t.imperial_postal_relay ? 2 : 0)
       + (t.civic_republic ? 4 : 0)
+      + (t.public_libraries ? 2 : 0)
+      + (hasDoctrine('autonomous_provinces') ? 4 : 0)
       + (state.gov === 'republic' ? 5 : 0)
       + (t.mechanical_clock ? 4 : 0)
       + (ws >= 1 ? 5 : 0)
@@ -874,7 +953,7 @@
       postCapDrag += ww;
       parts.push(`出征厌战 -${ww}%`);
     }
-    const comfortPop = 28 + (b.grand_insula || 0) * 10 + (b.field_hospital || 0) * 5;
+    const comfortPop = 28 + (b.grand_insula || 0) * 10 + (b.field_hospital || 0) * 5 + (t.arched_aqueduct ? 8 : 0);
     if (state.pop > comfortPop) {
       const ovPen = Math.floor((state.pop - comfortPop) * 0.5 * mods.overcrowdMoralePenaltyMult);
       if (ovPen > 0) {
@@ -899,6 +978,7 @@
     if (state.mercBoostTimer > 0) base += 24;
     let mult = (1 + forts * 0.18) * mods.armyPowerMult;
     if (state.techs.heavy_cataphracts) mult *= 1.45;
+    if (hasDoctrine('centralized_highways')) mult *= 1.18;
     if (state.gov === 'empire_monarchy') mult *= 1.30;
     else if (state.gov === 'guild_commonwealth') mult *= 0.90;
     else if (state.gov === 'republic') mult *= 0.88;
@@ -925,7 +1005,10 @@
     if (!p || !st) return 999;
     const unrestMit = Math.min(0.32, (st.unrest || 0) * 0.0032);
     const spyMit = Math.min(0.18, (st.spies || 0) * 0.06);
-    return Math.max(15, Math.round(p.mil * (1 - unrestMit - spyMit)));
+    let mil = p.mil * (1 - unrestMit - spyMit);
+    if (state.techs.optical_surveying) mil *= 0.95;
+    if (hasDoctrine('centralized_highways')) mil *= 0.92;
+    return Math.max(15, Math.round(mil));
   }
 
   function getProvincePurchaseGold(provId) {
@@ -935,6 +1018,7 @@
     let mult = 1 - Math.min(0.15, (st.spies || 0) * 0.05);
     if (state.gov === 'guild_commonwealth') mult *= 0.85;
     if (state.gov === 'federation') mult *= 0.90;
+    if (hasDoctrine('autonomous_provinces')) mult *= 0.90;
     return Math.max(120, Math.round(p.purchaseGold * mult));
   }
 
@@ -942,9 +1026,12 @@
     const p = DATA.PROVINCE_BY_ID[provId];
     const st = state.provinces[provId];
     if (!p || !st) return { morale: 120, maxHstl: 10, cost: {} };
-    const reqMorale = p.annexReqMorale - (state.gov === 'republic' ? 6 : 0) - (state.gov === 'federation' ? 4 : 0);
+    const reqMorale = p.annexReqMorale
+      - (state.gov === 'republic' ? 6 : 0)
+      - (state.gov === 'federation' ? 4 : 0)
+      - (hasDoctrine('autonomous_provinces') ? 3 : 0);
     const maxHstl = p.annexMaxHstl + (state.gov === 'republic' ? 14 : 0) + (state.gov === 'federation' ? 10 : 0);
-    const disc = Math.max(0.65, 1 - (st.spies || 0) * 0.08);
+    const disc = Math.max(0.60, (1 - (st.spies || 0) * 0.08) * (hasDoctrine('autonomous_provinces') ? 0.90 : 1.0));
     const cost = {};
     for (const [k, v] of Object.entries(p.annexCost)) {
       cost[k] = Math.max(1, Math.round(v * disc));
@@ -962,10 +1049,11 @@
     const scale = Math.max(1.06, def.costScale + mods.costScaleDelta + craneDelta + domeHousingDelta + PRESTIGE.getCreepDelta());
     const factor = Math.pow(scale, lv);
     const cementDiscount = state.techs.iron_rebar ? 0.90 : 1.0;
+    const techBuildDisc = (state.techs.optical_surveying ? 0.96 : 1.0) * (hasDoctrine('heavy_machinery') ? 0.96 : 1.0);
 
     const cost = {};
     for (const [k, v] of Object.entries(def.baseCost)) {
-      let val = v * factor * mods.buildCostMult;
+      let val = v * factor * mods.buildCostMult * techBuildDisc;
       if (k === 'stone') val *= mods.stoneBuildCostMult;
       if (k === 'cement') val *= cementDiscount;
       if (def.fireRelated) val *= mods.fireSmeltCostMult;
@@ -1127,6 +1215,7 @@
     } else if (craftId === 'glass') {
       add += Math.max(0, (mods.glassCraftMult || 1) - 1);
       if (t.optical_lenses) add += 0.12;
+      if (hasDoctrine('natural_optics')) add += 0.12;
       if (t.steel_dome_craft) add += 0.10;
       if (ws >= 3) add += 0.10;
     }
@@ -1138,7 +1227,6 @@
     const mods = getMods();
     const season = getSeason();
     const weather = getWeather();
-    const night = isNightTime();
     const b = state.buildings;
     const j = state.jobs;
     const t = state.techs;
@@ -1149,8 +1237,9 @@
 
     // 1. 环境与压缩后的单一加法帝国池（Late Unified Peak 锁定在 1.40×–1.85×！）
     let envMult = 1.0;
-    if (night) envMult *= mods.nightProdMult;
-    else if (weather.isSunny) envMult *= mods.sunnyDayProdMult;
+    const isWinterOrStorm = season.winterCold || weather.isWet || weather.isCold;
+    if (isWinterOrStorm) envMult *= mods.winterStormProdMult;
+    if (weather.isSunny && !season.winterCold) envMult *= mods.sunnyDayProdMult;
 
     let wDelta = (weather.prodMult || 1) - 1;
     if (weather.id === 'snow' && mods.snowImmune) wDelta = 0;
@@ -1201,7 +1290,7 @@
     // 2. 农夫、铁犁大农场与水车磨坊（砍掉白送高额无工粮，保留 +5% 农夫磨粮协同）
     const farmerN = j.farmer || 0;
     const farmB = b.mechanized_farm || 0;
-    const ploughMult = t.iron_plough ? 1.20 : 1.0;
+    const ploughMult = (t.iron_plough ? 1.20 : 1.0) * (t.arched_aqueduct ? 1.12 : 1.0);
     const gearFoodMult = t.mechanical_gears ? 1.25 : 1.0;
     const millGrindFoodMult = 1 + pwr.millGrindSlots * 0.05 * gearFoodMult;
     const millFlatFood = pwr.millGrindSlots * 0.35 * gearFoodMult;
@@ -1223,8 +1312,20 @@
     const cmineB = b.coal_mine || 0;
     const minePowerBonus = pwr.active.mines ? pwr.mineBonusPct : 0;
     const stoneTechMult = 1 + (t.black_powder_mining ? 0.20 : 0);
-    const oreTechMult = 1 + (t.bloomery_iron ? 0.12 : 0) + (t.black_powder_mining ? 0.20 : 0) + (t.mine_drainage_pump ? 0.20 : 0) + minePowerBonus;
-    const coalTechMult = 1 + (t.black_powder_mining ? 0.20 : 0) + (t.mine_drainage_pump ? 0.20 : 0) + minePowerBonus;
+    const oreTechMult = 1
+      + (t.bloomery_iron ? 0.12 : 0)
+      + (t.water_trip_hammer ? 0.08 : 0)
+      + (t.geological_cartography ? 0.10 : 0)
+      + (hasDoctrine('heavy_machinery') ? 0.10 : 0)
+      + (t.black_powder_mining ? 0.20 : 0)
+      + (t.mine_drainage_pump ? 0.20 : 0)
+      + minePowerBonus;
+    const coalTechMult = 1
+      + (t.geological_cartography ? 0.10 : 0)
+      + (hasDoctrine('heavy_machinery') ? 0.10 : 0)
+      + (t.black_powder_mining ? 0.20 : 0)
+      + (t.mine_drainage_pump ? 0.20 : 0)
+      + minePowerBonus;
 
     prod.stone += (ironMinerN * 1.35 * (1 + imineB * 0.12) + imineB * 0.45) * stoneTechMult * mods.stoneMult * globalBase;
     if (mods.sappyStoneRate > 0) {
@@ -1255,7 +1356,7 @@
 
     // 6. 人口口粮（0.95 粮/s/人）、腐败与实验蒸汽锅炉耗煤（先算饥荒，确保饥荒禁用财官税率加成！）
     let consumePerPop = 0.95 * mods.foodConsumeMult;
-    if (weather.isSunny && !night) consumePerPop *= mods.sunnyFoodConsumeMult;
+    if (weather.isSunny) consumePerPop *= mods.sunnyFoodConsumeMult;
     if (weather.isDrought) consumePerPop *= mods.droughtFoodConsumeMult;
     const foodConsume = state.pop * consumePerPop;
 
@@ -1283,6 +1384,8 @@
       + obsB * 0.03
       + acadB * 0.03
       + (t.glass_blowing ? 0.10 : 0)
+      + (t.optical_surveying ? 0.08 : 0)
+      + (hasDoctrine('natural_optics') ? 0.12 : 0)
       + (t.grand_astrolabe ? 0.12 : 0)
       + (ws >= 2 ? 0.12 : 0)
       + (pwr.active.academy ? pwr.academyRatePct : 0)
@@ -1297,7 +1400,11 @@
     // 8. 帝国税收、铸币厂与财官（饥荒时严格禁用财官税率加成！）
     const bankers = j.banker || 0;
     const mintB = b.imperial_mint || 0;
-    const taxBonus = (1 + mintB * 0.06 + (t.rail_canal_grid ? 0.20 : 0))
+    const taxBonus = (1
+      + mintB * 0.06
+      + (t.standard_iron_coinage ? 0.10 : 0)
+      + (hasDoctrine('centralized_highways') ? 0.12 : 0)
+      + (t.rail_canal_grid ? 0.20 : 0))
       * (state.gov === 'federation' ? 0.92 : 1.0)
       * mods.goldMult;
     const purchaseUpkeepMult = Math.max(0.40, 1 - getPurchasedUpkeepCount() * 0.12);
@@ -1319,7 +1426,10 @@
 
     // 9. 帝国大港被动商路结算（每座大港 +3 条）
     let tradeNetGold = 0;
-    const routeVolMult = (1 + (t.grand_harbor_tech ? 0.18 : 0) + (t.rail_canal_grid ? 0.25 : 0))
+    const routeVolMult = (1
+      + (t.grand_harbor_tech ? 0.18 : 0)
+      + (t.naval_compass ? 0.18 : 0)
+      + (t.rail_canal_grid ? 0.25 : 0))
       * mods.tradeVolumeMult;
     if (getTradeRouteCap() > 0) {
       for (const resId of ['food', 'lumber', 'stone', 'iron_ore', 'coal']) {
@@ -1359,7 +1469,7 @@
     const totalFurnaces = b.blast_furnace || 0;
     const furnaceFuelOpMult = Math.max(0.82, 1 - furnaceOps * 0.015);
     const woodBurnPerSlot = 3.00 * (t.lumber_sawmill ? 0.80 : 1.0) * furnaceFuelOpMult;
-    const coalBurnPerSlot = 0.30 * (t.bessemer_proto ? 0.85 : 1.0) * furnaceFuelOpMult;
+    const coalBurnPerSlot = 0.30 * (t.bessemer_proto ? 0.85 : 1.0) * (t.pressure_safety_valves ? 0.92 : 1.0) * furnaceFuelOpMult;
 
     let sustainedCoalSlots = 0;
     if (isBaseResUnlocked('coal') && fur.coalSlots > 0 && !starving) {
@@ -1467,13 +1577,14 @@
     // 11. 水泥工自动生产灰浆水泥（Evolve 慢速周期 ~62s/件，提速同步等比耗料！）
     const craftSpeedPrestige = PRESTIGE.getCraftSpeedMult();
     const craftHasteMult = state.craftBoostTimer > 0 ? 1.12 : 1.0;
+    const bearingSpd = t.brass_bearings ? 1.10 : 1.0;
     const cementN = j.cement_worker || 0;
     if (cementN > 0 && isCraftUnlocked('cement') && !starving) {
       const cr = DATA.CRAFT_RES_BY_ID.cement;
       const millSpd = 1 + (b.cement_mill || 0) * 0.08;
       const pwrCemSpd = pwr.active.cement ? (1 + pwr.cementBonusPct) : 1.0;
       const yieldMult = computeCraftYieldMult('cement');
-      const recipeRate = cementN * (1 / 62) * millSpd * pwrCemSpd * craftHasteMult * globalBase * craftSpeedPrestige;
+      const recipeRate = cementN * (1 / 62) * millSpd * pwrCemSpd * bearingSpd * craftHasteMult * globalBase * craftSpeedPrestige;
       let canFeed = true;
       for (const [rk, rv] of Object.entries(cr.recipe)) {
         const need = rv * recipeRate;
@@ -1488,7 +1599,7 @@
       }
     }
 
-    // 12. 铁镜工匠（+炉工助锻熟铁）自动生产熟铁锭（~52s）与光学玻璃（~68s），严格按配方耗料！
+    // 12. 铁镜工匠（+炉工助锻熟铁）自动生产熟铁锭（~52s）与光学玻璃（~56s），严格按配方耗料！
     const artisanN = j.artisan || 0;
     const effIronWorkers = artisanN + furnaceOps * 0.25;
     const artisanCrafts = ['iron', 'glass'].filter(id => isCraftUnlocked(id));
@@ -1507,8 +1618,9 @@
         const bldSpd = cid === 'iron'
           ? (1 + (b.blast_furnace || 0) * 0.06)
           : (1 + (b.glass_foundry || 0) * 0.12);
+        const tripSpd = (cid === 'iron' && t.water_trip_hammer) ? 1.12 : 1.0;
         const yieldMult = computeCraftYieldMult(cid);
-        const recipeRate = workers * (1 / baseSec) * bldSpd * pwrCraftSpd * craftHasteMult * globalBase * craftSpeedPrestige;
+        const recipeRate = workers * (1 / baseSec) * bldSpd * pwrCraftSpd * tripSpd * bearingSpd * craftHasteMult * globalBase * craftSpeedPrestige;
         let canFeed = true;
         for (const [rk, rv] of Object.entries(cr.recipe)) {
           const need = rv * recipeRate;
@@ -1569,7 +1681,7 @@
   function getManualGain(type) {
     const mods = getMods();
     const t = state.techs;
-    const click = mods.gatherClickMult * (t.wrought_forging ? 1.25 : 1.0);
+    const click = mods.gatherClickMult * (t.wrought_forging ? 1.25 : 1.0) * (t.water_trip_hammer ? 1.15 : 1.0);
     if (type === 'food') return Math.max(3, Math.round(5.0 * (t.iron_plough ? 1.25 : 1) * mods.foodMult * click));
     if (type === 'lumber') return Math.max(2, Math.round(4.2 * (t.lumber_sawmill ? 1.25 : 1) * mods.lumberMult * click));
     if (type === 'stone') return Math.max(2, Math.round(4.2 * (t.black_powder_mining ? 1.25 : 1) * mods.stoneMult * click));
@@ -1839,7 +1951,9 @@
     } else if (techId === 'waterwheel_drive') {
       addLog(`⚡ 「${tv.name}」就绪！建造「${getBldName('watermill_estate')}」即可切换磨粮/动力并启用四大机械动力模块！`, 'milestone');
     } else if (techId === 'blast_furnace_tech') {
-      addLog(`⚙ 「${tv.name}」落成！建造「${getBldName('blast_furnace')}」后可在双轴高炉分配器自由配置燃料与产出！`, 'milestone');
+      addLog(`⚙ 「${tv.name}」落成！建造「${getBldName('blast_furnace')}」后可在双轴高炉分配器自由配置燃料与产出，并可在「${prof.isAquatic ? '海政与海省' : '帝政与行省'}」确立第二幕工艺学派！`, 'milestone');
+    } else if (techId === 'imperial_academy') {
+      addLog(`🧭 「${tv.name}」落成！前往「${prof.isAquatic ? '海政与海省' : '帝政与行省'}」确立第三幕疆域国策分岔！`, 'milestone');
     } else if (techId === 'steel_carburizing') {
       // 若已有空闲或全铁矿高炉且 ≥2 座，自动转 1 座炼钢让玩家立刻感受到精钢产出！
       const f = syncFurnaceSlots();
@@ -2148,7 +2262,7 @@
       return false;
     }
     addResource('gold', -p.spyCost);
-    const hstlDrop = state.gov === 'republic' ? 24 : 18;
+    const hstlDrop = (state.gov === 'republic' ? 24 : 18) + (state.techs.geological_cartography ? 4 : 0);
     st.hstl = Math.max(0, (st.hstl || 0) - hstlDrop);
     st.unrest = Math.min(100, (st.unrest || 0) + 20);
     st.spies = Math.min(3, (st.spies || 0) + 1);
@@ -2480,7 +2594,7 @@
     const tierIdx = state.pop >= 28 ? 2 : (state.pop >= 16 ? 1 : 0);
     const tpl = pool[Math.min(pool.length - 1, forced ? Math.min(1, pool.length - 1) : tierIdx)];
     const targetZone = DATA.isZoneUnlocked(tpl.zone, state) ? tpl.zone : 'capital';
-    const warnSec = Math.round(16 * mods.raidWarnMult);
+    const warnSec = Math.round(16 * mods.raidWarnMult * (state.techs.imperial_postal_relay ? 1.25 : 1.0));
     state.raid = {
       phase: 'warn',
       id: tpl.id,
@@ -2820,6 +2934,7 @@
       wonderName: prof.wonderName,
       gov: state.gov,
       govName: getGovView(state.gov).name,
+      doctrines: Object.assign({}, state.doctrines || {}),
       unified: !!state.unified,
       integratedProvinces: getIntegratedProvinceCount(),
       provinceSummary,
@@ -2892,6 +3007,177 @@
   }
 
   // =========================================================================
+  // 12B. 16 项互动帝国抉择事件引擎（脉冲药丸 + 模态弹窗）
+  // =========================================================================
+  function pickEligibleEvent(forcedId) {
+    if (forcedId && DATA.DILEMMA_EVENT_BY_ID && DATA.DILEMMA_EVENT_BY_ID[forcedId]) {
+      return DATA.DILEMMA_EVENT_BY_ID[forcedId];
+    }
+    const pool = (DATA.DILEMMA_EVENTS || []).filter(ev => !ev.reqTech || !!state.techs[ev.reqTech]);
+    if (!pool.length) return null;
+    const recent = Array.isArray(state.eventHistory) ? state.eventHistory.slice(-4) : [];
+    const fresh = pool.filter(ev => !recent.includes(ev.id));
+    const list = fresh.length ? fresh : pool;
+    return list[Math.floor(Math.random() * list.length)];
+  }
+
+  function triggerEvent(forcedId) {
+    const ev = pickEligibleEvent(forcedId);
+    if (!ev) return null;
+    state.activeEvent = { id: ev.id, triggeredDay: state.totalDays };
+    state.eventCooldown = 125 + Math.round(Math.random() * 45);
+    const prof = getProfile();
+    const view = DATA.getDilemmaEventDisplay(ev, prof);
+    AudioFX.tap(640, 0.08, 'sine', 0.032);
+    addLog(`⚡ 突发抉择「${view.title}」：点击画布顶栏脉冲按钮前往决断！`, 'milestone');
+    showToast(`⚡ ${view.tag}：${view.title}`);
+    refreshFastUI();
+    return ev.id;
+  }
+
+  function closeEventModal() {
+    const modal = document.getElementById('eventModal');
+    if (!modal) return;
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+  }
+
+  function openEventModal() {
+    const modal = document.getElementById('eventModal');
+    if (!modal || !state.activeEvent) return false;
+    const ev = DATA.DILEMMA_EVENT_BY_ID && DATA.DILEMMA_EVENT_BY_ID[state.activeEvent.id];
+    if (!ev) {
+      state.activeEvent = null;
+      refreshFastUI();
+      return false;
+    }
+    const prof = getProfile();
+    const view = DATA.getDilemmaEventDisplay(ev, prof);
+    document.getElementById('eventModalTag').textContent = view.tag;
+    document.getElementById('eventModalTitle').textContent = view.title;
+    document.getElementById('eventModalDesc').textContent = view.desc;
+
+    const wrap = document.getElementById('eventModalChoices');
+    if (wrap) {
+      wrap.innerHTML = '';
+      view.choices.forEach((ch, idx) => {
+        const affordable = !ch.cost || canAfford(ch.cost);
+        const btn = document.createElement('button');
+        btn.className = 'sf-event-option';
+        btn.disabled = !affordable;
+        const costTxt = ch.cost
+          ? `<span class="text-xs mono ${affordable ? 'text-amber-900' : 'text-rose-700 font-bold'}">消耗：${Object.entries(ch.cost).map(([k, v]) => `${getResName(k)} ${fmt(v)}`).join(' · ')}</span>`
+          : '<span class="text-xs mono text-teal-800">零消耗</span>';
+        btn.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-sm font-bold text-stone-900">${idx + 1}. ${ch.label}</span>
+            ${costTxt}
+          </div>
+          <div class="text-xs text-stone-600 mt-1 leading-snug">${ch.hint}</div>
+        `;
+        btn.addEventListener('click', () => resolveEventChoice(idx));
+        wrap.appendChild(btn);
+      });
+    }
+
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+    return true;
+  }
+
+  function resolveEventChoice(choiceIdx) {
+    if (!state.activeEvent) return false;
+    const ev = DATA.DILEMMA_EVENT_BY_ID && DATA.DILEMMA_EVENT_BY_ID[state.activeEvent.id];
+    if (!ev) return false;
+    const prof = getProfile();
+    const view = DATA.getDilemmaEventDisplay(ev, prof);
+    const ch = view.choices[choiceIdx];
+    if (!ch) return false;
+
+    if (ch.cost && !canAfford(ch.cost)) {
+      showToast('当前物资不足，无法执行该抉择');
+      return false;
+    }
+    if (ch.cost) spendCost(ch.cost);
+
+    const fx = ch.effects || {};
+    const notes = [];
+    const scale = Math.min(2.4, 1 + Math.max(0, state.pop - 6) * 0.028);
+
+    if (fx.res) {
+      for (const [rk, rv] of Object.entries(fx.res)) {
+        if (!isBaseResUnlocked(rk)) continue;
+        const amt = Math.max(1, Math.round(rv * scale));
+        addResource(rk, amt);
+        notes.push(`${getResName(rk)} +${fmt(amt)}`);
+      }
+    }
+    if (fx.crafts) {
+      for (const [ck, cv] of Object.entries(fx.crafts)) {
+        if (!isCraftUnlocked(ck)) continue;
+        const amt = Math.max(1, Math.round(cv));
+        addResource(ck, amt);
+        notes.push(`${getResName(ck)} +${amt}`);
+      }
+    }
+    if (fx.buffs) {
+      const b = fx.buffs;
+      if (b.festival) { state.festivalTimer = Math.max(state.festivalTimer, b.festival); notes.push(`盛典 ${b.festival}s`); }
+      if (b.furnace) { state.furnaceBoostTimer = Math.max(state.furnaceBoostTimer, b.furnace); notes.push(`高炉提效 ${b.furnace}s`); }
+      if (b.craft) { state.craftBoostTimer = Math.max(state.craftBoostTimer, b.craft); notes.push(`工坊提速 ${b.craft}s`); }
+      if (b.mill) { state.millBoostTimer = Math.max(state.millBoostTimer, b.mill); notes.push(`轮机增效 ${b.mill}s`); }
+      if (b.silo) { state.siloAirTimer = Math.max(state.siloAirTimer, b.silo); notes.push(`减损 ${b.silo}s`); }
+      if (b.observe) { state.observeBoostTimer = Math.max(state.observeBoostTimer, b.observe); notes.push(`观测提速 ${b.observe}s`); }
+      if (b.press) { state.pressBoostTimer = Math.max(state.pressBoostTimer, b.press); notes.push(`典籍提速 ${b.press}s`); }
+      if (b.drill) { state.drillBoostTimer = Math.max(state.drillBoostTimer, b.drill); notes.push(`演武 +12% (${b.drill}s)`); }
+      if (b.merc) { state.mercBoostTimer = Math.max(state.mercBoostTimer, b.merc); notes.push(`先锋 +24力 (${b.merc}s)`); }
+    }
+    if (fx.moraleDelta && fx.moraleSec) {
+      state.eventMoraleDelta = fx.moraleDelta;
+      state.eventMoraleTimer = Math.max(state.eventMoraleTimer || 0, fx.moraleSec);
+      notes.push(`士气 ${fx.moraleDelta > 0 ? '+' : ''}${fx.moraleDelta}% (${fx.moraleSec}s)`);
+    }
+    if (fx.hstlAll) {
+      for (const p of DATA.PROVINCES) {
+        const st = state.provinces[p.id];
+        if (st && st.status === 'independent') {
+          st.hstl = Math.max(0, Math.min(100, (st.hstl || 0) + fx.hstlAll));
+        }
+      }
+      notes.push(`独立省敌意 ${fx.hstlAll > 0 ? '+' : ''}${fx.hstlAll}`);
+    }
+    if (fx.unrestAll) {
+      for (const p of DATA.PROVINCES) {
+        const st = state.provinces[p.id];
+        if (st && st.status === 'independent') {
+          st.unrest = Math.max(0, Math.min(100, (st.unrest || 0) + fx.unrestAll));
+        }
+      }
+      notes.push(`独立省动荡 +${fx.unrestAll}%`);
+    }
+    if (fx.popProgress && state.pop < getPopCap()) {
+      state.popProgress = Math.min(0.99, (state.popProgress || 0) + fx.popProgress);
+      notes.push(`人口进度 +${Math.round(fx.popProgress * 100)}%`);
+    }
+
+    if (!Array.isArray(state.eventHistory)) state.eventHistory = [];
+    state.eventHistory.push(ev.id);
+    if (state.eventHistory.length > 10) state.eventHistory.shift();
+    state.activeEvent = null;
+    state.eventCooldown = 125 + Math.round(Math.random() * 45);
+
+    closeEventModal();
+    AudioFX.chord();
+    const summaryTxt = notes.length ? notes.join(' · ') : ch.hint;
+    addLog(`⚡ 决断「${view.title}」→【${ch.label}】：${summaryTxt}`, 'milestone');
+    showToast(`✓ ${ch.label}：${notes[0] || '已生效'}`);
+    SCENE.spawnInteractiveHint('capital', `${ch.label}`, '#fde047');
+    saveGame();
+    renderAllPanels(true);
+    return true;
+  }
+
+  // =========================================================================
   // 13. 模拟步进
   // =========================================================================
   function rollNextWeather() {
@@ -2915,8 +3201,8 @@
     const simDt = dt * speedMult;
     const mods = getMods();
 
-    // 1. 昼夜、历法与天气
-    state.dayCycle = (state.dayCycle + simDt / DATA.DAY_CYCLE_SECONDS) % 1.0;
+    // 1. 平滑连续四季轮转、历法与天气（无生硬昼夜切黑）
+    state.seasonProgress = (getSeasonProgress() + simDt / DATA.SECONDS_PER_SEASON) % 4.0;
     state.dayTimer += simDt;
     while (state.dayTimer >= DATA.SECONDS_PER_DAY) {
       state.dayTimer -= DATA.SECONDS_PER_DAY;
@@ -2941,6 +3227,10 @@
     if (state.drillBoostTimer > 0) state.drillBoostTimer = Math.max(0, state.drillBoostTimer - simDt);
     if (state.mercBoostTimer > 0) state.mercBoostTimer = Math.max(0, state.mercBoostTimer - simDt);
     if (state.warWearyTimer > 0) state.warWearyTimer = Math.max(0, state.warWearyTimer - simDt);
+    if (state.eventMoraleTimer > 0) {
+      state.eventMoraleTimer = Math.max(0, state.eventMoraleTimer - simDt);
+      if (state.eventMoraleTimer <= 0) state.eventMoraleDelta = 0;
+    }
 
     if (state.hotspotCooldowns && typeof state.hotspotCooldowns === 'object') {
       for (const k of Object.keys(state.hotspotCooldowns)) {
@@ -2971,7 +3261,10 @@
     // 4. 人口自然增长（Evolve 节奏：18s/人，每次迁入消耗 12 口粮）
     const popCap = getPopCap();
     if (state.pop < popCap && (state.resources.food || 0) >= 12 && !rates.starving) {
-      const medMult = (state.techs.field_medicine ? 1.15 : 1.0) * (1 + (state.buildings.field_hospital || 0) * 0.08);
+      const medMult = (state.techs.field_medicine ? 1.15 : 1.0)
+        * (state.techs.imperial_postal_relay ? 1.10 : 1.0)
+        * (state.techs.arched_aqueduct ? 1.10 : 1.0)
+        * (1 + (state.buildings.field_hospital || 0) * 0.08);
       const interval = 18.0 / (mods.popGrowthMult * medMult);
       state.popProgress += simDt / interval;
       if (state.popProgress >= 1) {
@@ -3006,6 +3299,14 @@
       const def = computeArmyPower(false) + (state.raid.manualHits || 0);
       if (def >= state.raid.power && state.raid.remaining <= 10) finishRaid(true);
       else if (state.raid.remaining <= 0) finishRaid(def >= state.raid.power);
+    }
+
+    // 5B. 周期性帝国抉择事件（非阻断脉冲药丸）
+    if (!state.activeEvent && (state.pop >= 4 || state.totalDays >= 3)) {
+      state.eventCooldown = (Number.isFinite(Number(state.eventCooldown)) ? state.eventCooldown : 95) - simDt;
+      if (state.eventCooldown <= 0) {
+        triggerEvent();
+      }
     }
 
     // 6. 自动建造队列
@@ -3043,12 +3344,23 @@
     state.buildings = Object.assign(createZeroBuildings(), raw.buildings || {});
     state.jobs = Object.assign(createZeroJobs(), raw.jobs || {});
     state.techs = Object.assign({}, raw.techs || {});
+    state.doctrines = Object.assign({ school_fork: null, empire_fork: null }, raw.doctrines || {});
     state.furnace = Object.assign(createDefaultFurnace(), raw.furnace || {});
     state.power = Object.assign(createDefaultPower(), raw.power || {});
     state.power.enabled = Object.assign({ mines: true, cement: true, craft: true, academy: true }, (raw.power && raw.power.enabled) || {});
     state.tradeRoutes = Object.assign(createZeroTradeRoutes(), raw.tradeRoutes || {});
     state.hotspotCooldowns = (raw.hotspotCooldowns && typeof raw.hotspotCooldowns === 'object') ? Object.assign({}, raw.hotspotCooldowns) : {};
     state.craftBoostTimer = Math.max(0, Number(raw.craftBoostTimer) || 0);
+    state.eventMoraleDelta = Number.isFinite(Number(raw.eventMoraleDelta)) ? Number(raw.eventMoraleDelta) : 0;
+    state.eventMoraleTimer = Math.max(0, Number(raw.eventMoraleTimer) || 0);
+    state.seasonProgress = Number.isFinite(Number(raw.seasonProgress))
+      ? (((Number(raw.seasonProgress) % 4) + 4) % 4)
+      : ((((state.totalDays || 1) / DATA.DAYS_PER_SEASON) % 4 + 4) % 4);
+    state.activeEvent = (raw.activeEvent && raw.activeEvent.id && DATA.DILEMMA_EVENT_BY_ID && DATA.DILEMMA_EVENT_BY_ID[raw.activeEvent.id])
+      ? { id: raw.activeEvent.id, triggeredDay: raw.activeEvent.triggeredDay || state.totalDays }
+      : null;
+    state.eventCooldown = Number.isFinite(Number(raw.eventCooldown)) ? Math.max(15, Number(raw.eventCooldown)) : 95;
+    state.eventHistory = Array.isArray(raw.eventHistory) ? raw.eventHistory.slice(-10) : [];
     const freshProv = createFreshProvinces();
     if (raw.provinces && typeof raw.provinces === 'object') {
       for (const p of DATA.PROVINCES) {
@@ -3176,12 +3488,18 @@
 
   function getNextGoalHint() {
     const prof = getProfile();
+    const civicTabName = prof.isAquatic ? '海政与海省' : '帝政与行省';
     if (state.era3Completed) return prof.isAquatic ? '铁器时代已圆满达成！可导出工业传承档案或继续壮大海国。' : '铁器时代已圆满达成！可导出蒸汽工业传承档案或继续壮大帝国。';
     if (state.techs.provincial_governor && state.gov === 'city_confederacy') {
-      return '下一步：前往「帝政与行省」确立帝国政体，消除联盟协作损耗';
+      return `下一步：前往「${civicTabName}」确立正式政体，消除松散协作损耗`;
+    }
+    const pendingFork = getUnpickedUnlockedDoctrineFork();
+    if (pendingFork) {
+      const fv = DATA.getDoctrineForkDisplay(pendingFork, prof);
+      return `🧭 「${fv.title}」已解锁！前往「${civicTabName}」二选一确立永久国策`;
     }
     if (!state.unified && getIntegratedProvinceCount() >= DATA.PROVINCES.length) {
-      return '👑 三省全部整合完毕！前往「帝政与行省」点击「宣告帝国大一统」！';
+      return `👑 三省全部整合完毕！前往「${civicTabName}」点击「宣告大一统」！`;
     }
     const finale = DATA.TECH_BY_ID.dawn_of_steam;
     if (finale && areTechPrereqsMet(finale) && !state.techs.dawn_of_steam) {
@@ -3201,33 +3519,54 @@
       const tv = getTechView(nextTech);
       return `下一步：研究「${tv.name}」— ${tv.effectTag}`;
     }
-    return '平衡双轴高炉与机械动力网格，整合三省大一统并筹建奇观与锅炉';
+    return prof.isAquatic
+      ? `平衡双轴热泉高炉与潮汐动力网格，整合三海省大一统并筹建奇观与${getBldName('steam_boiler')}`
+      : `平衡双轴高炉与机械动力网格，整合三省大一统并筹建奇观与${getBldName('steam_boiler')}`;
   }
 
-  function setHoverBox(info) {
+  function setHoverBox(info, ptrX, ptrY) {
     const titleEl = document.getElementById('hoverTitle');
     const tagEl = document.getElementById('hoverTag');
     const descEl = document.getElementById('hoverDesc');
     const metaEl = document.getElementById('hoverMeta');
-    if (!titleEl) return;
+    const tip = window.STARFIRE_TOOLTIP;
     if (!info) {
-      titleEl.textContent = getProfile().isAquatic ? '海国指南' : '帝国指南';
-      tagEl.textContent = getSettlementTier();
-      descEl.textContent = getNextGoalHint();
-      metaEl.textContent = '指向任意科技、建筑、高炉、动力模块、政体或行省可查看详细数据与耗时';
+      if (titleEl) {
+        titleEl.textContent = getProfile().isAquatic ? '海国指南' : '帝国指南';
+        tagEl.textContent = getSettlementTier();
+        descEl.textContent = getNextGoalHint();
+        metaEl.textContent = '移入卡片或场景热点，光标旁弹出完整详卡';
+      }
+      if (tip && typeof tip.hide === 'function') tip.hide();
       return;
     }
-    titleEl.textContent = info.title || '说明';
-    tagEl.textContent = info.tag || '详情';
-    descEl.textContent = info.desc || '';
-    metaEl.textContent = info.meta || '';
+    if (titleEl) {
+      titleEl.textContent = info.title || '说明';
+      tagEl.textContent = info.tag || '详情';
+      descEl.textContent = info.desc || info.effect || '';
+      metaEl.textContent = info.extra || info.meta || '';
+    }
+    if (tip && typeof tip.show === 'function') {
+      tip.show({
+        title: info.title || '',
+        tag: info.tag || '',
+        desc: info.desc || '',
+        effect: info.effect || '',
+        lines: info.lines,
+        costHtml: info.costHtml || '',
+        extra: info.extra || info.meta || ''
+      }, ptrX, ptrY);
+    }
   }
 
   function bindHover(el, key, infoFn) {
-    el.addEventListener('mouseenter', () => {
+    if (!el) return;
+    el.addEventListener('mouseenter', (e) => {
       hoveredKey = key;
       hoveredFn = infoFn;
-      setHoverBox(infoFn());
+      const x = e && typeof e.clientX === 'number' ? e.clientX : undefined;
+      const y = e && typeof e.clientY === 'number' ? e.clientY : undefined;
+      setHoverBox(infoFn(), x, y);
     });
     el.addEventListener('mouseleave', () => {
       if (hoveredKey === key) {
@@ -3413,19 +3752,18 @@
           const done = ws > idx;
           const isCur = ws === idx;
           const cell = document.createElement('div');
-          cell.className = `wonder-step ${done ? 'is-done' : (isCur ? 'is-current' : 'opacity-65')}`;
+          cell.className = `wonder-step cursor-help ${done ? 'is-done' : (isCur ? 'is-current' : 'opacity-65')}`;
           cell.innerHTML = `
-            <div class="flex items-center justify-between text-[10px] font-bold">
-              <span>${idx + 1}阶 · ${sv.name.split(' · ')[0]}</span>
-              <span>${done ? '✓' : (isCur ? '施工中' : '待建')}</span>
+            <div class="flex items-center justify-between text-xs font-bold gap-1">
+              <span class="truncate">${idx + 1}阶 · ${sv.name.split(' · ')[0]}</span>
+              <span class="shrink-0">${done ? '✓' : (isCur ? '施工中' : '待建')}</span>
             </div>
-            <div class="text-[9.5px] opacity-85 truncate mt-0.5">${sv.rewardTag.replace(/^永久：/, '')}</div>
           `;
           bindHover(cell, 'wonder_step:' + idx, () => ({
             title: `${prof.wonderName} · 第 ${idx + 1} 阶「${sv.name}」`,
             tag: done ? '已完工' : (isCur ? '当前施工阶段' : '后续阶段'),
             desc: sv.desc,
-            meta: sv.rewardTag
+            effect: sv.rewardTag
           }));
           stepsBar.appendChild(cell);
         });
@@ -3446,23 +3784,27 @@
           const sv = DATA.getWonderStageDisplay(nextStg, prof);
           const btn = document.createElement('button');
           btn.id = 'btnBuildWonderStage';
-          btn.className = 'evolve-btn w-full p-2 text-left flex flex-col justify-between';
+          btn.className = 'evolve-btn sf-compact-card w-full text-left flex flex-col justify-between';
           btn.innerHTML = `
-            <div class="flex flex-wrap items-center justify-between gap-1">
+            <div class="flex flex-wrap items-center justify-between gap-1.5">
               <span class="text-xs font-bold text-slate-900">推进施工 · 第 ${ws + 1}/4 阶「${sv.name}」</span>
-              <span class="text-[10px] px-1.5 py-0.2 rounded bg-amber-100 border border-amber-300 text-amber-900 font-semibold">${sv.rewardTag}</span>
+              <span class="text-[11px] px-1.5 py-0.2 rounded bg-amber-100 border border-amber-300 text-amber-900 font-semibold">${sv.rewardTag.replace(/^永久：/, '')}</span>
             </div>
-            <div class="text-[10.5px] text-stone-600 mt-0.5 leading-snug">${sv.desc}</div>
-            <div class="text-[10px] mono mt-1.5 pt-1 border-t border-stone-200/80 leading-tight" data-cost></div>
+            <div class="text-[11px] mono mt-1 pt-1 border-t border-stone-200/80 leading-tight" data-cost></div>
             <div class="evolve-btn-fill" data-fill style="width:0%"></div>
           `;
           btn.addEventListener('click', () => buildWonderStage());
-          bindHover(btn, 'wonder_build:' + ws, () => ({
-            title: `${prof.wonderName} · 第 ${ws + 1} 阶「${sv.name}」`,
-            tag: '四阶铁器奇观',
-            desc: `${sv.desc} 完成后：${sv.rewardTag}`,
-            meta: getCostEtaText(getWonderStageCost(ws))
-          }));
+          bindHover(btn, 'wonder_build:' + ws, () => {
+            const c = getWonderStageCost(ws);
+            return {
+              title: `${prof.wonderName} · 第 ${ws + 1} 阶「${sv.name}」`,
+              tag: '四阶铁器奇观',
+              desc: sv.desc,
+              effect: sv.rewardTag,
+              costHtml: formatCostInline(c),
+              extra: getCostEtaText(c)
+            };
+          });
           actionSlot.appendChild(btn);
           wonderActionRefs = {
             stageIdx: ws,
@@ -3474,8 +3816,8 @@
         } else {
           const finaleName = getTechView(DATA.TECH_BY_ID.dawn_of_steam).name;
           const doneDiv = document.createElement('div');
-          doneDiv.className = 'rounded-md bg-teal-50 border border-teal-400 px-2.5 py-1.5 text-[11px] text-teal-950 font-semibold flex items-center justify-between gap-2';
-          doneDiv.innerHTML = `<span>✨ 「${prof.wonderName}」四阶全部落成！全部永久奇观祝福已激活。</span><span class="mono text-[10px] text-teal-800 shrink-0">${state.techs.dawn_of_steam ? '纪元圆满' : `可研究「${finaleName}」`}</span>`;
+          doneDiv.className = 'rounded-md bg-teal-50 border border-teal-400 px-2.5 py-1.5 text-xs text-teal-950 font-semibold flex items-center justify-between gap-2';
+          doneDiv.innerHTML = `<span>✨ 「${prof.wonderName}」四阶全部落成！</span><span class="mono text-[11px] text-teal-800 shrink-0">${state.techs.dawn_of_steam ? '纪元圆满' : `可研究「${finaleName}」`}</span>`;
           actionSlot.appendChild(doneDiv);
         }
       }
@@ -3515,9 +3857,21 @@
       driftStrip.classList.toggle('hidden', !showWarn);
       if (showWarn) {
         const govTechName = getTechView(DATA.TECH_BY_ID.provincial_governor).name;
+        const civicTabName = prof.isAquatic ? '海政与海省' : '帝政与行省';
         driftText.textContent = state.techs.provincial_governor
-          ? `⚠ 当前仍处于「${getGovView('city_confederacy').name}」${pen > 0 ? `（协作损耗 -${(pen * 100).toFixed(1)}%）` : ''}，快前往「帝政与行省」确立正式政体！`
-          : `⚠ 人口已超过 16，松散联盟协作损耗导致全局产出 -${(pen * 100).toFixed(1)}%！请尽快研究「${govTechName}」改制。`;
+          ? `⚠ 当前仍为「${getGovView('city_confederacy').name}」${pen > 0 ? `（协作损耗 -${(pen * 100).toFixed(1)}%）` : ''}，快前往「${civicTabName}」确立政体！`
+          : `⚠ 人口超 16，松散联盟协作损耗 -${(pen * 100).toFixed(1)}%！请研究「${govTechName}」改制。`;
+      }
+    }
+
+    const docStrip = document.getElementById('doctrineAlertStrip');
+    const docText = document.getElementById('doctrineAlertText');
+    if (docStrip && docText) {
+      const pendingFork = getUnpickedUnlockedDoctrineFork();
+      docStrip.classList.toggle('hidden', !pendingFork);
+      if (pendingFork) {
+        const fv = DATA.getDoctrineForkDisplay(pendingFork, prof);
+        docText.textContent = `🧭 新国策分岔「${fv.title}」已开启，二选一永久确立！`;
       }
     }
 
@@ -3528,9 +3882,7 @@
 
     const qtHintEl = document.getElementById('quickTechHint');
     if (qtHintEl) {
-      qtHintEl.textContent = prof.isAquatic
-        ? '四幕 38 项深海突破：裂谷高炉、潮汐动力、三省一统与钢骨穹顶'
-        : '四幕 38 项铁器突破：双轴高炉、机械动力、三省一统与蒸汽黎明';
+      qtHintEl.textContent = `共 ${DATA.TECHS.length} 项四幕突破 · 悬停看详情`;
     }
 
     const availTechs = DATA.TECHS.filter(t => !state.techs[t.id] && areTechPrereqsMet(t));
@@ -3543,17 +3895,16 @@
         const tv = getTechView(t);
         const extraOk = areTechExtraReqsMet(t);
         const btn = document.createElement('button');
-        btn.className = 'evolve-btn p-2 text-left flex flex-col justify-between min-h-[74px]';
+        btn.className = 'evolve-btn sf-compact-card text-left flex flex-col justify-between';
         btn.innerHTML = `
           <div>
-            <div class="flex items-center justify-between gap-1">
-              <span class="text-xs font-bold text-slate-900">${tv.name}</span>
-              <span class="text-[9.5px] px-1.5 py-0.2 rounded ${t.id === 'dawn_of_steam' ? 'bg-slate-800 text-amber-50' : 'bg-amber-100 border border-amber-300 text-amber-900'} font-semibold shrink-0">${t.id === 'dawn_of_steam' ? '收官' : `第${t.tier}幕`}</span>
+            <div class="flex items-center justify-between gap-1.5">
+              <span class="text-xs font-bold text-slate-900 truncate">${tv.name}</span>
+              <span class="text-[11px] px-1.5 py-0.2 rounded ${t.id === 'dawn_of_steam' ? 'bg-slate-800 text-amber-50' : 'bg-amber-100 border border-amber-300 text-amber-900'} font-semibold shrink-0">${t.id === 'dawn_of_steam' ? '收官' : `第${t.tier}幕`}</span>
             </div>
-            <div class="text-[10.5px] text-stone-600 mt-0.5 leading-snug">${tv.effectTag}</div>
-            ${(t.requiresSteamBoiler || t.requiresWonderStage) ? `<div class="text-[10px] mono mt-0.5 ${extraOk ? 'text-teal-800 font-semibold' : 'text-rose-700 font-semibold'}" data-extrareq></div>` : ''}
+            ${(t.requiresSteamBoiler || t.requiresWonderStage) ? `<div class="text-[11px] mono mt-0.5 ${extraOk ? 'text-teal-800 font-semibold' : 'text-rose-700 font-semibold'}" data-extrareq></div>` : ''}
           </div>
-          <div class="text-[10px] mono mt-1.5 pt-1 border-t border-stone-200/80 leading-tight" data-cost></div>
+          <div class="text-[11px] mono mt-1 pt-1 border-t border-stone-200/80 leading-tight" data-cost></div>
           <div class="evolve-btn-fill" data-fill style="width:0%"></div>
         `;
         btn.addEventListener('click', (e) => {
@@ -3562,11 +3913,14 @@
         });
         bindHover(btn, 'tech:' + t.id, () => {
           const ex = getTechExtraReqText(t);
+          const c = getTechCost(t.id);
           return {
             title: tv.name,
-            tag: `第 ${t.tier} 幕铁器科技`,
+            tag: `第 ${t.tier} 幕科技`,
             desc: tv.desc,
-            meta: (ex ? `前提：${ex} ｜ ` : '') + getCostEtaText(getTechCost(t.id))
+            effect: tv.effectTag,
+            costHtml: formatCostInline(c),
+            extra: (ex ? `前提：${ex} ｜ ` : '') + getCostEtaText(c)
           };
         });
         qtGrid.appendChild(btn);
@@ -3604,17 +3958,14 @@
       bGrid.innerHTML = '';
       for (const b of unlockedBlds) {
         const btn = document.createElement('button');
-        btn.className = 'evolve-btn p-2 text-left flex flex-col justify-between min-h-[78px]';
+        btn.className = 'evolve-btn sf-compact-card text-left flex flex-col justify-between';
         btn.dataset.bldId = b.id;
         btn.innerHTML = `
-          <div>
-            <div class="flex items-center justify-between gap-1">
-              <span class="text-xs font-bold text-stone-900">${getBldName(b.id)}</span>
-              <span class="mono text-[10.5px] font-bold px-1.5 py-0.2 rounded bg-slate-100 border border-slate-300 text-slate-900" data-lvl>0</span>
-            </div>
-            <div class="text-[10.5px] text-stone-600 mt-0.5 leading-snug">${getBldShortFx(b.id)}</div>
+          <div class="flex items-center justify-between gap-1.5">
+            <span class="text-xs font-bold text-stone-900 truncate">${getBldName(b.id)}</span>
+            <span class="mono text-[11px] font-bold px-1.5 py-0.2 rounded bg-slate-100 border border-slate-300 text-slate-900 shrink-0" data-lvl>0</span>
           </div>
-          <div class="text-[10px] mono mt-1.5 pt-1 border-t border-stone-200/80 leading-tight" data-cost></div>
+          <div class="text-[11px] mono mt-1 pt-1 border-t border-stone-200/80 leading-tight" data-cost></div>
           <div class="evolve-btn-fill" data-fill style="width:0%"></div>
         `;
         btn.addEventListener('click', (e) => {
@@ -3625,9 +3976,11 @@
           const bundle = getBulkBuildingCost(b.id, bulkMult);
           return {
             title: `${getBldName(b.id)} (现有 ${state.buildings[b.id] || 0})`,
-            tag: prof.zoneNames[b.zone] || '帝国建筑',
+            tag: prof.zoneNames[b.zone] || (prof.isAquatic ? '深海建筑' : '帝国建筑'),
             desc: getBldDesc(b.id),
-            meta: `建 ${bundle.count} 座：${getCostEtaText(bundle.cost)}`
+            effect: getBldShortFx(b.id),
+            costHtml: formatCostInline(bundle.cost),
+            extra: `建 ${bundle.count} 座：${getCostEtaText(bundle.cost)}`
           };
         });
         bGrid.appendChild(btn);
@@ -3677,7 +4030,7 @@
     const pwr = rates.power;
     const fur = syncFurnaceSlots();
 
-    // --- 1. 双轴鼓风高炉分配器 ---
+    // --- 1. 双轴高炉分配器 ---
     const bfTotal = state.buildings.blast_furnace || 0;
     const furTitle = document.getElementById('furnaceTitle');
     if (furTitle) furTitle.textContent = prof.isAquatic ? '⚙ 双轴热泉高炉分配器' : '⚙ 双轴鼓风高炉分配器';
@@ -3686,7 +4039,7 @@
     const furStatusBadge = document.getElementById('furnaceStatusBadge');
     if (furStatusBadge) {
       furStatusBadge.textContent = bfTotal > 0
-        ? `铁矿 ×${fs.furnaceIronMult.toFixed(2)} · ${getResName('steel')} ${fmtRate(rates.crafts.steel || 0)}`
+        ? `${getResName('iron_ore')} ×${fs.furnaceIronMult.toFixed(2)} · ${getResName('steel')} ${fmtRate(rates.crafts.steel || 0)}`
         : '未建高炉';
     }
     const furLock = document.getElementById('furnaceLockedNotice');
@@ -3694,7 +4047,7 @@
     if (furLock) {
       furLock.classList.toggle('hidden', bfTotal > 0);
       if (bfTotal <= 0) {
-        furLock.textContent = `研究「${getTechView(DATA.TECH_BY_ID.blast_furnace_tech).name}」并建造「${getBldName('blast_furnace')}」，即可在此自由分配供能轴（${getResName('lumber')}/${getResName('coal')}）与产出轴（${getResName('iron_ore')}增幅/${getResName('steel')}冶炼）！`;
+        furLock.textContent = `研究「${getTechView(DATA.TECH_BY_ID.blast_furnace_tech).name}」并建造「${getBldName('blast_furnace')}」，开启双轴分配器。`;
       }
     }
     if (furBody) furBody.classList.toggle('hidden', bfTotal <= 0);
@@ -3706,44 +4059,44 @@
         thBanner.classList.toggle('hidden', !showTh);
         if (showTh) {
           thBanner.textContent = fs.fuelThrottled
-            ? `⚠ 燃料不足：已自动优先保障「${getResName('iron_ore')}增幅」（运行 ${fs.activeIronSlots}/${fur.ironModeSlots} 炉），节流「${getResName('steel')}冶炼」（运行 ${fs.activeSteelSlots}/${fur.steelModeSlots} 炉）！`
-            : `⚠ ${getResName('iron_ore')}/${getResName('coal')}原料不足：${getResName('steel')}冶炼正按料节流（运行 ${fs.activeSteelSlots}/${fur.steelModeSlots} 炉）。`;
+            ? `⚠ 燃料不足：优先保障${getResName('iron_ore')}增幅 (${fs.activeIronSlots}/${fur.ironModeSlots})，节流${getResName('steel')} (${fs.activeSteelSlots}/${fur.steelModeSlots})`
+            : `⚠ ${getResName('iron_ore')}/${getResName('coal')}原料不足：${getResName('steel')}按料节流 (${fs.activeSteelSlots}/${fur.steelModeSlots})`;
         }
       }
 
-      document.getElementById('furnaceFuelSumBadge').textContent = `已配 ${fur.woodSlots + fur.coalSlots} / ${bfTotal} 炉（有效 ${fs.activeFueledSlots}）`;
-      document.getElementById('furnaceOutSumBadge').textContent = `已配 ${fur.ironModeSlots + fur.steelModeSlots} / ${bfTotal} 炉`;
+      document.getElementById('furnaceFuelSumBadge').textContent = `${fur.woodSlots + fur.coalSlots}/${bfTotal} 炉 (有效 ${fs.activeFueledSlots})`;
+      document.getElementById('furnaceOutSumBadge').textContent = `${fur.ironModeSlots + fur.steelModeSlots}/${bfTotal} 炉`;
 
       document.getElementById('lblFuelWood').textContent = `${getResName('lumber')}供能`;
-      document.getElementById('furnaceWoodDesc').textContent = `耗 ${fs.woodBurnPerSlot.toFixed(2)} ${getResName('lumber')}/s · 常规炉效`;
+      document.getElementById('furnaceWoodDesc').textContent = `耗 ${fs.woodBurnPerSlot.toFixed(2)}/s`;
       document.getElementById('furnaceWoodCount').textContent = String(fur.woodSlots);
       document.getElementById('btnFurnaceWoodDec').disabled = fur.woodSlots <= 0;
       document.getElementById('btnFurnaceWoodInc').disabled = fur.woodSlots >= bfTotal;
 
       const coalPct = state.techs.hot_blast_stove ? 12 : 8;
       document.getElementById('lblFuelCoal').textContent = `${getResName('coal')}供能`;
-      document.getElementById('furnaceCoalDesc').textContent = `耗 ${fs.coalBurnPerSlot.toFixed(2)} ${getResName('coal')}/s · +${coalPct}% 炉效`;
+      document.getElementById('furnaceCoalDesc').textContent = `耗 ${fs.coalBurnPerSlot.toFixed(2)}/s · +${coalPct}%`;
       document.getElementById('furnaceCoalCount').textContent = String(fur.coalSlots);
       document.getElementById('btnFurnaceCoalDec').disabled = fur.coalSlots <= 0;
       document.getElementById('btnFurnaceCoalInc').disabled = !isBaseResUnlocked('coal') || fur.coalSlots >= bfTotal;
 
-      document.getElementById('lblModeIron').textContent = `${getResName('iron_ore')}增幅模式`;
-      document.getElementById('furnaceIronDesc').textContent = `每炉 ${getResName('iron_ore')} +${Math.round(fs.perIronBoost * fs.coalEffMult * 100)}%（当前总 ×${fs.furnaceIronMult.toFixed(2)}）`;
+      document.getElementById('lblModeIron').textContent = `${getResName('iron_ore')}增幅`;
+      document.getElementById('furnaceIronDesc').textContent = `+${Math.round(fs.perIronBoost * fs.coalEffMult * 100)}%/炉 (总 ×${fs.furnaceIronMult.toFixed(2)})`;
       document.getElementById('furnaceIronCount').textContent = String(fur.ironModeSlots);
       document.getElementById('btnFurnaceIronDec').disabled = fur.ironModeSlots <= 0;
       document.getElementById('btnFurnaceIronInc').disabled = fur.ironModeSlots >= bfTotal;
 
       const steelUnlocked = isCraftUnlocked('steel');
-      document.getElementById('lblModeSteel').textContent = `${getResName('steel')}冶炼模式`;
+      document.getElementById('lblModeSteel').textContent = `${getResName('steel')}冶炼`;
       document.getElementById('furnaceSteelDesc').textContent = steelUnlocked
-        ? `每炉耗 2.0${getResName('iron_ore')}+0.35${getResName('coal')}/s(+燃料) → 产 ${(fs.steelPerSlot || 1).toFixed(2)}${getResName('steel')}/s`
-        : `需研究「${getTechView(DATA.TECH_BY_ID.steel_carburizing).name}」解锁`;
+        ? `产 ${(fs.steelPerSlot || 1).toFixed(2)}/炉/s`
+        : `待解锁「${getTechView(DATA.TECH_BY_ID.steel_carburizing).name}」`;
       document.getElementById('furnaceSteelCount').textContent = String(fur.steelModeSlots);
       document.getElementById('btnFurnaceSteelDec').disabled = fur.steelModeSlots <= 0;
       document.getElementById('btnFurnaceSteelInc').disabled = !steelUnlocked || fur.steelModeSlots >= bfTotal;
 
       document.getElementById('furnaceLiveSummary').textContent =
-        `炉效 ×${fs.coalEffMult.toFixed(2)} · 炉工 ${state.jobs.furnace_op || 0}人 (+${Math.round((fs.opBonusPct || 0) * 100)}%钢) · 运行：增铁 ${fs.activeIronSlots} / 炼钢 ${fs.activeSteelSlots}`;
+        `炉效 ×${fs.coalEffMult.toFixed(2)} · 炉工 ${state.jobs.furnace_op || 0} (+${Math.round((fs.opBonusPct || 0) * 100)}%) · 运行 ${fs.activeIronSlots}铁/${fs.activeSteelSlots}钢`;
       document.getElementById('btnFurnacePresetSteel').disabled = !steelUnlocked;
       document.getElementById('btnFurnacePresetBal').disabled = !steelUnlocked;
     }
@@ -3753,39 +4106,39 @@
     if (pwrTitle) pwrTitle.textContent = prof.isAquatic ? '⚡ 潮汐机械动力网格' : '⚡ 机械动力网格';
     const pwrBal = document.getElementById('powerBalanceBadge');
     if (pwrBal) {
-      pwrBal.textContent = `产出 ${pwr.powerProd} MW · 已用 ${pwr.powerUsed} MW`;
+      pwrBal.textContent = `${pwr.powerUsed} / ${pwr.powerProd} MW`;
       pwrBal.className = pwr.powerDemand > pwr.powerProd
-        ? 'text-[10px] mono px-2 py-0.2 rounded-full bg-amber-600 text-white font-bold'
-        : 'text-[10px] mono px-2 py-0.2 rounded-full bg-sky-700 text-white font-bold';
+        ? 'text-[11px] mono px-2 py-0.2 rounded-full bg-amber-600 text-white font-bold'
+        : 'text-[11px] mono px-2 py-0.2 rounded-full bg-sky-700 text-white font-bold';
     }
     const pwrBoiler = document.getElementById('powerBoilerBadge');
     if (pwrBoiler) {
       const parts = [];
-      if (pwr.boilers > 0) parts.push(`${getBldName('steam_boiler')} +${pwr.activeBoilers * 5} MW`);
-      if (pwr.wonderMW > 0) parts.push(`奇观穹架 +${pwr.wonderMW} MW`);
-      pwrBoiler.textContent = parts.length ? parts.join(' · ') : `剩余 ${pwr.powerFree} MW`;
+      if (pwr.boilers > 0) parts.push(`${getBldName('steam_boiler')} +${pwr.activeBoilers * pwr.mwPerBoiler} MW`);
+      if (pwr.wonderMW > 0) parts.push(`奇观 +${pwr.wonderMW} MW`);
+      pwrBoiler.textContent = parts.length ? parts.join(' · ') : `余量 ${pwr.powerFree} MW`;
     }
     const pwrLock = document.getElementById('powerLockedNotice');
     const pwrBody = document.getElementById('powerControlBody');
     if (pwrLock) {
       pwrLock.classList.toggle('hidden', pwr.gridUnlocked);
       if (!pwr.gridUnlocked) {
-        pwrLock.textContent = `研究「${getTechView(DATA.TECH_BY_ID.waterwheel_drive).name}」并建造「${getBldName('watermill_estate')}」，即可切换增粮/动力模式并按优先级赋能四大工业模块！`;
+        pwrLock.textContent = `研究「${getTechView(DATA.TECH_BY_ID.waterwheel_drive).name}」并建造「${getBldName('watermill_estate')}」后开启。`;
       }
     }
     if (pwrBody) pwrBody.classList.toggle('hidden', !pwr.gridUnlocked);
 
     if (pwr.gridUnlocked) {
       const gearMult = state.techs.mechanical_gears ? 1.25 : 1.0;
-      document.getElementById('lblMillSwitcher').textContent = `${getBldName('watermill_estate')} 模式分配（共 ${pwr.mills} 座）`;
+      document.getElementById('lblMillSwitcher').textContent = `${getBldName('watermill_estate')} (${pwr.mills} 座)`;
       document.getElementById('millGrindInfo').textContent =
-        `${prof.isAquatic ? '加工增产' : '磨粮增产'}：${pwr.millGrindSlots} 座（${getJobName('farmer')} +${Math.round(pwr.millGrindSlots * 5 * gearMult)}% · +${(pwr.millGrindSlots * 0.35 * gearMult).toFixed(2)}/s）`;
+        `${prof.isAquatic ? '加工' : '磨粮'} ${pwr.millGrindSlots} 座 (+${Math.round(pwr.millGrindSlots * 5 * gearMult)}%)`;
       document.getElementById('millPowerCount').textContent = `${pwr.millPowerSlots}/${pwr.mills} 动力`;
       document.getElementById('millPowerInfo').textContent = `+${pwr.millPowerSlots * 2} MW`;
       document.getElementById('btnMillPowerDec').disabled = pwr.millPowerSlots <= 0;
       document.getElementById('btnMillPowerInc').disabled = pwr.millPowerSlots >= pwr.mills;
       document.getElementById('powerEfficiencyNote').textContent =
-        pwr.boostScale > 1.01 ? `机械增益倍率 ×${pwr.boostScale.toFixed(2)}` : '标准机械传动';
+        pwr.boostScale > 1.01 ? `传动 ×${pwr.boostScale.toFixed(2)}` : '标准传动';
 
       const pmGrid = document.getElementById('powerModulesGrid');
       const pmSig = originSig(state.origin);
@@ -3795,19 +4148,33 @@
         DATA.POWER_MODULES.forEach((pm, idx) => {
           const pv = getPowerModView(pm.id);
           const btn = document.createElement('button');
-          btn.className = 'power-module-btn';
+          btn.className = 'power-module-btn sf-compact-card';
           btn.dataset.powerMod = pm.id;
           btn.innerHTML = `
-            <div class="flex items-center justify-between gap-1">
-              <span class="text-xs font-bold text-slate-900">${idx + 1}. ${pv.name}</span>
-              <span data-status class="text-[9.5px] mono px-1.5 py-0.2 rounded font-bold">开启</span>
+            <div class="flex items-center justify-between gap-1.5">
+              <span class="text-xs font-bold text-slate-900 truncate">${idx + 1}. ${pv.name}</span>
+              <span data-status class="text-[11px] mono px-1.5 py-0.2 rounded font-bold shrink-0">开启</span>
             </div>
             <div class="flex items-center justify-between gap-1 mt-1">
-              <span data-fx class="text-[10px] text-stone-600">${pv.effect}</span>
-              <span data-mw class="mono text-[10px] font-bold text-sky-800 shrink-0">${pm.mw} MW</span>
+              <span data-fx class="text-[11px] text-stone-600 truncate"></span>
+              <span data-mw class="mono text-[11px] font-bold text-sky-800 shrink-0">${pm.mw} MW</span>
             </div>
           `;
           btn.addEventListener('click', () => togglePowerModule(pm.id));
+          bindHover(btn, 'pwrmod:' + pm.id, () => {
+            const pNow = computePowerState();
+            const need = (pNow.moduleMW && pNow.moduleMW[pm.id]) || pm.mw;
+            const en = !!state.power.enabled[pm.id];
+            const act = !!pNow.active[pm.id];
+            const stLbl = !en ? '已手动关闭' : (act ? '⚡ 满额通电运转中' : '⚠ 动力不足已降级');
+            return {
+              title: `${idx + 1}. ${pv.name}`,
+              tag: `优先级 ${idx + 1} · ${need} MW`,
+              desc: pv.effect,
+              effect: `当前状态：${stLbl}`,
+              extra: '点击切换开关；动力不足时将按 4→1 逆序自动降级'
+            };
+          });
           pmGrid.appendChild(btn);
           powerModEls[pm.id] = {
             btn,
@@ -3832,28 +4199,28 @@
           refs.mwEl.textContent = `${(pwr.moduleMW && pwr.moduleMW[pm.id]) || pm.mw} MW`;
         }
         if (!en) {
-          refs.statusEl.textContent = '已关闭';
-          refs.statusEl.className = 'text-[9.5px] mono px-1.5 py-0.2 rounded font-bold bg-stone-200 text-stone-600';
+          refs.statusEl.textContent = '已关';
+          refs.statusEl.className = 'text-[11px] mono px-1.5 py-0.2 rounded font-bold bg-stone-200 text-stone-600 shrink-0';
         } else if (act) {
-          refs.statusEl.textContent = '⚡ 运转中';
-          refs.statusEl.className = 'text-[9.5px] mono px-1.5 py-0.2 rounded font-bold bg-teal-700 text-white';
+          refs.statusEl.textContent = '⚡运转';
+          refs.statusEl.className = 'text-[11px] mono px-1.5 py-0.2 rounded font-bold bg-teal-700 text-white shrink-0';
         } else {
-          refs.statusEl.textContent = '动力不足降级';
-          refs.statusEl.className = 'text-[9.5px] mono px-1.5 py-0.2 rounded font-bold bg-orange-600 text-white';
+          refs.statusEl.textContent = '降级';
+          refs.statusEl.className = 'text-[11px] mono px-1.5 py-0.2 rounded font-bold bg-orange-600 text-white shrink-0';
         }
         if (pm.id === 'mines') {
-          refs.fxEl.textContent = `${getResName('iron_ore')}与${getResName('coal')} +${Math.round(pwr.mineBonusPct * 100)}%`;
+          refs.fxEl.textContent = `矿煤 +${Math.round(pwr.mineBonusPct * 100)}%`;
         } else if (pm.id === 'cement') {
-          refs.fxEl.textContent = `${getResName('cement')}提速 +${Math.round(pwr.cementBonusPct * 100)}%`;
+          refs.fxEl.textContent = `水泥 +${Math.round(pwr.cementBonusPct * 100)}%`;
         } else if (pm.id === 'craft') {
-          refs.fxEl.textContent = `${getResName('iron')}与${getResName('glass')}提速 +${Math.round(pwr.craftBonusPct * 100)}%`;
+          refs.fxEl.textContent = `工坊 +${Math.round(pwr.craftBonusPct * 100)}%`;
         } else if (pm.id === 'academy') {
-          refs.fxEl.textContent = `${prof.isAquatic ? '观潮台' : '观星台'}通电(+${obsPowCap}) · 产出 +${Math.round(pwr.academyRatePct * 100)}%`;
+          refs.fxEl.textContent = `通电+${obsPowCap} · +${Math.round(pwr.academyRatePct * 100)}%`;
         }
       }
     }
 
-    // --- 3. 10 岗位列表 ---
+    // --- 3. 10 岗位列表（清爽卡片 + 完整悬浮详卡） ---
     const list = document.getElementById('jobsList');
     const summary = document.getElementById('jobsHeaderSummary');
     const popCap = getPopCap();
@@ -3868,20 +4235,17 @@
           const isDef = state.defaultJob === j.id;
           const jDesc = getJobDesc(j.id);
           const card = document.createElement('div');
-          card.className = `rounded-lg bg-white border ${isDef ? 'border-slate-700 ring-1 ring-slate-300' : 'border-stone-300'} px-2.5 py-2 flex items-center justify-between gap-2 shadow-2xs`;
+          card.className = `sf-compact-card rounded-lg bg-white border ${isDef ? 'border-slate-700 ring-1 ring-slate-300' : 'border-stone-300'} flex items-center justify-between gap-2 shadow-2xs`;
           card.innerHTML = `
-            <div class="min-w-0">
-              <button data-setdef class="text-left text-xs font-bold ${j.uncapped ? 'text-stone-900 hover:text-teal-800 cursor-pointer' : 'text-stone-800 cursor-default'} flex items-center gap-1">
-                <span>${getJobName(j.id)}</span>
-                ${isDef ? '<span class="text-[10px] px-1 py-0.2 rounded bg-slate-800 text-amber-50 font-semibold">★默认</span>' : (j.uncapped ? '<span class="text-[9.5px] text-stone-400 font-normal">设为默认</span>' : '')}
-              </button>
-              <div class="text-[10.5px] text-stone-500 truncate mt-0.5">${jDesc}</div>
-            </div>
+            <button data-setdef class="text-left text-xs font-bold min-w-0 ${j.uncapped ? 'text-stone-900 hover:text-teal-800 cursor-pointer' : 'text-stone-800 cursor-default'} flex items-center gap-1.5">
+              <span class="truncate">${getJobName(j.id)}</span>
+              ${isDef ? '<span class="text-[11px] px-1.5 py-0.2 rounded bg-slate-800 text-amber-50 font-semibold shrink-0">★默认</span>' : (j.uncapped ? '<span class="text-[11px] text-stone-400 font-normal shrink-0">设为默认</span>' : '')}
+            </button>
             <div class="flex items-center gap-1 shrink-0">
               <button data-dec class="w-6 h-6 rounded bg-stone-100 hover:bg-stone-200 border border-stone-300 text-stone-800 font-bold text-xs">-</button>
-              <span data-cnt class="mono text-xs font-bold text-slate-900 min-w-[44px] text-center">0</span>
+              <span data-cnt class="mono text-xs font-bold text-slate-900 min-w-[48px] text-center">0</span>
               <button data-inc class="w-6 h-6 rounded bg-slate-800 hover:bg-slate-900 text-white font-bold text-xs">+</button>
-              <button data-all class="px-1.5 h-6 rounded bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-900 text-[10px] font-semibold">全派</button>
+              <button data-all class="px-1.5 h-6 rounded bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-900 text-[11px] font-semibold">全派</button>
             </div>
           `;
           const defBtn = card.querySelector('[data-setdef]');
@@ -3899,7 +4263,7 @@
               title: getJobName(j.id),
               tag: j.uncapped ? '不封顶岗位' : `岗位上限 ${cap}`,
               desc: jDesc + lockedNote,
-              meta: j.uncapped ? '点击标题可设为新增长人口默认岗位' : `名额来自：${capSrc || '基础编额'}`
+              extra: j.uncapped ? '点击标题设为新人口默认岗位' : `名额来源：${capSrc || '基础编额'}`
             };
           });
           list.appendChild(card);
@@ -3938,7 +4302,7 @@
           for (const o of opts) {
             const b = document.createElement('button');
             const act = state.artisanFocus === o.id;
-            b.className = `px-2 py-0.5 rounded border text-[11px] font-semibold transition ${act ? 'bg-slate-800 text-white border-slate-900' : 'bg-white text-stone-700 border-stone-300 hover:bg-amber-50'}`;
+            b.className = `px-2 py-0.5 rounded border text-xs font-semibold transition ${act ? 'bg-slate-800 text-white border-slate-900' : 'bg-white text-stone-700 border-stone-300 hover:bg-amber-50'}`;
             b.textContent = o.label;
             b.addEventListener('click', () => {
               state.artisanFocus = o.id;
@@ -3958,7 +4322,7 @@
       festBtn.disabled = state.festivalCooldown > 0 || !canAfford(cost);
       festBtn.textContent = state.festivalTimer > 0
         ? `🎉 ${festName}进行中 (${Math.ceil(state.festivalTimer)}s)`
-        : (state.festivalCooldown > 0 ? `${festName}冷却 (${Math.ceil(state.festivalCooldown)}s)` : `🎉 ${festName} (130粮/100币)`);
+        : (state.festivalCooldown > 0 ? `${festName}冷却 (${Math.ceil(state.festivalCooldown)}s)` : `🎉 ${festName} (130${prof.isAquatic ? '藻' : '粮'}/100币)`);
     }
     const recBtn = document.getElementById('btnRecruitGold');
     if (recBtn) {
@@ -3973,15 +4337,92 @@
     }
   }
 
-  // ----- TAB 3: 帝政与行省（税率 / 4政体 / 大港商路 / 3行省三路径整合 -> 大一统） -----
+  // ----- TAB 3: 帝政与行省（税率 / 4政体 / 2国策分岔 / 大港商路 / 3行省三路径整合 -> 大一统） -----
   const govEls = {};
   const marketEls = {};
   const routeEls = {};
   const provinceEls = {};
 
+  function renderDoctrinesSection(force = false) {
+    if (force) sig.doctrines = '';
+    const container = document.getElementById('doctrinesContainer');
+    const badge = document.getElementById('doctrinesStatusBadge');
+    if (!container || !DATA.DOCTRINES) return;
+    const prof = getProfile();
+    const pickedCount = DATA.DOCTRINES.filter(f => !!(state.doctrines && state.doctrines[f.id])).length;
+    if (badge) badge.textContent = `${pickedCount} / ${DATA.DOCTRINES.length} 已确立`;
+
+    const dSig = originSig(state.origin) + '|' + DATA.DOCTRINES.map(f => {
+      const u = state.techs[f.unlockTech] ? '1' : '0';
+      const p = (state.doctrines && state.doctrines[f.id]) || '-';
+      return `${f.id}:${u}:${p}`;
+    }).join(',');
+    if (dSig === sig.doctrines) return;
+    sig.doctrines = dSig;
+
+    container.innerHTML = '';
+    for (const fork of DATA.DOCTRINES) {
+      const fv = DATA.getDoctrineForkDisplay(fork, prof);
+      const unlocked = !fork.unlockTech || !!state.techs[fork.unlockTech];
+      const pickedId = state.doctrines ? state.doctrines[fork.id] : null;
+      const reqTechName = fork.unlockTech ? getTechView(DATA.TECH_BY_ID[fork.unlockTech]).name : '';
+
+      const block = document.createElement('div');
+      block.className = 'space-y-1.5';
+      const stateTag = pickedId
+        ? '<span class="text-[11px] px-1.5 py-0.2 rounded bg-teal-700 text-white font-bold">已确立</span>'
+        : (unlocked
+          ? '<span class="text-[11px] px-1.5 py-0.2 rounded bg-amber-100 border border-amber-300 text-amber-900 font-bold">待二选一</span>'
+          : `<span class="text-[11px] px-1.5 py-0.2 rounded bg-stone-200 text-stone-600 font-semibold">需「${reqTechName}」</span>`);
+      block.innerHTML = `
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-bold text-stone-800">${fv.title}</span>
+          ${stateTag}
+        </div>
+      `;
+
+      const grid = document.createElement('div');
+      grid.className = 'grid grid-cols-1 sm:grid-cols-2 gap-1.5';
+      for (const cv of fv.choices) {
+        const isPicked = pickedId === cv.id;
+        const isLockedOut = (pickedId && !isPicked) || !unlocked;
+        const btn = document.createElement('button');
+        btn.className = `doctrine-card sf-compact-card text-left w-full ${isPicked ? 'is-picked' : (isLockedOut ? 'is-locked' : '')}`;
+        btn.dataset.forkId = fork.id;
+        btn.dataset.choiceId = cv.id;
+        btn.disabled = isPicked || isLockedOut;
+        const pillTxt = isPicked ? '✓ 已确立' : (pickedId ? '已放弃' : (unlocked ? '确立此派' : '未解锁'));
+        const pillCls = isPicked
+          ? 'bg-teal-700 text-white'
+          : (unlocked && !pickedId ? 'bg-slate-800 text-amber-50' : 'bg-stone-200 text-stone-600');
+        btn.innerHTML = `
+          <div class="flex items-center justify-between gap-1.5">
+            <span class="text-xs font-bold text-stone-900 truncate">${cv.name}</span>
+            <span class="text-[11px] px-1.5 py-0.2 rounded font-bold shrink-0 ${pillCls}">${pillTxt}</span>
+          </div>
+          <div class="text-[11px] mono text-teal-900 font-semibold mt-1 truncate">${cv.shortStat}</div>
+        `;
+        if (unlocked && !pickedId) {
+          btn.addEventListener('click', () => selectDoctrine(fork.id, cv.id));
+        }
+        bindHover(btn, 'doctrine:' + fork.id + ':' + cv.id, () => ({
+          title: cv.name,
+          tag: isPicked ? '已确立国策' : (pickedId ? '互斥已锁定' : (unlocked ? `第 ${fork.act} 幕二选一` : `需「${reqTechName}」`)),
+          desc: cv.desc,
+          effect: cv.effectTag,
+          extra: isPicked ? '永久生效中' : (unlocked && !pickedId ? '点击永久确立，另一分支将被锁定' : `完成「${reqTechName}」后开启抉择`)
+        }));
+        grid.appendChild(btn);
+      }
+      block.appendChild(grid);
+      container.appendChild(block);
+    }
+  }
+
   function renderCivicPanel(force = false) {
     if (force) {
       sig.gov = '';
+      sig.doctrines = '';
       sig.market = '';
       sig.tradeRoutes = '';
       sig.provinces = '';
@@ -4002,7 +4443,7 @@
     if (taxLock) {
       taxLock.classList.toggle('hidden', taxUnlocked);
       if (!taxUnlocked) {
-        taxLock.textContent = `研究「${getTechView(DATA.TECH_BY_ID.mint_reform).name}」后开启 0%–45% 帝国税率滑块（${getGovView('guild_commonwealth').name}可升至 55%）。低税（<20%）额外抬升士气上限！`;
+        taxLock.textContent = `研究「${getTechView(DATA.TECH_BY_ID.mint_reform).name}」后开启 0%–45% 税率调节。`;
       }
     }
     if (taxBody) taxBody.classList.toggle('hidden', !taxUnlocked);
@@ -4011,7 +4452,7 @@
     if (taxLive) {
       const bankers = state.jobs.banker || 0;
       const upkeepCnt = getPurchasedUpkeepCount();
-      const upTxt = upkeepCnt > 0 ? ` · 并购维护 -${upkeepCnt * 12}%` : '';
+      const upTxt = upkeepCnt > 0 ? ` · 维护 -${upkeepCnt * 12}%` : '';
       taxLive.textContent = taxUnlocked
         ? `税收 +${fmt(rates.taxIncome)}/s · ${getJobName('banker')} ${bankers}人${upTxt}`
         : `${getResName('gold')}净收入 ${fmtRate(rates.net.gold || 0)}`;
@@ -4026,10 +4467,10 @@
     if (taxNote && taxUnlocked) {
       const td = rates.morale.taxMoraleDelta;
       const capB = rates.morale.lowTaxCapBonus;
-      taxNote.textContent = `税率士气 ${td >= 0 ? '+' : ''}${td}%${capB > 0 ? ` · 士气上限 +${capB}%` : ''}`;
+      taxNote.textContent = `税率士气 ${td >= 0 ? '+' : ''}${td}%${capB > 0 ? ` · 上限 +${capB}%` : ''}`;
     }
 
-    // --- 2. 帝国政体 ---
+    // --- 2. 政体（清爽卡片 + 悬停详卡） ---
     const govCurBadge = document.getElementById('govCurrentBadge');
     const govCdBadge = document.getElementById('govCooldownBadge');
     const govDrift = document.getElementById('govDriftInfo');
@@ -4038,16 +4479,16 @@
     if (govCurBadge) govCurBadge.textContent = curGovView.name;
     if (govCdBadge) {
       govCdBadge.textContent = !state.techs.provincial_governor
-        ? `需研究「${getTechView(DATA.TECH_BY_ID.provincial_governor).name}」`
-        : (state.govCooldown > 0 ? `改制冷却 ${Math.ceil(state.govCooldown)} 秒` : '可立即切换政体');
+        ? `需「${getTechView(DATA.TECH_BY_ID.provincial_governor).name}」`
+        : (state.govCooldown > 0 ? `冷却 ${Math.ceil(state.govCooldown)}s` : '可切换政体');
     }
     if (govDrift) {
       const pen = computeConfederacyDrift();
       if (state.gov === 'city_confederacy') {
         govDrift.classList.remove('hidden');
         govDrift.textContent = pen > 0
-          ? `⚠ 当前为「${curGovView.name}」：人口 ${state.pop} > 16，正承受全局产出 -${(pen * 100).toFixed(1)}% 协作损耗！研究「${getTechView(DATA.TECH_BY_ID.provincial_governor).name}」后立即改制。`
-          : `当前为「${curGovView.name}」：人口超过 16 后将出现松散协作减产，研究「${getTechView(DATA.TECH_BY_ID.provincial_governor).name}」即可在四大帝国政体中自由改制。`;
+          ? `⚠ 人口 ${state.pop} > 16，「${curGovView.name}」协作损耗 -${(pen * 100).toFixed(1)}%！请尽快改制。`
+          : `当前为「${curGovView.name}」：人口超过 16 后将产生松散协作损耗。`;
       } else {
         govDrift.classList.add('hidden');
       }
@@ -4065,22 +4506,27 @@
           const unlocked = !g.unlockTech || !!state.techs[g.unlockTech];
           const reqTechName = g.unlockTech ? getTechView(DATA.TECH_BY_ID[g.unlockTech]).name : '';
           const card = document.createElement('div');
-          card.className = `gov-card rounded-lg border p-2 flex flex-col justify-between gap-1.5 ${isCur ? 'is-active' : 'bg-white border-stone-300'}`;
+          card.className = `gov-card sf-compact-card rounded-lg border flex flex-col justify-between gap-1.5 ${isCur ? 'is-active' : 'bg-white border-stone-300'}`;
           card.innerHTML = `
             <div>
-              <div class="flex items-center justify-between gap-1">
-                <span class="text-xs font-bold ${isCur ? 'text-emerald-950' : 'text-stone-900'}">${gv.name}</span>
-                <span class="text-[9.5px] px-1.5 py-0.2 rounded font-bold ${isCur ? 'bg-slate-800 text-amber-50' : (unlocked ? 'bg-teal-100 text-teal-900' : 'bg-stone-200 text-stone-600')}">${isCur ? '执政中' : (unlocked ? '已解锁' : `需「${reqTechName}」`)}</span>
+              <div class="flex items-center justify-between gap-1.5">
+                <span class="text-xs font-bold ${isCur ? 'text-emerald-950' : 'text-stone-900'} truncate">${gv.name}</span>
+                <span class="text-[11px] px-1.5 py-0.2 rounded font-bold shrink-0 ${isCur ? 'bg-slate-800 text-amber-50' : (unlocked ? 'bg-teal-100 text-teal-900' : 'bg-stone-200 text-stone-600')}">${isCur ? '执政中' : (unlocked ? '可选' : '待解锁')}</span>
               </div>
-              <div class="text-[10.5px] text-emerald-900 mt-1 leading-snug">▲ ${gv.pros}</div>
-              <div class="text-[10px] text-rose-800 mt-0.5 leading-snug">▼ ${gv.cons}</div>
+              <div class="text-[11px] text-stone-600 mt-1 truncate">${gv.shortTag || gv.pros}</div>
             </div>
-            <button data-pickgov class="w-full py-1 rounded text-[10.5px] font-bold transition ${isCur ? 'bg-emerald-100 text-emerald-900 cursor-default' : 'bg-slate-800 hover:bg-slate-900 text-white disabled:opacity-45'}">
-              ${isCur ? '当前政体' : (unlocked ? `改制为「${gv.name}」` : `需研究「${reqTechName}」`)}
+            <button data-pickgov class="w-full py-1 rounded text-xs font-bold transition ${isCur ? 'bg-emerald-100 text-emerald-900 cursor-default' : 'bg-slate-800 hover:bg-slate-900 text-white disabled:opacity-45'}">
+              ${isCur ? '当前政体' : (unlocked ? `改制为「${gv.name}」` : `需「${reqTechName}」`)}
             </button>
           `;
           const pickBtn = card.querySelector('[data-pickgov]');
           pickBtn.addEventListener('click', () => selectGovernment(g.id));
+          bindHover(card, 'gov:' + g.id, () => ({
+            title: gv.name,
+            tag: isCur ? '当前执政政体' : (unlocked ? '可改制政体' : `需「${reqTechName}」`),
+            lines: [`▲ 优势：${gv.pros}`, `▼ 代价：${gv.cons}`],
+            extra: isCur ? '正以此政体治国' : '首次脱离松散联盟无冷却，后续改制冷却 90 秒'
+          }));
           govGrid.appendChild(card);
           govEls[g.id] = { btn: pickBtn, unlocked };
         }
@@ -4093,9 +4539,12 @@
       }
     }
 
+    // --- 2b. 帝国学派与国策分岔 ---
+    renderDoctrinesSection(force);
+
     // --- 3. 帝国大港交易与被动商路 ---
     const mktTitle = document.getElementById('marketSectionTitle');
-    if (mktTitle) mktTitle.textContent = prof.isAquatic ? '🌊 洋流总港交易与被动商路' : '⚓ 帝国大港交易与被动商路';
+    if (mktTitle) mktTitle.textContent = prof.isAquatic ? '🌊 洋流总港交易与商路' : '⚓ 帝国大港交易与商路';
     const hasPort = (state.buildings.grand_port || 0) >= 1;
     const routeCap = getTradeRouteCap();
     const usedRoutes = getUsedTradeRoutes();
@@ -4105,13 +4554,13 @@
     const discBadge = document.getElementById('tradeDiscountBadge');
     if (discBadge) {
       const discPct = Math.round((1 - getTradeDiscountMult()) * 100);
-      discBadge.textContent = discPct > 0 ? `采购综合优惠 -${discPct}%` : '标准港口价';
+      discBadge.textContent = discPct > 0 ? `采购优惠 -${discPct}%` : '标准港口价';
     }
     const mktLock = document.getElementById('marketLockedNotice');
     if (mktLock) {
       mktLock.classList.toggle('hidden', hasPort);
       if (!hasPort) {
-        mktLock.textContent = `研究「${getTechView(DATA.TECH_BY_ID.grand_harbor_tech).name}」并建造首座「${getBldName('grand_port')}」，开启 4:1 即时买卖与每座 +3 条被动进出口商路！`;
+        mktLock.textContent = `研究「${getTechView(DATA.TECH_BY_ID.grand_harbor_tech).name}」并建成「${getBldName('grand_port')}」后开启。`;
       }
     }
 
@@ -4127,15 +4576,15 @@
           mktGrid.innerHTML = '';
           for (const r of tradeable) {
             const card = document.createElement('div');
-            card.className = 'rounded-lg bg-white border border-stone-300 p-2 space-y-1.5 shadow-2xs';
+            card.className = 'sf-compact-card rounded-lg bg-white border border-stone-300 space-y-1.5 shadow-2xs';
             card.innerHTML = `
-              <div class="flex items-center justify-between text-[11px] font-bold">
+              <div class="flex items-center justify-between text-xs font-bold">
                 <span class="${r.textCls}">${getResName(r.id)}</span>
-                <span class="mono text-[10px] text-stone-600" data-stock>0</span>
+                <span class="mono text-[11px] text-stone-600" data-stock>0</span>
               </div>
               <div class="grid grid-cols-2 gap-1">
-                <button data-buy class="px-1.5 py-1 rounded bg-teal-700 hover:bg-teal-800 text-white text-[10px] font-bold mono transition disabled:opacity-40">买30</button>
-                <button data-sell class="px-1.5 py-1 rounded bg-amber-600 hover:bg-amber-700 text-white text-[10px] font-bold mono transition disabled:opacity-40">卖30</button>
+                <button data-buy class="px-1.5 py-1 rounded bg-teal-700 hover:bg-teal-800 text-white text-[11px] font-bold mono transition disabled:opacity-40">买30</button>
+                <button data-sell class="px-1.5 py-1 rounded bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-bold mono transition disabled:opacity-40">卖30</button>
               </div>
             `;
             const buyBtn = card.querySelector('[data-buy]');
@@ -4165,7 +4614,7 @@
     const trNet = document.getElementById('tradeNetGoldBadge');
     if (trBox && trGrid) {
       trBox.classList.toggle('hidden', routeCap <= 0);
-      if (trNet) trNet.textContent = `商路净币流 ${fmtRate(rates.tradeNetGold || 0)}`;
+      if (trNet) trNet.textContent = `商路净流 ${fmtRate(rates.tradeNetGold || 0)}`;
       if (routeCap > 0) {
         const tradeable = DATA.BASE_RESOURCES.filter(r => r.tradeable && isBaseResUnlocked(r.id));
         const rSig = `${originSig(state.origin)}|${tradeable.map(r => r.id).join(',')}`;
@@ -4174,19 +4623,19 @@
           trGrid.innerHTML = '';
           for (const r of tradeable) {
             const row = document.createElement('div');
-            row.className = 'rounded-lg bg-white border border-stone-300 px-2.5 py-1.5 flex items-center justify-between gap-2 shadow-2xs';
+            row.className = 'sf-compact-card rounded-lg bg-white border border-stone-300 flex items-center justify-between gap-2 shadow-2xs';
             row.innerHTML = `
               <div class="min-w-0">
                 <div class="flex items-center gap-1.5">
                   <span class="text-xs font-bold ${r.textCls}">${getResName(r.id)}</span>
-                  <span data-badge class="trade-route-badge mono text-[10px] px-1.5 py-0.2 rounded">0 条</span>
+                  <span data-badge class="trade-route-badge mono text-[11px] px-1.5 py-0.2 rounded">0 条</span>
                 </div>
-                <div data-flow class="mono text-[10px] text-stone-500 mt-0.5">未分配商路</div>
+                <div data-flow class="mono text-[11px] text-stone-500 mt-0.5">未分配</div>
               </div>
               <div class="flex items-center gap-1 shrink-0">
-                <button data-imp class="px-1.5 py-1 rounded bg-teal-700 hover:bg-teal-800 text-white text-[10px] font-bold transition disabled:opacity-40">+进口</button>
-                <button data-exp class="px-1.5 py-1 rounded bg-amber-600 hover:bg-amber-700 text-white text-[10px] font-bold transition disabled:opacity-40">-出口</button>
-                <button data-clr class="px-1.5 py-1 rounded bg-stone-100 hover:bg-stone-200 border border-stone-300 text-stone-700 text-[10px] font-semibold transition disabled:opacity-40">清零</button>
+                <button data-imp class="px-1.5 py-1 rounded bg-teal-700 hover:bg-teal-800 text-white text-[11px] font-bold transition disabled:opacity-40">+进</button>
+                <button data-exp class="px-1.5 py-1 rounded bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-bold transition disabled:opacity-40">-出</button>
+                <button data-clr class="px-1.5 py-1 rounded bg-stone-100 hover:bg-stone-200 border border-stone-300 text-stone-700 text-[11px] font-semibold transition disabled:opacity-40">清</button>
               </div>
             `;
             row.querySelector('[data-imp]').addEventListener('click', () => adjustTradeRoute(r.id, 1));
@@ -4202,7 +4651,7 @@
             };
           }
         }
-        const volMult = (1 + (state.techs.grand_harbor_tech ? 0.18 : 0) + (state.techs.rail_canal_grid ? 0.25 : 0)) * getMods().tradeVolumeMult;
+        const volMult = (1 + (state.techs.grand_harbor_tech ? 0.18 : 0) + (state.techs.naval_compass ? 0.18 : 0) + (state.techs.rail_canal_grid ? 0.25 : 0)) * getMods().tradeVolumeMult;
         for (const r of tradeable) {
           const refs = routeEls[r.id];
           if (!refs) continue;
@@ -4211,16 +4660,16 @@
           if (cnt > 0) {
             const gCost = vol * getMarketUnitPrice(r.id, 'buy') * 0.65;
             refs.badge.textContent = `进口 ×${cnt}`;
-            refs.badge.className = 'trade-route-badge mono text-[10px] px-1.5 py-0.2 rounded bg-teal-100 text-teal-900 border border-teal-300 font-bold';
-            refs.flow.textContent = `+${vol.toFixed(1)}/s · 花 -${gCost.toFixed(1)}币/s`;
+            refs.badge.className = 'trade-route-badge mono text-[11px] px-1.5 py-0.2 rounded bg-teal-100 text-teal-900 border border-teal-300 font-bold';
+            refs.flow.textContent = `+${vol.toFixed(1)}/s · -${gCost.toFixed(1)}币/s`;
           } else if (cnt < 0) {
             const gGain = vol * getMarketUnitPrice(r.id, 'sell') * 1.14;
             refs.badge.textContent = `出口 ×${-cnt}`;
-            refs.badge.className = 'trade-route-badge mono text-[10px] px-1.5 py-0.2 rounded bg-amber-100 text-amber-950 border border-amber-300 font-bold';
-            refs.flow.textContent = `-${vol.toFixed(1)}/s · 赚 +${gGain.toFixed(1)}币/s`;
+            refs.badge.className = 'trade-route-badge mono text-[11px] px-1.5 py-0.2 rounded bg-amber-100 text-amber-950 border border-amber-300 font-bold';
+            refs.flow.textContent = `-${vol.toFixed(1)}/s · +${gGain.toFixed(1)}币/s`;
           } else {
             refs.badge.textContent = '0 条';
-            refs.badge.className = 'trade-route-badge mono text-[10px] px-1.5 py-0.2 rounded bg-stone-100 text-stone-600 border border-stone-300';
+            refs.badge.className = 'trade-route-badge mono text-[11px] px-1.5 py-0.2 rounded bg-stone-100 text-stone-600 border border-stone-300';
             refs.flow.textContent = `单线 ${(r.routeVol * volMult).toFixed(1)}/s`;
           }
           const free = routeCap - usedRoutes;
@@ -4231,14 +4680,14 @@
       }
     }
 
-    // --- 4. 周边三行省整合与大一统 ---
+    // --- 4. 周边三行省整合与大一统（清爽卡片 + 悬停详卡） ---
     const provTitle = document.getElementById('provincesSectionTitle');
-    if (provTitle) provTitle.textContent = prof.isAquatic ? '🛡 周边三海省整合与深海大一统' : '🛡 周边三行省整合与帝国大一统';
+    if (provTitle) provTitle.textContent = prof.isAquatic ? '🛡 周边三海省与深海大一统' : '🛡 周边三行省与帝国大一统';
     const availPower = getAvailableArmyPower();
     const lockedSol = getTotalLockedSoldiers();
     const freeSol = Math.max(0, (state.jobs.soldier || 0) - lockedSol);
     const gpPill = document.getElementById('garrisonPowerPill');
-    if (gpPill) gpPill.textContent = `可用军力 ${availPower} (空闲${getJobName('soldier')} ${freeSol}/${state.jobs.soldier || 0}${lockedSol > 0 ? ` · 驻防🔒${lockedSol}` : ''})`;
+    if (gpPill) gpPill.textContent = `军力 ${availPower} (闲${freeSol}/${state.jobs.soldier || 0}${lockedSol > 0 ? ` 🔒${lockedSol}` : ''})`;
 
     const wwBadge = document.getElementById('warWearyBadge');
     if (wwBadge) {
@@ -4253,8 +4702,8 @@
       if (showMerc) {
         mercBtn.disabled = (state.resources.gold || 0) < 150;
         mercBtn.textContent = state.mercBoostTimer > 0
-          ? `🪙 雇佣先锋 (${Math.ceil(state.mercBoostTimer)}s)`
-          : `🪙 重金募军 (150币)`;
+          ? `🪙 先锋 (${Math.ceil(state.mercBoostTimer)}s)`
+          : `🪙 募军 (150币)`;
       }
     }
 
@@ -4270,12 +4719,12 @@
         const uBtn = document.getElementById('btnDeclareUnification');
         const uniPct = state.gov === 'federation' ? 24 : 18;
         if (state.unified) {
-          uTitle.textContent = prof.isAquatic ? `👑 深海帝国大一统已达成！（全局 +${uniPct}%）` : `👑 帝国大一统已达成！（全局 +${uniPct}%）`;
-          uDesc.textContent = `全部驻军锁定与财政并购维护税已永久免除！当前永久生效：全局产出 +${uniPct}%、仓储建筑库容 +35%、${getResName('gold')}上限 +20%、${getResName('knowledge')}上限 +15%、士气 +8%/上限 +5%！`;
+          uTitle.textContent = prof.isAquatic ? `👑 深海大一统已达成（全局 +${uniPct}%）` : `👑 帝国大一统已达成（全局 +${uniPct}%）`;
+          uDesc.textContent = `全局 +${uniPct}% · 仓储 +35% · ${getResName('gold')}上限 +20% · ${getResName('knowledge')}上限 +15% · 驻军与维护清零`;
           uBtn.classList.add('hidden');
         } else {
-          uTitle.textContent = `👑 ${prof.isAquatic ? '三海省' : '三行省'}整合进度：${integrated} / 3`;
-          uDesc.textContent = `通过「围城占领 / 外交归附 / 财政并购」整合全部三省后，即可宣告大一统：免除一切驻军锁定与并购税收维护，永久获得全局 +${uniPct}%、仓储建筑 +35%、国库 +20%、科学上限 +15%！`;
+          uTitle.textContent = `👑 ${prof.isAquatic ? '三海省' : '三行省'}整合：${integrated} / 3`;
+          uDesc.textContent = `整合三省后宣告大一统：全局 +${uniPct}% · 仓储 +35% · ${getResName('gold')}上限 +20% · ${getResName('knowledge')}上限 +15%`;
           uBtn.classList.remove('hidden');
           uBtn.disabled = integrated < DATA.PROVINCES.length;
         }
@@ -4287,7 +4736,7 @@
     if (provLock) {
       provLock.classList.toggle('hidden', provUnlocked);
       if (!provUnlocked) {
-        provLock.textContent = `研究「${getTechView(DATA.TECH_BY_ID.iron_infantry).name}」后开启周边三大${prof.isAquatic ? '海省' : '行省'}经略，支持密探渗透、突袭缴获与占领/归附/并购三路径大一统！`;
+        provLock.textContent = `研究「${getTechView(DATA.TECH_BY_ID.iron_infantry).name}」后开启周边三大${prof.isAquatic ? '海省' : '行省'}经略。`;
       }
     }
     if (provGrid) {
@@ -4302,48 +4751,44 @@
             const st = state.provinces[p.id];
             const card = document.createElement('div');
             const isInt = st.status !== 'independent';
-            card.className = `province-card rounded-lg border p-2.5 flex flex-col justify-between gap-2 ${
+            card.className = `province-card sf-compact-card rounded-lg border flex flex-col justify-between gap-2 ${
               state.unified ? 'bg-teal-50/85 border-teal-500'
               : (st.status === 'occupied' ? 'bg-rose-50/75 border-rose-400'
                 : (st.status === 'annexed' ? 'bg-emerald-50/80 border-emerald-400'
                   : (st.status === 'purchased' ? 'bg-amber-50/80 border-amber-400' : 'bg-white border-stone-300')))
             }`;
             const statusMap = {
-              independent: { txt: '独立行省', cls: 'bg-stone-200 text-stone-700' },
-              occupied: { txt: state.unified ? '👑 一统行省' : `⚔ 铁甲占领(🔒${st.lockedSoldiers})`, cls: 'bg-rose-700 text-white' },
-              annexed: { txt: state.unified ? '👑 一统行省' : '🕊 外交归附', cls: 'bg-emerald-700 text-white' },
-              purchased: { txt: state.unified ? '👑 一统行省' : '💰 财政并购', cls: 'bg-amber-700 text-white' }
+              independent: { txt: prof.isAquatic ? '独立海省' : '独立行省', cls: 'bg-stone-200 text-stone-700' },
+              occupied: { txt: state.unified ? '👑 一统' : `⚔ 占领(🔒${st.lockedSoldiers})`, cls: 'bg-rose-700 text-white' },
+              annexed: { txt: state.unified ? '👑 一统' : '🕊 归附', cls: 'bg-emerald-700 text-white' },
+              purchased: { txt: state.unified ? '👑 一统' : '💰 并购', cls: 'bg-amber-700 text-white' }
             };
             const sm = statusMap[st.status] || statusMap.independent;
-            const yieldPreview = Object.entries(p.yieldPerSec).map(([k, v]) => `${getResName(k)}+${v}/s`).join(' ');
+            const yieldPreview = Object.entries(p.yieldPerSec).map(([k, v]) => `${getResName(k)}+${v}/s`).join(' · ');
             card.innerHTML = `
               <div class="space-y-1">
-                <div class="flex items-center justify-between gap-1">
-                  <span class="text-xs font-bold text-stone-900">${pv.name}</span>
-                  <span class="text-[9.5px] px-1.5 py-0.2 rounded font-bold ${sm.cls}">${sm.txt}</span>
+                <div class="flex items-center justify-between gap-1.5">
+                  <span class="text-xs font-bold text-stone-900 truncate">${pv.name}</span>
+                  <span class="text-[11px] px-1.5 py-0.2 rounded font-bold shrink-0 ${sm.cls}">${sm.txt}</span>
                 </div>
-                <div class="text-[10px] text-stone-500">${pv.specialty}</div>
-                <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[10px] mono text-stone-700 pt-0.5">
+                <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] mono text-stone-700">
                   <span data-mil>守军 ${p.mil}</span>
                   <span data-hstl>敌意 ${st.hstl}</span>
                   <span data-unrest class="text-teal-800 font-semibold">动荡 ${st.unrest}%</span>
                 </div>
-                <div class="text-[9.5px] text-slate-800 bg-slate-100/80 border border-slate-200 rounded px-1.5 py-0.5">
-                  整合收益：${yieldPreview} · 全局 +3% (联邦 +4%)
-                </div>
               </div>
               <div class="${isInt ? 'hidden' : 'space-y-1'}">
                 <div class="grid grid-cols-2 gap-1">
-                  <button data-spy class="px-1.5 py-1 rounded bg-teal-700 hover:bg-teal-800 text-white text-[10px] font-bold transition disabled:opacity-40">密探渗透</button>
-                  <button data-raid class="px-1.5 py-1 rounded bg-amber-700 hover:bg-amber-800 text-white text-[10px] font-bold transition disabled:opacity-40">突袭缴获</button>
+                  <button data-spy class="px-1.5 py-1 rounded bg-teal-700 hover:bg-teal-800 text-white text-[11px] font-bold transition disabled:opacity-40">渗透</button>
+                  <button data-raid class="px-1.5 py-1 rounded bg-amber-700 hover:bg-amber-800 text-white text-[11px] font-bold transition disabled:opacity-40">突袭</button>
                 </div>
-                <div class="grid grid-cols-3 gap-1 pt-0.5 border-t border-stone-200">
-                  <button data-occupy class="px-1 py-1 rounded bg-rose-700 hover:bg-rose-800 text-white text-[9.5px] font-bold transition disabled:opacity-40">占领</button>
-                  <button data-annex class="px-1 py-1 rounded bg-emerald-700 hover:bg-emerald-800 text-white text-[9.5px] font-bold transition disabled:opacity-40">归附</button>
-                  <button data-purchase class="px-1 py-1 rounded bg-slate-800 hover:bg-slate-900 text-amber-100 text-[9.5px] font-bold transition disabled:opacity-40">并购</button>
+                <div class="grid grid-cols-3 gap-1 pt-1 border-t border-stone-200">
+                  <button data-occupy class="px-1 py-1 rounded bg-rose-700 hover:bg-rose-800 text-white text-[11px] font-bold transition disabled:opacity-40">占领</button>
+                  <button data-annex class="px-1 py-1 rounded bg-emerald-700 hover:bg-emerald-800 text-white text-[11px] font-bold transition disabled:opacity-40">归附</button>
+                  <button data-purchase class="px-1 py-1 rounded bg-slate-800 hover:bg-slate-900 text-amber-100 text-[11px] font-bold transition disabled:opacity-40">并购</button>
                 </div>
               </div>
-              ${isInt ? `<div class="text-[10px] text-teal-900 font-semibold bg-white/80 border border-teal-200 rounded px-2 py-1 text-center">${state.unified ? '已纳入大一统版图 · 全额无维护产出中 (+25%)' : '已整合纳入帝国版图 · 持续贡献产出'}</div>` : ''}
+              ${isInt ? `<div class="text-[11px] text-teal-900 font-semibold bg-white/85 border border-teal-200 rounded px-2 py-1 text-center">${state.unified ? '已一统 · 产出 +25%' : '已整合 · 持续贡献产出'}</div>` : ''}
             `;
             const bSpy = card.querySelector('[data-spy]');
             const bRaid = card.querySelector('[data-raid]');
@@ -4364,8 +4809,13 @@
               return {
                 title: `${pv.name}（${sm.txt}）`,
                 tag: pv.specialty,
-                desc: `① 围城占领：需 ${effM} 军力并锁定 ${lockR} 名驻军；② 外交归附：需敌意 ≤${aReq.maxHstl}、士气 ≥${aReq.morale}% 及 ${aCostTxt}；③ 财政并购：需 ${pGold} ${getResName('gold')}（税收维护 -12%）。`,
-                meta: `密探渗透需 ${p.spyCost} ${getResName('gold')}（降敌意、增动荡削弱守军）`
+                effect: `整合收益：${yieldPreview} · 全局 +3%（联邦 +4%）`,
+                lines: [
+                  `① 占领：需 ${effM} 军力并锁定 ${lockR} 名驻军`,
+                  `② 归附：敌意 ≤${aReq.maxHstl} · 士气 ≥${aReq.morale}% · ${aCostTxt}`,
+                  `③ 并购：需 ${pGold} ${getResName('gold')}（维护税 -12%，联邦/一统免除）`
+                ],
+                extra: `${prof.isAquatic ? '暗流渗透' : '密探渗透'}需 ${p.spyCost} ${getResName('gold')}（降敌意、增动荡削弱守军）`
               };
             });
             provGrid.appendChild(card);
@@ -4397,24 +4847,24 @@
           const cdTxt = st.cooldown > 0 ? `(${Math.ceil(st.cooldown)}s)` : '';
 
           if (refs.bSpy) {
-            refs.bSpy.textContent = cdTxt ? `冷却${cdTxt}` : `${prof.isAquatic ? '暗流渗透' : '密探渗透'}(${p.spyCost}币)`;
+            refs.bSpy.textContent = cdTxt ? `冷却${cdTxt}` : `渗透(${p.spyCost}币)`;
             refs.bSpy.disabled = st.cooldown > 0 || (state.resources.gold || 0) < p.spyCost;
           }
           if (refs.bRaid) {
-            refs.bRaid.textContent = cdTxt ? `休整${cdTxt}` : `突袭(需${raidReq}力)`;
+            refs.bRaid.textContent = cdTxt ? `休整${cdTxt}` : `突袭(${raidReq}力)`;
             refs.bRaid.disabled = st.cooldown > 0 || availPower < raidReq || (freeSol < 1 && state.mercBoostTimer <= 0);
           }
           if (refs.bOcc) {
-            refs.bOcc.textContent = `占领(${effMil}力/${lockReq}兵)`;
+            refs.bOcc.textContent = `占领(${effMil}/${lockReq})`;
             refs.bOcc.disabled = availPower < effMil || freeSol < lockReq;
           }
           if (refs.bAnx) {
             const canCrafts = Object.keys(aReq.cost).every(k => !DATA.CRAFT_RES_BY_ID[k] || isCraftUnlocked(k));
-            refs.bAnx.textContent = `归附(敌≤${aReq.maxHstl})`;
+            refs.bAnx.textContent = `归附(≤${aReq.maxHstl})`;
             refs.bAnx.disabled = !hasGovTech || st.hstl > aReq.maxHstl || curMorale < aReq.morale || !canCrafts || !canAfford(aReq.cost);
           }
           if (refs.bPur) {
-            refs.bPur.textContent = `并购(${pGold}币)`;
+            refs.bPur.textContent = `并购(${pGold})`;
             refs.bPur.disabled = !hasGovTech || (state.resources.gold || 0) < pGold;
           }
         }
@@ -4422,7 +4872,7 @@
     }
   }
 
-  // ----- TAB 4: 四幕 38 项科技树页（持久 DOM） -----
+  // ----- TAB 4: 四幕 48 项科技树页（清爽卡片 + 完整悬浮详卡） -----
   const techTreeEls = {};
   function renderTechTreePanel(force = false) {
     if (force) sig.techTree = '';
@@ -4452,18 +4902,18 @@
           ? 'bg-slate-800 text-amber-50'
           : (doneCount > 0 ? 'bg-amber-100 text-amber-900 border border-amber-300' : 'bg-stone-200 text-stone-600');
         const wonderTag = tm.tier === 4 && state.techs.lighthouse_blueprint
-          ? `<span class="text-[10px] mono px-1.5 py-0.2 rounded ${ws >= 4 ? 'bg-teal-100 text-teal-900 border border-teal-300' : 'bg-amber-50 text-amber-900 border border-amber-300'} font-semibold">${prof.wonderName} ${ws}/4</span>`
+          ? `<span class="text-[11px] mono px-1.5 py-0.2 rounded ${ws >= 4 ? 'bg-teal-100 text-teal-900 border border-teal-300' : 'bg-amber-50 text-amber-900 border border-amber-300'} font-semibold">${prof.wonderName} ${ws}/4</span>`
           : '';
         box.innerHTML = `
           <div class="act-header-card flex flex-wrap items-center justify-between gap-2">
             <div class="min-w-0">
-              <div class="text-[11.5px] font-bold text-stone-900">${tm.title}</div>
-              <div class="text-[10px] text-stone-500">${tm.subtitle}</div>
+              <div class="text-xs font-bold text-stone-900">${tm.title}</div>
+              <div class="text-[11px] text-stone-500">${tm.subtitle}</div>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
               ${wonderTag}
-              <span class="text-[10px] mono px-1.5 py-0.2 rounded-full font-bold ${badgeCls}">${doneCount} / ${actTechs.length}</span>
-              <div class="w-14 h-1.5 bg-stone-200 rounded-full overflow-hidden hidden sm:block">
+              <span class="text-[11px] mono px-2 py-0.2 rounded-full font-bold ${badgeCls}">${doneCount} / ${actTechs.length}</span>
+              <div class="w-16 h-1.5 bg-stone-200 rounded-full overflow-hidden hidden sm:block">
                 <div class="h-full ${allDone ? 'bg-slate-800' : 'bg-amber-600'}" style="width:${pct}%"></div>
               </div>
             </div>
@@ -4482,39 +4932,41 @@
           const card = document.createElement('button');
           card.dataset.techId = t.id;
           card.className = done
-            ? 'rounded-lg bg-teal-50/90 border border-teal-400 p-2 text-left cursor-default'
+            ? 'sf-compact-card rounded-lg bg-teal-50/90 border border-teal-400 text-left cursor-default'
             : (prereqOk
-              ? `evolve-btn p-2 text-left flex flex-col justify-between ${avail && canAfford(cost) ? 'is-tech-ready' : ''}`
-              : 'evolve-ghost-card p-2 text-left cursor-default');
+              ? `evolve-btn sf-compact-card text-left flex flex-col justify-between ${avail && canAfford(cost) ? 'is-tech-ready' : ''}`
+              : 'evolve-ghost-card sf-compact-card text-left cursor-default');
 
           const missingPrereqs = (t.prereqs || [])
             .filter(pid => !state.techs[pid])
             .map(pid => getTechView(DATA.TECH_BY_ID[pid]).name);
-          const statusLabel = done ? '已掌握' : (avail ? '可研究' : (prereqOk ? '待前提' : '待前置'));
+          const statusLabel = done ? '✓' : (avail ? '可研' : (prereqOk ? '待前提' : '锁定'));
           const statusCls = done
             ? 'bg-teal-700 text-white'
             : (avail ? 'bg-amber-100 text-amber-900 border border-amber-300' : (prereqOk ? 'bg-rose-100 text-rose-800 border border-rose-300' : 'bg-stone-200 text-stone-600'));
 
           card.innerHTML = `
             <div>
-              <div class="flex items-center justify-between gap-1">
-                <span class="text-xs font-bold ${done ? 'text-teal-950' : (prereqOk ? 'text-stone-900' : 'text-stone-500')}">${tv.name}</span>
-                <span class="text-[9.5px] px-1.5 py-0.2 rounded mono font-semibold shrink-0 ${statusCls}">${statusLabel}</span>
+              <div class="flex items-center justify-between gap-1.5">
+                <span class="text-xs font-bold truncate ${done ? 'text-teal-950' : (prereqOk ? 'text-stone-900' : 'text-stone-500')}">${tv.name}</span>
+                <span class="text-[11px] px-1.5 py-0.2 rounded mono font-semibold shrink-0 ${statusCls}">${statusLabel}</span>
               </div>
-              <div class="text-[10.5px] ${done ? 'text-teal-900/80' : 'text-stone-600'} mt-0.5 leading-snug">${tv.effectTag}</div>
-              ${!done && missingPrereqs.length ? `<div class="text-[9.5px] text-stone-500 mt-0.5">需前置：${missingPrereqs.join('、')}</div>` : ''}
-              ${!done && (t.requiresSteamBoiler || t.requiresWonderStage) ? `<div class="text-[9.5px] mono mt-0.5 ${extraOk ? 'text-teal-800 font-semibold' : 'text-rose-700 font-semibold'}">前提：${getTechExtraReqText(t)}</div>` : ''}
+              ${!done && missingPrereqs.length ? `<div class="text-[11px] text-stone-500 mt-0.5 truncate">需：${missingPrereqs.join('、')}</div>` : ''}
+              ${!done && (t.requiresSteamBoiler || t.requiresWonderStage) ? `<div class="text-[11px] mono mt-0.5 ${extraOk ? 'text-teal-800 font-semibold' : 'text-rose-700 font-semibold'}">前提：${getTechExtraReqText(t)}</div>` : ''}
             </div>
-            ${done ? '' : `<div class="text-[10px] mono mt-1 pt-1 border-t border-stone-200/70" data-cost>${formatCostInline(cost)}</div>`}
+            ${done ? '' : `<div class="text-[11px] mono mt-1 pt-1 border-t border-stone-200/70" data-cost>${formatCostInline(cost)}</div>`}
           `;
           if (prereqOk && !done) card.addEventListener('click', () => researchTech(t.id));
           bindHover(card, 'techtree:' + t.id, () => {
             const ex = getTechExtraReqText(t);
+            const c = getTechCost(t.id);
             return {
               title: tv.name,
               tag: done ? `第 ${t.tier} 幕 · 已完成` : (avail ? `第 ${t.tier} 幕 · 可研究` : `第 ${t.tier} 幕 · 未解锁`),
               desc: tv.desc,
-              meta: done ? tv.effectTag : (ex ? `前提：${ex} ｜ ` : '') + getCostEtaText(getTechCost(t.id))
+              effect: tv.effectTag,
+              costHtml: done ? '' : formatCostInline(c),
+              extra: done ? '该突破已永久生效' : (ex ? `前提：${ex} ｜ ` : '') + getCostEtaText(c)
             };
           });
           grid.appendChild(card);
@@ -4710,12 +5162,14 @@
     if (active === 'overview') {
       if (badge) badge.textContent = prof.isAquatic ? '深海海国总览' : '铁器帝国总览';
       if (exitBtn) exitBtn.classList.add('hidden');
-      if (quickStatus) quickStatus.textContent = `已开辟 ${unlockedCount}/5 个区域 · 点击已开辟区域进入互动`;
+      if (quickStatus) quickStatus.textContent = `已开辟 ${unlockedCount}/5 区域 · 点击进入互动`;
     } else {
       const zName = DATA.getZoneDisplayName(active, state, prof);
       if (badge) badge.textContent = `子场景：${zName}`;
       if (exitBtn) exitBtn.classList.remove('hidden');
-      if (quickStatus) quickStatus.textContent = '点击地标与帝国设施直接互动 · 滚轮缩小 / Esc 返回总览';
+      if (quickStatus) quickStatus.textContent = prof.isAquatic
+        ? '点击地标与海国设施互动 · 滚轮缩小 / Esc 返回'
+        : '点击地标与帝国设施互动 · 滚轮缩小 / Esc 返回';
     }
   }
 
@@ -4726,7 +5180,6 @@
     const pwr = rates.power;
     const season = getSeason();
     const weather = getWeather();
-    const night = isNightTime();
     const popCap = getPopCap();
     const pct = computeEraProgressPct();
 
@@ -4741,15 +5194,25 @@
 
     const cwEl = document.getElementById('clockWeatherBadge');
     if (cwEl) {
+      const sBadge = prof.isAquatic ? season.oceanBadge : season.badge;
       const wName = prof.isAquatic ? weather.oceanName : weather.landName;
-      const dn = night ? '🌙 夜' : '☀ 昼';
-      cwEl.textContent = `${dn} · ${season.icon}${season.name} 第${getDayInSeason()}天 · ${wName}`;
+      cwEl.textContent = `${sBadge} · ${wName}`;
     }
 
     const moraleEl = document.getElementById('moraleBadge');
     if (moraleEl) {
       moraleEl.textContent = `士气 ${rates.morale.value}%`;
-      moraleEl.title = rates.morale.breakdown;
+    }
+
+    // 脉冲事件抉择药丸
+    const evPill = document.getElementById('btnEventPill');
+    if (evPill) {
+      const actEv = state.activeEvent && DATA.DILEMMA_EVENT_BY_ID && DATA.DILEMMA_EVENT_BY_ID[state.activeEvent.id];
+      evPill.classList.toggle('hidden', !actEv);
+      if (actEv) {
+        const view = DATA.getDilemmaEventDisplay(actEv, prof);
+        evPill.textContent = `⚡ ${view.title}`;
+      }
     }
 
     const warnEl = document.getElementById('foodWarnBadge');
@@ -4761,13 +5224,27 @@
     const lblEmpSt = document.getElementById('lblEmpireStatusTitle');
     if (lblEmpSt) lblEmpSt.textContent = prof.isAquatic ? '海国概况' : '帝国概况';
     const lblBlds = document.getElementById('lblBuildingsSection');
-    if (lblBlds) lblBlds.textContent = prof.isAquatic ? '深海海国建筑（18 座可见工程）' : '帝国建筑（18 座可见工程）';
+    if (lblBlds) lblBlds.textContent = prof.isAquatic ? '深海建筑 (18)' : '帝国建筑 (18)';
+    const buildTabLbl = document.getElementById('buildTabLabel');
+    if (buildTabLbl) buildTabLbl.textContent = prof.isAquatic ? '海国建设' : '帝国建设';
     const indTabLbl = document.getElementById('industryTabLabel');
-    if (indTabLbl) indTabLbl.textContent = prof.isAquatic ? '热泉与岗位' : '炉火与岗位';
+    if (indTabLbl) indTabLbl.textContent = prof.isAquatic ? '热泉与岗位' : '高炉与岗位';
+    const civicTabLbl = document.getElementById('civicTabLabel');
+    if (civicTabLbl) civicTabLbl.textContent = prof.isAquatic ? '海政与海省' : '帝政与行省';
     const lblCivicAct = document.getElementById('civicActionTitle');
     if (lblCivicAct) lblCivicAct.textContent = prof.isAquatic ? '深海盛典与军备动员' : '帝国盛典与军备动员';
     const lblProvMini = document.getElementById('lblProvincesMini');
     if (lblProvMini) lblProvMini.textContent = prof.isAquatic ? '海省整合' : '行省整合';
+    const lblLogTitle = document.getElementById('lblLogTitle');
+    if (lblLogTitle) lblLogTitle.textContent = prof.isAquatic ? '海国编年' : '帝国编年';
+    const lblFurOut = document.getElementById('lblFurnaceOutputAxis');
+    if (lblFurOut) lblFurOut.textContent = `② 冶炼产出轴（先保${getResName('iron_ore')}）`;
+    const taxTitle = document.getElementById('taxCardTitle');
+    if (taxTitle) taxTitle.textContent = prof.isAquatic ? '⚖ 海国税率与财政' : '⚖ 帝国税率与财政';
+    const govTitle = document.getElementById('govSectionTitle');
+    if (govTitle) govTitle.textContent = prof.isAquatic ? '🏛 海国政体' : '🏛 帝国政体';
+    const docTitle = document.getElementById('doctrinesTitle');
+    if (docTitle) docTitle.textContent = prof.isAquatic ? '🧭 深海学派与海策分岔' : '🧭 帝国学派与国策分岔';
 
     // 手动采掘按钮
     document.getElementById('lblGatherFood').textContent = prof.manualLabels.food;
@@ -5181,14 +5658,113 @@
     document.getElementById('btnMillPowerDec').addEventListener('click', () => adjustMillPowerSlots(-1));
     document.getElementById('btnMillPowerInc').addEventListener('click', () => adjustMillPowerSlots(1));
 
-    // 袭扰、盛典、募军、大一统、改制跳转、仪式
+    // 袭扰、盛典、募军、大一统、改制跳转、国策跳转、事件弹窗、仪式
     document.getElementById('btnRepelRaid').addEventListener('click', repelRaidClick);
     document.getElementById('btnFestival').addEventListener('click', triggerFestival);
     document.getElementById('btnRecruitGold').addEventListener('click', hireMercenaries);
     document.getElementById('btnHireMercs').addEventListener('click', hireMercenaries);
     document.getElementById('btnDeclareUnification').addEventListener('click', declareUnification);
     document.getElementById('btnJumpGov').addEventListener('click', () => switchTab('civic'));
+    const btnJumpDoc = document.getElementById('btnJumpDoctrine');
+    if (btnJumpDoc) {
+      btnJumpDoc.addEventListener('click', () => {
+        switchTab('civic');
+        const sec = document.getElementById('doctrinesSection');
+        if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+    }
+    const btnEvPill = document.getElementById('btnEventPill');
+    if (btnEvPill) btnEvPill.addEventListener('click', openEventModal);
+    const btnDisEv = document.getElementById('btnDismissEvent');
+    if (btnDisEv) btnDisEv.addEventListener('click', closeEventModal);
     document.getElementById('btnOpenCeremony').addEventListener('click', openCeremonyModal);
+
+    // 静态顶栏 / 手动采掘 / 双轴高炉 / 轮机切换悬浮详卡
+    bindHover(document.getElementById('clockWeatherBadge'), 'hdr:season', () => {
+      const prof = getProfile();
+      const s = getSeason();
+      const w = getWeather();
+      return {
+        title: `${prof.isAquatic ? s.oceanBadge : s.badge}`,
+        tag: `第 ${getDayInSeason()}/${DATA.DAYS_PER_SEASON} 天 · ${prof.isAquatic ? w.oceanName : w.landName}`,
+        desc: prof.isAquatic ? s.oceanDesc : s.desc,
+        extra: '四季连续流转（每季约 100 秒），平滑演替光影与生态'
+      };
+    });
+    bindHover(document.getElementById('moraleBadge'), 'hdr:morale', () => {
+      const r = lastRates || computeRates();
+      return {
+        title: `士气 ${r.morale.value}% / 上限 ${r.morale.max}%`,
+        tag: `全局效率 ×${r.morale.prodMult.toFixed(2)}`,
+        desc: r.morale.breakdown,
+        extra: '正士气按上限封顶后再扣除重税/劳工/驻军压力'
+      };
+    });
+    bindHover(document.getElementById('powerHeaderBadge'), 'hdr:power', () => {
+      const p = computePowerState();
+      return {
+        title: `机械动力网格 ${p.powerUsed} / ${p.powerProd} MW`,
+        tag: p.powerDemand > p.powerProd ? '负荷超出 · 逆序降级' : `余量 ${p.powerFree} MW`,
+        desc: `轮机动力 ${p.millPowerSlots * 2} MW · ${getBldName('steam_boiler')} ${p.activeBoilers * p.mwPerBoiler} MW · 奇观 ${p.wonderMW} MW`,
+        extra: '可在「高炉与岗位」页切换轮机分配与四大动力模块'
+      };
+    });
+    bindHover(document.getElementById('govHeaderBadge'), 'hdr:gov', () => {
+      const gv = getGovView(state.gov);
+      return {
+        title: gv.name,
+        tag: '当前执政政体',
+        lines: [`▲ ${gv.pros}`, `▼ ${gv.cons}`],
+        extra: '可在政体面板自由改制'
+      };
+    });
+
+    bindHover(document.getElementById('furnaceWoodRow'), 'fur:wood', () => {
+      const fs = (lastRates || computeRates()).furnace;
+      return {
+        title: `${getResName('lumber')}供能槽`,
+        tag: `已配 ${state.furnace.woodSlots} / ${fs.totalFurnaces} 炉`,
+        desc: `每槽消耗 ${fs.woodBurnPerSlot.toFixed(2)} ${getResName('lumber')}/s，提供常规高炉炉效。`,
+        extra: '燃料不足时优先保障铁矿增幅槽，再供精钢冶炼槽'
+      };
+    });
+    bindHover(document.getElementById('furnaceCoalRow'), 'fur:coal', () => {
+      const fs = (lastRates || computeRates()).furnace;
+      const pct = state.techs.hot_blast_stove ? 12 : 8;
+      return {
+        title: `${getResName('coal')}供能槽`,
+        tag: `已配 ${state.furnace.coalSlots} / ${fs.totalFurnaces} 炉`,
+        desc: `每槽仅耗 ${fs.coalBurnPerSlot.toFixed(2)} ${getResName('coal')}/s，且额外提供 +${pct}% 高炉炉效。`,
+        extra: `当前高炉综合炉效 ×${fs.coalEffMult.toFixed(2)}`
+      };
+    });
+    bindHover(document.getElementById('furnaceIronRow'), 'fur:iron', () => {
+      const fs = (lastRates || computeRates()).furnace;
+      return {
+        title: `${getResName('iron_ore')}增幅模式`,
+        tag: `运行 ${fs.activeIronSlots} / ${state.furnace.ironModeSlots} 炉`,
+        desc: `每座运转中的高炉加法提升全境 ${getResName('iron_ore')} 产量 +${Math.round(fs.perIronBoost * fs.coalEffMult * 100)}%。`,
+        extra: `当前综合增幅 ×${fs.furnaceIronMult.toFixed(2)}（缺燃料时优先保障）`
+      };
+    });
+    bindHover(document.getElementById('furnaceSteelRow'), 'fur:steel', () => {
+      const fs = (lastRates || computeRates()).furnace;
+      return {
+        title: `${getResName('steel')}冶炼模式`,
+        tag: `运行 ${fs.activeSteelSlots} / ${state.furnace.steelModeSlots} 炉`,
+        desc: `每槽严格消耗 2.0 ${getResName('iron_ore')}/s + 0.35 ${getResName('coal')}/s（另计燃料）→ 稳定产出 ${(fs.steelPerSlot || 1).toFixed(2)} ${getResName('steel')}/s。`,
+        extra: '绝不凭空造钢；原料或燃料不足时自动按槽节流'
+      };
+    });
+    bindHover(document.getElementById('millSwitcherRow'), 'pwr:mills', () => {
+      const p = computePowerState();
+      return {
+        title: `${getBldName('watermill_estate')} 模式切换`,
+        tag: `磨粮 ${p.millGrindSlots} · 动力 ${p.millPowerSlots}`,
+        desc: `切入动力模式每座稳定输出 +2 MW 驱动四大机械模块；留作加工模式提升 ${getJobName('farmer')} 产出 +5%/座。`,
+        extra: `当前动力总输出 ${p.powerProd} MW`
+      };
+    });
 
     // 税率滑块
     const slider = document.getElementById('taxSlider');
@@ -5239,8 +5815,12 @@
         chkQ.checked = queueMode;
         renderBuildPanel(false);
       } else if (e.key === 'Escape') {
-        if (stageExpanded) setStageExpanded(false);
-        else if (SCENE.getActiveZone() !== 'overview') {
+        const evM = document.getElementById('eventModal');
+        if (evM && !evM.classList.contains('hidden')) {
+          closeEventModal();
+        } else if (stageExpanded) {
+          setStageExpanded(false);
+        } else if (SCENE.getActiveZone() !== 'overview') {
           SCENE.exitToOverview();
           syncZoneNavLabels();
         }
@@ -5388,8 +5968,9 @@
     if (presetName === 'industrial') {
       const techs = [
         'bloomery_iron', 'iron_plough', 'coal_prospecting', 'wrought_forging', 'waterwheel_drive', 'imperial_roads', 'iron_infantry', 'mint_reform',
+        'water_trip_hammer', 'imperial_postal_relay',
         'blast_furnace_tech', 'steel_carburizing', 'pozzolan_cement', 'iron_rebar', 'mechanical_gears', 'lumber_sawmill', 'grand_harbor_tech',
-        'provincial_governor', 'civic_republic', 'glass_blowing'
+        'provincial_governor', 'civic_republic', 'glass_blowing', 'arched_aqueduct', 'standard_iron_coinage', 'geological_cartography'
       ];
       for (const id of techs) state.techs[id] = true;
       state.buildings = Object.assign(createZeroBuildings(), {
@@ -5473,12 +6054,15 @@
     }
     saveGame();
     closeStartModal();
+    closeEventModal();
     const cm = document.getElementById('ceremonyModal');
     if (cm) { cm.classList.add('hidden'); cm.classList.remove('flex'); }
     hoveredKey = null;
     hoveredFn = null;
     renderAllPanels(true);
     setHoverBox(null);
+    const sc = document.getElementById('tabContentScroll');
+    if (sc) sc.scrollTop = 0;
     return state;
   }
 
@@ -5528,6 +6112,16 @@
     togglePowerModule,
     setTaxRate,
     selectGovernment,
+    selectDoctrine,
+    triggerEvent,
+    openEventModal,
+    closeEventModal,
+    resolveEventChoice,
+    setSeasonProgress: (v) => {
+      state.seasonProgress = (((Number(v) || 0) % 4) + 4) % 4;
+      refreshFastUI();
+      return state.seasonProgress;
+    },
     marketTrade,
     adjustTradeRoute,
     clearTradeRoute,
@@ -5617,9 +6211,8 @@
         mods: getMods(),
         species: SHARED.getSpeciesById(state.origin.speciesId),
         season: getSeason(),
+        seasonProgress: getSeasonProgress(),
         weather: getWeather(),
-        isNight: isNightTime(),
-        dayPhase: state.dayCycle,
         morale: rates.morale.value,
         pop: state.pop,
         popCap: getPopCap(),
@@ -5631,6 +6224,10 @@
         unified: !!state.unified,
         powerProd: rates.power.powerProd,
         powerUsed: rates.power.powerUsed,
+        millPowerSlots: rates.power.millPowerSlots,
+        millTotal: rates.power.mills,
+        powerActive: rates.power.active,
+        activeBoilers: rates.power.activeBoilers,
         furnace: rates.furnace,
         badgesVisible
       });

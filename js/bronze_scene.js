@@ -310,7 +310,10 @@
   let lastBgComposited = false;
   let lastEarlyKey = '';
   let lastRenderedBuildingSprites = [];
+  let lastRenderedEntitySprites = [];
   let activeSpriteTracker = null;
+  let activeEntitySpriteTracker = null;
+  let lastSeasonWeights = { spring: 1, summer: 0, autumn: 0, winter: 0, cozyGlow: 0 };
 
   const cam = {
     u: WORLD_W * 0.5,
@@ -386,6 +389,18 @@
     ships: [
       { u: 0.42, dir: 1, pause: 0, boost: 0, seed: 0.4, x: 312, y: 184, flipX: true },
       { u: 0.82, dir: -1, pause: 0, boost: 0, seed: 2.3, x: 224, y: 204, flipX: false }
+    ],
+    caravans: [
+      { u: 0.28, dir: 1, pause: 0, route: 'harbor', x: 260, y: 142, flipX: false, dustTimer: 0.2 },
+      { u: 0.65, dir: -1, pause: 0, route: 'acropolis', x: 245, y: 138, flipX: true, dustTimer: 0.35 }
+    ],
+    wildlife: [
+      { kind: 'bird', x: 64, y: 36, vx: 13.5, vy: 1.8, phase: 0.4 },
+      { kind: 'bird', x: 248, y: 52, vx: 11.2, vy: -1.2, phase: 2.1 },
+      { kind: 'fish', x: 96, y: 144, vx: 15.0, vy: 2.0, phase: 0.8 },
+      { kind: 'fish', x: 294, y: 178, vx: -13.0, vy: -1.5, phase: 3.0 },
+      { kind: 'jelly', x: 74, y: 78, vx: 3.4, vy: -2.2, phase: 1.2 },
+      { kind: 'jelly', x: 344, y: 112, vx: -2.8, vy: -1.8, phase: 4.1 }
     ]
   };
 
@@ -394,12 +409,34 @@
   let villagerIdSeq = 1;
 
   // =========================================================================
-  // 3. 基础工具、布局获取与地图加载
+  // 3. 基础工具、连续四季余弦插值、布局获取与地图加载
   // =========================================================================
   function clamp01(v) { return v < 0 ? 0 : (v > 1 ? 1 : v); }
   function easeInCubic(t) { return t * t * t; }
   function easeOutCubic(t) { return 1 - Math.pow(1 - t, 3); }
   function easeInOutQuad(t) { return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
+
+  // 连续四季平滑余弦权重（0.0 -> 4.0，春夏秋冬平滑过渡，总和恒为 1.0）
+  function computeSeasonWeights(viewData) {
+    let p = 0.5;
+    if (viewData && typeof viewData.seasonProgress === 'number' && isFinite(viewData.seasonProgress)) {
+      p = ((viewData.seasonProgress % 4) + 4) % 4;
+    } else if (viewData && viewData.season && viewData.season.id) {
+      const idxMap = { spring: 0.5, summer: 1.5, autumn: 2.5, winter: 3.5 };
+      p = idxMap[viewData.season.id] !== undefined ? idxMap[viewData.season.id] : 0.5;
+    }
+    const cosW = (center) => {
+      let d = Math.abs(p - center);
+      if (d > 2) d = 4 - d;
+      return d < 1 ? 0.5 * (1 + Math.cos(d * Math.PI)) : 0;
+    };
+    const spring = cosW(0.5);
+    const summer = cosW(1.5);
+    const autumn = cosW(2.5);
+    const winter = cosW(3.5);
+    const cozyGlow = clamp01(winter * 0.92 + autumn * 0.34);
+    return { progress: p, spring, summer, autumn, winter, cozyGlow };
+  }
 
   function isZoneOpen(zoneId, state) {
     if (DATA && DATA.isZoneUnlocked) return DATA.isZoneUnlocked(zoneId, state);
@@ -1093,9 +1130,10 @@
     }
   }
 
-  function drawBayerSunbeams(ctx, t, intensity = 0.24) {
+  function drawBayerSunbeams(ctx, t, intensity = 0.24, color = 'rgba(204, 251, 241, 0.36)') {
+    if (intensity <= 0.01) return;
     const beams = [[58, 22, 120, 0.4], [174, 28, 138, 1.8], [308, 24, 125, 3.1]];
-    ctx.fillStyle = 'rgba(204, 251, 241, 0.36)';
+    ctx.fillStyle = color;
     for (let i = 0; i < beams.length; i++) {
       const [x0, w, len, ph] = beams[i];
       const shift = Math.sin(t * 0.65 + ph) * 5;
@@ -1116,19 +1154,22 @@
     }
   }
 
-  function drawCrispSpritePx(ctx, img, cx, cy, w, h, flipX = false, alpha = 1) {
+  function drawCrispSpritePx(ctx, img, cx, cy, w, h, flipX = false, alpha = 1, scaleX = 1, scaleY = 1) {
     if (!isImgReady(img)) return;
-    const dw = Math.max(4, Math.round(w));
-    const dh = Math.max(4, Math.round(h));
+    const dw = Math.max(4, Math.round(w * scaleX));
+    const dh = Math.max(4, Math.round(h * scaleY));
+    const baseH = Math.max(4, Math.round(h));
+    // 脚底对齐，确保挤压拉伸（squash & stretch）立足地面不漂浮
+    const topY = Math.round(cy + baseH * 0.5 - dh);
     ctx.save();
     if (alpha < 1) ctx.globalAlpha = alpha;
     ctx.imageSmoothingEnabled = false;
     if (flipX) {
-      ctx.translate(Math.round(cx), Math.round(cy - dh * 0.5));
+      ctx.translate(Math.round(cx), topY);
       ctx.scale(-1, 1);
       ctx.drawImage(img, -Math.round(dw * 0.5), 0, dw, dh);
     } else {
-      ctx.drawImage(img, Math.round(cx - dw * 0.5), Math.round(cy - dh * 0.5), dw, dh);
+      ctx.drawImage(img, Math.round(cx - dw * 0.5), topY, dw, dh);
     }
     ctx.restore();
   }
@@ -1281,7 +1322,7 @@
   }
 
   // =========================================================================
-  // 5. 全部 32 张青铜手绘像素精灵建筑库（严格 OCEAN_SAFE_SPRITES 守卫！）
+  // 5. 全部 32 张青铜手绘像素精灵建筑库 + 动态实体精灵（严格 OCEAN_SAFE_SPRITES 守卫！）
   // =========================================================================
   const OCEAN_SAFE_SPRITES = new Set([
     'bld_b_ocean_house', 'bld_b_ocean_villa', 'bld_b_ocean_granary',
@@ -1289,7 +1330,9 @@
     'bld_b_ocean_library', 'bld_b_ocean_temple', 'bld_b_ocean_barracks',
     'bld_b_ocean_furnace',
     'bld_b_prop_ingots', 'bld_b_prop_crates',
-    'bld_b_wonder_ocean_s1', 'bld_b_wonder_ocean_s2'
+    'bld_b_wonder_ocean_s1', 'bld_b_wonder_ocean_s2',
+    'spr_bronze_sub_pod', 'spr_ocean_convoy', 'spr_raider_ocean',
+    'spr_pest_urchin', 'spr_reef_fish', 'spr_jelly_glow'
   ]);
 
   const BLD_SPRITE_META = {
@@ -1396,82 +1439,174 @@
     };
   }
 
-  function drawBronzeHouseSprite(ctx, x, y, isVilla, isOcean, isNight, scale = 1) {
+  // 动态精灵渲染器（商船/货运艇、车队/深海商队、敌袭、害虫、飞鸟/游鱼/水母）
+  function drawEntitySprite(ctx, key, cx, cy, w, h, opts = {}) {
+    if (!key) return null;
+    if (opts.isOcean && !OCEAN_SAFE_SPRITES.has(key)) return null;
+    const img = getImageByKey(key);
+    if (!isImgReady(img)) return null;
+
+    if (activeEntitySpriteTracker && opts.track !== false) {
+      activeEntitySpriteTracker.add(key);
+    }
+
+    const dw = Math.max(4, Math.round(w));
+    const dh = Math.max(4, Math.round(h));
+    const ix = Math.round(cx);
+    const iy = Math.round(cy);
+
+    if (opts.shadowRx && opts.shadowRy) {
+      drawPixelOvalShadow(ctx, ix, iy + Math.round(opts.shadowYOff || dh * 0.42), Math.round(opts.shadowRx), Math.round(opts.shadowRy));
+    }
+
+    if (opts.isHovered) {
+      const hoverCol = opts.isOcean ? 'rgba(94, 234, 212, 0.58)' : 'rgba(250, 204, 21, 0.58)';
+      drawBayerPixelLight(ctx, ix, iy, Math.round(Math.max(dw, dh) * 0.65), hoverCol, 0.48);
+    }
+
+    drawCrispSpritePx(
+      ctx, img, ix, iy, dw, dh,
+      !!opts.flipX,
+      opts.alpha !== undefined ? opts.alpha : 1,
+      opts.scaleX || 1,
+      opts.scaleY || 1
+    );
+
+    if (opts.isHovered) {
+      ctx.save();
+      ctx.strokeStyle = opts.isOcean ? '#5eead4' : '#facc15';
+      ctx.lineWidth = 1;
+      ctx.setLineDash([3, 2]);
+      ctx.strokeRect(Math.round(ix - dw * 0.5) - 0.5, Math.round(iy - dh * 0.5) - 0.5, dw + 1, dh + 1);
+      ctx.restore();
+    }
+
+    return { key, x: Math.round(ix - dw * 0.5), y: Math.round(iy - dh * 0.5), w: dw, h: dh };
+  }
+
+  // 活态城邦旗帜（陆地：赤陶青铜流苏旗；水下：发光藻碧洋流导标飘带）
+  function drawFlutteringBanner(ctx, x, y, t, isOcean, scale = 1, seed = 0) {
+    const ix = Math.round(x);
+    const iy = Math.round(y);
+    const poleH = Math.max(5, Math.round(10 * scale));
+    const bd = isOcean ? '#0a161d' : '#261e15';
+    const poleCol = isOcean ? '#14b8a6' : '#b45309';
+    const flagMain = isOcean ? '#0f766e' : '#c2410c';
+    const flagHi = isOcean ? '#5eead4' : '#f59e0b';
+    const flagTip = isOcean ? '#ccfbf1' : '#fef08a';
+
+    // 旗杆
+    px(ctx, ix - 1, iy - poleH, bd, 3, poleH + 1);
+    px(ctx, ix, iy - poleH + 1, poleCol, 1, poleH - 1);
+    px(ctx, ix, iy - poleH, flagTip, 1, 1);
+
+    // 三段随风/随流波浪飘动旗面
+    const segs = scale >= 0.7 ? 3 : 2;
+    const segW = Math.max(2, Math.round(2.4 * scale));
+    const segH = Math.max(2, Math.round(3.4 * scale));
+    for (let s = 0; s < segs; s++) {
+      const wave = Math.round(Math.sin(t * (isOcean ? 3.2 : 5.4) + seed - s * 1.1) * (0.7 + s * 0.45));
+      const fx = ix + 1 + s * segW;
+      const fy = iy - poleH + 1 + wave;
+      const col = s === segs - 1 ? flagTip : (s === 1 ? flagHi : flagMain);
+      px(ctx, fx, fy - 1, bd, segW + 1, segH + 2);
+      px(ctx, fx, fy, col, segW, Math.max(1, segH - (s === segs - 1 ? 1 : 0)));
+    }
+  }
+
+  function drawBronzeHouseSprite(ctx, x, y, isVilla, isOcean, cozyGlow, scale = 1) {
     const key = isOcean
       ? (isVilla ? 'bld_b_ocean_villa' : 'bld_b_ocean_house')
       : (isVilla ? 'bld_b_villa' : 'bld_b_house');
     const box = drawBuildingSprite(ctx, key, x, y, scale, { isOcean });
-    if (box && isNight) {
-      const r = Math.max(8, Math.round((isVilla ? 16 : 12) * scale));
-      const col = isOcean ? 'rgba(94, 234, 212, 0.58)' : 'rgba(251, 191, 36, 0.60)';
-      drawBayerPixelLight(ctx, box.doorX, box.doorY, r, col, 0.48);
-      if (scale >= 0.65) {
-        px(ctx, box.doorX - 1, box.doorY - 1, isOcean ? '#99f6e4' : '#fde047', 2, 2);
+    if (box && cozyGlow > 0.15) {
+      const r = Math.max(7, Math.round((isVilla ? 17 : 13) * scale));
+      const col = isOcean ? 'rgba(94, 234, 212, 0.58)' : 'rgba(251, 191, 36, 0.62)';
+      drawBayerPixelLight(ctx, box.doorX, box.doorY, r, col, 0.24 + cozyGlow * 0.34);
+      if (scale >= 0.55) {
+        // 暖炉灯窗 / 生物微光窗格（随寒冬围炉权重柔和点亮）
+        const winCol = isOcean ? '#99f6e4' : '#fde047';
+        const winCore = isOcean ? '#f0fdfa' : '#fef9c3';
+        const wx1 = box.x + Math.round(box.w * (isVilla ? 0.28 : 0.34));
+        const wy1 = box.y + Math.round(box.h * 0.54);
+        px(ctx, wx1, wy1, winCol, 2, 2);
+        if (cozyGlow > 0.55) px(ctx, wx1, wy1, winCore, 1, 1);
+        if (isVilla) {
+          const wx2 = box.x + Math.round(box.w * 0.68);
+          px(ctx, wx2, wy1, winCol, 2, 2);
+          if (cozyGlow > 0.55) px(ctx, wx2, wy1, winCore, 1, 1);
+        }
+        px(ctx, box.doorX - 1, box.doorY - 1, winCol, 2, 2);
       }
     }
     return box;
   }
 
-  function drawBronzeBankSprite(ctx, x, y, t, isOcean, isNight, flash, scale = 1, isHovered = false) {
+  function drawBronzeBankSprite(ctx, x, y, t, isOcean, cozyGlow, flash, scale = 1, isHovered = false) {
     const key = isOcean ? 'bld_b_ocean_villa' : 'bld_b_bank';
     const box = drawBuildingSprite(ctx, key, x, y, scale, { isOcean, isHovered });
     if (!box) return null;
     if (flash > 0) {
       drawBayerPixelLight(ctx, box.footX, box.y + Math.round(box.h * 0.48), Math.round(24 * scale),
         isOcean ? 'rgba(94, 234, 212, 0.78)' : 'rgba(253, 224, 71, 0.78)', 0.66);
-    } else if (isNight || isOcean) {
-      drawBayerPixelLight(ctx, box.doorX, box.doorY, Math.round((isNight ? 18 : 12) * scale),
-        isOcean ? 'rgba(253, 230, 138, 0.46)' : 'rgba(251, 191, 36, 0.56)', isNight ? 0.50 : 0.34);
+    } else if (cozyGlow > 0.15 || isOcean) {
+      const str = Math.max(isOcean ? 0.32 : 0, 0.20 + cozyGlow * 0.34);
+      drawBayerPixelLight(ctx, box.doorX, box.doorY, Math.round((13 + cozyGlow * 6) * scale),
+        isOcean ? 'rgba(253, 230, 138, 0.48)' : 'rgba(251, 191, 36, 0.58)', str);
     }
     if (isOcean && scale >= 0.7) {
-      // 珠贝司库标志性金贝微闪
       const gl = Math.sin(t * 4.2) > 0.2 ? '#fef9c3' : '#5eead4';
       px(ctx, box.footX - 1, box.y + Math.round(box.h * 0.30), gl, 2, 2);
     }
     return box;
   }
 
-  function drawBronzeMarketSprite(ctx, x, y, t, isOcean, isNight, flash, scale = 1, isHovered = false) {
+  function drawBronzeMarketSprite(ctx, x, y, t, isOcean, cozyGlow, flash, scale = 1, isHovered = false) {
     const key = isOcean ? 'bld_b_ocean_market' : 'bld_b_market';
     const box = drawBuildingSprite(ctx, key, x, y, scale, { isOcean, isHovered });
     if (!box) return null;
+    // 集市飘扬商旗 / 深海暖流导标
+    if (scale >= 0.4) {
+      drawFlutteringBanner(ctx, box.x + Math.round(box.w * 0.78), box.y + Math.round(box.h * 0.28), t, isOcean, scale * 0.92, 0.7);
+    }
     if (flash > 0) {
       drawBayerPixelLight(ctx, box.footX, box.y + Math.round(box.h * 0.52), Math.round(24 * scale),
         isOcean ? 'rgba(94, 234, 212, 0.76)' : 'rgba(254, 240, 138, 0.76)', 0.64);
-    } else if (isNight) {
-      drawBayerPixelLight(ctx, box.doorX, box.doorY, Math.round(17 * scale),
-        isOcean ? 'rgba(94, 234, 212, 0.58)' : 'rgba(251, 191, 36, 0.56)', 0.48);
+    } else if (cozyGlow > 0.15) {
+      drawBayerPixelLight(ctx, box.doorX, box.doorY, Math.round((13 + cozyGlow * 6) * scale),
+        isOcean ? 'rgba(94, 234, 212, 0.58)' : 'rgba(251, 191, 36, 0.58)', 0.20 + cozyGlow * 0.32);
     }
     return box;
   }
 
-  function drawBronzeLibrarySprite(ctx, x, y, t, isOcean, isNight, scale = 1, isHovered = false) {
+  function drawBronzeLibrarySprite(ctx, x, y, t, isOcean, cozyGlow, scale = 1, isHovered = false) {
     const key = isOcean ? 'bld_b_ocean_library' : 'bld_b_library';
     const box = drawBuildingSprite(ctx, key, x, y, scale, { isOcean, isHovered });
     if (!box) return null;
-    if (isNight || isOcean) {
-      drawBayerPixelLight(ctx, box.doorX, box.doorY, Math.round((isNight ? 18 : 13) * scale),
-        isOcean ? 'rgba(94, 234, 212, 0.56)' : 'rgba(251, 191, 36, 0.52)', isNight ? 0.48 : 0.36);
+    if (cozyGlow > 0.15 || isOcean) {
+      const str = Math.max(isOcean ? 0.34 : 0, 0.20 + cozyGlow * 0.32);
+      drawBayerPixelLight(ctx, box.doorX, box.doorY, Math.round((13 + cozyGlow * 6) * scale),
+        isOcean ? 'rgba(94, 234, 212, 0.56)' : 'rgba(251, 191, 36, 0.54)', str);
     }
     return box;
   }
 
-  function drawBronzeTempleSprite(ctx, x, y, t, isOcean, isNight, isFestival, scale = 1, isHovered = false) {
+  function drawBronzeTempleSprite(ctx, x, y, t, isOcean, cozyGlow, isFestival, scale = 1, isHovered = false) {
     const key = isOcean ? 'bld_b_ocean_temple' : 'bld_b_temple';
     const box = drawBuildingSprite(ctx, key, x, y, scale, { isOcean, isHovered });
     if (!box) return null;
     const pulse = Math.sin(t * 3.4) * 0.5 + 0.5;
-    if (isFestival || isNight || isOcean) {
-      const r = Math.round(((isFestival ? 26 : (isNight ? 20 : 14)) + pulse * 3) * scale);
+    if (isFestival || cozyGlow > 0.15 || isOcean) {
+      const r = Math.round(((isFestival ? 26 : (14 + cozyGlow * 8)) + pulse * 3) * scale);
       const col = isFestival
         ? (isOcean ? 'rgba(94, 234, 212, 0.68)' : 'rgba(253, 224, 71, 0.68)')
-        : (isOcean ? 'rgba(94, 234, 212, 0.52)' : 'rgba(251, 191, 36, 0.52)');
-      drawBayerPixelLight(ctx, box.doorX, box.doorY, r, col, isFestival ? 0.58 : 0.44);
+        : (isOcean ? 'rgba(94, 234, 212, 0.54)' : 'rgba(251, 191, 36, 0.54)');
+      drawBayerPixelLight(ctx, box.doorX, box.doorY, r, col, isFestival ? 0.58 : Math.max(isOcean ? 0.36 : 0, 0.22 + cozyGlow * 0.30));
     }
     return box;
   }
 
-  function drawBronzeTheatreSprite(ctx, x, y, t, isOcean, isNight, isFestival, flash, scale = 1, isHovered = false) {
+  function drawBronzeTheatreSprite(ctx, x, y, t, isOcean, cozyGlow, isFestival, flash, scale = 1, isHovered = false) {
     const key = isOcean ? 'bld_b_ocean_temple' : 'bld_b_theatre';
     const box = drawBuildingSprite(ctx, key, x, y, scale, { isOcean, isHovered });
     if (!box) return null;
@@ -1479,7 +1614,6 @@
       const r = Math.round(24 * scale);
       drawBayerPixelLight(ctx, box.footX, box.y + Math.round(box.h * 0.46), r,
         isOcean ? 'rgba(94, 234, 212, 0.68)' : 'rgba(253, 224, 71, 0.68)', 0.58);
-      // 礼乐庆典飘升音符/星辉
       if (scale >= 0.7) {
         for (let k = 0; k < 3; k++) {
           const ph = (t * 0.8 + k / 3) % 1;
@@ -1488,210 +1622,266 @@
           px(ctx, nx, ny, isOcean ? '#5eead4' : '#fde047', 2, 2);
         }
       }
-    } else if (isNight) {
-      drawBayerPixelLight(ctx, box.doorX, box.doorY, Math.round(16 * scale),
-        isOcean ? 'rgba(94, 234, 212, 0.50)' : 'rgba(251, 191, 36, 0.48)', 0.44);
+    } else if (cozyGlow > 0.15) {
+      drawBayerPixelLight(ctx, box.doorX, box.doorY, Math.round((13 + cozyGlow * 5) * scale),
+        isOcean ? 'rgba(94, 234, 212, 0.52)' : 'rgba(251, 191, 36, 0.50)', 0.20 + cozyGlow * 0.28);
     }
     return box;
   }
 
-  function drawBronzeFoundrySprite(ctx, x, y, t, isOcean, isNight, boosted, flare, scale = 1, isHovered = false) {
+  function drawBronzeFoundrySprite(ctx, x, y, t, isOcean, cozyGlow, boosted, flare, scale = 1, isHovered = false) {
     const key = isOcean ? 'bld_b_ocean_foundry' : 'bld_b_foundry';
     const box = drawBuildingSprite(ctx, key, x, y, scale, { isOcean, isHovered });
     if (!box) return null;
     const pulse = Math.sin(t * 8.5) * 0.5 + 0.5;
     const boostM = (boosted ? 1.28 : 1.0) + Math.min(0.4, flare * 0.5);
-    const glowR = Math.round((isNight ? 24 : 18) * scale * boostM);
+    const glowR = Math.round((18 + cozyGlow * 8) * scale * boostM);
 
     if (isOcean) {
-      drawBayerPixelLight(ctx, box.doorX, box.doorY, glowR, 'rgba(45, 212, 191, 0.66)', 0.54);
-      drawBayerPixelLight(ctx, box.doorX, box.doorY, Math.round(glowR * 0.55), 'rgba(253, 224, 71, 0.50)', 0.46);
+      drawBayerPixelLight(ctx, box.doorX, box.doorY, glowR, 'rgba(45, 212, 191, 0.68)', 0.48 + cozyGlow * 0.16);
+      drawBayerPixelLight(ctx, box.doorX, box.doorY, Math.round(glowR * 0.55), 'rgba(253, 224, 71, 0.52)', 0.44);
       // 热泉气泡柱（水下严禁烟雾！）
       const ventX = box.footX;
       const ventY = box.y + Math.round(box.h * 0.12);
-      const cnt = scale >= 0.7 ? 5 : 3;
+      const cnt = scale >= 0.7 ? 6 : 3;
       for (let k = 0; k < cnt; k++) {
-        const ph = (t * (boosted ? 1.45 : 1.0) + k / cnt) % 1;
-        const bx = ventX + Math.round(Math.sin(t * 3.1 + k * 2.0) * 3.0 * scale);
-        const by = ventY - Math.round(ph * 18 * scale);
-        px(ctx, bx, by, k % 2 === 0 ? '#e0f2fe' : '#99f6e4', (k % 2 === 0 && scale >= 0.75) ? 2 : 1, (k % 2 === 0 && scale >= 0.75) ? 2 : 1);
+        const ph = (t * (boosted ? 1.55 : 1.05) + k / cnt) % 1;
+        const bx = ventX + Math.round(Math.sin(t * 3.1 + k * 2.0) * (2.6 + ph * 2.4) * scale);
+        const by = ventY - Math.round(ph * 20 * scale);
+        const bsz = (k % 2 === 0 && scale >= 0.75) ? 2 : 1;
+        px(ctx, bx, by, k % 2 === 0 ? '#e0f2fe' : '#99f6e4', bsz, bsz);
       }
     } else {
-      drawBayerPixelLight(ctx, box.doorX, box.doorY, glowR, 'rgba(249, 115, 22, 0.72)', 0.58);
+      drawBayerPixelLight(ctx, box.doorX, box.doorY, glowR, 'rgba(249, 115, 22, 0.74)', 0.52 + cozyGlow * 0.18);
       if (scale >= 0.65) {
         px(ctx, box.doorX - 1, box.doorY - 1, pulse > 0.4 ? '#fef08a' : '#fb923c', 2, 2);
       }
-      // 熔炉炊烟与锻火星点
+      // 熔炉缕缕青白炊烟与锻火星点
       const chimX = box.x + Math.round(box.w * 0.50);
-      const chimY = box.y + Math.round(box.h * 0.10);
-      const puffs = scale >= 0.7 ? 4 : 2;
+      const chimY = box.y + Math.round(box.h * 0.08);
+      const puffs = scale >= 0.7 ? 5 : 3;
       for (let k = 0; k < puffs; k++) {
-        const ph = (t * (boosted ? 0.95 : 0.65) + k / puffs) % 1;
-        const sx = chimX + Math.round(Math.sin(t * 2.2 + k * 1.9) * (2.5 + ph * 4) * scale);
-        const sy = chimY - Math.round((2 + ph * 18) * scale);
-        const sz = ph > 0.55 ? Math.max(2, Math.round(3 * scale)) : Math.max(1, Math.round(2 * scale));
-        px(ctx, sx, sy, ph > 0.7 ? 'rgba(226,232,240,0.40)' : 'rgba(226,232,240,0.68)', sz, Math.max(1, sz - 1));
+        const ph = (t * (boosted ? 0.98 : 0.68) + k / puffs) % 1;
+        const sx = chimX + Math.round((ph * 5 + Math.sin(t * 2.2 + k * 1.9) * (2.2 + ph * 3.2)) * scale);
+        const sy = chimY - Math.round((2 + ph * 21) * scale);
+        const sz = ph > 0.52 ? Math.max(2, Math.round(3.5 * scale)) : Math.max(1, Math.round(2 * scale));
+        const alphaCol = ph > 0.72 ? 'rgba(226,232,240,0.34)' : (ph > 0.38 ? 'rgba(226,232,240,0.58)' : 'rgba(203,213,225,0.74)');
+        px(ctx, sx, sy, alphaCol, sz, Math.max(1, sz - 1));
       }
-      if (scale >= 0.7 && (boosted || pulse > 0.65)) {
-        const ex = chimX + Math.round(Math.cos(t * 7) * 4);
-        const ey = chimY - Math.round(((t * 18) % 14));
+      if (scale >= 0.65 && (boosted || pulse > 0.6)) {
+        const ex = chimX + Math.round(Math.cos(t * 7.2) * 4.5);
+        const ey = chimY - Math.round(((t * 19) % 15));
         px(ctx, ex, ey, '#fef08a', 1, 1);
       }
     }
     return box;
   }
 
-  function drawBronzeKilnSprite(ctx, x, y, t, isOcean, isNight, flash, scale = 1, isHovered = false) {
+  function drawBronzeKilnSprite(ctx, x, y, t, isOcean, cozyGlow, flash, scale = 1, isHovered = false) {
     const key = isOcean ? 'bld_b_ocean_foundry' : 'bld_b_kiln';
     const box = drawBuildingSprite(ctx, key, x, y, scale, { isOcean, isHovered, flipX: isOcean });
     if (!box) return null;
-    const glowR = Math.round((flash > 0 ? 24 : (isNight ? 20 : 15)) * scale);
+    const glowR = Math.round((flash > 0 ? 24 : (15 + cozyGlow * 7)) * scale);
     if (isOcean) {
-      drawBayerPixelLight(ctx, box.footX, box.y + Math.round(box.h * 0.65), glowR, 'rgba(94, 234, 212, 0.60)', flash > 0 ? 0.66 : 0.48);
+      drawBayerPixelLight(ctx, box.footX, box.y + Math.round(box.h * 0.65), glowR, 'rgba(94, 234, 212, 0.62)', flash > 0 ? 0.66 : (0.44 + cozyGlow * 0.14));
       const ventY = box.y + Math.round(box.h * 0.14);
-      for (let k = 0; k < (scale >= 0.7 ? 4 : 2); k++) {
-        const ph = (t * 0.9 + k * 0.25) % 1;
-        px(ctx, box.footX + Math.round(Math.sin(t * 2.6 + k * 2) * 2.5 * scale), ventY - Math.round(ph * 15 * scale), '#ccfbf1', 1, 1);
+      const cnt = scale >= 0.7 ? 5 : 3;
+      for (let k = 0; k < cnt; k++) {
+        const ph = (t * 0.95 + k / cnt) % 1;
+        px(ctx, box.footX + Math.round(Math.sin(t * 2.6 + k * 2) * 2.8 * scale), ventY - Math.round(ph * 17 * scale), k % 2 === 0 ? '#ccfbf1' : '#5eead4', 1, 1);
       }
     } else {
-      drawBayerPixelLight(ctx, box.doorX, box.doorY, glowR, 'rgba(249, 115, 22, 0.68)', flash > 0 ? 0.66 : 0.52);
+      drawBayerPixelLight(ctx, box.doorX, box.doorY, glowR, 'rgba(249, 115, 22, 0.70)', flash > 0 ? 0.66 : (0.48 + cozyGlow * 0.16));
       const chimX = box.x + Math.round(box.w * 0.54);
-      const chimY = box.y + Math.round(box.h * 0.10);
-      for (let k = 0; k < (scale >= 0.7 ? 3 : 2); k++) {
-        const ph = (t * 0.62 + k / 3) % 1;
-        px(ctx, chimX + Math.round(Math.sin(t * 2 + k * 2) * 3 * scale), chimY - Math.round(ph * 16 * scale), 'rgba(226,232,240,0.55)', 2, 2);
+      const chimY = box.y + Math.round(box.h * 0.09);
+      const puffs = scale >= 0.7 ? 4 : 2;
+      for (let k = 0; k < puffs; k++) {
+        const ph = (t * 0.64 + k / puffs) % 1;
+        const sx = chimX + Math.round((ph * 4 + Math.sin(t * 2 + k * 2) * 2.6) * scale);
+        const sy = chimY - Math.round((1 + ph * 18) * scale);
+        px(ctx, sx, sy, ph > 0.68 ? 'rgba(226,232,240,0.34)' : 'rgba(226,232,240,0.62)', Math.max(2, Math.round(2.5 * scale)), 2);
       }
     }
     return box;
   }
 
-  function drawBronzeFurnaceSprite(ctx, x, y, t, isOcean, isNight, boosted, scale = 1, isHovered = false) {
+  function drawBronzeFurnaceSprite(ctx, x, y, t, isOcean, cozyGlow, boosted, scale = 1, isHovered = false) {
     const key = isOcean ? 'bld_b_ocean_furnace' : 'bld_b_furnace';
     const box = drawBuildingSprite(ctx, key, x, y, scale, { isOcean, isHovered });
     if (!box) return null;
     const pulse = Math.sin(t * 10.5) * 0.5 + 0.5;
-    const r = Math.round(((boosted ? 28 : 22) + pulse * 4) * scale);
+    const r = Math.round(((boosted ? 28 : 22) + cozyGlow * 5 + pulse * 4) * scale);
     if (isOcean) {
-      drawBayerPixelLight(ctx, box.doorX, box.doorY, r, 'rgba(45, 212, 191, 0.72)', 0.60);
-      drawBayerPixelLight(ctx, box.footX, box.y + Math.round(box.h * 0.30), Math.round(r * 0.75), 'rgba(253, 224, 71, 0.52)', 0.46);
-      const cnt = scale >= 0.7 ? 6 : 3;
+      drawBayerPixelLight(ctx, box.doorX, box.doorY, r, 'rgba(45, 212, 191, 0.72)', 0.56 + cozyGlow * 0.12);
+      drawBayerPixelLight(ctx, box.footX, box.y + Math.round(box.h * 0.30), Math.round(r * 0.75), 'rgba(253, 224, 71, 0.54)', 0.46);
+      const cnt = scale >= 0.7 ? 7 : 3;
       for (let k = 0; k < cnt; k++) {
-        const ph = (t * 1.4 + k / cnt) % 1;
-        px(ctx, box.footX + Math.round(Math.sin(t * 3.8 + k * 1.7) * 4 * scale), box.y - Math.round(ph * 20 * scale), k % 2 === 0 ? '#fef9c3' : '#5eead4', 2, 1);
+        const ph = (t * 1.45 + k / cnt) % 1;
+        px(ctx, box.footX + Math.round(Math.sin(t * 3.8 + k * 1.7) * 4 * scale), box.y - Math.round(ph * 22 * scale), k % 2 === 0 ? '#fef9c3' : '#5eead4', 2, 1);
       }
     } else {
-      drawBayerPixelLight(ctx, box.doorX, box.doorY, r, 'rgba(251, 146, 60, 0.76)', 0.64);
-      drawBayerPixelLight(ctx, box.footX, box.y + Math.round(box.h * 0.14), Math.round(r * 0.65), 'rgba(254, 240, 138, 0.58)', 0.52);
+      drawBayerPixelLight(ctx, box.doorX, box.doorY, r, 'rgba(251, 146, 60, 0.78)', 0.60 + cozyGlow * 0.14);
+      drawBayerPixelLight(ctx, box.footX, box.y + Math.round(box.h * 0.14), Math.round(r * 0.65), 'rgba(254, 240, 138, 0.60)', 0.52);
       if (scale >= 0.65) {
         px(ctx, box.doorX - 1, box.doorY - 1, '#ffffff', 2, 2);
       }
-      const cnt = scale >= 0.7 ? 5 : 2;
+      // 高温炉顶炽热火星 + 袅袅热烟
+      const cnt = scale >= 0.7 ? 6 : 3;
       for (let k = 0; k < cnt; k++) {
         const ph = (t * 1.15 + k / cnt) % 1;
-        const sx = box.footX + Math.round(Math.sin(t * 4.5 + k * 2.1) * 4.5 * scale);
-        const sy = box.y + Math.round(box.h * 0.08 - ph * 20 * scale);
-        px(ctx, sx, sy, k % 2 === 0 ? '#fef08a' : '#f97316', 1, 1);
+        const sx = box.footX + Math.round((ph * 4 + Math.sin(t * 4.5 + k * 2.1) * 4.2) * scale);
+        const sy = box.y + Math.round(box.h * 0.08 - ph * 22 * scale);
+        if (k % 3 === 0) {
+          px(ctx, sx, sy, 'rgba(226, 232, 240, 0.52)', 2, 2);
+        } else {
+          px(ctx, sx, sy, k % 2 === 0 ? '#fef08a' : '#f97316', 1, 1);
+        }
       }
     }
     return box;
   }
 
-  function drawBronzeTextileSprite(ctx, x, y, t, isOcean, isNight, scale = 1) {
+  function drawBronzeTextileSprite(ctx, x, y, t, isOcean, cozyGlow, scale = 1) {
     const key = isOcean ? 'bld_b_ocean_market' : 'bld_b_textile';
     const box = drawBuildingSprite(ctx, key, x, y, scale, { isOcean });
     if (!box) return null;
-    if (isNight || isOcean) {
-      drawBayerPixelLight(ctx, box.doorX, box.doorY, Math.round(14 * scale),
-        isOcean ? 'rgba(94, 234, 212, 0.50)' : 'rgba(251, 191, 36, 0.45)', 0.42);
+    if (cozyGlow > 0.15 || isOcean) {
+      drawBayerPixelLight(ctx, box.doorX, box.doorY, Math.round((13 + cozyGlow * 4) * scale),
+        isOcean ? 'rgba(94, 234, 212, 0.50)' : 'rgba(251, 191, 36, 0.48)', Math.max(isOcean ? 0.34 : 0, 0.18 + cozyGlow * 0.28));
     }
     return box;
   }
 
-  function drawBronzeGranarySprite(ctx, x, y, isOcean, isNight, flash, scale = 1, isHovered = false) {
+  function drawBronzeGranarySprite(ctx, x, y, isOcean, cozyGlow, flash, scale = 1, isHovered = false) {
     const key = isOcean ? 'bld_b_ocean_granary' : 'bld_b_granary';
     const box = drawBuildingSprite(ctx, key, x, y, scale, { isOcean, isHovered });
     if (!box) return null;
     if (flash > 0) {
       drawBayerPixelLight(ctx, box.footX, box.y + Math.round(box.h * 0.48), Math.round(24 * scale),
         isOcean ? 'rgba(153, 246, 228, 0.74)' : 'rgba(254, 240, 138, 0.74)', 0.62);
-    } else if (isNight) {
-      drawBayerPixelLight(ctx, box.doorX, box.doorY, Math.round(14 * scale),
-        isOcean ? 'rgba(94, 234, 212, 0.50)' : 'rgba(251, 191, 36, 0.46)', 0.42);
+    } else if (cozyGlow > 0.15) {
+      drawBayerPixelLight(ctx, box.doorX, box.doorY, Math.round((12 + cozyGlow * 5) * scale),
+        isOcean ? 'rgba(94, 234, 212, 0.52)' : 'rgba(251, 191, 36, 0.48)', 0.18 + cozyGlow * 0.28);
     }
     return box;
   }
 
-  function drawBronzeWharfSprite(ctx, x, y, isOcean, isNight, flash, scale = 1, isHovered = false) {
+  function drawBronzeWharfSprite(ctx, x, y, t, isOcean, cozyGlow, flash, scale = 1, isHovered = false) {
     const key = isOcean ? 'bld_b_ocean_wharf' : 'bld_b_wharf';
     const box = drawBuildingSprite(ctx, key, x, y, scale, { isOcean, isHovered });
     if (!box) return null;
+
+    // 活态码头吊臂动画（轻柔摆动起吊货箱 / 深海液力吊臂起吊珠贝舱）
+    if (scale >= 0.42) {
+      const sway = Math.sin(t * 1.45) * (scale >= 0.7 ? 2.4 : 1.2);
+      const lift = Math.sin(t * 1.45 + 0.8) * (scale >= 0.7 ? 2.2 : 1.0);
+      const baseX = box.x + Math.round(box.w * 0.76);
+      const baseY = box.y + Math.round(box.h * 0.46);
+      const mastH = Math.max(5, Math.round(13 * scale));
+      const tipX = Math.round(baseX + (scale >= 0.7 ? 11 : 6) + sway);
+      const tipY = Math.round(baseY - mastH - 2 + Math.abs(sway) * 0.35);
+      const bd = isOcean ? '#0a161d' : '#261e15';
+      const armCol = isOcean ? '#2dd4bf' : '#b45309';
+
+      // 垂直吊杆
+      px(ctx, baseX - 1, baseY - mastH, bd, 3, mastH + 1);
+      px(ctx, baseX, baseY - mastH + 1, armCol, 1, mastH - 1);
+
+      // 倾斜吊臂像素连线
+      const steps = Math.max(5, Math.round(12 * scale));
+      for (let i = 0; i <= steps; i++) {
+        const u = i / steps;
+        const ax = Math.round(baseX + (tipX - baseX) * u);
+        const ay = Math.round((baseY - mastH + 2) + (tipY - (baseY - mastH + 2)) * u);
+        px(ctx, ax, ay - 1, bd, 2, 3);
+        px(ctx, ax, ay, i === steps ? (isOcean ? '#ccfbf1' : '#fef08a') : armCol, 1, 1);
+      }
+
+      // 垂挂缆绳与摇曳货箱/浮舱
+      const ropeLen = Math.max(3, Math.round((7 + lift) * scale));
+      const cargoX = tipX + Math.round(Math.sin(t * 2.2) * 0.7);
+      const cargoY = tipY + ropeLen;
+      px(ctx, tipX, tipY + 1, isOcean ? '#99f6e4' : '#e7e5e4', 1, ropeLen);
+      const cw = Math.max(3, Math.round(5 * scale));
+      const ch = Math.max(2, Math.round(4 * scale));
+      drawOutlinedRect(ctx, cargoX - Math.floor(cw / 2), cargoY, cw, ch, isOcean ? '#0f766e' : '#d97706', bd);
+      px(ctx, cargoX - Math.floor(cw / 2) + 1, cargoY + 1, isOcean ? '#5eead4' : '#fef08a', Math.max(1, cw - 2), 1);
+    }
+
     if (flash > 0) {
       drawBayerPixelLight(ctx, box.footX, box.y + Math.round(box.h * 0.52), Math.round(24 * scale),
         isOcean ? 'rgba(94, 234, 212, 0.72)' : 'rgba(254, 240, 138, 0.72)', 0.62);
-    } else if (isNight || isOcean) {
-      drawBayerPixelLight(ctx, box.doorX, box.doorY, Math.round((isNight ? 18 : 12) * scale),
-        isOcean ? 'rgba(94, 234, 212, 0.54)' : 'rgba(251, 191, 36, 0.52)', isNight ? 0.48 : 0.34);
+    } else if (cozyGlow > 0.15 || isOcean) {
+      drawBayerPixelLight(ctx, box.doorX, box.doorY, Math.round((13 + cozyGlow * 6) * scale),
+        isOcean ? 'rgba(94, 234, 212, 0.54)' : 'rgba(251, 191, 36, 0.54)', Math.max(isOcean ? 0.34 : 0, 0.20 + cozyGlow * 0.32));
     }
     return box;
   }
 
-  function drawBronzeSpySprite(ctx, x, y, t, isOcean, isNight, flash, scale = 1, isHovered = false) {
+  function drawBronzeSpySprite(ctx, x, y, t, isOcean, cozyGlow, flash, scale = 1, isHovered = false) {
     const key = isOcean ? 'bld_b_ocean_house' : 'bld_b_house';
     const box = drawBuildingSprite(ctx, key, x, y, scale, { isOcean, isHovered });
     if (!box) return null;
-    // 密探行会暗语信号灯（青碧珍珠光 / 暗金提灯）
     const sigPulse = Math.sin(t * 4.6) * 0.5 + 0.5;
     const lx = box.x + Math.round(box.w * 0.72);
     const ly = box.y + Math.round(box.h * 0.42);
-    drawBayerPixelLight(ctx, lx, ly, Math.round((flash > 0 ? 22 : (isNight ? 16 : 11)) * scale),
-      'rgba(45, 212, 191, 0.64)', flash > 0 ? 0.66 : (0.36 + sigPulse * 0.16));
+    drawBayerPixelLight(ctx, lx, ly, Math.round((flash > 0 ? 22 : (11 + cozyGlow * 6)) * scale),
+      'rgba(45, 212, 191, 0.64)', flash > 0 ? 0.66 : (0.34 + cozyGlow * 0.16 + sigPulse * 0.14));
     if (scale >= 0.65) {
       px(ctx, lx, ly, sigPulse > 0.4 ? '#ccfbf1' : '#2dd4bf', 2, 2);
     }
     return box;
   }
 
-  function drawBronzeMineSprite(ctx, x, y, t, isOcean, isNight, scale = 1, isHovered = false) {
+  function drawBronzeMineSprite(ctx, x, y, t, isOcean, cozyGlow, scale = 1, isHovered = false) {
     const key = isOcean ? 'bld_b_ocean_foundry' : 'bld_b_mine';
     const box = drawBuildingSprite(ctx, key, x, y, scale, { isOcean, isHovered });
     if (!box) return null;
     const pulse = Math.sin(t * 4.2) * 0.5 + 0.5;
-    const rad = Math.round((isNight ? 20 : 14) * scale);
+    const rad = Math.round((14 + cozyGlow * 6) * scale);
     drawBayerPixelLight(ctx, box.doorX, box.doorY, rad,
-      isOcean ? 'rgba(94, 234, 212, 0.60)' : 'rgba(251, 191, 36, 0.58)', isNight ? 0.52 : 0.38);
+      isOcean ? 'rgba(94, 234, 212, 0.60)' : 'rgba(251, 191, 36, 0.58)', 0.36 + cozyGlow * 0.18);
     if (scale >= 0.65 && pulse > 0.4) {
       px(ctx, box.doorX, box.doorY - 1, isOcean ? '#ccfbf1' : '#fef08a', 2, 2);
     }
     return box;
   }
 
-  function drawBronzeBarracksSprite(ctx, x, y, t, isOcean, isNight, boosted, flash, scale = 1, isHovered = false) {
+  function drawBronzeBarracksSprite(ctx, x, y, t, isOcean, cozyGlow, boosted, flash, scale = 1, isHovered = false) {
     const key = isOcean ? 'bld_b_ocean_barracks' : 'bld_b_barracks';
     const box = drawBuildingSprite(ctx, key, x, y, scale, { isOcean, isHovered });
     if (!box) return null;
+    // 兵营猎猎军旗
+    if (scale >= 0.4) {
+      drawFlutteringBanner(ctx, box.x + Math.round(box.w * 0.22), box.y + Math.round(box.h * 0.26), t, isOcean, scale * 0.96, 1.9);
+    }
     if (flash > 0 || boosted) {
       drawBayerPixelLight(ctx, box.footX, box.y + Math.round(box.h * 0.48), Math.round(24 * scale),
         isOcean ? 'rgba(94, 234, 212, 0.68)' : 'rgba(251, 113, 133, 0.62)', flash > 0 ? 0.65 : 0.42);
-    } else if (isNight) {
-      drawBayerPixelLight(ctx, box.doorX, box.doorY, Math.round(16 * scale),
-        isOcean ? 'rgba(94, 234, 212, 0.52)' : 'rgba(251, 191, 36, 0.52)', 0.46);
+    } else if (cozyGlow > 0.15) {
+      drawBayerPixelLight(ctx, box.doorX, box.doorY, Math.round((13 + cozyGlow * 5) * scale),
+        isOcean ? 'rgba(94, 234, 212, 0.52)' : 'rgba(251, 191, 36, 0.52)', 0.20 + cozyGlow * 0.28);
     }
     return box;
   }
 
-  function drawBronzeWallSprite(ctx, x, y, t, isOcean, isNight, hasRaid, flash, scale = 1, isHovered = false) {
+  function drawBronzeWallSprite(ctx, x, y, t, isOcean, cozyGlow, hasRaid, flash, scale = 1, isHovered = false) {
     const key = isOcean ? 'bld_b_ocean_barracks' : 'bld_b_wall';
     const box = drawBuildingSprite(ctx, key, x, y, scale, { isOcean, isHovered });
     if (!box) return null;
+    // 城墙/礁壁岗楼旗帜
+    if (scale >= 0.4) {
+      drawFlutteringBanner(ctx, box.x + Math.round(box.w * 0.74), box.y + Math.round(box.h * 0.24), t, isOcean, scale * 0.90, 3.1);
+    }
     const beaconY = box.y + Math.round(box.h * (isOcean ? 0.24 : 0.32));
-    if (hasRaid || flash > 0 || isNight || isOcean) {
+    if (hasRaid || flash > 0 || cozyGlow > 0.15 || isOcean) {
       const pulse = Math.sin(t * (hasRaid ? 9.0 : 3.5)) * 0.5 + 0.5;
-      const rad = Math.round(((hasRaid ? 26 : (flash > 0 ? 22 : (isNight ? 18 : 12))) + pulse * 3) * scale);
+      const rad = Math.round(((hasRaid ? 26 : (flash > 0 ? 22 : (12 + cozyGlow * 7))) + pulse * 3) * scale);
       const col = hasRaid
         ? 'rgba(251, 113, 133, 0.68)'
         : (isOcean ? 'rgba(94, 234, 212, 0.62)' : 'rgba(251, 191, 36, 0.60)');
-      drawBayerPixelLight(ctx, box.footX, beaconY, rad, col, hasRaid ? 0.62 : 0.44);
-      if (scale >= 0.7 && (hasRaid || isNight || pulse > 0.5)) {
+      drawBayerPixelLight(ctx, box.footX, beaconY, rad, col, hasRaid ? 0.62 : Math.max(isOcean ? 0.36 : 0, 0.20 + cozyGlow * 0.30));
+      if (scale >= 0.7 && (hasRaid || cozyGlow > 0.35 || pulse > 0.5)) {
         px(ctx, box.footX, beaconY, isOcean ? '#ffffff' : '#fef08a', 2, 2);
       }
     }
@@ -1699,7 +1889,7 @@
   }
 
   // 四阶青铜奇观：青铜太阳阶梯塔 / 深海青铜潮汐神殿
-  function drawBronzeWonder(ctx, x, y, ws, t, isOcean, isNight, isOverview = false, isHovered = false) {
+  function drawBronzeWonder(ctx, x, y, ws, t, isOcean, cozyGlow, isOverview = false, isHovered = false) {
     const ix = Math.round(x);
     const iy = Math.round(y);
     const pulseBoost = sceneSim.wonderPulse > 0 ? 1.35 : 1.0;
@@ -1764,13 +1954,13 @@
       sc = ws === 1 ? 0.88 : (ws === 2 ? 0.98 : (ws === 3 ? 0.96 : 1.04));
     }
 
-    // 4 阶宏伟落成光环（太阳金辉 / 热泉青金圣环）
+    // 4 阶宏伟落成光环（太阳金辉 / 热泉青金圣环，随寒冬围炉权重倍增璀璨）
     if (ws >= 4) {
       const auraY = iy - Math.round(isOverview ? 17 : 32);
       const outerR = Math.round((isOverview ? 26 : 46) * (0.94 + Math.sin(t * 2.4) * 0.06) * pulseBoost);
       drawBayerPixelLight(ctx, ix, auraY, outerR,
-        isOcean ? 'rgba(45, 212, 191, 0.56)' : 'rgba(251, 191, 36, 0.56)',
-        (isNight ? 0.64 : 0.48) * pulseBoost);
+        isOcean ? 'rgba(45, 212, 191, 0.58)' : 'rgba(251, 191, 36, 0.58)',
+        (0.46 + cozyGlow * 0.22) * pulseBoost);
     }
 
     const box = drawBuildingSprite(ctx, key, ix, iy, sc, { isOcean, isHovered });
@@ -1790,12 +1980,12 @@
       px(ctx, ix - span, lineY, isOcean ? '#5eead4' : '#fde047', span * 2, 1);
       drawBayerPixelLight(ctx, ix, midY, Math.round(24 * sc * pulseBoost),
         isOcean ? 'rgba(94, 234, 212, 0.50)' : 'rgba(251, 191, 36, 0.48)',
-        (0.36 + Math.sin(t * 3.1) * 0.10) * pulseBoost);
+        (0.36 + cozyGlow * 0.14 + Math.sin(t * 3.1) * 0.08) * pulseBoost);
     } else if (ws === 3) {
       const ringY = box.y + Math.round(box.h * 0.32);
       drawBayerPixelLight(ctx, ix, ringY, Math.round(26 * sc * pulseBoost),
         isOcean ? 'rgba(94, 234, 212, 0.58)' : 'rgba(249, 115, 22, 0.56)',
-        (0.44 + Math.sin(t * 4.0) * 0.12) * pulseBoost);
+        (0.44 + cozyGlow * 0.16 + Math.sin(t * 4.0) * 0.10) * pulseBoost);
       for (let k = 0; k < 3; k++) {
         const ang = t * 2.4 + (k * Math.PI * 2) / 3;
         const sx = ix + Math.round(Math.cos(ang) * 11 * sc);
@@ -1806,8 +1996,8 @@
       const coreY = box.y + Math.round(box.h * 0.24);
       const innerR = Math.round((isOverview ? 16 : 26) * (0.92 + Math.sin(t * 3.4) * 0.08) * pulseBoost);
       drawBayerPixelLight(ctx, ix, coreY, innerR,
-        isOcean ? 'rgba(254, 249, 195, 0.64)' : 'rgba(254, 240, 138, 0.68)',
-        0.58 * pulseBoost);
+        isOcean ? 'rgba(254, 249, 195, 0.66)' : 'rgba(254, 240, 138, 0.70)',
+        (0.56 + cozyGlow * 0.16) * pulseBoost);
       const moteCount = isOverview ? 5 : 9;
       for (let k = 0; k < moteCount; k++) {
         const ph = (t * 0.46 + k / moteCount) % 1;
@@ -1827,14 +2017,14 @@
   }
 
   // 王庭中枢动态喷泉（陆地）/ 热泉圣池（水栖）
-  function drawAcropolisCenterpiece(ctx, x, y, t, isOcean, isNight, hasPlaza) {
+  function drawAcropolisCenterpiece(ctx, x, y, t, isOcean, cozyGlow, hasPlaza) {
     const ix = Math.round(x), iy = Math.round(y);
     if (isOcean) {
       const pulse = Math.sin(t * 4.2) * 0.5 + 0.5;
-      const glowR = hasPlaza ? (isNight ? 48 : 30) : (isNight ? 28 : 16);
+      const glowR = Math.round((hasPlaza ? 30 : 18) + cozyGlow * (hasPlaza ? 18 : 12));
       drawBayerPixelLight(ctx, ix, iy - 4, glowR,
-        isNight ? 'rgba(45, 212, 191, 0.68)' : 'rgba(94, 234, 212, 0.45)',
-        isNight ? 0.62 : 0.40);
+        cozyGlow > 0.4 ? 'rgba(45, 212, 191, 0.68)' : 'rgba(94, 234, 212, 0.48)',
+        0.38 + cozyGlow * 0.26);
       if (hasPlaza) {
         drawBayerPixelLight(ctx, ix, iy - 4, Math.round(glowR * 0.5), 'rgba(253, 230, 138, 0.48)', 0.42);
       }
@@ -1856,101 +2046,139 @@
         px(ctx, sx, sy, ph < 0.5 ? '#e0f2fe' : '#bae6fd', 2, 1);
       }
       px(ctx, ix - 2, iy - 6, '#e0f2fe', 4, 2);
-      if (isNight) {
-        drawBayerPixelLight(ctx, ix, iy - 2, 34, 'rgba(251, 191, 36, 0.46)', 0.42);
+      if (cozyGlow > 0.18) {
+        drawBayerPixelLight(ctx, ix, iy - 2, Math.round(24 + cozyGlow * 14), 'rgba(251, 191, 36, 0.48)', 0.22 + cozyGlow * 0.26);
       }
     }
   }
 
-  // 河港动态青铜商船（陆地：双桨红白帆商船）/ 深海洋流货运艇（水栖：青金流线推进艇）
-  function drawMerchantShip(ctx, x, y, t, isOcean, isNight, flipX, scale = 1, isHovered = false) {
+  // 河港动态青铜商船（spr_bronze_galley）/ 深海洋流货运商舟（spr_bronze_sub_pod）+ 动态波纹尾迹
+  function drawMerchantShip(ctx, x, y, t, isOcean, cozyGlow, flipX, scale = 1, isHovered = false) {
     const ix = Math.round(x);
-    const iy = Math.round(y + Math.sin(t * 3.2 + x * 0.05) * 1.4);
+    const iy = Math.round(y + Math.sin(t * 3.1 + x * 0.05) * 1.4);
     const dir = flipX ? -1 : 1;
+    const key = isOcean ? 'spr_bronze_sub_pod' : 'spr_bronze_galley';
+    const baseW = 34;
+    const baseH = isOcean ? 22 : 24;
+    const dw = Math.max(14, Math.round(baseW * scale));
+    const dh = Math.max(10, Math.round(baseH * scale));
 
-    // 水波/流纹尾迹
-    for (let k = 1; k <= 4; k++) {
-      const wx = ix - dir * Math.round((8 + k * 5) * scale);
-      const wy = iy + Math.round((3 + Math.sin(t * 5 + k) * 1.2) * scale);
-      px(ctx, wx - 2, wy, isOcean ? 'rgba(153, 246, 228, 0.72)' : 'rgba(240, 249, 255, 0.82)', Math.max(2, Math.round(4 * scale)), 1);
+    // 动态水流波纹 / 深海气泡推进尾迹
+    for (let k = 1; k <= 5; k++) {
+      const ph = ((t * 1.8 + k * 0.22) % 1);
+      const wx = ix - dir * Math.round((11 + k * 4.5 + ph * 3) * scale);
+      const wy = iy + Math.round((4 + Math.sin(t * 5.2 + k * 1.3) * 1.3) * scale);
+      if (isOcean) {
+        const bCol = k % 2 === 0 ? 'rgba(153, 246, 228, 0.78)' : 'rgba(204, 251, 241, 0.64)';
+        px(ctx, wx, wy - Math.round(ph * 4 * scale), bCol, k <= 2 ? 2 : 1, k <= 2 ? 2 : 1);
+      } else {
+        const rLen = Math.max(2, Math.round((5 - k * 0.6) * scale));
+        px(ctx, wx - Math.floor(rLen / 2), wy, 'rgba(240, 249, 255, 0.80)', rLen, 1);
+        if (k <= 3) {
+          px(ctx, wx - Math.floor(rLen / 2), wy + Math.max(1, Math.round(2 * scale)), 'rgba(186, 230, 253, 0.56)', Math.max(1, rLen - 1), 1);
+        }
+      }
     }
 
-    if (isHovered) {
-      drawBayerPixelLight(ctx, ix, iy - Math.round(4 * scale), Math.round(22 * scale),
-        isOcean ? 'rgba(94, 234, 212, 0.62)' : 'rgba(250, 204, 21, 0.62)', 0.52);
+    const drawn = drawEntitySprite(ctx, key, ix, iy - Math.round(2 * scale), dw, dh, {
+      isOcean,
+      flipX,
+      isHovered,
+      shadowRx: Math.round(dw * 0.40),
+      shadowRy: Math.max(2, Math.round(dh * 0.18)),
+      shadowYOff: Math.round(dh * 0.38)
+    });
+
+    if (!drawn) {
+      // 图片尚未就绪时的极简安全占位
+      drawPixelOval(ctx, ix, iy, Math.round(12 * scale), Math.round(4 * scale),
+        isOcean ? '#0f766e' : '#92400e', isOcean ? '#5eead4' : '#f59e0b',
+        isOcean ? '#134e4a' : '#5c2d0c', isOcean ? '#0a161d' : '#261e15');
     }
+
+    // 船首航灯 / 深海导流灯（冬季围炉微光与水下常亮）
+    const prowX = ix + dir * Math.round(dw * 0.42);
+    if (isOcean) {
+      drawBayerPixelLight(ctx, prowX, iy, Math.round((11 + cozyGlow * 6) * scale), 'rgba(94, 234, 212, 0.58)', 0.42 + cozyGlow * 0.16);
+    } else if (cozyGlow > 0.18) {
+      drawBayerPixelLight(ctx, prowX, iy - Math.round(2 * scale), Math.round((11 + cozyGlow * 6) * scale), 'rgba(251, 191, 36, 0.62)', 0.24 + cozyGlow * 0.34);
+    }
+  }
+
+  // 活跃商路车队（spr_caravan_cart）/ 深海洋流护航商队（spr_ocean_convoy）
+  function drawTradeCaravan(ctx, c, t, isOcean, scale = 1) {
+    const key = isOcean ? 'spr_ocean_convoy' : 'spr_caravan_cart';
+    const dw = Math.max(12, Math.round(28 * scale));
+    const dh = Math.max(10, Math.round((isOcean ? 20 : 22) * scale));
+    const bob = isOcean
+      ? Math.sin(t * 3.0 + c.u * 12) * 1.1
+      : -Math.abs(Math.sin(t * 9.5 + c.u * 18)) * 0.85;
+    const cx = Math.round(c.x);
+    const cy = Math.round(c.y + bob);
+
+    const drawn = drawEntitySprite(ctx, key, cx, cy, dw, dh, {
+      isOcean,
+      flipX: c.flipX,
+      shadowRx: Math.round(dw * 0.36),
+      shadowRy: Math.max(2, Math.round(dh * 0.18)),
+      shadowYOff: Math.round(dh * 0.38)
+    });
+
+    if (drawn && isOcean) {
+      drawBayerPixelLight(ctx, cx, cy, Math.round(10 * scale), 'rgba(94, 234, 212, 0.44)', 0.34);
+    }
+  }
+
+  // 季节性自然生灵（陆地：spr_bird_flock 飞鸟群；水下：spr_reef_fish 鱼群 + spr_jelly_glow 荧光水母）
+  function drawAmbientWildlife(ctx, t, isOcean, sw, zoneId) {
+    const list = sceneSim.wildlife;
+    if (!list || !list.length) return;
+    const isSub = zoneId !== 'overview';
+    const sc = isSub ? 0.92 : 0.72;
 
     if (isOcean) {
-      // 深海洋流流线货运艇（零木材风帆！）
-      const hw = Math.max(6, Math.round(13 * scale));
-      const hh = Math.max(3, Math.round(5 * scale));
-      drawPixelOvalShadow(ctx, ix, iy + Math.round(5 * scale), hw, Math.max(2, Math.round(3 * scale)));
-      // 青铜耐压壳体 + 蓝绿生物辉光鳍
-      drawPixelOval(ctx, ix, iy, hw, hh, '#0f766e', '#5eead4', '#134e4a', '#0a161d');
-      px(ctx, ix - Math.round(hw * 0.65), iy - 1, '#d97706', Math.round(hw * 1.3), Math.max(1, Math.round(2 * scale)));
-      px(ctx, ix - Math.round(hw * 0.45), iy - 1, '#fde68a', Math.round(hw * 0.9), 1);
-      // 船背珍珠货舱
-      if (scale >= 0.65) {
-        drawOutlinedRect(ctx, ix - 4, iy - Math.round(6 * scale), 8, Math.max(3, Math.round(4 * scale)), '#1e3a46', '#0a161d');
-        px(ctx, ix - 2, iy - Math.round(5 * scale), '#fef9c3', 4, 2);
+      for (let i = 0; i < list.length; i++) {
+        const w = list[i];
+        if (w.kind === 'fish') {
+          const wy = w.y + Math.sin(t * 2.8 + w.phase) * 2.2;
+          drawEntitySprite(ctx, 'spr_reef_fish', w.x, wy, Math.round(18 * sc), Math.round(14 * sc), {
+            isOcean: true,
+            flipX: w.vx < 0,
+            alpha: 0.90
+          });
+        } else if (w.kind === 'jelly') {
+          const pulse = Math.sin(t * 2.6 + w.phase);
+          const wy = w.y + pulse * 3.0;
+          const sx = 1 - pulse * 0.08;
+          const sy = 1 + pulse * 0.08;
+          const glowStr = 0.28 + (sw ? sw.cozyGlow * 0.24 : 0);
+          drawBayerPixelLight(ctx, w.x, wy, Math.round(13 * sc), 'rgba(94, 234, 212, 0.48)', glowStr);
+          drawEntitySprite(ctx, 'spr_jelly_glow', w.x, wy, Math.round(16 * sc), Math.round(20 * sc), {
+            isOcean: true,
+            scaleX: sx,
+            scaleY: sy,
+            alpha: 0.86
+          });
+        }
       }
-      // 尾鳍脉动推进光
-      const tailX = ix - dir * (hw + 2);
-      const finWave = Math.round(Math.sin(t * 7.5) * 2 * scale);
-      px(ctx, tailX - 1, iy - 2 + finWave, '#0a161d', 4, 5);
-      px(ctx, tailX, iy - 1 + finWave, '#5eead4', 2, 3);
-      drawBayerPixelLight(ctx, ix + dir * Math.round(hw * 0.7), iy, Math.round((isNight ? 16 : 10) * scale), 'rgba(94, 234, 212, 0.58)', 0.46);
-      return;
-    }
-
-    // 陆地青铜双桨商船（暗褐 1px 外描边 + 青铜船首 + 鼓风红白横纹麻帆）
-    const hw = Math.max(6, Math.round(14 * scale));
-    const hh = Math.max(3, Math.round(5 * scale));
-    // 水影
-    px(ctx, ix - hw + 1, iy + hh, 'rgba(15, 42, 60, 0.42)', hw * 2 - 2, Math.max(2, Math.round(3 * scale)));
-    // 船体（分层梯形像素）
-    for (let r = 0; r < hh; r++) {
-      const span = Math.max(3, Math.round(hw - r * 1.4));
-      px(ctx, ix - span - 1, iy + r, '#261e15', span * 2 + 3, 1);
-      px(ctx, ix - span, iy + r, r === 0 ? '#b45309' : (r === hh - 1 ? '#5c2d0c' : '#92400e'), span * 2 + 1, 1);
-    }
-    // 翘起青铜船首装饰
-    const prowX = ix + dir * (hw - 1);
-    px(ctx, prowX - 1, iy - Math.round(4 * scale), '#261e15', 3, Math.round(5 * scale));
-    px(ctx, prowX, iy - Math.round(3 * scale), '#f59e0b', 1, Math.round(4 * scale));
-    px(ctx, prowX, iy - Math.round(4 * scale), '#fef08a', 2, 1);
-
-    // 船舱陶罐货箱
-    if (scale >= 0.65) {
-      drawOutlinedRect(ctx, ix - Math.round(7 * scale), iy - Math.round(3 * scale), Math.round(5 * scale), Math.round(3 * scale), '#d97706', '#261e15');
-      drawOutlinedRect(ctx, ix + Math.round(2 * scale), iy - Math.round(3 * scale), Math.round(4 * scale), Math.round(3 * scale), '#a16207', '#261e15');
-    }
-
-    // 船桨划水动画
-    if (scale >= 0.65) {
-      const oarShift = Math.round(Math.sin(t * 6.0) * 2);
-      for (let o = -1; o <= 1; o++) {
-        const ox = ix + o * Math.round(5 * scale);
-        px(ctx, ox, iy + 2, '#78350f', 1, 4);
-        px(ctx, ox + oarShift, iy + 5, '#e0f2fe', 2, 1);
+    } else {
+      // 陆地飞鸟群：春夏最为活跃，秋季轻掠，寒冬稀疏高飞
+      const summerBoost = sw ? (0.45 + sw.summer * 0.55 + sw.spring * 0.35 + sw.autumn * 0.25) : 0.8;
+      for (let i = 0; i < list.length; i++) {
+        const w = list[i];
+        if (w.kind !== 'bird') continue;
+        if (sw && sw.winter > 0.72 && i > 0) continue;
+        const flap = Math.sin(t * 7.2 + w.phase);
+        const wy = w.y + Math.sin(t * 2.1 + w.phase) * 2.5;
+        // 地面微影增强高空纵深感
+        drawPixelOvalShadow(ctx, w.x + 4, Math.min(WORLD_H - 12, wy + 24), Math.round(5 * sc), 2);
+        drawEntitySprite(ctx, 'spr_bird_flock', w.x, wy, Math.round(20 * sc), Math.round(14 * sc), {
+          isOcean: false,
+          flipX: w.vx < 0,
+          scaleY: 1 + flap * 0.12,
+          alpha: Math.min(0.95, summerBoost)
+        });
       }
-    }
-
-    // 桅杆与鼓风红白条纹方帆
-    const mastH = Math.max(7, Math.round(16 * scale));
-    px(ctx, ix - 1, iy - mastH, '#261e15', 3, mastH);
-    px(ctx, ix, iy - mastH + 1, '#78350f', 1, mastH - 1);
-    const sailW = Math.max(6, Math.round(13 * scale));
-    const sailH = Math.max(5, Math.round(10 * scale));
-    const billow = Math.round(Math.sin(t * 3.4) * 1.2 * scale);
-    const sx = ix - Math.round(sailW * 0.5) + dir * (1 + billow);
-    const sy = iy - mastH + Math.round(2 * scale);
-    drawOutlinedRect(ctx, sx, sy, sailW, sailH, '#fef3c7', '#261e15');
-    px(ctx, sx, sy + Math.round(sailH * 0.25), '#dc2626', sailW, Math.max(1, Math.round(sailH * 0.22)));
-    px(ctx, sx, sy + Math.round(sailH * 0.65), '#dc2626', sailW, Math.max(1, Math.round(sailH * 0.20)));
-
-    if (isNight) {
-      drawBayerPixelLight(ctx, prowX, iy - Math.round(2 * scale), Math.round(14 * scale), 'rgba(251, 191, 36, 0.58)', 0.50);
     }
   }
 
@@ -2128,6 +2356,7 @@
     const ix = Math.round(x + dir * 10);
     const iy = Math.round(y - 2);
     const bd = isOcean ? '#0a161d' : '#261e15';
+    const arcCol = isOcean ? '#99f6e4' : '#fef9c3';
 
     if (job === 'smelter') {
       // 青铜坩埚钳与赤金铜液闪光
@@ -2136,32 +2365,52 @@
       px(ctx, ix, iy - 4 + sy, '#d97706', 1, 7);
       drawOutlinedRect(ctx, ix + (dir > 0 ? 0 : -4), iy - 6 + sy, 5, 3, isOcean ? '#5eead4' : '#f97316', bd);
       px(ctx, ix + (dir > 0 ? 1 : -3), iy - 5 + sy, '#fef08a', 3, 1);
+      if (swing > 0.65) {
+        px(ctx, ix + dir * 3, iy - 7 + sy, arcCol, 2, 1);
+        px(ctx, ix + dir * 4, iy - 5 + sy, arcCol, 1, 2);
+      }
     } else if (job === 'artisan') {
-      // 砖模锤/织梭
+      // 砖模锤/织梭 + 挥锤弧光
       const sy = Math.round(swing * 5);
       px(ctx, ix - 1, iy - 6 + sy, bd, 3, 9);
       px(ctx, ix, iy - 5 + sy, isOcean ? '#cbd5e1' : '#92400e', 1, 7);
       drawOutlinedRect(ctx, ix + (dir > 0 ? 0 : -4), iy - 7 + sy, 5, 3, '#f59e0b', bd);
+      if (swing > 0.65) {
+        px(ctx, ix + dir * 3, iy - 8 + sy, arcCol, 2, 1);
+        px(ctx, ix + dir * 4, iy - 6 + sy, arcCol, 1, 3);
+      }
     } else if (job === 'miner') {
-      // 青铜鹤嘴镐 / 深海青铜矿楔
+      // 青铜鹤嘴镐 / 深海青铜矿楔 + 挥镐运动弧
       const sy = Math.round(swing * 6);
       px(ctx, ix - 1, iy - 7 + sy, bd, 3, 10);
       px(ctx, ix, iy - 6 + sy, isOcean ? '#cbd5e1' : '#78350f', 1, 8);
       drawOutlinedRect(ctx, ix - 3, iy - 8 + sy, 7, 2, '#d97706', bd);
       px(ctx, ix - 2, iy - 8 + sy, '#fef08a', 5, 1);
+      if (swing > 0.65) {
+        px(ctx, ix + dir * 3, iy - 10 + sy, arcCol, 2, 1);
+        px(ctx, ix + dir * 4, iy - 8 + sy, arcCol, 1, 3);
+      }
     } else if (job === 'farmer') {
-      // 青铜镰锄 / 深海铜刃藻耙
+      // 青铜镰锄 / 深海铜刃藻耙 + 挥刃弧光
       const sy = Math.round(swing * 4);
       px(ctx, ix - 1, iy - 5 + sy, bd, 2, 10);
       px(ctx, ix, iy - 4 + sy, isOcean ? '#5eead4' : '#92400e', 1, 8);
       drawOutlinedRect(ctx, ix + (dir > 0 ? 0 : -4), iy + 3 + sy, 4, 2, '#f59e0b', bd);
+      if (swing > 0.65) {
+        px(ctx, ix + dir * 3, iy + 1 + sy, arcCol, 1, 2);
+        px(ctx, ix + dir * 2, iy + 3 + sy, arcCol, 2, 1);
+      }
     } else if (job === 'lumberjack') {
-      // 青铜伐斧 / 铜刃割藻刀
+      // 青铜伐斧 / 铜刃割藻刀 + 劈砍弧光
       const sy = Math.round(swing * 5);
       px(ctx, ix - 1, iy - 6 + sy, bd, 3, 9);
       px(ctx, ix, iy - 5 + sy, isOcean ? '#cbd5e1' : '#78350f', 1, 7);
       drawOutlinedRect(ctx, ix + (dir > 0 ? 1 : -5), iy - 7 + sy, 4, 4, '#d97706', bd);
       px(ctx, ix + (dir > 0 ? 2 : -4), iy - 6 + sy, '#fef08a', 2, 2);
+      if (swing > 0.65) {
+        px(ctx, ix + dir * 4, iy - 8 + sy, arcCol, 1, 3);
+        px(ctx, ix + dir * 3, iy - 5 + sy, arcCol, 2, 1);
+      }
     } else if (job === 'soldier') {
       // 青铜长矛 + 圆盾 / 深海青铜长戟
       const thrust = Math.round(Math.max(0, swing) * 4);
@@ -2170,6 +2419,9 @@
       px(ctx, sx, iy - 12, isOcean ? '#99f6e4' : '#78350f', 1, 16);
       drawOutlinedRect(ctx, sx - 1, iy - 16, 3, 4, '#f59e0b', bd);
       px(ctx, sx, iy - 15, '#fef08a', 1, 2);
+      if (swing > 0.65) {
+        px(ctx, sx + dir * 2, iy - 16, arcCol, 2, 1);
+      }
       // 护盾
       drawOutlinedRect(ctx, ix - dir * 5, iy - 4, 4, 6, isOcean ? '#0f766e' : '#d97706', bd);
       px(ctx, ix - dir * 5 + 1, iy - 3, isOcean ? '#5eead4' : '#fef08a', 2, 2);
@@ -2222,11 +2474,14 @@
     const spImg = getSpeciesSprite(species);
     const isMoving = !!opts.isMoving;
     const isSub = size >= 22;
+    const cozyGlow = typeof opts.cozyGlow === 'number' ? opts.cozyGlow : 0;
     const jumpDy = v.jumpTimer > 0 ? -Math.sin((v.jumpTimer / 0.45) * Math.PI) * (isSub ? 9 : 5) : 0;
 
     let drawX = v.x;
     let drawY = v.y + jumpDy;
     let shadowY = v.y + Math.round(size * 0.42);
+    let scaleX = 1;
+    let scaleY = 1;
 
     if (loco === 'fly') {
       const hover = (isSub ? 7.2 : 5.2) + Math.sin(t * 3.8 + v.seed) * 1.8;
@@ -2247,9 +2502,19 @@
     } else {
       const stepWave = Math.pow(Math.abs(Math.sin(v.phase)), 0.78);
       const hop = isMoving
-        ? -stepWave * (isSub ? 2.2 : 1.5)
+        ? -stepWave * (isSub ? 2.4 : 1.6)
         : Math.sin(t * 2.3 + v.seed) * (isSub ? 0.55 : 0.35);
       drawY += hop;
+      // 2.5D 挤压拉伸（行走轻弹 + 静止呼吸）
+      if (isMoving) {
+        const stretch = (stepWave - 0.45) * (isSub ? 0.14 : 0.12);
+        scaleX = 1 - stretch;
+        scaleY = 1 + stretch;
+      } else {
+        const breath = Math.sin(t * 2.4 + v.seed) * 0.03;
+        scaleX = 1 - breath;
+        scaleY = 1 + breath;
+      }
       drawPixelOvalShadow(ctx, drawX, shadowY, Math.round(size * 0.30), isSub ? 3 : 2);
     }
 
@@ -2265,7 +2530,7 @@
       } else if (loco === 'sessile') {
         drawSwayingSpritePx(ctx, spImg, drawX, drawY, size, size, t, v.seed, v.flipX);
       } else {
-        drawCrispSpritePx(ctx, spImg, drawX, drawY, size, size, v.flipX);
+        drawCrispSpritePx(ctx, spImg, drawX, drawY, size, size, v.flipX, 1, scaleX, scaleY);
       }
     } else {
       const r = Math.max(3, Math.round(size * 0.25));
@@ -2280,24 +2545,39 @@
 
     if (isSub && opts.showTool) {
       drawVillagerTool(ctx, drawX, drawY, v.job, v.workPhase, v.flipX, isOcean);
-    } else if (isOcean && opts.isNight) {
+    } else if (isOcean && cozyGlow > 0.35) {
       const ox = Math.round(drawX + (v.flipX ? -Math.round(size * 0.38) : Math.round(size * 0.38)));
       const oy = Math.round(drawY - 2);
       px(ctx, ox - 1, oy - 1, '#0a161d', 4, 4);
       px(ctx, ox, oy, '#99f6e4', 2, 2);
-      drawBayerPixelLight(ctx, ox, oy, isSub ? 9 : 6, 'rgba(94, 234, 212, 0.44)', 0.36);
+      drawBayerPixelLight(ctx, ox, oy, isSub ? 9 : 6, 'rgba(94, 234, 212, 0.44)', 0.24 + cozyGlow * 0.22);
     }
 
     if (isSub && v.chatTimer > 0) {
       const bx = Math.round(drawX + 7);
       const by = Math.round(drawY - size * 0.55 - 6);
-      if (v.job === 'scribe' || v.job === 'entertainer') {
-        px(ctx, bx, by - 2, '#261e15', 3, 7);
-        px(ctx, bx - 2, by, '#261e15', 7, 3);
+      const bd = isOcean ? '#0a161d' : '#261e15';
+      if (v.job === 'entertainer') {
+        // 像素音符气泡
+        drawOutlinedRect(ctx, bx - 4, by - 4, 9, 8, isOcean ? '#f0fdfa' : '#fffbeb', bd);
+        const noteC = isOcean ? '#0d9488' : '#d97706';
+        px(ctx, bx - 1, by - 2, noteC, 3, 1);
+        px(ctx, bx - 1, by - 2, noteC, 1, 4);
+        px(ctx, bx - 2, by + 1, noteC, 2, 2);
+        px(ctx, bx + 1, by - 1, noteC, 1, 3);
+      } else if (v.job === 'scribe') {
+        // 灵感星芒
+        px(ctx, bx, by - 2, bd, 3, 7);
+        px(ctx, bx - 2, by, bd, 7, 3);
         px(ctx, bx + 1, by - 1, isOcean ? '#5eead4' : '#fef08a', 1, 5);
         px(ctx, bx - 1, by + 1, isOcean ? '#5eead4' : '#fef08a', 5, 1);
+      } else if (v.job === 'banker') {
+        // 金币/珠贝核算闪光气泡
+        drawOutlinedRect(ctx, bx - 4, by - 3, 9, 7, isOcean ? '#f0fdfa' : '#fefce8', bd);
+        px(ctx, bx - 1, by - 1, isOcean ? '#14b8a6' : '#f59e0b', 3, 3);
+        px(ctx, bx, by, '#fef9c3', 1, 1);
       } else {
-        drawOutlinedRect(ctx, bx - 4, by - 3, 9, 6, isOcean ? '#f0fdfa' : '#fffbeb', isOcean ? '#0a161d' : '#261e15');
+        drawOutlinedRect(ctx, bx - 4, by - 3, 9, 6, isOcean ? '#f0fdfa' : '#fffbeb', bd);
         const dotC = isOcean ? '#0f766e' : '#78350f';
         px(ctx, bx - 2, by, dotC, 1, 1);
         px(ctx, bx, by, dotC, 1, 1);
@@ -2343,7 +2623,6 @@
     }
     if (overviewVillagers.length > pop) overviewVillagers.length = pop;
 
-    const isNight = !!viewData.isNight;
     const sessileAnchors = [
       [184, 114], [232, 114], [190, 134], [228, 134],
       [96, 68], [120, 76], [166, 98]
@@ -2359,20 +2638,6 @@
       if (loco === 'sessile') {
         const a = sessileAnchors[i % sessileAnchors.length];
         v.x = a[0]; v.y = a[1]; v.carry = null;
-        continue;
-      }
-
-      if (isNight && i < Math.ceil(pop * 0.72)) {
-        const ang = (i / Math.max(1, Math.ceil(pop * 0.72))) * Math.PI * 2 + 0.3;
-        const tx = layout.centerPos[0] + Math.cos(ang) * (22 + (i % 2) * 9);
-        const ty = layout.centerPos[1] + 4 + Math.sin(ang) * (13 + (i % 2) * 5);
-        const dx = tx - v.x, dy = ty - v.y, d = Math.hypot(dx, dy);
-        if (d > 2) {
-          v.x += (dx / d) * v.speed * dt; v.y += (dy / d) * v.speed * dt;
-          v.flipX = dx < 0; v.phase += dt * 7.5;
-        } else {
-          v.flipX = v.x > layout.centerPos[0]; v.carry = null;
-        }
         continue;
       }
 
@@ -2648,7 +2913,7 @@
           v.flipX = v.x > tgt[0];
           v.taskText = v.role === 'textile'
             ? (isOcean ? '织造发光藻锦' : '踏机精纺细布')
-            : (isOcean ? '烧结耐压玄武砖' : '出窑整备硬砖');
+            : (isOcean ? '凝结耐压玄武砖' : '出窑整备硬砖');
           if (struck) {
             spawnFxBurst('foundry', tgt[0] + (Math.random() - 0.5) * 8, tgt[1] - 10,
               isOcean ? ['#99f6e4', '#5eead4'] : ['#fed7aa', '#fde047'], 2, { spdMin: 10, spdSpan: 16, vyBias: -16, life: 0.34 });
@@ -2820,7 +3085,7 @@
       }
     }
 
-    // 3. 河港商船 / 洋流货运艇沿航道巡航与靠泊
+    // 3. 河港商船 / 洋流货运商舟沿航道巡航与靠泊
     const hL = getSubLayout('harbor', isOcean);
     for (let i = 0; i < sceneSim.ships.length; i++) {
       const sh = sceneSim.ships[i];
@@ -2841,6 +3106,70 @@
       sh.x = pos.x;
       sh.y = pos.y + (i === 1 ? 8 : 0);
       sh.flipX = (pos.dx * sh.dir) < 0;
+    }
+
+    // 4. 活跃商队（车队 / 深海洋流商队）沿总览商道与王庭商街往返巡游
+    const ovLayout = getOverviewLayout(profile);
+    const overviewCaravanPath = isZoneOpen('harbor', state)
+      ? (ovLayout.roads.harbor || [[208, 120], [312, 166]])
+      : (ovLayout.roads.foundry || [[208, 120], [104, 72]]);
+    const acropolisCaravanPath = [[92, 148], [208, 142], [322, 148]];
+    const hasCaravans = ((viewData && viewData.tradeCount > 0) || (b.market_plaza || 0) > 0 || (b.harbor_wharf || 0) > 0);
+    for (let i = 0; i < sceneSim.caravans.length; i++) {
+      const cv = sceneSim.caravans[i];
+      const path = cv.route === 'acropolis' ? acropolisCaravanPath : overviewCaravanPath;
+      if (cv.pause > 0) {
+        cv.pause = Math.max(0, cv.pause - dt);
+      } else {
+        cv.u += cv.dir * (0.052 + i * 0.012) * dt;
+        if (cv.u >= 0.95) { cv.u = 0.95; cv.dir = -1; cv.pause = 1.6; }
+        else if (cv.u <= 0.05) { cv.u = 0.05; cv.dir = 1; cv.pause = 1.6; }
+      }
+      const pos = samplePolyline(path, cv.u);
+      cv.x = pos.x;
+      cv.y = pos.y;
+      cv.flipX = (pos.dx * cv.dir) < 0;
+      if (hasCaravans && cv.pause <= 0) {
+        cv.dustTimer -= dt;
+        if (cv.dustTimer <= 0) {
+          cv.dustTimer = 0.45 + Math.random() * 0.35;
+          const zTarget = cv.route === 'acropolis' ? 'acropolis' : 'overview';
+          if (activeZone === zTarget) {
+            fxParticles.push({
+              zone: zTarget,
+              x: cv.x + (cv.flipX ? 6 : -6),
+              y: cv.y + 4,
+              vx: cv.flipX ? 4 : -4,
+              vy: isOcean ? -9 : -3,
+              grav: 0,
+              color: isOcean ? '#99f6e4' : '#d6c4a0',
+              size: 1,
+              shape: isOcean ? 'bubble' : 'pixel',
+              age: 0,
+              life: isOcean ? 0.55 : 0.32
+            });
+          }
+        }
+      }
+    }
+
+    // 5. 四季自然生灵（飞鸟群 / 游鱼群 / 荧光水母）平滑巡游
+    for (let i = 0; i < sceneSim.wildlife.length; i++) {
+      const w = sceneSim.wildlife[i];
+      w.x += w.vx * dt;
+      w.y += (w.vy + Math.sin(t * 1.1 + w.phase) * 1.4) * dt;
+      if (w.x > WORLD_W + 26) w.x = -24;
+      else if (w.x < -26) w.x = WORLD_W + 24;
+      if (w.kind === 'bird') {
+        if (w.y < 14) w.y = 14;
+        else if (w.y > 96) w.y = 96;
+      } else if (w.kind === 'jelly') {
+        if (w.y < 24) w.y = WORLD_H - 36;
+        else if (w.y > WORLD_H - 28) w.y = 30;
+      } else {
+        if (w.y < 38) w.y = 38;
+        else if (w.y > WORLD_H - 22) w.y = WORLD_H - 22;
+      }
     }
   }
 
@@ -2863,7 +3192,7 @@
       }
     } else if (zoneId === 'harbor') {
       if ((viewData && viewData.tradeCount > 0) || (state && state.buildings && state.buildings.harbor_wharf > 0)) {
-        return { text: isOcean ? '⛵ 商舟靠泊' : '⛵ 商船抵港', tone: 'teal' };
+        return { text: isOcean ? '🌊 商舟靠泊' : '⛵ 商船抵港', tone: 'teal' };
       }
     } else if (zoneId === 'frontier') {
       if (state && state.techs && state.techs.tin_prospecting) {
@@ -2874,7 +3203,7 @@
   }
 
   // =========================================================================
-  // 8. 总览视图渲染（Overview — 全手绘精灵建筑 + 四阶奇观 + 商船 + Y 深度排序）
+  // 8. 总览视图渲染（Overview — 全手绘精灵建筑 + 四阶奇观 + 商船/商队/生灵 + Y 深度排序）
   // =========================================================================
   function renderOverview(ctx, dt, t, state, viewData) {
     const profile = viewData.profile || {};
@@ -2882,7 +3211,8 @@
     const b = (state && state.buildings) || {};
     const techs = (state && state.techs) || {};
     const isOcean = !!profile.isAquatic;
-    const isNight = !!viewData.isNight;
+    const sw = computeSeasonWeights(viewData);
+    const cozyGlow = sw.cozyGlow;
     const ws = Math.max((state && state.wonderStage) || 0, (viewData && viewData.wonderStage) || 0);
     const Z = layout.zones;
     const raid = viewData && viewData.raid;
@@ -2908,13 +3238,13 @@
       for (let k = 0; k < 10; k++) {
         const fx = fb[0] + 12 + (k * 13) % (fb[2] - fb[0] - 20);
         const fy = fb[1] + 10 + (k * 19) % (fb[3] - fb[1] - 18);
-        const sw = Math.round(Math.sin(t * 2.8 + k * 1.4) * 1.2);
+        const sway = Math.round(Math.sin(t * 2.8 + k * 1.4) * 1.2);
         if (isOcean) {
-          px(ctx, fx + sw, fy - 2, '#5eead4', 1, 3);
+          px(ctx, fx + sway, fy - 2, '#5eead4', 1, 3);
           if (k % 3 === 0) px(ctx, fx, fy - 4 - Math.round((t * 8 + k * 3) % 6), '#ccfbf1', 1, 1);
         } else {
-          px(ctx, fx + sw, fy - 2, '#eab308', 2, 2);
-          px(ctx, fx + sw, fy - 3, '#fef08a', 1, 1);
+          px(ctx, fx + sway, fy - 2, '#eab308', 2, 2);
+          px(ctx, fx + sway, fy - 3, '#fef08a', 1, 1);
         }
       }
     }
@@ -2922,7 +3252,7 @@
     // 海洋中央热泉微光
     if (isOcean && layout.ventPos) {
       const hasPlaza = computeZoneProgression('overview', state).flags.acropolis;
-      drawAcropolisCenterpiece(ctx, layout.ventPos[0], layout.ventPos[1], t, true, isNight, hasPlaza);
+      drawAcropolisCenterpiece(ctx, layout.ventPos[0], layout.ventPos[1], t, true, cozyGlow, hasPlaza);
     }
 
     updateOverviewVillagers(dt, t, state, viewData);
@@ -2944,22 +3274,22 @@
     // 2a. 王庭中心区：四阶奇观 + 柱廊庭院/夯砖民居 + 书库 + 神庙 + 司库 + 集市 + 剧场
     const aZ = Z.acropolis;
     if (techs.ziggurat_blueprint || ws >= 1) {
-      pushEntity(aZ.wonderPos[1], () => drawBronzeWonder(ctx, aZ.wonderPos[0], aZ.wonderPos[1], ws, t, isOcean, isNight, true, false));
+      pushEntity(aZ.wonderPos[1], () => drawBronzeWonder(ctx, aZ.wonderPos[0], aZ.wonderPos[1], ws, t, isOcean, cozyGlow, true, false));
     }
     if ((b.scribe_library || 0) > 0) {
-      pushEntity(aZ.libraryPos[1], () => drawBronzeLibrarySprite(ctx, aZ.libraryPos[0], aZ.libraryPos[1], t, isOcean, isNight, 0.44));
+      pushEntity(aZ.libraryPos[1], () => drawBronzeLibrarySprite(ctx, aZ.libraryPos[0], aZ.libraryPos[1], t, isOcean, cozyGlow, 0.44));
     }
     if ((b.sun_temple || 0) > 0) {
-      pushEntity(aZ.templePos[1], () => drawBronzeTempleSprite(ctx, aZ.templePos[0], aZ.templePos[1], t, isOcean, isNight, (state && state.festivalTimer > 0), 0.44));
+      pushEntity(aZ.templePos[1], () => drawBronzeTempleSprite(ctx, aZ.templePos[0], aZ.templePos[1], t, isOcean, cozyGlow, (state && state.festivalTimer > 0), 0.44));
     }
     if ((b.treasury_bank || 0) > 0) {
-      pushEntity(aZ.bankPos[1], () => drawBronzeBankSprite(ctx, aZ.bankPos[0], aZ.bankPos[1], t, isOcean, isNight, 0, 0.42));
+      pushEntity(aZ.bankPos[1], () => drawBronzeBankSprite(ctx, aZ.bankPos[0], aZ.bankPos[1], t, isOcean, cozyGlow, 0, 0.42));
     }
     if ((b.market_plaza || 0) > 0) {
-      pushEntity(aZ.marketPos[1], () => drawBronzeMarketSprite(ctx, aZ.marketPos[0], aZ.marketPos[1], t, isOcean, isNight, 0, 0.42));
+      pushEntity(aZ.marketPos[1], () => drawBronzeMarketSprite(ctx, aZ.marketPos[0], aZ.marketPos[1], t, isOcean, cozyGlow, 0, 0.42));
     }
     if ((b.amphitheatre || 0) > 0) {
-      pushEntity(aZ.theatrePos[1], () => drawBronzeTheatreSprite(ctx, aZ.theatrePos[0], aZ.theatrePos[1], t, isOcean, isNight, (state && state.festivalTimer > 0), 0, 0.44));
+      pushEntity(aZ.theatrePos[1], () => drawBronzeTheatreSprite(ctx, aZ.theatrePos[0], aZ.theatrePos[1], t, isOcean, cozyGlow, (state && state.festivalTimer > 0), 0, 0.44));
     }
 
     const hSlots = aZ.houseSlots;
@@ -2967,70 +3297,76 @@
     const houseN = Math.min(hSlots.length - villaN, b.mudbrick_house || 0);
     for (let i = 0; i < villaN; i++) {
       const [hx, hy] = hSlots[i];
-      pushEntity(hy, () => drawBronzeHouseSprite(ctx, hx, hy, true, isOcean, isNight, 0.42));
+      pushEntity(hy, () => drawBronzeHouseSprite(ctx, hx, hy, true, isOcean, cozyGlow, 0.42));
     }
     for (let i = 0; i < houseN; i++) {
       const [hx, hy] = hSlots[villaN + i];
-      pushEntity(hy, () => drawBronzeHouseSprite(ctx, hx, hy, false, isOcean, isNight, 0.44));
+      pushEntity(hy, () => drawBronzeHouseSprite(ctx, hx, hy, false, isOcean, cozyGlow, 0.44));
     }
 
     // 2b. 青铜铸坊区
     const fnZ = Z.foundry;
     if ((b.high_furnace || 0) > 0) {
-      pushEntity(fnZ.furnacePos[1], () => drawBronzeFurnaceSprite(ctx, fnZ.furnacePos[0], fnZ.furnacePos[1], t, isOcean, isNight, (state && state.foundryBoostTimer > 0), 0.46));
+      pushEntity(fnZ.furnacePos[1], () => drawBronzeFurnaceSprite(ctx, fnZ.furnacePos[0], fnZ.furnacePos[1], t, isOcean, cozyGlow, (state && state.foundryBoostTimer > 0), 0.46));
     }
     if ((b.bronze_foundry || 0) > 0) {
-      pushEntity(fnZ.foundryPos[1], () => drawBronzeFoundrySprite(ctx, fnZ.foundryPos[0], fnZ.foundryPos[1], t, isOcean, isNight, (state && state.foundryBoostTimer > 0), 0, 0.44));
+      pushEntity(fnZ.foundryPos[1], () => drawBronzeFoundrySprite(ctx, fnZ.foundryPos[0], fnZ.foundryPos[1], t, isOcean, cozyGlow, (state && state.foundryBoostTimer > 0), 0, 0.44));
       pushEntity(fnZ.ingotsPos[1], () => drawBuildingSprite(ctx, 'bld_b_prop_ingots', fnZ.ingotsPos[0], fnZ.ingotsPos[1], 0.46, { isOcean }));
     }
     if ((b.brick_kiln || 0) > 0) {
-      pushEntity(fnZ.kilnPos[1], () => drawBronzeKilnSprite(ctx, fnZ.kilnPos[0], fnZ.kilnPos[1], t, isOcean, isNight, 0, 0.44));
+      pushEntity(fnZ.kilnPos[1], () => drawBronzeKilnSprite(ctx, fnZ.kilnPos[0], fnZ.kilnPos[1], t, isOcean, cozyGlow, 0, 0.44));
     }
     if ((b.textile_hall || 0) > 0) {
-      pushEntity(fnZ.textilePos[1], () => drawBronzeTextileSprite(ctx, fnZ.textilePos[0], fnZ.textilePos[1], t, isOcean, isNight, 0.44));
+      pushEntity(fnZ.textilePos[1], () => drawBronzeTextileSprite(ctx, fnZ.textilePos[0], fnZ.textilePos[1], t, isOcean, cozyGlow, 0.44));
     }
 
     // 2c. 灌溉良田 / 潮汐藻庄
     if (isZoneOpen('farmland', state) && (b.silo_granary || 0) > 0) {
       const [gx, gy] = Z.farmland.granaryPos;
-      pushEntity(gy, () => drawBronzeGranarySprite(ctx, gx, gy, isOcean, isNight, 0, 0.46));
+      pushEntity(gy, () => drawBronzeGranarySprite(ctx, gx, gy, isOcean, cozyGlow, 0, 0.46));
     }
 
     // 2d. 铜锡矿堡 / 海岭矿堡
     if (isZoneOpen('frontier', state)) {
       if ((b.copper_tin_mine || 0) > 0) {
-        pushEntity(Z.frontier.minePos[1], () => drawBronzeMineSprite(ctx, Z.frontier.minePos[0], Z.frontier.minePos[1], t, isOcean, isNight, 0.46));
+        pushEntity(Z.frontier.minePos[1], () => drawBronzeMineSprite(ctx, Z.frontier.minePos[0], Z.frontier.minePos[1], t, isOcean, cozyGlow, 0.46));
       }
       if ((b.bronze_barracks || 0) > 0) {
-        pushEntity(Z.frontier.barracksPos[1], () => drawBronzeBarracksSprite(ctx, Z.frontier.barracksPos[0], Z.frontier.barracksPos[1], t, isOcean, isNight, (state && state.drillBoostTimer > 0), 0, 0.45));
+        pushEntity(Z.frontier.barracksPos[1], () => drawBronzeBarracksSprite(ctx, Z.frontier.barracksPos[0], Z.frontier.barracksPos[1], t, isOcean, cozyGlow, (state && state.drillBoostTimer > 0), 0, 0.45));
       }
       if ((b.city_wall || 0) > 0) {
-        pushEntity(Z.frontier.wallPos[1], () => drawBronzeWallSprite(ctx, Z.frontier.wallPos[0], Z.frontier.wallPos[1], t, isOcean, isNight, hasRaid && raid.zone === 'frontier', 0, 0.44));
+        pushEntity(Z.frontier.wallPos[1], () => drawBronzeWallSprite(ctx, Z.frontier.wallPos[0], Z.frontier.wallPos[1], t, isOcean, cozyGlow, hasRaid && raid.zone === 'frontier', 0, 0.44));
       }
     }
 
-    // 2e. 河港商栈 / 洋流商栈 + 微型航行商船
+    // 2e. 河港商栈 / 洋流商栈 + 微型航行商船/商舟
     if (isZoneOpen('harbor', state)) {
       if ((b.harbor_wharf || 0) > 0) {
-        pushEntity(Z.harbor.wharfPos[1], () => drawBronzeWharfSprite(ctx, Z.harbor.wharfPos[0], Z.harbor.wharfPos[1], isOcean, isNight, 0, 0.46));
+        pushEntity(Z.harbor.wharfPos[1], () => drawBronzeWharfSprite(ctx, Z.harbor.wharfPos[0], Z.harbor.wharfPos[1], t, isOcean, cozyGlow, 0, 0.46));
         pushEntity(Z.harbor.cratesPos[1], () => drawBuildingSprite(ctx, 'bld_b_prop_crates', Z.harbor.cratesPos[0], Z.harbor.cratesPos[1], 0.45, { isOcean }));
       }
       if ((b.spy_guild || 0) > 0) {
-        pushEntity(Z.harbor.spyPos[1], () => drawBronzeSpySprite(ctx, Z.harbor.spyPos[0], Z.harbor.spyPos[1], t, isOcean, isNight, 0, 0.42));
+        pushEntity(Z.harbor.spyPos[1], () => drawBronzeSpySprite(ctx, Z.harbor.spyPos[0], Z.harbor.spyPos[1], t, isOcean, cozyGlow, 0, 0.42));
       }
       const shipSample = samplePolyline(Z.harbor.shipPath, sceneSim.ships[0].u);
       pushEntity(shipSample.y + 4, () => {
-        drawMerchantShip(ctx, shipSample.x, shipSample.y, t, isOcean, isNight, (shipSample.dx * sceneSim.ships[0].dir) < 0, 0.56, false);
+        drawMerchantShip(ctx, shipSample.x, shipSample.y, t, isOcean, cozyGlow, (shipSample.dx * sceneSim.ships[0].dir) < 0, 0.60, false);
       });
     }
 
-    // 2f. 总览 23 物种小人
+    // 2f. 商路活跃车队 / 深海洋流护航商队
+    if ((viewData && viewData.tradeCount > 0) || (b.market_plaza || 0) > 0 || (b.harbor_wharf || 0) > 0) {
+      const cv = sceneSim.caravans[0];
+      pushEntity(cv.y + 6, () => drawTradeCaravan(ctx, cv, t, isOcean, 0.64));
+    }
+
+    // 2g. 总览 23 物种小人
     for (let i = 0; i < overviewVillagers.length; i++) {
       const v = overviewVillagers[i];
       pushEntity(v.y + 6, () => {
         drawSpeciesVillager(ctx, v, 15, t, viewData.species, profile, {
-          isMoving: !isNight || Math.hypot(v.x - 208, v.y - 118) > 32,
-          isNight
+          isMoving: true,
+          cozyGlow
         });
       });
     }
@@ -3038,15 +3374,24 @@
     drawables.sort((a, c) => (a.y - c.y) || (a.order - c.order));
     for (let i = 0; i < drawables.length; i++) drawables[i].draw();
 
-    // 3. 袭扰敌群
+    // 2h. 四季自然生灵（飞鸟群 / 游鱼群 + 荧光水母）
+    drawAmbientWildlife(ctx, t, isOcean, sw, 'overview');
+
+    // 3. 袭扰敌群（严格按陆/海使用 spr_raider_land / spr_raider_ocean）
     if (hasRaid) {
       const rz = Z[raid.zone] || Z.acropolis;
       const rx = rz.x, ry = rz.y - 18;
-      const rImg = getImageByKey(raid.sprite);
       const bounce = Math.sin(t * 7) * 2;
+      const raidKey = isOcean ? 'spr_raider_ocean' : 'spr_raider_land';
       drawBayerPixelLight(ctx, rx, ry, 22, 'rgba(244, 63, 94, 0.55)', 0.52);
-      if (isImgReady(rImg)) drawCrispSpritePx(ctx, rImg, rx, ry + bounce, 24, 24, Math.sin(t * 3) < 0);
-      else drawOutlinedRect(ctx, rx - 7, ry - 7 + bounce, 14, 14, '#be123c', '#261e15');
+      const drawn = drawEntitySprite(ctx, raidKey, rx, ry + bounce, isOcean ? 24 : 22, isOcean ? 22 : 24, {
+        isOcean,
+        flipX: Math.sin(t * 3) < 0,
+        shadowRx: 9,
+        shadowRy: 3,
+        shadowYOff: 10
+      });
+      if (!drawn) drawOutlinedRect(ctx, rx - 7, ry - 7 + bounce, 14, 14, '#be123c', '#261e15');
     }
 
     // 4. 已开辟区域标牌 + 实时机会徽标（未开辟区域绝对零标牌、零脉冲！）
@@ -3095,7 +3440,8 @@
   function pushSubVillagersToQueue(drawables, seqRef, ctx, zoneId, villagers, t, viewData, tendrilFn) {
     const profile = viewData.profile || {};
     const species = viewData.species;
-    const isNight = !!(viewData && viewData.isNight);
+    const sw = computeSeasonWeights(viewData);
+    const cozyGlow = sw.cozyGlow;
     for (let i = 0; i < villagers.length; i++) {
       const v = villagers[i];
       const idx = i;
@@ -3111,7 +3457,7 @@
             showTool,
             tendrilTarget,
             isHovered: isHov,
-            isNight
+            cozyGlow
           });
         }
       });
@@ -3121,15 +3467,24 @@
   function drawSubSceneRaiders(ctx, zoneId, t, viewData, rx, ry) {
     const raid = viewData && viewData.raid;
     if (!raid || raid.phase === 'none' || raid.zone !== zoneId) return;
-    const rImg = getImageByKey(raid.sprite);
+    const isOcean = !!(viewData && viewData.profile && viewData.profile.isAquatic);
+    const raidKey = isOcean ? 'spr_raider_ocean' : 'spr_raider_land';
     const offsets = [[0, 0], [22, -12], [18, 14]];
     drawBayerPixelLight(ctx, rx + 10, ry, 34, 'rgba(225, 29, 72, 0.55)', 0.55);
     for (let i = 0; i < offsets.length; i++) {
       const bx = rx + offsets[i][0] + Math.sin(t * 5 + i) * 3;
       const by = ry + offsets[i][1] + Math.abs(Math.sin(t * 7 + i)) * -2;
-      drawPixelOvalShadow(ctx, bx, by + 12, 11, 3);
-      if (isImgReady(rImg)) drawCrispSpritePx(ctx, rImg, bx, by, 28, 28, true);
-      else drawOutlinedRect(ctx, bx - 8, by - 8, 16, 16, '#be123c', '#261e15');
+      const drawn = drawEntitySprite(ctx, raidKey, bx, by, isOcean ? 26 : 24, isOcean ? 24 : 26, {
+        isOcean,
+        flipX: true,
+        shadowRx: 11,
+        shadowRy: 3,
+        shadowYOff: 12
+      });
+      if (!drawn) {
+        drawPixelOvalShadow(ctx, bx, by + 12, 11, 3);
+        drawOutlinedRect(ctx, bx - 8, by - 8, 16, 16, '#be123c', '#261e15');
+      }
     }
     if (sceneSim.raidHitFlash > 0) drawBayerPixelLight(ctx, rx + 8, ry, 28, 'rgba(255,255,255,0.75)', 0.7);
     drawPixelPill(ctx, rx + 8, ry - 24, raid.phase === 'warn' ? `⚠ 逼近: ${raid.name}` : `⚔ 点击击退 ${raid.name}!`, {
@@ -3162,7 +3517,8 @@
     const b = (state && state.buildings) || {};
     const techs = (state && state.techs) || {};
     const isOcean = !!profile.isAquatic;
-    const isNight = !!viewData.isNight;
+    const sw = computeSeasonWeights(viewData);
+    const cozyGlow = sw.cozyGlow;
     const ws = Math.max((state && state.wonderStage) || 0, (viewData && viewData.wonderStage) || 0);
     const raid = viewData && viewData.raid;
     const hasRaidHere = !!(raid && raid.phase !== 'none' && raid.zone === zoneId);
@@ -3187,7 +3543,7 @@
       const hovFest = hoveredTarget && hoveredTarget.kind === 'action' && hoveredTarget.id === 'hold_festival';
 
       // 中枢喷泉 / 热泉圣池动态水花与气泡
-      drawAcropolisCenterpiece(ctx, L.centerPos[0], L.centerPos[1], t, isOcean, isNight, progFlags.plaza);
+      drawAcropolisCenterpiece(ctx, L.centerPos[0], L.centerPos[1], t, isOcean, cozyGlow, progFlags.plaza);
 
       const drawables = [];
       const seqRef = { n: 0 };
@@ -3195,27 +3551,27 @@
 
       // 1. 四阶青铜奇观（北部高台 [208, 66]）
       if (hasWonder) {
-        pushE(L.wonderPos[1], () => drawBronzeWonder(ctx, L.wonderPos[0], L.wonderPos[1], ws, t, isOcean, isNight, false, hovWonder));
+        pushE(L.wonderPos[1], () => drawBronzeWonder(ctx, L.wonderPos[0], L.wonderPos[1], ws, t, isOcean, cozyGlow, false, hovWonder));
       }
       // 2. 泥板书库 / 潮汐铭典馆（西北侧）
       if (hasLibrary) {
-        pushE(L.libraryPos[1], () => drawBronzeLibrarySprite(ctx, L.libraryPos[0], L.libraryPos[1], t, isOcean, isNight, 0.90));
+        pushE(L.libraryPos[1], () => drawBronzeLibrarySprite(ctx, L.libraryPos[0], L.libraryPos[1], t, isOcean, cozyGlow, 0.90));
       }
       // 3. 太阳神庙 / 潮汐圣殿（东北高台）
       if (hasTemple) {
-        pushE(L.templePos[1], () => drawBronzeTempleSprite(ctx, L.templePos[0], L.templePos[1], t, isOcean, isNight, isFestival, 0.94, hovFest && !hasTheatre));
+        pushE(L.templePos[1], () => drawBronzeTempleSprite(ctx, L.templePos[0], L.templePos[1], t, isOcean, cozyGlow, isFestival, 0.94, hovFest && !hasTheatre));
       }
       // 4. 城邦司库 / 珠贝司库（西石台）
       if (hasBank) {
-        pushE(L.bankPos[1], () => drawBronzeBankSprite(ctx, L.bankPos[0], L.bankPos[1], t, isOcean, isNight, sceneSim.taxFlash, 0.92, hovTax));
+        pushE(L.bankPos[1], () => drawBronzeBankSprite(ctx, L.bankPos[0], L.bankPos[1], t, isOcean, cozyGlow, sceneSim.taxFlash, 0.92, hovTax));
       }
       // 5. 城邦集市 / 暖流易货广场（东石台）
       if (hasMarket) {
-        pushE(L.marketPos[1], () => drawBronzeMarketSprite(ctx, L.marketPos[0], L.marketPos[1], t, isOcean, isNight, sceneSim.marketFlash, 0.92, hovMarket));
+        pushE(L.marketPos[1], () => drawBronzeMarketSprite(ctx, L.marketPos[0], L.marketPos[1], t, isOcean, cozyGlow, sceneSim.marketFlash, 0.92, hovMarket));
       }
       // 6. 露天剧场 / 声波礼堂（南高台）
       if (hasTheatre) {
-        pushE(L.theatrePos[1], () => drawBronzeTheatreSprite(ctx, L.theatrePos[0], L.theatrePos[1], t, isOcean, isNight, isFestival, sceneSim.festivalFlash, 0.94, hovFest));
+        pushE(L.theatrePos[1], () => drawBronzeTheatreSprite(ctx, L.theatrePos[0], L.theatrePos[1], t, isOcean, cozyGlow, isFestival, sceneSim.festivalFlash, 0.94, hovFest));
       }
       // 7. 多阶民居（柱廊庭院优先占前排内环 + 夯砖民居补位）
       const hSlots = L.houseSlots;
@@ -3223,11 +3579,17 @@
       const houseN = Math.min(hSlots.length - villaN, b.mudbrick_house || 0);
       for (let i = 0; i < villaN; i++) {
         const [hx, hy] = hSlots[i];
-        pushE(hy, () => drawBronzeHouseSprite(ctx, hx, hy, true, isOcean, isNight, 0.80));
+        pushE(hy, () => drawBronzeHouseSprite(ctx, hx, hy, true, isOcean, cozyGlow, 0.80));
       }
       for (let i = 0; i < houseN; i++) {
         const [hx, hy] = hSlots[villaN + i];
-        pushE(hy, () => drawBronzeHouseSprite(ctx, hx, hy, false, isOcean, isNight, 0.84));
+        pushE(hy, () => drawBronzeHouseSprite(ctx, hx, hy, false, isOcean, cozyGlow, 0.84));
+      }
+
+      // 8. 活跃商队沿王庭商街穿行（spr_caravan_cart / spr_ocean_convoy）
+      if ((viewData && viewData.tradeCount > 0) || hasMarket) {
+        const cv = sceneSim.caravans[1];
+        pushE(cv.y + 8, () => drawTradeCaravan(ctx, cv, t, isOcean, 0.96));
       }
 
       pushSubVillagersToQueue(drawables, seqRef, ctx, 'acropolis', villagers, t, viewData, (v) => {
@@ -3241,6 +3603,7 @@
       drawables.sort((a, c) => (a.y - c.y) || (a.order - c.order));
       for (let i = 0; i < drawables.length; i++) drawables[i].draw();
 
+      drawAmbientWildlife(ctx, t, isOcean, sw, 'acropolis');
       drawSubSceneRaiders(ctx, 'acropolis', t, viewData, L.raidPos[0], L.raidPos[1]);
 
       // 顶层交互标牌
@@ -3284,10 +3647,10 @@
       const pushE = (footY, fn) => drawables.push({ y: footY, order: seqRef.n++, draw: fn });
 
       if (hasFurnace) {
-        pushE(L.furnacePos[1], () => drawBronzeFurnaceSprite(ctx, L.furnacePos[0], L.furnacePos[1], t, isOcean, isNight, boosted, 0.98, hovStoke));
+        pushE(L.furnacePos[1], () => drawBronzeFurnaceSprite(ctx, L.furnacePos[0], L.furnacePos[1], t, isOcean, cozyGlow, boosted, 0.98, hovStoke));
       }
       if (hasFoundry) {
-        pushE(L.foundryPos[1], () => drawBronzeFoundrySprite(ctx, L.foundryPos[0], L.foundryPos[1], t, isOcean, isNight, boosted, sceneSim.foundryFlare, 0.96, hovStoke));
+        pushE(L.foundryPos[1], () => drawBronzeFoundrySprite(ctx, L.foundryPos[0], L.foundryPos[1], t, isOcean, cozyGlow, boosted, sceneSim.foundryFlare, 0.96, hovStoke));
         const ingotCount = Math.min(L.ingotSlots.length, b.bronze_foundry);
         for (let i = 0; i < ingotCount; i++) {
           const [ix, iy] = L.ingotSlots[i];
@@ -3295,10 +3658,10 @@
         }
       }
       if (hasKiln) {
-        pushE(L.kilnPos[1], () => drawBronzeKilnSprite(ctx, L.kilnPos[0], L.kilnPos[1], t, isOcean, isNight, sceneSim.kilnFlash, 0.96, hovBricks));
+        pushE(L.kilnPos[1], () => drawBronzeKilnSprite(ctx, L.kilnPos[0], L.kilnPos[1], t, isOcean, cozyGlow, sceneSim.kilnFlash, 0.96, hovBricks));
       }
       if (hasTextile) {
-        pushE(L.textilePos[1], () => drawBronzeTextileSprite(ctx, L.textilePos[0], L.textilePos[1], t, isOcean, isNight, 0.94));
+        pushE(L.textilePos[1], () => drawBronzeTextileSprite(ctx, L.textilePos[0], L.textilePos[1], t, isOcean, cozyGlow, 0.94));
       }
 
       pushSubVillagersToQueue(drawables, seqRef, ctx, 'foundry', villagers, t, viewData, (v) => {
@@ -3349,7 +3712,7 @@
         drawables.push({
           y: L.storagePad.footY,
           order: seqRef.n++,
-          draw: () => drawBronzeGranarySprite(ctx, L.storagePad.x, L.storagePad.footY, isOcean, isNight, sceneSim.granaryFlash, 0.98, hovGran)
+          draw: () => drawBronzeGranarySprite(ctx, L.storagePad.x, L.storagePad.footY, isOcean, cozyGlow, sceneSim.granaryFlash, 0.98, hovGran)
         });
       }
 
@@ -3361,12 +3724,19 @@
           y: pyY + 9,
           order: seqRef.n++,
           draw: () => {
-            const pestKey = isOcean ? 'enc_urchin' : (profile.isFungi ? 'enc_mold_rival' : 'enc_beetle_pest');
-            const pestImg = getImageByKey(pestKey);
-            drawPixelOvalShadow(ctx, pxX, pyY + 9, 10, 3);
+            const pestKey = isOcean ? 'spr_pest_urchin' : 'spr_pest_locust';
             drawBayerPixelLight(ctx, pxX, pyY, 16, 'rgba(244, 63, 94, 0.55)', 0.5);
-            if (isImgReady(pestImg)) drawCrispSpritePx(ctx, pestImg, pxX, pyY + Math.sin(t * 8) * 1.5, 22, 22, Math.sin(t * 2) < 0);
-            else drawPixelOval(ctx, pxX, pyY, 6, 5, isOcean ? '#581c87' : '#65a30d', isOcean ? '#c084fc' : '#bef264', isOcean ? '#3b0764' : '#365314', '#142614');
+            const drawn = drawEntitySprite(ctx, pestKey, pxX, pyY + Math.sin(t * 8) * 1.5, isOcean ? 20 : 22, isOcean ? 20 : 18, {
+              isOcean,
+              flipX: Math.sin(t * 2) < 0,
+              shadowRx: 10,
+              shadowRy: 3,
+              shadowYOff: 9
+            });
+            if (!drawn) {
+              drawPixelOvalShadow(ctx, pxX, pyY + 9, 10, 3);
+              drawPixelOval(ctx, pxX, pyY, 6, 5, isOcean ? '#581c87' : '#65a30d', isOcean ? '#c084fc' : '#bef264', isOcean ? '#3b0764' : '#365314', '#142614');
+            }
           }
         });
       }
@@ -3380,6 +3750,8 @@
 
       drawables.sort((a, c) => (a.y - c.y) || (a.order - c.order));
       for (let i = 0; i < drawables.length; i++) drawables[i].draw();
+
+      drawAmbientWildlife(ctx, t, isOcean, sw, 'farmland');
 
       if (sceneSim.farmPest.active && sceneSim.farmPest.plotIdx < activePlots) {
         const plot = L.cropPlots[sceneSim.farmPest.plotIdx % L.cropPlots.length];
@@ -3424,7 +3796,7 @@
       const pushE = (footY, fn) => drawables.push({ y: footY, order: seqRef.n++, draw: fn });
 
       if (hasWharf) {
-        pushE(L.wharfPos[1], () => drawBronzeWharfSprite(ctx, L.wharfPos[0], L.wharfPos[1], isOcean, isNight, sceneSim.wharfFlash, 0.98, hovWharf));
+        pushE(L.wharfPos[1], () => drawBronzeWharfSprite(ctx, L.wharfPos[0], L.wharfPos[1], t, isOcean, cozyGlow, sceneSim.wharfFlash, 0.98, hovWharf));
         const crateN = Math.min(L.crateSlots.length, Math.max(1, b.harbor_wharf));
         for (let i = 0; i < crateN; i++) {
           const [cx, cy] = L.crateSlots[i];
@@ -3432,13 +3804,13 @@
         }
       }
       if (hasSpy) {
-        pushE(L.spyPos[1], () => drawBronzeSpySprite(ctx, L.spyPos[0], L.spyPos[1], t, isOcean, isNight, sceneSim.spyFlash, 0.88, hovSpy));
+        pushE(L.spyPos[1], () => drawBronzeSpySprite(ctx, L.spyPos[0], L.spyPos[1], t, isOcean, cozyGlow, sceneSim.spyFlash, 0.88, hovSpy));
       }
 
       for (let i = 0; i < shipCount; i++) {
         const sh = sceneSim.ships[i];
         const isThisHov = hovShip && hoveredTarget.shipIdx === i;
-        pushE(sh.y + 8, () => drawMerchantShip(ctx, sh.x, sh.y, t, isOcean, isNight, sh.flipX, 1.0, isThisHov));
+        pushE(sh.y + 8, () => drawMerchantShip(ctx, sh.x, sh.y, t, isOcean, cozyGlow, sh.flipX, 1.0, isThisHov));
       }
 
       pushSubVillagersToQueue(drawables, seqRef, ctx, 'harbor', villagers, t, viewData, (v) => {
@@ -3449,6 +3821,7 @@
       drawables.sort((a, c) => (a.y - c.y) || (a.order - c.order));
       for (let i = 0; i < drawables.length; i++) drawables[i].draw();
 
+      drawAmbientWildlife(ctx, t, isOcean, sw, 'harbor');
       drawSubSceneRaiders(ctx, 'harbor', t, viewData, L.raidPos[0], L.raidPos[1]);
 
       drawHotspotCue(ctx, L.wharfPos[0], L.wharfPos[1] - 12, 24,
@@ -3456,7 +3829,7 @@
         hovWharf, viewData.badgesVisible !== false, isOcean);
       const leadShip = sceneSim.ships[0];
       if (viewData.badgesVisible !== false || hovShip) {
-        drawPixelPill(ctx, leadShip.x, leadShip.y - 22, isOcean ? '⛵ 催发洋流商舟' : '⛵ 催发青铜商船', {
+        drawPixelPill(ctx, leadShip.x, leadShip.y - 22, isOcean ? '🌊 催发洋流商舟' : '⛵ 催发青铜商船', {
           bg: hovShip ? '#fef3c7' : '#f0fdfa', border: hovShip ? '#b45309' : '#0f766e', fg: hovShip ? '#78350f' : '#134e4a'
         });
       }
@@ -3507,15 +3880,15 @@
       const pushE = (footY, fn) => drawables.push({ y: footY, order: seqRef.n++, draw: fn });
 
       if (hasMine) {
-        pushE(L.minePos[1], () => drawBronzeMineSprite(ctx, L.minePos[0], L.minePos[1], t, isOcean, isNight, 0.98, hovOre));
+        pushE(L.minePos[1], () => drawBronzeMineSprite(ctx, L.minePos[0], L.minePos[1], t, isOcean, cozyGlow, 0.98, hovOre));
       }
       if (hasBarracks) {
-        pushE(L.barracksPos[1], () => drawBronzeBarracksSprite(ctx, L.barracksPos[0], L.barracksPos[1], t, isOcean, isNight, (state && state.drillBoostTimer > 0), sceneSim.drillFlash, 0.98, hovDrill));
+        pushE(L.barracksPos[1], () => drawBronzeBarracksSprite(ctx, L.barracksPos[0], L.barracksPos[1], t, isOcean, cozyGlow, (state && state.drillBoostTimer > 0), sceneSim.drillFlash, 0.98, hovDrill));
       }
       if (hasWall) {
-        pushE(L.wallPos[1], () => drawBronzeWallSprite(ctx, L.wallPos[0], L.wallPos[1], t, isOcean, isNight, hasRaidHere, sceneSim.wallFlash, 0.96, hovWall));
+        pushE(L.wallPos[1], () => drawBronzeWallSprite(ctx, L.wallPos[0], L.wallPos[1], t, isOcean, cozyGlow, hasRaidHere, sceneSim.wallFlash, 0.96, hovWall));
         if ((b.city_wall || 0) >= 2 && L.wallPos2) {
-          pushE(L.wallPos2[1], () => drawBronzeWallSprite(ctx, L.wallPos2[0], L.wallPos2[1], t, isOcean, isNight, hasRaidHere, sceneSim.wallFlash, 0.90, false));
+          pushE(L.wallPos2[1], () => drawBronzeWallSprite(ctx, L.wallPos2[0], L.wallPos2[1], t, isOcean, cozyGlow, hasRaidHere, sceneSim.wallFlash, 0.90, false));
         }
       }
 
@@ -3545,93 +3918,172 @@
   }
 
   // =========================================================================
-  // 10. 昼夜光效、水下焦散、天气粒子与分区飘字
+  // 10. 连续四季光影插值、云影/水下焦散、暖冬炉辉与季节环境粒子
   // =========================================================================
   function renderAtmosphere(ctx, dt, t, viewData, zoneId) {
     const profile = (viewData && viewData.profile) || {};
     const isOcean = !!profile.isAquatic;
     const weather = (viewData && viewData.weather) || (DATA && DATA.WEATHERS.sunny) || { id: 'sunny' };
-    const dayPhase = (viewData && typeof viewData.dayPhase === 'number') ? viewData.dayPhase : 0.2;
-    const isColdOcean = isOcean && (weather.id === 'snow' || (viewData.season && viewData.season.id === 'winter'));
-    const isStormOcean = isOcean && (weather.id === 'rain' || weather.id === 'storm');
+    const sw = computeSeasonWeights(viewData);
+    lastSeasonWeights = sw;
+
+    const isStorm = (weather.id === 'rain' || weather.id === 'storm');
+    const isSnowWeather = weather.id === 'snow';
+    const isColdOcean = isOcean && (isSnowWeather || sw.winter > 0.45);
 
     if (isOcean) {
-      if (!viewData.isNight) {
-        drawBayerSunbeams(ctx, t, isStormOcean ? 0.14 : 0.24);
-        for (let k = 0; k < 22; k++) {
-          const cx = ((k * 43 + Math.sin(t * 0.9 + k * 1.7) * 14) % (WORLD_W - 12) + WORLD_W) % (WORLD_W - 12) + 6;
-          const cy = ((k * 29 + Math.cos(t * 0.7 + k * 2.3) * 8) % (WORLD_H - 18) + WORLD_H) % (WORLD_H - 18) + 10;
-          const shimmer = Math.sin(t * 2.4 + k * 1.9);
-          if (shimmer > 0.25) {
-            px(ctx, cx, cy, shimmer > 0.72 ? 'rgba(204, 251, 241, 0.55)' : 'rgba(153, 246, 228, 0.36)', shimmer > 0.72 ? 3 : 2, 1);
-          }
+      // 水下四季透亮光束与缓缓飘移的焦散光带（绝不漆黑！）
+      const beamInt = (isStorm ? 0.11 : 0.16) + sw.summer * 0.14 + sw.spring * 0.06;
+      drawBayerSunbeams(ctx, t, beamInt, 'rgba(204, 251, 241, 0.36)');
+
+      // 飘移斜向水下焦散光带
+      ctx.save();
+      ctx.fillStyle = `rgba(153, 246, 228, ${(0.032 + sw.summer * 0.025).toFixed(3)})`;
+      for (let b = 0; b < 3; b++) {
+        const bx = ((t * 9 + b * 155) % (WORLD_W + 140)) - 90;
+        ctx.beginPath();
+        ctx.moveTo(bx, 0);
+        ctx.lineTo(bx + 44, 0);
+        ctx.lineTo(bx - 16, WORLD_H);
+        ctx.lineTo(bx - 60, WORLD_H);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+
+      // 细碎海底焦散闪点
+      for (let k = 0; k < 20; k++) {
+        const cx = ((k * 43 + Math.sin(t * 0.9 + k * 1.7) * 14) % (WORLD_W - 12) + WORLD_W) % (WORLD_W - 12) + 6;
+        const cy = ((k * 29 + Math.cos(t * 0.7 + k * 2.3) * 8) % (WORLD_H - 18) + WORLD_H) % (WORLD_H - 18) + 10;
+        const shimmer = Math.sin(t * 2.4 + k * 1.9);
+        if (shimmer > 0.25) {
+          px(ctx, cx, cy, shimmer > 0.72 ? 'rgba(204, 251, 241, 0.54)' : 'rgba(153, 246, 228, 0.36)', shimmer > 0.72 ? 3 : 2, 1);
         }
       }
-      if (isColdOcean) {
-        ctx.fillStyle = 'rgba(14, 116, 144, 0.09)';
+
+      // 水下四季柔和滤色
+      if (sw.autumn > 0.04) {
+        ctx.fillStyle = `rgba(217, 119, 6, ${(0.055 * sw.autumn).toFixed(3)})`;
+        ctx.fillRect(0, 0, WORLD_W, WORLD_H);
+      }
+      if (sw.winter > 0.04 || isSnowWeather) {
+        const wAlpha = Math.max(sw.winter * 0.095, isSnowWeather ? 0.075 : 0);
+        ctx.fillStyle = `rgba(56, 189, 248, ${wAlpha.toFixed(3)})`;
+        ctx.fillRect(0, 0, WORLD_W, WORLD_H);
+      }
+    } else {
+      // 陆地缓缓飘移的低透明度流云斜影
+      ctx.save();
+      ctx.fillStyle = isStorm ? 'rgba(30, 41, 59, 0.072)' : 'rgba(30, 41, 59, 0.040)';
+      for (let c = 0; c < 3; c++) {
+        const cx = ((t * 7.5 + c * 165) % (WORLD_W + 170)) - 110;
+        const cy = 22 + c * 62;
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, 56, 18, -0.18, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+
+      // 盛夏暖金 4×4 Bayer 斜射阳光束
+      if (sw.summer > 0.08 && !isStorm) {
+        drawBayerSunbeams(ctx, t, sw.summer * 0.23, 'rgba(254, 243, 199, 0.34)');
+      }
+
+      // 陆地连续四季明朗天光滤色（春夏明媚、金秋琥珀、凛冬清澈银白日光，绝不发黑！）
+      if (sw.spring > 0.04) {
+        ctx.fillStyle = `rgba(254, 249, 231, ${(0.038 * sw.spring).toFixed(3)})`;
+        ctx.fillRect(0, 0, WORLD_W, WORLD_H);
+      }
+      if (sw.summer > 0.04) {
+        ctx.fillStyle = `rgba(254, 240, 138, ${(0.058 * sw.summer).toFixed(3)})`;
+        ctx.fillRect(0, 0, WORLD_W, WORLD_H);
+      }
+      if (sw.autumn > 0.04) {
+        ctx.fillStyle = `rgba(217, 119, 6, ${(0.098 * sw.autumn).toFixed(3)})`;
+        ctx.fillRect(0, 0, WORLD_W, WORLD_H);
+      }
+      if (sw.winter > 0.04 || isSnowWeather) {
+        const wAlpha = Math.max(sw.winter * 0.13, isSnowWeather ? 0.09 : 0);
+        ctx.fillStyle = `rgba(186, 214, 240, ${wAlpha.toFixed(3)})`;
         ctx.fillRect(0, 0, WORLD_W, WORLD_H);
       }
     }
 
-    if (viewData.isNight) {
-      ctx.fillStyle = isOcean ? 'rgba(6, 30, 50, 0.34)' : 'rgba(16, 26, 52, 0.32)';
-      ctx.fillRect(0, 0, WORLD_W, WORLD_H);
+    // 寒冬围炉 & 金秋暖意 4×4 Bayer 焦点暖光（庭院炉窗、铸坊炉火、奇观辉光与热泉光晕）
+    if (sw.cozyGlow > 0.15) {
+      const g = sw.cozyGlow;
       const b = (lastState && lastState.buildings) || {};
       const ws = Math.max((lastState && lastState.wonderStage) || 0, (viewData && viewData.wonderStage) || 0);
       const warmCol = isOcean ? 'rgba(94, 234, 212, 0.44)' : 'rgba(251, 191, 36, 0.46)';
       const goldCol = isOcean ? 'rgba(254, 249, 195, 0.42)' : 'rgba(254, 240, 138, 0.48)';
+      const s = 0.22 + g * 0.30;
       if (zoneId === 'overview') {
-        drawBayerPixelLight(ctx, 208, 116, 48, warmCol, 0.42);
-        if (ws >= 3) drawBayerPixelLight(ctx, 208, 74, 28, goldCol, 0.46);
+        drawBayerPixelLight(ctx, 208, 116, Math.round(36 + g * 12), warmCol, s);
+        if (ws >= 3) drawBayerPixelLight(ctx, 208, 74, Math.round(22 + g * 8), goldCol, s + 0.05);
         if ((b.bronze_foundry || 0) > 0 || (b.high_furnace || 0) > 0) {
-          drawBayerPixelLight(ctx, 98, 58, 28, isOcean ? 'rgba(45,212,191,0.44)' : 'rgba(249,115,22,0.46)', 0.44);
+          drawBayerPixelLight(ctx, 98, 58, Math.round(22 + g * 8), isOcean ? 'rgba(45,212,191,0.46)' : 'rgba(249,115,22,0.48)', s + 0.04);
         }
       } else if (zoneId === 'acropolis') {
         const L = getSubLayout('acropolis', isOcean);
-        drawBayerPixelLight(ctx, L.centerPos[0], L.centerPos[1] - 4, 52, warmCol, 0.42);
-        if (ws >= 1) drawBayerPixelLight(ctx, L.wonderPos[0], L.wonderPos[1] - 28, ws >= 4 ? 46 : 30, goldCol, ws >= 4 ? 0.56 : 0.42);
-        if ((b.treasury_bank || 0) > 0) drawBayerPixelLight(ctx, L.bankPos[0], L.bankPos[1] - 14, 26, warmCol, 0.44);
-        if ((b.market_plaza || 0) > 0) drawBayerPixelLight(ctx, L.marketPos[0], L.marketPos[1] - 14, 26, warmCol, 0.44);
-        if ((b.sun_temple || 0) > 0) drawBayerPixelLight(ctx, L.templePos[0], L.templePos[1] - 22, 28, goldCol, 0.44);
-        if ((b.scribe_library || 0) > 0) drawBayerPixelLight(ctx, L.libraryPos[0], L.libraryPos[1] - 14, 22, warmCol, 0.40);
-        if ((b.amphitheatre || 0) > 0) drawBayerPixelLight(ctx, L.theatrePos[0], L.theatrePos[1] - 16, 26, warmCol, 0.42);
+        drawBayerPixelLight(ctx, L.centerPos[0], L.centerPos[1] - 4, Math.round(38 + g * 14), warmCol, s);
+        if (ws >= 1) drawBayerPixelLight(ctx, L.wonderPos[0], L.wonderPos[1] - 28, Math.round((ws >= 4 ? 38 : 26) + g * 10), goldCol, s + (ws >= 4 ? 0.10 : 0));
+        if ((b.treasury_bank || 0) > 0) drawBayerPixelLight(ctx, L.bankPos[0], L.bankPos[1] - 14, 24, warmCol, s);
+        if ((b.market_plaza || 0) > 0) drawBayerPixelLight(ctx, L.marketPos[0], L.marketPos[1] - 14, 24, warmCol, s);
+        if ((b.sun_temple || 0) > 0) drawBayerPixelLight(ctx, L.templePos[0], L.templePos[1] - 22, 26, goldCol, s);
       } else if (zoneId === 'foundry') {
         const L = getSubLayout('foundry', isOcean);
         const fCol = isOcean ? 'rgba(45, 212, 191, 0.48)' : 'rgba(249, 115, 22, 0.50)';
-        if ((b.bronze_foundry || 0) > 0) drawBayerPixelLight(ctx, L.foundryPos[0], L.foundryPos[1] - 14, 34, fCol, 0.50);
-        if ((b.high_furnace || 0) > 0) drawBayerPixelLight(ctx, L.furnacePos[0], L.furnacePos[1] - 16, 38, goldCol, 0.52);
-        if ((b.brick_kiln || 0) > 0) drawBayerPixelLight(ctx, L.kilnPos[0], L.kilnPos[1] - 14, 30, fCol, 0.46);
+        if ((b.bronze_foundry || 0) > 0) drawBayerPixelLight(ctx, L.foundryPos[0], L.foundryPos[1] - 14, 34, fCol, s + 0.06);
+        if ((b.high_furnace || 0) > 0) drawBayerPixelLight(ctx, L.furnacePos[0], L.furnacePos[1] - 16, 38, goldCol, s + 0.08);
+        if ((b.brick_kiln || 0) > 0) drawBayerPixelLight(ctx, L.kilnPos[0], L.kilnPos[1] - 14, 28, fCol, s + 0.04);
       } else if (zoneId === 'harbor') {
         const L = getSubLayout('harbor', isOcean);
-        if ((b.harbor_wharf || 0) > 0) drawBayerPixelLight(ctx, L.wharfPos[0], L.wharfPos[1] - 14, 30, warmCol, 0.44);
-        if ((b.spy_guild || 0) > 0) drawBayerPixelLight(ctx, L.spyPos[0], L.spyPos[1] - 14, 22, 'rgba(45, 212, 191, 0.48)', 0.46);
+        if ((b.harbor_wharf || 0) > 0) drawBayerPixelLight(ctx, L.wharfPos[0], L.wharfPos[1] - 14, 28, warmCol, s);
+        if ((b.spy_guild || 0) > 0) drawBayerPixelLight(ctx, L.spyPos[0], L.spyPos[1] - 14, 22, 'rgba(45, 212, 191, 0.48)', s + 0.04);
       } else if (zoneId === 'frontier') {
         const L = getSubLayout('frontier', isOcean);
-        if ((b.bronze_barracks || 0) > 0) drawBayerPixelLight(ctx, L.barracksPos[0], L.barracksPos[1] - 16, 28, warmCol, 0.44);
-        if ((b.copper_tin_mine || 0) > 0) drawBayerPixelLight(ctx, L.minePos[0], L.minePos[1] - 14, 28, warmCol, 0.44);
-        if ((b.city_wall || 0) > 0) drawBayerPixelLight(ctx, L.wallPos[0], L.wallPos[1] - 24, 26, goldCol, 0.44);
+        if ((b.bronze_barracks || 0) > 0) drawBayerPixelLight(ctx, L.barracksPos[0], L.barracksPos[1] - 16, 26, warmCol, s);
+        if ((b.copper_tin_mine || 0) > 0) drawBayerPixelLight(ctx, L.minePos[0], L.minePos[1] - 14, 26, warmCol, s);
+        if ((b.city_wall || 0) > 0) drawBayerPixelLight(ctx, L.wallPos[0], L.wallPos[1] - 24, 24, goldCol, s);
       }
-    } else if (dayPhase > 0.54 && dayPhase < 0.62) {
-      ctx.fillStyle = isOcean ? 'rgba(8, 51, 68, 0.14)' : 'rgba(234, 88, 12, 0.08)';
-      ctx.fillRect(0, 0, WORLD_W, WORLD_H);
     }
+
+    // 主导季节（决定无风暴时的精致季节飘浮粒子）
+    const domSeason = (sw.winter >= sw.autumn && sw.winter >= sw.summer && sw.winter >= sw.spring) ? 'winter'
+      : ((sw.autumn >= sw.summer && sw.autumn >= sw.spring) ? 'autumn'
+        : (sw.summer >= sw.spring ? 'summer' : 'spring'));
 
     for (let idx = 0; idx < weatherParticles.length; idx++) {
       const p = weatherParticles[idx];
       if (isOcean) {
-        if (isStormOcean && idx % 2 === 0) {
+        if (isStorm && idx % 2 === 0) {
           p.x -= (weather.id === 'storm' ? 92 : 64) * dt;
           p.y += Math.sin(t * 3 + p.phase) * 5 * dt;
           if (p.x < -8) { p.x = WORLD_W + 6; p.y = Math.random() * WORLD_H; }
           px(ctx, p.x, p.y, 'rgba(165, 243, 252, 0.58)', weather.id === 'storm' ? 6 : 4, 1);
         } else if (isColdOcean && idx % 2 === 0) {
-          p.x -= 16 * dt;
-          p.y += Math.sin(t * 1.4 + p.phase) * 4 * dt;
+          // 冬季寒流海洋雪
+          p.x -= 14 * dt;
+          p.y += (8 + Math.sin(t * 1.4 + p.phase) * 4) * dt;
           if (p.x < -4) { p.x = WORLD_W + 4; p.y = Math.random() * WORLD_H; }
-          px(ctx, p.x, p.y, (idx % 4 === 0) ? 'rgba(165, 243, 252, 0.72)' : 'rgba(204, 251, 241, 0.65)', p.size, 1);
+          if (p.y > WORLD_H) { p.y = -2; p.x = Math.random() * WORLD_W; }
+          px(ctx, p.x, p.y, (idx % 4 === 0) ? 'rgba(186, 230, 253, 0.78)' : 'rgba(224, 242, 254, 0.68)', p.size, p.size);
+        } else if (domSeason === 'spring' && idx % 3 === 0) {
+          // 春季暖潮微光浮游微粒
+          p.x += Math.sin(t * 1.5 + p.phase) * 7 * dt;
+          p.y -= (5 + p.size * 3) * dt;
+          if (p.y < 0) { p.y = WORLD_H; p.x = Math.random() * WORLD_W; }
+          px(ctx, p.x, p.y, idx % 2 === 0 ? 'rgba(110, 231, 183, 0.72)' : 'rgba(94, 234, 212, 0.68)', p.size, 1);
+        } else if (domSeason === 'autumn' && idx % 3 === 0) {
+          // 秋季琥珀巨藻孢子
+          p.x += (6 + Math.sin(t * 1.8 + p.phase) * 6) * dt;
+          p.y += (5 + p.size * 2) * dt;
+          if (p.y > WORLD_H) { p.y = -2; p.x = Math.random() * WORLD_W; }
+          if (p.x > WORLD_W) p.x = 0;
+          px(ctx, p.x, p.y, idx % 2 === 0 ? 'rgba(253, 230, 138, 0.76)' : 'rgba(94, 234, 212, 0.64)', p.size, 1);
         } else {
-          p.y -= ((isStormOcean ? 14 : 8) + p.size * 5) * dt;
-          p.x += (isStormOcean ? -18 : Math.sin(t * 2 + p.phase) * 4) * dt;
+          p.y -= ((isStorm ? 14 : 8) + p.size * 5) * dt;
+          p.x += (isStorm ? -18 : Math.sin(t * 2 + p.phase) * 4) * dt;
           if (p.y < 0) { p.y = WORLD_H; p.x = Math.random() * WORLD_W; }
           if (p.x < 0) p.x = WORLD_W;
           if (p.size >= 2) {
@@ -3641,21 +4093,41 @@
             px(ctx, p.x, p.y, 'rgba(204, 251, 241, 0.58)', 1, 1);
           }
         }
-      } else if (weather.id === 'rain' || weather.id === 'storm') {
+      } else if (isStorm) {
         p.y += (weather.id === 'storm' ? 132 : 92) * dt;
         p.x -= 24 * dt;
         if (p.y > WORLD_H) { p.y = -5; p.x = Math.random() * (WORLD_W + 45); }
         px(ctx, p.x, p.y, 'rgba(186, 230, 253, 0.72)', 1, 5);
-      } else if (weather.id === 'snow' || (viewData.season && viewData.season.id === 'winter')) {
-        p.y += 20 * dt;
+      } else if (isSnowWeather || domSeason === 'winter') {
+        // 寒冬清澈日光下的柔和飘雪
+        p.y += (16 + p.size * 4) * dt;
         p.x += Math.sin(t * 1.4 + p.phase) * 9 * dt;
         if (p.y > WORLD_H) { p.y = -2; p.x = Math.random() * WORLD_W; }
-        px(ctx, p.x, p.y, 'rgba(248, 250, 252, 0.88)', p.size, p.size);
-      } else if (!viewData.isNight && weather.id === 'sunny') {
+        px(ctx, p.x, p.y, idx % 3 === 0 ? 'rgba(224, 242, 254, 0.85)' : 'rgba(248, 250, 252, 0.90)', p.size, p.size);
+      } else if (domSeason === 'autumn') {
+        // 金秋飘落枫金秋叶
+        if (idx % 2 !== 0) continue;
+        p.y += (14 + p.size * 5) * dt;
+        p.x += (10 + Math.sin(t * 2.2 + p.phase) * 11) * dt;
+        if (p.y > WORLD_H) { p.y = -3; p.x = Math.random() * WORLD_W; }
+        if (p.x > WORLD_W + 4) p.x = -2;
+        const leafCol = idx % 6 === 0 ? 'rgba(234, 88, 12, 0.84)' : (idx % 4 === 0 ? 'rgba(245, 158, 11, 0.86)' : 'rgba(251, 191, 36, 0.82)');
+        px(ctx, p.x, p.y, leafCol, p.size >= 2 ? 2 : 2, 1);
+      } else if (domSeason === 'spring') {
+        // 暖春随风轻舞的花瓣微光
+        if (idx % 2 !== 0) continue;
+        p.y += (10 + p.size * 3) * dt;
+        p.x += (8 + Math.sin(t * 2.0 + p.phase) * 9) * dt;
+        if (p.y > WORLD_H) { p.y = -3; p.x = Math.random() * WORLD_W; }
+        if (p.x > WORLD_W + 4) p.x = -2;
+        const petalCol = idx % 4 === 0 ? 'rgba(249, 168, 212, 0.82)' : 'rgba(254, 243, 199, 0.84)';
+        px(ctx, p.x, p.y, petalCol, 2, 1);
+      } else {
+        // 盛夏日光浮尘微光
         p.y -= 4.5 * dt;
         p.x += Math.sin(t + p.phase) * 3 * dt;
         if (p.y < 0) { p.y = WORLD_H; p.x = Math.random() * WORLD_W; }
-        px(ctx, p.x, p.y, 'rgba(254, 249, 195, 0.48)', 1, 1);
+        px(ctx, p.x, p.y, 'rgba(254, 249, 195, 0.52)', 1, 1);
       }
     }
   }
@@ -3737,7 +4209,9 @@
     }
 
     const spriteSet = isActiveRender ? new Set() : null;
+    const entitySet = isActiveRender ? new Set() : null;
     activeSpriteTracker = spriteSet;
+    activeEntitySpriteTracker = entitySet;
     try {
       if (effectiveZone === 'overview') {
         renderOverview(targetCtx, dt, t, state, viewData);
@@ -3746,8 +4220,12 @@
       }
     } finally {
       activeSpriteTracker = null;
+      activeEntitySpriteTracker = null;
       if (isActiveRender && spriteSet) {
         lastRenderedBuildingSprites = Array.from(spriteSet).sort();
+      }
+      if (isActiveRender && entitySet) {
+        lastRenderedEntitySprites = Array.from(entitySet).sort();
       }
     }
 
@@ -3953,7 +4431,7 @@
         return {
           kind: 'action', id: 'pull_bricks',
           label: isOcean ? '出室整玄武砖' : '出窑整备硬砖',
-          desc: isOcean ? '原料充足时立刻压制 1 块烧结玄武砖，否则补采一批玄武礁石！' : '原料充足时立刻烧制 1 块硬砖，否则补采一批优质石料！',
+          desc: isOcean ? '原料充足时立刻压制 1 块凝结玄武砖，否则补采一批玄武礁石！' : '原料充足时立刻烧制 1 块硬砖，否则补采一批优质石料！',
           x: L.kilnPos[0], y: L.kilnPos[1] - 14
         };
       }
@@ -4022,7 +4500,7 @@
         return {
           kind: 'action', id: 'unload_cargo',
           label: isOcean ? '洋流商栈卸货' : '商栈码头卸货',
-          desc: isOcean ? '指挥装卸洋流商船货箱，立刻入库巨藻韧木与珠贝收益！' : '指挥装卸码头商船货箱，立刻入库木材与金币收益！',
+          desc: isOcean ? '指挥装卸洋流商舟货箱，立刻入库巨藻韧木与珠贝收益！' : '指挥装卸码头商船货箱，立刻入库木材与金币收益！',
           x: L.wharfPos[0], y: L.wharfPos[1] - 12
         };
       }
@@ -4357,7 +4835,10 @@
       bgComposited: lastBgComposited,
       earlyKey: lastEarlyKey,
       wildKey: lastEarlyKey,
+      seasonWeights: { ...lastSeasonWeights },
       renderedBuildingSprites: lastRenderedBuildingSprites.slice(),
+      renderedEntitySprites: lastRenderedEntitySprites.slice(),
+      renderedSprites: Array.from(new Set([...lastRenderedBuildingSprites, ...lastRenderedEntitySprites])).sort(),
       cam: { ...cam },
       overviewVillagerCount: overviewVillagers.length,
       overviewVillagerRoutes: overviewVillagers.map(v => v.routeZone),
@@ -4366,7 +4847,8 @@
       farmRipeCount: sceneSim.farmPlots.slice(0, activePlots).filter(p => p.growth >= 0.85).length,
       dynamics: {
         farmPest: sceneSim.farmPest.active,
-        shipPos: [Math.round(sceneSim.ships[0].x), Math.round(sceneSim.ships[0].y)]
+        shipPos: [Math.round(sceneSim.ships[0].x), Math.round(sceneSim.ships[0].y)],
+        caravanPos: [Math.round(sceneSim.caravans[0].x), Math.round(sceneSim.caravans[0].y)]
       },
       progression,
       getProgressionState: () => getProgressionState(lastState),
