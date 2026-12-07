@@ -97,6 +97,9 @@
       festivalTimer: 0,
       festivalCooldown: 0,
       fireStokeTimer: 0,
+      canalBoostTimer: 0,
+      granaryAirTimer: 0,
+      douseBonusTimer: 0,
       raid: { phase: 'none', id: '', name: '', zone: 'river', power: 0, manualHits: 0, remaining: 0, maxTime: 0, sprite: '', nextIn: 140 },
       scout: { active: false, missionId: '', name: '', remaining: 0, duration: 0 },
       era1Completed: false,
@@ -337,6 +340,10 @@
       total += 6;
       parts.push('火塘旺盛 +6%');
     }
+    if (state.douseBonusTimer > 0) {
+      total += 4;
+      parts.push('扑灭林火 +4%');
+    }
     if ((b.totem || 0) > 0) {
       const tb = b.totem * 10;
       total += tb;
@@ -560,7 +567,7 @@
     }
 
     // 2. 食物区（农田 / 腐木菌床堆肥 / 烟熏狩猎架）
-    const irrBonus = 1 + (b.irrigation || 0) * 0.35;
+    const irrBonus = (1 + (b.irrigation || 0) * 0.35) * (state.canalBoostTimer > 0 ? 1.25 : 1.0);
     if (prof.useCompost) {
       // 真菌：无需农民，每座腐木菌床自动分解少量木屑/落叶产粮
       const beds = b.farm || 0;
@@ -649,6 +656,9 @@
     }
     if (prof.useSmokehouse && (b.farm || 0) > 0) {
       spoilRate *= Math.pow(0.82, Math.min(5, b.farm));
+    }
+    if (state.granaryAirTimer > 0) {
+      spoilRate *= 0.50;
     }
     const foodSpoil = state.resources.food > 28 ? (state.resources.food - 20) * spoilRate : 0;
     drain.food += foodConsume + foodSpoil;
@@ -1141,19 +1151,108 @@
   // =========================================================================
   // 7. 场景子区交互回调（与 js/stone_scene.js 解耦衔接）
   // =========================================================================
-  function handleZoneAction(zoneId, actionId) {
+  function handleZoneAction(zoneId, actionId, payload) {
     const mods = getMods();
+    const prof = getProfile();
+    const p = payload || {};
+    const hx = typeof p.x === 'number' ? p.x : undefined;
+    const hy = typeof p.y === 'number' ? p.y - 12 : undefined;
+
     if (actionId === 'repel_raid') {
       repelRaidClick();
       return;
     }
-    if (actionId === 'stoke_fire') {
+
+    if (actionId === 'inspire_villager') {
+      const job = p.job || 'idle';
+      let txt = '';
+      let col = '#fef08a';
+      if (job === 'farmer') {
+        const amt = Math.max(2, Math.round(getManualGain('food') * 1.15));
+        addResource('food', amt);
+        txt = `鼓舞干劲! +${amt} ${getResName('food')}`;
+        col = '#bbf7d0';
+      } else if (job === 'lumberjack') {
+        const amt = Math.max(2, Math.round(getManualGain('lumber') * 1.15));
+        addResource('lumber', amt);
+        txt = `鼓舞干劲! +${amt} ${getResName('lumber')}`;
+        col = '#fde68a';
+      } else if (job === 'quarry') {
+        if (isBaseResUnlocked('copper') && Math.random() < 0.45) {
+          const cu = Math.max(1, Math.round(1.6 * mods.copperMult * mods.gatherClickMult));
+          addResource('copper', cu);
+          txt = `鼓舞干劲! +${cu} ${getResName('copper')}`;
+          col = '#67e8f9';
+        } else if (isBaseResUnlocked('stone')) {
+          const amt = Math.max(2, Math.round(getManualGain('stone') * 1.15));
+          addResource('stone', amt);
+          txt = `鼓舞干劲! +${amt} ${getResName('stone')}`;
+          col = '#e7e5e4';
+        } else {
+          const amt = getManualGain('lumber');
+          addResource('lumber', amt);
+          txt = `鼓舞干劲! +${amt} ${getResName('lumber')}`;
+        }
+      } else if (job === 'hunter' || job === 'guard') {
+        if (job === 'guard' && state.raid.phase !== 'none') {
+          repelRaidClick();
+          return;
+        }
+        const hg = getManualGain('hunt');
+        addResource('food', hg.food);
+        txt = `鼓舞干劲! +${hg.food} ${getResName('food')}`;
+        if (hg.furs > 0) {
+          addResource('furs', hg.furs);
+          txt += ` +${hg.furs}${getResName('furs')}`;
+        }
+        col = '#fed7aa';
+      } else if (job === 'scholar') {
+        if (isBaseResUnlocked('knowledge')) {
+          const kn = Math.max(1, Math.round(2.4 * mods.knowledgeMult * mods.gatherClickMult));
+          addResource('knowledge', kn);
+          txt = `灵感迸发! +${kn} ${getResName('knowledge')}`;
+          col = '#99f6e4';
+        } else {
+          const amt = getManualGain('food');
+          addResource('food', amt);
+          txt = `鼓舞干劲! +${amt} ${getResName('food')}`;
+        }
+      } else if (job === 'crafter') {
+        const focus = (state.crafterFocus !== 'auto' && isCraftUnlocked(state.crafterFocus))
+          ? state.crafterFocus
+          : (isCraftUnlocked('tools') ? 'tools' : (isCraftUnlocked('rope') ? 'rope' : (isCraftUnlocked('brick') ? 'brick' : '')));
+        if (focus) {
+          addResource(focus, 1);
+          txt = `巧手加速! +1 ${getResName(focus)}`;
+          col = '#fef08a';
+        } else {
+          const lum = getManualGain('lumber');
+          addResource('lumber', lum);
+          txt = `鼓舞干劲! +${lum} ${getResName('lumber')}`;
+        }
+      } else {
+        const fAmt = Math.max(1, Math.round(getManualGain('food') * 0.85));
+        const lAmt = Math.max(1, Math.round(getManualGain('lumber') * 0.85));
+        addResource('food', fAmt);
+        addResource('lumber', lAmt);
+        txt = `干劲倍增! +${fAmt}食 +${lAmt}木`;
+      }
+      AudioFX.tap(660, 0.055, 'triangle', 0.036);
+      SCENE.spawnInteractiveHint(zoneId, txt, col, hx, hy);
+    } else if (actionId === 'stoke_fire') {
       state.fireStokeTimer = 25;
       const bonus = Math.max(1, Math.round(2 * mods.gatherClickMult));
       addResource('food', bonus);
-      AudioFX.tap(520, 0.055, 'triangle', 0.036);
-      SCENE.spawnInteractiveHint('hearth', `火塘旺盛 士气+6% · +${bonus}${getResName('food')}`, '#fde047');
+      AudioFX.tap(520, 0.06, 'triangle', 0.038);
+      SCENE.spawnInteractiveHint('hearth', `${prof.isAquatic ? '热泉涌暖' : '火塘旺盛'} 士气+6% · +${bonus}${getResName('food')}`, '#fde047', hx, hy);
     } else if (actionId === 'craft_bench') {
+      const targetCraft = (state.crafterFocus !== 'auto' && isCraftUnlocked(state.crafterFocus))
+        ? state.crafterFocus
+        : (isCraftUnlocked('tools') ? 'tools' : (isCraftUnlocked('rope') ? 'rope' : (isCraftUnlocked('brick') ? 'brick' : '')));
+      if (targetCraft && DATA.CRAFT_RES_BY_ID[targetCraft] && canAfford(DATA.CRAFT_RES_BY_ID[targetCraft].recipe)) {
+        craftManual(targetCraft, 1);
+        return;
+      }
       const lum = Math.max(1, Math.round(2 * mods.lumberMult * mods.gatherClickMult));
       addResource('lumber', lum);
       let txt = `+${lum} ${getResName('lumber')}`;
@@ -1162,43 +1261,136 @@
         addResource('stone', st);
         txt += ` +${st} ${getResName('stone')}`;
       }
-      AudioFX.tap(430, 0.05, 'triangle', 0.034);
-      SCENE.spawnInteractiveHint('hearth', txt, '#fed7aa');
+      AudioFX.tap(430, 0.055, 'triangle', 0.035);
+      SCENE.spawnInteractiveHint('hearth', txt, '#fed7aa', hx, hy);
     } else if (actionId === 'elder_stone') {
       if (isBaseResUnlocked('knowledge')) {
         const kn = Math.max(1, Math.round(2.5 * mods.knowledgeMult * mods.gatherClickMult));
         addResource('knowledge', kn);
         AudioFX.tap(640, 0.055, 'triangle', 0.034);
-        SCENE.spawnInteractiveHint('hearth', `+${kn} ${getResName('knowledge')}`, '#99f6e4');
+        SCENE.spawnInteractiveHint('hearth', `+${kn} ${getResName('knowledge')}`, '#99f6e4', hx, hy);
       } else {
         doManualGather('food', 'hearth');
       }
-    } else if (actionId === 'harvest_crop' || actionId === 'tend_canal') {
-      const amt = Math.max(2, Math.round(getManualGain('food') * 1.25));
+    } else if (actionId === 'harvest_crop') {
+      const ripeMult = p.ripe ? 1.85 : 0.95;
+      const amt = Math.max(2, Math.round(getManualGain('food') * ripeMult));
       addResource('food', amt);
-      AudioFX.tap(530, 0.05, 'triangle', 0.034);
-      SCENE.spawnInteractiveHint('farm', `+${amt} ${getResName('food')}`, '#bbf7d0');
+      AudioFX.tap(p.ripe ? 610 : 510, 0.055, 'triangle', 0.036);
+      SCENE.spawnInteractiveHint('farm', `${p.ripe ? '丰收抢割! ' : ''}+${amt} ${getResName('food')}`, p.ripe ? '#fde047' : '#bbf7d0', hx, hy);
+    } else if (actionId === 'tend_canal') {
+      state.canalBoostTimer = 20;
+      const amt = Math.max(2, Math.round(getManualGain('food') * 1.1));
+      addResource('food', amt);
+      AudioFX.tap(560, 0.06, 'sine', 0.036);
+      SCENE.spawnInteractiveHint('farm', `引水润田 +25% (20s) · +${amt}${getResName('food')}`, '#bae6fd', hx, hy);
+    } else if (actionId === 'clear_pest') {
+      const amt = Math.max(3, Math.round(getManualGain('food') * 1.55));
+      addResource('food', amt);
+      AudioFX.tap(620, 0.06, 'triangle', 0.038);
+      SCENE.spawnInteractiveHint('farm', `除害保收! +${amt} ${getResName('food')}`, '#86efac', hx, hy);
+    } else if (actionId === 'check_granary') {
+      state.granaryAirTimer = 30;
+      const saved = Math.max(2, Math.round(getManualGain('food') * 1.15));
+      addResource('food', saved);
+      AudioFX.tap(500, 0.055, 'triangle', 0.035);
+      SCENE.spawnInteractiveHint('farm', `通风护粮 腐败减半(30s) · +${saved}${getResName('food')}`, '#fef08a', hx, hy);
     } else if (actionId === 'chop_timber') {
-      doManualGather('lumber', 'forest');
+      const amt = getManualGain('lumber');
+      addResource('lumber', amt);
+      AudioFX.tap(390, 0.05, 'triangle', 0.036);
+      SCENE.spawnInteractiveHint('forest', `+${amt} ${getResName('lumber')}`, '#fde68a', hx, hy);
     } else if (actionId === 'forage_berry') {
-      doManualGather('food', 'forest');
+      const fAmt = Math.max(2, Math.round(getManualGain('food') * 1.35));
+      const lAmt = Math.max(1, Math.round(getManualGain('lumber') * 0.75));
+      addResource('food', fAmt);
+      addResource('lumber', lAmt);
+      let txt = `林间丰获! +${fAmt}${getResName('food')} +${lAmt}${getResName('lumber')}`;
+      if (isBaseResUnlocked('furs')) {
+        const fu = Math.max(1, Math.round(1.2 * mods.fursMult));
+        addResource('furs', fu);
+        txt += ` +${fu}${getResName('furs')}`;
+      }
+      AudioFX.tap(550, 0.055, 'triangle', 0.035);
+      SCENE.spawnInteractiveHint('forest', txt, '#bbf7d0', hx, hy);
+    } else if (actionId === 'douse_fire') {
+      state.douseBonusTimer = 25;
+      const lum = Math.max(3, Math.round(getManualGain('lumber') * 1.4));
+      addResource('lumber', lum);
+      AudioFX.tap(480, 0.065, 'sine', 0.038);
+      SCENE.spawnInteractiveHint('forest', `扑灭火星 士气+4% · +${lum}${getResName('lumber')}`, '#7dd3fc', hx, hy);
     } else if (actionId === 'chip_stone') {
-      if (isBaseResUnlocked('stone')) doManualGather('stone', 'quarry');
-      else doManualGather('lumber', 'quarry');
-    } else if (actionId === 'mine_copper') {
-      if (isBaseResUnlocked('copper')) {
-        const cu = Math.max(1, Math.round(2.2 * mods.copperMult * mods.gatherClickMult));
-        addResource('copper', cu);
-        AudioFX.tap(480, 0.055, 'triangle', 0.036);
-        SCENE.spawnInteractiveHint('quarry', `+${cu} ${getResName('copper')}`, '#67e8f9');
-      } else if (isBaseResUnlocked('stone')) {
-        doManualGather('stone', 'quarry');
+      if (isBaseResUnlocked('stone')) {
+        const amt = getManualGain('stone');
+        addResource('stone', amt);
+        AudioFX.tap(320, 0.05, 'triangle', 0.036);
+        SCENE.spawnInteractiveHint('quarry', `+${amt} ${getResName('stone')}`, '#e7e5e4', hx, hy);
       } else {
         doManualGather('lumber', 'quarry');
       }
+    } else if (actionId === 'mine_copper') {
+      if (isBaseResUnlocked('copper')) {
+        const cu = Math.max(1, Math.round(2.4 * mods.copperMult * mods.gatherClickMult));
+        addResource('copper', cu);
+        AudioFX.tap(490, 0.055, 'triangle', 0.038);
+        SCENE.spawnInteractiveHint('quarry', `+${cu} ${getResName('copper')}`, '#67e8f9', hx, hy);
+      } else if (isBaseResUnlocked('stone')) {
+        const amt = getManualGain('stone');
+        addResource('stone', amt);
+        AudioFX.tap(340, 0.05, 'triangle', 0.036);
+        SCENE.spawnInteractiveHint('quarry', `+${amt} ${getResName('stone')}`, '#e7e5e4', hx, hy);
+      } else {
+        doManualGather('lumber', 'quarry');
+      }
+    } else if (actionId === 'clear_rockfall') {
+      const target = isBaseResUnlocked('stone') ? 'stone' : 'lumber';
+      const amt = Math.max(4, Math.round(getManualGain(target) * 1.9));
+      addResource(target, amt);
+      AudioFX.tap(290, 0.065, 'triangle', 0.04);
+      SCENE.spawnInteractiveHint('quarry', `排险采石! +${amt} ${getResName(target)}`, '#fef08a', hx, hy);
     } else if (actionId === 'hunt_fish') {
-      if (state.techs.club) doManualGather('hunt', 'river');
-      else doManualGather('food', 'river');
+      if (state.techs.club) {
+        const hg = getManualGain('hunt');
+        addResource('food', hg.food);
+        let txt = `+${hg.food} ${getResName('food')}`;
+        if (hg.furs > 0) {
+          addResource('furs', hg.furs);
+          txt += ` +${hg.furs} ${getResName('furs')}`;
+        }
+        AudioFX.tap(560, 0.055, 'triangle', 0.036);
+        SCENE.spawnInteractiveHint('river', txt, '#bae6fd', hx, hy);
+      } else {
+        doManualGather('food', 'river');
+      }
+    } else if (actionId === 'stalk_prey') {
+      const hg = getManualGain('hunt');
+      const fAmt = Math.max(4, Math.round(hg.food * 1.65));
+      addResource('food', fAmt);
+      let txt = `伏猎得手! +${fAmt}${getResName('food')}`;
+      if (isBaseResUnlocked('furs')) {
+        const fu = Math.max(2, Math.round((hg.furs || 2) * 1.65));
+        addResource('furs', fu);
+        txt += ` +${fu}${getResName('furs')}`;
+      }
+      AudioFX.chord();
+      SCENE.spawnInteractiveHint('river', txt, '#fed7aa', hx, hy);
+    } else if (actionId === 'scout_post') {
+      if (state.scout.active) {
+        state.scout.remaining = Math.max(0.5, state.scout.remaining - 3);
+        AudioFX.tap(620, 0.055, 'triangle', 0.036);
+        SCENE.spawnInteractiveHint('river', '快马催程! 探路耗时 -3秒', '#5eead4', hx, hy);
+      } else if (state.techs.watchtower_tech && (state.jobs.guard || 0) >= 1) {
+        if (startScoutMission('forage')) {
+          SCENE.spawnInteractiveHint('river', '派出近郊寻食探路队!', '#99f6e4', hx, hy);
+        }
+      } else {
+        const fAmt = Math.max(2, Math.round(getManualGain('food') * 0.9));
+        const lAmt = Math.max(1, Math.round(getManualGain('lumber') * 0.8));
+        addResource('food', fAmt);
+        addResource('lumber', lAmt);
+        AudioFX.tap(510, 0.05, 'triangle', 0.034);
+        SCENE.spawnInteractiveHint('river', `沿途搜寻 +${fAmt}食 +${lAmt}木`, '#fef3c7', hx, hy);
+      }
     } else if (actionId === 'patrol_watch') {
       if (state.raid.phase !== 'none') {
         repelRaidClick();
@@ -1336,6 +1528,9 @@
     if (state.festivalTimer > 0) state.festivalTimer = Math.max(0, state.festivalTimer - simDt);
     if (state.festivalCooldown > 0) state.festivalCooldown = Math.max(0, state.festivalCooldown - simDt);
     if (state.fireStokeTimer > 0) state.fireStokeTimer = Math.max(0, state.fireStokeTimer - simDt);
+    if (state.canalBoostTimer > 0) state.canalBoostTimer = Math.max(0, state.canalBoostTimer - simDt);
+    if (state.granaryAirTimer > 0) state.granaryAirTimer = Math.max(0, state.granaryAirTimer - simDt);
+    if (state.douseBonusTimer > 0) state.douseBonusTimer = Math.max(0, state.douseBonusTimer - simDt);
 
     // 3. 资源产出结算
     const rates = computeRates();
@@ -2187,6 +2382,7 @@
       btn.classList.toggle('text-white', isAct);
       btn.classList.toggle('font-semibold', isAct);
       btn.classList.toggle('text-stone-700', !isAct);
+      btn.classList.toggle('hover:bg-amber-100', !isAct);
     });
 
     const badge = document.getElementById('zoneStatusBadge');
@@ -2195,12 +2391,12 @@
     if (active === 'overview') {
       if (badge) badge.textContent = prof.isAquatic ? '海底部落总览' : '部落总览';
       if (exitBtn) exitBtn.classList.add('hidden');
-      if (quickStatus) quickStatus.textContent = '点击五个区域进入子场景，亲手采收、砍木、采矿或驱赶野兽';
+      if (quickStatus) quickStatus.textContent = '点击五个区域进入子场景 · 滚轮缩放 · 拖拽平移';
     } else {
       const zName = prof.zoneNames[active] || active;
       if (badge) badge.textContent = `子场景：${zName}`;
       if (exitBtn) exitBtn.classList.remove('hidden');
-      if (quickStatus) quickStatus.textContent = `点击画面中的高亮热区立即互动 · 按 Esc 返回总览`;
+      if (quickStatus) quickStatus.textContent = '点击地标、作物或干活族人鼓舞收获 · 滚轮缩小 / Esc 返回总览';
     }
   }
 
@@ -2894,6 +3090,9 @@
     enterZone: (z) => { SCENE.enterZone(z); syncZoneNavLabels(); },
     exitZone: () => { SCENE.exitToOverview(); syncZoneNavLabels(); },
     triggerRaid: () => startRaid(true),
+    spawnSceneInteractive: (zoneId, kind) => SCENE.spawnInteractive && SCENE.spawnInteractive(zoneId, kind),
+    setNight: (on) => { state.dayCycle = on ? 0.78 : 0.22; refreshFastUI(); return state.dayCycle; },
+    sceneInfo: () => SCENE.getDebugInfo && SCENE.getDebugInfo(),
     openCeremony: () => openCeremonyModal(),
     save: saveGame
   };

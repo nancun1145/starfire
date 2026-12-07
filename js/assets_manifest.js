@@ -1,4 +1,4 @@
-// 星火 · 史前时代 像素素材路径清单 (供 index.html 与 GitHub Pages 加载)
+// 星火 · 像素素材路径清单 (供 index.html、stone.html 与 GitHub Pages 加载)
 window.STARFIRE_ASSET_PATHS = {
   "agaric": "./assets/sprites/agaric.webp",
   "anomalocaris": "./assets/sprites/anomalocaris.webp",
@@ -77,7 +77,12 @@ window.STARFIRE_ASSET_PATHS = {
   "map_perm_basin": "./assets/maps/map_perm_basin.webp",
   "map_sil_tidal": "./assets/maps/map_sil_tidal.webp",
   "map_stone_farm": "./assets/maps/map_stone_farm.webp",
+  "map_stone_forest": "./assets/maps/map_stone_forest.webp",
+  "map_stone_hearth": "./assets/maps/map_stone_hearth.webp",
   "map_stone_overview_land": "./assets/maps/map_stone_overview_land.webp",
+  "map_stone_overview_ocean": "./assets/maps/map_stone_overview_ocean.webp",
+  "map_stone_quarry": "./assets/maps/map_stone_quarry.webp",
+  "map_stone_river": "./assets/maps/map_stone_river.webp",
   "mycelial": "./assets/sprites/mycelial.webp",
   "nautiloid": "./assets/sprites/nautiloid.webp",
   "octigoran": "./assets/sprites/octigoran.webp",
