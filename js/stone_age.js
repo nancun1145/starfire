@@ -1697,6 +1697,50 @@
       } else {
         doManualGather('food', 'river');
       }
+    } else if (actionId === 'inspect_wonder') {
+      const ws = state.wonderStage || 0;
+      if (!state.techs.megalith_plan && ws < 1) return;
+      if (activeTab !== 'build') switchTab('build');
+      renderWonderPanel(false);
+      const panel = document.getElementById('wonderSection') || document.getElementById('wonderPanel');
+      if (panel) {
+        panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        panel.classList.add('ring-2', 'ring-amber-400');
+        setTimeout(() => panel.classList.remove('ring-2', 'ring-amber-400'), 1100);
+      }
+      AudioFX.tap(640, 0.06, 'triangle', 0.036);
+      SCENE.spawnInteractiveHint(
+        'hearth',
+        ws >= 4 ? `✨ ${prof.wonderName} 4/4 已落成!` : `🗿 ${prof.wonderName} · 第 ${ws}/4 阶`,
+        prof.isAquatic ? '#99f6e4' : '#fde047',
+        hx,
+        hy
+      );
+    } else if (actionId === 'visit_market') {
+      if (!(state.buildings.market > 0)) return;
+      if (activeTab !== 'build') switchTab('build');
+      renderBarterPanel(false);
+      const panel = document.getElementById('barterSection') || document.getElementById('barterPanel');
+      if (panel) {
+        panel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        panel.classList.add('ring-2', 'ring-amber-400');
+        setTimeout(() => panel.classList.remove('ring-2', 'ring-amber-400'), 1100);
+      }
+      AudioFX.tap(560, 0.055, 'triangle', 0.035);
+      SCENE.spawnInteractiveHint('hearth', `⚖ ${prof.barterTitle}`, prof.isAquatic ? '#99f6e4' : '#fde68a', hx, hy);
+    } else if (actionId === 'tend_pasture') {
+      if (!(state.buildings.pasture > 0)) return;
+      const pastureBonus = 1 + Math.min(1.0, Math.max(0, (state.buildings.pasture || 1) - 1) * 0.15);
+      const fAmt = Math.max(2, Math.round(getManualGain('food') * 1.15 * pastureBonus));
+      addResource('food', fAmt);
+      let txt = `${prof.isAquatic ? '照料鱼礁栏' : '照料畜栏'}! +${fAmt}${getResName('food')}`;
+      if (isBaseResUnlocked('furs')) {
+        const fu = Math.max(1, Math.round(1.4 * mods.fursMult * mods.gatherClickMult * pastureBonus));
+        addResource('furs', fu);
+        txt += ` +${fu}${getResName('furs')}`;
+      }
+      AudioFX.tap(570, 0.055, 'triangle', 0.036);
+      SCENE.spawnInteractiveHint('river', txt, prof.isAquatic ? '#99f6e4' : '#fde68a', hx, hy);
     }
     refreshFastUI();
   }
