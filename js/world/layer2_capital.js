@@ -47,7 +47,7 @@
       acropolis: {
         cx: 650,
         cy: 85,
-        wonders: [[555, 85], [650, 70], [745, 92]]
+        wonders: [[552, 78], [638, 66], [720, 82]]
       },
       wallRidge: [
         [40, 295], [145, 220], [270, 155], [410, 95],
@@ -86,7 +86,7 @@
       acropolis: {
         cx: 650,
         cy: 85,
-        wonders: [[565, 80], [655, 68], [745, 88]]
+        wonders: [[556, 84], [648, 72], [718, 84]]
       },
       wallRidge: [
         [45, 290], [155, 215], [285, 150], [415, 95],
@@ -243,6 +243,59 @@
     return false;
   }
 
+  function isOnAcropolisPlatform(x, y) {
+    return y < 140 && x > 440 && x < 820;
+  }
+
+  function isOnPavedPlaza(x, y, isOcean, isDayOne) {
+    if (isDayOne) return false;
+    if (isOcean) {
+      const dx = (x - 428) / 122;
+      const dy = (y - 412) / 64;
+      return (dx * dx + dy * dy) < 1.0;
+    }
+    const dx = (x - 552) / 108;
+    const dy = (y - 434) / 56;
+    return (dx * dx + dy * dy) < 1.0;
+  }
+
+  function isOnStoneQuayOrStairs(x, y, isOcean) {
+    if (isOcean) {
+      if (x >= 448 && x <= 600 && y >= 130 && y <= 338 && distToSegment(x, y, 566, 138, 474, 328) < 42) return true;
+      if (x >= 675 && x <= 888 && y >= 512 && y <= 672) return true;
+      if (x >= 805 && x <= 1135 && y >= 340 && y <= 445) return true;
+      return false;
+    }
+    if (x >= 680 && x <= 775 && y >= 112 && y <= 202) return true;
+    if (x >= 630 && x <= 735 && y >= 192 && y <= 276) return true;
+    if (x >= 555 && x <= 630 && y >= 314 && y <= 400) return true;
+    if (distToSegment(x, y, 650, 266, 594, 318) < 22) return true;
+    if (x >= 746 && x <= 930 && y >= 486 && y <= 645) return true;
+    if (x >= 820 && x <= 1140 && y >= 265 && y <= 405) return true;
+    return false;
+  }
+
+  function isInHardBuildingExclusion(x, y, isOcean) {
+    if (isOcean) {
+      if (x >= 440 && x <= 760 && y >= 130 && y <= 225) return true;
+      if (x >= 760 && x <= 855 && y >= 125 && y <= 215) return true;
+      if (x >= 455 && x <= 595 && y >= 136 && y <= 332 && distToSegment(x, y, 566, 138, 474, 328) < 38) return true;
+      if (distToPolyline(x, y, [[530, 425], [636, 446], [748, 418], [815, 392]]) < 24) return true;
+      if (x >= 725 && x <= 845 && y >= 535 && y <= 620) return true;
+      return false;
+    }
+    if (x >= 435 && x <= 695 && y >= 115 && y <= 215) return true;
+    if (x >= 765 && x <= 855 && y >= 120 && y <= 210) return true;
+    if (x >= 685 && x <= 770 && y >= 115 && y <= 198) return true;
+    if (x >= 635 && x <= 730 && y >= 195 && y <= 272) return true;
+    if (x >= 560 && x <= 625 && y >= 318 && y <= 395) return true;
+    if (distToSegment(x, y, 650, 266, 594, 318) < 22) return true;
+    if (distToPolyline(x, y, [[630, 428], [730, 412], [845, 368]]) < 24) return true;
+    if (distToPolyline(x, y, [[635, 444], [710, 478], [786, 522]]) < 20) return true;
+    if (x >= 805 && x <= 905 && y >= 518 && y <= 576) return true;
+    return false;
+  }
+
   // =========================================================================
   // 3. State Detection & Game-Data Helpers
   // =========================================================================
@@ -351,347 +404,388 @@
   // Every single slot is hand-tuned against capital_land_paved.webp & capital_ocean_paved.webp
   // so roads, stairs, plaza heart, bridge, waterfall, and river stay crystal clear!
   const LAND_SLOTS = {
-    // Center Core (tightly flanking the weathered cobblestone plaza & winding lanes)
+    // Center Core (strictly on flat grassy urban terraces — ZERO buildings blocking plaza center, bridge/harbor/NW roads, stairs, cliffs, or wheat!)
     housing: [
-      { x: 458, y: 376, s: 0.86 },
-      { x: 416, y: 340, s: 0.84 },
-      { x: 472, y: 306, s: 0.84 },
-      { x: 560, y: 308, s: 0.84 },
-      { x: 660, y: 294, s: 0.82 },
-      { x: 706, y: 378, s: 0.86 },
-      { x: 696, y: 462, s: 0.84 },
-      { x: 628, y: 492, s: 0.84 },
-      { x: 538, y: 498, s: 0.86 },
-      { x: 466, y: 468, s: 0.84 },
-      { x: 750, y: 508, s: 0.84 },
-      { x: 362, y: 304, s: 0.82 },
-      { x: 616, y: 548, s: 0.84 },
-      { x: 682, y: 586, s: 0.84 }
+      { x: 468, y: 350, s: 0.84 },
+      { x: 400, y: 314, s: 0.84 },
+      { x: 506, y: 292, s: 0.84 },
+      { x: 702, y: 380, s: 0.84 },
+      { x: 714, y: 446, s: 0.82 },
+      { x: 826, y: 468, s: 0.82 },
+      { x: 834, y: 424, s: 0.82 },
+      { x: 688, y: 544, s: 0.84 },
+      { x: 644, y: 582, s: 0.84 },
+      { x: 604, y: 656, s: 0.84 },
+      { x: 736, y: 522, s: 0.82 },
+      { x: 786, y: 492, s: 0.82 },
+      { x: 658, y: 656, s: 0.82 },
+      { x: 716, y: 648, s: 0.82 }
     ],
     mansion: [
-      { x: 416, y: 266, s: 0.86 },
-      { x: 504, y: 256, s: 0.84 },
-      { x: 594, y: 250, s: 0.84 },
-      { x: 700, y: 326, s: 0.86 },
-      { x: 484, y: 536, s: 0.84 },
-      { x: 738, y: 558, s: 0.84 }
+      { x: 468, y: 266, s: 0.84 },
+      { x: 432, y: 332, s: 0.84 },
+      { x: 668, y: 616, s: 0.84 },
+      { x: 722, y: 604, s: 0.84 },
+      { x: 562, y: 664, s: 0.82 },
+      { x: 748, y: 562, s: 0.82 }
     ],
     market: [
-      { x: 504, y: 424, s: 0.84 },
-      { x: 598, y: 456, s: 0.86, forceKey: 'aoe_pavilion_tent' }
+      { x: 504, y: 422, s: 0.82 },
+      { x: 574, y: 464, s: 0.82, forceKey: 'aoe_pavilion_tent' }
     ],
     treasury_bank: [
-      { x: 626, y: 398, s: 0.84 },
-      { x: 668, y: 432, s: 0.80 }
+      { x: 750, y: 372, s: 0.82 },
+      { x: 694, y: 584, s: 0.80 }
     ],
     culture: [
-      { x: 650, y: 344, s: 0.82 },
-      { x: 548, y: 552, s: 0.82 }
+      { x: 462, y: 306, s: 0.80 },
+      { x: 612, y: 616, s: 0.80 }
     ],
     sun_temple: [
-      { x: 522, y: 344, s: 0.86 },
-      { x: 658, y: 238, s: 0.82 }
+      { x: 514, y: 338, s: 0.84 },
+      { x: 664, y: 368, s: 0.82 }
     ],
     library_early: [
-      { x: 518, y: 378, s: 0.82 },
-      { x: 604, y: 364, s: 0.82 }
+      { x: 458, y: 344, s: 0.82 },
+      { x: 658, y: 374, s: 0.82 }
     ],
     library_era3: [
-      { x: 416, y: 198, s: 0.84, forceKey: 'aoe_e2_villa' },
-      { x: 538, y: 196, s: 0.82, forceKey: 'aoe_e2_villa' }
+      { x: 416, y: 256, s: 0.82, forceKey: 'aoe_e2_villa' },
+      { x: 516, y: 242, s: 0.80, forceKey: 'aoe_e2_villa' }
     ],
 
-    // SW Farm Slope (4 stately windmills letting the golden 2:1 diagonal wheat furrows shine!)
+    // SW Farm Slope (strictly on open dirt tracks & grassy margins — ZERO buildings crushing painted golden wheat plots!)
     windmill: [
-      { x: 208, y: 434, s: 0.90, windmill: true },
-      { x: 368, y: 538, s: 0.90, windmill: true },
-      { x: 142, y: 570, s: 0.88, windmill: true },
-      { x: 488, y: 614, s: 0.88, windmill: true }
+      { x: 206, y: 386, s: 0.88, windmill: true },
+      { x: 316, y: 514, s: 0.88, windmill: true },
+      { x: 136, y: 650, s: 0.86, windmill: true },
+      { x: 462, y: 594, s: 0.86, windmill: true }
     ],
     farmstead: [
-      { x: 294, y: 430, s: 0.78 },
-      { x: 266, y: 596, s: 0.78 },
-      { x: 416, y: 648, s: 0.78 }
+      { x: 256, y: 646, s: 0.78 },
+      { x: 512, y: 618, s: 0.78 },
+      { x: 382, y: 368, s: 0.78 }
     ],
     granary: [
-      { x: 382, y: 422, s: 0.86 },
-      { x: 334, y: 472, s: 0.84 },
-      { x: 434, y: 498, s: 0.82 }
+      { x: 96, y: 408, s: 0.84 },
+      { x: 392, y: 584, s: 0.82 },
+      { x: 556, y: 626, s: 0.82 }
     ],
     pasture: [
-      { x: 126, y: 376, s: 0.84 },
-      { x: 78, y: 454, s: 0.82 }
+      { x: 122, y: 364, s: 0.82 },
+      { x: 56, y: 396, s: 0.80 }
     ],
 
-    // NW Industry Quarter (245, 235) — keeps West Gatehouse archway over NW avenue 100% unobstructed!
+    // NW Industry Quarter — strictly inside NW wall, clear of NW cobblestone road and Parcel 1 furrows!
     lumber_camp: [
-      { x: 120, y: 282, s: 0.86 },
-      { x: 136, y: 332, s: 0.82 }
+      { x: 96, y: 294, s: 0.84 },
+      { x: 136, y: 338, s: 0.80 }
     ],
     workshop: [
-      { x: 356, y: 266, s: 0.84 },
-      { x: 294, y: 326, s: 0.84 }
+      { x: 378, y: 274, s: 0.82 },
+      { x: 318, y: 266, s: 0.82 }
     ],
     weaver: [
-      { x: 392, y: 230, s: 0.82 },
-      { x: 346, y: 158, s: 0.82 }
+      { x: 428, y: 294, s: 0.80 },
+      { x: 278, y: 246, s: 0.80 }
     ],
     smelter: [
-      { x: 264, y: 210, s: 0.88, smoke: true },
-      { x: 332, y: 236, s: 0.86, smoke: true },
-      { x: 226, y: 260, s: 0.84, smoke: true }
+      { x: 244, y: 224, s: 0.86, smoke: true },
+      { x: 314, y: 226, s: 0.84, smoke: true },
+      { x: 280, y: 204, s: 0.82, smoke: true }
     ],
     glass_foundry: [
-      { x: 306, y: 184, s: 0.84, smoke: true },
-      { x: 232, y: 182, s: 0.82, smoke: true }
+      { x: 354, y: 234, s: 0.82, smoke: true },
+      { x: 352, y: 282, s: 0.80, smoke: true }
     ],
     steam_boiler: [
-      { x: 266, y: 286, s: 0.88, steam: true },
-      { x: 184, y: 296, s: 0.84, steam: true }
+      { x: 130, y: 266, s: 0.84, steam: true },
+      { x: 168, y: 310, s: 0.82, steam: true }
     ],
     shed: [
-      { x: 224, y: 328, s: 0.82 },
-      { x: 162, y: 268, s: 0.80 }
+      { x: 184, y: 272, s: 0.80 },
+      { x: 64, y: 326, s: 0.80 }
     ],
 
-    // NE Quarry Cliff (745, 295) — nestled cleanly into limestone bluff west of waterfall
+    // NE Quarry Rocky Hillside Terrace (x=675..830, y=220..340) — tucked tightly into rocky limestone cliff terrain, strict NW->SE light (flipX: false!)
     quarry_pit: [
-      { x: 794, y: 286, s: 0.90 },
-      { x: 734, y: 256, s: 0.86 }
+      { x: 780, y: 288, s: 0.90, flipX: false, tint: 0xffffff },
+      { x: 722, y: 282, s: 0.85, flipX: false, tint: 0xf3eee4 }
     ],
     metal_mine: [
-      { x: 828, y: 246, s: 0.88 },
-      { x: 764, y: 230, s: 0.84 }
+      { x: 822, y: 224, s: 0.86, flipX: false, tint: 0xe9e4d8 },
+      { x: 764, y: 232, s: 0.82, flipX: false, tint: 0xf6f1e8 }
     ],
     coal_mine: [
-      { x: 754, y: 316, s: 0.86 },
-      { x: 702, y: 278, s: 0.84 }
+      { x: 742, y: 332, s: 0.88, flipX: false, tint: 0xebe6db },
+      { x: 684, y: 322, s: 0.82, flipX: false, tint: 0xf4efe6 }
     ],
 
-    // SE River Harbor & Bridge Guard (745, 530 & harborQuay 845, 555)
+    // SE River Harbor & Bridge Fortress — harbor wharf right AT stone quay waterline, fortress on wide grassy knoll below bridge road!
     harbor_wharf: [
-      { x: 822, y: 548, s: 0.94 },
-      { x: 772, y: 616, s: 0.86 }
+      { x: 828, y: 586, s: 0.92 },
+      { x: 774, y: 636, s: 0.84 }
     ],
     fortress: [
-      { x: 788, y: 446, s: 0.94 },
-      { x: 686, y: 526, s: 0.84, forceKey: 'aoe_pavilion_tent' }
+      { x: 772, y: 438, s: 0.90 },
+      { x: 650, y: 540, s: 0.80, forceKey: 'aoe_pavilion_tent' }
     ],
     hunting_camp: [
-      { x: 718, y: 644, s: 0.86 },
-      { x: 652, y: 650, s: 0.84 }
+      { x: 526, y: 668, s: 0.84 },
+      { x: 686, y: 678, s: 0.82 }
     ],
 
-    // Northern Acropolis Academy Wings (1 grand Academy + scholarly villas flanking the 3 Wonders!)
+    // Northern Academy & Scholarly Terraces — 100% flat buildable ground (ZERO buildings on Acropolis vertical cliff x=435..695, y=115..215!)
     observatory: [
-      { x: 482, y: 148, s: 0.88 },
-      { x: 426, y: 128, s: 0.80, forceKey: 'aoe_e2_villa' }
+      { x: 384, y: 204, s: 0.84 },
+      { x: 462, y: 232, s: 0.80, forceKey: 'aoe_e2_villa' }
     ],
     printing_hall: [
-      { x: 598, y: 174, s: 0.84, forceKey: 'aoe_e2_villa' },
-      { x: 656, y: 174, s: 0.80, forceKey: 'aoe_e2_house' }
+      { x: 576, y: 242, s: 0.82, forceKey: 'aoe_e2_villa' },
+      { x: 546, y: 284, s: 0.80, forceKey: 'aoe_e2_house' }
     ]
   };
 
   const OCEAN_SLOTS = {
-    // Center Core (flanking the glowing pearl-basalt mosaic plaza at 430, 415)
+    // Center Core (flanking pearl-basalt plaza — well-spaced foundations, ZERO dome overlaps, ZERO blocking plaza/roads/stairs/cliff/kelp!)
     housing: [
-      { x: 322, y: 362, s: 0.84 },
-      { x: 286, y: 324, s: 0.84 },
-      { x: 368, y: 306, s: 0.84 },
-      { x: 462, y: 292, s: 0.82 },
-      { x: 594, y: 384, s: 0.84 },
-      { x: 646, y: 410, s: 0.84 },
-      { x: 590, y: 474, s: 0.84 },
-      { x: 518, y: 486, s: 0.84 },
-      { x: 342, y: 478, s: 0.84 },
-      { x: 272, y: 434, s: 0.82 },
-      { x: 654, y: 514, s: 0.84 },
-      { x: 252, y: 286, s: 0.82 },
-      { x: 550, y: 546, s: 0.82 },
-      { x: 622, y: 586, s: 0.82 }
+      { x: 226, y: 418, s: 0.80 },
+      { x: 204, y: 540, s: 0.80 },
+      { x: 784, y: 514, s: 0.80 },
+      { x: 528, y: 388, s: 0.78 },
+      { x: 596, y: 396, s: 0.80 },
+      { x: 324, y: 678, s: 0.80 },
+      { x: 256, y: 676, s: 0.80 },
+      { x: 810, y: 462, s: 0.80 },
+      { x: 524, y: 474, s: 0.80 },
+      { x: 166, y: 424, s: 0.80 },
+      { x: 610, y: 622, s: 0.80 },
+      { x: 300, y: 632, s: 0.80 },
+      { x: 530, y: 672, s: 0.80 },
+      { x: 592, y: 672, s: 0.80 }
     ],
     mansion: [
-      { x: 308, y: 294, s: 0.84 },
-      { x: 386, y: 286, s: 0.84 },
-      { x: 610, y: 326, s: 0.84 },
-      { x: 682, y: 374, s: 0.84 },
-      { x: 472, y: 500, s: 0.84 },
-      { x: 686, y: 558, s: 0.82 }
+      { x: 368, y: 294, s: 0.78 },
+      { x: 462, y: 674, s: 0.78 },
+      { x: 618, y: 334, s: 0.78 },
+      { x: 746, y: 388, s: 0.78 },
+      { x: 424, y: 632, s: 0.80 },
+      { x: 716, y: 510, s: 0.76 }
     ],
     market: [
-      { x: 358, y: 416, s: 0.84 },
-      { x: 498, y: 446, s: 0.80 }
+      { x: 368, y: 412, s: 0.82 },
+      { x: 484, y: 438, s: 0.78 }
     ],
     treasury_bank: [
-      { x: 514, y: 382, s: 0.84 },
-      { x: 556, y: 412, s: 0.80 }
+      { x: 668, y: 392, s: 0.78 },
+      { x: 396, y: 486, s: 0.78 }
     ],
     culture: [
-      { x: 562, y: 342, s: 0.84 },
-      { x: 448, y: 516, s: 0.82 }
+      { x: 660, y: 474, s: 0.78 },
+      { x: 544, y: 622, s: 0.78 }
     ],
     sun_temple: [
-      { x: 426, y: 334, s: 0.86 },
-      { x: 584, y: 266, s: 0.82 }
+      { x: 292, y: 386, s: 0.80 },
+      { x: 548, y: 322, s: 0.78 }
     ],
     library_early: [
-      { x: 476, y: 356, s: 0.82 },
-      { x: 374, y: 368, s: 0.82 }
+      { x: 408, y: 334, s: 0.78 },
+      { x: 548, y: 322, s: 0.78 }
     ],
     library_era3: [
-      { x: 418, y: 196, s: 0.84, forceKey: 'aoe_o_e2_villa' },
-      { x: 536, y: 198, s: 0.80, forceKey: 'aoe_o_e2_villa' }
+      { x: 572, y: 254, s: 0.78, forceKey: 'aoe_o_e2_villa' },
+      { x: 636, y: 260, s: 0.76, forceKey: 'aoe_o_e2_villa' }
     ],
 
-    // SW Kelp Furrow Terraces (4 stately tidal turbines so emerald kelp terraces shine!)
+    // SW Kelp Furrow Terraces — strictly on clear sandy pathways & clearings (ZERO buildings crushing kelp rows!)
     windmill: [
-      { x: 262, y: 500, s: 0.90, windmill: true },
-      { x: 438, y: 560, s: 0.90, windmill: true },
-      { x: 324, y: 618, s: 0.88, windmill: true },
-      { x: 534, y: 524, s: 0.88, windmill: true }
+      { x: 298, y: 562, s: 0.88, windmill: true },
+      { x: 466, y: 488, s: 0.88, windmill: true },
+      { x: 362, y: 634, s: 0.86, windmill: true },
+      { x: 576, y: 578, s: 0.86, windmill: true }
     ],
     farmstead: [
-      { x: 226, y: 558, s: 0.78 },
-      { x: 384, y: 652, s: 0.78 },
-      { x: 494, y: 618, s: 0.78 }
+      { x: 234, y: 624, s: 0.78 },
+      { x: 484, y: 628, s: 0.78 },
+      { x: 184, y: 648, s: 0.78 }
     ],
     granary: [
-      { x: 298, y: 444, s: 0.84 },
-      { x: 366, y: 506, s: 0.84 },
-      { x: 490, y: 466, s: 0.82 }
+      { x: 194, y: 476, s: 0.82 },
+      { x: 274, y: 464, s: 0.82 },
+      { x: 436, y: 574, s: 0.80 }
     ],
     pasture: [
-      { x: 178, y: 444, s: 0.82 },
-      { x: 142, y: 522, s: 0.80 }
+      { x: 128, y: 558, s: 0.80 },
+      { x: 146, y: 484, s: 0.80 }
     ],
 
-    // NW Hydrothermal Industry Quarter (225, 235)
+    // NW Hydrothermal Industry Quarter — strictly inside NW wall, clear of NW road, conduit, and NW kelp strip!
     lumber_camp: [
-      { x: 122, y: 290, s: 0.84 },
-      { x: 130, y: 356, s: 0.82 }
+      { x: 112, y: 296, s: 0.82 },
+      { x: 158, y: 306, s: 0.80 }
     ],
     workshop: [
-      { x: 326, y: 272, s: 0.84 },
-      { x: 260, y: 336, s: 0.82 }
+      { x: 274, y: 298, s: 0.82 },
+      { x: 148, y: 348, s: 0.80 }
     ],
     weaver: [
-      { x: 366, y: 236, s: 0.82 },
-      { x: 280, y: 158, s: 0.82 }
+      { x: 276, y: 236, s: 0.80 },
+      { x: 106, y: 378, s: 0.78 }
     ],
     smelter: [
-      { x: 234, y: 218, s: 0.88, smoke: true },
-      { x: 296, y: 244, s: 0.86, smoke: true },
-      { x: 200, y: 266, s: 0.84, smoke: true }
+      { x: 244, y: 222, s: 0.86, smoke: true },
+      { x: 312, y: 248, s: 0.84, smoke: true },
+      { x: 280, y: 198, s: 0.82, smoke: true }
     ],
     glass_foundry: [
-      { x: 278, y: 192, s: 0.84, smoke: true },
-      { x: 212, y: 184, s: 0.82, smoke: true }
+      { x: 350, y: 242, s: 0.82, smoke: true },
+      { x: 312, y: 288, s: 0.80, smoke: true }
     ],
     steam_boiler: [
-      { x: 214, y: 300, s: 0.88, steam: true },
-      { x: 154, y: 320, s: 0.84, steam: true }
+      { x: 130, y: 264, s: 0.84, steam: true },
+      { x: 212, y: 288, s: 0.82, steam: true }
     ],
     shed: [
-      { x: 186, y: 362, s: 0.82 },
-      { x: 160, y: 274, s: 0.80 }
+      { x: 174, y: 266, s: 0.80 },
+      { x: 76, y: 326, s: 0.80 }
     ],
 
-    // NE Basalt Cliff Quarries (700, 300)
+    // NE Basalt Cliff Quarries — strictly on flat basalt terrace below reef cliff (y >= 238) & strict NW->SE light (flipX: false!)
     quarry_pit: [
-      { x: 736, y: 292, s: 0.90 },
-      { x: 676, y: 260, s: 0.86 }
+      { x: 754, y: 306, s: 0.90, flipX: false, tint: 0xffffff },
+      { x: 702, y: 264, s: 0.84, flipX: false, tint: 0xdcf6ff }
     ],
     metal_mine: [
-      { x: 786, y: 256, s: 0.88 },
-      { x: 724, y: 222, s: 0.84 }
+      { x: 804, y: 250, s: 0.86, flipX: false, tint: 0xccebf5 },
+      { x: 748, y: 240, s: 0.80, flipX: false, tint: 0xe8f9ff }
     ],
     coal_mine: [
-      { x: 694, y: 330, s: 0.86 },
-      { x: 636, y: 286, s: 0.84 }
+      { x: 712, y: 348, s: 0.86, flipX: false, tint: 0xd6f3fc },
+      { x: 680, y: 316, s: 0.80, flipX: false, tint: 0xc8e9f5 }
     ],
 
-    // SE Current Port & Basalt Bridge Guard (675, 500 & harborQuay 795, 585)
+    // SE Current Port & Basalt Bridge Guard — port strictly on flat southern pier & west quay landing (ZERO on underwater stairs!)
     harbor_wharf: [
-      { x: 766, y: 578, s: 0.94 },
-      { x: 718, y: 636, s: 0.84 }
+      { x: 752, y: 658, s: 0.86 },
+      { x: 696, y: 576, s: 0.84 }
     ],
     fortress: [
-      { x: 736, y: 446, s: 0.94 },
-      { x: 628, y: 522, s: 0.80, forceKey: 'aoe_o_e1_hall' }
+      { x: 740, y: 452, s: 0.88 },
+      { x: 662, y: 620, s: 0.78, forceKey: 'aoe_o_e1_hall' }
     ],
     hunting_camp: [
-      { x: 656, y: 644, s: 0.84 },
-      { x: 586, y: 650, s: 0.82 }
+      { x: 650, y: 676, s: 0.80 },
+      { x: 392, y: 678, s: 0.80 }
     ],
 
-    // Northern Reef Acropolis Wings (1 grand Ocean Academy + pearl villas!)
+    // Northern Reef Acropolis Scholarly Wings — 100% flat seabed (relocated off steep NW sandy slope onto flat plaza-north terrace!)
     observatory: [
-      { x: 480, y: 148, s: 0.88 },
-      { x: 424, y: 132, s: 0.80, forceKey: 'aoe_o_e2_villa' }
+      { x: 408, y: 334, s: 0.78 },
+      { x: 202, y: 372, s: 0.76, forceKey: 'aoe_o_e2_villa' }
     ],
     printing_hall: [
-      { x: 606, y: 178, s: 0.84, forceKey: 'aoe_o_e2_villa' },
-      { x: 660, y: 196, s: 0.80, forceKey: 'aoe_o_e2_house' }
+      { x: 630, y: 558, s: 0.76, forceKey: 'aoe_o_e2_villa' },
+      { x: 340, y: 476, s: 0.78, forceKey: 'aoe_o_e2_house' }
     ]
   };
 
   // Curated ornamental urban trees & slender cypresses (Land) / bioluminescent coral gardens (Ocean)
-  // that weave RIGHT between the city rooftops, Acropolis stairs, plaza, and farm windmills!
+  // placed cleanly along grassy margins & sandy lanes (ZERO on stairs, cliffs, roads, or wheat/kelp furrows!)
   const URBAN_ORNAMENTALS = {
     land: [
-      { x: 492, y: 368, key: 'aoe_tree_cypress_1', s: 0.84 },
-      { x: 558, y: 344, key: 'aoe_tree_cypress_1', s: 0.82 },
-      { x: 616, y: 332, key: 'aoe_tree_oak_2', s: 0.78 },
-      { x: 540, y: 274, key: 'aoe_tree_autumn_2', s: 0.82 },
-      { x: 678, y: 256, key: 'aoe_tree_cypress_1', s: 0.86 },
-      { x: 462, y: 230, key: 'aoe_tree_oak_1', s: 0.80 },
-      { x: 376, y: 348, key: 'aoe_tree_autumn_1', s: 0.82 },
-      { x: 442, y: 422, key: 'aoe_tree_cypress_1', s: 0.82 },
-      { x: 648, y: 454, key: 'aoe_tree_oak_2', s: 0.78 },
-      { x: 742, y: 416, key: 'aoe_tree_autumn_2', s: 0.80 },
-      { x: 734, y: 472, key: 'aoe_tree_cypress_1', s: 0.84 },
-      { x: 582, y: 520, key: 'aoe_tree_oak_2', s: 0.80 },
-      { x: 508, y: 576, key: 'aoe_tree_autumn_1', s: 0.82 },
-      { x: 256, y: 458, key: 'aoe_tree_cypress_1', s: 0.82 },
-      { x: 326, y: 518, key: 'aoe_tree_cypress_1', s: 0.80 },
-      { x: 186, y: 526, key: 'aoe_tree_oak_2', s: 0.78 },
-      { x: 424, y: 604, key: 'aoe_tree_autumn_2', s: 0.80 },
-      { x: 506, y: 112, key: 'aoe_tree_cypress_1', s: 0.84 },
-      { x: 786, y: 120, key: 'aoe_tree_cypress_1', s: 0.84 },
-      { x: 690, y: 158, key: 'aoe_tree_oak_2', s: 0.76 },
-      { x: 318, y: 280, key: 'aoe_tree_autumn_2', s: 0.78 },
-      { x: 650, y: 586, key: 'aoe_tree_oak_1', s: 0.80 },
-      { x: 374, y: 222, key: 'aoe_tree_oak_2', s: 0.78 },
-      { x: 486, y: 288, key: 'aoe_tree_oak_1', s: 0.78 },
-      { x: 578, y: 318, key: 'aoe_tree_autumn_2', s: 0.76 },
-      { x: 674, y: 356, key: 'aoe_tree_oak_2', s: 0.78 },
-      { x: 414, y: 392, key: 'aoe_tree_oak_1', s: 0.78 },
-      { x: 562, y: 482, key: 'aoe_tree_cypress_1', s: 0.80 },
-      { x: 716, y: 500, key: 'aoe_tree_autumn_2', s: 0.78 },
-      { x: 356, y: 488, key: 'aoe_tree_oak_2', s: 0.76 }
+      { x: 492, y: 368, key: 'aoe_tree_cypress_1', s: 0.82 },
+      { x: 540, y: 318, key: 'aoe_tree_cypress_1', s: 0.80 },
+      { x: 642, y: 342, key: 'aoe_tree_oak_2', s: 0.78 },
+      { x: 544, y: 244, key: 'aoe_tree_autumn_2', s: 0.80 },
+      { x: 440, y: 234, key: 'aoe_tree_oak_1', s: 0.78 },
+      { x: 362, y: 348, key: 'aoe_tree_autumn_1', s: 0.80 },
+      { x: 742, y: 458, key: 'aoe_tree_cypress_1', s: 0.82 },
+      { x: 804, y: 478, key: 'aoe_tree_autumn_2', s: 0.78 },
+      { x: 586, y: 618, key: 'aoe_tree_oak_2', s: 0.80 },
+      { x: 642, y: 618, key: 'aoe_tree_autumn_1', s: 0.80 },
+      { x: 246, y: 386, key: 'aoe_tree_cypress_1', s: 0.80 },
+      { x: 346, y: 562, key: 'aoe_tree_cypress_1', s: 0.78 },
+      { x: 184, y: 654, key: 'aoe_tree_oak_2', s: 0.78 },
+      { x: 468, y: 604, key: 'aoe_tree_autumn_2', s: 0.78 },
+      { x: 506, y: 102, key: 'aoe_tree_cypress_1', s: 0.80 },
+      { x: 782, y: 102, key: 'aoe_tree_cypress_1', s: 0.80 },
+      { x: 696, y: 526, key: 'aoe_tree_oak_1', s: 0.78 },
+      { x: 488, y: 288, key: 'aoe_tree_oak_1', s: 0.76 },
+      { x: 682, y: 356, key: 'aoe_tree_oak_2', s: 0.76 },
+      { x: 726, y: 492, key: 'aoe_tree_autumn_2', s: 0.76 }
     ],
     ocean: [
-      { x: 394, y: 356, key: 'aoe_o_coral_1', s: 0.80 },
-      { x: 468, y: 326, key: 'aoe_o_kelp_1', s: 0.82 },
-      { x: 536, y: 316, key: 'aoe_o_coral_2', s: 0.80 },
-      { x: 378, y: 284, key: 'aoe_o_kelp_2', s: 0.78 },
-      { x: 626, y: 274, key: 'aoe_o_kelp_1', s: 0.84 },
-      { x: 508, y: 114, key: 'aoe_o_kelp_1', s: 0.82 },
-      { x: 786, y: 118, key: 'aoe_o_kelp_1', s: 0.82 },
-      { x: 310, y: 404, key: 'aoe_o_coral_2', s: 0.78 },
-      { x: 558, y: 454, key: 'aoe_o_coral_1', s: 0.80 },
-      { x: 690, y: 418, key: 'aoe_o_kelp_2', s: 0.80 },
-      { x: 688, y: 484, key: 'aoe_o_coral_2', s: 0.80 },
-      { x: 422, y: 506, key: 'aoe_o_coral_1', s: 0.78 },
-      { x: 312, y: 552, key: 'aoe_o_kelp_1', s: 0.78 },
-      { x: 478, y: 576, key: 'aoe_o_coral_2', s: 0.78 },
-      { x: 218, y: 502, key: 'aoe_o_kelp_2', s: 0.78 },
-      { x: 586, y: 582, key: 'aoe_o_coral_1', s: 0.80 },
-      { x: 280, y: 282, key: 'aoe_o_coral_1', s: 0.78 },
-      { x: 636, y: 356, key: 'aoe_o_kelp_1', s: 0.78 }
+      { x: 398, y: 354, key: 'aoe_o_coral_1', s: 0.78 },
+      { x: 536, y: 316, key: 'aoe_o_coral_2', s: 0.78 },
+      { x: 378, y: 282, key: 'aoe_o_kelp_2', s: 0.76 },
+      { x: 626, y: 284, key: 'aoe_o_kelp_1', s: 0.80 },
+      { x: 508, y: 104, key: 'aoe_o_kelp_1', s: 0.78 },
+      { x: 782, y: 104, key: 'aoe_o_kelp_1', s: 0.78 },
+      { x: 298, y: 410, key: 'aoe_o_coral_2', s: 0.76 },
+      { x: 558, y: 464, key: 'aoe_o_coral_1', s: 0.78 },
+      { x: 690, y: 468, key: 'aoe_o_kelp_2', s: 0.78 },
+      { x: 774, y: 488, key: 'aoe_o_coral_2', s: 0.78 },
+      { x: 432, y: 488, key: 'aoe_o_coral_1', s: 0.76 },
+      { x: 322, y: 566, key: 'aoe_o_kelp_1', s: 0.76 },
+      { x: 502, y: 632, key: 'aoe_o_coral_2', s: 0.76 },
+      { x: 218, y: 472, key: 'aoe_o_kelp_2', s: 0.76 },
+      { x: 598, y: 604, key: 'aoe_o_coral_1', s: 0.78 },
+      { x: 280, y: 274, key: 'aoe_o_coral_1', s: 0.76 },
+      { x: 616, y: 368, key: 'aoe_o_kelp_1', s: 0.76 }
     ]
   };
+
+  // Compact ornamental rock, bush, timber & crystal coral accents tucked cleanly beside dense
+  // residential, industrial, and quarry clusters (strict flipX: false to preserve uniform NW->SE cast shadows!)
+  const CLUSTER_ACCENT_PROPS = {
+    land: [
+      { x: 294, y: 222, key: 'aoe_bush_rock_1',  s: 0.64, flipX: false, zone: 'industry', tint: 0xf6f1e8 },
+      { x: 196, y: 286, key: 'aoe_stump_logs_1', s: 0.68, flipX: false, zone: 'industry', tint: 0xf8f3ea },
+      { x: 494, y: 312, key: 'aoe_bush_rock_1',  s: 0.60, flipX: false, zone: 'center',   tint: 0xffffff },
+      { x: 638, y: 626, key: 'aoe_bush_rock_1',  s: 0.62, flipX: false, zone: 'center',   tint: 0xf4efe6 },
+      { x: 752, y: 282, key: 'aoe_bush_rock_1',  s: 0.70, flipX: false, zone: 'quarry',   tint: 0xeee8dc },
+      { x: 778, y: 318, key: 'aoe_bush_rock_1',  s: 0.66, flipX: false, zone: 'quarry',   tint: 0xf3eee4 }
+    ],
+    ocean: [
+      { x: 266, y: 236, key: 'aoe_o_coral_1',   s: 0.46, flipX: false, zone: 'industry', tint: 0xe6f8ff },
+      { x: 184, y: 286, key: 'aoe_o_cleared_1', s: 0.72, flipX: false, zone: 'industry', tint: 0xdcf6ff },
+      { x: 404, y: 318, key: 'aoe_o_coral_2',   s: 0.44, flipX: false, zone: 'center',   tint: 0xffffff },
+      { x: 554, y: 478, key: 'aoe_o_coral_1',   s: 0.44, flipX: false, zone: 'center',   tint: 0xdbf2fb },
+      { x: 720, y: 286, key: 'aoe_o_cleared_1', s: 0.76, flipX: false, zone: 'quarry',   tint: 0xdcf6ff },
+      { x: 766, y: 274, key: 'aoe_o_coral_2',   s: 0.46, flipX: false, zone: 'quarry',   tint: 0xccebf5 }
+    ]
+  };
+
+  // Anti-copy-paste deterministic building variation rules:
+  // Repeatable residential/craft/mine/granary/smelter slots get ±5% scale jitter, safe ±3..4px staggered spacing,
+  // and subtle warm/stone tint diversity. Horizontal flipping is STRICTLY FORBIDDEN so 100% of baked NW->SE shadows align!
+  const ORGANIC_VARIATION_BLDS = new Set([
+    'housing', 'mansion', 'granary', 'lumber_camp', 'workshop', 'shed',
+    'smelter', 'glass_foundry', 'steam_boiler', 'farmstead', 'pasture',
+    'weaver', 'hunting_camp', 'quarry_pit', 'metal_mine', 'coal_mine'
+  ]);
+  const LAND_BLD_TINTS = [0xffffff, 0xf8f3ea, 0xf2ece2, 0xfffbf4, 0xf5efe6];
+  const OCEAN_BLD_TINTS = [0xffffff, 0xe6f8ff, 0xdbf2fb, 0xf0fbff, 0xe2f5fc];
+  const LAND_MINE_TINTS = [0xffffff, 0xf3eee4, 0xe9e4d8, 0xf6f1e8, 0xebe6db];
+  const OCEAN_MINE_TINTS = [0xffffff, 0xdcf6ff, 0xccebf5, 0xe8f9ff, 0xd6f3fc];
+
+  function hashSlotVar(str, idx, salt) {
+    let h = (2166136261 ^ Math.imul(idx + 1, 374761393) ^ Math.imul((salt || 0) + 1, 668265263)) >>> 0;
+    for (let i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 16777619) >>> 0;
+    }
+    h ^= h >>> 13;
+    h = Math.imul(h, 1274126177) >>> 0;
+    return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+  }
+
+  function resolveActorKey(core, rawKey, isOcean) {
+    if (core && core.assets && typeof core.assets.resolveHdActorKey === 'function') {
+      return core.assets.resolveHdActorKey(rawKey, isOcean);
+    }
+    return rawKey;
+  }
 
   function resolveAoe2BuildingSprite(bldId, era, isOcean, slotIdx, forceKey) {
     if (forceKey) return forceKey;
@@ -854,7 +948,7 @@
         y: Math.round(y),
         spriteKey: spriteKey,
         stumpKey: isOcean ? 'aoe_o_cleared_1' : (rng() < 0.55 ? 'aoe_stump_logs_1' : 'aoe_stump_logs_2'),
-        flipX: rng() < 0.5,
+        flipX: false,
         scale: 0.80 + rng() * 0.28,
         phase: rng() * Math.PI * 2,
         autumnConvert: (!isOcean && spriteKey === 'aoe_grove_green' && rng() < 0.42)
@@ -901,7 +995,7 @@
         y: Math.round(y),
         spriteKey: spriteKey,
         stumpKey: isOcean ? 'aoe_o_cleared_1' : (rng() < 0.50 ? 'aoe_stump_logs_1' : 'aoe_stump_logs_2'),
-        flipX: rng() < 0.5,
+        flipX: false,
         scale: 0.76 + rng() * 0.26,
         phase: rng() * Math.PI * 2,
         autumnConvert: (!isOcean && (spriteKey === 'aoe_tree_oak_1' || spriteKey === 'aoe_tree_oak_2') && rng() < 0.45)
@@ -928,7 +1022,7 @@
         y: Math.round(y),
         spriteKey: isOcean ? 'aoe_o_coral_2' : 'aoe_bush_rock_1',
         stumpKey: null,
-        flipX: rng() < 0.5,
+        flipX: false,
         scale: 0.72 + rng() * 0.28,
         phase: rng() * Math.PI * 2,
         autumnConvert: false
@@ -1156,77 +1250,66 @@
     const nwEndY = wStartY + westSteps * stepY;
     pieces.push({ key: kTower, x: Math.round(nwEndX - 2), y: Math.round(nwEndY) + 2, kind: 'tower', scale: 0.90 });
 
-    // 2. East Acropolis-to-Waterfall Bluff Rampart ('\' 2:1 slope descending cleanly east of Citadel dome!)
-    // Zero overlap with golden dome, zero disconnected vertical pieces!
-    pieces.push({ key: kGateNW, x: 816, y: 66, kind: 'gate', scale: 0.88 });
-    pieces.push({ key: kWallNW, x: 850, y: 83, kind: 'wall', scale: 0.94 });
-    pieces.push({ key: kTower, x: 876, y: 100, kind: 'tower', scale: 0.88 });
-    // Standalone cliff-crest lookout watchtower overlooking the waterfall plunge pool
-    pieces.push({ key: kTower, x: 856, y: 180, kind: 'tower', scale: 0.86 });
-
-    // 3. Era-3 Imperial Bridgehead & Harbor Outpost Ramparts (asymmetric river defense, zero center clutter!)
+    // 2. Era-3 Imperial Bridgehead Watchtower (firmly grounded on flat bank, clear of boulders, bridge parapet, and harbor road!)
     if (metrics.wallTier >= 2) {
       if (isOcean) {
-        // Basalt bridgehead sentry tower + short flank wall guarding eastern approaches
-        pieces.push({ key: kTower, x: 808, y: 368, kind: 'tower', scale: 0.90 });
-        pieces.push({ key: kWallNE, x: 780, y: 382, kind: 'wall', scale: 0.90 });
-        // Southern reef approach watchtower (cleanly separated from port piers!)
-        pieces.push({ key: kTower, x: 662, y: 618, kind: 'tower', scale: 0.86 });
+        pieces.push({ key: kTower, x: 794, y: 362, kind: 'tower', scale: 0.88 });
       } else {
-        // Dark-roofed stone watchtower overlooking the arched bridge (matching aoe2_pixel_calibration Panel A!)
-        pieces.push({ key: kTower, x: 836, y: 344, kind: 'tower', scale: 0.92 });
-        pieces.push({ key: kWallNE, x: 808, y: 358, kind: 'wall', scale: 0.90 });
-        // Riverside harbor approach watchtower (cleanly separated from quay!)
-        pieces.push({ key: kTower, x: 706, y: 544, kind: 'tower', scale: 0.86 });
+        pieces.push({ key: kTower, x: 814, y: 348, kind: 'tower', scale: 0.88 });
       }
     }
 
     return pieces;
   }
 
-  // Elevated Stone Aqueduct / Thermal Conduit Arches
-  // Note sprite orientation: aoe_aqueduct_arch slopes '/' (+44, -22), aoe_o_conduit slopes '\' (+44, +22)!
+  // Elevated Hydrothermal Conduit Arches (Ocean only — Land valley already features a natural river & waterfall,
+  // avoiding cluttered aqueduct segments squeezed between NW blast furnaces and the ridge wall!)
   function computeAqueductPieces(metrics) {
     const pieces = [];
     if (!metrics.hasAqueduct) return pieces;
-    const isOcean = metrics.isOcean;
-    const key = isOcean ? 'aoe_o_conduit' : 'aoe_aqueduct_arch';
-    const count = (metrics.irrigationCount >= 3 || metrics.era >= 3) ? 4 : 3;
+    if (!metrics.isOcean) return pieces;
 
-    if (isOcean) {
-      // '\' descending hydrothermal conduit arches cleanly above the NW villas toward the Acropolis stair foot
-      for (let i = 0; i < count; i++) {
-        pieces.push({
-          key: key,
-          x: 328 + i * 44,
-          y: 172 + i * 22,
-          kind: 'aqueduct',
-          scale: 0.88
-        });
-      }
-    } else {
-      // '/' ascending Roman stone aqueduct arches seated firmly on the grassy hillside bench SW of the cliff edge
-      const landCount = Math.min(3, count);
-      for (let i = 0; i < landCount; i++) {
-        pieces.push({
-          key: key,
-          x: 702 + i * 44,
-          y: 224 - i * 22,
-          kind: 'aqueduct',
-          scale: 0.88
-        });
-      }
+    const key = 'aoe_o_conduit';
+    const segCount = 3;
+    // '\' descending hydrothermal conduit arches strictly WEST of x = 445 (ZERO collision with Grand Ocean Staircase!)
+    for (let i = 0; i < segCount; i++) {
+      pieces.push({
+        key: key,
+        x: 314 + i * 44,
+        y: 196 + i * 22,
+        kind: 'aqueduct',
+        scale: 0.86
+      });
     }
     return pieces;
   }
 
   // Compute all placed structures (ALL 27 building IDs + ALL 3 Permanent Wonders)
-  function computePlacedStructures(state, profile, metrics, anc) {
+  function computePlacedStructures(state, profile, metrics, anc, roadMap) {
     const placed = [];
     const era = metrics.era;
     const isOcean = metrics.isOcean;
     const b = (state && state.buildings) || {};
     const slotsMap = isOcean ? OCEAN_SLOTS : LAND_SLOTS;
+    const activeRoadList = [];
+    if (roadMap && metrics.activeRoads) {
+      for (let r = 0; r < metrics.activeRoads.length; r++) {
+        const pts = roadMap[metrics.activeRoads[r]];
+        if (pts) activeRoadList.push(pts);
+      }
+    }
+
+    function isNudgeSafe(px, py) {
+      if (isInRiverAvoid(px, py, anc, 8)) return false;
+      if (isInHardBuildingExclusion(px, py, isOcean)) return false;
+      for (let r = 0; r < activeRoadList.length; r++) {
+        if (distToPolyline(px, py, activeRoadList[r]) < 26) return false;
+      }
+      if (anc && anc.center && Math.hypot(px - anc.center[0], (py - anc.center[1]) * 1.15) < 46) {
+        return false;
+      }
+      return true;
+    }
 
     function getDispName(bldId) {
       if (window.STARFIRE_CIV_DATA && typeof window.STARFIRE_CIV_DATA.getBuildingDisplay === 'function') {
@@ -1243,18 +1326,57 @@
       if (!slots || !slots.length) return;
       const name = getDispName(bldId);
       const shown = Math.min(cnt, maxCap || slots.length, slots.length);
+      const isMine = (bldId === 'quarry_pit' || bldId === 'metal_mine' || bldId === 'coal_mine');
+      const allowVar = ORGANIC_VARIATION_BLDS.has(bldId);
+      const tintPalette = isMine
+        ? (isOcean ? OCEAN_MINE_TINTS : LAND_MINE_TINTS)
+        : (isOcean ? OCEAN_BLD_TINTS : LAND_BLD_TINTS);
+
       for (let i = 0; i < shown; i++) {
         const sl = slots[i];
         const spriteKey = resolveAoe2BuildingSprite(bldId, era, isOcean, i, sl.forceKey);
+        const baseScale = sl.s || 0.86;
+        let finalScale = baseScale;
+        let px = sl.x;
+        let py = sl.y;
+        // Strict NW->SE directional lighting contract: NEVER horizontally flip static buildings or mines!
+        const flipX = false;
+        let tint = typeof sl.tint === 'number' ? sl.tint : 0xffffff;
+
+        if (allowVar) {
+          // Deterministic ±5% scale diversity (0.95..1.05; mines cap gently within 0.78..0.95)
+          const hScale = hashSlotVar(bldId, i, 1);
+          const scaleMul = isMine ? lerp(0.97, 1.03, hScale) : lerp(0.95, 1.05, hScale);
+          finalScale = isMine ? clamp(baseScale * scaleMul, 0.78, 0.95) : (baseScale * scaleMul);
+
+          // Safe subtle positional micro-nudge (±3..4px) that never encroaches on roads, plaza or water
+          if (!isMine) {
+            const nx = Math.round((hashSlotVar(bldId, i, 2) - 0.5) * 9); // -4..+4px
+            const ny = Math.round((hashSlotVar(bldId, i, 3) - 0.5) * 7); // -3..+3px
+            if ((nx !== 0 || ny !== 0) && isNudgeSafe(sl.x + nx, sl.y + ny)) {
+              px = sl.x + nx;
+              py = sl.y + ny;
+            }
+          }
+
+          // Subtle natural stone/roof micro-tint diversity
+          if (typeof sl.tint !== 'number') {
+            const tIdx = Math.floor(hashSlotVar(bldId, i, 5) * tintPalette.length);
+            tint = tintPalette[tIdx] || 0xffffff;
+          }
+        }
+
         placed.push({
           bldId: bldId,
           zoneId: zoneId,
           spriteKey: spriteKey,
           name: name,
           count: cnt,
-          x: sl.x,
-          y: sl.y,
-          scale: sl.s || 0.86,
+          x: px,
+          y: py,
+          scale: finalScale,
+          flipX: flipX,
+          tint: tint,
           smoke: !!sl.smoke,
           steam: !!sl.steam,
           windmill: !!sl.windmill,
@@ -1318,13 +1440,15 @@
     placeFromSlots('observatory', 'observatory', 'academy');
     placeFromSlots('printing_hall', 'printing_hall', 'academy');
 
-    // All 3 Permanent Wonders seated cleanly on anchors.acropolis.wonders!
+    // All 3 Permanent Wonders locked strictly INSIDE the flat paved Acropolis top with generous stone rim margin!
     const wonders = (state && state.wonders) || {};
-    const wCoords = (anc.acropolis && anc.acropolis.wonders) || [[555, 85], [650, 70], [745, 92]];
+    const wCoords = isOcean
+      ? [[556, 84], [648, 72], [718, 84]]
+      : [[552, 78], [638, 66], [720, 82]];
     const wonderSpecs = [
-      { key: 'stone',  idx: 0, land: 'aoe_wonder_stone',   ocean: 'aoe_o_wonder_1', scale: 0.78, minY: 84 },
-      { key: 'bronze', idx: 1, land: 'aoe_wonder_bronze',  ocean: 'aoe_o_wonder_2', scale: 0.78, minY: 74 },
-      { key: 'iron',   idx: 2, land: 'aoe_wonder_citadel', ocean: 'aoe_o_wonder_3', scale: 0.88, minY: 96 }
+      { key: 'stone',  idx: 0, land: 'aoe_wonder_stone',   ocean: 'aoe_o_wonder_1', landScale: 0.72, oceanScale: 0.74, minY: 64 },
+      { key: 'bronze', idx: 1, land: 'aoe_wonder_bronze',  ocean: 'aoe_o_wonder_2', landScale: 0.72, oceanScale: 0.74, minY: 64 },
+      { key: 'iron',   idx: 2, land: 'aoe_wonder_citadel', ocean: 'aoe_o_wonder_3', landScale: 0.74, oceanScale: 0.72, minY: 64 }
     ];
     const DATA = window.STARFIRE_CIV_DATA;
     for (let i = 0; i < wonderSpecs.length; i++) {
@@ -1332,6 +1456,7 @@
       const stage = Math.max(0, Math.floor(wonders[ws.key] || 0));
       if (stage <= 0) continue;
       const pt = wCoords[ws.idx] || wCoords[0];
+      const baseScale = isOcean ? ws.oceanScale : ws.landScale;
       const wd = (DATA && typeof DATA.getWonderDisplay === 'function')
         ? DATA.getWonderDisplay(ws.key, profile || { isAquatic: isOcean })
         : { name: ws.key };
@@ -1343,7 +1468,9 @@
         count: stage,
         x: pt[0],
         y: Math.max(ws.minY, pt[1]),
-        scale: stage >= 3 ? ws.scale : ws.scale * 0.88,
+        scale: stage >= 3 ? baseScale : baseScale * 0.88,
+        flipX: false,
+        tint: 0xffffff,
         isWonder: true,
         wonderStage: stage,
         completed: stage >= 4
@@ -1351,6 +1478,132 @@
     }
 
     return placed;
+  }
+
+  // Automatic scattered quarry boulders/rubble/timber piles around & between built mines
+  // PLUS compact ornamental bush/rock/coral accents tucked beside dense city clusters!
+  function computeQuarryAndClusterAccents(metrics, structures, wallPieces, aqueductPieces, anc, roadMap) {
+    const accents = [];
+    if (metrics.isDayOne) return accents;
+    const isOcean = metrics.isOcean;
+
+    function isClear(px, py, minBldDist) {
+      if (px < 24 || px > WORLD_W - 24 || py < 28 || py > WORLD_H - 24) return false;
+      if (isInRiverAvoid(px, py, anc, 10)) return false;
+      if (isInHardBuildingExclusion(px, py, isOcean)) return false;
+      for (let i = 0; i < metrics.activeRoads.length; i++) {
+        const pts = roadMap[metrics.activeRoads[i]];
+        if (pts && distToPolyline(px, py, pts) < 22) return false;
+      }
+      for (let i = 0; i < structures.length; i++) {
+        const st = structures[i];
+        const minD = st.isWonder ? 44 : minBldDist;
+        if (Math.hypot(px - st.x, (py - st.y) * 1.12) < minD) return false;
+      }
+      for (let i = 0; i < wallPieces.length; i++) {
+        if (Math.hypot(px - wallPieces[i].x, py - wallPieces[i].y) < 22) return false;
+      }
+      for (let i = 0; i < aqueductPieces.length; i++) {
+        if (Math.hypot(px - aqueductPieces[i].x, py - aqueductPieces[i].y) < 24) return false;
+      }
+      for (let i = 0; i < accents.length; i++) {
+        if (Math.hypot(px - accents[i].x, py - accents[i].y) < 20) return false;
+      }
+      return true;
+    }
+
+    // 1. Dynamic quarry limestone boulders, crushed rock piles & coral accents around & between built mines
+    const mines = [];
+    for (let i = 0; i < structures.length; i++) {
+      const st = structures[i];
+      if (st.bldId === 'quarry_pit' || st.bldId === 'metal_mine' || st.bldId === 'coal_mine') {
+        mines.push(st);
+      }
+    }
+    if (mines.length > 0) {
+      const landKeys = ['aoe_bush_rock_1', 'aoe_bush_rock_1', 'aoe_stump_logs_1', 'aoe_bush_rock_1'];
+      const oceanKeys = ['aoe_o_cleared_1', 'aoe_o_coral_1', 'aoe_o_coral_2', 'aoe_o_cleared_1'];
+      const landTints = [0xffffff, 0xf3eee4, 0xeae5d9, 0xf6f1e8];
+      const oceanTints = [0xffffff, 0xdcf6ff, 0xccebf5, 0xe8f9ff];
+
+      // A. Shoulder limestone rock / coral scatter flanking each built mine (strict flipX: false!)
+      for (let i = 0; i < mines.length; i++) {
+        const mn = mines[i];
+        const sideDir = (i % 2 === 0) ? 1 : -1;
+        const offsets = [
+          { dx: sideDir * 30, dy: 14, kindIdx: 0 },
+          { dx: -sideDir * 28, dy: 18, kindIdx: 1 }
+        ];
+        for (let k = 0; k < offsets.length; k++) {
+          const off = offsets[k];
+          const jx = Math.round((hashSlotVar('qscat', i * 4 + k, 1) - 0.5) * 10);
+          const jy = Math.round((hashSlotVar('qscat', i * 4 + k, 2) - 0.5) * 8);
+          const ax = mn.x + off.dx + jx;
+          const ay = mn.y + off.dy + jy;
+          if (!isClear(ax, ay, 24)) continue;
+          const key = isOcean
+            ? oceanKeys[(i + off.kindIdx) % oceanKeys.length]
+            : landKeys[(i + off.kindIdx) % landKeys.length];
+          const isCoral = key.indexOf('coral') >= 0;
+          const sc = isCoral
+            ? lerp(0.42, 0.56, hashSlotVar('qscat', i * 4 + k, 3))
+            : lerp(0.58, 0.78, hashSlotVar('qscat', i * 4 + k, 3));
+          const tintArr = isOcean ? oceanTints : landTints;
+          accents.push({
+            x: ax,
+            y: ay,
+            key: key,
+            s: sc,
+            flipX: false,
+            tint: tintArr[(i + k) % tintArr.length],
+            sway: isCoral
+          });
+        }
+      }
+
+      // B. Midpoint crushed-rock / coral clusters weaving naturally BETWEEN adjacent quarry mines
+      for (let i = 0; i < mines.length; i++) {
+        for (let j = i + 1; j < mines.length; j++) {
+          const d = Math.hypot(mines[i].x - mines[j].x, mines[i].y - mines[j].y);
+          if (d < 54 || d > 118) continue;
+          const mx = Math.round((mines[i].x + mines[j].x) * 0.5 + (hashSlotVar('qmid', i * 7 + j, 1) - 0.5) * 12);
+          const my = Math.round((mines[i].y + mines[j].y) * 0.5 + (hashSlotVar('qmid', i * 7 + j, 2) - 0.5) * 8);
+          if (!isClear(mx, my, 24)) continue;
+          const key = isOcean
+            ? ((i + j) % 2 === 0 ? 'aoe_o_coral_1' : 'aoe_o_cleared_1')
+            : 'aoe_bush_rock_1';
+          const isCoral = key.indexOf('coral') >= 0;
+          accents.push({
+            x: mx,
+            y: my,
+            key: key,
+            s: isCoral ? 0.48 : 0.68,
+            flipX: false,
+            tint: isOcean ? 0xdcf6ff : 0xf2ece2,
+            sway: isCoral
+          });
+        }
+      }
+    }
+
+    // 2. Curated ornamental bush/rock/coral accents tucked beside dense city/industrial/quarry clusters
+    const clusterList = isOcean ? CLUSTER_ACCENT_PROPS.ocean : CLUSTER_ACCENT_PROPS.land;
+    for (let i = 0; i < clusterList.length; i++) {
+      const ca = clusterList[i];
+      if ((metrics.districtCounts[ca.zone] || 0) <= 0) continue;
+      if (!isClear(ca.x, ca.y, 22)) continue;
+      accents.push({
+        x: ca.x,
+        y: ca.y,
+        key: ca.key,
+        s: ca.s,
+        flipX: false,
+        tint: ca.tint || 0xffffff,
+        sway: ca.key.indexOf('coral') >= 0
+      });
+    }
+
+    return accents;
   }
 
   // Compute signed distance to active cleared footprints (negative = cleared, 0..+24 = active logging edge!)
@@ -1461,20 +1714,31 @@
   }
 
   function composeWildPavedTerrainCanvas(m, metrics, anc, wildImg, pavedImg, roadMap, stumpList) {
-    if (!m.blendCanvas) {
+    const srcW = Math.max(
+      (wildImg && (wildImg.naturalWidth || wildImg.width)) || 0,
+      (pavedImg && (pavedImg.naturalWidth || pavedImg.width)) || 0
+    );
+    const texScale = srcW >= WORLD_W * 1.75 ? 2 : 1;
+    const targetW = WORLD_W * texScale;
+    const targetH = WORLD_H * texScale;
+
+    if (!m.blendCanvas || m.blendCanvas.width !== targetW || m.blendCanvas.height !== targetH) {
       m.blendCanvas = document.createElement('canvas');
-      m.blendCanvas.width = WORLD_W;
-      m.blendCanvas.height = WORLD_H;
+      m.blendCanvas.width = targetW;
+      m.blendCanvas.height = targetH;
       m.maskCanvas = document.createElement('canvas');
-      m.maskCanvas.width = WORLD_W;
-      m.maskCanvas.height = WORLD_H;
+      m.maskCanvas.width = targetW;
+      m.maskCanvas.height = targetH;
     }
+    m.blendCanvasScale = texScale;
 
     const bCtx = m.blendCanvas.getContext('2d');
     const mCtx = m.maskCanvas.getContext('2d');
     const isOcean = metrics.isOcean;
 
-    bCtx.clearRect(0, 0, WORLD_W, WORLD_H);
+    bCtx.clearRect(0, 0, targetW, targetH);
+    bCtx.save();
+    if (texScale > 1) bCtx.scale(texScale, texScale);
 
     // 1. Base layer: 100% sculpted wild terrain (or clean fallback tint while async WebP finishes loading)
     if (wildImg) {
@@ -1487,7 +1751,9 @@
     // 2. Dynamic Organic Wild <-> Paved Composite (ZERO seams because 1:1 pixel-locked!)
     if (pavedImg) {
       mCtx.globalCompositeOperation = 'source-over';
-      mCtx.clearRect(0, 0, WORLD_W, WORLD_H);
+      mCtx.clearRect(0, 0, targetW, targetH);
+      mCtx.save();
+      if (texScale > 1) mCtx.scale(texScale, texScale);
 
       const cx = anc.center[0];
       const cy = anc.center[1];
@@ -1567,8 +1833,9 @@
         mCtx.drawImage(pavedImg, 0, 0, WORLD_W, WORLD_H);
         mCtx.globalCompositeOperation = 'source-over';
 
-        bCtx.drawImage(m.maskCanvas, 0, 0);
+        bCtx.drawImage(m.maskCanvas, 0, 0, WORLD_W, WORLD_H);
       }
+      mCtx.restore();
     }
 
     // 3. Subtle freshly disturbed soil / cleared reef ring beneath active logging stumps
@@ -1592,6 +1859,7 @@
       bCtx.restore();
     }
 
+    bCtx.restore();
     return m.blendCanvas;
   }
 
@@ -1653,16 +1921,23 @@
       } else {
         const cz = metrics.clearZones[i % metrics.clearZones.length];
         const ang = rng() * Math.PI * 2;
-        const rx = Math.min(54, cz.rx * 0.36) * (0.45 + rng() * 0.45);
-        const ry = Math.min(34, cz.ry * 0.36) * (0.45 + rng() * 0.45);
+        const isAcropolisOrbit = cz.id === 'academy';
+        const homeX = cz.x;
+        const homeY = isAcropolisOrbit ? 86 : cz.y;
+        const rx = isAcropolisOrbit
+          ? (30 + rng() * 24)
+          : (Math.min(54, cz.rx * 0.36) * (0.45 + rng() * 0.45));
+        const ry = isAcropolisOrbit
+          ? (10 + rng() * 8)
+          : (Math.min(34, cz.ry * 0.36) * (0.45 + rng() * 0.45));
         citizens.push({
           idx: i,
           speciesId: speciesId,
           mode: 'orbit',
-          homeX: cz.x,
-          homeY: cz.y,
-          x: cz.x + Math.cos(ang) * rx,
-          y: cz.y + Math.sin(ang) * ry,
+          homeX: homeX,
+          homeY: homeY,
+          x: homeX + Math.cos(ang) * rx,
+          y: homeY + Math.sin(ang) * ry,
           ang: ang,
           orbitRx: rx,
           orbitRy: ry,
@@ -1705,7 +1980,7 @@
         speed: (rng() < 0.5 ? 1 : -1) * (0.22 + rng() * 0.20),
         x: sp.x,
         y: sp.y,
-        targetH: isOcean ? 18 : 16,
+        targetH: isOcean ? 14 : 13,
         phase: rng() * Math.PI * 2,
         isJelly: key === 'spr_jelly_glow',
         sprite: null
@@ -1729,7 +2004,7 @@
           speed: 0.34 + rng() * 0.22,
           x: hx,
           y: hy,
-          targetH: 13,
+          targetH: 10.5,
           phase: rng() * Math.PI * 2,
           isJelly: false,
           sprite: null
@@ -1756,7 +2031,7 @@
           speed: 0.032 + i * 0.005,
           x: cx,
           y: cy,
-          targetH: 20,
+          targetH: 17.5,
           sprite: null
         });
       }
@@ -1781,7 +2056,7 @@
           speed: 0.022 + i * 0.004,
           x: 960,
           y: 540,
-          targetH: 26,
+          targetH: 24,
           phase: i * 1.9,
           sprite: null
         });
@@ -1799,13 +2074,14 @@
   // =========================================================================
   // 9. Sprite Helper & Crisp Texture Binding
   // =========================================================================
-  function createAnchoredSprite(PIXI, core, key, x, y, scaleOrOpts, fallbackAnchorY, pendingList) {
+  function createAnchoredSprite(PIXI, core, key, x, y, scaleOrOpts, fallbackAnchorY, pendingList, resolveOpts) {
     const tex = core.assets.getTexture(key);
     const sp = new PIXI.Sprite(tex || PIXI.Texture.EMPTY);
-    sp.position.set(Math.round(x), Math.round(y));
+    sp.position.set(x, y);
 
-    function applyAnchorAndScale(loadedTex) {
-      const meta = core.assets.getFrameMeta(key);
+    function applyAnchorAndScale(loadedTex, boundKey) {
+      const activeKey = boundKey || key;
+      const meta = core.assets.getFrameMeta(activeKey);
       if (meta && typeof meta.anchorX === 'number' && typeof meta.anchorY === 'number') {
         sp.anchor.set(meta.anchorX, meta.anchorY);
       } else {
@@ -1815,18 +2091,1055 @@
         const h = (meta && meta.origH) || (loadedTex && loadedTex.height) || 48;
         const sc = scaleOrOpts.targetH / Math.max(1, h);
         sp.scale.set(sc, sc);
+        sp._baseScaleY = Math.abs(sc);
       } else {
         const sc = typeof scaleOrOpts === 'number' ? scaleOrOpts : 1.0;
         sp.scale.set(sc, sc);
+        sp._baseScaleY = Math.abs(sc);
+      }
+      if (resolveOpts && resolveOpts.oceanTintFallback) {
+        sp.tint = (typeof activeKey === 'string' && activeKey.startsWith('hd_'))
+          ? 0xffffff
+          : resolveOpts.oceanTintFallback;
       }
     }
 
-    applyAnchorAndScale(tex);
+    applyAnchorAndScale(tex, key);
     if (!tex && pendingList) {
-      pendingList.push({ sprite: sp, key: key, apply: applyAnchorAndScale });
+      pendingList.push({
+        sprite: sp,
+        key: key,
+        rawKey: resolveOpts && resolveOpts.rawKey ? resolveOpts.rawKey : null,
+        isOcean: !!(resolveOpts && resolveOpts.isOcean),
+        apply: applyAnchorAndScale
+      });
     }
     return sp;
   }
+
+  // =========================================================================
+  // 9b. Pre-Baked Smooth Offscreen Atmosphere Textures & Zero-Alloc Pools
+  // =========================================================================
+  function canvasToLinearTexture(PIXI, canvas) {
+    const bt = PIXI.BaseTexture.from(canvas, {
+      scaleMode: PIXI.SCALE_MODES.LINEAR,
+      mipmap: PIXI.MIPMAP_MODES ? PIXI.MIPMAP_MODES.OFF : 0,
+      resolution: 1
+    });
+    bt.scaleMode = PIXI.SCALE_MODES.LINEAR;
+    if (PIXI.MIPMAP_MODES) bt.mipmap = PIXI.MIPMAP_MODES.OFF;
+    return new PIXI.Texture(bt);
+  }
+
+  function createSoftGlowTexture(PIXI) {
+    const size = 64;
+    const canvas = document.createElement('canvas');
+    canvas.width = size;
+    canvas.height = size;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return PIXI.Texture.WHITE;
+
+    const img = ctx.createImageData(size, size);
+    const data = img.data;
+    const half = (size - 1) * 0.5;
+    const invR = 1 / half;
+    for (let y = 0; y < size; y++) {
+      const dy = (y - half) * invR;
+      for (let x = 0; x < size; x++) {
+        const dx = (x - half) * invR;
+        const r2 = dx * dx + dy * dy;
+        let a = 0;
+        if (r2 < 1.0) {
+          const edge = 1.0 - r2;
+          a = Math.exp(-4.2 * r2) * edge * edge;
+        }
+        const idx = (y * size + x) * 4;
+        data[idx] = 255;
+        data[idx + 1] = 255;
+        data[idx + 2] = 255;
+        data[idx + 3] = Math.round(clamp(a, 0, 1) * 255);
+      }
+    }
+    ctx.putImageData(img, 0, 0);
+    return canvasToLinearTexture(PIXI, canvas);
+  }
+
+  function createSoftShadowTexture(PIXI) {
+    const size = 64;
+    const canvas = document.createElement('canvas');
+    canvas.width = size;
+    canvas.height = size;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return PIXI.Texture.WHITE;
+
+    const img = ctx.createImageData(size, size);
+    const data = img.data;
+    const half = (size - 1) * 0.5;
+    const invR = 1 / half;
+    for (let y = 0; y < size; y++) {
+      const dy = (y - half) * invR;
+      for (let x = 0; x < size; x++) {
+        const dx = (x - half) * invR;
+        const r = Math.hypot(dx, dy);
+        let a = 0;
+        if (r < 1.0) {
+          const t = 1.0 - smoothstep(0.16, 1.0, r);
+          a = Math.pow(t, 1.45);
+        }
+        const idx = (y * size + x) * 4;
+        data[idx] = 255;
+        data[idx + 1] = 255;
+        data[idx + 2] = 255;
+        data[idx + 3] = Math.round(clamp(a, 0, 1) * 255);
+      }
+    }
+    ctx.putImageData(img, 0, 0);
+    return canvasToLinearTexture(PIXI, canvas);
+  }
+
+  function createSoftCloudTexture(PIXI) {
+    const size = 128;
+    const canvas = document.createElement('canvas');
+    canvas.width = size;
+    canvas.height = size;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return PIXI.Texture.WHITE;
+
+    const lobes = [
+      { cx: 64, cy: 65, rx: 38, ry: 27, w: 0.72 },
+      { cx: 43, cy: 56, rx: 28, ry: 23, w: 0.62 },
+      { cx: 85, cy: 58, rx: 27, ry: 21, w: 0.58 },
+      { cx: 62, cy: 44, rx: 26, ry: 20, w: 0.54 },
+      { cx: 28, cy: 67, rx: 22, ry: 17, w: 0.46 },
+      { cx: 99, cy: 68, rx: 21, ry: 17, w: 0.44 },
+      { cx: 56, cy: 78, rx: 30, ry: 18, w: 0.46 },
+      { cx: 79, cy: 76, rx: 24, ry: 16, w: 0.40 }
+    ];
+
+    const img = ctx.createImageData(size, size);
+    const data = img.data;
+    const half = (size - 1) * 0.5;
+    for (let y = 0; y < size; y++) {
+      for (let x = 0; x < size; x++) {
+        const edgeR = Math.hypot((x - half) / 60, (y - half) / 56);
+        let a = 0;
+        if (edgeR < 1.0) {
+          let acc = 0;
+          for (let k = 0; k < lobes.length; k++) {
+            const lb = lobes[k];
+            const d = Math.hypot((x - lb.cx) / lb.rx, (y - lb.cy) / lb.ry);
+            if (d < 1.0) {
+              const p = 1.0 - smoothstep(0.08, 1.0, d);
+              const la = p * p * lb.w;
+              acc = 1.0 - (1.0 - acc) * (1.0 - la);
+            }
+          }
+          if (acc > 0.001) {
+            const organic = 0.86 + 0.28 * fbm2(x * 0.055 + 3.1, y * 0.055 + 7.4);
+            const edgeMask = 1.0 - smoothstep(0.74, 1.0, edgeR);
+            a = clamp(acc * organic * edgeMask, 0, 1);
+          }
+        }
+        const idx = (y * size + x) * 4;
+        data[idx] = 255;
+        data[idx + 1] = 255;
+        data[idx + 2] = 255;
+        data[idx + 3] = Math.round(a * 255);
+      }
+    }
+    ctx.putImageData(img, 0, 0);
+    return canvasToLinearTexture(PIXI, canvas);
+  }
+
+  function createSunbeamTexture(PIXI) {
+    const size = 128;
+    const canvas = document.createElement('canvas');
+    canvas.width = size;
+    canvas.height = size;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return PIXI.Texture.WHITE;
+
+    const img = ctx.createImageData(size, size);
+    const data = img.data;
+    const invMax = 1 / (size - 1);
+    for (let y = 0; y < size; y++) {
+      const v = y * invMax;
+      const topFade = smoothstep(0.0, 0.18, v);
+      const botFade = Math.pow(1.0 - smoothstep(0.14, 1.0, v), 1.55);
+      const vert = topFade * botFade;
+      for (let x = 0; x < size; x++) {
+        const dx = (x * invMax - 0.5) * 2.0;
+        const absDx = Math.abs(dx);
+        let a = 0;
+        if (absDx < 1.0 && vert > 0.0005) {
+          const mainBell = Math.exp(-3.6 * dx * dx);
+          const subL = Math.exp(-22.0 * (dx + 0.34) * (dx + 0.34)) * 0.34;
+          const subR = Math.exp(-18.0 * (dx - 0.28) * (dx - 0.28)) * 0.38;
+          const xEdge = 1.0 - smoothstep(0.68, 1.0, absDx);
+          a = clamp((mainBell * 0.78 + subL + subR) * xEdge * vert, 0, 1);
+        }
+        const idx = (y * size + x) * 4;
+        data[idx] = 255;
+        data[idx + 1] = 255;
+        data[idx + 2] = 255;
+        data[idx + 3] = Math.round(a * 255);
+      }
+    }
+    ctx.putImageData(img, 0, 0);
+    return canvasToLinearTexture(PIXI, canvas);
+  }
+
+  function createDecalIsoDirtTexture(PIXI) {
+    // True 2:1 isometric diamond packed-earth foundation pad (AoE2 Blendomatic-style speckled edge skirt,
+    // strictly darker compacted ochre-earth, NEVER a round oval or bright halo!)
+    const w = 128;
+    const h = 64;
+    const canvas = document.createElement('canvas');
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return PIXI.Texture.EMPTY;
+
+    const img = ctx.createImageData(w, h);
+    const data = img.data;
+    const cx = (w - 1) * 0.5;
+    const cy = (h - 1) * 0.5;
+    const invRx = 1 / (w * 0.46);
+    const invRy = 1 / (h * 0.46);
+
+    for (let y = 0; y < h; y++) {
+      const dy = (y - cy) * invRy;
+      const absDy = Math.abs(dy);
+      if (absDy >= 1.04) continue;
+      for (let x = 0; x < w; x++) {
+        const dx = (x - cx) * invRx;
+        const absDx = Math.abs(dx);
+        const dIso = absDx + absDy;
+        if (dIso >= 1.12 || absDx >= 1.04) continue;
+
+        // 94% crisp straight 2:1 isometric diamond walls + 6% gentle tip feathering
+        const dDiamond = dIso * 0.94 + Math.hypot(dx, dy) * 0.06;
+        const macroEdge = (fbm2(x * 0.09 + 4.4, y * 0.14 + 9.1) - 0.5) * 0.16;
+        const speck = vnoise2(x * 0.42 + 6.2, y * 0.54 + 3.3);
+        const dEff = dDiamond + macroEdge + (speck - 0.5) * 0.18;
+
+        let fade = (1.0 - smoothstep(0.56, 0.98, dEff)) * (1.0 - smoothstep(0.92, 1.12, dIso));
+        if (fade <= 0.002) continue;
+        if (dIso > 0.52) {
+          fade *= clamp(0.68 + speck * 0.58, 0, 1);
+        }
+
+        const coreK = 1.0 - smoothstep(0.18, 0.84, dDiamond);
+        const soil = vnoise2(x * 0.22 + 1.9, y * 0.30 + 7.4) - 0.5;
+        const cr = lerp(114, 94, coreK) + soil * 12;
+        const cg = lerp(90, 72, coreK) + soil * 10;
+        const cb = lerp(52, 40, coreK) + soil * 8;
+
+        const idx = (y * w + x) * 4;
+        data[idx] = Math.round(clamp(cr, 74, 120));
+        data[idx + 1] = Math.round(clamp(cg, 54, 96));
+        data[idx + 2] = Math.round(clamp(cb, 28, 58));
+        data[idx + 3] = Math.round(clamp(fade * (0.88 + soil * 0.20), 0, 1) * 255);
+      }
+    }
+
+    ctx.putImageData(img, 0, 0);
+    return canvasToLinearTexture(PIXI, canvas);
+  }
+
+  function createDecalIsoScreeTexture(PIXI) {
+    // True 2:1 isometric diamond limestone scree foundation pad for Land quarry mines (NEVER bright white or round!)
+    const w = 128;
+    const h = 64;
+    const canvas = document.createElement('canvas');
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return PIXI.Texture.EMPTY;
+
+    const img = ctx.createImageData(w, h);
+    const data = img.data;
+    const cx = (w - 1) * 0.5;
+    const cy = (h - 1) * 0.5;
+    const invRx = 1 / (w * 0.46);
+    const invRy = 1 / (h * 0.46);
+
+    for (let y = 0; y < h; y++) {
+      const dy = (y - cy) * invRy;
+      const absDy = Math.abs(dy);
+      if (absDy >= 1.04) continue;
+      for (let x = 0; x < w; x++) {
+        const dx = (x - cx) * invRx;
+        const absDx = Math.abs(dx);
+        const dIso = absDx + absDy;
+        if (dIso >= 1.12 || absDx >= 1.04) continue;
+
+        const dDiamond = dIso * 0.94 + Math.hypot(dx, dy) * 0.06;
+        const macroEdge = (fbm2(x * 0.10 + 7.5, y * 0.15 + 2.3) - 0.5) * 0.18;
+        const speck = vnoise2(x * 0.52 + 1.7, y * 0.68 + 4.9);
+        const dEff = dDiamond + macroEdge + (speck - 0.5) * 0.20;
+
+        let fade = (1.0 - smoothstep(0.54, 0.98, dEff)) * (1.0 - smoothstep(0.92, 1.12, dIso));
+        if (fade <= 0.002) continue;
+        if (dIso > 0.52) {
+          fade *= clamp(0.65 + speck * 0.62, 0, 1);
+        }
+
+        const dust = vnoise2(x * 0.16 + 3.1, y * 0.24 + 6.4) - 0.5;
+        const coreK = 1.0 - smoothstep(0.18, 0.84, dDiamond);
+        let cr = lerp(118, 102, coreK) + dust * 14;
+        let cg = lerp(96, 82, coreK) + dust * 12;
+        let cb = lerp(66, 52, coreK) + dust * 10;
+
+        if (speck > 0.78) {
+          const hi = smoothstep(0.78, 0.96, speck);
+          cr = lerp(cr, 128, hi * 0.42);
+          cg = lerp(cg, 106, hi * 0.42);
+          cb = lerp(cb, 74, hi * 0.42);
+        } else if (speck < 0.24) {
+          const sh = 1.0 - smoothstep(0.05, 0.24, speck);
+          cr = lerp(cr, 78, sh * 0.48);
+          cg = lerp(cg, 62, sh * 0.48);
+          cb = lerp(cb, 40, sh * 0.48);
+        }
+
+        const idx = (y * w + x) * 4;
+        data[idx] = Math.round(clamp(cr, 70, 130));
+        data[idx + 1] = Math.round(clamp(cg, 54, 108));
+        data[idx + 2] = Math.round(clamp(cb, 34, 76));
+        data[idx + 3] = Math.round(clamp(fade * (0.88 + dust * 0.20), 0, 1) * 255);
+      }
+    }
+
+    ctx.putImageData(img, 0, 0);
+    return canvasToLinearTexture(PIXI, canvas);
+  }
+
+  function createDecalIsoReefTexture(PIXI) {
+    // True 2:1 isometric diamond compacted pelagic sea-sand foundation pad (100% pure aquatic, strict R < G < B!)
+    const w = 128;
+    const h = 64;
+    const canvas = document.createElement('canvas');
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return PIXI.Texture.EMPTY;
+
+    const img = ctx.createImageData(w, h);
+    const data = img.data;
+    const cx = (w - 1) * 0.5;
+    const cy = (h - 1) * 0.5;
+    const invRx = 1 / (w * 0.46);
+    const invRy = 1 / (h * 0.46);
+
+    for (let y = 0; y < h; y++) {
+      const dy = (y - cy) * invRy;
+      const absDy = Math.abs(dy);
+      if (absDy >= 1.04) continue;
+      for (let x = 0; x < w; x++) {
+        const dx = (x - cx) * invRx;
+        const absDx = Math.abs(dx);
+        const dIso = absDx + absDy;
+        if (dIso >= 1.12 || absDx >= 1.04) continue;
+
+        const dDiamond = dIso * 0.94 + Math.hypot(dx, dy) * 0.06;
+        const macroEdge = (fbm2(x * 0.09 + 3.2, y * 0.14 + 8.5) - 0.5) * 0.16;
+        const speck = vnoise2(x * 0.44 + 5.1, y * 0.56 + 2.8);
+        const dEff = dDiamond + macroEdge + (speck - 0.5) * 0.18;
+
+        let fade = (1.0 - smoothstep(0.56, 0.98, dEff)) * (1.0 - smoothstep(0.92, 1.12, dIso));
+        if (fade <= 0.002) continue;
+        if (dIso > 0.52) {
+          fade *= clamp(0.68 + speck * 0.58, 0, 1);
+        }
+
+        const grain = vnoise2(x * 0.22 + 5.1, y * 0.30 + 2.8) - 0.5;
+        const coreK = 1.0 - smoothstep(0.18, 0.84, dDiamond);
+
+        const outR = Math.round(clamp(lerp(13, 8, coreK) + grain * 4, 4, 18));
+        const outG = Math.max(outR + 12, Math.round(clamp(lerp(66, 48, coreK) + grain * 10, 36, 74)));
+        const outB = Math.max(outG + 10, Math.round(clamp(lerp(86, 66, coreK) + grain * 12, 54, 96)));
+
+        const idx = (y * w + x) * 4;
+        data[idx] = outR;
+        data[idx + 1] = outG;
+        data[idx + 2] = outB;
+        data[idx + 3] = Math.round(clamp(fade * (0.88 + grain * 0.20), 0, 1) * 255);
+      }
+    }
+
+    ctx.putImageData(img, 0, 0);
+    return canvasToLinearTexture(PIXI, canvas);
+  }
+
+  function createLandBaseTuftTexture(PIXI) {
+    // Crisp painterly micro-grass blades & tiny pebbles (sharp 1-2px tapered strokes, NOT blurry blobs!)
+    const w = 24;
+    const h = 14;
+    const canvas = document.createElement('canvas');
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return PIXI.Texture.EMPTY;
+
+    const blades = [
+      { bx: 5.5,  tx: 2.0,  ty: 5.2, cx: 3.4,  cy: 7.8, lw: 1.15, col: '#566428' },
+      { bx: 8.8,  tx: 7.0,  ty: 2.6, cx: 7.6,  cy: 6.4, lw: 1.25, col: '#61712e' },
+      { bx: 12.2, tx: 11.8, ty: 1.8, cx: 11.9, cy: 6.0, lw: 1.25, col: '#7b8c3b' },
+      { bx: 14.8, tx: 16.8, ty: 3.0, cx: 15.8, cy: 6.6, lw: 1.15, col: '#6a7a33' },
+      { bx: 18.0, tx: 21.4, ty: 5.0, cx: 19.8, cy: 7.8, lw: 1.10, col: '#5a682b' },
+      { bx: 10.4, tx: 9.2,  ty: 4.0, cx: 9.6,  cy: 7.4, lw: 1.00, col: '#95a349' },
+      { bx: 13.8, tx: 14.9, ty: 4.4, cx: 14.4, cy: 7.6, lw: 1.00, col: '#9fac4e' }
+    ];
+    ctx.lineCap = 'butt';
+    for (let i = 0; i < blades.length; i++) {
+      const b = blades[i];
+      ctx.strokeStyle = b.col;
+      ctx.lineWidth = b.lw;
+      ctx.beginPath();
+      ctx.moveTo(b.bx, 11.4);
+      ctx.quadraticCurveTo(b.cx, b.cy, b.tx, b.ty);
+      ctx.stroke();
+    }
+
+    // Crisp tiny angular pebbles at root base
+    ctx.fillStyle = '#9c8b6e';
+    ctx.fillRect(6, 10, 2, 1.5);
+    ctx.fillStyle = '#c4b596';
+    ctx.fillRect(6, 9.5, 1.5, 1);
+    ctx.fillStyle = '#8e7e62';
+    ctx.fillRect(15.5, 10, 2.2, 1.5);
+    ctx.fillStyle = '#bcae8f';
+    ctx.fillRect(15.5, 9.5, 1.5, 1);
+
+    return canvasToLinearTexture(PIXI, canvas);
+  }
+
+  function createLandRubbleSprigTexture(PIXI) {
+    // Crisp tiny angular limestone rock pebbles for quarry mines (ZERO green grass, ZERO blurry ovals!)
+    const w = 20;
+    const h = 12;
+    const canvas = document.createElement('canvas');
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return PIXI.Texture.EMPTY;
+
+    const rocks = [
+      { pts: [[4, 9.5], [5.5, 6.2], [8.6, 5.8], [10.4, 8.8], [8.8, 10.2]], base: '#9e8d70', hi: '#c7b89c' },
+      { pts: [[10.8, 9.4], [12.0, 7.0], [14.8, 7.2], [15.8, 9.6], [13.2, 10.4]], base: '#8c7c62', hi: '#b8a88c' },
+      { pts: [[7.8, 10.0], [9.2, 8.4], [11.4, 8.6], [11.8, 10.4]], base: '#7d6e55', hi: '#aa9b80' }
+    ];
+    for (let i = 0; i < rocks.length; i++) {
+      const r = rocks[i];
+      ctx.fillStyle = r.base;
+      ctx.beginPath();
+      ctx.moveTo(r.pts[0][0], r.pts[0][1]);
+      for (let j = 1; j < r.pts.length; j++) ctx.lineTo(r.pts[j][0], r.pts[j][1]);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = r.hi;
+      ctx.beginPath();
+      ctx.moveTo(r.pts[0][0] + 0.8, r.pts[0][1] - 1.2);
+      ctx.lineTo(r.pts[1][0], r.pts[1][1]);
+      ctx.lineTo(r.pts[2][0], r.pts[2][1]);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    return canvasToLinearTexture(PIXI, canvas);
+  }
+
+  function createOceanBaseTuftTexture(PIXI) {
+    // Crisp 100% pure aquatic micro-kelp blades & basalt pebbles (sharp 1-2px strokes, strictly R < G < B, ZERO warm hues!)
+    const w = 24;
+    const h = 14;
+    const canvas = document.createElement('canvas');
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return PIXI.Texture.EMPTY;
+
+    const blades = [
+      { bx: 5.6,  tx: 2.2,  ty: 5.0, cx: 3.4,  cy: 7.6, lw: 1.15, col: '#0e5264' },
+      { bx: 8.8,  tx: 7.0,  ty: 2.4, cx: 7.6,  cy: 6.2, lw: 1.25, col: '#146b7e' },
+      { bx: 12.2, tx: 11.6, ty: 1.8, cx: 11.8, cy: 5.8, lw: 1.25, col: '#1f8ea2' },
+      { bx: 14.8, tx: 16.8, ty: 3.0, cx: 15.8, cy: 6.4, lw: 1.15, col: '#187c90' },
+      { bx: 18.0, tx: 21.2, ty: 4.8, cx: 19.6, cy: 7.6, lw: 1.10, col: '#0f5a6c' },
+      { bx: 10.6, tx: 9.4,  ty: 3.8, cx: 9.8,  cy: 7.2, lw: 1.00, col: '#32b0c2' },
+      { bx: 13.6, tx: 14.8, ty: 4.2, cx: 14.2, cy: 7.4, lw: 1.00, col: '#48c8d8' }
+    ];
+    ctx.lineCap = 'butt';
+    for (let i = 0; i < blades.length; i++) {
+      const b = blades[i];
+      ctx.strokeStyle = b.col;
+      ctx.lineWidth = b.lw;
+      ctx.beginPath();
+      ctx.moveTo(b.bx, 11.4);
+      ctx.quadraticCurveTo(b.cx, b.cy, b.tx, b.ty);
+      ctx.stroke();
+    }
+
+    // Crisp tiny dark-basalt seabed pebbles (strictly R < G < B)
+    ctx.fillStyle = '#104658';
+    ctx.fillRect(6, 10, 2, 1.5);
+    ctx.fillStyle = '#2d8fa4';
+    ctx.fillRect(6, 9.5, 1.5, 1);
+    ctx.fillStyle = '#0d3e4e';
+    ctx.fillRect(15.5, 10, 2.2, 1.5);
+    ctx.fillStyle = '#268096';
+    ctx.fillRect(15.5, 9.5, 1.5, 1);
+
+    return canvasToLinearTexture(PIXI, canvas);
+  }
+
+  function createOceanRubbleSprigTexture(PIXI) {
+    // Crisp tiny angular dark-basalt seabed pebbles for Ocean quarry mines (strictly R < G < B, ZERO warm hues!)
+    const w = 20;
+    const h = 12;
+    const canvas = document.createElement('canvas');
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return PIXI.Texture.EMPTY;
+
+    const rocks = [
+      { pts: [[4, 9.5], [5.5, 6.2], [8.6, 5.8], [10.4, 8.8], [8.8, 10.2]], base: '#124a5e', hi: '#2b869e' },
+      { pts: [[10.8, 9.4], [12.0, 7.0], [14.8, 7.2], [15.8, 9.6], [13.2, 10.4]], base: '#0e3f52', hi: '#24768e' },
+      { pts: [[7.8, 10.0], [9.2, 8.4], [11.4, 8.6], [11.8, 10.4]], base: '#0b3648', hi: '#1e687e' }
+    ];
+    for (let i = 0; i < rocks.length; i++) {
+      const r = rocks[i];
+      ctx.fillStyle = r.base;
+      ctx.beginPath();
+      ctx.moveTo(r.pts[0][0], r.pts[0][1]);
+      for (let j = 1; j < r.pts.length; j++) ctx.lineTo(r.pts[j][0], r.pts[j][1]);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = r.hi;
+      ctx.beginPath();
+      ctx.moveTo(r.pts[0][0] + 0.8, r.pts[0][1] - 1.2);
+      ctx.lineTo(r.pts[1][0], r.pts[1][1]);
+      ctx.lineTo(r.pts[2][0], r.pts[2][1]);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    return canvasToLinearTexture(PIXI, canvas);
+  }
+
+  function createOceanCausticTexture(PIXI) {
+    const size = 256;
+    const canvas = document.createElement('canvas');
+    canvas.width = size;
+    canvas.height = size;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return PIXI.Texture.EMPTY;
+
+    // Seamless periodic 5x5 jittered Worley caustic light-web (100% tileable across X & Y!)
+    const cells = 5;
+    const rng = mulberry32(90421);
+    const ptsX = new Float32Array(cells * cells);
+    const ptsY = new Float32Array(cells * cells);
+    for (let cy = 0; cy < cells; cy++) {
+      for (let cx = 0; cx < cells; cx++) {
+        const idx = cy * cells + cx;
+        ptsX[idx] = cx + 0.16 + rng() * 0.68;
+        ptsY[idx] = cy + 0.16 + rng() * 0.68;
+      }
+    }
+
+    const img = ctx.createImageData(size, size);
+    const data = img.data;
+    const invSize = 1 / size;
+    const TWO_PI = Math.PI * 2;
+    const cosU3 = new Float32Array(size);
+    const cosU2 = new Float32Array(size);
+    for (let x = 0; x < size; x++) {
+      const u = x * invSize;
+      cosU3[x] = 0.014 * Math.cos(u * TWO_PI * 3.0 - 0.4);
+      cosU2[x] = 0.026 * Math.cos(u * TWO_PI * 2.0 + 1.3);
+    }
+
+    const invFil = 1 / 0.145;
+    const invHalo = 1 / 0.42;
+    const invNode = 1 / 0.30;
+
+    for (let y = 0; y < size; y++) {
+      const v = y * invSize;
+      const sinV2 = 0.026 * Math.sin(v * TWO_PI * 2.0 + 0.7);
+      const sinV3 = 0.014 * Math.sin(v * TWO_PI * 3.0 + 0.9);
+      const rowOff = y * size;
+      for (let x = 0; x < size; x++) {
+        const u = x * invSize;
+        let wu = u + sinV2 + cosU3[x];
+        let wv = v + cosU2[x] + sinV3;
+        if (wu < 0) wu += 1; else if (wu >= 1) wu -= 1;
+        if (wv < 0) wv += 1; else if (wv >= 1) wv -= 1;
+
+        const gx = wu * cells;
+        const gy = wv * cells;
+        const ix = gx | 0;
+        const iy = gy | 0;
+
+        let d1Sq = 99;
+        let d2Sq = 99;
+        let d3Sq = 99;
+        for (let oy = -1; oy <= 1; oy++) {
+          let ny = iy + oy;
+          let wrapY = 0;
+          if (ny < 0) { ny += cells; wrapY = -cells; }
+          else if (ny >= cells) { ny -= cells; wrapY = cells; }
+          const rowCell = ny * cells;
+          for (let ox = -1; ox <= 1; ox++) {
+            let nx = ix + ox;
+            let wrapX = 0;
+            if (nx < 0) { nx += cells; wrapX = -cells; }
+            else if (nx >= cells) { nx -= cells; wrapX = cells; }
+            const pIdx = rowCell + nx;
+            const dx = (ptsX[pIdx] + wrapX) - gx;
+            const dy = (ptsY[pIdx] + wrapY) - gy;
+            const distSq = dx * dx + dy * dy;
+            if (distSq < d1Sq) {
+              d3Sq = d2Sq;
+              d2Sq = d1Sq;
+              d1Sq = distSq;
+            } else if (distSq < d2Sq) {
+              d3Sq = d2Sq;
+              d2Sq = distSq;
+            } else if (distSq < d3Sq) {
+              d3Sq = distSq;
+            }
+          }
+        }
+
+        const d1 = Math.sqrt(d1Sq);
+        const edge = Math.sqrt(d2Sq) - d1;
+        const tri = Math.sqrt(d3Sq) - d1;
+        const ef = edge * invFil;
+        const eh = edge * invHalo;
+        const tn = tri * invNode;
+        const val = clamp(Math.exp(-ef * ef) * 0.86 + Math.exp(-eh * eh) * 0.26 + Math.exp(-tn * tn) * 0.42, 0, 1);
+
+        const idx = (rowOff + x) * 4;
+        data[idx] = 196;
+        data[idx + 1] = 248;
+        data[idx + 2] = 255;
+        data[idx + 3] = Math.round(val * 255);
+      }
+    }
+
+    ctx.putImageData(img, 0, 0);
+    const tex = canvasToLinearTexture(PIXI, canvas);
+    if (tex && tex.baseTexture && PIXI.WRAP_MODES && PIXI.WRAP_MODES.REPEAT !== undefined) {
+      tex.baseTexture.wrapMode = PIXI.WRAP_MODES.REPEAT;
+    }
+    return tex;
+  }
+
+  function createMicroGrainTexture(PIXI, isOcean) {
+    // Seamless periodic 256x256 world-space micro-grain overlay (keeps 2.2x zoom terrain tactility crisp!)
+    // Land: subtle warm sandstone/earth micro-grain; Ocean: 100% pure cool pelagic basalt/sand (strict R < G < B!)
+    const size = 256;
+    const canvas = document.createElement('canvas');
+    canvas.width = size;
+    canvas.height = size;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return PIXI.Texture.EMPTY;
+
+    const img = ctx.createImageData(size, size);
+    const data = img.data;
+    const seedOff = isOcean ? 731 : 211;
+
+    function periodicVNoise(x, y, period, s) {
+      const fx = (x / size) * period;
+      const fy = (y / size) * period;
+      const ix0 = Math.floor(fx) % period;
+      const iy0 = Math.floor(fy) % period;
+      const ix1 = (ix0 + 1) % period;
+      const iy1 = (iy0 + 1) % period;
+      const tx = fx - Math.floor(fx);
+      const ty = fy - Math.floor(fy);
+      const ux = tx * tx * (3 - 2 * tx);
+      const uy = ty * ty * (3 - 2 * ty);
+      const a = hash2i(ix0 + s, iy0 + s * 3);
+      const b = hash2i(ix1 + s, iy0 + s * 3);
+      const c = hash2i(ix0 + s, iy1 + s * 3);
+      const d = hash2i(ix1 + s, iy1 + s * 3);
+      return lerp(lerp(a, b, ux), lerp(c, d, ux), uy);
+    }
+
+    for (let y = 0; y < size; y++) {
+      const rowOff = y * size;
+      for (let x = 0; x < size; x++) {
+        const fine = hash2i((x & 255) + seedOff, (y & 255) + seedOff * 5);
+        const mid = periodicVNoise(x, y, 64, seedOff + 19);
+        const broad = periodicVNoise(x, y, 16, seedOff + 47);
+        const n = fine * 0.42 + mid * 0.38 + broad * 0.20;
+        const idx = (rowOff + x) * 4;
+        if (isOcean) {
+          const outR = Math.round(clamp(16 + n * 28, 6, 48));
+          const outG = Math.max(outR + 18, Math.round(clamp(74 + n * 66, 44, 148)));
+          const outB = Math.max(outG + 14, Math.round(clamp(104 + n * 74, 70, 186)));
+          data[idx] = outR;
+          data[idx + 1] = outG;
+          data[idx + 2] = outB;
+          data[idx + 3] = 185;
+        } else {
+          data[idx] = Math.round(clamp(104 + n * 74, 96, 184));
+          data[idx + 1] = Math.round(clamp(92 + n * 68, 84, 168));
+          data[idx + 2] = Math.round(clamp(68 + n * 54, 60, 130));
+          data[idx + 3] = 185;
+        }
+      }
+    }
+
+    ctx.putImageData(img, 0, 0);
+    const tex = canvasToLinearTexture(PIXI, canvas);
+    if (tex && tex.baseTexture && PIXI.WRAP_MODES && PIXI.WRAP_MODES.REPEAT !== undefined) {
+      tex.baseTexture.wrapMode = PIXI.WRAP_MODES.REPEAT;
+    }
+    return tex;
+  }
+
+  function createAtmosphereTextures(PIXI) {
+    return {
+      softGlowTex: createSoftGlowTexture(PIXI),
+      softShadowTex: createSoftShadowTexture(PIXI),
+      softCloudTex: createSoftCloudTexture(PIXI),
+      sunbeamTex: createSunbeamTexture(PIXI),
+      decalIsoDirtTex: createDecalIsoDirtTexture(PIXI),
+      decalIsoScreeTex: createDecalIsoScreeTexture(PIXI),
+      decalIsoReefTex: createDecalIsoReefTexture(PIXI),
+      landBaseTuftTex: createLandBaseTuftTexture(PIXI),
+      landRubbleSprigTex: createLandRubbleSprigTexture(PIXI),
+      oceanBaseTuftTex: createOceanBaseTuftTexture(PIXI),
+      oceanRubbleSprigTex: createOceanRubbleSprigTexture(PIXI),
+      oceanCausticTex: createOceanCausticTexture(PIXI),
+      landMicroGrainTex: createMicroGrainTexture(PIXI, false),
+      oceanMicroGrainTex: createMicroGrainTexture(PIXI, true)
+    };
+  }
+
+  function destroyAtmosphereTextures(atmoTex) {
+    if (!atmoTex) return;
+    const white = window.PIXI && window.PIXI.Texture && window.PIXI.Texture.WHITE;
+    const empty = window.PIXI && window.PIXI.Texture && window.PIXI.Texture.EMPTY;
+    const keys = [
+      'softGlowTex', 'softShadowTex', 'softCloudTex', 'sunbeamTex',
+      'decalIsoDirtTex', 'decalIsoScreeTex', 'decalIsoReefTex',
+      'landBaseTuftTex', 'landRubbleSprigTex', 'oceanBaseTuftTex', 'oceanRubbleSprigTex',
+      'oceanCausticTex', 'landMicroGrainTex', 'oceanMicroGrainTex'
+    ];
+    for (let i = 0; i < keys.length; i++) {
+      const tex = atmoTex[keys[i]];
+      if (tex && tex !== white && tex !== empty) {
+        try { tex.destroy(true); } catch (_) { /* ignore */ }
+      }
+      atmoTex[keys[i]] = null;
+    }
+  }
+
+  function createAtmospherePools(PIXI, atmoTex) {
+    const ADD_BLEND = (PIXI.BLEND_MODES && PIXI.BLEND_MODES.ADD !== undefined) ? PIXI.BLEND_MODES.ADD : 1;
+
+    // 0. World-space seamless 256x256 terrain micro-grain overlay (above terrainBaker, below farm ripples/decals)
+    let terrainMicroDetailLayer = null;
+    if (atmoTex.landMicroGrainTex) {
+      if (typeof PIXI.TilingSprite === 'function') {
+        terrainMicroDetailLayer = new PIXI.TilingSprite(atmoTex.landMicroGrainTex, WORLD_W, WORLD_H);
+        terrainMicroDetailLayer.tileScale.set(0.5, 0.5);
+      } else {
+        terrainMicroDetailLayer = new PIXI.Sprite(atmoTex.landMicroGrainTex);
+        terrainMicroDetailLayer.width = WORLD_W;
+        terrainMicroDetailLayer.height = WORLD_H;
+      }
+      terrainMicroDetailLayer.name = 'capital_terrain_micro_detail';
+      terrainMicroDetailLayer.alpha = 0.055;
+    }
+
+    // 1. Farm wheat / kelp wind-wave shimmer band pool (3 sprites, ADD blend)
+    const farmRippleLayer = new PIXI.Container();
+    farmRippleLayer.name = 'capital_farm_ripple_layer';
+    const farmRippleSprites = [];
+    for (let i = 0; i < 3; i++) {
+      const sp = new PIXI.Sprite(atmoTex.softCloudTex);
+      sp.anchor.set(0.5, 0.5);
+      sp.blendMode = ADD_BLEND;
+      sp.visible = false;
+      farmRippleLayer.addChild(sp);
+      farmRippleSprites.push(sp);
+    }
+
+    // 1b. True 2:1 isometric diamond packed-earth / sea-sand foundation pads (wild grass/seabed buildings ONLY!)
+    const groundDecalLayer = new PIXI.Container();
+    groundDecalLayer.name = 'capital_ground_decal_layer';
+
+    // 2. Empty compatibility container — ZERO runtime fuzzy round ovals under static buildings/walls/wonders/trees!
+    //    (Baked @2x atlas contact creases + unified NW->SE cast shadows replace all static AO ellipses!)
+    const contactAoLayer = new PIXI.Container();
+    contactAoLayer.name = 'capital_contact_ao_layer';
+
+    // 3. Moving actor soft shadow pool (64 sprites, zero per-frame allocations) + smooth wake Graphics
+    const actorShadowLayer = new PIXI.Container();
+    actorShadowLayer.name = 'capital_actor_shadow_layer';
+    const actorShadowPool = [];
+    for (let i = 0; i < 64; i++) {
+      const sp = new PIXI.Sprite(atmoTex.softShadowTex);
+      sp.anchor.set(0.5, 0.5);
+      sp.visible = false;
+      actorShadowLayer.addChild(sp);
+      actorShadowPool.push(sp);
+    }
+    const actorShadowGfx = new PIXI.Graphics();
+    actorShadowGfx.name = 'capital_actor_wakes';
+    actorShadowLayer.addChild(actorShadowGfx);
+
+    // 4. Slow NW -> SE valley cloud shadows (5 large organic sprites) + soaring flock ground shadows (7 sprites)
+    const cloudShadowLayer = new PIXI.Container();
+    cloudShadowLayer.name = 'capital_cloud_shadow_layer';
+    const cloudConfigs = [
+      { ox: 140, oy: 120, scale: 3.6, aspectX: 1.34, aspectY: 0.82, rot: 0.34, speed: 12.5, alpha: 0.155, phase: 0.4 },
+      { ox: 690, oy: 80,  scale: 2.8, aspectX: 1.28, aspectY: 0.86, rot: 0.28, speed: 15.2, alpha: 0.132, phase: 1.9 },
+      { ox: 1120, oy: 290, scale: 4.1, aspectX: 1.38, aspectY: 0.80, rot: 0.38, speed: 10.6, alpha: 0.165, phase: 3.1 },
+      { ox: 360, oy: 470, scale: 3.2, aspectX: 1.30, aspectY: 0.84, rot: 0.31, speed: 13.8, alpha: 0.145, phase: 4.6 },
+      { ox: 910, oy: 560, scale: 2.5, aspectX: 1.24, aspectY: 0.88, rot: 0.26, speed: 16.4, alpha: 0.125, phase: 5.7 }
+    ];
+    const cloudShadowSprites = [];
+    for (let i = 0; i < cloudConfigs.length; i++) {
+      const cfg = cloudConfigs[i];
+      const sp = new PIXI.Sprite(atmoTex.softCloudTex);
+      sp.anchor.set(0.5, 0.5);
+      sp.rotation = cfg.rot;
+      sp.scale.set(cfg.scale * cfg.aspectX, cfg.scale * cfg.aspectY);
+      cloudShadowLayer.addChild(sp);
+      cloudShadowSprites.push({ sprite: sp, cfg: cfg });
+    }
+
+    // 2 soaring flocks (4 + 3 = 7 birds on Land / 7 bioluminescent reef-rays & fish on Ocean)
+    const birdFlocks = [
+      {
+        startX: -140,
+        startY: 225,
+        vx: 27.5,
+        vy: -5.4,
+        spanX: WORLD_W + 340,
+        waveAmp: 22,
+        waveFreq: 0.24,
+        phase: 0.7,
+        members: [
+          { dx: 0,   dy: 0,   size: 1.04, flapFreq: 5.4, phase: 0.0,  isJelly: false },
+          { dx: -17, dy: -10, size: 0.92, flapFreq: 5.8, phase: 1.1,  isJelly: false },
+          { dx: -19, dy: 11,  size: 0.90, flapFreq: 5.6, phase: 2.3,  isJelly: false },
+          { dx: -34, dy: -18, size: 0.84, flapFreq: 6.1, phase: 3.4,  isJelly: true  }
+        ]
+      },
+      {
+        startX: 520,
+        startY: 465,
+        vx: 21.5,
+        vy: -8.6,
+        spanX: WORLD_W + 360,
+        waveAmp: 18,
+        waveFreq: 0.20,
+        phase: 3.5,
+        members: [
+          { dx: 0,   dy: 0,   size: 0.96, flapFreq: 5.2, phase: 0.6,  isJelly: false },
+          { dx: -16, dy: -9,  size: 0.86, flapFreq: 5.7, phase: 1.9,  isJelly: true  },
+          { dx: -18, dy: 10,  size: 0.84, flapFreq: 5.5, phase: 3.1,  isJelly: false }
+        ]
+      }
+    ];
+
+    const totalBirdCount = 7;
+    const birdShadowSprites = [];
+    for (let i = 0; i < totalBirdCount; i++) {
+      const sp = new PIXI.Sprite(atmoTex.softShadowTex);
+      sp.anchor.set(0.5, 0.5);
+      sp.visible = false;
+      cloudShadowLayer.addChild(sp);
+      birdShadowSprites.push(sp);
+    }
+
+    // 5. Dynamic waterfall mist & plunge spray layer (14 softCloudTex puffs + 10 softGlowTex shimmers)
+    const waterfallMistLayer = new PIXI.Container();
+    waterfallMistLayer.name = 'capital_waterfall_mist_layer';
+    const waterfallMistSprites = [];
+    for (let i = 0; i < 14; i++) {
+      const sp = new PIXI.Sprite(atmoTex.softCloudTex);
+      sp.anchor.set(0.5, 0.5);
+      waterfallMistLayer.addChild(sp);
+      waterfallMistSprites.push(sp);
+    }
+    const waterfallShimmerSprites = [];
+    for (let i = 0; i < 10; i++) {
+      const sp = new PIXI.Sprite(atmoTex.softGlowTex);
+      sp.anchor.set(0.5, 0.5);
+      sp.blendMode = ADD_BLEND;
+      waterfallMistLayer.addChild(sp);
+      waterfallShimmerSprites.push(sp);
+    }
+
+    // 6. Silky rising chimney smoke, hearth woodsmoke & hydrothermal plumes (56 softCloudTex puffs)
+    const smokeLayer = new PIXI.Container();
+    smokeLayer.name = 'capital_smoke_layer';
+    const smokeSprites = [];
+    for (let i = 0; i < 56; i++) {
+      const sp = new PIXI.Sprite(atmoTex.softCloudTex);
+      sp.anchor.set(0.5, 0.5);
+      sp.visible = false;
+      smokeLayer.addChild(sp);
+      smokeSprites.push(sp);
+    }
+
+    // 6b. Ocean live underwater caustic light-web veil OVER buildings & seabed (hidden on Land for zero cost!)
+    const oceanCausticOverlay = new PIXI.Container();
+    oceanCausticOverlay.name = 'capital_ocean_caustic_overlay';
+    oceanCausticOverlay.visible = false;
+    let oceanCausticA = null;
+    let oceanCausticB = null;
+    if (atmoTex.oceanCausticTex) {
+      if (typeof PIXI.TilingSprite === 'function') {
+        oceanCausticA = new PIXI.TilingSprite(atmoTex.oceanCausticTex, WORLD_W, WORLD_H);
+        oceanCausticA.tileScale.set(1.35, 0.82);
+        oceanCausticA.blendMode = ADD_BLEND;
+        oceanCausticA.tint = 0x5eead4;
+        oceanCausticA.alpha = 0.058;
+        oceanCausticOverlay.addChild(oceanCausticA);
+
+        oceanCausticB = new PIXI.TilingSprite(atmoTex.oceanCausticTex, WORLD_W, WORLD_H);
+        oceanCausticB.tileScale.set(1.85, 1.12);
+        oceanCausticB.blendMode = ADD_BLEND;
+        oceanCausticB.tint = 0x38bdf8;
+        oceanCausticB.alpha = 0.048;
+        oceanCausticOverlay.addChild(oceanCausticB);
+      } else {
+        oceanCausticA = new PIXI.Sprite(atmoTex.oceanCausticTex);
+        oceanCausticA.width = WORLD_W + 160;
+        oceanCausticA.height = WORLD_H + 120;
+        oceanCausticA.blendMode = ADD_BLEND;
+        oceanCausticA.tint = 0x5eead4;
+        oceanCausticA.alpha = 0.058;
+        oceanCausticOverlay.addChild(oceanCausticA);
+
+        oceanCausticB = new PIXI.Sprite(atmoTex.oceanCausticTex);
+        oceanCausticB.width = WORLD_W + 160;
+        oceanCausticB.height = WORLD_H + 120;
+        oceanCausticB.blendMode = ADD_BLEND;
+        oceanCausticB.tint = 0x38bdf8;
+        oceanCausticB.alpha = 0.048;
+        oceanCausticOverlay.addChild(oceanCausticB);
+      }
+    }
+
+    // 7. Restrained soft additive bloom glow pool (36 softGlowTex sprites, ADD blend)
+    const bloomLayer = new PIXI.Container();
+    bloomLayer.name = 'capital_bloom_layer';
+    const bloomSprites = [];
+    for (let i = 0; i < 36; i++) {
+      const sp = new PIXI.Sprite(atmoTex.softGlowTex);
+      sp.anchor.set(0.5, 0.5);
+      sp.blendMode = ADD_BLEND;
+      sp.visible = false;
+      bloomLayer.addChild(sp);
+      bloomSprites.push(sp);
+    }
+
+    // 8. High-altitude soaring bird flocks / deep-sea bioluminescent reef-ray shoals
+    const birdFlockLayer = new PIXI.Container();
+    birdFlockLayer.name = 'capital_bird_flock_layer';
+    const birdOceanGlows = [];
+    for (let i = 0; i < totalBirdCount; i++) {
+      const sp = new PIXI.Sprite(atmoTex.softGlowTex);
+      sp.anchor.set(0.5, 0.5);
+      sp.blendMode = ADD_BLEND;
+      sp.visible = false;
+      birdFlockLayer.addChild(sp);
+      birdOceanGlows.push(sp);
+    }
+    const birdFlockGfx = new PIXI.Graphics();
+    birdFlockGfx.name = 'capital_bird_flock_gfx';
+    birdFlockLayer.addChild(birdFlockGfx);
+
+    // 9. Soft diagonal volumetric Tyndall sunbeams (5 wide light shafts, NW -> SE, ADD blend)
+    const sunbeamLayer = new PIXI.Container();
+    sunbeamLayer.name = 'capital_sunbeam_layer';
+    const sunbeamConfigs = [
+      { bx: 215, by: 235, sx: 1.75, sy: 5.2, baseAlpha: 0.068, phase: 0.4, speed: 0.24, sway: 26 },
+      { bx: 515, by: 270, sx: 2.20, sy: 5.8, baseAlpha: 0.084, phase: 1.7, speed: 0.20, sway: 32 },
+      { bx: 745, by: 195, sx: 1.55, sy: 4.8, baseAlpha: 0.064, phase: 2.9, speed: 0.27, sway: 22 },
+      { bx: 970, by: 280, sx: 2.05, sy: 5.5, baseAlpha: 0.088, phase: 4.1, speed: 0.22, sway: 28 },
+      { bx: 365, by: 455, sx: 1.85, sy: 4.9, baseAlpha: 0.062, phase: 5.2, speed: 0.25, sway: 24 }
+    ];
+    const sunbeamSprites = [];
+    for (let i = 0; i < sunbeamConfigs.length; i++) {
+      const cfg = sunbeamConfigs[i];
+      const sp = new PIXI.Sprite(atmoTex.sunbeamTex);
+      sp.anchor.set(0.5, 0.5);
+      sp.blendMode = ADD_BLEND;
+      sp.scale.set(cfg.sx, cfg.sy);
+      sunbeamLayer.addChild(sp);
+      sunbeamSprites.push({ sprite: sp, cfg: cfg });
+    }
+
+    return {
+      terrainMicroDetailLayer: terrainMicroDetailLayer,
+      farmRippleLayer: farmRippleLayer,
+      farmRippleSprites: farmRippleSprites,
+      groundDecalLayer: groundDecalLayer,
+      contactAoLayer: contactAoLayer,
+      actorShadowLayer: actorShadowLayer,
+      actorShadowPool: actorShadowPool,
+      actorShadowGfx: actorShadowGfx,
+      cloudShadowLayer: cloudShadowLayer,
+      cloudShadowSprites: cloudShadowSprites,
+      birdShadowSprites: birdShadowSprites,
+      birdFlocks: birdFlocks,
+      waterfallMistLayer: waterfallMistLayer,
+      waterfallMistSprites: waterfallMistSprites,
+      waterfallShimmerSprites: waterfallShimmerSprites,
+      smokeLayer: smokeLayer,
+      smokeSprites: smokeSprites,
+      oceanCausticOverlay: oceanCausticOverlay,
+      oceanCausticA: oceanCausticA,
+      oceanCausticB: oceanCausticB,
+      bloomLayer: bloomLayer,
+      bloomSprites: bloomSprites,
+      birdFlockLayer: birdFlockLayer,
+      birdOceanGlows: birdOceanGlows,
+      birdFlockGfx: birdFlockGfx,
+      sunbeamLayer: sunbeamLayer,
+      sunbeamSprites: sunbeamSprites
+    };
+  }
+
+  function addGroundDecalSprite(PIXI, container, tex, x, y, rx, ry, alpha, tint) {
+    if (!container || !tex) return null;
+    const sp = new PIXI.Sprite(tex);
+    sp.anchor.set(0.5, 0.5);
+    sp.position.set(x, y);
+    sp.scale.set(Math.abs(rx) / 64, Math.abs(ry) / 32);
+    sp.alpha = alpha;
+    sp.tint = tint !== undefined ? tint : 0xffffff;
+    container.addChild(sp);
+    return sp;
+  }
+
+  function addBaseOverlapTuft(PIXI, worldObjects, tex, x, y, zIndex, scale, alpha, tint) {
+    if (!worldObjects || !tex) return null;
+    const sp = new PIXI.Sprite(tex);
+    sp.anchor.set(0.5, 0.78);
+    sp.position.set(x, y);
+    sp.scale.set(Math.abs(scale), Math.abs(scale));
+    sp.alpha = alpha;
+    sp.tint = tint !== undefined ? tint : 0xffffff;
+    sp.zIndex = zIndex;
+    worldObjects.addChild(sp);
+    return sp;
+  }
+
 
   // =========================================================================
   // 10. Crisp HiDPI DOM District Micro-Tags (Zero Blurry Canvas PIXI.Text!)
@@ -2125,9 +3438,10 @@
     }
 
     const metrics = computeCityMetrics(state, profile, isOcean, anc);
-    const structures = computePlacedStructures(state, profile, metrics, anc);
+    const structures = computePlacedStructures(state, profile, metrics, anc, roadMap);
     const wallPieces = computeWallPieces(metrics, anc);
     const aqueductPieces = computeAqueductPieces(metrics);
+    const clusterAccents = computeQuarryAndClusterAccents(metrics, structures, wallPieces, aqueductPieces, anc, roadMap);
 
     m.isOcean = isOcean;
     m.trackAnc = anc;
@@ -2136,6 +3450,7 @@
     m.structures = structures;
     m.wallPieces = wallPieces;
     m.aqueductPieces = aqueductPieces;
+    m.clusterAccents = clusterAccents;
 
     // Evaluate real ring-by-ring forest clearing & active logging edge stumps!
     const allWild = getWildernessProps(anc, isOcean);
@@ -2185,8 +3500,8 @@
       const cand = isOcean ? URBAN_ORNAMENTALS.ocean : URBAN_ORNAMENTALS.land;
       for (let i = 0; i < cand.length; i++) {
         const ot = cand[i];
-        let blocked = false;
-        for (let k = 0; k < structures.length; k++) {
+        let blocked = isInHardBuildingExclusion(ot.x, ot.y, isOcean);
+        for (let k = 0; !blocked && k < structures.length; k++) {
           const st = structures[k];
           if (Math.hypot(ot.x - st.x, (ot.y - st.y) * 1.15) < (st.isWonder ? 46 : 28)) {
             blocked = true;
@@ -2211,12 +3526,14 @@
     m.stumpList = stumpList;
     m.urbanTrees = ornamentals;
 
-    // Re-bake static 1280x720 TerrainBaker RenderTexture ONLY when bake signature changes!
+    // Re-bake static TerrainBaker RenderTexture (2560x1440 physical -> 1280x720 logical) ONLY when bake signature changes!
+    const wildW = wildImg ? (wildImg.naturalWidth || wildImg.width || 1) : 0;
+    const pavedW = pavedImg ? (pavedImg.naturalWidth || pavedImg.width || 1) : 0;
     const bakeSig = [
       isOcean ? 'O' : 'L',
       habitat,
-      wildImg ? 1 : 0,
-      pavedImg ? 1 : 0,
+      wildW,
+      pavedW,
       metrics.era,
       metrics.isDayOne ? 1 : 0,
       Math.min(20, metrics.totalBld),
@@ -2233,15 +3550,20 @@
       m.forceRebake = false;
       m.lastBakeSignature = bakeSig;
       const composedCanvas = composeWildPavedTerrainCanvas(m, metrics, anc, wildImg, pavedImg, roadMap, stumpList);
+      const bakedRes = m.blendCanvasScale || 1;
       const tempBt = PIXI.BaseTexture.from(composedCanvas, {
-        scaleMode: PIXI.SCALE_MODES.NEAREST,
-        mipmap: PIXI.MIPMAP_MODES ? PIXI.MIPMAP_MODES.OFF : 0,
-        resolution: 1
+        scaleMode: PIXI.SCALE_MODES.LINEAR,
+        mipmap: PIXI.MIPMAP_MODES ? PIXI.MIPMAP_MODES.POW2 : 0,
+        resolution: bakedRes
       });
+      tempBt.scaleMode = PIXI.SCALE_MODES.LINEAR;
       const tempTex = new PIXI.Texture(tempBt);
       try {
         m.terrainBaker.bake(function (temp) {
           const sp = new PIXI.Sprite(tempTex);
+          // Always lock logical coverage to exact 1280x720 world bounds (zero 2x crop/zoom bug!)
+          sp.width = WORLD_W;
+          sp.height = WORLD_H;
           temp.addChild(sp);
         });
       } finally {
@@ -2249,37 +3571,144 @@
       }
     }
 
-    // Rebuild Y-sorted worldObjects container cleanly
+    // Bind seamless 256x256 world-space terrain micro-grain overlay (Land warm stone/earth vs Ocean cool pelagic basalt)
+    if (m.terrainMicroDetailLayer && m.atmoTex) {
+      const grainTex = isOcean ? m.atmoTex.oceanMicroGrainTex : m.atmoTex.landMicroGrainTex;
+      if (grainTex && m.terrainMicroDetailLayer.texture !== grainTex) {
+        m.terrainMicroDetailLayer.texture = grainTex;
+      }
+      m.terrainMicroDetailLayer.alpha = 0.055;
+      m.terrainMicroDetailLayer.tint = 0xffffff;
+    }
+
+    // Rebuild Y-sorted worldObjects & 2:1 isometric diamond wild-ground foundation pads cleanly (never destroy shared textures!)
     const oldObjs = m.worldObjects.removeChildren();
     for (let i = 0; i < oldObjs.length; i++) {
       try { oldObjs[i].destroy({ children: true, texture: false, baseTexture: false }); } catch (_) { /* ignore */ }
     }
+    if (m.groundDecalLayer) {
+      const oldDecals = m.groundDecalLayer.removeChildren();
+      for (let i = 0; i < oldDecals.length; i++) {
+        try { oldDecals[i].destroy({ children: true, texture: false, baseTexture: false }); } catch (_) { /* ignore */ }
+      }
+    }
+    // Keep contactAoLayer strictly empty for static structures (zero runtime fuzzy round ovals under buildings/walls/wonders/trees!)
+    if (m.contactAoLayer) {
+      const oldAo = m.contactAoLayer.removeChildren();
+      for (let i = 0; i < oldAo.length; i++) {
+        try { oldAo[i].destroy({ children: true, texture: false, baseTexture: false }); } catch (_) { /* ignore */ }
+      }
+    }
+    const decalLayer = m.groundDecalLayer;
+    const decalIsoScreeTex = m.atmoTex ? m.atmoTex.decalIsoScreeTex : null;
+    const decalIsoDirtTex = m.atmoTex ? m.atmoTex.decalIsoDirtTex : null;
+    const decalIsoReefTex = m.atmoTex ? m.atmoTex.decalIsoReefTex : null;
+    const baseTuftTex = m.atmoTex ? (isOcean ? m.atmoTex.oceanBaseTuftTex : m.atmoTex.landBaseTuftTex) : null;
+    const rubbleTuftTex = m.atmoTex ? (isOcean ? m.atmoTex.oceanRubbleSprigTex : m.atmoTex.landRubbleSprigTex) : null;
+
+    function getBaseFootprintW(spriteKey, scale, fallbackLogicalW) {
+      const fm = core && core.assets && typeof core.assets.getFrameMeta === 'function'
+        ? core.assets.getFrameMeta(spriteKey)
+        : null;
+      const lw = (fm && typeof fm.logicalW === 'number' && fm.logicalW > 0)
+        ? fm.logicalW
+        : ((fm && typeof fm.origW === 'number' && fm.origW > 0) ? fm.origW * 0.5 : fallbackLogicalW);
+      return lw * (scale || 1.0);
+    }
+
+    function isOnStoneSurface(px, py) {
+      if (isOnAcropolisPlatform(px, py)) return true;
+      if (isOnPavedPlaza(px, py, isOcean, metrics.isDayOne)) return true;
+      if (isOnStoneQuayOrStairs(px, py, isOcean)) return true;
+      return false;
+    }
+
+    function isNearActiveRoad(px, py, pad) {
+      for (let r = 0; r < metrics.activeRoads.length; r++) {
+        const pts = roadMap[metrics.activeRoads[r]];
+        if (pts && distToPolyline(px, py, pts) < pad) return true;
+      }
+      return false;
+    }
+
+    function tuckForegroundTufts(seedKey, idx, x, y, spreadX, sc, opts) {
+      const o = opts || {};
+      // STRICTLY SKIP tufts on Acropolis stone platform, central cobblestone/pearl plaza, stone quays/piers/bridges/stairs!
+      if (o.isWonder || o.isHarbor) return;
+      if (isOnAcropolisPlatform(x, y)) return;
+      if (isOnPavedPlaza(x, y, isOcean, metrics.isDayOne)) return;
+      if (isOnStoneQuayOrStairs(x, y, isOcean)) return;
+
+      // For barren quarry mines: crisp tiny angular limestone/basalt rock pebbles flanking mine mouths, NEVER green grass!
+      const isMine = !!o.isMine;
+      const activeTex = isMine ? rubbleTuftTex : baseTuftTex;
+      if (!activeTex) return;
+
+      const count = isMine
+        ? 2
+        : (o.count !== undefined ? o.count : (hashSlotVar(seedKey, idx, 11) < 0.65 ? 2 : 1));
+      const baseSide = hashSlotVar(seedKey, idx, 12) < 0.5 ? -1 : 1;
+
+      for (let k = 0; k < count; k++) {
+        const side = count === 2 ? (k === 0 ? -1 : 1) : baseSide;
+        const hX = hashSlotVar(seedKey, idx * 4 + k, 13);
+        const hY = hashSlotVar(seedKey, idx * 4 + k, 14);
+        const hS = hashSlotVar(seedKey, idx * 4 + k, 15);
+        const hA = hashSlotVar(seedKey, idx * 4 + k, 16);
+        const hT = hashSlotVar(seedKey, idx * 4 + k, 17);
+
+        const tx = x + side * spreadX * lerp(0.42, 0.68, hX);
+        const ty = y + lerp(1.0, 3.2, hY) + (o.slopeDy ? side * o.slopeDy : 0);
+        if (isInRiverAvoid(tx, ty, anc, -2)) continue;
+        if (isOnStoneSurface(tx, ty)) continue;
+        if (isNearActiveRoad(tx, ty, 20)) continue;
+
+        let tint = 0xffffff;
+        if (isOcean) {
+          tint = isMine
+            ? (hT < 0.5 ? 0xa5e8f4 : 0xc2f2fc)
+            : (hT < 0.40 ? 0xffffff : (hT < 0.75 ? 0xcffafe : 0xbae6fd));
+        } else if (isMine) {
+          tint = hT < 0.5 ? 0xf2ebe0 : 0xe4dac8;
+        } else if (o.ashMuted) {
+          tint = hT < 0.5 ? 0xd8d2c0 : 0xe2dcc8;
+        } else {
+          tint = hT < 0.55 ? 0xffffff : 0xf2eed8;
+        }
+
+        const tuftSc = isMine ? lerp(0.36, 0.44, hS) : lerp(0.34, 0.48, hS);
+        const tuftAlpha = lerp(0.60, 0.75, hA);
+        addBaseOverlapTuft(PIXI, m.worldObjects, activeTex, tx, ty, y + 1.5, tuftSc, tuftAlpha, tint);
+      }
+    }
+
     m.pendingTextures = [];
     m.swayTreeNodes = [];
     m.clickableWalls = [];
     m.clickableTrees = [];
     m.smokeEmitters = [];
     m.windmillNodes = [];
+    m.bloomAnchors = [];
 
-    // 1. Felled Tree Stumps & Stacked Logs along Active Logging Frontier
+    // 1. Felled Tree Stumps & Stacked Logs along Active Logging Frontier (strict positive scale.x!)
     for (let i = 0; i < stumpList.length; i++) {
       const st = stumpList[i];
       const sp = createAnchoredSprite(PIXI, core, st.stumpKey, st.x, st.y, st.scale * 0.92, 0.76, m.pendingTextures);
-      if (st.flipX) sp.scale.x = -Math.abs(sp.scale.x);
-      sp.zIndex = Math.round(st.y);
+      sp.scale.x = Math.abs(sp.scale.x);
+      sp.zIndex = st.y;
       m.worldObjects.addChild(sp);
     }
 
-    // 2. Low Bushes / Boulders / Reef Corals
+    // 2. Low Bushes / Boulders / Reef Corals (strict positive scale.x!)
     for (let i = 0; i < standingBushes.length; i++) {
       const bsh = standingBushes[i];
       const sp = createAnchoredSprite(PIXI, core, bsh.spriteKey, bsh.x, bsh.y, bsh.scale, 0.80, m.pendingTextures);
-      if (bsh.flipX) sp.scale.x = -Math.abs(sp.scale.x);
-      sp.zIndex = Math.round(bsh.y);
+      sp.scale.x = Math.abs(sp.scale.x);
+      sp.zIndex = bsh.y;
       m.worldObjects.addChild(sp);
     }
 
-    // 3. Standing Dense Overlapping Groves & Individual Trees (Option-A AoE2 Atlases!)
+    // 3. Standing Dense Overlapping Groves & Individual Trees (Option-A AoE2 Atlases, strict NW->SE shadow alignment!)
     for (let i = 0; i < standingTrees.length; i++) {
       const tr = standingTrees[i];
       let key = tr.spriteKey;
@@ -2287,82 +3716,207 @@
         key = tr.kind === 'grove' ? 'aoe_grove_autumn' : 'aoe_tree_autumn_1';
       }
       const sp = createAnchoredSprite(PIXI, core, key, tr.x, tr.y, tr.scale, 0.86, m.pendingTextures);
-      sp.scale.x = tr.flipX ? -Math.abs(sp.scale.x) : Math.abs(sp.scale.x);
-      sp.zIndex = Math.round(tr.y);
+      sp.scale.x = Math.abs(sp.scale.x);
+      sp.zIndex = tr.y;
       m.worldObjects.addChild(sp);
 
+      const isGrove = tr.kind === 'grove';
       m.swayTreeNodes.push({
         sprite: sp,
         phase: tr.phase,
-        amp: isOcean ? (tr.kind === 'grove' ? 0.022 : 0.036) : (tr.kind === 'grove' ? 0.008 : 0.015)
+        spatial: tr.x * 0.0085 + tr.y * 0.0055,
+        amp: isOcean ? (isGrove ? 0.025 : 0.042) : (isGrove ? 0.009 : 0.017)
       });
       m.clickableTrees.push({
         id: tr.id,
         x: tr.x,
         y: tr.y,
-        r: tr.kind === 'grove' ? 30 : 18,
+        r: isGrove ? 30 : 18,
         sprite: sp
       });
     }
 
-    // 4. Ornamental Urban Trees & Slender Cypresses weaving between city houses & plazas!
+    // 4. Ornamental Urban Trees & Slender Cypresses weaving between city houses & plazas (strict NW->SE shadow alignment!)
     for (let i = 0; i < ornamentals.length; i++) {
       const ot = ornamentals[i];
       const sp = createAnchoredSprite(PIXI, core, ot.key, ot.x, ot.y, ot.s, 0.89, m.pendingTextures);
-      if (i % 2 === 1) sp.scale.x = -Math.abs(sp.scale.x);
-      sp.zIndex = Math.round(ot.y);
+      sp.scale.x = Math.abs(sp.scale.x);
+      sp.zIndex = ot.y;
       m.worldObjects.addChild(sp);
+
       m.swayTreeNodes.push({
         sprite: sp,
         phase: i * 1.17,
-        amp: isOcean ? 0.028 : 0.012
+        spatial: ot.x * 0.0085 + ot.y * 0.0055,
+        amp: isOcean ? 0.032 : 0.014
       });
+    }
+
+    // 4b. Quarry Boulders/Rubble/Timber & Dense-Cluster Ornamental Rock/Bush/Coral Accents (strict positive scale.x!)
+    for (let i = 0; i < clusterAccents.length; i++) {
+      const acc = clusterAccents[i];
+      const sp = createAnchoredSprite(PIXI, core, acc.key, acc.x, acc.y, acc.s, 0.80, m.pendingTextures);
+      sp.scale.x = Math.abs(sp.scale.x);
+      if (acc.tint && acc.tint !== 0xffffff) sp.tint = acc.tint;
+      sp.zIndex = acc.y;
+      m.worldObjects.addChild(sp);
+
+      if (acc.sway) {
+        m.swayTreeNodes.push({
+          sprite: sp,
+          phase: i * 1.63 + 0.4,
+          spatial: acc.x * 0.009 + acc.y * 0.006,
+          amp: 0.028
+        });
+      }
     }
 
     // 5. Day-1 / Era-1 Cozy Camp Hearth (aoe_camp_hearth / aoe_o_hearth) at anchors.center!
     if (metrics.era === 1 && metrics.totalBld <= 4) {
       const hearthKey = isOcean ? 'aoe_o_hearth' : 'aoe_camp_hearth';
-      const hearthSp = createAnchoredSprite(PIXI, core, hearthKey, anc.center[0], anc.center[1] + 4, 0.96, 0.80, m.pendingTextures);
-      hearthSp.zIndex = Math.round(anc.center[1] + 4);
+      const hx = anc.center[0];
+      const hy = anc.center[1] + 4;
+      const hearthSp = createAnchoredSprite(PIXI, core, hearthKey, hx, hy, 0.96, 0.80, m.pendingTextures);
+      hearthSp.scale.x = Math.abs(hearthSp.scale.x);
+      hearthSp.zIndex = hy;
       m.worldObjects.addChild(hearthSp);
       m.hearthSprite = hearthSp;
+
+      const hearthBaseW = getBaseFootprintW(hearthKey, 0.96, 68);
+      if (!isOnStoneSurface(hx, hy) && !isNearActiveRoad(hx, hy, 22)) {
+        const hRx = hearthBaseW * 0.44;
+        addGroundDecalSprite(
+          PIXI, decalLayer, isOcean ? decalIsoReefTex : decalIsoDirtTex,
+          hx, hy + 1, hRx, hRx * 0.5,
+          isOcean ? 0.28 : 0.26, 0xffffff
+        );
+      }
+      tuckForegroundTufts('hearth', 0, hx, hy, hearthBaseW * 0.36, 0.92, { count: 2 });
     } else {
       m.hearthSprite = null;
     }
 
-    // 6. Elevated Stone Aqueduct / Hydrothermal Conduit Arches
+    // 6. Elevated Hydrothermal Conduit Arches (Ocean only; zero static runtime AO ovals or blocky pads!)
     for (let i = 0; i < aqueductPieces.length; i++) {
       const aq = aqueductPieces[i];
-      const sp = createAnchoredSprite(PIXI, core, aq.key, aq.x, aq.y, aq.scale || 0.88, 0.78, m.pendingTextures);
-      sp.zIndex = Math.round(aq.y);
+      const aqSc = aq.scale || 0.86;
+      const sp = createAnchoredSprite(PIXI, core, aq.key, aq.x, aq.y, aqSc, 0.78, m.pendingTextures);
+      sp.scale.x = Math.abs(sp.scale.x);
+      sp.zIndex = aq.y;
       m.worldObjects.addChild(sp);
+
+      const aqBaseW = getBaseFootprintW(aq.key, aqSc, 76);
+      tuckForegroundTufts('aqueduct', i, aq.x, aq.y, aqBaseW * 0.32, aqSc, { count: 1, slopeDy: isOcean ? 3.5 : -3.5 });
     }
 
-    // 7. Organic Asymmetric Hillside Walls, Dark-Roofed Towers & Grand Gatehouses
+    // 7. Organic Asymmetric Hillside Walls, Dark-Roofed Towers & Grand Gatehouses (baked NW->SE shadows only!)
     for (let i = 0; i < wallPieces.length; i++) {
       const wp = wallPieces[i];
-      const sp = createAnchoredSprite(PIXI, core, wp.key, wp.x, wp.y, wp.scale || 0.92, 0.80, m.pendingTextures);
-      sp.zIndex = Math.round(wp.y);
+      const wpSc = wp.scale || 0.92;
+      const sp = createAnchoredSprite(PIXI, core, wp.key, wp.x, wp.y, wpSc, 0.80, m.pendingTextures);
+      sp.scale.x = Math.abs(sp.scale.x);
+      sp.zIndex = wp.y;
       m.worldObjects.addChild(sp);
+
+      const isWallNE = wp.key.indexOf('_ne') >= 0;
+      const isWallNW = wp.key.indexOf('_nw') >= 0;
+      const wHash = hashSlotVar('wall_dec', i, 1);
+      const wpFallbackW = wp.kind === 'gate' ? 88 : (wp.kind === 'tower' ? 54 : 60);
+      const wpBaseW = getBaseFootprintW(wp.key, wpSc, wpFallbackW);
+      // Only square watchtowers on wild grass/seabed get a subtle 2:1 diamond pad (NEVER thin curtain walls or roads!)
+      if (wp.kind === 'tower' && !isOnStoneSurface(wp.x, wp.y) && !isNearActiveRoad(wp.x, wp.y, 22)) {
+        const twRx = wpBaseW * 0.42;
+        addGroundDecalSprite(
+          PIXI, decalLayer, isOcean ? decalIsoReefTex : decalIsoDirtTex,
+          wp.x, wp.y + 1, twRx, twRx * 0.5,
+          lerp(0.24, 0.29, wHash), 0xffffff
+        );
+      }
+
+      tuckForegroundTufts('wall', i, wp.x, wp.y, wpBaseW * 0.30, wpSc, {
+        count: 1,
+        slopeDy: isWallNE ? -3.5 : (isWallNW ? 3.5 : 0)
+      });
 
       if (wp.kind === 'tower' || wp.kind === 'gate') {
         m.clickableWalls.push({ x: wp.x, y: wp.y, kind: wp.kind, r: wp.kind === 'gate' ? 30 : 22 });
+        m.bloomAnchors.push({
+          kind: wp.kind === 'gate' ? 'gate_brazier' : 'tower_brazier',
+          x: wp.x,
+          y: wp.y - (wp.kind === 'gate' ? 30 : 34) * wpSc,
+          scale: (wp.kind === 'gate' ? 0.56 : 0.48) * wpSc,
+          baseAlpha: wp.kind === 'gate' ? 0.27 : 0.24,
+          phase: i * 1.37
+        });
       }
     }
 
-    // 8. All Built Structures & All 3 Permanent Wonders (100% Option-A No-Outline AoE2!)
+    // 8. All Built Structures & All 3 Permanent Wonders (100% Option-A No-Outline AoE2, unified NW->SE light!)
+    const largeFootprintIds = {
+      fortress: 1, harbor_wharf: 1, observatory: 1, printing_hall: 1, mansion: 1,
+      sun_temple: 1, market: 1, treasury_bank: 1, smelter: 1, glass_foundry: 1,
+      steam_boiler: 1, quarry_pit: 1, metal_mine: 1, coal_mine: 1
+    };
+    const mineIds = { quarry_pit: 1, metal_mine: 1, coal_mine: 1 };
+
     for (let i = 0; i < structures.length; i++) {
       const st = structures[i];
       const sp = createAnchoredSprite(PIXI, core, st.spriteKey, st.x, st.y, st.scale, 0.83, m.pendingTextures);
-      sp.zIndex = Math.round(st.y);
+      sp.scale.x = Math.abs(sp.scale.x);
+      if (st.tint && st.tint !== 0xffffff) sp.tint = st.tint;
+      sp.zIndex = st.y;
       m.worldObjects.addChild(sp);
 
+      const isMine = !!mineIds[st.bldId];
+      const isHarbor = st.bldId === 'harbor_wharf';
+      const fallbackLogicalW = st.isWonder ? 124 : (largeFootprintIds[st.bldId] ? 96 : 68);
+      const baseW = getBaseFootprintW(st.spriteKey, st.scale, fallbackLogicalW);
+      const hDecAlpha = hashSlotVar('dec_' + st.bldId, i, 1);
+
+      // Layer 1: True 2:1 Isometric Diamond packed-earth / sea-sand foundation pad (AoE2 Blendomatic-style skirt)
+      // Stamped STRICTLY ONLY on buildings sitting on natural wild grass/meadow/seabed (NEVER on plazas, Acropolis, quays, or roads!)
+      if (!st.isWonder && !isHarbor && !isOnStoneSurface(st.x, st.y) && !isNearActiveRoad(st.x, st.y, 22)) {
+        const decTex = isOcean ? decalIsoReefTex : (isMine ? decalIsoScreeTex : decalIsoDirtTex);
+        const decRx = baseW * (isMine ? 0.48 : 0.44);
+        const decRy = decRx * 0.5;
+        const decAlpha = lerp(0.24, 0.31, hDecAlpha);
+        addGroundDecalSprite(PIXI, decalLayer, decTex, st.x, st.y + 1, decRx, decRy, decAlpha, 0xffffff);
+      }
+
+      // Layer 2: Crisp tiny Foreground Base-Overlap Micro-Tufts & Quarry Limestone/Basalt Pebbles at zIndex = st.y + 1.5!
+      tuckForegroundTufts('bld_' + st.bldId, i, st.x, st.y, baseW * 0.38, st.scale, {
+        isMine: isMine,
+        isWonder: !!st.isWonder,
+        isHarbor: isHarbor,
+        ashMuted: !!(st.smoke || st.steam)
+      });
+
       if (st.smoke || st.steam) {
+        const isFurnace = st.spriteKey.indexOf('furnace') >= 0;
         m.smokeEmitters.push({
           x: st.x + (isOcean ? 8 : 10) * st.scale,
-          y: st.y - (st.spriteKey.indexOf('furnace') >= 0 ? 58 : 44) * st.scale,
+          y: st.y - (isFurnace ? 58 : 44) * st.scale,
           steam: !!st.steam,
+          furnace: isFurnace,
           phase: i * 1.43
+        });
+        m.bloomAnchors.push({
+          kind: st.steam ? 'boiler' : 'furnace',
+          x: st.x + (isOcean ? 2 : 3) * st.scale,
+          y: st.y - (isFurnace ? 22 : 16) * st.scale,
+          scale: (isFurnace ? 0.96 : 0.78) * st.scale,
+          baseAlpha: st.steam ? 0.24 : 0.30,
+          phase: i * 1.71
+        });
+      }
+      if (st.isWonder && st.completed) {
+        m.bloomAnchors.push({
+          kind: 'wonder',
+          x: st.x,
+          y: st.y - 36 * st.scale,
+          scale: 1.55 * st.scale,
+          baseAlpha: 0.30,
+          phase: i * 2.13
         });
       }
       if (st.windmill) {
@@ -2375,92 +3929,130 @@
       }
     }
 
-    // 9. Living Citizens (13-16px realistic AoE2 scale!), Wildlife, Caravans & Sailing Boats
+    // 9. Living Citizens (@2x HD outline-free AoE2 miniature villager scale ~0.72x!), Wildlife, Caravans & Sailing Boats
     const actors = createLivingActors(metrics, speciesId, anc, roadMap);
     m.actors = actors;
+    const citizenTargetH = isOcean ? 11.5 : 12.2;
 
     for (let i = 0; i < actors.citizens.length; i++) {
       const c = actors.citizens[i];
-      const sp = createAnchoredSprite(PIXI, core, c.speciesId, c.x, c.y, { targetH: 15 }, 0.90, m.pendingTextures);
-      sp.zIndex = Math.round(c.y);
+      const citKey = resolveActorKey(core, c.speciesId, isOcean);
+      const sp = createAnchoredSprite(
+        PIXI, core, citKey, c.x, c.y,
+        { targetH: citizenTargetH }, 0.90, m.pendingTextures,
+        { rawKey: c.speciesId, isOcean: isOcean }
+      );
+      sp.zIndex = c.y;
       m.worldObjects.addChild(sp);
       c.sprite = sp;
     }
 
     for (let i = 0; i < actors.wildlife.length; i++) {
       const w = actors.wildlife[i];
-      const sp = createAnchoredSprite(PIXI, core, w.key, w.x, w.y, { targetH: w.targetH || 15 }, 0.88, m.pendingTextures);
-      sp.zIndex = Math.round(w.y);
+      const wKey = resolveActorKey(core, w.key, isOcean);
+      const sp = createAnchoredSprite(
+        PIXI, core, wKey, w.x, w.y,
+        { targetH: w.targetH || 13 }, 0.88, m.pendingTextures,
+        { rawKey: w.key, isOcean: isOcean, oceanTintFallback: isOcean ? 0x76e8f8 : 0 }
+      );
+      sp.zIndex = w.y;
       m.worldObjects.addChild(sp);
       w.sprite = sp;
     }
 
     for (let i = 0; i < actors.caravans.length; i++) {
       const cv = actors.caravans[i];
-      const sp = createAnchoredSprite(PIXI, core, cv.key, cv.x, cv.y, { targetH: cv.targetH || 20 }, 0.88, m.pendingTextures);
-      sp.zIndex = Math.round(cv.y);
+      const cvKey = resolveActorKey(core, cv.key, isOcean);
+      const sp = createAnchoredSprite(
+        PIXI, core, cvKey, cv.x, cv.y,
+        { targetH: cv.targetH || 17.5 }, 0.88, m.pendingTextures,
+        { rawKey: cv.key, isOcean: isOcean, oceanTintFallback: isOcean ? 0x80ecfa : 0 }
+      );
+      sp.zIndex = cv.y;
       m.worldObjects.addChild(sp);
       cv.sprite = sp;
     }
 
     for (let i = 0; i < actors.ships.length; i++) {
       const sh = actors.ships[i];
-      const sp = createAnchoredSprite(PIXI, core, sh.key, sh.x, sh.y, { targetH: sh.targetH || 26 }, 0.78, m.pendingTextures);
-      sp.zIndex = Math.round(sh.y);
+      const shKey = resolveActorKey(core, sh.key, isOcean);
+      const sp = createAnchoredSprite(
+        PIXI, core, shKey, sh.x, sh.y,
+        { targetH: sh.targetH || 24 }, 0.78, m.pendingTextures,
+        { rawKey: sh.key, isOcean: isOcean, oceanTintFallback: isOcean ? 0x86f0fc : 0 }
+      );
+      sp.zIndex = sh.y;
       m.worldObjects.addChild(sp);
       sh.sprite = sp;
     }
 
-    if (!isOcean) {
-      const birdSp = createAnchoredSprite(PIXI, core, 'spr_bird_flock', 240, 108, 0.82, 0.5, m.pendingTextures);
-      birdSp.zIndex = 2000;
-      birdSp.alpha = 0.74;
-      m.worldObjects.addChild(birdSp);
-      m.birdSprite = birdSp;
-    } else {
-      m.birdSprite = null;
-    }
+    // Replaced by dedicated multi-flock animated sky birds / bioluminescent reef-ray shoals
+    m.birdSprite = null;
 
     // 10. Clean Uncluttered District Micro-Tags
     buildDistrictMicroTags(PIXI, m, state, profile, anc);
   }
 
   // =========================================================================
-  // 12. Per-Frame Living Animation, Waterfall Spray, Chimney Smoke & Hover FX
+  // 12. Per-Frame Living Animation, HD Shadows, Volumetric Light & Atmosphere
   // =========================================================================
   function updateLivingWorld(m, dt, t, seasonProgress) {
     const isOcean = m.isOcean;
     const anc = m.trackAnc || getActiveTrackAnchors(m, isOcean);
 
-    // Resolve any asynchronously loaded textures
+    // Resolve any asynchronously loaded textures cleanly
     if (m.pendingTextures && m.pendingTextures.length > 0) {
       for (let i = m.pendingTextures.length - 1; i >= 0; i--) {
         const pt = m.pendingTextures[i];
-        const tex = m.core.assets.getTexture(pt.key);
+        const resolvedKey = pt.rawKey ? resolveActorKey(m.core, pt.rawKey, pt.isOcean) : pt.key;
+        const tex = m.core.assets.getTexture(resolvedKey);
         if (tex && tex.baseTexture && tex.baseTexture.valid) {
           pt.sprite.texture = tex;
           const prevSign = pt.sprite.scale.x < 0 ? -1 : 1;
-          pt.apply(tex);
+          pt.apply(tex, resolvedKey);
           pt.sprite.scale.x = Math.abs(pt.sprite.scale.x) * prevSign;
           m.pendingTextures.splice(i, 1);
         }
       }
     }
 
-    // Gentle foliage / kelp current sway
-    const swaySpeed = isOcean ? 1.75 : 1.25;
+    // 1. Dual-frequency organic canopy / kelp current sway (skew.x + subtle scale.y breathing)
+    const primaryFreq = isOcean ? 1.48 : 1.15;
+    const secondaryFreq = isOcean ? 2.85 : 2.45;
+    const breathRatio = isOcean ? 0.56 : 0.42;
     for (let i = 0; i < m.swayTreeNodes.length; i++) {
       const tn = m.swayTreeNodes[i];
-      tn.sprite.skew.x = Math.sin(t * swaySpeed + tn.phase) * tn.amp;
+      const sp = tn.sprite;
+      const spatial = tn.spatial || 0;
+      const w1 = Math.sin(t * primaryFreq + tn.phase + spatial);
+      const w2 = Math.sin(t * secondaryFreq + tn.phase * 1.55 - spatial * 0.65);
+      const swaySkew = (w1 * 0.74 + w2 * 0.26) * tn.amp;
+      sp.skew.x = swaySkew;
+      const baseSy = sp._baseScaleY || Math.abs(sp.scale.y) || 1;
+      sp.scale.y = baseSy * (1.0 + (w1 * 0.65 - w2 * 0.35) * (tn.amp * breathRatio));
     }
 
-    // Subtle grounded contact shadows under moving actors & ship wakes
+    // 2. Smooth subpixel moving actors + crisp grounded contact shadows (y + 1, alpha = 0.34) & ship wakes
+    const shadowPool = m.actorShadowPool || [];
     const shadowGfx = m.actorShadowGfx;
     shadowGfx.clear();
-    const shadowCol = isOcean ? 0x051a26 : 0x2b2416;
+    const actorAoTint = isOcean ? 0x031828 : 0x1e180e;
+    let shadowIdx = 0;
+
+    function assignActorShadow(x, y, scaleX, scaleY, alpha) {
+      if (shadowIdx >= shadowPool.length) return;
+      const sp = shadowPool[shadowIdx++];
+      sp.visible = true;
+      sp.tint = actorAoTint;
+      sp.position.set(x, y);
+      sp.scale.set(scaleX, scaleY);
+      sp.alpha = alpha;
+    }
 
     const actors = m.actors;
     if (actors) {
+      const citShSx = isOcean ? 0.28 : 0.24;
+      const citShSy = isOcean ? 0.13 : 0.11;
       for (let i = 0; i < actors.citizens.length; i++) {
         const c = actors.citizens[i];
         const prevX = c.x;
@@ -2477,17 +4069,16 @@
           c.y = pos.y + c.laneOff * 0.42;
         }
 
-        const bob = Math.abs(Math.sin(t * 7.6 + c.bobPhase)) * 1.2;
+        const bob = Math.abs(Math.sin(t * 7.6 + c.bobPhase)) * 1.0;
         if (c.sprite) {
-          c.sprite.position.set(Math.round(c.x), Math.round(c.y - bob));
+          c.sprite.position.set(c.x, c.y - bob);
           const magX = Math.abs(c.sprite.scale.x);
-          if (Math.abs(c.x - prevX) > 0.01) c.flipX = c.x < prevX;
+          if (Math.abs(c.x - prevX) > 0.005) c.flipX = c.x < prevX;
           c.sprite.scale.x = c.flipX ? -magX : magX;
-          c.sprite.zIndex = Math.round(c.y);
+          c.sprite.zIndex = c.y;
         }
-        shadowGfx.beginFill(shadowCol, 0.28);
-        shadowGfx.drawEllipse(Math.round(c.x), Math.round(c.y + 1), 4.5, 2);
-        shadowGfx.endFill();
+        const bobScale = 1.0 - bob * 0.06;
+        assignActorShadow(c.x + 0.8, c.y + 1.0, citShSx * bobScale, citShSy * bobScale, 0.34 * bobScale);
       }
 
       for (let i = 0; i < actors.wildlife.length; i++) {
@@ -2496,16 +4087,14 @@
         w.ang += w.speed * dt;
         w.x = w.homeX + Math.cos(w.ang) * w.rx;
         w.y = w.homeY + Math.sin(w.ang * 1.3) * w.ry;
-        const bob = w.isJelly ? Math.sin(t * 2.6 + w.phase) * 3.0 : Math.abs(Math.sin(t * 5.2 + w.phase)) * 0.9;
+        const bob = w.isJelly ? Math.sin(t * 2.6 + w.phase) * 2.6 : Math.abs(Math.sin(t * 5.2 + w.phase)) * 0.8;
         if (w.sprite) {
-          w.sprite.position.set(Math.round(w.x), Math.round(w.y - bob));
+          w.sprite.position.set(w.x, w.y - bob);
           const magX = Math.abs(w.sprite.scale.x);
-          if (Math.abs(w.x - prevX) > 0.01) w.sprite.scale.x = (w.x < prevX) ? -magX : magX;
-          w.sprite.zIndex = Math.round(w.y);
+          if (Math.abs(w.x - prevX) > 0.005) w.sprite.scale.x = (w.x < prevX) ? -magX : magX;
+          w.sprite.zIndex = w.y;
         }
-        shadowGfx.beginFill(shadowCol, 0.24);
-        shadowGfx.drawEllipse(Math.round(w.x), Math.round(w.y + 1), 5, 2);
-        shadowGfx.endFill();
+        assignActorShadow(w.x + 0.8, w.y + 1.0, 0.26, 0.12, w.isJelly ? 0.22 : 0.34);
       }
 
       for (let i = 0; i < actors.caravans.length; i++) {
@@ -2517,16 +4106,14 @@
         const pos = samplePolyline(cv.pts, cv.u);
         cv.x = pos.x;
         cv.y = pos.y;
-        const bounce = Math.sin(t * 8.5 + i) * 0.7;
+        const bounce = Math.sin(t * 8.5 + i) * 0.6;
         if (cv.sprite) {
-          cv.sprite.position.set(Math.round(cv.x), Math.round(cv.y - bounce));
+          cv.sprite.position.set(cv.x, cv.y - bounce);
           const magX = Math.abs(cv.sprite.scale.x);
-          if (Math.abs(cv.x - prevX) > 0.01) cv.sprite.scale.x = (cv.x < prevX) ? -magX : magX;
-          cv.sprite.zIndex = Math.round(cv.y);
+          if (Math.abs(cv.x - prevX) > 0.005) cv.sprite.scale.x = (cv.x < prevX) ? -magX : magX;
+          cv.sprite.zIndex = cv.y;
         }
-        shadowGfx.beginFill(shadowCol, 0.28);
-        shadowGfx.drawEllipse(Math.round(cv.x), Math.round(cv.y + 1), 9, 3.5);
-        shadowGfx.endFill();
+        assignActorShadow(cv.x + 1.2, cv.y + 1.0, 0.44, 0.19, 0.34);
       }
 
       for (let i = 0; i < actors.ships.length; i++) {
@@ -2538,55 +4125,441 @@
         const sp = samplePolyline(sh.pts, sh.u);
         sh.x = sp.x;
         sh.y = sp.y;
-        const rock = Math.sin(t * 2.8 + sh.phase) * 1.2;
+        const rock = Math.sin(t * 2.8 + sh.phase) * 1.1;
         if (sh.sprite) {
-          sh.sprite.position.set(Math.round(sh.x), Math.round(sh.y + rock));
+          sh.sprite.position.set(sh.x, sh.y + rock);
           const magX = Math.abs(sh.sprite.scale.x);
-          if (Math.abs(sh.x - prevX) > 0.01) sh.sprite.scale.x = (sh.x < prevX) ? -magX : magX;
-          sh.sprite.zIndex = Math.round(sh.y);
+          if (Math.abs(sh.x - prevX) > 0.005) sh.sprite.scale.x = (sh.x < prevX) ? -magX : magX;
+          sh.sprite.zIndex = sh.y;
         }
-        shadowGfx.lineStyle(1, isOcean ? 0x67e8f9 : 0xe0f7fa, 0.48);
-        shadowGfx.drawEllipse(Math.round(sh.x), Math.round(sh.y + 4), 12 + Math.sin(t * 3.8 + i) * 2, 3.5);
+        assignActorShadow(sh.x + 1.0, sh.y + 2.2, 0.42, 0.16, isOcean ? 0.28 : 0.24);
+        const wakePulse = Math.sin(t * 3.4 + i * 1.7);
+        const wakeCol = isOcean ? 0x67e8f9 : 0xe0f7fa;
+        shadowGfx.lineStyle(1.1, wakeCol, 0.42);
+        shadowGfx.drawEllipse(sh.x, sh.y + 4.0, 12.2 + wakePulse * 1.8, 3.6);
+        shadowGfx.lineStyle(0.8, isOcean ? 0xa5f3fc : 0xffffff, 0.22);
+        shadowGfx.drawEllipse(sh.x, sh.y + 4.4, 16.5 + wakePulse * 2.6, 4.9);
         shadowGfx.lineStyle(0);
       }
     }
-
-    if (m.birdSprite) {
-      const bx = ((t * 26 + 160) % (WORLD_W + 160)) - 80;
-      const by = 82 + Math.sin(t * 0.65) * 24;
-      m.birdSprite.position.set(Math.round(bx), Math.round(by));
+    for (let i = shadowIdx; i < shadowPool.length; i++) {
+      shadowPool[i].visible = false;
     }
 
-    // Ambient Living FX Layer: Waterfall Foam, River Shimmer, Hearth Embers, Chimney Smoke, Windmill Glints
+    // 3. Farm Wheat / Kelp Wind-Wave Light Ripple (active when farmRevealRatio > 0.1)
+    const farmRipples = m.farmRippleSprites || [];
+    const fr = m.metrics ? m.metrics.farmRevealRatio : 0;
+    if (farmRipples.length > 0) {
+      if (fr > 0.1 && anc.farmZone) {
+        const fz = anc.farmZone;
+        const fCx = lerp(anc.center[0] - 120, fz.cx, fr);
+        const fCy = lerp(anc.center[1] + 70, fz.cy, fr);
+        const fRx = fz.rx * lerp(0.42, 0.88, fr);
+        const fRy = fz.ry * lerp(0.42, 0.86, fr);
+        const revealFade = smoothstep(0.10, 0.42, fr);
+        const rippleTint = isOcean ? 0x5eead4 : 0xfef3c7;
+        for (let i = 0; i < farmRipples.length; i++) {
+          const rsp = farmRipples[i];
+          const u = (t * 0.13 + i / farmRipples.length) % 1.0;
+          const travel = (u - 0.5) * 2.0;
+          const env = Math.sin(u * Math.PI);
+          rsp.visible = true;
+          rsp.tint = rippleTint;
+          rsp.rotation = -0.4636; // exact 2:1 isometric diagonal furrow axis
+          rsp.position.set(fCx + travel * fRx * 0.36, fCy + travel * fRy * 0.62);
+          rsp.scale.set((fRx * 1.12) / 64, (fRy * 0.25) / 64);
+          rsp.alpha = (0.056 + 0.014 * Math.sin(t * 0.9 + i * 2.1)) * env * revealFade;
+        }
+      } else {
+        for (let i = 0; i < farmRipples.length; i++) {
+          farmRipples[i].visible = false;
+        }
+      }
+    }
+
+    // 4. Slow Diagonal Drifting Valley Cloud Shadows (NW -> SE across 1280x720 valley)
+    const cloudList = m.cloudShadowSprites || [];
+    const cloudTint = isOcean ? 0x03111f : 0x182638;
+    const wrapW = WORLD_W + 640;
+    const wrapH = WORLD_H + 440;
+    for (let i = 0; i < cloudList.length; i++) {
+      const entry = cloudList[i];
+      const sp = entry.sprite;
+      const cfg = entry.cfg;
+      const rawX = cfg.ox + t * cfg.speed * 0.84;
+      const rawY = cfg.oy + t * cfg.speed * 0.54;
+      const cx = ((rawX + 320) % wrapW + wrapW) % wrapW - 320;
+      const cy = ((rawY + 220) % wrapH + wrapH) % wrapH - 220;
+      const fadeX = smoothstep(-320, -40, cx) * (1.0 - smoothstep(WORLD_W + 40, WORLD_W + 320, cx));
+      const fadeY = smoothstep(-220, -30, cy) * (1.0 - smoothstep(WORLD_H + 30, WORLD_H + 220, cy));
+      const breath = 0.92 + 0.08 * Math.sin(t * 0.22 + cfg.phase);
+      sp.position.set(cx, cy);
+      sp.tint = cloudTint;
+      sp.alpha = cfg.alpha * breath * fadeX * fadeY;
+    }
+
+    // 5. Soft Diagonal Volumetric Tyndall Sunbeams (NW -> SE, ADD blend, 100% Ocean purity!)
+    const sunbeams = m.sunbeamSprites || [];
+    const beamTint = isOcean ? 0x6ee7f7 : 0xfff0c8;
+    const beamRot = isOcean ? -0.42 : -0.56;
+    for (let i = 0; i < sunbeams.length; i++) {
+      const entry = sunbeams[i];
+      const sp = entry.sprite;
+      const cfg = entry.cfg;
+      const sway = Math.sin(t * cfg.speed + cfg.phase) * cfg.sway;
+      const breath = 0.78 + 0.22 * Math.sin(t * (cfg.speed * 1.35) + cfg.phase * 1.4);
+      sp.tint = beamTint;
+      sp.rotation = beamRot;
+      sp.position.set(cfg.bx + sway, cfg.by + sway * 0.18);
+      sp.alpha = cfg.baseAlpha * breath;
+    }
+
+    // 5b. Ocean Live Underwater Caustic Veil OVER buildings & seabed (100% hidden & zero cost on Land!)
+    if (m.oceanCausticOverlay) {
+      if (isOcean) {
+        m.oceanCausticOverlay.visible = true;
+        const cA = m.oceanCausticA;
+        const cB = m.oceanCausticB;
+        if (cA) {
+          if (cA.tilePosition) {
+            const pAx = 256 * 1.35;
+            const pAy = 256 * 0.82;
+            cA.tilePosition.x = ((t * 14.5 + Math.sin(t * 0.42) * 18) % pAx + pAx) % pAx;
+            cA.tilePosition.y = ((t * 9.2 + Math.cos(t * 0.36) * 12) % pAy + pAy) % pAy;
+          } else {
+            cA.position.set(-80 + Math.sin(t * 0.32) * 44, -60 + Math.cos(t * 0.26) * 28);
+          }
+          cA.alpha = 0.058 + 0.009 * Math.sin(t * 0.85);
+        }
+        if (cB) {
+          if (cB.tilePosition) {
+            const pBx = 256 * 1.85;
+            const pBy = 256 * 1.12;
+            cB.tilePosition.x = ((-t * 10.8 + Math.cos(t * 0.38 + 1.4) * 16) % pBx + pBx) % pBx;
+            cB.tilePosition.y = ((t * 12.6 + Math.sin(t * 0.31 + 0.9) * 14) % pBy + pBy) % pBy;
+          } else {
+            cB.position.set(-80 + Math.cos(t * 0.28 + 1.1) * 40, -60 + Math.sin(t * 0.24 + 0.8) * 26);
+          }
+          cB.alpha = 0.048 + 0.008 * Math.cos(t * 0.72 + 1.1);
+        }
+      } else {
+        m.oceanCausticOverlay.visible = false;
+      }
+    }
+
+    // 6. High-Altitude Soaring Bird Flocks + Ground Shadows (Land) / Deep-Sea Reef-Ray Shoals (Ocean)
+    const birdGfx = m.birdFlockGfx;
+    const birdShadows = m.birdShadowSprites || [];
+    const birdOceanGlows = m.birdOceanGlows || [];
+    const flocks = m.birdFlocks || [];
+    if (birdGfx) {
+      birdGfx.clear();
+      let bIdx = 0;
+      for (let f = 0; f < flocks.length; f++) {
+        const fl = flocks[f];
+        const speedMul = isOcean ? 0.62 : 1.0;
+        const wrapped = ((fl.startX + t * fl.vx * speedMul + 140) % fl.spanX + fl.spanX) % fl.spanX;
+        const leadX = wrapped - 140;
+        const frac = wrapped / fl.spanX;
+        const leadY = fl.startY + (frac - 0.5) * fl.vy * 14 + Math.sin(t * fl.waveFreq + fl.phase) * fl.waveAmp;
+
+        for (let j = 0; j < fl.members.length; j++) {
+          const mem = fl.members[j];
+          const bx = leadX + mem.dx + Math.sin(t * 1.1 + mem.phase) * 2.4;
+          const by = leadY + mem.dy + Math.cos(t * 0.95 + mem.phase) * 2.0;
+          const edgeAlpha = smoothstep(-115, 25, bx) * (1.0 - smoothstep(WORLD_W - 25, WORLD_W + 115, bx));
+          const shSp = birdShadows[bIdx];
+          const glowSp = birdOceanGlows[bIdx];
+          bIdx++;
+
+          if (edgeAlpha <= 0.01) {
+            if (shSp) shSp.visible = false;
+            if (glowSp) glowSp.visible = false;
+            continue;
+          }
+
+          if (isOcean) {
+            // Translucent bioluminescent reef-rays & glowing jellyfish shoals (100% pure cyan/aqua!)
+            const pulse = 0.5 + 0.5 * Math.sin(t * 2.8 + mem.phase);
+            const sz = mem.size * 6.4;
+            if (mem.isJelly) {
+              // Translucent luminous jellyfish bell + flowing cyan filaments
+              const bellH = sz * (0.58 + 0.14 * pulse);
+              birdGfx.beginFill(0x67e8f9, 0.42 * edgeAlpha);
+              birdGfx.drawEllipse(bx, by, sz * 0.56, bellH * 0.52);
+              birdGfx.endFill();
+              birdGfx.beginFill(0xa5f3fc, 0.60 * edgeAlpha);
+              birdGfx.drawEllipse(bx + 0.6, by - bellH * 0.12, sz * 0.28, bellH * 0.24);
+              birdGfx.endFill();
+              birdGfx.lineStyle(0.85, 0x5eead4, 0.46 * edgeAlpha);
+              for (let tr = -1; tr <= 1; tr++) {
+                const sw = Math.sin(t * 4.2 + mem.phase + tr) * 2.2;
+                birdGfx.moveTo(bx + tr * 1.8, by + bellH * 0.35);
+                birdGfx.quadraticCurveTo(bx - sz * 0.45 + tr * 1.4, by + bellH * 0.55 + sw, bx - sz * 1.15, by + bellH * 0.4 + sw * 0.7);
+              }
+              birdGfx.lineStyle(0);
+            } else {
+              // Graceful undulating diamond reef-ray silhouette gliding smoothly right-upward
+              const und = Math.sin(t * 3.2 + mem.phase) * sz * 0.22;
+              birdGfx.beginFill(0x67e8f9, 0.46 * edgeAlpha);
+              birdGfx.moveTo(bx + sz * 0.85, by - sz * 0.14);
+              birdGfx.lineTo(bx - sz * 0.05, by - sz * 0.78 + und);
+              birdGfx.lineTo(bx - sz * 0.68, by + sz * 0.12);
+              birdGfx.lineTo(bx + sz * 0.05, by + sz * 0.68 - und * 0.8);
+              birdGfx.closePath();
+              birdGfx.endFill();
+
+              birdGfx.beginFill(0xa5f3fc, 0.62 * edgeAlpha);
+              birdGfx.drawEllipse(bx + sz * 0.12, by - sz * 0.04, sz * 0.36, sz * 0.16);
+              birdGfx.endFill();
+
+              birdGfx.lineStyle(0.95, 0x5eead4, 0.48 * edgeAlpha);
+              birdGfx.moveTo(bx - sz * 0.64, by + sz * 0.11);
+              birdGfx.quadraticCurveTo(bx - sz * 1.18, by + sz * 0.24 + und * 0.6, bx - sz * 1.65, by + sz * 0.28 - und * 0.4);
+              birdGfx.lineStyle(0);
+            }
+
+            if (glowSp) {
+              glowSp.visible = true;
+              glowSp.tint = mem.isJelly ? 0x5eead4 : 0x67e8f9;
+              glowSp.position.set(bx, by);
+              glowSp.scale.set(0.38 * mem.size, 0.28 * mem.size);
+              glowSp.alpha = (0.18 + 0.08 * pulse) * edgeAlpha;
+            }
+            if (shSp) {
+              shSp.visible = true;
+              shSp.tint = 0x04121d;
+              shSp.position.set(bx + 18, by + 26);
+              shSp.scale.set(0.28 * mem.size, 0.14 * mem.size);
+              shSp.alpha = 0.19 * edgeAlpha;
+            }
+          } else {
+            // Land: delicate animated wing-flapping soaring birds + gliding ground shadow across hills & rooftops!
+            const glideEnv = 0.55 + 0.45 * Math.sin(t * 0.85 + mem.phase);
+            const flap = Math.sin(t * mem.flapFreq + mem.phase) * glideEnv;
+            const sz = mem.size * 5.2;
+            const bodyY = by + flap * 0.65;
+
+            // Subtle crisp dark-slate wing silhouette
+            birdGfx.lineStyle(1.35 * mem.size, 0x262c38, 0.82 * edgeAlpha);
+            birdGfx.moveTo(bx - sz * 0.96, by - sz * (0.44 + flap * 0.48));
+            birdGfx.quadraticCurveTo(bx - sz * 0.36, by - sz * (0.36 + flap * 0.20), bx, bodyY);
+            birdGfx.quadraticCurveTo(bx + sz * 0.40, by - sz * (0.28 + flap * 0.16), bx + sz * 0.92, by - sz * (0.32 + flap * 0.44));
+            // Delicate sunlit upper wing gleam
+            birdGfx.lineStyle(0.75 * mem.size, 0xfef3c7, 0.42 * edgeAlpha);
+            birdGfx.moveTo(bx - sz * 0.65, by - sz * (0.38 + flap * 0.34) - 0.6);
+            birdGfx.quadraticCurveTo(bx, bodyY - 0.8, bx + sz * 0.62, by - sz * (0.28 + flap * 0.30) - 0.6);
+            birdGfx.lineStyle(0);
+
+            if (glowSp) glowSp.visible = false;
+            if (shSp) {
+              shSp.visible = true;
+              shSp.tint = 0x16110a;
+              shSp.position.set(bx + 36, by + 48);
+              shSp.scale.set((0.23 - flap * 0.03) * mem.size, 0.10 * mem.size);
+              shSp.alpha = 0.16 * edgeAlpha;
+            }
+          }
+        }
+      }
+    }
+
+    // 7. Dynamic Waterfall Mist & Plunge Spray (softCloudTex puffs + softGlowTex shimmers + smooth droplets)
+    const wfX = anc.waterfall[0];
+    const wfY = anc.waterfall[1];
+    const wfPuffs = m.waterfallMistSprites || [];
+    for (let i = 0; i < wfPuffs.length; i++) {
+      const sp = wfPuffs[i];
+      const life = (t * (isOcean ? 0.34 : 0.42) + i / wfPuffs.length) % 1.0;
+      const spread = ((i * 37) % 100) / 100 - 0.5; // -0.5 .. +0.5
+      const driftX = spread * (28 + life * 42) + Math.sin(t * 1.4 + i * 1.7) * 5.5;
+      const riseY = isOcean ? (26 - life * 58) : (26 - life * 32 + Math.sin(life * Math.PI) * 5);
+      const env = Math.sin(life * Math.PI);
+      const sc = isOcean ? (0.16 + life * 0.28) : (0.18 + life * 0.36);
+      sp.position.set(wfX + driftX, wfY + riseY);
+      sp.scale.set(sc * 1.18, sc * 0.88);
+      sp.rotation = spread * 0.8 + life * 0.45;
+      sp.tint = isOcean ? (i % 2 === 0 ? 0x67e8f9 : 0x38bdf8) : (i % 2 === 0 ? 0xf0f9ff : 0xe0f2fe);
+      sp.alpha = env * (isOcean ? 0.27 : 0.34);
+    }
+
+    const wfShimmers = m.waterfallShimmerSprites || [];
+    for (let i = 0; i < wfShimmers.length; i++) {
+      const sp = wfShimmers[i];
+      const life = (t * (isOcean ? 0.46 : 0.62) + i / wfShimmers.length) % 1.0;
+      const env = Math.sin(life * Math.PI);
+      const lane = (((i * 29) % 100) / 100 - 0.5) * 44;
+      if (isOcean) {
+        // Bioluminescent cyan hydrothermal micro-particles ascending from cascade & basin
+        const px = wfX + lane + Math.sin(t * 2.4 + i * 1.9) * 7.5;
+        const py = wfY + 30 - life * 72;
+        const sc = 0.14 + (1.0 - life) * 0.12;
+        sp.position.set(px, py);
+        sp.scale.set(sc, sc);
+        sp.tint = i % 2 === 0 ? 0x67e8f9 : 0x5eead4;
+        sp.alpha = env * 0.44;
+      } else {
+        // Subtle sunlit mist shimmer dancing over plunge basin
+        const px = wfX + lane * 1.15 + Math.sin(t * 1.9 + i * 2.1) * 4.5;
+        const py = wfY + 24 - life * 24;
+        const sc = 0.26 + life * 0.20;
+        sp.position.set(px, py);
+        sp.scale.set(sc, sc * 0.72);
+        sp.tint = 0xf0f9ff;
+        sp.alpha = env * 0.24;
+      }
+    }
+
+    // 8. Restrained Soft Additive Bloom (hearth, kilns/foundries/furnaces/boilers, Wonders, braziers/beacons)
+    const hearthPulse = 0.5 + 0.5 * Math.sin(t * 6.2);
+    const stokeBoost = clamp(m.hearthStokeTimer, 0, 1);
+    if (m.hearthStokeTimer > 0) m.hearthStokeTimer = Math.max(0, m.hearthStokeTimer - dt * 0.45);
+
+    const bloomPool = m.bloomSprites || [];
+    let bloomIdx = 0;
+
+    function assignBloom(x, y, sx, sy, alpha, tint) {
+      if (bloomIdx >= bloomPool.length) return;
+      const sp = bloomPool[bloomIdx++];
+      sp.visible = true;
+      sp.position.set(x, y);
+      sp.scale.set(sx, sy);
+      sp.alpha = clamp(alpha, 0, 0.75);
+      sp.tint = tint;
+    }
+
+    if (m.hearthSprite || stokeBoost > 0.01) {
+      const hx = anc.center[0] + (isOcean ? 0 : 4);
+      const hy = anc.center[1] - (isOcean ? 4 : 1);
+      const outerTint = isOcean ? 0x22d3ee : 0xffb347;
+      const coreTint = isOcean ? 0x67e8f9 : 0xffe082;
+      const outerScale = 1.25 + hearthPulse * 0.14 + stokeBoost * 0.42;
+      const coreScale = 0.62 + hearthPulse * 0.08 + stokeBoost * 0.22;
+      assignBloom(hx, hy + 1, outerScale, outerScale * 0.68, 0.26 + hearthPulse * 0.08 + stokeBoost * 0.20, outerTint);
+      assignBloom(hx, hy - 1, coreScale, coreScale * 0.76, 0.28 + hearthPulse * 0.10 + stokeBoost * 0.18, coreTint);
+    }
+
+    const bAnchors = m.bloomAnchors || [];
+    for (let i = 0; i < bAnchors.length; i++) {
+      const ba = bAnchors[i];
+      if (ba.kind === 'wonder') {
+        const pulse = 0.5 + 0.5 * Math.sin(t * 2.1 + ba.phase);
+        const sc = ba.scale * (0.94 + pulse * 0.12);
+        assignBloom(ba.x, ba.y, sc, sc * 0.72, ba.baseAlpha * (0.80 + pulse * 0.28), isOcean ? 0x67e8f9 : 0xffe082);
+      } else if (ba.kind === 'furnace' || ba.kind === 'boiler') {
+        const flicker = 0.5 + 0.5 * Math.sin(t * (ba.kind === 'boiler' ? 3.2 : 5.4) + ba.phase);
+        const sc = ba.scale * (0.92 + flicker * 0.14);
+        const tint = isOcean ? (ba.kind === 'boiler' ? 0x5eead4 : 0x22d3ee) : (ba.kind === 'boiler' ? 0xffe082 : 0xffb347);
+        assignBloom(ba.x, ba.y, sc, sc * 0.76, ba.baseAlpha * (0.80 + flicker * 0.28), tint);
+      } else {
+        // Watchtower / gatehouse brazier (Land) or rhythmic Ocean sonar beacon
+        const pulse = isOcean
+          ? Math.pow(0.5 + 0.5 * Math.sin(t * 2.4 + ba.phase), 2.0)
+          : (0.5 + 0.5 * Math.sin(t * 6.8 + ba.phase));
+        const sc = ba.scale * (0.90 + pulse * 0.18);
+        const tint = isOcean ? (ba.kind === 'gate_brazier' ? 0x67e8f9 : 0x22d3ee) : 0xffb347;
+        assignBloom(ba.x, ba.y, sc, sc * 0.85, ba.baseAlpha * (0.76 + pulse * 0.34), tint);
+      }
+    }
+    for (let i = bloomIdx; i < bloomPool.length; i++) {
+      bloomPool[i].visible = false;
+    }
+
+    // 9. Silky Rising Chimney Smoke, Hearth Woodsmoke & Hydrothermal Vent Plumes (softCloudTex pool)
+    const smokePool = m.smokeSprites || [];
+    let smokeIdx = 0;
+
+    function assignSmokePuff(x, y, scaleX, scaleY, rot, alpha, tint) {
+      if (smokeIdx >= smokePool.length) return;
+      const sp = smokePool[smokeIdx++];
+      sp.visible = true;
+      sp.position.set(x, y);
+      sp.scale.set(scaleX, scaleY);
+      sp.rotation = rot;
+      sp.alpha = alpha;
+      sp.tint = tint;
+    }
+
+    if (!isOcean && (m.hearthSprite || stokeBoost > 0.01)) {
+      const hx = anc.center[0] + 4;
+      const hy = anc.center[1] - 4;
+      const puffCount = 6;
+      for (let s = 0; s < puffCount; s++) {
+        const life = (t * 0.26 + s / puffCount) % 1.0;
+        const fadeIn = Math.min(1.0, life * 4.2);
+        const fadeOut = Math.pow(1.0 - life, 1.3);
+        const sx = hx + life * 16 + Math.sin(t * 1.4 + s * 1.9) * 3.8;
+        const sy = hy - 8 - life * 42;
+        const sc = 0.08 + life * 0.20;
+        assignSmokePuff(sx, sy, sc * 1.15, sc * 0.92, s * 0.9 + life * 0.8, fadeIn * fadeOut * (0.34 + stokeBoost * 0.10), 0xa89f92);
+      }
+    }
+
+    for (let i = 0; i < m.smokeEmitters.length; i++) {
+      const em = m.smokeEmitters[i];
+      const count = em.steam ? 6 : 5;
+      for (let k = 0; k < count; k++) {
+        const life = (t * (em.steam ? 0.44 : 0.31) + k / count + em.phase) % 1.0;
+        const fadeIn = Math.min(1.0, life * 4.5);
+        const fadeOut = Math.pow(1.0 - life, 1.25);
+        const px = em.x + life * (isOcean ? 6 : 20) + Math.sin(t * 1.9 + k * 2.1 + em.phase) * 3.2;
+        const py = em.y - life * (em.steam ? 42 : 38);
+        const sc = (em.steam ? 0.095 : 0.09) + life * (em.steam ? 0.26 : 0.23);
+        const tint = isOcean
+          ? (em.steam ? 0x5eead4 : 0x38bdf8)
+          : (em.steam ? 0xedf5fc : 0x988f84);
+        const peakAlpha = isOcean ? (em.steam ? 0.30 : 0.26) : (em.steam ? 0.40 : 0.36);
+        assignSmokePuff(px, py, sc * 1.16, sc * 0.90, em.phase + k * 0.7 + life * 0.75, fadeIn * fadeOut * peakAlpha, tint);
+      }
+    }
+    for (let i = smokeIdx; i < smokePool.length; i++) {
+      smokePool[i].visible = false;
+    }
+
+    // 10. Crisp Antialiased Micro-FX (Fine Cascade Wisps, Smooth River Glints, Rising Embers/Bubbles, Motes)
     const fx = m.ambientFxGfx;
     fx.clear();
 
-    // A. Cascading Waterfall Foam Streaks & Rising Splash Mist (over anchors.waterfall)
-    const wfX = anc.waterfall[0];
-    const wfY = anc.waterfall[1];
+    // A. Delicate Waterfall Cascade Foam Wisps & Fine Plunge Spray / Ocean Hydrothermal Bubbles
     for (let i = 0; i < 12; i++) {
-      const fall = (t * 0.85 + i * 0.083) % 1.0;
-      const sx = wfX - 24 + ((i * 19) % 48);
-      const sy = wfY - 40 + fall * 70;
-      const col = isOcean ? (i % 2 === 0 ? 0x99f6e4 : 0x38bdf8) : (i % 2 === 0 ? 0xffffff : 0xdbf4ff);
-      const alpha = Math.sin(fall * Math.PI) * (isOcean ? 0.52 : 0.46);
+      const fall = (t * (isOcean ? 0.72 : 0.92) + i * 0.0833) % 1.0;
+      const sx = wfX - 24 + ((i * 19) % 48) + Math.sin(t * 2.1 + i) * 1.2;
+      const sy = wfY - 38 + fall * 64;
+      const col = isOcean ? (i % 2 === 0 ? 0x99f6e4 : 0x38bdf8) : (i % 2 === 0 ? 0xffffff : 0xe0f2fe);
+      const alpha = Math.sin(fall * Math.PI) * (isOcean ? 0.22 : 0.20);
       fx.beginFill(col, alpha);
-      fx.drawRect(Math.round(sx), Math.round(sy), 2, 7);
+      fx.drawEllipse(sx, sy, 0.75, 4.2);
       fx.endFill();
     }
-    // Splash basin mist puffs & spray droplets
-    for (let i = 0; i < 9; i++) {
-      const life = (t * 0.55 + i * 0.111) % 1.0;
-      const px = wfX - 28 + ((i * 23) % 56) + Math.sin(t * 2.4 + i) * 5;
-      const py = wfY + 30 - life * (isOcean ? 28 : 16);
-      const r = isOcean ? (1.8 + (1 - life) * 2.5) : (3.5 + life * 6.5);
-      const col = isOcean ? (i % 2 === 0 ? 0xa5f3fc : 0x22d3ee) : 0xf4fbff;
-      fx.beginFill(col, (1 - life) * (isOcean ? 0.44 : 0.28));
-      fx.drawCircle(Math.round(px), Math.round(py), r);
-      fx.endFill();
+    if (isOcean) {
+      // Rising translucent cyan hydrothermal bubbles from cascade plunge pool (ZERO warm tint!)
+      for (let i = 0; i < 14; i++) {
+        const life = (t * 0.48 + i * 0.0714) % 1.0;
+        const bx = wfX - 26 + ((i * 23) % 52) + Math.sin(t * 2.8 + i * 1.7) * 5.2;
+        const by = wfY + 28 - life * 54;
+        const rad = 1.0 + (i % 3) * 0.55;
+        const a = Math.sin(life * Math.PI) * 0.56;
+        fx.lineStyle(0.75, i % 2 === 0 ? 0xa5f3fc : 0x67e8f9, a);
+        fx.beginFill(0x22d3ee, a * 0.24);
+        fx.drawCircle(bx, by, rad);
+        fx.endFill();
+      }
+      fx.lineStyle(0);
+    } else {
+      // Fine shimmering cascade splash droplets arching gracefully from the plunge basin
+      for (let i = 0; i < 12; i++) {
+        const life = (t * 0.85 + i * 0.0833) % 1.0;
+        const dir = ((i % 7) - 3) * 0.35;
+        const dx = wfX + dir * 24 + dir * life * 20;
+        const dy = wfY + 26 - Math.sin(life * Math.PI) * (12 + (i % 3) * 4);
+        const a = Math.sin(life * Math.PI) * 0.44;
+        fx.beginFill(i % 2 === 0 ? 0xffffff : 0xe0f2fe, a);
+        fx.drawCircle(dx, dy, 0.72 + (1.0 - life) * 0.48);
+        fx.endFill();
+      }
     }
 
-    // B. Crisp Pixel-Stepped Water Glints gliding down anchors.riverSpline (skipping bridge deck span)
+    // B. Subtle Translucent Elliptical River Glints gliding down anchors.riverSpline (skipping bridge deck)
     const spline = anc.riverSpline || [];
     const brX = anc.bridge[0];
     const brY = anc.bridge[1];
@@ -2597,77 +4570,75 @@
         if (m.metrics && m.metrics.bridgeRevealed && Math.hypot((p.x - brX) * 0.65, p.y - brY) < 42) {
           continue; // hide water sparkle underneath stone bridge deck
         }
-        const off = Math.sin(i * 6.7 + Math.floor(t * 2.5) * 0.35) * 22;
-        const blink = Math.sin(t * 3.6 + i * 2.1);
-        if (blink > 0.20) {
-          fx.beginFill(isOcean ? 0x67e8f9 : 0xf8feff, (blink - 0.20) * (isOcean ? 0.55 : 0.68));
-          fx.drawRect(Math.round(p.x + off), Math.round(p.y), 4, 1);
+        const off = Math.sin(i * 6.7 + t * 0.68) * 20;
+        const blink = 0.5 + 0.5 * Math.sin(t * 3.1 + i * 2.1);
+        if (blink > 0.42) {
+          const k = Math.pow((blink - 0.42) / 0.58, 1.6);
+          const gx = p.x + off;
+          const gy = p.y;
+          const rx = 3.2 + k * 2.0;
+          const ry = 0.68 + k * 0.25;
+          fx.beginFill(isOcean ? 0x67e8f9 : 0xe0f7fa, k * (isOcean ? 0.26 : 0.30));
+          fx.drawEllipse(gx, gy, rx, ry);
+          fx.endFill();
+          fx.beginFill(isOcean ? 0xa5f3fc : 0xffffff, k * (isOcean ? 0.46 : 0.54));
+          fx.drawEllipse(gx, gy, rx * 0.50, ry * 0.58);
           fx.endFill();
         }
       }
     }
 
-    // C. Central Camp Hearth Embers & Woodsmoke (Land) / Bioluminescent Pearl Bubbles (Ocean)
-    const hearthPulse = 0.5 + 0.5 * Math.sin(t * 6.2);
-    const stokeBoost = clamp(m.hearthStokeTimer, 0, 1);
-    if (m.hearthStokeTimer > 0) m.hearthStokeTimer = Math.max(0, m.hearthStokeTimer - dt * 0.45);
-
+    // C. Central Camp Hearth Rising Embers (Land) / Bioluminescent Bubble Beads (Ocean)
     if (m.hearthSprite || stokeBoost > 0.01) {
       const hx = anc.center[0] + (isOcean ? 0 : 4);
       const hy = anc.center[1] - (isOcean ? 4 : 1);
       if (isOcean) {
-        // Pure cyan hydrothermal light pool + rising bubbles (ZERO fire!)
-        fx.beginFill(0x22d3ee, 0.16 + hearthPulse * 0.12 + stokeBoost * 0.22);
-        fx.drawEllipse(hx, hy + 2, 24 + hearthPulse * 4 + stokeBoost * 8, 12 + hearthPulse * 2);
-        fx.endFill();
-        for (let b = 0; b < 9; b++) {
-          const life = (t * 0.54 + b * 0.111) % 1.0;
-          const bx = hx + Math.sin(t * 3.0 + b * 2.1) * (3 + life * 7);
-          const by = hy - 4 - life * 34;
-          fx.beginFill(b % 2 === 0 ? 0xa5f3fc : 0x38bdf8, (1 - life) * (0.76 + stokeBoost * 0.20));
-          fx.drawCircle(Math.round(bx), Math.round(by), b % 3 === 0 ? 2.0 : 1.3);
+        // Pure cyan hydrothermal rising bubbles (ZERO fire!)
+        for (let b = 0; b < 10; b++) {
+          const life = (t * 0.50 + b * 0.10) % 1.0;
+          const bx = hx + Math.sin(t * 2.8 + b * 2.1) * (3 + life * 7.5);
+          const by = hy - 3 - life * 36;
+          const r = b % 3 === 0 ? 1.85 : 1.2;
+          const a = Math.sin(life * Math.PI) * (0.72 + stokeBoost * 0.22);
+          fx.lineStyle(0.75, b % 2 === 0 ? 0xa5f3fc : 0x67e8f9, a);
+          fx.beginFill(0x22d3ee, a * 0.35);
+          fx.drawCircle(bx, by, r);
           fx.endFill();
         }
+        fx.lineStyle(0);
       } else {
-        // Warm crackling campfire ember glow + rising sparks + thin woodsmoke wisps
-        fx.beginFill(0xf59e0b, 0.15 + hearthPulse * 0.10 + stokeBoost * 0.22);
-        fx.drawEllipse(hx, hy + 2, 20 + hearthPulse * 3 + stokeBoost * 8, 10 + hearthPulse * 2);
-        fx.endFill();
-        for (let e = 0; e < 6; e++) {
-          const life = (t * 0.90 + e * 0.166) % 1.0;
-          const ex = hx + Math.sin(t * 4.2 + e * 2.3) * (2 + life * 5);
-          const ey = hy - 5 - life * 26;
-          fx.beginFill(e % 2 === 0 ? 0xfde047 : 0xf97316, (1 - life) * (0.86 + stokeBoost * 0.14));
-          fx.drawRect(Math.round(ex), Math.round(ey), 2, 2);
-          fx.endFill();
-        }
-        for (let s = 0; s < 5; s++) {
-          const life = (t * 0.30 + s * 0.20) % 1.0;
-          const sx = hx + life * 11 + Math.sin(t * 1.6 + s * 1.9) * 3.5;
-          const sy = hy - 12 - life * 36;
-          fx.beginFill(0xf1ece3, (1 - life) * 0.24);
-          fx.drawCircle(Math.round(sx), Math.round(sy), 2.2 + life * 4.0);
+        // Crisp warm golden-amber rising spark embers
+        for (let e = 0; e < 8; e++) {
+          const life = (t * 0.84 + e * 0.125) % 1.0;
+          const ex = hx + Math.sin(t * 3.8 + e * 2.3) * (2.2 + life * 5.8) + life * 4.0;
+          const ey = hy - 5 - life * 30;
+          const a = Math.sin(life * Math.PI) * (0.85 + stokeBoost * 0.15);
+          fx.beginFill(e % 2 === 0 ? 0xffe082 : 0xffb347, a);
+          fx.drawCircle(ex, ey, 1.0 + (1.0 - life) * 0.45);
           fx.endFill();
         }
       }
     }
 
-    // D. Active Kiln / Foundry / Furnace Chimney Smoke (Land) or Thermal Vent Plumes (Ocean)
+    // D. Active Chimney Embers (Land smelters/furnaces) & Hydrothermal Bubble Beads (Ocean)
     for (let i = 0; i < m.smokeEmitters.length; i++) {
       const em = m.smokeEmitters[i];
-      const count = em.steam ? 5 : 4;
-      for (let k = 0; k < count; k++) {
-        const life = (t * (em.steam ? 0.52 : 0.36) + k / count + em.phase) % 1.0;
-        const px = em.x + life * (isOcean ? 4 : 13) + Math.sin(t * 2.2 + k * 2 + em.phase) * 2.5;
-        const py = em.y - life * (em.steam ? 34 : 28);
-        if (isOcean) {
-          fx.beginFill(em.steam ? 0x99f6e4 : 0x38bdf8, (1 - life) * 0.46);
-          fx.drawCircle(Math.round(px), Math.round(py), 1.4 + life * 2.2);
+      if (isOcean) {
+        for (let k = 0; k < 3; k++) {
+          const life = (t * 0.56 + k * 0.333 + em.phase) % 1.0;
+          const bx = em.x + Math.sin(t * 2.6 + k * 2.3 + em.phase) * 3.4;
+          const by = em.y - life * 36;
+          fx.beginFill(k % 2 === 0 ? 0xa5f3fc : 0x5eead4, Math.sin(life * Math.PI) * 0.68);
+          fx.drawCircle(bx, by, 1.15);
           fx.endFill();
-        } else {
-          const col = em.steam ? 0xf4f6f8 : 0xd6cfc2;
-          fx.beginFill(col, (1 - life) * (em.steam ? 0.34 : 0.26));
-          fx.drawCircle(Math.round(px), Math.round(py), 2.0 + life * 3.8);
+        }
+      } else if (!em.steam) {
+        for (let k = 0; k < 2; k++) {
+          const life = (t * 0.72 + k * 0.5 + em.phase) % 1.0;
+          const ex = em.x + life * 10 + Math.sin(t * 3.4 + k * 2.7 + em.phase) * 2.8;
+          const ey = em.y - life * 26;
+          fx.beginFill(k % 2 === 0 ? 0xffe082 : 0xffb347, Math.sin(life * Math.PI) * 0.76);
+          fx.drawCircle(ex, ey, 0.95);
           fx.endFill();
         }
       }
@@ -2679,38 +4650,33 @@
       const ang = t * (isOcean ? 1.8 : 1.35) + wn.phase;
       if (isOcean) {
         const pulse = 0.5 + 0.5 * Math.sin(ang * 2);
-        fx.beginFill(0x67e8f9, 0.16 + pulse * 0.14);
-        fx.drawCircle(Math.round(wn.x), Math.round(wn.y), 7 + pulse * 3);
+        fx.beginFill(0x67e8f9, 0.14 + pulse * 0.12);
+        fx.drawCircle(wn.x, wn.y, 6.5 + pulse * 2.8);
         fx.endFill();
         const bx = wn.x + Math.cos(ang) * 11;
         const by = wn.y + Math.sin(ang) * 11;
-        fx.beginFill(0xa5f3fc, 0.55);
-        fx.drawCircle(Math.round(bx), Math.round(by), 1.5);
+        fx.beginFill(0xa5f3fc, 0.56);
+        fx.drawCircle(bx, by, 1.45);
         fx.endFill();
       } else {
-        // Subtle sunlit wind-glint orbiting windmill sail tip (never clashes with baked pixel sails!)
         const gx = wn.x + Math.cos(ang) * 14 * wn.scale;
         const gy = wn.y + Math.sin(ang) * 14 * wn.scale;
-        fx.beginFill(0xfffbeb, 0.38);
-        fx.drawRect(Math.round(gx), Math.round(gy), 2, 2);
+        fx.beginFill(0xfffbeb, 0.40);
+        fx.drawCircle(gx, gy, 1.15);
         fx.endFill();
       }
     }
 
-    // F. Completed Wonder Golden / Bioluminescent Sunlit Halo Shimmer
+    // F. Completed Wonder Rising Golden / Bioluminescent Shimmer Motes
     for (let i = 0; i < m.structures.length; i++) {
       const st = m.structures[i];
       if (!st.isWonder || !st.completed) continue;
-      const glow = 0.5 + 0.5 * Math.sin(t * 2.2 + i * 1.5);
-      fx.beginFill(isOcean ? 0x38bdf8 : 0xfde047, 0.10 + glow * 0.08);
-      fx.drawEllipse(st.x, st.y - 38 * st.scale, 26 + glow * 4, 15 + glow * 3);
-      fx.endFill();
-      for (let p = 0; p < 3; p++) {
-        const life = (t * 0.44 + p * 0.33 + i * 0.2) % 1.0;
-        const mx = st.x + Math.cos(t * 1.5 + p * 2.2) * 18;
-        const my = st.y - 24 - life * 38;
-        fx.beginFill(isOcean ? 0xa5f3fc : 0xfef08a, (1 - life) * 0.72);
-        fx.drawRect(Math.round(mx), Math.round(my), 2, 2);
+      for (let p = 0; p < 4; p++) {
+        const life = (t * 0.40 + p * 0.25 + i * 0.2) % 1.0;
+        const mx = st.x + Math.cos(t * 1.4 + p * 1.9) * 19;
+        const my = st.y - 24 - life * 40;
+        fx.beginFill(isOcean ? 0xa5f3fc : 0xffe082, Math.sin(life * Math.PI) * 0.72);
+        fx.drawCircle(mx, my, 1.15);
         fx.endFill();
       }
     }
@@ -2723,8 +4689,12 @@
       for (let i = 0; i < moteCount; i++) {
         const mx = ((i * 97 + t * (isOcean ? 11 : 22) + Math.sin(t + i) * 16) % WORLD_W + WORLD_W) % WORLD_W;
         const my = ((i * 61 + t * (isOcean ? -8 : 16)) % WORLD_H + WORLD_H) % WORLD_H;
-        fx.beginFill(moteCol, isOcean ? 0.26 : (seasonIdx === 3 ? 0.54 : 0.38));
-        fx.drawRect(Math.round(mx), Math.round(my), 2, 2);
+        fx.beginFill(moteCol, isOcean ? 0.28 : (seasonIdx === 3 ? 0.52 : 0.40));
+        if (!isOcean && seasonIdx === 2) {
+          fx.drawEllipse(mx, my, 1.8, 1.0);
+        } else {
+          fx.drawCircle(mx, my, seasonIdx === 3 ? 1.15 : 1.05);
+        }
         fx.endFill();
       }
     }
@@ -2989,21 +4959,37 @@
       sceneLayer.name = 'capital_scene_layer';
       root.addChild(sceneLayer);
 
-      const terrainBaker = core.createTerrainBaker(WORLD_W, WORLD_H);
-      sceneLayer.addChild(terrainBaker.sprite);
+      // Pre-bake smooth offscreen radial soft-sprite textures once per mount (destroyed cleanly in unmount!)
+      const atmoTex = createAtmosphereTextures(PIXI);
+      const pools = createAtmospherePools(PIXI, atmoTex);
 
-      const actorShadowGfx = new PIXI.Graphics();
-      actorShadowGfx.name = 'capital_actor_shadows';
-      sceneLayer.addChild(actorShadowGfx);
+      const terrainBaker = core.createTerrainBaker(WORLD_W, WORLD_H, { resolution: 2 });
+      sceneLayer.addChild(terrainBaker.sprite);
+      if (pools.terrainMicroDetailLayer) {
+        sceneLayer.addChild(pools.terrainMicroDetailLayer);
+      }
+      sceneLayer.addChild(pools.farmRippleLayer);
+      sceneLayer.addChild(pools.groundDecalLayer);
+      sceneLayer.addChild(pools.contactAoLayer);
+      sceneLayer.addChild(pools.actorShadowLayer);
 
       const worldObjects = new PIXI.Container();
       worldObjects.name = 'capital_world_objects';
       worldObjects.sortableChildren = true;
       sceneLayer.addChild(worldObjects);
 
+      sceneLayer.addChild(pools.cloudShadowLayer);
+      sceneLayer.addChild(pools.waterfallMistLayer);
+      sceneLayer.addChild(pools.smokeLayer);
+      sceneLayer.addChild(pools.oceanCausticOverlay);
+
       const ambientFxGfx = new PIXI.Graphics();
       ambientFxGfx.name = 'capital_ambient_fx';
       sceneLayer.addChild(ambientFxGfx);
+
+      sceneLayer.addChild(pools.bloomLayer);
+      sceneLayer.addChild(pools.birdFlockLayer);
+      sceneLayer.addChild(pools.sunbeamLayer);
 
       const hoverGfx = new PIXI.Graphics();
       hoverGfx.name = 'capital_hover_overlay';
@@ -3013,13 +4999,28 @@
       bannerContainer.name = 'capital_district_banners';
       root.addChild(bannerContainer);
 
-      // Subtle crisp daylight SeasonLightFilter (never darkening; matches Option-A sunlit look!)
+      // Logical 640x360 viewport filterArea (CRITICAL: must remain logical coords when renderer.resolution > 1!)
       const shaders = window.STARFIRE_WORLD_SHADERS;
+      let waterFilter = null;
       let seasonFilter = null;
-      const fw = (core.renderer && core.renderer.width) || core.VIEW_W || 640;
-      const fh = (core.renderer && core.renderer.height) || core.VIEW_H || 360;
-      const viewRect = new PIXI.Rectangle(0, 0, fw, fh);
+      const viewRect = new PIXI.Rectangle(0, 0, core.VIEW_W || 640, core.VIEW_H || 360);
 
+      // Upgraded HD water ripple, shoreline foam & caustics on river & coastline
+      if (core.isWebGL && shaders && typeof shaders.createPixelWaterFilter === 'function') {
+        waterFilter = shaders.createPixelWaterFilter({
+          renderer: core.renderer,
+          autoMask: true,
+          isOcean: isOcean,
+          strength: isOcean ? 0.34 : 0.46,
+          pixelSize: 1.0
+        });
+        if (waterFilter) {
+          terrainBaker.sprite.filterArea = viewRect;
+          terrainBaker.sprite.filters = [waterFilter];
+        }
+      }
+
+      // Subtle crisp daylight SeasonLightFilter (never darkening; matches Option-A sunlit look!)
       if (core.isWebGL && shaders && typeof shaders.createSeasonLightFilter === 'function') {
         seasonFilter = shaders.createSeasonLightFilter({
           renderer: core.renderer,
@@ -3042,14 +5043,43 @@
         root: root,
         sceneLayer: sceneLayer,
         terrainBaker: terrainBaker,
-        actorShadowGfx: actorShadowGfx,
+        terrainMicroDetailLayer: pools.terrainMicroDetailLayer,
+        atmoTex: atmoTex,
+        farmRippleLayer: pools.farmRippleLayer,
+        farmRippleSprites: pools.farmRippleSprites,
+        groundDecalLayer: pools.groundDecalLayer,
+        contactAoLayer: pools.contactAoLayer,
+        actorShadowLayer: pools.actorShadowLayer,
+        actorShadowPool: pools.actorShadowPool,
+        actorShadowGfx: pools.actorShadowGfx,
         worldObjects: worldObjects,
+        cloudShadowLayer: pools.cloudShadowLayer,
+        cloudShadowSprites: pools.cloudShadowSprites,
+        birdShadowSprites: pools.birdShadowSprites,
+        birdFlocks: pools.birdFlocks,
+        waterfallMistLayer: pools.waterfallMistLayer,
+        waterfallMistSprites: pools.waterfallMistSprites,
+        waterfallShimmerSprites: pools.waterfallShimmerSprites,
+        smokeLayer: pools.smokeLayer,
+        smokeSprites: pools.smokeSprites,
+        oceanCausticOverlay: pools.oceanCausticOverlay,
+        oceanCausticA: pools.oceanCausticA,
+        oceanCausticB: pools.oceanCausticB,
         ambientFxGfx: ambientFxGfx,
+        bloomLayer: pools.bloomLayer,
+        bloomSprites: pools.bloomSprites,
+        birdFlockLayer: pools.birdFlockLayer,
+        birdOceanGlows: pools.birdOceanGlows,
+        birdFlockGfx: pools.birdFlockGfx,
+        sunbeamLayer: pools.sunbeamLayer,
+        sunbeamSprites: pools.sunbeamSprites,
         hoverGfx: hoverGfx,
         bannerContainer: bannerContainer,
+        waterFilter: waterFilter,
         seasonFilter: seasonFilter,
         blendCanvas: null,
         maskCanvas: null,
+        blendCanvasScale: 1,
         anchors: DEFAULT_ANCHORS,
         trackAnc: anc,
         roadMap: isOcean ? TRACK_ROADS.ocean : TRACK_ROADS.land,
@@ -3073,6 +5103,7 @@
         clickableTrees: [],
         smokeEmitters: [],
         windmillNodes: [],
+        bloomAnchors: [],
         structures: [],
         wallPieces: [],
         aqueductPieces: [],
@@ -3138,7 +5169,13 @@
         c.overlay.clear(false);
       }
 
+      if (m.terrainBaker && m.terrainBaker.sprite) {
+        m.terrainBaker.sprite.filters = null;
+      }
       if (m.sceneLayer) m.sceneLayer.filters = null;
+      m.waterFilter = null;
+      m.seasonFilter = null;
+
       if (m.terrainBaker) {
         try { m.terrainBaker.destroy(); } catch (_) { /* ignore */ }
       }
@@ -3147,6 +5184,10 @@
         try {
           m.root.destroy({ children: true, texture: false, baseTexture: false });
         } catch (_) { /* ignore */ }
+      }
+      if (m.atmoTex) {
+        destroyAtmosphereTextures(m.atmoTex);
+        m.atmoTex = null;
       }
       m.blendCanvas = null;
       m.maskCanvas = null;
@@ -3180,6 +5221,14 @@
       }
 
       const seasonProgress = getSeasonProgress(activeState, meta);
+
+      if (m.waterFilter) {
+        m.waterFilter.setTime(m.time);
+        m.waterFilter.setOcean(m.isOcean);
+        if (typeof m.waterFilter.setStrength === 'function') {
+          m.waterFilter.setStrength(m.isOcean ? 0.34 : 0.46);
+        }
+      }
 
       if (m.seasonFilter) {
         m.seasonFilter.setTime(m.time);
@@ -3346,6 +5395,7 @@
         stumps: m.stumpList.length,
         felledStumps: m.stumpList.length,
         urbanTrees: m.urbanTrees ? m.urbanTrees.length : 0,
+        clusterAccents: m.clusterAccents ? m.clusterAccents.length : 0,
         placedStructures: m.structures.length,
         wallPieces: m.wallPieces.length,
         aqueductPieces: m.aqueductPieces.length,
@@ -3355,7 +5405,14 @@
         ships: m.actors ? m.actors.ships.length : 0,
         pendingTextures: m.pendingTextures.length,
         badgesVisible: m.badgesVisible,
+        hasWaterFilter: !!m.waterFilter,
         hasSeasonFilter: !!m.seasonFilter,
+        hasAtmosphereTextures: !!m.atmoTex,
+        contactAoCount: m.contactAoLayer ? m.contactAoLayer.children.length : 0,
+        bloomAnchors: m.bloomAnchors ? m.bloomAnchors.length : 0,
+        cloudShadows: m.cloudShadowSprites ? m.cloudShadowSprites.length : 0,
+        sunbeams: m.sunbeamSprites ? m.sunbeamSprites.length : 0,
+        birdFlocks: m.birdFlocks ? m.birdFlocks.length : 0,
         bakeCount: bakerStats ? bakerStats.bakeCount : 0,
         terrainBaker: bakerStats
       };

@@ -2742,10 +2742,11 @@
     state.activeEvent = { id: ev.id, spawnedAt: state.totalPlaySec };
     if (!state.seenEvents.includes(ev.id)) state.seenEvents.push(ev.id);
     if (state.seenEvents.length > 24) state.seenEvents.shift();
-    const view = DATA.getDilemmaEventDisplay(ev, getProfile());
+    const prof = getProfile();
+    const view = DATA.getDilemmaEventDisplay(ev, prof);
     AudioFX.chime([587, 740]);
     addLog(`⚡ 文明抉择「${view.title}」已触发，请点击顶栏金色按钮裁定！`, 'milestone');
-    SCENE.spawnInteractiveHint('center', view.title, '#fde047');
+    SCENE.spawnInteractiveHint('center', view.title, (prof && prof.isAquatic) ? '#67e8f9' : '#fde047');
     refreshFastUI();
     return true;
   }
@@ -4446,6 +4447,7 @@
     const active = SCENE.getActiveZone();
     const ls = typeof SCENE.getLayerState === 'function' ? SCENE.getLayerState() : null;
     const curLayer = ls ? ls.layer : (active === 'overview' ? 'capital' : 'district');
+    const wrap = document.getElementById('stageWrap');
     const badge = document.getElementById('zoneStatusBadge');
     const exitBtn = document.getElementById('btnExitZone');
     const quick = document.getElementById('stageQuickStatus');
@@ -4453,6 +4455,9 @@
     const zoomGroup = document.getElementById('stageZoomControls');
     const zoomReset = document.getElementById('btnZoomReset');
 
+    if (wrap) {
+      wrap.classList.toggle('is-ocean-hud', isAq);
+    }
     if (badge) {
       badge.textContent = ls ? ls.displayTitle : DATA.getZoneDisplayName(active, state, prof);
     }
@@ -4483,19 +4488,14 @@
       if (lid === 'planet') {
         const unlocked = !!(ls && ls.planetUnlocked);
         btn.textContent = unlocked ? '🌐 全球' : '🔒 全球';
-        btn.className = `world-layer-btn px-1.5 py-0.5 rounded transition ${
-          isCur ? 'bg-slate-800 text-amber-100 font-semibold'
-            : (unlocked ? 'text-stone-700 hover:bg-amber-100' : 'text-stone-400 hover:bg-amber-50')
-        }`;
+        btn.className = `world-layer-btn${isCur ? ' is-active is-planet-active' : ''}${!unlocked ? ' is-locked' : ''}`;
         return;
       }
       if (lid === 'continent') btn.textContent = isAq ? '🗺️ 海盆' : '🗺️ 大陆';
       else if (lid === 'capital') btn.textContent = isAq ? '🏰 主礁' : '🏰 主城';
       else if (lid === 'district') btn.textContent = isAq ? '🏘️ 礁区' : '🏘️ 城区';
       else if (lid === 'interior') btn.textContent = isAq ? '🔨 舱室' : '🔨 室内';
-      btn.className = `world-layer-btn px-1.5 py-0.5 rounded transition ${
-        isCur ? 'bg-teal-800 text-white font-semibold shadow-2xs' : 'text-stone-700 hover:bg-amber-100'
-      }`;
+      btn.className = `world-layer-btn${isCur ? ' is-active' : ''}`;
     });
 
     const unlockedZones = DATA.ZONES.filter(z => DATA.isZoneUnlocked(z.id, state));
@@ -4506,21 +4506,22 @@
       const z = btn.getAttribute('data-zone');
       if (z === 'overview') {
         btn.textContent = isAq ? '主礁' : '主城';
-        btn.className = `zone-nav-btn px-1.5 py-0.5 rounded ${curLayer === 'capital' ? 'bg-teal-800 text-white font-semibold' : 'text-stone-700 hover:bg-amber-100'}`;
+        btn.className = `zone-nav-btn${curLayer === 'capital' ? ' is-active' : ''}`;
         return;
       }
       if (z === 'ocean') {
         btn.textContent = isAq ? '深海洋流' : '远洋航道';
         const isOceanActive = curLayer === 'district' && active === 'ocean';
-        btn.className = `zone-nav-btn px-1.5 py-0.5 rounded ${isOceanActive ? 'bg-sky-800 text-white font-semibold' : 'text-sky-800 hover:bg-sky-100'}`;
+        btn.className = `zone-nav-btn is-ocean-btn${isOceanActive ? ' is-active' : ''}`;
         return;
       }
       const unlocked = DATA.isZoneUnlocked(z, state);
-      btn.classList.toggle('hidden', !unlocked);
-      if (unlocked) {
-        btn.textContent = DATA.getZoneDisplayName(z, state, prof).slice(0, 4);
-        btn.className = `zone-nav-btn px-1.5 py-0.5 rounded ${curLayer === 'district' && active === z ? 'bg-teal-800 text-white font-semibold' : 'text-stone-700 hover:bg-amber-100'}`;
+      if (!unlocked) {
+        btn.className = 'zone-nav-btn hidden';
+        return;
       }
+      btn.textContent = DATA.getZoneDisplayName(z, state, prof).slice(0, 4);
+      btn.className = `zone-nav-btn${curLayer === 'district' && active === z ? ' is-active' : ''}`;
     });
   }
 

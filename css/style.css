@@ -162,8 +162,9 @@
     }
 
     /* Pixel-styled crisp floating landmark badges */
-    #pixelStageCanvas { image-rendering: pixelated; image-rendering: crisp-edges; }
+    #pixelStageCanvas.pixel-art-img,
     .pixel-art-img { image-rendering: pixelated; image-rendering: crisp-edges; }
+    .civ-hd-canvas { image-rendering: auto; }
     .pixel-badge {
       position: absolute;
       transform: translate(-50%, -50%);
@@ -798,7 +799,7 @@
       pointer-events: none !important;
     }
 
-    /* Base crisp pixel-beveled strategy UI tag */
+    /* Base frosted-glass & warm-gold strategy UI tag (harmonized with Phase 2 Diorama HUD) */
     .sf-wlabel {
       position: absolute;
       z-index: 2;
@@ -808,33 +809,35 @@
       justify-content: center;
       gap: 1px;
       padding: 3px 8px;
-      border-radius: 2px;
+      border-radius: 5px;
       font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", "Hiragino Sans GB", system-ui, -apple-system, sans-serif;
       font-size: 12px;
       font-weight: 700;
       line-height: 1.2;
       letter-spacing: 0.02em;
       white-space: nowrap;
-      color: #fef3c7;
-      text-shadow: 0 1px 0 rgba(0, 0, 0, 0.92), 0 0 2px rgba(0, 0, 0, 0.45);
-      background: rgba(24, 18, 12, 0.84);
-      border: 1px solid rgba(217, 166, 72, 0.86);
+      color: #f8f3e6;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.86);
+      background: rgba(15, 21, 30, 0.72);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(226, 188, 114, 0.56);
       box-shadow:
-        0 2px 0 rgba(0, 0, 0, 0.62),
-        inset 0 1px 0 rgba(255, 241, 198, 0.24),
-        inset 0 -1px 0 rgba(0, 0, 0, 0.36);
+        0 3px 10px rgba(6, 10, 16, 0.42),
+        inset 0 1px 0 rgba(255, 238, 198, 0.22),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.34);
       pointer-events: none;
-      transition: background-color 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease, opacity 0.14s ease, filter 0.12s ease;
+      transition: background-color 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease, opacity 0.14s ease, filter 0.14s ease;
     }
 
     .sf-wlabel.is-ocean {
-      color: #e0f2fe;
-      background: rgba(8, 26, 40, 0.84);
-      border-color: rgba(56, 189, 248, 0.82);
+      color: #e6f7fa;
+      background: rgba(7, 22, 34, 0.74);
+      border-color: rgba(94, 234, 212, 0.52);
       box-shadow:
-        0 2px 0 rgba(2, 12, 22, 0.68),
-        inset 0 1px 0 rgba(186, 230, 253, 0.24),
-        inset 0 -1px 0 rgba(0, 0, 0, 0.4);
+        0 3px 10px rgba(2, 12, 22, 0.48),
+        inset 0 1px 0 rgba(186, 245, 240, 0.22),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.38);
     }
 
     /* Alignment anchor helpers */
@@ -872,19 +875,19 @@
       font-weight: 600;
       line-height: 1.15;
       letter-spacing: 0.01em;
-      color: rgba(254, 243, 199, 0.8);
-      text-shadow: 0 1px 0 rgba(0, 0, 0, 0.88);
+      color: rgba(248, 243, 230, 0.80);
+      text-shadow: 0 1px 1px rgba(0, 0, 0, 0.85);
     }
 
     .sf-wlabel.is-ocean .sf-wlabel-sub {
-      color: rgba(186, 230, 253, 0.82);
+      color: rgba(186, 240, 245, 0.82);
     }
 
     .sf-wlabel-badge {
       display: inline-flex;
       align-items: center;
       padding: 1px 5px;
-      border-radius: 2px;
+      border-radius: 3px;
       font-size: 10.5px;
       font-weight: 800;
       line-height: 1.15;
@@ -892,12 +895,12 @@
       border: 1px solid transparent;
       text-shadow: none;
       font-variant-numeric: tabular-nums;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
     }
 
     .sf-wbadge--gold {
-      background: linear-gradient(180deg, #fbbf24 0%, #d97706 100%);
-      border-color: #fef08a;
+      background: linear-gradient(180deg, #f6c453 0%, #c9821e 100%);
+      border-color: rgba(254, 243, 199, 0.78);
       color: #1c1005;
     }
     .sf-wbadge--teal {
@@ -926,9 +929,9 @@
       color: #f1f5f9;
     }
     .sf-wbadge--sky {
-      background: linear-gradient(180deg, #0284c7 0%, #0369a1 100%);
-      border-color: #7dd3fc;
-      color: #f0f9ff;
+      background: linear-gradient(180deg, #0ea5b7 0%, #036985 100%);
+      border-color: #67e8f9;
+      color: #f0fdfa;
     }
 
     /* Interactive & state modifiers */
@@ -940,68 +943,68 @@
     .sf-wlabel.is-hovered,
     .sf-wlabel.is-clickable:hover {
       z-index: 6;
-      background: rgba(42, 29, 14, 0.94);
-      border-color: #fbbf24;
-      color: #fffbeb;
+      background: rgba(28, 23, 16, 0.88);
+      border-color: #f6c967;
+      color: #fffdf5;
       box-shadow:
-        0 2px 0 rgba(0, 0, 0, 0.72),
-        0 0 0 1px rgba(251, 191, 36, 0.42),
-        0 0 10px rgba(245, 158, 11, 0.34),
-        inset 0 1px 0 rgba(255, 251, 235, 0.38);
+        0 4px 14px rgba(6, 10, 16, 0.56),
+        0 0 0 1px rgba(246, 201, 103, 0.34),
+        0 0 12px rgba(226, 188, 114, 0.30),
+        inset 0 1px 0 rgba(255, 248, 224, 0.34);
     }
 
     .sf-wlabel.is-ocean.is-hovered,
     .sf-wlabel.is-ocean.is-clickable:hover {
-      background: rgba(10, 42, 64, 0.95);
-      border-color: #38bdf8;
-      color: #f0f9ff;
+      background: rgba(8, 34, 50, 0.90);
+      border-color: #5eead4;
+      color: #f0fdfa;
       box-shadow:
-        0 2px 0 rgba(2, 12, 22, 0.76),
-        0 0 0 1px rgba(56, 189, 248, 0.45),
-        0 0 10px rgba(56, 189, 248, 0.36),
-        inset 0 1px 0 rgba(224, 242, 254, 0.38);
+        0 4px 14px rgba(2, 12, 22, 0.62),
+        0 0 0 1px rgba(94, 234, 212, 0.36),
+        0 0 12px rgba(45, 212, 191, 0.34),
+        inset 0 1px 0 rgba(204, 251, 241, 0.34);
     }
 
     .sf-wlabel.is-active {
       z-index: 5;
-      border-color: #fbbf24;
-      background: linear-gradient(180deg, rgba(146, 64, 14, 0.95) 0%, rgba(113, 47, 12, 0.95) 100%);
-      color: #fffbeb;
+      border-color: rgba(254, 236, 179, 0.78);
+      background: linear-gradient(180deg, rgba(186, 118, 30, 0.92) 0%, rgba(132, 74, 16, 0.94) 100%);
+      color: #fffdf6;
       box-shadow:
-        0 2px 0 rgba(0, 0, 0, 0.68),
-        inset 0 1px 0 rgba(254, 243, 199, 0.42);
+        0 3px 10px rgba(6, 10, 16, 0.52),
+        inset 0 1px 0 rgba(255, 248, 220, 0.40);
     }
 
     .sf-wlabel.is-ocean.is-active {
-      border-color: #38bdf8;
-      background: linear-gradient(180deg, rgba(14, 116, 144, 0.95) 0%, rgba(12, 74, 110, 0.95) 100%);
-      color: #f0f9ff;
+      border-color: rgba(153, 246, 228, 0.76);
+      background: linear-gradient(180deg, rgba(16, 134, 148, 0.92) 0%, rgba(10, 82, 104, 0.94) 100%);
+      color: #f0fdfa;
     }
 
     .sf-wlabel.is-dimmed {
-      opacity: 0.56;
+      opacity: 0.54;
       filter: saturate(0.68);
     }
 
     /* Variant: Layer 1 Continent Nation Plates */
     .sf-wlabel--nation {
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 800;
       padding: 4px 10px;
+      border-radius: 6px;
       letter-spacing: 0.03em;
-      background: linear-gradient(180deg, rgba(36, 25, 14, 0.91) 0%, rgba(21, 14, 8, 0.92) 100%);
-      border: 1px solid #d9a441;
-      color: #fef3c7;
+      background: linear-gradient(180deg, rgba(24, 23, 20, 0.80) 0%, rgba(14, 18, 26, 0.84) 100%);
+      border: 1px solid rgba(226, 188, 114, 0.72);
+      color: #fbf4e2;
       box-shadow:
-        0 2px 0 rgba(0, 0, 0, 0.72),
-        0 0 0 1px rgba(15, 10, 5, 0.72),
-        inset 0 1px 0 rgba(254, 240, 185, 0.34);
+        0 4px 12px rgba(6, 10, 16, 0.52),
+        inset 0 1px 0 rgba(254, 240, 185, 0.28);
     }
 
     .sf-wlabel--nation.is-ocean {
-      background: linear-gradient(180deg, rgba(10, 34, 52, 0.91) 0%, rgba(6, 21, 34, 0.92) 100%);
-      border-color: #38bdf8;
-      color: #e0f2fe;
+      background: linear-gradient(180deg, rgba(10, 30, 44, 0.82) 0%, rgba(6, 18, 30, 0.86) 100%);
+      border-color: rgba(94, 234, 212, 0.66);
+      color: #e6f7fa;
     }
 
     /* Variant: Grand Unified Empire Banner */
@@ -1010,24 +1013,25 @@
       font-size: 13px;
       font-weight: 800;
       padding: 5px 13px;
+      border-radius: 6px;
       letter-spacing: 0.05em;
-      background: linear-gradient(180deg, rgba(58, 36, 10, 0.94) 0%, rgba(28, 17, 7, 0.95) 100%);
-      border: 1px solid #fbbf24;
-      color: #fef08a;
+      background: linear-gradient(180deg, rgba(54, 35, 14, 0.88) 0%, rgba(24, 18, 12, 0.90) 100%);
+      border: 1px solid rgba(246, 201, 103, 0.88);
+      color: #fef3c7;
       box-shadow:
-        0 3px 0 rgba(0, 0, 0, 0.76),
-        0 0 12px rgba(245, 158, 11, 0.3),
-        inset 0 1px 0 rgba(255, 251, 235, 0.45);
+        0 4px 14px rgba(6, 10, 16, 0.58),
+        0 0 14px rgba(226, 188, 114, 0.28),
+        inset 0 1px 0 rgba(255, 251, 235, 0.42);
     }
 
     .sf-wlabel--empire.is-ocean {
-      background: linear-gradient(180deg, rgba(12, 54, 80, 0.94) 0%, rgba(7, 29, 46, 0.95) 100%);
-      border-color: #22d3ee;
-      color: #cffafe;
+      background: linear-gradient(180deg, rgba(12, 50, 72, 0.88) 0%, rgba(7, 26, 42, 0.90) 100%);
+      border-color: rgba(94, 234, 212, 0.86);
+      color: #ccfbf1;
       box-shadow:
-        0 3px 0 rgba(2, 12, 22, 0.78),
-        0 0 12px rgba(34, 211, 238, 0.3),
-        inset 0 1px 0 rgba(224, 242, 254, 0.45);
+        0 4px 14px rgba(2, 12, 22, 0.62),
+        0 0 14px rgba(45, 212, 191, 0.30),
+        inset 0 1px 0 rgba(204, 251, 241, 0.42);
     }
 
     /* Variant: Layer 2 Capital Sleek District Micro-Tags */
@@ -1035,203 +1039,211 @@
       font-size: 11px;
       font-weight: 700;
       padding: 2px 7px;
-      background: rgba(20, 16, 11, 0.72);
-      border: 1px solid rgba(217, 173, 92, 0.7);
-      color: #fef3c7;
+      border-radius: 5px;
+      background: rgba(14, 20, 29, 0.64);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      border: 1px solid rgba(226, 188, 114, 0.46);
+      color: #f8f3e6;
       box-shadow:
-        0 1px 0 rgba(0, 0, 0, 0.56),
+        0 2px 8px rgba(6, 10, 16, 0.36),
         inset 0 1px 0 rgba(255, 245, 210, 0.16);
     }
 
     .sf-wlabel--district.is-ocean {
-      background: rgba(7, 25, 38, 0.72);
-      border-color: rgba(56, 189, 248, 0.68);
-      color: #e0f2fe;
+      background: rgba(7, 22, 34, 0.66);
+      border-color: rgba(94, 234, 212, 0.46);
+      color: #e6f7fa;
     }
 
     .sf-wlabel--district.is-hovered,
     .sf-wlabel--district.is-clickable:hover {
-      background: rgba(38, 27, 13, 0.92);
-      border-color: #fbbf24;
-      color: #fffbeb;
+      background: rgba(28, 22, 14, 0.88);
+      border-color: #f6c967;
+      color: #fffdf5;
       box-shadow:
-        0 2px 0 rgba(0, 0, 0, 0.68),
-        0 0 9px rgba(245, 158, 11, 0.38),
-        inset 0 1px 0 rgba(255, 251, 235, 0.36);
+        0 3px 10px rgba(6, 10, 16, 0.50),
+        0 0 10px rgba(226, 188, 114, 0.34),
+        inset 0 1px 0 rgba(255, 251, 235, 0.34);
     }
 
     .sf-wlabel--district.is-ocean.is-hovered,
     .sf-wlabel--district.is-ocean.is-clickable:hover {
-      background: rgba(8, 38, 58, 0.93);
-      border-color: #38bdf8;
-      color: #f0f9ff;
+      background: rgba(8, 36, 52, 0.90);
+      border-color: #5eead4;
+      color: #f0fdfa;
       box-shadow:
-        0 2px 0 rgba(2, 12, 22, 0.72),
-        0 0 9px rgba(56, 189, 248, 0.4),
-        inset 0 1px 0 rgba(224, 242, 254, 0.36);
+        0 3px 10px rgba(2, 12, 22, 0.56),
+        0 0 10px rgba(45, 212, 191, 0.36),
+        inset 0 1px 0 rgba(204, 251, 241, 0.34);
     }
 
     /* Variant: Layer 3 Building Doorway Portals (gentle crisp invite pulse) */
     @keyframes sfDoorwayPulseLand {
       0%, 100% {
         box-shadow:
-          0 2px 0 rgba(0, 0, 0, 0.68),
-          0 0 0 0 rgba(245, 158, 11, 0.48),
-          inset 0 1px 0 rgba(254, 240, 138, 0.34);
+          0 3px 10px rgba(6, 10, 16, 0.50),
+          0 0 0 0 rgba(226, 188, 114, 0.46),
+          inset 0 1px 0 rgba(254, 240, 180, 0.30);
       }
       50% {
         box-shadow:
-          0 2px 0 rgba(0, 0, 0, 0.68),
-          0 0 0 4px rgba(245, 158, 11, 0),
-          0 0 9px rgba(251, 191, 36, 0.36),
-          inset 0 1px 0 rgba(254, 240, 138, 0.44);
+          0 3px 10px rgba(6, 10, 16, 0.50),
+          0 0 0 4px rgba(226, 188, 114, 0),
+          0 0 10px rgba(246, 201, 103, 0.36),
+          inset 0 1px 0 rgba(254, 240, 180, 0.42);
       }
     }
 
     @keyframes sfDoorwayPulseOcean {
       0%, 100% {
         box-shadow:
-          0 2px 0 rgba(2, 12, 22, 0.72),
-          0 0 0 0 rgba(34, 211, 238, 0.48),
-          inset 0 1px 0 rgba(186, 230, 253, 0.34);
+          0 3px 10px rgba(2, 12, 22, 0.54),
+          0 0 0 0 rgba(94, 234, 212, 0.46),
+          inset 0 1px 0 rgba(186, 245, 240, 0.30);
       }
       50% {
         box-shadow:
-          0 2px 0 rgba(2, 12, 22, 0.72),
-          0 0 0 4px rgba(34, 211, 238, 0),
-          0 0 9px rgba(56, 189, 248, 0.38),
-          inset 0 1px 0 rgba(186, 230, 253, 0.44);
+          0 3px 10px rgba(2, 12, 22, 0.54),
+          0 0 0 4px rgba(94, 234, 212, 0),
+          0 0 10px rgba(45, 212, 191, 0.38),
+          inset 0 1px 0 rgba(186, 245, 240, 0.42);
       }
     }
 
     .sf-wlabel--doorway {
       z-index: 4;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 800;
       padding: 3px 9px;
-      background: linear-gradient(180deg, rgba(50, 31, 11, 0.92) 0%, rgba(28, 17, 7, 0.94) 100%);
-      border: 1px solid #f59e0b;
-      color: #fef08a;
+      border-radius: 6px;
+      background: linear-gradient(180deg, rgba(44, 30, 14, 0.84) 0%, rgba(22, 17, 12, 0.88) 100%);
+      border: 1px solid rgba(245, 190, 86, 0.86);
+      color: #fef3c7;
       animation: sfDoorwayPulseLand 2.2s ease-in-out infinite;
     }
 
     .sf-wlabel--doorway.is-ocean {
-      background: linear-gradient(180deg, rgba(10, 48, 72, 0.92) 0%, rgba(7, 28, 46, 0.94) 100%);
-      border-color: #22d3ee;
-      color: #cffafe;
+      background: linear-gradient(180deg, rgba(10, 44, 64, 0.84) 0%, rgba(7, 25, 40, 0.88) 100%);
+      border-color: rgba(94, 234, 212, 0.84);
+      color: #ccfbf1;
       animation: sfDoorwayPulseOcean 2.2s ease-in-out infinite;
     }
 
     .sf-wlabel--doorway.is-dimmed {
       animation: none;
-      border-color: rgba(148, 163, 184, 0.65);
-      background: rgba(15, 23, 42, 0.8);
+      border-color: rgba(148, 163, 184, 0.52);
+      background: rgba(15, 23, 36, 0.72);
       color: #cbd5e1;
     }
 
     /* Variant: Layer 4 Interior Room Pill Tabs & Exit Pill */
     .sf-wlabel--room {
       z-index: 4;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 700;
       padding: 4px 10px;
-      border-radius: 3px;
-      background: rgba(24, 20, 15, 0.88);
-      border: 1px solid rgba(196, 164, 110, 0.78);
-      color: #f5e6c8;
+      border-radius: 6px;
+      background: rgba(15, 21, 30, 0.74);
+      border: 1px solid rgba(226, 188, 114, 0.46);
+      color: #f8f3e6;
       box-shadow:
-        0 2px 0 rgba(0, 0, 0, 0.66),
-        inset 0 1px 0 rgba(255, 243, 214, 0.22);
+        0 3px 10px rgba(6, 10, 16, 0.44),
+        inset 0 1px 0 rgba(255, 243, 214, 0.18);
     }
 
     .sf-wlabel--room.is-ocean {
-      background: rgba(8, 28, 44, 0.88);
-      border-color: rgba(56, 189, 248, 0.72);
-      color: #dbeafe;
+      background: rgba(7, 24, 36, 0.76);
+      border-color: rgba(94, 234, 212, 0.48);
+      color: #e6f7fa;
     }
 
     .sf-wlabel--exit {
       z-index: 4;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 800;
       padding: 4px 10px;
-      border-radius: 3px;
-      background: linear-gradient(180deg, rgba(15, 118, 110, 0.93) 0%, rgba(17, 94, 89, 0.95) 100%);
-      border: 1px solid #5eead4;
+      border-radius: 6px;
+      background: linear-gradient(180deg, rgba(20, 110, 108, 0.86) 0%, rgba(15, 82, 84, 0.90) 100%);
+      border: 1px solid rgba(94, 234, 212, 0.72);
       color: #f0fdfa;
       box-shadow:
-        0 2px 0 rgba(0, 0, 0, 0.66),
-        inset 0 1px 0 rgba(204, 251, 241, 0.34);
+        0 3px 10px rgba(6, 10, 16, 0.46),
+        inset 0 1px 0 rgba(204, 251, 241, 0.30);
     }
 
     .sf-wlabel--exit.is-hovered,
     .sf-wlabel--exit.is-clickable:hover {
-      background: linear-gradient(180deg, rgba(13, 148, 136, 0.97) 0%, rgba(15, 118, 110, 0.97) 100%);
+      background: linear-gradient(180deg, rgba(16, 142, 134, 0.94) 0%, rgba(14, 106, 104, 0.95) 100%);
       border-color: #99f6e4;
       color: #ffffff;
       box-shadow:
-        0 2px 0 rgba(0, 0, 0, 0.7),
-        0 0 10px rgba(45, 212, 191, 0.38),
-        inset 0 1px 0 rgba(240, 253, 250, 0.46);
+        0 4px 12px rgba(6, 10, 16, 0.54),
+        0 0 10px rgba(45, 212, 191, 0.36),
+        inset 0 1px 0 rgba(240, 253, 250, 0.42);
     }
 
     /* Variant: Scene Header Plaque (Layer 0 / Layer 4) */
     .sf-wlabel--header {
       z-index: 4;
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 800;
-      padding: 4px 11px;
+      padding: 4px 10px;
+      border-radius: 6px;
       letter-spacing: 0.03em;
-      background: linear-gradient(180deg, rgba(28, 22, 15, 0.9) 0%, rgba(17, 13, 9, 0.9) 100%);
-      border: 1px solid rgba(217, 166, 72, 0.82);
-      color: #fef3c7;
+      background: rgba(15, 21, 30, 0.74);
+      border: 1px solid rgba(226, 188, 114, 0.56);
+      color: #f8f3e6;
     }
 
     .sf-wlabel--header.is-ocean {
-      background: linear-gradient(180deg, rgba(8, 30, 46, 0.9) 0%, rgba(5, 19, 31, 0.9) 100%);
-      border-color: rgba(56, 189, 248, 0.82);
-      color: #e0f2fe;
+      background: rgba(7, 24, 38, 0.76);
+      border-color: rgba(94, 234, 212, 0.56);
+      color: #e6f7fa;
     }
 
     /* Variant: Lock Banner Plate (Layer 0 Planet Preview / Locked Gates) */
     .sf-wlabel--lock {
       z-index: 5;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 700;
-      padding: 5px 12px;
-      background: rgba(15, 23, 42, 0.88);
-      border: 1px solid rgba(148, 163, 184, 0.78);
+      padding: 4px 11px;
+      border-radius: 6px;
+      background: rgba(15, 21, 32, 0.78);
+      border: 1px solid rgba(148, 163, 184, 0.58);
       color: #e2e8f0;
       box-shadow:
-        0 2px 0 rgba(0, 0, 0, 0.7),
-        inset 0 1px 0 rgba(226, 232, 240, 0.18);
+        0 3px 10px rgba(6, 10, 16, 0.48),
+        inset 0 1px 0 rgba(226, 232, 240, 0.16);
     }
 
     /* Variant: Ocean Route / Maritime Landmark Tag */
     .sf-wlabel--ocean {
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 700;
       padding: 2.5px 8px;
-      background: rgba(7, 30, 48, 0.82);
-      border: 1px solid rgba(56, 189, 248, 0.82);
-      color: #bae6fd;
+      border-radius: 5px;
+      background: rgba(7, 26, 40, 0.74);
+      border: 1px solid rgba(94, 234, 212, 0.62);
+      color: #ccfbf1;
       box-shadow:
-        0 2px 0 rgba(2, 12, 22, 0.64),
-        inset 0 1px 0 rgba(186, 230, 253, 0.24);
+        0 2px 8px rgba(2, 12, 22, 0.46),
+        inset 0 1px 0 rgba(186, 245, 240, 0.22);
     }
 
     /* Variant: Orbital Planet Beacon Callout */
     .sf-wlabel--beacon {
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 700;
       padding: 2.5px 8px;
-      background: rgba(10, 22, 38, 0.86);
-      border: 1px solid rgba(251, 191, 36, 0.88);
-      color: #fef08a;
+      border-radius: 5px;
+      background: rgba(12, 20, 34, 0.78);
+      border: 1px solid rgba(246, 201, 103, 0.78);
+      color: #fef3c7;
       box-shadow:
-        0 2px 0 rgba(0, 0, 0, 0.72),
-        0 0 8px rgba(251, 191, 36, 0.24),
-        inset 0 1px 0 rgba(254, 240, 138, 0.28);
+        0 3px 10px rgba(6, 10, 16, 0.52),
+        0 0 8px rgba(226, 188, 114, 0.24),
+        inset 0 1px 0 rgba(254, 240, 180, 0.24);
     }
 
     /* Variant: Interactive Station / Hotspot Callout */
@@ -1240,18 +1252,19 @@
       font-size: 11.5px;
       font-weight: 700;
       padding: 3px 9px;
-      background: rgba(24, 19, 13, 0.91);
-      border: 1px solid #f59e0b;
-      color: #fffbeb;
+      border-radius: 6px;
+      background: rgba(18, 22, 30, 0.84);
+      border: 1px solid rgba(245, 190, 86, 0.82);
+      color: #fffdf5;
       box-shadow:
-        0 2px 0 rgba(0, 0, 0, 0.68),
-        inset 0 1px 0 rgba(254, 243, 199, 0.28);
+        0 3px 10px rgba(6, 10, 16, 0.50),
+        inset 0 1px 0 rgba(254, 243, 199, 0.24);
     }
 
     .sf-wlabel--hotspot.is-ocean {
-      background: rgba(7, 29, 45, 0.91);
-      border-color: #38bdf8;
-      color: #f0f9ff;
+      background: rgba(7, 26, 40, 0.86);
+      border-color: rgba(94, 234, 212, 0.78);
+      color: #f0fdfa;
     }
 
     /* Variant: Temporary Bottom-Right Crisp Zoom Indicator */
@@ -1264,18 +1277,18 @@
       transform: none;
       z-index: 8;
       padding: 3px 8px;
-      border-radius: 2px;
+      border-radius: 6px;
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 700;
       font-variant-numeric: tabular-nums;
       letter-spacing: 0.03em;
-      background: rgba(15, 23, 42, 0.86);
-      border: 1px solid rgba(245, 158, 11, 0.82);
-      color: #fef3c7;
+      background: rgba(15, 21, 30, 0.72);
+      border: 1px solid rgba(226, 188, 114, 0.50);
+      color: #f8f3e6;
       box-shadow:
-        0 2px 0 rgba(0, 0, 0, 0.66),
-        inset 0 1px 0 rgba(254, 243, 199, 0.22);
+        0 3px 10px rgba(6, 10, 16, 0.44),
+        inset 0 1px 0 rgba(254, 243, 199, 0.18);
       pointer-events: none;
       transition: opacity 0.12s linear;
     }
@@ -1288,19 +1301,547 @@
       white-space: nowrap;
       transform: translate(-50%, -50%);
       padding: 3px 9px;
-      border-radius: 2px;
+      border-radius: 6px;
       font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", "Hiragino Sans GB", system-ui, -apple-system, sans-serif;
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 800;
       line-height: 1.2;
       letter-spacing: 0.02em;
       color: #fff7d6;
-      background: rgba(15, 19, 28, 0.84);
-      border: 1px solid rgba(251, 191, 36, 0.58);
-      text-shadow: 0 1px 0 rgba(0, 0, 0, 0.95), 0 0 3px rgba(0, 0, 0, 0.7);
+      background: rgba(15, 21, 30, 0.78);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      border: 1px solid rgba(226, 188, 114, 0.54);
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.90);
       box-shadow:
-        0 2px 0 rgba(0, 0, 0, 0.65),
-        inset 0 1px 0 rgba(255, 255, 255, 0.18);
+        0 3px 10px rgba(6, 10, 16, 0.48),
+        inset 0 1px 0 rgba(255, 243, 214, 0.18);
+    }
+
+    /* =====================================================================
+       Phase 2-F: Antique Bronze Diorama Bezel & Frosted-Glass Game HUD
+       Strictly scoped to .sf-civ-stage-wrap (civ.html only; index.html untouched)
+       ===================================================================== */
+    .sf-civ-stage-wrap {
+      position: relative;
+      padding: 3px;
+      border: 1.5px solid #9c7e4c;
+      background: linear-gradient(180deg, #56442f 0%, #3d3022 48%, #2e2419 100%);
+      box-shadow:
+        0 6px 18px rgba(34, 24, 12, 0.22),
+        0 1px 3px rgba(34, 24, 12, 0.16),
+        inset 0 1px 0 rgba(250, 228, 178, 0.44),
+        inset 0 -1px 0 rgba(18, 12, 6, 0.65);
+      transition: border-color 0.24s ease, background 0.24s ease, box-shadow 0.24s ease;
+    }
+
+    /* Subtle inset metallic double-hairline + corner filigree sheen */
+    .sf-civ-stage-wrap::after {
+      content: "";
+      position: absolute;
+      inset: 1px;
+      border-radius: 8.5px;
+      pointer-events: none;
+      z-index: 35;
+      border: 1px solid rgba(226, 188, 114, 0.24);
+      background:
+        linear-gradient(90deg, rgba(247, 218, 152, 0.62) 0 14px, transparent 14px) top left / 16px 1px no-repeat,
+        linear-gradient(180deg, rgba(247, 218, 152, 0.62) 0 14px, transparent 14px) top left / 1px 16px no-repeat,
+        linear-gradient(270deg, rgba(247, 218, 152, 0.62) 0 14px, transparent 14px) top right / 16px 1px no-repeat,
+        linear-gradient(180deg, rgba(247, 218, 152, 0.62) 0 14px, transparent 14px) top right / 1px 16px no-repeat,
+        linear-gradient(90deg, rgba(247, 218, 152, 0.48) 0 14px, transparent 14px) bottom left / 16px 1px no-repeat,
+        linear-gradient(0deg, rgba(247, 218, 152, 0.48) 0 14px, transparent 14px) bottom left / 1px 16px no-repeat,
+        linear-gradient(270deg, rgba(247, 218, 152, 0.48) 0 14px, transparent 14px) bottom right / 16px 1px no-repeat,
+        linear-gradient(0deg, rgba(247, 218, 152, 0.48) 0 14px, transparent 14px) bottom right / 1px 16px no-repeat;
+    }
+
+    .sf-civ-stage-wrap.is-expanded {
+      box-shadow:
+        0 0 0 9999px rgba(10, 12, 16, 0.78),
+        0 18px 48px rgba(0, 0, 0, 0.56),
+        inset 0 1px 0 rgba(250, 228, 178, 0.46);
+    }
+
+    .sf-civ-stage-wrap .stage-frame {
+      position: relative;
+      border-radius: 7px;
+      background: radial-gradient(ellipse at 50% 45%, #16202b 0%, #0e151e 72%, #090e15 100%);
+      box-shadow:
+        inset 0 0 0 1px rgba(212, 174, 106, 0.22),
+        inset 0 2px 12px rgba(0, 0, 0, 0.46);
+    }
+
+    .sf-civ-stage-wrap .sf-stage-vignette {
+      background:
+        linear-gradient(180deg, rgba(8, 12, 20, 0.26) 0%, rgba(8, 12, 20, 0) 14%, rgba(8, 12, 20, 0) 86%, rgba(8, 12, 20, 0.16) 100%),
+        radial-gradient(118% 94% at 50% 10%, rgba(255, 248, 224, 0.08) 0%, rgba(255, 248, 224, 0) 56%, rgba(10, 14, 22, 0.16) 100%);
+      box-shadow:
+        inset 0 0 22px rgba(10, 14, 22, 0.34),
+        inset 0 1px 0 rgba(255, 232, 180, 0.28),
+        inset 0 -1px 0 rgba(10, 14, 22, 0.36);
+    }
+
+    /* Prevent top-left L0/L4 in-world scene plaque from colliding with top floating HUD */
+    .sf-civ-stage-wrap .sf-wlabel--header.sf-walign--top-left {
+      margin-top: 32px;
+    }
+
+    /* Ocean Deep-Sea Slate-Titanium + Aquamarine Bezel Variant */
+    .sf-civ-stage-wrap.is-ocean-hud {
+      border-color: rgba(94, 234, 212, 0.42);
+      background: linear-gradient(180deg, #1b3244 0%, #112230 50%, #0b1620 100%);
+      box-shadow:
+        0 6px 18px rgba(4, 18, 30, 0.30),
+        0 1px 3px rgba(4, 18, 30, 0.20),
+        inset 0 1px 0 rgba(153, 246, 228, 0.34),
+        inset 0 -1px 0 rgba(3, 10, 18, 0.68);
+    }
+
+    .sf-civ-stage-wrap.is-ocean-hud::after {
+      border-color: rgba(94, 234, 212, 0.24);
+      background:
+        linear-gradient(90deg, rgba(94, 234, 212, 0.56) 0 14px, transparent 14px) top left / 16px 1px no-repeat,
+        linear-gradient(180deg, rgba(94, 234, 212, 0.56) 0 14px, transparent 14px) top left / 1px 16px no-repeat,
+        linear-gradient(270deg, rgba(94, 234, 212, 0.56) 0 14px, transparent 14px) top right / 16px 1px no-repeat,
+        linear-gradient(180deg, rgba(94, 234, 212, 0.56) 0 14px, transparent 14px) top right / 1px 16px no-repeat,
+        linear-gradient(90deg, rgba(94, 234, 212, 0.42) 0 14px, transparent 14px) bottom left / 16px 1px no-repeat,
+        linear-gradient(0deg, rgba(94, 234, 212, 0.42) 0 14px, transparent 14px) bottom left / 1px 16px no-repeat,
+        linear-gradient(270deg, rgba(94, 234, 212, 0.42) 0 14px, transparent 14px) bottom right / 16px 1px no-repeat,
+        linear-gradient(0deg, rgba(94, 234, 212, 0.42) 0 14px, transparent 14px) bottom right / 1px 16px no-repeat;
+    }
+
+    .sf-civ-stage-wrap.is-ocean-hud.is-expanded {
+      box-shadow:
+        0 0 0 9999px rgba(4, 12, 20, 0.80),
+        0 18px 48px rgba(0, 0, 0, 0.60),
+        inset 0 1px 0 rgba(153, 246, 228, 0.36);
+    }
+
+    .sf-civ-stage-wrap.is-ocean-hud .stage-frame {
+      box-shadow:
+        inset 0 0 0 1px rgba(94, 234, 212, 0.22),
+        inset 0 2px 14px rgba(2, 10, 18, 0.54);
+    }
+
+    .sf-civ-stage-wrap.is-ocean-hud .sf-stage-vignette {
+      box-shadow:
+        inset 0 0 24px rgba(4, 14, 24, 0.38),
+        inset 0 1px 0 rgba(153, 246, 228, 0.26),
+        inset 0 -1px 0 rgba(4, 14, 24, 0.42);
+    }
+
+    .sf-civ-stage-wrap.is-ocean-hud .sf-wlabel--zoom,
+    .sf-civ-stage-wrap.is-ocean-hud .sf-whint {
+      background: rgba(7, 22, 34, 0.76);
+      border-color: rgba(94, 234, 212, 0.52);
+      color: #e6f7fa;
+      box-shadow:
+        0 3px 10px rgba(2, 12, 22, 0.50),
+        inset 0 1px 0 rgba(186, 245, 240, 0.20);
+    }
+
+    /* Floating Frosted-Glass Top HUD Overlay inside #bioStage */
+    .sf-stage-hud {
+      position: absolute;
+      inset: 8px 9px auto 9px;
+      z-index: 25;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 5px;
+      font-size: 11px;
+      line-height: 1;
+    }
+
+    /* Ensure JS .hidden toggles always win over flex pill utilities */
+    .sf-stage-hud .hidden {
+      display: none !important;
+    }
+
+    .sf-hud-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 5px 8px;
+      pointer-events: none;
+    }
+
+    .sf-hud-cluster {
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 5px;
+      pointer-events: none;
+      max-width: 100%;
+    }
+
+    .sf-hud-cluster--right {
+      margin-left: auto;
+    }
+
+    .sf-hud-pill {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      height: 26px;
+      padding: 2px 4px;
+      border-radius: 7px;
+      background: rgba(15, 21, 30, 0.64);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(226, 188, 114, 0.36);
+      color: #f8f3e6;
+      box-shadow:
+        0 3px 10px rgba(6, 10, 16, 0.36),
+        inset 0 1px 0 rgba(255, 238, 198, 0.16);
+      transition: background-color 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease, transform 0.12s ease;
+    }
+
+    .sf-civ-stage-wrap.is-ocean-hud .sf-hud-pill {
+      background: rgba(8, 22, 34, 0.66);
+      border-color: rgba(94, 234, 212, 0.38);
+      color: #e6f7fa;
+      box-shadow:
+        0 3px 10px rgba(2, 12, 22, 0.42),
+        inset 0 1px 0 rgba(186, 245, 240, 0.16);
+    }
+
+    .sf-hud-status-pill {
+      padding: 0 9px 0 8px;
+      gap: 6px;
+      max-width: 172px;
+      pointer-events: none;
+    }
+
+    .sf-hud-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: #f0c05a;
+      box-shadow: 0 0 6px rgba(240, 192, 90, 0.80);
+    }
+
+    .sf-civ-stage-wrap.is-ocean-hud .sf-hud-dot {
+      background: #5eead4;
+      box-shadow: 0 0 6px rgba(94, 234, 212, 0.86);
+    }
+
+    .sf-hud-status-text {
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: #f8f3e6;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.60);
+    }
+
+    .sf-civ-stage-wrap.is-ocean-hud .sf-hud-status-text {
+      color: #e6f7fa;
+    }
+
+    .sf-hud-sep {
+      width: 1px;
+      height: 12px;
+      background: rgba(226, 188, 114, 0.22);
+      flex-shrink: 0;
+    }
+
+    .sf-civ-stage-wrap.is-ocean-hud .sf-hud-sep {
+      background: rgba(94, 234, 212, 0.24);
+    }
+
+    /* Layer Breadcrumb Controls */
+    .sf-hud-layer-bar {
+      padding: 2px 3px;
+      gap: 2px;
+    }
+
+    .sf-civ-stage-wrap .world-layer-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 20px;
+      padding: 0 6px;
+      border-radius: 5px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: rgba(248, 243, 230, 0.86);
+      font-size: 11px;
+      font-weight: 600;
+      line-height: 1;
+      white-space: nowrap;
+      cursor: pointer;
+      text-shadow: 0 1px 1px rgba(0, 0, 0, 0.55);
+      transition: background-color 0.13s ease, border-color 0.13s ease, color 0.13s ease, transform 0.12s ease, box-shadow 0.13s ease;
+    }
+
+    .sf-civ-stage-wrap .world-layer-btn:hover:not(.is-active) {
+      background: rgba(226, 188, 114, 0.18);
+      color: #fffdf5;
+      transform: translateY(-0.5px);
+    }
+
+    .sf-civ-stage-wrap.is-ocean-hud .world-layer-btn:hover:not(.is-active) {
+      background: rgba(94, 234, 212, 0.16);
+      color: #f0fdfa;
+    }
+
+    .sf-civ-stage-wrap .world-layer-btn.is-locked {
+      color: rgba(214, 206, 190, 0.48);
+      font-weight: 500;
+    }
+
+    .sf-civ-stage-wrap .world-layer-btn.is-locked:hover:not(.is-active) {
+      background: rgba(255, 255, 255, 0.08);
+      color: rgba(248, 243, 230, 0.80);
+    }
+
+    .sf-civ-stage-wrap .world-layer-btn.is-active {
+      background: linear-gradient(180deg, rgba(217, 152, 52, 0.94) 0%, rgba(164, 98, 20, 0.96) 100%);
+      border-color: rgba(254, 236, 179, 0.66);
+      color: #fffdf6;
+      font-weight: 700;
+      text-shadow: 0 1px 2px rgba(34, 16, 4, 0.65);
+      box-shadow:
+        0 1px 5px rgba(0, 0, 0, 0.34),
+        inset 0 1px 0 rgba(255, 248, 220, 0.38);
+    }
+
+    .sf-civ-stage-wrap .world-layer-btn.is-active.is-planet-active {
+      background: linear-gradient(180deg, rgba(48, 66, 114, 0.94) 0%, rgba(24, 38, 74, 0.96) 100%);
+      border-color: rgba(246, 201, 103, 0.72);
+      color: #fef3c7;
+    }
+
+    .sf-civ-stage-wrap.is-ocean-hud .world-layer-btn.is-active {
+      background: linear-gradient(180deg, rgba(18, 148, 158, 0.94) 0%, rgba(11, 94, 114, 0.96) 100%);
+      border-color: rgba(153, 246, 228, 0.66);
+      color: #f0fdfa;
+      text-shadow: 0 1px 2px rgba(2, 20, 28, 0.72);
+      box-shadow:
+        0 1px 6px rgba(13, 148, 136, 0.34),
+        inset 0 1px 0 rgba(204, 251, 241, 0.38);
+    }
+
+    /* Dilemma Event Pill Harmonized Inside Frosted-Glass HUD (index.html untouched!) */
+    .sf-civ-stage-wrap .sf-event-pill {
+      pointer-events: auto;
+      height: 26px;
+      padding: 0 10px;
+      border-radius: 7px;
+      font-size: 11px;
+      font-weight: 800;
+      line-height: 1;
+      background: linear-gradient(180deg, rgba(217, 130, 20, 0.92) 0%, rgba(156, 78, 10, 0.95) 100%);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(253, 224, 120, 0.85);
+      color: #fffdf5;
+      text-shadow: 0 1px 2px rgba(45, 20, 4, 0.65);
+    }
+
+    .sf-civ-stage-wrap .sf-event-pill:hover {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+    }
+
+    /* Top-Right Zoom, Exit, and Utility Controls */
+    .sf-hud-zoom-pill {
+      padding: 2px 3px;
+      gap: 1px;
+    }
+
+    .sf-hud-zoom-btn,
+    .sf-hud-zoom-reset,
+    .sf-hud-util-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 20px;
+      padding: 0 6px;
+      border-radius: 5px;
+      border: none;
+      background: transparent;
+      color: #f8f3e6;
+      font-size: 11px;
+      font-weight: 600;
+      line-height: 1;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: background-color 0.13s ease, color 0.13s ease, transform 0.12s ease;
+    }
+
+    .sf-hud-zoom-btn {
+      padding: 0 5px;
+      font-weight: 800;
+    }
+
+    .sf-hud-zoom-reset {
+      padding: 0 5px;
+      font-size: 10.5px;
+      color: rgba(248, 243, 230, 0.86);
+    }
+
+    .sf-hud-zoom-btn:hover,
+    .sf-hud-zoom-reset:hover,
+    .sf-hud-util-btn:hover {
+      background: rgba(226, 188, 114, 0.20);
+      color: #fffdf5;
+    }
+
+    .sf-civ-stage-wrap.is-ocean-hud .sf-hud-zoom-btn:hover,
+    .sf-civ-stage-wrap.is-ocean-hud .sf-hud-zoom-reset:hover,
+    .sf-civ-stage-wrap.is-ocean-hud .sf-hud-util-btn:hover {
+      background: rgba(94, 234, 212, 0.18);
+      color: #f0fdfa;
+    }
+
+    .sf-hud-expand-btn {
+      color: #fde68a;
+      font-weight: 700;
+    }
+
+    .sf-civ-stage-wrap.is-ocean-hud .sf-hud-expand-btn {
+      color: #99f6e4;
+    }
+
+    .sf-hud-exit-btn {
+      padding: 0 9px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      background: linear-gradient(180deg, rgba(32, 54, 62, 0.78) 0%, rgba(18, 34, 42, 0.84) 100%);
+      border-color: rgba(226, 188, 114, 0.56);
+      color: #fef3c7;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
+    }
+
+    .sf-hud-exit-btn:hover {
+      background: linear-gradient(180deg, rgba(44, 74, 84, 0.90) 0%, rgba(24, 46, 56, 0.92) 100%);
+      border-color: #f6c967;
+      color: #fffdf5;
+      transform: translateY(-0.5px);
+    }
+
+    .sf-civ-stage-wrap.is-ocean-hud .sf-hud-exit-btn {
+      background: linear-gradient(180deg, rgba(14, 62, 78, 0.82) 0%, rgba(9, 40, 56, 0.88) 100%);
+      border-color: rgba(94, 234, 212, 0.58);
+      color: #ccfbf1;
+    }
+
+    .sf-civ-stage-wrap.is-ocean-hud .sf-hud-exit-btn:hover {
+      background: linear-gradient(180deg, rgba(18, 86, 104, 0.92) 0%, rgba(11, 56, 74, 0.94) 100%);
+      border-color: #99f6e4;
+      color: #ffffff;
+    }
+
+    /* L3 District Floating Sub-Navigation Pill Row */
+    .sf-hud-subrow {
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 5px;
+      pointer-events: none;
+      max-width: 100%;
+    }
+
+    .sf-hud-subnav-pill {
+      height: 24px;
+      padding: 2px 3px;
+      gap: 2px;
+      background: rgba(15, 21, 30, 0.58);
+      border-color: rgba(226, 188, 114, 0.30);
+      overflow-x: auto;
+      max-width: 100%;
+      scrollbar-width: none;
+    }
+
+    .sf-hud-subnav-pill::-webkit-scrollbar {
+      display: none;
+    }
+
+    .sf-civ-stage-wrap.is-ocean-hud .sf-hud-subnav-pill {
+      background: rgba(8, 22, 34, 0.60);
+      border-color: rgba(94, 234, 212, 0.32);
+    }
+
+    .sf-civ-stage-wrap .zone-nav-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 18px;
+      padding: 0 6px;
+      border-radius: 4px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: rgba(248, 243, 230, 0.84);
+      font-size: 11px;
+      font-weight: 600;
+      line-height: 1;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: background-color 0.13s ease, border-color 0.13s ease, color 0.13s ease, transform 0.12s ease;
+    }
+
+    .sf-civ-stage-wrap .zone-nav-btn:hover:not(.is-active) {
+      background: rgba(226, 188, 114, 0.18);
+      color: #fffdf5;
+    }
+
+    .sf-civ-stage-wrap.is-ocean-hud .zone-nav-btn:hover:not(.is-active) {
+      background: rgba(94, 234, 212, 0.16);
+      color: #f0fdfa;
+    }
+
+    .sf-civ-stage-wrap .zone-nav-btn.is-active {
+      background: linear-gradient(180deg, rgba(217, 152, 52, 0.92) 0%, rgba(164, 98, 20, 0.95) 100%);
+      border-color: rgba(254, 236, 179, 0.62);
+      color: #fffdf6;
+      font-weight: 700;
+      text-shadow: 0 1px 2px rgba(34, 16, 4, 0.65);
+    }
+
+    .sf-civ-stage-wrap.is-ocean-hud .zone-nav-btn.is-active {
+      background: linear-gradient(180deg, rgba(18, 148, 158, 0.92) 0%, rgba(11, 94, 114, 0.95) 100%);
+      border-color: rgba(153, 246, 228, 0.64);
+      color: #f0fdfa;
+      text-shadow: 0 1px 2px rgba(2, 20, 28, 0.72);
+    }
+
+    .sf-civ-stage-wrap .zone-nav-btn.is-ocean-btn {
+      color: #7dd3fc;
+    }
+
+    .sf-civ-stage-wrap .zone-nav-btn.is-ocean-btn:hover:not(.is-active) {
+      background: rgba(56, 189, 248, 0.18);
+      color: #e0f2fe;
+    }
+
+    .sf-civ-stage-wrap .zone-nav-btn.is-ocean-btn.is-active {
+      background: linear-gradient(180deg, rgba(14, 132, 168, 0.94) 0%, rgba(10, 86, 118, 0.96) 100%);
+      border-color: rgba(125, 211, 252, 0.70);
+      color: #f0f9ff;
+      font-weight: 700;
+    }
+
+    .sf-hud-quick-pill {
+      height: 24px;
+      padding: 0 8px;
+      font-size: 10.5px;
+      color: rgba(248, 243, 230, 0.76);
+      background: rgba(15, 21, 30, 0.52);
+      border-color: rgba(226, 188, 114, 0.24);
+      pointer-events: none;
+    }
+
+    .sf-civ-stage-wrap.is-ocean-hud .sf-hud-quick-pill {
+      color: rgba(204, 251, 241, 0.78);
+      background: rgba(8, 22, 34, 0.54);
+      border-color: rgba(94, 234, 212, 0.26);
     }
 
     @media (max-width: 767px) {
@@ -1322,6 +1863,31 @@
         font-size: 11.5px;
         padding: 2px 7px;
       }
+      .sf-stage-hud {
+        inset: 6px 6px auto 6px;
+        gap: 4px;
+      }
+      .sf-hud-pill {
+        height: 24px;
+      }
+      .sf-hud-status-pill {
+        max-width: 118px;
+        padding: 0 7px 0 6px;
+      }
+      .sf-civ-stage-wrap .world-layer-btn {
+        padding: 0 4.5px;
+        font-size: 10.5px;
+      }
+      .sf-hud-zoom-btn,
+      .sf-hud-zoom-reset,
+      .sf-hud-util-btn {
+        padding: 0 4.5px;
+        font-size: 10.5px;
+      }
+      .sf-civ-stage-wrap .sf-wlabel--header.sf-walign--top-left {
+        margin-top: 56px;
+      }
     }
+
 
 

@@ -540,6 +540,17 @@
 
     syncLegacyDistrictCallbacks();
     mountLayerNow(activeLayerId || 'capital', activeSubId);
+    if (core && typeof core.resize === 'function') {
+      core.resize();
+      if (typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function') {
+        const initCoreRef = core;
+        window.requestAnimationFrame(function () {
+          if (core === initCoreRef && typeof core.resize === 'function') {
+            core.resize();
+          }
+        });
+      }
+    }
   }
 
   function render(nowMs, dt, state, viewData) {
@@ -603,7 +614,10 @@
   }
 
   function resize() {
-    // PixiJS renders crisp native 640x360 and CSS scales pixel-art cleanly inside #bioStage
+    // Dynamically resize physical HD WebGL2 backbuffer to match live #bioStage CSS pixels * DPR
+    if (core && typeof core.resize === 'function') {
+      core.resize();
+    }
     if (core && core.camera && typeof core.camera.applyTransform === 'function') {
       core.camera.applyTransform();
     }
@@ -673,7 +687,11 @@
       isWorld = false;
     }
 
-    core.spawnFloatingHint(String(text), x, y, color || '#fef3c7', isWorld);
+    const isO = !!(lastProfile && lastProfile.isAquatic);
+    const hintCol = isO
+      ? ((!color || /^#(fde|fef|fb|f5|f9|ea|d9)/i.test(String(color))) ? '#67e8f9' : color)
+      : (color || '#fef3c7');
+    core.spawnFloatingHint(String(text), x, y, hintCol, isWorld);
   }
 
   function spawnInteractive(zoneId, kind) {
@@ -681,11 +699,12 @@
       LEGACY.spawnInteractive(zoneId, kind);
     }
     if (core) {
-      const label = kind === 'pest' ? '🐛 农田出现虫害'
-        : (kind === 'ripe' ? '🌾 作物成熟可抢收'
-        : (kind === 'ship' ? '⛵ 商船入港停泊'
+      const isO = !!(lastProfile && lastProfile.isAquatic);
+      const label = kind === 'pest' ? (isO ? '🌊 藻田出现海胆袭扰' : '🐛 农田出现虫害')
+        : (kind === 'ripe' ? (isO ? '🪸 巨藻丰茂可采收' : '🌾 作物成熟可抢收')
+        : (kind === 'ship' ? (isO ? '⚓ 洋流商舟入港停泊' : '⛵ 商船入港停泊')
         : (kind === 'ore' ? '⛏ 矿脉显露富矿' : '✨ 文明动态')));
-      core.spawnFloatingHint(label, core.VIEW_W * 0.5, core.VIEW_H * 0.34, '#fde68a', false);
+      core.spawnFloatingHint(label, core.VIEW_W * 0.5, core.VIEW_H * 0.34, isO ? '#67e8f9' : '#fde68a', false);
     }
     return true;
   }
@@ -695,9 +714,10 @@
       LEGACY.triggerZoneReveal(zoneId);
     }
     if (core && zoneId) {
+      const isO = !!(lastProfile && lastProfile.isAquatic);
       const name = getDistrictLabel(zoneId, lastState, lastProfile);
-      core.spawnFloatingHint('✨ 新区域开辟：' + name, core.VIEW_W * 0.5, core.VIEW_H * 0.30, '#fde047', false);
-      core.spawnClickBurst(core.VIEW_W * 0.5, core.VIEW_H * 0.34, 0xfde047, 14, false);
+      core.spawnFloatingHint('✨ 新区域开辟：' + name, core.VIEW_W * 0.5, core.VIEW_H * 0.30, isO ? '#67e8f9' : '#fde047', false);
+      core.spawnClickBurst(core.VIEW_W * 0.5, core.VIEW_H * 0.34, isO ? 0x38bdf8 : 0xfde047, 14, false);
     }
   }
 

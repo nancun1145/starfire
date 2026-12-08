@@ -1,8 +1,8 @@
-// Starfire · Layer 3: Complete Native PixiJS WebGL2 Option-A AoE2 District Close-Ups (640x360)
+// Starfire · Layer 3: Complete Native PixiJS WebGL2 Option-A AoE2 District Close-Ups (640x360 logical / 1280x720 HD)
 // Registers window.STARFIRE_WORLD_LAYERS.district
 // All 7 districts (center, industry, farm, quarry, river, academy, ocean) run natively in PixiJS
-// using the 14 Option-A no-outline 640x360 terrains, 78 Option-A AoE2 building/prop/tree sprites,
-// 4-phase articulated living species workers, dynamic Era/Wonder progression, GPU lighting/water
+// using the 14 Phase-2 HD 1280x720 terrains, @2x HD AoE2 building/prop/tree sprites,
+// @2x HD outline-free living actors & species workers, dynamic Era/Wonder progression, GPU lighting/water
 // shaders, and independent crisp HiDPI DOM overlay labels (ZERO PIXI.Text!).
 (function () {
   'use strict';
@@ -30,7 +30,10 @@
     'aoe_o_cleared_1', 'aoe_o_map_city_1', 'aoe_o_map_city_2', 'aoe_o_map_city_3',
     'spr_bronze_sub_pod', 'spr_iron_sub_freighter', 'spr_ocean_convoy',
     'spr_jelly_glow', 'spr_reef_fish', 'spr_sea_prey', 'spr_raider_ocean', 'spr_pest_urchin',
-    'octigoran', 'teuthid', 'carcinid', 'cetacean', 'laminarian'
+    'octigoran', 'teuthid', 'carcinid', 'cetacean', 'laminarian',
+    'hd_cit_octigoran', 'hd_cit_teuthid', 'hd_cit_carcinid', 'hd_cit_cetacean', 'hd_cit_laminarian',
+    'hd_prop_sub_bronze', 'hd_prop_sub_iron', 'hd_prop_ocean_convoy',
+    'hd_prop_jelly', 'hd_prop_reef_fish', 'hd_prop_sea_ray', 'hd_prop_raider_ocean'
   ]);
 
   const OCEAN_BUOYS = [
@@ -38,9 +41,13 @@
     { x: 266, y: 258 }, { x: 362, y: 294 }, { x: 468, y: 322 }
   ];
 
-  const OCEAN_LIGHTHOUSE_BASE = { x: 128, y: 108 };
-  const OCEAN_LIGHTHOUSE_CROWN = { x: 128, y: 42 };
-  const OCEAN_DOCKHOUSE_POS = { x: 198, y: 166 };
+  const OCEAN_LAND_LIGHTHOUSE_BASE = { x: 126, y: 132 };
+  const OCEAN_LAND_LIGHTHOUSE_CROWN = { x: 126, y: 88 };
+  const OCEAN_LAND_DOCKHOUSE_POS = { x: 196, y: 194 };
+
+  const OCEAN_SEA_LIGHTHOUSE_BASE = { x: 128, y: 126 };
+  const OCEAN_SEA_LIGHTHOUSE_CROWN = { x: 128, y: 80 };
+  const OCEAN_SEA_DOCKHOUSE_POS = { x: 214, y: 204 };
 
   // Dynamic callbacks supplied by world_manager.js (or standalone harness)
   let bridgeCallbacks = {
@@ -81,16 +88,23 @@
     return clamp(Math.floor(Number(raw) || 1), 1, 3);
   }
 
-  function getSeasonProgress(meta) {
+  function getSeasonProgress(meta, state) {
     const m = (meta && meta.viewData && typeof meta.viewData === 'object') ? meta.viewData : (meta || {});
     if (typeof m.seasonProgress === 'number' && isFinite(m.seasonProgress)) {
       return ((m.seasonProgress % 4) + 4) % 4;
+    }
+    if (state && typeof state.seasonProgress === 'number' && isFinite(state.seasonProgress)) {
+      return ((state.seasonProgress % 4) + 4) % 4;
     }
     if (m.season && m.season.id) {
       const map = { spring: 0.5, summer: 1.5, autumn: 2.5, winter: 3.5 };
       if (map[m.season.id] !== undefined) return map[m.season.id];
     }
-    return 1.3;
+    if (state && state.season && state.season.id) {
+      const map = { spring: 0.5, summer: 1.5, autumn: 2.5, winter: 3.5 };
+      if (map[state.season.id] !== undefined) return map[state.season.id];
+    }
+    return 1.35;
   }
 
   function getBadgesVisible(meta) {
@@ -112,6 +126,21 @@
     return 'homo_sapiens';
   }
 
+  function resolveActorKey(core, rawKey, isOcean) {
+    if (core && core.assets && typeof core.assets.resolveHdActorKey === 'function') {
+      return core.assets.resolveHdActorKey(rawKey, isOcean);
+    }
+    return rawKey;
+  }
+
+  function computeTargetScale(core, key, tex, targetH, fallbackH) {
+    const fm = core && core.assets && typeof core.assets.getFrameMeta === 'function'
+      ? core.assets.getFrameMeta(key)
+      : null;
+    const h = (fm && fm.origH) || (tex && tex.orig && tex.orig.height) || (tex && tex.height) || fallbackH || 32;
+    return targetH / Math.max(1, h);
+  }
+
   function getBldCount(state, id) {
     if (!state || !state.buildings) return 0;
     return Math.max(0, Math.floor(Number(state.buildings[id]) || 0));
@@ -128,7 +157,13 @@
     if (!core || !core.assets || !key) return null;
     if (isOcean && !isOceanSafeKey(key)) return null;
     const tex = core.assets.getTexture(key);
-    if (tex && tex.baseTexture && tex.baseTexture.valid) return tex;
+    if (tex && tex.baseTexture && tex.baseTexture.valid) {
+      const PIXI = core.PIXI || window.PIXI;
+      if (PIXI && PIXI.SCALE_MODES && tex.baseTexture.scaleMode !== PIXI.SCALE_MODES.LINEAR) {
+        tex.baseTexture.scaleMode = PIXI.SCALE_MODES.LINEAR;
+      }
+      return tex;
+    }
     return null;
   }
 
@@ -271,8 +306,8 @@
         id: 'door_hall',
         interiorId: 'hall',
         x: 320,
-        y: 194,
-        labelY: 204,
+        y: isOcean ? 186 : 204,
+        labelY: isOcean ? 194 : 212,
         labelAlign: 'top',
         unlocked: true,
         label: isOcean ? '进入潮汐议厅 ↘' : '进入议事大殿 ↘',
@@ -287,9 +322,9 @@
         list.push({
           id: 'door_library_academy',
           interiorId: 'academy',
-          x: 432,
-          y: 166,
-          labelY: 112,
+          x: isOcean ? 524 : 502,
+          y: isOcean ? 156 : 96,
+          labelY: isOcean ? 104 : 42,
           labelAlign: 'bottom',
           unlocked: true,
           label: isOcean ? '进入博物室 ↘' : '进入藏书馆 ↘',
@@ -305,9 +340,9 @@
       list.push({
         id: 'door_forge',
         interiorId: 'forge',
-        x: 320,
-        y: 174,
-        labelY: 184,
+        x: isOcean ? 332 : 312,
+        y: isOcean ? 156 : 158,
+        labelY: isOcean ? 166 : 168,
         labelAlign: 'top',
         unlocked: unlocked,
         label: isOcean ? '进入热液熔铸室 ↘' : '进入冶炼车间 ↘',
@@ -323,12 +358,12 @@
       list.push({
         id: 'door_harbor',
         interiorId: 'harbor',
-        x: 274,
-        y: 204,
-        labelY: 152,
+        x: isOcean ? 286 : 276,
+        y: isOcean ? 184 : 184,
+        labelY: isOcean ? 130 : 128,
         labelAlign: 'bottom',
         unlocked: unlocked,
-        label: isOcean ? '进入洋流贸易总署 ↘' : '进入商栈港务厅 ↘',
+        label: isOcean ? '进入洋流贸易总署 ↘' : '进入港务大厅 ↘',
         lockedLabel: isOcean ? '🔒 需洋流港/易货台' : '🔒 需码头/市集解锁',
         title: isOcean ? '洋流贸易总署 · 室内特写' : '商栈港务大厅 · 室内特写',
         desc: unlocked
@@ -341,24 +376,25 @@
         id: 'door_academy',
         interiorId: 'academy',
         x: 320,
-        y: 148,
-        labelY: 158,
+        y: isOcean ? 146 : 140,
+        labelY: isOcean ? 156 : 150,
         labelAlign: 'top',
         unlocked: true,
-        label: isOcean ? '进入深海博物大厅 ↘' : '进入帝国学院大厅 ↘',
-        title: isOcean ? '深海博物院大厅 · 室内特写' : '帝国学院大厅 · 室内特写',
+        label: isOcean ? '进入星声博物院 ↘' : '进入帝国学院 ↘',
+        title: isOcean ? '星声博物院大厅 · 室内特写' : '帝国学院大厅 · 室内特写',
         desc: isOcean
-          ? '步入深海博物总院内部，校准声纹星盘并研读珍藏典籍。'
+          ? '步入深海星声博物院内部，校准声纹星盘并研读珍藏典籍。'
           : '步入帝国学院大厅内部，翻阅典籍并校准精密星盘仪器。',
         lockedHint: ''
       });
     } else if (subId === 'ocean') {
+      const dockPos = isOcean ? OCEAN_SEA_DOCKHOUSE_POS : OCEAN_LAND_DOCKHOUSE_POS;
       list.push({
         id: 'door_ocean_harbor',
         interiorId: 'harbor',
-        x: OCEAN_DOCKHOUSE_POS.x,
-        y: OCEAN_DOCKHOUSE_POS.y,
-        labelY: 120,
+        x: dockPos.x,
+        y: dockPos.y + 10,
+        labelY: isOcean ? 156 : 148,
         labelAlign: 'bottom',
         unlocked: true,
         label: isOcean ? '进入洋流贸易总署 ↘' : '进入港务大厅 ↘',
@@ -455,7 +491,8 @@
         shadowRx: 28,
         shadowRy: 11,
         sortY: cfg.y,
-        alpha: 1.0
+        alpha: 1.0,
+        onNaturalGround: false
       }, cfg));
     }
 
@@ -473,29 +510,48 @@
     }
 
     if (subId === 'center') {
-      // --- Northern Wonder Terrace (Land: y=40..92; Ocean: flat terrace y=0..62 above stairs y=62..96) ---
-      const wY = isOcean ? 58 : 86;
-      const wYMid = isOcean ? 56 : 84;
-      const wDefs = [
-        {
-          wk: 'stone', stage: w.stone || 0,
-          x: 254, y: wY, scale: 0.56,
-          key: isOcean ? 'aoe_o_wonder_1' : 'aoe_wonder_stone',
-          name: isOcean ? '潮汐巨环奇观' : '巨石星阵奇观'
-        },
-        {
-          wk: 'bronze', stage: w.bronze || 0,
-          x: 320, y: wYMid, scale: 0.55,
-          key: isOcean ? 'aoe_o_wonder_2' : 'aoe_wonder_bronze',
-          name: isOcean ? '珊瑚神殿奇观' : '青铜太阳阶塔'
-        },
-        {
-          wk: 'iron', stage: w.iron || 0,
-          x: 386, y: wY, scale: 0.50,
-          key: isOcean ? 'aoe_o_wonder_3' : 'aoe_wonder_citadel',
-          name: isOcean ? '深海晶穹圣殿' : '钢铁星辉穹殿'
-        }
-      ];
+      // --- Northern Wonder Terrace (strict 2:1 diamond terraces for both Land & Ocean) ---
+      const wDefs = isOcean
+        ? [
+            {
+              wk: 'stone', stage: w.stone || 0,
+              x: 258, y: 44, scale: 0.54,
+              key: 'aoe_o_wonder_1',
+              name: '潮汐巨环奇观'
+            },
+            {
+              wk: 'bronze', stage: w.bronze || 0,
+              x: 320, y: 60, scale: 0.58,
+              key: 'aoe_o_wonder_2',
+              name: '珊瑚神殿奇观'
+            },
+            {
+              wk: 'iron', stage: w.iron || 0,
+              x: 382, y: 44, scale: 0.54,
+              key: 'aoe_o_wonder_3',
+              name: '深海晶穹圣殿'
+            }
+          ]
+        : [
+            {
+              wk: 'stone', stage: w.stone || 0,
+              x: 268, y: 72, scale: 0.56,
+              key: 'aoe_wonder_stone',
+              name: '巨石星阵奇观'
+            },
+            {
+              wk: 'bronze', stage: w.bronze || 0,
+              x: 320, y: 56, scale: 0.62,
+              key: 'aoe_wonder_bronze',
+              name: '青铜太阳阶塔'
+            },
+            {
+              wk: 'iron', stage: w.iron || 0,
+              x: 372, y: 72, scale: 0.56,
+              key: 'aoe_wonder_citadel',
+              name: '钢铁星辉穹殿'
+            }
+          ];
       let anyWonder = false;
       for (let i = 0; i < wDefs.length; i++) {
         const wd = wDefs[i];
@@ -510,6 +566,7 @@
             shadowRx: 26,
             shadowRy: 9,
             isWonder: true,
+            onNaturalGround: false,
             wonderStage: wd.stage,
             completed: wd.stage >= 4,
             alpha: wd.stage >= 4 ? 1.0 : 0.86
@@ -520,12 +577,12 @@
         id: 'hs_wonder_terrace',
         actionId: 'inspect_wonder',
         x: 320,
-        y: isOcean ? 52 : 74,
+        y: isOcean ? 48 : 64,
         hitR: 54,
         showTag: true,
         tagText: isOcean ? '圣礁奇观台' : '奇观圣台',
         tagX: 320,
-        tagY: isOcean ? 78 : 28,
+        tagY: isOcean ? 8 : 10,
         tagAlign: 'top',
         title: isOcean ? '圣礁奇观高台' : '文明奇观圣台',
         tag: anyWonder ? '奇观圣地' : '圣基遗址',
@@ -535,36 +592,38 @@
         extra: '点击瞻仰 / 勘测奇观台'
       });
 
-      // --- Centerpiece Main Hall / Town Center (320, 192) ---
+      // --- Centerpiece Main Hall / Town Center (Land: 320,196; Ocean: 320,178 dead-center inside 2:1 diamond plaza) ---
       const totalHome = getBldCount(state, 'housing') + getBldCount(state, 'mansion');
       let hallKey;
-      let hallScale = 0.86;
+      let hallScale;
       if (isOcean) {
         hallKey = era <= 1
           ? (totalHome <= 1 ? 'aoe_o_hearth' : 'aoe_o_e1_hall')
           : (era === 2 ? 'aoe_o_e2_villa' : 'aoe_o_e2_temple');
-        hallScale = era === 1 ? 0.90 : 0.86;
+        hallScale = 0.82;
       } else {
         hallKey = era <= 1
           ? (totalHome <= 1 ? 'aoe_camp_hearth' : 'aoe_e1_longhouse')
           : (era === 2 ? 'aoe_e2_villa' : 'aoe_e2_temple');
-        hallScale = era === 1 ? 0.90 : 0.86;
+        hallScale = 0.86;
       }
+      const hallY = isOcean ? 178 : 196;
       addStruct({
         id: 'center_hall',
         spriteKey: hallKey,
         x: 320,
-        y: 192,
+        y: hallY,
         scale: hallScale,
         shadowRx: 36,
         shadowRy: 14,
-        isHall: true
+        isHall: true,
+        onNaturalGround: false
       });
       addHotspot({
         id: 'hs_stoke_center',
         actionId: 'stoke_center',
         x: 320,
-        y: 172,
+        y: hallY - 18,
         hitR: 34,
         showTag: false,
         title: isOcean ? '主礁议事圣殿' : '中枢议事大殿',
@@ -575,27 +634,29 @@
         extra: '点击振奋民心 · 点击入口标签步入室内'
       });
 
-      // --- Central Hearth / Festival Plaza Ring (320, 240) ---
+      // --- Central Hearth / Festival Plaza Ring (Land: 320,248; Ocean: 320,228 inside south diamond tip) ---
+      const hearthY = isOcean ? 228 : 248;
       addStruct({
         id: 'center_hearth',
         spriteKey: isOcean ? 'aoe_o_hearth' : 'aoe_camp_hearth',
         x: 320,
-        y: 242,
-        scale: 0.56,
-        shadowRx: 18,
-        shadowRy: 7,
-        isHearth: true
+        y: hearthY,
+        scale: isOcean ? 0.70 : 0.74,
+        shadowRx: 20,
+        shadowRy: 8,
+        isHearth: true,
+        onNaturalGround: false
       });
       addHotspot({
         id: 'hs_festival',
         actionId: 'hold_festival',
         x: 320,
-        y: 242,
+        y: hearthY,
         hitR: 28,
         showTag: true,
         tagText: isOcean ? '潮汐庆典坛' : '庆典火塘',
         tagX: 320,
-        tagY: 266,
+        tagY: hearthY + 22,
         tagAlign: 'top',
         title: isOcean ? '主礁潮汐庆典广场' : '中枢广场 · 文明火塘',
         tag: '士气欢庆',
@@ -605,29 +666,32 @@
         extra: '点击举办庆典（士气 +5%）'
       });
 
-      // --- West Plaza Market (194, 224) ---
+      // --- West Plaza Market (Land: 242,218 inside diamond W wing; Ocean: 158,192 on West flat coral-sand pad) ---
       const mktKey = isOcean
         ? (era <= 1 && getBldCount(state, 'market') === 0 ? 'aoe_o_e1_workshop' : 'aoe_o_e2_market')
         : (era <= 1 && getBldCount(state, 'market') === 0 ? 'aoe_pavilion_tent' : 'aoe_e2_market');
+      const mktX = isOcean ? 158 : 242;
+      const mktY = isOcean ? 192 : 218;
       addStruct({
         id: 'center_market',
         spriteKey: mktKey,
-        x: 194,
-        y: 224,
-        scale: mktKey.indexOf('market') >= 0 ? 0.78 : 0.90,
-        shadowRx: 34,
-        shadowRy: 13
+        x: mktX,
+        y: mktY,
+        scale: isOcean ? 0.76 : (mktKey.indexOf('market') >= 0 ? 0.76 : 0.80),
+        shadowRx: 32,
+        shadowRy: 12,
+        onNaturalGround: isOcean
       });
       addHotspot({
         id: 'hs_center_market',
         actionId: 'visit_market',
-        x: 194,
-        y: 212,
-        hitR: 34,
+        x: mktX,
+        y: mktY - 12,
+        hitR: 32,
         showTag: true,
         tagText: isOcean ? '珠贝市集' : '中枢集市',
-        tagX: 194,
-        tagY: 170,
+        tagX: mktX,
+        tagY: mktY - 50,
         tagAlign: 'bottom',
         title: isOcean ? '浅礁珠贝交易市集' : '中枢繁华集市',
         tag: '商贸巡访',
@@ -637,26 +701,29 @@
         extra: '点击巡访集市'
       });
 
-      // --- East Plaza Artisan Craft Bench (446, 226) ---
+      // --- East Plaza Artisan Craft Bench (Land: 398,218 inside diamond E wing; Ocean: 478,192 on East flat pad) ---
+      const craftX = isOcean ? 478 : 398;
+      const craftY = isOcean ? 192 : 218;
       addStruct({
         id: 'center_craft',
         spriteKey: isOcean ? 'aoe_o_e1_workshop' : 'aoe_e1_workshop',
-        x: 446,
-        y: 226,
-        scale: 0.88,
-        shadowRx: 28,
-        shadowRy: 11
+        x: craftX,
+        y: craftY,
+        scale: isOcean ? 0.78 : 0.76,
+        shadowRx: 26,
+        shadowRy: 10,
+        onNaturalGround: isOcean
       });
       addHotspot({
         id: 'hs_center_craft',
         actionId: 'craft_bench',
-        x: 446,
-        y: 216,
+        x: craftX,
+        y: craftY - 10,
         hitR: 32,
         showTag: true,
         tagText: isOcean ? '匠作礁台' : '百工器作',
-        tagX: 446,
-        tagY: 180,
+        tagX: craftX,
+        tagY: craftY - 46,
         tagAlign: 'bottom',
         title: isOcean ? '中枢匠作工台' : '中枢百工器作坊',
         tag: '工坊加速',
@@ -666,29 +733,32 @@
         extra: '点击整备工坊（+25%效率）'
       });
 
-      // --- NE Plaza Treasury / Library Tax Hall (432, 162) ---
+      // --- NE Treasury / Library Tax Hall (Land: 502,90 in NE flat meadow; Ocean: 524,148 on upper-East flat pad) ---
       const taxKey = isOcean
         ? (era >= 3 ? 'aoe_o_e3_insula' : (era === 2 ? 'aoe_o_e2_villa' : 'aoe_o_e1_hall'))
         : (era >= 3 ? 'aoe_e3_insula' : (era === 2 ? 'aoe_e2_villa' : 'aoe_e1_longhouse'));
+      const taxX = isOcean ? 524 : 502;
+      const taxY = isOcean ? 148 : 90;
       addStruct({
         id: 'center_tax_hall',
         spriteKey: taxKey,
-        x: 432,
-        y: 162,
-        scale: 0.72,
+        x: taxX,
+        y: taxY,
+        scale: isOcean ? 0.72 : 0.80,
         shadowRx: 26,
-        shadowRy: 10
+        shadowRy: 10,
+        onNaturalGround: true
       });
       addHotspot({
         id: 'hs_center_tax',
         actionId: 'collect_tax',
-        x: 432,
-        y: 150,
+        x: taxX,
+        y: taxY - 12,
         hitR: 30,
         showTag: era >= 3 || getBldCount(state, 'library') === 0,
         tagText: isOcean ? '珠贝税署' : '国库税署',
-        tagX: 432,
-        tagY: 112,
+        tagX: taxX,
+        tagY: taxY - 50,
         tagAlign: 'bottom',
         title: isOcean ? '深海税署与典籍室' : '城邦税署与藏书厅',
         tag: '税关巡查',
@@ -698,21 +768,21 @@
         extra: '点击巡查税关'
       });
 
-      // --- Dynamic Outer Plaza Residences (2..5 scaling with housing + mansion) ---
+      // --- Dynamic Outer Residences (Land: open grass meadows; Ocean: flat coral-sand pads off 2:1 basalt causeways!) ---
       const houseSlots = isOcean
         ? [
-            { x: 138, y: 176, s: 0.78 },
-            { x: 112, y: 266, s: 0.78 },
-            { x: 526, y: 266, s: 0.78 },
-            { x: 234, y: 294, s: 0.74 },
-            { x: 408, y: 294, s: 0.74 }
+            { x: 112, y: 146, s: 0.74 },
+            { x: 274, y: 294, s: 0.74 },
+            { x: 366, y: 294, s: 0.74 },
+            { x: 120, y: 236, s: 0.74 },
+            { x: 524, y: 232, s: 0.74 }
           ]
         : [
-            { x: 128, y: 162, s: 0.78 },
-            { x: 132, y: 268, s: 0.80 },
-            { x: 512, y: 268, s: 0.80 },
-            { x: 222, y: 298, s: 0.76 },
-            { x: 420, y: 298, s: 0.76 }
+            { x: 140, y: 90,  s: 0.76 },
+            { x: 104, y: 214, s: 0.80 },
+            { x: 536, y: 214, s: 0.80 },
+            { x: 226, y: 322, s: 0.76 },
+            { x: 414, y: 322, s: 0.76 }
           ];
       const homeCount = clamp(Math.max(2, Math.ceil(totalHome / 2)), 2, houseSlots.length);
       for (let i = 0; i < homeCount; i++) {
@@ -734,75 +804,67 @@
           y: sl.y,
           scale: hk.indexOf('insula') >= 0 ? sl.s * 0.86 : sl.s,
           shadowRx: 24,
-          shadowRy: 9
+          shadowRy: 9,
+          onNaturalGround: true
         });
       }
 
-      // --- Subtle Far-Corner Framing Foliage (zero plaza clutter!) ---
-      const cornerProps = isOcean
-        ? [
-            { x: 48, y: 152, key: 'aoe_o_coral_1', s: 0.74 },
-            { x: 594, y: 152, key: 'aoe_o_kelp_1', s: 0.76 },
-            { x: 50, y: 326, key: 'aoe_o_kelp_2', s: 0.74 },
-            { x: 590, y: 326, key: 'aoe_o_coral_2', s: 0.74 }
-          ]
-        : [
-            { x: 44, y: 148, key: 'aoe_tree_oak_1', s: 0.76 },
-            { x: 596, y: 148, key: 'aoe_tree_cypress_1', s: 0.80 },
-            { x: 46, y: 328, key: 'aoe_tree_autumn_2', s: 0.74 },
-            { x: 594, y: 328, key: 'aoe_tree_oak_2', s: 0.74 }
-          ];
-      for (let i = 0; i < cornerProps.length; i++) {
-        const cp = cornerProps[i];
-        addStruct({
-          id: 'center_frame_' + i,
-          spriteKey: cp.key,
-          x: cp.x,
-          y: cp.y,
-          scale: cp.s,
-          shadowRx: 14,
-          shadowRy: 6
-        });
-      }
+      // --- Corner Foliage omitted: both new 2:1 isometric center terrains paint lush corner olive/coral frames natively ---
 
-      waypoints.push(
-        { x: 246, y: 218, work: true, kind: 'craft' },
-        { x: 394, y: 222, work: true, kind: 'craft' },
-        { x: 320, y: 262, work: true, kind: 'hearth' },
-        { x: 274, y: 186, work: false },
-        { x: 372, y: 182, work: true, kind: 'craft' },
-        { x: 162, y: 236, work: true, kind: 'craft' },
-        { x: 478, y: 238, work: true, kind: 'craft' },
-        { x: 270, y: 282, work: false },
-        { x: 374, y: 280, work: false }
-      );
+      if (isOcean) {
+        waypoints.push(
+          { x: 266, y: 184, work: true, kind: 'craft' },
+          { x: 374, y: 184, work: true, kind: 'craft' },
+          { x: 320, y: 208, work: true, kind: 'hearth' },
+          { x: 282, y: 156, work: false },
+          { x: 358, y: 156, work: true, kind: 'craft' },
+          { x: 206, y: 218, work: true, kind: 'craft' },
+          { x: 434, y: 218, work: true, kind: 'craft' },
+          { x: 320, y: 272, work: false }
+        );
+      } else {
+        waypoints.push(
+          { x: 280, y: 218, work: true, kind: 'craft' },
+          { x: 360, y: 218, work: true, kind: 'craft' },
+          { x: 320, y: 266, work: true, kind: 'hearth' },
+          { x: 284, y: 184, work: false },
+          { x: 356, y: 184, work: true, kind: 'craft' },
+          { x: 212, y: 158, work: false },
+          { x: 428, y: 158, work: false },
+          { x: 230, y: 266, work: false },
+          { x: 410, y: 266, work: false }
+        );
+      }
     } else if (subId === 'industry') {
-      // --- Main Smelter / Blast Furnace (320, 164) ---
+      // --- Main Smelter / Blast Furnace (Land: 312,146 clear of grates; Ocean: 332,148 exact north diamond tile center, scale 0.62 -> 0px canal touch!) ---
       const mainFurnaceKey = isOcean
         ? (era <= 1 ? 'aoe_o_e1_workshop' : (era === 2 ? 'aoe_o_e2_foundry' : 'aoe_o_e3_furnace'))
         : (era <= 1 ? 'aoe_e1_kiln' : (era === 2 ? 'aoe_e2_foundry' : 'aoe_e3_furnace'));
+      const fX = isOcean ? 332 : 312;
+      const fY = isOcean ? 148 : 146;
       addStruct({
         id: 'ind_smelter_main',
         spriteKey: mainFurnaceKey,
-        x: 320,
-        y: 164,
-        scale: era >= 3 ? 0.90 : 0.94,
-        shadowRx: 38,
-        shadowRy: 14,
+        x: fX,
+        y: fY,
+        scale: isOcean ? 0.62 : 0.86,
+        shadowRx: isOcean ? 26 : 36,
+        shadowRy: isOcean ? 10 : 14,
+        onNaturalGround: false,
         smoke: true,
         smokeOx: isOcean ? 0 : -10,
-        smokeOy: era >= 3 ? -66 : -54
+        smokeOy: isOcean ? (era >= 3 ? -46 : -38) : (era >= 3 ? -64 : -52)
       });
       addHotspot({
         id: 'hs_stoke_smelter',
         actionId: 'stoke_smelter',
-        x: 320,
-        y: 144,
-        hitR: 38,
+        x: fX,
+        y: fY - 14,
+        hitR: 34,
         showTag: true,
         tagText: isOcean ? '热液高炉' : '高炉鼓风',
-        tagX: 320,
-        tagY: 96,
+        tagX: fX,
+        tagY: fY - (isOcean ? 50 : 62),
         tagAlign: 'bottom',
         title: isOcean ? '高压热液熔铸核心' : '核心冶炼高炉',
         tag: isOcean ? '热泉增压' : '鼓风旺炉',
@@ -812,26 +874,29 @@
         extra: '点击鼓风增压（冶炼 +15%）'
       });
 
-      // --- West Artisan Workshop (202, 184) ---
+      // --- West Artisan Workshop (Land: 212,186; Ocean: 266,179 exact west diamond tile center, scale 0.66 -> 0px canal touch!) ---
+      const wX = isOcean ? 266 : 212;
+      const wY = isOcean ? 179 : 186;
       addStruct({
         id: 'ind_workshop',
         spriteKey: isOcean ? 'aoe_o_e1_workshop' : 'aoe_e1_workshop',
-        x: 202,
-        y: 184,
-        scale: 0.92,
-        shadowRx: 30,
-        shadowRy: 12
+        x: wX,
+        y: wY,
+        scale: isOcean ? 0.66 : 0.84,
+        shadowRx: isOcean ? 22 : 28,
+        shadowRy: isOcean ? 9 : 11,
+        onNaturalGround: false
       });
       addHotspot({
         id: 'hs_ind_craft',
         actionId: 'craft_bench',
-        x: 202,
-        y: 172,
-        hitR: 32,
+        x: wX,
+        y: wY - 10,
+        hitR: 30,
         showTag: true,
         tagText: isOcean ? '精密礁坊' : '百工工坊',
-        tagX: 202,
-        tagY: 136,
+        tagX: wX,
+        tagY: wY - (isOcean ? 38 : 46),
         tagAlign: 'bottom',
         title: isOcean ? '精密贝骨器作礁坊' : '专业化器作工坊',
         tag: '匠作加速',
@@ -841,7 +906,7 @@
         extra: '点击整备工坊（+25%效率）'
       });
 
-      // --- East Secondary Foundry / Glass Foundry / Steam Boiler (438, 178) ---
+      // --- East Secondary Foundry (Land: 424,176; Ocean: 386,178 exact east diamond tile center, scale 0.62!) ---
       const hasSecondForge = era >= 2 || (getBldCount(state, 'smelter') + getBldCount(state, 'glass_foundry') + getBldCount(state, 'steam_boiler')) >= 2;
       if (hasSecondForge) {
         const secKey = isOcean
@@ -850,40 +915,43 @@
         addStruct({
           id: 'ind_foundry_east',
           spriteKey: secKey,
-          x: 438,
-          y: 178,
-          scale: 0.86,
-          shadowRx: 34,
-          shadowRy: 12,
+          x: isOcean ? 386 : 424,
+          y: isOcean ? 178 : 176,
+          scale: isOcean ? 0.62 : 0.84,
+          shadowRx: isOcean ? 24 : 34,
+          shadowRy: isOcean ? 10 : 12,
+          onNaturalGround: false,
           smoke: true,
           steam: getBldCount(state, 'steam_boiler') > 0 || era >= 3,
           smokeOx: isOcean ? 2 : 12,
-          smokeOy: -56
+          smokeOy: isOcean ? -40 : -54
         });
       }
 
-      // --- SW Lumber / Kelp Timber Yard (154, 256) ---
+      // --- SW Lumber / Kelp Timber Yard (Land: 196,254; Ocean: 206,212 exact SW diamond tile center!) ---
       if (isOcean) {
-        addStruct({ id: 'ind_kelp_1', spriteKey: 'aoe_o_cleared_1', x: 158, y: 258, scale: 1.12, shadowRx: 20, shadowRy: 8 });
-        addStruct({ id: 'ind_kelp_2', spriteKey: 'aoe_o_kelp_2', x: 124, y: 248, scale: 0.72, shadowRx: 14, shadowRy: 6 });
-        addStruct({ id: 'ind_kelp_3', spriteKey: 'aoe_o_coral_1', x: 192, y: 268, scale: 0.64, shadowRx: 14, shadowRy: 6 });
+        addStruct({ id: 'ind_kelp_1', spriteKey: 'aoe_o_cleared_1', x: 206, y: 212, scale: 0.92, shadowRx: 16, shadowRy: 6, onNaturalGround: false });
+        addStruct({ id: 'ind_kelp_2', spriteKey: 'aoe_o_kelp_2', x: 192, y: 208, scale: 0.48, shadowRx: 10, shadowRy: 4, isFoliage: true, onNaturalGround: false, skipFootpath: true, skipBaseTufts: true });
+        addStruct({ id: 'ind_kelp_3', spriteKey: 'aoe_o_coral_1', x: 220, y: 214, scale: 0.44, shadowRx: 10, shadowRy: 4, isFoliage: true, onNaturalGround: false, skipFootpath: true, skipBaseTufts: true });
       } else {
-        addStruct({ id: 'ind_logs_1', spriteKey: 'aoe_stump_logs_2', x: 154, y: 256, scale: 1.12, shadowRx: 22, shadowRy: 8 });
-        addStruct({ id: 'ind_logs_2', spriteKey: 'aoe_stump_logs_1', x: 190, y: 268, scale: 1.02, shadowRx: 18, shadowRy: 7 });
+        addStruct({ id: 'ind_logs_1', spriteKey: 'aoe_stump_logs_2', x: 196, y: 254, scale: 0.82, shadowRx: 20, shadowRy: 8, onNaturalGround: false });
+        addStruct({ id: 'ind_logs_2', spriteKey: 'aoe_stump_logs_1', x: 224, y: 264, scale: 0.76, shadowRx: 16, shadowRy: 6, onNaturalGround: false, skipFootpath: true });
         if (getBldCount(state, 'lumber_camp') > 0) {
-          addStruct({ id: 'ind_lumber_hut', spriteKey: 'aoe_e1_hut', x: 118, y: 224, scale: 0.78, shadowRx: 20, shadowRy: 8 });
+          addStruct({ id: 'ind_lumber_hut', spriteKey: 'aoe_e1_hut', x: 136, y: 218, scale: 0.76, shadowRx: 20, shadowRy: 8, onNaturalGround: false });
         }
       }
+      const lumX = isOcean ? 206 : 196;
+      const lumY = isOcean ? 212 : 252;
       addHotspot({
         id: 'hs_gather_industry',
         actionId: 'gather_industry',
-        x: 158,
-        y: 254,
-        hitR: 34,
+        x: lumX,
+        y: lumY,
+        hitR: 30,
         showTag: true,
         tagText: isOcean ? '巨藻材场' : '伐木料场',
-        tagX: 158,
-        tagY: 278,
+        tagX: lumX,
+        tagY: lumY + 24,
         tagAlign: 'top',
         title: isOcean ? '巨藻建材堆场' : '原木备料场',
         tag: '建材采收',
@@ -893,38 +961,45 @@
         extra: '点击立即采收建材'
       });
 
-      // --- SE Masonry / Basalt Kiln Yard (472, 248) ---
+      // --- SE Masonry / Basalt Kiln Yard (Land: 416,256; Ocean: 323,212 exact south-center diamond tile center, scale 0.64!) ---
+      const kilnX = isOcean ? 323 : 416;
+      const kilnY = isOcean ? 212 : 256;
       addStruct({
         id: 'ind_masonry_kiln',
         spriteKey: isOcean ? 'aoe_o_e1_hall' : 'aoe_e1_kiln',
-        x: 472,
-        y: 248,
-        scale: 0.86,
-        shadowRx: 28,
-        shadowRy: 11,
+        x: kilnX,
+        y: kilnY,
+        scale: isOcean ? 0.64 : 0.82,
+        shadowRx: isOcean ? 22 : 26,
+        shadowRy: isOcean ? 9 : 10,
+        onNaturalGround: false,
         smoke: !isOcean,
         smokeOx: 0,
-        smokeOy: -46
+        smokeOy: -44
       });
-      addStruct({
-        id: 'ind_masonry_pile',
-        spriteKey: isOcean ? 'aoe_o_cleared_1' : 'aoe_bush_rock_1',
-        x: 424,
-        y: 266,
-        scale: 0.92,
-        shadowRx: 18,
-        shadowRy: 7
-      });
+      if (!isOcean) {
+        addStruct({
+          id: 'ind_masonry_pile',
+          spriteKey: 'aoe_bush_rock_1',
+          x: 374,
+          y: 268,
+          scale: 0.82,
+          shadowRx: 16,
+          shadowRy: 6,
+          onNaturalGround: false,
+          skipFootpath: true
+        });
+      }
       addHotspot({
         id: 'hs_pour_masonry',
         actionId: 'pour_masonry',
-        x: 468,
-        y: 244,
-        hitR: 36,
+        x: kilnX,
+        y: kilnY - 8,
+        hitR: 32,
         showTag: true,
-        tagText: isOcean ? '玄武砌台' : '烧砖砌窑',
-        tagX: 468,
-        tagY: 274,
+        tagText: isOcean ? '玄武陶台' : '烧砖陶窑',
+        tagX: kilnX,
+        tagY: kilnY + 22,
         tagAlign: 'top',
         title: isOcean ? '玄武岩浇筑整备台' : '砖石砌料烧制窑',
         tag: '砌料整备',
@@ -934,50 +1009,80 @@
         extra: '点击整备砌料（石料 + 工坊加速）'
       });
 
-      // --- Optional Mid-South Weaver / Shed (282, 260) ---
+      // --- Optional Extra Storage (Ocean: 447,212 exact SE diamond tile center, scale 0.62!; Land: 136,218) ---
       if (getBldCount(state, 'weaver') + getBldCount(state, 'shed') + getBldCount(state, 'workshop') >= 3) {
-        addStruct({
-          id: 'ind_shed_south',
-          spriteKey: isOcean ? 'aoe_o_e1_granary' : 'aoe_pavilion_tent',
-          x: 282,
-          y: 262,
-          scale: 0.84,
-          shadowRx: 22,
-          shadowRy: 9
-        });
+        if (isOcean) {
+          addStruct({
+            id: 'ind_shed_south',
+            spriteKey: 'aoe_o_e1_granary',
+            x: 447,
+            y: 212,
+            scale: 0.62,
+            shadowRx: 20,
+            shadowRy: 8,
+            onNaturalGround: false
+          });
+        } else if (getBldCount(state, 'lumber_camp') === 0) {
+          addStruct({
+            id: 'ind_shed_south',
+            spriteKey: 'aoe_e1_granary',
+            x: 136,
+            y: 218,
+            scale: 0.74,
+            shadowRx: 22,
+            shadowRy: 8,
+            onNaturalGround: false
+          });
+        }
       }
 
-      waypoints.push(
-        { x: 242, y: 196, work: true, kind: 'forge' },
-        { x: 356, y: 186, work: true, kind: 'forge' },
-        { x: 404, y: 196, work: true, kind: 'forge' },
-        { x: 186, y: 244, work: true, kind: 'wood' },
-        { x: 438, y: 252, work: true, kind: 'stone' },
-        { x: 318, y: 226, work: false },
-        { x: 256, y: 248, work: true, kind: 'craft' }
-      );
+      if (isOcean) {
+        waypoints.push(
+          { x: 298, y: 168, work: true, kind: 'forge' },
+          { x: 342, y: 176, work: true, kind: 'forge' },
+          { x: 318, y: 184, work: false },
+          { x: 248, y: 192, work: true, kind: 'craft' },
+          { x: 366, y: 204, work: true, kind: 'stone' },
+          { x: 274, y: 152, work: true, kind: 'forge' },
+          { x: 394, y: 214, work: true, kind: 'wood' }
+        );
+      } else {
+        waypoints.push(
+          { x: 256, y: 186, work: true, kind: 'forge' },
+          { x: 362, y: 176, work: true, kind: 'forge' },
+          { x: 394, y: 204, work: true, kind: 'forge' },
+          { x: 222, y: 240, work: true, kind: 'wood' },
+          { x: 378, y: 250, work: true, kind: 'stone' },
+          { x: 314, y: 216, work: false },
+          { x: 272, y: 242, work: true, kind: 'craft' }
+        );
+      }
     } else if (subId === 'farm') {
-      // --- Primary Windmill / Tidal Turbine (308, 174) ---
+      // --- Primary Windmill / Tidal Turbine (Pixel-mask verified ZERO wheat/kelp overlap!) ---
+      // Land: (289,198) central dirt crossroads; Ocean: (206,152) wide bright stone walkway clearing!
+      const m1X = isOcean ? 206 : 289;
+      const m1Y = isOcean ? 152 : 198;
       addStruct({
         id: 'farm_mill_1',
         spriteKey: isOcean ? 'aoe_o_e2_turbine' : 'aoe_e2_windmill',
-        x: 308,
-        y: 174,
-        scale: 0.90,
-        shadowRx: 26,
-        shadowRy: 10,
+        x: m1X,
+        y: m1Y,
+        scale: isOcean ? 0.78 : 0.84,
+        shadowRx: 24,
+        shadowRy: 9,
+        onNaturalGround: true,
         windmill: true
       });
       addHotspot({
         id: 'hs_mill_wheel',
         actionId: 'toggle_mill_wheel',
-        x: 308,
-        y: 154,
+        x: m1X,
+        y: m1Y - 18,
         hitR: 34,
         showTag: true,
         tagText: isOcean ? '潮汐涡轮' : '风车磨坊',
-        tagX: 308,
-        tagY: 104,
+        tagX: m1X,
+        tagY: m1Y - 64,
         tagAlign: 'bottom',
         title: isOcean ? '深海潮汐涡轮站' : '谷物风车磨坊',
         tag: '动力传动',
@@ -987,51 +1092,56 @@
         extra: '点击加速磨坊传动'
       });
 
-      // --- Secondary Windmill / Turbine (224, 218) ---
+      // --- Secondary Windmill / Turbine (Land: 213,128 wide NW dirt hub; Ocean: 316,224 wide central stone walkway!) ---
       if (era >= 2 || getBldCount(state, 'watermill') > 0 || getBldCount(state, 'farm') >= 3) {
         addStruct({
           id: 'farm_mill_2',
           spriteKey: isOcean ? 'aoe_o_e2_turbine' : 'aoe_e2_windmill',
-          x: 224,
-          y: 218,
-          scale: 0.80,
+          x: isOcean ? 316 : 213,
+          y: isOcean ? 224 : 128,
+          scale: isOcean ? 0.76 : 0.80,
           shadowRx: 22,
           shadowRy: 9,
+          onNaturalGround: true,
           windmill: true
         });
       }
 
-      // --- Granary / Cold-Vault Silo (154, 134) + optional second (388, 286) ---
+      // --- Primary & Secondary Granary (Land: 101,56 & 474,52; Ocean: 160,64 & 530,58 — 100% off bridge/furrows!) ---
+      const g1X = isOcean ? 160 : 101;
+      const g1Y = isOcean ? 64 : 56;
       addStruct({
         id: 'farm_granary_1',
         spriteKey: isOcean ? 'aoe_o_e1_granary' : 'aoe_e1_granary',
-        x: 154,
-        y: 134,
-        scale: 0.90,
-        shadowRx: 26,
-        shadowRy: 10
+        x: g1X,
+        y: g1Y,
+        scale: isOcean ? 0.76 : 0.78,
+        shadowRx: 22,
+        shadowRy: 9,
+        onNaturalGround: true
       });
       if (getBldCount(state, 'granary') >= 2) {
         addStruct({
           id: 'farm_granary_2',
           spriteKey: isOcean ? 'aoe_o_e1_granary' : 'aoe_e1_granary',
-          x: 392,
-          y: 292,
-          scale: 0.80,
-          shadowRx: 22,
-          shadowRy: 9
+          x: isOcean ? 530 : 474,
+          y: isOcean ? 58 : 52,
+          scale: isOcean ? 0.72 : 0.74,
+          shadowRx: 20,
+          shadowRy: 8,
+          onNaturalGround: true
         });
       }
       addHotspot({
         id: 'hs_granary',
         actionId: 'check_granary',
-        x: 154,
-        y: 122,
+        x: g1X,
+        y: g1Y - 12,
         hitR: 32,
         showTag: true,
         tagText: isOcean ? '冷礁粮仓' : '通风粮仓',
-        tagX: 154,
-        tagY: 82,
+        tagX: g1X,
+        tagY: isOcean ? 22 : 18,
         tagAlign: 'bottom',
         title: isOcean ? '低温冷礁储粮仓' : '高架通风大粮仓',
         tag: '仓储保鲜',
@@ -1041,33 +1151,50 @@
         extra: '点击巡检粮仓（30s 增益）'
       });
 
-      // --- Optional Farmstead Cottage (124, 266) ---
-      if (getBldCount(state, 'farm') >= 2) {
+      // --- Dynamic Farmhouses / Reef Cottages (100% pixel-mask verified clear dirt/sand yards — ZERO furrows touched!) ---
+      const farmCount = getBldCount(state, 'farm');
+      const cottageSlots = isOcean
+        ? [
+            { x: 142, y: 119, s: 0.72 },
+            { x: 547, y: 303, s: 0.74 },
+            { x: 378, y: 255, s: 0.70 }
+          ]
+        : [
+            { x: 424, y: 242, s: 0.74 },
+            { x: 93,  y: 229, s: 0.72 },
+            { x: 500, y: 143, s: 0.72 }
+          ];
+      const cottageTarget = farmCount >= 6 || era >= 3 ? 3 : (farmCount >= 4 || era >= 2 ? 2 : (farmCount >= 2 ? 1 : 0));
+      for (let i = 0; i < cottageTarget; i++) {
+        const cs = cottageSlots[i];
         addStruct({
-          id: 'farm_cottage',
+          id: i === 0 ? 'farm_cottage' : 'farm_cottage_' + i,
           spriteKey: isOcean
             ? (era >= 2 ? 'aoe_o_e2_house' : 'aoe_o_e1_hut')
             : (era >= 2 ? 'aoe_e2_house' : 'aoe_e1_hut'),
-          x: 124,
-          y: 266,
-          scale: 0.80,
-          shadowRx: 24,
-          shadowRy: 9
+          x: cs.x,
+          y: cs.y,
+          scale: cs.s,
+          shadowRx: 20,
+          shadowRy: 8,
+          onNaturalGround: true
         });
       }
 
-      // --- Canal Sluice & Bridge Hotspot (465, 118) ---
+      // --- Canal Sluice & Bridge Hotspot ---
+      const canalX = 476;
+      const canalY = isOcean ? 112 : 102;
       addHotspot({
         id: 'hs_tend_canal',
         actionId: 'tend_canal',
-        x: 465,
-        y: 118,
+        x: canalX,
+        y: canalY,
         hitR: 34,
         showTag: true,
         tagText: isOcean ? '暖流渠桥' : '灌溉水渠',
-        tagX: 465,
-        tagY: 84,
-        tagAlign: 'bottom',
+        tagX: canalX,
+        tagY: canalY + 20,
+        tagAlign: 'top',
         title: isOcean ? '地热暖流灌溉渠' : '石桥引水灌溉渠',
         tag: '水利增益',
         desc: isOcean
@@ -1076,17 +1203,19 @@
         extra: '点击疏通水渠'
       });
 
-      // --- Ripe Crop Furrow Hotspot (504, 266 — bright golden wheat / lush emerald kelp patch!) ---
+      // --- Ripe Crop Furrow Hotspot (bright golden wheat / lush emerald kelp patch) ---
+      const cropX = isOcean ? 456 : 500;
+      const cropY = isOcean ? 254 : 250;
       addHotspot({
         id: 'hs_harvest_crop',
         actionId: 'harvest_crop',
-        x: 504,
-        y: 266,
+        x: cropX,
+        y: cropY,
         hitR: 38,
         showTag: true,
         tagText: isOcean ? '丰茂巨藻田' : '金黄成熟田',
-        tagX: 504,
-        tagY: 294,
+        tagX: cropX,
+        tagY: cropY + 32,
         tagAlign: 'top',
         title: isOcean ? '成熟巨藻梯田' : '饱满成熟农田',
         tag: '立即抢收',
@@ -1096,36 +1225,51 @@
         extra: '点击抢收丰厚食源'
       });
 
-      waypoints.push(
-        { x: 188, y: 174, work: true, kind: 'farm' },
-        { x: 274, y: 204, work: true, kind: 'farm' },
-        { x: 346, y: 232, work: true, kind: 'farm' },
-        { x: 422, y: 196, work: true, kind: 'farm' },
-        { x: 236, y: 278, work: true, kind: 'farm' },
-        { x: 382, y: 146, work: false },
-        { x: 174, y: 236, work: true, kind: 'farm' }
-      );
+      if (isOcean) {
+        waypoints.push(
+          { x: 256, y: 162, work: true, kind: 'farm' },
+          { x: 318, y: 180, work: true, kind: 'farm' },
+          { x: 382, y: 212, work: true, kind: 'farm' },
+          { x: 234, y: 248, work: true, kind: 'farm' },
+          { x: 190, y: 120, work: false },
+          { x: 336, y: 286, work: true, kind: 'farm' },
+          { x: 484, y: 210, work: true, kind: 'farm' }
+        );
+      } else {
+        waypoints.push(
+          { x: 288, y: 224, work: true, kind: 'farm' },
+          { x: 182, y: 150, work: true, kind: 'farm' },
+          { x: 236, y: 180, work: true, kind: 'farm' },
+          { x: 350, y: 178, work: true, kind: 'farm' },
+          { x: 398, y: 146, work: false },
+          { x: 176, y: 268, work: true, kind: 'farm' },
+          { x: 344, y: 260, work: true, kind: 'farm' }
+        );
+      }
     } else if (subId === 'quarry') {
-      // --- West Cliff Mine Entrance (196, 152) ---
+      // --- West Cliff Mine Entrance (Land: 138,154; Ocean: 146,158 inside W 2:1 basalt cliff alcove) ---
+      const mwX = isOcean ? 146 : 138;
+      const mwY = isOcean ? 158 : 154;
       addStruct({
         id: 'quarry_mine_west',
         spriteKey: isOcean ? 'aoe_o_e3_mine' : 'aoe_e3_mine',
-        x: 196,
-        y: 152,
-        scale: 0.90,
+        x: mwX,
+        y: mwY,
+        scale: isOcean ? 0.88 : 0.90,
         shadowRx: 32,
-        shadowRy: 12
+        shadowRy: 12,
+        onNaturalGround: true
       });
       addHotspot({
         id: 'hs_mine_west',
         actionId: 'mine_cliff',
-        x: 196,
-        y: 140,
+        x: mwX,
+        y: mwY - 12,
         hitR: 36,
         showTag: true,
         tagText: isOcean ? '晶脉矿坑' : '岩崖矿坑',
-        tagX: 196,
-        tagY: 96,
+        tagX: mwX,
+        tagY: mwY - 54,
         tagAlign: 'bottom',
         title: isOcean ? '玄武晶脉矿洞' : '悬崖露天矿坑',
         tag: '矿崖采掘',
@@ -1135,26 +1279,29 @@
         extra: '点击采掘富矿'
       });
 
-      // --- Center-East Cliff Mine Entrance (366, 146) ---
+      // --- Center Cliff Mine Entrance (Land: 310,158; Ocean: 320,126 inside North V-corner basalt alcove) ---
+      const mcX = isOcean ? 320 : 310;
+      const mcY = isOcean ? 126 : 158;
       addStruct({
         id: 'quarry_mine_center',
         spriteKey: isOcean ? 'aoe_o_e3_mine' : 'aoe_e3_mine',
-        x: 366,
-        y: 146,
-        scale: 0.90,
+        x: mcX,
+        y: mcY,
+        scale: isOcean ? 0.90 : 0.92,
         shadowRx: 32,
-        shadowRy: 12
+        shadowRy: 12,
+        onNaturalGround: true
       });
       addHotspot({
         id: 'hs_mine_center',
         actionId: 'mine_cliff',
-        x: 366,
-        y: 136,
+        x: mcX,
+        y: mcY - 12,
         hitR: 34,
         showTag: true,
         tagText: isOcean ? '深岭富矿' : '深井富矿',
-        tagX: 366,
-        tagY: 90,
+        tagX: mcX,
+        tagY: mcY - 54,
         tagAlign: 'bottom',
         title: isOcean ? '深海裂谷矿道' : '深井金属矿道',
         tag: '富矿掘进',
@@ -1164,43 +1311,47 @@
         extra: '点击开采深井富矿'
       });
 
-      // --- Optional Far-East Coal / Metal Mine (488, 162) ---
+      // --- Optional Far-East Coal / Metal Mine (Land: 486,152; Ocean: 504,160 inside E basalt alcove) ---
       if (era >= 3 || getBldCount(state, 'coal_mine') > 0 || getBldCount(state, 'metal_mine') >= 3) {
         addStruct({
           id: 'quarry_mine_east',
           spriteKey: isOcean ? 'aoe_o_e3_mine' : 'aoe_e3_mine',
-          x: 488,
-          y: 162,
-          scale: 0.80,
+          x: isOcean ? 504 : 486,
+          y: isOcean ? 160 : 152,
+          scale: 0.88,
           shadowRx: 28,
-          shadowRy: 10
+          shadowRy: 10,
+          onNaturalGround: true
         });
       }
 
-      // --- Garrison Watchtower / Fortress Barracks (454, 260) ---
+      // --- Garrison Watchtower / Fortress Barracks (Land: 462,262; Ocean: 468,258 flat SE basin) ---
       const hasFort = getBldCount(state, 'fortress') > 0 || era >= 2;
       const fortKey = isOcean
         ? (hasFort ? 'aoe_o_e3_fortress' : 'aoe_o_tower')
         : (hasFort ? 'aoe_e3_fortress' : 'aoe_tower_stone');
+      const fortX = isOcean ? 468 : 462;
+      const fortY = isOcean ? 258 : 262;
       addStruct({
         id: 'quarry_fortress',
         spriteKey: fortKey,
-        x: 454,
-        y: 260,
-        scale: hasFort ? 0.84 : 0.92,
+        x: fortX,
+        y: fortY,
+        scale: isOcean ? (hasFort ? 0.84 : 0.88) : (hasFort ? 0.88 : 0.92),
         shadowRx: hasFort ? 44 : 22,
-        shadowRy: hasFort ? 16 : 9
+        shadowRy: hasFort ? 16 : 9,
+        onNaturalGround: true
       });
       addHotspot({
         id: 'hs_drill_fortress',
         actionId: 'drill_fortress',
-        x: 454,
-        y: 240,
+        x: fortX,
+        y: fortY - 20,
         hitR: 42,
         showTag: true,
         tagText: isOcean ? '海防礁堡' : '矿堡演武',
-        tagX: 454,
-        tagY: 184,
+        tagX: fortX,
+        tagY: fortY - 80,
         tagAlign: 'bottom',
         title: isOcean ? '玄武海防要塞' : '矿区守备要塞',
         tag: '演武整军',
@@ -1210,26 +1361,29 @@
         extra: '点击演武整军'
       });
 
-      // --- Extraction Workshop & Ore Cart/Skid on Quarry Floor ---
+      // --- Extraction Workshop & Ore Cart/Skid on Quarry Floor (Land: 184,274; Ocean: 178,258 flat SW basin) ---
+      const qwX = isOcean ? 178 : 184;
+      const qwY = isOcean ? 258 : 274;
       addStruct({
         id: 'quarry_workshop',
         spriteKey: isOcean ? 'aoe_o_e1_workshop' : 'aoe_e1_workshop',
-        x: 214,
-        y: 256,
-        scale: 0.86,
+        x: qwX,
+        y: qwY,
+        scale: isOcean ? 0.86 : 0.88,
         shadowRx: 28,
-        shadowRy: 11
+        shadowRy: 11,
+        onNaturalGround: true
       });
       addHotspot({
         id: 'hs_quarry_masonry',
         actionId: 'pour_masonry',
-        x: 214,
-        y: 244,
+        x: qwX,
+        y: qwY - 12,
         hitR: 32,
         showTag: true,
         tagText: isOcean ? '礁石切磨台' : '选矿整备台',
-        tagX: 214,
-        tagY: 280,
+        tagX: qwX,
+        tagY: qwY + 24,
         tagAlign: 'top',
         title: isOcean ? '礁石切割分拣台' : '石料分拣整备台',
         tag: '整备砌料',
@@ -1243,52 +1397,75 @@
         addStruct({
           id: 'quarry_ore_skid',
           spriteKey: 'aoe_o_cleared_1',
-          x: 322,
-          y: 244,
-          scale: 1.05,
+          x: 320,
+          y: 212,
+          scale: 1.00,
           shadowRx: 18,
-          shadowRy: 7
+          shadowRy: 7,
+          onNaturalGround: true,
+          skipFootpath: true,
+          skipBaseTufts: true
         });
       } else {
         addStruct({
           id: 'quarry_ore_cart',
           spriteKey: 'spr_caravan_cart',
-          x: 322,
-          y: 244,
+          rawActorKey: 'spr_caravan_cart',
+          targetH: 25,
+          x: 318,
+          y: 238,
           scale: 1.15,
           shadowRx: 16,
-          shadowRy: 6
+          shadowRy: 6,
+          onNaturalGround: true,
+          skipFootpath: true,
+          skipBaseTufts: true
         });
       }
 
-      waypoints.push(
-        { x: 196, y: 178, work: true, kind: 'stone' },
-        { x: 358, y: 174, work: true, kind: 'stone' },
-        { x: 266, y: 248, work: true, kind: 'stone' },
-        { x: 382, y: 266, work: true, kind: 'drill' },
-        { x: 312, y: 214, work: false },
-        { x: 472, y: 196, work: true, kind: 'stone' },
-        { x: 148, y: 226, work: true, kind: 'stone' }
-      );
+      if (isOcean) {
+        waypoints.push(
+          { x: 164, y: 186, work: true, kind: 'stone' },
+          { x: 320, y: 156, work: true, kind: 'stone' },
+          { x: 484, y: 188, work: true, kind: 'stone' },
+          { x: 226, y: 254, work: true, kind: 'stone' },
+          { x: 414, y: 258, work: true, kind: 'drill' },
+          { x: 320, y: 240, work: false },
+          { x: 264, y: 214, work: true, kind: 'stone' }
+        );
+      } else {
+        waypoints.push(
+          { x: 158, y: 186, work: true, kind: 'stone' },
+          { x: 314, y: 192, work: true, kind: 'stone' },
+          { x: 472, y: 184, work: true, kind: 'stone' },
+          { x: 242, y: 264, work: true, kind: 'stone' },
+          { x: 396, y: 262, work: true, kind: 'drill' },
+          { x: 318, y: 218, work: false },
+          { x: 210, y: 214, work: true, kind: 'stone' }
+        );
+      }
     } else if (subId === 'river') {
-      // --- Harbor Wharf / Ocean Current Port anchored along paved waterfront (274, 200) ---
+      // --- Quay Harbor Hall / Ocean Current Port (Land: dry stone port hall on flat stone quay; Ocean: 286,172) ---
+      const rhX = isOcean ? 286 : 276;
+      const rhY = isOcean ? 172 : 174;
       addStruct({
         id: 'river_harbor',
-        spriteKey: isOcean ? 'aoe_o_e2_port' : 'aoe_e2_harbor',
-        x: 274,
-        y: 200,
-        scale: 0.90,
-        shadowRx: 38,
-        shadowRy: 14
+        spriteKey: isOcean ? 'aoe_o_e2_port' : 'aoe_e2_villa',
+        x: rhX,
+        y: rhY,
+        scale: isOcean ? 0.84 : 0.84,
+        shadowRx: 34,
+        shadowRy: 12,
+        onNaturalGround: false
       });
       addHotspot({
         id: 'hs_dispatch_ship',
         actionId: 'dispatch_ship',
-        x: 274,
-        y: 188,
+        x: rhX,
+        y: rhY - 10,
         hitR: 38,
         showTag: false, // Doorway sits neatly above; floating ship tag highlights maritime trade!
-        title: isOcean ? '洋流深水主港' : '河港商船码头',
+        title: isOcean ? '洋流深水主港' : '河港港务总署',
         tag: '商舟调度',
         desc: isOcean
           ? '催发靠泊的深海洋流商舟即刻起航，立即结算一笔珠贝贸易收益！'
@@ -1296,30 +1473,33 @@
         extra: '点击催发商船 · 点击入口步入港务大厅'
       });
 
-      // --- Riverside Trade Market (172, 142) ---
+      // --- Riverside Trade Market (Land: 198,218 on flat stone quay; Ocean: 204,212 on flat basalt quay) ---
       const rmktKey = isOcean
         ? (era <= 1 && getBldCount(state, 'market') === 0 ? 'aoe_o_e1_hall' : 'aoe_o_e2_market')
         : (era <= 1 && getBldCount(state, 'market') === 0 ? 'aoe_pavilion_tent' : 'aoe_e2_market');
+      const rmX = isOcean ? 204 : 198;
+      const rmY = isOcean ? 212 : 218;
       addStruct({
         id: 'river_market',
         spriteKey: rmktKey,
-        x: 172,
-        y: 142,
-        scale: rmktKey.indexOf('market') >= 0 ? 0.80 : 0.92,
-        shadowRx: 34,
-        shadowRy: 13
+        x: rmX,
+        y: rmY,
+        scale: isOcean ? 0.80 : (rmktKey.indexOf('market') >= 0 ? 0.82 : 0.88),
+        shadowRx: 32,
+        shadowRy: 12,
+        onNaturalGround: false
       });
       addHotspot({
         id: 'hs_river_market',
         actionId: 'visit_market',
-        x: 172,
-        y: 128,
+        x: rmX,
+        y: rmY - 12,
         hitR: 34,
         showTag: true,
         tagText: isOcean ? '洋流商栈' : '河港商栈',
-        tagX: 172,
-        tagY: 86,
-        tagAlign: 'bottom',
+        tagX: rmX,
+        tagY: rmY + 26,
+        tagAlign: 'top',
         title: isOcean ? '深海洋流货栈' : '河岸货运商栈',
         tag: '商贸交易',
         desc: isOcean
@@ -1328,26 +1508,44 @@
         extra: '点击巡访商栈'
       });
 
-      // --- Dockmaster Watchtower / Spy Post (96, 212) ---
+      // --- Upper Quay Fortress / Garrison (Land: 162,130 grassy bank above quay; Ocean: 178,134 flat basalt quay) ---
+      const hasRiverFort = era >= 2 || getBldCount(state, 'fortress') > 0;
+      addStruct({
+        id: 'river_north_guard',
+        spriteKey: isOcean
+          ? (hasRiverFort ? 'aoe_o_e3_fortress' : 'aoe_o_e1_hall')
+          : (hasRiverFort ? 'aoe_e3_fortress' : 'aoe_e1_longhouse'),
+        x: isOcean ? 178 : 162,
+        y: isOcean ? 134 : 130,
+        scale: isOcean ? 0.82 : 0.84,
+        shadowRx: hasRiverFort ? 40 : 28,
+        shadowRy: hasRiverFort ? 14 : 10,
+        onNaturalGround: !isOcean
+      });
+
+      // --- Upper-East Quay Watchtower / Spy Post (Land: 424,96 stone quay; Ocean: 372,102 safely inside quay!) ---
+      const rtX = isOcean ? 372 : 424;
+      const rtY = isOcean ? 102 : 96;
       addStruct({
         id: 'river_tower',
         spriteKey: isOcean ? 'aoe_o_tower' : 'aoe_tower_stone',
-        x: 96,
-        y: 212,
-        scale: 0.90,
-        shadowRx: 20,
-        shadowRy: 8
+        x: rtX,
+        y: rtY,
+        scale: isOcean ? 0.74 : 0.76,
+        shadowRx: 18,
+        shadowRy: 7,
+        onNaturalGround: false
       });
       addHotspot({
         id: 'hs_meet_spy',
         actionId: 'meet_spy',
-        x: 96,
-        y: 186,
+        x: rtX,
+        y: rtY - 20,
         hitR: 32,
         showTag: true,
         tagText: isOcean ? '声呐哨塔' : '哨塔密探',
-        tagX: 96,
-        tagY: 134,
+        tagX: rtX,
+        tagY: rtY - 62,
         tagAlign: 'bottom',
         title: isOcean ? '海沟声呐瞭望塔' : '港岸哨塔情报站',
         tag: '密探情报',
@@ -1357,33 +1555,19 @@
         extra: '点击接洽密探'
       });
 
-      // --- North Quay Garrison / Warehouse (318, 108) ---
-      if (era >= 2 || getBldCount(state, 'fortress') > 0) {
-        const fortHere = getBldCount(state, 'fortress') >= 2;
-        addStruct({
-          id: 'river_north_guard',
-          spriteKey: isOcean
-            ? (fortHere ? 'aoe_o_e3_fortress' : 'aoe_o_e2_house')
-            : (fortHere ? 'aoe_e3_fortress' : 'aoe_e2_house'),
-          x: 318,
-          y: 108,
-          scale: fortHere ? 0.68 : 0.80,
-          shadowRx: fortHere ? 36 : 24,
-          shadowRy: fortHere ? 12 : 9
-        });
-      }
-
-      // --- Waterfront Steps Patrol Hotspot (352, 244) ---
+      // --- Waterfront Steps Patrol Hotspot (Land: river stairs 362,204; Ocean: quay stairs 374,214) ---
+      const patX = isOcean ? 374 : 362;
+      const patY = isOcean ? 214 : 204;
       addHotspot({
         id: 'hs_patrol_river',
         actionId: 'patrol_river',
-        x: 352,
-        y: 244,
+        x: patX,
+        y: patY,
         hitR: 34,
         showTag: true,
         tagText: isOcean ? '海沟巡弋' : '巡岸渔渡',
-        tagX: 352,
-        tagY: 274,
+        tagX: patX,
+        tagY: patY + 30,
         tagAlign: 'top',
         title: isOcean ? '洋流台阶巡弋点' : '石阶渔渡巡岸点',
         tag: '巡岸渔猎',
@@ -1393,37 +1577,50 @@
         extra: '点击巡岸渔猎'
       });
 
-      waypoints.push(
-        { x: 212, y: 174, work: true, kind: 'craft' },
-        { x: 148, y: 214, work: true, kind: 'craft' },
-        { x: 298, y: 218, work: true, kind: 'water' },
-        { x: 256, y: 132, work: false },
-        { x: 186, y: 222, work: true, kind: 'craft' },
-        { x: 342, y: 162, work: true, kind: 'drill' }
-      );
+      if (isOcean) {
+        waypoints.push(
+          { x: 244, y: 194, work: true, kind: 'craft' },
+          { x: 326, y: 162, work: true, kind: 'water' },
+          { x: 228, y: 164, work: true, kind: 'craft' },
+          { x: 350, y: 126, work: false },
+          { x: 168, y: 224, work: true, kind: 'craft' },
+          { x: 270, y: 206, work: true, kind: 'drill' }
+        );
+      } else {
+        waypoints.push(
+          { x: 244, y: 198, work: true, kind: 'craft' },
+          { x: 324, y: 174, work: true, kind: 'water' },
+          { x: 222, y: 168, work: true, kind: 'craft' },
+          { x: 366, y: 136, work: false },
+          { x: 176, y: 236, work: true, kind: 'craft' },
+          { x: 274, y: 212, work: true, kind: 'drill' }
+        );
+      }
     } else if (subId === 'academy') {
-      // --- Grand Imperial Academy / Deep-Sea Museum (320, 134) ---
+      // --- Grand Imperial Academy / Deep-Sea Observatory (Land: 320,126; Ocean: 320,134 dead-center on astrolabe medallion) ---
+      const amY = isOcean ? 134 : 126;
       addStruct({
         id: 'acad_main',
         spriteKey: isOcean ? 'aoe_o_e3_academy' : 'aoe_e3_academy',
         x: 320,
-        y: 134,
-        scale: 0.98,
-        shadowRx: 48,
-        shadowRy: 16
+        y: amY,
+        scale: isOcean ? 0.88 : 0.94,
+        shadowRx: 46,
+        shadowRy: 15,
+        onNaturalGround: false
       });
       addHotspot({
         id: 'hs_debate_academy',
         actionId: 'debate_academy',
         x: 320,
-        y: 112,
+        y: amY - 20,
         hitR: 42,
         showTag: true,
-        tagText: isOcean ? '深海博物院' : '格物辩论殿',
+        tagText: isOcean ? '星声博物院' : '格物辩论殿',
         tagX: 320,
-        tagY: 50,
+        tagY: amY - 82,
         tagAlign: 'bottom',
-        title: isOcean ? '深海博物总院' : '帝国格物总学院',
+        title: isOcean ? '深海星声博物总院' : '帝国格物总学院',
         tag: '学术思辨',
         desc: isOcean
           ? '主持博物院声纹学术辩论，激发大量潮汐铭典突破灵感！'
@@ -1431,27 +1628,31 @@
         extra: '点击主持格物辩论 · 点击入口步入大厅'
       });
 
-      // --- West Observatory / Astral Spire (176, 166) ---
+      // --- West Observatory / Temple (Land: 204,152; Ocean: 196,138 inside 2:1 diamond W wing) ---
+      const wingXWest = isOcean ? 196 : 204;
+      const wingXEast = isOcean ? 444 : 436;
+      const wingY = isOcean ? 138 : 152;
       addStruct({
         id: 'acad_observatory',
         spriteKey: isOcean ? 'aoe_o_e2_temple' : 'aoe_e2_temple',
-        x: 176,
-        y: 166,
-        scale: 0.82,
-        shadowRx: 34,
-        shadowRy: 13,
-        isObservatory: true
+        x: wingXWest,
+        y: wingY,
+        scale: isOcean ? 0.78 : 0.80,
+        shadowRx: 32,
+        shadowRy: 12,
+        isObservatory: true,
+        onNaturalGround: false
       });
       addHotspot({
         id: 'hs_observe_stars',
         actionId: 'observe_stars',
-        x: 176,
-        y: 150,
+        x: wingXWest,
+        y: wingY - 16,
         hitR: 36,
         showTag: true,
         tagText: isOcean ? '晶镜观潮台' : '星象观测台',
-        tagX: 176,
-        tagY: 102,
+        tagX: wingXWest,
+        tagY: wingY - 62,
         tagAlign: 'bottom',
         title: isOcean ? '声呐晶镜观潮台' : '高地天文星象台',
         tag: '科研加速',
@@ -1461,26 +1662,27 @@
         extra: '点击星象观测（科研 +20%）'
       });
 
-      // --- East Printing Hall / Acoustic Archive (464, 166) ---
+      // --- East Printing Villa / Acoustic Archive (Land: 436,152; Ocean: 444,138 inside 2:1 diamond E wing) ---
       addStruct({
         id: 'acad_printing',
         spriteKey: isOcean ? 'aoe_o_e2_villa' : 'aoe_e2_villa',
-        x: 464,
-        y: 166,
-        scale: 0.84,
-        shadowRx: 32,
-        shadowRy: 12
+        x: wingXEast,
+        y: wingY,
+        scale: isOcean ? 0.78 : 0.80,
+        shadowRx: 30,
+        shadowRy: 11,
+        onNaturalGround: false
       });
       addHotspot({
         id: 'hs_press_books',
         actionId: 'press_books',
-        x: 464,
-        y: 152,
+        x: wingXEast,
+        y: wingY - 14,
         hitR: 36,
         showTag: true,
         tagText: isOcean ? '声纹铭印馆' : '活字刊印馆',
-        tagX: 464,
-        tagY: 108,
+        tagX: wingXEast,
+        tagY: wingY - 58,
         tagAlign: 'bottom',
         title: isOcean ? '深海声纹铭印档案馆' : '帝国活字刊印书院',
         tag: '典籍刊印',
@@ -1490,62 +1692,53 @@
         extra: '点击刊印典籍（科研 +20%）'
       });
 
-      // --- Symmetrical Outer Terrace Framing ---
-      if (isOcean) {
-        addStruct({ id: 'acad_frame_l', spriteKey: 'aoe_o_coral_1', x: 112, y: 124, scale: 0.66, shadowRx: 14, shadowRy: 6 });
-        addStruct({ id: 'acad_frame_r', spriteKey: 'aoe_o_coral_2', x: 528, y: 124, scale: 0.66, shadowRx: 14, shadowRy: 6 });
-      } else {
-        addStruct({ id: 'acad_frame_l', spriteKey: 'aoe_tree_cypress_1', x: 112, y: 124, scale: 0.72, shadowRx: 10, shadowRy: 4 });
-        addStruct({ id: 'acad_frame_r', spriteKey: 'aoe_tree_cypress_1', x: 528, y: 124, scale: 0.72, shadowRx: 10, shadowRy: 4 });
-      }
+      // Keep the flat marble/pearl sanctuary terrace 100% clean (no loose trees/corals pasted directly on floor tiles!)
 
-      waypoints.push(
-        { x: 244, y: 182, work: true, kind: 'study' },
-        { x: 396, y: 182, work: true, kind: 'study' },
-        { x: 294, y: 204, work: true, kind: 'study' },
-        { x: 348, y: 204, work: true, kind: 'study' },
-        { x: 218, y: 142, work: false },
-        { x: 424, y: 142, work: false },
-        { x: 320, y: 230, work: false }
-      );
+      if (isOcean) {
+        waypoints.push(
+          { x: 248, y: 168, work: true, kind: 'study' },
+          { x: 392, y: 168, work: true, kind: 'study' },
+          { x: 286, y: 190, work: true, kind: 'study' },
+          { x: 354, y: 190, work: true, kind: 'study' },
+          { x: 320, y: 214, work: false },
+          { x: 418, y: 202, work: false },
+          { x: 266, y: 118, work: false }
+        );
+      } else {
+        waypoints.push(
+          { x: 264, y: 162, work: true, kind: 'study' },
+          { x: 376, y: 162, work: true, kind: 'study' },
+          { x: 320, y: 198, work: true, kind: 'study' },
+          { x: 388, y: 196, work: true, kind: 'study' },
+          { x: 252, y: 126, work: false },
+          { x: 388, y: 126, work: false },
+          { x: 320, y: 216, work: false }
+        );
+      }
     } else if (subId === 'ocean') {
-      // --- 7th District: Open Sea Trade Fleet / Deep-Sea Current Hub (Upgraded to Option-A!) ---
+      // --- 7th District: Open Sea Trade Fleet / Deep-Sea Current Hub (Dead-Center on Stone Bastion & Pier!) ---
+      const towerPos = isOcean ? OCEAN_SEA_LIGHTHOUSE_BASE : OCEAN_LAND_LIGHTHOUSE_BASE;
+      const dockPos = isOcean ? OCEAN_SEA_DOCKHOUSE_POS : OCEAN_LAND_DOCKHOUSE_POS;
       addStruct({
         id: 'ocean_tower',
         spriteKey: isOcean ? 'aoe_o_tower' : 'aoe_tower_stone',
-        x: OCEAN_LIGHTHOUSE_BASE.x,
-        y: OCEAN_LIGHTHOUSE_BASE.y,
-        scale: 0.84,
-        shadowRx: 20,
-        shadowRy: 8,
-        isLighthouse: true
+        x: towerPos.x,
+        y: towerPos.y,
+        scale: isOcean ? 0.70 : 0.68,
+        shadowRx: 16,
+        shadowRy: 6,
+        isLighthouse: true,
+        onNaturalGround: false
       });
       addStruct({
         id: 'ocean_dockhouse',
-        spriteKey: isOcean ? 'aoe_o_e2_port' : 'aoe_e2_harbor',
-        x: OCEAN_DOCKHOUSE_POS.x,
-        y: OCEAN_DOCKHOUSE_POS.y,
-        scale: 0.78,
-        shadowRx: 34,
-        shadowRy: 12
-      });
-      addStruct({
-        id: 'ocean_prop_1',
-        spriteKey: isOcean ? 'aoe_o_cleared_1' : 'aoe_stump_logs_1',
-        x: 242,
-        y: 186,
-        scale: 0.68,
-        shadowRx: 13,
-        shadowRy: 5
-      });
-      addStruct({
-        id: 'ocean_prop_2',
-        spriteKey: isOcean ? 'aoe_o_coral_1' : 'aoe_pavilion_tent',
-        x: 194,
-        y: 214,
-        scale: isOcean ? 0.46 : 0.56,
-        shadowRx: 12,
-        shadowRy: 5
+        spriteKey: isOcean ? 'aoe_o_e2_port' : 'aoe_e2_house',
+        x: dockPos.x,
+        y: dockPos.y,
+        scale: isOcean ? 0.80 : 0.84,
+        shadowRx: 30,
+        shadowRy: 11,
+        onNaturalGround: false
       });
 
       const bountyX = isOcean ? 488 : 495;
@@ -1570,16 +1763,758 @@
         extra: '左键点击立即采集补给'
       });
 
-      waypoints.push(
-        { x: 148, y: 152, work: true, kind: 'water' },
-        { x: 174, y: 164, work: false },
-        { x: 222, y: 180, work: true, kind: 'craft' },
-        { x: 254, y: 194, work: true, kind: 'water' },
-        { x: 192, y: 204, work: true, kind: 'craft' }
-      );
+      if (isOcean) {
+        waypoints.push(
+          { x: 192, y: 198, work: true, kind: 'water' },
+          { x: 210, y: 210, work: false },
+          { x: 232, y: 204, work: true, kind: 'craft' },
+          { x: 226, y: 192, work: true, kind: 'water' },
+          { x: 198, y: 188, work: true, kind: 'craft' }
+        );
+      } else {
+        waypoints.push(
+          { x: 164, y: 184, work: true, kind: 'water' },
+          { x: 186, y: 198, work: false },
+          { x: 218, y: 196, work: true, kind: 'craft' },
+          { x: 228, y: 184, work: true, kind: 'water' },
+          { x: 178, y: 174, work: true, kind: 'craft' }
+        );
+      }
     }
 
     return { structures: structures, hotspots: hotspots, waypoints: waypoints };
+  }
+
+  // =========================================================================
+  // 4b. AAA 2.5D Isometric Ground-Integration Engine (4 Layers, Zero Per-Frame Alloc)
+  // =========================================================================
+  function smoothstep(edge0, edge1, x) {
+    const t = clamp((x - edge0) / Math.max(0.0001, edge1 - edge0), 0, 1);
+    return t * t * (3 - 2 * t);
+  }
+
+  function hash2(ix, iy) {
+    const s = Math.sin(ix * 127.1 + iy * 311.7) * 43758.5453123;
+    return s - Math.floor(s);
+  }
+
+  function valueNoise2(x, y) {
+    const ix = Math.floor(x);
+    const iy = Math.floor(y);
+    const fx = x - ix;
+    const fy = y - iy;
+    const ux = fx * fx * (3 - 2 * fx);
+    const uy = fy * fy * (3 - 2 * fy);
+    const a = hash2(ix, iy);
+    const b = hash2(ix + 1, iy);
+    const c = hash2(ix, iy + 1);
+    const d = hash2(ix + 1, iy + 1);
+    return (a + (b - a) * ux) + ((c + (d - c) * ux) - (a + (b - a) * ux)) * uy;
+  }
+
+  function fbm2(x, y) {
+    return valueNoise2(x, y) * 0.56
+      + valueNoise2(x * 2.03 + 11.7, y * 2.03 + 5.3) * 0.30
+      + valueNoise2(x * 4.11 + 23.1, y * 4.11 + 17.9) * 0.14;
+  }
+
+  function canvasToLinearTexture(PIXI, canvas, repeat) {
+    const bt = PIXI.BaseTexture.from(canvas, {
+      scaleMode: PIXI.SCALE_MODES.LINEAR,
+      mipmap: PIXI.MIPMAP_MODES ? PIXI.MIPMAP_MODES.OFF : 0,
+      resolution: 1
+    });
+    bt.scaleMode = PIXI.SCALE_MODES.LINEAR;
+    if (PIXI.MIPMAP_MODES) bt.mipmap = PIXI.MIPMAP_MODES.OFF;
+    if (repeat && PIXI.WRAP_MODES) bt.wrapMode = PIXI.WRAP_MODES.REPEAT;
+    return new PIXI.Texture(bt);
+  }
+
+  // Layer 1 Pre-Baked 128x64 (2:1 Isometric) Subtle Darkened Compacted-Earth / Seabed-Depression Stain
+  // Always darker than surrounding natural terrain (NEVER pale glowing halos!); skipped on stone plazas/piers/terraces!
+  function createGroundStainTexture(PIXI, isOcean) {
+    const w = 128;
+    const h = 64;
+    const canvas = document.createElement('canvas');
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return PIXI.Texture.WHITE;
+
+    const img = ctx.createImageData(w, h);
+    const data = img.data;
+    const cx = (w - 1) * 0.5;
+    const cy = (h - 1) * 0.5;
+    const invRx = 1 / (w * 0.44);
+    const invRy = 1 / (h * 0.43);
+
+    for (let y = 0; y < h; y++) {
+      const dy = (y - cy) * invRy;
+      for (let x = 0; x < w; x++) {
+        const dx = (x - cx) * invRx;
+        // True AoE2 2:1 isometric diamond footprint metric (|dx| + |dy| <= 1) with organic Blendomatic edge warp!
+        const baseR = (Math.abs(dx) + Math.abs(dy)) * 0.82 + Math.hypot(dx, dy) * 0.18;
+        const edgeWarp = (fbm2(x * 0.11 + 2.3, y * 0.17 + 6.1) - 0.5) * 0.22;
+        const r = baseR + edgeWarp;
+
+        let alpha = 0;
+        let rr = isOcean ? 8 : 94;
+        let gg = isOcean ? 48 : 70;
+        let bb = isOcean ? 66 : 38;
+
+        if (r < 0.98) {
+          const grain = fbm2(x * 0.18 + 13.4, y * 0.26 + 4.7);
+          const fine = valueNoise2(x * 0.52 + 3.1, y * 0.66 + 9.2);
+          const outerFade = 1.0 - smoothstep(0.20, 0.96, r);
+          alpha = Math.pow(outerFade, 1.45) * (0.86 + 0.14 * grain);
+
+          if (isOcean) {
+            // 100% pure aquatic darkened pelagic slate-teal depression stain (strictly R < G < B, 0% warm!)
+            const shift = (grain - 0.5) * 10 + (fine - 0.5) * 6;
+            rr = clamp(8 + shift * 0.45, 4, 14);
+            gg = clamp(48 + shift * 0.90, 38, 56);
+            bb = clamp(66 + shift * 1.00, 54, 76);
+            gg = Math.max(gg, rr + 26);
+            bb = Math.max(bb, gg + 12);
+          } else {
+            // Warm darkened compacted ochre-brown soil depression stain (rgb(94, 70, 38) core)
+            const shift = (grain - 0.5) * 14 + (fine - 0.5) * 8;
+            rr = clamp(94 + shift, 74, 106);
+            gg = clamp(70 + shift * 0.80, 54, 80);
+            bb = clamp(38 + shift * 0.55, 28, 48);
+          }
+        }
+
+        const idx = (y * w + x) * 4;
+        data[idx] = Math.round(clamp(rr, 0, 255));
+        data[idx + 1] = Math.round(clamp(gg, 0, 255));
+        data[idx + 2] = Math.round(clamp(bb, 0, 255));
+        data[idx + 3] = Math.round(clamp(alpha, 0, 1) * 255);
+      }
+    }
+
+    ctx.putImageData(img, 0, 0);
+    return canvasToLinearTexture(PIXI, canvas, false);
+  }
+
+  // Layer 2 Pre-Baked Smooth Radial Soft Contact AO Texture (64x64)
+  function createSoftShadowTexture(PIXI) {
+    const size = 64;
+    const canvas = document.createElement('canvas');
+    canvas.width = size;
+    canvas.height = size;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return PIXI.Texture.WHITE;
+
+    const img = ctx.createImageData(size, size);
+    const data = img.data;
+    const half = (size - 1) * 0.5;
+    const invR = 1 / half;
+    for (let y = 0; y < size; y++) {
+      const dy = (y - half) * invR;
+      for (let x = 0; x < size; x++) {
+        const dx = (x - half) * invR;
+        const r = Math.hypot(dx, dy);
+        let a = 0;
+        if (r < 1.0) {
+          const t = 1.0 - smoothstep(0.14, 1.0, r);
+          a = Math.pow(t, 1.55);
+        }
+        const idx = (y * size + x) * 4;
+        data[idx] = 255;
+        data[idx + 1] = 255;
+        data[idx + 2] = 255;
+        data[idx + 3] = Math.round(clamp(a, 0, 1) * 255);
+      }
+    }
+    ctx.putImageData(img, 0, 0);
+    return canvasToLinearTexture(PIXI, canvas, false);
+  }
+
+  // Layer 3 Pre-Baked Crisp Painterly Micro-Sprig / Pebble Textures (32x18 — sharp 1-2px strokes, ZERO smudges!)
+  function createBaseTuftTexture(PIXI, isOcean, isQuarry) {
+    const w = 32;
+    const h = 18;
+    const canvas = document.createElement('canvas');
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return PIXI.Texture.WHITE;
+
+    ctx.clearRect(0, 0, w, h);
+
+    // Razor-tight root micro-crease directly beneath pebbles/sprigs
+    ctx.fillStyle = isOcean ? 'rgba(4, 30, 44, 0.34)' : 'rgba(38, 28, 14, 0.30)';
+    ctx.beginPath();
+    ctx.ellipse(16, 15.2, isQuarry ? 9.5 : 8.5, 1.6, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    if (!isQuarry) {
+      // Crisp 1-1.5px tapered micro-grass blades (Land) or pure aquatic kelp sprigs (Ocean)
+      const blades = isOcean
+        ? [
+            { x0: 9.5,  cx: 7.5,  tx: 5.5,  ty: 9.0,  lw: 1.3, col: '#0b4f64', tip: '#34c2d4' },
+            { x0: 12.0, cx: 10.6, tx: 9.2,  ty: 5.8,  lw: 1.4, col: '#0f6076', tip: '#4ad4e0' },
+            { x0: 14.8, cx: 14.2, tx: 13.4, ty: 4.5,  lw: 1.5, col: '#137286', tip: '#5eead4' },
+            { x0: 17.4, cx: 18.2, tx: 18.6, ty: 5.2,  lw: 1.4, col: '#11697d', tip: '#4fd2e2' },
+            { x0: 20.0, cx: 21.6, tx: 23.0, ty: 7.4,  lw: 1.3, col: '#0d5a6f', tip: '#38bfd4' },
+            { x0: 22.4, cx: 24.4, tx: 26.4, ty: 10.2, lw: 1.1, col: '#0a4a5e', tip: '#2ca9c0' }
+          ]
+        : [
+            { x0: 9.0,  cx: 7.0,  tx: 5.2,  ty: 9.4,  lw: 1.2, col: '#4a5a28', tip: '#939d48' },
+            { x0: 11.4, cx: 10.2, tx: 8.8,  ty: 6.2,  lw: 1.3, col: '#556730', tip: '#a6ae54' },
+            { x0: 13.8, cx: 13.0, tx: 12.4, ty: 4.8,  lw: 1.4, col: '#617436', tip: '#b7b95c' },
+            { x0: 16.4, cx: 16.4, tx: 16.0, ty: 4.2,  lw: 1.4, col: '#697c3b', tip: '#c2be62' },
+            { x0: 18.8, cx: 20.0, tx: 20.6, ty: 5.6,  lw: 1.3, col: '#5e7034', tip: '#b0b258' },
+            { x0: 21.0, cx: 22.6, tx: 24.0, ty: 8.0,  lw: 1.2, col: '#51622d', tip: '#9ca34d' },
+            { x0: 23.0, cx: 25.0, tx: 26.8, ty: 10.6, lw: 1.1, col: '#485726', tip: '#8c9444' }
+          ];
+
+      ctx.lineCap = 'round';
+      for (let i = 0; i < blades.length; i++) {
+        const b = blades[i];
+        const grad = ctx.createLinearGradient(b.x0, 15, b.tx, b.ty);
+        grad.addColorStop(0, b.col);
+        grad.addColorStop(1, b.tip);
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = b.lw;
+        ctx.beginPath();
+        ctx.moveTo(b.x0, 15.0);
+        ctx.quadraticCurveTo(b.cx, (15.0 + b.ty) * 0.5, b.tx, b.ty);
+        ctx.stroke();
+      }
+    }
+
+    // Crisp micro-pebbles (quarry uses rock-pebble cluster ONLY; meadow/farm adds 3 small accent pebbles)
+    const pebbles = isQuarry
+      ? (isOcean
+        ? [
+            { x: 8.5,  y: 14.6, rx: 2.3, ry: 1.3, base: '#10374a', hi: '#42b8ce' },
+            { x: 13.2, y: 13.6, rx: 2.8, ry: 1.6, base: '#17495f', hi: '#52cde0' },
+            { x: 18.4, y: 14.8, rx: 2.6, ry: 1.4, base: '#134054', hi: '#4ac4d8' },
+            { x: 22.6, y: 13.8, rx: 2.2, ry: 1.3, base: '#195067', hi: '#58d6e6' },
+            { x: 15.6, y: 15.5, rx: 2.0, ry: 1.1, base: '#0e3244', hi: '#3aaec4' },
+            { x: 25.4, y: 15.0, rx: 1.6, ry: 0.9, base: '#123a4d', hi: '#40b5ca' }
+          ]
+        : [
+            { x: 8.5,  y: 14.6, rx: 2.3, ry: 1.3, base: '#7a6443', hi: '#bfa87e' },
+            { x: 13.2, y: 13.6, rx: 2.8, ry: 1.6, base: '#8e7652', hi: '#cfb98e' },
+            { x: 18.4, y: 14.8, rx: 2.6, ry: 1.4, base: '#826b49', hi: '#c5af84' },
+            { x: 22.6, y: 13.8, rx: 2.2, ry: 1.3, base: '#967e58', hi: '#d6c196' },
+            { x: 15.6, y: 15.5, rx: 2.0, ry: 1.1, base: '#725d3e', hi: '#b69f76' },
+            { x: 25.4, y: 15.0, rx: 1.6, ry: 0.9, base: '#7e6847', hi: '#c0aa80' }
+          ])
+      : (isOcean
+        ? [
+            { x: 10.0, y: 15.0, rx: 2.0, ry: 1.1, base: '#133e52', hi: '#48c4d8' },
+            { x: 16.2, y: 15.4, rx: 2.3, ry: 1.2, base: '#184b62', hi: '#58d8e6' },
+            { x: 22.4, y: 15.0, rx: 1.8, ry: 1.0, base: '#113a4d', hi: '#3fb5c9' }
+          ]
+        : [
+            { x: 10.0, y: 15.0, rx: 2.0, ry: 1.1, base: '#7d6948', hi: '#bda77c' },
+            { x: 16.2, y: 15.4, rx: 2.3, ry: 1.2, base: '#8c7652', hi: '#ccb68b' },
+            { x: 22.4, y: 15.0, rx: 1.8, ry: 1.0, base: '#766343', hi: '#b49e74' }
+          ]);
+
+    for (let i = 0; i < pebbles.length; i++) {
+      const p = pebbles[i];
+      ctx.fillStyle = p.base;
+      ctx.beginPath();
+      ctx.ellipse(p.x, p.y, p.rx, p.ry, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = p.hi;
+      ctx.beginPath();
+      ctx.ellipse(p.x - p.rx * 0.22, p.y - p.ry * 0.26, p.rx * 0.54, p.ry * 0.44, -0.15, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Strict Ocean purity guard: enforce R < G <= B on every visible pixel (0.0000% warm pixels)
+    if (isOcean && typeof ctx.getImageData === 'function') {
+      const img = ctx.getImageData(0, 0, w, h);
+      const d = img.data;
+      for (let i = 0; i < d.length; i += 4) {
+        if (d[i + 3] > 0) {
+          if (d[i + 1] <= d[i]) d[i + 1] = Math.min(255, d[i] + 18);
+          if (d[i + 2] < d[i + 1]) d[i + 2] = Math.min(255, d[i + 1] + 6);
+        }
+      }
+      ctx.putImageData(img, 0, 0);
+    }
+
+    return canvasToLinearTexture(PIXI, canvas, false);
+  }
+
+  // Layer 4a Pre-Baked Seamless Tileable 256x256 Underwater Caustic Light-Web Texture
+  function createOceanCausticTexture(PIXI) {
+    const size = 256;
+    const canvas = document.createElement('canvas');
+    canvas.width = size;
+    canvas.height = size;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return PIXI.Texture.WHITE;
+
+    // Precompute pre-wrapped (n+2)x(n+2) toroidal jittered Worley cell grids (zero modulo in inner loop!)
+    function makePaddedGrid(n, seed) {
+      const s = n + 2;
+      const bx = new Float32Array(n * n);
+      const by = new Float32Array(n * n);
+      for (let cy = 0; cy < n; cy++) {
+        for (let cx = 0; cx < n; cx++) {
+          const idx = cy * n + cx;
+          bx[idx] = cx + 0.16 + 0.68 * hash2(cx + seed * 17, cy + seed * 31);
+          by[idx] = cy + 0.16 + 0.68 * hash2(cx + seed * 53 + 7, cy + seed * 71 + 13);
+        }
+      }
+      const ptsX = new Float32Array(s * s);
+      const ptsY = new Float32Array(s * s);
+      for (let py = 0; py < s; py++) {
+        const cy = py - 1;
+        const wy = cy < 0 ? cy + n : (cy >= n ? cy - n : cy);
+        const offY = cy - wy;
+        for (let px = 0; px < s; px++) {
+          const cx = px - 1;
+          const wx = cx < 0 ? cx + n : (cx >= n ? cx - n : cx);
+          const offX = cx - wx;
+          const src = wy * n + wx;
+          const dst = py * s + px;
+          ptsX[dst] = bx[src] + offX;
+          ptsY[dst] = by[src] + offY;
+        }
+      }
+      return { n: n, s: s, x: ptsX, y: ptsY };
+    }
+
+    function worleyRidge(u, v, grid) {
+      const n = grid.n;
+      const s = grid.s;
+      const gx = u * n;
+      const gy = v * n;
+      const ix = gx | 0;
+      const iy = gy | 0;
+      const px = grid.x;
+      const py = grid.y;
+      let d1 = 9.0;
+      let d2 = 9.0;
+      for (let oy = 0; oy < 3; oy++) {
+        const row = (iy + oy) * s + ix;
+        for (let ox = 0; ox < 3; ox++) {
+          const idx = row + ox;
+          const dx = px[idx] - gx;
+          const dy = py[idx] - gy;
+          const dsq = dx * dx + dy * dy;
+          if (dsq < d1) {
+            d2 = d1;
+            d1 = dsq;
+          } else if (dsq < d2) {
+            d2 = dsq;
+          }
+        }
+      }
+      return Math.sqrt(d2) - Math.sqrt(d1);
+    }
+
+    const g1 = makePaddedGrid(5, 1);
+    const g2 = makePaddedGrid(8, 3);
+    const img = ctx.createImageData(size, size);
+    const data = img.data;
+    const inv = 1 / size;
+
+    for (let y = 0; y < size; y++) {
+      const v = y * inv;
+      const v2 = v + 0.61 >= 1.0 ? v - 0.39 : v + 0.61;
+      for (let x = 0; x < size; x++) {
+        const u = x * inv;
+        const u2 = u + 0.37 >= 1.0 ? u - 0.63 : u + 0.37;
+        const e1 = worleyRidge(u, v, g1);
+        const e2 = worleyRidge(u2, v2, g2);
+        const web1 = Math.exp(-9.2 * e1);
+        const web2 = Math.exp(-10.5 * e2) * 0.56;
+        // Soft luminous filament web (pure cool cyan/white for ADD tinting)
+        const lum = clamp(web1 * 0.78 + web2 * 0.52 + web1 * web2 * 0.45, 0, 1);
+        const shaped = Math.pow(lum, 1.35);
+        const idx = (y * size + x) * 4;
+        data[idx] = 216;
+        data[idx + 1] = 250;
+        data[idx + 2] = 255;
+        data[idx + 3] = Math.round(shaped * 255);
+      }
+    }
+
+    ctx.putImageData(img, 0, 0);
+    return canvasToLinearTexture(PIXI, canvas, true);
+  }
+
+  // Layer 4b Pre-Baked Smooth Volumetric Sunbeam Texture (128x128, Land golden air shaft)
+  function createSunbeamTexture(PIXI) {
+    const size = 128;
+    const canvas = document.createElement('canvas');
+    canvas.width = size;
+    canvas.height = size;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return PIXI.Texture.WHITE;
+
+    const img = ctx.createImageData(size, size);
+    const data = img.data;
+    const invMax = 1 / (size - 1);
+    for (let y = 0; y < size; y++) {
+      const v = y * invMax;
+      const topFade = smoothstep(0.0, 0.18, v);
+      const botFade = Math.pow(1.0 - smoothstep(0.14, 1.0, v), 1.55);
+      const vert = topFade * botFade;
+      for (let x = 0; x < size; x++) {
+        const dx = (x * invMax - 0.5) * 2.0;
+        const absDx = Math.abs(dx);
+        let a = 0;
+        if (absDx < 1.0 && vert > 0.0005) {
+          const mainBell = Math.exp(-3.6 * dx * dx);
+          const subL = Math.exp(-22.0 * (dx + 0.34) * (dx + 0.34)) * 0.34;
+          const subR = Math.exp(-18.0 * (dx - 0.28) * (dx - 0.28)) * 0.38;
+          const xEdge = 1.0 - smoothstep(0.68, 1.0, absDx);
+          a = clamp((mainBell * 0.78 + subL + subR) * xEdge * vert, 0, 1);
+        }
+        const idx = (y * size + x) * 4;
+        data[idx] = 255;
+        data[idx + 1] = 255;
+        data[idx + 2] = 255;
+        data[idx + 3] = Math.round(a * 255);
+      }
+    }
+    ctx.putImageData(img, 0, 0);
+    return canvasToLinearTexture(PIXI, canvas, false);
+  }
+
+  function createGroundIntegrationTextures(PIXI) {
+    return {
+      decalLandStainTex: createGroundStainTexture(PIXI, false),
+      decalOceanStainTex: createGroundStainTexture(PIXI, true),
+      softShadowTex: createSoftShadowTexture(PIXI),
+      landBaseTuftTex: createBaseTuftTexture(PIXI, false, false),
+      oceanBaseTuftTex: createBaseTuftTexture(PIXI, true, false),
+      landQuarryPebbleTex: createBaseTuftTexture(PIXI, false, true),
+      oceanQuarryPebbleTex: createBaseTuftTexture(PIXI, true, true),
+      oceanCausticTex: createOceanCausticTexture(PIXI),
+      sunbeamTex: createSunbeamTexture(PIXI)
+    };
+  }
+
+  function destroyGroundIntegrationTextures(groundTex) {
+    if (!groundTex) return;
+    const white = window.PIXI && window.PIXI.Texture && window.PIXI.Texture.WHITE;
+    const empty = window.PIXI && window.PIXI.Texture && window.PIXI.Texture.EMPTY;
+    const keys = [
+      'decalLandStainTex', 'decalOceanStainTex', 'softShadowTex',
+      'landBaseTuftTex', 'oceanBaseTuftTex',
+      'landQuarryPebbleTex', 'oceanQuarryPebbleTex',
+      'oceanCausticTex', 'sunbeamTex'
+    ];
+    for (let i = 0; i < keys.length; i++) {
+      const tex = groundTex[keys[i]];
+      if (tex && tex !== white && tex !== empty) {
+        try { tex.destroy(true); } catch (_) { /* ignore */ }
+      }
+      groundTex[keys[i]] = null;
+    }
+  }
+
+  // Layer 1a: Subtle Compacted-Earth Footpath Spurs (STRICTLY ONLY open Land grass/dirt yards — NEVER on stone plazas/courtyards/piers!)
+  function drawFeatheredFootpath(gfx, PIXI, x0, y0, cx, cy, x1, y1, baseAlpha, seed) {
+    const steps = 12;
+    const pts = [];
+    for (let s = 0; s <= steps; s++) {
+      const u = s / steps;
+      const iu = 1 - u;
+      const bx = iu * iu * x0 + 2 * iu * u * cx + u * u * x1;
+      const by = iu * iu * y0 + 2 * iu * u * cy + u * u * y1;
+      const wobble = Math.sin(u * Math.PI) * Math.sin(u * Math.PI * 2.5 + seed * 1.9) * 1.4;
+      pts.push({ x: bx + wobble * 0.65, y: by + wobble * 0.40 });
+    }
+
+    const lineCap = PIXI.LINE_CAP ? PIXI.LINE_CAP.ROUND : 'round';
+    const lineJoin = PIXI.LINE_JOIN ? PIXI.LINE_JOIN.ROUND : 'round';
+
+    // Warm compacted-earth tones (darker/natural, NEVER bright pale white!)
+    const passes = [
+      { width: 13.0, col: 0x8d6c3d, alpha: baseAlpha * 0.22 },
+      { width: 8.6,  col: 0x9f7d4b, alpha: baseAlpha * 0.30 },
+      { width: 4.8,  col: 0xad8c58, alpha: baseAlpha * 0.28 }
+    ];
+
+    for (let p = 0; p < passes.length; p++) {
+      const ps = passes[p];
+      gfx.lineStyle({
+        width: ps.width,
+        color: ps.col,
+        alpha: ps.alpha,
+        cap: lineCap,
+        join: lineJoin
+      });
+      gfx.moveTo(pts[0].x, pts[0].y);
+      for (let s = 1; s < pts.length; s++) {
+        gfx.lineTo(pts[s].x, pts[s].y);
+      }
+    }
+    gfx.lineStyle(0);
+  }
+
+  function buildDistrictFootpaths(gfx, PIXI, subId, isOcean, structures) {
+    gfx.clear();
+    // Skip footpaths completely in Ocean mode and on all already-paved stone districts
+    if (isOcean) return;
+    if (subId !== 'center' && subId !== 'farm' && subId !== 'quarry') return;
+
+    if (subId === 'center') {
+      // Short subtle beaten-earth spurs from outer grass-meadow buildings to nearest painted 2:1 diagonal boulevard
+      const roadTargets = [
+        { sx: 502, sy: 90,  ex: 518, ey: 112 },
+        { sx: 140, sy: 90,  ex: 124, ey: 112 },
+        { sx: 104, sy: 214, ex: 138, ey: 196 },
+        { sx: 536, sy: 214, ex: 502, ey: 196 },
+        { sx: 226, sy: 322, ex: 204, ey: 298 },
+        { sx: 414, sy: 322, ex: 436, ey: 298 }
+      ];
+      for (let i = 0; i < structures.length; i++) {
+        const st = structures[i];
+        if (!st.onNaturalGround || st.skipFootpath || st.isFoliage) continue;
+        let tgt = null;
+        for (let j = 0; j < roadTargets.length; j++) {
+          if (Math.hypot(st.x - roadTargets[j].sx, st.y - roadTargets[j].sy) <= 10) {
+            tgt = roadTargets[j];
+            break;
+          }
+        }
+        if (!tgt) continue;
+        const cx = (st.x + tgt.ex) * 0.5;
+        const cy = (st.y + 2 + tgt.ey) * 0.5;
+        drawFeatheredFootpath(gfx, PIXI, st.x, st.y + 2, cx, cy, tgt.ex, tgt.ey, 0.24, i + 1);
+      }
+      return;
+    }
+
+    if (subId === 'farm') {
+      // Short dirt yard spurs ONLY for off-road farmyards (never crossing wheat furrows or the blue irrigation canal!)
+      const farmSpurs = [
+        { sx: 96,  sy: 72,  ex: 112, ey: 92 },
+        { sx: 498, sy: 78,  ex: 484, ey: 90 },
+        { sx: 96,  sy: 304, ex: 122, ey: 298 },
+        { sx: 422, sy: 324, ex: 446, ey: 314 },
+        { sx: 576, sy: 108, ex: 554, ey: 88 }
+      ];
+      for (let i = 0; i < structures.length; i++) {
+        const st = structures[i];
+        if (!st.onNaturalGround || st.skipFootpath || st.isFoliage) continue;
+        let tgt = null;
+        for (let j = 0; j < farmSpurs.length; j++) {
+          if (Math.hypot(st.x - farmSpurs[j].sx, st.y - farmSpurs[j].sy) <= 10) {
+            tgt = farmSpurs[j];
+            break;
+          }
+        }
+        if (!tgt) continue;
+        const cx = (st.x + tgt.ex) * 0.5;
+        const cy = (st.y + 2 + tgt.ey) * 0.5;
+        drawFeatheredFootpath(gfx, PIXI, st.x, st.y + 2, cx, cy, tgt.ex, tgt.ey, 0.22, i + 1);
+      }
+      return;
+    }
+
+    // Land quarry pit dirt: gentle worn cart tracks from mines & yard buildings toward central quarry pit hub
+    const hub = { x: 316, y: 212, stopDist: 28 };
+    for (let i = 0; i < structures.length; i++) {
+      const st = structures[i];
+      if (!st.onNaturalGround || st.skipFootpath || st.isFoliage) continue;
+      const sx = st.x;
+      const sy = st.y + 3;
+      const dx = hub.x - sx;
+      const dy = hub.y - sy;
+      const dist = Math.hypot(dx, dy);
+      if (dist < hub.stopDist + 14) continue;
+
+      const endFrac = (dist - hub.stopDist) / dist;
+      const ex = sx + dx * endFrac;
+      const ey = sy + dy * endFrac;
+      const bendSign = (i % 2 === 0) ? 1 : -1;
+      const nx = -dy / dist;
+      const ny = dx / dist;
+      const bend = Math.min(14, dist * 0.09) * bendSign;
+      const cx = (sx + ex) * 0.5 + nx * bend;
+      const cy = (sy + ey) * 0.5 + ny * bend * 0.55;
+
+      drawFeatheredFootpath(gfx, PIXI, sx, sy, cx, cy, ex, ey, 0.22, i + 1);
+    }
+  }
+
+  // Layer 1b: Subtle Darkened Natural-Ground Depression Stain (SKIPPED completely on stone plazas/terraces/grid tiles/piers!)
+  function createStructureDecalSprite(PIXI, groundTex, subId, isOcean, def, idx) {
+    if (!groundTex || !def.onNaturalGround) return null;
+    const tex = isOcean ? groundTex.decalOceanStainTex : groundTex.decalLandStainTex;
+    if (!tex) return null;
+
+    const sp = new PIXI.Sprite(tex);
+    sp.anchor.set(0.5, 0.5);
+    sp.position.set(def.x + 1, def.y);
+
+    // Tight 2:1 isometric footprint: rx = shadowRx * 1.35, ry = shadowRy * 1.45 (128x64 effective semi-axes ~54x27)
+    const rxMul = def.isFoliage ? 1.18 : 1.35;
+    const ryMul = def.isFoliage ? 1.24 : 1.45;
+    const jitter = 0.96 + hash2(idx * 3.1, def.x * 0.1) * 0.08;
+    const sx = ((def.shadowRx * rxMul) / 54) * jitter;
+    const sy = ((def.shadowRy * ryMul) / 27) * jitter;
+    const flipX = (hash2(def.x, def.y) > 0.5) ? 1 : -1;
+    sp.scale.set(sx * flipX, sy);
+
+    const hA = hash2(idx + 5, def.y * 0.1);
+    if (isOcean) {
+      sp.alpha = def.isFoliage ? 0.24 : clamp(0.26 + hA * 0.08, 0.26, 0.34);
+    } else {
+      sp.alpha = def.isFoliage ? 0.22 : clamp(0.24 + hA * 0.08, 0.24, 0.32);
+    }
+    sp.roundPixels = false;
+    sp.visible = false;
+    return sp;
+  }
+
+  // Static buildings rely 100% on their exact zero-gap NW->SE baked atlas contact crease & shadow
+  // (eliminates fuzzy round dark ovals bleeding out past straight 2:1 isometric walls!).
+  // Dynamic moving actors still use dynamicAoPool cleanly.
+  function createStaticStructureAo() {
+    return null;
+  }
+
+  function placeDynamicAo(m, slotIdx, x, y, rx, ry, alpha, tint) {
+    if (!m.dynamicAoPool || slotIdx >= m.dynamicAoPool.length) return slotIdx;
+    const sp = m.dynamicAoPool[slotIdx];
+    sp.position.set(x, y);
+    sp.scale.set(rx / 24, ry / 24);
+    sp.alpha = alpha;
+    sp.tint = tint;
+    sp.visible = true;
+    return slotIdx + 1;
+  }
+
+  // Layer 3: Foreground Base-Overlap Micro-Tufts & Quarry Pebbles (STRICTLY ONLY onNaturalGround: true!)
+  function createBaseOverlapTufts(PIXI, worldObjects, groundTex, subId, isOcean, def, idx) {
+    if (!groundTex || !def.onNaturalGround || def.skipBaseTufts || def.isFoliage) return [];
+    const tex = subId === 'quarry'
+      ? (isOcean ? groundTex.oceanQuarryPebbleTex : groundTex.landQuarryPebbleTex)
+      : (isOcean ? groundTex.oceanBaseTuftTex : groundTex.landBaseTuftTex);
+    if (!tex) return [];
+
+    const tufts = [];
+    const count = (def.isHearth || def.shadowRx < 20) ? 1 : 2;
+
+    for (let k = 0; k < count; k++) {
+      const h1 = hash2(idx * 13 + k * 7, def.x * 0.17 + def.y * 0.11);
+      const h2 = hash2(def.y * 0.19 + k * 5, idx * 9 + 3.7);
+      let ox;
+      let oy;
+      if (count === 1) {
+        ox = (h1 - 0.5) * def.shadowRx * 0.64;
+        oy = def.shadowRy * (0.16 + h2 * 0.20);
+      } else {
+        const side = k === 0 ? -1 : 1;
+        ox = side * def.shadowRx * (0.42 + h1 * 0.20);
+        oy = def.shadowRy * (0.12 + h2 * 0.22);
+      }
+
+      const sc = lerp(0.34, 0.46, h1);
+      const flipX = (k === 0 ? (h2 > 0.45 ? 1 : -1) : (h2 > 0.55 ? -1 : 1));
+
+      const sp = new PIXI.Sprite(tex);
+      sp.anchor.set(0.5, 0.86);
+      sp.position.set(def.x + ox, def.y + oy);
+      sp.scale.set(sc * flipX, sc);
+      sp.alpha = lerp(0.58, 0.74, h2);
+      sp.tint = 0xffffff;
+      sp.zIndex = def.y + 1.5;
+      sp.roundPixels = false;
+      sp.visible = false;
+      worldObjects.addChild(sp);
+      tufts.push(sp);
+    }
+
+    return tufts;
+  }
+
+  // Layer 4: Ocean Live Underwater Caustic Veil + Land Golden Sunlit Atmospheric Shafts
+  function createAtmosphereOverlays(PIXI, groundTex) {
+    const ADD_BLEND = (PIXI.BLEND_MODES && PIXI.BLEND_MODES.ADD !== undefined) ? PIXI.BLEND_MODES.ADD : 1;
+
+    // Ocean: 2 seamlessly drifting overlapping underwater caustic sheets (ADD, alpha 0.068)
+    const oceanCausticOverlay = new PIXI.Container();
+    oceanCausticOverlay.name = 'district_ocean_caustic_overlay';
+    const causticSheetA = new PIXI.TilingSprite(groundTex.oceanCausticTex, VIEW_W, VIEW_H);
+    causticSheetA.blendMode = ADD_BLEND;
+    causticSheetA.tint = 0x5eead4;
+    causticSheetA.alpha = 0.068;
+    causticSheetA.tileScale.set(1.18, 0.72);
+    oceanCausticOverlay.addChild(causticSheetA);
+
+    const causticSheetB = new PIXI.TilingSprite(groundTex.oceanCausticTex, VIEW_W, VIEW_H);
+    causticSheetB.blendMode = ADD_BLEND;
+    causticSheetB.tint = 0x38bdf8;
+    causticSheetB.alpha = 0.068;
+    causticSheetB.tileScale.set(0.86, 0.56);
+    causticSheetB.tilePosition.set(112, 64);
+    oceanCausticOverlay.addChild(causticSheetB);
+
+    // Land: Subtle warm NW -> SE Mediterranean afternoon sunlight shafts (ADD, alpha ~0.042, 0xfff0c8)
+    const landSunbeamOverlay = new PIXI.Container();
+    landSunbeamOverlay.name = 'district_land_sunbeam_overlay';
+    const beamConfigs = [
+      { bx: 155, by: 165, sx: 1.55, sy: 4.2, baseAlpha: 0.042, phase: 0.4, speed: 0.24, sway: 16 },
+      { bx: 350, by: 180, sx: 1.95, sy: 4.6, baseAlpha: 0.044, phase: 2.1, speed: 0.19, sway: 20 },
+      { bx: 520, by: 155, sx: 1.45, sy: 4.0, baseAlpha: 0.040, phase: 3.9, speed: 0.22, sway: 14 }
+    ];
+    const sunbeamSprites = [];
+    for (let i = 0; i < beamConfigs.length; i++) {
+      const cfg = beamConfigs[i];
+      const sp = new PIXI.Sprite(groundTex.sunbeamTex);
+      sp.anchor.set(0.5, 0.5);
+      sp.blendMode = ADD_BLEND;
+      sp.tint = 0xfff0c8;
+      sp.rotation = -0.58; // Top points NW (-0.55, -0.84), bottom sweeps SE (+0.55, +0.84)
+      sp.scale.set(cfg.sx, cfg.sy);
+      sp.position.set(cfg.bx, cfg.by);
+      sp.alpha = cfg.baseAlpha;
+      landSunbeamOverlay.addChild(sp);
+      sunbeamSprites.push({ sprite: sp, cfg: cfg });
+    }
+
+    return {
+      oceanCausticOverlay: oceanCausticOverlay,
+      causticSheetA: causticSheetA,
+      causticSheetB: causticSheetB,
+      landSunbeamOverlay: landSunbeamOverlay,
+      sunbeamSprites: sunbeamSprites
+    };
+  }
+
+  function updateAtmosphereOverlays(m, t, isOcean) {
+    if (!m.oceanCausticOverlay || !m.landSunbeamOverlay) return;
+    if (isOcean) {
+      m.oceanCausticOverlay.visible = true;
+      m.landSunbeamOverlay.visible = false;
+      const ax = ((t * 11.5) % 256 + 256) % 256;
+      const ay = ((t * 7.2 + Math.sin(t * 0.65) * 8.0) % 256 + 256) % 256;
+      const bx = ((112.0 - t * 8.4 + Math.cos(t * 0.52) * 10.0) % 256 + 256) % 256;
+      const by = ((64.0 + t * 5.8) % 256 + 256) % 256;
+      m.causticSheetA.tilePosition.set(ax, ay);
+      m.causticSheetB.tilePosition.set(bx, by);
+      m.causticSheetA.alpha = 0.068 * (0.90 + 0.10 * Math.sin(t * 1.15));
+      m.causticSheetB.alpha = 0.068 * (0.90 + 0.10 * Math.cos(t * 0.95 + 1.2));
+    } else {
+      m.oceanCausticOverlay.visible = false;
+      m.landSunbeamOverlay.visible = true;
+      for (let i = 0; i < m.sunbeamSprites.length; i++) {
+        const sb = m.sunbeamSprites[i];
+        const cfg = sb.cfg;
+        sb.sprite.position.set(
+          cfg.bx + Math.sin(t * cfg.speed + cfg.phase) * cfg.sway,
+          cfg.by + Math.cos(t * cfg.speed * 0.8 + cfg.phase) * 6.0
+        );
+        sb.sprite.alpha = cfg.baseAlpha * (0.86 + 0.14 * Math.sin(t * 0.55 + cfg.phase));
+      }
+    }
   }
 
   // =========================================================================
@@ -1614,17 +2549,24 @@
     }
   }
 
+  function clearContainerChildrenSafely(container) {
+    if (!container) return;
+    while (container.children.length > 0) {
+      const ch = container.removeChildAt(0);
+      destroyNodeSafely(ch);
+    }
+  }
+
   function rebuildDistrictEntities(m, core, state, profile) {
     const PIXI = core.PIXI || window.PIXI;
     const subId = m.subId;
     const isOcean = m.isOcean;
     const era = m.era;
 
-    // Clear old dynamic worldObjects children safely (never destroy shared atlas textures!)
-    while (m.worldObjects.children.length > 0) {
-      const ch = m.worldObjects.removeChildAt(0);
-      destroyNodeSafely(ch);
-    }
+    // Clear old dynamic layer children safely (never destroy shared atlas or procedural ground textures!)
+    clearContainerChildrenSafely(m.groundApronLayer);
+    clearContainerChildrenSafely(m.staticAoLayer);
+    clearContainerChildrenSafely(m.worldObjects);
 
     const bp = buildDistrictBlueprint(subId, state, isOcean, era);
     m.structures = [];
@@ -1637,21 +2579,48 @@
     m.raiders = [];
     m.wildlife = [];
     m.pest = null;
+    m.groundDecalCount = 0;
+    m.baseTuftCount = 0;
 
-    // 1. Place Buildings, Wonders & Framing Props (y-sorted)
+    // Layer 1a: Subtle compacted-earth footpath spurs (ONLY open Land grass/dirt yards)
+    if (m.groundPathGfx) {
+      buildDistrictFootpaths(m.groundPathGfx, PIXI, subId, isOcean, bp.structures);
+    }
+
+    // 1. Place Buildings, Wonders & Framing Props (y-sorted) + Natural-Ground Stains, Tight Contact AO & Micro-Tufts
     for (let i = 0; i < bp.structures.length; i++) {
       const def = bp.structures[i];
       const sp = new PIXI.Sprite(PIXI.Texture.EMPTY);
-      sp.position.set(Math.round(def.x), Math.round(def.y));
+      sp.position.set(def.x, def.y);
       sp.scale.set(def.scale, def.scale);
       sp.alpha = def.alpha;
       sp.zIndex = Math.round(def.sortY);
-      sp.roundPixels = true;
+      sp.roundPixels = false;
       sp.visible = false;
       m.worldObjects.addChild(sp);
 
+      // Layer 1b: Subtle darkened depression stain (STRICTLY ONLY for onNaturalGround structures!)
+      const decalSp = createStructureDecalSprite(PIXI, m.groundTex, subId, isOcean, def, i);
+      if (decalSp && m.groundApronLayer) {
+        m.groundApronLayer.addChild(decalSp);
+        m.groundDecalCount++;
+      }
+
+      // Layer 2: Tight radial softShadowTex Contact AO reinforcing zero-gap baked atlas shadows
+      const aoSp = createStaticStructureAo(PIXI, m.groundTex && m.groundTex.softShadowTex, def, isOcean);
+      if (aoSp && m.staticAoLayer) {
+        m.staticAoLayer.addChild(aoSp);
+      }
+
+      // Layer 3: Crisp foreground micro-tufts / quarry pebbles (STRICTLY ONLY for onNaturalGround structures!)
+      const tuftSprites = createBaseOverlapTufts(PIXI, m.worldObjects, m.groundTex, subId, isOcean, def, i);
+      m.baseTuftCount += tuftSprites.length;
+
       const st = Object.assign({}, def, {
         sprite: sp,
+        decalSprite: decalSp,
+        contactAoSprite: aoSp,
+        tuftSprites: tuftSprites,
         boundKey: ''
       });
       m.structures.push(st);
@@ -1684,7 +2653,7 @@
       const startWp = wps[startIdx] || { x: 320, y: 220, work: true, kind: 'craft' };
       const sp = new PIXI.Sprite(PIXI.Texture.EMPTY);
       sp.anchor.set(0.5, 0.88);
-      sp.roundPixels = true;
+      sp.roundPixels = false;
       sp.visible = false;
       m.worldObjects.addChild(sp);
 
@@ -1703,6 +2672,7 @@
         sparkFired: false,
         speed: 22 + (i % 4) * 4.5,
         facing: i % 2 === 0 ? 1 : -1,
+        targetH: subId === 'ocean' ? 20 : 22,
         baseScale: subId === 'ocean' ? 0.40 : 0.44,
         walkPhase: i * 1.4,
         hopTimer: 0
@@ -1713,18 +2683,18 @@
     if (subId === 'river') {
       const riverShips = isOcean
         ? [
-            { ax: 382, ay: 332, bx: 540, by: 196, speed: 0.10, phase: 0.35, scale: 1.22, isLead: true },
-            { ax: 432, ay: 342, bx: 534, by: 254, speed: 0.08, phase: 3.1, scale: 1.02, isLead: false }
+            { ax: 382, ay: 332, bx: 540, by: 196, speed: 0.10, phase: 0.35, scale: 1.22, targetH: era >= 3 ? 34 : 30, isLead: true },
+            { ax: 432, ay: 342, bx: 534, by: 254, speed: 0.08, phase: 3.1, scale: 1.02, targetH: 25, isLead: false }
           ]
         : [
-            { ax: 416, ay: 324, bx: 592, by: 204, speed: 0.11, phase: 0.15, scale: 1.24, isLead: true },
-            { ax: 492, ay: 334, bx: 616, by: 254, speed: 0.085, phase: 3.1, scale: 1.04, isLead: false }
+            { ax: 416, ay: 324, bx: 592, by: 204, speed: 0.11, phase: 0.15, scale: 1.24, targetH: era >= 3 ? 34 : 30, isLead: true },
+            { ax: 492, ay: 334, bx: 616, by: 254, speed: 0.085, phase: 3.1, scale: 1.04, targetH: 25, isLead: false }
           ];
       for (let i = 0; i < riverShips.length; i++) {
         const rs = riverShips[i];
         const sp = new PIXI.Sprite(PIXI.Texture.EMPTY);
         sp.anchor.set(0.5, 0.72);
-        sp.roundPixels = true;
+        sp.roundPixels = false;
         sp.visible = false;
         m.worldObjects.addChild(sp);
         m.ships.push(Object.assign({}, rs, {
@@ -1740,15 +2710,15 @@
       }
     } else if (subId === 'ocean') {
       const fleetDefs = [
-        { id: 'flagship', isLead: true, cx: 418, cy: 202, ampX: 108, ampY: 22, freq: 0.25, phase: 0.18, scale: 1.58 },
-        { id: 'escort_1', isLead: false, cx: 342, cy: 266, ampX: 74, ampY: 16, freq: 0.21, phase: 2.35, scale: 1.28 },
-        { id: 'escort_2', isLead: false, cx: 492, cy: 136, ampX: 82, ampY: 14, freq: 0.19, phase: 4.10, scale: 1.06 }
+        { id: 'flagship', isLead: true, cx: 418, cy: 202, ampX: 108, ampY: 22, freq: 0.25, phase: 0.18, scale: 1.58, targetH: era >= 3 ? 44 : 38 },
+        { id: 'escort_1', isLead: false, cx: 342, cy: 266, ampX: 74, ampY: 16, freq: 0.21, phase: 2.35, scale: 1.28, targetH: 30 },
+        { id: 'escort_2', isLead: false, cx: 492, cy: 136, ampX: 82, ampY: 14, freq: 0.19, phase: 4.10, scale: 1.06, targetH: 25 }
       ];
       for (let i = 0; i < fleetDefs.length; i++) {
         const fd = fleetDefs[i];
         const sp = new PIXI.Sprite(PIXI.Texture.EMPTY);
         sp.anchor.set(0.5, 0.72);
-        sp.roundPixels = true;
+        sp.roundPixels = false;
         sp.visible = false;
         m.worldObjects.addChild(sp);
         m.ships.push(Object.assign({}, fd, {
@@ -1764,15 +2734,15 @@
     }
 
     if (subId === 'farm') {
-      // Calm livestock (Land sheep) or warm-current reef fish (Ocean)
+      // Calm livestock (Land sheep in open SW meadow) or warm-current reef fish (Ocean canal)
       const critterCoords = isOcean
-        ? [{ x: 408, y: 66 }, { x: 526, y: 144 }, { x: 576, y: 170 }]
-        : [{ x: 78, y: 206 }, { x: 102, y: 228 }, { x: 74, y: 244 }];
+        ? [{ x: 422, y: 66 }, { x: 534, y: 144 }, { x: 578, y: 170 }]
+        : [{ x: 46, y: 256 }, { x: 62, y: 274 }, { x: 42, y: 286 }];
       for (let i = 0; i < critterCoords.length; i++) {
         const cc = critterCoords[i];
         const sp = new PIXI.Sprite(PIXI.Texture.EMPTY);
         sp.anchor.set(0.5, 0.8);
-        sp.roundPixels = true;
+        sp.roundPixels = false;
         sp.visible = false;
         m.worldObjects.addChild(sp);
         m.wildlife.push({
@@ -1789,29 +2759,31 @@
       }
 
       // Interactive Farm Pest (locust Land / sea-urchin Ocean)
+      const pestX = isOcean ? 456 : 476;
+      const pestY = isOcean ? 240 : 238;
       const pestSp = new PIXI.Sprite(PIXI.Texture.EMPTY);
       pestSp.anchor.set(0.5, 0.78);
-      pestSp.roundPixels = true;
+      pestSp.roundPixels = false;
       pestSp.visible = false;
       m.worldObjects.addChild(pestSp);
       m.pest = {
         id: 'farm_pest',
         sprite: pestSp,
         boundKey: '',
-        baseX: 454,
-        baseY: 224,
-        x: 454,
-        y: 224,
+        baseX: pestX,
+        baseY: pestY,
+        x: pestX,
+        y: pestY,
         respawnTimer: 0,
         alive: true
       };
     } else if (subId === 'ocean') {
-      // Pure wildlife: 3 seabird flocks (Land) OR 3 jellyfish + 4 reef fish (Ocean)
+      // Pure wildlife: 3 seabird flocks (Land) OR 3 jellyfish + 3 reef fish + 1 sea ray (Ocean)
       const count = isOcean ? 7 : 3;
       for (let i = 0; i < count; i++) {
         const sp = new PIXI.Sprite(PIXI.Texture.EMPTY);
         sp.anchor.set(0.5, 0.5);
-        sp.roundPixels = true;
+        sp.roundPixels = false;
         sp.visible = false;
         m.worldObjects.addChild(sp);
         m.wildlife.push({
@@ -1819,6 +2791,7 @@
           sprite: sp,
           boundKey: '',
           isJelly: isOcean && i < 3,
+          isSeaRay: isOcean && i === 6,
           x: 240 + (i * 63) % 360,
           y: 52 + (i * 47) % 250,
           vx: (i % 2 === 0 ? 1 : -1) * (14 + (i % 3) * 6),
@@ -1841,7 +2814,7 @@
         const ra = rAnchors[i];
         const sp = new PIXI.Sprite(PIXI.Texture.EMPTY);
         sp.anchor.set(0.5, 0.85);
-        sp.roundPixels = true;
+        sp.roundPixels = false;
         sp.visible = false;
         m.worldObjects.addChild(sp);
         m.raiders.push({
@@ -1859,6 +2832,24 @@
     }
   }
 
+  function fitBackgroundSprite(m, core, tex) {
+    if (!m || !m.bgSprite || !tex || !tex.baseTexture || !tex.baseTexture.valid) return;
+    const PIXI = (core && core.PIXI) || window.PIXI;
+    if (PIXI && PIXI.SCALE_MODES && tex.baseTexture.scaleMode !== PIXI.SCALE_MODES.LINEAR) {
+      tex.baseTexture.scaleMode = PIXI.SCALE_MODES.LINEAR;
+    }
+    const tw = (tex.orig && tex.orig.width) || tex.width || VIEW_W;
+    const th = (tex.orig && tex.orig.height) || tex.height || VIEW_H;
+    m.bgSprite.texture = tex;
+    m.bgSprite.scale.set(VIEW_W / Math.max(1, tw), VIEW_H / Math.max(1, th));
+    m.bgSprite.width = VIEW_W;
+    m.bgSprite.height = VIEW_H;
+    m.bgSprite.position.set(0, 0);
+    m.bgSprite.visible = true;
+    m.fallbackGfx.visible = false;
+    m.bgLoaded = true;
+  }
+
   function ensureBackgroundTexture(m, core) {
     const targetKey = getBgKey(m.subId, m.isOcean);
     if (m.bgKey !== targetKey) {
@@ -1868,16 +2859,16 @@
       m.fallbackGfx.visible = true;
       drawDistrictFallback(m.fallbackGfx, m.subId, m.isOcean);
     }
-    if (m.bgLoaded) return;
+    if (m.bgLoaded) {
+      if (Math.abs(m.bgSprite.width - VIEW_W) > 0.5 || Math.abs(m.bgSprite.height - VIEW_H) > 0.5) {
+        fitBackgroundSprite(m, core, m.bgSprite.texture);
+      }
+      return;
+    }
 
     const cached = getSafeTexture(core, targetKey, m.isOcean);
     if (cached) {
-      m.bgSprite.texture = cached;
-      m.bgSprite.width = VIEW_W;
-      m.bgSprite.height = VIEW_H;
-      m.bgSprite.visible = true;
-      m.fallbackGfx.visible = false;
-      m.bgLoaded = true;
+      fitBackgroundSprite(m, core, cached);
       return;
     }
 
@@ -1888,12 +2879,7 @@
         if (!mounted || mounted.serial !== serial) return;
         if (mounted.bgKey !== targetKey) return;
         if (tex && tex.baseTexture && tex.baseTexture.valid) {
-          mounted.bgSprite.texture = tex;
-          mounted.bgSprite.width = VIEW_W;
-          mounted.bgSprite.height = VIEW_H;
-          mounted.bgSprite.visible = true;
-          mounted.fallbackGfx.visible = false;
-          mounted.bgLoaded = true;
+          fitBackgroundSprite(mounted, core, tex);
         }
       });
     }
@@ -1903,8 +2889,9 @@
   // 6. Per-Frame Animation, Shaders, Particles & HiDPI DOM Overlay Sync
   // =========================================================================
   function drawLighthouseBeam(gfx, isOcean, t) {
-    const cx = OCEAN_LIGHTHOUSE_CROWN.x;
-    const cy = OCEAN_LIGHTHOUSE_CROWN.y;
+    const crown = isOcean ? OCEAN_SEA_LIGHTHOUSE_CROWN : OCEAN_LAND_LIGHTHOUSE_CROWN;
+    const cx = crown.x;
+    const cy = crown.y;
     const pulse = 0.5 + 0.5 * Math.sin(t * 3.4);
 
     if (!isOcean) {
@@ -1971,7 +2958,8 @@
     const isOcean = m.isOcean;
     const era = m.era;
     const subId = m.subId;
-    const renderedKeys = new Set();
+    const renderedKeys = m._renderedKeySet;
+    renderedKeys.clear();
 
     ensureBackgroundTexture(m, core);
     if (m.bgLoaded) renderedKeys.add(m.bgKey);
@@ -1984,35 +2972,47 @@
     if (m.seasonFilter) {
       m.seasonFilter.setTime(t);
       m.seasonFilter.setOcean(isOcean);
-      m.seasonFilter.setSeason(getSeasonProgress(meta));
+      m.seasonFilter.setSeason(getSeasonProgress(meta, state));
     }
 
-    const shadowGfx = m.shadowGfx;
     const fxGfx = m.ambientFxGfx;
     const floorGfx = m.portalFloorGfx;
     const hoverGfx = m.hoverGfx;
-    shadowGfx.clear();
     fxGfx.clear();
     floorGfx.clear();
     hoverGfx.clear();
 
-    // 1. Bind & Ground-Shadow all Structures
+    const aoTint = isOcean ? 0x031624 : 0x1a140c;
+    let dynAoIdx = 0;
+
+    // 1. Bind Structures & Sync Natural-Ground Stains, Tight Contact AO & Base Micro-Tufts
     for (let i = 0; i < m.structures.length; i++) {
       const st = m.structures[i];
-      const tex = getSafeTexture(core, st.spriteKey, isOcean);
+      const activeKey = st.rawActorKey ? resolveActorKey(core, st.rawActorKey, isOcean) : st.spriteKey;
+      const tex = getSafeTexture(core, activeKey, isOcean);
       if (tex) {
-        if (st.boundKey !== st.spriteKey || !st.sprite.visible) {
+        if (st.boundKey !== activeKey || !st.sprite.visible) {
           st.sprite.texture = tex;
-          applySpriteAnchor(core, st.sprite, st.spriteKey, 0.5, 0.84);
+          applySpriteAnchor(core, st.sprite, activeKey, 0.5, 0.84);
+          if (typeof st.targetH === 'number' && st.targetH > 0) {
+            const effScale = computeTargetScale(core, activeKey, tex, st.targetH, 24);
+            st.sprite.scale.set(effScale, effScale);
+          } else {
+            st.sprite.scale.set(st.scale, st.scale);
+          }
           st.sprite.visible = true;
-          st.boundKey = st.spriteKey;
-        }
-        renderedKeys.add(st.spriteKey);
+          st.boundKey = activeKey;
 
-        // Ground contact shadow
-        shadowGfx.beginFill(0x0c141d, 0.28);
-        shadowGfx.drawEllipse(Math.round(st.x), Math.round(st.y + 1), st.shadowRx, st.shadowRy);
-        shadowGfx.endFill();
+          // Reveal ground-integration helpers seamlessly as soon as atlas/async texture resolves
+          if (st.decalSprite) st.decalSprite.visible = true;
+          if (st.contactAoSprite) st.contactAoSprite.visible = true;
+          if (st.tuftSprites) {
+            for (let k = 0; k < st.tuftSprites.length; k++) {
+              st.tuftSprites[k].visible = true;
+            }
+          }
+        }
+        renderedKeys.add(activeKey);
 
         // Completed Wonder aura & motes
         if (st.isWonder) {
@@ -2140,11 +3140,13 @@
         fxGfx.drawRect(Math.round(cx), Math.round(cy), 5, 1.5);
         fxGfx.endFill();
       }
-      // Ripe crop golden / emerald shimmer motes at (504, 266)
+      // Ripe crop golden / emerald shimmer motes (Land: 500,250; Ocean: 456,254)
+      const moteBaseX = isOcean ? 432 : 476;
+      const moteBaseY = isOcean ? 264 : 262;
       for (let g = 0; g < 6; g++) {
         const life = (t * 0.65 + g * 0.166) % 1.0;
-        const gx = 480 + (g * 17) % 52;
-        const gy = 278 - life * 18 + Math.sin(g * 2.1) * 7;
+        const gx = moteBaseX + (g * 17) % 52;
+        const gy = moteBaseY - life * 18 + Math.sin(g * 2.1) * 7;
         fxGfx.beginFill(isOcean ? 0x5eead4 : 0xfef08a, Math.sin(life * Math.PI) * 0.78);
         fxGfx.drawRect(Math.round(gx), Math.round(gy), 2, 2);
         fxGfx.endFill();
@@ -2247,34 +3249,42 @@
       }
       if (Math.abs(sh.x - prevX) > 0.002) sh.dirX = (sh.x - prevX) >= 0 ? 1 : -1;
 
-      let vesselKey;
+      let rawVesselKey;
       if (isOcean) {
-        vesselKey = sh.isLead
+        rawVesselKey = sh.isLead
           ? (era >= 3 ? 'spr_iron_sub_freighter' : 'spr_bronze_sub_pod')
           : 'spr_ocean_convoy';
       } else {
-        vesselKey = sh.isLead
+        rawVesselKey = sh.isLead
           ? (era >= 3 ? 'spr_iron_carrack' : 'spr_bronze_galley')
           : 'spr_bronze_galley';
       }
+      const vesselKey = resolveActorKey(core, rawVesselKey, isOcean);
       const vTex = getSafeTexture(core, vesselKey, isOcean);
       if (vTex) {
         if (sh.boundKey !== vesselKey || !sh.sprite.visible) {
           sh.sprite.texture = vTex;
+          applySpriteAnchor(core, sh.sprite, vesselKey, 0.5, 0.72);
           sh.sprite.visible = true;
           sh.boundKey = vesselKey;
+          sh.effScale = computeTargetScale(core, vesselKey, vTex, sh.targetH || Math.round(sh.scale * 24), 24);
         }
         renderedKeys.add(vesselKey);
+        const effScale = sh.effScale || sh.scale;
         const bob = Math.sin(t * 2.6 + i * 1.7) * 1.8;
-        sh.sprite.position.set(Math.round(sh.x), Math.round(sh.y + bob));
-        sh.sprite.scale.set(sh.dirX * sh.scale, sh.scale);
+        sh.sprite.position.set(sh.x, sh.y + bob);
+        sh.sprite.scale.set(sh.dirX * effScale, effScale);
         sh.sprite.rotation = Math.cos(t * 2.2 + i) * 0.03;
         sh.sprite.zIndex = Math.round(sh.y);
 
-        // Water shadow & V-wake trail
-        shadowGfx.beginFill(isOcean ? 0x03111f : 0x0a2e4d, 0.34);
-        shadowGfx.drawEllipse(Math.round(sh.x), Math.round(sh.y + 7 * sh.scale), 16 * sh.scale, 5 * sh.scale);
-        shadowGfx.endFill();
+        // Soft radial water shadow & V-wake trail
+        dynAoIdx = placeDynamicAo(
+          m, dynAoIdx,
+          sh.x, sh.y + 7 * sh.scale,
+          18 * sh.scale, 6.2 * sh.scale,
+          0.34,
+          isOcean ? 0x03111f : 0x0a2e4d
+        );
 
         const wakeDir = -sh.dirX;
         const wx0 = sh.x + wakeDir * 12 * sh.scale;
@@ -2295,13 +3305,22 @@
     }
 
     // 5. Update 4-Phase Articulated Living Species Workers!
-    const spKey = resolveSpeciesKey(state, profile, isOcean);
+    const rawSpKey = resolveSpeciesKey(state, profile, isOcean);
+    const spKey = resolveActorKey(core, rawSpKey, isOcean);
     const spTex = getSafeTexture(core, spKey, isOcean);
     const wps = m.waypoints;
 
     for (let i = 0; i < m.workers.length; i++) {
       const wk = m.workers[i];
       if (wk.hopTimer > 0) wk.hopTimer = Math.max(0, wk.hopTimer - dt);
+
+      if (spTex && (wk.boundKey !== spKey || !wk.sprite.visible)) {
+        wk.sprite.texture = spTex;
+        applySpriteAnchor(core, wk.sprite, spKey, 0.5, 0.88);
+        wk.baseScale = computeTargetScale(core, spKey, spTex, wk.targetH || (subId === 'ocean' ? 20 : 22), 48);
+        wk.sprite.visible = true;
+        wk.boundKey = spKey;
+      }
 
       let drawX = wk.x;
       let drawY = wk.y;
@@ -2393,19 +3412,12 @@
         drawY -= Math.abs(Math.sin(wk.hopTimer * Math.PI * 3.2)) * 6.5;
       }
 
-      // Ground contact shadow
-      shadowGfx.beginFill(0x0c141d, 0.28);
-      shadowGfx.drawEllipse(Math.round(wk.x), Math.round(wk.y + 1), 6.5, 2.6);
-      shadowGfx.endFill();
+      // Soft radial ground Contact AO
+      dynAoIdx = placeDynamicAo(m, dynAoIdx, wk.x, wk.y + 1, 7.6, 3.2, isOcean ? 0.30 : 0.28, aoTint);
 
       if (spTex) {
-        if (wk.boundKey !== spKey || !wk.sprite.visible) {
-          wk.sprite.texture = spTex;
-          wk.sprite.visible = true;
-          wk.boundKey = spKey;
-        }
         renderedKeys.add(spKey);
-        wk.sprite.position.set(Math.round(drawX), Math.round(drawY));
+        wk.sprite.position.set(drawX, drawY);
         wk.sprite.scale.set(scaleX, scaleY);
         wk.sprite.rotation = rot;
         wk.sprite.zIndex = Math.round(wk.y);
@@ -2433,11 +3445,14 @@
     for (let i = 0; i < m.wildlife.length; i++) {
       const a = m.wildlife[i];
       if (a.mode === 'farm_critter') {
-        const key = isOcean ? 'spr_reef_fish' : 'spr_livestock_sheep';
+        const rawKey = isOcean ? 'spr_reef_fish' : 'spr_livestock_sheep';
+        const key = resolveActorKey(core, rawKey, isOcean);
         const wTex = getSafeTexture(core, key, isOcean);
         if (wTex) {
           if (a.boundKey !== key || !a.sprite.visible) {
             a.sprite.texture = wTex;
+            applySpriteAnchor(core, a.sprite, key, 0.5, 0.80);
+            a.effScale = computeTargetScale(core, key, wTex, isOcean ? 15 : 16, 16);
             a.sprite.visible = true;
             a.boundKey = key;
           }
@@ -2448,13 +3463,12 @@
           a.x = a.baseX + ox;
           a.y = a.baseY + oy;
           const dir = (a.x - prevX) >= 0 ? 1 : -1;
-          a.sprite.position.set(Math.round(a.x), Math.round(a.y));
-          a.sprite.scale.set(dir * 0.95, 0.95);
+          const sc = a.effScale || 0.95;
+          a.sprite.position.set(a.x, a.y);
+          a.sprite.scale.set(dir * sc, sc);
           a.sprite.zIndex = Math.round(a.y);
           if (!isOcean) {
-            shadowGfx.beginFill(0x0c141d, 0.26);
-            shadowGfx.drawEllipse(Math.round(a.x), Math.round(a.y + 1), 6, 2.5);
-            shadowGfx.endFill();
+            dynAoIdx = placeDynamicAo(m, dynAoIdx, a.x, a.y + 1, 7.0, 3.0, 0.27, aoTint);
           }
         }
       } else if (a.mode === 'ocean_wildlife') {
@@ -2463,47 +3477,57 @@
           if (a.x > VIEW_W + 24) a.x = -24;
           if (a.x < -24) a.x = VIEW_W + 24;
           const wy = 34 + a.idx * 28 + Math.sin(t * a.freq + a.phase) * a.amp;
-          const bTex = getSafeTexture(core, 'spr_bird_flock', false);
+          const bKey = resolveActorKey(core, 'spr_bird_flock', false);
+          const bTex = getSafeTexture(core, bKey, false);
           if (bTex) {
-            if (a.boundKey !== 'spr_bird_flock' || !a.sprite.visible) {
+            if (a.boundKey !== bKey || !a.sprite.visible) {
               a.sprite.texture = bTex;
+              applySpriteAnchor(core, a.sprite, bKey, 0.5, 0.5);
+              a.effScale = computeTargetScale(core, bKey, bTex, 16 * (0.95 + (a.idx % 2) * 0.22), 16);
               a.sprite.visible = true;
-              a.boundKey = 'spr_bird_flock';
+              a.boundKey = bKey;
             }
-            renderedKeys.add('spr_bird_flock');
-            a.sprite.position.set(Math.round(a.x), Math.round(wy));
-            const sc = 0.95 + (a.idx % 2) * 0.22;
+            renderedKeys.add(bKey);
+            a.sprite.position.set(a.x, wy);
+            const sc = a.effScale || (0.95 + (a.idx % 2) * 0.22);
             a.sprite.scale.set((a.vx >= 0 ? 1 : -1) * sc, sc * (0.9 + 0.14 * Math.sin(t * 7.5 + a.idx)));
             a.sprite.alpha = 0.92;
             a.sprite.zIndex = 900;
           }
         } else {
-          a.x += (a.isJelly ? a.vx * 0.42 : a.vx * 1.15) * dt;
+          a.x += (a.isJelly ? a.vx * 0.42 : (a.isSeaRay ? a.vx * 0.78 : a.vx * 1.15)) * dt;
           if (a.x > VIEW_W + 24) a.x = 180;
           if (a.x < 170) a.x = VIEW_W + 18;
-          const key = a.isJelly ? 'spr_jelly_glow' : 'spr_reef_fish';
+          const rawKey = a.isJelly ? 'spr_jelly_glow' : (a.isSeaRay ? 'spr_sea_prey' : 'spr_reef_fish');
+          const key = resolveActorKey(core, rawKey, true);
           const wy = a.isJelly
             ? (78 + a.idx * 74 + Math.sin(t * 1.2 + a.phase) * 11)
-            : (118 + (a.idx - 3) * 52 + Math.sin(t * 2.1 + a.phase) * 9);
+            : (a.isSeaRay
+              ? (246 + Math.sin(t * 1.15 + a.phase) * 14)
+              : (118 + (a.idx - 3) * 52 + Math.sin(t * 2.1 + a.phase) * 9));
           const wTex = getSafeTexture(core, key, true);
           if (wTex) {
             if (a.boundKey !== key || !a.sprite.visible) {
               a.sprite.texture = wTex;
+              a.sprite.anchor.set(0.5, 0.5);
+              const tH = a.isJelly ? 22 : (a.isSeaRay ? 22 : 16);
+              a.effScale = computeTargetScale(core, key, wTex, tH, a.isJelly ? 20 : 16);
               a.sprite.visible = true;
               a.boundKey = key;
             }
             renderedKeys.add(key);
-            a.sprite.position.set(Math.round(a.x), Math.round(wy));
+            a.sprite.position.set(a.x, wy);
             a.sprite.zIndex = Math.round(wy);
+            const sc = a.effScale || 1.05;
             if (a.isJelly) {
               const pS = 1.0 + 0.12 * Math.sin(t * 3.0 + a.phase);
-              a.sprite.scale.set(1.05 * pS, 1.05 / Math.sqrt(pS));
+              a.sprite.scale.set(sc * pS, sc / Math.sqrt(pS));
               a.sprite.alpha = 0.88;
               fxGfx.beginFill(0x38bdf8, 0.14 + 0.08 * Math.sin(t * 3.0 + a.phase));
               fxGfx.drawCircle(Math.round(a.x), Math.round(wy), 11);
               fxGfx.endFill();
             } else {
-              a.sprite.scale.set((a.vx >= 0 ? 1 : -1) * 1.05, 1.05);
+              a.sprite.scale.set((a.vx >= 0 ? 1 : -1) * sc, sc);
               a.sprite.alpha = 0.92;
             }
           }
@@ -2518,11 +3542,13 @@
         if (m.pest.respawnTimer <= 0) m.pest.alive = true;
       }
       if (m.pest.alive) {
-        const pKey = isOcean ? 'spr_pest_urchin' : 'spr_pest_locust';
+        const rawPestKey = isOcean ? 'spr_pest_urchin' : 'spr_pest_locust';
+        const pKey = resolveActorKey(core, rawPestKey, isOcean);
         const pTex = getSafeTexture(core, pKey, isOcean);
         if (pTex) {
           if (m.pest.boundKey !== pKey || !m.pest.sprite.visible) {
             m.pest.sprite.texture = pTex;
+            applySpriteAnchor(core, m.pest.sprite, pKey, 0.5, 0.78);
             m.pest.sprite.visible = true;
             m.pest.boundKey = pKey;
           }
@@ -2531,16 +3557,14 @@
           m.pest.x = m.pest.baseX + Math.sin(t * 1.65) * 20;
           m.pest.y = m.pest.baseY + Math.cos(t * 2.1) * 8;
           const hop = Math.abs(Math.sin(t * 6.2)) * (isOcean ? 1.5 : 4.2);
-          m.pest.sprite.position.set(Math.round(m.pest.x), Math.round(m.pest.y - hop));
+          m.pest.sprite.position.set(m.pest.x, m.pest.y - hop);
           m.pest.sprite.scale.set(((m.pest.x - prevX) >= 0 ? 1 : -1) * 1.08, 1.08);
           m.pest.sprite.zIndex = Math.round(m.pest.y);
 
-          shadowGfx.beginFill(0x0c141d, 0.28);
-          shadowGfx.drawEllipse(Math.round(m.pest.x), Math.round(m.pest.y + 1), 7, 3);
-          shadowGfx.endFill();
+          dynAoIdx = placeDynamicAo(m, dynAoIdx, m.pest.x, m.pest.y + 1, 8.2, 3.5, isOcean ? 0.30 : 0.28, aoTint);
 
           const pulse = 0.5 + 0.5 * Math.sin(t * 5.0);
-          fxGfx.lineStyle(1.2, 0xf43f5e, 0.42 + pulse * 0.35);
+          fxGfx.lineStyle(1.2, isOcean ? 0x38bdf8 : 0xf43f5e, 0.42 + pulse * 0.35);
           fxGfx.drawEllipse(Math.round(m.pest.x), Math.round(m.pest.y + 1), 13 + pulse * 3, 6 + pulse * 1.5);
           fxGfx.lineStyle(0);
         }
@@ -2548,7 +3572,8 @@
     }
 
     // 8. Update Active Raiders (with pulsing warning aura)
-    const rKey = isOcean ? 'spr_raider_ocean' : 'spr_raider_land';
+    const rawRaiderKey = isOcean ? 'spr_raider_ocean' : 'spr_raider_land';
+    const rKey = resolveActorKey(core, rawRaiderKey, isOcean);
     const rTex = m.raiders.length > 0 ? getSafeTexture(core, rKey, isOcean) : null;
     for (let i = 0; i < m.raiders.length; i++) {
       const rd = m.raiders[i];
@@ -2559,22 +3584,30 @@
       if (rTex) {
         if (rd.boundKey !== rKey || !rd.sprite.visible) {
           rd.sprite.texture = rTex;
+          applySpriteAnchor(core, rd.sprite, rKey, 0.5, 0.85);
+          rd.effScale = computeTargetScale(core, rKey, rTex, 26, 24);
           rd.sprite.visible = true;
           rd.boundKey = rKey;
         }
         renderedKeys.add(rKey);
-        rd.sprite.position.set(Math.round(rd.x), Math.round(rd.y - bounce));
-        rd.sprite.scale.set(((rd.x - prevX) >= 0 ? 1 : -1) * 1.08, 1.08);
+        const rScale = rd.effScale || 1.08;
+        rd.sprite.position.set(rd.x, rd.y - bounce);
+        rd.sprite.scale.set(((rd.x - prevX) >= 0 ? 1 : -1) * rScale, rScale);
         rd.sprite.zIndex = Math.round(rd.y);
       }
-      shadowGfx.beginFill(0x0c141d, 0.34);
-      shadowGfx.drawEllipse(Math.round(rd.x), Math.round(rd.y + 1), 8, 3.2);
-      shadowGfx.endFill();
+      dynAoIdx = placeDynamicAo(m, dynAoIdx, rd.x, rd.y + 1, 9.2, 3.8, 0.33, aoTint);
 
       const rp = 0.5 + 0.5 * Math.sin(t * 6.0 + i);
-      fxGfx.lineStyle(1.6, 0xf43f5e, 0.55 + rp * 0.4);
+      fxGfx.lineStyle(1.6, isOcean ? 0x38bdf8 : 0xf43f5e, 0.55 + rp * 0.4);
       fxGfx.drawEllipse(Math.round(rd.x), Math.round(rd.y + 1), 15 + rp * 4, 7 + rp * 2);
       fxGfx.lineStyle(0);
+    }
+
+    // Hide any unused pooled dynamic Contact AO sprites (zero per-frame allocations)
+    if (m.dynamicAoPool) {
+      for (let k = dynAoIdx; k < m.dynamicAoPool.length; k++) {
+        m.dynamicAoPool[k].visible = false;
+      }
     }
 
     // 9. Atmospheric Pollen/Dust Motes (Land) OR Bioluminescent Plankton/Bubbles (Ocean)
@@ -2598,6 +3631,9 @@
         fxGfx.endFill();
       }
     }
+
+    // 9b. Layer 4: Ocean Live Underwater Caustic Veil / Land Golden Sunlit Atmospheric Shafts
+    updateAtmosphereOverlays(m, t, isOcean);
 
     // 10. Diegetic Glowing Threshold Archway Marks at Every Doorway Anchor
     for (let i = 0; i < m.doorways.length; i++) {
@@ -2634,7 +3670,7 @@
       const ht = m.hoveredTarget;
       const hp = 0.5 + 0.5 * Math.sin(t * 5.2);
       const hCol = ht.kind === 'raider' || ht.kind === 'pest'
-        ? 0xf43f5e
+        ? (isOcean ? 0x38bdf8 : 0xf43f5e)
         : (isOcean ? 0x67e8f9 : 0xfef08a);
       const rx = Math.min(38, Math.max(14, (ht.hitR || 26) * 0.88));
       const ry = rx * 0.46;
@@ -2645,8 +3681,6 @@
 
     // 12. Sync Crisp HiDPI DOM Overlay Labels (ZERO PIXI.Text!)
     syncDomOverlayLabels(m, core);
-
-    m.renderedSpriteKeys = Array.from(renderedKeys).sort();
   }
 
   function syncDomOverlayLabels(m, core) {
@@ -2812,7 +3846,7 @@
           variant: 'hotspot',
           text: isOcean ? '清除海胆' : '除虫护田',
           badge: '!',
-          badgeTone: 'rose',
+          badgeTone: isOcean ? 'sky' : 'rose',
           x: m.pest.x,
           y: m.pest.y - 18,
           space: 'world',
@@ -2853,7 +3887,7 @@
         variant: 'hotspot',
         text: isOcean ? '击退深海劫掠' : '击退掠夺者',
         badge: '警报',
-        badgeTone: 'rose',
+        badgeTone: isOcean ? 'sky' : 'rose',
         x: r0.x,
         y: r0.y - 24,
         space: 'world',
@@ -3188,14 +4222,49 @@
       bgSprite.width = VIEW_W;
       bgSprite.height = VIEW_H;
       bgSprite.visible = false;
-      bgSprite.roundPixels = true;
+      bgSprite.roundPixels = false;
       bgContainer.addChild(bgSprite);
 
-      // 2. Contact Shadows -> Y-Sorted World Objects -> Ambient FX -> Doorway Marks -> Hover Aura
-      const shadowGfx = new PIXI.Graphics();
-      shadowGfx.name = 'district_contact_shadows';
-      sceneLayer.addChild(shadowGfx);
+      // 2. Ground-Integration Layers (Pre-Baked Procedural Textures, Zero Per-Frame Allocations!)
+      const groundTex = createGroundIntegrationTextures(PIXI);
 
+      // Layer 1: Terrain-Stamped Courtyard Aprons & Connecting Footpaths (above bgSprite, below shadows & buildings!)
+      const groundDecalLayer = new PIXI.Container();
+      groundDecalLayer.name = 'district_ground_decal_layer';
+      sceneLayer.addChild(groundDecalLayer);
+
+      const groundPathGfx = new PIXI.Graphics();
+      groundPathGfx.name = 'district_ground_footpaths';
+      groundDecalLayer.addChild(groundPathGfx);
+
+      const groundApronLayer = new PIXI.Container();
+      groundApronLayer.name = 'district_ground_aprons';
+      groundDecalLayer.addChild(groundApronLayer);
+
+      // Layer 2: Smooth Radial Soft Contact AO Layer reinforcing zero-gap baked atlas shadows!
+      const contactAoLayer = new PIXI.Container();
+      contactAoLayer.name = 'district_contact_ao_layer';
+      sceneLayer.addChild(contactAoLayer);
+
+      const staticAoLayer = new PIXI.Container();
+      staticAoLayer.name = 'district_static_ao_layer';
+      contactAoLayer.addChild(staticAoLayer);
+
+      const dynamicAoLayer = new PIXI.Container();
+      dynamicAoLayer.name = 'district_dynamic_ao_layer';
+      contactAoLayer.addChild(dynamicAoLayer);
+
+      const dynamicAoPool = [];
+      for (let i = 0; i < 32; i++) {
+        const aoSp = new PIXI.Sprite(groundTex.softShadowTex);
+        aoSp.anchor.set(0.5, 0.5);
+        aoSp.roundPixels = false;
+        aoSp.visible = false;
+        dynamicAoLayer.addChild(aoSp);
+        dynamicAoPool.push(aoSp);
+      }
+
+      // Y-Sorted World Objects (Buildings, Wonders, Layer 3 Base-Overlap Micro-Tufts at st.y + 1.5, Workers, Ships)
       const worldObjects = new PIXI.Container();
       worldObjects.name = 'district_world_objects';
       worldObjects.sortableChildren = true;
@@ -3205,6 +4274,11 @@
       ambientFxGfx.name = 'district_ambient_fx';
       sceneLayer.addChild(ambientFxGfx);
 
+      // Layer 4: Ocean Live Underwater Caustic Veil / Land Golden Sunlit Atmospheric Shafts (above worldObjects, below labels/HUD!)
+      const atmoOverlays = createAtmosphereOverlays(PIXI, groundTex);
+      sceneLayer.addChild(atmoOverlays.oceanCausticOverlay);
+      sceneLayer.addChild(atmoOverlays.landSunbeamOverlay);
+
       const portalFloorGfx = new PIXI.Graphics();
       portalFloorGfx.name = 'district_doorway_marks';
       root.addChild(portalFloorGfx);
@@ -3213,18 +4287,18 @@
       hoverGfx.name = 'district_hover_aura';
       root.addChild(hoverGfx);
 
-      // GPU Shaders (matched 1:1 with Layer 2 Option-A sunlit look!)
+      // GPU Shaders (matched 1:1 with Layer 2 Option-A sunlit/aquatic color temperature!)
       let waterFilter = null;
       let seasonFilter = null;
-      const viewRect = new PIXI.Rectangle(0, 0, VIEW_W, VIEW_H);
+      const viewRect = new PIXI.Rectangle(0, 0, core.VIEW_W || VIEW_W, core.VIEW_H || VIEW_H);
 
       if (core.isWebGL && shaders) {
-        const useWaterFilter = districtId === 'ocean' || (!isOcean && (districtId === 'river' || districtId === 'farm'));
+        const useWaterFilter = districtId === 'ocean' || districtId === 'river' || districtId === 'farm';
         if (useWaterFilter && typeof shaders.createPixelWaterFilter === 'function') {
           waterFilter = shaders.createPixelWaterFilter({
             renderer: core.renderer,
             autoMask: true,
-            strength: districtId === 'ocean' ? 0.68 : 0.42,
+            strength: districtId === 'ocean' ? (isOcean ? 0.42 : 0.56) : (isOcean ? 0.34 : 0.46),
             pixelSize: 1.0,
             isOcean: isOcean,
             time: 0
@@ -3237,10 +4311,10 @@
         if (typeof shaders.createSeasonLightFilter === 'function') {
           seasonFilter = shaders.createSeasonLightFilter({
             renderer: core.renderer,
-            season: 1.3,
-            warmBoost: districtId === 'ocean' ? (isOcean ? 0.28 : 0.32) : 0.08,
+            season: getSeasonProgress(null, state),
+            warmBoost: districtId === 'ocean' ? (isOcean ? 0.14 : 0.12) : 0.08,
             isOcean: isOcean,
-            vignette: districtId === 'ocean' ? 0.13 : 0.07,
+            vignette: districtId === 'ocean' ? 0.10 : 0.07,
             time: 0
           });
           if (seasonFilter) {
@@ -3274,9 +4348,21 @@
         bgContainer: bgContainer,
         fallbackGfx: fallbackGfx,
         bgSprite: bgSprite,
-        shadowGfx: shadowGfx,
+        groundTex: groundTex,
+        groundDecalLayer: groundDecalLayer,
+        groundPathGfx: groundPathGfx,
+        groundApronLayer: groundApronLayer,
+        contactAoLayer: contactAoLayer,
+        staticAoLayer: staticAoLayer,
+        dynamicAoLayer: dynamicAoLayer,
+        dynamicAoPool: dynamicAoPool,
         worldObjects: worldObjects,
         ambientFxGfx: ambientFxGfx,
+        oceanCausticOverlay: atmoOverlays.oceanCausticOverlay,
+        causticSheetA: atmoOverlays.causticSheetA,
+        causticSheetB: atmoOverlays.causticSheetB,
+        landSunbeamOverlay: atmoOverlays.landSunbeamOverlay,
+        sunbeamSprites: atmoOverlays.sunbeamSprites,
         portalFloorGfx: portalFloorGfx,
         hoverGfx: hoverGfx,
         waterFilter: waterFilter,
@@ -3307,7 +4393,9 @@
         badgesVisible: true,
         bountyFlash: 0,
         transitioning: false,
-        renderedSpriteKeys: [],
+        _renderedKeySet: new Set(),
+        groundDecalCount: 0,
+        baseTuftCount: 0,
         domLabelCount: 0,
         time: 0
       };
@@ -3336,6 +4424,11 @@
       if (m.root) {
         if (m.root.parent) m.root.parent.removeChild(m.root);
         destroyNodeSafely(m.root);
+      }
+
+      if (m.groundTex) {
+        destroyGroundIntegrationTextures(m.groundTex);
+        m.groundTex = null;
       }
 
       if (c && typeof c.setCursor === 'function') {
@@ -3461,6 +4554,11 @@
         bgLoaded: m.bgLoaded,
         hasWaterFilter: !!m.waterFilter,
         hasSeasonFilter: !!m.seasonFilter,
+        groundIntegrationReady: !!m.groundTex,
+        groundDecalCount: m.groundDecalCount,
+        baseTuftCount: m.baseTuftCount,
+        causticOverlayActive: !!(m.oceanCausticOverlay && m.oceanCausticOverlay.visible),
+        sunbeamOverlayActive: !!(m.landSunbeamOverlay && m.landSunbeamOverlay.visible),
         structureCount: m.structures.length,
         hotspotCount: m.hotspots.length,
         workerCount: m.workers.length,
@@ -3483,7 +4581,7 @@
         hotspots: m.hotspots.map(function (h) {
           return { id: h.id, actionId: h.actionId, x: h.x, y: h.y, tagText: h.tagText };
         }),
-        renderedSpriteKeys: m.renderedSpriteKeys.slice()
+        renderedSpriteKeys: m._renderedKeySet ? Array.from(m._renderedKeySet).sort() : []
       };
     }
   };

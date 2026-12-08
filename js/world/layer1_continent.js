@@ -518,6 +518,13 @@
     return isOcean ? 'map_port_ocean' : 'map_port_land';
   }
 
+  function resolveActorKey(core, rawKey, isOcean) {
+    if (core && core.assets && typeof core.assets.resolveHdActorKey === 'function') {
+      return core.assets.resolveHdActorKey(rawKey, isOcean);
+    }
+    return rawKey;
+  }
+
   function getCaravanSpriteKey(isOcean) {
     return isOcean ? 'spr_ocean_convoy' : 'spr_caravan_cart';
   }
@@ -529,10 +536,14 @@
     return era >= 3 ? 'spr_iron_carrack' : 'spr_bronze_galley';
   }
 
-  function bindSpriteTexture(core, sprite, key, defaultAnchorX, defaultAnchorY) {
+  function bindSpriteTexture(core, sprite, key, defaultAnchorX, defaultAnchorY, targetH, holder) {
     if (!sprite || !key) return false;
     const tex = core.assets.getTexture(key);
     if (tex && tex.baseTexture && tex.baseTexture.valid) {
+      const PIXI = (core && core.PIXI) || window.PIXI;
+      if (PIXI && PIXI.SCALE_MODES) {
+        tex.baseTexture.scaleMode = PIXI.SCALE_MODES.LINEAR;
+      }
       sprite.texture = tex;
       const meta = core.assets.getFrameMeta(key);
       if (meta && typeof meta.anchorX === 'number' && typeof meta.anchorY === 'number') {
@@ -542,6 +553,13 @@
           defaultAnchorX !== undefined ? defaultAnchorX : 0.5,
           defaultAnchorY !== undefined ? defaultAnchorY : 0.85
         );
+      }
+      if (typeof targetH === 'number' && targetH > 0) {
+        const frameH = (meta && meta.origH) || (tex.orig && tex.orig.height) || tex.height || 24;
+        const sc = targetH / Math.max(1, frameH);
+        const signX = sprite.scale.x < 0 ? -1 : 1;
+        sprite.scale.set(signX * sc, sc);
+        if (holder) holder.baseScale = sc;
       }
       sprite.visible = true;
       return true;
@@ -1060,7 +1078,9 @@
     // 5. Animated Trade Caravans along revealed overland roads
     const roads = m.regions.roads || [];
     if (reveal.showCaravans) {
-      const caravanKey = getCaravanSpriteKey(isOcean);
+      const rawCaravanKey = getCaravanSpriteKey(isOcean);
+      const caravanKey = resolveActorKey(core, rawCaravanKey, isOcean);
+      const caravanTargetH = 16;
       for (let i = 0; i < roads.length; i++) {
         const r = roads[i];
         if (!isRegionRevealed(r.from, reveal) || !isRegionRevealed(r.to, reveal)) continue;
@@ -1070,12 +1090,7 @@
           const spr = new PIXI.Sprite(PIXI.Texture.EMPTY);
           const sc = 0.68;
           spr.scale.set(sc, sc);
-          if (!bindSpriteTexture(core, spr, caravanKey, 0.5, 0.78)) {
-            spr.visible = false;
-            m.pendingSprites.push({ sprite: spr, key: caravanKey, ax: 0.5, ay: 0.78 });
-          }
-          m.actorsLayer.addChild(spr);
-          m.caravans.push({
+          const holder = {
             sprite: spr,
             route: polyMeta,
             u: (i * 0.23 + k * 0.52 + 0.15) % 1.0,
@@ -1083,7 +1098,22 @@
             speed: (22 + (i % 3) * 4) / polyMeta.total,
             baseScale: sc,
             phase: i * 1.9 + k * 3.1
-          });
+          };
+          if (!bindSpriteTexture(core, spr, caravanKey, 0.5, 0.78, caravanTargetH, holder)) {
+            spr.visible = false;
+            m.pendingSprites.push({
+              sprite: spr,
+              key: caravanKey,
+              rawKey: rawCaravanKey,
+              isOcean: isOcean,
+              ax: 0.5,
+              ay: 0.78,
+              targetH: caravanTargetH,
+              holder: holder
+            });
+          }
+          m.actorsLayer.addChild(spr);
+          m.caravans.push(holder);
         }
       }
     }
@@ -1091,7 +1121,9 @@
     // 6. Animated Ships / Submersibles along revealed sea routes + Ocean patrol waypoints
     const seaRoutes = m.regions.seaRoutes || [];
     if (reveal.showShips) {
-      const shipKey = getShipSpriteKey(era, isOcean);
+      const rawShipKey = getShipSpriteKey(era, isOcean);
+      const shipKey = resolveActorKey(core, rawShipKey, isOcean);
+      const routeShipH = era >= 3 ? 21 : 18;
       for (let i = 0; i < seaRoutes.length; i++) {
         const sr = seaRoutes[i];
         if (!isRegionRevealed(sr.from, reveal) || !isRegionRevealed(sr.to, reveal)) continue;
@@ -1099,12 +1131,7 @@
         const spr = new PIXI.Sprite(PIXI.Texture.EMPTY);
         const sc = era >= 3 ? 0.72 : 0.68;
         spr.scale.set(sc, sc);
-        if (!bindSpriteTexture(core, spr, shipKey, 0.5, 0.72)) {
-          spr.visible = false;
-          m.pendingSprites.push({ sprite: spr, key: shipKey, ax: 0.5, ay: 0.72 });
-        }
-        m.actorsLayer.addChild(spr);
-        m.ships.push({
+        const holder = {
           sprite: spr,
           route: polyMeta,
           u: (i * 0.19 + 0.22) % 1.0,
@@ -1113,22 +1140,33 @@
           baseScale: sc,
           phase: i * 2.3,
           closed: false
-        });
+        };
+        if (!bindSpriteTexture(core, spr, shipKey, 0.5, 0.72, routeShipH, holder)) {
+          spr.visible = false;
+          m.pendingSprites.push({
+            sprite: spr,
+            key: shipKey,
+            rawKey: rawShipKey,
+            isOcean: isOcean,
+            ax: 0.5,
+            ay: 0.72,
+            targetH: routeShipH,
+            holder: holder
+          });
+        }
+        m.actorsLayer.addChild(spr);
+        m.ships.push(holder);
       }
 
       // Dedicated grand patrol vessels looping across the clickable Ocean region
       if (reveal.ocean && m.regions.ocean && Array.isArray(m.regions.ocean.waypoints) && m.regions.ocean.waypoints.length >= 3) {
         const loopMeta = buildPolylineMeta(m.regions.ocean.waypoints, true);
+        const patrolShipH = era >= 3 ? 24 : 20;
         for (let k = 0; k < 2; k++) {
           const spr = new PIXI.Sprite(PIXI.Texture.EMPTY);
           const sc = era >= 3 ? 0.78 : 0.74;
           spr.scale.set(sc, sc);
-          if (!bindSpriteTexture(core, spr, shipKey, 0.5, 0.72)) {
-            spr.visible = false;
-            m.pendingSprites.push({ sprite: spr, key: shipKey, ax: 0.5, ay: 0.72 });
-          }
-          m.actorsLayer.addChild(spr);
-          m.ships.push({
+          const holder = {
             sprite: spr,
             route: loopMeta,
             u: (0.18 + k * 0.5) % 1.0,
@@ -1137,13 +1175,30 @@
             baseScale: sc,
             phase: k * 3.4 + 1.0,
             closed: true
-          });
+          };
+          if (!bindSpriteTexture(core, spr, shipKey, 0.5, 0.72, patrolShipH, holder)) {
+            spr.visible = false;
+            m.pendingSprites.push({
+              sprite: spr,
+              key: shipKey,
+              rawKey: rawShipKey,
+              isOcean: isOcean,
+              ax: 0.5,
+              ay: 0.72,
+              targetH: patrolShipH,
+              holder: holder
+            });
+          }
+          m.actorsLayer.addChild(spr);
+          m.ships.push(holder);
         }
       }
     }
 
     // 7. Subtle Ambient Continent Wildlife (Birds over Land valleys / Glowing Jellies in Ocean basin)
-    const ambKey = isOcean ? 'spr_jelly_glow' : 'spr_bird_flock';
+    const rawAmbKey = isOcean ? 'spr_jelly_glow' : 'spr_bird_flock';
+    const ambKey = resolveActorKey(core, rawAmbKey, isOcean);
+    const ambTargetH = isOcean ? 15 : 14;
     const ambAnchors = [
       { cx: 340, cy: 430, rx: 90, ry: 55, req: 'player' },
       { cx: 740, cy: 460, rx: 95, ry: 60, req: 'neighbor_1' },
@@ -1157,12 +1212,7 @@
       const sc = isOcean ? 0.65 : 0.78;
       spr.scale.set(sc, sc);
       spr.alpha = isOcean ? 0.74 : 0.78;
-      if (!bindSpriteTexture(core, spr, ambKey, 0.5, 0.5)) {
-        spr.visible = false;
-        m.pendingSprites.push({ sprite: spr, key: ambKey, ax: 0.5, ay: 0.5 });
-      }
-      m.actorsLayer.addChild(spr);
-      m.ambientActors.push({
+      const holder = {
         sprite: spr,
         cx: a.cx,
         cy: a.cy,
@@ -1172,7 +1222,22 @@
         phase: i * 1.9,
         baseScale: sc,
         isOcean: isOcean
-      });
+      };
+      if (!bindSpriteTexture(core, spr, ambKey, 0.5, 0.5, ambTargetH, holder)) {
+        spr.visible = false;
+        m.pendingSprites.push({
+          sprite: spr,
+          key: ambKey,
+          rawKey: rawAmbKey,
+          isOcean: isOcean,
+          ax: 0.5,
+          ay: 0.5,
+          targetH: ambTargetH,
+          holder: holder
+        });
+      }
+      m.actorsLayer.addChild(spr);
+      m.ambientActors.push(holder);
     }
   }
 
@@ -1877,11 +1942,12 @@
   function updateLivingActors(core, m, dt, t, reveal) {
     const isOcean = reveal.isOcean;
 
-    // Bind any async sprites once atlases finish loading
+    // Bind any async sprites once atlases finish loading (re-resolving HD keys cleanly with fallback safety)
     if (m.pendingSprites && m.pendingSprites.length > 0) {
       for (let i = m.pendingSprites.length - 1; i >= 0; i--) {
         const item = m.pendingSprites[i];
-        if (bindSpriteTexture(core, item.sprite, item.key, item.ax, item.ay)) {
+        const resolvedKey = item.rawKey ? resolveActorKey(core, item.rawKey, item.isOcean) : item.key;
+        if (bindSpriteTexture(core, item.sprite, resolvedKey, item.ax, item.ay, item.targetH, item.holder)) {
           m.pendingSprites.splice(i, 1);
         }
       }
@@ -1891,13 +1957,13 @@
     for (let i = 0; i < m.bannerProps.length; i++) {
       const bp = m.bannerProps[i];
       bp.sprite.skew.x = Math.sin(t * 3.2 + bp.phase) * 0.085;
-      bp.sprite.y = Math.round(bp.y + Math.sin(t * 2.4 + bp.phase) * 0.7);
+      bp.sprite.y = bp.y + Math.sin(t * 2.4 + bp.phase) * 0.7;
     }
 
     // 2. Imperial Crown Crest gentle float
     if (m.imperialCrest) {
       const ic = m.imperialCrest;
-      ic.node.y = Math.round(ic.y + Math.sin(t * 2.8) * 2.2);
+      ic.node.y = ic.y + Math.sin(t * 2.8) * 2.2;
       const s = 1.0 + 0.05 * Math.sin(t * 3.6);
       ic.node.scale.set(s, s);
     }
@@ -1915,7 +1981,7 @@
         ? Math.sin(t * 3.8 + cv.phase) * 1.4
         : Math.abs(Math.sin(t * 7.5 + cv.phase)) * 1.2;
 
-      cv.sprite.position.set(Math.round(sample.x), Math.round(sample.y - bounce));
+      cv.sprite.position.set(sample.x, sample.y - bounce);
       cv.sprite.scale.set(moveDx < 0 ? -cv.baseScale : cv.baseScale, cv.baseScale);
       cv.sprite.zIndex = Math.round(sample.y);
 
@@ -1941,7 +2007,7 @@
       const heave = Math.sin(t * 3.1 + sh.phase) * 1.6;
       const rock = Math.sin(t * 2.4 + sh.phase) * 0.055;
 
-      sh.sprite.position.set(Math.round(sample.x), Math.round(sample.y + heave));
+      sh.sprite.position.set(sample.x, sample.y + heave);
       sh.sprite.scale.set(moveDx < 0 ? -sh.baseScale : sh.baseScale, sh.baseScale);
       sh.sprite.rotation = rock;
       sh.sprite.zIndex = Math.round(sample.y);
@@ -1967,7 +2033,7 @@
       const nx = amb.cx + Math.cos(ang) * amb.rx;
       const ny = amb.cy + Math.sin(ang * 1.3) * amb.ry;
       const vx = -Math.sin(ang) * amb.rx;
-      amb.sprite.position.set(Math.round(nx), Math.round(ny));
+      amb.sprite.position.set(nx, ny);
       amb.sprite.scale.set(vx < 0 ? -amb.baseScale : amb.baseScale, amb.baseScale);
       amb.sprite.zIndex = Math.round(ny + 100);
     }
@@ -2040,17 +2106,28 @@
   }
 
   function bindBaseMapTexture(core, m, isOcean) {
+    const PIXI = (core && core.PIXI) || window.PIXI;
     const key = isOcean ? 'world_continent_ocean' : 'world_continent_land';
     m.targetMapKey = key;
     if (m.boundMapKey === key) return;
 
-    const tex = core.assets.getTexture(key);
-    if (tex && tex.baseTexture && tex.baseTexture.valid) {
+    function fitMapTex(tex) {
+      if (PIXI && PIXI.SCALE_MODES && tex.baseTexture) {
+        tex.baseTexture.scaleMode = PIXI.SCALE_MODES.LINEAR;
+      }
+      const tw = (tex.orig && tex.orig.width) || tex.width || WORLD_W;
+      const th = (tex.orig && tex.orig.height) || tex.height || WORLD_H;
       m.mapSprite.texture = tex;
+      m.mapSprite.scale.set(WORLD_W / Math.max(1, tw), WORLD_H / Math.max(1, th));
       m.mapSprite.width = WORLD_W;
       m.mapSprite.height = WORLD_H;
       m.mapSprite.visible = true;
       m.boundMapKey = key;
+    }
+
+    const tex = core.assets.getTexture(key);
+    if (tex && tex.baseTexture && tex.baseTexture.valid) {
+      fitMapTex(tex);
       return;
     }
 
@@ -2058,11 +2135,7 @@
       if (!mounted || mounted !== m) return;
       if (m.targetMapKey !== key) return;
       if (loadedTex && loadedTex.baseTexture && loadedTex.baseTexture.valid) {
-        m.mapSprite.texture = loadedTex;
-        m.mapSprite.width = WORLD_W;
-        m.mapSprite.height = WORLD_H;
-        m.mapSprite.visible = true;
-        m.boundMapKey = key;
+        fitMapTex(loadedTex);
       }
     });
   }
@@ -2215,7 +2288,7 @@
         if (typeof shaders.createPixelWaterFilter === 'function') {
           waterFilter = shaders.createPixelWaterFilter({
             renderer: core.renderer,
-            pixelSize: 1.5,
+            pixelSize: 1.0,
             isOcean: isOcean,
             strength: isOcean ? 0.38 : 0.45,
             autoMask: true
@@ -2243,7 +2316,7 @@
             renderer: core.renderer,
             isOcean: isOcean,
             opacity: 1.0,
-            pixelSize: 1.5,
+            pixelSize: 1.0,
             wind: isOcean ? [0.014, 0.005] : [0.018, 0.006]
           });
           if (fogFilter) {

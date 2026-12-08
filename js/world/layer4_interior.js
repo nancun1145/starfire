@@ -1754,6 +1754,33 @@
     return g;
   }
 
+  function resolveWorkerTextureKey(core, speciesKey, isOcean) {
+    if (core && core.assets && typeof core.assets.resolveHdActorKey === 'function') {
+      return core.assets.resolveHdActorKey(speciesKey, isOcean);
+    }
+    return speciesKey;
+  }
+
+  function applyWorkerAnchor(core, sprite, texKey) {
+    const fm = core && core.assets && typeof core.assets.getFrameMeta === 'function'
+      ? core.assets.getFrameMeta(texKey)
+      : null;
+    if (fm && typeof fm.anchorX === 'number' && typeof fm.anchorY === 'number') {
+      sprite.anchor.set(fm.anchorX, fm.anchorY);
+    } else {
+      sprite.anchor.set(0.5, 0.92);
+    }
+  }
+
+  function computeWorkerScale(core, texKey, spTex, metaWorkerScale) {
+    const targetH = Math.max(18, (metaWorkerScale || 0.60) * 48);
+    const fm = core && core.assets && typeof core.assets.getFrameMeta === 'function'
+      ? core.assets.getFrameMeta(texKey)
+      : null;
+    const h = (fm && fm.origH) || (spTex && spTex.orig && spTex.orig.height) || (spTex && spTex.height) || 48;
+    return targetH / Math.max(1, h);
+  }
+
   function createWorkers(m, core) {
     const PIXI = core.PIXI || window.PIXI;
     if (m.workerContainer) {
@@ -1764,10 +1791,17 @@
     m.workers = [];
 
     const specs = m.meta.workers || [];
-    const spTex = core.assets.getTexture(m.speciesKey);
-    if (!spTex && typeof core.assets.loadTexture === 'function') {
-      core.assets.loadTexture(m.speciesKey);
+    const texKey = resolveWorkerTextureKey(core, m.speciesKey, m.isOcean);
+    m.workerSpriteKey = texKey;
+    const spTex = core.assets.getTexture(texKey);
+    if (!spTex && texKey && !texKey.startsWith('hd_') && typeof core.assets.loadTexture === 'function') {
+      core.assets.loadTexture(texKey);
     }
+    const texReady = !!(spTex && spTex.baseTexture && spTex.baseTexture.valid);
+    if (texReady && PIXI.SCALE_MODES && spTex.baseTexture.scaleMode !== PIXI.SCALE_MODES.LINEAR) {
+      spTex.baseTexture.scaleMode = PIXI.SCALE_MODES.LINEAR;
+    }
+    const initScale = texReady ? computeWorkerScale(core, texKey, spTex, m.meta.workerScale) : m.meta.workerScale;
 
     for (let i = 0; i < specs.length; i++) {
       const sp = specs[i];
@@ -1782,12 +1816,14 @@
 
       let sprite = null;
       let fallback = null;
-      if (spTex && spTex.baseTexture && spTex.baseTexture.valid) {
-        spTex.baseTexture.scaleMode = PIXI.SCALE_MODES.NEAREST;
+      let boundKey = '';
+      if (texReady) {
         sprite = new PIXI.Sprite(spTex);
-        sprite.anchor.set(0.5, 0.92);
-        sprite.scale.set(m.meta.workerScale, m.meta.workerScale);
+        applyWorkerAnchor(core, sprite, texKey);
+        sprite.scale.set(initScale, initScale);
+        sprite.roundPixels = false;
         node.addChild(sprite);
+        boundKey = texKey;
       } else {
         fallback = buildFallbackWorkerGfx(m.isOcean);
         node.addChild(fallback);
@@ -1797,7 +1833,7 @@
       const actionGfx = new PIXI.Graphics();
       node.addChild(actionGfx);
 
-      node.position.set(Math.round(sp.x0), Math.round(sp.y0));
+      node.position.set(sp.x0, sp.y0);
       node.zIndex = Math.round(sp.y0);
       m.workerContainer.addChild(node);
 
@@ -1808,6 +1844,8 @@
         sprite: sprite,
         fallback: fallback,
         actionGfx: actionGfx,
+        boundKey: boundKey,
+        baseScale: initScale,
         x: sp.x0,
         y: sp.y0,
         facing: sp.faceWork || 1,
@@ -1824,28 +1862,38 @@
     const boostMul = m.boostTimer > 0 ? 1.55 : 1.0;
     const loco = m.locomotion;
 
-    // Late-bind species sprite once atlas finishes loading
-    const spTex = core.assets.getTexture(m.speciesKey);
+    // Late-bind or upgrade to @2x HD miniature actor once hd_actors_atlas finishes loading
+    const texKey = resolveWorkerTextureKey(core, m.speciesKey, m.isOcean);
+    m.workerSpriteKey = texKey;
+    const spTex = core.assets.getTexture(texKey);
     const texReady = !!(spTex && spTex.baseTexture && spTex.baseTexture.valid);
-    if (texReady) {
-      spTex.baseTexture.scaleMode = PIXI.SCALE_MODES.NEAREST;
+    if (texReady && PIXI.SCALE_MODES && spTex.baseTexture.scaleMode !== PIXI.SCALE_MODES.LINEAR) {
+      spTex.baseTexture.scaleMode = PIXI.SCALE_MODES.LINEAR;
     }
+    const targetScale = texReady ? computeWorkerScale(core, texKey, spTex, m.meta.workerScale) : m.meta.workerScale;
 
     for (let i = 0; i < m.workers.length; i++) {
       const w = m.workers[i];
       const sp = w.spec;
 
-      if (!w.sprite && texReady) {
+      if (texReady && (!w.sprite || w.boundKey !== texKey)) {
         if (w.fallback && w.fallback.parent) {
           w.fallback.parent.removeChild(w.fallback);
           try { w.fallback.destroy(); } catch (_) { /* ignore */ }
           w.fallback = null;
         }
-        const spr = new PIXI.Sprite(spTex);
-        spr.anchor.set(0.5, 0.92);
-        spr.scale.set(m.meta.workerScale, m.meta.workerScale);
-        w.node.addChildAt(spr, 1);
-        w.sprite = spr;
+        if (!w.sprite) {
+          const spr = new PIXI.Sprite(spTex);
+          spr.roundPixels = false;
+          w.node.addChildAt(spr, 1);
+          w.sprite = spr;
+        } else {
+          w.sprite.texture = spTex;
+        }
+        applyWorkerAnchor(core, w.sprite, texKey);
+        w.baseScale = targetScale;
+        w.boundKey = texKey;
+        w.sprite.scale.set(w.baseScale, w.baseScale);
       }
 
       if (w.pauseTimer > 0) {
@@ -1891,9 +1939,9 @@
 
       const visual = w.sprite || w.fallback;
       if (visual) {
-        const baseScale = w.sprite ? m.meta.workerScale : 1.0;
+        const baseScale = w.sprite ? (w.baseScale || m.meta.workerScale) : 1.0;
         visual.scale.set(baseScale * w.facing, baseScale);
-        visual.y = Math.round(bobY);
+        visual.y = bobY;
         visual.rotation = rot;
       }
 
@@ -1919,7 +1967,7 @@
         }
       }
 
-      w.node.position.set(Math.round(w.x), Math.round(w.y));
+      w.node.position.set(w.x, w.y);
       w.node.zIndex = Math.round(w.y);
     }
   }
@@ -2469,12 +2517,18 @@
     m.bgKey = key;
 
     const bindTex = function (tex) {
-      if (!mounted || mounted !== m || !tex || !tex.baseTexture) return;
-      tex.baseTexture.scaleMode = PIXI.SCALE_MODES.NEAREST;
-      if (PIXI.MIPMAP_MODES) tex.baseTexture.mipmap = PIXI.MIPMAP_MODES.OFF;
+      if (!mounted || mounted !== m || !tex || !tex.baseTexture || !tex.baseTexture.valid) return;
+      if (PIXI && PIXI.SCALE_MODES && tex.baseTexture.scaleMode !== PIXI.SCALE_MODES.LINEAR) {
+        tex.baseTexture.scaleMode = PIXI.SCALE_MODES.LINEAR;
+      }
+      const tw = (tex.orig && tex.orig.width) || tex.width || VIEW_W;
+      const th = (tex.orig && tex.orig.height) || tex.height || VIEW_H;
       m.bgSprite.texture = tex;
+      m.bgSprite.scale.set(VIEW_W / Math.max(1, tw), VIEW_H / Math.max(1, th));
       m.bgSprite.width = VIEW_W;
       m.bgSprite.height = VIEW_H;
+      m.bgSprite.position.set(0, 0);
+      m.bgSprite.roundPixels = false;
       m.bgSprite.visible = true;
       m.bgLoaded = true;
       if (m.bgFallbackGfx) m.bgFallbackGfx.visible = false;
@@ -2551,6 +2605,7 @@
       const bgSprite = new PIXI.Sprite(PIXI.Texture.EMPTY);
       bgSprite.width = VIEW_W;
       bgSprite.height = VIEW_H;
+      bgSprite.roundPixels = false;
       bgSprite.visible = false;
       roomVisualContainer.addChild(bgSprite);
 
@@ -2579,7 +2634,7 @@
           time: 0
         });
         if (seasonFilter) {
-          roomVisualContainer.filterArea = new PIXI.Rectangle(0, 0, VIEW_W, VIEW_H);
+          roomVisualContainer.filterArea = new PIXI.Rectangle(0, 0, core.VIEW_W || VIEW_W, core.VIEW_H || VIEW_H);
           roomVisualContainer.filters = [seasonFilter];
         }
       }
@@ -2608,6 +2663,7 @@
         isOcean: isOcean,
         era: era,
         speciesKey: speciesKey,
+        workerSpriteKey: speciesKey,
         locomotion: locomotion,
         meta: meta,
         bgKey: '',
@@ -2686,12 +2742,15 @@
       const st = state || m.lastState;
       const pr = profile || m.lastProfile;
 
-      // Retry binding backdrop if async texture arrived
+      // Retry binding backdrop if async texture arrived, and keep 1280x720 HD map fit to exact 640x360 logical view
       if (!m.bgLoaded && m.bgKey) {
         const tex = core.assets.getTexture(m.bgKey);
         if (tex && tex.baseTexture && tex.baseTexture.valid) {
           applyBackdropTexture(m, core);
         }
+      } else if (m.bgLoaded && m.bgSprite.visible &&
+          (Math.abs(m.bgSprite.width - VIEW_W) > 0.5 || Math.abs(m.bgSprite.height - VIEW_H) > 0.5)) {
+        applyBackdropTexture(m, core);
       }
 
       // Live state synchronization (ocean switch, era upgrade, species change, building unlock)
@@ -2970,6 +3029,7 @@
         isOcean: m.isOcean,
         era: m.era,
         speciesKey: m.speciesKey,
+        workerSpriteKey: m.workerSpriteKey || m.speciesKey,
         bgKey: m.bgKey,
         bgLoaded: m.bgLoaded,
         hasSeasonFilter: !!m.seasonFilter,

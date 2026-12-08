@@ -39,20 +39,38 @@
     const PIXI = window.PIXI;
     if (!PIXI) return;
     if (PIXI.BaseTexture && PIXI.BaseTexture.defaultOptions) {
-      PIXI.BaseTexture.defaultOptions.scaleMode = PIXI.SCALE_MODES.NEAREST;
+      PIXI.BaseTexture.defaultOptions.scaleMode = PIXI.SCALE_MODES.LINEAR;
       if (PIXI.MIPMAP_MODES) {
-        PIXI.BaseTexture.defaultOptions.mipmap = PIXI.MIPMAP_MODES.OFF;
+        PIXI.BaseTexture.defaultOptions.mipmap = PIXI.MIPMAP_MODES.POW2;
       }
     }
     if (PIXI.settings) {
       if (PIXI.SCALE_MODES && 'SCALE_MODE' in PIXI.settings) {
-        PIXI.settings.SCALE_MODE = PIXI.SCALE_MODES.NEAREST;
+        PIXI.settings.SCALE_MODE = PIXI.SCALE_MODES.LINEAR;
       }
-      PIXI.settings.ROUND_PIXELS = true;
+      PIXI.settings.ROUND_PIXELS = false;
     }
   }
 
-  // Apply crisp nearest-neighbor defaults as soon as this script loads.
+  function computeHdResolution(hostEl, logicalW) {
+    const lw = (typeof logicalW === 'number' && isFinite(logicalW) && logicalW > 0) ? logicalW : VIEW_W;
+    let cssW = 0;
+    if (hostEl && typeof hostEl.getBoundingClientRect === 'function') {
+      try {
+        cssW = hostEl.getBoundingClientRect().width || 0;
+      } catch (_) {
+        cssW = 0;
+      }
+    }
+    if (!(cssW > 64)) {
+      cssW = (hostEl && hostEl.clientWidth > 64) ? hostEl.clientWidth : 1076;
+    }
+    const dpr = Math.min(2, Math.max(1, (typeof window !== 'undefined' && window.devicePixelRatio) || 1));
+    const raw = clamp((cssW / lw) * dpr, 1.5, 3.5);
+    return Math.min(3.5, Math.ceil(raw * 100) / 100);
+  }
+
+  // Apply smooth HD antialiased WebGL2 defaults as soon as this script loads.
   configurePixiCrispDefaults();
 
   function parseColorHex(color, fallback) {
@@ -110,12 +128,15 @@
       existingCanvas = host.querySelector('#' + canvasId) || host.querySelector('canvas');
     }
 
+    const initialRes = (typeof o.resolution === 'number' && isFinite(o.resolution) && o.resolution > 0)
+      ? o.resolution
+      : computeHdResolution(host, viewW);
     const appConfig = {
       width: viewW,
       height: viewH,
       backgroundColor: bgColor,
-      antialias: false,
-      resolution: 1,
+      antialias: o.antialias !== undefined ? !!o.antialias : true,
+      resolution: initialRes,
       autoDensity: false,
       preserveDrawingBuffer: true,
       powerPreference: 'high-performance',
@@ -137,11 +158,11 @@
 
     const view = app.view;
     view.id = canvasId;
-    view.className = 'w-full h-full block pixel-art-img';
+    view.className = 'w-full h-full block civ-hd-canvas';
     view.style.width = '100%';
     view.style.height = '100%';
     view.style.display = 'block';
-    view.style.imageRendering = 'pixelated';
+    view.style.imageRendering = 'auto';
     view.style.touchAction = 'none';
     view.style.userSelect = 'none';
 
@@ -188,9 +209,15 @@
 
     const rendererType = app.renderer ? app.renderer.type : -1;
     const isWebGL = !!(PIXI.RENDERER_TYPE && rendererType === PIXI.RENDERER_TYPE.WEBGL);
+    const isWebGL2 = !!(isWebGL && app.renderer && app.renderer.context && app.renderer.context.webGLVersion === 2);
 
-    if (window.STARFIRE_WORLD_SHADERS && typeof window.STARFIRE_WORLD_SHADERS.setRenderer === 'function') {
-      window.STARFIRE_WORLD_SHADERS.setRenderer(app.renderer);
+    if (window.STARFIRE_WORLD_SHADERS) {
+      if (typeof window.STARFIRE_WORLD_SHADERS.setRenderer === 'function') {
+        window.STARFIRE_WORLD_SHADERS.setRenderer(app.renderer);
+      }
+      if (typeof window.STARFIRE_WORLD_SHADERS.syncFilterResolution === 'function' && app.renderer) {
+        window.STARFIRE_WORLD_SHADERS.syncFilterResolution(app.renderer.resolution);
+      }
     }
 
     // -----------------------------------------------------------------------
@@ -730,14 +757,21 @@
       manifests: {}
     };
 
-    function createCrispBaseTextureFromImage(img) {
+    function createCrispBaseTextureFromImage(img, res) {
+      const resolution = (typeof res === 'number' && isFinite(res) && res > 0) ? res : 1;
+      const mipMode = PIXI.MIPMAP_MODES
+        ? (isWebGL2 ? PIXI.MIPMAP_MODES.ON : (isWebGL ? PIXI.MIPMAP_MODES.POW2 : PIXI.MIPMAP_MODES.OFF))
+        : 0;
       const bt = PIXI.BaseTexture.from(img, {
-        scaleMode: PIXI.SCALE_MODES.NEAREST,
-        mipmap: PIXI.MIPMAP_MODES ? PIXI.MIPMAP_MODES.OFF : 0,
-        resolution: 1
+        scaleMode: PIXI.SCALE_MODES.LINEAR,
+        mipmap: mipMode,
+        resolution: resolution
       });
-      bt.scaleMode = PIXI.SCALE_MODES.NEAREST;
-      if (PIXI.MIPMAP_MODES) bt.mipmap = PIXI.MIPMAP_MODES.OFF;
+      bt.scaleMode = PIXI.SCALE_MODES.LINEAR;
+      if (PIXI.MIPMAP_MODES) bt.mipmap = mipMode;
+      if (bt.resolution !== resolution && typeof bt.setResolution === 'function') {
+        bt.setResolution(resolution);
+      }
       return bt;
     }
 
@@ -767,10 +801,18 @@
       return p;
     }
 
+    function parseManifestResolution(manifest) {
+      if (!manifest) return 1;
+      const raw = (manifest.meta && (manifest.meta.resolution || manifest.meta.scale)) || manifest.resolution || 1;
+      const parsed = parseFloat(raw);
+      return (isFinite(parsed) && parsed > 0) ? parsed : 1;
+    }
+
     function registerAtlasFramesFromManifest(manifestUrl, manifest, sheetBaseTextures) {
       if (!manifest || !manifest.frames) return 0;
       const framesObj = manifest.frames;
       const keys = Object.keys(framesObj);
+      const manifestRes = parseManifestResolution(manifest);
       let count = 0;
 
       for (let i = 0; i < keys.length; i++) {
@@ -814,10 +856,21 @@
         }
 
         if (!(w > 0 && h > 0)) continue;
-        const frameRect = new PIXI.Rectangle(x, y, w, h);
-        const origRect = new PIXI.Rectangle(0, 0, origW, origH);
-        const hasTrim = (origW !== w || origH !== h || trimX !== 0 || trimY !== 0);
-        const trimRect = hasTrim ? new PIXI.Rectangle(trimX, trimY, w, h) : undefined;
+        // Convert physical @Nx sheet coords to logical 1x coords matching PIXI v7 BaseTexture.resolution
+        const res = (bt && bt.resolution > 0) ? bt.resolution : manifestRes;
+        const lx = x / res;
+        const ly = y / res;
+        const lw = w / res;
+        const lh = h / res;
+        const lTrimX = trimX / res;
+        const lTrimY = trimY / res;
+        const lOrigW = origW / res;
+        const lOrigH = origH / res;
+
+        const frameRect = new PIXI.Rectangle(lx, ly, lw, lh);
+        const origRect = new PIXI.Rectangle(0, 0, lOrigW, lOrigH);
+        const hasTrim = (lOrigW !== lw || lOrigH !== lh || lTrimX !== 0 || lTrimY !== 0);
+        const trimRect = hasTrim ? new PIXI.Rectangle(lTrimX, lTrimY, lw, lh) : undefined;
 
         let defaultAnchor = undefined;
         let anchorX = null;
@@ -834,9 +887,10 @@
 
         const tex = new PIXI.Texture(bt, frameRect, origRect, trimRect, 0, defaultAnchor);
         const meta = {
-          x: x, y: y, w: w, h: h,
-          origW: origW, origH: origH,
-          trimX: trimX, trimY: trimY,
+          x: lx, y: ly, w: lw, h: lh,
+          origW: lOrigW, origH: lOrigH,
+          trimX: lTrimX, trimY: lTrimY,
+          resolution: res,
           anchorX: anchorX, anchorY: anchorY
         };
         frameMeta.set(cleanKey, meta);
@@ -849,15 +903,165 @@
       }
 
       atlasState.atlasFramesLoaded += count;
-      atlasState.manifests[manifestUrl] = { status: 'loaded', frames: count };
+      atlasState.manifests[manifestUrl] = { status: count > 0 ? 'loaded' : 'missing', frames: count, resolution: manifestRes };
       return count;
     }
 
-    const ASSET_VER = 'v=52';
+    const ASSET_VER = 'v=57';
     function withAssetVer(url) {
       if (!url || url.startsWith('data:')) return url;
       if (/[?&]v=/.test(url)) return url;
       return url + (url.indexOf('?') >= 0 ? '&' : '?') + ASSET_VER;
+    }
+
+    // Exact 24-frame contract for assets/atlases/hd_actors_atlas.json (@2x HD outline-free miniature actors)
+    const HD_ACTOR_FRAMES = new Set([
+      // Land 12
+      'hd_cit_human', 'hd_cit_beast', 'hd_cit_avian', 'hd_cit_reptile', 'hd_cit_insect', 'hd_cit_flora',
+      'hd_prop_sheep', 'hd_prop_deer', 'hd_prop_caravan', 'hd_prop_galley', 'hd_prop_carrack', 'hd_prop_raider_land',
+      // Ocean 12
+      'hd_cit_octigoran', 'hd_cit_teuthid', 'hd_cit_carcinid', 'hd_cit_cetacean', 'hd_cit_laminarian',
+      'hd_prop_sub_bronze', 'hd_prop_sub_iron', 'hd_prop_ocean_convoy', 'hd_prop_jelly', 'hd_prop_reef_fish', 'hd_prop_sea_ray', 'hd_prop_raider_ocean'
+    ]);
+
+    const HD_ACTOR_MAP = {
+      // Aquatic species (all 5 from shared_species.js + heroSprite aliases)
+      octigoran: 'hd_cit_octigoran',
+      hero_cephalopod: 'hd_cit_octigoran',
+      teuthid: 'hd_cit_teuthid',
+      carcinid: 'hd_cit_carcinid',
+      trilobite: 'hd_cit_carcinid',
+      cetacean: 'hd_cit_cetacean',
+      tangfish: 'hd_cit_cetacean',
+      laminarian: 'hd_cit_laminarian',
+      hero_alga: 'hd_cit_laminarian',
+
+      // Land / non-aquatic species (all 18 from shared_species.js + genus/legacy aliases)
+      // 1. Human / hominid
+      homo_sapiens: 'hd_cit_human',
+      homo_borealis: 'hd_cit_human',
+      neanderthal: 'hd_cit_human',
+      hero_primate: 'hd_cit_human',
+      // 2. Mammalian / beast
+      lupine: 'hd_cit_beast',
+      felid: 'hd_cit_beast',
+      canid: 'hd_cit_beast',
+      ursid: 'hd_cit_beast',
+      hero_mammal_early: 'hd_cit_beast',
+      hero_synapsid: 'hd_cit_beast',
+      // 3. Avian / flying
+      corvid: 'hd_cit_avian',
+      pterosaur: 'hd_cit_avian',
+      hero_pterosaur_early: 'hd_cit_avian',
+      // 4. Reptile / amphibian
+      gecko: 'hd_cit_reptile',
+      gekkonid: 'hd_cit_reptile',
+      tortoisan: 'hd_cit_reptile',
+      chlorosalamander: 'hd_cit_reptile',
+      saurian: 'hd_cit_reptile',
+      iguanid: 'hd_cit_reptile',
+      hero_reptile_early: 'hd_cit_reptile',
+      hero_dinosaur: 'hd_cit_reptile',
+      hero_amphibian: 'hd_cit_reptile',
+      tiktaalik: 'hd_cit_reptile',
+      // 5. Arthropod / insect
+      antid: 'hd_cit_insect',
+      mantis: 'hd_cit_insect',
+      arachnid: 'hd_cit_insect',
+      formicid: 'hd_cit_insect',
+      mantid: 'hd_cit_insect',
+      hero_insect_early: 'hd_cit_insect',
+      hero_arachnid_early: 'hd_cit_insect',
+      // 6. Plant / fungi
+      arborean: 'hd_cit_flora',
+      cactoid: 'hd_cit_flora',
+      dionaean: 'hd_cit_flora',
+      lichenoid: 'hd_cit_flora',
+      mycelial: 'hd_cit_flora',
+      agaric: 'hd_cit_flora',
+      bryophyte: 'hd_cit_flora',
+      lianas: 'hd_cit_flora',
+      hero_tree_early: 'hd_cit_flora',
+      hero_fern: 'hd_cit_flora',
+      hero_lichen: 'hd_cit_flora',
+      hero_mycelium: 'hd_cit_flora',
+      hero_mushroom: 'hd_cit_flora',
+      hero_moss: 'hd_cit_flora',
+
+      // Living props (13 legacy props -> 13 HD actor frames)
+      spr_livestock_sheep: 'hd_prop_sheep',
+      spr_deer_prey: 'hd_prop_deer',
+      spr_caravan_cart: 'hd_prop_caravan',
+      spr_bronze_galley: 'hd_prop_galley',
+      spr_iron_carrack: 'hd_prop_carrack',
+      spr_raider_land: 'hd_prop_raider_land',
+      spr_bronze_sub_pod: 'hd_prop_sub_bronze',
+      spr_iron_sub_freighter: 'hd_prop_sub_iron',
+      spr_ocean_convoy: 'hd_prop_ocean_convoy',
+      spr_jelly_glow: 'hd_prop_jelly',
+      spr_reef_fish: 'hd_prop_reef_fish',
+      spr_sea_prey: 'hd_prop_sea_ray',
+      spr_raider_ocean: 'hd_prop_raider_ocean'
+    };
+
+    const GENUS_TO_HD_CIT = {
+      humanoid: 'hd_cit_human',
+      carnivora: 'hd_cit_beast',
+      avian: 'hd_cit_avian',
+      reptilian: 'hd_cit_reptile',
+      amphibian: 'hd_cit_reptile',
+      insectoid: 'hd_cit_insect',
+      plant: 'hd_cit_flora',
+      fungi: 'hd_cit_flora',
+      aquatic_symbiotic: 'hd_cit_octigoran'
+    };
+
+    function isAtlasOnlyHdActorKey(key) {
+      return typeof key === 'string' && (key.startsWith('hd_cit_') || key.startsWith('hd_prop_'));
+    }
+
+    function getHdActorsAtlasStatus() {
+      const keys = Object.keys(atlasState.manifests);
+      for (let i = 0; i < keys.length; i++) {
+        if (keys[i].indexOf('hd_actors_atlas') >= 0) {
+          return atlasState.manifests[keys[i]].status || 'loading';
+        }
+      }
+      return atlasState.bootDone ? 'missing' : 'loading';
+    }
+
+    function resolveHdActorKey(rawKey, isOcean) {
+      if (!rawKey || typeof rawKey !== 'string') return rawKey;
+      let hdKey = null;
+      if (HD_ACTOR_FRAMES.has(rawKey)) {
+        hdKey = rawKey;
+      } else if (HD_ACTOR_MAP[rawKey]) {
+        hdKey = HD_ACTOR_MAP[rawKey];
+      } else if (window.STARFIRE_SHARED && typeof window.STARFIRE_SHARED.getSpeciesById === 'function') {
+        const sp = window.STARFIRE_SHARED.getSpeciesById(rawKey);
+        if (sp && sp.genusId && GENUS_TO_HD_CIT[sp.genusId]) {
+          hdKey = (isOcean && sp.genusId === 'plant') ? 'hd_cit_laminarian' : GENUS_TO_HD_CIT[sp.genusId];
+        }
+      }
+
+      if (!hdKey) return rawKey;
+
+      // Enforce dual-track safety if an unknown non-aquatic citizen slipped into Ocean mode
+      if (isOcean && hdKey.startsWith('hd_cit_') &&
+          hdKey !== 'hd_cit_octigoran' && hdKey !== 'hd_cit_teuthid' &&
+          hdKey !== 'hd_cit_carcinid' && hdKey !== 'hd_cit_cetacean' &&
+          hdKey !== 'hd_cit_laminarian') {
+        hdKey = 'hd_cit_octigoran';
+      }
+
+      const existing = textures.get(hdKey);
+      if (existing && existing.baseTexture && existing.baseTexture.valid) {
+        return hdKey;
+      }
+      if (getHdActorsAtlasStatus() === 'loading') {
+        return hdKey;
+      }
+      return rawKey;
     }
 
     function loadAtlas(manifestUrl) {
@@ -873,6 +1077,7 @@
           return 0;
         }
 
+        const sheetRes = parseManifestResolution(manifest);
         const sheetJobs = [];
         const sheetMap = {};
 
@@ -881,9 +1086,11 @@
             const s = manifest.sheets[i];
             const sheetUrl = withAssetVer(s.path || (dirPrefix + s.file));
             const sheetKey = s.file || s.id || ('sheet_' + i);
+            const parsedSheetRes = parseFloat(s.resolution || s.scale || sheetRes);
+            const perSheetRes = (isFinite(parsedSheetRes) && parsedSheetRes > 0) ? parsedSheetRes : sheetRes;
             sheetJobs.push(
               loadHtmlImage(sheetUrl).then(function (img) {
-                const bt = createCrispBaseTextureFromImage(img);
+                const bt = createCrispBaseTextureFromImage(img, perSheetRes);
                 atlasBaseTextures.push(bt);
                 sheetMap[sheetKey] = bt;
                 if (s.id) sheetMap[s.id] = bt;
@@ -895,12 +1102,12 @@
           // Single-sheet TexturePacker or flat manifest
           const imageName = (manifest.meta && manifest.meta.image) || manifest.image || manifest.sheet;
           if (imageName) {
-            const sheetUrl = withAssetVer((imageName.startsWith('./') || imageName.startsWith('/') || imageName.startsWith('http'))
+            const sheetUrl = withAssetVer((imageName.startsWith('./') || imageName.startsWith('/') || imageName.startsWith('http') || imageName.startsWith('data:'))
               ? imageName
               : (dirPrefix + imageName));
             sheetJobs.push(
               loadHtmlImage(sheetUrl).then(function (img) {
-                const bt = createCrispBaseTextureFromImage(img);
+                const bt = createCrispBaseTextureFromImage(img, sheetRes);
                 atlasBaseTextures.push(bt);
                 sheetMap[imageName] = bt;
                 sheetMap.__default = bt;
@@ -940,6 +1147,7 @@
     function loadTexture(key) {
       if (!key) return Promise.resolve(null);
       if (textures.has(key)) return Promise.resolve(textures.get(key));
+      if (isAtlasOnlyHdActorKey(key)) return Promise.resolve(null);
       if (failedKeys.has(key)) return Promise.resolve(null);
       if (pendingLoads.has(key)) return pendingLoads.get(key);
 
@@ -954,7 +1162,7 @@
           pendingLoads.delete(key);
           // If an atlas populated this key in the meantime, keep atlas version to maximize batching!
           if (textures.has(key)) return textures.get(key);
-          const bt = createCrispBaseTextureFromImage(img);
+          const bt = createCrispBaseTextureFromImage(img, 1);
           const tex = new PIXI.Texture(bt);
           textures.set(key, tex);
           return tex;
@@ -973,10 +1181,11 @@
     const defaultAtlasUrls = Array.isArray(o.atlases)
       ? o.atlases
       : (o.autoLoadAtlases === false ? [] : [
-          './assets/atlases/atlas_manifest.json?v=52',
-          './assets/atlases/world_props.json?v=52',
-          './assets/atlases/aoe2_land_atlas.json?v=52',
-          './assets/atlases/aoe2_ocean_atlas.json?v=52'
+          './assets/atlases/atlas_manifest.json?v=57',
+          './assets/atlases/world_props.json?v=57',
+          './assets/atlases/aoe2_land_atlas.json?v=57',
+          './assets/atlases/aoe2_ocean_atlas.json?v=57',
+          './assets/atlases/hd_actors_atlas.json?v=57'
         ]);
 
     const atlasBootPromise = Promise.all(defaultAtlasUrls.map(function (u) {
@@ -990,18 +1199,18 @@
       getTexture: function getTexture(key) {
         if (!key) return null;
         if (textures.has(key)) {
-          const cached = textures.get(key);
-          if (cached && cached.baseTexture) {
-            cached.baseTexture.scaleMode = PIXI.SCALE_MODES.NEAREST;
-          }
-          return cached;
+          return textures.get(key);
+        }
+        // HD actors live exclusively in hd_actors_atlas.json; never fire individual 404 sprite requests.
+        if (isAtlasOnlyHdActorKey(key)) {
+          return null;
         }
         if (failedKeys.has(key) || pendingLoads.has(key)) {
           return null;
         }
         // If atlas boot is still in flight and key looks like a sprite (not a map/world/interior),
         // wait briefly for the atlas instead of fetching individual sprites redundantly.
-        const isMapLike = key.startsWith('map_') || key.startsWith('world_') || key.startsWith('interior_') || key.startsWith('capital_') || key.indexOf('/') >= 0;
+        const isMapLike = key.startsWith('map_') || key.startsWith('world_') || key.startsWith('interior_') || key.startsWith('capital_') || key.startsWith('district_') || key.indexOf('/') >= 0;
         if (!atlasState.bootDone && !isMapLike) {
           atlasBootPromise.then(function () {
             if (!textures.has(key) && !failedKeys.has(key) && !pendingLoads.has(key)) {
@@ -1019,6 +1228,8 @@
       getFrameMeta: function getFrameMeta(key) {
         return frameMeta.get(key) || null;
       },
+      resolveHdActorKey: resolveHdActorKey,
+      isHdActorKey: isAtlasOnlyHdActorKey,
       loadTexture: loadTexture,
       loadAtlas: loadAtlas,
       loadJson: loadJson,
@@ -1054,7 +1265,7 @@
     };
 
     // -----------------------------------------------------------------------
-    // TerrainBaker Offscreen GPU Cache: createTerrainBaker(w, h)
+    // TerrainBaker Offscreen GPU Cache: createTerrainBaker(w, h, bakerOpts)
     // -----------------------------------------------------------------------
     const trackedBakers = new Set();
 
@@ -1077,25 +1288,84 @@
       } catch (_) { /* already destroyed */ }
     }
 
-    function createTerrainBaker(w, h) {
+    function createTerrainBaker(w, h, bakerOpts) {
       let width = Math.max(1, Math.round(w || viewW));
       let height = Math.max(1, Math.round(h || viewH));
+      const bo = bakerOpts || {};
+      // Default to 2x physical texel density (e.g. 1280x720 logical -> 2560x1440 physical backing buffer)
+      // so 2x HD terrain maps match @2x HD building atlases 1:1 even at 1.4x-2.0x Retina zoom!
+      let bakerRes = (typeof bo.resolution === 'number' && isFinite(bo.resolution) && bo.resolution > 0) ? bo.resolution : 2;
+      if (isWebGL && app && app.renderer && app.renderer.context && app.renderer.context.gl) {
+        try {
+          const gl = app.renderer.context.gl;
+          const maxTex = gl.getParameter(gl.MAX_TEXTURE_SIZE) || 4096;
+          if (width * bakerRes > maxTex || height * bakerRes > maxTex) {
+            bakerRes = Math.max(1, Math.min(bakerRes, Math.floor(Math.min(maxTex / width, maxTex / height) * 100) / 100));
+          }
+        } catch (_) { /* keep requested resolution */ }
+      }
+
+      const mipMode = PIXI.MIPMAP_MODES
+        ? (isWebGL2 ? PIXI.MIPMAP_MODES.ON : (isWebGL ? PIXI.MIPMAP_MODES.POW2 : PIXI.MIPMAP_MODES.OFF))
+        : 0;
       const renderTexture = PIXI.RenderTexture.create({
         width: width,
         height: height,
-        scaleMode: PIXI.SCALE_MODES.NEAREST,
-        resolution: 1
+        scaleMode: PIXI.SCALE_MODES.LINEAR,
+        resolution: bakerRes
       });
       if (renderTexture.baseTexture) {
-        renderTexture.baseTexture.scaleMode = PIXI.SCALE_MODES.NEAREST;
-        if (PIXI.MIPMAP_MODES) renderTexture.baseTexture.mipmap = PIXI.MIPMAP_MODES.OFF;
+        renderTexture.baseTexture.scaleMode = PIXI.SCALE_MODES.LINEAR;
+        if (PIXI.MIPMAP_MODES) renderTexture.baseTexture.mipmap = mipMode;
       }
 
+      // Logical sprite dimensions remain width x height (1280x720, scale=1) backed by 2560x1440 physical texels
       const sprite = new PIXI.Sprite(renderTexture);
       sprite.name = 'TerrainBakerSprite';
       let bakeCount = 0;
       let lastBakeMs = 0;
       let destroyed = false;
+
+      function refreshMipmaps() {
+        if (isWebGL2 && renderTexture.baseTexture && renderTexture.baseTexture.mipmap) {
+          renderTexture.baseTexture.dirtyStyleId++;
+        }
+      }
+
+      function normalizeTexToLogicalSprite(texOrDisplay, fallbackW, fallbackH) {
+        if (!texOrDisplay) return null;
+        if (texOrDisplay instanceof PIXI.Sprite && texOrDisplay.texture) {
+          const sp = new PIXI.Sprite(texOrDisplay.texture);
+          sp.width = fallbackW;
+          sp.height = fallbackH;
+          return { node: sp, ownedTex: null, externalNode: false };
+        }
+        if (texOrDisplay instanceof PIXI.DisplayObject) {
+          if (typeof texOrDisplay.width === 'number' && texOrDisplay.width > 0) {
+            texOrDisplay.width = fallbackW;
+            texOrDisplay.height = fallbackH;
+          }
+          return { node: texOrDisplay, ownedTex: null, externalNode: true };
+        }
+        if (texOrDisplay instanceof PIXI.Texture) {
+          const sp = new PIXI.Sprite(texOrDisplay);
+          sp.width = fallbackW;
+          sp.height = fallbackH;
+          return { node: sp, ownedTex: null, externalNode: false };
+        }
+        // HTMLCanvasElement / HTMLImageElement / OffscreenCanvas source -> temporary linear BaseTexture
+        const bt = PIXI.BaseTexture.from(texOrDisplay, {
+          scaleMode: PIXI.SCALE_MODES.LINEAR,
+          mipmap: PIXI.MIPMAP_MODES ? PIXI.MIPMAP_MODES.OFF : 0,
+          resolution: 1
+        });
+        bt.scaleMode = PIXI.SCALE_MODES.LINEAR;
+        const ownedTex = new PIXI.Texture(bt);
+        const sp = new PIXI.Sprite(ownedTex);
+        sp.width = fallbackW;
+        sp.height = fallbackH;
+        return { node: sp, ownedTex: ownedTex, externalNode: false };
+      }
 
       const baker = {
         sprite: sprite,
@@ -1103,6 +1373,9 @@
         texture: renderTexture,
         get width() { return width; },
         get height() { return height; },
+        get resolution() { return renderTexture.baseTexture ? renderTexture.baseTexture.resolution : bakerRes; },
+        get physicalWidth() { return renderTexture.baseTexture ? renderTexture.baseTexture.realWidth : Math.round(width * bakerRes); },
+        get physicalHeight() { return renderTexture.baseTexture ? renderTexture.baseTexture.realHeight : Math.round(height * bakerRes); },
         bake: function bake(buildContainerFn, bakeOpts) {
           if (destroyed) return sprite;
           const t0 = performance.now();
@@ -1117,6 +1390,7 @@
             }
             const clearFlag = !(bakeOpts && bakeOpts.clear === false);
             app.renderer.render(target, { renderTexture: renderTexture, clear: clearFlag });
+            refreshMipmaps();
             bakeCount++;
             lastBakeMs = performance.now() - t0;
           } finally {
@@ -1127,10 +1401,100 @@
           }
           return sprite;
         },
+        /**
+         * Bake a 1:1 full-2x-resolution wild <-> paved terrain composite directly into the 2560x1440 RenderTexture
+         * with ZERO intermediate 1280x720 downscale.
+         * wildTex / pavedTex may be 2560x1440 PIXI.Textures (fitted to logical width x height so 2560x1440 maps 1:1
+         * into the resolution=2 RenderTexture); maskSource may be a PIXI.Texture, Canvas/Image, or PIXI.Sprite.
+         */
+        bakeWildPaved: function bakeWildPaved(wildTex, pavedTex, maskSource, extraOverlayFn, bakeOpts) {
+          if (destroyed) return sprite;
+          const t0 = performance.now();
+          const temp = new PIXI.Container();
+          const ownedTextures = [];
+          const externalNodes = [];
+          try {
+            if (wildTex) {
+              const wWrapped = normalizeTexToLogicalSprite(wildTex, width, height);
+              if (wWrapped) {
+                if (wWrapped.ownedTex) ownedTextures.push(wWrapped.ownedTex);
+                if (wWrapped.externalNode) externalNodes.push(wWrapped.node);
+                temp.addChild(wWrapped.node);
+              }
+            }
+
+            if (pavedTex && maskSource) {
+              if (isWebGL) {
+                const pWrapped = normalizeTexToLogicalSprite(pavedTex, width, height);
+                const mWrapped = normalizeTexToLogicalSprite(maskSource, width, height);
+                if (pWrapped && mWrapped) {
+                  if (pWrapped.ownedTex) ownedTextures.push(pWrapped.ownedTex);
+                  if (mWrapped.ownedTex) ownedTextures.push(mWrapped.ownedTex);
+                  if (pWrapped.externalNode) externalNodes.push(pWrapped.node);
+                  if (mWrapped.externalNode) externalNodes.push(mWrapped.node);
+                  // Add maskSprite to temp so PixiJS computes its full 1280x720 worldTransform cleanly
+                  temp.addChild(mWrapped.node);
+                  pWrapped.node.mask = mWrapped.node;
+                  temp.addChild(pWrapped.node);
+                }
+              } else {
+                // CanvasRenderer fallback: composite soft-feathered paved mask at full physical 2x resolution
+                const pw = Math.round(width * bakerRes);
+                const ph = Math.round(height * bakerRes);
+                const c2d = document.createElement('canvas');
+                c2d.width = pw;
+                c2d.height = ph;
+                const ctx = c2d.getContext('2d');
+                const pSrc = (pavedTex.baseTexture && pavedTex.baseTexture.resource && pavedTex.baseTexture.resource.source) || pavedTex;
+                const mSrc = (maskSource.baseTexture && maskSource.baseTexture.resource && maskSource.baseTexture.resource.source)
+                  || (maskSource.texture && maskSource.texture.baseTexture && maskSource.texture.baseTexture.resource && maskSource.texture.baseTexture.resource.source)
+                  || maskSource;
+                if (ctx && pSrc && mSrc) {
+                  ctx.drawImage(mSrc, 0, 0, pw, ph);
+                  ctx.globalCompositeOperation = 'source-in';
+                  ctx.drawImage(pSrc, 0, 0, pw, ph);
+                  ctx.globalCompositeOperation = 'source-over';
+                  const compBt = PIXI.BaseTexture.from(c2d, {
+                    scaleMode: PIXI.SCALE_MODES.LINEAR,
+                    mipmap: PIXI.MIPMAP_MODES ? PIXI.MIPMAP_MODES.OFF : 0,
+                    resolution: bakerRes
+                  });
+                  const compTex = new PIXI.Texture(compBt);
+                  ownedTextures.push(compTex);
+                  const compSp = new PIXI.Sprite(compTex);
+                  compSp.width = width;
+                  compSp.height = height;
+                  temp.addChild(compSp);
+                }
+              }
+            }
+
+            if (typeof extraOverlayFn === 'function') {
+              extraOverlayFn(temp, width, height);
+            }
+
+            const clearFlag = !(bakeOpts && bakeOpts.clear === false);
+            app.renderer.render(temp, { renderTexture: renderTexture, clear: clearFlag });
+            refreshMipmaps();
+            bakeCount++;
+            lastBakeMs = performance.now() - t0;
+          } finally {
+            for (let i = 0; i < externalNodes.length; i++) {
+              const ext = externalNodes[i];
+              if (ext && ext.parent === temp) temp.removeChild(ext);
+            }
+            destroyTempContainerSafely(temp);
+            for (let i = 0; i < ownedTextures.length; i++) {
+              try { ownedTextures[i].destroy(true); } catch (_) { /* ignore */ }
+            }
+          }
+          return sprite;
+        },
         clear: function clear() {
           if (destroyed) return;
           const empty = new PIXI.Container();
           app.renderer.render(empty, { renderTexture: renderTexture, clear: true });
+          refreshMipmaps();
           empty.destroy();
         },
         resize: function resize(nw, nh) {
@@ -1138,9 +1502,19 @@
           width = Math.max(1, Math.round(nw));
           height = Math.max(1, Math.round(nh));
           renderTexture.resize(width, height, true);
+          refreshMipmaps();
         },
         getStats: function getStats() {
-          return { width: width, height: height, bakeCount: bakeCount, lastBakeMs: lastBakeMs, destroyed: destroyed };
+          return {
+            width: width,
+            height: height,
+            resolution: renderTexture.baseTexture ? renderTexture.baseTexture.resolution : bakerRes,
+            physicalWidth: renderTexture.baseTexture ? renderTexture.baseTexture.realWidth : Math.round(width * bakerRes),
+            physicalHeight: renderTexture.baseTexture ? renderTexture.baseTexture.realHeight : Math.round(height * bakerRes),
+            bakeCount: bakeCount,
+            lastBakeMs: lastBakeMs,
+            destroyed: destroyed
+          };
         },
         destroy: function destroy() {
           if (destroyed) return;
@@ -2056,6 +2430,25 @@
       startZoom: 1
     });
 
+    function resize() {
+      if (destroyed || !app || !app.renderer) return 1;
+      const nextRes = computeHdResolution(host, viewW);
+      if (Math.abs(nextRes - app.renderer.resolution) > 0.04) {
+        app.renderer.resolution = nextRes;
+        app.renderer.resize(viewW, viewH);
+        view.style.width = '100%';
+        view.style.height = '100%';
+        if (window.STARFIRE_WORLD_SHADERS && typeof window.STARFIRE_WORLD_SHADERS.syncFilterResolution === 'function') {
+          window.STARFIRE_WORLD_SHADERS.syncFilterResolution(nextRes);
+        }
+      }
+      camera.applyTransform();
+      if (overlay && typeof overlay.repositionAll === 'function') {
+        overlay.repositionAll();
+      }
+      return app.renderer.resolution;
+    }
+
     const core = {
       VIEW_W: viewW,
       VIEW_H: viewH,
@@ -2067,6 +2460,7 @@
       renderer: app.renderer,
       rendererType: rendererType,
       isWebGL: isWebGL,
+      isWebGL2: isWebGL2,
       rootContainer: rootContainer,
       worldLayerContainer: worldLayerContainer,
       screenHudContainer: screenHudContainer,
@@ -2096,6 +2490,7 @@
       setAutoUpdate: function setAutoUpdate(enabled) {
         autoUpdate = !!enabled;
       },
+      resize: resize,
       update: update,
       step: update,
       render: function render() {
@@ -2107,10 +2502,25 @@
         return elapsedSec;
       },
       getDebugInfo: function getDebugInfo() {
+        let glAntialias = !!appConfig.antialias;
+        try {
+          if (isWebGL && app && app.renderer && app.renderer.context && app.renderer.context.gl &&
+              typeof app.renderer.context.gl.getContextAttributes === 'function') {
+            const attrs = app.renderer.context.gl.getContextAttributes();
+            if (attrs && typeof attrs.antialias === 'boolean') {
+              glAntialias = attrs.antialias;
+            }
+          }
+        } catch (_) { /* ignore */ }
         return {
           rendererType: rendererType,
-          rendererName: isWebGL ? 'WebGL' : 'Canvas',
+          rendererName: isWebGL ? (isWebGL2 ? 'WebGL2' : 'WebGL') : 'Canvas',
           isWebGL: isWebGL,
+          isWebGL2: isWebGL2,
+          antialias: glAntialias,
+          rendererResolution: app && app.renderer ? app.renderer.resolution : 1,
+          physicalWidth: app && app.renderer ? app.renderer.width : viewW,
+          physicalHeight: app && app.renderer ? app.renderer.height : viewH,
           viewW: viewW,
           viewH: viewH,
           camera: {
@@ -2182,6 +2592,7 @@
     VIEW_H: VIEW_H,
     createCore: createCore,
     configurePixiCrispDefaults: configurePixiCrispDefaults,
+    computeHdResolution: computeHdResolution,
     clamp: clamp,
     lerp: lerp,
     easeOutCubic: easeOutCubic,
