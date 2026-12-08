@@ -888,22 +888,28 @@
       return p;
     }
 
+    const ASSET_VER = 'v=51';
+    function withAssetVer(url) {
+      if (!url || url.startsWith('data:')) return url;
+      return url + (url.indexOf('?') >= 0 ? '&' : '?') + ASSET_VER;
+    }
+
     function resolveAssetUrl(key) {
       if (!key || typeof key !== 'string') return null;
       const manifestPaths = window.STARFIRE_ASSET_PATHS;
       if (manifestPaths && manifestPaths[key]) {
-        return manifestPaths[key];
+        return withAssetVer(manifestPaths[key]);
       }
       if (key.startsWith('./') || key.startsWith('/') || key.startsWith('http://') || key.startsWith('https://') || key.startsWith('data:')) {
-        return key;
+        return withAssetVer(key);
       }
       if (/\.(webp|png|jpg|jpeg)$/i.test(key)) {
-        return './assets/maps/' + key;
+        return withAssetVer('./assets/maps/' + key);
       }
       if (key.startsWith('map_') || key.startsWith('world_') || key.startsWith('interior_') || key.startsWith('capital_')) {
-        return './assets/maps/' + key + '.webp';
+        return withAssetVer('./assets/maps/' + key + '.webp');
       }
-      return './assets/sprites/' + key + '.webp';
+      return withAssetVer('./assets/sprites/' + key + '.webp');
     }
 
     function loadTexture(key) {
@@ -942,10 +948,10 @@
     const defaultAtlasUrls = Array.isArray(o.atlases)
       ? o.atlases
       : (o.autoLoadAtlases === false ? [] : [
-          './assets/atlases/atlas_manifest.json',
-          './assets/atlases/world_props.json',
-          './assets/atlases/aoe2_land_atlas.json',
-          './assets/atlases/aoe2_ocean_atlas.json'
+          './assets/atlases/atlas_manifest.json?v=51',
+          './assets/atlases/world_props.json?v=51',
+          './assets/atlases/aoe2_land_atlas.json?v=51',
+          './assets/atlases/aoe2_ocean_atlas.json?v=51'
         ]);
 
     const atlasBootPromise = Promise.all(defaultAtlasUrls.map(function (u) {
