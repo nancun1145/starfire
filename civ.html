@@ -6,7 +6,7 @@
   <title>星火纪元 · 文明演进 (EPOCH: Civilization)</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230f766e'/%3E%3Cpath d='M16 5l3 8 8 3-8 3-3 8-3-8-8-3 8-3z' fill='%23fde68a'/%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-  <link rel="stylesheet" href="./css/style.css" />
+  <link rel="stylesheet" href="./css/style.css?v=52" />
 </head>
 <body class="antialiased selection:bg-amber-200/75 selection:text-stone-900 overflow-x-hidden md:overflow-hidden">
 
@@ -18,7 +18,7 @@
     <header class="evolve-header px-3 py-1.5 flex flex-wrap items-center justify-between gap-2 shrink-0 z-20">
       <div class="flex items-center gap-2 flex-wrap">
         <div class="inline-flex items-center rounded bg-stone-200/90 border border-stone-300 p-0.5 mono text-xs shadow-2xs">
-          <a href="./index.html" class="px-2 py-0.5 rounded text-stone-700 hover:bg-white hover:text-teal-900 font-semibold transition" data-tip-title="第 0 时代 · 史前演化" data-tip-body="返回史前微观生命演化与 23 种族定型舞台。">史前演化</a>
+          <a href="./index.html?v=52" class="px-2 py-0.5 rounded text-stone-700 hover:bg-white hover:text-teal-900 font-semibold transition" data-tip-title="第 0 时代 · 史前演化" data-tip-body="返回史前微观生命演化与 23 种族定型舞台。">史前演化</a>
           <span class="px-2 py-0.5 rounded bg-teal-800 text-amber-50 font-bold">文明演进</span>
         </div>
 
@@ -253,6 +253,7 @@
             <div id="bioStage" class="relative overflow-hidden bg-[#172636]" style="width:100%;aspect-ratio:640/360;">
               <canvas id="pixelStageCanvas" class="w-full h-full block pixel-art-img"></canvas>
               <div class="pointer-events-none absolute inset-0 z-10" style="background: radial-gradient(120% 95% at 50% 8%, rgba(255,251,235,0.12) 0%, rgba(255,251,235,0.0) 56%, rgba(15,23,42,0.14) 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,0.40), inset 0 -6px 14px rgba(15,23,42,0.10);"></div>
+              <div id="worldLabelOverlay" class="sf-world-overlay"></div>
             </div>
           </div>
         </div>
@@ -805,21 +806,21 @@
 
   <div id="toast" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 px-3.5 py-1.5 rounded-lg bg-stone-800 text-amber-50 text-xs shadow-lg opacity-0 pointer-events-none transition-opacity duration-200"></div>
 
-  <script src="./js/assets_manifest.js?v=51"></script>
-  <script src="./js/prestige_core.js?v=51"></script>
-  <script src="./js/ui_tooltip.js?v=51"></script>
-  <script src="./js/shared_species.js?v=51"></script>
-  <script src="./js/civ_data.js?v=51"></script>
-  <script src="./js/civ_scene.js?v=51"></script>
-  <script src="./js/vendor/pixi-legacy.min.js?v=51"></script>
-  <script src="./js/world/shaders.js?v=51"></script>
-  <script src="./js/world/world_core.js?v=51"></script>
-  <script src="./js/world/layer0_planet.js?v=51"></script>
-  <script src="./js/world/layer1_continent.js?v=51"></script>
-  <script src="./js/world/layer2_capital.js?v=51"></script>
-  <script src="./js/world/layer3_district.js?v=51"></script>
-  <script src="./js/world/layer4_interior.js?v=51"></script>
-  <script src="./js/world/world_manager.js?v=51"></script>
-  <script src="./js/civ_engine.js?v=51"></script>
+  <script src="./js/assets_manifest.js?v=52"></script>
+  <script src="./js/prestige_core.js?v=52"></script>
+  <script src="./js/ui_tooltip.js?v=52"></script>
+  <script src="./js/shared_species.js?v=52"></script>
+  <script src="./js/civ_data.js?v=52"></script>
+  <script src="./js/civ_scene.js?v=52"></script>
+  <script src="./js/vendor/pixi-legacy.min.js?v=52"></script>
+  <script src="./js/world/shaders.js?v=52"></script>
+  <script src="./js/world/world_core.js?v=52"></script>
+  <script src="./js/world/layer0_planet.js?v=52"></script>
+  <script src="./js/world/layer1_continent.js?v=52"></script>
+  <script src="./js/world/layer2_capital.js?v=52"></script>
+  <script src="./js/world/layer3_district.js?v=52"></script>
+  <script src="./js/world/layer4_interior.js?v=52"></script>
+  <script src="./js/world/world_manager.js?v=52"></script>
+  <script src="./js/civ_engine.js?v=52"></script>
 </body>
 </html>

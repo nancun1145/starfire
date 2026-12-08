@@ -6,7 +6,81 @@
   <title>星火纪元 · 史前演化 (EPOCH: Genesis)</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230f766e'/%3E%3Cpath d='M16 5l3 8 8 3-8 3-3 8-3-8-8-3 8-3z' fill='%23fde68a'/%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-  <link rel="stylesheet" href="./css/style.css" />
+  <link rel="stylesheet" href="./css/style.css?v=52" />
+  <style>
+    /* v9 Era 0 HiDPI Crisp Pixel-Beveled Strategy Badges (harmonized with civ.html) */
+    #bioStage .pixel-badge,
+    #cellBadgeLayer .cell-badge,
+    #cellBadgeLayer .pixel-badge {
+      padding: 2px 7px;
+      border-radius: 2px;
+      font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", "Hiragino Sans GB", system-ui, -apple-system, sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1.2;
+      letter-spacing: 0.02em;
+      color: #fef3c7;
+      background: rgba(20, 17, 13, 0.86);
+      border: 1px solid rgba(217, 166, 72, 0.88);
+      text-shadow: 0 1px 0 rgba(0, 0, 0, 0.92), 0 0 2px rgba(0, 0, 0, 0.45);
+      box-shadow:
+        0 2px 0 rgba(0, 0, 0, 0.62),
+        inset 0 1px 0 rgba(255, 241, 198, 0.24),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.36);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      text-rendering: optimizeLegibility;
+    }
+    #bioStage #badgeVent {
+      background: rgba(24, 18, 12, 0.86);
+      border-color: rgba(245, 184, 65, 0.9);
+      color: #fef3c7;
+    }
+    #bioStage #badgeMineral {
+      background: rgba(34, 16, 11, 0.88);
+      border-color: rgba(251, 146, 60, 0.9);
+      color: #ffedd5;
+    }
+    #bioStage #badgeReef {
+      background: rgba(10, 28, 26, 0.86);
+      border-color: rgba(74, 222, 128, 0.86);
+      color: #dcfce7;
+    }
+    #bioStage #badgeShore {
+      background: rgba(28, 22, 11, 0.86);
+      border-color: rgba(250, 204, 21, 0.88);
+      color: #fef9c3;
+    }
+    #bioStage #badgePhage.pixel-badge-danger {
+      background: rgba(50, 12, 20, 0.92);
+      border-color: #fb7185;
+      color: #ffe4e6;
+      box-shadow:
+        0 2px 0 rgba(0, 0, 0, 0.68),
+        inset 0 1px 0 rgba(255, 228, 230, 0.28),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.42);
+    }
+    #bioStage #badgePhage.pixel-badge-hunt {
+      background: rgba(44, 25, 9, 0.92);
+      border-color: #fbbf24;
+      color: #fef3c7;
+    }
+    #bioStage #badgePhage.pixel-badge-decomp {
+      background: rgba(9, 34, 24, 0.92);
+      border-color: #34d399;
+      color: #d1fae5;
+    }
+    #cellBadgeLayer .cell-badge,
+    #cellBadgeLayer .pixel-badge {
+      background: rgba(9, 27, 38, 0.86);
+      border-color: rgba(94, 234, 212, 0.84);
+      color: #e6fffa;
+      box-shadow:
+        0 2px 0 rgba(2, 12, 20, 0.66),
+        inset 0 1px 0 rgba(204, 251, 241, 0.24),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.4);
+    }
+  </style>
 </head>
 <body class="antialiased selection:bg-amber-200/75 selection:text-stone-900 overflow-x-hidden md:overflow-hidden">
 
@@ -19,7 +93,7 @@
       <div class="flex items-center gap-2 flex-wrap">
         <div class="inline-flex items-center rounded bg-stone-200/90 border border-stone-300 p-0.5 mono text-xs shadow-2xs">
           <span class="px-2 py-0.5 rounded bg-teal-800 text-amber-50 font-bold">史前演化</span>
-          <a href="./civ.html" class="px-2 py-0.5 rounded text-stone-700 hover:bg-white hover:text-amber-900 font-semibold transition" data-tip-title="统一连贯文明演进" data-tip-body="进入同一聚落从石器 → 青铜 → 铁器无缝演进、永不清零的文明世界。">文明演进</a>
+          <a href="./civ.html?v=52" class="px-2 py-0.5 rounded text-stone-700 hover:bg-white hover:text-amber-900 font-semibold transition" data-tip-title="统一连贯文明演进" data-tip-body="进入同一聚落从石器 → 青铜 → 铁器无缝演进、永不清零的文明世界。">文明演进</a>
         </div>
         <span class="font-bold text-sm text-stone-900 tracking-tight">生命起源</span>
         <span id="stageBadge" class="text-xs px-2 py-0.5 rounded-full bg-amber-100 text-amber-950 border border-amber-400/80 font-semibold">
@@ -198,9 +272,9 @@
             </div>
           </div>
 
-          <!-- 视窗外框：舞台始终保持 416:234（16:9）比例，多余空间用深色边框填充，保证能看到全景 -->
+          <!-- 视窗外框：舞台始终保持 16:9（640×360 原生像素合成）比例，多余空间用深色边框填充，保证能看到全景 -->
           <div id="stageFrame" class="stage-frame w-full flex items-center justify-center">
-          <div id="bioStage" class="relative overflow-hidden cursor-grab active:cursor-grabbing bg-[#143844]" style="width:100%;aspect-ratio:416/234;">
+          <div id="bioStage" class="relative overflow-hidden cursor-grab active:cursor-grabbing bg-[#143844]" style="width:100%;aspect-ratio:16/9;">
             <!-- WebGL 2.5D Atmospheric Diorama Canvas -->
             <canvas id="pixelStageCanvas" class="w-full h-full block pixel-art-img"></canvas>
 
@@ -226,9 +300,9 @@
 
             <!-- 3D Projected Landmark Badges -->
             <div id="badgeVent" class="pixel-badge">热泉 +RNA</div>
-            <div id="badgeMineral" class="pixel-badge hidden" style="border-color:#c2410c; color:#9a3412;">晶洞 +蛋白</div>
-            <div id="badgeReef" class="pixel-badge" style="border-color:#4d7c0f; color:#365314;">叠层石 +DNA</div>
-            <div id="badgeShore" class="pixel-badge hidden" style="border-color:#854d0e; color:#713f12;">浅滩 +生物质</div>
+            <div id="badgeMineral" class="pixel-badge hidden">晶洞 +蛋白</div>
+            <div id="badgeReef" class="pixel-badge">叠层石 +DNA</div>
+            <div id="badgeShore" class="pixel-badge hidden">浅滩 +生物质</div>
             <div id="badgePhage" class="pixel-badge pixel-badge-danger hidden">病毒 (点击消灭)</div>
 
           </div>
@@ -496,10 +570,10 @@
 
   <div id="toast" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 px-3.5 py-1.5 rounded-lg bg-stone-800 text-amber-50 text-xs shadow-lg opacity-0 pointer-events-none transition-opacity duration-200"></div>
 
-  <script src="./js/assets_manifest.js"></script>
-  <script src="./js/prestige_core.js"></script>
-  <script src="./js/ui_tooltip.js"></script>
-  <script src="./js/map_layouts.js"></script>
-  <script src="./js/game.js"></script>
+  <script src="./js/assets_manifest.js?v=52"></script>
+  <script src="./js/prestige_core.js?v=52"></script>
+  <script src="./js/ui_tooltip.js?v=52"></script>
+  <script src="./js/map_layouts.js?v=52"></script>
+  <script src="./js/game.js?v=52"></script>
 </body>
 </html>

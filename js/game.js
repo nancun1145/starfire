@@ -4207,6 +4207,12 @@
 
       // 调试：强制显示某张场景图（window.__forceScene('map_carb_swamp')；传 null 取消）
       let debugSceneKey = null;
+      const ASSET_VER = '52';
+      function withAssetVer(url) {
+        if (!url || typeof url !== 'string') return url;
+        if (url.startsWith('data:') || url.includes('?')) return url;
+        return `${url}?v=${ASSET_VER}`;
+      }
       // 地图图片按需加载：assets_manifest 里还没登记的新地图（美术刚交付）也能显示；
       // 图片不存在就安静失败，继续沿 fallback 链用旧图
       function ensureMapImage(key) {
@@ -4214,7 +4220,7 @@
         const im = new Image();
         im.onload = () => { if (ctx2d && pxCanvas) renderPixelScene(performance.now(), 0); };
         im.onerror = () => { im.__failed = true; };
-        im.src = SPRITE_URIS[key] || `./assets/maps/${key}.webp`;
+        im.src = withAssetVer(SPRITE_URIS[key] || `./assets/maps/${key}.webp`);
         IMG_POOL[key] = im;
       }
       window.__forceScene = (key) => {
@@ -4327,14 +4333,32 @@
       const pxCanvas = document.getElementById('pixelStageCanvas');
       const ctx2d = pxCanvas.getContext('2d', { alpha: false });
 
-      // 416 x 234 Native Pixel-Art Framebuffer (~2x-3x crisp integer-feel pixel blocks!)
+      // 416 x 234 Logical Pixel Space (layouts, hitboxes, camera, procedural FX)
+      // + 640 x 360 Native Option-A Display Composite Framebuffer (full-res maps & sprites!)
       const WORLD_W = 416;
       const WORLD_H = 234;
+      const HI_W = 640;
+      const HI_H = 360;
+      const RSX = HI_W / WORLD_W;
+      const RSY = HI_H / WORLD_H;
+
       const worldCanvas = document.createElement('canvas');
       worldCanvas.width = WORLD_W;
       worldCanvas.height = WORLD_H;
-      const wCtx = worldCanvas.getContext('2d', { alpha: false });
+      const wCtx = worldCanvas.getContext('2d');
       wCtx.imageSmoothingEnabled = false;
+
+      const hiCanvas = document.createElement('canvas');
+      hiCanvas.width = HI_W;
+      hiCanvas.height = HI_H;
+      const hiCtx = hiCanvas.getContext('2d', { alpha: false });
+      hiCtx.imageSmoothingEnabled = false;
+
+      function flushWorldToHi() {
+        hiCtx.imageSmoothingEnabled = false;
+        hiCtx.drawImage(worldCanvas, 0, 0, WORLD_W, WORLD_H, 0, 0, HI_W, HI_H);
+        wCtx.clearRect(0, 0, WORLD_W, WORLD_H);
+      }
 
       // 4x4 Ordered Bayer Threshold Matrix (0..1) for Authentic Retro Pixel Dithering & Point Lights!
       const BAYER4 = [
@@ -4351,7 +4375,7 @@
             assetsReadyCount++;
             if (ctx2d && pxCanvas) renderPixelScene(performance.now(), 0);
           };
-          im.src = uri;
+          im.src = withAssetVer(uri);
           IMG_POOL[key] = im;
         });
       }
@@ -4494,8 +4518,8 @@
         if (stageExpanded && frameEl) {
           maxH = Math.max(200, frameEl.clientHeight || (window.innerHeight - 60));
         } else {
-          // 标准视窗：高度不超过屏幕高度的 56%，避免把下方面板挤没
-          maxH = Math.max(200, Math.min(window.innerHeight * 0.56, 680));
+          // 标准视窗：高度不超过屏幕高度的 56%，上限 720px（与 civ.html 统一大视窗体验）
+          maxH = Math.max(220, Math.min(window.innerHeight * 0.56, 720));
         }
         let w = availW;
         let h = w / ratio;
@@ -4676,16 +4700,20 @@
       }
 
       function drawPixelOvalShadow(ctx, cx, cy, rx, ry) {
-        const ix = Math.round(cx), iy = Math.round(cy);
-        const irx = Math.max(2, Math.round(rx)), iry = Math.max(1, Math.round(ry));
-        ctx.fillStyle = 'rgba(10, 26, 34, 0.32)';
+        const useHi = (ctx === wCtx);
+        const tCtx = useHi ? hiCtx : ctx;
+        const ix = Math.round(cx * (useHi ? RSX : 1));
+        const iy = Math.round(cy * (useHi ? RSY : 1));
+        const irx = Math.max(2, Math.round(rx * (useHi ? RSX : 1)));
+        const iry = Math.max(1, Math.round(ry * (useHi ? RSY : 1)));
+        tCtx.fillStyle = 'rgba(10, 24, 32, 0.30)';
         for (let dy = -iry; dy <= iry; dy++) {
           const span = Math.round(irx * Math.sqrt(Math.max(0, 1 - (dy * dy) / (iry * iry + 0.2))));
           for (let dx = -span; dx <= span; dx++) {
             // Bayer-dithered outer shadow rim so shadow looks hand-pixeled!
             const edgeDist = (dx * dx) / (span * span + 1);
-            if (edgeDist < 0.65 || BAYER4[(iy + dy) & 3][(ix + dx) & 3] < 0.5) {
-              ctx.fillRect(ix + dx, iy + dy, 1, 1);
+            if (edgeDist < 0.62 || BAYER4[(iy + dy) & 3][(ix + dx) & 3] < 0.5) {
+              tCtx.fillRect(ix + dx, iy + dy, 1, 1);
             }
           }
         }
@@ -4741,43 +4769,58 @@
 
       function drawCrispSpritePx(ctx, img, cx, cy, w, h, flipX = false, alpha = 1) {
         if (!img || !img.complete || !img.naturalWidth) return;
-        const dw = Math.max(4, Math.round(w));
-        const dh = Math.max(4, Math.round(h));
-        const x0 = Math.round(cx - dw * 0.5);
-        const y0 = Math.round(cy - dh * 0.5);
-        ctx.save();
-        if (alpha < 1) ctx.globalAlpha = alpha;
+        const useHi = (ctx === wCtx);
+        const tCtx = useHi ? hiCtx : ctx;
+        const sx = useHi ? RSX : 1;
+        const sy = useHi ? RSY : 1;
+        const tcx = cx * sx;
+        const tcy = cy * sy;
+        const dw = Math.max(4, Math.round(w * sx));
+        const dh = Math.max(4, Math.round(h * sy));
+        const x0 = Math.round(tcx - dw * 0.5);
+        const y0 = Math.round(tcy - dh * 0.5);
+        tCtx.save();
+        tCtx.imageSmoothingEnabled = false;
+        if (alpha < 1) tCtx.globalAlpha = alpha;
         if (flipX) {
-          ctx.translate(Math.round(cx), y0);
-          ctx.scale(-1, 1);
-          ctx.drawImage(img, -Math.round(dw * 0.5), 0, dw, dh);
+          tCtx.translate(Math.round(tcx), y0);
+          tCtx.scale(-1, 1);
+          tCtx.drawImage(img, -Math.round(dw * 0.5), 0, dw, dh);
         } else {
-          ctx.drawImage(img, x0, y0, dw, dh);
+          tCtx.drawImage(img, x0, y0, dw, dh);
         }
-        ctx.restore();
+        tCtx.restore();
       }
 
       function drawSwimmingSpritePx(ctx, img, cx, cy, w, h, t, freq, ampPx, flipX = false) {
         if (!img || !img.complete || !img.naturalWidth) return;
-        const dw = Math.max(6, Math.round(w));
-        const dh = Math.max(4, Math.round(h));
-        const slices = Math.min(14, Math.max(6, Math.round(dw / 4)));
+        const useHi = (ctx === wCtx);
+        const tCtx = useHi ? hiCtx : ctx;
+        const sx = useHi ? RSX : 1;
+        const sy = useHi ? RSY : 1;
+        const tcx = cx * sx;
+        const tcy = cy * sy;
+        const dw = Math.max(6, Math.round(w * sx));
+        const dh = Math.max(4, Math.round(h * sy));
+        const effAmp = ampPx * sy;
+        const slices = Math.min(useHi ? 18 : 14, Math.max(6, Math.round(dw / 4)));
         const sw = img.naturalWidth / slices;
         const sliceW = dw / slices;
-        ctx.save();
-        ctx.translate(Math.round(cx), Math.round(cy));
-        if (flipX) ctx.scale(-1, 1);
+        tCtx.save();
+        tCtx.imageSmoothingEnabled = false;
+        tCtx.translate(Math.round(tcx), Math.round(tcy));
+        if (flipX) tCtx.scale(-1, 1);
         for (let i = 0; i < slices; i++) {
           const u = i / (slices - 1);
-          const tailAmp = (1 - u * 0.72) * ampPx;
+          const tailAmp = (1 - u * 0.72) * effAmp;
           const wave = Math.sin(t * freq - u * 3.6) * 0.78 + Math.sin(t * freq * 1.75 - u * 5.2 + 0.6) * 0.22;
           const wy = Math.round(wave * tailAmp);
           const dx = Math.round(-dw * 0.5 + i * sliceW);
           const nextDx = Math.round(-dw * 0.5 + (i + 1) * sliceW);
           const colW = Math.max(1, nextDx - dx);
-          ctx.drawImage(img, i * sw, 0, sw, img.naturalHeight, dx, Math.round(-dh * 0.5) + wy, colW, dh);
+          tCtx.drawImage(img, i * sw, 0, sw, img.naturalHeight, dx, Math.round(-dh * 0.5) + wy, colW, dh);
         }
-        ctx.restore();
+        tCtx.restore();
       }
 
       /* =====================================================================
@@ -5043,9 +5086,13 @@
             const py = cy + (isSessile ? 0 : (isFly ? Math.round(Math.sin(t * 3.0) * 3.2 + Math.sin(t * 5.2) * 0.7) : (isAq ? bob : Math.round(Math.sin(t * 2.1) * 0.7))));
             drawPixelOvalShadow(ctx, cx + swayX, cy + (isFly ? 24 : Math.max(18, Math.round(dh * 0.42))), Math.max(12, Math.round(dw * 0.32)), 4);
             if (isAq) {
-              ctx.fillStyle = 'rgba(204, 251, 241, 0.65)';
+              const useHi = (ctx === wCtx);
+              const rCtx = useHi ? hiCtx : ctx;
+              const rsx = useHi ? RSX : 1;
+              const rsy = useHi ? RSY : 1;
+              rCtx.fillStyle = 'rgba(204, 251, 241, 0.65)';
               const rw = 18 + Math.round(Math.sin(t * 2.1) * 2.5 + Math.cos(t * 3.5) * 0.8);
-              ctx.fillRect(Math.round(cx + swayX - rw), Math.round(cy + 16), rw * 2, 1);
+              rCtx.fillRect(Math.round((cx + swayX - rw) * rsx), Math.round((cy + 16) * rsy), Math.round(rw * 2 * rsx), Math.max(1, Math.round(rsy)));
             }
             if (isAq || isFly) {
               drawSwimmingSpritePx(ctx, spImg, cx + swayX, py, dw, dh, t, 3.6, 1.4, false);
@@ -6711,15 +6758,19 @@
         const wSpr = sw.w[0], wSum = sw.w[1], wAut = sw.w[2], wWin = sw.w[3];
         const minEp = (o) => !o || !(o.minEpoch > epNum);
 
-        wCtx.imageSmoothingEnabled = false;
-        wCtx.fillStyle = '#143844';
-        wCtx.fillRect(0, 0, WORLD_W, WORLD_H);
+        hiCtx.imageSmoothingEnabled = false;
+        hiCtx.fillStyle = '#143844';
+        hiCtx.fillRect(0, 0, HI_W, HI_H);
 
-        // 1. PixelOE + Bayer-Dithered 416x234 Ecological Epoch Base Map!
+        // 1. Native 640x360 Option-A Ecological Epoch Base Map!
         const bgImg = IMG_POOL[epInfo.drawKey] || IMG_POOL[DEFAULT_SCENE];
         if (bgImg && bgImg.complete && bgImg.naturalWidth) {
-          wCtx.drawImage(bgImg, 0, 0, WORLD_W, WORLD_H);
+          hiCtx.drawImage(bgImg, 0, 0, HI_W, HI_H);
         }
+
+        // Transparent 416x234 procedural FX canvas (composited cleanly over 640x360 Option-A scene)
+        wCtx.imageSmoothingEnabled = false;
+        wCtx.clearRect(0, 0, WORLD_W, WORLD_H);
 
         // 2. Dynamic Pixel Water Caustics, Swaying Kelp, Coastal Ferns & Waterfall!
         if (decor.caustics && !isSnow) {
@@ -6804,7 +6855,11 @@
           }
         }
 
+        // Composite procedural ground/water FX onto 640x360 framebuffer BEFORE sprites
+        flushWorldToHi();
+
         // 3. 引擎叠画的地标精灵（例如默认海底图的晶洞 geode；地图里已画好的地标不写 sprite）
+        let drewLandmarkSparkle = false;
         for (const lm of (sceneLayout.landmarks || [])) {
           if (!lm.sprite || !isLandmarkActive(lm)) continue;
           const sImg = IMG_POOL[lm.sprite];
@@ -6818,9 +6873,11 @@
             if (Math.sin(t * 4.0 + si * 1.7) > 0.25) {
               const sa = t * 1.1 + si * 1.57;
               pxDot(wCtx, lm.x + Math.cos(sa) * 13, lm.y - 4 + Math.sin(sa * 1.4) * 9, si % 2 === 0 ? '#fef08a' : '#f5d0fe', 2, 1);
+              drewLandmarkSparkle = true;
             }
           }
         }
+        if (drewLandmarkSparkle) flushWorldToHi();
 
         // 4. Epoch-Gated Prehistoric Marine Wildlife (layout fauna)
         if (fauna.trilobites && minEp(fauna.trilobites)) {
@@ -6877,6 +6934,8 @@
         if (cellRecoil > 0) cellRecoil = Math.max(0, cellRecoil - dt * 7);
         const hp = getHeroWorldPos();
         drawEvolvingPixelOrganism(wCtx, hp.x, hp.y, t, recoilBoost);
+        // Composite any procedural hero (rna/cell/volvox/medusa/pikaia/flora) & tiktaalik impulse dots
+        flushWorldToHi();
 
         // 6. Rising Outlined Pixel Steam/Bubbles（起点来自 decor.ventBubbles / reefBubbles）
         const ventSpdMult = epNum === 1 ? 1.45 : (1.0 + 0.45 * wAut + 0.18 * wWin);
@@ -6919,6 +6978,8 @@
         }
 
         if (predator.active) {
+          // Composite bubbles & floating boon vesicle before encounter shadow/sprite
+          flushWorldToHi();
           const enc = getActiveEncounter();
           const isDecomp = enc.kind === 'decomp';
           const bobAmp = isDecomp ? 0 : (enc.kind === 'prey' ? 1.8 : 2.2);
@@ -7115,6 +7176,9 @@
           }
         }
 
+        // Composite foreground particles, weather motes, Bayer point lights & sunbeams onto 640x360 framebuffer
+        flushWorldToHi();
+
         // 平滑连续四季环境色温润色（无危机遮罩时生效）
         if (!epInfo.crisis) {
           const pal = landSeasonMode
@@ -7125,37 +7189,37 @@
           const bb = Math.round(pal[0][2] * wSpr + pal[1][2] * wSum + pal[2][2] * wAut + pal[3][2] * wWin);
           const aa = pal[0][3] * wSpr + pal[1][3] * wSum + pal[2][3] * wAut + pal[3][3] * wWin;
           if (aa > 0.005) {
-            wCtx.fillStyle = `rgba(${rr}, ${gg}, ${bb}, ${aa.toFixed(3)})`;
-            wCtx.fillRect(0, 0, WORLD_W, WORLD_H);
+            hiCtx.fillStyle = `rgba(${rr}, ${gg}, ${bb}, ${aa.toFixed(3)})`;
+            hiCtx.fillRect(0, 0, HI_W, HI_H);
           }
         }
         if (snowFx.coldK > 0) {
           // Cold water: uniform mild desaturation + icy blue grade (fades in/out over ~4s)
-          wCtx.save();
-          wCtx.globalCompositeOperation = 'saturation';
-          wCtx.globalAlpha = 0.32 * snowFx.coldK;
-          wCtx.fillStyle = '#808080';
-          wCtx.fillRect(0, 0, WORLD_W, WORLD_H);
-          wCtx.globalCompositeOperation = 'multiply';
-          wCtx.globalAlpha = 0.5 * snowFx.coldK;
-          wCtx.fillStyle = '#cfe2f3';
-          wCtx.fillRect(0, 0, WORLD_W, WORLD_H);
-          wCtx.restore();
+          hiCtx.save();
+          hiCtx.globalCompositeOperation = 'saturation';
+          hiCtx.globalAlpha = 0.32 * snowFx.coldK;
+          hiCtx.fillStyle = '#808080';
+          hiCtx.fillRect(0, 0, HI_W, HI_H);
+          hiCtx.globalCompositeOperation = 'multiply';
+          hiCtx.globalAlpha = 0.5 * snowFx.coldK;
+          hiCtx.fillStyle = '#cfe2f3';
+          hiCtx.fillRect(0, 0, HI_W, HI_H);
+          hiCtx.restore();
         }
         if (epochTransitionFlash > 0) {
-          wCtx.fillStyle = `rgba(254, 249, 195, ${(epochTransitionFlash * 0.25).toFixed(3)})`;
-          wCtx.fillRect(0, 0, WORLD_W, WORLD_H);
+          hiCtx.fillStyle = `rgba(254, 249, 195, ${(epochTransitionFlash * 0.25).toFixed(3)})`;
+          hiCtx.fillRect(0, 0, HI_W, HI_H);
           epochTransitionFlash = Math.max(0, epochTransitionFlash - dt * 1.4);
         }
 
-        // Blit 416 x 234 Pixel Canvas to Screen with Nearest-Neighbor Scaling!
+        // Blit Native 640 x 360 Option-A Composite Canvas to Screen with Nearest-Neighbor Scaling!
         const vt = getViewTransform();
         ctx2d.imageSmoothingEnabled = false;
         ctx2d.fillStyle = '#143844';
         ctx2d.fillRect(0, 0, vt.cw, vt.ch);
         ctx2d.drawImage(
-          worldCanvas,
-          0, 0, WORLD_W, WORLD_H,
+          hiCanvas,
+          0, 0, HI_W, HI_H,
           vt.ox, vt.oy, Math.round(WORLD_W * vt.scale), Math.round(WORLD_H * vt.scale)
         );
 
@@ -8740,7 +8804,7 @@
       function renderSpeciesIconHtml(sp, sizeCls = 'w-9 h-9') {
         const uri = (sp && SPRITE_URIS[sp.id]) || (sp && sp.heroSprite && SPRITE_URIS[sp.heroSprite]) || '';
         if (uri) {
-          return `<img src="${uri}" alt="${sp.name}" class="${sizeCls} object-contain shrink-0 pixel-art-img rounded bg-amber-50/70 border border-stone-200/80 p-0.5" />`;
+          return `<img src="${withAssetVer(uri)}" alt="${sp.name}" class="${sizeCls} object-contain shrink-0 pixel-art-img rounded bg-amber-50/70 border border-stone-200/80 p-0.5" />`;
         }
         const g = sp && getGenusDef(sp.genusId);
         const k = (g && g.kingdom) || 'animal';
@@ -11471,7 +11535,7 @@
             try {
               if (handoff) localStorage.setItem('starfire_era0_handoff', JSON.stringify(handoff));
             } catch (_) {}
-            window.location.href = './civ.html?from=era0';
+            window.location.href = './civ.html?from=era0&v=52';
           });
         }
       }

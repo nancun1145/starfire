@@ -161,6 +161,31 @@
       host.insertBefore(view, host.firstChild || null);
     }
 
+    // Locate or create independent HiDPI DOM label overlay mounted inside host above app.view
+    let overlayRoot = host ? host.querySelector('#worldLabelOverlay') : null;
+    let createdOverlayRoot = false;
+    if (host) {
+      try {
+        const cs = window.getComputedStyle ? window.getComputedStyle(host) : null;
+        if (cs && cs.position === 'static') {
+          host.style.position = 'relative';
+        }
+      } catch (_) { /* ignore */ }
+
+      if (!overlayRoot) {
+        overlayRoot = document.createElement('div');
+        overlayRoot.id = 'worldLabelOverlay';
+        overlayRoot.className = 'sf-world-overlay';
+        host.appendChild(overlayRoot);
+        createdOverlayRoot = true;
+      } else {
+        if (!overlayRoot.classList.contains('sf-world-overlay')) {
+          overlayRoot.classList.add('sf-world-overlay');
+        }
+        overlayRoot.textContent = '';
+      }
+    }
+
     const rendererType = app.renderer ? app.renderer.type : -1;
     const isWebGL = !!(PIXI.RENDERER_TYPE && rendererType === PIXI.RENDERER_TYPE.WEBGL);
 
@@ -172,8 +197,9 @@
     // Scene Graph Hierarchy
     //   rootContainer
     //     ├── worldLayerContainer  (camera-transformed: x, y, scale)
-    //     ├── fxContainer          (floating hints & click bursts)
-    //     └── screenHudContainer   (screen-space badges, zoom indicator, transition overlay)
+    //     ├── fxContainer          (click bursts & particle sparks)
+    //     └── screenHudContainer   (screen-space overlays & cloud transitions)
+    //   DOM #worldLabelOverlay     (independent crisp HiDPI labels, zoom pill & hints)
     // -----------------------------------------------------------------------
     const rootContainer = new PIXI.Container();
     rootContainer.name = 'rootContainer';
@@ -199,41 +225,13 @@
     rootContainer.addChild(screenHudContainer);
     app.stage.addChild(rootContainer);
 
-    // Optional screen-space zoom badge inside screenHudContainer
-    const zoomBadgeContainer = new PIXI.Container();
-    zoomBadgeContainer.name = 'zoomIndicator';
-    zoomBadgeContainer.zIndex = 9000;
-    zoomBadgeContainer.visible = false;
-    const zoomBadgeBg = new PIXI.Graphics();
-    const zoomBadgeText = new PIXI.Text('1.00×', {
-      fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
-      fontSize: 10,
-      fontWeight: '700',
-      fill: '#fef3c7',
-      stroke: '#0f172a',
-      strokeThickness: 2
-    });
-    zoomBadgeText.position.set(6, 3);
-    zoomBadgeContainer.addChild(zoomBadgeBg);
-    zoomBadgeContainer.addChild(zoomBadgeText);
-    zoomBadgeContainer.position.set(viewW - 56, viewH - 24);
-    screenHudContainer.addChild(zoomBadgeContainer);
-    let zoomBadgeTimer = 0;
-
+    // Forward zoom badge notifications to the crisp HiDPI DOM overlay (defined below)
+    let overlay = null;
     function showZoomBadge(zoomVal) {
-      const label = zoomVal.toFixed(2) + '×';
-      zoomBadgeText.text = label;
-      const bw = Math.max(44, Math.ceil(zoomBadgeText.width) + 12);
-      const bh = 18;
-      zoomBadgeBg.clear();
-      zoomBadgeBg.beginFill(0x0f172a, 0.72);
-      zoomBadgeBg.lineStyle(1, 0xf59e0b, 0.55);
-      zoomBadgeBg.drawRoundedRect(0, 0, bw, bh, 4);
-      zoomBadgeBg.endFill();
-      zoomBadgeContainer.position.set(viewW - bw - 8, viewH - bh - 8);
-      zoomBadgeContainer.visible = true;
-      zoomBadgeContainer.alpha = 1;
-      zoomBadgeTimer = 1.6;
+      if (overlay) overlay.showZoom(zoomVal);
+    }
+    function hideZoomBadge() {
+      if (overlay) overlay.hideZoom();
     }
 
     // -----------------------------------------------------------------------
@@ -267,6 +265,7 @@
       inside: false,
       down: false,
       isDragging: false,
+      fromLabel: false,
       pointerId: null,
       downSx: 0,
       downSy: 0,
@@ -380,6 +379,8 @@
       camera.isDragging = false;
       pointerState.isDragging = false;
       pointerState.down = false;
+      pointerState.fromLabel = false;
+      if (overlayRoot) overlayRoot.classList.remove('is-dragging');
 
       camera.targetZoom = startZoom;
       camera.targetX = startX;
@@ -389,8 +390,7 @@
       camera.zoom = camera.targetZoom;
       camera.x = camera.targetX;
       camera.y = camera.targetY;
-      zoomBadgeTimer = 0;
-      zoomBadgeContainer.visible = false;
+      hideZoomBadge();
       applyCameraTransform();
 
       view.style.cursor = camera.pannable ? 'grab' : 'default';
@@ -550,6 +550,18 @@
       camera.isDragging = false;
     }
 
+    let activeLabelDragEntry = null;
+    function handleLabelWindowPointerMove(e) {
+      handlePointerMove(e);
+      if (pointerState.isDragging && activeLabelDragEntry) {
+        activeLabelDragEntry.suppressNextClick = true;
+      }
+    }
+    function stopLabelWindowDrag() {
+      window.removeEventListener('pointermove', handleLabelWindowPointerMove);
+      activeLabelDragEntry = null;
+    }
+
     function handlePointerMove(e) {
       const pos = clientToScreen(e.clientX, e.clientY);
       const now = performance.now();
@@ -561,8 +573,12 @@
           pointerState.isDragging = true;
           camera.isDragging = true;
           view.style.cursor = 'grabbing';
+          if (overlayRoot) overlayRoot.classList.add('is-dragging');
+          if (activeLabelDragEntry) {
+            activeLabelDragEntry.suppressNextClick = true;
+          }
           try {
-            if (typeof view.setPointerCapture === 'function' && e.pointerId !== undefined) {
+            if (!pointerState.fromLabel && typeof view.setPointerCapture === 'function' && e.pointerId !== undefined) {
               view.setPointerCapture(e.pointerId);
             }
           } catch (_) { /* ignore synthetic events */ }
@@ -616,15 +632,23 @@
     }
 
     function finishPointer(e, allowClick) {
-      if (!pointerState.down) return;
+      stopLabelWindowDrag();
+      if (!pointerState.down) {
+        pointerState.fromLabel = false;
+        if (overlayRoot) overlayRoot.classList.remove('is-dragging');
+        return;
+      }
       const wasDragging = pointerState.isDragging;
+      const startedFromLabel = pointerState.fromLabel;
       const pos = e && typeof e.clientX === 'number'
         ? clientToScreen(e.clientX, e.clientY)
         : { sx: pointerState.sx, sy: pointerState.sy };
 
       pointerState.down = false;
       pointerState.isDragging = false;
+      pointerState.fromLabel = false;
       camera.isDragging = false;
+      if (overlayRoot) overlayRoot.classList.remove('is-dragging');
       try {
         if (typeof view.releasePointerCapture === 'function' && pointerState.pointerId !== null) {
           view.releasePointerCapture(pointerState.pointerId);
@@ -644,7 +668,7 @@
         return;
       }
 
-      if (allowClick) {
+      if (allowClick && !startedFromLabel) {
         const dist = Math.hypot(pos.sx - pointerState.downSx, pos.sy - pointerState.downSy);
         if (dist <= DRAG_THRESHOLD_PX) {
           const w = camera.screenToWorld(pos.sx, pos.sy);
@@ -829,6 +853,13 @@
       return count;
     }
 
+    const ASSET_VER = 'v=52';
+    function withAssetVer(url) {
+      if (!url || url.startsWith('data:')) return url;
+      if (/[?&]v=/.test(url)) return url;
+      return url + (url.indexOf('?') >= 0 ? '&' : '?') + ASSET_VER;
+    }
+
     function loadAtlas(manifestUrl) {
       if (!manifestUrl) return Promise.resolve(0);
       if (atlasState.manifests[manifestUrl] && atlasState.manifests[manifestUrl].promise) {
@@ -836,7 +867,7 @@
       }
 
       const dirPrefix = resolveDirPrefix(manifestUrl);
-      const p = loadJson(manifestUrl).then(function (manifest) {
+      const p = loadJson(withAssetVer(manifestUrl)).then(function (manifest) {
         if (!manifest) {
           atlasState.manifests[manifestUrl] = { status: 'missing', frames: 0 };
           return 0;
@@ -848,7 +879,7 @@
         if (Array.isArray(manifest.sheets) && manifest.sheets.length > 0) {
           for (let i = 0; i < manifest.sheets.length; i++) {
             const s = manifest.sheets[i];
-            const sheetUrl = s.path || (dirPrefix + s.file);
+            const sheetUrl = withAssetVer(s.path || (dirPrefix + s.file));
             const sheetKey = s.file || s.id || ('sheet_' + i);
             sheetJobs.push(
               loadHtmlImage(sheetUrl).then(function (img) {
@@ -864,9 +895,9 @@
           // Single-sheet TexturePacker or flat manifest
           const imageName = (manifest.meta && manifest.meta.image) || manifest.image || manifest.sheet;
           if (imageName) {
-            const sheetUrl = (imageName.startsWith('./') || imageName.startsWith('/') || imageName.startsWith('http'))
+            const sheetUrl = withAssetVer((imageName.startsWith('./') || imageName.startsWith('/') || imageName.startsWith('http'))
               ? imageName
-              : (dirPrefix + imageName);
+              : (dirPrefix + imageName));
             sheetJobs.push(
               loadHtmlImage(sheetUrl).then(function (img) {
                 const bt = createCrispBaseTextureFromImage(img);
@@ -888,12 +919,6 @@
       return p;
     }
 
-    const ASSET_VER = 'v=51';
-    function withAssetVer(url) {
-      if (!url || url.startsWith('data:')) return url;
-      return url + (url.indexOf('?') >= 0 ? '&' : '?') + ASSET_VER;
-    }
-
     function resolveAssetUrl(key) {
       if (!key || typeof key !== 'string') return null;
       const manifestPaths = window.STARFIRE_ASSET_PATHS;
@@ -906,7 +931,7 @@
       if (/\.(webp|png|jpg|jpeg)$/i.test(key)) {
         return withAssetVer('./assets/maps/' + key);
       }
-      if (key.startsWith('map_') || key.startsWith('world_') || key.startsWith('interior_') || key.startsWith('capital_')) {
+      if (key.startsWith('map_') || key.startsWith('world_') || key.startsWith('interior_') || key.startsWith('capital_') || key.startsWith('district_') || key.startsWith('planet_')) {
         return withAssetVer('./assets/maps/' + key + '.webp');
       }
       return withAssetVer('./assets/sprites/' + key + '.webp');
@@ -948,10 +973,10 @@
     const defaultAtlasUrls = Array.isArray(o.atlases)
       ? o.atlases
       : (o.autoLoadAtlases === false ? [] : [
-          './assets/atlases/atlas_manifest.json?v=51',
-          './assets/atlases/world_props.json?v=51',
-          './assets/atlases/aoe2_land_atlas.json?v=51',
-          './assets/atlases/aoe2_ocean_atlas.json?v=51'
+          './assets/atlases/atlas_manifest.json?v=52',
+          './assets/atlases/world_props.json?v=52',
+          './assets/atlases/aoe2_land_atlas.json?v=52',
+          './assets/atlases/aoe2_ocean_atlas.json?v=52'
         ]);
 
     const atlasBootPromise = Promise.all(defaultAtlasUrls.map(function (u) {
@@ -1338,45 +1363,371 @@
     }
 
     // -----------------------------------------------------------------------
-    // Floating Hints & Click Bursts (fxContainer)
+    // HiDPI Crisp DOM Label & Floating Hint Manager (core.overlay)
+    // Zero-churn pooled DOM tags rendered at native display resolution above WebGL
     // -----------------------------------------------------------------------
-    const burstGraphics = new PIXI.Graphics();
-    burstGraphics.name = 'clickBurstGraphics';
-    fxContainer.addChild(burstGraphics);
+    const VALID_VARIANTS = {
+      nation: 1, empire: 1, district: 1, doorway: 1, room: 1,
+      exit: 1, header: 1, lock: 1, ocean: 1, beacon: 1, hotspot: 1
+    };
+    const VALID_ALIGNS = {
+      center: 1, bottom: 1, 'bottom-center': 1, top: 1, 'top-center': 1,
+      'top-left': 1, 'top-right': 1, 'bottom-left': 1, 'bottom-right': 1,
+      left: 1, right: 1
+    };
+    const VALID_BADGE_TONES = {
+      gold: 1, teal: 1, emerald: 1, amber: 1, rose: 1, slate: 1, sky: 1
+    };
 
+    const labelPool = new Map(); // id -> pooled DOM descriptor
     const activeHints = [];
-    const activeSparks = [];
-    const activeRings = [];
+    let labelSyncGen = 0;
+    let labelsVisible = true;
+    let zoomBadgeEl = null;
+    let zoomBadgeTimer = 0;
+    let zoomBadgeVisible = false;
 
-    function spawnFloatingHint(text, sxOrWx, syOrWy, color, isWorldCoord) {
-      if (!text) return null;
-      const fillStr = typeof color === 'number'
-        ? '#' + color.toString(16).padStart(6, '0')
-        : (color || '#fff7d6');
-      const txt = new PIXI.Text(String(text), {
-        fontFamily: 'system-ui, "PingFang SC", "Microsoft YaHei", sans-serif',
-        fontSize: 11,
-        fontWeight: '700',
-        fill: fillStr,
-        stroke: '#0f172a',
-        strokeThickness: 3,
-        dropShadow: true,
-        dropShadowColor: '#000000',
-        dropShadowAlpha: 0.55,
-        dropShadowDistance: 1,
-        dropShadowBlur: 0
+    function createPooledLabelEntry(id) {
+      const el = document.createElement('div');
+      el.className = 'sf-wlabel';
+      el.dataset.wlabelId = id;
+
+      const rowEl = document.createElement('div');
+      rowEl.className = 'sf-wlabel-row';
+
+      const iconEl = document.createElement('span');
+      iconEl.className = 'sf-wlabel-icon';
+      iconEl.style.display = 'none';
+
+      const textEl = document.createElement('span');
+      textEl.className = 'sf-wlabel-text';
+
+      const badgeEl = document.createElement('span');
+      badgeEl.className = 'sf-wlabel-badge';
+      badgeEl.style.display = 'none';
+
+      const subEl = document.createElement('div');
+      subEl.className = 'sf-wlabel-sub';
+      subEl.style.display = 'none';
+
+      rowEl.appendChild(iconEl);
+      rowEl.appendChild(textEl);
+      rowEl.appendChild(badgeEl);
+      el.appendChild(rowEl);
+      el.appendChild(subEl);
+
+      const entry = {
+        id: id,
+        el: el,
+        iconEl: iconEl,
+        textEl: textEl,
+        badgeEl: badgeEl,
+        subEl: subEl,
+        sig: '',
+        gen: 0,
+        visible: true,
+        clickable: false,
+        onClick: null,
+        onHover: null,
+        suppressNextClick: false,
+        lastLeft: '',
+        lastTop: '',
+        lastText: null,
+        lastIcon: null,
+        lastBadge: null,
+        lastBadgeTone: null,
+        lastSub: null,
+        lastZIndex: ''
+      };
+
+      el.addEventListener('pointerdown', function (e) {
+        if (!entry.clickable) return;
+        if (e.button !== undefined && e.button !== 0 && e.pointerType !== 'touch') return;
+        entry.suppressNextClick = false;
+        if (camera.pannable) {
+          handlePointerDown(e);
+          pointerState.fromLabel = true;
+          activeLabelDragEntry = entry;
+          window.addEventListener('pointermove', handleLabelWindowPointerMove);
+        }
       });
-      txt.anchor.set(0.5, 0.5);
+
+      el.addEventListener('click', function (e) {
+        if (!entry.clickable) return;
+        e.stopPropagation();
+        if (entry.suppressNextClick) {
+          entry.suppressNextClick = false;
+          return;
+        }
+        if (typeof entry.onClick === 'function') {
+          entry.onClick(e);
+        }
+      });
+
+      el.addEventListener('mouseenter', function (e) {
+        if (!entry.clickable || pointerState.isDragging) return;
+        if (typeof entry.onHover === 'function') {
+          entry.onHover(true, e);
+        }
+      });
+
+      el.addEventListener('mouseleave', function (e) {
+        if (!entry.clickable) return;
+        if (typeof entry.onHover === 'function') {
+          entry.onHover(false, e);
+        }
+      });
+
+      el.addEventListener('wheel', function (e) {
+        handleWheel(e);
+      }, { passive: false });
+
+      if (overlayRoot) {
+        overlayRoot.appendChild(el);
+      }
+      return entry;
+    }
+
+    function syncLabels(items) {
+      if (!overlayRoot) return;
+      labelSyncGen++;
+
+      const list = Array.isArray(items) ? items : [];
+      for (let i = 0; i < list.length; i++) {
+        const item = list[i];
+        if (!item || item.id === undefined || item.id === null) continue;
+        const id = String(item.id);
+        if (!id) continue;
+
+        const isScreen = item.space === 'screen';
+        const rawX = typeof item.x === 'number' && isFinite(item.x) ? item.x : viewW * 0.5;
+        const rawY = typeof item.y === 'number' && isFinite(item.y) ? item.y : viewH * 0.5;
+        const pos = isScreen ? { x: rawX, y: rawY } : camera.worldToScreen(rawX, rawY);
+
+        const isOffscreen = !isScreen && (
+          pos.x < -40 || pos.x > viewW + 40 || pos.y < -30 || pos.y > viewH + 30
+        );
+        const textStr = item.text != null ? String(item.text) : '';
+        const badgeStr = item.badge != null ? String(item.badge) : '';
+        const subStr = item.subtext != null ? String(item.subtext) : '';
+        const iconStr = item.icon != null ? String(item.icon) : '';
+        const isHidden = !!item.hidden || isOffscreen || (!textStr && !badgeStr && !subStr);
+
+        let entry = labelPool.get(id);
+        if (isHidden) {
+          if (entry) {
+            entry.gen = labelSyncGen;
+            entry.onClick = typeof item.onClick === 'function' ? item.onClick : null;
+            entry.onHover = typeof item.onHover === 'function' ? item.onHover : null;
+            entry.clickable = !!item.clickable;
+            if (entry.visible) {
+              entry.el.style.display = 'none';
+              entry.visible = false;
+            }
+          }
+          continue;
+        }
+
+        if (!entry) {
+          entry = createPooledLabelEntry(id);
+          labelPool.set(id, entry);
+        }
+
+        entry.gen = labelSyncGen;
+        entry.onClick = typeof item.onClick === 'function' ? item.onClick : null;
+        entry.onHover = typeof item.onHover === 'function' ? item.onHover : null;
+        entry.clickable = !!item.clickable;
+
+        const variant = (item.variant && VALID_VARIANTS[item.variant]) ? item.variant : 'district';
+        const align = (item.align && VALID_ALIGNS[item.align]) ? item.align : 'center';
+        const isOcean = !!item.isOcean;
+        const badgeTone = (item.badgeTone && VALID_BADGE_TONES[item.badgeTone])
+          ? item.badgeTone
+          : (isOcean ? 'sky' : 'gold');
+        const active = !!item.active;
+        const hovered = !!item.hovered;
+        const dimmed = !!item.dimmed;
+        const clickable = !!item.clickable;
+        const zStr = (typeof item.zIndex === 'number' && isFinite(item.zIndex)) ? String(item.zIndex) : '';
+        const titleStr = item.title != null ? String(item.title) : '';
+
+        const sig = variant + '|' + align + '|' + textStr + '|' + badgeStr + '|' + badgeTone + '|' +
+          subStr + '|' + iconStr + '|' + (isOcean ? 1 : 0) + (active ? 1 : 0) + (hovered ? 1 : 0) +
+          (dimmed ? 1 : 0) + (clickable ? 1 : 0) + '|' + zStr + '|' + titleStr;
+
+        if (entry.sig !== sig) {
+          entry.sig = sig;
+          entry.el.className = 'sf-wlabel sf-wlabel--' + variant + ' sf-walign--' + align +
+            (isOcean ? ' is-ocean' : '') +
+            (active ? ' is-active' : '') +
+            (hovered ? ' is-hovered' : '') +
+            (dimmed ? ' is-dimmed' : '') +
+            (clickable ? ' is-clickable' : '');
+
+          if (entry.lastText !== textStr) {
+            entry.textEl.textContent = textStr;
+            entry.textEl.style.display = textStr ? '' : 'none';
+            entry.lastText = textStr;
+          }
+          if (entry.lastIcon !== iconStr) {
+            entry.iconEl.textContent = iconStr;
+            entry.iconEl.style.display = iconStr ? '' : 'none';
+            entry.lastIcon = iconStr;
+          }
+          if (entry.lastBadge !== badgeStr || entry.lastBadgeTone !== badgeTone) {
+            entry.badgeEl.textContent = badgeStr;
+            entry.badgeEl.className = 'sf-wlabel-badge sf-wbadge--' + badgeTone;
+            entry.badgeEl.style.display = badgeStr ? '' : 'none';
+            entry.lastBadge = badgeStr;
+            entry.lastBadgeTone = badgeTone;
+          }
+          if (entry.lastSub !== subStr) {
+            entry.subEl.textContent = subStr;
+            entry.subEl.style.display = subStr ? '' : 'none';
+            entry.lastSub = subStr;
+          }
+          if (entry.lastZIndex !== zStr) {
+            entry.el.style.zIndex = zStr;
+            entry.lastZIndex = zStr;
+          }
+          if (titleStr) {
+            entry.el.title = titleStr;
+          } else if (entry.el.title) {
+            entry.el.removeAttribute('title');
+          }
+        }
+
+        if (!entry.visible) {
+          entry.el.style.display = '';
+          entry.visible = true;
+        }
+
+        let pctX = (pos.x / viewW) * 100;
+        let pctY = (pos.y / viewH) * 100;
+        if (item.clampEdge !== false) {
+          pctX = clamp(pctX, 4, 96);
+          pctY = clamp(pctY, 5, 95);
+        }
+        const leftStr = pctX.toFixed(2) + '%';
+        const topStr = pctY.toFixed(2) + '%';
+        if (entry.lastLeft !== leftStr) {
+          entry.el.style.left = leftStr;
+          entry.lastLeft = leftStr;
+        }
+        if (entry.lastTop !== topStr) {
+          entry.el.style.top = topStr;
+          entry.lastTop = topStr;
+        }
+      }
+
+      // Remove stale DOM nodes whose id is no longer present in items
+      labelPool.forEach(function (entry, id) {
+        if (entry.gen !== labelSyncGen) {
+          if (activeLabelDragEntry === entry) {
+            stopLabelWindowDrag();
+          }
+          if (entry.el.parentNode) {
+            entry.el.parentNode.removeChild(entry.el);
+          }
+          labelPool.delete(id);
+        }
+      });
+    }
+
+    function clearOverlayHints() {
+      for (let i = 0; i < activeHints.length; i++) {
+        const h = activeHints[i];
+        if (h.el && h.el.parentNode) {
+          h.el.parentNode.removeChild(h.el);
+        }
+      }
+      activeHints.length = 0;
+    }
+
+    function hideZoomOverlay() {
+      zoomBadgeTimer = 0;
+      zoomBadgeVisible = false;
+      if (zoomBadgeEl) {
+        zoomBadgeEl.style.display = 'none';
+        zoomBadgeEl.style.opacity = '0';
+      }
+    }
+
+    function showZoomOverlay(zoomVal) {
+      if (!overlayRoot) return;
+      const z = typeof zoomVal === 'number' && isFinite(zoomVal) ? zoomVal : 1;
+      if (!zoomBadgeEl) {
+        zoomBadgeEl = document.createElement('div');
+        zoomBadgeEl.className = 'sf-wlabel sf-wlabel--zoom';
+        overlayRoot.appendChild(zoomBadgeEl);
+      }
+      const pct = Math.round(z * 100);
+      const label = pct + '%';
+      if (zoomBadgeEl.textContent !== label) {
+        zoomBadgeEl.textContent = label;
+      }
+      zoomBadgeEl.dataset.zoom = z.toFixed(2);
+      if (!zoomBadgeVisible) {
+        zoomBadgeEl.style.display = '';
+        zoomBadgeVisible = true;
+      }
+      zoomBadgeEl.style.opacity = '1';
+      zoomBadgeTimer = 1.6;
+    }
+
+    function clearOverlayLabels(includeHints) {
+      stopLabelWindowDrag();
+      labelPool.forEach(function (entry) {
+        if (entry.el.parentNode) {
+          entry.el.parentNode.removeChild(entry.el);
+        }
+      });
+      labelPool.clear();
+      hideZoomOverlay();
+      if (includeHints === true) {
+        clearOverlayHints();
+      }
+    }
+
+    function spawnOverlayHint(text, sxOrWx, syOrWy, color, isWorldCoord) {
+      if (!text || !overlayRoot) return null;
+
+      // Keep active hint DOM count bounded cleanly under rapid clicks
+      if (activeHints.length >= 24) {
+        const oldest = activeHints.shift();
+        if (oldest && oldest.el && oldest.el.parentNode) {
+          oldest.el.parentNode.removeChild(oldest.el);
+        }
+      }
+
+      const fillStr = typeof color === 'number' && isFinite(color)
+        ? '#' + (color & 0xffffff).toString(16).padStart(6, '0')
+        : (typeof color === 'string' && color.trim() ? color.trim() : '#fff7d6');
+
+      const hexNum = parseColorHex(color, 0xfbbf24);
+      const hr = (hexNum >> 16) & 255;
+      const hg = (hexNum >> 8) & 255;
+      const hb = hexNum & 255;
+
+      const el = document.createElement('div');
+      el.className = 'sf-whint';
+      el.textContent = String(text);
+      el.style.color = fillStr;
+      el.style.borderColor = 'rgba(' + hr + ',' + hg + ',' + hb + ',0.62)';
 
       const isWorld = !!isWorldCoord;
-      const baseX = typeof sxOrWx === 'number' ? sxOrWx : viewW * 0.5;
-      const baseY = typeof syOrWy === 'number' ? syOrWy : viewH * 0.5;
+      const baseX = typeof sxOrWx === 'number' && isFinite(sxOrWx) ? sxOrWx : viewW * 0.5;
+      const baseY = typeof syOrWy === 'number' && isFinite(syOrWy) ? syOrWy : viewH * 0.5;
       const initPos = isWorld ? camera.worldToScreen(baseX, baseY) : { x: baseX, y: baseY };
-      txt.position.set(Math.round(initPos.x), Math.round(initPos.y));
-      fxContainer.addChild(txt);
+      const initPctX = clamp((initPos.x / viewW) * 100, 6, 94);
+      const initPctY = clamp((initPos.y / viewH) * 100, 6, 94);
+      el.style.left = initPctX.toFixed(2) + '%';
+      el.style.top = initPctY.toFixed(2) + '%';
+      el.style.opacity = '0.01';
+      overlayRoot.appendChild(el);
 
       const item = {
-        node: txt,
+        el: el,
         isWorld: isWorld,
         x: baseX,
         y: baseY,
@@ -1386,6 +1737,64 @@
       };
       activeHints.push(item);
       return item;
+    }
+
+    function setOverlayVisible(visible) {
+      labelsVisible = visible !== false;
+      if (overlayRoot) {
+        overlayRoot.classList.toggle('is-labels-hidden', !labelsVisible);
+      }
+      return labelsVisible;
+    }
+
+    overlay = {
+      el: overlayRoot,
+      syncLabels: syncLabels,
+      clear: clearOverlayLabels,
+      spawnHint: spawnOverlayHint,
+      showZoom: showZoomOverlay,
+      hideZoom: hideZoomOverlay,
+      setVisible: setOverlayVisible,
+      isVisible: function isVisible() { return labelsVisible; },
+      getStats: function getStats() {
+        let visCount = 0;
+        labelPool.forEach(function (e) { if (e.visible) visCount++; });
+        return {
+          labels: labelPool.size,
+          visibleLabels: visCount,
+          hints: activeHints.length,
+          zoomVisible: zoomBadgeVisible,
+          labelsVisible: labelsVisible
+        };
+      },
+      destroy: function destroyOverlay() {
+        clearOverlayLabels(true);
+        if (zoomBadgeEl && zoomBadgeEl.parentNode) {
+          zoomBadgeEl.parentNode.removeChild(zoomBadgeEl);
+        }
+        zoomBadgeEl = null;
+        if (overlayRoot) {
+          overlayRoot.classList.remove('is-dragging', 'is-labels-hidden');
+          overlayRoot.textContent = '';
+          if (createdOverlayRoot && overlayRoot.parentNode) {
+            overlayRoot.parentNode.removeChild(overlayRoot);
+          }
+        }
+      }
+    };
+
+    // -----------------------------------------------------------------------
+    // Click Bursts (fxContainer) & HiDPI Floating Hints Bridge
+    // -----------------------------------------------------------------------
+    const burstGraphics = new PIXI.Graphics();
+    burstGraphics.name = 'clickBurstGraphics';
+    fxContainer.addChild(burstGraphics);
+
+    const activeSparks = [];
+    const activeRings = [];
+
+    function spawnFloatingHint(text, sxOrWx, syOrWy, color, isWorldCoord) {
+      return overlay.spawnHint(text, sxOrWx, syOrWy, color, isWorldCoord);
     }
 
     function spawnClickBurst(wx, wy, color, count, isWorldCoord) {
@@ -1421,21 +1830,24 @@
     }
 
     function updateFx(dt) {
-      // Update floating text hints
+      // Update HiDPI DOM floating hints (world-space hints track live camera pan/zoom)
       for (let i = activeHints.length - 1; i >= 0; i--) {
         const h = activeHints[i];
         h.age += dt;
         const p = h.age / h.duration;
         if (p >= 1) {
-          if (h.node.parent) h.node.parent.removeChild(h.node);
-          h.node.destroy(true);
+          if (h.el && h.el.parentNode) h.el.parentNode.removeChild(h.el);
           activeHints.splice(i, 1);
           continue;
         }
         const rise = easeOutCubic(p) * h.risePx;
         const pos = h.isWorld ? camera.worldToScreen(h.x, h.y) : { x: h.x, y: h.y };
-        h.node.position.set(Math.round(pos.x), Math.round(pos.y - rise));
-        h.node.alpha = p < 0.14 ? (p / 0.14) : (p > 0.68 ? clamp(1 - (p - 0.68) / 0.32, 0, 1) : 1);
+        const pctX = clamp((pos.x / viewW) * 100, 6, 94);
+        const pctY = clamp(((pos.y - rise) / viewH) * 100, 5, 95);
+        const alpha = p < 0.14 ? (p / 0.14) : (p > 0.68 ? clamp(1 - (p - 0.68) / 0.32, 0, 1) : 1);
+        h.el.style.left = pctX.toFixed(2) + '%';
+        h.el.style.top = pctY.toFixed(2) + '%';
+        h.el.style.opacity = alpha.toFixed(3);
       }
 
       // Redraw click burst sparks & rings in 1 Graphics pass
@@ -1475,13 +1887,13 @@
         burstGraphics.endFill();
       }
 
-      // Fade out zoom badge
-      if (zoomBadgeTimer > 0) {
+      // Fade out crisp HiDPI DOM zoom badge
+      if (zoomBadgeTimer > 0 && zoomBadgeEl) {
         zoomBadgeTimer -= dt;
         if (zoomBadgeTimer <= 0) {
-          zoomBadgeContainer.visible = false;
+          hideZoomOverlay();
         } else if (zoomBadgeTimer < 0.4) {
-          zoomBadgeContainer.alpha = clamp(zoomBadgeTimer / 0.4, 0, 1);
+          zoomBadgeEl.style.opacity = clamp(zoomBadgeTimer / 0.4, 0, 1).toFixed(3);
         }
       }
     }
@@ -1663,6 +2075,7 @@
       camera: camera,
       pointer: pointerState,
       assets: assets,
+      overlay: overlay,
       createTerrainBaker: createTerrainBaker,
       createFogMask: createFogMask,
       spawnFloatingHint: spawnFloatingHint,
@@ -1709,6 +2122,7 @@
             pannable: camera.pannable
           },
           assets: assets.getStats(),
+          overlay: overlay.getStats(),
           activeHints: activeHints.length,
           activeSparks: activeSparks.length,
           bakers: trackedBakers.size,
@@ -1720,6 +2134,7 @@
         if (destroyed) return;
         destroyed = true;
 
+        stopLabelWindowDrag();
         view.removeEventListener('pointerdown', handlePointerDown);
         view.removeEventListener('pointermove', handlePointerMove);
         window.removeEventListener('pointerup', handlePointerUp);
@@ -1736,10 +2151,9 @@
         trackedFogMasks.forEach(function (m) { m.destroy(); });
         trackedFogMasks.clear();
 
-        for (let i = 0; i < activeHints.length; i++) {
-          try { activeHints[i].node.destroy(true); } catch (_) { /* ignore */ }
+        if (overlay) {
+          try { overlay.destroy(); } catch (_) { /* ignore */ }
         }
-        activeHints.length = 0;
         activeSparks.length = 0;
         activeRings.length = 0;
 

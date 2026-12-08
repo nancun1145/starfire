@@ -241,6 +241,9 @@
         if (console && console.warn) console.warn('[STARFIRE_WORLD] layer unmount error:', err);
       }
     }
+    if (core && core.overlay && typeof core.overlay.clear === 'function') {
+      core.overlay.clear(false);
+    }
     activeLayerMod = null;
     if (mountedContainer) {
       if (mountedContainer.parent) mountedContainer.parent.removeChild(mountedContainer);
@@ -447,10 +450,20 @@
       autoUpdate: false
     });
 
-    // Attach direct action bridge for layers (such as layer4_interior) that invoke core.onZoneAction
+    // Attach direct action & hover bridges for layers and HiDPI DOM overlay pills
     core.onZoneAction = function (zoneId, actionId, payload) {
       if (typeof callbacks.onZoneAction === 'function') {
         callbacks.onZoneAction(zoneId, actionId, payload);
+      }
+    };
+    core.onLockedZoneClick = function (zoneId) {
+      if (typeof callbacks.onLockedZoneClick === 'function') {
+        callbacks.onLockedZoneClick(zoneId);
+      }
+    };
+    core.onHoverChange = function (info, px, py) {
+      if (typeof callbacks.onHoverChange === 'function') {
+        callbacks.onHoverChange(normalizeHoverInfo(info), px, py);
       }
     };
 
@@ -745,6 +758,7 @@
       isOcean: detectIsOcean(lastState, lastProfile),
       layerState: getLayerState(),
       core: core ? core.getDebugInfo() : null,
+      overlay: core && core.overlay && core.overlay.getStats ? core.overlay.getStats() : null,
       activeLayer: layerInfo,
       legacy: legacyInfo,
       registeredLayers: Object.keys(getLayerRegistry())

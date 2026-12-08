@@ -1106,12 +1106,12 @@
     const kTower = isOcean ? 'aoe_o_tower' : 'aoe_tower_stone';  // dark-roofed stone / pearl tower
 
     // 1. West Hillside Ridge Wall (exact 2:1 '/' isometric rampart climbing from W flank to Acropolis shoulder!)
-    // Matches anchors.wallRidge[0..4] with flush wall-to-gatehouse joints (ZERO gaps!)
+    // Tight 34/-17 isometric cadence with tucked tower/gate joints (ZERO gaps!)
     const wStartX = isOcean ? 46 : 40;
     const wStartY = isOcean ? 290 : 292;
-    const stepX = 36;
-    const stepY = -18;
-    const westSteps = 12;
+    const stepX = 34;
+    const stepY = -17;
+    const westSteps = 13;
 
     // West terminal watchtower
     pieces.push({ key: kTower, x: wStartX, y: wStartY + 4, kind: 'tower', scale: 0.88 });
@@ -1126,31 +1126,41 @@
       }
       if (i === 2) {
         // Flush curtain wall joining left tower of West Gatehouse
-        pieces.push({ key: kWallNE, x: mx - 6, y: my + 3, kind: 'wall', scale: 0.94 });
+        pieces.push({ key: kWallNE, x: mx - 3, y: my + 2, kind: 'wall', scale: 0.96 });
         continue;
       }
       if (i === 4) {
         // Flush curtain wall joining right tower of West Gatehouse
-        pieces.push({ key: kWallNE, x: mx + 6, y: my - 3, kind: 'wall', scale: 0.94 });
+        pieces.push({ key: kWallNE, x: mx + 3, y: my - 2, kind: 'wall', scale: 0.96 });
+        continue;
+      }
+      if (i === 6) {
+        // Flush curtain wall bridging SW wall and mid-ridge sentry tower with zero gap
+        pieces.push({ key: kWallNE, x: mx + 2, y: my - 1, kind: 'wall', scale: 0.98 });
         continue;
       }
       if (i === 7) {
         // Mid-ridge dark-roofed sentry tower
-        pieces.push({ key: kTower, x: mx, y: my + 3, kind: 'tower', scale: 0.86 });
+        pieces.push({ key: kTower, x: mx, y: my + 3, kind: 'tower', scale: 0.88 });
         continue;
       }
-      pieces.push({ key: kWallNE, x: mx, y: my, kind: 'wall', scale: 0.94 });
+      if (i === 8) {
+        // Flush curtain wall bridging mid-ridge sentry tower and NE wall with zero gap
+        pieces.push({ key: kWallNE, x: mx - 2, y: my + 1, kind: 'wall', scale: 0.98 });
+        continue;
+      }
+      pieces.push({ key: kWallNE, x: mx, y: my, kind: 'wall', scale: 0.97 });
     }
-    // Acropolis NW Shoulder Bastion Tower
+    // Acropolis NW Shoulder Bastion Tower — seated flush against terminal wall segment
     const nwEndX = wStartX + westSteps * stepX;
     const nwEndY = wStartY + westSteps * stepY;
-    pieces.push({ key: kTower, x: Math.round(nwEndX + 10), y: Math.round(nwEndY) + 2, kind: 'tower', scale: 0.90 });
+    pieces.push({ key: kTower, x: Math.round(nwEndX - 2), y: Math.round(nwEndY) + 2, kind: 'tower', scale: 0.90 });
 
     // 2. East Acropolis-to-Waterfall Bluff Rampart ('\' 2:1 slope descending cleanly east of Citadel dome!)
     // Zero overlap with golden dome, zero disconnected vertical pieces!
     pieces.push({ key: kGateNW, x: 816, y: 66, kind: 'gate', scale: 0.88 });
-    pieces.push({ key: kWallNW, x: 852, y: 84, kind: 'wall', scale: 0.92 });
-    pieces.push({ key: kTower, x: 878, y: 102, kind: 'tower', scale: 0.88 });
+    pieces.push({ key: kWallNW, x: 850, y: 83, kind: 'wall', scale: 0.94 });
+    pieces.push({ key: kTower, x: 876, y: 100, kind: 'tower', scale: 0.88 });
     // Standalone cliff-crest lookout watchtower overlooking the waterfall plunge pool
     pieces.push({ key: kTower, x: 856, y: 180, kind: 'tower', scale: 0.86 });
 
@@ -1159,13 +1169,13 @@
       if (isOcean) {
         // Basalt bridgehead sentry tower + short flank wall guarding eastern approaches
         pieces.push({ key: kTower, x: 808, y: 368, kind: 'tower', scale: 0.90 });
-        pieces.push({ key: kWallNE, x: 772, y: 386, kind: 'wall', scale: 0.88 });
+        pieces.push({ key: kWallNE, x: 780, y: 382, kind: 'wall', scale: 0.90 });
         // Southern reef approach watchtower (cleanly separated from port piers!)
         pieces.push({ key: kTower, x: 662, y: 618, kind: 'tower', scale: 0.86 });
       } else {
         // Dark-roofed stone watchtower overlooking the arched bridge (matching aoe2_pixel_calibration Panel A!)
         pieces.push({ key: kTower, x: 836, y: 344, kind: 'tower', scale: 0.92 });
-        pieces.push({ key: kWallNE, x: 800, y: 362, kind: 'wall', scale: 0.88 });
+        pieces.push({ key: kWallNE, x: 808, y: 358, kind: 'wall', scale: 0.90 });
         // Riverside harbor approach watchtower (cleanly separated from quay!)
         pieces.push({ key: kTower, x: 706, y: 544, kind: 'tower', scale: 0.86 });
       }
@@ -1195,14 +1205,13 @@
         });
       }
     } else {
-      // '/' ascending Roman stone aqueduct arches sweeping down from waterfall cliff highland into the town!
-      // Positioned cleanly east of the Acropolis stairs & above the cliff mines!
+      // '/' ascending Roman stone aqueduct arches seated firmly on the grassy hillside bench SW of the cliff edge
       const landCount = Math.min(3, count);
       for (let i = 0; i < landCount; i++) {
         pieces.push({
           key: key,
-          x: 710 + i * 44,
-          y: 212 - i * 22,
+          x: 702 + i * 44,
+          y: 224 - i * 22,
           kind: 'aqueduct',
           scale: 0.88
         });
@@ -1820,8 +1829,151 @@
   }
 
   // =========================================================================
-  // 10. Clean Uncluttered Micro-Ribbon District Labels (Zero Giant Dark Pills!)
+  // 10. Crisp HiDPI DOM District Micro-Tags (Zero Blurry Canvas PIXI.Text!)
   // =========================================================================
+  function hasDomOverlay(core) {
+    return !!(core && core.overlay && typeof core.overlay.syncLabels === 'function');
+  }
+
+  function triggerDistrictClick(m, core, zid, state, profile, clickWx, clickWy, fromDom) {
+    if (!m || !core || !zid) return false;
+    const isOcean = m.isOcean;
+    const activeState = state || m.lastState;
+    const activeProfile = profile || m.lastProfile;
+    const anc = m.trackAnc || getActiveTrackAnchors(m, isOcean);
+    const posMap = isOcean ? BANNER_POS.ocean : BANNER_POS.land;
+    const fallbackPt = posMap[zid] || (anc.districts && anc.districts[zid] ? [anc.districts[zid].x, anc.districts[zid].y] : [640, 360]);
+    const wx = typeof clickWx === 'number' ? clickWx : fallbackPt[0];
+    const wy = typeof clickWy === 'number' ? clickWy : fallbackPt[1];
+    const unlocked = !!(m.metrics && m.metrics.unlocked[zid]);
+    const label = getZoneLabel(zid, activeState, activeProfile, isOcean);
+
+    if (!unlocked) {
+      const lockMsg = '🔒 ' + getZoneLockHint(zid, activeProfile, isOcean);
+      core.spawnClickBurst(wx, wy, 0x94a3b8, 8, true);
+      core.spawnFloatingHint(lockMsg, wx, wy - 12, '#e2e8f0', true);
+      if (fromDom && typeof core.onLockedZoneClick === 'function') {
+        core.onLockedZoneClick(zid);
+      }
+      return { handled: true, action: 'locked_district', zoneId: zid };
+    }
+
+    const burstCol = isOcean ? 0x38bdf8 : 0xfbbf24;
+    core.spawnClickBurst(wx, wy, burstCol, 12, true);
+    core.spawnFloatingHint('进入「' + label + '」↘', wx, wy - 14, isOcean ? '#a5f3fc' : '#fef08a', true);
+
+    core.startCloudZoomTransition('in', function () {
+      const worldApi = window.STARFIRE_WORLD || window.STARFIRE_CIV_SCENE;
+      if (worldApi && typeof worldApi.setLayer === 'function') {
+        worldApi.setLayer('district', zid);
+      } else if (worldApi && typeof worldApi.enterZone === 'function') {
+        worldApi.enterZone(zid);
+      }
+    }, { isOcean: isOcean, duration: 0.45 });
+
+    return {
+      handled: true,
+      action: 'enter_district',
+      layer: 'district',
+      subId: zid,
+      zoneId: zid
+    };
+  }
+
+  function setDistrictHoverFromDom(m, core, zid, hovered, state, profile) {
+    if (!m || !mounted || mounted !== m) return;
+    const activeState = state || m.lastState;
+    const activeProfile = profile || m.lastProfile;
+    const isOcean = m.isOcean;
+
+    if (hovered) {
+      const unlocked = !!(m.metrics && m.metrics.unlocked[zid]);
+      const name = getZoneLabel(zid, activeState, activeProfile, isOcean);
+      const desc = getZoneDescHint(zid, activeState, activeProfile, isOcean);
+      const hint = unlocked
+        ? ((desc ? desc + ' · ' : '') + '点击进入近景 ↘')
+        : ('🔒 ' + getZoneLockHint(zid, activeProfile, isOcean));
+      m.domHoverZoneId = zid;
+      m.hoverTarget = {
+        kind: 'district',
+        viaBanner: true,
+        zoneId: zid,
+        unlocked: unlocked,
+        id: 'district_' + zid,
+        label: name,
+        hint: hint,
+        cursor: 'pointer'
+      };
+      if (core && typeof core.onHoverChange === 'function') {
+        core.onHoverChange(m.hoverTarget);
+      }
+    } else if (m.domHoverZoneId === zid) {
+      m.domHoverZoneId = null;
+      if (m.hoverTarget && m.hoverTarget.zoneId === zid) {
+        m.hoverTarget = null;
+      }
+      if (core && typeof core.onHoverChange === 'function') {
+        core.onHoverChange(null);
+      }
+    }
+  }
+
+  function syncCapitalDomOverlay(core, m, state, profile, badgesVisible) {
+    if (!hasDomOverlay(core)) return false;
+
+    if (m.bannerContainer) {
+      m.bannerContainer.visible = false;
+    }
+
+    if (badgesVisible === false || !m.metrics) {
+      core.overlay.syncLabels([]);
+      return true;
+    }
+
+    const activeState = state || m.lastState;
+    const activeProfile = profile || m.lastProfile;
+    const isOcean = m.metrics.isOcean;
+    const anc = m.trackAnc || getActiveTrackAnchors(m, isOcean);
+    const posMap = isOcean ? BANNER_POS.ocean : BANNER_POS.land;
+    const districtIds = ['center', 'industry', 'farm', 'quarry', 'river', 'academy'];
+    const items = [];
+
+    for (let i = 0; i < districtIds.length; i++) {
+      const zid = districtIds[i];
+      const unlocked = !!m.metrics.unlocked[zid];
+      const count = m.metrics.districtCounts[zid] || 0;
+      const label = getZoneLabel(zid, activeState, activeProfile, isOcean);
+      const pt = posMap[zid] || (anc.districts && anc.districts[zid] ? [anc.districts[zid].x, anc.districts[zid].y + 42] : [640, 360]);
+      const tagPos = { x: pt[0], y: pt[1] };
+      const isHovered = !!(m.hoverTarget && m.hoverTarget.zoneId === zid);
+
+      items.push({
+        id: 'cap_dist_' + zid,
+        text: label,
+        badge: count > 0 ? String(count) : (unlocked ? '' : '🔒'),
+        badgeTone: unlocked ? (isOcean ? 'teal' : 'gold') : 'slate',
+        x: tagPos.x,
+        y: tagPos.y,
+        space: 'world',
+        align: 'center',
+        variant: 'district',
+        isOcean: isOcean,
+        hovered: isHovered,
+        dimmed: !unlocked,
+        clickable: true,
+        onClick: function () {
+          triggerDistrictClick(m, core, zid, m.lastState, m.lastProfile, tagPos.x, tagPos.y, true);
+        },
+        onHover: function (h) {
+          setDistrictHoverFromDom(m, core, zid, h, m.lastState, m.lastProfile);
+        }
+      });
+    }
+
+    core.overlay.syncLabels(items);
+    return true;
+  }
+
   function buildDistrictMicroTags(PIXI, m, state, profile, anc) {
     const oldKids = m.bannerContainer.removeChildren();
     for (let i = 0; i < oldKids.length; i++) {
@@ -1833,6 +1985,32 @@
     const isDayOne = m.metrics.isDayOne;
     const posMap = isOcean ? BANNER_POS.ocean : BANNER_POS.land;
     const districtIds = ['center', 'industry', 'farm', 'quarry', 'river', 'academy'];
+
+    // Prefer native HiDPI DOM overlay (zero blurry canvas PIXI.Text!)
+    if (hasDomOverlay(m.core)) {
+      m.bannerContainer.visible = false;
+      for (let i = 0; i < districtIds.length; i++) {
+        const zid = districtIds[i];
+        const unlocked = m.metrics.unlocked[zid];
+        const name = getZoneLabel(zid, state, profile, isOcean);
+        const pt = posMap[zid] || [anc.districts[zid].x, anc.districts[zid].y + 42];
+        m.banners.push({
+          id: zid,
+          x: pt[0],
+          y: pt[1],
+          w: 72,
+          h: 18,
+          unlocked: unlocked,
+          name: name,
+          pill: null,
+          baseAlpha: 1,
+          drawBg: null,
+          hovered: false
+        });
+      }
+      syncCapitalDomOverlay(m.core, m, state, profile, m.badgesVisible !== false);
+      return;
+    }
 
     for (let i = 0; i < districtIds.length; i++) {
       const zid = districtIds[i];
@@ -2565,11 +2743,13 @@
     // Hover architectural ground glow
     drawHoverOverlay(m, t, anc);
 
-    // Subtle zoom compensation for micro-tags (keep delicate & non-intrusive at every zoom level)
-    const z = (m.core && m.core.camera && m.core.camera.zoom) || 0.7;
-    const invScale = clamp(1.0 / Math.pow(z, 0.45), 0.78, 1.24);
-    for (let i = 0; i < m.banners.length; i++) {
-      m.banners[i].pill.scale.set(invScale, invScale);
+    // Subtle zoom compensation for legacy canvas micro-tags (skipped when HiDPI DOM overlay is active)
+    if (m.bannerContainer && m.bannerContainer.visible) {
+      const z = (m.core && m.core.camera && m.core.camera.zoom) || 0.7;
+      const invScale = clamp(1.0 / Math.pow(z, 0.45), 0.78, 1.24);
+      for (let i = 0; i < m.banners.length; i++) {
+        if (m.banners[i].pill) m.banners[i].pill.scale.set(invScale, invScale);
+      }
     }
   }
 
@@ -2883,6 +3063,9 @@
         hearthStokeTimer: 0,
         eraWaveTimer: 0,
         hoverTarget: null,
+        domHoverZoneId: null,
+        lastState: state || null,
+        lastProfile: profile || null,
         banners: [],
         pendingTextures: [],
         swayTreeNodes: [],
@@ -2934,6 +3117,7 @@
       mounted.lastStateSig = computeStateSignature(state, profile);
       rebuildCapitalWorld(core, mounted, state, profile);
       updateLivingWorld(mounted, 0, 0, getSeasonProgress(state));
+      syncCapitalDomOverlay(core, mounted, state, profile, true);
 
       if (core.assets && typeof core.assets.waitAtlases === 'function') {
         core.assets.waitAtlases().then(function () {
@@ -2949,6 +3133,11 @@
       const m = mounted;
       mounted = null;
 
+      const c = core || m.core;
+      if (c && c.overlay && typeof c.overlay.clear === 'function') {
+        c.overlay.clear(false);
+      }
+
       if (m.sceneLayer) m.sceneLayer.filters = null;
       if (m.terrainBaker) {
         try { m.terrainBaker.destroy(); } catch (_) { /* ignore */ }
@@ -2961,8 +3150,8 @@
       }
       m.blendCanvas = null;
       m.maskCanvas = null;
-      if (core && typeof core.setCursor === 'function') {
-        core.setCursor('default');
+      if (c && typeof c.setCursor === 'function') {
+        c.setCursor('default');
       }
     },
 
@@ -2972,20 +3161,25 @@
       const step = clamp(typeof dt === 'number' && isFinite(dt) ? dt : (1 / 60), 0, 0.1);
       m.time = typeof t === 'number' && isFinite(t) ? t : (m.time + step);
 
+      if (state) m.lastState = state;
+      if (profile) m.lastProfile = profile;
+      const activeState = state || m.lastState;
+      const activeProfile = profile || m.lastProfile;
+
       // Respect badgesVisible toggle cleanly (100% pure AoE2 painting when false!)
       const showBadges = meta ? (meta.badgesVisible !== false) : true;
       m.badgesVisible = showBadges;
       if (m.bannerContainer) {
-        m.bannerContainer.visible = showBadges;
+        m.bannerContainer.visible = !hasDomOverlay(core) && showBadges;
       }
 
-      const sig = computeStateSignature(state, profile);
+      const sig = computeStateSignature(activeState, activeProfile);
       if (sig !== m.lastStateSig || m.forceRebake) {
         m.lastStateSig = sig;
-        rebuildCapitalWorld(core, m, state, profile);
+        rebuildCapitalWorld(core, m, activeState, activeProfile);
       }
 
-      const seasonProgress = getSeasonProgress(state, meta);
+      const seasonProgress = getSeasonProgress(activeState, meta);
 
       if (m.seasonFilter) {
         m.seasonFilter.setTime(m.time);
@@ -2998,11 +3192,13 @@
       }
 
       updateLivingWorld(m, step, m.time, seasonProgress);
+      syncCapitalDomOverlay(core, m, activeState, activeProfile, showBadges);
     },
 
     onPointerMove: function onPointerMove(core, wx, wy, sx, sy, state, profile) {
       if (!mounted) return null;
       const m = mounted;
+      m.domHoverZoneId = null;
       const hit = hitTestCapital(m, wx, wy, state, profile);
       m.hoverTarget = hit;
 
@@ -3011,8 +3207,8 @@
         const isH = !!(hit && hit.kind === 'district' && hit.zoneId === bn.id);
         if (bn.hovered !== isH) {
           bn.hovered = isH;
-          bn.drawBg(isH);
-          bn.pill.alpha = isH ? 0.96 : bn.baseAlpha;
+          if (bn.drawBg) bn.drawBg(isH);
+          if (bn.pill) bn.pill.alpha = isH ? 0.96 : bn.baseAlpha;
         }
       }
 
@@ -3042,34 +3238,7 @@
       const anc = m.trackAnc || getActiveTrackAnchors(m, isOcean);
 
       if (hit.kind === 'district' && hit.zoneId) {
-        const zid = hit.zoneId;
-        if (!hit.unlocked) {
-          const lockMsg = '🔒 ' + getZoneLockHint(zid, profile, isOcean);
-          core.spawnClickBurst(wx, wy, 0x94a3b8, 8, true);
-          core.spawnFloatingHint(lockMsg, wx, wy - 12, '#e2e8f0', true);
-          return { handled: true, action: 'locked_district', zoneId: zid };
-        }
-
-        const burstCol = isOcean ? 0x38bdf8 : 0xfbbf24;
-        core.spawnClickBurst(wx, wy, burstCol, 12, true);
-        core.spawnFloatingHint('进入「' + hit.label + '」↘', wx, wy - 14, isOcean ? '#a5f3fc' : '#fef08a', true);
-
-        core.startCloudZoomTransition('in', function () {
-          const worldApi = window.STARFIRE_WORLD || window.STARFIRE_CIV_SCENE;
-          if (worldApi && typeof worldApi.setLayer === 'function') {
-            worldApi.setLayer('district', zid);
-          } else if (worldApi && typeof worldApi.enterZone === 'function') {
-            worldApi.enterZone(zid);
-          }
-        }, { isOcean: isOcean, duration: 0.45 });
-
-        return {
-          handled: true,
-          action: 'enter_district',
-          layer: 'district',
-          subId: zid,
-          zoneId: zid
-        };
+        return triggerDistrictClick(m, core, hit.zoneId, state, profile, wx, wy, false);
       }
 
       if (hit.kind === 'prop') {

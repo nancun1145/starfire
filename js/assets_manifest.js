@@ -285,5 +285,19 @@ window.STARFIRE_ASSET_PATHS = {
   "capital_land_wild": "./assets/maps/capital_land_wild.webp",
   "capital_land_paved": "./assets/maps/capital_land_paved.webp",
   "capital_ocean_wild": "./assets/maps/capital_ocean_wild.webp",
-  "capital_ocean_paved": "./assets/maps/capital_ocean_paved.webp"
+  "capital_ocean_paved": "./assets/maps/capital_ocean_paved.webp",
+  "planet_albedo_land": "./assets/maps/planet_albedo_land.webp",
+  "planet_albedo_ocean": "./assets/maps/planet_albedo_ocean.webp",
+  "district_center_land": "./assets/maps/district_center_land.webp",
+  "district_industry_land": "./assets/maps/district_industry_land.webp",
+  "district_farm_land": "./assets/maps/district_farm_land.webp",
+  "district_quarry_land": "./assets/maps/district_quarry_land.webp",
+  "district_river_land": "./assets/maps/district_river_land.webp",
+  "district_academy_land": "./assets/maps/district_academy_land.webp",
+  "district_center_ocean": "./assets/maps/district_center_ocean.webp",
+  "district_industry_ocean": "./assets/maps/district_industry_ocean.webp",
+  "district_farm_ocean": "./assets/maps/district_farm_ocean.webp",
+  "district_quarry_ocean": "./assets/maps/district_quarry_ocean.webp",
+  "district_river_ocean": "./assets/maps/district_river_ocean.webp",
+  "district_academy_ocean": "./assets/maps/district_academy_ocean.webp"
 };

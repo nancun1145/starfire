@@ -151,6 +151,37 @@
     };
   }
 
+  function smoothPolyPoints(pts, iterations) {
+    if (!Array.isArray(pts) || pts.length < 3) return pts || [];
+    const passes = Math.max(0, Math.floor(iterations !== undefined ? iterations : 1));
+    let cur = pts;
+    for (let p = 0; p < passes; p++) {
+      const next = [];
+      const len = cur.length;
+      for (let i = 0; i < len; i++) {
+        const a = cur[i];
+        const b = cur[(i + 1) % len];
+        next.push([a[0] * 0.75 + b[0] * 0.25, a[1] * 0.75 + b[1] * 0.25]);
+        next.push([a[0] * 0.25 + b[0] * 0.75, a[1] * 0.25 + b[1] * 0.75]);
+      }
+      cur = next;
+    }
+    return cur;
+  }
+
+  function getSmoothedPoly(m, key, rawPoly) {
+    if (!Array.isArray(rawPoly) || rawPoly.length < 3) return rawPoly || [];
+    if (!m.smoothPolys) m.smoothPolys = {};
+    if (!m.smoothPolys[key]) {
+      m.smoothPolys[key] = smoothPolyPoints(rawPoly, 1);
+    }
+    return m.smoothPolys[key];
+  }
+
+  function hasDomOverlay(core) {
+    return !!(core && core.overlay && typeof core.overlay.syncLabels === 'function');
+  }
+
   function drawClosedPolyPath(gfx, pts) {
     if (!Array.isArray(pts) || pts.length < 3) return;
     gfx.moveTo(pts[0][0], pts[0][1]);
@@ -691,59 +722,61 @@
       // =====================================================================
       // POST-UNIFICATION: Dissolve ALL internal borders into ONE Grand Empire!
       // =====================================================================
-      const upoly = m.regions.unifiedPoly;
+      const upoly = getSmoothedPoly(m, 'unified', m.regions.unifiedPoly);
       const impFill = isOcean ? 0x22d3ee : 0xf59e0b;
       const impOuter = isOcean ? 0x0891b2 : 0xd97706;
       const impMain = isOcean ? 0x22d3ee : 0xf59e0b;
       const impHi = isOcean ? 0xa5f3fc : 0xfef08a;
 
       // Subtle unified imperial territory wash
-      drawFilledPoly(fillGfx, upoly, impFill, 0.13);
+      drawFilledPoly(fillGfx, upoly, impFill, 0.12);
 
       // Majestic imperial perimeter (outer golden aura + crisp dark ink + bright gold/cyan + filigree core)
-      borderGfx.lineStyle({ width: 10.5, color: impOuter, alpha: 0.24, cap: 'round', join: 'round' });
+      borderGfx.lineStyle({ width: 9.5, color: impOuter, alpha: 0.22, cap: 'round', join: 'round' });
       drawClosedPolyPath(borderGfx, upoly);
 
-      borderGfx.lineStyle({ width: 5.8, color: inkCol, alpha: 0.84, cap: 'round', join: 'round' });
+      borderGfx.lineStyle({ width: 5.0, color: inkCol, alpha: 0.72, cap: 'round', join: 'round' });
       drawClosedPolyPath(borderGfx, upoly);
 
-      borderGfx.lineStyle({ width: 3.2, color: impMain, alpha: 0.96, cap: 'round', join: 'round' });
+      borderGfx.lineStyle({ width: 3.0, color: impMain, alpha: 0.94, cap: 'round', join: 'round' });
       drawClosedPolyPath(borderGfx, upoly);
 
-      borderGfx.lineStyle({ width: 1.3, color: impHi, alpha: 0.92, cap: 'round', join: 'round' });
+      borderGfx.lineStyle({ width: 1.2, color: impHi, alpha: 0.90, cap: 'round', join: 'round' });
       drawClosedPolyPath(borderGfx, upoly);
       borderGfx.lineStyle(0);
     } else {
       // =====================================================================
-      // PRE-UNIFICATION: 4 Distinct Nations with Curved CK3 Borders
+      // PRE-UNIFICATION: 4 Distinct Nations with Smooth Curved CK3 Borders
       // =====================================================================
       for (let i = 0; i < nations.length; i++) {
         const n = nations[i];
         if (!isRegionRevealed(n.id, reveal)) continue;
         const cols = getNationFillAndBorderColors(n, state, profile, reveal);
-        drawFilledPoly(fillGfx, n.poly, cols.fill, 0.16);
+        const sPoly = getSmoothedPoly(m, n.id, n.poly);
+        drawFilledPoly(fillGfx, sPoly, cols.fill, 0.12);
       }
 
-      // Draw crisp double-stroked natural curved borders
+      // Draw crisp double-stroked natural Chaikin-smoothed borders
       for (let i = 0; i < nations.length; i++) {
         const n = nations[i];
         if (!isRegionRevealed(n.id, reveal)) continue;
         const cols = getNationFillAndBorderColors(n, state, profile, reveal);
+        const sPoly = getSmoothedPoly(m, n.id, n.poly);
 
-        // Dark ink outer edge
-        borderGfx.lineStyle({ width: 4.4, color: inkCol, alpha: 0.72, cap: 'round', join: 'round' });
+        // Subtle ink outer edge
+        borderGfx.lineStyle({ width: 3.8, color: inkCol, alpha: 0.62, cap: 'round', join: 'round' });
         if (cols.dashed) {
-          drawDashedPolyline(borderGfx, n.poly, true, 12, 7, 0);
+          drawDashedPolyline(borderGfx, sPoly, true, 12, 7, 0);
         } else {
-          drawClosedPolyPath(borderGfx, n.poly);
+          drawClosedPolyPath(borderGfx, sPoly);
         }
 
         // Warm heraldic inner color line
-        borderGfx.lineStyle({ width: 2.3, color: cols.border, alpha: 0.90, cap: 'round', join: 'round' });
+        borderGfx.lineStyle({ width: 2.1, color: cols.border, alpha: 0.90, cap: 'round', join: 'round' });
         if (cols.dashed) {
-          drawDashedPolyline(borderGfx, n.poly, true, 12, 7, 0);
+          drawDashedPolyline(borderGfx, sPoly, true, 12, 7, 0);
         } else {
-          drawClosedPolyPath(borderGfx, n.poly);
+          drawClosedPolyPath(borderGfx, sPoly);
         }
         borderGfx.lineStyle(0);
       }
@@ -805,38 +838,124 @@
     }
   }
 
+  function createHeraldicBannerPin(PIXI, fillHex, accentHex, isPlayer, isOcean) {
+    const g = new PIXI.Graphics();
+    const poleH = isPlayer ? 17 : 14;
+    const poleCol = isOcean ? 0x93d5e8 : 0xd8be8a;
+    const baseShadow = isOcean ? 0x031320 : 0x1a120a;
+    const hiHex = brightenColorHex(fillHex, 0.32);
+
+    // Soft ground contact shadow (zero chunky black outline!)
+    g.lineStyle(0);
+    g.beginFill(baseShadow, 0.28);
+    g.drawEllipse(1, 1, isPlayer ? 5.2 : 4.2, 2.0);
+    g.endFill();
+
+    // Slender bronze/pearl mast pole + top finial orb
+    g.beginFill(poleCol, 0.94);
+    g.drawRect(-0.8, -poleH, 1.6, poleH + 1);
+    g.endFill();
+
+    g.beginFill(accentHex, 0.98);
+    g.drawCircle(0, -poleH - 1.2, isPlayer ? 1.8 : 1.4);
+    g.endFill();
+
+    // Crisp no-outline swallowtail pennant
+    const fw = isPlayer ? 13 : 10.5;
+    const fh = isPlayer ? 7.5 : 6.2;
+    const topY = -poleH + 0.6;
+    g.beginFill(fillHex, 0.95);
+    g.drawPolygon([
+      0.8, topY,
+      0.8 + fw, topY + 1.0,
+      0.8 + fw - 3.0, topY + fh * 0.5,
+      0.8 + fw, topY + fh - 0.6,
+      0.8, topY + fh
+    ]);
+    g.endFill();
+
+    // Soft sunlit upper sheen ribbon + heraldic dot emblem
+    g.beginFill(hiHex, 0.65);
+    g.drawPolygon([
+      0.8, topY,
+      0.8 + fw - 1.2, topY + 0.9,
+      0.8 + fw - 3.5, topY + 2.4,
+      0.8, topY + 2.2
+    ]);
+    g.endFill();
+
+    g.beginFill(accentHex, 0.92);
+    g.drawCircle(0.8 + fw * 0.36, topY + fh * 0.5, isPlayer ? 1.4 : 1.1);
+    g.endFill();
+    return g;
+  }
+
+  function createTinyPierMarker(PIXI, isOcean) {
+    const g = new PIXI.Graphics();
+    g.lineStyle(0);
+    if (isOcean) {
+      // Subtle translucent bioluminescent reef docking node (no black outline)
+      g.beginFill(0x0c4a6e, 0.38);
+      g.drawEllipse(0, 1, 7.5, 3.6);
+      g.endFill();
+      g.beginFill(0x14b8a6, 0.85);
+      g.drawEllipse(0, 0, 4.4, 2.2);
+      g.endFill();
+      g.beginFill(0xa5f3fc, 0.95);
+      g.drawCircle(0, -0.5, 1.7);
+      g.endFill();
+    } else {
+      // Subtle painterly timber jetty dot + warm lantern bollard (no black outline)
+      g.beginFill(0x0f2c42, 0.28);
+      g.drawEllipse(0, 1.5, 7.2, 3.2);
+      g.endFill();
+      g.beginFill(0x8d6338, 0.94);
+      g.drawRoundedRect(-5.2, -1.8, 10.4, 3.6, 1.2);
+      g.drawRoundedRect(-1.8, -3.2, 3.6, 6.2, 1.0);
+      g.endFill();
+      g.beginFill(0xc69c65, 0.92);
+      g.drawRect(-4.4, -1.2, 8.8, 1.4);
+      g.endFill();
+      g.beginFill(0xfde68a, 0.95);
+      g.drawCircle(3.4, -1.6, 1.2);
+      g.endFill();
+    }
+    return g;
+  }
+
   function createImperialCrownGfx(PIXI, isOcean) {
     const g = new PIXI.Graphics();
     const bodyCol = isOcean ? 0x38bdf8 : 0xf59e0b;
     const hiCol = isOcean ? 0xe0f2fe : 0xfef08a;
     const gemCol = isOcean ? 0x2dd4bf : 0xef4444;
-    const inkCol = isOcean ? 0x082f49 : 0x451a03;
 
-    // Crisp miniature pixel-art crown / star crest above imperial capital
-    g.lineStyle(1.4, inkCol, 0.92);
-    g.beginFill(bodyCol, 0.98);
+    // Subtle painterly crown crest without harsh dark outline
+    g.lineStyle(0);
+    g.beginFill(0x000000, 0.22);
+    g.drawEllipse(0, 5.2, 9.5, 2.5);
+    g.endFill();
+
+    g.beginFill(bodyCol, 0.96);
     g.drawPolygon([
-      -10, 4,
-      -12, -5,
-      -6, -1,
-      0, -9,
-      6, -1,
-      12, -5,
-      10, 4
+      -8.5, 3.5,
+      -10, -4,
+      -5, -0.5,
+      0, -7.5,
+      5, -0.5,
+      10, -4,
+      8.5, 3.5
     ]);
     g.endFill();
 
-    // Rim highlight + crown jewels
-    g.lineStyle(0);
-    g.beginFill(hiCol, 0.96);
-    g.drawRect(-9, 1, 18, 2);
-    g.drawCircle(0, -10, 2);
-    g.drawCircle(-12, -6, 1.5);
-    g.drawCircle(12, -6, 1.5);
+    g.beginFill(hiCol, 0.95);
+    g.drawRect(-7.5, 1, 15, 1.8);
+    g.drawCircle(0, -8.2, 1.6);
+    g.drawCircle(-10, -4.8, 1.2);
+    g.drawCircle(10, -4.8, 1.2);
     g.endFill();
 
     g.beginFill(gemCol, 0.95);
-    g.drawRect(-1.5, -3.5, 3, 3);
+    g.drawRect(-1.2, -2.8, 2.4, 2.4);
     g.endFill();
     return g;
   }
@@ -859,8 +978,8 @@
     const isOcean = reveal.isOcean;
     const era = reveal.era;
     const cityKey = getCitySpriteKey(era, isOcean);
-    const portKey = getPortSpriteKey(isOcean);
     const nations = m.regions.nations || [];
+    const playerCol = isOcean ? 0x22d3ee : 0xeab308;
 
     for (let i = 0; i < nations.length; i++) {
       const n = nations[i];
@@ -890,54 +1009,47 @@
         phase: i * 1.4
       });
 
-      // 2. Waving Heraldic Banner beside Capital
+      // 2. Crisp No-Outline Heraldic Banner Pin beside Capital
       const nbInfo = isPlayer ? null : getNeighborInfo(n.id, state, profile, isOcean, reveal.isUnified);
       const usePlayerBanner = isPlayer || reveal.isUnified || (nbInfo && nbInfo.integrated);
-      const bannerKey = usePlayerBanner ? BANNER_KEYS.player : (BANNER_KEYS[n.id] || BANNER_KEYS.player);
-      const bannerSpr = new PIXI.Sprite(PIXI.Texture.EMPTY);
-      const bx = capX + (isPlayer ? 28 : 25);
+      const bannerFill = usePlayerBanner
+        ? playerCol
+        : parseColorHex(isOcean ? n.oceanColor : n.color, isOcean ? 0x38bdf8 : 0xc9893c);
+      const bannerAccent = isOcean ? 0xe0f2fe : 0xfef08a;
+      const bannerPin = createHeraldicBannerPin(PIXI, bannerFill, bannerAccent, isPlayer, isOcean);
+      const bx = capX + (isPlayer ? 25 : 22);
       const by = capY - 2;
-      bannerSpr.position.set(Math.round(bx), Math.round(by));
-      bannerSpr.scale.set(isPlayer ? 1.12 : 1.0, isPlayer ? 1.12 : 1.0);
-      bannerSpr.zIndex = Math.round(by + 2);
-      if (!bindSpriteTexture(core, bannerSpr, bannerKey, 0.5, 0.875)) {
-        bannerSpr.visible = false;
-        m.pendingSprites.push({ sprite: bannerSpr, key: bannerKey, ax: 0.5, ay: 0.875 });
-      }
-      m.propsLayer.addChild(bannerSpr);
+      bannerPin.position.set(Math.round(bx), Math.round(by));
+      bannerPin.zIndex = Math.round(by + 2);
+      m.propsLayer.addChild(bannerPin);
       m.bannerProps.push({
         id: n.id,
-        sprite: bannerSpr,
+        sprite: bannerPin,
         x: bx,
         y: by,
         phase: i * 1.7 + 0.5
       });
 
-      // 3. Grand Imperial Crown Crest above Player Capital upon Unification
+      // 3. Subtle Imperial Crown Crest beside Player Capital upon Unification (clear of HiDPI DOM plate)
       if (isPlayer && reveal.isUnified) {
         const crest = createImperialCrownGfx(PIXI, isOcean);
-        crest.position.set(Math.round(capX), Math.round(capY - 46));
+        crest.position.set(Math.round(capX - 24), Math.round(capY - 12));
         crest.zIndex = Math.round(capY + 20);
         m.propsLayer.addChild(crest);
-        m.imperialCrest = { node: crest, x: capX, y: capY - 46 };
+        m.imperialCrest = { node: crest, x: capX - 24, y: capY - 12 };
       }
 
-      // 4. Miniature Coastal/River Port once Era >= 2 or Harbor built
+      // 4. Crisp No-Outline Miniature Coastal/River Pier Dot once Era >= 2 or Harbor built
       if (reveal.showPorts && Array.isArray(n.port)) {
         const px = n.port[0];
         const py = n.port[1];
-        const portSpr = new PIXI.Sprite(PIXI.Texture.EMPTY);
-        portSpr.position.set(Math.round(px), Math.round(py));
-        portSpr.scale.set(0.96, 0.96);
-        portSpr.zIndex = Math.round(py);
-        if (!bindSpriteTexture(core, portSpr, portKey, 0.5, 0.82)) {
-          portSpr.visible = false;
-          m.pendingSprites.push({ sprite: portSpr, key: portKey, ax: 0.5, ay: 0.82 });
-        }
-        m.propsLayer.addChild(portSpr);
+        const portMarker = createTinyPierMarker(PIXI, isOcean);
+        portMarker.position.set(Math.round(px), Math.round(py));
+        portMarker.zIndex = Math.round(py);
+        m.propsLayer.addChild(portMarker);
         m.portProps.push({
           id: n.id,
-          sprite: portSpr,
+          sprite: portMarker,
           x: px,
           y: py,
           phase: i * 2.1
@@ -1161,13 +1273,321 @@
     };
   }
 
+  function setHoveredFromDom(m, core, regionId, hovered, state, profile) {
+    if (!m || !mounted || mounted !== m) return;
+    const activeState = state || m.lastState;
+    const activeProfile = profile || m.lastProfile;
+    const reveal = m.lastReveal || computeRevealState(activeState, activeProfile);
+    const isOcean = reveal.isOcean;
+
+    if (hovered) {
+      m.domHoverRegionId = regionId;
+      m.hoverRegionId = regionId;
+      m.hoverRevealed = isRegionRevealed(regionId, reveal);
+      if (core && typeof core.onHoverChange === 'function') {
+        if (regionId === 'player') {
+          const pName = getPlayerNationName(activeState, activeProfile, isOcean);
+          core.onHoverChange({
+            id: 'player',
+            label: pName,
+            hint: isOcean ? '己方主城 · 点击下潜进入主城海盆全景 ↘' : '己方主城 · 点击穿云进入主城全景 ↘'
+          });
+        } else if (regionId === 'ocean') {
+          core.onHoverChange({
+            id: 'ocean',
+            label: isOcean ? '深渊洋流总道' : '远洋航道',
+            hint: isOcean ? '点击进入深海洋流贸易场景 ↘' : '点击进入远洋航道与舰队场景 ↘'
+          });
+        } else {
+          const info = getNeighborInfo(regionId, activeState, activeProfile, isOcean, reveal.isUnified);
+          core.onHoverChange({
+            id: regionId,
+            label: info.name + '（' + info.statusLabel + '）',
+            hint: (info.specialty ? info.specialty + ' · ' : '') + '点击打开政商外交面板'
+          });
+        }
+      }
+    } else if (m.domHoverRegionId === regionId) {
+      m.domHoverRegionId = null;
+      if (m.hoverRegionId === regionId) {
+        m.hoverRegionId = null;
+        m.hoverRevealed = false;
+      }
+      if (core && typeof core.onHoverChange === 'function') {
+        core.onHoverChange(null);
+      }
+    }
+  }
+
+  function handleRegionClickById(m, core, regionId, state, profile, clickWx, clickWy, fromDom) {
+    if (!m || !m.regions || !regionId) return false;
+    const activeState = state || m.lastState;
+    const activeProfile = profile || m.lastProfile;
+    const reveal = m.lastReveal || computeRevealState(activeState, activeProfile);
+    const isOcean = reveal.isOcean;
+
+    if (regionId === 'ocean') {
+      const oc = m.regions.ocean;
+      if (!oc) return false;
+      const wx = typeof clickWx === 'number' ? clickWx : (oc.center ? oc.center[0] : 1090);
+      const wy = typeof clickWy === 'number' ? clickWy : (oc.center ? oc.center[1] : 390);
+      if (!reveal.ocean) {
+        core.spawnClickBurst(wx, wy, isOcean ? 0x38bdf8 : 0xe2e8f0, 10, true);
+        core.spawnFloatingHint(
+          '未知迷雾疆域 · 需研发勘探/航海/青铜外交科技驱散云雾',
+          wx,
+          wy - 14,
+          isOcean ? '#bae6fd' : '#f1f5f9',
+          true
+        );
+        const fogPayload = { mapRegionId: 'ocean', neighborId: null, fogged: true };
+        if (fromDom && core && typeof core.onZoneAction === 'function') {
+          core.onZoneAction('continent', 'scout_frontier', fogPayload);
+        }
+        return { handled: true, dispatched: !!fromDom, actionId: 'scout_frontier', zoneId: 'continent', payload: fogPayload };
+      }
+
+      core.spawnClickBurst(wx, wy, isOcean ? 0x22d3ee : 0x38bdf8, 14, true);
+      core.spawnFloatingHint(
+        isOcean ? '进入深海洋流总道 ↘' : '启航远洋航道 ↘',
+        wx,
+        wy - 14,
+        '#bae6fd',
+        true
+      );
+      core.startCloudZoomTransition('in', function () {
+        const worldApi = window.STARFIRE_WORLD || window.STARFIRE_CIV_SCENE;
+        if (worldApi && typeof worldApi.setLayer === 'function') {
+          worldApi.setLayer('district', 'ocean');
+        }
+      }, { isOcean: isOcean, duration: 0.45 });
+
+      return {
+        handled: true,
+        action: 'enter_ocean_district',
+        layer: 'district',
+        subId: 'ocean',
+        zoneId: 'ocean'
+      };
+    }
+
+    const nations = m.regions.nations || [];
+    let nation = null;
+    for (let i = 0; i < nations.length; i++) {
+      if (nations[i].id === regionId) {
+        nation = nations[i];
+        break;
+      }
+    }
+    if (!nation) return false;
+
+    const wx = typeof clickWx === 'number' ? clickWx : (nation.capital ? nation.capital[0] : 560);
+    const wy = typeof clickWy === 'number' ? clickWy : (nation.capital ? nation.capital[1] : 360);
+    const revealed = isRegionRevealed(nation.id, reveal);
+
+    if (!revealed) {
+      core.spawnClickBurst(wx, wy, isOcean ? 0x38bdf8 : 0xe2e8f0, 10, true);
+      core.spawnFloatingHint(
+        '未知迷雾疆域 · 需研发勘探/航海/青铜外交科技驱散云雾',
+        wx,
+        wy - 14,
+        isOcean ? '#bae6fd' : '#f1f5f9',
+        true
+      );
+      const fogPayload = {
+        mapRegionId: nation.id,
+        neighborId: NATION_TO_NEIGHBOR_ID[nation.id] || null,
+        fogged: true
+      };
+      if (fromDom && core && typeof core.onZoneAction === 'function') {
+        core.onZoneAction('continent', 'scout_frontier', fogPayload);
+      }
+      return { handled: true, dispatched: !!fromDom, actionId: 'scout_frontier', zoneId: 'continent', payload: fogPayload };
+    }
+
+    if (nation.id === 'player') {
+      const pName = getPlayerNationName(activeState, activeProfile, isOcean);
+      core.spawnClickBurst(wx, wy, isOcean ? 0x22d3ee : 0xfbbf24, 14, true);
+      core.spawnFloatingHint(
+        (isOcean ? '下潜「' : '进入「') + pName + '」↘',
+        wx,
+        wy - 14,
+        isOcean ? '#a5f3fc' : '#fef08a',
+        true
+      );
+      core.startCloudZoomTransition('in', function () {
+        const worldApi = window.STARFIRE_WORLD || window.STARFIRE_CIV_SCENE;
+        if (worldApi && typeof worldApi.setLayer === 'function') {
+          worldApi.setLayer('capital');
+        }
+      }, { isOcean: isOcean, duration: 0.45 });
+
+      return {
+        handled: true,
+        action: 'enter_capital',
+        layer: 'capital',
+        zoneId: 'continent'
+      };
+    }
+
+    const info = getNeighborInfo(nation.id, activeState, activeProfile, isOcean, reveal.isUnified);
+    core.spawnClickBurst(wx, wy, isOcean ? 0x38bdf8 : 0xf59e0b, 12, true);
+    core.spawnFloatingHint(
+      '📜 ' + info.name + ' · ' + info.statusLabel,
+      wx,
+      wy - 14,
+      isOcean ? '#a5f3fc' : '#fde68a',
+      true
+    );
+    const diploPayload = {
+      neighborId: info.neighborId,
+      mapRegionId: nation.id
+    };
+    if (fromDom) {
+      const worldApi = window.STARFIRE_WORLD || window.STARFIRE_CIV_SCENE;
+      if (core && typeof core.onZoneAction === 'function') {
+        core.onZoneAction('continent', 'open_neighbor_diplo', diploPayload);
+      } else if (worldApi && typeof worldApi.onZoneAction === 'function') {
+        worldApi.onZoneAction('continent', 'open_neighbor_diplo', diploPayload);
+      }
+    }
+    return {
+      handled: true,
+      dispatched: !!fromDom,
+      actionId: 'open_neighbor_diplo',
+      zoneId: 'continent',
+      payload: diploPayload
+    };
+  }
+
+  function syncDomOverlayPlates(core, m, state, profile, reveal, badgesVisible) {
+    if (!hasDomOverlay(core)) return false;
+
+    if (m.screenLabelsLayer) {
+      m.screenLabelsLayer.visible = false;
+    }
+
+    if (badgesVisible === false || !m.regions) {
+      core.overlay.syncLabels([]);
+      m.domPlateCount = 0;
+      return true;
+    }
+
+    const isOcean = reveal.isOcean;
+    const nations = m.regions.nations || [];
+    const overlayItems = [];
+
+    for (let i = 0; i < nations.length; i++) {
+      const nation = nations[i];
+      if (!isRegionRevealed(nation.id, reveal)) continue;
+      const cap = nation.capital || [560, 360];
+      const nationId = nation.id;
+
+      let title = '';
+      let badge = '';
+      let badgeTone = isOcean ? 'teal' : 'gold';
+
+      if (nationId === 'player') {
+        title = getPlayerNationName(state, profile, isOcean);
+        badge = reveal.isUnified
+          ? (isOcean ? '深海帝都 ↘' : '帝国王都 ↘')
+          : '己方主城 ↘';
+        badgeTone = isOcean ? 'teal' : 'gold';
+      } else {
+        const info = getNeighborInfo(nationId, state, profile, isOcean, reveal.isUnified);
+        title = info.name;
+        badge = info.statusLabel;
+        if (info.statusKind === 'integrated') {
+          badgeTone = isOcean ? 'teal' : 'gold';
+        } else if (info.statusKind === 'allied') {
+          badgeTone = 'emerald';
+        } else if (info.statusKind === 'tributary') {
+          badgeTone = 'amber';
+        } else {
+          badgeTone = 'slate';
+        }
+      }
+
+      overlayItems.push({
+        id: 'cont_' + nationId,
+        text: title,
+        badge: badge,
+        badgeTone: badgeTone,
+        x: cap[0],
+        y: cap[1] - (nationId === 'player' ? 34 : 30),
+        space: 'world',
+        align: 'bottom',
+        variant: 'nation',
+        isOcean: isOcean,
+        hovered: (m.hoverRegionId === nationId && m.hoverRevealed),
+        clickable: true,
+        onClick: function () {
+          handleRegionClickById(m, core, nationId, m.lastState, m.lastProfile, cap[0], cap[1], true);
+        },
+        onHover: function (h) {
+          setHoveredFromDom(m, core, nationId, h, m.lastState, m.lastProfile);
+        }
+      });
+    }
+
+    if (reveal.isUnified) {
+      overlayItems.push({
+        id: 'cont_empire',
+        text: isOcean ? '👑 深海一统海国' : '👑 星火大帝国',
+        x: 560,
+        y: 365,
+        space: 'world',
+        align: 'center',
+        variant: 'empire',
+        isOcean: isOcean,
+        clickable: false
+      });
+    }
+
+    if (reveal.ocean && m.regions.ocean) {
+      const oceanCenter = m.regions.ocean.center || [1090, 390];
+      overlayItems.push({
+        id: 'cont_ocean',
+        text: isOcean ? '深海洋流' : '远洋航道',
+        badge: '进入 ↘',
+        badgeTone: 'sky',
+        x: oceanCenter[0],
+        y: oceanCenter[1] - 6,
+        space: 'world',
+        align: 'center',
+        variant: 'ocean',
+        isOcean: isOcean,
+        hovered: (m.hoverRegionId === 'ocean' && m.hoverRevealed),
+        clickable: true,
+        onClick: function () {
+          handleRegionClickById(m, core, 'ocean', m.lastState, m.lastProfile, oceanCenter[0], oceanCenter[1], true);
+        },
+        onHover: function (h) {
+          setHoveredFromDom(m, core, 'ocean', h, m.lastState, m.lastProfile);
+        }
+      });
+    }
+
+    core.overlay.syncLabels(overlayItems);
+    m.domPlateCount = overlayItems.length;
+    return true;
+  }
+
   function rebuildMapPlates(core, m, state, profile, reveal) {
-    const PIXI = core.PIXI || window.PIXI;
     if (!m.regions || !m.screenLabelsLayer) return;
 
     clearLabelContainerSafely(m.screenLabelsLayer);
     m.plates = [];
 
+    // Prefer native HiDPI DOM overlay (zero blurry canvas PIXI.Text!)
+    if (hasDomOverlay(core)) {
+      m.screenLabelsLayer.visible = false;
+      syncDomOverlayPlates(core, m, state, profile, reveal, m.badgesVisible !== false);
+      return;
+    }
+
+    m.screenLabelsLayer.visible = m.badgesVisible !== false;
+    const PIXI = core.PIXI || window.PIXI;
     const isOcean = reveal.isOcean;
     const nations = m.regions.nations || [];
 
@@ -1287,6 +1707,7 @@
   }
 
   function syncPlatesToScreen(core, m) {
+    if (hasDomOverlay(core)) return;
     if (!m.plates || m.plates.length === 0) return;
     const vw = core.VIEW_W || 640;
     const vh = core.VIEW_H || 360;
@@ -1300,7 +1721,6 @@
       const inView = (sx + halfW >= -8 && sx - halfW <= vw + 8 && sy + halfH >= -8 && sy - halfH <= vh + 8);
       p.node.visible = inView;
       if (inView) {
-        // Keep plate subtly clamped only when just touching edge? No, lock cleanly to world anchor!
         p.node.position.set(sx, sy);
       }
       const isH = (p.id === m.hoverRegionId && m.hoverRevealed);
@@ -1343,9 +1763,9 @@
       const pulse = 0.5 + 0.5 * Math.sin(t * 5.2);
       if (m.hoverRevealed) {
         if (m.hoverRegionId === 'ocean' && m.regions.ocean) {
-          const op = m.regions.ocean.poly;
-          drawFilledPoly(hoverGfx, op, isOcean ? 0x22d3ee : 0x38bdf8, 0.14);
-          hoverGfx.lineStyle({ width: 3.0, color: isOcean ? 0x67e8f9 : 0xbae6fd, alpha: 0.72 + pulse * 0.22, cap: 'round', join: 'round' });
+          const op = getSmoothedPoly(m, 'ocean', m.regions.ocean.poly);
+          drawFilledPoly(hoverGfx, op, isOcean ? 0x22d3ee : 0x38bdf8, 0.12);
+          hoverGfx.lineStyle({ width: 2.8, color: isOcean ? 0x67e8f9 : 0xbae6fd, alpha: 0.72 + pulse * 0.22, cap: 'round', join: 'round' });
           drawDashedPolyline(hoverGfx, op, true, 12, 8, -t * 22);
           hoverGfx.lineStyle(0);
         } else {
@@ -1355,26 +1775,27 @@
             if (nations[i].id === m.hoverRegionId) { target = nations[i]; break; }
           }
           if (target) {
+            const sPoly = getSmoothedPoly(m, target.id, target.poly);
             if (reveal.isUnified) {
               // Post-unification: gentle warm glow inside the hovered province without re-drawing dividing borders
               const gCol = isOcean ? 0x67e8f9 : 0xfef08a;
-              drawFilledPoly(hoverGfx, target.poly, gCol, 0.10 + pulse * 0.04);
+              drawFilledPoly(hoverGfx, sPoly, gCol, 0.10 + pulse * 0.04);
               // Subtle pulsing imperial beacon ring around that city
               hoverGfx.lineStyle(2.0, gCol, 0.65 + pulse * 0.30);
               hoverGfx.drawCircle(target.capital[0], target.capital[1] - 4, 24 + pulse * 4);
               hoverGfx.lineStyle(0);
             } else {
-              // Pre-unification: brighten territorial wash from 0.16 -> 0.28 (+0.12 additive) + animated dashed glow border!
+              // Pre-unification: brighten territorial wash cleanly from 0.12 -> 0.24 (+0.12 additive) + animated dashed glow border!
               const cols = getNationFillAndBorderColors(target, state, profile, reveal);
-              drawFilledPoly(hoverGfx, target.poly, cols.fill, 0.13);
+              drawFilledPoly(hoverGfx, sPoly, cols.fill, 0.12);
               hoverGfx.lineStyle({
-                width: 3.2,
+                width: 3.0,
                 color: isOcean ? 0xa5f3fc : 0xfef08a,
                 alpha: 0.72 + pulse * 0.26,
                 cap: 'round',
                 join: 'round'
               });
-              drawDashedPolyline(hoverGfx, target.poly, true, 14, 9, t * 24);
+              drawDashedPolyline(hoverGfx, sPoly, true, 14, 9, t * 24);
               hoverGfx.lineStyle(0);
             }
           }
@@ -1866,6 +2287,7 @@
         boundMapKey: null,
         regions: null,
         normPolys: {},
+        smoothPolys: {},
         lastReveal: reveal,
         lastFogSig: null,
         lastVisualSig: null,
@@ -1873,6 +2295,9 @@
         lastProfile: profile,
         hoverRegionId: null,
         hoverRevealed: false,
+        domHoverRegionId: null,
+        badgesVisible: true,
+        domPlateCount: 0,
         cityProps: [],
         portProps: [],
         bannerProps: [],
@@ -1895,6 +2320,7 @@
         if (!data || !Array.isArray(data.nations)) return;
         m.regions = data;
         m.normPolys = {};
+        m.smoothPolys = {};
         const latestReveal = computeRevealState(m.lastState, m.lastProfile);
         applyFullStateRebuild(core, m, m.lastState, m.lastProfile, latestReveal);
         drawAnimatedOverlays(m, m.lastState, m.lastProfile, latestReveal, m.time);
@@ -1917,6 +2343,11 @@
       if (!mounted) return;
       const m = mounted;
       mounted = null;
+
+      const c = core || m.core;
+      if (c && c.overlay && typeof c.overlay.clear === 'function') {
+        c.overlay.clear(false);
+      }
 
       if (m.mapSprite) m.mapSprite.filters = null;
       if (m.worldContentLayer) m.worldContentLayer.filters = null;
@@ -1941,8 +2372,8 @@
         } catch (_) { /* ignore */ }
       }
 
-      if (core && typeof core.setCursor === 'function') {
-        core.setCursor('default');
+      if (c && typeof c.setCursor === 'function') {
+        c.setCursor('default');
       }
     },
 
@@ -1957,6 +2388,9 @@
       if (profile) m.lastProfile = profile;
       const activeState = state || m.lastState;
       const activeProfile = profile || m.lastProfile;
+
+      const badgesVisible = meta ? (meta.badgesVisible !== false) : true;
+      m.badgesVisible = badgesVisible;
 
       const reveal = computeRevealState(activeState, activeProfile);
       if (reveal.visualSig !== m.lastVisualSig || (m.regions && m.lastFogSig === null)) {
@@ -1990,7 +2424,11 @@
       drawAnimatedOverlays(m, activeState, activeProfile, reveal, m.time);
       updateLivingActors(core, m, step, m.time, reveal);
       drawCanvasFogFallback(m, reveal, m.time);
-      syncPlatesToScreen(core, m);
+
+      if (!syncDomOverlayPlates(core, m, activeState, activeProfile, reveal, badgesVisible)) {
+        if (m.screenLabelsLayer) m.screenLabelsLayer.visible = badgesVisible;
+        if (badgesVisible) syncPlatesToScreen(core, m);
+      }
     },
 
     onPointerMove: function onPointerMove(core, wx, wy, sx, sy, state, profile) {
@@ -1998,6 +2436,7 @@
       const m = mounted;
       const activeState = state || m.lastState;
       const activeProfile = profile || m.lastProfile;
+      m.domHoverRegionId = null;
       const hit = hitTestContinent(m, wx, wy, activeState, activeProfile);
 
       if (!hit) {
@@ -2076,106 +2515,7 @@
       // Strictly ignore neutral mountains, northern snow peaks & outer margins!
       if (!hit) return false;
 
-      const reveal = m.lastReveal || computeRevealState(activeState, activeProfile);
-      const isOcean = reveal.isOcean;
-
-      // 1. Still-fogged neighbor or fogged ocean -> tasteful mystery frontier scout action
-      if (!hit.revealed) {
-        core.spawnClickBurst(wx, wy, isOcean ? 0x38bdf8 : 0xe2e8f0, 10, true);
-        core.spawnFloatingHint(
-          '未知迷雾疆域 · 需研发勘探/航海/青铜外交科技驱散云雾',
-          wx,
-          wy - 14,
-          isOcean ? '#bae6fd' : '#f1f5f9',
-          true
-        );
-        return {
-          handled: true,
-          actionId: 'scout_frontier',
-          zoneId: 'continent',
-          payload: {
-            mapRegionId: hit.id,
-            neighborId: hit.neighborId || null,
-            fogged: true
-          }
-        };
-      }
-
-      // 2. Player Nation -> Cloud-zoom drill down into Layer 2 (capital)
-      if (hit.id === 'player') {
-        const pName = getPlayerNationName(activeState, activeProfile, isOcean);
-        core.spawnClickBurst(wx, wy, isOcean ? 0x22d3ee : 0xfbbf24, 14, true);
-        core.spawnFloatingHint(
-          (isOcean ? '下潜「' : '进入「') + pName + '」↘',
-          wx,
-          wy - 14,
-          isOcean ? '#a5f3fc' : '#fef08a',
-          true
-        );
-        core.startCloudZoomTransition('in', function () {
-          const worldApi = window.STARFIRE_WORLD || window.STARFIRE_CIV_SCENE;
-          if (worldApi && typeof worldApi.setLayer === 'function') {
-            worldApi.setLayer('capital');
-          }
-        }, { isOcean: isOcean, duration: 0.45 });
-
-        return {
-          handled: true,
-          action: 'enter_capital',
-          layer: 'capital',
-          zoneId: 'continent'
-        };
-      }
-
-      // 3. Revealed Neighbor Nation -> Open diplomacy card in civic panel
-      if (hit.kind === 'nation') {
-        const info = getNeighborInfo(hit.id, activeState, activeProfile, isOcean, reveal.isUnified);
-        core.spawnClickBurst(wx, wy, isOcean ? 0x38bdf8 : 0xf59e0b, 12, true);
-        core.spawnFloatingHint(
-          '📜 ' + info.name + ' · ' + info.statusLabel,
-          wx,
-          wy - 14,
-          isOcean ? '#a5f3fc' : '#fde68a',
-          true
-        );
-        return {
-          handled: true,
-          actionId: 'open_neighbor_diplo',
-          zoneId: 'continent',
-          payload: {
-            neighborId: info.neighborId,
-            mapRegionId: hit.nation.id
-          }
-        };
-      }
-
-      // 4. Revealed Ocean Scene -> Cloud-zoom drill down into Layer 3 (district / ocean)
-      if (hit.kind === 'ocean') {
-        core.spawnClickBurst(wx, wy, isOcean ? 0x22d3ee : 0x38bdf8, 14, true);
-        core.spawnFloatingHint(
-          isOcean ? '进入深海洋流总道 ↘' : '启航远洋航道 ↘',
-          wx,
-          wy - 14,
-          '#bae6fd',
-          true
-        );
-        core.startCloudZoomTransition('in', function () {
-          const worldApi = window.STARFIRE_WORLD || window.STARFIRE_CIV_SCENE;
-          if (worldApi && typeof worldApi.setLayer === 'function') {
-            worldApi.setLayer('district', 'ocean');
-          }
-        }, { isOcean: isOcean, duration: 0.45 });
-
-        return {
-          handled: true,
-          action: 'enter_ocean_district',
-          layer: 'district',
-          subId: 'ocean',
-          zoneId: 'ocean'
-        };
-      }
-
-      return false;
+      return handleRegionClickById(m, core, hit.id, activeState, activeProfile, wx, wy, false);
     },
 
     onEraTransition: function onEraTransition(core, newEra) {
@@ -2229,7 +2569,8 @@
         bannerProps: m.bannerProps.length,
         caravans: m.caravans.length,
         ships: m.ships.length,
-        plates: m.plates.length,
+        plates: m.domPlateCount || m.plates.length,
+        badgesVisible: m.badgesVisible,
         pendingSprites: m.pendingSprites.length,
         hasWaterFilter: !!m.waterFilter,
         hasSeasonFilter: !!m.seasonFilter,

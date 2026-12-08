@@ -219,8 +219,8 @@
     /* ===== 视窗比例与大屏模式 ===== */
     .stage-frame {
       background:
-        repeating-linear-gradient(45deg, rgba(255,255,255,0.025) 0 6px, rgba(0,0,0,0) 6px 12px),
-        #10303a;
+        radial-gradient(ellipse at 50% 50%, #20272e 0%, #151a20 68%, #0e1217 100%);
+      box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.36);
       overflow: hidden;
     }
     .stage-wrap.is-expanded {
@@ -771,5 +771,557 @@
     .bld-cat-industry { border-left-color: #c2410c !important; }
     .bld-cat-science  { border-left-color: #0f766e !important; }
     .bld-cat-civic    { border-left-color: #4338ca !important; }
+
+    /* =====================================================================
+       v9 HiDPI Crisp Pixel-Beveled World Label Overlay (#worldLabelOverlay)
+       Independent native-resolution DOM tags floating above pixelated WebGL
+       ===================================================================== */
+    .sf-world-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 20;
+      pointer-events: none;
+      overflow: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      text-rendering: optimizeLegibility;
+    }
+
+    .sf-world-overlay.is-dragging .sf-wlabel.is-clickable {
+      pointer-events: none !important;
+    }
+
+    .sf-world-overlay.is-labels-hidden .sf-wlabel:not(.sf-wlabel--zoom) {
+      opacity: 0 !important;
+      pointer-events: none !important;
+    }
+
+    /* Base crisp pixel-beveled strategy UI tag */
+    .sf-wlabel {
+      position: absolute;
+      z-index: 2;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1px;
+      padding: 3px 8px;
+      border-radius: 2px;
+      font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", "Hiragino Sans GB", system-ui, -apple-system, sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.2;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+      color: #fef3c7;
+      text-shadow: 0 1px 0 rgba(0, 0, 0, 0.92), 0 0 2px rgba(0, 0, 0, 0.45);
+      background: rgba(24, 18, 12, 0.84);
+      border: 1px solid rgba(217, 166, 72, 0.86);
+      box-shadow:
+        0 2px 0 rgba(0, 0, 0, 0.62),
+        inset 0 1px 0 rgba(255, 241, 198, 0.24),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.36);
+      pointer-events: none;
+      transition: background-color 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease, opacity 0.14s ease, filter 0.12s ease;
+    }
+
+    .sf-wlabel.is-ocean {
+      color: #e0f2fe;
+      background: rgba(8, 26, 40, 0.84);
+      border-color: rgba(56, 189, 248, 0.82);
+      box-shadow:
+        0 2px 0 rgba(2, 12, 22, 0.68),
+        inset 0 1px 0 rgba(186, 230, 253, 0.24),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.4);
+    }
+
+    /* Alignment anchor helpers */
+    .sf-walign--center        { transform: translate(-50%, -50%); }
+    .sf-walign--bottom,
+    .sf-walign--bottom-center { transform: translate(-50%, -100%); }
+    .sf-walign--top,
+    .sf-walign--top-center    { transform: translate(-50%, 0); }
+    .sf-walign--top-left      { transform: translate(0, 0); align-items: flex-start; }
+    .sf-walign--top-right     { transform: translate(-100%, 0); align-items: flex-end; }
+    .sf-walign--bottom-left   { transform: translate(0, -100%); align-items: flex-start; }
+    .sf-walign--bottom-right  { transform: translate(-100%, -100%); align-items: flex-end; }
+    .sf-walign--left          { transform: translate(0, -50%); align-items: flex-start; }
+    .sf-walign--right         { transform: translate(-100%, -50%); align-items: flex-end; }
+
+    /* Inner row, icon, text, pill badge, subtext */
+    .sf-wlabel-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .sf-wlabel-icon {
+      font-size: 11px;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    .sf-wlabel-text {
+      line-height: 1.2;
+    }
+
+    .sf-wlabel-sub {
+      font-size: 10.5px;
+      font-weight: 600;
+      line-height: 1.15;
+      letter-spacing: 0.01em;
+      color: rgba(254, 243, 199, 0.8);
+      text-shadow: 0 1px 0 rgba(0, 0, 0, 0.88);
+    }
+
+    .sf-wlabel.is-ocean .sf-wlabel-sub {
+      color: rgba(186, 230, 253, 0.82);
+    }
+
+    .sf-wlabel-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 5px;
+      border-radius: 2px;
+      font-size: 10.5px;
+      font-weight: 800;
+      line-height: 1.15;
+      letter-spacing: 0.02em;
+      border: 1px solid transparent;
+      text-shadow: none;
+      font-variant-numeric: tabular-nums;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    }
+
+    .sf-wbadge--gold {
+      background: linear-gradient(180deg, #fbbf24 0%, #d97706 100%);
+      border-color: #fef08a;
+      color: #1c1005;
+    }
+    .sf-wbadge--teal {
+      background: linear-gradient(180deg, #0d9488 0%, #0f766e 100%);
+      border-color: #5eead4;
+      color: #f0fdfa;
+    }
+    .sf-wbadge--emerald {
+      background: linear-gradient(180deg, #059669 0%, #047857 100%);
+      border-color: #6ee7b7;
+      color: #ecfdf5;
+    }
+    .sf-wbadge--amber {
+      background: linear-gradient(180deg, #d97706 0%, #b45309 100%);
+      border-color: #fcd34d;
+      color: #fffbeb;
+    }
+    .sf-wbadge--rose {
+      background: linear-gradient(180deg, #e11d48 0%, #be123c 100%);
+      border-color: #fda4af;
+      color: #fff1f2;
+    }
+    .sf-wbadge--slate {
+      background: linear-gradient(180deg, #475569 0%, #334155 100%);
+      border-color: #94a3b8;
+      color: #f1f5f9;
+    }
+    .sf-wbadge--sky {
+      background: linear-gradient(180deg, #0284c7 0%, #0369a1 100%);
+      border-color: #7dd3fc;
+      color: #f0f9ff;
+    }
+
+    /* Interactive & state modifiers */
+    .sf-wlabel.is-clickable {
+      pointer-events: auto;
+      cursor: pointer;
+    }
+
+    .sf-wlabel.is-hovered,
+    .sf-wlabel.is-clickable:hover {
+      z-index: 6;
+      background: rgba(42, 29, 14, 0.94);
+      border-color: #fbbf24;
+      color: #fffbeb;
+      box-shadow:
+        0 2px 0 rgba(0, 0, 0, 0.72),
+        0 0 0 1px rgba(251, 191, 36, 0.42),
+        0 0 10px rgba(245, 158, 11, 0.34),
+        inset 0 1px 0 rgba(255, 251, 235, 0.38);
+    }
+
+    .sf-wlabel.is-ocean.is-hovered,
+    .sf-wlabel.is-ocean.is-clickable:hover {
+      background: rgba(10, 42, 64, 0.95);
+      border-color: #38bdf8;
+      color: #f0f9ff;
+      box-shadow:
+        0 2px 0 rgba(2, 12, 22, 0.76),
+        0 0 0 1px rgba(56, 189, 248, 0.45),
+        0 0 10px rgba(56, 189, 248, 0.36),
+        inset 0 1px 0 rgba(224, 242, 254, 0.38);
+    }
+
+    .sf-wlabel.is-active {
+      z-index: 5;
+      border-color: #fbbf24;
+      background: linear-gradient(180deg, rgba(146, 64, 14, 0.95) 0%, rgba(113, 47, 12, 0.95) 100%);
+      color: #fffbeb;
+      box-shadow:
+        0 2px 0 rgba(0, 0, 0, 0.68),
+        inset 0 1px 0 rgba(254, 243, 199, 0.42);
+    }
+
+    .sf-wlabel.is-ocean.is-active {
+      border-color: #38bdf8;
+      background: linear-gradient(180deg, rgba(14, 116, 144, 0.95) 0%, rgba(12, 74, 110, 0.95) 100%);
+      color: #f0f9ff;
+    }
+
+    .sf-wlabel.is-dimmed {
+      opacity: 0.56;
+      filter: saturate(0.68);
+    }
+
+    /* Variant: Layer 1 Continent Nation Plates */
+    .sf-wlabel--nation {
+      font-size: 13px;
+      font-weight: 800;
+      padding: 4px 10px;
+      letter-spacing: 0.03em;
+      background: linear-gradient(180deg, rgba(36, 25, 14, 0.91) 0%, rgba(21, 14, 8, 0.92) 100%);
+      border: 1px solid #d9a441;
+      color: #fef3c7;
+      box-shadow:
+        0 2px 0 rgba(0, 0, 0, 0.72),
+        0 0 0 1px rgba(15, 10, 5, 0.72),
+        inset 0 1px 0 rgba(254, 240, 185, 0.34);
+    }
+
+    .sf-wlabel--nation.is-ocean {
+      background: linear-gradient(180deg, rgba(10, 34, 52, 0.91) 0%, rgba(6, 21, 34, 0.92) 100%);
+      border-color: #38bdf8;
+      color: #e0f2fe;
+    }
+
+    /* Variant: Grand Unified Empire Banner */
+    .sf-wlabel--empire {
+      z-index: 4;
+      font-size: 13px;
+      font-weight: 800;
+      padding: 5px 13px;
+      letter-spacing: 0.05em;
+      background: linear-gradient(180deg, rgba(58, 36, 10, 0.94) 0%, rgba(28, 17, 7, 0.95) 100%);
+      border: 1px solid #fbbf24;
+      color: #fef08a;
+      box-shadow:
+        0 3px 0 rgba(0, 0, 0, 0.76),
+        0 0 12px rgba(245, 158, 11, 0.3),
+        inset 0 1px 0 rgba(255, 251, 235, 0.45);
+    }
+
+    .sf-wlabel--empire.is-ocean {
+      background: linear-gradient(180deg, rgba(12, 54, 80, 0.94) 0%, rgba(7, 29, 46, 0.95) 100%);
+      border-color: #22d3ee;
+      color: #cffafe;
+      box-shadow:
+        0 3px 0 rgba(2, 12, 22, 0.78),
+        0 0 12px rgba(34, 211, 238, 0.3),
+        inset 0 1px 0 rgba(224, 242, 254, 0.45);
+    }
+
+    /* Variant: Layer 2 Capital Sleek District Micro-Tags */
+    .sf-wlabel--district {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      background: rgba(20, 16, 11, 0.72);
+      border: 1px solid rgba(217, 173, 92, 0.7);
+      color: #fef3c7;
+      box-shadow:
+        0 1px 0 rgba(0, 0, 0, 0.56),
+        inset 0 1px 0 rgba(255, 245, 210, 0.16);
+    }
+
+    .sf-wlabel--district.is-ocean {
+      background: rgba(7, 25, 38, 0.72);
+      border-color: rgba(56, 189, 248, 0.68);
+      color: #e0f2fe;
+    }
+
+    .sf-wlabel--district.is-hovered,
+    .sf-wlabel--district.is-clickable:hover {
+      background: rgba(38, 27, 13, 0.92);
+      border-color: #fbbf24;
+      color: #fffbeb;
+      box-shadow:
+        0 2px 0 rgba(0, 0, 0, 0.68),
+        0 0 9px rgba(245, 158, 11, 0.38),
+        inset 0 1px 0 rgba(255, 251, 235, 0.36);
+    }
+
+    .sf-wlabel--district.is-ocean.is-hovered,
+    .sf-wlabel--district.is-ocean.is-clickable:hover {
+      background: rgba(8, 38, 58, 0.93);
+      border-color: #38bdf8;
+      color: #f0f9ff;
+      box-shadow:
+        0 2px 0 rgba(2, 12, 22, 0.72),
+        0 0 9px rgba(56, 189, 248, 0.4),
+        inset 0 1px 0 rgba(224, 242, 254, 0.36);
+    }
+
+    /* Variant: Layer 3 Building Doorway Portals (gentle crisp invite pulse) */
+    @keyframes sfDoorwayPulseLand {
+      0%, 100% {
+        box-shadow:
+          0 2px 0 rgba(0, 0, 0, 0.68),
+          0 0 0 0 rgba(245, 158, 11, 0.48),
+          inset 0 1px 0 rgba(254, 240, 138, 0.34);
+      }
+      50% {
+        box-shadow:
+          0 2px 0 rgba(0, 0, 0, 0.68),
+          0 0 0 4px rgba(245, 158, 11, 0),
+          0 0 9px rgba(251, 191, 36, 0.36),
+          inset 0 1px 0 rgba(254, 240, 138, 0.44);
+      }
+    }
+
+    @keyframes sfDoorwayPulseOcean {
+      0%, 100% {
+        box-shadow:
+          0 2px 0 rgba(2, 12, 22, 0.72),
+          0 0 0 0 rgba(34, 211, 238, 0.48),
+          inset 0 1px 0 rgba(186, 230, 253, 0.34);
+      }
+      50% {
+        box-shadow:
+          0 2px 0 rgba(2, 12, 22, 0.72),
+          0 0 0 4px rgba(34, 211, 238, 0),
+          0 0 9px rgba(56, 189, 248, 0.38),
+          inset 0 1px 0 rgba(186, 230, 253, 0.44);
+      }
+    }
+
+    .sf-wlabel--doorway {
+      z-index: 4;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 3px 9px;
+      background: linear-gradient(180deg, rgba(50, 31, 11, 0.92) 0%, rgba(28, 17, 7, 0.94) 100%);
+      border: 1px solid #f59e0b;
+      color: #fef08a;
+      animation: sfDoorwayPulseLand 2.2s ease-in-out infinite;
+    }
+
+    .sf-wlabel--doorway.is-ocean {
+      background: linear-gradient(180deg, rgba(10, 48, 72, 0.92) 0%, rgba(7, 28, 46, 0.94) 100%);
+      border-color: #22d3ee;
+      color: #cffafe;
+      animation: sfDoorwayPulseOcean 2.2s ease-in-out infinite;
+    }
+
+    .sf-wlabel--doorway.is-dimmed {
+      animation: none;
+      border-color: rgba(148, 163, 184, 0.65);
+      background: rgba(15, 23, 42, 0.8);
+      color: #cbd5e1;
+    }
+
+    /* Variant: Layer 4 Interior Room Pill Tabs & Exit Pill */
+    .sf-wlabel--room {
+      z-index: 4;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 3px;
+      background: rgba(24, 20, 15, 0.88);
+      border: 1px solid rgba(196, 164, 110, 0.78);
+      color: #f5e6c8;
+      box-shadow:
+        0 2px 0 rgba(0, 0, 0, 0.66),
+        inset 0 1px 0 rgba(255, 243, 214, 0.22);
+    }
+
+    .sf-wlabel--room.is-ocean {
+      background: rgba(8, 28, 44, 0.88);
+      border-color: rgba(56, 189, 248, 0.72);
+      color: #dbeafe;
+    }
+
+    .sf-wlabel--exit {
+      z-index: 4;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 3px;
+      background: linear-gradient(180deg, rgba(15, 118, 110, 0.93) 0%, rgba(17, 94, 89, 0.95) 100%);
+      border: 1px solid #5eead4;
+      color: #f0fdfa;
+      box-shadow:
+        0 2px 0 rgba(0, 0, 0, 0.66),
+        inset 0 1px 0 rgba(204, 251, 241, 0.34);
+    }
+
+    .sf-wlabel--exit.is-hovered,
+    .sf-wlabel--exit.is-clickable:hover {
+      background: linear-gradient(180deg, rgba(13, 148, 136, 0.97) 0%, rgba(15, 118, 110, 0.97) 100%);
+      border-color: #99f6e4;
+      color: #ffffff;
+      box-shadow:
+        0 2px 0 rgba(0, 0, 0, 0.7),
+        0 0 10px rgba(45, 212, 191, 0.38),
+        inset 0 1px 0 rgba(240, 253, 250, 0.46);
+    }
+
+    /* Variant: Scene Header Plaque (Layer 0 / Layer 4) */
+    .sf-wlabel--header {
+      z-index: 4;
+      font-size: 13px;
+      font-weight: 800;
+      padding: 4px 11px;
+      letter-spacing: 0.03em;
+      background: linear-gradient(180deg, rgba(28, 22, 15, 0.9) 0%, rgba(17, 13, 9, 0.9) 100%);
+      border: 1px solid rgba(217, 166, 72, 0.82);
+      color: #fef3c7;
+    }
+
+    .sf-wlabel--header.is-ocean {
+      background: linear-gradient(180deg, rgba(8, 30, 46, 0.9) 0%, rgba(5, 19, 31, 0.9) 100%);
+      border-color: rgba(56, 189, 248, 0.82);
+      color: #e0f2fe;
+    }
+
+    /* Variant: Lock Banner Plate (Layer 0 Planet Preview / Locked Gates) */
+    .sf-wlabel--lock {
+      z-index: 5;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 12px;
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid rgba(148, 163, 184, 0.78);
+      color: #e2e8f0;
+      box-shadow:
+        0 2px 0 rgba(0, 0, 0, 0.7),
+        inset 0 1px 0 rgba(226, 232, 240, 0.18);
+    }
+
+    /* Variant: Ocean Route / Maritime Landmark Tag */
+    .sf-wlabel--ocean {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 2.5px 8px;
+      background: rgba(7, 30, 48, 0.82);
+      border: 1px solid rgba(56, 189, 248, 0.82);
+      color: #bae6fd;
+      box-shadow:
+        0 2px 0 rgba(2, 12, 22, 0.64),
+        inset 0 1px 0 rgba(186, 230, 253, 0.24);
+    }
+
+    /* Variant: Orbital Planet Beacon Callout */
+    .sf-wlabel--beacon {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 2.5px 8px;
+      background: rgba(10, 22, 38, 0.86);
+      border: 1px solid rgba(251, 191, 36, 0.88);
+      color: #fef08a;
+      box-shadow:
+        0 2px 0 rgba(0, 0, 0, 0.72),
+        0 0 8px rgba(251, 191, 36, 0.24),
+        inset 0 1px 0 rgba(254, 240, 138, 0.28);
+    }
+
+    /* Variant: Interactive Station / Hotspot Callout */
+    .sf-wlabel--hotspot {
+      z-index: 5;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 3px 9px;
+      background: rgba(24, 19, 13, 0.91);
+      border: 1px solid #f59e0b;
+      color: #fffbeb;
+      box-shadow:
+        0 2px 0 rgba(0, 0, 0, 0.68),
+        inset 0 1px 0 rgba(254, 243, 199, 0.28);
+    }
+
+    .sf-wlabel--hotspot.is-ocean {
+      background: rgba(7, 29, 45, 0.91);
+      border-color: #38bdf8;
+      color: #f0f9ff;
+    }
+
+    /* Variant: Temporary Bottom-Right Crisp Zoom Indicator */
+    .sf-wlabel--zoom {
+      position: absolute;
+      right: 10px;
+      bottom: 10px;
+      left: auto;
+      top: auto;
+      transform: none;
+      z-index: 8;
+      padding: 3px 8px;
+      border-radius: 2px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      font-size: 11.5px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.03em;
+      background: rgba(15, 23, 42, 0.86);
+      border: 1px solid rgba(245, 158, 11, 0.82);
+      color: #fef3c7;
+      box-shadow:
+        0 2px 0 rgba(0, 0, 0, 0.66),
+        inset 0 1px 0 rgba(254, 243, 199, 0.22);
+      pointer-events: none;
+      transition: opacity 0.12s linear;
+    }
+
+    /* Crisp HiDPI Floating Hints (world-space & screen-space feedback) */
+    .sf-whint {
+      position: absolute;
+      z-index: 10;
+      pointer-events: none;
+      white-space: nowrap;
+      transform: translate(-50%, -50%);
+      padding: 3px 9px;
+      border-radius: 2px;
+      font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", "Hiragino Sans GB", system-ui, -apple-system, sans-serif;
+      font-size: 12.5px;
+      font-weight: 800;
+      line-height: 1.2;
+      letter-spacing: 0.02em;
+      color: #fff7d6;
+      background: rgba(15, 19, 28, 0.84);
+      border: 1px solid rgba(251, 191, 36, 0.58);
+      text-shadow: 0 1px 0 rgba(0, 0, 0, 0.95), 0 0 3px rgba(0, 0, 0, 0.7);
+      box-shadow:
+        0 2px 0 rgba(0, 0, 0, 0.65),
+        inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    }
+
+    @media (max-width: 767px) {
+      .sf-wlabel {
+        font-size: 11px;
+        padding: 2px 6px;
+      }
+      .sf-wlabel--nation,
+      .sf-wlabel--empire,
+      .sf-wlabel--header {
+        font-size: 11.5px;
+        padding: 3px 7px;
+      }
+      .sf-wlabel--district {
+        font-size: 10px;
+        padding: 1.5px 5px;
+      }
+      .sf-whint {
+        font-size: 11.5px;
+        padding: 2px 7px;
+      }
+    }
 
 

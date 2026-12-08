@@ -1947,6 +1947,190 @@
     return !!(r && px >= r.x && px <= r.x + r.w && py >= r.y && py <= r.y + r.h);
   }
 
+  function hasDomOverlay(core) {
+    return !!(core && core.overlay && typeof core.overlay.syncLabels === 'function');
+  }
+
+  function handleRoomSwitch(m, core, pill, state, profile, burstX) {
+    if (!m || !core || !pill) return false;
+    const cx = typeof burstX === 'number'
+      ? burstX
+      : (pill.rect ? (pill.rect.x + pill.rect.w * 0.5) : VIEW_W * 0.5);
+    const cy = pill.rect ? (pill.rect.y + 10) : (VIEW_H - 20);
+
+    if (!pill.built) {
+      core.spawnFloatingHint(
+        pill.lockedHint || '尚未建造对应建筑',
+        cx,
+        cy - 18,
+        m.isOcean ? '#67e8f9' : '#fde68a',
+        false
+      );
+      return { handled: true, action: 'room_locked', room: pill.roomId };
+    }
+
+    if (pill.roomId !== m.roomId) {
+      core.spawnClickBurst(
+        cx,
+        cy,
+        m.isOcean ? 0x67e8f9 : 0xfde047,
+        8,
+        false
+      );
+      switchToRoom(m, core, pill.roomId, state, profile);
+    }
+    return { handled: true, action: 'switch_room', room: pill.roomId };
+  }
+
+  function syncInteriorDomOverlay(m, core, state) {
+    if (!m || !hasDomOverlay(core)) return false;
+
+    const isOcean = m.isOcean;
+    const unified = !!(state && state.unified);
+    const unifiedTag = (m.roomId === 'hall' && unified) ? ' · ★大一统' : '';
+    const items = [];
+
+    // 1. Top-left crisp HiDPI room header
+    items.push({
+      id: 'int_header',
+      text: m.meta.title,
+      badge: m.meta.tierLabel + unifiedTag,
+      badgeTone: isOcean ? 'sky' : 'gold',
+      x: 10,
+      y: 10,
+      space: 'screen',
+      align: 'top-left',
+      clampEdge: false,
+      variant: 'header',
+      isOcean: isOcean,
+      clickable: false
+    });
+
+    // 2. Bottom-left crisp HiDPI Exit button
+    items.push({
+      id: 'int_exit',
+      text: '← 走出室内',
+      x: 10,
+      y: 348,
+      space: 'screen',
+      align: 'bottom-left',
+      clampEdge: false,
+      variant: 'exit',
+      isOcean: isOcean,
+      hovered: !!m.hoveredExit,
+      clickable: true,
+      onClick: function () {
+        triggerExitInterior(m, core);
+      },
+      onHover: function (h) {
+        if (!mounted || mounted !== m) return;
+        m.hoveredExit = !!h;
+        if (core && typeof core.onHoverChange === 'function') {
+          if (h) {
+            core.onHoverChange({
+              id: 'interior_exit',
+              title: '返回城区近景',
+              label: '← 走出室内',
+              tag: '层间导航',
+              desc: m.isOcean ? '离开当前深海建筑舱室，返回对应海区近景。' : '走出当前建筑室内，返回对应功能城区近景。',
+              extra: '也可通过顶部面包屑跳转任意层级'
+            });
+          } else {
+            core.onHoverChange(null);
+          }
+        }
+      }
+    });
+
+    // 3. Bottom-center 4 crisp HiDPI Room-Switcher pills (adaptive viewport spacing so pills never overlap)
+    const stageW = (core && core.view && typeof core.view.getBoundingClientRect === 'function')
+      ? (core.view.getBoundingClientRect().width || 860)
+      : 860;
+    const spacingV = clamp((92 / Math.max(360, stageW)) * VIEW_W, 54, 92);
+    const count = m.roomPills.length;
+    const groupCenterX = Math.max(120 + spacingV * ((count - 1) * 0.5), 344);
+
+    for (let i = 0; i < count; i++) {
+      const r = m.roomPills[i];
+      const rx = Math.round(groupCenterX + (i - (count - 1) * 0.5) * spacingV);
+      items.push({
+        id: 'int_room_' + r.roomId,
+        text: r.shortLabel,
+        badge: r.built ? '' : '🔒',
+        badgeTone: 'slate',
+        x: rx,
+        y: 348,
+        space: 'screen',
+        align: 'bottom-center',
+        clampEdge: false,
+        variant: 'room',
+        isOcean: isOcean,
+        active: r.roomId === m.roomId,
+        hovered: m.hoveredPillId === r.roomId,
+        dimmed: !r.built,
+        clickable: true,
+        title: r.built ? r.title : (r.lockedHint || ''),
+        onClick: function () {
+          handleRoomSwitch(m, core, r, m.lastState, m.lastProfile, rx);
+        },
+        onHover: function (h) {
+          if (!mounted || mounted !== m) return;
+          if (h) {
+            m.hoveredPillId = r.roomId;
+            if (core && typeof core.onHoverChange === 'function') {
+              if (!r.built) {
+                core.onHoverChange({
+                  id: 'room_pill_' + r.roomId,
+                  title: r.title + '（未建成）',
+                  tag: '尚未解锁',
+                  desc: r.lockedHint || '尚未建造对应核心建筑。',
+                  extra: '建造对应设施后即可进入参观与互动'
+                });
+              } else {
+                core.onHoverChange({
+                  id: 'room_pill_' + r.roomId,
+                  title: r.title,
+                  tag: r.roomId === m.roomId ? '当前室内' : '快速切换',
+                  desc: r.roomId === m.roomId ? '当前正在查看此室内工坊。' : ('点击直接切换查看「' + r.title + '」。'),
+                  extra: '支持在 4 座核心室内间无缝切换'
+                });
+              }
+            }
+          } else if (m.hoveredPillId === r.roomId) {
+            m.hoveredPillId = null;
+            if (core && typeof core.onHoverChange === 'function') {
+              core.onHoverChange(null);
+            }
+          }
+        }
+      });
+    }
+
+    // 4. Floating crisp HiDPI tag above currently hovered interactive hotspot
+    if (m.hoveredHotspot) {
+      const hs = m.hoveredHotspot;
+      const area = m.hoveredArea || (hs.areas && hs.areas[0]);
+      const hx = area ? area.cx : (hs.beaconX || VIEW_W * 0.5);
+      const hy = area ? area.cy : (hs.beaconY || VIEW_H * 0.5);
+      items.push({
+        id: 'int_hotspot_hover',
+        text: hs.label,
+        badge: hs.tag || '',
+        badgeTone: isOcean ? 'sky' : 'amber',
+        x: hx,
+        y: clamp(hy - 26, 38, VIEW_H - 54),
+        space: 'screen',
+        align: 'bottom',
+        variant: 'hotspot',
+        isOcean: isOcean,
+        clickable: false
+      });
+    }
+
+    core.overlay.syncLabels(items);
+    return true;
+  }
+
   function rebuildUiLayout(m, core, state) {
     const PIXI = core.PIXI || window.PIXI;
     // Clean up existing UI Text textures cleanly
@@ -1958,18 +2142,46 @@
 
     const isOcean = m.isOcean;
     const unified = !!(state && state.unified);
-    const fontFamily = 'system-ui, "PingFang SC", "Microsoft YaHei", sans-serif';
 
+    // 1. Hotspot overlay graphics (always kept in WebGL UI layer above filter for beacons & reticles!)
+    const hotspotGfx = new PIXI.Graphics();
+    m.uiContainer.addChild(hotspotGfx);
+    m.hotspotGfx = hotspotGfx;
+
+    // Prefer native HiDPI DOM overlay for ALL text plates, exit button, room tabs & hover tags!
+    if (hasDomOverlay(core)) {
+      m.hoverTagContainer = null;
+      m.hoverTagBg = null;
+      m.hoverTagText = null;
+      m.headerText = null;
+      m.exitPill = null;
+      m.roomPills = [];
+      for (let i = 0; i < ROOM_IDS.length; i++) {
+        const rid = ROOM_IDS[i];
+        const rMeta = getRoomMeta(rid, isOcean, m.era, state);
+        const built = isRoomBuilt(rid, state) || rid === m.roomId;
+        m.roomPills.push({
+          roomId: rid,
+          title: rMeta.title,
+          shortLabel: rMeta.shortLabel,
+          lockedHint: rMeta.lockedHint,
+          built: built,
+          rect: null,
+          bg: null,
+          txt: null
+        });
+      }
+      drawInteractiveUi(m, m.time);
+      syncInteriorDomOverlay(m, core, state);
+      return;
+    }
+
+    const fontFamily = 'system-ui, "PingFang SC", "Microsoft YaHei", sans-serif';
     const bgHex = isOcean ? 0x061926 : 0x1a120b;
     const borderHex = isOcean ? 0x22d3ee : 0xd97706;
     const brightBorderHex = isOcean ? 0x67e8f9 : 0xfde047;
     const textFill = isOcean ? '#cffafe' : '#fef3c7';
     const subFill = isOcean ? '#67e8f9' : '#fbbf24';
-
-    // 1. Hotspot overlay graphics + compact hover tag (rendered in UI layer above filter)
-    const hotspotGfx = new PIXI.Graphics();
-    m.uiContainer.addChild(hotspotGfx);
-    m.hotspotGfx = hotspotGfx;
 
     const hoverTagContainer = new PIXI.Container();
     hoverTagContainer.visible = false;
@@ -1988,7 +2200,7 @@
     m.hoverTagBg = hoverTagBg;
     m.hoverTagText = hoverTagText;
 
-    // 2. Top-left compact room header + metallurgy/era tier pill
+    // 2. Top-left compact room header + metallurgy/era tier pill (legacy fallback)
     const headerGfx = new PIXI.Graphics();
     const unifiedTag = (m.roomId === 'hall' && unified) ? ' · ★大一统' : '';
     const headerStr = m.meta.title + '  ·  ' + m.meta.tierLabel + unifiedTag;
@@ -2004,7 +2216,6 @@
     headerGfx.lineStyle(1, borderHex, 0.65);
     headerGfx.drawRoundedRect(10, 10, hw, 20, 4);
     headerGfx.endFill();
-    // Accent dot
     headerGfx.lineStyle(0);
     headerGfx.beginFill(brightBorderHex, 0.95);
     headerGfx.drawCircle(18, 20, 2.2);
@@ -2014,7 +2225,7 @@
     m.uiContainer.addChild(headerText);
     m.headerText = headerText;
 
-    // 3. Bottom-left Exit Pill ('← 走出室内')
+    // 3. Bottom-left Exit Pill ('← 走出室内', legacy fallback)
     const exitText = new PIXI.Text('← 走出室内', {
       fontFamily: fontFamily,
       fontSize: 10,
@@ -2030,7 +2241,7 @@
     m.uiContainer.addChild(exitText);
     m.exitPill = { rect: exitRect, bg: exitBg, text: exitText };
 
-    // 4. Bottom-center Room-Switcher Pills (4 rooms)
+    // 4. Bottom-center Room-Switcher Pills (4 rooms, legacy fallback)
     const pillSpecs = [];
     let totalW = 0;
     const gap = 5;
@@ -2061,7 +2272,6 @@
       totalW += pw + (i > 0 ? gap : 0);
     }
 
-    // Center pills in the safe bottom space to the right of Exit pill
     const safeLeft = exitRect.x + exitRect.w + 14;
     let curX = Math.max(safeLeft, Math.round((VIEW_W - totalW) * 0.5) + 14);
     const pillY = VIEW_H - 28;
@@ -2137,32 +2347,34 @@
       }
     }
 
-    // Hover action pill right above hovered hotspot
-    if (m.hoveredHotspot) {
-      const hs = m.hoveredHotspot;
-      const area = m.hoveredArea || hs.areas[0];
-      const label = hs.label;
-      if (m.hoverTagText.text !== label) {
-        m.hoverTagText.text = label;
+    // Legacy canvas hover action pill (skipped when HiDPI DOM overlay is active)
+    if (m.hoverTagContainer && m.hoverTagText && m.hoverTagBg) {
+      if (m.hoveredHotspot) {
+        const hs = m.hoveredHotspot;
+        const area = m.hoveredArea || hs.areas[0];
+        const label = hs.label;
+        if (m.hoverTagText.text !== label) {
+          m.hoverTagText.text = label;
+        }
+        const tw = Math.ceil(m.hoverTagText.width) + 14;
+        const th = 18;
+        const tx = clamp(Math.round(area.cx - tw * 0.5), 10, VIEW_W - tw - 10);
+        const ty = clamp(Math.round(area.cy - area.ry * 0.85 - th - 4), 34, VIEW_H - 54);
+        m.hoverTagBg.clear();
+        m.hoverTagBg.beginFill(bgHex, 0.88);
+        m.hoverTagBg.lineStyle(1, brightBorderHex, 0.92);
+        m.hoverTagBg.drawRoundedRect(0, 0, tw, th, 4);
+        m.hoverTagBg.endFill();
+        m.hoverTagText.position.set(7, 3);
+        m.hoverTagContainer.position.set(tx, ty);
+        m.hoverTagContainer.visible = true;
+      } else {
+        m.hoverTagContainer.visible = false;
       }
-      const tw = Math.ceil(m.hoverTagText.width) + 14;
-      const th = 18;
-      const tx = clamp(Math.round(area.cx - tw * 0.5), 10, VIEW_W - tw - 10);
-      const ty = clamp(Math.round(area.cy - area.ry * 0.85 - th - 4), 34, VIEW_H - 54);
-      m.hoverTagBg.clear();
-      m.hoverTagBg.beginFill(bgHex, 0.88);
-      m.hoverTagBg.lineStyle(1, brightBorderHex, 0.92);
-      m.hoverTagBg.drawRoundedRect(0, 0, tw, th, 4);
-      m.hoverTagBg.endFill();
-      m.hoverTagText.position.set(7, 3);
-      m.hoverTagContainer.position.set(tx, ty);
-      m.hoverTagContainer.visible = true;
-    } else {
-      m.hoverTagContainer.visible = false;
     }
 
-    // 2. Exit pill styling
-    if (m.exitPill) {
+    // 2. Legacy Exit pill styling
+    if (m.exitPill && m.exitPill.bg && m.exitPill.rect) {
       const r = m.exitPill.rect;
       const hov = m.hoveredExit;
       m.exitPill.bg.clear();
@@ -2172,9 +2384,10 @@
       m.exitPill.bg.endFill();
     }
 
-    // 3. Room switcher pills styling
+    // 3. Legacy Room switcher pills styling
     for (let i = 0; i < m.roomPills.length; i++) {
       const p = m.roomPills[i];
+      if (!p.bg || !p.txt || !p.rect) continue;
       const active = p.roomId === m.roomId;
       const hov = m.hoveredPillId === p.roomId;
       const alpha = active ? 0.96 : (p.built ? (hov ? 0.92 : 0.76) : (hov ? 0.64 : 0.42));
@@ -2219,7 +2432,9 @@
     if (!m || m.exiting) return;
     m.exiting = true;
     const accent = m.isOcean ? 0x67e8f9 : 0xfde047;
-    core.spawnClickBurst(m.exitPill.rect.x + m.exitPill.rect.w * 0.5, m.exitPill.rect.y + 10, accent, 10, false);
+    const bx = (m.exitPill && m.exitPill.rect) ? (m.exitPill.rect.x + m.exitPill.rect.w * 0.5) : 48;
+    const by = (m.exitPill && m.exitPill.rect) ? (m.exitPill.rect.y + 10) : (VIEW_H - 20);
+    core.spawnClickBurst(bx, by, accent, 10, false);
 
     core.startCloudZoomTransition('out', function () {
       m.exiting = false;
@@ -2436,6 +2651,11 @@
       const m = mounted;
       mounted = null;
 
+      const c = core || m.core;
+      if (c && c.overlay && typeof c.overlay.clear === 'function') {
+        c.overlay.clear(false);
+      }
+
       if (m.roomVisualContainer) {
         m.roomVisualContainer.filters = null;
       }
@@ -2450,8 +2670,8 @@
           m.root.destroy({ children: true, texture: false, baseTexture: false });
         } catch (_) { /* ignore */ }
       }
-      if (core && typeof core.setCursor === 'function') {
-        core.setCursor('default');
+      if (c && typeof c.setCursor === 'function') {
+        c.setCursor('default');
       }
     },
 
@@ -2536,9 +2756,10 @@
         else drawHallLandVfx(m, m.time, st);
       }
 
-      // Update Y-sorted species workers & diegetic UI overlays
+      // Update Y-sorted species workers, WebGL hotspot beacons & crisp HiDPI DOM overlay
       updateWorkers(m, core, step, m.time);
       drawInteractiveUi(m, m.time);
+      syncInteriorDomOverlay(m, core, st);
     },
 
     onPointerMove: function onPointerMove(core, wx, wy, sx, sy) {
@@ -2552,8 +2773,8 @@
       m.hoveredHotspot = null;
       m.hoveredArea = null;
 
-      // 1. Check Exit Pill first (topmost UI)
-      if (m.exitPill && hitTestRect(px, py, m.exitPill.rect)) {
+      // 1. Check legacy canvas Exit Pill (only when DOM overlay is not active)
+      if (m.exitPill && m.exitPill.rect && hitTestRect(px, py, m.exitPill.rect)) {
         m.hoveredExit = true;
         core.setCursor('pointer');
         drawInteractiveUi(m, m.time);
@@ -2572,10 +2793,10 @@
         };
       }
 
-      // 2. Check Room-Switcher Pills
+      // 2. Check legacy canvas Room-Switcher Pills (only when DOM overlay is not active)
       for (let i = 0; i < m.roomPills.length; i++) {
         const pill = m.roomPills[i];
-        if (hitTestRect(px, py, pill.rect)) {
+        if (pill.rect && hitTestRect(px, py, pill.rect)) {
           m.hoveredPillId = pill.roomId;
           core.setCursor(pill.built ? 'pointer' : 'not-allowed');
           drawInteractiveUi(m, m.time);
@@ -2618,6 +2839,7 @@
           m.hoveredArea = hitArea;
           core.setCursor('pointer');
           drawInteractiveUi(m, m.time);
+          syncInteriorDomOverlay(m, core, m.lastState);
           return {
             id: hs.id,
             title: hs.title,
@@ -2636,6 +2858,7 @@
 
       core.setCursor('default');
       drawInteractiveUi(m, m.time);
+      syncInteriorDomOverlay(m, core, m.lastState);
       return null;
     },
 
@@ -2647,37 +2870,17 @@
       const st = state || m.lastState;
       const pr = profile || m.lastProfile;
 
-      // 1. Exit Pill -> Layer 3 District
-      if (m.exitPill && hitTestRect(px, py, m.exitPill.rect)) {
+      // 1. Legacy canvas Exit Pill -> Layer 3 District
+      if (m.exitPill && m.exitPill.rect && hitTestRect(px, py, m.exitPill.rect)) {
         triggerExitInterior(m, core);
         return { handled: true, action: 'exit_interior', room: m.roomId };
       }
 
-      // 2. Room-Switcher Pills
+      // 2. Legacy canvas Room-Switcher Pills
       for (let i = 0; i < m.roomPills.length; i++) {
         const pill = m.roomPills[i];
-        if (hitTestRect(px, py, pill.rect)) {
-          if (!pill.built) {
-            core.spawnFloatingHint(
-              pill.lockedHint || '尚未建造对应建筑',
-              pill.rect.x + pill.rect.w * 0.5,
-              pill.rect.y - 8,
-              m.isOcean ? '#67e8f9' : '#fde68a',
-              false
-            );
-            return { handled: true, action: 'room_locked', room: pill.roomId };
-          }
-          if (pill.roomId !== m.roomId) {
-            core.spawnClickBurst(
-              pill.rect.x + pill.rect.w * 0.5,
-              pill.rect.y + 10,
-              m.isOcean ? 0x67e8f9 : 0xfde047,
-              8,
-              false
-            );
-            switchToRoom(m, core, pill.roomId, st, pr);
-          }
-          return { handled: true, action: 'switch_room', room: pill.roomId };
+        if (pill.rect && hitTestRect(px, py, pill.rect)) {
+          return handleRoomSwitch(m, core, pill, st, pr);
         }
       }
 

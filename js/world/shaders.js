@@ -498,8 +498,13 @@ vec3 invTiltAndRot(vec3 v, float tilt, float rotY) {
   return vec3(t.x * cr - t.z * sr, t.y, t.x * sr + t.z * cr);
 }
 
+float landSignalFromAlbedo(vec3 c) {
+  return max(c.g - c.b * 0.92, c.r - c.b * 0.86);
+}
+
 void main(void) {
   vec2 screenPx = outputFrame.xy + vTextureCoord * inputSize.xy;
+  vec2 spx = floor(screenPx);
   vec2 uv = (vTextureCoord * inputSize.xy) / max(outputFrame.zw, vec2(1.0));
   float aspect = outputFrame.z / max(outputFrame.w, 1.0);
   // +Y = North pole
@@ -508,123 +513,223 @@ void main(void) {
   float r2 = dot(p, p);
   float R2 = R * R;
   vec3 sunDir = normalize(uSunDir);
-  float bayer = bayer4(screenPx);
+  float bayer = bayer4(spx);
+  float isOcean = clamp(uIsOcean, 0.0, 1.0);
 
-  // Starry deep-space backdrop with subtle galactic band
-  vec2 starCell = floor(screenPx);
-  float sHash = hash31(vec3(starCell, 1.7));
-  float starBright = smoothstep(0.9935, 0.9998, sHash);
-  float twinkle = 0.72 + 0.28 * sin(uTime * (2.2 + fract(sHash * 71.0) * 3.0) + sHash * 40.0);
-  vec3 starTint = mix(vec3(0.76, 0.88, 1.0), vec3(1.0, 0.92, 0.74), fract(sHash * 19.3));
+  // Silky deep-space navy backdrop with subtle galactic band
   float band = exp(-pow((p.y * 0.85 - p.x * 0.32 + 0.06) * 4.2, 2.0));
-  vec3 spaceCol = mix(vec3(0.012, 0.022, 0.052), vec3(0.028, 0.048, 0.095), band * 0.65);
-  spaceCol += starTint * starBright * twinkle * 0.95;
+  vec3 spaceCol = mix(vec3(0.008, 0.016, 0.040), vec3(0.020, 0.036, 0.074), band * 0.65);
+
+  // Clean cell-spaced distant starfield STRICTLY outside outer atmospheric halo (r2 > (R * 1.16)^2)
+  float outerStarR = R * 1.16;
+  float starZone = smoothstep(outerStarR * outerStarR, (R * 1.24) * (R * 1.24), r2);
+  if (starZone > 0.001) {
+    // Layer 1: subtle distant pinpoint stars on 18x18 spaced cells (zero clumping, zero limb clutter)
+    vec2 cell1 = floor(spx / 18.0);
+    vec2 local1 = mod(spx, 18.0);
+    float h1 = hash31(vec3(cell1, 3.1));
+    if (h1 > 0.44) {
+      vec2 starPos1 = floor(vec2(2.0 + fract(h1 * 37.3) * 13.0, 2.0 + fract(h1 * 91.7) * 13.0));
+      vec2 d1 = abs(local1 - starPos1);
+      float isPx1 = step(d1.x, 0.5) * step(d1.y, 0.5);
+      float mag1 = smoothstep(0.44, 0.98, h1);
+      float tw1 = 0.78 + 0.22 * sin(uTime * (1.4 + fract(h1 * 53.0) * 1.8) + h1 * 42.0);
+      vec3 col1 = mix(vec3(0.72, 0.86, 1.0), vec3(1.0, 0.93, 0.78), fract(h1 * 17.9));
+      spaceCol += col1 * isPx1 * mag1 * tw1 * 0.70 * starZone;
+    }
+
+    // Layer 2: sparse crisp hero stars on 46x46 spaced cells
+    vec2 shifted = spx + vec2(17.0, 29.0);
+    vec2 cell2 = floor(shifted / 46.0);
+    vec2 local2 = mod(shifted, 46.0);
+    float h2 = hash31(vec3(cell2, 9.7));
+    if (h2 > 0.64) {
+      vec2 starPos2 = floor(vec2(4.0 + fract(h2 * 43.1) * 37.0, 4.0 + fract(h2 * 83.9) * 37.0));
+      vec2 d2 = abs(local2 - starPos2);
+      float core2 = step(d2.x, 0.5) * step(d2.y, 0.5);
+      float cross2 = (step(d2.x, 1.5) * step(d2.y, 0.5) + step(d2.x, 0.5) * step(d2.y, 1.5)) * 0.22;
+      float tw2 = 0.85 + 0.15 * sin(uTime * (1.1 + fract(h2 * 29.0) * 1.4) + h2 * 31.0);
+      vec3 col2 = mix(vec3(0.80, 0.92, 1.0), vec3(1.0, 0.94, 0.80), fract(h2 * 23.3));
+      spaceCol += col2 * min(1.0, core2 + cross2 * step(0.86, h2)) * tw2 * 0.86 * starZone;
+    }
+  }
+
+  vec3 atmoHaloCol = mix(vec3(0.24, 0.62, 1.0), vec3(0.20, 0.80, 0.98), isOcean);
 
   if (r2 > R2) {
-    // Rayleigh blue outer atmospheric halo outside sphere edge
+    // Crisp exponential Rayleigh blue outer atmospheric halo outside sphere edge (zero banding)
     float distOut = (sqrt(r2) - R) / R;
     vec2 limbDir = normalize(p);
-    float sunSide = clamp(dot(vec3(limbDir, 0.25), sunDir) * 0.65 + 0.45, 0.12, 1.0);
-    float halo = exp(-distOut * 11.5) * 0.85 + exp(-distOut * 4.2) * 0.16;
-    vec3 atmoHaloCol = mix(vec3(0.24, 0.62, 1.0), vec3(0.22, 0.78, 0.96), clamp(uIsOcean, 0.0, 1.0));
+    float sunSide = clamp(dot(vec3(limbDir, 0.22), sunDir) * 0.68 + 0.42, 0.10, 1.0);
+    float halo = exp(-distOut * 13.0) * 0.82 + exp(-distOut * 5.0) * 0.14;
     vec3 outCol = spaceCol + atmoHaloCol * halo * sunSide;
-    outCol += (bayer - 0.5) * (1.8 / 255.0);
+    outCol += (bayer - 0.5) * (1.5 / 255.0);
     gl_FragColor = vec4(clamp(outCol, 0.0, 1.0), 1.0);
     return;
   }
 
-  // Exact ray-sphere surface normal in view space
+  // Exact ray-sphere surface normal in view space & planet-fixed spherical normal
   float nz = sqrt(max(0.0, R2 - r2));
   vec3 n = vec3(p.x, p.y, nz) / R;
   vec3 sn = normalize(invTiltAndRot(n, uTilt, uRotY));
 
-  // Guarantee prominent home continent / reef basin centered at uMarkerLonLat
-  vec3 homeDir = vec3(
-    cos(uMarkerLonLat.y) * sin(uMarkerLonLat.x),
-    sin(uMarkerLonLat.y),
-    cos(uMarkerLonLat.y) * cos(uMarkerLonLat.x)
-  );
-  float homeProx = smoothstep(0.76, 0.95, dot(sn, homeDir));
+  // True spherical equirectangular UV projection over the entire 360-degree globe
+  float lon = atan(sn.x, sn.z); // -PI..PI
+  float lat = asin(clamp(sn.y, -1.0, 1.0)); // -PI/2..PI/2
+  vec2 eqUv = vec2(fract(lon / (2.0 * 3.14159265) + 0.5), clamp(0.5 - lat / 3.14159265, 0.002, 0.998));
 
-  // Seamless 3D spherical continent elevation
-  float elev = fbm3(sn * 2.55 + vec3(1.4, -0.8, 2.1)) + homeProx * 0.24;
-  float detail = fbm3(sn * 6.8 + vec3(8.2, 3.3, -4.1));
-  float seaLevel = mix(0.515, 0.685, clamp(uIsOcean, 0.0, 1.0));
-  float isLand = smoothstep(seaLevel - 0.02, seaLevel + 0.025, elev);
-  float polarIce = smoothstep(0.79, 0.90, abs(sn.y) + (detail - 0.5) * 0.14);
+  vec3 surfCol;
+  float isLand;
+  float isIce;
+  float habitable;
+  float coastWeight;
 
-  // Land world palette (emerald plains, ochre plateaus, snow peaks, sapphire seas)
-  vec3 lDeepSea  = vec3(0.05, 0.17, 0.36);
-  vec3 lShelfSea = vec3(0.11, 0.42, 0.58);
-  vec3 lCoast    = vec3(0.23, 0.49, 0.27);
-  vec3 lHighland = vec3(0.54, 0.47, 0.29);
-  vec3 lMountain = vec3(0.84, 0.85, 0.87);
-  vec3 landSeaCol = mix(lDeepSea, lShelfSea, smoothstep(seaLevel - 0.16, seaLevel, elev));
-  vec3 landGeoCol = mix(lCoast, lHighland, smoothstep(seaLevel + 0.05, seaLevel + 0.20, elev + detail * 0.09));
-  landGeoCol = mix(landGeoCol, lMountain, smoothstep(seaLevel + 0.22, seaLevel + 0.34, elev));
-  vec3 surfLand = mix(landSeaCol, landGeoCol, isLand);
+  if (uHasContinentTex > 0.5) {
+    surfCol = texture2D(uContinentTex, eqUv).rgb;
+    float minC = min(surfCol.r, min(surfCol.g, surfCol.b));
+    float polarMask = smoothstep(0.76, 0.88, abs(sn.y));
+    isIce = max(smoothstep(0.60, 0.78, minC), polarMask * smoothstep(0.45, 0.65, minC));
 
-  // Ocean world palette (sapphire abyss, glowing turquoise reef shelves, volcanic atolls)
-  vec3 oAbyss  = vec3(0.03, 0.12, 0.26);
-  vec3 oRidge  = vec3(0.08, 0.34, 0.49);
-  vec3 oReef   = vec3(0.16, 0.62, 0.68);
-  vec3 oAtoll  = vec3(0.30, 0.48, 0.45);
-  vec3 surfOcean = mix(oAbyss, oRidge, smoothstep(0.34, 0.56, elev));
-  surfOcean = mix(surfOcean, oReef, smoothstep(0.56, 0.70, elev + homeProx * 0.12));
-  surfOcean = mix(surfOcean, oAtoll, isLand);
+    if (isOcean < 0.5) {
+      // Derive land vs ocean directly from sampled equirectangular surface albedo
+      float landSig = landSignalFromAlbedo(surfCol);
+      isLand = smoothstep(0.02, 0.11, landSig) * (1.0 - isIce);
 
-  vec3 surfCol = mix(surfLand, surfOcean, clamp(uIsOcean, 0.0, 1.0));
+      // 4-tap coastline proximity for realistic coastal metropolitan city-light clusters
+      vec2 du = vec2(0.0055, 0.0);
+      vec2 dv = vec2(0.0, 0.0095);
+      vec3 sL = texture2D(uContinentTex, vec2(fract(eqUv.x - du.x), eqUv.y)).rgb;
+      vec3 sR = texture2D(uContinentTex, vec2(fract(eqUv.x + du.x), eqUv.y)).rgb;
+      vec3 sU = texture2D(uContinentTex, vec2(eqUv.x, clamp(eqUv.y - dv.y, 0.002, 0.998))).rgb;
+      vec3 sD = texture2D(uContinentTex, vec2(eqUv.x, clamp(eqUv.y + dv.y, 0.002, 0.998))).rgb;
+      float nLand = (
+        smoothstep(0.02, 0.11, landSignalFromAlbedo(sL)) +
+        smoothstep(0.02, 0.11, landSignalFromAlbedo(sR)) +
+        smoothstep(0.02, 0.11, landSignalFromAlbedo(sU)) +
+        smoothstep(0.02, 0.11, landSignalFromAlbedo(sD))
+      ) * 0.25;
+      coastWeight = isLand * smoothstep(0.08, 0.72, 1.0 - nLand);
+      habitable = isLand * (1.0 - isIce) * (1.0 - polarMask);
+    } else {
+      // Pure aquatic ocean world: specular sea everywhere except polar ice;
+      // bioluminescent cyan reef-hub lights strictly on turquoise coral-shelf rings!
+      isLand = 0.0;
+      float cyanRatio = surfCol.g / max(surfCol.b, 0.05);
+      float coralShelf = smoothstep(0.30, 0.56, surfCol.g) * smoothstep(0.58, 0.84, cyanRatio);
+      float nonIce = (1.0 - smoothstep(0.52, 0.70, surfCol.r)) * (1.0 - polarMask);
+      habitable = coralShelf * nonIce;
+      coastWeight = habitable * smoothstep(0.42, 0.72, surfCol.g);
+    }
+  } else {
+    // Graceful procedural spherical fallback before equirectangular texture finishes loading
+    vec3 homeDir = vec3(
+      cos(uMarkerLonLat.y) * sin(uMarkerLonLat.x),
+      sin(uMarkerLonLat.y),
+      cos(uMarkerLonLat.y) * cos(uMarkerLonLat.x)
+    );
+    float homeProx = smoothstep(0.76, 0.95, dot(sn, homeDir));
+    float elev = fbm3(sn * 2.55 + vec3(1.4, -0.8, 2.1)) + homeProx * 0.24;
+    float detail = fbm3(sn * 6.8 + vec3(8.2, 3.3, -4.1));
+    float seaLevel = mix(0.515, 0.685, isOcean);
+    isLand = smoothstep(seaLevel - 0.02, seaLevel + 0.025, elev);
+    isIce = smoothstep(0.79, 0.90, abs(sn.y) + (detail - 0.5) * 0.14);
 
-  // Optional continent texture tinting around our civilization's continent
-  if (uHasContinentTex > 0.5 && homeProx > 0.02) {
-    vec2 cUv = clamp(vec2(0.5 + (sn.x - homeDir.x) * 1.4, 0.5 - (sn.y - homeDir.y) * 1.4), 0.02, 0.98);
-    vec3 cTex = texture2D(uContinentTex, cUv).rgb;
-    surfCol = mix(surfCol, cTex, homeProx * 0.38);
+    vec3 lDeepSea  = vec3(0.04, 0.15, 0.36);
+    vec3 lShelfSea = vec3(0.10, 0.44, 0.58);
+    vec3 lCoast    = vec3(0.20, 0.48, 0.24);
+    vec3 lHighland = vec3(0.56, 0.48, 0.28);
+    vec3 lMountain = vec3(0.84, 0.86, 0.88);
+    vec3 landSeaCol = mix(lDeepSea, lShelfSea, smoothstep(seaLevel - 0.16, seaLevel, elev));
+    vec3 landGeoCol = mix(lCoast, lHighland, smoothstep(seaLevel + 0.05, seaLevel + 0.20, elev + detail * 0.09));
+    landGeoCol = mix(landGeoCol, lMountain, smoothstep(seaLevel + 0.22, seaLevel + 0.34, elev));
+    vec3 surfLand = mix(landSeaCol, landGeoCol, isLand);
+
+    vec3 oAbyss = vec3(0.03, 0.12, 0.28);
+    vec3 oRidge = vec3(0.07, 0.32, 0.48);
+    vec3 oReef  = vec3(0.14, 0.66, 0.72);
+    vec3 surfOcean = mix(oAbyss, oRidge, smoothstep(0.34, 0.56, elev));
+    surfOcean = mix(surfOcean, oReef, smoothstep(0.56, 0.70, elev + homeProx * 0.12));
+
+    surfCol = mix(surfLand, surfOcean, isOcean);
+    surfCol = mix(surfCol, vec3(0.90, 0.95, 0.98), isIce);
+    coastWeight = smoothstep(seaLevel - 0.01, seaLevel + 0.04, elev) * (1.0 - smoothstep(seaLevel + 0.05, seaLevel + 0.14, elev));
+    habitable = mix(isLand * (1.0 - isIce), smoothstep(0.54, 0.70, elev + homeProx * 0.12) * (1.0 - isIce), isOcean);
+    if (isOcean > 0.5) isLand = 0.0;
   }
-  surfCol = mix(surfCol, vec3(0.90, 0.95, 0.98), polarIce);
 
-  // Parallax drifting atmospheric cloud bands
-  vec3 snCloud = normalize(invTiltAndRot(n, uTilt, uRotY + uTime * 0.042));
-  float cloudN = fbm3(vec3(snCloud.x * 2.6, snCloud.y * 4.8, snCloud.z * 2.6) + vec3(2.5, 0.0, 6.3));
-  float cloudCov = smoothstep(0.53, 0.77, cloudN) * 0.78;
+  // Realistic multi-octave swirling atmospheric cloud wisps (Coriolis curl + soft cloud drop-shadows)
+  vec3 snCloud = normalize(invTiltAndRot(n, uTilt, uRotY + uTime * 0.032));
+  float latJet = sin(snCloud.y * 5.4) * 0.34;
+  vec3 cWarp = vec3(
+    fbm3(snCloud * 2.3 + vec3(4.1, 1.3, 2.7)) - 0.5,
+    fbm3(snCloud * 2.3 + vec3(-2.8, 5.4, 1.9)) - 0.5,
+    fbm3(snCloud * 2.3 + vec3(1.7, -3.6, 6.2)) - 0.5
+  );
+  vec3 cPos = snCloud + cWarp * 0.42 + vec3(latJet * snCloud.z, 0.0, -latJet * snCloud.x) * 0.28;
+  float cMacro = fbm3(vec3(cPos.x * 2.7, cPos.y * 4.2, cPos.z * 2.7) + vec3(2.3, 0.5, 5.9));
+  float cWisp = fbm3(cPos * 8.0 + vec3(-3.1, 2.7, 4.4));
+  float cloudDensity = cMacro * 0.68 + cWisp * 0.32;
+  float cloudMax = mix(0.75, 0.60, isOcean);
+  float cloudCov = smoothstep(0.515, 0.77, cloudDensity) * cloudMax;
+
+  // Soft sun-offset cloud shadow cast onto continents & oceans below
+  vec3 sunInCloud = normalize(invTiltAndRot(sunDir, uTilt, uRotY + uTime * 0.032));
+  vec3 cPosShadow = cPos - sunInCloud * 0.024;
+  float cShMacro = fbm3(vec3(cPosShadow.x * 2.7, cPosShadow.y * 4.2, cPosShadow.z * 2.7) + vec3(2.3, 0.5, 5.9));
+  float cloudShadow = smoothstep(0.525, 0.77, cShMacro) * cloudMax;
 
   // Day/night terminator lighting + ocean specular glint
   float ndotl = dot(n, sunDir);
-  float dayLit = smoothstep(-0.10, 0.16, ndotl);
+  float dayLit = smoothstep(-0.08, 0.16, ndotl);
   float diffuse = max(ndotl, 0.0);
   vec3 halfV = normalize(sunDir + vec3(0.0, 0.0, 1.0));
-  float oceanMask = (1.0 - isLand) * (1.0 - polarIce);
-  float spec = pow(max(dot(n, halfV), 0.0), 26.0) * oceanMask * dayLit * 0.42;
+  float waterSpecMask = (1.0 - isLand) * (1.0 - isIce) * (1.0 - cloudCov * 0.85);
+  float spec = pow(max(dot(n, halfV), 0.0), 28.0) * waterSpecMask * dayLit * mix(0.36, 0.44, isOcean);
 
-  // Subtle cloud micro-shadow + sunlit white cloud decks
-  vec3 litSurf = surfCol * (0.045 + 0.98 * diffuse * dayLit) * (1.0 - cloudCov * 0.24) + vec3(0.85, 0.94, 1.0) * spec;
-  vec3 cloudCol = mix(vec3(0.08, 0.12, 0.22), vec3(0.96, 0.97, 0.99), smoothstep(-0.08, 0.22, ndotl));
+  float surfLight = 0.042 + 1.04 * pow(diffuse, 0.92) * dayLit;
+  vec3 litSurf = surfCol * surfLight * (1.0 - cloudShadow * 0.28) + vec3(0.84, 0.94, 1.0) * spec;
+
+  vec3 cloudDay = mix(vec3(0.98, 0.99, 1.0), vec3(0.90, 0.97, 1.0), isOcean * 0.48);
+  vec3 cloudNight = vec3(0.035, 0.065, 0.14);
+  vec3 cloudCol = mix(cloudNight, cloudDay, smoothstep(-0.10, 0.24, ndotl));
   vec3 col = mix(litSurf, cloudCol, cloudCov);
 
-  // Warm orange-amber twilight scattering along the terminator
-  float twilight = exp(-pow(ndotl * 5.2, 2.0));
-  col += vec3(0.32, 0.12, 0.04) * twilight * (0.55 + 0.45 * cloudCov);
+  // Tight, subtle sunset twilight scattering along day/night terminator (peaks on cloud wisps)
+  float twilight = exp(-pow((ndotl + 0.01) * 8.2, 2.0));
+  vec3 twilightCol = mix(vec3(0.18, 0.08, 0.03), vec3(0.08, 0.14, 0.22), isOcean * 0.72);
+  col += twilightCol * twilight * (0.28 + 0.72 * cloudCov);
 
-  // Night-side glowing city lights on dark hemisphere (clustered on habitable land / reef shelves)
-  float nightMask = smoothstep(0.06, -0.16, ndotl);
-  float cityRegion = smoothstep(0.40, 0.72, detail);
-  float cityCoarse = smoothstep(0.60, 0.84, vnoise3(sn * 24.0 + vec3(4.1, 8.7, 1.9)));
-  float cityFine = smoothstep(0.72, 0.90, vnoise3(sn * 54.0 + vec3(13.2, 2.5, 9.8)));
-  float cityCluster = clamp(cityCoarse * 0.75 + cityFine * 0.65, 0.0, 1.0) * cityRegion;
-  float coastBoost = smoothstep(seaLevel - 0.01, seaLevel + 0.04, elev) * (1.0 - smoothstep(seaLevel + 0.05, seaLevel + 0.14, elev));
-  float habitable = mix(clamp(isLand + coastBoost * 0.65, 0.0, 1.0), smoothstep(0.46, 0.66, elev + homeProx * 0.15), clamp(uIsOcean, 0.0, 1.0));
-  float cityDot = (cityCluster + coastBoost * cityFine * 0.85) * habitable * (1.0 - polarIce) * (1.0 - cloudCov * 0.55);
-  cityDot += homeProx * smoothstep(0.58, 0.82, cityCoarse + cityFine * 0.5) * 0.72;
-  vec3 cityTint = mix(vec3(1.0, 0.78, 0.34), vec3(0.34, 0.96, 0.88), clamp(uIsOcean, 0.0, 1.0));
-  col += cityTint * clamp(cityDot, 0.0, 1.0) * nightMask * clamp(uCityIntensity, 0.0, 1.5);
+  // Clean night-side city lights STRICTLY inside dark hemisphere (ndotl < 0.02) & on habitable land/coral shelves
+  float nightMask = smoothstep(0.02, -0.18, ndotl);
+  if (nightMask > 0.001 && habitable > 0.01) {
+    float regionMask = smoothstep(0.42, 0.72, fbm3(sn * 6.5 + vec3(3.4, -2.1, 7.8)));
+    float hubCoarse = smoothstep(0.64, 0.86, vnoise3(sn * 26.0 + vec3(4.1, 8.7, 1.9)));
+    float hubFine = smoothstep(0.73, 0.92, vnoise3(sn * 62.0 + vec3(13.2, 2.5, 9.8)));
+    float cityPattern = clamp(hubCoarse * 0.65 + hubFine * 0.85, 0.0, 1.0) * (0.42 + 0.58 * regionMask);
+    float cityDot = (cityPattern * 0.72 + coastWeight * (hubCoarse * 0.55 + hubFine * 0.95) * 0.88) * habitable;
+    cityDot *= (1.0 - cloudCov * 0.62);
+    vec3 cityWarm = mix(vec3(1.0, 0.74, 0.28), vec3(1.0, 0.92, 0.64), hubFine);
+    vec3 cityAqua = mix(vec3(0.18, 0.88, 0.94), vec3(0.65, 1.0, 0.98), hubFine);
+    vec3 cityTint = mix(cityWarm, cityAqua, isOcean);
+    col += cityTint * clamp(cityDot, 0.0, 1.0) * nightMask * clamp(uCityIntensity, 0.0, 1.5);
+  }
 
-  // Rayleigh atmospheric blue rim (Fresnel)
-  float fresnel = pow(1.0 - max(n.z, 0.0), 3.0);
-  vec3 rimCol = mix(vec3(0.28, 0.68, 1.0), vec3(0.24, 0.82, 0.98), clamp(uIsOcean, 0.0, 1.0));
-  col += rimCol * fresnel * (0.28 + 0.82 * clamp(ndotl + 0.35, 0.0, 1.0));
+  // Crisp Rayleigh atmospheric blue Fresnel rim
+  float fresnel = pow(1.0 - max(n.z, 0.0), 3.1);
+  vec3 rimCol = mix(vec3(0.28, 0.68, 1.0), vec3(0.22, 0.84, 0.98), isOcean);
+  float rimSun = 0.16 + 0.88 * smoothstep(-0.30, 0.62, ndotl);
+  col += rimCol * fresnel * rimSun;
 
-  // Subtle 4x4 Bayer pixel dither grain for crisp micro-pixel aesthetic
-  col += (bayer - 0.5) * (2.6 / 255.0);
+  // Smooth 1px anti-aliased limb blend into outer Rayleigh halo (zero jagged edge)
+  float distToEdge = R - sqrt(r2);
+  float limbAA = smoothstep(0.0, 0.0042, distToEdge);
+  vec2 limbDirIn = normalize(p + vec2(1e-5, 0.0));
+  float limbSunIn = clamp(dot(vec3(limbDirIn, 0.22), sunDir) * 0.68 + 0.42, 0.10, 1.0);
+  vec3 edgeAtmoCol = spaceCol + atmoHaloCol * 0.96 * limbSunIn;
+  col = mix(edgeAtmoCol, col, limbAA);
+
+  // Subtle 4x4 Bayer micro-dither (eliminates 8-bit gradient banding)
+  col += (bayer - 0.5) * (1.8 / 255.0);
 
   gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
 }

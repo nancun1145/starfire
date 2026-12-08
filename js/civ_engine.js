@@ -4857,7 +4857,9 @@
     const frame = document.getElementById('stageFrame');
     const stage = document.getElementById('bioStage');
     if (!frame || !stage) return;
-    const maxH = stageExpanded ? Math.max(260, window.innerHeight - 88) : Math.min(430, Math.max(220, Math.round(window.innerHeight * 0.44)));
+    const maxH = stageExpanded
+      ? Math.max(300, window.innerHeight - 76)
+      : Math.min(720, Math.max(260, Math.round(window.innerHeight * 0.56)));
     const w = frame.clientWidth || 640;
     const targetW = Math.min(w, Math.round(maxH * (640 / 360)));
     stage.style.width = targetW + 'px';
