@@ -281,5 +281,9 @@ window.STARFIRE_ASSET_PATHS = {
   "interior_harbor_land": "./assets/maps/interior_harbor_land.webp",
   "interior_harbor_ocean": "./assets/maps/interior_harbor_ocean.webp",
   "interior_hall_land": "./assets/maps/interior_hall_land.webp",
-  "interior_hall_ocean": "./assets/maps/interior_hall_ocean.webp"
+  "interior_hall_ocean": "./assets/maps/interior_hall_ocean.webp",
+  "capital_land_wild": "./assets/maps/capital_land_wild.webp",
+  "capital_land_paved": "./assets/maps/capital_land_paved.webp",
+  "capital_ocean_wild": "./assets/maps/capital_ocean_wild.webp",
+  "capital_ocean_paved": "./assets/maps/capital_ocean_paved.webp"
 };

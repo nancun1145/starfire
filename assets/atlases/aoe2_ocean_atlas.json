@@ -1,0 +1,295 @@
+{
+  "sheet": "./assets/atlases/aoe2_ocean_atlas.webp",
+  "width": 512,
+  "height": 512,
+  "frames": {
+    "aoe_o_grove_1": {
+      "x": 148,
+      "y": 108,
+      "w": 124,
+      "h": 96,
+      "anchorX": 0.5,
+      "anchorY": 0.85
+    },
+    "aoe_o_grove_2": {
+      "x": 2,
+      "y": 130,
+      "w": 124,
+      "h": 96,
+      "anchorX": 0.5,
+      "anchorY": 0.85
+    },
+    "aoe_o_kelp_1": {
+      "x": 340,
+      "y": 352,
+      "w": 54,
+      "h": 74,
+      "anchorX": 0.5,
+      "anchorY": 0.89
+    },
+    "aoe_o_kelp_2": {
+      "x": 280,
+      "y": 368,
+      "w": 58,
+      "h": 78,
+      "anchorX": 0.5,
+      "anchorY": 0.89
+    },
+    "aoe_o_coral_1": {
+      "x": 396,
+      "y": 388,
+      "w": 56,
+      "h": 54,
+      "anchorX": 0.5,
+      "anchorY": 0.86
+    },
+    "aoe_o_coral_2": {
+      "x": 68,
+      "y": 228,
+      "w": 54,
+      "h": 60,
+      "anchorX": 0.5,
+      "anchorY": 0.86
+    },
+    "aoe_o_cleared_1": {
+      "x": 150,
+      "y": 458,
+      "w": 38,
+      "h": 24,
+      "anchorX": 0.5,
+      "anchorY": 0.78
+    },
+    "aoe_o_hearth": {
+      "x": 80,
+      "y": 458,
+      "w": 68,
+      "h": 52,
+      "anchorX": 0.5,
+      "anchorY": 0.84
+    },
+    "aoe_o_wall_ne": {
+      "x": 438,
+      "y": 342,
+      "w": 60,
+      "h": 44,
+      "anchorX": 0.5,
+      "anchorY": 0.78
+    },
+    "aoe_o_wall_nw": {
+      "x": 338,
+      "y": 448,
+      "w": 60,
+      "h": 44,
+      "anchorX": 0.5,
+      "anchorY": 0.78
+    },
+    "aoe_o_tower": {
+      "x": 218,
+      "y": 206,
+      "w": 54,
+      "h": 84,
+      "anchorX": 0.5,
+      "anchorY": 0.89
+    },
+    "aoe_o_gate_ne": {
+      "x": 128,
+      "y": 206,
+      "w": 88,
+      "h": 78,
+      "anchorX": 0.5,
+      "anchorY": 0.84
+    },
+    "aoe_o_gate_nw": {
+      "x": 190,
+      "y": 370,
+      "w": 88,
+      "h": 78,
+      "anchorX": 0.5,
+      "anchorY": 0.84
+    },
+    "aoe_o_conduit": {
+      "x": 2,
+      "y": 454,
+      "w": 76,
+      "h": 56,
+      "anchorX": 0.5,
+      "anchorY": 0.84
+    },
+    "aoe_o_e1_hut": {
+      "x": 454,
+      "y": 388,
+      "w": 56,
+      "h": 48,
+      "anchorX": 0.5,
+      "anchorY": 0.84
+    },
+    "aoe_o_e1_hall": {
+      "x": 190,
+      "y": 450,
+      "w": 76,
+      "h": 58,
+      "anchorX": 0.5,
+      "anchorY": 0.84
+    },
+    "aoe_o_e1_granary": {
+      "x": 2,
+      "y": 228,
+      "w": 64,
+      "h": 58,
+      "anchorX": 0.5,
+      "anchorY": 0.85
+    },
+    "aoe_o_e1_workshop": {
+      "x": 364,
+      "y": 292,
+      "w": 72,
+      "h": 56,
+      "anchorX": 0.5,
+      "anchorY": 0.84
+    },
+    "aoe_o_e2_house": {
+      "x": 268,
+      "y": 450,
+      "w": 68,
+      "h": 58,
+      "anchorX": 0.5,
+      "anchorY": 0.85
+    },
+    "aoe_o_e2_villa": {
+      "x": 194,
+      "y": 292,
+      "w": 88,
+      "h": 74,
+      "anchorX": 0.5,
+      "anchorY": 0.84
+    },
+    "aoe_o_e2_turbine": {
+      "x": 274,
+      "y": 206,
+      "w": 68,
+      "h": 78,
+      "anchorX": 0.5,
+      "anchorY": 0.88
+    },
+    "aoe_o_e2_market": {
+      "x": 400,
+      "y": 2,
+      "w": 104,
+      "h": 82,
+      "anchorX": 0.5,
+      "anchorY": 0.84
+    },
+    "aoe_o_e2_foundry": {
+      "x": 100,
+      "y": 292,
+      "w": 92,
+      "h": 76,
+      "anchorX": 0.5,
+      "anchorY": 0.85
+    },
+    "aoe_o_e2_temple": {
+      "x": 2,
+      "y": 292,
+      "w": 96,
+      "h": 84,
+      "anchorX": 0.5,
+      "anchorY": 0.85
+    },
+    "aoe_o_e2_port": {
+      "x": 2,
+      "y": 378,
+      "w": 96,
+      "h": 74,
+      "anchorX": 0.5,
+      "anchorY": 0.84
+    },
+    "aoe_o_e3_insula": {
+      "x": 100,
+      "y": 370,
+      "w": 88,
+      "h": 86,
+      "anchorX": 0.5,
+      "anchorY": 0.88
+    },
+    "aoe_o_e3_furnace": {
+      "x": 394,
+      "y": 202,
+      "w": 102,
+      "h": 88,
+      "anchorX": 0.5,
+      "anchorY": 0.86
+    },
+    "aoe_o_e3_academy": {
+      "x": 274,
+      "y": 108,
+      "w": 118,
+      "h": 96,
+      "anchorX": 0.5,
+      "anchorY": 0.85
+    },
+    "aoe_o_e3_fortress": {
+      "x": 148,
+      "y": 2,
+      "w": 124,
+      "h": 104,
+      "anchorX": 0.5,
+      "anchorY": 0.85
+    },
+    "aoe_o_e3_mine": {
+      "x": 284,
+      "y": 286,
+      "w": 78,
+      "h": 64,
+      "anchorX": 0.5,
+      "anchorY": 0.84
+    },
+    "aoe_o_wonder_1": {
+      "x": 394,
+      "y": 108,
+      "w": 112,
+      "h": 92,
+      "anchorX": 0.5,
+      "anchorY": 0.85
+    },
+    "aoe_o_wonder_2": {
+      "x": 274,
+      "y": 2,
+      "w": 124,
+      "h": 104,
+      "anchorX": 0.5,
+      "anchorY": 0.86
+    },
+    "aoe_o_wonder_3": {
+      "x": 2,
+      "y": 2,
+      "w": 144,
+      "h": 126,
+      "anchorX": 0.5,
+      "anchorY": 0.86
+    },
+    "aoe_o_map_city_1": {
+      "x": 344,
+      "y": 206,
+      "w": 44,
+      "h": 34,
+      "anchorX": 0.5,
+      "anchorY": 0.84
+    },
+    "aoe_o_map_city_2": {
+      "x": 454,
+      "y": 438,
+      "w": 54,
+      "h": 40,
+      "anchorX": 0.5,
+      "anchorY": 0.85
+    },
+    "aoe_o_map_city_3": {
+      "x": 438,
+      "y": 292,
+      "w": 64,
+      "h": 48,
+      "anchorX": 0.5,
+      "anchorY": 0.86
+    }
+  }
+}

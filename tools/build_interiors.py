@@ -1,17 +1,18 @@
 #!/usr/bin/env python3
-"""Build 8 bespoke 640x360 lossless WebP AoE2:DE-grade isometric cutaway interiors.
+"""Build 8 bespoke 640x360 lossless WebP Option A AoE2:DE isometric cutaway interiors.
 
-Pipeline per interior room:
+Option A Visual Calibration (Age of Empires II: Definitive Edition + subtle micro-pixelation):
   1. Load 16:9 HD master from assets/hd_masters/interior_<room>_<realm>.webp
-  2. Exact 16:9 center-crop + gentle bilateral denoise preserving fine architectural detail
-  3. PixelOE contrast-aware outline expansion & crisp 2x block downscale to 640x360
-  4. Border flood-fill exterior ambient void + under-slab cast-shadow cleanup
-  5. Crisp 4x4 Ordered Bayer diagonal light shafts originating inside each room's arched
-     windows / ocean viewing portholes + low-edge 4x4 Bayer dithering prior to quantization
-  6. Interior-only chroma-weighted LAB k-means quantization (rich 56-62 color AoE2:DE palette)
-  7. Isolated speckle cleanup + Aseprite L-corner 1px diagonal outline thinning
-  8. Clean 4x4 Bayer-dithered dark ambient surround vignette (warm umber for Land,
-     deep abyssal navy-teal for Ocean) + quantized 1px Sel-Out cutaway silhouette
+  2. Exact 16:9 center-crop + direct crisp Lanczos 640x360 resampling (1:1 exact furniture coords)
+  3. Clean border flood-fill exterior ambient void segmentation (no encroaching on dark recesses)
+  4. Surgical 3x3 black-hat softening of thin pitch-black comic ink lines into warm dark umber
+     (Land) or deep oceanic slate (Ocean) mortar/crevices — ZERO harsh black outlines!
+  5. Gentle micro-crispness luminance refinement (highlight-weighted, zero dark haloing)
+  6. Smooth sunlit warm-gold (Land) / bioluminescent-cyan (Ocean) diagonal window/porthole shafts
+     + subtle AoE2:DE color richness & strict 0.00% Ocean warm/orange leakage enforcement
+  7. Delicate low-edge 4x4 micro-dither + interior-only chroma-weighted LAB k-means quantization
+     (132-136 rich interior tones + 8 smooth ambient void/AO tones = 140-144 total colors)
+  8. Smooth dark ambient surround vignette + soft ambient-occlusion cutaway edge (no harsh Sel-Out!)
   9. Save lossless 640x360 WebP to assets/maps/<key>.webp + optional 2x4 contact sheet
 
 Usage:
@@ -31,144 +32,146 @@ TOOLS_DIR = os.path.dirname(os.path.abspath(__file__))
 ROOT_DIR = os.path.dirname(TOOLS_DIR)
 sys.path.insert(0, TOOLS_DIR)
 
-from aseprite_grade import BAYER_4X4, aseprite_l_corner_thin  # noqa: E402
-from pixeloe_core import (  # noqa: E402
-    cleanup_isolated_speckles,
-    pixeloe_contrast_downscale,
-    pixeloe_outline_expansion,
-)
+from aseprite_grade import BAYER_4X4  # noqa: E402
 
 TARGET_W = 640
 TARGET_H = 360
 
 # Curated room specifications (beam coords start cleanly inside each window/porthole opening):
+#   n_colors: interior LAB palette size (total colors with 8-tone ambient void/AO = n_colors + 8 <= 144)
 #   beams: list of (x0, y0, x1, y1, w0, w1, strength) in 640x360 pixel coordinates.
 ROOM_SPECS = [
     {
         "key": "interior_forge_land",
         "realm": "land",
         "label": "Forge Land — 冶炼高炉车间",
-        "n_colors": 58,
-        "sat_boost": 1.06,
-        "bayer_amp": 4.2,
-        "beam_amp": 0.90,
+        "n_colors": 134,
+        "sat_boost": 1.05,
+        "bayer_amp": 1.85,
+        "beam_amp": 0.48,
+        "ink_soften": 0.36,
         "beams": [
-            (142, 152, 206, 240, 12, 34, 0.72),
-            (286, 100, 336, 198, 11, 32, 0.76),
-            (358, 98, 304, 208, 12, 34, 0.84),
-            (432, 128, 362, 238, 12, 36, 0.88),
-            (500, 162, 434, 256, 12, 32, 0.72),
+            (142, 152, 206, 240, 14, 38, 0.70),
+            (286, 100, 336, 198, 12, 34, 0.74),
+            (358, 98, 304, 208, 14, 38, 0.82),
+            (432, 128, 362, 238, 14, 40, 0.86),
+            (500, 162, 434, 256, 14, 36, 0.70),
         ],
     },
     {
         "key": "interior_forge_ocean",
         "realm": "ocean",
         "label": "Forge Ocean — 深海热液熔铸室",
-        "n_colors": 56,
-        "sat_boost": 1.06,
-        "bayer_amp": 4.6,
-        "beam_amp": 0.88,
+        "n_colors": 134,
+        "sat_boost": 1.05,
+        "bayer_amp": 1.90,
+        "beam_amp": 0.46,
+        "ink_soften": 0.32,
         "beams": [
-            (372, 76, 308, 188, 15, 38, 0.82),
-            (418, 98, 348, 224, 16, 42, 0.90),
-            (466, 122, 396, 252, 16, 42, 0.86),
-            (512, 148, 456, 260, 14, 34, 0.70),
+            (372, 76, 308, 188, 16, 42, 0.80),
+            (418, 98, 348, 224, 18, 46, 0.88),
+            (466, 122, 396, 252, 18, 46, 0.84),
+            (512, 148, 456, 260, 16, 38, 0.68),
         ],
     },
     {
         "key": "interior_academy_land",
         "realm": "land",
         "label": "Academy Land — 书库与帝国学院大厅",
-        "n_colors": 58,
-        "sat_boost": 1.05,
-        "bayer_amp": 4.4,
-        "beam_amp": 0.88,
+        "n_colors": 134,
+        "sat_boost": 1.04,
+        "bayer_amp": 1.80,
+        "beam_amp": 0.44,
+        "ink_soften": 0.34,
         "beams": [
-            (142, 148, 210, 242, 13, 34, 0.72),
-            (214, 114, 286, 218, 14, 36, 0.80),
-            (288, 86, 342, 192, 13, 34, 0.82),
-            (358, 88, 304, 198, 13, 34, 0.84),
-            (432, 118, 366, 226, 14, 36, 0.80),
-            (502, 154, 440, 246, 13, 32, 0.70),
+            (142, 148, 210, 242, 14, 38, 0.70),
+            (214, 114, 286, 218, 16, 40, 0.78),
+            (288, 86, 342, 192, 14, 38, 0.80),
+            (358, 88, 304, 198, 14, 38, 0.82),
+            (432, 118, 366, 226, 16, 40, 0.78),
+            (502, 154, 440, 246, 14, 36, 0.68),
         ],
     },
     {
         "key": "interior_academy_ocean",
         "realm": "ocean",
         "label": "Academy Ocean — 深海博物院与星声厅",
-        "n_colors": 56,
-        "sat_boost": 1.06,
-        "bayer_amp": 4.8,
-        "beam_amp": 0.86,
+        "n_colors": 134,
+        "sat_boost": 1.05,
+        "bayer_amp": 1.90,
+        "beam_amp": 0.44,
+        "ink_soften": 0.32,
         "beams": [
-            (180, 126, 246, 220, 16, 42, 0.74),
-            (226, 98, 294, 206, 18, 44, 0.84),
-            (276, 76, 324, 184, 16, 42, 0.84),
-            (366, 78, 318, 186, 16, 42, 0.86),
-            (416, 102, 354, 210, 18, 44, 0.86),
-            (464, 128, 404, 224, 16, 40, 0.74),
+            (180, 126, 246, 220, 18, 44, 0.72),
+            (226, 98, 294, 206, 20, 48, 0.82),
+            (276, 76, 324, 184, 18, 44, 0.82),
+            (366, 78, 318, 186, 18, 44, 0.84),
+            (416, 102, 354, 210, 20, 48, 0.84),
+            (464, 128, 404, 224, 18, 42, 0.72),
         ],
     },
     {
         "key": "interior_harbor_land",
         "realm": "land",
         "label": "Harbor Land — 商栈港务大厅",
-        "n_colors": 62,
-        "sat_boost": 1.06,
-        "bayer_amp": 4.2,
-        "beam_amp": 0.92,
+        "n_colors": 136,
+        "sat_boost": 1.05,
+        "bayer_amp": 1.85,
+        "beam_amp": 0.50,
+        "ink_soften": 0.36,
         "beams": [
-            (422, 144, 312, 246, 32, 68, 0.94),
-            (144, 150, 204, 232, 12, 30, 0.66),
-            (214, 120, 266, 202, 12, 30, 0.66),
+            (422, 144, 312, 246, 34, 72, 0.92),
+            (144, 150, 204, 232, 14, 34, 0.64),
+            (214, 120, 266, 202, 14, 34, 0.64),
         ],
     },
     {
         "key": "interior_harbor_ocean",
         "realm": "ocean",
         "label": "Harbor Ocean — 洋流贸易总署",
-        "n_colors": 56,
-        "sat_boost": 1.06,
-        "bayer_amp": 4.6,
-        "beam_amp": 0.88,
+        "n_colors": 134,
+        "sat_boost": 1.05,
+        "bayer_amp": 1.90,
+        "beam_amp": 0.46,
+        "ink_soften": 0.32,
         "beams": [
-            (424, 122, 272, 248, 42, 88, 0.92),
-            (448, 150, 336, 270, 32, 68, 0.74),
+            (424, 122, 272, 248, 44, 92, 0.90),
+            (448, 150, 336, 270, 34, 72, 0.72),
         ],
     },
     {
         "key": "interior_hall_land",
         "realm": "land",
         "label": "Hall Land — 议事火塘与奇观施工大殿",
-        "n_colors": 62,
-        "sat_boost": 1.08,
-        "bayer_amp": 4.2,
-        "beam_amp": 0.72,
+        "n_colors": 136,
+        "sat_boost": 1.06,
+        "bayer_amp": 1.80,
+        "beam_amp": 0.38,
+        "ink_soften": 0.30,
         "beams": [
-            # Start cleanly inside the lower arch of each clerestory window (below stone parapet)
-            (252, 54, 276, 152, 11, 28, 0.65),
-            (320, 48, 320, 148, 12, 30, 0.72),
-            (388, 56, 356, 162, 12, 34, 0.84),
-            (448, 76, 396, 188, 13, 36, 0.88),
-            (494, 108, 440, 214, 12, 32, 0.78),
+            (252, 54, 276, 152, 12, 30, 0.65),
+            (320, 48, 320, 148, 13, 32, 0.72),
+            (388, 56, 356, 162, 13, 36, 0.82),
+            (448, 76, 396, 188, 14, 38, 0.86),
+            (494, 108, 440, 214, 13, 34, 0.76),
         ],
     },
     {
         "key": "interior_hall_ocean",
         "realm": "ocean",
         "label": "Hall Ocean — 潮汐圣殿议厅",
-        "n_colors": 58,
-        "sat_boost": 1.06,
-        "bayer_amp": 4.8,
-        "beam_amp": 0.62,
+        "n_colors": 136,
+        "sat_boost": 1.05,
+        "bayer_amp": 1.90,
+        "beam_amp": 0.36,
+        "ink_soften": 0.30,
         "beams": [
-            # Subtle Bayer pixelization aligned strictly along the existing volumetric window shafts
-            (194, 82, 232, 178, 12, 32, 0.62),
-            (252, 58, 278, 158, 13, 34, 0.68),
-            (320, 52, 320, 156, 14, 36, 0.74),
-            (388, 60, 358, 166, 14, 36, 0.78),
-            (448, 80, 400, 190, 14, 38, 0.76),
-            (496, 110, 444, 212, 12, 32, 0.64),
+            (194, 82, 232, 178, 13, 34, 0.62),
+            (252, 58, 278, 158, 14, 36, 0.68),
+            (320, 52, 320, 156, 15, 38, 0.74),
+            (388, 60, 358, 166, 15, 38, 0.78),
+            (448, 80, 400, 190, 15, 40, 0.76),
+            (496, 110, 444, 212, 13, 34, 0.64),
         ],
     },
 ]
@@ -194,7 +197,7 @@ def crop_to_16_9(rgb: np.ndarray) -> np.ndarray:
     return rgb[y0 : y0 + nh, :]
 
 
-def detect_exterior_void(rgb_640: np.ndarray, tol: int = 12) -> np.ndarray:
+def detect_exterior_void(rgb_640: np.ndarray, tol: int = 14) -> np.ndarray:
     """Flood-fill from all 4 image borders to cleanly isolate the dark cutaway surround
     without encroaching into deeply shadowed architectural wall recesses."""
     h, w, _ = rgb_640.shape
@@ -210,12 +213,11 @@ def detect_exterior_void(rgb_640: np.ndarray, tol: int = 12) -> np.ndarray:
     bg_med = np.median(corners, axis=0).astype(np.float32)
     arr = rgb_640.astype(np.float32)
 
-    # 1. Pixels strictly matching the flat ambient surround OR darker than surround
     dist = np.linalg.norm(arr - bg_med[None, None, :], axis=-1)
     darker_shadow = (
-        (arr[:, :, 0] <= bg_med[0] + 2.0)
-        & (arr[:, :, 1] <= bg_med[1] + 2.0)
-        & (arr[:, :, 2] <= bg_med[2] + 2.0)
+        (arr[:, :, 0] <= bg_med[0] + 2.5)
+        & (arr[:, :, 1] <= bg_med[1] + 2.5)
+        & (arr[:, :, 2] <= bg_med[2] + 2.5)
     )
     cand = ((dist <= tol) | darker_shadow).astype(np.uint8)
 
@@ -230,22 +232,19 @@ def detect_exterior_void(rgb_640: np.ndarray, tol: int = 12) -> np.ndarray:
     border_labels.discard(0)
     void = np.isin(labels, list(border_labels))
 
-    # 2. Remove any detached 1-2px floating shadow wisps outside the single main room silhouette
+    # Remove any detached 1-2px floating shadow wisps outside the single main room silhouette
     solid = (~void).astype(np.uint8)
-    # Gentle morphological opening on thin 1px exterior shadow tendrils, then keep largest main chamber
     k_cross = np.array([[0, 1, 0], [1, 1, 1], [0, 1, 0]], np.uint8)
     solid_open = cv2.morphologyEx(solid, cv2.MORPH_OPEN, k_cross)
     num_s, s_lbl, stats, _ = cv2.connectedComponentsWithStats(solid_open, connectivity=8)
     if num_s > 1:
-        # Largest non-background component is the cutaway room itself
         largest = 1 + int(np.argmax(stats[1:, cv2.CC_STAT_AREA]))
         main_room = (s_lbl == largest).astype(np.uint8)
-        # Re-include valid 1px architectural protrusions directly touching the main room
         near_main = cv2.dilate(main_room, np.ones((3, 3), np.uint8), iterations=1) > 0
         solid_clean = (main_room > 0) | ((solid > 0) & near_main)
         void = ~solid_clean
 
-    # Re-ensure void is strictly border-connected (fill any trapped exterior shadow pockets safely)
+    # Re-ensure void is strictly border-connected
     _, labels2 = cv2.connectedComponents(void.astype(np.uint8), connectivity=4)
     b2 = (
         set(np.unique(labels2[0, :]))
@@ -257,43 +256,64 @@ def detect_exterior_void(rgb_640: np.ndarray, tol: int = 12) -> np.ndarray:
     return np.isin(labels2, list(b2))
 
 
-def make_bayer_ambient_void(realm: str, void_mask: np.ndarray) -> np.ndarray:
-    """Render a crisp 4x4 Bayer-dithered dark ambient surround vignette hugging the cutaway room."""
-    h, w = void_mask.shape
-    dist = cv2.distanceTransform(void_mask.astype(np.uint8), cv2.DIST_L2, 5)
-    t = np.clip(dist / 92.0, 0.0, 1.0)
-    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
-    rad = np.sqrt(((xx - w * 0.5) / (w * 0.52)) ** 2 + ((yy - h * 0.5) / (h * 0.54)) ** 2)
-    t = np.clip(t * 0.72 + np.clip((rad - 0.58) / 0.65, 0.0, 1.0) * 0.38, 0.0, 1.0)
+def soften_interior_comic_ink(
+    rgb_u8: np.ndarray, void_mask: np.ndarray, realm: str, strength: float = 0.34
+) -> np.ndarray:
+    """Gently lift narrow pitch-black 1-2px comic ink strokes into painterly AoE2:DE warm umber
+    (Land) or deep oceanic slate (Ocean) mortar & crevices without flattening broad shadows."""
+    interior = ~void_mask
+    rgb_f = rgb_u8.astype(np.float32)
+    gray = cv2.cvtColor(rgb_u8, cv2.COLOR_RGB2GRAY).astype(np.float32)
 
+    # Morphological closing bridges 1-2px dark lines while preserving broad dark shadow areas
+    k3 = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (3, 3))
+    closed_rgb = cv2.morphologyEx(rgb_u8, cv2.MORPH_CLOSE, k3).astype(np.float32)
+    closed_gray = cv2.cvtColor(closed_rgb.astype(np.uint8), cv2.COLOR_RGB2GRAY).astype(np.float32)
+
+    bhat = np.clip(closed_gray - gray, 0.0, 255.0)
     if realm == "land":
-        ramp = np.array(
-            [
-                [34, 26, 20],
-                [29, 22, 17],
-                [24, 18, 14],
-                [20, 15, 11],
-                [15, 11, 8],
-            ],
-            dtype=np.uint8,
-        )
+        dark_w = np.clip((74.0 - gray) / 52.0, 0.0, 1.0)
+        tint_floor = np.array([50.0, 38.0, 28.0], dtype=np.float32)
+        crevice_scale = 0.56
     else:
-        ramp = np.array(
-            [
-                [12, 34, 46],
-                [9, 28, 39],
-                [7, 23, 33],
-                [6, 19, 28],
-                [4, 14, 22],
-            ],
-            dtype=np.uint8,
-        )
+        dark_w = np.clip((56.0 - gray) / 40.0, 0.0, 1.0)
+        tint_floor = np.array([15.0, 34.0, 48.0], dtype=np.float32)
+        crevice_scale = 0.54
 
-    bayer = np.tile(BAYER_4X4, (h // 4 + 1, w // 4 + 1))[:h, :w]
-    n_steps = len(ramp) - 1
-    scaled = np.clip(t * n_steps + bayer * 0.78, 0.0, n_steps)
-    idx = np.rint(scaled).astype(np.int32)
-    return ramp[idx]
+    thin_w = np.clip((bhat - 12.0) / 40.0, 0.0, 1.0)
+    w = (dark_w * thin_w * float(strength) * interior.astype(np.float32))[:, :, None]
+
+    crevice_rgb = np.maximum(closed_rgb * crevice_scale, tint_floor[None, None, :])
+    out = rgb_f * (1.0 - w) + crevice_rgb * w
+
+    # Also gently lift any dark 1px outer silhouette rim pixels baked into the HD master
+    solid_u8 = interior.astype(np.uint8)
+    er1 = cv2.erode(solid_u8, np.ones((3, 3), np.uint8), iterations=1)
+    outer_rim = interior & (er1 == 0)
+    if np.any(outer_rim):
+        rim_dark = np.clip((62.0 - gray) / 42.0, 0.0, 1.0) * outer_rim.astype(np.float32)
+        rim_w = (rim_dark * 0.42)[:, :, None]
+        rim_target = np.maximum(closed_rgb * 0.64, tint_floor[None, None, :])
+        out = out * (1.0 - rim_w) + rim_target * rim_w
+
+    return np.clip(np.round(out), 0, 255).astype(np.uint8)
+
+
+def apply_micro_crispness(rgb_u8: np.ndarray, void_mask: np.ndarray, amount: float = 0.24) -> np.ndarray:
+    """Subtle highlight-biased luminance micro-sharpening matching Option A AoE2:DE crispness
+    (never accentuates dark ink lines or creates black edge halos)."""
+    interior = (~void_mask).astype(np.float32)
+    bgr = cv2.cvtColor(rgb_u8, cv2.COLOR_RGB2BGR)
+    lab = cv2.cvtColor(bgr, cv2.COLOR_BGR2LAB).astype(np.float32)
+    lum = lab[:, :, 0]
+    blur = cv2.GaussianBlur(lum, (0, 0), sigmaX=0.85, sigmaY=0.85)
+    detail = lum - blur
+    # Weight sunlit highlights slightly more than dark dips to avoid creating dark outlines
+    pos = np.maximum(detail, 0.0) * (amount * 1.15)
+    neg = np.minimum(detail, 0.0) * (amount * 0.60)
+    lab[:, :, 0] = np.clip(lum + (pos + neg) * interior, 0.0, 255.0)
+    out_bgr = cv2.cvtColor(lab.astype(np.uint8), cv2.COLOR_LAB2BGR)
+    return cv2.cvtColor(out_bgr, cv2.COLOR_BGR2RGB)
 
 
 def build_diagonal_beam_field(beams, h: int, w: int) -> np.ndarray:
@@ -315,87 +335,101 @@ def build_diagonal_beam_field(beams, h: int, w: int) -> np.ndarray:
 
         u = along / length
         half_w = 0.5 * (w0 + (w1 - w0) * np.clip(u, 0.0, 1.0))
-        # Soft feather right at window opening + gentle conical decay along floor
-        long_mask = np.clip(u / 0.14, 0.0, 1.0) * np.clip((1.0 - u) / 0.48, 0.0, 1.0)
-        lat_mask = np.clip(1.0 - (perp / np.maximum(half_w, 1.0)) ** 1.5, 0.0, 1.0)
+        long_mask = np.clip(u / 0.14, 0.0, 1.0) * np.clip((1.0 - u) / 0.50, 0.0, 1.0)
+        lat_mask = np.clip(1.0 - (perp / np.maximum(half_w, 1.0)) ** 1.65, 0.0, 1.0)
         cone = long_mask * lat_mask * float(strength)
         field = np.maximum(field, cone)
 
     return np.clip(field, 0.0, 1.0)
 
 
-def apply_bayer_light_shafts_pre_quant(
-    bgr_sm: np.ndarray,
-    imp_sm: np.ndarray,
+def apply_soft_light_shafts(
+    rgb_u8: np.ndarray,
     void_mask: np.ndarray,
     realm: str,
     beams,
-    bayer_amp: float,
     beam_amp: float,
 ) -> np.ndarray:
-    """Apply crisp 4x4 Ordered Bayer diagonal light shafts & smooth-region dithering before LAB quantization."""
-    h, w, _ = bgr_sm.shape
-    bayer = np.tile(BAYER_4X4, (h // 4 + 1, w // 4 + 1))[:h, :w]
-    interior = ~void_mask
+    """Add smooth, painterly sunlit (Land) or bioluminescent-cyan (Ocean) diagonal window shafts
+    without coarse Bayer checkerboard artifacts."""
+    h, w, _ = rgb_u8.shape
+    interior = (~void_mask).astype(np.float32)
 
-    # 1. Tapered diagonal light-shaft field inside cutaway room
-    beam = build_diagonal_beam_field(beams, h, w) * interior.astype(np.float32) * beam_amp
+    beam = build_diagonal_beam_field(beams, h, w) * interior * float(beam_amp)
+    beam = cv2.GaussianBlur(beam, (0, 0), sigmaX=1.2, sigmaY=1.2) * interior
 
-    # Protect dark architectural outlines & deep mortar lines from light washout
-    gray = cv2.cvtColor(bgr_sm, cv2.COLOR_BGR2GRAY).astype(np.float32) / 255.0
-    outline_protect = np.clip((gray - 0.16) / 0.24, 0.0, 1.0)
-    beam_eff = beam * outline_protect
+    gray = cv2.cvtColor(rgb_u8, cv2.COLOR_RGB2GRAY).astype(np.float32) / 255.0
+    crevice_protect = np.clip((gray - 0.14) / 0.24, 0.0, 1.0)
+    shaft = (beam * crevice_protect)[:, :, None]
 
-    # 2. Smooth 4-level Ordered 4x4 Bayer stippled radiance ramp (crisp pixel shafts, zero hard polygonal cutoffs!)
-    #    Maps continuous beam_eff in [0, 1] -> discrete {0, 0.33, 0.67, 1.0} via 4x4 Bayer matrix!
-    n_tiers = 3.0
-    shaft_level = np.floor(np.clip(beam_eff * (n_tiers + 0.35) + (bayer + 0.5), 0.0, n_tiers)) / n_tiers
-    shaft_level = shaft_level * interior.astype(np.float32)
-
-    rgb = cv2.cvtColor(bgr_sm, cv2.COLOR_BGR2RGB).astype(np.float32)
+    rgb = rgb_u8.astype(np.float32)
     if realm == "land":
-        beam_tint = np.array([255.0, 226.0, 154.0], dtype=np.float32)
-        alpha = shaft_level[..., None] * 0.13
-        rgb = rgb * (1.0 - alpha) + beam_tint[None, None, :] * alpha + shaft_level[..., None] * np.array([7.0, 5.0, 1.5])
+        tint = np.array([255.0, 232.0, 168.0], dtype=np.float32)
+        alpha = shaft * 0.14
+        rgb = rgb * (1.0 - alpha) + tint[None, None, :] * alpha + shaft * np.array([6.5, 4.8, 1.4])
     else:
-        beam_tint = np.array([104.0, 236.0, 248.0], dtype=np.float32)
-        alpha = shaft_level[..., None] * 0.13
-        rgb = rgb * (1.0 - alpha) + beam_tint[None, None, :] * alpha + shaft_level[..., None] * np.array([1.5, 8.0, 10.0])
+        tint = np.array([108.0, 238.0, 250.0], dtype=np.float32)
+        alpha = shaft * 0.14
+        rgb = rgb * (1.0 - alpha) + tint[None, None, :] * alpha + shaft * np.array([1.2, 7.5, 9.5])
 
-    rgb = np.clip(rgb, 0, 255).astype(np.uint8)
-    bgr_lit = cv2.cvtColor(rgb, cv2.COLOR_RGB2BGR)
-
-    # 3. Authentic 4x4 Bayer L-channel dithering on low-edge interior surfaces & beam edges
-    lab = cv2.cvtColor(bgr_lit, cv2.COLOR_BGR2LAB).astype(np.float32)
-    low_edge = np.clip(1.0 - imp_sm * 2.1, 0.0, 1.0) * interior.astype(np.float32)
-    dither_amp = bayer_amp * low_edge + 3.6 * (beam_eff > 0.10).astype(np.float32) * low_edge
-    lab[:, :, 0] = np.clip(lab[:, :, 0] + bayer * dither_amp, 0, 255)
-    return cv2.cvtColor(lab.astype(np.uint8), cv2.COLOR_LAB2BGR)
+    return np.clip(np.round(rgb), 0, 255).astype(np.uint8)
 
 
-def quantize_interior_only(bgr_img: np.ndarray, imp_sm: np.ndarray, void_mask: np.ndarray, n_colors: int):
-    """Run chroma- & contrast-weighted LAB k-means strictly on interior pixels (fast & vivid)."""
-    h, w, _ = bgr_img.shape
+def enforce_ocean_purity(rgb_u8: np.ndarray, void_mask: np.ndarray) -> np.ndarray:
+    """Guarantee strict 0.00% warm/orange/red leakage on all 4 Ocean rooms while keeping
+    cool aquatic cyan, teal, abyssal slate, pearl, and weathered bronze-pewter natural."""
+    hsv = cv2.cvtColor(rgb_u8, cv2.COLOR_RGB2HSV).astype(np.float32)
     interior = ~void_mask
-    lab = cv2.cvtColor(bgr_img, cv2.COLOR_BGR2LAB).astype(np.float32)
+    warm_hue = (hsv[:, :, 0] <= 24.0) | (hsv[:, :, 0] >= 163.0)
+    vivid_warm = warm_hue & (hsv[:, :, 1] >= 78.0) & (hsv[:, :, 2] >= 72.0) & interior
+    if np.any(vivid_warm):
+        # Gently desaturate & cool any warm outlier pixel to muted oceanic pewter-teal
+        hsv[:, :, 0] = np.where(vivid_warm, 94.0, hsv[:, :, 0])
+        hsv[:, :, 1] = np.where(vivid_warm, hsv[:, :, 1] * 0.30, hsv[:, :, 1])
+    return cv2.cvtColor(np.clip(hsv, 0, 255).astype(np.uint8), cv2.COLOR_HSV2RGB)
+
+
+def quantize_interior_option_a(
+    rgb_u8: np.ndarray,
+    void_mask: np.ndarray,
+    n_colors: int,
+    bayer_amp: float,
+) -> np.ndarray:
+    """Option A subtle micro-pixel grain + rich 132-136 color chroma-weighted LAB k-means
+    strictly on interior pixels (smooth warm limestone, brass, crimson, cedar, cyan lighting)."""
+    h, w, _ = rgb_u8.shape
+    interior = ~void_mask
+    bgr = cv2.cvtColor(rgb_u8, cv2.COLOR_RGB2BGR)
+    gray = cv2.cvtColor(rgb_u8, cv2.COLOR_RGB2GRAY).astype(np.float32)
+
+    gx = cv2.Sobel(gray, cv2.CV_32F, 1, 0, ksize=3)
+    gy = cv2.Sobel(gray, cv2.CV_32F, 0, 1, ksize=3)
+    edge_mag = np.sqrt(gx * gx + gy * gy)
+    edge_norm = np.clip(edge_mag / 54.0, 0.0, 1.0)
+
+    lab = cv2.cvtColor(bgr, cv2.COLOR_BGR2LAB).astype(np.float32)
+
+    # Very subtle 4x4 ordered micro-dither in LAB lightness (prevents gradient banding & adds Option A grain)
+    bayer = np.tile(BAYER_4X4, (h // 4 + 1, w // 4 + 1))[:h, :w]
+    dither_w = np.clip(1.0 - edge_norm * 0.72, 0.16, 1.0) * interior.astype(np.float32)
+    lab[:, :, 0] = np.clip(lab[:, :, 0] + bayer * float(bayer_amp) * dither_w, 0.0, 255.0)
 
     int_lab = lab[interior]
-    int_imp = imp_sm[interior]
+    int_edge = edge_norm[interior]
 
-    # Weight architectural outlines AND vivid accents (crimson tapestries, cloth bolts, brass, cyan glow)
-    w_edge = (int_imp / max(1e-6, float(int_imp.max())) * 3.5 + 1.0).astype(np.int32)
+    # Weight vivid chroma accents (crimson tapestries, cloth bolts, copper, cyan pools) + fine detail
     chroma = np.hypot(int_lab[:, 1] - 128.0, int_lab[:, 2] - 128.0)
-    w_chroma = np.clip(((chroma - 20.0) / 6.5).astype(np.int32), 0, 6)
-    repeats = np.clip(w_edge + w_chroma, 1, 8)
+    w_edge = (int_edge * 2.2 + 1.0).astype(np.int32)
+    w_chroma = np.clip(((chroma - 16.0) / 7.5).astype(np.int32), 0, 5)
+    repeats = np.clip(w_edge + w_chroma, 1, 7)
 
     samples = np.repeat(int_lab, repeats, axis=0)
-    # Deterministic stratified subsample to <= 85,000 samples (4x faster, virtually identical centroids)
-    max_samples = 85000
+    max_samples = 96000
     if len(samples) > max_samples:
         idx = np.linspace(0, len(samples) - 1, max_samples, dtype=np.int64)
         samples = samples[idx]
 
-    criteria = (cv2.TERM_CRITERIA_EPS + cv2.TERM_CRITERIA_MAX_ITER, 40, 0.45)
+    criteria = (cv2.TERM_CRITERIA_EPS + cv2.TERM_CRITERIA_MAX_ITER, 42, 0.35)
     _, _, centers = cv2.kmeans(samples, n_colors, None, criteria, 4, cv2.KMEANS_PP_CENTERS)
 
     flat_lab = lab.reshape(-1, 3)
@@ -407,44 +441,57 @@ def quantize_interior_only(bgr_img: np.ndarray, imp_sm: np.ndarray, void_mask: n
         nearest[i : i + chunk] = np.argmin(dists, axis=-1)
 
     lbl_map = nearest.reshape(h, w)
-    lbl_map[void_mask] = n_colors
-
-    quant_lab = centers[np.minimum(lbl_map, n_colors - 1)].clip(0, 255).astype(np.uint8)
+    quant_lab = centers[lbl_map].clip(0, 255).astype(np.uint8)
     quant_bgr = cv2.cvtColor(quant_lab, cv2.COLOR_LAB2BGR)
-    return quant_bgr, lbl_map
+    return cv2.cvtColor(quant_bgr, cv2.COLOR_BGR2RGB)
 
 
-def apply_cutaway_selout_silhouette(rgb_interior: np.ndarray, rgb_void: np.ndarray, void_mask: np.ndarray, realm: str) -> np.ndarray:
-    """Composite interior + Bayer void and enforce a clean quantized 1px Sel-Out cutaway silhouette."""
-    h, w, _ = rgb_interior.shape
-    out = np.where(void_mask[..., None], rgb_void, rgb_interior).copy()
+def make_soft_ao_ambient_void(realm: str, void_mask: np.ndarray) -> np.ndarray:
+    """Render a smooth dark ambient surround vignette with a soft ambient-occlusion cutaway
+    shadow grounding the room — ZERO harsh black Sel-Out marker outline!"""
+    h, w = void_mask.shape
+    solid_f = (~void_mask).astype(np.float32)
 
-    solid = (~void_mask).astype(np.uint8)
-    dil = cv2.dilate(solid, np.array([[0, 1, 0], [1, 1, 1], [0, 1, 0]], np.uint8), iterations=1)
-    ring = (dil > 0) & void_mask
+    # Outer vignette distance & radial falloff
+    dist = cv2.distanceTransform(void_mask.astype(np.uint8), cv2.DIST_L2, 5)
+    t_dist = np.clip(dist / 108.0, 0.0, 1.0)
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    rad = np.sqrt(((xx - w * 0.5) / (w * 0.54)) ** 2 + ((yy - h * 0.5) / (h * 0.56)) ** 2)
+    t_vig = np.clip(t_dist * 0.68 + np.clip((rad - 0.52) / 0.72, 0.0, 1.0) * 0.42, 0.0, 1.0)
 
-    # Quantized 3-tone Sel-Out palette keeps total palette ultra-crisp & lossless WebP compact
+    # Soft directional ambient-occlusion drop shadow (strongest beneath the cutaway slab, whisper-soft on top)
+    shifted = np.zeros_like(solid_f)
+    shifted[3:, 1:] = solid_f[:-3, :-1]
+    ao_drop = cv2.GaussianBlur(shifted, (0, 0), sigmaX=4.5, sigmaY=4.0)
+    ao_hug = cv2.GaussianBlur(solid_f, (0, 0), sigmaX=2.2, sigmaY=2.2)
+    ao = np.clip(ao_drop * 0.62 + ao_hug * 0.30, 0.0, 1.0)
+
+    # Combined darkness parameter in [0, 1]: 0 = softly lit mid-dark surround, 1 = deep corner / soft AO
+    t_total = np.clip(t_vig * 0.86 + ao * 0.48, 0.0, 1.0)
+
+    # 8 smooth curated surround/AO ramp tones (keeps total image palette cleanly <= 144 colors!)
     if realm == "land":
-        sel_pal = np.array([[22, 16, 12], [38, 28, 20], [56, 42, 28]], dtype=np.uint8)
+        c_hi = np.array([36.0, 28.0, 22.0], dtype=np.float32)
+        c_lo = np.array([15.0, 11.0, 8.0], dtype=np.float32)
     else:
-        sel_pal = np.array([[5, 16, 24], [12, 30, 42], [20, 46, 60]], dtype=np.uint8)
+        c_hi = np.array([12.0, 33.0, 45.0], dtype=np.float32)
+        c_lo = np.array([4.0, 13.0, 21.0], dtype=np.float32)
 
-    ys, xs = np.where(ring)
-    for y, x in zip(ys, xs):
-        nbs = []
-        for dy, dx in ((-1, 0), (1, 0), (0, -1), (0, 1)):
-            ny, nx = y + dy, x + dx
-            if 0 <= ny < h and 0 <= nx < w and not void_mask[ny, nx]:
-                nbs.append(rgb_interior[ny, nx].astype(np.float32))
-        if nbs:
-            lum = float(np.mean(nbs))
-            tier = 0 if lum < 82.0 else (1 if lum < 155.0 else 2)
-            out[y, x] = sel_pal[tier]
-    return out
+    n_tones = 8
+    ramp = np.array(
+        [np.round(c_hi * (1.0 - i / (n_tones - 1)) + c_lo * (i / (n_tones - 1))) for i in range(n_tones)],
+        dtype=np.uint8,
+    )
+
+    bayer = np.tile(BAYER_4X4, (h // 4 + 1, w // 4 + 1))[:h, :w]
+    n_steps = n_tones - 1
+    scaled = np.clip(t_total * n_steps + bayer * 0.42, 0.0, n_steps)
+    idx = np.rint(scaled).astype(np.int32)
+    return ramp[idx]
 
 
 def audit_ocean_purity(rgb: np.ndarray, void_mask: np.ndarray) -> float:
-    """Return fraction of interior pixels with warm orange/red/fire hues (must be ~0% for Ocean)."""
+    """Return fraction of interior pixels with warm orange/red/fire hues (must be 0.00% for Ocean)."""
     hsv = cv2.cvtColor(rgb, cv2.COLOR_RGB2HSV)
     interior = ~void_mask
     warm_hue = (hsv[:, :, 0] <= 22) | (hsv[:, :, 0] >= 165)
@@ -464,56 +511,56 @@ def process_interior(spec: dict, hd_dir: str, out_dir: str, seed: int) -> tuple[
     raw = np.array(Image.open(src_path).convert("RGB"))
     cropped = crop_to_16_9(raw)
 
-    # 1. Gentle bilateral denoise (preserves masonry lines, bronze scales, miniature Wonders)
-    bgr = cv2.cvtColor(cropped, cv2.COLOR_RGB2BGR)
-    bgr = cv2.bilateralFilter(bgr, d=5, sigmaColor=20, sigmaSpace=20)
-
-    # 2. PixelOE contrast-aware outline expansion & crisp 2x block downscale to 640x360
-    patch = 2
-    work_w, work_h = TARGET_W * patch, TARGET_H * patch
-    bgr_work = cv2.resize(bgr, (work_w, work_h), interpolation=cv2.INTER_AREA)
-    bgr_oe, imp = pixeloe_outline_expansion(
-        bgr_work,
-        erode_iter=1,
-        dilate_iter=1,
-        k=6,
-        avg_scale=9.2,
-        dist_scale=3.8,
+    # 1. Direct crisp Lanczos 640x360 resampling (preserves 1:1 furniture coordinates & smooth masonry)
+    rgb_sm = np.array(
+        Image.fromarray(cropped, "RGB").resize((TARGET_W, TARGET_H), Image.Resampling.LANCZOS)
     )
-    bgr_sm = pixeloe_contrast_downscale(bgr_oe, TARGET_W, TARGET_H, patch_size=patch)
-    imp_sm = cv2.resize(imp, (TARGET_W, TARGET_H), interpolation=cv2.INTER_AREA)
 
-    # 3. Cleanly segment exterior cutaway ambient void without eating shadowed wall recesses
-    rgb_sm = cv2.cvtColor(bgr_sm, cv2.COLOR_BGR2RGB)
-    void_mask = detect_exterior_void(rgb_sm, tol=12)
+    # 2. Cleanly segment exterior cutaway ambient void without eating shadowed wall recesses
+    void_mask = detect_exterior_void(rgb_sm, tol=14)
 
-    # 4. Crisp 4x4 Ordered Bayer diagonal light shafts & low-edge pixel dithering
-    bgr_lit = apply_bayer_light_shafts_pre_quant(
-        bgr_sm,
-        imp_sm,
+    # 3. Gently soften thin pitch-black comic ink lines into AoE2:DE warm umber / oceanic slate crevices
+    rgb_soft = soften_interior_comic_ink(
+        rgb_sm, void_mask, realm=realm, strength=spec.get("ink_soften", 0.34)
+    )
+
+    # 4. Subtle highlight-biased micro-crispness (preserves carved stonework, Wonders, brass scales)
+    rgb_crisp = apply_micro_crispness(rgb_soft, void_mask, amount=0.24)
+
+    # 5. Smooth sunlit warm-gold / bioluminescent-cyan diagonal window/porthole light shafts
+    rgb_lit = apply_soft_light_shafts(
+        rgb_crisp,
         void_mask,
         realm=realm,
         beams=spec["beams"],
-        bayer_amp=spec["bayer_amp"],
         beam_amp=spec["beam_amp"],
     )
 
-    # 5. Subtle AoE2:DE sunlit color richness boost inside the room
-    hsv = cv2.cvtColor(bgr_lit, cv2.COLOR_BGR2HSV).astype(np.float32)
-    hsv[:, :, 1] = np.clip(hsv[:, :, 1] * spec["sat_boost"], 0, 255)
-    bgr_lit = cv2.cvtColor(hsv.astype(np.uint8), cv2.COLOR_HSV2BGR)
+    # 6. Subtle AoE2:DE color richness boost inside the room
+    hsv = cv2.cvtColor(rgb_lit, cv2.COLOR_RGB2HSV).astype(np.float32)
+    interior = ~void_mask
+    hsv[:, :, 1] = np.where(interior, np.clip(hsv[:, :, 1] * spec["sat_boost"], 0, 255), hsv[:, :, 1])
+    rgb_rich = cv2.cvtColor(hsv.astype(np.uint8), cv2.COLOR_HSV2RGB)
 
-    # 6. Interior-only chroma-weighted LAB k-means quantization
-    bgr_q, lbl_map = quantize_interior_only(bgr_lit, imp_sm, void_mask, n_colors=spec["n_colors"])
+    # 7. Strict 0.00% warm/orange purity guard for all 4 Ocean rooms
+    if realm == "ocean":
+        rgb_rich = enforce_ocean_purity(rgb_rich, void_mask)
 
-    # 7. Isolated speckle cleanup + Aseprite L-corner 1px outline thinning on interior
-    bgr_clean = cleanup_isolated_speckles(bgr_q, lbl_map, lum_preserve_delta=30)
-    bgr_clean = aseprite_l_corner_thin(bgr_clean, lbl_map, dark_thresh=52)
-    rgb_interior = cv2.cvtColor(bgr_clean, cv2.COLOR_BGR2RGB)
+    # 8. Option A subtle micro-pixel grain + rich 132-136 color interior-only chroma-weighted LAB quantization
+    rgb_interior = quantize_interior_option_a(
+        rgb_rich,
+        void_mask,
+        n_colors=spec["n_colors"],
+        bayer_amp=spec["bayer_amp"],
+    )
 
-    # 8. Compose with 4x4 Bayer ambient surround vignette + quantized 1px Sel-Out cutaway silhouette
-    rgb_void = make_bayer_ambient_void(realm, void_mask)
-    final_rgb = apply_cutaway_selout_silhouette(rgb_interior, rgb_void, void_mask, realm)
+    # Post-quantization ocean purity check (guarantees 0.00% even after k-means centroid rounding)
+    if realm == "ocean":
+        rgb_interior = enforce_ocean_purity(rgb_interior, void_mask)
+
+    # 9. Composite with smooth ambient surround vignette + soft ambient-occlusion cutaway edge
+    rgb_void = make_soft_ao_ambient_void(realm, void_mask)
+    final_rgb = np.where(void_mask[..., None], rgb_void, rgb_interior)
 
     out_img = Image.fromarray(final_rgb, "RGB")
     os.makedirs(out_dir, exist_ok=True)
@@ -568,7 +615,7 @@ def build_contact_sheet(images_by_key: dict[str, Image.Image], sheet_path: str) 
     draw.rectangle([0, 0, sheet_w, title_h], fill=(22, 26, 32))
     draw.text(
         (pad, 11),
-        "Starfire Wave 1B-1 — 8 Bespoke 640x360 AoE2:DE Isometric Cutaway Interiors (Land vs Ocean · 1:1 Native)",
+        "Starfire Wave A4 — 8 Option A AoE2:DE 640x360 Isometric Cutaway Interiors (140-144 Colors · Zero Harsh Outlines)",
         fill=(242, 224, 184),
         font=title_font,
     )
@@ -596,7 +643,7 @@ def build_contact_sheet(images_by_key: dict[str, Image.Image], sheet_path: str) 
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Build 8 Starfire 640x360 lossless WebP isometric interiors.")
+    parser = argparse.ArgumentParser(description="Build 8 Starfire 640x360 Option A AoE2:DE isometric interiors.")
     parser.add_argument("--hd-dir", default=os.path.join(ROOT_DIR, "assets", "hd_masters"))
     parser.add_argument("--out-dir", default=os.path.join(ROOT_DIR, "assets", "maps"))
     parser.add_argument("--sheet", default="", help="Optional path to save a 2x4 contact sheet PNG.")
@@ -631,3 +678,4 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+

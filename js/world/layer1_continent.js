@@ -478,9 +478,9 @@
   function getCitySpriteKey(era, isOcean) {
     const e = clamp(era || 1, 1, 3);
     if (isOcean) {
-      return e >= 3 ? 'map_city_ocean_3' : (e === 2 ? 'map_city_ocean_2' : 'map_city_ocean_1');
+      return e >= 3 ? 'aoe_o_map_city_3' : (e === 2 ? 'aoe_o_map_city_2' : 'aoe_o_map_city_1');
     }
-    return e >= 3 ? 'map_city_iron' : (e === 2 ? 'map_city_bronze' : 'map_city_stone');
+    return e >= 3 ? 'aoe_map_city_iron' : (e === 2 ? 'aoe_map_city_bronze' : 'aoe_map_city_stone');
   }
 
   function getPortSpriteKey(isOcean) {

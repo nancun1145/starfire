@@ -900,7 +900,7 @@
       if (/\.(webp|png|jpg|jpeg)$/i.test(key)) {
         return './assets/maps/' + key;
       }
-      if (key.startsWith('map_') || key.startsWith('world_') || key.startsWith('interior_')) {
+      if (key.startsWith('map_') || key.startsWith('world_') || key.startsWith('interior_') || key.startsWith('capital_')) {
         return './assets/maps/' + key + '.webp';
       }
       return './assets/sprites/' + key + '.webp';
@@ -941,7 +941,12 @@
     // Boot default atlases asynchronously on startup
     const defaultAtlasUrls = Array.isArray(o.atlases)
       ? o.atlases
-      : (o.autoLoadAtlases === false ? [] : ['./assets/atlases/atlas_manifest.json', './assets/atlases/world_props.json']);
+      : (o.autoLoadAtlases === false ? [] : [
+          './assets/atlases/atlas_manifest.json',
+          './assets/atlases/world_props.json',
+          './assets/atlases/aoe2_land_atlas.json',
+          './assets/atlases/aoe2_ocean_atlas.json'
+        ]);
 
     const atlasBootPromise = Promise.all(defaultAtlasUrls.map(function (u) {
       return loadAtlas(u);
@@ -965,7 +970,7 @@
         }
         // If atlas boot is still in flight and key looks like a sprite (not a map/world/interior),
         // wait briefly for the atlas instead of fetching individual sprites redundantly.
-        const isMapLike = key.startsWith('map_') || key.startsWith('world_') || key.startsWith('interior_') || key.indexOf('/') >= 0;
+        const isMapLike = key.startsWith('map_') || key.startsWith('world_') || key.startsWith('interior_') || key.startsWith('capital_') || key.indexOf('/') >= 0;
         if (!atlasState.bootDone && !isMapLike) {
           atlasBootPromise.then(function () {
             if (!textures.has(key) && !failedKeys.has(key) && !pendingLoads.has(key)) {
