@@ -269,5 +269,17 @@ window.STARFIRE_ASSET_PATHS = {
   "teuthid": "./assets/sprites/teuthid.webp",
   "tiktaalik": "./assets/sprites/tiktaalik.webp",
   "tortoisan": "./assets/sprites/tortoisan.webp",
-  "trilobite": "./assets/sprites/trilobite.webp"
+  "trilobite": "./assets/sprites/trilobite.webp",
+  "world_continent_land": "./assets/maps/world_continent_land.webp",
+  "world_continent_ocean": "./assets/maps/world_continent_ocean.webp",
+  "world_ocean_scene_land": "./assets/maps/world_ocean_scene_land.webp",
+  "world_ocean_scene_ocean": "./assets/maps/world_ocean_scene_ocean.webp",
+  "interior_forge_land": "./assets/maps/interior_forge_land.webp",
+  "interior_forge_ocean": "./assets/maps/interior_forge_ocean.webp",
+  "interior_academy_land": "./assets/maps/interior_academy_land.webp",
+  "interior_academy_ocean": "./assets/maps/interior_academy_ocean.webp",
+  "interior_harbor_land": "./assets/maps/interior_harbor_land.webp",
+  "interior_harbor_ocean": "./assets/maps/interior_harbor_ocean.webp",
+  "interior_hall_land": "./assets/maps/interior_hall_land.webp",
+  "interior_hall_ocean": "./assets/maps/interior_hall_ocean.webp"
 };

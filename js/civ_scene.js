@@ -5996,6 +5996,110 @@
     if (nav.prog >= 1) { nav.mode = 'idle'; nav.prog = 1; }
   }
 
+  // =========================================================================
+  // 16. 轻量无侵入桥接（供第 3 层 PixiJS District 容器直连 6 大城区）
+  // =========================================================================
+  function setActiveZoneDirect(zoneId) {
+    activeZone = zoneId || 'overview';
+    nav.mode = 'idle';
+    nav.prog = 1;
+    cam.zoom = 1.0;
+    cam.u = WORLD_W * 0.5;
+    cam.v = WORLD_H * 0.5;
+    hoveredTarget = null;
+    lastHoverKey = '';
+    emitHover(null);
+    return true;
+  }
+
+  function pointerMoveWorld(wx, wy, clientX, clientY) {
+    if (typeof wx !== 'number' || typeof wy !== 'number' || !isFinite(wx) || !isFinite(wy) || wx < -2 || wy < -2 || wx > WORLD_W + 2 || wy > WORLD_H + 2) {
+      pointerWorld.inside = false;
+      hoveredTarget = null;
+      emitHover(null);
+      return null;
+    }
+    pointerWorld.x = wx;
+    pointerWorld.y = wy;
+    if (typeof clientX === 'number' && isFinite(clientX)) pointerWorld.clientX = clientX;
+    if (typeof clientY === 'number' && isFinite(clientY)) pointerWorld.clientY = clientY;
+    pointerWorld.inside = true;
+    hoveredTarget = nav.mode === 'idle' ? hitTest(wx, wy) : null;
+    emitHover(hoveredTarget);
+    return hoveredTarget;
+  }
+
+  function pointerClickWorld(wx, wy, clientX, clientY) {
+    if (typeof wx !== 'number' || typeof wy !== 'number' || !isFinite(wx) || !isFinite(wy)) return null;
+    pointerWorld.x = wx;
+    pointerWorld.y = wy;
+    if (typeof clientX === 'number' && isFinite(clientX)) pointerWorld.clientX = clientX;
+    if (typeof clientY === 'number' && isFinite(clientY)) pointerWorld.clientY = clientY;
+    pointerWorld.inside = true;
+    if (nav.mode !== 'idle') return null;
+    const hit = hitTest(wx, wy);
+    handleCanvasClick(hit);
+    return hit;
+  }
+
+  function renderSubDirect(nowMs, dt, state, viewData) {
+    if (!worldCtx || !displayCtx || !subCtx) return null;
+    lastState = state;
+    lastView = viewData;
+
+    const curEra = getEra(state, viewData);
+    const curOrigin = state && state.origin ? `${state.origin.speciesId}|${state.origin.habitat}` : '';
+    if (lastRenderedOrigin && curOrigin === lastRenderedOrigin && lastRenderedEra > 0 && curEra > lastRenderedEra && !eraTrans.active) {
+      triggerEraTransition(curEra);
+    }
+    lastRenderedEra = curEra;
+    lastRenderedOrigin = curOrigin;
+
+    nav.mode = 'idle';
+    nav.prog = 1;
+    cam.zoom = 1.0;
+    cam.u = WORLD_W * 0.5;
+    cam.v = WORLD_H * 0.5;
+
+    const t = nowMs * 0.001;
+    const safeDt = Math.min(0.1, Math.max(0.001, dt || 0.016));
+    stepSceneDynamics(safeDt, t, state, viewData);
+
+    const targetZone = activeZone && activeZone !== 'overview' ? activeZone : 'center';
+    renderZoneToCanvas(subCtx, targetZone, safeDt, t, state, viewData);
+    renderFloatingHints(subCtx, safeDt, targetZone);
+
+    const cw = displayCanvas.width || WORLD_W;
+    const ch = displayCanvas.height || WORLD_H;
+    const isOcean = !!(viewData && viewData.profile && viewData.profile.isAquatic);
+    displayCtx.imageSmoothingEnabled = false;
+    displayCtx.clearRect(0, 0, cw, ch);
+    if (eraTrans.active) {
+      eraTrans.prog = Math.min(1, eraTrans.prog + safeDt / eraTrans.dur);
+      const m = easeInOutQuad(eraTrans.prog);
+      if (eraTrans.hasSnap && eraMixCtx && eraNewCtx) {
+        eraMixCtx.clearRect(0, 0, WORLD_W, WORLD_H);
+        eraMixCtx.drawImage(eraSnapCanvas, 0, 0, WORLD_W, WORLD_H);
+        eraNewCtx.clearRect(0, 0, WORLD_W, WORLD_H);
+        eraNewCtx.drawImage(subCanvas, 0, 0, WORLD_W, WORLD_H);
+        applyRadialBayerDissolve(eraNewCtx, m, 208, 117);
+        eraMixCtx.drawImage(eraNewCanvas, 0, 0, WORLD_W, WORLD_H);
+        drawEraWavefrontRing(eraMixCtx, m, eraTrans.toEra, isOcean);
+        displayCtx.drawImage(eraMixCanvas, 0, 0, WORLD_W, WORLD_H, 0, 0, cw, ch);
+      } else {
+        displayCtx.drawImage(subCanvas, 0, 0, WORLD_W, WORLD_H, 0, 0, cw, ch);
+      }
+      if (eraTrans.prog >= 1) { eraTrans.active = false; eraTrans.hasSnap = false; }
+    } else {
+      displayCtx.drawImage(subCanvas, 0, 0, WORLD_W, WORLD_H, 0, 0, cw, ch);
+    }
+    return displayCanvas;
+  }
+
+  function getWorldCanvas() {
+    return displayCanvas || subCanvas || worldCanvas || null;
+  }
+
   window.STARFIRE_CIV_SCENE = {
     init,
     render,
@@ -6011,6 +6115,11 @@
     resetProgressionTracker,
     getProgressionState,
     getDebugInfo,
-    CIV_LAYOUTS
+    CIV_LAYOUTS,
+    setActiveZoneDirect,
+    pointerMoveWorld,
+    pointerClickWorld,
+    renderSubDirect,
+    getWorldCanvas
   };
 })();

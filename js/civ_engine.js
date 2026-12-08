@@ -2592,6 +2592,128 @@
         SCENE.spawnInteractiveHint(zoneId, `鼓舞百工 +25%(12s) · +${Math.max(2, Math.round(g * 0.7))}${getResName('lumber')}`, '#fef08a', hx, hy);
         return true;
       }
+      case 'scout_frontier': {
+        if (!checkAndStartHotspotCooldown('scout_frontier', 8, zoneId, hx, hy)) return false;
+        if (isBaseResUnlocked('knowledge')) {
+          const kn = Math.max(3, Math.round(g * 1.1));
+          addResource('knowledge', kn);
+          SCENE.spawnInteractiveHint(zoneId, prof.isAquatic ? `测绘暗流迷雾 +${kn}${getResName('knowledge')}` : `勘察迷雾边疆 +${kn}${getResName('knowledge')}`, '#bae6fd', hx, hy);
+        } else {
+          addResource('food', Math.max(2, Math.round(g * 0.8)));
+          SCENE.spawnInteractiveHint(zoneId, prof.isAquatic ? `探寻外海礁缘 +${Math.max(2, Math.round(g * 0.8))}${getResName('food')}` : `探寻边疆荒野 +${Math.max(2, Math.round(g * 0.8))}${getResName('food')}`, '#fde68a', hx, hy);
+        }
+        return true;
+      }
+      case 'open_neighbor_diplo': {
+        const nbId = p.neighborId;
+        const canDiplo = state.era >= 2 || !!state.techs.diplomacy || !!state.techs.city_charter;
+        if (!canDiplo) {
+          showToast(prof.isAquatic ? '需步入深海青铜时代并建立礁邦宪章后，方可与邻礁开展正式外交。' : '需步入青铜时代并开启城邦外交后，方可与邻邦正式建交。');
+          return true;
+        }
+        switchTab('civic');
+        renderAllPanels(true);
+        if (nbId && typeof document !== 'undefined') {
+          const card = document.querySelector(`[data-neighbor-id="${nbId}"]`);
+          if (card) {
+            try { card.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (_) { /* ignore */ }
+            card.classList.add('ring-2', 'ring-amber-500', 'bg-amber-50/70');
+            setTimeout(() => {
+              card.classList.remove('ring-2', 'ring-amber-500', 'bg-amber-50/70');
+            }, 1800);
+          }
+        }
+        AudioFX.tap(560, 0.05, 'triangle', 0.03);
+        return true;
+      }
+      case 'sail_trade_fleet': {
+        if (!checkAndStartHotspotCooldown('sail_trade_fleet', 16, zoneId, hx, hy)) return false;
+        if (isBaseResUnlocked('gold')) {
+          const goldAmt = Math.max(16, Math.round(g * 4.2));
+          addResource('gold', goldAmt);
+          SCENE.spawnInteractiveHint(zoneId, prof.isAquatic ? `深海航队返航 +${goldAmt}${getResName('gold')}` : `远洋商队返航 +${goldAmt}${getResName('gold')}`, '#fde047', hx, hy);
+        } else {
+          const amt = Math.max(3, Math.round(g * 1.2));
+          addResource('food', amt);
+          addResource('lumber', Math.max(2, Math.round(g * 0.8)));
+          SCENE.spawnInteractiveHint(zoneId, prof.isAquatic ? `洋流航运补给 +${amt}${getResName('food')}` : `近海航运补给 +${amt}${getResName('food')}`, '#bae6fd', hx, hy);
+        }
+        return true;
+      }
+      case 'harvest_sea_bounty': {
+        if (!checkAndStartHotspotCooldown('harvest_sea_bounty', 10, zoneId, hx, hy)) return false;
+        const foodAmt = Math.max(3, Math.round(g * 1.3));
+        addResource('food', foodAmt);
+        if (isBaseResUnlocked('iron_ore')) addResource('iron_ore', Math.max(1, Math.round(g * 0.5)));
+        else if (isBaseResUnlocked('copper')) addResource('copper', Math.max(1, Math.round(g * 0.6)));
+        else if (isBaseResUnlocked('stone')) addResource('stone', Math.max(1, Math.round(g * 0.6)));
+        SCENE.spawnInteractiveHint(zoneId, prof.isAquatic ? `采收洋流富矿 +${foodAmt}${getResName('food')}` : `收获外海渔获 +${foodAmt}${getResName('food')}`, '#99f6e4', hx, hy);
+        return true;
+      }
+      case 'fell_wild_tree': {
+        if (!checkAndStartHotspotCooldown('fell_wild_tree', 6, zoneId, hx, hy)) return false;
+        const amt = Math.max(2, Math.round(g * 1.15));
+        addResource('lumber', amt);
+        SCENE.spawnInteractiveHint(zoneId, prof.isAquatic ? `采割巨藻开荒 +${amt}${getResName('lumber')}` : `伐木拓荒 +${amt}${getResName('lumber')}`, '#fde68a', p.wx, p.wy);
+        return true;
+      }
+      case 'stoke_capital_hearth': {
+        if (!checkAndStartHotspotCooldown('stoke_capital_hearth', 12, zoneId, hx, hy)) return false;
+        state.buffs.prod = Math.max(state.buffs.prod, 15);
+        addResource('food', g);
+        SCENE.spawnInteractiveHint(zoneId, prof.isAquatic ? `疏通主礁热泉 +15%(15s) · +${g}${getResName('food')}` : `添柴旺火 +15%(15s) · +${g}${getResName('food')}`, '#fde047', p.wx, p.wy);
+        return true;
+      }
+      case 'inspect_city_wall': {
+        if (!checkAndStartHotspotCooldown('inspect_city_wall', 16, zoneId, hx, hy)) return false;
+        state.buffs.drill = Math.max(state.buffs.drill, 20);
+        SCENE.spawnInteractiveHint(zoneId, prof.isAquatic ? '巡检礁壁防线 军力+14%(20s)' : '巡视石砌城防 军力+14%(20s)', '#bae6fd', p.wx, p.wy);
+        return true;
+      }
+      case 'interior_forge_stoke': {
+        if (!checkAndStartHotspotCooldown('interior_forge_stoke', 14, zoneId, hx, hy)) return false;
+        state.buffs.furnace = Math.max(state.buffs.furnace, 22);
+        state.buffs.craft = Math.max(state.buffs.craft, 15);
+        if (isBaseResUnlocked('iron_ore')) addResource('iron_ore', Math.max(2, Math.round(g * 0.9)));
+        else if (isBaseResUnlocked('copper')) addResource('copper', Math.max(2, Math.round(g * 0.9)));
+        else addResource('stone', Math.max(2, Math.round(g * 0.9)));
+        SCENE.spawnInteractiveHint(zoneId, prof.isAquatic ? '热液柱增压 熔铸+15%(22s)' : '鼓风提温 冶炼+15%(22s)', '#fde047', hx, hy);
+        return true;
+      }
+      case 'interior_academy_study': {
+        if (!checkAndStartHotspotCooldown('interior_academy_study', 15, zoneId, hx, hy)) return false;
+        state.buffs.research = Math.max(state.buffs.research, 22);
+        if (isBaseResUnlocked('knowledge')) {
+          const kn = Math.max(6, Math.round(g * (state.era >= 3 ? 3.5 : 2.0)));
+          addResource('knowledge', kn);
+          SCENE.spawnInteractiveHint(zoneId, prof.isAquatic ? `校准声纹星图 +${kn}${getResName('knowledge')}` : `校准星盘研读 +${kn}${getResName('knowledge')}`, '#99f6e4', hx, hy);
+        } else {
+          addResource('food', g);
+          SCENE.spawnInteractiveHint(zoneId, prof.isAquatic ? '整理礁石刻记 研学鼓舞(22s)' : '整理卷宗典籍 研学鼓舞(22s)', '#fef08a', hx, hy);
+        }
+        return true;
+      }
+      case 'interior_harbor_audit': {
+        if (!checkAndStartHotspotCooldown('interior_harbor_audit', 16, zoneId, hx, hy)) return false;
+        state.buffs.craft = Math.max(state.buffs.craft, 15);
+        if (isBaseResUnlocked('gold')) {
+          const goldAmt = Math.max(15, Math.round(g * 3.8));
+          addResource('gold', goldAmt);
+          SCENE.spawnInteractiveHint(zoneId, prof.isAquatic ? `核验洋流货单 +${goldAmt}${getResName('gold')}` : `核验商栈货账 +${goldAmt}${getResName('gold')}`, '#fde047', hx, hy);
+        } else {
+          addResource('lumber', Math.max(2, Math.round(g * 1.1)));
+          SCENE.spawnInteractiveHint(zoneId, prof.isAquatic ? `调拨礁港物资 +${Math.max(2, Math.round(g * 1.1))}${getResName('lumber')}` : `清点商栈建材 +${Math.max(2, Math.round(g * 1.1))}${getResName('lumber')}`, '#fef08a', hx, hy);
+        }
+        return true;
+      }
+      case 'interior_hall_council': {
+        if (!checkAndStartHotspotCooldown('interior_hall_council', 22, zoneId, hx, hy)) return false;
+        state.buffs.eventMorale = 25;
+        state.buffs.eventMoraleVal = 5;
+        state.buffs.prod = Math.max(state.buffs.prod, 15);
+        SCENE.spawnInteractiveHint(zoneId, prof.isAquatic ? '潮汐共鸣议事 士气+5%(25s)' : '大殿议事鼓舞 士气+5%(25s)', '#fde047', hx, hy);
+        return true;
+      }
       default:
         return false;
     }
@@ -4014,7 +4136,8 @@
             const isIntegrated = ['occupied', 'annexed', 'purchased'].includes(st.status);
             const spyCost = Math.round((state.era >= 3 ? nb.spyCostIron : nb.spyCostBronze) * (state.techs.diplomatic_envoys ? 0.80 : 1));
             const card = document.createElement('div');
-            card.className = 'neighbor-card rounded-lg bg-white border border-stone-300 p-2.5 space-y-1.5 text-xs';
+            card.className = 'neighbor-card rounded-lg bg-white border border-stone-300 p-2.5 space-y-1.5 text-xs transition-all duration-300';
+            card.setAttribute('data-neighbor-id', nb.id);
             let actionHtml = '';
             if (isIntegrated) {
               actionHtml = `<div class="text-teal-800 font-semibold">✓ 已整合入版图，持续贡献行省贡赋与全局红利！</div>`;
@@ -4319,12 +4442,61 @@
 
   function syncZoneNavLabels() {
     const prof = getProfile();
+    const isAq = !!prof.isAquatic;
     const active = SCENE.getActiveZone();
+    const ls = typeof SCENE.getLayerState === 'function' ? SCENE.getLayerState() : null;
+    const curLayer = ls ? ls.layer : (active === 'overview' ? 'capital' : 'district');
     const badge = document.getElementById('zoneStatusBadge');
     const exitBtn = document.getElementById('btnExitZone');
     const quick = document.getElementById('stageQuickStatus');
-    if (badge) badge.textContent = DATA.getZoneDisplayName(active, state, prof);
-    if (exitBtn) exitBtn.classList.toggle('hidden', active === 'overview');
+    const subRow = document.getElementById('zoneSubNavRow');
+    const zoomGroup = document.getElementById('stageZoomControls');
+    const zoomReset = document.getElementById('btnZoomReset');
+
+    if (badge) {
+      badge.textContent = ls ? ls.displayTitle : DATA.getZoneDisplayName(active, state, prof);
+    }
+    if (exitBtn) {
+      const showUp = ls ? ls.canGoUp : (active !== 'overview');
+      exitBtn.classList.toggle('hidden', !showUp);
+      if (showUp && ls) {
+        const upLabel = curLayer === 'interior' ? '↑ 返回城区'
+          : (curLayer === 'district' ? (ls.subId === 'ocean' ? '↑ 返回大陆' : '↑ 返回主城')
+          : (curLayer === 'capital' ? '↑ 返回大陆' : '↑ 返回轨道'));
+        exitBtn.textContent = upLabel;
+      }
+    }
+    if (zoomGroup && ls) {
+      zoomGroup.classList.toggle('hidden', !ls.pannable);
+      if (zoomReset && ls.pannable) {
+        zoomReset.textContent = `${Math.round((ls.zoom || 1) * 100)}%`;
+      }
+    }
+    if (subRow) {
+      subRow.classList.toggle('hidden', curLayer !== 'district');
+    }
+
+    // Sync 4-Layer + Reserved Planet Breadcrumb Buttons
+    document.querySelectorAll('.world-layer-btn').forEach(btn => {
+      const lid = btn.getAttribute('data-layer');
+      const isCur = lid === curLayer;
+      if (lid === 'planet') {
+        const unlocked = !!(ls && ls.planetUnlocked);
+        btn.textContent = unlocked ? '🌐 全球' : '🔒 全球';
+        btn.className = `world-layer-btn px-1.5 py-0.5 rounded transition ${
+          isCur ? 'bg-slate-800 text-amber-100 font-semibold'
+            : (unlocked ? 'text-stone-700 hover:bg-amber-100' : 'text-stone-400 hover:bg-amber-50')
+        }`;
+        return;
+      }
+      if (lid === 'continent') btn.textContent = isAq ? '🗺️ 海盆' : '🗺️ 大陆';
+      else if (lid === 'capital') btn.textContent = isAq ? '🏰 主礁' : '🏰 主城';
+      else if (lid === 'district') btn.textContent = isAq ? '🏘️ 礁区' : '🏘️ 城区';
+      else if (lid === 'interior') btn.textContent = isAq ? '🔨 舱室' : '🔨 室内';
+      btn.className = `world-layer-btn px-1.5 py-0.5 rounded transition ${
+        isCur ? 'bg-teal-800 text-white font-semibold shadow-2xs' : 'text-stone-700 hover:bg-amber-100'
+      }`;
+    });
 
     const unlockedZones = DATA.ZONES.filter(z => DATA.isZoneUnlocked(z.id, state));
     const maxZones = state.era >= 3 ? 6 : 5;
@@ -4333,14 +4505,21 @@
     document.querySelectorAll('.zone-nav-btn').forEach(btn => {
       const z = btn.getAttribute('data-zone');
       if (z === 'overview') {
-        btn.className = `zone-nav-btn px-1.5 py-0.5 rounded ${active === 'overview' ? 'bg-teal-800 text-white font-semibold' : 'text-stone-700 hover:bg-amber-100'}`;
+        btn.textContent = isAq ? '主礁' : '主城';
+        btn.className = `zone-nav-btn px-1.5 py-0.5 rounded ${curLayer === 'capital' ? 'bg-teal-800 text-white font-semibold' : 'text-stone-700 hover:bg-amber-100'}`;
+        return;
+      }
+      if (z === 'ocean') {
+        btn.textContent = isAq ? '深海洋流' : '远洋航道';
+        const isOceanActive = curLayer === 'district' && active === 'ocean';
+        btn.className = `zone-nav-btn px-1.5 py-0.5 rounded ${isOceanActive ? 'bg-sky-800 text-white font-semibold' : 'text-sky-800 hover:bg-sky-100'}`;
         return;
       }
       const unlocked = DATA.isZoneUnlocked(z, state);
       btn.classList.toggle('hidden', !unlocked);
       if (unlocked) {
         btn.textContent = DATA.getZoneDisplayName(z, state, prof).slice(0, 4);
-        btn.className = `zone-nav-btn px-1.5 py-0.5 rounded ${active === z ? 'bg-teal-800 text-white font-semibold' : 'text-stone-700 hover:bg-amber-100'}`;
+        btn.className = `zone-nav-btn px-1.5 py-0.5 rounded ${curLayer === 'district' && active === z ? 'bg-teal-800 text-white font-semibold' : 'text-stone-700 hover:bg-amber-100'}`;
       }
     });
   }
@@ -4678,11 +4857,11 @@
     const frame = document.getElementById('stageFrame');
     const stage = document.getElementById('bioStage');
     if (!frame || !stage) return;
-    const maxH = stageExpanded ? Math.max(260, window.innerHeight - 80) : Math.min(340, Math.max(190, Math.round(window.innerHeight * 0.34)));
+    const maxH = stageExpanded ? Math.max(260, window.innerHeight - 88) : Math.min(430, Math.max(220, Math.round(window.innerHeight * 0.44)));
     const w = frame.clientWidth || 640;
-    const targetW = Math.min(w, Math.round(maxH * (416 / 234)));
+    const targetW = Math.min(w, Math.round(maxH * (640 / 360)));
     stage.style.width = targetW + 'px';
-    stage.style.height = Math.round(targetW * (234 / 416)) + 'px';
+    stage.style.height = Math.round(targetW * (360 / 640)) + 'px';
     SCENE.resize();
   }
 
@@ -4743,7 +4922,23 @@
     on('btnGatherStone', 'click', () => doManualGather('stone'));
     on('btnGatherOre', 'click', () => doManualGather('ore'));
 
-    // 场景导航
+    // 四层世界层级导航 + 摄像机缩放
+    document.querySelectorAll('.world-layer-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        const lid = btn.getAttribute('data-layer');
+        if (typeof SCENE.setLayer === 'function') {
+          const ok = SCENE.setLayer(lid, undefined, { animate: true, force: lid === 'planet' && !!e.shiftKey });
+          if (ok) AudioFX.tap(lid === 'continent' || lid === 'planet' ? 420 : 540, 0.055, 'triangle', 0.032);
+          else if (lid === 'planet') showToast('铁器时代后解锁天文全球视野（按住 Shift 点击可抢先预览轨道球体）');
+        }
+        syncZoneNavLabels();
+      });
+    });
+    on('btnZoomIn', 'click', () => { if (typeof SCENE.zoomBy === 'function') SCENE.zoomBy(0.18); syncZoneNavLabels(); });
+    on('btnZoomOut', 'click', () => { if (typeof SCENE.zoomBy === 'function') SCENE.zoomBy(-0.18); syncZoneNavLabels(); });
+    on('btnZoomReset', 'click', () => { if (typeof SCENE.resetCamera === 'function') SCENE.resetCamera(false); syncZoneNavLabels(); });
+
+    // 城区子场景导航
     document.querySelectorAll('.zone-nav-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         const z = btn.getAttribute('data-zone');
@@ -4752,7 +4947,12 @@
         syncZoneNavLabels();
       });
     });
-    on('btnExitZone', 'click', () => { SCENE.exitToOverview(); syncZoneNavLabels(); });
+    on('btnExitZone', 'click', () => {
+      if (typeof SCENE.goUpLayer === 'function') SCENE.goUpLayer({ animate: true });
+      else SCENE.exitToOverview();
+      AudioFX.tap(420, 0.055, 'triangle', 0.032);
+      syncZoneNavLabels();
+    });
     on('btnToggleBadges', 'click', () => {
       badgesVisible = !badgesVisible;
       const b = document.getElementById('btnToggleBadges');
@@ -4910,6 +5110,7 @@
       if (e.key === 'q' || e.key === 'Q') qKeyDown = true;
       if (e.key === 'Escape') {
         if (stageExpanded) setStageExpanded(false);
+        else if (typeof SCENE.goUpLayer === 'function') { SCENE.goUpLayer({ animate: true }); syncZoneNavLabels(); }
         else if (SCENE.getActiveZone() !== 'overview') { SCENE.exitToOverview(); syncZoneNavLabels(); }
         closeEventModal();
       }
@@ -4960,6 +5161,11 @@
     },
     enterZone: (z) => { const ok = SCENE.enterZone(z); syncZoneNavLabels(); return ok; },
     exitZone: () => { SCENE.exitToOverview(); syncZoneNavLabels(); },
+    setLayer: (l, sub, opts) => { const ok = typeof SCENE.setLayer === 'function' ? SCENE.setLayer(l, sub, opts) : false; syncZoneNavLabels(); return ok; },
+    getLayerState: () => (typeof SCENE.getLayerState === 'function' ? SCENE.getLayerState() : null),
+    goUpLayer: (opts) => { const ok = typeof SCENE.goUpLayer === 'function' ? SCENE.goUpLayer(opts) : false; syncZoneNavLabels(); return ok; },
+    zoomBy: (d) => { const ok = typeof SCENE.zoomBy === 'function' ? SCENE.zoomBy(d) : false; syncZoneNavLabels(); return ok; },
+    resetCamera: (instant) => { const ok = typeof SCENE.resetCamera === 'function' ? SCENE.resetCamera(instant) : false; syncZoneNavLabels(); return ok; },
     isZoneUnlocked: (z) => DATA.isZoneUnlocked(z, state),
     doManualGather,
     researchTech,
@@ -5025,6 +5231,7 @@
     SCENE.init(canvas, {
       onEnterZone: () => { AudioFX.tap(540, 0.055, 'triangle', 0.032); syncZoneNavLabels(); },
       onExitOverview: () => { AudioFX.tap(420, 0.055, 'triangle', 0.032); syncZoneNavLabels(); },
+      onLayerChange: () => { syncZoneNavLabels(); },
       onLockedZoneClick: handleLockedZoneClick,
       onZoneAction: handleZoneAction,
       onHoverChange: (info, px, py) => { if (!hoveredKey) setHoverBox(info, px, py); }

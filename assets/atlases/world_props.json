@@ -1,0 +1,375 @@
+{
+  "sheet": "./assets/atlases/world_props.webp",
+  "width": 256,
+  "height": 256,
+  "frames": {
+    "tree_oak_1": {
+      "x": 76,
+      "y": 90,
+      "w": 36,
+      "h": 42,
+      "anchorX": 0.5,
+      "anchorY": 0.881
+    },
+    "tree_oak_2": {
+      "x": 200,
+      "y": 50,
+      "w": 40,
+      "h": 44,
+      "anchorX": 0.5,
+      "anchorY": 0.8864
+    },
+    "tree_oak_3": {
+      "x": 202,
+      "y": 96,
+      "w": 34,
+      "h": 38,
+      "anchorX": 0.5,
+      "anchorY": 0.8684
+    },
+    "tree_pine_1": {
+      "x": 2,
+      "y": 52,
+      "w": 26,
+      "h": 44,
+      "anchorX": 0.5,
+      "anchorY": 0.8864
+    },
+    "tree_pine_2": {
+      "x": 142,
+      "y": 42,
+      "w": 28,
+      "h": 46,
+      "anchorX": 0.5,
+      "anchorY": 0.8913
+    },
+    "tree_cypress_1": {
+      "x": 56,
+      "y": 52,
+      "w": 18,
+      "h": 44,
+      "anchorX": 0.5,
+      "anchorY": 0.8864
+    },
+    "tree_autumn_1": {
+      "x": 114,
+      "y": 124,
+      "w": 36,
+      "h": 40,
+      "anchorX": 0.5,
+      "anchorY": 0.875
+    },
+    "tree_stump_1": {
+      "x": 76,
+      "y": 76,
+      "w": 18,
+      "h": 12,
+      "anchorX": 0.5,
+      "anchorY": 0.75
+    },
+    "tree_stump_2": {
+      "x": 148,
+      "y": 190,
+      "w": 22,
+      "h": 14,
+      "anchorX": 0.5,
+      "anchorY": 0.7857
+    },
+    "bush_wild_1": {
+      "x": 116,
+      "y": 192,
+      "w": 18,
+      "h": 12,
+      "anchorX": 0.5,
+      "anchorY": 0.8333
+    },
+    "rock_boulder_1": {
+      "x": 232,
+      "y": 148,
+      "w": 22,
+      "h": 16,
+      "anchorX": 0.5,
+      "anchorY": 0.8125
+    },
+    "rock_boulder_2": {
+      "x": 74,
+      "y": 134,
+      "w": 28,
+      "h": 18,
+      "anchorX": 0.5,
+      "anchorY": 0.8333
+    },
+    "kelp_tall_1": {
+      "x": 30,
+      "y": 52,
+      "w": 24,
+      "h": 44,
+      "anchorX": 0.5,
+      "anchorY": 0.8864
+    },
+    "kelp_tall_2": {
+      "x": 172,
+      "y": 42,
+      "w": 26,
+      "h": 46,
+      "anchorX": 0.5,
+      "anchorY": 0.8913
+    },
+    "coral_fan_1": {
+      "x": 228,
+      "y": 168,
+      "w": 26,
+      "h": 26,
+      "anchorX": 0.5,
+      "anchorY": 0.8462
+    },
+    "coral_spire_1": {
+      "x": 46,
+      "y": 134,
+      "w": 24,
+      "h": 30,
+      "anchorX": 0.5,
+      "anchorY": 0.8667
+    },
+    "coral_brain_1": {
+      "x": 104,
+      "y": 166,
+      "w": 24,
+      "h": 20,
+      "anchorX": 0.5,
+      "anchorY": 0.85
+    },
+    "kelp_cleared_1": {
+      "x": 74,
+      "y": 206,
+      "w": 18,
+      "h": 12,
+      "anchorX": 0.5,
+      "anchorY": 0.75
+    },
+    "ocean_basalt_1": {
+      "x": 92,
+      "y": 188,
+      "w": 22,
+      "h": 16,
+      "anchorX": 0.5,
+      "anchorY": 0.8125
+    },
+    "ocean_basalt_2": {
+      "x": 74,
+      "y": 154,
+      "w": 28,
+      "h": 18,
+      "anchorX": 0.5,
+      "anchorY": 0.8333
+    },
+    "wall_stone_h": {
+      "x": 152,
+      "y": 162,
+      "w": 36,
+      "h": 26,
+      "anchorX": 0.5,
+      "anchorY": 0.8462
+    },
+    "wall_stone_d1": {
+      "x": 2,
+      "y": 196,
+      "w": 34,
+      "h": 28,
+      "anchorX": 0.5,
+      "anchorY": 0.78
+    },
+    "wall_stone_d2": {
+      "x": 2,
+      "y": 166,
+      "w": 34,
+      "h": 28,
+      "anchorX": 0.5,
+      "anchorY": 0.78
+    },
+    "wall_tower_land": {
+      "x": 214,
+      "y": 2,
+      "w": 30,
+      "h": 46,
+      "anchorX": 0.5,
+      "anchorY": 0.8913
+    },
+    "wall_gate_land": {
+      "x": 2,
+      "y": 2,
+      "w": 52,
+      "h": 48,
+      "anchorX": 0.5,
+      "anchorY": 0.8958
+    },
+    "aqueduct_seg_land": {
+      "x": 2,
+      "y": 98,
+      "w": 42,
+      "h": 32,
+      "anchorX": 0.5,
+      "anchorY": 0.875
+    },
+    "wall_ocean_h": {
+      "x": 190,
+      "y": 168,
+      "w": 36,
+      "h": 26,
+      "anchorX": 0.5,
+      "anchorY": 0.8462
+    },
+    "wall_ocean_d1": {
+      "x": 2,
+      "y": 226,
+      "w": 34,
+      "h": 28,
+      "anchorX": 0.5,
+      "anchorY": 0.78
+    },
+    "wall_ocean_d2": {
+      "x": 38,
+      "y": 196,
+      "w": 34,
+      "h": 28,
+      "anchorX": 0.5,
+      "anchorY": 0.78
+    },
+    "wall_tower_ocean": {
+      "x": 110,
+      "y": 42,
+      "w": 30,
+      "h": 46,
+      "anchorX": 0.5,
+      "anchorY": 0.8913
+    },
+    "wall_gate_ocean": {
+      "x": 56,
+      "y": 2,
+      "w": 52,
+      "h": 48,
+      "anchorX": 0.5,
+      "anchorY": 0.8958
+    },
+    "aqueduct_seg_ocean": {
+      "x": 2,
+      "y": 132,
+      "w": 42,
+      "h": 32,
+      "anchorX": 0.5,
+      "anchorY": 0.875
+    },
+    "map_city_stone": {
+      "x": 38,
+      "y": 166,
+      "w": 34,
+      "h": 26,
+      "anchorX": 0.5,
+      "anchorY": 0.8462
+    },
+    "map_city_bronze": {
+      "x": 114,
+      "y": 90,
+      "w": 42,
+      "h": 32,
+      "anchorX": 0.5,
+      "anchorY": 0.875
+    },
+    "map_city_iron": {
+      "x": 110,
+      "y": 2,
+      "w": 50,
+      "h": 38,
+      "anchorX": 0.5,
+      "anchorY": 0.8684
+    },
+    "map_port_land": {
+      "x": 46,
+      "y": 98,
+      "w": 28,
+      "h": 22,
+      "anchorX": 0.5,
+      "anchorY": 0.8182
+    },
+    "map_banner_player": {
+      "x": 238,
+      "y": 96,
+      "w": 16,
+      "h": 24,
+      "anchorX": 0.5,
+      "anchorY": 0.875
+    },
+    "map_banner_n0": {
+      "x": 238,
+      "y": 122,
+      "w": 16,
+      "h": 24,
+      "anchorX": 0.5,
+      "anchorY": 0.875
+    },
+    "map_banner_n1": {
+      "x": 130,
+      "y": 166,
+      "w": 16,
+      "h": 24,
+      "anchorX": 0.5,
+      "anchorY": 0.875
+    },
+    "map_banner_n2": {
+      "x": 74,
+      "y": 174,
+      "w": 16,
+      "h": 24,
+      "anchorX": 0.5,
+      "anchorY": 0.875
+    },
+    "camp_hearth_land": {
+      "x": 152,
+      "y": 130,
+      "w": 38,
+      "h": 30,
+      "anchorX": 0.5,
+      "anchorY": 0.8333
+    },
+    "map_city_ocean_1": {
+      "x": 38,
+      "y": 226,
+      "w": 34,
+      "h": 26,
+      "anchorX": 0.5,
+      "anchorY": 0.8462
+    },
+    "map_city_ocean_2": {
+      "x": 158,
+      "y": 96,
+      "w": 42,
+      "h": 32,
+      "anchorX": 0.5,
+      "anchorY": 0.875
+    },
+    "map_city_ocean_3": {
+      "x": 162,
+      "y": 2,
+      "w": 50,
+      "h": 38,
+      "anchorX": 0.5,
+      "anchorY": 0.8684
+    },
+    "map_port_ocean": {
+      "x": 76,
+      "y": 52,
+      "w": 28,
+      "h": 22,
+      "anchorX": 0.5,
+      "anchorY": 0.8182
+    },
+    "camp_hearth_ocean": {
+      "x": 192,
+      "y": 136,
+      "w": 38,
+      "h": 30,
+      "anchorX": 0.5,
+      "anchorY": 0.8333
+    }
+  }
+}
