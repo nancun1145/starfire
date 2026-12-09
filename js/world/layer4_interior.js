@@ -110,9 +110,29 @@
     };
   }
 
+  function getWonderUnlockFlags(state) {
+    const w = getWonders(state);
+    const techs = (state && state.techs) || {};
+    return {
+      stone: w.stone > 0 || !!techs.megalith_plan,
+      bronze: w.bronze > 0 || !!techs.ziggurat_blueprint,
+      iron: w.iron > 0 || !!techs.iron_wonder_blueprint
+    };
+  }
+
+  function formatWonderSummary(state) {
+    const w = getWonders(state);
+    const u = getWonderUnlockFlags(state);
+    const parts = [];
+    if (u.stone) parts.push('石 ' + w.stone + '/4');
+    if (u.bronze) parts.push('青 ' + w.bronze + '/4');
+    if (u.iron) parts.push('铁 ' + w.iron + '/4');
+    return parts.length > 0 ? ('奇观进度 · ' + parts.join(' · ')) : '';
+  }
+
   function isRoomBuilt(roomId, state) {
     if (roomId === 'hall') return true;
-    if (!state || !state.buildings || typeof state.buildings !== 'object') return true;
+    if (!state || !state.buildings || typeof state.buildings !== 'object') return false;
     const b = state.buildings;
     if (roomId === 'forge') {
       return (b.smelter || 0) > 0 || (b.workshop || 0) > 0 || (b.glass_foundry || 0) > 0 || (b.steam_boiler || 0) > 0;
@@ -123,7 +143,7 @@
     if (roomId === 'harbor') {
       return (b.harbor_wharf || 0) > 0 || (b.market || 0) > 0 || (b.treasury_bank || 0) > 0;
     }
-    return true;
+    return false;
   }
 
   // =========================================================================
@@ -139,7 +159,6 @@
           title: '深海热液熔铸室',
           shortLabel: '热液熔铸',
           tierLabel: tiers[clamp(era - 1, 0, 2)],
-          lockedHint: '尚未建造热泉工坊或热液熔铸室',
           warmBoost: 0.68,
           zoneId: 'industry',
           workerScale: 0.62,
@@ -192,7 +211,6 @@
         title: '冶炼高炉车间',
         shortLabel: '冶炼车间',
         tierLabel: tiers[clamp(era - 1, 0, 2)],
-        lockedHint: '尚未建造工坊或冶炼炉',
         warmBoost: 0.56,
         zoneId: 'industry',
         workerScale: 0.62,
@@ -248,7 +266,6 @@
           title: '深海博物院与星声厅',
           shortLabel: '星声博物',
           tierLabel: tiers[clamp(era - 1, 0, 2)],
-          lockedHint: '尚未建造书库、星声典藏馆或博物院',
           warmBoost: 0.54,
           zoneId: 'academy',
           workerScale: 0.60,
@@ -304,7 +321,6 @@
         title: '书库与帝国学院大厅',
         shortLabel: '学院大厅',
         tierLabel: tiers[clamp(era - 1, 0, 2)],
-        lockedHint: '尚未建造书库、观星台或印刷院',
         warmBoost: 0.24,
         zoneId: 'academy',
         workerScale: 0.60,
@@ -363,7 +379,6 @@
           title: '洋流贸易总署',
           shortLabel: '洋流总署',
           tierLabel: tiers[clamp(era - 1, 0, 2)],
-          lockedHint: '尚未建造商栈或深海泊坞',
           warmBoost: 0.58,
           zoneId: 'river',
           workerScale: 0.60,
@@ -419,7 +434,6 @@
         title: '商栈港务大厅',
         shortLabel: '港务大厅',
         tierLabel: tiers[clamp(era - 1, 0, 2)],
-        lockedHint: '尚未建造商栈、集市或港务码头',
         warmBoost: 0.30,
         zoneId: 'river',
         workerScale: 0.62,
@@ -472,54 +486,57 @@
     }
 
     // Default: 'hall'
-    const w = getWonders(state);
-    const wSummary = '奇观进度 · 石 ' + w.stone + '/4 · 青 ' + w.bronze + '/4 · 铁 ' + w.iron + '/4';
+    const wUnlock = getWonderUnlockFlags(state);
+    const hasWonderUnlocked = wUnlock.stone || wUnlock.bronze || wUnlock.iron;
+    const wSummary = formatWonderSummary(state);
     if (isOcean) {
       const tiers = ['浅礁潮汐议环', '珊瑚圣殿议厅', '潮汐奇观圣殿'];
+      const oceanHallHotspots = [
+        {
+          id: 'hall_hearth',
+          actionId: 'interior_hall_council',
+          sub: 'council',
+          zoneId: 'center',
+          label: '潮汐共鸣议事',
+          title: '中央潮汐共鸣池 · 潮汐共鸣议事',
+          tag: unified ? '大一统议厅' : '圣殿议事',
+          desc: '召集深海各族长老围绕热液共鸣池共议政务，鼓舞全邦士气。',
+          extra: '点击共鸣 · 提升士气并鼓舞建造效率',
+          areas: [{ cx: 320, cy: 224, rx: 76, ry: 42 }],
+          anchorX: 320,
+          anchorY: 186,
+          beaconX: 320,
+          beaconY: 224,
+          burstColor: 0x67e8f9
+        }
+      ];
+      if (hasWonderUnlocked) {
+        oceanHallHotspots.push({
+          id: 'hall_wonder',
+          actionId: 'inspect_wonder',
+          sub: 'wonder',
+          zoneId: 'center',
+          label: '审阅深海奇观模型',
+          title: '深海奇观沙盘 · 审阅深海奇观模型',
+          tag: '奇观蓝图',
+          desc: '检视北台上的深海奇观全息模型与营建阶数。',
+          extra: wSummary,
+          areas: [{ cx: 320, cy: 128, rx: 64, ry: 40 }],
+          anchorX: 320,
+          anchorY: 94,
+          beaconX: 320,
+          beaconY: 120,
+          burstColor: 0x38bdf8
+        });
+      }
       return {
-        title: '潮汐圣殿议厅',
+        title: hasWonderUnlocked ? '潮汐圣殿议厅' : '浅礁潮汐议厅',
         shortLabel: '潮汐议厅',
         tierLabel: tiers[clamp(era - 1, 0, 2)],
-        lockedHint: '',
         warmBoost: unified ? 0.72 : 0.58,
         zoneId: 'center',
         workerScale: 0.56,
-        hotspots: [
-          {
-            id: 'hall_hearth',
-            actionId: 'interior_hall_council',
-            sub: 'council',
-            zoneId: 'center',
-            label: '潮汐共鸣议事',
-            title: '中央潮汐共鸣池 · 潮汐共鸣议事',
-            tag: unified ? '大一统议厅' : '圣殿议事',
-            desc: '召集深海各族长老围绕热液共鸣池共议政务，鼓舞全邦士气。',
-            extra: '点击共鸣 · 提升士气并鼓舞建造效率',
-            areas: [{ cx: 320, cy: 224, rx: 76, ry: 42 }],
-            anchorX: 320,
-            anchorY: 186,
-            beaconX: 320,
-            beaconY: 224,
-            burstColor: 0x67e8f9
-          },
-          {
-            id: 'hall_wonder',
-            actionId: 'inspect_wonder',
-            sub: 'wonder',
-            zoneId: 'center',
-            label: '审阅深海奇观模型',
-            title: '深海奇观沙盘 · 审阅深海奇观模型',
-            tag: '奇观蓝图',
-            desc: '检视北台上的深海奇观全息模型与各时代营建阶数。',
-            extra: wSummary,
-            areas: [{ cx: 320, cy: 128, rx: 64, ry: 40 }],
-            anchorX: 320,
-            anchorY: 94,
-            beaconX: 320,
-            beaconY: 120,
-            burstColor: 0x38bdf8
-          }
-        ],
+        hotspots: oceanHallHotspots,
         workers: [
           { role: 'arch_w', x0: 250, y0: 174, x1: 270, y1: 180, speed: 0.24, faceWork: 1, phase: 0.2 },
           { role: 'arch_e', x0: 390, y0: 174, x1: 370, y1: 180, speed: 0.24, faceWork: -1, phase: 1.5 },
@@ -530,50 +547,52 @@
       };
     }
     const tiers = ['部落议事火塘', '城邦议政大殿', '帝国奇观议殿'];
+    const landHallHotspots = [
+      {
+        id: 'hall_hearth',
+        actionId: 'interior_hall_council',
+        sub: 'council',
+        zoneId: 'center',
+        label: '召开议事 · 鼓舞士气',
+        title: '中央议事火塘 · 召开议事与鼓舞士气',
+        tag: unified ? '大一统圣殿' : '大殿议事',
+        desc: '在圆厅中央火塘旁召开议事大会，凝聚民心与营造士气。',
+        extra: '点击议事 · 鼓舞全城士气与建造效率',
+        areas: [{ cx: 320, cy: 218, rx: 58, ry: 34 }],
+        anchorX: 320,
+        anchorY: 184,
+        beaconX: 320,
+        beaconY: 210,
+        burstColor: unified ? 0xfef08a : 0xfb923c
+      }
+    ];
+    if (hasWonderUnlocked) {
+      landHallHotspots.push({
+        id: 'hall_wonder',
+        actionId: 'inspect_wonder',
+        sub: 'wonder',
+        zoneId: 'center',
+        label: '审阅奇观营造蓝图',
+        title: '北台奇观沙盘 · 审阅奇观营造蓝图',
+        tag: '奇观营造',
+        desc: '审阅陈列于北侧木案上的奇观缩尺模型与营建阶数。',
+        extra: wSummary,
+        areas: [{ cx: 320, cy: 128, rx: 64, ry: 40 }],
+        anchorX: 320,
+        anchorY: 94,
+        beaconX: 320,
+        beaconY: 120,
+        burstColor: 0xfde047
+      });
+    }
     return {
-      title: '议事火塘与奇观施工大殿',
+      title: hasWonderUnlocked ? '议事火塘与奇观施工大殿' : '议事火塘大殿',
       shortLabel: '议事大殿',
       tierLabel: tiers[clamp(era - 1, 0, 2)],
-      lockedHint: '',
       warmBoost: unified ? 0.58 : 0.48,
       zoneId: 'center',
       workerScale: 0.56,
-      hotspots: [
-        {
-          id: 'hall_hearth',
-          actionId: 'interior_hall_council',
-          sub: 'council',
-          zoneId: 'center',
-          label: '召开议事 · 鼓舞士气',
-          title: '中央议事火塘 · 召开议事与鼓舞士气',
-          tag: unified ? '大一统圣殿' : '大殿议事',
-          desc: '在圆厅中央青铜火塘旁召开议事大会，凝聚民心与营造士气。',
-          extra: '点击议事 · 鼓舞全城士气与建造效率',
-          areas: [{ cx: 320, cy: 218, rx: 58, ry: 34 }],
-          anchorX: 320,
-          anchorY: 184,
-          beaconX: 320,
-          beaconY: 210,
-          burstColor: unified ? 0xfef08a : 0xfb923c
-        },
-        {
-          id: 'hall_wonder',
-          actionId: 'inspect_wonder',
-          sub: 'wonder',
-          zoneId: 'center',
-          label: '审阅奇观营造蓝图',
-          title: '北台奇观沙盘 · 审阅奇观营造蓝图',
-          tag: '奇观营造',
-          desc: '审阅陈列于北侧木案上的石/青铜/铁器三时代奇观缩尺模型。',
-          extra: wSummary,
-          areas: [{ cx: 320, cy: 128, rx: 64, ry: 40 }],
-          anchorX: 320,
-          anchorY: 94,
-          beaconX: 320,
-          beaconY: 120,
-          burstColor: 0xfde047
-        }
-      ],
+      hotspots: landHallHotspots,
       workers: [
         { role: 'arch_w', x0: 248, y0: 174, x1: 266, y1: 182, speed: 0.24, faceWork: 1, phase: 0.2 },
         { role: 'arch_e', x0: 392, y0: 174, x1: 374, y1: 182, speed: 0.24, faceWork: -1, phase: 1.5 },
@@ -1552,49 +1571,54 @@
       gFront.endFill();
     }
 
-    // 2. North Wonder Architectural Relief Table (320, 128) — synced live to state.wonders!
+    // 2. North Wonder Architectural Relief Table (320, 128) — only show unlocked or started wonders!
+    const wUnlock = getWonderUnlockFlags(state);
+    const hasAnyWonderVisible = wUnlock.stone || wUnlock.bronze || wUnlock.iron;
     const totalStages = wonders.stone + wonders.bronze + wonders.iron;
-    const models = [
-      { key: 'stone', x: 286, y: 124, stage: wonders.stone },
-      { key: 'bronze', x: 320, y: 114, stage: wonders.bronze },
-      { key: 'iron', x: 352, y: 118, stage: wonders.iron }
-    ];
+    if (hasAnyWonderVisible) {
+      const models = [
+        { key: 'stone', x: 286, y: 124, stage: wonders.stone, visible: wUnlock.stone },
+        { key: 'bronze', x: 320, y: 114, stage: wonders.bronze, visible: wUnlock.bronze },
+        { key: 'iron', x: 352, y: 118, stage: wonders.iron, visible: wUnlock.iron }
+      ];
 
-    // Golden/amber halo shimmer around miniature 3D Wonder relief models
-    const haloPulse = 0.08 + 0.05 * Math.sin(t * 2.8) + (totalStages > 0 ? 0.04 : 0) + boost * 0.10;
-    gBack.beginFill(0xfde047, haloPulse);
-    gBack.drawEllipse(320, 122, 52, 22);
-    gBack.endFill();
+      // Golden/amber halo shimmer around miniature 3D Wonder relief models
+      const haloPulse = 0.08 + 0.05 * Math.sin(t * 2.8) + (totalStages > 0 ? 0.04 : 0) + boost * 0.10;
+      gBack.beginFill(0xfde047, haloPulse);
+      gBack.drawEllipse(320, 122, 52, 22);
+      gBack.endFill();
 
-    // Per-Wonder shimmer & live 4-pip golden progress bar cleanly positioned along table apron (y=141)
-    for (let i = 0; i < models.length; i++) {
-      const md = models[i];
-      if (md.stage > 0) {
-        const mp = 0.45 + 0.55 * Math.sin(t * 3.2 + i * 1.4);
-        gFront.beginFill(0xfef08a, 0.08 + (md.stage / 4) * 0.10 * mp);
-        gFront.drawCircle(md.x, md.y, 11 + md.stage * 1.2);
+      // Per-Wonder shimmer & live 4-pip golden progress bar cleanly positioned along table apron (y=141)
+      for (let i = 0; i < models.length; i++) {
+        const md = models[i];
+        if (!md.visible) continue;
+        if (md.stage > 0) {
+          const mp = 0.45 + 0.55 * Math.sin(t * 3.2 + i * 1.4);
+          gFront.beginFill(0xfef08a, 0.08 + (md.stage / 4) * 0.10 * mp);
+          gFront.drawCircle(md.x, md.y, 11 + md.stage * 1.2);
+          gFront.endFill();
+          // Completed Wonder (4/4) gets a regal golden glint star at summit
+          if (md.stage >= 4) {
+            gFront.beginFill(0xfffbeb, 0.65 + 0.35 * mp);
+            gFront.drawRect(md.x - 4, md.y - 16, 9, 1);
+            gFront.drawRect(md.x, md.y - 20, 1, 9);
+            gFront.endFill();
+          }
+        }
+
+        // 4 crisp architectural stage pips right on the wooden table front apron under each Wonder model
+        const barX = md.x - 10;
+        const barY = 141;
+        gFront.beginFill(0x1c1208, 0.82);
+        gFront.drawRoundedRect(barX - 2, barY - 2, 23, 7, 2);
         gFront.endFill();
-        // Completed Wonder (4/4) gets a regal golden glint star at summit
-        if (md.stage >= 4) {
-          gFront.beginFill(0xfffbeb, 0.65 + 0.35 * mp);
-          gFront.drawRect(md.x - 4, md.y - 16, 9, 1);
-          gFront.drawRect(md.x, md.y - 20, 1, 9);
+        for (let s = 0; s < 4; s++) {
+          const lit = s < md.stage;
+          const px = barX + s * 5;
+          gFront.beginFill(lit ? 0xfde047 : 0x57422d, lit ? 0.98 : 0.75);
+          gFront.drawRect(px, barY, 3, 3);
           gFront.endFill();
         }
-      }
-
-      // 4 crisp architectural stage pips right on the wooden table front apron under each Wonder model
-      const barX = md.x - 10;
-      const barY = 141;
-      gFront.beginFill(0x1c1208, 0.82);
-      gFront.drawRoundedRect(barX - 2, barY - 2, 23, 7, 2);
-      gFront.endFill();
-      for (let s = 0; s < 4; s++) {
-        const lit = s < md.stage;
-        const px = barX + s * 5;
-        gFront.beginFill(lit ? 0xfde047 : 0x57422d, lit ? 0.98 : 0.75);
-        gFront.drawRect(px, barY, 3, 3);
-        gFront.endFill();
       }
     }
 
@@ -1659,52 +1683,57 @@
     }
     gFront.lineStyle(0);
 
-    // 2. North Seabed Wonder Architectural Relief Model (320, 128) — holographic blueprint beams + live stage pips
-    const models = [
-      { key: 'stone', x: 286, y: 124, stage: wonders.stone },
-      { key: 'bronze', x: 320, y: 114, stage: wonders.bronze },
-      { key: 'iron', x: 352, y: 118, stage: wonders.iron }
-    ];
+    // 2. North Seabed Wonder Architectural Relief Model (320, 128) — only show unlocked or started wonders!
+    const wUnlock = getWonderUnlockFlags(state);
+    const hasAnyWonderVisible = wUnlock.stone || wUnlock.bronze || wUnlock.iron;
+    if (hasAnyWonderVisible) {
+      const models = [
+        { key: 'stone', x: 286, y: 124, stage: wonders.stone, visible: wUnlock.stone },
+        { key: 'bronze', x: 320, y: 114, stage: wonders.bronze, visible: wUnlock.bronze },
+        { key: 'iron', x: 352, y: 118, stage: wonders.iron, visible: wUnlock.iron }
+      ];
 
-    // Shimmering holographic blueprint beam canopy over table
-    const holoA = 0.10 + 0.05 * Math.sin(t * 3.1) + boost * 0.12;
-    gFront.beginFill(0x22d3ee, holoA);
-    gFront.drawPolygon([268, 142, 278, 88, 362, 88, 372, 142]);
-    gFront.endFill();
-    // Horizontal holographic scan sweep rising across Wonder reliefs
-    const scanY = Math.round(lerp(140, 94, (t * 0.42) % 1.0));
-    gFront.lineStyle(1.2, 0xa5f3fc, 0.58);
-    gFront.moveTo(274, scanY);
-    gFront.lineTo(366, scanY);
-    gFront.lineStyle(0);
+      // Shimmering holographic blueprint beam canopy over table
+      const holoA = 0.10 + 0.05 * Math.sin(t * 3.1) + boost * 0.12;
+      gFront.beginFill(0x22d3ee, holoA);
+      gFront.drawPolygon([268, 142, 278, 88, 362, 88, 372, 142]);
+      gFront.endFill();
+      // Horizontal holographic scan sweep rising across Wonder reliefs
+      const scanY = Math.round(lerp(140, 94, (t * 0.42) % 1.0));
+      gFront.lineStyle(1.2, 0xa5f3fc, 0.58);
+      gFront.moveTo(274, scanY);
+      gFront.lineTo(366, scanY);
+      gFront.lineStyle(0);
 
-    for (let i = 0; i < models.length; i++) {
-      const md = models[i];
-      if (md.stage > 0) {
-        const mp = 0.45 + 0.55 * Math.sin(t * 3.0 + i * 1.4);
-        gFront.beginFill(0x67e8f9, 0.14 + (md.stage / 4) * 0.18 * mp);
-        gFront.drawCircle(md.x, md.y, 12 + md.stage * 1.4);
+      for (let i = 0; i < models.length; i++) {
+        const md = models[i];
+        if (!md.visible) continue;
+        if (md.stage > 0) {
+          const mp = 0.45 + 0.55 * Math.sin(t * 3.0 + i * 1.4);
+          gFront.beginFill(0x67e8f9, 0.14 + (md.stage / 4) * 0.18 * mp);
+          gFront.drawCircle(md.x, md.y, 12 + md.stage * 1.4);
+          gFront.endFill();
+          if (md.stage >= 4) {
+            gFront.beginFill(0xffffff, 0.70 + 0.30 * mp);
+            gFront.drawRect(md.x - 4, md.y - 16, 9, 1);
+            gFront.drawRect(md.x, md.y - 20, 1, 9);
+            gFront.endFill();
+          }
+        }
+
+        // 4 crisp cyan holographic stage pips along the Wonder pedestal apron (y=141)
+        const barX = md.x - 10;
+        const barY = 141;
+        gFront.beginFill(0x041421, 0.84);
+        gFront.drawRoundedRect(barX - 2, barY - 2, 23, 7, 2);
         gFront.endFill();
-        if (md.stage >= 4) {
-          gFront.beginFill(0xffffff, 0.70 + 0.30 * mp);
-          gFront.drawRect(md.x - 4, md.y - 16, 9, 1);
-          gFront.drawRect(md.x, md.y - 20, 1, 9);
+        for (let s = 0; s < 4; s++) {
+          const lit = s < md.stage;
+          const pipX = barX + s * 5;
+          gFront.beginFill(lit ? 0x67e8f9 : 0x164e63, lit ? 0.98 : 0.72);
+          gFront.drawRect(pipX, barY, 3, 3);
           gFront.endFill();
         }
-      }
-
-      // 4 crisp cyan holographic stage pips along the Wonder pedestal apron (y=141)
-      const barX = md.x - 10;
-      const barY = 141;
-      gFront.beginFill(0x041421, 0.84);
-      gFront.drawRoundedRect(barX - 2, barY - 2, 23, 7, 2);
-      gFront.endFill();
-      for (let s = 0; s < 4; s++) {
-        const lit = s < md.stage;
-        const pipX = barX + s * 5;
-        gFront.beginFill(lit ? 0x67e8f9 : 0x164e63, lit ? 0.98 : 0.72);
-        gFront.drawRect(pipX, barY, 3, 3);
-        gFront.endFill();
       }
     }
 
@@ -1791,6 +1820,9 @@
     m.workers = [];
 
     const specs = m.meta.workers || [];
+    const popCap = (m.lastState && typeof m.lastState.pop === 'number')
+      ? Math.max(1, Math.floor(m.lastState.pop))
+      : specs.length;
     const texKey = resolveWorkerTextureKey(core, m.speciesKey, m.isOcean);
     m.workerSpriteKey = texKey;
     const spTex = core.assets.getTexture(texKey);
@@ -1803,7 +1835,7 @@
     }
     const initScale = texReady ? computeWorkerScale(core, texKey, spTex, m.meta.workerScale) : m.meta.workerScale;
 
-    for (let i = 0; i < specs.length; i++) {
+    for (let i = 0; i < specs.length && m.workers.length < popCap; i++) {
       const sp = specs[i];
       if (sp.minEra && m.era < sp.minEra) continue;
 
@@ -2000,22 +2032,11 @@
   }
 
   function handleRoomSwitch(m, core, pill, state, profile, burstX) {
-    if (!m || !core || !pill) return false;
+    if (!m || !core || !pill || !pill.built) return false;
     const cx = typeof burstX === 'number'
       ? burstX
       : (pill.rect ? (pill.rect.x + pill.rect.w * 0.5) : VIEW_W * 0.5);
     const cy = pill.rect ? (pill.rect.y + 10) : (VIEW_H - 20);
-
-    if (!pill.built) {
-      core.spawnFloatingHint(
-        pill.lockedHint || '尚未建造对应建筑',
-        cx,
-        cy - 18,
-        m.isOcean ? '#67e8f9' : '#fde68a',
-        false
-      );
-      return { handled: true, action: 'room_locked', room: pill.roomId };
-    }
 
     if (pill.roomId !== m.roomId) {
       core.spawnClickBurst(
@@ -2081,7 +2102,7 @@
               label: '← 走出室内',
               tag: '层间导航',
               desc: m.isOcean ? '离开当前深海建筑舱室，返回对应海区近景。' : '走出当前建筑室内，返回对应功能城区近景。',
-              extra: '也可通过顶部面包屑跳转任意层级'
+              extra: '也可通过顶部层级栏随时切换视角'
             });
           } else {
             core.onHoverChange(null);
@@ -2090,68 +2111,61 @@
       }
     });
 
-    // 3. Bottom-center 4 crisp HiDPI Room-Switcher pills (adaptive viewport spacing so pills never overlap)
-    const stageW = (core && core.view && typeof core.view.getBoundingClientRect === 'function')
-      ? (core.view.getBoundingClientRect().width || 860)
-      : 860;
-    const spacingV = clamp((92 / Math.max(360, stageW)) * VIEW_W, 54, 92);
-    const count = m.roomPills.length;
-    const groupCenterX = Math.max(120 + spacingV * ((count - 1) * 0.5), 344);
+    // 3. Bottom-center HiDPI Room-Switcher pills (STRICTLY ONLY built rooms; hidden when <= 1 room built!)
+    const builtPills = (m.roomPills || []).filter(function (r) { return !!r.built; });
+    if (builtPills.length > 1) {
+      const stageW = (core && core.view && typeof core.view.getBoundingClientRect === 'function')
+        ? (core.view.getBoundingClientRect().width || 860)
+        : 860;
+      const spacingV = clamp((92 / Math.max(360, stageW)) * VIEW_W, 54, 92);
+      const count = builtPills.length;
+      const groupCenterX = Math.max(120 + spacingV * ((count - 1) * 0.5), 344);
 
-    for (let i = 0; i < count; i++) {
-      const r = m.roomPills[i];
-      const rx = Math.round(groupCenterX + (i - (count - 1) * 0.5) * spacingV);
-      items.push({
-        id: 'int_room_' + r.roomId,
-        text: r.shortLabel,
-        badge: r.built ? '' : '🔒',
-        badgeTone: 'slate',
-        x: rx,
-        y: 348,
-        space: 'screen',
-        align: 'bottom-center',
-        clampEdge: false,
-        variant: 'room',
-        isOcean: isOcean,
-        active: r.roomId === m.roomId,
-        hovered: m.hoveredPillId === r.roomId,
-        dimmed: !r.built,
-        clickable: true,
-        title: r.built ? r.title : (r.lockedHint || ''),
-        onClick: function () {
-          handleRoomSwitch(m, core, r, m.lastState, m.lastProfile, rx);
-        },
-        onHover: function (h) {
-          if (!mounted || mounted !== m) return;
-          if (h) {
-            m.hoveredPillId = r.roomId;
-            if (core && typeof core.onHoverChange === 'function') {
-              if (!r.built) {
-                core.onHoverChange({
-                  id: 'room_pill_' + r.roomId,
-                  title: r.title + '（未建成）',
-                  tag: '尚未解锁',
-                  desc: r.lockedHint || '尚未建造对应核心建筑。',
-                  extra: '建造对应设施后即可进入参观与互动'
-                });
-              } else {
+      for (let i = 0; i < count; i++) {
+        const r = builtPills[i];
+        const rx = Math.round(groupCenterX + (i - (count - 1) * 0.5) * spacingV);
+        items.push({
+          id: 'int_room_' + r.roomId,
+          text: r.shortLabel,
+          badge: '',
+          badgeTone: 'slate',
+          x: rx,
+          y: 348,
+          space: 'screen',
+          align: 'bottom-center',
+          clampEdge: false,
+          variant: 'room',
+          isOcean: isOcean,
+          active: r.roomId === m.roomId,
+          hovered: m.hoveredPillId === r.roomId,
+          dimmed: false,
+          clickable: true,
+          title: r.title,
+          onClick: function () {
+            handleRoomSwitch(m, core, r, m.lastState, m.lastProfile, rx);
+          },
+          onHover: function (h) {
+            if (!mounted || mounted !== m) return;
+            if (h) {
+              m.hoveredPillId = r.roomId;
+              if (core && typeof core.onHoverChange === 'function') {
                 core.onHoverChange({
                   id: 'room_pill_' + r.roomId,
                   title: r.title,
                   tag: r.roomId === m.roomId ? '当前室内' : '快速切换',
                   desc: r.roomId === m.roomId ? '当前正在查看此室内工坊。' : ('点击直接切换查看「' + r.title + '」。'),
-                  extra: '支持在 4 座核心室内间无缝切换'
+                  extra: '点击切换查看其他已建室内'
                 });
               }
-            }
-          } else if (m.hoveredPillId === r.roomId) {
-            m.hoveredPillId = null;
-            if (core && typeof core.onHoverChange === 'function') {
-              core.onHoverChange(null);
+            } else if (m.hoveredPillId === r.roomId) {
+              m.hoveredPillId = null;
+              if (core && typeof core.onHoverChange === 'function') {
+                core.onHoverChange(null);
+              }
             }
           }
-        }
-      });
+        });
+      }
     }
 
     // 4. Floating crisp HiDPI tag above currently hovered interactive hotspot
@@ -2206,14 +2220,14 @@
       m.roomPills = [];
       for (let i = 0; i < ROOM_IDS.length; i++) {
         const rid = ROOM_IDS[i];
-        const rMeta = getRoomMeta(rid, isOcean, m.era, state);
         const built = isRoomBuilt(rid, state) || rid === m.roomId;
+        if (!built) continue;
+        const rMeta = getRoomMeta(rid, isOcean, m.era, state);
         m.roomPills.push({
           roomId: rid,
           title: rMeta.title,
           shortLabel: rMeta.shortLabel,
-          lockedHint: rMeta.lockedHint,
-          built: built,
+          built: true,
           rect: null,
           bg: null,
           txt: null
@@ -2289,35 +2303,37 @@
     m.uiContainer.addChild(exitText);
     m.exitPill = { rect: exitRect, bg: exitBg, text: exitText };
 
-    // 4. Bottom-center Room-Switcher Pills (4 rooms, legacy fallback)
+    // 4. Bottom-center Room-Switcher Pills (ONLY built rooms; hidden if <= 1 room built!)
+    const builtRoomIds = ROOM_IDS.filter(function (rid) {
+      return isRoomBuilt(rid, state) || rid === m.roomId;
+    });
     const pillSpecs = [];
     let totalW = 0;
     const gap = 5;
-    for (let i = 0; i < ROOM_IDS.length; i++) {
-      const rid = ROOM_IDS[i];
-      const rMeta = getRoomMeta(rid, isOcean, m.era, state);
-      const built = isRoomBuilt(rid, state) || rid === m.roomId;
-      const labelStr = built ? rMeta.shortLabel : (rMeta.shortLabel + ' ·');
-      const txt = new PIXI.Text(labelStr, {
-        fontFamily: fontFamily,
-        fontSize: 10,
-        fontWeight: rid === m.roomId ? '700' : '600',
-        fill: rid === m.roomId ? subFill : textFill
-      });
-      m.uiTexts.push(txt);
-      const pw = Math.ceil(txt.width) + 14;
-      pillSpecs.push({
-        roomId: rid,
-        title: rMeta.title,
-        shortLabel: rMeta.shortLabel,
-        lockedHint: rMeta.lockedHint,
-        built: built,
-        w: pw,
-        h: 20,
-        txt: txt,
-        bg: new PIXI.Graphics()
-      });
-      totalW += pw + (i > 0 ? gap : 0);
+    if (builtRoomIds.length > 1) {
+      for (let i = 0; i < builtRoomIds.length; i++) {
+        const rid = builtRoomIds[i];
+        const rMeta = getRoomMeta(rid, isOcean, m.era, state);
+        const txt = new PIXI.Text(rMeta.shortLabel, {
+          fontFamily: fontFamily,
+          fontSize: 10,
+          fontWeight: rid === m.roomId ? '700' : '600',
+          fill: rid === m.roomId ? subFill : textFill
+        });
+        m.uiTexts.push(txt);
+        const pw = Math.ceil(txt.width) + 14;
+        pillSpecs.push({
+          roomId: rid,
+          title: rMeta.title,
+          shortLabel: rMeta.shortLabel,
+          built: true,
+          w: pw,
+          h: 20,
+          txt: txt,
+          bg: new PIXI.Graphics()
+        });
+        totalW += pw + (i > 0 ? gap : 0);
+      }
     }
 
     const safeLeft = exitRect.x + exitRect.w + 14;
@@ -2328,15 +2344,14 @@
       const ps = pillSpecs[i];
       const rect = { x: curX, y: pillY, w: ps.w, h: ps.h };
       ps.txt.position.set(rect.x + 7, rect.y + 4);
-      ps.txt.alpha = ps.built ? 1.0 : 0.48;
+      ps.txt.alpha = 1.0;
       m.uiContainer.addChild(ps.bg);
       m.uiContainer.addChild(ps.txt);
       m.roomPills.push({
         roomId: ps.roomId,
         title: ps.title,
         shortLabel: ps.shortLabel,
-        lockedHint: ps.lockedHint,
-        built: ps.built,
+        built: true,
         rect: rect,
         bg: ps.bg,
         txt: ps.txt
@@ -2552,12 +2567,19 @@
   function buildBuildingSignature(state) {
     if (!state || !state.buildings) return 'all';
     const b = state.buildings;
+    const t = state.techs || {};
+    const w = getWonders(state);
+    const popCapped = Math.min(5, Math.max(1, Math.floor(state.pop || 1)));
     return [
       (b.smelter || 0) + (b.workshop || 0) + (b.glass_foundry || 0) + (b.steam_boiler || 0) > 0 ? 1 : 0,
       (b.library || 0) + (b.observatory || 0) + (b.printing_hall || 0) > 0 ? 1 : 0,
       (b.harbor_wharf || 0) + (b.market || 0) + (b.treasury_bank || 0) > 0 ? 1 : 0,
       (b.printing_hall || 0) > 0 ? 1 : 0,
-      state.unified ? 1 : 0
+      state.unified ? 1 : 0,
+      popCapped,
+      (w.stone > 0 || !!t.megalith_plan) ? 1 : 0,
+      (w.bronze > 0 || !!t.ziggurat_blueprint) ? 1 : 0,
+      (w.iron > 0 || !!t.iron_wonder_blueprint) ? 1 : 0
     ].join('|');
   }
 
@@ -2761,7 +2783,7 @@
 
       if (isOceanNow !== m.isOcean || eraNow !== m.era || spNow !== m.speciesKey || bSigNow !== m.buildingSig) {
         const biomeChanged = isOceanNow !== m.isOcean;
-        const workerChanged = biomeChanged || eraNow !== m.era || spNow !== m.speciesKey;
+        const workerChanged = biomeChanged || eraNow !== m.era || spNow !== m.speciesKey || bSigNow !== m.buildingSig;
         m.isOcean = isOceanNow;
         m.era = eraNow;
         m.speciesKey = spNow;
@@ -2780,10 +2802,9 @@
         rebuildUiLayout(m, core, st);
       } else if (m.roomId === 'hall') {
         // Keep Wonder tooltip summary fresh without rebuilding text meshes
-        const w = getWonders(st);
-        const hsWonder = m.meta.hotspots && m.meta.hotspots[1];
+        const hsWonder = m.meta.hotspots && m.meta.hotspots.find(function (h) { return h.id === 'hall_wonder'; });
         if (hsWonder) {
-          hsWonder.extra = '奇观进度 · 石 ' + w.stone + '/4 · 青 ' + w.bronze + '/4 · 铁 ' + w.iron + '/4';
+          hsWonder.extra = formatWonderSummary(st);
         }
       }
 
@@ -2852,27 +2873,14 @@
         };
       }
 
-      // 2. Check legacy canvas Room-Switcher Pills (only when DOM overlay is not active)
+      // 2. Check legacy canvas Room-Switcher Pills (only built rooms when DOM overlay is not active)
       for (let i = 0; i < m.roomPills.length; i++) {
         const pill = m.roomPills[i];
+        if (!pill.built) continue;
         if (pill.rect && hitTestRect(px, py, pill.rect)) {
           m.hoveredPillId = pill.roomId;
-          core.setCursor(pill.built ? 'pointer' : 'not-allowed');
+          core.setCursor('pointer');
           drawInteractiveUi(m, m.time);
-          if (!pill.built) {
-            return {
-              id: 'room_pill_' + pill.roomId,
-              title: pill.title + '（未建成）',
-              label: pill.shortLabel,
-              tag: '尚未解锁',
-              desc: pill.lockedHint || '尚未建造对应核心建筑。',
-              hint: pill.lockedHint || '需要先建造对应建筑',
-              extra: '建造对应设施后即可进入参观与互动',
-              cursor: 'not-allowed',
-              sx: px,
-              sy: py
-            };
-          }
           return {
             id: 'room_pill_' + pill.roomId,
             title: pill.title,
@@ -2880,7 +2888,7 @@
             tag: pill.roomId === m.roomId ? '当前室内' : '快速切换',
             desc: pill.roomId === m.roomId ? '当前正在查看此室内工坊。' : ('点击直接切换查看「' + pill.title + '」。'),
             hint: '点击切换室内房间',
-            extra: '支持在 4 座核心室内间无缝切换',
+            extra: '点击切换查看其他已建室内',
             cursor: 'pointer',
             sx: px,
             sy: py

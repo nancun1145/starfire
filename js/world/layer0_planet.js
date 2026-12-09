@@ -114,7 +114,7 @@
       const sy = ((i * 113 + 53) % viewH);
       if (Math.hypot(sx - cx, sy - cy) < starExclusion) continue;
       const twinkle = 0.65 + 0.35 * Math.sin(t * (1.4 + (i % 5) * 0.3) + i);
-      const col = i % 3 === 0 ? 0xfef3c7 : 0xbae6fd;
+      const col = i % 3 === 0 ? (isOcean ? 0xe0f2fe : 0xfef3c7) : 0xbae6fd;
       gfx.beginFill(col, twinkle * 0.78);
       gfx.drawRect(sx, sy, 1, 1);
       gfx.endFill();

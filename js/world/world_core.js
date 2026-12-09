@@ -907,7 +907,7 @@
       return count;
     }
 
-    const ASSET_VER = 'v=57';
+    const ASSET_VER = 'v=58';
     function withAssetVer(url) {
       if (!url || url.startsWith('data:')) return url;
       if (/[?&]v=/.test(url)) return url;
@@ -1181,11 +1181,11 @@
     const defaultAtlasUrls = Array.isArray(o.atlases)
       ? o.atlases
       : (o.autoLoadAtlases === false ? [] : [
-          './assets/atlases/atlas_manifest.json?v=57',
-          './assets/atlases/world_props.json?v=57',
-          './assets/atlases/aoe2_land_atlas.json?v=57',
-          './assets/atlases/aoe2_ocean_atlas.json?v=57',
-          './assets/atlases/hd_actors_atlas.json?v=57'
+          './assets/atlases/atlas_manifest.json?v=58',
+          './assets/atlases/world_props.json?v=58',
+          './assets/atlases/aoe2_land_atlas.json?v=58',
+          './assets/atlases/aoe2_ocean_atlas.json?v=58',
+          './assets/atlases/hd_actors_atlas.json?v=58'
         ]);
 
     const atlasBootPromise = Promise.all(defaultAtlasUrls.map(function (u) {

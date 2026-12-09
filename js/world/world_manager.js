@@ -45,6 +45,7 @@
   let lastRenderedEra = 0;
   let lastRenderedOrigin = '';
   let wasDoorwayHover = false;
+  let layerSwapToken = 0;
 
   // Radial Era Dissolve GPU feedback on active layer
   let eraDissolveFilter = null;
@@ -71,13 +72,50 @@
     return window.STARFIRE_CIV_DATA || null;
   }
 
+  function isOceanDistrictUnlocked(state) {
+    if (!state) return false;
+    if (state.unified === true) return true;
+    const era = typeof state.era === 'number' ? state.era : 1;
+    if (era >= 2) return true;
+    const techs = state.techs || {};
+    const buildings = state.buildings || {};
+    return !!(
+      techs.sailing || techs.navigation || techs.harbor ||
+      techs.river_wharf || techs.merchant_fleet || techs.grand_harbor_tech ||
+      techs.bronze_casting || techs.bronze_smelting || techs.dawn_of_bronze ||
+      (buildings.harbor_wharf || 0) > 0
+    );
+  }
+
   function isDistrictUnlocked(zid, state) {
-    if (zid === 'ocean') return true;
+    if (zid === 'ocean') return isOceanDistrictUnlocked(state);
     const DATA = getZoneDataApi();
     if (DATA && typeof DATA.isZoneUnlocked === 'function') {
       return DATA.isZoneUnlocked(zid, state);
     }
     return true;
+  }
+
+  function isInteriorBuilt(roomId, state) {
+    if (roomId === 'hall') return true;
+    if (!state || !state.buildings || typeof state.buildings !== 'object') return false;
+    const b = state.buildings;
+    if (roomId === 'forge') {
+      return (b.smelter || 0) > 0 || (b.workshop || 0) > 0 || (b.glass_foundry || 0) > 0 || (b.steam_boiler || 0) > 0;
+    }
+    if (roomId === 'academy') {
+      return (b.library || 0) > 0 || (b.observatory || 0) > 0 || (b.printing_hall || 0) > 0;
+    }
+    if (roomId === 'harbor') {
+      return (b.harbor_wharf || 0) > 0 || (b.market || 0) > 0 || (b.treasury_bank || 0) > 0;
+    }
+    return false;
+  }
+
+  function getBuiltInteriors(state) {
+    return ['hall', 'forge', 'academy', 'harbor'].filter(function (id) {
+      return isInteriorBuilt(id, state);
+    });
   }
 
   function getDistrictLabel(zid, state, profile) {
@@ -97,10 +135,10 @@
 
   function getParentDistrictForInterior(roomId, state) {
     if (lastDistrictBeforeInterior) {
-      if (roomId === 'harbor' && (lastDistrictBeforeInterior === 'ocean' || lastDistrictBeforeInterior === 'river')) {
+      if (roomId === 'harbor' && ((lastDistrictBeforeInterior === 'ocean' && isOceanDistrictUnlocked(state)) || (lastDistrictBeforeInterior === 'river' && isDistrictUnlocked('river', state)))) {
         return lastDistrictBeforeInterior;
       }
-      if (roomId === 'academy' && (lastDistrictBeforeInterior === 'academy' || lastDistrictBeforeInterior === 'center')) {
+      if (roomId === 'academy' && ((lastDistrictBeforeInterior === 'academy' && isDistrictUnlocked('academy', state)) || lastDistrictBeforeInterior === 'center')) {
         return lastDistrictBeforeInterior;
       }
     }
@@ -146,6 +184,9 @@
     const isOcean = detectIsOcean(lastState, lastProfile);
     const planetMod = getLayerModule('planet');
     const planetUnlocked = !!(planetMod && typeof planetMod.isUnlocked === 'function' && planetMod.isUnlocked(lastState));
+    const oceanUnlocked = isOceanDistrictUnlocked(lastState);
+    const builtInteriors = getBuiltInteriors(lastState);
+    const hasBuiltInterior = builtInteriors.length > 0;
     const pannable = !!(cam && cam.pannable);
     const zoom = cam ? cam.zoom : 1.0;
 
@@ -168,6 +209,9 @@
       canZoomOut: pannable && cam.targetZoom > cam.minZoom + 0.01,
       canGoUp: activeLayerId !== 'planet' && (activeLayerId !== 'continent' || planetUnlocked),
       planetUnlocked: planetUnlocked,
+      oceanUnlocked: oceanUnlocked,
+      hasBuiltInterior: hasBuiltInterior,
+      builtInteriors: builtInteriors,
       breadcrumb: buildBreadcrumb()
     };
   }
@@ -320,30 +364,33 @@
       const planetMod = getLayerModule('planet');
       const unlocked = !!(planetMod && typeof planetMod.isUnlocked === 'function' && planetMod.isUnlocked(lastState));
       if (!unlocked && !o.force) {
-        if (core) {
-          core.spawnFloatingHint(
-            '🔒 铁器时代后解锁天文全球视野（按住 Shift 点击可抢先预览）',
-            core.VIEW_W * 0.5,
-            core.VIEW_H * 0.28,
-            '#fde68a',
-            false
-          );
-        }
         return false;
       }
     }
 
     if (targetLayer === 'district') {
+      const explicitSub = subId !== undefined && subId !== null;
       targetSub = targetSub || lastDistrictSubId || 'center';
-      if (CORE_DISTRICTS.has(targetSub) && lastState && !isDistrictUnlocked(targetSub, lastState) && !o.force) {
-        if (typeof callbacks.onLockedZoneClick === 'function') {
-          callbacks.onLockedZoneClick(targetSub);
+      if ((CORE_DISTRICTS.has(targetSub) || targetSub === 'ocean') && lastState && !isDistrictUnlocked(targetSub, lastState) && !o.force) {
+        if (!explicitSub) {
+          targetSub = 'center';
+        } else {
+          return false;
         }
-        return false;
       }
     } else if (targetLayer === 'interior') {
+      const explicitSub = subId !== undefined && subId !== null;
       targetSub = targetSub || lastInteriorSubId || 'hall';
       if (!INTERIOR_LABELS[targetSub]) targetSub = 'hall';
+      if (lastState && !isInteriorBuilt(targetSub, lastState) && !o.force) {
+        if (!explicitSub) {
+          const built = getBuiltInteriors(lastState);
+          if (built.length === 0) return false;
+          targetSub = built[0];
+        } else {
+          return false;
+        }
+      }
     } else {
       targetSub = null;
     }
@@ -359,7 +406,9 @@
       return true;
     }
 
+    const myToken = ++layerSwapToken;
     const doSwap = function () {
+      if (myToken !== layerSwapToken) return;
       mountLayerNow(targetLayer, targetSub);
     };
 
@@ -394,9 +443,6 @@
       const planetMod = getLayerModule('planet');
       if (planetMod && typeof planetMod.isUnlocked === 'function' && planetMod.isUnlocked(lastState)) {
         return setLayer('planet', null, { animate: animate });
-      }
-      if (core) {
-        core.spawnFloatingHint('🔒 铁器时代后解锁天文全球视野', core.VIEW_W * 0.5, core.VIEW_H * 0.25, '#fde68a', false);
       }
       return false;
     }
@@ -567,9 +613,13 @@
     lastRenderedEra = curEra;
     lastRenderedOrigin = curOrigin;
 
-    // Guard if user reset to Stone Age while inside an unlocked-only district (e.g. academy)
-    if (activeLayerId === 'district' && activeSubId && CORE_DISTRICTS.has(activeSubId) && state && !isDistrictUnlocked(activeSubId, state)) {
+    // Guard if user reset to Stone Age while inside an unlocked-only district (e.g. academy, ocean) or unbuilt interior
+    if (activeLayerId === 'district' && activeSubId && (CORE_DISTRICTS.has(activeSubId) || activeSubId === 'ocean') && state && !isDistrictUnlocked(activeSubId, state)) {
       mountLayerNow('capital', null);
+    } else if (activeLayerId === 'interior' && activeSubId && state && !isInteriorBuilt(activeSubId, state)) {
+      const built = getBuiltInteriors(state);
+      if (built.length > 0) mountLayerNow('interior', built[0]);
+      else mountLayerNow('capital', null);
     }
 
     if (!activeLayerMod) {
@@ -716,7 +766,7 @@
     if (core && zoneId) {
       const isO = !!(lastProfile && lastProfile.isAquatic);
       const name = getDistrictLabel(zoneId, lastState, lastProfile);
-      core.spawnFloatingHint('✨ 新区域开辟：' + name, core.VIEW_W * 0.5, core.VIEW_H * 0.30, isO ? '#67e8f9' : '#fde047', false);
+      core.spawnFloatingHint((isO ? '✦ 新区域开辟：' : '✨ 新区域开辟：') + name, core.VIEW_W * 0.5, core.VIEW_H * 0.30, isO ? '#67e8f9' : '#fde047', false);
       core.spawnClickBurst(core.VIEW_W * 0.5, core.VIEW_H * 0.34, isO ? 0x38bdf8 : 0xfde047, 14, false);
     }
   }

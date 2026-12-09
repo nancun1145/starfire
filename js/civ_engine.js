@@ -2387,10 +2387,8 @@
   // =========================================================================
   // 10. 丰富场景热点互动桥（严格独立冷却 6–30s，严禁零原料白送成品！）
   // =========================================================================
-  function handleLockedZoneClick(zoneId) {
-    const uinfo = DATA.getZoneUnlockInfo(zoneId, getProfile());
-    const zName = DATA.getZoneDisplayName(zoneId, state, getProfile());
-    showToast(`🔒 「${zName}」需先研究「${uinfo.techName}」`);
+  function handleLockedZoneClick(_zoneId) {
+    // Zero-spoiler Phase 3: locked zones are completely hidden; keep callback stub for interface compatibility.
   }
 
   function checkAndStartHotspotCooldown(cdKey, durationSec, zoneId, hx, hy) {
@@ -4465,9 +4463,9 @@
       const showUp = ls ? ls.canGoUp : (active !== 'overview');
       exitBtn.classList.toggle('hidden', !showUp);
       if (showUp && ls) {
-        const upLabel = curLayer === 'interior' ? '↑ 返回城区'
-          : (curLayer === 'district' ? (ls.subId === 'ocean' ? '↑ 返回大陆' : '↑ 返回主城')
-          : (curLayer === 'capital' ? '↑ 返回大陆' : '↑ 返回轨道'));
+        const upLabel = curLayer === 'interior' ? (isAq ? '↑ 返回礁区' : '↑ 返回城区')
+          : (curLayer === 'district' ? (ls.subId === 'ocean' ? (isAq ? '↑ 返回海盆' : '↑ 返回大陆') : (isAq ? '↑ 返回主礁' : '↑ 返回主城'))
+          : (curLayer === 'capital' ? (isAq ? '↑ 返回海盆' : '↑ 返回大陆') : '↑ 返回轨道'));
         exitBtn.textContent = upLabel;
       }
     }
@@ -4481,26 +4479,38 @@
       subRow.classList.toggle('hidden', curLayer !== 'district');
     }
 
-    // Sync 4-Layer + Reserved Planet Breadcrumb Buttons
+    // Sync 4-Layer + Unlocked Planet Breadcrumb Buttons (zero-spoiler: hide locked layers!)
+    const planetUnlocked = !!(ls && ls.planetUnlocked);
+    const showPlanetBtn = planetUnlocked || curLayer === 'planet';
+    const showInteriorBtn = !ls || ls.hasBuiltInterior !== false || curLayer === 'interior';
+    const sepPlanet = document.getElementById('sepLayerPlanet');
+    const sepInterior = document.getElementById('sepLayerInterior');
+    if (sepPlanet) sepPlanet.classList.toggle('hidden', !showPlanetBtn);
+    if (sepInterior) sepInterior.classList.toggle('hidden', !showInteriorBtn);
+
     document.querySelectorAll('.world-layer-btn').forEach(btn => {
       const lid = btn.getAttribute('data-layer');
       const isCur = lid === curLayer;
       if (lid === 'planet') {
-        const unlocked = !!(ls && ls.planetUnlocked);
-        btn.textContent = unlocked ? '🌐 全球' : '🔒 全球';
-        btn.className = `world-layer-btn${isCur ? ' is-active is-planet-active' : ''}${!unlocked ? ' is-locked' : ''}`;
+        btn.textContent = isAq ? '🌐 母星' : '🌐 全球';
+        btn.className = `world-layer-btn${isCur ? ' is-active is-planet-active' : ''}${!showPlanetBtn ? ' hidden' : ''}`;
+        return;
+      }
+      if (lid === 'interior') {
+        btn.textContent = isAq ? '🔨 舱室' : '🔨 室内';
+        btn.className = `world-layer-btn${isCur ? ' is-active' : ''}${!showInteriorBtn ? ' hidden' : ''}`;
         return;
       }
       if (lid === 'continent') btn.textContent = isAq ? '🗺️ 海盆' : '🗺️ 大陆';
       else if (lid === 'capital') btn.textContent = isAq ? '🏰 主礁' : '🏰 主城';
       else if (lid === 'district') btn.textContent = isAq ? '🏘️ 礁区' : '🏘️ 城区';
-      else if (lid === 'interior') btn.textContent = isAq ? '🔨 舱室' : '🔨 室内';
       btn.className = `world-layer-btn${isCur ? ' is-active' : ''}`;
     });
 
     const unlockedZones = DATA.ZONES.filter(z => DATA.isZoneUnlocked(z.id, state));
-    const maxZones = state.era >= 3 ? 6 : 5;
-    if (quick) quick.textContent = `已开辟 ${unlockedZones.length}/${maxZones} 区域`;
+    const oceanUnlocked = !!(ls && ls.oceanUnlocked);
+    const openRegionCount = unlockedZones.length + (oceanUnlocked ? 1 : 0);
+    if (quick) quick.textContent = `已开辟 ${openRegionCount} 处区域`;
 
     document.querySelectorAll('.zone-nav-btn').forEach(btn => {
       const z = btn.getAttribute('data-zone');
@@ -4510,8 +4520,12 @@
         return;
       }
       if (z === 'ocean') {
-        btn.textContent = isAq ? '深海洋流' : '远洋航道';
         const isOceanActive = curLayer === 'district' && active === 'ocean';
+        if (!oceanUnlocked && !isOceanActive) {
+          btn.className = 'zone-nav-btn is-ocean-btn hidden';
+          return;
+        }
+        btn.textContent = isAq ? '深海洋流' : '远洋航道';
         btn.className = `zone-nav-btn is-ocean-btn${isOceanActive ? ' is-active' : ''}`;
         return;
       }
@@ -4932,7 +4946,6 @@
         if (typeof SCENE.setLayer === 'function') {
           const ok = SCENE.setLayer(lid, undefined, { animate: true, force: lid === 'planet' && !!e.shiftKey });
           if (ok) AudioFX.tap(lid === 'continent' || lid === 'planet' ? 420 : 540, 0.055, 'triangle', 0.032);
-          else if (lid === 'planet') showToast('铁器时代后解锁天文全球视野（按住 Shift 点击可抢先预览轨道球体）');
         }
         syncZoneNavLabels();
       });

@@ -6,7 +6,7 @@
   <title>星火纪元 · 文明演进 (EPOCH: Civilization)</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230f766e'/%3E%3Cpath d='M16 5l3 8 8 3-8 3-3 8-3-8-8-3 8-3z' fill='%23fde68a'/%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-  <link rel="stylesheet" href="./css/style.css?v=57" />
+  <link rel="stylesheet" href="./css/style.css?v=58" />
 </head>
 <body class="antialiased selection:bg-amber-200/75 selection:text-stone-900 overflow-x-hidden md:overflow-hidden">
 
@@ -220,15 +220,15 @@
                       <span id="zoneStatusBadge" class="sf-hud-status-text">主城全景</span>
                     </div>
                     <div id="worldLayerBar" class="sf-hud-pill sf-hud-layer-bar">
-                      <button data-layer="planet" class="world-layer-btn is-locked" data-tip-title="第 0 层 · 天文全球视野（铁器后解锁）" data-tip-body="真实的轨道天文行星地球图。铁器时代内锁定；按住 Shift 点击可抢先预览轨道球体。">🌐 全球</button>
+                      <button data-layer="planet" class="world-layer-btn hidden" data-tip-title="全球轨道" data-tip-body="从轨道俯瞰星球全景，点击母陆可降落至大陆疆域。">🌐 全球</button>
+                      <span id="sepLayerPlanet" class="sf-hud-sep hidden" aria-hidden="true"></span>
+                      <button data-layer="continent" class="world-layer-btn" data-tip-title="大陆疆域" data-tip-body="俯瞰周边山海与已探明疆域，支持拖拽平移与滚轮缩放。">🗺️ 大陆</button>
                       <span class="sf-hud-sep" aria-hidden="true"></span>
-                      <button data-layer="continent" class="world-layer-btn" data-tip-title="第 1 层 · 大陆疆域图" data-tip-body="像素化山海大陆（四国疆界 + 独立海洋 + 动态云海迷雾），可拖拽缩放；统一后四国合为一大帝国。">🗺️ 大陆</button>
+                      <button data-layer="capital" class="world-layer-btn is-active" data-tip-title="主城全景" data-tip-body="俯瞰聚落与周边河谷全貌，随建设逐步拓荒扩展，支持拖拽与缩放。">🏰 主城</button>
                       <span class="sf-hud-sep" aria-hidden="true"></span>
-                      <button data-layer="capital" class="world-layer-btn is-active" data-tip-title="第 2 层 · 主城宏大拓荒全景" data-tip-body="1280×720 可拖拽缩放写实河谷/礁盆：从原始荒野砍树开荒到城墙水渠林立的帝国主城。">🏰 主城</button>
-                      <span class="sf-hud-sep" aria-hidden="true"></span>
-                      <button data-layer="district" class="world-layer-btn" data-tip-title="第 3 层 · 功能城区与海洋枢纽" data-tip-body="进入 6 大功能城区与独立远洋场景，查看百工实景劳作与建筑入口。">🏘️ 城区</button>
-                      <span class="sf-hud-sep" aria-hidden="true"></span>
-                      <button data-layer="interior" class="world-layer-btn" data-tip-title="第 4 层 · 核心建筑室内工坊" data-tip-body="切入冶炼车间、学院大厅、商栈港务厅与议事大殿等轴剖面室内。">🔨 室内</button>
+                      <button data-layer="district" class="world-layer-btn" data-tip-title="功能城区" data-tip-body="近距离查看已开辟的功能城区与居民劳作。">🏘️ 城区</button>
+                      <span id="sepLayerInterior" class="sf-hud-sep" aria-hidden="true"></span>
+                      <button data-layer="interior" class="world-layer-btn" data-tip-title="建筑室内" data-tip-body="进入已建成的核心建筑内部查看与互动。">🔨 室内</button>
                     </div>
                     <button id="btnEventPill" class="sf-event-pill hidden shrink-0" data-tip-title="文明抉择事件" data-tip-body="点击打开事件面板做出决断。">⚡ 文明抉择</button>
                   </div>
@@ -259,10 +259,10 @@
                     <button data-zone="quarry" class="zone-nav-btn hidden">矿崖</button>
                     <button data-zone="farm" class="zone-nav-btn hidden">农田</button>
                     <button data-zone="academy" class="zone-nav-btn hidden">学院</button>
-                    <button data-zone="ocean" class="zone-nav-btn is-ocean-btn">远洋</button>
+                    <button data-zone="ocean" class="zone-nav-btn is-ocean-btn hidden">远洋</button>
                   </div>
                   <span id="stageQuickStatus" class="sf-hud-pill sf-hud-quick-pill mono">
-                    已开辟 2/5 区域
+                    已开辟 2 处区域
                   </span>
                 </div>
               </div>
@@ -818,21 +818,21 @@
 
   <div id="toast" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 px-3.5 py-1.5 rounded-lg bg-stone-800 text-amber-50 text-xs shadow-lg opacity-0 pointer-events-none transition-opacity duration-200"></div>
 
-  <script src="./js/assets_manifest.js?v=57"></script>
-  <script src="./js/prestige_core.js?v=57"></script>
-  <script src="./js/ui_tooltip.js?v=57"></script>
-  <script src="./js/shared_species.js?v=57"></script>
-  <script src="./js/civ_data.js?v=57"></script>
-  <script src="./js/civ_scene.js?v=57"></script>
-  <script src="./js/vendor/pixi-legacy.min.js?v=57"></script>
-  <script src="./js/world/shaders.js?v=57"></script>
-  <script src="./js/world/world_core.js?v=57"></script>
-  <script src="./js/world/layer0_planet.js?v=57"></script>
-  <script src="./js/world/layer1_continent.js?v=57"></script>
-  <script src="./js/world/layer2_capital.js?v=57"></script>
-  <script src="./js/world/layer3_district.js?v=57"></script>
-  <script src="./js/world/layer4_interior.js?v=57"></script>
-  <script src="./js/world/world_manager.js?v=57"></script>
-  <script src="./js/civ_engine.js?v=57"></script>
+  <script src="./js/assets_manifest.js?v=58"></script>
+  <script src="./js/prestige_core.js?v=58"></script>
+  <script src="./js/ui_tooltip.js?v=58"></script>
+  <script src="./js/shared_species.js?v=58"></script>
+  <script src="./js/civ_data.js?v=58"></script>
+  <script src="./js/civ_scene.js?v=58"></script>
+  <script src="./js/vendor/pixi-legacy.min.js?v=58"></script>
+  <script src="./js/world/shaders.js?v=58"></script>
+  <script src="./js/world/world_core.js?v=58"></script>
+  <script src="./js/world/layer0_planet.js?v=58"></script>
+  <script src="./js/world/layer1_continent.js?v=58"></script>
+  <script src="./js/world/layer2_capital.js?v=58"></script>
+  <script src="./js/world/layer3_district.js?v=58"></script>
+  <script src="./js/world/layer4_interior.js?v=58"></script>
+  <script src="./js/world/world_manager.js?v=58"></script>
+  <script src="./js/civ_engine.js?v=58"></script>
 </body>
 </html>

@@ -389,15 +389,6 @@
     return '';
   }
 
-  function getZoneLockHint(zoneId, profile, isOcean) {
-    const DATA = window.STARFIRE_CIV_DATA;
-    if (DATA && typeof DATA.getZoneUnlockInfo === 'function') {
-      const info = DATA.getZoneUnlockInfo(zoneId, profile || { isAquatic: isOcean });
-      if (info && info.techName) return '需研究「' + info.techName + '」解锁';
-    }
-    return '研究对应科技后解锁';
-  }
-
   // =========================================================================
   // 4. Option-A No-Outline AoE2 Building Slot Layouts (Land & Ocean Dedicated)
   // =========================================================================
@@ -1073,17 +1064,17 @@
     const isDayOne = (era === 1 && totalBld === 0 && wonderStages === 0);
 
     let wallTier = 0;
-    if ((b.fortress || 0) > 0 || (era >= 2 && totalBld >= 10)) {
+    if ((b.fortress || 0) > 0) {
       wallTier = 1;
     }
-    if (era >= 3 && ((b.fortress || 0) >= 2 || totalBld >= 18)) {
+    if (era >= 3 && (b.fortress || 0) >= 2) {
       wallTier = 2;
     }
 
     const hasAqueduct = (b.irrigation || 0) >= 2 || (b.watermill || 0) > 0;
-    const acropolisCarved = (era >= 2 || unlocked.academy || wonderStages > 0 || bldAcademy > 0);
-    const bridgeRevealed = (!isDayOne && (era >= 2 || (b.harbor_wharf || 0) > 0 || unlocked.river));
-    const harborRevealed = (!isDayOne && (era >= 2 || (b.harbor_wharf || 0) > 0 || bldRiver > 0 || unlocked.river));
+    const acropolisCarved = (wonderStages > 0 || bldAcademy > 0 || unlocked.academy);
+    const bridgeRevealed = (!isDayOne && (bldRiver > 0 || bldQuarry > 0 || (b.harbor_wharf || 0) > 0 || era >= 2));
+    const harborRevealed = (!isDayOne && (b.harbor_wharf || 0) > 0);
     const nwRoadRevealed = (!isDayOne && (bldIndustry > 0 || totalBld >= 2 || era >= 2));
 
     const farmCount = getBuildingCount(state, 'farm');
@@ -1123,15 +1114,17 @@
         ry: fz.ry * lerp(0.45, 0.94, farmRevealRatio)
       });
     }
-    if (!isDayOne && (bldQuarry > 0 || unlocked.quarry)) {
+    if (!isDayOne && bldQuarry > 0) {
       const k = clamp((bldQuarry * 28 + (era - 1) * 30) / 120, 0.24, 1.0);
       clearZones.push({ id: 'quarry', x: d.quarry.x, y: d.quarry.y, rx: lerp(62, 108, k), ry: lerp(46, 76, k) });
     }
-    if (harborRevealed) {
+    if (!isDayOne && (bldRiver > 0 || harborRevealed)) {
       const k = clamp((bldRiver * 28 + (era - 1) * 35) / 120, 0.28, 1.0);
       clearZones.push({ id: 'river', x: d.river.x, y: d.river.y, rx: lerp(68, 124, k), ry: lerp(52, 92, k) });
-      // Keep the carved stone harbor quay & piers completely clear of overhanging kelp/trees
-      clearZones.push({ id: 'quay', x: anc.harborQuay[0] - 12, y: anc.harborQuay[1] + 10, rx: 86, ry: 74 });
+      if (harborRevealed) {
+        // Keep the carved stone harbor quay & piers completely clear of overhanging kelp/trees
+        clearZones.push({ id: 'quay', x: anc.harborQuay[0] - 12, y: anc.harborQuay[1] + 10, rx: 86, ry: 74 });
+      }
     }
     if (acropolisCarved) {
       clearZones.push({ id: 'academy', x: anc.acropolis.cx, y: anc.acropolis.cy + 14, rx: 195, ry: 92 });
@@ -1398,20 +1391,22 @@
       placeFromSlots('library', 'library_early', 'center');
     }
 
-    // Western Isometric Farm Slope (1..4 windmills from farms + up to 2 from watermill + farmsteads)
+    // Western Isometric Farm Slope (windmills only when watermill > 0 or Bronze+ farms; farmsteads appear as soon as farms are built)
     const farmCnt = getBuildingCount(state, 'farm');
     const millCnt = getBuildingCount(state, 'watermill');
     let totalWindmills = 0;
-    if (farmCnt >= 7) totalWindmills = 4;
-    else if (farmCnt >= 5) totalWindmills = 3;
-    else if (farmCnt >= 3) totalWindmills = 2;
-    else if (farmCnt >= 1) totalWindmills = 1;
+    if (era >= 2) {
+      if (farmCnt >= 7) totalWindmills = 4;
+      else if (farmCnt >= 5) totalWindmills = 3;
+      else if (farmCnt >= 3) totalWindmills = 2;
+      else if (farmCnt >= 1) totalWindmills = 1;
+    }
     totalWindmills = Math.min(slotsMap.windmill.length, totalWindmills + Math.min(2, millCnt));
     if (totalWindmills > 0) {
       placeFromSlots(millCnt > 0 ? 'watermill' : 'farm', 'windmill', 'farm', totalWindmills);
     }
-    if (farmCnt >= 2) {
-      const farmsteadCount = Math.min(3, Math.floor(farmCnt / 2));
+    if (farmCnt >= 1) {
+      const farmsteadCount = Math.min(3, Math.max(1, Math.ceil(farmCnt / 2)));
       placeFromSlots('farmstead', 'farmstead', 'farm', farmsteadCount);
     }
     placeFromSlots('granary', 'granary', 'farm');
@@ -1778,7 +1773,10 @@
       } else {
         // A. Central Cobblestone / Pearl-Basalt Plaza (grows organically with totalBuildings!)
         const plazaK = clamp((metrics.totalBld + (metrics.era - 1) * 5) / 10, 0.25, 1.0);
-        paintFeatheredDisc(mCtx, cx, cy, lerp(78, 175, plazaK), lerp(54, 118, plazaK), 1.0);
+        const plazaAlpha = metrics.era === 1 && metrics.totalBld <= 4
+          ? lerp(0.35, 0.92, clamp(metrics.totalBld / 4, 0, 1))
+          : 1.0;
+        paintFeatheredDisc(mCtx, cx, cy, lerp(78, 175, plazaK), lerp(54, 118, plazaK), plazaAlpha);
 
         // B. Winding Cobblestone Avenues radiating to unlocked districts
         if (metrics.nwRoadRevealed && roadMap.nw) {
@@ -2037,10 +2035,10 @@
       }
     }
 
-    // Sailing Ships / Submersibles gliding gracefully along LOWER river spline (strictly below bridge!)
+    // Sailing Ships / Submersibles gliding gracefully along LOWER river spline (strictly after harbor_wharf is built!)
     const ships = [];
-    if (metrics.harborCount > 0 || (metrics.era >= 2 && metrics.unlocked.river)) {
-      const sCount = clamp(Math.max(1, metrics.harborCount + (metrics.era >= 3 ? 1 : 0)), 1, 2);
+    if (metrics.harborCount > 0) {
+      const sCount = clamp(metrics.harborCount, 1, 2);
       const shipKey = isOcean
         ? (metrics.era >= 3 ? 'spr_iron_sub_freighter' : 'spr_bronze_sub_pod')
         : (metrics.era >= 3 ? 'spr_iron_carrack' : 'spr_bronze_galley');
@@ -3162,13 +3160,7 @@
     const label = getZoneLabel(zid, activeState, activeProfile, isOcean);
 
     if (!unlocked) {
-      const lockMsg = '🔒 ' + getZoneLockHint(zid, activeProfile, isOcean);
-      core.spawnClickBurst(wx, wy, 0x94a3b8, 8, true);
-      core.spawnFloatingHint(lockMsg, wx, wy - 12, '#e2e8f0', true);
-      if (fromDom && typeof core.onLockedZoneClick === 'function') {
-        core.onLockedZoneClick(zid);
-      }
-      return { handled: true, action: 'locked_district', zoneId: zid };
+      return false;
     }
 
     const burstCol = isOcean ? 0x38bdf8 : 0xfbbf24;
@@ -3201,17 +3193,16 @@
 
     if (hovered) {
       const unlocked = !!(m.metrics && m.metrics.unlocked[zid]);
+      if (!unlocked) return;
       const name = getZoneLabel(zid, activeState, activeProfile, isOcean);
       const desc = getZoneDescHint(zid, activeState, activeProfile, isOcean);
-      const hint = unlocked
-        ? ((desc ? desc + ' · ' : '') + '点击进入近景 ↘')
-        : ('🔒 ' + getZoneLockHint(zid, activeProfile, isOcean));
+      const hint = (desc ? desc + ' · ' : '') + '点击进入近景 ↘';
       m.domHoverZoneId = zid;
       m.hoverTarget = {
         kind: 'district',
         viaBanner: true,
         zoneId: zid,
-        unlocked: unlocked,
+        unlocked: true,
         id: 'district_' + zid,
         label: name,
         hint: hint,
@@ -3254,6 +3245,7 @@
     for (let i = 0; i < districtIds.length; i++) {
       const zid = districtIds[i];
       const unlocked = !!m.metrics.unlocked[zid];
+      if (!unlocked) continue;
       const count = m.metrics.districtCounts[zid] || 0;
       const label = getZoneLabel(zid, activeState, activeProfile, isOcean);
       const pt = posMap[zid] || (anc.districts && anc.districts[zid] ? [anc.districts[zid].x, anc.districts[zid].y + 42] : [640, 360]);
@@ -3263,8 +3255,8 @@
       items.push({
         id: 'cap_dist_' + zid,
         text: label,
-        badge: count > 0 ? String(count) : (unlocked ? '' : '🔒'),
-        badgeTone: unlocked ? (isOcean ? 'teal' : 'gold') : 'slate',
+        badge: count > 0 ? String(count) : '',
+        badgeTone: isOcean ? 'teal' : 'gold',
         x: tagPos.x,
         y: tagPos.y,
         space: 'world',
@@ -3272,7 +3264,7 @@
         variant: 'district',
         isOcean: isOcean,
         hovered: isHovered,
-        dimmed: !unlocked,
+        dimmed: false,
         clickable: true,
         onClick: function () {
           triggerDistrictClick(m, core, zid, m.lastState, m.lastProfile, tagPos.x, tagPos.y, true);
@@ -3304,7 +3296,8 @@
       m.bannerContainer.visible = false;
       for (let i = 0; i < districtIds.length; i++) {
         const zid = districtIds[i];
-        const unlocked = m.metrics.unlocked[zid];
+        const unlocked = !!m.metrics.unlocked[zid];
+        if (!unlocked) continue;
         const name = getZoneLabel(zid, state, profile, isOcean);
         const pt = posMap[zid] || [anc.districts[zid].x, anc.districts[zid].y + 42];
         m.banners.push({
@@ -3313,7 +3306,7 @@
           y: pt[1],
           w: 72,
           h: 18,
-          unlocked: unlocked,
+          unlocked: true,
           name: name,
           pill: null,
           baseAlpha: 1,
@@ -3327,22 +3320,21 @@
 
     for (let i = 0; i < districtIds.length; i++) {
       const zid = districtIds[i];
-      const unlocked = m.metrics.unlocked[zid];
+      const unlocked = !!m.metrics.unlocked[zid];
+      if (!unlocked) continue;
       const bCount = m.metrics.districtCounts[zid] || 0;
       const name = getZoneLabel(zid, state, profile, isOcean);
 
       const pill = new PIXI.Container();
       pill.name = 'micro_tag_' + zid;
 
-      const labelStr = unlocked
-        ? (bCount > 0 ? name + ' · ' + bCount : name)
-        : ('🔒 ' + name);
+      const labelStr = bCount > 0 ? name + ' · ' + bCount : name;
 
       const txt = new PIXI.Text(labelStr, {
         fontFamily: 'system-ui, "PingFang SC", "Microsoft YaHei", sans-serif',
         fontSize: 9.5,
         fontWeight: '600',
-        fill: unlocked ? (isOcean ? '#d8fbff' : '#fbf1d4') : '#cbd5e1',
+        fill: isOcean ? '#d8fbff' : '#fbf1d4',
         stroke: '#0d141d',
         strokeThickness: 2
       });
@@ -3355,14 +3347,10 @@
       const bg = new PIXI.Graphics();
       function drawBg(isHovered) {
         bg.clear();
-        const fillC = unlocked
-          ? (isOcean ? (isHovered ? 0x0c435a : 0x072333) : (isHovered ? 0x3b2812 : 0x1e160c))
-          : (isHovered ? 0x1e293b : 0x0f172a);
-        const borderC = unlocked
-          ? (isOcean ? (isHovered ? 0x67e8f9 : 0x22d3ee) : (isHovered ? 0xfde047 : 0xc99a44))
-          : 0x64748b;
-        const fillAlpha = unlocked ? (isHovered ? 0.86 : 0.58) : (isHovered ? 0.72 : 0.44);
-        const lineAlpha = unlocked ? (isHovered ? 0.92 : 0.62) : 0.40;
+        const fillC = isOcean ? (isHovered ? 0x0c435a : 0x072333) : (isHovered ? 0x3b2812 : 0x1e160c);
+        const borderC = isOcean ? (isHovered ? 0x67e8f9 : 0x22d3ee) : (isHovered ? 0xfde047 : 0xc99a44);
+        const fillAlpha = isHovered ? 0.86 : 0.58;
+        const lineAlpha = isHovered ? 0.92 : 0.62;
         bg.lineStyle(1, borderC, lineAlpha);
         bg.beginFill(fillC, fillAlpha);
         bg.drawRoundedRect(-bw * 0.5, -bh * 0.5, bw, bh, 4);
@@ -3377,9 +3365,7 @@
 
       const pt = posMap[zid] || [anc.districts[zid].x, anc.districts[zid].y + 42];
       pill.position.set(pt[0], pt[1]);
-      pill.alpha = isDayOne
-        ? (zid === 'center' ? 0.80 : (unlocked ? 0.56 : 0.36))
-        : (unlocked ? 0.78 : 0.52);
+      pill.alpha = isDayOne ? (zid === 'center' ? 0.80 : 0.56) : 0.78;
 
       m.bannerContainer.addChild(pill);
       m.banners.push({
@@ -3388,7 +3374,7 @@
         y: pt[1],
         w: bw,
         h: bh,
-        unlocked: unlocked,
+        unlocked: true,
         name: name,
         pill: pill,
         baseAlpha: pill.alpha,
@@ -4735,8 +4721,9 @@
     if (ht.kind === 'district' && ht.zoneId) {
       const d = anc.districts && anc.districts[ht.zoneId];
       if (!d) return;
-      const unlocked = m.metrics && m.metrics.unlocked[ht.zoneId];
-      const col = unlocked ? (isOcean ? 0x67e8f9 : 0xfde047) : 0x94a3b8;
+      const unlocked = !!(m.metrics && m.metrics.unlocked[ht.zoneId]);
+      if (!unlocked) return;
+      const col = isOcean ? 0x67e8f9 : 0xfde047;
       const rx = d.r * 0.92;
       const ry = d.r * 0.60;
 
@@ -4764,18 +4751,19 @@
   }
 
   // =========================================================================
-  // 13. Hit Testing (Micro-Tags -> Hearth -> Walls -> Wild Trees -> Districts)
+  // 13. Hit Testing (Micro-Tags -> Hearth -> Walls -> Wild Trees -> Unlocked Districts)
   // =========================================================================
   function hitTestCapital(m, wx, wy, state, profile) {
     const isOcean = m.isOcean;
     const anc = m.trackAnc || getActiveTrackAnchors(m, isOcean);
 
-    // 1. District Micro-Tags (only when visible)
+    // 1. District Micro-Tags (only when visible and unlocked)
     if (m.bannerContainer && m.bannerContainer.visible) {
       const z = (m.core && m.core.camera && m.core.camera.zoom) || 0.7;
       const invScale = clamp(1.0 / Math.pow(z, 0.45), 0.78, 1.24);
       for (let i = 0; i < m.banners.length; i++) {
         const bn = m.banners[i];
+        if (!bn.unlocked) continue;
         const hw = bn.w * 0.56 * invScale;
         const hh = bn.h * 0.66 * invScale;
         if (Math.abs(wx - bn.x) <= hw && Math.abs(wy - bn.y) <= hh) {
@@ -4783,12 +4771,10 @@
             kind: 'district',
             viaBanner: true,
             zoneId: bn.id,
-            unlocked: bn.unlocked,
+            unlocked: true,
             id: 'district_' + bn.id,
             label: bn.name,
-            hint: bn.unlocked
-              ? ('点击推镜进入「' + bn.name + '」近景 ↘')
-              : ('🔒 ' + getZoneLockHint(bn.id, profile, isOcean)),
+            hint: '点击推镜进入「' + bn.name + '」近景 ↘',
             cursor: 'pointer'
           };
         }
@@ -4862,27 +4848,26 @@
       };
     }
 
-    // 5. Six Districts (elliptical zones anchored to capital_layout_anchors.json)
+    // 5. Unlocked Districts ONLY (zero-spoiler: locked districts are completely ignored!)
     const districtIds = ['academy', 'quarry', 'river', 'industry', 'farm', 'center'];
     for (let i = 0; i < districtIds.length; i++) {
       const zid = districtIds[i];
+      const unlocked = !!(m.metrics && m.metrics.unlocked[zid]);
+      if (!unlocked) continue;
       const d = anc.districts && anc.districts[zid];
       if (!d) continue;
       const nd = Math.hypot((wx - d.x) / (d.r * 1.05), (wy - d.y) / (d.r * 0.72));
       if (nd <= 1.0) {
-        const unlocked = m.metrics && m.metrics.unlocked[zid];
         const name = getZoneLabel(zid, state, profile, isOcean);
         const desc = getZoneDescHint(zid, state, profile, isOcean);
         return {
           kind: 'district',
           viaBanner: false,
           zoneId: zid,
-          unlocked: unlocked,
+          unlocked: true,
           id: 'district_' + zid,
           label: name,
-          hint: unlocked
-            ? ((desc ? desc + ' · ' : '') + '点击进入近景 ↘')
-            : ('🔒 ' + getZoneLockHint(zid, profile, isOcean)),
+          hint: (desc ? desc + ' · ' : '') + '点击进入近景 ↘',
           cursor: 'pointer'
         };
       }

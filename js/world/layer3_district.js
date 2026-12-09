@@ -302,6 +302,8 @@
     const list = [];
 
     if (subId === 'center') {
+      const totalHome = (b.housing || 0) + (b.mansion || 0);
+      const hasHallUpgrade = era >= 2 || totalHome > 0 || (b.culture || 0) > 0 || (b.sun_temple || 0) > 0;
       list.push({
         id: 'door_hall',
         interiorId: 'hall',
@@ -310,12 +312,15 @@
         labelY: isOcean ? 194 : 212,
         labelAlign: 'top',
         unlocked: true,
-        label: isOcean ? '进入潮汐议厅 ↘' : '进入议事大殿 ↘',
-        title: isOcean ? '潮汐议厅 · 室内特写' : '议事大殿 · 室内特写',
+        label: hasHallUpgrade
+          ? (isOcean ? '进入潮汐议厅 ↘' : '进入议事大殿 ↘')
+          : (isOcean ? '进入潮汐议环 ↘' : '进入议事火塘 ↘'),
+        title: hasHallUpgrade
+          ? (isOcean ? '潮汐议厅 · 室内特写' : '议事大殿 · 室内特写')
+          : (isOcean ? '浅礁潮汐议环 · 室内特写' : '议事火塘 · 室内特写'),
         desc: isOcean
-          ? '潜入主礁圣殿内部，召集群落议事并瞻仰热泉奇观核心。'
-          : '步入中枢议事大殿内部，召集群臣议事并瞻仰文明火塘与奇观陈设。',
-        lockedHint: ''
+          ? '潜入主礁议厅内部，召集群落议事并鼓舞族群士气。'
+          : '步入中枢议事内部，召集群落议事并振奋营建士气。'
       });
 
       if (era < 3 && (b.library || 0) > 0) {
@@ -331,98 +336,96 @@
           title: isOcean ? '深海博物室 · 室内特写' : '藏书馆 · 室内特写',
           desc: isOcean
             ? '进入声纹博物典藏室内，查阅海盆海图与深海典籍。'
-            : '进入典籍书库内部，翻阅泥板卷轴并激发学术灵感。',
-          lockedHint: ''
+            : '进入典籍书库内部，翻阅泥板卷轴并激发学术灵感。'
         });
       }
     } else if (subId === 'industry') {
-      const unlocked = (b.smelter || 0) > 0 || (b.workshop || 0) > 0 || era >= 2;
-      list.push({
-        id: 'door_forge',
-        interiorId: 'forge',
-        x: isOcean ? 332 : 312,
-        y: isOcean ? 156 : 158,
-        labelY: isOcean ? 166 : 168,
-        labelAlign: 'top',
-        unlocked: unlocked,
-        label: isOcean ? '进入热液熔铸室 ↘' : '进入冶炼车间 ↘',
-        lockedLabel: isOcean ? '🔒 需礁坊/熔腔解锁' : '🔒 需工坊/熔炉解锁',
-        title: isOcean ? '深海热液熔铸室 · 室内特写' : '冶炼高炉车间 · 室内特写',
-        desc: unlocked
-          ? (isOcean ? '进入高压热液熔铸室内，调控热流增压精炼矿砂。' : '进入冶炼车间内部，亲手鼓风提温加速金属铸造。')
-          : (isOcean ? '建造礁坊/熔腔后解锁室内' : '建造工坊/熔炉后解锁室内'),
-        lockedHint: isOcean ? '建造礁坊/熔腔后解锁室内' : '建造工坊/熔炉后解锁室内'
-      });
+      const hasSmelter = (b.smelter || 0) > 0 || (b.glass_foundry || 0) > 0 || (b.steam_boiler || 0) > 0;
+      const hasWorkshop = (b.workshop || 0) > 0;
+      if (hasSmelter || hasWorkshop) {
+        const dx = hasSmelter ? (isOcean ? 332 : 312) : (isOcean ? 266 : 212);
+        const dy = hasSmelter ? (isOcean ? 156 : 158) : (isOcean ? 186 : 194);
+        list.push({
+          id: 'door_forge',
+          interiorId: 'forge',
+          x: dx,
+          y: dy,
+          labelY: dy + 10,
+          labelAlign: 'top',
+          unlocked: true,
+          label: isOcean ? '进入热液熔铸室 ↘' : '进入冶炼车间 ↘',
+          title: isOcean ? '深海热液熔铸室 · 室内特写' : '冶炼高炉车间 · 室内特写',
+          desc: isOcean
+            ? '进入高压热液熔铸室内，调控热流增压精炼矿砂。'
+            : '进入冶炼车间内部，亲手鼓风提温加速金属铸造。'
+        });
+      }
     } else if (subId === 'river') {
-      const unlocked = (b.harbor_wharf || 0) > 0 || (b.market || 0) > 0 || era >= 2;
-      list.push({
-        id: 'door_harbor',
-        interiorId: 'harbor',
-        x: isOcean ? 286 : 276,
-        y: isOcean ? 184 : 184,
-        labelY: isOcean ? 130 : 128,
-        labelAlign: 'bottom',
-        unlocked: unlocked,
-        label: isOcean ? '进入洋流贸易总署 ↘' : '进入港务大厅 ↘',
-        lockedLabel: isOcean ? '🔒 需洋流港/易货台' : '🔒 需码头/市集解锁',
-        title: isOcean ? '洋流贸易总署 · 室内特写' : '商栈港务大厅 · 室内特写',
-        desc: unlocked
-          ? (isOcean ? '进入洋流贸易总署内部，核验货账并调度远洋货艇。' : '进入商栈港务大厅内部，核验账簿并调拨商贸货箱。')
-          : (isOcean ? '建造洋流港/易货台后解锁室内' : '建造码头/市集后解锁室内'),
-        lockedHint: isOcean ? '建造洋流港/易货台后解锁室内' : '建造码头/市集后解锁室内'
-      });
+      const hasWharf = (b.harbor_wharf || 0) > 0;
+      const hasMarket = (b.market || 0) > 0 || (b.treasury_bank || 0) > 0;
+      if (hasWharf || hasMarket) {
+        const dx = hasWharf ? (isOcean ? 286 : 276) : (isOcean ? 204 : 198);
+        const dy = hasWharf ? 184 : (isOcean ? 220 : 224);
+        list.push({
+          id: 'door_harbor',
+          interiorId: 'harbor',
+          x: dx,
+          y: dy,
+          labelY: hasWharf ? (isOcean ? 130 : 128) : (dy - 54),
+          labelAlign: 'bottom',
+          unlocked: true,
+          label: isOcean ? '进入洋流贸易总署 ↘' : '进入港务大厅 ↘',
+          title: isOcean ? '洋流贸易总署 · 室内特写' : '商栈港务大厅 · 室内特写',
+          desc: isOcean
+            ? '进入洋流贸易总署内部，核验货账并调度远洋货艇。'
+            : '进入商栈港务大厅内部，核验账簿并调拨商贸货箱。'
+        });
+      }
     } else if (subId === 'academy') {
-      list.push({
-        id: 'door_academy',
-        interiorId: 'academy',
-        x: 320,
-        y: isOcean ? 146 : 140,
-        labelY: isOcean ? 156 : 150,
-        labelAlign: 'top',
-        unlocked: true,
-        label: isOcean ? '进入星声博物院 ↘' : '进入帝国学院 ↘',
-        title: isOcean ? '星声博物院大厅 · 室内特写' : '帝国学院大厅 · 室内特写',
-        desc: isOcean
-          ? '步入深海星声博物院内部，校准声纹星盘并研读珍藏典籍。'
-          : '步入帝国学院大厅内部，翻阅典籍并校准精密星盘仪器。',
-        lockedHint: ''
-      });
+      const hasAcademyBld = (b.library || 0) > 0 || (b.observatory || 0) > 0 || (b.printing_hall || 0) > 0;
+      if (hasAcademyBld) {
+        list.push({
+          id: 'door_academy',
+          interiorId: 'academy',
+          x: 320,
+          y: isOcean ? 146 : 140,
+          labelY: isOcean ? 156 : 150,
+          labelAlign: 'top',
+          unlocked: true,
+          label: isOcean ? '进入星声博物院 ↘' : '进入帝国学院 ↘',
+          title: isOcean ? '星声博物院大厅 · 室内特写' : '帝国学院大厅 · 室内特写',
+          desc: isOcean
+            ? '步入深海星声博物院内部，校准声纹星盘并研读珍藏典籍。'
+            : '步入帝国学院大厅内部，翻阅典籍并校准精密星盘仪器。'
+        });
+      }
     } else if (subId === 'ocean') {
-      const dockPos = isOcean ? OCEAN_SEA_DOCKHOUSE_POS : OCEAN_LAND_DOCKHOUSE_POS;
-      list.push({
-        id: 'door_ocean_harbor',
-        interiorId: 'harbor',
-        x: dockPos.x,
-        y: dockPos.y + 10,
-        labelY: isOcean ? 156 : 148,
-        labelAlign: 'bottom',
-        unlocked: true,
-        label: isOcean ? '进入洋流贸易总署 ↘' : '进入港务大厅 ↘',
-        title: isOcean ? '洋流贸易总署 · 室内特写' : '海港港务大厅 · 室内特写',
-        desc: isOcean
-          ? '由礁台航站直接进入洋流贸易总署内部，调度洋流商队与账目。'
-          : '由海港石屋直接进入港务大厅内部，核验海贸货账与船运清单。',
-        lockedHint: ''
-      });
+      const hasOceanHarbor = (b.harbor_wharf || 0) > 0 || (b.market || 0) > 0 || (b.treasury_bank || 0) > 0;
+      if (hasOceanHarbor) {
+        const dockPos = isOcean ? OCEAN_SEA_DOCKHOUSE_POS : OCEAN_LAND_DOCKHOUSE_POS;
+        list.push({
+          id: 'door_ocean_harbor',
+          interiorId: 'harbor',
+          x: dockPos.x,
+          y: dockPos.y + 10,
+          labelY: isOcean ? 156 : 148,
+          labelAlign: 'bottom',
+          unlocked: true,
+          label: isOcean ? '进入洋流贸易总署 ↘' : '进入港务大厅 ↘',
+          title: isOcean ? '洋流贸易总署 · 室内特写' : '海港港务大厅 · 室内特写',
+          desc: isOcean
+            ? '由礁台航站直接进入洋流贸易总署内部，调度洋流商队与账目。'
+            : '由海港石屋直接进入港务大厅内部，核验海贸货账与船运清单。'
+        });
+      }
     }
 
     return list;
   }
 
   function triggerDoorwayClick(m, core, portal) {
-    if (!portal) return false;
+    if (!portal || !portal.unlocked) return false;
     const isOcean = m.isOcean;
-    if (!portal.unlocked) {
-      core.spawnFloatingHint(portal.lockedHint, portal.x, portal.y - 22, '#cbd5e1', true);
-      core.spawnClickBurst(portal.x, portal.y, 0x94a3b8, 6, true);
-      return {
-        handled: true,
-        dispatched: true,
-        action: 'locked_interior',
-        interiorId: portal.interiorId,
-        unlocked: false
-      };
-    }
 
     if (m.transitioning) {
       return { handled: true, dispatched: true, action: 'enter_interior', interiorId: portal.interiorId, busy: true };
@@ -458,8 +461,11 @@
   function computeStateSignature(subId, state, isOcean, era) {
     const b = (state && state.buildings) || {};
     const w = (state && state.wonders) || {};
-    const pop = Math.floor((state && state.pop) || 8);
-    const workerTarget = clamp(Math.floor(4 + pop / 8), 4, 9);
+    const t = (state && state.techs) || {};
+    const pop = Math.max(1, Math.floor((state && typeof state.pop === 'number') ? state.pop : 1));
+    const workerTarget = subId === 'ocean'
+      ? clamp(Math.min(pop, 3), 1, 3)
+      : clamp(Math.min(pop, Math.max(1, Math.floor(2 + pop / 6))), 1, 9);
     const raidOn = !!(state && state.raid && state.raid.active);
     const spKey = resolveSpeciesKey(state, null, isOcean);
     const keys = [
@@ -473,9 +479,14 @@
     for (let i = 0; i < keys.length; i++) {
       bSig += (b[keys[i]] || 0) + ',';
     }
+    const wTechSig = [
+      t.megalith_plan ? 1 : 0,
+      t.ziggurat_blueprint ? 1 : 0,
+      t.iron_wonder_blueprint ? 1 : 0
+    ].join('');
     return [
       subId, isOcean ? 'O' : 'L', era, spKey, workerTarget, raidOn ? 1 : 0,
-      w.stone || 0, w.bronze || 0, w.iron || 0, bSig
+      w.stone || 0, w.bronze || 0, w.iron || 0, wTechSig, bSig
     ].join('|');
   }
 
@@ -484,6 +495,7 @@
     const hotspots = [];
     const waypoints = [];
     const w = (state && state.wonders) || {};
+    const techs = (state && state.techs) || {};
 
     function addStruct(cfg) {
       structures.push(Object.assign({
@@ -510,7 +522,7 @@
     }
 
     if (subId === 'center') {
-      // --- Northern Wonder Terrace (strict 2:1 diamond terraces for both Land & Ocean) ---
+      // --- Northern Wonder Terrace (strict 2:1 diamond terraces; zero spoiler before wonder tech or build) ---
       const wDefs = isOcean
         ? [
             {
@@ -573,202 +585,244 @@
           });
         }
       }
-      addHotspot({
-        id: 'hs_wonder_terrace',
-        actionId: 'inspect_wonder',
-        x: 320,
-        y: isOcean ? 48 : 64,
-        hitR: 54,
-        showTag: true,
-        tagText: isOcean ? '圣礁奇观台' : '奇观圣台',
-        tagX: 320,
-        tagY: isOcean ? 8 : 10,
-        tagAlign: 'top',
-        title: isOcean ? '圣礁奇观高台' : '文明奇观圣台',
-        tag: anyWonder ? '奇观圣地' : '圣基遗址',
-        desc: anyWonder
-          ? (isOcean ? '瞻仰屹立于北礁高台的深海奇观群，汲取潮汐铭典灵感。' : '瞻仰屹立于北侧圣台的文明奇观，汲取厚重知识灵感。')
-          : (isOcean ? '北侧玄武高台已预留奇观基座，勘测可获基础礁石补给。' : '北侧石砌高台已预留奇观圣基，勘测可获石料与知识启发。'),
-        extra: '点击瞻仰 / 勘测奇观台'
-      });
-
-      // --- Centerpiece Main Hall / Town Center (Land: 320,196; Ocean: 320,178 dead-center inside 2:1 diamond plaza) ---
-      const totalHome = getBldCount(state, 'housing') + getBldCount(state, 'mansion');
-      let hallKey;
-      let hallScale;
-      if (isOcean) {
-        hallKey = era <= 1
-          ? (totalHome <= 1 ? 'aoe_o_hearth' : 'aoe_o_e1_hall')
-          : (era === 2 ? 'aoe_o_e2_villa' : 'aoe_o_e2_temple');
-        hallScale = 0.82;
-      } else {
-        hallKey = era <= 1
-          ? (totalHome <= 1 ? 'aoe_camp_hearth' : 'aoe_e1_longhouse')
-          : (era === 2 ? 'aoe_e2_villa' : 'aoe_e2_temple');
-        hallScale = 0.86;
+      const hasWonderTech = !!(techs.megalith_plan || techs.ziggurat_blueprint || techs.iron_wonder_blueprint);
+      if (anyWonder || hasWonderTech) {
+        addHotspot({
+          id: 'hs_wonder_terrace',
+          actionId: 'inspect_wonder',
+          x: 320,
+          y: isOcean ? 48 : 64,
+          hitR: 54,
+          showTag: true,
+          tagText: isOcean ? '圣礁奇观台' : '奇观圣台',
+          tagX: 320,
+          tagY: isOcean ? 8 : 10,
+          tagAlign: 'top',
+          title: isOcean ? '圣礁奇观高台' : '文明奇观圣台',
+          tag: anyWonder ? '奇观圣地' : '圣基高台',
+          desc: anyWonder
+            ? (isOcean ? '瞻仰屹立于北礁高台的深海奇观群，汲取潮汐铭典灵感。' : '瞻仰屹立于北侧圣台的文明奇观，汲取厚重知识灵感。')
+            : (isOcean ? '北侧玄武高台已勘定奇观基座，勘测可获基础礁石补给。' : '北侧石砌高台已勘定奇观圣基，勘测可获石料与知识启发。'),
+          extra: '点击瞻仰 / 勘测奇观台'
+        });
       }
+
+      // --- Centerpiece Main Hall / Tribal Hearth (Day 1 = lone camp hearth; upgrades once homes/culture/temple built) ---
+      const totalHome = getBldCount(state, 'housing') + getBldCount(state, 'mansion');
+      const hasHallUpgrade = era >= 2 || totalHome > 0 || getBldCount(state, 'culture') > 0 || getBldCount(state, 'sun_temple') > 0;
       const hallY = isOcean ? 178 : 196;
-      addStruct({
-        id: 'center_hall',
-        spriteKey: hallKey,
-        x: 320,
-        y: hallY,
-        scale: hallScale,
-        shadowRx: 36,
-        shadowRy: 14,
-        isHall: true,
-        onNaturalGround: false
-      });
-      addHotspot({
-        id: 'hs_stoke_center',
-        actionId: 'stoke_center',
-        x: 320,
-        y: hallY - 18,
-        hitR: 34,
-        showTag: false,
-        title: isOcean ? '主礁议事圣殿' : '中枢议事大殿',
-        tag: isOcean ? '中枢政务' : '文明中枢',
-        desc: isOcean
-          ? '疏通主礁热泉核心，提振全礁族群生产干劲与粮产补给。'
-          : '振奋主城中枢民心，提升全城生产干劲并筹集粮饷补给。',
-        extra: '点击振奋民心 · 点击入口标签步入室内'
-      });
 
-      // --- Central Hearth / Festival Plaza Ring (Land: 320,248; Ocean: 320,228 inside south diamond tip) ---
-      const hearthY = isOcean ? 228 : 248;
-      addStruct({
-        id: 'center_hearth',
-        spriteKey: isOcean ? 'aoe_o_hearth' : 'aoe_camp_hearth',
-        x: 320,
-        y: hearthY,
-        scale: isOcean ? 0.70 : 0.74,
-        shadowRx: 20,
-        shadowRy: 8,
-        isHearth: true,
-        onNaturalGround: false
-      });
-      addHotspot({
-        id: 'hs_festival',
-        actionId: 'hold_festival',
-        x: 320,
-        y: hearthY,
-        hitR: 28,
-        showTag: true,
-        tagText: isOcean ? '潮汐庆典坛' : '庆典火塘',
-        tagX: 320,
-        tagY: hearthY + 22,
-        tagAlign: 'top',
-        title: isOcean ? '主礁潮汐庆典广场' : '中枢广场 · 文明火塘',
-        tag: '士气欢庆',
-        desc: isOcean
-          ? '在发光珍珠喷泉广场举办潮汐欢庆盛典，大幅提振族群士气！'
-          : '在中央石砖广场燃旺圣火举办庆典，提振全城居民士气！',
-        extra: '点击举办庆典（士气 +5%）'
-      });
+      if (!hasHallUpgrade) {
+        addStruct({
+          id: 'center_hall',
+          spriteKey: isOcean ? 'aoe_o_hearth' : 'aoe_camp_hearth',
+          x: 320,
+          y: hallY,
+          scale: isOcean ? 0.78 : 0.82,
+          shadowRx: 24,
+          shadowRy: 10,
+          isHall: true,
+          isHearth: true,
+          onNaturalGround: false
+        });
+        addHotspot({
+          id: 'hs_stoke_center',
+          actionId: 'stoke_center',
+          x: 320,
+          y: hallY - 12,
+          hitR: 34,
+          showTag: true,
+          tagText: isOcean ? '浅礁热泉' : '部落火塘',
+          tagX: 320,
+          tagY: hallY - 46,
+          tagAlign: 'bottom',
+          title: isOcean ? '浅礁部落热泉' : '部落营地火塘',
+          tag: isOcean ? '聚落核心' : '薪火核心',
+          desc: isOcean
+            ? '疏通浅礁暖泉核心，提振族群干劲并采集基础藻粮。'
+            : '添柴旺火凝聚部落人心，提振营建干劲并筹集食源。',
+          extra: '点击振奋民心 · 点击入口标签步入室内'
+        });
+      } else {
+        let hallKey;
+        let hallScale;
+        if (isOcean) {
+          hallKey = era <= 1 ? 'aoe_o_e1_hall' : (era === 2 ? 'aoe_o_e2_villa' : 'aoe_o_e2_temple');
+          hallScale = 0.82;
+        } else {
+          hallKey = era <= 1 ? 'aoe_e1_longhouse' : (era === 2 ? 'aoe_e2_villa' : 'aoe_e2_temple');
+          hallScale = 0.86;
+        }
+        addStruct({
+          id: 'center_hall',
+          spriteKey: hallKey,
+          x: 320,
+          y: hallY,
+          scale: hallScale,
+          shadowRx: 36,
+          shadowRy: 14,
+          isHall: true,
+          onNaturalGround: false
+        });
+        addHotspot({
+          id: 'hs_stoke_center',
+          actionId: 'stoke_center',
+          x: 320,
+          y: hallY - 18,
+          hitR: 34,
+          showTag: false,
+          title: isOcean ? '主礁议事圣殿' : '中枢议事大殿',
+          tag: isOcean ? '中枢政务' : '文明中枢',
+          desc: isOcean
+            ? '疏通主礁热泉核心，提振全礁族群生产干劲与粮产补给。'
+            : '振奋主城中枢民心，提升全城生产干劲并筹集粮饷补给。',
+          extra: '点击振奋民心 · 点击入口标签步入室内'
+        });
 
-      // --- West Plaza Market (Land: 242,218 inside diamond W wing; Ocean: 158,192 on West flat coral-sand pad) ---
-      const mktKey = isOcean
-        ? (era <= 1 && getBldCount(state, 'market') === 0 ? 'aoe_o_e1_workshop' : 'aoe_o_e2_market')
-        : (era <= 1 && getBldCount(state, 'market') === 0 ? 'aoe_pavilion_tent' : 'aoe_e2_market');
-      const mktX = isOcean ? 158 : 242;
-      const mktY = isOcean ? 192 : 218;
-      addStruct({
-        id: 'center_market',
-        spriteKey: mktKey,
-        x: mktX,
-        y: mktY,
-        scale: isOcean ? 0.76 : (mktKey.indexOf('market') >= 0 ? 0.76 : 0.80),
-        shadowRx: 32,
-        shadowRy: 12,
-        onNaturalGround: isOcean
-      });
-      addHotspot({
-        id: 'hs_center_market',
-        actionId: 'visit_market',
-        x: mktX,
-        y: mktY - 12,
-        hitR: 32,
-        showTag: true,
-        tagText: isOcean ? '珠贝市集' : '中枢集市',
-        tagX: mktX,
-        tagY: mktY - 50,
-        tagAlign: 'bottom',
-        title: isOcean ? '浅礁珠贝交易市集' : '中枢繁华集市',
-        tag: '商贸巡访',
-        desc: isOcean
-          ? '巡访珊瑚廊市易货商摊，征收珠贝贸易收益或交换藻粮。'
-          : '巡访中枢集市商铺摊位，收取商贸税收或调剂食源物资。',
-        extra: '点击巡访集市'
-      });
+        // --- Central Hearth / Festival Plaza Ring (appears south of Main Hall once hall upgrades) ---
+        const hearthY = isOcean ? 228 : 248;
+        addStruct({
+          id: 'center_hearth',
+          spriteKey: isOcean ? 'aoe_o_hearth' : 'aoe_camp_hearth',
+          x: 320,
+          y: hearthY,
+          scale: isOcean ? 0.70 : 0.74,
+          shadowRx: 20,
+          shadowRy: 8,
+          isHearth: true,
+          onNaturalGround: false
+        });
+        addHotspot({
+          id: 'hs_festival',
+          actionId: 'hold_festival',
+          x: 320,
+          y: hearthY,
+          hitR: 28,
+          showTag: true,
+          tagText: isOcean ? '潮汐庆典坛' : '庆典火塘',
+          tagX: 320,
+          tagY: hearthY + 22,
+          tagAlign: 'top',
+          title: isOcean ? '主礁潮汐庆典广场' : '中枢广场 · 文明火塘',
+          tag: '士气欢庆',
+          desc: isOcean
+            ? '在发光珍珠喷泉广场举办潮汐欢庆盛典，大幅提振族群士气！'
+            : '在中央石砖广场燃旺圣火举办庆典，提振全城居民士气！',
+          extra: '点击举办庆典（士气 +5%）'
+        });
+      }
 
-      // --- East Plaza Artisan Craft Bench (Land: 398,218 inside diamond E wing; Ocean: 478,192 on East flat pad) ---
-      const craftX = isOcean ? 478 : 398;
-      const craftY = isOcean ? 192 : 218;
-      addStruct({
-        id: 'center_craft',
-        spriteKey: isOcean ? 'aoe_o_e1_workshop' : 'aoe_e1_workshop',
-        x: craftX,
-        y: craftY,
-        scale: isOcean ? 0.78 : 0.76,
-        shadowRx: 26,
-        shadowRy: 10,
-        onNaturalGround: isOcean
-      });
-      addHotspot({
-        id: 'hs_center_craft',
-        actionId: 'craft_bench',
-        x: craftX,
-        y: craftY - 10,
-        hitR: 32,
-        showTag: true,
-        tagText: isOcean ? '匠作礁台' : '百工器作',
-        tagX: craftX,
-        tagY: craftY - 46,
-        tagAlign: 'bottom',
-        title: isOcean ? '中枢匠作工台' : '中枢百工器作坊',
-        tag: '工坊加速',
-        desc: isOcean
-          ? '整备礁石刻刀与贝壳模具，提升手工作坊效率并采收巨藻建材。'
-          : '整备器作案台与工具，提升工坊产能并筹集优质建材。',
-        extra: '点击整备工坊（+25%效率）'
-      });
+      // --- West Plaza Market (STRICTLY built-only: market > 0) ---
+      if (getBldCount(state, 'market') > 0) {
+        const mktKey = isOcean ? 'aoe_o_e2_market' : (era <= 1 ? 'aoe_pavilion_tent' : 'aoe_e2_market');
+        const mktX = isOcean ? 158 : 242;
+        const mktY = isOcean ? 192 : 218;
+        addStruct({
+          id: 'center_market',
+          spriteKey: mktKey,
+          x: mktX,
+          y: mktY,
+          scale: isOcean ? 0.76 : (mktKey.indexOf('market') >= 0 ? 0.76 : 0.80),
+          shadowRx: 32,
+          shadowRy: 12,
+          onNaturalGround: isOcean
+        });
+        addHotspot({
+          id: 'hs_center_market',
+          actionId: 'visit_market',
+          x: mktX,
+          y: mktY - 12,
+          hitR: 32,
+          showTag: true,
+          tagText: isOcean ? '珠贝市集' : '中枢集市',
+          tagX: mktX,
+          tagY: mktY - 50,
+          tagAlign: 'bottom',
+          title: isOcean ? '浅礁珠贝交易市集' : '中枢繁华集市',
+          tag: '商贸巡访',
+          desc: isOcean
+            ? '巡访珊瑚廊市易货商摊，征收珠贝贸易收益或交换藻粮。'
+            : '巡访中枢集市商铺摊位，收取商贸税收或调剂食源物资。',
+          extra: '点击巡访集市'
+        });
+      }
 
-      // --- NE Treasury / Library Tax Hall (Land: 502,90 in NE flat meadow; Ocean: 524,148 on upper-East flat pad) ---
-      const taxKey = isOcean
-        ? (era >= 3 ? 'aoe_o_e3_insula' : (era === 2 ? 'aoe_o_e2_villa' : 'aoe_o_e1_hall'))
-        : (era >= 3 ? 'aoe_e3_insula' : (era === 2 ? 'aoe_e2_villa' : 'aoe_e1_longhouse'));
-      const taxX = isOcean ? 524 : 502;
-      const taxY = isOcean ? 148 : 90;
-      addStruct({
-        id: 'center_tax_hall',
-        spriteKey: taxKey,
-        x: taxX,
-        y: taxY,
-        scale: isOcean ? 0.72 : 0.80,
-        shadowRx: 26,
-        shadowRy: 10,
-        onNaturalGround: true
-      });
-      addHotspot({
-        id: 'hs_center_tax',
-        actionId: 'collect_tax',
-        x: taxX,
-        y: taxY - 12,
-        hitR: 30,
-        showTag: era >= 3 || getBldCount(state, 'library') === 0,
-        tagText: isOcean ? '珠贝税署' : '国库税署',
-        tagX: taxX,
-        tagY: taxY - 50,
-        tagAlign: 'bottom',
-        title: isOcean ? '深海税署与典籍室' : '城邦税署与藏书厅',
-        tag: '税关巡查',
-        desc: isOcean
-          ? '核验礁邦税账与珠贝库藏，按族群规模即时结算一笔国库收益。'
-          : '巡查税关与账目簿册，按城邦人口规模即时征收一笔国库税收。',
-        extra: '点击巡查税关'
-      });
+      // --- East Plaza Artisan Craft Bench (STRICTLY built-only: workshop > 0 || weaver > 0) ---
+      if (getBldCount(state, 'workshop') > 0 || getBldCount(state, 'weaver') > 0) {
+        const craftX = isOcean ? 478 : 398;
+        const craftY = isOcean ? 192 : 218;
+        addStruct({
+          id: 'center_craft',
+          spriteKey: isOcean ? 'aoe_o_e1_workshop' : 'aoe_e1_workshop',
+          x: craftX,
+          y: craftY,
+          scale: isOcean ? 0.78 : 0.76,
+          shadowRx: 26,
+          shadowRy: 10,
+          onNaturalGround: isOcean
+        });
+        addHotspot({
+          id: 'hs_center_craft',
+          actionId: 'craft_bench',
+          x: craftX,
+          y: craftY - 10,
+          hitR: 32,
+          showTag: true,
+          tagText: isOcean ? '匠作礁台' : '百工器作',
+          tagX: craftX,
+          tagY: craftY - 46,
+          tagAlign: 'bottom',
+          title: isOcean ? '中枢匠作工台' : '中枢百工器作坊',
+          tag: '工坊加速',
+          desc: isOcean
+            ? '整备礁石刻刀与贝壳模具，提升手工作坊效率并采收巨藻建材。'
+            : '整备器作案台与工具，提升工坊产能并筹集优质建材。',
+          extra: '点击整备工坊（+25%效率）'
+        });
+      }
 
-      // --- Dynamic Outer Residences (Land: open grass meadows; Ocean: flat coral-sand pads off 2:1 basalt causeways!) ---
+      // --- NE Treasury / Pre-Era-3 Library Hall (STRICTLY built-only: treasury_bank > 0 || (era < 3 && library > 0)) ---
+      const hasTreasury = getBldCount(state, 'treasury_bank') > 0;
+      const hasCenterLibrary = era < 3 && getBldCount(state, 'library') > 0;
+      if (hasTreasury || hasCenterLibrary) {
+        const taxKey = isOcean
+          ? (era >= 3 ? 'aoe_o_e3_insula' : (era === 2 ? 'aoe_o_e2_villa' : 'aoe_o_e1_hall'))
+          : (era >= 3 ? 'aoe_e3_insula' : (era === 2 ? 'aoe_e2_villa' : 'aoe_e1_longhouse'));
+        const taxX = isOcean ? 524 : 502;
+        const taxY = isOcean ? 148 : 90;
+        addStruct({
+          id: 'center_tax_hall',
+          spriteKey: taxKey,
+          x: taxX,
+          y: taxY,
+          scale: isOcean ? 0.72 : 0.80,
+          shadowRx: 26,
+          shadowRy: 10,
+          onNaturalGround: true
+        });
+        if (hasTreasury) {
+          addHotspot({
+            id: 'hs_center_tax',
+            actionId: 'collect_tax',
+            x: taxX,
+            y: taxY - 12,
+            hitR: 30,
+            showTag: !hasCenterLibrary,
+            tagText: isOcean ? '珠贝税署' : '国库税署',
+            tagX: taxX,
+            tagY: taxY - 50,
+            tagAlign: 'bottom',
+            title: isOcean ? '深海税署与金库' : '城邦税署与国库',
+            tag: '税关巡查',
+            desc: isOcean
+              ? '核验礁邦税账与珠贝库藏，按族群规模即时结算一笔国库收益。'
+              : '巡查税关与账目簿册，按城邦人口规模即时征收一笔国库税收。',
+            extra: '点击巡查税关'
+          });
+        }
+      }
+
+      // --- Dynamic Outer Residences (STRICTLY built-only: 0 homes when totalHome === 0!) ---
       const houseSlots = isOcean
         ? [
             { x: 112, y: 146, s: 0.74 },
@@ -784,7 +838,7 @@
             { x: 226, y: 322, s: 0.76 },
             { x: 414, y: 322, s: 0.76 }
           ];
-      const homeCount = clamp(Math.max(2, Math.ceil(totalHome / 2)), 2, houseSlots.length);
+      const homeCount = totalHome <= 0 ? 0 : clamp(Math.ceil(totalHome / 2), 1, houseSlots.length);
       for (let i = 0; i < homeCount; i++) {
         const sl = houseSlots[i];
         let hk;
@@ -809,9 +863,21 @@
         });
       }
 
-      // --- Corner Foliage omitted: both new 2:1 isometric center terrains paint lush corner olive/coral frames natively ---
-
-      if (isOcean) {
+      if (!hasHallUpgrade) {
+        if (isOcean) {
+          waypoints.push(
+            { x: 292, y: 188, work: true, kind: 'hearth' },
+            { x: 348, y: 188, work: true, kind: 'hearth' },
+            { x: 320, y: 206, work: false }
+          );
+        } else {
+          waypoints.push(
+            { x: 294, y: 206, work: true, kind: 'hearth' },
+            { x: 346, y: 206, work: true, kind: 'hearth' },
+            { x: 320, y: 224, work: false }
+          );
+        }
+      } else if (isOcean) {
         waypoints.push(
           { x: 266, y: 184, work: true, kind: 'craft' },
           { x: 374, y: 184, work: true, kind: 'craft' },
@@ -836,79 +902,91 @@
         );
       }
     } else if (subId === 'industry') {
-      // --- Main Smelter / Blast Furnace (Land: 312,146 clear of grates; Ocean: 332,148 exact north diamond tile center, scale 0.62 -> 0px canal touch!) ---
-      const mainFurnaceKey = isOcean
-        ? (era <= 1 ? 'aoe_o_e1_workshop' : (era === 2 ? 'aoe_o_e2_foundry' : 'aoe_o_e3_furnace'))
-        : (era <= 1 ? 'aoe_e1_kiln' : (era === 2 ? 'aoe_e2_foundry' : 'aoe_e3_furnace'));
-      const fX = isOcean ? 332 : 312;
-      const fY = isOcean ? 148 : 146;
-      addStruct({
-        id: 'ind_smelter_main',
-        spriteKey: mainFurnaceKey,
-        x: fX,
-        y: fY,
-        scale: isOcean ? 0.62 : 0.86,
-        shadowRx: isOcean ? 26 : 36,
-        shadowRy: isOcean ? 10 : 14,
-        onNaturalGround: false,
-        smoke: true,
-        smokeOx: isOcean ? 0 : -10,
-        smokeOy: isOcean ? (era >= 3 ? -46 : -38) : (era >= 3 ? -64 : -52)
-      });
-      addHotspot({
-        id: 'hs_stoke_smelter',
-        actionId: 'stoke_smelter',
-        x: fX,
-        y: fY - 14,
-        hitR: 34,
-        showTag: true,
-        tagText: isOcean ? '热液高炉' : '高炉鼓风',
-        tagX: fX,
-        tagY: fY - (isOcean ? 50 : 62),
-        tagAlign: 'bottom',
-        title: isOcean ? '高压热液熔铸核心' : '核心冶炼高炉',
-        tag: isOcean ? '热泉增压' : '鼓风旺炉',
-        desc: isOcean
-          ? '引流深海热泉高压增温，大幅提升金属熔铸速度并采集富矿！'
-          : '亲自拉动风箱鼓风提温，加速金属冶炼效率并补充矿料！',
-        extra: '点击鼓风增压（冶炼 +15%）'
-      });
+      const smelterCnt = getBldCount(state, 'smelter');
+      const glassCnt = getBldCount(state, 'glass_foundry');
+      const steamCnt = getBldCount(state, 'steam_boiler');
+      const smelterTotal = smelterCnt + glassCnt + steamCnt;
+      const workshopCnt = getBldCount(state, 'workshop');
+      const weaverCnt = getBldCount(state, 'weaver');
+      const lumberCnt = getBldCount(state, 'lumber_camp');
+      const shedCnt = getBldCount(state, 'shed');
 
-      // --- West Artisan Workshop (Land: 212,186; Ocean: 266,179 exact west diamond tile center, scale 0.66 -> 0px canal touch!) ---
-      const wX = isOcean ? 266 : 212;
-      const wY = isOcean ? 179 : 186;
-      addStruct({
-        id: 'ind_workshop',
-        spriteKey: isOcean ? 'aoe_o_e1_workshop' : 'aoe_e1_workshop',
-        x: wX,
-        y: wY,
-        scale: isOcean ? 0.66 : 0.84,
-        shadowRx: isOcean ? 22 : 28,
-        shadowRy: isOcean ? 9 : 11,
-        onNaturalGround: false
-      });
-      addHotspot({
-        id: 'hs_ind_craft',
-        actionId: 'craft_bench',
-        x: wX,
-        y: wY - 10,
-        hitR: 30,
-        showTag: true,
-        tagText: isOcean ? '精密礁坊' : '百工工坊',
-        tagX: wX,
-        tagY: wY - (isOcean ? 38 : 46),
-        tagAlign: 'bottom',
-        title: isOcean ? '精密贝骨器作礁坊' : '专业化器作工坊',
-        tag: '匠作加速',
-        desc: isOcean
-          ? '检修工具刻槽并整理成品，大幅提升手工作坊制造速度。'
-          : '整备工作台与铸模，提升全部手工与工业制造速率。',
-        extra: '点击整备工坊（+25%效率）'
-      });
+      // --- Main Smelter / Blast Furnace (STRICTLY built-only: smelter/glass_foundry/steam_boiler > 0) ---
+      if (smelterTotal > 0) {
+        const mainFurnaceKey = isOcean
+          ? (era <= 1 ? 'aoe_o_e1_workshop' : (era === 2 ? 'aoe_o_e2_foundry' : 'aoe_o_e3_furnace'))
+          : (era <= 1 ? 'aoe_e1_kiln' : (era === 2 ? 'aoe_e2_foundry' : 'aoe_e3_furnace'));
+        const fX = isOcean ? 332 : 312;
+        const fY = isOcean ? 148 : 146;
+        addStruct({
+          id: 'ind_smelter_main',
+          spriteKey: mainFurnaceKey,
+          x: fX,
+          y: fY,
+          scale: isOcean ? 0.62 : 0.86,
+          shadowRx: isOcean ? 26 : 36,
+          shadowRy: isOcean ? 10 : 14,
+          onNaturalGround: false,
+          smoke: true,
+          smokeOx: isOcean ? 0 : -10,
+          smokeOy: isOcean ? (era >= 3 ? -46 : -38) : (era >= 3 ? -64 : -52)
+        });
+        addHotspot({
+          id: 'hs_stoke_smelter',
+          actionId: 'stoke_smelter',
+          x: fX,
+          y: fY - 14,
+          hitR: 34,
+          showTag: true,
+          tagText: isOcean ? '热液高炉' : '高炉鼓风',
+          tagX: fX,
+          tagY: fY - (isOcean ? 50 : 62),
+          tagAlign: 'bottom',
+          title: isOcean ? '高压热液熔铸核心' : '核心冶炼高炉',
+          tag: isOcean ? '热泉增压' : '鼓风旺炉',
+          desc: isOcean
+            ? '引流深海热泉高压增温，大幅提升金属熔铸速度并采集富矿！'
+            : '亲自拉动风箱鼓风提温，加速金属冶炼效率并补充矿料！',
+          extra: '点击鼓风增压（冶炼 +15%）'
+        });
+      }
 
-      // --- East Secondary Foundry (Land: 424,176; Ocean: 386,178 exact east diamond tile center, scale 0.62!) ---
-      const hasSecondForge = era >= 2 || (getBldCount(state, 'smelter') + getBldCount(state, 'glass_foundry') + getBldCount(state, 'steam_boiler')) >= 2;
-      if (hasSecondForge) {
+      // --- West Artisan Workshop (STRICTLY built-only: workshop > 0 || weaver > 0) ---
+      if (workshopCnt > 0 || weaverCnt > 0) {
+        const wX = isOcean ? 266 : 212;
+        const wY = isOcean ? 179 : 186;
+        addStruct({
+          id: 'ind_workshop',
+          spriteKey: isOcean ? 'aoe_o_e1_workshop' : 'aoe_e1_workshop',
+          x: wX,
+          y: wY,
+          scale: isOcean ? 0.66 : 0.84,
+          shadowRx: isOcean ? 22 : 28,
+          shadowRy: isOcean ? 9 : 11,
+          onNaturalGround: false
+        });
+        addHotspot({
+          id: 'hs_ind_craft',
+          actionId: 'craft_bench',
+          x: wX,
+          y: wY - 10,
+          hitR: 30,
+          showTag: true,
+          tagText: isOcean ? '精密礁坊' : '百工工坊',
+          tagX: wX,
+          tagY: wY - (isOcean ? 38 : 46),
+          tagAlign: 'bottom',
+          title: isOcean ? '精密贝骨器作礁坊' : '专业化器作工坊',
+          tag: '匠作加速',
+          desc: isOcean
+            ? '检修工具刻槽并整理成品，大幅提升手工作坊制造速度。'
+            : '整备工作台与铸模，提升全部手工与工业制造速率。',
+          extra: '点击整备工坊（+25%效率）'
+        });
+      }
+
+      // --- East Secondary Foundry (STRICTLY built-only: smelter + glass + steam >= 2) ---
+      if (smelterTotal >= 2) {
         const secKey = isOcean
           ? (era >= 3 ? 'aoe_o_e2_foundry' : 'aoe_o_e1_hall')
           : (era >= 2 ? 'aoe_e2_foundry' : 'aoe_e1_kiln');
@@ -922,13 +1000,13 @@
           shadowRy: isOcean ? 10 : 12,
           onNaturalGround: false,
           smoke: true,
-          steam: getBldCount(state, 'steam_boiler') > 0 || era >= 3,
+          steam: steamCnt > 0,
           smokeOx: isOcean ? 2 : 12,
           smokeOy: isOcean ? -40 : -54
         });
       }
 
-      // --- SW Lumber / Kelp Timber Yard (Land: 196,254; Ocean: 206,212 exact SW diamond tile center!) ---
+      // --- SW Natural Timber / Kelp Gathering Yard (always available; upgrades visually once lumber_camp > 0) ---
       if (isOcean) {
         addStruct({ id: 'ind_kelp_1', spriteKey: 'aoe_o_cleared_1', x: 206, y: 212, scale: 0.92, shadowRx: 16, shadowRy: 6, onNaturalGround: false });
         addStruct({ id: 'ind_kelp_2', spriteKey: 'aoe_o_kelp_2', x: 192, y: 208, scale: 0.48, shadowRx: 10, shadowRy: 4, isFoliage: true, onNaturalGround: false, skipFootpath: true, skipBaseTufts: true });
@@ -936,7 +1014,7 @@
       } else {
         addStruct({ id: 'ind_logs_1', spriteKey: 'aoe_stump_logs_2', x: 196, y: 254, scale: 0.82, shadowRx: 20, shadowRy: 8, onNaturalGround: false });
         addStruct({ id: 'ind_logs_2', spriteKey: 'aoe_stump_logs_1', x: 224, y: 264, scale: 0.76, shadowRx: 16, shadowRy: 6, onNaturalGround: false, skipFootpath: true });
-        if (getBldCount(state, 'lumber_camp') > 0) {
+        if (lumberCnt > 0) {
           addStruct({ id: 'ind_lumber_hut', spriteKey: 'aoe_e1_hut', x: 136, y: 218, scale: 0.76, shadowRx: 20, shadowRy: 8, onNaturalGround: false });
         }
       }
@@ -949,68 +1027,74 @@
         y: lumY,
         hitR: 30,
         showTag: true,
-        tagText: isOcean ? '巨藻材场' : '伐木料场',
+        tagText: lumberCnt > 0
+          ? (isOcean ? '巨藻材场' : '伐木料场')
+          : (isOcean ? '天然巨藻丛' : '原始林木'),
         tagX: lumX,
         tagY: lumY + 24,
         tagAlign: 'top',
-        title: isOcean ? '巨藻建材堆场' : '原木备料场',
+        title: lumberCnt > 0
+          ? (isOcean ? '巨藻建材堆场' : '原木备料场')
+          : (isOcean ? '天然深海巨藻丛' : '原始林木采集点'),
         tag: '建材采收',
-        desc: isOcean
-          ? '收割并捆扎坚韧的深海巨藻主干，立即补充一批建材储备！'
-          : '装运切锯整齐的优质原木料垛，立即补充一批木材储备！',
+        desc: lumberCnt > 0
+          ? (isOcean ? '收割并捆扎坚韧的深海巨藻主干，立即补充一批建材储备！' : '装运切锯整齐的优质原木料垛，立即补充一批木材储备！')
+          : (isOcean ? '采收天然生长的深海巨藻主干，立即补充基础建材储备。' : '采集林缘自然倒木与枝干，立即补充基础木材储备。'),
         extra: '点击立即采收建材'
       });
 
-      // --- SE Masonry / Basalt Kiln Yard (Land: 416,256; Ocean: 323,212 exact south-center diamond tile center, scale 0.64!) ---
-      const kilnX = isOcean ? 323 : 416;
-      const kilnY = isOcean ? 212 : 256;
-      addStruct({
-        id: 'ind_masonry_kiln',
-        spriteKey: isOcean ? 'aoe_o_e1_hall' : 'aoe_e1_kiln',
-        x: kilnX,
-        y: kilnY,
-        scale: isOcean ? 0.64 : 0.82,
-        shadowRx: isOcean ? 22 : 26,
-        shadowRy: isOcean ? 9 : 10,
-        onNaturalGround: false,
-        smoke: !isOcean,
-        smokeOx: 0,
-        smokeOy: -44
-      });
-      if (!isOcean) {
+      // --- SE Masonry / Basalt Kiln Yard (STRICTLY built-only: smelter > 0 || shed > 0) ---
+      if (smelterCnt > 0 || shedCnt > 0) {
+        const kilnX = isOcean ? 323 : 416;
+        const kilnY = isOcean ? 212 : 256;
         addStruct({
-          id: 'ind_masonry_pile',
-          spriteKey: 'aoe_bush_rock_1',
-          x: 374,
-          y: 268,
-          scale: 0.82,
-          shadowRx: 16,
-          shadowRy: 6,
+          id: 'ind_masonry_kiln',
+          spriteKey: isOcean ? 'aoe_o_e1_hall' : 'aoe_e1_kiln',
+          x: kilnX,
+          y: kilnY,
+          scale: isOcean ? 0.64 : 0.82,
+          shadowRx: isOcean ? 22 : 26,
+          shadowRy: isOcean ? 9 : 10,
           onNaturalGround: false,
-          skipFootpath: true
+          smoke: !isOcean,
+          smokeOx: 0,
+          smokeOy: -44
+        });
+        if (!isOcean) {
+          addStruct({
+            id: 'ind_masonry_pile',
+            spriteKey: 'aoe_bush_rock_1',
+            x: 374,
+            y: 268,
+            scale: 0.82,
+            shadowRx: 16,
+            shadowRy: 6,
+            onNaturalGround: false,
+            skipFootpath: true
+          });
+        }
+        addHotspot({
+          id: 'hs_pour_masonry',
+          actionId: 'pour_masonry',
+          x: kilnX,
+          y: kilnY - 8,
+          hitR: 32,
+          showTag: true,
+          tagText: isOcean ? '玄武陶台' : '烧砖陶窑',
+          tagX: kilnX,
+          tagY: kilnY + 22,
+          tagAlign: 'top',
+          title: isOcean ? '玄武岩浇筑整备台' : '砖石砌料烧制窑',
+          tag: '砌料整备',
+          desc: isOcean
+            ? '整备热液胶结玄武砌料，补充礁石储备并加速工坊营造！'
+            : '出窑整备标准烧制砖石，补充石料并加速全城制造效率！',
+          extra: '点击整备砌料（石料 + 工坊加速）'
         });
       }
-      addHotspot({
-        id: 'hs_pour_masonry',
-        actionId: 'pour_masonry',
-        x: kilnX,
-        y: kilnY - 8,
-        hitR: 32,
-        showTag: true,
-        tagText: isOcean ? '玄武陶台' : '烧砖陶窑',
-        tagX: kilnX,
-        tagY: kilnY + 22,
-        tagAlign: 'top',
-        title: isOcean ? '玄武岩浇筑整备台' : '砖石砌料烧制窑',
-        tag: '砌料整备',
-        desc: isOcean
-          ? '整备热液胶结玄武砌料，补充礁石储备并加速工坊营造！'
-          : '出窑整备标准烧制砖石，补充石料并加速全城制造效率！',
-        extra: '点击整备砌料（石料 + 工坊加速）'
-      });
 
-      // --- Optional Extra Storage (Ocean: 447,212 exact SE diamond tile center, scale 0.62!; Land: 136,218) ---
-      if (getBldCount(state, 'weaver') + getBldCount(state, 'shed') + getBldCount(state, 'workshop') >= 3) {
+      // --- Extra Storage Shed (STRICTLY built-only: shed > 0 || weaver > 0) ---
+      if (shedCnt > 0 || weaverCnt > 0) {
         if (isOcean) {
           addStruct({
             id: 'ind_shed_south',
@@ -1022,7 +1106,7 @@
             shadowRy: 8,
             onNaturalGround: false
           });
-        } else if (getBldCount(state, 'lumber_camp') === 0) {
+        } else if (lumberCnt === 0) {
           addStruct({
             id: 'ind_shed_south',
             spriteKey: 'aoe_e1_granary',
@@ -1036,7 +1120,21 @@
         }
       }
 
-      if (isOcean) {
+      if (smelterTotal === 0 && workshopCnt === 0 && weaverCnt === 0 && shedCnt === 0) {
+        if (isOcean) {
+          waypoints.push(
+            { x: 228, y: 214, work: true, kind: 'wood' },
+            { x: 266, y: 202, work: false },
+            { x: 206, y: 230, work: true, kind: 'wood' }
+          );
+        } else {
+          waypoints.push(
+            { x: 222, y: 244, work: true, kind: 'wood' },
+            { x: 264, y: 236, work: false },
+            { x: 186, y: 262, work: true, kind: 'wood' }
+          );
+        }
+      } else if (isOcean) {
         waypoints.push(
           { x: 298, y: 168, work: true, kind: 'forge' },
           { x: 342, y: 176, work: true, kind: 'forge' },
@@ -1058,101 +1156,108 @@
         );
       }
     } else if (subId === 'farm') {
-      // --- Primary Windmill / Tidal Turbine (Pixel-mask verified ZERO wheat/kelp overlap!) ---
-      // Land: (289,198) central dirt crossroads; Ocean: (206,152) wide bright stone walkway clearing!
-      const m1X = isOcean ? 206 : 289;
-      const m1Y = isOcean ? 152 : 198;
-      addStruct({
-        id: 'farm_mill_1',
-        spriteKey: isOcean ? 'aoe_o_e2_turbine' : 'aoe_e2_windmill',
-        x: m1X,
-        y: m1Y,
-        scale: isOcean ? 0.78 : 0.84,
-        shadowRx: 24,
-        shadowRy: 9,
-        onNaturalGround: true,
-        windmill: true
-      });
-      addHotspot({
-        id: 'hs_mill_wheel',
-        actionId: 'toggle_mill_wheel',
-        x: m1X,
-        y: m1Y - 18,
-        hitR: 34,
-        showTag: true,
-        tagText: isOcean ? '潮汐涡轮' : '风车磨坊',
-        tagX: m1X,
-        tagY: m1Y - 64,
-        tagAlign: 'bottom',
-        title: isOcean ? '深海潮汐涡轮站' : '谷物风车磨坊',
-        tag: '动力传动',
-        desc: isOcean
-          ? '校准洋流涡轮叶片角度，加速藻粮加工与动力传动（25秒）！'
-          : '调紧风车帆布与石磨齿轮，加速农粮研磨与机械传动（25秒）！',
-        extra: '点击加速磨坊传动'
-      });
+      const watermillCount = getBldCount(state, 'watermill');
+      const granaryCount = getBldCount(state, 'granary');
+      const farmCount = getBldCount(state, 'farm');
+      const irrigationCount = getBldCount(state, 'irrigation');
 
-      // --- Secondary Windmill / Turbine (Land: 213,128 wide NW dirt hub; Ocean: 316,224 wide central stone walkway!) ---
-      if (era >= 2 || getBldCount(state, 'watermill') > 0 || getBldCount(state, 'farm') >= 3) {
+      // --- Primary Windmill / Tidal Turbine (STRICTLY built-only: watermill > 0) ---
+      if (watermillCount > 0) {
+        const m1X = isOcean ? 206 : 289;
+        const m1Y = isOcean ? 152 : 198;
         addStruct({
-          id: 'farm_mill_2',
+          id: 'farm_mill_1',
           spriteKey: isOcean ? 'aoe_o_e2_turbine' : 'aoe_e2_windmill',
-          x: isOcean ? 316 : 213,
-          y: isOcean ? 224 : 128,
-          scale: isOcean ? 0.76 : 0.80,
-          shadowRx: 22,
+          x: m1X,
+          y: m1Y,
+          scale: isOcean ? 0.78 : 0.84,
+          shadowRx: 24,
           shadowRy: 9,
           onNaturalGround: true,
           windmill: true
         });
+        addHotspot({
+          id: 'hs_mill_wheel',
+          actionId: 'toggle_mill_wheel',
+          x: m1X,
+          y: m1Y - 18,
+          hitR: 34,
+          showTag: true,
+          tagText: isOcean ? '潮汐涡轮' : '风车磨坊',
+          tagX: m1X,
+          tagY: m1Y - 64,
+          tagAlign: 'bottom',
+          title: isOcean ? '深海潮汐涡轮站' : '谷物风车磨坊',
+          tag: '动力传动',
+          desc: isOcean
+            ? '校准洋流涡轮叶片角度，加速藻粮加工与动力传动（25秒）！'
+            : '调紧风车帆布与石磨齿轮，加速农粮研磨与机械传动（25秒）！',
+          extra: '点击加速磨坊传动'
+        });
+
+        // --- Secondary Windmill / Turbine (STRICTLY built-only: watermill >= 2) ---
+        if (watermillCount >= 2) {
+          addStruct({
+            id: 'farm_mill_2',
+            spriteKey: isOcean ? 'aoe_o_e2_turbine' : 'aoe_e2_windmill',
+            x: isOcean ? 316 : 213,
+            y: isOcean ? 224 : 128,
+            scale: isOcean ? 0.76 : 0.80,
+            shadowRx: 22,
+            shadowRy: 9,
+            onNaturalGround: true,
+            windmill: true
+          });
+        }
       }
 
-      // --- Primary & Secondary Granary (Land: 101,56 & 474,52; Ocean: 160,64 & 530,58 — 100% off bridge/furrows!) ---
-      const g1X = isOcean ? 160 : 101;
-      const g1Y = isOcean ? 64 : 56;
-      addStruct({
-        id: 'farm_granary_1',
-        spriteKey: isOcean ? 'aoe_o_e1_granary' : 'aoe_e1_granary',
-        x: g1X,
-        y: g1Y,
-        scale: isOcean ? 0.76 : 0.78,
-        shadowRx: 22,
-        shadowRy: 9,
-        onNaturalGround: true
-      });
-      if (getBldCount(state, 'granary') >= 2) {
+      // --- Primary & Secondary Granary (STRICTLY built-only: granary > 0 / >= 2) ---
+      if (granaryCount > 0) {
+        const g1X = isOcean ? 160 : 101;
+        const g1Y = isOcean ? 64 : 56;
         addStruct({
-          id: 'farm_granary_2',
+          id: 'farm_granary_1',
           spriteKey: isOcean ? 'aoe_o_e1_granary' : 'aoe_e1_granary',
-          x: isOcean ? 530 : 474,
-          y: isOcean ? 58 : 52,
-          scale: isOcean ? 0.72 : 0.74,
-          shadowRx: 20,
-          shadowRy: 8,
+          x: g1X,
+          y: g1Y,
+          scale: isOcean ? 0.76 : 0.78,
+          shadowRx: 22,
+          shadowRy: 9,
           onNaturalGround: true
         });
+        if (granaryCount >= 2) {
+          addStruct({
+            id: 'farm_granary_2',
+            spriteKey: isOcean ? 'aoe_o_e1_granary' : 'aoe_e1_granary',
+            x: isOcean ? 530 : 474,
+            y: isOcean ? 58 : 52,
+            scale: isOcean ? 0.72 : 0.74,
+            shadowRx: 20,
+            shadowRy: 8,
+            onNaturalGround: true
+          });
+        }
+        addHotspot({
+          id: 'hs_granary',
+          actionId: 'check_granary',
+          x: g1X,
+          y: g1Y - 12,
+          hitR: 32,
+          showTag: true,
+          tagText: isOcean ? '冷礁粮仓' : '通风粮仓',
+          tagX: g1X,
+          tagY: g1Y + 16,
+          tagAlign: 'top',
+          title: isOcean ? '低温冷礁储粮仓' : '高架通风大粮仓',
+          tag: '仓储保鲜',
+          desc: isOcean
+            ? '巡检冷流保鲜阀并清点藻贝储备，获得保鲜增益与即时粮产！'
+            : '开窗通风防潮并清点谷物存粮，获得仓储增益与即时食源！',
+          extra: '点击巡检粮仓（30s 增益）'
+        });
       }
-      addHotspot({
-        id: 'hs_granary',
-        actionId: 'check_granary',
-        x: g1X,
-        y: g1Y - 12,
-        hitR: 32,
-        showTag: true,
-        tagText: isOcean ? '冷礁粮仓' : '通风粮仓',
-        tagX: g1X,
-        tagY: isOcean ? 22 : 18,
-        tagAlign: 'bottom',
-        title: isOcean ? '低温冷礁储粮仓' : '高架通风大粮仓',
-        tag: '仓储保鲜',
-        desc: isOcean
-          ? '巡检冷流保鲜阀并清点藻贝储备，获得保鲜增益与即时粮产！'
-          : '开窗通风防潮并清点谷物存粮，获得仓储增益与即时食源！',
-        extra: '点击巡检粮仓（30s 增益）'
-      });
 
-      // --- Dynamic Farmhouses / Reef Cottages (100% pixel-mask verified clear dirt/sand yards — ZERO furrows touched!) ---
-      const farmCount = getBldCount(state, 'farm');
+      // --- Dynamic Farmhouses / Reef Cottages (STRICTLY driven by farmCount, zero Era bypass!) ---
       const cottageSlots = isOcean
         ? [
             { x: 142, y: 119, s: 0.72 },
@@ -1164,7 +1269,7 @@
             { x: 93,  y: 229, s: 0.72 },
             { x: 500, y: 143, s: 0.72 }
           ];
-      const cottageTarget = farmCount >= 6 || era >= 3 ? 3 : (farmCount >= 4 || era >= 2 ? 2 : (farmCount >= 2 ? 1 : 0));
+      const cottageTarget = farmCount >= 6 ? 3 : (farmCount >= 3 ? 2 : (farmCount >= 1 ? 1 : 0));
       for (let i = 0; i < cottageTarget; i++) {
         const cs = cottageSlots[i];
         addStruct({
@@ -1181,29 +1286,31 @@
         });
       }
 
-      // --- Canal Sluice & Bridge Hotspot ---
-      const canalX = 476;
-      const canalY = isOcean ? 112 : 102;
-      addHotspot({
-        id: 'hs_tend_canal',
-        actionId: 'tend_canal',
-        x: canalX,
-        y: canalY,
-        hitR: 34,
-        showTag: true,
-        tagText: isOcean ? '暖流渠桥' : '灌溉水渠',
-        tagX: canalX,
-        tagY: canalY + 20,
-        tagAlign: 'top',
-        title: isOcean ? '地热暖流灌溉渠' : '石桥引水灌溉渠',
-        tag: '水利增益',
-        desc: isOcean
-          ? '疏通暖流沟渠让养分均匀浸润每片巨藻梯田，农产 +15%（20秒）！'
-          : '开启渠道水闸疏通清流滋润田垄，农粮产出 +15%（20秒）！',
-        extra: '点击疏通水渠'
-      });
+      // --- Canal Sluice & Bridge Hotspot (STRICTLY built-only: irrigation > 0) ---
+      if (irrigationCount > 0) {
+        const canalX = 476;
+        const canalY = isOcean ? 112 : 102;
+        addHotspot({
+          id: 'hs_tend_canal',
+          actionId: 'tend_canal',
+          x: canalX,
+          y: canalY,
+          hitR: 34,
+          showTag: true,
+          tagText: isOcean ? '暖流渠桥' : '灌溉水渠',
+          tagX: canalX,
+          tagY: canalY + 20,
+          tagAlign: 'top',
+          title: isOcean ? '地热暖流灌溉渠' : '石桥引水灌溉渠',
+          tag: '水利增益',
+          desc: isOcean
+            ? '疏通暖流沟渠让养分均匀浸润每片巨藻梯田，农产 +15%（20秒）！'
+            : '开启渠道水闸疏通清流滋润田垄，农粮产出 +15%（20秒）！',
+          extra: '点击疏通水渠'
+        });
+      }
 
-      // --- Ripe Crop Furrow Hotspot (bright golden wheat / lush emerald kelp patch) ---
+      // --- Natural Wild Valley / Ripe Crop Furrow Hotspot (always interactive once farm zone unlocked) ---
       const cropX = isOcean ? 456 : 500;
       const cropY = isOcean ? 254 : 250;
       addHotspot({
@@ -1213,16 +1320,20 @@
         y: cropY,
         hitR: 38,
         showTag: true,
-        tagText: isOcean ? '丰茂巨藻田' : '金黄成熟田',
+        tagText: farmCount > 0
+          ? (isOcean ? '丰茂巨藻田' : '金黄成熟田')
+          : (isOcean ? '天然礁藻' : '野生谷地'),
         tagX: cropX,
         tagY: cropY + 32,
         tagAlign: 'top',
-        title: isOcean ? '成熟巨藻梯田' : '饱满成熟农田',
-        tag: '立即抢收',
-        desc: isOcean
-          ? '发光巨藻已完全成熟随流摇曳，点击立刻抢收一批丰厚藻粮！'
-          : '沉甸甸的金黄麦穗已然熟透，点击立刻抢收一批丰厚粮食！',
-        extra: '点击抢收丰厚食源'
+        title: farmCount > 0
+          ? (isOcean ? '成熟巨藻梯田' : '饱满成熟农田')
+          : (isOcean ? '天然可采礁藻丛' : '野生谷物采集地'),
+        tag: farmCount > 0 ? '立即抢收' : '采集食源',
+        desc: farmCount > 0
+          ? (isOcean ? '发光巨藻已完全成熟随流摇曳，点击立刻抢收一批丰厚藻粮！' : '沉甸甸的金黄麦穗已然熟透，点击立刻抢收一批丰厚粮食！')
+          : (isOcean ? '采集暖流边缘天然生长的礁藻，获取基础藻粮补给。' : '在开垦前的河谷谷地收割野生麦穗，获取基础食源。'),
+        extra: farmCount > 0 ? '点击抢收丰厚食源' : '点击采集食源'
       });
 
       if (isOcean) {
@@ -1247,19 +1358,27 @@
         );
       }
     } else if (subId === 'quarry') {
-      // --- West Cliff Mine Entrance (Land: 138,154; Ocean: 146,158 inside W 2:1 basalt cliff alcove) ---
+      const quarryCnt = getBldCount(state, 'quarry_pit');
+      const metalMineCnt = getBldCount(state, 'metal_mine');
+      const coalMineCnt = getBldCount(state, 'coal_mine');
+      const fortCnt = getBldCount(state, 'fortress');
+      const workshopCnt = getBldCount(state, 'workshop');
+
+      // --- West Cliff Mine (sprite strictly when quarry_pit > 0; natural rockface hotspot always available) ---
       const mwX = isOcean ? 146 : 138;
       const mwY = isOcean ? 158 : 154;
-      addStruct({
-        id: 'quarry_mine_west',
-        spriteKey: isOcean ? 'aoe_o_e3_mine' : 'aoe_e3_mine',
-        x: mwX,
-        y: mwY,
-        scale: isOcean ? 0.88 : 0.90,
-        shadowRx: 32,
-        shadowRy: 12,
-        onNaturalGround: true
-      });
+      if (quarryCnt > 0) {
+        addStruct({
+          id: 'quarry_mine_west',
+          spriteKey: isOcean ? 'aoe_o_e3_mine' : 'aoe_e3_mine',
+          x: mwX,
+          y: mwY,
+          scale: isOcean ? 0.88 : 0.90,
+          shadowRx: 32,
+          shadowRy: 12,
+          onNaturalGround: true
+        });
+      }
       addHotspot({
         id: 'hs_mine_west',
         actionId: 'mine_cliff',
@@ -1267,52 +1386,58 @@
         y: mwY - 12,
         hitR: 36,
         showTag: true,
-        tagText: isOcean ? '晶脉矿坑' : '岩崖矿坑',
+        tagText: quarryCnt > 0
+          ? (isOcean ? '晶脉矿坑' : '岩崖矿坑')
+          : (isOcean ? '玄武岩壁' : '露头岩崖'),
         tagX: mwX,
-        tagY: mwY - 54,
+        tagY: mwY - (quarryCnt > 0 ? 54 : 30),
         tagAlign: 'bottom',
-        title: isOcean ? '玄武晶脉矿洞' : '悬崖露天矿坑',
-        tag: '矿崖采掘',
-        desc: isOcean
-          ? '深入玄武晶脉巷道掘进，立即采收玄武礁石与金属矿砂！'
-          : '深入崖壁矿道开凿富矿，立即采收石料与金属原矿！',
-        extra: '点击采掘富矿'
+        title: quarryCnt > 0
+          ? (isOcean ? '玄武晶脉矿洞' : '悬崖露天矿坑')
+          : (isOcean ? '露头玄武岩壁' : '天然露头岩崖'),
+        tag: quarryCnt > 0 ? '矿崖采掘' : '露头采石',
+        desc: quarryCnt > 0
+          ? (isOcean ? '深入玄武晶脉巷道掘进，立即采收玄武礁石与金属矿砂！' : '深入崖壁矿道开凿富矿，立即采收石料与金属原矿！')
+          : (isOcean ? '在露头玄武岩壁敲采原生石块与矿砂。' : '在天然崖壁敲采露头石块与原生原矿。'),
+        extra: quarryCnt > 0 ? '点击采掘富矿' : '点击采掘石料'
       });
 
-      // --- Center Cliff Mine Entrance (Land: 310,158; Ocean: 320,126 inside North V-corner basalt alcove) ---
-      const mcX = isOcean ? 320 : 310;
-      const mcY = isOcean ? 126 : 158;
-      addStruct({
-        id: 'quarry_mine_center',
-        spriteKey: isOcean ? 'aoe_o_e3_mine' : 'aoe_e3_mine',
-        x: mcX,
-        y: mcY,
-        scale: isOcean ? 0.90 : 0.92,
-        shadowRx: 32,
-        shadowRy: 12,
-        onNaturalGround: true
-      });
-      addHotspot({
-        id: 'hs_mine_center',
-        actionId: 'mine_cliff',
-        x: mcX,
-        y: mcY - 12,
-        hitR: 34,
-        showTag: true,
-        tagText: isOcean ? '深岭富矿' : '深井富矿',
-        tagX: mcX,
-        tagY: mcY - 54,
-        tagAlign: 'bottom',
-        title: isOcean ? '深海裂谷矿道' : '深井金属矿道',
-        tag: '富矿掘进',
-        desc: isOcean
-          ? '敲击闪耀的深海金属晶簇，加速开采铜锡铁矿储备！'
-          : '开采深层高品位矿脉，同步补充石料与金属原矿！',
-        extra: '点击开采深井富矿'
-      });
+      // --- Center Cliff Metal Mine (STRICTLY built-only: metal_mine > 0) ---
+      if (metalMineCnt > 0) {
+        const mcX = isOcean ? 320 : 310;
+        const mcY = isOcean ? 126 : 158;
+        addStruct({
+          id: 'quarry_mine_center',
+          spriteKey: isOcean ? 'aoe_o_e3_mine' : 'aoe_e3_mine',
+          x: mcX,
+          y: mcY,
+          scale: isOcean ? 0.90 : 0.92,
+          shadowRx: 32,
+          shadowRy: 12,
+          onNaturalGround: true
+        });
+        addHotspot({
+          id: 'hs_mine_center',
+          actionId: 'mine_cliff',
+          x: mcX,
+          y: mcY - 12,
+          hitR: 34,
+          showTag: true,
+          tagText: isOcean ? '深岭富矿' : '深井富矿',
+          tagX: mcX,
+          tagY: mcY - 54,
+          tagAlign: 'bottom',
+          title: isOcean ? '深海裂谷矿道' : '深井金属矿道',
+          tag: '富矿掘进',
+          desc: isOcean
+            ? '敲击闪耀的深海金属晶簇，加速开采铜锡铁矿储备！'
+            : '开采深层高品位矿脉，同步补充石料与金属原矿！',
+          extra: '点击开采深井富矿'
+        });
+      }
 
-      // --- Optional Far-East Coal / Metal Mine (Land: 486,152; Ocean: 504,160 inside E basalt alcove) ---
-      if (era >= 3 || getBldCount(state, 'coal_mine') > 0 || getBldCount(state, 'metal_mine') >= 3) {
+      // --- Far-East Coal / Deep Metal Mine (STRICTLY built-only: coal_mine > 0 || metal_mine >= 3) ---
+      if (coalMineCnt > 0 || metalMineCnt >= 3) {
         addStruct({
           id: 'quarry_mine_east',
           spriteKey: isOcean ? 'aoe_o_e3_mine' : 'aoe_e3_mine',
@@ -1325,102 +1450,109 @@
         });
       }
 
-      // --- Garrison Watchtower / Fortress Barracks (Land: 462,262; Ocean: 468,258 flat SE basin) ---
-      const hasFort = getBldCount(state, 'fortress') > 0 || era >= 2;
-      const fortKey = isOcean
-        ? (hasFort ? 'aoe_o_e3_fortress' : 'aoe_o_tower')
-        : (hasFort ? 'aoe_e3_fortress' : 'aoe_tower_stone');
-      const fortX = isOcean ? 468 : 462;
-      const fortY = isOcean ? 258 : 262;
-      addStruct({
-        id: 'quarry_fortress',
-        spriteKey: fortKey,
-        x: fortX,
-        y: fortY,
-        scale: isOcean ? (hasFort ? 0.84 : 0.88) : (hasFort ? 0.88 : 0.92),
-        shadowRx: hasFort ? 44 : 22,
-        shadowRy: hasFort ? 16 : 9,
-        onNaturalGround: true
-      });
-      addHotspot({
-        id: 'hs_drill_fortress',
-        actionId: 'drill_fortress',
-        x: fortX,
-        y: fortY - 20,
-        hitR: 42,
-        showTag: true,
-        tagText: isOcean ? '海防礁堡' : '矿堡演武',
-        tagX: fortX,
-        tagY: fortY - 80,
-        tagAlign: 'bottom',
-        title: isOcean ? '玄武海防要塞' : '矿区守备要塞',
-        tag: '演武整军',
-        desc: isOcean
-          ? '召集护礁卫队展开深海战术演练，武装军力 +14%（30秒）！'
-          : '校场检阅矿区守备重兵，全城武装军力 +14%（30秒）！',
-        extra: '点击演武整军'
-      });
-
-      // --- Extraction Workshop & Ore Cart/Skid on Quarry Floor (Land: 184,274; Ocean: 178,258 flat SW basin) ---
-      const qwX = isOcean ? 178 : 184;
-      const qwY = isOcean ? 258 : 274;
-      addStruct({
-        id: 'quarry_workshop',
-        spriteKey: isOcean ? 'aoe_o_e1_workshop' : 'aoe_e1_workshop',
-        x: qwX,
-        y: qwY,
-        scale: isOcean ? 0.86 : 0.88,
-        shadowRx: 28,
-        shadowRy: 11,
-        onNaturalGround: true
-      });
-      addHotspot({
-        id: 'hs_quarry_masonry',
-        actionId: 'pour_masonry',
-        x: qwX,
-        y: qwY - 12,
-        hitR: 32,
-        showTag: true,
-        tagText: isOcean ? '礁石切磨台' : '选矿整备台',
-        tagX: qwX,
-        tagY: qwY + 24,
-        tagAlign: 'top',
-        title: isOcean ? '礁石切割分拣台' : '石料分拣整备台',
-        tag: '整备砌料',
-        desc: isOcean
-          ? '分拣刚采出的玄武石块并打磨成标准礁砌，补充礁石与工效！'
-          : '分拣粗矿并修整方石砌料，补充石料储备并提升制造效率！',
-        extra: '点击整备石料'
-      });
-
-      if (isOcean) {
+      // --- Garrison Watchtower / Fortress Barracks (STRICTLY built-only: fortress > 0) ---
+      if (fortCnt > 0) {
+        const upgradedFort = era >= 2 || fortCnt >= 2;
+        const fortKey = isOcean
+          ? (upgradedFort ? 'aoe_o_e3_fortress' : 'aoe_o_tower')
+          : (upgradedFort ? 'aoe_e3_fortress' : 'aoe_tower_stone');
+        const fortX = isOcean ? 468 : 462;
+        const fortY = isOcean ? 258 : 262;
         addStruct({
-          id: 'quarry_ore_skid',
-          spriteKey: 'aoe_o_cleared_1',
-          x: 320,
-          y: 212,
-          scale: 1.00,
-          shadowRx: 18,
-          shadowRy: 7,
-          onNaturalGround: true,
-          skipFootpath: true,
-          skipBaseTufts: true
+          id: 'quarry_fortress',
+          spriteKey: fortKey,
+          x: fortX,
+          y: fortY,
+          scale: isOcean ? (upgradedFort ? 0.84 : 0.88) : (upgradedFort ? 0.88 : 0.92),
+          shadowRx: upgradedFort ? 44 : 22,
+          shadowRy: upgradedFort ? 16 : 9,
+          onNaturalGround: true
         });
-      } else {
+        addHotspot({
+          id: 'hs_drill_fortress',
+          actionId: 'drill_fortress',
+          x: fortX,
+          y: fortY - 20,
+          hitR: 42,
+          showTag: true,
+          tagText: isOcean ? '海防礁堡' : '矿堡演武',
+          tagX: fortX,
+          tagY: fortY - 80,
+          tagAlign: 'bottom',
+          title: isOcean ? '玄武海防要塞' : '矿区守备要塞',
+          tag: '演武整军',
+          desc: isOcean
+            ? '召集护礁卫队展开深海战术演练，武装军力 +14%（30秒）！'
+            : '校场检阅矿区守备重兵，全城武装军力 +14%（30秒）！',
+          extra: '点击演武整军'
+        });
+      }
+
+      // --- Extraction Workshop (STRICTLY built-only: quarry_pit >= 2 || (quarry_pit > 0 && workshop > 0)) ---
+      if (quarryCnt >= 2 || (quarryCnt > 0 && workshopCnt > 0)) {
+        const qwX = isOcean ? 178 : 184;
+        const qwY = isOcean ? 258 : 274;
         addStruct({
-          id: 'quarry_ore_cart',
-          spriteKey: 'spr_caravan_cart',
-          rawActorKey: 'spr_caravan_cart',
-          targetH: 25,
-          x: 318,
-          y: 238,
-          scale: 1.15,
-          shadowRx: 16,
-          shadowRy: 6,
-          onNaturalGround: true,
-          skipFootpath: true,
-          skipBaseTufts: true
+          id: 'quarry_workshop',
+          spriteKey: isOcean ? 'aoe_o_e1_workshop' : 'aoe_e1_workshop',
+          x: qwX,
+          y: qwY,
+          scale: isOcean ? 0.86 : 0.88,
+          shadowRx: 28,
+          shadowRy: 11,
+          onNaturalGround: true
         });
+        addHotspot({
+          id: 'hs_quarry_masonry',
+          actionId: 'pour_masonry',
+          x: qwX,
+          y: qwY - 12,
+          hitR: 32,
+          showTag: true,
+          tagText: isOcean ? '礁石切磨台' : '选矿整备台',
+          tagX: qwX,
+          tagY: qwY + 24,
+          tagAlign: 'top',
+          title: isOcean ? '礁石切割分拣台' : '石料分拣整备台',
+          tag: '整备砌料',
+          desc: isOcean
+            ? '分拣刚采出的玄武石块并打磨成标准礁砌，补充礁石与工效！'
+            : '分拣粗矿并修整方石砌料，补充石料储备并提升制造效率！',
+          extra: '点击整备石料'
+        });
+      }
+
+      // --- Ore Cart / Skid (only once mining facilities exist) ---
+      if (quarryCnt > 0 || metalMineCnt > 0 || coalMineCnt > 0) {
+        if (isOcean) {
+          addStruct({
+            id: 'quarry_ore_skid',
+            spriteKey: 'aoe_o_cleared_1',
+            x: 320,
+            y: 212,
+            scale: 1.00,
+            shadowRx: 18,
+            shadowRy: 7,
+            onNaturalGround: true,
+            skipFootpath: true,
+            skipBaseTufts: true
+          });
+        } else {
+          addStruct({
+            id: 'quarry_ore_cart',
+            spriteKey: 'spr_caravan_cart',
+            rawActorKey: 'spr_caravan_cart',
+            targetH: 25,
+            x: 318,
+            y: 238,
+            scale: 1.15,
+            shadowRx: 16,
+            shadowRy: 6,
+            onNaturalGround: true,
+            skipFootpath: true,
+            skipBaseTufts: true
+          });
+        }
       }
 
       if (isOcean) {
@@ -1445,117 +1577,130 @@
         );
       }
     } else if (subId === 'river') {
-      // --- Quay Harbor Hall / Ocean Current Port (Land: dry stone port hall on flat stone quay; Ocean: 286,172) ---
-      const rhX = isOcean ? 286 : 276;
-      const rhY = isOcean ? 172 : 174;
-      addStruct({
-        id: 'river_harbor',
-        spriteKey: isOcean ? 'aoe_o_e2_port' : 'aoe_e2_villa',
-        x: rhX,
-        y: rhY,
-        scale: isOcean ? 0.84 : 0.84,
-        shadowRx: 34,
-        shadowRy: 12,
-        onNaturalGround: false
-      });
-      addHotspot({
-        id: 'hs_dispatch_ship',
-        actionId: 'dispatch_ship',
-        x: rhX,
-        y: rhY - 10,
-        hitR: 38,
-        showTag: false, // Doorway sits neatly above; floating ship tag highlights maritime trade!
-        title: isOcean ? '洋流深水主港' : '河港港务总署',
-        tag: '商舟调度',
-        desc: isOcean
-          ? '催发靠泊的深海洋流商舟即刻起航，立即结算一笔珠贝贸易收益！'
-          : '调度停泊码头的远航商船扬帆起航，立即结算一笔金币商贸收益！',
-        extra: '点击催发商船 · 点击入口步入港务大厅'
-      });
+      const wharfCnt = getBldCount(state, 'harbor_wharf');
+      const marketCnt = getBldCount(state, 'market');
+      const fortCnt = getBldCount(state, 'fortress');
+      const huntCnt = getBldCount(state, 'hunting_camp');
 
-      // --- Riverside Trade Market (Land: 198,218 on flat stone quay; Ocean: 204,212 on flat basalt quay) ---
-      const rmktKey = isOcean
-        ? (era <= 1 && getBldCount(state, 'market') === 0 ? 'aoe_o_e1_hall' : 'aoe_o_e2_market')
-        : (era <= 1 && getBldCount(state, 'market') === 0 ? 'aoe_pavilion_tent' : 'aoe_e2_market');
-      const rmX = isOcean ? 204 : 198;
-      const rmY = isOcean ? 212 : 218;
-      addStruct({
-        id: 'river_market',
-        spriteKey: rmktKey,
-        x: rmX,
-        y: rmY,
-        scale: isOcean ? 0.80 : (rmktKey.indexOf('market') >= 0 ? 0.82 : 0.88),
-        shadowRx: 32,
-        shadowRy: 12,
-        onNaturalGround: false
-      });
-      addHotspot({
-        id: 'hs_river_market',
-        actionId: 'visit_market',
-        x: rmX,
-        y: rmY - 12,
-        hitR: 34,
-        showTag: true,
-        tagText: isOcean ? '洋流商栈' : '河港商栈',
-        tagX: rmX,
-        tagY: rmY + 26,
-        tagAlign: 'top',
-        title: isOcean ? '深海洋流货栈' : '河岸货运商栈',
-        tag: '商贸交易',
-        desc: isOcean
-          ? '查验过境洋流货栈的奇珍海货，立即收获可观贸易税银！'
-          : '巡视码头货栈的南来北往商队，立即收获一笔商贸金币！',
-        extra: '点击巡访商栈'
-      });
+      // --- Quay Harbor Hall / Ocean Current Port (STRICTLY built-only: harbor_wharf > 0) ---
+      if (wharfCnt > 0) {
+        const rhX = isOcean ? 286 : 276;
+        const rhY = isOcean ? 172 : 174;
+        addStruct({
+          id: 'river_harbor',
+          spriteKey: isOcean ? 'aoe_o_e2_port' : 'aoe_e2_villa',
+          x: rhX,
+          y: rhY,
+          scale: 0.84,
+          shadowRx: 34,
+          shadowRy: 12,
+          onNaturalGround: false
+        });
+        addHotspot({
+          id: 'hs_dispatch_ship',
+          actionId: 'dispatch_ship',
+          x: rhX,
+          y: rhY - 10,
+          hitR: 38,
+          showTag: false,
+          title: isOcean ? '洋流深水主港' : '河港港务总署',
+          tag: '商舟调度',
+          desc: isOcean
+            ? '催发靠泊的深海洋流商舟即刻起航，立即结算一笔珠贝贸易收益！'
+            : '调度停泊码头的远航商船扬帆起航，立即结算一笔金币商贸收益！',
+          extra: '点击催发商船 · 点击入口步入港务大厅'
+        });
+      }
 
-      // --- Upper Quay Fortress / Garrison (Land: 162,130 grassy bank above quay; Ocean: 178,134 flat basalt quay) ---
-      const hasRiverFort = era >= 2 || getBldCount(state, 'fortress') > 0;
-      addStruct({
-        id: 'river_north_guard',
-        spriteKey: isOcean
-          ? (hasRiverFort ? 'aoe_o_e3_fortress' : 'aoe_o_e1_hall')
-          : (hasRiverFort ? 'aoe_e3_fortress' : 'aoe_e1_longhouse'),
-        x: isOcean ? 178 : 162,
-        y: isOcean ? 134 : 130,
-        scale: isOcean ? 0.82 : 0.84,
-        shadowRx: hasRiverFort ? 40 : 28,
-        shadowRy: hasRiverFort ? 14 : 10,
-        onNaturalGround: !isOcean
-      });
+      // --- Riverside Trade Market (STRICTLY built-only: market > 0) ---
+      if (marketCnt > 0) {
+        const rmktKey = isOcean
+          ? 'aoe_o_e2_market'
+          : (era <= 1 ? 'aoe_pavilion_tent' : 'aoe_e2_market');
+        const rmX = isOcean ? 204 : 198;
+        const rmY = isOcean ? 212 : 218;
+        addStruct({
+          id: 'river_market',
+          spriteKey: rmktKey,
+          x: rmX,
+          y: rmY,
+          scale: isOcean ? 0.80 : (rmktKey.indexOf('market') >= 0 ? 0.82 : 0.88),
+          shadowRx: 32,
+          shadowRy: 12,
+          onNaturalGround: false
+        });
+        addHotspot({
+          id: 'hs_river_market',
+          actionId: 'visit_market',
+          x: rmX,
+          y: rmY - 12,
+          hitR: 34,
+          showTag: true,
+          tagText: isOcean ? '洋流商栈' : '河港商栈',
+          tagX: rmX,
+          tagY: rmY + 26,
+          tagAlign: 'top',
+          title: isOcean ? '深海洋流货栈' : '河岸货运商栈',
+          tag: '商贸交易',
+          desc: isOcean
+            ? '查验过境洋流货栈的奇珍海货，立即收获可观贸易税银！'
+            : '巡视码头货栈的南来北往商队，立即收获一笔商贸金币！',
+          extra: '点击巡访商栈'
+        });
+      }
 
-      // --- Upper-East Quay Watchtower / Spy Post (Land: 424,96 stone quay; Ocean: 372,102 safely inside quay!) ---
-      const rtX = isOcean ? 372 : 424;
-      const rtY = isOcean ? 102 : 96;
-      addStruct({
-        id: 'river_tower',
-        spriteKey: isOcean ? 'aoe_o_tower' : 'aoe_tower_stone',
-        x: rtX,
-        y: rtY,
-        scale: isOcean ? 0.74 : 0.76,
-        shadowRx: 18,
-        shadowRy: 7,
-        onNaturalGround: false
-      });
-      addHotspot({
-        id: 'hs_meet_spy',
-        actionId: 'meet_spy',
-        x: rtX,
-        y: rtY - 20,
-        hitR: 32,
-        showTag: true,
-        tagText: isOcean ? '声呐哨塔' : '哨塔密探',
-        tagX: rtX,
-        tagY: rtY - 62,
-        tagAlign: 'bottom',
-        title: isOcean ? '海沟声呐瞭望塔' : '港岸哨塔情报站',
-        tag: '密探情报',
-        desc: isOcean
-          ? '接洽往返各礁邦的深海信使，获取稀缺科技情报与潮汐铭典！'
-          : '在哨塔暗室会晤往来商路的密探，获取邻邦情报与知识！',
-        extra: '点击接洽密探'
-      });
+      // --- Upper Quay Fortress / Hunting Lodge (STRICTLY built-only: fortress > 0 || hunting_camp > 0) ---
+      if (fortCnt > 0 || huntCnt > 0) {
+        const isFortGuard = fortCnt > 0;
+        addStruct({
+          id: 'river_north_guard',
+          spriteKey: isOcean
+            ? (isFortGuard ? 'aoe_o_e3_fortress' : 'aoe_o_e1_hall')
+            : (isFortGuard ? 'aoe_e3_fortress' : 'aoe_e1_longhouse'),
+          x: isOcean ? 178 : 162,
+          y: isOcean ? 134 : 130,
+          scale: isOcean ? 0.82 : 0.84,
+          shadowRx: isFortGuard ? 40 : 28,
+          shadowRy: isFortGuard ? 14 : 10,
+          onNaturalGround: !isOcean
+        });
+      }
 
-      // --- Waterfront Steps Patrol Hotspot (Land: river stairs 362,204; Ocean: quay stairs 374,214) ---
+      // --- Upper-East Quay Watchtower / Spy Post (STRICTLY built-only: fortress > 0) ---
+      if (fortCnt > 0) {
+        const rtX = isOcean ? 372 : 424;
+        const rtY = isOcean ? 102 : 96;
+        addStruct({
+          id: 'river_tower',
+          spriteKey: isOcean ? 'aoe_o_tower' : 'aoe_tower_stone',
+          x: rtX,
+          y: rtY,
+          scale: isOcean ? 0.74 : 0.76,
+          shadowRx: 18,
+          shadowRy: 7,
+          onNaturalGround: false
+        });
+        addHotspot({
+          id: 'hs_meet_spy',
+          actionId: 'meet_spy',
+          x: rtX,
+          y: rtY - 20,
+          hitR: 32,
+          showTag: true,
+          tagText: isOcean ? '声呐哨塔' : '哨塔密探',
+          tagX: rtX,
+          tagY: rtY - 62,
+          tagAlign: 'bottom',
+          title: isOcean ? '海沟声呐瞭望塔' : '港岸哨塔情报站',
+          tag: '密探情报',
+          desc: isOcean
+            ? '接洽往返各礁邦的深海信使，获取稀缺科技情报与潮汐铭典！'
+            : '在哨塔暗室会晤往来商路的密探，获取邻邦情报与知识！',
+          extra: '点击接洽密探'
+        });
+      }
+
+      // --- Waterfront Patrol Hotspot (always available once river zone unlocked) ---
       const patX = isOcean ? 374 : 362;
       const patY = isOcean ? 214 : 204;
       addHotspot({
@@ -1597,18 +1742,24 @@
         );
       }
     } else if (subId === 'academy') {
-      // --- Grand Imperial Academy / Deep-Sea Observatory (Land: 320,126; Ocean: 320,134 dead-center on astrolabe medallion) ---
+      const libCnt = getBldCount(state, 'library');
+      const obsCnt = getBldCount(state, 'observatory');
+      const printCnt = getBldCount(state, 'printing_hall');
+
+      // --- Grand Imperial Academy / Deep-Sea Observatory (sprite strictly when library > 0) ---
       const amY = isOcean ? 134 : 126;
-      addStruct({
-        id: 'acad_main',
-        spriteKey: isOcean ? 'aoe_o_e3_academy' : 'aoe_e3_academy',
-        x: 320,
-        y: amY,
-        scale: isOcean ? 0.88 : 0.94,
-        shadowRx: 46,
-        shadowRy: 15,
-        onNaturalGround: false
-      });
+      if (libCnt > 0) {
+        addStruct({
+          id: 'acad_main',
+          spriteKey: isOcean ? 'aoe_o_e3_academy' : 'aoe_e3_academy',
+          x: 320,
+          y: amY,
+          scale: isOcean ? 0.88 : 0.94,
+          shadowRx: 46,
+          shadowRy: 15,
+          onNaturalGround: false
+        });
+      }
       addHotspot({
         id: 'hs_debate_academy',
         actionId: 'debate_academy',
@@ -1616,83 +1767,89 @@
         y: amY - 20,
         hitR: 42,
         showTag: true,
-        tagText: isOcean ? '星声博物院' : '格物辩论殿',
+        tagText: libCnt > 0
+          ? (isOcean ? '星声博物院' : '格物辩论殿')
+          : (isOcean ? '海山听潮' : '星丘研思'),
         tagX: 320,
-        tagY: amY - 82,
+        tagY: amY - (libCnt > 0 ? 82 : 34),
         tagAlign: 'bottom',
-        title: isOcean ? '深海星声博物总院' : '帝国格物总学院',
+        title: libCnt > 0
+          ? (isOcean ? '深海星声博物总院' : '帝国格物总学院')
+          : (isOcean ? '海山研思高台' : '高地格物研思台'),
         tag: '学术思辨',
-        desc: isOcean
-          ? '主持博物院声纹学术辩论，激发大量潮汐铭典突破灵感！'
-          : '主持学院广场格物思辨大会，收获丰厚前沿科学知识！',
-        extra: '点击主持格物辩论 · 点击入口步入大厅'
+        desc: libCnt > 0
+          ? (isOcean ? '主持博物院声纹学术辩论，激发大量潮汐铭典突破灵感！' : '主持学院广场格物思辨大会，收获丰厚前沿科学知识！')
+          : (isOcean ? '在海山高台静听洋流潮声并探讨自然规律，收获研究灵感。' : '在卫城高地聚众论学探讨自然规律，收获科研知识灵感。'),
+        extra: libCnt > 0 ? '点击主持格物辩论 · 点击入口步入大厅' : '点击主持学术研思'
       });
 
-      // --- West Observatory / Temple (Land: 204,152; Ocean: 196,138 inside 2:1 diamond W wing) ---
+      // --- West Observatory / Temple (STRICTLY built-only: observatory > 0) ---
       const wingXWest = isOcean ? 196 : 204;
       const wingXEast = isOcean ? 444 : 436;
       const wingY = isOcean ? 138 : 152;
-      addStruct({
-        id: 'acad_observatory',
-        spriteKey: isOcean ? 'aoe_o_e2_temple' : 'aoe_e2_temple',
-        x: wingXWest,
-        y: wingY,
-        scale: isOcean ? 0.78 : 0.80,
-        shadowRx: 32,
-        shadowRy: 12,
-        isObservatory: true,
-        onNaturalGround: false
-      });
-      addHotspot({
-        id: 'hs_observe_stars',
-        actionId: 'observe_stars',
-        x: wingXWest,
-        y: wingY - 16,
-        hitR: 36,
-        showTag: true,
-        tagText: isOcean ? '晶镜观潮台' : '星象观测台',
-        tagX: wingXWest,
-        tagY: wingY - 62,
-        tagAlign: 'bottom',
-        title: isOcean ? '声呐晶镜观潮台' : '高地天文星象台',
-        tag: '科研加速',
-        desc: isOcean
-          ? '透过水晶体棱镜测绘深海潮汐周期，博物研究 +20%（25秒）！'
-          : '调校黄铜浑天仪观测黄道星轨，科学产出 +20%（25秒）！',
-        extra: '点击星象观测（科研 +20%）'
-      });
+      if (obsCnt > 0) {
+        addStruct({
+          id: 'acad_observatory',
+          spriteKey: isOcean ? 'aoe_o_e2_temple' : 'aoe_e2_temple',
+          x: wingXWest,
+          y: wingY,
+          scale: isOcean ? 0.78 : 0.80,
+          shadowRx: 32,
+          shadowRy: 12,
+          isObservatory: true,
+          onNaturalGround: false
+        });
+        addHotspot({
+          id: 'hs_observe_stars',
+          actionId: 'observe_stars',
+          x: wingXWest,
+          y: wingY - 16,
+          hitR: 36,
+          showTag: true,
+          tagText: isOcean ? '晶镜观潮台' : '星象观测台',
+          tagX: wingXWest,
+          tagY: wingY - 62,
+          tagAlign: 'bottom',
+          title: isOcean ? '声呐晶镜观潮台' : '高地天文星象台',
+          tag: '科研加速',
+          desc: isOcean
+            ? '透过水晶体棱镜测绘深海潮汐周期，博物研究 +20%（25秒）！'
+            : '调校黄铜浑天仪观测黄道星轨，科学产出 +20%（25秒）！',
+          extra: '点击星象观测（科研 +20%）'
+        });
+      }
 
-      // --- East Printing Villa / Acoustic Archive (Land: 436,152; Ocean: 444,138 inside 2:1 diamond E wing) ---
-      addStruct({
-        id: 'acad_printing',
-        spriteKey: isOcean ? 'aoe_o_e2_villa' : 'aoe_e2_villa',
-        x: wingXEast,
-        y: wingY,
-        scale: isOcean ? 0.78 : 0.80,
-        shadowRx: 30,
-        shadowRy: 11,
-        onNaturalGround: false
-      });
-      addHotspot({
-        id: 'hs_press_books',
-        actionId: 'press_books',
-        x: wingXEast,
-        y: wingY - 14,
-        hitR: 36,
-        showTag: true,
-        tagText: isOcean ? '声纹铭印馆' : '活字刊印馆',
-        tagX: wingXEast,
-        tagY: wingY - 58,
-        tagAlign: 'bottom',
-        title: isOcean ? '深海声纹铭印档案馆' : '帝国活字刊印书院',
-        tag: '典籍刊印',
-        desc: isOcean
-          ? '批量拓印最新潮汐声纹晶板，全礁博物科研速率 +20%（25秒）！'
-          : '开动活字印版大量刊印科学典籍，全城科研速率 +20%（25秒）！',
-        extra: '点击刊印典籍（科研 +20%）'
-      });
-
-      // Keep the flat marble/pearl sanctuary terrace 100% clean (no loose trees/corals pasted directly on floor tiles!)
+      // --- East Printing Villa / Acoustic Archive (STRICTLY built-only: printing_hall > 0) ---
+      if (printCnt > 0) {
+        addStruct({
+          id: 'acad_printing',
+          spriteKey: isOcean ? 'aoe_o_e2_villa' : 'aoe_e2_villa',
+          x: wingXEast,
+          y: wingY,
+          scale: isOcean ? 0.78 : 0.80,
+          shadowRx: 30,
+          shadowRy: 11,
+          onNaturalGround: false
+        });
+        addHotspot({
+          id: 'hs_press_books',
+          actionId: 'press_books',
+          x: wingXEast,
+          y: wingY - 14,
+          hitR: 36,
+          showTag: true,
+          tagText: isOcean ? '声纹铭印馆' : '活字刊印馆',
+          tagX: wingXEast,
+          tagY: wingY - 58,
+          tagAlign: 'bottom',
+          title: isOcean ? '深海声纹铭印档案馆' : '帝国活字刊印书院',
+          tag: '典籍刊印',
+          desc: isOcean
+            ? '批量拓印最新潮汐声纹晶板，全礁博物科研速率 +20%（25秒）！'
+            : '开动活字印版大量刊印科学典籍，全城科研速率 +20%（25秒）！',
+          extra: '点击刊印典籍（科研 +20%）'
+        });
+      }
 
       if (isOcean) {
         waypoints.push(
@@ -1716,30 +1873,39 @@
         );
       }
     } else if (subId === 'ocean') {
-      // --- 7th District: Open Sea Trade Fleet / Deep-Sea Current Hub (Dead-Center on Stone Bastion & Pier!) ---
+      const wharfCnt = getBldCount(state, 'harbor_wharf');
+      const fortCnt = getBldCount(state, 'fortress');
+      const marketCnt = getBldCount(state, 'market');
+      const treasuryCnt = getBldCount(state, 'treasury_bank');
+
+      // --- 7th District: Open Sea Trade Fleet / Deep-Sea Current Hub (STRICTLY built-only structures) ---
       const towerPos = isOcean ? OCEAN_SEA_LIGHTHOUSE_BASE : OCEAN_LAND_LIGHTHOUSE_BASE;
       const dockPos = isOcean ? OCEAN_SEA_DOCKHOUSE_POS : OCEAN_LAND_DOCKHOUSE_POS;
-      addStruct({
-        id: 'ocean_tower',
-        spriteKey: isOcean ? 'aoe_o_tower' : 'aoe_tower_stone',
-        x: towerPos.x,
-        y: towerPos.y,
-        scale: isOcean ? 0.70 : 0.68,
-        shadowRx: 16,
-        shadowRy: 6,
-        isLighthouse: true,
-        onNaturalGround: false
-      });
-      addStruct({
-        id: 'ocean_dockhouse',
-        spriteKey: isOcean ? 'aoe_o_e2_port' : 'aoe_e2_house',
-        x: dockPos.x,
-        y: dockPos.y,
-        scale: isOcean ? 0.80 : 0.84,
-        shadowRx: 30,
-        shadowRy: 11,
-        onNaturalGround: false
-      });
+      if (wharfCnt > 0 || fortCnt > 0 || (w.iron || 0) >= 1) {
+        addStruct({
+          id: 'ocean_tower',
+          spriteKey: isOcean ? 'aoe_o_tower' : 'aoe_tower_stone',
+          x: towerPos.x,
+          y: towerPos.y,
+          scale: isOcean ? 0.70 : 0.68,
+          shadowRx: 16,
+          shadowRy: 6,
+          isLighthouse: true,
+          onNaturalGround: false
+        });
+      }
+      if (wharfCnt > 0 || marketCnt > 0 || treasuryCnt > 0) {
+        addStruct({
+          id: 'ocean_dockhouse',
+          spriteKey: isOcean ? 'aoe_o_e2_port' : 'aoe_e2_house',
+          x: dockPos.x,
+          y: dockPos.y,
+          scale: isOcean ? 0.80 : 0.84,
+          shadowRx: 30,
+          shadowRy: 11,
+          onNaturalGround: false
+        });
+      }
 
       const bountyX = isOcean ? 488 : 495;
       const bountyY = isOcean ? 286 : 295;
@@ -2643,9 +2809,11 @@
       }
     }
 
-    // 2. Spawn 4-Phase Articulated Living Species Workers (4..9 scaled by pop!)
-    const pop = Math.floor((state && state.pop) || 8);
-    const workerCount = subId === 'ocean' ? 3 : clamp(Math.floor(4 + pop / 8), 4, 9);
+    // 2. Spawn 4-Phase Articulated Living Species Workers (strictly scaled by real pop, 1 on Day 1!)
+    const pop = Math.max(1, Math.floor((state && typeof state.pop === 'number') ? state.pop : 1));
+    const workerCount = subId === 'ocean'
+      ? clamp(Math.min(pop, 3), 1, 3)
+      : clamp(Math.min(pop, Math.max(1, Math.floor(2 + pop / 6))), 1, 9);
     const wps = bp.waypoints;
     for (let i = 0; i < workerCount; i++) {
       const startIdx = wps.length > 0 ? (i % wps.length) : 0;
@@ -2681,40 +2849,46 @@
 
     // 3. District-Specific Living Ships, Livestock, Wildlife & Pests
     if (subId === 'river') {
-      const riverShips = isOcean
-        ? [
-            { ax: 382, ay: 332, bx: 540, by: 196, speed: 0.10, phase: 0.35, scale: 1.22, targetH: era >= 3 ? 34 : 30, isLead: true },
-            { ax: 432, ay: 342, bx: 534, by: 254, speed: 0.08, phase: 3.1, scale: 1.02, targetH: 25, isLead: false }
-          ]
-        : [
-            { ax: 416, ay: 324, bx: 592, by: 204, speed: 0.11, phase: 0.15, scale: 1.24, targetH: era >= 3 ? 34 : 30, isLead: true },
-            { ax: 492, ay: 334, bx: 616, by: 254, speed: 0.085, phase: 3.1, scale: 1.04, targetH: 25, isLead: false }
-          ];
-      for (let i = 0; i < riverShips.length; i++) {
-        const rs = riverShips[i];
-        const sp = new PIXI.Sprite(PIXI.Texture.EMPTY);
-        sp.anchor.set(0.5, 0.72);
-        sp.roundPixels = false;
-        sp.visible = false;
-        m.worldObjects.addChild(sp);
-        m.ships.push(Object.assign({}, rs, {
-          id: 'river_ship_' + i,
-          sprite: sp,
-          boundKey: '',
-          x: lerp(rs.ax, rs.bx, 0.5),
-          y: lerp(rs.ay, rs.by, 0.5),
-          dirX: 1,
-          boost: 0,
-          u: 0
-        }));
+      const wharfCnt = getBldCount(state, 'harbor_wharf');
+      if (wharfCnt > 0) {
+        const riverShips = isOcean
+          ? [
+              { ax: 382, ay: 332, bx: 540, by: 196, speed: 0.10, phase: 0.35, scale: 1.22, targetH: era >= 3 ? 34 : 30, isLead: true },
+              { ax: 432, ay: 342, bx: 534, by: 254, speed: 0.08, phase: 3.1, scale: 1.02, targetH: 25, isLead: false }
+            ]
+          : [
+              { ax: 416, ay: 324, bx: 592, by: 204, speed: 0.11, phase: 0.15, scale: 1.24, targetH: era >= 3 ? 34 : 30, isLead: true },
+              { ax: 492, ay: 334, bx: 616, by: 254, speed: 0.085, phase: 3.1, scale: 1.04, targetH: 25, isLead: false }
+            ];
+        const shipLimit = wharfCnt >= 2 ? riverShips.length : 1;
+        for (let i = 0; i < shipLimit; i++) {
+          const rs = riverShips[i];
+          const sp = new PIXI.Sprite(PIXI.Texture.EMPTY);
+          sp.anchor.set(0.5, 0.72);
+          sp.roundPixels = false;
+          sp.visible = false;
+          m.worldObjects.addChild(sp);
+          m.ships.push(Object.assign({}, rs, {
+            id: 'river_ship_' + i,
+            sprite: sp,
+            boundKey: '',
+            x: lerp(rs.ax, rs.bx, 0.5),
+            y: lerp(rs.ay, rs.by, 0.5),
+            dirX: 1,
+            boost: 0,
+            u: 0
+          }));
+        }
       }
     } else if (subId === 'ocean') {
+      const wharfCnt = getBldCount(state, 'harbor_wharf');
       const fleetDefs = [
         { id: 'flagship', isLead: true, cx: 418, cy: 202, ampX: 108, ampY: 22, freq: 0.25, phase: 0.18, scale: 1.58, targetH: era >= 3 ? 44 : 38 },
         { id: 'escort_1', isLead: false, cx: 342, cy: 266, ampX: 74, ampY: 16, freq: 0.21, phase: 2.35, scale: 1.28, targetH: 30 },
         { id: 'escort_2', isLead: false, cx: 492, cy: 136, ampX: 82, ampY: 14, freq: 0.19, phase: 4.10, scale: 1.06, targetH: 25 }
       ];
-      for (let i = 0; i < fleetDefs.length; i++) {
+      const fleetLimit = wharfCnt >= 2 || era >= 3 ? 3 : (wharfCnt >= 1 ? 2 : 1);
+      for (let i = 0; i < fleetLimit; i++) {
         const fd = fleetDefs[i];
         const sp = new PIXI.Sprite(PIXI.Texture.EMPTY);
         sp.anchor.set(0.5, 0.72);
@@ -2734,49 +2908,54 @@
     }
 
     if (subId === 'farm') {
-      // Calm livestock (Land sheep in open SW meadow) or warm-current reef fish (Ocean canal)
-      const critterCoords = isOcean
-        ? [{ x: 422, y: 66 }, { x: 534, y: 144 }, { x: 578, y: 170 }]
-        : [{ x: 46, y: 256 }, { x: 62, y: 274 }, { x: 42, y: 286 }];
-      for (let i = 0; i < critterCoords.length; i++) {
-        const cc = critterCoords[i];
-        const sp = new PIXI.Sprite(PIXI.Texture.EMPTY);
-        sp.anchor.set(0.5, 0.8);
-        sp.roundPixels = false;
-        sp.visible = false;
-        m.worldObjects.addChild(sp);
-        m.wildlife.push({
-          idx: i,
-          sprite: sp,
-          boundKey: '',
-          baseX: cc.x,
-          baseY: cc.y,
-          x: cc.x,
-          y: cc.y,
-          phase: i * 2.1,
-          mode: 'farm_critter'
-        });
+      // Livestock sheep strictly when pasture > 0 on Land; natural reef fish in Ocean canal
+      const shouldSpawnCritters = isOcean || getBldCount(state, 'pasture') > 0;
+      if (shouldSpawnCritters) {
+        const critterCoords = isOcean
+          ? [{ x: 422, y: 66 }, { x: 534, y: 144 }, { x: 578, y: 170 }]
+          : [{ x: 46, y: 256 }, { x: 62, y: 274 }, { x: 42, y: 286 }];
+        for (let i = 0; i < critterCoords.length; i++) {
+          const cc = critterCoords[i];
+          const sp = new PIXI.Sprite(PIXI.Texture.EMPTY);
+          sp.anchor.set(0.5, 0.8);
+          sp.roundPixels = false;
+          sp.visible = false;
+          m.worldObjects.addChild(sp);
+          m.wildlife.push({
+            idx: i,
+            sprite: sp,
+            boundKey: '',
+            baseX: cc.x,
+            baseY: cc.y,
+            x: cc.x,
+            y: cc.y,
+            phase: i * 2.1,
+            mode: 'farm_critter'
+          });
+        }
       }
 
-      // Interactive Farm Pest (locust Land / sea-urchin Ocean)
-      const pestX = isOcean ? 456 : 476;
-      const pestY = isOcean ? 240 : 238;
-      const pestSp = new PIXI.Sprite(PIXI.Texture.EMPTY);
-      pestSp.anchor.set(0.5, 0.78);
-      pestSp.roundPixels = false;
-      pestSp.visible = false;
-      m.worldObjects.addChild(pestSp);
-      m.pest = {
-        id: 'farm_pest',
-        sprite: pestSp,
-        boundKey: '',
-        baseX: pestX,
-        baseY: pestY,
-        x: pestX,
-        y: pestY,
-        respawnTimer: 0,
-        alive: true
-      };
+      // Interactive Farm Pest (only once actual farm plots are built)
+      if (getBldCount(state, 'farm') > 0) {
+        const pestX = isOcean ? 456 : 476;
+        const pestY = isOcean ? 240 : 238;
+        const pestSp = new PIXI.Sprite(PIXI.Texture.EMPTY);
+        pestSp.anchor.set(0.5, 0.78);
+        pestSp.roundPixels = false;
+        pestSp.visible = false;
+        m.worldObjects.addChild(pestSp);
+        m.pest = {
+          id: 'farm_pest',
+          sprite: pestSp,
+          boundKey: '',
+          baseX: pestX,
+          baseY: pestY,
+          x: pestX,
+          y: pestY,
+          respawnTimer: 0,
+          alive: true
+        };
+      }
     } else if (subId === 'ocean') {
       // Pure wildlife: 3 seabird flocks (Land) OR 3 jellyfish + 3 reef fish + 1 sea ray (Ocean)
       const count = isOcean ? 7 : 3;
@@ -3225,8 +3404,10 @@
         fxGfx.endFill();
       }
 
-      // Sweeping lighthouse / sonar beacon cone
-      drawLighthouseBeam(fxGfx, isOcean, t);
+      // Sweeping lighthouse / sonar beacon cone (only when tower/beacon is built)
+      if (m.structures.some(function (s) { return !!s.isLighthouse; })) {
+        drawLighthouseBeam(fxGfx, isOcean, t);
+      }
     }
 
     // 4. Update Animated Trade Vessels (river & ocean)
@@ -3549,6 +3730,7 @@
           if (m.pest.boundKey !== pKey || !m.pest.sprite.visible) {
             m.pest.sprite.texture = pTex;
             applySpriteAnchor(core, m.pest.sprite, pKey, 0.5, 0.78);
+            m.pest.sprite.tint = isOcean ? 0x22d3ee : 0xffffff;
             m.pest.sprite.visible = true;
             m.pest.boundKey = pKey;
           }
@@ -3635,9 +3817,10 @@
     // 9b. Layer 4: Ocean Live Underwater Caustic Veil / Land Golden Sunlit Atmospheric Shafts
     updateAtmosphereOverlays(m, t, isOcean);
 
-    // 10. Diegetic Glowing Threshold Archway Marks at Every Doorway Anchor
+    // 10. Diegetic Glowing Threshold Archway Marks at Every Built Doorway Anchor
     for (let i = 0; i < m.doorways.length; i++) {
       const p = m.doorways[i];
+      if (!p.unlocked) continue;
       const hovered = m.hoveredDoorwayId === p.id;
       const pulse = 0.5 + 0.5 * Math.sin(t * 3.6 + i * 1.4);
       const px = Math.round(p.x);
@@ -3645,24 +3828,17 @@
       const primaryHex = isOcean ? 0x38bdf8 : 0xfbbf24;
       const brightHex = isOcean ? 0x67e8f9 : 0xfef08a;
 
-      if (p.unlocked) {
-        const ringR = 7 + pulse * 4 + (hovered ? 3 : 0);
-        floorGfx.lineStyle(1.3, brightHex, (hovered ? 0.88 : 0.54) * (1 - pulse * 0.3));
-        floorGfx.drawEllipse(px, py, ringR, ringR * 0.50);
-        floorGfx.lineStyle(1, hovered ? brightHex : primaryHex, 0.92);
-        floorGfx.beginFill(primaryHex, hovered ? 0.44 : 0.24 + pulse * 0.14);
-        floorGfx.drawRoundedRect(px - 5, py - 8, 10, 9, 3);
-        floorGfx.endFill();
-        floorGfx.lineStyle(0);
-        floorGfx.beginFill(brightHex, 0.92);
-        floorGfx.drawRect(px - 2, py - 5, 4, 5);
-        floorGfx.endFill();
-      } else {
-        floorGfx.lineStyle(1, 0x64748b, 0.55);
-        floorGfx.beginFill(0x1e293b, 0.55);
-        floorGfx.drawCircle(px, py, 4.5);
-        floorGfx.endFill();
-      }
+      const ringR = 7 + pulse * 4 + (hovered ? 3 : 0);
+      floorGfx.lineStyle(1.3, brightHex, (hovered ? 0.88 : 0.54) * (1 - pulse * 0.3));
+      floorGfx.drawEllipse(px, py, ringR, ringR * 0.50);
+      floorGfx.lineStyle(1, hovered ? brightHex : primaryHex, 0.92);
+      floorGfx.beginFill(primaryHex, hovered ? 0.44 : 0.24 + pulse * 0.14);
+      floorGfx.drawRoundedRect(px - 5, py - 8, 10, 9, 3);
+      floorGfx.endFill();
+      floorGfx.lineStyle(0);
+      floorGfx.beginFill(brightHex, 0.92);
+      floorGfx.drawRect(px - 2, py - 5, 4, 5);
+      floorGfx.endFill();
     }
 
     // 11. Subtle Hover Highlight Aura under Hovered Hotspot / Ship
@@ -3690,20 +3866,21 @@
     const badgesVisible = m.badgesVisible;
     const labels = [];
 
-    // A. Interactive Layer 4 Doorway Portals (always visible & clickable!)
+    // A. Interactive Layer 4 Doorway Portals (strictly built & unlocked interiors only)
     for (let i = 0; i < m.doorways.length; i++) {
       const p = m.doorways[i];
+      if (!p.unlocked) continue;
       const hovered = m.hoveredDoorwayId === p.id;
       labels.push({
         id: 'l3_' + p.id,
         variant: 'doorway',
-        text: p.unlocked ? p.label : (p.lockedLabel || p.lockedHint),
+        text: p.label,
         x: p.x,
         y: p.labelY !== undefined ? p.labelY : (p.y - 24),
         space: 'world',
         align: p.labelAlign || 'bottom',
         isOcean: isOcean,
-        dimmed: !p.unlocked,
+        dimmed: false,
         hovered: hovered,
         clickable: true,
         zIndex: 7,
@@ -3717,11 +3894,11 @@
           if (enter) {
             mounted.hoveredDoorwayId = p.id;
             mounted.hoveredTarget = null;
-            core.setCursor(p.unlocked ? 'pointer' : 'help');
+            core.setCursor('pointer');
             const info = buildDoorwayHoverInfo(p);
             const cx = evt && typeof evt.clientX === 'number' ? evt.clientX : undefined;
             const cy = evt && typeof evt.clientY === 'number' ? evt.clientY : undefined;
-            emitHover(mounted, info, cx, cy, 'doorway:' + p.id + ':' + p.unlocked);
+            emitHover(mounted, info, cx, cy, 'doorway:' + p.id);
           } else if (mounted.hoveredDoorwayId === p.id) {
             mounted.hoveredDoorwayId = null;
             core.setCursor('default');
@@ -3915,14 +4092,14 @@
       kind: 'doorway',
       id: doorway.id,
       interiorId: doorway.interiorId,
-      unlocked: doorway.unlocked,
-      label: doorway.unlocked ? doorway.label : doorway.lockedHint,
+      unlocked: true,
+      label: doorway.label,
       title: doorway.title,
-      tag: doorway.unlocked ? '室内入口' : '尚未解锁',
+      tag: '室内入口',
       desc: doorway.desc,
-      extra: doorway.unlocked ? '左键点击步入精细室内特写 ↘' : doorway.lockedHint,
-      meta: doorway.unlocked ? '左键点击步入精细室内特写 ↘' : doorway.lockedHint,
-      cursor: doorway.unlocked ? 'pointer' : 'help',
+      extra: '左键点击步入室内 ↘',
+      meta: '左键点击步入室内 ↘',
+      cursor: 'pointer',
       wx: doorway.x,
       wy: doorway.y
     };
@@ -4478,10 +4655,9 @@
         const d = hit.doorway;
         m.hoveredDoorwayId = d.id;
         m.hoveredTarget = null;
-        const cursor = d.unlocked ? 'pointer' : 'help';
-        core.setCursor(cursor);
+        core.setCursor('pointer');
         const info = buildDoorwayHoverInfo(d);
-        emitHover(m, info, client.clientX, client.clientY, 'doorway:' + d.id + ':' + d.unlocked);
+        emitHover(m, info, client.clientX, client.clientY, 'doorway:' + d.id);
         return info;
       }
 
@@ -4532,8 +4708,8 @@
       const col = m.isOcean ? 0x67e8f9 : 0xfde047;
       const txtCol = m.isOcean ? '#67e8f9' : '#fef08a';
       const title = targetEra >= 3
-        ? (m.isOcean ? '✨ 深海礁区迈入裂谷铁器时代!' : '✨ 城区建筑全面升级至铁器时代!')
-        : (m.isOcean ? '✨ 深海礁区步入青铜盛世!' : '✨ 城区建筑迈入青铜时代!');
+        ? (m.isOcean ? '✦ 深海礁区迈入裂谷铁器时代!' : '✨ 城区建筑全面升级至铁器时代!')
+        : (m.isOcean ? '✦ 深海礁区步入青铜盛世!' : '✨ 城区建筑迈入青铜时代!');
       core.spawnClickBurst(VIEW_W * 0.5, VIEW_H * 0.45, col, 18, true);
       core.spawnFloatingHint(title, VIEW_W * 0.5, VIEW_H * 0.34, txtCol, true);
     },

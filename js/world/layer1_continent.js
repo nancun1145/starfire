@@ -1397,19 +1397,7 @@
       const wx = typeof clickWx === 'number' ? clickWx : (oc.center ? oc.center[0] : 1090);
       const wy = typeof clickWy === 'number' ? clickWy : (oc.center ? oc.center[1] : 390);
       if (!reveal.ocean) {
-        core.spawnClickBurst(wx, wy, isOcean ? 0x38bdf8 : 0xe2e8f0, 10, true);
-        core.spawnFloatingHint(
-          '未知迷雾疆域 · 需研发勘探/航海/青铜外交科技驱散云雾',
-          wx,
-          wy - 14,
-          isOcean ? '#bae6fd' : '#f1f5f9',
-          true
-        );
-        const fogPayload = { mapRegionId: 'ocean', neighborId: null, fogged: true };
-        if (fromDom && core && typeof core.onZoneAction === 'function') {
-          core.onZoneAction('continent', 'scout_frontier', fogPayload);
-        }
-        return { handled: true, dispatched: !!fromDom, actionId: 'scout_frontier', zoneId: 'continent', payload: fogPayload };
+        return false;
       }
 
       core.spawnClickBurst(wx, wy, isOcean ? 0x22d3ee : 0x38bdf8, 14, true);
@@ -1451,23 +1439,7 @@
     const revealed = isRegionRevealed(nation.id, reveal);
 
     if (!revealed) {
-      core.spawnClickBurst(wx, wy, isOcean ? 0x38bdf8 : 0xe2e8f0, 10, true);
-      core.spawnFloatingHint(
-        '未知迷雾疆域 · 需研发勘探/航海/青铜外交科技驱散云雾',
-        wx,
-        wy - 14,
-        isOcean ? '#bae6fd' : '#f1f5f9',
-        true
-      );
-      const fogPayload = {
-        mapRegionId: nation.id,
-        neighborId: NATION_TO_NEIGHBOR_ID[nation.id] || null,
-        fogged: true
-      };
-      if (fromDom && core && typeof core.onZoneAction === 'function') {
-        core.onZoneAction('continent', 'scout_frontier', fogPayload);
-      }
-      return { handled: true, dispatched: !!fromDom, actionId: 'scout_frontier', zoneId: 'continent', payload: fogPayload };
+      return false;
     }
 
     if (nation.id === 'player') {
@@ -1565,9 +1537,9 @@
         if (info.statusKind === 'integrated') {
           badgeTone = isOcean ? 'teal' : 'gold';
         } else if (info.statusKind === 'allied') {
-          badgeTone = 'emerald';
+          badgeTone = isOcean ? 'teal' : 'emerald';
         } else if (info.statusKind === 'tributary') {
-          badgeTone = 'amber';
+          badgeTone = isOcean ? 'sky' : 'amber';
         } else {
           badgeTone = 'slate';
         }
@@ -1598,7 +1570,7 @@
     if (reveal.isUnified) {
       overlayItems.push({
         id: 'cont_empire',
-        text: isOcean ? '👑 深海一统海国' : '👑 星火大帝国',
+        text: isOcean ? '◈ 深海一统海国' : '👑 星火大帝国',
         x: 560,
         y: 365,
         space: 'world',
@@ -1698,9 +1670,9 @@
           badgeColor = '#dcfce7';
           border = 0x4ade80;
         } else if (info.statusKind === 'tributary') {
-          badgeBg = 0xb45309;
-          badgeColor = '#fef3c7';
-          border = 0xfbbf24;
+          badgeBg = isOcean ? 0x0369a1 : 0xb45309;
+          badgeColor = isOcean ? '#e0f2fe' : '#fef3c7';
+          border = isOcean ? 0x38bdf8 : 0xfbbf24;
         } else {
           border = parseColorHex(isOcean ? n.oceanColor : n.color, border);
         }
@@ -1747,7 +1719,7 @@
 
     // Grand Unified Empire Crown Banner centered majestically over the merged continent!
     if (reveal.isUnified) {
-      const empireTitle = isOcean ? '👑 深海一统海国' : '👑 星火大帝国';
+      const empireTitle = isOcean ? '◈ 深海一统海国' : '👑 星火大帝国';
       const plate = createMapPlate(PIXI, {
         id: '__unified_banner',
         wx: 562,
@@ -1864,30 +1836,6 @@
               hoverGfx.lineStyle(0);
             }
           }
-        }
-      } else {
-        // Hovering a still-fogged neighbor or fogged ocean: soft mystery shimmer ABOVE the cloud sea!
-        let fx = null, fy = null;
-        if (m.hoverRegionId === 'ocean' && m.regions.ocean) {
-          fx = m.regions.ocean.center[0];
-          fy = m.regions.ocean.center[1];
-        } else {
-          const nations = m.regions.nations || [];
-          for (let i = 0; i < nations.length; i++) {
-            if (nations[i].id === m.hoverRegionId) {
-              fx = nations[i].capital[0];
-              fy = nations[i].capital[1];
-              break;
-            }
-          }
-        }
-        if (fx !== null && fy !== null) {
-          const fogCol = isOcean ? 0x67e8f9 : 0xfef3c7;
-          cloudHoverGfx.lineStyle(2.0, fogCol, 0.55 + pulse * 0.30);
-          cloudHoverGfx.drawCircle(fx, fy, 26 + pulse * 6);
-          cloudHoverGfx.lineStyle(1.2, fogCol, 0.35 + pulse * 0.20);
-          cloudHoverGfx.drawCircle(fx, fy, 42 - pulse * 4);
-          cloudHoverGfx.lineStyle(0);
         }
       }
     }
@@ -2040,7 +1988,7 @@
   }
 
   // =========================================================================
-  // 5. Strict Point-in-Polygon Hit-Testing (4 Nations + 1 Ocean ONLY!)
+  // 5. Strict Point-in-Polygon Hit-Testing (Revealed Nations + Revealed Ocean ONLY!)
   // =========================================================================
   function hitTestContinent(m, wx, wy, state, profile) {
     if (!m || !m.regions) return null;
@@ -2075,33 +2023,34 @@
       }
     }
 
-    // 2. Exact point-in-polygon check against the 4 nations
+    // 2. Exact point-in-polygon check against REVEALED nations only (zero spoiler under fog!)
     for (let i = 0; i < nations.length; i++) {
       const n = nations[i];
+      if (!isRegionRevealed(n.id, reveal)) continue;
       if (pointInPoly(wx, wy, n.poly)) {
         return {
           id: n.id,
           kind: 'nation',
           nation: n,
           neighborId: NATION_TO_NEIGHBOR_ID[n.id] || null,
-          revealed: isRegionRevealed(n.id, reveal)
+          revealed: true
         };
       }
     }
 
-    // 3. Exact point-in-polygon check against independent Ocean scene
+    // 3. Exact point-in-polygon check against independent Ocean scene (only once revealed!)
     const oc = m.regions.ocean;
-    if (oc && Array.isArray(oc.poly) && pointInPoly(wx, wy, oc.poly)) {
+    if (reveal.ocean && oc && Array.isArray(oc.poly) && pointInPoly(wx, wy, oc.poly)) {
       return {
         id: 'ocean',
         kind: 'ocean',
         ocean: oc,
         neighborId: null,
-        revealed: !!reveal.ocean
+        revealed: true
       };
     }
 
-    // 4. Neutral outer mountains, northern peaks & margins: strictly non-interactive!
+    // 4. Fogged clouds, neutral outer mountains, northern peaks & margins: strictly non-interactive!
     return null;
   }
 
@@ -2512,7 +2461,7 @@
       m.domHoverRegionId = null;
       const hit = hitTestContinent(m, wx, wy, activeState, activeProfile);
 
-      if (!hit) {
+      if (!hit || !hit.revealed) {
         m.hoverRegionId = null;
         m.hoverRevealed = false;
         core.setCursor('grab');
@@ -2520,24 +2469,11 @@
       }
 
       m.hoverRegionId = hit.id;
-      m.hoverRevealed = !!hit.revealed;
+      m.hoverRevealed = true;
       core.setCursor('pointer');
 
       const reveal = m.lastReveal || computeRevealState(activeState, activeProfile);
       const isOcean = reveal.isOcean;
-
-      if (!hit.revealed) {
-        return {
-          id: hit.id,
-          kind: 'fogged',
-          fogged: true,
-          label: '未知迷雾疆域',
-          hint: '未知迷雾疆域 · 需研发勘探/航海/青铜外交科技驱散云雾',
-          cursor: 'pointer',
-          wx: wx,
-          wy: wy
-        };
-      }
 
       if (hit.id === 'player') {
         const pName = getPlayerNationName(activeState, activeProfile, isOcean);

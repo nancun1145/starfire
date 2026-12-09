@@ -647,7 +647,7 @@ void main(void) {
       float isPx1 = step(d1.x, 0.5) * step(d1.y, 0.5);
       float mag1 = smoothstep(0.44, 0.98, h1);
       float tw1 = 0.78 + 0.22 * sin(uTime * (1.4 + fract(h1 * 53.0) * 1.8) + h1 * 42.0);
-      vec3 col1 = mix(vec3(0.72, 0.86, 1.0), vec3(1.0, 0.93, 0.78), fract(h1 * 17.9));
+      vec3 col1 = mix(vec3(0.72, 0.86, 1.0), mix(vec3(1.0, 0.93, 0.78), vec3(0.84, 0.96, 1.0), isOcean), fract(h1 * 17.9));
       spaceCol += col1 * isPx1 * mag1 * tw1 * 0.70 * starZone;
     }
 
@@ -662,7 +662,7 @@ void main(void) {
       float core2 = step(d2.x, 0.5) * step(d2.y, 0.5);
       float cross2 = (step(d2.x, 1.5) * step(d2.y, 0.5) + step(d2.x, 0.5) * step(d2.y, 1.5)) * 0.22;
       float tw2 = 0.85 + 0.15 * sin(uTime * (1.1 + fract(h2 * 29.0) * 1.4) + h2 * 31.0);
-      vec3 col2 = mix(vec3(0.80, 0.92, 1.0), vec3(1.0, 0.94, 0.80), fract(h2 * 23.3));
+      vec3 col2 = mix(vec3(0.80, 0.92, 1.0), mix(vec3(1.0, 0.94, 0.80), vec3(0.88, 0.98, 1.0), isOcean), fract(h2 * 23.3));
       spaceCol += col2 * min(1.0, core2 + cross2 * step(0.86, h2)) * tw2 * 0.86 * starZone;
     }
   }
