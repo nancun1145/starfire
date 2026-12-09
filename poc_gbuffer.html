@@ -1,0 +1,1625 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>《星火》画质升维 PoC · Blender Cycles 2.5D G-Buffer × WebGL2 实时延迟 PBR</title>
+<style>
+  :root {
+    --bg: #0a0c10;
+    --panel: rgba(13, 16, 22, 0.80);
+    --panel-border: rgba(212, 175, 106, 0.28);
+    --gold: #e6be72;
+    --gold-bright: #ffd98a;
+    --text: #eef1f5;
+    --muted: #98a2b3;
+    --accent: #f08a38;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Segoe UI", sans-serif;
+  }
+  #stageWrap {
+    position: fixed; inset: 0;
+    cursor: grab;
+  }
+  #stageWrap.dragging { cursor: grabbing; }
+  #stageWrap canvas {
+    display: block; width: 100%; height: 100%;
+  }
+
+  /* Compact top dark frosted glass control bar */
+  #hudTop {
+    position: fixed; top: 12px; left: 12px; right: 12px;
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+    padding: 8px 12px;
+    background: var(--panel);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--panel-border);
+    border-radius: 12px;
+    box-shadow: 0 10px 32px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    z-index: 20;
+    pointer-events: auto;
+  }
+  .hud-brand {
+    display: flex; align-items: center; gap: 7px;
+    padding-right: 10px;
+    border-right: 1px solid rgba(255, 255, 255, 0.12);
+    white-space: nowrap;
+  }
+  .hud-brand .dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: radial-gradient(circle, #ffe49c, #d9822b);
+    box-shadow: 0 0 10px #f0a038;
+  }
+  .hud-brand .title {
+    font-size: 13px; font-weight: 700; letter-spacing: 0.4px;
+    color: var(--gold-bright);
+  }
+  .hud-brand .sub {
+    font-size: 11px; color: var(--muted);
+  }
+
+  .hud-group {
+    display: flex; align-items: center; gap: 4px;
+    padding-right: 8px;
+    border-right: 1px solid rgba(255, 255, 255, 0.10);
+  }
+  .hud-group:last-child { border-right: none; padding-right: 0; margin-left: auto; }
+
+  .pill-btn {
+    background: rgba(255, 255, 255, 0.055);
+    color: #d5dce6;
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    border-radius: 7px;
+    padding: 4px 9px;
+    font-size: 11.5px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.14s ease;
+    white-space: nowrap;
+  }
+  .pill-btn:hover {
+    background: rgba(230, 190, 114, 0.15);
+    border-color: rgba(230, 190, 114, 0.45);
+    color: #fff;
+  }
+  .pill-btn.active {
+    background: linear-gradient(135deg, rgba(230, 190, 114, 0.28), rgba(212, 132, 54, 0.28));
+    border-color: var(--gold);
+    color: var(--gold-bright);
+    box-shadow: 0 0 12px rgba(230, 190, 114, 0.20);
+  }
+  .pill-btn.torch-on {
+    background: linear-gradient(135deg, rgba(255, 138, 42, 0.32), rgba(204, 72, 18, 0.34));
+    border-color: #ff9c47;
+    color: #ffe0ad;
+    box-shadow: 0 0 14px rgba(255, 132, 36, 0.34);
+  }
+
+  .slider-wrap {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 11.5px; color: #cfd6e0; white-space: nowrap;
+  }
+  .slider-wrap .val {
+    font-variant-numeric: tabular-nums;
+    color: var(--gold-bright);
+    min-width: 36px; text-align: right; font-weight: 600;
+  }
+  input[type="range"] {
+    -webkit-appearance: none; appearance: none;
+    width: 96px; height: 4px; border-radius: 99px;
+    background: rgba(255, 255, 255, 0.16);
+    outline: none; cursor: pointer;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none;
+    width: 13px; height: 13px; border-radius: 50%;
+    background: var(--gold-bright);
+    border: 2px solid #2b1e0c;
+    box-shadow: 0 0 8px rgba(255, 206, 114, 0.65);
+  }
+
+  .stat-badge {
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+    color: #9be8b8;
+    background: rgba(20, 42, 32, 0.65);
+    border: 1px solid rgba(90, 210, 145, 0.28);
+    border-radius: 6px;
+    padding: 3px 8px;
+    white-space: nowrap;
+  }
+  .stat-badge.zoom {
+    color: var(--gold);
+    background: rgba(36, 28, 16, 0.65);
+    border-color: rgba(230, 190, 114, 0.28);
+  }
+
+  /* Subtle bottom hint bar */
+  #hudBottom {
+    position: fixed; bottom: 12px; left: 12px;
+    display: flex; align-items: center; gap: 10px;
+    padding: 6px 12px;
+    background: rgba(11, 14, 20, 0.72);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    border-radius: 9px;
+    font-size: 11.5px; color: #b8c2d0;
+    z-index: 20;
+    pointer-events: none;
+  }
+  #hudBottom b { color: var(--gold); font-weight: 600; }
+
+  #loadingOverlay {
+    position: fixed; inset: 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+    background: #0a0c10; z-index: 50;
+    transition: opacity 0.35s ease;
+  }
+  #loadingOverlay.hidden { opacity: 0; pointer-events: none; }
+  .spinner {
+    width: 34px; height: 34px; border-radius: 50%;
+    border: 3px solid rgba(230, 190, 114, 0.2);
+    border-top-color: var(--gold-bright);
+    animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+
+<div id="loadingOverlay">
+  <div class="spinner"></div>
+  <div id="loadingText" style="font-size:13px;color:#e6be72;letter-spacing:0.5px;">正在加载 Blender Cycles 2.5D G-Buffer 六通道...</div>
+</div>
+
+<div id="stageWrap"></div>
+
+<div id="hudTop">
+  <div class="hud-brand">
+    <span class="dot"></span>
+    <span class="title">星火 2.5D Deferred PBR</span>
+    <span class="sub" id="resTag">Cycles G-Buffer</span>
+  </div>
+
+  <!-- View Mode Switcher -->
+  <div class="hud-group" id="viewBtns">
+    <button class="pill-btn active" data-view="0">电影延迟光照</button>
+    <button class="pill-btn" data-view="1">Blender 光追原片</button>
+    <button class="pill-btn" data-view="2">真 3D 法线</button>
+    <button class="pill-btn" data-view="3">真深度图</button>
+    <button class="pill-btn" data-view="4">真光追 AO</button>
+    <button class="pill-btn" data-view="5">实时阴影遮罩</button>
+  </div>
+
+  <!-- Time-of-Day Presets + Smooth Sun Slider -->
+  <div class="hud-group" id="timeBtns">
+    <button class="pill-btn" data-hour="6.4">清晨破晓</button>
+    <button class="pill-btn active" data-hour="13.2">阳光正午</button>
+    <button class="pill-btn" data-hour="17.8">黄金黄昏</button>
+    <button class="pill-btn" data-hour="22.4">月夜灯火</button>
+    <div class="slider-wrap" style="margin-left:4px;">
+      <span>时刻</span>
+      <input type="range" id="hourSlider" min="5.2" max="23.5" step="0.05" value="13.2" />
+      <span class="val" id="hourVal">13:12</span>
+    </div>
+  </div>
+
+  <!-- Interactive Torch, Wilderness Morph, Bridge Focus & Stats -->
+  <div class="hud-group">
+    <button class="pill-btn" id="btnTorch">🔥 鼠标火把: 关</button>
+    <div class="slider-wrap" id="wildWrap" style="display:none;margin-left:4px;">
+      <span>荒野↔城邦</span>
+      <input type="range" id="wildSlider" min="0" max="1" step="0.01" value="1" />
+      <span class="val" id="wildVal" style="min-width:30px;">100%</span>
+    </div>
+    <button class="pill-btn" id="btnBridge">⛵ 桥洞遮挡特写</button>
+    <button class="pill-btn" id="btnReset">重置视角</button>
+  </div>
+
+  <div class="hud-group">
+    <span class="stat-badge zoom" id="zoomTag">1.00×</span>
+    <span class="stat-badge" id="fpsTag">60 FPS</span>
+  </div>
+</div>
+
+<div id="hudBottom">
+  <span><b>拖拽</b>平移 · <b>滚轮</b>缩放 (0.8×–2.6×) · <b>开启鼠标火把</b>后移动光标实时照亮 3D 砖缝与桥拱内壁 · 观察河中帆船<b>穿入石拱桥洞的像素级真深度遮挡</b></span>
+</div>
+
+<script src="./js/vendor/pixi-legacy.min.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  // =========================================================================
+  // 1. SHARED GLSL UTILITIES & DEFERRED PBR SHADER
+  // =========================================================================
+  const BASE_VERT = `
+    precision highp float;
+    attribute vec2 aVertexPosition;
+    attribute vec2 aUvs;
+    uniform mat3 translationMatrix;
+    uniform mat3 projectionMatrix;
+    varying vec2 vUv;
+    void main(void) {
+      vUv = aUvs;
+      vec3 pos = projectionMatrix * translationMatrix * vec3(aVertexPosition, 1.0);
+      gl_Position = vec4(pos.xy, 0.0, 1.0);
+    }
+  `;
+
+  // Main 2.5D Deferred PBR + 3D Depth Ray-Marched Shadows + Point Lights + Living River Water
+  const DEFERRED_PBR_FRAG = `
+    precision highp float;
+    varying vec2 vUv;
+
+    uniform sampler2D uAlbedo;
+    uniform sampler2D uNormal;
+    uniform sampler2D uDepth;
+    uniform sampler2D uAO;
+    uniform sampler2D uAux;
+    uniform sampler2D uEmissive;
+    uniform sampler2D uWaterMask;
+    uniform sampler2D uBeauty;
+    uniform sampler2D uWildAlbedo;
+    uniform sampler2D uWildNormal;
+    uniform sampler2D uWildAO;
+
+    uniform vec2  uResolution;
+    uniform float uTime;
+    uniform int   uViewMode;      // 0=DeferredPBR, 1=Beauty, 2=Normal, 3=Depth, 4=AO, 5=ShadowMask
+    uniform float uCityMorph;     // 0=Wilderness, 1=Full City-State
+    uniform float uHasWild;
+
+    // Exact 2:1 Orthographic Camera Basis (exported from Blender 4.0)
+    uniform vec3  uCamPos;
+    uniform vec3  uCamRight;
+    uniform vec3  uCamUp;
+    uniform vec3  uCamForward;
+    uniform vec2  uOrthoScale;
+    uniform float uDepthNear;
+    uniform float uDepthFar;
+    uniform float uWaterZ;
+
+    // Time-of-Day Atmospheric Lighting
+    uniform vec3  uSunDir;        // Unit vector pointing FROM surface TOWARD sun/moon
+    uniform vec3  uSunColor;      // Direct sun/moon radiance
+    uniform vec3  uSkyAmbient;    // Upper hemisphere sky fill
+    uniform vec3  uGroundBounce;  // Lower hemisphere warm earth bounce
+    uniform vec3  uFogColor;      // Subtle atmospheric perspective haze
+    uniform float uNightFactor;   // 0=Day, 0.5=Dusk, 1=Deep Night
+    uniform float uCloudStrength; // Subtle daytime drifting cloud shadow strength
+
+    // Dynamic 3D Point Lights (Mouse Torch + 10 Flickering City Lights)
+    uniform float uTorchEnabled;
+    uniform vec3  uTorchPos;
+    uniform vec3  uTorchColor;
+    uniform float uTorchRadius;
+    uniform int   uCityLightCount;
+    uniform vec4  uCityLightPosRad[10]; // xyz = world pos, w = radius
+    uniform vec4  uCityLightColInt[10]; // rgb = color, w = intensity
+
+    const float PI = 3.14159265359;
+
+    // --- Noise helpers for living water, caustics & drifting cloud shadows ---
+    float hash21(vec2 p) {
+      p = fract(p * vec2(123.34, 456.21));
+      p += dot(p, p + 45.32);
+      return fract(p.x * p.y);
+    }
+    float vnoise(vec2 p) {
+      vec2 i = floor(p);
+      vec2 f = fract(p);
+      vec2 u = f * f * (3.0 - 2.0 * f);
+      return mix(
+        mix(hash21(i), hash21(i + vec2(1.0, 0.0)), u.x),
+        mix(hash21(i + vec2(0.0, 1.0)), hash21(i + vec2(1.0, 1.0)), u.x),
+        u.y
+      );
+    }
+    float fbm2(vec2 p) {
+      mat2 rot = mat2(0.80, -0.60, 0.60, 0.80);
+      float v = 0.56 * vnoise(p);
+      p = rot * p * 2.04 + vec2(11.7, 5.3);
+      v += 0.29 * vnoise(p);
+      p = rot * p * 2.06 + vec2(3.1, 17.9);
+      v += 0.15 * vnoise(p);
+      return v;
+    }
+
+    // --- Exact RG16 Depth Unpacking & Orthographic 3D World Reconstruction ---
+    float unpackDepthNorm(vec2 uv) {
+      vec3 d = texture2D(uDepth, clamp(uv, vec2(0.0005), vec2(0.9995))).rgb;
+      return (d.r * 65280.0 + d.g * 255.0) / 65535.0;
+    }
+    float sampleCamDist(vec2 uv) {
+      return mix(uDepthNear, uDepthFar, unpackDepthNorm(uv));
+    }
+    vec3 reconstructWorldPos(vec2 uv, float camDist) {
+      float uOff = (uv.x - 0.5) * uOrthoScale.x;
+      float vOff = (0.5 - uv.y) * uOrthoScale.y;
+      return uCamPos + uOff * uCamRight + vOff * uCamUp + camDist * uCamForward;
+    }
+    vec3 projectWorldToScreen(vec3 p) {
+      vec3 rel = p - uCamPos;
+      float uOff = dot(rel, uCamRight);
+      float vOff = dot(rel, uCamUp);
+      float dist = dot(rel, uCamForward);
+      return vec3(uOff / uOrthoScale.x + 0.5, 0.5 - vOff / uOrthoScale.y, dist);
+    }
+
+    // --- Cook-Torrance GGX PBR BRDF ---
+    float D_GGX(float NdotH, float rough) {
+      float a = rough * rough;
+      float a2 = a * a;
+      float d = (NdotH * NdotH) * (a2 - 1.0) + 1.0;
+      return a2 / max(PI * d * d, 0.0001);
+    }
+    float G_SchlickGGX(float NdotV, float rough) {
+      float r = rough + 1.0;
+      float k = (r * r) / 8.0;
+      return NdotV / max(NdotV * (1.0 - k) + k, 0.0001);
+    }
+    vec3 F_Schlick(float cosTheta, vec3 F0) {
+      return F0 + (1.0 - F0) * pow(clamp(1.0 - cosTheta, 0.0, 1.0), 5.0);
+    }
+    vec3 evalPBRDirect(vec3 N, vec3 V, vec3 L, vec3 albedo, float rough, float metal, vec3 radiance) {
+      float NdotL = max(dot(N, L), 0.0);
+      if (NdotL <= 0.0001) return vec3(0.0);
+      vec3 H = normalize(V + L);
+      float NdotV = max(dot(N, V), 0.001);
+      float NdotH = max(dot(N, H), 0.0);
+      float HdotV = max(dot(H, V), 0.0);
+
+      vec3 F0 = mix(vec3(0.04), albedo, metal);
+      vec3 F  = F_Schlick(HdotV, F0);
+      float D = D_GGX(NdotH, rough);
+      float G = G_SchlickGGX(NdotV, rough) * G_SchlickGGX(NdotL, rough);
+
+      vec3 spec = (D * G * F) / max(4.0 * NdotV * NdotL, 0.001);
+      vec3 kD = (vec3(1.0) - F) * (1.0 - metal);
+      return (kD * albedo / PI + spec) * radiance * NdotL;
+    }
+
+    // --- 2.5D Adaptive Ray-Marched Volumetric Shadows on 16-bit Depth Map ---
+    float rayMarchSunShadow(vec3 worldPos, vec3 N, vec3 sunDir, vec2 baseUv) {
+      if (sunDir.z <= 0.05) return 0.0;
+      vec3 origin = worldPos + N * 0.22 + sunDir * 0.26;
+      float shadow = 1.0;
+      float jitter = hash21(floor(baseUv * uResolution));
+      float t = 0.22 + jitter * 0.18;
+
+      for (int i = 0; i < 28; i++) {
+        vec3 p = origin + sunDir * t;
+        vec3 proj = projectWorldToScreen(p);
+        if (proj.x < 0.001 || proj.x > 0.999 || proj.y < 0.001 || proj.y > 0.999) break;
+        float sceneDist = sampleCamDist(proj.xy);
+        float diff = proj.z - sceneDist;
+        float minDiff = 0.20 + t * 0.018;
+        float maxThick = 4.8 + t * 0.16;
+        if (diff > minDiff && diff < maxThick) {
+          float penumbra = clamp(1.0 - (diff - minDiff) / (0.30 + t * 0.045), 0.0, 1.0);
+          shadow = min(shadow, penumbra);
+          if (shadow < 0.02) break;
+        }
+        t += 0.25 + t * 0.105;
+        if (t > 28.0) break;
+      }
+      return smoothstep(0.0, 1.0, shadow);
+    }
+
+    // Fast short-range shadow ray march for Mouse Torch (casts live shadows off walls & pillars!)
+    float rayMarchTorchShadow(vec3 worldPos, vec3 N, vec3 torchPos) {
+      vec3 toLight = torchPos - worldPos;
+      float dist = length(toLight);
+      if (dist < 0.3 || dist > uTorchRadius) return 1.0;
+      vec3 dir = toLight / dist;
+      vec3 origin = worldPos + N * 0.18 + dir * 0.18;
+      float shadow = 1.0;
+      float stepLen = min(dist - 0.35, 11.0) / 14.0;
+      for (int i = 1; i <= 14; i++) {
+        float t = float(i) * stepLen;
+        vec3 p = origin + dir * t;
+        vec3 proj = projectWorldToScreen(p);
+        if (proj.x < 0.002 || proj.x > 0.998 || proj.y < 0.002 || proj.y > 0.998) break;
+        float sceneDist = sampleCamDist(proj.xy);
+        float diff = proj.z - sceneDist;
+        if (diff > 0.22 && diff < 3.4) {
+          shadow = min(shadow, clamp(1.0 - (diff - 0.22) / 0.45, 0.0, 1.0));
+          if (shadow < 0.05) break;
+        }
+      }
+      return shadow;
+    }
+
+    // --- Evaluate Solid Surface Lighting (reused for both dry land & refracted riverbed!) ---
+    vec4 shadeSolidPixel(vec2 uv, out vec3 outWorldPos, out vec3 outN, out float outSunVis) {
+      vec3 albSrgb = texture2D(uAlbedo, uv).rgb;
+      vec3 N = normalize(texture2D(uNormal, uv).rgb * 2.0 - 1.0);
+      float ao = texture2D(uAO, uv).r;
+      vec3 aux = texture2D(uAux, uv).rgb;
+      vec3 emiSrgb = texture2D(uEmissive, uv).rgb;
+
+      // Optional 0-seam Wilderness <-> City-State growth morph!
+      if (uHasWild > 0.5 && uCityMorph < 0.999) {
+        vec3 wAlb = texture2D(uWildAlbedo, uv).rgb;
+        vec3 wN = normalize(texture2D(uWildNormal, uv).rgb * 2.0 - 1.0);
+        float wAO = texture2D(uWildAO, uv).r;
+        float rad = length((uv - vec2(0.37, 0.56)) * vec2(1.5, 1.0));
+        float reveal = smoothstep(rad - 0.14, rad + 0.14, uCityMorph * 1.25 - 0.06);
+        albSrgb = mix(wAlb, albSrgb, reveal);
+        N = normalize(mix(wN, N, reveal));
+        ao = mix(wAO, ao, reveal);
+        aux.g *= reveal;
+        emiSrgb *= reveal;
+      }
+
+      float camDist = sampleCamDist(uv);
+      vec3 worldPos = reconstructWorldPos(uv, camDist);
+      outWorldPos = worldPos;
+      outN = N;
+
+      vec3 albedo = pow(max(albSrgb, vec3(0.0)), vec3(2.2));
+      float rough = clamp(aux.r, 0.10, 0.96);
+      float metal = clamp(aux.g, 0.0, 1.0);
+      vec3 V = normalize(-uCamForward);
+
+      // 1. Direct Sun/Moon Shadow Ray-March + Drifting Cloud Shadows
+      float NdotL = max(dot(N, uSunDir), 0.0);
+      float sunVis = 0.0;
+      if (NdotL > 0.005) {
+        sunVis = rayMarchSunShadow(worldPos, N, uSunDir, uv);
+      }
+      outSunVis = sunVis;
+
+      // Subtle slow drifting Mediterranean cloud shadows
+      vec2 cloudUv = worldPos.xy * 0.032 + vec2(uTime * 0.018, -uTime * 0.011);
+      float cloudVal = smoothstep(0.45, 0.80, fbm2(cloudUv));
+      float cloudMod = mix(1.0, 1.0 - 0.22 * cloudVal, uCloudStrength);
+
+      vec3 direct = evalPBRDirect(N, V, uSunDir, albedo, rough, metal, uSunColor * (sunVis * cloudMod));
+
+      // 2. Hemisphere Sky / Warm Ground Bounce Ambient + Ray-Traced Cycles AO
+      float skyFac = clamp(N.z * 0.5 + 0.5, 0.0, 1.0);
+      vec3 hemi = mix(uGroundBounce, uSkyAmbient, skyFac);
+      vec3 aoTint = mix(vec3(0.74, 0.68, 0.62) * ao, vec3(1.0), ao);
+      vec3 kD_amb = (1.0 - metal * 0.85) * albedo;
+      vec3 ambient = kD_amb * hemi * aoTint;
+
+      // 3. Metallic Environment Lobe Reflection (makes the Bronze Dome gleam dynamically all day & night!)
+      vec3 envSpec = vec3(0.0);
+      if (metal > 0.05 || rough < 0.45) {
+        vec3 R = reflect(-V, N);
+        float upR = clamp(R.z * 0.5 + 0.5, 0.0, 1.0);
+        vec3 envCol = mix(uGroundBounce * 1.15, uSkyAmbient * 1.65, upR);
+        float sunSpecLobe = pow(max(dot(R, uSunDir), 0.0), mix(42.0, 6.0, rough));
+        envCol += uSunColor * sunSpecLobe * (0.28 + 0.52 * sunVis) * (1.0 - rough * 0.65);
+        vec3 F0 = mix(vec3(0.04), albedo, metal);
+        vec3 F = F_Schlick(max(dot(N, V), 0.0), F0);
+        envSpec = envCol * F * (1.0 - rough * 0.62) * mix(0.25, 1.0, ao);
+      }
+
+      // 4. City Dynamic Point Lights (Forge Hearth, Temple Braziers, Bridge & Agora Lanterns)
+      vec3 pointAcc = vec3(0.0);
+      for (int i = 0; i < 10; i++) {
+        if (i >= uCityLightCount) break;
+        vec3 lp = uCityLightPosRad[i].xyz;
+        float rad = uCityLightPosRad[i].w;
+        vec3 lcol = uCityLightColInt[i].rgb;
+        float lint = uCityLightColInt[i].w;
+        if (lint <= 0.005) continue;
+        vec3 toL = lp - worldPos;
+        float d = length(toL);
+        if (d < rad) {
+          vec3 L = toL / max(d, 0.001);
+          float att = pow(clamp(1.0 - d / rad, 0.0, 1.0), 1.85) / (1.0 + 0.14 * d * d);
+          float wrapNdotL = clamp((dot(N, L) + 0.18) / 1.18, 0.0, 1.0);
+          vec3 contrib = evalPBRDirect(N, V, L, albedo, rough, metal, lcol * (lint * att * 4.0));
+          contrib += albedo * lcol * (wrapNdotL * lint * att * 0.52 * (1.0 - metal));
+          pointAcc += contrib;
+        }
+      }
+
+      // 5. Interactive Handheld Mouse Torch (TRUE 3D Normals + Live 3D Shadow Ray-March!)
+      if (uTorchEnabled > 0.5) {
+        vec3 toT = uTorchPos - worldPos;
+        float dt = length(toT);
+        if (dt < uTorchRadius) {
+          vec3 L = toT / max(dt, 0.001);
+          float att = pow(clamp(1.0 - dt / uTorchRadius, 0.0, 1.0), 1.65) / (1.0 + 0.055 * dt * dt);
+          float tShad = rayMarchTorchShadow(worldPos, N, uTorchPos);
+          float torchBoost = mix(2.4, 5.8, uNightFactor);
+          vec3 torchRad = uTorchColor * (att * torchBoost * (0.16 + 0.84 * tShad));
+          pointAcc += evalPBRDirect(N, V, L, albedo, rough, metal, torchRad * 2.5);
+          float wrapL = clamp((dot(N, L) + 0.16) / 1.16, 0.0, 1.0);
+          pointAcc += albedo * torchRad * wrapL * 0.48 * (1.0 - metal);
+        }
+      }
+
+      // 6. Auto Dusk/Night Window, Lantern, Brazier & Forge Self-Illumination (rich amber, never blown white!)
+      vec3 emiLin = pow(max(emiSrgb, vec3(0.0)), vec3(2.2));
+      float isFire = smoothstep(0.20, 0.55, emiSrgb.r - emiSrgb.b * 1.4);
+      float emiGain = mix(mix(0.05, 2.2, isFire), mix(2.4, 3.8, isFire), smoothstep(0.22, 0.85, uNightFactor));
+      // Warm amber tint shift keeps glowing panes rich honey-gold inside ACES
+      vec3 emissive = emiLin * vec3(1.05, 0.84, 0.52) * emiGain;
+
+      vec3 color = direct + ambient + envSpec + pointAcc + emissive;
+      return vec4(color, 1.0);
+    }
+
+    // --- Animated Living River Water (Deep Mediterranean Emerald-Teal, Refracted Pebbles, Caustics & Glints) ---
+    vec4 shadeLivingWater(vec2 uv, vec3 waterInfo, vec4 bedShaded, vec3 bedWorldPos, float bedSunVis) {
+      float cov = waterInfo.r;
+      float wDepth = waterInfo.g;
+      float shoreFoam = waterInfo.b;
+
+      // Exact 3D point on water surface Z = uWaterZ along this camera ray
+      float uOff = (uv.x - 0.5) * uOrthoScale.x;
+      float vOff = (0.5 - uv.y) * uOrthoScale.y;
+      vec3 rayO = uCamPos + uOff * uCamRight + vOff * uCamUp;
+      float tWater = (uWaterZ - rayO.z) / uCamForward.z;
+      vec3 wPos = rayO + tWater * uCamForward;
+
+      // Smooth downstream flow ripples (two counter-tilted wave octaves)
+      vec2 flowDir = normalize(vec2(0.55, -0.83));
+      vec2 p1 = wPos.xy * 0.85 - flowDir * (uTime * 0.55);
+      vec2 p2 = wPos.xy * 2.10 - flowDir * (uTime * 1.05) + vec2(7.3, -4.1);
+      float h1 = fbm2(p1);
+      float h2 = fbm2(p2);
+      float h1x = fbm2(p1 + vec2(0.10, 0.0));
+      float h1y = fbm2(p1 + vec2(0.0, 0.10));
+      float h2x = fbm2(p2 + vec2(0.07, 0.0));
+      float h2y = fbm2(p2 + vec2(0.0, 0.07));
+      vec2 grad = vec2((h1x - h1) * 1.6 + (h2x - h2) * 1.1, (h1y - h1) * 1.6 + (h2y - h2) * 1.1);
+      vec3 Nw = normalize(vec3(-grad.x * 0.72, -grad.y * 0.72, 1.0));
+      vec3 V = normalize(-uCamForward);
+
+      // 1. Refracted Submerged 3D Pebbled Riverbed + Animated Underwater Sun Caustics!
+      vec2 refrUv = clamp(uv + Nw.xy * (0.0026 * (0.25 + wDepth)), vec2(0.001), vec2(0.999));
+      float refrIsWater = texture2D(uWaterMask, refrUv).r;
+      vec3 refrBedAlb = pow(texture2D(uAlbedo, mix(uv, refrUv, refrIsWater)).rgb, vec3(2.2));
+      float refrAO = texture2D(uAO, mix(uv, refrUv, refrIsWater)).r;
+
+      // Bridge & riverbank shadows cast directly onto water surface & riverbed!
+      float waterSunVis = rayMarchSunShadow(wPos, vec3(0.0, 0.0, 1.0), uSunDir, uv);
+      float caust1 = abs(vnoise(wPos.xy * 1.9 + vec2(uTime * 0.42, -uTime * 0.30)) - 0.5);
+      float caust2 = abs(vnoise(wPos.xy * 2.8 - vec2(uTime * 0.28,  uTime * 0.44)) - 0.5);
+      float caustic = pow(clamp(1.0 - (caust1 + caust2) * 1.75, 0.0, 1.0), 3.2);
+
+      vec3 bedLit = refrBedAlb * (uSkyAmbient * 0.72 * refrAO + uSunColor * (0.42 * waterSunVis * max(uSunDir.z, 0.0)));
+      bedLit += uSunColor * (caustic * 0.34 * waterSunVis * (1.0 - wDepth * 0.52) * (1.0 - uNightFactor * 0.88));
+
+      // 2. Physical Beer-Lambert Absorption (crystal-clear golden pebbles at shore -> deep Mediterranean emerald-teal!)
+      vec3 shallowDay = vec3(0.065, 0.235, 0.255);
+      vec3 deepDay    = vec3(0.020, 0.105, 0.155);
+      vec3 shallowNgt = vec3(0.012, 0.032, 0.062);
+      vec3 deepNgt    = vec3(0.006, 0.016, 0.038);
+      vec3 shallowCol = mix(shallowDay, shallowNgt, uNightFactor);
+      vec3 deepCol    = mix(deepDay, deepNgt, uNightFactor);
+      vec3 waterTint  = mix(shallowCol, deepCol, smoothstep(0.06, 0.78, wDepth));
+      float clarity   = exp(-wDepth * 2.25);
+      vec3 bodyCol    = mix(waterTint * (0.48 + 0.62 * waterSunVis), bedLit, clarity * 0.72);
+
+      // 3. Balanced Fresnel Sky & Subtle Mirrored Bank/Bridge Reflection (NEVER washes out emerald depth!)
+      float NdotV = max(dot(Nw, V), 0.05);
+      float fresnel = 0.03 + 0.55 * pow(1.0 - NdotV, 4.0);
+      vec2 mirUv = clamp(vec2(uv.x + Nw.x * 0.012, uv.y - 0.032 - wDepth * 0.020 + Nw.y * 0.008), vec2(0.002), vec2(0.998));
+      vec3 mirAlb = pow(texture2D(uAlbedo, mirUv).rgb, vec3(2.2)) * (uSkyAmbient * 0.70 + uSunColor * 0.18);
+      vec3 skyRefl = mix(uSkyAmbient * 0.55, uFogColor * 0.52, 0.45);
+      vec3 reflCol = mix(skyRefl, mirAlb, 0.42 * (1.0 - texture2D(uWaterMask, mirUv).r));
+      vec3 col = mix(bodyCol, reflCol, clamp(fresnel * 0.55 + 0.10, 0.0, 0.46));
+
+      // 4. Delicate Wave-Crest Sun/Moon Diamond Sparkles (crisp pinpoints, NEVER a white sheet!)
+      vec3 H = normalize(V + uSunDir);
+      // Perturb wave facets slightly so sparkles twinkle discretely across moving ripples
+      vec3 Nspark = normalize(vec3(-grad.x * 2.6, -grad.y * 2.6, 1.0));
+      float crestMask = smoothstep(0.56, 0.84, h2) * smoothstep(0.42, 0.76, h1);
+      float specPin = pow(max(dot(Nspark, H), 0.0), 180.0) * crestMask * waterSunVis;
+      float specSheen = pow(max(dot(Nw, H), 0.0), 64.0) * 0.09 * waterSunVis * (1.0 - uNightFactor * 0.65);
+      vec3 glintCol = uSunColor * (specPin * 1.45 + specSheen);
+      col += glintCol;
+
+      // 5. Shimmering Warm Bridge-Lantern & Mouse-Torch Reflections on River Ripples!
+      vec3 waterPt = vec3(0.0);
+      for (int i = 0; i < 10; i++) {
+        if (i >= uCityLightCount) break;
+        vec3 lp = uCityLightPosRad[i].xyz;
+        float rad = uCityLightPosRad[i].w * 1.35;
+        float lint = uCityLightColInt[i].w;
+        if (lint <= 0.01) continue;
+        vec3 toL = lp - wPos;
+        float d = length(toL);
+        if (d < rad) {
+          vec3 L = toL / max(d, 0.001);
+          vec3 Hl = normalize(V + L);
+          float att = pow(clamp(1.0 - d / rad, 0.0, 1.0), 1.65);
+          float sp = pow(max(dot(Nspark, Hl), 0.0), 42.0);
+          waterPt += uCityLightColInt[i].rgb * (sp * lint * att * 2.2 + att * lint * 0.14);
+        }
+      }
+      if (uTorchEnabled > 0.5) {
+        vec3 toT = uTorchPos - wPos;
+        float dt = length(toT);
+        if (dt < uTorchRadius * 1.15) {
+          vec3 L = toT / max(dt, 0.001);
+          vec3 Ht = normalize(V + L);
+          float att = pow(clamp(1.0 - dt / (uTorchRadius * 1.15), 0.0, 1.0), 1.5);
+          float sp = pow(max(dot(Nspark, Ht), 0.0), 36.0);
+          waterPt += uTorchColor * (sp * att * 3.4 + att * 0.24);
+        }
+      }
+      col += waterPt;
+
+      // 6. Subtle Animated Shoreline & Bridge Cutwater Pier Foam (strictly shallow banks/piers, never overhead arch edges!)
+      float shallowMask = smoothstep(0.46, 0.06, wDepth);
+      float foamWave = smoothstep(0.48, 0.86, shoreFoam * shallowMask + 0.14 * shallowMask * sin(uTime * 2.2 + h1 * 8.0));
+      vec3 foamCol = (uSkyAmbient * 0.58 + uSunColor * (0.28 * waterSunVis));
+      col = mix(col, foamCol, foamWave * 0.38);
+
+      return vec4(mix(bedShaded.rgb, col, smoothstep(0.05, 0.65, cov)), 1.0);
+    }
+
+    void main(void) {
+      if (uViewMode == 1) {
+        gl_FragColor = vec4(texture2D(uBeauty, vUv).rgb, 1.0);
+        return;
+      }
+      if (uViewMode == 2) {
+        gl_FragColor = vec4(texture2D(uNormal, vUv).rgb, 1.0);
+        return;
+      }
+      if (uViewMode == 3) {
+        float d = unpackDepthNorm(vUv);
+        float inv = clamp(1.0 - d, 0.0, 1.0);
+        vec3 ramp = mix(vec3(0.04, 0.06, 0.18), vec3(0.18, 0.62, 0.78), smoothstep(0.0, 0.55, inv));
+        ramp = mix(ramp, vec3(0.98, 0.88, 0.62), smoothstep(0.50, 1.0, inv));
+        gl_FragColor = vec4(ramp, 1.0);
+        return;
+      }
+      if (uViewMode == 4) {
+        gl_FragColor = vec4(vec3(texture2D(uAO, vUv).r), 1.0);
+        return;
+      }
+
+      vec3 worldPos, N;
+      float sunVis;
+      vec4 solid = shadeSolidPixel(vUv, worldPos, N, sunVis);
+
+      if (uViewMode == 5) {
+        float ndl = smoothstep(0.0, 0.14, max(dot(N, uSunDir), 0.0));
+        float vis = sunVis * ndl;
+        vec3 c = mix(vec3(0.08, 0.11, 0.22), vec3(0.98, 0.92, 0.78), vis);
+        gl_FragColor = vec4(c, 1.0);
+        return;
+      }
+
+      vec3 wInfo = texture2D(uWaterMask, vUv).rgb;
+      vec4 lit = solid;
+      if (wInfo.r > 0.02) {
+        lit = shadeLivingWater(vUv, wInfo, solid, worldPos, sunVis);
+      }
+
+      // Subtle atmospheric perspective haze toward far background
+      float dNorm = unpackDepthNorm(vUv);
+      float haze = smoothstep(0.42, 1.0, dNorm) * mix(0.07, 0.13, uNightFactor);
+      lit.rgb = mix(lit.rgb, uFogColor, haze);
+
+      // Exact reversible Reinhard HDR encoding into RGBA8 RenderTexture (0..inf -> 0..1, ZERO clipping!)
+      vec3 enc = lit.rgb / (vec3(1.0) + max(lit.rgb, vec3(0.0)));
+      gl_FragColor = vec4(clamp(enc, 0.0, 0.995), 1.0);
+    }
+  `;
+
+  // =========================================================================
+  // 2. PIXEL-EXACT 3D DEPTH-OCCLUDED ACTOR SHADER (SHIPS UNDER BRIDGE ARCH!)
+  // =========================================================================
+  const ACTOR_FRAG = `
+    precision highp float;
+    varying vec2 vUv;
+
+    uniform sampler2D uAtlas;
+    uniform sampler2D uDepth;
+    uniform vec4  uFrameRect;     // xy = top-left UV in atlas, zw = size UV in atlas
+    uniform vec2  uScenePos;      // actor anchor in scene UV [0..1]
+    uniform vec2  uSceneSize;     // sprite quad size in scene UV
+    uniform vec2  uAnchor;        // sprite anchor (e.g. 0.5, 0.86)
+    uniform float uFlipX;         // 1.0 or -1.0
+    uniform float uBaseCamDist;   // exact 3D camera distance at actor waterline/feet
+    uniform float uWorldHeight;   // physical sprite height in meters (lifts mast/sail in +Z!)
+    uniform float uDepthNear;
+    uniform float uDepthFar;
+    uniform vec3  uCamPos;
+    uniform vec3  uCamRight;
+    uniform vec3  uCamUp;
+    uniform vec3  uCamForward;
+    uniform vec2  uOrthoScale;
+    uniform vec3  uSunDir;
+    uniform vec3  uSunColor;
+    uniform vec3  uSkyAmbient;
+    uniform float uNightFactor;
+    uniform float uTorchEnabled;
+    uniform vec3  uTorchPos;
+    uniform vec3  uTorchColor;
+    uniform float uTorchRadius;
+    uniform float uIsShip;
+    uniform float uStripShadow;
+
+    float unpackDepthNorm(vec2 uv) {
+      vec3 d = texture2D(uDepth, clamp(uv, vec2(0.0005), vec2(0.9995))).rgb;
+      return (d.r * 65280.0 + d.g * 255.0) / 65535.0;
+    }
+
+    void main(void) {
+      // Sample sprite atlas (supporting horizontal flip for travel direction)
+      vec2 loc = vUv;
+      vec2 sampleLoc = vec2(uFlipX < 0.0 ? (1.0 - loc.x) : loc.x, loc.y);
+      vec2 atlasUv = uFrameRect.xy + sampleLoc * uFrameRect.zw;
+      vec4 tex = texture2D(uAtlas, atlasUv);
+      // Cleanly strip faint baked drop-shadow halo underneath ships so they sit naturally in living water
+      if (uStripShadow > 0.5 && loc.y > 0.78 && tex.a < 0.55) discard;
+      if (tex.a < 0.14) discard;
+
+      // Exact screen UV in the 1920x1080 scene G-Buffer!
+      vec2 sceneUv = uScenePos + (loc - uAnchor) * uSceneSize;
+      if (sceneUv.x < 0.0 || sceneUv.x > 1.0 || sceneUv.y < 0.0 || sceneUv.y > 1.0) discard;
+
+      // PIXEL-EXACT 3D DEPTH OCCLUSION!
+      // Pixels higher up on the ship's mast/sail are higher in World +Z by dz = (anchorY - loc.y) * worldHeight.
+      // Because camera looks downward at 30 deg (dot(+Z, camForward) = -0.5), higher Z = closer to camera by 0.5*dz!
+      float dz = max(0.0, (uAnchor.y - loc.y) * uWorldHeight);
+      float actorCamDist = uBaseCamDist - dz * 0.50;
+      float sceneCamDist = mix(uDepthNear, uDepthFar, unpackDepthNorm(sceneUv));
+
+      // Bridge stone arch & piers have sceneCamDist < actorCamDist -> 0px RAZOR-SHARP OCCLUSION!
+      if (sceneCamDist < actorCamDist - 0.22) discard;
+
+      // Reconstruct 3D world position of this actor pixel for real-time lighting & bridge shadow!
+      float uOff = (sceneUv.x - 0.5) * uOrthoScale.x;
+      float vOff = (0.5 - sceneUv.y) * uOrthoScale.y;
+      vec3 wPos = uCamPos + uOff * uCamRight + vOff * uCamUp + actorCamDist * uCamForward;
+
+      // Fast shadow check so ship darkens naturally as it glides under the stone bridge vault!
+      float sunVis = 1.0;
+      if (uSunDir.z > 0.05) {
+        vec3 orig = wPos + vec3(0.0, 0.0, 0.35);
+        for (int i = 1; i <= 10; i++) {
+          float t = float(i) * 0.85;
+          vec3 p = orig + uSunDir * t;
+          vec3 rel = p - uCamPos;
+          vec2 puv = vec2(dot(rel, uCamRight) / uOrthoScale.x + 0.5, 0.5 - dot(rel, uCamUp) / uOrthoScale.y);
+          float pDist = dot(rel, uCamForward);
+          float sDist = mix(uDepthNear, uDepthFar, unpackDepthNorm(puv));
+          if (pDist - sDist > 0.25 && pDist - sDist < 6.0) {
+            sunVis = 0.22;
+            break;
+          }
+        }
+      }
+
+      // Shade actor with live Time-of-Day Sunlight + Ambient + Interactive Mouse Torch!
+      vec3 alb = pow(max(tex.rgb, vec3(0.0)), vec3(2.2));
+      // Subtle spherical normal cue across sprite for crisp 3D sun response
+      vec3 approxN = normalize(vec3((loc.x - 0.5) * 0.7, -0.45, 0.72));
+      float ndl = max(dot(approxN, uSunDir), 0.15);
+      vec3 lit = alb * (uSkyAmbient * 0.95 + uSunColor * (ndl * 0.65 * sunVis));
+
+      // Warm lantern glow on ship's bow at night!
+      float bloom = 0.0;
+      if (uIsShip > 0.5 && uNightFactor > 0.25) {
+        float lanternDist = length((loc - vec2(uFlipX > 0.0 ? 0.24 : 0.76, 0.62)) * vec2(1.0, 1.4));
+        float bowGlow = exp(-lanternDist * lanternDist * 45.0) * uNightFactor;
+        lit += vec3(1.0, 0.62, 0.20) * bowGlow * 2.2;
+        bloom = bowGlow * 0.85;
+      }
+
+      if (uTorchEnabled > 0.5) {
+        float dt = length(uTorchPos - wPos);
+        if (dt < uTorchRadius) {
+          float att = pow(clamp(1.0 - dt / uTorchRadius, 0.0, 1.0), 1.6);
+          lit += alb * uTorchColor * (att * mix(1.4, 3.6, uNightFactor));
+        }
+      }
+
+      // Match main pass exact reversible Reinhard HDR encoding (zero false bloom halo on sprites!)
+      vec3 enc = lit / (vec3(1.0) + max(lit, vec3(0.0)));
+      gl_FragColor = vec4(clamp(enc, 0.0, 0.995), tex.a);
+    }
+  `;
+
+  // =========================================================================
+  // 3. CINEMA POST-PROCESS: TRUE HDR THRESHOLD GAUSSIAN BLOOM + ACES FILMIC + AMD CAS
+  // =========================================================================
+  const CINEMA_POST_FRAG = `
+    precision highp float;
+    varying vec2 vUv;
+
+    uniform sampler2D uSceneTex;
+    uniform vec2  uTexelSize;
+    uniform int   uViewMode;
+    uniform float uBloomStrength;
+    uniform float uSharpen;
+
+    vec3 decodeHDR(vec3 enc) {
+      vec3 c = clamp(enc, 0.0, 0.985);
+      return c / max(vec3(1.0) - c, vec3(0.015));
+    }
+
+    vec3 acesFilmic(vec3 x) {
+      x = max(x, vec3(0.0));
+      const float a = 2.51, b = 0.03, c = 2.43, d = 0.59, e = 0.14;
+      return clamp((x * (a * x + b)) / (x * (c * x + d) + e), 0.0, 1.0);
+    }
+
+    vec3 extractBright(vec2 uv) {
+      vec3 h = decodeHDR(texture2D(uSceneTex, clamp(uv, vec2(0.001), vec2(0.999))).rgb);
+      float lum = dot(h, vec3(0.2126, 0.7152, 0.0722));
+      // Soft knee HDR threshold: ignores sunlit day marble/ships (<1.2), blooms glowing night windows/forge/lanterns (>1.3)!
+      float knee = smoothstep(1.15, 2.35, lum);
+      return h * knee;
+    }
+
+    void main(void) {
+      vec4 center = texture2D(uSceneTex, vUv);
+
+      if (uViewMode != 0) {
+        gl_FragColor = vec4(center.rgb, 1.0);
+        return;
+      }
+
+      // 1. AMD FidelityFX CAS (Contrast-Adaptive Sharpening)
+      vec3 n = texture2D(uSceneTex, vUv + vec2(0.0, -uTexelSize.y)).rgb;
+      vec3 s = texture2D(uSceneTex, vUv + vec2(0.0,  uTexelSize.y)).rgb;
+      vec3 e = texture2D(uSceneTex, vUv + vec2( uTexelSize.x, 0.0)).rgb;
+      vec3 w = texture2D(uSceneTex, vUv + vec2(-uTexelSize.x, 0.0)).rgb;
+      vec3 mn = min(center.rgb, min(min(n, s), min(e, w)));
+      vec3 mx = max(center.rgb, max(max(n, s), max(e, w)));
+      vec3 amp = clamp(min(mn, 1.0 - mx) / max(mx, vec3(0.001)), 0.0, 1.0);
+      vec3 wt = sqrt(amp) * (-0.15 * uSharpen);
+      vec3 sharpEnc = clamp((center.rgb + (n + s + e + w) * wt) / (1.0 + 4.0 * wt), 0.0, 0.985);
+      vec3 hdr = decodeHDR(sharpEnc);
+
+      // 2. Silky 3-Ring Smooth Gaussian HDR Threshold Bloom (zero octagonal artifacts!)
+      vec3 bloomAcc = extractBright(vUv) * 0.24;
+      float totalW = 0.24;
+      for (int r = 1; r <= 3; r++) {
+        float rad = (r == 1) ? 1.8 : ((r == 2) ? 4.0 : 7.5);
+        float rw  = (r == 1) ? 0.42 : ((r == 2) ? 0.24 : 0.10);
+        for (int k = 0; k < 8; k++) {
+          float ang = float(k) * 0.78539816 + float(r) * 0.2618;
+          vec2 off = vec2(cos(ang), sin(ang)) * (uTexelSize * rad);
+          bloomAcc += extractBright(vUv + off) * (rw * 0.125);
+          totalW += rw * 0.125;
+        }
+      }
+      bloomAcc /= max(totalW, 0.001);
+      hdr += bloomAcc * (uBloomStrength * 0.95);
+
+      // 3. ACES Filmic Tone Mapping + Subtle Cinema Vignette + sRGB Gamma
+      vec3 mapped = acesFilmic(hdr * 1.08);
+      vec2 vig = vUv * 2.0 - 1.0;
+      mapped *= clamp(1.0 - dot(vig, vig) * 0.07, 0.86, 1.0);
+      vec3 srgb = pow(max(mapped, vec3(0.0)), vec3(1.0 / 2.2));
+      gl_FragColor = vec4(srgb, 1.0);
+    }
+  `;
+
+  // =========================================================================
+  // 4. TIME-OF-DAY PHYSICAL ATMOSPHERE INTERPOLATOR
+  // =========================================================================
+  function lerp(a, b, t) { return a + (b - a) * t; }
+  function lerp3(a, b, t) { return [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)]; }
+  function norm3(v) {
+    const l = Math.hypot(v[0], v[1], v[2]) || 1;
+    return [v[0] / l, v[1] / l, v[2] / l];
+  }
+
+  // Smooth Mediterranean Sun Arc:
+  //   Dawn  (06:24): Rose-gold morning light from ENE (azim 82 deg, elev 20 deg)
+  //   Noon  (13:12): Crisp sunlit WNW upper-left sun (azim 156 deg, elev 42 deg - matches Cycles!)
+  //   Dusk  (17:45): Molten amber golden-hour raking from WSW (azim 202 deg, elev 19 deg) -> long dramatic shadows SE!
+  //   Night (22:24): Silver-cobalt moonlight from NW (azim 152 deg, elev 36 deg) + glowing city & mouse torch!
+  const TOD_KEYS = [
+    { h: 5.0,  elev: 28, azim: 145, sun: [0.34, 0.46, 0.82], sky: [0.055, 0.085, 0.18], gnd: [0.025, 0.030, 0.050], fog: [0.035, 0.055, 0.12], night: 0.98, cloud: 0.08 },
+    { h: 6.4,  elev: 20, azim: 82,  sun: [3.25, 1.70, 0.88], sky: [0.36, 0.38, 0.58],  gnd: [0.17, 0.13, 0.09],   fog: [0.46, 0.36, 0.30],  night: 0.40, cloud: 0.55 },
+    { h: 9.8,  elev: 36, azim: 125, sun: [3.65, 3.12, 2.35], sky: [0.44, 0.58, 0.82],  gnd: [0.24, 0.20, 0.14],   fog: [0.54, 0.62, 0.74],  night: 0.06, cloud: 0.85 },
+    { h: 13.2, elev: 42, azim: 156, sun: [3.90, 3.45, 2.75], sky: [0.46, 0.63, 0.88],  gnd: [0.26, 0.22, 0.14],   fog: [0.55, 0.66, 0.78],  night: 0.00, cloud: 0.90 },
+    { h: 16.5, elev: 26, azim: 186, sun: [3.95, 2.48, 1.25], sky: [0.38, 0.44, 0.68],  gnd: [0.24, 0.16, 0.10],   fog: [0.52, 0.42, 0.34],  night: 0.22, cloud: 0.72 },
+    { h: 17.8, elev: 19, azim: 202, sun: [4.15, 1.72, 0.60], sky: [0.29, 0.27, 0.50],  gnd: [0.19, 0.11, 0.07],   fog: [0.44, 0.26, 0.22],  night: 0.58, cloud: 0.38 },
+    { h: 19.6, elev: 28, azim: 165, sun: [0.44, 0.60, 1.04], sky: [0.085, 0.125, 0.25],gnd: [0.045, 0.045, 0.070],fog: [0.055, 0.085, 0.17],night: 0.92, cloud: 0.06 },
+    { h: 22.4, elev: 36, azim: 152, sun: [0.40, 0.56, 1.00], sky: [0.060, 0.095, 0.21],gnd: [0.032, 0.038, 0.058],fog: [0.038, 0.062, 0.135],night: 1.00, cloud: 0.04 },
+    { h: 24.0, elev: 32, azim: 148, sun: [0.36, 0.50, 0.90], sky: [0.055, 0.085, 0.19],gnd: [0.028, 0.032, 0.052],fog: [0.035, 0.055, 0.125],night: 1.00, cloud: 0.04 },
+  ];
+
+  function evalTimeOfDay(hour) {
+    let k0 = TOD_KEYS[0], k1 = TOD_KEYS[TOD_KEYS.length - 1];
+    for (let i = 0; i < TOD_KEYS.length - 1; i++) {
+      if (hour >= TOD_KEYS[i].h && hour <= TOD_KEYS[i + 1].h) {
+        k0 = TOD_KEYS[i];
+        k1 = TOD_KEYS[i + 1];
+        break;
+      }
+    }
+    const span = Math.max(0.001, k1.h - k0.h);
+    const u = Math.max(0, Math.min(1, (hour - k0.h) / span));
+    const s = u * u * (3 - 2 * u);
+    const elevRad = (lerp(k0.elev, k1.elev, s) * Math.PI) / 180;
+    const azimRad = (lerp(k0.azim, k1.azim, s) * Math.PI) / 180;
+    // Direction pointing FROM surface TOWARD sun/moon in Blender world Z-up coordinates!
+    // At azim=118 deg (noon): shines from upper-left (-X, +Y, +Z) -> classic AoE2 NW lighting!
+    const ce = Math.cos(elevRad);
+    const sunDir = norm3([Math.cos(azimRad) * ce, Math.sin(azimRad) * ce, Math.sin(elevRad)]);
+    return {
+      sunDir,
+      sunColor: lerp3(k0.sun, k1.sun, s),
+      skyAmbient: lerp3(k0.sky, k1.sky, s),
+      groundBounce: lerp3(k0.gnd, k1.gnd, s),
+      fogColor: lerp3(k0.fog, k1.fog, s),
+      nightFactor: lerp(k0.night, k1.night, s),
+      cloudStrength: lerp(k0.cloud, k1.cloud, s),
+    };
+  }
+
+  function formatHour(h) {
+    const hh = Math.floor(h) % 24;
+    const mm = Math.floor((h - Math.floor(h)) * 60);
+    return `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
+  }
+
+  // =========================================================================
+  // 5. MAIN INITIALIZATION & RENDER LOOP
+  // =========================================================================
+  async function loadImage(url) {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = () => resolve(img);
+      img.onerror = (e) => reject(new Error('Failed to load ' + url));
+      img.src = url;
+    });
+  }
+
+  function makePixiTex(img, nearest) {
+    const bt = PIXI.BaseTexture.from(img, {
+      scaleMode: nearest ? PIXI.SCALE_MODES.NEAREST : PIXI.SCALE_MODES.LINEAR,
+      mipmap: PIXI.MIPMAP_MODES.OFF,
+      wrapMode: PIXI.WRAP_MODES.CLAMP,
+    });
+    return new PIXI.Texture(bt);
+  }
+
+  function makeQuadGeo(w, h) {
+    return new PIXI.Geometry()
+      .addAttribute('aVertexPosition', [0, 0, w, 0, w, h, 0, h], 2)
+      .addAttribute('aUvs', [0, 0, 1, 0, 1, 1, 0, 1], 2)
+      .addIndex([0, 1, 2, 0, 2, 3]);
+  }
+
+  function samplePolyline(pts, u) {
+    const n = pts.length - 1;
+    const f = Math.max(0, Math.min(1, u)) * n;
+    const i = Math.min(n - 1, Math.floor(f));
+    const t = f - i;
+    const a = pts[i], b = pts[i + 1];
+    return [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
+  }
+
+  async function boot() {
+    const cacheBust = '?v=' + Date.now();
+    const [meta, atlasJson] = await Promise.all([
+      fetch('./poc_gbuffer/scene_meta.json' + cacheBust).then((r) => r.json()),
+      fetch('./assets/atlases/hd_actors_atlas.json').then((r) => r.json()),
+    ]);
+
+    const W = meta.resolution[0];
+    const H = meta.resolution[1];
+    document.getElementById('resTag').textContent = `Cycles ${W}×${H} · 6-Ch G-Buffer`;
+
+    // Load core 8 textures + actor atlas (+ optional wilderness morph textures)
+    const coreUrls = [
+      './poc_gbuffer/albedo.webp' + cacheBust,
+      './poc_gbuffer/normal.webp' + cacheBust,
+      './poc_gbuffer/depth.png' + cacheBust,
+      './poc_gbuffer/ao.webp' + cacheBust,
+      './poc_gbuffer/material_aux.webp' + cacheBust,
+      './poc_gbuffer/emissive.webp' + cacheBust,
+      './poc_gbuffer/water_mask.webp' + cacheBust,
+      './poc_gbuffer/beauty.webp' + cacheBust,
+      './assets/atlases/hd_actors_atlas.webp',
+    ];
+    const [imgAlbedo, imgNormal, imgDepth, imgAO, imgAux, imgEmi, imgWater, imgBeauty, imgAtlas] =
+      await Promise.all(coreUrls.map(loadImage));
+
+    let imgWildAlb = imgAlbedo, imgWildNrm = imgNormal, imgWildAO = imgAO;
+    let hasWild = false;
+    if (meta.hasWildMorph) {
+      try {
+        [imgWildAlb, imgWildNrm, imgWildAO] = await Promise.all([
+          loadImage('./poc_gbuffer/wild_albedo.webp' + cacheBust),
+          loadImage('./poc_gbuffer/wild_normal.webp' + cacheBust),
+          loadImage('./poc_gbuffer/wild_ao.webp' + cacheBust),
+        ]);
+        hasWild = true;
+        document.getElementById('wildWrap').style.display = 'flex';
+      } catch (_) {}
+    }
+
+    // Read 16-bit depth pixels onto an offscreen canvas for instant exact CPU mouse-to-3D torch raycast!
+    const depthCanvas = document.createElement('canvas');
+    depthCanvas.width = W;
+    depthCanvas.height = H;
+    const depthCtx = depthCanvas.getContext('2d', { willReadFrequently: true });
+    depthCtx.drawImage(imgDepth, 0, 0, W, H);
+    const depthPixels = depthCtx.getImageData(0, 0, W, H).data;
+
+    const cam = meta.camera;
+    function sampleDepthCPU(uvx, uvy) {
+      const ix = Math.max(0, Math.min(W - 1, Math.round(uvx * (W - 1))));
+      const iy = Math.max(0, Math.min(H - 1, Math.round(uvy * (H - 1))));
+      const idx = (iy * W + ix) * 4;
+      const dNorm = (depthPixels[idx] * 256 + depthPixels[idx + 1]) / 65535.0;
+      return cam.depthNear + (cam.depthFar - cam.depthNear) * dNorm;
+    }
+    function reconstruct3DCPU(uvx, uvy) {
+      const dist = sampleDepthCPU(uvx, uvy);
+      const uOff = (uvx - 0.5) * cam.orthoScaleX;
+      const vOff = (0.5 - uvy) * cam.orthoScaleY;
+      return [
+        cam.pos[0] + uOff * cam.right[0] + vOff * cam.up[0] + dist * cam.forward[0],
+        cam.pos[1] + uOff * cam.right[1] + vOff * cam.up[1] + dist * cam.forward[1],
+        cam.pos[2] + uOff * cam.right[2] + vOff * cam.up[2] + dist * cam.forward[2],
+      ];
+    }
+    function project3DToSceneUV(p) {
+      const rx = p[0] - cam.pos[0], ry = p[1] - cam.pos[1], rz = p[2] - cam.pos[2];
+      const uOff = rx * cam.right[0] + ry * cam.right[1] + rz * cam.right[2];
+      const vOff = rx * cam.up[0] + ry * cam.up[1] + rz * cam.up[2];
+      const dist = rx * cam.forward[0] + ry * cam.forward[1] + rz * cam.forward[2];
+      return {
+        uvx: uOff / cam.orthoScaleX + 0.5,
+        uvy: 0.5 - vOff / cam.orthoScaleY,
+        camDist: dist,
+      };
+    }
+
+    // Create PixiJS WebGL2 Application
+    const wrap = document.getElementById('stageWrap');
+    const app = new PIXI.Application({
+      resizeTo: window,
+      resolution: Math.min(window.devicePixelRatio || 1, 2),
+      autoDensity: true,
+      antialias: true,
+      preserveDrawingBuffer: true,
+      backgroundColor: 0x0a0c10,
+      powerPreference: 'high-performance',
+    });
+    wrap.appendChild(app.view);
+
+    // Build GPU textures (NEAREST on RG16 depth.png is critical!)
+    const texAlbedo = makePixiTex(imgAlbedo, false);
+    const texNormal = makePixiTex(imgNormal, false);
+    const texDepth  = makePixiTex(imgDepth, true);
+    const texAO     = makePixiTex(imgAO, false);
+    const texAux    = makePixiTex(imgAux, false);
+    const texEmi    = makePixiTex(imgEmi, false);
+    const texWater  = makePixiTex(imgWater, false);
+    const texBeauty = makePixiTex(imgBeauty, false);
+    const texAtlas  = makePixiTex(imgAtlas, false);
+    const texWildAlb = makePixiTex(imgWildAlb, false);
+    const texWildNrm = makePixiTex(imgWildNrm, false);
+    const texWildAO  = makePixiTex(imgWildAO, false);
+
+    // Offscreen Full-Resolution Scene RenderTexture (receives Deferred PBR + Depth-Occluded Ships/Citizens)
+    const sceneRT = PIXI.RenderTexture.create({
+      width: W,
+      height: H,
+      scaleMode: PIXI.SCALE_MODES.LINEAR,
+      resolution: 1,
+    });
+    const offscreenStage = new PIXI.Container();
+
+    // Prepare top 10 prioritized dynamic 3D city point lights (Forge, Braziers, Bridge & Agora Lanterns)
+    const rawLights = (meta.cityLights || []).slice(0, 10);
+    const lightPosRad = new Float32Array(40);
+    const lightColInt = new Float32Array(40);
+    for (let i = 0; i < rawLights.length; i++) {
+      const l = rawLights[i];
+      lightPosRad[i * 4 + 0] = l.pos[0];
+      lightPosRad[i * 4 + 1] = l.pos[1];
+      lightPosRad[i * 4 + 2] = l.pos[2];
+      lightPosRad[i * 4 + 3] = l.radius;
+      lightColInt[i * 4 + 0] = l.color[0];
+      lightColInt[i * 4 + 1] = l.color[1];
+      lightColInt[i * 4 + 2] = l.color[2];
+      lightColInt[i * 4 + 3] = l.intensity;
+    }
+
+    // Main Deferred PBR Uniforms
+    const pbrUniforms = {
+      uAlbedo: texAlbedo,
+      uNormal: texNormal,
+      uDepth: texDepth,
+      uAO: texAO,
+      uAux: texAux,
+      uEmissive: texEmi,
+      uWaterMask: texWater,
+      uBeauty: texBeauty,
+      uWildAlbedo: texWildAlb,
+      uWildNormal: texWildNrm,
+      uWildAO: texWildAO,
+      uResolution: new Float32Array([W, H]),
+      uTime: 0,
+      uViewMode: 0,
+      uCityMorph: 1.0,
+      uHasWild: hasWild ? 1.0 : 0.0,
+      uCamPos: new Float32Array(cam.pos),
+      uCamRight: new Float32Array(cam.right),
+      uCamUp: new Float32Array(cam.up),
+      uCamForward: new Float32Array(cam.forward),
+      uOrthoScale: new Float32Array([cam.orthoScaleX, cam.orthoScaleY]),
+      uDepthNear: cam.depthNear,
+      uDepthFar: cam.depthFar,
+      uWaterZ: cam.waterZ,
+      uSunDir: new Float32Array([0.5, 0.5, 0.7]),
+      uSunColor: new Float32Array([3.6, 3.2, 2.5]),
+      uSkyAmbient: new Float32Array([0.45, 0.6, 0.85]),
+      uGroundBounce: new Float32Array([0.24, 0.20, 0.14]),
+      uFogColor: new Float32Array([0.55, 0.65, 0.78]),
+      uNightFactor: 0.0,
+      uCloudStrength: 1.0,
+      uTorchEnabled: 0.0,
+      uTorchPos: new Float32Array([0, 0, 5]),
+      uTorchColor: new Float32Array([1.0, 0.54, 0.16]),
+      uTorchRadius: 16.5,
+      uCityLightCount: rawLights.length,
+      uCityLightPosRad: lightPosRad,
+      uCityLightColInt: lightColInt,
+    };
+
+    const pbrShader = PIXI.Shader.from(BASE_VERT, DEFERRED_PBR_FRAG, pbrUniforms);
+    const pbrMesh = new PIXI.Mesh(makeQuadGeo(W, H), pbrShader);
+    offscreenStage.addChild(pbrMesh);
+
+    // =========================================================================
+    // 6. DEPTH-OCCLUDED ANIMATED SAILING SHIPS (BRIDGE ARCH SHOWCASE!) & CITIZENS
+    // =========================================================================
+    const actorLayer = new PIXI.Container();
+    offscreenStage.addChild(actorLayer);
+
+    const atlasW = atlasJson.width || 512;
+    const atlasH = atlasJson.height || 512;
+
+    function createDepthActor(frameName, worldHeightM, isShip, scaleMult) {
+      const f = atlasJson.frames[frameName];
+      const aspect = f.w / f.h;
+      const pxH = (worldHeightM / cam.orthoScaleY) * H * scaleMult;
+      const pxW = pxH * aspect;
+      const uniforms = {
+        uAtlas: texAtlas,
+        uDepth: texDepth,
+        uFrameRect: new Float32Array([f.x / atlasW, f.y / atlasH, f.w / atlasW, f.h / atlasH]),
+        uScenePos: new Float32Array([0.5, 0.5]),
+        uSceneSize: new Float32Array([pxW / W, pxH / H]),
+        uAnchor: new Float32Array([f.anchorX || 0.5, f.anchorY || 0.86]),
+        uFlipX: 1.0,
+        uBaseCamDist: 90.0,
+        uWorldHeight: worldHeightM * scaleMult,
+        uDepthNear: cam.depthNear,
+        uDepthFar: cam.depthFar,
+        uCamPos: pbrUniforms.uCamPos,
+        uCamRight: pbrUniforms.uCamRight,
+        uCamUp: pbrUniforms.uCamUp,
+        uCamForward: pbrUniforms.uCamForward,
+        uOrthoScale: pbrUniforms.uOrthoScale,
+        uSunDir: pbrUniforms.uSunDir,
+        uSunColor: pbrUniforms.uSunColor,
+        uSkyAmbient: pbrUniforms.uSkyAmbient,
+        uNightFactor: 0.0,
+        uTorchEnabled: 0.0,
+        uTorchPos: pbrUniforms.uTorchPos,
+        uTorchColor: pbrUniforms.uTorchColor,
+        uTorchRadius: pbrUniforms.uTorchRadius,
+        uIsShip: isShip ? 1.0 : 0.0,
+        uStripShadow: isShip ? 1.0 : 0.0,
+      };
+      const geo = new PIXI.Geometry()
+        .addAttribute('aVertexPosition', [
+          -pxW * (f.anchorX || 0.5), -pxH * (f.anchorY || 0.86),
+           pxW * (1 - (f.anchorX || 0.5)), -pxH * (f.anchorY || 0.86),
+           pxW * (1 - (f.anchorX || 0.5)),  pxH * (1 - (f.anchorY || 0.86)),
+          -pxW * (f.anchorX || 0.5),  pxH * (1 - (f.anchorY || 0.86)),
+        ], 2)
+        .addAttribute('aUvs', [0, 0, 1, 0, 1, 1, 0, 1], 2)
+        .addIndex([0, 1, 2, 0, 2, 3]);
+      const shader = PIXI.Shader.from(BASE_VERT, ACTOR_FRAG, uniforms);
+      const mesh = new PIXI.Mesh(geo, shader);
+      actorLayer.addChild(mesh);
+      return { mesh, uniforms, pxW, pxH };
+    }
+
+    // 3 Hero Sailing Ships navigating the river spline directly through the Central Stone Bridge Arch!
+    // Bridge center lies around riverSpline u ≈ 0.425 (T = -5 in [-34, +34] -> (-5 - -34)/68 = 0.426!)
+    const ships = [
+      { actor: createDepthActor('hd_prop_galley',  3.55, true, 1.12), u: 0.435, speed: -0.022, dir: -1, phase: 0.0 },
+      { actor: createDepthActor('hd_prop_carrack', 3.95, true, 1.05), u: 0.19,  speed:  0.019, dir:  1, phase: 2.1 },
+      { actor: createDepthActor('hd_prop_galley',  3.35, true, 1.00), u: 0.78,  speed: -0.020, dir: -1, phase: 4.3 },
+    ];
+
+    // Walking Citizens patrolling Agora Plaza, Bridge Roadway, Grand Marble Stairs & River Quay!
+    const citizens = [];
+    const citPaths = meta.citizenPaths || [];
+    const citConfigs = [
+      { pathIdx: 0, frame: 'hd_cit_human',       u: 0.12, speed: 0.045 },
+      { pathIdx: 0, frame: 'hd_cit_human',       u: 0.58, speed: 0.038 },
+      { pathIdx: 1, frame: 'hd_prop_caravan',    u: 0.36, speed: 0.026, h: 2.25 },
+      { pathIdx: 1, frame: 'hd_cit_human',       u: 0.72, speed: -0.034 },
+      { pathIdx: 2, frame: 'hd_prop_raider_land',u: 0.45, speed: 0.032 },
+      { pathIdx: 3, frame: 'hd_cit_human',       u: 0.25, speed: 0.040 },
+      { pathIdx: 3, frame: 'hd_cit_human',       u: 0.78, speed: -0.036 },
+    ];
+    for (const cfg of citConfigs) {
+      if (!citPaths[cfg.pathIdx]) continue;
+      citizens.push({
+        actor: createDepthActor(cfg.frame, cfg.h || 1.75, false, 1.0),
+        path: citPaths[cfg.pathIdx],
+        u: cfg.u,
+        speed: cfg.speed,
+        phase: Math.random() * 6.28,
+      });
+    }
+
+    // =========================================================================
+    // 7. CINEMA POST-PROCESS DISPLAY QUAD (WITH PAN & ZOOM CAMERA)
+    // =========================================================================
+    const postUniforms = {
+      uSceneTex: sceneRT,
+      uTexelSize: new Float32Array([1.0 / W, 1.0 / H]),
+      uViewMode: 0,
+      uBloomStrength: 0.42,
+      uSharpen: 0.65,
+    };
+    const postShader = PIXI.Shader.from(BASE_VERT, CINEMA_POST_FRAG, postUniforms);
+    const displayContainer = new PIXI.Container();
+    const postMesh = new PIXI.Mesh(makeQuadGeo(W, H), postShader);
+    displayContainer.addChild(postMesh);
+    app.stage.addChild(displayContainer);
+
+    // =========================================================================
+    // 8. INTERACTIVE STATE, CAMERA PAN/ZOOM & UI BINDINGS
+    // =========================================================================
+    const state = {
+      hour: 13.2,
+      viewMode: 0,
+      torchOn: false,
+      cityMorph: 1.0,
+      pausedActors: false,
+      mouseSceneUv: [0.44, 0.56],
+      zoom: 1.0,
+      panX: 0,
+      panY: 0,
+      baseScale: 1.0,
+    };
+
+    function fitCamera() {
+      const vw = app.screen.width;
+      const vh = app.screen.height;
+      // Cover / contain nicely so full 1920x1080 diorama fills the viewport with zero black bars at 16:9!
+      state.baseScale = Math.max(vw / W, vh / H);
+      applyCameraTransform();
+    }
+
+    function applyCameraTransform() {
+      const vw = app.screen.width;
+      const vh = app.screen.height;
+      const sc = state.baseScale * state.zoom;
+      const drawW = W * sc;
+      const drawH = H * sc;
+      // Clamp pan so scene edges stay neatly inside viewport
+      const maxPanX = Math.max(0, (drawW - vw) * 0.5);
+      const maxPanY = Math.max(0, (drawH - vh) * 0.5);
+      state.panX = Math.max(-maxPanX, Math.min(maxPanX, state.panX));
+      state.panY = Math.max(-maxPanY, Math.min(maxPanY, state.panY));
+
+      displayContainer.scale.set(sc);
+      displayContainer.position.set(
+        (vw - drawW) * 0.5 + state.panX,
+        (vh - drawH) * 0.5 + state.panY
+      );
+      document.getElementById('zoomTag').textContent = state.zoom.toFixed(2) + '×';
+    }
+
+    function focusOnSceneUV(uvx, uvy, targetZoom) {
+      state.zoom = Math.max(0.8, Math.min(2.6, targetZoom));
+      const sc = state.baseScale * state.zoom;
+      state.panX = (0.5 - uvx) * W * sc;
+      state.panY = (0.5 - uvy) * H * sc;
+      applyCameraTransform();
+    }
+
+    function screenToSceneUV(clientX, clientY) {
+      const rect = app.view.getBoundingClientRect();
+      const sx = clientX - rect.left;
+      const sy = clientY - rect.top;
+      const sc = displayContainer.scale.x || 1;
+      const lx = (sx - displayContainer.position.x) / sc;
+      const ly = (sy - displayContainer.position.y) / sc;
+      return [Math.max(0.002, Math.min(0.998, lx / W)), Math.max(0.002, Math.min(0.998, ly / H))];
+    }
+
+    // Drag-to-pan & cursor-anchored wheel zoom (0.8x ~ 2.6x)
+    let isDragging = false, lastX = 0, lastY = 0;
+    wrap.addEventListener('pointerdown', (e) => {
+      isDragging = true;
+      lastX = e.clientX;
+      lastY = e.clientY;
+      wrap.classList.add('dragging');
+    });
+    window.addEventListener('pointermove', (e) => {
+      state.mouseSceneUv = screenToSceneUV(e.clientX, e.clientY);
+      if (!isDragging) return;
+      state.panX += e.clientX - lastX;
+      state.panY += e.clientY - lastY;
+      lastX = e.clientX;
+      lastY = e.clientY;
+      applyCameraTransform();
+    });
+    window.addEventListener('pointerup', () => {
+      isDragging = false;
+      wrap.classList.remove('dragging');
+    });
+    wrap.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      const [uvx, uvy] = screenToSceneUV(e.clientX, e.clientY);
+      const factor = e.deltaY < 0 ? 1.12 : 1 / 1.12;
+      const nextZoom = Math.max(0.8, Math.min(2.6, state.zoom * factor));
+      const rect = app.view.getBoundingClientRect();
+      const sx = e.clientX - rect.left;
+      const sy = e.clientY - rect.top;
+      state.zoom = nextZoom;
+      const sc = state.baseScale * state.zoom;
+      state.panX = sx - uvx * W * sc - (app.screen.width - W * sc) * 0.5;
+      state.panY = sy - uvy * H * sc - (app.screen.height - H * sc) * 0.5;
+      applyCameraTransform();
+    }, { passive: false });
+    window.addEventListener('resize', fitCamera);
+    fitCamera();
+
+    // UI Controls
+    const viewBtns = document.querySelectorAll('#viewBtns .pill-btn');
+    function setViewMode(mode) {
+      state.viewMode = mode;
+      pbrUniforms.uViewMode = mode;
+      postUniforms.uViewMode = mode;
+      actorLayer.visible = (mode === 0);
+      viewBtns.forEach((b) => b.classList.toggle('active', Number(b.dataset.view) === mode));
+    }
+    viewBtns.forEach((btn) => btn.addEventListener('click', () => setViewMode(Number(btn.dataset.view))));
+
+    const timeBtns = document.querySelectorAll('#timeBtns .pill-btn');
+    const hourSlider = document.getElementById('hourSlider');
+    const hourVal = document.getElementById('hourVal');
+    function setHour(h, autoTorchOnNight) {
+      state.hour = Math.max(5.2, Math.min(23.5, h));
+      hourSlider.value = state.hour;
+      hourVal.textContent = formatHour(state.hour);
+      timeBtns.forEach((b) => b.classList.toggle('active', Math.abs(Number(b.dataset.hour) - state.hour) < 0.25));
+      if (autoTorchOnNight && state.hour >= 20.0 && !state.torchOn) {
+        setTorch(true);
+      }
+    }
+    timeBtns.forEach((btn) => btn.addEventListener('click', () => setHour(Number(btn.dataset.hour), true)));
+    hourSlider.addEventListener('input', () => setHour(parseFloat(hourSlider.value), false));
+
+    const btnTorch = document.getElementById('btnTorch');
+    function setTorch(on) {
+      state.torchOn = !!on;
+      btnTorch.textContent = state.torchOn ? '🔥 鼠标火把: 开' : '🔥 鼠标火把: 关';
+      btnTorch.classList.toggle('torch-on', state.torchOn);
+    }
+    btnTorch.addEventListener('click', () => setTorch(!state.torchOn));
+
+    const wildSlider = document.getElementById('wildSlider');
+    const wildVal = document.getElementById('wildVal');
+    wildSlider.addEventListener('input', () => {
+      state.cityMorph = parseFloat(wildSlider.value);
+      pbrUniforms.uCityMorph = state.cityMorph;
+      wildVal.textContent = Math.round(state.cityMorph * 100) + '%';
+    });
+
+    // Bridge-Arch Occlusion Showcase focus button!
+    const bridgeUV = project3DToSceneUV(samplePolyline(meta.riverSpline, 0.425));
+    document.getElementById('btnBridge').addEventListener('click', () => {
+      setViewMode(0);
+      ships[0].u = 0.448; // right entering/slicing under the central bridge arch!
+      focusOnSceneUV(bridgeUV.uvx, bridgeUV.uvy + 0.015, 2.35);
+    });
+    document.getElementById('btnReset').addEventListener('click', () => {
+      state.zoom = 1.0;
+      state.panX = 0;
+      state.panY = 0;
+      applyCameraTransform();
+    });
+
+    // =========================================================================
+    // 9. REAL-TIME 60FPS UPDATE & MULTI-PASS RENDER LOOP
+    // =========================================================================
+    let elapsed = 0;
+    let fpsFrames = 0, fpsLast = performance.now();
+    const fpsTag = document.getElementById('fpsTag');
+
+    function updateAndRender(dtSec) {
+      elapsed += dtSec;
+      pbrUniforms.uTime = elapsed;
+
+      // 1. Update Time-of-Day PBR atmosphere uniforms
+      const tod = evalTimeOfDay(state.hour);
+      pbrUniforms.uSunDir.set(tod.sunDir);
+      pbrUniforms.uSunColor.set(tod.sunColor);
+      pbrUniforms.uSkyAmbient.set(tod.skyAmbient);
+      pbrUniforms.uGroundBounce.set(tod.groundBounce);
+      pbrUniforms.uFogColor.set(tod.fogColor);
+      pbrUniforms.uNightFactor = tod.nightFactor;
+      pbrUniforms.uCloudStrength = tod.cloudStrength;
+
+      // Dynamic Cinema Bloom scales smoothly from subtle daytime sheen -> lush nighttime lantern glow!
+      postUniforms.uBloomStrength = lerp(0.20, 0.72, tod.nightFactor);
+
+      // 2. Animate flickering city braziers, lanterns & blazing Artisan Forge hearth!
+      for (let i = 0; i < rawLights.length; i++) {
+        const l = rawLights[i];
+        const isForge = l.name.includes('forge');
+        const isBrazier = l.name.includes('brazier') || l.name.includes('beacon');
+        const baseActive = isForge ? lerp(0.85, 1.35, tod.nightFactor)
+                         : isBrazier ? lerp(0.28, 1.15, tod.nightFactor)
+                         : smoothstepJS(0.18, 0.78, tod.nightFactor);
+        const flick = 1.0 + l.flicker * (Math.sin(elapsed * (5.2 + i * 1.1) + i * 2.3) * 0.65 +
+                                         Math.sin(elapsed * (11.7 + i * 0.7)) * 0.35);
+        lightColInt[i * 4 + 3] = l.intensity * baseActive * flick;
+      }
+
+      // 3. Update 3D Handheld Mouse Torch from exact 16-bit Depth Surface Under Cursor!
+      pbrUniforms.uTorchEnabled = state.torchOn ? 1.0 : 0.0;
+      if (state.torchOn) {
+        const p3 = reconstruct3DCPU(state.mouseSceneUv[0], state.mouseSceneUv[1]);
+        const flickT = 0.92 + 0.08 * Math.sin(elapsed * 13.5) + 0.05 * Math.cos(elapsed * 21.3);
+        pbrUniforms.uTorchPos[0] = p3[0];
+        pbrUniforms.uTorchPos[1] = p3[1];
+        pbrUniforms.uTorchPos[2] = p3[2] + 1.85; // Hover cleanly 1.85m above ground/roof/water!
+        pbrUniforms.uTorchColor[0] = 1.0 * flickT;
+        pbrUniforms.uTorchColor[1] = 0.56 * flickT;
+        pbrUniforms.uTorchColor[2] = 0.17 * flickT;
+      }
+
+      // 4. Advance & Depth-Project Sailing Ships (passing directly under Central Bridge Arch!)
+      const spline = meta.riverSpline;
+      for (const s of ships) {
+        if (!state.pausedActors) {
+          s.u += s.speed * dtSec;
+          if (s.u < 0.04) s.u = 0.96;
+          if (s.u > 0.96) s.u = 0.04;
+        }
+        const pos = samplePolyline(spline, s.u);
+        const nextPos = samplePolyline(spline, Math.max(0, Math.min(1, s.u + s.dir * 0.015)));
+        const bobZ = Math.sin(elapsed * 2.1 + s.phase) * 0.08;
+        const proj = project3DToSceneUV([pos[0], pos[1], pos[2] + bobZ]);
+        const nextProj = project3DToSceneUV(nextPos);
+
+        const u = s.actor.uniforms;
+        u.uScenePos[0] = proj.uvx;
+        u.uScenePos[1] = proj.uvy;
+        u.uBaseCamDist = proj.camDist;
+        u.uFlipX = (nextProj.uvx - proj.uvx) >= 0 ? -1.0 : 1.0;
+        u.uNightFactor = tod.nightFactor;
+        u.uTorchEnabled = pbrUniforms.uTorchEnabled;
+        s.actor.mesh.position.set(proj.uvx * W, proj.uvy * H);
+        s.actor.mesh.zIndex = Math.round(10000 - proj.camDist * 10);
+      }
+
+      // 5. Advance & Depth-Project Walking Citizens
+      for (const c of citizens) {
+        if (!state.pausedActors) {
+          c.u += c.speed * dtSec;
+          if (c.path.loop) {
+            if (c.u > 1) c.u -= 1;
+            if (c.u < 0) c.u += 1;
+          } else {
+            if (c.u > 0.98) { c.u = 0.98; c.speed = -Math.abs(c.speed); }
+            if (c.u < 0.02) { c.u = 0.02; c.speed =  Math.abs(c.speed); }
+          }
+        }
+        const pos = samplePolyline(c.path.points, c.u);
+        const nxt = samplePolyline(c.path.points, Math.max(0, Math.min(1, c.u + Math.sign(c.speed) * 0.02)));
+        const stepBob = Math.abs(Math.sin(elapsed * 7.5 + c.phase)) * 0.08;
+        const proj = project3DToSceneUV([pos[0], pos[1], pos[2] + stepBob]);
+        const nextProj = project3DToSceneUV(nxt);
+
+        const u = c.actor.uniforms;
+        u.uScenePos[0] = proj.uvx;
+        u.uScenePos[1] = proj.uvy;
+        u.uBaseCamDist = proj.camDist;
+        u.uFlipX = (nextProj.uvx - proj.uvx) >= 0 ? 1.0 : -1.0;
+        u.uNightFactor = tod.nightFactor;
+        u.uTorchEnabled = pbrUniforms.uTorchEnabled;
+        c.actor.mesh.position.set(proj.uvx * W, proj.uvy * H);
+        c.actor.mesh.zIndex = Math.round(10000 - proj.camDist * 10);
+      }
+      actorLayer.sortableChildren = true;
+
+      // Render Deferred PBR + Depth-Occluded Actors into sceneRT (Cinema Post draws sceneRT to screen!)
+      app.renderer.render(offscreenStage, { renderTexture: sceneRT, clear: true });
+
+      // Update FPS indicator during live playback
+      fpsFrames++;
+      const now = performance.now();
+      if (now - fpsLast >= 400) {
+        if (fpsFrames >= 3) {
+          const fps = Math.round((fpsFrames * 1000) / (now - fpsLast));
+          fpsTag.textContent = fps + ' FPS';
+        }
+        fpsFrames = 0;
+        fpsLast = now;
+      }
+    }
+
+    function smoothstepJS(e0, e1, x) {
+      const t = Math.max(0, Math.min(1, (x - e0) / (e1 - e0)));
+      return t * t * (3 - 2 * t);
+    }
+
+    app.ticker.add(() => {
+      const dt = Math.min(0.05, app.ticker.deltaMS / 1000);
+      updateAndRender(dt);
+    });
+
+    // Expose deterministic verification & interactive API for Playwright & debugging
+    window.__poc = {
+      meta,
+      state,
+      setHour: (h) => setHour(h, false),
+      setViewMode,
+      setTorch,
+      setTorchUV: (uvx, uvy) => { state.mouseSceneUv = [uvx, uvy]; setTorch(true); },
+      setCityMorph: (v) => {
+        state.cityMorph = Math.max(0, Math.min(1, v));
+        pbrUniforms.uCityMorph = state.cityMorph;
+        wildSlider.value = state.cityMorph;
+        wildVal.textContent = Math.round(state.cityMorph * 100) + '%';
+      },
+      focusUV: (uvx, uvy, zoom) => focusOnSceneUV(uvx, uvy, zoom),
+      resetCamera: () => { state.zoom = 1.0; state.panX = 0; state.panY = 0; applyCameraTransform(); },
+      setShipUnderBridge: (uVal) => {
+        state.pausedActors = true;
+        ships[0].u = (typeof uVal === 'number') ? uVal : 0.445;
+      },
+      setPaused: (p) => { state.pausedActors = !!p; },
+      bridgeUV,
+      stopTicker: () => app.ticker.stop(),
+      startTicker: () => app.ticker.start(),
+      renderOnce: () => {
+        updateAndRender(0.016);
+        app.renderer.render(app.stage);
+        const gl = app.renderer.gl;
+        if (gl) gl.finish();
+      },
+    };
+
+    // Hide loading curtain cleanly after first frame
+    updateAndRender(0.016);
+    const overlay = document.getElementById('loadingOverlay');
+    overlay.classList.add('hidden');
+    setTimeout(() => overlay.remove(), 400);
+  }
+
+  boot().catch((err) => {
+    console.error('[Starfire PoC] Init error:', err);
+    document.getElementById('loadingText').textContent = '加载失败：' + err.message;
+  });
+})();
+</script>
+</body>
+</html>
