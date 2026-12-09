@@ -1,0 +1,419 @@
+{
+  "version": 2,
+  "meta": {
+    "image": "v2_mars_diffuse.webp",
+    "shadowImage": "v2_mars_shadow.webp",
+    "emissiveImage": "v2_mars_emissive.webp",
+    "size": {
+      "w": 2048,
+      "h": 464
+    },
+    "shadowSize": {
+      "w": 2048,
+      "h": 480
+    },
+    "resolution": 2
+  },
+  "frames": {
+    "hero_bridge_mars": {
+      "x": 682,
+      "y": 4,
+      "w": 420,
+      "h": 234,
+      "logicalW": 210.0,
+      "logicalH": 117.0,
+      "anchorX": 0.5,
+      "anchorY": 0.68,
+      "hasShadow": true,
+      "hasEmissive": false,
+      "shadowFrame": {
+        "x": 375,
+        "y": 4,
+        "w": 433,
+        "h": 234,
+        "logicalW": 216.5,
+        "logicalH": 117.0,
+        "anchorX": 0.48499,
+        "anchorY": 0.68
+      }
+    },
+    "hero_mars_flora_1": {
+      "x": 4,
+      "y": 286,
+      "w": 182,
+      "h": 172,
+      "logicalW": 91.0,
+      "logicalH": 86.0,
+      "anchorX": 0.5,
+      "anchorY": 0.9,
+      "hasShadow": true,
+      "hasEmissive": false,
+      "shadowFrame": {
+        "x": 4,
+        "y": 295,
+        "w": 239,
+        "h": 181,
+        "logicalW": 119.5,
+        "logicalH": 90.5,
+        "anchorX": 0.38075,
+        "anchorY": 0.85525
+      }
+    },
+    "hero_mars_flora_2": {
+      "x": 656,
+      "y": 286,
+      "w": 122,
+      "h": 132,
+      "logicalW": 61.0,
+      "logicalH": 66.0,
+      "anchorX": 0.5,
+      "anchorY": 0.86,
+      "hasShadow": true,
+      "hasEmissive": false,
+      "shadowFrame": {
+        "x": 443,
+        "y": 295,
+        "w": 146,
+        "h": 141,
+        "logicalW": 73.0,
+        "logicalH": 70.5,
+        "anchorX": 0.41781,
+        "anchorY": 0.80511
+      }
+    },
+    "hero_waterfall_mars": {
+      "x": 4,
+      "y": 4,
+      "w": 340,
+      "h": 278,
+      "logicalW": 170.0,
+      "logicalH": 139.0,
+      "anchorX": 0.5,
+      "anchorY": 0.78,
+      "hasShadow": false,
+      "hasEmissive": false,
+      "shadowFrame": null
+    },
+    "hero_mars_greenhouse_plot": {
+      "x": 190,
+      "y": 286,
+      "w": 290,
+      "h": 154,
+      "logicalW": 145.0,
+      "logicalH": 77.0,
+      "anchorX": 0.5,
+      "anchorY": 0.56,
+      "hasShadow": false,
+      "hasEmissive": false,
+      "shadowFrame": null
+    },
+    "hero_plaza_relay_mars": {
+      "x": 1570,
+      "y": 4,
+      "w": 176,
+      "h": 190,
+      "logicalW": 88.0,
+      "logicalH": 95.0,
+      "anchorX": 0.5,
+      "anchorY": 0.76,
+      "hasShadow": true,
+      "hasEmissive": true,
+      "shadowFrame": {
+        "x": 1421,
+        "y": 4,
+        "w": 199,
+        "h": 199,
+        "logicalW": 99.5,
+        "logicalH": 99.5,
+        "anchorX": 0.44221,
+        "anchorY": 0.72563
+      }
+    },
+    "mars_citadel": {
+      "x": 348,
+      "y": 4,
+      "w": 330,
+      "h": 278,
+      "logicalW": 165.0,
+      "logicalH": 139.0,
+      "anchorX": 0.5,
+      "anchorY": 0.78,
+      "hasShadow": true,
+      "hasEmissive": true,
+      "shadowFrame": {
+        "x": 4,
+        "y": 4,
+        "w": 367,
+        "h": 287,
+        "logicalW": 183.5,
+        "logicalH": 143.5,
+        "anchorX": 0.44959,
+        "anchorY": 0.75554
+      }
+    },
+    "clutter_mars_solar": {
+      "x": 1552,
+      "y": 286,
+      "w": 112,
+      "h": 88,
+      "logicalW": 56.0,
+      "logicalH": 44.0,
+      "anchorX": 0.5,
+      "anchorY": 0.78,
+      "hasShadow": true,
+      "hasEmissive": false,
+      "shadowFrame": {
+        "x": 1486,
+        "y": 295,
+        "w": 128,
+        "h": 97,
+        "logicalW": 64.0,
+        "logicalH": 48.5,
+        "anchorX": 0.4375,
+        "anchorY": 0.70763
+      }
+    },
+    "clutter_mars_boulders": {
+      "x": 1426,
+      "y": 286,
+      "w": 122,
+      "h": 90,
+      "logicalW": 61.0,
+      "logicalH": 45.0,
+      "anchorX": 0.5,
+      "anchorY": 0.78,
+      "hasShadow": true,
+      "hasEmissive": false,
+      "shadowFrame": {
+        "x": 1342,
+        "y": 295,
+        "w": 140,
+        "h": 99,
+        "logicalW": 70.0,
+        "logicalH": 49.5,
+        "anchorX": 0.43571,
+        "anchorY": 0.70909
+      }
+    },
+    "clutter_mars_condenser": {
+      "x": 1336,
+      "y": 286,
+      "w": 86,
+      "h": 112,
+      "logicalW": 43.0,
+      "logicalH": 56.0,
+      "anchorX": 0.5,
+      "anchorY": 0.86,
+      "hasShadow": true,
+      "hasEmissive": true,
+      "shadowFrame": {
+        "x": 1228,
+        "y": 295,
+        "w": 110,
+        "h": 121,
+        "logicalW": 55.0,
+        "logicalH": 60.5,
+        "anchorX": 0.39091,
+        "anchorY": 0.79603
+      }
+    },
+    "clutter_mars_rover": {
+      "x": 1668,
+      "y": 286,
+      "w": 112,
+      "h": 84,
+      "logicalW": 56.0,
+      "logicalH": 42.0,
+      "anchorX": 0.5,
+      "anchorY": 0.78,
+      "hasShadow": true,
+      "hasEmissive": false,
+      "shadowFrame": {
+        "x": 1618,
+        "y": 295,
+        "w": 128,
+        "h": 93,
+        "logicalW": 64.0,
+        "logicalH": 46.5,
+        "anchorX": 0.4375,
+        "anchorY": 0.70452
+      }
+    },
+    "mars_habitat_dome": {
+      "x": 1156,
+      "y": 286,
+      "w": 176,
+      "h": 126,
+      "logicalW": 88.0,
+      "logicalH": 63.0,
+      "anchorX": 0.5,
+      "anchorY": 0.78,
+      "hasShadow": true,
+      "hasEmissive": false,
+      "shadowFrame": {
+        "x": 1022,
+        "y": 295,
+        "w": 202,
+        "h": 135,
+        "logicalW": 101.0,
+        "logicalH": 67.5,
+        "anchorX": 0.43564,
+        "anchorY": 0.728
+      }
+    },
+    "mars_dwelling": {
+      "x": 484,
+      "y": 286,
+      "w": 168,
+      "h": 136,
+      "logicalW": 84.0,
+      "logicalH": 68.0,
+      "anchorX": 0.5,
+      "anchorY": 0.8,
+      "hasShadow": true,
+      "hasEmissive": false,
+      "shadowFrame": {
+        "x": 247,
+        "y": 295,
+        "w": 192,
+        "h": 145,
+        "logicalW": 96.0,
+        "logicalH": 72.5,
+        "anchorX": 0.4375,
+        "anchorY": 0.75034
+      }
+    },
+    "mars_biodome": {
+      "x": 782,
+      "y": 286,
+      "w": 182,
+      "h": 130,
+      "logicalW": 91.0,
+      "logicalH": 65.0,
+      "anchorX": 0.5,
+      "anchorY": 0.78,
+      "hasShadow": true,
+      "hasEmissive": false,
+      "shadowFrame": {
+        "x": 593,
+        "y": 295,
+        "w": 209,
+        "h": 139,
+        "logicalW": 104.5,
+        "logicalH": 69.5,
+        "anchorX": 0.43541,
+        "anchorY": 0.7295
+      }
+    },
+    "mars_bazaar": {
+      "x": 968,
+      "y": 286,
+      "w": 184,
+      "h": 126,
+      "logicalW": 92.0,
+      "logicalH": 63.0,
+      "anchorX": 0.5,
+      "anchorY": 0.78,
+      "hasShadow": true,
+      "hasEmissive": true,
+      "shadowFrame": {
+        "x": 806,
+        "y": 295,
+        "w": 212,
+        "h": 135,
+        "logicalW": 106.0,
+        "logicalH": 67.5,
+        "anchorX": 0.43396,
+        "anchorY": 0.728
+      }
+    },
+    "mars_smelter": {
+      "x": 1380,
+      "y": 4,
+      "w": 186,
+      "h": 190,
+      "logicalW": 93.0,
+      "logicalH": 95.0,
+      "anchorX": 0.5,
+      "anchorY": 0.82,
+      "hasShadow": true,
+      "hasEmissive": true,
+      "shadowFrame": {
+        "x": 1188,
+        "y": 4,
+        "w": 229,
+        "h": 199,
+        "logicalW": 114.5,
+        "logicalH": 99.5,
+        "anchorX": 0.40611,
+        "anchorY": 0.78291
+      }
+    },
+    "mars_windtower": {
+      "x": 1244,
+      "y": 4,
+      "w": 132,
+      "h": 196,
+      "logicalW": 66.0,
+      "logicalH": 98.0,
+      "anchorX": 0.5,
+      "anchorY": 0.84,
+      "hasShadow": true,
+      "hasEmissive": false,
+      "shadowFrame": {
+        "x": 1002,
+        "y": 4,
+        "w": 182,
+        "h": 205,
+        "logicalW": 91.0,
+        "logicalH": 102.5,
+        "anchorX": 0.36264,
+        "anchorY": 0.80312
+      }
+    },
+    "mars_fortress": {
+      "x": 1750,
+      "y": 4,
+      "w": 206,
+      "h": 188,
+      "logicalW": 103.0,
+      "logicalH": 94.0,
+      "anchorX": 0.5,
+      "anchorY": 0.8,
+      "hasShadow": true,
+      "hasEmissive": false,
+      "shadowFrame": {
+        "x": 1624,
+        "y": 4,
+        "w": 261,
+        "h": 197,
+        "logicalW": 130.5,
+        "logicalH": 98.5,
+        "anchorX": 0.39464,
+        "anchorY": 0.76345
+      }
+    },
+    "mars_watchtower": {
+      "x": 1106,
+      "y": 4,
+      "w": 134,
+      "h": 198,
+      "logicalW": 67.0,
+      "logicalH": 99.0,
+      "anchorX": 0.5,
+      "anchorY": 0.84,
+      "hasShadow": true,
+      "hasEmissive": false,
+      "shadowFrame": {
+        "x": 812,
+        "y": 4,
+        "w": 186,
+        "h": 207,
+        "logicalW": 93.0,
+        "logicalH": 103.5,
+        "anchorX": 0.36022,
+        "anchorY": 0.80348
+      }
+    }
+  }
+}

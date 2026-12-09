@@ -1,0 +1,1231 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>星火 · Engine 2.0 地形与城邦引擎</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230f4c5c'/%3E%3Cpath d='M16 5l3 8 8 3-8 3-3 8-3-8-8-3 8-3z' fill='%237dd3fc'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --hud-bg: rgba(11, 20, 29, 0.80);
+      --hud-border: rgba(148, 184, 210, 0.24);
+      --hud-text: #e6f0f7;
+      --hud-muted: #93afc4;
+      --accent: #38bdf8;
+      --accent-bg: rgba(56, 189, 248, 0.22);
+      --accent-border: rgba(125, 211, 252, 0.64);
+      --pill-ok: #5eead4;
+      --btn-bg: rgba(255, 255, 255, 0.06);
+      --btn-hover: rgba(255, 255, 255, 0.14);
+    }
+
+    body.theme-earth {
+      --hud-bg: rgba(13, 22, 27, 0.80);
+      --hud-border: rgba(186, 212, 180, 0.24);
+      --accent: #6ee7b7;
+      --accent-bg: rgba(16, 185, 129, 0.22);
+      --accent-border: rgba(110, 231, 183, 0.64);
+      --pill-ok: #86efac;
+    }
+
+    body.theme-ocean {
+      --hud-bg: rgba(3, 17, 30, 0.82);
+      --hud-border: rgba(56, 189, 248, 0.30);
+      --hud-text: #dbf6ff;
+      --hud-muted: #7ac4dc;
+      --accent: #38e2f8;
+      --accent-bg: rgba(14, 165, 233, 0.25);
+      --accent-border: rgba(56, 226, 248, 0.70);
+      --pill-ok: #5eead4;
+    }
+
+    body.theme-mars {
+      --hud-bg: rgba(29, 15, 11, 0.82);
+      --hud-border: rgba(235, 162, 128, 0.26);
+      --hud-text: #f7e9e1;
+      --hud-muted: #c79f8d;
+      --accent: #f59e6c;
+      --accent-bg: rgba(234, 88, 12, 0.24);
+      --accent-border: rgba(251, 146, 60, 0.66);
+      --pill-ok: #fdba74;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #0c1722;
+      color: var(--hud-text);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    #stageWrap {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    #protoCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    body.mode-build #protoCanvas {
+      cursor: crosshair !important;
+    }
+
+    body.mode-demolish #protoCanvas {
+      cursor: not-allowed !important;
+    }
+
+    /* Ultra-Sleek Single-Row Floating HUD */
+    .hud-top, .hud-bottom {
+      position: fixed;
+      left: 10px;
+      right: 10px;
+      z-index: 20;
+      display: flex;
+      flex-wrap: nowrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+    }
+
+    .hud-top { top: 8px; }
+    .hud-bottom { bottom: 8px; }
+
+    body.hud-hidden .hud-top,
+    body.hud-hidden .hud-bottom,
+    body.hud-hidden .debug-drawer,
+    body.hud-hidden .build-palette {
+      opacity: 0;
+      pointer-events: none !important;
+      transform: translateY(-6px);
+    }
+
+    .hud-panel {
+      pointer-events: auto;
+      display: inline-flex;
+      flex-wrap: nowrap;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 7px;
+      border-radius: 9px;
+      background: var(--hud-bg);
+      border: 1px solid var(--hud-border);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.36);
+      white-space: nowrap;
+    }
+
+    .brand-title {
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: var(--hud-text);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .brand-badge {
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 1.5px 5px;
+      border-radius: 999px;
+      background: var(--accent-bg);
+      border: 1px solid var(--accent-border);
+      color: var(--accent);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    .hud-sep {
+      width: 1px;
+      height: 16px;
+      background: var(--hud-border);
+      margin: 0 1px;
+      flex-shrink: 0;
+    }
+
+    .group-label {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--hud-muted);
+      white-space: nowrap;
+      margin-right: 1px;
+    }
+
+    .btn-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .hud-btn, .hud-link {
+      appearance: none;
+      border: 1px solid transparent;
+      background: var(--btn-bg);
+      color: var(--hud-text);
+      font-size: 10.5px;
+      font-weight: 600;
+      line-height: 1;
+      padding: 5px 6px;
+      border-radius: 6px;
+      cursor: pointer;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: background 0.1s ease, border-color 0.1s ease, transform 0.08s ease;
+    }
+
+    .hud-btn:hover, .hud-link:hover {
+      background: var(--btn-hover);
+      border-color: var(--hud-border);
+    }
+
+    .hud-btn:active {
+      transform: translateY(1px);
+    }
+
+    .hud-btn.is-active {
+      background: var(--accent-bg);
+      border-color: var(--accent-border);
+      color: var(--accent);
+    }
+
+    .seed-input {
+      width: 52px;
+      padding: 4px 5px;
+      border-radius: 6px;
+      border: 1px solid var(--hud-border);
+      background: rgba(0, 0, 0, 0.32);
+      color: var(--hud-text);
+      font-size: 10.5px;
+      font-weight: 600;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      outline: none;
+    }
+
+    .seed-input:focus {
+      border-color: var(--accent-border);
+    }
+
+    .preset-seed {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 10px;
+      padding: 4px 5px;
+    }
+
+    /* Collapsible Top-Right Debug & Graphics Drawer */
+    .debug-drawer {
+      position: fixed;
+      top: 44px;
+      right: 10px;
+      width: 248px;
+      z-index: 25;
+      padding: 10px 11px;
+      border-radius: 10px;
+      background: var(--hud-bg);
+      border: 1px solid var(--hud-border);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+      display: none;
+      flex-direction: column;
+      gap: 7px;
+      pointer-events: auto;
+    }
+
+    .debug-drawer.is-open {
+      display: flex;
+    }
+
+    .drawer-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--hud-text);
+      padding-bottom: 5px;
+      border-bottom: 1px solid var(--hud-border);
+    }
+
+    .drawer-sub {
+      font-size: 9.5px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      color: var(--hud-muted);
+    }
+
+    .toggle-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--hud-text);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .toggle-row input[type="checkbox"] {
+      accent-color: var(--accent);
+      width: 14px;
+      height: 14px;
+      cursor: pointer;
+    }
+
+    .slider-row {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      padding-top: 3px;
+      border-top: 1px solid var(--hud-border);
+    }
+
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10.5px;
+      color: var(--hud-muted);
+    }
+
+    .slider-head strong {
+      color: var(--accent);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    .slider-row input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .diag-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      padding-top: 4px;
+      border-top: 1px solid var(--hud-border);
+    }
+
+    .diag-row .hud-btn {
+      flex: 1;
+      text-align: center;
+      padding: 5px 4px;
+    }
+
+    /* Compact Build Palette Pill (Visible only in Build Mode) */
+    .build-palette {
+      position: fixed;
+      top: 44px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 22;
+      display: none;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 8px;
+      border-radius: 9px;
+      background: var(--hud-bg);
+      border: 1px solid var(--accent-border);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.38);
+      pointer-events: auto;
+      white-space: nowrap;
+    }
+
+    .build-palette.is-visible {
+      display: inline-flex;
+    }
+
+    /* Live Telemetry Pill */
+    .status-pill {
+      pointer-events: auto;
+      display: inline-flex;
+      flex-wrap: nowrap;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 9px;
+      border-radius: 9px;
+      background: var(--hud-bg);
+      border: 1px solid var(--hud-border);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      font-size: 10.5px;
+      color: var(--hud-muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.36);
+      white-space: nowrap;
+    }
+
+    .status-pill strong {
+      color: var(--hud-text);
+      font-weight: 700;
+    }
+
+    .status-ok {
+      color: var(--pill-ok);
+      font-weight: 700;
+    }
+
+    /* Action Toast */
+    #toastBanner {
+      position: fixed;
+      bottom: 44px;
+      left: 50%;
+      transform: translateX(-50%) translateY(8px);
+      z-index: 30;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--hud-bg);
+      border: 1px solid var(--accent-border);
+      color: var(--hud-text);
+      font-size: 11px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.16s ease, transform 0.16s ease;
+    }
+
+    #toastBanner.is-show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    #loadingOverlay {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      background: rgba(8, 17, 26, 0.92);
+      color: #dff4ff;
+      font-size: 13px;
+    }
+
+    #loadingOverlay.is-done {
+      display: none;
+    }
+
+    .spinner {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 2.5px solid rgba(125, 211, 252, 0.22);
+      border-top-color: #38bdf8;
+      animation: spin 0.75s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body class="theme-earth">
+  <div id="stageWrap">
+    <canvas id="protoCanvas"></canvas>
+  </div>
+
+  <div id="loadingOverlay">
+    <div class="spinner"></div>
+    <div id="loadingText">正在加载 Engine 2.0 高度场、法线水面与拆分通道图集…</div>
+  </div>
+
+  <!-- TOP FLOATING HUD (Ultra-Sleek Single Row at 1280px & 1920px, Zero Center Obstruction) -->
+  <header class="hud-top">
+    <div class="hud-panel">
+      <div class="brand-title">
+        <span>星火</span>
+        <span class="brand-badge">2.0</span>
+      </div>
+      <div class="hud-sep"></div>
+      <div class="btn-group" id="biomeGroup">
+        <button class="hud-btn is-active" data-biome="temperate_earth">温带地球</button>
+        <button class="hud-btn" data-biome="pelagic_reef">纯水栖深海</button>
+        <button class="hud-btn" data-biome="crimson_mars">赤漠火星</button>
+      </div>
+      <div class="hud-sep"></div>
+      <div class="btn-group" id="seasonGroup" title="四季光照与地表植被切换">
+        <button class="hud-btn" data-season="spring">春</button>
+        <button class="hud-btn is-active" data-season="summer">夏</button>
+        <button class="hud-btn" data-season="autumn">秋</button>
+        <button class="hud-btn" data-season="winter">冬</button>
+      </div>
+      <div class="hud-sep"></div>
+      <div class="btn-group" id="stageGroup">
+        <button class="hud-btn" data-stage="0">0%</button>
+        <button class="hud-btn" data-stage="0.5">50%</button>
+        <button class="hud-btn is-active" data-stage="1">100%</button>
+      </div>
+    </div>
+
+    <div class="hud-panel">
+      <input id="seedInput" class="seed-input" type="number" value="4201" min="1" max="999999" aria-label="星球随机种子" />
+      <button id="btnRandomSeed" class="hud-btn" title="生成新的程序化星球地貌">🎲</button>
+      <div class="btn-group" id="seedPresetGroup">
+        <button class="hud-btn preset-seed is-active" data-seed="4201" title="精选种子 1：黄金河谷">#4201</button>
+        <button class="hud-btn preset-seed" data-seed="7719" title="精选种子 2：双崖古港">#7719</button>
+        <button class="hud-btn preset-seed" data-seed="9033" title="精选种子 3：星环圣城">#9033</button>
+      </div>
+      <div class="hud-sep"></div>
+      <div class="btn-group" id="interactGroup">
+        <button class="hud-btn is-active" data-mode="browse">浏览</button>
+        <button class="hud-btn" data-mode="build">🔨 建造</button>
+        <button class="hud-btn" data-mode="demolish">🪓 拆除</button>
+      </div>
+      <div class="hud-sep"></div>
+      <button id="btnDebugDrawer" class="hud-btn" title="展开/收起渲染与调试面板">⚙ 调试面板</button>
+      <a href="./civ.html" class="hud-link">返回正式版</a>
+    </div>
+  </header>
+
+  <!-- DYNAMIC BUILD PALETTE (Shown only when interactMode === 'build') -->
+  <div class="build-palette" id="buildPalette">
+    <span class="group-label">点击空地建造:</span>
+    <div class="btn-group" id="buildRoleGroup"></div>
+  </div>
+
+  <!-- COLLAPSIBLE TOP-RIGHT GLASS DEBUG DRAWER -->
+  <aside class="debug-drawer" id="debugDrawer" aria-label="渲染特性调试面板">
+    <div class="drawer-title">
+      <span>Engine 2.0 渲染管线</span>
+      <span class="drawer-sub" id="drawerGpuTag">WebGL2</span>
+    </div>
+    <div class="toggle-list">
+      <label class="toggle-row">
+        <span>坡面法线光照</span>
+        <input type="checkbox" id="chkNormalLight" checked />
+      </label>
+      <label class="toggle-row">
+        <span>独立非叠黑阴影 (MAX)</span>
+        <input type="checkbox" id="chkShadowPass" checked />
+      </label>
+      <label class="toggle-row">
+        <span>实时水面倒影 (0.5×)</span>
+        <input type="checkbox" id="chkReflection" checked />
+      </label>
+      <label class="toggle-row">
+        <span>墙脚地表反光</span>
+        <input type="checkbox" id="chkGroundBounce" checked />
+      </label>
+      <label class="toggle-row">
+        <span>全局风场微动 (GPU)</span>
+        <input type="checkbox" id="chkWind" checked />
+      </label>
+      <label class="toggle-row">
+        <span>精准自发光 + Bloom</span>
+        <input type="checkbox" id="chkEmissive" checked />
+      </label>
+      <label class="toggle-row">
+        <span>AMD CAS 锐化</span>
+        <input type="checkbox" id="chkCas" checked />
+      </label>
+    </div>
+
+    <div class="slider-row">
+      <div class="slider-head">
+        <span>CAS 锐化强度</span>
+        <strong id="casValueLabel">36%</strong>
+      </div>
+      <input type="range" id="rngCasStrength" min="0" max="65" step="1" value="36" />
+    </div>
+
+    <div class="diag-row">
+      <button class="hud-btn is-active" id="btnDiagNormal" data-debug="0">正常渲染</button>
+      <button class="hud-btn" id="btnDebugContours" data-debug="1">等高线</button>
+      <button class="hud-btn" id="btnDebugShadows" data-debug="2">阴影通道</button>
+    </div>
+  </aside>
+
+  <!-- BOTTOM FLOATING HUD -->
+  <footer class="hud-bottom">
+    <div class="hud-panel">
+      <span class="group-label">镜头</span>
+      <div class="btn-group" id="cameraGroup">
+        <button class="hud-btn is-active" data-preset="overview">主城视野</button>
+        <button class="hud-btn" data-preset="panorama">全景全岛</button>
+        <button class="hud-btn" data-preset="plaza">城邦广场</button>
+        <button class="hud-btn" data-preset="macro">2.5×微距</button>
+        <button class="hud-btn" data-preset="acropolis">卫城瀑布</button>
+      </div>
+    </div>
+
+    <div class="status-pill" id="statusPill">
+      <span class="status-ok" id="stFps">60 FPS</span>
+      <span>·</span>
+      <span><strong id="stMs">16.7ms</strong></span>
+      <span>·</span>
+      <span>DC <strong id="stDc">0</strong></span>
+      <span>·</span>
+      <span>VRAM <strong id="stVram">0 MB</strong></span>
+      <span>·</span>
+      <span><strong id="stTris">18,050 Δ</strong></span>
+      <span>·</span>
+      <span>建/林/景 <strong id="stEntities">0/0/0</strong></span>
+      <span>·</span>
+      <span><strong id="stZoom">115%</strong></span>
+    </div>
+  </footer>
+
+  <div id="toastBanner"></div>
+
+  <!-- Core Scripts (Strict Load Order) -->
+  <script src="./js/vendor/pixi-legacy.min.js"></script>
+  <script src="./js/world/biome_registry.js"></script>
+  <script src="./js/world/planet_map_gen.js"></script>
+  <script src="./js/world/iso_terrain_engine.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      function normalizeBiomeId(id) {
+        const reg = window.STARFIRE_BIOME_REGISTRY;
+        if (reg && typeof reg.normalizeBiomeId === 'function') {
+          return reg.normalizeBiomeId(id);
+        }
+        if (!id) return 'temperate_earth';
+        const key = String(id).trim().toLowerCase();
+        if (key.indexOf('pelagic') >= 0 || key.indexOf('reef') >= 0 || key.indexOf('ocean') >= 0 || key.indexOf('abyss') >= 0) {
+          return 'pelagic_reef';
+        }
+        if (key.indexOf('mars') >= 0 || key.indexOf('crimson') >= 0 || key.indexOf('desert') >= 0) {
+          return 'crimson_mars';
+        }
+        return 'temperate_earth';
+      }
+
+      function normalizeSeasonId(seasonId) {
+        if (!seasonId) return 'summer';
+        const s = String(seasonId).trim().toLowerCase();
+        if (s === 'spring' || s === '春') return 'spring';
+        if (s === 'summer' || s === '夏') return 'summer';
+        if (s === 'autumn' || s === 'fall' || s === '秋') return 'autumn';
+        if (s === 'winter' || s === '冬') return 'winter';
+        return 'summer';
+      }
+
+      function resolveBiomeObject(biomeId) {
+        const norm = normalizeBiomeId(biomeId);
+        const reg = window.STARFIRE_BIOME_REGISTRY;
+        if (reg) {
+          if (typeof reg.getBiome === 'function') {
+            const found = reg.getBiome(norm);
+            if (found) return found;
+          }
+          if (reg.BIOMES && reg.BIOMES[norm]) return reg.BIOMES[norm];
+        }
+        const gen = window.STARFIRE_PLANET_MAP_GEN;
+        if (gen && typeof gen.getFallbackBiome === 'function') {
+          return gen.getFallbackBiome(norm);
+        }
+        return { id: norm, isOcean: norm === 'pelagic_reef', isMars: norm === 'crimson_mars' };
+      }
+
+      function applyBodyTheme(biomeId) {
+        const norm = normalizeBiomeId(biomeId);
+        document.body.classList.remove('theme-earth', 'theme-ocean', 'theme-mars');
+        if (norm === 'pelagic_reef') {
+          document.body.classList.add('theme-ocean');
+        } else if (norm === 'crimson_mars') {
+          document.body.classList.add('theme-mars');
+        } else {
+          document.body.classList.add('theme-earth');
+        }
+      }
+
+      // Prototype State
+      const state = {
+        biomeId: 'temperate_earth',
+        season: 'summer',
+        seed: 4201,
+        stage: 1.0,
+        debugMode: 0,
+        preset: 'overview',
+        interactMode: 'browse',
+        buildRole: 'house2',
+        drawerOpen: false,
+        ready: false,
+        engine: null,
+        mapData: null
+      };
+
+      // DOM References
+      const canvasEl = document.getElementById('protoCanvas');
+      const loadingOverlay = document.getElementById('loadingOverlay');
+      const loadingText = document.getElementById('loadingText');
+      const seedInput = document.getElementById('seedInput');
+      const btnRandomSeed = document.getElementById('btnRandomSeed');
+      const btnDebugDrawer = document.getElementById('btnDebugDrawer');
+      const debugDrawer = document.getElementById('debugDrawer');
+      const drawerGpuTag = document.getElementById('drawerGpuTag');
+      const buildPalette = document.getElementById('buildPalette');
+      const buildRoleGroup = document.getElementById('buildRoleGroup');
+      const toastBanner = document.getElementById('toastBanner');
+
+      const chkNormalLight = document.getElementById('chkNormalLight');
+      const chkShadowPass = document.getElementById('chkShadowPass');
+      const chkReflection = document.getElementById('chkReflection');
+      const chkGroundBounce = document.getElementById('chkGroundBounce');
+      const chkWind = document.getElementById('chkWind');
+      const chkEmissive = document.getElementById('chkEmissive');
+      const chkCas = document.getElementById('chkCas');
+      const rngCasStrength = document.getElementById('rngCasStrength');
+      const casValueLabel = document.getElementById('casValueLabel');
+
+      const stFps = document.getElementById('stFps');
+      const stMs = document.getElementById('stMs');
+      const stDc = document.getElementById('stDc');
+      const stVram = document.getElementById('stVram');
+      const stTris = document.getElementById('stTris');
+      const stEntities = document.getElementById('stEntities');
+      const stZoom = document.getElementById('stZoom');
+
+      let toastTimer = null;
+      function showToast(msg) {
+        if (!toastBanner) return;
+        toastBanner.textContent = msg;
+        toastBanner.classList.add('is-show');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          toastBanner.classList.remove('is-show');
+        }, 2100);
+      }
+
+      function rebuildBuildCatalogUI() {
+        const biome = resolveBiomeObject(state.biomeId);
+        const catalog = (biome && Array.isArray(biome.dynamicBuildCatalog) && biome.dynamicBuildCatalog.length > 0)
+          ? biome.dynamicBuildCatalog
+          : [
+              { role: 'house2', name: '民居' },
+              { role: 'villa', name: '庄园' },
+              { role: 'market', name: '集市' },
+              { role: 'windmill', name: '风车' },
+              { role: 'temple', name: '圣殿' },
+              { role: 'tower', name: '哨塔' }
+            ];
+        let hasActiveRole = false;
+        for (let i = 0; i < catalog.length; i++) {
+          if (catalog[i].role === state.buildRole) hasActiveRole = true;
+        }
+        if (!hasActiveRole) state.buildRole = catalog[0].role;
+
+        buildRoleGroup.innerHTML = '';
+        for (let i = 0; i < catalog.length; i++) {
+          const item = catalog[i];
+          const btn = document.createElement('button');
+          btn.className = 'hud-btn' + (item.role === state.buildRole ? ' is-active' : '');
+          btn.textContent = item.name;
+          btn.setAttribute('data-role', item.role);
+          btn.addEventListener('click', function () {
+            state.buildRole = item.role;
+            buildRoleGroup.querySelectorAll('.hud-btn').forEach(function (b) {
+              b.classList.toggle('is-active', b.getAttribute('data-role') === state.buildRole);
+            });
+          });
+          buildRoleGroup.appendChild(btn);
+        }
+      }
+
+      function syncFeatureDrawerControls() {
+        if (!state.engine) return;
+        const f = state.engine.getFeatureFlags();
+        chkNormalLight.checked = !!f.normalLight;
+        chkShadowPass.checked = !!f.shadowPass;
+        chkReflection.checked = !!f.reflection;
+        chkGroundBounce.checked = !!f.groundBounce;
+        chkWind.checked = !!f.wind;
+        chkEmissive.checked = !!f.emissive;
+        chkCas.checked = !!f.cas;
+        const pct = Math.round((f.casStrength || 0) * 100);
+        rngCasStrength.value = String(pct);
+        casValueLabel.textContent = pct + '%';
+      }
+
+      function updateActiveButtons() {
+        document.querySelectorAll('#biomeGroup [data-biome]').forEach(function (btn) {
+          btn.classList.toggle('is-active', btn.getAttribute('data-biome') === state.biomeId);
+        });
+        document.querySelectorAll('#seasonGroup [data-season]').forEach(function (btn) {
+          btn.classList.toggle('is-active', btn.getAttribute('data-season') === state.season);
+        });
+        document.querySelectorAll('#stageGroup [data-stage]').forEach(function (btn) {
+          const val = parseFloat(btn.getAttribute('data-stage'));
+          btn.classList.toggle('is-active', Math.abs(val - state.stage) < 0.05);
+        });
+        document.querySelectorAll('#seedPresetGroup [data-seed]').forEach(function (btn) {
+          btn.classList.toggle('is-active', parseInt(btn.getAttribute('data-seed'), 10) === state.seed);
+        });
+        document.querySelectorAll('#cameraGroup [data-preset]').forEach(function (btn) {
+          btn.classList.toggle('is-active', btn.getAttribute('data-preset') === state.preset);
+        });
+        document.querySelectorAll('#interactGroup [data-mode]').forEach(function (btn) {
+          btn.classList.toggle('is-active', btn.getAttribute('data-mode') === state.interactMode);
+        });
+        document.querySelectorAll('.diag-row [data-debug]').forEach(function (btn) {
+          btn.classList.toggle('is-active', parseInt(btn.getAttribute('data-debug'), 10) === state.debugMode);
+        });
+
+        btnDebugDrawer.classList.toggle('is-active', state.drawerOpen);
+        debugDrawer.classList.toggle('is-open', state.drawerOpen);
+        buildPalette.classList.toggle('is-visible', state.interactMode === 'build');
+
+        document.body.classList.remove('mode-build', 'mode-demolish');
+        if (state.interactMode === 'build') document.body.classList.add('mode-build');
+        if (state.interactMode === 'demolish') document.body.classList.add('mode-demolish');
+
+        seedInput.value = String(state.seed);
+      }
+
+      function setTextIfChanged(el, txt) {
+        if (el && el.textContent !== txt) el.textContent = txt;
+      }
+
+      function updateStatusPill() {
+        if (!state.engine) return;
+        const s = state.engine.getStats();
+        setTextIfChanged(stFps, Math.round(s.fps || 60) + ' FPS');
+        setTextIfChanged(stMs, Number(s.frameTimeMs || 16.7).toFixed(1) + 'ms');
+        setTextIfChanged(stDc, String(s.drawCalls || 0));
+        setTextIfChanged(stVram, Number(s.vramMB || 0).toFixed(1) + ' MB');
+        setTextIfChanged(stTris, Number(s.triangleCount || 0).toLocaleString('en-US') + ' Δ');
+        setTextIfChanged(stEntities, s.buildingsCount + '/' + s.treesCount + '/' + (s.propsCount + s.waterfallsCount));
+        setTextIfChanged(stZoom, Math.round((s.zoom || 1) * 100) + '%');
+        setTextIfChanged(drawerGpuTag, (s.isWebGL2 ? 'WebGL2' : 'WebGL1') + (s.maxBlendSupported ? ' · MAX' : ''));
+      }
+
+      function computeCameraPresetTarget(presetName) {
+        const md = state.mapData;
+        const eng = state.engine;
+        const pName = String(presetName || 'overview').toLowerCase();
+        const cf = md && md.cameraFocus;
+        const defaultZooms = { overview: 1.16, panorama: 0.88, plaza: 2.00, macro: 2.50, acropolis: 1.48 };
+        const vw = window.innerWidth || 1280;
+        const vh = window.innerHeight || 720;
+        const resScale = Math.max(1.0, Math.min(vw / 1280, vh / 720));
+        const zoomScaleByPreset = {
+          overview: Math.min(1.48, resScale),
+          panorama: Math.min(1.08, resScale),
+          plaza: Math.min(1.20, resScale),
+          macro: Math.min(1.14, resScale),
+          acropolis: Math.min(1.26, resScale)
+        };
+        const pScale = zoomScaleByPreset[pName] || 1.0;
+        if (cf && cf[pName]) {
+          const t = cf[pName];
+          let zoom = typeof t.zoom === 'number' ? t.zoom : (defaultZooms[pName] || 1.16);
+          if (pName === 'plaza') zoom = 2.00;
+          else if (pName === 'overview' && zoom < 1.05) zoom = 1.16;
+          zoom = Number((zoom * pScale).toFixed(3));
+          return {
+            x: typeof t.x === 'number' ? t.x : (t.wx || 0),
+            y: typeof t.y === 'number' ? t.y : (t.wy || 0),
+            zoom: zoom
+          };
+        }
+        const c = eng.gridToIso(48, 48, eng.sampleHeight(48, 48));
+        if (pName === 'panorama') {
+          const b = eng.getWorldBounds ? eng.getWorldBounds() : null;
+          return {
+            x: b ? (b.minX + b.maxX) * 0.5 : c.x,
+            y: b ? (b.minY + b.maxY) * 0.5 : c.y,
+            zoom: 0.86
+          };
+        }
+        if (pName === 'plaza') return { x: c.x, y: c.y, zoom: 2.00 };
+        if (pName === 'macro') return { x: c.x + 70, y: c.y + 10, zoom: 2.50 };
+        if (pName === 'acropolis') {
+          const ac = eng.gridToIso(28, 24, eng.sampleHeight(28, 24));
+          return { x: ac.x, y: ac.y, zoom: 1.48 };
+        }
+        return { x: c.x, y: c.y, zoom: 1.15 };
+      }
+
+      function generateAndBuild(keepCamera) {
+        const gen = window.STARFIRE_PLANET_MAP_GEN;
+        if (!gen || typeof gen.generatePlanetCapital !== 'function') {
+          throw new Error('[STARFIRE_V2_PROTO] planet_map_gen.js is not loaded.');
+        }
+        const biomeObj = resolveBiomeObject(state.biomeId);
+        applyBodyTheme(state.biomeId);
+        rebuildBuildCatalogUI();
+
+        const prevCam = keepCamera && state.engine ? state.engine.getCamera() : null;
+        const mapData = gen.generatePlanetCapital({
+          seed: state.seed,
+          biomeId: state.biomeId,
+          biome: biomeObj,
+          stage: state.stage,
+          buildStage: state.stage
+        });
+        state.mapData = mapData;
+        state.engine.setSeason(state.season, true);
+        state.engine.setDebugMode(state.debugMode, true);
+        state.engine.buildScene(mapData, biomeObj, { skipRender: true });
+
+        if (prevCam) {
+          state.engine.setCamera(prevCam.x, prevCam.y, prevCam.zoom, true);
+        } else {
+          const target = computeCameraPresetTarget(state.preset);
+          state.engine.setCamera(target.x, target.y, target.zoom, true);
+        }
+        state.engine.renderOnce();
+        syncFeatureDrawerControls();
+        updateActiveButtons();
+        updateStatusPill();
+        return state.engine.getStats();
+      }
+
+      function handleDynamicBuild(gx, gy, roleOrSpec) {
+        const gen = window.STARFIRE_PLANET_MAP_GEN;
+        if (!state.mapData || !state.engine || !gen || typeof gen.dynamicBuildAt !== 'function') {
+          return { ok: false, reason: 'not_ready' };
+        }
+        const spec = roleOrSpec !== undefined ? roleOrSpec : state.buildRole;
+        const res = gen.dynamicBuildAt(state.mapData, gx, gy, spec);
+        if (res && res.ok) {
+          state.engine.applyDynamicEdit(state.mapData);
+          updateStatusPill();
+          const bName = (res.building && res.building.name) || String(spec);
+          showToast('已建造 ' + bName + ' (' + Math.round(gx) + ', ' + Math.round(gy) + ')');
+        } else {
+          const reasonMap = {
+            water_tile: '水域不可建造',
+            steep_slope: '坡度过陡不可建',
+            occupied_footprint: '该处已有建筑或桥梁',
+            out_of_bounds: '超出岛屿边界'
+          };
+          showToast('无法建造：' + (reasonMap[res && res.reason] || (res && res.reason) || '位置受限'));
+        }
+        return res;
+      }
+
+      function handleDynamicDemolish(gx, gy, maxDist) {
+        const gen = window.STARFIRE_PLANET_MAP_GEN;
+        if (!state.mapData || !state.engine || !gen || typeof gen.dynamicDemolishAt !== 'function') {
+          return { ok: false, reason: 'not_ready' };
+        }
+        const res = gen.dynamicDemolishAt(state.mapData, gx, gy, maxDist !== undefined ? maxDist : 4.2);
+        if (res && res.ok) {
+          state.engine.applyDynamicEdit(state.mapData);
+          updateStatusPill();
+          const rName = (res.removed && (res.removed.name || res.removed.role)) || '建筑';
+          showToast('已拆除 ' + rName);
+        } else {
+          showToast(res && res.reason === 'protected_core' ? '核心奇观受保护' : '附近没有可拆除的建筑');
+        }
+        return res;
+      }
+
+      // Public Automation & Control API (window.STARFIRE_V2_PROTO)
+      const protoApi = {
+        get ready() { return state.ready; },
+
+        async setBiome(biomeId) {
+          state.biomeId = normalizeBiomeId(biomeId);
+          state.preset = 'overview';
+          return generateAndBuild(false);
+        },
+
+        async setSeed(seed) {
+          const parsed = parseInt(seed, 10);
+          state.seed = isFinite(parsed) && parsed > 0 ? parsed : 4201;
+          state.preset = 'overview';
+          return generateAndBuild(false);
+        },
+
+        async setStage(stage) {
+          const v = Number(stage);
+          state.stage = isFinite(v) ? Math.max(0, Math.min(1, v)) : 1.0;
+          return generateAndBuild(true);
+        },
+
+        setSeason(seasonId) {
+          state.season = normalizeSeasonId(seasonId);
+          if (state.engine) state.engine.setSeason(state.season);
+          updateActiveButtons();
+          updateStatusPill();
+          return state.season;
+        },
+
+        setFeatureFlags(flags) {
+          if (!state.engine) return null;
+          const res = state.engine.setFeatureFlags(flags);
+          syncFeatureDrawerControls();
+          updateStatusPill();
+          return res;
+        },
+
+        setCasStrength(val) {
+          if (!state.engine) return 0;
+          const num = Number(val);
+          const norm = isFinite(num) ? (num > 1 ? num / 100 : num) : 0.36;
+          const res = state.engine.setFeatureFlags({ casStrength: Math.max(0, Math.min(0.65, norm)) });
+          syncFeatureDrawerControls();
+          updateStatusPill();
+          return res.casStrength;
+        },
+
+        setCameraPreset(presetName, instant) {
+          const pName = String(presetName || 'overview').toLowerCase();
+          state.preset = pName;
+          if (!state.engine) return null;
+          const target = computeCameraPresetTarget(pName);
+          const snap = instant === undefined ? true : !!instant;
+          const cam = state.engine.setCamera(target.x, target.y, target.zoom, snap);
+          if (snap) state.engine.renderOnce();
+          updateActiveButtons();
+          updateStatusPill();
+          return cam;
+        },
+
+        setCamera(x, y, zoom, instant) {
+          if (!state.engine) return null;
+          const snap = instant === undefined ? true : !!instant;
+          const cam = state.engine.setCamera(x, y, zoom, snap);
+          if (snap) state.engine.renderOnce();
+          updateStatusPill();
+          return cam;
+        },
+
+        setDebugMode(opts) {
+          if (!state.engine) return 0;
+          state.debugMode = state.engine.setDebugMode(opts);
+          updateActiveButtons();
+          updateStatusPill();
+          return state.debugMode;
+        },
+
+        setInteractMode(mode) {
+          const m = String(mode || 'browse').toLowerCase();
+          state.interactMode = (m === 'build' || m === 'demolish') ? m : 'browse';
+          updateActiveButtons();
+          return state.interactMode;
+        },
+
+        dynamicBuildAt(gx, gy, roleOrSpec) {
+          return handleDynamicBuild(gx, gy, roleOrSpec);
+        },
+
+        dynamicDemolishAt(gx, gy, maxDist) {
+          return handleDynamicDemolish(gx, gy, maxDist);
+        },
+
+        toggleDebugDrawer(forceOpen) {
+          state.drawerOpen = (typeof forceOpen === 'boolean') ? forceOpen : !state.drawerOpen;
+          updateActiveButtons();
+          return state.drawerOpen;
+        },
+
+        getStats() {
+          return state.engine ? state.engine.getStats() : null;
+        },
+
+        stopTicker() {
+          if (state.engine) state.engine.stopTicker();
+        },
+
+        startTicker() {
+          if (state.engine) state.engine.startTicker();
+        },
+
+        renderOnce() {
+          if (state.engine) state.engine.renderOnce();
+        },
+
+        getEngine() {
+          return state.engine;
+        },
+
+        getMapData() {
+          return state.mapData;
+        }
+      };
+
+      window.STARFIRE_V2_PROTO = protoApi;
+
+      // Wire Top & Bottom HUD Controls
+      document.querySelectorAll('#biomeGroup [data-biome]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          protoApi.setBiome(btn.getAttribute('data-biome'));
+        });
+      });
+
+      document.querySelectorAll('#seasonGroup [data-season]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          protoApi.setSeason(btn.getAttribute('data-season'));
+        });
+      });
+
+      document.querySelectorAll('#stageGroup [data-stage]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          protoApi.setStage(parseFloat(btn.getAttribute('data-stage')));
+        });
+      });
+
+      document.querySelectorAll('#seedPresetGroup [data-seed]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          protoApi.setSeed(parseInt(btn.getAttribute('data-seed'), 10));
+        });
+      });
+
+      btnRandomSeed.addEventListener('click', function () {
+        protoApi.setSeed(Math.floor(1000 + Math.random() * 89999));
+      });
+
+      seedInput.addEventListener('change', function () {
+        protoApi.setSeed(seedInput.value);
+      });
+      seedInput.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') {
+          protoApi.setSeed(seedInput.value);
+          seedInput.blur();
+        }
+      });
+
+      document.querySelectorAll('#interactGroup [data-mode]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          protoApi.setInteractMode(btn.getAttribute('data-mode'));
+        });
+      });
+
+      btnDebugDrawer.addEventListener('click', function () {
+        protoApi.toggleDebugDrawer();
+      });
+
+      document.querySelectorAll('#cameraGroup [data-preset]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          protoApi.setCameraPreset(btn.getAttribute('data-preset'), false);
+        });
+      });
+
+      document.querySelectorAll('.diag-row [data-debug]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          protoApi.setDebugMode(parseInt(btn.getAttribute('data-debug'), 10));
+        });
+      });
+
+      // Wire 7 Feature Toggles + CAS Slider inside Debug Drawer
+      chkNormalLight.addEventListener('change', function () { protoApi.setFeatureFlags({ normalLight: chkNormalLight.checked }); });
+      chkShadowPass.addEventListener('change', function () { protoApi.setFeatureFlags({ shadowPass: chkShadowPass.checked }); });
+      chkReflection.addEventListener('change', function () { protoApi.setFeatureFlags({ reflection: chkReflection.checked }); });
+      chkGroundBounce.addEventListener('change', function () { protoApi.setFeatureFlags({ groundBounce: chkGroundBounce.checked }); });
+      chkWind.addEventListener('change', function () { protoApi.setFeatureFlags({ wind: chkWind.checked }); });
+      chkEmissive.addEventListener('change', function () { protoApi.setFeatureFlags({ emissive: chkEmissive.checked }); });
+      chkCas.addEventListener('change', function () { protoApi.setFeatureFlags({ cas: chkCas.checked }); });
+      rngCasStrength.addEventListener('input', function () {
+        const pct = parseInt(rngCasStrength.value, 10) || 0;
+        casValueLabel.textContent = pct + '%';
+        protoApi.setCasStrength(pct / 100);
+      });
+
+      // Press H to toggle clean screenshot HUD
+      window.addEventListener('keydown', function (e) {
+        if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+        if (e.key === 'h' || e.key === 'H') {
+          document.body.classList.toggle('hud-hidden');
+        } else if (e.key === 'Escape' && state.interactMode !== 'browse') {
+          protoApi.setInteractMode('browse');
+        }
+      });
+
+      // Live Telemetry Refresh Loop
+      setInterval(function () {
+        if (!state.ready || !state.engine) return;
+        updateStatusPill();
+      }, 250);
+
+      // Responsive Resize Handler
+      window.addEventListener('resize', function () {
+        if (state.engine) {
+          state.engine.resize(window.innerWidth, window.innerHeight);
+          updateStatusPill();
+        }
+      });
+
+      // Boot Prototype Engine
+      async function boot() {
+        try {
+          const urlParams = new URLSearchParams(window.location.search);
+          if (urlParams.get('hud') === '0' || urlParams.get('hud') === 'false') {
+            document.body.classList.add('hud-hidden');
+          }
+          if (urlParams.get('biome')) state.biomeId = normalizeBiomeId(urlParams.get('biome'));
+          if (urlParams.get('season')) state.season = normalizeSeasonId(urlParams.get('season'));
+          if (urlParams.get('seed')) {
+            const s = parseInt(urlParams.get('seed'), 10);
+            if (isFinite(s) && s > 0) state.seed = s;
+          }
+          if (urlParams.get('stage') !== null) {
+            const st = parseFloat(urlParams.get('stage'));
+            if (isFinite(st)) state.stage = Math.max(0, Math.min(1, st));
+          }
+          if (urlParams.get('preset')) {
+            state.preset = String(urlParams.get('preset')).trim().toLowerCase();
+          }
+          if (urlParams.get('debug') !== null) {
+            const rawDbg = String(urlParams.get('debug')).trim().toLowerCase();
+            if (rawDbg === '1' || rawDbg === 'contours' || rawDbg === 'contour') state.debugMode = 1;
+            else if (rawDbg === '2' || rawDbg === 'shadows' || rawDbg === 'shadow') state.debugMode = 2;
+            else state.debugMode = 0;
+          }
+
+          const eng = window.STARFIRE_ISO_TERRAIN_ENGINE.createEngine({
+            canvas: canvasEl,
+            width: window.innerWidth || 1280,
+            height: window.innerHeight || 720,
+            dpr: Math.min(2, window.devicePixelRatio || 1)
+          });
+          state.engine = eng;
+
+          eng.onTileClick(function (hit) {
+            if (state.interactMode === 'build') {
+              handleDynamicBuild(hit.gx, hit.gy, state.buildRole);
+            } else if (state.interactMode === 'demolish') {
+              handleDynamicDemolish(hit.gx, hit.gy, 4.2);
+            }
+          });
+
+          await eng.loadAssets(window.STARFIRE_BIOME_REGISTRY || null);
+          generateAndBuild(false);
+
+          state.ready = true;
+          loadingOverlay.classList.add('is-done');
+          updateStatusPill();
+        } catch (err) {
+          console.error('[STARFIRE_V2_PROTO] Boot failed:', err);
+          loadingText.textContent = '引擎初始化失败：' + (err && err.message ? err.message : String(err));
+        }
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', boot);
+      } else {
+        boot();
+      }
+    })();
+  </script>
+</body>
+</html>
