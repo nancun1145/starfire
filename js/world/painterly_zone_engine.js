@@ -437,12 +437,20 @@
     uniform vec3  uRimColor;
     uniform float uNightFactor;
     uniform float uTime;
+    uniform float uPhase;
 
     ${GLSL_NOISE}
 
     void main(void) {
       vec2 loc = vUv;
-      vec2 sampleLoc = vec2(uFlipX < 0.0 ? (1.0 - loc.x) : loc.x, loc.y);
+      // Subtle in-shader hull rock & wind-billowing linen sail (keeps RG16 bridge depth 100% pixel-exact!)
+      float aboveWater = smoothstep(uAnchor.y, 0.12, loc.y);
+      float sway = sin(uTime * 2.1 + uPhase) * 0.018 * aboveWater;
+      float sailBillow = sin(uTime * 3.4 + loc.y * 10.0 + uPhase) * 0.010 * smoothstep(0.70, 0.22, loc.y);
+      vec2 animLoc = vec2(loc.x + sway + sailBillow, loc.y);
+      if (animLoc.x < 0.008 || animLoc.x > 0.992) discard;
+
+      vec2 sampleLoc = vec2(uFlipX < 0.0 ? (1.0 - animLoc.x) : animLoc.x, animLoc.y);
       vec2 atlasUv = uFrameRect.xy + sampleLoc * uFrameRect.zw;
       vec4 tex = texture2D(uAtlas, atlasUv);
 
@@ -469,17 +477,119 @@
       vec3 lit = alb * uKeyTint * vec3(1.02, 0.96, 0.86) * shade;
       lit += alb * uRimColor * (0.28 * (1.0 - loc.y));
 
-      // Warm bow lantern glow at dusk/night!
-      if (uNightFactor > 0.22) {
+      // Subtle pinpoint bow lantern glow at dusk/night (never blows out distant ships!)
+      if (uNightFactor > 0.28) {
         vec2 lPos = vec2(uFlipX > 0.0 ? 0.24 : 0.76, 0.62);
-        float ld = length((loc - lPos) * vec2(1.0, 1.35));
+        float ld = length((loc - lPos) * vec2(1.1, 1.5));
         float flick = 0.88 + 0.12 * sin(uTime * 8.4 + uScenePos.x * 19.0);
-        float glow = exp(-ld * ld * 38.0) * smoothstep(0.22, 0.85, uNightFactor) * flick;
-        lit += vec3(1.0, 0.64, 0.22) * glow * 2.5;
+        float glow = exp(-ld * ld * 95.0) * smoothstep(0.28, 0.90, uNightFactor) * flick;
+        lit += vec3(1.0, 0.56, 0.16) * glow * 1.15;
       }
 
       vec3 enc = lit / (vec3(1.0) + max(lit, vec3(0.0)));
-      gl_FragColor = vec4(clamp(enc, 0.0, 0.992), tex.a * uOpacity);
+      float outA = tex.a * uOpacity;
+      // PixiJS NORMAL blend uses premultiplied alpha (ONE, ONE_MINUS_SRC_ALPHA)
+      gl_FragColor = vec4(clamp(enc, 0.0, 0.992) * outA, outA);
+    }
+  `;
+
+  // Depth-Occluded & Water-Masked Ship Wake (V-bow wave, trailing ripple arcs, oar splashes & hull/lantern reflection!)
+  const SHIP_WAKE_FRAG = `
+    precision highp float;
+    varying vec2 vUv;
+
+    uniform sampler2D uDepth;
+    uniform sampler2D uWaterMask;
+    uniform vec2  uScenePos;        // ship waterline anchor in scene UV
+    uniform vec2  uSceneSize;       // wake quad size in scene UV
+    uniform vec2  uHeading;         // normalized 2D screen travel direction (bow direction)
+    uniform float uHorizonY;
+    uniform float uOpacity;
+    uniform vec3  uKeyTint;
+    uniform float uNightFactor;
+    uniform float uTime;
+    uniform float uPhase;
+
+    ${GLSL_NOISE}
+
+    void main(void) {
+      if (uOpacity < 0.01) discard;
+      vec2 sceneUv = uScenePos + (vUv - vec2(0.5, 0.5)) * uSceneSize;
+      if (sceneUv.x < 0.002 || sceneUv.x > 0.998 || sceneUv.y < 0.002 || sceneUv.y > 0.998) discard;
+
+      // Strictly mask to open emerald river water (NEVER paints white foam on stone bridge or banks!)
+      float wCov = texture2D(uWaterMask, sceneUv).r;
+      if (wCov < 0.22) discard;
+
+      // Per-pixel RG16 depth occlusion against exact river water plane at sceneUv.y!
+      // Clips cleanly behind stone bridge piers/arches WITHOUT false clipping downstream!
+      float tw = clamp((1.0 - sceneUv.y) / max(1.0 - uHorizonY, 0.1), 0.0, 1.0);
+      float expectedWaterDepth = 0.12 + 0.74 * pow(tw, 1.18) + 0.015;
+      float sceneDepth = unpackRG16(texture2D(uDepth, sceneUv).rgb);
+      if (sceneDepth < expectedWaterDepth - 0.012) discard;
+
+      // Isotropic screen-pixel coordinates scaled in half-ship-length units (quad is 2.8 x 1.9 baseW)
+      vec2 p = (vUv - vec2(0.5, 0.5)) * vec2(2.8, 1.9);
+      vec2 fwdDir = normalize(uHeading);
+      vec2 sideDir = vec2(-fwdDir.y, fwdDir.x);
+      float fwd = dot(p, fwdDir);
+      float side = abs(dot(p, sideDir));
+
+      // 1. Soft darkened hull reflection right beneath the waterline
+      float reflMask = exp(-((p.x / 0.42) * (p.x / 0.42) + ((p.y - 0.12) / 0.16) * ((p.y - 0.12) / 0.16)));
+      float reflRipple = 0.68 + 0.32 * sin(sceneUv.y * 280.0 - uTime * 4.5 + uPhase);
+
+      // 2. Bow cutwater crest + crisp V-shaped bow wave + trailing transverse wake ripples
+      float behind = -fwd + 0.34; // 0 right at bow tip, increases toward stern & wake tail
+      float wakeFoam = 0.0;
+      if (behind > 0.0 && behind < 1.50) {
+        float vSpread = 0.065 + behind * 0.245;
+        float distToV = abs(side - vSpread);
+        float n = fbm2(vec2(behind * 8.5 - uTime * 2.8 + uPhase, side * 13.0));
+        // Primary V-arm foam crest
+        float arm = exp(-pow(distToV / (0.036 + behind * 0.032), 2.0));
+        // Secondary inner diverging wake crest
+        float innerV = exp(-pow(abs(side - vSpread * 0.55) / (0.032 + behind * 0.028), 2.0)) * 0.42;
+        // Trailing transverse wake ripples inside V-cone
+        float insideV = smoothstep(vSpread + 0.03, vSpread - 0.04, side);
+        float waveRings = pow(0.5 + 0.5 * sin(behind * 24.0 - uTime * 5.6 + n * 3.4), 3.2) * insideV * 0.52;
+        // Crisp sunlit bow cutwater splash right at prow
+        float bowCrest = exp(-pow((behind - 0.06) / 0.085, 2.0)) * exp(-pow(side / 0.10, 2.0)) * 0.82;
+        float fade = smoothstep(0.0, 0.08, behind) * pow(clamp(1.0 - behind / 1.50, 0.0, 1.0), 1.55);
+        wakeFoam = (arm * (0.58 + 0.42 * n) + innerV + waveRings) * fade + bowCrest;
+      }
+
+      // 3. Rhythmic oar-splash micro ripples pulsing along hull flanks
+      float oarZone = exp(-pow((fwd + 0.04) / 0.28, 2.0)) * exp(-pow((side - 0.19) / 0.075, 2.0));
+      float oarBeat = pow(0.5 + 0.5 * sin(uTime * 3.4 + fwd * 14.0 + uPhase), 3.2) * oarZone * 0.45;
+      wakeFoam = clamp(wakeFoam + oarBeat, 0.0, 1.0);
+
+      // 4. Subtle golden bow-lantern shimmer reflected on dark river water at dusk/night
+      float lanternShimmer = 0.0;
+      if (uNightFactor > 0.28) {
+        vec2 bowWater = fwdDir * 0.28 + vec2(0.0, 0.15);
+        vec2 dl = p - bowWater;
+        float shimmerEnv = exp(-((dl.x / 0.13) * (dl.x / 0.13) + (dl.y / 0.18) * (dl.y / 0.18)));
+        float waveBreak = pow(0.5 + 0.5 * sin(sceneUv.y * 260.0 - uTime * 4.8 + uPhase * 2.0), 2.5);
+        lanternShimmer = shimmerEnv * waveBreak * smoothstep(0.28, 0.90, uNightFactor) * 0.65;
+      }
+
+      float waterMaskSmooth = smoothstep(0.22, 0.65, wCov);
+      vec3 foamCol = mix(vec3(0.95, 1.02, 0.98), vec3(0.32, 0.52, 0.74), uNightFactor) * max(uKeyTint, vec3(0.38));
+      vec3 darkRefl = vec3(0.015, 0.035, 0.045);
+      vec3 lanternCol = vec3(1.15, 0.58, 0.16);
+
+      float reflAlpha = reflMask * reflRipple * 0.42 * waterMaskSmooth * uOpacity;
+      float foamAlpha = wakeFoam * mix(0.62, 0.38, uNightFactor) * waterMaskSmooth * uOpacity;
+      float lantAlpha = lanternShimmer * waterMaskSmooth * uOpacity;
+      float outAlpha = clamp(max(max(reflAlpha, foamAlpha), lantAlpha), 0.0, 0.72);
+      if (outAlpha < 0.008) discard;
+
+      vec3 col = mix(darkRefl, foamCol, clamp(foamAlpha / max(max(reflAlpha, foamAlpha), 0.001), 0.0, 1.0));
+      col += lanternCol * (lanternShimmer * 1.45);
+      vec3 enc = col / (vec3(1.0) + max(col, vec3(0.0)));
+      // Premultiply RGB by outAlpha for silky translucent PixiJS WebGL blending!
+      gl_FragColor = vec4(clamp(enc, 0.0, 0.99) * outAlpha, outAlpha);
     }
   `;
 
@@ -625,28 +735,75 @@
   }
 
   // =========================================================================
-  // 7. PROCEDURAL PARTICLE TEXTURES (SOFT PAINTERLY SMOKE & STARFIRE MOTES)
+  // 7. PROCEDURAL PARTICLE TEXTURES (MULTI-LOBE SMOKE, FLAMES, RIPPLES, EMBERS)
   // =========================================================================
-  function createSmokeTexture() {
-    const c = document.createElement('canvas');
-    c.width = 96; c.height = 96;
-    const ctx = c.getContext('2d');
-    // Layered soft organic clouds (no crisp circular dot artifacts)
-    const blobs = [
-      [48, 48, 40, 0.42],
-      [38, 44, 28, 0.30],
-      [58, 46, 26, 0.28],
-      [48, 36, 24, 0.25],
-      [46, 58, 25, 0.22],
+  function createSmokeVariants() {
+    // 3 organic painterly curl-cloud smoke brush variants (zero uniform cotton-ball beads!)
+    const layouts = [
+      [[46, 50, 34, 0.34], [32, 42, 24, 0.26], [62, 46, 25, 0.24], [50, 32, 22, 0.22], [40, 62, 20, 0.18]],
+      [[50, 46, 32, 0.32], [35, 54, 26, 0.25], [64, 38, 22, 0.24], [42, 34, 24, 0.20], [58, 60, 22, 0.19]],
+      [[48, 48, 30, 0.30], [30, 48, 22, 0.24], [64, 52, 24, 0.24], [52, 30, 26, 0.22], [38, 36, 18, 0.18]],
     ];
-    for (const [bx, by, br, ba] of blobs) {
-      const g = ctx.createRadialGradient(bx, by, 2, bx, by, br);
-      g.addColorStop(0, `rgba(255,255,255,${ba})`);
-      g.addColorStop(0.55, `rgba(255,255,255,${ba * 0.45})`);
-      g.addColorStop(1, 'rgba(255,255,255,0)');
-      ctx.fillStyle = g;
-      ctx.fillRect(0, 0, 96, 96);
-    }
+    return layouts.map((blobs) => {
+      const c = document.createElement('canvas');
+      c.width = 96; c.height = 96;
+      const ctx = c.getContext('2d');
+      for (const [bx, by, br, ba] of blobs) {
+        const g = ctx.createRadialGradient(bx, by, 1.5, bx, by, br);
+        g.addColorStop(0.0, `rgba(255,255,255,${ba})`);
+        g.addColorStop(0.45, `rgba(255,255,255,${ba * 0.52})`);
+        g.addColorStop(0.78, `rgba(255,255,255,${ba * 0.14})`);
+        g.addColorStop(1.0, 'rgba(255,255,255,0)');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, 96, 96);
+      }
+      return PIXI.Texture.from(c);
+    });
+  }
+
+  function createFlameTexture() {
+    // Organic flickering oil-painted flame tongue (tapered teardrop)
+    const c = document.createElement('canvas');
+    c.width = 32; c.height = 48;
+    const ctx = c.getContext('2d');
+    ctx.save();
+    ctx.translate(16, 34);
+    ctx.scale(0.72, 1.0);
+    const g = ctx.createRadialGradient(0, -4, 1, 0, -8, 22);
+    g.addColorStop(0.0, 'rgba(255, 242, 178, 0.95)');
+    g.addColorStop(0.32, 'rgba(255, 168, 52, 0.72)');
+    g.addColorStop(0.68, 'rgba(220, 74, 16, 0.26)');
+    g.addColorStop(1.0, 'rgba(180, 42, 8, 0.0)');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.moveTo(0, -32);
+    ctx.quadraticCurveTo(18, -8, 12, 10);
+    ctx.quadraticCurveTo(0, 14, -12, 10);
+    ctx.quadraticCurveTo(-18, -8, 0, -32);
+    ctx.fill();
+    ctx.restore();
+    return PIXI.Texture.from(c);
+  }
+
+  function createRippleRingTexture() {
+    // Delicate perspective-foreshortened elliptical lapping ripple around harbor jetties
+    const c = document.createElement('canvas');
+    c.width = 64; c.height = 32;
+    const ctx = c.getContext('2d');
+    ctx.save();
+    ctx.translate(32, 16);
+    ctx.scale(1.0, 0.48);
+    ctx.strokeStyle = 'rgba(220, 242, 240, 0.75)';
+    ctx.lineWidth = 2.0;
+    ctx.beginPath();
+    ctx.arc(0, 0, 24, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(220, 242, 240, 0.28)';
+    ctx.lineWidth = 4.5;
+    ctx.beginPath();
+    ctx.arc(0, 0, 24, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
     return PIXI.Texture.from(c);
   }
 
@@ -759,8 +916,16 @@
       this._ships = [];
       this._smokePuffs = [];
       this._sparks = [];
+      this._flames = [];
+      this._banners = [];
+      this._birds = [];
+      this._ripples = [];
       this._smokeTimer = 0;
+      this._beaconSmokeTimer = 0;
+      this._brazierSmokeTimer = 0;
       this._emberTimer = 0;
+      this._anvilTimer = 0;
+      this._rippleTimer = 0;
       this._fpsFrames = 0;
       this._fpsLast = performance.now();
     }
@@ -830,7 +995,10 @@
         water: makePixiTex(imgWater, false),
       };
       this.texAtlas = makePixiTex(imgAtlas, false);
-      this.texSmoke = createSmokeTexture();
+      this.texSmokeList = createSmokeVariants();
+      this.texSmoke = this.texSmokeList[0];
+      this.texFlame = createFlameTexture();
+      this.texRipple = createRippleRingTexture();
       this.texSpark = createSparkTexture();
 
       // Build runtime zone records + CPU alpha hit-test canvases (for zero-spoiler hover!)
@@ -984,7 +1152,13 @@
       );
       this.offscreenStage.addChild(this.litMesh);
 
-      // Depth-occluded Ship layer & Atmospheric Smoke/Sparks layers inside sceneHDR
+      // Living River & Atmospheric Layers inside sceneHDR (exact back-to-front ordering)
+      this.rippleLayer = new PIXI.Container();
+      this.offscreenStage.addChild(this.rippleLayer);
+
+      this.wakeLayer = new PIXI.Container();
+      this.offscreenStage.addChild(this.wakeLayer);
+
       this.shipLayer = new PIXI.Container();
       this.shipLayer.sortableChildren = true;
       this.offscreenStage.addChild(this.shipLayer);
@@ -1008,7 +1182,16 @@
       this.displayContainer = new PIXI.Container();
       this.displayContainer.addChild(this.postMesh);
 
-      // Fine Starfire ember dust & golden unveil mist rendered post-Reinhard in exact scene space
+      // Crisp post-Reinhard living accents in exact 1344x756 scene space
+      this.bannerLayer = new PIXI.Container();
+      this.displayContainer.addChild(this.bannerLayer);
+
+      this.flameLayer = new PIXI.Container();
+      this.displayContainer.addChild(this.flameLayer);
+
+      this.birdLayer = new PIXI.Container();
+      this.displayContainer.addChild(this.birdLayer);
+
       this.sparkLayer = new PIXI.Container();
       this.displayContainer.addChild(this.sparkLayer);
 
@@ -1017,60 +1200,183 @@
 
     _setupLivingActors() {
       const riverRec = this.zones.get('river');
-      if (!riverRec || !riverRec.meta.fx || !riverRec.meta.fx.shipRoute) return;
+      const horizonY = this.manifest.horizonY || 0.135;
 
-      const f = this.atlasJson.frames['hd_prop_galley'];
-      if (!f) return;
-      const atlasW = this.atlasJson.width || 512;
-      const atlasH = this.atlasJson.height || 512;
-      const baseH = 66;
-      const baseW = baseH * (f.w / f.h);
+      // 1. River Merchant Fleet (3 depth-occluded galleys + matching V-bow wakes & hull reflections)
+      if (riverRec && riverRec.meta.fx && riverRec.meta.fx.shipRoute) {
+        const f = this.atlasJson.frames['hd_prop_galley'];
+        if (f) {
+          const atlasW = this.atlasJson.width || 512;
+          const atlasH = this.atlasJson.height || 512;
+          const baseH = 66;
+          const baseW = baseH * (f.w / f.h);
+          const wakeW = baseW * 2.8;
+          const wakeH = baseW * 1.9;
 
-      const shipConfigs = [
-        { u: riverRec.meta.fx.bridgeShipU || 0.375, speed: 0.028, phase: 0.0, sizeMult: 1.05 },
-        { u: 0.80, speed: -0.024, phase: 2.8, sizeMult: 0.92 },
-      ];
+          const shipConfigs = [
+            { u: riverRec.meta.fx.bridgeShipU || 0.355, speed:  0.024, phase: 0.0, sizeMult: 1.05 },
+            { u: 0.72,                                  speed: -0.021, phase: 2.6, sizeMult: 0.94 },
+            { u: 0.90,                                  speed:  0.018, phase: 4.9, sizeMult: 0.88 },
+          ];
 
-      for (const cfg of shipConfigs) {
-        const ax = f.anchorX || 0.5;
-        const ay = f.anchorY || 0.86;
-        const uniforms = {
-          uAtlas: this.texAtlas,
-          uDepth: this.curRT.depth,
-          uFrameRect: new Float32Array([f.x / atlasW, f.y / atlasH, f.w / atlasW, f.h / atlasH]),
-          uScenePos: new Float32Array([0.5, 0.5]),
-          uSceneSize: new Float32Array([baseW / this.W, baseH / this.H]),
-          uAnchor: new Float32Array([ax, ay]),
-          uFlipX: 1.0,
-          uWaterDepth: 0.35,
-          uMastDepthSlope: 0.022,
-          uOpacity: 0.0,
-          uKeyTint: this.litUniforms.uKeyTint,
-          uRimColor: this.litUniforms.uRimColor,
-          uNightFactor: 0.0,
-          uTime: 0.0,
-        };
-        const geo = new PIXI.Geometry()
-          .addAttribute('aVertexPosition', [
-            -baseW * ax,       -baseH * ay,
-             baseW * (1 - ax), -baseH * ay,
-             baseW * (1 - ax),  baseH * (1 - ay),
-            -baseW * ax,        baseH * (1 - ay),
-          ], 2)
-          .addAttribute('aUvs', [0, 0, 1, 0, 1, 1, 0, 1], 2)
-          .addIndex([0, 1, 2, 0, 2, 3]);
-        const mesh = new PIXI.Mesh(geo, PIXI.Shader.from(BASE_VERT, SHIP_OCCLUDE_FRAG, uniforms));
-        this.shipLayer.addChild(mesh);
-        this._ships.push({
-          mesh,
-          uniforms,
-          baseW,
-          baseH,
-          u: cfg.u,
-          speed: cfg.speed,
-          phase: cfg.phase,
-          sizeMult: cfg.sizeMult,
+          for (const cfg of shipConfigs) {
+            const ax = f.anchorX || 0.5;
+            const ay = f.anchorY || 0.86;
+            const uniforms = {
+              uAtlas: this.texAtlas,
+              uDepth: this.curRT.depth,
+              uFrameRect: new Float32Array([f.x / atlasW, f.y / atlasH, f.w / atlasW, f.h / atlasH]),
+              uScenePos: new Float32Array([0.5, 0.5]),
+              uSceneSize: new Float32Array([baseW / this.W, baseH / this.H]),
+              uAnchor: new Float32Array([ax, ay]),
+              uFlipX: 1.0,
+              uWaterDepth: 0.35,
+              uMastDepthSlope: 0.022,
+              uOpacity: 0.0,
+              uKeyTint: this.litUniforms.uKeyTint,
+              uRimColor: this.litUniforms.uRimColor,
+              uNightFactor: 0.0,
+              uTime: 0.0,
+              uPhase: cfg.phase,
+            };
+            const geo = new PIXI.Geometry()
+              .addAttribute('aVertexPosition', [
+                -baseW * ax,       -baseH * ay,
+                 baseW * (1 - ax), -baseH * ay,
+                 baseW * (1 - ax),  baseH * (1 - ay),
+                -baseW * ax,        baseH * (1 - ay),
+              ], 2)
+              .addAttribute('aUvs', [0, 0, 1, 0, 1, 1, 0, 1], 2)
+              .addIndex([0, 1, 2, 0, 2, 3]);
+            const mesh = new PIXI.Mesh(geo, PIXI.Shader.from(BASE_VERT, SHIP_OCCLUDE_FRAG, uniforms));
+            this.shipLayer.addChild(mesh);
+
+            const wakeUniforms = {
+              uDepth: this.curRT.depth,
+              uWaterMask: this.curRT.water,
+              uScenePos: new Float32Array([0.5, 0.5]),
+              uSceneSize: new Float32Array([wakeW / this.W, wakeH / this.H]),
+              uHeading: new Float32Array([1.0, 0.0]),
+              uHorizonY: horizonY,
+              uOpacity: 0.0,
+              uKeyTint: this.litUniforms.uKeyTint,
+              uNightFactor: 0.0,
+              uTime: 0.0,
+              uPhase: cfg.phase,
+            };
+            const wakeGeo = new PIXI.Geometry()
+              .addAttribute('aVertexPosition', [
+                -wakeW * 0.5, -wakeH * 0.5,
+                 wakeW * 0.5, -wakeH * 0.5,
+                 wakeW * 0.5,  wakeH * 0.5,
+                -wakeW * 0.5,  wakeH * 0.5,
+              ], 2)
+              .addAttribute('aUvs', [0, 0, 1, 0, 1, 1, 0, 1], 2)
+              .addIndex([0, 1, 2, 0, 2, 3]);
+            const wakeMesh = new PIXI.Mesh(wakeGeo, PIXI.Shader.from(BASE_VERT, SHIP_WAKE_FRAG, wakeUniforms));
+            this.wakeLayer.addChild(wakeMesh);
+
+            this._ships.push({
+              mesh,
+              uniforms,
+              wakeMesh,
+              wakeUniforms,
+              baseW,
+              baseH,
+              wakeW,
+              wakeH,
+              u: cfg.u,
+              speed: cfg.speed,
+              phase: cfg.phase,
+              sizeMult: cfg.sizeMult,
+            });
+          }
+        }
+      }
+
+      // 2. Live Dancing Painterly Fire Tongues (furnaces, temple braziers, bridge braziers & watchtower beacon)
+      const addFlame = (zoneId, u, v, scale, kind) => {
+        const outer = new PIXI.Sprite(this.texFlame);
+        outer.anchor.set(0.5, 0.88);
+        outer.blendMode = PIXI.BLEND_MODES.ADD;
+        outer.position.set(u * this.W, v * this.H);
+        outer.tint = (kind === 'forge') ? 0xff7020 : 0xff9a34;
+        outer.alpha = 0;
+
+        const core = new PIXI.Sprite(this.texFlame);
+        core.anchor.set(0.5, 0.88);
+        core.blendMode = PIXI.BLEND_MODES.ADD;
+        core.position.set(u * this.W, v * this.H + 1);
+        core.tint = 0xffe49c;
+        core.alpha = 0;
+
+        this.flameLayer.addChild(outer);
+        this.flameLayer.addChild(core);
+        this._flames.push({
+          zoneId,
+          kind,
+          outer,
+          core,
+          baseX: u * this.W,
+          baseY: v * this.H,
+          scale,
+          phase: Math.random() * 6.28,
         });
+      };
+
+      const indRec = this.zones.get('industry');
+      if (indRec && indRec.meta.fx && indRec.meta.fx.furnaces) {
+        for (const fn of indRec.meta.fx.furnaces) {
+          addFlame('industry', fn.u, fn.v, 0.48 * (fn.scale || 1.0), 'forge');
+        }
+      }
+      const cenRec = this.zones.get('center');
+      if (cenRec && cenRec.meta.fx && cenRec.meta.fx.braziers) {
+        for (const bz of cenRec.meta.fx.braziers) {
+          addFlame('center', bz.u, bz.v, 0.28 * (bz.scale || 1.0), 'brazier');
+        }
+      }
+      if (riverRec && riverRec.meta.fx) {
+        if (riverRec.meta.fx.braziers) {
+          for (const bz of riverRec.meta.fx.braziers) {
+            addFlame('river', bz.u, bz.v, 0.32 * (bz.scale || 1.0), 'brazier');
+          }
+        }
+        if (riverRec.meta.fx.beacon) {
+          const bc = riverRec.meta.fx.beacon;
+          addFlame('river', bc.u, bc.v, 0.46 * (bc.scale || 1.0), 'beacon');
+        }
+      }
+
+      // 3. Citadel Royal Pennants fluttering in the valley wind (strictly tied to 'center' unlock)
+      if (cenRec && cenRec.meta.fx && cenRec.meta.fx.banners) {
+        for (const bn of cenRec.meta.fx.banners) {
+          const gfx = new PIXI.Graphics();
+          gfx.position.set(bn.u * this.W, bn.v * this.H);
+          gfx.visible = false;
+          this.bannerLayer.addChild(gfx);
+          this._banners.push({
+            zoneId: 'center',
+            gfx,
+            scale: bn.scale || 1.0,
+            isCrimson: bn.color !== 'gold',
+            phase: Math.random() * 6.28,
+          });
+        }
+      }
+
+      // 4. Always-On Soaring Canyon Birds (graceful thermals in daylight/dusk, fade completely at night!)
+      const birdConfigs = [
+        { cx: 0.24, cy: 0.19, rx: 0.085, ry: 0.024, speed:  0.14, phase: 0.4, size: 3.1, flapFreq: 5.4 },
+        { cx: 0.28, cy: 0.21, rx: 0.075, ry: 0.022, speed:  0.15, phase: 1.2, size: 2.6, flapFreq: 6.1 },
+        { cx: 0.62, cy: 0.16, rx: 0.110, ry: 0.028, speed: -0.12, phase: 2.5, size: 2.9, flapFreq: 5.0 },
+        { cx: 0.72, cy: 0.23, rx: 0.095, ry: 0.030, speed:  0.13, phase: 4.1, size: 3.3, flapFreq: 5.7 },
+        { cx: 0.48, cy: 0.14, rx: 0.120, ry: 0.020, speed: -0.11, phase: 5.2, size: 2.3, flapFreq: 6.4 },
+      ];
+      for (const bc of birdConfigs) {
+        const gfx = new PIXI.Graphics();
+        this.birdLayer.addChild(gfx);
+        this._birds.push({ gfx, ...bc });
       }
     }
 
@@ -1124,7 +1430,7 @@
       }
       this.curRT.depth = dSrc;
 
-      // Bind active composited textures to Lighting, Ships & Post shaders
+      // Bind active composited textures to Lighting, Ships, Wakes & Post shaders
       this.litUniforms.uAlbedo = this.curRT.albedo;
       this.litUniforms.uDepth = this.curRT.depth;
       this.litUniforms.uNormal = this.curRT.normal;
@@ -1133,6 +1439,8 @@
       this.postUniforms.uDepthTex = this.curRT.depth;
       for (const s of this._ships) {
         s.uniforms.uDepth = this.curRT.depth;
+        s.wakeUniforms.uDepth = this.curRT.depth;
+        s.wakeUniforms.uWaterMask = this.curRT.water;
       }
       this.dirtyComposite = false;
     }
@@ -1209,8 +1517,13 @@
       this.litUniforms.uDebugView = this.state.debugView;
       this.postUniforms.uDebugView = this.state.debugView;
       const showLive = (this.state.debugView === 0);
+      this.rippleLayer.visible = showLive;
+      this.wakeLayer.visible = showLive;
       this.shipLayer.visible = showLive;
       this.smokeLayer.visible = showLive;
+      this.bannerLayer.visible = showLive;
+      this.flameLayer.visible = showLive;
+      this.birdLayer.visible = showLive;
       this.sparkLayer.visible = showLive;
     }
 
@@ -1370,7 +1683,7 @@
     }
 
     // =========================================================================
-    // Living Particles: 1.2s Unlock Starfire Dust + Smelter Smoke + Embers
+    // Living Particles: 1.2s Starfire Dust, Multi-Source Smoke, Sparks & Ripples
     // =========================================================================
     _burstUnlockStarfire(zoneRec) {
       const r = zoneRec.meta.rect;
@@ -1383,7 +1696,8 @@
         const ly = Math.floor(Math.random() * r.h);
         if (zoneRec.alphaData[(ly * r.w + lx) * 4 + 3] < 70) continue;
         const dist = Math.hypot((lx / r.w - 0.5) * 1.15, (ly / r.h - 0.58) * 1.05);
-        const sp = new PIXI.Sprite(this.texSmoke);
+        const tex = this.texSmokeList[Math.floor(Math.random() * this.texSmokeList.length)];
+        const sp = new PIXI.Sprite(tex);
         sp.anchor.set(0.5);
         sp.position.set(r.x + lx, r.y + ly);
         const sc = 0.24 + Math.random() * 0.28;
@@ -1394,9 +1708,11 @@
         this.sparkLayer.addChild(sp);
         this._sparks.push({
           sp,
+          zoneId: zoneRec.id,
           isDust: true,
           vx: 8 + Math.random() * 14,
           vy: -8 - Math.random() * 12,
+          gravity: 0,
           life: 0,
           maxLife: 1.05 + Math.random() * 0.55,
           delay: Math.min(0.75, dist * 0.65) + Math.random() * 0.14,
@@ -1429,9 +1745,11 @@
         this.sparkLayer.addChild(sp);
         this._sparks.push({
           sp,
+          zoneId: zoneRec.id,
           isDust: false,
           vx: 10 + (Math.random() - 0.35) * 28,
           vy: -18 - Math.random() * 34,
+          gravity: 0,
           life: 0,
           maxLife: 0.72 + Math.random() * 0.72,
           delay: Math.min(0.82, dist * 0.68) + Math.random() * 0.16,
@@ -1443,53 +1761,114 @@
       }
     }
 
-    _spawnSmokePuff(chimney, tod) {
-      const sp = new PIXI.Sprite(this.texSmoke);
+    _spawnSmokePuff(origin, opts) {
+      const tex = this.texSmokeList[Math.floor(Math.random() * this.texSmokeList.length)];
+      const sp = new PIXI.Sprite(tex);
       sp.anchor.set(0.5);
-      const sx = chimney.u * this.W + (Math.random() - 0.5) * 4;
-      const sy = chimney.v * this.H - 2;
+      const spread = opts.spreadPx || 4;
+      const sx = origin.u * this.W + (Math.random() - 0.5) * spread;
+      const sy = origin.v * this.H - 2;
       sp.position.set(sx, sy);
-      const initSc = (0.14 + Math.random() * 0.08) * (chimney.scale || 1);
+      const scaleMult = (origin.scale || 1.0) * (opts.scale || 1.0);
+      const initSc = (0.11 + Math.random() * 0.06) * scaleMult;
       sp.scale.set(initSc);
       sp.alpha = 0;
       sp.rotation = Math.random() * 6.28;
       this.smokeLayer.addChild(sp);
       this._smokePuffs.push({
         sp,
-        vx: (10 + Math.random() * 9) * (chimney.driftX || 0.42),
-        vy: -13 - Math.random() * 7,
-        rotSpeed: (Math.random() - 0.5) * 0.38,
+        zoneId: opts.zoneId,
+        vx: (11 + Math.random() * 10) * (origin.driftX || opts.driftX || 0.42),
+        vy: -(opts.riseSpeed || 13) * (0.82 + Math.random() * 0.36),
+        rotSpeed: (Math.random() - 0.5) * 0.42,
         life: 0,
-        maxLife: 4.8 + Math.random() * 2.4,
+        maxLife: (opts.maxLife || 5.2) * (0.82 + Math.random() * 0.36),
         initSc,
-        endSc: initSc * (3.6 + Math.random() * 1.3),
-        maxAlpha: 0.17 + Math.random() * 0.08,
-        baseX: sx,
+        endSc: initSc * (opts.expand || 3.8 + Math.random() * 1.4),
+        maxAlpha: (opts.maxAlpha || 0.12) * (0.82 + Math.random() * 0.36),
+        curlAmp: opts.curlAmp || 7.5,
+        underglow: !!opts.underglow,
         phase: Math.random() * 6.28,
       });
     }
 
-    _spawnBrazierEmber(u, v, isForge) {
+    _spawnBrazierEmber(zoneId, u, v, isForge) {
       const sp = new PIXI.Sprite(this.texSpark);
       sp.anchor.set(0.5);
       sp.blendMode = PIXI.BLEND_MODES.ADD;
       sp.position.set(u * this.W + (Math.random() - 0.5) * 8, v * this.H);
-      const sc = isForge ? (0.12 + Math.random() * 0.10) : (0.09 + Math.random() * 0.08);
+      const sc = isForge ? (0.12 + Math.random() * 0.09) : (0.09 + Math.random() * 0.07);
       sp.scale.set(sc * 0.8, sc * 1.15);
       sp.tint = isForge ? 0xff7a24 : 0xffbe48;
       sp.alpha = 0;
       this.sparkLayer.addChild(sp);
       this._sparks.push({
         sp,
+        zoneId,
         isDust: false,
-        vx: 4 + (Math.random() - 0.4) * 14,
+        vx: 5 + (Math.random() - 0.35) * 14,
         vy: -14 - Math.random() * 16,
+        gravity: 0,
         life: 0,
-        maxLife: 0.75 + Math.random() * 0.65,
+        maxLife: 0.72 + Math.random() * 0.62,
         delay: 0,
         baseScale: sc,
-        maxAlpha: isForge ? 0.65 : 0.45,
+        maxAlpha: isForge ? 0.62 : 0.44,
         wobble: Math.random() * 6.28,
+      });
+    }
+
+    _spawnAnvilSparks(anvil) {
+      // Crisp parabolic hammer-strike spark shower at bronze foundry anvil
+      const n = 7 + Math.floor(Math.random() * 4);
+      const palette = [0xfff0b8, 0xffbd48, 0xff7c24];
+      for (let i = 0; i < n; i++) {
+        const sp = new PIXI.Sprite(this.texSpark);
+        sp.anchor.set(0.5);
+        sp.blendMode = PIXI.BLEND_MODES.ADD;
+        sp.position.set(anvil.u * this.W + (Math.random() - 0.5) * 4, anvil.v * this.H);
+        const sc = 0.09 + Math.random() * 0.08;
+        sp.scale.set(sc * 0.75, sc * 1.35);
+        sp.tint = palette[Math.floor(Math.random() * palette.length)];
+        sp.alpha = 0;
+        this.sparkLayer.addChild(sp);
+        const angle = -Math.PI * (0.20 + Math.random() * 0.60);
+        const spd = 22 + Math.random() * 34;
+        this._sparks.push({
+          sp,
+          zoneId: 'industry',
+          isDust: false,
+          vx: Math.cos(angle) * spd,
+          vy: Math.sin(angle) * spd,
+          gravity: 82,
+          life: 0,
+          maxLife: 0.42 + Math.random() * 0.34,
+          delay: Math.random() * 0.05,
+          baseScale: sc,
+          maxAlpha: 0.82,
+          wobble: Math.random() * 6.28,
+        });
+      }
+    }
+
+    _spawnJettyRipple(jetty) {
+      const sp = new PIXI.Sprite(this.texRipple);
+      sp.anchor.set(0.5);
+      sp.position.set(
+        jetty.u * this.W + (Math.random() - 0.5) * 5,
+        jetty.v * this.H + (Math.random() - 0.5) * 3
+      );
+      const initSc = (0.30 + Math.random() * 0.10) * (jetty.scale || 1.0);
+      sp.scale.set(initSc);
+      sp.alpha = 0;
+      this.rippleLayer.addChild(sp);
+      this._ripples.push({
+        sp,
+        life: 0,
+        maxLife: 2.6 + Math.random() * 0.8,
+        initSc,
+        endSc: initSc * (2.8 + Math.random() * 0.7),
+        maxAlpha: 0.24 + Math.random() * 0.08,
       });
     }
 
@@ -1575,25 +1954,47 @@
       }
       this.litUniforms.uHoverPulse = 0.88 + 0.12 * Math.sin(this.elapsed * 3.6);
 
-      // 5. Update River Merchant Galleys (ONLY active when 'river' zone is unlocked!)
+      const cenRec = this.zones.get('center');
+      const cenProg = cenRec ? cenRec.progress : 0;
+      const indRec = this.zones.get('industry');
+      const indProg = indRec ? indRec.progress : 0;
       const riverRec = this.zones.get('river');
       const riverProgress = riverRec ? riverRec.progress : 0;
+
+      // 5. Update River Merchant Fleet & Depth-Occluded V-Wakes (ONLY when 'river' is unlocked!)
       const route = riverRec && riverRec.meta.fx ? riverRec.meta.fx.shipRoute : null;
       if (route && this._ships.length) {
         for (const s of this._ships) {
           if (riverProgress > 0.02 && !this.state.pausedActors) {
-            s.u += s.speed * dtSec;
-            if (s.u > 0.98) s.u = 0.02;
-            if (s.u < 0.02) s.u = 0.98;
+            // Subtle rhythmic bronze-galley oar-stroke speed surge
+            const oarSurge = 1.0 + 0.14 * Math.sin(this.elapsed * 2.5 + s.phase);
+            s.u += s.speed * oarSurge * dtSec;
+            if (s.u > 0.985) s.u = 0.015;
+            if (s.u < 0.015) s.u = 0.985;
           }
           const pt = sampleRoute(route, s.u);
-          const nxt = sampleRoute(route, Math.max(0.001, Math.min(0.999, s.u + Math.sign(s.speed) * 0.02)));
+          const dirSign = Math.sign(s.speed) || 1;
+          const uAhead = Math.max(0.001, Math.min(0.999, s.u + dirSign * 0.022));
+          const uBehind = Math.max(0.001, Math.min(0.999, s.u - dirSign * 0.022));
+          const ptAhead = sampleRoute(route, uAhead);
+          const ptBehind = sampleRoute(route, uBehind);
+          const dxPx = (ptAhead.u - ptBehind.u) * this.W;
+          const dyPx = (ptAhead.v - ptBehind.v) * this.H;
+          const hLen = Math.hypot(dxPx, dyPx) || 1.0;
+
           const sc = pt.scale * s.sizeMult;
-          const bobPx = Math.sin(this.elapsed * 2.2 + s.phase) * 1.4;
+          const bobPx = Math.sin(this.elapsed * 2.2 + s.phase) * 1.45;
           const wPx = s.baseW * sc;
           const hPx = s.baseH * sc;
+          const wakeWPx = s.wakeW * sc;
+          const wakeHPx = s.wakeH * sc;
 
-          s.mesh.visible = riverProgress > 0.02;
+          // Smooth spline-end fade prevents abrupt teleport pop at river horizon/edge
+          const edgeFade = smoothstepJS(0.015, 0.085, s.u) * smoothstepJS(0.985, 0.915, s.u);
+          const shipOpacity = smoothstepJS(0.15, 0.85, riverProgress) * edgeFade;
+          const visible = riverProgress > 0.02 && shipOpacity > 0.005;
+
+          s.mesh.visible = visible;
           s.mesh.scale.set(sc);
           s.mesh.position.set(pt.u * this.W, pt.v * this.H + bobPx);
           s.mesh.zIndex = Math.round((1.0 - pt.depth) * 10000);
@@ -1603,67 +2004,208 @@
           s.uniforms.uSceneSize[0] = wPx / this.W;
           s.uniforms.uSceneSize[1] = hPx / this.H;
           s.uniforms.uWaterDepth = pt.depth;
-          s.uniforms.uFlipX = (nxt.u - pt.u) >= 0 ? -1.0 : 1.0;
-          s.uniforms.uOpacity = smoothstepJS(0.15, 0.85, riverProgress);
+          s.uniforms.uFlipX = dxPx >= 0 ? -1.0 : 1.0;
+          s.uniforms.uOpacity = shipOpacity;
           s.uniforms.uNightFactor = tod.nightFactor;
           s.uniforms.uTime = this.elapsed;
+
+          s.wakeMesh.visible = visible;
+          s.wakeMesh.scale.set(sc);
+          s.wakeMesh.position.set(pt.u * this.W, pt.v * this.H + 1.5);
+          s.wakeUniforms.uScenePos[0] = pt.u;
+          s.wakeUniforms.uScenePos[1] = pt.v + 1.5 / this.H;
+          s.wakeUniforms.uSceneSize[0] = wakeWPx / this.W;
+          s.wakeUniforms.uSceneSize[1] = wakeHPx / this.H;
+          s.wakeUniforms.uHeading[0] = dxPx / hLen;
+          s.wakeUniforms.uHeading[1] = dyPx / hLen;
+          s.wakeUniforms.uOpacity = shipOpacity;
+          s.wakeUniforms.uNightFactor = tod.nightFactor;
+          s.wakeUniforms.uTime = this.elapsed;
         }
       }
 
-      // 6. Update Soft Rising Smelter Chimney Smoke (ONLY when 'industry' is unlocked!)
-      const indRec = this.zones.get('industry');
-      const indProg = indRec ? indRec.progress : 0;
+      // 6. Harbor Jetty Lapping Ripples (ONLY when 'river' is unlocked!)
+      if (riverProgress > 0.5 && riverRec.meta.fx && riverRec.meta.fx.jetties) {
+        this._rippleTimer += dtSec;
+        if (this._rippleTimer >= 0.72) {
+          this._rippleTimer = 0;
+          const jetties = riverRec.meta.fx.jetties;
+          const j = jetties[Math.floor(Math.random() * jetties.length)];
+          this._spawnJettyRipple(j);
+        }
+      }
+      const ripR = Math.round(lerp(lerp(156, 178, tod.rimStrength), 58, tod.nightFactor));
+      const ripG = Math.round(lerp(lerp(186, 154, tod.rimStrength), 86, tod.nightFactor));
+      const ripB = Math.round(lerp(lerp(182, 128, tod.rimStrength), 120, tod.nightFactor));
+      const rippleTint = (ripR << 16) | (ripG << 8) | ripB;
+      for (let i = this._ripples.length - 1; i >= 0; i--) {
+        const rp = this._ripples[i];
+        rp.life += dtSec;
+        if (rp.life >= rp.maxLife || riverProgress <= 0.02) {
+          this.rippleLayer.removeChild(rp.sp);
+          rp.sp.destroy();
+          this._ripples.splice(i, 1);
+          continue;
+        }
+        const t = rp.life / rp.maxLife;
+        rp.sp.scale.set(lerp(rp.initSc, rp.endSc, Math.pow(t, 0.78)));
+        rp.sp.alpha = rp.maxAlpha * smoothstepJS(0.0, 0.18, t) * (1.0 - smoothstepJS(0.32, 1.0, t)) * riverProgress;
+        rp.sp.tint = rippleTint;
+      }
+
+      // 7. Multi-Source Curling Painterly Smoke Plumes (Smelter Chimneys + Watchtower Beacon + Braziers)
       if (indProg > 0.35 && indRec.meta.fx && indRec.meta.fx.chimneys) {
         this._smokeTimer += dtSec;
-        if (this._smokeTimer >= 0.24) {
+        if (this._smokeTimer >= 0.12) {
           this._smokeTimer = 0;
           for (const ch of indRec.meta.fx.chimneys) {
-            if (Math.random() < 0.78) this._spawnSmokePuff(ch, tod);
+            if (Math.random() < 0.84) {
+              this._spawnSmokePuff(ch, {
+                zoneId: 'industry',
+                scale: 1.08,
+                riseSpeed: 13.5,
+                maxLife: 5.8,
+                expand: 4.2,
+                maxAlpha: 0.145,
+                curlAmp: 8.5,
+                spreadPx: 4,
+                underglow: true,
+              });
+            }
           }
         }
       }
-      this._emberTimer += dtSec;
-      if (this._emberTimer >= 0.18) {
-        this._emberTimer = 0;
-        if (indProg > 0.6 && indRec.meta.fx && indRec.meta.fx.furnaces) {
-          const f = indRec.meta.fx.furnaces[Math.floor(Math.random() * indRec.meta.fx.furnaces.length)];
-          this._spawnBrazierEmber(f.u, f.v, true);
-        }
-        const cenRec = this.zones.get('center');
-        if (cenRec && cenRec.progress > 0.6 && cenRec.meta.fx && cenRec.meta.fx.braziers && Math.random() < 0.55) {
-          const b = cenRec.meta.fx.braziers[Math.floor(Math.random() * cenRec.meta.fx.braziers.length)];
-          this._spawnBrazierEmber(b.u, b.v, false);
+
+      if (riverProgress > 0.35 && riverRec.meta.fx && riverRec.meta.fx.beacon) {
+        this._beaconSmokeTimer += dtSec;
+        if (this._beaconSmokeTimer >= 0.16) {
+          this._beaconSmokeTimer = 0;
+          this._spawnSmokePuff(riverRec.meta.fx.beacon, {
+            zoneId: 'river',
+            scale: 0.86,
+            riseSpeed: 14.5,
+            maxLife: 5.4,
+            expand: 3.8,
+            maxAlpha: 0.145,
+            curlAmp: 9.2,
+            spreadPx: 3,
+            underglow: true,
+          });
         }
       }
 
-      const smokeR = Math.round(lerp(lerp(185, 195, tod.rimStrength), 54, tod.nightFactor));
-      const smokeG = Math.round(lerp(lerp(174, 142, tod.rimStrength), 64, tod.nightFactor));
-      const smokeB = Math.round(lerp(lerp(160, 110, tod.rimStrength), 92, tod.nightFactor));
-      const smokeTint = (smokeR << 16) | (smokeG << 8) | smokeB;
+      this._brazierSmokeTimer += dtSec;
+      if (this._brazierSmokeTimer >= 0.28) {
+        this._brazierSmokeTimer = 0;
+        if (riverProgress > 0.45 && riverRec.meta.fx && riverRec.meta.fx.braziers) {
+          const bz = riverRec.meta.fx.braziers[Math.floor(Math.random() * riverRec.meta.fx.braziers.length)];
+          this._spawnSmokePuff(bz, {
+            zoneId: 'river',
+            scale: 0.44,
+            driftX: 0.38,
+            riseSpeed: 10.5,
+            maxLife: 3.0,
+            expand: 2.9,
+            maxAlpha: 0.068,
+            curlAmp: 5.0,
+            spreadPx: 2.5,
+            underglow: true,
+          });
+        }
+        if (cenProg > 0.45 && cenRec.meta.fx && cenRec.meta.fx.braziers) {
+          const bz = cenRec.meta.fx.braziers[Math.floor(Math.random() * cenRec.meta.fx.braziers.length)];
+          this._spawnSmokePuff(bz, {
+            zoneId: 'center',
+            scale: 0.38,
+            driftX: 0.44,
+            riseSpeed: 10.0,
+            maxLife: 2.9,
+            expand: 2.7,
+            maxAlpha: 0.062,
+            curlAmp: 4.8,
+            spreadPx: 2.0,
+            underglow: true,
+          });
+        }
+      }
+
+      // Moderate Reinhard-safe smoke palette (never clips white on decodeHDR!)
+      const smokeR = Math.round(lerp(lerp(144, 158, tod.rimStrength), 38, tod.nightFactor));
+      const smokeG = Math.round(lerp(lerp(136, 118, tod.rimStrength), 48, tod.nightFactor));
+      const smokeB = Math.round(lerp(lerp(128, 96, tod.rimStrength), 72, tod.nightFactor));
+      const glowR  = Math.round(lerp(smokeR, 178, smoothstepJS(0.25, 0.85, tod.nightFactor)));
+      const glowG  = Math.round(lerp(smokeG,  88, smoothstepJS(0.25, 0.85, tod.nightFactor)));
+      const glowB  = Math.round(lerp(smokeB,  42, smoothstepJS(0.25, 0.85, tod.nightFactor)));
 
       for (let i = this._smokePuffs.length - 1; i >= 0; i--) {
         const p = this._smokePuffs[i];
+        const zRec = this.zones.get(p.zoneId);
+        const zProg = zRec ? zRec.progress : 0;
         p.life += dtSec;
-        if (p.life >= p.maxLife || indProg <= 0.02) {
+        if (p.life >= p.maxLife || zProg <= 0.02) {
           this.smokeLayer.removeChild(p.sp);
           p.sp.destroy();
           this._smokePuffs.splice(i, 1);
           continue;
         }
         const t = p.life / p.maxLife;
-        p.sp.x += (p.vx + Math.sin(this.elapsed * 1.1 + p.phase) * 4.5) * dtSec;
-        p.sp.y += p.vy * dtSec;
+        // Layered sinusoidal valley-breeze curl turbulence (organic continuous ribbon!)
+        const windShear = 1.0 + t * 0.72;
+        const curlX = Math.sin(this.elapsed * 1.45 + t * 4.8 + p.phase) * p.curlAmp * (0.4 + t * 0.8);
+        const curlY = Math.cos(this.elapsed * 1.10 + t * 3.5 + p.phase) * 2.2;
+        p.sp.x += (p.vx * windShear + curlX) * dtSec;
+        p.sp.y += (p.vy * (1.0 - t * 0.25) + curlY) * dtSec;
         p.sp.rotation += p.rotSpeed * dtSec;
-        const sc = lerp(p.initSc, p.endSc, Math.pow(t, 0.72));
-        p.sp.scale.set(sc);
-        const fadeIn = smoothstepJS(0.0, 0.16, t);
-        const fadeOut = 1.0 - smoothstepJS(0.38, 1.0, t);
-        p.sp.alpha = p.maxAlpha * fadeIn * fadeOut * indProg;
-        p.sp.tint = (t < 0.22 && tod.nightFactor > 0.4) ? 0x996b52 : smokeTint;
+        const sc = lerp(p.initSc, p.endSc, Math.pow(t, 0.76));
+        p.sp.scale.set(sc * (1.0 + t * 0.18), sc * (1.0 - t * 0.08));
+        const fadeIn = smoothstepJS(0.0, 0.14, t);
+        const fadeOut = 1.0 - smoothstepJS(0.36, 1.0, t);
+        p.sp.alpha = p.maxAlpha * fadeIn * fadeOut * zProg;
+
+        // Warm firelight underglow near plume mouth at dusk & night
+        const uMix = (p.underglow && t < 0.28) ? (1.0 - t / 0.28) * smoothstepJS(0.28, 0.88, tod.nightFactor) : 0.0;
+        const r = Math.round(lerp(smokeR, glowR, uMix));
+        const g = Math.round(lerp(smokeG, glowG, uMix));
+        const b = Math.round(lerp(smokeB, glowB, uMix));
+        p.sp.tint = (r << 16) | (g << 8) | b;
+      }
+
+      // 8. Live Embers & Blacksmith Anvil Hammer Spark Showers
+      this._emberTimer += dtSec;
+      if (this._emberTimer >= 0.17) {
+        this._emberTimer = 0;
+        if (indProg > 0.6 && indRec.meta.fx && indRec.meta.fx.furnaces) {
+          const f = indRec.meta.fx.furnaces[Math.floor(Math.random() * indRec.meta.fx.furnaces.length)];
+          this._spawnBrazierEmber('industry', f.u, f.v, true);
+        }
+        if (cenProg > 0.6 && cenRec.meta.fx && cenRec.meta.fx.braziers && Math.random() < 0.50) {
+          const b = cenRec.meta.fx.braziers[Math.floor(Math.random() * cenRec.meta.fx.braziers.length)];
+          this._spawnBrazierEmber('center', b.u, b.v, false);
+        }
+        if (riverProgress > 0.6 && riverRec.meta.fx && riverRec.meta.fx.beacon && Math.random() < 0.60) {
+          const bc = riverRec.meta.fx.beacon;
+          this._spawnBrazierEmber('river', bc.u, bc.v, true);
+        }
+      }
+
+      if (indProg > 0.6 && indRec.meta.fx && indRec.meta.fx.anvils && indRec.meta.fx.anvils.length) {
+        this._anvilTimer += dtSec;
+        if (this._anvilTimer >= 2.2) {
+          this._anvilTimer = 0;
+          const anvils = indRec.meta.fx.anvils;
+          this._spawnAnvilSparks(anvils[Math.floor(Math.random() * anvils.length)]);
+        }
       }
 
       for (let i = this._sparks.length - 1; i >= 0; i--) {
         const p = this._sparks[i];
+        const zRec = p.zoneId ? this.zones.get(p.zoneId) : null;
+        if (zRec && !zRec.unlocked && zRec.progress <= 0.02) {
+          this.sparkLayer.removeChild(p.sp);
+          p.sp.destroy();
+          this._sparks.splice(i, 1);
+          continue;
+        }
         if (p.delay > 0) {
           p.delay -= dtSec;
           p.sp.visible = false;
@@ -1684,6 +2226,15 @@
           p.sp.rotation += 0.25 * dtSec;
           p.sp.scale.set(p.baseScale * (1.0 + t * 1.45));
           p.sp.alpha = (p.maxAlpha || 0.14) * smoothstepJS(0.0, 0.22, t) * (1.0 - smoothstepJS(0.42, 1.0, t));
+        } else if (p.gravity > 0) {
+          // Ballistic parabolic anvil spark arc
+          p.vy += p.gravity * dtSec;
+          p.sp.x += p.vx * dtSec;
+          p.sp.y += p.vy * dtSec;
+          p.sp.rotation = Math.atan2(p.vy, p.vx) + Math.PI * 0.5;
+          const s = p.baseScale * (1.0 - t * 0.55);
+          p.sp.scale.set(s * 0.72, s * 1.45);
+          p.sp.alpha = (p.maxAlpha || 0.80) * (1.0 - smoothstepJS(0.35, 1.0, t));
         } else {
           const curVx = p.vx + Math.sin(this.elapsed * 4.8 + p.wobble) * 14;
           const curVy = p.vy * (1.0 - t * 0.28);
@@ -1695,6 +2246,113 @@
           p.sp.scale.set(s * 0.85, s * 1.25);
           const twinkle = 0.72 + 0.28 * Math.sin(this.elapsed * 14.0 + p.wobble * 3.0);
           p.sp.alpha = (p.maxAlpha || 0.75) * twinkle * smoothstepJS(0.0, 0.12, t) * (1.0 - smoothstepJS(0.45, 1.0, t));
+        }
+      }
+
+      // 9. Live Dancing Painterly Fire Tongues (Furnaces, Braziers, Watchtower Beacon)
+      for (const fl of this._flames) {
+        const zRec = this.zones.get(fl.zoneId);
+        const zProg = zRec ? zRec.progress : 0;
+        const vis = zProg > 0.12;
+        fl.outer.visible = vis;
+        fl.core.visible = vis;
+        if (!vis) continue;
+
+        const f1 = Math.sin(this.elapsed * 8.6 + fl.phase);
+        const f2 = Math.sin(this.elapsed * 14.3 + fl.phase * 1.9);
+        const sway = (f1 * 0.14 + f2 * 0.08) + 0.09; // gentle rightward canyon breeze lean
+        const stretchY = 1.0 + f1 * 0.16 + f2 * 0.10;
+        const stretchX = 1.0 - f1 * 0.08;
+        const dayVis = (fl.kind === 'forge')
+          ? lerp(0.24, 0.76, smoothstepJS(0.22, 0.88, tod.nightFactor))
+          : lerp(0.14, 0.72, smoothstepJS(0.26, 0.88, tod.nightFactor));
+        const a = dayVis * smoothstepJS(0.12, 0.75, zProg) * (0.88 + 0.12 * f2);
+
+        fl.outer.position.set(fl.baseX + sway * 2.2, fl.baseY);
+        fl.outer.scale.set(fl.scale * stretchX, fl.scale * stretchY);
+        fl.outer.rotation = sway * 0.65;
+        fl.outer.alpha = a;
+
+        fl.core.position.set(fl.baseX + sway * 1.4, fl.baseY + 0.8);
+        fl.core.scale.set(fl.scale * 0.56 * stretchX, fl.scale * 0.64 * (1.0 + f2 * 0.15));
+        fl.core.rotation = sway * 0.45;
+        fl.core.alpha = a * 0.82;
+      }
+
+      // 10. Fluttering Royal Citadel Pennants (strictly on 'center' unlock, naturally lit by ToD)
+      if (this._banners.length) {
+        const bBright = lerp(1.0, 0.28, tod.nightFactor);
+        const poleCol = (
+          (Math.round(92 * tod.keyTint[0] * bBright) << 16) |
+          (Math.round(74 * tod.keyTint[1] * bBright) << 8) |
+           Math.round(58 * tod.keyTint[2] * bBright)
+        );
+        for (const bn of this._banners) {
+          const vis = cenProg > 0.25;
+          bn.gfx.visible = vis;
+          if (!vis) continue;
+          const s = bn.scale;
+          const w1 = Math.sin(this.elapsed * 5.2 + bn.phase) * 1.4 * s;
+          const w2 = Math.sin(this.elapsed * 5.2 - 1.3 + bn.phase) * 2.4 * s;
+          const baseRGB = bn.isCrimson ? [174, 46, 34] : [206, 152, 54];
+          const cr = Math.min(255, Math.round(baseRGB[0] * Math.min(1.1, tod.keyTint[0]) * bBright));
+          const cg = Math.min(255, Math.round(baseRGB[1] * Math.min(1.1, tod.keyTint[1]) * bBright));
+          const cb = Math.min(255, Math.round(baseRGB[2] * Math.min(1.1, tod.keyTint[2]) * bBright + tod.nightFactor * 18));
+          const clothCol = (cr << 16) | (cg << 8) | cb;
+          const alpha = smoothstepJS(0.25, 0.85, cenProg) * 0.92;
+
+          const g = bn.gfx;
+          g.clear();
+          // Tiny timber/bronze banner mast
+          g.lineStyle(1.1 * s, poleCol, alpha);
+          g.moveTo(0, 0);
+          g.lineTo(0, -10.5 * s);
+          // Waving tapered royal pennant cloth fluttering downwind (+X)
+          g.lineStyle(0);
+          g.beginFill(clothCol, alpha);
+          g.moveTo(0.4, -10.2 * s);
+          g.lineTo(6.0 * s, -9.5 * s + w1 * 0.7);
+          g.lineTo(12.2 * s, -8.3 * s + w2);
+          g.lineTo(6.2 * s, -6.5 * s + w1 * 0.85);
+          g.lineTo(0.4, -6.2 * s);
+          g.closePath();
+          g.endFill();
+        }
+      }
+
+      // 11. Always-On Soaring Canyon Birds (graceful thermals in day/dusk, 0% at night!)
+      const birdVis = 1.0 - smoothstepJS(0.46, 0.78, tod.nightFactor);
+      if (this._birds.length) {
+        const br = Math.round(lerp(56, 36, tod.nightFactor));
+        const bg = Math.round(lerp(48, 34, tod.nightFactor));
+        const bb = Math.round(lerp(46, 44, tod.nightFactor));
+        const birdCol = (br << 16) | (bg << 8) | bb;
+        for (const bd of this._birds) {
+          if (birdVis <= 0.01) {
+            bd.gfx.visible = false;
+            continue;
+          }
+          bd.gfx.visible = true;
+          const ang = this.elapsed * bd.speed + bd.phase;
+          const bx = (bd.cx + Math.cos(ang) * bd.rx) * this.W;
+          const by = (bd.cy + Math.sin(ang) * bd.ry) * this.H;
+          const vx = -Math.sin(ang) * bd.rx * bd.speed;
+          // Alternate lazy soaring glide and gentle rhythmic wingbeats
+          const glideWave = Math.sin(this.elapsed * 0.62 + bd.phase * 1.7);
+          const wingY = (glideWave > -0.10)
+            ? Math.sin(this.elapsed * bd.flapFreq + bd.phase) * bd.size * 0.58
+            : -bd.size * 0.24;
+          const span = bd.size * (0.85 + 0.15 * Math.abs(Math.cos(ang)));
+          const tilt = (vx >= 0 ? 1 : -1) * 0.12;
+
+          const g = bd.gfx;
+          g.clear();
+          g.position.set(bx, by);
+          g.rotation = tilt;
+          g.lineStyle(1.15, birdCol, 0.58 * birdVis);
+          g.moveTo(-span, wingY);
+          g.quadraticCurveTo(-span * 0.45, -bd.size * 0.36, 0, 0);
+          g.quadraticCurveTo( span * 0.45, -bd.size * 0.36, span, wingY);
         }
       }
 
@@ -1732,15 +2390,15 @@
       this.state.parallaxCur = [0, 0];
       if (this._ships.length) {
         this.state.pausedActors = true;
-        this._ships[0].u = (typeof shipU === 'number') ? shipU : (fx.bridgeShipU || 0.375);
+        this._ships[0].u = (typeof shipU === 'number') ? shipU : (fx.bridgeShipU || 0.340);
         this._ships[0].speed = Math.abs(this._ships[0].speed);
       }
       this.focusUV(focus[0], focus[1], zoom);
       this.step(0.016, false);
     }
 
-    /** Seed visible smelter smoke immediately for deterministic screenshots / quick inspection */
-    warmupEffects(steps = 45) {
+    /** Seed continuous smoke plumes, jetty ripples & ambient sparks immediately for deterministic captures */
+    warmupEffects(steps = 60) {
       const prevPaused = this.state.pausedActors;
       this.state.pausedActors = true;
       for (let i = 0; i < steps; i++) {
