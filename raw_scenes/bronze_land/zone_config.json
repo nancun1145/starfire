@@ -68,11 +68,9 @@
         ]
       },
       "pointLights": [
-        { "u": 0.435, "v": 0.171, "radius": 0.065, "color": [1.0, 0.64, 0.24], "intensity": 1.05, "flicker": 0.20, "kind": "brazier" },
-        { "u": 0.532, "v": 0.173, "radius": 0.065, "color": [1.0, 0.64, 0.24], "intensity": 1.05, "flicker": 0.22, "kind": "brazier" },
-        { "u": 0.484, "v": 0.182, "radius": 0.080, "color": [1.0, 0.76, 0.34], "intensity": 0.55, "flicker": 0.06, "kind": "window" },
-        { "u": 0.580, "v": 0.265, "radius": 0.085, "color": [1.0, 0.72, 0.30], "intensity": 0.55, "flicker": 0.05, "kind": "window" },
-        { "u": 0.445, "v": 0.325, "radius": 0.075, "color": [1.0, 0.70, 0.28], "intensity": 0.50, "flicker": 0.08, "kind": "window" }
+        { "u": 0.435, "v": 0.171, "radius": 0.030, "color": [1.0, 0.48, 0.12], "intensity": 0.85, "flicker": 0.18, "kind": "brazier" },
+        { "u": 0.532, "v": 0.173, "radius": 0.030, "color": [1.0, 0.48, 0.12], "intensity": 0.85, "flicker": 0.20, "kind": "brazier" },
+        { "u": 0.484, "v": 0.195, "radius": 0.042, "color": [1.0, 0.56, 0.16], "intensity": 0.42, "flicker": 0.06, "kind": "window" }
       ],
       "fx": {
         "braziers": [
@@ -122,9 +120,9 @@
         ]
       },
       "pointLights": [
-        { "u": 0.183, "v": 0.557, "radius": 0.125, "color": [1.0, 0.42, 0.10], "intensity": 2.00, "flicker": 0.24, "kind": "forge" },
-        { "u": 0.243, "v": 0.524, "radius": 0.115, "color": [1.0, 0.46, 0.12], "intensity": 1.80, "flicker": 0.26, "kind": "forge" },
-        { "u": 0.339, "v": 0.557, "radius": 0.115, "color": [1.0, 0.40, 0.10], "intensity": 1.80, "flicker": 0.22, "kind": "forge" }
+        { "u": 0.183, "v": 0.557, "radius": 0.056, "color": [1.0, 0.34, 0.06], "intensity": 1.45, "flicker": 0.20, "kind": "forge" },
+        { "u": 0.243, "v": 0.524, "radius": 0.048, "color": [1.0, 0.36, 0.07], "intensity": 1.25, "flicker": 0.22, "kind": "forge" },
+        { "u": 0.339, "v": 0.557, "radius": 0.050, "color": [1.0, 0.32, 0.06], "intensity": 1.30, "flicker": 0.18, "kind": "forge" }
       ],
       "fx": {
         "chimneys": [
@@ -244,13 +242,13 @@
         ]
       },
       "pointLights": [
-        { "u": 0.332, "v": 0.635, "radius": 0.080, "color": [1.0, 0.58, 0.18], "intensity": 1.30, "flicker": 0.22, "kind": "brazier" },
-        { "u": 0.374, "v": 0.610, "radius": 0.080, "color": [1.0, 0.58, 0.18], "intensity": 1.25, "flicker": 0.20, "kind": "brazier" },
-        { "u": 0.488, "v": 0.686, "radius": 0.095, "color": [1.0, 0.56, 0.16], "intensity": 1.45, "flicker": 0.24, "kind": "brazier" },
-        { "u": 0.528, "v": 0.664, "radius": 0.090, "color": [1.0, 0.56, 0.16], "intensity": 1.35, "flicker": 0.22, "kind": "brazier" },
-        { "u": 0.812, "v": 0.402, "radius": 0.105, "color": [1.0, 0.50, 0.14], "intensity": 1.65, "flicker": 0.28, "kind": "beacon" },
-        { "u": 0.427, "v": 0.889, "radius": 0.075, "color": [1.0, 0.72, 0.30], "intensity": 1.05, "flicker": 0.12, "kind": "lantern" },
-        { "u": 0.686, "v": 0.725, "radius": 0.075, "color": [1.0, 0.72, 0.30], "intensity": 1.05, "flicker": 0.12, "kind": "lantern" }
+        { "u": 0.332, "v": 0.635, "radius": 0.036, "color": [1.0, 0.46, 0.11], "intensity": 0.95, "flicker": 0.18, "kind": "brazier" },
+        { "u": 0.374, "v": 0.610, "radius": 0.036, "color": [1.0, 0.46, 0.11], "intensity": 0.90, "flicker": 0.16, "kind": "brazier" },
+        { "u": 0.488, "v": 0.686, "radius": 0.044, "color": [1.0, 0.44, 0.10], "intensity": 1.05, "flicker": 0.20, "kind": "brazier" },
+        { "u": 0.528, "v": 0.664, "radius": 0.040, "color": [1.0, 0.44, 0.10], "intensity": 0.95, "flicker": 0.18, "kind": "brazier" },
+        { "u": 0.812, "v": 0.402, "radius": 0.042, "color": [1.0, 0.40, 0.08], "intensity": 1.15, "flicker": 0.22, "kind": "beacon" },
+        { "u": 0.427, "v": 0.889, "radius": 0.030, "color": [1.0, 0.56, 0.16], "intensity": 0.85, "flicker": 0.10, "kind": "lantern" },
+        { "u": 0.686, "v": 0.725, "radius": 0.028, "color": [1.0, 0.56, 0.16], "intensity": 0.80, "flicker": 0.10, "kind": "lantern" }
       ],
       "fx": {
         "bridgeFocusUV": [0.430, 0.760],

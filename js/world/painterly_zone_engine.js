@@ -120,29 +120,27 @@
       float edgeBand = 0.0;
       float rMask = evalRevealMask(loc, uProgress, uSeed, edgeBand);
       float a = clamp(zt.a * rMask, 0.0, 1.0);
-      // Un-premultiply WebGL default PMA texture samples to guarantee 0% dark fringe on feathered edges
-      vec3 zUnpremul = (zt.a > 0.004) ? clamp(zt.rgb / zt.a, 0.0, 1.0) : prev.rgb;
 
       if (uMode == 0) {
-        // Albedo + delicate molten-gold reveal edge wave
-        vec3 col = mix(prev.rgb, zUnpremul, a);
-        col += vec3(0.95, 0.70, 0.25) * (edgeBand * zt.a * 0.45);
+        // Albedo + delicate antique-gold reveal dust shimmer along advancing boundary
+        vec3 col = mix(prev.rgb, zt.rgb, a);
+        col += vec3(0.88, 0.66, 0.28) * (edgeBand * zt.a * 0.22);
         gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
       } else if (uMode == 1) {
         // Normal: smooth vector blend & re-normalize
         vec3 nPrev = prev.rgb * 2.0 - 1.0;
-        vec3 nZone = zUnpremul * 2.0 - 1.0;
+        vec3 nZone = zt.rgb * 2.0 - 1.0;
         vec3 nOut = normalize(mix(nPrev, nZone, a));
         gl_FragColor = vec4(nOut * 0.5 + 0.5, 1.0);
       } else if (uMode == 2) {
-        // Emissive: strictly weighted by reveal alpha + reveal golden dust glow
-        vec3 emi = mix(prev.rgb, zUnpremul, a);
-        emi += vec3(1.0, 0.72, 0.24) * (edgeBand * zt.a * 0.55);
+        // Emissive: strictly weighted by reveal alpha + delicate warm dust glint
+        vec3 emi = mix(prev.rgb, zt.rgb, a);
+        emi += vec3(0.95, 0.65, 0.22) * (edgeBand * zt.a * 0.18);
         gl_FragColor = vec4(clamp(emi, 0.0, 1.0), 1.0);
       } else {
         // Water mask replacement (bridge masonry suppresses water ripples; sculpted basin animates)
         float wBlend = smoothstep(0.18, 0.52, a);
-        vec3 wOut = mix(prev.rgb, zUnpremul, wBlend);
+        vec3 wOut = mix(prev.rgb, zt.rgb, wBlend);
         gl_FragColor = vec4(wOut, 1.0);
       }
     }
@@ -320,61 +318,74 @@
         float foamWave = smoothstep(0.45, 0.86, wFoam + 0.15 * sin(uTime * 2.0 + h1 * 9.0));
         waterCol = mix(waterCol, mix(uKeyTint, uFogColor, 0.5) * 0.55, foamWave * 0.16 * (1.0 - uNightFactor * 0.6));
 
-        // Shimmering firelight reflections on river ripples (ONLY from unlocked zone lights!)
-        float rippleStretch = 0.5 + 0.5 * sin(vUv.y * 190.0 - uTime * 3.8 + h1 * 10.0);
+        // Narrow, ripple-broken vertical firelight shimmer streaks on water (ZERO milky blobs!)
         for (int i = 0; i < 16; i++) {
           if (i >= uLightCount) break;
           vec2 lp = uLightPosRad[i].xy;
-          float rad = uLightPosRad[i].z * 1.65;
-          vec3 lcol = uLightColInt[i].rgb;
           float lint = uLightColInt[i].w;
-          if (lint <= 0.005) continue;
-          // Reflections stretch vertically down onto water directly below braziers/lanterns
-          vec2 delta = (vUv - lp) * vec2(1.75, 0.78);
-          float d = length(delta);
-          if (d < rad && vUv.y > lp.y - 0.04) {
-            float att = pow(clamp(1.0 - d / rad, 0.0, 1.0), 2.0);
-            waterFireRefl += lcol * (lint * att * (0.28 + 0.72 * rippleStretch) * 0.72);
+          if (lint <= 0.01 || lp.y < 0.46) continue;
+          float dy = vUv.y - lp.y;
+          if (dy > 0.005 && dy < 0.165) {
+            float xSpread = 0.008 + dy * 0.11;
+            float dx = abs(vUv.x - lp.x) / xSpread;
+            if (dx < 2.2) {
+              float horizEnv = exp(-dx * dx * 1.45);
+              float vertEnv = smoothstep(0.005, 0.022, dy) * pow(clamp(1.0 - dy / 0.165, 0.0, 1.0), 1.65);
+              // Crisp horizontal wave-broken shimmer glints (no solid milky base)
+              float wave = 0.5 + 0.5 * sin(vUv.y * 235.0 - uTime * 4.0 + h1 * 11.0 + h2 * 6.0);
+              float glint = pow(wave, 3.2);
+              vec3 lcol = uLightColInt[i].rgb * vec3(1.05, 0.68, 0.28);
+              waterFireRefl += lcol * (lint * horizEnv * vertEnv * glint * 1.15);
+            }
           }
         }
         waterCol += waterFireRefl;
         baseLit = mix(baseLit, waterCol, smoothstep(0.06, 0.62, wCov));
       }
 
-      // 4. Dynamic 2.5D Zone-Owned Local Point Lights (warm firelight splash onto stone walls & terrain!)
+      // 4. Depth-Gated 2.5D Zone-Owned Local Point Lights (ZERO sky/mountain bleed & ZERO water fog!)
       vec3 pointAcc = vec3(0.0);
       float aspect = uResolution.x / max(uResolution.y, 1.0);
-      for (int i = 0; i < 16; i++) {
-        if (i >= uLightCount) break;
-        vec2 lp = uLightPosRad[i].xy;
-        float rad = uLightPosRad[i].z;
-        vec3 lcol = uLightColInt[i].rgb;
-        float lint = uLightColInt[i].w;
-        if (lint <= 0.005) continue;
-        vec2 dUv = (vUv - lp) * vec2(aspect, 1.0);
-        float d = length(dUv);
-        if (d < rad * aspect) {
-          float normD = d / (rad * aspect);
-          float att = pow(clamp(1.0 - normD, 0.0, 1.0), 2.1);
-          vec3 L = normalize(vec3(-dUv.x, -dUv.y, 0.12));
-          float wrapN = clamp((dot(N, L) + 0.35) / 1.35, 0.0, 1.0);
-          pointAcc += albLin * lcol * (lint * att * wrapN * 1.15);
+      float dryMask = (1.0 - skyMask) * (1.0 - smoothstep(0.10, 0.45, wCov));
+      if (dryMask > 0.01) {
+        for (int i = 0; i < 16; i++) {
+          if (i >= uLightCount) break;
+          vec2 lp = uLightPosRad[i].xy;
+          float rad = uLightPosRad[i].z;
+          vec3 lcol = uLightColInt[i].rgb;
+          float lint = uLightColInt[i].w;
+          if (lint <= 0.005) continue;
+          vec2 dUv = vec2((vUv.x - lp.x) * aspect, vUv.y - lp.y);
+          float d = length(dUv);
+          if (d < rad) {
+            // RG16 Depth Gate: light ONLY illuminates geometry at similar depth (never bleeds to far mountains!)
+            float lightDepth = unpackRG16(texture2D(uDepth, lp).rgb);
+            float dDiff = abs(depthNorm - lightDepth);
+            float depthGate = exp(-pow(dDiff / 0.038, 2.0));
+            if (depthGate > 0.01) {
+              float normD = d / rad;
+              float att = pow(clamp(1.0 - normD, 0.0, 1.0), 2.4) / (1.0 + 5.0 * normD * normD);
+              vec3 L = normalize(vec3(-dUv.x, -dUv.y, 0.08));
+              float wrapN = clamp((dot(N, L) + 0.35) / 1.35, 0.0, 1.0);
+              pointAcc += albLin * lcol * (lint * att * wrapN * depthGate * 1.25);
+            }
+          }
         }
       }
-      baseLit += pointAcc * (1.0 - skyMask);
+      baseLit += pointAcc * dryMask;
 
-      // 5. Auto Dusk/Night Self-Illumination (ONLY unlocked zones have non-zero compEmissive!)
+      // 5. Auto Dusk/Night Self-Illumination (0 fake glow at noon; rich amber windows & molten fire at night!)
       vec3 emiLin = pow(max(emiSrgb, vec3(0.0)), vec3(2.2));
       float emiMag = max(emiSrgb.r, max(emiSrgb.g, emiSrgb.b));
       if (emiMag > 0.004) {
-        // Furnaces/braziers (more orange-red) glow slightly even in late afternoon; windows awaken at dusk->night!
         float isFire = smoothstep(0.22, 0.55, emiSrgb.r - emiSrgb.b * 1.25);
         float breath = 0.94 + 0.06 * sin(uTime * 3.1 + vUv.x * 23.0 + vUv.y * 17.0);
-        float dayLevel = mix(0.0, 0.55, isFire);
-        float nightLevel = mix(2.35, 3.25, isFire);
-        float emiGain = mix(dayLevel, nightLevel, smoothstep(0.18, 0.85, uNightFactor)) * breath;
-        // Rich honey-amber / molten fire hue that never washes flat white under ACES
-        vec3 warmShift = mix(vec3(1.06, 0.82, 0.44), vec3(1.12, 0.64, 0.28), isFire);
+        // Zero artificial glow in midday sunlight; firelight gently awakens at dusk, full glow at night!
+        float fireCurve = smoothstep(0.24, 0.88, uNightFactor);
+        float winCurve  = smoothstep(0.42, 0.92, uNightFactor);
+        float emiGain = mix(winCurve * 1.75, (0.04 + fireCurve * 2.15), isFire) * breath;
+        // Deep honey-amber windows & molten crimson-orange fires (never clips pale white-yellow!)
+        vec3 warmShift = mix(vec3(1.04, 0.68, 0.24), vec3(1.10, 0.50, 0.14), isFire);
         baseLit += emiLin * warmShift * emiGain;
       }
 
@@ -502,8 +513,8 @@
     vec3 sampleBright(vec2 uv) {
       vec3 h = decodeHDR(texture2D(uSceneTex, clamp(uv, vec2(0.002), vec2(0.998))).rgb);
       float lum = dot(h, vec3(0.2126, 0.7152, 0.0722));
-      // Soft knee: ignores bright daytime sky/rocks (<1.15), blooms glowing night lights & sparks!
-      float knee = smoothstep(1.05, 2.20, lum);
+      // Crisp HDR threshold: strictly blooms glowing night fires/windows without cloudy fog halos
+      float knee = smoothstep(1.30, 2.75, lum);
       return h * knee;
     }
 
@@ -533,12 +544,12 @@
       vec3 sharpEnc = clamp((center.rgb + (n + s + e + w) * wt) / (1.0 + 4.0 * wt), 0.0, 0.985);
       vec3 hdr = decodeHDR(sharpEnc);
 
-      // Silky 2-ring 13-tap Gaussian HDR Bloom for night windows, molten furnaces & starfire sparks
-      vec3 bloom = sampleBright(uv) * 0.28;
-      float totalW = 0.28;
+      // Restrained 2-ring Gaussian HDR Bloom for crisp candle/forge glow (no fuzzy fog balls!)
+      vec3 bloom = sampleBright(uv) * 0.34;
+      float totalW = 0.34;
       for (int r = 1; r <= 2; r++) {
-        float rad = (r == 1) ? 2.4 : 6.2;
-        float rw  = (r == 1) ? 0.44 : 0.28;
+        float rad = (r == 1) ? 1.6 : 4.0;
+        float rw  = (r == 1) ? 0.44 : 0.22;
         for (int k = 0; k < 6; k++) {
           float ang = float(k) * 1.0471975 + float(r) * 0.5235988;
           vec2 off = vec2(cos(ang), sin(ang)) * (uTexelSize * rad);
@@ -640,16 +651,21 @@
   }
 
   function createSparkTexture() {
+    // Crisp, delicate tapered ember mote / gold-leaf spark (never a fat round polka-dot!)
     const c = document.createElement('canvas');
-    c.width = 48; c.height = 48;
+    c.width = 16; c.height = 32;
     const ctx = c.getContext('2d');
-    const g = ctx.createRadialGradient(24, 24, 1, 24, 24, 22);
-    g.addColorStop(0, 'rgba(255, 252, 232, 1.0)');
-    g.addColorStop(0.28, 'rgba(255, 210, 112, 0.85)');
-    g.addColorStop(0.65, 'rgba(242, 138, 42, 0.28)');
-    g.addColorStop(1, 'rgba(242, 110, 20, 0.0)');
+    ctx.save();
+    ctx.translate(8, 16);
+    ctx.scale(0.55, 1.0);
+    const g = ctx.createRadialGradient(0, 0, 0.5, 0, 0, 13);
+    g.addColorStop(0.0, 'rgba(255, 246, 205, 0.98)');
+    g.addColorStop(0.22, 'rgba(255, 202, 102, 0.78)');
+    g.addColorStop(0.55, 'rgba(232, 138, 44, 0.24)');
+    g.addColorStop(1.0, 'rgba(220, 110, 20, 0.0)');
     ctx.fillStyle = g;
-    ctx.fillRect(0, 0, 48, 48);
+    ctx.fillRect(-14, -16, 28, 32);
+    ctx.restore();
     return PIXI.Texture.from(c);
   }
 
@@ -668,7 +684,7 @@
       scaleMode: nearest ? PIXI.SCALE_MODES.NEAREST : PIXI.SCALE_MODES.LINEAR,
       mipmap: PIXI.MIPMAP_MODES.OFF,
       wrapMode: PIXI.WRAP_MODES.CLAMP,
-      alphaMode: nearest ? PIXI.ALPHA_MODES.NO_PREMULTIPLIED_ALPHA : PIXI.ALPHA_MODES.PMA,
+      alphaMode: PIXI.ALPHA_MODES.NO_PREMULTIPLIED_ALPHA,
     });
     return new PIXI.Texture(bt);
   }
@@ -976,9 +992,6 @@
       this.smokeLayer = new PIXI.Container();
       this.offscreenStage.addChild(this.smokeLayer);
 
-      this.sparkLayer = new PIXI.Container();
-      this.offscreenStage.addChild(this.sparkLayer);
-
       // Post-Process Display Pass (2.5D Micro-Parallax + HDR Bloom + ACES)
       this.postUniforms = {
         uSceneTex: this.rt.sceneHDR,
@@ -994,6 +1007,11 @@
       );
       this.displayContainer = new PIXI.Container();
       this.displayContainer.addChild(this.postMesh);
+
+      // Fine Starfire ember dust & golden unveil mist rendered post-Reinhard in exact scene space
+      this.sparkLayer = new PIXI.Container();
+      this.displayContainer.addChild(this.sparkLayer);
+
       this.app.stage.addChild(this.displayContainer);
     }
 
@@ -1356,33 +1374,69 @@
     // =========================================================================
     _burstUnlockStarfire(zoneRec) {
       const r = zoneRec.meta.rect;
-      const count = 88;
-      let spawned = 0;
-      let tries = 0;
+      // 1. Subtle warm limestone-gold dust veil wisps rising gently from emerging masonry
+      const dustCount = 20;
+      let dSpawned = 0, dTries = 0;
+      while (dSpawned < dustCount && dTries < dustCount * 6) {
+        dTries++;
+        const lx = Math.floor(Math.random() * r.w);
+        const ly = Math.floor(Math.random() * r.h);
+        if (zoneRec.alphaData[(ly * r.w + lx) * 4 + 3] < 70) continue;
+        const dist = Math.hypot((lx / r.w - 0.5) * 1.15, (ly / r.h - 0.58) * 1.05);
+        const sp = new PIXI.Sprite(this.texSmoke);
+        sp.anchor.set(0.5);
+        sp.position.set(r.x + lx, r.y + ly);
+        const sc = 0.24 + Math.random() * 0.28;
+        sp.scale.set(sc);
+        sp.tint = Math.random() < 0.5 ? 0xdcb47c : 0xc89a64;
+        sp.rotation = Math.random() * 6.28;
+        sp.alpha = 0;
+        this.sparkLayer.addChild(sp);
+        this._sparks.push({
+          sp,
+          isDust: true,
+          vx: 8 + Math.random() * 14,
+          vy: -8 - Math.random() * 12,
+          life: 0,
+          maxLife: 1.05 + Math.random() * 0.55,
+          delay: Math.min(0.75, dist * 0.65) + Math.random() * 0.14,
+          baseScale: sc,
+          maxAlpha: 0.12 + Math.random() * 0.08,
+          wobble: Math.random() * 6.28,
+        });
+        dSpawned++;
+      }
+
+      // 2. Fine wind-drifting gold-leaf ember motes synchronized with the expanding reveal wavefront
+      const count = 150;
+      let spawned = 0, tries = 0;
+      const palette = [0xffe7a8, 0xf7c25e, 0xe89c38, 0xd87e28];
       while (spawned < count && tries < count * 5) {
         tries++;
         const lx = Math.floor(Math.random() * r.w);
         const ly = Math.floor(Math.random() * r.h);
-        const a = zoneRec.alphaData[(ly * r.w + lx) * 4 + 3];
-        if (a < 45) continue;
+        if (zoneRec.alphaData[(ly * r.w + lx) * 4 + 3] < 45) continue;
+        const dist = Math.hypot((lx / r.w - 0.5) * 1.15, (ly / r.h - 0.58) * 1.05);
         const sp = new PIXI.Sprite(this.texSpark);
         sp.anchor.set(0.5);
         sp.blendMode = PIXI.BLEND_MODES.ADD;
-        const px = r.x + lx;
-        const py = r.y + ly;
-        sp.position.set(px, py);
-        const sc = 0.14 + Math.random() * 0.34;
-        sp.scale.set(sc);
-        sp.tint = Math.random() < 0.35 ? 0xfff0b8 : 0xffbe52;
+        sp.position.set(r.x + lx, r.y + ly);
+        // Tiny crisp 2px-5px fine ember motes (never fat round orbs!)
+        const sc = 0.13 + Math.random() * 0.21;
+        sp.scale.set(sc * 0.85, sc * (1.05 + Math.random() * 0.45));
+        sp.tint = palette[Math.floor(Math.random() * palette.length)];
+        sp.alpha = 0;
         this.sparkLayer.addChild(sp);
         this._sparks.push({
           sp,
-          vx: (Math.random() - 0.5) * 24,
-          vy: -16 - Math.random() * 38,
+          isDust: false,
+          vx: 10 + (Math.random() - 0.35) * 28,
+          vy: -18 - Math.random() * 34,
           life: 0,
-          maxLife: 0.85 + Math.random() * 0.85,
-          delay: Math.random() * 0.45,
+          maxLife: 0.72 + Math.random() * 0.72,
+          delay: Math.min(0.82, dist * 0.68) + Math.random() * 0.16,
           baseScale: sc,
+          maxAlpha: 0.48 + Math.random() * 0.42,
           wobble: Math.random() * 6.28,
         });
         spawned++;
@@ -1420,18 +1474,21 @@
       sp.anchor.set(0.5);
       sp.blendMode = PIXI.BLEND_MODES.ADD;
       sp.position.set(u * this.W + (Math.random() - 0.5) * 8, v * this.H);
-      const sc = isForge ? (0.08 + Math.random() * 0.11) : (0.06 + Math.random() * 0.08);
-      sp.scale.set(sc);
-      sp.tint = isForge ? 0xff7b28 : 0xffbe48;
+      const sc = isForge ? (0.12 + Math.random() * 0.10) : (0.09 + Math.random() * 0.08);
+      sp.scale.set(sc * 0.8, sc * 1.15);
+      sp.tint = isForge ? 0xff7a24 : 0xffbe48;
+      sp.alpha = 0;
       this.sparkLayer.addChild(sp);
       this._sparks.push({
         sp,
-        vx: 4 + (Math.random() - 0.5) * 14,
-        vy: -14 - Math.random() * 18,
+        isDust: false,
+        vx: 4 + (Math.random() - 0.4) * 14,
+        vy: -14 - Math.random() * 16,
         life: 0,
-        maxLife: 0.9 + Math.random() * 0.8,
+        maxLife: 0.75 + Math.random() * 0.65,
         delay: 0,
         baseScale: sc,
+        maxAlpha: isForge ? 0.65 : 0.45,
         wobble: Math.random() * 6.28,
       });
     }
@@ -1447,8 +1504,8 @@
         if (!z.animating) continue;
         z.animElapsed += dtSec;
         const raw = Math.min(1, z.animElapsed / z.animDuration);
-        const eased = z.animDir > 0 ? (1 - Math.pow(1 - raw, 3)) : (1 - raw * raw * (3 - 2 * raw));
-        z.progress = eased;
+        const smooth = raw * raw * (3 - 2 * raw);
+        z.progress = z.animDir > 0 ? smooth : (1 - smooth);
         this.dirtyComposite = true;
         if (raw >= 1) {
           z.progress = z.animDir > 0 ? 1.0 : 0.0;
@@ -1473,9 +1530,9 @@
       this.litUniforms.uNightFactor = tod.nightFactor;
       this.litUniforms.uCloudStrength = tod.cloudStrength;
 
-      this.postUniforms.uBloomStrength = lerp(0.18, 0.72, tod.nightFactor);
+      this.postUniforms.uBloomStrength = lerp(0.04, 0.34, tod.nightFactor);
 
-      // 3. Populate ONLY Unlocked/Revealing Zones' Dynamic Point Lights (0 ghost lights!)
+      // 3. Populate ONLY Unlocked/Revealing Zones' Dynamic Point Lights (0 ghost lights, 0 noon flood!)
       let lCount = 0;
       for (const z of this.zoneOrder) {
         if (z.progress <= 0.01) continue;
@@ -1485,10 +1542,10 @@
           const isForge = l.kind === 'forge';
           const isBrazier = l.kind === 'brazier' || l.kind === 'beacon';
           const todWeight = isForge
-            ? lerp(0.35, 1.35, tod.nightFactor)
+            ? lerp(0.06, 1.15, smoothstepJS(0.18, 0.90, tod.nightFactor))
             : isBrazier
-              ? lerp(0.12, 1.15, tod.nightFactor)
-              : smoothstepJS(0.25, 0.82, tod.nightFactor);
+              ? smoothstepJS(0.28, 0.88, tod.nightFactor)
+              : smoothstepJS(0.40, 0.92, tod.nightFactor);
           const flick = 1.0 + (l.flicker || 0.1) * (
             Math.sin(this.elapsed * (4.8 + lCount * 1.1) + lCount * 2.1) * 0.65 +
             Math.sin(this.elapsed * (11.2 + lCount * 0.8)) * 0.35
@@ -1621,10 +1678,24 @@
           continue;
         }
         const t = p.life / p.maxLife;
-        p.sp.x += (p.vx + Math.sin(this.elapsed * 4.2 + p.wobble) * 14) * dtSec;
-        p.sp.y += p.vy * dtSec;
-        p.sp.scale.set(p.baseScale * (1.0 - t * 0.55));
-        p.sp.alpha = smoothstepJS(0.0, 0.14, t) * (1.0 - smoothstepJS(0.45, 1.0, t));
+        if (p.isDust) {
+          p.sp.x += p.vx * dtSec;
+          p.sp.y += p.vy * dtSec;
+          p.sp.rotation += 0.25 * dtSec;
+          p.sp.scale.set(p.baseScale * (1.0 + t * 1.45));
+          p.sp.alpha = (p.maxAlpha || 0.14) * smoothstepJS(0.0, 0.22, t) * (1.0 - smoothstepJS(0.42, 1.0, t));
+        } else {
+          const curVx = p.vx + Math.sin(this.elapsed * 4.8 + p.wobble) * 14;
+          const curVy = p.vy * (1.0 - t * 0.28);
+          p.sp.x += curVx * dtSec;
+          p.sp.y += curVy * dtSec;
+          // Align fine ember streak cleanly along drift velocity
+          p.sp.rotation = Math.atan2(curVy, curVx) + Math.PI * 0.5;
+          const s = p.baseScale * (1.0 - t * 0.45);
+          p.sp.scale.set(s * 0.85, s * 1.25);
+          const twinkle = 0.72 + 0.28 * Math.sin(this.elapsed * 14.0 + p.wobble * 3.0);
+          p.sp.alpha = (p.maxAlpha || 0.75) * twinkle * smoothstepJS(0.0, 0.12, t) * (1.0 - smoothstepJS(0.45, 1.0, t));
+        }
       }
 
       const zoomDamp = 1.0 - smoothstepJS(1.35, 2.05, this.state.zoom);
