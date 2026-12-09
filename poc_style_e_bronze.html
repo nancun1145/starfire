@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>《星火》方案 E · 青铜时代（陆地）史诗厚涂油画 2.5D 定点解锁 PoC</title>
+<style>
+  :root {
+    --bg: #090b0f;
+    --panel: rgba(14, 15, 20, 0.78);
+    --panel-border: rgba(214, 174, 102, 0.28);
+    --gold: #e4ba6c;
+    --gold-bright: #ffdd94;
+    --bronze: #c67b36;
+    --text: #eef0f4;
+    --muted: #98a2b2;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Segoe UI", sans-serif;
+  }
+
+  #stageWrap {
+    position: fixed; inset: 0;
+    cursor: grab;
+  }
+  #stageWrap.dragging { cursor: grabbing !important; }
+  #stageWrap canvas {
+    display: block; width: 100%; height: 100%;
+  }
+
+  /* Minimal floating dark-bronze glass HUD bar */
+  #hudTop {
+    position: fixed; top: 10px; left: 10px; right: 10px;
+    display: flex; flex-wrap: nowrap; align-items: center; gap: 6px;
+    padding: 5px 10px;
+    background: var(--panel);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--panel-border);
+    border-radius: 10px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 232, 180, 0.07);
+    z-index: 20;
+    overflow-x: auto;
+  }
+
+  .hud-brand {
+    display: flex; align-items: center; gap: 6px;
+    padding-right: 8px;
+    border-right: 1px solid rgba(255, 255, 255, 0.11);
+    white-space: nowrap;
+  }
+  .hud-brand .spark-dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: radial-gradient(circle, #fff2b8, #d98228);
+    box-shadow: 0 0 10px #f5a638;
+  }
+  .hud-brand .title {
+    font-size: 12.5px; font-weight: 700; letter-spacing: 0.3px;
+    color: var(--gold-bright);
+  }
+  .hud-brand .sub {
+    font-size: 10.5px; color: var(--muted);
+  }
+
+  .hud-group {
+    display: flex; align-items: center; gap: 4px;
+    padding-right: 7px;
+    border-right: 1px solid rgba(255, 255, 255, 0.10);
+    flex-shrink: 0;
+  }
+  .hud-group:last-child { border-right: none; padding-right: 0; margin-left: auto; }
+
+  .pill-btn {
+    background: rgba(255, 255, 255, 0.055);
+    color: #d5dce6;
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    border-radius: 6px;
+    padding: 3.5px 7.5px;
+    font-size: 11px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+  }
+  .pill-btn:hover {
+    background: rgba(228, 186, 108, 0.16);
+    border-color: rgba(228, 186, 108, 0.48);
+    color: #fff;
+  }
+  .pill-btn.active {
+    background: linear-gradient(135deg, rgba(228, 186, 108, 0.30), rgba(198, 123, 54, 0.30));
+    border-color: var(--gold);
+    color: var(--gold-bright);
+    box-shadow: 0 0 12px rgba(228, 186, 108, 0.22);
+  }
+  .pill-btn.zone-btn {
+    display: inline-flex; align-items: center; gap: 5px;
+  }
+  .pill-btn.zone-btn .z-ind {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: rgba(255, 255, 255, 0.22);
+    transition: all 0.2s ease;
+  }
+  .pill-btn.zone-btn.active .z-ind {
+    background: #ffd978;
+    box-shadow: 0 0 8px #ffb940;
+  }
+  .pill-btn.subtle {
+    color: #b4becc;
+    background: rgba(255, 255, 255, 0.03);
+  }
+
+  .slider-wrap {
+    display: flex; align-items: center; gap: 5px;
+    font-size: 11px; color: #cfd6e0; white-space: nowrap;
+  }
+  .slider-wrap .val {
+    font-variant-numeric: tabular-nums;
+    color: var(--gold-bright);
+    min-width: 33px; text-align: right; font-weight: 600;
+  }
+  input[type="range"] {
+    -webkit-appearance: none; appearance: none;
+    width: 66px; height: 4px; border-radius: 99px;
+    background: rgba(255, 255, 255, 0.16);
+    outline: none; cursor: pointer;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none;
+    width: 12px; height: 12px; border-radius: 50%;
+    background: var(--gold-bright);
+    border: 2px solid #2b1d0c;
+    box-shadow: 0 0 8px rgba(255, 206, 114, 0.65);
+  }
+
+  select.hud-select {
+    background: rgba(20, 22, 29, 0.92);
+    color: #cfd6e0;
+    border: 1px solid rgba(255, 255, 255, 0.13);
+    border-radius: 7px;
+    padding: 3.5px 7px;
+    font-size: 11px;
+    outline: none;
+    cursor: pointer;
+  }
+
+  .stat-badge {
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+    color: #9be8b8;
+    background: rgba(20, 42, 32, 0.65);
+    border: 1px solid rgba(90, 210, 145, 0.28);
+    border-radius: 6px;
+    padding: 3px 7px;
+    white-space: nowrap;
+  }
+  .stat-badge.zoom {
+    color: var(--gold);
+    background: rgba(36, 28, 16, 0.65);
+    border-color: rgba(228, 186, 108, 0.28);
+  }
+
+  /* Zero-Spoiler Restrained Warm-Gold Floating Hover Card (ONLY unlocked zones) */
+  #zoneTooltip {
+    position: fixed;
+    left: 0; top: 0;
+    pointer-events: none;
+    opacity: 0;
+    transform: translate(-50%, -115%) scale(0.97);
+    transition: opacity 0.16s ease, transform 0.16s ease;
+    background: rgba(15, 14, 18, 0.86);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(228, 186, 108, 0.50);
+    border-radius: 9px;
+    padding: 8px 12px;
+    max-width: 260px;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.58), 0 0 16px rgba(228, 186, 108, 0.16);
+    z-index: 30;
+  }
+  #zoneTooltip.visible {
+    opacity: 1;
+    transform: translate(-50%, -115%) scale(1);
+  }
+  #zoneTooltip .zt-title {
+    font-size: 13px; font-weight: 700; color: var(--gold-bright);
+    letter-spacing: 0.5px; margin-bottom: 3px;
+  }
+  #zoneTooltip .zt-tags {
+    display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 4px;
+  }
+  #zoneTooltip .zt-tag {
+    font-size: 10px; color: #f0d7a0;
+    background: rgba(228, 186, 108, 0.14);
+    border: 1px solid rgba(228, 186, 108, 0.30);
+    border-radius: 4px;
+    padding: 1px 5px;
+  }
+  #zoneTooltip .zt-hint {
+    font-size: 11px; color: #b9c1ce; line-height: 1.4;
+  }
+
+  /* Bottom minimal hint bar */
+  #hudBottom {
+    position: fixed; bottom: 12px; left: 12px;
+    display: flex; align-items: center; gap: 10px;
+    padding: 6px 12px;
+    background: rgba(12, 13, 18, 0.72);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    border-radius: 9px;
+    font-size: 11.5px; color: #b5bfce;
+    z-index: 20;
+    pointer-events: none;
+  }
+  #hudBottom b { color: var(--gold); font-weight: 600; }
+
+  #loadingOverlay {
+    position: fixed; inset: 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+    background: #090b0f; z-index: 50;
+    transition: opacity 0.35s ease;
+  }
+  #loadingOverlay.hidden { opacity: 0; pointer-events: none; }
+  .spinner {
+    width: 34px; height: 34px; border-radius: 50%;
+    border: 3px solid rgba(228, 186, 108, 0.20);
+    border-top-color: var(--gold-bright);
+    animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+
+<div id="loadingOverlay">
+  <div class="spinner"></div>
+  <div id="loadingText" style="font-size:13px;color:#e4ba6c;letter-spacing:0.5px;">正在加载方案 E 青铜时代（陆地）厚涂油画资产...</div>
+</div>
+
+<div id="stageWrap"></div>
+
+<div id="zoneTooltip">
+  <div class="zt-title" id="ztTitle"></div>
+  <div class="zt-tags" id="ztTags"></div>
+  <div class="zt-hint" id="ztHint"></div>
+</div>
+
+<div id="hudTop">
+  <div class="hud-brand">
+    <span class="spark-dot"></span>
+    <span class="title">星火 · 方案 E</span>
+    <span class="sub" id="sceneTag">青铜时代（陆地）</span>
+  </div>
+
+  <!-- Arbitrary-order first-build unlock toggles -->
+  <div class="hud-group" id="zoneBtns">
+    <button class="pill-btn zone-btn" data-zone="center"><span class="z-ind"></span>建王庭</button>
+    <button class="pill-btn zone-btn" data-zone="industry"><span class="z-ind"></span>建青铜铸坊</button>
+    <button class="pill-btn zone-btn" data-zone="river"><span class="z-ind"></span>建河港商栈</button>
+    <button class="pill-btn subtle" id="btnResetWild">重置纯荒野</button>
+    <button class="pill-btn subtle" id="btnUnlockAll">一键全建</button>
+  </div>
+
+  <!-- Painterly real-time Dawn / Noon / Golden Dusk / Deep Night controls -->
+  <div class="hud-group" id="timeBtns">
+    <button class="pill-btn" data-hour="6.2">破晓</button>
+    <button class="pill-btn active" data-hour="13.0">正午</button>
+    <button class="pill-btn" data-hour="17.8">黄金夕阳</button>
+    <button class="pill-btn" data-hour="22.6">深夜灯火</button>
+    <div class="slider-wrap" style="margin-left:3px;">
+      <input type="range" id="hourSlider" min="4.5" max="23.8" step="0.05" value="13.0" />
+      <span class="val" id="hourVal">13:00</span>
+    </div>
+  </div>
+
+  <!-- Macro seam/bridge inspection & debug channel switcher -->
+  <div class="hud-group">
+    <button class="pill-btn" id="btnBridgeMacro">⛵ 桥洞 2.2×</button>
+    <button class="pill-btn subtle" id="btnResetCam">重置视角</button>
+    <select class="hud-select" id="debugSelect" title="渲染通道检查">
+      <option value="0">最终油画</option>
+      <option value="1">动态合成底图</option>
+      <option value="2">RG16 深度图</option>
+      <option value="3">柔化法线</option>
+      <option value="4">夜灯自发光</option>
+      <option value="5">河道水域遮罩</option>
+    </select>
+  </div>
+
+  <div class="hud-group">
+    <span class="stat-badge zoom" id="zoomTag">1.00×</span>
+    <span class="stat-badge" id="fpsTag">60 FPS</span>
+  </div>
+</div>
+
+<div id="hudBottom">
+  <span><b>任意顺序首建解锁</b>（1.2s 星火尘埃浮现）· <b>拖拽</b>平移 · <b>滚轮</b>缩放 (0.85×–2.4×) · <b>悬停已建区</b>显示暖金区名，未建荒野保持零剧透</span>
+</div>
+
+<script src="./js/vendor/pixi-legacy.min.js"></script>
+<script src="./js/world/painterly_zone_engine.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  function formatHour(h) {
+    const hh = Math.floor(h) % 24;
+    const mm = Math.floor((h - Math.floor(h)) * 60);
+    return `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
+  }
+
+  const tooltip = document.getElementById('zoneTooltip');
+  const ztTitle = document.getElementById('ztTitle');
+  const ztTags = document.getElementById('ztTags');
+  const ztHint = document.getElementById('ztHint');
+  const zoomTag = document.getElementById('zoomTag');
+  const fpsTag = document.getElementById('fpsTag');
+  const hourSlider = document.getElementById('hourSlider');
+  const hourVal = document.getElementById('hourVal');
+  const zoneBtns = document.querySelectorAll('#zoneBtns .zone-btn');
+  const timeBtns = document.querySelectorAll('#timeBtns .pill-btn');
+
+  let engine = null;
+
+  function syncZoneButtons(unlockedIds) {
+    const set = new Set(unlockedIds);
+    zoneBtns.forEach((btn) => {
+      btn.classList.toggle('active', set.has(btn.dataset.zone));
+    });
+  }
+
+  function applyHourUI(h) {
+    const clamped = Math.max(4.5, Math.min(23.8, h));
+    hourSlider.value = clamped;
+    hourVal.textContent = formatHour(clamped);
+    timeBtns.forEach((btn) => {
+      btn.classList.toggle('active', Math.abs(Number(btn.dataset.hour) - clamped) < 0.25);
+    });
+    if (engine) engine.setHour(clamped);
+  }
+
+  async function boot() {
+    engine = new window.StarfirePainterlyZoneEngine({
+      container: document.getElementById('stageWrap'),
+      sceneDir: './assets/scenes_e/bronze_land',
+      onZoneStateChange: syncZoneButtons,
+      onZoomChange: (z) => { zoomTag.textContent = z.toFixed(2) + '×'; },
+      onFps: (fps) => { fpsTag.textContent = fps + ' FPS'; },
+      onHoverZone: (zoneMeta, clientX, clientY) => {
+        if (!zoneMeta) {
+          tooltip.classList.remove('visible');
+          return;
+        }
+        ztTitle.textContent = zoneMeta.name;
+        ztTags.innerHTML = (zoneMeta.triggerLabels || [])
+          .map((lbl) => `<span class="zt-tag">${lbl}</span>`)
+          .join('');
+        ztHint.textContent = zoneMeta.hint || '';
+        const pad = 140;
+        const x = Math.max(pad, Math.min(window.innerWidth - pad, clientX));
+        const y = Math.max(110, clientY - 12);
+        tooltip.style.left = x + 'px';
+        tooltip.style.top = y + 'px';
+        tooltip.classList.add('visible');
+      },
+    });
+
+    const manifest = await engine.init();
+    document.getElementById('sceneTag').textContent =
+      `${manifest.eraName} · ${manifest.resolution[0]}×${manifest.resolution[1]}`;
+
+    // Start in 100% pure wilderness at Noon (0 spoilers!)
+    applyHourUI(13.0);
+    syncZoneButtons([]);
+
+    // Bind zone build toggles
+    zoneBtns.forEach((btn) => {
+      btn.addEventListener('click', () => engine.toggleZone(btn.dataset.zone));
+    });
+    document.getElementById('btnResetWild').addEventListener('click', () => engine.resetAllZones());
+    document.getElementById('btnUnlockAll').addEventListener('click', () => engine.unlockAllZones());
+
+    // Bind time-of-day presets & slider
+    timeBtns.forEach((btn) => {
+      btn.addEventListener('click', () => applyHourUI(Number(btn.dataset.hour)));
+    });
+    hourSlider.addEventListener('input', () => applyHourUI(parseFloat(hourSlider.value)));
+
+    // Bind macro bridge inspection, camera reset, debug view
+    document.getElementById('btnBridgeMacro').addEventListener('click', () => {
+      engine.setDebugView(0);
+      document.getElementById('debugSelect').value = '0';
+      engine.focusBridgeWithShip();
+    });
+    document.getElementById('btnResetCam').addEventListener('click', () => {
+      engine.state.pausedActors = false;
+      engine.resetCamera();
+    });
+    document.getElementById('debugSelect').addEventListener('change', (e) => {
+      engine.setDebugView(Number(e.target.value));
+    });
+
+    // Expose deterministic verification API for Playwright & debugging
+    window.__styleE = {
+      engine,
+      manifest,
+      setHour: (h) => applyHourUI(h),
+      setZones: (ids, instant = true) => {
+        const target = new Set(ids);
+        for (const z of engine.zoneOrder) {
+          engine.setZoneUnlocked(z.id, target.has(z.id), { instant });
+        }
+        if (instant) {
+          engine.rebuildCompositeBuffers();
+          engine.warmupEffects(40);
+        }
+      },
+      focusBridgeWithShip: (shipU) => engine.focusBridgeWithShip(shipU),
+      focusUV: (u, v, z) => engine.focusUV(u, v, z),
+      resetCamera: () => { engine.state.pausedActors = false; engine.resetCamera(); },
+      setDebugView: (m) => {
+        document.getElementById('debugSelect').value = String(m);
+        engine.setDebugView(m);
+      },
+      getStats: () => ({
+        unlocked: engine.getUnlockedIds(),
+        hour: engine.state.hour,
+        zoom: engine.state.zoom,
+        lightCount: engine.litUniforms.uLightCount,
+        shipsVisible: engine._ships.filter((s) => s.mesh.visible).length,
+        smokeCount: engine._smokePuffs.length,
+      }),
+    };
+
+    const overlay = document.getElementById('loadingOverlay');
+    overlay.classList.add('hidden');
+    setTimeout(() => overlay.remove(), 400);
+  }
+
+  boot().catch((err) => {
+    console.error('[Style-E PoC] Boot failed:', err);
+    const el = document.getElementById('loadingText');
+    if (el) el.textContent = '加载失败：' + (err && err.message ? err.message : String(err));
+  });
+})();
+</script>
+</body>
+</html>

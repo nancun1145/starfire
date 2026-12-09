@@ -1,0 +1,278 @@
+{
+  "sceneId": "bronze_land",
+  "era": 2,
+  "eraKey": "bronze",
+  "eraName": "青铜时代（陆地）",
+  "style": "E",
+  "styleName": "史诗厚涂油画风",
+  "baseImage": "base_wild",
+  "horizonY": 0.135,
+  "sunRefDir": [-0.58, -0.42, 0.70],
+  "water": {
+    "yMin": 0.505,
+    "corridorPolygon": [
+      [0.03, 0.999],
+      [0.14, 0.80],
+      [0.34, 0.72],
+      [0.44, 0.58],
+      [0.46, 0.505],
+      [0.72, 0.505],
+      [0.83, 0.60],
+      [0.90, 0.71],
+      [0.82, 0.82],
+      [0.54, 0.87],
+      [0.34, 0.999]
+    ]
+  },
+  "zones": [
+    {
+      "id": "center",
+      "editImage": "edit_center",
+      "name": "城邦王庭",
+      "shortLabel": "建王庭",
+      "hint": "城邦中枢、夯砖民居、集市金库、剧场神庙与圣塔",
+      "zOrder": 1,
+      "triggerBuildings": ["housing", "treasury_bank", "sun_temple"],
+      "triggerLabels": ["夯砖民居", "城邦金库", "祭司神庙"],
+      "diffThresholdLo": 6.5,
+      "diffThresholdHi": 17.5,
+      "featherPx": 11,
+      "heightExtrusion": 0.080,
+      "roiPolygon": [
+        [0.255, 0.215],
+        [0.415, 0.075],
+        [0.545, 0.075],
+        [0.775, 0.200],
+        [0.785, 0.375],
+        [0.640, 0.435],
+        [0.485, 0.465],
+        [0.315, 0.440],
+        [0.250, 0.340]
+      ],
+      "hotspot": {
+        "x": 0.505,
+        "y": 0.255,
+        "radius": 0.17,
+        "labelOffset": [0.0, -0.02]
+      },
+      "emissive": {
+        "enableWindows": true,
+        "windowBoxes": [
+          [0.30, 0.155, 0.75, 0.425]
+        ],
+        "windowDensity": 0.66,
+        "strictFireNearSeeds": true,
+        "fireSeeds": [
+          [0.435, 0.171, 0.014],
+          [0.532, 0.173, 0.014]
+        ]
+      },
+      "pointLights": [
+        { "u": 0.435, "v": 0.171, "radius": 0.065, "color": [1.0, 0.64, 0.24], "intensity": 1.05, "flicker": 0.20, "kind": "brazier" },
+        { "u": 0.532, "v": 0.173, "radius": 0.065, "color": [1.0, 0.64, 0.24], "intensity": 1.05, "flicker": 0.22, "kind": "brazier" },
+        { "u": 0.484, "v": 0.182, "radius": 0.080, "color": [1.0, 0.76, 0.34], "intensity": 0.55, "flicker": 0.06, "kind": "window" },
+        { "u": 0.580, "v": 0.265, "radius": 0.085, "color": [1.0, 0.72, 0.30], "intensity": 0.55, "flicker": 0.05, "kind": "window" },
+        { "u": 0.445, "v": 0.325, "radius": 0.075, "color": [1.0, 0.70, 0.28], "intensity": 0.50, "flicker": 0.08, "kind": "window" }
+      ],
+      "fx": {
+        "braziers": [
+          { "u": 0.435, "v": 0.168, "scale": 0.85 },
+          { "u": 0.532, "v": 0.170, "scale": 0.85 }
+        ]
+      }
+    },
+    {
+      "id": "industry",
+      "editImage": "edit_industry",
+      "name": "青铜铸坊",
+      "shortLabel": "建青铜铸坊",
+      "hint": "大型锯木厂、青铜铸坊、砖纺大工坊与精纺染坊",
+      "zOrder": 2,
+      "triggerBuildings": ["smelter", "workshop"],
+      "triggerLabels": ["青铜铸坊", "砖纺大工坊"],
+      "diffThresholdLo": 6.5,
+      "diffThresholdHi": 17.5,
+      "featherPx": 11,
+      "heightExtrusion": 0.068,
+      "roiPolygon": [
+        [0.055, 0.485],
+        [0.145, 0.400],
+        [0.255, 0.370],
+        [0.375, 0.435],
+        [0.470, 0.535],
+        [0.475, 0.645],
+        [0.365, 0.710],
+        [0.220, 0.755],
+        [0.140, 0.730],
+        [0.060, 0.645]
+      ],
+      "hotspot": {
+        "x": 0.255,
+        "y": 0.560,
+        "radius": 0.145,
+        "labelOffset": [0.0, -0.02]
+      },
+      "emissive": {
+        "enableWindows": false,
+        "strictFireNearSeeds": true,
+        "fireSeeds": [
+          [0.183, 0.557, 0.024],
+          [0.243, 0.524, 0.020],
+          [0.339, 0.557, 0.022]
+        ]
+      },
+      "pointLights": [
+        { "u": 0.183, "v": 0.557, "radius": 0.125, "color": [1.0, 0.42, 0.10], "intensity": 2.00, "flicker": 0.24, "kind": "forge" },
+        { "u": 0.243, "v": 0.524, "radius": 0.115, "color": [1.0, 0.46, 0.12], "intensity": 1.80, "flicker": 0.26, "kind": "forge" },
+        { "u": 0.339, "v": 0.557, "radius": 0.115, "color": [1.0, 0.40, 0.10], "intensity": 1.80, "flicker": 0.22, "kind": "forge" }
+      ],
+      "fx": {
+        "chimneys": [
+          { "u": 0.172, "v": 0.451, "scale": 1.05, "driftX": 0.42 },
+          { "u": 0.232, "v": 0.428, "scale": 1.00, "driftX": 0.48 },
+          { "u": 0.332, "v": 0.473, "scale": 0.92, "driftX": 0.38 }
+        ],
+        "furnaces": [
+          { "u": 0.183, "v": 0.557 },
+          { "u": 0.243, "v": 0.524 },
+          { "u": 0.339, "v": 0.557 }
+        ]
+      }
+    },
+    {
+      "id": "river",
+      "editImage": "edit_river",
+      "name": "河港商栈",
+      "shortLabel": "建河港商栈",
+      "hint": "商船码头、被动商路、石墙兵营与密探行会",
+      "zOrder": 3,
+      "triggerBuildings": ["harbor_wharf", "fortress"],
+      "triggerLabels": ["河港商栈", "石墙兵营"],
+      "diffThresholdLo": 6.5,
+      "diffThresholdHi": 17.0,
+      "featherPx": 10,
+      "heightExtrusion": 0.062,
+      "replacesWater": true,
+      "roiPolygon": [
+        [0.222, 0.620],
+        [0.320, 0.592],
+        [0.415, 0.580],
+        [0.525, 0.585],
+        [0.575, 0.560],
+        [0.680, 0.540],
+        [0.765, 0.515],
+        [0.772, 0.348],
+        [0.915, 0.375],
+        [0.925, 0.665],
+        [0.910, 0.820],
+        [0.805, 0.999],
+        [0.260, 0.999],
+        [0.215, 0.825],
+        [0.212, 0.685]
+      ],
+      "bridgeSpan": {
+        "polygon": [
+          [0.225, 0.624],
+          [0.385, 0.596],
+          [0.545, 0.650],
+          [0.735, 0.778],
+          [0.735, 0.880],
+          [0.575, 0.895],
+          [0.455, 0.895],
+          [0.245, 0.818]
+        ],
+        "archOpenings": [
+          [
+            [0.270, 0.778],
+            [0.278, 0.728],
+            [0.295, 0.706],
+            [0.314, 0.728],
+            [0.319, 0.778]
+          ],
+          [
+            [0.348, 0.855],
+            [0.354, 0.768],
+            [0.372, 0.718],
+            [0.396, 0.692],
+            [0.422, 0.690],
+            [0.446, 0.718],
+            [0.461, 0.772],
+            [0.465, 0.865]
+          ],
+          [
+            [0.502, 0.900],
+            [0.508, 0.805],
+            [0.524, 0.775],
+            [0.548, 0.775],
+            [0.566, 0.808],
+            [0.570, 0.900]
+          ]
+        ],
+        "pierBaseline": [
+          [0.225, 0.790],
+          [0.348, 0.815],
+          [0.482, 0.875],
+          [0.640, 0.910],
+          [0.745, 0.920]
+        ],
+        "depthBias": -0.032
+      },
+      "hotspot": {
+        "x": 0.560,
+        "y": 0.735,
+        "radius": 0.19,
+        "labelOffset": [0.0, -0.02]
+      },
+      "emissive": {
+        "enableWindows": true,
+        "windowBoxes": [
+          [0.52, 0.61, 0.635, 0.675],
+          [0.765, 0.695, 0.895, 0.795],
+          [0.820, 0.590, 0.905, 0.665],
+          [0.785, 0.435, 0.845, 0.515]
+        ],
+        "windowDensity": 0.78,
+        "strictFireNearSeeds": true,
+        "fireSeeds": [
+          [0.332, 0.635, 0.015],
+          [0.374, 0.610, 0.015],
+          [0.488, 0.686, 0.016],
+          [0.528, 0.664, 0.015],
+          [0.427, 0.889, 0.011],
+          [0.686, 0.725, 0.011],
+          [0.812, 0.402, 0.020]
+        ]
+      },
+      "pointLights": [
+        { "u": 0.332, "v": 0.635, "radius": 0.080, "color": [1.0, 0.58, 0.18], "intensity": 1.30, "flicker": 0.22, "kind": "brazier" },
+        { "u": 0.374, "v": 0.610, "radius": 0.080, "color": [1.0, 0.58, 0.18], "intensity": 1.25, "flicker": 0.20, "kind": "brazier" },
+        { "u": 0.488, "v": 0.686, "radius": 0.095, "color": [1.0, 0.56, 0.16], "intensity": 1.45, "flicker": 0.24, "kind": "brazier" },
+        { "u": 0.528, "v": 0.664, "radius": 0.090, "color": [1.0, 0.56, 0.16], "intensity": 1.35, "flicker": 0.22, "kind": "brazier" },
+        { "u": 0.812, "v": 0.402, "radius": 0.105, "color": [1.0, 0.50, 0.14], "intensity": 1.65, "flicker": 0.28, "kind": "beacon" },
+        { "u": 0.427, "v": 0.889, "radius": 0.075, "color": [1.0, 0.72, 0.30], "intensity": 1.05, "flicker": 0.12, "kind": "lantern" },
+        { "u": 0.686, "v": 0.725, "radius": 0.075, "color": [1.0, 0.72, 0.30], "intensity": 1.05, "flicker": 0.12, "kind": "lantern" }
+      ],
+      "fx": {
+        "bridgeFocusUV": [0.430, 0.760],
+        "bridgeMacroZoom": 2.2,
+        "bridgeShipU": 0.355,
+        "shipRoute": [
+          { "u": 0.105, "v": 0.985, "scale": 1.12 },
+          { "u": 0.195, "v": 0.935, "scale": 1.04 },
+          { "u": 0.295, "v": 0.875, "scale": 0.96 },
+          { "u": 0.372, "v": 0.842, "scale": 0.90 },
+          { "u": 0.428, "v": 0.822, "scale": 0.86 },
+          { "u": 0.480, "v": 0.808, "scale": 0.82 },
+          { "u": 0.535, "v": 0.790, "scale": 0.78 },
+          { "u": 0.600, "v": 0.748, "scale": 0.72 },
+          { "u": 0.665, "v": 0.715, "scale": 0.66 },
+          { "u": 0.725, "v": 0.678, "scale": 0.60 },
+          { "u": 0.745, "v": 0.630, "scale": 0.54 },
+          { "u": 0.710, "v": 0.582, "scale": 0.48 },
+          { "u": 0.640, "v": 0.556, "scale": 0.44 },
+          { "u": 0.540, "v": 0.542, "scale": 0.40 }
+        ]
+      }
+    }
+  ]
+}
