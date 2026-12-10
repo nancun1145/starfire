@@ -965,12 +965,19 @@
         }
       }
 
-      // Edge sky-decontamination along Plane 2 cutout rim (prevents 1px bright daytime sky fringe at night!)
+      // Edge sky-decontamination along Plane 2 cutout rim (2px neighbor check kills opaque daytime sky bleed at dusk/night!)
       vec3 albSrgb = texture2D(uAlbedo, animUv).rgb;
-      if (uUseCutout > 0.5 && midA < 0.90) {
-        vec3 albBelow = texture2D(uAlbedo, clamp(animUv + vec2(0.0, 2.0 / uResolution.y), 0.0, 1.0)).rgb;
-        float skyish = smoothstep(0.55, 0.80, albSrgb.b) * smoothstep(0.12, -0.02, albSrgb.r - albSrgb.b);
-        albSrgb = mix(albSrgb, albBelow, clamp(skyish * (1.0 - midA) * 1.4, 0.0, 0.92));
+      if (uUseCutout > 0.5 && !isL3) {
+        vec2 upUv = clamp(vUv - vec2(0.0, 2.0 / uResolution.y), 0.0, 1.0);
+        vec3 cmUp = texture2D(uCutoutMasks, upUv).rgb;
+        float upA = max(cmUp.r, max(cmUp.g * uQuarryCut, cmUp.b * uCenterCut));
+        if (uWonderCut > 0.001) upA = max(upA, texture2D(uWonderCutout, upUv).r * uWonderCut);
+        float rimA = min(midA, upA);
+        if (rimA < 0.88) {
+          vec3 albBelow = texture2D(uAlbedo, clamp(animUv + vec2(0.0, 2.5 / uResolution.y), 0.0, 1.0)).rgb;
+          float skyish = smoothstep(0.54, 0.78, albSrgb.b) * smoothstep(0.10, -0.02, albSrgb.r - albSrgb.b);
+          albSrgb = mix(albSrgb, albBelow, clamp(skyish * (1.0 - rimA * 0.85) * 1.45, 0.0, 0.94));
+        }
       }
 
       float depthNorm = unpackRG16(texture2D(uDepth, vUv).rgb);
@@ -1283,12 +1290,14 @@
           float lint = uLightColInt[i].w;
           if (lint <= 0.01 || lp.y < minReflY) continue;
           float dy = vUv.y - lp.y;
-          if (dy > 0.005 && dy < maxReflDy) {
+          bool isL3Lantern = isL3 && (uLightPosRad[i].w < 0.5);
+          float minDy = isL3Lantern ? 0.036 : 0.005;
+          if (dy > minDy && dy < maxReflDy) {
             float xSpread = isL3 ? (0.014 + dy * 0.085) : (0.008 + dy * 0.11);
             float dx = abs(vUv.x - lp.x) / xSpread;
             if (dx < 2.2) {
               float horizEnv = exp(-dx * dx * 1.45);
-              float vertEnv = smoothstep(0.005, 0.025, dy) * pow(clamp(1.0 - dy / maxReflDy, 0.0, 1.0), 1.45);
+              float vertEnv = smoothstep(minDy, minDy + 0.022, dy) * pow(clamp(1.0 - dy / maxReflDy, 0.0, 1.0), 1.45);
               float wave = 0.5 + 0.5 * sin(vUv.y * 235.0 - uTime * 4.0 + nFlow * 11.0 + fFlow * 6.0);
               float rGlint = pow(wave, 3.0);
               waterFireRefl += (uLightColInt[i].rgb * vec3(1.10, 0.68, 0.24)) * (lint * horizEnv * vertEnv * rGlint * 1.18 * weatherReflBoost);
@@ -1634,6 +1643,7 @@
     varying vec2 vUv;
 
     uniform sampler2D uDepth;
+    uniform sampler2D uWaterMask;
     uniform vec2  uScenePos;      // unit foot anchor in scene UV
     uniform vec2  uSceneSize;     // quad size in scene UV
     uniform float uUnitDepth;     // expected road depth at unit position
@@ -1650,6 +1660,7 @@
       if (uOpacity < 0.01) discard;
       vec2 sceneUv = uScenePos + (vUv - vec2(0.5, 0.72)) * uSceneSize;
       if (sceneUv.x < 0.002 || sceneUv.x > 0.998 || sceneUv.y < 0.002 || sceneUv.y > 0.998) discard;
+      if (texture2D(uWaterMask, sceneUv).r > 0.15) discard;
 
       // Respect uDepth occlusion behind nearer ridges/towers/chimneys
       float sceneDepth = (texture2D(uDepth, sceneUv).r * 65280.0 + texture2D(uDepth, sceneUv).g * 255.0) / 65535.0;
@@ -1761,6 +1772,19 @@
 
     ${GLSL_NOISE}
 
+    // Exact 10-point measured bottom-keel curve of prop_l3_ship.webp (±0.5px accuracy from stern to bow!)
+    float evalShipKeelV(float u) {
+      if (u < 0.665) return mix(0.70455, 0.76506, clamp((u - 0.635) / 0.030, 0.0, 1.0));
+      if (u < 0.695) return mix(0.76506, 0.79191, (u - 0.665) / 0.030);
+      if (u < 0.725) return mix(0.79191, 0.81289, (u - 0.695) / 0.030);
+      if (u < 0.755) return mix(0.81289, 0.83097, (u - 0.725) / 0.030);
+      if (u < 0.785) return mix(0.83097, 0.84327, (u - 0.755) / 0.030);
+      if (u < 0.815) return mix(0.84327, 0.85390, (u - 0.785) / 0.030);
+      if (u < 0.845) return mix(0.85390, 0.86308, (u - 0.815) / 0.030);
+      if (u < 0.875) return mix(0.86308, 0.86670, (u - 0.845) / 0.030);
+      return mix(0.86670, 0.81931, clamp((u - 0.875) / 0.030, 0.0, 1.0));
+    }
+
     void main(void) {
       vec2 suv = vSceneUv;
       if (suv.x < 0.58 || suv.x > 0.99 || suv.y < 0.62 || suv.y > 0.99) discard;
@@ -1776,16 +1800,20 @@
       }
       if (dockOcc > 0.85) discard;
 
-      // Approximate curved waterline keel height across ship horizontal span (u in [0.62, 0.93])
-      float tx = clamp((suv.x - 0.625) / 0.305, 0.0, 1.0);
-      float baseKeelV = mix(0.688, 0.842, pow(tx, 0.86)) + sin(tx * 3.14159) * 0.022 + uShipOffsetPx.y / uSceneRes.y;
+      // Exact measured curved waterline keel + full rigid ship heave, sway & roll around pivot!
+      float origU = clamp((suv.x * uSceneRes.x - uShipOffsetPx.x) / uSceneRes.x, 0.635, 0.905);
+      float keelV0 = evalShipKeelV(origU);
+      vec2 keelRel = vec2(origU * uSceneRes.x, keelV0 * uSceneRes.y) - uShipPivotPx;
+      float rotKeelY = keelRel.x * sin(uShipRollRad) + keelRel.y * cos(uShipRollRad);
+      float baseKeelV = (uShipPivotPx.y + rotKeelY + uShipOffsetPx.y) / uSceneRes.y;
+      float tx = clamp((origU - 0.635) / 0.270, 0.0, 1.0);
       float dv = suv.y - baseKeelV;
 
       // 1. Contact waterline shadow directly hugging the hull keel (tightens as hull dips down!)
-      float horizEnv = smoothstep(0.60, 0.655, suv.x) * smoothstep(0.955, 0.895, suv.x);
-      float dipGain = 0.88 + 0.16 * uHeaveNorm;
-      float shdA = exp(-pow(dv / (0.024 + tx * 0.010), 2.0)) * horizEnv * 0.42 * dipGain;
-      shdA *= smoothstep(-0.022, 0.004, dv);
+      float horizEnv = smoothstep(0.622, 0.652, origU) * smoothstep(0.916, 0.888, origU);
+      float dipGain = 0.90 + 0.18 * uHeaveNorm;
+      float shdA = exp(-pow(dv / (0.020 + tx * 0.008), 2.0)) * horizEnv * 0.48 * dipGain;
+      shdA *= smoothstep(-0.014, 0.003, dv);
 
       // 2. Wavy mirrored hull reflection below the curved waterline
       float reflA = 0.0;
@@ -1953,17 +1981,19 @@
         col += wetSkyRefl * (wetUpFace * wetAmt * 0.24 + wetCrispSpec * 0.24);
       }
 
-      // Winter Frostpunk upward-facing frost/snow on yardarm, furled sail top, deck benches & gunwale rims!
+      // Winter Frostpunk upward-facing frost/snow strictly on thick horizontal surfaces (yardarm, sail top, gunwale, benches — NEVER thin rigging ropes!)
       if (uSnowFactor > 0.01) {
         float aUp = texture2D(uShipTex, clamp(vUv - vec2(0.0, uTexelSize.y * 4.0), 0.0, 1.0)).a;
-        float topEdge = smoothstep(0.08, 0.62, raw.a - aUp);
+        float aDn = texture2D(uShipTex, clamp(vUv + vec2(0.0, uTexelSize.y * 4.5), 0.0, 1.0)).a;
+        float solidThickness = smoothstep(0.45, 0.88, aDn);
+        float topEdge = smoothstep(0.08, 0.62, raw.a - aUp) * solidThickness;
         float lDn = dot(texture2D(uShipTex, clamp(vUv + vec2(0.0, uTexelSize.y * 5.0), 0.0, 1.0)).rgb, vec3(0.2126, 0.7152, 0.0722));
-        float topLedge = max(0.0, lSrgb - lDn) * 2.2;
-        float effNy = clamp(N.y * 4.8 + topEdge * 0.75 + topLedge * 0.95 + smoothstep(0.46, 0.78, lSrgb) * 0.32, 0.0, 1.0);
-        float snowMask = smoothstep(0.42, 0.85, effNy);
-        float notDarkHull = smoothstep(0.15, 0.42, lSrgb + topEdge * 0.38);
+        float topLedge = max(0.0, lSrgb - lDn) * 2.1 * solidThickness;
+        float effNy = clamp(N.y * 4.2 + topEdge * 0.78 + topLedge * 0.90 + smoothstep(0.48, 0.80, lSrgb) * 0.28 * solidThickness, 0.0, 1.0);
+        float snowMask = smoothstep(0.44, 0.86, effNy) * smoothstep(0.25, 0.75, aDn);
+        float notDarkHull = smoothstep(0.16, 0.44, lSrgb + topEdge * 0.34);
         float drift = 0.78 + 0.30 * fbm2(vUv * vec2(12.0, 16.0));
-        float snowW = clamp(snowMask * notDarkHull * drift * uSnowFactor, 0.0, 0.86);
+        float snowW = clamp(snowMask * notDarkHull * drift * uSnowFactor, 0.0, 0.84);
 
         float wLumNow = dot(col, vec3(0.2126, 0.7152, 0.0722));
         col = mix(col, vec3(wLumNow), uSnowFactor * 0.36);
@@ -1991,7 +2021,7 @@
       for (int i = 0; i < 24; i++) {
         if (i >= uLightCount) break;
         vec2 lp = uLightPosRad[i].xy;
-        float rad = uLightPosRad[i].z * 1.45;
+        float rad = uLightPosRad[i].z * 1.05;
         float lint = uLightColInt[i].w * warmMoodBoost;
         if (lint <= 0.005) continue;
         vec2 dUvL = vec2((vSceneUv.x - lp.x) * aspect, vSceneUv.y - lp.y);
@@ -2014,7 +2044,7 @@
     }
   `;
 
-  // Independent Rigid-Pendulum L3 Dock Hanging Lantern (weather-cohesive bronze hood + HDR blooming flame!)
+  // Independent Rigid-Pendulum L3 Dock Hanging Lantern (2x supersampled bronze hood + crisp top frost + HDR bloom!)
   const L3_LANTERN_PROP_FRAG = `
     precision highp float;
     varying vec2 vUv;
@@ -2022,6 +2052,7 @@
 
     uniform sampler2D uLanternTex;
     uniform sampler2D uLanternEmi;
+    uniform vec2  uTexelSize;
     uniform float uTime;
     uniform vec3  uKeyTint;
     uniform vec3  uShadowTint;
@@ -2039,6 +2070,7 @@
       vec4 raw = texture2D(uLanternTex, vUv);
       if (raw.a < 0.02) discard;
 
+      float lSrgb = dot(raw.rgb, vec3(0.299, 0.587, 0.114));
       vec3 albLin = pow(max(raw.rgb, vec3(0.0)), vec3(2.2));
       float lum = dot(albLin, vec3(0.2126, 0.7152, 0.0722));
       vec3 gradeTint = mix(uShadowTint, uKeyTint, smoothstep(0.04, 0.50, lum));
@@ -2051,10 +2083,13 @@
       }
       if (uSnowFactor > 0.01) {
         col *= mix(vec3(1.0), vec3(0.60, 0.75, 1.02), uSnowFactor * 0.72);
-        // Tiny delicate snow frost cap strictly on the sloped upper bronze hood (vUv.y in 0.22..0.44)!
-        float hoodBand = smoothstep(0.18, 0.30, vUv.y) * smoothstep(0.46, 0.34, vUv.y);
-        vec3 frostCol = mix(vec3(0.76, 0.87, 1.00), vec3(0.14, 0.24, 0.44), uNightFactor);
-        col = mix(col, frostCol, hoodBand * uSnowFactor * 0.45);
+        // Crisp organic frost cap strictly along upper sloped bronze hood crown (NO flat grey band sticker!)
+        float aUp = texture2D(uLanternTex, clamp(vUv - vec2(0.0, uTexelSize.y * 4.5), 0.0, 1.0)).a;
+        float topEdge = smoothstep(0.08, 0.62, raw.a - aUp);
+        float hoodBand = smoothstep(0.19, 0.28, vUv.y) * smoothstep(0.42, 0.31, vUv.y);
+        float frostMask = hoodBand * clamp(topEdge * 0.85 + smoothstep(0.36, 0.62, lSrgb) * 0.25, 0.0, 1.0);
+        vec3 frostCol = mix(vec3(0.78, 0.89, 1.02), vec3(0.14, 0.24, 0.44), uNightFactor);
+        col = mix(col, frostCol, frostMask * uSnowFactor * 0.68);
       }
       if (uAutumnFactor > 0.01) {
         col *= mix(vec3(1.0), vec3(1.08, 0.92, 0.76), uAutumnFactor * 0.45);
@@ -2079,13 +2114,77 @@
     }
   `;
 
-  // Weather-Cohesive 2D Skeletal Boatman Shader (shares global ToD/rain/storm/snow/autumn + live lantern bounce!)
+  // Offscreen premultiplied RGBA compositor for assembling the 4-part skeletal boatman rig into 1 unified silhouette!
+  const BOATMAN_PART_COMPOSITE_FRAG = `
+    precision highp float;
+    varying vec2 vUv;
+    uniform sampler2D uPartTex;
+    void main(void) {
+      vec4 raw = texture2D(uPartTex, vUv);
+      if (raw.a < 0.006) discard;
+      gl_FragColor = vec4(raw.rgb * raw.a, raw.a);
+    }
+  `;
+
+  // Linear-HDR Dual-Foot Contact AO + Lower-Right Directional Cast Shadow matching L3 dock bollard shadows!
+  const L3_BOATMAN_SHADOW_FRAG = `
+    precision highp float;
+    varying vec2 vUv;
+    varying vec2 vSceneUv;
+
+    uniform vec2  uSceneRes;
+    uniform vec2  uLeftFootUv;
+    uniform vec2  uRightFootUv;
+    uniform float uNightFactor;
+    uniform float uRainFactor;
+    uniform float uStormFactor;
+    uniform float uSnowFactor;
+
+    ${GLSL_NOISE}
+
+    void main(void) {
+      vec2 px = vSceneUv * uSceneRes;
+      vec2 lf = uLeftFootUv * uSceneRes;
+      vec2 rf = uRightFootUv * uSceneRes;
+
+      // 1. Tight dark contact-AO ellipses directly beneath each sandal sole (grounds both feet solidly!)
+      vec2 dL = (px - (lf + vec2(1.5, 0.5))) / vec2(14.5, 5.2);
+      vec2 dR = (px - (rf + vec2(2.0, 0.5))) / vec2(17.5, 5.4);
+      float aoL = exp(-dot(dL, dL) * 1.45);
+      float aoR = exp(-dot(dR, dR) * 1.35);
+
+      // Soft shared stance shadow bridge right between sandals
+      vec2 mid = 0.5 * (lf + rf) + vec2(4.0, 1.5);
+      vec2 dM = (px - mid) / vec2(32.0, 9.5);
+      float aoMid = exp(-dot(dM, dM) * 1.65) * 0.30;
+
+      // 2. Soft directional sun cast shadow projecting lower-right (+X, +Y along wooden planks, matching bollards!)
+      vec2 castC = mid + vec2(26.0, 13.5);
+      vec2 dc = px - castC;
+      // Rotate along lower-right sun cast axis (~25 deg)
+      float ca = 0.906, sa = 0.423;
+      vec2 rc = vec2(dc.x * ca + dc.y * sa, -dc.x * sa + dc.y * ca) / vec2(38.0, 14.5);
+      float sunVis = (1.0 - uNightFactor * 0.72) * (1.0 - clamp(uRainFactor * 0.58 + uStormFactor * 0.78, 0.0, 0.85));
+      float castShd = exp(-dot(rc, rc) * 1.35) * 0.48 * sunVis;
+
+      // Combine AO (stays strong in snow/overcast so sandals NEVER float on white snow!) + directional cast
+      float aoGain = mix(0.68, 0.46, uNightFactor * 0.65) * mix(1.0, 0.82, uRainFactor * 0.5);
+      float shdA = clamp(max(max(aoL, aoR) * aoGain, max(aoMid * aoGain, castShd)), 0.0, 0.74);
+      if (shdA < 0.008) discard;
+
+      // Cool cobalt shadow tint on snow so feet visually press into white snow instead of floating
+      vec3 shdCol = mix(vec3(0.010, 0.008, 0.006), vec3(0.022, 0.044, 0.095), uSnowFactor * (1.0 - uNightFactor * 0.5));
+      gl_FragColor = vec4(encodeHDR(shdCol) * shdA, shdA);
+    }
+  `;
+
+  // Weather-Cohesive Unified Boatman Shader (runs ONCE on offscreen-composited 4-part silhouette -> ZERO internal seam rim!)
   const L3_ACTOR_PROP_FRAG = `
     precision highp float;
     varying vec2 vUv;
     varying vec2 vSceneUv;
 
-    uniform sampler2D uPartTex;
+    uniform sampler2D uPartTex;   // Premultiplied RGBA from offscreen rt.boatmanComp!
     uniform vec2  uTexelSize;
     uniform vec2  uSceneRes;
     uniform vec3  uKeyTint;
@@ -2101,87 +2200,115 @@
     uniform float uLightningFlash;
     uniform vec2  uLanternPos;    // Live swinging dock lantern UV
     uniform float uLanternInt;    // Live dock lantern intensity
+    uniform int   uLightCount;
+    uniform vec4  uLightPosRad[24];
+    uniform vec4  uLightColInt[24];
 
     ${GLSL_NOISE}
 
     void main(void) {
-      vec4 raw = texture2D(uPartTex, vUv);
-      if (raw.a < 0.02) discard;
+      vec4 pma = texture2D(uPartTex, vUv);
+      if (pma.a < 0.02) discard;
+      vec3 rawRgb = clamp(pma.rgb / max(pma.a, 0.001), 0.0, 1.0);
 
-      vec3 albLin = pow(max(raw.rgb, vec3(0.0)), vec3(2.2));
+      vec3 albLin = pow(max(rawRgb, vec3(0.0)), vec3(2.2));
       float lum = dot(albLin, vec3(0.2126, 0.7152, 0.0722));
       float litW = smoothstep(0.04, 0.50, lum);
       vec3 gradeTint = mix(uShadowTint, uKeyTint, litW);
 
       float wetAmt = clamp(uRainFactor * 0.90 + uStormFactor, 0.0, 1.0);
-      float wetDark = mix(1.0, 0.56, uRainFactor) * mix(1.0, 0.48, uStormFactor);
+      // Match MIDGROUND_CINEMA_FRAG wetDark exactly (fixes NightRain exposure crush!)
+      float wetDark = mix(1.0, 0.60, uRainFactor) * mix(1.0, 0.52, uStormFactor);
       vec3 wetAlb = albLin * wetDark;
       float wLum = dot(wetAlb, vec3(0.2126, 0.7152, 0.0722));
-      wetAlb = mix(wetAlb, vec3(wLum), clamp(uRainFactor * 0.40 + uStormFactor * 0.42 + uRaidFactor * 0.40, 0.0, 0.54));
+      wetAlb = mix(wetAlb, vec3(wLum), clamp(uRainFactor * 0.36 + uStormFactor * 0.38 + uRaidFactor * 0.38, 0.0, 0.50));
 
-      // Subtle grounded night/dusk exposure alignment with foreground dock timber
-      vec3 col = wetAlb * gradeTint * mix(1.0, 0.78, uNightFactor * 0.55 + uSnowFactor * 0.25);
+      // Gentle dusk/snow alignment without double-darkening during Rain/Storm
+      float nonRainNight = uNightFactor * (1.0 - wetAmt * 0.75);
+      vec3 col = wetAlb * gradeTint * mix(1.0, 0.86, nonRainNight * 0.45 + uSnowFactor * 0.16);
 
-      // Directional rim & upward-facing normal hint from alpha silhouette
-      float aUp = texture2D(uPartTex, clamp(vUv - vec2(0.0, uTexelSize.y * 3.5), 0.0, 1.0)).a;
-      float aLeft = texture2D(uPartTex, clamp(vUv - vec2(uTexelSize.x * 3.0, 0.0), 0.0, 1.0)).a;
-      float topRim = smoothstep(0.06, 0.58, raw.a - aUp);
-      float leftRim = smoothstep(0.06, 0.58, raw.a - aLeft);
+      // True EXTERIOR-only silhouette rim detection (runs on unified offscreen composite -> ZERO internal joint seams!)
+      float aUp = texture2D(uPartTex, clamp(vUv - vec2(0.0, uTexelSize.y * 2.2), 0.0, 1.0)).a;
+      float aLeft = texture2D(uPartTex, clamp(vUv - vec2(uTexelSize.x * 2.6, 0.0), 0.0, 1.0)).a;
+      float topRim = smoothstep(0.08, 0.62, pma.a - aUp);
+      float leftRim = smoothstep(0.08, 0.62, pma.a - aLeft);
 
       float clearRimGate = clamp(1.0 - uRainFactor * 0.92 - uStormFactor * 0.98 - uRaidFactor * 0.85, 0.0, 1.0);
-      col += wetAlb * uRimColor * ((0.14 + 0.34 * max(topRim, leftRim)) * uRimStrength * clearRimGate);
+      col += wetAlb * uRimColor * ((0.10 + 0.28 * max(topRim, leftRim)) * uRimStrength * clearRimGate);
 
       if (uAutumnFactor > 0.01) {
         vec3 autGrade = mix(vec3(0.88, 0.91, 1.03), vec3(1.12, 0.94, 0.74), litW);
         col *= mix(vec3(1.0), autGrade, uAutumnFactor * (1.0 - uNightFactor * 0.55) * 0.62);
       }
       if (uRainFactor > 0.01 || uStormFactor > 0.01) {
-        vec3 rainMood = mix(vec3(0.54, 0.66, 0.84), vec3(0.28, 0.40, 0.64), uStormFactor);
-        col *= mix(vec3(1.0), rainMood, clamp(uRainFactor * 0.86 + uStormFactor * 0.94, 0.0, 0.94));
-        // Subtle wet sheen on top of shoulders & hair
-        vec3 wetRefl = mix(vec3(0.28, 0.38, 0.52), vec3(0.07, 0.12, 0.24), max(uNightFactor, uStormFactor * 0.75));
-        col += wetRefl * (topRim * wetAmt * 0.18);
+        vec3 rainMood = mix(vec3(0.58, 0.69, 0.85), vec3(0.32, 0.44, 0.66), uStormFactor);
+        col *= mix(vec3(1.0), rainMood, clamp(uRainFactor * 0.82 + uStormFactor * 0.92, 0.0, 0.92));
+        // Crisp cool wet-hair & rain-soaked shoulder Fresnel sheen matching wet dock planks!
+        vec3 wetRefl = mix(vec3(0.32, 0.44, 0.58), vec3(0.11, 0.19, 0.34), max(uNightFactor, uStormFactor * 0.75));
+        float upperWet = smoothstep(0.68, 0.14, vUv.y);
+        col += wetRefl * ((topRim * 0.48 + leftRim * 0.22 + upperWet * litW * 0.14) * wetAmt);
       }
       if (uRaidFactor > 0.01) {
         col *= mix(vec3(1.0), vec3(0.40, 0.32, 0.32), uRaidFactor * 0.82);
       }
       if (uSnowFactor > 0.01) {
         float wL = dot(col, vec3(0.2126, 0.7152, 0.0722));
-        col = mix(col, vec3(wL), uSnowFactor * 0.44);
-        vec3 winterGrade = mix(vec3(0.54, 0.72, 1.05), vec3(0.44, 0.64, 1.04), uNightFactor);
-        col *= mix(vec3(1.0), winterGrade, uSnowFactor * 0.82);
-        // Delicate winter snow dusting on top of head & shoulders ONLY (never face/legs!)
-        float upperBody = smoothstep(0.45, 0.14, vUv.y);
-        vec3 snowCol = mix(vec3(0.76, 0.87, 1.02), vec3(0.13, 0.23, 0.44), uNightFactor);
-        col = mix(col, snowCol, topRim * upperBody * uSnowFactor * 0.60);
+        col = mix(col, vec3(wL), uSnowFactor * 0.40);
+        vec3 winterGrade = mix(vec3(0.56, 0.74, 1.05), vec3(0.46, 0.66, 1.04), uNightFactor);
+        col *= mix(vec3(1.0), winterGrade, uSnowFactor * 0.78);
+        // Organic fbm-clumped snow dusting on hair crown & shoulder tops ONLY (NO uniform cartoon swim-cap outline!)
+        float upperBody = smoothstep(0.38, 0.12, vUv.y);
+        float clump = smoothstep(0.26, 0.74, fbm2(vUv * 28.0));
+        vec3 snowCol = mix(vec3(0.76, 0.87, 1.02), vec3(0.14, 0.24, 0.44), uNightFactor);
+        col = mix(col, snowCol, topRim * upperBody * (0.42 + 0.58 * clump) * uSnowFactor * 0.42);
       }
       if (uLightningFlash > 0.01) {
         col += wetAlb * vec3(0.44, 0.62, 1.05) * (uLightningFlash * 0.28);
       }
 
-      // Restrained physically grounded warm left-rim bounce from the swaying dock hanging lantern!
+      // Warm left-rim bounce from swaying dock hanging lantern (strictly exterior left silhouette, ZERO internal seam!)
+      float aspect = uSceneRes.x / max(uSceneRes.y, 1.0);
       if (uLanternInt > 0.01) {
-        float aspect = uSceneRes.x / max(uSceneRes.y, 1.0);
         vec2 dl = vec2((vSceneUv.x - uLanternPos.x) * aspect, vSceneUv.y - uLanternPos.y);
         float dist = length(dl);
-        float att = exp(-dist * dist * 13.5);
-        float leftCatch = 0.22 * smoothstep(0.56, 0.34, vUv.x) + leftRim * 0.72;
-        float warmBoost = 1.0 + uSnowFactor * 0.22 + uRainFactor * 0.18 + uStormFactor * 0.28;
-        col += wetAlb * vec3(1.02, 0.56, 0.18) * (uLanternInt * att * leftCatch * 0.42 * warmBoost);
+        float att = exp(-dist * dist * 11.5);
+        float leftCatch = 0.24 * smoothstep(0.58, 0.32, vUv.x) + leftRim * 0.62;
+        float warmBoost = 1.0 + uSnowFactor * 0.24 + uRainFactor * 0.30 + uStormFactor * 0.36;
+        col += wetAlb * vec3(1.05, 0.58, 0.20) * (uLanternInt * att * leftCatch * 0.46 * warmBoost);
+      }
+
+      // Subtle warm river/brazier rim separation at night & rain so boatman reads clearly against lit water!
+      float backSep = max(uNightFactor, wetAmt * 0.65);
+      if (backSep > 0.05 && uLightCount > 0) {
+        vec3 ambFire = vec3(0.0);
+        for (int i = 0; i < 24; i++) {
+          if (i >= uLightCount) break;
+          vec2 lp = uLightPosRad[i].xy;
+          float rad = uLightPosRad[i].z * 1.35;
+          float lint = uLightColInt[i].w;
+          if (lint <= 0.01) continue;
+          float d = length(vec2((vSceneUv.x - lp.x) * aspect, vSceneUv.y - lp.y));
+          if (d < rad) {
+            float att = pow(clamp(1.0 - d / rad, 0.0, 1.0), 2.0);
+            ambFire += uLightColInt[i].rgb * (lint * att);
+          }
+        }
+        col += wetAlb * ambFire * (0.14 + 0.26 * max(topRim, leftRim)) * backSep;
       }
 
       vec3 enc = encodeHDR(col);
-      gl_FragColor = vec4(enc * raw.a, raw.a);
+      gl_FragColor = vec4(enc * pma.a, pma.a);
     }
   `;
 
-  // Native 6-Frame Zero-Optical-Flow Walker Shader (shared by L3 bridge/quay AND L2 bridge/harbor!)
+  // Native 6-Frame Zero-Optical-Flow Walker Shader (Pixel-Exact L3 & L2 Mask Occlusion!)
   const NATIVE_WALKER_FRAG = `
     precision highp float;
     varying vec2 vUv;
 
     uniform sampler2D uWalkerAtlas;
     uniform sampler2D uDepth;
+    uniform sampler2D uOccluderMask; // L3: R=bridge parapet/piers/braziers, G=farQuay posts/amphora; L2: R=bridge parapet/braziers, G=harbor stalls
     uniform float uFrameIdx;       // Strict integer 0..5 (ZERO interpolation / ZERO optical flow!)
     uniform float uRowIdx;         // 0 = porter, 1 = merchant
     uniform float uFlipX;          // +1 walking right, -1 walking left
@@ -2189,8 +2316,8 @@
     uniform vec2  uSceneSize;      // quad size in scene UV
     uniform vec2  uAnchorUv;       // [64/128, 120/128]
     uniform float uUnitDepth;      // expected walkway depth
-    uniform float uClipMode;       // 0 = L2 depth-gate, 1 = L3 curved bridge parapet + braziers, 2 = L3 quay
-    uniform float uCarryLantern;   // 1.0 for L2 walkers (amber lantern pinpoint at dusk/night)
+    uniform float uClipMode;       // 0 = L2 harbor (depth+G), 1 = L3 bridge (R), 2 = L3 farQuay (G), 3 = L2 bridge (R)
+    uniform float uCarryLantern;   // 1.0 for selective L2 night walkers
     uniform float uOpacity;
     uniform float uTime;
     uniform float uPhase;
@@ -2211,42 +2338,35 @@
 
     ${GLSL_NOISE}
 
-    // Exact curved L3 stone bridge parapet top-edge roofline (walk behind stone wall & braziers!)
-    float evalL3ParapetV(float u) {
-      if (u < 0.25) return mix(0.278, 0.264, clamp((u - 0.13) / 0.12, 0.0, 1.0));
-      if (u < 0.37) return mix(0.264, 0.246, (u - 0.25) / 0.12);
-      if (u < 0.422) return mix(0.246, 0.236, (u - 0.37) / 0.052);
-      if (u < 0.545) return mix(0.236, 0.220, (u - 0.422) / 0.123);
-      if (u < 0.654) return mix(0.220, 0.246, (u - 0.545) / 0.109);
-      if (u < 0.75) return mix(0.246, 0.266, (u - 0.654) / 0.096);
-      return mix(0.266, 0.304, clamp((u - 0.75) / 0.12, 0.0, 1.0));
-    }
-
     void main(void) {
       if (uOpacity < 0.01) discard;
       vec2 sceneUv = uScenePos + (vUv - uAnchorUv) * uSceneSize;
       if (sceneUv.x < 0.002 || sceneUv.x > 0.998 || sceneUv.y < 0.002 || sceneUv.y > 0.998) discard;
 
-      // Occlusion gating
+      // Pixel-Exact Foreground Occlusion Gating!
       float clipMask = 1.0;
       if (uClipMode > 0.5 && uClipMode < 1.5) {
-        // L3 Stone Bridge: softly occluded below curved stone parapet wall & behind the 3 bronze fire braziers!
-        float pV = evalL3ParapetV(sceneUv.x);
-        clipMask = smoothstep(pV + 0.003, pV - 0.002, sceneUv.y);
-        // 3 bronze brazier bowls + rising flames sitting on front stone piers
-        vec2 b1 = (sceneUv - vec2(0.369, 0.230)) / vec2(0.018, 0.020);
-        vec2 b2 = (sceneUv - vec2(0.422, 0.214)) / vec2(0.022, 0.028);
-        vec2 b3 = (sceneUv - vec2(0.654, 0.230)) / vec2(0.019, 0.022);
-        float inBrazier = max(
-          smoothstep(1.15, 0.75, length(b1)),
-          max(smoothstep(1.15, 0.75, length(b2)), smoothstep(1.15, 0.75, length(b3)))
-        );
-        clipMask *= (1.0 - inBrazier);
+        // Mode 1: L3 Stone Bridge (exact parapet coping + Pier 2/3 step-ups + tight bronze brazier bowls/flames + right bush!)
+        float occ = texture2D(uOccluderMask, sceneUv).r;
+        clipMask = 1.0 - smoothstep(0.18, 0.72, occ);
         if (clipMask < 0.02) discard;
-      } else if (uClipMode < 0.5) {
-        // L2 Bridge & Harbor walkways: respect depth map occlusion
+      } else if (uClipMode > 1.5 && uClipMode < 2.5) {
+        // Mode 2: L3 Far-Shore Quay (exact 4 wooden jetty mooring posts + stone stair lip + right amphora!)
+        float occ = texture2D(uOccluderMask, sceneUv).g;
+        clipMask = 1.0 - smoothstep(0.18, 0.72, occ);
+        if (clipMask < 0.02) discard;
+      } else if (uClipMode > 2.5) {
+        // Mode 3: L2 Stone Bridge (exact near stone parapet wall + 2 front bronze braziers/piers/flames!)
+        float occ = texture2D(uOccluderMask, sceneUv).r;
+        clipMask = 1.0 - smoothstep(0.18, 0.72, occ);
+        if (clipMask < 0.02) discard;
+      } else {
+        // Mode 0: L2 Harbor Walkways (depth map + foreground market stall/crate/awning G-channel safety occluder!)
         float sceneDepth = (texture2D(uDepth, sceneUv).r * 65280.0 + texture2D(uDepth, sceneUv).g * 255.0) / 65535.0;
         if (sceneDepth < uUnitDepth - 0.032) discard;
+        float occG = texture2D(uOccluderMask, sceneUv).g;
+        clipMask = 1.0 - smoothstep(0.22, 0.75, occG);
+        if (clipMask < 0.02) discard;
       }
 
       // Sample native 6-frame sprite cell with horizontal flip (ZERO optical-flow blending!)
@@ -2258,32 +2378,39 @@
       );
       vec4 tex = texture2D(uWalkerAtlas, cellUv);
 
-      // Soft grounded contact shadow right beneath sandals (for non-parapet-clipped walkways)
+      // Grounded contact shadow ONLY on open walkways (disabled on bridge modes 1 & 3 so shadows never paint onto parapet walls!)
       float shdA = 0.0;
-      if (uClipMode < 0.5 || uClipMode > 1.5) {
-        vec2 dp = (loc - uAnchorUv) / vec2(0.16, 0.038);
-        shdA = exp(-dot(dp, dp)) * 0.36 * (1.0 - uNightFactor * 0.55) * (1.0 - uRainFactor * 0.35);
+      if (uClipMode < 0.5) {
+        // L2 harbor walkways: tight soft shadow directly under sandals
+        vec2 dp = (loc - uAnchorUv) / vec2(0.15, 0.036);
+        shdA = exp(-dot(dp, dp)) * 0.40 * (1.0 - uNightFactor * 0.55) * (1.0 - uRainFactor * 0.35);
+      } else if (uClipMode > 1.5 && uClipMode < 2.5) {
+        // L3 far-shore quay: crisp leftward warm-brown sun shadow matching the quay awning post!
+        vec2 dpCore = (loc - uAnchorUv) / vec2(0.16, 0.035);
+        vec2 dpCast = (loc - (uAnchorUv + vec2(-0.14, 0.004))) / vec2(0.26, 0.044);
+        float sunVis = (1.0 - uNightFactor * 0.68) * (1.0 - clamp(uRainFactor * 0.55 + uStormFactor * 0.75, 0.0, 0.85));
+        shdA = max(exp(-dot(dpCore, dpCore)) * 0.46, exp(-dot(dpCast, dpCast)) * 0.38 * sunVis);
       }
 
-      // L2 miniature night lantern glow carried slightly in front of walker
+      // Selective restrained L2 night lantern pinpoint (hand-held, NEVER a blown-out fireball!)
       float lanternA = 0.0;
       vec3 lanternRgb = vec3(0.0);
       if (uCarryLantern > 0.5) {
-        float lVis = smoothstep(0.24, 0.82, max(uNightFactor, max(uSnowFactor * 0.45, max(uRainFactor * 0.35, uStormFactor * 0.55))));
+        float lVis = smoothstep(0.28, 0.84, max(uNightFactor, max(uSnowFactor * 0.42, max(uRainFactor * 0.32, uStormFactor * 0.50))));
         if (lVis > 0.02) {
-          vec2 lp = (loc - vec2(0.5 + 0.14 * uFlipX, 0.56));
+          vec2 lp = (loc - vec2(0.5 + 0.19 * uFlipX, 0.62));
           float flick = 0.88 + 0.12 * sin(uTime * 9.0 + uPhase * 3.1);
-          float lCore = exp(-dot(lp, lp) * 260.0);
-          float lHalo = exp(-dot(lp, lp) * 24.0);
-          lanternRgb = vec3(2.20, 1.08, 0.28) * flick * (lCore * 1.95 + lHalo * 0.72) * lVis;
-          lanternA = clamp((lCore + lHalo * 0.58) * lVis, 0.0, 0.92);
+          float lCore = exp(-dot(lp, lp) * 950.0);
+          float lHalo = exp(-dot(lp, lp) * 95.0);
+          lanternRgb = vec3(1.18, 0.58, 0.15) * flick * (lCore * 0.95 + lHalo * 0.24) * lVis;
+          lanternA = clamp((lCore + lHalo * 0.34) * lVis, 0.0, 0.88);
         }
       }
 
-      if (tex.a < 0.05 && shdA < 0.02 && lanternA < 0.02) discard;
+      if (tex.a < 0.04 && shdA < 0.02 && lanternA < 0.02) discard;
 
-      // Shade walker identically to global scene atmosphere
-      vec3 albLin = pow(max(tex.rgb, vec3(0.0)), vec3(2.2));
+      // Shade walker with calibrated Bronze-Age painterly exposure matching original painted bridge/harbor crowds!
+      vec3 albLin = pow(max(tex.rgb, vec3(0.0)), vec3(2.2)) * 0.84;
       float lum = dot(albLin, vec3(0.2126, 0.7152, 0.0722));
       float litW = smoothstep(0.04, 0.50, lum);
       vec3 gradeTint = mix(uShadowTint, uKeyTint, litW);
@@ -2295,7 +2422,7 @@
       vec3 col = wetAlb * gradeTint;
 
       float clearRimGate = clamp(1.0 - uRainFactor * 0.92 - uStormFactor * 0.98 - uRaidFactor * 0.85, 0.0, 1.0);
-      col += wetAlb * uRimColor * (0.22 * uRimStrength * clearRimGate);
+      col += wetAlb * uRimColor * (0.10 * uRimStrength * clearRimGate);
 
       if (uAutumnFactor > 0.01) {
         vec3 autG = mix(vec3(0.88, 0.91, 1.03), vec3(1.14, 0.94, 0.72), litW);
@@ -2312,31 +2439,39 @@
         float swL = dot(col, vec3(0.2126, 0.7152, 0.0722));
         col = mix(col, vec3(swL), uSnowFactor * 0.34);
         col *= mix(vec3(1.0), mix(vec3(0.60, 0.75, 1.04), vec3(0.50, 0.68, 1.04), uNightFactor), uSnowFactor * 0.74);
-        float topHat = smoothstep(0.32, 0.14, loc.y);
+        float topHat = smoothstep(0.30, 0.14, loc.y);
         vec3 sCol = mix(vec3(0.78, 0.88, 1.02), vec3(0.14, 0.24, 0.44), uNightFactor);
-        col = mix(col, sCol, topHat * uSnowFactor * 0.34);
+        col = mix(col, sCol, topHat * uSnowFactor * 0.30);
       }
       if (uLightningFlash > 0.01) {
         col += wetAlb * vec3(0.44, 0.62, 1.05) * (uLightningFlash * 0.28);
       }
 
-      // L3 Bridge Brazier warm illumination as walkers stroll past the 3 stone-pier braziers!
+      // Warm brazier firelight bounce on BOTH L3 Bridge (3 braziers) AND L2 Bridge (4 braziers)!
+      float fireVis = 0.06 + 1.05 * max(uNightFactor, max(uSnowFactor * 0.75, max(uRainFactor * 0.65, uStormFactor * 0.85)));
       if (uClipMode > 0.5 && uClipMode < 1.5) {
         float d1 = length((sceneUv - vec2(0.369, 0.215)) * vec2(1.77, 1.0));
         float d2 = length((sceneUv - vec2(0.422, 0.195)) * vec2(1.77, 1.0));
         float d3 = length((sceneUv - vec2(0.654, 0.215)) * vec2(1.77, 1.0));
         float firePool = exp(-d1 * d1 * 95.0) * 0.95 + exp(-d2 * d2 * 78.0) * 1.15 + exp(-d3 * d3 * 90.0) * 0.95;
-        float fireVis = 0.25 + 0.95 * max(uNightFactor, max(uSnowFactor * 0.75, max(uRainFactor * 0.65, uStormFactor * 0.85)));
-        col += wetAlb * vec3(1.18, 0.54, 0.16) * (firePool * fireVis * 1.35);
+        col += wetAlb * vec3(1.18, 0.54, 0.16) * (firePool * fireVis * 1.25);
+      } else if (uClipMode > 2.5) {
+        float d1 = length((sceneUv - vec2(0.333, 0.626)) * vec2(1.77, 1.0));
+        float d2 = length((sceneUv - vec2(0.373, 0.602)) * vec2(1.77, 1.0));
+        float d3 = length((sceneUv - vec2(0.490, 0.682)) * vec2(1.77, 1.0));
+        float d4 = length((sceneUv - vec2(0.525, 0.655)) * vec2(1.77, 1.0));
+        float firePool = exp(-d1 * d1 * 280.0) + exp(-d2 * d2 * 280.0) + exp(-d3 * d3 * 260.0) + exp(-d4 * d4 * 260.0);
+        col += wetAlb * vec3(1.18, 0.54, 0.16) * (firePool * fireVis * 1.10);
       }
 
       // Atmospheric haze matching bridge/harbor distance
-      float hazeW = (uClipMode > 0.5) ? clamp(uFogStrength * 0.42 + uRainFactor * 0.12 + uSnowFactor * 0.10, 0.0, 0.38)
-                                      : clamp(uFogStrength * 0.28 + uRainFactor * 0.10 + uSnowFactor * 0.08, 0.0, 0.32);
+      bool isL3Mode = (uClipMode > 0.5 && uClipMode < 2.5);
+      float hazeW = isL3Mode ? clamp(uFogStrength * 0.42 + uRainFactor * 0.12 + uSnowFactor * 0.10, 0.0, 0.38)
+                             : clamp(uFogStrength * 0.28 + uRainFactor * 0.10 + uSnowFactor * 0.08, 0.0, 0.32);
       col = mix(col, uFogColor, hazeW);
 
-      // Composite contact shadow -> walker body -> optional L2 night lantern
-      vec3 shdRgb = vec3(0.02, 0.02, 0.025);
+      // Composite contact shadow -> walker body -> optional restrained L2 night lantern
+      vec3 shdRgb = mix(vec3(0.032, 0.022, 0.015), vec3(0.025, 0.045, 0.090), uSnowFactor * (1.0 - uNightFactor * 0.5));
       float bodyA = tex.a * clipMask;
       float baseA = max(shdA * clipMask, bodyA);
       vec3 outCol = mix(shdRgb, col, smoothstep(0.04, 0.35, bodyA));
@@ -2930,10 +3065,10 @@
     });
   }
 
-  function makePixiTex(img, nearest, repeat) {
+  function makePixiTex(img, nearest, repeat, useMipmap) {
     const bt = PIXI.BaseTexture.from(img, {
       scaleMode: nearest ? PIXI.SCALE_MODES.NEAREST : PIXI.SCALE_MODES.LINEAR,
-      mipmap: PIXI.MIPMAP_MODES.OFF,
+      mipmap: (!nearest && useMipmap) ? PIXI.MIPMAP_MODES.ON : PIXI.MIPMAP_MODES.OFF,
       wrapMode: repeat ? PIXI.WRAP_MODES.REPEAT : PIXI.WRAP_MODES.CLAMP,
       alphaMode: PIXI.ALPHA_MODES.NO_PREMULTIPLIED_ALPHA,
     });
@@ -2972,7 +3107,7 @@
   // 12. ROAD SPLINES (MODULE 3: REAL PAINTED ROADS, ZERO-SPOILER GATED!)
   // =========================================================================
   const ROAD_ROUTES = {
-    // ① Quarry cliff -> Bronze Smelter mountain track (requires quarry + industry)
+    // ① Quarry cliff -> Bronze Smelter switchback dirt track (ends cleanly at smelter yard, ZERO chimney/furnace crossing!)
     quarryToSmelter: {
       requires: ['quarry', 'industry'],
       kind: 0,
@@ -2982,73 +3117,76 @@
         { u: 0.165, v: 0.324, depth: 0.635, scale: 0.80 },
         { u: 0.112, v: 0.356, depth: 0.600, scale: 0.84 },
         { u: 0.082, v: 0.398, depth: 0.556, scale: 0.88 },
-        { u: 0.118, v: 0.440, depth: 0.515, scale: 0.92 },
-        { u: 0.198, v: 0.562, depth: 0.405, scale: 0.98 },
-        { u: 0.285, v: 0.578, depth: 0.390, scale: 1.00 },
-        { u: 0.355, v: 0.588, depth: 0.382, scale: 1.00 },
+        { u: 0.114, v: 0.436, depth: 0.520, scale: 0.90 },
+        { u: 0.138, v: 0.466, depth: 0.492, scale: 0.92 },
+        { u: 0.152, v: 0.492, depth: 0.470, scale: 0.94 },
       ],
     },
-    // ② Harbor -> Stone Arch Bridge -> Winding Hillside -> Citadel Main Gate (requires river + center)
+    // ② West Bridge Approach -> Winding Hillside Road -> Citadel Main Gate (bridge is handled by native 6f walkers!)
     bridgeToCitadel: {
       requires: ['river', 'center'],
       kind: 1,
       pts: [
-        { u: 0.765, v: 0.790, depth: 0.245, scale: 1.08 },
-        { u: 0.695, v: 0.772, depth: 0.258, scale: 1.05 },
-        { u: 0.618, v: 0.738, depth: 0.276, scale: 1.02 },
-        { u: 0.530, v: 0.694, depth: 0.302, scale: 0.98 },
-        { u: 0.445, v: 0.654, depth: 0.326, scale: 0.94 },
-        { u: 0.356, v: 0.632, depth: 0.342, scale: 0.92 },
-        { u: 0.272, v: 0.624, depth: 0.350, scale: 0.90 },
-        { u: 0.242, v: 0.606, depth: 0.365, scale: 0.88 },
+        { u: 0.258, v: 0.606, depth: 0.362, scale: 0.88 },
         { u: 0.335, v: 0.592, depth: 0.380, scale: 0.85 },
-        { u: 0.415, v: 0.545, depth: 0.422, scale: 0.82 },
-        { u: 0.365, v: 0.455, depth: 0.502, scale: 0.78 },
-        { u: 0.415, v: 0.410, depth: 0.545, scale: 0.74 },
-        { u: 0.468, v: 0.390, depth: 0.562, scale: 0.70 },
-        { u: 0.444, v: 0.368, depth: 0.585, scale: 0.68 },
-        { u: 0.471, v: 0.324, depth: 0.625, scale: 0.64 },
+        { u: 0.408, v: 0.548, depth: 0.422, scale: 0.82 },
+        { u: 0.380, v: 0.490, depth: 0.470, scale: 0.80 },
+        { u: 0.368, v: 0.450, depth: 0.506, scale: 0.78 },
+        { u: 0.414, v: 0.410, depth: 0.545, scale: 0.74 },
+        { u: 0.465, v: 0.390, depth: 0.564, scale: 0.70 },
+        { u: 0.444, v: 0.366, depth: 0.588, scale: 0.68 },
+        { u: 0.471, v: 0.324, depth: 0.628, scale: 0.64 },
       ],
     },
-    // ③ Citadel Curtain Wall Battlement Sentry Patrol (requires center)
-    citadelWallPatrol: {
+    // ③A Citadel Left Curtain Wall Battlement Sentry Patrol (strictly west of Main Gate gap!)
+    citadelWallLeft: {
       requires: ['center'],
       kind: 2,
       pts: [
-        { u: 0.312, v: 0.246, depth: 0.680, scale: 0.72 },
-        { u: 0.362, v: 0.264, depth: 0.665, scale: 0.74 },
-        { u: 0.410, v: 0.298, depth: 0.635, scale: 0.76 },
-        { u: 0.472, v: 0.300, depth: 0.632, scale: 0.78 },
-        { u: 0.535, v: 0.304, depth: 0.628, scale: 0.78 },
-        { u: 0.598, v: 0.300, depth: 0.632, scale: 0.76 },
-        { u: 0.658, v: 0.280, depth: 0.650, scale: 0.74 },
-        { u: 0.725, v: 0.266, depth: 0.662, scale: 0.72 },
+        { u: 0.312, v: 0.239, depth: 0.715, scale: 0.70 },
+        { u: 0.358, v: 0.256, depth: 0.700, scale: 0.72 },
+        { u: 0.404, v: 0.289, depth: 0.672, scale: 0.74 },
+      ],
+    },
+    // ③B Citadel Right Curtain Wall Battlement Sentry Patrol (strictly east of Main Gate gap, behind flanking towers!)
+    citadelWallRight: {
+      requires: ['center'],
+      kind: 2,
+      pts: [
+        { u: 0.484, v: 0.292, depth: 0.668, scale: 0.74 },
+        { u: 0.540, v: 0.295, depth: 0.664, scale: 0.74 },
+        { u: 0.600, v: 0.292, depth: 0.668, scale: 0.72 },
+        { u: 0.660, v: 0.273, depth: 0.686, scale: 0.70 },
+        { u: 0.722, v: 0.258, depth: 0.698, scale: 0.68 },
       ],
     },
   };
 
-  // Phase 2: Native 6-Frame Zero-Optical-Flow Walker Paths (L3 Stone Bridge / Far-Shore Quay & L2 Bridge / Harbor)
+  // Phase 2: Native 6-Frame Zero-Optical-Flow Walker Paths (Pixel-Exact Mask Occluded!)
   const L3_WALKER_ROUTES = {
     bridge: {
       clipMode: 1,
+      // Calibrated strictly +15px below measured l3_occluder_masks.R parapet coping (left awning -> behind right FG bush!)
       pts: [
-        { u: 0.145, v: 0.294, depth: 0.54, scale: 0.96 },
-        { u: 0.250, v: 0.281, depth: 0.54, scale: 1.00 },
-        { u: 0.365, v: 0.262, depth: 0.54, scale: 1.04 },
-        { u: 0.430, v: 0.250, depth: 0.54, scale: 1.06 },
-        { u: 0.545, v: 0.236, depth: 0.54, scale: 1.08 },
-        { u: 0.655, v: 0.262, depth: 0.54, scale: 1.04 },
-        { u: 0.755, v: 0.284, depth: 0.54, scale: 0.98 },
-        { u: 0.855, v: 0.314, depth: 0.54, scale: 0.92 },
+        { u: 0.110, v: 0.292, depth: 0.54, scale: 0.94 },
+        { u: 0.200, v: 0.287, depth: 0.54, scale: 0.98 },
+        { u: 0.300, v: 0.273, depth: 0.54, scale: 1.02 },
+        { u: 0.448, v: 0.254, depth: 0.54, scale: 1.05 },
+        { u: 0.543, v: 0.242, depth: 0.54, scale: 1.07 },
+        { u: 0.648, v: 0.268, depth: 0.54, scale: 1.03 },
+        { u: 0.750, v: 0.298, depth: 0.54, scale: 0.98 },
+        { u: 0.850, v: 0.328, depth: 0.54, scale: 0.94 },
+        { u: 0.945, v: 0.333, depth: 0.54, scale: 0.91 },
       ],
     },
     farQuay: {
       clipMode: 2,
+      // Raised +12px onto the true sandstone quay walkway strictly behind jetty posts & stair drop-off!
       pts: [
-        { u: 0.805, v: 0.512, depth: 0.48, scale: 0.96 },
-        { u: 0.865, v: 0.516, depth: 0.48, scale: 1.00 },
-        { u: 0.925, v: 0.518, depth: 0.48, scale: 1.04 },
-        { u: 0.962, v: 0.520, depth: 0.48, scale: 1.05 },
+        { u: 0.836, v: 0.498, depth: 0.48, scale: 0.94 },
+        { u: 0.880, v: 0.500, depth: 0.48, scale: 0.97 },
+        { u: 0.922, v: 0.502, depth: 0.48, scale: 1.00 },
+        { u: 0.954, v: 0.503, depth: 0.48, scale: 1.01 },
       ],
     },
   };
@@ -3056,39 +3194,41 @@
   const L2_WALKER_ROUTES = {
     bridge: {
       requires: ['river'],
+      clipMode: 3, // Pixel-exact L2 near stone parapet + 2 front braziers mask!
       pts: [
-        { u: 0.275, v: 0.634, depth: 0.228, scale: 0.80 },
-        { u: 0.365, v: 0.642, depth: 0.210, scale: 0.86 },
+        { u: 0.275, v: 0.635, depth: 0.228, scale: 0.80 },
+        { u: 0.365, v: 0.641, depth: 0.210, scale: 0.86 },
         { u: 0.460, v: 0.664, depth: 0.178, scale: 0.94 },
-        { u: 0.555, v: 0.714, depth: 0.160, scale: 1.02 },
-        { u: 0.645, v: 0.765, depth: 0.148, scale: 1.10 },
-        { u: 0.722, v: 0.806, depth: 0.142, scale: 1.14 },
+        { u: 0.555, v: 0.719, depth: 0.160, scale: 1.02 },
+        { u: 0.645, v: 0.770, depth: 0.148, scale: 1.08 },
+        { u: 0.712, v: 0.806, depth: 0.142, scale: 1.12 },
       ],
     },
     fgDock: {
       requires: ['river'],
+      clipMode: 0, // Depth + G-channel stall/crate safety mask; stays strictly on sunlit flagstones!
       pts: [
-        { u: 0.466, v: 0.946, depth: 0.172, scale: 1.12 },
-        { u: 0.498, v: 0.922, depth: 0.160, scale: 1.08 },
-        { u: 0.526, v: 0.900, depth: 0.195, scale: 1.04 },
-        { u: 0.550, v: 0.882, depth: 0.205, scale: 1.00 },
+        { u: 0.456, v: 0.938, depth: 0.170, scale: 1.10 },
+        { u: 0.488, v: 0.916, depth: 0.160, scale: 1.06 },
+        { u: 0.520, v: 0.896, depth: 0.190, scale: 1.02 },
       ],
     },
     innerQuay: {
       requires: ['river'],
+      clipMode: 0, // Trimmed clear of left warehouse porch awning post!
       pts: [
-        { u: 0.562, v: 0.654, depth: 0.326, scale: 0.80 },
-        { u: 0.614, v: 0.643, depth: 0.330, scale: 0.78 },
-        { u: 0.662, v: 0.628, depth: 0.360, scale: 0.76 },
+        { u: 0.585, v: 0.649, depth: 0.326, scale: 0.80 },
+        { u: 0.624, v: 0.640, depth: 0.332, scale: 0.78 },
+        { u: 0.660, v: 0.628, depth: 0.358, scale: 0.76 },
       ],
     },
     rightPlaza: {
       requires: ['river'],
+      clipMode: 0, // Trimmed strictly west of house porch awning post & terracotta amphorae!
       pts: [
-        { u: 0.736, v: 0.808, depth: 0.155, scale: 1.04 },
-        { u: 0.768, v: 0.800, depth: 0.225, scale: 1.00 },
-        { u: 0.796, v: 0.794, depth: 0.252, scale: 0.96 },
-        { u: 0.818, v: 0.790, depth: 0.252, scale: 0.92 },
+        { u: 0.732, v: 0.808, depth: 0.155, scale: 1.04 },
+        { u: 0.755, v: 0.802, depth: 0.218, scale: 1.00 },
+        { u: 0.776, v: 0.797, depth: 0.238, scale: 0.96 },
       ],
     },
   };
@@ -3239,6 +3379,8 @@
           loadImage(`${this.expDir}/${ea.fgFramingL3River}${bust}`),
           loadImage(`${this.expDir}/${ea.canvasGrain}${bust}`),
           ea.l2RiverCleanPeople ? loadImage(`${this.expDir}/${ea.l2RiverCleanPeople}${bust}`) : Promise.resolve(null),
+          ea.l2IndustryCleanPeople ? loadImage(`${this.expDir}/${ea.l2IndustryCleanPeople}${bust}`) : Promise.resolve(null),
+          ea.l2BridgeOccluderMask ? loadImage(`${this.expDir}/${ea.l2BridgeOccluderMask}${bust}`) : Promise.resolve(null),
         ]),
         Promise.all([
           loadImage(`${this.l2Dir}/${b2.albedo}${bust}`),
@@ -3262,12 +3404,14 @@
           loadImage(`${this.expDir}/${c3.dir}/${c3.normal}${bust}`),
           loadImage(`${this.expDir}/${c3.dir}/${c3.emissive}${bust}`),
           loadImage(`${this.expDir}/${c3.dir}/${c3.waterMask}${bust}`),
+          c3.occluderMasks ? loadImage(`${this.expDir}/${c3.dir}/${c3.occluderMasks}${bust}`) : Promise.resolve(null),
         ]) : Promise.resolve(null),
         expMan.propsMeta
           ? fetch(`${this.expDir}/${expMan.propsMeta}${bust}`)
               .then((r) => r.json())
               .then(async (meta) => {
                 const pDir = `${this.expDir}/props`;
+                const pRope = meta.boatman && meta.boatman.parts && meta.boatman.parts.rope_coil;
                 const imgs = await Promise.all([
                   loadImage(`${pDir}/${meta.ship.albedo}${bust}`),
                   loadImage(`${pDir}/${meta.ship.normal}${bust}`),
@@ -3277,6 +3421,7 @@
                   loadImage(`${pDir}/${meta.boatman.parts.legs.albedo}${bust}`),
                   loadImage(`${pDir}/${meta.boatman.parts.torso.albedo}${bust}`),
                   loadImage(`${pDir}/${meta.boatman.parts.arm_work.albedo}${bust}`),
+                  pRope ? loadImage(`${pDir}/${pRope.albedo || pRope.file}${bust}`) : Promise.resolve(null),
                 ]);
                 return { meta, imgs };
               })
@@ -3328,6 +3473,8 @@
         fgL3River: makePixiTex(expImgs[5], false, false),
         canvasGrain: makePixiTex(expImgs[6], false, true),   // REPEAT tile!
         l2RiverClean: expImgs[7] ? makePixiTex(expImgs[7], false, false) : null,
+        l2IndustryClean: expImgs[8] ? makePixiTex(expImgs[8], false, false) : null,
+        l2BridgeOccluderMask: expImgs[9] ? makePixiTex(expImgs[9], false, false) : null,
       };
       this.texL2Base = {
         albedo: makePixiTex(l2BaseImgs[0], false, false),
@@ -3351,6 +3498,7 @@
         normal: makePixiTex(l3CleanImgs[2], false, false),
         emissive: makePixiTex(l3CleanImgs[3], false, false),
         water: makePixiTex(l3CleanImgs[4], false, false),
+        occluderMasks: l3CleanImgs[5] ? makePixiTex(l3CleanImgs[5], false, false) : null,
         wind: this.texL3Base.wind,
       } : this.texL3Base;
 
@@ -3361,9 +3509,10 @@
         dockOcc: makePixiTex(propsLoaded.imgs[2], false, false),
         lantern: makePixiTex(propsLoaded.imgs[3], false, false),
         lanternEmi: makePixiTex(propsLoaded.imgs[4], false, false),
-        boatmanLegs: makePixiTex(propsLoaded.imgs[5], false, false),
-        boatmanTorso: makePixiTex(propsLoaded.imgs[6], false, false),
-        boatmanArm: makePixiTex(propsLoaded.imgs[7], false, false),
+        boatmanLegs: makePixiTex(propsLoaded.imgs[5], false, false, true),
+        boatmanTorso: makePixiTex(propsLoaded.imgs[6], false, false, true),
+        boatmanArm: makePixiTex(propsLoaded.imgs[7], false, false, true),
+        boatmanRope: propsLoaded.imgs[8] ? makePixiTex(propsLoaded.imgs[8], false, false, true) : null,
       } : null;
 
       this.walkersMeta = walkersLoaded ? walkersLoaded.meta : null;
@@ -3395,7 +3544,9 @@
         const alphaData = hctx.getImageData(0, 0, meta.rect.w, meta.rect.h).data;
 
         const origAlbedoTex = makePixiTex(imgs[0], false, false);
-        const cleanAlbedoTex = (meta.id === 'river' && this.texExp.l2RiverClean) ? this.texExp.l2RiverClean : null;
+        const cleanAlbedoTex = (meta.id === 'river' && this.texExp.l2RiverClean)
+          ? this.texExp.l2RiverClean
+          : ((meta.id === 'industry' && this.texExp.l2IndustryClean) ? this.texExp.l2IndustryClean : null);
 
         const rec = {
           id: meta.id,
@@ -3476,6 +3627,7 @@
         bloomHalf: this._createRT(W >> 1, H >> 1, false),
         bloomQtrA: this._createRT(W >> 2, H >> 2, false),
         bloomQtrB: this._createRT(W >> 2, H >> 2, false),
+        boatmanComp: this._createRT(256, 256, false),
       };
       this.curRT = {
         albedo: this.rt.albedoA, depth: this.rt.depthA, normal: this.rt.normalA,
@@ -3932,13 +4084,16 @@
       this.l3ShipMesh.position.set(pm.ship.pivotScenePx[0], pm.ship.pivotScenePx[1]);
       this.l3PropsLayer.addChild(this.l3ShipMesh);
 
-      // 3. Independent Rigid-Pendulum Dock Hanging Lantern (pivoted at exact hook!)
+      // 3. Independent Rigid-Pendulum Dock Hanging Lantern (pivoted at exact hook, 2x supersampled!)
       const lpiv = pm.lantern.pivotLocalPx;
+      const lTexW = (pm.lantern.sizePx && pm.lantern.sizePx[0]) || pm.lantern.width;
+      const lTexH = (pm.lantern.sizePx && pm.lantern.sizePx[1]) || pm.lantern.height;
       this.l3LanternPropUniforms = {
         uPlaneOffset: this.l3PropPlaneOffset,
         uSceneRes: sceneRes,
         uLanternTex: tp.lantern,
         uLanternEmi: tp.lanternEmi,
+        uTexelSize: new Float32Array([1 / lTexW, 1 / lTexH]),
         uTime: 0.0,
         uKeyTint: this.l3LitUniforms.uKeyTint,
         uShadowTint: this.l3LitUniforms.uShadowTint,
@@ -3953,81 +4108,97 @@
       this.l3LanternMesh.position.set(pm.lantern.pivotScenePx[0], pm.lantern.pivotScenePx[1]);
       this.l3PropsLayer.addChild(this.l3LanternMesh);
 
-      // 4. 2D Skeletal Cutout Dock Boatman (legs -> torso -> arm_work, grounded contact shadow, 60fps!)
+      // 4. 2D Skeletal Cutout Dock Boatman (4-part offscreen composite -> unified silhouette shader + dual-foot cast shadow!)
       const bm = pm.boatman;
       const cw = bm.canvasSize[0], ch = bm.canvasSize[1];
-      this.l3BoatmanContainer = new PIXI.Container();
-      this.l3BoatmanContainer.position.set(bm.anchorScenePx[0], bm.anchorScenePx[1]);
-
-      // Soft elliptical contact shadow right beneath his sandals on the wooden dock planks
-      const shdCanvas = document.createElement('canvas');
-      shdCanvas.width = 96; shdCanvas.height = 48;
-      const sctx = shdCanvas.getContext('2d');
-      const sg = sctx.createRadialGradient(48, 24, 4, 48, 24, 44);
-      sg.addColorStop(0.0, 'rgba(10, 8, 6, 0.72)');
-      sg.addColorStop(0.55, 'rgba(12, 10, 8, 0.36)');
-      sg.addColorStop(1.0, 'rgba(12, 10, 8, 0.0)');
-      sctx.fillStyle = sg;
-      sctx.fillRect(0, 0, 96, 48);
-      this.boatmanShadowSprite = new PIXI.Sprite(PIXI.Texture.from(shdCanvas));
-      this.boatmanShadowSprite.anchor.set(0.5, 0.5);
-      const cs = bm.contactShadow || { offsetLocalPx: [0, -2], radiusX: 27, radiusY: 7.5, alpha: 0.34 };
-      this.boatmanShadowSprite.position.set(cs.offsetLocalPx[0], cs.offsetLocalPx[1]);
-      this.boatmanShadowSprite.width = cs.radiusX * 2.35;
-      this.boatmanShadowSprite.height = cs.radiusY * 2.55;
-      this.boatmanShadowSprite.alpha = cs.alpha;
-      this.l3BoatmanContainer.addChild(this.boatmanShadowSprite);
-
-      // Scaled skeleton root matching displayScale (~146px tall on wooden dock)
-      this.l3BoatmanRig = new PIXI.Container();
-      this.l3BoatmanRig.scale.set(bm.displayScale);
-      this.l3BoatmanContainer.addChild(this.l3BoatmanRig);
-
-      const makeBoatmanPart = (tex, pivPx) => {
-        const u = {
-          uPlaneOffset: this.l3PropPlaneOffset,
-          uSceneRes: sceneRes,
-          uPartTex: tex,
-          uTexelSize: new Float32Array([1 / cw, 1 / ch]),
-          uKeyTint: this.l3LitUniforms.uKeyTint,
-          uShadowTint: this.l3LitUniforms.uShadowTint,
-          uRimColor: this.l3LitUniforms.uRimColor,
-          uRimStrength: 0.32,
-          uNightFactor: 0.46,
-          uRainFactor: 0.0, uStormFactor: 0.0, uSnowFactor: 0.0, uAutumnFactor: 0.0, uRaidFactor: 0.0,
-          uLightningFlash: 0.0,
-          uLanternPos: new Float32Array([0.278, 0.520]),
-          uLanternInt: 0.0,
-        };
-        const mesh = new PIXI.Mesh(
-          makeQuadGeo(-pivPx[0], -pivPx[1], cw, ch),
-          PIXI.Shader.from(PROP_SCENE_VERT, L3_ACTOR_PROP_FRAG, u)
-        );
-        return { mesh, uniforms: u };
-      };
-
       const pLegs = bm.parts.legs;
       const pTorso = bm.parts.torso;
       const pArm = bm.parts.arm_work;
+      const pRope = bm.parts.rope_coil || null;
 
-      this._bmLegs = makeBoatmanPart(tp.boatmanLegs, pLegs.pivotPx);
-      this._bmLegs.mesh.position.set(pLegs.offsetFromParentPx[0], pLegs.offsetFromParentPx[1]);
-      this.l3BoatmanRig.addChild(this._bmLegs.mesh);
+      // Offscreen 256x256 rig stage composited in premultiplied raw RGBA so internal joints NEVER trigger silhouette rim!
+      this.boatmanRigStage = new PIXI.Container();
+      this.l3BoatmanRig = new PIXI.Container();
+      this.l3BoatmanRig.position.set(pLegs.pivotPx[0], pLegs.pivotPx[1]);
+      this.boatmanRigStage.addChild(this.l3BoatmanRig);
+
+      const makeRawPartMesh = (tex, pivPx) => new PIXI.Mesh(
+        makeQuadGeo(-pivPx[0], -pivPx[1], cw, ch),
+        PIXI.Shader.from(BASE_VERT, BOATMAN_PART_COMPOSITE_FRAG, { uPartTex: tex })
+      );
+
+      this._bmLegsMesh = makeRawPartMesh(tp.boatmanLegs, pLegs.pivotPx);
+      this._bmLegsMesh.position.set(pLegs.offsetFromParentPx[0], pLegs.offsetFromParentPx[1]);
+      this.l3BoatmanRig.addChild(this._bmLegsMesh);
 
       this.l3BoatmanTorsoNode = new PIXI.Container();
       this.l3BoatmanTorsoNode.position.set(pTorso.offsetFromParentPx[0], pTorso.offsetFromParentPx[1]);
-      this._bmTorso = makeBoatmanPart(tp.boatmanTorso, pTorso.pivotPx);
-      this.l3BoatmanTorsoNode.addChild(this._bmTorso.mesh);
+      this._bmTorsoMesh = makeRawPartMesh(tp.boatmanTorso, pTorso.pivotPx);
+      this.l3BoatmanTorsoNode.addChild(this._bmTorsoMesh);
 
       this.l3BoatmanArmNode = new PIXI.Container();
       this.l3BoatmanArmNode.position.set(pArm.offsetFromParentPx[0], pArm.offsetFromParentPx[1]);
-      this._bmArm = makeBoatmanPart(tp.boatmanArm, pArm.pivotPx);
-      this.l3BoatmanArmNode.addChild(this._bmArm.mesh);
+      if (pRope && tp.boatmanRope) {
+        // Attach gravity-decoupled rope coil BEHIND clenched fingers (index 0) inside arm node!
+        this.l3BoatmanRopeNode = new PIXI.Container();
+        this.l3BoatmanRopeNode.position.set(pRope.offsetFromParentPx[0], pRope.offsetFromParentPx[1]);
+        this._bmRopeMesh = makeRawPartMesh(tp.boatmanRope, pRope.pivotPx);
+        this.l3BoatmanRopeNode.addChild(this._bmRopeMesh);
+        this.l3BoatmanArmNode.addChild(this.l3BoatmanRopeNode);
+      }
+      this._bmArmMesh = makeRawPartMesh(tp.boatmanArm, pArm.pivotPx);
+      this.l3BoatmanArmNode.addChild(this._bmArmMesh);
       this.l3BoatmanTorsoNode.addChild(this.l3BoatmanArmNode);
-
       this.l3BoatmanRig.addChild(this.l3BoatmanTorsoNode);
+
+      // On-stage Boatman Container: Dual-Foot AO + Lower-Right Directional Cast Shadow -> Unified Shaded Composite Quad
+      this.l3BoatmanContainer = new PIXI.Container();
+      this.l3BoatmanContainer.position.set(bm.anchorScenePx[0], bm.anchorScenePx[1]);
+
+      const lfPx = bm.leftFootScenePx || [bm.anchorScenePx[0] - 20.8, bm.anchorScenePx[1] + 0.6];
+      const rfPx = bm.rightFootScenePx || [bm.anchorScenePx[0] + 21.8, bm.anchorScenePx[1] - 2.8];
+      this.l3BoatmanShadowUniforms = {
+        uPlaneOffset: this.l3PropPlaneOffset,
+        uSceneRes: sceneRes,
+        uLeftFootUv: new Float32Array([lfPx[0] / W, lfPx[1] / H]),
+        uRightFootUv: new Float32Array([rfPx[0] / W, rfPx[1] / H]),
+        uNightFactor: 0.46,
+        uRainFactor: 0.0,
+        uStormFactor: 0.0,
+        uSnowFactor: 0.0,
+      };
+      // Generous shadow quad around sandals & lower-right cast direction (ZERO hard canvas edge clipping!)
+      this.l3BoatmanShadowMesh = new PIXI.Mesh(
+        makeQuadGeo(-76, -34, 210, 96),
+        PIXI.Shader.from(PROP_SCENE_VERT, L3_BOATMAN_SHADOW_FRAG, this.l3BoatmanShadowUniforms)
+      );
+      this.l3BoatmanContainer.addChild(this.l3BoatmanShadowMesh);
+
+      this.l3BoatmanUniforms = {
+        uPlaneOffset: this.l3PropPlaneOffset,
+        uSceneRes: sceneRes,
+        uPartTex: this.rt.boatmanComp,
+        uTexelSize: new Float32Array([1 / cw, 1 / ch]),
+        uKeyTint: this.l3LitUniforms.uKeyTint,
+        uShadowTint: this.l3LitUniforms.uShadowTint,
+        uRimColor: this.l3LitUniforms.uRimColor,
+        uRimStrength: 0.32,
+        uNightFactor: 0.46,
+        uRainFactor: 0.0, uStormFactor: 0.0, uSnowFactor: 0.0, uAutumnFactor: 0.0, uRaidFactor: 0.0,
+        uLightningFlash: 0.0,
+        uLanternPos: new Float32Array([0.278, 0.520]),
+        uLanternInt: 0.0,
+        uLightCount: 0,
+        uLightPosRad: this.l3LightPosRad,
+        uLightColInt: this.l3LightColInt,
+      };
+      this.l3BoatmanMesh = new PIXI.Mesh(
+        makeQuadGeo(-pLegs.pivotPx[0], -pLegs.pivotPx[1], cw, ch),
+        PIXI.Shader.from(PROP_SCENE_VERT, L3_ACTOR_PROP_FRAG, this.l3BoatmanUniforms)
+      );
+      this.l3BoatmanMesh.scale.set(bm.displayScale);
+      this.l3BoatmanContainer.addChild(this.l3BoatmanMesh);
       this.l3PropsLayer.addChild(this.l3BoatmanContainer);
-      this._boatmanPartUniforms = [this._bmLegs.uniforms, this._bmTorso.uniforms, this._bmArm.uniforms];
     }
 
     _setupLivingEcosystem() {
@@ -4081,25 +4252,26 @@
         }
       }
 
-      // 2. Module 3: Road-Spline Miniature Caravans & Wall Sentry Patrols (depth-occluded!)
+      // 2. Module 3: Road-Spline Miniature Caravans & Wall Sentry Patrols (depth + water-mask occluded!)
       const caravanDefs = [
-        // Path ① Quarry -> Smelter (ore carts / pack mules)
-        { routeKey: 'quarryToSmelter', u: 0.16, speed:  0.032, pingPong: false, phase: 0.5, basePx: 32 },
-        { routeKey: 'quarryToSmelter', u: 0.62, speed:  0.028, pingPong: false, phase: 3.1, basePx: 30 },
-        // Path ② Stone Bridge -> Citadel Main Gate (merchant caravans & warm moving lanterns)
-        { routeKey: 'bridgeToCitadel', u: 0.18, speed:  0.022, pingPong: false, phase: 1.1, basePx: 36 },
-        { routeKey: 'bridgeToCitadel', u: 0.48, speed: -0.020, pingPong: false, phase: 2.7, basePx: 34 },
-        { routeKey: 'bridgeToCitadel', u: 0.78, speed:  0.021, pingPong: false, phase: 4.8, basePx: 30 },
-        // Path ③ Citadel Wall Rampart Sentry Patrols (dusk/night patrolling torches)
-        { routeKey: 'citadelWallPatrol', u: 0.22, speed:  0.024, pingPong: true, phase: 0.9, basePx: 26 },
-        { routeKey: 'citadelWallPatrol', u: 0.55, speed: -0.020, pingPong: true, phase: 3.4, basePx: 26 },
-        { routeKey: 'citadelWallPatrol', u: 0.84, speed: -0.022, pingPong: true, phase: 5.2, basePx: 26 },
+        // Path ① Quarry -> Smelter switchback dirt track (terminates at left yard entrance, never crosses furnace/shed!)
+        { routeKey: 'quarryToSmelter', u: 0.20, speed:  0.030, pingPong: false, phase: 0.5, basePx: 30 },
+        { routeKey: 'quarryToSmelter', u: 0.68, speed:  0.026, pingPong: false, phase: 3.1, basePx: 28 },
+        // Path ② Uphill Hillside Road -> Citadel Main Gate (bridge is now exclusively native 6f walkers!)
+        { routeKey: 'bridgeToCitadel', u: 0.16, speed:  0.024, pingPong: false, phase: 1.1, basePx: 32 },
+        { routeKey: 'bridgeToCitadel', u: 0.52, speed: -0.022, pingPong: false, phase: 2.7, basePx: 30 },
+        { routeKey: 'bridgeToCitadel', u: 0.80, speed:  0.022, pingPong: false, phase: 4.8, basePx: 28 },
+        // Path ③ Citadel Curtain Wall Battlement Sentry Patrols (split left/right of main gate gap!)
+        { routeKey: 'citadelWallLeft',  u: 0.32, speed:  0.032, pingPong: true, phase: 0.9, basePx: 24 },
+        { routeKey: 'citadelWallRight', u: 0.28, speed:  0.024, pingPong: true, phase: 3.4, basePx: 24 },
+        { routeKey: 'citadelWallRight', u: 0.78, speed: -0.026, pingPong: true, phase: 5.2, basePx: 24 },
       ];
       for (const cd of caravanDefs) {
         const routeDef = ROAD_ROUTES[cd.routeKey];
         const sz = cd.basePx;
         const uniforms = {
           uDepth: this.curRT.depth,
+          uWaterMask: this.curRT.water,
           uScenePos: new Float32Array([0.5, 0.5]),
           uSceneSize: new Float32Array([sz / this.W, sz / this.H]),
           uUnitDepth: 0.5,
@@ -4128,9 +4300,13 @@
         const spawnWalker = (targetLayer, arr, def, isL3) => {
           const litRef = isL3 ? this.l3LitUniforms : this.l2LitUniforms;
           const quadPx = def.charPx / charHFrac;
+          const occTex = isL3
+            ? (this.texL3Clean.occluderMasks || PIXI.Texture.EMPTY)
+            : (this.texExp.l2BridgeOccluderMask || PIXI.Texture.EMPTY);
           const uniforms = {
             uWalkerAtlas: this.texWalkers,
             uDepth: isL3 ? this.texL3Clean.depth : this.curRT.depth,
+            uOccluderMask: occTex,
             uFrameIdx: 0.0,
             uRowIdx: def.row,
             uFlipX: def.speed >= 0 ? 1.0 : -1.0,
@@ -4138,8 +4314,8 @@
             uSceneSize: new Float32Array([quadPx / this.W, quadPx / this.H]),
             uAnchorUv: new Float32Array([ax, ay]),
             uUnitDepth: 0.5,
-            uClipMode: isL3 ? def.routeDef.clipMode : 0.0,
-            uCarryLantern: isL3 ? 0.0 : 1.0,
+            uClipMode: def.routeDef.clipMode !== undefined ? def.routeDef.clipMode : 0.0,
+            uCarryLantern: (!isL3 && def.carryLantern) ? 1.0 : 0.0,
             uOpacity: 0.0,
             uTime: 0.0,
             uPhase: def.phase,
@@ -4156,30 +4332,30 @@
           const geo = makeQuadGeo(-quadPx * ax, -quadPx * ay, quadPx, quadPx);
           const mesh = new PIXI.Mesh(geo, PIXI.Shader.from(BASE_VERT, NATIVE_WALKER_FRAG, uniforms));
           targetLayer.addChild(mesh);
-          arr.push({ ...def, quadPx, mesh, uniforms, fps: wm.fps || 6.8 });
+          arr.push({ ...def, quadPx, mesh, uniforms, fps: wm.fps || 6.8, pauseTimer: 0 });
         };
 
-        // 5 L3 Walkers: 4 bidirectional on the stone arch bridge (~34-39px) + 1 on the far-shore right quay (~38px, behind ship!)
+        // 5 L3 Walkers: 4 bidirectional on the stone arch bridge (31-33px matching original crowd, opposing depth lanes!) + 1 on far-shore quay (with turnaround pause!)
         const l3WalkerDefs = [
-          { routeDef: L3_WALKER_ROUTES.bridge,  row: 0, u: 0.16, speed:  0.032, pingPong: false, phase: 0.2, charPx: 35 },
-          { routeDef: L3_WALKER_ROUTES.bridge,  row: 1, u: 0.46, speed:  0.026, pingPong: false, phase: 1.9, charPx: 36 },
-          { routeDef: L3_WALKER_ROUTES.bridge,  row: 0, u: 0.64, speed: -0.030, pingPong: false, phase: 3.4, charPx: 35 },
-          { routeDef: L3_WALKER_ROUTES.bridge,  row: 1, u: 0.84, speed: -0.025, pingPong: false, phase: 4.8, charPx: 34 },
-          { routeDef: L3_WALKER_ROUTES.farQuay, row: 0, u: 0.35, speed:  0.068, pingPong: true,  phase: 2.3, charPx: 38 },
+          { routeDef: L3_WALKER_ROUTES.bridge,  row: 0, u: 0.16, speed:  0.028, pingPong: false, phase: 0.2, charPx: 32.0, laneOffsetV: -0.0022 },
+          { routeDef: L3_WALKER_ROUTES.bridge,  row: 1, u: 0.44, speed:  0.024, pingPong: false, phase: 1.9, charPx: 33.0, laneOffsetV: -0.0022 },
+          { routeDef: L3_WALKER_ROUTES.bridge,  row: 0, u: 0.64, speed: -0.026, pingPong: false, phase: 3.4, charPx: 32.0, laneOffsetV:  0.0022 },
+          { routeDef: L3_WALKER_ROUTES.bridge,  row: 1, u: 0.84, speed: -0.022, pingPong: false, phase: 4.8, charPx: 31.5, laneOffsetV:  0.0022 },
+          { routeDef: L3_WALKER_ROUTES.farQuay, row: 0, u: 0.38, speed:  0.062, pingPong: true,  phase: 2.3, charPx: 35.0, laneOffsetV:  0.0, turnPauseSec: 0.9 },
         ];
         for (const d of l3WalkerDefs) spawnWalker(this.l3WalkerBackLayer, this._l3Walkers, d, true);
 
-        // 9 L2 Miniature Walkers (~12-17px tall) replacing erased static painted people on L2 bridge & harbor!
+        // 9 L2 Miniature Walkers (~13-16.5px) replacing erased static painted people on L2 bridge & harbor (selective night lanterns, separated lanes!)
         const l2WalkerDefs = [
-          { routeDef: L2_WALKER_ROUTES.bridge,     row: 0, u: 0.26, speed:  0.036, pingPong: false, phase: 0.4, charPx: 16.0 },
-          { routeDef: L2_WALKER_ROUTES.bridge,     row: 1, u: 0.56, speed: -0.030, pingPong: false, phase: 2.2, charPx: 16.5 },
-          { routeDef: L2_WALKER_ROUTES.bridge,     row: 0, u: 0.82, speed:  0.032, pingPong: false, phase: 4.1, charPx: 16.5 },
-          { routeDef: L2_WALKER_ROUTES.fgDock,     row: 0, u: 0.28, speed:  0.065, pingPong: true,  phase: 1.1, charPx: 16.5 },
-          { routeDef: L2_WALKER_ROUTES.fgDock,     row: 1, u: 0.72, speed: -0.055, pingPong: true,  phase: 3.6, charPx: 16.0 },
-          { routeDef: L2_WALKER_ROUTES.innerQuay,  row: 0, u: 0.25, speed:  0.072, pingPong: true,  phase: 0.8, charPx: 14.5 },
-          { routeDef: L2_WALKER_ROUTES.innerQuay,  row: 1, u: 0.74, speed: -0.064, pingPong: true,  phase: 2.9, charPx: 14.5 },
-          { routeDef: L2_WALKER_ROUTES.rightPlaza, row: 1, u: 0.30, speed:  0.068, pingPong: true,  phase: 1.7, charPx: 15.5 },
-          { routeDef: L2_WALKER_ROUTES.rightPlaza, row: 0, u: 0.76, speed: -0.074, pingPong: true,  phase: 4.5, charPx: 15.0 },
+          { routeDef: L2_WALKER_ROUTES.bridge,     row: 0, u: 0.24, speed:  0.036, pingPong: false, phase: 0.4, charPx: 15.5, laneOffsetV: -0.0025, carryLantern: true },
+          { routeDef: L2_WALKER_ROUTES.bridge,     row: 1, u: 0.56, speed: -0.030, pingPong: false, phase: 2.2, charPx: 16.0, laneOffsetV:  0.0025, carryLantern: false },
+          { routeDef: L2_WALKER_ROUTES.bridge,     row: 0, u: 0.82, speed:  0.032, pingPong: false, phase: 4.1, charPx: 16.0, laneOffsetV: -0.0025, carryLantern: false },
+          { routeDef: L2_WALKER_ROUTES.fgDock,     row: 0, u: 0.25, speed:  0.060, pingPong: true,  phase: 1.1, charPx: 16.0, laneOffsetV: -0.0022, carryLantern: true,  turnPauseSec: 0.7 },
+          { routeDef: L2_WALKER_ROUTES.fgDock,     row: 1, u: 0.74, speed: -0.052, pingPong: true,  phase: 3.6, charPx: 15.5, laneOffsetV:  0.0022, carryLantern: false, turnPauseSec: 0.8 },
+          { routeDef: L2_WALKER_ROUTES.innerQuay,  row: 0, u: 0.25, speed:  0.066, pingPong: true,  phase: 0.8, charPx: 14.2, laneOffsetV: -0.0018, carryLantern: true,  turnPauseSec: 0.7 },
+          { routeDef: L2_WALKER_ROUTES.innerQuay,  row: 1, u: 0.74, speed: -0.058, pingPong: true,  phase: 2.9, charPx: 14.2, laneOffsetV:  0.0018, carryLantern: false, turnPauseSec: 0.9 },
+          { routeDef: L2_WALKER_ROUTES.rightPlaza, row: 1, u: 0.28, speed:  0.062, pingPong: true,  phase: 1.7, charPx: 15.0, laneOffsetV: -0.0018, carryLantern: true,  turnPauseSec: 0.8 },
+          { routeDef: L2_WALKER_ROUTES.rightPlaza, row: 0, u: 0.74, speed: -0.068, pingPong: true,  phase: 4.5, charPx: 14.6, laneOffsetV:  0.0018, carryLantern: false, turnPauseSec: 0.7 },
         ];
         for (const d of l2WalkerDefs) spawnWalker(this.l2WalkerLayer, this._l2Walkers, d, false);
       }
@@ -4336,6 +4512,7 @@
       }
       for (const c of this._caravans) {
         c.uniforms.uDepth = this.curRT.depth;
+        c.uniforms.uWaterMask = this.curRT.water;
       }
       for (const w of this._l2Walkers) {
         w.uniforms.uDepth = this.curRT.depth;
@@ -4529,13 +4706,15 @@
       if (!force && this._activeCleanPlate === wantClean) return;
       this._activeCleanPlate = wantClean;
 
-      // 1. Swap L2 river zone albedo between people-erased clean plate and original painted statues
-      const rivRec = this.zones.get('river');
-      if (rivRec && rivRec.textures.albedoClean && rivRec.textures.albedoOriginal) {
-        const nextTex = wantClean ? rivRec.textures.albedoClean : rivRec.textures.albedoOriginal;
-        if (rivRec.textures.albedo !== nextTex) {
-          rivRec.textures.albedo = nextTex;
-          this.dirtyComposite = true;
+      // 1. Swap L2 river & industry zone albedos between people-erased clean plates and original painted statues
+      for (const zId of ['river', 'industry']) {
+        const zRec = this.zones.get(zId);
+        if (zRec && zRec.textures.albedoClean && zRec.textures.albedoOriginal) {
+          const nextTex = wantClean ? zRec.textures.albedoClean : zRec.textures.albedoOriginal;
+          if (zRec.textures.albedo !== nextTex) {
+            zRec.textures.albedo = nextTex;
+            this.dirtyComposite = true;
+          }
         }
       }
 
@@ -5403,6 +5582,9 @@
           r.render(this.l2Stage, { renderTexture: this.rt.l2HDR, clear: true });
         }
         if (renderL3) {
+          if (useClean && this.boatmanRigStage && this.rt.boatmanComp) {
+            r.render(this.boatmanRigStage, { renderTexture: this.rt.boatmanComp, clear: true });
+          }
           r.render(this.l3Stage, { renderTexture: this.rt.l3HDR, clear: true });
         }
         if (!isBaseline) {
@@ -5455,7 +5637,7 @@
       const stormGain = 1.0 + effStorm * 0.55;
       const locked = this._lockedAnimPhase;
 
-      // 1. Independent Rigid-Body Ship (waterline pivot heave ±3.5px, roll ±1.3°, horizontal sway ±1.2px)
+      // 1. Independent Rigid-Body Ship (driven directly from props_meta.json motion params!)
       let heave, rollWave, swayWave;
       if (locked !== null) {
         heave = Math.sin(locked);
@@ -5468,16 +5650,19 @@
         rollWave = Math.cos(bgTime * (sFreq * 0.78) + sPh * 1.4);
         swayWave = Math.sin(bgTime * (sFreq * 0.65) + sPh * 0.7);
       }
-      const shipDy = -heave * 3.5 * stormGain; // +pi/2 -> rises -3.5px, -pi/2 -> dips +3.5px
-      const shipDx = swayWave * 1.2 * stormGain;
-      const shipRollRad = rollWave * (1.3 * Math.PI / 180) * stormGain;
+      const bobAmpPx = (pm.ship.motion && pm.ship.motion.bobAmpPx) || 3.5;
+      const rollAmpDeg = (pm.ship.motion && pm.ship.motion.rollAmpDeg) || 0.9;
+      const shipDy = -heave * bobAmpPx * stormGain; // +pi/2 -> rises, -pi/2 -> dips
+      const shipDx = swayWave * 1.15 * stormGain;
+      const shipRollRad = rollWave * (rollAmpDeg * Math.PI / 180) * stormGain;
 
       this._curShipState = { dx: shipDx, dy: shipDy, rollRad: shipRollRad, heaveNorm: -heave };
       this.l3ShipMesh.position.set(pm.ship.pivotScenePx[0] + shipDx, pm.ship.pivotScenePx[1] + shipDy);
       this.l3ShipMesh.rotation = shipRollRad;
 
-      // 2. Independent Rigid-Pendulum Hanging Lantern (±4.5° calm, ±8.5° storm!)
-      const lanternDeg = lerp(4.5, 8.5, effStorm);
+      // 2. Independent Rigid-Pendulum Hanging Lantern (driven from props_meta.json, storm-boosted!)
+      const baseLanternDeg = (pm.lantern.motion && pm.lantern.motion.swayAmpDeg) || 5.5;
+      const lanternDeg = lerp(baseLanternDeg, baseLanternDeg * 1.65, effStorm);
       let lSwing;
       if (locked !== null) {
         lSwing = Math.sin(locked);
@@ -5497,7 +5682,7 @@
       this._liveLanternPos[0] = lCenterPxX / this.W;
       this._liveLanternPos[1] = lCenterPxY / this.H;
 
-      // 3. 2D Skeletal Cutout Dock Boatman (60fps breathing torso + shoulder-pivoted rope tending!)
+      // 3. 2D Skeletal Cutout Dock Boatman (60fps breathing torso + arm + gravity-decoupled rope coil!)
       if (this.l3BoatmanTorsoNode && this.l3BoatmanArmNode) {
         const bm = pm.boatman;
         const pTorso = bm.parts.torso;
@@ -5510,15 +5695,21 @@
         const breathe = Math.sin(bTime * tFreq * 1.45);
         const workWave = Math.sin(bTime * aFreq + aPh) * 0.78 + Math.sin(bTime * (aFreq * 2.0) + aPh * 1.7) * 0.22;
         const torsoBreathPx = breathe * ((pTorso.motion && pTorso.motion.breatheAmpPx) || 0.9);
-        const torsoLeanDeg = workWave * ((pTorso.motion && pTorso.motion.swayAmpDeg) || 1.6);
-        const armSwingDeg = workWave * ((pArm.motion && pArm.motion.swingAmpDeg) || 12.5);
+        const torsoLeanRad = workWave * (((pTorso.motion && pTorso.motion.swayAmpDeg) || 1.6) * Math.PI / 180);
+        const armSwingRad = workWave * (((pArm.motion && pArm.motion.swingAmpDeg) || 6.5) * Math.PI / 180);
 
         this.l3BoatmanTorsoNode.position.set(
           pTorso.offsetFromParentPx[0],
           pTorso.offsetFromParentPx[1] + torsoBreathPx
         );
-        this.l3BoatmanTorsoNode.rotation = torsoLeanDeg * (Math.PI / 180);
-        this.l3BoatmanArmNode.rotation = armSwingDeg * (Math.PI / 180);
+        this.l3BoatmanTorsoNode.rotation = torsoLeanRad;
+        this.l3BoatmanArmNode.rotation = armSwingRad;
+
+        // Gravity counter-rotation + tiny damped pendulum lag keeps coiled rope & tail hanging vertically!
+        if (this.l3BoatmanRopeNode) {
+          const ropeLagRad = Math.cos(bTime * aFreq + aPh) * (1.2 * Math.PI / 180);
+          this.l3BoatmanRopeNode.rotation = -(torsoLeanRad + armSwingRad) + ropeLagRad;
+        }
       }
     }
 
@@ -5564,26 +5755,28 @@
       lp.uRaidFactor = effRaid;
       lp.uLightningFlash = lFlash;
 
-      // 4. Update 2D Skeletal Boatman Parts + Contact Shadow
-      if (this._boatmanPartUniforms) {
-        for (const bu of this._boatmanPartUniforms) {
-          bu.uRimStrength = tod.rimStrength;
-          bu.uNightFactor = tod.nightFactor;
-          bu.uRainFactor = effRain;
-          bu.uStormFactor = effStorm;
-          bu.uSnowFactor = effSnow;
-          bu.uAutumnFactor = effAutumn;
-          bu.uRaidFactor = effRaid;
-          bu.uLightningFlash = lFlash;
-          bu.uLanternPos[0] = this._liveLanternPos[0];
-          bu.uLanternPos[1] = this._liveLanternPos[1];
-          bu.uLanternInt = this._liveLanternInt;
-        }
+      // 4. Update Unified Offscreen-Composited Boatman Shader & Dual-Foot Grounding Shadow
+      if (this.l3BoatmanUniforms) {
+        const bu = this.l3BoatmanUniforms;
+        bu.uRimStrength = tod.rimStrength;
+        bu.uNightFactor = tod.nightFactor;
+        bu.uRainFactor = effRain;
+        bu.uStormFactor = effStorm;
+        bu.uSnowFactor = effSnow;
+        bu.uAutumnFactor = effAutumn;
+        bu.uRaidFactor = effRaid;
+        bu.uLightningFlash = lFlash;
+        bu.uLanternPos[0] = this._liveLanternPos[0];
+        bu.uLanternPos[1] = this._liveLanternPos[1];
+        bu.uLanternInt = this._liveLanternInt;
+        bu.uLightCount = this.l3LitUniforms.uLightCount;
       }
-      if (this.boatmanShadowSprite) {
-        const baseA = (this.propsMeta && this.propsMeta.boatman && this.propsMeta.boatman.contactShadow)
-          ? this.propsMeta.boatman.contactShadow.alpha : 0.34;
-        this.boatmanShadowSprite.alpha = baseA * (1.0 - tod.nightFactor * 0.35) * (1.0 - effRain * 0.25);
+      if (this.l3BoatmanShadowUniforms) {
+        const bsu = this.l3BoatmanShadowUniforms;
+        bsu.uNightFactor = tod.nightFactor;
+        bsu.uRainFactor = effRain;
+        bsu.uStormFactor = effStorm;
+        bsu.uSnowFactor = effSnow;
       }
     }
 
@@ -5602,14 +5795,27 @@
           continue;
         }
 
+        let isPaused = false;
         if (dtSim > 0) {
-          w.u += w.speed * dtSim;
-          if (w.pingPong) {
-            if (w.u > 0.96) { w.u = 0.96; w.speed = -Math.abs(w.speed); }
-            if (w.u < 0.04) { w.u = 0.04; w.speed = Math.abs(w.speed); }
+          if (w.pauseTimer && w.pauseTimer > 0) {
+            w.pauseTimer = Math.max(0, w.pauseTimer - dtSim);
+            isPaused = true;
           } else {
-            if (w.u > 0.99) w.u = 0.01;
-            if (w.u < 0.01) w.u = 0.99;
+            w.u += w.speed * dtSim;
+            if (w.pingPong) {
+              if (w.u > 0.96) {
+                w.u = 0.96;
+                w.speed = -Math.abs(w.speed);
+                if (w.turnPauseSec) { w.pauseTimer = w.turnPauseSec; isPaused = true; }
+              } else if (w.u < 0.04) {
+                w.u = 0.04;
+                w.speed = Math.abs(w.speed);
+                if (w.turnPauseSec) { w.pauseTimer = w.turnPauseSec; isPaused = true; }
+              }
+            } else {
+              if (w.u > 0.99) w.u = 0.01;
+              if (w.u < 0.01) w.u = 0.99;
+            }
           }
         }
 
@@ -5617,23 +5823,25 @@
         const pos = sampleRoute(w.routeDef.pts, w.u);
         const ahead = sampleRoute(w.routeDef.pts, Math.max(0.001, Math.min(0.999, w.u + dirSign * 0.02)));
         const flipX = (ahead.u >= pos.u) ? 1.0 : -1.0;
-        const edgeFade = w.pingPong ? 1.0 : (smoothstepJS(0.01, 0.08, w.u) * smoothstepJS(0.99, 0.92, w.u));
+        const edgeFade = w.pingPong ? 1.0 : (smoothstepJS(0.01, 0.06, w.u) * smoothstepJS(0.99, 0.94, w.u));
         const op = smoothstepJS(0.15, 0.85, minProg) * edgeFade;
 
         // Pure native 6-frame discrete hard-cut playback (6.8 FPS, ZERO optical-flow interpolation!)
-        const frameIdx = Math.floor((bgTime * w.fps + w.phase * 1.7) % 6);
+        // Hold neutral standing passing frame (1) cleanly during brief quay turnaround pauses
+        const frameIdx = isPaused ? 1 : Math.floor((bgTime * w.fps + w.phase * 1.7) % 6);
         const sc = pos.scale;
+        const vPos = pos.v + (w.laneOffsetV || 0);
 
         w.mesh.visible = op > 0.01;
         w.mesh.scale.set(sc);
-        w.mesh.position.set(pos.u * this.W, pos.v * this.H);
-        w.mesh.zIndex = Math.round(pos.v * 10000);
+        w.mesh.position.set(pos.u * this.W, vPos * this.H);
+        w.mesh.zIndex = Math.round(vPos * 10000);
 
         const u = w.uniforms;
         u.uFrameIdx = frameIdx;
         u.uFlipX = flipX;
         u.uScenePos[0] = pos.u;
-        u.uScenePos[1] = pos.v;
+        u.uScenePos[1] = vPos;
         u.uSceneSize[0] = (w.quadPx * sc) / this.W;
         u.uSceneSize[1] = (w.quadPx * sc) / this.H;
         u.uUnitDepth = pos.depth;

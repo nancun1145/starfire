@@ -95,23 +95,62 @@
   },
   "channels": {
     "waterPixelsBefore": 217144,
-    "waterPixelsAfter": 260249,
-    "waterPixelsGained": 43105,
+    "waterPixelsAfter": 254879,
+    "waterPixelsGained": 37735,
     "emissivePixelsBefore": 17958,
-    "emissivePixelsAfter": 15638,
+    "emissivePixelsAfter": 15647,
     "lanternEmissiveRemovedPx": 3199,
     "depthVerification": {
-      "fgDockMeanDepth": 0.1604,
+      "fgDockMeanDepth": 0.1607,
       "rightBridgeArchDepth": 0.52,
       "farShoreHouseBehindArchDepth": 0.6,
       "exposedWaterMaxPlaneErr": 0.09941
     }
   },
   "fileSizesBytes": {
-    "base.webp": 321340,
-    "base_depth.png": 406672,
-    "base_normal.webp": 17576,
-    "base_emissive.webp": 6528,
-    "water_mask.webp": 23248
+    "base.webp": 353304,
+    "base_depth.png": 409978,
+    "base_normal.webp": 27860,
+    "base_emissive.webp": 24172,
+    "water_mask.webp": 118480,
+    "l3_occluder_masks.webp": 6272
+  },
+  "occluderMasks": {
+    "file": "l3_occluder_masks.webp",
+    "resolution": [
+      1344,
+      756
+    ],
+    "lossless": true,
+    "channels": {
+      "R": "L3 bridge walkers foreground occluder (stone parapet coping incl. Pier 2/3 vertical step-ups, 3 bronze brazier bowls & narrow tapering flame cores, far-right bush)",
+      "G": "L3 far-shore quay walkers foreground occluder (4 wooden jetty mooring posts, jetty deck & stone stair lip, foreground right-side terracotta amphora)",
+      "B": "Full foreground wooden dock + corner bollard + restored coiled mooring rope mask (bit-identical to prop_l3_dock_occluder.webp alpha inside sceneRect [810, 520, 200, 160])"
+    },
+    "coveragePct": {
+      "R": 73.9,
+      "G": 10.85,
+      "B": 9.34
+    }
+  },
+  "dockOccluderReference": {
+    "albedo": "../props/prop_l3_dock_occluder.webp",
+    "width": 200,
+    "height": 160,
+    "sceneRect": [
+      810,
+      520,
+      200,
+      160
+    ],
+    "waterOverlapPx": 0
+  },
+  "wave1Fixes": {
+    "dockRopeAndTopEdgeRestored": true,
+    "lanternRingSeamHaloRemoved": true,
+    "lanternEmissiveMax": 0,
+    "waterMaskZeroedOnDockAndLanternWood": true,
+    "underShipWaterRegrainedAndDeochred": true,
+    "fiveBridgeQuayErasureDefectsFixed": true
   }
 }

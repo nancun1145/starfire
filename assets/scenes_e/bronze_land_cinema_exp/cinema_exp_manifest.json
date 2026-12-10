@@ -12,7 +12,9 @@
     "fgFramingL2": "fg_framing_bronze.webp",
     "fgFramingL3River": "fg_l3_river_framing.webp",
     "canvasGrain": "canvas_grain.webp",
-    "l2RiverCleanPeople": "l2_river_clean_people.webp"
+    "l2RiverCleanPeople": "l2_river_clean_people.webp",
+    "l2IndustryCleanPeople": "l2_industry_clean_people.webp",
+    "l2BridgeOccluderMask": "l2_bridge_occluder_mask.webp"
   },
   "l3RiverClean": {
     "dir": "l3_river_clean",
@@ -21,6 +23,7 @@
     "normal": "base_normal.webp",
     "emissive": "base_emissive.webp",
     "waterMask": "water_mask.webp",
+    "occluderMasks": "l3_occluder_masks.webp",
     "meta": "clean_meta.json"
   },
   "propsMeta": "props/props_meta.json",
@@ -35,13 +38,13 @@
     "height": 810,
     "padX": 48,
     "padY": 27,
-    "coveragePct": 10.9
+    "coveragePct": 7.53
   },
   "fgL3River": {
     "width": 1440,
     "height": 810,
     "padX": 48,
     "padY": 27,
-    "coveragePct": 8.27
+    "coveragePct": 3.33
   }
 }
