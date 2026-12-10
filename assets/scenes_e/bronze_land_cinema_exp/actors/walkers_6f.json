@@ -1,0 +1,29 @@
+{
+  "image": "walkers_6f.webp",
+  "cols": 6,
+  "rows": 2,
+  "frameWidth": 128,
+  "frameHeight": 128,
+  "anchor": [
+    64,
+    120
+  ],
+  "fps": 6.8,
+  "facing": "right",
+  "variants": [
+    {
+      "row": 0,
+      "id": "porter",
+      "label": "搬运工",
+      "charHeightPx": 102,
+      "maxFootYDriftPx": 0
+    },
+    {
+      "row": 1,
+      "id": "merchant",
+      "label": "披风商旅",
+      "charHeightPx": 102,
+      "maxFootYDriftPx": 0
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "experiment": "style-e-cinema-depth",
   "baseL2Dir": "./assets/scenes_e/bronze_land",
   "baseL3RiverDir": "./assets/scenes_e/bronze_land_l3_river",
@@ -11,8 +11,20 @@
     "midCutoutAlpha": "mid_cutout_alpha.webp",
     "fgFramingL2": "fg_framing_bronze.webp",
     "fgFramingL3River": "fg_l3_river_framing.webp",
-    "canvasGrain": "canvas_grain.webp"
+    "canvasGrain": "canvas_grain.webp",
+    "l2RiverCleanPeople": "l2_river_clean_people.webp"
   },
+  "l3RiverClean": {
+    "dir": "l3_river_clean",
+    "albedo": "base.webp",
+    "depth": "base_depth.png",
+    "normal": "base_normal.webp",
+    "emissive": "base_emissive.webp",
+    "waterMask": "water_mask.webp",
+    "meta": "clean_meta.json"
+  },
+  "propsMeta": "props/props_meta.json",
+  "walkersMeta": "actors/walkers_6f.json",
   "plane1": {
     "plane1Width": 1536,
     "plane1Height": 420,

@@ -260,6 +260,61 @@
   #bottomHint.hud-hidden { opacity: 0; }
   #bottomHint b { color: var(--gold); font-weight: 600; }
 
+  /* Phase 2: Compact L3 Cutout vs Legacy UV A/B Switch Pill */
+  .prop-mode-row {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-top: 2px;
+  }
+  .prop-mode-btn {
+    border: 1px solid rgba(255, 255, 255, 0.13);
+    background: rgba(255, 255, 255, 0.045);
+    color: #c6d0df;
+    border-radius: 7px;
+    padding: 5.5px 6px;
+    font-size: 10.8px; font-weight: 600;
+    cursor: pointer; transition: all 0.15s ease;
+    text-align: center;
+  }
+  .prop-mode-btn:hover { background: rgba(230, 188, 112, 0.16); color: #fff; }
+  .prop-mode-btn.active {
+    background: linear-gradient(135deg, rgba(84, 206, 152, 0.28), rgba(38, 134, 102, 0.34));
+    border-color: #7ee3b4; color: #e2fff1;
+    box-shadow: 0 0 10px rgba(96, 224, 166, 0.22);
+  }
+  .prop-mode-btn.legacy.active {
+    background: linear-gradient(135deg, rgba(236, 148, 56, 0.32), rgba(164, 72, 26, 0.36));
+    border-color: #ffad60; color: #ffe7cc;
+    box-shadow: 0 0 10px rgba(242, 152, 58, 0.22);
+  }
+  #l3QuickCompare {
+    position: fixed; top: 52px; left: 50%; transform: translateX(-50%);
+    display: none; align-items: center; gap: 3px;
+    padding: 3.5px;
+    background: var(--panel-strong);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(126, 227, 180, 0.36);
+    border-radius: 10px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.52);
+    z-index: 26;
+    transition: opacity 0.22s ease, transform 0.22s ease;
+  }
+  #l3QuickCompare.visible { display: flex; }
+  #l3QuickCompare.hud-hidden { opacity: 0; pointer-events: none; transform: translate(-50%, -10px); }
+  .quick-pill {
+    border: 1px solid transparent; background: transparent; color: #bcc7d8;
+    font-size: 11.4px; font-weight: 600; padding: 4.5px 11px; border-radius: 7px;
+    cursor: pointer; transition: all 0.15s ease; white-space: nowrap;
+  }
+  .quick-pill:hover { color: #fff; background: rgba(255, 255, 255, 0.06); }
+  .quick-pill.active {
+    background: linear-gradient(135deg, rgba(84, 206, 152, 0.30), rgba(38, 134, 102, 0.36));
+    border-color: #7ee3b4; color: #e2fff1;
+  }
+  .quick-pill.legacy.active {
+    background: linear-gradient(135deg, rgba(236, 148, 56, 0.34), rgba(164, 72, 26, 0.38));
+    border-color: #ffad60; color: #ffe7cc;
+  }
+
   #loadingOverlay {
     position: fixed; inset: 0;
     display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
@@ -280,7 +335,7 @@
 
 <div id="loadingOverlay">
   <div class="spinner"></div>
-  <div id="loadingText" style="font-size:13px;color:#e6bc70;letter-spacing:0.5px;">正在加载方案 E 电影级四层景深试验资产...</div>
+  <div id="loadingText" style="font-size:13px;color:#e6bc70;letter-spacing:0.5px;">正在加载方案 E 电影级景深与独立抠图动画试验资产...</div>
 </div>
 
 <div id="stageWrap"></div>
@@ -302,6 +357,12 @@
   <button class="ab-btn baseline-mode" id="btnModeBaseline">🖼️ 旧版单图基线</button>
 </div>
 
+<!-- Phase 2 Floating L3 Cutout vs Legacy UV Comparison Bar (Auto-visible in L3!) -->
+<div id="l3QuickCompare">
+  <button class="quick-pill active" id="btnQuickCutout">✨ 独立抠图+活人动画</button>
+  <button class="quick-pill legacy" id="btnQuickLegacyUv">⚠️ 旧版单图 UV 扭曲</button>
+</div>
+
 <!-- Floating Exit L3 Button -->
 <button id="btnExitL3Float">← 返回山谷全景 L2 <span style="opacity:0.7;font-size:10px;">(ESC / 滚轮缩小)</span></button>
 
@@ -309,6 +370,19 @@
 <button id="hudToggleBtn">🎛 折叠面板</button>
 
 <div id="controlPanel">
+  <div>
+    <div class="sec-title"><span>⚓ 独立抠图与活人动画 (二期)</span><span id="propModeTag" style="color:#8ae6ba;font-weight:600;">零扭曲</span></div>
+    <div class="btn-grid" style="margin-bottom:5px;">
+      <button class="pill-btn l3-btn" id="btnDiveL3">⚓ L3 河港独立动画特写</button>
+    </div>
+    <div class="prop-mode-row">
+      <button class="prop-mode-btn active" id="btnPropCutout">✨ 独立抠图+活人</button>
+      <button class="prop-mode-btn legacy" id="btnPropLegacyUv">⚠️ 旧版 UV 扭曲</button>
+    </div>
+  </div>
+
+  <div class="sec-divider"></div>
+
   <div>
     <div class="sec-title"><span>🌦 动态天气生态</span><span id="weatherTag" style="color:#9eb0c8;font-weight:500;">晴朗</span></div>
     <div class="btn-grid" id="weatherBtns">
@@ -339,12 +413,11 @@
   <div class="sec-divider"></div>
 
   <div>
-    <div class="sec-title"><span>🎥 仪式运镜 · 事件 · 无缝潜入</span></div>
+    <div class="sec-title"><span>🎥 仪式运镜 · 事件</span></div>
     <div class="btn-grid">
       <button class="pill-btn" id="btnWonderCeremony">✨ 奇观落成演出</button>
       <button class="pill-btn danger" id="btnRaid">⚔ 烽火袭扰</button>
       <button class="pill-btn festival" id="btnFestival">🎉 丰收天灯</button>
-      <button class="pill-btn l3-btn" id="btnDiveL3">🔍 潜入河港 L3</button>
       <button class="pill-btn" id="btnResetCam" title="复位视角与事件">↺ 复位</button>
     </div>
   </div>
@@ -364,7 +437,7 @@
 </div>
 
 <div id="bottomHint">
-  <b>移动鼠标 / 拖拽</b>体验四层真视差 · <b>滚轮放大 &gt;1.65×</b> 径向景深无缝潜入河港 L3（<b>&lt;0.90×</b> 或 <b>ESC</b> 退回）· 顶部一键 <b>A/B 对比</b>
+  <b>移动鼠标 / 拖拽</b>体验四层真视差 · <b>⚓ L3 特写 / 滚轮 &gt;1.65×</b> 潜入河港（支持 <b>独立抠图零扭曲 ↔ 旧版 UV 扭曲</b> 一键对比）· <b>ESC</b> 返回 L2
 </div>
 
 <script src="./js/vendor/pixi-legacy.min.js"></script>
@@ -386,11 +459,17 @@
   const layerBadge = document.getElementById('layerBadge');
   const fpsBadge = document.getElementById('fpsBadge');
   const weatherTag = document.getElementById('weatherTag');
+  const propModeTag = document.getElementById('propModeTag');
   const zoomTag = document.getElementById('zoomTag');
   const hourSlider = document.getElementById('hourSlider');
   const hourVal = document.getElementById('hourVal');
   const btnModeCinema = document.getElementById('btnModeCinema');
   const btnModeBaseline = document.getElementById('btnModeBaseline');
+  const btnPropCutout = document.getElementById('btnPropCutout');
+  const btnPropLegacyUv = document.getElementById('btnPropLegacyUv');
+  const btnQuickCutout = document.getElementById('btnQuickCutout');
+  const btnQuickLegacyUv = document.getElementById('btnQuickLegacyUv');
+  const l3QuickCompare = document.getElementById('l3QuickCompare');
   const btnWonderCeremony = document.getElementById('btnWonderCeremony');
   const btnRaid = document.getElementById('btnRaid');
   const btnFestival = document.getElementById('btnFestival');
@@ -414,6 +493,7 @@
     hudCollapsed = !!collapsed;
     controlPanel.classList.toggle('collapsed', hudCollapsed);
     abSwitchWrap.classList.toggle('hud-hidden', hudCollapsed);
+    l3QuickCompare.classList.toggle('hud-hidden', hudCollapsed);
     bottomHint.classList.toggle('hud-hidden', hudCollapsed);
     hudToggleBtn.textContent = hudCollapsed ? '🎛 展开控制' : '🎛 折叠面板';
   }
@@ -422,6 +502,14 @@
     if (!st) return;
     btnModeCinema.classList.toggle('active', st.mode === 'cinema');
     btnModeBaseline.classList.toggle('active', st.mode === 'baseline');
+
+    const isCutout = st.propAnimMode === 'cutout' && st.mode === 'cinema';
+    btnPropCutout.classList.toggle('active', isCutout);
+    btnPropLegacyUv.classList.toggle('active', !isCutout);
+    btnQuickCutout.classList.toggle('active', isCutout);
+    btnQuickLegacyUv.classList.toggle('active', !isCutout);
+    propModeTag.textContent = isCutout ? '零扭曲 · 活人' : '旧版 UV 扭曲';
+    propModeTag.style.color = isCutout ? '#8ae6ba' : '#ffba73';
 
     weatherBtns.forEach((b) => b.classList.toggle('active', b.dataset.weather === st.weather));
     weatherTag.textContent = WEATHER_LABELS[st.weather] || st.weather;
@@ -432,10 +520,11 @@
 
     zoomTag.textContent = st.zoom.toFixed(2) + '×';
     const isL3 = st.layer === 'L3';
-    layerBadge.textContent = isL3 ? 'L3 河港近景' : 'L2 山谷全景';
-    btnDiveL3.textContent = isL3 ? '← 返回全景 L2' : '🔍 潜入河港 L3';
+    layerBadge.textContent = isL3 ? 'L3 河港独立动画特写' : 'L2 山谷全景';
+    btnDiveL3.textContent = isL3 ? '← 返回山谷全景 L2' : '⚓ L3 河港独立动画特写';
     btnDiveL3.classList.toggle('active', isL3);
     btnExitL3Float.classList.toggle('visible', isL3);
+    l3QuickCompare.classList.toggle('visible', isL3);
 
     btnRaid.classList.toggle('active', st.event === 'raid');
     btnFestival.classList.toggle('active', st.event === 'festival');
@@ -457,6 +546,18 @@
         onFps: (fps) => { fpsBadge.textContent = fps + ' FPS'; },
       });
       await engine.init();
+
+      // URL query parameters for direct QA & showcase entry (e.g. ?layer=l3&weather=snow&hour=18.2)
+      const params = new URLSearchParams(window.location.search);
+      const qLayer = (params.get('layer') || '').toLowerCase();
+      const qProp = (params.get('propMode') || '').toLowerCase();
+      const qWeather = (params.get('weather') || '').toLowerCase();
+      const qHour = params.get('hour');
+      if (qProp === 'legacy_uv' || qProp === 'cutout') engine.setPropAnimMode(qProp);
+      if (qWeather && WEATHER_LABELS[qWeather]) engine.setWeather(qWeather, true);
+      if (qHour !== null && isFinite(Number(qHour))) engine.setHour(Number(qHour));
+      if (qLayer === 'l3') engine.enterL3(true);
+
       readyFlag = true;
       syncUI(engine.getState());
       loadingOverlay.classList.add('hidden');
@@ -470,6 +571,13 @@
     btnModeCinema.addEventListener('click', () => engine.setMode('cinema'));
     btnModeBaseline.addEventListener('click', () => engine.setMode('baseline'));
     hudToggleBtn.addEventListener('click', () => setHudCollapsed(!hudCollapsed));
+
+    const selectCutout = () => { engine.setMode('cinema'); engine.setPropAnimMode('cutout'); };
+    const selectLegacyUv = () => { engine.setMode('cinema'); engine.setPropAnimMode('legacy_uv'); };
+    btnPropCutout.addEventListener('click', selectCutout);
+    btnPropLegacyUv.addEventListener('click', selectLegacyUv);
+    btnQuickCutout.addEventListener('click', selectCutout);
+    btnQuickLegacyUv.addEventListener('click', selectLegacyUv);
 
     weatherBtns.forEach((b) => b.addEventListener('click', () => engine.setWeather(b.dataset.weather, false)));
     timeBtns.forEach((b) => b.addEventListener('click', () => engine.setHour(Number(b.dataset.hour))));
@@ -493,6 +601,9 @@
       engine.setEvent('none', { instant: true });
       engine.setWeather('clear', false);
       engine.setHour(17.8);
+      engine.setPropAnimMode('cutout');
+      engine.clearAnimPhase();
+      engine.setDiffFreeze(false);
       engine.resetCamera();
     });
 
@@ -506,6 +617,10 @@
     isReady: () => readyFlag,
     getState: () => engine ? engine.getState() : null,
     setMode: (mode) => { if (engine) { engine.setMode(mode); engine.step(0.016, false); } },
+    setPropAnimMode: (mode) => { if (engine) { engine.setPropAnimMode(mode); engine.step(0.016, false); if (engine.app) engine.app.render(); } },
+    setAnimPhase: (rad) => { if (engine) { engine.setAnimPhase(rad); engine.step(0.016, false); if (engine.app) engine.app.render(); } },
+    clearAnimPhase: () => { if (engine) { engine.clearAnimPhase(); engine.step(0.016, false); if (engine.app) engine.app.render(); } },
+    setDiffFreeze: (frozen) => { if (engine) { engine.setDiffFreeze(frozen); engine.step(0.016, false); if (engine.app) engine.app.render(); } },
     setWeather: (w, instant = true) => { if (engine) { engine.setWeather(w, instant); engine.step(0.016, false); } },
     setHour: (h) => { if (engine) { engine.setHour(h); engine.step(0.016, false); } },
     setParallax: (nx, ny, instant = true) => { if (engine) { engine.setParallax(nx, ny, instant); engine.step(0.016, false); } },

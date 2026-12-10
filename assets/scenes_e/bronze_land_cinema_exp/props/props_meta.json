@@ -1,0 +1,301 @@
+{
+  "version": 1,
+  "sceneResolution": [
+    1344,
+    756
+  ],
+  "baseDir": "./assets/scenes_e/bronze_land_cinema_exp/props",
+  "ship": {
+    "albedo": "prop_l3_ship.webp",
+    "normal": "prop_l3_ship_normal.webp",
+    "width": 413,
+    "height": 507,
+    "sceneRect": [
+      834,
+      155,
+      413,
+      507
+    ],
+    "sceneUVRect": [
+      0.62054,
+      0.20503,
+      0.92783,
+      0.87566
+    ],
+    "pivotLocalPx": [
+      243.18,
+      445.0
+    ],
+    "pivotLocalUV": [
+      0.58881,
+      0.87771
+    ],
+    "pivotScenePx": [
+      1077.18,
+      600.0
+    ],
+    "pivotSceneUV": [
+      0.80147,
+      0.79365
+    ],
+    "motion": {
+      "kind": "ship_bob",
+      "bobAmpPx": 3.5,
+      "rollAmpDeg": 0.9,
+      "freq": 1.35,
+      "phase": 0.8
+    },
+    "dockOccluder": {
+      "albedo": "prop_l3_dock_occluder.webp",
+      "width": 178,
+      "height": 154,
+      "sceneRect": [
+        830,
+        522,
+        178,
+        154
+      ],
+      "polygonScenePx": [
+        [
+          832,
+          526
+        ],
+        [
+          854,
+          535
+        ],
+        [
+          880,
+          545
+        ],
+        [
+          910,
+          556
+        ],
+        [
+          940,
+          567
+        ],
+        [
+          955,
+          572
+        ],
+        [
+          956,
+          556
+        ],
+        [
+          960,
+          551
+        ],
+        [
+          970,
+          550
+        ],
+        [
+          980,
+          552
+        ],
+        [
+          983,
+          558
+        ],
+        [
+          983,
+          577
+        ],
+        [
+          987,
+          581
+        ],
+        [
+          986,
+          591
+        ],
+        [
+          1001,
+          594
+        ],
+        [
+          1002,
+          608
+        ],
+        [
+          991,
+          613
+        ],
+        [
+          991,
+          623
+        ],
+        [
+          994,
+          626
+        ],
+        [
+          993,
+          642
+        ],
+        [
+          983,
+          644
+        ],
+        [
+          982,
+          672
+        ],
+        [
+          956,
+          672
+        ],
+        [
+          955,
+          645
+        ],
+        [
+          943,
+          637
+        ],
+        [
+          943,
+          624
+        ],
+        [
+          832,
+          648
+        ]
+      ]
+    }
+  },
+  "lantern": {
+    "albedo": "prop_l3_lantern.webp",
+    "emissive": "prop_l3_lantern_emissive.webp",
+    "width": 40,
+    "height": 58,
+    "sceneRect": [
+      354,
+      358,
+      40,
+      58
+    ],
+    "sceneUVRect": [
+      0.26339,
+      0.47354,
+      0.29315,
+      0.55026
+    ],
+    "pivotLocalPx": [
+      20.2,
+      2.5
+    ],
+    "pivotLocalUV": [
+      0.505,
+      0.0431
+    ],
+    "pivotScenePx": [
+      374.2,
+      360.5
+    ],
+    "pivotSceneUV": [
+      0.27842,
+      0.47685
+    ],
+    "motion": {
+      "kind": "pendulum_sway",
+      "swayAmpDeg": 5.5,
+      "freq": 1.85,
+      "phase": 1.2
+    }
+  },
+  "boatman": {
+    "canvasSize": [
+      256,
+      256
+    ],
+    "zOrder": [
+      "legs",
+      "torso",
+      "arm_work"
+    ],
+    "anchorSceneUV": [
+      0.435,
+      0.825
+    ],
+    "anchorScenePx": [
+      584.64,
+      623.7
+    ],
+    "displayScale": 0.62393,
+    "displayHeightPx": 146.0,
+    "contactShadow": {
+      "offsetLocalPx": [
+        0.0,
+        -2.0
+      ],
+      "radiusX": 27.0,
+      "radiusY": 7.5,
+      "alpha": 0.34
+    },
+    "parts": {
+      "legs": {
+        "albedo": "boatman_legs.webp",
+        "parent": "root",
+        "pivotPx": [
+          119.0,
+          244.0
+        ],
+        "pivotUV": [
+          0.46484,
+          0.95312
+        ],
+        "offsetFromParentPx": [
+          0.0,
+          0.0
+        ]
+      },
+      "torso": {
+        "albedo": "boatman_torso.webp",
+        "parent": "root",
+        "pivotPx": [
+          117.5,
+          115.5
+        ],
+        "pivotUV": [
+          0.45898,
+          0.45117
+        ],
+        "offsetFromParentPx": [
+          -1.5,
+          -128.5
+        ],
+        "motion": {
+          "breatheAmpPx": 0.9,
+          "swayAmpDeg": 1.6,
+          "freq": 1.15
+        }
+      },
+      "arm_work": {
+        "albedo": "boatman_arm_work.webp",
+        "parent": "torso",
+        "pivotPx": [
+          144.0,
+          78.0
+        ],
+        "pivotUV": [
+          0.5625,
+          0.30469
+        ],
+        "offsetFromParentPx": [
+          26.5,
+          -37.5
+        ],
+        "motion": {
+          "swingAmpDeg": 12.5,
+          "maxSafeDeg": 15.0,
+          "freq": 1.45,
+          "phase": 0.3
+        }
+      }
+    }
+  }
+}

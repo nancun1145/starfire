@@ -1,0 +1,117 @@
+{
+  "sceneId": "bronze_land_l3_river_clean",
+  "resolution": [
+    1344,
+    756
+  ],
+  "alignment": {
+    "measuredShiftPx": [
+      -0.0007,
+      -0.0025
+    ],
+    "appliedShiftPx": [
+      0.0,
+      0.0
+    ],
+    "phaseCorrResponse": 0.9962
+  },
+  "masks": {
+    "untouchedBitIdenticalPct": 78.54,
+    "erasureMaskTotalPct": 21.46,
+    "clusters": {
+      "ship": {
+        "coveragePct": 18.59,
+        "colorMatch": {
+          "gains": [
+            0.9917,
+            0.9881,
+            0.9853
+          ],
+          "biases": [
+            1.94,
+            1.37,
+            1.32
+          ],
+          "ringPx": 58280,
+          "ringMedianDeltaEBefore": 2.24,
+          "ringMedianDeltaEAfter": 2.24
+        }
+      },
+      "lantern": {
+        "coveragePct": 0.31,
+        "colorMatch": {
+          "gains": [
+            0.9516,
+            0.96,
+            0.931
+          ],
+          "biases": [
+            3.55,
+            3.88,
+            7.1
+          ],
+          "ringPx": 3616,
+          "ringMedianDeltaEBefore": 2.45,
+          "ringMedianDeltaEAfter": 3.0
+        }
+      },
+      "bridge_people": {
+        "coveragePct": 1.03,
+        "colorMatch": {
+          "gains": [
+            0.991,
+            1.0,
+            1.0133
+          ],
+          "biases": [
+            1.63,
+            0.0,
+            -1.47
+          ],
+          "ringPx": 31867,
+          "ringMedianDeltaEBefore": 2.24,
+          "ringMedianDeltaEAfter": 2.24
+        }
+      },
+      "quay_people": {
+        "coveragePct": 0.24,
+        "colorMatch": {
+          "gains": [
+            0.9914,
+            0.9907,
+            0.9789
+          ],
+          "biases": [
+            2.12,
+            1.0,
+            2.73
+          ],
+          "ringPx": 8718,
+          "ringMedianDeltaEBefore": 2.45,
+          "ringMedianDeltaEAfter": 2.45
+        }
+      }
+    }
+  },
+  "channels": {
+    "waterPixelsBefore": 217144,
+    "waterPixelsAfter": 260249,
+    "waterPixelsGained": 43105,
+    "emissivePixelsBefore": 17958,
+    "emissivePixelsAfter": 15638,
+    "lanternEmissiveRemovedPx": 3199,
+    "depthVerification": {
+      "fgDockMeanDepth": 0.1604,
+      "rightBridgeArchDepth": 0.52,
+      "farShoreHouseBehindArchDepth": 0.6,
+      "exposedWaterMaxPlaneErr": 0.09941
+    }
+  },
+  "fileSizesBytes": {
+    "base.webp": 321340,
+    "base_depth.png": 406672,
+    "base_normal.webp": 17576,
+    "base_emissive.webp": 6528,
+    "water_mask.webp": 23248
+  }
+}
