@@ -342,7 +342,8 @@
       if (uDebugView == 3) { gl_FragColor = vec4(nRaw, 1.0); return; }
       if (uDebugView == 4) { gl_FragColor = vec4(emiSrgb, 1.0); return; }
       if (uDebugView == 5) {
-        vec3 wc = mix(albSrgb * 0.3, vec3(0.05, 0.85, 0.95), waterInfo.r);
+        vec3 flowVis = vec3(waterInfo.g, waterInfo.b, 0.55);
+        vec3 wc = mix(albSrgb * 0.25, flowVis, waterInfo.r);
         gl_FragColor = vec4(wc, 1.0);
         return;
       }
@@ -388,43 +389,86 @@
         baseLit *= cMod;
       }
 
-      // 3. Crystal-Clear Living Painterly River Water (crisp flowing directional ripples + pinpoint glints; ZERO foggy veil!)
+      // 3. Curve-Following Dual-Phase Valve Flowmap River Water (exact pixel-space S-curve flow, ZERO static foam or fog!)
       float wCov = waterInfo.r;
-      float wDepth = waterInfo.g;
       vec3 waterFireRefl = vec3(0.0);
 
       if (wCov > 0.02) {
-        vec2 flowDir = normalize(vec2(-0.84, 0.54));
-        vec2 crossDir = vec2(-flowDir.y, flowDir.x);
-        float along = dot(vUv, flowDir);
-        float across = dot(vUv, crossDir);
+        // Decode exact baked S-curve downstream pixel-space flow vector from water_mask.gb
+        vec2 rawFlow = waterInfo.gb * 2.0 - 1.0;
+        float flowSpeed = clamp(length(rawFlow), 0.18, 1.0);
+        vec2 flowDir = (flowSpeed > 0.05) ? (rawFlow / flowSpeed) : normalize(vec2(-0.84, 0.54));
+        // Convert pixel-space unit vector to aspect-exact UV step & isotropic pixel-proportional coords
+        vec2 uvFlow = vec2(flowDir.x / aspect, flowDir.y);
+        vec2 pUv = vec2(vUv.x * aspect, vUv.y);
 
-        // Two crossing perspective-foreshortened flowing wavelet fields (thin crisp water lines, NEVER cloudy fog blobs!)
-        float j1 = vnoise(vec2(along * 18.0 - uTime * 0.65, across * 60.0));
-        float j2 = vnoise(vUv * vec2(52.0, 155.0) - flowDir * (uTime * 1.15) + vec2(4.7, 9.3));
-        float wave1 = sin(along * 96.0 - uTime * 3.1 + j1 * 4.2);
-        float wave2 = sin(vUv.y * 230.0 + vUv.x * 42.0 - uTime * 3.9 + j2 * 3.4);
+        // Dual-Phase Flowmap clock with smooth per-pixel noise jitter (zero pulsing beat!)
+        float jitter = vnoise(pUv * 7.5) * 0.22;
+        float p0 = fract(uTime * 0.30 + jitter);
+        float p1 = fract(uTime * 0.30 + 0.5 + jitter);
+        float fBlend = abs(2.0 * p0 - 1.0);
 
-        // Clean directional ripple gradient for subtle liquid refraction (preserves 100% rich emerald depth!)
-        vec2 wGrad = vec2(wave1 * 0.45 + (j1 - 0.5) * 0.7, wave2 * 0.72 + (j2 - 0.5) * 0.8);
-        vec2 refrUv = clamp(vUv + wGrad * (0.00095 * (0.35 + 0.65 * wDepth)), vec2(0.002), vec2(0.998));
-        float refrIsW = texture2D(uWaterMask, refrUv).r;
-        vec3 refrAlb = pow(max(texture2D(uAlbedo, mix(vUv, refrUv, refrIsW)).rgb, vec3(0.0)), vec3(2.2));
-        vec3 waterCol = mix(baseLit, refrAlb * gradeTint, 0.52);
+        // Advect painting's OWN emerald water brushstrokes continuously downstream along exact uvFlow!
+        float advAmp = 0.022 * flowSpeed;
+        vec2 advUv0 = clamp(vUv - uvFlow * (p0 - 0.5) * advAmp, vec2(0.002), vec2(0.998));
+        vec2 advUv1 = clamp(vUv - uvFlow * (p1 - 0.5) * advAmp, vec2(0.002), vec2(0.998));
+        float w0 = smoothstep(0.45, 0.90, texture2D(uWaterMask, advUv0).r);
+        float w1 = smoothstep(0.45, 0.90, texture2D(uWaterMask, advUv1).r);
+        vec3 alb0 = pow(max(texture2D(uAlbedo, mix(vUv, advUv0, w0)).rgb, vec3(0.0)), vec3(2.2));
+        vec3 alb1 = pow(max(texture2D(uAlbedo, mix(vUv, advUv1, w1)).rgb, vec3(0.0)), vec3(2.2));
+        vec3 advAlb = mix(alb0, alb1, fBlend);
+        // Delta-apply advected pigment onto baseLit -> 0% seam at shoreline & preserves cloud shadows + rim lighting
+        vec3 waterCol = max(vec3(0.0), baseLit + (advAlb - albLin) * gradeTint * 0.85);
 
-        // Subtle multiplicative ripple light/shadow modulation (NO additive grey sheen, NO milky foam fog!)
-        float rippleMod = (wave1 * 0.036 + wave2 * 0.028) * (0.40 + 0.60 * wDepth);
-        waterCol *= (1.0 + rippleMod);
+        // Perspective-scaled isotropic coordinates so ripples stay true to local bend angle everywhere (ESE -> S -> SW)
+        float persp = mix(1.42, 0.88, clamp((vUv.y - 0.48) / 0.50, 0.0, 1.0));
+        float rDist = 0.062 * flowSpeed / persp;
+        vec2 rUv0 = pUv - flowDir * p0 * rDist;
+        vec2 rUv1 = pUv - flowDir * p1 * rDist;
+        float rFreq = 68.0 * persp;
+        vec2 stepF = flowDir * (0.0075 / persp);
+        // 5-tap directional elongation strictly along local flowDir -> organic painted current streaks curving with bends
+        float n0 = (
+          vnoise((rUv0 - stepF * 2.0) * rFreq) +
+          vnoise((rUv0 - stepF) * rFreq) +
+          vnoise(rUv0 * rFreq) +
+          vnoise((rUv0 + stepF) * rFreq) +
+          vnoise((rUv0 + stepF * 2.0) * rFreq)
+        ) * 0.20;
+        float n1 = (
+          vnoise((rUv1 - stepF * 2.0) * rFreq) +
+          vnoise((rUv1 - stepF) * rFreq) +
+          vnoise(rUv1 * rFreq) +
+          vnoise((rUv1 + stepF) * rFreq) +
+          vnoise((rUv1 + stepF * 2.0) * rFreq)
+        ) * 0.20;
+        float nFlow = mix(n0, n1, fBlend);
 
-        // Razor-sharp tiny sun/moon specular glint needles ONLY on steepest ripple crests (98% of river stays rich dark emerald!)
-        float crestSharp = pow(max(0.0, wave1 * 0.5 + 0.5), 9.0) * pow(max(0.0, wave2 * 0.5 + 0.5), 7.0);
-        float glint = crestSharp * smoothstep(0.45, 0.86, j2);
+        // Finer faster capillary wavelets advected strictly along flowDir
+        float fFreq = 136.0 * persp;
+        vec2 fUv0 = pUv - flowDir * p0 * rDist * 1.40 + vec2(6.3, 11.7);
+        vec2 fUv1 = pUv - flowDir * p1 * rDist * 1.40 + vec2(6.3, 11.7);
+        vec2 stepF2 = flowDir * (0.0042 / persp);
+        float f0 = (vnoise((fUv0 - stepF2) * fFreq) + vnoise(fUv0 * fFreq) + vnoise((fUv0 + stepF2) * fFreq)) / 3.0;
+        float f1 = (vnoise((fUv1 - stepF2) * fFreq) + vnoise(fUv1 * fFreq) + vnoise((fUv1 + stepF2) * fFreq)) / 3.0;
+        float fFlow = mix(f0, f1, fBlend);
+
+        // Crisp multiplicative current ripple shading (deep rich emerald troughs & bright sunlit crests, ZERO milky fog!)
+        waterCol *= (1.0 + ((nFlow - 0.5) * 0.30 + (fFlow - 0.5) * 0.16) * flowSpeed);
+
+        // Slender, live, flowing painted current filaments streaming downstream along the exact river bend!
+        float filament = smoothstep(0.63, 0.80, nFlow) * smoothstep(0.54, 0.78, fFlow) * smoothstep(0.38, 0.92, flowSpeed);
+        vec3 foamTint = mix(vec3(0.64, 0.80, 0.74), vec3(0.20, 0.36, 0.52), uNightFactor) * max(uKeyTint, vec3(0.36));
+        waterCol = mix(waterCol, foamTint, filament * mix(0.28, 0.18, uNightFactor));
+
+        // Razor-sharp tiny 1-2px sun/moon specular glints strictly on steepest flowing wave crests
+        float glint = pow(clamp(nFlow, 0.0, 1.0), 8.0) * pow(clamp(fFlow, 0.0, 1.0), 6.0);
         vec3 sparkTint = mix(vec3(1.0, 0.95, 0.80), vec3(0.55, 0.75, 1.0), uNightFactor);
         sparkTint = mix(sparkTint, vec3(1.0, 0.68, 0.30), clamp(uRimStrength * 1.1, 0.0, 0.85) * (1.0 - uNightFactor));
-        waterCol += sparkTint * (glint * mix(0.38, 0.22, uNightFactor) * (0.45 + 0.55 * wDepth));
+        waterCol += sparkTint * (glint * mix(0.65, 0.36, uNightFactor) * flowSpeed);
 
-        float h1 = j1;
-        float h2 = j2;
+        float h1 = nFlow;
+        float h2 = fFlow;
 
         for (int i = 0; i < 16; i++) {
           if (i >= uLightCount) break;

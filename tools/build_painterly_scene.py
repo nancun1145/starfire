@@ -232,12 +232,77 @@ def compute_soft_diff_alpha(
 # Stage 2: Automatic Water Segmentation, 2.5D Depth, Normal & Emissive
 # ============================================================================
 
-def extract_water_mask(rgb: np.ndarray, water_cfg: dict) -> np.ndarray:
+def build_river_flowmap(w: int, h: int, flow_pts: list) -> np.ndarray:
     """
-    Extract RGB water mask:
+    Build a smooth 2D downstream unit flow vector field (h, w, 2) in [-1, 1]
+    following the S-curved river spline (Catmull-Rom resampled).
+    `flow_pts` is ordered UPSTREAM->DOWNSTREAM in normalized [u, v] coordinates.
+    """
+    if not flow_pts or len(flow_pts) < 2:
+        fx = np.full((h, w), -0.84, dtype=np.float32)
+        fy = np.full((h, w),  0.54, dtype=np.float32)
+        return np.stack([fx, fy], axis=-1)
+
+    pts = np.array([[float(p["u"]) if isinstance(p, dict) else float(p[0]),
+                     float(p["v"]) if isinstance(p, dict) else float(p[1])] for p in flow_pts], dtype=np.float32)
+    # Dense Catmull-Rom sampling along the river centerline
+    n_seg = len(pts) - 1
+    samples = []
+    for seg in range(n_seg):
+        p0 = pts[max(0, seg - 1)]
+        p1 = pts[seg]
+        p2 = pts[min(n_seg, seg + 1)]
+        p3 = pts[min(n_seg, seg + 2)]
+        for k in range(16):
+            t = k / 16.0
+            t2, t3 = t * t, t * t * t
+            pt = 0.5 * ((2 * p1) + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t2 + (-p0 + 3 * p1 - 3 * p2 + p3) * t3)
+            samples.append(pt)
+    samples.append(pts[-1])
+    samples = np.array(samples, dtype=np.float32)  # (M, 2) in [0..1]
+    px_pts = np.stack([samples[:, 0] * w, samples[:, 1] * h], axis=-1)
+
+    # Tangent vector in pixel space (points along flow_pts order: UPSTREAM -> DOWNSTREAM)
+    tangents = np.zeros_like(px_pts)
+    tangents[1:-1] = px_pts[2:] - px_pts[:-2]
+    tangents[0] = px_pts[1] - px_pts[0]
+    tangents[-1] = px_pts[-1] - px_pts[-2]
+    t_len = np.hypot(tangents[:, 0], tangents[:, 1])[:, None]
+    tangents /= np.maximum(t_len, 1e-4)
+
+    # Fast quarter-res nearest-centerline projection + wide Gaussian smoothing for graceful curve bending
+    sw, sh = max(64, w // 4), max(36, h // 4)
+    gx = (np.arange(sw, dtype=np.float32) + 0.5) * (w / sw)
+    gy = (np.arange(sh, dtype=np.float32) + 0.5) * (h / sh)
+    xx, yy = np.meshgrid(gx, gy)  # (sh, sw)
+
+    # Vectorized chunked distance to M centerline points
+    d2 = (xx[..., None] - px_pts[None, None, :, 0]) ** 2 + (yy[..., None] - px_pts[None, None, :, 1]) ** 2
+    # Soft Gaussian weighted average over nearest spline neighborhood (eliminates sharp Voronoï creases at bends!)
+    min_d2 = d2.min(axis=-1, keepdims=True)
+    sigma2 = (max(w, h) * 0.032) ** 2
+    wts = np.exp(-(d2 - min_d2) / (2.0 * sigma2))
+    wts /= np.maximum(wts.sum(axis=-1, keepdims=True), 1e-6)
+    fx_s = (wts * tangents[None, None, :, 0]).sum(axis=-1).astype(np.float32)
+    fy_s = (wts * tangents[None, None, :, 1]).sum(axis=-1).astype(np.float32)
+
+    fx_s = cv2.GaussianBlur(fx_s, (15, 15), 4.0)
+    fy_s = cv2.GaussianBlur(fy_s, (15, 15), 4.0)
+    fx = cv2.resize(fx_s, (w, h), interpolation=cv2.INTER_LINEAR)
+    fy = cv2.resize(fy_s, (w, h), interpolation=cv2.INTER_LINEAR)
+    flen = np.hypot(fx, fy)
+    fx /= np.maximum(flen, 1e-4)
+    fy /= np.maximum(flen, 1e-4)
+    return np.stack([fx, fy], axis=-1)
+
+
+def extract_water_mask(rgb: np.ndarray, water_cfg: dict, flowmap_xy: np.ndarray = None) -> np.ndarray:
+    """
+    Extract RGB water mask + Curve-Following Flowmap:
       R = smooth water coverage [0..1]
-      G = normalized water channel depth [0..1] (0=shallow bank, 1=mid-channel)
-      B = shoreline foam/shallow edge hint [0..1]
+      G = downstream flowX * speed * 0.5 + 0.5  (0.5 = 0, 1.0 = +X right, 0.0 = -X left)
+      B = downstream flowY * speed * 0.5 + 0.5  (0.5 = 0, 1.0 = +Y down,  0.0 = -Y up)
+    Length of decoded (G,B)*2-1 smoothly encodes shoreline boundary-layer speed [0.35..1.0].
     """
     h, w = rgb.shape[:2]
     r = rgb[..., 0].astype(np.float32)
@@ -277,15 +342,66 @@ def extract_water_mask(rgb: np.ndarray, water_cfg: dict) -> np.ndarray:
 
     dist = cv2.distanceTransform(clean, cv2.DIST_L2, 5)
     max_d = max(float(np.percentile(dist[clean > 0], 95)) if clean.any() else 1.0, 12.0)
-    w_depth = np.clip(dist / max_d, 0.0, 1.0)
-    w_depth = cv2.GaussianBlur(w_depth, (15, 15), 4.0) * clean.astype(np.float32)
+    shore_speed = np.clip(0.32 + 0.68 * (dist / max(max_d * 0.55, 8.0)), 0.32, 1.0)
+    shore_speed = cv2.GaussianBlur(shore_speed.astype(np.float32), (11, 11), 3.0)
 
     cov = cv2.GaussianBlur(clean.astype(np.float32), (7, 7), 1.6)
-    foam = np.clip(1.0 - dist / 14.0, 0.0, 1.0) * cov
-    foam = cv2.GaussianBlur(foam, (9, 9), 2.2)
+    if flowmap_xy is None:
+        fx = np.full((h, w), -0.84, dtype=np.float32)
+        fy = np.full((h, w),  0.54, dtype=np.float32)
+    else:
+        fx = flowmap_xy[..., 0]
+        fy = flowmap_xy[..., 1]
 
-    out = np.stack([cov, w_depth, foam], axis=-1)
+    g_ch = np.clip(fx * shore_speed * 0.5 + 0.5, 0.0, 1.0)
+    b_ch = np.clip(fy * shore_speed * 0.5 + 0.5, 0.0, 1.0)
+    out = np.stack([cov, g_ch, b_ch], axis=-1)
     return np.clip(np.round(out * 255.0), 0, 255).astype(np.uint8)
+
+
+def soften_static_water_foam(rgb: np.ndarray, water_mask_rgb: np.ndarray) -> np.ndarray:
+    """
+    Gently remove frozen static bright-white mid-stream rapids/foam streaks painted into
+    the static base/river albedo so live shader Flowmap advection & flowing ripples don't
+    fight motionless painted white streaks. Preserves all dark bridge shadows, reflections,
+    rocks, piers, and shoreline detail 100%!
+    """
+    w_bin = (water_mask_rgb[..., 0] > 185).astype(np.uint8)
+    if w_bin.sum() < 200:
+        return rgb
+    # Keep a 4px shoreline margin untouched so rocky foam right against boulders/piers stays crisp
+    interior = cv2.erode(w_bin, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (9, 9)))
+    hsv = cv2.cvtColor(rgb, cv2.COLOR_RGB2HSV)
+    sat = hsv[..., 1].astype(np.float32)
+    lum = cv2.cvtColor(rgb, cv2.COLOR_RGB2GRAY).astype(np.float32)
+
+    # Estimate local non-foam emerald water brightness via 25px eroded-then-smoothed envelope
+    # (morphology OPEN suppresses narrow bright white foam streaks while preserving smooth shadows & reflections!)
+    local_base_lum = cv2.morphologyEx(lum, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (17, 17)))
+    local_base_lum = cv2.GaussianBlur(local_base_lum, (15, 15), 4.0)
+
+    # Narrow bright low-saturation frozen foam streaks standing out sharply above local water tone
+    excess = lum - local_base_lum
+    foam_mask = (
+        (interior > 0)
+        & (excess > 16.0)
+        & (lum > 102.0)
+        & (sat < 105.0)
+    ).astype(np.uint8)
+
+    if foam_mask.sum() < 10:
+        return rgb
+
+    # Dilate by 2px so white halo fringes around frozen foam streaks are cleanly replaced too
+    foam_dil = cv2.dilate(foam_mask, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5))) & interior
+    bgr = cv2.cvtColor(rgb, cv2.COLOR_RGB2BGR)
+    inpainted_bgr = cv2.inpaint(bgr, foam_dil * 255, 6, cv2.INPAINT_TELEA)
+    inpainted_rgb = cv2.cvtColor(inpainted_bgr, cv2.COLOR_BGR2RGB).astype(np.float32)
+
+    # Smooth feathered blend (86% replacement -> eliminates frozen look while retaining subtle oil brush grain!)
+    blend = cv2.GaussianBlur(foam_dil.astype(np.float32), (9, 9), 2.2) * 0.88
+    out = rgb.astype(np.float32) * (1.0 - blend[..., None]) + inpainted_rgb * blend[..., None]
+    return np.clip(np.round(out), 0, 255).astype(np.uint8)
 
 
 def extract_wind_mask(
@@ -728,16 +844,28 @@ def build_scene(input_dir: Path, output_dir: Path, debug_dir: Path = None):
     h, w = base_rgb.shape[:2]
     print(f"[Style-E Pipeline] Loaded base_wild: {base_path.name} ({w}x{h})")
 
-    # 2. Extract base_wild 2.5D channels (water, wind, depth, normal, pure-black emissive)
+    # 2. Build true S-curve downstream Flowmap & extract base_wild 2.5D channels
     horizon_y = float(cfg.get("horizonY", 0.135))
     water_cfg = cfg.get("water", {})
-    base_water = extract_water_mask(base_rgb, water_cfg)
+    flow_pts = water_cfg.get("flowPath")
+    if not flow_pts:
+        # Automatically derive downstream flow polyline by reversing the upstream shipRoute!
+        for zc in cfg.get("zones", []):
+            sr = zc.get("fx", {}).get("shipRoute")
+            if sr and len(sr) >= 2:
+                flow_pts = list(reversed(sr))
+                break
+    flowmap_xy = build_river_flowmap(w, h, flow_pts) if flow_pts else None
+
+    base_water = extract_water_mask(base_rgb, water_cfg, flowmap_xy)
     base_wind = extract_wind_mask(base_rgb, base_water, horizon_y, mode="wild", wind_cfg=cfg.get("wind", {}))
     base_depth = estimate_base_depth(base_rgb, base_water, horizon_y)
     base_normal = compute_painterly_normal(base_rgb, base_depth)
     base_emissive = np.zeros((h, w, 3), dtype=np.uint8)  # 100% pure black!
+    # Clean frozen mid-stream white foam streaks from saved water albedo (keep raw base_rgb for zone diffing!)
+    base_rgb_export = soften_static_water_foam(base_rgb, base_water)
 
-    save_webp(base_rgb, output_dir / "base_wild.webp", quality=92)
+    save_webp(base_rgb_export, output_dir / "base_wild.webp", quality=92)
     Image.fromarray(encode_rg16(base_depth), mode="RGB").save(
         output_dir / "base_wild_depth.png", format="PNG", compress_level=6
     )
@@ -745,10 +873,10 @@ def build_scene(input_dir: Path, output_dir: Path, debug_dir: Path = None):
     save_webp(base_emissive, output_dir / "base_wild_emissive.webp", quality=90, lossless=True)
     save_webp(base_water, output_dir / "water_mask.webp", quality=92)
     save_webp(base_wind, output_dir / "wind_mask.webp", quality=92)
-    print("  [base_wild] Exported albedo, RG16 depth, soft normal, black emissive, water_mask & wind_mask.")
+    print("  [base_wild] Exported clean-water albedo, RG16 depth, soft normal, black emissive, flowmap water_mask & wind_mask.")
 
     # Track composited previews for optional debug inspection
-    comp_albedo = base_rgb.astype(np.float32).copy()
+    comp_albedo = base_rgb_export.astype(np.float32).copy()
     comp_depth = base_depth.copy()
     comp_emissive = np.zeros((h, w, 3), dtype=np.float32)
 
@@ -795,11 +923,13 @@ def build_scene(input_dir: Path, output_dir: Path, debug_dir: Path = None):
         y1 = min(h, int(ys.max()) + pad + 1)
         cw, ch = x1 - x0, y1 - y0
 
-        # Optional zone replacement water mask (e.g. bridge masonry + sculpted harbor basin)
+        # Optional zone replacement water mask (e.g. bridge masonry + sculpted harbor basin) + flowmap
         zone_water_full = None
         water_asset_name = None
+        aligned_export_rgb = aligned_rgb
         if zcfg.get("replacesWater", False):
-            zone_water_full = extract_water_mask(aligned_rgb, water_cfg)
+            zone_water_full = extract_water_mask(aligned_rgb, water_cfg, flowmap_xy)
+            aligned_export_rgb = soften_static_water_foam(aligned_rgb, zone_water_full)
             a8_crop = np.clip(np.round(alpha[y0:y1, x0:x1] * 255.0), 0, 255).astype(np.uint8)
             zw_rgba = np.concatenate([zone_water_full[y0:y1, x0:x1], a8_crop[..., None]], axis=-1)
             water_asset_name = f"zone_{zid}_water.webp"
@@ -821,12 +951,12 @@ def build_scene(input_dir: Path, output_dir: Path, debug_dir: Path = None):
             base_depth, aligned_rgb, alpha, zone_water_full, zcfg, horizon_y
         )
         # Zone soft painterly normal
-        z_normal_full = compute_painterly_normal(aligned_rgb, z_depth_full, alpha)
+        z_normal_full = compute_painterly_normal(aligned_export_rgb, z_depth_full, alpha)
         # Zone emissive (firelights + curated warm windows strictly inside zone)
         z_emissive_full = extract_zone_emissive(base_rgb, aligned_rgb, alpha, zcfg)
 
         # Tight-crop all 4 channels to (x0, y0, cw, ch)
-        z_albedo_crop = np.concatenate([aligned_rgb[y0:y1, x0:x1], a8_crop[..., None]], axis=-1)
+        z_albedo_crop = np.concatenate([aligned_export_rgb[y0:y1, x0:x1], a8_crop[..., None]], axis=-1)
         z_depth_crop = encode_rg16(z_depth_full[y0:y1, x0:x1], alpha[y0:y1, x0:x1])
         z_normal_crop = z_normal_full[y0:y1, x0:x1]
         z_emissive_crop = z_emissive_full[y0:y1, x0:x1]
