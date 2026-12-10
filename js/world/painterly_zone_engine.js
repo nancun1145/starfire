@@ -230,7 +230,7 @@
     void main(void) {
       float aspect = uResolution.x / max(uResolution.y, 1.0);
 
-      // --- LAYER 1A: Native-Pixel Wind Sway (olive canopies, reeds & golden terraced wheat!) ---
+      // --- LAYER 1A: Ultra-Subtle Native-Pixel Breeze (delicate sub-pixel sway + rolling wheat light; 0 jelly warp!) ---
       vec2 windInfo = texture2D(uWindMask, vUv).rg;
       float foliageW = windInfo.r;
       float wheatW   = windInfo.g;
@@ -238,39 +238,47 @@
       float wheatGust = 0.0;
 
       if (uDebugView == 0 && (foliageW > 0.015 || wheatW > 0.015)) {
-        float gust = 0.65 + 0.35 * sin(uTime * 0.88 - vUv.x * 8.5 + vUv.y * 2.8);
-        float fSwayX = sin(uTime * 1.95 + vUv.x * 29.0 + vUv.y * 19.0) * 1.55 * gust;
-        float fSwayY = cos(uTime * 1.45 + vUv.x * 21.0 - vUv.y * 15.0) * 0.50 * gust;
-        float wWave  = sin(uTime * 2.55 - vUv.x * 46.0 + vUv.y * 14.0) * 1.95 * gust;
-        float wLift  = cos(uTime * 2.25 - vUv.x * 38.0 + vUv.y * 12.0) * 0.62 * gust;
+        float gust = 0.62 + 0.38 * sin(uTime * 0.62 - vUv.x * 5.2 + vUv.y * 2.0);
+        float fSwayX = sin(uTime * 1.18 + vUv.x * 13.5 + vUv.y * 9.0) * 0.56 * gust;
+        float fSwayY = cos(uTime * 0.92 + vUv.x * 10.5 - vUv.y * 7.5) * 0.16 * gust;
+        float wWave  = sin(uTime * 1.48 - vUv.x * 21.0 + vUv.y * 7.0) * 0.66 * gust;
+        float wLift  = cos(uTime * 1.28 - vUv.x * 17.5 + vUv.y * 6.0) * 0.18 * gust;
         vec2 pxOff = vec2(fSwayX * foliageW + wWave * wheatW, fSwayY * foliageW + wLift * wheatW);
         vec2 candUv = clamp(vUv + pxOff / uResolution, vec2(0.001), vec2(0.999));
         // Prevent pulling neighboring stone wall pixels into swaying foliage/wheat
         vec2 candWind = texture2D(uWindMask, candUv).rg;
         float candW = max(candWind.r, candWind.g);
-        animUv = mix(vUv, candUv, smoothstep(0.04, 0.28, candW));
-        wheatGust = wheatW * max(0.0, sin(uTime * 2.55 - vUv.x * 46.0 + vUv.y * 14.0)) * gust;
+        animUv = mix(vUv, candUv, smoothstep(0.06, 0.32, candW));
+        wheatGust = wheatW * max(0.0, sin(uTime * 1.48 - vUv.x * 21.0 + vUv.y * 7.0)) * gust;
       }
 
-      // --- LAYER 1B: Localized Fire / Furnace Heat Haze Air Refraction (preserves oil flame brushwork!) ---
+      // --- LAYER 1B: Restrained Sub-Pixel Rising Heat Haze (strictly flame tips & hot air column; 0 stone wobble!) ---
       float heatPulse = 0.0;
       if (uDebugView == 0 && uHeatCount > 0) {
         vec2 totalHaze = vec2(0.0);
+        float pxScale = (uDepthGateWidth > 0.08) ? 0.52 : 0.36;
         for (int i = 0; i < 16; i++) {
           if (i >= uHeatCount) break;
           vec2 hp = uHeatSources[i].xy;
-          float hrad = uHeatSources[i].z;
+          float hrad = max(uHeatSources[i].z, 0.006);
           float hstr = uHeatSources[i].w;
           if (hstr <= 0.01) continue;
-          // Vertically stretched rising thermal column centered over & just above the fire mouth
-          vec2 hd = vec2((vUv.x - hp.x) * aspect, (vUv.y - (hp.y - hrad * 0.42)) * 0.66);
-          float d = length(hd);
-          if (d < hrad * 1.65) {
-            float env = exp(-pow(d / max(hrad * 0.76, 0.004), 2.0)) * hstr;
-            float n1 = sin(vUv.y * 235.0 + uTime * 13.8 + vUv.x * 86.0);
-            float n2 = cos(vUv.y * 160.0 + uTime * 9.6 - vUv.x * 112.0);
-            totalHaze += vec2(n1 * 1.55 + n2 * 0.65, -abs(n2) * 0.70) * env;
-            heatPulse += env * (0.5 + 0.5 * n1);
+          // Tight plume strictly over open flame mouth & rising gently upward
+          float dx = (vUv.x - hp.x) * aspect;
+          float above = hp.y - vUv.y; // > 0 above the fire mouth
+          if (abs(dx) < hrad * 0.72 && above > -hrad * 0.16 && above < hrad * 0.88) {
+            float horizEnv = exp(-pow(dx / (hrad * 0.36), 2.0));
+            float vertEnv = smoothstep(-hrad * 0.15, hrad * 0.12, above)
+                          * smoothstep(hrad * 0.88, hrad * 0.16, above);
+            float env = horizEnv * vertEnv * hstr;
+            if (env > 0.008) {
+              vec2 nUv1 = vUv * vec2(84.0, 62.0) + vec2(0.0, uTime * 4.2);
+              vec2 nUv2 = vUv * vec2(155.0, 118.0) + vec2(uTime * 0.7, uTime * 6.5);
+              float nx = (vnoise(nUv1) - 0.5) * 1.05 + (vnoise(nUv2) - 0.5) * 0.45;
+              float ny = (vnoise(nUv1 + vec2(17.3, 9.1)) - 0.5) * 0.40;
+              totalHaze += vec2(nx, ny) * (pxScale * env);
+              heatPulse += env * (0.5 + nx * 0.55);
+            }
           }
         }
         animUv = clamp(animUv + totalHaze / uResolution, vec2(0.001), vec2(0.999));
@@ -327,7 +335,7 @@
 
       // Subtle sunlit golden breeze sheen rippling across swaying wheat terraces
       if (wheatGust > 0.01 && uNightFactor < 0.75) {
-        baseLit += albLin * vec3(1.0, 0.88, 0.56) * (wheatGust * 0.14 * (1.0 - uNightFactor));
+        baseLit += albLin * vec3(1.0, 0.88, 0.56) * (wheatGust * 0.085 * (1.0 - uNightFactor));
       }
 
       // 2. Always-On Slow Drifting Valley Cloud Shadows (day & dawn/dusk)
@@ -354,13 +362,13 @@
         float h2 = fbm2(wp2);
         float h1x = fbm2(wp1 + vec2(0.14, 0.0));
         float h1y = fbm2(wp1 + vec2(0.0, 0.14));
-        vec2 wGrad = vec2(h1x - h1, h1y - h1) * 3.2;
+        vec2 wGrad = vec2(h1x - h1, h1y - h1) * 3.0;
         vec3 Nw = normalize(vec3(-wGrad.x, -wGrad.y, 1.0));
 
-        vec2 refrUv = clamp(vUv + wGrad * (0.0022 * (0.35 + wDepth)), vec2(0.002), vec2(0.998));
+        vec2 refrUv = clamp(vUv + wGrad * (0.0014 * (0.35 + wDepth)), vec2(0.002), vec2(0.998));
         float refrIsW = texture2D(uWaterMask, refrUv).r;
         vec3 refrAlb = pow(max(texture2D(uAlbedo, mix(vUv, refrUv, refrIsW)).rgb, vec3(0.0)), vec3(2.2));
-        vec3 waterCol = mix(baseLit, refrAlb * gradeTint, 0.55);
+        vec3 waterCol = mix(baseLit, refrAlb * gradeTint, 0.42);
 
         vec3 V = vec3(0.0, -0.45, 0.89);
         vec3 H = normalize(V + normalize(vec3(uSunDir.x * 0.7, -abs(uSunDir.y) * 0.6, max(uSunDir.z, 0.25))));
