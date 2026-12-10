@@ -252,27 +252,34 @@
         wheatGust = wheatW * max(0.0, sin(uTime * 1.48 - vUv.x * 21.0 + vUv.y * 7.0)) * gust;
       }
 
-      // --- LAYER 1B: Restrained Sub-Pixel Rising Heat Haze (strictly flame tips & hot air column; 0 stone wobble!) ---
+      // --- LAYER 1B: Dancing Native-Pixel Oil Flames + Ultra-Subtle Rising Air Shimmer (0 stone wobble!) ---
       float heatPulse = 0.0;
+      float flameFlickerBoost = 0.0;
       if (uDebugView == 0 && uHeatCount > 0) {
         vec2 totalHaze = vec2(0.0);
-        float pxScale = (uDepthGateWidth > 0.08) ? 0.52 : 0.36;
+        vec2 totalFlameSway = vec2(0.0);
+        float flameMaskAcc = 0.0;
+        float pxScale = (uDepthGateWidth > 0.08) ? 0.50 : 0.34;
+        float flameAmp = (uDepthGateWidth > 0.08) ? 2.8 : 2.3;
+
         for (int i = 0; i < 16; i++) {
           if (i >= uHeatCount) break;
           vec2 hp = uHeatSources[i].xy;
           float hrad = max(uHeatSources[i].z, 0.006);
           float hstr = uHeatSources[i].w;
           if (hstr <= 0.01) continue;
-          // Tight plume strictly over open flame mouth & rising gently upward
+          float fi = float(i);
           float dx = (vUv.x - hp.x) * aspect;
-          float above = hp.y - vUv.y; // > 0 above the fire mouth
-          if (abs(dx) < hrad * 0.72 && above > -hrad * 0.16 && above < hrad * 0.88) {
+          float aboveAir = hp.y - vUv.y;
+
+          // 1) Restrained sub-pixel air heat shimmer strictly in empty air right above the flame
+          if (abs(dx) < hrad * 0.72 && aboveAir > -hrad * 0.16 && aboveAir < hrad * 0.88) {
             float horizEnv = exp(-pow(dx / (hrad * 0.36), 2.0));
-            float vertEnv = smoothstep(-hrad * 0.15, hrad * 0.12, above)
-                          * smoothstep(hrad * 0.88, hrad * 0.16, above);
+            float vertEnv = smoothstep(-hrad * 0.15, hrad * 0.12, aboveAir)
+                          * smoothstep(hrad * 0.88, hrad * 0.16, aboveAir);
             float env = horizEnv * vertEnv * hstr;
             if (env > 0.008) {
-              vec2 nUv1 = vUv * vec2(84.0, 62.0) + vec2(0.0, uTime * 4.2);
+              vec2 nUv1 = vUv * vec2(84.0, 62.0) + vec2(0.0, uTime * 4.2 + fi * 1.3);
               vec2 nUv2 = vUv * vec2(155.0, 118.0) + vec2(uTime * 0.7, uTime * 6.5);
               float nx = (vnoise(nUv1) - 0.5) * 1.05 + (vnoise(nUv2) - 0.5) * 0.45;
               float ny = (vnoise(nUv1 + vec2(17.3, 9.1)) - 0.5) * 0.40;
@@ -280,8 +287,41 @@
               heatPulse += env * (0.5 + nx * 0.55);
             }
           }
+
+          // 2) True wind-swaying flame tongue motion strictly pinned at brazier rim & licking toward flame tip
+          float baseV = hp.y + hrad * 0.40;
+          float aboveRim = baseV - vUv.y;
+          if (abs(dx) < hrad * 0.80 && aboveRim > 0.0 && aboveRim < hrad * 1.15) {
+            float fHoriz = exp(-pow(dx / (hrad * 0.42), 2.0));
+            float tipFrac = smoothstep(0.0, hrad * 0.52, aboveRim) * smoothstep(hrad * 1.15, hrad * 0.45, aboveRim);
+            float fEnv = fHoriz * tipFrac * hstr;
+            if (fEnv > 0.01) {
+              float w1 = sin(uTime * 7.6 + aboveRim * 220.0 + fi * 2.3);
+              float w2 = sin(uTime * 13.2 - aboveRim * 360.0 + fi * 4.7);
+              float lick = sin(uTime * 9.4 + fi * 3.1) * 0.65 + cos(uTime * 15.8 + fi * 1.9) * 0.35;
+              // Downwind right-leaning sway + vertical flame stretch (pull-sampling negates visual motion)
+              float moveX = (w1 * 0.68 + w2 * 0.32 + 0.32) * flameAmp * fEnv;
+              float moveY = (lick * 0.72 + 0.20) * (flameAmp * 0.78) * fEnv;
+              totalFlameSway += vec2(-moveX, moveY);
+              flameMaskAcc = max(flameMaskAcc, fEnv);
+              flameFlickerBoost += fEnv * (w1 * 0.55 + lick * 0.45);
+            }
+          }
         }
-        animUv = clamp(animUv + totalHaze / uResolution, vec2(0.001), vec2(0.999));
+
+        // Apply air shimmer first, then gate flame-tongue dance STRICTLY to painted fire pixels (0 stone warp!)
+        vec2 airUv = clamp(animUv + totalHaze / uResolution, vec2(0.001), vec2(0.999));
+        if (flameMaskAcc > 0.01) {
+          vec2 candFlameUv = clamp(animUv + totalFlameSway / uResolution, vec2(0.001), vec2(0.999));
+          vec3 eHere = texture2D(uEmissive, animUv).rgb;
+          vec3 ePull = texture2D(uEmissive, candFlameUv).rgb;
+          float fHere = smoothstep(0.14, 0.46, eHere.r - eHere.b * 1.05);
+          float fPull = smoothstep(0.14, 0.46, ePull.r - ePull.b * 1.05);
+          float isPaintedFire = max(fHere, fPull);
+          animUv = mix(airUv, candFlameUv, isPaintedFire);
+        } else {
+          animUv = airUv;
+        }
       }
 
       vec3 albSrgb = texture2D(uAlbedo, animUv).rgb;
@@ -435,18 +475,20 @@
       }
       baseLit += pointAcc * dryMask;
 
-      // 5. Auto Dusk/Night Self-Illumination + Native Painted Fire Breathing (0 daytime whiteout!)
+      // 5. Auto Dusk/Night Self-Illumination + Native Painted Fire Dancing & Breathing (0 daytime whiteout!)
       vec3 emiLin = pow(max(emiSrgb, vec3(0.0)), vec3(2.2));
       float emiMag = max(emiSrgb.r, max(emiSrgb.g, emiSrgb.b));
       if (emiMag > 0.004) {
-        float isFire = smoothstep(0.22, 0.55, emiSrgb.r - emiSrgb.b * 1.25);
-        float breath = 0.90 + 0.08 * sin(uTime * 4.2 + vUv.x * 23.0 + vUv.y * 17.0)
-                     + 0.04 * sin(uTime * 11.4 + vUv.y * 31.0)
-                     + clamp(heatPulse, 0.0, 1.0) * 0.08;
-        float fireCurve = smoothstep(0.22, 0.88, uNightFactor);
+        float isFire = smoothstep(0.20, 0.52, emiSrgb.r - emiSrgb.b * 1.15);
+        float breath = 0.88 + 0.10 * sin(uTime * 5.6 + vUv.x * 23.0 + vUv.y * 17.0)
+                     + 0.06 * sin(uTime * 12.8 + vUv.y * 31.0)
+                     + clamp(flameFlickerBoost, -0.35, 0.45) * 0.24
+                     + clamp(heatPulse, 0.0, 1.0) * 0.06;
+        // Subtle natural brightness flicker directly on painted flames even in daylight/dusk
+        baseLit *= mix(1.0, clamp(0.92 + clamp(flameFlickerBoost, -0.45, 0.55) * 0.22, 0.82, 1.16), isFire);
+        float fireCurve = smoothstep(0.18, 0.86, uNightFactor);
         float winCurve  = smoothstep(0.42, 0.92, uNightFactor);
-        // Zero artificial white washout in noon daylight; gentle painted warmth in dusk, rich glow at night
-        float emiGain = mix(winCurve * 1.65, (0.02 + fireCurve * 2.15), isFire) * breath;
+        float emiGain = mix(winCurve * 1.65, (0.04 + fireCurve * 2.15), isFire) * max(breath, 0.55);
         vec3 warmShift = mix(vec3(1.04, 0.68, 0.24), vec3(1.12, 0.48, 0.12), isFire);
         baseLit += emiLin * warmShift * emiGain;
       }
@@ -1460,9 +1502,9 @@
         const ay = (this.shipMeta.anchor && this.shipMeta.anchor[1]) || 0.76;
 
         const shipConfigs = [
-          { u: riverRec.meta.fx.bridgeShipU || 0.315, speed:  0.023, phase: 0.0, sizeMult: 1.04 },
-          { u: 0.72,                                  speed: -0.020, phase: 2.6, sizeMult: 0.94 },
-          { u: 0.89,                                  speed:  0.017, phase: 4.9, sizeMult: 0.90 },
+          { u: riverRec.meta.fx.bridgeShipU || 0.352, speed:  0.021, phase: 0.0, sizeMult: 1.02 },
+          { u: 0.695,                                 speed: -0.019, phase: 2.6, sizeMult: 0.94 },
+          { u: 0.865,                                 speed:  0.021, phase: 4.9, sizeMult: 0.88 },
         ];
 
         for (const cfg of shipConfigs) {
@@ -1535,6 +1577,7 @@
             wakeH,
             u: cfg.u,
             speed: cfg.speed,
+            throttle: 1.0,
             phase: cfg.phase,
             sizeMult: cfg.sizeMult,
           });
@@ -2316,29 +2359,121 @@
       const riverRec = this.zones.get('river');
       const riverProgress = riverRec ? riverRec.progress : 0;
 
-      // 5. L2 River Merchant Fleet: 8-Direction x 4-Frame Rowing Galleys (ZERO crabbing / ZERO snap flip!)
+      // 5. L2 River Merchant Fleet: Collision-Free Two-Way Lanes + Choke Right-of-Way + 8-Dir Rowing Galleys!
       const route = (!this.isSingleMode && riverRec && riverRec.meta.fx) ? riverRec.meta.fx.shipRoute : null;
       if (route && this._ships.length && this.shipMeta) {
         const bowUvs = this.shipMeta.bowUv || [];
-        for (const s of this._ships) {
-          if (riverProgress > 0.02 && !this.state.pausedActors) {
-            // Subtle rhythmic bronze-galley oar-stroke glide surge
-            const oarSurge = 1.0 + 0.12 * Math.sin(this.elapsed * 3.8 + s.phase);
-            s.u += s.speed * oarSurge * dtSec;
-            if (s.u > 0.985) s.u = 0.015;
-            if (s.u < 0.015) s.u = 0.985;
+        const evalLanePos = (uVal, dirSign) => {
+          const pt = sampleRoute(route, uVal);
+          // Always compute upstream (+u) river tangent so left/right banks are consistent
+          const pA = sampleRoute(route, Math.min(0.999, uVal + 0.020));
+          const pB = sampleRoute(route, Math.max(0.001, uVal - 0.020));
+          const ux = (pA.u - pB.u) * this.W;
+          const uy = (pA.v - pB.v) * this.H;
+          const uLen = Math.hypot(ux, uy) || 1.0;
+          const nx = -uy / uLen; // starboard normal for upstream (+u)
+          const ny =  ux / uLen;
+          // Separate starboard lanes strictly in wide open river basins; smoothly merge to 0 in bridge arch & narrow upper reach
+          const openLower  = smoothstepJS(0.04, 0.10, uVal) * smoothstepJS(0.25, 0.17, uVal);
+          const openHarbor = smoothstepJS(0.51, 0.58, uVal) * smoothstepJS(0.81, 0.72, uVal);
+          const laneHalfPx = openLower * 16.5 + openHarbor * 18.0;
+          const offX = nx * laneHalfPx * dirSign;
+          const offY = ny * laneHalfPx * dirSign;
+          return {
+            x: pt.u * this.W + offX,
+            y: pt.v * this.H + offY,
+            u: pt.u + offX / this.W,
+            v: pt.v + offY / this.H,
+            depth: pt.depth,
+            scale: pt.scale,
+          };
+        };
+
+        // Pass A: Deadlock-free asymmetric right-of-way at narrow chokes + wide-basin starboard passing
+        if (riverProgress > 0.02 && !this.state.pausedActors) {
+          // Strict asymmetric priority (upstream has tie-break priority -> mathematically impossible to deadlock!)
+          const bridgeHasDown = () => this._ships.some((o) => o.speed < 0 && o.u > 0.21 && o.u < 0.56);
+          const bridgeHasUp   = () => this._ships.some((o) => o.speed > 0 && o.u > 0.18 && o.u < 0.58);
+          const upperHasDown  = () => this._ships.some((o) => o.speed < 0 && o.u > 0.76 && o.u < 0.965);
+          const upperHasUp    = () => this._ships.some((o) => o.speed > 0 && o.u > 0.73 && o.u < 0.985);
+
+          for (let idx = 0; idx < this._ships.length; idx++) {
+            const s = this._ships[idx];
+            const dirSign = Math.sign(s.speed) || 1;
+            let targetThrottle = 1.0;
+
+            // 1) Bridge arch single-file right-of-way (hold strictly inside wide basin!)
+            if (dirSign > 0 && s.u >= 0.15 && s.u <= 0.21 && bridgeHasDown()) {
+              targetThrottle = 0.0;
+            } else if (dirSign < 0 && s.u >= 0.57 && s.u <= 0.64 && bridgeHasUp()) {
+              targetThrottle = 0.0;
+            }
+
+            // 2) Narrow upper valley reach single-file right-of-way
+            if (dirSign > 0 && s.u >= 0.70 && s.u <= 0.76 && upperHasDown()) {
+              targetThrottle = 0.0;
+            } else if (dirSign < 0 && s.u >= 0.965 && upperHasUp()) {
+              targetThrottle = 0.0;
+            }
+
+            // 3) Same-direction minimum safety spacing (prevents overtaking/clipping!)
+            for (let j = 0; j < this._ships.length; j++) {
+              if (j === idx) continue;
+              const o = this._ships[j];
+              if (Math.sign(o.speed) !== dirSign) continue;
+              let gap = (o.u - s.u) * dirSign;
+              if (gap < 0) gap += 0.97;
+              if (gap > 0.001 && gap < 0.36) {
+                targetThrottle = Math.min(targetThrottle, smoothstepJS(0.24, 0.36, gap));
+              }
+            }
+
+            s.throttle = lerp(s.throttle ?? 1.0, targetThrottle, Math.min(1, dtSec * 5.0));
+            const oarSurge = 1.0 + 0.10 * Math.sin(this.elapsed * 3.8 + s.phase) * s.throttle;
+            let nextU = s.u + s.speed * s.throttle * oarSurge * dtSec;
+            if (nextU > 0.985) nextU = 0.015;
+            if (nextU < 0.015) nextU = 0.985;
+
+            // 4) Asymmetric 2D emergency guard (ONLY downstream yields if a passing edge ever comes too close)
+            if (dirSign < 0 && nextU > 0.04 && nextU < 0.96) {
+              const curPos = evalLanePos(s.u, dirSign);
+              const candPos = evalLanePos(nextU, dirSign);
+              const myRad = 16.5 * curPos.scale * s.sizeMult;
+              let blocked = false;
+              for (let j = 0; j < this._ships.length; j++) {
+                if (j === idx) continue;
+                const o = this._ships[j];
+                if (o.u <= 0.04 || o.u >= 0.96) continue;
+                const oPos = evalLanePos(o.u, Math.sign(o.speed) || 1);
+                const minDist = myRad + 16.5 * oPos.scale * o.sizeMult;
+                const curD = Math.hypot(curPos.x - oPos.x, curPos.y - oPos.y);
+                const candD = Math.hypot(candPos.x - oPos.x, candPos.y - oPos.y);
+                if (candD < minDist && candD < curD) {
+                  blocked = true;
+                  break;
+                }
+              }
+              if (!blocked) s.u = nextU;
+              else s.throttle *= 0.25;
+            } else {
+              s.u = nextU;
+            }
           }
-          const pt = sampleRoute(route, s.u);
+        }
+
+        // Pass B: Render each galley & wake aligned to its true lane tangent & 2.5D compass angle
+        for (const s of this._ships) {
           const dirSign = Math.sign(s.speed) || 1;
+          const pos = evalLanePos(s.u, dirSign);
           const uAhead = Math.max(0.001, Math.min(0.999, s.u + dirSign * 0.024));
           const uBehind = Math.max(0.001, Math.min(0.999, s.u - dirSign * 0.024));
-          const ptAhead = sampleRoute(route, uAhead);
-          const ptBehind = sampleRoute(route, uBehind);
-          const dxPx = (ptAhead.u - ptBehind.u) * this.W;
-          const dyPx = (ptAhead.v - ptBehind.v) * this.H;
+          const posAhead = evalLanePos(uAhead, dirSign);
+          const posBehind = evalLanePos(uBehind, dirSign);
+          const dxPx = posAhead.x - posBehind.x;
+          const dyPx = posAhead.y - posBehind.y;
           const hLen = Math.hypot(dxPx, dyPx) || 1.0;
 
-          // Map 2.5D un-foreshortened tangent heading onto 8 compass cols: E(0), SE(1), S(2), SW(3), W(4), NW(5), N(6), NE(7)
+          // Map 2.5D un-foreshortened lane heading onto 8 compass cols: E(0), SE(1), S(2), SW(3), W(4), NW(5), N(6), NE(7)
           const ang = Math.atan2(dyPx * 1.65, dxPx);
           const dirFloat = ((((ang / (Math.PI * 2)) % 1) + 1) % 1) * 8.0;
           const dirA = Math.floor(dirFloat) % 8;
@@ -2347,10 +2482,11 @@
           const dirBlend = smoothstepJS(0.36, 0.64, frac);
           const bowA = bowUvs[dirA] || [0.5, 0.6];
           const bowB = bowUvs[dirB] || [0.5, 0.6];
-          const rowFrame = Math.floor((this.elapsed * 3.8 + s.phase * 1.7) % 4);
+          const rowRate = lerp(1.2, 3.8, s.throttle ?? 1.0);
+          const rowFrame = Math.floor((this.elapsed * rowRate + s.phase * 1.7) % 4);
 
-          const sc = pt.scale * s.sizeMult;
-          const bobPx = Math.sin(this.elapsed * 2.1 + s.phase) * 1.25;
+          const sc = pos.scale * s.sizeMult;
+          const bobPx = Math.sin(this.elapsed * 2.1 + s.phase) * 1.20;
           const wPx = s.baseW * sc;
           const hPx = s.baseH * sc;
           const wakeWPx = s.wakeW * sc;
@@ -2362,8 +2498,8 @@
 
           s.mesh.visible = visible;
           s.mesh.scale.set(sc);
-          s.mesh.position.set(pt.u * this.W, pt.v * this.H + bobPx);
-          s.mesh.zIndex = Math.round((1.0 - pt.depth) * 10000);
+          s.mesh.position.set(pos.x, pos.y + bobPx);
+          s.mesh.zIndex = Math.round((1.0 - pos.depth) * 10000);
 
           s.uniforms.uDirA = dirA;
           s.uniforms.uDirB = dirB;
@@ -2371,25 +2507,25 @@
           s.uniforms.uRowFrame = rowFrame;
           s.uniforms.uBowUv[0] = lerp(bowA[0], bowB[0], dirBlend);
           s.uniforms.uBowUv[1] = lerp(bowA[1], bowB[1], dirBlend);
-          s.uniforms.uScenePos[0] = pt.u;
-          s.uniforms.uScenePos[1] = pt.v + bobPx / this.H;
+          s.uniforms.uScenePos[0] = pos.u;
+          s.uniforms.uScenePos[1] = pos.v + bobPx / this.H;
           s.uniforms.uSceneSize[0] = wPx / this.W;
           s.uniforms.uSceneSize[1] = hPx / this.H;
-          s.uniforms.uWaterDepth = pt.depth;
+          s.uniforms.uWaterDepth = pos.depth;
           s.uniforms.uOpacity = shipOpacity;
           s.uniforms.uNightFactor = tod.nightFactor;
           s.uniforms.uTime = this.elapsed;
 
           s.wakeMesh.visible = visible;
           s.wakeMesh.scale.set(sc);
-          s.wakeMesh.position.set(pt.u * this.W, pt.v * this.H + 1.5);
-          s.wakeUniforms.uScenePos[0] = pt.u;
-          s.wakeUniforms.uScenePos[1] = pt.v + 1.5 / this.H;
+          s.wakeMesh.position.set(pos.x, pos.y + 1.5);
+          s.wakeUniforms.uScenePos[0] = pos.u;
+          s.wakeUniforms.uScenePos[1] = pos.v + 1.5 / this.H;
           s.wakeUniforms.uSceneSize[0] = wakeWPx / this.W;
           s.wakeUniforms.uSceneSize[1] = wakeHPx / this.H;
           s.wakeUniforms.uHeading[0] = dxPx / hLen;
           s.wakeUniforms.uHeading[1] = dyPx / hLen;
-          s.wakeUniforms.uOpacity = shipOpacity;
+          s.wakeUniforms.uOpacity = shipOpacity * lerp(0.45, 1.0, s.throttle ?? 1.0);
           s.wakeUniforms.uNightFactor = tod.nightFactor;
           s.wakeUniforms.uTime = this.elapsed;
         }
@@ -2625,9 +2761,15 @@
             const b = cenRec.meta.fx.braziers[Math.floor(Math.random() * cenRec.meta.fx.braziers.length)];
             this._spawnBrazierEmber('center', b.u, b.v, false);
           }
-          if (riverProgress > 0.6 && riverRec.meta.fx && riverRec.meta.fx.beacon && Math.random() < 0.55) {
-            const bc = riverRec.meta.fx.beacon;
-            this._spawnBrazierEmber('river', bc.u, bc.v, true);
+          if (riverProgress > 0.6 && riverRec.meta.fx) {
+            if (riverRec.meta.fx.beacon && Math.random() < 0.55) {
+              const bc = riverRec.meta.fx.beacon;
+              this._spawnBrazierEmber('river', bc.u, bc.v, true);
+            }
+            if (riverRec.meta.fx.braziers && Math.random() < 0.62) {
+              const bz = riverRec.meta.fx.braziers[Math.floor(Math.random() * riverRec.meta.fx.braziers.length)];
+              this._spawnBrazierEmber('river', bz.u, bz.v - 0.008, false);
+            }
           }
         }
       }
@@ -2700,26 +2842,26 @@
         }
       }
 
-      // 9. Dusk/Night-ONLY Restrained Amber Flame Whispers (daytime relies 100% on Heat Haze + native brushwork!)
-      const nightFlameEnv = smoothstepJS(0.30, 0.92, tod.nightFactor);
+      // 9. Restrained Swaying Warm-Amber Flame-Tip Accents (pairs with native-pixel shader flame dance; 0 whiteout!)
+      const flameEnv = lerp(0.45, 1.0, smoothstepJS(0.12, 0.88, tod.nightFactor));
       for (const fl of this._flames) {
         const zRec = fl.zoneId ? this.zones.get(fl.zoneId) : null;
         const zProg = fl.zoneId ? (zRec ? zRec.progress : 0) : 1.0;
-        const vis = (zProg > 0.12) && (nightFlameEnv > 0.01);
+        const vis = (zProg > 0.12);
         fl.sp.visible = vis;
         if (!vis) continue;
 
-        const f1 = Math.sin(this.elapsed * 8.6 + fl.phase);
-        const f2 = Math.sin(this.elapsed * 14.3 + fl.phase * 1.9);
-        const sway = (f1 * 0.12 + f2 * 0.07) + 0.07;
-        const stretchY = 1.0 + f1 * 0.14 + f2 * 0.08;
-        const stretchX = 1.0 - f1 * 0.07;
-        const cap = (fl.kind === 'forge') ? 0.34 : 0.26;
-        const a = nightFlameEnv * cap * smoothstepJS(0.12, 0.75, zProg) * (0.86 + 0.14 * f2);
+        const f1 = Math.sin(this.elapsed * 8.4 + fl.phase);
+        const f2 = Math.sin(this.elapsed * 14.2 + fl.phase * 1.9);
+        const sway = (f1 * 0.18 + f2 * 0.10) + 0.11; // gentle downwind breeze lean
+        const stretchY = 1.0 + f1 * 0.20 + f2 * 0.12;
+        const stretchX = 1.0 - f1 * 0.09;
+        const cap = (fl.kind === 'forge') ? 0.34 : ((fl.kind === 'beacon') ? 0.38 : 0.32);
+        const a = flameEnv * cap * smoothstepJS(0.12, 0.75, zProg) * (0.82 + 0.18 * f2);
 
-        fl.sp.position.set(fl.baseX + sway * 1.8, fl.baseY);
+        fl.sp.position.set(fl.baseX + sway * 2.4, fl.baseY - 1.5);
         fl.sp.scale.set(fl.scale * stretchX, fl.scale * stretchY);
-        fl.sp.rotation = sway * 0.55;
+        fl.sp.rotation = sway * 0.72;
         fl.sp.alpha = a;
       }
 
