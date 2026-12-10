@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "experiment": "style-e-cinema-depth",
+  "baseL2Dir": "./assets/scenes_e/bronze_land",
+  "baseL3RiverDir": "./assets/scenes_e/bronze_land_l3_river",
+  "assets": {
+    "skyCloudsTile": "sky_clouds_tile.webp",
+    "farMountains": "far_mountains_plane1.webp",
+    "midCutoutMasks": "mid_cutout_masks.webp",
+    "midCutoutWonder": "mid_cutout_wonder.webp",
+    "midCutoutAlpha": "mid_cutout_alpha.webp",
+    "fgFramingL2": "fg_framing_bronze.webp",
+    "fgFramingL3River": "fg_l3_river_framing.webp",
+    "canvasGrain": "canvas_grain.webp"
+  },
+  "plane1": {
+    "plane1Width": 1536,
+    "plane1Height": 420,
+    "plane1PadX": 96
+  },
+  "fgL2": {
+    "width": 1440,
+    "height": 810,
+    "padX": 48,
+    "padY": 27,
+    "coveragePct": 10.9
+  },
+  "fgL3River": {
+    "width": 1440,
+    "height": 810,
+    "padX": 48,
+    "padY": 27,
+    "coveragePct": 8.27
+  }
+}

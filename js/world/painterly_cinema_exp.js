@@ -1,0 +1,4392 @@
+/**
+ * Starfire (《星火》) — Style E Cinema 4-Plane Depth + Weather + Camera Language Experiment
+ * ========================================================================================
+ * Strictly isolated standalone WebGL2/PixiJS v7 experiment engine.
+ * - Single shared PIXI.Application & single active WebGL2 ticker (ALWAYS === 1!)
+ * - True 4-plane multi-plane parallax camera (0.15x / 0.42x / 1.00x / 1.38x)
+ *   with inter-layer volumetric valley mist, slanted Tyndall god-rays, and soaring birds
+ *   physically sandwiched between Plane 1 (far mountains) and Plane 2 (midground Bronze City).
+ * - Seamless 0.55s GPU radial-blur depth-of-field dive between L2 Valley & L3 River Harbor
+ *   (enableL3Actors: false, preserving 60fps physical micro-motion + 1.40x L3 FG framing).
+ * - True 5-weather system (clear / rain / storm / snow / autumn) 100% synced across L2 & L3.
+ * - Road-spline miniature caravans & night lanterns (depth-occluded, zero-spoiler gated).
+ * - Multi-pass warm-gold HDR Bloom, optional micro tilt-shift DoF, 2.5% oil-canvas linen grain.
+ * - Wonder Reveal Ceremony (1.8s push-in + golden Starfire pillar) + Raid & Festival events.
+ * - Instant A/B comparison toggle: Cinema 4-Plane Full FX <-> Legacy Single-Layer Baseline.
+ */
+(function (global) {
+  'use strict';
+
+  // =========================================================================
+  // 1. SHARED GLSL VERTEX SHADER & MATH HELPERS
+  // =========================================================================
+  const BASE_VERT = `
+    precision highp float;
+    attribute vec2 aVertexPosition;
+    attribute vec2 aUvs;
+    uniform mat3 translationMatrix;
+    uniform mat3 projectionMatrix;
+    varying vec2 vUv;
+    void main(void) {
+      vUv = aUvs;
+      vec3 pos = projectionMatrix * translationMatrix * vec3(aVertexPosition, 1.0);
+      gl_Position = vec4(pos.xy, 0.0, 1.0);
+    }
+  `;
+
+  const GLSL_NOISE = `
+    float hash21(vec2 p) {
+      p = fract(p * vec2(123.34, 456.21));
+      p += dot(p, p + 45.32);
+      return fract(p.x * p.y);
+    }
+    float vnoise(vec2 p) {
+      vec2 i = floor(p);
+      vec2 f = fract(p);
+      vec2 u = f * f * (3.0 - 2.0 * f);
+      return mix(
+        mix(hash21(i), hash21(i + vec2(1.0, 0.0)), u.x),
+        mix(hash21(i + vec2(0.0, 1.0)), hash21(i + vec2(1.0, 1.0)), u.x),
+        u.y
+      );
+    }
+    float fbm2(vec2 p) {
+      mat2 rot = mat2(0.80, -0.60, 0.60, 0.80);
+      float v = 0.56 * vnoise(p);
+      p = rot * p * 2.04 + vec2(11.7, 5.3);
+      v += 0.29 * vnoise(p);
+      p = rot * p * 2.06 + vec2(3.1, 17.9);
+      v += 0.15 * vnoise(p);
+      return v;
+    }
+    float unpackRG16(vec3 d) {
+      return (d.r * 65280.0 + d.g * 255.0) / 65535.0;
+    }
+    vec2 packRG16(float v) {
+      float q = floor(clamp(v, 0.0, 1.0) * 65535.0 + 0.5);
+      float hi = floor(q / 256.0);
+      float lo = q - hi * 256.0;
+      return vec2(hi / 255.0, lo / 255.0);
+    }
+    vec3 encodeHDR(vec3 col) {
+      vec3 c = max(col, vec3(0.0));
+      return clamp(c / (vec3(1.0) + c), 0.0, 0.992);
+    }
+    vec3 decodeHDR(vec3 enc) {
+      vec3 c = clamp(enc, 0.0, 0.988);
+      return c / max(vec3(1.0) - c, vec3(0.012));
+    }
+  `;
+
+  const REVEAL_MASK_FN = `
+    float evalRevealMask(vec2 localUv, float progress, float seed, out float edgeBand) {
+      if (progress >= 0.999) {
+        edgeBand = 0.0;
+        return 1.0;
+      }
+      if (progress <= 0.001) {
+        edgeBand = 0.0;
+        return 0.0;
+      }
+      vec2 rel = (localUv - vec2(0.5, 0.58)) * vec2(1.15, 1.05);
+      float dist = length(rel);
+      float n = fbm2(localUv * 6.5 + vec2(seed * 7.3, seed * 3.1));
+      float field = dist * 0.78 + n * 0.28;
+      float front = progress * 1.38 - 0.14;
+      float m = smoothstep(front + 0.16, front - 0.14, field);
+      float band = exp(-pow((field - front) / 0.085, 2.0)) * sin(progress * 3.14159265);
+      edgeBand = clamp(band, 0.0, 1.0);
+      return m;
+    }
+  `;
+
+  // =========================================================================
+  // 2. G-BUFFER DYNAMIC ZONE COMPOSITORS (ZERO-COPY REUSE OF BRONZE_LAND!)
+  // =========================================================================
+  const CHANNEL_COMP_FRAG = `
+    precision highp float;
+    varying vec2 vUv;
+    uniform sampler2D uPrevTex;
+    uniform sampler2D uZoneTex;
+    uniform vec4  uZoneRect;
+    uniform float uProgress;
+    uniform float uSeed;
+    uniform int   uMode;
+    ${GLSL_NOISE}
+    ${REVEAL_MASK_FN}
+
+    void main(void) {
+      vec4 prev = texture2D(uPrevTex, vUv);
+      vec2 loc = (vUv - uZoneRect.xy) / uZoneRect.zw;
+      if (loc.x < 0.0 || loc.x > 1.0 || loc.y < 0.0 || loc.y > 1.0 || uProgress <= 0.001) {
+        gl_FragColor = prev;
+        return;
+      }
+      vec4 zt = texture2D(uZoneTex, loc);
+      float edgeBand = 0.0;
+      float rMask = evalRevealMask(loc, uProgress, uSeed, edgeBand);
+      float a = clamp(zt.a * rMask, 0.0, 1.0);
+
+      if (uMode == 0) {
+        vec3 col = mix(prev.rgb, zt.rgb, a);
+        col += vec3(0.95, 0.72, 0.30) * (edgeBand * zt.a * 0.28);
+        gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
+      } else if (uMode == 1) {
+        vec3 nPrev = prev.rgb * 2.0 - 1.0;
+        vec3 nZone = zt.rgb * 2.0 - 1.0;
+        vec3 nOut = normalize(mix(nPrev, nZone, a));
+        gl_FragColor = vec4(nOut * 0.5 + 0.5, 1.0);
+      } else if (uMode == 2) {
+        vec3 emi = mix(prev.rgb, zt.rgb, a);
+        emi += vec3(1.0, 0.72, 0.24) * (edgeBand * zt.a * 0.24);
+        gl_FragColor = vec4(clamp(emi, 0.0, 1.0), 1.0);
+      } else {
+        float wBlend = smoothstep(0.18, 0.52, a);
+        gl_FragColor = vec4(mix(prev.rgb, zt.rgb, wBlend), 1.0);
+      }
+    }
+  `;
+
+  const DEPTH_COMP_FRAG = `
+    precision highp float;
+    varying vec2 vUv;
+    uniform sampler2D uPrevDepth;
+    uniform sampler2D uZoneDepth;
+    uniform vec4  uZoneRect;
+    uniform float uProgress;
+    uniform float uSeed;
+    ${GLSL_NOISE}
+    ${REVEAL_MASK_FN}
+
+    void main(void) {
+      vec4 prev = texture2D(uPrevDepth, vUv);
+      vec2 loc = (vUv - uZoneRect.xy) / uZoneRect.zw;
+      if (loc.x < 0.0 || loc.x > 1.0 || loc.y < 0.0 || loc.y > 1.0 || uProgress <= 0.001) {
+        gl_FragColor = prev;
+        return;
+      }
+      vec4 zd = texture2D(uZoneDepth, loc);
+      float edgeBand = 0.0;
+      float rMask = evalRevealMask(loc, uProgress, uSeed, edgeBand);
+      float effA = zd.a * rMask;
+      float dPrev = unpackRG16(prev.rgb);
+      float dZone = unpackRG16(zd.rgb);
+      float dOut = (effA > 0.34) ? dZone : dPrev;
+      gl_FragColor = vec4(packRG16(dOut), 0.0, 1.0);
+    }
+  `;
+
+  // =========================================================================
+  // 3. PLANE 0: DYNAMIC OIL SKYBOX + STARS + DUAL-LAYER DRIFTING CLOUDS + LIGHTNING
+  // =========================================================================
+  const PLANE0_SKY_FRAG = `
+    precision highp float;
+    varying vec2 vUv;
+
+    uniform sampler2D uCloudTex;
+    uniform float uTime;
+    uniform vec2  uParallaxPx;       // Plane 0 parallax offset in UV space
+    uniform vec3  uSkyZenith;        // Linear RGB zenith sky color
+    uniform vec3  uSkyHorizon;       // Linear RGB horizon sky color
+    uniform vec3  uSunGlowCol;       // Linear RGB sun/dusk horizon glow
+    uniform vec2  uSunScreenPos;     // Sun/moon anchor in upper sky UV
+    uniform vec3  uCloudLitCol;      // Linear RGB cloud lit top tint
+    uniform vec3  uCloudShdCol;      // Linear RGB cloud underside tint
+    uniform float uCloudOpacity;     // Cloud coverage intensity
+    uniform float uNightFactor;      // 0=day .. 1=night
+    uniform float uStormFactor;      // 0..1 storm overcast density
+    uniform float uRainFactor;       // 0..1 rain overcast density
+    uniform float uSnowFactor;       // 0..1 winter pale overcast
+    uniform float uRaidFactor;       // 0..1 brooding war sky
+    uniform float uLightningFlash;   // 0..1 flash pulse
+    uniform float uBoltX;            // Horizontal UV of active lightning bolt
+    uniform float uBoltSeed;         // Random bolt shape seed
+
+    ${GLSL_NOISE}
+
+    void main(void) {
+      vec2 uv = vUv + uParallaxPx;
+      // Sky visible mainly in y in [0.0, 0.34] (mountains sit below y ~ 0.11)
+      float skyT = clamp(uv.y / 0.24, 0.0, 1.0);
+      vec3 sky = mix(uSkyZenith, uSkyHorizon, pow(skyT, 0.85));
+
+      // Subtle atmospheric solar/sunset horizon glow
+      vec2 dSun = vec2((uv.x - uSunScreenPos.x) * 1.65, (uv.y - uSunScreenPos.y) * 2.2);
+      float sunHalo = exp(-dot(dSun, dSun) * 4.2);
+      float sunCore = exp(-dot(dSun, dSun) * 42.0);
+      float clearVis = clamp(1.0 - uStormFactor * 0.85 - uRainFactor * 0.60 - uSnowFactor * 0.55 - uRaidFactor * 0.50, 0.08, 1.0);
+      sky += uSunGlowCol * (sunHalo * 0.48 + sunCore * 0.42) * clearVis * (1.0 - uNightFactor * 0.65);
+
+      // Subtle starry night sky (strictly in upper sky during clear/autumn nights!)
+      float starVis = smoothstep(0.55, 0.96, uNightFactor) * clamp(1.0 - uStormFactor * 0.95 - uRainFactor * 0.85 - uSnowFactor * 0.70, 0.0, 1.0);
+      if (starVis > 0.01 && uv.y < 0.20) {
+        vec2 starGrid = uv * vec2(230.0, 130.0);
+        vec2 cell = floor(starGrid);
+        vec2 f = fract(starGrid) - 0.5;
+        float rnd = hash21(cell);
+        if (rnd > 0.962) {
+          vec2 jitter = vec2(hash21(cell + 13.7) - 0.5, hash21(cell + 29.1) - 0.5) * 0.55;
+          float d = length(f - jitter);
+          float twinkle = 0.55 + 0.45 * sin(uTime * (2.2 + rnd * 5.0) + rnd * 90.0);
+          float mag = smoothstep(0.962, 0.998, rnd);
+          float star = exp(-d * d * 42.0) * twinkle * (0.45 + 0.85 * mag) * smoothstep(0.18, 0.02, uv.y);
+          vec3 starCol = mix(vec3(0.75, 0.86, 1.0), vec3(1.0, 0.92, 0.78), hash21(cell + 7.1));
+          sky += starCol * star * starVis * 1.15;
+        }
+      }
+
+      // Sheet lightning glow inside thunderhead sky behind far mountains
+      if (uLightningFlash > 0.01) {
+        float lx = (uv.x - uBoltX) * 1.9;
+        float ly = (uv.y - 0.08) * 3.0;
+        float sheet = exp(-(lx * lx * 2.5 + ly * ly * 2.2));
+        sky += vec3(0.68, 0.82, 1.25) * (uLightningFlash * (0.38 + 1.25 * sheet));
+      }
+
+      // Dual-layer cross-speed drifting thick impasto oil clouds (horizontal seamless repeat!)
+      // Layer A: High slower distant clouds
+      float bandA = clamp((uv.y + 0.015) / 0.22, 0.0, 1.0);
+      vec2 cUvA = vec2(fract(uv.x * 0.85 + uTime * 0.0042 + 0.37), bandA);
+      vec4 rawA = texture2D(uCloudTex, cUvA);
+      float cMaskA = rawA.a * smoothstep(0.24, 0.14, uv.y) * smoothstep(-0.02, 0.015, uv.y);
+
+      // Layer B: Lower fuller drifting clouds
+      float bandB = clamp((uv.y - 0.005) / 0.19, 0.0, 1.0);
+      vec2 cUvB = vec2(fract(uv.x * 1.08 + uTime * 0.0086), bandB);
+      vec4 rawB = texture2D(uCloudTex, cUvB);
+      float cMaskB = rawB.a * smoothstep(0.21, 0.12, uv.y) * smoothstep(-0.01, 0.015, uv.y);
+
+      vec3 cLinA = pow(max(rawA.rgb, vec3(0.0)), vec3(2.2));
+      float cLumA = dot(cLinA, vec3(0.299, 0.587, 0.114));
+      vec3 cColA = mix(uCloudShdCol, uCloudLitCol, smoothstep(0.22, 0.78, cLumA));
+      // Warm backlit sunset rim or storm lightning under-lighting on clouds
+      float sunNearA = exp(-pow((uv.x - uSunScreenPos.x) * 2.2, 2.0));
+      cColA += uSunGlowCol * (sunNearA * 0.30 * (1.0 - cMaskA * 0.35) * clearVis);
+      if (uLightningFlash > 0.01) {
+        float lGlow = exp(-pow((uv.x - uBoltX) * 3.5, 2.0));
+        cColA += vec3(0.75, 0.88, 1.30) * (uLightningFlash * (0.28 + 1.05 * lGlow));
+      }
+      sky = mix(sky, cColA, clamp(cMaskA * uCloudOpacity * 0.72, 0.0, 0.90));
+
+      vec3 cLinB = pow(max(rawB.rgb, vec3(0.0)), vec3(2.2));
+      float cLumB = dot(cLinB, vec3(0.299, 0.587, 0.114));
+      vec3 cColB = mix(uCloudShdCol * 0.94, uCloudLitCol * 1.04, smoothstep(0.20, 0.76, cLumB));
+      float sunNearB = exp(-pow((uv.x - uSunScreenPos.x) * 2.5, 2.0));
+      cColB += uSunGlowCol * (sunNearB * 0.38 * clearVis * (1.0 - uNightFactor * 0.6));
+      if (uLightningFlash > 0.01) {
+        float lGlowB = exp(-pow((uv.x - uBoltX) * 4.0, 2.0));
+        cColB += vec3(0.85, 0.94, 1.38) * (uLightningFlash * (0.34 + 1.30 * lGlowB));
+      }
+      sky = mix(sky, cColB, clamp(cMaskB * uCloudOpacity * 0.92, 0.0, 0.96));
+
+      // Procedural jagged branched distant lightning bolt strictly in sky behind Plane 1 mountains!
+      if (uLightningFlash > 0.08 && uv.y < 0.22) {
+        float tBolt = clamp(uv.y / 0.17, 0.0, 1.0);
+        float zig = (vnoise(vec2(tBolt * 16.0, uBoltSeed * 7.3)) - 0.5) * 0.042
+                  + (vnoise(vec2(tBolt * 38.0, uBoltSeed * 19.1)) - 0.5) * 0.015;
+        float mainX = uBoltX + zig + (tBolt - 0.3) * 0.020;
+        float dMain = abs(uv.x - mainX);
+        float coreBolt = exp(-dMain * dMain * 260000.0) * 6.5 + exp(-dMain * dMain * 9000.0) * 1.15;
+        float forkT = clamp((tBolt - 0.30) / 0.55, 0.0, 1.0);
+        float forkMask = smoothstep(0.28, 0.35, tBolt) * smoothstep(0.92, 0.52, tBolt);
+        float forkX = mainX + forkT * 0.052 + (vnoise(vec2(forkT * 22.0, uBoltSeed * 13.5)) - 0.5) * 0.014;
+        float dFork = abs(uv.x - forkX);
+        float forkBolt = (exp(-dFork * dFork * 480000.0) * 3.8 + exp(-dFork * dFork * 18000.0) * 0.65) * forkMask;
+        float boltFade = smoothstep(0.0, 0.015, uv.y) * smoothstep(0.19, 0.12, uv.y);
+        sky += vec3(0.86, 0.95, 1.55) * (coreBolt + forkBolt) * boltFade * smoothstep(0.08, 0.55, uLightningFlash);
+      }
+
+      gl_FragColor = vec4(encodeHDR(sky), 1.0);
+    }
+  `;
+
+  // =========================================================================
+  // 4. PLANE 1: DISTANT MOUNTAINS (0.42x PARALLAX, OVERSCANNED, SNOW/LIGHTNING)
+  // =========================================================================
+  const PLANE1_MOUNTAIN_FRAG = `
+    precision highp float;
+    varying vec2 vUv;
+
+    uniform sampler2D uMtnTex;
+    uniform vec3  uKeyTint;
+    uniform vec3  uShadowTint;
+    uniform vec3  uRimColor;
+    uniform float uRimStrength;
+    uniform vec3  uFogColor;
+    uniform float uFogStrength;
+    uniform float uNightFactor;
+    uniform float uSnowFactor;
+    uniform float uRainFactor;
+    uniform float uStormFactor;
+    uniform float uAutumnFactor;
+    uniform float uRaidFactor;
+    uniform float uLightningFlash;
+    uniform float uBoltX;
+    uniform float uDofSoft;
+    uniform vec2  uTexelSize;
+
+    ${GLSL_NOISE}
+
+    void main(void) {
+      vec4 raw = texture2D(uMtnTex, vUv);
+      if (raw.a < 0.01) discard;
+
+      // Subtle optical atmospheric softening on far mountains when Tilt-Shift DoF is active
+      vec3 srgb = raw.rgb;
+      if (uDofSoft > 0.01) {
+        vec2 o = uTexelSize * (1.35 * uDofSoft);
+        vec3 b = raw.rgb * 0.36
+               + texture2D(uMtnTex, vUv + vec2( o.x,  0.0)).rgb * 0.16
+               + texture2D(uMtnTex, vUv + vec2(-o.x,  0.0)).rgb * 0.16
+               + texture2D(uMtnTex, vUv + vec2( 0.0,  o.y)).rgb * 0.16
+               + texture2D(uMtnTex, vUv + vec2( 0.0, -o.y)).rgb * 0.16;
+        srgb = mix(raw.rgb, b, 0.65 * uDofSoft);
+      }
+
+      vec3 albLin = pow(max(srgb, vec3(0.0)), vec3(2.2));
+      float lum = dot(albLin, vec3(0.2126, 0.7152, 0.0722));
+      float litW = smoothstep(0.05, 0.50, lum);
+      vec3 grade = mix(uShadowTint, uKeyTint, litW);
+      vec3 col = albLin * grade;
+
+      // Autumn golden warmth on sunlit mountain ridges
+      if (uAutumnFactor > 0.01) {
+        col *= mix(vec3(1.0), vec3(1.08, 0.94, 0.76), uAutumnFactor * 0.55);
+      }
+
+      // Winter snow dusting along upper mountain ridges & sunlit slopes
+      if (uSnowFactor > 0.01) {
+        float lumBelow = dot(pow(max(texture2D(uMtnTex, clamp(vUv + vec2(0.0, uTexelSize.y * 4.0), 0.0, 1.0)).rgb, vec3(0.0)), vec3(2.2)), vec3(0.299, 0.587, 0.114));
+        float ridge = smoothstep(0.0, 0.08, lum - lumBelow) * 0.75 + smoothstep(0.22, 0.52, lum) * 0.65;
+        float elev = smoothstep(0.75, 0.18, vUv.y);
+        float snowNoise = fbm2(vUv * vec2(26.0, 14.0));
+        float snowW = smoothstep(0.36, 0.78, ridge * (0.65 + 0.55 * elev) * (0.78 + 0.42 * snowNoise)) * uSnowFactor;
+        vec3 snowCol = mix(vec3(0.74, 0.84, 0.98), vec3(0.16, 0.25, 0.44), uNightFactor);
+        col = mix(col, snowCol, clamp(snowW * 0.72, 0.0, 0.78));
+      }
+
+      // Subtle atmospheric dusk backlit rim along mountain ridge crest (restrained, zero bright outline!)
+      float aAbove = texture2D(uMtnTex, clamp(vUv - vec2(0.0, uTexelSize.y * 2.5), 0.0, 1.0)).a;
+      float ridgeRim = clamp(raw.a - aAbove, 0.0, 1.0);
+      col += uRimColor * (ridgeRim * (0.06 + 0.14 * uRimStrength) * (1.0 - uStormFactor * 0.7));
+
+      // Rain/storm/raid darkening & atmospheric perspective haze
+      float overcastDark = 1.0 - (uRainFactor * 0.14 + uStormFactor * 0.28 + uRaidFactor * 0.22);
+      col *= overcastDark;
+      float farHaze = clamp(uFogStrength * 1.15 + uRainFactor * 0.20 + uSnowFactor * 0.18 + uStormFactor * 0.22, 0.0, 0.68);
+      col = mix(col, uFogColor * mix(1.0, 0.85, uStormFactor), farHaze);
+
+      // Dramatic storm lightning flash illuminating mountain ridge from behind!
+      if (uLightningFlash > 0.01) {
+        float lNear = exp(-pow((vUv.x - uBoltX) * 2.8, 2.0));
+        col += vec3(0.45, 0.62, 0.98) * (uLightningFlash * (0.25 + 0.95 * ridgeRim * (0.4 + 0.8 * lNear) + 0.22 * lNear));
+      }
+
+      vec3 enc = encodeHDR(col);
+      gl_FragColor = vec4(enc * raw.a, raw.a);
+    }
+  `;
+
+  // =========================================================================
+  // 5. LAYER 1.5: INTER-LAYER VOLUMETRIC VALLEY MIST + SLANTED TYNDALL GOD-RAYS
+  //    (PHYSICALLY SANDWICHED BETWEEN PLANE 1 MOUNTAINS & PLANE 2 BRONZE CITY!)
+  // =========================================================================
+  const INTER_ATMO_FRAG = `
+    precision highp float;
+    varying vec2 vUv;
+
+    uniform float uTime;
+    uniform vec3  uMistColor;
+    uniform float uMistDensity;
+    uniform vec3  uGodRayColor;
+    uniform float uGodRayStrength;
+    uniform float uNightFactor;
+    uniform float uStormFactor;
+    uniform float uLightningFlash;
+    uniform float uWonderGlow;       // Extra golden radiance during Wonder Reveal Ceremony
+
+    ${GLSL_NOISE}
+
+    void main(void) {
+      vec3 addCol = vec3(0.0);
+      float alphaOut = 0.0;
+
+      // 1. Slow horizontally flowing translucent valley mist / cloud sea hugging mountain saddles (v in 0.12..0.38)
+      float vBand = smoothstep(0.09, 0.19, vUv.y) * smoothstep(0.42, 0.23, vUv.y);
+      if (vBand > 0.005 && uMistDensity > 0.01) {
+        // Stronger mist pooling in the left & right valley notches & behind the central plateau
+        float notchL = exp(-pow((vUv.x - 0.24) / 0.14, 2.0));
+        float notchC = exp(-pow((vUv.x - 0.50) / 0.24, 2.0)) * 0.72;
+        float notchR = exp(-pow((vUv.x - 0.79) / 0.15, 2.0));
+        float pool = 0.42 + 0.58 * clamp(notchL + notchC + notchR, 0.0, 1.25);
+
+        vec2 mUv1 = vec2(vUv.x * 4.2 - uTime * 0.018, vUv.y * 9.5 + sin(vUv.x * 6.0) * 0.18);
+        vec2 mUv2 = vec2(vUv.x * 7.6 - uTime * 0.031 + 3.1, vUv.y * 14.0 - uTime * 0.006);
+        float m1 = fbm2(mUv1);
+        float m2 = fbm2(mUv2);
+        float wisps = smoothstep(0.30, 0.82, m1 * 0.62 + m2 * 0.38);
+        float mistA = clamp(vBand * pool * wisps * uMistDensity, 0.0, 0.68);
+        vec3 mCol = uMistColor;
+        if (uLightningFlash > 0.01) {
+          mCol += vec3(0.48, 0.66, 1.05) * (uLightningFlash * 0.75);
+        }
+        addCol = mCol * mistA;
+        alphaOut = mistA;
+      }
+
+      // 2. Slanted Volumetric Tyndall God-Rays piercing through distant mountain saddle behind Citadel & Ziggurat!
+      float rayPower = uGodRayStrength + uWonderGlow * 0.65;
+      if (rayPower > 0.01 && vUv.y < 0.56) {
+        // Diagonal sun shafts angling upper-left -> lower-right matching sunRefDir (-0.58, -0.42)
+        float diag = (vUv.x - 0.34) * 0.84 - (vUv.y - 0.02) * 0.54;
+        float s1 = pow(0.5 + 0.5 * sin(diag * 22.0 + uTime * 0.10), 2.8);
+        float s2 = pow(0.5 + 0.5 * sin(diag * 37.0 - uTime * 0.07 + 2.1), 3.4);
+        float s3 = pow(0.5 + 0.5 * sin(diag * 13.0 + uTime * 0.05 + 0.8), 2.2);
+        float cloudGate = 0.55 + 0.45 * fbm2(vec2(vUv.x * 3.8 + uTime * 0.012, vUv.y * 2.4));
+        // Focused around the central mountain saddle & Sun Ziggurat skyline
+        float centerFocus = 0.45 + 0.55 * exp(-pow((vUv.x - 0.48) / 0.36, 2.0));
+        float vertFade = smoothstep(0.0, 0.08, vUv.y) * smoothstep(0.54, 0.14, vUv.y);
+        float beam = (s1 * 0.48 + s2 * 0.30 + s3 * 0.22) * cloudGate * centerFocus * vertFade;
+
+        // Extra vertical golden Starfire Light Pillar behind the Sun Ziggurat during Wonder Ceremony!
+        float pillar = 0.0;
+        if (uWonderGlow > 0.01) {
+          float dxW = abs(vUv.x - 0.484);
+          pillar = exp(-dxW * dxW * 420.0) * smoothstep(0.32, 0.06, vUv.y) * uWonderGlow * 1.15;
+          pillar += exp(-dxW * dxW * 75.0) * smoothstep(0.36, 0.04, vUv.y) * uWonderGlow * 0.35;
+        }
+
+        vec3 rayRgb = uGodRayColor * (beam * 0.46 * rayPower + pillar * 0.85);
+        addCol += rayRgb;
+        alphaOut = clamp(alphaOut + beam * 0.26 * rayPower + pillar * 0.35, 0.0, 0.85);
+      }
+
+      if (alphaOut < 0.003) discard;
+      // Encode HDR gently so god-rays & wonder pillar catch multi-pass bloom!
+      vec3 unpm = addCol / max(alphaOut, 0.005);
+      vec3 enc = encodeHDR(unpm);
+      gl_FragColor = vec4(enc * alphaOut, alphaOut);
+    }
+  `;
+
+  // =========================================================================
+  // 6. PLANE 2 (L2 MIDGROUND CITY & L3 RIVER HARBOR) + FULL 5-WEATHER SHADER
+  // =========================================================================
+  const MIDGROUND_CINEMA_FRAG = `
+    precision highp float;
+    varying vec2 vUv;
+
+    uniform sampler2D uAlbedo;
+    uniform sampler2D uDepth;
+    uniform sampler2D uNormal;
+    uniform sampler2D uEmissive;
+    uniform sampler2D uWaterMask;
+    uniform sampler2D uWindMask;
+    uniform sampler2D uCutoutMasks;  // Opaque RGB: R=wild, G=quarry, B=center
+    uniform sampler2D uWonderCutout; // Opaque R: wonder_bronze silhouette
+
+    uniform vec2  uResolution;
+    uniform float uTime;
+    uniform float uIsL3;
+    uniform float uUseCutout;        // 1.0 in L2 cinema multi-plane mode, 0.0 in L3 or baseline mode
+    uniform float uQuarryCut;        // 0..1 unlocked quarry silhouette weight
+    uniform float uCenterCut;        // 0..1 unlocked center silhouette weight
+    uniform float uWonderCut;        // 0..1 unlocked wonder silhouette weight
+    uniform vec4  uWonderRect;       // wonder UV rect for smooth reveal mask match
+    uniform float uWonderProg;       // 0..1 live wonder reveal progress
+    uniform float uWonderSeed;
+
+    // Time-of-Day Painterly Atmosphere Uniforms
+    uniform vec3  uSunRefDir;
+    uniform vec3  uSunDir;
+    uniform vec3  uKeyTint;
+    uniform vec3  uShadowTint;
+    uniform vec3  uRimColor;
+    uniform float uRimStrength;
+    uniform vec3  uFogColor;
+    uniform float uFogStrength;
+    uniform float uNightFactor;
+    uniform float uCloudStrength;
+    uniform float uDepthGateWidth;
+    uniform float uSunbeamStrength;
+
+    // Weather & Event Uniforms (0..1 smoothly blended!)
+    uniform float uRainFactor;
+    uniform float uStormFactor;
+    uniform float uSnowFactor;
+    uniform float uAutumnFactor;
+    uniform float uRaidFactor;
+    uniform float uLightningFlash;
+    uniform float uWindBoost;        // 1.0 normal, up to 2.6 in storm!
+    uniform float uWonderGlow;       // Golden light boost during wonder ceremony
+
+    // Zone-Owned Dynamic Point Lights & Heat Sources
+    uniform int   uLightCount;
+    uniform vec4  uLightPosRad[24];
+    uniform vec4  uLightColInt[24];
+    uniform int   uHeatCount;
+    uniform vec4  uHeatSources[24];
+
+    // L3 Localized 60fps Physical Micro-Motion Regions (0 ghosting!)
+    uniform int   uMotionCount;
+    uniform vec4  uMotionRect[6];
+    uniform vec4  uMotionParams[6];
+
+    ${GLSL_NOISE}
+    ${REVEAL_MASK_FN}
+
+    // Procedural concentric raindrop ripples strictly on river water (waterMask.r > 0.30)
+    float evalRainRipples(vec2 uv, float aspect, float t) {
+      vec2 p = vec2(uv.x * aspect, uv.y * 2.25) * (uIsL3 > 0.5 ? 20.0 : 32.0);
+      float acc = 0.0;
+      for (int layer = 0; layer < 2; layer++) {
+        vec2 q = p * (layer == 0 ? 1.0 : 1.48) + vec2(float(layer) * 17.3, float(layer) * 9.7);
+        vec2 cell = floor(q);
+        vec2 f = fract(q);
+        float rnd = hash21(cell);
+        float phase = fract(t * (1.05 + rnd * 0.50) + rnd * 13.7);
+        vec2 center = vec2(0.24 + 0.52 * hash21(cell + 3.1), 0.24 + 0.52 * hash21(cell + 8.7));
+        float dist = length(f - center);
+        float rad = phase * 0.42;
+        float ring = exp(-pow((dist - rad) / 0.032, 2.0));
+        float ring2 = exp(-pow((dist - max(0.0, rad - 0.09)) / 0.030, 2.0)) * 0.42;
+        float fade = smoothstep(0.0, 0.14, phase) * pow(1.0 - phase, 1.75);
+        acc += (ring + ring2) * fade * step(0.46, rnd);
+      }
+      return clamp(acc, 0.0, 1.0);
+    }
+
+    void main(void) {
+      float aspect = uResolution.x / max(uResolution.y, 1.0);
+      bool isL3 = (uIsL3 > 0.5);
+
+      // --- 0. SURGICAL PLANE-2 CUTOUT ALPHA (L2 Multi-Plane Mode: 0 sky bleed, 0 cropped Wonder!) ---
+      float midA = 1.0;
+      if (uUseCutout > 0.5 && !isL3) {
+        vec3 cm = texture2D(uCutoutMasks, vUv).rgb;
+        float a = cm.r;
+        a = max(a, cm.g * uQuarryCut);
+        a = max(a, cm.b * uCenterCut);
+        if (uWonderCut > 0.001) {
+          float wSil = texture2D(uWonderCutout, vUv).r;
+          float wMask = uWonderCut;
+          if (uWonderProg > 0.001 && uWonderProg < 0.999) {
+            vec2 wLoc = (vUv - uWonderRect.xy) / uWonderRect.zw;
+            float dummyBand = 0.0;
+            wMask = evalRevealMask(clamp(wLoc, 0.0, 1.0), uWonderProg, uWonderSeed, dummyBand);
+          }
+          a = max(a, wSil * wMask);
+        }
+        midA = clamp(a, 0.0, 1.0);
+        if (midA < 0.015) discard;
+      }
+
+      // --- 1A. Native-Pixel Breeze (accelerated dynamically in Rain / Storm!) ---
+      vec2 windInfo = texture2D(uWindMask, vUv).rg;
+      float foliageW = windInfo.r;
+      float wheatW   = windInfo.g;
+      vec2 animUv = vUv;
+      float wheatGust = 0.0;
+      float wSpeed = mix(1.0, 1.85, clamp(uStormFactor + uRainFactor * 0.35, 0.0, 1.0));
+      float wGain = uWindBoost;
+
+      if (foliageW > 0.015 || wheatW > 0.015) {
+        float gust = 0.62 + 0.38 * sin(uTime * 0.62 * wSpeed - vUv.x * 5.2 + vUv.y * 2.0);
+        float wAmp = (isL3 ? 0.88 : 0.66) * wGain;
+        float fSwayX = sin(uTime * 1.18 * wSpeed + vUv.x * 13.5 + vUv.y * 9.0) * 0.56 * gust * wGain;
+        float fSwayY = cos(uTime * 0.92 * wSpeed + vUv.x * 10.5 - vUv.y * 7.5) * 0.16 * gust * wGain;
+        float wWave  = sin(uTime * 1.48 * wSpeed - vUv.x * 21.0 + vUv.y * 7.0) * wAmp * gust;
+        float wLift  = cos(uTime * 1.28 * wSpeed - vUv.x * 17.5 + vUv.y * 6.0) * (isL3 ? 0.24 : 0.18) * gust * wGain;
+        vec2 pxOff = vec2(fSwayX * foliageW + wWave * wheatW, fSwayY * foliageW + wLift * wheatW);
+        vec2 candUv = clamp(vUv + pxOff / uResolution, vec2(0.001), vec2(0.999));
+        vec2 candWind = texture2D(uWindMask, candUv).rg;
+        float candW = max(candWind.r, candWind.g);
+        animUv = mix(vUv, candUv, smoothstep(0.06, 0.32, candW));
+        wheatGust = wheatW * max(0.0, sin(uTime * 1.48 * wSpeed - vUv.x * 21.0 + vUv.y * 7.0)) * gust;
+      }
+
+      // --- 1A2. L3 Localized 60fps Physical Micro-Motion (moored ship bob + hanging lantern pendulum sway) ---
+      if (isL3 && uMotionCount > 0) {
+        for (int i = 0; i < 6; i++) {
+          if (i >= uMotionCount) break;
+          vec4 mr = uMotionRect[i];
+          vec4 mp = uMotionParams[i];
+          if (vUv.x < mr.x || vUv.x > mr.z || vUv.y < mr.y || vUv.y > mr.w) continue;
+          float lu = (vUv.x - mr.x) / max(mr.z - mr.x, 0.001);
+          float lv = (vUv.y - mr.y) / max(mr.w - mr.y, 0.001);
+          float kind = mp.x;
+          float ampPx = mp.y * (1.0 + uStormFactor * 0.75);
+          float freq = mp.z * (1.0 + uStormFactor * 0.35);
+          float ph = mp.w;
+
+          if (kind > 2.5 && kind < 3.5) {
+            float vPend = smoothstep(0.03, 0.18, lv) * smoothstep(1.0, 0.91, lv);
+            float hSoft = smoothstep(0.0, 0.16, lu) * smoothstep(1.0, 0.84, lu);
+            float env = vPend * hSoft;
+            if (env > 0.005) {
+              float swing = sin(uTime * freq + ph) * 0.82 + sin(uTime * (freq * 1.93) + ph * 2.1) * 0.18;
+              float lever = pow(lv, 0.92);
+              float dxPx = swing * ampPx * lever * env;
+              float dyPx = abs(swing) * (ampPx * 0.10) * lever * env;
+              animUv = clamp(animUv + vec2(-dxPx, dyPx) / uResolution, vec2(0.001), vec2(0.999));
+            }
+          } else if (kind > 3.5 && kind < 4.5) {
+            float hSoft = smoothstep(0.0, 0.10, lu) * smoothstep(1.0, 0.90, lu);
+            float vSoft = smoothstep(0.0, 0.08, lv) * smoothstep(1.0, 0.90, lv);
+            float dockMask = smoothstep(0.762, 0.734, vUv.x) * smoothstep(0.678, 0.718, vUv.y);
+            float wHere = texture2D(uWaterMask, vUv).r;
+            float hullAirGuard = 1.0 - smoothstep(0.42, 0.72, wHere);
+            float env = hSoft * vSoft * (1.0 - dockMask) * hullAirGuard;
+            if (env > 0.005) {
+              float heave = sin(uTime * freq + ph);
+              float roll  = cos(uTime * (freq * 0.78) + ph * 1.4);
+              float armY = clamp((0.76 - vUv.y) / 0.54, -0.25, 1.0);
+              float dxPx = roll * (ampPx * 1.05) * armY * env;
+              float dyPx = heave * ampPx * env;
+              vec2 candUv = clamp(animUv + vec2(-dxPx, -dyPx) / uResolution, vec2(0.001), vec2(0.999));
+              float candDock = smoothstep(0.762, 0.734, candUv.x) * smoothstep(0.678, 0.718, candUv.y);
+              float candW = texture2D(uWaterMask, candUv).r;
+              float safePull = (1.0 - candDock) * (1.0 - smoothstep(0.45, 0.78, candW));
+              animUv = mix(animUv, candUv, safePull);
+            }
+          }
+        }
+      }
+
+      // --- 1B. Native-Pixel Flame Dance & Heat Shimmer + Thermal Melt Radius for Winter Snow! ---
+      float heatPulse = 0.0;
+      float flameFlickerBoost = 0.0;
+      float heatMelt = 0.0;
+      if (uHeatCount > 0) {
+        vec2 totalHaze = vec2(0.0);
+        vec2 totalFlameSway = vec2(0.0);
+        float flameMaskAcc = 0.0;
+        float pxScale = isL3 ? 0.50 : 0.34;
+        float flameAmp = (isL3 ? 2.8 : 2.3) * (1.0 + uStormFactor * 0.45);
+
+        for (int i = 0; i < 24; i++) {
+          if (i >= uHeatCount) break;
+          vec2 hp = uHeatSources[i].xy;
+          float hrad = max(uHeatSources[i].z, 0.006);
+          float hstr = uHeatSources[i].w;
+          if (hstr <= 0.01) continue;
+          float fi = float(i);
+          float dx = (vUv.x - hp.x) * aspect;
+          float dy = (vUv.y - hp.y);
+          float aboveAir = -dy;
+
+          // Thermal snow-melt radius around furnaces, braziers, beacons & Sun Ziggurat dome
+          if (uSnowFactor > 0.01) {
+            float dHeat = length(vec2(dx, dy));
+            float mRad = hrad * (isL3 ? 2.4 : 2.8);
+            if (dHeat < mRad) {
+              heatMelt = max(heatMelt, exp(-pow(dHeat / max(mRad * 0.46, 0.005), 2.0)) * clamp(hstr, 0.0, 1.2));
+            }
+          }
+
+          if (abs(dx) < hrad * 0.72 && aboveAir > -hrad * 0.16 && aboveAir < hrad * 0.88) {
+            float horizEnv = exp(-pow(dx / (hrad * 0.36), 2.0));
+            float vertEnv = smoothstep(-hrad * 0.15, hrad * 0.12, aboveAir)
+                          * smoothstep(hrad * 0.88, hrad * 0.16, aboveAir);
+            float env = horizEnv * vertEnv * hstr;
+            if (env > 0.008) {
+              vec2 nUv1 = vUv * vec2(84.0, 62.0) + vec2(0.0, uTime * 4.2 + fi * 1.3);
+              vec2 nUv2 = vUv * vec2(155.0, 118.0) + vec2(uTime * 0.7, uTime * 6.5);
+              float nx = (vnoise(nUv1) - 0.5) * 1.05 + (vnoise(nUv2) - 0.5) * 0.45;
+              float ny = (vnoise(nUv1 + vec2(17.3, 9.1)) - 0.5) * 0.40;
+              totalHaze += vec2(nx, ny) * (pxScale * env);
+              heatPulse += env * (0.5 + nx * 0.55);
+            }
+          }
+
+          float baseV = hp.y + hrad * 0.40;
+          float aboveRim = baseV - vUv.y;
+          if (abs(dx) < hrad * 0.80 && aboveRim > 0.0 && aboveRim < hrad * 1.15) {
+            float fHoriz = exp(-pow(dx / (hrad * 0.42), 2.0));
+            float tipFrac = smoothstep(0.0, hrad * 0.52, aboveRim) * smoothstep(hrad * 1.15, hrad * 0.45, aboveRim);
+            float fEnv = fHoriz * tipFrac * hstr;
+            if (fEnv > 0.01) {
+              float w1 = sin(uTime * 7.6 + aboveRim * 220.0 + fi * 2.3);
+              float w2 = sin(uTime * 13.2 - aboveRim * 360.0 + fi * 4.7);
+              float lick = sin(uTime * 9.4 + fi * 3.1) * 0.65 + cos(uTime * 15.8 + fi * 1.9) * 0.35;
+              float moveX = (w1 * 0.68 + w2 * 0.32 + 0.32 + uStormFactor * 0.45) * flameAmp * fEnv;
+              float moveY = (lick * 0.72 + 0.20) * (flameAmp * 0.78) * fEnv;
+              totalFlameSway += vec2(-moveX, moveY);
+              flameMaskAcc = max(flameMaskAcc, fEnv);
+              flameFlickerBoost += fEnv * (w1 * 0.55 + lick * 0.45);
+            }
+          }
+        }
+
+        vec2 airUv = clamp(animUv + totalHaze / uResolution, vec2(0.001), vec2(0.999));
+        if (flameMaskAcc > 0.01) {
+          vec2 candFlameUv = clamp(animUv + totalFlameSway / uResolution, vec2(0.001), vec2(0.999));
+          vec3 eHere = texture2D(uEmissive, animUv).rgb;
+          vec3 ePull = texture2D(uEmissive, candFlameUv).rgb;
+          float fHere = smoothstep(0.14, 0.46, eHere.r - eHere.b * 1.05);
+          float fPull = smoothstep(0.14, 0.46, ePull.r - ePull.b * 1.05);
+          animUv = mix(airUv, candFlameUv, max(fHere, fPull));
+        } else {
+          animUv = airUv;
+        }
+      }
+
+      // Edge sky-decontamination along Plane 2 cutout rim (prevents 1px bright daytime sky fringe at night!)
+      vec3 albSrgb = texture2D(uAlbedo, animUv).rgb;
+      if (uUseCutout > 0.5 && midA < 0.90) {
+        vec3 albBelow = texture2D(uAlbedo, clamp(animUv + vec2(0.0, 2.0 / uResolution.y), 0.0, 1.0)).rgb;
+        float skyish = smoothstep(0.55, 0.80, albSrgb.b) * smoothstep(0.12, -0.02, albSrgb.r - albSrgb.b);
+        albSrgb = mix(albSrgb, albBelow, clamp(skyish * (1.0 - midA) * 1.4, 0.0, 0.92));
+      }
+
+      float depthNorm = unpackRG16(texture2D(uDepth, vUv).rgb);
+      vec3 nRaw = texture2D(uNormal, animUv).rgb;
+      vec3 N = normalize(nRaw * 2.0 - 1.0);
+      vec3 emiSrgb = texture2D(uEmissive, animUv).rgb;
+      vec3 waterInfo = texture2D(uWaterMask, vUv).rgb;
+      float wCov = waterInfo.r;
+      float dryMask = (1.0 - smoothstep(0.06, 0.30, wCov));
+
+      // Autumn foliage pigment shift (shifts olive/shrub greens to warm russet copper-amber!)
+      if (uAutumnFactor > 0.01 && dryMask > 0.05) {
+        float greenDom = smoothstep(0.01, 0.14, albSrgb.g - albSrgb.b) * smoothstep(0.18, -0.02, albSrgb.r - albSrgb.g);
+        float vegWeight = clamp(max(foliageW * 0.92, greenDom * 0.85) * dryMask, 0.0, 1.0);
+        float autPatch = 0.55 + 0.45 * fbm2(vUv * vec2(18.0, 12.0));
+        vec3 autCol = vec3(
+          min(1.0, albSrgb.r * 1.24 + albSrgb.g * 0.18),
+          albSrgb.g * (0.86 + 0.12 * autPatch),
+          albSrgb.b * 0.58
+        );
+        albSrgb = mix(albSrgb, autCol, vegWeight * uAutumnFactor * 0.78);
+      }
+
+      // Linearize painterly pigment
+      vec3 albLin = pow(max(albSrgb, vec3(0.0)), vec3(2.2));
+      float lum = dot(albLin, vec3(0.2126, 0.7152, 0.0722));
+      float skyMask = (uUseCutout > 0.5 && !isL3) ? 0.0 : smoothstep(0.90, 0.985, depthNorm);
+
+      // --- 2. Time-of-Day + Weather Relighting & Color Grading ---
+      float refNdl = dot(N, normalize(uSunRefDir));
+      float curNdl = dot(N, normalize(uSunDir));
+      float relightDelta = clamp((curNdl - refNdl) * 0.85, -0.24, 0.34);
+
+      float litWeight = smoothstep(0.04, 0.48, lum);
+      vec3 gradeTint = mix(uShadowTint, uKeyTint, litWeight);
+      vec3 skyTint = mix(uKeyTint * 0.92, uFogColor * 1.25, 0.52);
+
+      // Wetness albedo darkening (0.85x in rain/storm on dry stone/roofs/bridge!)
+      float wetAmt = clamp(uRainFactor * 0.85 + uStormFactor * 1.0, 0.0, 1.0) * dryMask * (1.0 - skyMask);
+      vec3 wetAlb = albLin * mix(1.0, 0.84, wetAmt);
+      // Slight saturation boost on wet stone/bronze
+      float wLum = dot(wetAlb, vec3(0.2126, 0.7152, 0.0722));
+      wetAlb = mix(wetAlb, mix(vec3(wLum), wetAlb, 1.14), wetAmt * 0.65);
+
+      vec3 baseLit = wetAlb * mix(gradeTint, skyTint, skyMask);
+
+      float rimCatch = max(curNdl, 0.0) * (0.55 + 0.45 * litWeight) * (1.0 - skyMask);
+      baseLit += wetAlb * uRimColor * (rimCatch * uRimStrength);
+      baseLit *= (1.0 + relightDelta * mix(0.28, 0.42, uNightFactor) * (1.0 - skyMask));
+
+      // Autumn overall warm amber sunlight polish
+      if (uAutumnFactor > 0.01) {
+        baseLit *= mix(vec3(1.0), vec3(1.08, 0.95, 0.78), uAutumnFactor * (1.0 - uNightFactor * 0.55) * 0.52);
+      }
+
+      // Cool misty overcast shift in rain & storm (so rain looks distinctly atmospheric vs clear dusk!)
+      if (uRainFactor > 0.01 || uStormFactor > 0.01) {
+        vec3 coolWet = mix(vec3(0.76, 0.84, 0.96), vec3(0.54, 0.64, 0.82), uStormFactor);
+        baseLit *= mix(vec3(1.0), coolWet, clamp(uRainFactor * 0.58 + uStormFactor * 0.88, 0.0, 0.92));
+      }
+
+      // Brooding war-sky darkening during Raid event
+      if (uRaidFactor > 0.01) {
+        baseLit *= mix(vec3(1.0), vec3(0.58, 0.50, 0.48), uRaidFactor * 0.72);
+      }
+
+      // --- 2B. Wet-Surface Normal Specular Sheen (Rain & Storm: gleaming wet stone bridge, citadel & bronze roofs!) ---
+      float wetSpecSignal = 0.0;
+      if (wetAmt > 0.02) {
+        vec2 pxStep = 2.0 / uResolution;
+        float lB = dot(texture2D(uAlbedo, clamp(animUv + vec2(0.0, pxStep.y), 0.0, 1.0)).rgb, vec3(0.299, 0.587, 0.114));
+        float lR = dot(texture2D(uAlbedo, clamp(animUv + vec2(pxStep.x, 0.0), 0.0, 1.0)).rgb, vec3(0.299, 0.587, 0.114));
+        float lC = dot(albSrgb, vec3(0.299, 0.587, 0.114));
+        vec3 wetN = normalize(vec3(N.x * 4.5 + (lC - lR) * 2.2, N.y * 5.2 + (lC - lB) * 2.6, 0.85));
+        vec3 viewDir = normalize(vec3(0.0, 0.28, 0.96));
+        vec3 skyLightDir = normalize(vec3(-0.35, 0.72, 0.60));
+        vec3 H = normalize(viewDir + skyLightDir);
+        float spec = pow(max(dot(wetN, H), 0.0), 14.0);
+        float stoneMask = (1.0 - foliageW * 0.75) * smoothstep(0.08, 0.42, lC);
+        float wetNoise = 0.72 + 0.28 * fbm2(vUv * vec2(32.0, 22.0));
+        wetSpecSignal = spec * wetAmt * stoneMask * wetNoise;
+        vec3 wetSpecCol = mix(vec3(0.62, 0.78, 0.96), vec3(0.24, 0.38, 0.62), uNightFactor);
+        baseLit += wetSpecCol * (wetSpecSignal * 0.52);
+      }
+
+      // --- 2C. Procedural Upward-Facing Roof / Ridge / Bridge-Parapet Winter Frost & Snow ---
+      // Strictly accumulates on upward-facing planes via smoothstep(0.42, 0.85, effNy);
+      // NEVER contaminates vertical stone walls or river water; melts warmly around hearths/furnaces!
+      if (uSnowFactor > 0.01 && dryMask > 0.02 && skyMask < 0.5) {
+        vec2 px = 1.0 / uResolution;
+        float lC  = dot(albSrgb, vec3(0.2126, 0.7152, 0.0722));
+        float lB2 = dot(texture2D(uAlbedo, clamp(animUv + vec2(0.0,  px.y * 2.0), 0.0, 1.0)).rgb, vec3(0.2126, 0.7152, 0.0722));
+        float lB5 = dot(texture2D(uAlbedo, clamp(animUv + vec2(0.0,  px.y * 5.0), 0.0, 1.0)).rgb, vec3(0.2126, 0.7152, 0.0722));
+        float lL2 = dot(texture2D(uAlbedo, clamp(animUv + vec2(-px.x * 2.0, 0.0), 0.0, 1.0)).rgb, vec3(0.2126, 0.7152, 0.0722));
+        float lR2 = dot(texture2D(uAlbedo, clamp(animUv + vec2( px.x * 2.0, 0.0), 0.0, 1.0)).rgb, vec3(0.2126, 0.7152, 0.0722));
+
+        float topLedge = max(0.0, lC - lB2) * 2.8 + max(0.0, lC - lB5) * 1.9;
+        float horizGrad = abs(lR2 - lL2);
+        float flatBias = isL3 ? smoothstep(0.36, 0.76, lC) * 0.46 : smoothstep(0.30, 0.72, lC) * 0.56;
+        float effNy = clamp(N.y * 7.5 + topLedge * 1.32 + flatBias - horizGrad * (isL3 ? 1.85 : 1.45), 0.0, 1.0);
+        float snowMask = smoothstep(0.42, 0.85, effNy);
+
+        float notShadowWall = smoothstep(0.18, 0.44, lC + topLedge * 0.48);
+        float emiHeat = smoothstep(0.06, 0.30, max(emiSrgb.r, emiSrgb.g));
+        float melt = clamp(max(heatMelt * 1.15, emiHeat), 0.0, 1.0);
+        float driftTex = 0.74 + 0.36 * fbm2(vUv * vec2(34.0, 22.0));
+        float snowW = clamp(snowMask * notShadowWall * dryMask * (1.0 - melt) * driftTex * uSnowFactor, 0.0, 0.86);
+
+        vec3 winterGrade = mix(vec3(0.68, 0.82, 1.06), vec3(0.58, 0.74, 1.05), uNightFactor);
+        baseLit *= mix(vec3(1.0), winterGrade, uSnowFactor * (1.0 - melt * 0.75) * 0.62);
+        vec3 snowAlbedo = mix(vec3(0.76, 0.86, 1.02), vec3(0.11, 0.19, 0.38), uNightFactor);
+        snowAlbedo += uRimColor * (0.20 * uRimStrength * (1.0 - uNightFactor * 0.6));
+        baseLit = mix(baseLit, snowAlbedo, snowW * 0.78);
+      }
+
+      // --- 2D. Dramatic 0.18s Storm Lightning Directional Normal & Wet-Stone Highlight (ZERO milky washout!) ---
+      if (uLightningFlash > 0.01) {
+        vec3 boltDir = normalize(vec3(0.24, -0.56, 0.79));
+        float lNdl = clamp((dot(N, boltDir) + 0.25) / 1.25, 0.0, 1.0);
+        float topCatch = smoothstep(0.06, 0.48, lum);
+        vec3 flashCol = vec3(0.52, 0.72, 1.22);
+        // Dramatic contrasty blue-white flash hitting wet stone roofs, bridge top & cliff ledges while keeping shadows deep!
+        baseLit += wetAlb * flashCol * (uLightningFlash * lNdl * (0.34 + 0.48 * topCatch))
+                 + flashCol * (wetSpecSignal * uLightningFlash * 1.35);
+      }
+
+      // Sunlit breeze sheen on wheat/foliage
+      if (wheatGust > 0.01 && uNightFactor < 0.75 && uSnowFactor < 0.5) {
+        vec3 breezeTint = mix(vec3(1.0, 0.88, 0.56), vec3(1.05, 0.72, 0.36), uAutumnFactor);
+        baseLit += albLin * breezeTint * (wheatGust * (isL3 ? 0.115 : 0.085) * (1.0 - uNightFactor) * (1.0 - uStormFactor * 0.7));
+      }
+
+      // Drifting valley cloud shadows (day/dawn/dusk)
+      float effCloudShd = uCloudStrength * (1.0 - uRainFactor * 0.55 - uStormFactor * 0.65 - uSnowFactor * 0.50);
+      if (effCloudShd > 0.01 && skyMask < 0.95) {
+        vec2 cloudUv = vUv * vec2(3.8, 2.5) + vec2(uTime * 0.015, -uTime * 0.007);
+        float c1 = fbm2(cloudUv);
+        float c2 = fbm2(cloudUv * 1.65 - vec2(uTime * 0.009, uTime * 0.005));
+        float cloudShadow = smoothstep(0.46, 0.80, c1 * 0.65 + c2 * 0.35);
+        baseLit *= (1.0 - cloudShadow * 0.24 * effCloudShd * (1.0 - skyMask));
+      }
+
+      // --- 3. Curve-Following Dual-Phase Valve Flowmap River Water + Raindrop Ripples ---
+      if (wCov > 0.02) {
+        vec2 rawFlow = waterInfo.gb * 2.0 - 1.0;
+        float flowSpeed = clamp(length(rawFlow), 0.18, 1.0);
+        vec2 flowDir = (flowSpeed > 0.05) ? (rawFlow / flowSpeed) : normalize(vec2(-0.84, 0.54));
+        vec2 uvFlow = vec2(flowDir.x / aspect, flowDir.y);
+        vec2 pUv = vec2(vUv.x * aspect, vUv.y);
+
+        float flowRate = 0.30 * (1.0 + uStormFactor * 0.35);
+        float jitter = vnoise(pUv * 7.5) * 0.22;
+        float p0 = fract(uTime * flowRate + jitter);
+        float p1 = fract(uTime * flowRate + 0.5 + jitter);
+        float fBlend = abs(2.0 * p0 - 1.0);
+
+        float advAmp = 0.022 * flowSpeed;
+        vec2 advUv0 = clamp(vUv - uvFlow * (p0 - 0.5) * advAmp, vec2(0.002), vec2(0.998));
+        vec2 advUv1 = clamp(vUv - uvFlow * (p1 - 0.5) * advAmp, vec2(0.002), vec2(0.998));
+        float w0 = smoothstep(0.45, 0.90, texture2D(uWaterMask, advUv0).r);
+        float w1 = smoothstep(0.45, 0.90, texture2D(uWaterMask, advUv1).r);
+        vec3 alb0 = pow(max(texture2D(uAlbedo, mix(vUv, advUv0, w0)).rgb, vec3(0.0)), vec3(2.2));
+        vec3 alb1 = pow(max(texture2D(uAlbedo, mix(vUv, advUv1, w1)).rgb, vec3(0.0)), vec3(2.2));
+        vec3 advAlb = mix(alb0, alb1, fBlend);
+        vec3 waterCol = max(vec3(0.0), baseLit + (advAlb - albLin) * gradeTint * 0.85);
+
+        // Cold winter river slate tint (NEVER snowy white!)
+        if (uSnowFactor > 0.01) {
+          waterCol *= mix(vec3(1.0), vec3(0.62, 0.82, 1.04), uSnowFactor * 0.65);
+        }
+
+        float persp = mix(1.42, 0.88, clamp((vUv.y - 0.48) / 0.50, 0.0, 1.0));
+        float rDist = 0.062 * flowSpeed / persp;
+        vec2 rUv0 = pUv - flowDir * p0 * rDist;
+        vec2 rUv1 = pUv - flowDir * p1 * rDist;
+        float rFreq = 68.0 * persp;
+        vec2 stepF = flowDir * (0.0075 / persp);
+        float n0 = (
+          vnoise((rUv0 - stepF * 2.0) * rFreq) +
+          vnoise((rUv0 - stepF) * rFreq) +
+          vnoise(rUv0 * rFreq) +
+          vnoise((rUv0 + stepF) * rFreq) +
+          vnoise((rUv0 + stepF * 2.0) * rFreq)
+        ) * 0.20;
+        float n1 = (
+          vnoise((rUv1 - stepF * 2.0) * rFreq) +
+          vnoise((rUv1 - stepF) * rFreq) +
+          vnoise(rUv1 * rFreq) +
+          vnoise((rUv1 + stepF) * rFreq) +
+          vnoise((rUv1 + stepF * 2.0) * rFreq)
+        ) * 0.20;
+        float nFlow = mix(n0, n1, fBlend);
+
+        float fFreq = 136.0 * persp;
+        vec2 fUv0 = pUv - flowDir * p0 * rDist * 1.40 + vec2(6.3, 11.7);
+        vec2 fUv1 = pUv - flowDir * p1 * rDist * 1.40 + vec2(6.3, 11.7);
+        vec2 stepF2 = flowDir * (0.0042 / persp);
+        float f0 = (vnoise((fUv0 - stepF2) * fFreq) + vnoise(fUv0 * fFreq) + vnoise((fUv0 + stepF2) * fFreq)) / 3.0;
+        float f1 = (vnoise((fUv1 - stepF2) * fFreq) + vnoise(fUv1 * fFreq) + vnoise((fUv1 + stepF2) * fFreq)) / 3.0;
+        float fFlow = mix(f0, f1, fBlend);
+
+        waterCol *= (1.0 + ((nFlow - 0.5) * 0.30 + (fFlow - 0.5) * 0.16) * flowSpeed);
+
+        float filament = smoothstep(0.63, 0.80, nFlow) * smoothstep(0.54, 0.78, fFlow) * smoothstep(0.38, 0.92, flowSpeed);
+        vec3 foamTint = mix(vec3(0.64, 0.80, 0.74), vec3(0.20, 0.36, 0.52), uNightFactor) * max(uKeyTint, vec3(0.36));
+        waterCol = mix(waterCol, foamTint, filament * mix(0.28, 0.18, uNightFactor));
+
+        float glint = pow(clamp(nFlow, 0.0, 1.0), 8.0) * pow(clamp(fFlow, 0.0, 1.0), 6.0);
+        vec3 sparkTint = mix(vec3(1.0, 0.95, 0.80), vec3(0.55, 0.75, 1.0), uNightFactor);
+        sparkTint = mix(sparkTint, vec3(1.0, 0.68, 0.30), clamp(uRimStrength * 1.1, 0.0, 0.85) * (1.0 - uNightFactor));
+        waterCol += sparkTint * (glint * mix(0.65, 0.36, uNightFactor) * flowSpeed);
+
+        // Raindrop concentric ripples strictly on water_mask.r > 0.30!
+        float rainRipPower = clamp(uRainFactor + uStormFactor * 1.15, 0.0, 1.15) * smoothstep(0.30, 0.62, wCov);
+        if (rainRipPower > 0.02) {
+          float rr = evalRainRipples(vUv, aspect, uTime);
+          vec3 ripCol = mix(vec3(0.62, 0.78, 0.88), vec3(0.30, 0.48, 0.72), uNightFactor);
+          ripCol += vec3(0.38, 0.56, 0.92) * uLightningFlash;
+          waterCol += ripCol * (rr * rainRipPower * mix(0.24, 0.17, uNightFactor));
+        }
+
+        // Dynamic brazier/lantern fire reflections on river water
+        vec3 waterFireRefl = vec3(0.0);
+        float minReflY = isL3 ? 0.12 : 0.46;
+        float maxReflDy = isL3 ? 0.58 : 0.165;
+        for (int i = 0; i < 24; i++) {
+          if (i >= uLightCount) break;
+          vec2 lp = uLightPosRad[i].xy;
+          float lint = uLightColInt[i].w;
+          if (lint <= 0.01 || lp.y < minReflY) continue;
+          float dy = vUv.y - lp.y;
+          if (dy > 0.005 && dy < maxReflDy) {
+            float xSpread = isL3 ? (0.014 + dy * 0.085) : (0.008 + dy * 0.11);
+            float dx = abs(vUv.x - lp.x) / xSpread;
+            if (dx < 2.2) {
+              float horizEnv = exp(-dx * dx * 1.45);
+              float vertEnv = smoothstep(0.005, 0.025, dy) * pow(clamp(1.0 - dy / maxReflDy, 0.0, 1.0), 1.45);
+              float wave = 0.5 + 0.5 * sin(vUv.y * 235.0 - uTime * 4.0 + nFlow * 11.0 + fFlow * 6.0);
+              float rGlint = pow(wave, 3.2);
+              waterFireRefl += (uLightColInt[i].rgb * vec3(1.08, 0.68, 0.26)) * (lint * horizEnv * vertEnv * rGlint * 1.15);
+            }
+          }
+        }
+        waterCol += waterFireRefl;
+        // Lightning reflection shimmer across water surface
+        if (uLightningFlash > 0.01) {
+          waterCol += vec3(0.55, 0.78, 1.25) * (uLightningFlash * (0.28 + 0.52 * nFlow));
+        }
+        baseLit = mix(baseLit, waterCol, smoothstep(0.06, 0.62, wCov));
+      }
+
+      // --- 4. Depth-Gated 2.5D Zone-Owned Dynamic Point Lights (Boosted warmly in Snow & Night!) ---
+      float frostWarmBoost = 1.0 + uSnowFactor * 0.42 + uRaidFactor * 0.25;
+      vec3 pointAcc = vec3(0.0);
+      float dryL = (1.0 - skyMask) * (1.0 - smoothstep(0.10, 0.45, wCov));
+      if (dryL > 0.01) {
+        for (int i = 0; i < 24; i++) {
+          if (i >= uLightCount) break;
+          vec2 lp = uLightPosRad[i].xy;
+          float rad = uLightPosRad[i].z;
+          vec3 lcol = uLightColInt[i].rgb;
+          float lint = uLightColInt[i].w * frostWarmBoost;
+          if (lint <= 0.005) continue;
+          vec2 dUv = vec2((vUv.x - lp.x) * aspect, vUv.y - lp.y);
+          float d = length(dUv);
+          if (d < rad) {
+            float lightDepth = unpackRG16(texture2D(uDepth, lp).rgb);
+            float dDiff = abs(depthNorm - lightDepth);
+            float depthGate = exp(-pow(dDiff / max(uDepthGateWidth, 0.02), 2.0));
+            if (depthGate > 0.01) {
+              float normD = d / rad;
+              float att = pow(clamp(1.0 - normD, 0.0, 1.0), 2.3) / (1.0 + 4.8 * normD * normD);
+              vec3 L = normalize(vec3(-dUv.x, -dUv.y, 0.09));
+              float wrapN = clamp((dot(N, L) + 0.38) / 1.38, 0.0, 1.0);
+              pointAcc += wetAlb * lcol * (lint * att * wrapN * depthGate * 1.32);
+            }
+          }
+        }
+      }
+      baseLit += pointAcc * dryL;
+
+      // --- 5. Self-Illumination (Hearths, Furnaces, Braziers, Sun Ziggurat Gold — Frostpunk contrast!) ---
+      vec3 emiLin = pow(max(emiSrgb, vec3(0.0)), vec3(2.2));
+      float emiMag = max(emiSrgb.r, max(emiSrgb.g, emiSrgb.b));
+      if (emiMag > 0.004) {
+        float isFire = smoothstep(0.20, 0.52, emiSrgb.r - emiSrgb.b * 1.15);
+        float breath = 0.88 + 0.10 * sin(uTime * 5.6 + vUv.x * 23.0 + vUv.y * 17.0)
+                     + 0.06 * sin(uTime * 12.8 + vUv.y * 31.0)
+                     + clamp(flameFlickerBoost, -0.35, 0.45) * 0.24
+                     + clamp(heatPulse, 0.0, 1.0) * 0.06;
+        baseLit *= mix(1.0, clamp(0.92 + clamp(flameFlickerBoost, -0.45, 0.55) * 0.22, 0.82, 1.16), isFire);
+        float fireCurve = smoothstep(0.14, 0.84, max(uNightFactor, uSnowFactor * 0.72 + uStormFactor * 0.45 + uRaidFactor * 0.55));
+        float winCurve  = smoothstep(0.36, 0.90, max(uNightFactor, uSnowFactor * 0.58 + uStormFactor * 0.35));
+        float emiGain = mix(winCurve * 1.85, (0.14 + fireCurve * 2.55), isFire) * max(breath, 0.58) * frostWarmBoost;
+        vec3 warmShift = mix(vec3(1.08, 0.70, 0.24), vec3(1.18, 0.48, 0.11), isFire);
+        baseLit += emiLin * warmShift * emiGain;
+      }
+
+      // Golden radiance on Sun Ziggurat during Wonder Ceremony
+      if (!isL3 && uWonderGlow > 0.01) {
+        vec2 dw = (vUv - vec2(0.484, 0.135)) * vec2(aspect, 1.0);
+        float gHalo = exp(-dot(dw, dw) * 95.0);
+        baseLit += vec3(1.45, 0.96, 0.34) * (gHalo * uWonderGlow * 0.78);
+      }
+
+      // --- 6. L3 Diagonal Sunbeam Dust Shafts ---
+      if (isL3 && uSunbeamStrength > 0.01) {
+        float diag = vUv.x * 0.72 - vUv.y * 0.58;
+        float b1 = pow(0.5 + 0.5 * sin(diag * 19.0 + uTime * 0.14), 3.0);
+        float b2 = pow(0.5 + 0.5 * sin(diag * 31.0 - uTime * 0.09 + 1.8), 4.0);
+        float dust = fbm2(vUv * vec2(7.0, 5.0) + vec2(uTime * 0.04, -uTime * 0.025));
+        float env = smoothstep(0.95, 0.10, vUv.y) * smoothstep(0.95, 0.15, vUv.x);
+        vec3 beamCol = mix(vec3(1.0, 0.84, 0.58), vec3(1.0, 0.62, 0.28), uRimStrength);
+        baseLit += beamCol * ((b1 * 0.65 + b2 * 0.35) * (0.55 + 0.45 * dust) * env * 0.10 * uSunbeamStrength);
+      }
+
+      // --- 7. Depth-Based Atmospheric Perspective Haze ---
+      float hazeAmt = smoothstep(0.56, 0.96, depthNorm) * (uFogStrength + uRainFactor * 0.14 + uSnowFactor * 0.12) * (1.0 - skyMask * 0.55);
+      baseLit = mix(baseLit, uFogColor, clamp(hazeAmt, 0.0, 0.54));
+
+      vec3 enc = encodeHDR(baseLit);
+      gl_FragColor = vec4(enc * midA, midA);
+    }
+  `;
+
+  // =========================================================================
+  // 7. PLANE 3: FOREGROUND FRAMING SILHOUETTE (1.38x / 1.40x + WIND + DOF + WEATHER)
+  // =========================================================================
+  const FOREGROUND_FRAMING_FRAG = `
+    precision highp float;
+    varying vec2 vUv;
+
+    uniform sampler2D uFgTex;
+    uniform vec2  uTexelSize;
+    uniform float uTime;
+    uniform float uDofBlurPx;        // 0.0 when DoF off, ~2.1px when DoF on
+    uniform float uWindBoost;        // 1.0 calm .. 2.7 storm
+    uniform vec3  uKeyTint;
+    uniform vec3  uShadowTint;
+    uniform vec3  uRimColor;
+    uniform float uRimStrength;
+    uniform float uNightFactor;
+    uniform float uRainFactor;
+    uniform float uStormFactor;
+    uniform float uSnowFactor;
+    uniform float uAutumnFactor;
+    uniform float uLightningFlash;
+    uniform float uIsL3;
+
+    ${GLSL_NOISE}
+
+    vec4 sampleFgSway(vec2 uv) {
+      // Sway primarily affects foliage tips (top corners + bottom-right olive tree in L2; top-left olive branch in L3),
+      // while heavy stone cliff (bottom-left L2) & wooden mooring posts (bottom L3) stay rock-solid!
+      float isTopBranch = smoothstep(0.32, 0.04, uv.y);
+      float isL2RightTree = (1.0 - uIsL3) * smoothstep(0.72, 0.88, uv.x) * smoothstep(0.95, 0.62, uv.y);
+      float tipWeight = clamp(isTopBranch * (0.45 + 0.55 * smoothstep(0.03, 0.20, min(uv.x, 1.0 - uv.x))) + isL2RightTree * 0.72, 0.0, 1.0);
+      if (tipWeight > 0.01) {
+        float spd = mix(1.0, 1.95, clamp(uStormFactor + uRainFactor * 0.3, 0.0, 1.0));
+        float sx = sin(uTime * 1.45 * spd + uv.x * 8.5 + uv.y * 6.0) * 3.2 * uWindBoost;
+        float sy = cos(uTime * 1.12 * spd + uv.x * 6.0 - uv.y * 5.0) * 1.4 * uWindBoost;
+        uv = clamp(uv + vec2(sx, sy) * uTexelSize * tipWeight, vec2(0.002), vec2(0.998));
+      }
+      return texture2D(uFgTex, uv);
+    }
+
+    void main(void) {
+      vec4 raw = sampleFgSway(vUv);
+      vec4 accum = raw;
+
+      // Soft optical foreground bokeh blur (1.8~2.4px disc) when DoF is enabled!
+      if (uDofBlurPx > 0.1) {
+        vec4 pmSum = vec4(raw.rgb * raw.a, raw.a) * 0.24;
+        float wSum = 0.24;
+        for (int k = 0; k < 8; k++) {
+          float ang = float(k) * 0.78539816;
+          vec2 off = vec2(cos(ang), sin(ang)) * uTexelSize * uDofBlurPx;
+          vec4 s = sampleFgSway(clamp(vUv + off, vec2(0.002), vec2(0.998)));
+          pmSum += vec4(s.rgb * s.a, s.a) * 0.095;
+          wSum += 0.095;
+        }
+        float outA = pmSum.a / max(wSum, 0.001);
+        vec3 outRgb = (outA > 0.005) ? (pmSum.rgb / max(pmSum.a, 0.005)) : raw.rgb;
+        accum = vec4(outRgb, outA);
+      }
+
+      if (accum.a < 0.015) discard;
+
+      vec3 srgb = accum.rgb;
+      // Autumn foliage warmth on foreground olive/pine leaves
+      if (uAutumnFactor > 0.01) {
+        float gDom = smoothstep(0.0, 0.12, srgb.g - srgb.b);
+        vec3 aut = vec3(min(1.0, srgb.r * 1.25 + 0.04), srgb.g * 0.88, srgb.b * 0.62);
+        srgb = mix(srgb, aut, gDom * uAutumnFactor * 0.68);
+      }
+
+      vec3 albLin = pow(max(srgb, vec3(0.0)), vec3(2.2));
+      float lum = dot(albLin, vec3(0.2126, 0.7152, 0.0722));
+      // Foreground sits slightly closer & deeper in silhouette contrast
+      vec3 grade = mix(uShadowTint * 0.86, uKeyTint * 0.92, smoothstep(0.05, 0.55, lum));
+      vec3 col = albLin * grade;
+
+      // Rain wet darkening + subtle cool sky sheen strictly inside opaque wet leaves/wood (0 outer rim!)
+      float wet = clamp(uRainFactor * 0.85 + uStormFactor, 0.0, 1.0);
+      if (wet > 0.01) {
+        col *= mix(1.0, 0.80, wet);
+        col += mix(vec3(0.32, 0.44, 0.62), vec3(0.14, 0.24, 0.42), uNightFactor) * (smoothstep(0.15, 0.50, lum) * smoothstep(0.75, 0.98, accum.a) * wet * 0.14);
+      }
+
+      // Winter thin frost on upper edges of foreground pine branches, mossy rock & mooring post top!
+      if (uSnowFactor > 0.01) {
+        float aUp = sampleFgSway(clamp(vUv - vec2(0.0, uTexelSize.y * 4.0), 0.002, 0.998)).a;
+        float topRim = smoothstep(0.05, 0.55, accum.a - aUp);
+        float topBright = smoothstep(0.14, 0.42, lum);
+        float frost = clamp((topRim * 0.85 + topBright * 0.35) * uSnowFactor, 0.0, 0.78);
+        vec3 frostCol = mix(vec3(0.74, 0.85, 1.02), vec3(0.14, 0.24, 0.44), uNightFactor);
+        col = mix(col * vec3(0.74, 0.86, 1.04), frostCol, frost * 0.72);
+      }
+
+      // Dusk subtle warm backlit silhouette edge
+      col += albLin * uRimColor * (0.18 * uRimStrength);
+
+      // Storm lightning flash rim on foreground framing
+      if (uLightningFlash > 0.01) {
+        col += vec3(0.48, 0.66, 1.05) * (uLightningFlash * (0.20 + 0.35 * lum));
+      }
+
+      vec3 enc = encodeHDR(col);
+      gl_FragColor = vec4(enc * accum.a, accum.a);
+    }
+  `;
+
+  // =========================================================================
+  // 8. DEPTH-OCCLUDED SHIPS, WAKES & MINIATURE ROAD CARAVANS + NIGHT LANTERNS
+  // =========================================================================
+  const SHIP_OCCLUDE_FRAG = `
+    precision highp float;
+    varying vec2 vUv;
+    uniform sampler2D uShipAtlas;
+    uniform sampler2D uDepth;
+    uniform float uDirA, uDirB, uDirBlend, uRowFrame;
+    uniform vec2  uBowUv, uScenePos, uSceneSize, uAnchor;
+    uniform float uHorizonY, uWaterDepth, uMastDepthSlope, uOpacity;
+    uniform vec3  uKeyTint, uShadowTint, uRimColor;
+    uniform float uNightFactor, uTime, uPhase, uLightningFlash;
+
+    vec4 sampleShipDir(float dirIdx, vec2 loc) {
+      vec2 cellUv = vec2((dirIdx + clamp(loc.x, 0.008, 0.992)) / 8.0, (uRowFrame + clamp(loc.y, 0.008, 0.992)) / 4.0);
+      return texture2D(uShipAtlas, cellUv);
+    }
+    void main(void) {
+      if (uOpacity < 0.01) discard;
+      vec2 loc = vUv;
+      float aboveWater = smoothstep(uAnchor.y, 0.14, loc.y);
+      float sway = sin(uTime * 2.0 + uPhase) * 0.013 * aboveWater;
+      float sailBreath = sin(uTime * 3.1 + loc.y * 8.5 + uPhase) * 0.007 * smoothstep(0.66, 0.22, loc.y);
+      vec2 animLoc = vec2(loc.x + sway + sailBreath, loc.y);
+      if (animLoc.x < 0.01 || animLoc.x > 0.99) discard;
+
+      vec4 texA = sampleShipDir(uDirA, animLoc);
+      vec4 tex = texA;
+      if (uDirBlend > 0.01) {
+        vec4 texB = sampleShipDir(uDirB, animLoc);
+        float aMix = mix(texA.a, texB.a, uDirBlend);
+        vec3 rgbMix = (texA.rgb * texA.a * (1.0 - uDirBlend) + texB.rgb * texB.a * uDirBlend) / max(aMix, 0.001);
+        tex = vec4(rgbMix, aMix);
+      }
+      if (tex.a < 0.14) discard;
+
+      vec2 sceneUv = uScenePos + (loc - uAnchor) * uSceneSize;
+      if (sceneUv.x < 0.002 || sceneUv.x > 0.998 || sceneUv.y < 0.002 || sceneUv.y > 0.998) discard;
+
+      float tw = clamp((1.0 - sceneUv.y) / max(1.0 - uHorizonY, 0.1), 0.0, 1.0);
+      float pixelWaterDepth = 0.12 + 0.74 * pow(tw, 1.18) + 0.014;
+      float rise = max(0.0, uAnchor.y - loc.y);
+      float shipDepth = min(uWaterDepth - rise * uMastDepthSlope, pixelWaterDepth - 0.005);
+      float sceneDepth = (texture2D(uDepth, sceneUv).r * 65280.0 + texture2D(uDepth, sceneUv).g * 255.0) / 65535.0;
+      if (sceneDepth < shipDepth - 0.004) discard;
+
+      vec3 alb = pow(max(tex.rgb, vec3(0.0)), vec3(2.2));
+      float lum = dot(alb, vec3(0.2126, 0.7152, 0.0722));
+      vec3 gradeTint = mix(uShadowTint, uKeyTint, smoothstep(0.04, 0.50, lum));
+      float nearArchShadow = smoothstep(0.045, 0.005, abs(sceneDepth - shipDepth));
+      float keelWet = smoothstep(0.66, 0.86, loc.y);
+      float shade = mix(1.0, 0.72, nearArchShadow * 0.45) * mix(1.0, 0.78, keelWet);
+      vec3 lit = alb * gradeTint * vec3(0.95, 0.92, 0.86) * shade;
+      lit += alb * uRimColor * (0.20 * (1.0 - loc.y) * (1.0 - keelWet));
+      if (uNightFactor > 0.25) {
+        float ld = length((loc - uBowUv) * vec2(1.25, 1.45));
+        float flick = 0.88 + 0.12 * sin(uTime * 8.2 + uScenePos.x * 19.0);
+        float glow = exp(-ld * ld * 105.0) * smoothstep(0.25, 0.90, uNightFactor) * flick;
+        lit += vec3(1.15, 0.58, 0.16) * glow * 1.25;
+      }
+      if (uLightningFlash > 0.01) {
+        lit += alb * vec3(0.65, 0.82, 1.25) * uLightningFlash * 0.85;
+      }
+      vec3 enc = clamp(lit / (vec3(1.0) + max(lit, vec3(0.0))), 0.0, 0.992);
+      float outA = tex.a * uOpacity;
+      gl_FragColor = vec4(enc * outA, outA);
+    }
+  `;
+
+  const SHIP_WAKE_FRAG = `
+    precision highp float;
+    varying vec2 vUv;
+    uniform sampler2D uDepth;
+    uniform sampler2D uWaterMask;
+    uniform vec2  uScenePos, uSceneSize, uHeading;
+    uniform float uHorizonY, uOpacity, uNightFactor, uTime, uPhase;
+    uniform vec3  uKeyTint;
+    ${GLSL_NOISE}
+    void main(void) {
+      if (uOpacity < 0.01) discard;
+      vec2 sceneUv = uScenePos + (vUv - vec2(0.5, 0.5)) * uSceneSize;
+      if (sceneUv.x < 0.002 || sceneUv.x > 0.998 || sceneUv.y < 0.002 || sceneUv.y > 0.998) discard;
+      float wCov = texture2D(uWaterMask, sceneUv).r;
+      if (wCov < 0.24) discard;
+      float tw = clamp((1.0 - sceneUv.y) / max(1.0 - uHorizonY, 0.1), 0.0, 1.0);
+      float expectedWaterDepth = 0.12 + 0.74 * pow(tw, 1.18) + 0.015;
+      float sceneDepth = unpackRG16(texture2D(uDepth, sceneUv).rgb);
+      if (sceneDepth < expectedWaterDepth - 0.012) discard;
+
+      vec2 p = (vUv - vec2(0.5, 0.5)) * vec2(2.8, 1.9);
+      vec2 fwdDir = normalize(uHeading);
+      vec2 sideDir = vec2(-fwdDir.y, fwdDir.x);
+      float fwd = dot(p, fwdDir);
+      float side = abs(dot(p, sideDir));
+      float draftShadow = exp(-pow(fwd / 0.42, 2.0) - pow(side / 0.16, 2.0));
+      float hullRefl = exp(-pow(p.x / 0.34, 2.0) - pow((p.y - 0.17) / 0.20, 2.0));
+      float reflCombined = max(draftShadow * 0.82, hullRefl * (0.65 + 0.35 * sin(sceneUv.y * 270.0 - uTime * 4.4 + uPhase)) * 0.55);
+
+      float behind = -fwd + 0.30;
+      float wakeFoam = 0.0;
+      if (behind > 0.0 && behind < 1.48) {
+        float vSpread = 0.060 + behind * 0.235;
+        float distToV = abs(side - vSpread);
+        float n = fbm2(vec2(behind * 8.0 - uTime * 2.5 + uPhase, side * 12.0));
+        float arm = exp(-pow(distToV / (0.036 + behind * 0.032), 2.0));
+        float innerV = exp(-pow(abs(side - vSpread * 0.55) / (0.032 + behind * 0.028), 2.0)) * 0.38;
+        float insideV = smoothstep(vSpread + 0.03, vSpread - 0.04, side);
+        float waveRings = pow(0.5 + 0.5 * sin(behind * 22.0 - uTime * 5.2 + n * 3.2), 3.2) * insideV * 0.44;
+        float bowCrest = exp(-pow((behind - 0.05) / 0.08, 2.0)) * exp(-pow(side / 0.095, 2.0)) * 0.68;
+        float fade = smoothstep(0.0, 0.09, behind) * pow(clamp(1.0 - behind / 1.48, 0.0, 1.0), 1.65);
+        wakeFoam = (arm * (0.55 + 0.45 * n) + innerV + waveRings) * fade + bowCrest;
+      }
+      float waterMaskSmooth = smoothstep(0.24, 0.66, wCov);
+      vec3 foamCol = mix(vec3(0.76, 0.88, 0.84), vec3(0.24, 0.40, 0.60), uNightFactor) * max(uKeyTint, vec3(0.36));
+      float reflAlpha = reflCombined * 0.52 * waterMaskSmooth * uOpacity;
+      float foamAlpha = wakeFoam * mix(0.46, 0.28, uNightFactor) * waterMaskSmooth * uOpacity;
+      float outAlpha = clamp(max(reflAlpha, foamAlpha), 0.0, 0.68);
+      if (outAlpha < 0.008) discard;
+      vec3 col = mix(vec3(0.012, 0.028, 0.036), foamCol, clamp(foamAlpha / max(outAlpha, 0.001), 0.0, 1.0));
+      gl_FragColor = vec4(encodeHDR(col) * outAlpha, outAlpha);
+    }
+  `;
+
+  // Depth-Occluded Miniature Road Caravan / Ore-Cart / Wall-Sentry Torch Shader (6~10px painterly dots, 0 ghosting!)
+  const CARAVAN_UNIT_FRAG = `
+    precision highp float;
+    varying vec2 vUv;
+
+    uniform sampler2D uDepth;
+    uniform vec2  uScenePos;      // unit foot anchor in scene UV
+    uniform vec2  uSceneSize;     // quad size in scene UV
+    uniform float uUnitDepth;     // expected road depth at unit position
+    uniform float uDirX;          // +1 moving right, -1 moving left
+    uniform float uKind;          // 0=ore cart/mule, 1=merchant caravan, 2=wall sentry torch
+    uniform float uNightFactor;
+    uniform float uSnowFactor;
+    uniform float uOpacity;
+    uniform float uTime;
+    uniform float uPhase;
+    uniform vec3  uKeyTint;
+
+    void main(void) {
+      if (uOpacity < 0.01) discard;
+      vec2 sceneUv = uScenePos + (vUv - vec2(0.5, 0.72)) * uSceneSize;
+      if (sceneUv.x < 0.002 || sceneUv.x > 0.998 || sceneUv.y < 0.002 || sceneUv.y > 0.998) discard;
+
+      // Respect uDepth occlusion behind nearer ridges/towers/chimneys
+      float sceneDepth = (texture2D(uDepth, sceneUv).r * 65280.0 + texture2D(uDepth, sceneUv).g * 255.0) / 65535.0;
+      if (sceneDepth < uUnitDepth - 0.035) discard;
+
+      // Local coordinates centered on miniature figure/cart
+      vec2 p = (vUv - vec2(0.5, 0.72)) * vec2(uDirX, 1.0);
+      float bob = sin(uTime * 6.4 + uPhase) * 0.018;
+      float lanternVis = smoothstep(0.24, 0.82, max(uNightFactor, uSnowFactor * 0.35));
+
+      vec3 col = vec3(0.0);
+      float a = 0.0;
+
+      if (uKind < 1.5) {
+        // Miniature painterly silhouette (cart/pack mule + driver OR merchant caravan)
+        // Soft ground contact shadow
+        float shd = exp(-pow(p.x / 0.14, 2.0) - pow((p.y - 0.03) / 0.04, 2.0)) * 0.42;
+        // Pack body (dark weathered umber oil dab)
+        float body = exp(-pow((p.x + 0.02) / 0.095, 2.0) - pow((p.y + 0.045 - bob) / 0.068, 2.0));
+        // Secondary cart / lead figure dab
+        float lead = exp(-pow((p.x - 0.10) / 0.048, 2.0) - pow((p.y + 0.055 + bob) / 0.072, 2.0));
+        float sil = smoothstep(0.28, 0.72, max(body, lead));
+        vec3 silCol = mix(vec3(0.09, 0.065, 0.045), vec3(0.14, 0.10, 0.065), uKind) * max(uKeyTint, vec3(0.22));
+        // Tiny warm-ochre cargo highlight on upper back
+        float packHi = exp(-pow((p.x + 0.03) / 0.055, 2.0) - pow((p.y + 0.085 - bob) / 0.032, 2.0));
+        silCol += vec3(0.22, 0.16, 0.08) * max(uKeyTint, vec3(0.15)) * packHi * 0.55;
+
+        col = silCol;
+        a = max(shd * (1.0 - uNightFactor * 0.6), sil * 0.88);
+
+        // Accompanying warm amber lantern pinpoint at dusk & night!
+        if (lanternVis > 0.02) {
+          float flick = 0.86 + 0.14 * sin(uTime * 9.5 + uPhase * 3.0);
+          vec2 lp = p - vec2(0.11, -0.075);
+          float lCore = exp(-dot(lp, lp) * 520.0);
+          float lHalo = exp(-dot(lp, lp) * 32.0);
+          vec3 lCol = vec3(1.95, 1.02, 0.28) * flick;
+          col += lCol * (lCore * 1.85 + lHalo * 0.65) * lanternVis;
+          a = max(a, clamp((lCore + lHalo * 0.55) * lanternVis, 0.0, 0.95));
+        }
+      } else {
+        // Kind 2: Citadel wall rampart sentry patrol torch (subtle silhouette + dusk/night torch glint!)
+        float visN = smoothstep(0.22, 0.78, max(uNightFactor, uSnowFactor * 0.25));
+        if (visN < 0.02) discard;
+        float flick = 0.84 + 0.16 * sin(uTime * 11.2 + uPhase * 4.1);
+        float guard = smoothstep(0.35, 0.75, exp(-pow(p.x / 0.042, 2.0) - pow((p.y + 0.055 - bob) / 0.075, 2.0)));
+        vec2 tp = p - vec2(0.03, -0.105);
+        float tCore = exp(-dot(tp, tp) * 460.0);
+        float tHalo = exp(-dot(tp, tp) * 26.0);
+        col = vec3(0.06, 0.05, 0.06) * guard + vec3(2.2, 1.05, 0.26) * flick * (tCore * 2.1 + tHalo * 0.72);
+        a = max(guard * 0.65, clamp((tCore + tHalo * 0.62), 0.0, 0.96)) * visN;
+      }
+
+      a *= uOpacity;
+      if (a < 0.01) discard;
+      vec3 enc = clamp(col / (vec3(1.0) + max(col, vec3(0.0))), 0.0, 0.992);
+      gl_FragColor = vec4(enc * a, a);
+    }
+  `;
+
+  // =========================================================================
+  // 9. MULTI-PASS WARM-GOLD HDR BLOOM & FINAL CINEMA POST-PROCESS + L2<->L3 RADIAL BLUR
+  // =========================================================================
+  const BLOOM_EXTRACT_FRAG = `
+    precision highp float;
+    varying vec2 vUv;
+    uniform sampler2D uSceneTex;
+    uniform float uThreshold;
+    uniform float uKnee;
+    ${GLSL_NOISE}
+    void main(void) {
+      vec3 hdr = decodeHDR(texture2D(uSceneTex, vUv).rgb);
+      float lum = dot(hdr, vec3(0.2126, 0.7152, 0.0722));
+      float soft = smoothstep(uThreshold, uThreshold + uKnee, lum);
+      // Favor warm golden fires/lanterns/ziggurat while preserving clean cool lightning flashes
+      float warmBias = smoothstep(0.0, 0.35, hdr.r - hdr.b);
+      vec3 tint = mix(vec3(0.92, 0.96, 1.06), vec3(1.14, 0.88, 0.56), warmBias);
+      vec3 bright = min(hdr * soft * tint, vec3(6.0));
+      gl_FragColor = vec4(encodeHDR(bright), 1.0);
+    }
+  `;
+
+  const BLOOM_BLUR_FRAG = `
+    precision highp float;
+    varying vec2 vUv;
+    uniform sampler2D uTex;
+    uniform vec2 uDir; // texelStep * direction * radius
+    ${GLSL_NOISE}
+    void main(void) {
+      // 9-tap separable Gaussian in linear HDR space
+      vec3 acc = decodeHDR(texture2D(uTex, vUv).rgb) * 0.227027;
+      acc += decodeHDR(texture2D(uTex, clamp(vUv + uDir * 1.0, 0.002, 0.998)).rgb) * 0.1945946;
+      acc += decodeHDR(texture2D(uTex, clamp(vUv - uDir * 1.0, 0.002, 0.998)).rgb) * 0.1945946;
+      acc += decodeHDR(texture2D(uTex, clamp(vUv + uDir * 2.0, 0.002, 0.998)).rgb) * 0.1216216;
+      acc += decodeHDR(texture2D(uTex, clamp(vUv - uDir * 2.0, 0.002, 0.998)).rgb) * 0.1216216;
+      acc += decodeHDR(texture2D(uTex, clamp(vUv + uDir * 3.0, 0.002, 0.998)).rgb) * 0.054054;
+      acc += decodeHDR(texture2D(uTex, clamp(vUv - uDir * 3.0, 0.002, 0.998)).rgb) * 0.054054;
+      acc += decodeHDR(texture2D(uTex, clamp(vUv + uDir * 4.0, 0.002, 0.998)).rgb) * 0.016216;
+      acc += decodeHDR(texture2D(uTex, clamp(vUv - uDir * 4.0, 0.002, 0.998)).rgb) * 0.016216;
+      gl_FragColor = vec4(encodeHDR(acc), 1.0);
+    }
+  `;
+
+  const CINEMA_POST_FRAG = `
+    precision highp float;
+    varying vec2 vUv;
+
+    uniform sampler2D uSceneTex;
+    uniform sampler2D uTransTex;       // Secondary scene during 0.55s radial-blur L2<->L3 transition
+    uniform sampler2D uBloomTex;
+    uniform sampler2D uDepthTex;
+    uniform sampler2D uGrainTex;
+    uniform vec2  uTexelSize;
+    uniform vec2  uResolution;
+    uniform vec2  uBaseParallax;       // Used ONLY in legacy baseline A/B mode!
+    uniform float uIsBaseline;         // 1.0 = old single-layer baseline, 0.0 = cinema full FX
+    uniform float uBloomStrength;
+    uniform float uDofEnabled;
+    uniform float uGrainEnabled;
+    uniform float uTransMix;           // 0 = pure uSceneTex, 0..1 = crossfade to uTransTex
+    uniform float uTransBlur;          // 0..1 radial zoom-blur peak during L2<->L3 dive
+    uniform vec2  uTransFocus;         // Radial blur focus UV (harbor [0.56, 0.735])
+
+    ${GLSL_NOISE}
+
+    vec3 acesFilmic(vec3 x) {
+      x = max(x, vec3(0.0));
+      const float a = 2.51, b = 0.03, c = 2.43, d = 0.59, e = 0.14;
+      return clamp((x * (a * x + b)) / (x * (c * x + d) + e), 0.0, 1.0);
+    }
+
+    vec3 sampleRadial(sampler2D tex, vec2 uv, vec2 focus, float amt) {
+      vec2 dir = (uv - focus) * amt * 0.045;
+      vec3 sum = decodeHDR(texture2D(tex, uv).rgb) * 0.28;
+      sum += decodeHDR(texture2D(tex, clamp(uv - dir * 0.35, 0.002, 0.998)).rgb) * 0.22;
+      sum += decodeHDR(texture2D(tex, clamp(uv - dir * 0.70, 0.002, 0.998)).rgb) * 0.18;
+      sum += decodeHDR(texture2D(tex, clamp(uv + dir * 0.35, 0.002, 0.998)).rgb) * 0.18;
+      sum += decodeHDR(texture2D(tex, clamp(uv + dir * 0.75, 0.002, 0.998)).rgb) * 0.14;
+      return sum;
+    }
+
+    vec3 sampleLegacyBright(vec2 uv) {
+      vec3 h = decodeHDR(texture2D(uSceneTex, clamp(uv, vec2(0.002), vec2(0.998))).rgb);
+      float lum = dot(h, vec3(0.2126, 0.7152, 0.0722));
+      return h * smoothstep(1.30, 2.75, lum);
+    }
+
+    void main(void) {
+      vec2 uv = vUv;
+
+      // --- LEGACY SINGLE-LAYER BASELINE MODE (100% Apples-to-Apples A/B Reference!) ---
+      if (uIsBaseline > 0.5) {
+        float d0 = unpackRG16(texture2D(uDepthTex, vUv).rgb);
+        vec2 pUv = vUv + uBaseParallax * (0.48 - d0);
+        float d1 = unpackRG16(texture2D(uDepthTex, clamp(pUv, vec2(0.002), vec2(0.998))).rgb);
+        uv = clamp(vUv + uBaseParallax * (0.48 - mix(d0, d1, 0.5)), vec2(0.001), vec2(0.999));
+
+        vec3 center = texture2D(uSceneTex, uv).rgb;
+        vec3 n = texture2D(uSceneTex, uv + vec2(0.0, -uTexelSize.y)).rgb;
+        vec3 s = texture2D(uSceneTex, uv + vec2(0.0,  uTexelSize.y)).rgb;
+        vec3 e = texture2D(uSceneTex, uv + vec2( uTexelSize.x, 0.0)).rgb;
+        vec3 w = texture2D(uSceneTex, uv + vec2(-uTexelSize.x, 0.0)).rgb;
+        vec3 mn = min(center, min(min(n, s), min(e, w)));
+        vec3 mx = max(center, max(max(n, s), max(e, w)));
+        vec3 amp = clamp(min(mn, 1.0 - mx) / max(mx, vec3(0.001)), 0.0, 1.0);
+        vec3 wt = sqrt(amp) * (-0.11);
+        vec3 sharpEnc = clamp((center + (n + s + e + w) * wt) / (1.0 + 4.0 * wt), 0.0, 0.985);
+        vec3 hdr = decodeHDR(sharpEnc);
+
+        vec3 bloom = sampleLegacyBright(uv) * 0.34;
+        float totalW = 0.34;
+        for (int r = 1; r <= 2; r++) {
+          float rad = (r == 1) ? 1.6 : 4.0;
+          float rw = (r == 1) ? 0.44 : 0.22;
+          for (int k = 0; k < 6; k++) {
+            float ang = float(k) * 1.0471975 + float(r) * 0.5235988;
+            vec2 off = vec2(cos(ang), sin(ang)) * (uTexelSize * rad);
+            bloom += sampleLegacyBright(uv + off) * (rw / 6.0);
+            totalW += rw / 6.0;
+          }
+        }
+        hdr += (bloom / max(totalW, 0.001)) * uBloomStrength;
+        vec3 mapped = acesFilmic(hdr * 1.08);
+        vec2 vig = uv * 2.0 - 1.0;
+        mapped *= clamp(1.0 - dot(vig, vig) * 0.065, 0.88, 1.0);
+        gl_FragColor = vec4(pow(max(mapped, vec3(0.0)), vec3(1.0 / 2.2)), 1.0);
+        return;
+      }
+
+      // --- CINEMA FULL-FX POST-PROCESS ---
+      vec3 hdr;
+      if (uTransBlur > 0.005 || uTransMix > 0.005) {
+        // 0.55s Seamless Radial Depth-of-Field Zoom-Blur Transition between L2 & L3!
+        float zoomA = 1.0 + uTransMix * 0.34;
+        vec2 uvA = clamp(uTransFocus + (uv - uTransFocus) / zoomA, vec2(0.002), vec2(0.998));
+        float zoomB = 0.84 + uTransMix * 0.16;
+        vec2 uvB = clamp(vec2(0.5) + (uv - vec2(0.5)) / zoomB, vec2(0.002), vec2(0.998));
+        vec3 colA = sampleRadial(uSceneTex, uvA, uTransFocus, uTransBlur);
+        vec3 colB = sampleRadial(uTransTex, uvB, vec2(0.5), uTransBlur * 0.75);
+        hdr = mix(colA, colB, smoothstep(0.12, 0.88, uTransMix));
+      } else {
+        // Restrained CAS sharpening in the sharp focal plane + optional Micro Tilt-Shift DoF on far/extreme edges
+        vec3 center = texture2D(uSceneTex, uv).rgb;
+        vec3 n = texture2D(uSceneTex, uv + vec2(0.0, -uTexelSize.y)).rgb;
+        vec3 s = texture2D(uSceneTex, uv + vec2(0.0,  uTexelSize.y)).rgb;
+        vec3 e = texture2D(uSceneTex, uv + vec2( uTexelSize.x, 0.0)).rgb;
+        vec3 w = texture2D(uSceneTex, uv + vec2(-uTexelSize.x, 0.0)).rgb;
+        vec3 mn = min(center, min(min(n, s), min(e, w)));
+        vec3 mx = max(center, max(max(n, s), max(e, w)));
+        vec3 amp = clamp(min(mn, 1.0 - mx) / max(mx, vec3(0.001)), 0.0, 1.0);
+        vec3 wt = sqrt(amp) * (-0.11);
+        vec3 sharpEnc = clamp((center + (n + s + e + w) * wt) / (1.0 + 4.0 * wt), 0.0, 0.988);
+        hdr = decodeHDR(sharpEnc);
+
+        if (uDofEnabled > 0.5) {
+          // Gentle miniature-epic tilt-shift optical blur strictly on far top band & extreme bottom corner fringe
+          float topBlur = smoothstep(0.20, 0.02, uv.y) * 0.78;
+          float botBlur = smoothstep(0.86, 0.99, uv.y) * 0.65;
+          float coc = clamp(max(topBlur, botBlur), 0.0, 1.0);
+          if (coc > 0.02) {
+            float rad = 1.9 * coc;
+            vec3 bSum = hdr * 0.24;
+            for (int k = 0; k < 8; k++) {
+              float ang = float(k) * 0.78539816;
+              vec2 off = vec2(cos(ang), sin(ang)) * uTexelSize * rad;
+              bSum += decodeHDR(texture2D(uSceneTex, clamp(uv + off, 0.002, 0.998)).rgb) * 0.095;
+            }
+            hdr = mix(hdr, bSum, coc * 0.85);
+          }
+        }
+      }
+
+      // Silky Multi-Pass Warm-Gold HDR Bloom
+      vec3 bloom = decodeHDR(texture2D(uBloomTex, uv).rgb);
+      hdr += bloom * uBloomStrength;
+
+      // ACES Filmic Tone Mapping + Restrained Cinema Vignette
+      vec3 mapped = acesFilmic(hdr * 1.08);
+      vec2 vig = uv * 2.0 - 1.0;
+      mapped *= clamp(1.0 - dot(vig, vig) * 0.075, 0.86, 1.0);
+      vec3 srgb = pow(max(mapped, vec3(0.0)), vec3(1.0 / 2.2));
+
+      // 2.5% Museum Oil-Canvas Linen Weave Grain (unifies all 4 planes & FX into ONE thick oil painting!)
+      if (uGrainEnabled > 0.5) {
+        vec2 gUv = fract(uv * (uResolution / 256.0) * 1.15);
+        float weave = texture2D(uGrainTex, gUv).r - 0.5;
+        srgb = clamp(srgb + vec3(weave * 0.052) * vec3(1.02, 1.00, 0.96), 0.0, 1.0);
+      }
+
+      gl_FragColor = vec4(srgb, 1.0);
+    }
+  `;
+
+  // =========================================================================
+  // 10. TIME-OF-DAY & SKY KEYFRAMES + UTILITY HELPERS
+  // =========================================================================
+  function lerp(a, b, t) { return a + (b - a) * t; }
+  function lerp3(a, b, t) { return [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)]; }
+  function smoothstepJS(e0, e1, x) {
+    const t = Math.max(0, Math.min(1, (x - e0) / (e1 - e0)));
+    return t * t * (3 - 2 * t);
+  }
+  function norm3(v) {
+    const l = Math.hypot(v[0], v[1], v[2]) || 1;
+    return [v[0] / l, v[1] / l, v[2] / l];
+  }
+
+  const TOD_KEYS = [
+    {
+      h: 0.0, sun: [-0.38, -0.45, 0.81], key: [0.10, 0.16, 0.31], shd: [0.04, 0.07, 0.16],
+      rim: [0.24, 0.36, 0.68], rimS: 0.22, fog: [0.035, 0.065, 0.15], fogS: 0.38, night: 1.00, cloud: 0.04,
+      skyZ: [0.015, 0.028, 0.085], skyH: [0.048, 0.082, 0.19], sunGlow: [0.22, 0.34, 0.68], sunPos: [0.24, 0.07],
+      cLit: [0.11, 0.17, 0.34], cShd: [0.03, 0.05, 0.12], mist: [0.06, 0.10, 0.24], ray: [0.28, 0.42, 0.78], rayS: 0.18,
+    },
+    {
+      h: 4.5, sun: [-0.35, -0.45, 0.82], key: [0.10, 0.15, 0.30], shd: [0.04, 0.07, 0.16],
+      rim: [0.24, 0.36, 0.68], rimS: 0.22, fog: [0.035, 0.065, 0.15], fogS: 0.38, night: 1.00, cloud: 0.04,
+      skyZ: [0.018, 0.032, 0.095], skyH: [0.055, 0.090, 0.20], sunGlow: [0.26, 0.36, 0.70], sunPos: [0.24, 0.07],
+      cLit: [0.12, 0.18, 0.35], cShd: [0.035, 0.055, 0.13], mist: [0.07, 0.11, 0.25], ray: [0.30, 0.44, 0.80], rayS: 0.18,
+    },
+    {
+      h: 6.2, sun: [0.72, -0.32, 0.61], key: [0.98, 0.90, 0.88], shd: [0.54, 0.62, 0.84],
+      rim: [0.96, 0.66, 0.52], rimS: 0.24, fog: [0.48, 0.45, 0.56], fogS: 0.28, night: 0.34, cloud: 0.45,
+      skyZ: [0.24, 0.32, 0.56], skyH: [0.98, 0.64, 0.46], sunGlow: [1.35, 0.72, 0.38], sunPos: [0.74, 0.10],
+      cLit: [1.10, 0.78, 0.64], cShd: [0.38, 0.34, 0.48], mist: [0.76, 0.54, 0.46], ray: [1.22, 0.76, 0.46], rayS: 0.72,
+    },
+    {
+      h: 9.6, sun: [0.25, -0.48, 0.84], key: [1.03, 1.03, 1.04], shd: [0.92, 0.95, 1.03],
+      rim: [0.65, 0.65, 0.62], rimS: 0.07, fog: [0.52, 0.60, 0.72], fogS: 0.13, night: 0.04, cloud: 0.75,
+      skyZ: [0.24, 0.48, 0.80], skyH: [0.76, 0.84, 0.86], sunGlow: [1.05, 0.96, 0.78], sunPos: [0.34, 0.04],
+      cLit: [1.02, 0.98, 0.90], cShd: [0.54, 0.60, 0.70], mist: [0.68, 0.78, 0.84], ray: [1.04, 0.95, 0.76], rayS: 0.42,
+    },
+    {
+      h: 13.0, sun: [-0.56, -0.42, 0.71], key: [1.04, 1.04, 1.05], shd: [0.95, 0.97, 1.03],
+      rim: [0.72, 0.70, 0.66], rimS: 0.06, fog: [0.54, 0.62, 0.74], fogS: 0.11, night: 0.00, cloud: 0.82,
+      skyZ: [0.22, 0.46, 0.78], skyH: [0.78, 0.84, 0.84], sunGlow: [1.06, 0.98, 0.82], sunPos: [0.26, 0.03],
+      cLit: [1.04, 0.99, 0.92], cShd: [0.56, 0.62, 0.72], mist: [0.70, 0.80, 0.86], ray: [1.06, 0.96, 0.76], rayS: 0.36,
+    },
+    {
+      h: 16.3, sun: [-0.74, -0.26, 0.62], key: [1.06, 0.97, 0.86], shd: [0.74, 0.76, 0.88],
+      rim: [0.96, 0.72, 0.48], rimS: 0.18, fog: [0.52, 0.46, 0.50], fogS: 0.20, night: 0.18, cloud: 0.58,
+      skyZ: [0.22, 0.38, 0.66], skyH: [0.98, 0.72, 0.48], sunGlow: [1.28, 0.82, 0.40], sunPos: [0.24, 0.08],
+      cLit: [1.14, 0.88, 0.62], cShd: [0.46, 0.44, 0.54], mist: [0.80, 0.62, 0.48], ray: [1.24, 0.86, 0.44], rayS: 0.68,
+    },
+    {
+      h: 17.8, sun: [-0.84, -0.14, 0.52], key: [1.04, 0.85, 0.70], shd: [0.42, 0.46, 0.66],
+      rim: [1.10, 0.66, 0.34], rimS: 0.26, fog: [0.42, 0.33, 0.42], fogS: 0.25, night: 0.48, cloud: 0.30,
+      skyZ: [0.16, 0.19, 0.44], skyH: [1.05, 0.48, 0.24], sunGlow: [1.55, 0.68, 0.24], sunPos: [0.26, 0.11],
+      cLit: [1.24, 0.66, 0.36], cShd: [0.28, 0.22, 0.36], mist: [0.86, 0.48, 0.30], ray: [1.42, 0.76, 0.30], rayS: 0.92,
+    },
+    {
+      h: 19.6, sun: [-0.62, -0.35, 0.70], key: [0.22, 0.29, 0.50], shd: [0.08, 0.12, 0.26],
+      rim: [0.32, 0.42, 0.74], rimS: 0.24, fog: [0.06, 0.09, 0.20], fogS: 0.36, night: 0.88, cloud: 0.06,
+      skyZ: [0.025, 0.042, 0.12], skyH: [0.14, 0.12, 0.26], sunGlow: [0.44, 0.28, 0.36], sunPos: [0.24, 0.10],
+      cLit: [0.22, 0.22, 0.38], cShd: [0.045, 0.06, 0.14], mist: [0.11, 0.14, 0.28], ray: [0.36, 0.44, 0.76], rayS: 0.26,
+    },
+    {
+      h: 22.6, sun: [-0.42, -0.46, 0.78], key: [0.11, 0.17, 0.33], shd: [0.045, 0.075, 0.17],
+      rim: [0.25, 0.38, 0.72], rimS: 0.24, fog: [0.038, 0.068, 0.16], fogS: 0.38, night: 1.00, cloud: 0.04,
+      skyZ: [0.014, 0.026, 0.082], skyH: [0.046, 0.078, 0.18], sunGlow: [0.24, 0.36, 0.72], sunPos: [0.26, 0.07],
+      cLit: [0.11, 0.17, 0.34], cShd: [0.03, 0.05, 0.12], mist: [0.06, 0.10, 0.24], ray: [0.28, 0.42, 0.80], rayS: 0.20,
+    },
+    {
+      h: 24.0, sun: [-0.38, -0.45, 0.81], key: [0.10, 0.16, 0.31], shd: [0.04, 0.07, 0.16],
+      rim: [0.24, 0.36, 0.68], rimS: 0.22, fog: [0.035, 0.065, 0.15], fogS: 0.38, night: 1.00, cloud: 0.04,
+      skyZ: [0.015, 0.028, 0.085], skyH: [0.048, 0.082, 0.19], sunGlow: [0.22, 0.34, 0.68], sunPos: [0.24, 0.07],
+      cLit: [0.11, 0.17, 0.34], cShd: [0.03, 0.05, 0.12], mist: [0.06, 0.10, 0.24], ray: [0.28, 0.42, 0.78], rayS: 0.18,
+    },
+  ];
+
+  function evalTimeOfDay(hour) {
+    const wrapped = (((Number(hour) || 0) % 24) + 24) % 24;
+    let k0 = TOD_KEYS[0], k1 = TOD_KEYS[TOD_KEYS.length - 1];
+    for (let i = 0; i < TOD_KEYS.length - 1; i++) {
+      if (wrapped >= TOD_KEYS[i].h && wrapped <= TOD_KEYS[i + 1].h) {
+        k0 = TOD_KEYS[i]; k1 = TOD_KEYS[i + 1]; break;
+      }
+    }
+    const u = Math.max(0, Math.min(1, (wrapped - k0.h) / Math.max(0.001, k1.h - k0.h)));
+    const s = u * u * (3 - 2 * u);
+    return {
+      sunDir: norm3(lerp3(k0.sun, k1.sun, s)),
+      keyTint: lerp3(k0.key, k1.key, s),
+      shadowTint: lerp3(k0.shd, k1.shd, s),
+      rimColor: lerp3(k0.rim, k1.rim, s),
+      rimStrength: lerp(k0.rimS, k1.rimS, s),
+      fogColor: lerp3(k0.fog, k1.fog, s),
+      fogStrength: lerp(k0.fogS, k1.fogS, s),
+      nightFactor: lerp(k0.night, k1.night, s),
+      cloudStrength: lerp(k0.cloud, k1.cloud, s),
+      skyZenith: lerp3(k0.skyZ, k1.skyZ, s),
+      skyHorizon: lerp3(k0.skyH, k1.skyH, s),
+      sunGlow: lerp3(k0.sunGlow, k1.sunGlow, s),
+      sunPos: [lerp(k0.sunPos[0], k1.sunPos[0], s), lerp(k0.sunPos[1], k1.sunPos[1], s)],
+      cloudLit: lerp3(k0.cLit, k1.cLit, s),
+      cloudShd: lerp3(k0.cShd, k1.cShd, s),
+      mistCol: lerp3(k0.mist, k1.mist, s),
+      rayCol: lerp3(k0.ray, k1.ray, s),
+      rayStr: lerp(k0.rayS, k1.rayS, s),
+    };
+  }
+
+  // =========================================================================
+  // 11. PROCEDURAL PAINTERLY PARTICLE TEXTURES (SMOKE, RAIN, SNOW, LEAVES, LANTERNS)
+  // =========================================================================
+  function createSmokeVariants() {
+    const layouts = [
+      [[46, 50, 34, 0.34], [32, 42, 24, 0.26], [62, 46, 25, 0.24], [50, 32, 22, 0.22], [40, 62, 20, 0.18]],
+      [[50, 46, 32, 0.32], [35, 54, 26, 0.25], [64, 38, 22, 0.24], [42, 34, 24, 0.20], [58, 60, 22, 0.18]],
+      [[48, 48, 30, 0.30], [30, 48, 22, 0.24], [64, 52, 24, 0.24], [52, 30, 26, 0.22], [38, 36, 18, 0.18]],
+    ];
+    return layouts.map((blobs) => {
+      const c = document.createElement('canvas');
+      c.width = 96; c.height = 96;
+      const ctx = c.getContext('2d');
+      for (const [bx, by, br, ba] of blobs) {
+        const g = ctx.createRadialGradient(bx, by, 1.5, bx, by, br);
+        g.addColorStop(0.0, `rgba(255,255,255,${ba})`);
+        g.addColorStop(0.45, `rgba(255,255,255,${ba * 0.52})`);
+        g.addColorStop(0.78, `rgba(255,255,255,${ba * 0.15})`);
+        g.addColorStop(1.0, 'rgba(255,255,255,0)');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, 96, 96);
+      }
+      return PIXI.Texture.from(c);
+    });
+  }
+
+  function createRainStreakTex() {
+    const c = document.createElement('canvas');
+    c.width = 8; c.height = 64;
+    const ctx = c.getContext('2d');
+    const g = ctx.createLinearGradient(4, 0, 4, 64);
+    g.addColorStop(0.0, 'rgba(225,240,255,0.0)');
+    g.addColorStop(0.28, 'rgba(225,240,255,0.45)');
+    g.addColorStop(0.78, 'rgba(245,252,255,0.92)');
+    g.addColorStop(1.0, 'rgba(255,255,255,0.0)');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.ellipse(4, 34, 1.5, 30, 0, 0, Math.PI * 2);
+    ctx.fill();
+    return PIXI.Texture.from(c);
+  }
+
+  function createSnowflakeTex(softBokeh) {
+    const c = document.createElement('canvas');
+    c.width = 32; c.height = 32;
+    const ctx = c.getContext('2d');
+    const r = softBokeh ? 14 : 11;
+    const g = ctx.createRadialGradient(16, 16, softBokeh ? 1 : 0.5, 16, 16, r);
+    if (softBokeh) {
+      g.addColorStop(0.0, 'rgba(245,250,255,0.68)');
+      g.addColorStop(0.45, 'rgba(232,244,255,0.42)');
+      g.addColorStop(0.80, 'rgba(220,236,255,0.12)');
+      g.addColorStop(1.0, 'rgba(220,236,255,0.0)');
+    } else {
+      g.addColorStop(0.0, 'rgba(255,255,255,0.98)');
+      g.addColorStop(0.42, 'rgba(238,247,255,0.72)');
+      g.addColorStop(0.82, 'rgba(218,236,255,0.18)');
+      g.addColorStop(1.0, 'rgba(218,236,255,0.0)');
+    }
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 32, 32);
+    return PIXI.Texture.from(c);
+  }
+
+  function createAutumnLeafTex() {
+    const c = document.createElement('canvas');
+    c.width = 28; c.height = 20;
+    const ctx = c.getContext('2d');
+    ctx.save();
+    ctx.translate(14, 10);
+    const g = ctx.createLinearGradient(-10, -5, 10, 5);
+    g.addColorStop(0.0, 'rgba(255,232,175,0.96)');
+    g.addColorStop(0.55, 'rgba(235,152,62,0.94)');
+    g.addColorStop(1.0, 'rgba(175,68,28,0.88)');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.moveTo(-11, 0);
+    ctx.quadraticCurveTo(-3, -8, 10, -1);
+    ctx.quadraticCurveTo(0, 8, -11, 0);
+    ctx.fill();
+    ctx.restore();
+    return PIXI.Texture.from(c);
+  }
+
+  function createSkyLanternTex() {
+    // Soft warm Kongming lantern with glowing golden paper belly & subtle ambient HDR halo
+    const c = document.createElement('canvas');
+    c.width = 48; c.height = 56;
+    const ctx = c.getContext('2d');
+    // Outer soft golden halo
+    const halo = ctx.createRadialGradient(24, 28, 2, 24, 28, 22);
+    halo.addColorStop(0.0, 'rgba(255, 224, 132, 0.92)');
+    halo.addColorStop(0.32, 'rgba(255, 168, 52, 0.56)');
+    halo.addColorStop(0.68, 'rgba(242, 102, 22, 0.18)');
+    halo.addColorStop(1.0, 'rgba(220, 74, 12, 0.0)');
+    ctx.fillStyle = halo;
+    ctx.fillRect(0, 0, 48, 56);
+    // Warm paper lantern silhouette
+    const body = ctx.createLinearGradient(24, 15, 24, 38);
+    body.addColorStop(0.0, 'rgba(235, 132, 38, 0.94)');
+    body.addColorStop(0.55, 'rgba(255, 206, 98, 0.98)');
+    body.addColorStop(1.0, 'rgba(255, 248, 205, 1.0)');
+    ctx.fillStyle = body;
+    ctx.beginPath();
+    ctx.moveTo(18, 17);
+    ctx.quadraticCurveTo(24, 13, 30, 17);
+    ctx.quadraticCurveTo(32, 27, 28, 36);
+    ctx.lineTo(20, 36);
+    ctx.quadraticCurveTo(16, 27, 18, 17);
+    ctx.closePath();
+    ctx.fill();
+    return PIXI.Texture.from(c);
+  }
+
+  function createFlameTexture() {
+    const c = document.createElement('canvas');
+    c.width = 32; c.height = 48;
+    const ctx = c.getContext('2d');
+    ctx.save();
+    ctx.translate(16, 34);
+    ctx.scale(0.65, 1.0);
+    const g = ctx.createRadialGradient(0, -4, 1, 0, -8, 20);
+    g.addColorStop(0.0, 'rgba(255, 215, 128, 0.78)');
+    g.addColorStop(0.38, 'rgba(245, 132, 34, 0.48)');
+    g.addColorStop(0.74, 'rgba(195, 58, 12, 0.14)');
+    g.addColorStop(1.0, 'rgba(160, 34, 6, 0.0)');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.moveTo(0, -28);
+    ctx.quadraticCurveTo(15, -6, 10, 8);
+    ctx.quadraticCurveTo(0, 12, -10, 8);
+    ctx.quadraticCurveTo(-15, -6, 0, -28);
+    ctx.fill();
+    ctx.restore();
+    return PIXI.Texture.from(c);
+  }
+
+  function createRippleRingTexture() {
+    const c = document.createElement('canvas');
+    c.width = 96; c.height = 96;
+    const ctx = c.getContext('2d');
+    ctx.save();
+    ctx.translate(48, 48);
+    const arcs = [[0.15, 1.45, 0.45, 3.0], [1.85, 2.95, 0.35, 2.5], [3.35, 4.75, 0.48, 3.0], [5.10, 6.05, 0.32, 2.2]];
+    for (const [a0, a1, alpha, lw] of arcs) {
+      ctx.strokeStyle = `rgba(196, 224, 218, ${alpha * 0.42})`;
+      ctx.lineWidth = lw + 3.5; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.arc(0, 0, 36, a0, a1); ctx.stroke();
+      ctx.strokeStyle = `rgba(214, 236, 232, ${alpha})`;
+      ctx.lineWidth = lw;
+      ctx.beginPath(); ctx.arc(0, 0, 36, a0, a1); ctx.stroke();
+    }
+    ctx.restore();
+    return PIXI.Texture.from(c);
+  }
+
+  function createSparkTexture() {
+    const c = document.createElement('canvas');
+    c.width = 16; c.height = 32;
+    const ctx = c.getContext('2d');
+    ctx.save();
+    ctx.translate(8, 16);
+    ctx.scale(0.55, 1.0);
+    const g = ctx.createRadialGradient(0, 0, 0.5, 0, 0, 13);
+    g.addColorStop(0.0, 'rgba(255, 248, 212, 0.98)');
+    g.addColorStop(0.24, 'rgba(255, 204, 102, 0.80)');
+    g.addColorStop(0.58, 'rgba(232, 138, 44, 0.24)');
+    g.addColorStop(1.0, 'rgba(220, 110, 20, 0.0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(-14, -16, 28, 32);
+    ctx.restore();
+    return PIXI.Texture.from(c);
+  }
+
+  function createBannerFrames(isCrimson) {
+    const frames = [];
+    const baseCol = isCrimson ? [146, 52, 40] : [178, 134, 62];
+    const hiCol   = isCrimson ? [178, 76, 54] : [208, 168, 86];
+    const shdCol  = isCrimson ? [96, 32, 26]  : [122, 86, 38];
+    for (let f = 0; f < 4; f++) {
+      const ph = (f / 4) * Math.PI * 2;
+      const c = document.createElement('canvas');
+      c.width = 28; c.height = 24;
+      const ctx = c.getContext('2d');
+      ctx.strokeStyle = 'rgba(110, 88, 66, 0.85)';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(4, 22); ctx.lineTo(4, 4); ctx.stroke();
+      const y1 = 7.5 + Math.sin(ph) * 1.4;
+      const y2 = 8.4 + Math.sin(ph - 1.3) * 2.2;
+      const y3 = 9.0 + Math.sin(ph - 2.5) * 2.6;
+      const grad = ctx.createLinearGradient(5, 5, 22, 12);
+      grad.addColorStop(0.0, `rgba(${hiCol[0]},${hiCol[1]},${hiCol[2]},0.90)`);
+      grad.addColorStop(0.45, `rgba(${baseCol[0]},${baseCol[1]},${baseCol[2]},0.86)`);
+      grad.addColorStop(0.85, `rgba(${shdCol[0]},${shdCol[1]},${shdCol[2]},0.72)`);
+      grad.addColorStop(1.0, `rgba(${shdCol[0]},${shdCol[1]},${shdCol[2]},0.0)`);
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.moveTo(4.5, 4.8);
+      ctx.quadraticCurveTo(11, y1 - 2.2, 16, y2 - 1.5);
+      ctx.quadraticCurveTo(20, y3 - 0.6, 23.5, y3);
+      ctx.quadraticCurveTo(19, y2 + 1.4, 15, y2 + 1.8);
+      ctx.quadraticCurveTo(10, y1 + 2.4, 4.5, 10.2);
+      ctx.closePath();
+      ctx.fill();
+      frames.push(PIXI.Texture.from(c));
+    }
+    return frames;
+  }
+
+  function loadImage(url) {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = () => resolve(img);
+      img.onerror = () => reject(new Error('Failed to load image: ' + url));
+      img.src = url;
+    });
+  }
+
+  function makePixiTex(img, nearest, repeat) {
+    const bt = PIXI.BaseTexture.from(img, {
+      scaleMode: nearest ? PIXI.SCALE_MODES.NEAREST : PIXI.SCALE_MODES.LINEAR,
+      mipmap: PIXI.MIPMAP_MODES.OFF,
+      wrapMode: repeat ? PIXI.WRAP_MODES.REPEAT : PIXI.WRAP_MODES.CLAMP,
+      alphaMode: PIXI.ALPHA_MODES.NO_PREMULTIPLIED_ALPHA,
+    });
+    return new PIXI.Texture(bt);
+  }
+
+  function makeQuadGeo(x0, y0, w, h) {
+    return new PIXI.Geometry()
+      .addAttribute('aVertexPosition', [x0, y0, x0 + w, y0, x0 + w, y0 + h, x0, y0 + h], 2)
+      .addAttribute('aUvs', [0, 0, 1, 0, 1, 1, 0, 1], 2)
+      .addIndex([0, 1, 2, 0, 2, 3]);
+  }
+
+  function sampleRoute(pts, u) {
+    const n = pts.length - 1;
+    const f = Math.max(0, Math.min(1, u)) * n;
+    const i = Math.min(n - 1, Math.floor(f));
+    const t = f - i;
+    const p0 = pts[Math.max(0, i - 1)];
+    const p1 = pts[i];
+    const p2 = pts[Math.min(n, i + 1)];
+    const p3 = pts[Math.min(n, i + 2)];
+    const t2 = t * t, t3 = t2 * t;
+    const cr = (a, b, c, d) => 0.5 * (
+      (2 * b) + (-a + c) * t + (2 * a - 5 * b + 4 * c - d) * t2 + (-a + 3 * b - 3 * c + d) * t3
+    );
+    return {
+      u: cr(p0.u, p1.u, p2.u, p3.u),
+      v: cr(p0.v, p1.v, p2.v, p3.v),
+      depth: lerp(p1.depth ?? 0.5, p2.depth ?? 0.5, t),
+      scale: lerp(p1.scale || 1, p2.scale || 1, t),
+    };
+  }
+
+  // =========================================================================
+  // 12. ROAD SPLINES (MODULE 3: REAL PAINTED ROADS, ZERO-SPOILER GATED!)
+  // =========================================================================
+  const ROAD_ROUTES = {
+    // ① Quarry cliff -> Bronze Smelter mountain track (requires quarry + industry)
+    quarryToSmelter: {
+      requires: ['quarry', 'industry'],
+      kind: 0,
+      pts: [
+        { u: 0.180, v: 0.270, depth: 0.695, scale: 0.72 },
+        { u: 0.212, v: 0.292, depth: 0.668, scale: 0.76 },
+        { u: 0.165, v: 0.324, depth: 0.635, scale: 0.80 },
+        { u: 0.112, v: 0.356, depth: 0.600, scale: 0.84 },
+        { u: 0.082, v: 0.398, depth: 0.556, scale: 0.88 },
+        { u: 0.118, v: 0.440, depth: 0.515, scale: 0.92 },
+        { u: 0.198, v: 0.562, depth: 0.405, scale: 0.98 },
+        { u: 0.285, v: 0.578, depth: 0.390, scale: 1.00 },
+        { u: 0.355, v: 0.588, depth: 0.382, scale: 1.00 },
+      ],
+    },
+    // ② Harbor -> Stone Arch Bridge -> Winding Hillside -> Citadel Main Gate (requires river + center)
+    bridgeToCitadel: {
+      requires: ['river', 'center'],
+      kind: 1,
+      pts: [
+        { u: 0.765, v: 0.790, depth: 0.245, scale: 1.08 },
+        { u: 0.695, v: 0.772, depth: 0.258, scale: 1.05 },
+        { u: 0.618, v: 0.738, depth: 0.276, scale: 1.02 },
+        { u: 0.530, v: 0.694, depth: 0.302, scale: 0.98 },
+        { u: 0.445, v: 0.654, depth: 0.326, scale: 0.94 },
+        { u: 0.356, v: 0.632, depth: 0.342, scale: 0.92 },
+        { u: 0.272, v: 0.624, depth: 0.350, scale: 0.90 },
+        { u: 0.242, v: 0.606, depth: 0.365, scale: 0.88 },
+        { u: 0.335, v: 0.592, depth: 0.380, scale: 0.85 },
+        { u: 0.415, v: 0.545, depth: 0.422, scale: 0.82 },
+        { u: 0.365, v: 0.455, depth: 0.502, scale: 0.78 },
+        { u: 0.415, v: 0.410, depth: 0.545, scale: 0.74 },
+        { u: 0.468, v: 0.390, depth: 0.562, scale: 0.70 },
+        { u: 0.444, v: 0.368, depth: 0.585, scale: 0.68 },
+        { u: 0.471, v: 0.324, depth: 0.625, scale: 0.64 },
+      ],
+    },
+    // ③ Citadel Curtain Wall Battlement Sentry Patrol (requires center)
+    citadelWallPatrol: {
+      requires: ['center'],
+      kind: 2,
+      pts: [
+        { u: 0.312, v: 0.246, depth: 0.680, scale: 0.72 },
+        { u: 0.362, v: 0.264, depth: 0.665, scale: 0.74 },
+        { u: 0.410, v: 0.298, depth: 0.635, scale: 0.76 },
+        { u: 0.472, v: 0.300, depth: 0.632, scale: 0.78 },
+        { u: 0.535, v: 0.304, depth: 0.628, scale: 0.78 },
+        { u: 0.598, v: 0.300, depth: 0.632, scale: 0.76 },
+        { u: 0.658, v: 0.280, depth: 0.650, scale: 0.74 },
+        { u: 0.725, v: 0.266, depth: 0.662, scale: 0.72 },
+      ],
+    },
+  };
+
+  // =========================================================================
+  // 13. MAIN STANDALONE CINEMA EXPERIMENT ENGINE (SINGLE WEBGL2 CONTEXT & TICKER)
+  // =========================================================================
+  const WEATHERS = ['clear', 'rain', 'storm', 'snow', 'autumn'];
+
+  class StarfireCinemaExpEngine {
+    constructor(opts) {
+      this.container = opts.container;
+      this.expDir = (opts.expDir || './assets/scenes_e/bronze_land_cinema_exp').replace(/\/$/, '');
+      this.l2Dir = (opts.l2Dir || './assets/scenes_e/bronze_land').replace(/\/$/, '');
+      this.l3Dir = (opts.l3Dir || './assets/scenes_e/bronze_land_l3_river').replace(/\/$/, '');
+
+      this.onStateChange = opts.onStateChange || null;
+      this.onFps = opts.onFps || null;
+
+      // Hard rule: NEVER enable L3 ghosting standing actors!
+      this.enableL3Actors = false;
+
+      this.W = 1344;
+      this.H = 756;
+      this.app = null;
+      this._destroyed = false;
+
+      this.state = {
+        mode: 'cinema',            // 'cinema' | 'baseline'
+        layer: 'L2',               // 'L2' | 'L3'
+        weather: 'clear',          // 'clear' | 'rain' | 'storm' | 'snow' | 'autumn'
+        hour: 17.8,                // Default golden dusk for immediate cinema drama
+        event: 'none',             // 'none' | 'raid' | 'festival'
+        flags: {
+          multiPlane: true,
+          volumetricAtmo: true,
+          tiltShiftDof: true,
+          canvasGrain: true,
+          roadCaravans: true,
+        },
+        zoom: 1.0,
+        panX: 0,
+        panY: 0,
+        baseScale: 1.0,
+        parallaxTarget: [0, 0],
+        parallaxCur: [0, 0],
+        parallaxLocked: null,      // [nx, ny] when forced by deterministic test API
+        idleTime: 0,
+        interacting: false,
+      };
+
+      // Smoothly interpolated weather weights (0..1)
+      this.wWeights = { clear: 1, rain: 0, storm: 0, snow: 0, autumn: 0 };
+      this.raidWeight = 0;
+      this.festivalWeight = 0;
+
+      // Storm lightning runtime
+      this._lightningTimer = 3.2;
+      this._lightningFlash = 0;
+      this._lightningAge = 99;
+      this._boltX = 0.56;
+      this._boltSeed = 1.7;
+
+      // L2 <-> L3 0.55s radial-blur dive transition state
+      this._trans = { active: false, from: 'L2', to: 'L3', elapsed: 0, duration: 0.55, focusUV: [0.56, 0.735] };
+
+      // Wonder Reveal Ceremony (1.8s push-in + golden Starfire pillar + smooth pullback)
+      this._ceremony = { active: false, elapsed: 0, glow: 0 };
+
+      // Runtime entities
+      this.zones = new Map();
+      this.zoneOrder = [];
+      this.dirtyComposite = true;
+      this.elapsed = 0;
+      this._ships = [];
+      this._caravans = [];
+      this._smokePuffs = [];
+      this._sparks = [];
+      this._flames = [];
+      this._banners = [];
+      this._birds = [];
+      this._ripples = [];
+      this._lanterns = [];
+      this._weatherParts = [];
+      this._l3Ripples = [];
+      this._l3Flames = [];
+      this._l3Smoke = [];
+      this._l3Sparks = [];
+
+      // Timers
+      this._smokeTimer = 0;
+      this._beaconSmokeTimer = 0;
+      this._brazierSmokeTimer = 0;
+      this._raidSmokeTimer = 0;
+      this._hearthSmokeTimer = 0;
+      this._emberTimer = 0;
+      this._anvilTimer = 0;
+      this._rippleTimer = 0;
+      this._lanternTimer = 0;
+      this._l3SmokeTimer = 0;
+      this._l3RippleTimer = 0;
+      this._l3EmberTimer = 0;
+      this._fpsFrames = 0;
+      this._fpsLast = performance.now();
+    }
+
+    async init() {
+      const bust = '?v=' + Date.now();
+      const [expMan, l2Man, l3Man] = await Promise.all([
+        fetch(`${this.expDir}/cinema_exp_manifest.json${bust}`).then((r) => r.json()),
+        fetch(`${this.l2Dir}/scene_manifest.json${bust}`).then((r) => r.json()),
+        fetch(`${this.l3Dir}/scene_manifest.json${bust}`).then((r) => r.json()),
+      ]);
+      if (this._destroyed) return null;
+      this.expMan = expMan;
+      this.l2Man = l2Man;
+      this.l3Man = l3Man;
+      this.W = l2Man.resolution[0];
+      this.H = l2Man.resolution[1];
+
+      // Load all assets in parallel (reusing bronze_land + bronze_land_l3_river directly!)
+      const b2 = l2Man.base;
+      const b3 = l3Man.base;
+      const ea = expMan.assets;
+      const zoneEntries = [...(l2Man.zones || [])].sort((a, b) => a.zOrder - b.zOrder);
+
+      const [expImgs, l2BaseImgs, l3BaseImgs, shipLoaded, loadedZones] = await Promise.all([
+        Promise.all([
+          loadImage(`${this.expDir}/${ea.skyCloudsTile}${bust}`),
+          loadImage(`${this.expDir}/${ea.farMountains}${bust}`),
+          loadImage(`${this.expDir}/${ea.midCutoutMasks}${bust}`),
+          loadImage(`${this.expDir}/${ea.midCutoutWonder}${bust}`),
+          loadImage(`${this.expDir}/${ea.fgFramingL2}${bust}`),
+          loadImage(`${this.expDir}/${ea.fgFramingL3River}${bust}`),
+          loadImage(`${this.expDir}/${ea.canvasGrain}${bust}`),
+        ]),
+        Promise.all([
+          loadImage(`${this.l2Dir}/${b2.albedo}${bust}`),
+          loadImage(`${this.l2Dir}/${b2.depth}${bust}`),
+          loadImage(`${this.l2Dir}/${b2.normal}${bust}`),
+          loadImage(`${this.l2Dir}/${b2.emissive}${bust}`),
+          loadImage(`${this.l2Dir}/${b2.waterMask}${bust}`),
+          loadImage(`${this.l2Dir}/${b2.windMask}${bust}`),
+        ]),
+        Promise.all([
+          loadImage(`${this.l3Dir}/${b3.albedo}${bust}`),
+          loadImage(`${this.l3Dir}/${b3.depth}${bust}`),
+          loadImage(`${this.l3Dir}/${b3.normal}${bust}`),
+          loadImage(`${this.l3Dir}/${b3.emissive}${bust}`),
+          loadImage(`${this.l3Dir}/${b3.waterMask}${bust}`),
+          loadImage(`${this.l3Dir}/${b3.windMask}${bust}`),
+        ]),
+        fetch(`${this.l2Dir}/${l2Man.shipAtlas}${bust}`)
+          .then((r) => r.json())
+          .then(async (meta) => ({ meta, img: await loadImage(`${this.l2Dir}/${meta.image}${bust}`) })),
+        Promise.all(zoneEntries.map(async (z) => {
+          const imgs = await Promise.all([
+            loadImage(`${this.l2Dir}/${z.assets.albedo}${bust}`),
+            loadImage(`${this.l2Dir}/${z.assets.depth}${bust}`),
+            loadImage(`${this.l2Dir}/${z.assets.normal}${bust}`),
+            loadImage(`${this.l2Dir}/${z.assets.emissive}${bust}`),
+            z.assets.water ? loadImage(`${this.l2Dir}/${z.assets.water}${bust}`) : Promise.resolve(null),
+            z.assets.wind ? loadImage(`${this.l2Dir}/${z.assets.wind}${bust}`) : Promise.resolve(null),
+          ]);
+          return { meta: z, imgs };
+        })),
+      ]);
+      if (this._destroyed) return null;
+
+      // Single WebGL2 Application & Single Ticker
+      this.app = new PIXI.Application({
+        resizeTo: this.container,
+        resolution: Math.min(window.devicePixelRatio || 1, 2),
+        autoDensity: true,
+        antialias: true,
+        preserveDrawingBuffer: true,
+        backgroundColor: 0x090b0f,
+        powerPreference: 'high-performance',
+      });
+      this.container.appendChild(this.app.view);
+
+      // Build GPU textures
+      this.texExp = {
+        skyClouds: makePixiTex(expImgs[0], false, true),     // REPEAT horizontally!
+        farMountains: makePixiTex(expImgs[1], false, false),
+        midCutoutMasks: makePixiTex(expImgs[2], false, false),
+        midCutoutWonder: makePixiTex(expImgs[3], false, false),
+        fgL2: makePixiTex(expImgs[4], false, false),
+        fgL3River: makePixiTex(expImgs[5], false, false),
+        canvasGrain: makePixiTex(expImgs[6], false, true),   // REPEAT tile!
+      };
+      this.texL2Base = {
+        albedo: makePixiTex(l2BaseImgs[0], false, false),
+        depth: makePixiTex(l2BaseImgs[1], true, false),      // NEAREST RG16!
+        normal: makePixiTex(l2BaseImgs[2], false, false),
+        emissive: makePixiTex(l2BaseImgs[3], false, false),
+        water: makePixiTex(l2BaseImgs[4], false, false),
+        wind: makePixiTex(l2BaseImgs[5], false, false),
+      };
+      this.texL3Base = {
+        albedo: makePixiTex(l3BaseImgs[0], false, false),
+        depth: makePixiTex(l3BaseImgs[1], true, false),      // NEAREST RG16!
+        normal: makePixiTex(l3BaseImgs[2], false, false),
+        emissive: makePixiTex(l3BaseImgs[3], false, false),
+        water: makePixiTex(l3BaseImgs[4], false, false),
+        wind: makePixiTex(l3BaseImgs[5], false, false),
+      };
+      this.shipMeta = shipLoaded.meta;
+      this.texShipAtlas = makePixiTex(shipLoaded.img, false, false);
+
+      // Procedural painterly sprites
+      this.texSmokeList = createSmokeVariants();
+      this.texRain = createRainStreakTex();
+      this.texSnowSharp = createSnowflakeTex(false);
+      this.texSnowBokeh = createSnowflakeTex(true);
+      this.texLeaf = createAutumnLeafTex();
+      this.texLantern = createSkyLanternTex();
+      this.texFlame = createFlameTexture();
+      this.texRipple = createRippleRingTexture();
+      this.texSpark = createSparkTexture();
+      this.texBannerCrimson = createBannerFrames(true);
+      this.texBannerGold = createBannerFrames(false);
+
+      // Register L2 zones (start with ALL 5 zones + Wonder unlocked so the full Bronze City shines immediately!)
+      loadedZones.forEach(({ meta, imgs }, idx) => {
+        const hitCanvas = document.createElement('canvas');
+        hitCanvas.width = meta.rect.w;
+        hitCanvas.height = meta.rect.h;
+        const hctx = hitCanvas.getContext('2d', { willReadFrequently: true });
+        hctx.drawImage(imgs[0], 0, 0, meta.rect.w, meta.rect.h);
+        const alphaData = hctx.getImageData(0, 0, meta.rect.w, meta.rect.h).data;
+
+        const rec = {
+          id: meta.id,
+          meta,
+          seed: (idx + 1) * 1.73,
+          unlocked: true,
+          progress: 1.0,
+          animating: false,
+          animDir: 0,
+          animElapsed: 0,
+          animDuration: meta.revealDuration || 1.2,
+          rectNorm: new Float32Array([
+            meta.rect.x / this.W,
+            meta.rect.y / this.H,
+            meta.rect.w / this.W,
+            meta.rect.h / this.H,
+          ]),
+          textures: {
+            albedo: makePixiTex(imgs[0], false, false),
+            depth: makePixiTex(imgs[1], true, false),
+            normal: makePixiTex(imgs[2], false, false),
+            emissive: makePixiTex(imgs[3], false, false),
+            water: imgs[4] ? makePixiTex(imgs[4], false, false) : null,
+            wind: imgs[5] ? makePixiTex(imgs[5], false, false) : null,
+          },
+          alphaData,
+        };
+        this.zones.set(meta.id, rec);
+        this.zoneOrder.push(rec);
+      });
+
+      this._setupRenderTargetsAndStages();
+      this._setupLivingEcosystem();
+      this._setupWeatherParticlePool();
+      this._setupCameraAndInput();
+
+      // Initial G-buffer composite + warm up living plumes/ripples so frame 1 is rich & alive!
+      this.rebuildCompositeBuffers();
+      this.warmupEffects(48);
+
+      // Single WebGL2 Ticker
+      this._tickerFn = () => {
+        if (this._destroyed) return;
+        const dt = Math.min(0.05, this.app.ticker.deltaMS / 1000);
+        this.step(dt, false);
+      };
+      this.app.ticker.add(this._tickerFn);
+      this._emitState();
+      return { expMan, l2Man, l3Man };
+    }
+
+    _createRT(w, h, nearest) {
+      return PIXI.RenderTexture.create({
+        width: w,
+        height: h,
+        scaleMode: nearest ? PIXI.SCALE_MODES.NEAREST : PIXI.SCALE_MODES.LINEAR,
+        resolution: 1,
+      });
+    }
+
+    _setupRenderTargetsAndStages() {
+      const W = this.W, H = this.H;
+      this.quadGeo = makeQuadGeo(0, 0, W, H);
+
+      // G-buffer ping-pong RTs + L2/L3 HDR RTs + Multi-Pass Bloom RTs
+      this.rt = {
+        albedoA: this._createRT(W, H, false), albedoB: this._createRT(W, H, false),
+        depthA: this._createRT(W, H, true),   depthB: this._createRT(W, H, true),
+        normalA: this._createRT(W, H, false), normalB: this._createRT(W, H, false),
+        emiA: this._createRT(W, H, false),    emiB: this._createRT(W, H, false),
+        waterA: this._createRT(W, H, false),  waterB: this._createRT(W, H, false),
+        windA: this._createRT(W, H, false),   windB: this._createRT(W, H, false),
+        l2HDR: this._createRT(W, H, false),
+        l3HDR: this._createRT(W, H, false),
+        bloomHalf: this._createRT(W >> 1, H >> 1, false),
+        bloomQtrA: this._createRT(W >> 2, H >> 2, false),
+        bloomQtrB: this._createRT(W >> 2, H >> 2, false),
+      };
+      this.curRT = {
+        albedo: this.rt.albedoA, depth: this.rt.depthA, normal: this.rt.normalA,
+        emissive: this.rt.emiA, water: this.rt.waterA, wind: this.rt.windA,
+      };
+
+      // Compositor helper meshes
+      this.compUniforms = {
+        uPrevTex: this.texL2Base.albedo,
+        uZoneTex: this.texL2Base.albedo,
+        uZoneRect: new Float32Array([0, 0, 1, 1]),
+        uProgress: 0, uSeed: 1, uMode: 0,
+      };
+      this.compMesh = new PIXI.Mesh(this.quadGeo, PIXI.Shader.from(BASE_VERT, CHANNEL_COMP_FRAG, this.compUniforms));
+
+      this.depthCompUniforms = {
+        uPrevDepth: this.texL2Base.depth,
+        uZoneDepth: this.texL2Base.depth,
+        uZoneRect: new Float32Array([0, 0, 1, 1]),
+        uProgress: 0, uSeed: 1,
+      };
+      this.depthCompMesh = new PIXI.Mesh(this.quadGeo, PIXI.Shader.from(BASE_VERT, DEPTH_COMP_FRAG, this.depthCompUniforms));
+
+      this.copySprite = new PIXI.Sprite(this.texL2Base.albedo);
+      this.copySprite.width = W; this.copySprite.height = H;
+
+      // =====================================================================
+      // L2 MULTI-PLANE STAGE (Plane 0 -> Plane 1 -> Layer 1.5 -> Plane 2 -> Plane 3)
+      // =====================================================================
+      this.l2Stage = new PIXI.Container();
+
+      // --- PLANE 0: Dynamic Oil Skybox + Dual Drifting Clouds + Storm Lightning ---
+      this.plane0Container = new PIXI.Container();
+      this.skyUniforms = {
+        uCloudTex: this.texExp.skyClouds,
+        uTime: 0,
+        uParallaxPx: new Float32Array([0, 0]),
+        uSkyZenith: new Float32Array([0.16, 0.19, 0.44]),
+        uSkyHorizon: new Float32Array([1.05, 0.48, 0.24]),
+        uSunGlowCol: new Float32Array([1.55, 0.68, 0.24]),
+        uSunScreenPos: new Float32Array([0.26, 0.11]),
+        uCloudLitCol: new Float32Array([1.24, 0.66, 0.36]),
+        uCloudShdCol: new Float32Array([0.28, 0.22, 0.36]),
+        uCloudOpacity: 0.78,
+        uNightFactor: 0.48,
+        uStormFactor: 0, uRainFactor: 0, uSnowFactor: 0, uRaidFactor: 0,
+        uLightningFlash: 0, uBoltX: 0.56, uBoltSeed: 1.7,
+      };
+      this.skyMesh = new PIXI.Mesh(this.quadGeo, PIXI.Shader.from(BASE_VERT, PLANE0_SKY_FRAG, this.skyUniforms));
+      this.plane0Container.addChild(this.skyMesh);
+      this.l2Stage.addChild(this.plane0Container);
+
+      // --- PLANE 1: Overscanned Distant Mountains (1536 x 420, anchored at x = -96, y = 0!) ---
+      this.plane1Container = new PIXI.Container();
+      const p1Meta = this.expMan.plane1 || { plane1Width: 1536, plane1Height: 420, plane1PadX: 96 };
+      this.mtnUniforms = {
+        uMtnTex: this.texExp.farMountains,
+        uKeyTint: new Float32Array([1.04, 0.85, 0.70]),
+        uShadowTint: new Float32Array([0.42, 0.46, 0.66]),
+        uRimColor: new Float32Array([1.10, 0.66, 0.34]),
+        uRimStrength: 0.26,
+        uFogColor: new Float32Array([0.42, 0.33, 0.42]),
+        uFogStrength: 0.25,
+        uNightFactor: 0.48,
+        uSnowFactor: 0, uRainFactor: 0, uStormFactor: 0, uAutumnFactor: 0, uRaidFactor: 0,
+        uLightningFlash: 0, uBoltX: 0.56,
+        uDofSoft: 1.0,
+        uTexelSize: new Float32Array([1 / p1Meta.plane1Width, 1 / p1Meta.plane1Height]),
+      };
+      this.mtnGeo = makeQuadGeo(-p1Meta.plane1PadX, 0, p1Meta.plane1Width, p1Meta.plane1Height);
+      this.mtnMesh = new PIXI.Mesh(this.mtnGeo, PIXI.Shader.from(BASE_VERT, PLANE1_MOUNTAIN_FRAG, this.mtnUniforms));
+      this.plane1Container.addChild(this.mtnMesh);
+      this.l2Stage.addChild(this.plane1Container);
+
+      // --- LAYER 1.5: Inter-Layer Volumetric Mist, Tyndall God-Rays, Birds, Far Weather & Far Lanterns ---
+      this.plane15Container = new PIXI.Container();
+      this.interAtmoUniforms = {
+        uTime: 0,
+        uMistColor: new Float32Array([0.86, 0.48, 0.30]),
+        uMistDensity: 0.48,
+        uGodRayColor: new Float32Array([1.42, 0.76, 0.30]),
+        uGodRayStrength: 0.92,
+        uNightFactor: 0.48,
+        uStormFactor: 0,
+        uLightningFlash: 0,
+        uWonderGlow: 0,
+      };
+      this.interAtmoMesh = new PIXI.Mesh(
+        makeQuadGeo(-72, -24, W + 144, H + 48),
+        PIXI.Shader.from(BASE_VERT, INTER_ATMO_FRAG, this.interAtmoUniforms)
+      );
+      this.plane15Container.addChild(this.interAtmoMesh);
+      this.farLanternLayer = new PIXI.Container();
+      this.plane15Container.addChild(this.farLanternLayer);
+      this.birdLayer = new PIXI.Container();
+      this.plane15Container.addChild(this.birdLayer);
+      this.farWeatherLayer = new PIXI.Container();
+      this.plane15Container.addChild(this.farWeatherLayer);
+      this.l2Stage.addChild(this.plane15Container);
+
+      // --- PLANE 2: Midground Bronze City + River + Ships + Road Caravans + Volumetric Smoke ---
+      this.plane2Container = new PIXI.Container();
+      this.l2LightPosRad = new Float32Array(24 * 4);
+      this.l2LightColInt = new Float32Array(24 * 4);
+      this.l2HeatSources = new Float32Array(24 * 4);
+      const wRec = this.zones.get('wonder_bronze');
+
+      this.l2LitUniforms = {
+        uAlbedo: this.curRT.albedo,
+        uDepth: this.curRT.depth,
+        uNormal: this.curRT.normal,
+        uEmissive: this.curRT.emissive,
+        uWaterMask: this.curRT.water,
+        uWindMask: this.curRT.wind,
+        uCutoutMasks: this.texExp.midCutoutMasks,
+        uWonderCutout: this.texExp.midCutoutWonder,
+        uResolution: new Float32Array([W, H]),
+        uTime: 0,
+        uIsL3: 0.0,
+        uUseCutout: 1.0,
+        uQuarryCut: 1.0,
+        uCenterCut: 1.0,
+        uWonderCut: 1.0,
+        uWonderRect: wRec ? wRec.rectNorm : new Float32Array([0, 0, 1, 1]),
+        uWonderProg: 1.0,
+        uWonderSeed: wRec ? wRec.seed : 10.0,
+        uSunRefDir: new Float32Array(this.l2Man.sunRefDir || [-0.58, -0.42, 0.70]),
+        uSunDir: new Float32Array([-0.84, -0.14, 0.52]),
+        uKeyTint: new Float32Array([1.04, 0.85, 0.70]),
+        uShadowTint: new Float32Array([0.42, 0.46, 0.66]),
+        uRimColor: new Float32Array([1.10, 0.66, 0.34]),
+        uRimStrength: 0.26,
+        uFogColor: new Float32Array([0.42, 0.33, 0.42]),
+        uFogStrength: 0.25,
+        uNightFactor: 0.48,
+        uCloudStrength: 0.30,
+        uDepthGateWidth: 0.038,
+        uSunbeamStrength: 0.0,
+        uRainFactor: 0, uStormFactor: 0, uSnowFactor: 0, uAutumnFactor: 0, uRaidFactor: 0,
+        uLightningFlash: 0, uWindBoost: 1.0, uWonderGlow: 0.0,
+        uLightCount: 0,
+        uLightPosRad: this.l2LightPosRad,
+        uLightColInt: this.l2LightColInt,
+        uHeatCount: 0,
+        uHeatSources: this.l2HeatSources,
+        uMotionCount: 0,
+        uMotionRect: new Float32Array(6 * 4),
+        uMotionParams: new Float32Array(6 * 4),
+      };
+      this.l2LitMesh = new PIXI.Mesh(this.quadGeo, PIXI.Shader.from(BASE_VERT, MIDGROUND_CINEMA_FRAG, this.l2LitUniforms));
+      this.plane2Container.addChild(this.l2LitMesh);
+
+      this.rippleLayer = new PIXI.Container();
+      this.wakeLayer = new PIXI.Container();
+      this.shipLayer = new PIXI.Container();
+      this.shipLayer.sortableChildren = true;
+      this.caravanLayer = new PIXI.Container();
+      this.bannerLayer = new PIXI.Container();
+      this.smokeLayer = new PIXI.Container();
+      this.flameLayer = new PIXI.Container();
+      this.sparkLayer = new PIXI.Container();
+      this.nearLanternLayer = new PIXI.Container();
+      this.midWeatherLayer = new PIXI.Container();
+      this.plane2Container.addChild(
+        this.rippleLayer, this.wakeLayer, this.shipLayer, this.caravanLayer,
+        this.bannerLayer, this.smokeLayer, this.flameLayer, this.sparkLayer,
+        this.nearLanternLayer, this.midWeatherLayer
+      );
+      this.l2Stage.addChild(this.plane2Container);
+
+      // --- PLANE 3: L2 Foreground Framing Silhouette (1.38x parallax + Wind + DoF + Weather) ---
+      this.plane3Container = new PIXI.Container();
+      const fg2 = this.expMan.fgL2 || { width: 1440, height: 810, padX: 48, padY: 27 };
+      this.fg2Uniforms = {
+        uFgTex: this.texExp.fgL2,
+        uTexelSize: new Float32Array([1 / fg2.width, 1 / fg2.height]),
+        uTime: 0,
+        uDofBlurPx: 2.1,
+        uWindBoost: 1.0,
+        uKeyTint: this.l2LitUniforms.uKeyTint,
+        uShadowTint: this.l2LitUniforms.uShadowTint,
+        uRimColor: this.l2LitUniforms.uRimColor,
+        uRimStrength: 0.26,
+        uNightFactor: 0.48,
+        uRainFactor: 0, uStormFactor: 0, uSnowFactor: 0, uAutumnFactor: 0,
+        uLightningFlash: 0,
+        uIsL3: 0.0,
+      };
+      this.fg2Mesh = new PIXI.Mesh(
+        makeQuadGeo(-fg2.padX, -fg2.padY, fg2.width, fg2.height),
+        PIXI.Shader.from(BASE_VERT, FOREGROUND_FRAMING_FRAG, this.fg2Uniforms)
+      );
+      this.plane3Container.addChild(this.fg2Mesh);
+      this.fgWeatherLayer = new PIXI.Container();
+      this.plane3Container.addChild(this.fgWeatherLayer);
+      this.l2Stage.addChild(this.plane3Container);
+
+      // =====================================================================
+      // L3 RIVER HARBOR STAGE (60fps Micro-Motion + Full Weather Sync + 1.40x FG Framing)
+      // =====================================================================
+      this.l3Stage = new PIXI.Container();
+      this.l3Plane2 = new PIXI.Container();
+      this.l3LightPosRad = new Float32Array(24 * 4);
+      this.l3LightColInt = new Float32Array(24 * 4);
+      this.l3HeatSources = new Float32Array(24 * 4);
+      this.l3MotionRect = new Float32Array(6 * 4);
+      this.l3MotionParams = new Float32Array(6 * 4);
+      const motionKindMap = { banner_drape: 1, waterfall_cascade: 2, pendulum_sway: 3, ship_bob: 4, molten_flow: 5 };
+      const mList = (this.l3Man.fx && this.l3Man.fx.microMotion) || [];
+      let mCnt = 0;
+      for (let i = 0; i < mList.length && mCnt < 6; i++) {
+        const m = mList[i];
+        const k = motionKindMap[m.kind] || 0;
+        if (!k || !m.rect) continue;
+        this.l3MotionRect.set([m.rect[0], m.rect[1], m.rect[2], m.rect[3]], mCnt * 4);
+        this.l3MotionParams.set([k, m.ampPx ?? 1.5, m.freq ?? 1.5, m.phase ?? 0], mCnt * 4);
+        mCnt++;
+      }
+
+      this.l3LitUniforms = {
+        uAlbedo: this.texL3Base.albedo,
+        uDepth: this.texL3Base.depth,
+        uNormal: this.texL3Base.normal,
+        uEmissive: this.texL3Base.emissive,
+        uWaterMask: this.texL3Base.water,
+        uWindMask: this.texL3Base.wind,
+        uCutoutMasks: this.texExp.midCutoutMasks,
+        uWonderCutout: this.texExp.midCutoutWonder,
+        uResolution: new Float32Array([W, H]),
+        uTime: 0,
+        uIsL3: 1.0,
+        uUseCutout: 0.0,
+        uQuarryCut: 0, uCenterCut: 0, uWonderCut: 0,
+        uWonderRect: new Float32Array([0, 0, 1, 1]),
+        uWonderProg: 0, uWonderSeed: 1,
+        uSunRefDir: new Float32Array(this.l3Man.sunRefDir || [-0.58, -0.42, 0.70]),
+        uSunDir: new Float32Array([-0.84, -0.14, 0.52]),
+        uKeyTint: new Float32Array([1.04, 0.85, 0.70]),
+        uShadowTint: new Float32Array([0.42, 0.46, 0.66]),
+        uRimColor: new Float32Array([1.10, 0.66, 0.34]),
+        uRimStrength: 0.26,
+        uFogColor: new Float32Array([0.42, 0.33, 0.42]),
+        uFogStrength: 0.08,
+        uNightFactor: 0.48,
+        uCloudStrength: 0.08,
+        uDepthGateWidth: 0.16,
+        uSunbeamStrength: 0.55,
+        uRainFactor: 0, uStormFactor: 0, uSnowFactor: 0, uAutumnFactor: 0, uRaidFactor: 0,
+        uLightningFlash: 0, uWindBoost: 1.0, uWonderGlow: 0.0,
+        uLightCount: 0,
+        uLightPosRad: this.l3LightPosRad,
+        uLightColInt: this.l3LightColInt,
+        uHeatCount: 0,
+        uHeatSources: this.l3HeatSources,
+        uMotionCount: mCnt,
+        uMotionRect: this.l3MotionRect,
+        uMotionParams: this.l3MotionParams,
+      };
+      this.l3LitMesh = new PIXI.Mesh(this.quadGeo, PIXI.Shader.from(BASE_VERT, MIDGROUND_CINEMA_FRAG, this.l3LitUniforms));
+      this.l3Plane2.addChild(this.l3LitMesh);
+      this.l3RippleLayer = new PIXI.Container();
+      this.l3SmokeLayer = new PIXI.Container();
+      this.l3FlameLayer = new PIXI.Container();
+      this.l3SparkLayer = new PIXI.Container();
+      this.l3WeatherMidLayer = new PIXI.Container();
+      this.l3Plane2.addChild(this.l3RippleLayer, this.l3SmokeLayer, this.l3FlameLayer, this.l3SparkLayer, this.l3WeatherMidLayer);
+      this.l3Stage.addChild(this.l3Plane2);
+
+      // L3 Plane 3 Foreground Framing (1.40x parallax + optical bokeh blur + weather sync!)
+      this.l3Plane3 = new PIXI.Container();
+      const fg3 = this.expMan.fgL3River || { width: 1440, height: 810, padX: 48, padY: 27 };
+      this.fg3Uniforms = {
+        uFgTex: this.texExp.fgL3River,
+        uTexelSize: new Float32Array([1 / fg3.width, 1 / fg3.height]),
+        uTime: 0,
+        uDofBlurPx: 2.2,
+        uWindBoost: 1.0,
+        uKeyTint: this.l3LitUniforms.uKeyTint,
+        uShadowTint: this.l3LitUniforms.uShadowTint,
+        uRimColor: this.l3LitUniforms.uRimColor,
+        uRimStrength: 0.26,
+        uNightFactor: 0.48,
+        uRainFactor: 0, uStormFactor: 0, uSnowFactor: 0, uAutumnFactor: 0,
+        uLightningFlash: 0,
+        uIsL3: 1.0,
+      };
+      this.fg3Mesh = new PIXI.Mesh(
+        makeQuadGeo(-fg3.padX, -fg3.padY, fg3.width, fg3.height),
+        PIXI.Shader.from(BASE_VERT, FOREGROUND_FRAMING_FRAG, this.fg3Uniforms)
+      );
+      this.l3Plane3.addChild(this.fg3Mesh);
+      this.l3WeatherFgLayer = new PIXI.Container();
+      this.l3Plane3.addChild(this.l3WeatherFgLayer);
+      this.l3Stage.addChild(this.l3Plane3);
+
+      // =====================================================================
+      // MULTI-PASS BLOOM & FINAL CINEMA DISPLAY STAGE
+      // =====================================================================
+      this.bloomExtUniforms = { uSceneTex: this.rt.l2HDR, uThreshold: 0.92, uKnee: 0.85 };
+      this.bloomExtMesh = new PIXI.Mesh(
+        makeQuadGeo(0, 0, W >> 1, H >> 1),
+        PIXI.Shader.from(BASE_VERT, BLOOM_EXTRACT_FRAG, this.bloomExtUniforms)
+      );
+
+      this.bloomBlurUniforms = { uTex: this.rt.bloomHalf, uDir: new Float32Array([1 / (W >> 2), 0]) };
+      this.bloomBlurMesh = new PIXI.Mesh(
+        makeQuadGeo(0, 0, W >> 2, H >> 2),
+        PIXI.Shader.from(BASE_VERT, BLOOM_BLUR_FRAG, this.bloomBlurUniforms)
+      );
+
+      this.postUniforms = {
+        uSceneTex: this.rt.l2HDR,
+        uTransTex: this.rt.l3HDR,
+        uBloomTex: this.rt.bloomQtrB,
+        uDepthTex: this.curRT.depth,
+        uGrainTex: this.texExp.canvasGrain,
+        uTexelSize: new Float32Array([1 / W, 1 / H]),
+        uResolution: new Float32Array([W, H]),
+        uBaseParallax: new Float32Array([0, 0]),
+        uIsBaseline: 0.0,
+        uBloomStrength: 0.42,
+        uDofEnabled: 1.0,
+        uGrainEnabled: 1.0,
+        uTransMix: 0.0,
+        uTransBlur: 0.0,
+        uTransFocus: new Float32Array([0.56, 0.735]),
+      };
+      this.postMesh = new PIXI.Mesh(this.quadGeo, PIXI.Shader.from(BASE_VERT, CINEMA_POST_FRAG, this.postUniforms));
+      this.displayContainer = new PIXI.Container();
+      this.displayContainer.addChild(this.postMesh);
+      this.app.stage.addChild(this.displayContainer);
+    }
+
+    _setupLivingEcosystem() {
+      const riverRec = this.zones.get('river');
+      const horizonY = this.l2Man.horizonY || 0.135;
+
+      // 1. L2 S-curve 8-dir x 4-frame Bronze Merchant Galleys + Wakes
+      if (this.texShipAtlas && this.shipMeta && riverRec && riverRec.meta.fx && riverRec.meta.fx.shipRoute) {
+        const baseW = 74, baseH = 74, wakeW = baseW * 2.8, wakeH = baseW * 1.9;
+        const ax = (this.shipMeta.anchor && this.shipMeta.anchor[0]) || 0.50;
+        const ay = (this.shipMeta.anchor && this.shipMeta.anchor[1]) || 0.76;
+        const shipConfigs = [
+          { u: 0.352, speed:  0.021, phase: 0.0, sizeMult: 1.02 },
+          { u: 0.695, speed: -0.019, phase: 2.6, sizeMult: 0.94 },
+          { u: 0.865, speed:  0.021, phase: 4.9, sizeMult: 0.88 },
+        ];
+        for (const cfg of shipConfigs) {
+          const uniforms = {
+            uShipAtlas: this.texShipAtlas, uDepth: this.curRT.depth,
+            uDirA: 7.0, uDirB: 7.0, uDirBlend: 0.0, uRowFrame: 0.0,
+            uBowUv: new Float32Array([0.76, 0.56]),
+            uScenePos: new Float32Array([0.5, 0.5]),
+            uSceneSize: new Float32Array([baseW / this.W, baseH / this.H]),
+            uAnchor: new Float32Array([ax, ay]),
+            uHorizonY: horizonY, uWaterDepth: 0.25, uMastDepthSlope: 0.022,
+            uOpacity: 0.0,
+            uKeyTint: this.l2LitUniforms.uKeyTint,
+            uShadowTint: this.l2LitUniforms.uShadowTint,
+            uRimColor: this.l2LitUniforms.uRimColor,
+            uNightFactor: 0.0, uTime: 0.0, uPhase: cfg.phase, uLightningFlash: 0.0,
+          };
+          const geo = makeQuadGeo(-baseW * ax, -baseH * ay, baseW, baseH);
+          const mesh = new PIXI.Mesh(geo, PIXI.Shader.from(BASE_VERT, SHIP_OCCLUDE_FRAG, uniforms));
+          this.shipLayer.addChild(mesh);
+
+          const wakeUniforms = {
+            uDepth: this.curRT.depth, uWaterMask: this.curRT.water,
+            uScenePos: new Float32Array([0.5, 0.5]),
+            uSceneSize: new Float32Array([wakeW / this.W, wakeH / this.H]),
+            uHeading: new Float32Array([1.0, 0.0]),
+            uHorizonY: horizonY, uOpacity: 0.0,
+            uKeyTint: this.l2LitUniforms.uKeyTint,
+            uNightFactor: 0.0, uTime: 0.0, uPhase: cfg.phase,
+          };
+          const wakeMesh = new PIXI.Mesh(
+            makeQuadGeo(-wakeW * 0.5, -wakeH * 0.5, wakeW, wakeH),
+            PIXI.Shader.from(BASE_VERT, SHIP_WAKE_FRAG, wakeUniforms)
+          );
+          this.wakeLayer.addChild(wakeMesh);
+          this._ships.push({ mesh, uniforms, wakeMesh, wakeUniforms, baseW, baseH, wakeW, wakeH, ...cfg, throttle: 1.0 });
+        }
+      }
+
+      // 2. Module 3: Road-Spline Miniature Caravans & Wall Sentry Patrols (depth-occluded!)
+      const caravanDefs = [
+        // Path ① Quarry -> Smelter (ore carts / pack mules)
+        { routeKey: 'quarryToSmelter', u: 0.16, speed:  0.032, pingPong: false, phase: 0.5, basePx: 30 },
+        { routeKey: 'quarryToSmelter', u: 0.62, speed:  0.028, pingPong: false, phase: 3.1, basePx: 28 },
+        // Path ② Stone Bridge -> Citadel Main Gate (merchant caravans & warm moving lanterns)
+        { routeKey: 'bridgeToCitadel', u: 0.18, speed:  0.022, pingPong: false, phase: 1.1, basePx: 34 },
+        { routeKey: 'bridgeToCitadel', u: 0.48, speed: -0.020, pingPong: false, phase: 2.7, basePx: 32 },
+        { routeKey: 'bridgeToCitadel', u: 0.78, speed:  0.021, pingPong: false, phase: 4.8, basePx: 28 },
+        // Path ③ Citadel Wall Rampart Sentry Patrols (dusk/night patrolling torches)
+        { routeKey: 'citadelWallPatrol', u: 0.22, speed:  0.024, pingPong: true, phase: 0.9, basePx: 24 },
+        { routeKey: 'citadelWallPatrol', u: 0.55, speed: -0.020, pingPong: true, phase: 3.4, basePx: 24 },
+        { routeKey: 'citadelWallPatrol', u: 0.84, speed: -0.022, pingPong: true, phase: 5.2, basePx: 24 },
+      ];
+      for (const cd of caravanDefs) {
+        const routeDef = ROAD_ROUTES[cd.routeKey];
+        const sz = cd.basePx;
+        const uniforms = {
+          uDepth: this.curRT.depth,
+          uScenePos: new Float32Array([0.5, 0.5]),
+          uSceneSize: new Float32Array([sz / this.W, sz / this.H]),
+          uUnitDepth: 0.5,
+          uDirX: 1.0,
+          uKind: routeDef.kind,
+          uNightFactor: 0.48,
+          uSnowFactor: 0.0,
+          uOpacity: 0.0,
+          uTime: 0.0,
+          uPhase: cd.phase,
+          uKeyTint: this.l2LitUniforms.uKeyTint,
+        };
+        const geo = makeQuadGeo(-sz * 0.5, -sz * 0.72, sz, sz);
+        const mesh = new PIXI.Mesh(geo, PIXI.Shader.from(BASE_VERT, CARAVAN_UNIT_FRAG, uniforms));
+        this.caravanLayer.addChild(mesh);
+        this._caravans.push({ ...cd, routeDef, mesh, uniforms });
+      }
+
+      // 3. L2 Flames & Banners
+      const addFlame = (targetLayer, arr, zoneId, u, v, scale, kind) => {
+        const sp = new PIXI.Sprite(this.texFlame);
+        sp.anchor.set(0.5, 0.88);
+        sp.blendMode = PIXI.BLEND_MODES.ADD;
+        sp.position.set(u * this.W, v * this.H);
+        sp.tint = (kind === 'forge') ? 0xff7020 : 0xff9834;
+        sp.alpha = 0;
+        targetLayer.addChild(sp);
+        arr.push({ zoneId, kind, sp, baseX: u * this.W, baseY: v * this.H, scale, phase: Math.random() * 6.28 });
+      };
+
+      for (const z of this.zoneOrder) {
+        const zfx = z.meta.fx || {};
+        for (const fn of (zfx.furnaces || [])) addFlame(this.flameLayer, this._flames, z.id, fn.u, fn.v, 0.36 * (fn.scale || 1), 'forge');
+        for (const bz of (zfx.braziers || [])) addFlame(this.flameLayer, this._flames, z.id, bz.u, bz.v, (z.id === 'river' ? 0.26 : 0.24) * (bz.scale || 1), 'brazier');
+        if (zfx.beacon) addFlame(this.flameLayer, this._flames, z.id, zfx.beacon.u, zfx.beacon.v, 0.38 * (zfx.beacon.scale || 1), 'beacon');
+        for (const bn of (zfx.banners || [])) {
+          const frames = (bn.color !== 'gold') ? this.texBannerCrimson : this.texBannerGold;
+          const sp = new PIXI.Sprite(frames[0]);
+          sp.anchor.set(4 / 28, 22 / 24);
+          sp.position.set(bn.u * this.W, bn.v * this.H);
+          sp.scale.set((bn.scale || 0.75) * 0.78);
+          this.bannerLayer.addChild(sp);
+          this._banners.push({ zoneId: z.id, sp, frames, phase: Math.random() * 6.28 });
+        }
+      }
+
+      // 4. L3 River Harbor Flames
+      for (const bz of ((this.l3Man.fx && this.l3Man.fx.braziers) || [])) {
+        addFlame(this.l3FlameLayer, this._l3Flames, null, bz.u, bz.v, 0.44 * (bz.scale || 1), 'brazier');
+      }
+
+      // 5. Distant Soaring Bird Flock (PHYSICALLY SANDWICHED BETWEEN PLANE 1 & PLANE 2!)
+      const birdConfigs = [
+        { cx: 0.23, cy: 0.145, rx: 0.080, ry: 0.020, speed:  0.14, phase: 0.3, size: 2.3, flapFreq: 5.4 },
+        { cx: 0.25, cy: 0.155, rx: 0.075, ry: 0.018, speed:  0.145, phase: 0.7, size: 1.9, flapFreq: 6.0 },
+        { cx: 0.27, cy: 0.162, rx: 0.070, ry: 0.017, speed:  0.142, phase: 1.1, size: 1.8, flapFreq: 6.3 },
+        { cx: 0.66, cy: 0.138, rx: 0.105, ry: 0.022, speed: -0.125, phase: 2.1, size: 2.1, flapFreq: 5.1 },
+        { cx: 0.69, cy: 0.146, rx: 0.098, ry: 0.020, speed: -0.128, phase: 2.5, size: 1.8, flapFreq: 5.7 },
+        { cx: 0.72, cy: 0.155, rx: 0.090, ry: 0.019, speed: -0.122, phase: 2.9, size: 2.0, flapFreq: 5.5 },
+        { cx: 0.44, cy: 0.125, rx: 0.115, ry: 0.016, speed:  0.115, phase: 4.2, size: 1.7, flapFreq: 6.5 },
+        { cx: 0.47, cy: 0.132, rx: 0.110, ry: 0.016, speed:  0.118, phase: 4.6, size: 1.6, flapFreq: 6.2 },
+      ];
+      for (const bc of birdConfigs) {
+        const gfx = new PIXI.Graphics();
+        this.birdLayer.addChild(gfx);
+        this._birds.push({ gfx, ...bc });
+      }
+    }
+
+    _setupWeatherParticlePool() {
+      // Pre-allocated pooled sprites across 3 physical depth layers (Far, Mid, Foreground)
+      // Zero per-frame GC allocation & synchronized identically across L2 and L3!
+      const makePool = (count, depthTier) => {
+        const arr = [];
+        const l2Parent = depthTier === 0 ? this.farWeatherLayer : (depthTier === 1 ? this.midWeatherLayer : this.fgWeatherLayer);
+        const l3Parent = depthTier <= 1 ? this.l3WeatherMidLayer : this.l3WeatherFgLayer;
+        for (let i = 0; i < count; i++) {
+          const spL2 = new PIXI.Sprite(this.texRain);
+          spL2.anchor.set(0.5);
+          spL2.visible = false;
+          l2Parent.addChild(spL2);
+
+          const spL3 = new PIXI.Sprite(this.texRain);
+          spL3.anchor.set(0.5);
+          spL3.visible = false;
+          l3Parent.addChild(spL3);
+
+          arr.push({
+            spL2, spL3, depthTier,
+            x: Math.random() * (this.W + 180) - 90,
+            y: Math.random() * (this.H + 120) - 60,
+            seed: Math.random() * 100,
+            spdVar: 0.78 + Math.random() * 0.46,
+            sizeVar: 0.72 + Math.random() * 0.58,
+            leafTint: [0xe8a838, 0xd87628, 0xc44824, 0xf0c248, 0xb85622][i % 5],
+          });
+        }
+        return arr;
+      };
+      // Far (68 particles), Mid (95 particles), Foreground bokeh (42 particles)
+      this._weatherParts = [
+        ...makePool(68, 0),
+        ...makePool(95, 1),
+        ...makePool(42, 2),
+      ];
+    }
+
+    // =========================================================================
+    // G-BUFFER COMPOSITOR (RUNS ONLY WHEN ZONE UNLOCK STATE CHANGES)
+    // =========================================================================
+    rebuildCompositeBuffers() {
+      const r = this.app.renderer;
+      const copyTo = (srcTex, dstRT) => {
+        this.copySprite.texture = srcTex;
+        r.render(this.copySprite, { renderTexture: dstRT, clear: true });
+      };
+      const compositeChannel = (baseTex, rtA, rtB, mode, texKey) => {
+        copyTo(baseTex, rtA);
+        let src = rtA, dst = rtB;
+        for (const z of this.zoneOrder) {
+          if (z.progress <= 0.001) continue;
+          const zt = z.textures[texKey];
+          if (!zt) continue;
+          this.compUniforms.uPrevTex = src;
+          this.compUniforms.uZoneTex = zt;
+          this.compUniforms.uZoneRect = z.rectNorm;
+          this.compUniforms.uProgress = z.progress;
+          this.compUniforms.uSeed = z.seed;
+          this.compUniforms.uMode = mode;
+          r.render(this.compMesh, { renderTexture: dst, clear: true });
+          const tmp = src; src = dst; dst = tmp;
+        }
+        return src;
+      };
+
+      this.curRT.albedo   = compositeChannel(this.texL2Base.albedo,   this.rt.albedoA, this.rt.albedoB, 0, 'albedo');
+      this.curRT.normal   = compositeChannel(this.texL2Base.normal,   this.rt.normalA, this.rt.normalB, 1, 'normal');
+      this.curRT.emissive = compositeChannel(this.texL2Base.emissive, this.rt.emiA,    this.rt.emiB,    2, 'emissive');
+      this.curRT.water    = compositeChannel(this.texL2Base.water,    this.rt.waterA,  this.rt.waterB,  3, 'water');
+      this.curRT.wind     = compositeChannel(this.texL2Base.wind,     this.rt.windA,   this.rt.windB,   3, 'wind');
+
+      copyTo(this.texL2Base.depth, this.rt.depthA);
+      let dSrc = this.rt.depthA, dDst = this.rt.depthB;
+      for (const z of this.zoneOrder) {
+        if (z.progress <= 0.001) continue;
+        this.depthCompUniforms.uPrevDepth = dSrc;
+        this.depthCompUniforms.uZoneDepth = z.textures.depth;
+        this.depthCompUniforms.uZoneRect = z.rectNorm;
+        this.depthCompUniforms.uProgress = z.progress;
+        this.depthCompUniforms.uSeed = z.seed;
+        r.render(this.depthCompMesh, { renderTexture: dDst, clear: true });
+        const tmp = dSrc; dSrc = dDst; dDst = tmp;
+      }
+      this.curRT.depth = dSrc;
+
+      this.l2LitUniforms.uAlbedo = this.curRT.albedo;
+      this.l2LitUniforms.uDepth = this.curRT.depth;
+      this.l2LitUniforms.uNormal = this.curRT.normal;
+      this.l2LitUniforms.uEmissive = this.curRT.emissive;
+      this.l2LitUniforms.uWaterMask = this.curRT.water;
+      this.l2LitUniforms.uWindMask = this.curRT.wind;
+      for (const s of this._ships) {
+        s.uniforms.uDepth = this.curRT.depth;
+        s.wakeUniforms.uDepth = this.curRT.depth;
+        s.wakeUniforms.uWaterMask = this.curRT.water;
+      }
+      for (const c of this._caravans) {
+        c.uniforms.uDepth = this.curRT.depth;
+      }
+      this.dirtyComposite = false;
+    }
+
+    // =========================================================================
+    // CAMERA, INPUT, SEAMLESS WHEEL L3 DIVE & IDLE BREATHING
+    // =========================================================================
+    _setupCameraAndInput() {
+      const wrap = this.container;
+      const fitCamera = () => {
+        if (this._destroyed || !this.app || !this.app.screen) return;
+        const vw = this.app.screen.width;
+        const vh = this.app.screen.height;
+        // 1.068 cover overscan guarantees Plane 2 never reveals black edge even at max ±36px parallax!
+        this.state.baseScale = Math.max(vw / this.W, vh / this.H) * 1.068;
+        this.applyCameraTransform();
+      };
+      this._fitCamera = fitCamera;
+
+      let dragging = false, lastX = 0, lastY = 0;
+      const onPointerDown = (e) => {
+        if (this._destroyed || e.button !== 0) return;
+        dragging = true;
+        lastX = e.clientX; lastY = e.clientY;
+        this.state.interacting = true;
+        this.state.idleTime = 0;
+        this.state.parallaxLocked = null;
+        if (this._ceremony.active) this._ceremony.active = false;
+        wrap.classList.add('dragging');
+      };
+      const onPointerMove = (e) => {
+        if (this._destroyed || !this.app || !this.app.view) return;
+        const rect = this.app.view.getBoundingClientRect();
+        if (rect.width < 2 || rect.height < 2) return;
+        const nx = Math.max(-1, Math.min(1, ((e.clientX - rect.left) / rect.width) * 2 - 1));
+        const ny = Math.max(-1, Math.min(1, ((e.clientY - rect.top) / rect.height) * 2 - 1));
+        if (this.state.parallaxLocked === null) {
+          this.state.parallaxTarget[0] = nx;
+          this.state.parallaxTarget[1] = ny;
+        }
+        if (dragging) {
+          this.state.idleTime = 0;
+          this.state.panX += e.clientX - lastX;
+          this.state.panY += e.clientY - lastY;
+          lastX = e.clientX; lastY = e.clientY;
+          this.applyCameraTransform();
+        }
+      };
+      const onPointerUp = () => {
+        if (!dragging) return;
+        dragging = false;
+        this.state.interacting = false;
+        wrap.classList.remove('dragging');
+      };
+      const onWheel = (e) => {
+        if (this._destroyed || !this.app || !this.app.view) return;
+        e.preventDefault();
+        this.state.idleTime = 0;
+        if (this._ceremony.active) this._ceremony.active = false;
+        if (this._trans.active) return;
+
+        const rect = this.app.view.getBoundingClientRect();
+        const sx = e.clientX - rect.left;
+        const sy = e.clientY - rect.top;
+        const scOld = this.displayContainer.scale.x || 1;
+        const uvx = (sx - this.displayContainer.position.x) / (scOld * this.W);
+        const uvy = (sy - this.displayContainer.position.y) / (scOld * this.H);
+
+        const factor = e.deltaY < 0 ? 1.12 : 1 / 1.12;
+        const nextZoom = Math.max(0.84, Math.min(2.2, this.state.zoom * factor));
+
+        // Seamless LOD Wheel Dive: L2 zoom > 1.65x -> 0.55s radial-blur dive into L3 River Harbor!
+        if (this.state.layer === 'L2' && e.deltaY < 0 && nextZoom > 1.65) {
+          const rivRec = this.zones.get('river');
+          if (rivRec && !rivRec.unlocked) this.setZoneUnlocked('river', true, { instant: true });
+          const diveFocus = [Math.max(0.25, Math.min(0.85, uvx)), Math.max(0.25, Math.min(0.85, uvy))];
+          this.enterL3(false, diveFocus);
+          return;
+        }
+        // Seamless LOD Wheel Emerge: L3 zoom < 0.90x -> 0.55s radial-blur pull back to L2 Valley!
+        if (this.state.layer === 'L3' && e.deltaY > 0 && nextZoom < 0.90) {
+          this.exitL3(false);
+          return;
+        }
+
+        this.state.zoom = nextZoom;
+        const sc = this.state.baseScale * this.state.zoom;
+        this.state.panX = sx - uvx * this.W * sc - (this.app.screen.width - this.W * sc) * 0.5;
+        this.state.panY = sy - uvy * this.H * sc - (this.app.screen.height - this.H * sc) * 0.5;
+        this.applyCameraTransform();
+      };
+      const onKeyDown = (e) => {
+        if (e.key === 'Escape' && this.state.layer === 'L3') {
+          this.exitL3(false);
+        }
+      };
+
+      wrap.addEventListener('pointerdown', onPointerDown);
+      window.addEventListener('pointermove', onPointerMove);
+      window.addEventListener('pointerup', onPointerUp);
+      wrap.addEventListener('wheel', onWheel, { passive: false });
+      window.addEventListener('resize', fitCamera);
+      window.addEventListener('keydown', onKeyDown);
+
+      this._cleanupListeners = () => {
+        wrap.removeEventListener('pointerdown', onPointerDown);
+        window.removeEventListener('pointermove', onPointerMove);
+        window.removeEventListener('pointerup', onPointerUp);
+        wrap.removeEventListener('wheel', onWheel);
+        window.removeEventListener('resize', fitCamera);
+        window.removeEventListener('keydown', onKeyDown);
+      };
+      fitCamera();
+    }
+
+    applyCameraTransform() {
+      if (this._destroyed || !this.app || !this.app.screen) return;
+      const vw = this.app.screen.width;
+      const vh = this.app.screen.height;
+      const sc = this.state.baseScale * this.state.zoom;
+      const drawW = this.W * sc;
+      const drawH = this.H * sc;
+      const maxPanX = Math.max(0, (drawW - vw) * 0.5);
+      const maxPanY = Math.max(0, (drawH - vh) * 0.5);
+      this.state.panX = Math.max(-maxPanX, Math.min(maxPanX, this.state.panX));
+      this.state.panY = Math.max(-maxPanY, Math.min(maxPanY, this.state.panY));
+      this.displayContainer.scale.set(sc);
+      this.displayContainer.position.set(
+        (vw - drawW) * 0.5 + this.state.panX,
+        (vh - drawH) * 0.5 + this.state.panY
+      );
+      this._emitState();
+    }
+
+    // =========================================================================
+    // PUBLIC CONTROLS & CHOREOGRAPHY API
+    // =========================================================================
+    _emitState() {
+      if (this.onStateChange) this.onStateChange(this.getState());
+    }
+
+    getState() {
+      let activeTickers = 0;
+      if (this.app && this.app.ticker && this.app.ticker.started && !this._destroyed) activeTickers = 1;
+      return {
+        mode: this.state.mode,
+        layer: this.state.layer,
+        weather: this.state.weather,
+        hour: this.state.hour,
+        event: this.state.event,
+        zoom: this.state.zoom,
+        flags: { ...this.state.flags },
+        parallax: [...this.state.parallaxCur],
+        unlockedZones: this.zoneOrder.filter((z) => z.unlocked).map((z) => z.id),
+        ceremonyActive: this._ceremony.active,
+        transitioning: this._trans.active,
+        enableL3Actors: this.enableL3Actors,
+        activeTickers,
+        lightningFlash: this._lightningFlash,
+        lanternCount: this._lanterns.length,
+        smokeCount: this._smokePuffs.length,
+      };
+    }
+
+    setMode(mode) {
+      this.state.mode = (mode === 'baseline') ? 'baseline' : 'cinema';
+      this._emitState();
+    }
+
+    setWeather(weather, instant = false) {
+      if (!WEATHERS.includes(weather)) return;
+      this.state.weather = weather;
+      if (instant) {
+        for (const k of WEATHERS) this.wWeights[k] = (k === weather) ? 1.0 : 0.0;
+        if (weather === 'storm') {
+          this._lightningTimer = 2.4;
+        } else {
+          this._lightningFlash = 0;
+        }
+      }
+      this._emitState();
+    }
+
+    setHour(h) {
+      const n = Number(h);
+      if (!isFinite(n)) return;
+      this.state.hour = Math.max(4.5, Math.min(23.8, n));
+      this._emitState();
+    }
+
+    setFlag(key, value) {
+      if (key in this.state.flags) {
+        this.state.flags[key] = !!value;
+        this._emitState();
+      }
+    }
+
+    _clearRaidSmoke() {
+      for (let i = this._smokePuffs.length - 1; i >= 0; i--) {
+        if (this._smokePuffs[i].isRaid) {
+          this.smokeLayer.removeChild(this._smokePuffs[i].sp);
+          this._smokePuffs[i].sp.destroy();
+          this._smokePuffs.splice(i, 1);
+        }
+      }
+    }
+
+    setEvent(ev, opts = {}) {
+      const next = (ev === 'raid' || ev === 'festival') ? ev : 'none';
+      this.state.event = next;
+      if (opts.instant) {
+        this.raidWeight = next === 'raid' ? 1.0 : 0.0;
+        this.festivalWeight = next === 'festival' ? 1.0 : 0.0;
+      }
+      if (next === 'festival' && this.state.hour > 8.0 && this.state.hour < 16.8 && !opts.keepHour) {
+        this.state.hour = 20.6;
+      }
+      if (next === 'festival' && opts.instant) {
+        this._clearRaidSmoke();
+        this._seedFestivalLanterns(36);
+      }
+      if (next === 'none' && opts.instant) {
+        this._clearLanterns();
+        this._clearRaidSmoke();
+      }
+      this._emitState();
+    }
+
+    triggerLightning(strength = 1.0, boltX = 0.56) {
+      this._lightningAge = 0.0;
+      this._lightningFlash = strength;
+      this._boltX = boltX;
+      this._boltSeed = 1.3 + Math.random() * 17.0;
+      this._lightningTimer = 4.8 + Math.random() * 3.0;
+    }
+
+    setParallax(nx, ny, instant = false) {
+      const cx = Math.max(-1, Math.min(1, Number(nx) || 0));
+      const cy = Math.max(-1, Math.min(1, Number(ny) || 0));
+      this.state.parallaxLocked = [cx, cy];
+      this.state.parallaxTarget = [cx, cy];
+      if (instant) {
+        this.state.parallaxCur = [cx, cy];
+      }
+    }
+
+    releaseParallax() {
+      this.state.parallaxLocked = null;
+      this.state.parallaxTarget = [0, 0];
+    }
+
+    resetCamera() {
+      this._ceremony.active = false;
+      this.state.zoom = 1.0;
+      this.state.panX = 0;
+      this.state.panY = 0;
+      this.state.parallaxLocked = null;
+      this.state.parallaxTarget = [0, 0];
+      this.applyCameraTransform();
+    }
+
+    setZoneUnlocked(zoneId, unlocked, opts = {}) {
+      const rec = this.zones.get(zoneId);
+      if (!rec) return false;
+      const target = !!unlocked;
+      if (target && rec.meta.requiresZone) {
+        const req = this.zones.get(rec.meta.requiresZone);
+        if (!req || !req.unlocked) return false;
+      }
+      rec.unlocked = target;
+      if (opts.instant) {
+        rec.progress = target ? 1.0 : 0.0;
+        rec.animating = false;
+      } else {
+        rec.animating = true;
+        rec.animDir = target ? 1 : -1;
+        rec.animElapsed = 0;
+        rec.animDuration = target ? (rec.meta.revealDuration || 1.5) : 0.45;
+        if (target) this._burstUnlockStarfire(rec);
+      }
+      this.dirtyComposite = true;
+      this._emitState();
+      return true;
+    }
+
+    playWonderCeremony() {
+      if (this.state.layer === 'L3') this.exitL3(true);
+      this.setMode('cinema');
+      this._clearRaidSmoke();
+      this._clearLanterns();
+      this.state.event = 'none';
+      this.raidWeight = 0;
+      this.setZoneUnlocked('center', true, { instant: true });
+      this.setZoneUnlocked('wonder_bronze', false, { instant: true });
+      this.rebuildCompositeBuffers();
+      this.state.zoom = 1.0;
+      this.state.panX = 0;
+      this.state.panY = 0;
+      this.applyCameraTransform();
+
+      this._ceremony = { active: true, elapsed: 0, glow: 0, triggeredReveal: false };
+      this._emitState();
+    }
+
+    enterL3(instant = false, focusUV = [0.56, 0.735]) {
+      if (this.state.layer === 'L3' && !this._trans.active) return true;
+      this._ceremony.active = false;
+      if (instant) {
+        this._trans.active = false;
+        this.state.layer = 'L3';
+        this.state.zoom = 1.0;
+        this.state.panX = 0;
+        this.state.panY = 0;
+        this.applyCameraTransform();
+        this.step(0.016, false);
+        this._emitState();
+        return true;
+      }
+      this._trans = {
+        active: true, from: 'L2', to: 'L3', elapsed: 0, duration: 0.55, focusUV: focusUV || [0.56, 0.735],
+      };
+      this._emitState();
+      return true;
+    }
+
+    exitL3(instant = false) {
+      if (this.state.layer === 'L2' && !this._trans.active) return true;
+      if (instant) {
+        this._trans.active = false;
+        this.state.layer = 'L2';
+        this.state.zoom = 1.0;
+        this.state.panX = 0;
+        this.state.panY = 0;
+        this.applyCameraTransform();
+        this.step(0.016, false);
+        this._emitState();
+        return true;
+      }
+      this._trans = {
+        active: true, from: 'L3', to: 'L2', elapsed: 0, duration: 0.55, focusUV: [0.56, 0.735],
+      };
+      this._emitState();
+      return true;
+    }
+
+    // =========================================================================
+    // LIVING FX SPAWNERS (SMOKE, RAID SIGNAL FIRES, FESTIVAL SKY LANTERNS, SPARKS)
+    // =========================================================================
+    _burstUnlockStarfire(zoneRec) {
+      const r = zoneRec.meta.rect;
+      const isWonder = !!zoneRec.meta.isWonder;
+      const count = isWonder ? 260 : 120;
+      const palette = [0xfff5cc, 0xffe28c, 0xf8c34c, 0xeb9b2e, 0xd87c24];
+      let spawned = 0, tries = 0;
+      while (spawned < count && tries < count * 4) {
+        tries++;
+        const lx = Math.floor(Math.random() * r.w);
+        const ly = Math.floor(Math.random() * r.h);
+        if (zoneRec.alphaData[(ly * r.w + lx) * 4 + 3] < 40) continue;
+        const sp = new PIXI.Sprite(this.texSpark);
+        sp.anchor.set(0.5);
+        sp.blendMode = PIXI.BLEND_MODES.ADD;
+        sp.position.set(r.x + lx, r.y + ly);
+        const sc = (isWonder ? 0.18 : 0.13) + Math.random() * 0.25;
+        sp.scale.set(sc * 0.85, sc * 1.35);
+        sp.tint = palette[Math.floor(Math.random() * palette.length)];
+        sp.alpha = 0;
+        this.sparkLayer.addChild(sp);
+        this._sparks.push({
+          sp, vx: (Math.random() - 0.45) * 28, vy: -24 - Math.random() * 48,
+          gravity: 0, life: 0, maxLife: 1.0 + Math.random() * 1.1,
+          delay: Math.random() * 0.65, baseScale: sc, maxAlpha: 0.78, wobble: Math.random() * 6.28,
+        });
+        spawned++;
+      }
+    }
+
+    _spawnSmokePuff(targetLayer, arr, origin, opts) {
+      const tex = this.texSmokeList[Math.floor(Math.random() * this.texSmokeList.length)];
+      const sp = new PIXI.Sprite(tex);
+      sp.anchor.set(0.5);
+      sp.position.set(
+        origin.u * this.W + (Math.random() - 0.5) * (opts.spreadPx || 4),
+        origin.v * this.H - 2
+      );
+      const initSc = (0.12 + Math.random() * 0.06) * (origin.scale || 1.0) * (opts.scale || 1.0);
+      sp.scale.set(initSc);
+      sp.alpha = 0;
+      sp.rotation = Math.random() * 6.28;
+      targetLayer.addChild(sp);
+      arr.push({
+        sp,
+        zoneId: opts.zoneId || null,
+        isRaid: !!opts.isRaid,
+        vx: (11 + Math.random() * 10) * (origin.driftX || opts.driftX || 0.42),
+        vy: -(opts.riseSpeed || 13.5) * (0.82 + Math.random() * 0.36),
+        rotSpeed: (Math.random() - 0.5) * 0.45,
+        life: 0,
+        maxLife: (opts.maxLife || 5.2) * (0.82 + Math.random() * 0.36),
+        initSc,
+        endSc: initSc * (opts.expand || 4.0 + Math.random() * 1.4),
+        maxAlpha: (opts.maxAlpha || 0.16) * (0.82 + Math.random() * 0.36),
+        curlAmp: opts.curlAmp || 8.0,
+        underglow: !!opts.underglow,
+        phase: Math.random() * 6.28,
+      });
+    }
+
+    _spawnEmber(targetLayer, arr, u, v, isForge, scaleBoost = 1.0) {
+      const sp = new PIXI.Sprite(this.texSpark);
+      sp.anchor.set(0.5);
+      sp.blendMode = PIXI.BLEND_MODES.ADD;
+      sp.position.set(u * this.W + (Math.random() - 0.5) * 10 * scaleBoost, v * this.H);
+      const sc = (isForge ? 0.12 : 0.09) * (0.8 + Math.random() * 0.6) * scaleBoost;
+      sp.scale.set(sc * 0.8, sc * 1.2);
+      sp.tint = isForge ? 0xff7620 : 0xffc048;
+      sp.alpha = 0;
+      targetLayer.addChild(sp);
+      arr.push({
+        sp, vx: (6 + (Math.random() - 0.35) * 16) * scaleBoost,
+        vy: (-15 - Math.random() * 20) * scaleBoost,
+        gravity: 0, life: 0, maxLife: 0.78 + Math.random() * 0.70,
+        delay: 0, baseScale: sc, maxAlpha: isForge ? 0.68 : 0.48, wobble: Math.random() * 6.28,
+      });
+    }
+
+    _spawnJettyRipple(targetLayer, arr, jetty) {
+      const sp = new PIXI.Sprite(this.texRipple);
+      sp.anchor.set(0.5);
+      sp.position.set(jetty.u * this.W + (Math.random() - 0.5) * 5, jetty.v * this.H + (Math.random() - 0.5) * 2);
+      const initSc = (0.28 + Math.random() * 0.09) * (jetty.scale || 1.0);
+      sp.scale.set(initSc, initSc * 0.35);
+      sp.alpha = 0;
+      targetLayer.addChild(sp);
+      arr.push({ sp, life: 0, maxLife: 2.8 + Math.random() * 0.9, initSc, endSc: initSc * 2.7, maxAlpha: 0.12 });
+    }
+
+    _spawnFestivalLantern(preAge = 0) {
+      const isFar = Math.random() < 0.45;
+      const parent = isFar ? this.farLanternLayer : this.nearLanternLayer;
+      const sp = new PIXI.Sprite(this.texLantern);
+      sp.anchor.set(0.5);
+      sp.blendMode = PIXI.BLEND_MODES.ADD;
+      // Rise organically from the citadel plaza & terraces toward the distant mountain night sky!
+      const startU = 0.36 + Math.random() * 0.28;
+      const startV = 0.24 + Math.random() * 0.09;
+      const baseSc = isFar ? (0.14 + Math.random() * 0.10) : (0.20 + Math.random() * 0.16);
+      const maxLife = 12.0 + Math.random() * 8.0;
+      const life = Math.min(maxLife * 0.85, preAge);
+      const vy = -(10.5 + Math.random() * 8.5) * (isFar ? 0.76 : 1.0);
+      const vx = (Math.random() - 0.42) * 8.5;
+      const phase = Math.random() * 6.28;
+      sp.position.set(
+        startU * this.W + vx * life + Math.sin(life * 0.8 + phase) * 9,
+        startV * this.H + vy * life
+      );
+      sp.scale.set(baseSc);
+      sp.tint = Math.random() < 0.5 ? 0xffd068 : 0xffb444;
+      parent.addChild(sp);
+      this._lanterns.push({ sp, parent, isFar, vx, vy, baseSc, life, maxLife, phase });
+    }
+
+    _seedFestivalLanterns(count = 36) {
+      this._clearLanterns();
+      for (let i = 0; i < count; i++) {
+        this._spawnFestivalLantern(Math.random() * 11.5);
+      }
+    }
+
+    _clearLanterns() {
+      for (const l of this._lanterns) {
+        l.parent.removeChild(l.sp);
+        l.sp.destroy();
+      }
+      this._lanterns.length = 0;
+    }
+
+    // =========================================================================
+    // MAIN 60FPS UPDATE & SINGLE-TICKER RENDER LOOP
+    // =========================================================================
+    step(dtSec, skipRender) {
+      if (this._destroyed) return;
+      this.elapsed += dtSec;
+
+      // 1. Smooth weather & event weight interpolation
+      const wLerp = Math.min(1, dtSec * 2.8);
+      for (const k of WEATHERS) {
+        this.wWeights[k] = lerp(this.wWeights[k], (this.state.weather === k ? 1.0 : 0.0), wLerp);
+      }
+      this.raidWeight = lerp(this.raidWeight, this.state.event === 'raid' ? 1.0 : 0.0, Math.min(1, dtSec * 2.5));
+      this.festivalWeight = lerp(this.festivalWeight, this.state.event === 'festival' ? 1.0 : 0.0, Math.min(1, dtSec * 2.5));
+
+      const wRain = this.wWeights.rain;
+      const wStorm = this.wWeights.storm;
+      const wSnow = this.wWeights.snow;
+      const wAutumn = this.wWeights.autumn;
+      const wClear = this.wWeights.clear;
+      const isBaseline = (this.state.mode === 'baseline');
+
+      // 2. Storm Lightning State Machine (real 0.18s double-flicker strike!)
+      if (!isBaseline && wStorm > 0.35) {
+        this._lightningTimer -= dtSec;
+        if (this._lightningTimer <= 0) {
+          this.triggerLightning(1.0, 0.22 + Math.random() * 0.56);
+        }
+      }
+      if (this._lightningAge < 0.32) {
+        this._lightningAge += dtSec;
+        // Crisp 0.18s dramatic double-peak lightning envelope
+        const t = this._lightningAge;
+        const p1 = Math.exp(-Math.pow((t - 0.03) / 0.035, 2.0));
+        const p2 = Math.exp(-Math.pow((t - 0.12) / 0.045, 2.0)) * 0.78;
+        this._lightningFlash = Math.max(0, Math.min(1.15, p1 + p2));
+      } else {
+        this._lightningFlash = Math.max(0, this._lightningFlash - dtSec * 9.0);
+      }
+      const lFlash = isBaseline ? 0.0 : this._lightningFlash;
+
+      // 3. Advance L2 Zone Reveal Animations
+      for (const z of this.zoneOrder) {
+        if (!z.animating) continue;
+        z.animElapsed += dtSec;
+        const raw = Math.min(1, z.animElapsed / z.animDuration);
+        const smooth = raw * raw * (3 - 2 * raw);
+        z.progress = z.animDir > 0 ? smooth : (1 - smooth);
+        this.dirtyComposite = true;
+        if (raw >= 1) {
+          z.progress = z.animDir > 0 ? 1.0 : 0.0;
+          z.animating = false;
+        }
+      }
+      if (this.dirtyComposite && !skipRender) {
+        this.rebuildCompositeBuffers();
+      }
+
+      // 4. Wonder Reveal Ceremony Choreography (1.8s silky push-in -> hold -> smooth pullback!)
+      if (this._ceremony.active) {
+        this._ceremony.elapsed += dtSec;
+        const ce = this._ceremony.elapsed;
+        if (ce > 0.15 && !this._ceremony.triggeredReveal) {
+          this._ceremony.triggeredReveal = true;
+          this.setZoneUnlocked('wonder_bronze', true, { instant: false });
+        }
+        const focusU = 0.484, focusV = 0.168;
+        if (ce <= 1.8) {
+          const p = smoothstepJS(0.0, 1.8, ce);
+          this.state.zoom = lerp(1.0, 1.52, p);
+          const sc = this.state.baseScale * this.state.zoom;
+          this.state.panX = (0.5 - focusU) * this.W * sc * p;
+          this.state.panY = (0.5 - focusV) * this.H * sc * p;
+          this._ceremony.glow = Math.sin(p * Math.PI * 0.85);
+          this.applyCameraTransform();
+        } else if (ce <= 2.75) {
+          this._ceremony.glow = lerp(0.92, 0.55, (ce - 1.8) / 0.95);
+        } else if (ce <= 4.35) {
+          const p = smoothstepJS(2.75, 4.35, ce);
+          this.state.zoom = lerp(1.52, 1.0, p);
+          const sc = this.state.baseScale * this.state.zoom;
+          this.state.panX = (0.5 - focusU) * this.W * sc * (1 - p);
+          this.state.panY = (0.5 - focusV) * this.H * sc * (1 - p);
+          this._ceremony.glow = lerp(0.55, 0.0, p);
+          this.applyCameraTransform();
+        } else {
+          this._ceremony.active = false;
+          this._ceremony.glow = 0;
+          this.state.zoom = 1.0; this.state.panX = 0; this.state.panY = 0;
+          this.applyCameraTransform();
+          this._emitState();
+        }
+      } else {
+        this._ceremony.glow = Math.max(0, this._ceremony.glow - dtSec * 2.5);
+      }
+
+      // 5. L2 <-> L3 Seamless 0.55s Radial-Blur Transition
+      if (this._trans.active) {
+        this._trans.elapsed += dtSec;
+        const p = Math.min(1, this._trans.elapsed / this._trans.duration);
+        if (p >= 1) {
+          this._trans.active = false;
+          this.state.layer = this._trans.to;
+          this.state.zoom = 1.0; this.state.panX = 0; this.state.panY = 0;
+          this.applyCameraTransform();
+          this._emitState();
+        }
+      }
+
+      // 6. Idle Micro-Breathing Camera + Multi-Plane Parallax Offset
+      if (!this.state.interacting && this.state.parallaxLocked === null && !this._ceremony.active) {
+        this.state.idleTime += dtSec;
+      }
+      const breathRamp = (!isBaseline && this.state.parallaxLocked === null && !this._ceremony.active)
+        ? smoothstepJS(0.6, 2.4, this.state.idleTime)
+        : 0.0;
+      const breathX = Math.sin(this.elapsed * 0.42) * 0.24 * breathRamp;
+      const breathY = Math.cos(this.elapsed * 0.31) * 0.16 * breathRamp;
+
+      const targetPx = Math.max(-1, Math.min(1, this.state.parallaxTarget[0] + breathX));
+      const targetPy = Math.max(-1, Math.min(1, this.state.parallaxTarget[1] + breathY));
+      const pSmooth = this.state.parallaxLocked !== null ? 1.0 : Math.min(1, dtSec * 5.2);
+      this.state.parallaxCur[0] = lerp(this.state.parallaxCur[0], targetPx, pSmooth);
+      this.state.parallaxCur[1] = lerp(this.state.parallaxCur[1], targetPy, pSmooth);
+
+      // Combine mouse parallax + drag-pan parallax contribution (strictly clamped within overscan bounds!)
+      const panRatioX = this.app ? Math.max(-0.5, Math.min(0.5, -this.state.panX / (this.W * 0.85))) : 0;
+      const panRatioY = this.app ? Math.max(-0.5, Math.min(0.5, -this.state.panY / (this.H * 0.85))) : 0;
+      const camShiftX = Math.max(-1.22, Math.min(1.22, this.state.parallaxCur[0] + panRatioX * 0.42));
+      const camShiftY = Math.max(-1.15, Math.min(1.15, this.state.parallaxCur[1] + panRatioY * 0.35));
+
+      const useMulti = !isBaseline && this.state.flags.multiPlane;
+      const baseDx = useMulti ? camShiftX * 36.0 : 0.0;
+      const baseDy = useMulti ? camShiftY * 14.0 : 0.0;
+
+      // Apply exact physical 4-plane parallax multipliers (0.15x / 0.42x / 0.68x / 1.00x / 1.38x)
+      // All relative to viewport center so Plane 2 shifts cleanly inside our 1.068 cover overscan!
+      this.skyUniforms.uParallaxPx[0] = -(baseDx * 0.15) / this.W;
+      this.skyUniforms.uParallaxPx[1] = -(baseDy * 0.15) / this.H;
+      this.plane1Container.position.set(baseDx * 0.42, baseDy * 0.42);
+      this.plane15Container.position.set(baseDx * 0.68, baseDy * 0.68);
+      this.plane2Container.position.set(baseDx * 1.00, baseDy * 1.00);
+      this.plane3Container.position.set(baseDx * 1.38, baseDy * 1.38);
+
+      // L3 2-plane parallax (Midground 1.00x, Foreground framing 1.40x!)
+      const l3Dx = useMulti ? camShiftX * 28.0 : 0.0;
+      const l3Dy = useMulti ? camShiftY * 11.0 : 0.0;
+      this.l3Plane2.position.set(l3Dx * 1.00, l3Dy * 1.00);
+      this.l3Plane3.position.set(l3Dx * 1.40, l3Dy * 1.40);
+
+      // Visibility toggles for A/B baseline vs cinema feature switches
+      this.plane0Container.visible = useMulti;
+      this.plane1Container.visible = useMulti;
+      this.plane15Container.visible = !isBaseline && (this.state.flags.volumetricAtmo || wRain > 0.02 || wStorm > 0.02 || wSnow > 0.02 || this.festivalWeight > 0.02);
+      this.interAtmoMesh.visible = !isBaseline && this.state.flags.volumetricAtmo;
+      this.plane3Container.visible = useMulti;
+      this.l3Plane3.visible = useMulti;
+      this.caravanLayer.visible = !isBaseline && this.state.flags.roadCaravans;
+      this.midWeatherLayer.visible = !isBaseline;
+      this.farWeatherLayer.visible = !isBaseline;
+      this.fgWeatherLayer.visible = !isBaseline;
+      this.l3WeatherMidLayer.visible = !isBaseline;
+      this.l3WeatherFgLayer.visible = !isBaseline;
+
+      // 7. Evaluate Time-of-Day + Weather Atmosphere Uniforms
+      const tod = evalTimeOfDay(this.state.hour);
+      const effRain = isBaseline ? 0 : wRain;
+      const effStorm = isBaseline ? 0 : wStorm;
+      const effSnow = isBaseline ? 0 : wSnow;
+      const effAutumn = isBaseline ? 0 : wAutumn;
+      const effRaid = isBaseline ? 0 : this.raidWeight;
+      const windBoost = 1.0 + effRain * 0.45 + effStorm * 1.65 + effAutumn * 0.35;
+
+      // Adjust sky palette dynamically for Rain / Storm / Snow / Raid
+      const overcast = Math.min(1, effRain * 0.72 + effStorm * 0.96 + effSnow * 0.78 + effRaid * 0.65);
+      const overcastSkyZ = lerp3([0.16, 0.21, 0.30], [0.02, 0.03, 0.06], tod.nightFactor);
+      const overcastSkyH = lerp3([0.36, 0.42, 0.50], [0.05, 0.07, 0.12], tod.nightFactor);
+      const stormSkyZ = lerp3([0.07, 0.09, 0.14], [0.015, 0.02, 0.04], tod.nightFactor);
+      const snowSkyH = lerp3([0.56, 0.64, 0.76], [0.07, 0.11, 0.20], tod.nightFactor);
+
+      let skyZ = lerp3(tod.skyZenith, overcastSkyZ, overcast * 0.80);
+      let skyH = lerp3(tod.skyHorizon, overcastSkyH, overcast * 0.75);
+      skyZ = lerp3(skyZ, stormSkyZ, effStorm * 0.72);
+      skyH = lerp3(skyH, snowSkyH, effSnow * 0.65);
+      if (effRaid > 0.01) {
+        skyZ = lerp3(skyZ, [0.08, 0.05, 0.06], effRaid * 0.65);
+        skyH = lerp3(skyH, [0.28, 0.14, 0.10], effRaid * 0.55);
+      }
+
+      let cLit = lerp3(tod.cloudLit, lerp3([0.44, 0.48, 0.55], [0.08, 0.10, 0.16], tod.nightFactor), overcast * 0.78);
+      let cShd = lerp3(tod.cloudShd, lerp3([0.16, 0.19, 0.25], [0.03, 0.04, 0.07], tod.nightFactor), overcast * 0.85);
+      if (effStorm > 0.01) {
+        cLit = lerp3(cLit, [0.16, 0.19, 0.25], effStorm * 0.68);
+        cShd = lerp3(cShd, [0.04, 0.05, 0.08], effStorm * 0.78);
+      }
+
+      // Plane 0 Sky uniforms
+      this.skyUniforms.uTime = this.elapsed;
+      this.skyUniforms.uSkyZenith.set(skyZ);
+      this.skyUniforms.uSkyHorizon.set(skyH);
+      this.skyUniforms.uSunGlowCol.set(tod.sunGlow);
+      this.skyUniforms.uSunScreenPos.set(tod.sunPos);
+      this.skyUniforms.uCloudLitCol.set(cLit);
+      this.skyUniforms.uCloudShdCol.set(cShd);
+      this.skyUniforms.uCloudOpacity = Math.min(0.96, 0.72 + effRain * 0.18 + effStorm * 0.24 + effSnow * 0.16);
+      this.skyUniforms.uNightFactor = tod.nightFactor;
+      this.skyUniforms.uStormFactor = effStorm;
+      this.skyUniforms.uRainFactor = effRain;
+      this.skyUniforms.uSnowFactor = effSnow;
+      this.skyUniforms.uRaidFactor = effRaid;
+      this.skyUniforms.uLightningFlash = lFlash;
+      this.skyUniforms.uBoltX = this._boltX;
+      this.skyUniforms.uBoltSeed = this._boltSeed;
+
+      // Plane 1 Far Mountain uniforms
+      this.mtnUniforms.uKeyTint.set(tod.keyTint);
+      this.mtnUniforms.uShadowTint.set(tod.shadowTint);
+      this.mtnUniforms.uRimColor.set(tod.rimColor);
+      this.mtnUniforms.uRimStrength = tod.rimStrength;
+      this.mtnUniforms.uFogColor.set(tod.fogColor);
+      this.mtnUniforms.uFogStrength = tod.fogStrength;
+      this.mtnUniforms.uNightFactor = tod.nightFactor;
+      this.mtnUniforms.uSnowFactor = effSnow;
+      this.mtnUniforms.uRainFactor = effRain;
+      this.mtnUniforms.uStormFactor = effStorm;
+      this.mtnUniforms.uAutumnFactor = effAutumn;
+      this.mtnUniforms.uRaidFactor = effRaid;
+      this.mtnUniforms.uLightningFlash = lFlash;
+      this.mtnUniforms.uBoltX = this._boltX;
+      this.mtnUniforms.uDofSoft = (!isBaseline && this.state.flags.tiltShiftDof) ? 1.0 : 0.0;
+
+      // Layer 1.5 Inter-layer Volumetric Valley Mist & God-Rays
+      let mistCol = lerp3(tod.mistCol, lerp3([0.56, 0.64, 0.74], [0.08, 0.12, 0.24], tod.nightFactor), effRain * 0.6 + effSnow * 0.7);
+      if (effStorm > 0.01) mistCol = lerp3(mistCol, [0.16, 0.20, 0.28], effStorm * 0.65);
+      if (effRaid > 0.01) mistCol = lerp3(mistCol, [0.22, 0.14, 0.12], effRaid * 0.55);
+      this.interAtmoUniforms.uTime = this.elapsed;
+      this.interAtmoUniforms.uMistColor.set(mistCol);
+      this.interAtmoUniforms.uMistDensity = Math.min(0.76, 0.44 + effRain * 0.24 + effSnow * 0.22 + effStorm * 0.20);
+      this.interAtmoUniforms.uGodRayColor.set(tod.rayCol);
+      const rayWeatherGate = Math.max(0.05, 1.0 - effRain * 0.75 - effStorm * 0.92 - effSnow * 0.55 - effRaid * 0.65);
+      this.interAtmoUniforms.uGodRayStrength = tod.rayStr * rayWeatherGate * (1.0 + effAutumn * 0.25);
+      this.interAtmoUniforms.uNightFactor = tod.nightFactor;
+      this.interAtmoUniforms.uStormFactor = effStorm;
+      this.interAtmoUniforms.uLightningFlash = lFlash;
+      this.interAtmoUniforms.uWonderGlow = this._ceremony.glow;
+
+      // Plane 2 L2 Midground uniforms
+      const qRec = this.zones.get('quarry');
+      const cRec = this.zones.get('center');
+      const wRec = this.zones.get('wonder_bronze');
+      this.l2LitUniforms.uTime = this.elapsed;
+      this.l2LitUniforms.uUseCutout = useMulti ? 1.0 : 0.0;
+      this.l2LitUniforms.uQuarryCut = qRec ? qRec.progress : 0.0;
+      this.l2LitUniforms.uCenterCut = cRec ? cRec.progress : 0.0;
+      this.l2LitUniforms.uWonderCut = wRec ? (wRec.progress > 0.001 ? 1.0 : 0.0) : 0.0;
+      this.l2LitUniforms.uWonderProg = wRec ? wRec.progress : 0.0;
+      this.l2LitUniforms.uSunDir.set(tod.sunDir);
+      this.l2LitUniforms.uKeyTint.set(tod.keyTint);
+      this.l2LitUniforms.uShadowTint.set(tod.shadowTint);
+      this.l2LitUniforms.uRimColor.set(tod.rimColor);
+      this.l2LitUniforms.uRimStrength = tod.rimStrength;
+      this.l2LitUniforms.uFogColor.set(tod.fogColor);
+      this.l2LitUniforms.uFogStrength = tod.fogStrength;
+      this.l2LitUniforms.uNightFactor = tod.nightFactor;
+      this.l2LitUniforms.uCloudStrength = tod.cloudStrength;
+      this.l2LitUniforms.uRainFactor = effRain;
+      this.l2LitUniforms.uStormFactor = effStorm;
+      this.l2LitUniforms.uSnowFactor = effSnow;
+      this.l2LitUniforms.uAutumnFactor = effAutumn;
+      this.l2LitUniforms.uRaidFactor = effRaid;
+      this.l2LitUniforms.uLightningFlash = lFlash;
+      this.l2LitUniforms.uWindBoost = windBoost;
+      this.l2LitUniforms.uWonderGlow = this._ceremony.glow;
+
+      // Sync L3 River Harbor uniforms 100% identically!
+      this.l3LitUniforms.uTime = this.elapsed;
+      this.l3LitUniforms.uSunDir.set(tod.sunDir);
+      this.l3LitUniforms.uKeyTint.set(tod.keyTint);
+      this.l3LitUniforms.uShadowTint.set(tod.shadowTint);
+      this.l3LitUniforms.uRimColor.set(tod.rimColor);
+      this.l3LitUniforms.uRimStrength = tod.rimStrength;
+      this.l3LitUniforms.uFogColor.set(tod.fogColor);
+      this.l3LitUniforms.uFogStrength = tod.fogStrength * 0.30;
+      this.l3LitUniforms.uNightFactor = tod.nightFactor;
+      this.l3LitUniforms.uCloudStrength = tod.cloudStrength * 0.25;
+      this.l3LitUniforms.uSunbeamStrength = (1.0 - smoothstepJS(0.42, 0.86, tod.nightFactor)) * rayWeatherGate;
+      this.l3LitUniforms.uRainFactor = effRain;
+      this.l3LitUniforms.uStormFactor = effStorm;
+      this.l3LitUniforms.uSnowFactor = effSnow;
+      this.l3LitUniforms.uAutumnFactor = effAutumn;
+      this.l3LitUniforms.uRaidFactor = effRaid;
+      this.l3LitUniforms.uLightningFlash = lFlash;
+      this.l3LitUniforms.uWindBoost = windBoost;
+
+      // Plane 3 Foreground Framing uniforms (both L2 & L3)
+      for (const fgU of [this.fg2Uniforms, this.fg3Uniforms]) {
+        fgU.uTime = this.elapsed;
+        fgU.uDofBlurPx = this.state.flags.tiltShiftDof ? (fgU.uIsL3 > 0.5 ? 2.2 : 2.0) : 0.0;
+        fgU.uWindBoost = windBoost;
+        fgU.uRimStrength = tod.rimStrength;
+        fgU.uNightFactor = tod.nightFactor;
+        fgU.uRainFactor = effRain;
+        fgU.uStormFactor = effStorm;
+        fgU.uSnowFactor = effSnow;
+        fgU.uAutumnFactor = effAutumn;
+        fgU.uLightningFlash = lFlash;
+      }
+
+      // 8. Populate L2 & L3 Dynamic Point Lights + Heat Sources
+      this._updateLightsAndHeat(tod, effSnow, effRaid);
+
+      // 9. Update Living Ecosystem (Ships, Road Caravans, Smoke, Raid Beacons, Festival Lanterns, Birds, Weather)
+      const renderL2 = (this.state.layer === 'L2' || this._trans.active);
+      const renderL3 = (this.state.layer === 'L3' || this._trans.active);
+
+      if (renderL2) {
+        this._updateShips(dtSec, tod, lFlash);
+        this._updateCaravans(dtSec, tod, effSnow);
+        this._updateL2Particles(dtSec, tod, effStorm, effSnow, effRaid);
+        this._updateBirds(dtSec, tod, effStorm, effRain, isBaseline);
+        this._updateFestivalLanterns(dtSec, isBaseline);
+      }
+      if (renderL3) {
+        this._updateL3Particles(dtSec, tod, effStorm);
+      }
+      if (!isBaseline) {
+        this._updateWeatherParticles(dtSec, tod, wRain, wStorm, wSnow, wAutumn, lFlash, renderL2, renderL3);
+      }
+
+      // 10. Post-Process Uniforms (A/B Baseline vs Cinema Multi-Pass Bloom + DoF + Grain + L2<->L3 Radial Blur!)
+      this.postUniforms.uIsBaseline = isBaseline ? 1.0 : 0.0;
+      this.postUniforms.uDofEnabled = (!isBaseline && this.state.flags.tiltShiftDof) ? 1.0 : 0.0;
+      this.postUniforms.uGrainEnabled = (!isBaseline && this.state.flags.canvasGrain) ? 1.0 : 0.0;
+      const pMult = this.state.layer === 'L3' ? 0.0068 : 0.0082;
+      this.postUniforms.uBaseParallax[0] = this.state.parallaxCur[0] * pMult;
+      this.postUniforms.uBaseParallax[1] = this.state.parallaxCur[1] * (pMult * 0.64);
+      const extraBloom = (this.festivalWeight * 0.24 + effSnow * 0.16 + this._ceremony.glow * 0.25 + lFlash * 0.20);
+      this.postUniforms.uBloomStrength = isBaseline
+        ? lerp(0.04, 0.34, tod.nightFactor)
+        : lerp(0.18, 0.56, tod.nightFactor) + extraBloom;
+
+      if (this._trans.active) {
+        const tp = Math.min(1, this._trans.elapsed / this._trans.duration);
+        const s = tp * tp * (3 - 2 * tp);
+        const isEnteringL3 = (this._trans.to === 'L3');
+        this.postUniforms.uSceneTex = isEnteringL3 ? this.rt.l2HDR : this.rt.l3HDR;
+        this.postUniforms.uTransTex = isEnteringL3 ? this.rt.l3HDR : this.rt.l2HDR;
+        this.postUniforms.uTransMix = s;
+        this.postUniforms.uTransBlur = Math.sin(s * Math.PI);
+        this.postUniforms.uTransFocus[0] = this._trans.focusUV[0];
+        this.postUniforms.uTransFocus[1] = this._trans.focusUV[1];
+      } else {
+        this.postUniforms.uSceneTex = (this.state.layer === 'L3') ? this.rt.l3HDR : this.rt.l2HDR;
+        this.postUniforms.uDepthTex = (this.state.layer === 'L3') ? this.texL3Base.depth : this.curRT.depth;
+        this.postUniforms.uTransMix = 0.0;
+        this.postUniforms.uTransBlur = 0.0;
+      }
+
+      // 11. Render Passes (Single WebGL2 Renderer, Zero Extra Contexts!)
+      if (!skipRender) {
+        const r = this.app.renderer;
+        if (renderL2) {
+          r.render(this.l2Stage, { renderTexture: this.rt.l2HDR, clear: true });
+        }
+        if (renderL3) {
+          r.render(this.l3Stage, { renderTexture: this.rt.l3HDR, clear: true });
+        }
+        if (!isBaseline) {
+          // Multi-Pass True Warm-Gold HDR Bloom (Half Extract -> Quarter H/V -> Wide Quarter H/V)
+          const activeHDR = (this.state.layer === 'L3' && !this._trans.active) ? this.rt.l3HDR : this.rt.l2HDR;
+          this.bloomExtUniforms.uSceneTex = activeHDR;
+          this.bloomExtUniforms.uThreshold = lerp(1.18, 0.72, Math.max(tod.nightFactor, this.festivalWeight * 0.7));
+          this.bloomExtUniforms.uKnee = 0.75;
+          r.render(this.bloomExtMesh, { renderTexture: this.rt.bloomHalf, clear: true });
+
+          const qw = this.W >> 2, qh = this.H >> 2;
+          // Pass 1 H & V
+          this.bloomBlurUniforms.uTex = this.rt.bloomHalf;
+          this.bloomBlurUniforms.uDir[0] = 1.7 / qw; this.bloomBlurUniforms.uDir[1] = 0;
+          r.render(this.bloomBlurMesh, { renderTexture: this.rt.bloomQtrA, clear: true });
+
+          this.bloomBlurUniforms.uTex = this.rt.bloomQtrA;
+          this.bloomBlurUniforms.uDir[0] = 0; this.bloomBlurUniforms.uDir[1] = 1.7 / qh;
+          r.render(this.bloomBlurMesh, { renderTexture: this.rt.bloomQtrB, clear: true });
+
+          // Pass 2 Wide H & V for velvety cinema falloff!
+          this.bloomBlurUniforms.uTex = this.rt.bloomQtrB;
+          this.bloomBlurUniforms.uDir[0] = 3.2 / qw; this.bloomBlurUniforms.uDir[1] = 0;
+          r.render(this.bloomBlurMesh, { renderTexture: this.rt.bloomQtrA, clear: true });
+
+          this.bloomBlurUniforms.uTex = this.rt.bloomQtrA;
+          this.bloomBlurUniforms.uDir[0] = 0; this.bloomBlurUniforms.uDir[1] = 3.2 / qh;
+          r.render(this.bloomBlurMesh, { renderTexture: this.rt.bloomQtrB, clear: true });
+        }
+      }
+
+      // FPS counter (only during real live renders)
+      if (!skipRender) {
+        this._fpsFrames++;
+        const now = performance.now();
+        if (now - this._fpsLast >= 450) {
+          if (this.onFps && this._fpsFrames >= 2) {
+            const fps = Math.max(1, Math.round((this._fpsFrames * 1000) / (now - this._fpsLast)));
+            this.onFps(fps);
+          }
+          this._fpsFrames = 0;
+          this._fpsLast = now;
+        }
+      }
+    }
+
+    _updateLightsAndHeat(tod, effSnow, effRaid) {
+      const pushList = (lights, prog, posRad, colInt, stateObj, isL3) => {
+        for (let i = 0; i < lights.length && stateObj.l < 24; i++) {
+          const l = lights[i];
+          const isForge = l.kind === 'forge';
+          const isBeacon = l.kind === 'beacon';
+          const isBrazier = l.kind === 'brazier' || isBeacon;
+          const nightOrSnow = Math.max(tod.nightFactor, effSnow * 0.65 + (isBeacon ? effRaid * 0.85 : 0));
+          const todW = isForge
+            ? lerp(isL3 ? 0.16 : 0.10, 1.24, smoothstepJS(0.16, 0.90, nightOrSnow))
+            : isBrazier
+              ? smoothstepJS(0.24, 0.86, nightOrSnow)
+              : smoothstepJS(0.38, 0.92, nightOrSnow);
+          const flick = 1.0 + (l.flicker || 0.1) * (
+            Math.sin(this.elapsed * (4.8 + stateObj.l * 1.1) + stateObj.l * 2.1) * 0.65 +
+            Math.sin(this.elapsed * (11.2 + stateObj.l * 0.8)) * 0.35
+          );
+          const raidGain = (isBeacon || isBrazier) ? (1.0 + effRaid * 0.55) : 1.0;
+          const swayDu = (l.swayAmpU && l.swayFreq) ? Math.sin(this.elapsed * l.swayFreq + (l.swayPhase || 0)) * l.swayAmpU : 0;
+          posRad[stateObj.l * 4 + 0] = l.u + swayDu;
+          posRad[stateObj.l * 4 + 1] = l.v;
+          posRad[stateObj.l * 4 + 2] = l.radius;
+          posRad[stateObj.l * 4 + 3] = isForge ? 2 : (isBrazier ? 1 : 0);
+          colInt[stateObj.l * 4 + 0] = l.color[0];
+          colInt[stateObj.l * 4 + 1] = l.color[1];
+          colInt[stateObj.l * 4 + 2] = l.color[2];
+          colInt[stateObj.l * 4 + 3] = l.intensity * todW * flick * prog * raidGain;
+          stateObj.l++;
+        }
+      };
+      const pushHeat = (sources, prog, outArr, stateObj) => {
+        for (let i = 0; i < sources.length && stateObj.h < 24; i++) {
+          const hs = sources[i];
+          outArr[stateObj.h * 4 + 0] = hs.u;
+          outArr[stateObj.h * 4 + 1] = hs.v;
+          outArr[stateObj.h * 4 + 2] = hs.radius || 0.025;
+          outArr[stateObj.h * 4 + 3] = (hs.strength || 1.0) * prog;
+          stateObj.h++;
+        }
+      };
+
+      const st2 = { l: 0, h: 0 };
+      for (const z of this.zoneOrder) {
+        if (z.progress <= 0.01) continue;
+        pushList(z.meta.pointLights || [], z.progress, this.l2LightPosRad, this.l2LightColInt, st2, false);
+        pushHeat((z.meta.fx && z.meta.fx.heatSources) || [], z.progress, this.l2HeatSources, st2);
+      }
+      this.l2LitUniforms.uLightCount = st2.l;
+      this.l2LitUniforms.uHeatCount = st2.h;
+
+      const st3 = { l: 0, h: 0 };
+      pushList(this.l3Man.pointLights || [], 1.0, this.l3LightPosRad, this.l3LightColInt, st3, true);
+      pushHeat((this.l3Man.fx && this.l3Man.fx.heatSources) || [], 1.0, this.l3HeatSources, st3);
+      this.l3LitUniforms.uLightCount = st3.l;
+      this.l3LitUniforms.uHeatCount = st3.h;
+    }
+
+    _updateShips(dtSec, tod, lFlash) {
+      const riverRec = this.zones.get('river');
+      const riverProgress = riverRec ? riverRec.progress : 0;
+      const route = (riverRec && riverRec.meta.fx) ? riverRec.meta.fx.shipRoute : null;
+      if (!route || !this._ships.length || !this.shipMeta) return;
+      const bowUvs = this.shipMeta.bowUv || [];
+      const hY = this.l2Man.horizonY || 0.135;
+
+      const evalLanePos = (uVal, dirSign) => {
+        const pt = sampleRoute(route, uVal);
+        const pA = sampleRoute(route, Math.min(0.999, uVal + 0.020));
+        const pB = sampleRoute(route, Math.max(0.001, uVal - 0.020));
+        const ux = (pA.u - pB.u) * this.W, uy = (pA.v - pB.v) * this.H;
+        const uLen = Math.hypot(ux, uy) || 1.0;
+        const nx = -uy / uLen, ny = ux / uLen;
+        const openLower = smoothstepJS(0.04, 0.10, uVal) * smoothstepJS(0.25, 0.17, uVal);
+        const openHarbor = smoothstepJS(0.565, 0.62, uVal) * smoothstepJS(0.81, 0.72, uVal);
+        const laneHalfPx = openLower * 16.5 + openHarbor * 18.0;
+        const offX = nx * laneHalfPx * dirSign, offY = ny * laneHalfPx * dirSign;
+        const actU = pt.u + offX / this.W, actV = pt.v + offY / this.H;
+        const tw = Math.max(0, Math.min(1, (1.0 - actV) / Math.max(1.0 - hY, 0.1)));
+        return { x: pt.u * this.W + offX, y: pt.v * this.H + offY, u: actU, v: actV, depth: 0.12 + 0.74 * Math.pow(tw, 1.18) + 0.014, scale: pt.scale };
+      };
+
+      if (riverProgress > 0.02) {
+        for (const s of this._ships) {
+          let nextU = s.u + s.speed * dtSec;
+          if (nextU > 0.985) nextU = 0.015;
+          if (nextU < 0.015) nextU = 0.985;
+          s.u = nextU;
+        }
+      }
+
+      for (const s of this._ships) {
+        const dirSign = Math.sign(s.speed) || 1;
+        const pos = evalLanePos(s.u, dirSign);
+        const posAhead = evalLanePos(Math.max(0.001, Math.min(0.999, s.u + dirSign * 0.024)), dirSign);
+        const posBehind = evalLanePos(Math.max(0.001, Math.min(0.999, s.u - dirSign * 0.024)), dirSign);
+        const dxPx = posAhead.x - posBehind.x, dyPx = posAhead.y - posBehind.y;
+        const hLen = Math.hypot(dxPx, dyPx) || 1.0;
+
+        const ang = Math.atan2(dyPx * 1.65, dxPx);
+        const dirFloat = ((((ang / (Math.PI * 2)) % 1) + 1) % 1) * 8.0;
+        const dirA = Math.floor(dirFloat) % 8;
+        const dirB = (dirA + 1) % 8;
+        const dirBlend = smoothstepJS(0.36, 0.64, dirFloat - Math.floor(dirFloat));
+        const bowA = bowUvs[dirA] || [0.5, 0.6], bowB = bowUvs[dirB] || [0.5, 0.6];
+        const rowFrame = Math.floor((this.elapsed * 3.4 + s.phase * 1.7) % 4);
+        const sc = pos.scale * s.sizeMult;
+        const bobPx = Math.sin(this.elapsed * 2.1 + s.phase) * 1.2;
+        const edgeFade = smoothstepJS(0.015, 0.085, s.u) * smoothstepJS(0.985, 0.915, s.u);
+        const op = smoothstepJS(0.15, 0.85, riverProgress) * edgeFade;
+
+        s.mesh.visible = op > 0.005;
+        s.mesh.scale.set(sc);
+        s.mesh.position.set(pos.x, pos.y + bobPx);
+        s.mesh.zIndex = Math.round((1.0 - pos.depth) * 10000);
+        s.uniforms.uDirA = dirA; s.uniforms.uDirB = dirB; s.uniforms.uDirBlend = dirBlend;
+        s.uniforms.uRowFrame = rowFrame;
+        s.uniforms.uBowUv[0] = lerp(bowA[0], bowB[0], dirBlend);
+        s.uniforms.uBowUv[1] = lerp(bowA[1], bowB[1], dirBlend);
+        s.uniforms.uScenePos[0] = pos.u; s.uniforms.uScenePos[1] = pos.v + bobPx / this.H;
+        s.uniforms.uSceneSize[0] = (s.baseW * sc) / this.W; s.uniforms.uSceneSize[1] = (s.baseH * sc) / this.H;
+        s.uniforms.uWaterDepth = pos.depth; s.uniforms.uOpacity = op;
+        s.uniforms.uNightFactor = tod.nightFactor; s.uniforms.uTime = this.elapsed; s.uniforms.uLightningFlash = lFlash;
+
+        s.wakeMesh.visible = op > 0.005;
+        s.wakeMesh.scale.set(sc);
+        s.wakeMesh.position.set(pos.x, pos.y + 1.5);
+        s.wakeUniforms.uScenePos[0] = pos.u; s.wakeUniforms.uScenePos[1] = pos.v + 1.5 / this.H;
+        s.wakeUniforms.uSceneSize[0] = (s.wakeW * sc) / this.W; s.wakeUniforms.uSceneSize[1] = (s.wakeH * sc) / this.H;
+        s.wakeUniforms.uHeading[0] = dxPx / hLen; s.wakeUniforms.uHeading[1] = dyPx / hLen;
+        s.wakeUniforms.uOpacity = op; s.wakeUniforms.uNightFactor = tod.nightFactor; s.wakeUniforms.uTime = this.elapsed;
+      }
+    }
+
+    _updateCaravans(dtSec, tod, effSnow) {
+      for (const c of this._caravans) {
+        // Strict zero-spoiler unlock gate: only appear when ALL required zones are unlocked!
+        let minProg = 1.0;
+        for (const reqId of c.routeDef.requires) {
+          const zRec = this.zones.get(reqId);
+          minProg = Math.min(minProg, zRec ? zRec.progress : 0.0);
+        }
+        if (minProg <= 0.05) {
+          c.mesh.visible = false;
+          continue;
+        }
+        c.u += c.speed * dtSec;
+        if (c.pingPong) {
+          if (c.u > 0.96) { c.u = 0.96; c.speed = -Math.abs(c.speed); }
+          if (c.u < 0.04) { c.u = 0.04; c.speed = Math.abs(c.speed); }
+        } else {
+          if (c.u > 0.99) c.u = 0.01;
+          if (c.u < 0.01) c.u = 0.99;
+        }
+
+        const dirSign = Math.sign(c.speed) || 1;
+        const pos = sampleRoute(c.routeDef.pts, c.u);
+        const ahead = sampleRoute(c.routeDef.pts, Math.max(0.001, Math.min(0.999, c.u + dirSign * 0.02)));
+        const dirX = (ahead.u >= pos.u) ? 1.0 : -1.0;
+        const edgeFade = c.pingPong ? 1.0 : (smoothstepJS(0.01, 0.07, c.u) * smoothstepJS(0.99, 0.93, c.u));
+        const op = smoothstepJS(0.15, 0.85, minProg) * edgeFade;
+
+        c.mesh.visible = op > 0.01;
+        const sc = pos.scale;
+        c.mesh.scale.set(sc);
+        c.mesh.position.set(pos.u * this.W, pos.v * this.H);
+        c.uniforms.uScenePos[0] = pos.u;
+        c.uniforms.uScenePos[1] = pos.v;
+        c.uniforms.uSceneSize[0] = (c.basePx * sc) / this.W;
+        c.uniforms.uSceneSize[1] = (c.basePx * sc) / this.H;
+        c.uniforms.uUnitDepth = pos.depth;
+        c.uniforms.uDirX = dirX;
+        c.uniforms.uNightFactor = tod.nightFactor;
+        c.uniforms.uSnowFactor = effSnow;
+        c.uniforms.uOpacity = op;
+        c.uniforms.uTime = this.elapsed;
+      }
+    }
+
+    _updateL2Particles(dtSec, tod, effStorm, effSnow, effRaid) {
+      const indRec = this.zones.get('industry');
+      const cenRec = this.zones.get('center');
+      const riverRec = this.zones.get('river');
+      const indProg = indRec ? indRec.progress : 0;
+      const cenProg = cenRec ? cenRec.progress : 0;
+      const riverProg = riverRec ? riverRec.progress : 0;
+
+      // Jetty ripples
+      if (riverProg > 0.5 && riverRec.meta.fx && riverRec.meta.fx.jetties) {
+        this._rippleTimer += dtSec;
+        if (this._rippleTimer >= 0.78) {
+          this._rippleTimer = 0;
+          const jts = riverRec.meta.fx.jetties;
+          this._spawnJettyRipple(this.rippleLayer, this._ripples, jts[Math.floor(Math.random() * jts.length)]);
+        }
+      }
+      this._stepRipples(this.rippleLayer, this._ripples, dtSec, tod, riverProg);
+
+      // Volumetric smelter chimney smoke
+      if (indProg > 0.35 && indRec.meta.fx && indRec.meta.fx.chimneys) {
+        this._smokeTimer += dtSec;
+        if (this._smokeTimer >= 0.11) {
+          this._smokeTimer = 0;
+          for (const ch of indRec.meta.fx.chimneys) {
+            if (Math.random() < 0.88) {
+              this._spawnSmokePuff(this.smokeLayer, this._smokePuffs, ch, {
+                zoneId: 'industry', scale: 1.15, riseSpeed: 14.0, maxLife: 5.8,
+                expand: 4.3, maxAlpha: 0.175, curlAmp: 9.0, spreadPx: 4, underglow: true,
+              });
+            }
+          }
+        }
+      }
+      // Subtle residential citadel hearth chimneys (when center unlocked!)
+      if (cenProg > 0.5) {
+        this._hearthSmokeTimer += dtSec;
+        if (this._hearthSmokeTimer >= 0.38) {
+          this._hearthSmokeTimer = 0;
+          const hearths = [{ u: 0.398, v: 0.245, scale: 0.55 }, { u: 0.618, v: 0.242, scale: 0.52 }];
+          const h = hearths[Math.floor(Math.random() * hearths.length)];
+          this._spawnSmokePuff(this.smokeLayer, this._smokePuffs, h, {
+            zoneId: 'center', scale: 0.85, driftX: 0.48, riseSpeed: 11.5, maxLife: 4.8,
+            expand: 3.4, maxAlpha: 0.115, curlAmp: 6.5, spreadPx: 3, underglow: true,
+          });
+        }
+      }
+      // Watchtower beacon normal smoke
+      if (riverProg > 0.35 && riverRec.meta.fx && riverRec.meta.fx.beacon) {
+        this._beaconSmokeTimer += dtSec;
+        if (this._beaconSmokeTimer >= 0.16) {
+          this._beaconSmokeTimer = 0;
+          this._spawnSmokePuff(this.smokeLayer, this._smokePuffs, riverRec.meta.fx.beacon, {
+            zoneId: 'river', scale: 0.92, riseSpeed: 14.5, maxLife: 5.4,
+            expand: 3.8, maxAlpha: 0.155, curlAmp: 9.0, spreadPx: 3, underglow: true,
+          });
+        }
+      }
+      // RAID EVENT: Towering thick billowing charcoal-black + fierce orange ember signal-fire alarm columns!
+      if (effRaid > 0.15) {
+        this._raidSmokeTimer += dtSec;
+        if (this._raidSmokeTimer >= 0.065) {
+          this._raidSmokeTimer = 0;
+          const raidOrigins = [];
+          if (riverProg > 0.35) raidOrigins.push({ u: 0.812, v: 0.395, scale: 1.55, driftX: 0.72, zoneId: 'river' });
+          if (cenProg > 0.35) {
+            raidOrigins.push({ u: 0.435, v: 0.166, scale: 1.35, driftX: 0.68, zoneId: 'center' });
+            raidOrigins.push({ u: 0.532, v: 0.168, scale: 1.35, driftX: 0.68, zoneId: 'center' });
+          }
+          for (const ro of raidOrigins) {
+            this._spawnSmokePuff(this.smokeLayer, this._smokePuffs, ro, {
+              zoneId: ro.zoneId, isRaid: true, scale: 1.25, riseSpeed: 24.0, maxLife: 6.0,
+              expand: 4.8, maxAlpha: 0.52 * effRaid, curlAmp: 12.0, spreadPx: 6, underglow: true,
+            });
+            if (Math.random() < 0.78) {
+              this._spawnEmber(this.sparkLayer, this._sparks, ro.u, ro.v, true, 1.55);
+            }
+          }
+        }
+      }
+
+      // Update volumetric smoke puffs (ToD coral-gold dusk rim + crimson-orange night furnace underglow + storm wind shear!)
+      this._stepSmoke(this.smokeLayer, this._smokePuffs, dtSec, tod, effStorm);
+
+      // Rising forge/brazier embers
+      this._emberTimer += dtSec;
+      if (this._emberTimer >= 0.19) {
+        this._emberTimer = 0;
+        for (const z of this.zoneOrder) {
+          if (z.progress <= 0.6 || !z.meta.fx) continue;
+          const zfx = z.meta.fx;
+          if (zfx.furnaces && zfx.furnaces.length) {
+            const f = zfx.furnaces[Math.floor(Math.random() * zfx.furnaces.length)];
+            this._spawnEmber(this.sparkLayer, this._sparks, f.u, f.v, true, 1.0 + effSnow * 0.25);
+          }
+          if (zfx.braziers && zfx.braziers.length && Math.random() < 0.55) {
+            const bz = zfx.braziers[Math.floor(Math.random() * zfx.braziers.length)];
+            this._spawnEmber(this.sparkLayer, this._sparks, bz.u, bz.v - 0.006, false, 1.0);
+          }
+        }
+      }
+      this._stepSparks(this.sparkLayer, this._sparks, dtSec);
+
+      // Swaying warm flames & banners
+      const flameEnv = lerp(0.45, 1.0, smoothstepJS(0.12, 0.88, Math.max(tod.nightFactor, effSnow * 0.7 + effRaid * 0.65)));
+      for (const fl of this._flames) {
+        const zRec = fl.zoneId ? this.zones.get(fl.zoneId) : null;
+        const zProg = zRec ? zRec.progress : 1.0;
+        fl.sp.visible = zProg > 0.12;
+        if (!fl.sp.visible) continue;
+        const f1 = Math.sin(this.elapsed * 8.4 + fl.phase);
+        const f2 = Math.sin(this.elapsed * 14.2 + fl.phase * 1.9);
+        const sway = (f1 * 0.18 + f2 * 0.10) + 0.11 + effStorm * 0.26;
+        const raidSc = (fl.kind === 'beacon' || fl.zoneId === 'center') ? (1.0 + effRaid * 0.65) : 1.0;
+        fl.sp.position.set(fl.baseX + sway * 2.6, fl.baseY - 1.5);
+        fl.sp.scale.set(fl.scale * raidSc * (1.0 - f1 * 0.09), fl.scale * raidSc * (1.0 + f1 * 0.22 + f2 * 0.12));
+        fl.sp.rotation = sway * 0.78;
+        fl.sp.alpha = Math.min(0.85, flameEnv * 0.36 * raidSc * smoothstepJS(0.12, 0.75, zProg) * (0.82 + 0.18 * f2));
+      }
+      const bR = Math.round(lerp(lerp(245, 224, tod.rimStrength), 76, tod.nightFactor));
+      const bG = Math.round(lerp(lerp(240, 184, tod.rimStrength), 94, tod.nightFactor));
+      const bB = Math.round(lerp(lerp(232, 152, tod.rimStrength), 134, tod.nightFactor));
+      const bTint = (bR << 16) | (bG << 8) | bB;
+      for (const bn of this._banners) {
+        const zRec = this.zones.get(bn.zoneId);
+        const prog = zRec ? zRec.progress : 0;
+        bn.sp.visible = prog > 0.25;
+        if (!bn.sp.visible) continue;
+        bn.sp.texture = bn.frames[Math.floor((this.elapsed * (5.2 + effStorm * 6.5) + bn.phase) % 4)];
+        bn.sp.tint = bTint;
+        bn.sp.alpha = smoothstepJS(0.25, 0.85, prog) * lerp(0.86, 0.42, tod.nightFactor);
+      }
+    }
+
+    _updateL3Particles(dtSec, tod, effStorm) {
+      const fx = this.l3Man.fx || {};
+      if (fx.jetties && fx.jetties.length) {
+        this._l3RippleTimer += dtSec;
+        if (this._l3RippleTimer >= 0.62) {
+          this._l3RippleTimer = 0;
+          this._spawnJettyRipple(this.l3RippleLayer, this._l3Ripples, fx.jetties[Math.floor(Math.random() * fx.jetties.length)]);
+        }
+      }
+      this._stepRipples(this.l3RippleLayer, this._l3Ripples, dtSec, tod, 1.0);
+
+      if (fx.braziers && fx.braziers.length) {
+        this._l3SmokeTimer += dtSec;
+        if (this._l3SmokeTimer >= 0.22) {
+          this._l3SmokeTimer = 0;
+          const bz = fx.braziers[Math.floor(Math.random() * fx.braziers.length)];
+          this._spawnSmokePuff(this.l3SmokeLayer, this._l3Smoke, bz, {
+            scale: 0.72, driftX: 0.38, riseSpeed: 14.0, maxLife: 3.4, expand: 3.0, maxAlpha: 0.09, curlAmp: 6.5, spreadPx: 6, underglow: true,
+          });
+        }
+        this._l3EmberTimer += dtSec;
+        if (this._l3EmberTimer >= 0.18) {
+          this._l3EmberTimer = 0;
+          const bz = fx.braziers[Math.floor(Math.random() * fx.braziers.length)];
+          this._spawnEmber(this.l3SparkLayer, this._l3Sparks, bz.u, bz.v - 0.012, false, 1.30);
+        }
+      }
+      this._stepSmoke(this.l3SmokeLayer, this._l3Smoke, dtSec, tod, effStorm);
+      this._stepSparks(this.l3SparkLayer, this._l3Sparks, dtSec);
+
+      const flameEnv = lerp(0.45, 1.0, smoothstepJS(0.12, 0.88, Math.max(tod.nightFactor, this.wWeights.snow * 0.72)));
+      for (const fl of this._l3Flames) {
+        const f1 = Math.sin(this.elapsed * 8.4 + fl.phase);
+        const f2 = Math.sin(this.elapsed * 14.2 + fl.phase * 1.9);
+        const sway = (f1 * 0.18 + f2 * 0.10) + 0.12 + effStorm * 0.25;
+        fl.sp.position.set(fl.baseX + sway * 3.0, fl.baseY - 2.0);
+        fl.sp.scale.set(fl.scale * (1.0 - f1 * 0.09), fl.scale * (1.0 + f1 * 0.22 + f2 * 0.12));
+        fl.sp.rotation = sway * 0.75;
+        fl.sp.alpha = flameEnv * 0.36 * (0.82 + 0.18 * f2);
+      }
+    }
+
+    _stepRipples(layer, arr, dtSec, tod, masterProg) {
+      const ripR = Math.round(lerp(lerp(122, 146, tod.rimStrength), 40, tod.nightFactor));
+      const ripG = Math.round(lerp(lerp(152, 124, tod.rimStrength), 62, tod.nightFactor));
+      const ripB = Math.round(lerp(lerp(144, 98, tod.rimStrength), 86, tod.nightFactor));
+      const tint = (ripR << 16) | (ripG << 8) | ripB;
+      for (let i = arr.length - 1; i >= 0; i--) {
+        const rp = arr[i];
+        rp.life += dtSec;
+        if (rp.life >= rp.maxLife || masterProg <= 0.02) {
+          layer.removeChild(rp.sp); rp.sp.destroy(); arr.splice(i, 1); continue;
+        }
+        const t = rp.life / rp.maxLife;
+        const scX = lerp(rp.initSc, rp.endSc, Math.pow(t, 0.78));
+        rp.sp.scale.set(scX, scX * 0.35);
+        rp.sp.alpha = rp.maxAlpha * smoothstepJS(0.0, 0.20, t) * (1.0 - smoothstepJS(0.35, 1.0, t)) * masterProg;
+        rp.sp.tint = tint;
+      }
+    }
+
+    _stepSmoke(layer, arr, dtSec, tod, effStorm) {
+      // Dusk coral-gold edge tinting + deep crimson-orange furnace underglow at night!
+      const duskAmt = Math.max(0, Math.min(1, tod.rimStrength * 3.2 * (1.0 - tod.nightFactor * 0.45)));
+      const smokeR = Math.round(lerp(lerp(150, 212, duskAmt), 42, tod.nightFactor));
+      const smokeG = Math.round(lerp(lerp(142, 134, duskAmt), 50, tod.nightFactor));
+      const smokeB = Math.round(lerp(lerp(134, 102, duskAmt), 76, tod.nightFactor));
+      const glowR = Math.round(lerp(smokeR, 224, smoothstepJS(0.18, 0.85, tod.nightFactor)));
+      const glowG = Math.round(lerp(smokeG,  96, smoothstepJS(0.18, 0.85, tod.nightFactor)));
+      const glowB = Math.round(lerp(smokeB,  36, smoothstepJS(0.18, 0.85, tod.nightFactor)));
+      const windShearMult = 1.0 + effStorm * 2.4;
+
+      for (let i = arr.length - 1; i >= 0; i--) {
+        const p = arr[i];
+        const zRec = p.zoneId ? this.zones.get(p.zoneId) : null;
+        const zProg = p.zoneId ? (zRec ? zRec.progress : 0) : 1.0;
+        p.life += dtSec;
+        if (p.life >= p.maxLife || zProg <= 0.02) {
+          layer.removeChild(p.sp); p.sp.destroy(); arr.splice(i, 1); continue;
+        }
+        const t = p.life / p.maxLife;
+        const shear = (1.0 + t * 0.85) * windShearMult;
+        const curlX = Math.sin(this.elapsed * 1.45 + t * 4.8 + p.phase) * p.curlAmp * (0.4 + t * 0.8);
+        p.sp.x += (p.vx * shear + curlX) * dtSec;
+        p.sp.y += (p.vy * (1.0 - t * 0.22 - effStorm * 0.25)) * dtSec;
+        p.sp.rotation += p.rotSpeed * dtSec;
+        const sc = lerp(p.initSc, p.endSc, Math.pow(t, 0.76));
+        p.sp.scale.set(sc * (1.0 + t * 0.24 + effStorm * 0.35), sc * (1.0 - t * 0.08));
+        p.sp.alpha = p.maxAlpha * smoothstepJS(0.0, 0.14, t) * (1.0 - smoothstepJS(0.38, 1.0, t)) * zProg;
+
+        if (p.isRaid) {
+          // Tall billowing pitch-charcoal alarm signal smoke with fierce fiery orange core right at the brazier base!
+          const fireBase = t < 0.16 ? (1.0 - t / 0.16) : 0.0;
+          const r = Math.round(lerp(20, 238, fireBase));
+          const g = Math.round(lerp(18,  88, fireBase));
+          const b = Math.round(lerp(22,  20, fireBase));
+          p.sp.tint = (r << 16) | (g << 8) | b;
+          p.sp.alpha = Math.min(0.78, p.maxAlpha * 1.35) * smoothstepJS(0.0, 0.10, t) * (1.0 - smoothstepJS(0.45, 1.0, t)) * zProg;
+        } else {
+          const uMix = (p.underglow && t < 0.34) ? (1.0 - t / 0.34) * smoothstepJS(0.18, 0.88, tod.nightFactor) : 0.0;
+          const r = Math.round(lerp(smokeR, glowR, uMix));
+          const g = Math.round(lerp(smokeG, glowG, uMix));
+          const b = Math.round(lerp(smokeB, glowB, uMix));
+          p.sp.tint = (r << 16) | (g << 8) | b;
+        }
+      }
+    }
+
+    _stepSparks(layer, arr, dtSec) {
+      for (let i = arr.length - 1; i >= 0; i--) {
+        const p = arr[i];
+        if (p.delay > 0) { p.delay -= dtSec; p.sp.visible = false; continue; }
+        p.sp.visible = true;
+        p.life += dtSec;
+        if (p.life >= p.maxLife) { layer.removeChild(p.sp); p.sp.destroy(); arr.splice(i, 1); continue; }
+        const t = p.life / p.maxLife;
+        const curVx = p.vx + Math.sin(this.elapsed * 4.8 + p.wobble) * 14;
+        const curVy = p.vy * (1.0 - t * 0.25);
+        p.sp.x += curVx * dtSec; p.sp.y += curVy * dtSec;
+        p.sp.rotation = Math.atan2(curVy, curVx) + Math.PI * 0.5;
+        const s = p.baseScale * (1.0 - t * 0.45);
+        p.sp.scale.set(s * 0.85, s * 1.25);
+        const tw = 0.72 + 0.28 * Math.sin(this.elapsed * 14.0 + p.wobble * 3.0);
+        p.sp.alpha = p.maxAlpha * tw * smoothstepJS(0.0, 0.12, t) * (1.0 - smoothstepJS(0.45, 1.0, t));
+      }
+    }
+
+    _updateBirds(dtSec, tod, effStorm, effRain, isBaseline) {
+      // Flocking birds sandwiched between Plane 1 & Plane 2: visible during day/dusk, auto-hide at night & storm!
+      const birdVis = isBaseline ? 0.0 : (1.0 - smoothstepJS(0.38, 0.68, tod.nightFactor)) * (1.0 - smoothstepJS(0.15, 0.55, effStorm + effRain * 0.6));
+      const br = Math.round(lerp(56, Math.min(255, tod.fogColor[0] * 255), 0.52));
+      const bg = Math.round(lerp(48, Math.min(255, tod.fogColor[1] * 255), 0.52));
+      const bb = Math.round(lerp(46, Math.min(255, tod.fogColor[2] * 255), 0.52));
+      const birdCol = (br << 16) | (bg << 8) | bb;
+
+      for (const bd of this._birds) {
+        if (birdVis <= 0.01) { bd.gfx.visible = false; continue; }
+        bd.gfx.visible = true;
+        const ang = this.elapsed * bd.speed + bd.phase;
+        const bx = (bd.cx + Math.cos(ang) * bd.rx) * this.W;
+        const by = (bd.cy + Math.sin(ang) * bd.ry) * this.H;
+        const vx = -Math.sin(ang) * bd.rx * bd.speed;
+        const glideWave = Math.sin(this.elapsed * 0.62 + bd.phase * 1.7);
+        const wingY = (glideWave > -0.10) ? Math.sin(this.elapsed * bd.flapFreq + bd.phase) * bd.size * 0.56 : -bd.size * 0.22;
+        const span = bd.size * (0.85 + 0.15 * Math.abs(Math.cos(ang)));
+        const g = bd.gfx;
+        g.clear();
+        g.position.set(bx, by);
+        g.rotation = (vx >= 0 ? 1 : -1) * 0.10;
+        g.lineStyle(1.7, birdCol, 0.24 * birdVis);
+        g.moveTo(-span, wingY);
+        g.quadraticCurveTo(-span * 0.45, -bd.size * 0.34, 0, 0);
+        g.quadraticCurveTo( span * 0.45, -bd.size * 0.34, span, wingY);
+        g.lineStyle(0.9, birdCol, 0.52 * birdVis);
+        g.moveTo(-span, wingY);
+        g.quadraticCurveTo(-span * 0.45, -bd.size * 0.34, 0, 0);
+        g.quadraticCurveTo( span * 0.45, -bd.size * 0.34, span, wingY);
+      }
+    }
+
+    _updateFestivalLanterns(dtSec, isBaseline) {
+      if (isBaseline) {
+        this.farLanternLayer.visible = false;
+        this.nearLanternLayer.visible = false;
+        return;
+      }
+      this.farLanternLayer.visible = true;
+      this.nearLanternLayer.visible = true;
+
+      if (this.festivalWeight > 0.2) {
+        this._lanternTimer += dtSec;
+        if (this._lanternTimer >= 0.32 && this._lanterns.length < 44) {
+          this._lanternTimer = 0;
+          this._spawnFestivalLantern(0);
+        }
+      }
+      for (let i = this._lanterns.length - 1; i >= 0; i--) {
+        const l = this._lanterns[i];
+        l.life += dtSec;
+        if (l.life >= l.maxLife || (this.festivalWeight < 0.02 && l.life > 1.2)) {
+          l.parent.removeChild(l.sp); l.sp.destroy(); this._lanterns.splice(i, 1); continue;
+        }
+        const t = l.life / l.maxLife;
+        const swayX = Math.sin(this.elapsed * 0.95 + l.phase) * 9.5;
+        l.sp.x += (l.vx + swayX * 0.45) * dtSec;
+        l.sp.y += l.vy * (0.85 + 0.25 * (1 - t)) * dtSec;
+        const sc = l.baseSc * lerp(1.0, 0.56, t);
+        l.sp.scale.set(sc);
+        const flick = 0.88 + 0.12 * Math.sin(this.elapsed * 6.5 + l.phase * 2.0);
+        const env = smoothstepJS(0.0, 0.12, t) * (1.0 - smoothstepJS(0.72, 1.0, t));
+        l.sp.alpha = Math.min(0.96, env * flick * Math.max(0.15, this.festivalWeight));
+      }
+    }
+
+    _updateWeatherParticles(dtSec, tod, wRain, wStorm, wSnow, wAutumn, lFlash, renderL2, renderL3) {
+      const rainPow = Math.max(wRain, wStorm);
+      const activeMode = (wSnow > 0.25) ? 'snow' : (rainPow > 0.25 ? 'rain' : (wAutumn > 0.25 ? 'autumn' : 'dust'));
+      const masterA = activeMode === 'snow' ? wSnow : (activeMode === 'rain' ? rainPow : (activeMode === 'autumn' ? wAutumn : (1.0 - smoothstepJS(0.45, 0.85, tod.nightFactor)) * 0.35));
+
+      const rainTint = lFlash > 0.1
+        ? 0xd8ecff
+        : ((Math.round(lerp(205, 118, tod.nightFactor)) << 16) | (Math.round(lerp(222, 146, tod.nightFactor)) << 8) | Math.round(lerp(240, 195, tod.nightFactor)));
+      const snowTint = ((Math.round(lerp(244, 152, tod.nightFactor)) << 16) | (Math.round(lerp(248, 178, tod.nightFactor)) << 8) | Math.round(lerp(255, 224, tod.nightFactor)));
+
+      const W = this.W, H = this.H;
+      for (const p of this._weatherParts) {
+        const tierScale = p.depthTier === 0 ? 0.52 : (p.depthTier === 1 ? 0.92 : 1.55);
+        if (masterA < 0.02 || (activeMode === 'dust' && p.depthTier !== 1)) {
+          p.spL2.visible = false; p.spL3.visible = false;
+          continue;
+        }
+
+        if (activeMode === 'rain') {
+          const isStorm = wStorm > 0.4;
+          const slant = isStorm ? 0.44 : 0.21;
+          const vy = (isStorm ? 780 : 520) * tierScale * p.spdVar;
+          const vx = vy * slant;
+          p.x += vx * dtSec; p.y += vy * dtSec;
+          if (p.y > H + 60) { p.y = -50; p.x = Math.random() * (W + 240) - 180; }
+          if (p.x > W + 120) p.x -= (W + 240);
+
+          const rot = -Math.atan2(vx, vy);
+          const scX = (0.28 + 0.18 * tierScale) * p.sizeVar;
+          const scY = (isStorm ? 1.15 : 0.78) * tierScale * p.sizeVar;
+          const al = masterA * (p.depthTier === 0 ? 0.18 : (p.depthTier === 1 ? 0.34 : 0.24)) * (1.0 + lFlash * 0.45);
+          if (renderL2) {
+            p.spL2.visible = true; p.spL2.texture = this.texRain; p.spL2.blendMode = PIXI.BLEND_MODES.NORMAL;
+            p.spL2.position.set(p.x, p.y); p.spL2.scale.set(scX, scY); p.spL2.rotation = rot; p.spL2.tint = rainTint; p.spL2.alpha = Math.min(0.75, al);
+          }
+          if (renderL3) {
+            p.spL3.visible = true; p.spL3.texture = this.texRain; p.spL3.blendMode = PIXI.BLEND_MODES.NORMAL;
+            p.spL3.position.set(p.x, p.y); p.spL3.scale.set(scX * 1.12, scY * 1.12); p.spL3.rotation = rot; p.spL3.tint = rainTint; p.spL3.alpha = Math.min(0.75, al);
+          }
+        } else if (activeMode === 'snow') {
+          const vy = 48 * tierScale * p.spdVar;
+          const sway = Math.sin(this.elapsed * (1.3 + p.depthTier * 0.4) + p.seed) * 26 * tierScale;
+          const vx = (22 * tierScale) + sway;
+          p.x += vx * dtSec; p.y += vy * dtSec;
+          if (p.y > H + 40) { p.y = -35; p.x = Math.random() * (W + 160) - 80; }
+          if (p.x > W + 90) p.x -= (W + 180);
+          if (p.x < -90) p.x += (W + 180);
+
+          const tex = (p.depthTier === 2) ? this.texSnowBokeh : this.texSnowSharp;
+          const sc = (p.depthTier === 0 ? 0.14 : (p.depthTier === 1 ? 0.24 : 0.62)) * p.sizeVar;
+          const al = masterA * (p.depthTier === 0 ? 0.42 : (p.depthTier === 1 ? 0.72 : 0.46));
+          if (renderL2) {
+            p.spL2.visible = true; p.spL2.texture = tex; p.spL2.blendMode = PIXI.BLEND_MODES.NORMAL;
+            p.spL2.position.set(p.x, p.y); p.spL2.scale.set(sc); p.spL2.rotation = 0; p.spL2.tint = snowTint; p.spL2.alpha = al;
+          }
+          if (renderL3) {
+            p.spL3.visible = true; p.spL3.texture = tex; p.spL3.blendMode = PIXI.BLEND_MODES.NORMAL;
+            p.spL3.position.set(p.x, p.y); p.spL3.scale.set(sc * 1.18); p.spL3.rotation = 0; p.spL3.tint = snowTint; p.spL3.alpha = al;
+          }
+        } else if (activeMode === 'autumn') {
+          const vy = 34 * tierScale * p.spdVar;
+          const flutter = Math.sin(this.elapsed * 2.4 + p.seed) * 32 * tierScale;
+          const vx = 58 * tierScale * p.spdVar + flutter;
+          p.x += vx * dtSec; p.y += vy * dtSec;
+          if (p.y > H + 40 || p.x > W + 90) {
+            p.y = Math.random() < 0.5 ? -25 : Math.random() * H * 0.7;
+            p.x = Math.random() < 0.5 ? Math.random() * W : -40;
+          }
+          const tumble = Math.cos(this.elapsed * 3.8 + p.seed * 1.7);
+          const sc = (p.depthTier === 0 ? 0.24 : (p.depthTier === 1 ? 0.42 : 0.74)) * p.sizeVar;
+          const rot = Math.sin(this.elapsed * 2.1 + p.seed) * 1.4;
+          const al = masterA * (p.depthTier === 0 ? 0.45 : (p.depthTier === 1 ? 0.82 : 0.72)) * lerp(1.0, 0.35, tod.nightFactor);
+          if (renderL2) {
+            p.spL2.visible = true; p.spL2.texture = this.texLeaf; p.spL2.blendMode = PIXI.BLEND_MODES.NORMAL;
+            p.spL2.position.set(p.x, p.y); p.spL2.scale.set(sc, sc * (0.35 + 0.65 * Math.abs(tumble))); p.spL2.rotation = rot; p.spL2.tint = p.leafTint; p.spL2.alpha = al;
+          }
+          if (renderL3) {
+            p.spL3.visible = true; p.spL3.texture = this.texLeaf; p.spL3.blendMode = PIXI.BLEND_MODES.NORMAL;
+            p.spL3.position.set(p.x, p.y); p.spL3.scale.set(sc * 1.15, sc * 1.15 * (0.35 + 0.65 * Math.abs(tumble))); p.spL3.rotation = rot; p.spL3.tint = p.leafTint; p.spL3.alpha = al;
+          }
+        } else {
+          // Clear weather: subtle warm floating sunlit dust motes
+          p.x += (12 + Math.sin(this.elapsed * 0.7 + p.seed) * 8) * dtSec;
+          p.y += (-4 + Math.cos(this.elapsed * 0.6 + p.seed) * 6) * dtSec;
+          if (p.x > W + 30) p.x = -20;
+          if (p.y < -20) p.y = H + 15;
+          if (p.y > H + 20) p.y = -15;
+          const tw = 0.55 + 0.45 * Math.sin(this.elapsed * 2.2 + p.seed);
+          const sc = 0.14 * p.sizeVar;
+          const al = masterA * tw * 0.55;
+          if (renderL2) {
+            p.spL2.visible = true; p.spL2.texture = this.texSpark; p.spL2.blendMode = PIXI.BLEND_MODES.ADD;
+            p.spL2.position.set(p.x, p.y); p.spL2.scale.set(sc); p.spL2.rotation = 0; p.spL2.tint = 0xffe4a0; p.spL2.alpha = al;
+          }
+          if (renderL3) {
+            p.spL3.visible = true; p.spL3.texture = this.texSpark; p.spL3.blendMode = PIXI.BLEND_MODES.ADD;
+            p.spL3.position.set(p.x, p.y); p.spL3.scale.set(sc * 1.2); p.spL3.rotation = 0; p.spL3.tint = 0xffe4a0; p.spL3.alpha = al;
+          }
+        }
+      }
+    }
+
+    warmupEffects(steps = 45) {
+      for (let i = 0; i < steps; i++) {
+        this.step(0.08, true);
+      }
+      this.step(0.016, false);
+    }
+
+    destroy() {
+      if (this._destroyed) return;
+      this._destroyed = true;
+      if (this._cleanupListeners) this._cleanupListeners();
+      if (this.app && this._tickerFn) this.app.ticker.remove(this._tickerFn);
+      if (this.app) {
+        const gl = this.app.renderer && this.app.renderer.gl;
+        this.app.destroy(true, { children: true, texture: true, baseTexture: true });
+        if (gl && typeof gl.getExtension === 'function') {
+          const lc = gl.getExtension('WEBGL_lose_context');
+          if (lc) { try { lc.loseContext(); } catch (_) {} }
+        }
+        this.app = null;
+      }
+    }
+  }
+
+  global.StarfireCinemaExpEngine = StarfireCinemaExpEngine;
+})(window);

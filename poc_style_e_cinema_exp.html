@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>《星火》方案 E · 电影级四层景深 + 天气生态 + 镜头语言（独立视觉试验）</title>
+<style>
+  :root {
+    --bg: #080a0e;
+    --panel: rgba(13, 15, 21, 0.78);
+    --panel-strong: rgba(16, 18, 25, 0.88);
+    --border: rgba(226, 184, 108, 0.28);
+    --gold: #e6bc70;
+    --gold-bright: #ffe29c;
+    --bronze: #c67b36;
+    --text: #eef1f6;
+    --muted: #98a3b4;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Segoe UI", sans-serif;
+  }
+
+  #stageWrap {
+    position: fixed; inset: 0;
+    cursor: grab;
+    z-index: 1;
+  }
+  #stageWrap.dragging { cursor: grabbing !important; }
+  #stageWrap canvas { display: block; width: 100%; height: 100%; }
+
+  /* Floating Top-Left Compact Cinema Badge & Collapse Button */
+  #topLeftBar {
+    position: fixed; top: 12px; left: 12px;
+    display: flex; align-items: center; gap: 8px;
+    z-index: 25;
+  }
+  .brand-pill {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 6px 11px;
+    background: var(--panel);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+  }
+  .spark-dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: radial-gradient(circle, #fff3c0, #df8528);
+    box-shadow: 0 0 10px #f6a83a;
+  }
+  .brand-title { font-size: 12.5px; font-weight: 700; color: var(--gold-bright); letter-spacing: 0.3px; }
+  .brand-sub { font-size: 10.5px; color: var(--muted); }
+  .badge-stat {
+    font-size: 10.5px; font-variant-numeric: tabular-nums;
+    padding: 2px 6px; border-radius: 5px;
+    background: rgba(24, 48, 36, 0.65); border: 1px solid rgba(90, 212, 148, 0.28);
+    color: #9beab9;
+  }
+  .badge-stat.layer {
+    background: rgba(42, 30, 16, 0.72); border-color: rgba(230, 188, 112, 0.35);
+    color: var(--gold-bright);
+  }
+
+  /* Core A/B Comparison Switcher (Always reachable at Top-Center!) */
+  #abSwitchWrap {
+    position: fixed; top: 12px; left: 50%; transform: translateX(-50%);
+    display: flex; align-items: center; gap: 3px;
+    padding: 4px;
+    background: var(--panel-strong);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(235, 192, 108, 0.42);
+    border-radius: 11px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.58), 0 0 18px rgba(230, 180, 90, 0.14);
+    z-index: 26;
+    transition: opacity 0.22s ease, transform 0.22s ease;
+  }
+  #abSwitchWrap.hud-hidden { opacity: 0; pointer-events: none; transform: translate(-50%, -10px); }
+  .ab-btn {
+    border: 1px solid transparent;
+    background: transparent;
+    color: #b8c2d2;
+    font-size: 12px; font-weight: 600;
+    padding: 5.5px 13px; border-radius: 8px;
+    cursor: pointer; transition: all 0.16s ease;
+    white-space: nowrap;
+  }
+  .ab-btn:hover { color: #fff; background: rgba(255, 255, 255, 0.06); }
+  .ab-btn.active {
+    background: linear-gradient(135deg, rgba(236, 188, 96, 0.36), rgba(196, 112, 38, 0.36));
+    border-color: var(--gold);
+    color: var(--gold-bright);
+    box-shadow: 0 0 12px rgba(236, 184, 88, 0.28);
+  }
+  .ab-btn.baseline-mode.active {
+    background: linear-gradient(135deg, rgba(130, 148, 178, 0.34), rgba(74, 86, 112, 0.34));
+    border-color: rgba(176, 194, 224, 0.65);
+    color: #eef4ff;
+    box-shadow: none;
+  }
+
+  /* Collapsible Right-Side Minimal Translucent Floating Control Panel */
+  #hudToggleBtn {
+    position: fixed; top: 12px; right: 12px;
+    z-index: 30;
+    background: var(--panel-strong);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    color: var(--gold-bright);
+    font-size: 11.5px; font-weight: 600;
+    padding: 6.5px 11px;
+    cursor: pointer;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.48);
+    transition: all 0.16s ease;
+  }
+  #hudToggleBtn:hover {
+    border-color: var(--gold);
+    background: rgba(34, 28, 20, 0.9);
+  }
+
+  #controlPanel {
+    position: fixed; top: 52px; right: 12px;
+    width: 266px;
+    max-height: calc(100vh - 76px);
+    overflow-y: auto;
+    padding: 11px 12px;
+    background: var(--panel);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.60), inset 0 1px 0 rgba(255, 232, 184, 0.08);
+    z-index: 25;
+    display: flex; flex-direction: column; gap: 10px;
+    transition: opacity 0.22s ease, transform 0.22s ease;
+  }
+  #controlPanel.collapsed {
+    opacity: 0; pointer-events: none; transform: translateX(18px);
+  }
+  #controlPanel::-webkit-scrollbar { width: 4px; }
+  #controlPanel::-webkit-scrollbar-thumb { background: rgba(230, 188, 112, 0.28); border-radius: 4px; }
+
+  .sec-title {
+    font-size: 10.5px; font-weight: 700; color: var(--gold);
+    letter-spacing: 0.6px; margin-bottom: 5px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .sec-divider { height: 1px; background: rgba(255, 255, 255, 0.08); margin: 1px 0; }
+
+  .btn-grid {
+    display: flex; flex-wrap: wrap; gap: 4.5px;
+  }
+  .pill-btn {
+    background: rgba(255, 255, 255, 0.055);
+    color: #d4dbe6;
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    border-radius: 7px;
+    padding: 4.5px 8px;
+    font-size: 11px; font-weight: 500;
+    cursor: pointer; transition: all 0.14s ease;
+    white-space: nowrap;
+  }
+  .pill-btn:hover {
+    background: rgba(230, 188, 112, 0.18);
+    border-color: rgba(230, 188, 112, 0.50);
+    color: #fff;
+  }
+  .pill-btn.active {
+    background: linear-gradient(135deg, rgba(230, 188, 112, 0.30), rgba(196, 120, 48, 0.30));
+    border-color: var(--gold);
+    color: var(--gold-bright);
+    box-shadow: 0 0 10px rgba(230, 188, 112, 0.22);
+  }
+  .pill-btn.danger.active {
+    background: linear-gradient(135deg, rgba(226, 76, 48, 0.38), rgba(146, 32, 22, 0.42));
+    border-color: #ff7e5c; color: #ffd4c4;
+  }
+  .pill-btn.festival.active {
+    background: linear-gradient(135deg, rgba(250, 188, 62, 0.38), rgba(206, 112, 28, 0.38));
+    border-color: #ffe08a; color: #fff5cc;
+  }
+  .pill-btn.l3-btn {
+    flex: 1; text-align: center; font-weight: 600;
+    background: linear-gradient(135deg, rgba(226, 146, 56, 0.22), rgba(154, 78, 28, 0.26));
+    border-color: rgba(238, 178, 92, 0.46); color: #ffe3b0;
+  }
+  .pill-btn.l3-btn.active {
+    background: linear-gradient(135deg, rgba(80, 178, 226, 0.32), rgba(44, 110, 168, 0.34));
+    border-color: #8ad4ff; color: #e2f5ff;
+  }
+
+  .slider-row {
+    display: flex; align-items: center; gap: 7px; margin-top: 6px;
+  }
+  input[type="range"] {
+    -webkit-appearance: none; appearance: none;
+    flex: 1; height: 4px; border-radius: 99px;
+    background: rgba(255, 255, 255, 0.16); outline: none; cursor: pointer;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none;
+    width: 12px; height: 12px; border-radius: 50%;
+    background: var(--gold-bright); border: 2px solid #2b1d0c;
+    box-shadow: 0 0 8px rgba(255, 206, 114, 0.70);
+  }
+  .hour-readout {
+    font-size: 11px; font-variant-numeric: tabular-nums;
+    color: var(--gold-bright); font-weight: 600; min-width: 36px; text-align: right;
+  }
+
+  /* Individual Feature Checkboxes */
+  .toggle-list {
+    display: flex; flex-direction: column; gap: 5px;
+  }
+  .toggle-item {
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 11.2px; color: #cfd6e2;
+    padding: 3.5px 6px; border-radius: 6px;
+    background: rgba(255, 255, 255, 0.03);
+    cursor: pointer; transition: background 0.14s ease;
+  }
+  .toggle-item:hover { background: rgba(230, 188, 112, 0.10); }
+  .toggle-item input {
+    accent-color: #e6bc70; width: 14px; height: 14px; cursor: pointer;
+  }
+
+  /* Floating L3 Exit Pill (Top-Left below brand badge while inside L3) */
+  #btnExitL3Float {
+    position: fixed; top: 54px; left: 12px;
+    display: none; align-items: center; gap: 6px;
+    padding: 6.5px 12px;
+    background: rgba(16, 15, 22, 0.86);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(230, 188, 112, 0.55);
+    border-radius: 8px;
+    color: var(--gold-bright); font-size: 12px; font-weight: 600;
+    cursor: pointer; z-index: 26;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.54);
+  }
+  #btnExitL3Float.visible { display: inline-flex; }
+  #btnExitL3Float:hover { background: rgba(38, 28, 18, 0.94); border-color: #ffe4a8; }
+
+  #bottomHint {
+    position: fixed; bottom: 12px; left: 12px;
+    padding: 5.5px 11px;
+    background: rgba(12, 14, 20, 0.72);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    border-radius: 8px;
+    font-size: 11px; color: #b5bfce;
+    z-index: 20; pointer-events: none;
+    transition: opacity 0.22s ease;
+  }
+  #bottomHint.hud-hidden { opacity: 0; }
+  #bottomHint b { color: var(--gold); font-weight: 600; }
+
+  #loadingOverlay {
+    position: fixed; inset: 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+    background: #080a0e; z-index: 50;
+    transition: opacity 0.35s ease;
+  }
+  #loadingOverlay.hidden { opacity: 0; pointer-events: none; }
+  .spinner {
+    width: 34px; height: 34px; border-radius: 50%;
+    border: 3px solid rgba(230, 188, 112, 0.20);
+    border-top-color: var(--gold-bright);
+    animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+
+<div id="loadingOverlay">
+  <div class="spinner"></div>
+  <div id="loadingText" style="font-size:13px;color:#e6bc70;letter-spacing:0.5px;">正在加载方案 E 电影级四层景深试验资产...</div>
+</div>
+
+<div id="stageWrap"></div>
+
+<!-- Top-Left Brand + Live Telemetry -->
+<div id="topLeftBar">
+  <div class="brand-pill">
+    <span class="spark-dot"></span>
+    <span class="brand-title">星火 · 电影景深试验</span>
+    <span class="brand-sub">Style E Lab</span>
+    <span class="badge-stat layer" id="layerBadge">L2 山谷全景</span>
+    <span class="badge-stat" id="fpsBadge">60 FPS</span>
+  </div>
+</div>
+
+<!-- Core One-Click A/B Comparison Toggle -->
+<div id="abSwitchWrap">
+  <button class="ab-btn active" id="btnModeCinema">🎬 电影分层全特效</button>
+  <button class="ab-btn baseline-mode" id="btnModeBaseline">🖼️ 旧版单图基线</button>
+</div>
+
+<!-- Floating Exit L3 Button -->
+<button id="btnExitL3Float">← 返回山谷全景 L2 <span style="opacity:0.7;font-size:10px;">(ESC / 滚轮缩小)</span></button>
+
+<!-- Collapse / Expand Floating Control Panel -->
+<button id="hudToggleBtn">🎛 折叠面板</button>
+
+<div id="controlPanel">
+  <div>
+    <div class="sec-title"><span>🌦 动态天气生态</span><span id="weatherTag" style="color:#9eb0c8;font-weight:500;">晴朗</span></div>
+    <div class="btn-grid" id="weatherBtns">
+      <button class="pill-btn active" data-weather="clear">☀️ 晴朗</button>
+      <button class="pill-btn" data-weather="rain">🌧 细雨</button>
+      <button class="pill-btn" data-weather="storm">⛈ 雷暴</button>
+      <button class="pill-btn" data-weather="snow">❄️ 寒冬飘雪</button>
+      <button class="pill-btn" data-weather="autumn">🍂 秋日落叶</button>
+    </div>
+  </div>
+
+  <div class="sec-divider"></div>
+
+  <div>
+    <div class="sec-title"><span>🌅 实时昼夜光影</span><span id="zoomTag" style="color:#9eb0c8;font-weight:500;">1.00×</span></div>
+    <div class="btn-grid" id="timeBtns">
+      <button class="pill-btn" data-hour="6.2">破晓</button>
+      <button class="pill-btn" data-hour="13.0">正午</button>
+      <button class="pill-btn active" data-hour="17.8">夕阳</button>
+      <button class="pill-btn" data-hour="22.6">深夜</button>
+    </div>
+    <div class="slider-row">
+      <input type="range" id="hourSlider" min="4.5" max="23.8" step="0.05" value="17.8" />
+      <span class="hour-readout" id="hourVal">17:48</span>
+    </div>
+  </div>
+
+  <div class="sec-divider"></div>
+
+  <div>
+    <div class="sec-title"><span>🎥 仪式运镜 · 事件 · 无缝潜入</span></div>
+    <div class="btn-grid">
+      <button class="pill-btn" id="btnWonderCeremony">✨ 奇观落成演出</button>
+      <button class="pill-btn danger" id="btnRaid">⚔ 烽火袭扰</button>
+      <button class="pill-btn festival" id="btnFestival">🎉 丰收天灯</button>
+      <button class="pill-btn l3-btn" id="btnDiveL3">🔍 潜入河港 L3</button>
+      <button class="pill-btn" id="btnResetCam" title="复位视角与事件">↺ 复位</button>
+    </div>
+  </div>
+
+  <div class="sec-divider"></div>
+
+  <div>
+    <div class="sec-title"><span>🧩 分项技术验收开关</span></div>
+    <div class="toggle-list">
+      <label class="toggle-item"><span>四层真视差 (0.15×/0.42×/1×/1.38×)</span><input type="checkbox" data-flag="multiPlane" checked /></label>
+      <label class="toggle-item"><span>层间体积雾与丁达尔圣光</span><input type="checkbox" data-flag="volumetricAtmo" checked /></label>
+      <label class="toggle-item"><span>微移轴景深 + 前景虚化</span><input type="checkbox" data-flag="tiltShiftDof" checked /></label>
+      <label class="toggle-item"><span>2.5% 博物馆油画布纹肌理</span><input type="checkbox" data-flag="canvasGrain" checked /></label>
+      <label class="toggle-item"><span>道路样条微光商队与巡哨</span><input type="checkbox" data-flag="roadCaravans" checked /></label>
+    </div>
+  </div>
+</div>
+
+<div id="bottomHint">
+  <b>移动鼠标 / 拖拽</b>体验四层真视差 · <b>滚轮放大 &gt;1.65×</b> 径向景深无缝潜入河港 L3（<b>&lt;0.90×</b> 或 <b>ESC</b> 退回）· 顶部一键 <b>A/B 对比</b>
+</div>
+
+<script src="./js/vendor/pixi-legacy.min.js"></script>
+<script src="./js/world/painterly_cinema_exp.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  const WEATHER_LABELS = { clear: '晴朗', rain: '细雨', storm: '雷暴闪电', snow: '寒冬飘雪', autumn: '秋日落叶' };
+  function formatHour(h) {
+    const hh = Math.floor(h) % 24;
+    const mm = Math.floor((h - Math.floor(h)) * 60);
+    return `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
+  }
+
+  const stageWrap = document.getElementById('stageWrap');
+  const loadingOverlay = document.getElementById('loadingOverlay');
+  const loadingText = document.getElementById('loadingText');
+  const layerBadge = document.getElementById('layerBadge');
+  const fpsBadge = document.getElementById('fpsBadge');
+  const weatherTag = document.getElementById('weatherTag');
+  const zoomTag = document.getElementById('zoomTag');
+  const hourSlider = document.getElementById('hourSlider');
+  const hourVal = document.getElementById('hourVal');
+  const btnModeCinema = document.getElementById('btnModeCinema');
+  const btnModeBaseline = document.getElementById('btnModeBaseline');
+  const btnWonderCeremony = document.getElementById('btnWonderCeremony');
+  const btnRaid = document.getElementById('btnRaid');
+  const btnFestival = document.getElementById('btnFestival');
+  const btnDiveL3 = document.getElementById('btnDiveL3');
+  const btnExitL3Float = document.getElementById('btnExitL3Float');
+  const btnResetCam = document.getElementById('btnResetCam');
+  const hudToggleBtn = document.getElementById('hudToggleBtn');
+  const controlPanel = document.getElementById('controlPanel');
+  const abSwitchWrap = document.getElementById('abSwitchWrap');
+  const bottomHint = document.getElementById('bottomHint');
+
+  const weatherBtns = document.querySelectorAll('#weatherBtns .pill-btn');
+  const timeBtns = document.querySelectorAll('#timeBtns .pill-btn');
+  const flagChecks = document.querySelectorAll('input[data-flag]');
+
+  let engine = null;
+  let readyFlag = false;
+  let hudCollapsed = false;
+
+  function setHudCollapsed(collapsed) {
+    hudCollapsed = !!collapsed;
+    controlPanel.classList.toggle('collapsed', hudCollapsed);
+    abSwitchWrap.classList.toggle('hud-hidden', hudCollapsed);
+    bottomHint.classList.toggle('hud-hidden', hudCollapsed);
+    hudToggleBtn.textContent = hudCollapsed ? '🎛 展开控制' : '🎛 折叠面板';
+  }
+
+  function syncUI(st) {
+    if (!st) return;
+    btnModeCinema.classList.toggle('active', st.mode === 'cinema');
+    btnModeBaseline.classList.toggle('active', st.mode === 'baseline');
+
+    weatherBtns.forEach((b) => b.classList.toggle('active', b.dataset.weather === st.weather));
+    weatherTag.textContent = WEATHER_LABELS[st.weather] || st.weather;
+
+    hourSlider.value = st.hour;
+    hourVal.textContent = formatHour(st.hour);
+    timeBtns.forEach((b) => b.classList.toggle('active', Math.abs(Number(b.dataset.hour) - st.hour) < 0.25));
+
+    zoomTag.textContent = st.zoom.toFixed(2) + '×';
+    const isL3 = st.layer === 'L3';
+    layerBadge.textContent = isL3 ? 'L3 河港近景' : 'L2 山谷全景';
+    btnDiveL3.textContent = isL3 ? '← 返回全景 L2' : '🔍 潜入河港 L3';
+    btnDiveL3.classList.toggle('active', isL3);
+    btnExitL3Float.classList.toggle('visible', isL3);
+
+    btnRaid.classList.toggle('active', st.event === 'raid');
+    btnFestival.classList.toggle('active', st.event === 'festival');
+    btnWonderCeremony.classList.toggle('active', !!st.ceremonyActive);
+
+    flagChecks.forEach((chk) => {
+      if (chk.dataset.flag in st.flags) chk.checked = !!st.flags[chk.dataset.flag];
+    });
+  }
+
+  async function boot() {
+    try {
+      engine = new window.StarfireCinemaExpEngine({
+        container: stageWrap,
+        expDir: './assets/scenes_e/bronze_land_cinema_exp',
+        l2Dir: './assets/scenes_e/bronze_land',
+        l3Dir: './assets/scenes_e/bronze_land_l3_river',
+        onStateChange: syncUI,
+        onFps: (fps) => { fpsBadge.textContent = fps + ' FPS'; },
+      });
+      await engine.init();
+      readyFlag = true;
+      syncUI(engine.getState());
+      loadingOverlay.classList.add('hidden');
+    } catch (err) {
+      console.error('[CinemaExp] Boot failed:', err);
+      loadingText.textContent = '加载失败: ' + err.message;
+      return;
+    }
+
+    // Wire UI buttons
+    btnModeCinema.addEventListener('click', () => engine.setMode('cinema'));
+    btnModeBaseline.addEventListener('click', () => engine.setMode('baseline'));
+    hudToggleBtn.addEventListener('click', () => setHudCollapsed(!hudCollapsed));
+
+    weatherBtns.forEach((b) => b.addEventListener('click', () => engine.setWeather(b.dataset.weather, false)));
+    timeBtns.forEach((b) => b.addEventListener('click', () => engine.setHour(Number(b.dataset.hour))));
+    hourSlider.addEventListener('input', () => engine.setHour(parseFloat(hourSlider.value)));
+
+    btnWonderCeremony.addEventListener('click', () => engine.playWonderCeremony());
+    btnRaid.addEventListener('click', () => {
+      const next = engine.state.event === 'raid' ? 'none' : 'raid';
+      engine.setEvent(next);
+    });
+    btnFestival.addEventListener('click', () => {
+      const next = engine.state.event === 'festival' ? 'none' : 'festival';
+      engine.setEvent(next);
+    });
+    btnDiveL3.addEventListener('click', () => {
+      if (engine.state.layer === 'L3') engine.exitL3(false);
+      else engine.enterL3(false);
+    });
+    btnExitL3Float.addEventListener('click', () => engine.exitL3(false));
+    btnResetCam.addEventListener('click', () => {
+      engine.setEvent('none', { instant: true });
+      engine.setWeather('clear', false);
+      engine.setHour(17.8);
+      engine.resetCamera();
+    });
+
+    flagChecks.forEach((chk) => {
+      chk.addEventListener('change', () => engine.setFlag(chk.dataset.flag, chk.checked));
+    });
+  }
+
+  // Deterministic Playwright & QA Test API
+  window.__cinemaExp = {
+    isReady: () => readyFlag,
+    getState: () => engine ? engine.getState() : null,
+    setMode: (mode) => { if (engine) { engine.setMode(mode); engine.step(0.016, false); } },
+    setWeather: (w, instant = true) => { if (engine) { engine.setWeather(w, instant); engine.step(0.016, false); } },
+    setHour: (h) => { if (engine) { engine.setHour(h); engine.step(0.016, false); } },
+    setParallax: (nx, ny, instant = true) => { if (engine) { engine.setParallax(nx, ny, instant); engine.step(0.016, false); } },
+    releaseParallax: () => { if (engine) { engine.releaseParallax(); engine.step(0.016, false); } },
+    setFlag: (k, v) => { if (engine) { engine.setFlag(k, v); engine.step(0.016, false); } },
+    setEvent: (ev, opts = { instant: true }) => { if (engine) { engine.setEvent(ev, opts); engine.step(0.016, false); } },
+    triggerLightning: (strength = 1.0, boltX = 0.56) => { if (engine) { engine.triggerLightning(strength, boltX); engine.step(0.016, false); } },
+    playWonderCeremony: () => { if (engine) engine.playWonderCeremony(); },
+    enterL3: (instant = false) => { if (engine) return engine.enterL3(instant); return false; },
+    exitL3: (instant = false) => { if (engine) return engine.exitL3(instant); return false; },
+    setZoneUnlocked: (id, unlocked, opts) => { if (engine) { engine.setZoneUnlocked(id, unlocked, opts); engine.step(0.016, false); } },
+    setHudCollapsed: (c) => setHudCollapsed(c),
+    resetCamera: () => { if (engine) { engine.resetCamera(); engine.step(0.016, false); } },
+    setCaptureFreeze: (frozen) => {
+      if (!engine || !engine.app || !engine.app.ticker) return;
+      if (frozen) engine.app.ticker.stop();
+      else engine.app.ticker.start();
+    },
+    stepFrames: (n = 15, dt = 0.05) => {
+      if (!engine) return;
+      for (let i = 0; i < n; i++) engine.step(dt, i < n - 1);
+      if (engine.app) engine.app.render();
+    },
+    renderNow: () => {
+      if (!engine) return;
+      engine.step(0.016, false);
+      if (engine.app) engine.app.render();
+    },
+  };
+
+  boot();
+})();
+</script>
+</body>
+</html>
