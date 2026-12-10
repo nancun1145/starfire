@@ -288,6 +288,86 @@ def extract_water_mask(rgb: np.ndarray, water_cfg: dict) -> np.ndarray:
     return np.clip(np.round(out * 255.0), 0, 255).astype(np.uint8)
 
 
+def extract_wind_mask(
+    rgb: np.ndarray,
+    water_mask_rgb: np.ndarray,
+    horizon_y: float = 0.135,
+    mode: str = "wild",
+    wind_cfg: dict = None,
+) -> np.ndarray:
+    """
+    Extract organic wind-sway mask (RGB):
+      R = foliage / olive tree canopy / riverbank reed sway weight [0..1]
+      G = golden wheat-field wave weight [0..1] (active in 'farm' zone)
+      B = 0
+    Stone walls, bare rock cliffs, open water, and sky strictly stay 0!
+    """
+    wind_cfg = wind_cfg or {}
+    h, w = rgb.shape[:2]
+    r = rgb[..., 0].astype(np.float32)
+    g = rgb[..., 1].astype(np.float32)
+    b = rgb[..., 2].astype(np.float32)
+    hsv = cv2.cvtColor(rgb, cv2.COLOR_RGB2HSV)
+    hue = hsv[..., 0].astype(np.float32)
+    sat = hsv[..., 1].astype(np.float32)
+    val = hsv[..., 2].astype(np.float32)
+
+    yy = np.linspace(0.0, 1.0, h, dtype=np.float32)[:, None]
+    below_horizon = smoothstep(horizon_y + 0.03, horizon_y + 0.11, yy)
+    w_cov = water_mask_rgb[..., 0].astype(np.float32) / 255.0 if water_mask_rgb is not None else np.zeros((h, w), np.float32)
+    not_water = 1.0 - smoothstep(0.18, 0.45, w_cov)
+
+    foliage = np.zeros((h, w), dtype=np.float32)
+    wheat = np.zeros((h, w), dtype=np.float32)
+
+    if mode in ("wild", "single", "farm"):
+        # Olive trees, cypress silhouettes & riverbank reeds (earthy olive/sage greens, NOT bright rocks or river cyan)
+        green_canopy = (
+            (hue >= 24) & (hue <= 66)
+            & (sat >= 34)
+            & (val >= 22) & (val <= 178)
+            & (g >= b + 10)
+            & (g >= r * 0.88)
+        ).astype(np.float32)
+        # Reeds along lower riverbank (warm olive-ochre tall grass right near water shoreline)
+        if mode == "wild":
+            near_water = cv2.dilate((w_cov > 0.25).astype(np.uint8), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (29, 29))).astype(np.float32)
+            reeds = (
+                (near_water > 0.5)
+                & (hue >= 18) & (hue <= 48)
+                & (sat >= 38)
+                & (val >= 35) & (val <= 185)
+            ).astype(np.float32) * 0.85
+            green_canopy = np.maximum(green_canopy, reeds)
+
+        # Optional spatial gate (e.g., upper foliage band in L3 single scene)
+        if "maxY" in wind_cfg:
+            green_canopy *= smoothstep(float(wind_cfg["maxY"]) + 0.04, float(wind_cfg["maxY"]) - 0.04, yy)
+
+        green_u8 = cv2.morphologyEx((green_canopy > 0.35).astype(np.uint8), cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (3, 3)))
+        green_u8 = cv2.morphologyEx(green_u8, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (7, 7)))
+        foliage = cv2.GaussianBlur(green_u8.astype(np.float32), (13, 13), 3.2) * below_horizon * not_water
+
+    if mode == "farm":
+        # Golden terraced wheat fields (rich sunlit amber-gold grain terraces, excluding dark stone retaining walls & mudbrick granaries)
+        gold_grain = (
+            (hue >= 14) & (hue <= 34)
+            & (sat >= 72)
+            & (val >= 118) & (val <= 242)
+            & ((r - b) >= 48)
+        ).astype(np.uint8)
+        gold_grain = cv2.morphologyEx(gold_grain, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (3, 3)))
+        gold_grain = cv2.morphologyEx(gold_grain, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (9, 9)))
+        # Exclude granary masonry boxes if provided
+        for eb in wind_cfg.get("excludeBoxes", []):
+            x0, y0, x1, y1 = eb
+            gold_grain[int(y0 * h):int(y1 * h), int(x0 * w):int(x1 * w)] = 0
+        wheat = cv2.GaussianBlur(gold_grain.astype(np.float32), (11, 11), 2.8) * not_water
+
+    out = np.stack([np.clip(foliage, 0.0, 1.0), np.clip(wheat, 0.0, 1.0), np.zeros((h, w), np.float32)], axis=-1)
+    return np.clip(np.round(out * 255.0), 0, 255).astype(np.uint8)
+
+
 def estimate_base_depth(base_rgb: np.ndarray, water_mask_rgb: np.ndarray, horizon_y: float) -> np.ndarray:
     """
     Pure-CPU 2.5D depth estimation for painterly landscape base_wild:
@@ -527,7 +607,7 @@ def extract_zone_emissive(
         emissive[..., 1] += boost * 150.0
         emissive[..., 2] += boost * 52.0
 
-    # --- 2. Curated Recessed Architectural Window Lights ---
+    # --- 2. Curated Recessed Architectural Window Lights (strict shape/solidity filter: ZERO L-cracks!) ---
     if emi_cfg.get("enableWindows", False):
         boxes = emi_cfg.get("windowBoxes", [])
         if not boxes and "windowBox" in emi_cfg:
@@ -543,31 +623,82 @@ def extract_zone_emissive(
             fg_solid
             & box_mask
             & (diff_mag > 22.0)
-            & (wall_warm > 0.52)
-            & (local_bg > 100.0)
-            & ((local_bg - gray) > 36.0)
-            & (gray < 102.0)
+            & (wall_warm > 0.55)
+            & (local_bg > 106.0)
+            & ((local_bg - gray) > 38.0)
+            & (gray < 96.0)
         ).astype(np.uint8)
+
+        # Morphological 2x2 OPEN eliminates ALL 1px vertical corner shadows & thin L-shaped wall cracks!
+        recessed = cv2.morphologyEx(recessed, cv2.MORPH_OPEN, np.ones((2, 2), np.uint8))
 
         num_w, lab_w, st_w, cent_w = cv2.connectedComponentsWithStats(recessed)
         win_mask = np.zeros((h, w), dtype=np.float32)
         density = float(emi_cfg.get("windowDensity", 0.62))
+        max_bw = int(emi_cfg.get("maxWindowW", 7))
+        max_bh = int(emi_cfg.get("maxWindowH", 9))
+        min_fill = float(emi_cfg.get("minWindowFill", 0.58))
+
         for i in range(1, num_w):
             area = int(st_w[i, cv2.CC_STAT_AREA])
             bw = int(st_w[i, cv2.CC_STAT_WIDTH])
             bh = int(st_w[i, cv2.CC_STAT_HEIGHT])
-            # Reject wide horizontal shadow strips (like roof eaves or parapet ledges!)
-            if 4 <= area <= 90 and bw <= 13 and bh <= 18 and (bw / max(bh, 1)) <= 2.2:
-                cx, cy = cent_w[i]
+            x_l = int(st_w[i, cv2.CC_STAT_LEFT])
+            y_t = int(st_w[i, cv2.CC_STAT_TOP])
+            fill_ratio = area / float(max(bw * bh, 1))
+            aspect = bw / float(max(bh, 1))
+            # Strict compact rectangular/arched window test (rejects L-corners, thin slits, roof eaves!)
+            if (
+                4 <= area <= 36
+                and 2 <= bw <= max_bw
+                and 2 <= bh <= max_bh
+                and 0.45 <= aspect <= 1.55
+                and fill_ratio >= min_fill
+            ):
+                cx, cy = float(cent_w[i][0]), float(cent_w[i][1])
+                icx, icy = min(w - 1, max(0, int(round(cx)))), min(h - 1, max(0, int(round(cy))))
+                if local_bg[icy, icx] < 108.0 or wall_warm[icy, icx] < 0.58:
+                    continue
+                # Verify genuine recessed facade window: warm stone wall directly LEFT, RIGHT, and ABOVE!
+                xl = max(0, x_l - 2)
+                xr = min(w - 1, x_l + bw + 1)
+                yt = max(0, y_t - 2)
+                yb = min(h - 1, y_t + bh + 1)
+                left_wall = gray[icy, xl] > 100.0 and (r[icy, xl] - b[icy, xl]) > 14.0
+                right_wall = gray[icy, xr] > 100.0 and (r[icy, xr] - b[icy, xr]) > 14.0
+                top_wall = gray[yt, icx] > 100.0 and (r[yt, icx] - b[yt, icx]) > 14.0
+                bot_wall = gray[yb, icx] > 88.0 and (r[yb, icx] - b[yb, icx]) > 10.0
+                if not (left_wall and right_wall and top_wall and bot_wall):
+                    continue
                 h_hash = (math.sin(cx * 12.9898 + cy * 78.233) * 43758.5453) % 1.0
                 if h_hash < density:
-                    intensity = 0.70 + 0.30 * (h_hash / max(density, 0.01))
-                    win_mask[lab_w == i] = intensity
+                    intensity = 0.62 + 0.34 * (h_hash / max(density, 0.01))
+                    # Paint crisp miniature candlelit window pane (NEVER oversized round orange balls!)
+                    rx = max(0.85, min(1.55, bw * 0.30))
+                    ry = max(1.00, min(1.95, bh * 0.34))
+                    px0, px1 = max(0, int(cx - rx * 3.0)), min(w, int(cx + rx * 3.0) + 1)
+                    py0, py1 = max(0, int(cy - ry * 3.0)), min(h, int(cy + ry * 3.0) + 1)
+                    gx = (xx[py0:py1, px0:px1] - cx) / rx
+                    gy = (yy[py0:py1, px0:px1] - cy) / ry
+                    spot = np.exp(-0.5 * (gx * gx + gy * gy)) * intensity
+                    win_mask[py0:py1, px0:px1] = np.maximum(win_mask[py0:py1, px0:px1], spot)
 
-        win_halo = cv2.GaussianBlur(win_mask, (9, 9), 2.1)
-        emissive[..., 0] += np.clip(win_mask * 0.95 + win_halo * 0.55, 0, 1) * 255.0
-        emissive[..., 1] += np.clip(win_mask * 0.68 + win_halo * 0.36, 0, 1) * 255.0
-        emissive[..., 2] += np.clip(win_mask * 0.24 + win_halo * 0.11, 0, 1) * 255.0
+        # Optional explicit architectural doorway/window seeds [u, v, rx_px, ry_px]
+        for ws in emi_cfg.get("windowSeeds", []):
+            wx, wy = float(ws[0]) * w, float(ws[1]) * h
+            rx = float(ws[2]) if len(ws) > 2 else 1.4
+            ry = float(ws[3]) if len(ws) > 3 else 1.8
+            px0, px1 = max(0, int(wx - rx * 3.0)), min(w, int(wx + rx * 3.0) + 1)
+            py0, py1 = max(0, int(wy - ry * 3.0)), min(h, int(wy + ry * 3.0) + 1)
+            gx = (xx[py0:py1, px0:px1] - wx) / max(rx, 0.7)
+            gy = (yy[py0:py1, px0:px1] - wy) / max(ry, 0.7)
+            spot = np.exp(-0.5 * (gx * gx + gy * gy)) * 0.84
+            win_mask[py0:py1, px0:px1] = np.maximum(win_mask[py0:py1, px0:px1], spot)
+
+        win_halo = cv2.GaussianBlur(win_mask, (5, 5), 1.15)
+        emissive[..., 0] += np.clip(win_mask * 0.88 + win_halo * 0.32, 0, 1) * 255.0
+        emissive[..., 1] += np.clip(win_mask * 0.68 + win_halo * 0.22, 0, 1) * 255.0
+        emissive[..., 2] += np.clip(win_mask * 0.28 + win_halo * 0.08, 0, 1) * 255.0
 
     emissive *= np.clip((zone_alpha - 0.15) / 0.35, 0.0, 1.0)[..., None]
     emi_u8 = np.clip(np.round(emissive), 0, 255).astype(np.uint8)
@@ -597,10 +728,12 @@ def build_scene(input_dir: Path, output_dir: Path, debug_dir: Path = None):
     h, w = base_rgb.shape[:2]
     print(f"[Style-E Pipeline] Loaded base_wild: {base_path.name} ({w}x{h})")
 
-    # 2. Extract base_wild 2.5D channels (water, depth, normal, pure-black emissive)
+    # 2. Extract base_wild 2.5D channels (water, wind, depth, normal, pure-black emissive)
+    horizon_y = float(cfg.get("horizonY", 0.135))
     water_cfg = cfg.get("water", {})
     base_water = extract_water_mask(base_rgb, water_cfg)
-    base_depth = estimate_base_depth(base_rgb, base_water, float(cfg.get("horizonY", 0.135)))
+    base_wind = extract_wind_mask(base_rgb, base_water, horizon_y, mode="wild", wind_cfg=cfg.get("wind", {}))
+    base_depth = estimate_base_depth(base_rgb, base_water, horizon_y)
     base_normal = compute_painterly_normal(base_rgb, base_depth)
     base_emissive = np.zeros((h, w, 3), dtype=np.uint8)  # 100% pure black!
 
@@ -611,7 +744,8 @@ def build_scene(input_dir: Path, output_dir: Path, debug_dir: Path = None):
     save_webp(base_normal, output_dir / "base_wild_normal.webp", quality=92)
     save_webp(base_emissive, output_dir / "base_wild_emissive.webp", quality=90, lossless=True)
     save_webp(base_water, output_dir / "water_mask.webp", quality=92)
-    print("  [base_wild] Exported albedo, RG16 depth, soft normal, black emissive & water_mask.")
+    save_webp(base_wind, output_dir / "wind_mask.webp", quality=92)
+    print("  [base_wild] Exported albedo, RG16 depth, soft normal, black emissive, water_mask & wind_mask.")
 
     # Track composited previews for optional debug inspection
     comp_albedo = base_rgb.astype(np.float32).copy()
@@ -628,6 +762,15 @@ def build_scene(input_dir: Path, output_dir: Path, debug_dir: Path = None):
         edit_rgb = load_rgb(edit_path, target_size=(w, h))
 
         roi_mask = rasterize_polygon(zcfg["roiPolygon"], w, h)
+        # Optional exclusion polygons (e.g., strip static painted smoke smudges above chimneys!)
+        exclude_soft = None
+        if zcfg.get("excludePolygons"):
+            ex_mask = np.zeros((h, w), dtype=np.uint8)
+            for ep in zcfg["excludePolygons"]:
+                ex_mask |= rasterize_polygon(ep, w, h)
+            exclude_soft = cv2.GaussianBlur(ex_mask.astype(np.float32), (11, 11), 2.8)
+            roi_mask = (roi_mask & (1 - ex_mask)).astype(np.uint8)
+
         # Sub-pixel background registration check
         reg_rgb, measured_shift, applied_shift = micro_register_edit(base_rgb, edit_rgb, roi_mask)
         # Outer-ring exposure / white-balance alignment
@@ -638,6 +781,9 @@ def build_scene(input_dir: Path, output_dir: Path, debug_dir: Path = None):
 
         # Soft zero-seam alpha matte
         alpha = compute_soft_diff_alpha(base_rgb, aligned_rgb, roi_mask, diff_lo, diff_hi, feather_px)
+        if exclude_soft is not None:
+            alpha = np.clip(alpha * (1.0 - exclude_soft), 0.0, 1.0)
+            alpha[alpha < 0.008] = 0.0
 
         ys, xs = np.where(alpha > 0.008)
         if len(xs) == 0:
@@ -659,9 +805,20 @@ def build_scene(input_dir: Path, output_dir: Path, debug_dir: Path = None):
             water_asset_name = f"zone_{zid}_water.webp"
             save_webp(zw_rgba, output_dir / water_asset_name, quality=92)
 
+        # Zone replacement wind mask (golden wheat & foliage for 'farm'; 0 over masonry so stone never wobbles!)
+        wind_mode = zcfg.get("windMode", "masonry")
+        z_wind_full = extract_wind_mask(
+            aligned_rgb, zone_water_full if zone_water_full is not None else base_water,
+            horizon_y, mode=wind_mode, wind_cfg=zcfg.get("wind", {})
+        )
+        a8_crop = np.clip(np.round(alpha[y0:y1, x0:x1] * 255.0), 0, 255).astype(np.uint8)
+        z_wind_crop = np.concatenate([z_wind_full[y0:y1, x0:x1], a8_crop[..., None]], axis=-1)
+        wind_asset_name = f"zone_{zid}_wind.webp"
+        save_webp(z_wind_crop, output_dir / wind_asset_name, quality=92)
+
         # Zone 2.5D depth (with vertical architectural extrusion + bridge arch calibration)
         z_depth_full = estimate_zone_depth(
-            base_depth, aligned_rgb, alpha, zone_water_full, zcfg, float(cfg.get("horizonY", 0.135))
+            base_depth, aligned_rgb, alpha, zone_water_full, zcfg, horizon_y
         )
         # Zone soft painterly normal
         z_normal_full = compute_painterly_normal(aligned_rgb, z_depth_full, alpha)
@@ -669,7 +826,6 @@ def build_scene(input_dir: Path, output_dir: Path, debug_dir: Path = None):
         z_emissive_full = extract_zone_emissive(base_rgb, aligned_rgb, alpha, zcfg)
 
         # Tight-crop all 4 channels to (x0, y0, cw, ch)
-        a8_crop = np.clip(np.round(alpha[y0:y1, x0:x1] * 255.0), 0, 255).astype(np.uint8)
         z_albedo_crop = np.concatenate([aligned_rgb[y0:y1, x0:x1], a8_crop[..., None]], axis=-1)
         z_depth_crop = encode_rg16(z_depth_full[y0:y1, x0:x1], alpha[y0:y1, x0:x1])
         z_normal_crop = z_normal_full[y0:y1, x0:x1]
@@ -691,7 +847,6 @@ def build_scene(input_dir: Path, output_dir: Path, debug_dir: Path = None):
         # Annotate shipRoute waypoints with exact river-plane depth from base_depth
         fx_out = json.loads(json.dumps(zcfg.get("fx", {})))
         if "shipRoute" in fx_out:
-            horizon_y = float(cfg.get("horizonY", 0.135))
             for wp in fx_out["shipRoute"]:
                 # Exact water-surface depth matching water_plane formula!
                 t_w = max(0.0, min(1.0, (1.0 - wp["v"]) / (1.0 - horizon_y)))
@@ -712,6 +867,7 @@ def build_scene(input_dir: Path, output_dir: Path, debug_dir: Path = None):
                 "depth": f"zone_{zid}_depth.png",
                 "normal": f"zone_{zid}_normal.webp",
                 "emissive": f"zone_{zid}_emissive.webp",
+                "wind": wind_asset_name,
             },
             "pointLights": zcfg.get("pointLights", []),
             "fx": fx_out,
@@ -725,6 +881,8 @@ def build_scene(input_dir: Path, output_dir: Path, debug_dir: Path = None):
         }
         if water_asset_name:
             zone_entry["assets"]["water"] = water_asset_name
+        if zcfg.get("l3Scene"):
+            zone_entry["l3Scene"] = zcfg["l3Scene"]
         manifest_zones.append(zone_entry)
 
         print(
@@ -735,7 +893,8 @@ def build_scene(input_dir: Path, output_dir: Path, debug_dir: Path = None):
 
     # 4. Save scene_manifest.json
     manifest = {
-        "version": 1,
+        "version": 2,
+        "mode": "zones",
         "sceneId": cfg.get("sceneId", "bronze_land"),
         "era": cfg.get("era", 2),
         "eraKey": cfg.get("eraKey", "bronze"),
@@ -743,7 +902,7 @@ def build_scene(input_dir: Path, output_dir: Path, debug_dir: Path = None):
         "style": cfg.get("style", "E"),
         "styleName": cfg.get("styleName", "史诗厚涂油画风"),
         "resolution": [w, h],
-        "horizonY": float(cfg.get("horizonY", 0.135)),
+        "horizonY": horizon_y,
         "sunRefDir": cfg.get("sunRefDir", [-0.58, -0.42, 0.70]),
         "base": {
             "albedo": "base_wild.webp",
@@ -751,7 +910,9 @@ def build_scene(input_dir: Path, output_dir: Path, debug_dir: Path = None):
             "normal": "base_wild_normal.webp",
             "emissive": "base_wild_emissive.webp",
             "waterMask": "water_mask.webp",
+            "windMask": "wind_mask.webp",
         },
+        "shipAtlas": cfg.get("shipAtlas", "bronze_galley_8dir_4f.json"),
         "zones": manifest_zones,
     }
     manifest_path = output_dir / "scene_manifest.json"
@@ -761,16 +922,14 @@ def build_scene(input_dir: Path, output_dir: Path, debug_dir: Path = None):
     # 5. Optional debug diagnostics
     if debug_dir is not None:
         Image.fromarray(np.clip(comp_albedo, 0, 255).astype(np.uint8)).save(debug_dir / "debug_comp_albedo.png")
-        # Colorized depth visualization (warm=near, cool=far)
         d_vis = (1.0 - np.clip(comp_depth, 0, 1)) * 255.0
         d_col = cv2.applyColorMap(d_vis.astype(np.uint8), cv2.COLORMAP_INFERNO)
         d_col = cv2.cvtColor(d_col, cv2.COLOR_BGR2RGB)
         Image.fromarray(d_col).save(debug_dir / "debug_comp_depth.png")
-        # Emissive overlaid on darkened night composite
         night_preview = np.clip(comp_albedo * 0.22 + comp_emissive * 1.15, 0, 255).astype(np.uint8)
         Image.fromarray(night_preview).save(debug_dir / "debug_comp_emissive.png")
-        # Normal map preview
         Image.fromarray(base_normal).save(debug_dir / "debug_base_normal.png")
+        Image.fromarray(base_wind).save(debug_dir / "debug_base_wind.png")
         print(f"  [debug] Saved diagnostic visualizations to {debug_dir}")
 
     # File size summary
@@ -778,13 +937,160 @@ def build_scene(input_dir: Path, output_dir: Path, debug_dir: Path = None):
     print(f"[Style-E Pipeline] Done! Output: {output_dir} ({total_kb:.1f} KB total)")
 
 
+def build_single_scene(input_dir: Path, output_dir: Path, debug_dir: Path = None):
+    """
+    Build a standalone Style E 2.5D close-up scene (L3 interior/courtyard mode):
+      - Input: base.png (or baseImage in scene_config.json) + scene_config.json
+      - Output: base.webp, base_depth.png (RG16), base_normal.webp, base_emissive.webp,
+                water_mask.webp, wind_mask.webp, and scene_manifest.json (mode='single').
+    """
+    cfg_path = input_dir / "scene_config.json"
+    if not cfg_path.is_file():
+        raise FileNotFoundError(f"Missing scene_config.json in {input_dir}")
+
+    with open(cfg_path, "r", encoding="utf-8") as f:
+        cfg = json.load(f)
+
+    output_dir.mkdir(parents=True, exist_ok=True)
+    if debug_dir is not None:
+        debug_dir.mkdir(parents=True, exist_ok=True)
+
+    base_path = find_image(input_dir, cfg.get("baseImage", "base"))
+    base_rgb = load_rgb(base_path)
+    h, w = base_rgb.shape[:2]
+    print(f"[Style-E Single/L3] Loaded {base_path.name} ({w}x{h})")
+
+    # 1. Optional water & wind masks
+    horizon_y = float(cfg.get("horizonY", 0.08))
+    if cfg.get("hasWater", False):
+        water_mask = extract_water_mask(base_rgb, cfg.get("water", {}))
+    else:
+        water_mask = np.zeros((h, w, 3), dtype=np.uint8)
+    wind_mask = extract_wind_mask(base_rgb, water_mask, horizon_y, mode="single", wind_cfg=cfg.get("wind", {}))
+
+    # 2. Smooth 2.5D depth with optional architectural depthPolygons for crisp close-up parallax
+    depth = estimate_base_depth(base_rgb, water_mask, horizon_y)
+    for dp in cfg.get("depthPolygons", []):
+        pmask = rasterize_polygon(dp["polygon"], w, h).astype(np.float32)
+        pmask_s = cv2.GaussianBlur(pmask, (19, 19), 5.0)
+        target_d = float(dp["depth"])
+        depth = depth * (1.0 - pmask_s) + target_d * pmask_s
+    depth = np.clip(depth, 0.02, 0.996)
+
+    # 3. Soft painterly normals
+    normal = compute_painterly_normal(base_rgb, depth)
+
+    # 4. Fire & molten-metal emissive extraction strictly around fireSeeds / firePolygons
+    r = base_rgb[..., 0].astype(np.float32)
+    b = base_rgb[..., 2].astype(np.float32)
+    hsv = cv2.cvtColor(base_rgb, cv2.COLOR_RGB2HSV)
+    hue = hsv[..., 0].astype(np.float32)
+    sat = hsv[..., 1].astype(np.float32)
+    val = hsv[..., 2].astype(np.float32)
+
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    emi_cfg = cfg.get("emissive", {})
+    seeds = emi_cfg.get("fireSeeds", [])
+    fire_gate = np.zeros((h, w), dtype=bool)
+    for sx, sy, srad in seeds:
+        cx, cy = sx * w, sy * h
+        rad_px = max(6.0, srad * w)
+        fire_gate |= ((xx - cx) ** 2 + (yy - cy) ** 2) <= (rad_px * 1.25) ** 2
+    for fp in emi_cfg.get("firePolygons", []):
+        fire_gate |= (rasterize_polygon(fp, w, h) > 0)
+
+    hot_fire = (
+        (hue >= 2) & (hue <= 28)
+        & (sat >= 135)
+        & (val >= 165)
+        & ((r - b) >= 95)
+    )
+    if emi_cfg.get("strictFireNearSeeds", True) and (len(seeds) > 0 or emi_cfg.get("firePolygons")):
+        hot_fire &= fire_gate
+
+    fire_clean = cv2.morphologyEx(hot_fire.astype(np.uint8), cv2.MORPH_OPEN, np.ones((2, 2), np.uint8)).astype(np.float32)
+    fire_halo = cv2.GaussianBlur(fire_clean, (19, 19), 4.5)
+    emissive = np.zeros((h, w, 3), dtype=np.float32)
+    emissive[..., 0] = np.clip(fire_clean * 1.18 + fire_halo * 0.85, 0, 1) * 255.0
+    emissive[..., 1] = np.clip(fire_clean * 0.68 + fire_halo * 0.38, 0, 1) * 255.0
+    emissive[..., 2] = np.clip(fire_clean * 0.20 + fire_halo * 0.08, 0, 1) * 255.0
+
+    for sx, sy, srad in seeds:
+        cx, cy = sx * w, sy * h
+        rad_px = max(6.0, srad * w)
+        d2 = (xx - cx) ** 2 + (yy - cy) ** 2
+        seed_env = np.exp(-d2 / (2.0 * (rad_px * 0.44) ** 2))
+        warmth = np.clip((r - b) / 100.0, 0.25, 1.35) * np.clip(val / 190.0, 0.30, 1.25)
+        boost = seed_env * warmth
+        emissive[..., 0] += boost * 235.0
+        emissive[..., 1] += boost * 138.0
+        emissive[..., 2] += boost * 44.0
+
+    emi_u8 = np.clip(np.round(emissive), 0, 255).astype(np.uint8)
+
+    save_webp(base_rgb, output_dir / "base.webp", quality=92)
+    Image.fromarray(encode_rg16(depth), mode="RGB").save(
+        output_dir / "base_depth.png", format="PNG", compress_level=6
+    )
+    save_webp(normal, output_dir / "base_normal.webp", quality=92)
+    save_webp(emi_u8, output_dir / "base_emissive.webp", quality=92)
+    save_webp(water_mask, output_dir / "water_mask.webp", quality=92)
+    save_webp(wind_mask, output_dir / "wind_mask.webp", quality=92)
+
+    manifest = {
+        "version": 2,
+        "mode": "single",
+        "sceneId": cfg.get("sceneId", output_dir.name),
+        "parentZoneId": cfg.get("parentZoneId", None),
+        "title": cfg.get("title", cfg.get("eraName", "L3 近景")),
+        "subtitle": cfg.get("subtitle", ""),
+        "era": cfg.get("era", 2),
+        "eraKey": cfg.get("eraKey", "bronze"),
+        "eraName": cfg.get("eraName", "青铜时代（陆地）"),
+        "style": cfg.get("style", "E"),
+        "styleName": cfg.get("styleName", "史诗厚涂油画风"),
+        "resolution": [w, h],
+        "horizonY": horizon_y,
+        "sunRefDir": cfg.get("sunRefDir", [-0.58, -0.42, 0.70]),
+        "base": {
+            "albedo": "base.webp",
+            "depth": "base_depth.png",
+            "normal": "base_normal.webp",
+            "emissive": "base_emissive.webp",
+            "waterMask": "water_mask.webp",
+            "windMask": "wind_mask.webp",
+        },
+        "pointLights": cfg.get("pointLights", []),
+        "fx": cfg.get("fx", {}),
+        "zones": [],
+    }
+    with open(output_dir / "scene_manifest.json", "w", encoding="utf-8") as f:
+        json.dump(manifest, f, ensure_ascii=False, indent=2)
+
+    if debug_dir is not None:
+        d_vis = (1.0 - np.clip(depth, 0, 1)) * 255.0
+        d_col = cv2.cvtColor(cv2.applyColorMap(d_vis.astype(np.uint8), cv2.COLORMAP_INFERNO), cv2.COLOR_BGR2RGB)
+        Image.fromarray(d_col).save(debug_dir / "debug_l3_depth.png")
+        night_prev = np.clip(base_rgb.astype(np.float32) * 0.24 + emi_u8.astype(np.float32) * 1.15, 0, 255).astype(np.uint8)
+        Image.fromarray(night_prev).save(debug_dir / "debug_l3_emissive.png")
+        Image.fromarray(wind_mask).save(debug_dir / "debug_l3_wind.png")
+
+    total_kb = sum(p.stat().st_size for p in output_dir.glob("*") if p.is_file()) / 1024.0
+    emi_px = int((emi_u8[..., 0] > 40).sum())
+    print(f"[Style-E Single/L3] Done! Output: {output_dir} ({total_kb:.1f} KB total, emiPx={emi_px})")
+
+
 def main():
     parser = argparse.ArgumentParser(description="Build Starfire Style E 2.5D Painterly Scene Assets")
+    parser.add_argument("--mode", choices=["zones", "single"], default="zones", help="Pipeline mode: multi-zone L2 or single L3 close-up")
     parser.add_argument("--input", type=Path, default=Path("raw_scenes/bronze_land"), help="Raw scene folder")
     parser.add_argument("--output", type=Path, default=Path("assets/scenes_e/bronze_land"), help="Output asset folder")
     parser.add_argument("--debug-dir", type=Path, default=None, help="Optional diagnostic visualization folder")
     args = parser.parse_args()
-    build_scene(args.input, args.output, args.debug_dir)
+    if args.mode == "single":
+        build_single_scene(args.input, args.output, args.debug_dir)
+    else:
+        build_scene(args.input, args.output, args.debug_dir)
 
 
 if __name__ == "__main__":

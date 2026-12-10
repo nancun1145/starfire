@@ -1,0 +1,115 @@
+{
+  "sceneId": "bronze_land_l3_industry",
+  "parentZoneId": "industry",
+  "title": "青铜铸坊 · 近景工坊 (L3)",
+  "subtitle": "方案 E 史诗厚涂油画 · L2↔L3 跨层同源光照与实时昼夜同步",
+  "era": 2,
+  "eraKey": "bronze",
+  "eraName": "青铜时代（陆地）",
+  "style": "E",
+  "styleName": "史诗厚涂油画风",
+  "baseImage": "base",
+  "horizonY": 0.055,
+  "sunRefDir": [-0.58, -0.42, 0.70],
+  "hasWater": false,
+  "wind": {
+    "maxY": 0.38
+  },
+  "depthPolygons": [
+    {
+      "name": "left_furnace_tower",
+      "depth": 0.44,
+      "polygon": [[0.18, 0.11], [0.34, 0.11], [0.35, 0.60], [0.18, 0.60]]
+    },
+    {
+      "name": "mid_furnace_tower",
+      "depth": 0.52,
+      "polygon": [[0.44, 0.13], [0.57, 0.13], [0.58, 0.54], [0.43, 0.54]]
+    },
+    {
+      "name": "right_furnace_tower",
+      "depth": 0.48,
+      "polygon": [[0.78, 0.25], [0.91, 0.25], [0.92, 0.68], [0.78, 0.68]]
+    },
+    {
+      "name": "foreground_yard",
+      "depth": 0.16,
+      "polygon": [[0.00, 0.66], [1.00, 0.66], [1.00, 1.00], [0.00, 1.00]]
+    }
+  ],
+  "emissive": {
+    "strictFireNearSeeds": true,
+    "fireSeeds": [
+      [0.288, 0.505, 0.048],
+      [0.532, 0.455, 0.036],
+      [0.888, 0.595, 0.034],
+      [0.698, 0.905, 0.030],
+      [0.654, 0.768, 0.028],
+      [0.105, 0.700, 0.034],
+      [0.178, 0.785, 0.042],
+      [0.242, 0.865, 0.040],
+      [0.256, 0.950, 0.038],
+      [0.330, 0.945, 0.035]
+    ],
+    "firePolygons": [
+      [[0.075, 0.655], [0.130, 0.665], [0.275, 0.815], [0.285, 0.985], [0.220, 0.985], [0.215, 0.840], [0.090, 0.745]],
+      [[0.278, 0.905], [0.375, 0.905], [0.375, 0.985], [0.278, 0.985]],
+      [[0.618, 0.745], [0.695, 0.745], [0.695, 0.785], [0.618, 0.785]]
+    ]
+  },
+  "pointLights": [
+    { "u": 0.288, "v": 0.505, "radius": 0.175, "color": [1.0, 0.38, 0.08], "intensity": 1.45, "flicker": 0.20, "kind": "forge" },
+    { "u": 0.532, "v": 0.455, "radius": 0.140, "color": [1.0, 0.36, 0.07], "intensity": 1.25, "flicker": 0.22, "kind": "forge" },
+    { "u": 0.888, "v": 0.595, "radius": 0.135, "color": [1.0, 0.34, 0.06], "intensity": 1.20, "flicker": 0.18, "kind": "forge" },
+    { "u": 0.215, "v": 0.840, "radius": 0.180, "color": [1.0, 0.42, 0.08], "intensity": 1.35, "flicker": 0.14, "kind": "forge" },
+    { "u": 0.260, "v": 0.948, "radius": 0.135, "color": [1.0, 0.48, 0.10], "intensity": 1.25, "flicker": 0.16, "kind": "forge" },
+    { "u": 0.698, "v": 0.905, "radius": 0.135, "color": [1.0, 0.40, 0.08], "intensity": 1.15, "flicker": 0.24, "kind": "forge" },
+    { "u": 0.654, "v": 0.768, "radius": 0.095, "color": [1.0, 0.46, 0.10], "intensity": 0.92, "flicker": 0.15, "kind": "forge" }
+  ],
+  "fx": {
+    "chimneys": [
+      { "u": 0.265, "v": 0.112, "scale": 1.45, "driftX": 0.45 },
+      { "u": 0.505, "v": 0.128, "scale": 1.38, "driftX": 0.48 },
+      { "u": 0.842, "v": 0.252, "scale": 1.18, "driftX": 0.42 }
+    ],
+    "steamVents": [
+      { "u": 0.098, "v": 0.678, "scale": 0.58, "driftX": 0.28 },
+      { "u": 0.195, "v": 0.790, "scale": 0.52, "driftX": 0.30 },
+      { "u": 0.256, "v": 0.940, "scale": 0.54, "driftX": 0.25 }
+    ],
+    "furnaces": [
+      { "u": 0.288, "v": 0.505, "scale": 1.20 },
+      { "u": 0.532, "v": 0.455, "scale": 1.00 },
+      { "u": 0.888, "v": 0.595, "scale": 0.95 },
+      { "u": 0.698, "v": 0.905, "scale": 0.85 }
+    ],
+    "heatSources": [
+      { "u": 0.288, "v": 0.475, "radius": 0.072, "strength": 1.20 },
+      { "u": 0.532, "v": 0.432, "radius": 0.058, "strength": 1.05 },
+      { "u": 0.888, "v": 0.565, "radius": 0.056, "strength": 1.00 },
+      { "u": 0.185, "v": 0.780, "radius": 0.088, "strength": 1.10 },
+      { "u": 0.260, "v": 0.925, "radius": 0.075, "strength": 1.15 },
+      { "u": 0.698, "v": 0.875, "radius": 0.055, "strength": 0.95 }
+    ],
+    "anvils": [
+      { "u": 0.648, "v": 0.768 },
+      { "u": 0.415, "v": 0.562 },
+      { "u": 0.256, "v": 0.946 }
+    ],
+    "smithActor": {
+      "image": "l3_smith_4f.webp",
+      "frameWidth": 192,
+      "frameHeight": 256,
+      "frameCount": 4,
+      "anchor": [76, 248],
+      "u": 0.594,
+      "v": 0.896,
+      "scale": 0.88,
+      "strikeU": 0.648,
+      "strikeV": 0.768,
+      "cycleSec": 1.35,
+      "strikeFrame": 2
+    },
+    "sunbeams": true
+  }
+}

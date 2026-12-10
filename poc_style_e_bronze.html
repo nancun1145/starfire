@@ -3,11 +3,11 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>《星火》方案 E · 青铜时代（陆地）史诗厚涂油画 2.5D 定点解锁 PoC</title>
+<title>《星火》方案 E · 青铜时代（陆地）全 5 区 + L2↔L3 活体油画 PoC</title>
 <style>
   :root {
     --bg: #090b0f;
-    --panel: rgba(14, 15, 20, 0.78);
+    --panel: rgba(14, 15, 20, 0.80);
     --panel-border: rgba(214, 174, 102, 0.28);
     --gold: #e4ba6c;
     --gold-bright: #ffdd94;
@@ -23,20 +23,46 @@
     font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Segoe UI", sans-serif;
   }
 
-  #stageWrap {
+  /* Dual L2 / L3 full-screen stages with 0.45s push-in / pull-out zoom crossfade */
+  #stageWrap, #l3Wrap {
     position: fixed; inset: 0;
     cursor: grab;
+    will-change: transform, opacity;
+    transition: transform 0.45s cubic-bezier(0.22, 0.88, 0.32, 1), opacity 0.45s ease;
   }
-  #stageWrap.dragging { cursor: grabbing !important; }
-  #stageWrap canvas {
+  #stageWrap {
+    transform-origin: 25.5% 52.5%;
+    transform: scale(1);
+    opacity: 1;
+    z-index: 1;
+  }
+  #stageWrap.zoomed-to-l3 {
+    transform: scale(1.65);
+    opacity: 0;
+    pointer-events: none;
+  }
+  #l3Wrap {
+    transform-origin: 50% 50%;
+    transform: scale(0.94);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 2;
+  }
+  #l3Wrap.active {
+    transform: scale(1);
+    opacity: 1;
+    pointer-events: auto;
+  }
+  #stageWrap.dragging, #l3Wrap.dragging { cursor: grabbing !important; }
+  #stageWrap canvas, #l3Wrap canvas {
     display: block; width: 100%; height: 100%;
   }
 
   /* Minimal floating dark-bronze glass HUD bar */
   #hudTop {
     position: fixed; top: 10px; left: 10px; right: 10px;
-    display: flex; flex-wrap: nowrap; align-items: center; gap: 6px;
-    padding: 5px 10px;
+    display: flex; flex-wrap: nowrap; align-items: center; gap: 5px;
+    padding: 5px 9px;
     background: var(--panel);
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
@@ -46,12 +72,14 @@
     z-index: 20;
     overflow-x: auto;
   }
+  #hudTop::-webkit-scrollbar { height: 0; }
 
   .hud-brand {
-    display: flex; align-items: center; gap: 6px;
-    padding-right: 8px;
+    display: flex; align-items: center; gap: 5px;
+    padding-right: 7px;
     border-right: 1px solid rgba(255, 255, 255, 0.11);
     white-space: nowrap;
+    flex-shrink: 0;
   }
   .hud-brand .spark-dot {
     width: 7px; height: 7px; border-radius: 50%;
@@ -59,28 +87,29 @@
     box-shadow: 0 0 10px #f5a638;
   }
   .hud-brand .title {
-    font-size: 12.5px; font-weight: 700; letter-spacing: 0.3px;
+    font-size: 12px; font-weight: 700; letter-spacing: 0.25px;
     color: var(--gold-bright);
   }
   .hud-brand .sub {
-    font-size: 10.5px; color: var(--muted);
+    font-size: 10px; color: var(--muted);
   }
 
   .hud-group {
-    display: flex; align-items: center; gap: 4px;
-    padding-right: 7px;
+    display: flex; align-items: center; gap: 3.5px;
+    padding-right: 6px;
     border-right: 1px solid rgba(255, 255, 255, 0.10);
     flex-shrink: 0;
   }
   .hud-group:last-child { border-right: none; padding-right: 0; margin-left: auto; }
+  .hud-group.hidden { display: none; }
 
   .pill-btn {
     background: rgba(255, 255, 255, 0.055);
     color: #d5dce6;
     border: 1px solid rgba(255, 255, 255, 0.10);
     border-radius: 6px;
-    padding: 3.5px 7.5px;
-    font-size: 11px;
+    padding: 3.5px 6.5px;
+    font-size: 10.8px;
     font-weight: 500;
     cursor: pointer;
     transition: all 0.15s ease;
@@ -95,13 +124,13 @@
     background: linear-gradient(135deg, rgba(228, 186, 108, 0.30), rgba(198, 123, 54, 0.30));
     border-color: var(--gold);
     color: var(--gold-bright);
-    box-shadow: 0 0 12px rgba(228, 186, 108, 0.22);
+    box-shadow: 0 0 10px rgba(228, 186, 108, 0.22);
   }
   .pill-btn.zone-btn {
-    display: inline-flex; align-items: center; gap: 5px;
+    display: inline-flex; align-items: center; gap: 4px;
   }
   .pill-btn.zone-btn .z-ind {
-    width: 6px; height: 6px; border-radius: 50%;
+    width: 5.5px; height: 5.5px; border-radius: 50%;
     background: rgba(255, 255, 255, 0.22);
     transition: all 0.2s ease;
   }
@@ -113,25 +142,72 @@
     color: #b4becc;
     background: rgba(255, 255, 255, 0.03);
   }
+  .pill-btn.l3-cta {
+    display: none;
+    background: linear-gradient(135deg, rgba(235, 134, 46, 0.34), rgba(176, 72, 22, 0.36));
+    border-color: rgba(255, 178, 86, 0.72);
+    color: #ffe3b0;
+    font-weight: 600;
+    box-shadow: 0 0 12px rgba(235, 134, 46, 0.24);
+  }
+  .pill-btn.l3-cta.visible { display: inline-flex; align-items: center; gap: 4px; }
+  .pill-btn.l3-cta:hover {
+    background: linear-gradient(135deg, rgba(248, 152, 56, 0.48), rgba(196, 86, 28, 0.48));
+    border-color: #ffd388;
+    color: #fff;
+  }
+
+  /* Floating Top-Left L3 Back Button (only shown inside L3 close-up!) */
+  #btnExitL3 {
+    position: fixed; top: 58px; left: 12px;
+    display: none;
+    align-items: center; gap: 6px;
+    padding: 7px 13px;
+    background: rgba(16, 15, 20, 0.84);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(228, 186, 108, 0.52);
+    border-radius: 8px;
+    color: var(--gold-bright);
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55);
+    z-index: 25;
+    transition: all 0.16s ease;
+  }
+  #btnExitL3.visible { display: inline-flex; }
+  #btnExitL3:hover {
+    background: rgba(38, 28, 18, 0.92);
+    border-color: #ffe2a4;
+    transform: translateX(-2px);
+  }
+  #btnExitL3 .kbd {
+    font-size: 10px; color: #b7c0ce;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 4px;
+    padding: 1px 5px;
+  }
 
   .slider-wrap {
-    display: flex; align-items: center; gap: 5px;
-    font-size: 11px; color: #cfd6e0; white-space: nowrap;
+    display: flex; align-items: center; gap: 4px;
+    font-size: 10.8px; color: #cfd6e0; white-space: nowrap;
   }
   .slider-wrap .val {
     font-variant-numeric: tabular-nums;
     color: var(--gold-bright);
-    min-width: 33px; text-align: right; font-weight: 600;
+    min-width: 32px; text-align: right; font-weight: 600;
   }
   input[type="range"] {
     -webkit-appearance: none; appearance: none;
-    width: 66px; height: 4px; border-radius: 99px;
+    width: 58px; height: 4px; border-radius: 99px;
     background: rgba(255, 255, 255, 0.16);
     outline: none; cursor: pointer;
   }
   input[type="range"]::-webkit-slider-thumb {
     -webkit-appearance: none; appearance: none;
-    width: 12px; height: 12px; border-radius: 50%;
+    width: 11px; height: 11px; border-radius: 50%;
     background: var(--gold-bright);
     border: 2px solid #2b1d0c;
     box-shadow: 0 0 8px rgba(255, 206, 114, 0.65);
@@ -141,21 +217,21 @@
     background: rgba(20, 22, 29, 0.92);
     color: #cfd6e0;
     border: 1px solid rgba(255, 255, 255, 0.13);
-    border-radius: 7px;
-    padding: 3.5px 7px;
-    font-size: 11px;
+    border-radius: 6px;
+    padding: 3px 6px;
+    font-size: 10.8px;
     outline: none;
     cursor: pointer;
   }
 
   .stat-badge {
-    font-size: 11px;
+    font-size: 10.5px;
     font-variant-numeric: tabular-nums;
     color: #9be8b8;
     background: rgba(20, 42, 32, 0.65);
     border: 1px solid rgba(90, 210, 145, 0.28);
     border-radius: 6px;
-    padding: 3px 7px;
+    padding: 2.5px 6px;
     white-space: nowrap;
   }
   .stat-badge.zoom {
@@ -172,13 +248,13 @@
     opacity: 0;
     transform: translate(-50%, -115%) scale(0.97);
     transition: opacity 0.16s ease, transform 0.16s ease;
-    background: rgba(15, 14, 18, 0.86);
+    background: rgba(15, 14, 18, 0.88);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
     border: 1px solid rgba(228, 186, 108, 0.50);
     border-radius: 9px;
     padding: 8px 12px;
-    max-width: 260px;
+    max-width: 270px;
     box-shadow: 0 10px 26px rgba(0, 0, 0, 0.58), 0 0 16px rgba(228, 186, 108, 0.16);
     z-index: 30;
   }
@@ -203,17 +279,21 @@
   #zoneTooltip .zt-hint {
     font-size: 11px; color: #b9c1ce; line-height: 1.4;
   }
+  #zoneTooltip .zt-l3-cta {
+    margin-top: 5px;
+    font-size: 10.5px; font-weight: 600; color: #ffcb78;
+  }
 
   /* Bottom minimal hint bar */
   #hudBottom {
     position: fixed; bottom: 12px; left: 12px;
     display: flex; align-items: center; gap: 10px;
     padding: 6px 12px;
-    background: rgba(12, 13, 18, 0.72);
+    background: rgba(12, 13, 18, 0.74);
     backdrop-filter: blur(10px);
     border: 1px solid rgba(255, 255, 255, 0.09);
     border-radius: 9px;
-    font-size: 11.5px; color: #b5bfce;
+    font-size: 11.2px; color: #b5bfce;
     z-index: 20;
     pointer-events: none;
   }
@@ -239,49 +319,66 @@
 
 <div id="loadingOverlay">
   <div class="spinner"></div>
-  <div id="loadingText" style="font-size:13px;color:#e4ba6c;letter-spacing:0.5px;">正在加载方案 E 青铜时代（陆地）厚涂油画资产...</div>
+  <div id="loadingText" style="font-size:13px;color:#e4ba6c;letter-spacing:0.5px;">正在加载方案 E 青铜时代（陆地）全 5 区活体油画资产...</div>
 </div>
 
+<!-- L2 Main Bronze Valley Diorama -->
 <div id="stageWrap"></div>
+<!-- L3 Standalone Bronze Foundry Close-Up (lazy-loaded on first entry, 100% ToD synced!) -->
+<div id="l3Wrap"></div>
+
+<button id="btnExitL3" title="返回主城全景 L2 (ESC)">
+  <span>← 返回主城全景 L2</span>
+  <span class="kbd">ESC</span>
+</button>
 
 <div id="zoneTooltip">
   <div class="zt-title" id="ztTitle"></div>
   <div class="zt-tags" id="ztTags"></div>
   <div class="zt-hint" id="ztHint"></div>
+  <div class="zt-l3-cta" id="ztL3Cta" style="display:none;"></div>
 </div>
 
 <div id="hudTop">
   <div class="hud-brand">
     <span class="spark-dot"></span>
-    <span class="title">星火 · 方案 E</span>
-    <span class="sub" id="sceneTag">青铜时代（陆地）</span>
+    <span class="title">星火·方案E</span>
+    <span class="sub" id="sceneTag">青铜陆地</span>
   </div>
 
-  <!-- Arbitrary-order first-build unlock toggles -->
+  <!-- Complete Era 2 Bronze Age 5-Zone Arbitrary-Order First-Build Controls (2^5 = 32 combinations!) -->
   <div class="hud-group" id="zoneBtns">
-    <button class="pill-btn zone-btn" data-zone="center"><span class="z-ind"></span>建王庭</button>
-    <button class="pill-btn zone-btn" data-zone="industry"><span class="z-ind"></span>建青铜铸坊</button>
-    <button class="pill-btn zone-btn" data-zone="river"><span class="z-ind"></span>建河港商栈</button>
-    <button class="pill-btn subtle" id="btnResetWild">重置纯荒野</button>
-    <button class="pill-btn subtle" id="btnUnlockAll">一键全建</button>
+    <button class="pill-btn zone-btn" data-zone="center"><span class="z-ind"></span>王庭</button>
+    <button class="pill-btn zone-btn" data-zone="farm"><span class="z-ind"></span>灌溉良田</button>
+    <button class="pill-btn zone-btn" data-zone="industry"><span class="z-ind"></span>青铜铸坊</button>
+    <button class="pill-btn zone-btn" data-zone="quarry"><span class="z-ind"></span>铜锡矿堡</button>
+    <button class="pill-btn zone-btn" data-zone="river"><span class="z-ind"></span>河港商栈</button>
+    <button class="pill-btn subtle" id="btnResetWild">荒野</button>
+    <button class="pill-btn subtle" id="btnUnlockAll">全建</button>
+    <button class="pill-btn l3-cta" id="btnEnterL3">🔍 铸坊 L3</button>
   </div>
 
-  <!-- Painterly real-time Dawn / Noon / Golden Dusk / Deep Night controls -->
+  <!-- L3 Active Context Pill (shown only while inside L3) -->
+  <div class="hud-group hidden" id="l3StatusGroup">
+    <span style="font-size:11px;color:#ffcb78;font-weight:600;padding:0 4px;">🔥 L3 近景特写 · 青铜铸坊（昼夜与 L2 实时同步）</span>
+  </div>
+
+  <!-- Painterly real-time Dawn / Noon / Golden Dusk / Deep Night controls (synced across L2 & L3!) -->
   <div class="hud-group" id="timeBtns">
     <button class="pill-btn" data-hour="6.2">破晓</button>
     <button class="pill-btn active" data-hour="13.0">正午</button>
-    <button class="pill-btn" data-hour="17.8">黄金夕阳</button>
-    <button class="pill-btn" data-hour="22.6">深夜灯火</button>
-    <div class="slider-wrap" style="margin-left:3px;">
+    <button class="pill-btn" data-hour="17.8">夕阳</button>
+    <button class="pill-btn" data-hour="22.6">深夜</button>
+    <div class="slider-wrap" style="margin-left:2px;">
       <input type="range" id="hourSlider" min="4.5" max="23.8" step="0.05" value="13.0" />
       <span class="val" id="hourVal">13:00</span>
     </div>
   </div>
 
-  <!-- Macro seam/bridge inspection & debug channel switcher -->
+  <!-- Macro inspection, camera reset & debug channel switcher -->
   <div class="hud-group">
-    <button class="pill-btn" id="btnBridgeMacro">⛵ 桥洞 2.2×</button>
-    <button class="pill-btn subtle" id="btnResetCam">重置视角</button>
+    <button class="pill-btn" id="btnBridgeMacro">⛵桥洞</button>
+    <button class="pill-btn subtle" id="btnResetCam">复位</button>
     <select class="hud-select" id="debugSelect" title="渲染通道检查">
       <option value="0">最终油画</option>
       <option value="1">动态合成底图</option>
@@ -289,6 +386,7 @@
       <option value="3">柔化法线</option>
       <option value="4">夜灯自发光</option>
       <option value="5">河道水域遮罩</option>
+      <option value="6">微风植被遮罩</option>
     </select>
   </div>
 
@@ -299,7 +397,7 @@
 </div>
 
 <div id="hudBottom">
-  <span><b>任意顺序首建解锁</b>（1.2s 星火尘埃浮现）· <b>拖拽</b>平移 · <b>滚轮</b>缩放 (0.85×–2.4×) · <b>悬停已建区</b>显示暖金区名，未建荒野保持零剧透</span>
+  <span id="bottomHintText"><b>青铜 5 区任意顺序解锁</b>（2⁵=32 组合 0 接缝）· <b>点击已建青铜铸坊</b>推镜进入 L3 近景工坊 · <b>拖拽</b>平移 · <b>滚轮</b>缩放</span>
 </div>
 
 <script src="./js/vendor/pixi-legacy.min.js"></script>
@@ -314,45 +412,208 @@
     return `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
   }
 
+  const stageWrap = document.getElementById('stageWrap');
+  const l3Wrap = document.getElementById('l3Wrap');
   const tooltip = document.getElementById('zoneTooltip');
   const ztTitle = document.getElementById('ztTitle');
   const ztTags = document.getElementById('ztTags');
   const ztHint = document.getElementById('ztHint');
+  const ztL3Cta = document.getElementById('ztL3Cta');
   const zoomTag = document.getElementById('zoomTag');
   const fpsTag = document.getElementById('fpsTag');
   const hourSlider = document.getElementById('hourSlider');
   const hourVal = document.getElementById('hourVal');
+  const sceneTag = document.getElementById('sceneTag');
+  const zoneBtnsGroup = document.getElementById('zoneBtns');
+  const l3StatusGroup = document.getElementById('l3StatusGroup');
+  const btnEnterL3 = document.getElementById('btnEnterL3');
+  const btnExitL3 = document.getElementById('btnExitL3');
+  const btnBridgeMacro = document.getElementById('btnBridgeMacro');
+  const debugSelect = document.getElementById('debugSelect');
+  const bottomHintText = document.getElementById('bottomHintText');
   const zoneBtns = document.querySelectorAll('#zoneBtns .zone-btn');
   const timeBtns = document.querySelectorAll('#timeBtns .pill-btn');
 
-  let engine = null;
+  let l2Engine = null;
+  let l3Engine = null;
+  let l3InitPromise = null;
+  let activeLayer = 'L2';
+  let currentHour = 13.0;
+  let transitioning = false;
+
+  function activeEngine() {
+    return (activeLayer === 'L3' && l3Engine) ? l3Engine : l2Engine;
+  }
 
   function syncZoneButtons(unlockedIds) {
     const set = new Set(unlockedIds);
     zoneBtns.forEach((btn) => {
       btn.classList.toggle('active', set.has(btn.dataset.zone));
     });
+    const indUnlocked = set.has('industry');
+    btnEnterL3.classList.toggle('visible', indUnlocked && activeLayer === 'L2');
+    // If user disables industry while somehow in L3, cleanly exit back to L2
+    if (!indUnlocked && activeLayer === 'L3') {
+      exitL3(true);
+    }
   }
 
   function applyHourUI(h) {
-    const clamped = Math.max(4.5, Math.min(23.8, h));
+    const clamped = Math.max(4.5, Math.min(23.8, Number(h)));
+    currentHour = clamped;
     hourSlider.value = clamped;
     hourVal.textContent = formatHour(clamped);
     timeBtns.forEach((btn) => {
       btn.classList.toggle('active', Math.abs(Number(btn.dataset.hour) - clamped) < 0.25);
     });
-    if (engine) engine.setHour(clamped);
+    // 100% live Time-of-Day sync across BOTH L2 & L3!
+    if (l2Engine) l2Engine.setHour(clamped);
+    if (l3Engine) l3Engine.setHour(clamped);
+  }
+
+  async function ensureL3Engine() {
+    if (l3Engine) return l3Engine;
+    if (l3InitPromise) return l3InitPromise;
+    const indMeta = l2Engine.zones.get('industry')?.meta;
+    const l3Dir = (indMeta && indMeta.l3Scene && indMeta.l3Scene.sceneDir)
+      || './assets/scenes_e/bronze_land_l3_industry';
+    l3InitPromise = (async () => {
+      const eng = new window.StarfirePainterlyZoneEngine({
+        container: l3Wrap,
+        sceneDir: l3Dir,
+        onZoomChange: (z) => { if (activeLayer === 'L3') zoomTag.textContent = z.toFixed(2) + '×'; },
+        onFps: (fps) => { if (activeLayer === 'L3') fpsTag.textContent = fps + ' FPS'; },
+      });
+      await eng.init();
+      eng.setHour(currentHour);
+      eng.setDebugView(Number(debugSelect.value));
+      eng.warmupEffects(35);
+      l3Engine = eng;
+      return eng;
+    })();
+    return l3InitPromise;
+  }
+
+  async function enterL3(instant = false) {
+    const indRec = l2Engine && l2Engine.zones.get('industry');
+    // Strict zero-spoiler lock: CANNOT enter L3 until 'industry' is built on L2!
+    if (!indRec || !indRec.unlocked) return false;
+    if (activeLayer === 'L3' || transitioning) return true;
+
+    transitioning = true;
+    tooltip.classList.remove('visible');
+    l2Engine._clearHover();
+
+    // Update zoom focus origin to L2 industry center
+    const focusUV = (indRec.meta.l3Scene && indRec.meta.l3Scene.focusUV) || [0.255, 0.525];
+    stageWrap.style.transformOrigin = `${(focusUV[0] * 100).toFixed(1)}% ${(focusUV[1] * 100).toFixed(1)}%`;
+
+    try {
+      const eng = await ensureL3Engine();
+      eng.setHour(currentHour);
+      eng.setDebugView(Number(debugSelect.value));
+      eng.resetCamera();
+      eng.setPausedRender(false);
+      eng.step(0.016, false);
+
+      activeLayer = 'L3';
+      if (instant) {
+        stageWrap.style.transition = 'none';
+        l3Wrap.style.transition = 'none';
+      }
+      stageWrap.classList.add('zoomed-to-l3');
+      l3Wrap.classList.add('active');
+      if (instant) {
+        void l3Wrap.offsetWidth;
+        stageWrap.style.transition = '';
+        l3Wrap.style.transition = '';
+      }
+
+      // Pause L2 render after 0.45s crossfade finishes to save 100% GPU
+      const finish = () => {
+        if (activeLayer === 'L3') {
+          l2Engine.setPausedRender(true);
+        }
+        transitioning = false;
+      };
+      if (instant) finish();
+      else setTimeout(finish, 460);
+
+      // Update HUD into L3 close-up state
+      zoneBtnsGroup.classList.add('hidden');
+      l3StatusGroup.classList.remove('hidden');
+      btnEnterL3.classList.remove('visible');
+      btnExitL3.classList.add('visible');
+      btnBridgeMacro.style.display = 'none';
+      sceneTag.textContent = '青铜铸坊 · 近景特写 (L3)';
+      zoomTag.textContent = eng.state.zoom.toFixed(2) + '×';
+      bottomHintText.innerHTML = '<b>青铜铸坊 L3 近景特写</b>（L2 同源昼夜着色 · 高炉热浪折射 · 4 帧油画工匠打铁溅火）· 按 <b>ESC</b> 或左上按钮丝滑退回 L2';
+      return true;
+    } catch (err) {
+      transitioning = false;
+      console.error('[Style-E L3] Load failed:', err);
+      return false;
+    }
+  }
+
+  function exitL3(instant = false) {
+    if (activeLayer !== 'L3') return false;
+    transitioning = true;
+    activeLayer = 'L2';
+
+    // Resume L2 synced to currentHour (even if user changed ToD while inside L3!)
+    l2Engine.setHour(currentHour);
+    l2Engine.setDebugView(Number(debugSelect.value));
+    l2Engine.setPausedRender(false);
+    l2Engine.step(0.016, false);
+
+    if (instant) {
+      stageWrap.style.transition = 'none';
+      l3Wrap.style.transition = 'none';
+    }
+    l3Wrap.classList.remove('active');
+    stageWrap.classList.remove('zoomed-to-l3');
+    if (instant) {
+      void stageWrap.offsetWidth;
+      stageWrap.style.transition = '';
+      l3Wrap.style.transition = '';
+    }
+
+    const finish = () => {
+      if (activeLayer === 'L2' && l3Engine) {
+        l3Engine.setPausedRender(true);
+      }
+      transitioning = false;
+    };
+    if (instant) finish();
+    else setTimeout(finish, 460);
+
+    // Restore L2 HUD
+    zoneBtnsGroup.classList.remove('hidden');
+    l3StatusGroup.classList.add('hidden');
+    btnExitL3.classList.remove('visible');
+    btnBridgeMacro.style.display = '';
+    sceneTag.textContent = '青铜陆地';
+    zoomTag.textContent = l2Engine.state.zoom.toFixed(2) + '×';
+    syncZoneButtons(l2Engine.getUnlockedIds());
+    bottomHintText.innerHTML = '<b>青铜 5 区任意顺序解锁</b>（2⁵=32 组合 0 接缝）· <b>点击已建青铜铸坊</b>推镜进入 L3 近景工坊 · <b>拖拽</b>平移 · <b>滚轮</b>缩放';
+    return true;
   }
 
   async function boot() {
-    engine = new window.StarfirePainterlyZoneEngine({
-      container: document.getElementById('stageWrap'),
+    l2Engine = new window.StarfirePainterlyZoneEngine({
+      container: stageWrap,
       sceneDir: './assets/scenes_e/bronze_land',
       onZoneStateChange: syncZoneButtons,
-      onZoomChange: (z) => { zoomTag.textContent = z.toFixed(2) + '×'; },
-      onFps: (fps) => { fpsTag.textContent = fps + ' FPS'; },
+      onZoomChange: (z) => { if (activeLayer === 'L2') zoomTag.textContent = z.toFixed(2) + '×'; },
+      onFps: (fps) => { if (activeLayer === 'L2') fpsTag.textContent = fps + ' FPS'; },
+      onClickZone: (zoneMeta) => {
+        if (zoneMeta && zoneMeta.id === 'industry' && zoneMeta.l3Scene) {
+          enterL3(false);
+        }
+      },
       onHoverZone: (zoneMeta, clientX, clientY) => {
-        if (!zoneMeta) {
+        if (!zoneMeta || activeLayer !== 'L2') {
           tooltip.classList.remove('visible');
           return;
         }
@@ -361,80 +622,118 @@
           .map((lbl) => `<span class="zt-tag">${lbl}</span>`)
           .join('');
         ztHint.textContent = zoneMeta.hint || '';
-        const pad = 140;
+        if (zoneMeta.l3Scene) {
+          ztL3Cta.textContent = '🔍 单击进入青铜铸坊 L3 近景特写';
+          ztL3Cta.style.display = 'block';
+        } else {
+          ztL3Cta.style.display = 'none';
+        }
+        const pad = 145;
         const x = Math.max(pad, Math.min(window.innerWidth - pad, clientX));
-        const y = Math.max(110, clientY - 12);
+        const y = Math.max(115, clientY - 12);
         tooltip.style.left = x + 'px';
         tooltip.style.top = y + 'px';
         tooltip.classList.add('visible');
       },
     });
 
-    const manifest = await engine.init();
-    document.getElementById('sceneTag').textContent =
-      `${manifest.eraName} · ${manifest.resolution[0]}×${manifest.resolution[1]}`;
+    const manifest = await l2Engine.init();
+    sceneTag.textContent = '青铜陆地';
 
     // Start in 100% pure wilderness at Noon (0 spoilers!)
     applyHourUI(13.0);
     syncZoneButtons([]);
 
-    // Bind zone build toggles
+    // Bind 5-zone build toggles
     zoneBtns.forEach((btn) => {
-      btn.addEventListener('click', () => engine.toggleZone(btn.dataset.zone));
+      btn.addEventListener('click', () => l2Engine.toggleZone(btn.dataset.zone));
     });
-    document.getElementById('btnResetWild').addEventListener('click', () => engine.resetAllZones());
-    document.getElementById('btnUnlockAll').addEventListener('click', () => engine.unlockAllZones());
+    document.getElementById('btnResetWild').addEventListener('click', () => l2Engine.resetAllZones());
+    document.getElementById('btnUnlockAll').addEventListener('click', () => l2Engine.unlockAllZones());
 
-    // Bind time-of-day presets & slider
+    // Bind L2 <-> L3 buttons & ESC key
+    btnEnterL3.addEventListener('click', () => enterL3(false));
+    btnExitL3.addEventListener('click', () => exitL3(false));
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && activeLayer === 'L3') {
+        exitL3(false);
+      }
+    });
+
+    // Bind synchronized Time-of-Day presets & slider
     timeBtns.forEach((btn) => {
       btn.addEventListener('click', () => applyHourUI(Number(btn.dataset.hour)));
     });
     hourSlider.addEventListener('input', () => applyHourUI(parseFloat(hourSlider.value)));
 
     // Bind macro bridge inspection, camera reset, debug view
-    document.getElementById('btnBridgeMacro').addEventListener('click', () => {
-      engine.setDebugView(0);
-      document.getElementById('debugSelect').value = '0';
-      engine.focusBridgeWithShip();
+    btnBridgeMacro.addEventListener('click', () => {
+      if (activeLayer !== 'L2') return;
+      l2Engine.setDebugView(0);
+      debugSelect.value = '0';
+      l2Engine.focusBridgeWithShip();
     });
     document.getElementById('btnResetCam').addEventListener('click', () => {
-      engine.state.pausedActors = false;
-      engine.resetCamera();
+      const eng = activeEngine();
+      eng.state.pausedActors = false;
+      eng.resetCamera();
     });
-    document.getElementById('debugSelect').addEventListener('change', (e) => {
-      engine.setDebugView(Number(e.target.value));
+    debugSelect.addEventListener('change', (e) => {
+      const m = Number(e.target.value);
+      if (l2Engine) l2Engine.setDebugView(m);
+      if (l3Engine) l3Engine.setDebugView(m);
     });
 
     // Expose deterministic verification API for Playwright & debugging
     window.__styleE = {
-      engine,
+      engine: l2Engine,
       manifest,
+      getActiveLayer: () => activeLayer,
+      getL3Engine: () => l3Engine,
+      enterL3: (instant = false) => enterL3(instant),
+      exitL3: (instant = false) => exitL3(instant),
       setHour: (h) => applyHourUI(h),
       setZones: (ids, instant = true) => {
         const target = new Set(ids);
-        for (const z of engine.zoneOrder) {
-          engine.setZoneUnlocked(z.id, target.has(z.id), { instant });
+        for (const z of l2Engine.zoneOrder) {
+          l2Engine.setZoneUnlocked(z.id, target.has(z.id), { instant });
         }
         if (instant) {
-          engine.rebuildCompositeBuffers();
-          engine.warmupEffects(40);
+          l2Engine.rebuildCompositeBuffers();
+          l2Engine.warmupEffects(40);
         }
       },
-      focusBridgeWithShip: (shipU) => engine.focusBridgeWithShip(shipU),
-      focusUV: (u, v, z) => engine.focusUV(u, v, z),
-      resetCamera: () => { engine.state.pausedActors = false; engine.resetCamera(); },
-      setDebugView: (m) => {
-        document.getElementById('debugSelect').value = String(m);
-        engine.setDebugView(m);
+      focusBridgeWithShip: (shipU) => l2Engine.focusBridgeWithShip(shipU),
+      setShipPosition: (idx, u, sign) => l2Engine.setShipPosition(idx, u, sign),
+      setSmithStrikeFrame: (f) => l3Engine && l3Engine.setSmithStrikeFrame(f),
+      focusUV: (u, v, z) => activeEngine().focusUV(u, v, z),
+      resetCamera: () => {
+        const eng = activeEngine();
+        eng.state.pausedActors = false;
+        eng.resetCamera();
       },
-      getStats: () => ({
-        unlocked: engine.getUnlockedIds(),
-        hour: engine.state.hour,
-        zoom: engine.state.zoom,
-        lightCount: engine.litUniforms.uLightCount,
-        shipsVisible: engine._ships.filter((s) => s.mesh.visible).length,
-        smokeCount: engine._smokePuffs.length,
-      }),
+      setDebugView: (m) => {
+        debugSelect.value = String(m);
+        if (l2Engine) l2Engine.setDebugView(m);
+        if (l3Engine) l3Engine.setDebugView(m);
+      },
+      getStats: () => {
+        const eng = activeEngine();
+        return {
+          activeLayer,
+          unlocked: l2Engine.getUnlockedIds(),
+          hour: eng.state.hour,
+          zoom: eng.state.zoom,
+          lightCount: eng.litUniforms.uLightCount,
+          heatCount: eng.litUniforms.uHeatCount,
+          shipsVisible: l2Engine._ships.filter((s) => s.mesh.visible).length,
+          smokeCount: eng._smokePuffs.length,
+          ripplesCount: l2Engine._ripples.length,
+          hasL3Smith: !!(l3Engine && l3Engine._smith),
+          l3Hour: l3Engine ? l3Engine.state.hour : null,
+          l2Hour: l2Engine.state.hour,
+        };
+      },
     };
 
     const overlay = document.getElementById('loadingOverlay');

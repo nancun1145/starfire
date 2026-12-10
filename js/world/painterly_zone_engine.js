@@ -179,7 +179,7 @@
   `;
 
   // =========================================================================
-  // 3. PAINTERLY-FRIENDLY REAL-TIME DAY/NIGHT + LIVING WATER SHADER
+  // 3. PAINTERLY-FRIENDLY REAL-TIME DAY/NIGHT + WIND SWAY + HEAT HAZE + WATER
   // =========================================================================
   const PAINTERLY_LIT_FRAG = `
     precision highp float;
@@ -190,28 +190,35 @@
     uniform sampler2D uNormal;
     uniform sampler2D uEmissive;
     uniform sampler2D uWaterMask;
+    uniform sampler2D uWindMask;
     uniform sampler2D uHoverMask;
 
     uniform vec2  uResolution;
     uniform float uTime;
-    uniform int   uDebugView;     // 0=Final, 1=Albedo, 2=Depth, 3=Normal, 4=Emissive, 5=Water
+    uniform int   uDebugView;     // 0=Final, 1=Albedo, 2=Depth, 3=Normal, 4=Emissive, 5=Water, 6=Wind
 
     // Time-of-Day Painterly Atmosphere Uniforms
     uniform vec3  uSunRefDir;     // Painting's baked daylight sun direction
     uniform vec3  uSunDir;        // Live sun/moon direction
     uniform vec3  uKeyTint;       // Overall painterly key color multiplier
     uniform vec3  uShadowTint;    // Deep valley shadow color bias
-    uniform vec3  uRimColor;      // Directional raking highlight color (dawn rose / dusk molten gold / night silver)
+    uniform vec3  uRimColor;      // Directional raking highlight color
     uniform float uRimStrength;   // Strength of normal-guided raking relighting
     uniform vec3  uFogColor;      // Atmospheric perspective haze color
     uniform float uFogStrength;   // Haze intensity toward distant mountains
     uniform float uNightFactor;   // 0=Day, 0.5=Dusk, 1=Deep Night
     uniform float uCloudStrength; // Gentle drifting cloud shadows
+    uniform float uDepthGateWidth;// 0.038 in L2 valley, 0.16 in L3 close-up
+    uniform float uSunbeamStrength; // Subtle diagonal sunlit forge dust shafts (L3 only)
 
     // Zone-Owned Dynamic Point Lights (STRICTLY ONLY unlocked zones!)
     uniform int   uLightCount;
     uniform vec4  uLightPosRad[16];  // xy=uv, z=radius, w=kind (0=window,1=brazier,2=forge)
     uniform vec4  uLightColInt[16];  // rgb=color, w=intensity
+
+    // Zone-Owned Fire / Furnace Heat Haze Sources (ONLY unlocked zones / active L3 furnaces!)
+    uniform int   uHeatCount;
+    uniform vec4  uHeatSources[16];  // xy=uv, z=radius, w=strength
 
     // Zero-Spoiler Hover Highlight (ONLY active when hovering an UNLOCKED zone!)
     uniform float uHoverActive;
@@ -221,14 +228,62 @@
     ${GLSL_NOISE}
 
     void main(void) {
-      vec3 albSrgb = texture2D(uAlbedo, vUv).rgb;
+      float aspect = uResolution.x / max(uResolution.y, 1.0);
+
+      // --- LAYER 1A: Native-Pixel Wind Sway (olive canopies, reeds & golden terraced wheat!) ---
+      vec2 windInfo = texture2D(uWindMask, vUv).rg;
+      float foliageW = windInfo.r;
+      float wheatW   = windInfo.g;
+      vec2 animUv = vUv;
+      float wheatGust = 0.0;
+
+      if (uDebugView == 0 && (foliageW > 0.015 || wheatW > 0.015)) {
+        float gust = 0.65 + 0.35 * sin(uTime * 0.88 - vUv.x * 8.5 + vUv.y * 2.8);
+        float fSwayX = sin(uTime * 1.95 + vUv.x * 29.0 + vUv.y * 19.0) * 1.55 * gust;
+        float fSwayY = cos(uTime * 1.45 + vUv.x * 21.0 - vUv.y * 15.0) * 0.50 * gust;
+        float wWave  = sin(uTime * 2.55 - vUv.x * 46.0 + vUv.y * 14.0) * 1.95 * gust;
+        float wLift  = cos(uTime * 2.25 - vUv.x * 38.0 + vUv.y * 12.0) * 0.62 * gust;
+        vec2 pxOff = vec2(fSwayX * foliageW + wWave * wheatW, fSwayY * foliageW + wLift * wheatW);
+        vec2 candUv = clamp(vUv + pxOff / uResolution, vec2(0.001), vec2(0.999));
+        // Prevent pulling neighboring stone wall pixels into swaying foliage/wheat
+        vec2 candWind = texture2D(uWindMask, candUv).rg;
+        float candW = max(candWind.r, candWind.g);
+        animUv = mix(vUv, candUv, smoothstep(0.04, 0.28, candW));
+        wheatGust = wheatW * max(0.0, sin(uTime * 2.55 - vUv.x * 46.0 + vUv.y * 14.0)) * gust;
+      }
+
+      // --- LAYER 1B: Localized Fire / Furnace Heat Haze Air Refraction (preserves oil flame brushwork!) ---
+      float heatPulse = 0.0;
+      if (uDebugView == 0 && uHeatCount > 0) {
+        vec2 totalHaze = vec2(0.0);
+        for (int i = 0; i < 16; i++) {
+          if (i >= uHeatCount) break;
+          vec2 hp = uHeatSources[i].xy;
+          float hrad = uHeatSources[i].z;
+          float hstr = uHeatSources[i].w;
+          if (hstr <= 0.01) continue;
+          // Vertically stretched rising thermal column centered over & just above the fire mouth
+          vec2 hd = vec2((vUv.x - hp.x) * aspect, (vUv.y - (hp.y - hrad * 0.42)) * 0.66);
+          float d = length(hd);
+          if (d < hrad * 1.65) {
+            float env = exp(-pow(d / max(hrad * 0.76, 0.004), 2.0)) * hstr;
+            float n1 = sin(vUv.y * 235.0 + uTime * 13.8 + vUv.x * 86.0);
+            float n2 = cos(vUv.y * 160.0 + uTime * 9.6 - vUv.x * 112.0);
+            totalHaze += vec2(n1 * 1.55 + n2 * 0.65, -abs(n2) * 0.70) * env;
+            heatPulse += env * (0.5 + 0.5 * n1);
+          }
+        }
+        animUv = clamp(animUv + totalHaze / uResolution, vec2(0.001), vec2(0.999));
+      }
+
+      vec3 albSrgb = texture2D(uAlbedo, animUv).rgb;
       float depthNorm = unpackRG16(texture2D(uDepth, vUv).rgb);
-      vec3 nRaw = texture2D(uNormal, vUv).rgb;
+      vec3 nRaw = texture2D(uNormal, animUv).rgb;
       vec3 N = normalize(nRaw * 2.0 - 1.0);
-      vec3 emiSrgb = texture2D(uEmissive, vUv).rgb;
+      vec3 emiSrgb = texture2D(uEmissive, animUv).rgb;
       vec3 waterInfo = texture2D(uWaterMask, vUv).rgb;
 
-      if (uDebugView == 1) { gl_FragColor = vec4(albSrgb, 1.0); return; }
+      if (uDebugView == 1) { gl_FragColor = vec4(texture2D(uAlbedo, vUv).rgb, 1.0); return; }
       if (uDebugView == 2) {
         float inv = clamp(1.0 - depthNorm, 0.0, 1.0);
         vec3 ramp = mix(vec3(0.06, 0.05, 0.22), vec3(0.75, 0.22, 0.45), smoothstep(0.0, 0.55, inv));
@@ -243,6 +298,12 @@
         gl_FragColor = vec4(wc, 1.0);
         return;
       }
+      if (uDebugView == 6) {
+        vec3 wmVis = mix(albSrgb * 0.25, vec3(0.18, 0.88, 0.32), foliageW);
+        wmVis = mix(wmVis, vec3(0.98, 0.78, 0.20), wheatW);
+        gl_FragColor = vec4(wmVis, 1.0);
+        return;
+      }
 
       // Linearize painterly pigment color
       vec3 albLin = pow(max(albSrgb, vec3(0.0)), vec3(2.2));
@@ -250,24 +311,24 @@
       float skyMask = smoothstep(0.90, 0.985, depthNorm);
 
       // 1. Painterly-Friendly Time-of-Day Color Grading & Directional Normal Relighting
-      // Preserve thick impasto oil brushwork while shifting atmosphere cleanly!
       float refNdl = dot(N, normalize(uSunRefDir));
       float curNdl = dot(N, normalize(uSunDir));
       float relightDelta = clamp((curNdl - refNdl) * 0.85, -0.24, 0.34);
 
-      // Smooth shadow/highlight painterly split (never crushes oil brushstrokes into flat grey!)
       float litWeight = smoothstep(0.04, 0.48, lum);
       vec3 gradeTint = mix(uShadowTint, uKeyTint, litWeight);
 
-      // Sky gently shifts with time of day (deep cobalt starry dusk/night sky, rose-gold dawn, golden sunset)
       vec3 skyTint = mix(uKeyTint * 0.92, uFogColor * 1.25, 0.52);
       vec3 baseLit = albLin * mix(gradeTint, skyTint, skyMask);
 
-      // Normal-guided raking rim highlights (molten gold at sunset, rose at dawn, cool moonlight at night)
       float rimCatch = max(curNdl, 0.0) * (0.55 + 0.45 * litWeight) * (1.0 - skyMask);
       baseLit += albLin * uRimColor * (rimCatch * uRimStrength);
-      // Subtle relief shading modulation from normal delta
       baseLit *= (1.0 + relightDelta * mix(0.28, 0.42, uNightFactor) * (1.0 - skyMask));
+
+      // Subtle sunlit golden breeze sheen rippling across swaying wheat terraces
+      if (wheatGust > 0.01 && uNightFactor < 0.75) {
+        baseLit += albLin * vec3(1.0, 0.88, 0.56) * (wheatGust * 0.14 * (1.0 - uNightFactor));
+      }
 
       // 2. Always-On Slow Drifting Valley Cloud Shadows (day & dawn/dusk)
       if (uCloudStrength > 0.01 && skyMask < 0.95) {
@@ -286,7 +347,6 @@
       vec3 waterFireRefl = vec3(0.0);
 
       if (wCov > 0.02) {
-        // Gentle downstream flow ripples respecting the oil-painted riverbed!
         vec2 flow = vec2(-0.82, 0.55);
         vec2 wp1 = vUv * vec2(34.0, 26.0) - flow * (uTime * 0.34);
         vec2 wp2 = vUv * vec2(68.0, 52.0) - flow * (uTime * 0.62) + vec2(5.2, 11.4);
@@ -297,13 +357,11 @@
         vec2 wGrad = vec2(h1x - h1, h1y - h1) * 3.2;
         vec3 Nw = normalize(vec3(-wGrad.x, -wGrad.y, 1.0));
 
-        // Subtle painterly refraction sample of neighboring river brushstrokes
         vec2 refrUv = clamp(vUv + wGrad * (0.0022 * (0.35 + wDepth)), vec2(0.002), vec2(0.998));
         float refrIsW = texture2D(uWaterMask, refrUv).r;
         vec3 refrAlb = pow(max(texture2D(uAlbedo, mix(vUv, refrUv, refrIsW)).rgb, vec3(0.0)), vec3(2.2));
         vec3 waterCol = mix(baseLit, refrAlb * gradeTint, 0.55);
 
-        // Soft sky / dusk / moonlight sheen + crisp wave-crest sparkles
         vec3 V = vec3(0.0, -0.45, 0.89);
         vec3 H = normalize(V + normalize(vec3(uSunDir.x * 0.7, -abs(uSunDir.y) * 0.6, max(uSunDir.z, 0.25))));
         float crest = smoothstep(0.54, 0.84, h2) * smoothstep(0.42, 0.78, h1);
@@ -314,11 +372,9 @@
         sparkTint = mix(sparkTint, vec3(1.0, 0.62, 0.25), clamp(uRimStrength * 1.1, 0.0, 0.85) * (1.0 - uNightFactor));
         waterCol += sparkTint * (spark * mix(0.65, 0.38, uNightFactor) + sheen * (0.4 + 0.6 * wDepth));
 
-        // Gentle moving shoreline ripple foam
         float foamWave = smoothstep(0.45, 0.86, wFoam + 0.15 * sin(uTime * 2.0 + h1 * 9.0));
         waterCol = mix(waterCol, mix(uKeyTint, uFogColor, 0.5) * 0.55, foamWave * 0.16 * (1.0 - uNightFactor * 0.6));
 
-        // Narrow, ripple-broken vertical firelight shimmer streaks on water (ZERO milky blobs!)
         for (int i = 0; i < 16; i++) {
           if (i >= uLightCount) break;
           vec2 lp = uLightPosRad[i].xy;
@@ -331,7 +387,6 @@
             if (dx < 2.2) {
               float horizEnv = exp(-dx * dx * 1.45);
               float vertEnv = smoothstep(0.005, 0.022, dy) * pow(clamp(1.0 - dy / 0.165, 0.0, 1.0), 1.65);
-              // Crisp horizontal wave-broken shimmer glints (no solid milky base)
               float wave = 0.5 + 0.5 * sin(vUv.y * 235.0 - uTime * 4.0 + h1 * 11.0 + h2 * 6.0);
               float glint = pow(wave, 3.2);
               vec3 lcol = uLightColInt[i].rgb * vec3(1.05, 0.68, 0.28);
@@ -345,7 +400,6 @@
 
       // 4. Depth-Gated 2.5D Zone-Owned Local Point Lights (ZERO sky/mountain bleed & ZERO water fog!)
       vec3 pointAcc = vec3(0.0);
-      float aspect = uResolution.x / max(uResolution.y, 1.0);
       float dryMask = (1.0 - skyMask) * (1.0 - smoothstep(0.10, 0.45, wCov));
       if (dryMask > 0.01) {
         for (int i = 0; i < 16; i++) {
@@ -358,47 +412,57 @@
           vec2 dUv = vec2((vUv.x - lp.x) * aspect, vUv.y - lp.y);
           float d = length(dUv);
           if (d < rad) {
-            // RG16 Depth Gate: light ONLY illuminates geometry at similar depth (never bleeds to far mountains!)
             float lightDepth = unpackRG16(texture2D(uDepth, lp).rgb);
             float dDiff = abs(depthNorm - lightDepth);
-            float depthGate = exp(-pow(dDiff / 0.038, 2.0));
+            float depthGate = exp(-pow(dDiff / max(uDepthGateWidth, 0.02), 2.0));
             if (depthGate > 0.01) {
               float normD = d / rad;
-              float att = pow(clamp(1.0 - normD, 0.0, 1.0), 2.4) / (1.0 + 5.0 * normD * normD);
-              vec3 L = normalize(vec3(-dUv.x, -dUv.y, 0.08));
-              float wrapN = clamp((dot(N, L) + 0.35) / 1.35, 0.0, 1.0);
-              pointAcc += albLin * lcol * (lint * att * wrapN * depthGate * 1.25);
+              float att = pow(clamp(1.0 - normD, 0.0, 1.0), 2.3) / (1.0 + 4.8 * normD * normD);
+              vec3 L = normalize(vec3(-dUv.x, -dUv.y, 0.09));
+              float wrapN = clamp((dot(N, L) + 0.38) / 1.38, 0.0, 1.0);
+              pointAcc += albLin * lcol * (lint * att * wrapN * depthGate * 1.28);
             }
           }
         }
       }
       baseLit += pointAcc * dryMask;
 
-      // 5. Auto Dusk/Night Self-Illumination (0 fake glow at noon; rich amber windows & molten fire at night!)
+      // 5. Auto Dusk/Night Self-Illumination + Native Painted Fire Breathing (0 daytime whiteout!)
       vec3 emiLin = pow(max(emiSrgb, vec3(0.0)), vec3(2.2));
       float emiMag = max(emiSrgb.r, max(emiSrgb.g, emiSrgb.b));
       if (emiMag > 0.004) {
         float isFire = smoothstep(0.22, 0.55, emiSrgb.r - emiSrgb.b * 1.25);
-        float breath = 0.94 + 0.06 * sin(uTime * 3.1 + vUv.x * 23.0 + vUv.y * 17.0);
-        // Zero artificial glow in midday sunlight; firelight gently awakens at dusk, full glow at night!
-        float fireCurve = smoothstep(0.24, 0.88, uNightFactor);
+        float breath = 0.90 + 0.08 * sin(uTime * 4.2 + vUv.x * 23.0 + vUv.y * 17.0)
+                     + 0.04 * sin(uTime * 11.4 + vUv.y * 31.0)
+                     + clamp(heatPulse, 0.0, 1.0) * 0.08;
+        float fireCurve = smoothstep(0.22, 0.88, uNightFactor);
         float winCurve  = smoothstep(0.42, 0.92, uNightFactor);
-        float emiGain = mix(winCurve * 1.75, (0.04 + fireCurve * 2.15), isFire) * breath;
-        // Deep honey-amber windows & molten crimson-orange fires (never clips pale white-yellow!)
-        vec3 warmShift = mix(vec3(1.04, 0.68, 0.24), vec3(1.10, 0.50, 0.14), isFire);
+        // Zero artificial white washout in noon daylight; gentle painted warmth in dusk, rich glow at night
+        float emiGain = mix(winCurve * 1.65, (0.02 + fireCurve * 2.15), isFire) * breath;
+        vec3 warmShift = mix(vec3(1.04, 0.68, 0.24), vec3(1.12, 0.48, 0.12), isFire);
         baseLit += emiLin * warmShift * emiGain;
       }
 
-      // 6. Depth-Based Atmospheric Perspective Haze (enhances grand mountain scale!)
+      // 6. Optional L3 Foundry Diagonal Sunbeam Dust Shafts (warm upper-left sun streaming through smoke!)
+      if (uSunbeamStrength > 0.01) {
+        float diag = vUv.x * 0.72 - vUv.y * 0.58;
+        float b1 = pow(0.5 + 0.5 * sin(diag * 19.0 + uTime * 0.14), 3.0);
+        float b2 = pow(0.5 + 0.5 * sin(diag * 31.0 - uTime * 0.09 + 1.8), 4.0);
+        float dust = fbm2(vUv * vec2(7.0, 5.0) + vec2(uTime * 0.04, -uTime * 0.025));
+        float env = smoothstep(0.95, 0.10, vUv.y) * smoothstep(0.95, 0.15, vUv.x);
+        vec3 beamCol = mix(vec3(1.0, 0.84, 0.58), vec3(1.0, 0.62, 0.28), uRimStrength);
+        baseLit += beamCol * ((b1 * 0.65 + b2 * 0.35) * (0.55 + 0.45 * dust) * env * 0.095 * uSunbeamStrength);
+      }
+
+      // 7. Depth-Based Atmospheric Perspective Haze
       float hazeAmt = smoothstep(0.56, 0.96, depthNorm) * uFogStrength * (1.0 - skyMask * 0.55);
       baseLit = mix(baseLit, uFogColor, clamp(hazeAmt, 0.0, 0.58));
 
-      // 7. Restrained Warm-Gold Hover Highlight (STRICTLY ONLY for unlocked zones!)
+      // 8. Restrained Warm-Gold Hover Highlight (STRICTLY ONLY for unlocked zones!)
       if (uHoverActive > 0.01) {
         vec2 hLoc = (vUv - uHoverRect.xy) / uHoverRect.zw;
         if (hLoc.x >= 0.0 && hLoc.x <= 1.0 && hLoc.y >= 0.0 && hLoc.y <= 1.0) {
           float ha = texture2D(uHoverMask, hLoc).a;
-          // Soft edge-weighted warm gold shimmer
           vec2 px = vec2(2.5) / (uHoverRect.zw * uResolution);
           float haN = texture2D(uHoverMask, clamp(hLoc + vec2(0.0, -px.y), 0.0, 1.0)).a;
           float haS = texture2D(uHoverMask, clamp(hLoc + vec2(0.0,  px.y), 0.0, 1.0)).a;
@@ -410,30 +474,34 @@
         }
       }
 
-      // Reversible Reinhard HDR encoding -> RGBA8 RenderTexture (zero bright highlight clipping!)
+      // Reversible Reinhard HDR encoding -> RGBA8 RenderTexture
       vec3 enc = baseLit / (vec3(1.0) + max(baseLit, vec3(0.0)));
       gl_FragColor = vec4(clamp(enc, 0.0, 0.992), 1.0);
     }
   `;
 
   // =========================================================================
-  // 4. PIXEL-EXACT RG16 DEPTH-OCCLUDED MERCHANT GALLEY SHADER (UNDER BRIDGE!)
+  // 4. 8-DIRECTION x 4-FRAME ROWING IMPASTO BRONZE GALLEY + DEPTH OCCLUSION
   // =========================================================================
   const SHIP_OCCLUDE_FRAG = `
     precision highp float;
     varying vec2 vUv;
 
-    uniform sampler2D uAtlas;
+    uniform sampler2D uShipAtlas;     // 8 cols (E,SE,S,SW,W,NW,N,NE) x 4 rows (rowing frames 0..3)
     uniform sampler2D uDepth;
-    uniform vec4  uFrameRect;
-    uniform vec2  uScenePos;        // ship waterline anchor in scene UV [0..1]
-    uniform vec2  uSceneSize;       // ship quad size in scene UV
+    uniform float uDirA;              // primary compass index 0..7
+    uniform float uDirB;              // secondary compass index 0..7 for smooth bend turn
+    uniform float uDirBlend;          // 0..1 localized transition weight
+    uniform float uRowFrame;          // 0..3 integer rowing cycle row
+    uniform vec2  uBowUv;             // local bow lantern position for active heading
+    uniform vec2  uScenePos;          // ship waterline anchor in scene UV [0..1]
+    uniform vec2  uSceneSize;         // ship quad size in scene UV
     uniform vec2  uAnchor;
-    uniform float uFlipX;
-    uniform float uWaterDepth;      // exact river depthNorm at ship waterline
-    uniform float uMastDepthSlope;  // slight depth pull upward along mast/sail
+    uniform float uWaterDepth;        // exact river depthNorm at ship waterline
+    uniform float uMastDepthSlope;    // depth pull upward along mast/sail
     uniform float uOpacity;
     uniform vec3  uKeyTint;
+    uniform vec3  uShadowTint;
     uniform vec3  uRimColor;
     uniform float uNightFactor;
     uniform float uTime;
@@ -441,59 +509,69 @@
 
     ${GLSL_NOISE}
 
+    vec4 sampleShipDir(float dirIdx, vec2 loc) {
+      vec2 cellUv = vec2((dirIdx + clamp(loc.x, 0.008, 0.992)) / 8.0, (uRowFrame + clamp(loc.y, 0.008, 0.992)) / 4.0);
+      return texture2D(uShipAtlas, cellUv);
+    }
+
     void main(void) {
+      if (uOpacity < 0.01) discard;
       vec2 loc = vUv;
-      // Subtle in-shader hull rock & wind-billowing linen sail (keeps RG16 bridge depth 100% pixel-exact!)
-      float aboveWater = smoothstep(uAnchor.y, 0.12, loc.y);
-      float sway = sin(uTime * 2.1 + uPhase) * 0.018 * aboveWater;
-      float sailBillow = sin(uTime * 3.4 + loc.y * 10.0 + uPhase) * 0.010 * smoothstep(0.70, 0.22, loc.y);
-      vec2 animLoc = vec2(loc.x + sway + sailBillow, loc.y);
-      if (animLoc.x < 0.008 || animLoc.x > 0.992) discard;
 
-      vec2 sampleLoc = vec2(uFlipX < 0.0 ? (1.0 - animLoc.x) : animLoc.x, animLoc.y);
-      vec2 atlasUv = uFrameRect.xy + sampleLoc * uFrameRect.zw;
-      vec4 tex = texture2D(uAtlas, atlasUv);
+      // Subtle in-shader hull roll & wind sail breathing (keeps RG16 bridge depth 100% pixel-exact!)
+      float aboveWater = smoothstep(uAnchor.y, 0.14, loc.y);
+      float sway = sin(uTime * 2.0 + uPhase) * 0.013 * aboveWater;
+      float sailBreath = sin(uTime * 3.1 + loc.y * 8.5 + uPhase) * 0.007 * smoothstep(0.66, 0.22, loc.y);
+      vec2 animLoc = vec2(loc.x + sway + sailBreath, loc.y);
+      if (animLoc.x < 0.01 || animLoc.x > 0.99) discard;
 
-      // Cleanly strip faint baked drop shadow under hull so ship sits directly in emerald river
-      if (loc.y > 0.76 && tex.a < 0.58) discard;
-      if (tex.a < 0.16 || uOpacity < 0.01) discard;
+      vec4 texA = sampleShipDir(uDirA, animLoc);
+      vec4 tex = texA;
+      if (uDirBlend > 0.01) {
+        vec4 texB = sampleShipDir(uDirB, animLoc);
+        float aMix = mix(texA.a, texB.a, uDirBlend);
+        vec3 rgbMix = (texA.rgb * texA.a * (1.0 - uDirBlend) + texB.rgb * texB.a * uDirBlend) / max(aMix, 0.001);
+        tex = vec4(rgbMix, aMix);
+      }
+      if (tex.a < 0.14) discard;
 
       vec2 sceneUv = uScenePos + (loc - uAnchor) * uSceneSize;
       if (sceneUv.x < 0.002 || sceneUv.x > 0.998 || sceneUv.y < 0.002 || sceneUv.y > 0.998) discard;
 
-      // PIXEL-EXACT RG16 DEPTH OCCLUSION!
-      // Stone bridge arch & piers have sceneDepth < shipDepth -> razor-sharp 0px occlusion!
+      // PIXEL-EXACT RG16 DEPTH OCCLUSION behind stone bridge arch & piers!
       float rise = max(0.0, uAnchor.y - loc.y);
       float shipDepth = uWaterDepth - rise * uMastDepthSlope;
       float sceneDepth = unpackRG16(texture2D(uDepth, sceneUv).rgb);
       if (sceneDepth < shipDepth - 0.003) discard;
 
-      // Painterly atmospheric tinting matching Time-of-Day
+      // Muted impasto oil lighting harmonized 100% with the Bronze valley palette!
       vec3 alb = pow(max(tex.rgb, vec3(0.0)), vec3(2.2));
-      // Subtle cool darkening when close behind/under bridge vault shadow
+      float lum = dot(alb, vec3(0.2126, 0.7152, 0.0722));
+      vec3 gradeTint = mix(uShadowTint, uKeyTint, smoothstep(0.04, 0.50, lum));
+      // Subtle darkening when passing beneath stone bridge vault shadow
       float nearArchShadow = smoothstep(0.045, 0.005, abs(sceneDepth - shipDepth));
-      float shade = mix(1.0, 0.74, nearArchShadow * 0.45);
-      // Warm painterly oil palette harmonization (harmonize wood & linen sail into bronze valley)
-      vec3 lit = alb * uKeyTint * vec3(1.02, 0.96, 0.86) * shade;
-      lit += alb * uRimColor * (0.28 * (1.0 - loc.y));
+      // Waterline immersion AO: subtly darken hull keel & dipped oar tips so ship sits IN water!
+      float keelWet = smoothstep(0.66, 0.86, loc.y);
+      float shade = mix(1.0, 0.72, nearArchShadow * 0.45) * mix(1.0, 0.78, keelWet);
 
-      // Subtle pinpoint bow lantern glow at dusk/night (never blows out distant ships!)
-      if (uNightFactor > 0.28) {
-        vec2 lPos = vec2(uFlipX > 0.0 ? 0.24 : 0.76, 0.62);
-        float ld = length((loc - lPos) * vec2(1.1, 1.5));
-        float flick = 0.88 + 0.12 * sin(uTime * 8.4 + uScenePos.x * 19.0);
-        float glow = exp(-ld * ld * 95.0) * smoothstep(0.28, 0.90, uNightFactor) * flick;
-        lit += vec3(1.0, 0.56, 0.16) * glow * 1.15;
+      vec3 lit = alb * gradeTint * vec3(0.95, 0.92, 0.86) * shade;
+      lit += alb * uRimColor * (0.20 * (1.0 - loc.y) * (1.0 - keelWet));
+
+      // Subtle pinpoint bow lantern glow at dusk/night aligned to active compass bow UV
+      if (uNightFactor > 0.30) {
+        float ld = length((loc - uBowUv) * vec2(1.25, 1.45));
+        float flick = 0.88 + 0.12 * sin(uTime * 8.2 + uScenePos.x * 19.0);
+        float glow = exp(-ld * ld * 105.0) * smoothstep(0.30, 0.90, uNightFactor) * flick;
+        lit += vec3(1.0, 0.54, 0.15) * glow * 1.05;
       }
 
       vec3 enc = lit / (vec3(1.0) + max(lit, vec3(0.0)));
       float outA = tex.a * uOpacity;
-      // PixiJS NORMAL blend uses premultiplied alpha (ONE, ONE_MINUS_SRC_ALPHA)
       gl_FragColor = vec4(clamp(enc, 0.0, 0.992) * outA, outA);
     }
   `;
 
-  // Depth-Occluded & Water-Masked Ship Wake (V-bow wave, trailing ripple arcs, oar splashes & hull/lantern reflection!)
+  // Depth-Occluded & Water-Masked Ship Wake (waterline immersion shadow, rippling hull reflection & trailing V-wake!)
   const SHIP_WAKE_FRAG = `
     precision highp float;
     varying vec2 vUv;
@@ -517,79 +595,125 @@
       vec2 sceneUv = uScenePos + (vUv - vec2(0.5, 0.5)) * uSceneSize;
       if (sceneUv.x < 0.002 || sceneUv.x > 0.998 || sceneUv.y < 0.002 || sceneUv.y > 0.998) discard;
 
-      // Strictly mask to open emerald river water (NEVER paints white foam on stone bridge or banks!)
       float wCov = texture2D(uWaterMask, sceneUv).r;
-      if (wCov < 0.22) discard;
+      if (wCov < 0.24) discard;
 
-      // Per-pixel RG16 depth occlusion against exact river water plane at sceneUv.y!
-      // Clips cleanly behind stone bridge piers/arches WITHOUT false clipping downstream!
+      // Per-pixel RG16 depth occlusion against river water plane at sceneUv.y
       float tw = clamp((1.0 - sceneUv.y) / max(1.0 - uHorizonY, 0.1), 0.0, 1.0);
       float expectedWaterDepth = 0.12 + 0.74 * pow(tw, 1.18) + 0.015;
       float sceneDepth = unpackRG16(texture2D(uDepth, sceneUv).rgb);
       if (sceneDepth < expectedWaterDepth - 0.012) discard;
 
-      // Isotropic screen-pixel coordinates scaled in half-ship-length units (quad is 2.8 x 1.9 baseW)
+      // Isotropic coordinates in half-ship-length units (quad is 2.8 x 1.9 baseW)
       vec2 p = (vUv - vec2(0.5, 0.5)) * vec2(2.8, 1.9);
       vec2 fwdDir = normalize(uHeading);
       vec2 sideDir = vec2(-fwdDir.y, fwdDir.x);
       float fwd = dot(p, fwdDir);
       float side = abs(dot(p, sideDir));
 
-      // 1. Soft darkened hull reflection right beneath the waterline
-      float reflMask = exp(-((p.x / 0.42) * (p.x / 0.42) + ((p.y - 0.12) / 0.16) * ((p.y - 0.12) / 0.16)));
-      float reflRipple = 0.68 + 0.32 * sin(sceneUv.y * 280.0 - uTime * 4.5 + uPhase);
+      // 1. Deep waterline draft shadow + gently waving dark hull/sail reflection directly beneath keel
+      float draftShadow = exp(-pow(fwd / 0.42, 2.0) - pow(side / 0.16, 2.0));
+      float hullRefl = exp(-pow((p.x) / 0.34, 2.0) - pow((p.y - 0.17) / 0.20, 2.0));
+      float reflWave = 0.65 + 0.35 * sin(sceneUv.y * 270.0 - uTime * 4.4 + uPhase);
+      float reflCombined = max(draftShadow * 0.82, hullRefl * reflWave * 0.55);
 
-      // 2. Bow cutwater crest + crisp V-shaped bow wave + trailing transverse wake ripples
-      float behind = -fwd + 0.34; // 0 right at bow tip, increases toward stern & wake tail
+      // 2. Soft painterly V-shaped bow wave + trailing stern wake foam strictly behind -uHeading
+      float behind = -fwd + 0.30;
       float wakeFoam = 0.0;
-      if (behind > 0.0 && behind < 1.50) {
-        float vSpread = 0.065 + behind * 0.245;
+      if (behind > 0.0 && behind < 1.48) {
+        float vSpread = 0.060 + behind * 0.235;
         float distToV = abs(side - vSpread);
-        float n = fbm2(vec2(behind * 8.5 - uTime * 2.8 + uPhase, side * 13.0));
-        // Primary V-arm foam crest
+        float n = fbm2(vec2(behind * 8.0 - uTime * 2.5 + uPhase, side * 12.0));
         float arm = exp(-pow(distToV / (0.036 + behind * 0.032), 2.0));
-        // Secondary inner diverging wake crest
-        float innerV = exp(-pow(abs(side - vSpread * 0.55) / (0.032 + behind * 0.028), 2.0)) * 0.42;
-        // Trailing transverse wake ripples inside V-cone
+        float innerV = exp(-pow(abs(side - vSpread * 0.55) / (0.032 + behind * 0.028), 2.0)) * 0.38;
         float insideV = smoothstep(vSpread + 0.03, vSpread - 0.04, side);
-        float waveRings = pow(0.5 + 0.5 * sin(behind * 24.0 - uTime * 5.6 + n * 3.4), 3.2) * insideV * 0.52;
-        // Crisp sunlit bow cutwater splash right at prow
-        float bowCrest = exp(-pow((behind - 0.06) / 0.085, 2.0)) * exp(-pow(side / 0.10, 2.0)) * 0.82;
-        float fade = smoothstep(0.0, 0.08, behind) * pow(clamp(1.0 - behind / 1.50, 0.0, 1.0), 1.55);
-        wakeFoam = (arm * (0.58 + 0.42 * n) + innerV + waveRings) * fade + bowCrest;
+        float waveRings = pow(0.5 + 0.5 * sin(behind * 22.0 - uTime * 5.2 + n * 3.2), 3.2) * insideV * 0.44;
+        float bowCrest = exp(-pow((behind - 0.05) / 0.08, 2.0)) * exp(-pow(side / 0.095, 2.0)) * 0.68;
+        float fade = smoothstep(0.0, 0.09, behind) * pow(clamp(1.0 - behind / 1.48, 0.0, 1.0), 1.65);
+        wakeFoam = (arm * (0.55 + 0.45 * n) + innerV + waveRings) * fade + bowCrest;
       }
 
-      // 3. Rhythmic oar-splash micro ripples pulsing along hull flanks
-      float oarZone = exp(-pow((fwd + 0.04) / 0.28, 2.0)) * exp(-pow((side - 0.19) / 0.075, 2.0));
-      float oarBeat = pow(0.5 + 0.5 * sin(uTime * 3.4 + fwd * 14.0 + uPhase), 3.2) * oarZone * 0.45;
+      // 3. Synchronized oar-dip micro-ripples along flanks
+      float oarZone = exp(-pow((fwd + 0.02) / 0.26, 2.0)) * exp(-pow((side - 0.17) / 0.070, 2.0));
+      float oarBeat = pow(0.5 + 0.5 * sin(uTime * 3.8 + fwd * 12.0 + uPhase), 3.4) * oarZone * 0.36;
       wakeFoam = clamp(wakeFoam + oarBeat, 0.0, 1.0);
 
-      // 4. Subtle golden bow-lantern shimmer reflected on dark river water at dusk/night
+      // 4. Subtle golden bow-lantern shimmer on water at dusk/night
       float lanternShimmer = 0.0;
-      if (uNightFactor > 0.28) {
+      if (uNightFactor > 0.30) {
         vec2 bowWater = fwdDir * 0.28 + vec2(0.0, 0.15);
         vec2 dl = p - bowWater;
         float shimmerEnv = exp(-((dl.x / 0.13) * (dl.x / 0.13) + (dl.y / 0.18) * (dl.y / 0.18)));
-        float waveBreak = pow(0.5 + 0.5 * sin(sceneUv.y * 260.0 - uTime * 4.8 + uPhase * 2.0), 2.5);
-        lanternShimmer = shimmerEnv * waveBreak * smoothstep(0.28, 0.90, uNightFactor) * 0.65;
+        float waveBreak = pow(0.5 + 0.5 * sin(sceneUv.y * 260.0 - uTime * 4.6 + uPhase * 2.0), 2.6);
+        lanternShimmer = shimmerEnv * waveBreak * smoothstep(0.30, 0.90, uNightFactor) * 0.58;
       }
 
-      float waterMaskSmooth = smoothstep(0.22, 0.65, wCov);
-      vec3 foamCol = mix(vec3(0.95, 1.02, 0.98), vec3(0.32, 0.52, 0.74), uNightFactor) * max(uKeyTint, vec3(0.38));
-      vec3 darkRefl = vec3(0.015, 0.035, 0.045);
-      vec3 lanternCol = vec3(1.15, 0.58, 0.16);
+      float waterMaskSmooth = smoothstep(0.24, 0.66, wCov);
+      vec3 foamCol = mix(vec3(0.76, 0.88, 0.84), vec3(0.24, 0.40, 0.60), uNightFactor) * max(uKeyTint, vec3(0.36));
+      vec3 darkRefl = vec3(0.012, 0.028, 0.036);
+      vec3 lanternCol = vec3(1.05, 0.54, 0.14);
 
-      float reflAlpha = reflMask * reflRipple * 0.42 * waterMaskSmooth * uOpacity;
-      float foamAlpha = wakeFoam * mix(0.62, 0.38, uNightFactor) * waterMaskSmooth * uOpacity;
+      float reflAlpha = reflCombined * 0.52 * waterMaskSmooth * uOpacity;
+      float foamAlpha = wakeFoam * mix(0.46, 0.28, uNightFactor) * waterMaskSmooth * uOpacity;
       float lantAlpha = lanternShimmer * waterMaskSmooth * uOpacity;
-      float outAlpha = clamp(max(max(reflAlpha, foamAlpha), lantAlpha), 0.0, 0.72);
+      float outAlpha = clamp(max(max(reflAlpha, foamAlpha), lantAlpha), 0.0, 0.70);
       if (outAlpha < 0.008) discard;
 
       vec3 col = mix(darkRefl, foamCol, clamp(foamAlpha / max(max(reflAlpha, foamAlpha), 0.001), 0.0, 1.0));
-      col += lanternCol * (lanternShimmer * 1.45);
+      col += lanternCol * (lanternShimmer * 1.35);
       vec3 enc = col / (vec3(1.0) + max(col, vec3(0.0)));
-      // Premultiply RGB by outAlpha for silky translucent PixiJS WebGL blending!
       gl_FragColor = vec4(clamp(enc, 0.0, 0.99) * outAlpha, outAlpha);
+    }
+  `;
+
+  // =========================================================================
+  // 4B. L3 ANIMATED 4-FRAME OIL-PAINTED BLACKSMITH SHADER (SYNCED DAY/NIGHT!)
+  // =========================================================================
+  const SMITH_LIT_FRAG = `
+    precision highp float;
+    varying vec2 vUv;
+
+    uniform sampler2D uStripTex;      // 4-frame horizontal RGBA WebP strip (768x256)
+    uniform float uFrameIdx;          // 0..3
+    uniform float uFrameCount;        // 4.0
+    uniform vec3  uKeyTint;
+    uniform vec3  uShadowTint;
+    uniform vec3  uRimColor;
+    uniform float uNightFactor;
+    uniform float uAnvilFlash;        // brief bright orange metal bounce on strike frame 2!
+    uniform float uTime;
+
+    void main(void) {
+      vec2 loc = vUv;
+      // Soft ground contact shadow right under planted boots (bottom 9% of cell)
+      float footShadow = exp(-pow((loc.x - 0.39) / 0.24, 2.0) - pow((loc.y - 0.96) / 0.035, 2.0)) * 0.42;
+
+      vec2 stripUv = vec2((uFrameIdx + clamp(loc.x, 0.005, 0.995)) / uFrameCount, clamp(loc.y, 0.005, 0.995));
+      vec4 tex = texture2D(uStripTex, stripUv);
+
+      if (tex.a < 0.08) {
+        if (footShadow < 0.01) discard;
+        vec3 sc = vec3(0.015, 0.012, 0.010);
+        gl_FragColor = vec4(sc * footShadow, footShadow);
+        return;
+      }
+
+      vec3 alb = pow(max(tex.rgb, vec3(0.0)), vec3(2.2));
+      float lum = dot(alb, vec3(0.2126, 0.7152, 0.0722));
+      vec3 gradeTint = mix(uShadowTint, uKeyTint, smoothstep(0.04, 0.50, lum));
+      vec3 lit = alb * gradeTint;
+      lit += alb * uRimColor * (0.18 * (1.0 - loc.y) * (1.0 - loc.x * 0.5));
+
+      // Warm molten-orange bounce light from the glowing blade & hearth at lower-right!
+      float dAnvil = length((loc - vec2(0.86, 0.62)) * vec2(1.0, 1.25));
+      float bounce = exp(-dAnvil * dAnvil * 2.4);
+      float flick = 0.90 + 0.10 * sin(uTime * 7.8);
+      float forgeAmt = mix(0.20, 1.35, smoothstep(0.18, 0.92, uNightFactor)) * flick + uAnvilFlash * 0.95;
+      lit += alb * vec3(1.05, 0.42, 0.09) * (bounce * forgeAmt);
+
+      vec3 enc = lit / (vec3(1.0) + max(lit, vec3(0.0)));
+      float outA = clamp(tex.a, 0.0, 1.0);
+      gl_FragColor = vec4(clamp(enc, 0.0, 0.992) * outA, outA);
     }
   `;
 
@@ -623,16 +747,13 @@
     vec3 sampleBright(vec2 uv) {
       vec3 h = decodeHDR(texture2D(uSceneTex, clamp(uv, vec2(0.002), vec2(0.998))).rgb);
       float lum = dot(h, vec3(0.2126, 0.7152, 0.0722));
-      // Crisp HDR threshold: strictly blooms glowing night fires/windows without cloudy fog halos
       float knee = smoothstep(1.30, 2.75, lum);
       return h * knee;
     }
 
     void main(void) {
-      // Subtle depth-weighted 2.5D parallax (foreground shifts subtly faster than mountains)
       float d0 = unpackRG16(texture2D(uDepthTex, vUv).rgb);
       vec2 pUv = vUv + uParallax * (0.48 - d0);
-      // Second tap refinement reduces parallax edge smearing
       float d1 = unpackRG16(texture2D(uDepthTex, clamp(pUv, vec2(0.002), vec2(0.998))).rgb);
       vec2 uv = clamp(vUv + uParallax * (0.48 - mix(d0, d1, 0.5)), vec2(0.001), vec2(0.999));
 
@@ -642,7 +763,6 @@
         return;
       }
 
-      // Gentle Contrast-Adaptive Sharpening preserving painterly brushstroke crispness
       vec3 n = texture2D(uSceneTex, uv + vec2(0.0, -uTexelSize.y)).rgb;
       vec3 s = texture2D(uSceneTex, uv + vec2(0.0,  uTexelSize.y)).rgb;
       vec3 e = texture2D(uSceneTex, uv + vec2( uTexelSize.x, 0.0)).rgb;
@@ -654,7 +774,6 @@
       vec3 sharpEnc = clamp((center.rgb + (n + s + e + w) * wt) / (1.0 + 4.0 * wt), 0.0, 0.985);
       vec3 hdr = decodeHDR(sharpEnc);
 
-      // Restrained 2-ring Gaussian HDR Bloom for crisp candle/forge glow (no fuzzy fog balls!)
       vec3 bloom = sampleBright(uv) * 0.34;
       float totalW = 0.34;
       for (int r = 1; r <= 2; r++) {
@@ -670,7 +789,6 @@
       bloom /= max(totalW, 0.001);
       hdr += bloom * uBloomStrength;
 
-      // Balanced Filmic Tone Mapping + very subtle cinematic vignette
       vec3 mapped = acesFilmic(hdr * 1.08);
       vec2 vig = uv * 2.0 - 1.0;
       mapped *= clamp(1.0 - dot(vig, vig) * 0.065, 0.88, 1.0);
@@ -693,11 +811,6 @@
     return [v[0] / l, v[1] / l, v[2] / l];
   }
 
-  // Carefully calibrated for Style E impasto oil paintings:
-  //   6.2  破晓 (Dawn)       : Rose-gold eastern sun, cool lavender mountain mist
-  //   13.0 正午 (Noon)       : Radiant master oil painting fidelity + crisp daylight
-  //   17.8 黄金夕阳 (Dusk)   : Molten bronze-amber low-angle raking light + indigo canyon shadows
-  //   22.6 深夜灯火 (Night)  : Serene moonlit Prussian-blue oil painting + blazing zone lights
   const TOD_KEYS = [
     { h: 4.5,  sun: [-0.35, -0.45, 0.82], key: [0.10, 0.15, 0.30], shd: [0.04, 0.07, 0.16], rim: [0.24, 0.36, 0.68], rimS: 0.22, fog: [0.035, 0.065, 0.15], fogS: 0.38, night: 1.00, cloud: 0.04 },
     { h: 6.2,  sun: [ 0.72, -0.32, 0.61], key: [0.98, 0.90, 0.88], shd: [0.54, 0.62, 0.84], rim: [0.96, 0.66, 0.52], rimS: 0.22, fog: [0.46, 0.47, 0.58],  fogS: 0.28, night: 0.34, cloud: 0.45 },
@@ -735,14 +848,14 @@
   }
 
   // =========================================================================
-  // 7. PROCEDURAL PARTICLE TEXTURES (MULTI-LOBE SMOKE, FLAMES, RIPPLES, EMBERS)
+  // 7. SOFT PAINTERLY PROCEDURAL TEXTURES (ZERO PLASTIC VECTORS!)
   // =========================================================================
   function createSmokeVariants() {
-    // 3 organic painterly curl-cloud smoke brush variants (zero uniform cotton-ball beads!)
+    // 3 organic multi-lobe impasto curl-cloud smoke brush variants
     const layouts = [
-      [[46, 50, 34, 0.34], [32, 42, 24, 0.26], [62, 46, 25, 0.24], [50, 32, 22, 0.22], [40, 62, 20, 0.18]],
-      [[50, 46, 32, 0.32], [35, 54, 26, 0.25], [64, 38, 22, 0.24], [42, 34, 24, 0.20], [58, 60, 22, 0.19]],
-      [[48, 48, 30, 0.30], [30, 48, 22, 0.24], [64, 52, 24, 0.24], [52, 30, 26, 0.22], [38, 36, 18, 0.18]],
+      [[46, 50, 34, 0.32], [32, 42, 24, 0.25], [62, 46, 25, 0.23], [50, 32, 22, 0.21], [40, 62, 20, 0.17]],
+      [[50, 46, 32, 0.30], [35, 54, 26, 0.24], [64, 38, 22, 0.23], [42, 34, 24, 0.19], [58, 60, 22, 0.18]],
+      [[48, 48, 30, 0.29], [30, 48, 22, 0.23], [64, 52, 24, 0.23], [52, 30, 26, 0.21], [38, 36, 18, 0.17]],
     ];
     return layouts.map((blobs) => {
       const c = document.createElement('canvas');
@@ -751,7 +864,7 @@
       for (const [bx, by, br, ba] of blobs) {
         const g = ctx.createRadialGradient(bx, by, 1.5, bx, by, br);
         g.addColorStop(0.0, `rgba(255,255,255,${ba})`);
-        g.addColorStop(0.45, `rgba(255,255,255,${ba * 0.52})`);
+        g.addColorStop(0.45, `rgba(255,255,255,${ba * 0.50})`);
         g.addColorStop(0.78, `rgba(255,255,255,${ba * 0.14})`);
         g.addColorStop(1.0, 'rgba(255,255,255,0)');
         ctx.fillStyle = g;
@@ -762,53 +875,105 @@
   }
 
   function createFlameTexture() {
-    // Organic flickering oil-painted flame tongue (tapered teardrop)
+    // Ultra-restrained warm amber night-only ember whisper (NEVER washes out painted flames in daylight!)
     const c = document.createElement('canvas');
     c.width = 32; c.height = 48;
     const ctx = c.getContext('2d');
     ctx.save();
     ctx.translate(16, 34);
-    ctx.scale(0.72, 1.0);
-    const g = ctx.createRadialGradient(0, -4, 1, 0, -8, 22);
-    g.addColorStop(0.0, 'rgba(255, 242, 178, 0.95)');
-    g.addColorStop(0.32, 'rgba(255, 168, 52, 0.72)');
-    g.addColorStop(0.68, 'rgba(220, 74, 16, 0.26)');
-    g.addColorStop(1.0, 'rgba(180, 42, 8, 0.0)');
+    ctx.scale(0.65, 1.0);
+    const g = ctx.createRadialGradient(0, -4, 1, 0, -8, 20);
+    g.addColorStop(0.0, 'rgba(255, 210, 118, 0.72)');
+    g.addColorStop(0.38, 'rgba(245, 132, 34, 0.45)');
+    g.addColorStop(0.74, 'rgba(195, 58, 12, 0.14)');
+    g.addColorStop(1.0, 'rgba(160, 34, 6, 0.0)');
     ctx.fillStyle = g;
     ctx.beginPath();
-    ctx.moveTo(0, -32);
-    ctx.quadraticCurveTo(18, -8, 12, 10);
-    ctx.quadraticCurveTo(0, 14, -12, 10);
-    ctx.quadraticCurveTo(-18, -8, 0, -32);
+    ctx.moveTo(0, -28);
+    ctx.quadraticCurveTo(15, -6, 10, 8);
+    ctx.quadraticCurveTo(0, 12, -10, 8);
+    ctx.quadraticCurveTo(-15, -6, 0, -28);
     ctx.fill();
     ctx.restore();
     return PIXI.Texture.from(c);
   }
 
   function createRippleRingTexture() {
-    // Delicate perspective-foreshortened elliptical lapping ripple around harbor jetties
+    // Soft broken painterly water-glint arcs (drawn at circular aspect here, flattened via scaleY=0.35*scaleX in 2.5D!)
     const c = document.createElement('canvas');
-    c.width = 64; c.height = 32;
+    c.width = 96; c.height = 96;
     const ctx = c.getContext('2d');
     ctx.save();
-    ctx.translate(32, 16);
-    ctx.scale(1.0, 0.48);
-    ctx.strokeStyle = 'rgba(220, 242, 240, 0.75)';
-    ctx.lineWidth = 2.0;
-    ctx.beginPath();
-    ctx.arc(0, 0, 24, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.strokeStyle = 'rgba(220, 242, 240, 0.28)';
-    ctx.lineWidth = 4.5;
-    ctx.beginPath();
-    ctx.arc(0, 0, 24, 0, Math.PI * 2);
-    ctx.stroke();
+    ctx.translate(48, 48);
+    const arcs = [
+      [0.15, 1.45, 0.45, 3.0],
+      [1.85, 2.95, 0.35, 2.5],
+      [3.35, 4.75, 0.48, 3.0],
+      [5.10, 6.05, 0.32, 2.2],
+    ];
+    for (const [a0, a1, alpha, lw] of arcs) {
+      ctx.strokeStyle = `rgba(196, 224, 218, ${alpha * 0.42})`;
+      ctx.lineWidth = lw + 3.5;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.arc(0, 0, 36, a0, a1);
+      ctx.stroke();
+
+      ctx.strokeStyle = `rgba(214, 236, 232, ${alpha})`;
+      ctx.lineWidth = lw;
+      ctx.beginPath();
+      ctx.arc(0, 0, 36, a0, a1);
+      ctx.stroke();
+    }
     ctx.restore();
     return PIXI.Texture.from(c);
   }
 
+  function createBannerFrames(isCrimson) {
+    // 4-frame soft-edged miniature painterly cloth pennant textures (ZERO sharp black vector triangles!)
+    const frames = [];
+    const baseCol = isCrimson ? [146, 52, 40] : [178, 134, 62];
+    const hiCol   = isCrimson ? [178, 76, 54] : [208, 168, 86];
+    const shdCol  = isCrimson ? [96, 32, 26]  : [122, 86, 38];
+    for (let f = 0; f < 4; f++) {
+      const ph = (f / 4) * Math.PI * 2;
+      const c = document.createElement('canvas');
+      c.width = 28; c.height = 24;
+      const ctx = c.getContext('2d');
+      // Delicate weathered timber mast (anchored at x=4, y=22)
+      ctx.strokeStyle = 'rgba(110, 88, 66, 0.85)';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(4, 22);
+      ctx.lineTo(4, 4);
+      ctx.stroke();
+
+      // Multi-segment soft-feathered fluttering woven cloth ribbon
+      const y1 = 7.5 + Math.sin(ph) * 1.4;
+      const y2 = 8.4 + Math.sin(ph - 1.3) * 2.2;
+      const y3 = 9.0 + Math.sin(ph - 2.5) * 2.6;
+      const grad = ctx.createLinearGradient(5, 5, 22, 12);
+      grad.addColorStop(0.0, `rgba(${hiCol[0]},${hiCol[1]},${hiCol[2]},0.90)`);
+      grad.addColorStop(0.45, `rgba(${baseCol[0]},${baseCol[1]},${baseCol[2]},0.86)`);
+      grad.addColorStop(0.85, `rgba(${shdCol[0]},${shdCol[1]},${shdCol[2]},0.72)`);
+      grad.addColorStop(1.0, `rgba(${shdCol[0]},${shdCol[1]},${shdCol[2]},0.0)`);
+      ctx.filter = 'blur(0.6px)';
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.moveTo(4.5, 4.8);
+      ctx.quadraticCurveTo(11, y1 - 2.2, 16, y2 - 1.5);
+      ctx.quadraticCurveTo(20, y3 - 0.6, 23.5, y3);
+      ctx.quadraticCurveTo(19, y2 + 1.4, 15, y2 + 1.8);
+      ctx.quadraticCurveTo(10, y1 + 2.4, 4.5, 10.2);
+      ctx.closePath();
+      ctx.fill();
+      frames.push(PIXI.Texture.from(c));
+    }
+    return frames;
+  }
+
   function createSparkTexture() {
-    // Crisp, delicate tapered ember mote / gold-leaf spark (never a fat round polka-dot!)
+    // Crisp, delicate tapered ember mote / gold-leaf spark
     const c = document.createElement('canvas');
     c.width = 16; c.height = 32;
     const ctx = c.getContext('2d');
@@ -876,20 +1041,24 @@
   }
 
   // =========================================================================
-  // 8. MAIN ENGINE CLASS
+  // 8. MAIN ENGINE CLASS (SUPPORTS BOTH L2 MULTI-ZONE & L3 SINGLE-SCENE!)
   // =========================================================================
   class PainterlyZoneEngine {
     constructor(opts) {
       this.container = opts.container;
       this.sceneDir = (opts.sceneDir || './assets/scenes_e/bronze_land').replace(/\/$/, '');
-      this.atlasUrl = opts.atlasUrl || './assets/atlases/hd_actors_atlas.json';
-      this.atlasImgUrl = opts.atlasImgUrl || './assets/atlases/hd_actors_atlas.webp';
       this.onHoverZone = opts.onHoverZone || null;
+      this.onClickZone = opts.onClickZone || null;
       this.onZoneStateChange = opts.onZoneStateChange || null;
       this.onZoomChange = opts.onZoomChange || null;
       this.onFps = opts.onFps || null;
 
       this.manifest = null;
+      this.isSingleMode = false;
+      this.pausedRender = false;
+      this.shipMeta = null;
+      this.texShipAtlas = null;
+      this.texSmithStrip = null;
       this.app = null;
       this.W = 1344;
       this.H = 756;
@@ -914,6 +1083,7 @@
       this.dirtyComposite = true;
       this.elapsed = 0;
       this._ships = [];
+      this._smith = null;
       this._smokePuffs = [];
       this._sparks = [];
       this._flames = [];
@@ -921,6 +1091,7 @@
       this._birds = [];
       this._ripples = [];
       this._smokeTimer = 0;
+      this._steamTimer = 0;
       this._beaconSmokeTimer = 0;
       this._brazierSmokeTimer = 0;
       this._emberTimer = 0;
@@ -930,49 +1101,77 @@
       this._fpsLast = performance.now();
     }
 
+    _makeBlackTex() {
+      const c = document.createElement('canvas');
+      c.width = 2; c.height = 2;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#000000';
+      ctx.fillRect(0, 0, 2, 2);
+      return PIXI.Texture.from(c);
+    }
+
     async init() {
       const bust = '?v=' + Date.now();
-      const [manifest, atlasJson] = await Promise.all([
-        fetch(`${this.sceneDir}/scene_manifest.json${bust}`).then((r) => {
-          if (!r.ok) throw new Error('HTTP ' + r.status + ' loading scene_manifest.json');
-          return r.json();
-        }),
-        fetch(this.atlasUrl).then((r) => {
-          if (!r.ok) throw new Error('HTTP ' + r.status + ' loading actor atlas');
-          return r.json();
-        }),
-      ]);
+      const manifest = await fetch(`${this.sceneDir}/scene_manifest.json${bust}`).then((r) => {
+        if (!r.ok) throw new Error('HTTP ' + r.status + ' loading scene_manifest.json');
+        return r.json();
+      });
       this.manifest = manifest;
-      this.atlasJson = atlasJson;
+      this.isSingleMode = (manifest.mode === 'single');
       this.W = manifest.resolution[0];
       this.H = manifest.resolution[1];
 
-      // Load base_wild 5 channels + actor atlas
+      // Load base 6 channels (albedo, RG16 depth, soft normal, emissive, waterMask, windMask)
       const b = manifest.base;
-      const [imgBaseAlb, imgBaseDep, imgBaseNrm, imgBaseEmi, imgWater, imgAtlas] = await Promise.all([
+      const basePromises = [
         loadImage(`${this.sceneDir}/${b.albedo}${bust}`),
         loadImage(`${this.sceneDir}/${b.depth}${bust}`),
         loadImage(`${this.sceneDir}/${b.normal}${bust}`),
         loadImage(`${this.sceneDir}/${b.emissive}${bust}`),
         loadImage(`${this.sceneDir}/${b.waterMask}${bust}`),
-        loadImage(this.atlasImgUrl),
-      ]);
+        b.windMask ? loadImage(`${this.sceneDir}/${b.windMask}${bust}`) : Promise.resolve(null),
+      ];
 
-      // Load all zone textures in parallel
-      const zoneEntries = [...manifest.zones].sort((a, z) => a.zOrder - z.zOrder);
-      const loadedZones = await Promise.all(zoneEntries.map(async (z) => {
-        const promises = [
+      // Optional L2 8-direction x 4-frame impasto Bronze Galley sprite atlas
+      let shipPromise = Promise.resolve(null);
+      if (manifest.shipAtlas) {
+        shipPromise = fetch(`${this.sceneDir}/${manifest.shipAtlas}${bust}`)
+          .then((r) => {
+            if (!r.ok) throw new Error('HTTP ' + r.status + ' loading ' + manifest.shipAtlas);
+            return r.json();
+          })
+          .then(async (meta) => {
+            const img = await loadImage(`${this.sceneDir}/${meta.image}${bust}`);
+            return { meta, img };
+          });
+      }
+
+      // Optional L3 4-frame oil-painted animated Blacksmith strip
+      let smithPromise = Promise.resolve(null);
+      if (this.isSingleMode && manifest.fx && manifest.fx.smithActor && manifest.fx.smithActor.image) {
+        smithPromise = loadImage(`${this.sceneDir}/${manifest.fx.smithActor.image}${bust}`);
+      }
+
+      // Load all L2 zone textures in parallel (including wind & optional water replacement)
+      const zoneEntries = [...(manifest.zones || [])].sort((a, z) => a.zOrder - z.zOrder);
+      const zonesPromise = Promise.all(zoneEntries.map(async (z) => {
+        const imgs = await Promise.all([
           loadImage(`${this.sceneDir}/${z.assets.albedo}${bust}`),
           loadImage(`${this.sceneDir}/${z.assets.depth}${bust}`),
           loadImage(`${this.sceneDir}/${z.assets.normal}${bust}`),
           loadImage(`${this.sceneDir}/${z.assets.emissive}${bust}`),
-        ];
-        if (z.assets.water) {
-          promises.push(loadImage(`${this.sceneDir}/${z.assets.water}${bust}`));
-        }
-        const imgs = await Promise.all(promises);
+          z.assets.water ? loadImage(`${this.sceneDir}/${z.assets.water}${bust}`) : Promise.resolve(null),
+          z.assets.wind ? loadImage(`${this.sceneDir}/${z.assets.wind}${bust}`) : Promise.resolve(null),
+        ]);
         return { meta: z, imgs };
       }));
+
+      const [baseImgs, shipLoaded, smithImg, loadedZones] = await Promise.all([
+        Promise.all(basePromises),
+        shipPromise,
+        smithPromise,
+        zonesPromise,
+      ]);
 
       // Initialize PixiJS Application
       this.app = new PIXI.Application({
@@ -988,20 +1187,30 @@
 
       // Base GPU textures (NEAREST on RG16 depth is mandatory!)
       this.texBase = {
-        albedo: makePixiTex(imgBaseAlb, false),
-        depth: makePixiTex(imgBaseDep, true),
-        normal: makePixiTex(imgBaseNrm, false),
-        emissive: makePixiTex(imgBaseEmi, false),
-        water: makePixiTex(imgWater, false),
+        albedo: makePixiTex(baseImgs[0], false),
+        depth: makePixiTex(baseImgs[1], true),
+        normal: makePixiTex(baseImgs[2], false),
+        emissive: makePixiTex(baseImgs[3], false),
+        water: makePixiTex(baseImgs[4], false),
+        wind: baseImgs[5] ? makePixiTex(baseImgs[5], false) : this._makeBlackTex(),
       };
-      this.texAtlas = makePixiTex(imgAtlas, false);
+      if (shipLoaded) {
+        this.shipMeta = shipLoaded.meta;
+        this.texShipAtlas = makePixiTex(shipLoaded.img, false);
+      }
+      if (smithImg) {
+        this.texSmithStrip = makePixiTex(smithImg, false);
+      }
+
       this.texSmokeList = createSmokeVariants();
       this.texSmoke = this.texSmokeList[0];
       this.texFlame = createFlameTexture();
       this.texRipple = createRippleRingTexture();
+      this.texBannerCrimson = createBannerFrames(true);
+      this.texBannerGold = createBannerFrames(false);
       this.texSpark = createSparkTexture();
 
-      // Build runtime zone records + CPU alpha hit-test canvases (for zero-spoiler hover!)
+      // Build runtime zone records + CPU alpha hit-test canvases (for zero-spoiler hover & click!)
       loadedZones.forEach(({ meta, imgs }, idx) => {
         const hitCanvas = document.createElement('canvas');
         hitCanvas.width = meta.rect.w;
@@ -1032,6 +1241,7 @@
             normal: makePixiTex(imgs[2], false),
             emissive: makePixiTex(imgs[3], false),
             water: imgs[4] ? makePixiTex(imgs[4], false) : null,
+            wind: imgs[5] ? makePixiTex(imgs[5], false) : null,
           },
           alphaData,
         };
@@ -1043,14 +1253,19 @@
       this._setupLivingActors();
       this._setupCameraAndInput();
 
-      // Initial pure-wilderness composite
+      // Initial G-buffer setup / pure-wilderness composite
       this.rebuildCompositeBuffers();
 
       this.app.ticker.add(() => {
+        if (this.pausedRender) return;
         const dt = Math.min(0.05, this.app.ticker.deltaMS / 1000);
         this.step(dt);
       });
       return this.manifest;
+    }
+
+    setPausedRender(paused) {
+      this.pausedRender = !!paused;
     }
 
     _createRT(nearest) {
@@ -1066,57 +1281,73 @@
       const W = this.W, H = this.H;
       this.quadGeo = makeQuadGeo(W, H);
 
-      // Ping-pong composite targets for all 5 G-Buffer channels
-      this.rt = {
-        albedoA: this._createRT(false), albedoB: this._createRT(false),
-        depthA: this._createRT(true),   depthB: this._createRT(true),
-        normalA: this._createRT(false), normalB: this._createRT(false),
-        emiA: this._createRT(false),    emiB: this._createRT(false),
-        waterA: this._createRT(false),  waterB: this._createRT(false),
-        sceneHDR: this._createRT(false),
-      };
-      this.curRT = {
-        albedo: this.rt.albedoA,
-        depth: this.rt.depthA,
-        normal: this.rt.normalA,
-        emissive: this.rt.emiA,
-        water: this.rt.waterA,
-      };
+      if (this.isSingleMode) {
+        // L3 Single-Scene Mode: direct base textures -> only needs sceneHDR RT!
+        this.rt = { sceneHDR: this._createRT(false) };
+        this.curRT = {
+          albedo: this.texBase.albedo,
+          depth: this.texBase.depth,
+          normal: this.texBase.normal,
+          emissive: this.texBase.emissive,
+          water: this.texBase.water,
+          wind: this.texBase.wind,
+        };
+      } else {
+        // L2 Multi-Zone Mode: ping-pong composite targets for all 6 G-Buffer channels
+        this.rt = {
+          albedoA: this._createRT(false), albedoB: this._createRT(false),
+          depthA: this._createRT(true),   depthB: this._createRT(true),
+          normalA: this._createRT(false), normalB: this._createRT(false),
+          emiA: this._createRT(false),    emiB: this._createRT(false),
+          waterA: this._createRT(false),  waterB: this._createRT(false),
+          windA: this._createRT(false),   windB: this._createRT(false),
+          sceneHDR: this._createRT(false),
+        };
+        this.curRT = {
+          albedo: this.rt.albedoA,
+          depth: this.rt.depthA,
+          normal: this.rt.normalA,
+          emissive: this.rt.emiA,
+          water: this.rt.waterA,
+          wind: this.rt.windA,
+        };
 
-      // Compositor helper stage & meshes
-      this.compUniforms = {
-        uPrevTex: this.texBase.albedo,
-        uZoneTex: this.texBase.albedo,
-        uZoneRect: new Float32Array([0, 0, 1, 1]),
-        uProgress: 0,
-        uSeed: 1,
-        uMode: 0,
-      };
-      this.compMesh = new PIXI.Mesh(
-        this.quadGeo,
-        PIXI.Shader.from(BASE_VERT, CHANNEL_COMP_FRAG, this.compUniforms)
-      );
+        // Compositor helper meshes
+        this.compUniforms = {
+          uPrevTex: this.texBase.albedo,
+          uZoneTex: this.texBase.albedo,
+          uZoneRect: new Float32Array([0, 0, 1, 1]),
+          uProgress: 0,
+          uSeed: 1,
+          uMode: 0,
+        };
+        this.compMesh = new PIXI.Mesh(
+          this.quadGeo,
+          PIXI.Shader.from(BASE_VERT, CHANNEL_COMP_FRAG, this.compUniforms)
+        );
 
-      this.depthCompUniforms = {
-        uPrevDepth: this.texBase.depth,
-        uZoneDepth: this.texBase.depth,
-        uZoneRect: new Float32Array([0, 0, 1, 1]),
-        uProgress: 0,
-        uSeed: 1,
-      };
-      this.depthCompMesh = new PIXI.Mesh(
-        this.quadGeo,
-        PIXI.Shader.from(BASE_VERT, DEPTH_COMP_FRAG, this.depthCompUniforms)
-      );
+        this.depthCompUniforms = {
+          uPrevDepth: this.texBase.depth,
+          uZoneDepth: this.texBase.depth,
+          uZoneRect: new Float32Array([0, 0, 1, 1]),
+          uProgress: 0,
+          uSeed: 1,
+        };
+        this.depthCompMesh = new PIXI.Mesh(
+          this.quadGeo,
+          PIXI.Shader.from(BASE_VERT, DEPTH_COMP_FRAG, this.depthCompUniforms)
+        );
 
-      this.copySprite = new PIXI.Sprite(this.texBase.albedo);
-      this.copySprite.width = W;
-      this.copySprite.height = H;
+        this.copySprite = new PIXI.Sprite(this.texBase.albedo);
+        this.copySprite.width = W;
+        this.copySprite.height = H;
+      }
 
-      // Main Painterly Lighting Scene Pass -> sceneHDR RT
+      // Main Painterly Lighting + Wind Sway + Heat Haze Pass -> sceneHDR RT
       this.offscreenStage = new PIXI.Container();
       this.lightPosRad = new Float32Array(16 * 4);
       this.lightColInt = new Float32Array(16 * 4);
+      this.heatSources = new Float32Array(16 * 4);
 
       this.litUniforms = {
         uAlbedo: this.curRT.albedo,
@@ -1124,23 +1355,28 @@
         uNormal: this.curRT.normal,
         uEmissive: this.curRT.emissive,
         uWaterMask: this.curRT.water,
+        uWindMask: this.curRT.wind,
         uHoverMask: this.texBase.albedo,
         uResolution: new Float32Array([W, H]),
         uTime: 0,
         uDebugView: 0,
         uSunRefDir: new Float32Array(this.manifest.sunRefDir || [-0.58, -0.42, 0.70]),
         uSunDir: new Float32Array([-0.58, -0.42, 0.70]),
-        uKeyTint: new Float32Array([1.1, 1.08, 1.02]),
-        uShadowTint: new Float32Array([0.95, 0.95, 0.98]),
-        uRimColor: new Float32Array([0.9, 0.8, 0.65]),
-        uRimStrength: 0.1,
-        uFogColor: new Float32Array([0.55, 0.62, 0.72]),
-        uFogStrength: 0.12,
+        uKeyTint: new Float32Array([1.04, 1.04, 1.05]),
+        uShadowTint: new Float32Array([0.95, 0.97, 1.03]),
+        uRimColor: new Float32Array([0.72, 0.70, 0.66]),
+        uRimStrength: 0.06,
+        uFogColor: new Float32Array([0.54, 0.62, 0.74]),
+        uFogStrength: 0.10,
         uNightFactor: 0.0,
         uCloudStrength: 0.8,
+        uDepthGateWidth: this.isSingleMode ? 0.16 : 0.038,
+        uSunbeamStrength: 0.0,
         uLightCount: 0,
         uLightPosRad: this.lightPosRad,
         uLightColInt: this.lightColInt,
+        uHeatCount: 0,
+        uHeatSources: this.heatSources,
         uHoverActive: 0.0,
         uHoverRect: new Float32Array([0, 0, 1, 1]),
         uHoverPulse: 1.0,
@@ -1151,6 +1387,10 @@
         PIXI.Shader.from(BASE_VERT, PAINTERLY_LIT_FRAG, this.litUniforms)
       );
       this.offscreenStage.addChild(this.litMesh);
+
+      // L3 Oil-Painted Animated Blacksmith inside HDR stage (inherits ACES, bloom & 2.5D parallax!)
+      this.smithLayer = new PIXI.Container();
+      this.offscreenStage.addChild(this.smithLayer);
 
       // Living River & Atmospheric Layers inside sceneHDR (exact back-to-front ordering)
       this.rippleLayer = new PIXI.Container();
@@ -1172,7 +1412,7 @@
         uDepthTex: this.curRT.depth,
         uTexelSize: new Float32Array([1 / W, 1 / H]),
         uParallax: new Float32Array([0, 0]),
-        uBloomStrength: 0.45,
+        uBloomStrength: 0.30,
         uDebugView: 0,
       };
       this.postMesh = new PIXI.Mesh(
@@ -1182,7 +1422,7 @@
       this.displayContainer = new PIXI.Container();
       this.displayContainer.addChild(this.postMesh);
 
-      // Crisp post-Reinhard living accents in exact 1344x756 scene space
+      // Post-Reinhard living accents in exact 1344x756 scene space
       this.bannerLayer = new PIXI.Container();
       this.displayContainer.addChild(this.bannerLayer);
 
@@ -1202,121 +1442,154 @@
       const riverRec = this.zones.get('river');
       const horizonY = this.manifest.horizonY || 0.135;
 
-      // 1. River Merchant Fleet (3 depth-occluded galleys + matching V-bow wakes & hull reflections)
-      if (riverRec && riverRec.meta.fx && riverRec.meta.fx.shipRoute) {
-        const f = this.atlasJson.frames['hd_prop_galley'];
-        if (f) {
-          const atlasW = this.atlasJson.width || 512;
-          const atlasH = this.atlasJson.height || 512;
-          const baseH = 66;
-          const baseW = baseH * (f.w / f.h);
-          const wakeW = baseW * 2.8;
-          const wakeH = baseW * 1.9;
+      // 1. L2 River Merchant Fleet (8-dir x 4-frame impasto oil bronze galleys + depth-occluded wakes)
+      if (!this.isSingleMode && this.texShipAtlas && this.shipMeta && riverRec && riverRec.meta.fx && riverRec.meta.fx.shipRoute) {
+        const baseW = 74;
+        const baseH = 74;
+        const wakeW = baseW * 2.8;
+        const wakeH = baseW * 1.9;
+        const ax = (this.shipMeta.anchor && this.shipMeta.anchor[0]) || 0.50;
+        const ay = (this.shipMeta.anchor && this.shipMeta.anchor[1]) || 0.76;
 
-          const shipConfigs = [
-            { u: riverRec.meta.fx.bridgeShipU || 0.355, speed:  0.024, phase: 0.0, sizeMult: 1.05 },
-            { u: 0.72,                                  speed: -0.021, phase: 2.6, sizeMult: 0.94 },
-            { u: 0.90,                                  speed:  0.018, phase: 4.9, sizeMult: 0.88 },
-          ];
+        const shipConfigs = [
+          { u: riverRec.meta.fx.bridgeShipU || 0.315, speed:  0.023, phase: 0.0, sizeMult: 1.04 },
+          { u: 0.72,                                  speed: -0.020, phase: 2.6, sizeMult: 0.94 },
+          { u: 0.89,                                  speed:  0.017, phase: 4.9, sizeMult: 0.90 },
+        ];
 
-          for (const cfg of shipConfigs) {
-            const ax = f.anchorX || 0.5;
-            const ay = f.anchorY || 0.86;
-            const uniforms = {
-              uAtlas: this.texAtlas,
-              uDepth: this.curRT.depth,
-              uFrameRect: new Float32Array([f.x / atlasW, f.y / atlasH, f.w / atlasW, f.h / atlasH]),
-              uScenePos: new Float32Array([0.5, 0.5]),
-              uSceneSize: new Float32Array([baseW / this.W, baseH / this.H]),
-              uAnchor: new Float32Array([ax, ay]),
-              uFlipX: 1.0,
-              uWaterDepth: 0.35,
-              uMastDepthSlope: 0.022,
-              uOpacity: 0.0,
-              uKeyTint: this.litUniforms.uKeyTint,
-              uRimColor: this.litUniforms.uRimColor,
-              uNightFactor: 0.0,
-              uTime: 0.0,
-              uPhase: cfg.phase,
-            };
-            const geo = new PIXI.Geometry()
-              .addAttribute('aVertexPosition', [
-                -baseW * ax,       -baseH * ay,
-                 baseW * (1 - ax), -baseH * ay,
-                 baseW * (1 - ax),  baseH * (1 - ay),
-                -baseW * ax,        baseH * (1 - ay),
-              ], 2)
-              .addAttribute('aUvs', [0, 0, 1, 0, 1, 1, 0, 1], 2)
-              .addIndex([0, 1, 2, 0, 2, 3]);
-            const mesh = new PIXI.Mesh(geo, PIXI.Shader.from(BASE_VERT, SHIP_OCCLUDE_FRAG, uniforms));
-            this.shipLayer.addChild(mesh);
+        for (const cfg of shipConfigs) {
+          const uniforms = {
+            uShipAtlas: this.texShipAtlas,
+            uDepth: this.curRT.depth,
+            uDirA: 7.0,
+            uDirB: 7.0,
+            uDirBlend: 0.0,
+            uRowFrame: 0.0,
+            uBowUv: new Float32Array([0.76, 0.56]),
+            uScenePos: new Float32Array([0.5, 0.5]),
+            uSceneSize: new Float32Array([baseW / this.W, baseH / this.H]),
+            uAnchor: new Float32Array([ax, ay]),
+            uWaterDepth: 0.25,
+            uMastDepthSlope: 0.022,
+            uOpacity: 0.0,
+            uKeyTint: this.litUniforms.uKeyTint,
+            uShadowTint: this.litUniforms.uShadowTint,
+            uRimColor: this.litUniforms.uRimColor,
+            uNightFactor: 0.0,
+            uTime: 0.0,
+            uPhase: cfg.phase,
+          };
+          const geo = new PIXI.Geometry()
+            .addAttribute('aVertexPosition', [
+              -baseW * ax,       -baseH * ay,
+               baseW * (1 - ax), -baseH * ay,
+               baseW * (1 - ax),  baseH * (1 - ay),
+              -baseW * ax,        baseH * (1 - ay),
+            ], 2)
+            .addAttribute('aUvs', [0, 0, 1, 0, 1, 1, 0, 1], 2)
+            .addIndex([0, 1, 2, 0, 2, 3]);
+          const mesh = new PIXI.Mesh(geo, PIXI.Shader.from(BASE_VERT, SHIP_OCCLUDE_FRAG, uniforms));
+          this.shipLayer.addChild(mesh);
 
-            const wakeUniforms = {
-              uDepth: this.curRT.depth,
-              uWaterMask: this.curRT.water,
-              uScenePos: new Float32Array([0.5, 0.5]),
-              uSceneSize: new Float32Array([wakeW / this.W, wakeH / this.H]),
-              uHeading: new Float32Array([1.0, 0.0]),
-              uHorizonY: horizonY,
-              uOpacity: 0.0,
-              uKeyTint: this.litUniforms.uKeyTint,
-              uNightFactor: 0.0,
-              uTime: 0.0,
-              uPhase: cfg.phase,
-            };
-            const wakeGeo = new PIXI.Geometry()
-              .addAttribute('aVertexPosition', [
-                -wakeW * 0.5, -wakeH * 0.5,
-                 wakeW * 0.5, -wakeH * 0.5,
-                 wakeW * 0.5,  wakeH * 0.5,
-                -wakeW * 0.5,  wakeH * 0.5,
-              ], 2)
-              .addAttribute('aUvs', [0, 0, 1, 0, 1, 1, 0, 1], 2)
-              .addIndex([0, 1, 2, 0, 2, 3]);
-            const wakeMesh = new PIXI.Mesh(wakeGeo, PIXI.Shader.from(BASE_VERT, SHIP_WAKE_FRAG, wakeUniforms));
-            this.wakeLayer.addChild(wakeMesh);
+          const wakeUniforms = {
+            uDepth: this.curRT.depth,
+            uWaterMask: this.curRT.water,
+            uScenePos: new Float32Array([0.5, 0.5]),
+            uSceneSize: new Float32Array([wakeW / this.W, wakeH / this.H]),
+            uHeading: new Float32Array([1.0, 0.0]),
+            uHorizonY: horizonY,
+            uOpacity: 0.0,
+            uKeyTint: this.litUniforms.uKeyTint,
+            uNightFactor: 0.0,
+            uTime: 0.0,
+            uPhase: cfg.phase,
+          };
+          const wakeGeo = new PIXI.Geometry()
+            .addAttribute('aVertexPosition', [
+              -wakeW * 0.5, -wakeH * 0.5,
+               wakeW * 0.5, -wakeH * 0.5,
+               wakeW * 0.5,  wakeH * 0.5,
+              -wakeW * 0.5,  wakeH * 0.5,
+            ], 2)
+            .addAttribute('aUvs', [0, 0, 1, 0, 1, 1, 0, 1], 2)
+            .addIndex([0, 1, 2, 0, 2, 3]);
+          const wakeMesh = new PIXI.Mesh(wakeGeo, PIXI.Shader.from(BASE_VERT, SHIP_WAKE_FRAG, wakeUniforms));
+          this.wakeLayer.addChild(wakeMesh);
 
-            this._ships.push({
-              mesh,
-              uniforms,
-              wakeMesh,
-              wakeUniforms,
-              baseW,
-              baseH,
-              wakeW,
-              wakeH,
-              u: cfg.u,
-              speed: cfg.speed,
-              phase: cfg.phase,
-              sizeMult: cfg.sizeMult,
-            });
-          }
+          this._ships.push({
+            mesh,
+            uniforms,
+            wakeMesh,
+            wakeUniforms,
+            baseW,
+            baseH,
+            wakeW,
+            wakeH,
+            u: cfg.u,
+            speed: cfg.speed,
+            phase: cfg.phase,
+            sizeMult: cfg.sizeMult,
+          });
         }
       }
 
-      // 2. Live Dancing Painterly Fire Tongues (furnaces, temple braziers, bridge braziers & watchtower beacon)
+      // 1B. L3 Animated 4-Frame Oil-Painted Blacksmith (anchored directly onto courtyard stone!)
+      if (this.isSingleMode && this.texSmithStrip && this.manifest.fx && this.manifest.fx.smithActor) {
+        const sa = this.manifest.fx.smithActor;
+        const fw = sa.frameWidth || 192;
+        const fh = sa.frameHeight || 256;
+        const ax = (sa.anchor && sa.anchor[0]) || 76;
+        const ay = (sa.anchor && sa.anchor[1]) || 248;
+        const smithUniforms = {
+          uStripTex: this.texSmithStrip,
+          uFrameIdx: 0.0,
+          uFrameCount: Number(sa.frameCount || 4),
+          uKeyTint: this.litUniforms.uKeyTint,
+          uShadowTint: this.litUniforms.uShadowTint,
+          uRimColor: this.litUniforms.uRimColor,
+          uNightFactor: 0.0,
+          uAnvilFlash: 0.0,
+          uTime: 0.0,
+        };
+        const smithGeo = new PIXI.Geometry()
+          .addAttribute('aVertexPosition', [
+            -ax,      -ay,
+             fw - ax, -ay,
+             fw - ax,  fh - ay,
+            -ax,       fh - ay,
+          ], 2)
+          .addAttribute('aUvs', [0, 0, 1, 0, 1, 1, 0, 1], 2)
+          .addIndex([0, 1, 2, 0, 2, 3]);
+        const smithMesh = new PIXI.Mesh(
+          smithGeo,
+          PIXI.Shader.from(BASE_VERT, SMITH_LIT_FRAG, smithUniforms)
+        );
+        smithMesh.position.set(sa.u * this.W, sa.v * this.H);
+        smithMesh.scale.set(sa.scale || 0.88);
+        this.smithLayer.addChild(smithMesh);
+        this._smith = {
+          mesh: smithMesh,
+          uniforms: smithUniforms,
+          cfg: sa,
+          lastFrame: -1,
+          flash: 0.0,
+          lockedFrame: null,
+        };
+      }
+
+      // 2. Dusk/Night-ONLY Ultra-Restrained Amber Ember Whispers (0% daytime white washout!)
       const addFlame = (zoneId, u, v, scale, kind) => {
-        const outer = new PIXI.Sprite(this.texFlame);
-        outer.anchor.set(0.5, 0.88);
-        outer.blendMode = PIXI.BLEND_MODES.ADD;
-        outer.position.set(u * this.W, v * this.H);
-        outer.tint = (kind === 'forge') ? 0xff7020 : 0xff9a34;
-        outer.alpha = 0;
-
-        const core = new PIXI.Sprite(this.texFlame);
-        core.anchor.set(0.5, 0.88);
-        core.blendMode = PIXI.BLEND_MODES.ADD;
-        core.position.set(u * this.W, v * this.H + 1);
-        core.tint = 0xffe49c;
-        core.alpha = 0;
-
-        this.flameLayer.addChild(outer);
-        this.flameLayer.addChild(core);
+        const sp = new PIXI.Sprite(this.texFlame);
+        sp.anchor.set(0.5, 0.88);
+        sp.blendMode = PIXI.BLEND_MODES.ADD;
+        sp.position.set(u * this.W, v * this.H);
+        sp.tint = (kind === 'forge') ? 0xff7020 : 0xff9834;
+        sp.alpha = 0;
+        this.flameLayer.addChild(sp);
         this._flames.push({
           zoneId,
           kind,
-          outer,
-          core,
+          sp,
           baseX: u * this.W,
           baseY: v * this.H,
           scale,
@@ -1324,59 +1597,73 @@
         });
       };
 
-      const indRec = this.zones.get('industry');
-      if (indRec && indRec.meta.fx && indRec.meta.fx.furnaces) {
-        for (const fn of indRec.meta.fx.furnaces) {
-          addFlame('industry', fn.u, fn.v, 0.48 * (fn.scale || 1.0), 'forge');
+      if (this.isSingleMode) {
+        const fx = this.manifest.fx || {};
+        for (const fn of (fx.furnaces || [])) {
+          addFlame(null, fn.u, fn.v, 0.56 * (fn.scale || 1.0), 'forge');
         }
-      }
-      const cenRec = this.zones.get('center');
-      if (cenRec && cenRec.meta.fx && cenRec.meta.fx.braziers) {
-        for (const bz of cenRec.meta.fx.braziers) {
-          addFlame('center', bz.u, bz.v, 0.28 * (bz.scale || 1.0), 'brazier');
-        }
-      }
-      if (riverRec && riverRec.meta.fx) {
-        if (riverRec.meta.fx.braziers) {
-          for (const bz of riverRec.meta.fx.braziers) {
-            addFlame('river', bz.u, bz.v, 0.32 * (bz.scale || 1.0), 'brazier');
+      } else {
+        const indRec = this.zones.get('industry');
+        if (indRec && indRec.meta.fx && indRec.meta.fx.furnaces) {
+          for (const fn of indRec.meta.fx.furnaces) {
+            addFlame('industry', fn.u, fn.v, 0.36 * (fn.scale || 1.0), 'forge');
           }
         }
-        if (riverRec.meta.fx.beacon) {
-          const bc = riverRec.meta.fx.beacon;
-          addFlame('river', bc.u, bc.v, 0.46 * (bc.scale || 1.0), 'beacon');
+        const cenRec = this.zones.get('center');
+        if (cenRec && cenRec.meta.fx && cenRec.meta.fx.braziers) {
+          for (const bz of cenRec.meta.fx.braziers) {
+            addFlame('center', bz.u, bz.v, 0.22 * (bz.scale || 1.0), 'brazier');
+          }
         }
-      }
+        const qRec = this.zones.get('quarry');
+        if (qRec && qRec.meta.pointLights) {
+          for (const pl of qRec.meta.pointLights) {
+            addFlame('quarry', pl.u, pl.v, 0.20, 'brazier');
+          }
+        }
+        if (riverRec && riverRec.meta.fx) {
+          for (const bz of (riverRec.meta.fx.braziers || [])) {
+            addFlame('river', bz.u, bz.v, 0.25 * (bz.scale || 1.0), 'brazier');
+          }
+          if (riverRec.meta.fx.beacon) {
+            const bc = riverRec.meta.fx.beacon;
+            addFlame('river', bc.u, bc.v, 0.36 * (bc.scale || 1.0), 'beacon');
+          }
+        }
 
-      // 3. Citadel Royal Pennants fluttering in the valley wind (strictly tied to 'center' unlock)
-      if (cenRec && cenRec.meta.fx && cenRec.meta.fx.banners) {
-        for (const bn of cenRec.meta.fx.banners) {
+        // 3. Soft-Edged 4-Frame Painterly Citadel Cloth Pennants (ZERO hard black vector triangles!)
+        if (cenRec && cenRec.meta.fx && cenRec.meta.fx.banners) {
+          for (const bn of cenRec.meta.fx.banners) {
+            const isCrimson = bn.color !== 'gold';
+            const frames = isCrimson ? this.texBannerCrimson : this.texBannerGold;
+            const sp = new PIXI.Sprite(frames[0]);
+            sp.anchor.set(4 / 28, 22 / 24);
+            sp.position.set(bn.u * this.W, bn.v * this.H);
+            sp.scale.set((bn.scale || 0.75) * 0.78);
+            sp.visible = false;
+            this.bannerLayer.addChild(sp);
+            this._banners.push({
+              zoneId: 'center',
+              sp,
+              frames,
+              phase: Math.random() * 6.28,
+            });
+          }
+        }
+
+        // 4. Distant Canyon-Scale Atmospheric Birds (tiny feathered silhouettes blended into haze!)
+        const birdConfigs = [
+          { cx: 0.24, cy: 0.18, rx: 0.085, ry: 0.022, speed:  0.14, phase: 0.4, size: 2.1, flapFreq: 5.4 },
+          { cx: 0.28, cy: 0.20, rx: 0.075, ry: 0.020, speed:  0.15, phase: 1.2, size: 1.8, flapFreq: 6.1 },
+          { cx: 0.62, cy: 0.15, rx: 0.110, ry: 0.026, speed: -0.12, phase: 2.5, size: 2.0, flapFreq: 5.0 },
+          { cx: 0.72, cy: 0.22, rx: 0.095, ry: 0.028, speed:  0.13, phase: 4.1, size: 2.2, flapFreq: 5.7 },
+          { cx: 0.48, cy: 0.13, rx: 0.120, ry: 0.018, speed: -0.11, phase: 5.2, size: 1.7, flapFreq: 6.4 },
+        ];
+        for (const bc of birdConfigs) {
           const gfx = new PIXI.Graphics();
-          gfx.position.set(bn.u * this.W, bn.v * this.H);
-          gfx.visible = false;
-          this.bannerLayer.addChild(gfx);
-          this._banners.push({
-            zoneId: 'center',
-            gfx,
-            scale: bn.scale || 1.0,
-            isCrimson: bn.color !== 'gold',
-            phase: Math.random() * 6.28,
-          });
+          this.birdLayer.addChild(gfx);
+          this._birds.push({ gfx, ...bc });
         }
-      }
-
-      // 4. Always-On Soaring Canyon Birds (graceful thermals in daylight/dusk, fade completely at night!)
-      const birdConfigs = [
-        { cx: 0.24, cy: 0.19, rx: 0.085, ry: 0.024, speed:  0.14, phase: 0.4, size: 3.1, flapFreq: 5.4 },
-        { cx: 0.28, cy: 0.21, rx: 0.075, ry: 0.022, speed:  0.15, phase: 1.2, size: 2.6, flapFreq: 6.1 },
-        { cx: 0.62, cy: 0.16, rx: 0.110, ry: 0.028, speed: -0.12, phase: 2.5, size: 2.9, flapFreq: 5.0 },
-        { cx: 0.72, cy: 0.23, rx: 0.095, ry: 0.030, speed:  0.13, phase: 4.1, size: 3.3, flapFreq: 5.7 },
-        { cx: 0.48, cy: 0.14, rx: 0.120, ry: 0.020, speed: -0.11, phase: 5.2, size: 2.3, flapFreq: 6.4 },
-      ];
-      for (const bc of birdConfigs) {
-        const gfx = new PIXI.Graphics();
-        this.birdLayer.addChild(gfx);
-        this._birds.push({ gfx, ...bc });
       }
     }
 
@@ -1384,6 +1671,18 @@
     // Dynamic Multi-Channel Compositing (Executes ONLY when state/anim changes)
     // =========================================================================
     rebuildCompositeBuffers() {
+      if (this.isSingleMode) {
+        this.litUniforms.uAlbedo = this.texBase.albedo;
+        this.litUniforms.uDepth = this.texBase.depth;
+        this.litUniforms.uNormal = this.texBase.normal;
+        this.litUniforms.uEmissive = this.texBase.emissive;
+        this.litUniforms.uWaterMask = this.texBase.water;
+        this.litUniforms.uWindMask = this.texBase.wind;
+        this.postUniforms.uDepthTex = this.texBase.depth;
+        this.dirtyComposite = false;
+        return;
+      }
+
       const r = this.app.renderer;
       const copyTo = (srcTex, dstRT) => {
         this.copySprite.texture = srcTex;
@@ -1409,11 +1708,12 @@
         return src;
       };
 
-      // 1. Albedo, Normal, Emissive, Water
+      // 1. Albedo, Normal, Emissive, Water, Wind
       this.curRT.albedo   = compositeChannel(this.texBase.albedo,   this.rt.albedoA, this.rt.albedoB, 0, 'albedo');
       this.curRT.normal   = compositeChannel(this.texBase.normal,   this.rt.normalA, this.rt.normalB, 1, 'normal');
       this.curRT.emissive = compositeChannel(this.texBase.emissive, this.rt.emiA,    this.rt.emiB,    2, 'emissive');
       this.curRT.water    = compositeChannel(this.texBase.water,    this.rt.waterA,  this.rt.waterB,  3, 'water');
+      this.curRT.wind     = compositeChannel(this.texBase.wind,     this.rt.windA,   this.rt.windB,   3, 'wind');
 
       // 2. Lossless RG16 Depth (ping-pong NEAREST!)
       copyTo(this.texBase.depth, this.rt.depthA);
@@ -1436,6 +1736,7 @@
       this.litUniforms.uNormal = this.curRT.normal;
       this.litUniforms.uEmissive = this.curRT.emissive;
       this.litUniforms.uWaterMask = this.curRT.water;
+      this.litUniforms.uWindMask = this.curRT.wind;
       this.postUniforms.uDepthTex = this.curRT.depth;
       for (const s of this._ships) {
         s.uniforms.uDepth = this.curRT.depth;
@@ -1499,7 +1800,7 @@
         } else if (!z.unlocked) {
           const id = z.id;
           setTimeout(() => this.setZoneUnlocked(id, true), delay);
-          delay += 180;
+          delay += 160;
         }
       }
     }
@@ -1517,6 +1818,7 @@
       this.litUniforms.uDebugView = this.state.debugView;
       this.postUniforms.uDebugView = this.state.debugView;
       const showLive = (this.state.debugView === 0);
+      this.smithLayer.visible = showLive;
       this.rippleLayer.visible = showLive;
       this.wakeLayer.visible = showLive;
       this.shipLayer.visible = showLive;
@@ -1528,7 +1830,7 @@
     }
 
     // =========================================================================
-    // Camera: Pan, Zoom (0.85x ~ 2.4x), Micro-Parallax & Zero-Spoiler Hover
+    // Camera: Pan, Zoom (0.85x ~ 2.4x), Micro-Parallax, Hover & Zone Click
     // =========================================================================
     _setupCameraAndInput() {
       const wrap = this.container;
@@ -1541,22 +1843,26 @@
       };
       this._fitCamera = fitCamera;
 
-      let dragging = false, lastX = 0, lastY = 0;
+      let dragging = false, downX = 0, downY = 0, lastX = 0, lastY = 0, moved = false;
       wrap.addEventListener('pointerdown', (e) => {
-        if (e.button !== 0) return;
+        if (this.pausedRender || e.button !== 0) return;
         dragging = true;
-        lastX = e.clientX;
-        lastY = e.clientY;
+        moved = false;
+        downX = lastX = e.clientX;
+        downY = lastY = e.clientY;
         wrap.classList.add('dragging');
       });
       window.addEventListener('pointermove', (e) => {
+        if (this.pausedRender) return;
         const rect = this.app.view.getBoundingClientRect();
-        const nx = ((e.clientX - rect.left) / Math.max(rect.width, 1)) * 2 - 1;
-        const ny = ((e.clientY - rect.top) / Math.max(rect.height, 1)) * 2 - 1;
+        if (rect.width < 2 || rect.height < 2) return;
+        const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+        const ny = ((e.clientY - rect.top) / rect.height) * 2 - 1;
         this.state.parallaxTarget[0] = Math.max(-1, Math.min(1, nx));
         this.state.parallaxTarget[1] = Math.max(-1, Math.min(1, ny));
 
         if (dragging) {
+          if (Math.hypot(e.clientX - downX, e.clientY - downY) > 5) moved = true;
           this.state.panX += e.clientX - lastX;
           this.state.panY += e.clientY - lastY;
           lastX = e.clientX;
@@ -1565,11 +1871,23 @@
           this._clearHover();
           return;
         }
-        this._updateZeroSpoilerHover(e.clientX, e.clientY);
+        if (!this.isSingleMode) {
+          this._updateZeroSpoilerHover(e.clientX, e.clientY);
+        }
       });
-      window.addEventListener('pointerup', () => {
+      window.addEventListener('pointerup', (e) => {
+        if (!dragging) return;
         dragging = false;
         wrap.classList.remove('dragging');
+        if (!moved && !this.isSingleMode && !this.pausedRender && this.onClickZone) {
+          this._updateZeroSpoilerHover(e.clientX, e.clientY);
+          if (this.state.hoveredZoneId) {
+            const rec = this.zones.get(this.state.hoveredZoneId);
+            if (rec && rec.unlocked && rec.progress > 0.65) {
+              this.onClickZone(rec.meta);
+            }
+          }
+        }
       });
       wrap.addEventListener('pointerleave', () => {
         this.state.parallaxTarget[0] = 0;
@@ -1577,6 +1895,7 @@
         this._clearHover();
       });
       wrap.addEventListener('wheel', (e) => {
+        if (this.pausedRender) return;
         e.preventDefault();
         const [uvx, uvy] = this.screenToSceneUV(e.clientX, e.clientY);
         const factor = e.deltaY < 0 ? 1.11 : 1 / 1.11;
@@ -1610,7 +1929,7 @@
         (vw - drawW) * 0.5 + this.state.panX,
         (vh - drawH) * 0.5 + this.state.panY
       );
-      if (this.onZoomChange) this.onZoomChange(this.state.zoom);
+      if (this.onZoomChange && !this.pausedRender) this.onZoomChange(this.state.zoom);
     }
 
     focusUV(uvx, uvy, targetZoom) {
@@ -1737,7 +2056,6 @@
         sp.anchor.set(0.5);
         sp.blendMode = PIXI.BLEND_MODES.ADD;
         sp.position.set(r.x + lx, r.y + ly);
-        // Tiny crisp 2px-5px fine ember motes (never fat round orbs!)
         const sc = 0.13 + Math.random() * 0.21;
         sp.scale.set(sc * 0.85, sc * (1.05 + Math.random() * 0.45));
         sp.tint = palette[Math.floor(Math.random() * palette.length)];
@@ -1777,7 +2095,8 @@
       this.smokeLayer.addChild(sp);
       this._smokePuffs.push({
         sp,
-        zoneId: opts.zoneId,
+        zoneId: opts.zoneId || null,
+        isSteam: !!opts.isSteam,
         vx: (11 + Math.random() * 10) * (origin.driftX || opts.driftX || 0.42),
         vy: -(opts.riseSpeed || 13) * (0.82 + Math.random() * 0.36),
         rotSpeed: (Math.random() - 0.5) * 0.42,
@@ -1792,60 +2111,61 @@
       });
     }
 
-    _spawnBrazierEmber(zoneId, u, v, isForge) {
+    _spawnBrazierEmber(zoneId, u, v, isForge, scaleBoost = 1.0) {
       const sp = new PIXI.Sprite(this.texSpark);
       sp.anchor.set(0.5);
       sp.blendMode = PIXI.BLEND_MODES.ADD;
-      sp.position.set(u * this.W + (Math.random() - 0.5) * 8, v * this.H);
-      const sc = isForge ? (0.12 + Math.random() * 0.09) : (0.09 + Math.random() * 0.07);
+      sp.position.set(u * this.W + (Math.random() - 0.5) * 10 * scaleBoost, v * this.H);
+      const sc = (isForge ? (0.11 + Math.random() * 0.08) : (0.08 + Math.random() * 0.06)) * scaleBoost;
       sp.scale.set(sc * 0.8, sc * 1.15);
       sp.tint = isForge ? 0xff7a24 : 0xffbe48;
       sp.alpha = 0;
       this.sparkLayer.addChild(sp);
       this._sparks.push({
         sp,
-        zoneId,
+        zoneId: zoneId || null,
         isDust: false,
-        vx: 5 + (Math.random() - 0.35) * 14,
-        vy: -14 - Math.random() * 16,
+        vx: (5 + (Math.random() - 0.35) * 14) * scaleBoost,
+        vy: (-14 - Math.random() * 18) * scaleBoost,
         gravity: 0,
         life: 0,
-        maxLife: 0.72 + Math.random() * 0.62,
+        maxLife: 0.72 + Math.random() * 0.65,
         delay: 0,
         baseScale: sc,
-        maxAlpha: isForge ? 0.62 : 0.44,
+        maxAlpha: isForge ? 0.58 : 0.40,
         wobble: Math.random() * 6.28,
       });
     }
 
-    _spawnAnvilSparks(anvil) {
-      // Crisp parabolic hammer-strike spark shower at bronze foundry anvil
-      const n = 7 + Math.floor(Math.random() * 4);
-      const palette = [0xfff0b8, 0xffbd48, 0xff7c24];
+    _spawnAnvilSparks(anvil, isCloseup = false) {
+      // Crisp parabolic hammer-strike spark shower at bronze foundry anvil!
+      const n = isCloseup ? (18 + Math.floor(Math.random() * 8)) : (7 + Math.floor(Math.random() * 4));
+      const palette = [0xfff4c2, 0xffc452, 0xff7e24, 0xe85614];
       for (let i = 0; i < n; i++) {
         const sp = new PIXI.Sprite(this.texSpark);
         sp.anchor.set(0.5);
         sp.blendMode = PIXI.BLEND_MODES.ADD;
-        sp.position.set(anvil.u * this.W + (Math.random() - 0.5) * 4, anvil.v * this.H);
-        const sc = 0.09 + Math.random() * 0.08;
-        sp.scale.set(sc * 0.75, sc * 1.35);
+        const spread = isCloseup ? 7 : 4;
+        sp.position.set(anvil.u * this.W + (Math.random() - 0.5) * spread, anvil.v * this.H);
+        const sc = isCloseup ? (0.15 + Math.random() * 0.14) : (0.09 + Math.random() * 0.07);
+        sp.scale.set(sc * 0.72, sc * 1.45);
         sp.tint = palette[Math.floor(Math.random() * palette.length)];
         sp.alpha = 0;
         this.sparkLayer.addChild(sp);
-        const angle = -Math.PI * (0.20 + Math.random() * 0.60);
-        const spd = 22 + Math.random() * 34;
+        const angle = -Math.PI * (0.12 + Math.random() * 0.76);
+        const spd = isCloseup ? (52 + Math.random() * 98) : (22 + Math.random() * 34);
         this._sparks.push({
           sp,
-          zoneId: 'industry',
+          zoneId: this.isSingleMode ? null : 'industry',
           isDust: false,
           vx: Math.cos(angle) * spd,
-          vy: Math.sin(angle) * spd,
-          gravity: 82,
+          vy: Math.sin(angle) * spd - (isCloseup ? 24 : 0),
+          gravity: isCloseup ? 195 : 82,
           life: 0,
-          maxLife: 0.42 + Math.random() * 0.34,
-          delay: Math.random() * 0.05,
+          maxLife: isCloseup ? (0.48 + Math.random() * 0.42) : (0.40 + Math.random() * 0.30),
+          delay: Math.random() * 0.04,
           baseScale: sc,
-          maxAlpha: 0.82,
+          maxAlpha: isCloseup ? 0.94 : 0.78,
           wobble: Math.random() * 6.28,
         });
       }
@@ -1856,19 +2176,20 @@
       sp.anchor.set(0.5);
       sp.position.set(
         jetty.u * this.W + (Math.random() - 0.5) * 5,
-        jetty.v * this.H + (Math.random() - 0.5) * 3
+        jetty.v * this.H + (Math.random() - 0.5) * 2
       );
-      const initSc = (0.30 + Math.random() * 0.10) * (jetty.scale || 1.0);
-      sp.scale.set(initSc);
+      const initSc = (0.28 + Math.random() * 0.09) * (jetty.scale || 1.0);
+      // STRICT 2.5D flattened water-plane ellipse (NEVER circular rings!)
+      sp.scale.set(initSc, initSc * 0.35);
       sp.alpha = 0;
       this.rippleLayer.addChild(sp);
       this._ripples.push({
         sp,
         life: 0,
-        maxLife: 2.6 + Math.random() * 0.8,
+        maxLife: 2.8 + Math.random() * 0.9,
         initSc,
-        endSc: initSc * (2.8 + Math.random() * 0.7),
-        maxAlpha: 0.24 + Math.random() * 0.08,
+        endSc: initSc * (2.5 + Math.random() * 0.6),
+        maxAlpha: 0.11 + Math.random() * 0.05,
       });
     }
 
@@ -1878,17 +2199,19 @@
     step(dtSec, skipRender) {
       this.elapsed += dtSec;
 
-      // 1. Advance Zone 1.2s Reveal Animations
-      for (const z of this.zoneOrder) {
-        if (!z.animating) continue;
-        z.animElapsed += dtSec;
-        const raw = Math.min(1, z.animElapsed / z.animDuration);
-        const smooth = raw * raw * (3 - 2 * raw);
-        z.progress = z.animDir > 0 ? smooth : (1 - smooth);
-        this.dirtyComposite = true;
-        if (raw >= 1) {
-          z.progress = z.animDir > 0 ? 1.0 : 0.0;
-          z.animating = false;
+      // 1. Advance L2 Zone 1.2s Reveal Animations
+      if (!this.isSingleMode) {
+        for (const z of this.zoneOrder) {
+          if (!z.animating) continue;
+          z.animElapsed += dtSec;
+          const raw = Math.min(1, z.animElapsed / z.animDuration);
+          const smooth = raw * raw * (3 - 2 * raw);
+          z.progress = z.animDir > 0 ? smooth : (1 - smooth);
+          this.dirtyComposite = true;
+          if (raw >= 1) {
+            z.progress = z.animDir > 0 ? 1.0 : 0.0;
+            z.animating = false;
+          }
         }
       }
 
@@ -1896,7 +2219,7 @@
         this.rebuildCompositeBuffers();
       }
 
-      // 2. Evaluate Time-of-Day Atmosphere
+      // 2. Evaluate Time-of-Day Atmosphere (shared identically across L2 & L3!)
       const tod = evalTimeOfDay(this.state.hour);
       this.litUniforms.uTime = this.elapsed;
       this.litUniforms.uSunDir.set(tod.sunDir);
@@ -1905,23 +2228,25 @@
       this.litUniforms.uRimColor.set(tod.rimColor);
       this.litUniforms.uRimStrength = tod.rimStrength;
       this.litUniforms.uFogColor.set(tod.fogColor);
-      this.litUniforms.uFogStrength = tod.fogStrength;
+      this.litUniforms.uFogStrength = this.isSingleMode ? tod.fogStrength * 0.32 : tod.fogStrength;
       this.litUniforms.uNightFactor = tod.nightFactor;
-      this.litUniforms.uCloudStrength = tod.cloudStrength;
+      this.litUniforms.uCloudStrength = this.isSingleMode ? tod.cloudStrength * 0.25 : tod.cloudStrength;
+      this.litUniforms.uSunbeamStrength = (this.isSingleMode && this.manifest.fx && this.manifest.fx.sunbeams)
+        ? (1.0 - smoothstepJS(0.42, 0.86, tod.nightFactor))
+        : 0.0;
 
-      this.postUniforms.uBloomStrength = lerp(0.04, 0.34, tod.nightFactor);
+      this.postUniforms.uBloomStrength = lerp(0.04, this.isSingleMode ? 0.38 : 0.34, tod.nightFactor);
 
-      // 3. Populate ONLY Unlocked/Revealing Zones' Dynamic Point Lights (0 ghost lights, 0 noon flood!)
+      // 3. Populate Dynamic Point Lights & Localized Fire Heat Haze Sources
       let lCount = 0;
-      for (const z of this.zoneOrder) {
-        if (z.progress <= 0.01) continue;
-        const zLights = z.meta.pointLights || [];
-        for (let i = 0; i < zLights.length && lCount < 16; i++) {
-          const l = zLights[i];
+      let hCount = 0;
+      const pushPointLights = (lights, progress) => {
+        for (let i = 0; i < lights.length && lCount < 16; i++) {
+          const l = lights[i];
           const isForge = l.kind === 'forge';
           const isBrazier = l.kind === 'brazier' || l.kind === 'beacon';
           const todWeight = isForge
-            ? lerp(0.06, 1.15, smoothstepJS(0.18, 0.90, tod.nightFactor))
+            ? lerp(this.isSingleMode ? 0.14 : 0.06, 1.18, smoothstepJS(0.18, 0.90, tod.nightFactor))
             : isBrazier
               ? smoothstepJS(0.28, 0.88, tod.nightFactor)
               : smoothstepJS(0.40, 0.92, tod.nightFactor);
@@ -1929,7 +2254,7 @@
             Math.sin(this.elapsed * (4.8 + lCount * 1.1) + lCount * 2.1) * 0.65 +
             Math.sin(this.elapsed * (11.2 + lCount * 0.8)) * 0.35
           );
-          const intensity = l.intensity * todWeight * flick * z.progress;
+          const intensity = l.intensity * todWeight * flick * progress;
           this.lightPosRad[lCount * 4 + 0] = l.u;
           this.lightPosRad[lCount * 4 + 1] = l.v;
           this.lightPosRad[lCount * 4 + 2] = l.radius;
@@ -1940,11 +2265,33 @@
           this.lightColInt[lCount * 4 + 3] = intensity;
           lCount++;
         }
+      };
+      const pushHeatSources = (sources, progress) => {
+        for (let i = 0; i < sources.length && hCount < 16; i++) {
+          const hs = sources[i];
+          this.heatSources[hCount * 4 + 0] = hs.u;
+          this.heatSources[hCount * 4 + 1] = hs.v;
+          this.heatSources[hCount * 4 + 2] = hs.radius || 0.025;
+          this.heatSources[hCount * 4 + 3] = (hs.strength || 1.0) * progress;
+          hCount++;
+        }
+      };
+
+      if (this.isSingleMode) {
+        pushPointLights(this.manifest.pointLights || [], 1.0);
+        pushHeatSources((this.manifest.fx && this.manifest.fx.heatSources) || [], 1.0);
+      } else {
+        for (const z of this.zoneOrder) {
+          if (z.progress <= 0.01) continue;
+          pushPointLights(z.meta.pointLights || [], z.progress);
+          pushHeatSources((z.meta.fx && z.meta.fx.heatSources) || [], z.progress);
+        }
       }
       this.litUniforms.uLightCount = lCount;
+      this.litUniforms.uHeatCount = hCount;
 
-      // 4. Update Zero-Spoiler Hover Highlight Smoothly
-      const hoveredRec = this.state.hoveredZoneId ? this.zones.get(this.state.hoveredZoneId) : null;
+      // 4. Update Zero-Spoiler Hover Highlight Smoothly (L2 only)
+      const hoveredRec = (!this.isSingleMode && this.state.hoveredZoneId) ? this.zones.get(this.state.hoveredZoneId) : null;
       const targetHover = (hoveredRec && hoveredRec.unlocked && hoveredRec.progress > 0.6) ? 1.0 : 0.0;
       this.state.hoverStrength = lerp(this.state.hoverStrength, targetHover, Math.min(1, dtSec * 12));
       this.litUniforms.uHoverActive = this.state.hoverStrength;
@@ -1961,35 +2308,46 @@
       const riverRec = this.zones.get('river');
       const riverProgress = riverRec ? riverRec.progress : 0;
 
-      // 5. Update River Merchant Fleet & Depth-Occluded V-Wakes (ONLY when 'river' is unlocked!)
-      const route = riverRec && riverRec.meta.fx ? riverRec.meta.fx.shipRoute : null;
-      if (route && this._ships.length) {
+      // 5. L2 River Merchant Fleet: 8-Direction x 4-Frame Rowing Galleys (ZERO crabbing / ZERO snap flip!)
+      const route = (!this.isSingleMode && riverRec && riverRec.meta.fx) ? riverRec.meta.fx.shipRoute : null;
+      if (route && this._ships.length && this.shipMeta) {
+        const bowUvs = this.shipMeta.bowUv || [];
         for (const s of this._ships) {
           if (riverProgress > 0.02 && !this.state.pausedActors) {
-            // Subtle rhythmic bronze-galley oar-stroke speed surge
-            const oarSurge = 1.0 + 0.14 * Math.sin(this.elapsed * 2.5 + s.phase);
+            // Subtle rhythmic bronze-galley oar-stroke glide surge
+            const oarSurge = 1.0 + 0.12 * Math.sin(this.elapsed * 3.8 + s.phase);
             s.u += s.speed * oarSurge * dtSec;
             if (s.u > 0.985) s.u = 0.015;
             if (s.u < 0.015) s.u = 0.985;
           }
           const pt = sampleRoute(route, s.u);
           const dirSign = Math.sign(s.speed) || 1;
-          const uAhead = Math.max(0.001, Math.min(0.999, s.u + dirSign * 0.022));
-          const uBehind = Math.max(0.001, Math.min(0.999, s.u - dirSign * 0.022));
+          const uAhead = Math.max(0.001, Math.min(0.999, s.u + dirSign * 0.024));
+          const uBehind = Math.max(0.001, Math.min(0.999, s.u - dirSign * 0.024));
           const ptAhead = sampleRoute(route, uAhead);
           const ptBehind = sampleRoute(route, uBehind);
           const dxPx = (ptAhead.u - ptBehind.u) * this.W;
           const dyPx = (ptAhead.v - ptBehind.v) * this.H;
           const hLen = Math.hypot(dxPx, dyPx) || 1.0;
 
+          // Map 2.5D un-foreshortened tangent heading onto 8 compass cols: E(0), SE(1), S(2), SW(3), W(4), NW(5), N(6), NE(7)
+          const ang = Math.atan2(dyPx * 1.65, dxPx);
+          const dirFloat = ((((ang / (Math.PI * 2)) % 1) + 1) % 1) * 8.0;
+          const dirA = Math.floor(dirFloat) % 8;
+          const dirB = (dirA + 1) % 8;
+          const frac = dirFloat - Math.floor(dirFloat);
+          const dirBlend = smoothstepJS(0.36, 0.64, frac);
+          const bowA = bowUvs[dirA] || [0.5, 0.6];
+          const bowB = bowUvs[dirB] || [0.5, 0.6];
+          const rowFrame = Math.floor((this.elapsed * 3.8 + s.phase * 1.7) % 4);
+
           const sc = pt.scale * s.sizeMult;
-          const bobPx = Math.sin(this.elapsed * 2.2 + s.phase) * 1.45;
+          const bobPx = Math.sin(this.elapsed * 2.1 + s.phase) * 1.25;
           const wPx = s.baseW * sc;
           const hPx = s.baseH * sc;
           const wakeWPx = s.wakeW * sc;
           const wakeHPx = s.wakeH * sc;
 
-          // Smooth spline-end fade prevents abrupt teleport pop at river horizon/edge
           const edgeFade = smoothstepJS(0.015, 0.085, s.u) * smoothstepJS(0.985, 0.915, s.u);
           const shipOpacity = smoothstepJS(0.15, 0.85, riverProgress) * edgeFade;
           const visible = riverProgress > 0.02 && shipOpacity > 0.005;
@@ -1999,12 +2357,17 @@
           s.mesh.position.set(pt.u * this.W, pt.v * this.H + bobPx);
           s.mesh.zIndex = Math.round((1.0 - pt.depth) * 10000);
 
+          s.uniforms.uDirA = dirA;
+          s.uniforms.uDirB = dirB;
+          s.uniforms.uDirBlend = dirBlend;
+          s.uniforms.uRowFrame = rowFrame;
+          s.uniforms.uBowUv[0] = lerp(bowA[0], bowB[0], dirBlend);
+          s.uniforms.uBowUv[1] = lerp(bowA[1], bowB[1], dirBlend);
           s.uniforms.uScenePos[0] = pt.u;
           s.uniforms.uScenePos[1] = pt.v + bobPx / this.H;
           s.uniforms.uSceneSize[0] = wPx / this.W;
           s.uniforms.uSceneSize[1] = hPx / this.H;
           s.uniforms.uWaterDepth = pt.depth;
-          s.uniforms.uFlipX = dxPx >= 0 ? -1.0 : 1.0;
           s.uniforms.uOpacity = shipOpacity;
           s.uniforms.uNightFactor = tod.nightFactor;
           s.uniforms.uTime = this.elapsed;
@@ -2024,19 +2387,45 @@
         }
       }
 
-      // 6. Harbor Jetty Lapping Ripples (ONLY when 'river' is unlocked!)
-      if (riverProgress > 0.5 && riverRec.meta.fx && riverRec.meta.fx.jetties) {
+      // 5B. L3 Animated 4-Frame Oil-Painted Blacksmith (weighted forging cadence + synced anvil sparks!)
+      if (this._smith) {
+        const sm = this._smith;
+        const sa = sm.cfg;
+        let frameIdx;
+        if (typeof sm.lockedFrame === 'number') {
+          frameIdx = sm.lockedFrame;
+        } else {
+          const cycle = (this.elapsed % (sa.cycleSec || 1.35)) / (sa.cycleSec || 1.35);
+          if (cycle < 0.32) frameIdx = 0;
+          else if (cycle < 0.60) frameIdx = 1;
+          else if (cycle < 0.78) frameIdx = 2;
+          else frameIdx = 3;
+        }
+        if (frameIdx === (sa.strikeFrame ?? 2) && sm.lastFrame !== frameIdx) {
+          sm.flash = 1.0;
+          this._spawnAnvilSparks({ u: sa.strikeU, v: sa.strikeV }, true);
+        }
+        sm.lastFrame = frameIdx;
+        sm.flash = Math.max(0.0, sm.flash - dtSec * 4.2);
+
+        sm.uniforms.uFrameIdx = frameIdx;
+        sm.uniforms.uNightFactor = tod.nightFactor;
+        sm.uniforms.uAnvilFlash = sm.flash;
+        sm.uniforms.uTime = this.elapsed;
+      }
+
+      // 6. Harbor Jetty Flattened 2.5D Elliptical Ripples (L2 'river' only)
+      if (!this.isSingleMode && riverProgress > 0.5 && riverRec.meta.fx && riverRec.meta.fx.jetties) {
         this._rippleTimer += dtSec;
-        if (this._rippleTimer >= 0.72) {
+        if (this._rippleTimer >= 0.78) {
           this._rippleTimer = 0;
           const jetties = riverRec.meta.fx.jetties;
-          const j = jetties[Math.floor(Math.random() * jetties.length)];
-          this._spawnJettyRipple(j);
+          this._spawnJettyRipple(jetties[Math.floor(Math.random() * jetties.length)]);
         }
       }
-      const ripR = Math.round(lerp(lerp(156, 178, tod.rimStrength), 58, tod.nightFactor));
-      const ripG = Math.round(lerp(lerp(186, 154, tod.rimStrength), 86, tod.nightFactor));
-      const ripB = Math.round(lerp(lerp(182, 128, tod.rimStrength), 120, tod.nightFactor));
+      const ripR = Math.round(lerp(lerp(122, 146, tod.rimStrength), 40, tod.nightFactor));
+      const ripG = Math.round(lerp(lerp(152, 124, tod.rimStrength), 62, tod.nightFactor));
+      const ripB = Math.round(lerp(lerp(144, 98, tod.rimStrength), 86, tod.nightFactor));
       const rippleTint = (ripR << 16) | (ripG << 8) | ripB;
       for (let i = this._ripples.length - 1; i >= 0; i--) {
         const rp = this._ripples[i];
@@ -2048,99 +2437,138 @@
           continue;
         }
         const t = rp.life / rp.maxLife;
-        rp.sp.scale.set(lerp(rp.initSc, rp.endSc, Math.pow(t, 0.78)));
-        rp.sp.alpha = rp.maxAlpha * smoothstepJS(0.0, 0.18, t) * (1.0 - smoothstepJS(0.32, 1.0, t)) * riverProgress;
+        const scX = lerp(rp.initSc, rp.endSc, Math.pow(t, 0.78));
+        rp.sp.scale.set(scX, scX * 0.35);
+        rp.sp.alpha = rp.maxAlpha * smoothstepJS(0.0, 0.20, t) * (1.0 - smoothstepJS(0.35, 1.0, t)) * riverProgress;
         rp.sp.tint = rippleTint;
       }
 
-      // 7. Multi-Source Curling Painterly Smoke Plumes (Smelter Chimneys + Watchtower Beacon + Braziers)
-      if (indProg > 0.35 && indRec.meta.fx && indRec.meta.fx.chimneys) {
+      // 7. Multi-Source Curling Painterly Smoke Plumes & L3 Molten Trough Steam
+      if (this.isSingleMode) {
+        const fx = this.manifest.fx || {};
         this._smokeTimer += dtSec;
-        if (this._smokeTimer >= 0.12) {
+        if (this._smokeTimer >= 0.14 && fx.chimneys) {
           this._smokeTimer = 0;
-          for (const ch of indRec.meta.fx.chimneys) {
-            if (Math.random() < 0.84) {
+          for (const ch of fx.chimneys) {
+            if (Math.random() < 0.85) {
               this._spawnSmokePuff(ch, {
-                zoneId: 'industry',
-                scale: 1.08,
-                riseSpeed: 13.5,
-                maxLife: 5.8,
-                expand: 4.2,
+                zoneId: null,
+                scale: 1.55,
+                riseSpeed: 18.0,
+                maxLife: 5.4,
+                expand: 4.0,
                 maxAlpha: 0.145,
-                curlAmp: 8.5,
-                spreadPx: 4,
+                curlAmp: 10.5,
+                spreadPx: 8,
                 underglow: true,
               });
             }
           }
         }
-      }
-
-      if (riverProgress > 0.35 && riverRec.meta.fx && riverRec.meta.fx.beacon) {
-        this._beaconSmokeTimer += dtSec;
-        if (this._beaconSmokeTimer >= 0.16) {
-          this._beaconSmokeTimer = 0;
-          this._spawnSmokePuff(riverRec.meta.fx.beacon, {
-            zoneId: 'river',
-            scale: 0.86,
-            riseSpeed: 14.5,
-            maxLife: 5.4,
-            expand: 3.8,
-            maxAlpha: 0.145,
-            curlAmp: 9.2,
-            spreadPx: 3,
+        this._steamTimer += dtSec;
+        if (this._steamTimer >= 0.24 && fx.steamVents) {
+          this._steamTimer = 0;
+          const sv = fx.steamVents[Math.floor(Math.random() * fx.steamVents.length)];
+          this._spawnSmokePuff(sv, {
+            zoneId: null,
+            isSteam: true,
+            scale: 0.82,
+            riseSpeed: 13.5,
+            maxLife: 3.1,
+            expand: 3.1,
+            maxAlpha: 0.085,
+            curlAmp: 6.5,
+            spreadPx: 8,
             underglow: true,
           });
         }
-      }
-
-      this._brazierSmokeTimer += dtSec;
-      if (this._brazierSmokeTimer >= 0.28) {
-        this._brazierSmokeTimer = 0;
-        if (riverProgress > 0.45 && riverRec.meta.fx && riverRec.meta.fx.braziers) {
-          const bz = riverRec.meta.fx.braziers[Math.floor(Math.random() * riverRec.meta.fx.braziers.length)];
-          this._spawnSmokePuff(bz, {
-            zoneId: 'river',
-            scale: 0.44,
-            driftX: 0.38,
-            riseSpeed: 10.5,
-            maxLife: 3.0,
-            expand: 2.9,
-            maxAlpha: 0.068,
-            curlAmp: 5.0,
-            spreadPx: 2.5,
-            underglow: true,
-          });
+      } else {
+        if (indProg > 0.35 && indRec.meta.fx && indRec.meta.fx.chimneys) {
+          this._smokeTimer += dtSec;
+          if (this._smokeTimer >= 0.12) {
+            this._smokeTimer = 0;
+            for (const ch of indRec.meta.fx.chimneys) {
+              if (Math.random() < 0.84) {
+                this._spawnSmokePuff(ch, {
+                  zoneId: 'industry',
+                  scale: 1.08,
+                  riseSpeed: 13.5,
+                  maxLife: 5.8,
+                  expand: 4.2,
+                  maxAlpha: 0.140,
+                  curlAmp: 8.5,
+                  spreadPx: 4,
+                  underglow: true,
+                });
+              }
+            }
+          }
         }
-        if (cenProg > 0.45 && cenRec.meta.fx && cenRec.meta.fx.braziers) {
-          const bz = cenRec.meta.fx.braziers[Math.floor(Math.random() * cenRec.meta.fx.braziers.length)];
-          this._spawnSmokePuff(bz, {
-            zoneId: 'center',
-            scale: 0.38,
-            driftX: 0.44,
-            riseSpeed: 10.0,
-            maxLife: 2.9,
-            expand: 2.7,
-            maxAlpha: 0.062,
-            curlAmp: 4.8,
-            spreadPx: 2.0,
-            underglow: true,
-          });
+        if (riverProgress > 0.35 && riverRec.meta.fx && riverRec.meta.fx.beacon) {
+          this._beaconSmokeTimer += dtSec;
+          if (this._beaconSmokeTimer >= 0.16) {
+            this._beaconSmokeTimer = 0;
+            this._spawnSmokePuff(riverRec.meta.fx.beacon, {
+              zoneId: 'river',
+              scale: 0.86,
+              riseSpeed: 14.5,
+              maxLife: 5.4,
+              expand: 3.8,
+              maxAlpha: 0.140,
+              curlAmp: 9.2,
+              spreadPx: 3,
+              underglow: true,
+            });
+          }
+        }
+        this._brazierSmokeTimer += dtSec;
+        if (this._brazierSmokeTimer >= 0.28) {
+          this._brazierSmokeTimer = 0;
+          if (riverProgress > 0.45 && riverRec.meta.fx && riverRec.meta.fx.braziers) {
+            const bz = riverRec.meta.fx.braziers[Math.floor(Math.random() * riverRec.meta.fx.braziers.length)];
+            this._spawnSmokePuff(bz, {
+              zoneId: 'river',
+              scale: 0.44,
+              driftX: 0.38,
+              riseSpeed: 10.5,
+              maxLife: 3.0,
+              expand: 2.9,
+              maxAlpha: 0.065,
+              curlAmp: 5.0,
+              spreadPx: 2.5,
+              underglow: true,
+            });
+          }
+          if (cenProg > 0.45 && cenRec.meta.fx && cenRec.meta.fx.braziers) {
+            const bz = cenRec.meta.fx.braziers[Math.floor(Math.random() * cenRec.meta.fx.braziers.length)];
+            this._spawnSmokePuff(bz, {
+              zoneId: 'center',
+              scale: 0.38,
+              driftX: 0.44,
+              riseSpeed: 10.0,
+              maxLife: 2.9,
+              expand: 2.7,
+              maxAlpha: 0.060,
+              curlAmp: 4.8,
+              spreadPx: 2.0,
+              underglow: true,
+            });
+          }
         }
       }
 
       // Moderate Reinhard-safe smoke palette (never clips white on decodeHDR!)
-      const smokeR = Math.round(lerp(lerp(144, 158, tod.rimStrength), 38, tod.nightFactor));
-      const smokeG = Math.round(lerp(lerp(136, 118, tod.rimStrength), 48, tod.nightFactor));
-      const smokeB = Math.round(lerp(lerp(128, 96, tod.rimStrength), 72, tod.nightFactor));
-      const glowR  = Math.round(lerp(smokeR, 178, smoothstepJS(0.25, 0.85, tod.nightFactor)));
-      const glowG  = Math.round(lerp(smokeG,  88, smoothstepJS(0.25, 0.85, tod.nightFactor)));
-      const glowB  = Math.round(lerp(smokeB,  42, smoothstepJS(0.25, 0.85, tod.nightFactor)));
+      const smokeR = Math.round(lerp(lerp(142, 156, tod.rimStrength), 38, tod.nightFactor));
+      const smokeG = Math.round(lerp(lerp(134, 116, tod.rimStrength), 48, tod.nightFactor));
+      const smokeB = Math.round(lerp(lerp(126, 94, tod.rimStrength), 72, tod.nightFactor));
+      const glowR  = Math.round(lerp(smokeR, 184, smoothstepJS(0.22, 0.85, tod.nightFactor)));
+      const glowG  = Math.round(lerp(smokeG,  88, smoothstepJS(0.22, 0.85, tod.nightFactor)));
+      const glowB  = Math.round(lerp(smokeB,  40, smoothstepJS(0.22, 0.85, tod.nightFactor)));
 
       for (let i = this._smokePuffs.length - 1; i >= 0; i--) {
         const p = this._smokePuffs[i];
-        const zRec = this.zones.get(p.zoneId);
-        const zProg = zRec ? zRec.progress : 0;
+        const zRec = p.zoneId ? this.zones.get(p.zoneId) : null;
+        const zProg = p.zoneId ? (zRec ? zRec.progress : 0) : 1.0;
         p.life += dtSec;
         if (p.life >= p.maxLife || zProg <= 0.02) {
           this.smokeLayer.removeChild(p.sp);
@@ -2149,7 +2577,6 @@
           continue;
         }
         const t = p.life / p.maxLife;
-        // Layered sinusoidal valley-breeze curl turbulence (organic continuous ribbon!)
         const windShear = 1.0 + t * 0.72;
         const curlX = Math.sin(this.elapsed * 1.45 + t * 4.8 + p.phase) * p.curlAmp * (0.4 + t * 0.8);
         const curlY = Math.cos(this.elapsed * 1.10 + t * 3.5 + p.phase) * 2.2;
@@ -2162,38 +2589,56 @@
         const fadeOut = 1.0 - smoothstepJS(0.36, 1.0, t);
         p.sp.alpha = p.maxAlpha * fadeIn * fadeOut * zProg;
 
-        // Warm firelight underglow near plume mouth at dusk & night
-        const uMix = (p.underglow && t < 0.28) ? (1.0 - t / 0.28) * smoothstepJS(0.28, 0.88, tod.nightFactor) : 0.0;
+        const uMix = (p.underglow && t < (p.isSteam ? 0.55 : 0.28))
+          ? (1.0 - t / (p.isSteam ? 0.55 : 0.28)) * smoothstepJS(0.18, 0.88, tod.nightFactor)
+          : 0.0;
         const r = Math.round(lerp(smokeR, glowR, uMix));
         const g = Math.round(lerp(smokeG, glowG, uMix));
         const b = Math.round(lerp(smokeB, glowB, uMix));
         p.sp.tint = (r << 16) | (g << 8) | b;
       }
 
-      // 8. Live Embers & Blacksmith Anvil Hammer Spark Showers
+      // 8. Sparse Rising Forge Embers & Secondary Anvil Sparks
       this._emberTimer += dtSec;
-      if (this._emberTimer >= 0.17) {
+      if (this._emberTimer >= (this.isSingleMode ? 0.14 : 0.20)) {
         this._emberTimer = 0;
-        if (indProg > 0.6 && indRec.meta.fx && indRec.meta.fx.furnaces) {
-          const f = indRec.meta.fx.furnaces[Math.floor(Math.random() * indRec.meta.fx.furnaces.length)];
-          this._spawnBrazierEmber('industry', f.u, f.v, true);
-        }
-        if (cenProg > 0.6 && cenRec.meta.fx && cenRec.meta.fx.braziers && Math.random() < 0.50) {
-          const b = cenRec.meta.fx.braziers[Math.floor(Math.random() * cenRec.meta.fx.braziers.length)];
-          this._spawnBrazierEmber('center', b.u, b.v, false);
-        }
-        if (riverProgress > 0.6 && riverRec.meta.fx && riverRec.meta.fx.beacon && Math.random() < 0.60) {
-          const bc = riverRec.meta.fx.beacon;
-          this._spawnBrazierEmber('river', bc.u, bc.v, true);
+        if (this.isSingleMode) {
+          const fns = (this.manifest.fx && this.manifest.fx.furnaces) || [];
+          if (fns.length) {
+            const f = fns[Math.floor(Math.random() * fns.length)];
+            this._spawnBrazierEmber(null, f.u, f.v, true, 1.35);
+          }
+        } else {
+          if (indProg > 0.6 && indRec.meta.fx && indRec.meta.fx.furnaces) {
+            const f = indRec.meta.fx.furnaces[Math.floor(Math.random() * indRec.meta.fx.furnaces.length)];
+            this._spawnBrazierEmber('industry', f.u, f.v, true);
+          }
+          if (cenProg > 0.6 && cenRec.meta.fx && cenRec.meta.fx.braziers && Math.random() < 0.45) {
+            const b = cenRec.meta.fx.braziers[Math.floor(Math.random() * cenRec.meta.fx.braziers.length)];
+            this._spawnBrazierEmber('center', b.u, b.v, false);
+          }
+          if (riverProgress > 0.6 && riverRec.meta.fx && riverRec.meta.fx.beacon && Math.random() < 0.55) {
+            const bc = riverRec.meta.fx.beacon;
+            this._spawnBrazierEmber('river', bc.u, bc.v, true);
+          }
         }
       }
 
-      if (indProg > 0.6 && indRec.meta.fx && indRec.meta.fx.anvils && indRec.meta.fx.anvils.length) {
+      if (this.isSingleMode) {
+        const bgAnvils = ((this.manifest.fx && this.manifest.fx.anvils) || []).slice(1);
+        if (bgAnvils.length) {
+          this._anvilTimer += dtSec;
+          if (this._anvilTimer >= 2.8) {
+            this._anvilTimer = 0;
+            this._spawnAnvilSparks(bgAnvils[Math.floor(Math.random() * bgAnvils.length)], false);
+          }
+        }
+      } else if (indProg > 0.6 && indRec.meta.fx && indRec.meta.fx.anvils && indRec.meta.fx.anvils.length) {
         this._anvilTimer += dtSec;
         if (this._anvilTimer >= 2.2) {
           this._anvilTimer = 0;
           const anvils = indRec.meta.fx.anvils;
-          this._spawnAnvilSparks(anvils[Math.floor(Math.random() * anvils.length)]);
+          this._spawnAnvilSparks(anvils[Math.floor(Math.random() * anvils.length)], false);
         }
       }
 
@@ -2227,105 +2672,72 @@
           p.sp.scale.set(p.baseScale * (1.0 + t * 1.45));
           p.sp.alpha = (p.maxAlpha || 0.14) * smoothstepJS(0.0, 0.22, t) * (1.0 - smoothstepJS(0.42, 1.0, t));
         } else if (p.gravity > 0) {
-          // Ballistic parabolic anvil spark arc
           p.vy += p.gravity * dtSec;
           p.sp.x += p.vx * dtSec;
           p.sp.y += p.vy * dtSec;
           p.sp.rotation = Math.atan2(p.vy, p.vx) + Math.PI * 0.5;
-          const s = p.baseScale * (1.0 - t * 0.55);
-          p.sp.scale.set(s * 0.72, s * 1.45);
-          p.sp.alpha = (p.maxAlpha || 0.80) * (1.0 - smoothstepJS(0.35, 1.0, t));
+          const s = p.baseScale * (1.0 - t * 0.50);
+          p.sp.scale.set(s * 0.72, s * 1.50);
+          p.sp.alpha = (p.maxAlpha || 0.85) * (1.0 - smoothstepJS(0.35, 1.0, t));
         } else {
           const curVx = p.vx + Math.sin(this.elapsed * 4.8 + p.wobble) * 14;
           const curVy = p.vy * (1.0 - t * 0.28);
           p.sp.x += curVx * dtSec;
           p.sp.y += curVy * dtSec;
-          // Align fine ember streak cleanly along drift velocity
           p.sp.rotation = Math.atan2(curVy, curVx) + Math.PI * 0.5;
           const s = p.baseScale * (1.0 - t * 0.45);
           p.sp.scale.set(s * 0.85, s * 1.25);
           const twinkle = 0.72 + 0.28 * Math.sin(this.elapsed * 14.0 + p.wobble * 3.0);
-          p.sp.alpha = (p.maxAlpha || 0.75) * twinkle * smoothstepJS(0.0, 0.12, t) * (1.0 - smoothstepJS(0.45, 1.0, t));
+          p.sp.alpha = (p.maxAlpha || 0.72) * twinkle * smoothstepJS(0.0, 0.12, t) * (1.0 - smoothstepJS(0.45, 1.0, t));
         }
       }
 
-      // 9. Live Dancing Painterly Fire Tongues (Furnaces, Braziers, Watchtower Beacon)
+      // 9. Dusk/Night-ONLY Restrained Amber Flame Whispers (daytime relies 100% on Heat Haze + native brushwork!)
+      const nightFlameEnv = smoothstepJS(0.30, 0.92, tod.nightFactor);
       for (const fl of this._flames) {
-        const zRec = this.zones.get(fl.zoneId);
-        const zProg = zRec ? zRec.progress : 0;
-        const vis = zProg > 0.12;
-        fl.outer.visible = vis;
-        fl.core.visible = vis;
+        const zRec = fl.zoneId ? this.zones.get(fl.zoneId) : null;
+        const zProg = fl.zoneId ? (zRec ? zRec.progress : 0) : 1.0;
+        const vis = (zProg > 0.12) && (nightFlameEnv > 0.01);
+        fl.sp.visible = vis;
         if (!vis) continue;
 
         const f1 = Math.sin(this.elapsed * 8.6 + fl.phase);
         const f2 = Math.sin(this.elapsed * 14.3 + fl.phase * 1.9);
-        const sway = (f1 * 0.14 + f2 * 0.08) + 0.09; // gentle rightward canyon breeze lean
-        const stretchY = 1.0 + f1 * 0.16 + f2 * 0.10;
-        const stretchX = 1.0 - f1 * 0.08;
-        const dayVis = (fl.kind === 'forge')
-          ? lerp(0.24, 0.76, smoothstepJS(0.22, 0.88, tod.nightFactor))
-          : lerp(0.14, 0.72, smoothstepJS(0.26, 0.88, tod.nightFactor));
-        const a = dayVis * smoothstepJS(0.12, 0.75, zProg) * (0.88 + 0.12 * f2);
+        const sway = (f1 * 0.12 + f2 * 0.07) + 0.07;
+        const stretchY = 1.0 + f1 * 0.14 + f2 * 0.08;
+        const stretchX = 1.0 - f1 * 0.07;
+        const cap = (fl.kind === 'forge') ? 0.34 : 0.26;
+        const a = nightFlameEnv * cap * smoothstepJS(0.12, 0.75, zProg) * (0.86 + 0.14 * f2);
 
-        fl.outer.position.set(fl.baseX + sway * 2.2, fl.baseY);
-        fl.outer.scale.set(fl.scale * stretchX, fl.scale * stretchY);
-        fl.outer.rotation = sway * 0.65;
-        fl.outer.alpha = a;
-
-        fl.core.position.set(fl.baseX + sway * 1.4, fl.baseY + 0.8);
-        fl.core.scale.set(fl.scale * 0.56 * stretchX, fl.scale * 0.64 * (1.0 + f2 * 0.15));
-        fl.core.rotation = sway * 0.45;
-        fl.core.alpha = a * 0.82;
+        fl.sp.position.set(fl.baseX + sway * 1.8, fl.baseY);
+        fl.sp.scale.set(fl.scale * stretchX, fl.scale * stretchY);
+        fl.sp.rotation = sway * 0.55;
+        fl.sp.alpha = a;
       }
 
-      // 10. Fluttering Royal Citadel Pennants (strictly on 'center' unlock, naturally lit by ToD)
+      // 10. Soft-Edged 4-Frame Painterly Citadel Pennants (harmonized into dusk & moonlit night!)
       if (this._banners.length) {
-        const bBright = lerp(1.0, 0.28, tod.nightFactor);
-        const poleCol = (
-          (Math.round(92 * tod.keyTint[0] * bBright) << 16) |
-          (Math.round(74 * tod.keyTint[1] * bBright) << 8) |
-           Math.round(58 * tod.keyTint[2] * bBright)
-        );
+        const bR = Math.round(lerp(lerp(245, 224, tod.rimStrength), 76, tod.nightFactor));
+        const bG = Math.round(lerp(lerp(240, 184, tod.rimStrength), 94, tod.nightFactor));
+        const bB = Math.round(lerp(lerp(232, 152, tod.rimStrength), 134, tod.nightFactor));
+        const bTint = (bR << 16) | (bG << 8) | bB;
+        const bAlpha = smoothstepJS(0.25, 0.85, cenProg) * lerp(0.86, 0.42, tod.nightFactor);
         for (const bn of this._banners) {
           const vis = cenProg > 0.25;
-          bn.gfx.visible = vis;
+          bn.sp.visible = vis;
           if (!vis) continue;
-          const s = bn.scale;
-          const w1 = Math.sin(this.elapsed * 5.2 + bn.phase) * 1.4 * s;
-          const w2 = Math.sin(this.elapsed * 5.2 - 1.3 + bn.phase) * 2.4 * s;
-          const baseRGB = bn.isCrimson ? [174, 46, 34] : [206, 152, 54];
-          const cr = Math.min(255, Math.round(baseRGB[0] * Math.min(1.1, tod.keyTint[0]) * bBright));
-          const cg = Math.min(255, Math.round(baseRGB[1] * Math.min(1.1, tod.keyTint[1]) * bBright));
-          const cb = Math.min(255, Math.round(baseRGB[2] * Math.min(1.1, tod.keyTint[2]) * bBright + tod.nightFactor * 18));
-          const clothCol = (cr << 16) | (cg << 8) | cb;
-          const alpha = smoothstepJS(0.25, 0.85, cenProg) * 0.92;
-
-          const g = bn.gfx;
-          g.clear();
-          // Tiny timber/bronze banner mast
-          g.lineStyle(1.1 * s, poleCol, alpha);
-          g.moveTo(0, 0);
-          g.lineTo(0, -10.5 * s);
-          // Waving tapered royal pennant cloth fluttering downwind (+X)
-          g.lineStyle(0);
-          g.beginFill(clothCol, alpha);
-          g.moveTo(0.4, -10.2 * s);
-          g.lineTo(6.0 * s, -9.5 * s + w1 * 0.7);
-          g.lineTo(12.2 * s, -8.3 * s + w2);
-          g.lineTo(6.2 * s, -6.5 * s + w1 * 0.85);
-          g.lineTo(0.4, -6.2 * s);
-          g.closePath();
-          g.endFill();
+          bn.sp.texture = bn.frames[Math.floor((this.elapsed * 5.2 + bn.phase) % 4)];
+          bn.sp.tint = bTint;
+          bn.sp.alpha = bAlpha;
         }
       }
 
-      // 11. Always-On Soaring Canyon Birds (graceful thermals in day/dusk, 0% at night!)
-      const birdVis = 1.0 - smoothstepJS(0.46, 0.78, tod.nightFactor);
+      // 11. Distant Canyon-Scale Atmospheric Birds (L2 only; blended into mountain haze; 0% at night!)
+      const birdVis = 1.0 - smoothstepJS(0.32, 0.62, tod.nightFactor);
       if (this._birds.length) {
-        const br = Math.round(lerp(56, 36, tod.nightFactor));
-        const bg = Math.round(lerp(48, 34, tod.nightFactor));
-        const bb = Math.round(lerp(46, 44, tod.nightFactor));
+        const br = Math.round(lerp(68, Math.min(255, tod.fogColor[0] * 255), 0.56));
+        const bg = Math.round(lerp(56, Math.min(255, tod.fogColor[1] * 255), 0.56));
+        const bb = Math.round(lerp(52, Math.min(255, tod.fogColor[2] * 255), 0.56));
         const birdCol = (br << 16) | (bg << 8) | bb;
         for (const bd of this._birds) {
           if (birdVis <= 0.01) {
@@ -2337,30 +2749,36 @@
           const bx = (bd.cx + Math.cos(ang) * bd.rx) * this.W;
           const by = (bd.cy + Math.sin(ang) * bd.ry) * this.H;
           const vx = -Math.sin(ang) * bd.rx * bd.speed;
-          // Alternate lazy soaring glide and gentle rhythmic wingbeats
           const glideWave = Math.sin(this.elapsed * 0.62 + bd.phase * 1.7);
           const wingY = (glideWave > -0.10)
-            ? Math.sin(this.elapsed * bd.flapFreq + bd.phase) * bd.size * 0.58
-            : -bd.size * 0.24;
+            ? Math.sin(this.elapsed * bd.flapFreq + bd.phase) * bd.size * 0.54
+            : -bd.size * 0.22;
           const span = bd.size * (0.85 + 0.15 * Math.abs(Math.cos(ang)));
-          const tilt = (vx >= 0 ? 1 : -1) * 0.12;
+          const tilt = (vx >= 0 ? 1 : -1) * 0.10;
 
           const g = bd.gfx;
           g.clear();
           g.position.set(bx, by);
           g.rotation = tilt;
-          g.lineStyle(1.15, birdCol, 0.58 * birdVis);
+          // 2-pass feathered silhouette (soft outer atmospheric halo + delicate core)
+          g.lineStyle(1.7, birdCol, 0.22 * birdVis);
           g.moveTo(-span, wingY);
-          g.quadraticCurveTo(-span * 0.45, -bd.size * 0.36, 0, 0);
-          g.quadraticCurveTo( span * 0.45, -bd.size * 0.36, span, wingY);
+          g.quadraticCurveTo(-span * 0.45, -bd.size * 0.34, 0, 0);
+          g.quadraticCurveTo( span * 0.45, -bd.size * 0.34, span, wingY);
+          g.lineStyle(0.85, birdCol, 0.46 * birdVis);
+          g.moveTo(-span, wingY);
+          g.quadraticCurveTo(-span * 0.45, -bd.size * 0.34, 0, 0);
+          g.quadraticCurveTo( span * 0.45, -bd.size * 0.34, span, wingY);
         }
       }
 
       const zoomDamp = 1.0 - smoothstepJS(1.35, 2.05, this.state.zoom);
       this.state.parallaxCur[0] = lerp(this.state.parallaxCur[0], this.state.parallaxTarget[0] * zoomDamp, Math.min(1, dtSec * 5.5));
       this.state.parallaxCur[1] = lerp(this.state.parallaxCur[1], this.state.parallaxTarget[1] * zoomDamp, Math.min(1, dtSec * 5.5));
-      this.postUniforms.uParallax[0] = this.state.parallaxCur[0] * 0.0082;
-      this.postUniforms.uParallax[1] = this.state.parallaxCur[1] * 0.0052;
+      const pX = this.isSingleMode ? 0.0068 : 0.0082;
+      const pY = this.isSingleMode ? 0.0042 : 0.0052;
+      this.postUniforms.uParallax[0] = this.state.parallaxCur[0] * pX;
+      this.postUniforms.uParallax[1] = this.state.parallaxCur[1] * pY;
 
       if (!skipRender) {
         this.app.renderer.render(this.offscreenStage, { renderTexture: this.rt.sceneHDR, clear: true });
@@ -2369,7 +2787,7 @@
       this._fpsFrames++;
       const now = performance.now();
       if (now - this._fpsLast >= 450) {
-        if (this.onFps && this._fpsFrames >= 2) {
+        if (this.onFps && this._fpsFrames >= 2 && !this.pausedRender) {
           this.onFps(Math.round((this._fpsFrames * 1000) / (now - this._fpsLast)));
         }
         this._fpsFrames = 0;
@@ -2384,16 +2802,36 @@
         this.setZoneUnlocked('river', true, { instant: true });
       }
       const fx = riverRec.meta.fx || {};
-      const focus = fx.bridgeFocusUV || [0.435, 0.755];
+      const focus = fx.bridgeFocusUV || [0.43, 0.76];
       const zoom = fx.bridgeMacroZoom || 2.2;
       this.state.parallaxTarget = [0, 0];
       this.state.parallaxCur = [0, 0];
       if (this._ships.length) {
         this.state.pausedActors = true;
-        this._ships[0].u = (typeof shipU === 'number') ? shipU : (fx.bridgeShipU || 0.340);
+        this._ships[0].u = (typeof shipU === 'number') ? shipU : (fx.bridgeShipU || 0.315);
         this._ships[0].speed = Math.abs(this._ships[0].speed);
       }
       this.focusUV(focus[0], focus[1], zoom);
+      this.step(0.016, false);
+    }
+
+    setShipPosition(index, u, speedSign) {
+      const s = this._ships[index || 0];
+      if (!s) return;
+      this.state.pausedActors = true;
+      s.u = Math.max(0.02, Math.min(0.98, u));
+      if (typeof speedSign === 'number') {
+        s.speed = Math.abs(s.speed) * (speedSign >= 0 ? 1 : -1);
+      }
+      this.step(0.016, false);
+    }
+
+    setSmithStrikeFrame(frameIdx) {
+      if (!this._smith) return;
+      this._smith.lockedFrame = (typeof frameIdx === 'number') ? frameIdx : null;
+      if (frameIdx === (this._smith.cfg.strikeFrame ?? 2)) {
+        this._smith.lastFrame = -1; // triggers bright anvil flash + spark burst on next step!
+      }
       this.step(0.016, false);
     }
 
@@ -2411,3 +2849,4 @@
 
   global.StarfirePainterlyZoneEngine = PainterlyZoneEngine;
 })(window);
+

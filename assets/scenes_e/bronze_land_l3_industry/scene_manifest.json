@@ -1,0 +1,259 @@
+{
+  "version": 2,
+  "mode": "single",
+  "sceneId": "bronze_land_l3_industry",
+  "parentZoneId": "industry",
+  "title": "青铜铸坊 · 近景工坊 (L3)",
+  "subtitle": "方案 E 史诗厚涂油画 · L2↔L3 跨层同源光照与实时昼夜同步",
+  "era": 2,
+  "eraKey": "bronze",
+  "eraName": "青铜时代（陆地）",
+  "style": "E",
+  "styleName": "史诗厚涂油画风",
+  "resolution": [
+    1344,
+    756
+  ],
+  "horizonY": 0.055,
+  "sunRefDir": [
+    -0.58,
+    -0.42,
+    0.7
+  ],
+  "base": {
+    "albedo": "base.webp",
+    "depth": "base_depth.png",
+    "normal": "base_normal.webp",
+    "emissive": "base_emissive.webp",
+    "waterMask": "water_mask.webp",
+    "windMask": "wind_mask.webp"
+  },
+  "pointLights": [
+    {
+      "u": 0.288,
+      "v": 0.505,
+      "radius": 0.175,
+      "color": [
+        1.0,
+        0.38,
+        0.08
+      ],
+      "intensity": 1.45,
+      "flicker": 0.2,
+      "kind": "forge"
+    },
+    {
+      "u": 0.532,
+      "v": 0.455,
+      "radius": 0.14,
+      "color": [
+        1.0,
+        0.36,
+        0.07
+      ],
+      "intensity": 1.25,
+      "flicker": 0.22,
+      "kind": "forge"
+    },
+    {
+      "u": 0.888,
+      "v": 0.595,
+      "radius": 0.135,
+      "color": [
+        1.0,
+        0.34,
+        0.06
+      ],
+      "intensity": 1.2,
+      "flicker": 0.18,
+      "kind": "forge"
+    },
+    {
+      "u": 0.215,
+      "v": 0.84,
+      "radius": 0.18,
+      "color": [
+        1.0,
+        0.42,
+        0.08
+      ],
+      "intensity": 1.35,
+      "flicker": 0.14,
+      "kind": "forge"
+    },
+    {
+      "u": 0.26,
+      "v": 0.948,
+      "radius": 0.135,
+      "color": [
+        1.0,
+        0.48,
+        0.1
+      ],
+      "intensity": 1.25,
+      "flicker": 0.16,
+      "kind": "forge"
+    },
+    {
+      "u": 0.698,
+      "v": 0.905,
+      "radius": 0.135,
+      "color": [
+        1.0,
+        0.4,
+        0.08
+      ],
+      "intensity": 1.15,
+      "flicker": 0.24,
+      "kind": "forge"
+    },
+    {
+      "u": 0.654,
+      "v": 0.768,
+      "radius": 0.095,
+      "color": [
+        1.0,
+        0.46,
+        0.1
+      ],
+      "intensity": 0.92,
+      "flicker": 0.15,
+      "kind": "forge"
+    }
+  ],
+  "fx": {
+    "chimneys": [
+      {
+        "u": 0.265,
+        "v": 0.112,
+        "scale": 1.45,
+        "driftX": 0.45
+      },
+      {
+        "u": 0.505,
+        "v": 0.128,
+        "scale": 1.38,
+        "driftX": 0.48
+      },
+      {
+        "u": 0.842,
+        "v": 0.252,
+        "scale": 1.18,
+        "driftX": 0.42
+      }
+    ],
+    "steamVents": [
+      {
+        "u": 0.098,
+        "v": 0.678,
+        "scale": 0.58,
+        "driftX": 0.28
+      },
+      {
+        "u": 0.195,
+        "v": 0.79,
+        "scale": 0.52,
+        "driftX": 0.3
+      },
+      {
+        "u": 0.256,
+        "v": 0.94,
+        "scale": 0.54,
+        "driftX": 0.25
+      }
+    ],
+    "furnaces": [
+      {
+        "u": 0.288,
+        "v": 0.505,
+        "scale": 1.2
+      },
+      {
+        "u": 0.532,
+        "v": 0.455,
+        "scale": 1.0
+      },
+      {
+        "u": 0.888,
+        "v": 0.595,
+        "scale": 0.95
+      },
+      {
+        "u": 0.698,
+        "v": 0.905,
+        "scale": 0.85
+      }
+    ],
+    "heatSources": [
+      {
+        "u": 0.288,
+        "v": 0.475,
+        "radius": 0.072,
+        "strength": 1.2
+      },
+      {
+        "u": 0.532,
+        "v": 0.432,
+        "radius": 0.058,
+        "strength": 1.05
+      },
+      {
+        "u": 0.888,
+        "v": 0.565,
+        "radius": 0.056,
+        "strength": 1.0
+      },
+      {
+        "u": 0.185,
+        "v": 0.78,
+        "radius": 0.088,
+        "strength": 1.1
+      },
+      {
+        "u": 0.26,
+        "v": 0.925,
+        "radius": 0.075,
+        "strength": 1.15
+      },
+      {
+        "u": 0.698,
+        "v": 0.875,
+        "radius": 0.055,
+        "strength": 0.95
+      }
+    ],
+    "anvils": [
+      {
+        "u": 0.648,
+        "v": 0.768
+      },
+      {
+        "u": 0.415,
+        "v": 0.562
+      },
+      {
+        "u": 0.256,
+        "v": 0.946
+      }
+    ],
+    "smithActor": {
+      "image": "l3_smith_4f.webp",
+      "frameWidth": 192,
+      "frameHeight": 256,
+      "frameCount": 4,
+      "anchor": [
+        76,
+        248
+      ],
+      "u": 0.594,
+      "v": 0.896,
+      "scale": 0.88,
+      "strikeU": 0.648,
+      "strikeV": 0.768,
+      "cycleSec": 1.35,
+      "strikeFrame": 2
+    },
+    "sunbeams": true
+  },
+  "zones": []
+}

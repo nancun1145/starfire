@@ -1,5 +1,6 @@
 {
-  "version": 1,
+  "version": 2,
+  "mode": "zones",
   "sceneId": "bronze_land",
   "era": 2,
   "eraKey": "bronze",
@@ -21,15 +22,203 @@
     "depth": "base_wild_depth.png",
     "normal": "base_wild_normal.webp",
     "emissive": "base_wild_emissive.webp",
-    "waterMask": "water_mask.webp"
+    "waterMask": "water_mask.webp",
+    "windMask": "wind_mask.webp"
   },
+  "shipAtlas": "bronze_galley_8dir_4f.json",
   "zones": [
+    {
+      "id": "quarry",
+      "name": "铜锡矿堡",
+      "shortLabel": "建铜锡矿堡",
+      "hint": "大型露天采石场、铜锡双矿井、木质滑轮吊机与矿堡石墙",
+      "zOrder": 1,
+      "triggerBuildings": [
+        "quarry_pit",
+        "metal_mine"
+      ],
+      "triggerLabels": [
+        "大型石矿场",
+        "铜锡双矿井"
+      ],
+      "rect": {
+        "x": 0,
+        "y": 115,
+        "w": 364,
+        "h": 186
+      },
+      "hotspot": {
+        "x": 0.13,
+        "y": 0.275,
+        "radius": 0.12,
+        "labelOffset": [
+          0.0,
+          -0.02
+        ]
+      },
+      "assets": {
+        "albedo": "zone_quarry.webp",
+        "depth": "zone_quarry_depth.png",
+        "normal": "zone_quarry_normal.webp",
+        "emissive": "zone_quarry_emissive.webp",
+        "wind": "zone_quarry_wind.webp"
+      },
+      "pointLights": [
+        {
+          "u": 0.11,
+          "v": 0.272,
+          "radius": 0.032,
+          "color": [
+            1.0,
+            0.44,
+            0.1
+          ],
+          "intensity": 0.88,
+          "flicker": 0.18,
+          "kind": "brazier"
+        },
+        {
+          "u": 0.178,
+          "v": 0.258,
+          "radius": 0.032,
+          "color": [
+            1.0,
+            0.44,
+            0.1
+          ],
+          "intensity": 0.88,
+          "flicker": 0.2,
+          "kind": "brazier"
+        }
+      ],
+      "fx": {
+        "heatSources": [
+          {
+            "u": 0.11,
+            "v": 0.268,
+            "radius": 0.018,
+            "strength": 0.55
+          },
+          {
+            "u": 0.178,
+            "v": 0.254,
+            "radius": 0.018,
+            "strength": 0.55
+          }
+        ]
+      },
+      "metrics": {
+        "coveragePct": 4.52,
+        "measuredShiftPx": [
+          0.0,
+          -0.0
+        ],
+        "appliedShiftPx": [
+          0.0,
+          0.0
+        ],
+        "colorAlignment": {
+          "gains": [
+            1.0,
+            1.0,
+            0.9886
+          ],
+          "biases": [
+            0.0,
+            0.0,
+            1.28
+          ],
+          "ringMedianDeltaE": 1.41
+        },
+        "emissivePixels": 592
+      }
+    },
+    {
+      "id": "farm",
+      "name": "灌溉良田",
+      "shortLabel": "建灌溉良田",
+      "hint": "阶梯金黄麦田、石砌高架水渠、灌溉渠道与夯砖大粮仓",
+      "zOrder": 1,
+      "triggerBuildings": [
+        "farm",
+        "granary",
+        "irrigation"
+      ],
+      "triggerLabels": [
+        "灌溉庄园",
+        "砖砌大粮仓",
+        "高架水渠"
+      ],
+      "rect": {
+        "x": 569,
+        "y": 269,
+        "w": 480,
+        "h": 160
+      },
+      "hotspot": {
+        "x": 0.615,
+        "y": 0.46,
+        "radius": 0.125,
+        "labelOffset": [
+          0.0,
+          -0.02
+        ]
+      },
+      "assets": {
+        "albedo": "zone_farm.webp",
+        "depth": "zone_farm_depth.png",
+        "normal": "zone_farm_normal.webp",
+        "emissive": "zone_farm_emissive.webp",
+        "wind": "zone_farm_wind.webp"
+      },
+      "pointLights": [
+        {
+          "u": 0.678,
+          "v": 0.456,
+          "radius": 0.032,
+          "color": [
+            1.0,
+            0.58,
+            0.18
+          ],
+          "intensity": 0.62,
+          "flicker": 0.08,
+          "kind": "lantern"
+        }
+      ],
+      "fx": {},
+      "metrics": {
+        "coveragePct": 4.38,
+        "measuredShiftPx": [
+          0.0,
+          0.001
+        ],
+        "appliedShiftPx": [
+          0.0,
+          0.0
+        ],
+        "colorAlignment": {
+          "gains": [
+            1.0,
+            0.9851,
+            0.9796
+          ],
+          "biases": [
+            0.0,
+            1.4,
+            2.39
+          ],
+          "ringMedianDeltaE": 1.73
+        },
+        "emissivePixels": 1521
+      }
+    },
     {
       "id": "center",
       "name": "城邦王庭",
       "shortLabel": "建王庭",
       "hint": "城邦中枢、夯砖民居、集市金库、剧场神庙与圣塔",
-      "zOrder": 1,
+      "zOrder": 2,
       "triggerBuildings": [
         "housing",
         "treasury_bank",
@@ -59,7 +248,8 @@
         "albedo": "zone_center.webp",
         "depth": "zone_center_depth.png",
         "normal": "zone_center_normal.webp",
-        "emissive": "zone_center_emissive.webp"
+        "emissive": "zone_center_emissive.webp",
+        "wind": "zone_center_wind.webp"
       },
       "pointLights": [
         {
@@ -115,29 +305,43 @@
             "scale": 0.85
           }
         ],
+        "heatSources": [
+          {
+            "u": 0.435,
+            "v": 0.162,
+            "radius": 0.022,
+            "strength": 0.85
+          },
+          {
+            "u": 0.532,
+            "v": 0.164,
+            "radius": 0.022,
+            "strength": 0.85
+          }
+        ],
         "banners": [
           {
             "u": 0.342,
             "v": 0.228,
-            "scale": 0.86,
+            "scale": 0.72,
             "color": "crimson"
           },
           {
             "u": 0.492,
             "v": 0.285,
-            "scale": 0.94,
+            "scale": 0.78,
             "color": "gold"
           },
           {
             "u": 0.576,
             "v": 0.295,
-            "scale": 0.94,
+            "scale": 0.78,
             "color": "crimson"
           },
           {
             "u": 0.742,
             "v": 0.238,
-            "scale": 0.88,
+            "scale": 0.74,
             "color": "gold"
           }
         ]
@@ -165,15 +369,15 @@
           ],
           "ringMedianDeltaE": 2.0
         },
-        "emissivePixels": 1804
+        "emissivePixels": 629
       }
     },
     {
       "id": "industry",
       "name": "青铜铸坊",
       "shortLabel": "建青铜铸坊",
-      "hint": "大型锯木厂、青铜铸坊、砖纺大工坊与精纺染坊",
-      "zOrder": 2,
+      "hint": "大型锯木厂、青铜铸坊、砖纺大工坊与精纺染坊 · 点击进入 L3 近景工坊",
+      "zOrder": 3,
       "triggerBuildings": [
         "smelter",
         "workshop"
@@ -184,9 +388,9 @@
       ],
       "rect": {
         "x": 74,
-        "y": 271,
+        "y": 312,
         "w": 566,
-        "h": 298
+        "h": 257
       },
       "hotspot": {
         "x": 0.255,
@@ -201,7 +405,8 @@
         "albedo": "zone_industry.webp",
         "depth": "zone_industry_depth.png",
         "normal": "zone_industry_normal.webp",
-        "emissive": "zone_industry_emissive.webp"
+        "emissive": "zone_industry_emissive.webp",
+        "wind": "zone_industry_wind.webp"
       },
       "pointLights": [
         {
@@ -249,19 +454,19 @@
           {
             "u": 0.172,
             "v": 0.451,
-            "scale": 1.08,
+            "scale": 1.05,
             "driftX": 0.42
           },
           {
             "u": 0.232,
             "v": 0.428,
-            "scale": 1.06,
+            "scale": 1.02,
             "driftX": 0.48
           },
           {
             "u": 0.332,
             "v": 0.473,
-            "scale": 0.96,
+            "scale": 0.94,
             "driftX": 0.4
           }
         ],
@@ -282,6 +487,26 @@
             "scale": 0.95
           }
         ],
+        "heatSources": [
+          {
+            "u": 0.183,
+            "v": 0.545,
+            "radius": 0.032,
+            "strength": 1.0
+          },
+          {
+            "u": 0.243,
+            "v": 0.514,
+            "radius": 0.028,
+            "strength": 0.9
+          },
+          {
+            "u": 0.339,
+            "v": 0.546,
+            "radius": 0.028,
+            "strength": 0.95
+          }
+        ],
         "anvils": [
           {
             "u": 0.218,
@@ -294,10 +519,10 @@
         ]
       },
       "metrics": {
-        "coveragePct": 7.07,
+        "coveragePct": 6.8,
         "measuredShiftPx": [
-          0.0,
-          -0.001
+          -0.0,
+          0.0
         ],
         "appliedShiftPx": [
           0.0,
@@ -305,18 +530,26 @@
         ],
         "colorAlignment": {
           "gains": [
-            1.0085,
-            0.9888,
-            0.9718
+            1.0087,
+            0.989,
+            0.9737
           ],
           "biases": [
-            -1.09,
-            1.13,
-            1.03
+            -1.17,
+            1.16,
+            1.87
           ],
           "ringMedianDeltaE": 2.24
         },
-        "emissivePixels": 2946
+        "emissivePixels": 2918
+      },
+      "l3Scene": {
+        "sceneDir": "./assets/scenes_e/bronze_land_l3_industry",
+        "title": "青铜铸坊 · 近景工坊 (L3)",
+        "focusUV": [
+          0.255,
+          0.525
+        ]
       }
     },
     {
@@ -324,7 +557,7 @@
       "name": "河港商栈",
       "shortLabel": "建河港商栈",
       "hint": "商船码头、被动商路、石墙兵营与密探行会",
-      "zOrder": 3,
+      "zOrder": 4,
       "triggerBuildings": [
         "harbor_wharf",
         "fortress"
@@ -353,6 +586,7 @@
         "depth": "zone_river_depth.png",
         "normal": "zone_river_normal.webp",
         "emissive": "zone_river_emissive.webp",
+        "wind": "zone_river_wind.webp",
         "water": "zone_river_water.webp"
       },
       "pointLights": [
@@ -450,15 +684,15 @@
       ],
       "fx": {
         "bridgeFocusUV": [
-          0.43,
-          0.76
+          0.44,
+          0.77
         ],
         "bridgeMacroZoom": 2.2,
-        "bridgeShipU": 0.34,
+        "bridgeShipU": 0.352,
         "beacon": {
           "u": 0.812,
           "v": 0.398,
-          "scale": 1.2,
+          "scale": 1.15,
           "driftX": 0.54
         },
         "braziers": [
@@ -483,107 +717,139 @@
             "scale": 0.92
           }
         ],
+        "heatSources": [
+          {
+            "u": 0.333,
+            "v": 0.618,
+            "radius": 0.024,
+            "strength": 0.95
+          },
+          {
+            "u": 0.373,
+            "v": 0.594,
+            "radius": 0.022,
+            "strength": 0.9
+          },
+          {
+            "u": 0.49,
+            "v": 0.672,
+            "radius": 0.028,
+            "strength": 1.05
+          },
+          {
+            "u": 0.529,
+            "v": 0.648,
+            "radius": 0.025,
+            "strength": 0.95
+          },
+          {
+            "u": 0.812,
+            "v": 0.388,
+            "radius": 0.032,
+            "strength": 1.1
+          }
+        ],
         "jetties": [
           {
             "u": 0.344,
             "v": 0.906,
-            "scale": 0.85
+            "scale": 0.82
           },
           {
             "u": 0.642,
             "v": 0.696,
-            "scale": 0.72
+            "scale": 0.68
           },
           {
             "u": 0.678,
             "v": 0.665,
-            "scale": 0.65
+            "scale": 0.6
           }
         ],
         "shipRoute": [
           {
-            "u": 0.105,
+            "u": 0.155,
             "v": 0.985,
-            "scale": 1.12,
+            "scale": 1.06,
             "depth": 0.14119
           },
           {
-            "u": 0.195,
+            "u": 0.238,
             "v": 0.935,
-            "scale": 1.04,
+            "scale": 1.0,
             "depth": 0.1699
           },
           {
-            "u": 0.295,
-            "v": 0.875,
-            "scale": 0.96,
-            "depth": 0.21049
+            "u": 0.315,
+            "v": 0.878,
+            "scale": 0.93,
+            "depth": 0.20836
           },
           {
-            "u": 0.372,
-            "v": 0.842,
-            "scale": 0.9,
-            "depth": 0.23453
+            "u": 0.378,
+            "v": 0.838,
+            "scale": 0.87,
+            "depth": 0.23751
           },
           {
-            "u": 0.428,
-            "v": 0.822,
-            "scale": 0.86,
-            "depth": 0.24956
-          },
-          {
-            "u": 0.48,
-            "v": 0.808,
+            "u": 0.426,
+            "v": 0.812,
             "scale": 0.82,
-            "depth": 0.26027
+            "depth": 0.2572
           },
           {
-            "u": 0.535,
-            "v": 0.79,
-            "scale": 0.78,
-            "depth": 0.27424
+            "u": 0.49,
+            "v": 0.778,
+            "scale": 0.76,
+            "depth": 0.28368
           },
           {
-            "u": 0.6,
-            "v": 0.748,
-            "scale": 0.72,
-            "depth": 0.30767
+            "u": 0.562,
+            "v": 0.742,
+            "scale": 0.71,
+            "depth": 0.31253
           },
           {
-            "u": 0.665,
-            "v": 0.715,
-            "scale": 0.66,
-            "depth": 0.33465
+            "u": 0.638,
+            "v": 0.712,
+            "scale": 0.65,
+            "depth": 0.33713
           },
           {
-            "u": 0.725,
-            "v": 0.678,
-            "scale": 0.6,
-            "depth": 0.36558
+            "u": 0.698,
+            "v": 0.684,
+            "scale": 0.59,
+            "depth": 0.36052
           },
           {
-            "u": 0.745,
-            "v": 0.63,
-            "scale": 0.54,
-            "depth": 0.40666
+            "u": 0.726,
+            "v": 0.642,
+            "scale": 0.53,
+            "depth": 0.3963
           },
           {
-            "u": 0.71,
-            "v": 0.582,
+            "u": 0.714,
+            "v": 0.6,
             "scale": 0.48,
-            "depth": 0.44872
+            "depth": 0.43284
           },
           {
-            "u": 0.64,
-            "v": 0.556,
+            "u": 0.676,
+            "v": 0.574,
             "scale": 0.44,
-            "depth": 0.47187
+            "depth": 0.45582
           },
           {
-            "u": 0.54,
-            "v": 0.542,
+            "u": 0.615,
+            "v": 0.555,
             "scale": 0.4,
-            "depth": 0.48444
+            "depth": 0.47277
+          },
+          {
+            "u": 0.548,
+            "v": 0.54,
+            "scale": 0.36,
+            "depth": 0.48624
           }
         ]
       },
@@ -610,7 +876,7 @@
           ],
           "ringMedianDeltaE": 2.24
         },
-        "emissivePixels": 3207
+        "emissivePixels": 2959
       }
     }
   ]
