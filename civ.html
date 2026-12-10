@@ -6,7 +6,7 @@
   <title>星火纪元 · 文明演进 (EPOCH: Civilization)</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230f766e'/%3E%3Cpath d='M16 5l3 8 8 3-8 3-3 8-3-8-8-3 8-3z' fill='%23fde68a'/%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-  <link rel="stylesheet" href="./css/style.css?v=58" />
+  <link rel="stylesheet" href="./css/style.css?v=59" />
 </head>
 <body class="antialiased selection:bg-amber-200/75 selection:text-stone-900 overflow-x-hidden md:overflow-hidden">
 
@@ -207,6 +207,10 @@
           <div id="stageFrame" class="stage-frame w-full flex items-center justify-center">
             <div id="bioStage" class="relative overflow-hidden bg-[#172636]" style="width:100%;aspect-ratio:640/360;">
               <canvas id="pixelStageCanvas" class="w-full h-full block civ-hd-canvas"></canvas>
+              <div id="styleEStageHost" class="sf-style-e-host" aria-hidden="true">
+                <div id="styleEL2Host" class="sf-style-e-layer sf-style-e-l2"></div>
+                <div id="styleEL3Host" class="sf-style-e-layer sf-style-e-l3"></div>
+              </div>
               <div class="sf-stage-vignette pointer-events-none absolute inset-0 z-10"></div>
               <div id="worldLabelOverlay" class="sf-world-overlay"></div>
 
@@ -233,7 +237,7 @@
                     <button id="btnEventPill" class="sf-event-pill hidden shrink-0" data-tip-title="文明抉择事件" data-tip-body="点击打开事件面板做出决断。">⚡ 文明抉择</button>
                   </div>
 
-                  <!-- Top-Right Cluster: Zoom + Up-Layer + Badges + Expand -->
+                  <!-- Top-Right Cluster: Zoom + Up-Layer + Badges + Expand + Cinema Fullscreen -->
                   <div class="sf-hud-cluster sf-hud-cluster--right">
                     <div id="stageZoomControls" class="sf-hud-pill sf-hud-zoom-pill mono">
                       <button id="btnZoomOut" class="sf-hud-zoom-btn" title="缩小视角">－</button>
@@ -245,6 +249,8 @@
                       <button id="btnToggleBadges" class="sf-hud-util-btn">标签: 开</button>
                       <span class="sf-hud-sep" aria-hidden="true"></span>
                       <button id="btnExpandStage" class="sf-hud-util-btn sf-hud-expand-btn">大屏</button>
+                      <span class="sf-hud-sep" aria-hidden="true"></span>
+                      <button id="btnCinemaFullscreen" class="sf-hud-util-btn sf-hud-cinema-btn" title="影院全屏：隐藏左右侧栏沉浸欣赏全幅油画世界（按 ESC 还原）">🎬 影院全屏</button>
                     </div>
                   </div>
                 </div>
@@ -832,7 +838,8 @@
   <script src="./js/world/layer2_capital.js?v=58"></script>
   <script src="./js/world/layer3_district.js?v=58"></script>
   <script src="./js/world/layer4_interior.js?v=58"></script>
-  <script src="./js/world/world_manager.js?v=58"></script>
-  <script src="./js/civ_engine.js?v=58"></script>
+  <script src="./js/world/painterly_zone_engine.js?v=59"></script>
+  <script src="./js/world/world_manager.js?v=59"></script>
+  <script src="./js/civ_engine.js?v=59"></script>
 </body>
 </html>

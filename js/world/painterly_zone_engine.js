@@ -106,6 +106,7 @@
     uniform float uProgress;
     uniform float uSeed;
     uniform int   uMode;        // 0=Albedo, 1=Normal, 2=Emissive, 3=Water
+    uniform float uIsOcean;     // 0.0=land (gold starfire), 1.0=ocean (cyan bioluminescence)
     ${GLSL_NOISE}
     ${REVEAL_MASK_FN}
 
@@ -120,11 +121,12 @@
       float edgeBand = 0.0;
       float rMask = evalRevealMask(loc, uProgress, uSeed, edgeBand);
       float a = clamp(zt.a * rMask, 0.0, 1.0);
+      vec3 revealEdgeCol = mix(vec3(0.88, 0.66, 0.28), vec3(0.14, 0.84, 0.96), step(0.5, uIsOcean));
 
       if (uMode == 0) {
-        // Albedo + delicate antique-gold reveal dust shimmer along advancing boundary
+        // Albedo + delicate antique-gold (land) or cyan bio-lum (ocean) reveal dust shimmer
         vec3 col = mix(prev.rgb, zt.rgb, a);
-        col += vec3(0.88, 0.66, 0.28) * (edgeBand * zt.a * 0.22);
+        col += revealEdgeCol * (edgeBand * zt.a * 0.22);
         gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
       } else if (uMode == 1) {
         // Normal: smooth vector blend & re-normalize
@@ -133,9 +135,10 @@
         vec3 nOut = normalize(mix(nPrev, nZone, a));
         gl_FragColor = vec4(nOut * 0.5 + 0.5, 1.0);
       } else if (uMode == 2) {
-        // Emissive: strictly weighted by reveal alpha + delicate warm dust glint
+        // Emissive: strictly weighted by reveal alpha + delicate dust glint
         vec3 emi = mix(prev.rgb, zt.rgb, a);
-        emi += vec3(0.95, 0.65, 0.22) * (edgeBand * zt.a * 0.18);
+        vec3 emiEdge = mix(vec3(0.95, 0.65, 0.22), vec3(0.12, 0.88, 0.98), step(0.5, uIsOcean));
+        emi += emiEdge * (edgeBand * zt.a * 0.18);
         gl_FragColor = vec4(clamp(emi, 0.0, 1.0), 1.0);
       } else {
         // Water mask replacement (bridge masonry suppresses water ripples; sculpted basin animates)
@@ -180,6 +183,7 @@
 
   // =========================================================================
   // 3. PAINTERLY-FRIENDLY REAL-TIME DAY/NIGHT + WIND SWAY + HEAT HAZE + WATER
+  //    + L3 60FPS PHYSICAL MICRO-MOTION + DUAL-TRACK LAND/OCEAN SHADER MODE
   // =========================================================================
   const PAINTERLY_LIT_FRAG = `
     precision highp float;
@@ -196,20 +200,21 @@
     uniform vec2  uResolution;
     uniform float uTime;
     uniform int   uDebugView;     // 0=Final, 1=Albedo, 2=Depth, 3=Normal, 4=Emissive, 5=Water, 6=Wind
+    uniform float uIsOcean;       // 0.0=land, 1.0=ocean (100% cool bioluminescent pipeline, warm_pct=0.0000%)
 
     // Time-of-Day Painterly Atmosphere Uniforms
     uniform vec3  uSunRefDir;     // Painting's baked daylight sun direction
     uniform vec3  uSunDir;        // Live sun/moon direction
     uniform vec3  uKeyTint;       // Overall painterly key color multiplier
-    uniform vec3  uShadowTint;    // Deep valley shadow color bias
+    uniform vec3  uShadowTint;    // Deep valley / abyssal shadow color bias
     uniform vec3  uRimColor;      // Directional raking highlight color
     uniform float uRimStrength;   // Strength of normal-guided raking relighting
-    uniform vec3  uFogColor;      // Atmospheric perspective haze color
-    uniform float uFogStrength;   // Haze intensity toward distant mountains
+    uniform vec3  uFogColor;      // Atmospheric perspective haze / abyssal depth fog color
+    uniform float uFogStrength;   // Haze intensity toward distant mountains / trench
     uniform float uNightFactor;   // 0=Day, 0.5=Dusk, 1=Deep Night
-    uniform float uCloudStrength; // Gentle drifting cloud shadows
+    uniform float uCloudStrength; // Gentle drifting cloud shadows / surface caustic shadows
     uniform float uDepthGateWidth;// 0.038 in L2 valley, 0.16 in L3 close-up
-    uniform float uSunbeamStrength; // Subtle diagonal sunlit forge dust shafts (L3 only)
+    uniform float uSunbeamStrength; // Subtle diagonal sunlit dust / underwater caustic shafts (L3 only)
 
     // Zone-Owned Dynamic Point Lights (STRICTLY ONLY unlocked zones!)
     uniform int   uLightCount;
@@ -220,6 +225,12 @@
     uniform int   uHeatCount;
     uniform vec4  uHeatSources[24];  // xy=uv, z=radius, w=strength
 
+    // L3 Localized 60fps Physical Micro-Motion Regions (0 distortion, 0 edge bleed!)
+    // kind: 1=banner_drape, 2=waterfall_cascade, 3=pendulum_sway, 4=ship_bob, 5=molten_flow
+    uniform int   uMotionCount;
+    uniform vec4  uMotionRect[6];    // (u0, v0, u1, v1)
+    uniform vec4  uMotionParams[6];  // (kind, ampPx, freq, phase)
+
     // Zero-Spoiler Hover Highlight (ONLY active when hovering an UNLOCKED zone!)
     uniform float uHoverActive;
     uniform vec4  uHoverRect;
@@ -229,6 +240,8 @@
 
     void main(void) {
       float aspect = uResolution.x / max(uResolution.y, 1.0);
+      bool isOcean = (uIsOcean > 0.5);
+      bool isL3 = (uDepthGateWidth > 0.08);
 
       // --- LAYER 1A: Ultra-Subtle Native-Pixel Breeze (delicate sub-pixel sway + rolling wheat light; 0 jelly warp!) ---
       vec2 windInfo = texture2D(uWindMask, vUv).rg;
@@ -239,10 +252,11 @@
 
       if (uDebugView == 0 && (foliageW > 0.015 || wheatW > 0.015)) {
         float gust = 0.62 + 0.38 * sin(uTime * 0.62 - vUv.x * 5.2 + vUv.y * 2.0);
+        float wAmp = isL3 ? 0.88 : 0.66;
         float fSwayX = sin(uTime * 1.18 + vUv.x * 13.5 + vUv.y * 9.0) * 0.56 * gust;
         float fSwayY = cos(uTime * 0.92 + vUv.x * 10.5 - vUv.y * 7.5) * 0.16 * gust;
-        float wWave  = sin(uTime * 1.48 - vUv.x * 21.0 + vUv.y * 7.0) * 0.66 * gust;
-        float wLift  = cos(uTime * 1.28 - vUv.x * 17.5 + vUv.y * 6.0) * 0.18 * gust;
+        float wWave  = sin(uTime * 1.48 - vUv.x * 21.0 + vUv.y * 7.0) * wAmp * gust;
+        float wLift  = cos(uTime * 1.28 - vUv.x * 17.5 + vUv.y * 6.0) * (isL3 ? 0.24 : 0.18) * gust;
         vec2 pxOff = vec2(fSwayX * foliageW + wWave * wheatW, fSwayY * foliageW + wLift * wheatW);
         vec2 candUv = clamp(vUv + pxOff / uResolution, vec2(0.001), vec2(0.999));
         // Prevent pulling neighboring stone wall pixels into swaying foliage/wheat
@@ -252,6 +266,115 @@
         wheatGust = wheatW * max(0.0, sin(uTime * 1.48 - vUv.x * 21.0 + vUv.y * 7.0)) * gust;
       }
 
+      // --- LAYER 1A2: L3 Localized 60fps Physical Micro-Motion (banners, cranes, moored ship, lantern, waterfalls, molten bronze) ---
+      float clothShadeMod = 1.0;
+      float waterfallBoost = 0.0;
+      float waterfallSplash = 0.0;
+      float moltenFlowWave = 0.0;
+      float moltenMask = 0.0;
+      if (uDebugView == 0 && uMotionCount > 0) {
+        for (int i = 0; i < 6; i++) {
+          if (i >= uMotionCount) break;
+          vec4 mr = uMotionRect[i];
+          vec4 mp = uMotionParams[i];
+          if (vUv.x < mr.x || vUv.x > mr.z || vUv.y < mr.y || vUv.y > mr.w) continue;
+          float lu = (vUv.x - mr.x) / max(mr.z - mr.x, 0.001);
+          float lv = (vUv.y - mr.y) / max(mr.w - mr.y, 0.001);
+          float kind  = mp.x;
+          float ampPx = mp.y;
+          float freq  = mp.z;
+          float ph    = mp.w;
+
+          if (kind > 0.5 && kind < 1.5) {
+            // Kind 1: banner_drape — top rod anchored at lv=0, lower fabric ripples gently in breeze
+            float vPin  = smoothstep(0.05, 0.32, lv) * smoothstep(1.0, 0.90, lv);
+            float hSoft = smoothstep(0.0, 0.16, lu) * smoothstep(1.0, 0.84, lu);
+            float env = vPin * hSoft;
+            if (env > 0.005) {
+              float w1 = sin(uTime * freq - lv * 7.2 + ph);
+              float w2 = sin(uTime * (freq * 1.65) - lv * 13.0 + lu * 3.2 + ph * 1.7) * 0.34;
+              float dxPx = (w1 * 0.72 + w2) * ampPx * (0.28 + 0.72 * lv) * env;
+              float dyPx = cos(uTime * freq - lv * 6.5 + ph) * (ampPx * 0.18) * lv * env;
+              vec2 candUv = clamp(animUv + vec2(-dxPx, dyPx) / uResolution, vec2(0.001), vec2(0.999));
+              // Color guard: only warp warm crimson/gold fabric pixels, keeping dark stone alcove rock-solid!
+              vec3 cHere = texture2D(uAlbedo, animUv).rgb;
+              vec3 cCand = texture2D(uAlbedo, candUv).rgb;
+              float clothHere = smoothstep(0.05, 0.17, cHere.r - cHere.b);
+              float clothCand = smoothstep(0.05, 0.17, cCand.r - cCand.b);
+              float clothGate = min(clothHere, clothCand);
+              animUv = mix(animUv, candUv, clothGate);
+              clothShadeMod *= (1.0 + cos(uTime * freq - lv * 7.2 + ph) * 0.048 * env * clothGate);
+            }
+          } else if (kind > 1.5 && kind < 2.5) {
+            // Kind 2: waterfall_cascade — accelerated cascading whitewater streaks & splash shimmer (strictly water-masked!)
+            float hSoft = smoothstep(0.0, 0.16, lu) * smoothstep(1.0, 0.84, lu);
+            float vSoft = smoothstep(0.0, 0.12, lv) * smoothstep(1.0, 0.88, lv);
+            waterfallBoost = max(waterfallBoost, hSoft * vSoft * clamp(ampPx * 0.5, 0.4, 1.5));
+            float splashZone = smoothstep(0.68, 0.90, lv) * smoothstep(1.0, 0.88, lv) * hSoft;
+            waterfallSplash = max(waterfallSplash, splashZone * (0.65 + 0.35 * sin(uTime * (freq * 2.1) + lu * 14.0 + ph)));
+          } else if (kind > 2.5 && kind < 3.5) {
+            // Kind 3: pendulum_sway — fixed top pivot (pulley/hook at lv=0), gentle restrained pendulum arc below
+            float vPend = smoothstep(0.03, 0.18, lv) * smoothstep(1.0, 0.91, lv);
+            float hSoft = smoothstep(0.0, 0.16, lu) * smoothstep(1.0, 0.84, lu);
+            float env = vPend * hSoft;
+            if (env > 0.005) {
+              float swing = sin(uTime * freq + ph) * 0.82 + sin(uTime * (freq * 1.93) + ph * 2.1) * 0.18;
+              float lever = pow(lv, 0.92);
+              float dxPx = swing * ampPx * lever * env;
+              float dyPx = abs(swing) * (ampPx * 0.10) * lever * env;
+              animUv = clamp(animUv + vec2(-dxPx, dyPx) / uResolution, vec2(0.001), vec2(0.999));
+            }
+          } else if (kind > 3.5 && kind < 4.5) {
+            // Kind 4: ship_bob — gentle moored hull/mast heave & roll on river swell (strictly excludes wooden dock!)
+            float hSoft = smoothstep(0.0, 0.10, lu) * smoothstep(1.0, 0.90, lu);
+            float vSoft = smoothstep(0.0, 0.08, lv) * smoothstep(1.0, 0.90, lv);
+            // Strictly keep foreground wooden dock & right corner piling (u < 0.746, v > 0.695) 100% rigid!
+            float dockMask = smoothstep(0.762, 0.734, vUv.x) * smoothstep(0.678, 0.718, vUv.y);
+            // Exclude open river water outside hull so surrounding water ripples stay clean
+            float wHere = texture2D(uWaterMask, vUv).r;
+            float hullAirGuard = 1.0 - smoothstep(0.42, 0.72, wHere);
+            float env = hSoft * vSoft * (1.0 - dockMask) * hullAirGuard;
+            if (env > 0.005) {
+              float heave = sin(uTime * freq + ph);
+              float roll  = cos(uTime * (freq * 0.78) + ph * 1.4);
+              // Pivot roll gently around waterline v=0.76 -> mast rocks subtly opposite to keel
+              float armY = clamp((0.76 - vUv.y) / 0.54, -0.25, 1.0);
+              float dxPx = roll * (ampPx * 1.05) * armY * env;
+              float dyPx = heave * ampPx * env;
+              vec2 candUv = clamp(animUv + vec2(-dxPx, -dyPx) / uResolution, vec2(0.001), vec2(0.999));
+              // Never pull pixels from wooden dock or open water into ship hull
+              float candDock = smoothstep(0.762, 0.734, candUv.x) * smoothstep(0.678, 0.718, candUv.y);
+              float candW = texture2D(uWaterMask, candUv).r;
+              float safePull = (1.0 - candDock) * (1.0 - smoothstep(0.45, 0.78, candW));
+              animUv = mix(animUv, candUv, safePull);
+            }
+          } else if (kind > 4.5 && kind < 5.5) {
+            // Kind 5: molten_flow — incandescent flowing liquid bronze ripples STRICTLY inside glowing emissive channel!
+            vec3 eHere = texture2D(uEmissive, animUv).rgb;
+            float isMolten = smoothstep(0.14, 0.44, eHere.r - eHere.b * 0.85);
+            if (isMolten > 0.02) {
+              float isPour = smoothstep(0.78, 0.85, vUv.y);
+              vec2 mDir = normalize(mix(vec2(0.78, 0.62), vec2(0.16, 0.98), isPour));
+              float along = dot(vec2(vUv.x * aspect, vUv.y), mDir);
+              float crossP = dot(vec2(vUv.x * aspect, vUv.y), vec2(-mDir.y, mDir.x));
+              float nFlow1 = vnoise(vec2(along * 46.0 - uTime * (freq * 2.2) + ph, crossP * 32.0));
+              float nFlow2 = vnoise(vec2(along * 88.0 - uTime * (freq * 3.6) + ph * 1.9, crossP * 54.0));
+              float wave = (nFlow1 * 0.62 + nFlow2 * 0.38);
+              vec2 offPx = (-mDir * (wave - 0.5) * ampPx * 1.15 + vec2(-mDir.y, mDir.x) * (nFlow2 - 0.5) * (ampPx * 0.45)) * isMolten;
+              vec2 candUv = clamp(animUv + offPx / uResolution, vec2(0.001), vec2(0.999));
+              vec3 eCand = texture2D(uEmissive, candUv).rgb;
+              float candMolten = smoothstep(0.14, 0.44, eCand.r - eCand.b * 0.85);
+              animUv = mix(animUv, candUv, candMolten);
+              // Splash pool agitation where vertical pour hits ingot mold at (0.256, 0.945)
+              float dPool = length((vUv - vec2(0.256, 0.945)) * vec2(aspect, 1.0));
+              float poolPulse = exp(-dPool * dPool * 240.0) * (0.5 + 0.5 * sin(uTime * 11.5 + nFlow2 * 6.0));
+              moltenFlowWave = max(moltenFlowWave, (wave - 0.45) * 1.45 + poolPulse * 0.55);
+              moltenMask = max(moltenMask, isMolten);
+            }
+          }
+        }
+      }
+
       // --- LAYER 1B: Dancing Native-Pixel Oil Flames + Ultra-Subtle Rising Air Shimmer (0 stone wobble!) ---
       float heatPulse = 0.0;
       float flameFlickerBoost = 0.0;
@@ -259,8 +382,8 @@
         vec2 totalHaze = vec2(0.0);
         vec2 totalFlameSway = vec2(0.0);
         float flameMaskAcc = 0.0;
-        float pxScale = (uDepthGateWidth > 0.08) ? 0.50 : 0.34;
-        float flameAmp = (uDepthGateWidth > 0.08) ? 2.8 : 2.3;
+        float pxScale = isL3 ? 0.50 : 0.34;
+        float flameAmp = isL3 ? 2.8 : 2.3;
 
         for (int i = 0; i < 24; i++) {
           if (i >= uHeatCount) break;
@@ -272,7 +395,7 @@
           float dx = (vUv.x - hp.x) * aspect;
           float aboveAir = hp.y - vUv.y;
 
-          // 1) Restrained sub-pixel air heat shimmer strictly in empty air right above the flame
+          // 1) Restrained sub-pixel air heat shimmer strictly in empty air right above the flame / thermal vent
           if (abs(dx) < hrad * 0.72 && aboveAir > -hrad * 0.16 && aboveAir < hrad * 0.88) {
             float horizEnv = exp(-pow(dx / (hrad * 0.36), 2.0));
             float vertEnv = smoothstep(-hrad * 0.15, hrad * 0.12, aboveAir)
@@ -299,7 +422,6 @@
               float w1 = sin(uTime * 7.6 + aboveRim * 220.0 + fi * 2.3);
               float w2 = sin(uTime * 13.2 - aboveRim * 360.0 + fi * 4.7);
               float lick = sin(uTime * 9.4 + fi * 3.1) * 0.65 + cos(uTime * 15.8 + fi * 1.9) * 0.35;
-              // Downwind right-leaning sway + vertical flame stretch (pull-sampling negates visual motion)
               float moveX = (w1 * 0.68 + w2 * 0.32 + 0.32) * flameAmp * fEnv;
               float moveY = (lick * 0.72 + 0.20) * (flameAmp * 0.78) * fEnv;
               totalFlameSway += vec2(-moveX, moveY);
@@ -315,8 +437,12 @@
           vec2 candFlameUv = clamp(animUv + totalFlameSway / uResolution, vec2(0.001), vec2(0.999));
           vec3 eHere = texture2D(uEmissive, animUv).rgb;
           vec3 ePull = texture2D(uEmissive, candFlameUv).rgb;
-          float fHere = smoothstep(0.14, 0.46, eHere.r - eHere.b * 1.05);
-          float fPull = smoothstep(0.14, 0.46, ePull.r - ePull.b * 1.05);
+          float fHere = isOcean
+            ? smoothstep(0.14, 0.46, max(eHere.g, eHere.b))
+            : smoothstep(0.14, 0.46, eHere.r - eHere.b * 1.05);
+          float fPull = isOcean
+            ? smoothstep(0.14, 0.46, max(ePull.g, ePull.b))
+            : smoothstep(0.14, 0.46, ePull.r - ePull.b * 1.05);
           float isPaintedFire = max(fHere, fPull);
           animUv = mix(airUv, candFlameUv, isPaintedFire);
         } else {
@@ -368,18 +494,19 @@
       vec3 gradeTint = mix(uShadowTint, uKeyTint, litWeight);
 
       vec3 skyTint = mix(uKeyTint * 0.92, uFogColor * 1.25, 0.52);
-      vec3 baseLit = albLin * mix(gradeTint, skyTint, skyMask);
+      vec3 baseLit = albLin * mix(gradeTint, skyTint, skyMask) * clothShadeMod;
 
       float rimCatch = max(curNdl, 0.0) * (0.55 + 0.45 * litWeight) * (1.0 - skyMask);
       baseLit += albLin * uRimColor * (rimCatch * uRimStrength);
       baseLit *= (1.0 + relightDelta * mix(0.28, 0.42, uNightFactor) * (1.0 - skyMask));
 
-      // Subtle sunlit golden breeze sheen rippling across swaying wheat terraces
+      // Subtle sunlit golden breeze sheen (land) or cool kelp-teal caustic sheen (ocean)
       if (wheatGust > 0.01 && uNightFactor < 0.75) {
-        baseLit += albLin * vec3(1.0, 0.88, 0.56) * (wheatGust * 0.085 * (1.0 - uNightFactor));
+        vec3 breezeTint = isOcean ? vec3(0.18, 0.88, 0.86) : vec3(1.0, 0.88, 0.56);
+        baseLit += albLin * breezeTint * (wheatGust * (isL3 ? 0.115 : 0.085) * (1.0 - uNightFactor));
       }
 
-      // 2. Always-On Slow Drifting Valley Cloud Shadows (day & dawn/dusk)
+      // 2. Always-On Slow Drifting Valley Cloud Shadows (day & dawn/dusk) / Underwater Caustic Drift
       if (uCloudStrength > 0.01 && skyMask < 0.95) {
         vec2 cloudUv = vUv * vec2(3.8, 2.5) + vec2(uTime * 0.015, -uTime * 0.007);
         float c1 = fbm2(cloudUv);
@@ -389,27 +516,25 @@
         baseLit *= cMod;
       }
 
-      // 3. Curve-Following Dual-Phase Valve Flowmap River Water (exact pixel-space S-curve flow, ZERO static foam or fog!)
+      // 3. Curve-Following Dual-Phase Valve Flowmap River/Aqueduct Water + Waterfall Cascades
       float wCov = waterInfo.r;
       vec3 waterFireRefl = vec3(0.0);
 
       if (wCov > 0.02) {
-        // Decode exact baked S-curve downstream pixel-space flow vector from water_mask.gb
         vec2 rawFlow = waterInfo.gb * 2.0 - 1.0;
         float flowSpeed = clamp(length(rawFlow), 0.18, 1.0);
         vec2 flowDir = (flowSpeed > 0.05) ? (rawFlow / flowSpeed) : normalize(vec2(-0.84, 0.54));
-        // Convert pixel-space unit vector to aspect-exact UV step & isotropic pixel-proportional coords
         vec2 uvFlow = vec2(flowDir.x / aspect, flowDir.y);
         vec2 pUv = vec2(vUv.x * aspect, vUv.y);
 
-        // Dual-Phase Flowmap clock with smooth per-pixel noise jitter (zero pulsing beat!)
+        // Accelerate dual-phase flow clock inside L3 stepped aqueduct waterfalls!
+        float flowRate = 0.30 + waterfallBoost * 0.52;
         float jitter = vnoise(pUv * 7.5) * 0.22;
-        float p0 = fract(uTime * 0.30 + jitter);
-        float p1 = fract(uTime * 0.30 + 0.5 + jitter);
+        float p0 = fract(uTime * flowRate + jitter);
+        float p1 = fract(uTime * flowRate + 0.5 + jitter);
         float fBlend = abs(2.0 * p0 - 1.0);
 
-        // Advect painting's OWN emerald water brushstrokes continuously downstream along exact uvFlow!
-        float advAmp = 0.022 * flowSpeed;
+        float advAmp = (0.022 + waterfallBoost * 0.016) * flowSpeed;
         vec2 advUv0 = clamp(vUv - uvFlow * (p0 - 0.5) * advAmp, vec2(0.002), vec2(0.998));
         vec2 advUv1 = clamp(vUv - uvFlow * (p1 - 0.5) * advAmp, vec2(0.002), vec2(0.998));
         float w0 = smoothstep(0.45, 0.90, texture2D(uWaterMask, advUv0).r);
@@ -417,17 +542,14 @@
         vec3 alb0 = pow(max(texture2D(uAlbedo, mix(vUv, advUv0, w0)).rgb, vec3(0.0)), vec3(2.2));
         vec3 alb1 = pow(max(texture2D(uAlbedo, mix(vUv, advUv1, w1)).rgb, vec3(0.0)), vec3(2.2));
         vec3 advAlb = mix(alb0, alb1, fBlend);
-        // Delta-apply advected pigment onto baseLit -> 0% seam at shoreline & preserves cloud shadows + rim lighting
         vec3 waterCol = max(vec3(0.0), baseLit + (advAlb - albLin) * gradeTint * 0.85);
 
-        // Perspective-scaled isotropic coordinates so ripples stay true to local bend angle everywhere (ESE -> S -> SW)
         float persp = mix(1.42, 0.88, clamp((vUv.y - 0.48) / 0.50, 0.0, 1.0));
-        float rDist = 0.062 * flowSpeed / persp;
+        float rDist = (0.062 + waterfallBoost * 0.045) * flowSpeed / persp;
         vec2 rUv0 = pUv - flowDir * p0 * rDist;
         vec2 rUv1 = pUv - flowDir * p1 * rDist;
         float rFreq = 68.0 * persp;
         vec2 stepF = flowDir * (0.0075 / persp);
-        // 5-tap directional elongation strictly along local flowDir -> organic painted current streaks curving with bends
         float n0 = (
           vnoise((rUv0 - stepF * 2.0) * rFreq) +
           vnoise((rUv0 - stepF) * rFreq) +
@@ -444,7 +566,6 @@
         ) * 0.20;
         float nFlow = mix(n0, n1, fBlend);
 
-        // Finer faster capillary wavelets advected strictly along flowDir
         float fFreq = 136.0 * persp;
         vec2 fUv0 = pUv - flowDir * p0 * rDist * 1.40 + vec2(6.3, 11.7);
         vec2 fUv1 = pUv - flowDir * p1 * rDist * 1.40 + vec2(6.3, 11.7);
@@ -453,25 +574,42 @@
         float f1 = (vnoise((fUv1 - stepF2) * fFreq) + vnoise(fUv1 * fFreq) + vnoise((fUv1 + stepF2) * fFreq)) / 3.0;
         float fFlow = mix(f0, f1, fBlend);
 
-        // Crisp multiplicative current ripple shading (deep rich emerald troughs & bright sunlit crests, ZERO milky fog!)
         waterCol *= (1.0 + ((nFlow - 0.5) * 0.30 + (fFlow - 0.5) * 0.16) * flowSpeed);
 
-        // Slender, live, flowing painted current filaments streaming downstream along the exact river bend!
         float filament = smoothstep(0.63, 0.80, nFlow) * smoothstep(0.54, 0.78, fFlow) * smoothstep(0.38, 0.92, flowSpeed);
-        vec3 foamTint = mix(vec3(0.64, 0.80, 0.74), vec3(0.20, 0.36, 0.52), uNightFactor) * max(uKeyTint, vec3(0.36));
+        vec3 foamTint = isOcean
+          ? (mix(vec3(0.24, 0.86, 0.94), vec3(0.10, 0.58, 0.76), uNightFactor) * max(uKeyTint, vec3(0.25, 0.45, 0.55)))
+          : (mix(vec3(0.64, 0.80, 0.74), vec3(0.20, 0.36, 0.52), uNightFactor) * max(uKeyTint, vec3(0.36)));
         waterCol = mix(waterCol, foamTint, filament * mix(0.28, 0.18, uNightFactor));
 
-        // Razor-sharp tiny 1-2px sun/moon specular glints strictly on steepest flowing wave crests
+        // L3 Aqueduct Waterfall vertical falling foam ribbons & base splash froth (strictly water-masked!)
+        if (waterfallBoost > 0.02) {
+          float fallRibbon = smoothstep(0.52, 0.84, nFlow) * smoothstep(0.44, 0.76, fFlow);
+          vec3 fallFoamCol = isOcean
+            ? vec3(0.28, 0.92, 0.98) * max(uKeyTint, vec3(0.26, 0.50, 0.62))
+            : vec3(0.84, 0.94, 0.92) * max(uKeyTint, vec3(0.30));
+          waterCol = mix(waterCol, fallFoamCol, fallRibbon * waterfallBoost * mix(0.40, 0.22, uNightFactor));
+          if (waterfallSplash > 0.02) {
+            float froth = smoothstep(0.45, 0.82, fFlow) * waterfallSplash;
+            waterCol += fallFoamCol * (froth * mix(0.34, 0.16, uNightFactor));
+          }
+        }
+
+        // Razor-sharp tiny 1-2px specular glints strictly on steepest flowing wave crests
         float glint = pow(clamp(nFlow, 0.0, 1.0), 8.0) * pow(clamp(fFlow, 0.0, 1.0), 6.0);
-        vec3 sparkTint = mix(vec3(1.0, 0.95, 0.80), vec3(0.55, 0.75, 1.0), uNightFactor);
-        sparkTint = mix(sparkTint, vec3(1.0, 0.68, 0.30), clamp(uRimStrength * 1.1, 0.0, 0.85) * (1.0 - uNightFactor));
+        vec3 sparkTint = isOcean
+          ? vec3(0.28, 0.94, 1.0)
+          : mix(vec3(1.0, 0.95, 0.80), vec3(0.55, 0.75, 1.0), uNightFactor);
+        if (!isOcean) {
+          sparkTint = mix(sparkTint, vec3(1.0, 0.68, 0.30), clamp(uRimStrength * 1.1, 0.0, 0.85) * (1.0 - uNightFactor));
+        }
         waterCol += sparkTint * (glint * mix(0.65, 0.36, uNightFactor) * flowSpeed);
 
         float h1 = nFlow;
         float h2 = fFlow;
 
-        float minReflY = (uDepthGateWidth > 0.08) ? 0.12 : 0.46;
-        float maxReflDy = (uDepthGateWidth > 0.08) ? 0.58 : 0.165;
+        float minReflY = isL3 ? 0.12 : 0.46;
+        float maxReflDy = isL3 ? 0.58 : 0.165;
         for (int i = 0; i < 24; i++) {
           if (i >= uLightCount) break;
           vec2 lp = uLightPosRad[i].xy;
@@ -479,15 +617,19 @@
           if (lint <= 0.01 || lp.y < minReflY) continue;
           float dy = vUv.y - lp.y;
           if (dy > 0.005 && dy < maxReflDy) {
-            float xSpread = (uDepthGateWidth > 0.08) ? (0.014 + dy * 0.085) : (0.008 + dy * 0.11);
+            float xSpread = isL3 ? (0.014 + dy * 0.085) : (0.008 + dy * 0.11);
             float dx = abs(vUv.x - lp.x) / xSpread;
             if (dx < 2.2) {
               float horizEnv = exp(-dx * dx * 1.45);
               float vertEnv = smoothstep(0.005, 0.025, dy) * pow(clamp(1.0 - dy / maxReflDy, 0.0, 1.0), 1.45);
               float wave = 0.5 + 0.5 * sin(vUv.y * 235.0 - uTime * 4.0 + h1 * 11.0 + h2 * 6.0);
-              float glint = pow(wave, 3.2);
-              vec3 lcol = uLightColInt[i].rgb * vec3(1.05, 0.68, 0.28);
-              waterFireRefl += lcol * (lint * horizEnv * vertEnv * glint * 1.08);
+              float rGlint = pow(wave, 3.2);
+              vec3 rawL = uLightColInt[i].rgb;
+              float lLum = max(max(rawL.r, rawL.g), rawL.b);
+              vec3 lcol = isOcean
+                ? vec3(0.12, 0.88, 0.98) * max(lLum, 0.6)
+                : (rawL * vec3(1.05, 0.68, 0.28));
+              waterFireRefl += lcol * (lint * horizEnv * vertEnv * rGlint * 1.08);
             }
           }
         }
@@ -506,6 +648,11 @@
           vec3 lcol = uLightColInt[i].rgb;
           float lint = uLightColInt[i].w;
           if (lint <= 0.005) continue;
+          if (isOcean) {
+            // Hard shader lock: project any point light into pure cool deep-sea cyan/emerald bioluminescence!
+            float lLum = max(max(lcol.r, lcol.g), lcol.b);
+            lcol = vec3(min(lcol.r, lcol.g * 0.28), max(lcol.g, lLum * 0.86), max(lcol.b, lLum * 1.02));
+          }
           vec2 dUv = vec2((vUv.x - lp.x) * aspect, vUv.y - lp.y);
           float d = length(dUv);
           if (d < rad) {
@@ -524,32 +671,46 @@
       }
       baseLit += pointAcc * dryMask;
 
-      // 5. Auto Dusk/Night Self-Illumination + Native Painted Fire Dancing & Breathing (0 daytime whiteout!)
+      // 5. Auto Dusk/Night Self-Illumination + Native Painted Fire / Molten Flow / Deep-Sea Bioluminescence
       vec3 emiLin = pow(max(emiSrgb, vec3(0.0)), vec3(2.2));
       float emiMag = max(emiSrgb.r, max(emiSrgb.g, emiSrgb.b));
       if (emiMag > 0.004) {
-        float isFire = smoothstep(0.20, 0.52, emiSrgb.r - emiSrgb.b * 1.15);
+        float isFire = isOcean
+          ? smoothstep(0.18, 0.52, max(emiSrgb.g, emiSrgb.b))
+          : smoothstep(0.20, 0.52, emiSrgb.r - emiSrgb.b * 1.15);
         float breath = 0.88 + 0.10 * sin(uTime * 5.6 + vUv.x * 23.0 + vUv.y * 17.0)
                      + 0.06 * sin(uTime * 12.8 + vUv.y * 31.0)
                      + clamp(flameFlickerBoost, -0.35, 0.45) * 0.24
-                     + clamp(heatPulse, 0.0, 1.0) * 0.06;
-        // Subtle natural brightness flicker directly on painted flames even in daylight/dusk
-        baseLit *= mix(1.0, clamp(0.92 + clamp(flameFlickerBoost, -0.45, 0.55) * 0.22, 0.82, 1.16), isFire);
+                     + clamp(heatPulse, 0.0, 1.0) * 0.06
+                     + moltenFlowWave * 0.28 * moltenMask;
+        // Subtle natural brightness flicker directly on painted flames & molten bronze even in daylight/dusk
+        float moltenDayBoost = 1.0 + moltenFlowWave * 0.22 * moltenMask;
+        baseLit *= mix(1.0, clamp(0.92 + clamp(flameFlickerBoost, -0.45, 0.55) * 0.22, 0.82, 1.16), isFire) * moltenDayBoost;
         float fireCurve = smoothstep(0.18, 0.86, uNightFactor);
         float winCurve  = smoothstep(0.42, 0.92, uNightFactor);
-        float emiGain = mix(winCurve * 1.65, (0.04 + fireCurve * 2.15), isFire) * max(breath, 0.55);
-        vec3 warmShift = mix(vec3(1.04, 0.68, 0.24), vec3(1.12, 0.48, 0.12), isFire);
-        baseLit += emiLin * warmShift * emiGain;
+        float moltenMin = moltenMask * 0.32;
+        float emiGain = mix(winCurve * 1.65, (0.04 + moltenMin + fireCurve * 2.15), max(isFire, moltenMask)) * max(breath, 0.55);
+        if (isOcean) {
+          // Strict ocean bioluminescence: zero warm orange/amber/red tones allowed!
+          float emiLum = dot(emiLin, vec3(0.2126, 0.7152, 0.0722));
+          vec3 bioShift = mix(vec3(0.14, 0.86, 0.98), vec3(0.10, 0.95, 0.78), isFire);
+          baseLit += vec3(emiLum) * bioShift * emiGain;
+        } else {
+          vec3 warmShift = mix(vec3(1.04, 0.68, 0.24), vec3(1.12, 0.48, 0.12), isFire);
+          baseLit += emiLin * warmShift * emiGain;
+        }
       }
 
-      // 6. Optional L3 Foundry Diagonal Sunbeam Dust Shafts (warm upper-left sun streaming through smoke!)
+      // 6. Optional L3 Diagonal Sunbeam Dust Shafts (warm sunlit gold on land, cool aqua god-rays in ocean!)
       if (uSunbeamStrength > 0.01) {
         float diag = vUv.x * 0.72 - vUv.y * 0.58;
         float b1 = pow(0.5 + 0.5 * sin(diag * 19.0 + uTime * 0.14), 3.0);
         float b2 = pow(0.5 + 0.5 * sin(diag * 31.0 - uTime * 0.09 + 1.8), 4.0);
         float dust = fbm2(vUv * vec2(7.0, 5.0) + vec2(uTime * 0.04, -uTime * 0.025));
         float env = smoothstep(0.95, 0.10, vUv.y) * smoothstep(0.95, 0.15, vUv.x);
-        vec3 beamCol = mix(vec3(1.0, 0.84, 0.58), vec3(1.0, 0.62, 0.28), uRimStrength);
+        vec3 beamCol = isOcean
+          ? vec3(0.16, 0.84, 0.98)
+          : mix(vec3(1.0, 0.84, 0.58), vec3(1.0, 0.62, 0.28), uRimStrength);
         baseLit += beamCol * ((b1 * 0.65 + b2 * 0.35) * (0.55 + 0.45 * dust) * env * 0.095 * uSunbeamStrength);
       }
 
@@ -557,7 +718,7 @@
       float hazeAmt = smoothstep(0.56, 0.96, depthNorm) * uFogStrength * (1.0 - skyMask * 0.55);
       baseLit = mix(baseLit, uFogColor, clamp(hazeAmt, 0.0, 0.58));
 
-      // 8. Restrained Warm-Gold Hover Highlight (STRICTLY ONLY for unlocked zones!)
+      // 8. Restrained Hover Highlight (warm gold on land, cool cyan bioluminescence in ocean; STRICTLY unlocked zones!)
       if (uHoverActive > 0.01) {
         vec2 hLoc = (vUv - uHoverRect.xy) / uHoverRect.zw;
         if (hLoc.x >= 0.0 && hLoc.x <= 1.0 && hLoc.y >= 0.0 && hLoc.y <= 1.0) {
@@ -568,9 +729,15 @@
           float haE = texture2D(uHoverMask, clamp(hLoc + vec2( px.x, 0.0), 0.0, 1.0)).a;
           float haW = texture2D(uHoverMask, clamp(hLoc + vec2(-px.x, 0.0), 0.0, 1.0)).a;
           float rim = clamp((ha - min(min(haN, haS), min(haE, haW))) * 2.4, 0.0, 1.0);
-          vec3 goldGlow = vec3(1.0, 0.80, 0.40);
-          baseLit += (albLin * 0.14 + goldGlow * (0.04 + rim * 0.36)) * (ha * uHoverActive * uHoverPulse);
+          vec3 hoverGlow = isOcean ? vec3(0.20, 0.92, 0.98) : vec3(1.0, 0.80, 0.40);
+          baseLit += (albLin * 0.14 + hoverGlow * (0.04 + rim * 0.36)) * (ha * uHoverActive * uHoverPulse);
         }
+      }
+
+      // 9. HARD SHADER-LEVEL REDLINE LOCK for Ocean Habitat: warm_pct = 0.0000% (ban ALL warm orange/yellow/red!)
+      if (isOcean) {
+        float coolCeil = max(baseLit.g, baseLit.b);
+        baseLit.r = min(baseLit.r, coolCeil * 0.72);
       }
 
       // Reversible Reinhard HDR encoding -> RGBA8 RenderTexture
@@ -606,6 +773,7 @@
     uniform float uNightFactor;
     uniform float uTime;
     uniform float uPhase;
+    uniform float uIsOcean;
 
     ${GLSL_NOISE}
 
@@ -616,6 +784,7 @@
 
     void main(void) {
       if (uOpacity < 0.01) discard;
+      bool isOcean = (uIsOcean > 0.5);
       vec2 loc = vUv;
 
       // Subtle in-shader hull roll & wind sail breathing (keeps RG16 bridge depth 100% pixel-exact!)
@@ -646,17 +815,16 @@
       float sceneDepth = unpackRG16(texture2D(uDepth, sceneUv).rgb);
       if (sceneDepth < shipDepth - 0.004) discard;
 
-      // Muted impasto oil lighting harmonized 100% with the Bronze valley palette!
+      // Muted impasto oil lighting harmonized 100% with the valley / deep-sea palette!
       vec3 alb = pow(max(tex.rgb, vec3(0.0)), vec3(2.2));
       float lum = dot(alb, vec3(0.2126, 0.7152, 0.0722));
       vec3 gradeTint = mix(uShadowTint, uKeyTint, smoothstep(0.04, 0.50, lum));
-      // Subtle darkening when passing beneath stone bridge vault shadow
       float nearArchShadow = smoothstep(0.045, 0.005, abs(sceneDepth - shipDepth));
-      // Waterline immersion AO: subtly darken hull keel & dipped oar tips so ship sits IN water!
       float keelWet = smoothstep(0.66, 0.86, loc.y);
       float shade = mix(1.0, 0.72, nearArchShadow * 0.45) * mix(1.0, 0.78, keelWet);
 
-      vec3 lit = alb * gradeTint * vec3(0.95, 0.92, 0.86) * shade;
+      vec3 paletteMul = isOcean ? vec3(0.76, 0.96, 1.02) : vec3(0.95, 0.92, 0.86);
+      vec3 lit = alb * gradeTint * paletteMul * shade;
       lit += alb * uRimColor * (0.20 * (1.0 - loc.y) * (1.0 - keelWet));
 
       // Subtle pinpoint bow lantern glow at dusk/night aligned to active compass bow UV
@@ -664,7 +832,11 @@
         float ld = length((loc - uBowUv) * vec2(1.25, 1.45));
         float flick = 0.88 + 0.12 * sin(uTime * 8.2 + uScenePos.x * 19.0);
         float glow = exp(-ld * ld * 105.0) * smoothstep(0.30, 0.90, uNightFactor) * flick;
-        lit += vec3(1.0, 0.54, 0.15) * glow * 1.05;
+        vec3 bowCol = isOcean ? vec3(0.14, 0.90, 0.98) : vec3(1.0, 0.54, 0.15);
+        lit += bowCol * glow * 1.05;
+      }
+      if (isOcean) {
+        lit.r = min(lit.r, max(lit.g, lit.b) * 0.72);
       }
 
       vec3 enc = lit / (vec3(1.0) + max(lit, vec3(0.0)));
@@ -689,11 +861,13 @@
     uniform float uNightFactor;
     uniform float uTime;
     uniform float uPhase;
+    uniform float uIsOcean;
 
     ${GLSL_NOISE}
 
     void main(void) {
       if (uOpacity < 0.01) discard;
+      bool isOcean = (uIsOcean > 0.5);
       vec2 sceneUv = uScenePos + (vUv - vec2(0.5, 0.5)) * uSceneSize;
       if (sceneUv.x < 0.002 || sceneUv.x > 0.998 || sceneUv.y < 0.002 || sceneUv.y > 0.998) discard;
 
@@ -740,7 +914,7 @@
       float oarBeat = pow(0.5 + 0.5 * sin(uTime * 3.8 + fwd * 12.0 + uPhase), 3.4) * oarZone * 0.36;
       wakeFoam = clamp(wakeFoam + oarBeat, 0.0, 1.0);
 
-      // 4. Subtle golden bow-lantern shimmer on water at dusk/night
+      // 4. Subtle bow-lantern shimmer on water at dusk/night
       float lanternShimmer = 0.0;
       if (uNightFactor > 0.30) {
         vec2 bowWater = fwdDir * 0.28 + vec2(0.0, 0.15);
@@ -751,9 +925,11 @@
       }
 
       float waterMaskSmooth = smoothstep(0.24, 0.66, wCov);
-      vec3 foamCol = mix(vec3(0.76, 0.88, 0.84), vec3(0.24, 0.40, 0.60), uNightFactor) * max(uKeyTint, vec3(0.36));
+      vec3 foamCol = isOcean
+        ? (mix(vec3(0.24, 0.86, 0.96), vec3(0.10, 0.58, 0.78), uNightFactor) * max(uKeyTint, vec3(0.26, 0.46, 0.56)))
+        : (mix(vec3(0.76, 0.88, 0.84), vec3(0.24, 0.40, 0.60), uNightFactor) * max(uKeyTint, vec3(0.36)));
       vec3 darkRefl = vec3(0.012, 0.028, 0.036);
-      vec3 lanternCol = vec3(1.05, 0.54, 0.14);
+      vec3 lanternCol = isOcean ? vec3(0.14, 0.90, 0.98) : vec3(1.05, 0.54, 0.14);
 
       float reflAlpha = reflCombined * 0.52 * waterMaskSmooth * uOpacity;
       float foamAlpha = wakeFoam * mix(0.46, 0.28, uNightFactor) * waterMaskSmooth * uOpacity;
@@ -763,6 +939,9 @@
 
       vec3 col = mix(darkRefl, foamCol, clamp(foamAlpha / max(max(reflAlpha, foamAlpha), 0.001), 0.0, 1.0));
       col += lanternCol * (lanternShimmer * 1.35);
+      if (isOcean) {
+        col.r = min(col.r, max(col.g, col.b) * 0.72);
+      }
       vec3 enc = col / (vec3(1.0) + max(col, vec3(0.0)));
       gl_FragColor = vec4(clamp(enc, 0.0, 0.99) * outAlpha, outAlpha);
     }
@@ -786,13 +965,15 @@
     uniform float uNightFactor;
     uniform float uAnvilFlash;        // brief event flash (e.g. hammer strike / incense flare)
     uniform vec2  uBouncePos;         // local cell UV toward nearest forge/brazier/lantern
-    uniform vec3  uBounceColor;       // warm firelight/lantern bounce tint
-    uniform float uBounceIntensity;   // harmonized night bounce gain (smith lowered ~20% for seamless integration!)
+    uniform vec3  uBounceColor;       // warm firelight/lantern bounce tint (cool cyan in ocean mode)
+    uniform float uBounceIntensity;   // harmonized night bounce gain
     uniform float uBounceFalloff;     // spatial tightness of bounce falloff
     uniform float uNightAmbientScale; // night shadow-side darkening to match surrounding static painting
     uniform float uTime;
+    uniform float uIsOcean;
 
     void main(void) {
+      bool isOcean = (uIsOcean > 0.5);
       vec2 loc = vUv;
       // Soft ground contact shadow right under planted boots/sandals
       float footShadow = exp(-pow((loc.x - uFootShadowPos.x) / 0.22, 2.0) - pow((loc.y - uFootShadowPos.y) / 0.036, 2.0)) * 0.40;
@@ -808,7 +989,7 @@
 
       if (tex.a < 0.08) {
         if (footShadow < 0.01) discard;
-        vec3 sc = vec3(0.015, 0.012, 0.010);
+        vec3 sc = isOcean ? vec3(0.006, 0.014, 0.022) : vec3(0.015, 0.012, 0.010);
         gl_FragColor = vec4(sc * footShadow, footShadow);
         return;
       }
@@ -820,14 +1001,18 @@
       vec3 lit = alb * gradeTint * nightHarm;
       lit += alb * uRimColor * (0.13 * (1.0 - loc.y) * (1.0 - loc.x * 0.5) * nightHarm);
 
-      // Restrained local warm bounce light from nearby hearth / brazier / dock lantern
+      // Restrained local bounce light from nearby hearth / brazier / dock lantern (cool bio-cyan in ocean!)
       if (uBounceIntensity > 0.005 || uAnvilFlash > 0.005) {
         float dB = length((loc - uBouncePos) * vec2(1.0, 1.25));
         float bounce = exp(-dB * dB * max(uBounceFalloff, 1.0));
         float flick = 0.92 + 0.08 * sin(uTime * 7.8);
         float bAmt = mix(uBounceIntensity * 0.14, uBounceIntensity, smoothstep(0.18, 0.92, uNightFactor)) * flick
                    + uAnvilFlash * 0.26;
-        lit += alb * uBounceColor * (bounce * bAmt);
+        vec3 bCol = isOcean ? vec3(0.14, 0.90, 0.98) : uBounceColor;
+        lit += alb * bCol * (bounce * bAmt);
+      }
+      if (isOcean) {
+        lit.r = min(lit.r, max(lit.g, lit.b) * 0.72);
       }
 
       vec3 enc = lit / (vec3(1.0) + max(lit, vec3(0.0)));
@@ -917,7 +1102,7 @@
   `;
 
   // =========================================================================
-  // 6. TIME-OF-DAY PAINTERLY ATMOSPHERE KEYFRAMES
+  // 6. TIME-OF-DAY PAINTERLY ATMOSPHERE KEYFRAMES (LAND & DEEP-SEA OCEAN)
   // =========================================================================
   function lerp(a, b, t) { return a + (b - a) * t; }
   function lerp3(a, b, t) { return [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)]; }
@@ -929,8 +1114,12 @@
     const l = Math.hypot(v[0], v[1], v[2]) || 1;
     return [v[0] / l, v[1] / l, v[2] / l];
   }
+  function normalizeHabitat(h) {
+    return (h === 'ocean' || h === 'aquatic') ? 'ocean' : 'land';
+  }
 
   const TOD_KEYS = [
+    { h: 0.0,  sun: [-0.38, -0.45, 0.81], key: [0.10, 0.16, 0.31], shd: [0.04, 0.07, 0.16], rim: [0.24, 0.36, 0.68], rimS: 0.22, fog: [0.035, 0.065, 0.15], fogS: 0.38, night: 1.00, cloud: 0.04 },
     { h: 4.5,  sun: [-0.35, -0.45, 0.82], key: [0.10, 0.15, 0.30], shd: [0.04, 0.07, 0.16], rim: [0.24, 0.36, 0.68], rimS: 0.22, fog: [0.035, 0.065, 0.15], fogS: 0.38, night: 1.00, cloud: 0.04 },
     { h: 6.2,  sun: [ 0.72, -0.32, 0.61], key: [0.98, 0.90, 0.88], shd: [0.54, 0.62, 0.84], rim: [0.96, 0.66, 0.52], rimS: 0.22, fog: [0.46, 0.47, 0.58],  fogS: 0.28, night: 0.34, cloud: 0.45 },
     { h: 9.6,  sun: [ 0.25, -0.48, 0.84], key: [1.03, 1.03, 1.04], shd: [0.92, 0.95, 1.03], rim: [0.65, 0.65, 0.62], rimS: 0.07, fog: [0.52, 0.60, 0.72],  fogS: 0.13, night: 0.04, cloud: 0.75 },
@@ -942,16 +1131,32 @@
     { h: 24.0, sun: [-0.38, -0.45, 0.81], key: [0.10, 0.16, 0.31], shd: [0.04, 0.07, 0.16], rim: [0.24, 0.36, 0.68], rimS: 0.22, fog: [0.035, 0.065, 0.15], fogS: 0.38, night: 1.00, cloud: 0.04 },
   ];
 
-  function evalTimeOfDay(hour) {
-    let k0 = TOD_KEYS[0], k1 = TOD_KEYS[TOD_KEYS.length - 1];
-    for (let i = 0; i < TOD_KEYS.length - 1; i++) {
-      if (hour >= TOD_KEYS[i].h && hour <= TOD_KEYS[i + 1].h) {
-        k0 = TOD_KEYS[i];
-        k1 = TOD_KEYS[i + 1];
+  // 100% Cool Deep-Sea Indigo / Emerald-Cyan Bioluminescent Curve (ZERO warm orange/red!)
+  const TOD_KEYS_OCEAN = [
+    { h: 0.0,  sun: [-0.36, -0.46, 0.81], key: [0.08, 0.24, 0.44], shd: [0.025, 0.09, 0.20], rim: [0.12, 0.78, 0.94], rimS: 0.26, fog: [0.02, 0.09, 0.20], fogS: 0.46, night: 1.00, cloud: 0.14 },
+    { h: 4.5,  sun: [-0.34, -0.46, 0.82], key: [0.08, 0.24, 0.44], shd: [0.025, 0.09, 0.20], rim: [0.12, 0.78, 0.94], rimS: 0.26, fog: [0.02, 0.09, 0.20], fogS: 0.46, night: 1.00, cloud: 0.14 },
+    { h: 6.2,  sun: [ 0.65, -0.36, 0.66], key: [0.34, 0.76, 0.96], shd: [0.10, 0.32, 0.54], rim: [0.16, 0.88, 0.98], rimS: 0.24, fog: [0.05, 0.22, 0.40], fogS: 0.36, night: 0.40, cloud: 0.42 },
+    { h: 9.6,  sun: [ 0.24, -0.48, 0.84], key: [0.46, 0.90, 1.04], shd: [0.16, 0.44, 0.68], rim: [0.20, 0.92, 1.00], rimS: 0.14, fog: [0.07, 0.28, 0.48], fogS: 0.28, night: 0.08, cloud: 0.68 },
+    { h: 13.0, sun: [-0.54, -0.44, 0.72], key: [0.50, 0.94, 1.06], shd: [0.18, 0.46, 0.70], rim: [0.22, 0.92, 1.00], rimS: 0.12, fog: [0.08, 0.30, 0.50], fogS: 0.26, night: 0.00, cloud: 0.74 },
+    { h: 16.3, sun: [-0.70, -0.30, 0.64], key: [0.42, 0.84, 1.00], shd: [0.14, 0.38, 0.60], rim: [0.18, 0.88, 0.96], rimS: 0.18, fog: [0.06, 0.24, 0.44], fogS: 0.32, night: 0.20, cloud: 0.54 },
+    { h: 17.8, sun: [-0.78, -0.22, 0.58], key: [0.32, 0.72, 0.94], shd: [0.09, 0.28, 0.50], rim: [0.16, 0.86, 0.96], rimS: 0.24, fog: [0.045, 0.19, 0.38], fogS: 0.38, night: 0.48, cloud: 0.34 },
+    { h: 19.6, sun: [-0.60, -0.36, 0.71], key: [0.14, 0.38, 0.62], shd: [0.04, 0.14, 0.30], rim: [0.14, 0.82, 0.96], rimS: 0.28, fog: [0.026, 0.11, 0.24], fogS: 0.44, night: 0.88, cloud: 0.16 },
+    { h: 22.6, sun: [-0.40, -0.46, 0.79], key: [0.09, 0.26, 0.46], shd: [0.028, 0.095, 0.21], rim: [0.12, 0.80, 0.95], rimS: 0.28, fog: [0.022, 0.095, 0.21], fogS: 0.46, night: 1.00, cloud: 0.14 },
+    { h: 24.0, sun: [-0.36, -0.46, 0.81], key: [0.08, 0.24, 0.44], shd: [0.025, 0.09, 0.20], rim: [0.12, 0.78, 0.94], rimS: 0.26, fog: [0.02, 0.09, 0.20], fogS: 0.46, night: 1.00, cloud: 0.14 },
+  ];
+
+  function evalTimeOfDay(hour, habitat) {
+    const keys = (normalizeHabitat(habitat) === 'ocean') ? TOD_KEYS_OCEAN : TOD_KEYS;
+    const wrapped = (((Number(hour) || 0) % 24) + 24) % 24;
+    let k0 = keys[0], k1 = keys[keys.length - 1];
+    for (let i = 0; i < keys.length - 1; i++) {
+      if (wrapped >= keys[i].h && wrapped <= keys[i + 1].h) {
+        k0 = keys[i];
+        k1 = keys[i + 1];
         break;
       }
     }
-    const u = Math.max(0, Math.min(1, (hour - k0.h) / Math.max(0.001, k1.h - k0.h)));
+    const u = Math.max(0, Math.min(1, (wrapped - k0.h) / Math.max(0.001, k1.h - k0.h)));
     const s = u * u * (3 - 2 * u);
     return {
       sunDir: norm3(lerp3(k0.sun, k1.sun, s)),
@@ -1162,6 +1367,14 @@
   // =========================================================================
   // 8. MAIN ENGINE CLASS (SUPPORTS BOTH L2 MULTI-ZONE & L3 SINGLE-SCENE!)
   // =========================================================================
+  const MOTION_KIND_MAP = {
+    banner_drape: 1,
+    waterfall_cascade: 2,
+    pendulum_sway: 3,
+    ship_bob: 4,
+    molten_flow: 5,
+  };
+
   class PainterlyZoneEngine {
     constructor(opts) {
       this.container = opts.container;
@@ -1171,6 +1384,19 @@
       this.onZoneStateChange = opts.onZoneStateChange || null;
       this.onZoomChange = opts.onZoomChange || null;
       this.onFps = opts.onFps || null;
+
+      // Dual-track habitat mode ('land' | 'ocean'); manifest.habitat can override if opts.habitat omitted
+      this._explicitHabitat = opts.habitat ? normalizeHabitat(opts.habitat) : null;
+      this.habitat = this._explicitHabitat || 'land';
+
+      // Graceful hot-plug switch for L3 animated actor sprites (default false; ?actors=1 or opts.enableL3Actors=true enables)
+      let urlActors = false;
+      try {
+        const sp = new URLSearchParams(window.location.search);
+        urlActors = (sp.get('actors') === '1' || sp.get('actors') === 'true');
+      } catch (_) {}
+      this.enableL3Actors = (typeof opts.enableL3Actors === 'boolean') ? opts.enableL3Actors : urlActors;
+      this._actorLoading = false;
 
       this.manifest = null;
       this.isSingleMode = false;
@@ -1203,6 +1429,7 @@
       this.elapsed = 0;
       this._ships = [];
       this._smith = null;
+      this._actor = null;
       this._smokePuffs = [];
       this._sparks = [];
       this._flames = [];
@@ -1216,8 +1443,10 @@
       this._emberTimer = 0;
       this._anvilTimer = 0;
       this._rippleTimer = 0;
+      this._mistTimer = 0;
       this._fpsFrames = 0;
       this._fpsLast = performance.now();
+      this._destroyed = false;
     }
 
     _makeBlackTex() {
@@ -1230,13 +1459,16 @@
     }
 
     async init() {
+      if (this._destroyed) return null;
       const bust = '?v=' + Date.now();
       const manifest = await fetch(`${this.sceneDir}/scene_manifest.json${bust}`).then((r) => {
         if (!r.ok) throw new Error('HTTP ' + r.status + ' loading scene_manifest.json');
         return r.json();
       });
+      if (this._destroyed) return null;
       this.manifest = manifest;
       this.isSingleMode = (manifest.mode === 'single');
+      this.habitat = this._explicitHabitat || normalizeHabitat(manifest.habitat || 'land');
       this.W = manifest.resolution[0];
       this.H = manifest.resolution[1];
 
@@ -1265,10 +1497,10 @@
           });
       }
 
-      // Optional L3 animated oil-painted actor spritesheet (15-frame 5x3 grid or legacy 4-frame strip)
+      // Optional L3 animated oil-painted actor spritesheet (only loaded eagerly if enableL3Actors is true; hot-pluggable via setL3ActorsEnabled!)
       const actorCfg = (this.isSingleMode && manifest.fx) ? (manifest.fx.actor || manifest.fx.smithActor) : null;
       let smithPromise = Promise.resolve(null);
-      if (actorCfg && actorCfg.image) {
+      if (this.enableL3Actors && actorCfg && actorCfg.image) {
         smithPromise = loadImage(`${this.sceneDir}/${actorCfg.image}${bust}`);
       }
 
@@ -1292,6 +1524,7 @@
         smithPromise,
         zonesPromise,
       ]);
+      if (this._destroyed) return null;
 
       // Initialize PixiJS Application
       this.app = new PIXI.Application({
@@ -1300,7 +1533,7 @@
         autoDensity: true,
         antialias: true,
         preserveDrawingBuffer: true,
-        backgroundColor: 0x090b0f,
+        backgroundColor: this.habitat === 'ocean' ? 0x04111c : 0x090b0f,
         powerPreference: 'high-performance',
       });
       this.container.appendChild(this.app.view);
@@ -1376,14 +1609,69 @@
       // Initial G-buffer setup / pure-wilderness composite
       this.rebuildCompositeBuffers();
 
-      this._destroyed = false;
       this._tickerFn = () => {
         if (this.pausedRender || this._destroyed) return;
         const dt = Math.min(0.05, this.app.ticker.deltaMS / 1000);
         this.step(dt);
       };
       this.app.ticker.add(this._tickerFn);
+      if (this.pausedRender && this.app.ticker) {
+        this.app.ticker.stop();
+      }
       return this.manifest;
+    }
+
+    setHabitat(habitat) {
+      const next = normalizeHabitat(habitat);
+      if (this.habitat === next) return this.habitat;
+      this.habitat = next;
+      const isOc = (this.habitat === 'ocean') ? 1.0 : 0.0;
+      if (this.compUniforms) this.compUniforms.uIsOcean = isOc;
+      if (this.litUniforms) this.litUniforms.uIsOcean = isOc;
+      for (const s of this._ships) {
+        s.uniforms.uIsOcean = isOc;
+        s.wakeUniforms.uIsOcean = isOc;
+      }
+      if (this._smith && this._smith.uniforms) {
+        this._smith.uniforms.uIsOcean = isOc;
+      }
+      for (const fl of this._flames) {
+        if (fl.sp) {
+          fl.sp.tint = (this.habitat === 'ocean')
+            ? ((fl.kind === 'forge') ? 0x22d3ee : 0x5eead4)
+            : ((fl.kind === 'forge') ? 0xff7020 : 0xff9834);
+        }
+      }
+      this.dirtyComposite = true;
+      return this.habitat;
+    }
+
+    async setL3ActorsEnabled(enabled) {
+      this.enableL3Actors = !!enabled;
+      if (!this.isSingleMode || this._destroyed) return this.enableL3Actors;
+      if (!this.enableL3Actors) {
+        if (this.smithLayer) this.smithLayer.visible = false;
+        return false;
+      }
+      if (this._smith) {
+        if (this.smithLayer) this.smithLayer.visible = (this.state.debugView === 0);
+        return true;
+      }
+      const sa = (this.manifest && this.manifest.fx) ? (this.manifest.fx.actor || this.manifest.fx.smithActor) : null;
+      if (!sa || !sa.image || this._actorLoading) return false;
+      this._actorLoading = true;
+      try {
+        const img = await loadImage(`${this.sceneDir}/${sa.image}?v=${Date.now()}`);
+        if (this._destroyed) return false;
+        this.texSmithStrip = makePixiTex(img, false);
+        this._buildL3ActorMesh(sa);
+        if (this.smithLayer) {
+          this.smithLayer.visible = this.enableL3Actors && (this.state.debugView === 0);
+        }
+        return this.enableL3Actors;
+      } finally {
+        this._actorLoading = false;
+      }
     }
 
     setPausedRender(paused) {
@@ -1403,8 +1691,31 @@
       });
     }
 
+    _syncMicroMotionUniforms() {
+      const list = (this.isSingleMode && this.manifest && this.manifest.fx && Array.isArray(this.manifest.fx.microMotion))
+        ? this.manifest.fx.microMotion
+        : [];
+      let count = 0;
+      for (let i = 0; i < list.length && count < 6; i++) {
+        const m = list[i];
+        const kindNum = (typeof m.kind === 'number') ? m.kind : (MOTION_KIND_MAP[m.kind] || 0);
+        if (!kindNum || !Array.isArray(m.rect) || m.rect.length < 4) continue;
+        this.motionRect[count * 4 + 0] = Number(m.rect[0]) || 0;
+        this.motionRect[count * 4 + 1] = Number(m.rect[1]) || 0;
+        this.motionRect[count * 4 + 2] = Number(m.rect[2]) || 0;
+        this.motionRect[count * 4 + 3] = Number(m.rect[3]) || 0;
+        this.motionParams[count * 4 + 0] = kindNum;
+        this.motionParams[count * 4 + 1] = (typeof m.ampPx === 'number') ? m.ampPx : 1.6;
+        this.motionParams[count * 4 + 2] = (typeof m.freq === 'number') ? m.freq : 1.6;
+        this.motionParams[count * 4 + 3] = (typeof m.phase === 'number') ? m.phase : (count * 1.45);
+        count++;
+      }
+      this.litUniforms.uMotionCount = count;
+    }
+
     _setupRenderTargetsAndShaders() {
       const W = this.W, H = this.H;
+      const isOc = (this.habitat === 'ocean') ? 1.0 : 0.0;
       this.quadGeo = makeQuadGeo(W, H);
 
       if (this.isSingleMode) {
@@ -1446,6 +1757,7 @@
           uProgress: 0,
           uSeed: 1,
           uMode: 0,
+          uIsOcean: isOc,
         };
         this.compMesh = new PIXI.Mesh(
           this.quadGeo,
@@ -1469,11 +1781,13 @@
         this.copySprite.height = H;
       }
 
-      // Main Painterly Lighting + Wind Sway + Heat Haze Pass -> sceneHDR RT
+      // Main Painterly Lighting + Wind Sway + Heat Haze + L3 Physical Micro-Motion Pass -> sceneHDR RT
       this.offscreenStage = new PIXI.Container();
       this.lightPosRad = new Float32Array(24 * 4);
       this.lightColInt = new Float32Array(24 * 4);
       this.heatSources = new Float32Array(24 * 4);
+      this.motionRect = new Float32Array(6 * 4);
+      this.motionParams = new Float32Array(6 * 4);
 
       this.litUniforms = {
         uAlbedo: this.curRT.albedo,
@@ -1486,6 +1800,7 @@
         uResolution: new Float32Array([W, H]),
         uTime: 0,
         uDebugView: 0,
+        uIsOcean: isOc,
         uSunRefDir: new Float32Array(this.manifest.sunRefDir || [-0.58, -0.42, 0.70]),
         uSunDir: new Float32Array([-0.58, -0.42, 0.70]),
         uKeyTint: new Float32Array([1.04, 1.04, 1.05]),
@@ -1503,10 +1818,14 @@
         uLightColInt: this.lightColInt,
         uHeatCount: 0,
         uHeatSources: this.heatSources,
+        uMotionCount: 0,
+        uMotionRect: this.motionRect,
+        uMotionParams: this.motionParams,
         uHoverActive: 0.0,
         uHoverRect: new Float32Array([0, 0, 1, 1]),
         uHoverPulse: 1.0,
       };
+      this._syncMicroMotionUniforms();
 
       this.litMesh = new PIXI.Mesh(
         this.quadGeo,
@@ -1514,8 +1833,9 @@
       );
       this.offscreenStage.addChild(this.litMesh);
 
-      // L3 Oil-Painted Animated Protagonist inside HDR stage (inherits ACES, bloom & 2.5D parallax!)
+      // L3 Oil-Painted Animated Protagonist inside HDR stage (inherits ACES, bloom & 2.5D parallax; gated by enableL3Actors!)
       this.smithLayer = new PIXI.Container();
+      this.smithLayer.visible = this.enableL3Actors;
       this.offscreenStage.addChild(this.smithLayer);
 
       // Living River & Atmospheric Layers inside sceneHDR (exact back-to-front ordering)
@@ -1564,9 +1884,86 @@
       this.app.stage.addChild(this.displayContainer);
     }
 
+    _buildL3ActorMesh(sa) {
+      if (!this.texSmithStrip || !sa || !this.smithLayer) return;
+      const isOc = (this.habitat === 'ocean') ? 1.0 : 0.0;
+      const fw = sa.frameWidth || 256;
+      const fh = sa.frameHeight || 256;
+      const fCount = Number(sa.frameCount || 15);
+      const cols = Number(sa.cols || (fCount === 15 ? 5 : fCount));
+      const rows = Number(sa.rows || Math.max(1, Math.ceil(fCount / cols)));
+      const ax = (sa.anchor && sa.anchor[0]) || Math.round(fw * 0.5);
+      const ay = (sa.anchor && sa.anchor[1]) || Math.round(fh * 0.94);
+      const bPos = sa.bouncePos || [0.86, 0.62];
+      const bCol = sa.bounceColor || [1.02, 0.40, 0.08];
+      const bInt = (typeof sa.bounceIntensity === 'number') ? sa.bounceIntensity : 0.96;
+      const bFall = (typeof sa.bounceFalloff === 'number') ? sa.bounceFalloff : 3.2;
+      const nightAmb = (typeof sa.nightAmbientScale === 'number') ? sa.nightAmbientScale : 0.85;
+
+      const actorUniforms = {
+        uStripTex: this.texSmithStrip,
+        uFrameIdx: 0.0,
+        uGridCols: cols,
+        uGridRows: rows,
+        uFootShadowPos: new Float32Array([ax / fw, Math.min(0.97, (ay + 2) / fh)]),
+        uKeyTint: this.litUniforms.uKeyTint,
+        uShadowTint: this.litUniforms.uShadowTint,
+        uRimColor: this.litUniforms.uRimColor,
+        uNightFactor: 0.0,
+        uAnvilFlash: 0.0,
+        uBouncePos: new Float32Array([bPos[0], bPos[1]]),
+        uBounceColor: new Float32Array([bCol[0], bCol[1], bCol[2]]),
+        uBounceIntensity: bInt,
+        uBounceFalloff: bFall,
+        uNightAmbientScale: nightAmb,
+        uTime: 0.0,
+        uIsOcean: isOc,
+      };
+      const actorGeo = new PIXI.Geometry()
+        .addAttribute('aVertexPosition', [
+          -ax,      -ay,
+           fw - ax, -ay,
+           fw - ax,  fh - ay,
+          -ax,       fh - ay,
+        ], 2)
+        .addAttribute('aUvs', [0, 0, 1, 0, 1, 1, 0, 1], 2)
+        .addIndex([0, 1, 2, 0, 2, 3]);
+      const actorMesh = new PIXI.Mesh(
+        actorGeo,
+        PIXI.Shader.from(BASE_VERT, ACTOR_LIT_FRAG, actorUniforms)
+      );
+      actorMesh.position.set(sa.u * this.W, sa.v * this.H);
+      actorMesh.scale.set(sa.scale || 0.92);
+      this.smithLayer.addChild(actorMesh);
+
+      const eventFrames = Array.isArray(sa.eventFrames)
+        ? sa.eventFrames
+        : (typeof sa.strikeFrame === 'number' ? [sa.strikeFrame] : []);
+
+      this._smith = {
+        mesh: actorMesh,
+        uniforms: actorUniforms,
+        cfg: sa,
+        frameCount: fCount,
+        cols,
+        rows,
+        fps: Number(sa.fps || (fCount >= 12 ? 13.5 : 0)),
+        eventFrames,
+        eventType: sa.eventType || 'anvil_sparks',
+        eventU: (typeof sa.eventU === 'number') ? sa.eventU : (sa.strikeU ?? sa.u),
+        eventV: (typeof sa.eventV === 'number') ? sa.eventV : (sa.strikeV ?? sa.v),
+        currentFrame: 0,
+        lastFrame: -1,
+        flash: 0.0,
+        lockedFrame: null,
+      };
+      this._actor = this._smith;
+    }
+
     _setupLivingActors() {
       const riverRec = this.zones.get('river');
       const horizonY = this.manifest.horizonY || 0.135;
+      const isOc = (this.habitat === 'ocean') ? 1.0 : 0.0;
 
       // 1. L2 River Merchant Fleet (8-dir x 4-frame impasto oil bronze galleys + depth-occluded wakes)
       if (!this.isSingleMode && this.texShipAtlas && this.shipMeta && riverRec && riverRec.meta.fx && riverRec.meta.fx.shipRoute) {
@@ -1605,6 +2002,7 @@
             uNightFactor: 0.0,
             uTime: 0.0,
             uPhase: cfg.phase,
+            uIsOcean: isOc,
           };
           const geo = new PIXI.Geometry()
             .addAttribute('aVertexPosition', [
@@ -1630,6 +2028,7 @@
             uNightFactor: 0.0,
             uTime: 0.0,
             uPhase: cfg.phase,
+            uIsOcean: isOc,
           };
           const wakeGeo = new PIXI.Geometry()
             .addAttribute('aVertexPosition', [
@@ -1661,88 +2060,21 @@
         }
       }
 
-      // 1B. L3 Animated 15-Frame (or legacy 4-Frame) Oil-Painted Protagonist Actor
+      // 1B. L3 Animated 15-Frame (or legacy 4-Frame) Oil-Painted Protagonist Actor (gated by enableL3Actors!)
       const sa = (this.isSingleMode && this.manifest.fx) ? (this.manifest.fx.actor || this.manifest.fx.smithActor) : null;
-      if (this.isSingleMode && this.texSmithStrip && sa) {
-        const fw = sa.frameWidth || 256;
-        const fh = sa.frameHeight || 256;
-        const fCount = Number(sa.frameCount || 15);
-        const cols = Number(sa.cols || (fCount === 15 ? 5 : fCount));
-        const rows = Number(sa.rows || Math.max(1, Math.ceil(fCount / cols)));
-        const ax = (sa.anchor && sa.anchor[0]) || Math.round(fw * 0.5);
-        const ay = (sa.anchor && sa.anchor[1]) || Math.round(fh * 0.94);
-        const bPos = sa.bouncePos || [0.86, 0.62];
-        const bCol = sa.bounceColor || [1.02, 0.40, 0.08];
-        const bInt = (typeof sa.bounceIntensity === 'number') ? sa.bounceIntensity : 0.96;
-        const bFall = (typeof sa.bounceFalloff === 'number') ? sa.bounceFalloff : 3.2;
-        const nightAmb = (typeof sa.nightAmbientScale === 'number') ? sa.nightAmbientScale : 0.85;
-
-        const actorUniforms = {
-          uStripTex: this.texSmithStrip,
-          uFrameIdx: 0.0,
-          uGridCols: cols,
-          uGridRows: rows,
-          uFootShadowPos: new Float32Array([ax / fw, Math.min(0.97, (ay + 2) / fh)]),
-          uKeyTint: this.litUniforms.uKeyTint,
-          uShadowTint: this.litUniforms.uShadowTint,
-          uRimColor: this.litUniforms.uRimColor,
-          uNightFactor: 0.0,
-          uAnvilFlash: 0.0,
-          uBouncePos: new Float32Array([bPos[0], bPos[1]]),
-          uBounceColor: new Float32Array([bCol[0], bCol[1], bCol[2]]),
-          uBounceIntensity: bInt,
-          uBounceFalloff: bFall,
-          uNightAmbientScale: nightAmb,
-          uTime: 0.0,
-        };
-        const actorGeo = new PIXI.Geometry()
-          .addAttribute('aVertexPosition', [
-            -ax,      -ay,
-             fw - ax, -ay,
-             fw - ax,  fh - ay,
-            -ax,       fh - ay,
-          ], 2)
-          .addAttribute('aUvs', [0, 0, 1, 0, 1, 1, 0, 1], 2)
-          .addIndex([0, 1, 2, 0, 2, 3]);
-        const actorMesh = new PIXI.Mesh(
-          actorGeo,
-          PIXI.Shader.from(BASE_VERT, ACTOR_LIT_FRAG, actorUniforms)
-        );
-        actorMesh.position.set(sa.u * this.W, sa.v * this.H);
-        actorMesh.scale.set(sa.scale || 0.92);
-        this.smithLayer.addChild(actorMesh);
-
-        const eventFrames = Array.isArray(sa.eventFrames)
-          ? sa.eventFrames
-          : (typeof sa.strikeFrame === 'number' ? [sa.strikeFrame] : []);
-
-        this._smith = {
-          mesh: actorMesh,
-          uniforms: actorUniforms,
-          cfg: sa,
-          frameCount: fCount,
-          cols,
-          rows,
-          fps: Number(sa.fps || (fCount >= 12 ? 13.5 : 0)),
-          eventFrames,
-          eventType: sa.eventType || 'anvil_sparks',
-          eventU: (typeof sa.eventU === 'number') ? sa.eventU : (sa.strikeU ?? sa.u),
-          eventV: (typeof sa.eventV === 'number') ? sa.eventV : (sa.strikeV ?? sa.v),
-          currentFrame: 0,
-          lastFrame: -1,
-          flash: 0.0,
-          lockedFrame: null,
-        };
-        this._actor = this._smith;
+      if (this.isSingleMode && this.enableL3Actors && this.texSmithStrip && sa) {
+        this._buildL3ActorMesh(sa);
       }
 
-      // 2. Dusk/Night-ONLY Ultra-Restrained Amber Ember Whispers (0% daytime white washout!)
+      // 2. Dusk/Night-ONLY Ultra-Restrained Ember/Bio-Lum Whispers (0% daytime white washout!)
       const addFlame = (zoneId, u, v, scale, kind) => {
         const sp = new PIXI.Sprite(this.texFlame);
         sp.anchor.set(0.5, 0.88);
         sp.blendMode = PIXI.BLEND_MODES.ADD;
         sp.position.set(u * this.W, v * this.H);
-        sp.tint = (kind === 'forge') ? 0xff7020 : 0xff9834;
+        sp.tint = (this.habitat === 'ocean')
+          ? ((kind === 'forge') ? 0x22d3ee : 0x5eead4)
+          : ((kind === 'forge') ? 0xff7020 : 0xff9834);
         sp.alpha = 0;
         this.flameLayer.addChild(sp);
         this._flames.push({
@@ -1987,7 +2319,9 @@
     }
 
     setHour(h) {
-      this.state.hour = Math.max(4.5, Math.min(23.8, Number(h)));
+      const n = Number(h);
+      if (!isFinite(n)) return;
+      this.state.hour = ((n % 24) + 24) % 24;
     }
 
     setDebugView(mode) {
@@ -1995,7 +2329,7 @@
       this.litUniforms.uDebugView = this.state.debugView;
       this.postUniforms.uDebugView = this.state.debugView;
       const showLive = (this.state.debugView === 0);
-      this.smithLayer.visible = showLive;
+      this.smithLayer.visible = showLive && this.enableL3Actors;
       this.rippleLayer.visible = showLive;
       this.wakeLayer.visible = showLive;
       this.shipLayer.visible = showLive;
@@ -2125,6 +2459,27 @@
       if (this.onZoomChange && !this.pausedRender) this.onZoomChange(this.state.zoom);
     }
 
+    zoomBy(delta) {
+      if (this._destroyed || !this.app) return false;
+      const d = Number(delta) || 0;
+      if (Math.abs(d) < 1e-4) return false;
+      const nextZoom = Math.max(0.85, Math.min(2.4, this.state.zoom + d));
+      if (Math.abs(nextZoom - this.state.zoom) < 1e-4) return false;
+      this.state.zoom = nextZoom;
+      this.applyCameraTransform();
+      return true;
+    }
+
+    resize() {
+      if (this._destroyed || !this.app) return;
+      if (typeof this.app.resize === 'function') {
+        try { this.app.resize(); } catch (_) {}
+      }
+      if (typeof this._fitCamera === 'function') {
+        this._fitCamera();
+      }
+    }
+
     focusUV(uvx, uvy, targetZoom) {
       this.state.zoom = Math.max(0.85, Math.min(2.4, targetZoom));
       const sc = this.state.baseScale * this.state.zoom;
@@ -2200,9 +2555,10 @@
     _burstUnlockStarfire(zoneRec) {
       const r = zoneRec.meta.rect;
       const isWonder = !!zoneRec.meta.isWonder;
+      const isOc = (this.habitat === 'ocean');
       const durScale = (zoneRec.meta.revealDuration || 1.2) / 1.2;
 
-      // 1. Subtle warm limestone-gold dust veil wisps rising gently from emerging masonry
+      // 1. Subtle warm limestone-gold (land) or cool aqua-mist (ocean) dust veil wisps
       const dustCount = isWonder ? 34 : 20;
       let dSpawned = 0, dTries = 0;
       while (dSpawned < dustCount && dTries < dustCount * 6) {
@@ -2217,7 +2573,9 @@
         sp.position.set(r.x + lx, r.y + ly);
         const sc = (isWonder ? 0.28 : 0.24) + Math.random() * 0.28;
         sp.scale.set(sc);
-        sp.tint = isWonder ? (Math.random() < 0.6 ? 0xf2cb7c : 0xe0a958) : (Math.random() < 0.5 ? 0xdcb47c : 0xc89a64);
+        sp.tint = isOc
+          ? (isWonder ? (Math.random() < 0.6 ? 0x67e8f9 : 0x2dd4bf) : (Math.random() < 0.5 ? 0x5eead4 : 0x38bdf8))
+          : (isWonder ? (Math.random() < 0.6 ? 0xf2cb7c : 0xe0a958) : (Math.random() < 0.5 ? 0xdcb47c : 0xc89a64));
         sp.rotation = Math.random() * 6.28;
         sp.alpha = 0;
         this.sparkLayer.addChild(sp);
@@ -2238,12 +2596,12 @@
         dSpawned++;
       }
 
-      // 2. Fine wind-drifting gold-leaf ember motes synchronized with the expanding reveal wavefront
+      // 2. Fine wind-drifting gold-leaf (land) or cyan bio-lum (ocean) ember motes
       const count = isWonder ? 280 : 150;
       let spawned = 0, tries = 0;
-      const palette = isWonder
-        ? [0xfff5cc, 0xffe28c, 0xf8c34c, 0xeb9b2e, 0xd87c24]
-        : [0xffe7a8, 0xf7c25e, 0xe89c38, 0xd87e28];
+      const palette = isOc
+        ? (isWonder ? [0xccfbf1, 0x67e8f9, 0x22d3ee, 0x2dd4bf, 0x0ea5e9] : [0x99f6e4, 0x5eead4, 0x38bdf8, 0x22d3ee])
+        : (isWonder ? [0xfff5cc, 0xffe28c, 0xf8c34c, 0xeb9b2e, 0xd87c24] : [0xffe7a8, 0xf7c25e, 0xe89c38, 0xd87e28]);
       while (spawned < count && tries < count * 5) {
         tries++;
         const lx = Math.floor(Math.random() * r.w);
@@ -2316,7 +2674,9 @@
       sp.position.set(u * this.W + (Math.random() - 0.5) * 10 * scaleBoost, v * this.H);
       const sc = (isForge ? (0.11 + Math.random() * 0.08) : (0.08 + Math.random() * 0.06)) * scaleBoost;
       sp.scale.set(sc * 0.8, sc * 1.15);
-      sp.tint = isForge ? 0xff7a24 : 0xffbe48;
+      sp.tint = (this.habitat === 'ocean')
+        ? (isForge ? 0x22d3ee : 0x5eead4)
+        : (isForge ? 0xff7a24 : 0xffbe48);
       sp.alpha = 0;
       this.sparkLayer.addChild(sp);
       this._sparks.push({
@@ -2336,9 +2696,11 @@
     }
 
     _spawnAnvilSparks(anvil, isCloseup = false) {
-      // Crisp parabolic hammer-strike spark shower at bronze foundry anvil!
+      // Crisp parabolic hammer-strike / molten splash spark shower
       const n = isCloseup ? (18 + Math.floor(Math.random() * 8)) : (7 + Math.floor(Math.random() * 4));
-      const palette = [0xfff4c2, 0xffc452, 0xff7e24, 0xe85614];
+      const palette = (this.habitat === 'ocean')
+        ? [0xccfbf1, 0x67e8f9, 0x22d3ee, 0x0ea5e9]
+        : [0xfff4c2, 0xffc452, 0xff7e24, 0xe85614];
       for (let i = 0; i < n; i++) {
         const sp = new PIXI.Sprite(this.texSpark);
         sp.anchor.set(0.5);
@@ -2372,7 +2734,10 @@
     _spawnRockChips(origin) {
       // Pickaxe strike on copper-veined quarry rock: tiny stone chips + subtle bronze-rock sparks + dust puff
       const n = 11 + Math.floor(Math.random() * 5);
-      const palette = [0xd4b996, 0x9c8b78, 0x67a38c, 0xffd27a, 0xff9b3a];
+      const isOc = (this.habitat === 'ocean');
+      const palette = isOc
+        ? [0x94a3b8, 0x64748b, 0x5eead4, 0x67e8f9, 0x22d3ee]
+        : [0xd4b996, 0x9c8b78, 0x67a38c, 0xffd27a, 0xff9b3a];
       for (let i = 0; i < n; i++) {
         const isSpark = i < 4;
         const sp = new PIXI.Sprite(this.texSpark);
@@ -2407,7 +2772,7 @@
       dsp.anchor.set(0.5);
       dsp.position.set(origin.u * this.W, origin.v * this.H);
       dsp.scale.set(0.22);
-      dsp.tint = 0xcbb698;
+      dsp.tint = isOc ? 0x67e8f9 : 0xcbb698;
       dsp.alpha = 0;
       this.sparkLayer.addChild(dsp);
       this._sparks.push({
@@ -2420,7 +2785,9 @@
     _spawnIncenseEmbers(origin) {
       // Sacred bronze altar incense offering: delicate rising golden incense motes + fragrant wisp
       const n = 10 + Math.floor(Math.random() * 5);
-      const palette = [0xfff0b8, 0xffcc64, 0xf29a34];
+      const palette = (this.habitat === 'ocean')
+        ? [0xccfbf1, 0x67e8f9, 0x2dd4bf]
+        : [0xfff0b8, 0xffcc64, 0xf29a34];
       for (let i = 0; i < n; i++) {
         const sp = new PIXI.Sprite(this.texSpark);
         sp.anchor.set(0.5);
@@ -2447,7 +2814,9 @@
     _spawnWheatChaff(origin) {
       // Sickle reap sweep: soft sunlit golden wheat chaff motes drifting gently downwind
       const n = 7 + Math.floor(Math.random() * 4);
-      const palette = [0xf2cf74, 0xdfb152, 0xc9963e];
+      const palette = (this.habitat === 'ocean')
+        ? [0x5eead4, 0x2dd4bf, 0x38bdf8]
+        : [0xf2cf74, 0xdfb152, 0xc9963e];
       for (let i = 0; i < n; i++) {
         const sp = new PIXI.Sprite(this.texSpark);
         sp.anchor.set(0.5);
@@ -2468,14 +2837,16 @@
     }
 
     _spawnAmbientDust(todNight) {
-      // Gentle sun-caught canyon/courtyard motes (soft warm gold by day/dusk, dim cool moonlight at night)
+      // Gentle sun-caught canyon/courtyard motes (cool bio-plankton in ocean mode!)
       const sp = new PIXI.Sprite(this.texSpark);
       sp.anchor.set(0.5);
       sp.blendMode = PIXI.BLEND_MODES.ADD;
       sp.position.set(Math.random() * this.W, (0.15 + Math.random() * 0.72) * this.H);
       const sc = 0.09 + Math.random() * 0.09;
       sp.scale.set(sc, sc);
-      sp.tint = todNight > 0.6 ? 0x9ab8e8 : 0xfce0a4;
+      sp.tint = (this.habitat === 'ocean')
+        ? (Math.random() < 0.5 ? 0x67e8f9 : 0x5eead4)
+        : (todNight > 0.6 ? 0x9ab8e8 : 0xfce0a4);
       sp.alpha = 0;
       this.sparkLayer.addChild(sp);
       this._sparks.push({
@@ -2484,6 +2855,32 @@
         vy: -3 + (Math.random() - 0.5) * 8,
         gravity: 0, life: 0, maxLife: 2.6 + Math.random() * 1.8,
         delay: 0, baseScale: sc, maxAlpha: lerp(0.24, 0.10, todNight), wobble: Math.random() * 6.28,
+      });
+    }
+
+    _spawnWaterfallMist(wf, todNight) {
+      // Soft painterly splash mist wisp hovering gently at the foot of an aqueduct waterfall
+      const tex = this.texSmokeList[Math.floor(Math.random() * this.texSmokeList.length)];
+      const sp = new PIXI.Sprite(tex);
+      sp.anchor.set(0.5);
+      sp.position.set(
+        wf.u * this.W + (Math.random() - 0.5) * 18 * (wf.scale || 1.0),
+        wf.v * this.H + (Math.random() - 0.5) * 6
+      );
+      const sc = (0.15 + Math.random() * 0.10) * (wf.scale || 1.0);
+      sp.scale.set(sc);
+      sp.tint = (this.habitat === 'ocean')
+        ? 0x67e8f9
+        : (todNight > 0.6 ? 0x6f96ba : 0xd8ebe6);
+      sp.alpha = 0;
+      sp.rotation = Math.random() * 6.28;
+      this.sparkLayer.addChild(sp);
+      this._sparks.push({
+        sp, zoneId: null, isDust: true,
+        vx: (Math.random() - 0.35) * 14,
+        vy: -7 - Math.random() * 8,
+        gravity: 0, life: 0, maxLife: 1.35 + Math.random() * 0.65,
+        delay: 0, baseScale: sc, maxAlpha: lerp(0.14, 0.06, todNight), wobble: Math.random() * 6.28,
       });
     }
 
@@ -2536,9 +2933,11 @@
         this.rebuildCompositeBuffers();
       }
 
-      // 2. Evaluate Time-of-Day Atmosphere (shared identically across L2 & L3!)
-      const tod = evalTimeOfDay(this.state.hour);
+      // 2. Evaluate Time-of-Day Atmosphere (shared identically across L2 & L3; habitat dual-track!)
+      const isOc = (this.habitat === 'ocean');
+      const tod = evalTimeOfDay(this.state.hour, this.habitat);
       this.litUniforms.uTime = this.elapsed;
+      this.litUniforms.uIsOcean = isOc ? 1.0 : 0.0;
       this.litUniforms.uSunDir.set(tod.sunDir);
       this.litUniforms.uKeyTint.set(tod.keyTint);
       this.litUniforms.uShadowTint.set(tod.shadowTint);
@@ -2572,13 +2971,23 @@
             Math.sin(this.elapsed * (11.2 + lCount * 0.8)) * 0.35
           );
           const intensity = l.intensity * todWeight * flick * progress;
-          this.lightPosRad[lCount * 4 + 0] = l.u;
+          // Optional subtle hanging lantern sway synchronized with pendulum microMotion
+          const swayDu = (l.swayAmpU && l.swayFreq)
+            ? Math.sin(this.elapsed * l.swayFreq + (l.swayPhase || 0)) * l.swayAmpU
+            : 0;
+          this.lightPosRad[lCount * 4 + 0] = l.u + swayDu;
           this.lightPosRad[lCount * 4 + 1] = l.v;
           this.lightPosRad[lCount * 4 + 2] = l.radius;
           this.lightPosRad[lCount * 4 + 3] = isForge ? 2 : (isBrazier ? 1 : 0);
-          this.lightColInt[lCount * 4 + 0] = l.color[0];
-          this.lightColInt[lCount * 4 + 1] = l.color[1];
-          this.lightColInt[lCount * 4 + 2] = l.color[2];
+          if (isOc) {
+            this.lightColInt[lCount * 4 + 0] = 0.14;
+            this.lightColInt[lCount * 4 + 1] = 0.88;
+            this.lightColInt[lCount * 4 + 2] = 0.98;
+          } else {
+            this.lightColInt[lCount * 4 + 0] = l.color[0];
+            this.lightColInt[lCount * 4 + 1] = l.color[1];
+            this.lightColInt[lCount * 4 + 2] = l.color[2];
+          }
           this.lightColInt[lCount * 4 + 3] = intensity;
           lCount++;
         }
@@ -2802,8 +3211,8 @@
         }
       }
 
-      // 5B. L3 Animated 15-Frame (or legacy 4-Frame) Oil-Painted Protagonist + Event-Frame Particles
-      if (this._smith) {
+      // 5B. L3 Animated 15-Frame (or legacy 4-Frame) Oil-Painted Protagonist + Event-Frame Particles (gated by enableL3Actors)
+      if (this.enableL3Actors && this._smith) {
         const sm = this._smith;
         const sa = sm.cfg;
         let frameIdx;
@@ -2847,6 +3256,7 @@
         sm.uniforms.uNightFactor = tod.nightFactor;
         sm.uniforms.uAnvilFlash = sm.flash;
         sm.uniforms.uTime = this.elapsed;
+        sm.uniforms.uIsOcean = isOc ? 1.0 : 0.0;
       }
 
       // 6. Harbor Jetty & Sluice Flattened 2.5D Elliptical Ripples (L2 'river' & L3 water scenes!)
@@ -2861,9 +3271,9 @@
           this._spawnJettyRipple(activeJetties[Math.floor(Math.random() * activeJetties.length)]);
         }
       }
-      const ripR = Math.round(lerp(lerp(122, 146, tod.rimStrength), 40, tod.nightFactor));
-      const ripG = Math.round(lerp(lerp(152, 124, tod.rimStrength), 62, tod.nightFactor));
-      const ripB = Math.round(lerp(lerp(144, 98, tod.rimStrength), 86, tod.nightFactor));
+      const ripR = isOc ? Math.round(lerp(42, 16, tod.nightFactor)) : Math.round(lerp(lerp(122, 146, tod.rimStrength), 40, tod.nightFactor));
+      const ripG = isOc ? Math.round(lerp(178, 92, tod.nightFactor)) : Math.round(lerp(lerp(152, 124, tod.rimStrength), 62, tod.nightFactor));
+      const ripB = isOc ? Math.round(lerp(208, 128, tod.nightFactor)) : Math.round(lerp(lerp(144, 98, tod.rimStrength), 86, tod.nightFactor));
       const rippleTint = (ripR << 16) | (ripG << 8) | ripB;
       for (let i = this._ripples.length - 1; i >= 0; i--) {
         const rp = this._ripples[i];
@@ -2938,6 +3348,15 @@
             underglow: true,
           });
         }
+        // Subtle splash mist wisps at L3 aqueduct waterfall basins
+        if (fx.waterfalls && fx.waterfalls.length) {
+          this._mistTimer += dtSec;
+          if (this._mistTimer >= 0.34) {
+            this._mistTimer = 0;
+            const wf = fx.waterfalls[Math.floor(Math.random() * fx.waterfalls.length)];
+            this._spawnWaterfallMist(wf, tod.nightFactor);
+          }
+        }
       } else {
         if (indProg > 0.35 && indRec.meta.fx && indRec.meta.fx.chimneys) {
           this._smokeTimer += dtSec;
@@ -3002,13 +3421,13 @@
         }
       }
 
-      // Moderate Reinhard-safe smoke palette (never clips white on decodeHDR!)
-      const smokeR = Math.round(lerp(lerp(142, 156, tod.rimStrength), 38, tod.nightFactor));
-      const smokeG = Math.round(lerp(lerp(134, 116, tod.rimStrength), 48, tod.nightFactor));
-      const smokeB = Math.round(lerp(lerp(126, 94, tod.rimStrength), 72, tod.nightFactor));
-      const glowR  = Math.round(lerp(smokeR, 184, smoothstepJS(0.22, 0.85, tod.nightFactor)));
-      const glowG  = Math.round(lerp(smokeG,  88, smoothstepJS(0.22, 0.85, tod.nightFactor)));
-      const glowB  = Math.round(lerp(smokeB,  40, smoothstepJS(0.22, 0.85, tod.nightFactor)));
+      // Moderate Reinhard-safe smoke / vent plume palette (strictly cool cyan-teal in ocean mode!)
+      const smokeR = isOc ? Math.round(lerp(42, 16, tod.nightFactor)) : Math.round(lerp(lerp(142, 156, tod.rimStrength), 38, tod.nightFactor));
+      const smokeG = isOc ? Math.round(lerp(142, 66, tod.nightFactor)) : Math.round(lerp(lerp(134, 116, tod.rimStrength), 48, tod.nightFactor));
+      const smokeB = isOc ? Math.round(lerp(168, 96, tod.nightFactor)) : Math.round(lerp(lerp(126, 94, tod.rimStrength), 72, tod.nightFactor));
+      const glowR  = isOc ? Math.round(lerp(smokeR,  28, smoothstepJS(0.22, 0.85, tod.nightFactor))) : Math.round(lerp(smokeR, 184, smoothstepJS(0.22, 0.85, tod.nightFactor)));
+      const glowG  = isOc ? Math.round(lerp(smokeG, 184, smoothstepJS(0.22, 0.85, tod.nightFactor))) : Math.round(lerp(smokeG,  88, smoothstepJS(0.22, 0.85, tod.nightFactor)));
+      const glowB  = isOc ? Math.round(lerp(smokeB, 214, smoothstepJS(0.22, 0.85, tod.nightFactor))) : Math.round(lerp(smokeB,  40, smoothstepJS(0.22, 0.85, tod.nightFactor)));
 
       for (let i = this._smokePuffs.length - 1; i >= 0; i--) {
         const p = this._smokePuffs[i];
@@ -3043,7 +3462,7 @@
         p.sp.tint = (r << 16) | (g << 8) | b;
       }
 
-      // 8. Sparse Rising Forge/Brazier Embers, Secondary Anvil Sparks & L3 Canyon Dust
+      // 8. Sparse Rising Forge/Brazier Embers, Secondary Anvil / Molten Sparks & L3 Canyon Dust
       this._emberTimer += dtSec;
       if (this._emberTimer >= (this.isSingleMode ? 0.16 : 0.20)) {
         this._emberTimer = 0;
@@ -3083,12 +3502,13 @@
       }
 
       if (this.isSingleMode) {
-        const bgAnvils = ((this.manifest.fx && this.manifest.fx.anvils) || []).slice(1);
-        if (bgAnvils.length) {
+        const allAnvils = (this.manifest.fx && this.manifest.fx.anvils) || [];
+        const activeAnvils = this.enableL3Actors ? allAnvils.slice(1) : allAnvils;
+        if (activeAnvils.length) {
           this._anvilTimer += dtSec;
-          if (this._anvilTimer >= 2.8) {
+          if (this._anvilTimer >= (this.enableL3Actors ? 2.8 : 2.1)) {
             this._anvilTimer = 0;
-            this._spawnAnvilSparks(bgAnvils[Math.floor(Math.random() * bgAnvils.length)], false);
+            this._spawnAnvilSparks(activeAnvils[Math.floor(Math.random() * activeAnvils.length)], false);
           }
         }
       } else if (indProg > 0.6 && indRec.meta.fx && indRec.meta.fx.anvils && indRec.meta.fx.anvils.length) {
@@ -3173,16 +3593,16 @@
         fl.sp.alpha = a;
       }
 
-      // 10. Soft-Edged 4-Frame Painterly Citadel Pennants (harmonized into dusk & moonlit night!)
+      // 10. Soft-Edged 4-Frame Painterly Citadel Pennants (harmonized into dusk & moonlit night; suppressed in ocean!)
       if (this._banners.length) {
-        const bR = Math.round(lerp(lerp(245, 224, tod.rimStrength), 76, tod.nightFactor));
-        const bG = Math.round(lerp(lerp(240, 184, tod.rimStrength), 94, tod.nightFactor));
-        const bB = Math.round(lerp(lerp(232, 152, tod.rimStrength), 134, tod.nightFactor));
+        const bR = isOc ? 32 : Math.round(lerp(lerp(245, 224, tod.rimStrength), 76, tod.nightFactor));
+        const bG = isOc ? 168 : Math.round(lerp(lerp(240, 184, tod.rimStrength), 94, tod.nightFactor));
+        const bB = isOc ? 196 : Math.round(lerp(lerp(232, 152, tod.rimStrength), 134, tod.nightFactor));
         const bTint = (bR << 16) | (bG << 8) | bB;
         for (const bn of this._banners) {
           const zRec = bn.zoneId ? this.zones.get(bn.zoneId) : null;
           const prog = bn.zoneId ? (zRec ? zRec.progress : 0) : 1.0;
-          const vis = prog > 0.25;
+          const vis = !isOc && (prog > 0.25);
           bn.sp.visible = vis;
           if (!vis) continue;
           bn.sp.texture = bn.frames[Math.floor((this.elapsed * 5.2 + bn.phase) % 4)];
@@ -3191,8 +3611,8 @@
         }
       }
 
-      // 11. Distant Canyon-Scale Atmospheric Birds (L2 only; blended into mountain haze; 0% at night!)
-      const birdVis = 1.0 - smoothstepJS(0.32, 0.62, tod.nightFactor);
+      // 11. Distant Canyon-Scale Atmospheric Birds (L2 land only; blended into mountain haze; 0% at night or ocean!)
+      const birdVis = isOc ? 0.0 : (1.0 - smoothstepJS(0.32, 0.62, tod.nightFactor));
       if (this._birds.length) {
         const br = Math.round(lerp(68, Math.min(255, tod.fogColor[0] * 255), 0.56));
         const bg = Math.round(lerp(56, Math.min(255, tod.fogColor[1] * 255), 0.56));

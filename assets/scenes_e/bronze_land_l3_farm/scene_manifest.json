@@ -8,6 +8,7 @@
   "era": 2,
   "eraKey": "bronze",
   "eraName": "青铜时代（陆地）",
+  "habitat": "land",
   "style": "E",
   "styleName": "史诗厚涂油画风",
   "resolution": [
@@ -70,6 +71,36 @@
     }
   ],
   "fx": {
+    "microMotion": [
+      {
+        "id": "aqueduct_waterfall_upper",
+        "kind": "waterfall_cascade",
+        "rect": [0.180, 0.295, 0.236, 0.472],
+        "ampPx": 2.2,
+        "freq": 2.4,
+        "phase": 0.4
+      },
+      {
+        "id": "aqueduct_waterfall_lower",
+        "kind": "waterfall_cascade",
+        "rect": [0.292, 0.518, 0.348, 0.624],
+        "ampPx": 2.0,
+        "freq": 2.6,
+        "phase": 2.1
+      }
+    ],
+    "waterfalls": [
+      {
+        "u": 0.214,
+        "v": 0.454,
+        "scale": 0.82
+      },
+      {
+        "u": 0.322,
+        "v": 0.604,
+        "scale": 0.74
+      }
+    ],
     "jetties": [
       {
         "u": 0.225,

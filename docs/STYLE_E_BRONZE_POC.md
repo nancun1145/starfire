@@ -60,7 +60,46 @@ python3 tools/build_15f_sprite.py \
   --output assets/scenes_e/bronze_land_l3_industry/l3_smith_15f.webp \
   --cell-w 256 --cell-h 256 --fps 13.5 --event-frames 8,9
 
-# 4. 启动本地实机预览
+# 4. 启动本地实机预览（真实游戏 & PoC 演示）
 python3 -m http.server 8080
-# 浏览器打开 http://localhost:8080/poc_style_e_bronze.html
+# 真实游戏：http://localhost:8080/civ.html
+# 独立 PoC：http://localhost:8080/poc_style_e_bronze.html
 ```
+
+---
+
+## 五、真游戏 `civ.html` 正式接入与可扩展架构（分支 `feat/style-e-civ-integration`）
+
+### 1. 条件精准接管与 100% 安全回退
+- `civ.html` 在 `world_manager.js` 之前加载 `js/world/painterly_zone_engine.js`，由 `js/world/world_manager.js` 在 `#bioStage` 内通过 `#styleEStageHost`（`#styleEL2Host` / `#styleEL3Host`）统一托管方案 E 渲染器，严格保留 `#worldLabelOverlay`（`z-index: 20`）与 `.sf-stage-hud`（`z-index: 25`）层级。
+- **精确接管条件**：由统一注册表 `STARFIRE_WORLD.STYLE_E_REGISTRY` 按 `(layer, era, habitat, subId)` 查表分派；当前仅启用 **`state.era === 2`（青铜时代）且 `!isOcean`（陆地生态）**：
+  - **L2 (`capital`)** → `./assets/scenes_e/bronze_land`
+  - **L3 (`district`)** → `center` / `farm` / `industry` / `quarry` / `river` 分别对应 `./assets/scenes_e/bronze_land_l3_<id>`
+- **安全回退与零泄漏**：Era 1 石器、Era 3 铁器、全部 5 个深海水栖物种（`ocean`）、L0 轨道、L1 大陆、L4 室内、以及 `academy` / `ocean` 城区自动无缝回退原有 4 层 PixiJS 渲染器；方案 E 激活期间跳过旧版 `core.update`/`core.render`，切离方案 E 时自动暂停（切换层级）或销毁释放 WebGL 上下文（跨时代/切水栖），杜绝双 WebGL2 渲染器同时空转。
+- **真实玩法状态映射（所见即所建 · 0 剧透）**：
+  - `center`：`housing | mansion | market | treasury_bank | sun_temple` 任一 `>= 1`
+  - `farm`：`farm | granary | pasture | irrigation` 任一 `>= 1`
+  - `industry`：`lumber_camp | workshop | smelter | weaver` 任一 `>= 1`
+  - `quarry`：`quarry_pit | metal_mine` 任一 `>= 1`
+  - `river`：`hunting_camp | harbor_wharf | fortress` 任一 `>= 1`
+  - `wonder_bronze`：`center` 已解锁 且 `(state.wonders.bronze || 0) >= 4`
+  - 读档/重置时通过 `hydrateSave → resetProgressionTracker()` 以 `instant: true` 瞬时同步；游玩中首次 `0 → 1` 或奇观 `3 → 4` 触发 `1.2s / 1.5s` 金色星火尘埃羽化浮现。
+- **暗黑青铜 UI 协调 + 「🎬 影院全屏」**：方案 E 激活时为 `body` 附加 `.sf-style-e-active` 暗曜石与古青铜边框皮肤（不污染石器/铁器/水栖与 `index.html`）；主视口右上角提供 **「🎬 影院全屏」**（`#btnCinemaFullscreen`）一键隐藏左右侧栏与下方面板，再点或按 `ESC` 还原。
+
+### 2. L3 热插拔角色开关 + 60fps 场景物理微动
+- **角色精灵热插拔（默认关闭重影站桩小人）**：`StarfirePainterlyZoneEngine` 新增 `enableL3Actors` 配置项（默认 `false`），可通过 URL 参数 `?actors=1` 或运行时 `STARFIRE_WORLD.setStyleEL3ActorsEnabled(true)` 热加载开启；底层 15 帧精灵加载/播放接口与清单字段完整保留，后续替换无重影新资产零返工。
+- **5 张 L3 原画物理微动（`manifest.fx.microMotion` 驱动，0 生图 / 0 畸变）**：
+  - `bronze_land_l3_center`：柱廊 4 面暗红大挂旗顶缘锚定风摆（`banner_drape`）+ 圣火铜盆热浪与细微火星 + 阳光微尘。
+  - `bronze_land_l3_farm`：高架石拱水渠两级跌水瀑布加速流场与水沫微光（`waterfall_cascade`）+ 落水雾粒 + 细腻麦浪 `wind_mask`。
+  - `bronze_land_l3_quarry`：崖顶两台木质起重吊车悬吊巨石顶缘锚定轻荡（`pendulum_sway`）+ 矿洞双火把热浪、深洞暖光呼吸与峡谷微尘。
+  - `bronze_land_l3_river`：靠泊大青铜商船柔和吃水起伏轻摇（`ship_bob`，严格排除刚性木栈桥与水面）+ 码头挂灯微晃与点光源同步摆动 + 河面 Valve Flowmap 与桥头火盆倒影。
+  - `bronze_land_l3_industry`：左下角熔融青铜石槽炽热液流明暗波纹与铸模脉动（`molten_flow`）+ 三座石炉热浪、柔和炊烟与稀疏飞溅火星。
+
+### 3. `habitat: "land" | "ocean"` 双轨着色器与 `STYLE_E_REGISTRY` 预留槽位
+- **深海生物光硬红线（`warm_pct = 0.0000%`）**：`StarfirePainterlyZoneEngine` 支持 `habitat: "land" | "ocean"`（从 `scene_manifest.json` 或构造函数读取，运行时可调用 `setHabitat()`）。当 `habitat === 'ocean'` 时，自动切入 `TOD_KEYS_OCEAN` 靛蓝/翡翠青生物光曲线，并在着色器层对全部点光源、自发光、太阳高光、大气雾与粒子染色硬编码锁死 `R <= max(G, B) * 0.72`，物理杜绝任何橙黄/火红暖色污染。
+- **即插即用注册表（`STARFIRE_WORLD.STYLE_E_REGISTRY`）**：已预留完整槽位矩阵，后续配额恢复生成新图放入 `assets/scenes_e/` 后，仅需将对应槽位改为 `enabled: true` 并填写 `sceneDir` 即可生效：
+  - **L1 (`continent`)**：`era1..3` × `land | ocean`（厚涂战略舆图 / 深海海盆舆图）
+  - **L2 (`capital`)**：`era1`（石器陆地/水栖）、`era2`（青铜水栖）、`era3`（铁器陆地/水栖）
+  - **L3 (`district`)**：`era1/3` 陆地与 `era1..3` 深海 6 城区
+  - **L4 (`interior`)**：`era1..3` × `land | ocean` × `{ hall, forge, academy, harbor }` 暗调厚涂室内
+

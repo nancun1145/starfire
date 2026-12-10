@@ -8,6 +8,7 @@
   "era": 2,
   "eraKey": "bronze",
   "eraName": "青铜时代（陆地）",
+  "habitat": "land",
   "style": "E",
   "styleName": "史诗厚涂油画风",
   "resolution": [
@@ -220,6 +221,16 @@
         "v": 0.875,
         "radius": 0.055,
         "strength": 0.95
+      }
+    ],
+    "microMotion": [
+      {
+        "id": "molten_bronze_trough",
+        "kind": "molten_flow",
+        "rect": [0.058, 0.648, 0.388, 0.998],
+        "ampPx": 1.25,
+        "freq": 1.45,
+        "phase": 0.3
       }
     ],
     "anvils": [

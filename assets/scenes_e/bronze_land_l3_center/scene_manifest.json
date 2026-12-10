@@ -8,6 +8,7 @@
   "era": 2,
   "eraKey": "bronze",
   "eraName": "青铜时代（陆地）",
+  "habitat": "land",
   "style": "E",
   "styleName": "史诗厚涂油画风",
   "resolution": [
@@ -109,6 +110,40 @@
         "v": 0.64,
         "radius": 0.075,
         "strength": 1.15
+      }
+    ],
+    "microMotion": [
+      {
+        "id": "banner_colonnade_1",
+        "kind": "banner_drape",
+        "rect": [0.118, 0.275, 0.174, 0.498],
+        "ampPx": 2.1,
+        "freq": 1.75,
+        "phase": 0.2
+      },
+      {
+        "id": "banner_colonnade_2",
+        "kind": "banner_drape",
+        "rect": [0.481, 0.378, 0.517, 0.542],
+        "ampPx": 1.6,
+        "freq": 1.95,
+        "phase": 1.6
+      },
+      {
+        "id": "banner_colonnade_3",
+        "kind": "banner_drape",
+        "rect": [0.668, 0.382, 0.706, 0.536],
+        "ampPx": 1.5,
+        "freq": 1.82,
+        "phase": 3.1
+      },
+      {
+        "id": "banner_colonnade_4",
+        "kind": "banner_drape",
+        "rect": [0.844, 0.322, 0.895, 0.520],
+        "ampPx": 2.0,
+        "freq": 1.68,
+        "phase": 4.5
       }
     ],
     "banners": [

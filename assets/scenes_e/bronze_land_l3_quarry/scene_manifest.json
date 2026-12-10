@@ -8,6 +8,7 @@
   "era": 2,
   "eraKey": "bronze",
   "eraName": "青铜时代（陆地）",
+  "habitat": "land",
   "style": "E",
   "styleName": "史诗厚涂油画风",
   "resolution": [
@@ -58,14 +59,14 @@
     {
       "u": 0.205,
       "v": 0.525,
-      "radius": 0.17,
+      "radius": 0.18,
       "color": [
         1.0,
         0.34,
         0.06
       ],
-      "intensity": 1.05,
-      "flicker": 0.16,
+      "intensity": 1.22,
+      "flicker": 0.24,
       "kind": "forge"
     },
     {
@@ -107,6 +108,24 @@
         "v": 0.454,
         "radius": 0.045,
         "strength": 0.9
+      }
+    ],
+    "microMotion": [
+      {
+        "id": "crane_stone_left",
+        "kind": "pendulum_sway",
+        "rect": [0.347, 0.082, 0.398, 0.292],
+        "ampPx": 1.55,
+        "freq": 1.05,
+        "phase": 0.5
+      },
+      {
+        "id": "crane_stone_right",
+        "kind": "pendulum_sway",
+        "rect": [0.583, 0.128, 0.626, 0.274],
+        "ampPx": 1.30,
+        "freq": 1.24,
+        "phase": 2.4
       }
     ],
     "actor": {

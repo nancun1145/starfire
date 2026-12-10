@@ -196,6 +196,7 @@
   let logFilter = 'all';
   let badgesVisible = true;
   let stageExpanded = false;
+  let cinemaFullscreen = false;
   let qKeyDown = false;
   let lastRates = null;
   let hoveredKey = null;
@@ -2999,6 +3000,7 @@
     syncFurnaceSlots();
     syncPowerSlots();
     syncPopIntegrity();
+    if (SCENE.resetProgressionTracker) SCENE.resetProgressionTracker();
     return true;
   }
 
@@ -4507,7 +4509,10 @@
       btn.className = `world-layer-btn${isCur ? ' is-active' : ''}`;
     });
 
-    const unlockedZones = DATA.ZONES.filter(z => DATA.isZoneUnlocked(z.id, state));
+    const styleEZones = (state.era === 2 && !isAq && typeof SCENE.computeStyleEZoneState === 'function')
+      ? SCENE.computeStyleEZoneState(state)
+      : null;
+    const unlockedZones = DATA.ZONES.filter(z => DATA.isZoneUnlocked(z.id, state) || !!(styleEZones && styleEZones[z.id]));
     const oceanUnlocked = !!(ls && ls.oceanUnlocked);
     const openRegionCount = unlockedZones.length + (oceanUnlocked ? 1 : 0);
     if (quick) quick.textContent = `已开辟 ${openRegionCount} 处区域`;
@@ -4529,7 +4534,7 @@
         btn.className = `zone-nav-btn is-ocean-btn${isOceanActive ? ' is-active' : ''}`;
         return;
       }
-      const unlocked = DATA.isZoneUnlocked(z, state);
+      const unlocked = DATA.isZoneUnlocked(z, state) || !!(styleEZones && styleEZones[z]);
       if (!unlocked) {
         btn.className = 'zone-nav-btn hidden';
         return;
@@ -4872,6 +4877,12 @@
     const frame = document.getElementById('stageFrame');
     const stage = document.getElementById('bioStage');
     if (!frame || !stage) return;
+    if (cinemaFullscreen) {
+      stage.style.width = '100%';
+      stage.style.height = '100%';
+      SCENE.resize();
+      return;
+    }
     const maxH = stageExpanded
       ? Math.max(300, window.innerHeight - 76)
       : Math.min(720, Math.max(260, Math.round(window.innerHeight * 0.56)));
@@ -4884,11 +4895,53 @@
 
   function setStageExpanded(on) {
     stageExpanded = !!on;
+    if (stageExpanded && cinemaFullscreen) {
+      cinemaFullscreen = false;
+      if (document.body) document.body.classList.remove('sf-cinema-mode');
+      const cbtn = document.getElementById('btnCinemaFullscreen');
+      if (cbtn) {
+        cbtn.textContent = '🎬 影院全屏';
+        cbtn.classList.remove('is-active');
+      }
+    }
     const wrap = document.getElementById('stageWrap');
-    if (wrap) wrap.classList.toggle('is-expanded', stageExpanded);
+    if (wrap) {
+      wrap.classList.toggle('is-expanded', stageExpanded);
+      if (stageExpanded) wrap.classList.remove('is-cinema');
+    }
     const btn = document.getElementById('btnExpandStage');
     if (btn) btn.textContent = stageExpanded ? '还原' : '大屏';
     fitStageViewport();
+    if (typeof window !== 'undefined' && window.requestAnimationFrame) {
+      window.requestAnimationFrame(fitStageViewport);
+    }
+  }
+
+  function setCinemaFullscreen(on) {
+    cinemaFullscreen = !!on;
+    if (cinemaFullscreen && stageExpanded) {
+      stageExpanded = false;
+      const ebtn = document.getElementById('btnExpandStage');
+      if (ebtn) ebtn.textContent = '大屏';
+    }
+    if (document.body) {
+      document.body.classList.toggle('sf-cinema-mode', cinemaFullscreen);
+    }
+    const wrap = document.getElementById('stageWrap');
+    if (wrap) {
+      wrap.classList.toggle('is-cinema', cinemaFullscreen);
+      if (cinemaFullscreen) wrap.classList.remove('is-expanded');
+    }
+    const btn = document.getElementById('btnCinemaFullscreen');
+    if (btn) {
+      btn.textContent = cinemaFullscreen ? '🎬 退出影院' : '🎬 影院全屏';
+      btn.classList.toggle('is-active', cinemaFullscreen);
+    }
+    fitStageViewport();
+    if (typeof window !== 'undefined' && window.requestAnimationFrame) {
+      window.requestAnimationFrame(fitStageViewport);
+    }
+    return cinemaFullscreen;
   }
 
   function copyText(text) {
@@ -4975,6 +5028,7 @@
       if (b) b.textContent = badgesVisible ? '标签: 开' : '标签: 关';
     });
     on('btnExpandStage', 'click', () => setStageExpanded(!stageExpanded));
+    on('btnCinemaFullscreen', 'click', () => setCinemaFullscreen(!cinemaFullscreen));
     on('btnCloseEraPromo', 'click', () => { const e = document.getElementById('eraPromoBanner'); if (e) e.classList.add('hidden'); });
     on('btnRepelRaid', 'click', repelRaidClick);
     on('btnEventPill', 'click', openEventModal);
@@ -5125,7 +5179,8 @@
     window.addEventListener('keydown', (e) => {
       if (e.key === 'q' || e.key === 'Q') qKeyDown = true;
       if (e.key === 'Escape') {
-        if (stageExpanded) setStageExpanded(false);
+        if (cinemaFullscreen) setCinemaFullscreen(false);
+        else if (stageExpanded) setStageExpanded(false);
         else if (typeof SCENE.goUpLayer === 'function') { SCENE.goUpLayer({ animate: true }); syncZoneNavLabels(); }
         else if (SCENE.getActiveZone() !== 'overview') { SCENE.exitToOverview(); syncZoneNavLabels(); }
         closeEventModal();
@@ -5182,6 +5237,11 @@
     goUpLayer: (opts) => { const ok = typeof SCENE.goUpLayer === 'function' ? SCENE.goUpLayer(opts) : false; syncZoneNavLabels(); return ok; },
     zoomBy: (d) => { const ok = typeof SCENE.zoomBy === 'function' ? SCENE.zoomBy(d) : false; syncZoneNavLabels(); return ok; },
     resetCamera: (instant) => { const ok = typeof SCENE.resetCamera === 'function' ? SCENE.resetCamera(instant) : false; syncZoneNavLabels(); return ok; },
+    setCinemaFullscreen,
+    isCinemaFullscreen: () => cinemaFullscreen,
+    setDayHour: (h) => (typeof SCENE.setStyleEHour === 'function' ? SCENE.setStyleEHour(h) : null),
+    getStyleEState: () => (typeof SCENE.getStyleEState === 'function' ? SCENE.getStyleEState() : null),
+    getSceneDebug: () => (typeof SCENE.getDebugInfo === 'function' ? SCENE.getDebugInfo() : null),
     isZoneUnlocked: (z) => DATA.isZoneUnlocked(z, state),
     doManualGather,
     researchTech,
