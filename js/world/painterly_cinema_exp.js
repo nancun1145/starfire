@@ -1407,6 +1407,7 @@
     ${GLSL_NOISE}
 
     vec4 sampleFgSway(vec2 uv) {
+      if (uv.x < 0.002 || uv.x > 0.998 || uv.y < 0.002 || uv.y > 0.998) return vec4(0.0);
       float isTopBranch = smoothstep(0.32, 0.04, uv.y);
       float isL2RightTree = (1.0 - uIsL3) * smoothstep(0.72, 0.88, uv.x) * smoothstep(0.95, 0.62, uv.y);
       float tipWeight = clamp(isTopBranch * (0.45 + 0.55 * smoothstep(0.03, 0.20, min(uv.x, 1.0 - uv.x))) + isL2RightTree * 0.72, 0.0, 1.0);
@@ -1414,7 +1415,8 @@
         float spd = mix(1.0, 2.05, clamp(uStormFactor + uRainFactor * 0.3, 0.0, 1.0));
         float sx = sin(uTime * 1.45 * spd + uv.x * 8.5 + uv.y * 6.0) * 3.2 * uWindBoost;
         float sy = cos(uTime * 1.12 * spd + uv.x * 6.0 - uv.y * 5.0) * 1.4 * uWindBoost;
-        uv = clamp(uv + vec2(sx, sy) * uTexelSize * tipWeight, vec2(0.002), vec2(0.998));
+        uv = uv + vec2(sx, sy) * uTexelSize * tipWeight;
+        if (uv.x < 0.002 || uv.x > 0.998 || uv.y < 0.002 || uv.y > 0.998) return vec4(0.0);
       }
       return texture2D(uFgTex, uv);
     }
@@ -2407,6 +2409,8 @@
 
       this.W = 1344;
       this.H = 756;
+      this.safePadX = 46; // Strictly > max |baseDx| (39.6px) so Plane 2/3 edges NEVER enter viewport!
+      this.safePadY = 20; // Strictly > max |baseDy| (15.4px)
       this.app = null;
       this._destroyed = false;
 
@@ -2906,7 +2910,7 @@
         uIsL3: 0.0,
       };
       this.fg2Mesh = new PIXI.Mesh(
-        makeQuadGeo(-fg2.padX, -fg2.padY, fg2.width, fg2.height),
+        makeQuadGeo(-fg2.padX - 14, -fg2.padY - 8, fg2.width + 28, fg2.height + 16),
         PIXI.Shader.from(BASE_VERT, FOREGROUND_FRAMING_FRAG, this.fg2Uniforms)
       );
       this.plane3Container.addChild(this.fg2Mesh);
@@ -3014,7 +3018,7 @@
         uIsL3: 1.0,
       };
       this.fg3Mesh = new PIXI.Mesh(
-        makeQuadGeo(-fg3.padX, -fg3.padY, fg3.width, fg3.height),
+        makeQuadGeo(-fg3.padX - 14, -fg3.padY - 8, fg3.width + 28, fg3.height + 16),
         PIXI.Shader.from(BASE_VERT, FOREGROUND_FRAMING_FRAG, this.fg3Uniforms)
       );
       this.l3Plane3.addChild(this.fg3Mesh);
@@ -3311,10 +3315,14 @@
       const wrap = this.container;
       const fitCamera = () => {
         if (this._destroyed || !this.app || !this.app.screen) return;
-        const vw = this.app.screen.width;
-        const vh = this.app.screen.height;
-        // 1.068 cover overscan guarantees Plane 2 never reveals black edge even at max ±36px parallax!
-        this.state.baseScale = Math.max(vw / this.W, vh / this.H) * 1.068;
+        if (typeof this.app.resize === 'function') this.app.resize();
+        const vw = this.container.clientWidth || this.app.screen.width;
+        const vh = this.container.clientHeight || this.app.screen.height;
+        // Scale strictly against the guaranteed safe inner rectangle (W - 2*safePadX, H - 2*safePadY)
+        // so ALL 4 parallax planes always cover 100% of any viewport (16:9, 21:9, 16:10, 4:3) with 0 exposed seams!
+        const safeW = this.W - this.safePadX * 2;
+        const safeH = this.H - this.safePadY * 2;
+        this.state.baseScale = Math.max(vw / safeW, vh / safeH);
         this.applyCameraTransform();
       };
       this._fitCamera = fitCamera;
@@ -3369,10 +3377,10 @@
         const uvy = (sy - this.displayContainer.position.y) / (scOld * this.H);
 
         const factor = e.deltaY < 0 ? 1.12 : 1 / 1.12;
-        const nextZoom = Math.max(0.84, Math.min(2.2, this.state.zoom * factor));
+        const rawNextZoom = this.state.zoom * factor;
 
         // Seamless LOD Wheel Dive: L2 zoom > 1.65x -> 0.55s radial-blur dive into L3 River Harbor!
-        if (this.state.layer === 'L2' && e.deltaY < 0 && nextZoom > 1.65) {
+        if (this.state.layer === 'L2' && e.deltaY < 0 && rawNextZoom > 1.65) {
           const rivRec = this.zones.get('river');
           if (rivRec && !rivRec.unlocked) this.setZoneUnlocked('river', true, { instant: true });
           const diveFocus = [Math.max(0.25, Math.min(0.85, uvx)), Math.max(0.25, Math.min(0.85, uvy))];
@@ -3380,15 +3388,19 @@
           return;
         }
         // Seamless LOD Wheel Emerge: L3 zoom < 0.90x -> 0.55s radial-blur pull back to L2 Valley!
-        if (this.state.layer === 'L3' && e.deltaY > 0 && nextZoom < 0.90) {
+        if (this.state.layer === 'L3' && e.deltaY > 0 && rawNextZoom < 0.90) {
           this.exitL3(false);
           return;
         }
 
+        // Clamp visual zoom >= 1.0 so neither L2 nor L3 ever shrinks inside the safe overscan bounds (0 black sidebars!)
+        const nextZoom = Math.max(1.0, Math.min(2.2, rawNextZoom));
         this.state.zoom = nextZoom;
         const sc = this.state.baseScale * this.state.zoom;
-        this.state.panX = sx - uvx * this.W * sc - (this.app.screen.width - this.W * sc) * 0.5;
-        this.state.panY = sy - uvy * this.H * sc - (this.app.screen.height - this.H * sc) * 0.5;
+        const vw = this.container.clientWidth || this.app.screen.width;
+        const vh = this.container.clientHeight || this.app.screen.height;
+        this.state.panX = sx - uvx * this.W * sc - (vw - this.W * sc) * 0.5;
+        this.state.panY = sy - uvy * this.H * sc - (vh - this.H * sc) * 0.5;
         this.applyCameraTransform();
       };
       const onKeyDown = (e) => {
@@ -3417,13 +3429,17 @@
 
     applyCameraTransform() {
       if (this._destroyed || !this.app || !this.app.screen) return;
-      const vw = this.app.screen.width;
-      const vh = this.app.screen.height;
+      const vw = this.container.clientWidth || this.app.screen.width;
+      const vh = this.container.clientHeight || this.app.screen.height;
       const sc = this.state.baseScale * this.state.zoom;
       const drawW = this.W * sc;
       const drawH = this.H * sc;
-      const maxPanX = Math.max(0, (drawW - vw) * 0.5);
-      const maxPanY = Math.max(0, (drawH - vh) * 0.5);
+      // Clamp panning STRICTLY inside the safe inner rectangle so dragging/zooming to either edge
+      // NEVER exposes the raw [0..safePadX] / [W-safePadX..W] parallax overscan gutter!
+      const safeDrawW = (this.W - this.safePadX * 2) * sc;
+      const safeDrawH = (this.H - this.safePadY * 2) * sc;
+      const maxPanX = Math.max(0, (safeDrawW - vw) * 0.5);
+      const maxPanY = Math.max(0, (safeDrawH - vh) * 0.5);
       this.state.panX = Math.max(-maxPanX, Math.min(maxPanX, this.state.panX));
       this.state.panY = Math.max(-maxPanY, Math.min(maxPanY, this.state.panY));
       this.displayContainer.scale.set(sc);
@@ -3936,11 +3952,11 @@
       this.state.parallaxCur[0] = lerp(this.state.parallaxCur[0], targetPx, pSmooth);
       this.state.parallaxCur[1] = lerp(this.state.parallaxCur[1], targetPy, pSmooth);
 
-      // Combine mouse parallax + drag-pan parallax contribution (strictly clamped within overscan bounds!)
+      // Combine mouse parallax + drag-pan parallax contribution (strictly < safePadX=46 / safePadY=20!)
       const panRatioX = this.app ? Math.max(-0.5, Math.min(0.5, -this.state.panX / (this.W * 0.85))) : 0;
       const panRatioY = this.app ? Math.max(-0.5, Math.min(0.5, -this.state.panY / (this.H * 0.85))) : 0;
-      const camShiftX = Math.max(-1.22, Math.min(1.22, this.state.parallaxCur[0] + panRatioX * 0.42));
-      const camShiftY = Math.max(-1.15, Math.min(1.15, this.state.parallaxCur[1] + panRatioY * 0.35));
+      const camShiftX = Math.max(-1.10, Math.min(1.10, this.state.parallaxCur[0] + panRatioX * 0.36));
+      const camShiftY = Math.max(-1.10, Math.min(1.10, this.state.parallaxCur[1] + panRatioY * 0.30));
 
       const useMulti = !isBaseline && this.state.flags.multiPlane;
       const baseDx = useMulti ? camShiftX * 36.0 : 0.0;
