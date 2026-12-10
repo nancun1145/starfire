@@ -388,40 +388,43 @@
         baseLit *= cMod;
       }
 
-      // 3. Always-On Living Painterly River Water (ripples, sky glint, warm firelight reflections!)
+      // 3. Crystal-Clear Living Painterly River Water (crisp flowing directional ripples + pinpoint glints; ZERO foggy veil!)
       float wCov = waterInfo.r;
       float wDepth = waterInfo.g;
-      float wFoam = waterInfo.b;
       vec3 waterFireRefl = vec3(0.0);
 
       if (wCov > 0.02) {
-        vec2 flow = vec2(-0.82, 0.55);
-        vec2 wp1 = vUv * vec2(34.0, 26.0) - flow * (uTime * 0.34);
-        vec2 wp2 = vUv * vec2(68.0, 52.0) - flow * (uTime * 0.62) + vec2(5.2, 11.4);
-        float h1 = fbm2(wp1);
-        float h2 = fbm2(wp2);
-        float h1x = fbm2(wp1 + vec2(0.14, 0.0));
-        float h1y = fbm2(wp1 + vec2(0.0, 0.14));
-        vec2 wGrad = vec2(h1x - h1, h1y - h1) * 3.0;
-        vec3 Nw = normalize(vec3(-wGrad.x, -wGrad.y, 1.0));
+        vec2 flowDir = normalize(vec2(-0.84, 0.54));
+        vec2 crossDir = vec2(-flowDir.y, flowDir.x);
+        float along = dot(vUv, flowDir);
+        float across = dot(vUv, crossDir);
 
-        vec2 refrUv = clamp(vUv + wGrad * (0.0014 * (0.35 + wDepth)), vec2(0.002), vec2(0.998));
+        // Two crossing perspective-foreshortened flowing wavelet fields (thin crisp water lines, NEVER cloudy fog blobs!)
+        float j1 = vnoise(vec2(along * 18.0 - uTime * 0.65, across * 60.0));
+        float j2 = vnoise(vUv * vec2(52.0, 155.0) - flowDir * (uTime * 1.15) + vec2(4.7, 9.3));
+        float wave1 = sin(along * 96.0 - uTime * 3.1 + j1 * 4.2);
+        float wave2 = sin(vUv.y * 230.0 + vUv.x * 42.0 - uTime * 3.9 + j2 * 3.4);
+
+        // Clean directional ripple gradient for subtle liquid refraction (preserves 100% rich emerald depth!)
+        vec2 wGrad = vec2(wave1 * 0.45 + (j1 - 0.5) * 0.7, wave2 * 0.72 + (j2 - 0.5) * 0.8);
+        vec2 refrUv = clamp(vUv + wGrad * (0.00095 * (0.35 + 0.65 * wDepth)), vec2(0.002), vec2(0.998));
         float refrIsW = texture2D(uWaterMask, refrUv).r;
         vec3 refrAlb = pow(max(texture2D(uAlbedo, mix(vUv, refrUv, refrIsW)).rgb, vec3(0.0)), vec3(2.2));
-        vec3 waterCol = mix(baseLit, refrAlb * gradeTint, 0.42);
+        vec3 waterCol = mix(baseLit, refrAlb * gradeTint, 0.52);
 
-        vec3 V = vec3(0.0, -0.45, 0.89);
-        vec3 H = normalize(V + normalize(vec3(uSunDir.x * 0.7, -abs(uSunDir.y) * 0.6, max(uSunDir.z, 0.25))));
-        float crest = smoothstep(0.54, 0.84, h2) * smoothstep(0.42, 0.78, h1);
-        float spark = pow(max(dot(Nw, H), 0.0), 42.0) * crest;
-        float sheen = pow(max(dot(Nw, H), 0.0), 10.0) * 0.14;
+        // Subtle multiplicative ripple light/shadow modulation (NO additive grey sheen, NO milky foam fog!)
+        float rippleMod = (wave1 * 0.036 + wave2 * 0.028) * (0.40 + 0.60 * wDepth);
+        waterCol *= (1.0 + rippleMod);
 
-        vec3 sparkTint = mix(vec3(1.0, 0.94, 0.76), vec3(0.58, 0.76, 1.0), uNightFactor);
-        sparkTint = mix(sparkTint, vec3(1.0, 0.62, 0.25), clamp(uRimStrength * 1.1, 0.0, 0.85) * (1.0 - uNightFactor));
-        waterCol += sparkTint * (spark * mix(0.65, 0.38, uNightFactor) + sheen * (0.4 + 0.6 * wDepth));
+        // Razor-sharp tiny sun/moon specular glint needles ONLY on steepest ripple crests (98% of river stays rich dark emerald!)
+        float crestSharp = pow(max(0.0, wave1 * 0.5 + 0.5), 9.0) * pow(max(0.0, wave2 * 0.5 + 0.5), 7.0);
+        float glint = crestSharp * smoothstep(0.45, 0.86, j2);
+        vec3 sparkTint = mix(vec3(1.0, 0.95, 0.80), vec3(0.55, 0.75, 1.0), uNightFactor);
+        sparkTint = mix(sparkTint, vec3(1.0, 0.68, 0.30), clamp(uRimStrength * 1.1, 0.0, 0.85) * (1.0 - uNightFactor));
+        waterCol += sparkTint * (glint * mix(0.38, 0.22, uNightFactor) * (0.45 + 0.55 * wDepth));
 
-        float foamWave = smoothstep(0.45, 0.86, wFoam + 0.15 * sin(uTime * 2.0 + h1 * 9.0));
-        waterCol = mix(waterCol, mix(uKeyTint, uFogColor, 0.5) * 0.55, foamWave * 0.16 * (1.0 - uNightFactor * 0.6));
+        float h1 = j1;
+        float h2 = j2;
 
         for (int i = 0; i < 16; i++) {
           if (i >= uLightCount) break;
@@ -547,6 +550,7 @@
     uniform vec2  uScenePos;          // ship waterline anchor in scene UV [0..1]
     uniform vec2  uSceneSize;         // ship quad size in scene UV
     uniform vec2  uAnchor;
+    uniform float uHorizonY;          // river depth projection horizon
     uniform float uWaterDepth;        // exact river depthNorm at ship waterline
     uniform float uMastDepthSlope;    // depth pull upward along mast/sail
     uniform float uOpacity;
@@ -588,11 +592,13 @@
       vec2 sceneUv = uScenePos + (loc - uAnchor) * uSceneSize;
       if (sceneUv.x < 0.002 || sceneUv.x > 0.998 || sceneUv.y < 0.002 || sceneUv.y > 0.998) discard;
 
-      // PIXEL-EXACT RG16 DEPTH OCCLUSION behind stone bridge arch & piers!
+      // PIXEL-EXACT RG16 DEPTH OCCLUSION behind stone bridge arch & piers, NEVER clipped by river water plane!
+      float tw = clamp((1.0 - sceneUv.y) / max(1.0 - uHorizonY, 0.1), 0.0, 1.0);
+      float pixelWaterDepth = 0.12 + 0.74 * pow(tw, 1.18) + 0.014;
       float rise = max(0.0, uAnchor.y - loc.y);
-      float shipDepth = uWaterDepth - rise * uMastDepthSlope;
+      float shipDepth = min(uWaterDepth - rise * uMastDepthSlope, pixelWaterDepth - 0.005);
       float sceneDepth = unpackRG16(texture2D(uDepth, sceneUv).rgb);
-      if (sceneDepth < shipDepth - 0.003) discard;
+      if (sceneDepth < shipDepth - 0.004) discard;
 
       // Muted impasto oil lighting harmonized 100% with the Bronze valley palette!
       vec3 alb = pow(max(tex.rgb, vec3(0.0)), vec3(2.2));
@@ -1519,6 +1525,7 @@
             uScenePos: new Float32Array([0.5, 0.5]),
             uSceneSize: new Float32Array([baseW / this.W, baseH / this.H]),
             uAnchor: new Float32Array([ax, ay]),
+            uHorizonY: horizonY,
             uWaterDepth: 0.25,
             uMastDepthSlope: 0.022,
             uOpacity: 0.0,
@@ -2373,18 +2380,23 @@
           const uLen = Math.hypot(ux, uy) || 1.0;
           const nx = -uy / uLen; // starboard normal for upstream (+u)
           const ny =  ux / uLen;
-          // Separate starboard lanes strictly in wide open river basins; smoothly merge to 0 in bridge arch & narrow upper reach
+          // Separate starboard lanes strictly in wide open river basins (0 offset at protruding harbor jetty u=0.555!)
           const openLower  = smoothstepJS(0.04, 0.10, uVal) * smoothstepJS(0.25, 0.17, uVal);
-          const openHarbor = smoothstepJS(0.51, 0.58, uVal) * smoothstepJS(0.81, 0.72, uVal);
+          const openHarbor = smoothstepJS(0.565, 0.62, uVal) * smoothstepJS(0.81, 0.72, uVal);
           const laneHalfPx = openLower * 16.5 + openHarbor * 18.0;
           const offX = nx * laneHalfPx * dirSign;
           const offY = ny * laneHalfPx * dirSign;
+          const actU = pt.u + offX / this.W;
+          const actV = pt.v + offY / this.H;
+          const hY = this.manifest.horizonY || 0.135;
+          const tw = Math.max(0, Math.min(1, (1.0 - actV) / Math.max(1.0 - hY, 0.1)));
+          const actDepth = 0.12 + 0.74 * Math.pow(tw, 1.18) + 0.014;
           return {
             x: pt.u * this.W + offX,
             y: pt.v * this.H + offY,
-            u: pt.u + offX / this.W,
-            v: pt.v + offY / this.H,
-            depth: pt.depth,
+            u: actU,
+            v: actV,
+            depth: actDepth,
             scale: pt.scale,
           };
         };
@@ -2392,8 +2404,8 @@
         // Pass A: Deadlock-free asymmetric right-of-way at narrow chokes + wide-basin starboard passing
         if (riverProgress > 0.02 && !this.state.pausedActors) {
           // Strict asymmetric priority (upstream has tie-break priority -> mathematically impossible to deadlock!)
-          const bridgeHasDown = () => this._ships.some((o) => o.speed < 0 && o.u > 0.21 && o.u < 0.56);
-          const bridgeHasUp   = () => this._ships.some((o) => o.speed > 0 && o.u > 0.18 && o.u < 0.58);
+          const bridgeHasDown = () => this._ships.some((o) => o.speed < 0 && o.u > 0.21 && o.u < 0.62);
+          const bridgeHasUp   = () => this._ships.some((o) => o.speed > 0 && o.u > 0.18 && o.u < 0.64);
           const upperHasDown  = () => this._ships.some((o) => o.speed < 0 && o.u > 0.76 && o.u < 0.965);
           const upperHasUp    = () => this._ships.some((o) => o.speed > 0 && o.u > 0.73 && o.u < 0.985);
 
@@ -2402,10 +2414,10 @@
             const dirSign = Math.sign(s.speed) || 1;
             let targetThrottle = 1.0;
 
-            // 1) Bridge arch single-file right-of-way (hold strictly inside wide basin!)
+            // 1) Bridge arch single-file right-of-way (hold strictly inside full-width open basin!)
             if (dirSign > 0 && s.u >= 0.15 && s.u <= 0.21 && bridgeHasDown()) {
               targetThrottle = 0.0;
-            } else if (dirSign < 0 && s.u >= 0.57 && s.u <= 0.64 && bridgeHasUp()) {
+            } else if (dirSign < 0 && s.u >= 0.63 && s.u <= 0.69 && bridgeHasUp()) {
               targetThrottle = 0.0;
             }
 
