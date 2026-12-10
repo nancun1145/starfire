@@ -3,11 +3,11 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>《星火》方案 E · 青铜时代（陆地）全 5 区 + L2↔L3 活体油画 PoC</title>
+<title>《星火》方案 E · 青铜时代（陆地）全 5 区 + 奇观 + 5×L3 活体油画 PoC</title>
 <style>
   :root {
     --bg: #090b0f;
-    --panel: rgba(14, 15, 20, 0.80);
+    --panel: rgba(14, 15, 20, 0.82);
     --panel-border: rgba(214, 174, 102, 0.28);
     --gold: #e4ba6c;
     --gold-bright: #ffdd94;
@@ -31,7 +31,7 @@
     transition: transform 0.45s cubic-bezier(0.22, 0.88, 0.32, 1), opacity 0.45s ease;
   }
   #stageWrap {
-    transform-origin: 25.5% 52.5%;
+    transform-origin: 50% 50%;
     transform: scale(1);
     opacity: 1;
     z-index: 1;
@@ -109,16 +109,21 @@
     border: 1px solid rgba(255, 255, 255, 0.10);
     border-radius: 6px;
     padding: 3.5px 6.5px;
-    font-size: 10.8px;
+    font-size: 10.6px;
     font-weight: 500;
     cursor: pointer;
     transition: all 0.15s ease;
     white-space: nowrap;
   }
-  .pill-btn:hover {
+  .pill-btn:hover:not(:disabled) {
     background: rgba(228, 186, 108, 0.16);
     border-color: rgba(228, 186, 108, 0.48);
     color: #fff;
+  }
+  .pill-btn:disabled {
+    opacity: 0.36;
+    cursor: not-allowed;
+    filter: grayscale(0.45);
   }
   .pill-btn.active {
     background: linear-gradient(135deg, rgba(228, 186, 108, 0.30), rgba(198, 123, 54, 0.30));
@@ -138,28 +143,55 @@
     background: #ffd978;
     box-shadow: 0 0 8px #ffb940;
   }
+  .pill-btn.wonder-btn {
+    display: inline-flex; align-items: center; gap: 4px;
+    border-color: rgba(235, 192, 92, 0.34);
+    color: #f0d492;
+  }
+  .pill-btn.wonder-btn.active {
+    background: linear-gradient(135deg, rgba(246, 198, 84, 0.38), rgba(206, 126, 36, 0.38));
+    border-color: #ffe28c;
+    color: #fff4c8;
+    box-shadow: 0 0 14px rgba(248, 194, 72, 0.36);
+  }
   .pill-btn.subtle {
     color: #b4becc;
     background: rgba(255, 255, 255, 0.03);
   }
-  .pill-btn.l3-cta {
-    display: none;
-    background: linear-gradient(135deg, rgba(235, 134, 46, 0.34), rgba(176, 72, 22, 0.36));
-    border-color: rgba(255, 178, 86, 0.72);
-    color: #ffe3b0;
-    font-weight: 600;
-    box-shadow: 0 0 12px rgba(235, 134, 46, 0.24);
+
+  /* Zero-spoiler floating L3 quick-entry pill bar (top-left below HUD, ONLY unlocked zones!) */
+  #l3QuickBar {
+    position: fixed; top: 54px; left: 12px;
+    display: none; align-items: center; gap: 5px;
+    padding: 4px 8px;
+    background: rgba(14, 15, 20, 0.78);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(228, 186, 108, 0.28);
+    border-radius: 8px;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+    z-index: 19;
   }
-  .pill-btn.l3-cta.visible { display: inline-flex; align-items: center; gap: 4px; }
-  .pill-btn.l3-cta:hover {
-    background: linear-gradient(135deg, rgba(248, 152, 56, 0.48), rgba(196, 86, 28, 0.48));
-    border-color: #ffd388;
+  #l3QuickBar.visible { display: flex; }
+  #l3QuickBar .q-label {
+    font-size: 10.2px; color: #c7a970; font-weight: 600; padding-right: 3px;
+  }
+  .pill-btn.l3-quick {
+    background: linear-gradient(135deg, rgba(228, 138, 48, 0.24), rgba(164, 72, 24, 0.26));
+    border-color: rgba(244, 174, 86, 0.52);
+    color: #ffe2b0;
+    font-size: 10.5px;
+    padding: 3px 7px;
+  }
+  .pill-btn.l3-quick:hover {
+    background: linear-gradient(135deg, rgba(246, 154, 58, 0.42), rgba(192, 86, 28, 0.42));
+    border-color: #ffd58a;
     color: #fff;
   }
 
   /* Floating Top-Left L3 Back Button (only shown inside L3 close-up!) */
   #btnExitL3 {
-    position: fixed; top: 58px; left: 12px;
+    position: fixed; top: 56px; left: 12px;
     display: none;
     align-items: center; gap: 6px;
     padding: 7px 13px;
@@ -192,7 +224,7 @@
 
   .slider-wrap {
     display: flex; align-items: center; gap: 4px;
-    font-size: 10.8px; color: #cfd6e0; white-space: nowrap;
+    font-size: 10.6px; color: #cfd6e0; white-space: nowrap;
   }
   .slider-wrap .val {
     font-variant-numeric: tabular-nums;
@@ -201,7 +233,7 @@
   }
   input[type="range"] {
     -webkit-appearance: none; appearance: none;
-    width: 58px; height: 4px; border-radius: 99px;
+    width: 56px; height: 4px; border-radius: 99px;
     background: rgba(255, 255, 255, 0.16);
     outline: none; cursor: pointer;
   }
@@ -219,13 +251,13 @@
     border: 1px solid rgba(255, 255, 255, 0.13);
     border-radius: 6px;
     padding: 3px 6px;
-    font-size: 10.8px;
+    font-size: 10.6px;
     outline: none;
     cursor: pointer;
   }
 
   .stat-badge {
-    font-size: 10.5px;
+    font-size: 10.4px;
     font-variant-numeric: tabular-nums;
     color: #9be8b8;
     background: rgba(20, 42, 32, 0.65);
@@ -254,7 +286,7 @@
     border: 1px solid rgba(228, 186, 108, 0.50);
     border-radius: 9px;
     padding: 8px 12px;
-    max-width: 270px;
+    max-width: 280px;
     box-shadow: 0 10px 26px rgba(0, 0, 0, 0.58), 0 0 16px rgba(228, 186, 108, 0.16);
     z-index: 30;
   }
@@ -319,13 +351,19 @@
 
 <div id="loadingOverlay">
   <div class="spinner"></div>
-  <div id="loadingText" style="font-size:13px;color:#e4ba6c;letter-spacing:0.5px;">正在加载方案 E 青铜时代（陆地）全 5 区活体油画资产...</div>
+  <div id="loadingText" style="font-size:13px;color:#e4ba6c;letter-spacing:0.5px;">正在加载方案 E 青铜时代（陆地）全 5 区 + 奇观活体油画资产...</div>
 </div>
 
 <!-- L2 Main Bronze Valley Diorama -->
 <div id="stageWrap"></div>
-<!-- L3 Standalone Bronze Foundry Close-Up (lazy-loaded on first entry, 100% ToD synced!) -->
+<!-- L3 Standalone District Close-Up (on-demand lazy loaded & cleanly disposed on switch, 100% ToD synced!) -->
 <div id="l3Wrap"></div>
+
+<!-- Zero-Spoiler L3 Quick-Entry Strip (shows ONLY unlocked districts while in L2) -->
+<div id="l3QuickBar">
+  <span class="q-label">🔍 L3 近景特写</span>
+  <div id="l3QuickBtns" style="display:flex;align-items:center;gap:4px;"></div>
+</div>
 
 <button id="btnExitL3" title="返回主城全景 L2 (ESC)">
   <span>← 返回主城全景 L2</span>
@@ -346,21 +384,21 @@
     <span class="sub" id="sceneTag">青铜陆地</span>
   </div>
 
-  <!-- Complete Era 2 Bronze Age 5-Zone Arbitrary-Order First-Build Controls (2^5 = 32 combinations!) -->
+  <!-- Complete Era 2 Bronze Age 5-Zone Arbitrary-Order + Wonder Controls -->
   <div class="hud-group" id="zoneBtns">
     <button class="pill-btn zone-btn" data-zone="center"><span class="z-ind"></span>王庭</button>
     <button class="pill-btn zone-btn" data-zone="farm"><span class="z-ind"></span>灌溉良田</button>
     <button class="pill-btn zone-btn" data-zone="industry"><span class="z-ind"></span>青铜铸坊</button>
     <button class="pill-btn zone-btn" data-zone="quarry"><span class="z-ind"></span>铜锡矿堡</button>
     <button class="pill-btn zone-btn" data-zone="river"><span class="z-ind"></span>河港商栈</button>
+    <button class="pill-btn wonder-btn" id="btnWonder" disabled title="需先建成城邦王庭">☀ 建太阳阶梯塔</button>
     <button class="pill-btn subtle" id="btnResetWild">荒野</button>
     <button class="pill-btn subtle" id="btnUnlockAll">全建</button>
-    <button class="pill-btn l3-cta" id="btnEnterL3">🔍 铸坊 L3</button>
   </div>
 
   <!-- L3 Active Context Pill (shown only while inside L3) -->
   <div class="hud-group hidden" id="l3StatusGroup">
-    <span style="font-size:11px;color:#ffcb78;font-weight:600;padding:0 4px;">🔥 L3 近景特写 · 青铜铸坊（昼夜与 L2 实时同步）</span>
+    <span id="l3StatusText" style="font-size:11px;color:#ffcb78;font-weight:600;padding:0 4px;">🔥 L3 近景特写（昼夜与 L2 实时同步）</span>
   </div>
 
   <!-- Painterly real-time Dawn / Noon / Golden Dusk / Deep Night controls (synced across L2 & L3!) -->
@@ -397,7 +435,7 @@
 </div>
 
 <div id="hudBottom">
-  <span id="bottomHintText"><b>青铜 5 区任意顺序解锁</b>（2⁵=32 组合 0 接缝）· <b>点击已建青铜铸坊</b>推镜进入 L3 近景工坊 · <b>拖拽</b>平移 · <b>滚轮</b>缩放</span>
+  <span id="bottomHintText"><b>青铜 5 区任意顺序解锁 + 青铜太阳阶梯塔奇观</b> · <b>点击任意已建区域</b>推镜进入对应 L3 近景特写（15 帧油画主角）· <b>拖拽</b>平移 · <b>滚轮</b>缩放</span>
 </div>
 
 <script src="./js/vendor/pixi-legacy.min.js"></script>
@@ -405,6 +443,40 @@
 <script>
 (function () {
   'use strict';
+
+  const DISTRICT_L3_META = {
+    center: {
+      icon: '🏛️',
+      short: '王庭 L3',
+      status: '🏛️ L3 近景特写 · 城邦王庭（15 帧青铜祭司礼赞 · 圣火铜盆热浪 · 昼夜与 L2 同步）',
+      bottom: '<b>城邦王庭 L3 近景特写</b>（15 帧油画青铜祭司 · 圣火铜盆热浪与上升火星 · 王庭织幡微风）· 按 <b>ESC</b> 或左上按钮丝滑退回 L2',
+    },
+    farm: {
+      icon: '🌾',
+      short: '良田 L3',
+      status: '🌾 L3 近景特写 · 灌溉良田（15 帧农夫挥镰割麦 · 高架石渠活水 · 麦浪微风）',
+      bottom: '<b>灌溉良田 L3 近景特写</b>（15 帧油画农夫割麦 · Valve 流场石渠清泉 · 大面积麦浪起伏 · 粮仓克制夜灯）· 按 <b>ESC</b> 或左上按钮丝滑退回 L2',
+    },
+    industry: {
+      icon: '🔥',
+      short: '铸坊 L3',
+      status: '🔥 L3 近景特写 · 青铜铸坊（15 帧铁匠抡锤溅火 · 高炉热浪 · 昼夜与 L2 同步）',
+      bottom: '<b>青铜铸坊 L3 近景特写</b>（15 帧油画工匠打铁溅火 · 高炉热浪折射与袅袅炊烟）· 按 <b>ESC</b> 或左上按钮丝滑退回 L2',
+    },
+    quarry: {
+      icon: '⛏️',
+      short: '矿堡 L3',
+      status: '⛏️ L3 近景特写 · 铜锡矿堡（15 帧矿工挥镐凿岩 · 矿洞火把热浪 · 峡谷微尘）',
+      bottom: '<b>铜锡矿堡 L3 近景特写</b>（15 帧油画矿工挥镐凿岩 · 矿洞口火把热浪与深夜橘红光晕）· 按 <b>ESC</b> 或左上按钮丝滑退回 L2',
+    },
+    river: {
+      icon: '⚓',
+      short: '河港 L3',
+      status: '⚓ L3 近景特写 · 河港商栈（15 帧码头装货 · Valve 活水与火盆倒影 · 木桩涟漪）',
+      bottom: '<b>河港商栈 L3 近景特写</b>（15 帧油画搬运工装货 · Valve 流场活水与火盆倒影 · 扁椭圆木桩水波）· 按 <b>ESC</b> 或左上按钮丝滑退回 L2',
+    },
+  };
+  const DISTRICT_ORDER = ['center', 'farm', 'industry', 'quarry', 'river'];
 
   function formatHour(h) {
     const hh = Math.floor(h) % 24;
@@ -426,7 +498,10 @@
   const sceneTag = document.getElementById('sceneTag');
   const zoneBtnsGroup = document.getElementById('zoneBtns');
   const l3StatusGroup = document.getElementById('l3StatusGroup');
-  const btnEnterL3 = document.getElementById('btnEnterL3');
+  const l3StatusText = document.getElementById('l3StatusText');
+  const l3QuickBar = document.getElementById('l3QuickBar');
+  const l3QuickBtns = document.getElementById('l3QuickBtns');
+  const btnWonder = document.getElementById('btnWonder');
   const btnExitL3 = document.getElementById('btnExitL3');
   const btnBridgeMacro = document.getElementById('btnBridgeMacro');
   const debugSelect = document.getElementById('debugSelect');
@@ -436,7 +511,8 @@
 
   let l2Engine = null;
   let l3Engine = null;
-  let l3InitPromise = null;
+  let activeL3ZoneId = null;
+  let l3LoadToken = 0;
   let activeLayer = 'L2';
   let currentHour = 13.0;
   let transitioning = false;
@@ -450,10 +526,31 @@
     zoneBtns.forEach((btn) => {
       btn.classList.toggle('active', set.has(btn.dataset.zone));
     });
-    const indUnlocked = set.has('industry');
-    btnEnterL3.classList.toggle('visible', indUnlocked && activeLayer === 'L2');
-    // If user disables industry while somehow in L3, cleanly exit back to L2
-    if (!indUnlocked && activeLayer === 'L3') {
+
+    // Wonder button requires 'center' unlocked (zero spoiler / zero floating wonder!)
+    const centerUnlocked = set.has('center');
+    const wonderUnlocked = set.has('wonder_bronze');
+    btnWonder.disabled = !centerUnlocked;
+    btnWonder.classList.toggle('active', wonderUnlocked);
+    btnWonder.title = centerUnlocked
+      ? (wonderUnlocked ? '收起青铜太阳阶梯塔' : '在王庭最高中轴建起青铜太阳阶梯塔（1.5s 盛大星火浮现）')
+      : '需先建成城邦王庭后方可动工奇观';
+
+    // Update zero-spoiler L3 quick-entry pills strictly for unlocked districts
+    l3QuickBtns.innerHTML = '';
+    const unlockedDistricts = DISTRICT_ORDER.filter((id) => set.has(id));
+    for (const id of unlockedDistricts) {
+      const dm = DISTRICT_L3_META[id];
+      const b = document.createElement('button');
+      b.className = 'pill-btn l3-quick';
+      b.textContent = `${dm.icon} ${dm.short}`;
+      b.addEventListener('click', () => enterL3(id, false));
+      l3QuickBtns.appendChild(b);
+    }
+    l3QuickBar.classList.toggle('visible', activeLayer === 'L2' && unlockedDistricts.length > 0);
+
+    // If user disables the active L3 district externally, cleanly exit back to L2
+    if (activeLayer === 'L3' && activeL3ZoneId && !set.has(activeL3ZoneId)) {
       exitL3(true);
     }
   }
@@ -466,50 +563,75 @@
     timeBtns.forEach((btn) => {
       btn.classList.toggle('active', Math.abs(Number(btn.dataset.hour) - clamped) < 0.25);
     });
-    // 100% live Time-of-Day sync across BOTH L2 & L3!
+    // 100% live Time-of-Day sync across BOTH L2 & active L3!
     if (l2Engine) l2Engine.setHour(clamped);
     if (l3Engine) l3Engine.setHour(clamped);
   }
 
-  async function ensureL3Engine() {
-    if (l3Engine) return l3Engine;
-    if (l3InitPromise) return l3InitPromise;
-    const indMeta = l2Engine.zones.get('industry')?.meta;
-    const l3Dir = (indMeta && indMeta.l3Scene && indMeta.l3Scene.sceneDir)
-      || './assets/scenes_e/bronze_land_l3_industry';
-    l3InitPromise = (async () => {
-      const eng = new window.StarfirePainterlyZoneEngine({
-        container: l3Wrap,
-        sceneDir: l3Dir,
-        onZoomChange: (z) => { if (activeLayer === 'L3') zoomTag.textContent = z.toFixed(2) + '×'; },
-        onFps: (fps) => { if (activeLayer === 'L3') fpsTag.textContent = fps + ' FPS'; },
-      });
-      await eng.init();
-      eng.setHour(currentHour);
-      eng.setDebugView(Number(debugSelect.value));
-      eng.warmupEffects(35);
-      l3Engine = eng;
-      return eng;
-    })();
-    return l3InitPromise;
+  async function ensureL3Engine(zoneId) {
+    if (l3Engine && activeL3ZoneId === zoneId) return l3Engine;
+
+    // Memory-friendly disposal of previous L3 WebGL engine before loading another district
+    if (l3Engine) {
+      l3Engine.destroy();
+      l3Engine = null;
+      activeL3ZoneId = null;
+      l3Wrap.innerHTML = '';
+    }
+
+    const zMeta = l2Engine.zones.get(zoneId)?.meta;
+    const l3Dir = (zMeta && zMeta.l3Scene && zMeta.l3Scene.sceneDir)
+      || `./assets/scenes_e/bronze_land_l3_${zoneId}`;
+
+    const myToken = ++l3LoadToken;
+    const eng = new window.StarfirePainterlyZoneEngine({
+      container: l3Wrap,
+      sceneDir: l3Dir,
+      onZoomChange: (z) => { if (activeLayer === 'L3') zoomTag.textContent = z.toFixed(2) + '×'; },
+      onFps: (fps) => { if (activeLayer === 'L3') fpsTag.textContent = fps + ' FPS'; },
+    });
+    await eng.init();
+    if (myToken !== l3LoadToken) {
+      eng.destroy();
+      return null;
+    }
+    eng.setHour(currentHour);
+    eng.setDebugView(Number(debugSelect.value));
+    eng.warmupEffects(32);
+    l3Engine = eng;
+    activeL3ZoneId = zoneId;
+    return eng;
   }
 
-  async function enterL3(instant = false) {
-    const indRec = l2Engine && l2Engine.zones.get('industry');
-    // Strict zero-spoiler lock: CANNOT enter L3 until 'industry' is built on L2!
-    if (!indRec || !indRec.unlocked) return false;
-    if (activeLayer === 'L3' || transitioning) return true;
+  async function enterL3(zoneId = 'industry', instant = false) {
+    // Support legacy enterL3(true) signature smoothly
+    if (typeof zoneId === 'boolean') {
+      instant = zoneId;
+      zoneId = 'industry';
+    }
+    const targetId = DISTRICT_L3_META[zoneId] ? zoneId : 'industry';
+    const rec = l2Engine && l2Engine.zones.get(targetId);
+
+    // Strict zero-spoiler lock: CANNOT enter L3 until that district is built on L2!
+    if (!rec || !rec.unlocked) return false;
+    if (activeLayer === 'L3' && activeL3ZoneId === targetId) return true;
+    if (transitioning) return false;
 
     transitioning = true;
     tooltip.classList.remove('visible');
     l2Engine._clearHover();
 
-    // Update zoom focus origin to L2 industry center
-    const focusUV = (indRec.meta.l3Scene && indRec.meta.l3Scene.focusUV) || [0.255, 0.525];
+    // Update push-in zoom focus origin to target L2 district center
+    const focusUV = (rec.meta.l3Scene && rec.meta.l3Scene.focusUV)
+      || [rec.meta.hotspot?.x || 0.5, rec.meta.hotspot?.y || 0.5];
     stageWrap.style.transformOrigin = `${(focusUV[0] * 100).toFixed(1)}% ${(focusUV[1] * 100).toFixed(1)}%`;
 
     try {
-      const eng = await ensureL3Engine();
+      const eng = await ensureL3Engine(targetId);
+      if (!eng) {
+        transitioning = false;
+        return false;
+      }
       eng.setHour(currentHour);
       eng.setDebugView(Number(debugSelect.value));
       eng.resetCamera();
@@ -540,18 +662,20 @@
       else setTimeout(finish, 460);
 
       // Update HUD into L3 close-up state
+      const dm = DISTRICT_L3_META[targetId];
       zoneBtnsGroup.classList.add('hidden');
       l3StatusGroup.classList.remove('hidden');
-      btnEnterL3.classList.remove('visible');
+      l3StatusText.textContent = dm.status;
+      l3QuickBar.classList.remove('visible');
       btnExitL3.classList.add('visible');
       btnBridgeMacro.style.display = 'none';
-      sceneTag.textContent = '青铜铸坊 · 近景特写 (L3)';
+      sceneTag.textContent = (rec.meta.l3Scene && rec.meta.l3Scene.title) || `${rec.meta.name} (L3)`;
       zoomTag.textContent = eng.state.zoom.toFixed(2) + '×';
-      bottomHintText.innerHTML = '<b>青铜铸坊 L3 近景特写</b>（L2 同源昼夜着色 · 高炉热浪折射 · 4 帧油画工匠打铁溅火）· 按 <b>ESC</b> 或左上按钮丝滑退回 L2';
+      bottomHintText.innerHTML = dm.bottom;
       return true;
     } catch (err) {
       transitioning = false;
-      console.error('[Style-E L3] Load failed:', err);
+      console.error(`[Style-E L3:${targetId}] Load failed:`, err);
       return false;
     }
   }
@@ -596,7 +720,7 @@
     sceneTag.textContent = '青铜陆地';
     zoomTag.textContent = l2Engine.state.zoom.toFixed(2) + '×';
     syncZoneButtons(l2Engine.getUnlockedIds());
-    bottomHintText.innerHTML = '<b>青铜 5 区任意顺序解锁</b>（2⁵=32 组合 0 接缝）· <b>点击已建青铜铸坊</b>推镜进入 L3 近景工坊 · <b>拖拽</b>平移 · <b>滚轮</b>缩放';
+    bottomHintText.innerHTML = '<b>青铜 5 区任意顺序解锁 + 青铜太阳阶梯塔奇观</b> · <b>点击任意已建区域</b>推镜进入对应 L3 近景特写（15 帧油画主角）· <b>拖拽</b>平移 · <b>滚轮</b>缩放';
     return true;
   }
 
@@ -608,9 +732,9 @@
       onZoomChange: (z) => { if (activeLayer === 'L2') zoomTag.textContent = z.toFixed(2) + '×'; },
       onFps: (fps) => { if (activeLayer === 'L2') fpsTag.textContent = fps + ' FPS'; },
       onClickZone: (zoneMeta) => {
-        if (zoneMeta && zoneMeta.id === 'industry' && zoneMeta.l3Scene) {
-          enterL3(false);
-        }
+        if (!zoneMeta || !zoneMeta.l3Scene) return;
+        const targetId = zoneMeta.isWonder ? (zoneMeta.requiresZone || 'center') : zoneMeta.id;
+        enterL3(targetId, false);
       },
       onHoverZone: (zoneMeta, clientX, clientY) => {
         if (!zoneMeta || activeLayer !== 'L2') {
@@ -623,14 +747,15 @@
           .join('');
         ztHint.textContent = zoneMeta.hint || '';
         if (zoneMeta.l3Scene) {
-          ztL3Cta.textContent = '🔍 单击进入青铜铸坊 L3 近景特写';
+          const ctaName = zoneMeta.isWonder ? '城邦王庭' : zoneMeta.name;
+          ztL3Cta.textContent = `🔍 单击推镜进入 ${ctaName} L3 近景特写`;
           ztL3Cta.style.display = 'block';
         } else {
           ztL3Cta.style.display = 'none';
         }
-        const pad = 145;
+        const pad = 148;
         const x = Math.max(pad, Math.min(window.innerWidth - pad, clientX));
-        const y = Math.max(115, clientY - 12);
+        const y = Math.max(118, clientY - 12);
         tooltip.style.left = x + 'px';
         tooltip.style.top = y + 'px';
         tooltip.classList.add('visible');
@@ -644,15 +769,18 @@
     applyHourUI(13.0);
     syncZoneButtons([]);
 
-    // Bind 5-zone build toggles
+    // Bind 5-zone build toggles & Bronze Sun Ziggurat Wonder toggle
     zoneBtns.forEach((btn) => {
       btn.addEventListener('click', () => l2Engine.toggleZone(btn.dataset.zone));
+    });
+    btnWonder.addEventListener('click', () => {
+      if (btnWonder.disabled) return;
+      l2Engine.toggleZone('wonder_bronze');
     });
     document.getElementById('btnResetWild').addEventListener('click', () => l2Engine.resetAllZones());
     document.getElementById('btnUnlockAll').addEventListener('click', () => l2Engine.unlockAllZones());
 
-    // Bind L2 <-> L3 buttons & ESC key
-    btnEnterL3.addEventListener('click', () => enterL3(false));
+    // Bind L2 <-> L3 exit & ESC key
     btnExitL3.addEventListener('click', () => exitL3(false));
     window.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && activeLayer === 'L3') {
@@ -689,23 +817,38 @@
       engine: l2Engine,
       manifest,
       getActiveLayer: () => activeLayer,
+      getActiveL3ZoneId: () => activeL3ZoneId,
       getL3Engine: () => l3Engine,
-      enterL3: (instant = false) => enterL3(instant),
+      enterL3: (zoneId = 'industry', instant = false) => enterL3(zoneId, instant),
       exitL3: (instant = false) => exitL3(instant),
       setHour: (h) => applyHourUI(h),
       setZones: (ids, instant = true) => {
         const target = new Set(ids);
+        // Lock removed dependents first, then unlock base districts before wonder
+        for (let i = l2Engine.zoneOrder.length - 1; i >= 0; i--) {
+          const z = l2Engine.zoneOrder[i];
+          if (!target.has(z.id)) l2Engine.setZoneUnlocked(z.id, false, { instant });
+        }
         for (const z of l2Engine.zoneOrder) {
-          l2Engine.setZoneUnlocked(z.id, target.has(z.id), { instant });
+          if (target.has(z.id)) l2Engine.setZoneUnlocked(z.id, true, { instant });
         }
         if (instant) {
           l2Engine.rebuildCompositeBuffers();
           l2Engine.warmupEffects(40);
         }
       },
+      setWonder: (unlocked, instant = true) => {
+        const ok = l2Engine.setZoneUnlocked('wonder_bronze', !!unlocked, { instant });
+        if (ok && instant) {
+          l2Engine.rebuildCompositeBuffers();
+          l2Engine.warmupEffects(28);
+        }
+        return ok;
+      },
       focusBridgeWithShip: (shipU) => l2Engine.focusBridgeWithShip(shipU),
       setShipPosition: (idx, u, sign) => l2Engine.setShipPosition(idx, u, sign),
-      setSmithStrikeFrame: (f) => l3Engine && l3Engine.setSmithStrikeFrame(f),
+      setL3ActorFrame: (f) => l3Engine ? l3Engine.setL3ActorFrame(f) : false,
+      setSmithStrikeFrame: (f) => l3Engine ? l3Engine.setL3ActorFrame(f) : false,
       focusUV: (u, v, z) => activeEngine().focusUV(u, v, z),
       resetCamera: () => {
         const eng = activeEngine();
@@ -719,17 +862,23 @@
       },
       getStats: () => {
         const eng = activeEngine();
+        const actor = l3Engine && l3Engine._smith;
         return {
           activeLayer,
+          activeL3ZoneId,
           unlocked: l2Engine.getUnlockedIds(),
+          wonderUnlocked: !!(l2Engine.zones.get('wonder_bronze')?.unlocked),
           hour: eng.state.hour,
           zoom: eng.state.zoom,
           lightCount: eng.litUniforms.uLightCount,
           heatCount: eng.litUniforms.uHeatCount,
           shipsVisible: l2Engine._ships.filter((s) => s.mesh.visible).length,
           smokeCount: eng._smokePuffs.length,
-          ripplesCount: l2Engine._ripples.length,
-          hasL3Smith: !!(l3Engine && l3Engine._smith),
+          ripplesCount: eng._ripples.length,
+          hasL3Actor: !!actor,
+          hasL3Smith: !!(activeL3ZoneId === 'industry' && actor),
+          l3ActorFrameCount: actor ? actor.frameCount : 0,
+          l3ActorCurrentFrame: actor ? actor.currentFrame : null,
           l3Hour: l3Engine ? l3Engine.state.hour : null,
           l2Hour: l2Engine.state.hour,
         };

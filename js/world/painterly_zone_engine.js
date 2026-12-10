@@ -213,12 +213,12 @@
 
     // Zone-Owned Dynamic Point Lights (STRICTLY ONLY unlocked zones!)
     uniform int   uLightCount;
-    uniform vec4  uLightPosRad[16];  // xy=uv, z=radius, w=kind (0=window,1=brazier,2=forge)
-    uniform vec4  uLightColInt[16];  // rgb=color, w=intensity
+    uniform vec4  uLightPosRad[24];  // xy=uv, z=radius, w=kind (0=window,1=brazier,2=forge)
+    uniform vec4  uLightColInt[24];  // rgb=color, w=intensity
 
     // Zone-Owned Fire / Furnace Heat Haze Sources (ONLY unlocked zones / active L3 furnaces!)
     uniform int   uHeatCount;
-    uniform vec4  uHeatSources[16];  // xy=uv, z=radius, w=strength
+    uniform vec4  uHeatSources[24];  // xy=uv, z=radius, w=strength
 
     // Zero-Spoiler Hover Highlight (ONLY active when hovering an UNLOCKED zone!)
     uniform float uHoverActive;
@@ -262,7 +262,7 @@
         float pxScale = (uDepthGateWidth > 0.08) ? 0.50 : 0.34;
         float flameAmp = (uDepthGateWidth > 0.08) ? 2.8 : 2.3;
 
-        for (int i = 0; i < 16; i++) {
+        for (int i = 0; i < 24; i++) {
           if (i >= uHeatCount) break;
           vec2 hp = uHeatSources[i].xy;
           float hrad = max(uHeatSources[i].z, 0.006);
@@ -470,22 +470,24 @@
         float h1 = nFlow;
         float h2 = fFlow;
 
-        for (int i = 0; i < 16; i++) {
+        float minReflY = (uDepthGateWidth > 0.08) ? 0.12 : 0.46;
+        float maxReflDy = (uDepthGateWidth > 0.08) ? 0.58 : 0.165;
+        for (int i = 0; i < 24; i++) {
           if (i >= uLightCount) break;
           vec2 lp = uLightPosRad[i].xy;
           float lint = uLightColInt[i].w;
-          if (lint <= 0.01 || lp.y < 0.46) continue;
+          if (lint <= 0.01 || lp.y < minReflY) continue;
           float dy = vUv.y - lp.y;
-          if (dy > 0.005 && dy < 0.165) {
-            float xSpread = 0.008 + dy * 0.11;
+          if (dy > 0.005 && dy < maxReflDy) {
+            float xSpread = (uDepthGateWidth > 0.08) ? (0.014 + dy * 0.085) : (0.008 + dy * 0.11);
             float dx = abs(vUv.x - lp.x) / xSpread;
             if (dx < 2.2) {
               float horizEnv = exp(-dx * dx * 1.45);
-              float vertEnv = smoothstep(0.005, 0.022, dy) * pow(clamp(1.0 - dy / 0.165, 0.0, 1.0), 1.65);
+              float vertEnv = smoothstep(0.005, 0.025, dy) * pow(clamp(1.0 - dy / maxReflDy, 0.0, 1.0), 1.45);
               float wave = 0.5 + 0.5 * sin(vUv.y * 235.0 - uTime * 4.0 + h1 * 11.0 + h2 * 6.0);
               float glint = pow(wave, 3.2);
               vec3 lcol = uLightColInt[i].rgb * vec3(1.05, 0.68, 0.28);
-              waterFireRefl += lcol * (lint * horizEnv * vertEnv * glint * 1.15);
+              waterFireRefl += lcol * (lint * horizEnv * vertEnv * glint * 1.08);
             }
           }
         }
@@ -497,7 +499,7 @@
       vec3 pointAcc = vec3(0.0);
       float dryMask = (1.0 - skyMask) * (1.0 - smoothstep(0.10, 0.45, wCov));
       if (dryMask > 0.01) {
-        for (int i = 0; i < 16; i++) {
+        for (int i = 0; i < 24; i++) {
           if (i >= uLightCount) break;
           vec2 lp = uLightPosRad[i].xy;
           float rad = uLightPosRad[i].z;
@@ -767,29 +769,42 @@
   `;
 
   // =========================================================================
-  // 4B. L3 ANIMATED 4-FRAME OIL-PAINTED BLACKSMITH SHADER (SYNCED DAY/NIGHT!)
+  // 4B. L3 ANIMATED 15-FRAME (OR LEGACY 4-FRAME) OIL-PAINTED ACTOR SHADER
   // =========================================================================
-  const SMITH_LIT_FRAG = `
+  const ACTOR_LIT_FRAG = `
     precision highp float;
     varying vec2 vUv;
 
-    uniform sampler2D uStripTex;      // 4-frame horizontal RGBA WebP strip (768x256)
-    uniform float uFrameIdx;          // 0..3
-    uniform float uFrameCount;        // 4.0
+    uniform sampler2D uStripTex;      // cols x rows RGBA WebP spritesheet (e.g. 5x3 = 15 frames)
+    uniform float uFrameIdx;          // 0..(frameCount-1)
+    uniform float uGridCols;          // e.g. 5.0
+    uniform float uGridRows;          // e.g. 3.0
+    uniform vec2  uFootShadowPos;     // normalized anchor in cell UV for soft ground contact shadow
     uniform vec3  uKeyTint;
     uniform vec3  uShadowTint;
     uniform vec3  uRimColor;
     uniform float uNightFactor;
-    uniform float uAnvilFlash;        // brief bright orange metal bounce on strike frame 2!
+    uniform float uAnvilFlash;        // brief event flash (e.g. hammer strike / incense flare)
+    uniform vec2  uBouncePos;         // local cell UV toward nearest forge/brazier/lantern
+    uniform vec3  uBounceColor;       // warm firelight/lantern bounce tint
+    uniform float uBounceIntensity;   // harmonized night bounce gain (smith lowered ~20% for seamless integration!)
+    uniform float uBounceFalloff;     // spatial tightness of bounce falloff
+    uniform float uNightAmbientScale; // night shadow-side darkening to match surrounding static painting
     uniform float uTime;
 
     void main(void) {
       vec2 loc = vUv;
-      // Soft ground contact shadow right under planted boots (bottom 9% of cell)
-      float footShadow = exp(-pow((loc.x - 0.39) / 0.24, 2.0) - pow((loc.y - 0.96) / 0.035, 2.0)) * 0.42;
+      // Soft ground contact shadow right under planted boots/sandals
+      float footShadow = exp(-pow((loc.x - uFootShadowPos.x) / 0.22, 2.0) - pow((loc.y - uFootShadowPos.y) / 0.036, 2.0)) * 0.40;
 
-      vec2 stripUv = vec2((uFrameIdx + clamp(loc.x, 0.005, 0.995)) / uFrameCount, clamp(loc.y, 0.005, 0.995));
-      vec4 tex = texture2D(uStripTex, stripUv);
+      float fIdx = floor(uFrameIdx + 0.5);
+      float col = mod(fIdx, max(uGridCols, 1.0));
+      float row = floor(fIdx / max(uGridCols, 1.0));
+      vec2 cellUv = vec2(
+        (col + clamp(loc.x, 0.004, 0.996)) / max(uGridCols, 1.0),
+        (row + clamp(loc.y, 0.004, 0.996)) / max(uGridRows, 1.0)
+      );
+      vec4 tex = texture2D(uStripTex, cellUv);
 
       if (tex.a < 0.08) {
         if (footShadow < 0.01) discard;
@@ -801,15 +816,19 @@
       vec3 alb = pow(max(tex.rgb, vec3(0.0)), vec3(2.2));
       float lum = dot(alb, vec3(0.2126, 0.7152, 0.0722));
       vec3 gradeTint = mix(uShadowTint, uKeyTint, smoothstep(0.04, 0.50, lum));
-      vec3 lit = alb * gradeTint;
-      lit += alb * uRimColor * (0.18 * (1.0 - loc.y) * (1.0 - loc.x * 0.5));
+      float nightHarm = mix(1.0, uNightAmbientScale, smoothstep(0.28, 0.92, uNightFactor));
+      vec3 lit = alb * gradeTint * nightHarm;
+      lit += alb * uRimColor * (0.13 * (1.0 - loc.y) * (1.0 - loc.x * 0.5) * nightHarm);
 
-      // Warm molten-orange bounce light from the glowing blade & hearth at lower-right!
-      float dAnvil = length((loc - vec2(0.86, 0.62)) * vec2(1.0, 1.25));
-      float bounce = exp(-dAnvil * dAnvil * 2.4);
-      float flick = 0.90 + 0.10 * sin(uTime * 7.8);
-      float forgeAmt = mix(0.20, 1.35, smoothstep(0.18, 0.92, uNightFactor)) * flick + uAnvilFlash * 0.95;
-      lit += alb * vec3(1.05, 0.42, 0.09) * (bounce * forgeAmt);
+      // Restrained local warm bounce light from nearby hearth / brazier / dock lantern
+      if (uBounceIntensity > 0.005 || uAnvilFlash > 0.005) {
+        float dB = length((loc - uBouncePos) * vec2(1.0, 1.25));
+        float bounce = exp(-dB * dB * max(uBounceFalloff, 1.0));
+        float flick = 0.92 + 0.08 * sin(uTime * 7.8);
+        float bAmt = mix(uBounceIntensity * 0.14, uBounceIntensity, smoothstep(0.18, 0.92, uNightFactor)) * flick
+                   + uAnvilFlash * 0.26;
+        lit += alb * uBounceColor * (bounce * bAmt);
+      }
 
       vec3 enc = lit / (vec3(1.0) + max(lit, vec3(0.0)));
       float outA = clamp(tex.a, 0.0, 1.0);
@@ -1246,10 +1265,11 @@
           });
       }
 
-      // Optional L3 4-frame oil-painted animated Blacksmith strip
+      // Optional L3 animated oil-painted actor spritesheet (15-frame 5x3 grid or legacy 4-frame strip)
+      const actorCfg = (this.isSingleMode && manifest.fx) ? (manifest.fx.actor || manifest.fx.smithActor) : null;
       let smithPromise = Promise.resolve(null);
-      if (this.isSingleMode && manifest.fx && manifest.fx.smithActor && manifest.fx.smithActor.image) {
-        smithPromise = loadImage(`${this.sceneDir}/${manifest.fx.smithActor.image}${bust}`);
+      if (actorCfg && actorCfg.image) {
+        smithPromise = loadImage(`${this.sceneDir}/${actorCfg.image}${bust}`);
       }
 
       // Load all L2 zone textures in parallel (including wind & optional water replacement)
@@ -1328,7 +1348,7 @@
           animating: false,
           animDir: 0,
           animElapsed: 0,
-          animDuration: 1.2,
+          animDuration: meta.revealDuration || 1.2,
           rectNorm: new Float32Array([
             meta.rect.x / this.W,
             meta.rect.y / this.H,
@@ -1356,16 +1376,22 @@
       // Initial G-buffer setup / pure-wilderness composite
       this.rebuildCompositeBuffers();
 
-      this.app.ticker.add(() => {
-        if (this.pausedRender) return;
+      this._destroyed = false;
+      this._tickerFn = () => {
+        if (this.pausedRender || this._destroyed) return;
         const dt = Math.min(0.05, this.app.ticker.deltaMS / 1000);
         this.step(dt);
-      });
+      };
+      this.app.ticker.add(this._tickerFn);
       return this.manifest;
     }
 
     setPausedRender(paused) {
       this.pausedRender = !!paused;
+      if (this.app && this.app.ticker) {
+        if (this.pausedRender) this.app.ticker.stop();
+        else if (!this._destroyed) this.app.ticker.start();
+      }
     }
 
     _createRT(nearest) {
@@ -1445,9 +1471,9 @@
 
       // Main Painterly Lighting + Wind Sway + Heat Haze Pass -> sceneHDR RT
       this.offscreenStage = new PIXI.Container();
-      this.lightPosRad = new Float32Array(16 * 4);
-      this.lightColInt = new Float32Array(16 * 4);
-      this.heatSources = new Float32Array(16 * 4);
+      this.lightPosRad = new Float32Array(24 * 4);
+      this.lightColInt = new Float32Array(24 * 4);
+      this.heatSources = new Float32Array(24 * 4);
 
       this.litUniforms = {
         uAlbedo: this.curRT.albedo,
@@ -1488,7 +1514,7 @@
       );
       this.offscreenStage.addChild(this.litMesh);
 
-      // L3 Oil-Painted Animated Blacksmith inside HDR stage (inherits ACES, bloom & 2.5D parallax!)
+      // L3 Oil-Painted Animated Protagonist inside HDR stage (inherits ACES, bloom & 2.5D parallax!)
       this.smithLayer = new PIXI.Container();
       this.offscreenStage.addChild(this.smithLayer);
 
@@ -1635,25 +1661,41 @@
         }
       }
 
-      // 1B. L3 Animated 4-Frame Oil-Painted Blacksmith (anchored directly onto courtyard stone!)
-      if (this.isSingleMode && this.texSmithStrip && this.manifest.fx && this.manifest.fx.smithActor) {
-        const sa = this.manifest.fx.smithActor;
-        const fw = sa.frameWidth || 192;
+      // 1B. L3 Animated 15-Frame (or legacy 4-Frame) Oil-Painted Protagonist Actor
+      const sa = (this.isSingleMode && this.manifest.fx) ? (this.manifest.fx.actor || this.manifest.fx.smithActor) : null;
+      if (this.isSingleMode && this.texSmithStrip && sa) {
+        const fw = sa.frameWidth || 256;
         const fh = sa.frameHeight || 256;
-        const ax = (sa.anchor && sa.anchor[0]) || 76;
-        const ay = (sa.anchor && sa.anchor[1]) || 248;
-        const smithUniforms = {
+        const fCount = Number(sa.frameCount || 15);
+        const cols = Number(sa.cols || (fCount === 15 ? 5 : fCount));
+        const rows = Number(sa.rows || Math.max(1, Math.ceil(fCount / cols)));
+        const ax = (sa.anchor && sa.anchor[0]) || Math.round(fw * 0.5);
+        const ay = (sa.anchor && sa.anchor[1]) || Math.round(fh * 0.94);
+        const bPos = sa.bouncePos || [0.86, 0.62];
+        const bCol = sa.bounceColor || [1.02, 0.40, 0.08];
+        const bInt = (typeof sa.bounceIntensity === 'number') ? sa.bounceIntensity : 0.96;
+        const bFall = (typeof sa.bounceFalloff === 'number') ? sa.bounceFalloff : 3.2;
+        const nightAmb = (typeof sa.nightAmbientScale === 'number') ? sa.nightAmbientScale : 0.85;
+
+        const actorUniforms = {
           uStripTex: this.texSmithStrip,
           uFrameIdx: 0.0,
-          uFrameCount: Number(sa.frameCount || 4),
+          uGridCols: cols,
+          uGridRows: rows,
+          uFootShadowPos: new Float32Array([ax / fw, Math.min(0.97, (ay + 2) / fh)]),
           uKeyTint: this.litUniforms.uKeyTint,
           uShadowTint: this.litUniforms.uShadowTint,
           uRimColor: this.litUniforms.uRimColor,
           uNightFactor: 0.0,
           uAnvilFlash: 0.0,
+          uBouncePos: new Float32Array([bPos[0], bPos[1]]),
+          uBounceColor: new Float32Array([bCol[0], bCol[1], bCol[2]]),
+          uBounceIntensity: bInt,
+          uBounceFalloff: bFall,
+          uNightAmbientScale: nightAmb,
           uTime: 0.0,
         };
-        const smithGeo = new PIXI.Geometry()
+        const actorGeo = new PIXI.Geometry()
           .addAttribute('aVertexPosition', [
             -ax,      -ay,
              fw - ax, -ay,
@@ -1662,21 +1704,36 @@
           ], 2)
           .addAttribute('aUvs', [0, 0, 1, 0, 1, 1, 0, 1], 2)
           .addIndex([0, 1, 2, 0, 2, 3]);
-        const smithMesh = new PIXI.Mesh(
-          smithGeo,
-          PIXI.Shader.from(BASE_VERT, SMITH_LIT_FRAG, smithUniforms)
+        const actorMesh = new PIXI.Mesh(
+          actorGeo,
+          PIXI.Shader.from(BASE_VERT, ACTOR_LIT_FRAG, actorUniforms)
         );
-        smithMesh.position.set(sa.u * this.W, sa.v * this.H);
-        smithMesh.scale.set(sa.scale || 0.88);
-        this.smithLayer.addChild(smithMesh);
+        actorMesh.position.set(sa.u * this.W, sa.v * this.H);
+        actorMesh.scale.set(sa.scale || 0.92);
+        this.smithLayer.addChild(actorMesh);
+
+        const eventFrames = Array.isArray(sa.eventFrames)
+          ? sa.eventFrames
+          : (typeof sa.strikeFrame === 'number' ? [sa.strikeFrame] : []);
+
         this._smith = {
-          mesh: smithMesh,
-          uniforms: smithUniforms,
+          mesh: actorMesh,
+          uniforms: actorUniforms,
           cfg: sa,
+          frameCount: fCount,
+          cols,
+          rows,
+          fps: Number(sa.fps || (fCount >= 12 ? 13.5 : 0)),
+          eventFrames,
+          eventType: sa.eventType || 'anvil_sparks',
+          eventU: (typeof sa.eventU === 'number') ? sa.eventU : (sa.strikeU ?? sa.u),
+          eventV: (typeof sa.eventV === 'number') ? sa.eventV : (sa.strikeV ?? sa.v),
+          currentFrame: 0,
           lastFrame: -1,
           flash: 0.0,
           lockedFrame: null,
         };
+        this._actor = this._smith;
       }
 
       // 2. Dusk/Night-ONLY Ultra-Restrained Amber Ember Whispers (0% daytime white washout!)
@@ -1699,58 +1756,54 @@
         });
       };
 
+      const addBanners = (zoneId, banners, scaleMult) => {
+        for (const bn of (banners || [])) {
+          const isCrimson = bn.color !== 'gold';
+          const frames = isCrimson ? this.texBannerCrimson : this.texBannerGold;
+          const sp = new PIXI.Sprite(frames[0]);
+          sp.anchor.set(4 / 28, 22 / 24);
+          sp.position.set(bn.u * this.W, bn.v * this.H);
+          sp.scale.set((bn.scale || 0.75) * scaleMult);
+          sp.visible = zoneId === null;
+          this.bannerLayer.addChild(sp);
+          this._banners.push({
+            zoneId,
+            sp,
+            frames,
+            phase: Math.random() * 6.28,
+          });
+        }
+      };
+
       if (this.isSingleMode) {
         const fx = this.manifest.fx || {};
         for (const fn of (fx.furnaces || [])) {
           addFlame(null, fn.u, fn.v, 0.56 * (fn.scale || 1.0), 'forge');
         }
+        for (const bz of (fx.braziers || [])) {
+          addFlame(null, bz.u, bz.v, 0.44 * (bz.scale || 1.0), 'brazier');
+        }
+        addBanners(null, fx.banners, 1.05);
       } else {
-        const indRec = this.zones.get('industry');
-        if (indRec && indRec.meta.fx && indRec.meta.fx.furnaces) {
-          for (const fn of indRec.meta.fx.furnaces) {
-            addFlame('industry', fn.u, fn.v, 0.36 * (fn.scale || 1.0), 'forge');
+        for (const z of this.zoneOrder) {
+          const zfx = z.meta.fx || {};
+          for (const fn of (zfx.furnaces || [])) {
+            addFlame(z.id, fn.u, fn.v, 0.36 * (fn.scale || 1.0), 'forge');
           }
-        }
-        const cenRec = this.zones.get('center');
-        if (cenRec && cenRec.meta.fx && cenRec.meta.fx.braziers) {
-          for (const bz of cenRec.meta.fx.braziers) {
-            addFlame('center', bz.u, bz.v, 0.22 * (bz.scale || 1.0), 'brazier');
+          for (const bz of (zfx.braziers || [])) {
+            const bScale = (z.id === 'river') ? 0.25 : 0.23;
+            addFlame(z.id, bz.u, bz.v, bScale * (bz.scale || 1.0), 'brazier');
           }
-        }
-        const qRec = this.zones.get('quarry');
-        if (qRec && qRec.meta.pointLights) {
-          for (const pl of qRec.meta.pointLights) {
-            addFlame('quarry', pl.u, pl.v, 0.20, 'brazier');
+          if (zfx.beacon) {
+            const bc = zfx.beacon;
+            addFlame(z.id, bc.u, bc.v, 0.36 * (bc.scale || 1.0), 'beacon');
           }
-        }
-        if (riverRec && riverRec.meta.fx) {
-          for (const bz of (riverRec.meta.fx.braziers || [])) {
-            addFlame('river', bz.u, bz.v, 0.25 * (bz.scale || 1.0), 'brazier');
+          if (z.id === 'quarry' && z.meta.pointLights) {
+            for (const pl of z.meta.pointLights) {
+              addFlame('quarry', pl.u, pl.v, 0.20, 'brazier');
+            }
           }
-          if (riverRec.meta.fx.beacon) {
-            const bc = riverRec.meta.fx.beacon;
-            addFlame('river', bc.u, bc.v, 0.36 * (bc.scale || 1.0), 'beacon');
-          }
-        }
-
-        // 3. Soft-Edged 4-Frame Painterly Citadel Cloth Pennants (ZERO hard black vector triangles!)
-        if (cenRec && cenRec.meta.fx && cenRec.meta.fx.banners) {
-          for (const bn of cenRec.meta.fx.banners) {
-            const isCrimson = bn.color !== 'gold';
-            const frames = isCrimson ? this.texBannerCrimson : this.texBannerGold;
-            const sp = new PIXI.Sprite(frames[0]);
-            sp.anchor.set(4 / 28, 22 / 24);
-            sp.position.set(bn.u * this.W, bn.v * this.H);
-            sp.scale.set((bn.scale || 0.75) * 0.78);
-            sp.visible = false;
-            this.bannerLayer.addChild(sp);
-            this._banners.push({
-              zoneId: 'center',
-              sp,
-              frames,
-              phase: Math.random() * 6.28,
-            });
-          }
+          addBanners(z.id, zfx.banners, 0.78);
         }
 
         // 4. Distant Canyon-Scale Atmospheric Birds (tiny feathered silhouettes blended into haze!)
@@ -1849,13 +1902,19 @@
     }
 
     // =========================================================================
-    // Public Zone Unlock / Control API (Arbitrary Order, 1.2s Starfire Reveal)
+    // Public Zone Unlock / Control API (Arbitrary Order + Wonder Dependency)
     // =========================================================================
     setZoneUnlocked(zoneId, unlocked, opts = {}) {
       const rec = this.zones.get(zoneId);
       if (!rec) return false;
       const target = !!unlocked;
       const instant = !!opts.instant;
+
+      // Enforce prerequisite dependency (e.g. wonder_bronze requires center!)
+      if (target && rec.meta.requiresZone) {
+        const req = this.zones.get(rec.meta.requiresZone);
+        if (!req || !req.unlocked) return false;
+      }
 
       if (rec.unlocked === target && (!instant || rec.progress === (target ? 1 : 0))) {
         return false;
@@ -1868,13 +1927,23 @@
         rec.animating = true;
         rec.animDir = target ? 1 : -1;
         rec.animElapsed = 0;
-        rec.animDuration = target ? 1.2 : 0.45;
+        rec.animDuration = target ? (rec.meta.revealDuration || 1.2) : 0.45;
         if (target) {
           this._burstUnlockStarfire(rec);
         }
       }
+
+      // Cascade-hide any dependent zone (e.g. disabling center automatically hides wonder_bronze!)
+      if (!target) {
+        for (const dz of this.zoneOrder) {
+          if (dz.meta.requiresZone === zoneId && (dz.unlocked || dz.progress > 0.001)) {
+            this.setZoneUnlocked(dz.id, false, { ...opts, _silent: true });
+          }
+        }
+      }
+
       this.dirtyComposite = true;
-      if (this.onZoneStateChange) this.onZoneStateChange(this.getUnlockedIds());
+      if (!opts._silent && this.onZoneStateChange) this.onZoneStateChange(this.getUnlockedIds());
       return true;
     }
 
@@ -1885,23 +1954,29 @@
     }
 
     resetAllZones(opts = {}) {
-      for (const z of this.zoneOrder) {
-        this.setZoneUnlocked(z.id, false, opts);
+      // Lock dependents first (reverse zOrder), then base districts
+      for (let i = this.zoneOrder.length - 1; i >= 0; i--) {
+        this.setZoneUnlocked(this.zoneOrder[i].id, false, { ...opts, _silent: true });
       }
       if (this.state.hoveredZoneId) {
         this.state.hoveredZoneId = null;
         if (this.onHoverZone) this.onHoverZone(null, 0, 0);
       }
+      if (this.onZoneStateChange) this.onZoneStateChange(this.getUnlockedIds());
     }
 
     unlockAllZones(opts = {}) {
       let delay = 0;
+      const includeWonder = !!opts.includeWonder;
       for (const z of this.zoneOrder) {
+        if (z.meta.isWonder && !includeWonder) continue;
         if (opts.instant) {
           this.setZoneUnlocked(z.id, true, { instant: true });
         } else if (!z.unlocked) {
           const id = z.id;
-          setTimeout(() => this.setZoneUnlocked(id, true), delay);
+          setTimeout(() => {
+            if (!this._destroyed) this.setZoneUnlocked(id, true);
+          }, delay);
           delay += 160;
         }
       }
@@ -1937,6 +2012,7 @@
     _setupCameraAndInput() {
       const wrap = this.container;
       const fitCamera = () => {
+        if (this._destroyed || !this.app || !this.app.screen) return;
         const vw = this.app.screen.width;
         const vh = this.app.screen.height;
         // Slight 1.015 cover margin prevents micro-parallax edge clamping
@@ -1946,16 +2022,16 @@
       this._fitCamera = fitCamera;
 
       let dragging = false, downX = 0, downY = 0, lastX = 0, lastY = 0, moved = false;
-      wrap.addEventListener('pointerdown', (e) => {
-        if (this.pausedRender || e.button !== 0) return;
+      const onPointerDown = (e) => {
+        if (this.pausedRender || this._destroyed || e.button !== 0) return;
         dragging = true;
         moved = false;
         downX = lastX = e.clientX;
         downY = lastY = e.clientY;
         wrap.classList.add('dragging');
-      });
-      window.addEventListener('pointermove', (e) => {
-        if (this.pausedRender) return;
+      };
+      const onPointerMove = (e) => {
+        if (this.pausedRender || this._destroyed || !this.app || !this.app.view) return;
         const rect = this.app.view.getBoundingClientRect();
         if (rect.width < 2 || rect.height < 2) return;
         const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
@@ -1976,12 +2052,12 @@
         if (!this.isSingleMode) {
           this._updateZeroSpoilerHover(e.clientX, e.clientY);
         }
-      });
-      window.addEventListener('pointerup', (e) => {
+      };
+      const onPointerUp = (e) => {
         if (!dragging) return;
         dragging = false;
         wrap.classList.remove('dragging');
-        if (!moved && !this.isSingleMode && !this.pausedRender && this.onClickZone) {
+        if (!moved && !this.isSingleMode && !this.pausedRender && !this._destroyed && this.onClickZone) {
           this._updateZeroSpoilerHover(e.clientX, e.clientY);
           if (this.state.hoveredZoneId) {
             const rec = this.zones.get(this.state.hoveredZoneId);
@@ -1990,14 +2066,14 @@
             }
           }
         }
-      });
-      wrap.addEventListener('pointerleave', () => {
+      };
+      const onPointerLeave = () => {
         this.state.parallaxTarget[0] = 0;
         this.state.parallaxTarget[1] = 0;
         this._clearHover();
-      });
-      wrap.addEventListener('wheel', (e) => {
-        if (this.pausedRender) return;
+      };
+      const onWheel = (e) => {
+        if (this.pausedRender || this._destroyed || !this.app || !this.app.view) return;
         e.preventDefault();
         const [uvx, uvy] = this.screenToSceneUV(e.clientX, e.clientY);
         const factor = e.deltaY < 0 ? 1.11 : 1 / 1.11;
@@ -2010,13 +2086,28 @@
         this.state.panX = sx - uvx * this.W * sc - (this.app.screen.width - this.W * sc) * 0.5;
         this.state.panY = sy - uvy * this.H * sc - (this.app.screen.height - this.H * sc) * 0.5;
         this.applyCameraTransform();
-      }, { passive: false });
+      };
 
+      wrap.addEventListener('pointerdown', onPointerDown);
+      window.addEventListener('pointermove', onPointerMove);
+      window.addEventListener('pointerup', onPointerUp);
+      wrap.addEventListener('pointerleave', onPointerLeave);
+      wrap.addEventListener('wheel', onWheel, { passive: false });
       window.addEventListener('resize', fitCamera);
+
+      this._cleanupListeners = () => {
+        wrap.removeEventListener('pointerdown', onPointerDown);
+        window.removeEventListener('pointermove', onPointerMove);
+        window.removeEventListener('pointerup', onPointerUp);
+        wrap.removeEventListener('pointerleave', onPointerLeave);
+        wrap.removeEventListener('wheel', onWheel);
+        window.removeEventListener('resize', fitCamera);
+      };
       fitCamera();
     }
 
     applyCameraTransform() {
+      if (this._destroyed || !this.app || !this.app.screen) return;
       const vw = this.app.screen.width;
       const vh = this.app.screen.height;
       const sc = this.state.baseScale * this.state.zoom;
@@ -2104,26 +2195,29 @@
     }
 
     // =========================================================================
-    // Living Particles: 1.2s Starfire Dust, Multi-Source Smoke, Sparks & Ripples
+    // Living Particles: Starfire Dust (1.2s Zone / 1.5s Grand Wonder), Smoke & FX
     // =========================================================================
     _burstUnlockStarfire(zoneRec) {
       const r = zoneRec.meta.rect;
+      const isWonder = !!zoneRec.meta.isWonder;
+      const durScale = (zoneRec.meta.revealDuration || 1.2) / 1.2;
+
       // 1. Subtle warm limestone-gold dust veil wisps rising gently from emerging masonry
-      const dustCount = 20;
+      const dustCount = isWonder ? 34 : 20;
       let dSpawned = 0, dTries = 0;
       while (dSpawned < dustCount && dTries < dustCount * 6) {
         dTries++;
         const lx = Math.floor(Math.random() * r.w);
         const ly = Math.floor(Math.random() * r.h);
-        if (zoneRec.alphaData[(ly * r.w + lx) * 4 + 3] < 70) continue;
+        if (zoneRec.alphaData[(ly * r.w + lx) * 4 + 3] < 60) continue;
         const dist = Math.hypot((lx / r.w - 0.5) * 1.15, (ly / r.h - 0.58) * 1.05);
         const tex = this.texSmokeList[Math.floor(Math.random() * this.texSmokeList.length)];
         const sp = new PIXI.Sprite(tex);
         sp.anchor.set(0.5);
         sp.position.set(r.x + lx, r.y + ly);
-        const sc = 0.24 + Math.random() * 0.28;
+        const sc = (isWonder ? 0.28 : 0.24) + Math.random() * 0.28;
         sp.scale.set(sc);
-        sp.tint = Math.random() < 0.5 ? 0xdcb47c : 0xc89a64;
+        sp.tint = isWonder ? (Math.random() < 0.6 ? 0xf2cb7c : 0xe0a958) : (Math.random() < 0.5 ? 0xdcb47c : 0xc89a64);
         sp.rotation = Math.random() * 6.28;
         sp.alpha = 0;
         this.sparkLayer.addChild(sp);
@@ -2131,35 +2225,37 @@
           sp,
           zoneId: zoneRec.id,
           isDust: true,
-          vx: 8 + Math.random() * 14,
-          vy: -8 - Math.random() * 12,
+          vx: (isWonder ? 5 : 8) + (Math.random() - 0.3) * 14,
+          vy: (isWonder ? -14 : -8) - Math.random() * 14,
           gravity: 0,
           life: 0,
-          maxLife: 1.05 + Math.random() * 0.55,
-          delay: Math.min(0.75, dist * 0.65) + Math.random() * 0.14,
+          maxLife: (1.05 + Math.random() * 0.58) * durScale,
+          delay: Math.min(0.95, dist * 0.72 * durScale) + Math.random() * 0.16,
           baseScale: sc,
-          maxAlpha: 0.12 + Math.random() * 0.08,
+          maxAlpha: (isWonder ? 0.16 : 0.12) + Math.random() * 0.08,
           wobble: Math.random() * 6.28,
         });
         dSpawned++;
       }
 
       // 2. Fine wind-drifting gold-leaf ember motes synchronized with the expanding reveal wavefront
-      const count = 150;
+      const count = isWonder ? 280 : 150;
       let spawned = 0, tries = 0;
-      const palette = [0xffe7a8, 0xf7c25e, 0xe89c38, 0xd87e28];
+      const palette = isWonder
+        ? [0xfff5cc, 0xffe28c, 0xf8c34c, 0xeb9b2e, 0xd87c24]
+        : [0xffe7a8, 0xf7c25e, 0xe89c38, 0xd87e28];
       while (spawned < count && tries < count * 5) {
         tries++;
         const lx = Math.floor(Math.random() * r.w);
         const ly = Math.floor(Math.random() * r.h);
-        if (zoneRec.alphaData[(ly * r.w + lx) * 4 + 3] < 45) continue;
+        if (zoneRec.alphaData[(ly * r.w + lx) * 4 + 3] < 40) continue;
         const dist = Math.hypot((lx / r.w - 0.5) * 1.15, (ly / r.h - 0.58) * 1.05);
         const sp = new PIXI.Sprite(this.texSpark);
         sp.anchor.set(0.5);
         sp.blendMode = PIXI.BLEND_MODES.ADD;
         sp.position.set(r.x + lx, r.y + ly);
-        const sc = 0.13 + Math.random() * 0.21;
-        sp.scale.set(sc * 0.85, sc * (1.05 + Math.random() * 0.45));
+        const sc = (isWonder ? 0.16 : 0.13) + Math.random() * (isWonder ? 0.25 : 0.21);
+        sp.scale.set(sc * 0.85, sc * (1.05 + Math.random() * 0.50));
         sp.tint = palette[Math.floor(Math.random() * palette.length)];
         sp.alpha = 0;
         this.sparkLayer.addChild(sp);
@@ -2167,14 +2263,14 @@
           sp,
           zoneId: zoneRec.id,
           isDust: false,
-          vx: 10 + (Math.random() - 0.35) * 28,
-          vy: -18 - Math.random() * 34,
+          vx: (isWonder ? 6 : 10) + (Math.random() - 0.45) * 32,
+          vy: (isWonder ? -26 : -18) - Math.random() * (isWonder ? 44 : 34),
           gravity: 0,
           life: 0,
-          maxLife: 0.72 + Math.random() * 0.72,
-          delay: Math.min(0.82, dist * 0.68) + Math.random() * 0.16,
+          maxLife: (0.78 + Math.random() * 0.80) * durScale,
+          delay: Math.min(1.12, dist * 0.78 * durScale) + Math.random() * 0.18,
           baseScale: sc,
-          maxAlpha: 0.48 + Math.random() * 0.42,
+          maxAlpha: (isWonder ? 0.62 : 0.48) + Math.random() * 0.36,
           wobble: Math.random() * 6.28,
         });
         spawned++;
@@ -2273,6 +2369,124 @@
       }
     }
 
+    _spawnRockChips(origin) {
+      // Pickaxe strike on copper-veined quarry rock: tiny stone chips + subtle bronze-rock sparks + dust puff
+      const n = 11 + Math.floor(Math.random() * 5);
+      const palette = [0xd4b996, 0x9c8b78, 0x67a38c, 0xffd27a, 0xff9b3a];
+      for (let i = 0; i < n; i++) {
+        const isSpark = i < 4;
+        const sp = new PIXI.Sprite(this.texSpark);
+        sp.anchor.set(0.5);
+        if (isSpark) sp.blendMode = PIXI.BLEND_MODES.ADD;
+        sp.position.set(origin.u * this.W + (Math.random() - 0.5) * 8, origin.v * this.H + (Math.random() - 0.5) * 6);
+        const sc = isSpark ? (0.12 + Math.random() * 0.10) : (0.10 + Math.random() * 0.09);
+        sp.scale.set(sc * 0.85, sc * (isSpark ? 1.35 : 0.95));
+        sp.tint = isSpark ? palette[3 + (i % 2)] : palette[i % 3];
+        sp.alpha = 0;
+        this.sparkLayer.addChild(sp);
+        const angle = -Math.PI * (0.25 + Math.random() * 0.65);
+        const spd = 38 + Math.random() * 72;
+        this._sparks.push({
+          sp,
+          zoneId: null,
+          isDust: false,
+          vx: Math.cos(angle) * spd,
+          vy: Math.sin(angle) * spd - 16,
+          gravity: 225,
+          life: 0,
+          maxLife: 0.42 + Math.random() * 0.34,
+          delay: Math.random() * 0.03,
+          baseScale: sc,
+          maxAlpha: isSpark ? 0.84 : 0.68,
+          wobble: Math.random() * 6.28,
+        });
+      }
+      // Subtle limestone impact dust wisp
+      const tex = this.texSmokeList[Math.floor(Math.random() * this.texSmokeList.length)];
+      const dsp = new PIXI.Sprite(tex);
+      dsp.anchor.set(0.5);
+      dsp.position.set(origin.u * this.W, origin.v * this.H);
+      dsp.scale.set(0.22);
+      dsp.tint = 0xcbb698;
+      dsp.alpha = 0;
+      this.sparkLayer.addChild(dsp);
+      this._sparks.push({
+        sp: dsp, zoneId: null, isDust: true,
+        vx: -10 + Math.random() * 14, vy: -14 - Math.random() * 10,
+        gravity: 0, life: 0, maxLife: 0.95, delay: 0, baseScale: 0.22, maxAlpha: 0.18, wobble: 0,
+      });
+    }
+
+    _spawnIncenseEmbers(origin) {
+      // Sacred bronze altar incense offering: delicate rising golden incense motes + fragrant wisp
+      const n = 10 + Math.floor(Math.random() * 5);
+      const palette = [0xfff0b8, 0xffcc64, 0xf29a34];
+      for (let i = 0; i < n; i++) {
+        const sp = new PIXI.Sprite(this.texSpark);
+        sp.anchor.set(0.5);
+        sp.blendMode = PIXI.BLEND_MODES.ADD;
+        sp.position.set(origin.u * this.W + (Math.random() - 0.5) * 18, origin.v * this.H + (Math.random() - 0.5) * 6);
+        const sc = 0.11 + Math.random() * 0.10;
+        sp.scale.set(sc * 0.85, sc * 1.25);
+        sp.tint = palette[Math.floor(Math.random() * palette.length)];
+        sp.alpha = 0;
+        this.sparkLayer.addChild(sp);
+        this._sparks.push({
+          sp, zoneId: null, isDust: false,
+          vx: 4 + (Math.random() - 0.45) * 18,
+          vy: -22 - Math.random() * 28,
+          gravity: 0, life: 0, maxLife: 0.85 + Math.random() * 0.72,
+          delay: Math.random() * 0.08, baseScale: sc, maxAlpha: 0.65, wobble: Math.random() * 6.28,
+        });
+      }
+      this._spawnSmokePuff({ u: origin.u, v: origin.v, scale: 0.85, driftX: 0.32 }, {
+        zoneId: null, isSteam: true, scale: 0.68, riseSpeed: 14, maxLife: 3.0, expand: 2.8, maxAlpha: 0.095, curlAmp: 6.0, spreadPx: 10, underglow: true,
+      });
+    }
+
+    _spawnWheatChaff(origin) {
+      // Sickle reap sweep: soft sunlit golden wheat chaff motes drifting gently downwind
+      const n = 7 + Math.floor(Math.random() * 4);
+      const palette = [0xf2cf74, 0xdfb152, 0xc9963e];
+      for (let i = 0; i < n; i++) {
+        const sp = new PIXI.Sprite(this.texSpark);
+        sp.anchor.set(0.5);
+        sp.position.set(origin.u * this.W + (Math.random() - 0.5) * 18, origin.v * this.H + (Math.random() - 0.5) * 12);
+        const sc = 0.09 + Math.random() * 0.07;
+        sp.scale.set(sc * 0.75, sc * 1.15);
+        sp.tint = palette[Math.floor(Math.random() * palette.length)];
+        sp.alpha = 0;
+        this.sparkLayer.addChild(sp);
+        this._sparks.push({
+          sp, zoneId: null, isDust: false,
+          vx: 14 + Math.random() * 22,
+          vy: -12 - Math.random() * 14,
+          gravity: 24, life: 0, maxLife: 0.85 + Math.random() * 0.55,
+          delay: Math.random() * 0.06, baseScale: sc, maxAlpha: 0.55, wobble: Math.random() * 6.28,
+        });
+      }
+    }
+
+    _spawnAmbientDust(todNight) {
+      // Gentle sun-caught canyon/courtyard motes (soft warm gold by day/dusk, dim cool moonlight at night)
+      const sp = new PIXI.Sprite(this.texSpark);
+      sp.anchor.set(0.5);
+      sp.blendMode = PIXI.BLEND_MODES.ADD;
+      sp.position.set(Math.random() * this.W, (0.15 + Math.random() * 0.72) * this.H);
+      const sc = 0.09 + Math.random() * 0.09;
+      sp.scale.set(sc, sc);
+      sp.tint = todNight > 0.6 ? 0x9ab8e8 : 0xfce0a4;
+      sp.alpha = 0;
+      this.sparkLayer.addChild(sp);
+      this._sparks.push({
+        sp, zoneId: null, isDust: false,
+        vx: 8 + Math.random() * 12,
+        vy: -3 + (Math.random() - 0.5) * 8,
+        gravity: 0, life: 0, maxLife: 2.6 + Math.random() * 1.8,
+        delay: 0, baseScale: sc, maxAlpha: lerp(0.24, 0.10, todNight), wobble: Math.random() * 6.28,
+      });
+    }
+
     _spawnJettyRipple(jetty) {
       const sp = new PIXI.Sprite(this.texRipple);
       sp.anchor.set(0.5);
@@ -2299,9 +2513,10 @@
     // Main 60FPS Update & Render Loop
     // =========================================================================
     step(dtSec, skipRender) {
+      if (this._destroyed) return;
       this.elapsed += dtSec;
 
-      // 1. Advance L2 Zone 1.2s Reveal Animations
+      // 1. Advance L2 Zone Reveal Animations (1.2s Districts / 1.5s Grand Wonder)
       if (!this.isSingleMode) {
         for (const z of this.zoneOrder) {
           if (!z.animating) continue;
@@ -2339,11 +2554,11 @@
 
       this.postUniforms.uBloomStrength = lerp(0.04, this.isSingleMode ? 0.38 : 0.34, tod.nightFactor);
 
-      // 3. Populate Dynamic Point Lights & Localized Fire Heat Haze Sources
+      // 3. Populate Dynamic Point Lights & Localized Fire Heat Haze Sources (up to 24 each!)
       let lCount = 0;
       let hCount = 0;
       const pushPointLights = (lights, progress) => {
-        for (let i = 0; i < lights.length && lCount < 16; i++) {
+        for (let i = 0; i < lights.length && lCount < 24; i++) {
           const l = lights[i];
           const isForge = l.kind === 'forge';
           const isBrazier = l.kind === 'brazier' || l.kind === 'beacon';
@@ -2369,7 +2584,7 @@
         }
       };
       const pushHeatSources = (sources, progress) => {
-        for (let i = 0; i < sources.length && hCount < 16; i++) {
+        for (let i = 0; i < sources.length && hCount < 24; i++) {
           const hs = sources[i];
           this.heatSources[hCount * 4 + 0] = hs.u;
           this.heatSources[hCount * 4 + 1] = hs.v;
@@ -2587,13 +2802,15 @@
         }
       }
 
-      // 5B. L3 Animated 4-Frame Oil-Painted Blacksmith (weighted forging cadence + synced anvil sparks!)
+      // 5B. L3 Animated 15-Frame (or legacy 4-Frame) Oil-Painted Protagonist + Event-Frame Particles
       if (this._smith) {
         const sm = this._smith;
         const sa = sm.cfg;
         let frameIdx;
         if (typeof sm.lockedFrame === 'number') {
-          frameIdx = sm.lockedFrame;
+          frameIdx = ((sm.lockedFrame % sm.frameCount) + sm.frameCount) % sm.frameCount;
+        } else if (sm.fps > 0 && sm.frameCount >= 8) {
+          frameIdx = Math.floor(this.elapsed * sm.fps) % sm.frameCount;
         } else {
           const cycle = (this.elapsed % (sa.cycleSec || 1.35)) / (sa.cycleSec || 1.35);
           if (cycle < 0.32) frameIdx = 0;
@@ -2601,9 +2818,27 @@
           else if (cycle < 0.78) frameIdx = 2;
           else frameIdx = 3;
         }
-        if (frameIdx === (sa.strikeFrame ?? 2) && sm.lastFrame !== frameIdx) {
-          sm.flash = 1.0;
-          this._spawnAnvilSparks({ u: sa.strikeU, v: sa.strikeV }, true);
+        sm.currentFrame = frameIdx;
+
+        // Dispatch particle/flash event cleanly on designated eventFrames (e.g. [8, 9] impact frames)
+        const isEvent = sm.eventFrames.includes(frameIdx);
+        const prevWasEvent = sm.eventFrames.includes(sm.lastFrame);
+        if (isEvent && sm.lastFrame !== frameIdx && (!prevWasEvent || typeof sm.lockedFrame === 'number')) {
+          const evOrigin = { u: sm.eventU, v: sm.eventV };
+          if (sm.eventType === 'anvil_sparks') {
+            sm.flash = 1.0;
+            this._spawnAnvilSparks(evOrigin, true);
+          } else if (sm.eventType === 'rock_chips') {
+            sm.flash = 0.28;
+            this._spawnRockChips(evOrigin);
+          } else if (sm.eventType === 'incense_sparks') {
+            sm.flash = 0.55;
+            this._spawnIncenseEmbers(evOrigin);
+          } else if (sm.eventType === 'wheat_chaff') {
+            this._spawnWheatChaff(evOrigin);
+          } else if (sm.eventType === 'water_splash') {
+            this._spawnJettyRipple({ u: evOrigin.u, v: evOrigin.v, scale: 0.78 });
+          }
         }
         sm.lastFrame = frameIdx;
         sm.flash = Math.max(0.0, sm.flash - dtSec * 4.2);
@@ -2614,13 +2849,16 @@
         sm.uniforms.uTime = this.elapsed;
       }
 
-      // 6. Harbor Jetty Flattened 2.5D Elliptical Ripples (L2 'river' only)
-      if (!this.isSingleMode && riverProgress > 0.5 && riverRec.meta.fx && riverRec.meta.fx.jetties) {
+      // 6. Harbor Jetty & Sluice Flattened 2.5D Elliptical Ripples (L2 'river' & L3 water scenes!)
+      const activeJetties = this.isSingleMode
+        ? (this.manifest.fx && this.manifest.fx.jetties)
+        : (riverProgress > 0.5 && riverRec && riverRec.meta.fx ? riverRec.meta.fx.jetties : null);
+      const rippleMasterProg = this.isSingleMode ? 1.0 : riverProgress;
+      if (activeJetties && activeJetties.length) {
         this._rippleTimer += dtSec;
-        if (this._rippleTimer >= 0.78) {
+        if (this._rippleTimer >= (this.isSingleMode ? 0.65 : 0.78)) {
           this._rippleTimer = 0;
-          const jetties = riverRec.meta.fx.jetties;
-          this._spawnJettyRipple(jetties[Math.floor(Math.random() * jetties.length)]);
+          this._spawnJettyRipple(activeJetties[Math.floor(Math.random() * activeJetties.length)]);
         }
       }
       const ripR = Math.round(lerp(lerp(122, 146, tod.rimStrength), 40, tod.nightFactor));
@@ -2630,7 +2868,7 @@
       for (let i = this._ripples.length - 1; i >= 0; i--) {
         const rp = this._ripples[i];
         rp.life += dtSec;
-        if (rp.life >= rp.maxLife || riverProgress <= 0.02) {
+        if (rp.life >= rp.maxLife || rippleMasterProg <= 0.02) {
           this.rippleLayer.removeChild(rp.sp);
           rp.sp.destroy();
           this._ripples.splice(i, 1);
@@ -2639,15 +2877,15 @@
         const t = rp.life / rp.maxLife;
         const scX = lerp(rp.initSc, rp.endSc, Math.pow(t, 0.78));
         rp.sp.scale.set(scX, scX * 0.35);
-        rp.sp.alpha = rp.maxAlpha * smoothstepJS(0.0, 0.20, t) * (1.0 - smoothstepJS(0.35, 1.0, t)) * riverProgress;
+        rp.sp.alpha = rp.maxAlpha * smoothstepJS(0.0, 0.20, t) * (1.0 - smoothstepJS(0.35, 1.0, t)) * rippleMasterProg;
         rp.sp.tint = rippleTint;
       }
 
-      // 7. Multi-Source Curling Painterly Smoke Plumes & L3 Molten Trough Steam
+      // 7. Multi-Source Curling Painterly Smoke Plumes & L3 Molten Trough / Brazier Steam
       if (this.isSingleMode) {
         const fx = this.manifest.fx || {};
         this._smokeTimer += dtSec;
-        if (this._smokeTimer >= 0.14 && fx.chimneys) {
+        if (this._smokeTimer >= 0.14 && fx.chimneys && fx.chimneys.length) {
           this._smokeTimer = 0;
           for (const ch of fx.chimneys) {
             if (Math.random() < 0.85) {
@@ -2666,7 +2904,7 @@
           }
         }
         this._steamTimer += dtSec;
-        if (this._steamTimer >= 0.24 && fx.steamVents) {
+        if (this._steamTimer >= 0.24 && fx.steamVents && fx.steamVents.length) {
           this._steamTimer = 0;
           const sv = fx.steamVents[Math.floor(Math.random() * fx.steamVents.length)];
           this._spawnSmokePuff(sv, {
@@ -2679,6 +2917,24 @@
             maxAlpha: 0.085,
             curlAmp: 6.5,
             spreadPx: 8,
+            underglow: true,
+          });
+        }
+        this._brazierSmokeTimer += dtSec;
+        if (this._brazierSmokeTimer >= 0.26 && fx.braziers && fx.braziers.length) {
+          this._brazierSmokeTimer = 0;
+          const bz = fx.braziers[Math.floor(Math.random() * fx.braziers.length)];
+          this._spawnSmokePuff(bz, {
+            zoneId: null,
+            isSteam: true,
+            scale: 0.62,
+            driftX: 0.34,
+            riseSpeed: 13.0,
+            maxLife: 3.2,
+            expand: 2.9,
+            maxAlpha: 0.072,
+            curlAmp: 5.8,
+            spreadPx: 6.0,
             underglow: true,
           });
         }
@@ -2724,35 +2980,24 @@
         this._brazierSmokeTimer += dtSec;
         if (this._brazierSmokeTimer >= 0.28) {
           this._brazierSmokeTimer = 0;
-          if (riverProgress > 0.45 && riverRec.meta.fx && riverRec.meta.fx.braziers) {
-            const bz = riverRec.meta.fx.braziers[Math.floor(Math.random() * riverRec.meta.fx.braziers.length)];
-            this._spawnSmokePuff(bz, {
-              zoneId: 'river',
-              scale: 0.44,
-              driftX: 0.38,
-              riseSpeed: 10.5,
-              maxLife: 3.0,
-              expand: 2.9,
-              maxAlpha: 0.065,
-              curlAmp: 5.0,
-              spreadPx: 2.5,
-              underglow: true,
-            });
-          }
-          if (cenProg > 0.45 && cenRec.meta.fx && cenRec.meta.fx.braziers) {
-            const bz = cenRec.meta.fx.braziers[Math.floor(Math.random() * cenRec.meta.fx.braziers.length)];
-            this._spawnSmokePuff(bz, {
-              zoneId: 'center',
-              scale: 0.38,
-              driftX: 0.44,
-              riseSpeed: 10.0,
-              maxLife: 2.9,
-              expand: 2.7,
-              maxAlpha: 0.060,
-              curlAmp: 4.8,
-              spreadPx: 2.0,
-              underglow: true,
-            });
+          for (const z of this.zoneOrder) {
+            if (z.progress > 0.45 && z.meta.fx && z.meta.fx.braziers && z.meta.fx.braziers.length) {
+              if (Math.random() < 0.65) {
+                const bz = z.meta.fx.braziers[Math.floor(Math.random() * z.meta.fx.braziers.length)];
+                this._spawnSmokePuff(bz, {
+                  zoneId: z.id,
+                  scale: z.id === 'river' ? 0.44 : 0.38,
+                  driftX: 0.40,
+                  riseSpeed: 10.2,
+                  maxLife: 3.0,
+                  expand: 2.8,
+                  maxAlpha: 0.060,
+                  curlAmp: 4.8,
+                  spreadPx: 2.2,
+                  underglow: true,
+                });
+              }
+            }
           }
         }
       }
@@ -2798,33 +3043,40 @@
         p.sp.tint = (r << 16) | (g << 8) | b;
       }
 
-      // 8. Sparse Rising Forge Embers & Secondary Anvil Sparks
+      // 8. Sparse Rising Forge/Brazier Embers, Secondary Anvil Sparks & L3 Canyon Dust
       this._emberTimer += dtSec;
-      if (this._emberTimer >= (this.isSingleMode ? 0.14 : 0.20)) {
+      if (this._emberTimer >= (this.isSingleMode ? 0.16 : 0.20)) {
         this._emberTimer = 0;
         if (this.isSingleMode) {
-          const fns = (this.manifest.fx && this.manifest.fx.furnaces) || [];
+          const fx = this.manifest.fx || {};
+          const fns = fx.furnaces || [];
           if (fns.length) {
             const f = fns[Math.floor(Math.random() * fns.length)];
             this._spawnBrazierEmber(null, f.u, f.v, true, 1.35);
           }
+          const bzs = fx.braziers || [];
+          if (bzs.length && Math.random() < 0.78) {
+            const b = bzs[Math.floor(Math.random() * bzs.length)];
+            this._spawnBrazierEmber(null, b.u, b.v - 0.012, false, 1.25);
+          }
+          if (fx.ambientDust && Math.random() < 0.52) {
+            this._spawnAmbientDust(tod.nightFactor);
+          }
         } else {
-          if (indProg > 0.6 && indRec.meta.fx && indRec.meta.fx.furnaces) {
-            const f = indRec.meta.fx.furnaces[Math.floor(Math.random() * indRec.meta.fx.furnaces.length)];
-            this._spawnBrazierEmber('industry', f.u, f.v, true);
-          }
-          if (cenProg > 0.6 && cenRec.meta.fx && cenRec.meta.fx.braziers && Math.random() < 0.45) {
-            const b = cenRec.meta.fx.braziers[Math.floor(Math.random() * cenRec.meta.fx.braziers.length)];
-            this._spawnBrazierEmber('center', b.u, b.v, false);
-          }
-          if (riverProgress > 0.6 && riverRec.meta.fx) {
-            if (riverRec.meta.fx.beacon && Math.random() < 0.55) {
-              const bc = riverRec.meta.fx.beacon;
-              this._spawnBrazierEmber('river', bc.u, bc.v, true);
+          for (const z of this.zoneOrder) {
+            if (z.progress <= 0.6 || !z.meta.fx) continue;
+            const zfx = z.meta.fx;
+            if (zfx.furnaces && zfx.furnaces.length) {
+              const f = zfx.furnaces[Math.floor(Math.random() * zfx.furnaces.length)];
+              this._spawnBrazierEmber(z.id, f.u, f.v, true);
             }
-            if (riverRec.meta.fx.braziers && Math.random() < 0.62) {
-              const bz = riverRec.meta.fx.braziers[Math.floor(Math.random() * riverRec.meta.fx.braziers.length)];
-              this._spawnBrazierEmber('river', bz.u, bz.v - 0.008, false);
+            if (zfx.braziers && zfx.braziers.length && Math.random() < (z.meta.isWonder ? 0.72 : 0.52)) {
+              const bz = zfx.braziers[Math.floor(Math.random() * zfx.braziers.length)];
+              this._spawnBrazierEmber(z.id, bz.u, bz.v - 0.006, false, z.meta.isWonder ? 1.15 : 1.0);
+            }
+            if (zfx.beacon && Math.random() < 0.55) {
+              const bc = zfx.beacon;
+              this._spawnBrazierEmber(z.id, bc.u, bc.v, true);
             }
           }
         }
@@ -2927,14 +3179,15 @@
         const bG = Math.round(lerp(lerp(240, 184, tod.rimStrength), 94, tod.nightFactor));
         const bB = Math.round(lerp(lerp(232, 152, tod.rimStrength), 134, tod.nightFactor));
         const bTint = (bR << 16) | (bG << 8) | bB;
-        const bAlpha = smoothstepJS(0.25, 0.85, cenProg) * lerp(0.86, 0.42, tod.nightFactor);
         for (const bn of this._banners) {
-          const vis = cenProg > 0.25;
+          const zRec = bn.zoneId ? this.zones.get(bn.zoneId) : null;
+          const prog = bn.zoneId ? (zRec ? zRec.progress : 0) : 1.0;
+          const vis = prog > 0.25;
           bn.sp.visible = vis;
           if (!vis) continue;
           bn.sp.texture = bn.frames[Math.floor((this.elapsed * 5.2 + bn.phase) % 4)];
           bn.sp.tint = bTint;
-          bn.sp.alpha = bAlpha;
+          bn.sp.alpha = smoothstepJS(0.25, 0.85, prog) * lerp(0.86, 0.42, tod.nightFactor);
         }
       }
 
@@ -3032,13 +3285,18 @@
       this.step(0.016, false);
     }
 
-    setSmithStrikeFrame(frameIdx) {
-      if (!this._smith) return;
+    setL3ActorFrame(frameIdx) {
+      if (!this._smith) return false;
       this._smith.lockedFrame = (typeof frameIdx === 'number') ? frameIdx : null;
-      if (frameIdx === (this._smith.cfg.strikeFrame ?? 2)) {
-        this._smith.lastFrame = -1; // triggers bright anvil flash + spark burst on next step!
+      if (typeof frameIdx === 'number' && this._smith.eventFrames.includes(frameIdx)) {
+        this._smith.lastFrame = -1; // triggers synced impact flash & particle burst on next step!
       }
       this.step(0.016, false);
+      return true;
+    }
+
+    setSmithStrikeFrame(frameIdx) {
+      return this.setL3ActorFrame(frameIdx);
     }
 
     /** Seed continuous smoke plumes, jetty ripples & ambient sparks immediately for deterministic captures */
@@ -3050,6 +3308,53 @@
       }
       this.state.pausedActors = prevPaused;
       this.step(0.016, false);
+    }
+
+    /** Cleanly free all GPU render targets, textures, listeners & PixiJS WebGL context (0 VRAM leak!) */
+    destroy() {
+      if (this._destroyed) return;
+      this._destroyed = true;
+      this.pausedRender = true;
+      if (this._cleanupListeners) {
+        this._cleanupListeners();
+        this._cleanupListeners = null;
+      }
+      if (this.app && this._tickerFn) {
+        this.app.ticker.remove(this._tickerFn);
+      }
+      const safeDestroyTex = (t) => {
+        if (t && typeof t.destroy === 'function') {
+          try { t.destroy(true); } catch (_) {}
+        }
+      };
+      if (this.rt) {
+        Object.values(this.rt).forEach(safeDestroyTex);
+        this.rt = null;
+      }
+      if (this.texBase) {
+        Object.values(this.texBase).forEach(safeDestroyTex);
+        this.texBase = null;
+      }
+      safeDestroyTex(this.texShipAtlas);
+      safeDestroyTex(this.texSmithStrip);
+      safeDestroyTex(this.texFlame);
+      safeDestroyTex(this.texRipple);
+      safeDestroyTex(this.texSpark);
+      (this.texSmokeList || []).forEach(safeDestroyTex);
+      (this.texBannerCrimson || []).forEach(safeDestroyTex);
+      (this.texBannerGold || []).forEach(safeDestroyTex);
+      for (const z of this.zoneOrder) {
+        if (z.textures) Object.values(z.textures).forEach(safeDestroyTex);
+      }
+      if (this.app) {
+        const gl = this.app.renderer && this.app.renderer.gl;
+        this.app.destroy(true, { children: true, texture: true, baseTexture: true });
+        if (gl && typeof gl.getExtension === 'function') {
+          const loseCtx = gl.getExtension('WEBGL_lose_context');
+          if (loseCtx) { try { loseCtx.loseContext(); } catch (_) {} }
+        }
+        this.app = null;
+      }
     }
   }
 

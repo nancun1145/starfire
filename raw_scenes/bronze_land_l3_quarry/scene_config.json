@@ -1,0 +1,99 @@
+{
+  "sceneId": "bronze_land_l3_quarry",
+  "parentZoneId": "quarry",
+  "title": "铜锡矿堡 · 近景矿崖 (L3)",
+  "subtitle": "方案 E 史诗厚涂油画 · 阶梯玄武岩崖、三角滑轮吊机、火把矿洞与矿工凿岩",
+  "era": 2,
+  "eraKey": "bronze",
+  "eraName": "青铜时代（陆地）",
+  "style": "E",
+  "styleName": "史诗厚涂油画风",
+  "baseImage": "base",
+  "horizonY": 0.06,
+  "sunRefDir": [-0.58, -0.42, 0.70],
+  "hasWater": false,
+  "windMode": "single",
+  "wind": {
+    "maxY": 0.42
+  },
+  "depthPolygons": [
+    {
+      "name": "upper_fortress_walls",
+      "depth": 0.64,
+      "polygon": [[0.00, 0.00], [0.72, 0.00], [0.72, 0.34], [0.00, 0.34]]
+    },
+    {
+      "name": "mine_portal_cliff",
+      "depth": 0.44,
+      "polygon": [[0.00, 0.34], [0.46, 0.34], [0.46, 0.68], [0.00, 0.68]]
+    },
+    {
+      "name": "foreground_ore_seam",
+      "depth": 0.14,
+      "polygon": [[0.66, 0.58], [1.00, 0.58], [1.00, 1.00], [0.66, 1.00]]
+    },
+    {
+      "name": "foreground_ledge",
+      "depth": 0.18,
+      "polygon": [[0.00, 0.74], [0.70, 0.74], [0.70, 1.00], [0.00, 1.00]]
+    }
+  ],
+  "emissive": {
+    "strictFireNearSeeds": true,
+    "fireSeeds": [
+      [0.135, 0.488, 0.032],
+      [0.290, 0.480, 0.030]
+    ],
+    "firePolygons": [
+      [[0.115, 0.445], [0.155, 0.445], [0.155, 0.515], [0.115, 0.515]],
+      [[0.270, 0.440], [0.310, 0.440], [0.310, 0.510], [0.270, 0.510]]
+    ],
+    "enableWindows": true,
+    "windowBoxes": [],
+    "windowSeeds": [
+      [0.141, 0.055, 2.5, 5.5, 0.72],
+      [0.298, 0.095, 2.5, 5.0, 0.68],
+      [0.195, 0.505, 18.0, 22.0, 0.42]
+    ]
+  },
+  "pointLights": [
+    { "u": 0.135, "v": 0.488, "radius": 0.210, "color": [1.0, 0.42, 0.09], "intensity": 1.48, "flicker": 0.22, "kind": "brazier" },
+    { "u": 0.290, "v": 0.480, "radius": 0.200, "color": [1.0, 0.42, 0.09], "intensity": 1.42, "flicker": 0.20, "kind": "brazier" },
+    { "u": 0.205, "v": 0.525, "radius": 0.170, "color": [1.0, 0.34, 0.06], "intensity": 1.05, "flicker": 0.16, "kind": "forge" },
+    { "u": 0.215, "v": 0.185, "radius": 0.090, "color": [1.0, 0.52, 0.16], "intensity": 0.52, "flicker": 0.08, "kind": "lantern" }
+  ],
+  "fx": {
+    "braziers": [
+      { "u": 0.135, "v": 0.484, "scale": 0.96 },
+      { "u": 0.290, "v": 0.476, "scale": 0.90 }
+    ],
+    "heatSources": [
+      { "u": 0.135, "v": 0.460, "radius": 0.048, "strength": 0.95 },
+      { "u": 0.290, "v": 0.454, "radius": 0.045, "strength": 0.90 }
+    ],
+    "actor": {
+      "image": "l3_miner_15f.webp",
+      "cols": 5,
+      "rows": 3,
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "frameCount": 15,
+      "anchor": [128, 237],
+      "u": 0.668,
+      "v": 0.896,
+      "scale": 0.92,
+      "fps": 13.5,
+      "eventFrames": [8, 9],
+      "eventType": "rock_chips",
+      "eventU": 0.746,
+      "eventV": 0.778,
+      "bouncePos": [0.15, 0.45],
+      "bounceColor": [1.0, 0.45, 0.12],
+      "bounceIntensity": 0.12,
+      "bounceFalloff": 3.6,
+      "nightAmbientScale": 0.66
+    },
+    "ambientDust": true,
+    "sunbeams": true
+  }
+}

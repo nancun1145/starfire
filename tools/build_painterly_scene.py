@@ -187,6 +187,7 @@ def compute_soft_diff_alpha(
     diff_lo: float,
     diff_hi: float,
     feather_px: int,
+    fill_holes: bool = False,
 ) -> np.ndarray:
     """
     Build zero-seam alpha matte combining:
@@ -210,6 +211,14 @@ def compute_soft_diff_alpha(
     for i in range(1, num):
         if stats[i, cv2.CC_STAT_AREA] >= 120:
             cleaned[labels == i] = 1
+
+    if fill_holes and cleaned.any():
+        # Seal internal color-coincident voids (e.g. wonder sandstone overlapping temple sandstone)
+        closed_outer = cv2.morphologyEx(cleaned, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (45, 45)))
+        contours, _ = cv2.findContours(closed_outer, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+        filled = np.zeros_like(cleaned)
+        cv2.drawContours(filled, contours, -1, 1, thickness=cv2.FILLED)
+        cleaned = (filled & (roi_mask > 0)).astype(np.uint8)
 
     halo_rad = max(9, int(feather_px * 1.6)) | 1
     neighborhood = cv2.dilate(cleaned, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (halo_rad, halo_rad)))
@@ -322,22 +331,36 @@ def extract_water_mask(rgb: np.ndarray, water_cfg: dict, flowmap_xy: np.ndarray 
     raw[:y_min, :] = 0
     if "corridorPolygon" in water_cfg:
         corr = rasterize_polygon(water_cfg["corridorPolygon"], w, h)
-        corr = cv2.dilate(corr, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (41, 41)))
+        c_dil = int(water_cfg.get("corridorDilate", 41)) | 1
+        if c_dil > 1:
+            corr = cv2.dilate(corr, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (c_dil, c_dil)))
+        raw &= corr
+    if "corridorPolygons" in water_cfg:
+        corr = np.zeros((h, w), dtype=np.uint8)
+        for poly in water_cfg["corridorPolygons"]:
+            corr |= rasterize_polygon(poly, w, h)
+        c_dil = int(water_cfg.get("corridorDilate", 15)) | 1
+        if c_dil > 1:
+            corr = cv2.dilate(corr, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (c_dil, c_dil)))
         raw &= corr
 
-    raw = cv2.morphologyEx(raw, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (11, 11)))
-    raw = cv2.morphologyEx(raw, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (7, 7)))
+    close_k = int(water_cfg.get("closeKernel", 11)) | 1
+    open_k = int(water_cfg.get("openKernel", 7)) | 1
+    raw = cv2.morphologyEx(raw, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (close_k, close_k)))
+    raw = cv2.morphologyEx(raw, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (open_k, open_k)))
 
+    min_area = int(water_cfg.get("minArea", 500))
     num, labels, stats, _ = cv2.connectedComponentsWithStats(raw)
     clean = np.zeros_like(raw)
     for i in range(1, num):
-        if stats[i, cv2.CC_STAT_AREA] >= 500:
+        if stats[i, cv2.CC_STAT_AREA] >= min_area:
             clean[labels == i] = 1
 
+    max_hole = int(water_cfg.get("maxHoleArea", 700))
     inv = (1 - clean).astype(np.uint8)
     num_h, lab_h, st_h, _ = cv2.connectedComponentsWithStats(inv)
     for i in range(1, num_h):
-        if st_h[i, cv2.CC_STAT_AREA] < 700:
+        if st_h[i, cv2.CC_STAT_AREA] < max_hole:
             clean[lab_h == i] = 1
 
     dist = cv2.distanceTransform(clean, cv2.DIST_L2, 5)
@@ -701,7 +724,7 @@ def extract_zone_emissive(
         & (val >= 180)
         & ((r - b) >= 112)
     )
-    if emi_cfg.get("strictFireNearSeeds", False) and len(seeds) > 0:
+    if emi_cfg.get("strictFireNearSeeds", False):
         hot_fire &= seed_gate
 
     fire_clean = cv2.morphologyEx(hot_fire.astype(np.uint8), cv2.MORPH_OPEN, np.ones((2, 2), np.uint8)).astype(np.float32)
@@ -723,6 +746,21 @@ def extract_zone_emissive(
         emissive[..., 1] += boost * 150.0
         emissive[..., 2] += boost * 52.0
 
+    # Optional restrained sacred warm-gold glow (e.g. gilded bronze Sun-Disc Sanctuary dome!)
+    for gs in emi_cfg.get("goldGlowSeeds", []):
+        gx_u, gy_v = float(gs[0]), float(gs[1])
+        grad = float(gs[2]) if len(gs) > 2 else 0.025
+        gstr = float(gs[3]) if len(gs) > 3 else 0.65
+        cx, cy = gx_u * w, gy_v * h
+        rad_px = max(5.0, grad * w)
+        d2 = (xx - cx) ** 2 + (yy - cy) ** 2
+        g_env = np.exp(-d2 / (2.0 * (rad_px * 0.46) ** 2))
+        gold_catch = np.clip((r - b) / 68.0, 0.18, 1.15) * np.clip(val / 170.0, 0.25, 1.20)
+        g_boost = g_env * gold_catch * fg_solid.astype(np.float32) * gstr
+        emissive[..., 0] += g_boost * 230.0
+        emissive[..., 1] += g_boost * 168.0
+        emissive[..., 2] += g_boost * 58.0
+
     # --- 2. Curated Recessed Architectural Window Lights (strict shape/solidity filter: ZERO L-cracks!) ---
     if emi_cfg.get("enableWindows", False):
         boxes = emi_cfg.get("windowBoxes", [])
@@ -732,83 +770,86 @@ def extract_zone_emissive(
         for x0, y0, x1, y1 in boxes:
             box_mask[int(y0 * h):int(y1 * h), int(x0 * w):int(x1 * w)] = True
 
-        gray = cv2.cvtColor(edit_rgb, cv2.COLOR_RGB2GRAY).astype(np.float32)
-        local_bg = cv2.GaussianBlur(gray, (15, 15), 4.0)
-        wall_warm = cv2.GaussianBlur(((r > b + 16) & (r > 112)).astype(np.float32), (17, 17), 5.0)
-        recessed = (
-            fg_solid
-            & box_mask
-            & (diff_mag > 22.0)
-            & (wall_warm > 0.55)
-            & (local_bg > 106.0)
-            & ((local_bg - gray) > 38.0)
-            & (gray < 96.0)
-        ).astype(np.uint8)
-
-        # Morphological 2x2 OPEN eliminates ALL 1px vertical corner shadows & thin L-shaped wall cracks!
-        recessed = cv2.morphologyEx(recessed, cv2.MORPH_OPEN, np.ones((2, 2), np.uint8))
-
-        num_w, lab_w, st_w, cent_w = cv2.connectedComponentsWithStats(recessed)
         win_mask = np.zeros((h, w), dtype=np.float32)
-        density = float(emi_cfg.get("windowDensity", 0.62))
-        max_bw = int(emi_cfg.get("maxWindowW", 7))
-        max_bh = int(emi_cfg.get("maxWindowH", 9))
-        min_fill = float(emi_cfg.get("minWindowFill", 0.58))
+        if boxes:
+            gray = cv2.cvtColor(edit_rgb, cv2.COLOR_RGB2GRAY).astype(np.float32)
+            local_bg = cv2.GaussianBlur(gray, (15, 15), 4.0)
+            wall_warm = cv2.GaussianBlur(((r > b + 16) & (r > 112)).astype(np.float32), (17, 17), 5.0)
+            recessed = (
+                fg_solid
+                & box_mask
+                & (diff_mag > 22.0)
+                & (wall_warm > 0.55)
+                & (local_bg > 106.0)
+                & ((local_bg - gray) > 38.0)
+                & (gray < 96.0)
+            ).astype(np.uint8)
 
-        for i in range(1, num_w):
-            area = int(st_w[i, cv2.CC_STAT_AREA])
-            bw = int(st_w[i, cv2.CC_STAT_WIDTH])
-            bh = int(st_w[i, cv2.CC_STAT_HEIGHT])
-            x_l = int(st_w[i, cv2.CC_STAT_LEFT])
-            y_t = int(st_w[i, cv2.CC_STAT_TOP])
-            fill_ratio = area / float(max(bw * bh, 1))
-            aspect = bw / float(max(bh, 1))
-            # Strict compact rectangular/arched window test (rejects L-corners, thin slits, roof eaves!)
-            if (
-                4 <= area <= 36
-                and 2 <= bw <= max_bw
-                and 2 <= bh <= max_bh
-                and 0.45 <= aspect <= 1.55
-                and fill_ratio >= min_fill
-            ):
-                cx, cy = float(cent_w[i][0]), float(cent_w[i][1])
-                icx, icy = min(w - 1, max(0, int(round(cx)))), min(h - 1, max(0, int(round(cy))))
-                if local_bg[icy, icx] < 108.0 or wall_warm[icy, icx] < 0.58:
-                    continue
-                # Verify genuine recessed facade window: warm stone wall directly LEFT, RIGHT, and ABOVE!
-                xl = max(0, x_l - 2)
-                xr = min(w - 1, x_l + bw + 1)
-                yt = max(0, y_t - 2)
-                yb = min(h - 1, y_t + bh + 1)
-                left_wall = gray[icy, xl] > 100.0 and (r[icy, xl] - b[icy, xl]) > 14.0
-                right_wall = gray[icy, xr] > 100.0 and (r[icy, xr] - b[icy, xr]) > 14.0
-                top_wall = gray[yt, icx] > 100.0 and (r[yt, icx] - b[yt, icx]) > 14.0
-                bot_wall = gray[yb, icx] > 88.0 and (r[yb, icx] - b[yb, icx]) > 10.0
-                if not (left_wall and right_wall and top_wall and bot_wall):
-                    continue
-                h_hash = (math.sin(cx * 12.9898 + cy * 78.233) * 43758.5453) % 1.0
-                if h_hash < density:
-                    intensity = 0.62 + 0.34 * (h_hash / max(density, 0.01))
-                    # Paint crisp miniature candlelit window pane (NEVER oversized round orange balls!)
-                    rx = max(0.85, min(1.55, bw * 0.30))
-                    ry = max(1.00, min(1.95, bh * 0.34))
-                    px0, px1 = max(0, int(cx - rx * 3.0)), min(w, int(cx + rx * 3.0) + 1)
-                    py0, py1 = max(0, int(cy - ry * 3.0)), min(h, int(cy + ry * 3.0) + 1)
-                    gx = (xx[py0:py1, px0:px1] - cx) / rx
-                    gy = (yy[py0:py1, px0:px1] - cy) / ry
-                    spot = np.exp(-0.5 * (gx * gx + gy * gy)) * intensity
-                    win_mask[py0:py1, px0:px1] = np.maximum(win_mask[py0:py1, px0:px1], spot)
+            # Morphological 2x2 OPEN eliminates ALL 1px vertical corner shadows & thin L-shaped wall cracks!
+            recessed = cv2.morphologyEx(recessed, cv2.MORPH_OPEN, np.ones((2, 2), np.uint8))
 
-        # Optional explicit architectural doorway/window seeds [u, v, rx_px, ry_px]
+            num_w, lab_w, st_w, cent_w = cv2.connectedComponentsWithStats(recessed)
+            density = float(emi_cfg.get("windowDensity", 0.62))
+            max_bw = int(emi_cfg.get("maxWindowW", 7))
+            max_bh = int(emi_cfg.get("maxWindowH", 9))
+            max_area = int(emi_cfg.get("maxWindowArea", 36))
+            min_fill = float(emi_cfg.get("minWindowFill", 0.58))
+
+            for i in range(1, num_w):
+                area = int(st_w[i, cv2.CC_STAT_AREA])
+                bw = int(st_w[i, cv2.CC_STAT_WIDTH])
+                bh = int(st_w[i, cv2.CC_STAT_HEIGHT])
+                x_l = int(st_w[i, cv2.CC_STAT_LEFT])
+                y_t = int(st_w[i, cv2.CC_STAT_TOP])
+                fill_ratio = area / float(max(bw * bh, 1))
+                aspect = bw / float(max(bh, 1))
+                # Strict compact rectangular/arched window test (rejects L-corners, thin slits, roof eaves!)
+                if (
+                    4 <= area <= max_area
+                    and 2 <= bw <= max_bw
+                    and 2 <= bh <= max_bh
+                    and 0.45 <= aspect <= 1.55
+                    and fill_ratio >= min_fill
+                ):
+                    cx, cy = float(cent_w[i][0]), float(cent_w[i][1])
+                    icx, icy = min(w - 1, max(0, int(round(cx)))), min(h - 1, max(0, int(round(cy))))
+                    if local_bg[icy, icx] < 108.0 or wall_warm[icy, icx] < 0.58:
+                        continue
+                    # Verify genuine recessed facade window: warm stone wall directly LEFT, RIGHT, and ABOVE!
+                    xl = max(0, x_l - 2)
+                    xr = min(w - 1, x_l + bw + 1)
+                    yt = max(0, y_t - 2)
+                    yb = min(h - 1, y_t + bh + 1)
+                    left_wall = gray[icy, xl] > 100.0 and (r[icy, xl] - b[icy, xl]) > 14.0
+                    right_wall = gray[icy, xr] > 100.0 and (r[icy, xr] - b[icy, xr]) > 14.0
+                    top_wall = gray[yt, icx] > 100.0 and (r[yt, icx] - b[yt, icx]) > 14.0
+                    bot_wall = gray[yb, icx] > 88.0 and (r[yb, icx] - b[yb, icx]) > 10.0
+                    if not (left_wall and right_wall and top_wall and bot_wall):
+                        continue
+                    h_hash = (math.sin(cx * 12.9898 + cy * 78.233) * 43758.5453) % 1.0
+                    if h_hash < density:
+                        intensity = 0.62 + 0.34 * (h_hash / max(density, 0.01))
+                        # Paint crisp miniature candlelit window pane (NEVER oversized round orange balls!)
+                        rx = max(0.85, min(1.55, bw * 0.30))
+                        ry = max(1.00, min(1.95, bh * 0.34))
+                        px0, px1 = max(0, int(cx - rx * 3.0)), min(w, int(cx + rx * 3.0) + 1)
+                        py0, py1 = max(0, int(cy - ry * 3.0)), min(h, int(cy + ry * 3.0) + 1)
+                        gx = (xx[py0:py1, px0:px1] - cx) / rx
+                        gy = (yy[py0:py1, px0:px1] - cy) / ry
+                        spot = np.exp(-0.5 * (gx * gx + gy * gy)) * intensity
+                        win_mask[py0:py1, px0:px1] = np.maximum(win_mask[py0:py1, px0:px1], spot)
+
+        # Optional explicit architectural doorway/window seeds [u, v, rx_px, ry_px, intensity?]
         for ws in emi_cfg.get("windowSeeds", []):
             wx, wy = float(ws[0]) * w, float(ws[1]) * h
             rx = float(ws[2]) if len(ws) > 2 else 1.4
             ry = float(ws[3]) if len(ws) > 3 else 1.8
+            w_int = float(ws[4]) if len(ws) > 4 else 0.84
             px0, px1 = max(0, int(wx - rx * 3.0)), min(w, int(wx + rx * 3.0) + 1)
             py0, py1 = max(0, int(wy - ry * 3.0)), min(h, int(wy + ry * 3.0) + 1)
             gx = (xx[py0:py1, px0:px1] - wx) / max(rx, 0.7)
             gy = (yy[py0:py1, px0:px1] - wy) / max(ry, 0.7)
-            spot = np.exp(-0.5 * (gx * gx + gy * gy)) * 0.84
+            spot = np.exp(-0.5 * (gx * gx + gy * gy)) * w_int
             win_mask[py0:py1, px0:px1] = np.maximum(win_mask[py0:py1, px0:px1], spot)
 
         win_halo = cv2.GaussianBlur(win_mask, (5, 5), 1.15)
@@ -883,11 +924,28 @@ def build_scene(input_dir: Path, output_dir: Path, debug_dir: Path = None):
     # 3. Process each zone sorted back-to-front by zOrder
     zones_sorted = sorted(cfg["zones"], key=lambda z: z.get("zOrder", 1))
     manifest_zones = []
+    zone_albedos_by_img = {}
+    zone_depths_by_img = {}
 
     for zcfg in zones_sorted:
         zid = zcfg["id"]
-        edit_path = find_image(input_dir, zcfg.get("editImage", f"edit_{zid}"))
+        edit_stem = zcfg.get("editImage", f"edit_{zid}")
+        edit_path = find_image(input_dir, edit_stem)
         edit_rgb = load_rgb(edit_path, target_size=(w, h))
+
+        # Support differential matting against an arbitrary specified base image (e.g., edit_center for wonder_bronze!)
+        diff_base_stem = zcfg.get("diffBaseImage")
+        if diff_base_stem:
+            if diff_base_stem in zone_albedos_by_img:
+                diff_base_rgb = zone_albedos_by_img[diff_base_stem]
+                diff_base_depth = zone_depths_by_img[diff_base_stem]
+            else:
+                diff_base_path = find_image(input_dir, diff_base_stem)
+                diff_base_rgb = load_rgb(diff_base_path, target_size=(w, h))
+                diff_base_depth = base_depth
+        else:
+            diff_base_rgb = base_rgb
+            diff_base_depth = base_depth
 
         roi_mask = rasterize_polygon(zcfg["roiPolygon"], w, h)
         # Optional exclusion polygons (e.g., strip static painted smoke smudges above chimneys!)
@@ -899,16 +957,19 @@ def build_scene(input_dir: Path, output_dir: Path, debug_dir: Path = None):
             exclude_soft = cv2.GaussianBlur(ex_mask.astype(np.float32), (11, 11), 2.8)
             roi_mask = (roi_mask & (1 - ex_mask)).astype(np.uint8)
 
-        # Sub-pixel background registration check
-        reg_rgb, measured_shift, applied_shift = micro_register_edit(base_rgb, edit_rgb, roi_mask)
-        # Outer-ring exposure / white-balance alignment
+        # Sub-pixel background registration check against diff_base_rgb
+        reg_rgb, measured_shift, applied_shift = micro_register_edit(diff_base_rgb, edit_rgb, roi_mask)
+        # Outer-ring exposure / white-balance alignment against diff_base_rgb
         diff_lo = float(zcfg.get("diffThresholdLo", 6.5))
         diff_hi = float(zcfg.get("diffThresholdHi", 17.5))
         feather_px = int(zcfg.get("featherPx", 11))
-        aligned_rgb, wb_stats = align_outer_ring_color(base_rgb, reg_rgb, roi_mask, diff_hi)
+        aligned_rgb, wb_stats = align_outer_ring_color(diff_base_rgb, reg_rgb, roi_mask, diff_hi)
 
         # Soft zero-seam alpha matte
-        alpha = compute_soft_diff_alpha(base_rgb, aligned_rgb, roi_mask, diff_lo, diff_hi, feather_px)
+        alpha = compute_soft_diff_alpha(
+            diff_base_rgb, aligned_rgb, roi_mask, diff_lo, diff_hi, feather_px,
+            fill_holes=bool(zcfg.get("fillInternalHoles", False))
+        )
         if exclude_soft is not None:
             alpha = np.clip(alpha * (1.0 - exclude_soft), 0.0, 1.0)
             alpha[alpha < 0.008] = 0.0
@@ -948,12 +1009,16 @@ def build_scene(input_dir: Path, output_dir: Path, debug_dir: Path = None):
 
         # Zone 2.5D depth (with vertical architectural extrusion + bridge arch calibration)
         z_depth_full = estimate_zone_depth(
-            base_depth, aligned_rgb, alpha, zone_water_full, zcfg, horizon_y
+            diff_base_depth, aligned_rgb, alpha, zone_water_full, zcfg, horizon_y
         )
+        # Cache aligned RGB & depth so downstream wonder/upgrade zones can diff cleanly against this zone
+        zone_albedos_by_img[edit_stem] = aligned_rgb
+        zone_depths_by_img[edit_stem] = z_depth_full
+
         # Zone soft painterly normal
         z_normal_full = compute_painterly_normal(aligned_export_rgb, z_depth_full, alpha)
         # Zone emissive (firelights + curated warm windows strictly inside zone)
-        z_emissive_full = extract_zone_emissive(base_rgb, aligned_rgb, alpha, zcfg)
+        z_emissive_full = extract_zone_emissive(diff_base_rgb, aligned_rgb, alpha, zcfg)
 
         # Tight-crop all 4 channels to (x0, y0, cw, ch)
         z_albedo_crop = np.concatenate([aligned_export_rgb[y0:y1, x0:x1], a8_crop[..., None]], axis=-1)
@@ -1013,10 +1078,20 @@ def build_scene(input_dir: Path, output_dir: Path, debug_dir: Path = None):
             zone_entry["assets"]["water"] = water_asset_name
         if zcfg.get("l3Scene"):
             zone_entry["l3Scene"] = zcfg["l3Scene"]
+        if zcfg.get("requiresZone"):
+            zone_entry["requiresZone"] = zcfg["requiresZone"]
+        if zcfg.get("isWonder"):
+            zone_entry["isWonder"] = True
+        if zcfg.get("wonderId"):
+            zone_entry["wonderId"] = zcfg["wonderId"]
+        if zcfg.get("revealDuration"):
+            zone_entry["revealDuration"] = float(zcfg["revealDuration"])
+        if diff_base_stem:
+            zone_entry["diffBaseImage"] = diff_base_stem
         manifest_zones.append(zone_entry)
 
         print(
-            f"  [zone:{zid:8s}] rect=({x0},{y0},{cw}x{ch}) cov={zone_entry['metrics']['coveragePct']}% "
+            f"  [zone:{zid:13s}] rect=({x0},{y0},{cw}x{ch}) cov={zone_entry['metrics']['coveragePct']}% "
             f"shift=({measured_shift[0]:+.2f},{measured_shift[1]:+.2f})px "
             f"ring_dE={wb_stats['ringMedianDeltaE']} emiPx={zone_entry['metrics']['emissivePixels']}"
         )
@@ -1090,13 +1165,20 @@ def build_single_scene(input_dir: Path, output_dir: Path, debug_dir: Path = None
     h, w = base_rgb.shape[:2]
     print(f"[Style-E Single/L3] Loaded {base_path.name} ({w}x{h})")
 
-    # 1. Optional water & wind masks
+    # 1. Optional water (with Valve Flowmap) & wind masks (supports 'single' or 'farm' wheat-wave mode!)
     horizon_y = float(cfg.get("horizonY", 0.08))
+    base_rgb_export = base_rgb
     if cfg.get("hasWater", False):
-        water_mask = extract_water_mask(base_rgb, cfg.get("water", {}))
+        water_cfg = cfg.get("water", {})
+        flow_pts = water_cfg.get("flowPath")
+        flowmap_xy = build_river_flowmap(w, h, flow_pts) if flow_pts else None
+        water_mask = extract_water_mask(base_rgb, water_cfg, flowmap_xy)
+        if water_cfg.get("softenFoam", True):
+            base_rgb_export = soften_static_water_foam(base_rgb, water_mask)
     else:
         water_mask = np.zeros((h, w, 3), dtype=np.uint8)
-    wind_mask = extract_wind_mask(base_rgb, water_mask, horizon_y, mode="single", wind_cfg=cfg.get("wind", {}))
+    wind_mode = cfg.get("windMode", "single")
+    wind_mask = extract_wind_mask(base_rgb, water_mask, horizon_y, mode=wind_mode, wind_cfg=cfg.get("wind", {}))
 
     # 2. Smooth 2.5D depth with optional architectural depthPolygons for crisp close-up parallax
     depth = estimate_base_depth(base_rgb, water_mask, horizon_y)
@@ -1108,9 +1190,9 @@ def build_single_scene(input_dir: Path, output_dir: Path, debug_dir: Path = None
     depth = np.clip(depth, 0.02, 0.996)
 
     # 3. Soft painterly normals
-    normal = compute_painterly_normal(base_rgb, depth)
+    normal = compute_painterly_normal(base_rgb_export, depth)
 
-    # 4. Fire & molten-metal emissive extraction strictly around fireSeeds / firePolygons
+    # 4. Fire, molten-metal, lantern, gold-sanctuary & architectural window emissive extraction
     r = base_rgb[..., 0].astype(np.float32)
     b = base_rgb[..., 2].astype(np.float32)
     hsv = cv2.cvtColor(base_rgb, cv2.COLOR_RGB2HSV)
@@ -1135,7 +1217,7 @@ def build_single_scene(input_dir: Path, output_dir: Path, debug_dir: Path = None
         & (val >= 165)
         & ((r - b) >= 95)
     )
-    if emi_cfg.get("strictFireNearSeeds", True) and (len(seeds) > 0 or emi_cfg.get("firePolygons")):
+    if emi_cfg.get("strictFireNearSeeds", True):
         hot_fire &= fire_gate
 
     fire_clean = cv2.morphologyEx(hot_fire.astype(np.uint8), cv2.MORPH_OPEN, np.ones((2, 2), np.uint8)).astype(np.float32)
@@ -1156,9 +1238,56 @@ def build_single_scene(input_dir: Path, output_dir: Path, debug_dir: Path = None
         emissive[..., 1] += boost * 138.0
         emissive[..., 2] += boost * 44.0
 
+    # Optional restrained warm-gold sacred glow seeds
+    for gs in emi_cfg.get("goldGlowSeeds", []):
+        gx_u, gy_v = float(gs[0]), float(gs[1])
+        grad = float(gs[2]) if len(gs) > 2 else 0.03
+        gstr = float(gs[3]) if len(gs) > 3 else 0.55
+        cx, cy = gx_u * w, gy_v * h
+        rad_px = max(6.0, grad * w)
+        d2 = (xx - cx) ** 2 + (yy - cy) ** 2
+        g_env = np.exp(-d2 / (2.0 * (rad_px * 0.46) ** 2))
+        gold_catch = np.clip((r - b) / 68.0, 0.18, 1.15) * np.clip(val / 170.0, 0.25, 1.20)
+        g_boost = g_env * gold_catch * gstr
+        emissive[..., 0] += g_boost * 225.0
+        emissive[..., 1] += g_boost * 162.0
+        emissive[..., 2] += g_boost * 54.0
+
+    # Optional curated architectural window / colonnade lantern seeds & boxes (0 false lights on wheat/fields!)
+    if emi_cfg.get("enableWindows", False):
+        win_mask = np.zeros((h, w), dtype=np.float32)
+        for ws in emi_cfg.get("windowSeeds", []):
+            wx, wy = float(ws[0]) * w, float(ws[1]) * h
+            rx = float(ws[2]) if len(ws) > 2 else 4.5
+            ry = float(ws[3]) if len(ws) > 3 else 6.5
+            w_int = float(ws[4]) if len(ws) > 4 else 0.82
+            px0, px1 = max(0, int(wx - rx * 3.0)), min(w, int(wx + rx * 3.0) + 1)
+            py0, py1 = max(0, int(wy - ry * 3.0)), min(h, int(wy + ry * 3.0) + 1)
+            gx = (xx[py0:py1, px0:px1] - wx) / max(rx, 0.8)
+            gy = (yy[py0:py1, px0:px1] - wy) / max(ry, 0.8)
+            # Rounded-arch / soft window pane falloff (exponent 2.4 keeps window silhouette crisp yet painterly)
+            spot = np.exp(-0.5 * np.power(gx * gx + gy * gy, 1.2)) * w_int
+            win_mask[py0:py1, px0:px1] = np.maximum(win_mask[py0:py1, px0:px1], spot)
+
+        if emi_cfg.get("windowBoxes"):
+            gray = cv2.cvtColor(base_rgb, cv2.COLOR_RGB2GRAY).astype(np.float32)
+            local_bg = cv2.GaussianBlur(gray, (23, 23), 6.0)
+            box_mask = np.zeros((h, w), dtype=bool)
+            for x0, y0, x1, y1 in emi_cfg["windowBoxes"]:
+                box_mask[int(y0 * h):int(y1 * h), int(x0 * w):int(x1 * w)] = True
+            recessed = (box_mask & ((local_bg - gray) > 32.0) & (gray < 82.0)).astype(np.uint8)
+            recessed = cv2.morphologyEx(recessed, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
+            win_auto = cv2.GaussianBlur(recessed.astype(np.float32), (7, 7), 1.8) * 0.72
+            win_mask = np.maximum(win_mask, win_auto)
+
+        win_halo = cv2.GaussianBlur(win_mask, (11, 11), 2.8)
+        emissive[..., 0] += np.clip(win_mask * 0.90 + win_halo * 0.36, 0, 1) * 255.0
+        emissive[..., 1] += np.clip(win_mask * 0.66 + win_halo * 0.24, 0, 1) * 255.0
+        emissive[..., 2] += np.clip(win_mask * 0.26 + win_halo * 0.08, 0, 1) * 255.0
+
     emi_u8 = np.clip(np.round(emissive), 0, 255).astype(np.uint8)
 
-    save_webp(base_rgb, output_dir / "base.webp", quality=92)
+    save_webp(base_rgb_export, output_dir / "base.webp", quality=92)
     Image.fromarray(encode_rg16(depth), mode="RGB").save(
         output_dir / "base_depth.png", format="PNG", compress_level=6
     )
@@ -1201,13 +1330,16 @@ def build_single_scene(input_dir: Path, output_dir: Path, debug_dir: Path = None
         d_vis = (1.0 - np.clip(depth, 0, 1)) * 255.0
         d_col = cv2.cvtColor(cv2.applyColorMap(d_vis.astype(np.uint8), cv2.COLORMAP_INFERNO), cv2.COLOR_BGR2RGB)
         Image.fromarray(d_col).save(debug_dir / "debug_l3_depth.png")
-        night_prev = np.clip(base_rgb.astype(np.float32) * 0.24 + emi_u8.astype(np.float32) * 1.15, 0, 255).astype(np.uint8)
+        night_prev = np.clip(base_rgb_export.astype(np.float32) * 0.24 + emi_u8.astype(np.float32) * 1.15, 0, 255).astype(np.uint8)
         Image.fromarray(night_prev).save(debug_dir / "debug_l3_emissive.png")
         Image.fromarray(wind_mask).save(debug_dir / "debug_l3_wind.png")
+        Image.fromarray(water_mask).save(debug_dir / "debug_l3_water.png")
 
     total_kb = sum(p.stat().st_size for p in output_dir.glob("*") if p.is_file()) / 1024.0
     emi_px = int((emi_u8[..., 0] > 40).sum())
-    print(f"[Style-E Single/L3] Done! Output: {output_dir} ({total_kb:.1f} KB total, emiPx={emi_px})")
+    water_px = int((water_mask[..., 0] > 40).sum())
+    wind_px = int((np.maximum(wind_mask[..., 0], wind_mask[..., 1]) > 40).sum())
+    print(f"[Style-E Single/L3] Done! Output: {output_dir} ({total_kb:.1f} KB total, emiPx={emi_px}, waterPx={water_px}, windPx={wind_px})")
 
 
 def main():

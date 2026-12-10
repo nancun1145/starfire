@@ -1,0 +1,137 @@
+{
+  "sceneId": "bronze_land_l3_river",
+  "parentZoneId": "river",
+  "title": "河港商栈 · 近景码头 (L3)",
+  "subtitle": "方案 E 史诗厚涂油画 · 青铜石拱桥、Valve 流场活水、商船木栈与码头装货",
+  "era": 2,
+  "eraKey": "bronze",
+  "eraName": "青铜时代（陆地）",
+  "style": "E",
+  "styleName": "史诗厚涂油画风",
+  "baseImage": "base",
+  "horizonY": 0.06,
+  "sunRefDir": [-0.58, -0.42, 0.70],
+  "hasWater": true,
+  "water": {
+    "yMin": 0.39,
+    "corridorPolygon": [
+      [0.19, 0.41],
+      [0.999, 0.41],
+      [0.999, 0.999],
+      [0.24, 0.999],
+      [0.24, 0.74],
+      [0.19, 0.56]
+    ],
+    "corridorDilate": 13,
+    "closeKernel": 9,
+    "openKernel": 5,
+    "minArea": 240,
+    "maxHoleArea": 450,
+    "softenFoam": true,
+    "flowPath": [
+      [0.50, 0.40],
+      [0.50, 0.52],
+      [0.52, 0.65],
+      [0.56, 0.80],
+      [0.60, 0.97]
+    ]
+  },
+  "windMode": "single",
+  "wind": {
+    "maxY": 0.24
+  },
+  "depthPolygons": [
+    {
+      "name": "stone_arch_bridge",
+      "depth": 0.52,
+      "polygon": [[0.12, 0.22], [0.88, 0.24], [0.88, 0.56], [0.12, 0.56]]
+    },
+    {
+      "name": "moored_merchant_ship",
+      "depth": 0.22,
+      "polygon": [[0.62, 0.30], [0.93, 0.30], [0.93, 0.88], [0.62, 0.88]]
+    },
+    {
+      "name": "foreground_timber_jetty",
+      "depth": 0.16,
+      "polygon": [[0.00, 0.65], [0.75, 0.65], [0.75, 1.00], [0.00, 1.00]]
+    }
+  ],
+  "emissive": {
+    "strictFireNearSeeds": true,
+    "fireSeeds": [
+      [0.369, 0.215, 0.025],
+      [0.422, 0.195, 0.032],
+      [0.654, 0.215, 0.026],
+      [0.277, 0.520, 0.026]
+    ],
+    "firePolygons": [
+      [[0.348, 0.180], [0.390, 0.180], [0.390, 0.240], [0.348, 0.240]],
+      [[0.396, 0.155], [0.448, 0.155], [0.448, 0.228], [0.396, 0.228]],
+      [[0.632, 0.175], [0.676, 0.175], [0.676, 0.240], [0.632, 0.240]],
+      [[0.262, 0.492], [0.294, 0.492], [0.294, 0.550], [0.262, 0.550]]
+    ],
+    "enableWindows": true,
+    "windowBoxes": [],
+    "windowSeeds": [
+      [0.141, 0.185, 4.0, 5.5, 0.84],
+      [0.169, 0.189, 3.8, 5.2, 0.82],
+      [0.089, 0.238, 4.2, 6.2, 0.72],
+      [0.818, 0.115, 2.5, 4.5, 0.76],
+      [0.835, 0.115, 2.5, 4.5, 0.76],
+      [0.833, 0.258, 3.6, 5.0, 0.82],
+      [0.878, 0.285, 4.0, 5.6, 0.80],
+      [0.955, 0.242, 4.0, 5.6, 0.82],
+      [0.985, 0.242, 4.0, 5.6, 0.80]
+    ]
+  },
+  "pointLights": [
+    { "u": 0.369, "v": 0.215, "radius": 0.115, "color": [1.0, 0.46, 0.11], "intensity": 1.15, "flicker": 0.18, "kind": "brazier" },
+    { "u": 0.422, "v": 0.195, "radius": 0.135, "color": [1.0, 0.44, 0.10], "intensity": 1.32, "flicker": 0.20, "kind": "brazier" },
+    { "u": 0.654, "v": 0.215, "radius": 0.120, "color": [1.0, 0.46, 0.11], "intensity": 1.18, "flicker": 0.18, "kind": "brazier" },
+    { "u": 0.277, "v": 0.520, "radius": 0.185, "color": [1.0, 0.60, 0.18], "intensity": 1.30, "flicker": 0.10, "kind": "lantern" },
+    { "u": 0.915, "v": 0.440, "radius": 0.120, "color": [1.0, 0.56, 0.18], "intensity": 0.72, "flicker": 0.08, "kind": "window" }
+  ],
+  "fx": {
+    "braziers": [
+      { "u": 0.369, "v": 0.212, "scale": 0.82 },
+      { "u": 0.422, "v": 0.192, "scale": 1.02 },
+      { "u": 0.654, "v": 0.212, "scale": 0.85 }
+    ],
+    "heatSources": [
+      { "u": 0.369, "v": 0.188, "radius": 0.040, "strength": 0.90 },
+      { "u": 0.422, "v": 0.164, "radius": 0.050, "strength": 1.05 },
+      { "u": 0.654, "v": 0.188, "radius": 0.042, "strength": 0.90 }
+    ],
+    "jetties": [
+      { "u": 0.375, "v": 0.960, "scale": 0.95 },
+      { "u": 0.502, "v": 0.945, "scale": 1.05 },
+      { "u": 0.618, "v": 0.915, "scale": 1.00 },
+      { "u": 0.726, "v": 0.875, "scale": 0.95 },
+      { "u": 0.835, "v": 0.850, "scale": 1.12 }
+    ],
+    "actor": {
+      "image": "l3_porter_15f.webp",
+      "cols": 5,
+      "rows": 3,
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "frameCount": 15,
+      "anchor": [128, 235],
+      "u": 0.502,
+      "v": 0.842,
+      "scale": 0.94,
+      "fps": 12.0,
+      "eventFrames": [8, 9],
+      "eventType": "water_splash",
+      "eventU": 0.640,
+      "eventV": 0.768,
+      "bouncePos": [0.06, 0.45],
+      "bounceColor": [1.0, 0.58, 0.18],
+      "bounceIntensity": 0.30,
+      "bounceFalloff": 4.0,
+      "nightAmbientScale": 0.64
+    },
+    "sunbeams": true
+  }
+}

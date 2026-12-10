@@ -1,0 +1,114 @@
+{
+  "sceneId": "bronze_land_l3_center",
+  "parentZoneId": "center",
+  "title": "城邦王庭 · 近景神殿 (L3)",
+  "subtitle": "方案 E 史诗厚涂油画 · 王庭祭台、圣火铜盆、柱廊雕纹与昼夜同源光照",
+  "era": 2,
+  "eraKey": "bronze",
+  "eraName": "青铜时代（陆地）",
+  "style": "E",
+  "styleName": "史诗厚涂油画风",
+  "baseImage": "base",
+  "horizonY": 0.06,
+  "sunRefDir": [-0.58, -0.42, 0.70],
+  "hasWater": false,
+  "windMode": "single",
+  "wind": {
+    "maxY": 0.26
+  },
+  "depthPolygons": [
+    {
+      "name": "sun_temple_dome_bg",
+      "depth": 0.74,
+      "polygon": [[0.20, 0.02], [0.68, 0.02], [0.68, 0.28], [0.20, 0.28]]
+    },
+    {
+      "name": "colonnade_wings",
+      "depth": 0.46,
+      "polygon": [[0.00, 0.16], [1.00, 0.16], [1.00, 0.68], [0.00, 0.68]]
+    },
+    {
+      "name": "foreground_brazier",
+      "depth": 0.20,
+      "polygon": [[0.60, 0.62], [0.74, 0.62], [0.75, 0.94], [0.59, 0.94]]
+    },
+    {
+      "name": "foreground_plaza",
+      "depth": 0.16,
+      "polygon": [[0.00, 0.72], [1.00, 0.72], [1.00, 1.00], [0.00, 1.00]]
+    }
+  ],
+  "emissive": {
+    "strictFireNearSeeds": true,
+    "fireSeeds": [
+      [0.675, 0.680, 0.048],
+      [0.111, 0.505, 0.022],
+      [0.371, 0.530, 0.020],
+      [0.745, 0.535, 0.018],
+      [0.900, 0.525, 0.020]
+    ],
+    "firePolygons": [
+      [[0.635, 0.610], [0.715, 0.610], [0.715, 0.725], [0.635, 0.725]]
+    ],
+    "goldGlowSeeds": [
+      [0.498, 0.088, 0.048, 0.46]
+    ],
+    "enableWindows": true,
+    "windowBoxes": [],
+    "windowSeeds": [
+      [0.254, 0.095, 2.5, 4.2, 0.74],
+      [0.271, 0.100, 2.5, 4.2, 0.74],
+      [0.285, 0.105, 2.4, 4.0, 0.68],
+      [0.404, 0.162, 2.2, 3.8, 0.72],
+      [0.417, 0.166, 2.2, 3.8, 0.70],
+      [0.111, 0.506, 6.0, 9.0, 0.88],
+      [0.371, 0.530, 5.5, 8.5, 0.86],
+      [0.745, 0.535, 5.0, 8.0, 0.84],
+      [0.900, 0.525, 5.5, 8.5, 0.86]
+    ]
+  },
+  "pointLights": [
+    { "u": 0.675, "v": 0.695, "radius": 0.250, "color": [1.0, 0.48, 0.12], "intensity": 1.45, "flicker": 0.20, "kind": "brazier" },
+    { "u": 0.111, "v": 0.505, "radius": 0.125, "color": [1.0, 0.56, 0.18], "intensity": 1.05, "flicker": 0.12, "kind": "lantern" },
+    { "u": 0.371, "v": 0.530, "radius": 0.115, "color": [1.0, 0.56, 0.18], "intensity": 0.98, "flicker": 0.12, "kind": "lantern" },
+    { "u": 0.745, "v": 0.535, "radius": 0.105, "color": [1.0, 0.56, 0.18], "intensity": 0.92, "flicker": 0.12, "kind": "lantern" },
+    { "u": 0.900, "v": 0.525, "radius": 0.115, "color": [1.0, 0.56, 0.18], "intensity": 1.00, "flicker": 0.12, "kind": "lantern" }
+  ],
+  "fx": {
+    "braziers": [
+      { "u": 0.675, "v": 0.682, "scale": 1.35 }
+    ],
+    "heatSources": [
+      { "u": 0.675, "v": 0.640, "radius": 0.075, "strength": 1.15 }
+    ],
+    "banners": [
+      { "u": 0.242, "v": 0.068, "scale": 0.92, "color": "crimson" },
+      { "u": 0.388, "v": 0.132, "scale": 0.82, "color": "gold" },
+      { "u": 0.646, "v": 0.222, "scale": 0.78, "color": "crimson" }
+    ],
+    "actor": {
+      "image": "l3_priest_15f.webp",
+      "cols": 5,
+      "rows": 3,
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "frameCount": 15,
+      "anchor": [128, 234],
+      "u": 0.548,
+      "v": 0.892,
+      "scale": 0.98,
+      "fps": 12.0,
+      "eventFrames": [8, 9],
+      "eventType": "incense_sparks",
+      "eventU": 0.665,
+      "eventV": 0.675,
+      "bouncePos": [0.92, 0.55],
+      "bounceColor": [1.0, 0.48, 0.12],
+      "bounceIntensity": 0.44,
+      "bounceFalloff": 3.8,
+      "nightAmbientScale": 0.64
+    },
+    "ambientDust": true,
+    "sunbeams": true
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "image": "l3_smith_15f.webp",
+  "cols": 5,
+  "rows": 3,
+  "frameCount": 15,
+  "frameWidth": 256,
+  "frameHeight": 256,
+  "anchor": [
+    128,
+    236
+  ],
+  "fps": 13.5,
+  "eventFrames": [
+    8,
+    9
+  ]
+}

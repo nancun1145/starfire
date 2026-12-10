@@ -31,7 +31,7 @@
       "id": "quarry",
       "name": "铜锡矿堡",
       "shortLabel": "建铜锡矿堡",
-      "hint": "大型露天采石场、铜锡双矿井、木质滑轮吊机与矿堡石墙",
+      "hint": "大型露天采石场、铜锡双矿井、木质滑轮吊机与矿堡石墙 · 点击进入 L3 近景矿崖",
       "zOrder": 1,
       "triggerBuildings": [
         "quarry_pit",
@@ -131,13 +131,21 @@
           "ringMedianDeltaE": 1.41
         },
         "emissivePixels": 592
+      },
+      "l3Scene": {
+        "sceneDir": "./assets/scenes_e/bronze_land_l3_quarry",
+        "title": "铜锡矿堡 · 近景矿崖 (L3)",
+        "focusUV": [
+          0.13,
+          0.275
+        ]
       }
     },
     {
       "id": "farm",
       "name": "灌溉良田",
       "shortLabel": "建灌溉良田",
-      "hint": "阶梯金黄麦田、石砌高架水渠、灌溉渠道与夯砖大粮仓",
+      "hint": "阶梯金黄麦田、石砌高架水渠、灌溉渠道与夯砖大粮仓 · 点击进入 L3 近景麦田",
       "zOrder": 1,
       "triggerBuildings": [
         "farm",
@@ -210,14 +218,22 @@
           ],
           "ringMedianDeltaE": 1.73
         },
-        "emissivePixels": 1521
+        "emissivePixels": 120
+      },
+      "l3Scene": {
+        "sceneDir": "./assets/scenes_e/bronze_land_l3_farm",
+        "title": "灌溉良田 · 近景麦田 (L3)",
+        "focusUV": [
+          0.615,
+          0.46
+        ]
       }
     },
     {
       "id": "center",
       "name": "城邦王庭",
       "shortLabel": "建王庭",
-      "hint": "城邦中枢、夯砖民居、集市金库、剧场神庙与圣塔",
+      "hint": "城邦中枢、夯砖民居、集市金库、剧场神庙与圣塔 · 点击进入 L3 近景王庭",
       "zOrder": 2,
       "triggerBuildings": [
         "housing",
@@ -370,6 +386,14 @@
           "ringMedianDeltaE": 2.0
         },
         "emissivePixels": 629
+      },
+      "l3Scene": {
+        "sceneDir": "./assets/scenes_e/bronze_land_l3_center",
+        "title": "城邦王庭 · 近景神殿 (L3)",
+        "focusUV": [
+          0.505,
+          0.255
+        ]
       }
     },
     {
@@ -556,7 +580,7 @@
       "id": "river",
       "name": "河港商栈",
       "shortLabel": "建河港商栈",
-      "hint": "商船码头、被动商路、石墙兵营与密探行会",
+      "hint": "商船码头、被动商路、石墙兵营与密探行会 · 点击进入 L3 近景码头",
       "zOrder": 4,
       "triggerBuildings": [
         "harbor_wharf",
@@ -877,7 +901,189 @@
           "ringMedianDeltaE": 2.24
         },
         "emissivePixels": 2959
+      },
+      "l3Scene": {
+        "sceneDir": "./assets/scenes_e/bronze_land_l3_river",
+        "title": "河港商栈 · 近景码头 (L3)",
+        "focusUV": [
+          0.56,
+          0.735
+        ]
       }
+    },
+    {
+      "id": "wonder_bronze",
+      "name": "青铜太阳阶梯塔",
+      "shortLabel": "建太阳阶梯塔",
+      "hint": "青铜奇观 · 三层青铜柱廊与鎏金日轮顶殿矗立城邦中轴 · 点击进入王庭 L3",
+      "zOrder": 5,
+      "triggerBuildings": [
+        "ziggurat_blueprint"
+      ],
+      "triggerLabels": [
+        "青铜奇观",
+        "三层青铜回廊",
+        "鎏金日轮顶殿"
+      ],
+      "rect": {
+        "x": 525,
+        "y": 45,
+        "w": 292,
+        "h": 176
+      },
+      "hotspot": {
+        "x": 0.485,
+        "y": 0.165,
+        "radius": 0.1,
+        "labelOffset": [
+          0.0,
+          -0.02
+        ]
+      },
+      "assets": {
+        "albedo": "zone_wonder_bronze.webp",
+        "depth": "zone_wonder_bronze_depth.png",
+        "normal": "zone_wonder_bronze_normal.webp",
+        "emissive": "zone_wonder_bronze_emissive.webp",
+        "wind": "zone_wonder_bronze_wind.webp"
+      },
+      "pointLights": [
+        {
+          "u": 0.483,
+          "v": 0.12,
+          "radius": 0.05,
+          "color": [
+            1.0,
+            0.7,
+            0.22
+          ],
+          "intensity": 0.82,
+          "flicker": 0.08,
+          "kind": "brazier"
+        },
+        {
+          "u": 0.478,
+          "v": 0.162,
+          "radius": 0.036,
+          "color": [
+            1.0,
+            0.5,
+            0.12
+          ],
+          "intensity": 0.96,
+          "flicker": 0.18,
+          "kind": "brazier"
+        },
+        {
+          "u": 0.435,
+          "v": 0.165,
+          "radius": 0.032,
+          "color": [
+            1.0,
+            0.48,
+            0.12
+          ],
+          "intensity": 0.88,
+          "flicker": 0.18,
+          "kind": "brazier"
+        },
+        {
+          "u": 0.534,
+          "v": 0.165,
+          "radius": 0.032,
+          "color": [
+            1.0,
+            0.48,
+            0.12
+          ],
+          "intensity": 0.88,
+          "flicker": 0.2,
+          "kind": "brazier"
+        }
+      ],
+      "fx": {
+        "braziers": [
+          {
+            "u": 0.435,
+            "v": 0.162,
+            "scale": 0.9
+          },
+          {
+            "u": 0.478,
+            "v": 0.159,
+            "scale": 0.95
+          },
+          {
+            "u": 0.534,
+            "v": 0.162,
+            "scale": 0.9
+          }
+        ],
+        "heatSources": [
+          {
+            "u": 0.435,
+            "v": 0.155,
+            "radius": 0.022,
+            "strength": 0.85
+          },
+          {
+            "u": 0.478,
+            "v": 0.151,
+            "radius": 0.024,
+            "strength": 0.95
+          },
+          {
+            "u": 0.534,
+            "v": 0.155,
+            "radius": 0.022,
+            "strength": 0.85
+          },
+          {
+            "u": 0.483,
+            "v": 0.112,
+            "radius": 0.028,
+            "strength": 0.55
+          }
+        ]
+      },
+      "metrics": {
+        "coveragePct": 2.48,
+        "measuredShiftPx": [
+          -0.003,
+          0.001
+        ],
+        "appliedShiftPx": [
+          0.0,
+          0.0
+        ],
+        "colorAlignment": {
+          "gains": [
+            1.0,
+            1.0,
+            0.9927
+          ],
+          "biases": [
+            0.0,
+            1.0,
+            0.96
+          ],
+          "ringMedianDeltaE": 2.0
+        },
+        "emissivePixels": 3919
+      },
+      "l3Scene": {
+        "sceneDir": "./assets/scenes_e/bronze_land_l3_center",
+        "title": "城邦王庭 · 近景神殿 (L3)",
+        "focusUV": [
+          0.485,
+          0.175
+        ]
+      },
+      "requiresZone": "center",
+      "isWonder": true,
+      "wonderId": "bronze",
+      "revealDuration": 1.5,
+      "diffBaseImage": "edit_center"
     }
   ]
 }

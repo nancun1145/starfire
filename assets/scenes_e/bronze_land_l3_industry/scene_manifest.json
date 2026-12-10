@@ -236,22 +236,43 @@
         "v": 0.946
       }
     ],
-    "smithActor": {
-      "image": "l3_smith_4f.webp",
-      "frameWidth": 192,
+    "actor": {
+      "image": "l3_smith_15f.webp",
+      "cols": 5,
+      "rows": 3,
+      "frameWidth": 256,
       "frameHeight": 256,
-      "frameCount": 4,
+      "frameCount": 15,
       "anchor": [
-        76,
-        248
+        128,
+        236
       ],
-      "u": 0.594,
-      "v": 0.896,
-      "scale": 0.88,
+      "u": 0.602,
+      "v": 0.892,
+      "scale": 0.96,
+      "fps": 13.5,
+      "eventFrames": [
+        8,
+        9
+      ],
+      "eventType": "anvil_sparks",
+      "eventU": 0.648,
+      "eventV": 0.768,
       "strikeU": 0.648,
       "strikeV": 0.768,
-      "cycleSec": 1.35,
-      "strikeFrame": 2
+      "strikeFrame": 9,
+      "bouncePos": [
+        0.92,
+        0.64
+      ],
+      "bounceColor": [
+        1.0,
+        0.38,
+        0.08
+      ],
+      "bounceIntensity": 0.42,
+      "bounceFalloff": 4.8,
+      "nightAmbientScale": 0.6
     },
     "sunbeams": true
   },

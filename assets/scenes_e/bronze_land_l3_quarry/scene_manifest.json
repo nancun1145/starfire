@@ -1,0 +1,151 @@
+{
+  "version": 2,
+  "mode": "single",
+  "sceneId": "bronze_land_l3_quarry",
+  "parentZoneId": "quarry",
+  "title": "铜锡矿堡 · 近景矿崖 (L3)",
+  "subtitle": "方案 E 史诗厚涂油画 · 阶梯玄武岩崖、三角滑轮吊机、火把矿洞与矿工凿岩",
+  "era": 2,
+  "eraKey": "bronze",
+  "eraName": "青铜时代（陆地）",
+  "style": "E",
+  "styleName": "史诗厚涂油画风",
+  "resolution": [
+    1344,
+    756
+  ],
+  "horizonY": 0.06,
+  "sunRefDir": [
+    -0.58,
+    -0.42,
+    0.7
+  ],
+  "base": {
+    "albedo": "base.webp",
+    "depth": "base_depth.png",
+    "normal": "base_normal.webp",
+    "emissive": "base_emissive.webp",
+    "waterMask": "water_mask.webp",
+    "windMask": "wind_mask.webp"
+  },
+  "pointLights": [
+    {
+      "u": 0.135,
+      "v": 0.488,
+      "radius": 0.21,
+      "color": [
+        1.0,
+        0.42,
+        0.09
+      ],
+      "intensity": 1.48,
+      "flicker": 0.22,
+      "kind": "brazier"
+    },
+    {
+      "u": 0.29,
+      "v": 0.48,
+      "radius": 0.2,
+      "color": [
+        1.0,
+        0.42,
+        0.09
+      ],
+      "intensity": 1.42,
+      "flicker": 0.2,
+      "kind": "brazier"
+    },
+    {
+      "u": 0.205,
+      "v": 0.525,
+      "radius": 0.17,
+      "color": [
+        1.0,
+        0.34,
+        0.06
+      ],
+      "intensity": 1.05,
+      "flicker": 0.16,
+      "kind": "forge"
+    },
+    {
+      "u": 0.215,
+      "v": 0.185,
+      "radius": 0.09,
+      "color": [
+        1.0,
+        0.52,
+        0.16
+      ],
+      "intensity": 0.52,
+      "flicker": 0.08,
+      "kind": "lantern"
+    }
+  ],
+  "fx": {
+    "braziers": [
+      {
+        "u": 0.135,
+        "v": 0.484,
+        "scale": 0.96
+      },
+      {
+        "u": 0.29,
+        "v": 0.476,
+        "scale": 0.9
+      }
+    ],
+    "heatSources": [
+      {
+        "u": 0.135,
+        "v": 0.46,
+        "radius": 0.048,
+        "strength": 0.95
+      },
+      {
+        "u": 0.29,
+        "v": 0.454,
+        "radius": 0.045,
+        "strength": 0.9
+      }
+    ],
+    "actor": {
+      "image": "l3_miner_15f.webp",
+      "cols": 5,
+      "rows": 3,
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "frameCount": 15,
+      "anchor": [
+        128,
+        237
+      ],
+      "u": 0.668,
+      "v": 0.896,
+      "scale": 0.92,
+      "fps": 13.5,
+      "eventFrames": [
+        8,
+        9
+      ],
+      "eventType": "rock_chips",
+      "eventU": 0.746,
+      "eventV": 0.778,
+      "bouncePos": [
+        0.15,
+        0.45
+      ],
+      "bounceColor": [
+        1.0,
+        0.45,
+        0.12
+      ],
+      "bounceIntensity": 0.12,
+      "bounceFalloff": 3.6,
+      "nightAmbientScale": 0.66
+    },
+    "ambientDust": true,
+    "sunbeams": true
+  },
+  "zones": []
+}

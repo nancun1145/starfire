@@ -1,0 +1,128 @@
+{
+  "version": 2,
+  "mode": "single",
+  "sceneId": "bronze_land_l3_farm",
+  "parentZoneId": "farm",
+  "title": "灌溉良田 · 近景麦田 (L3)",
+  "subtitle": "方案 E 史诗厚涂油画 · 高架石拱水渠活水、风吹麦浪与粮仓夜灯",
+  "era": 2,
+  "eraKey": "bronze",
+  "eraName": "青铜时代（陆地）",
+  "style": "E",
+  "styleName": "史诗厚涂油画风",
+  "resolution": [
+    1344,
+    756
+  ],
+  "horizonY": 0.13,
+  "sunRefDir": [
+    -0.58,
+    -0.42,
+    0.7
+  ],
+  "base": {
+    "albedo": "base.webp",
+    "depth": "base_depth.png",
+    "normal": "base_normal.webp",
+    "emissive": "base_emissive.webp",
+    "waterMask": "water_mask.webp",
+    "windMask": "wind_mask.webp"
+  },
+  "pointLights": [
+    {
+      "u": 0.78,
+      "v": 0.425,
+      "radius": 0.13,
+      "color": [
+        1.0,
+        0.58,
+        0.18
+      ],
+      "intensity": 0.85,
+      "flicker": 0.08,
+      "kind": "lantern"
+    },
+    {
+      "u": 0.65,
+      "v": 0.365,
+      "radius": 0.105,
+      "color": [
+        1.0,
+        0.56,
+        0.18
+      ],
+      "intensity": 0.68,
+      "flicker": 0.07,
+      "kind": "window"
+    },
+    {
+      "u": 0.869,
+      "v": 0.39,
+      "radius": 0.085,
+      "color": [
+        1.0,
+        0.58,
+        0.18
+      ],
+      "intensity": 0.55,
+      "flicker": 0.06,
+      "kind": "window"
+    }
+  ],
+  "fx": {
+    "jetties": [
+      {
+        "u": 0.225,
+        "v": 0.455,
+        "scale": 0.52
+      },
+      {
+        "u": 0.325,
+        "v": 0.605,
+        "scale": 0.58
+      },
+      {
+        "u": 0.52,
+        "v": 0.78,
+        "scale": 0.5
+      }
+    ],
+    "actor": {
+      "image": "l3_farmer_15f.webp",
+      "cols": 5,
+      "rows": 3,
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "frameCount": 15,
+      "anchor": [
+        131,
+        233
+      ],
+      "u": 0.638,
+      "v": 0.885,
+      "scale": 0.94,
+      "fps": 12.5,
+      "eventFrames": [
+        7,
+        8
+      ],
+      "eventType": "wheat_chaff",
+      "eventU": 0.708,
+      "eventV": 0.785,
+      "bouncePos": [
+        0.5,
+        0.5
+      ],
+      "bounceColor": [
+        1.0,
+        0.75,
+        0.35
+      ],
+      "bounceIntensity": 0.0,
+      "bounceFalloff": 3.2,
+      "nightAmbientScale": 0.72
+    },
+    "sunbeams": true
+  },
+  "zones": []
+}

@@ -1,0 +1,17 @@
+{
+  "image": "l3_farmer_15f.webp",
+  "cols": 5,
+  "rows": 3,
+  "frameCount": 15,
+  "frameWidth": 256,
+  "frameHeight": 256,
+  "anchor": [
+    131,
+    233
+  ],
+  "fps": 12.5,
+  "eventFrames": [
+    7,
+    8
+  ]
+}

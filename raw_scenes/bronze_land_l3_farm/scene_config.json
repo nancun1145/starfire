@@ -1,0 +1,113 @@
+{
+  "sceneId": "bronze_land_l3_farm",
+  "parentZoneId": "farm",
+  "title": "灌溉良田 · 近景麦田 (L3)",
+  "subtitle": "方案 E 史诗厚涂油画 · 高架石拱水渠活水、风吹麦浪与粮仓夜灯",
+  "era": 2,
+  "eraKey": "bronze",
+  "eraName": "青铜时代（陆地）",
+  "style": "E",
+  "styleName": "史诗厚涂油画风",
+  "baseImage": "base",
+  "horizonY": 0.13,
+  "sunRefDir": [-0.58, -0.42, 0.70],
+  "hasWater": true,
+  "water": {
+    "yMin": 0.175,
+    "corridorPolygons": [
+      [[0.00, 0.280], [0.22, 0.270], [0.46, 0.240], [0.56, 0.215], [0.42, 0.175], [0.46, 0.175], [0.58, 0.218], [0.57, 0.255], [0.44, 0.285], [0.22, 0.315], [0.00, 0.330]],
+      [[0.16, 0.290], [0.24, 0.295], [0.26, 0.440], [0.35, 0.490], [0.37, 0.585], [0.55, 0.675], [0.58, 0.780], [0.45, 0.999], [0.23, 0.999], [0.41, 0.835], [0.46, 0.735], [0.34, 0.640], [0.27, 0.585], [0.27, 0.505], [0.18, 0.455]]
+    ],
+    "corridorDilate": 9,
+    "closeKernel": 7,
+    "openKernel": 5,
+    "minArea": 110,
+    "maxHoleArea": 240,
+    "softenFoam": false,
+    "flowPath": [
+      [0.43, 0.19],
+      [0.54, 0.23],
+      [0.39, 0.265],
+      [0.21, 0.295],
+      [0.205, 0.395],
+      [0.255, 0.468],
+      [0.312, 0.565],
+      [0.410, 0.642],
+      [0.505, 0.715],
+      [0.515, 0.785],
+      [0.442, 0.875],
+      [0.345, 0.965]
+    ]
+  },
+  "windMode": "farm",
+  "wind": {
+    "excludeBoxes": [
+      [0.580, 0.230, 0.930, 0.555],
+      [0.000, 0.240, 0.575, 0.485]
+    ]
+  },
+  "depthPolygons": [
+    {
+      "name": "aqueduct_structure",
+      "depth": 0.48,
+      "polygon": [[0.00, 0.25], [0.57, 0.22], [0.57, 0.48], [0.00, 0.48]]
+    },
+    {
+      "name": "granaries_terrace",
+      "depth": 0.42,
+      "polygon": [[0.58, 0.22], [0.94, 0.22], [0.94, 0.56], [0.58, 0.56]]
+    },
+    {
+      "name": "foreground_wheat_and_path",
+      "depth": 0.16,
+      "polygon": [[0.00, 0.66], [1.00, 0.66], [1.00, 1.00], [0.00, 1.00]]
+    }
+  ],
+  "emissive": {
+    "strictFireNearSeeds": true,
+    "fireSeeds": [],
+    "enableWindows": true,
+    "windowBoxes": [],
+    "windowSeeds": [
+      [0.619, 0.343, 4.5, 5.8, 0.88],
+      [0.680, 0.378, 5.5, 11.0, 0.56],
+      [0.780, 0.418, 8.0, 14.0, 0.64],
+      [0.869, 0.386, 5.0, 7.2, 0.88]
+    ]
+  },
+  "pointLights": [
+    { "u": 0.780, "v": 0.425, "radius": 0.130, "color": [1.0, 0.58, 0.18], "intensity": 0.85, "flicker": 0.08, "kind": "lantern" },
+    { "u": 0.650, "v": 0.365, "radius": 0.105, "color": [1.0, 0.56, 0.18], "intensity": 0.68, "flicker": 0.07, "kind": "window" },
+    { "u": 0.869, "v": 0.390, "radius": 0.085, "color": [1.0, 0.58, 0.18], "intensity": 0.55, "flicker": 0.06, "kind": "window" }
+  ],
+  "fx": {
+    "jetties": [
+      { "u": 0.225, "v": 0.455, "scale": 0.52 },
+      { "u": 0.325, "v": 0.605, "scale": 0.58 },
+      { "u": 0.520, "v": 0.780, "scale": 0.50 }
+    ],
+    "actor": {
+      "image": "l3_farmer_15f.webp",
+      "cols": 5,
+      "rows": 3,
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "frameCount": 15,
+      "anchor": [131, 233],
+      "u": 0.638,
+      "v": 0.885,
+      "scale": 0.94,
+      "fps": 12.5,
+      "eventFrames": [7, 8],
+      "eventType": "wheat_chaff",
+      "eventU": 0.708,
+      "eventV": 0.785,
+      "bouncePos": [0.50, 0.50],
+      "bounceColor": [1.0, 0.75, 0.35],
+      "bounceIntensity": 0.0,
+      "bounceFalloff": 3.2,
+      "nightAmbientScale": 0.72
+    },
+    "sunbeams": true
+  }
+}
