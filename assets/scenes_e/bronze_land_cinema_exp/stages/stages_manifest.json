@@ -205,7 +205,15 @@
           "kind": "brazier"
         }
       ],
-      "fx": {},
+      "fx": {
+        "braziers": [
+          {
+            "u": 0.62,
+            "v": 0.236,
+            "scale": 0.48
+          }
+        ]
+      },
       "metrics": {
         "coveragePct": 4.79,
         "measuredShiftPx": [
@@ -243,7 +251,7 @@
       "rect": {
         "x": 192,
         "y": 367,
-        "w": 269,
+        "w": 267,
         "h": 125
       },
       "hotspot": {
@@ -286,6 +294,13 @@
             "driftX": 0.38
           }
         ],
+        "furnaces": [
+          {
+            "u": 0.234,
+            "v": 0.573,
+            "scale": 0.5
+          }
+        ],
         "heatSources": [
           {
             "u": 0.234,
@@ -296,7 +311,7 @@
         ]
       },
       "metrics": {
-        "coveragePct": 2.03,
+        "coveragePct": 2.08,
         "measuredShiftPx": [
           0.001,
           -0.0
@@ -307,18 +322,18 @@
         ],
         "colorAlignment": {
           "gains": [
-            1.0091,
+            1.0059,
             1.0,
-            0.9737
+            0.9691
           ],
           "biases": [
-            -0.17,
-            0.0,
-            1.63
+            0.24,
+            1.0,
+            1.92
           ],
           "ringMedianDeltaE": 2.24
         },
-        "emissivePixels": 561
+        "emissivePixels": 560
       }
     },
     {
@@ -512,10 +527,10 @@
       "revealDuration": 1.3,
       "diffBaseImage": "edit_center",
       "replacesCenterCutoutRect": [
-        0.43,
-        0.08,
-        0.545,
-        0.175
+        0.405,
+        0.05,
+        0.597,
+        0.2
       ]
     }
   ]

@@ -143,15 +143,15 @@
       },
       "zOrder": 3,
       "requiresZone": null,
-      "bytes": 265424,
+      "bytes": 253922,
       "measuredShiftPx": [
-        -0.0436,
-        -0.1022
+        -0.0454,
+        -0.1067
       ],
-      "maxAbsShiftPx": 0.1022,
-      "phaseCorrResponse": 0.9568,
-      "seamBandMeanErrVsFullSR": 1.773,
-      "outerContextMatchDiff": 0.068
+      "maxAbsShiftPx": 0.1067,
+      "phaseCorrResponse": 0.9573,
+      "seamBandMeanErrVsFullSR": 2.431,
+      "outerContextMatchDiff": 3.16
     },
     "river": {
       "id": "river",
@@ -338,9 +338,9 @@
     "alphaModeZones": "INTER_CUBIC",
     "alphaModeCutouts": "2xNomosUni neural alpha SR + deadzone lock"
   },
-  "maxShiftPx": 0.1022,
-  "totalBytes": 3955600,
-  "totalMB": 3.772,
+  "maxShiftPx": 0.1067,
+  "totalBytes": 3942172,
+  "totalMB": 3.76,
   "zonesStage1": {
     "farm": {
       "id": "farm",
@@ -440,31 +440,31 @@
       "stage": 1,
       "file": "zone_industry_s1_2k.webp",
       "source": "assets/scenes_e/bronze_land_cinema_exp/stages/zone_industry_s1.webp",
-      "width": 538,
+      "width": 534,
       "height": 250,
       "rect": {
         "x": 192,
         "y": 367,
-        "w": 269,
+        "w": 267,
         "h": 125
       },
       "rect2k": {
         "x": 384,
         "y": 734,
-        "w": 538,
+        "w": 534,
         "h": 250
       },
       "zOrder": 3,
       "requiresZone": null,
-      "bytes": 68382,
+      "bytes": 66122,
       "measuredShiftPx": [
-        -0.0471,
-        -0.0489
+        -0.0313,
+        -0.0233
       ],
-      "maxAbsShiftPx": 0.0489,
-      "phaseCorrResponse": 0.9626,
-      "seamBandMeanErrVsFullSR": 3.111,
-      "outerContextMatchDiff": 3.453
+      "maxAbsShiftPx": 0.0313,
+      "phaseCorrResponse": 0.9701,
+      "seamBandMeanErrVsFullSR": 3.09,
+      "outerContextMatchDiff": 3.446
     },
     "river": {
       "id": "river",
@@ -518,15 +518,15 @@
       },
       "zOrder": 5,
       "requiresZone": "center",
-      "bytes": 49244,
+      "bytes": 49578,
       "measuredShiftPx": [
-        -0.0107,
-        -0.0481
+        -0.0297,
+        -0.0619
       ],
-      "maxAbsShiftPx": 0.0481,
-      "phaseCorrResponse": 0.9649,
-      "seamBandMeanErrVsFullSR": 1.106,
-      "outerContextMatchDiff": 1.474
+      "maxAbsShiftPx": 0.0619,
+      "phaseCorrResponse": 0.9639,
+      "seamBandMeanErrVsFullSR": 1.11,
+      "outerContextMatchDiff": 1.473
     }
   }
 }

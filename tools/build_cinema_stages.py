@@ -30,6 +30,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 from PIL import Image, ImageDraw
+from scipy.ndimage import distance_transform_edt
 
 # Reuse exact Style E packing algorithms from build_painterly_scene.py
 TOOLS_DIR = Path(__file__).resolve().parent
@@ -108,72 +109,142 @@ def extract_stage1_cutout_silhouette(
     gx = (np.arange(x, x + w, dtype=np.float32) / float(W))[None, :]
 
     if zone_id == "wonder_bronze":
-        # Diff vs base_wild cleanly isolates ALL new construction geometry (unfinished
-        # stone tiers + wooden scaffolding + crane boom/ropes/block + torch towers)
-        # while strictly rejecting the sky gap where edit_center's old dome used to be!
-        raw_m = smoothstep(lo, hi, d_wild) * not_sky * smoothstep(0.10, 0.36, z_a_crop)
-        # Preserve thin dark wooden crane cables/beams cleanly against bright sky
-        dark_timber = smoothstep(162.0, 112.0, lum_e) * smoothstep(lo * 0.85, hi * 0.90, d_wild) * smoothstep(0.08, 0.30, z_a_crop)
-        raw_m = np.maximum(raw_m, dark_timber)
+        # Lab + luminance-drop foreground segmentation against base_wild sky/mountains:
+        # Cleanly punches out ALL pale daytime sky & hazy distant-mountain openings inside
+        # the crane truss and left/right X-braced wooden scaffolding while keeping every thin
+        # crane rope, pulley, hoisted sandstone block, timber beam & masonry tier 100% crisp!
+        edit_u8 = np.clip(np.rint(edit_crop), 0, 255).astype(np.uint8)
+        e_lab = cv2.cvtColor(edit_u8, cv2.COLOR_RGB2LAB).astype(np.float32)
+        e_hsv = cv2.cvtColor(edit_u8, cv2.COLOR_RGB2HSV).astype(np.float32)
+
+        lum_w = wild_crop[..., 0] * 0.299 + wild_crop[..., 1] * 0.587 + wild_crop[..., 2] * 0.114
+        dl_dark = lum_w - lum_e  # positive when foreground is darker than wild sky/mountains
+        b_star_e = e_lab[..., 2] - 128.0
+        sat_e = e_hsv[..., 1]
+
+        # 1) Dark timber / crane / scaffolding / shaded masonry strokes
+        fg_dark = smoothstep(16.0, 32.0, dl_dark)
+        # 2) Warm golden sandstone / sunlit timber / bright fire cores
+        fg_warm = (
+            smoothstep(15.5, 21.5, b_star_e)
+            * smoothstep(46.0, 72.0, sat_e)
+            * smoothstep(36.0, 54.0, warm_e)
+            * smoothstep(14.0, 28.0, d_wild)
+        )
+        # 3) Local dark linear stroke boost for 1px vertical/diagonal crane ropes against bright sky
+        local_sky_max = cv2.dilate(lum_e, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (7, 7)))
+        local_drop = local_sky_max - lum_e
+        fg_rope = (
+            smoothstep(14.0, 26.0, local_drop)
+            * smoothstep(12.0, 22.0, dl_dark)
+            * smoothstep(190.0, 174.0, lum_e)
+        )
+
+        raw_above = np.maximum(np.maximum(fg_dark, fg_warm), fg_rope) * smoothstep(0.08, 0.32, z_a_crop)
+
         # Suppress static painted smoke trails above flanking construction braziers
-        smoke_flank = ((gx < 0.422) | (gx > 0.576)) & (gy < 0.170)
-        pale_smoke = (warm_e < 46.0) & (lum_e > 122.0)
-        raw_m = np.where(smoke_flank & pale_smoke, 0.0, raw_m)
-    else:
-        tight = smoothstep(lo, hi, d_wild) * not_sky * smoothstep(0.14, 0.45, z_a_crop)
-        if zone_id == "center":
-            # Suppress pale grey cooking smoke wisps above palisade/roofline
-            haze_bit = (warm_e < 30.0) & (lum_e > 134.0) & (gy < 0.232)
-            tight = np.where(haze_bit, 0.0, tight)
-        raw_m = np.where(wild_m_crop > 0.5, z_a_crop, tight)
+        # while keeping glowing fire cores & timber/stone brazier towers crisp
+        smoke_flank = ((gx < 0.422) | (gx > 0.576)) & (gy < 0.184)
+        bright_fire = (warm_e > 74.0) & (lum_e > 168.0) & (gy > 0.171)
+        pale_smoke = (lum_e > 118.0) & (~bright_fire)
+        raw_above = np.where(smoke_flank & pale_smoke, 0.0, raw_above)
+
+        # Inside wild plateau ridge, preserve full solid zone alpha (zero lower-wall pinholes!)
+        raw_m = np.where(wild_m_crop > 0.5, z_a_crop, raw_above)
+        bin_m = (raw_m > 0.48).astype(np.uint8)
+
+        # Fill ONLY tiny non-sky internal voids inside solid masonry (NEVER close open crane/scaffolding lattice!)
+        inv = 1 - bin_m
+        num_c, lbl_c = cv2.connectedComponents(inv)
+        border_lbls = set(np.unique(np.concatenate([lbl_c[0, :], lbl_c[-1, :], lbl_c[:, 0], lbl_c[:, -1]])))
+        filled = bin_m.copy()
+        for l_id in range(1, num_c):
+            if l_id not in border_lbls:
+                hole_mask = lbl_c == l_id
+                if int(hole_mask.sum()) < 180:
+                    med_lum = float(np.median(lum_e[hole_mask]))
+                    med_b = float(np.median(b_star_e[hole_mask]))
+                    med_dl = float(np.median(dl_dark[hole_mask]))
+                    is_open_sky = (med_lum > 134.0 and med_b < 16.5 and med_dl < 20.0)
+                    if not is_open_sky:
+                        filled[hole_mask] = 1
+
+        # Keep thin crane rope segments while pruning stray isolated sky specks
+        num_f, lbl_f, stats_f, _ = cv2.connectedComponentsWithStats(filled)
+        big_mask = np.zeros_like(filled)
+        for l_id in range(1, num_f):
+            if stats_f[l_id, cv2.CC_STAT_AREA] >= 18:
+                big_mask[lbl_f == l_id] = 1
+        near_big = cv2.dilate(big_mask, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (9, 9))) > 0
+        clean_bin = big_mask.copy()
+        for l_id in range(1, num_f):
+            area = stats_f[l_id, cv2.CC_STAT_AREA]
+            if 2 <= area < 18:
+                cm = lbl_f == l_id
+                if (cm & near_big).any() and float(np.median(dl_dark[cm])) > 18.0:
+                    clean_bin[cm] = 1
+
+        # Shave 1px outer pale-sky rim strictly above wild ridge (keeps dark ropes & sandstone crisp!)
+        er1 = cv2.erode(clean_bin, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (3, 3)))
+        outer_ring = (clean_bin > 0) & (er1 == 0) & (wild_m_crop < 0.5)
+        pale_rim = outer_ring & (lum_e > 162.0) & (b_star_e < 17.5) & (dl_dark < 22.0)
+        clean_bin[pale_rim] = 0
+
+        # Tight anti-aliased edge that never bleeds alpha onto bright static sky pixels
+        soft = cv2.GaussianBlur(clean_bin.astype(np.float32), (3, 3), 0.45)
+        not_bright_sky = np.clip(smoothstep(192.0, 162.0, lum_e) + smoothstep(14.0, 20.0, b_star_e), 0.0, 1.0)
+        soft = np.clip(
+            np.where(clean_bin > 0, np.maximum(soft, 0.92), soft * 0.55 * not_bright_sky * smoothstep(0.15, 0.45, raw_m)),
+            0.0,
+            1.0,
+        )
+        soft = np.where(wild_m_crop > 0.85, z_a_crop, soft)
+
+        full = np.zeros((H, W), dtype=np.float32)
+        full[y : y + h, x : x + w] = soft
+        return full
+
+    tight = smoothstep(lo, hi, d_wild) * not_sky * smoothstep(0.14, 0.45, z_a_crop)
+    if zone_id == "center":
+        # Suppress pale grey cooking smoke wisps above palisade/roofline
+        haze_bit = (warm_e < 30.0) & (lum_e > 134.0) & (gy < 0.232)
+        tight = np.where(haze_bit, 0.0, tight)
+    raw_m = np.where(wild_m_crop > 0.5, z_a_crop, tight)
 
     bin_m = (raw_m > 0.44).astype(np.uint8)
     if close_k > 0:
         kern = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (close_k, close_k))
-        closed = cv2.morphologyEx(bin_m, cv2.MORPH_CLOSE, kern)
-        if zone_id == "wonder_bronze":
-            # Keep upper crane truss open-lattice (gy < 0.140), close solid masonry below
-            bin_m = np.where(gy < 0.140, bin_m, closed).astype(np.uint8)
-        else:
-            bin_m = closed
+        bin_m = cv2.morphologyEx(bin_m, cv2.MORPH_CLOSE, kern)
 
-    # Fill tiny internal voids inside solid masonry (NEVER fill open sky holes inside crane truss!)
+    # Fill tiny internal voids inside solid masonry
     inv = 1 - bin_m
     num_c, lbl_c = cv2.connectedComponents(inv)
     border_lbls = set(np.unique(np.concatenate([lbl_c[0, :], lbl_c[-1, :], lbl_c[:, 0], lbl_c[:, -1]])))
     filled = bin_m.copy()
-    max_fill_area = 260 if zone_id == "wonder_bronze" else 360
+    max_fill_area = 360
     for l_id in range(1, num_c):
         if l_id not in border_lbls:
             hole_mask = lbl_c == l_id
-            area = int(hole_mask.sum())
-            if area < max_fill_area:
-                if zone_id == "wonder_bronze":
-                    # Preserve genuine open sky triangles inside crane truss / upper scaffolding
-                    med_lum = float(np.median(lum_e[hole_mask]))
-                    med_warm = float(np.median(warm_e[hole_mask]))
-                    med_dwild = float(np.median(d_wild[hole_mask]))
-                    if med_dwild < 18.0 or (med_lum > 158.0 and med_warm < 28.0):
-                        continue
+            if int(hole_mask.sum()) < max_fill_area:
                 filled[hole_mask] = 1
 
     # Remove tiny stray isolated sky specks
     num_f, lbl_f, stats_f, _ = cv2.connectedComponentsWithStats(filled)
     clean_bin = np.zeros_like(filled)
-    min_area = 14 if zone_id == "wonder_bronze" else (24 if zone_id == "quarry" else 45)
+    min_area = 24 if zone_id == "quarry" else 45
     for l_id in range(1, num_f):
         if stats_f[l_id, cv2.CC_STAT_AREA] >= min_area:
             clean_bin[lbl_f == l_id] = 1
 
-    # Shave 1px outer pale-sky rim strictly above the plateau ridge (keeps dark crane ropes crisp!)
-    if zone_id in ("center", "wonder_bronze"):
+    # Shave 1px outer pale-sky rim strictly above the plateau ridge
+    if zone_id == "center":
         er1 = cv2.erode(clean_bin, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (3, 3)))
         outer_ring = (clean_bin > 0) & (er1 == 0) & (wild_m_crop < 0.5)
         pale_rim = outer_ring & (lum_e > 165.0) & (warm_e < 36.0)
         clean_bin[pale_rim] = 0
 
     # Smooth 1.0px anti-aliased edge
-    soft = cv2.GaussianBlur(clean_bin.astype(np.float32), (3, 3), 0.55 if zone_id == "wonder_bronze" else 0.65)
+    soft = cv2.GaussianBlur(clean_bin.astype(np.float32), (3, 3), 0.65)
     soft = np.clip(np.where(clean_bin > 0, np.maximum(soft, 0.88), soft * 0.68), 0.0, 1.0)
 
     full = np.zeros((H, W), dtype=np.float32)
@@ -392,6 +463,28 @@ def build_stages(repo_dir: Path, qa_dir: Path | None = None):
             # In the sky gap where edit_center's old golden dome was removed, restore true sky/mountain depth
             erased_dome_sky = np.clip((1.0 - sil_full) * (1.0 - mid_wild_alpha), 0.0, 1.0)
             z_depth_full = z_depth_full * (1.0 - erased_dome_sky) + base_depth * erased_dome_sky
+
+            # Decontaminate pale daytime sky RGB bleed on 1px crane ropes / scaffolding edges
+            # so WebGL bilinear sampling across B-channel cutout edges has zero bright halo on sunset/night skies
+            wb_crop = aligned_export_rgb[y0:y1, x0:x1].astype(np.float32).copy()
+            sil_c = sil_full[y0:y1, x0:x1]
+            wm_c = mid_wild_alpha[y0:y1, x0:x1]
+            wb_u8 = np.clip(np.rint(wb_crop), 0, 255).astype(np.uint8)
+            wb_lab = cv2.cvtColor(wb_u8, cv2.COLOR_RGB2LAB).astype(np.float32)
+            lum_c = wb_crop[..., 0] * 0.299 + wb_crop[..., 1] * 0.587 + wb_crop[..., 2] * 0.114
+            b_c = wb_lab[..., 2] - 128.0
+            fg_bin = (sil_c > 0.50).astype(np.uint8)
+            solid_fg = (fg_bin > 0) & ((lum_c < 155.0) | (b_c > 18.0))
+            if solid_fg.any():
+                _, nn_idx = distance_transform_edt(~solid_fg, return_indices=True)
+                nearest_fg = wb_crop[nn_idx[0], nn_idx[1]]
+                rim_in = (fg_bin > 0) & (wm_c < 0.5) & (lum_c > 145.0) & (b_c < 17.0)
+                dil1 = cv2.dilate(fg_bin, cv2.getStructuringElement(cv2.MORPH_CROSS, (3, 3)))
+                rim_out = (dil1 > 0) & (fg_bin == 0) & (wm_c < 0.5)
+                wb_crop[rim_in] = wb_crop[rim_in] * 0.55 + nearest_fg[rim_in] * 0.45
+                wb_crop[rim_out] = wb_crop[rim_out] * 0.68 + nearest_fg[rim_out] * 0.32
+                aligned_export_rgb = aligned_export_rgb.copy()
+                aligned_export_rgb[y0:y1, x0:x1] = np.clip(np.rint(wb_crop), 0, 255).astype(np.uint8)
 
         # Normal & emissive
         z_normal_full = compute_painterly_normal(aligned_export_rgb, z_depth_full, alpha)

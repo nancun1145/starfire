@@ -160,7 +160,15 @@
           "kind": "brazier"
         }
       ],
-      "fx": {}
+      "fx": {
+        "braziers": [
+          {
+            "u": 0.620,
+            "v": 0.236,
+            "scale": 0.48
+          }
+        ]
+      }
     },
     {
       "id": "industry",
@@ -173,6 +181,7 @@
       "diffThresholdLo": 6.0,
       "diffThresholdHi": 16.5,
       "featherPx": 10,
+      "fillInternalHoles": true,
       "heightExtrusion": 0.045,
       "windMode": "masonry",
       "roiPolygon": [
@@ -218,6 +227,13 @@
             "v": 0.501,
             "scale": 0.55,
             "driftX": 0.38
+          }
+        ],
+        "furnaces": [
+          {
+            "u": 0.234,
+            "v": 0.573,
+            "scale": 0.50
           }
         ],
         "heatSources": [
@@ -307,7 +323,7 @@
       "fillInternalHoles": true,
       "heightExtrusion": 0.048,
       "windMode": "masonry",
-      "replacesCenterCutoutRect": [0.430, 0.080, 0.545, 0.175],
+      "replacesCenterCutoutRect": [0.405, 0.050, 0.597, 0.200],
       "roiPolygon": [
         [0.400, 0.155],
         [0.422, 0.068],

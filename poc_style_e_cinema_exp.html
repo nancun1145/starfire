@@ -125,11 +125,11 @@
   }
 
   #controlPanel {
-    position: fixed; top: 52px; right: 12px;
+    position: fixed; top: 48px; right: 12px;
     width: 266px;
-    max-height: calc(100vh - 76px);
+    max-height: calc(100vh - 60px);
     overflow-y: auto;
-    padding: 11px 12px;
+    padding: 8px 10px;
     background: var(--panel);
     backdrop-filter: blur(16px);
     -webkit-backdrop-filter: blur(16px);
@@ -137,7 +137,8 @@
     border-radius: 12px;
     box-shadow: 0 14px 36px rgba(0, 0, 0, 0.60), inset 0 1px 0 rgba(255, 232, 184, 0.08);
     z-index: 25;
-    display: flex; flex-direction: column; gap: 10px;
+    display: flex; flex-direction: column; gap: 5.5px;
+    line-height: 1.25;
     transition: opacity 0.22s ease, transform 0.22s ease;
   }
   #controlPanel.collapsed {
@@ -148,21 +149,21 @@
 
   .sec-title {
     font-size: 10.5px; font-weight: 700; color: var(--gold);
-    letter-spacing: 0.6px; margin-bottom: 5px;
+    letter-spacing: 0.5px; margin-bottom: 4px;
     display: flex; align-items: center; justify-content: space-between;
   }
-  .sec-divider { height: 1px; background: rgba(255, 255, 255, 0.08); margin: 1px 0; }
+  .sec-divider { height: 1px; background: rgba(255, 255, 255, 0.08); margin: 0; }
 
   .btn-grid {
-    display: flex; flex-wrap: wrap; gap: 4.5px;
+    display: flex; flex-wrap: wrap; gap: 4px;
   }
   .pill-btn {
     background: rgba(255, 255, 255, 0.055);
     color: #d4dbe6;
     border: 1px solid rgba(255, 255, 255, 0.11);
     border-radius: 7px;
-    padding: 4.5px 8px;
-    font-size: 11px; font-weight: 500;
+    padding: 3.5px 7px;
+    font-size: 10.6px; font-weight: 500;
     cursor: pointer; transition: all 0.14s ease;
     white-space: nowrap;
   }
@@ -196,7 +197,7 @@
   }
 
   .slider-row {
-    display: flex; align-items: center; gap: 7px; margin-top: 6px;
+    display: flex; align-items: center; gap: 7px; margin-top: 4px;
   }
   input[type="range"] {
     -webkit-appearance: none; appearance: none;
@@ -214,20 +215,45 @@
     color: var(--gold-bright); font-weight: 600; min-width: 36px; text-align: right;
   }
 
-  /* Individual Feature Checkboxes */
+  /* Individual Feature Checkboxes (Collapsible for zero 720p overflow!) */
+  .adv-details {
+    border: 1px solid rgba(230, 188, 112, 0.22);
+    border-radius: 7px;
+    background: rgba(255, 255, 255, 0.025);
+    padding: 3px 6px;
+  }
+  .adv-details > summary {
+    list-style: none;
+    cursor: pointer;
+    font-size: 10.5px; font-weight: 700; color: var(--gold);
+    letter-spacing: 0.4px;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 2px 0;
+  }
+  .adv-details > summary::-webkit-details-marker { display: none; }
+  .adv-details > summary::after {
+    content: '▸'; font-size: 10px; color: var(--muted);
+    transition: transform 0.16s ease;
+  }
+  .adv-details[open] > summary::after {
+    transform: rotate(90deg); color: var(--gold-bright);
+  }
+  .adv-details[open] > .toggle-list {
+    margin-top: 4px;
+  }
   .toggle-list {
-    display: flex; flex-direction: column; gap: 5px;
+    display: flex; flex-direction: column; gap: 4px;
   }
   .toggle-item {
     display: flex; align-items: center; justify-content: space-between;
-    font-size: 11.2px; color: #cfd6e2;
-    padding: 3.5px 6px; border-radius: 6px;
+    font-size: 10.8px; color: #cfd6e2;
+    padding: 3px 5px; border-radius: 6px;
     background: rgba(255, 255, 255, 0.03);
     cursor: pointer; transition: background 0.14s ease;
   }
   .toggle-item:hover { background: rgba(230, 188, 112, 0.10); }
   .toggle-item input {
-    accent-color: #e6bc70; width: 14px; height: 14px; cursor: pointer;
+    accent-color: #e6bc70; width: 13px; height: 13px; cursor: pointer;
   }
 
   /* Floating L3 Exit Pill (Top-Left below brand badge while inside L3) */
@@ -262,15 +288,15 @@
 
   /* Phase 2: Compact L3 Cutout vs Legacy UV A/B Switch Pill */
   .prop-mode-row {
-    display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-top: 2px;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-top: 2px;
   }
   .prop-mode-btn {
     border: 1px solid rgba(255, 255, 255, 0.13);
     background: rgba(255, 255, 255, 0.045);
     color: #c6d0df;
     border-radius: 7px;
-    padding: 5.5px 6px;
-    font-size: 10.8px; font-weight: 600;
+    padding: 3.5px 5px;
+    font-size: 10.4px; font-weight: 600;
     cursor: pointer; transition: all 0.15s ease;
     text-align: center;
   }
@@ -351,13 +377,13 @@
     color: #b4e4ff;
   }
   .res-row {
-    display: grid; grid-template-columns: 1fr 1fr; gap: 5px;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 4px;
   }
   .res-btn {
     border: 1px solid rgba(255, 255, 255, 0.13);
     background: rgba(255, 255, 255, 0.045);
     color: #c6d0df; border-radius: 7px;
-    padding: 5px 6px; font-size: 10.8px; font-weight: 600;
+    padding: 3.5px 5px; font-size: 10.4px; font-weight: 600;
     cursor: pointer; transition: all 0.15s ease; text-align: center;
   }
   .res-btn:hover { background: rgba(114, 198, 255, 0.14); color: #fff; }
@@ -371,13 +397,16 @@
     border-color: #b6c2d8; color: #eef3fb; box-shadow: none;
   }
   .zoom-row {
-    display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-top: 5px;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-top: 4px;
+  }
+  .zoom-row .pill-btn {
+    padding: 3.5px 4px; font-size: 10.2px;
   }
   .stage-presets {
-    display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 4px; margin-bottom: 6px;
+    display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 4px; margin-bottom: 4px;
   }
   .evo-btn {
-    width: 100%; margin-bottom: 6px; text-align: center; font-weight: 600;
+    width: 100%; margin-bottom: 4px; text-align: center; font-weight: 600;
     background: linear-gradient(135deg, rgba(238, 176, 76, 0.26), rgba(168, 96, 30, 0.30));
     border-color: rgba(242, 194, 102, 0.50); color: #ffe7b3;
   }
@@ -386,24 +415,24 @@
     border-color: #ffe399; color: #fff7dd;
   }
   .zone-stage-grid {
-    display: grid; grid-template-columns: 1fr 1fr; gap: 4.5px;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 3.5px;
   }
   .zone-row {
     display: flex; align-items: center; justify-content: space-between;
-    padding: 3px 5px; border-radius: 6px;
+    padding: 2px 5px; border-radius: 6px;
     background: rgba(255, 255, 255, 0.035);
     border: 1px solid rgba(255, 255, 255, 0.07);
-    font-size: 10.6px; color: #d0d8e4;
+    font-size: 10.4px; color: #d0d8e4;
   }
   .zone-seg {
     display: inline-flex; gap: 2px;
   }
   .st-btn {
-    width: 18px; height: 18px; border-radius: 4px;
+    width: 17px; height: 17px; border-radius: 4px;
     border: 1px solid rgba(255, 255, 255, 0.14);
     background: rgba(255, 255, 255, 0.05);
     color: #9aa7ba; font-size: 10px; font-weight: 700;
-    cursor: pointer; transition: all 0.12s ease; line-height: 16px; text-align: center;
+    cursor: pointer; transition: all 0.12s ease; line-height: 15px; text-align: center;
   }
   .st-btn:hover { border-color: var(--gold); color: #fff; }
   .st-btn.active {
@@ -494,7 +523,7 @@
 
   <div>
     <div class="sec-title"><span>⚓ 独立抠图与活人动画</span><span id="propModeTag" style="color:#8ae6ba;font-weight:600;">零扭曲</span></div>
-    <div class="btn-grid" style="margin-bottom:5px;">
+    <div class="btn-grid" style="margin-bottom:4px;">
       <button class="pill-btn l3-btn" id="btnDiveL3">⚓ L3 河港独立动画特写</button>
     </div>
     <div class="prop-mode-row">
@@ -544,10 +573,8 @@
     </div>
   </div>
 
-  <div class="sec-divider"></div>
-
-  <div>
-    <div class="sec-title"><span>🧩 分项技术验收开关</span></div>
+  <details class="adv-details">
+    <summary>🧩 分项技术验收开关 (展开)</summary>
     <div class="toggle-list">
       <label class="toggle-item"><span>四层真视差 (0.15×/0.42×/1×/1.38×)</span><input type="checkbox" data-flag="multiPlane" checked /></label>
       <label class="toggle-item"><span>层间体积雾与丁达尔圣光</span><input type="checkbox" data-flag="volumetricAtmo" checked /></label>
@@ -555,7 +582,7 @@
       <label class="toggle-item"><span>2.5% 博物馆油画布纹肌理</span><input type="checkbox" data-flag="canvasGrain" checked /></label>
       <label class="toggle-item"><span>道路样条微光商队与巡哨</span><input type="checkbox" data-flag="roadCaravans" checked /></label>
     </div>
-  </div>
+  </details>
 </div>
 
 <div id="bottomHint">

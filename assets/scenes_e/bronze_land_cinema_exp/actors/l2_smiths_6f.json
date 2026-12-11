@@ -1,6 +1,6 @@
 {
   "image": "l2_smiths_6f.webp",
-  "cols": 6,
+  "cols": 7,
   "rows": 2,
   "frameWidth": 128,
   "frameHeight": 128,
@@ -19,12 +19,7 @@
     5
   ],
   "idleFrames": [
-    0,
-    1,
-    2,
-    3,
-    4,
-    5
+    6
   ],
   "variants": [
     {
@@ -32,6 +27,18 @@
       "id": "anvil_smith",
       "label": "青铜打铁匠",
       "action": "hammer",
+      "walkFrames": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "idleFrames": [
+        6
+      ],
+      "strikeFrame": 3,
       "charHeightPx": 94,
       "maxFootYDriftPx": 0
     },
@@ -40,6 +47,17 @@
       "id": "ore_hauler",
       "label": "铸坊矿石搬运工",
       "action": "walk",
+      "walkFrames": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "idleFrames": [
+        6
+      ],
       "charHeightPx": 100,
       "maxFootYDriftPx": 0
     }
