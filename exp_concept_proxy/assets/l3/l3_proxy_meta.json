@@ -1,0 +1,186 @@
+{
+  "version": 1,
+  "sceneId": "bronze_land_l3_river",
+  "camera": {
+    "focalMm": 29.0,
+    "sensorWidthMm": 36.0,
+    "camPos": [
+      0.0,
+      0.0,
+      6.0
+    ],
+    "pitchDownDeg": 4.9,
+    "yawDeg": 0.0,
+    "rollDeg": 0.0,
+    "fPx": 1082.6666666666667,
+    "camEulerDeg": [
+      85.1,
+      0.0,
+      -0.0
+    ]
+  },
+  "iterations": 6,
+  "elapsedSeconds": 12.15,
+  "objectIdsPresent": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "landmarkAlignment": {
+    "L3_bridge_parapet_braziers": {
+      "ids": [
+        4
+      ],
+      "medianPx": 1.0,
+      "meanPx": 1.42,
+      "p90Px": 4.0,
+      "boundaryPx": 2793
+    },
+    "L3_bridge_arches_piers": {
+      "ids": [
+        3,
+        4
+      ],
+      "medianPx": 2.0,
+      "meanPx": 3.8,
+      "p90Px": 11.0,
+      "boundaryPx": 4168
+    },
+    "L3_fg_dock_posts": {
+      "ids": [
+        5
+      ],
+      "medianPx": 1.0,
+      "meanPx": 1.99,
+      "p90Px": 5.0,
+      "boundaryPx": 2504
+    },
+    "L3_left_stall_barrels": {
+      "ids": [
+        6,
+        9
+      ],
+      "medianPx": 2.0,
+      "meanPx": 3.69,
+      "p90Px": 9.0,
+      "boundaryPx": 1689
+    },
+    "L3_far_quay_barrels_jetty": {
+      "ids": [
+        7,
+        8
+      ],
+      "medianPx": 3.0,
+      "meanPx": 3.67,
+      "p90Px": 10.0,
+      "boundaryPx": 1103
+    },
+    "L3_water_shoreline": {
+      "ids": [
+        2
+      ],
+      "medianPx": 2.0,
+      "meanPx": 4.14,
+      "p90Px": 12.0,
+      "boundaryPx": 4363
+    }
+  },
+  "waterStats": {
+    "coveragePct": 25.44,
+    "interiorHoles": 0,
+    "interiorHoles4Conn": 0,
+    "interiorHoles8Conn": 0,
+    "interiorHoleDetails": [],
+    "archWaterPx": [
+      7467,
+      13168,
+      4642
+    ],
+    "fgDockLeakPx": 0,
+    "bridgeParapetLeakPx": 0,
+    "bridgeBodyLeakPx": 0,
+    "bridgeLeakPx": 0,
+    "farJettyLeakPx": 0
+  },
+  "walkPathAudit": {
+    "minPhysHeightM": 1.7147,
+    "maxPhysHeightM": 1.7645,
+    "minBridgeVisibleFrac": 0.4396,
+    "minBridgeVisibleFracWithLane": 0.3993,
+    "farQuayBarrelOverlapPx": 0,
+    "farQuayFullBodyBarrelOverlapPx": 0,
+    "farQuayOccGClipPx": 0,
+    "farQuayRangePx": [
+      1236.0,
+      1255.0
+    ],
+    "dockSeparationPx": 85.0,
+    "farQuayJettySeparationPx": 90.0,
+    "routeSampleCounts": {
+      "bridge": 16,
+      "farQuay": 5,
+      "farQuayJetty": 6,
+      "dockMain": 6,
+      "dockUpper": 6
+    },
+    "routeRejectedCounts": {
+      "bridge": 0,
+      "farQuay": 0,
+      "farQuayJetty": 0,
+      "dockMain": 0,
+      "dockUpper": 0
+    },
+    "routeHeightPxRanges": {
+      "bridge": [
+        33.0,
+        36.7
+      ],
+      "farQuay": [
+        39.0,
+        39.4
+      ],
+      "farQuayJetty": [
+        41.5,
+        42.2
+      ],
+      "dockMain": [
+        115.7,
+        119.1
+      ],
+      "dockUpper": [
+        103.2,
+        106.4
+      ]
+    },
+    "routeCamDistMRanges": {
+      "bridge": [
+        51.96,
+        57.53
+      ],
+      "farQuay": [
+        47.45,
+        47.97
+      ],
+      "farQuayJetty": [
+        43.94,
+        44.71
+      ],
+      "dockMain": [
+        15.61,
+        16.07
+      ],
+      "dockUpper": [
+        17.51,
+        18.05
+      ]
+    }
+  },
+  "allHardGatesPassed": true
+}

@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>《星火》3D 概念代理非破坏性增强 · A/B 验收实验室</title>
+<style>
+  :root {
+    --bg: #080a0e;
+    --panel: rgba(13, 15, 21, 0.80);
+    --panel-strong: rgba(16, 18, 25, 0.90);
+    --border: rgba(226, 184, 108, 0.28);
+    --gold: #e6bc70;
+    --gold-bright: #ffe29c;
+    --bronze: #c67b36;
+    --cyan: #82d4ff;
+    --emerald: #7ee3b4;
+    --text: #eef1f6;
+    --muted: #98a3b4;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Segoe UI", sans-serif;
+  }
+
+  #stageWrap {
+    position: fixed; inset: 0;
+    cursor: grab;
+    z-index: 1;
+  }
+  #stageWrap.dragging { cursor: grabbing !important; }
+  #stageWrap canvas { display: block; width: 100%; height: 100%; }
+
+  /* Floating Top-Left Compact Cinema Badge */
+  #topLeftBar {
+    position: fixed; top: 10px; left: 10px;
+    display: flex; align-items: center; gap: 6px;
+    z-index: 25;
+  }
+  .brand-pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 5px 10px;
+    background: var(--panel);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.50);
+  }
+  .spark-dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: radial-gradient(circle, #fff3c0, #df8528);
+    box-shadow: 0 0 10px #f6a83a;
+  }
+  .brand-title { font-size: 12px; font-weight: 700; color: var(--gold-bright); letter-spacing: 0.3px; }
+  .brand-sub { font-size: 10px; color: var(--muted); }
+  .badge-stat {
+    font-size: 10px; font-variant-numeric: tabular-nums;
+    padding: 1.5px 5.5px; border-radius: 5px;
+    background: rgba(24, 48, 36, 0.65); border: 1px solid rgba(90, 212, 148, 0.28);
+    color: #9beab9;
+  }
+  .badge-stat.layer {
+    background: rgba(42, 30, 16, 0.72); border-color: rgba(230, 188, 112, 0.35);
+    color: var(--gold-bright);
+  }
+  .badge-stat.res {
+    background: rgba(22, 42, 64, 0.78); border-color: rgba(114, 198, 255, 0.42);
+    color: #b4e4ff;
+  }
+
+  /* Core One-Click A/B Switcher (Top-Center: 原版 d250732 <-> 3D 代理增强全开) */
+  #abSwitchWrap {
+    position: fixed; top: 10px; left: 50%; transform: translateX(-50%);
+    display: flex; align-items: center; gap: 3px;
+    padding: 3.5px;
+    background: var(--panel-strong);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(235, 192, 108, 0.44);
+    border-radius: 11px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.58), 0 0 18px rgba(230, 180, 90, 0.14);
+    z-index: 26;
+    transition: opacity 0.22s ease, transform 0.22s ease;
+  }
+  #abSwitchWrap.hud-hidden { opacity: 0; pointer-events: none; transform: translate(-50%, -10px); }
+  .ab-btn {
+    border: 1px solid transparent;
+    background: transparent;
+    color: #b8c2d2;
+    font-size: 11.8px; font-weight: 600;
+    padding: 5px 12px; border-radius: 8px;
+    cursor: pointer; transition: all 0.16s ease;
+    white-space: nowrap;
+  }
+  .ab-btn:hover { color: #fff; background: rgba(255, 255, 255, 0.06); }
+  .ab-btn.active {
+    background: linear-gradient(135deg, rgba(236, 188, 96, 0.38), rgba(196, 112, 38, 0.38));
+    border-color: var(--gold);
+    color: var(--gold-bright);
+    box-shadow: 0 0 12px rgba(236, 184, 88, 0.28);
+  }
+  .ab-btn.baseline-mode.active {
+    background: linear-gradient(135deg, rgba(130, 148, 178, 0.36), rgba(74, 86, 112, 0.36));
+    border-color: rgba(176, 194, 224, 0.68);
+    color: #eef4ff;
+    box-shadow: none;
+  }
+
+  /* Collapse / Expand Button */
+  #hudToggleBtn {
+    position: fixed; top: 10px; right: 10px;
+    z-index: 30;
+    background: var(--panel-strong);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    color: var(--gold-bright);
+    font-size: 11px; font-weight: 600;
+    padding: 6px 10px;
+    cursor: pointer;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.48);
+    transition: all 0.16s ease;
+  }
+  #hudToggleBtn:hover { border-color: var(--gold); background: rgba(34, 28, 20, 0.9); }
+
+  /* Right Floating Control Panel (Strictly zero overflow at 1280x720!) */
+  #controlPanel {
+    position: fixed; top: 44px; right: 10px;
+    width: 274px;
+    max-height: calc(100vh - 58px);
+    overflow-y: auto;
+    padding: 7px 9px;
+    background: var(--panel);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.60), inset 0 1px 0 rgba(255, 232, 184, 0.08);
+    z-index: 25;
+    display: flex; flex-direction: column; gap: 4.5px;
+    line-height: 1.2;
+    transition: opacity 0.22s ease, transform 0.22s ease;
+  }
+  #controlPanel.collapsed { opacity: 0; pointer-events: none; transform: translateX(18px); }
+  #controlPanel::-webkit-scrollbar { width: 4px; }
+  #controlPanel::-webkit-scrollbar-thumb { background: rgba(230, 188, 112, 0.28); border-radius: 4px; }
+
+  .sec-title {
+    font-size: 10.2px; font-weight: 700; color: var(--gold);
+    letter-spacing: 0.4px; margin-bottom: 3px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .sec-divider { height: 1px; background: rgba(255, 255, 255, 0.08); margin: 0; }
+
+  .proxy-toggle-list {
+    display: flex; flex-direction: column; gap: 2.5px;
+  }
+  .proxy-item {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    font-size: 10.4px; color: #d5dce8;
+    padding: 2.5px 6px; border-radius: 6px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    cursor: pointer; transition: all 0.14s ease;
+  }
+  .proxy-item:hover { background: rgba(230, 188, 112, 0.12); border-color: rgba(230, 188, 112, 0.34); }
+  .proxy-item.on { border-color: rgba(230, 188, 112, 0.30); background: rgba(230, 188, 112, 0.08); }
+  .proxy-item input { accent-color: #e6bc70; width: 12.5px; height: 12.5px; cursor: pointer; flex-shrink: 0; }
+
+  #pickBadge {
+    margin-top: 3px;
+    padding: 2.5px 6px;
+    border-radius: 6px;
+    background: rgba(24, 34, 48, 0.62);
+    border: 1px solid rgba(130, 212, 255, 0.25);
+    font-size: 10px;
+    color: #c7e7ff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 3.5px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 3.5px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3.5px; }
+  .grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px; }
+
+  .pill-btn {
+    background: rgba(255, 255, 255, 0.055);
+    color: #d4dbe6;
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    border-radius: 6.5px;
+    padding: 3.2px 4px;
+    font-size: 10.2px; font-weight: 500;
+    cursor: pointer; transition: all 0.14s ease;
+    white-space: nowrap;
+    text-align: center;
+  }
+  .pill-btn:hover {
+    background: rgba(230, 188, 112, 0.18);
+    border-color: rgba(230, 188, 112, 0.50);
+    color: #fff;
+  }
+  .pill-btn.active {
+    background: linear-gradient(135deg, rgba(230, 188, 112, 0.32), rgba(196, 120, 48, 0.32));
+    border-color: var(--gold);
+    color: var(--gold-bright);
+    box-shadow: 0 0 8px rgba(230, 188, 112, 0.20);
+  }
+  .pill-btn.danger.active {
+    background: linear-gradient(135deg, rgba(226, 76, 48, 0.38), rgba(146, 32, 22, 0.42));
+    border-color: #ff7e5c; color: #ffd4c4;
+  }
+  .pill-btn.festival.active {
+    background: linear-gradient(135deg, rgba(250, 188, 62, 0.38), rgba(206, 112, 28, 0.38));
+    border-color: #ffe08a; color: #fff5cc;
+  }
+  .pill-btn.l3-btn {
+    width: 100%; font-weight: 600; padding: 4px 6px;
+    background: linear-gradient(135deg, rgba(226, 146, 56, 0.24), rgba(154, 78, 28, 0.28));
+    border-color: rgba(238, 178, 92, 0.48); color: #ffe3b0;
+  }
+  .pill-btn.l3-btn.active {
+    background: linear-gradient(135deg, rgba(80, 178, 226, 0.34), rgba(44, 110, 168, 0.36));
+    border-color: #8ad4ff; color: #e2f5ff;
+  }
+
+  .res-btn {
+    border: 1px solid rgba(255, 255, 255, 0.13);
+    background: rgba(255, 255, 255, 0.045);
+    color: #c6d0df; border-radius: 6.5px;
+    padding: 3.2px 4px; font-size: 10.2px; font-weight: 600;
+    cursor: pointer; transition: all 0.15s ease; text-align: center;
+  }
+  .res-btn:hover { background: rgba(114, 198, 255, 0.14); color: #fff; }
+  .res-btn.active {
+    background: linear-gradient(135deg, rgba(72, 168, 240, 0.34), rgba(40, 102, 178, 0.38));
+    border-color: #7ccdff; color: #e8f7ff;
+  }
+  .res-btn.sd.active {
+    background: linear-gradient(135deg, rgba(154, 164, 184, 0.30), rgba(84, 92, 112, 0.34));
+    border-color: #b6c2d8; color: #eef3fb;
+  }
+
+  .slider-row {
+    display: flex; align-items: center; gap: 6px; margin-top: 3.5px;
+  }
+  input[type="range"] {
+    -webkit-appearance: none; appearance: none;
+    flex: 1; height: 4px; border-radius: 99px;
+    background: rgba(255, 255, 255, 0.16); outline: none; cursor: pointer;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none;
+    width: 11px; height: 11px; border-radius: 50%;
+    background: var(--gold-bright); border: 2px solid #2b1d0c;
+    box-shadow: 0 0 8px rgba(255, 206, 114, 0.70);
+  }
+  .hour-readout {
+    font-size: 10.5px; font-variant-numeric: tabular-nums;
+    color: var(--gold-bright); font-weight: 600; min-width: 34px; text-align: right;
+  }
+
+  /* Collapsible secondary stage & base cinema controls */
+  .adv-details {
+    border: 1px solid rgba(230, 188, 112, 0.22);
+    border-radius: 7px;
+    background: rgba(255, 255, 255, 0.025);
+    padding: 3px 6px;
+  }
+  .adv-details > summary {
+    list-style: none;
+    cursor: pointer;
+    font-size: 10.2px; font-weight: 700; color: var(--gold);
+    letter-spacing: 0.3px;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1.5px 0;
+  }
+  .adv-details > summary::-webkit-details-marker { display: none; }
+  .adv-details > summary::after { content: '▸'; font-size: 10px; color: var(--muted); transition: transform 0.16s ease; }
+  .adv-details[open] > summary::after { transform: rotate(90deg); color: var(--gold-bright); }
+  .adv-body { display: flex; flex-direction: column; gap: 5px; margin-top: 5px; padding-top: 4px; border-top: 1px solid rgba(255,255,255,0.07); }
+
+  .toggle-list { display: flex; flex-direction: column; gap: 3px; }
+  .toggle-item {
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 10.2px; color: #cfd6e2;
+    padding: 2.5px 5px; border-radius: 5px;
+    background: rgba(255, 255, 255, 0.03);
+    cursor: pointer;
+  }
+  .toggle-item input { accent-color: #e6bc70; width: 12px; height: 12px; cursor: pointer; }
+
+  .zone-stage-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; }
+  .zone-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 2px 4px; border-radius: 5px;
+    background: rgba(255, 255, 255, 0.035);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    font-size: 10px; color: #d0d8e4;
+  }
+  .zone-seg { display: inline-flex; gap: 2px; }
+  .st-btn {
+    width: 16px; height: 16px; border-radius: 4px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.05);
+    color: #9aa7ba; font-size: 9.5px; font-weight: 700;
+    cursor: pointer; line-height: 14px; text-align: center;
+  }
+  .st-btn.active { background: rgba(232, 184, 96, 0.42); border-color: var(--gold); color: var(--gold-bright); }
+  .st-btn.s1.active { background: rgba(132, 196, 128, 0.36); border-color: #92e090; color: #e8ffe8; }
+
+  /* Floating Exit L3 Pill */
+  #btnExitL3Float {
+    position: fixed; top: 48px; left: 10px;
+    display: none; align-items: center; gap: 6px;
+    padding: 5.5px 11px;
+    background: rgba(16, 15, 22, 0.86);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(230, 188, 112, 0.55);
+    border-radius: 8px;
+    color: var(--gold-bright); font-size: 11.5px; font-weight: 600;
+    cursor: pointer; z-index: 26;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.54);
+  }
+  #btnExitL3Float.visible { display: inline-flex; }
+  #btnExitL3Float:hover { background: rgba(38, 28, 18, 0.94); border-color: #ffe4a8; }
+
+  #bottomHint {
+    position: fixed; bottom: 10px; left: 10px;
+    padding: 4.5px 10px;
+    background: rgba(12, 14, 20, 0.72);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    border-radius: 8px;
+    font-size: 10.5px; color: #b5bfce;
+    z-index: 20; pointer-events: none;
+    transition: opacity 0.22s ease;
+  }
+  #bottomHint.hud-hidden { opacity: 0; }
+  #bottomHint b { color: var(--gold); font-weight: 600; }
+
+  #loadingOverlay {
+    position: fixed; inset: 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+    background: #080a0e; z-index: 50;
+    transition: opacity 0.35s ease;
+  }
+  #loadingOverlay.hidden { opacity: 0; pointer-events: none; }
+  #loadingOverlay.hidden .spinner { animation: none; }
+  .spinner {
+    width: 34px; height: 34px; border-radius: 50%;
+    border: 3px solid rgba(230, 188, 112, 0.20);
+    border-top-color: var(--gold-bright);
+    animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .load-bar-track {
+    width: 240px; height: 5px; border-radius: 99px;
+    background: rgba(255, 255, 255, 0.10);
+    overflow: hidden;
+    border: 1px solid rgba(230, 188, 112, 0.22);
+  }
+  .load-bar-fill {
+    width: 4%; height: 100%; border-radius: 99px;
+    background: linear-gradient(90deg, #c67b36, #ffe29c);
+    transition: width 0.16s ease;
+  }
+  .load-sub { font-size: 11px; color: #8c98ac; font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+
+<div id="loadingOverlay">
+  <div class="spinner"></div>
+  <div id="loadingText" style="font-size:13px;color:#e6bc70;letter-spacing:0.5px;">正在加载《星火》2.7K 电影底盘与 3D 代理资产...</div>
+  <div class="load-bar-track"><div class="load-bar-fill" id="loadingFill"></div></div>
+  <div class="load-sub" id="loadingSub">准备资源清单...</div>
+</div>
+
+<div id="stageWrap"></div>
+
+<!-- Top-Left Brand + Live Telemetry -->
+<div id="topLeftBar">
+  <div class="brand-pill">
+    <span class="spark-dot"></span>
+    <span class="brand-title">星火 · 3D 代理增强</span>
+    <span class="brand-sub">Concept-First Proxy</span>
+    <span class="badge-stat layer" id="layerBadge">L2 山谷全景</span>
+    <span class="badge-stat res" id="resBadge">2.7K</span>
+    <span class="badge-stat" id="fpsBadge">60 FPS</span>
+  </div>
+</div>
+
+<!-- Top-Center 1-Click A/B Comparison Switcher -->
+<div id="abSwitchWrap">
+  <button class="ab-btn baseline-mode" id="btnProxyOriginal">🖼️ 原版 d250732</button>
+  <button class="ab-btn active" id="btnProxyEnhanced">🚀 3D 代理增强全开</button>
+</div>
+
+<!-- Floating Exit L3 Button -->
+<button id="btnExitL3Float">← 返回山谷全景 L2 <span style="opacity:0.7;font-size:10px;">(ESC / 滚轮缩小)</span></button>
+
+<!-- Collapse / Expand Floating Control Panel -->
+<button id="hudToggleBtn">🎛 折叠面板</button>
+
+<div id="controlPanel">
+  <!-- Section 1: 4 Proxy Enhancement Switches + Live Object-ID Readout -->
+  <div>
+    <div class="sec-title">
+      <span>🧊 3D 代理非破坏性增强 (4项开关)</span>
+      <span id="proxyModeTag" style="color:#ffe29c;font-weight:700;">全开</span>
+    </div>
+    <div class="proxy-toggle-list">
+      <label class="proxy-item on"><span>① L2 动态 3D 软阴影 (6帧太阳角)</span><input type="checkbox" data-proxy-flag="shadows3d" checked /></label>
+      <label class="proxy-item on"><span>② 0-AA Object-ID 拾取 + 3D 路径</span><input type="checkbox" data-proxy-flag="proxyIdAndPaths" checked /></label>
+      <label class="proxy-item on"><span>③ M3 2-Pass GPU 水面实时倒影</span><input type="checkbox" data-proxy-flag="m3WaterRefl" checked /></label>
+      <label class="proxy-item on"><span>④ 2.7K 4-tap 抗锯齿 + 夜雨微调</span><input type="checkbox" data-proxy-flag="polishFixes" checked /></label>
+    </div>
+    <div id="pickBadge">🎯 拾取: [—] 移至建筑/河港预览轮廓</div>
+  </div>
+
+  <div class="sec-divider"></div>
+
+  <!-- Section 2: L2 <-> L3 + 2.7K Quality + 2x Detail Inspection -->
+  <div>
+    <div class="sec-title"><span>⚓ 景别潜入 · 2.7K 画质</span><span id="resTag" style="color:#8cd4ff;font-weight:600;">2688×1512</span></div>
+    <div style="margin-bottom:3.5px;">
+      <button class="pill-btn l3-btn" id="btnDiveL3">⚓ 潜入 L3 河港近景特写</button>
+    </div>
+    <div class="grid-2" style="margin-bottom:3.5px;">
+      <button class="res-btn active" id="btnResHd2k">🔍 2.7K 超清</button>
+      <button class="res-btn sd" id="btnResSd756">📺 756p 原版</button>
+    </div>
+    <div class="grid-2">
+      <button class="pill-btn" id="btnZoomWall">🔎 2× 看城墙</button>
+      <button class="pill-btn" id="btnZoomHarbor">🔎 2× 看石桥/船</button>
+    </div>
+  </div>
+
+  <div class="sec-divider"></div>
+
+  <!-- Section 3: 5 Dynamic Weathers (1 compact row!) -->
+  <div>
+    <div class="sec-title"><span>🌦 动态天气生态</span><span id="weatherTag" style="color:#9eb0c8;font-weight:500;">晴朗</span></div>
+    <div class="grid-5" id="weatherBtns">
+      <button class="pill-btn active" data-weather="clear">☀️晴</button>
+      <button class="pill-btn" data-weather="rain">🌧雨</button>
+      <button class="pill-btn" data-weather="storm">⛈雷</button>
+      <button class="pill-btn" data-weather="snow">❄️雪</button>
+      <button class="pill-btn" data-weather="autumn">🍂秋</button>
+    </div>
+  </div>
+
+  <div class="sec-divider"></div>
+
+  <!-- Section 4: Real-time Time of Day -->
+  <div>
+    <div class="sec-title"><span>🌅 实时昼夜光影</span><span id="zoomTag" style="color:#9eb0c8;font-weight:500;">1.00×</span></div>
+    <div class="grid-4" id="timeBtns">
+      <button class="pill-btn" data-hour="6.2">破晓</button>
+      <button class="pill-btn" data-hour="13.0">正午</button>
+      <button class="pill-btn active" data-hour="17.8">夕阳</button>
+      <button class="pill-btn" data-hour="22.6">深夜</button>
+    </div>
+    <div class="slider-row">
+      <input type="range" id="hourSlider" min="4.5" max="23.8" step="0.05" value="17.8" />
+      <span class="hour-readout" id="hourVal">17:48</span>
+    </div>
+  </div>
+
+  <div class="sec-divider"></div>
+
+  <!-- Section 5: Events & Reset (1 compact row!) -->
+  <div>
+    <div class="sec-title"><span>🎥 仪式运镜 · 事件</span></div>
+    <div class="grid-4">
+      <button class="pill-btn" id="btnWonderCeremony">✨奇观</button>
+      <button class="pill-btn danger" id="btnRaid">⚔袭扰</button>
+      <button class="pill-btn festival" id="btnFestival">🎉天灯</button>
+      <button class="pill-btn" id="btnResetCam" title="复位视角与事件">↺复位</button>
+    </div>
+  </div>
+
+  <!-- Section 6: Collapsible Secondary Stage Evolution & Base Cinema Flags -->
+  <details class="adv-details" id="advDetails">
+    <summary>🏗️ 三阶段演化 &amp; 电影底盘开关 (展开)</summary>
+    <div class="adv-body">
+      <div>
+        <div class="sec-title"><span>三阶段分次落成 (0→1→2)</span><span id="stageSummaryTag" style="color:#e6bc70;">青铜鼎盛</span></div>
+        <button class="pill-btn" id="btnPlayEvo" style="width:100%;margin-bottom:3.5px;">▶ 播放荒野→初建→鼎盛演化</button>
+        <div class="grid-3" style="margin-bottom:3.5px;">
+          <button class="pill-btn" data-all-stage="0">荒野 0</button>
+          <button class="pill-btn" data-all-stage="1">初建 1</button>
+          <button class="pill-btn active" data-all-stage="2">鼎盛 2</button>
+        </div>
+        <div class="zone-stage-grid" id="zoneStageGrid">
+          <div class="zone-row" data-zone="quarry"><span>矿崖</span><span class="zone-seg"><button class="st-btn" data-st="0">0</button><button class="st-btn s1" data-st="1">1</button><button class="st-btn active" data-st="2">2</button></span></div>
+          <div class="zone-row" data-zone="farm"><span>农田</span><span class="zone-seg"><button class="st-btn" data-st="0">0</button><button class="st-btn s1" data-st="1">1</button><button class="st-btn active" data-st="2">2</button></span></div>
+          <div class="zone-row" data-zone="center"><span>王庭</span><span class="zone-seg"><button class="st-btn" data-st="0">0</button><button class="st-btn s1" data-st="1">1</button><button class="st-btn active" data-st="2">2</button></span></div>
+          <div class="zone-row" data-zone="industry"><span>铸坊</span><span class="zone-seg"><button class="st-btn" data-st="0">0</button><button class="st-btn s1" data-st="1">1</button><button class="st-btn active" data-st="2">2</button></span></div>
+          <div class="zone-row" data-zone="river"><span>河港</span><span class="zone-seg"><button class="st-btn" data-st="0">0</button><button class="st-btn s1" data-st="1">1</button><button class="st-btn active" data-st="2">2</button></span></div>
+          <div class="zone-row" data-zone="wonder_bronze"><span>太阳塔</span><span class="zone-seg"><button class="st-btn" data-st="0">0</button><button class="st-btn s1" data-st="1">1</button><button class="st-btn active" data-st="2">2</button></span></div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <button class="pill-btn active" id="btnModeCinema">🎬 电影分层</button>
+        <button class="pill-btn" id="btnModeBaseline">🖼️ 旧版单图</button>
+      </div>
+      <div class="grid-2">
+        <button class="pill-btn active" id="btnPropCutout">✨ 独立抠图</button>
+        <button class="pill-btn" id="btnPropLegacyUv">⚠️ 旧 UV 扭曲</button>
+      </div>
+
+      <div class="toggle-list">
+        <label class="toggle-item"><span>四层真视差 (0.15×/0.42×/1×/1.38×)</span><input type="checkbox" data-flag="multiPlane" checked /></label>
+        <label class="toggle-item"><span>层间体积雾与丁达尔圣光</span><input type="checkbox" data-flag="volumetricAtmo" checked /></label>
+        <label class="toggle-item"><span>微移轴景深 + 前景虚化</span><input type="checkbox" data-flag="tiltShiftDof" checked /></label>
+        <label class="toggle-item"><span>2.5% 博物馆油画布纹肌理</span><input type="checkbox" data-flag="canvasGrain" checked /></label>
+        <label class="toggle-item"><span>道路样条微光商队与巡哨</span><input type="checkbox" data-flag="roadCaravans" checked /></label>
+      </div>
+    </div>
+  </details>
+</div>
+
+<div id="bottomHint">
+  <b>原版 d250732 ↔ 3D 代理增强</b> 一键 A/B · <b>悬停/点击</b> 0-AA 轮廓拾取 · <b>双击河港 / ⚓ L3</b> 看 2-Pass GPU 水面实时倒影 · <b>ESC</b> 返回
+</div>
+
+<script src="../js/vendor/pixi-legacy.min.js"></script>
+<script src="./painterly_cinema_proxy_exp.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  const WEATHER_LABELS = { clear: '晴朗', rain: '细雨', storm: '雷暴闪电', snow: '寒冬飘雪', autumn: '秋日落叶' };
+  function formatHour(h) {
+    const hh = Math.floor(h) % 24;
+    const mm = Math.floor((h - Math.floor(h)) * 60);
+    return `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
+  }
+
+  const stageWrap = document.getElementById('stageWrap');
+  const loadingOverlay = document.getElementById('loadingOverlay');
+  const loadingText = document.getElementById('loadingText');
+  const loadingFill = document.getElementById('loadingFill');
+  const loadingSub = document.getElementById('loadingSub');
+  const layerBadge = document.getElementById('layerBadge');
+  const resBadge = document.getElementById('resBadge');
+  const fpsBadge = document.getElementById('fpsBadge');
+  const proxyModeTag = document.getElementById('proxyModeTag');
+  const pickBadge = document.getElementById('pickBadge');
+  const resTag = document.getElementById('resTag');
+  const stageSummaryTag = document.getElementById('stageSummaryTag');
+  const weatherTag = document.getElementById('weatherTag');
+  const zoomTag = document.getElementById('zoomTag');
+  const hourSlider = document.getElementById('hourSlider');
+  const hourVal = document.getElementById('hourVal');
+
+  const btnProxyOriginal = document.getElementById('btnProxyOriginal');
+  const btnProxyEnhanced = document.getElementById('btnProxyEnhanced');
+  const btnModeCinema = document.getElementById('btnModeCinema');
+  const btnModeBaseline = document.getElementById('btnModeBaseline');
+  const btnResHd2k = document.getElementById('btnResHd2k');
+  const btnResSd756 = document.getElementById('btnResSd756');
+  const btnZoomWall = document.getElementById('btnZoomWall');
+  const btnZoomHarbor = document.getElementById('btnZoomHarbor');
+  const btnPlayEvo = document.getElementById('btnPlayEvo');
+  const btnPropCutout = document.getElementById('btnPropCutout');
+  const btnPropLegacyUv = document.getElementById('btnPropLegacyUv');
+  const btnWonderCeremony = document.getElementById('btnWonderCeremony');
+  const btnRaid = document.getElementById('btnRaid');
+  const btnFestival = document.getElementById('btnFestival');
+  const btnDiveL3 = document.getElementById('btnDiveL3');
+  const btnExitL3Float = document.getElementById('btnExitL3Float');
+  const btnResetCam = document.getElementById('btnResetCam');
+  const hudToggleBtn = document.getElementById('hudToggleBtn');
+  const controlPanel = document.getElementById('controlPanel');
+  const abSwitchWrap = document.getElementById('abSwitchWrap');
+  const bottomHint = document.getElementById('bottomHint');
+
+  const proxyFlagChecks = document.querySelectorAll('input[data-proxy-flag]');
+  const weatherBtns = document.querySelectorAll('#weatherBtns .pill-btn');
+  const timeBtns = document.querySelectorAll('#timeBtns .pill-btn');
+  const flagChecks = document.querySelectorAll('input[data-flag]');
+  const allStageBtns = document.querySelectorAll('button[data-all-stage]');
+  const zoneRows = document.querySelectorAll('#zoneStageGrid .zone-row');
+
+  let engine = null;
+  let readyFlag = false;
+  let hudCollapsed = false;
+
+  function setHudCollapsed(collapsed) {
+    hudCollapsed = !!collapsed;
+    controlPanel.classList.toggle('collapsed', hudCollapsed);
+    abSwitchWrap.classList.toggle('hud-hidden', hudCollapsed);
+    bottomHint.classList.toggle('hud-hidden', hudCollapsed);
+    hudToggleBtn.textContent = hudCollapsed ? '🎛 展开控制' : '🎛 折叠面板';
+  }
+
+  function syncPickBadge(hit) {
+    if (!hit) {
+      pickBadge.textContent = '🎯 拾取: [—] 移至建筑/河港预览轮廓';
+      return;
+    }
+    const zPart = hit.zoneId ? ` · ${hit.zoneId}` : '';
+    pickBadge.textContent = `🎯 [${hit.layer} ID ${hit.id}] ${hit.label}${zPart}`;
+  }
+
+  function syncUI(st) {
+    if (!st) return;
+    btnProxyOriginal.classList.toggle('active', st.proxyMode === 'original');
+    btnProxyEnhanced.classList.toggle('active', st.proxyMode === 'enhanced');
+    proxyModeTag.textContent = st.proxyMode === 'enhanced' ? '全开 (4/4)' : (st.proxyMode === 'original' ? '原版 (0/4)' : '自定义');
+    proxyModeTag.style.color = st.proxyMode === 'enhanced' ? '#ffe29c' : (st.proxyMode === 'original' ? '#aeb9cc' : '#82d4ff');
+
+    if (st.proxyFlags) {
+      proxyFlagChecks.forEach((chk) => {
+        const k = chk.dataset.proxyFlag;
+        const on = !!st.proxyFlags[k];
+        chk.checked = on;
+        const lbl = chk.closest('.proxy-item');
+        if (lbl) lbl.classList.toggle('on', on);
+      });
+    }
+
+    btnModeCinema.classList.toggle('active', st.mode === 'cinema');
+    btnModeBaseline.classList.toggle('active', st.mode === 'baseline');
+
+    const is2k = st.resMode === 'hd2k';
+    btnResHd2k.classList.toggle('active', is2k);
+    btnResSd756.classList.toggle('active', !is2k);
+    resBadge.textContent = is2k ? '2.7K' : '756p';
+    resTag.textContent = is2k ? '2688×1512' : '1344×756';
+    resTag.style.color = is2k ? '#8cd4ff' : '#aeb9cc';
+
+    const isCutout = st.propAnimMode === 'cutout' && st.mode === 'cinema';
+    btnPropCutout.classList.toggle('active', isCutout);
+    btnPropLegacyUv.classList.toggle('active', !isCutout);
+
+    if (st.zoneStages) {
+      const zs = st.zoneStages;
+      const regs = ['quarry', 'farm', 'center', 'industry', 'river'];
+      const all0 = regs.every((k) => zs[k] === 0) && zs.wonder_bronze === 0;
+      const all1 = regs.every((k) => zs[k] === 1) && zs.wonder_bronze === 0;
+      const all2 = regs.every((k) => zs[k] === 2) && zs.wonder_bronze === 2;
+      allStageBtns.forEach((b) => {
+        const s = Number(b.dataset.allStage);
+        b.classList.toggle('active', (s === 0 && all0) || (s === 1 && all1) || (s === 2 && all2));
+      });
+      stageSummaryTag.textContent = st.evolutionActive
+        ? '演化中...'
+        : (all0 ? '原始荒野' : (all1 ? '全区初建' : (all2 ? '青铜鼎盛' : (zs.wonder_bronze === 1 ? '奇观在建' : '自定义'))));
+      zoneRows.forEach((row) => {
+        const zId = row.dataset.zone;
+        const curSt = zs[zId] || 0;
+        row.querySelectorAll('.st-btn').forEach((btn) => {
+          btn.classList.toggle('active', Number(btn.dataset.st) === curSt);
+        });
+      });
+    }
+    btnPlayEvo.classList.toggle('active', !!st.evolutionActive);
+
+    weatherBtns.forEach((b) => b.classList.toggle('active', b.dataset.weather === st.weather));
+    weatherTag.textContent = WEATHER_LABELS[st.weather] || st.weather;
+
+    hourSlider.value = st.hour;
+    hourVal.textContent = formatHour(st.hour);
+    timeBtns.forEach((b) => b.classList.toggle('active', Math.abs(Number(b.dataset.hour) - st.hour) < 0.25));
+
+    zoomTag.textContent = st.zoom.toFixed(2) + '×';
+    const isL3 = st.layer === 'L3';
+    layerBadge.textContent = isL3 ? 'L3 河港特写' : 'L2 山谷全景';
+    btnDiveL3.textContent = isL3 ? '← 返回山谷全景 L2' : '⚓ 潜入 L3 河港近景特写';
+    btnDiveL3.classList.toggle('active', isL3);
+    btnExitL3Float.classList.toggle('visible', isL3);
+    btnZoomWall.textContent = isL3 ? '🔎 2× 看栈道搬运' : '🔎 2× 看城墙';
+    btnZoomHarbor.textContent = isL3 ? '🔎 2× 看商船索具' : '🔎 2× 看石桥/船';
+
+    btnRaid.classList.toggle('active', st.event === 'raid');
+    btnFestival.classList.toggle('active', st.event === 'festival');
+    btnWonderCeremony.classList.toggle('active', !!st.ceremonyActive);
+
+    flagChecks.forEach((chk) => {
+      if (chk.dataset.flag in st.flags) chk.checked = !!st.flags[chk.dataset.flag];
+    });
+  }
+
+  async function boot() {
+    try {
+      engine = new window.StarfireCinemaExpEngine({
+        container: stageWrap,
+        proxyDir: './assets',
+        expDir: '../assets/scenes_e/bronze_land_cinema_exp',
+        l2Dir: '../assets/scenes_e/bronze_land',
+        l3Dir: '../assets/scenes_e/bronze_land_l3_river',
+        onStateChange: syncUI,
+        onPickChange: syncPickBadge,
+        onFps: (fps) => { fpsBadge.textContent = fps + ' FPS'; },
+        onProgress: (done, total, label) => {
+          const pct = Math.max(4, Math.min(100, Math.round((done / Math.max(1, total)) * 100)));
+          loadingFill.style.width = pct + '%';
+          loadingSub.textContent = `${label || '加载资产'} (${done}/${total} · ${pct}%)`;
+        },
+      });
+      await engine.init();
+
+      // URL query parameters for direct QA & showcase entry
+      const params = new URLSearchParams(window.location.search);
+      const qProxyMode = (params.get('proxyMode') || '').toLowerCase();
+      const qLayer = (params.get('layer') || '').toLowerCase();
+      const qProp = (params.get('propMode') || '').toLowerCase();
+      const qRes = (params.get('res') || '').toLowerCase();
+      const qStage = params.get('stage');
+      const qWeather = (params.get('weather') || '').toLowerCase();
+      const qHour = params.get('hour');
+      const qHud = params.get('hud');
+      if (qProxyMode === 'original' || qProxyMode === 'enhanced') engine.setProxyMode(qProxyMode);
+      if (qRes === 'sd756' || qRes === 'hd2k') engine.setResMode(qRes);
+      if (qStage !== null && isFinite(Number(qStage))) engine.setAllStages(Number(qStage), { instant: true });
+      if (qProp === 'legacy_uv' || qProp === 'cutout') engine.setPropAnimMode(qProp);
+      if (qWeather && WEATHER_LABELS[qWeather]) engine.setWeather(qWeather, true);
+      if (qHour !== null && isFinite(Number(qHour))) engine.setHour(Number(qHour));
+      if (qLayer === 'l3') engine.enterL3(true);
+      if (qHud === '0') setHudCollapsed(true);
+
+      readyFlag = true;
+      syncUI(engine.getState());
+      loadingOverlay.classList.add('hidden');
+    } catch (err) {
+      console.error('[ProxyExp] Boot failed:', err);
+      loadingText.textContent = '加载失败: ' + err.message;
+      return;
+    }
+
+    // Wire top-center 1-click A/B proxy mode toggle
+    btnProxyOriginal.addEventListener('click', () => engine.setProxyMode('original'));
+    btnProxyEnhanced.addEventListener('click', () => engine.setProxyMode('enhanced'));
+
+    // Wire 4 individual proxy enhancement switches
+    proxyFlagChecks.forEach((chk) => {
+      chk.addEventListener('change', () => engine.setProxyFlag(chk.dataset.proxyFlag, chk.checked));
+    });
+
+    hudToggleBtn.addEventListener('click', () => setHudCollapsed(!hudCollapsed));
+
+    // Quality & 2x Detail Inspection Shortcuts
+    btnResHd2k.addEventListener('click', () => engine.setResMode('hd2k'));
+    btnResSd756.addEventListener('click', () => engine.setResMode('sd756'));
+    btnZoomWall.addEventListener('click', () => {
+      if (engine.state.layer === 'L3') engine.setCameraZoom(2.0, [0.39, 0.72]);
+      else engine.setCameraZoom(2.0, [0.484, 0.215]);
+    });
+    btnZoomHarbor.addEventListener('click', () => {
+      if (engine.state.layer === 'L3') engine.setCameraZoom(2.0, [0.76, 0.56]);
+      else engine.setCameraZoom(2.0, [0.445, 0.715]);
+    });
+
+    // Base cinema controls (inside collapsible details)
+    btnModeCinema.addEventListener('click', () => engine.setMode('cinema'));
+    btnModeBaseline.addEventListener('click', () => engine.setMode('baseline'));
+    btnPropCutout.addEventListener('click', () => { engine.setMode('cinema'); engine.setPropAnimMode('cutout'); });
+    btnPropLegacyUv.addEventListener('click', () => { engine.setMode('cinema'); engine.setPropAnimMode('legacy_uv'); });
+    btnPlayEvo.addEventListener('click', () => engine.playEvolutionDemo());
+    allStageBtns.forEach((b) => {
+      b.addEventListener('click', () => {
+        if (engine.state.layer === 'L3') engine.exitL3(true);
+        engine.setAllStages(Number(b.dataset.allStage), { instant: false });
+      });
+    });
+    zoneRows.forEach((row) => {
+      const zId = row.dataset.zone;
+      row.querySelectorAll('.st-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (engine.state.layer === 'L3') engine.exitL3(true);
+          engine.setZoneStage(zId, Number(btn.dataset.st), { instant: false });
+        });
+      });
+    });
+
+    weatherBtns.forEach((b) => b.addEventListener('click', () => engine.setWeather(b.dataset.weather, false)));
+    timeBtns.forEach((b) => b.addEventListener('click', () => engine.setHour(Number(b.dataset.hour))));
+    hourSlider.addEventListener('input', () => engine.setHour(parseFloat(hourSlider.value)));
+
+    btnWonderCeremony.addEventListener('click', () => engine.playWonderCeremony(1));
+    btnRaid.addEventListener('click', () => {
+      const next = engine.state.event === 'raid' ? 'none' : 'raid';
+      engine.setEvent(next);
+    });
+    btnFestival.addEventListener('click', () => {
+      const next = engine.state.event === 'festival' ? 'none' : 'festival';
+      engine.setEvent(next);
+    });
+    btnDiveL3.addEventListener('click', () => {
+      if (engine.state.layer === 'L3') engine.exitL3(false);
+      else engine.enterL3(false);
+    });
+    btnExitL3Float.addEventListener('click', () => engine.exitL3(false));
+    btnResetCam.addEventListener('click', () => {
+      engine.setEvent('none', { instant: true });
+      engine.setWeather('clear', false);
+      engine.setHour(17.8);
+      engine.setMode('cinema');
+      engine.setProxyMode('enhanced');
+      engine.setPropAnimMode('cutout');
+      engine.setResMode('hd2k');
+      engine.setAllStages(2, { instant: true });
+      engine.clearAnimPhase();
+      engine.setDiffFreeze(false);
+      engine.resetCamera();
+    });
+
+    flagChecks.forEach((chk) => {
+      chk.addEventListener('change', () => engine.setFlag(chk.dataset.flag, chk.checked));
+    });
+  }
+
+  // Deterministic Playwright & QA Test API (window.__proxyExp + alias window.__cinemaExp)
+  let captureFrozen = false;
+  const syncAfterSet = (alsoAppRender = false) => {
+    if (!engine) return;
+    if (captureFrozen) {
+      engine.step(0, false);
+      if (engine.app) engine.app.render();
+    } else {
+      engine.step(0.016, false);
+      if (alsoAppRender && engine.app) engine.app.render();
+    }
+  };
+
+  const api = {
+    isReady: () => readyFlag,
+    getState: () => engine ? engine.getState() : null,
+    setProxyMode: (mode) => { if (engine) { engine.setProxyMode(mode); syncAfterSet(true); } },
+    setProxyFlag: (k, v) => { if (engine) { engine.setProxyFlag(k, v); syncAfterSet(true); } },
+    setProxyFlags: (obj) => { if (engine) { engine.setProxyFlags(obj); syncAfterSet(true); } },
+    pickObjectId: (u, v, layer) => engine ? engine.pickObjectId(u, v, layer) : { id: 0, zoneId: null, label: '未就绪', layer: layer || 'L2' },
+    setHoverObjId: (id) => { if (engine) { engine.setHoverObjId(id); syncAfterSet(true); } },
+    getL3ActorAudit: () => engine ? engine.getL3ActorAudit() : [],
+    getLanternState: () => engine ? engine.getLanternState() : null,
+    getShadowState: () => engine ? engine.getShadowState() : null,
+    getReflectStats: () => engine ? engine.getReflectStats() : null,
+    setPrefilterRad: (r) => { if (engine) { engine.setPrefilterRad(r); syncAfterSet(true); } },
+    setSimTime: (sec) => { if (engine) engine.setSimTime(sec); },
+
+    // Full backward-compatible window.__cinemaExp API
+    setMode: (mode) => { if (engine) { engine.setMode(mode); syncAfterSet(true); } },
+    setResMode: (mode) => { if (engine) { engine.setResMode(mode); syncAfterSet(true); } },
+    setPropAnimMode: (mode) => { if (engine) { engine.setPropAnimMode(mode); syncAfterSet(true); } },
+    setZoneStage: (id, stage, opts = { instant: true }) => { if (engine) { engine.setZoneStage(id, stage, opts); syncAfterSet(true); } },
+    setAllStages: (stage, opts = { instant: true }) => { if (engine) { engine.setAllStages(stage, opts); syncAfterSet(true); } },
+    playEvolutionDemo: () => { if (engine) engine.playEvolutionDemo(); },
+    setCameraZoom: (zoom, focusUV) => { if (engine) { engine.setCameraZoom(zoom, focusUV); syncAfterSet(true); } },
+    setAnimPhase: (rad) => { if (engine) { engine.setAnimPhase(rad); syncAfterSet(true); } },
+    clearAnimPhase: () => { if (engine) { engine.clearAnimPhase(); syncAfterSet(true); } },
+    setDiffFreeze: (frozen) => { if (engine) { engine.setDiffFreeze(frozen); syncAfterSet(true); } },
+    setWeather: (w, instant = true) => { if (engine) { engine.setWeather(w, instant); syncAfterSet(true); } },
+    setHour: (h) => { if (engine) { engine.setHour(h); syncAfterSet(true); } },
+    setParallax: (nx, ny, instant = true) => { if (engine) { engine.setParallax(nx, ny, instant); syncAfterSet(true); } },
+    releaseParallax: () => { if (engine) { engine.releaseParallax(); syncAfterSet(true); } },
+    setFlag: (k, v) => { if (engine) { engine.setFlag(k, v); syncAfterSet(true); } },
+    setEvent: (ev, opts = { instant: true }) => { if (engine) { engine.setEvent(ev, opts); syncAfterSet(true); } },
+    triggerLightning: (strength = 1.0, boltX = 0.56) => { if (engine) { engine.triggerLightning(strength, boltX); syncAfterSet(true); } },
+    playWonderCeremony: (fromStage = 1) => { if (engine) engine.playWonderCeremony(fromStage); },
+    enterL3: (instant = false) => { if (engine) return engine.enterL3(instant); return false; },
+    exitL3: (instant = false) => { if (engine) return engine.exitL3(instant); return false; },
+    setZoneUnlocked: (id, unlocked, opts) => { if (engine) { engine.setZoneUnlocked(id, unlocked, opts); syncAfterSet(true); } },
+    setHudCollapsed: (c) => setHudCollapsed(c),
+    resetCamera: () => { if (engine) { engine.resetCamera(); syncAfterSet(true); } },
+    setCaptureFreeze: (frozen) => {
+      captureFrozen = !!frozen;
+      if (!engine || !engine.app || !engine.app.ticker) return;
+      if (captureFrozen) engine.app.ticker.stop();
+      else engine.app.ticker.start();
+    },
+    stepFrames: (n = 15, dt = 0.05) => {
+      if (!engine) return;
+      for (let i = 0; i < n; i++) engine.step(dt, i < n - 1);
+      if (engine.app) engine.app.render();
+    },
+    renderNow: () => {
+      if (!engine) return;
+      engine.step(0.0, false);
+      if (engine.app) engine.app.render();
+    },
+  };
+
+  window.__proxyExp = api;
+  window.__cinemaExp = api;
+
+  boot();
+})();
+</script>
+</body>
+</html>

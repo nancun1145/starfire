@@ -1,0 +1,833 @@
+{
+  "version": 1,
+  "sceneId": "bronze_land_l3_river",
+  "resolution": [
+    1344,
+    756
+  ],
+  "camera": {
+    "focalMm": 29.0,
+    "sensorWidthMm": 36.0,
+    "camPos": [
+      0.0,
+      0.0,
+      6.0
+    ],
+    "pitchDownDeg": 4.9,
+    "yawDeg": 0.0,
+    "rollDeg": 0.0,
+    "fPx": 1082.6666666666667,
+    "camEulerDeg": [
+      85.1,
+      0.0,
+      -0.0
+    ]
+  },
+  "routes": {
+    "bridge": {
+      "clipMode": 1,
+      "surfaceMesh": "WALK_SURFACE_BRIDGE",
+      "rejectedSamples": 0,
+      "pts": [
+        {
+          "u": 0.11073,
+          "v": 0.30046,
+          "depth": 0.5196,
+          "heightPx": 36.66,
+          "physHeightM": 1.7594,
+          "targetPhysHeightM": 1.74,
+          "worldPos": [
+            -25.1103,
+            52.3914,
+            8.7751
+          ],
+          "camDistM": 51.9629,
+          "normalZ": 0.9969,
+          "minObstacleDistM": 10.0,
+          "parapetTopYPx": 207.0,
+          "parapetVisibleFrac": 0.4504
+        },
+        {
+          "u": 0.16421,
+          "v": 0.29542,
+          "depth": 0.5226,
+          "heightPx": 36.46,
+          "physHeightM": 1.7599,
+          "targetPhysHeightM": 1.74,
+          "worldPos": [
+            -21.786,
+            52.7115,
+            8.9747
+          ],
+          "camDistM": 52.2648,
+          "normalZ": 0.9967,
+          "minObstacleDistM": 30.86,
+          "parapetTopYPx": 203.0,
+          "parapetVisibleFrac": 0.4422
+        },
+        {
+          "u": 0.22364,
+          "v": 0.28738,
+          "depth": 0.526,
+          "heightPx": 36.24,
+          "physHeightM": 1.7607,
+          "targetPhysHeightM": 1.74,
+          "worldPos": [
+            -18.0442,
+            53.0718,
+            9.2879
+          ],
+          "camDistM": 52.597,
+          "normalZ": 0.9965,
+          "minObstacleDistM": 8.273,
+          "parapetTopYPx": 197.0,
+          "parapetVisibleFrac": 0.441
+        },
+        {
+          "u": 0.28307,
+          "v": 0.27928,
+          "depth": 0.5293,
+          "heightPx": 36.03,
+          "physHeightM": 1.7615,
+          "targetPhysHeightM": 1.74,
+          "worldPos": [
+            -14.2545,
+            53.4367,
+            9.6069
+          ],
+          "camDistM": 52.9333,
+          "normalZ": 0.9965,
+          "minObstacleDistM": 4.744,
+          "parapetTopYPx": 191.0,
+          "parapetVisibleFrac": 0.4411
+        },
+        {
+          "u": 0.33879,
+          "v": 0.2717,
+          "depth": 0.5325,
+          "heightPx": 35.83,
+          "physHeightM": 1.7623,
+          "targetPhysHeightM": 1.74,
+          "worldPos": [
+            -10.6572,
+            53.7831,
+            9.9097
+          ],
+          "camDistM": 53.2526,
+          "normalZ": 0.9965,
+          "minObstacleDistM": 2.046,
+          "parapetTopYPx": 186.0,
+          "parapetVisibleFrac": 0.4584
+        },
+        {
+          "u": 0.39822,
+          "v": 0.25718,
+          "depth": 0.5358,
+          "heightPx": 35.64,
+          "physHeightM": 1.7637,
+          "targetPhysHeightM": 1.74,
+          "worldPos": [
+            -6.7694,
+            54.1574,
+            10.4748
+          ],
+          "camDistM": 53.5773,
+          "normalZ": 1.0,
+          "minObstacleDistM": 0.881,
+          "parapetTopYPx": 175.0,
+          "parapetVisibleFrac": 0.4549
+        },
+        {
+          "u": 0.46508,
+          "v": 0.2613,
+          "depth": 0.5401,
+          "heightPx": 35.34,
+          "physHeightM": 1.7633,
+          "targetPhysHeightM": 1.74,
+          "worldPos": [
+            -2.3412,
+            54.5838,
+            10.3562
+          ],
+          "camDistM": 54.0122,
+          "normalZ": 0.996,
+          "minObstacleDistM": 2.137,
+          "parapetTopYPx": 178.0,
+          "parapetVisibleFrac": 0.447
+        },
+        {
+          "u": 0.53863,
+          "v": 0.24884,
+          "depth": 0.5444,
+          "heightPx": 35.09,
+          "physHeightM": 1.7645,
+          "targetPhysHeightM": 1.74,
+          "worldPos": [
+            2.611,
+            55.0607,
+            10.8629
+          ],
+          "camDistM": 54.4441,
+          "normalZ": 0.9948,
+          "minObstacleDistM": 6.487,
+          "parapetTopYPx": 169.0,
+          "parapetVisibleFrac": 0.455
+        },
+        {
+          "u": 0.60624,
+          "v": 0.26371,
+          "depth": 0.5493,
+          "heightPx": 34.75,
+          "physHeightM": 1.7629,
+          "targetPhysHeightM": 1.74,
+          "worldPos": [
+            7.245,
+            55.5069,
+            10.3385
+          ],
+          "camDistM": 54.9334,
+          "normalZ": 0.9912,
+          "minObstacleDistM": 2.097,
+          "parapetTopYPx": 180.0,
+          "parapetVisibleFrac": 0.4427
+        },
+        {
+          "u": 0.68277,
+          "v": 0.27772,
+          "depth": 0.5549,
+          "heightPx": 34.37,
+          "physHeightM": 1.7614,
+          "targetPhysHeightM": 1.74,
+          "worldPos": [
+            12.5895,
+            56.0215,
+            9.8415
+          ],
+          "camDistM": 55.4886,
+          "normalZ": 0.9859,
+          "minObstacleDistM": 1.832,
+          "parapetTopYPx": 191.0,
+          "parapetVisibleFrac": 0.4485
+        },
+        {
+          "u": 0.73998,
+          "v": 0.29626,
+          "depth": 0.5594,
+          "heightPx": 34.05,
+          "physHeightM": 1.7595,
+          "targetPhysHeightM": 1.74,
+          "worldPos": [
+            16.6644,
+            56.4138,
+            9.1508
+          ],
+          "camDistM": 55.9385,
+          "normalZ": 0.9862,
+          "minObstacleDistM": 5.638,
+          "parapetTopYPx": 206.0,
+          "parapetVisibleFrac": 0.4722
+        },
+        {
+          "u": 0.79571,
+          "v": 0.3147,
+          "depth": 0.5639,
+          "heightPx": 33.75,
+          "physHeightM": 1.7575,
+          "targetPhysHeightM": 1.74,
+          "worldPos": [
+            20.698,
+            56.8022,
+            8.4527
+          ],
+          "camDistM": 56.3851,
+          "normalZ": 0.9851,
+          "minObstacleDistM": 10.0,
+          "parapetTopYPx": 219.0,
+          "parapetVisibleFrac": 0.4396
+        },
+        {
+          "u": 0.82543,
+          "v": 0.31681,
+          "depth": 0.566,
+          "heightPx": 33.61,
+          "physHeightM": 1.7573,
+          "targetPhysHeightM": 1.74,
+          "worldPos": [
+            22.8648,
+            57.0109,
+            8.379
+          ],
+          "camDistM": 56.5993,
+          "normalZ": 0.9992,
+          "minObstacleDistM": 10.0,
+          "parapetTopYPx": 221.0,
+          "parapetVisibleFrac": 0.4493
+        },
+        {
+          "u": 0.87372,
+          "v": 0.33562,
+          "depth": 0.5701,
+          "heightPx": 33.34,
+          "physHeightM": 1.7553,
+          "targetPhysHeightM": 1.74,
+          "worldPos": [
+            26.4466,
+            57.3558,
+            7.6501
+          ],
+          "camDistM": 57.0052,
+          "normalZ": 0.989,
+          "minObstacleDistM": 10.0,
+          "parapetTopYPx": 236.0,
+          "parapetVisibleFrac": 0.4682
+        },
+        {
+          "u": 0.91088,
+          "v": 0.34283,
+          "depth": 0.573,
+          "heightPx": 33.15,
+          "physHeightM": 1.7545,
+          "targetPhysHeightM": 1.74,
+          "worldPos": [
+            29.2237,
+            57.6232,
+            7.3713
+          ],
+          "camDistM": 57.2954,
+          "normalZ": 0.9991,
+          "minObstacleDistM": 10.0,
+          "parapetTopYPx": 241.0,
+          "parapetVisibleFrac": 0.4516
+        },
+        {
+          "u": 0.94283,
+          "v": 0.34546,
+          "depth": 0.5753,
+          "heightPx": 33.01,
+          "physHeightM": 1.7542,
+          "targetPhysHeightM": 1.74,
+          "worldPos": [
+            31.6277,
+            57.8547,
+            7.2714
+          ],
+          "camDistM": 57.5346,
+          "normalZ": 0.9991,
+          "minObstacleDistM": 10.0,
+          "parapetTopYPx": 243.0,
+          "parapetVisibleFrac": 0.4496
+        }
+      ]
+    },
+    "farQuay": {
+      "clipMode": 2,
+      "surfaceMesh": "WALK_SURFACE_FAR_QUAY",
+      "rejectedSamples": 0,
+      "pts": [
+        {
+          "u": 0.91964,
+          "v": 0.52196,
+          "depth": 0.4797,
+          "heightPx": 38.97,
+          "physHeightM": 1.7267,
+          "targetPhysHeightM": 1.73,
+          "worldPos": [
+            24.9879,
+            47.7293,
+            1.17
+          ],
+          "camDistM": 47.9674,
+          "normalZ": 1.0,
+          "minObstacleDistM": 5.449
+        },
+        {
+          "u": 0.92321,
+          "v": 0.52235,
+          "depth": 0.4784,
+          "heightPx": 39.08,
+          "physHeightM": 1.7267,
+          "targetPhysHeightM": 1.73,
+          "worldPos": [
+            25.1317,
+            47.5976,
+            1.17
+          ],
+          "camDistM": 47.8362,
+          "normalZ": 1.0,
+          "minObstacleDistM": 5.454
+        },
+        {
+          "u": 0.92671,
+          "v": 0.52275,
+          "depth": 0.4771,
+          "heightPx": 39.19,
+          "physHeightM": 1.7267,
+          "targetPhysHeightM": 1.73,
+          "worldPos": [
+            25.2703,
+            47.4667,
+            1.17
+          ],
+          "camDistM": 47.7058,
+          "normalZ": 1.0,
+          "minObstacleDistM": 5.468
+        },
+        {
+          "u": 0.93021,
+          "v": 0.52315,
+          "depth": 0.4758,
+          "heightPx": 39.29,
+          "physHeightM": 1.7267,
+          "targetPhysHeightM": 1.73,
+          "worldPos": [
+            25.4081,
+            47.3365,
+            1.17
+          ],
+          "camDistM": 47.5761,
+          "normalZ": 1.0,
+          "minObstacleDistM": 5.487
+        },
+        {
+          "u": 0.93378,
+          "v": 0.52354,
+          "depth": 0.4745,
+          "heightPx": 39.4,
+          "physHeightM": 1.7266,
+          "targetPhysHeightM": 1.73,
+          "worldPos": [
+            25.5495,
+            47.207,
+            1.17
+          ],
+          "camDistM": 47.447,
+          "normalZ": 1.0,
+          "minObstacleDistM": 5.51
+        }
+      ]
+    },
+    "farQuayJetty": {
+      "clipMode": 2,
+      "surfaceMesh": "WALK_SURFACE_FAR_JETTY",
+      "rejectedSamples": 0,
+      "pts": [
+        {
+          "u": 0.81845,
+          "v": 0.54312,
+          "depth": 0.4471,
+          "heightPx": 41.53,
+          "physHeightM": 1.7149,
+          "targetPhysHeightM": 1.72,
+          "worldPos": [
+            17.6736,
+            44.4288,
+            0.84
+          ],
+          "camDistM": 44.7072,
+          "normalZ": 1.0,
+          "minObstacleDistM": 0.676
+        },
+        {
+          "u": 0.82515,
+          "v": 0.54378,
+          "depth": 0.4453,
+          "heightPx": 41.69,
+          "physHeightM": 1.7149,
+          "targetPhysHeightM": 1.72,
+          "worldPos": [
+            17.9736,
+            44.2506,
+            0.84
+          ],
+          "camDistM": 44.5297,
+          "normalZ": 1.0,
+          "minObstacleDistM": 0.835
+        },
+        {
+          "u": 0.83185,
+          "v": 0.54431,
+          "depth": 0.4439,
+          "heightPx": 41.83,
+          "physHeightM": 1.7148,
+          "targetPhysHeightM": 1.72,
+          "worldPos": [
+            18.2857,
+            44.1091,
+            0.84
+          ],
+          "camDistM": 44.3886,
+          "normalZ": 1.0,
+          "minObstacleDistM": 1.083
+        },
+        {
+          "u": 0.83854,
+          "v": 0.54497,
+          "depth": 0.4421,
+          "heightPx": 41.99,
+          "physHeightM": 1.7148,
+          "targetPhysHeightM": 1.72,
+          "worldPos": [
+            18.5812,
+            43.9334,
+            0.84
+          ],
+          "camDistM": 44.2136,
+          "normalZ": 1.0,
+          "minObstacleDistM": 1.344
+        },
+        {
+          "u": 0.84524,
+          "v": 0.5455,
+          "depth": 0.4407,
+          "heightPx": 42.12,
+          "physHeightM": 1.7148,
+          "targetPhysHeightM": 1.72,
+          "worldPos": [
+            18.8891,
+            43.7939,
+            0.84
+          ],
+          "camDistM": 44.0746,
+          "normalZ": 1.0,
+          "minObstacleDistM": 1.643
+        },
+        {
+          "u": 0.85268,
+          "v": 0.54603,
+          "depth": 0.4394,
+          "heightPx": 42.25,
+          "physHeightM": 1.7147,
+          "targetPhysHeightM": 1.72,
+          "worldPos": [
+            19.2357,
+            43.6553,
+            0.84
+          ],
+          "camDistM": 43.9365,
+          "normalZ": 1.0,
+          "minObstacleDistM": 1.991
+        }
+      ]
+    },
+    "dockMain": {
+      "clipMode": 4,
+      "surfaceMesh": "WALK_SURFACE_DOCK",
+      "rejectedSamples": 0,
+      "pts": [
+        {
+          "u": 0.2753,
+          "v": 0.82209,
+          "depth": 0.1561,
+          "heightPx": 119.09,
+          "physHeightM": 1.7166,
+          "targetPhysHeightM": 1.74,
+          "worldPos": [
+            -4.3531,
+            15.2489,
+            1.17
+          ],
+          "camDistM": 15.6057,
+          "normalZ": 1.0,
+          "minObstacleDistM": 2.236
+        },
+        {
+          "u": 0.30506,
+          "v": 0.81944,
+          "depth": 0.157,
+          "heightPx": 118.39,
+          "physHeightM": 1.7167,
+          "targetPhysHeightM": 1.74,
+          "worldPos": [
+            -3.7991,
+            15.3426,
+            1.17
+          ],
+          "camDistM": 15.699,
+          "normalZ": 1.0,
+          "minObstacleDistM": 2.272
+        },
+        {
+          "u": 0.33482,
+          "v": 0.8168,
+          "depth": 0.1579,
+          "heightPx": 117.7,
+          "physHeightM": 1.7169,
+          "targetPhysHeightM": 1.74,
+          "worldPos": [
+            -3.2385,
+            15.4374,
+            1.17
+          ],
+          "camDistM": 15.7935,
+          "normalZ": 1.0,
+          "minObstacleDistM": 2.156
+        },
+        {
+          "u": 0.36458,
+          "v": 0.81415,
+          "depth": 0.1589,
+          "heightPx": 117.0,
+          "physHeightM": 1.7171,
+          "targetPhysHeightM": 1.74,
+          "worldPos": [
+            -2.671,
+            15.5334,
+            1.17
+          ],
+          "camDistM": 15.8892,
+          "normalZ": 1.0,
+          "minObstacleDistM": 2.059
+        },
+        {
+          "u": 0.39435,
+          "v": 0.81151,
+          "depth": 0.1599,
+          "heightPx": 116.3,
+          "physHeightM": 1.7173,
+          "targetPhysHeightM": 1.74,
+          "worldPos": [
+            -2.0967,
+            15.6305,
+            1.17
+          ],
+          "camDistM": 15.9859,
+          "normalZ": 1.0,
+          "minObstacleDistM": 2.093
+        },
+        {
+          "u": 0.42188,
+          "v": 0.80926,
+          "depth": 0.1607,
+          "heightPx": 115.71,
+          "physHeightM": 1.7174,
+          "targetPhysHeightM": 1.74,
+          "worldPos": [
+            -1.5584,
+            15.714,
+            1.17
+          ],
+          "camDistM": 16.0691,
+          "normalZ": 1.0,
+          "minObstacleDistM": 1.82
+        }
+      ]
+    },
+    "dockUpper": {
+      "clipMode": 4,
+      "surfaceMesh": "WALK_SURFACE_DOCK",
+      "rejectedSamples": 0,
+      "pts": [
+        {
+          "u": 0.48512,
+          "v": 0.77381,
+          "depth": 0.1751,
+          "heightPx": 106.37,
+          "physHeightM": 1.7198,
+          "targetPhysHeightM": 1.74,
+          "worldPos": [
+            -0.3234,
+            17.1557,
+            1.17
+          ],
+          "camDistM": 17.5055,
+          "normalZ": 1.0,
+          "minObstacleDistM": 2.608
+        },
+        {
+          "u": 0.50744,
+          "v": 0.77143,
+          "depth": 0.1761,
+          "heightPx": 105.74,
+          "physHeightM": 1.72,
+          "targetPhysHeightM": 1.74,
+          "worldPos": [
+            0.1627,
+            17.2618,
+            1.17
+          ],
+          "camDistM": 17.6113,
+          "normalZ": 1.0,
+          "minObstacleDistM": 2.495
+        },
+        {
+          "u": 0.52976,
+          "v": 0.76905,
+          "depth": 0.1772,
+          "heightPx": 105.11,
+          "physHeightM": 1.7201,
+          "targetPhysHeightM": 1.74,
+          "worldPos": [
+            0.6546,
+            17.3692,
+            1.17
+          ],
+          "camDistM": 17.7183,
+          "normalZ": 1.0,
+          "minObstacleDistM": 2.266
+        },
+        {
+          "u": 0.55208,
+          "v": 0.76667,
+          "depth": 0.1783,
+          "heightPx": 104.48,
+          "physHeightM": 1.7203,
+          "targetPhysHeightM": 1.74,
+          "worldPos": [
+            1.1526,
+            17.4779,
+            1.17
+          ],
+          "camDistM": 17.8266,
+          "normalZ": 1.0,
+          "minObstacleDistM": 2.116
+        },
+        {
+          "u": 0.5744,
+          "v": 0.76429,
+          "depth": 0.1794,
+          "heightPx": 103.85,
+          "physHeightM": 1.7205,
+          "targetPhysHeightM": 1.74,
+          "worldPos": [
+            1.6567,
+            17.588,
+            1.17
+          ],
+          "camDistM": 17.9363,
+          "normalZ": 1.0,
+          "minObstacleDistM": 2.063
+        },
+        {
+          "u": 0.59524,
+          "v": 0.7619,
+          "depth": 0.1805,
+          "heightPx": 103.22,
+          "physHeightM": 1.7206,
+          "targetPhysHeightM": 1.74,
+          "worldPos": [
+            2.1337,
+            17.6994,
+            1.17
+          ],
+          "camDistM": 18.0473,
+          "normalZ": 1.0,
+          "minObstacleDistM": 2.118
+        }
+      ]
+    }
+  },
+  "walkers": [
+    {
+      "id": "bridge_0",
+      "layer": "back",
+      "route": "bridge",
+      "clipMode": 1,
+      "row": 0,
+      "u0": 0.14,
+      "speed": 0.028,
+      "pingPong": false,
+      "phase": 0.2,
+      "physHeightM": 1.74,
+      "laneOffsetV": -0.0018,
+      "turnPauseSec": 0.0
+    },
+    {
+      "id": "bridge_1",
+      "layer": "back",
+      "route": "bridge",
+      "clipMode": 1,
+      "row": 1,
+      "u0": 0.44,
+      "speed": 0.024,
+      "pingPong": false,
+      "phase": 1.9,
+      "physHeightM": 1.75,
+      "laneOffsetV": -0.0018,
+      "turnPauseSec": 0.0
+    },
+    {
+      "id": "bridge_2",
+      "layer": "back",
+      "route": "bridge",
+      "clipMode": 1,
+      "row": 0,
+      "u0": 0.64,
+      "speed": -0.026,
+      "pingPong": false,
+      "phase": 3.4,
+      "physHeightM": 1.74,
+      "laneOffsetV": 0.0018,
+      "turnPauseSec": 0.0
+    },
+    {
+      "id": "bridge_3",
+      "layer": "back",
+      "route": "bridge",
+      "clipMode": 1,
+      "row": 1,
+      "u0": 0.84,
+      "speed": -0.022,
+      "pingPong": false,
+      "phase": 4.8,
+      "physHeightM": 1.73,
+      "laneOffsetV": 0.0018,
+      "turnPauseSec": 0.0
+    },
+    {
+      "id": "farQuay_0",
+      "layer": "back",
+      "route": "farQuay",
+      "clipMode": 2,
+      "row": 0,
+      "u0": 0.3,
+      "speed": 0.058,
+      "pingPong": true,
+      "phase": 1.4,
+      "physHeightM": 1.73,
+      "laneOffsetV": 0.0,
+      "turnPauseSec": 0.85
+    },
+    {
+      "id": "farQuayJetty_0",
+      "layer": "back",
+      "route": "farQuayJetty",
+      "clipMode": 2,
+      "row": 1,
+      "u0": 0.65,
+      "speed": -0.052,
+      "pingPong": true,
+      "phase": 4.1,
+      "physHeightM": 1.72,
+      "laneOffsetV": 0.0,
+      "turnPauseSec": 1.05
+    },
+    {
+      "id": "dockMain_0",
+      "layer": "dock",
+      "route": "dockMain",
+      "clipMode": 4,
+      "row": 0,
+      "u0": 0.36,
+      "speed": 0.115,
+      "pingPong": true,
+      "phase": 0.3,
+      "physHeightM": 1.74,
+      "laneOffsetV": 0.0,
+      "turnPauseSec": 1.35
+    },
+    {
+      "id": "dockUpper_0",
+      "layer": "dock",
+      "route": "dockUpper",
+      "clipMode": 4,
+      "row": 1,
+      "u0": 0.74,
+      "speed": -0.105,
+      "pingPong": true,
+      "phase": 2.9,
+      "physHeightM": 1.74,
+      "laneOffsetV": 0.0,
+      "turnPauseSec": 1.2
+    }
+  ]
+}
