@@ -1,0 +1,391 @@
+{
+  "version": 1,
+  "sceneId": "bronze_land",
+  "stage": 1,
+  "horizonY": 0.135,
+  "zones": [
+    {
+      "id": "quarry",
+      "editImage": "edit_quarry_s1",
+      "name": "露天初矿",
+      "stage2Name": "铜锡矿堡",
+      "shortLabel": "开凿初矿",
+      "hint": "Stage 1 · 浅层露天石灰岩采石台阶、木梯与工棚初建",
+      "zOrder": 1,
+      "diffThresholdLo": 6.0,
+      "diffThresholdHi": 16.0,
+      "featherPx": 10,
+      "heightExtrusion": 0.035,
+      "windMode": "masonry",
+      "roiPolygon": [
+        [0.000, 0.205],
+        [0.145, 0.210],
+        [0.215, 0.285],
+        [0.210, 0.365],
+        [0.095, 0.368],
+        [0.000, 0.345]
+      ],
+      "hotspot": {
+        "x": 0.108,
+        "y": 0.285,
+        "radius": 0.10,
+        "labelOffset": [0.0, -0.02]
+      },
+      "emissive": {
+        "enableWindows": true,
+        "windowBoxes": [],
+        "windowSeeds": [
+          [0.114, 0.280, 1.4, 1.6, 0.72]
+        ],
+        "strictFireNearSeeds": true,
+        "fireSeeds": []
+      },
+      "pointLights": [
+        {
+          "u": 0.114,
+          "v": 0.280,
+          "radius": 0.022,
+          "color": [1.0, 0.50, 0.14],
+          "intensity": 0.38,
+          "flicker": 0.14,
+          "kind": "lantern"
+        }
+      ],
+      "fx": {}
+    },
+    {
+      "id": "farm",
+      "editImage": "edit_farm_s1",
+      "name": "初垦梯田",
+      "stage2Name": "灌溉良田",
+      "shortLabel": "开垦荒田",
+      "hint": "Stage 1 · 新犁土质梯田、简易木篱、初芽农垄与小草垛",
+      "zOrder": 1,
+      "diffThresholdLo": 6.0,
+      "diffThresholdHi": 16.0,
+      "featherPx": 10,
+      "heightExtrusion": 0.018,
+      "windMode": "wild",
+      "roiPolygon": [
+        [0.425, 0.400],
+        [0.482, 0.358],
+        [0.655, 0.368],
+        [0.752, 0.422],
+        [0.775, 0.495],
+        [0.750, 0.535],
+        [0.620, 0.538],
+        [0.500, 0.495],
+        [0.425, 0.445]
+      ],
+      "hotspot": {
+        "x": 0.600,
+        "y": 0.448,
+        "radius": 0.12,
+        "labelOffset": [0.0, -0.02]
+      },
+      "emissive": {
+        "enableWindows": false,
+        "strictFireNearSeeds": true,
+        "fireSeeds": []
+      },
+      "pointLights": [],
+      "fx": {}
+    },
+    {
+      "id": "center",
+      "editImage": "edit_center_s1",
+      "name": "高台木寨",
+      "stage2Name": "城邦王庭",
+      "shortLabel": "筑高台木寨",
+      "hint": "Stage 1 · 夯土原木栅栏、部落帐篷群与茅顶议事木厅",
+      "zOrder": 2,
+      "diffThresholdLo": 6.0,
+      "diffThresholdHi": 16.5,
+      "featherPx": 10,
+      "heightExtrusion": 0.048,
+      "windMode": "masonry",
+      "roiPolygon": [
+        [0.295, 0.200],
+        [0.425, 0.155],
+        [0.575, 0.155],
+        [0.740, 0.205],
+        [0.745, 0.285],
+        [0.635, 0.312],
+        [0.500, 0.320],
+        [0.450, 0.365],
+        [0.415, 0.405],
+        [0.345, 0.408],
+        [0.335, 0.345],
+        [0.295, 0.280]
+      ],
+      "excludePolygons": [
+        [[0.442, 0.158], [0.464, 0.158], [0.464, 0.192], [0.442, 0.192]],
+        [[0.612, 0.188], [0.640, 0.188], [0.640, 0.222], [0.612, 0.222]]
+      ],
+      "hotspot": {
+        "x": 0.515,
+        "y": 0.235,
+        "radius": 0.15,
+        "labelOffset": [0.0, -0.02]
+      },
+      "emissive": {
+        "enableWindows": true,
+        "windowBoxes": [],
+        "windowSeeds": [
+          [0.517, 0.228, 1.6, 2.0, 0.80],
+          [0.588, 0.226, 1.3, 1.6, 0.58]
+        ],
+        "strictFireNearSeeds": true,
+        "fireSeeds": [
+          [0.620, 0.236, 0.008]
+        ]
+      },
+      "pointLights": [
+        {
+          "u": 0.517,
+          "v": 0.228,
+          "radius": 0.030,
+          "color": [1.0, 0.52, 0.14],
+          "intensity": 0.46,
+          "flicker": 0.12,
+          "kind": "lantern"
+        },
+        {
+          "u": 0.620,
+          "v": 0.236,
+          "radius": 0.024,
+          "color": [1.0, 0.46, 0.10],
+          "intensity": 0.40,
+          "flicker": 0.18,
+          "kind": "brazier"
+        }
+      ],
+      "fx": {}
+    },
+    {
+      "id": "industry",
+      "editImage": "edit_industry_s1",
+      "name": "土窑冶营",
+      "stage2Name": "青铜铸坊",
+      "shortLabel": "搭土窑冶营",
+      "hint": "Stage 1 · 单座泥砖低矮冶铜土窑、简易木棚工台与原矿炭堆",
+      "zOrder": 3,
+      "diffThresholdLo": 6.0,
+      "diffThresholdHi": 16.5,
+      "featherPx": 10,
+      "heightExtrusion": 0.045,
+      "windMode": "masonry",
+      "roiPolygon": [
+        [0.145, 0.515],
+        [0.195, 0.482],
+        [0.345, 0.485],
+        [0.352, 0.600],
+        [0.295, 0.632],
+        [0.185, 0.635],
+        [0.145, 0.595]
+      ],
+      "excludePolygons": [
+        [[0.214, 0.400], [0.278, 0.400], [0.278, 0.496], [0.214, 0.496]]
+      ],
+      "hotspot": {
+        "x": 0.245,
+        "y": 0.560,
+        "radius": 0.11,
+        "labelOffset": [0.0, -0.02]
+      },
+      "emissive": {
+        "enableWindows": false,
+        "strictFireNearSeeds": true,
+        "fireSeeds": [
+          [0.234, 0.573, 0.015]
+        ]
+      },
+      "pointLights": [
+        {
+          "u": 0.234,
+          "v": 0.573,
+          "radius": 0.044,
+          "color": [1.0, 0.38, 0.08],
+          "intensity": 0.72,
+          "flicker": 0.18,
+          "kind": "forge"
+        }
+      ],
+      "fx": {
+        "chimneys": [
+          {
+            "u": 0.223,
+            "v": 0.501,
+            "scale": 0.55,
+            "driftX": 0.38
+          }
+        ],
+        "heatSources": [
+          {
+            "u": 0.234,
+            "v": 0.562,
+            "radius": 0.022,
+            "strength": 0.65
+          }
+        ]
+      }
+    },
+    {
+      "id": "river",
+      "editImage": "edit_river_s1",
+      "name": "浅滩渔渡",
+      "stage2Name": "河港商栈",
+      "shortLabel": "筑浅滩渔渡",
+      "hint": "Stage 1 · 简易木桩栈桥、两间茅草渔舍与系泊原木筏",
+      "zOrder": 4,
+      "diffThresholdLo": 6.0,
+      "diffThresholdHi": 16.0,
+      "featherPx": 10,
+      "heightExtrusion": 0.040,
+      "replacesWater": true,
+      "waterMaxHoleArea": 120,
+      "windMode": "masonry",
+      "roiPolygon": [
+        [0.462, 0.620],
+        [0.545, 0.592],
+        [0.648, 0.596],
+        [0.706, 0.645],
+        [0.695, 0.725],
+        [0.656, 0.792],
+        [0.570, 0.818],
+        [0.502, 0.805],
+        [0.462, 0.725]
+      ],
+      "hotspot": {
+        "x": 0.575,
+        "y": 0.700,
+        "radius": 0.13,
+        "labelOffset": [0.0, -0.02]
+      },
+      "emissive": {
+        "enableWindows": true,
+        "windowBoxes": [],
+        "windowSeeds": [
+          [0.542, 0.678, 1.5, 1.8, 0.88],
+          [0.533, 0.680, 1.3, 1.9, 0.58]
+        ],
+        "strictFireNearSeeds": true,
+        "fireSeeds": [
+          [0.542, 0.678, 0.006]
+        ]
+      },
+      "pointLights": [
+        {
+          "u": 0.542,
+          "v": 0.678,
+          "radius": 0.028,
+          "color": [1.0, 0.56, 0.16],
+          "intensity": 0.42,
+          "flicker": 0.10,
+          "kind": "lantern"
+        }
+      ],
+      "fx": {}
+    },
+    {
+      "id": "wonder_bronze",
+      "editImage": "edit_wonder_bronze_s1",
+      "diffBaseImage": "edit_center",
+      "requiresZone": "center",
+      "requiresStage": 2,
+      "isWonder": true,
+      "wonderId": "bronze",
+      "revealDuration": 1.3,
+      "name": "太阳塔基建",
+      "stage2Name": "青铜太阳阶梯塔",
+      "shortLabel": "夯筑太阳塔基",
+      "hint": "Stage 1 奇观在建 · 巨石阶梯塔基、满布木脚手架与吊石木架",
+      "zOrder": 5,
+      "diffThresholdLo": 2.0,
+      "diffThresholdHi": 7.0,
+      "featherPx": 8,
+      "fillInternalHoles": true,
+      "heightExtrusion": 0.048,
+      "windMode": "masonry",
+      "replacesCenterCutoutRect": [0.430, 0.080, 0.545, 0.175],
+      "roiPolygon": [
+        [0.400, 0.155],
+        [0.422, 0.068],
+        [0.500, 0.052],
+        [0.572, 0.052],
+        [0.590, 0.145],
+        [0.602, 0.215],
+        [0.565, 0.242],
+        [0.428, 0.242],
+        [0.400, 0.218]
+      ],
+      "excludePolygons": [
+        [[0.394, 0.120], [0.421, 0.120], [0.421, 0.166], [0.394, 0.166]],
+        [[0.580, 0.120], [0.608, 0.120], [0.608, 0.166], [0.580, 0.166]]
+      ],
+      "hotspot": {
+        "x": 0.495,
+        "y": 0.155,
+        "radius": 0.10,
+        "labelOffset": [0.0, -0.02]
+      },
+      "emissive": {
+        "enableWindows": false,
+        "goldGlowSeeds": [],
+        "strictFireNearSeeds": true,
+        "fireSeeds": [
+          [0.411, 0.178, 0.012],
+          [0.582, 0.178, 0.012]
+        ]
+      },
+      "pointLights": [
+        {
+          "u": 0.411,
+          "v": 0.178,
+          "radius": 0.032,
+          "color": [1.0, 0.48, 0.12],
+          "intensity": 0.60,
+          "flicker": 0.18,
+          "kind": "brazier"
+        },
+        {
+          "u": 0.582,
+          "v": 0.178,
+          "radius": 0.032,
+          "color": [1.0, 0.48, 0.12],
+          "intensity": 0.60,
+          "flicker": 0.20,
+          "kind": "brazier"
+        }
+      ],
+      "fx": {
+        "braziers": [
+          {
+            "u": 0.411,
+            "v": 0.174,
+            "scale": 0.72
+          },
+          {
+            "u": 0.582,
+            "v": 0.174,
+            "scale": 0.72
+          }
+        ],
+        "heatSources": [
+          {
+            "u": 0.411,
+            "v": 0.168,
+            "radius": 0.018,
+            "strength": 0.65
+          },
+          {
+            "u": 0.582,
+            "v": 0.168,
+            "radius": 0.018,
+            "strength": 0.65
+          }
+        ]
+      }
+    }
+  ]
+}

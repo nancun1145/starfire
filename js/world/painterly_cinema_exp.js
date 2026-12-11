@@ -713,18 +713,23 @@
     uniform sampler2D uEmissive;
     uniform sampler2D uWaterMask;
     uniform sampler2D uWindMask;
-    uniform sampler2D uCutoutMasks;  // Opaque RGB: R=wild, G=quarry, B=center
-    uniform sampler2D uWonderCutout; // Opaque R: wonder_bronze silhouette
+    uniform sampler2D uCutoutMasks;        // Opaque RGB: R=wild, G=quarry S2, B=center S2
+    uniform sampler2D uWonderCutout;       // Opaque R: wonder_bronze S2 silhouette
+    uniform sampler2D uStage1CutoutMasks;  // Opaque RGB: R=quarry S1, G=center S1, B=wonder_bronze S1
 
     uniform vec2  uResolution;
     uniform float uTime;
     uniform float uIsL3;
     uniform float uUseCutout;        // 1.0 in L2 cinema multi-plane mode, 0.0 in L3 or baseline mode
-    uniform float uQuarryCut;        // 0..1 unlocked quarry silhouette weight
-    uniform float uCenterCut;        // 0..1 unlocked center silhouette weight
-    uniform float uWonderCut;        // 0..1 unlocked wonder silhouette weight
-    uniform vec4  uWonderRect;       // wonder UV rect for smooth reveal mask match
-    uniform float uWonderProg;       // 0..1 live wonder reveal progress
+    uniform float uQuarryCut;        // 0..1 quarry S2 silhouette weight
+    uniform float uCenterCut;        // 0..1 center S2 silhouette weight
+    uniform float uWonderCut;        // 0..1 wonder S2 silhouette weight
+    uniform float uQuarryS1Cut;      // 0..1 quarry S1 silhouette weight
+    uniform float uCenterS1Cut;      // 0..1 center S1 silhouette weight
+    uniform float uWonderS1Cut;      // 0..1 wonder S1 scaffolding/crane silhouette weight
+    uniform vec4  uWonderS1Rect;     // [u0, v0, u1, v1] replaces center S2 dome cap when wonder S1 active
+    uniform vec4  uWonderRect;       // wonder S2 UV rect for smooth reveal mask match
+    uniform float uWonderProg;       // 0..1 live wonder S2 reveal progress
     uniform float uWonderSeed;
 
     // Time-of-Day Painterly Atmosphere Uniforms
@@ -794,13 +799,23 @@
       float aspect = uResolution.x / max(uResolution.y, 1.0);
       bool isL3 = (uIsL3 > 0.5);
 
-      // --- 0. SURGICAL PLANE-2 CUTOUT ALPHA (L2 Multi-Plane Mode: 0 sky bleed, 0 cropped Wonder!) ---
+      // --- 0. SURGICAL PLANE-2 CUTOUT ALPHA (L2 Multi-Plane Mode: 0 sky bleed, 0 cropped Stage 1/2 silhouettes!) ---
       float midA = 1.0;
       if (uUseCutout > 0.5 && !isL3) {
-        vec3 cm = texture2D(uCutoutMasks, vUv).rgb;
+        vec3 cm  = texture2D(uCutoutMasks, vUv).rgb;
+        vec3 cm1 = texture2D(uStage1CutoutMasks, vUv).rgb;
+        float cenMask = cm.b;
+        if (uWonderS1Cut > 0.001) {
+          float inRep = step(uWonderS1Rect.x, vUv.x) * step(vUv.x, uWonderS1Rect.z)
+                      * step(uWonderS1Rect.y, vUv.y) * step(vUv.y, uWonderS1Rect.w);
+          cenMask *= (1.0 - inRep * uWonderS1Cut);
+        }
         float a = cm.r;
-        a = max(a, cm.g * uQuarryCut);
-        a = max(a, cm.b * uCenterCut);
+        a = max(a, cm1.r * uQuarryS1Cut);
+        a = max(a, cm.g  * uQuarryCut);
+        a = max(a, cm1.g * uCenterS1Cut);
+        a = max(a, cenMask * uCenterCut);
+        a = max(a, cm1.b * uWonderS1Cut);
         if (uWonderCut > 0.001) {
           float wSil = texture2D(uWonderCutout, vUv).r;
           float wMask = uWonderCut;
@@ -969,8 +984,15 @@
       vec3 albSrgb = texture2D(uAlbedo, animUv).rgb;
       if (uUseCutout > 0.5 && !isL3) {
         vec2 upUv = clamp(vUv - vec2(0.0, 2.0 / uResolution.y), 0.0, 1.0);
-        vec3 cmUp = texture2D(uCutoutMasks, upUv).rgb;
-        float upA = max(cmUp.r, max(cmUp.g * uQuarryCut, cmUp.b * uCenterCut));
+        vec3 cmUp  = texture2D(uCutoutMasks, upUv).rgb;
+        vec3 cm1Up = texture2D(uStage1CutoutMasks, upUv).rgb;
+        float cenUp = cmUp.b;
+        if (uWonderS1Cut > 0.001) {
+          float inRepU = step(uWonderS1Rect.x, upUv.x) * step(upUv.x, uWonderS1Rect.z)
+                       * step(uWonderS1Rect.y, upUv.y) * step(upUv.y, uWonderS1Rect.w);
+          cenUp *= (1.0 - inRepU * uWonderS1Cut);
+        }
+        float upA = max(cmUp.r, max(cm1Up.r * uQuarryS1Cut, max(cmUp.g * uQuarryCut, max(cm1Up.g * uCenterS1Cut, max(cenUp * uCenterCut, cm1Up.b * uWonderS1Cut)))));
         if (uWonderCut > 0.001) upA = max(upA, texture2D(uWonderCutout, upUv).r * uWonderCut);
         float rimA = min(midA, upA);
         if (rimA < 0.88) {
@@ -2114,213 +2136,37 @@
     }
   `;
 
-  // Offscreen premultiplied RGBA compositor for assembling the 4-part skeletal boatman rig into 1 unified silhouette!
-  const BOATMAN_PART_COMPOSITE_FRAG = `
-    precision highp float;
-    varying vec2 vUv;
-    uniform sampler2D uPartTex;
-    void main(void) {
-      vec4 raw = texture2D(uPartTex, vUv);
-      if (raw.a < 0.006) discard;
-      gl_FragColor = vec4(raw.rgb * raw.a, raw.a);
-    }
-  `;
-
-  // Linear-HDR Dual-Foot Contact AO + Lower-Right Directional Cast Shadow matching L3 dock bollard shadows!
-  const L3_BOATMAN_SHADOW_FRAG = `
-    precision highp float;
-    varying vec2 vUv;
-    varying vec2 vSceneUv;
-
-    uniform vec2  uSceneRes;
-    uniform vec2  uLeftFootUv;
-    uniform vec2  uRightFootUv;
-    uniform float uNightFactor;
-    uniform float uRainFactor;
-    uniform float uStormFactor;
-    uniform float uSnowFactor;
-
-    ${GLSL_NOISE}
-
-    void main(void) {
-      vec2 px = vSceneUv * uSceneRes;
-      vec2 lf = uLeftFootUv * uSceneRes;
-      vec2 rf = uRightFootUv * uSceneRes;
-
-      // 1. Tight dark contact-AO ellipses directly beneath each sandal sole (grounds both feet solidly!)
-      vec2 dL = (px - (lf + vec2(1.5, 0.5))) / vec2(14.5, 5.2);
-      vec2 dR = (px - (rf + vec2(2.0, 0.5))) / vec2(17.5, 5.4);
-      float aoL = exp(-dot(dL, dL) * 1.45);
-      float aoR = exp(-dot(dR, dR) * 1.35);
-
-      // Soft shared stance shadow bridge right between sandals
-      vec2 mid = 0.5 * (lf + rf) + vec2(4.0, 1.5);
-      vec2 dM = (px - mid) / vec2(32.0, 9.5);
-      float aoMid = exp(-dot(dM, dM) * 1.65) * 0.30;
-
-      // 2. Soft directional sun cast shadow projecting lower-right (+X, +Y along wooden planks, matching bollards!)
-      vec2 castC = mid + vec2(26.0, 13.5);
-      vec2 dc = px - castC;
-      // Rotate along lower-right sun cast axis (~25 deg)
-      float ca = 0.906, sa = 0.423;
-      vec2 rc = vec2(dc.x * ca + dc.y * sa, -dc.x * sa + dc.y * ca) / vec2(38.0, 14.5);
-      float sunVis = (1.0 - uNightFactor * 0.72) * (1.0 - clamp(uRainFactor * 0.58 + uStormFactor * 0.78, 0.0, 0.85));
-      float castShd = exp(-dot(rc, rc) * 1.35) * 0.48 * sunVis;
-
-      // Combine AO (stays strong in snow/overcast so sandals NEVER float on white snow!) + directional cast
-      float aoGain = mix(0.68, 0.46, uNightFactor * 0.65) * mix(1.0, 0.82, uRainFactor * 0.5);
-      float shdA = clamp(max(max(aoL, aoR) * aoGain, max(aoMid * aoGain, castShd)), 0.0, 0.74);
-      if (shdA < 0.008) discard;
-
-      // Cool cobalt shadow tint on snow so feet visually press into white snow instead of floating
-      vec3 shdCol = mix(vec3(0.010, 0.008, 0.006), vec3(0.022, 0.044, 0.095), uSnowFactor * (1.0 - uNightFactor * 0.5));
-      gl_FragColor = vec4(encodeHDR(shdCol) * shdA, shdA);
-    }
-  `;
-
-  // Weather-Cohesive Unified Boatman Shader (runs ONCE on offscreen-composited 4-part silhouette -> ZERO internal seam rim!)
-  const L3_ACTOR_PROP_FRAG = `
-    precision highp float;
-    varying vec2 vUv;
-    varying vec2 vSceneUv;
-
-    uniform sampler2D uPartTex;   // Premultiplied RGBA from offscreen rt.boatmanComp!
-    uniform vec2  uTexelSize;
-    uniform vec2  uSceneRes;
-    uniform vec3  uKeyTint;
-    uniform vec3  uShadowTint;
-    uniform vec3  uRimColor;
-    uniform float uRimStrength;
-    uniform float uNightFactor;
-    uniform float uRainFactor;
-    uniform float uStormFactor;
-    uniform float uSnowFactor;
-    uniform float uAutumnFactor;
-    uniform float uRaidFactor;
-    uniform float uLightningFlash;
-    uniform vec2  uLanternPos;    // Live swinging dock lantern UV
-    uniform float uLanternInt;    // Live dock lantern intensity
-    uniform int   uLightCount;
-    uniform vec4  uLightPosRad[24];
-    uniform vec4  uLightColInt[24];
-
-    ${GLSL_NOISE}
-
-    void main(void) {
-      vec4 pma = texture2D(uPartTex, vUv);
-      if (pma.a < 0.02) discard;
-      vec3 rawRgb = clamp(pma.rgb / max(pma.a, 0.001), 0.0, 1.0);
-
-      vec3 albLin = pow(max(rawRgb, vec3(0.0)), vec3(2.2));
-      float lum = dot(albLin, vec3(0.2126, 0.7152, 0.0722));
-      float litW = smoothstep(0.04, 0.50, lum);
-      vec3 gradeTint = mix(uShadowTint, uKeyTint, litW);
-
-      float wetAmt = clamp(uRainFactor * 0.90 + uStormFactor, 0.0, 1.0);
-      // Match MIDGROUND_CINEMA_FRAG wetDark exactly (fixes NightRain exposure crush!)
-      float wetDark = mix(1.0, 0.60, uRainFactor) * mix(1.0, 0.52, uStormFactor);
-      vec3 wetAlb = albLin * wetDark;
-      float wLum = dot(wetAlb, vec3(0.2126, 0.7152, 0.0722));
-      wetAlb = mix(wetAlb, vec3(wLum), clamp(uRainFactor * 0.36 + uStormFactor * 0.38 + uRaidFactor * 0.38, 0.0, 0.50));
-
-      // Gentle dusk/snow alignment without double-darkening during Rain/Storm
-      float nonRainNight = uNightFactor * (1.0 - wetAmt * 0.75);
-      vec3 col = wetAlb * gradeTint * mix(1.0, 0.86, nonRainNight * 0.45 + uSnowFactor * 0.16);
-
-      // True EXTERIOR-only silhouette rim detection (runs on unified offscreen composite -> ZERO internal joint seams!)
-      float aUp = texture2D(uPartTex, clamp(vUv - vec2(0.0, uTexelSize.y * 2.2), 0.0, 1.0)).a;
-      float aLeft = texture2D(uPartTex, clamp(vUv - vec2(uTexelSize.x * 2.6, 0.0), 0.0, 1.0)).a;
-      float topRim = smoothstep(0.08, 0.62, pma.a - aUp);
-      float leftRim = smoothstep(0.08, 0.62, pma.a - aLeft);
-
-      float clearRimGate = clamp(1.0 - uRainFactor * 0.92 - uStormFactor * 0.98 - uRaidFactor * 0.85, 0.0, 1.0);
-      col += wetAlb * uRimColor * ((0.10 + 0.28 * max(topRim, leftRim)) * uRimStrength * clearRimGate);
-
-      if (uAutumnFactor > 0.01) {
-        vec3 autGrade = mix(vec3(0.88, 0.91, 1.03), vec3(1.12, 0.94, 0.74), litW);
-        col *= mix(vec3(1.0), autGrade, uAutumnFactor * (1.0 - uNightFactor * 0.55) * 0.62);
-      }
-      if (uRainFactor > 0.01 || uStormFactor > 0.01) {
-        vec3 rainMood = mix(vec3(0.58, 0.69, 0.85), vec3(0.32, 0.44, 0.66), uStormFactor);
-        col *= mix(vec3(1.0), rainMood, clamp(uRainFactor * 0.82 + uStormFactor * 0.92, 0.0, 0.92));
-        // Crisp cool wet-hair & rain-soaked shoulder Fresnel sheen matching wet dock planks!
-        vec3 wetRefl = mix(vec3(0.32, 0.44, 0.58), vec3(0.11, 0.19, 0.34), max(uNightFactor, uStormFactor * 0.75));
-        float upperWet = smoothstep(0.68, 0.14, vUv.y);
-        col += wetRefl * ((topRim * 0.48 + leftRim * 0.22 + upperWet * litW * 0.14) * wetAmt);
-      }
-      if (uRaidFactor > 0.01) {
-        col *= mix(vec3(1.0), vec3(0.40, 0.32, 0.32), uRaidFactor * 0.82);
-      }
-      if (uSnowFactor > 0.01) {
-        float wL = dot(col, vec3(0.2126, 0.7152, 0.0722));
-        col = mix(col, vec3(wL), uSnowFactor * 0.40);
-        vec3 winterGrade = mix(vec3(0.56, 0.74, 1.05), vec3(0.46, 0.66, 1.04), uNightFactor);
-        col *= mix(vec3(1.0), winterGrade, uSnowFactor * 0.78);
-        // Organic fbm-clumped snow dusting on hair crown & shoulder tops ONLY (NO uniform cartoon swim-cap outline!)
-        float upperBody = smoothstep(0.38, 0.12, vUv.y);
-        float clump = smoothstep(0.26, 0.74, fbm2(vUv * 28.0));
-        vec3 snowCol = mix(vec3(0.76, 0.87, 1.02), vec3(0.14, 0.24, 0.44), uNightFactor);
-        col = mix(col, snowCol, topRim * upperBody * (0.42 + 0.58 * clump) * uSnowFactor * 0.42);
-      }
-      if (uLightningFlash > 0.01) {
-        col += wetAlb * vec3(0.44, 0.62, 1.05) * (uLightningFlash * 0.28);
-      }
-
-      // Warm left-rim bounce from swaying dock hanging lantern (strictly exterior left silhouette, ZERO internal seam!)
-      float aspect = uSceneRes.x / max(uSceneRes.y, 1.0);
-      if (uLanternInt > 0.01) {
-        vec2 dl = vec2((vSceneUv.x - uLanternPos.x) * aspect, vSceneUv.y - uLanternPos.y);
-        float dist = length(dl);
-        float att = exp(-dist * dist * 11.5);
-        float leftCatch = 0.24 * smoothstep(0.58, 0.32, vUv.x) + leftRim * 0.62;
-        float warmBoost = 1.0 + uSnowFactor * 0.24 + uRainFactor * 0.30 + uStormFactor * 0.36;
-        col += wetAlb * vec3(1.05, 0.58, 0.20) * (uLanternInt * att * leftCatch * 0.46 * warmBoost);
-      }
-
-      // Subtle warm river/brazier rim separation at night & rain so boatman reads clearly against lit water!
-      float backSep = max(uNightFactor, wetAmt * 0.65);
-      if (backSep > 0.05 && uLightCount > 0) {
-        vec3 ambFire = vec3(0.0);
-        for (int i = 0; i < 24; i++) {
-          if (i >= uLightCount) break;
-          vec2 lp = uLightPosRad[i].xy;
-          float rad = uLightPosRad[i].z * 1.35;
-          float lint = uLightColInt[i].w;
-          if (lint <= 0.01) continue;
-          float d = length(vec2((vSceneUv.x - lp.x) * aspect, vSceneUv.y - lp.y));
-          if (d < rad) {
-            float att = pow(clamp(1.0 - d / rad, 0.0, 1.0), 2.0);
-            ambFire += uLightColInt[i].rgb * (lint * att);
-          }
-        }
-        col += wetAlb * ambFire * (0.14 + 0.26 * max(topRim, leftRim)) * backSep;
-      }
-
-      vec3 enc = encodeHDR(col);
-      gl_FragColor = vec4(enc * pma.a, pma.a);
-    }
-  `;
-
-  // Native 6-Frame Zero-Optical-Flow Walker Shader (Pixel-Exact L3 & L2 Mask Occlusion!)
+  // Unified Native 6/8-Frame Zero-Optical-Flow Actor Shader
+  // Supports:
+  //   uClipMode 0 = L2 Harbor walkers (depth + stall/crate G-mask)
+  //   uClipMode 1 = L3 Stone Bridge walkers (R parapet/piers/braziers mask + 3-brazier light)
+  //   uClipMode 2 = L3 Far-Shore Quay & Small-Jetty sailors (G posts/stair/amphora mask + grounded cast shadow)
+  //   uClipMode 3 = L2 Stone Bridge walkers (R near parapet/braziers mask + 4-brazier light)
+  //   uClipMode 4 = L3 Foreground Wooden Dock Porters (8-col atlas: 6 walk + 2 unload/load, grounded shadow + calibrated Night/Rain parity + clamped lantern bounce)
+  //   uClipMode 5 = L2 Bronze Smelter Smiths & Ore Haulers (depth occlusion + grounded shadow + 3-furnace forge firelight)
   const NATIVE_WALKER_FRAG = `
     precision highp float;
     varying vec2 vUv;
 
     uniform sampler2D uWalkerAtlas;
     uniform sampler2D uDepth;
-    uniform sampler2D uOccluderMask; // L3: R=bridge parapet/piers/braziers, G=farQuay posts/amphora; L2: R=bridge parapet/braziers, G=harbor stalls
-    uniform float uFrameIdx;       // Strict integer 0..5 (ZERO interpolation / ZERO optical flow!)
-    uniform float uRowIdx;         // 0 = porter, 1 = merchant
-    uniform float uFlipX;          // +1 walking right, -1 walking left
+    uniform sampler2D uOccluderMask;
+    uniform float uAtlasCols;      // 6.0 (walkers_6f / l2_smiths_6f) or 8.0 (l3_dock_porters_8f)
+    uniform float uFrameIdx;       // Strict integer (ZERO interpolation / ZERO optical flow!)
+    uniform float uRowIdx;         // 0 or 1
+    uniform float uFlipX;          // +1 facing right, -1 facing left
     uniform vec2  uScenePos;       // foot anchor in scene UV
     uniform vec2  uSceneSize;      // quad size in scene UV
-    uniform vec2  uAnchorUv;       // [64/128, 120/128]
+    uniform vec2  uAnchorUv;       // [0.5, 120/128] or [0.5, 150/160]
     uniform float uUnitDepth;      // expected walkway depth
-    uniform float uClipMode;       // 0 = L2 harbor (depth+G), 1 = L3 bridge (R), 2 = L3 farQuay (G), 3 = L2 bridge (R)
+    uniform float uClipMode;       // 0..5
     uniform float uCarryLantern;   // 1.0 for selective L2 night walkers
     uniform float uOpacity;
     uniform float uTime;
     uniform float uPhase;
+
+    uniform vec2  uLanternPos;     // Live swinging L3 dock hanging lantern UV (used in mode 4)
+    uniform float uLanternInt;     // Live L3 dock hanging lantern intensity (used in mode 4)
 
     uniform vec3  uKeyTint;
     uniform vec3  uShadowTint;
@@ -2351,15 +2197,22 @@
         clipMask = 1.0 - smoothstep(0.18, 0.72, occ);
         if (clipMask < 0.02) discard;
       } else if (uClipMode > 1.5 && uClipMode < 2.5) {
-        // Mode 2: L3 Far-Shore Quay (exact 4 wooden jetty mooring posts + stone stair lip + right amphora!)
+        // Mode 2: L3 Far-Shore Quay & Small Jetty (exact 4 wooden jetty mooring posts + stone stair lip + right amphora!)
         float occ = texture2D(uOccluderMask, sceneUv).g;
         clipMask = 1.0 - smoothstep(0.18, 0.72, occ);
         if (clipMask < 0.02) discard;
-      } else if (uClipMode > 2.5) {
+      } else if (uClipMode > 2.5 && uClipMode < 3.5) {
         // Mode 3: L2 Stone Bridge (exact near stone parapet wall + 2 front bronze braziers/piers/flames!)
         float occ = texture2D(uOccluderMask, sceneUv).r;
         clipMask = 1.0 - smoothstep(0.18, 0.72, occ);
         if (clipMask < 0.02) discard;
+      } else if (uClipMode > 3.5 && uClipMode < 4.5) {
+        // Mode 4: L3 Foreground Wooden Dock Porters (open dock planking strictly behind front bollards & in front of ship!)
+        clipMask = 1.0;
+      } else if (uClipMode > 4.5) {
+        // Mode 5: L2 Bronze Smelter Smiths & Ore Haulers (depth-occluded behind walls, sheds & blast furnaces!)
+        float sceneDepth = (texture2D(uDepth, sceneUv).r * 65280.0 + texture2D(uDepth, sceneUv).g * 255.0) / 65535.0;
+        if (sceneDepth < uUnitDepth - 0.036) discard;
       } else {
         // Mode 0: L2 Harbor Walkways (depth map + foreground market stall/crate/awning G-channel safety occluder!)
         float sceneDepth = (texture2D(uDepth, sceneUv).r * 65280.0 + texture2D(uDepth, sceneUv).g * 255.0) / 65535.0;
@@ -2369,27 +2222,37 @@
         if (clipMask < 0.02) discard;
       }
 
-      // Sample native 6-frame sprite cell with horizontal flip (ZERO optical-flow blending!)
+      // Sample native discrete sprite cell with horizontal flip (ZERO optical-flow interpolation!)
       vec2 loc = vUv;
+      float cols = max(uAtlasCols, 1.0);
       float sx = (uFlipX < 0.0) ? (1.0 - loc.x) : loc.x;
       vec2 cellUv = vec2(
-        (floor(uFrameIdx + 0.1) + clamp(sx, 0.008, 0.992)) / 6.0,
+        (floor(uFrameIdx + 0.1) + clamp(sx, 0.008, 0.992)) / cols,
         (floor(uRowIdx + 0.1) + clamp(loc.y, 0.008, 0.992)) / 2.0
       );
       vec4 tex = texture2D(uWalkerAtlas, cellUv);
 
-      // Grounded contact shadow ONLY on open walkways (disabled on bridge modes 1 & 3 so shadows never paint onto parapet walls!)
+      // Grounded Contact AO & Directional Cast Shadow on open walkways (strictly disabled on parapet-occluded bridge modes 1 & 3!)
       float shdA = 0.0;
-      if (uClipMode < 0.5) {
-        // L2 harbor walkways: tight soft shadow directly under sandals
-        vec2 dp = (loc - uAnchorUv) / vec2(0.15, 0.036);
-        shdA = exp(-dot(dp, dp)) * 0.40 * (1.0 - uNightFactor * 0.55) * (1.0 - uRainFactor * 0.35);
+      bool isDockPorter = (uClipMode > 3.5 && uClipMode < 4.5);
+      bool isSmelter = (uClipMode > 4.5);
+      if (uClipMode < 0.5 || isSmelter) {
+        // L2 harbor & smelter walkways: tight soft contact shadow directly under sandals
+        vec2 dp = (loc - uAnchorUv) / vec2(0.17, 0.038);
+        shdA = exp(-dot(dp, dp)) * (isSmelter ? 0.44 : 0.40) * (1.0 - uNightFactor * 0.52) * (1.0 - uRainFactor * 0.32);
       } else if (uClipMode > 1.5 && uClipMode < 2.5) {
-        // L3 far-shore quay: crisp leftward warm-brown sun shadow matching the quay awning post!
+        // L3 far-shore quay & jetty: crisp leftward warm-brown sun shadow matching the quay awning post!
         vec2 dpCore = (loc - uAnchorUv) / vec2(0.16, 0.035);
         vec2 dpCast = (loc - (uAnchorUv + vec2(-0.14, 0.004))) / vec2(0.26, 0.044);
         float sunVis = (1.0 - uNightFactor * 0.68) * (1.0 - clamp(uRainFactor * 0.55 + uStormFactor * 0.75, 0.0, 0.85));
-        shdA = max(exp(-dot(dpCore, dpCore)) * 0.46, exp(-dot(dpCast, dpCast)) * 0.38 * sunVis);
+        shdA = max(exp(-dot(dpCore, dpCore)) * 0.48, exp(-dot(dpCast, dpCast)) * 0.38 * sunVis);
+      } else if (isDockPorter) {
+        // L3 foreground wooden dock porters: solid foot contact AO + lower-right directional sun shadow matching dock bollards!
+        vec2 dpCore = (loc - (uAnchorUv + vec2(0.0, 0.004))) / vec2(0.165, 0.034);
+        vec2 dpCast = (loc - (uAnchorUv + vec2(0.115, 0.032))) / vec2(0.235, 0.048);
+        float sunVis = (1.0 - uNightFactor * 0.76) * (1.0 - clamp(uRainFactor * 0.62 + uStormFactor * 0.82, 0.0, 0.88));
+        float aoGain = mix(0.66, 0.38, uNightFactor * 0.72) * mix(1.0, 0.76, clamp(uRainFactor + uStormFactor, 0.0, 1.0));
+        shdA = clamp(max(exp(-dot(dpCore, dpCore)) * aoGain, exp(-dot(dpCast, dpCast)) * 0.44 * sunVis), 0.0, 0.70);
       }
 
       // Selective restrained L2 night lantern pinpoint (hand-held, NEVER a blown-out fireball!)
@@ -2409,69 +2272,101 @@
 
       if (tex.a < 0.04 && shdA < 0.02 && lanternA < 0.02) discard;
 
-      // Shade walker with calibrated Bronze-Age painterly exposure matching original painted bridge/harbor crowds!
-      vec3 albLin = pow(max(tex.rgb, vec3(0.0)), vec3(2.2)) * 0.84;
+      // Shade actor with calibrated Bronze-Age painterly exposure matching dock timber, stone & crowds!
+      float baseGain = isDockPorter ? 0.88 : (isSmelter ? 0.86 : 0.84);
+      vec3 albLin = pow(max(tex.rgb, vec3(0.0)), vec3(2.2)) * baseGain;
       float lum = dot(albLin, vec3(0.2126, 0.7152, 0.0722));
       float litW = smoothstep(0.04, 0.50, lum);
       vec3 gradeTint = mix(uShadowTint, uKeyTint, litW);
 
-      float wetDark = mix(1.0, 0.64, uRainFactor) * mix(1.0, 0.54, uStormFactor);
+      // Exact wetDark & overcastDesat parity with MIDGROUND_CINEMA_FRAG so wet figures NEVER pop above wet planks!
+      float wetAmt = clamp(uRainFactor * 0.90 + uStormFactor, 0.0, 1.0);
+      float wetDark = mix(1.0, 0.60, uRainFactor) * mix(1.0, 0.52, uStormFactor);
       vec3 wetAlb = albLin * wetDark;
       float wL = dot(wetAlb, vec3(0.2126, 0.7152, 0.0722));
-      wetAlb = mix(wetAlb, vec3(wL), clamp(uRainFactor * 0.36 + uStormFactor * 0.38 + uRaidFactor * 0.38, 0.0, 0.50));
+      wetAlb = mix(wetAlb, vec3(wL), clamp(uRainFactor * 0.38 + uStormFactor * 0.38 + uRaidFactor * 0.40, 0.0, 0.52));
       vec3 col = wetAlb * gradeTint;
 
       float clearRimGate = clamp(1.0 - uRainFactor * 0.92 - uStormFactor * 0.98 - uRaidFactor * 0.85, 0.0, 1.0);
-      col += wetAlb * uRimColor * (0.10 * uRimStrength * clearRimGate);
+      col += wetAlb * uRimColor * ((isDockPorter ? 0.14 : 0.10) * uRimStrength * clearRimGate);
 
       if (uAutumnFactor > 0.01) {
         vec3 autG = mix(vec3(0.88, 0.91, 1.03), vec3(1.14, 0.94, 0.72), litW);
         col *= mix(vec3(1.0), autG, uAutumnFactor * (1.0 - uNightFactor * 0.55) * 0.62);
       }
       if (uRainFactor > 0.01 || uStormFactor > 0.01) {
-        vec3 rM = mix(vec3(0.58, 0.69, 0.85), vec3(0.32, 0.44, 0.66), uStormFactor);
-        col *= mix(vec3(1.0), rM, clamp(uRainFactor * 0.82 + uStormFactor * 0.92, 0.0, 0.92));
+        vec3 rM = mix(vec3(0.58, 0.69, 0.85), vec3(0.30, 0.42, 0.66), uStormFactor);
+        col *= mix(vec3(1.0), rM, clamp(uRainFactor * 0.84 + uStormFactor * 0.94, 0.0, 0.94));
+        // Calibrated midnight-rain ambient match: keeps wet linen/skin seated harmoniously with dark soaked dock planks!
+        col *= mix(1.0, 0.86, uNightFactor * wetAmt);
       }
       if (uRaidFactor > 0.01) {
-        col *= mix(vec3(1.0), vec3(0.40, 0.32, 0.32), uRaidFactor * 0.82);
+        col *= mix(vec3(1.0), vec3(0.38, 0.30, 0.31), uRaidFactor * 0.86);
       }
       if (uSnowFactor > 0.01) {
         float swL = dot(col, vec3(0.2126, 0.7152, 0.0722));
-        col = mix(col, vec3(swL), uSnowFactor * 0.34);
-        col *= mix(vec3(1.0), mix(vec3(0.60, 0.75, 1.04), vec3(0.50, 0.68, 1.04), uNightFactor), uSnowFactor * 0.74);
-        float topHat = smoothstep(0.30, 0.14, loc.y);
+        col = mix(col, vec3(swL), uSnowFactor * 0.36);
+        col *= mix(vec3(1.0), mix(vec3(0.58, 0.74, 1.04), vec3(0.48, 0.66, 1.04), uNightFactor), uSnowFactor * 0.76);
+        float topHat = smoothstep(0.28, 0.13, loc.y);
+        float clump = isDockPorter ? (0.45 + 0.55 * smoothstep(0.25, 0.75, fbm2(loc * 24.0))) : 1.0;
         vec3 sCol = mix(vec3(0.78, 0.88, 1.02), vec3(0.14, 0.24, 0.44), uNightFactor);
-        col = mix(col, sCol, topHat * uSnowFactor * 0.30);
+        col = mix(col, sCol, topHat * clump * uSnowFactor * (isDockPorter ? 0.24 : 0.30));
       }
       if (uLightningFlash > 0.01) {
         col += wetAlb * vec3(0.44, 0.62, 1.05) * (uLightningFlash * 0.28);
       }
 
-      // Warm brazier firelight bounce on BOTH L3 Bridge (3 braziers) AND L2 Bridge (4 braziers)!
+      // Localized Physically-Clamped Firelight Bounce!
       float fireVis = 0.06 + 1.05 * max(uNightFactor, max(uSnowFactor * 0.75, max(uRainFactor * 0.65, uStormFactor * 0.85)));
       if (uClipMode > 0.5 && uClipMode < 1.5) {
+        // L3 Bridge 3 braziers
         float d1 = length((sceneUv - vec2(0.369, 0.215)) * vec2(1.77, 1.0));
         float d2 = length((sceneUv - vec2(0.422, 0.195)) * vec2(1.77, 1.0));
         float d3 = length((sceneUv - vec2(0.654, 0.215)) * vec2(1.77, 1.0));
         float firePool = exp(-d1 * d1 * 95.0) * 0.95 + exp(-d2 * d2 * 78.0) * 1.15 + exp(-d3 * d3 * 90.0) * 0.95;
-        col += wetAlb * vec3(1.18, 0.54, 0.16) * (firePool * fireVis * 1.25);
-      } else if (uClipMode > 2.5) {
+        col += wetAlb * vec3(1.18, 0.54, 0.16) * (firePool * fireVis * 1.15);
+      } else if (uClipMode > 2.5 && uClipMode < 3.5) {
+        // L2 Bridge 4 braziers
         float d1 = length((sceneUv - vec2(0.333, 0.626)) * vec2(1.77, 1.0));
         float d2 = length((sceneUv - vec2(0.373, 0.602)) * vec2(1.77, 1.0));
         float d3 = length((sceneUv - vec2(0.490, 0.682)) * vec2(1.77, 1.0));
         float d4 = length((sceneUv - vec2(0.525, 0.655)) * vec2(1.77, 1.0));
         float firePool = exp(-d1 * d1 * 280.0) + exp(-d2 * d2 * 280.0) + exp(-d3 * d3 * 260.0) + exp(-d4 * d4 * 260.0);
         col += wetAlb * vec3(1.18, 0.54, 0.16) * (firePool * fireVis * 1.10);
+      } else if (isDockPorter && uLanternInt > 0.01) {
+        // L3 Dock Porters: strictly distance-clamped warm bounce from swaying hanging lantern (matches wet dock planks!)
+        vec2 dl = vec2((sceneUv.x - uLanternPos.x) * 1.777, sceneUv.y - uLanternPos.y);
+        float d = length(dl);
+        float lRad = 0.28;
+        if (d < lRad) {
+          float normD = d / lRad;
+          float att = pow(clamp(1.0 - normD, 0.0, 1.0), 2.3) / (1.0 + 3.8 * normD * normD);
+          float sideCatch = 0.52 + 0.48 * smoothstep(0.68, 0.25, loc.x);
+          // Restrained night-rain gain so a porter near the lantern warms softly without blowing out!
+          float nightRainDamp = mix(1.0, 0.68, uNightFactor * wetAmt);
+          col += wetAlb * vec3(1.08, 0.56, 0.18) * (uLanternInt * att * sideCatch * 0.56 * nightRainDamp);
+        }
+      } else if (isSmelter) {
+        // L2 Bronze Smelter: restrained warm amber forge firelight from all 3 blast furnaces (seats naturally at midnight!)
+        float f1 = length((sceneUv - vec2(0.183, 0.557)) * vec2(1.777, 1.0));
+        float f2 = length((sceneUv - vec2(0.243, 0.524)) * vec2(1.777, 1.0));
+        float f3 = length((sceneUv - vec2(0.339, 0.557)) * vec2(1.777, 1.0));
+        float forgePool = exp(-f1 * f1 * 380.0) * 0.95 + exp(-f2 * f2 * 400.0) * 0.85 + exp(-f3 * f3 * 380.0) * 0.90;
+        float forgeVis = 0.16 + 0.76 * max(uNightFactor, max(uSnowFactor * 0.72, max(uRainFactor * 0.60, uStormFactor * 0.82)));
+        col += wetAlb * vec3(1.10, 0.48, 0.15) * (forgePool * forgeVis * 0.58);
       }
 
-      // Atmospheric haze matching bridge/harbor distance
-      bool isL3Mode = (uClipMode > 0.5 && uClipMode < 2.5);
-      float hazeW = isL3Mode ? clamp(uFogStrength * 0.42 + uRainFactor * 0.12 + uSnowFactor * 0.10, 0.0, 0.38)
-                             : clamp(uFogStrength * 0.28 + uRainFactor * 0.10 + uSnowFactor * 0.08, 0.0, 0.32);
+      // Atmospheric haze matching scene distance (dock porters are foreground ~0.12; bridge/farQuay mid-far!)
+      bool isL3Mid = (uClipMode > 0.5 && uClipMode < 2.5);
+      float hazeW = isDockPorter
+        ? clamp(uFogStrength * 0.12 + uRainFactor * 0.04 + uStormFactor * 0.04, 0.0, 0.18)
+        : (isL3Mid
+          ? clamp(uFogStrength * 0.42 + uRainFactor * 0.12 + uSnowFactor * 0.10, 0.0, 0.38)
+          : clamp(uFogStrength * 0.28 + uRainFactor * 0.10 + uSnowFactor * 0.08, 0.0, 0.32));
       col = mix(col, uFogColor, hazeW);
 
-      // Composite contact shadow -> walker body -> optional restrained L2 night lantern
-      vec3 shdRgb = mix(vec3(0.032, 0.022, 0.015), vec3(0.025, 0.045, 0.090), uSnowFactor * (1.0 - uNightFactor * 0.5));
+      // Composite contact shadow -> actor body -> optional restrained L2 night lantern
+      vec3 shdRgb = mix(vec3(0.016, 0.012, 0.009), vec3(0.022, 0.044, 0.092), uSnowFactor * (1.0 - uNightFactor * 0.5));
       float bodyA = tex.a * clipMask;
       float baseA = max(shdA * clipMask, bodyA);
       vec3 outCol = mix(shdRgb, col, smoothstep(0.04, 0.35, bodyA));
@@ -3162,7 +3057,7 @@
     },
   };
 
-  // Phase 2: Native 6-Frame Zero-Optical-Flow Walker Paths (Pixel-Exact Mask Occluded!)
+  // Phase 2 & 3: Native 6/8-Frame Zero-Optical-Flow Actor Paths (Pixel-Exact Mask Occluded!)
   const L3_WALKER_ROUTES = {
     bridge: {
       clipMode: 1,
@@ -3181,7 +3076,7 @@
     },
     farQuay: {
       clipMode: 2,
-      // Raised +12px onto the true sandstone quay walkway strictly behind jetty posts & stair drop-off!
+      // Sandstone quay walkway strictly in front of right-shore hut canopy & behind jetty posts!
       pts: [
         { u: 0.836, v: 0.498, depth: 0.48, scale: 0.94 },
         { u: 0.880, v: 0.500, depth: 0.48, scale: 0.97 },
@@ -3189,11 +3084,42 @@
         { u: 0.954, v: 0.503, depth: 0.48, scale: 1.01 },
       ],
     },
+    farQuayJetty: {
+      clipMode: 2,
+      // Phase 3: Full-body sailor moving along the right-shore hut terrace & small wooden jetty!
+      pts: [
+        { u: 0.822, v: 0.528, depth: 0.46, scale: 0.98 },
+        { u: 0.858, v: 0.525, depth: 0.46, scale: 1.00 },
+        { u: 0.892, v: 0.517, depth: 0.47, scale: 1.02 },
+        { u: 0.930, v: 0.508, depth: 0.47, scale: 1.03 },
+      ],
+    },
+    // Phase 3: Foreground wooden dock porters replacing the stationary skeletal boatman!
+    // Strictly inside flat timber planks (behind front bollards y≈645..735, ahead of lantern post & back bollards!)
+    dockMain: {
+      clipMode: 4,
+      pts: [
+        { u: 0.285, v: 0.822, depth: 0.14, scale: 1.02 },
+        { u: 0.388, v: 0.812, depth: 0.15, scale: 0.99 },
+        { u: 0.495, v: 0.798, depth: 0.16, scale: 0.96 },
+        { u: 0.595, v: 0.784, depth: 0.17, scale: 0.93 },
+      ],
+    },
+    dockUpper: {
+      clipMode: 4,
+      pts: [
+        { u: 0.330, v: 0.774, depth: 0.17, scale: 0.92 },
+        { u: 0.415, v: 0.768, depth: 0.17, scale: 0.90 },
+        { u: 0.490, v: 0.760, depth: 0.18, scale: 0.88 },
+        { u: 0.560, v: 0.752, depth: 0.18, scale: 0.86 },
+      ],
+    },
   };
 
   const L2_WALKER_ROUTES = {
     bridge: {
       requires: ['river'],
+      requiresStage: 2,
       clipMode: 3, // Pixel-exact L2 near stone parapet + 2 front braziers mask!
       pts: [
         { u: 0.275, v: 0.635, depth: 0.228, scale: 0.80 },
@@ -3206,6 +3132,7 @@
     },
     fgDock: {
       requires: ['river'],
+      requiresStage: 2,
       clipMode: 0, // Depth + G-channel stall/crate safety mask; stays strictly on sunlit flagstones!
       pts: [
         { u: 0.456, v: 0.938, depth: 0.170, scale: 1.10 },
@@ -3215,6 +3142,7 @@
     },
     innerQuay: {
       requires: ['river'],
+      requiresStage: 2,
       clipMode: 0, // Trimmed clear of left warehouse porch awning post!
       pts: [
         { u: 0.585, v: 0.649, depth: 0.326, scale: 0.80 },
@@ -3224,11 +3152,42 @@
     },
     rightPlaza: {
       requires: ['river'],
+      requiresStage: 2,
       clipMode: 0, // Trimmed strictly west of house porch awning post & terracotta amphorae!
       pts: [
         { u: 0.732, v: 0.808, depth: 0.155, scale: 1.04 },
         { u: 0.755, v: 0.802, depth: 0.218, scale: 1.00 },
         { u: 0.776, v: 0.797, depth: 0.238, scale: 0.96 },
+      ],
+    },
+    // Phase 3: L2 Bronze Smelter Live Native 6-Frame Blacksmith & Ore Haulers (strictly gated on industry Stage 2!)
+    smelterAnvil: {
+      requires: ['industry'],
+      requiresStage: 2,
+      clipMode: 5,
+      pts: [
+        { u: 0.214, v: 0.585, depth: 0.422, scale: 1.00 },
+        { u: 0.214, v: 0.585, depth: 0.422, scale: 1.00 },
+      ],
+    },
+    smelterMid: {
+      requires: ['industry'],
+      requiresStage: 2,
+      clipMode: 5,
+      pts: [
+        { u: 0.242, v: 0.576, depth: 0.432, scale: 0.96 },
+        { u: 0.264, v: 0.562, depth: 0.448, scale: 0.93 },
+        { u: 0.284, v: 0.548, depth: 0.460, scale: 0.90 },
+      ],
+    },
+    smelterRight: {
+      requires: ['industry'],
+      requiresStage: 2,
+      clipMode: 5,
+      pts: [
+        { u: 0.350, v: 0.582, depth: 0.424, scale: 0.98 },
+        { u: 0.372, v: 0.588, depth: 0.420, scale: 1.00 },
+        { u: 0.392, v: 0.594, depth: 0.415, scale: 1.02 },
       ],
     },
   };
@@ -3247,6 +3206,7 @@
 
       this.onStateChange = opts.onStateChange || null;
       this.onFps = opts.onFps || null;
+      this.onProgress = opts.onProgress || null;
 
       // Hard rule: NEVER enable legacy optical-flow L3 ghosting standing actors!
       this.enableL3Actors = false;
@@ -3260,7 +3220,8 @@
 
       this.state = {
         mode: 'cinema',            // 'cinema' | 'baseline'
-        propAnimMode: 'cutout',    // 'cutout' (Phase 2 rigid props + live walkers) | 'legacy_uv' (old single-plate UV warp)
+        resMode: 'hd2k',           // 'hd2k' (true 2688x1512 neural SR FBO!) | 'sd756' (original 1344x756)
+        propAnimMode: 'cutout',    // 'cutout' (Phase 2/3 rigid props + live native walkers) | 'legacy_uv' (old single-plate UV warp)
         layer: 'L2',               // 'L2' | 'L3'
         weather: 'clear',          // 'clear' | 'rain' | 'storm' | 'snow' | 'autumn'
         hour: 17.8,                // Default golden dusk for immediate cinema drama
@@ -3288,11 +3249,12 @@
       this.raidWeight = 0;
       this.festivalWeight = 0;
 
-      // Deterministic Phase 2 QA verification controls
+      // Deterministic Phase 2/3 QA verification controls
       this._lockedAnimPhase = null;
       this._diffFreeze = false;
       this._frozenBgTime = 1.25;
       this._activeCleanPlate = null;
+      this._activeResMode = null;
       this._liveLanternPos = [0.278, 0.520];
       this._liveLanternInt = 0.0;
 
@@ -3309,6 +3271,9 @@
       // Wonder Reveal Ceremony (1.8s push-in + golden Starfire pillar + smooth pullback)
       this._ceremony = { active: false, elapsed: 0, glow: 0 };
 
+      // Phase 3: Full 3-Stage Evolution Demo Choreography (Wilderness -> Stage 1 -> Stage 2 -> Wonder S1 -> Wonder S2 Ceremony!)
+      this._evoDemo = { active: false, elapsed: 0, stepIdx: 0 };
+
       // Runtime entities
       this.zones = new Map();
       this.zoneOrder = [];
@@ -3317,10 +3282,13 @@
       this._ships = [];
       this._caravans = [];
       this._l2Walkers = [];
+      this._l2Smiths = [];
       this._l3Walkers = [];
+      this._l3DockPorters = [];
       this._smokePuffs = [];
       this._sparks = [];
       this._flames = [];
+      this._stage1Flames = [];
       this._banners = [];
       this._birds = [];
       this._ripples = [];
@@ -3333,6 +3301,7 @@
 
       // Timers
       this._smokeTimer = 0;
+      this._s1SmokeTimer = 0;
       this._beaconSmokeTimer = 0;
       this._brazierSmokeTimer = 0;
       this._raidSmokeTimer = 0;
@@ -3349,7 +3318,23 @@
     }
 
     async init() {
-      const bust = '?v=' + Date.now();
+      // Static version tag preserves CDN/browser cache while ensuring clean Phase 3 asset freshness
+      const bust = '?v=p3';
+      let loadDone = 0;
+      let loadTotal = 1;
+      const emitProg = (label) => {
+        if (this.onProgress) this.onProgress(loadDone, loadTotal, label || '');
+      };
+      const trackImg = (url) => {
+        loadTotal++;
+        return loadImage(url).then((img) => {
+          loadDone++;
+          emitProg();
+          return img;
+        });
+      };
+
+      emitProg('正在读取场景清单...');
       const [expMan, l2Man, l3Man] = await Promise.all([
         fetch(`${this.expDir}/cinema_exp_manifest.json${bust}`).then((r) => r.json()),
         fetch(`${this.l2Dir}/scene_manifest.json${bust}`).then((r) => r.json()),
@@ -3362,94 +3347,135 @@
       this.W = l2Man.resolution[0];
       this.H = l2Man.resolution[1];
 
-      // Load all assets in parallel (reusing bronze_land + bronze_land_l3_river directly + Phase 2 clean plates/props/walkers!)
+      // Fetch Phase 2/3 sub-manifests in parallel first so total image count is accurate!
+      const [propsMeta, walkersMeta, dockPortersMeta, l2SmithsMeta, shipMeta, stagesMan, hd2kMan] = await Promise.all([
+        expMan.propsMeta ? fetch(`${this.expDir}/${expMan.propsMeta}${bust}`).then((r) => r.json()) : Promise.resolve(null),
+        expMan.walkersMeta ? fetch(`${this.expDir}/${expMan.walkersMeta}${bust}`).then((r) => r.json()) : Promise.resolve(null),
+        expMan.l3DockPortersMeta ? fetch(`${this.expDir}/${expMan.l3DockPortersMeta}${bust}`).then((r) => r.json()) : Promise.resolve(null),
+        expMan.l2SmithsMeta ? fetch(`${this.expDir}/${expMan.l2SmithsMeta}${bust}`).then((r) => r.json()) : Promise.resolve(null),
+        fetch(`${this.l2Dir}/${l2Man.shipAtlas}${bust}`).then((r) => r.json()),
+        expMan.stagesMeta ? fetch(`${this.expDir}/${expMan.stagesMeta}${bust}`).then((r) => r.json()) : Promise.resolve(null),
+        expMan.hd2kMeta ? fetch(`${this.expDir}/${expMan.hd2kMeta}${bust}`).then((r) => r.json()) : Promise.resolve(null),
+      ]);
+      if (this._destroyed) return null;
+
+      this.propsMeta = propsMeta;
+      this.walkersMeta = walkersMeta;
+      this.dockPortersMeta = dockPortersMeta;
+      this.l2SmithsMeta = l2SmithsMeta;
+      this.shipMeta = shipMeta;
+      this.stagesMan = stagesMan;
+      this.hd2kMan = hd2kMan;
+      loadDone = 1;
+
       const b2 = l2Man.base;
       const b3 = l3Man.base;
       const ea = expMan.assets;
       const c3 = expMan.l3RiverClean;
       const zoneEntries = [...(l2Man.zones || [])].sort((a, b) => a.zOrder - b.zOrder);
+      const s1Map = new Map();
+      if (stagesMan && stagesMan.zones) {
+        for (const sz of stagesMan.zones) s1Map.set(sz.id, sz);
+      }
+      const hdDir = `${this.expDir}/hd2k`;
+      const s1Dir = `${this.expDir}/stages`;
 
-      const [expImgs, l2BaseImgs, l3BaseImgs, l3CleanImgs, propsLoaded, walkersLoaded, shipLoaded, loadedZones] = await Promise.all([
+      // Load ALL image assets in parallel with real-time progress reporting
+      const [
+        expImgs, l2BaseImgs, l3BaseImgs, l3CleanImgs, propsImgs,
+        walkersImg, dockPortersImg, l2SmithsImg, shipImg,
+        stage1CutoutImg, loadedZones, hd2kLoaded,
+      ] = await Promise.all([
         Promise.all([
-          loadImage(`${this.expDir}/${ea.skyCloudsTile}${bust}`),
-          loadImage(`${this.expDir}/${ea.farMountains}${bust}`),
-          loadImage(`${this.expDir}/${ea.midCutoutMasks}${bust}`),
-          loadImage(`${this.expDir}/${ea.midCutoutWonder}${bust}`),
-          loadImage(`${this.expDir}/${ea.fgFramingL2}${bust}`),
-          loadImage(`${this.expDir}/${ea.fgFramingL3River}${bust}`),
-          loadImage(`${this.expDir}/${ea.canvasGrain}${bust}`),
-          ea.l2RiverCleanPeople ? loadImage(`${this.expDir}/${ea.l2RiverCleanPeople}${bust}`) : Promise.resolve(null),
-          ea.l2IndustryCleanPeople ? loadImage(`${this.expDir}/${ea.l2IndustryCleanPeople}${bust}`) : Promise.resolve(null),
-          ea.l2BridgeOccluderMask ? loadImage(`${this.expDir}/${ea.l2BridgeOccluderMask}${bust}`) : Promise.resolve(null),
+          trackImg(`${this.expDir}/${ea.skyCloudsTile}${bust}`),
+          trackImg(`${this.expDir}/${ea.farMountains}${bust}`),
+          trackImg(`${this.expDir}/${ea.midCutoutMasks}${bust}`),
+          trackImg(`${this.expDir}/${ea.midCutoutWonder}${bust}`),
+          trackImg(`${this.expDir}/${ea.fgFramingL2}${bust}`),
+          trackImg(`${this.expDir}/${ea.fgFramingL3River}${bust}`),
+          trackImg(`${this.expDir}/${ea.canvasGrain}${bust}`),
+          ea.l2RiverCleanPeople ? trackImg(`${this.expDir}/${ea.l2RiverCleanPeople}${bust}`) : Promise.resolve(null),
+          ea.l2IndustryCleanPeople ? trackImg(`${this.expDir}/${ea.l2IndustryCleanPeople}${bust}`) : Promise.resolve(null),
+          ea.l2BridgeOccluderMask ? trackImg(`${this.expDir}/${ea.l2BridgeOccluderMask}${bust}`) : Promise.resolve(null),
         ]),
         Promise.all([
-          loadImage(`${this.l2Dir}/${b2.albedo}${bust}`),
-          loadImage(`${this.l2Dir}/${b2.depth}${bust}`),
-          loadImage(`${this.l2Dir}/${b2.normal}${bust}`),
-          loadImage(`${this.l2Dir}/${b2.emissive}${bust}`),
-          loadImage(`${this.l2Dir}/${b2.waterMask}${bust}`),
-          loadImage(`${this.l2Dir}/${b2.windMask}${bust}`),
+          trackImg(`${this.l2Dir}/${b2.albedo}${bust}`),
+          trackImg(`${this.l2Dir}/${b2.depth}${bust}`),
+          trackImg(`${this.l2Dir}/${b2.normal}${bust}`),
+          trackImg(`${this.l2Dir}/${b2.emissive}${bust}`),
+          trackImg(`${this.l2Dir}/${b2.waterMask}${bust}`),
+          trackImg(`${this.l2Dir}/${b2.windMask}${bust}`),
         ]),
         Promise.all([
-          loadImage(`${this.l3Dir}/${b3.albedo}${bust}`),
-          loadImage(`${this.l3Dir}/${b3.depth}${bust}`),
-          loadImage(`${this.l3Dir}/${b3.normal}${bust}`),
-          loadImage(`${this.l3Dir}/${b3.emissive}${bust}`),
-          loadImage(`${this.l3Dir}/${b3.waterMask}${bust}`),
-          loadImage(`${this.l3Dir}/${b3.windMask}${bust}`),
+          trackImg(`${this.l3Dir}/${b3.albedo}${bust}`),
+          trackImg(`${this.l3Dir}/${b3.depth}${bust}`),
+          trackImg(`${this.l3Dir}/${b3.normal}${bust}`),
+          trackImg(`${this.l3Dir}/${b3.emissive}${bust}`),
+          trackImg(`${this.l3Dir}/${b3.waterMask}${bust}`),
+          trackImg(`${this.l3Dir}/${b3.windMask}${bust}`),
         ]),
         c3 ? Promise.all([
-          loadImage(`${this.expDir}/${c3.dir}/${c3.albedo}${bust}`),
-          loadImage(`${this.expDir}/${c3.dir}/${c3.depth}${bust}`),
-          loadImage(`${this.expDir}/${c3.dir}/${c3.normal}${bust}`),
-          loadImage(`${this.expDir}/${c3.dir}/${c3.emissive}${bust}`),
-          loadImage(`${this.expDir}/${c3.dir}/${c3.waterMask}${bust}`),
-          c3.occluderMasks ? loadImage(`${this.expDir}/${c3.dir}/${c3.occluderMasks}${bust}`) : Promise.resolve(null),
+          trackImg(`${this.expDir}/${c3.dir}/${c3.albedo}${bust}`),
+          trackImg(`${this.expDir}/${c3.dir}/${c3.depth}${bust}`),
+          trackImg(`${this.expDir}/${c3.dir}/${c3.normal}${bust}`),
+          trackImg(`${this.expDir}/${c3.dir}/${c3.emissive}${bust}`),
+          trackImg(`${this.expDir}/${c3.dir}/${c3.waterMask}${bust}`),
+          c3.occluderMasks ? trackImg(`${this.expDir}/${c3.dir}/${c3.occluderMasks}${bust}`) : Promise.resolve(null),
         ]) : Promise.resolve(null),
-        expMan.propsMeta
-          ? fetch(`${this.expDir}/${expMan.propsMeta}${bust}`)
-              .then((r) => r.json())
-              .then(async (meta) => {
-                const pDir = `${this.expDir}/props`;
-                const pRope = meta.boatman && meta.boatman.parts && meta.boatman.parts.rope_coil;
-                const imgs = await Promise.all([
-                  loadImage(`${pDir}/${meta.ship.albedo}${bust}`),
-                  loadImage(`${pDir}/${meta.ship.normal}${bust}`),
-                  loadImage(`${pDir}/${meta.ship.dockOccluder.albedo}${bust}`),
-                  loadImage(`${pDir}/${meta.lantern.albedo}${bust}`),
-                  loadImage(`${pDir}/${meta.lantern.emissive}${bust}`),
-                  loadImage(`${pDir}/${meta.boatman.parts.legs.albedo}${bust}`),
-                  loadImage(`${pDir}/${meta.boatman.parts.torso.albedo}${bust}`),
-                  loadImage(`${pDir}/${meta.boatman.parts.arm_work.albedo}${bust}`),
-                  pRope ? loadImage(`${pDir}/${pRope.albedo || pRope.file}${bust}`) : Promise.resolve(null),
-                ]);
-                return { meta, imgs };
-              })
+        propsMeta ? Promise.all([
+          trackImg(`${this.expDir}/props/${propsMeta.ship.albedo}${bust}`),
+          trackImg(`${this.expDir}/props/${propsMeta.ship.normal}${bust}`),
+          trackImg(`${this.expDir}/props/${propsMeta.ship.dockOccluder.albedo}${bust}`),
+          trackImg(`${this.expDir}/props/${propsMeta.lantern.albedo}${bust}`),
+          trackImg(`${this.expDir}/props/${propsMeta.lantern.emissive}${bust}`),
+        ]) : Promise.resolve(null),
+        walkersMeta ? trackImg(`${this.expDir}/actors/${walkersMeta.image}${bust}`) : Promise.resolve(null),
+        dockPortersMeta ? trackImg(`${this.expDir}/actors/${dockPortersMeta.image}${bust}`) : Promise.resolve(null),
+        l2SmithsMeta ? trackImg(`${this.expDir}/actors/${l2SmithsMeta.image}${bust}`) : Promise.resolve(null),
+        trackImg(`${this.l2Dir}/${shipMeta.image}${bust}`),
+        (stagesMan && stagesMan.cutoutMasks && stagesMan.cutoutMasks.file)
+          ? trackImg(`${s1Dir}/${stagesMan.cutoutMasks.file}${bust}`)
           : Promise.resolve(null),
-        expMan.walkersMeta
-          ? fetch(`${this.expDir}/${expMan.walkersMeta}${bust}`)
-              .then((r) => r.json())
-              .then(async (meta) => ({
-                meta,
-                img: await loadImage(`${this.expDir}/actors/${meta.image}${bust}`),
-              }))
-          : Promise.resolve(null),
-        fetch(`${this.l2Dir}/${l2Man.shipAtlas}${bust}`)
-          .then((r) => r.json())
-          .then(async (meta) => ({ meta, img: await loadImage(`${this.l2Dir}/${meta.image}${bust}`) })),
         Promise.all(zoneEntries.map(async (z) => {
-          const imgs = await Promise.all([
-            loadImage(`${this.l2Dir}/${z.assets.albedo}${bust}`),
-            loadImage(`${this.l2Dir}/${z.assets.depth}${bust}`),
-            loadImage(`${this.l2Dir}/${z.assets.normal}${bust}`),
-            loadImage(`${this.l2Dir}/${z.assets.emissive}${bust}`),
-            z.assets.water ? loadImage(`${this.l2Dir}/${z.assets.water}${bust}`) : Promise.resolve(null),
-            z.assets.wind ? loadImage(`${this.l2Dir}/${z.assets.wind}${bust}`) : Promise.resolve(null),
+          const s1 = s1Map.get(z.id) || null;
+          const [s2Imgs, s1Imgs] = await Promise.all([
+            Promise.all([
+              trackImg(`${this.l2Dir}/${z.assets.albedo}${bust}`),
+              trackImg(`${this.l2Dir}/${z.assets.depth}${bust}`),
+              trackImg(`${this.l2Dir}/${z.assets.normal}${bust}`),
+              trackImg(`${this.l2Dir}/${z.assets.emissive}${bust}`),
+              z.assets.water ? trackImg(`${this.l2Dir}/${z.assets.water}${bust}`) : Promise.resolve(null),
+              z.assets.wind ? trackImg(`${this.l2Dir}/${z.assets.wind}${bust}`) : Promise.resolve(null),
+            ]),
+            s1 ? Promise.all([
+              trackImg(`${s1Dir}/${s1.assets.albedo}${bust}`),
+              trackImg(`${s1Dir}/${s1.assets.depth}${bust}`),
+              trackImg(`${s1Dir}/${s1.assets.normal}${bust}`),
+              trackImg(`${s1Dir}/${s1.assets.emissive}${bust}`),
+              s1.assets.water ? trackImg(`${s1Dir}/${s1.assets.water}${bust}`) : Promise.resolve(null),
+              s1.assets.wind ? trackImg(`${s1Dir}/${s1.assets.wind}${bust}`) : Promise.resolve(null),
+            ]) : Promise.resolve(null),
           ]);
-          return { meta: z, imgs };
+          return { meta: z, imgs: s2Imgs, s1Meta: s1, s1Imgs };
         })),
+        hd2kMan ? Promise.all([
+          trackImg(`${hdDir}/${hd2kMan.l2Base.file}${bust}`),
+          trackImg(`${hdDir}/${hd2kMan.l3RiverCleanBase.file}${bust}`),
+          trackImg(`${hdDir}/${hd2kMan.l3Props.ship.file}${bust}`),
+          trackImg(`${hdDir}/${hd2kMan.l3Props.dockOccluder.file}${bust}`),
+          trackImg(`${hdDir}/${hd2kMan.l3Props.lantern.file}${bust}`),
+          Promise.all(zoneEntries.map((z) => {
+            const e2 = hd2kMan.zonesStage2 && hd2kMan.zonesStage2[z.id];
+            const e1 = hd2kMan.zonesStage1 && hd2kMan.zonesStage1[z.id];
+            return Promise.all([
+              e2 ? trackImg(`${hdDir}/${e2.file}${bust}`) : Promise.resolve(null),
+              e1 ? trackImg(`${hdDir}/${e1.file}${bust}`) : Promise.resolve(null),
+            ]);
+          })),
+        ]) : Promise.resolve(null),
       ]);
       if (this._destroyed) return null;
+      emitProg('正在初始化 WebGL2 2.7K 渲染管线...');
 
       // Single WebGL2 Application & Single Ticker
       this.app = new PIXI.Application({
@@ -3469,6 +3495,7 @@
         farMountains: makePixiTex(expImgs[1], false, false),
         midCutoutMasks: makePixiTex(expImgs[2], false, false),
         midCutoutWonder: makePixiTex(expImgs[3], false, false),
+        midCutoutStage1Masks: stage1CutoutImg ? makePixiTex(stage1CutoutImg, false, false) : PIXI.Texture.EMPTY,
         fgL2: makePixiTex(expImgs[4], false, false),
         fgL3River: makePixiTex(expImgs[5], false, false),
         canvasGrain: makePixiTex(expImgs[6], false, true),   // REPEAT tile!
@@ -3478,6 +3505,7 @@
       };
       this.texL2Base = {
         albedo: makePixiTex(l2BaseImgs[0], false, false),
+        albedo2k: hd2kLoaded ? makePixiTex(hd2kLoaded[0], false, false) : null,
         depth: makePixiTex(l2BaseImgs[1], true, false),      // NEAREST RG16!
         normal: makePixiTex(l2BaseImgs[2], false, false),
         emissive: makePixiTex(l2BaseImgs[3], false, false),
@@ -3494,6 +3522,7 @@
       };
       this.texL3Clean = l3CleanImgs ? {
         albedo: makePixiTex(l3CleanImgs[0], false, false),
+        albedo2k: hd2kLoaded ? makePixiTex(hd2kLoaded[1], false, false) : null,
         depth: makePixiTex(l3CleanImgs[1], true, false),     // NEAREST RG16!
         normal: makePixiTex(l3CleanImgs[2], false, false),
         emissive: makePixiTex(l3CleanImgs[3], false, false),
@@ -3502,24 +3531,24 @@
         wind: this.texL3Base.wind,
       } : this.texL3Base;
 
-      this.propsMeta = propsLoaded ? propsLoaded.meta : null;
-      this.texProps = propsLoaded ? {
-        ship: makePixiTex(propsLoaded.imgs[0], false, false),
-        shipNormal: makePixiTex(propsLoaded.imgs[1], false, false),
-        dockOcc: makePixiTex(propsLoaded.imgs[2], false, false),
-        lantern: makePixiTex(propsLoaded.imgs[3], false, false),
-        lanternEmi: makePixiTex(propsLoaded.imgs[4], false, false),
-        boatmanLegs: makePixiTex(propsLoaded.imgs[5], false, false, true),
-        boatmanTorso: makePixiTex(propsLoaded.imgs[6], false, false, true),
-        boatmanArm: makePixiTex(propsLoaded.imgs[7], false, false, true),
-        boatmanRope: propsLoaded.imgs[8] ? makePixiTex(propsLoaded.imgs[8], false, false, true) : null,
+      this.texProps = propsImgs ? {
+        ship: makePixiTex(propsImgs[0], false, false),
+        ship2k: hd2kLoaded ? makePixiTex(hd2kLoaded[2], false, false) : null,
+        shipNormal: makePixiTex(propsImgs[1], false, false),
+        dockOcc: makePixiTex(propsImgs[2], false, false),
+        dockOcc2k: hd2kLoaded ? makePixiTex(hd2kLoaded[3], false, false) : null,
+        lantern: makePixiTex(propsImgs[3], false, false),
+        lantern2k: hd2kLoaded ? makePixiTex(hd2kLoaded[4], false, false) : null,
+        lanternEmi: makePixiTex(propsImgs[4], false, false),
       } : null;
 
-      this.walkersMeta = walkersLoaded ? walkersLoaded.meta : null;
-      this.texWalkers = walkersLoaded ? makePixiTex(walkersLoaded.img, false, false) : null;
+      this.texWalkers = walkersImg ? makePixiTex(walkersImg, false, false) : null;
+      this.texDockPorters = dockPortersImg ? makePixiTex(dockPortersImg, false, false, false) : null;
+      this.texL2Smiths = l2SmithsImg ? makePixiTex(l2SmithsImg, false, false) : null;
+      this.texShipAtlas = makePixiTex(shipImg, false, false);
 
-      this.shipMeta = shipLoaded.meta;
-      this.texShipAtlas = makePixiTex(shipLoaded.img, false, false);
+      this.hasHd2k = !!hd2kLoaded;
+      if (!this.hasHd2k) this.state.resMode = 'sd756';
 
       // Procedural painterly sprites
       this.texSmokeList = createSmokeVariants();
@@ -3534,30 +3563,58 @@
       this.texBannerCrimson = createBannerFrames(true);
       this.texBannerGold = createBannerFrames(false);
 
-      // Register L2 zones (start with ALL 5 zones + Wonder unlocked so the full Bronze City shines immediately!)
-      loadedZones.forEach(({ meta, imgs }, idx) => {
-        const hitCanvas = document.createElement('canvas');
-        hitCanvas.width = meta.rect.w;
-        hitCanvas.height = meta.rect.h;
-        const hctx = hitCanvas.getContext('2d', { willReadFrequently: true });
-        hctx.drawImage(imgs[0], 0, 0, meta.rect.w, meta.rect.h);
-        const alphaData = hctx.getImageData(0, 0, meta.rect.w, meta.rect.h).data;
-
+      // Register all 6 L2 zones with full 3-stage support (Stage 0 wild -> Stage 1 early -> Stage 2 bronze!)
+      // Default boot state: Stage 2 (full prosperous bronze city + completed Sun Ziggurat)
+      const hd2kZoneImgs = hd2kLoaded ? hd2kLoaded[5] : [];
+      loadedZones.forEach(({ meta, imgs, s1Meta, s1Imgs }, idx) => {
+        const extractAlpha = (img, w, h) => {
+          const hitCanvas = document.createElement('canvas');
+          hitCanvas.width = w; hitCanvas.height = h;
+          const hctx = hitCanvas.getContext('2d', { willReadFrequently: true });
+          hctx.drawImage(img, 0, 0, w, h);
+          return hctx.getImageData(0, 0, w, h).data;
+        };
+        const alphaData = extractAlpha(imgs[0], meta.rect.w, meta.rect.h);
         const origAlbedoTex = makePixiTex(imgs[0], false, false);
         const cleanAlbedoTex = (meta.id === 'river' && this.texExp.l2RiverClean)
           ? this.texExp.l2RiverClean
           : ((meta.id === 'industry' && this.texExp.l2IndustryClean) ? this.texExp.l2IndustryClean : null);
+        const zHd = hd2kZoneImgs[idx] || [null, null];
+        const s2Albedo2k = zHd[0] ? makePixiTex(zHd[0], false, false) : null;
+        const s1Albedo2k = zHd[1] ? makePixiTex(zHd[1], false, false) : null;
+
+        const stage1 = (s1Meta && s1Imgs) ? {
+          meta: s1Meta,
+          seed: (idx + 1) * 2.41 + 0.5,
+          rectNorm: new Float32Array([
+            s1Meta.rect.x / this.W,
+            s1Meta.rect.y / this.H,
+            s1Meta.rect.w / this.W,
+            s1Meta.rect.h / this.H,
+          ]),
+          textures: {
+            albedo: makePixiTex(s1Imgs[0], false, false),
+            albedo2k: s1Albedo2k,
+            depth: makePixiTex(s1Imgs[1], true, false),
+            normal: makePixiTex(s1Imgs[2], false, false),
+            emissive: makePixiTex(s1Imgs[3], false, false),
+            water: s1Imgs[4] ? makePixiTex(s1Imgs[4], false, false) : null,
+            wind: s1Imgs[5] ? makePixiTex(s1Imgs[5], false, false) : null,
+          },
+          alphaData: extractAlpha(s1Imgs[0], s1Meta.rect.w, s1Meta.rect.h),
+        } : null;
 
         const rec = {
           id: meta.id,
           meta,
+          stage1,
           seed: (idx + 1) * 1.73,
+          stage: 2,
           unlocked: true,
           progress: 1.0,
-          animating: false,
-          animDir: 0,
-          animElapsed: 0,
-          animDuration: meta.revealDuration || 1.2,
+          s1Progress: 0.0,
+          s2Progress: 1.0,
+          anim: null,
           rectNorm: new Float32Array([
             meta.rect.x / this.W,
             meta.rect.y / this.H,
@@ -3568,6 +3625,7 @@
             albedo: cleanAlbedoTex || origAlbedoTex,
             albedoOriginal: origAlbedoTex,
             albedoClean: cleanAlbedoTex,
+            albedo2k: s2Albedo2k,
             depth: makePixiTex(imgs[1], true, false),
             normal: makePixiTex(imgs[2], false, false),
             emissive: makePixiTex(imgs[3], false, false),
@@ -3598,15 +3656,15 @@
       };
       this.app.ticker.add(this._tickerFn);
       this._emitState();
-      return { expMan, l2Man, l3Man };
+      return { expMan, l2Man, l3Man, stagesMan, hd2kMan };
     }
 
-    _createRT(w, h, nearest) {
+    _createRT(w, h, nearest, resolution = 1) {
       return PIXI.RenderTexture.create({
         width: w,
         height: h,
         scaleMode: nearest ? PIXI.SCALE_MODES.NEAREST : PIXI.SCALE_MODES.LINEAR,
-        resolution: 1,
+        resolution,
       });
     }
 
@@ -3614,23 +3672,27 @@
       const W = this.W, H = this.H;
       this.quadGeo = makeQuadGeo(0, 0, W, H);
 
-      // G-buffer ping-pong RTs + L2/L3 HDR RTs + Multi-Pass Bloom RTs
+      // G-buffer ping-pong RTs (756p + TRUE 2.7K resolution:2 backing FBOs!) + Multi-Pass Bloom RTs
       this.rt = {
-        albedoA: this._createRT(W, H, false), albedoB: this._createRT(W, H, false),
-        depthA: this._createRT(W, H, true),   depthB: this._createRT(W, H, true),
-        normalA: this._createRT(W, H, false), normalB: this._createRT(W, H, false),
-        emiA: this._createRT(W, H, false),    emiB: this._createRT(W, H, false),
-        waterA: this._createRT(W, H, false),  waterB: this._createRT(W, H, false),
-        windA: this._createRT(W, H, false),   windB: this._createRT(W, H, false),
-        l2HDR: this._createRT(W, H, false),
-        l3HDR: this._createRT(W, H, false),
-        bloomHalf: this._createRT(W >> 1, H >> 1, false),
-        bloomQtrA: this._createRT(W >> 2, H >> 2, false),
-        bloomQtrB: this._createRT(W >> 2, H >> 2, false),
-        boatmanComp: this._createRT(256, 256, false),
+        albedoA: this._createRT(W, H, false, 1), albedoB: this._createRT(W, H, false, 1),
+        albedo2kA: this.hasHd2k ? this._createRT(W, H, false, 2) : null,
+        albedo2kB: this.hasHd2k ? this._createRT(W, H, false, 2) : null,
+        depthA: this._createRT(W, H, true, 1),   depthB: this._createRT(W, H, true, 1),
+        normalA: this._createRT(W, H, false, 1), normalB: this._createRT(W, H, false, 1),
+        emiA: this._createRT(W, H, false, 1),    emiB: this._createRT(W, H, false, 1),
+        waterA: this._createRT(W, H, false, 1),  waterB: this._createRT(W, H, false, 1),
+        windA: this._createRT(W, H, false, 1),   windB: this._createRT(W, H, false, 1),
+        l2HDR: this._createRT(W, H, false, 1),
+        l3HDR: this._createRT(W, H, false, 1),
+        l2HDR_2k: this.hasHd2k ? this._createRT(W, H, false, 2) : null,
+        l3HDR_2k: this.hasHd2k ? this._createRT(W, H, false, 2) : null,
+        bloomHalf: this._createRT(W >> 1, H >> 1, false, 1),
+        bloomQtrA: this._createRT(W >> 2, H >> 2, false, 1),
+        bloomQtrB: this._createRT(W >> 2, H >> 2, false, 1),
       };
       this.curRT = {
-        albedo: this.rt.albedoA, depth: this.rt.depthA, normal: this.rt.normalA,
+        albedo: this.rt.albedo2kA || this.rt.albedoA,
+        depth: this.rt.depthA, normal: this.rt.normalA,
         emissive: this.rt.emiA, water: this.rt.waterA, wind: this.rt.windA,
       };
 
@@ -3740,6 +3802,9 @@
       this.l2LightColInt = new Float32Array(24 * 4);
       this.l2HeatSources = new Float32Array(24 * 4);
       const wRec = this.zones.get('wonder_bronze');
+      const wS1RepRect = (wRec && wRec.stage1 && wRec.stage1.meta && wRec.stage1.meta.replacesCenterCutoutRect)
+        ? wRec.stage1.meta.replacesCenterCutoutRect
+        : [0.430, 0.080, 0.545, 0.175];
 
       this.l2LitUniforms = {
         uAlbedo: this.curRT.albedo,
@@ -3750,6 +3815,7 @@
         uWindMask: this.curRT.wind,
         uCutoutMasks: this.texExp.midCutoutMasks,
         uWonderCutout: this.texExp.midCutoutWonder,
+        uStage1CutoutMasks: this.texExp.midCutoutStage1Masks,
         uResolution: new Float32Array([W, H]),
         uTime: 0,
         uIsL3: 0.0,
@@ -3757,6 +3823,10 @@
         uQuarryCut: 1.0,
         uCenterCut: 1.0,
         uWonderCut: 1.0,
+        uQuarryS1Cut: 0.0,
+        uCenterS1Cut: 0.0,
+        uWonderS1Cut: 0.0,
+        uWonderS1Rect: new Float32Array(wS1RepRect),
         uWonderRect: wRec ? wRec.rectNorm : new Float32Array([0, 0, 1, 1]),
         uWonderProg: 1.0,
         uWonderSeed: wRec ? wRec.seed : 10.0,
@@ -3855,7 +3925,7 @@
       this.l2Stage.addChild(this.plane3Container);
 
       // =====================================================================
-      // L3 RIVER HARBOR STAGE (Clean Plate + Rigid Cutouts + Skeletal Boatman + Native 6f Walkers!)
+      // L3 RIVER HARBOR STAGE (Clean Plate + Rigid Cutouts + Native 8f Dock Porters + Native 6f Walkers!)
       // =====================================================================
       this.l3Stage = new PIXI.Container();
       this.l3Plane2 = new PIXI.Container();
@@ -3878,7 +3948,7 @@
       this._l3LegacyMotionCount = mCnt;
 
       this.l3LitUniforms = {
-        uAlbedo: this.texL3Clean.albedo,
+        uAlbedo: this.texL3Clean.albedo2k || this.texL3Clean.albedo,
         uDepth: this.texL3Clean.depth,
         uNormal: this.texL3Clean.normal,
         uEmissive: this.texL3Clean.emissive,
@@ -3886,11 +3956,14 @@
         uWindMask: this.texL3Clean.wind,
         uCutoutMasks: this.texExp.midCutoutMasks,
         uWonderCutout: this.texExp.midCutoutWonder,
+        uStage1CutoutMasks: this.texExp.midCutoutStage1Masks,
         uResolution: new Float32Array([W, H]),
         uTime: 0,
         uIsL3: 1.0,
         uUseCutout: 0.0,
         uQuarryCut: 0, uCenterCut: 0, uWonderCut: 0,
+        uQuarryS1Cut: 0, uCenterS1Cut: 0, uWonderS1Cut: 0,
+        uWonderS1Rect: new Float32Array([0, 0, 0, 0]),
         uWonderRect: new Float32Array([0, 0, 1, 1]),
         uWonderProg: 0, uWonderSeed: 1,
         uSunRefDir: new Float32Array(this.l3Man.sunRefDir || [-0.58, -0.42, 0.70]),
@@ -3924,13 +3997,15 @@
       this.l3WalkerBackLayer = new PIXI.Container();
       this.l3WalkerBackLayer.sortableChildren = true;
       this.l3PropsLayer = new PIXI.Container();
+      this.l3DockPorterLayer = new PIXI.Container();
+      this.l3DockPorterLayer.sortableChildren = true;
       this.l3SmokeLayer = new PIXI.Container();
       this.l3FlameLayer = new PIXI.Container();
       this.l3SparkLayer = new PIXI.Container();
       this.l3WeatherMidLayer = new PIXI.Container();
       this.l3Plane2.addChild(
         this.l3RippleLayer, this.l3ShipWaterLayer, this.l3WalkerBackLayer, this.l3PropsLayer,
-        this.l3SmokeLayer, this.l3FlameLayer, this.l3SparkLayer, this.l3WeatherMidLayer
+        this.l3DockPorterLayer, this.l3SmokeLayer, this.l3FlameLayer, this.l3SparkLayer, this.l3WeatherMidLayer
       );
       this._setupL3IndependentProps();
       this.l3Stage.addChild(this.l3Plane2);
@@ -4027,9 +4102,9 @@
       this.l3ShipWaterUniforms = {
         uPlaneOffset: this.l3PropPlaneOffset,
         uSceneRes: sceneRes,
-        uShipTex: tp.ship,
+        uShipTex: tp.ship2k || tp.ship,
         uWaterMask: this.texL3Clean.water,
-        uDockOccTex: tp.dockOcc,
+        uDockOccTex: tp.dockOcc2k || tp.dockOcc,
         uDockOccRect: dockOccRectNorm,
         uShipRect: shipRectNorm,
         uShipPivotPx: new Float32Array(pm.ship.pivotScenePx),
@@ -4051,14 +4126,14 @@
       );
       this.l3ShipWaterLayer.addChild(this.l3ShipWaterMesh);
 
-      // 2. Independent Rigid-Body Moored Bronze Ship (pivoted at exact waterline pivot!)
+      // 2. Independent Rigid-Body Moored Bronze Ship (pivoted at exact waterline pivot; zero BG warp!)
       const spiv = pm.ship.pivotLocalPx;
       this.l3ShipPropUniforms = {
         uPlaneOffset: this.l3PropPlaneOffset,
         uSceneRes: sceneRes,
-        uShipTex: tp.ship,
+        uShipTex: tp.ship2k || tp.ship,
         uShipNormal: tp.shipNormal,
-        uDockOccTex: tp.dockOcc,
+        uDockOccTex: tp.dockOcc2k || tp.dockOcc,
         uDockOccRect: dockOccRectNorm,
         uTexelSize: new Float32Array([1 / pm.ship.width, 1 / pm.ship.height]),
         uShipRollRad: 0.0,
@@ -4091,7 +4166,7 @@
       this.l3LanternPropUniforms = {
         uPlaneOffset: this.l3PropPlaneOffset,
         uSceneRes: sceneRes,
-        uLanternTex: tp.lantern,
+        uLanternTex: tp.lantern2k || tp.lantern,
         uLanternEmi: tp.lanternEmi,
         uTexelSize: new Float32Array([1 / lTexW, 1 / lTexH]),
         uTime: 0.0,
@@ -4107,98 +4182,6 @@
       );
       this.l3LanternMesh.position.set(pm.lantern.pivotScenePx[0], pm.lantern.pivotScenePx[1]);
       this.l3PropsLayer.addChild(this.l3LanternMesh);
-
-      // 4. 2D Skeletal Cutout Dock Boatman (4-part offscreen composite -> unified silhouette shader + dual-foot cast shadow!)
-      const bm = pm.boatman;
-      const cw = bm.canvasSize[0], ch = bm.canvasSize[1];
-      const pLegs = bm.parts.legs;
-      const pTorso = bm.parts.torso;
-      const pArm = bm.parts.arm_work;
-      const pRope = bm.parts.rope_coil || null;
-
-      // Offscreen 256x256 rig stage composited in premultiplied raw RGBA so internal joints NEVER trigger silhouette rim!
-      this.boatmanRigStage = new PIXI.Container();
-      this.l3BoatmanRig = new PIXI.Container();
-      this.l3BoatmanRig.position.set(pLegs.pivotPx[0], pLegs.pivotPx[1]);
-      this.boatmanRigStage.addChild(this.l3BoatmanRig);
-
-      const makeRawPartMesh = (tex, pivPx) => new PIXI.Mesh(
-        makeQuadGeo(-pivPx[0], -pivPx[1], cw, ch),
-        PIXI.Shader.from(BASE_VERT, BOATMAN_PART_COMPOSITE_FRAG, { uPartTex: tex })
-      );
-
-      this._bmLegsMesh = makeRawPartMesh(tp.boatmanLegs, pLegs.pivotPx);
-      this._bmLegsMesh.position.set(pLegs.offsetFromParentPx[0], pLegs.offsetFromParentPx[1]);
-      this.l3BoatmanRig.addChild(this._bmLegsMesh);
-
-      this.l3BoatmanTorsoNode = new PIXI.Container();
-      this.l3BoatmanTorsoNode.position.set(pTorso.offsetFromParentPx[0], pTorso.offsetFromParentPx[1]);
-      this._bmTorsoMesh = makeRawPartMesh(tp.boatmanTorso, pTorso.pivotPx);
-      this.l3BoatmanTorsoNode.addChild(this._bmTorsoMesh);
-
-      this.l3BoatmanArmNode = new PIXI.Container();
-      this.l3BoatmanArmNode.position.set(pArm.offsetFromParentPx[0], pArm.offsetFromParentPx[1]);
-      if (pRope && tp.boatmanRope) {
-        // Attach gravity-decoupled rope coil BEHIND clenched fingers (index 0) inside arm node!
-        this.l3BoatmanRopeNode = new PIXI.Container();
-        this.l3BoatmanRopeNode.position.set(pRope.offsetFromParentPx[0], pRope.offsetFromParentPx[1]);
-        this._bmRopeMesh = makeRawPartMesh(tp.boatmanRope, pRope.pivotPx);
-        this.l3BoatmanRopeNode.addChild(this._bmRopeMesh);
-        this.l3BoatmanArmNode.addChild(this.l3BoatmanRopeNode);
-      }
-      this._bmArmMesh = makeRawPartMesh(tp.boatmanArm, pArm.pivotPx);
-      this.l3BoatmanArmNode.addChild(this._bmArmMesh);
-      this.l3BoatmanTorsoNode.addChild(this.l3BoatmanArmNode);
-      this.l3BoatmanRig.addChild(this.l3BoatmanTorsoNode);
-
-      // On-stage Boatman Container: Dual-Foot AO + Lower-Right Directional Cast Shadow -> Unified Shaded Composite Quad
-      this.l3BoatmanContainer = new PIXI.Container();
-      this.l3BoatmanContainer.position.set(bm.anchorScenePx[0], bm.anchorScenePx[1]);
-
-      const lfPx = bm.leftFootScenePx || [bm.anchorScenePx[0] - 20.8, bm.anchorScenePx[1] + 0.6];
-      const rfPx = bm.rightFootScenePx || [bm.anchorScenePx[0] + 21.8, bm.anchorScenePx[1] - 2.8];
-      this.l3BoatmanShadowUniforms = {
-        uPlaneOffset: this.l3PropPlaneOffset,
-        uSceneRes: sceneRes,
-        uLeftFootUv: new Float32Array([lfPx[0] / W, lfPx[1] / H]),
-        uRightFootUv: new Float32Array([rfPx[0] / W, rfPx[1] / H]),
-        uNightFactor: 0.46,
-        uRainFactor: 0.0,
-        uStormFactor: 0.0,
-        uSnowFactor: 0.0,
-      };
-      // Generous shadow quad around sandals & lower-right cast direction (ZERO hard canvas edge clipping!)
-      this.l3BoatmanShadowMesh = new PIXI.Mesh(
-        makeQuadGeo(-76, -34, 210, 96),
-        PIXI.Shader.from(PROP_SCENE_VERT, L3_BOATMAN_SHADOW_FRAG, this.l3BoatmanShadowUniforms)
-      );
-      this.l3BoatmanContainer.addChild(this.l3BoatmanShadowMesh);
-
-      this.l3BoatmanUniforms = {
-        uPlaneOffset: this.l3PropPlaneOffset,
-        uSceneRes: sceneRes,
-        uPartTex: this.rt.boatmanComp,
-        uTexelSize: new Float32Array([1 / cw, 1 / ch]),
-        uKeyTint: this.l3LitUniforms.uKeyTint,
-        uShadowTint: this.l3LitUniforms.uShadowTint,
-        uRimColor: this.l3LitUniforms.uRimColor,
-        uRimStrength: 0.32,
-        uNightFactor: 0.46,
-        uRainFactor: 0.0, uStormFactor: 0.0, uSnowFactor: 0.0, uAutumnFactor: 0.0, uRaidFactor: 0.0,
-        uLightningFlash: 0.0,
-        uLanternPos: new Float32Array([0.278, 0.520]),
-        uLanternInt: 0.0,
-        uLightCount: 0,
-        uLightPosRad: this.l3LightPosRad,
-        uLightColInt: this.l3LightColInt,
-      };
-      this.l3BoatmanMesh = new PIXI.Mesh(
-        makeQuadGeo(-pLegs.pivotPx[0], -pLegs.pivotPx[1], cw, ch),
-        PIXI.Shader.from(PROP_SCENE_VERT, L3_ACTOR_PROP_FRAG, this.l3BoatmanUniforms)
-      );
-      this.l3BoatmanMesh.scale.set(bm.displayScale);
-      this.l3BoatmanContainer.addChild(this.l3BoatmanMesh);
-      this.l3PropsLayer.addChild(this.l3BoatmanContainer);
     }
 
     _setupLivingEcosystem() {
@@ -4252,16 +4235,13 @@
         }
       }
 
-      // 2. Module 3: Road-Spline Miniature Caravans & Wall Sentry Patrols (depth + water-mask occluded!)
+      // 2. Module 3: Road-Spline Miniature Caravans & Wall Sentry Patrols (strictly gated on Stage 2!)
       const caravanDefs = [
-        // Path ① Quarry -> Smelter switchback dirt track (terminates at left yard entrance, never crosses furnace/shed!)
         { routeKey: 'quarryToSmelter', u: 0.20, speed:  0.030, pingPong: false, phase: 0.5, basePx: 30 },
         { routeKey: 'quarryToSmelter', u: 0.68, speed:  0.026, pingPong: false, phase: 3.1, basePx: 28 },
-        // Path ② Uphill Hillside Road -> Citadel Main Gate (bridge is now exclusively native 6f walkers!)
         { routeKey: 'bridgeToCitadel', u: 0.16, speed:  0.024, pingPong: false, phase: 1.1, basePx: 32 },
         { routeKey: 'bridgeToCitadel', u: 0.52, speed: -0.022, pingPong: false, phase: 2.7, basePx: 30 },
         { routeKey: 'bridgeToCitadel', u: 0.80, speed:  0.022, pingPong: false, phase: 4.8, basePx: 28 },
-        // Path ③ Citadel Curtain Wall Battlement Sentry Patrols (split left/right of main gate gap!)
         { routeKey: 'citadelWallLeft',  u: 0.32, speed:  0.032, pingPong: true, phase: 0.9, basePx: 24 },
         { routeKey: 'citadelWallRight', u: 0.28, speed:  0.024, pingPong: true, phase: 3.4, basePx: 24 },
         { routeKey: 'citadelWallRight', u: 0.78, speed: -0.026, pingPong: true, phase: 5.2, basePx: 24 },
@@ -4290,62 +4270,80 @@
         this._caravans.push({ ...cd, routeDef, mesh, uniforms });
       }
 
-      // 2B. Phase 2: Native 6-Frame Zero-Optical-Flow Walkers (L3 Bridge/Quay & L2 Bridge/Harbor!)
-      if (this.texWalkers && this.walkersMeta) {
-        const wm = this.walkersMeta;
-        const ax = (wm.anchor ? wm.anchor[0] : 64) / (wm.frameWidth || 128);
-        const ay = (wm.anchor ? wm.anchor[1] : 120) / (wm.frameHeight || 128);
-        const charHFrac = 102 / 128; // Character occupies 102px inside 128px cell
-
-        const spawnWalker = (targetLayer, arr, def, isL3) => {
-          const litRef = isL3 ? this.l3LitUniforms : this.l2LitUniforms;
-          const quadPx = def.charPx / charHFrac;
-          const occTex = isL3
-            ? (this.texL3Clean.occluderMasks || PIXI.Texture.EMPTY)
-            : (this.texExp.l2BridgeOccluderMask || PIXI.Texture.EMPTY);
-          const uniforms = {
-            uWalkerAtlas: this.texWalkers,
-            uDepth: isL3 ? this.texL3Clean.depth : this.curRT.depth,
-            uOccluderMask: occTex,
-            uFrameIdx: 0.0,
-            uRowIdx: def.row,
-            uFlipX: def.speed >= 0 ? 1.0 : -1.0,
-            uScenePos: new Float32Array([0.5, 0.5]),
-            uSceneSize: new Float32Array([quadPx / this.W, quadPx / this.H]),
-            uAnchorUv: new Float32Array([ax, ay]),
-            uUnitDepth: 0.5,
-            uClipMode: def.routeDef.clipMode !== undefined ? def.routeDef.clipMode : 0.0,
-            uCarryLantern: (!isL3 && def.carryLantern) ? 1.0 : 0.0,
-            uOpacity: 0.0,
-            uTime: 0.0,
-            uPhase: def.phase,
-            uKeyTint: litRef.uKeyTint,
-            uShadowTint: litRef.uShadowTint,
-            uRimColor: litRef.uRimColor,
-            uRimStrength: 0.32,
-            uFogColor: litRef.uFogColor,
-            uFogStrength: isL3 ? 0.08 : 0.26,
-            uNightFactor: 0.46,
-            uRainFactor: 0.0, uStormFactor: 0.0, uSnowFactor: 0.0, uAutumnFactor: 0.0, uRaidFactor: 0.0,
-            uLightningFlash: 0.0,
-          };
-          const geo = makeQuadGeo(-quadPx * ax, -quadPx * ay, quadPx, quadPx);
-          const mesh = new PIXI.Mesh(geo, PIXI.Shader.from(BASE_VERT, NATIVE_WALKER_FRAG, uniforms));
-          targetLayer.addChild(mesh);
-          arr.push({ ...def, quadPx, mesh, uniforms, fps: wm.fps || 6.8, pauseTimer: 0 });
+      // Helper to spawn any native 6-frame or 8-frame zero-optical-flow actor!
+      const spawnNativeActor = (targetLayer, arr, def, atlasTex, atlasMeta, isL3) => {
+        const fw = atlasMeta.frameWidth || 128;
+        const fh = atlasMeta.frameHeight || 128;
+        const cols = atlasMeta.cols || 6;
+        const ax = (atlasMeta.anchor ? atlasMeta.anchor[0] : fw * 0.5) / fw;
+        const ay = (atlasMeta.anchor ? atlasMeta.anchor[1] : fh * 0.9375) / fh;
+        const variant = (atlasMeta.variants && atlasMeta.variants[def.row]) || {};
+        const charHFrac = (variant.charHeightPx || (fh * 0.80)) / fh;
+        const quadPx = def.charPx / charHFrac;
+        const litRef = isL3 ? this.l3LitUniforms : this.l2LitUniforms;
+        const occTex = isL3
+          ? (this.texL3Clean.occluderMasks || PIXI.Texture.EMPTY)
+          : (this.texExp.l2BridgeOccluderMask || PIXI.Texture.EMPTY);
+        const uniforms = {
+          uWalkerAtlas: atlasTex,
+          uDepth: isL3 ? this.texL3Clean.depth : this.curRT.depth,
+          uOccluderMask: occTex,
+          uAtlasCols: cols,
+          uFrameIdx: 0.0,
+          uRowIdx: def.row,
+          uFlipX: def.fixedFlipX || (def.speed >= 0 ? 1.0 : -1.0),
+          uScenePos: new Float32Array([0.5, 0.5]),
+          uSceneSize: new Float32Array([quadPx / this.W, quadPx / this.H]),
+          uAnchorUv: new Float32Array([ax, ay]),
+          uUnitDepth: 0.5,
+          uClipMode: def.routeDef.clipMode !== undefined ? def.routeDef.clipMode : 0.0,
+          uCarryLantern: (!isL3 && def.carryLantern) ? 1.0 : 0.0,
+          uOpacity: 0.0,
+          uTime: 0.0,
+          uPhase: def.phase,
+          uLanternPos: new Float32Array([0.278, 0.520]),
+          uLanternInt: 0.0,
+          uKeyTint: litRef.uKeyTint,
+          uShadowTint: litRef.uShadowTint,
+          uRimColor: litRef.uRimColor,
+          uRimStrength: 0.32,
+          uFogColor: litRef.uFogColor,
+          uFogStrength: isL3 ? 0.08 : 0.26,
+          uNightFactor: 0.46,
+          uRainFactor: 0.0, uStormFactor: 0.0, uSnowFactor: 0.0, uAutumnFactor: 0.0, uRaidFactor: 0.0,
+          uLightningFlash: 0.0,
         };
+        const geo = makeQuadGeo(-quadPx * ax, -quadPx * ay, quadPx, quadPx);
+        const mesh = new PIXI.Mesh(geo, PIXI.Shader.from(BASE_VERT, NATIVE_WALKER_FRAG, uniforms));
+        targetLayer.addChild(mesh);
+        arr.push({
+          ...def,
+          quadPx,
+          mesh,
+          uniforms,
+          fps: def.fps || atlasMeta.fps || 6.8,
+          walkFrames: atlasMeta.walkFrames || [0, 1, 2, 3, 4, 5],
+          idleFrames: atlasMeta.idleFrames || [1],
+          pauseTimer: 0,
+          lastFrameIdx: -1,
+        });
+      };
 
-        // 5 L3 Walkers: 4 bidirectional on the stone arch bridge (31-33px matching original crowd, opposing depth lanes!) + 1 on far-shore quay (with turnaround pause!)
+      // 2B. Native 6-Frame Zero-Optical-Flow Walkers (L3 Bridge + Boosted Right-Shore Quay/Jetty + L2 Bridge/Harbor!)
+      if (this.texWalkers && this.walkersMeta) {
+        // 6 L3 Bridge & Right-Shore Quay/Jetty Walkers:
+        //   4 on stone bridge behind high parapet + 2 clearly visible full-body sailors on right-shore hut terrace & small wooden jetty!
         const l3WalkerDefs = [
-          { routeDef: L3_WALKER_ROUTES.bridge,  row: 0, u: 0.16, speed:  0.028, pingPong: false, phase: 0.2, charPx: 32.0, laneOffsetV: -0.0022 },
-          { routeDef: L3_WALKER_ROUTES.bridge,  row: 1, u: 0.44, speed:  0.024, pingPong: false, phase: 1.9, charPx: 33.0, laneOffsetV: -0.0022 },
-          { routeDef: L3_WALKER_ROUTES.bridge,  row: 0, u: 0.64, speed: -0.026, pingPong: false, phase: 3.4, charPx: 32.0, laneOffsetV:  0.0022 },
-          { routeDef: L3_WALKER_ROUTES.bridge,  row: 1, u: 0.84, speed: -0.022, pingPong: false, phase: 4.8, charPx: 31.5, laneOffsetV:  0.0022 },
-          { routeDef: L3_WALKER_ROUTES.farQuay, row: 0, u: 0.38, speed:  0.062, pingPong: true,  phase: 2.3, charPx: 35.0, laneOffsetV:  0.0, turnPauseSec: 0.9 },
+          { routeDef: L3_WALKER_ROUTES.bridge,       row: 0, u: 0.16, speed:  0.028, pingPong: false, phase: 0.2, charPx: 32.0, laneOffsetV: -0.0022 },
+          { routeDef: L3_WALKER_ROUTES.bridge,       row: 1, u: 0.44, speed:  0.024, pingPong: false, phase: 1.9, charPx: 33.0, laneOffsetV: -0.0022 },
+          { routeDef: L3_WALKER_ROUTES.bridge,       row: 0, u: 0.64, speed: -0.026, pingPong: false, phase: 3.4, charPx: 32.0, laneOffsetV:  0.0022 },
+          { routeDef: L3_WALKER_ROUTES.bridge,       row: 1, u: 0.84, speed: -0.022, pingPong: false, phase: 4.8, charPx: 31.5, laneOffsetV:  0.0022 },
+          { routeDef: L3_WALKER_ROUTES.farQuay,      row: 0, u: 0.34, speed:  0.068, pingPong: true,  phase: 2.3, charPx: 36.5, laneOffsetV:  0.0, turnPauseSec: 0.85 },
+          { routeDef: L3_WALKER_ROUTES.farQuayJetty, row: 1, u: 0.72, speed: -0.058, pingPong: true,  phase: 4.1, charPx: 38.5, laneOffsetV:  0.0, turnPauseSec: 1.05 },
         ];
-        for (const d of l3WalkerDefs) spawnWalker(this.l3WalkerBackLayer, this._l3Walkers, d, true);
+        for (const d of l3WalkerDefs) spawnNativeActor(this.l3WalkerBackLayer, this._l3Walkers, d, this.texWalkers, this.walkersMeta, true);
 
-        // 9 L2 Miniature Walkers (~13-16.5px) replacing erased static painted people on L2 bridge & harbor (selective night lanterns, separated lanes!)
+        // 9 L2 Miniature Walkers (~13-16.5px) on L2 bridge & harbor (gated on river Stage 2!)
         const l2WalkerDefs = [
           { routeDef: L2_WALKER_ROUTES.bridge,     row: 0, u: 0.24, speed:  0.036, pingPong: false, phase: 0.4, charPx: 15.5, laneOffsetV: -0.0025, carryLantern: true },
           { routeDef: L2_WALKER_ROUTES.bridge,     row: 1, u: 0.56, speed: -0.030, pingPong: false, phase: 2.2, charPx: 16.0, laneOffsetV:  0.0025, carryLantern: false },
@@ -4357,11 +4355,39 @@
           { routeDef: L2_WALKER_ROUTES.rightPlaza, row: 1, u: 0.28, speed:  0.062, pingPong: true,  phase: 1.7, charPx: 15.0, laneOffsetV: -0.0018, carryLantern: true,  turnPauseSec: 0.8 },
           { routeDef: L2_WALKER_ROUTES.rightPlaza, row: 0, u: 0.74, speed: -0.068, pingPong: true,  phase: 4.5, charPx: 14.6, laneOffsetV:  0.0018, carryLantern: false, turnPauseSec: 0.7 },
         ];
-        for (const d of l2WalkerDefs) spawnWalker(this.l2WalkerLayer, this._l2Walkers, d, false);
+        for (const d of l2WalkerDefs) spawnNativeActor(this.l2WalkerLayer, this._l2Walkers, d, this.texWalkers, this.walkersMeta, false);
       }
 
-      // 3. L2 Flames & Banners
-      const addFlame = (targetLayer, arr, zoneId, u, v, scale, kind) => {
+      // 2C. Phase 3: L3 Foreground Wooden Dock Porters (Native 8-Frame Zero-Optical-Flow, replaces stationary boatman!)
+      if (this.texDockPorters && this.dockPortersMeta) {
+        const l3DockPorterDefs = [
+          // Porter 1: Amphora carrier walking back-and-forth along main dock lane (left stone steps/amphorae <-> ship gunwale!)
+          { routeDef: L3_WALKER_ROUTES.dockMain,  row: 0, u: 0.36, speed:  0.095, pingPong: true, phase: 0.3, charPx: 118.0, laneOffsetV: 0.0, turnPauseSec: 1.35 },
+          // Porter 2: Crate sailor walking back-and-forth along upper dock lane (amphora stall steps <-> ship stern!)
+          { routeDef: L3_WALKER_ROUTES.dockUpper, row: 1, u: 0.74, speed: -0.088, pingPong: true, phase: 2.9, charPx: 112.0, laneOffsetV: 0.0, turnPauseSec: 1.20 },
+        ];
+        for (const d of l3DockPorterDefs) {
+          spawnNativeActor(this.l3DockPorterLayer, this._l3DockPorters, d, this.texDockPorters, this.dockPortersMeta, true);
+        }
+      }
+
+      // 2D. Phase 3: L2 Bronze Smelter Live Native 6-Frame Blacksmith & Ore Haulers (gated on industry Stage 2!)
+      if (this.texL2Smiths && this.l2SmithsMeta) {
+        const l2SmithDefs = [
+          // Anvil blacksmith hammering steadily in front of Furnace 1 (emits anvil sparks on strike frame 2!)
+          { routeDef: L2_WALKER_ROUTES.smelterAnvil, row: 0, u: 0.5, speed: 0.0, stationary: true, fixedFlipX: 1.0, emitAnvilSparks: true, phase: 0.4, charPx: 15.0, fps: 6.4 },
+          // Ore hauler 1 shuttling between Furnace 1 & Furnace 2 yard
+          { routeDef: L2_WALKER_ROUTES.smelterMid,   row: 1, u: 0.35, speed:  0.085, pingPong: true, phase: 1.8, charPx: 14.0, turnPauseSec: 0.85 },
+          // Ore hauler 2 shuttling in front of Furnace 3 & ore cart
+          { routeDef: L2_WALKER_ROUTES.smelterRight, row: 1, u: 0.65, speed: -0.082, pingPong: true, phase: 3.7, charPx: 14.5, turnPauseSec: 0.90 },
+        ];
+        for (const d of l2SmithDefs) {
+          spawnNativeActor(this.l2WalkerLayer, this._l2Smiths, d, this.texL2Smiths, this.l2SmithsMeta, false);
+        }
+      }
+
+      // 3. L2 Stage 2 & Stage 1 Flames & Banners
+      const addFlame = (targetLayer, arr, zoneId, u, v, scale, kind, stageGate = 2) => {
         const sp = new PIXI.Sprite(this.texFlame);
         sp.anchor.set(0.5, 0.88);
         sp.blendMode = PIXI.BLEND_MODES.ADD;
@@ -4369,14 +4395,14 @@
         sp.tint = (kind === 'forge') ? 0xff7020 : 0xff9834;
         sp.alpha = 0;
         targetLayer.addChild(sp);
-        arr.push({ zoneId, kind, sp, baseX: u * this.W, baseY: v * this.H, scale, phase: Math.random() * 6.28 });
+        arr.push({ zoneId, kind, stageGate, sp, baseX: u * this.W, baseY: v * this.H, scale, phase: Math.random() * 6.28 });
       };
 
       for (const z of this.zoneOrder) {
         const zfx = z.meta.fx || {};
-        for (const fn of (zfx.furnaces || [])) addFlame(this.flameLayer, this._flames, z.id, fn.u, fn.v, 0.36 * (fn.scale || 1), 'forge');
-        for (const bz of (zfx.braziers || [])) addFlame(this.flameLayer, this._flames, z.id, bz.u, bz.v, (z.id === 'river' ? 0.26 : 0.24) * (bz.scale || 1), 'brazier');
-        if (zfx.beacon) addFlame(this.flameLayer, this._flames, z.id, zfx.beacon.u, zfx.beacon.v, 0.38 * (zfx.beacon.scale || 1), 'beacon');
+        for (const fn of (zfx.furnaces || [])) addFlame(this.flameLayer, this._flames, z.id, fn.u, fn.v, 0.36 * (fn.scale || 1), 'forge', 2);
+        for (const bz of (zfx.braziers || [])) addFlame(this.flameLayer, this._flames, z.id, bz.u, bz.v, (z.id === 'river' ? 0.26 : 0.24) * (bz.scale || 1), 'brazier', 2);
+        if (zfx.beacon) addFlame(this.flameLayer, this._flames, z.id, zfx.beacon.u, zfx.beacon.v, 0.38 * (zfx.beacon.scale || 1), 'beacon', 2);
         for (const bn of (zfx.banners || [])) {
           const frames = (bn.color !== 'gold') ? this.texBannerCrimson : this.texBannerGold;
           const sp = new PIXI.Sprite(frames[0]);
@@ -4386,11 +4412,17 @@
           this.bannerLayer.addChild(sp);
           this._banners.push({ zoneId: z.id, sp, frames, phase: Math.random() * 6.28 });
         }
+        // Stage 1 flames (e.g., wonder_bronze Stage 1 scaffolding construction braziers & industry Stage 1 kiln mouth)
+        if (z.stage1 && z.stage1.meta && z.stage1.meta.fx) {
+          const s1fx = z.stage1.meta.fx;
+          for (const bz of (s1fx.braziers || [])) addFlame(this.flameLayer, this._stage1Flames, z.id, bz.u, bz.v, 0.22 * (bz.scale || 1), 'brazier', 1);
+          for (const fn of (s1fx.furnaces || [])) addFlame(this.flameLayer, this._stage1Flames, z.id, fn.u, fn.v, 0.26 * (fn.scale || 1), 'forge', 1);
+        }
       }
 
       // 4. L3 River Harbor Flames
       for (const bz of ((this.l3Man.fx && this.l3Man.fx.braziers) || [])) {
-        addFlame(this.l3FlameLayer, this._l3Flames, null, bz.u, bz.v, 0.44 * (bz.scale || 1), 'brazier');
+        addFlame(this.l3FlameLayer, this._l3Flames, null, bz.u, bz.v, 0.44 * (bz.scale || 1), 'brazier', 2);
       }
 
       // 5. Distant Soaring Bird Flock (PHYSICALLY SANDWICHED BETWEEN PLANE 1 & PLANE 2!)
@@ -4452,54 +4484,101 @@
     }
 
     // =========================================================================
-    // G-BUFFER COMPOSITOR (RUNS ONLY WHEN ZONE UNLOCK STATE CHANGES)
+    // G-BUFFER COMPOSITOR (3-STAGE + TRUE 2.7K ALBEDO FBO SUPPORT!)
     // =========================================================================
-    rebuildCompositeBuffers() {
+    _isHd2kActive() {
+      return (this.hasHd2k && this.state.resMode === 'hd2k' && !!this.rt.albedo2kA);
+    }
+
+    rebuildCompositeBuffers(albedoOnly = false) {
       const r = this.app.renderer;
+      const use2k = this._isHd2kActive();
+      const wantClean = this._useCleanCutout();
+
       const copyTo = (srcTex, dstRT) => {
         this.copySprite.texture = srcTex;
+        this.copySprite.width = this.W;
+        this.copySprite.height = this.H;
         r.render(this.copySprite, { renderTexture: dstRT, clear: true });
       };
-      const compositeChannel = (baseTex, rtA, rtB, mode, texKey) => {
+      const compositePass = (src, dst, zt, rectNorm, prog, seed, mode) => {
+        this.compUniforms.uPrevTex = src;
+        this.compUniforms.uZoneTex = zt;
+        this.compUniforms.uZoneRect = rectNorm;
+        this.compUniforms.uProgress = prog;
+        this.compUniforms.uSeed = seed;
+        this.compUniforms.uMode = mode;
+        r.render(this.compMesh, { renderTexture: dst, clear: true });
+        return dst;
+      };
+      const compositeChannel = (baseTex, rtA, rtB, mode, texKey, isAlbedo) => {
         copyTo(baseTex, rtA);
         let src = rtA, dst = rtB;
         for (const z of this.zoneOrder) {
-          if (z.progress <= 0.001) continue;
-          const zt = z.textures[texKey];
-          if (!zt) continue;
-          this.compUniforms.uPrevTex = src;
-          this.compUniforms.uZoneTex = zt;
-          this.compUniforms.uZoneRect = z.rectNorm;
-          this.compUniforms.uProgress = z.progress;
-          this.compUniforms.uSeed = z.seed;
-          this.compUniforms.uMode = mode;
-          r.render(this.compMesh, { renderTexture: dst, clear: true });
-          const tmp = src; src = dst; dst = tmp;
+          // 1. Stage 1 intermediate layer (drawn first!)
+          if (z.stage1 && z.s1Progress > 0.001) {
+            const zt1 = (isAlbedo && use2k && z.stage1.textures.albedo2k)
+              ? z.stage1.textures.albedo2k
+              : z.stage1.textures[texKey];
+            if (zt1) {
+              const out = compositePass(src, dst, zt1, z.stage1.rectNorm, z.s1Progress, z.stage1.seed, mode);
+              const tmp = src; src = out; dst = tmp;
+            }
+          }
+          // 2. Stage 2 prosperous layer (drawn on top of Stage 1 during 1->2 transition!)
+          if (z.s2Progress > 0.001) {
+            let zt2 = z.textures[texKey];
+            if (isAlbedo) {
+              if (use2k && wantClean && z.textures.albedo2k) zt2 = z.textures.albedo2k;
+              else if (use2k && !wantClean && z.id !== 'river' && z.id !== 'industry' && z.textures.albedo2k) zt2 = z.textures.albedo2k;
+            }
+            if (zt2) {
+              const out = compositePass(src, dst, zt2, z.rectNorm, z.s2Progress, z.seed, mode);
+              const tmp = src; src = out; dst = tmp;
+            }
+          }
         }
         return src;
       };
 
-      this.curRT.albedo   = compositeChannel(this.texL2Base.albedo,   this.rt.albedoA, this.rt.albedoB, 0, 'albedo');
-      this.curRT.normal   = compositeChannel(this.texL2Base.normal,   this.rt.normalA, this.rt.normalB, 1, 'normal');
-      this.curRT.emissive = compositeChannel(this.texL2Base.emissive, this.rt.emiA,    this.rt.emiB,    2, 'emissive');
-      this.curRT.water    = compositeChannel(this.texL2Base.water,    this.rt.waterA,  this.rt.waterB,  3, 'water');
-      this.curRT.wind     = compositeChannel(this.texL2Base.wind,     this.rt.windA,   this.rt.windB,   3, 'wind');
+      const baseAlbedo = (use2k && this.texL2Base.albedo2k) ? this.texL2Base.albedo2k : this.texL2Base.albedo;
+      const albA = use2k ? this.rt.albedo2kA : this.rt.albedoA;
+      const albB = use2k ? this.rt.albedo2kB : this.rt.albedoB;
+
+      this.curRT.albedo = compositeChannel(baseAlbedo, albA, albB, 0, 'albedo', true);
+      this.l2LitUniforms.uAlbedo = this.curRT.albedo;
+
+      if (albedoOnly && this._hasFullComposite) {
+        this.dirtyComposite = false;
+        return;
+      }
+
+      this.curRT.normal   = compositeChannel(this.texL2Base.normal,   this.rt.normalA, this.rt.normalB, 1, 'normal',   false);
+      this.curRT.emissive = compositeChannel(this.texL2Base.emissive, this.rt.emiA,    this.rt.emiB,    2, 'emissive', false);
+      this.curRT.water    = compositeChannel(this.texL2Base.water,    this.rt.waterA,  this.rt.waterB,  3, 'water',    false);
+      this.curRT.wind     = compositeChannel(this.texL2Base.wind,     this.rt.windA,   this.rt.windB,   3, 'wind',     false);
 
       copyTo(this.texL2Base.depth, this.rt.depthA);
       let dSrc = this.rt.depthA, dDst = this.rt.depthB;
-      for (const z of this.zoneOrder) {
-        if (z.progress <= 0.001) continue;
+      const depthPass = (zt, rectNorm, prog, seed) => {
         this.depthCompUniforms.uPrevDepth = dSrc;
-        this.depthCompUniforms.uZoneDepth = z.textures.depth;
-        this.depthCompUniforms.uZoneRect = z.rectNorm;
-        this.depthCompUniforms.uProgress = z.progress;
-        this.depthCompUniforms.uSeed = z.seed;
+        this.depthCompUniforms.uZoneDepth = zt;
+        this.depthCompUniforms.uZoneRect = rectNorm;
+        this.depthCompUniforms.uProgress = prog;
+        this.depthCompUniforms.uSeed = seed;
         r.render(this.depthCompMesh, { renderTexture: dDst, clear: true });
         const tmp = dSrc; dSrc = dDst; dDst = tmp;
+      };
+      for (const z of this.zoneOrder) {
+        if (z.stage1 && z.s1Progress > 0.001) {
+          depthPass(z.stage1.textures.depth, z.stage1.rectNorm, z.s1Progress, z.stage1.seed);
+        }
+        if (z.s2Progress > 0.001) {
+          depthPass(z.textures.depth, z.rectNorm, z.s2Progress, z.seed);
+        }
       }
       this.curRT.depth = dSrc;
 
-      this.l2LitUniforms.uAlbedo = this.curRT.albedo;
       this.l2LitUniforms.uDepth = this.curRT.depth;
       this.l2LitUniforms.uNormal = this.curRT.normal;
       this.l2LitUniforms.uEmissive = this.curRT.emissive;
@@ -4517,6 +4596,10 @@
       for (const w of this._l2Walkers) {
         w.uniforms.uDepth = this.curRT.depth;
       }
+      for (const sm of this._l2Smiths) {
+        sm.uniforms.uDepth = this.curRT.depth;
+      }
+      this._hasFullComposite = true;
       this.dirtyComposite = false;
     }
 
@@ -4530,8 +4613,6 @@
         if (typeof this.app.resize === 'function') this.app.resize();
         const vw = this.container.clientWidth || this.app.screen.width;
         const vh = this.container.clientHeight || this.app.screen.height;
-        // Scale strictly against the guaranteed safe inner rectangle (W - 2*safePadX, H - 2*safePadY)
-        // so ALL 4 parallax planes always cover 100% of any viewport (16:9, 21:9, 16:10, 4:3) with 0 exposed seams!
         const safeW = this.W - this.safePadX * 2;
         const safeH = this.H - this.safePadY * 2;
         this.state.baseScale = Math.max(vw / safeW, vh / safeH);
@@ -4548,6 +4629,7 @@
         this.state.idleTime = 0;
         this.state.parallaxLocked = null;
         if (this._ceremony.active) this._ceremony.active = false;
+        if (this._evoDemo.active) this._evoDemo.active = false;
         wrap.classList.add('dragging');
       };
       const onPointerMove = (e) => {
@@ -4579,6 +4661,7 @@
         e.preventDefault();
         this.state.idleTime = 0;
         if (this._ceremony.active) this._ceremony.active = false;
+        if (this._evoDemo.active) this._evoDemo.active = false;
         if (this._trans.active) return;
 
         const rect = this.app.view.getBoundingClientRect();
@@ -4591,10 +4674,12 @@
         const factor = e.deltaY < 0 ? 1.12 : 1 / 1.12;
         const rawNextZoom = this.state.zoom * factor;
 
-        // Seamless LOD Wheel Dive: L2 zoom > 1.65x -> 0.55s radial-blur dive into L3 River Harbor!
-        if (this.state.layer === 'L2' && e.deltaY < 0 && rawNextZoom > 1.65) {
+        // Seamless LOD Wheel Dive: L2 zoom > 1.65x over River Harbor (or > 2.45x anywhere) -> 0.55s radial-blur dive to L3!
+        // Allows smooth 2.0x detail inspection of upper citadel/smelter walls without accidental L3 jump!
+        const overRiverHarbor = (uvx >= 0.24 && uvx <= 0.94 && uvy >= 0.50);
+        if (this.state.layer === 'L2' && e.deltaY < 0 && ((overRiverHarbor && rawNextZoom > 1.65) || rawNextZoom > 2.48)) {
           const rivRec = this.zones.get('river');
-          if (rivRec && !rivRec.unlocked) this.setZoneUnlocked('river', true, { instant: true });
+          if (rivRec && rivRec.stage < 2) this.setZoneStage('river', 2, { instant: true });
           const diveFocus = [Math.max(0.25, Math.min(0.85, uvx)), Math.max(0.25, Math.min(0.85, uvy))];
           this.enterL3(false, diveFocus);
           return;
@@ -4605,8 +4690,8 @@
           return;
         }
 
-        // Clamp visual zoom >= 1.0 so neither L2 nor L3 ever shrinks inside the safe overscan bounds (0 black sidebars!)
-        const nextZoom = Math.max(1.0, Math.min(2.2, rawNextZoom));
+        // Clamp visual zoom in [1.0, 2.45] for crisp 2.7K macro inspection with zero overscan gutter exposure!
+        const nextZoom = Math.max(1.0, Math.min(2.45, rawNextZoom));
         this.state.zoom = nextZoom;
         const sc = this.state.baseScale * this.state.zoom;
         const vw = this.container.clientWidth || this.app.screen.width;
@@ -4639,6 +4724,19 @@
       fitCamera();
     }
 
+    setCameraZoom(zoom = 2.0, focusUV = [0.5, 0.5]) {
+      this._ceremony.active = false;
+      this._evoDemo.active = false;
+      const z = Math.max(1.0, Math.min(2.6, Number(zoom) || 1.0));
+      const fu = Math.max(0.05, Math.min(0.95, focusUV ? Number(focusUV[0]) : 0.5));
+      const fv = Math.max(0.05, Math.min(0.95, focusUV ? Number(focusUV[1]) : 0.5));
+      this.state.zoom = z;
+      const sc = this.state.baseScale * z;
+      this.state.panX = (0.5 - fu) * this.W * sc;
+      this.state.panY = (0.5 - fv) * this.H * sc;
+      this.applyCameraTransform();
+    }
+
     applyCameraTransform() {
       if (this._destroyed || !this.app || !this.app.screen) return;
       const vw = this.container.clientWidth || this.app.screen.width;
@@ -4646,8 +4744,6 @@
       const sc = this.state.baseScale * this.state.zoom;
       const drawW = this.W * sc;
       const drawH = this.H * sc;
-      // Clamp panning STRICTLY inside the safe inner rectangle so dragging/zooming to either edge
-      // NEVER exposes the raw [0..safePadX] / [W-safePadX..W] parallax overscan gutter!
       const safeDrawW = (this.W - this.safePadX * 2) * sc;
       const safeDrawH = (this.H - this.safePadY * 2) * sc;
       const maxPanX = Math.max(0, (safeDrawW - vw) * 0.5);
@@ -4672,8 +4768,13 @@
     getState() {
       let activeTickers = 0;
       if (this.app && this.app.ticker && this.app.ticker.started && !this._destroyed) activeTickers = 1;
+      const zoneStages = {};
+      for (const z of this.zoneOrder) zoneStages[z.id] = z.stage;
+      const is2k = this._isHd2kActive();
       return {
         mode: this.state.mode,
+        resMode: is2k ? 'hd2k' : 'sd756',
+        renderResolution: is2k ? [this.W * 2, this.H * 2] : [this.W, this.H],
         propAnimMode: this.state.propAnimMode,
         layer: this.state.layer,
         weather: this.state.weather,
@@ -4682,8 +4783,10 @@
         zoom: this.state.zoom,
         flags: { ...this.state.flags },
         parallax: [...this.state.parallaxCur],
-        unlockedZones: this.zoneOrder.filter((z) => z.unlocked).map((z) => z.id),
+        zoneStages,
+        unlockedZones: this.zoneOrder.filter((z) => z.stage > 0).map((z) => z.id),
         ceremonyActive: this._ceremony.active,
+        evolutionActive: this._evoDemo.active,
         transitioning: this._trans.active,
         enableL3Actors: this.enableL3Actors,
         activeTickers,
@@ -4691,7 +4794,9 @@
         lanternCount: this._lanterns.length,
         smokeCount: this._smokePuffs.length,
         l3WalkerCount: this._l3Walkers.length,
+        l3DockPorterCount: this._l3DockPorters.length,
         l2WalkerCount: this._l2Walkers.length,
+        l2SmithCount: this._l2Smiths.length,
         lockedAnimPhase: this._lockedAnimPhase,
         diffFreeze: this._diffFreeze,
       };
@@ -4703,25 +4808,25 @@
 
     _syncCleanPlateMode(force = false) {
       const wantClean = this._useCleanCutout();
-      if (!force && this._activeCleanPlate === wantClean) return;
+      const want2k = this._isHd2kActive();
+      if (!force && this._activeCleanPlate === wantClean && this._activeResMode === want2k) return;
       this._activeCleanPlate = wantClean;
+      this._activeResMode = want2k;
 
-      // 1. Swap L2 river & industry zone albedos between people-erased clean plates and original painted statues
+      // 1. Swap L2 river & industry Stage 2 SD albedos between people-erased clean plates and original painted statues
       for (const zId of ['river', 'industry']) {
         const zRec = this.zones.get(zId);
         if (zRec && zRec.textures.albedoClean && zRec.textures.albedoOriginal) {
           const nextTex = wantClean ? zRec.textures.albedoClean : zRec.textures.albedoOriginal;
-          if (zRec.textures.albedo !== nextTex) {
-            zRec.textures.albedo = nextTex;
-            this.dirtyComposite = true;
-          }
+          zRec.textures.albedo = nextTex;
         }
       }
+      this.dirtyComposite = true;
 
-      // 2. Swap L3 river background G-buffers & toggle legacy UV micro-motion OFF in cutout mode!
+      // 2. Swap L3 river background G-buffers (2.7K vs 756p + clean plate vs legacy UV!)
       if (this.l3LitUniforms) {
         const src = wantClean ? this.texL3Clean : this.texL3Base;
-        this.l3LitUniforms.uAlbedo = src.albedo;
+        this.l3LitUniforms.uAlbedo = (wantClean && want2k && src.albedo2k) ? src.albedo2k : src.albedo;
         this.l3LitUniforms.uDepth = src.depth;
         this.l3LitUniforms.uNormal = src.normal;
         this.l3LitUniforms.uEmissive = src.emissive;
@@ -4729,15 +4834,44 @@
         this.l3LitUniforms.uWindMask = src.wind;
         this.l3LitUniforms.uMotionCount = wantClean ? 0 : (this._l3LegacyMotionCount || 0);
       }
+
+      // 3. Swap L3 independent cutout props between 2.7K neural SR and 756p originals!
+      if (this.texProps) {
+        const shipTex = (want2k && this.texProps.ship2k) ? this.texProps.ship2k : this.texProps.ship;
+        const dockTex = (want2k && this.texProps.dockOcc2k) ? this.texProps.dockOcc2k : this.texProps.dockOcc;
+        const lantTex = (want2k && this.texProps.lantern2k) ? this.texProps.lantern2k : this.texProps.lantern;
+        if (this.l3ShipWaterUniforms) {
+          this.l3ShipWaterUniforms.uShipTex = shipTex;
+          this.l3ShipWaterUniforms.uDockOccTex = dockTex;
+        }
+        if (this.l3ShipPropUniforms) {
+          this.l3ShipPropUniforms.uShipTex = shipTex;
+          this.l3ShipPropUniforms.uDockOccTex = dockTex;
+        }
+        if (this.l3LanternPropUniforms) {
+          this.l3LanternPropUniforms.uLanternTex = lantTex;
+        }
+      }
+
       if (this.l3ShipWaterLayer) this.l3ShipWaterLayer.visible = wantClean;
       if (this.l3WalkerBackLayer) this.l3WalkerBackLayer.visible = wantClean;
       if (this.l3PropsLayer) this.l3PropsLayer.visible = wantClean;
+      if (this.l3DockPorterLayer) this.l3DockPorterLayer.visible = wantClean;
       if (this.l2WalkerLayer) this.l2WalkerLayer.visible = wantClean;
     }
 
     setMode(mode) {
       this.state.mode = (mode === 'baseline') ? 'baseline' : 'cinema';
       this._syncCleanPlateMode(false);
+      this._emitState();
+    }
+
+    setResMode(mode) {
+      const next = (mode === 'sd756' || !this.hasHd2k) ? 'sd756' : 'hd2k';
+      if (this.state.resMode === next) return;
+      this.state.resMode = next;
+      this._syncCleanPlateMode(true);
+      this.rebuildCompositeBuffers(true);
       this._emitState();
     }
 
@@ -4808,24 +4942,33 @@
       }
     }
 
-    _seedRaidSmoke() {
-      this._clearRaidSmoke();
+    _getRaidOrigins() {
       const riverRec = this.zones.get('river');
       const cenRec = this.zones.get('center');
       const origins = [];
-      if (riverRec && riverRec.progress > 0.35) {
-        origins.push({ u: 0.812, v: 0.398, scale: 1.15, driftX: 1.05, zoneId: 'river' });
+      // Phase 3 fix: emit from LEFT outer bastion (0.342, 0.222, restrained drift strictly west of Ziggurat dome!),
+      // RIGHT flanking brazier tower (0.534, 0.168, drifting right away from dome!), and RIVERSIDE watchtower (0.812, 0.398)!
+      if (riverRec && riverRec.s2Progress > 0.35) {
+        origins.push({ u: 0.812, v: 0.398, scale: 1.15, driftX: 1.05, zoneId: 'river', maxLife: 6.0 });
       }
-      if (cenRec && cenRec.progress > 0.35) {
-        origins.push({ u: 0.435, v: 0.166, scale: 1.05, driftX: 1.00, zoneId: 'center' });
-        origins.push({ u: 0.532, v: 0.168, scale: 1.05, driftX: 1.00, zoneId: 'center' });
+      if (cenRec && cenRec.s2Progress > 0.35) {
+        origins.push({ u: 0.342, v: 0.222, scale: 0.96, driftX: 0.42, zoneId: 'center', maxLife: 4.8 });
+        origins.push({ u: 0.534, v: 0.168, scale: 1.06, driftX: 1.02, zoneId: 'center', maxLife: 5.8 });
+      } else if (cenRec && cenRec.s1Progress > 0.35) {
+        origins.push({ u: 0.620, v: 0.236, scale: 0.85, driftX: 0.85, zoneId: 'center', maxLife: 5.0 });
       }
+      return origins;
+    }
+
+    _seedRaidSmoke() {
+      this._clearRaidSmoke();
+      const origins = this._getRaidOrigins();
       for (const ro of origins) {
         for (let k = 0; k < 28; k++) {
           const ageFrac = (k + Math.random() * 0.6) / 28;
           this._spawnSmokePuff(this.smokeLayer, this._smokePuffs, ro, {
-            zoneId: ro.zoneId, isRaid: true, scale: 0.82, riseSpeed: 26.0, maxLife: 6.2,
-            expand: 5.8, maxAlpha: 0.66, curlAmp: 18.0, spreadPx: 4, underglow: true,
+            zoneId: ro.zoneId, isRaid: true, scale: 0.82, riseSpeed: 26.0, maxLife: ro.maxLife || 5.8,
+            expand: 5.4, maxAlpha: 0.66, curlAmp: 15.0, spreadPx: 4, underglow: true,
           });
           const p = this._smokePuffs[this._smokePuffs.length - 1];
           const age = ageFrac * p.maxLife * 0.86;
@@ -4887,6 +5030,7 @@
 
     resetCamera() {
       this._ceremony.active = false;
+      this._evoDemo.active = false;
       this.state.zoom = 1.0;
       this.state.panX = 0;
       this.state.panY = 0;
@@ -4895,39 +5039,96 @@
       this.applyCameraTransform();
     }
 
-    setZoneUnlocked(zoneId, unlocked, opts = {}) {
+    // Phase 3: Full 3-Stage Construction State Machine (0 = wild, 1 = early foundation, 2 = full bronze!)
+    setZoneStage(zoneId, stage, opts = {}) {
       const rec = this.zones.get(zoneId);
       if (!rec) return false;
-      const target = !!unlocked;
-      if (target && rec.meta.requiresZone) {
+      const target = Math.max(0, Math.min(2, Math.round(Number(stage) || 0)));
+
+      // Enforce Wonder dependency: wonder_bronze Stage 1 & 2 require center Stage 2!
+      if (target > 0 && rec.meta.requiresZone) {
         const req = this.zones.get(rec.meta.requiresZone);
-        if (!req || !req.unlocked) return false;
+        if (req && req.stage < 2) {
+          if (opts.autoDeps === false) return false;
+          this.setZoneStage(rec.meta.requiresZone, 2, { instant: !!opts.instant });
+        }
       }
-      rec.unlocked = target;
-      if (opts.instant) {
-        rec.progress = target ? 1.0 : 0.0;
-        rec.animating = false;
+      // If center drops below Stage 2, automatically reset wonder_bronze to Stage 0!
+      if (zoneId === 'center' && target < 2) {
+        const wRec = this.zones.get('wonder_bronze');
+        if (wRec && wRec.stage > 0) {
+          this.setZoneStage('wonder_bronze', 0, { instant: true });
+        }
+      }
+
+      const prevStage = rec.stage;
+      rec.stage = target;
+      rec.unlocked = target > 0;
+
+      const toS1 = (target === 1 && rec.stage1) ? 1.0 : 0.0;
+      const toS2 = (target === 2) ? 1.0 : 0.0;
+
+      if (opts.instant || (prevStage === target && !rec.anim)) {
+        rec.s1Progress = toS1;
+        rec.s2Progress = toS2;
+        rec.progress = Math.max(toS1, toS2);
+        rec.anim = null;
       } else {
-        rec.animating = true;
-        rec.animDir = target ? 1 : -1;
-        rec.animElapsed = 0;
-        rec.animDuration = target ? (rec.meta.revealDuration || 1.5) : 0.45;
-        if (target) this._burstUnlockStarfire(rec);
+        const isUp = target > prevStage;
+        const dur = isUp
+          ? (target === 2 ? (rec.meta.revealDuration || 1.2) : ((rec.stage1 && rec.stage1.meta.revealDuration) || 1.2))
+          : 0.50;
+        let kind = 'direct';
+        if (prevStage === 1 && target === 2) kind = 'upgrade_1to2';
+        else if (prevStage === 2 && target === 1) kind = 'downgrade_2to1';
+        rec.anim = {
+          kind,
+          fromS1: rec.s1Progress,
+          fromS2: rec.s2Progress,
+          toS1,
+          toS2,
+          elapsed: 0,
+          duration: dur,
+        };
+        if (isUp) this._burstUnlockStarfire(rec, target);
       }
+
       this.dirtyComposite = true;
       this._emitState();
       return true;
     }
 
-    playWonderCeremony() {
+    setAllStages(stage, opts = {}) {
+      const target = Math.max(0, Math.min(2, Math.round(Number(stage) || 0)));
+      const regular = ['quarry', 'farm', 'center', 'industry', 'river'];
+      if (target === 0) {
+        this.setZoneStage('wonder_bronze', 0, opts);
+        for (const id of regular) this.setZoneStage(id, 0, opts);
+      } else if (target === 1) {
+        this.setZoneStage('wonder_bronze', 0, { instant: true });
+        for (const id of regular) this.setZoneStage(id, 1, opts);
+      } else {
+        for (const id of regular) this.setZoneStage(id, 2, opts);
+        this.setZoneStage('wonder_bronze', 2, opts);
+      }
+      if (opts.instant) this.rebuildCompositeBuffers();
+      this._emitState();
+      return true;
+    }
+
+    setZoneUnlocked(zoneId, unlocked, opts = {}) {
+      return this.setZoneStage(zoneId, unlocked ? 2 : 0, opts);
+    }
+
+    playWonderCeremony(fromStage = 0) {
       if (this.state.layer === 'L3') this.exitL3(true);
       this.setMode('cinema');
       this._clearRaidSmoke();
       this._clearLanterns();
       this.state.event = 'none';
       this.raidWeight = 0;
-      this.setZoneUnlocked('center', true, { instant: true });
-      this.setZoneUnlocked('wonder_bronze', false, { instant: true });
+      this.setZoneStage('center', 2, { instant: true });
+      this.setZoneStage('wonder_bronze', fromStage === 1 ? 1 : 0, { instant: true });
       this.rebuildCompositeBuffers();
       this.state.zoom = 1.0;
       this.state.panX = 0;
@@ -4938,9 +5139,29 @@
       this._emitState();
     }
 
+    // Phase 3: Full 3-Stage Evolution Demo (Wilderness -> Stage 1 -> Stage 2 -> Wonder S1 Scaffolding -> Wonder S2 Ceremony!)
+    playEvolutionDemo() {
+      if (this.state.layer === 'L3') this.exitL3(true);
+      this.setMode('cinema');
+      this._clearRaidSmoke();
+      this._clearLanterns();
+      this.state.event = 'none';
+      this.raidWeight = 0;
+      this._ceremony.active = false;
+      this.setAllStages(0, { instant: true });
+      this.state.zoom = 1.0;
+      this.state.panX = 0;
+      this.state.panY = 0;
+      this.applyCameraTransform();
+
+      this._evoDemo = { active: true, elapsed: 0, stepIdx: 0 };
+      this._emitState();
+    }
+
     enterL3(instant = false, focusUV = [0.56, 0.735]) {
       if (this.state.layer === 'L3' && !this._trans.active) return true;
       this._ceremony.active = false;
+      this._evoDemo.active = false;
       if (instant) {
         this._trans.active = false;
         this.state.layer = 'L3';
@@ -4982,17 +5203,19 @@
     // =========================================================================
     // LIVING FX SPAWNERS (SMOKE, RAID SIGNAL FIRES, FESTIVAL SKY LANTERNS, SPARKS)
     // =========================================================================
-    _burstUnlockStarfire(zoneRec) {
-      const r = zoneRec.meta.rect;
+    _burstUnlockStarfire(zoneRec, stage = 2) {
+      const useS1 = (stage === 1 && zoneRec.stage1);
+      const r = useS1 ? zoneRec.stage1.meta.rect : zoneRec.meta.rect;
+      const alphaData = useS1 ? zoneRec.stage1.alphaData : zoneRec.alphaData;
       const isWonder = !!zoneRec.meta.isWonder;
-      const count = isWonder ? 260 : 120;
+      const count = isWonder ? (useS1 ? 160 : 260) : (useS1 ? 80 : 120);
       const palette = [0xfff5cc, 0xffe28c, 0xf8c34c, 0xeb9b2e, 0xd87c24];
       let spawned = 0, tries = 0;
       while (spawned < count && tries < count * 4) {
         tries++;
         const lx = Math.floor(Math.random() * r.w);
         const ly = Math.floor(Math.random() * r.h);
-        if (zoneRec.alphaData[(ly * r.w + lx) * 4 + 3] < 40) continue;
+        if (alphaData[(ly * r.w + lx) * 4 + 3] < 40) continue;
         const sp = new PIXI.Sprite(this.texSpark);
         sp.anchor.set(0.5);
         sp.blendMode = PIXI.BLEND_MODES.ADD;
@@ -5027,6 +5250,7 @@
       arr.push({
         sp,
         zoneId: opts.zoneId || null,
+        stageGate: opts.stageGate || 0,
         isRaid: !!opts.isRaid,
         vx: (11 + Math.random() * 10) * (origin.driftX || opts.driftX || 0.42),
         vy: -(opts.riseSpeed || 13.5) * (0.82 + Math.random() * 0.36),
@@ -5076,12 +5300,12 @@
       const parent = isFar ? this.farLanternLayer : this.nearLanternLayer;
       const sp = new PIXI.Sprite(this.texLantern);
       sp.anchor.set(0.5);
-      // NORMAL blend preserves unmistakable tapered glowing paper lantern geometry & bamboo rim!
       sp.blendMode = PIXI.BLEND_MODES.NORMAL;
-      // Rise organically from the citadel plaza, terraces & harbor edges toward the distant starry mountain sky!
+      // Rise organically from citadel steps & terraces toward the distant mountain night sky
       const startU = isFar ? (0.28 + Math.random() * 0.46) : (0.32 + Math.random() * 0.36);
       const startV = isFar ? (0.24 + Math.random() * 0.10) : (0.30 + Math.random() * 0.14);
-      const baseSc = isFar ? (0.14 + Math.random() * 0.11) : (0.21 + Math.random() * 0.18);
+      // Phase 3 fix: shrink initial low-altitude lantern size ~25% to harmonize with citadel stair architecture!
+      const baseSc = isFar ? (0.105 + Math.random() * 0.080) : (0.155 + Math.random() * 0.132);
       const maxLife = 13.0 + Math.random() * 9.0;
       const life = Math.min(maxLife * 0.85, preAge);
       const vy = -(11.5 + Math.random() * 9.5) * (isFar ? 0.72 : 1.0);
@@ -5160,30 +5384,74 @@
       }
       const lFlash = isBaseline ? 0.0 : this._lightningFlash;
 
-      // 3. Advance L2 Zone Reveal Animations
+      // 3. Advance L2 3-Stage Zone Construction Animations (Stage 0 <-> 1 <-> 2!)
       for (const z of this.zoneOrder) {
-        if (!z.animating) continue;
-        z.animElapsed += dtSim;
-        const raw = Math.min(1, z.animElapsed / z.animDuration);
+        if (!z.anim) continue;
+        z.anim.elapsed += dtSim;
+        const raw = Math.min(1, z.anim.elapsed / Math.max(0.001, z.anim.duration));
         const smooth = raw * raw * (3 - 2 * raw);
-        z.progress = z.animDir > 0 ? smooth : (1 - smooth);
+        if (z.anim.kind === 'upgrade_1to2') {
+          // Hold Stage 1 underneath while Stage 2 sweeps in, then cleanly fade Stage 1 out
+          z.s1Progress = lerp(z.anim.fromS1, 0.0, smoothstepJS(0.62, 1.0, raw));
+          z.s2Progress = lerp(z.anim.fromS2, 1.0, smooth);
+        } else if (z.anim.kind === 'downgrade_2to1') {
+          z.s1Progress = lerp(z.anim.fromS1, 1.0, smoothstepJS(0.0, 0.50, raw));
+          z.s2Progress = lerp(z.anim.fromS2, 0.0, smooth);
+        } else {
+          z.s1Progress = lerp(z.anim.fromS1, z.anim.toS1, smooth);
+          z.s2Progress = lerp(z.anim.fromS2, z.anim.toS2, smooth);
+        }
+        z.progress = Math.max(z.s1Progress, z.s2Progress);
         this.dirtyComposite = true;
         if (raw >= 1) {
-          z.progress = z.animDir > 0 ? 1.0 : 0.0;
-          z.animating = false;
+          z.s1Progress = z.anim.toS1;
+          z.s2Progress = z.anim.toS2;
+          z.progress = Math.max(z.s1Progress, z.s2Progress);
+          z.anim = null;
         }
       }
       if (this.dirtyComposite && !skipRender) {
         this.rebuildCompositeBuffers();
       }
 
-      // 4. Wonder Reveal Ceremony Choreography (1.8s silky push-in -> hold -> smooth pullback!)
+      // 4A. Phase 3 Full 3-Stage Evolution Demo Timeline (Wilderness -> S1 -> S2 -> Wonder S1 -> Wonder S2 Ceremony!)
+      if (this._evoDemo && this._evoDemo.active) {
+        this._evoDemo.elapsed += dtSim;
+        const evoSteps = [
+          { t: 0.45, run: () => this.setZoneStage('quarry', 1) },
+          { t: 1.05, run: () => this.setZoneStage('farm', 1) },
+          { t: 1.65, run: () => this.setZoneStage('center', 1) },
+          { t: 2.25, run: () => this.setZoneStage('industry', 1) },
+          { t: 2.85, run: () => this.setZoneStage('river', 1) },
+          { t: 4.55, run: () => this.setZoneStage('quarry', 2) },
+          { t: 5.15, run: () => this.setZoneStage('farm', 2) },
+          { t: 5.75, run: () => this.setZoneStage('center', 2) },
+          { t: 6.35, run: () => this.setZoneStage('industry', 2) },
+          { t: 6.95, run: () => this.setZoneStage('river', 2) },
+          { t: 8.45, run: () => this.setZoneStage('wonder_bronze', 1) },
+          {
+            t: 10.35,
+            run: () => {
+              this._evoDemo.active = false;
+              this._ceremony = { active: true, elapsed: 0, glow: 0, triggeredReveal: false };
+              this._emitState();
+            },
+          },
+        ];
+        while (this._evoDemo.active && this._evoDemo.stepIdx < evoSteps.length && this._evoDemo.elapsed >= evoSteps[this._evoDemo.stepIdx].t) {
+          const st = evoSteps[this._evoDemo.stepIdx];
+          this._evoDemo.stepIdx++;
+          st.run();
+        }
+      }
+
+      // 4B. Wonder Reveal Ceremony Choreography (1.8s silky push-in -> hold -> smooth pullback!)
       if (this._ceremony.active) {
         this._ceremony.elapsed += dtSim;
         const ce = this._ceremony.elapsed;
         if (ce > 0.15 && !this._ceremony.triggeredReveal) {
           this._ceremony.triggeredReveal = true;
-          this.setZoneUnlocked('wonder_bronze', true, { instant: false });
+          this.setZoneStage('wonder_bronze', 2, { instant: false });
         }
         const focusU = 0.484, focusV = 0.168;
         if (ce <= 1.8) {
@@ -5289,6 +5557,7 @@
       this.l3Plane3.visible = useMulti;
       this.caravanLayer.visible = !isBaseline && this.state.flags.roadCaravans;
       this.l2WalkerLayer.visible = useClean;
+      if (this.l3DockPorterLayer) this.l3DockPorterLayer.visible = useClean;
       this.midWeatherLayer.visible = !isBaseline;
       this.farWeatherLayer.visible = !isBaseline;
       this.fgWeatherLayer.visible = !isBaseline;
@@ -5430,17 +5699,20 @@
       this.interGodRayUniforms.uGodRayStrength = effRayStr;
       this.interGodRayUniforms.uWonderGlow = this._ceremony.glow;
 
-      // Plane 2 L2 Midground uniforms
+      // Plane 2 L2 Midground uniforms (including dynamic Stage 1 + Stage 2 skyline cutouts!)
       const qRec = this.zones.get('quarry');
       const cRec = this.zones.get('center');
       const wRec = this.zones.get('wonder_bronze');
       this.l2LitUniforms.uTime = bgTime;
       this.l2LitUniforms.uMotionTime = bgTime;
       this.l2LitUniforms.uUseCutout = useMulti ? 1.0 : 0.0;
-      this.l2LitUniforms.uQuarryCut = qRec ? qRec.progress : 0.0;
-      this.l2LitUniforms.uCenterCut = cRec ? cRec.progress : 0.0;
-      this.l2LitUniforms.uWonderCut = wRec ? (wRec.progress > 0.001 ? 1.0 : 0.0) : 0.0;
-      this.l2LitUniforms.uWonderProg = wRec ? wRec.progress : 0.0;
+      this.l2LitUniforms.uQuarryCut = qRec ? qRec.s2Progress : 0.0;
+      this.l2LitUniforms.uCenterCut = cRec ? cRec.s2Progress : 0.0;
+      this.l2LitUniforms.uWonderCut = wRec ? (wRec.s2Progress > 0.001 ? 1.0 : 0.0) : 0.0;
+      this.l2LitUniforms.uWonderProg = wRec ? wRec.s2Progress : 0.0;
+      this.l2LitUniforms.uQuarryS1Cut = qRec ? qRec.s1Progress : 0.0;
+      this.l2LitUniforms.uCenterS1Cut = cRec ? cRec.s1Progress : 0.0;
+      this.l2LitUniforms.uWonderS1Cut = wRec ? wRec.s1Progress : 0.0;
       this.l2LitUniforms.uSunDir.set(tod.sunDir);
       this.l2LitUniforms.uKeyTint.set(tod.keyTint);
       this.l2LitUniforms.uShadowTint.set(tod.shadowTint);
@@ -5522,12 +5794,13 @@
       }
       this._updateLightsAndHeat(tod, effRain, effStorm, effSnow, effRaid, bgTime, useClean);
 
-      // 9. Update Living Ecosystem (Ships, Road Caravans, Native 6f Walkers, L3 Cutout Props, Smoke, Birds, Weather)
+      // 9. Update Living Ecosystem (Ships, Road Caravans, Native Walkers, Dock Porters, Smelter Smiths, Props, Smoke, Birds, Weather)
       if (renderL2) {
         this._updateShips(dtSim, tod, lFlash);
         this._updateCaravans(dtSim, tod, effSnow);
         if (useClean) {
           this._updateWalkers(this._l2Walkers, dtSim, bgTime, tod, effRain, effStorm, effSnow, effAutumn, effRaid, lFlash, false);
+          this._updateWalkers(this._l2Smiths, dtSim, bgTime, tod, effRain, effStorm, effSnow, effAutumn, effRaid, lFlash, false);
         }
         this._updateL2Particles(dtSim, tod, effStorm, effSnow, effRaid);
         this._updateBirds(dtSim, tod, effStorm, effRain, isBaseline);
@@ -5537,6 +5810,7 @@
         if (useClean) {
           this._updateL3IndependentProps(bgTime, tod, effRain, effStorm, effSnow, effAutumn, effRaid, lFlash);
           this._updateWalkers(this._l3Walkers, dtSim, bgTime, tod, effRain, effStorm, effSnow, effAutumn, effRaid, lFlash, true);
+          this._updateWalkers(this._l3DockPorters, dtSim, bgTime, tod, effRain, effStorm, effSnow, effAutumn, effRaid, lFlash, true);
         }
         this._updateL3Particles(dtSim, tod, effStorm);
       }
@@ -5544,7 +5818,13 @@
         this._updateWeatherParticles(dtSim, tod, wRain, wStorm, wSnow, wAutumn, lFlash, renderL2, renderL3);
       }
 
-      // 10. Post-Process Uniforms (A/B Baseline vs Cinema Multi-Pass Bloom + DoF + Grain + L2<->L3 Radial Blur!)
+      // 10. Post-Process Uniforms + TRUE 2.7K Native HDR Render Targets (NEVER downsampled to 756p!)
+      const use2k = this._isHd2kActive();
+      const l2HDR = (use2k && this.rt.l2HDR_2k) ? this.rt.l2HDR_2k : this.rt.l2HDR;
+      const l3HDR = (use2k && this.rt.l3HDR_2k) ? this.rt.l3HDR_2k : this.rt.l3HDR;
+      this.postUniforms.uTexelSize[0] = 1 / (use2k ? this.W * 2 : this.W);
+      this.postUniforms.uTexelSize[1] = 1 / (use2k ? this.H * 2 : this.H);
+
       this.postUniforms.uIsBaseline = isBaseline ? 1.0 : 0.0;
       this.postUniforms.uDofEnabled = (!isBaseline && this.state.flags.tiltShiftDof) ? 1.0 : 0.0;
       this.postUniforms.uGrainEnabled = (!isBaseline && this.state.flags.canvasGrain) ? 1.0 : 0.0;
@@ -5560,14 +5840,14 @@
         const tp = Math.min(1, this._trans.elapsed / this._trans.duration);
         const s = tp * tp * (3 - 2 * tp);
         const isEnteringL3 = (this._trans.to === 'L3');
-        this.postUniforms.uSceneTex = isEnteringL3 ? this.rt.l2HDR : this.rt.l3HDR;
-        this.postUniforms.uTransTex = isEnteringL3 ? this.rt.l3HDR : this.rt.l2HDR;
+        this.postUniforms.uSceneTex = isEnteringL3 ? l2HDR : l3HDR;
+        this.postUniforms.uTransTex = isEnteringL3 ? l3HDR : l2HDR;
         this.postUniforms.uTransMix = s;
         this.postUniforms.uTransBlur = Math.sin(s * Math.PI);
         this.postUniforms.uTransFocus[0] = this._trans.focusUV[0];
         this.postUniforms.uTransFocus[1] = this._trans.focusUV[1];
       } else {
-        this.postUniforms.uSceneTex = (this.state.layer === 'L3') ? this.rt.l3HDR : this.rt.l2HDR;
+        this.postUniforms.uSceneTex = (this.state.layer === 'L3') ? l3HDR : l2HDR;
         this.postUniforms.uDepthTex = (this.state.layer === 'L3')
           ? (useClean ? this.texL3Clean.depth : this.texL3Base.depth)
           : this.curRT.depth;
@@ -5579,17 +5859,14 @@
       if (!skipRender) {
         const r = this.app.renderer;
         if (renderL2) {
-          r.render(this.l2Stage, { renderTexture: this.rt.l2HDR, clear: true });
+          r.render(this.l2Stage, { renderTexture: l2HDR, clear: true });
         }
         if (renderL3) {
-          if (useClean && this.boatmanRigStage && this.rt.boatmanComp) {
-            r.render(this.boatmanRigStage, { renderTexture: this.rt.boatmanComp, clear: true });
-          }
-          r.render(this.l3Stage, { renderTexture: this.rt.l3HDR, clear: true });
+          r.render(this.l3Stage, { renderTexture: l3HDR, clear: true });
         }
         if (!isBaseline) {
           // Multi-Pass True Warm-Gold HDR Bloom (Half Extract -> Quarter H/V -> Wide Quarter H/V)
-          const activeHDR = (this.state.layer === 'L3' && !this._trans.active) ? this.rt.l3HDR : this.rt.l2HDR;
+          const activeHDR = (this.state.layer === 'L3' && !this._trans.active) ? l3HDR : l2HDR;
           this.bloomExtUniforms.uSceneTex = activeHDR;
           this.bloomExtUniforms.uThreshold = lerp(1.18, 0.78, Math.max(tod.nightFactor, this.festivalWeight * 0.65));
           this.bloomExtUniforms.uKnee = 0.72;
@@ -5675,42 +5952,12 @@
       this.l3LanternMesh.position.set(pm.lantern.pivotScenePx[0], pm.lantern.pivotScenePx[1]);
       this.l3LanternMesh.rotation = lanternRotRad;
 
-      // Exact pendulum-arc glass center in scene UV for synced point light & boatman bounce!
+      // Exact pendulum-arc glass center in scene UV for synced point light & dock porter bounce!
       const armLenPx = 31.0;
       const lCenterPxX = pm.lantern.pivotScenePx[0] - Math.sin(lanternRotRad) * armLenPx;
       const lCenterPxY = pm.lantern.pivotScenePx[1] + Math.cos(lanternRotRad) * armLenPx;
       this._liveLanternPos[0] = lCenterPxX / this.W;
       this._liveLanternPos[1] = lCenterPxY / this.H;
-
-      // 3. 2D Skeletal Cutout Dock Boatman (60fps breathing torso + arm + gravity-decoupled rope coil!)
-      if (this.l3BoatmanTorsoNode && this.l3BoatmanArmNode) {
-        const bm = pm.boatman;
-        const pTorso = bm.parts.torso;
-        const pArm = bm.parts.arm_work;
-        const bTime = (locked !== null) ? locked : bgTime;
-        const tFreq = (pTorso.motion && pTorso.motion.freq) || 1.15;
-        const aFreq = (pArm.motion && pArm.motion.freq) || 1.45;
-        const aPh = (pArm.motion && pArm.motion.phase) || 0.3;
-
-        const breathe = Math.sin(bTime * tFreq * 1.45);
-        const workWave = Math.sin(bTime * aFreq + aPh) * 0.78 + Math.sin(bTime * (aFreq * 2.0) + aPh * 1.7) * 0.22;
-        const torsoBreathPx = breathe * ((pTorso.motion && pTorso.motion.breatheAmpPx) || 0.9);
-        const torsoLeanRad = workWave * (((pTorso.motion && pTorso.motion.swayAmpDeg) || 1.6) * Math.PI / 180);
-        const armSwingRad = workWave * (((pArm.motion && pArm.motion.swingAmpDeg) || 6.5) * Math.PI / 180);
-
-        this.l3BoatmanTorsoNode.position.set(
-          pTorso.offsetFromParentPx[0],
-          pTorso.offsetFromParentPx[1] + torsoBreathPx
-        );
-        this.l3BoatmanTorsoNode.rotation = torsoLeanRad;
-        this.l3BoatmanArmNode.rotation = armSwingRad;
-
-        // Gravity counter-rotation + tiny damped pendulum lag keeps coiled rope & tail hanging vertically!
-        if (this.l3BoatmanRopeNode) {
-          const ropeLagRad = Math.cos(bTime * aFreq + aPh) * (1.2 * Math.PI / 180);
-          this.l3BoatmanRopeNode.rotation = -(torsoLeanRad + armSwingRad) + ropeLagRad;
-        }
-      }
     }
 
     _updateL3IndependentProps(bgTime, tod, effRain, effStorm, effSnow, effAutumn, effRaid, lFlash) {
@@ -5754,30 +6001,6 @@
       lp.uAutumnFactor = effAutumn;
       lp.uRaidFactor = effRaid;
       lp.uLightningFlash = lFlash;
-
-      // 4. Update Unified Offscreen-Composited Boatman Shader & Dual-Foot Grounding Shadow
-      if (this.l3BoatmanUniforms) {
-        const bu = this.l3BoatmanUniforms;
-        bu.uRimStrength = tod.rimStrength;
-        bu.uNightFactor = tod.nightFactor;
-        bu.uRainFactor = effRain;
-        bu.uStormFactor = effStorm;
-        bu.uSnowFactor = effSnow;
-        bu.uAutumnFactor = effAutumn;
-        bu.uRaidFactor = effRaid;
-        bu.uLightningFlash = lFlash;
-        bu.uLanternPos[0] = this._liveLanternPos[0];
-        bu.uLanternPos[1] = this._liveLanternPos[1];
-        bu.uLanternInt = this._liveLanternInt;
-        bu.uLightCount = this.l3LitUniforms.uLightCount;
-      }
-      if (this.l3BoatmanShadowUniforms) {
-        const bsu = this.l3BoatmanShadowUniforms;
-        bsu.uNightFactor = tod.nightFactor;
-        bsu.uRainFactor = effRain;
-        bsu.uStormFactor = effStorm;
-        bsu.uSnowFactor = effSnow;
-      }
     }
 
     _updateWalkers(list, dtSim, bgTime, tod, effRain, effStorm, effSnow, effAutumn, effRaid, lFlash, isL3) {
@@ -5785,9 +6008,11 @@
       for (const w of list) {
         let minProg = 1.0;
         if (!isL3 && w.routeDef.requires) {
+          const reqStage = w.routeDef.requiresStage || 2;
           for (const reqId of w.routeDef.requires) {
             const zRec = this.zones.get(reqId);
-            minProg = Math.min(minProg, zRec ? zRec.progress : 0.0);
+            const zp = !zRec ? 0.0 : (reqStage === 2 ? zRec.s2Progress : (reqStage === 1 ? zRec.s1Progress : zRec.progress));
+            minProg = Math.min(minProg, zp);
           }
         }
         if (minProg <= 0.05) {
@@ -5796,7 +6021,7 @@
         }
 
         let isPaused = false;
-        if (dtSim > 0) {
+        if (!w.stationary && dtSim > 0) {
           if (w.pauseTimer && w.pauseTimer > 0) {
             w.pauseTimer = Math.max(0, w.pauseTimer - dtSim);
             isPaused = true;
@@ -5817,20 +6042,36 @@
               if (w.u < 0.01) w.u = 0.99;
             }
           }
+        } else if (!w.stationary && w.pauseTimer && w.pauseTimer > 0) {
+          isPaused = true;
         }
 
         const dirSign = Math.sign(w.speed) || 1;
         const pos = sampleRoute(w.routeDef.pts, w.u);
-        const ahead = sampleRoute(w.routeDef.pts, Math.max(0.001, Math.min(0.999, w.u + dirSign * 0.02)));
-        const flipX = (ahead.u >= pos.u) ? 1.0 : -1.0;
-        const edgeFade = w.pingPong ? 1.0 : (smoothstepJS(0.01, 0.06, w.u) * smoothstepJS(0.99, 0.94, w.u));
+        let flipX = w.fixedFlipX || 1.0;
+        if (!w.stationary) {
+          const ahead = sampleRoute(w.routeDef.pts, Math.max(0.001, Math.min(0.999, w.u + dirSign * 0.02)));
+          flipX = (ahead.u >= pos.u) ? 1.0 : -1.0;
+        }
+        const edgeFade = (w.pingPong || w.stationary) ? 1.0 : (smoothstepJS(0.01, 0.06, w.u) * smoothstepJS(0.99, 0.94, w.u));
         const op = smoothstepJS(0.15, 0.85, minProg) * edgeFade;
 
-        // Pure native 6-frame discrete hard-cut playback (6.8 FPS, ZERO optical-flow interpolation!)
-        // Hold neutral standing passing frame (1) cleanly during brief quay turnaround pauses
-        const frameIdx = isPaused ? 1 : Math.floor((bgTime * w.fps + w.phase * 1.7) % 6);
+        // Pure native 6/8-frame discrete hard-cut playback (ZERO optical-flow interpolation!)
+        const wFrames = w.walkFrames || [0, 1, 2, 3, 4, 5];
+        const iFrames = w.idleFrames || [1];
+        const frameIdx = isPaused
+          ? iFrames[Math.floor((bgTime * 2.1 + w.phase) % iFrames.length)]
+          : wFrames[Math.floor((bgTime * w.fps + w.phase * 1.7) % wFrames.length)];
         const sc = pos.scale;
         const vPos = pos.v + (w.laneOffsetV || 0);
+
+        // Emit subtle warm orange forge hammer sparks on anvil impact frame!
+        if (w.emitAnvilSparks && dtSim > 0 && frameIdx === 2 && w.lastFrameIdx !== 2 && op > 0.5) {
+          for (let k = 0; k < 3; k++) {
+            this._spawnEmber(this.sparkLayer, this._sparks, pos.u + 0.004 * flipX, vPos - 0.008, true, 0.58);
+          }
+        }
+        w.lastFrameIdx = frameIdx;
 
         w.mesh.visible = op > 0.01;
         w.mesh.scale.set(sc);
@@ -5847,6 +6088,9 @@
         u.uUnitDepth = pos.depth;
         u.uOpacity = op;
         u.uTime = bgTime;
+        u.uLanternPos[0] = this._liveLanternPos[0];
+        u.uLanternPos[1] = this._liveLanternPos[1];
+        u.uLanternInt = this._liveLanternInt;
         u.uRimStrength = tod.rimStrength;
         u.uFogStrength = isL3 ? (tod.fogStrength * 0.34) : tod.fogStrength;
         u.uNightFactor = tod.nightFactor;
@@ -5924,9 +6168,14 @@
 
       const st2 = { l: 0, h: 0 };
       for (const z of this.zoneOrder) {
-        if (z.progress <= 0.01) continue;
-        pushList(z.meta.pointLights || [], z.progress, this.l2LightPosRad, this.l2LightColInt, st2, false);
-        pushHeat((z.meta.fx && z.meta.fx.heatSources) || [], z.progress, this.l2HeatSources, st2);
+        if (z.stage1 && z.s1Progress > 0.01) {
+          pushList(z.stage1.meta.pointLights || [], z.s1Progress, this.l2LightPosRad, this.l2LightColInt, st2, false);
+          pushHeat((z.stage1.meta.fx && z.stage1.meta.fx.heatSources) || [], z.s1Progress, this.l2HeatSources, st2);
+        }
+        if (z.s2Progress > 0.01) {
+          pushList(z.meta.pointLights || [], z.s2Progress, this.l2LightPosRad, this.l2LightColInt, st2, false);
+          pushHeat((z.meta.fx && z.meta.fx.heatSources) || [], z.s2Progress, this.l2HeatSources, st2);
+        }
       }
       this.l2LitUniforms.uLightCount = st2.l;
       this.l2LitUniforms.uHeatCount = st2.h;
@@ -5940,7 +6189,8 @@
 
     _updateShips(dtSec, tod, lFlash) {
       const riverRec = this.zones.get('river');
-      const riverProgress = riverRec ? riverRec.progress : 0;
+      // Bronze merchant galleys only sail when the prosperous Stage 2 River Harbor is built!
+      const riverProgress = riverRec ? riverRec.s2Progress : 0;
       const route = (riverRec && riverRec.meta.fx) ? riverRec.meta.fx.shipRoute : null;
       if (!route || !this._ships.length || !this.shipMeta) return;
       const bowUvs = this.shipMeta.bowUv || [];
@@ -6016,11 +6266,11 @@
 
     _updateCaravans(dtSec, tod, effSnow) {
       for (const c of this._caravans) {
-        // Strict zero-spoiler unlock gate: only appear when ALL required zones are unlocked!
+        // Strict Stage 2 gate: stone-bridge caravans, smelter ore carts & citadel wall patrols require Stage 2!
         let minProg = 1.0;
         for (const reqId of c.routeDef.requires) {
           const zRec = this.zones.get(reqId);
-          minProg = Math.min(minProg, zRec ? zRec.progress : 0.0);
+          minProg = Math.min(minProg, zRec ? zRec.s2Progress : 0.0);
         }
         if (minProg <= 0.05) {
           c.mesh.visible = false;
@@ -6063,11 +6313,12 @@
       const indRec = this.zones.get('industry');
       const cenRec = this.zones.get('center');
       const riverRec = this.zones.get('river');
-      const indProg = indRec ? indRec.progress : 0;
-      const cenProg = cenRec ? cenRec.progress : 0;
-      const riverProg = riverRec ? riverRec.progress : 0;
+      const indProg = indRec ? indRec.s2Progress : 0;
+      const indS1Prog = indRec ? indRec.s1Progress : 0;
+      const cenProg = cenRec ? cenRec.s2Progress : 0;
+      const riverProg = riverRec ? riverRec.s2Progress : 0;
 
-      // Jetty ripples
+      // Stage 2 Jetty ripples
       if (riverProg > 0.5 && riverRec.meta.fx && riverRec.meta.fx.jetties) {
         this._rippleTimer += dtSec;
         if (this._rippleTimer >= 0.78) {
@@ -6078,7 +6329,7 @@
       }
       this._stepRipples(this.rippleLayer, this._ripples, dtSec, tod, riverProg);
 
-      // Volumetric smelter chimney smoke
+      // Stage 2 Volumetric smelter chimney smoke (3 grand bronze furnaces)
       if (indProg > 0.35 && indRec.meta.fx && indRec.meta.fx.chimneys) {
         this._smokeTimer += dtSec;
         if (this._smokeTimer >= 0.11) {
@@ -6086,14 +6337,27 @@
           for (const ch of indRec.meta.fx.chimneys) {
             if (Math.random() < 0.88) {
               this._spawnSmokePuff(this.smokeLayer, this._smokePuffs, ch, {
-                zoneId: 'industry', scale: 1.15, riseSpeed: 14.0, maxLife: 5.8,
+                zoneId: 'industry', stageGate: 2, scale: 1.15, riseSpeed: 14.0, maxLife: 5.8,
                 expand: 4.3, maxAlpha: 0.175, curlAmp: 9.0, spreadPx: 4, underglow: true,
               });
             }
           }
         }
       }
-      // Subtle residential citadel hearth chimneys (when center unlocked!)
+      // Stage 1 Early Kiln gentle smoke wisp (strictly 1 single low mudbrick kiln!)
+      if (indS1Prog > 0.35 && indRec.stage1 && indRec.stage1.meta.fx && indRec.stage1.meta.fx.chimneys) {
+        this._s1SmokeTimer = (this._s1SmokeTimer || 0) + dtSec;
+        if (this._s1SmokeTimer >= 0.24) {
+          this._s1SmokeTimer = 0;
+          for (const ch of indRec.stage1.meta.fx.chimneys) {
+            this._spawnSmokePuff(this.smokeLayer, this._smokePuffs, ch, {
+              zoneId: 'industry', stageGate: 1, scale: 0.72, riseSpeed: 10.5, maxLife: 4.4,
+              expand: 3.1, maxAlpha: 0.125, curlAmp: 6.0, spreadPx: 2.5, underglow: true,
+            });
+          }
+        }
+      }
+      // Stage 2 Subtle residential citadel hearth chimneys
       if (cenProg > 0.5) {
         this._hearthSmokeTimer += dtSec;
         if (this._hearthSmokeTimer >= 0.38) {
@@ -6101,37 +6365,32 @@
           const hearths = [{ u: 0.398, v: 0.245, scale: 0.55 }, { u: 0.618, v: 0.242, scale: 0.52 }];
           const h = hearths[Math.floor(Math.random() * hearths.length)];
           this._spawnSmokePuff(this.smokeLayer, this._smokePuffs, h, {
-            zoneId: 'center', scale: 0.85, driftX: 0.48, riseSpeed: 11.5, maxLife: 4.8,
+            zoneId: 'center', stageGate: 2, scale: 0.85, driftX: 0.48, riseSpeed: 11.5, maxLife: 4.8,
             expand: 3.4, maxAlpha: 0.115, curlAmp: 6.5, spreadPx: 3, underglow: true,
           });
         }
       }
-      // Watchtower beacon normal smoke
+      // Stage 2 Watchtower beacon normal smoke
       if (riverProg > 0.35 && riverRec.meta.fx && riverRec.meta.fx.beacon) {
         this._beaconSmokeTimer += dtSec;
         if (this._beaconSmokeTimer >= 0.16) {
           this._beaconSmokeTimer = 0;
           this._spawnSmokePuff(this.smokeLayer, this._smokePuffs, riverRec.meta.fx.beacon, {
-            zoneId: 'river', scale: 0.92, riseSpeed: 14.5, maxLife: 5.4,
+            zoneId: 'river', stageGate: 2, scale: 0.92, riseSpeed: 14.5, maxLife: 5.4,
             expand: 3.8, maxAlpha: 0.155, curlAmp: 9.0, spreadPx: 3, underglow: true,
           });
         }
       }
-      // RAID EVENT: Crisp roaring beacon fires + towering thick turbulent pitch-black war-smoke columns + glowing cinders!
+      // RAID EVENT: Flanking bastion & riverside watchtower war-smoke (keeps central Sun Ziggurat golden dome 100% clear!)
       if (effRaid > 0.15) {
         this._raidSmokeTimer += dtSec;
         if (this._raidSmokeTimer >= 0.052) {
           this._raidSmokeTimer = 0;
-          const raidOrigins = [];
-          if (riverProg > 0.35) raidOrigins.push({ u: 0.812, v: 0.398, scale: 1.15, driftX: 1.05, zoneId: 'river' });
-          if (cenProg > 0.35) {
-            raidOrigins.push({ u: 0.435, v: 0.166, scale: 1.05, driftX: 1.00, zoneId: 'center' });
-            raidOrigins.push({ u: 0.532, v: 0.168, scale: 1.05, driftX: 1.00, zoneId: 'center' });
-          }
+          const raidOrigins = this._getRaidOrigins();
           for (const ro of raidOrigins) {
             this._spawnSmokePuff(this.smokeLayer, this._smokePuffs, ro, {
-              zoneId: ro.zoneId, isRaid: true, scale: 0.82, riseSpeed: 26.0, maxLife: 6.2,
-              expand: 5.8, maxAlpha: 0.66 * effRaid, curlAmp: 18.0, spreadPx: 4, underglow: true,
+              zoneId: ro.zoneId, isRaid: true, scale: 0.82, riseSpeed: 26.0, maxLife: ro.maxLife || 5.8,
+              expand: 5.4, maxAlpha: 0.66 * effRaid, curlAmp: 15.0, spreadPx: 4, underglow: true,
             });
             // Crisp blazing orange-red cinders swept high into the dark soot plume!
             this._spawnEmber(this.sparkLayer, this._sparks, ro.u, ro.v - 0.005, true, 1.15);
@@ -6145,12 +6404,23 @@
       // Update volumetric smoke puffs (ToD coral-gold dusk rim + crimson-orange night furnace underglow + storm wind shear!)
       this._stepSmoke(this.smokeLayer, this._smokePuffs, dtSec, tod, effStorm);
 
-      // Rising forge/brazier embers
+      // Rising forge/brazier embers (strictly stage-gated across Stage 1 & Stage 2!)
       this._emberTimer += dtSec;
       if (this._emberTimer >= 0.19) {
         this._emberTimer = 0;
         for (const z of this.zoneOrder) {
-          if (z.progress <= 0.6 || !z.meta.fx) continue;
+          if (z.stage1 && z.s1Progress > 0.55 && z.stage1.meta.fx) {
+            const s1fx = z.stage1.meta.fx;
+            if (s1fx.furnaces && s1fx.furnaces.length && Math.random() < 0.50) {
+              const f = s1fx.furnaces[Math.floor(Math.random() * s1fx.furnaces.length)];
+              this._spawnEmber(this.sparkLayer, this._sparks, f.u, f.v, true, 0.78 + effSnow * 0.20);
+            }
+            if (s1fx.braziers && s1fx.braziers.length && Math.random() < 0.45) {
+              const bz = s1fx.braziers[Math.floor(Math.random() * s1fx.braziers.length)];
+              this._spawnEmber(this.sparkLayer, this._sparks, bz.u, bz.v - 0.005, false, 0.80);
+            }
+          }
+          if (z.s2Progress <= 0.6 || !z.meta.fx) continue;
           const zfx = z.meta.fx;
           if (zfx.furnaces && zfx.furnaces.length) {
             const f = zfx.furnaces[Math.floor(Math.random() * zfx.furnaces.length)];
@@ -6164,31 +6434,37 @@
       }
       this._stepSparks(this.sparkLayer, this._sparks, dtSec);
 
-      // Swaying warm flames & banners
+      // Swaying warm flames (strictly Stage 2 for _flames, Stage 1 for _stage1Flames!)
       const flameEnv = lerp(0.45, 1.0, smoothstepJS(0.12, 0.88, Math.max(tod.nightFactor, effSnow * 0.72, effStorm * 0.85, effRaid * 0.92)));
-      for (const fl of this._flames) {
-        const zRec = fl.zoneId ? this.zones.get(fl.zoneId) : null;
-        const zProg = zRec ? zRec.progress : 1.0;
-        fl.sp.visible = zProg > 0.12;
-        if (!fl.sp.visible) continue;
-        const f1 = Math.sin(this.elapsed * 8.4 + fl.phase);
-        const f2 = Math.sin(this.elapsed * 14.2 + fl.phase * 1.9);
-        const sway = (f1 * 0.18 + f2 * 0.10) + 0.11 + effStorm * 0.30 + effRaid * 0.14;
-        const isRaidFlame = (fl.kind === 'beacon' || fl.zoneId === 'center');
-        const raidScX = isRaidFlame ? (1.0 + effRaid * 0.28) : 1.0;
-        const raidScY = isRaidFlame ? (1.0 + effRaid * 0.68) : 1.0;
-        fl.sp.position.set(fl.baseX + sway * 2.6, fl.baseY - 1.5);
-        fl.sp.scale.set(fl.scale * raidScX * (1.0 - f1 * 0.09), fl.scale * raidScY * (1.0 + f1 * 0.22 + f2 * 0.12));
-        fl.sp.rotation = sway * 0.78;
-        fl.sp.alpha = Math.min(0.88, flameEnv * 0.40 * (isRaidFlame ? (1.0 + effRaid * 0.55) : 1.0) * smoothstepJS(0.12, 0.75, zProg) * (0.82 + 0.18 * f2));
-      }
+      const stepFlameList = (arr, isStage1) => {
+        for (const fl of arr) {
+          const zRec = fl.zoneId ? this.zones.get(fl.zoneId) : null;
+          const zProg = zRec ? (isStage1 ? zRec.s1Progress : zRec.s2Progress) : 1.0;
+          fl.sp.visible = zProg > 0.12;
+          if (!fl.sp.visible) continue;
+          const f1 = Math.sin(this.elapsed * 8.4 + fl.phase);
+          const f2 = Math.sin(this.elapsed * 14.2 + fl.phase * 1.9);
+          const sway = (f1 * 0.18 + f2 * 0.10) + 0.11 + effStorm * 0.30 + effRaid * 0.14;
+          const isRaidFlame = !isStage1 && (fl.kind === 'beacon' || fl.zoneId === 'center');
+          const raidScX = isRaidFlame ? (1.0 + effRaid * 0.28) : 1.0;
+          const raidScY = isRaidFlame ? (1.0 + effRaid * 0.68) : 1.0;
+          fl.sp.position.set(fl.baseX + sway * 2.6, fl.baseY - 1.5);
+          fl.sp.scale.set(fl.scale * raidScX * (1.0 - f1 * 0.09), fl.scale * raidScY * (1.0 + f1 * 0.22 + f2 * 0.12));
+          fl.sp.rotation = sway * 0.78;
+          fl.sp.alpha = Math.min(0.88, flameEnv * 0.40 * (isRaidFlame ? (1.0 + effRaid * 0.55) : 1.0) * smoothstepJS(0.12, 0.75, zProg) * (0.82 + 0.18 * f2));
+        }
+      };
+      stepFlameList(this._flames, false);
+      stepFlameList(this._stage1Flames, true);
+
+      // Stage 2 citadel & harbor banners
       const bR = Math.round(lerp(lerp(245, 224, tod.rimStrength), 76, tod.nightFactor));
       const bG = Math.round(lerp(lerp(240, 184, tod.rimStrength), 94, tod.nightFactor));
       const bB = Math.round(lerp(lerp(232, 152, tod.rimStrength), 134, tod.nightFactor));
       const bTint = (bR << 16) | (bG << 8) | bB;
       for (const bn of this._banners) {
         const zRec = this.zones.get(bn.zoneId);
-        const prog = zRec ? zRec.progress : 0;
+        const prog = zRec ? zRec.s2Progress : 0;
         bn.sp.visible = prog > 0.25;
         if (!bn.sp.visible) continue;
         bn.sp.texture = bn.frames[Math.floor((this.elapsed * (5.2 + effStorm * 6.5) + bn.phase) % 4)];
@@ -6272,7 +6548,9 @@
       for (let i = arr.length - 1; i >= 0; i--) {
         const p = arr[i];
         const zRec = p.zoneId ? this.zones.get(p.zoneId) : null;
-        const zProg = p.zoneId ? (zRec ? zRec.progress : 0) : 1.0;
+        const zProg = p.zoneId
+          ? (zRec ? (p.stageGate === 1 ? zRec.s1Progress : (p.stageGate === 2 ? zRec.s2Progress : zRec.progress)) : 0)
+          : 1.0;
         p.life += dtSec;
         if (p.life >= p.maxLife || zProg <= 0.02) {
           layer.removeChild(p.sp); p.sp.destroy(); arr.splice(i, 1); continue;
@@ -6383,7 +6661,8 @@
         const swayX = Math.sin(this.elapsed * 0.95 + l.phase) * 10.5;
         l.sp.x += (l.vx + swayX * 0.45) * dtSec;
         l.sp.y += l.vy * (0.85 + 0.25 * (1 - t)) * dtSec;
-        const sc = l.baseSc * lerp(1.0, 0.54, t);
+        // Phase 3: natural altitude perspective scale decay as lanterns ascend into night sky!
+        const sc = l.baseSc * lerp(1.0, 0.46, Math.pow(t, 0.85));
         l.sp.scale.set(sc);
         l.sp.rotation = Math.sin(this.elapsed * 1.15 + l.phase) * 0.09;
         const flick = 0.90 + 0.10 * Math.sin(this.elapsed * 6.5 + l.phase * 2.0);

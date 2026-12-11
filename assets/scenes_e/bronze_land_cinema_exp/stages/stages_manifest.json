@@ -1,0 +1,522 @@
+{
+  "version": 1,
+  "sceneId": "bronze_land",
+  "stage": 1,
+  "resolution": [
+    1344,
+    756
+  ],
+  "horizonY": 0.135,
+  "cutoutMasks": {
+    "file": "mid_cutout_stage1_masks.webp",
+    "channels": {
+      "r": "quarry",
+      "g": "center",
+      "b": "wonder_bronze"
+    },
+    "opaqueAlpha": true
+  },
+  "zones": [
+    {
+      "id": "quarry",
+      "stage": 1,
+      "name": "露天初矿",
+      "stage2Name": "铜锡矿堡",
+      "shortLabel": "开凿初矿",
+      "hint": "Stage 1 · 浅层露天石灰岩采石台阶、木梯与工棚初建",
+      "zOrder": 1,
+      "rect": {
+        "x": 13,
+        "y": 163,
+        "w": 248,
+        "h": 115
+      },
+      "hotspot": {
+        "x": 0.108,
+        "y": 0.285,
+        "radius": 0.1,
+        "labelOffset": [
+          0.0,
+          -0.02
+        ]
+      },
+      "assets": {
+        "albedo": "zone_quarry_s1.webp",
+        "depth": "zone_quarry_s1_depth.png",
+        "normal": "zone_quarry_s1_normal.webp",
+        "emissive": "zone_quarry_s1_emissive.webp",
+        "wind": "zone_quarry_s1_wind.webp"
+      },
+      "pointLights": [
+        {
+          "u": 0.114,
+          "v": 0.28,
+          "radius": 0.022,
+          "color": [
+            1.0,
+            0.5,
+            0.14
+          ],
+          "intensity": 0.38,
+          "flicker": 0.14,
+          "kind": "lantern"
+        }
+      ],
+      "fx": {},
+      "metrics": {
+        "coveragePct": 1.45,
+        "measuredShiftPx": [
+          0.001,
+          0.0
+        ],
+        "appliedShiftPx": [
+          0.0,
+          0.0
+        ],
+        "colorAlignment": {
+          "gains": [
+            1.0299,
+            1.0,
+            0.9783
+          ],
+          "biases": [
+            -3.52,
+            0.0,
+            1.98
+          ],
+          "ringMedianDeltaE": 1.41
+        },
+        "emissivePixels": 24
+      }
+    },
+    {
+      "id": "farm",
+      "stage": 1,
+      "name": "初垦梯田",
+      "stage2Name": "灌溉良田",
+      "shortLabel": "开垦荒田",
+      "hint": "Stage 1 · 新犁土质梯田、简易木篱、初芽农垄与小草垛",
+      "zOrder": 1,
+      "rect": {
+        "x": 573,
+        "y": 270,
+        "w": 466,
+        "h": 140
+      },
+      "hotspot": {
+        "x": 0.6,
+        "y": 0.448,
+        "radius": 0.12,
+        "labelOffset": [
+          0.0,
+          -0.02
+        ]
+      },
+      "assets": {
+        "albedo": "zone_farm_s1.webp",
+        "depth": "zone_farm_s1_depth.png",
+        "normal": "zone_farm_s1_normal.webp",
+        "emissive": "zone_farm_s1_emissive.webp",
+        "wind": "zone_farm_s1_wind.webp"
+      },
+      "pointLights": [],
+      "fx": {},
+      "metrics": {
+        "coveragePct": 3.53,
+        "measuredShiftPx": [
+          -0.0,
+          0.0
+        ],
+        "appliedShiftPx": [
+          0.0,
+          0.0
+        ],
+        "colorAlignment": {
+          "gains": [
+            1.0,
+            1.0,
+            0.98
+          ],
+          "biases": [
+            0.0,
+            0.0,
+            1.36
+          ],
+          "ringMedianDeltaE": 1.41
+        },
+        "emissivePixels": 0
+      }
+    },
+    {
+      "id": "center",
+      "stage": 1,
+      "name": "高台木寨",
+      "stage2Name": "城邦王庭",
+      "shortLabel": "筑高台木寨",
+      "hint": "Stage 1 · 夯土原木栅栏、部落帐篷群与茅顶议事木厅",
+      "zOrder": 2,
+      "rect": {
+        "x": 404,
+        "y": 121,
+        "w": 585,
+        "h": 192
+      },
+      "hotspot": {
+        "x": 0.515,
+        "y": 0.235,
+        "radius": 0.15,
+        "labelOffset": [
+          0.0,
+          -0.02
+        ]
+      },
+      "assets": {
+        "albedo": "zone_center_s1.webp",
+        "depth": "zone_center_s1_depth.png",
+        "normal": "zone_center_s1_normal.webp",
+        "emissive": "zone_center_s1_emissive.webp",
+        "wind": "zone_center_s1_wind.webp"
+      },
+      "pointLights": [
+        {
+          "u": 0.517,
+          "v": 0.228,
+          "radius": 0.03,
+          "color": [
+            1.0,
+            0.52,
+            0.14
+          ],
+          "intensity": 0.46,
+          "flicker": 0.12,
+          "kind": "lantern"
+        },
+        {
+          "u": 0.62,
+          "v": 0.236,
+          "radius": 0.024,
+          "color": [
+            1.0,
+            0.46,
+            0.1
+          ],
+          "intensity": 0.4,
+          "flicker": 0.18,
+          "kind": "brazier"
+        }
+      ],
+      "fx": {},
+      "metrics": {
+        "coveragePct": 4.79,
+        "measuredShiftPx": [
+          0.002,
+          -0.001
+        ],
+        "appliedShiftPx": [
+          0.0,
+          0.0
+        ],
+        "colorAlignment": {
+          "gains": [
+            1.0111,
+            1.0,
+            0.9911
+          ],
+          "biases": [
+            -2.51,
+            1.0,
+            0.01
+          ],
+          "ringMedianDeltaE": 1.73
+        },
+        "emissivePixels": 163
+      }
+    },
+    {
+      "id": "industry",
+      "stage": 1,
+      "name": "土窑冶营",
+      "stage2Name": "青铜铸坊",
+      "shortLabel": "搭土窑冶营",
+      "hint": "Stage 1 · 单座泥砖低矮冶铜土窑、简易木棚工台与原矿炭堆",
+      "zOrder": 3,
+      "rect": {
+        "x": 192,
+        "y": 367,
+        "w": 269,
+        "h": 125
+      },
+      "hotspot": {
+        "x": 0.245,
+        "y": 0.56,
+        "radius": 0.11,
+        "labelOffset": [
+          0.0,
+          -0.02
+        ]
+      },
+      "assets": {
+        "albedo": "zone_industry_s1.webp",
+        "depth": "zone_industry_s1_depth.png",
+        "normal": "zone_industry_s1_normal.webp",
+        "emissive": "zone_industry_s1_emissive.webp",
+        "wind": "zone_industry_s1_wind.webp"
+      },
+      "pointLights": [
+        {
+          "u": 0.234,
+          "v": 0.573,
+          "radius": 0.044,
+          "color": [
+            1.0,
+            0.38,
+            0.08
+          ],
+          "intensity": 0.72,
+          "flicker": 0.18,
+          "kind": "forge"
+        }
+      ],
+      "fx": {
+        "chimneys": [
+          {
+            "u": 0.223,
+            "v": 0.501,
+            "scale": 0.55,
+            "driftX": 0.38
+          }
+        ],
+        "heatSources": [
+          {
+            "u": 0.234,
+            "v": 0.562,
+            "radius": 0.022,
+            "strength": 0.65
+          }
+        ]
+      },
+      "metrics": {
+        "coveragePct": 2.03,
+        "measuredShiftPx": [
+          0.001,
+          -0.0
+        ],
+        "appliedShiftPx": [
+          0.0,
+          0.0
+        ],
+        "colorAlignment": {
+          "gains": [
+            1.0091,
+            1.0,
+            0.9737
+          ],
+          "biases": [
+            -0.17,
+            0.0,
+            1.63
+          ],
+          "ringMedianDeltaE": 2.24
+        },
+        "emissivePixels": 561
+      }
+    },
+    {
+      "id": "river",
+      "stage": 1,
+      "name": "浅滩渔渡",
+      "stage2Name": "河港商栈",
+      "shortLabel": "筑浅滩渔渡",
+      "hint": "Stage 1 · 简易木桩栈桥、两间茅草渔舍与系泊原木筏",
+      "zOrder": 4,
+      "rect": {
+        "x": 616,
+        "y": 447,
+        "w": 317,
+        "h": 176
+      },
+      "hotspot": {
+        "x": 0.575,
+        "y": 0.7,
+        "radius": 0.13,
+        "labelOffset": [
+          0.0,
+          -0.02
+        ]
+      },
+      "assets": {
+        "albedo": "zone_river_s1.webp",
+        "depth": "zone_river_s1_depth.png",
+        "normal": "zone_river_s1_normal.webp",
+        "emissive": "zone_river_s1_emissive.webp",
+        "wind": "zone_river_s1_wind.webp",
+        "water": "zone_river_s1_water.webp"
+      },
+      "pointLights": [
+        {
+          "u": 0.542,
+          "v": 0.678,
+          "radius": 0.028,
+          "color": [
+            1.0,
+            0.56,
+            0.16
+          ],
+          "intensity": 0.42,
+          "flicker": 0.1,
+          "kind": "lantern"
+        }
+      ],
+      "fx": {},
+      "metrics": {
+        "coveragePct": 3.07,
+        "measuredShiftPx": [
+          -0.001,
+          0.001
+        ],
+        "appliedShiftPx": [
+          0.0,
+          0.0
+        ],
+        "colorAlignment": {
+          "gains": [
+            1.0,
+            1.0,
+            0.9733
+          ],
+          "biases": [
+            0.0,
+            0.0,
+            2.16
+          ],
+          "ringMedianDeltaE": 1.73
+        },
+        "emissivePixels": 121
+      }
+    },
+    {
+      "id": "wonder_bronze",
+      "stage": 1,
+      "name": "太阳塔基建",
+      "stage2Name": "青铜太阳阶梯塔",
+      "shortLabel": "夯筑太阳塔基",
+      "hint": "Stage 1 奇观在建 · 巨石阶梯塔基、满布木脚手架与吊石木架",
+      "zOrder": 5,
+      "rect": {
+        "x": 526,
+        "y": 33,
+        "w": 292,
+        "h": 162
+      },
+      "hotspot": {
+        "x": 0.495,
+        "y": 0.155,
+        "radius": 0.1,
+        "labelOffset": [
+          0.0,
+          -0.02
+        ]
+      },
+      "assets": {
+        "albedo": "zone_wonder_bronze_s1.webp",
+        "depth": "zone_wonder_bronze_s1_depth.png",
+        "normal": "zone_wonder_bronze_s1_normal.webp",
+        "emissive": "zone_wonder_bronze_s1_emissive.webp",
+        "wind": "zone_wonder_bronze_s1_wind.webp"
+      },
+      "pointLights": [
+        {
+          "u": 0.411,
+          "v": 0.178,
+          "radius": 0.032,
+          "color": [
+            1.0,
+            0.48,
+            0.12
+          ],
+          "intensity": 0.6,
+          "flicker": 0.18,
+          "kind": "brazier"
+        },
+        {
+          "u": 0.582,
+          "v": 0.178,
+          "radius": 0.032,
+          "color": [
+            1.0,
+            0.48,
+            0.12
+          ],
+          "intensity": 0.6,
+          "flicker": 0.2,
+          "kind": "brazier"
+        }
+      ],
+      "fx": {
+        "braziers": [
+          {
+            "u": 0.411,
+            "v": 0.174,
+            "scale": 0.72
+          },
+          {
+            "u": 0.582,
+            "v": 0.174,
+            "scale": 0.72
+          }
+        ],
+        "heatSources": [
+          {
+            "u": 0.411,
+            "v": 0.168,
+            "radius": 0.018,
+            "strength": 0.65
+          },
+          {
+            "u": 0.582,
+            "v": 0.168,
+            "radius": 0.018,
+            "strength": 0.65
+          }
+        ]
+      },
+      "metrics": {
+        "coveragePct": 2.91,
+        "measuredShiftPx": [
+          0.0,
+          -0.0
+        ],
+        "appliedShiftPx": [
+          0.0,
+          0.0
+        ],
+        "colorAlignment": {
+          "gains": [
+            1.0,
+            0.9921,
+            0.993
+          ],
+          "biases": [
+            0.0,
+            2.38,
+            1.11
+          ],
+          "ringMedianDeltaE": 1.41
+        },
+        "emissivePixels": 299
+      },
+      "requiresZone": "center",
+      "requiresStage": 2,
+      "isWonder": true,
+      "wonderId": "bronze",
+      "revealDuration": 1.3,
+      "diffBaseImage": "edit_center",
+      "replacesCenterCutoutRect": [
+        0.43,
+        0.08,
+        0.545,
+        0.175
+      ]
+    }
+  ]
+}

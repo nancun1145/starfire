@@ -322,6 +322,7 @@
     transition: opacity 0.35s ease;
   }
   #loadingOverlay.hidden { opacity: 0; pointer-events: none; }
+  #loadingOverlay.hidden .spinner { animation: none; }
   .spinner {
     width: 34px; height: 34px; border-radius: 50%;
     border: 3px solid rgba(230, 188, 112, 0.20);
@@ -329,13 +330,99 @@
     animation: spin 0.8s linear infinite;
   }
   @keyframes spin { to { transform: rotate(360deg); } }
+  .load-bar-track {
+    width: 240px; height: 5px; border-radius: 99px;
+    background: rgba(255, 255, 255, 0.10);
+    overflow: hidden;
+    border: 1px solid rgba(230, 188, 112, 0.22);
+  }
+  .load-bar-fill {
+    width: 4%; height: 100%; border-radius: 99px;
+    background: linear-gradient(90deg, #c67b36, #ffe29c);
+    transition: width 0.16s ease;
+  }
+  .load-sub {
+    font-size: 11px; color: #8c98ac; font-variant-numeric: tabular-nums;
+  }
+
+  /* Phase 3: 2.7K Quality Switch & Compact 3-Stage Zone Panel */
+  .badge-stat.res {
+    background: rgba(22, 42, 64, 0.78); border-color: rgba(114, 198, 255, 0.42);
+    color: #b4e4ff;
+  }
+  .res-row {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 5px;
+  }
+  .res-btn {
+    border: 1px solid rgba(255, 255, 255, 0.13);
+    background: rgba(255, 255, 255, 0.045);
+    color: #c6d0df; border-radius: 7px;
+    padding: 5px 6px; font-size: 10.8px; font-weight: 600;
+    cursor: pointer; transition: all 0.15s ease; text-align: center;
+  }
+  .res-btn:hover { background: rgba(114, 198, 255, 0.14); color: #fff; }
+  .res-btn.active {
+    background: linear-gradient(135deg, rgba(72, 168, 240, 0.34), rgba(40, 102, 178, 0.38));
+    border-color: #7ccdff; color: #e8f7ff;
+    box-shadow: 0 0 10px rgba(90, 190, 255, 0.22);
+  }
+  .res-btn.sd.active {
+    background: linear-gradient(135deg, rgba(154, 164, 184, 0.30), rgba(84, 92, 112, 0.34));
+    border-color: #b6c2d8; color: #eef3fb; box-shadow: none;
+  }
+  .zoom-row {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-top: 5px;
+  }
+  .stage-presets {
+    display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 4px; margin-bottom: 6px;
+  }
+  .evo-btn {
+    width: 100%; margin-bottom: 6px; text-align: center; font-weight: 600;
+    background: linear-gradient(135deg, rgba(238, 176, 76, 0.26), rgba(168, 96, 30, 0.30));
+    border-color: rgba(242, 194, 102, 0.50); color: #ffe7b3;
+  }
+  .evo-btn.active {
+    background: linear-gradient(135deg, rgba(255, 206, 98, 0.42), rgba(206, 118, 34, 0.42));
+    border-color: #ffe399; color: #fff7dd;
+  }
+  .zone-stage-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 4.5px;
+  }
+  .zone-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 3px 5px; border-radius: 6px;
+    background: rgba(255, 255, 255, 0.035);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    font-size: 10.6px; color: #d0d8e4;
+  }
+  .zone-seg {
+    display: inline-flex; gap: 2px;
+  }
+  .st-btn {
+    width: 18px; height: 18px; border-radius: 4px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.05);
+    color: #9aa7ba; font-size: 10px; font-weight: 700;
+    cursor: pointer; transition: all 0.12s ease; line-height: 16px; text-align: center;
+  }
+  .st-btn:hover { border-color: var(--gold); color: #fff; }
+  .st-btn.active {
+    background: linear-gradient(135deg, rgba(232, 184, 96, 0.42), rgba(186, 108, 34, 0.44));
+    border-color: var(--gold); color: var(--gold-bright);
+  }
+  .st-btn.s1.active {
+    background: linear-gradient(135deg, rgba(132, 196, 128, 0.36), rgba(66, 134, 78, 0.40));
+    border-color: #92e090; color: #e8ffe8;
+  }
 </style>
 </head>
 <body>
 
 <div id="loadingOverlay">
   <div class="spinner"></div>
-  <div id="loadingText" style="font-size:13px;color:#e6bc70;letter-spacing:0.5px;">正在加载方案 E 电影级景深与独立抠图动画试验资产...</div>
+  <div id="loadingText" style="font-size:13px;color:#e6bc70;letter-spacing:0.5px;">正在加载方案 E 2.7K 超清与三阶段试验资产...</div>
+  <div class="load-bar-track"><div class="load-bar-fill" id="loadingFill"></div></div>
+  <div class="load-sub" id="loadingSub">准备资源清单...</div>
 </div>
 
 <div id="stageWrap"></div>
@@ -345,8 +432,9 @@
   <div class="brand-pill">
     <span class="spark-dot"></span>
     <span class="brand-title">星火 · 电影景深试验</span>
-    <span class="brand-sub">Style E Lab</span>
+    <span class="brand-sub">Style E Lab P3</span>
     <span class="badge-stat layer" id="layerBadge">L2 山谷全景</span>
+    <span class="badge-stat res" id="resBadge">2.7K</span>
     <span class="badge-stat" id="fpsBadge">60 FPS</span>
   </div>
 </div>
@@ -357,7 +445,7 @@
   <button class="ab-btn baseline-mode" id="btnModeBaseline">🖼️ 旧版单图基线</button>
 </div>
 
-<!-- Phase 2 Floating L3 Cutout vs Legacy UV Comparison Bar (Auto-visible in L3!) -->
+<!-- Phase 2/3 Floating L3 Cutout vs Legacy UV Comparison Bar (Auto-visible in L3!) -->
 <div id="l3QuickCompare">
   <button class="quick-pill active" id="btnQuickCutout">✨ 独立抠图+活人动画</button>
   <button class="quick-pill legacy" id="btnQuickLegacyUv">⚠️ 旧版单图 UV 扭曲</button>
@@ -371,7 +459,41 @@
 
 <div id="controlPanel">
   <div>
-    <div class="sec-title"><span>⚓ 独立抠图与活人动画 (二期)</span><span id="propModeTag" style="color:#8ae6ba;font-weight:600;">零扭曲</span></div>
+    <div class="sec-title"><span>🔍 2.7K 神经超分画质对比</span><span id="resTag" style="color:#8cd4ff;font-weight:600;">2688×1512</span></div>
+    <div class="res-row">
+      <button class="res-btn active" id="btnResHd2k">🔍 2.7K 超清</button>
+      <button class="res-btn sd" id="btnResSd756">📺 756p 原版</button>
+    </div>
+    <div class="zoom-row">
+      <button class="pill-btn" id="btnZoomWall" style="text-align:center;">🔎 放大 2× 看城墙</button>
+      <button class="pill-btn" id="btnZoomHarbor" style="text-align:center;">🔎 放大 2× 看石桥/船</button>
+    </div>
+  </div>
+
+  <div class="sec-divider"></div>
+
+  <div>
+    <div class="sec-title"><span>🏗️ 三阶段分次落成 (0→1→2)</span><span id="stageSummaryTag" style="color:#e6bc70;font-weight:600;">全鼎盛</span></div>
+    <button class="pill-btn evo-btn" id="btnPlayEvo">▶ 播放荒野→初建→鼎盛演化</button>
+    <div class="stage-presets">
+      <button class="pill-btn" data-all-stage="0" style="text-align:center;">荒野 0</button>
+      <button class="pill-btn" data-all-stage="1" style="text-align:center;">初建 1</button>
+      <button class="pill-btn active" data-all-stage="2" style="text-align:center;">鼎盛 2</button>
+    </div>
+    <div class="zone-stage-grid" id="zoneStageGrid">
+      <div class="zone-row" data-zone="quarry"><span>矿崖</span><span class="zone-seg"><button class="st-btn" data-st="0">0</button><button class="st-btn s1" data-st="1">1</button><button class="st-btn active" data-st="2">2</button></span></div>
+      <div class="zone-row" data-zone="farm"><span>农田</span><span class="zone-seg"><button class="st-btn" data-st="0">0</button><button class="st-btn s1" data-st="1">1</button><button class="st-btn active" data-st="2">2</button></span></div>
+      <div class="zone-row" data-zone="center"><span>王庭</span><span class="zone-seg"><button class="st-btn" data-st="0">0</button><button class="st-btn s1" data-st="1">1</button><button class="st-btn active" data-st="2">2</button></span></div>
+      <div class="zone-row" data-zone="industry"><span>铸坊</span><span class="zone-seg"><button class="st-btn" data-st="0">0</button><button class="st-btn s1" data-st="1">1</button><button class="st-btn active" data-st="2">2</button></span></div>
+      <div class="zone-row" data-zone="river"><span>河港</span><span class="zone-seg"><button class="st-btn" data-st="0">0</button><button class="st-btn s1" data-st="1">1</button><button class="st-btn active" data-st="2">2</button></span></div>
+      <div class="zone-row" data-zone="wonder_bronze"><span>太阳塔</span><span class="zone-seg"><button class="st-btn" data-st="0">0</button><button class="st-btn s1" data-st="1">1</button><button class="st-btn active" data-st="2">2</button></span></div>
+    </div>
+  </div>
+
+  <div class="sec-divider"></div>
+
+  <div>
+    <div class="sec-title"><span>⚓ 独立抠图与活人动画</span><span id="propModeTag" style="color:#8ae6ba;font-weight:600;">零扭曲</span></div>
     <div class="btn-grid" style="margin-bottom:5px;">
       <button class="pill-btn l3-btn" id="btnDiveL3">⚓ L3 河港独立动画特写</button>
     </div>
@@ -437,7 +559,7 @@
 </div>
 
 <div id="bottomHint">
-  <b>移动鼠标 / 拖拽</b>体验四层真视差 · <b>⚓ L3 特写 / 滚轮 &gt;1.65×</b> 潜入河港（支持 <b>独立抠图零扭曲 ↔ 旧版 UV 扭曲</b> 一键对比）· <b>ESC</b> 返回 L2
+  <b>2.7K 超清 ↔ 756p</b> 对比砖石与索具 · <b>0/1/2 三阶段演化</b> · <b>鼠标 / 拖拽</b>四层视差 · <b>⚓ L3 特写 / 河港滚轮 &gt;1.65×</b> 潜入河港 · <b>ESC</b> 返回
 </div>
 
 <script src="./js/vendor/pixi-legacy.min.js"></script>
@@ -456,8 +578,13 @@
   const stageWrap = document.getElementById('stageWrap');
   const loadingOverlay = document.getElementById('loadingOverlay');
   const loadingText = document.getElementById('loadingText');
+  const loadingFill = document.getElementById('loadingFill');
+  const loadingSub = document.getElementById('loadingSub');
   const layerBadge = document.getElementById('layerBadge');
+  const resBadge = document.getElementById('resBadge');
   const fpsBadge = document.getElementById('fpsBadge');
+  const resTag = document.getElementById('resTag');
+  const stageSummaryTag = document.getElementById('stageSummaryTag');
   const weatherTag = document.getElementById('weatherTag');
   const propModeTag = document.getElementById('propModeTag');
   const zoomTag = document.getElementById('zoomTag');
@@ -465,6 +592,11 @@
   const hourVal = document.getElementById('hourVal');
   const btnModeCinema = document.getElementById('btnModeCinema');
   const btnModeBaseline = document.getElementById('btnModeBaseline');
+  const btnResHd2k = document.getElementById('btnResHd2k');
+  const btnResSd756 = document.getElementById('btnResSd756');
+  const btnZoomWall = document.getElementById('btnZoomWall');
+  const btnZoomHarbor = document.getElementById('btnZoomHarbor');
+  const btnPlayEvo = document.getElementById('btnPlayEvo');
   const btnPropCutout = document.getElementById('btnPropCutout');
   const btnPropLegacyUv = document.getElementById('btnPropLegacyUv');
   const btnQuickCutout = document.getElementById('btnQuickCutout');
@@ -484,6 +616,8 @@
   const weatherBtns = document.querySelectorAll('#weatherBtns .pill-btn');
   const timeBtns = document.querySelectorAll('#timeBtns .pill-btn');
   const flagChecks = document.querySelectorAll('input[data-flag]');
+  const allStageBtns = document.querySelectorAll('button[data-all-stage]');
+  const zoneRows = document.querySelectorAll('#zoneStageGrid .zone-row');
 
   let engine = null;
   let readyFlag = false;
@@ -503,6 +637,13 @@
     btnModeCinema.classList.toggle('active', st.mode === 'cinema');
     btnModeBaseline.classList.toggle('active', st.mode === 'baseline');
 
+    const is2k = st.resMode === 'hd2k';
+    btnResHd2k.classList.toggle('active', is2k);
+    btnResSd756.classList.toggle('active', !is2k);
+    resBadge.textContent = is2k ? '2.7K' : '756p';
+    resTag.textContent = is2k ? '2688×1512' : '1344×756';
+    resTag.style.color = is2k ? '#8cd4ff' : '#aeb9cc';
+
     const isCutout = st.propAnimMode === 'cutout' && st.mode === 'cinema';
     btnPropCutout.classList.toggle('active', isCutout);
     btnPropLegacyUv.classList.toggle('active', !isCutout);
@@ -510,6 +651,29 @@
     btnQuickLegacyUv.classList.toggle('active', !isCutout);
     propModeTag.textContent = isCutout ? '零扭曲 · 活人' : '旧版 UV 扭曲';
     propModeTag.style.color = isCutout ? '#8ae6ba' : '#ffba73';
+
+    if (st.zoneStages) {
+      const zs = st.zoneStages;
+      const regs = ['quarry', 'farm', 'center', 'industry', 'river'];
+      const all0 = regs.every((k) => zs[k] === 0) && zs.wonder_bronze === 0;
+      const all1 = regs.every((k) => zs[k] === 1) && zs.wonder_bronze === 0;
+      const all2 = regs.every((k) => zs[k] === 2) && zs.wonder_bronze === 2;
+      allStageBtns.forEach((b) => {
+        const s = Number(b.dataset.allStage);
+        b.classList.toggle('active', (s === 0 && all0) || (s === 1 && all1) || (s === 2 && all2));
+      });
+      stageSummaryTag.textContent = st.evolutionActive
+        ? '演化中...'
+        : (all0 ? '原始荒野' : (all1 ? '全区初建' : (all2 ? '青铜鼎盛' : (zs.wonder_bronze === 1 ? '奇观在建' : '自定义'))));
+      zoneRows.forEach((row) => {
+        const zId = row.dataset.zone;
+        const curSt = zs[zId] || 0;
+        row.querySelectorAll('.st-btn').forEach((btn) => {
+          btn.classList.toggle('active', Number(btn.dataset.st) === curSt);
+        });
+      });
+    }
+    btnPlayEvo.classList.toggle('active', !!st.evolutionActive);
 
     weatherBtns.forEach((b) => b.classList.toggle('active', b.dataset.weather === st.weather));
     weatherTag.textContent = WEATHER_LABELS[st.weather] || st.weather;
@@ -525,6 +689,8 @@
     btnDiveL3.classList.toggle('active', isL3);
     btnExitL3Float.classList.toggle('visible', isL3);
     l3QuickCompare.classList.toggle('visible', isL3);
+    btnZoomWall.textContent = isL3 ? '🔎 放大 2× 看栈道搬运' : '🔎 放大 2× 看城墙';
+    btnZoomHarbor.textContent = isL3 ? '🔎 放大 2× 看商船索具' : '🔎 放大 2× 看石桥';
 
     btnRaid.classList.toggle('active', st.event === 'raid');
     btnFestival.classList.toggle('active', st.event === 'festival');
@@ -544,15 +710,24 @@
         l3Dir: './assets/scenes_e/bronze_land_l3_river',
         onStateChange: syncUI,
         onFps: (fps) => { fpsBadge.textContent = fps + ' FPS'; },
+        onProgress: (done, total, label) => {
+          const pct = Math.max(4, Math.min(100, Math.round((done / Math.max(1, total)) * 100)));
+          loadingFill.style.width = pct + '%';
+          loadingSub.textContent = `${label || '加载资产'} (${done}/${total} · ${pct}%)`;
+        },
       });
       await engine.init();
 
-      // URL query parameters for direct QA & showcase entry (e.g. ?layer=l3&weather=snow&hour=18.2)
+      // URL query parameters for direct QA & showcase entry (e.g. ?layer=l3&res=hd2k&stage=1&weather=snow&hour=18.2)
       const params = new URLSearchParams(window.location.search);
       const qLayer = (params.get('layer') || '').toLowerCase();
       const qProp = (params.get('propMode') || '').toLowerCase();
+      const qRes = (params.get('res') || '').toLowerCase();
+      const qStage = params.get('stage');
       const qWeather = (params.get('weather') || '').toLowerCase();
       const qHour = params.get('hour');
+      if (qRes === 'sd756' || qRes === 'hd2k') engine.setResMode(qRes);
+      if (qStage !== null && isFinite(Number(qStage))) engine.setAllStages(Number(qStage), { instant: true });
       if (qProp === 'legacy_uv' || qProp === 'cutout') engine.setPropAnimMode(qProp);
       if (qWeather && WEATHER_LABELS[qWeather]) engine.setWeather(qWeather, true);
       if (qHour !== null && isFinite(Number(qHour))) engine.setHour(Number(qHour));
@@ -572,6 +747,36 @@
     btnModeBaseline.addEventListener('click', () => engine.setMode('baseline'));
     hudToggleBtn.addEventListener('click', () => setHudCollapsed(!hudCollapsed));
 
+    // Phase 3 Quality & 2x Detail Inspection Shortcuts
+    btnResHd2k.addEventListener('click', () => engine.setResMode('hd2k'));
+    btnResSd756.addEventListener('click', () => engine.setResMode('sd756'));
+    btnZoomWall.addEventListener('click', () => {
+      if (engine.state.layer === 'L3') engine.setCameraZoom(2.0, [0.39, 0.72]);
+      else engine.setCameraZoom(2.0, [0.484, 0.215]);
+    });
+    btnZoomHarbor.addEventListener('click', () => {
+      if (engine.state.layer === 'L3') engine.setCameraZoom(2.0, [0.76, 0.56]);
+      else engine.setCameraZoom(2.0, [0.445, 0.715]);
+    });
+
+    // Phase 3 3-Stage Construction Panel
+    btnPlayEvo.addEventListener('click', () => engine.playEvolutionDemo());
+    allStageBtns.forEach((b) => {
+      b.addEventListener('click', () => {
+        if (engine.state.layer === 'L3') engine.exitL3(true);
+        engine.setAllStages(Number(b.dataset.allStage), { instant: false });
+      });
+    });
+    zoneRows.forEach((row) => {
+      const zId = row.dataset.zone;
+      row.querySelectorAll('.st-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (engine.state.layer === 'L3') engine.exitL3(true);
+          engine.setZoneStage(zId, Number(btn.dataset.st), { instant: false });
+        });
+      });
+    });
+
     const selectCutout = () => { engine.setMode('cinema'); engine.setPropAnimMode('cutout'); };
     const selectLegacyUv = () => { engine.setMode('cinema'); engine.setPropAnimMode('legacy_uv'); };
     btnPropCutout.addEventListener('click', selectCutout);
@@ -583,7 +788,7 @@
     timeBtns.forEach((b) => b.addEventListener('click', () => engine.setHour(Number(b.dataset.hour))));
     hourSlider.addEventListener('input', () => engine.setHour(parseFloat(hourSlider.value)));
 
-    btnWonderCeremony.addEventListener('click', () => engine.playWonderCeremony());
+    btnWonderCeremony.addEventListener('click', () => engine.playWonderCeremony(1));
     btnRaid.addEventListener('click', () => {
       const next = engine.state.event === 'raid' ? 'none' : 'raid';
       engine.setEvent(next);
@@ -602,6 +807,8 @@
       engine.setWeather('clear', false);
       engine.setHour(17.8);
       engine.setPropAnimMode('cutout');
+      engine.setResMode('hd2k');
+      engine.setAllStages(2, { instant: true });
       engine.clearAnimPhase();
       engine.setDiffFreeze(false);
       engine.resetCamera();
@@ -613,30 +820,46 @@
   }
 
   // Deterministic Playwright & QA Test API
+  let captureFrozen = false;
+  const syncAfterSet = (alsoAppRender = false) => {
+    if (!engine) return;
+    if (captureFrozen) {
+      engine.step(0, true);
+    } else {
+      engine.step(0.016, false);
+      if (alsoAppRender && engine.app) engine.app.render();
+    }
+  };
   window.__cinemaExp = {
     isReady: () => readyFlag,
     getState: () => engine ? engine.getState() : null,
-    setMode: (mode) => { if (engine) { engine.setMode(mode); engine.step(0.016, false); } },
-    setPropAnimMode: (mode) => { if (engine) { engine.setPropAnimMode(mode); engine.step(0.016, false); if (engine.app) engine.app.render(); } },
-    setAnimPhase: (rad) => { if (engine) { engine.setAnimPhase(rad); engine.step(0.016, false); if (engine.app) engine.app.render(); } },
-    clearAnimPhase: () => { if (engine) { engine.clearAnimPhase(); engine.step(0.016, false); if (engine.app) engine.app.render(); } },
-    setDiffFreeze: (frozen) => { if (engine) { engine.setDiffFreeze(frozen); engine.step(0.016, false); if (engine.app) engine.app.render(); } },
-    setWeather: (w, instant = true) => { if (engine) { engine.setWeather(w, instant); engine.step(0.016, false); } },
-    setHour: (h) => { if (engine) { engine.setHour(h); engine.step(0.016, false); } },
-    setParallax: (nx, ny, instant = true) => { if (engine) { engine.setParallax(nx, ny, instant); engine.step(0.016, false); } },
-    releaseParallax: () => { if (engine) { engine.releaseParallax(); engine.step(0.016, false); } },
-    setFlag: (k, v) => { if (engine) { engine.setFlag(k, v); engine.step(0.016, false); } },
-    setEvent: (ev, opts = { instant: true }) => { if (engine) { engine.setEvent(ev, opts); engine.step(0.016, false); } },
-    triggerLightning: (strength = 1.0, boltX = 0.56) => { if (engine) { engine.triggerLightning(strength, boltX); engine.step(0.016, false); } },
-    playWonderCeremony: () => { if (engine) engine.playWonderCeremony(); },
+    setMode: (mode) => { if (engine) { engine.setMode(mode); syncAfterSet(false); } },
+    setResMode: (mode) => { if (engine) { engine.setResMode(mode); syncAfterSet(true); } },
+    setPropAnimMode: (mode) => { if (engine) { engine.setPropAnimMode(mode); syncAfterSet(true); } },
+    setZoneStage: (id, stage, opts = { instant: true }) => { if (engine) { engine.setZoneStage(id, stage, opts); syncAfterSet(true); } },
+    setAllStages: (stage, opts = { instant: true }) => { if (engine) { engine.setAllStages(stage, opts); syncAfterSet(true); } },
+    playEvolutionDemo: () => { if (engine) engine.playEvolutionDemo(); },
+    setCameraZoom: (zoom, focusUV) => { if (engine) { engine.setCameraZoom(zoom, focusUV); syncAfterSet(true); } },
+    setAnimPhase: (rad) => { if (engine) { engine.setAnimPhase(rad); syncAfterSet(true); } },
+    clearAnimPhase: () => { if (engine) { engine.clearAnimPhase(); syncAfterSet(true); } },
+    setDiffFreeze: (frozen) => { if (engine) { engine.setDiffFreeze(frozen); syncAfterSet(true); } },
+    setWeather: (w, instant = true) => { if (engine) { engine.setWeather(w, instant); syncAfterSet(false); } },
+    setHour: (h) => { if (engine) { engine.setHour(h); syncAfterSet(false); } },
+    setParallax: (nx, ny, instant = true) => { if (engine) { engine.setParallax(nx, ny, instant); syncAfterSet(false); } },
+    releaseParallax: () => { if (engine) { engine.releaseParallax(); syncAfterSet(false); } },
+    setFlag: (k, v) => { if (engine) { engine.setFlag(k, v); syncAfterSet(false); } },
+    setEvent: (ev, opts = { instant: true }) => { if (engine) { engine.setEvent(ev, opts); syncAfterSet(false); } },
+    triggerLightning: (strength = 1.0, boltX = 0.56) => { if (engine) { engine.triggerLightning(strength, boltX); syncAfterSet(false); } },
+    playWonderCeremony: (fromStage = 1) => { if (engine) engine.playWonderCeremony(fromStage); },
     enterL3: (instant = false) => { if (engine) return engine.enterL3(instant); return false; },
     exitL3: (instant = false) => { if (engine) return engine.exitL3(instant); return false; },
-    setZoneUnlocked: (id, unlocked, opts) => { if (engine) { engine.setZoneUnlocked(id, unlocked, opts); engine.step(0.016, false); } },
+    setZoneUnlocked: (id, unlocked, opts) => { if (engine) { engine.setZoneUnlocked(id, unlocked, opts); syncAfterSet(false); } },
     setHudCollapsed: (c) => setHudCollapsed(c),
-    resetCamera: () => { if (engine) { engine.resetCamera(); engine.step(0.016, false); } },
+    resetCamera: () => { if (engine) { engine.resetCamera(); syncAfterSet(false); } },
     setCaptureFreeze: (frozen) => {
+      captureFrozen = !!frozen;
       if (!engine || !engine.app || !engine.app.ticker) return;
-      if (frozen) engine.app.ticker.stop();
+      if (captureFrozen) engine.app.ticker.stop();
       else engine.app.ticker.start();
     },
     stepFrames: (n = 15, dt = 0.05) => {
@@ -646,7 +869,7 @@
     },
     renderNow: () => {
       if (!engine) return;
-      engine.step(0.016, false);
+      engine.step(0.0, false);
       if (engine.app) engine.app.render();
     },
   };

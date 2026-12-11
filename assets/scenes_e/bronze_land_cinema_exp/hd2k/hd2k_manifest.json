@@ -1,0 +1,532 @@
+{
+  "l2Base": {
+    "file": "l2_base_wild_2k.webp",
+    "source": "raw_scenes/bronze_land/base_wild.png",
+    "width": 2688,
+    "height": 1512,
+    "rect": {
+      "x": 0,
+      "y": 0,
+      "w": 1344,
+      "h": 756
+    },
+    "rect2k": {
+      "x": 0,
+      "y": 0,
+      "w": 2688,
+      "h": 1512
+    },
+    "bytes": 1025696,
+    "rawVsWebpShiftPx": [
+      0.0042,
+      0.0
+    ],
+    "measuredShiftPx": [
+      -0.0375,
+      -0.0608
+    ],
+    "maxAbsShiftPx": 0.0608,
+    "phaseCorrResponse": 0.9545
+  },
+  "zonesStage2": {
+    "farm": {
+      "id": "farm",
+      "stage": 2,
+      "file": "zone_farm_s2_2k.webp",
+      "source": "assets/scenes_e/bronze_land/zone_farm.webp",
+      "width": 960,
+      "height": 320,
+      "rect": {
+        "x": 569,
+        "y": 269,
+        "w": 480,
+        "h": 160
+      },
+      "rect2k": {
+        "x": 1138,
+        "y": 538,
+        "w": 960,
+        "h": 320
+      },
+      "zOrder": 1,
+      "requiresZone": null,
+      "bytes": 141098,
+      "measuredShiftPx": [
+        -0.0425,
+        -0.057
+      ],
+      "maxAbsShiftPx": 0.057,
+      "phaseCorrResponse": 0.9565,
+      "seamBandMeanErrVsFullSR": 1.607,
+      "outerContextMatchDiff": 0.146
+    },
+    "quarry": {
+      "id": "quarry",
+      "stage": 2,
+      "file": "zone_quarry_s2_2k.webp",
+      "source": "assets/scenes_e/bronze_land/zone_quarry.webp",
+      "width": 728,
+      "height": 372,
+      "rect": {
+        "x": 0,
+        "y": 115,
+        "w": 364,
+        "h": 186
+      },
+      "rect2k": {
+        "x": 0,
+        "y": 230,
+        "w": 728,
+        "h": 372
+      },
+      "zOrder": 1,
+      "requiresZone": null,
+      "bytes": 95010,
+      "measuredShiftPx": [
+        -0.0485,
+        -0.0924
+      ],
+      "maxAbsShiftPx": 0.0924,
+      "phaseCorrResponse": 0.9407,
+      "seamBandMeanErrVsFullSR": 1.102,
+      "outerContextMatchDiff": 0.115
+    },
+    "center": {
+      "id": "center",
+      "stage": 2,
+      "file": "zone_center_s2_2k.webp",
+      "source": "assets/scenes_e/bronze_land/zone_center.webp",
+      "width": 1292,
+      "height": 594,
+      "rect": {
+        "x": 374,
+        "y": 59,
+        "w": 646,
+        "h": 297
+      },
+      "rect2k": {
+        "x": 748,
+        "y": 118,
+        "w": 1292,
+        "h": 594
+      },
+      "zOrder": 2,
+      "requiresZone": null,
+      "bytes": 234324,
+      "measuredShiftPx": [
+        -0.046,
+        -0.0492
+      ],
+      "maxAbsShiftPx": 0.0492,
+      "phaseCorrResponse": 0.9784,
+      "seamBandMeanErrVsFullSR": 1.135,
+      "outerContextMatchDiff": 0.056
+    },
+    "industry": {
+      "id": "industry",
+      "stage": 2,
+      "file": "zone_industry_s2_2k.webp",
+      "source": "assets/scenes_e/bronze_land_cinema_exp/l2_industry_clean_people.webp",
+      "width": 1132,
+      "height": 514,
+      "rect": {
+        "x": 74,
+        "y": 312,
+        "w": 566,
+        "h": 257
+      },
+      "rect2k": {
+        "x": 148,
+        "y": 624,
+        "w": 1132,
+        "h": 514
+      },
+      "zOrder": 3,
+      "requiresZone": null,
+      "bytes": 265424,
+      "measuredShiftPx": [
+        -0.0436,
+        -0.1022
+      ],
+      "maxAbsShiftPx": 0.1022,
+      "phaseCorrResponse": 0.9568,
+      "seamBandMeanErrVsFullSR": 1.773,
+      "outerContextMatchDiff": 0.068
+    },
+    "river": {
+      "id": "river",
+      "stage": 2,
+      "file": "zone_river_s2_2k.webp",
+      "source": "assets/scenes_e/bronze_land_cinema_exp/l2_river_clean_people.webp",
+      "width": 1916,
+      "height": 996,
+      "rect": {
+        "x": 280,
+        "y": 258,
+        "w": 958,
+        "h": 498
+      },
+      "rect2k": {
+        "x": 560,
+        "y": 516,
+        "w": 1916,
+        "h": 996
+      },
+      "zOrder": 4,
+      "requiresZone": null,
+      "bytes": 644850,
+      "measuredShiftPx": [
+        -0.035,
+        -0.0739
+      ],
+      "maxAbsShiftPx": 0.0739,
+      "phaseCorrResponse": 0.9532,
+      "seamBandMeanErrVsFullSR": 1.638,
+      "outerContextMatchDiff": 0.056
+    },
+    "wonder_bronze": {
+      "id": "wonder_bronze",
+      "stage": 2,
+      "file": "zone_wonder_bronze_s2_2k.webp",
+      "source": "assets/scenes_e/bronze_land/zone_wonder_bronze.webp",
+      "width": 584,
+      "height": 352,
+      "rect": {
+        "x": 525,
+        "y": 45,
+        "w": 292,
+        "h": 176
+      },
+      "rect2k": {
+        "x": 1050,
+        "y": 90,
+        "w": 584,
+        "h": 352
+      },
+      "zOrder": 5,
+      "requiresZone": "center",
+      "bytes": 53242,
+      "measuredShiftPx": [
+        -0.0423,
+        -0.0375
+      ],
+      "maxAbsShiftPx": 0.0423,
+      "phaseCorrResponse": 0.9923,
+      "seamBandMeanErrVsFullSR": 1.185,
+      "outerContextMatchDiff": 0.148
+    }
+  },
+  "l3RiverCleanBase": {
+    "file": "l3_river_clean_base_2k.webp",
+    "source": "assets/scenes_e/bronze_land_cinema_exp/l3_river_clean/base.webp",
+    "width": 2688,
+    "height": 1512,
+    "rect": {
+      "x": 0,
+      "y": 0,
+      "w": 1344,
+      "h": 756
+    },
+    "rect2k": {
+      "x": 0,
+      "y": 0,
+      "w": 2688,
+      "h": 1512
+    },
+    "bytes": 704362,
+    "measuredShiftPx": [
+      -0.054,
+      -0.0804
+    ],
+    "maxAbsShiftPx": 0.0804,
+    "phaseCorrResponse": 0.9537
+  },
+  "l3Props": {
+    "ship": {
+      "file": "prop_l3_ship_2k.webp",
+      "source": "assets/scenes_e/bronze_land_cinema_exp/props/prop_l3_ship.webp",
+      "width": 826,
+      "height": 1014,
+      "sceneRect": [
+        834,
+        155,
+        413,
+        507
+      ],
+      "sceneRect2k": [
+        1668,
+        310,
+        826,
+        1014
+      ],
+      "bytes": 199666,
+      "measuredShiftPx": [
+        0.0026,
+        -0.0709
+      ],
+      "maxAbsShiftPx": 0.0709,
+      "phaseCorrResponse": 0.9473
+    },
+    "dockOccluder": {
+      "file": "prop_l3_dock_occluder_2k.webp",
+      "source": "assets/scenes_e/bronze_land_cinema_exp/props/prop_l3_dock_occluder.webp",
+      "rgbSource": "l3_river_clean_base_2k.webp (bit-exact slice + Voronoi edge bleed)",
+      "width": 400,
+      "height": 320,
+      "sceneRect": [
+        810,
+        520,
+        200,
+        160
+      ],
+      "sceneRect2k": [
+        1620,
+        1040,
+        400,
+        320
+      ],
+      "bytes": 34170,
+      "measuredShiftPx": [
+        0.055,
+        -0.0949
+      ],
+      "maxAbsShiftPx": 0.0949,
+      "phaseCorrResponse": 0.94
+    },
+    "lantern": {
+      "file": "prop_l3_lantern_2k.webp",
+      "source": "assets/scenes_e/bronze_land_cinema_exp/props/prop_l3_lantern.webp",
+      "width": 80,
+      "height": 116,
+      "sceneRect": [
+        354,
+        358,
+        40,
+        58
+      ],
+      "sceneRect2k": [
+        708,
+        716,
+        80,
+        116
+      ],
+      "lossless": true,
+      "bytes": 7040,
+      "measuredShiftPx": [
+        -0.0594,
+        -0.0811
+      ],
+      "maxAbsShiftPx": 0.0811,
+      "phaseCorrResponse": 1.0928
+    }
+  },
+  "version": 1,
+  "scale": 2.0,
+  "sourceResolution": [
+    1344,
+    756
+  ],
+  "resolution": [
+    2688,
+    1512
+  ],
+  "model": {
+    "name": "2xNomosUni_compact_otf_medium.onnx",
+    "architecture": "SRVGGNetCompact (native 2x) + Low-Frequency Color Lock (sigma=16)",
+    "sha256Prefix": "75c3f46fb2efd586",
+    "colorLockSigma2K": 16.0,
+    "alphaModeZones": "INTER_CUBIC",
+    "alphaModeCutouts": "2xNomosUni neural alpha SR + deadzone lock"
+  },
+  "maxShiftPx": 0.1022,
+  "totalBytes": 3955600,
+  "totalMB": 3.772,
+  "zonesStage1": {
+    "farm": {
+      "id": "farm",
+      "stage": 1,
+      "file": "zone_farm_s1_2k.webp",
+      "source": "assets/scenes_e/bronze_land_cinema_exp/stages/zone_farm_s1.webp",
+      "width": 932,
+      "height": 280,
+      "rect": {
+        "x": 573,
+        "y": 270,
+        "w": 466,
+        "h": 140
+      },
+      "rect2k": {
+        "x": 1146,
+        "y": 540,
+        "w": 932,
+        "h": 280
+      },
+      "zOrder": 1,
+      "requiresZone": null,
+      "bytes": 121666,
+      "measuredShiftPx": [
+        -0.0328,
+        -0.0712
+      ],
+      "maxAbsShiftPx": 0.0712,
+      "phaseCorrResponse": 0.9354,
+      "seamBandMeanErrVsFullSR": 2.094,
+      "outerContextMatchDiff": 3.073
+    },
+    "quarry": {
+      "id": "quarry",
+      "stage": 1,
+      "file": "zone_quarry_s1_2k.webp",
+      "source": "assets/scenes_e/bronze_land_cinema_exp/stages/zone_quarry_s1.webp",
+      "width": 496,
+      "height": 230,
+      "rect": {
+        "x": 13,
+        "y": 163,
+        "w": 248,
+        "h": 115
+      },
+      "rect2k": {
+        "x": 26,
+        "y": 326,
+        "w": 496,
+        "h": 230
+      },
+      "zOrder": 1,
+      "requiresZone": null,
+      "bytes": 46996,
+      "measuredShiftPx": [
+        0.0019,
+        -0.0336
+      ],
+      "maxAbsShiftPx": 0.0336,
+      "phaseCorrResponse": 0.948,
+      "seamBandMeanErrVsFullSR": 1.557,
+      "outerContextMatchDiff": 2.479
+    },
+    "center": {
+      "id": "center",
+      "stage": 1,
+      "file": "zone_center_s1_2k.webp",
+      "source": "assets/scenes_e/bronze_land_cinema_exp/stages/zone_center_s1.webp",
+      "width": 1170,
+      "height": 384,
+      "rect": {
+        "x": 404,
+        "y": 121,
+        "w": 585,
+        "h": 192
+      },
+      "rect2k": {
+        "x": 808,
+        "y": 242,
+        "w": 1170,
+        "h": 384
+      },
+      "zOrder": 2,
+      "requiresZone": null,
+      "bytes": 166098,
+      "measuredShiftPx": [
+        -0.0123,
+        -0.0549
+      ],
+      "maxAbsShiftPx": 0.0549,
+      "phaseCorrResponse": 0.9544,
+      "seamBandMeanErrVsFullSR": 1.932,
+      "outerContextMatchDiff": 2.561
+    },
+    "industry": {
+      "id": "industry",
+      "stage": 1,
+      "file": "zone_industry_s1_2k.webp",
+      "source": "assets/scenes_e/bronze_land_cinema_exp/stages/zone_industry_s1.webp",
+      "width": 538,
+      "height": 250,
+      "rect": {
+        "x": 192,
+        "y": 367,
+        "w": 269,
+        "h": 125
+      },
+      "rect2k": {
+        "x": 384,
+        "y": 734,
+        "w": 538,
+        "h": 250
+      },
+      "zOrder": 3,
+      "requiresZone": null,
+      "bytes": 68382,
+      "measuredShiftPx": [
+        -0.0471,
+        -0.0489
+      ],
+      "maxAbsShiftPx": 0.0489,
+      "phaseCorrResponse": 0.9626,
+      "seamBandMeanErrVsFullSR": 3.111,
+      "outerContextMatchDiff": 3.453
+    },
+    "river": {
+      "id": "river",
+      "stage": 1,
+      "file": "zone_river_s1_2k.webp",
+      "source": "assets/scenes_e/bronze_land_cinema_exp/stages/zone_river_s1.webp",
+      "width": 634,
+      "height": 352,
+      "rect": {
+        "x": 616,
+        "y": 447,
+        "w": 317,
+        "h": 176
+      },
+      "rect2k": {
+        "x": 1232,
+        "y": 894,
+        "w": 634,
+        "h": 352
+      },
+      "zOrder": 4,
+      "requiresZone": null,
+      "bytes": 98332,
+      "measuredShiftPx": [
+        -0.0876,
+        -0.098
+      ],
+      "maxAbsShiftPx": 0.098,
+      "phaseCorrResponse": 0.9612,
+      "seamBandMeanErrVsFullSR": 2.282,
+      "outerContextMatchDiff": 2.833
+    },
+    "wonder_bronze": {
+      "id": "wonder_bronze",
+      "stage": 1,
+      "file": "zone_wonder_bronze_s1_2k.webp",
+      "source": "assets/scenes_e/bronze_land_cinema_exp/stages/zone_wonder_bronze_s1.webp",
+      "width": 584,
+      "height": 324,
+      "rect": {
+        "x": 526,
+        "y": 33,
+        "w": 292,
+        "h": 162
+      },
+      "rect2k": {
+        "x": 1052,
+        "y": 66,
+        "w": 584,
+        "h": 324
+      },
+      "zOrder": 5,
+      "requiresZone": "center",
+      "bytes": 49244,
+      "measuredShiftPx": [
+        -0.0107,
+        -0.0481
+      ],
+      "maxAbsShiftPx": 0.0481,
+      "phaseCorrResponse": 0.9649,
+      "seamBandMeanErrVsFullSR": 1.106,
+      "outerContextMatchDiff": 1.474
+    }
+  }
+}

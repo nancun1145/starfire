@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 3,
   "experiment": "style-e-cinema-depth",
   "baseL2Dir": "./assets/scenes_e/bronze_land",
   "baseL3RiverDir": "./assets/scenes_e/bronze_land_l3_river",
@@ -28,6 +28,10 @@
   },
   "propsMeta": "props/props_meta.json",
   "walkersMeta": "actors/walkers_6f.json",
+  "l3DockPortersMeta": "actors/l3_dock_porters_8f.json",
+  "l2SmithsMeta": "actors/l2_smiths_6f.json",
+  "stagesMeta": "stages/stages_manifest.json",
+  "hd2kMeta": "hd2k/hd2k_manifest.json",
   "plane1": {
     "plane1Width": 1536,
     "plane1Height": 420,

@@ -1,0 +1,41 @@
+{
+  "image": "l3_dock_porters_8f.webp",
+  "cols": 8,
+  "rows": 2,
+  "frameWidth": 160,
+  "frameHeight": 160,
+  "anchor": [
+    80,
+    150
+  ],
+  "fps": 6.8,
+  "facing": "right",
+  "walkFrames": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "idleFrames": [
+    6,
+    7
+  ],
+  "variants": [
+    {
+      "row": 0,
+      "id": "amphora_porter",
+      "label": "码头陶罐搬运工",
+      "charHeightPx": 132,
+      "maxFootYDriftPx": 0
+    },
+    {
+      "row": 1,
+      "id": "crate_sailor",
+      "label": "码头木箱水手",
+      "charHeightPx": 133,
+      "maxFootYDriftPx": 0
+    }
+  ]
+}
