@@ -1,0 +1,355 @@
+{
+  "schemaVersion": "1.0",
+  "timestampUtc": "2026-12-11T04:54:47Z",
+  "overallPass": true,
+  "exitCode": 0,
+  "target": {
+    "url": "http://127.0.0.1:36277/exp_tech_lab/tech_frontier_poc.html?tab=m2",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "deviceScaleFactor": 1.0,
+    "screenshotSelector": "#stageMount canvas",
+    "offlineMode": false
+  },
+  "environment": {
+    "analysisPython": "/usr/bin/python3",
+    "playwrightPython": "/opt/pyenv/shims/python3",
+    "unifiedProcess": false
+  },
+  "enabledChecks": [
+    "bg_rigidity",
+    "char_luma",
+    "ocean_warm",
+    "runtime",
+    "board"
+  ],
+  "checks": {
+    "bg_rigidity": {
+      "enabled": true,
+      "passed": true,
+      "thresholds": {
+        "maxMean": 0.01,
+        "maxPeak": 0.0,
+        "diffAmplify": 10.0
+      },
+      "metrics": {
+        "meanAbsDiff": 0.0,
+        "maxAbsDiff": 0.0,
+        "p99AbsDiff": 0.0,
+        "changedBgPixels": 0,
+        "changedBgPct": 0.0,
+        "auditedBgPixels": 860165,
+        "totalImagePixels": 1095570,
+        "fullFrameMeanAbsDiff": 2.114548,
+        "fullFrameMaxAbsDiff": 181.0,
+        "peakBgCoord": [
+          0,
+          0
+        ],
+        "worstPair": "frameA_vs_frameB"
+      },
+      "pairs": [
+        {
+          "pair": "frameA_vs_frameB",
+          "meanAbsDiff": 0.0,
+          "maxAbsDiff": 0.0,
+          "p99AbsDiff": 0.0,
+          "changedBgPixels": 0,
+          "changedBgPct": 0.0,
+          "fullFrameMeanAbsDiff": 2.114548,
+          "fullFrameMaxAbsDiff": 181.0,
+          "peakBgCoord": [
+            0,
+            0
+          ]
+        }
+      ],
+      "excludeRectsPx": [
+        [
+          869,
+          155,
+          445,
+          529
+        ]
+      ],
+      "includeRectsPx": [],
+      "artifacts": {
+        "diffHeatmap10x": "/home/antigravity/nancun1145/starfire/exp_tech_lab/qa_run_poc/bg_diff_10x.png"
+      }
+    },
+    "char_luma": {
+      "enabled": true,
+      "passed": true,
+      "thresholds": {
+        "minDeltaPct": -18.0,
+        "maxDeltaPct": 15.0
+      },
+      "pairs": [
+        {
+          "name": "Ship Furled Sail vs Stone Bridge Arch",
+          "frame": "frameA",
+          "passed": true,
+          "charRectPx": [
+            959,
+            264,
+            197,
+            47
+          ],
+          "groundRectPx": [
+            634,
+            218,
+            170,
+            62
+          ],
+          "charLuma": 124.0698,
+          "groundLuma": 143.7549,
+          "relDeltaPct": -13.6935,
+          "charValidPixels": 9259,
+          "charTotalPixels": 9259,
+          "groundValidPixels": 10540,
+          "groundTotalPixels": 10540,
+          "thresholds": {
+            "minDeltaPct": -18.0,
+            "maxDeltaPct": 15.0
+          },
+          "failureReason": null
+        },
+        {
+          "name": "Dock Occluder Cutout vs Pier Deck",
+          "frame": "frameA",
+          "passed": true,
+          "charRectPx": [
+            846,
+            559,
+            141,
+            78
+          ],
+          "groundRectPx": [
+            677,
+            559,
+            141,
+            78
+          ],
+          "charLuma": 121.7457,
+          "groundLuma": 143.7936,
+          "relDeltaPct": -15.333,
+          "charValidPixels": 10998,
+          "charTotalPixels": 10998,
+          "groundValidPixels": 10998,
+          "groundTotalPixels": 10998,
+          "thresholds": {
+            "minDeltaPct": -18.0,
+            "maxDeltaPct": 15.0
+          },
+          "failureReason": null
+        }
+      ],
+      "summary": {
+        "totalPairs": 2,
+        "passedPairs": 2,
+        "minRelDeltaPct": -15.333,
+        "maxRelDeltaPct": -13.6935
+      }
+    },
+    "ocean_warm": {
+      "enabled": true,
+      "passed": true,
+      "sourceFrame": "/home/antigravity/nancun1145/starfire/exp_tech_lab/qa_run_poc/frame_ocean.png",
+      "thresholds": {
+        "rRatio": 1.15,
+        "rDiffMin": 18.0,
+        "rMin": 40.0,
+        "maxWarmPct": 0.0
+      },
+      "metrics": {
+        "warmPixels": 0,
+        "totalPixels": 921600,
+        "warmPct": 0.0,
+        "warmPctFormatted": "0.0000%",
+        "magentaPixelsInfo": 0,
+        "hotspotBboxPx": null,
+        "sampleOffendingPixels": []
+      },
+      "oceanRectPx": [
+        0,
+        0,
+        1280,
+        720
+      ],
+      "excludeRectsPx": [],
+      "artifacts": {
+        "warmOverlay": null
+      }
+    },
+    "runtime": {
+      "enabled": true,
+      "passed": true,
+      "failureReasons": [],
+      "thresholds": {
+        "maxConsoleErrors": 0,
+        "maxPageErrors": 0,
+        "maxHttpErrors": 0,
+        "maxRequestFailed": 0,
+        "minTickers": 1,
+        "maxTickers": 1,
+        "maxWebGLContexts": 1,
+        "requireWebGL2": true
+      },
+      "metrics": {
+        "consoleErrors": 0,
+        "consoleWarningsInfo": 4,
+        "pageErrors": 0,
+        "httpErrors": 0,
+        "requestFailed": 0,
+        "activeRafLoops": 1,
+        "maxRafCallbacksPerFrame": 1,
+        "rafCallsPerSecond": 5.48,
+        "rafFramesObserved": 4,
+        "windowElapsedMs": 730.4,
+        "activeWebGLContexts": 1,
+        "activeWebGL2Contexts": 1,
+        "totalWebGLContextsCreated": 1,
+        "probeWebGLContextsIgnored": 2,
+        "detachedUnlostWebGLContexts": 0,
+        "perFrameCountsSample": [
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "errors": {
+        "consoleErrors": [],
+        "pageErrors": [],
+        "httpErrors": [],
+        "requestFailed": []
+      },
+      "webglContextsDetail": [
+        {
+          "id": 1,
+          "type": "webgl",
+          "isWebGL2": false,
+          "width": 0,
+          "height": 0,
+          "isConnected": false,
+          "isLost": true,
+          "isProbe": true
+        },
+        {
+          "id": 2,
+          "type": "webgl2",
+          "isWebGL2": true,
+          "width": 0,
+          "height": 0,
+          "isConnected": false,
+          "isLost": false,
+          "isProbe": true
+        },
+        {
+          "id": 3,
+          "type": "webgl2",
+          "isWebGL2": true,
+          "width": 1344,
+          "height": 756,
+          "isConnected": true,
+          "isLost": false,
+          "isProbe": false
+        }
+      ]
+    },
+    "board": {
+      "enabled": true,
+      "passed": true,
+      "boardPath": "/home/antigravity/nancun1145/starfire/exp_tech_lab/qa_run_poc/qa_regression_board.png",
+      "zoomFactor": 2,
+      "zoomRois": [
+        {
+          "label": "SimpleMesh Sail & Masthead Pennant",
+          "frame": "frameA",
+          "rectPx": [
+            916,
+            163,
+            311,
+            187
+          ],
+          "zoomFactor": 2,
+          "localLuma": 125.59,
+          "localMeanDiff": 18.0603,
+          "localBgMeanDiff": null,
+          "badgeText": "FG EXCL (18.06)"
+        },
+        {
+          "label": "Dock Occluder & Ship Hull Seam",
+          "frame": "frameA",
+          "rectPx": [
+            818,
+            528,
+            254,
+            156
+          ],
+          "zoomFactor": 2,
+          "localLuma": 94.75,
+          "localMeanDiff": 6.6046,
+          "localBgMeanDiff": 0.0,
+          "badgeText": "bgDiff=0.0000"
+        },
+        {
+          "label": "Static Stone Bridge Arch Masonry",
+          "frame": "frameA",
+          "rectPx": [
+            338,
+            186,
+            282,
+            171
+          ],
+          "zoomFactor": 2,
+          "localLuma": 140.09,
+          "localMeanDiff": 0.0,
+          "localBgMeanDiff": 0.0,
+          "badgeText": "bgDiff=0.0000"
+        },
+        {
+          "label": "Luma: Ship Furled Sail vs Stone Bridge Arch",
+          "frame": "frameA",
+          "rectPx": [
+            610,
+            194,
+            570,
+            141
+          ],
+          "zoomFactor": 2,
+          "localLuma": 137.06,
+          "localMeanDiff": 11.6984,
+          "localBgMeanDiff": 0.0,
+          "badgeText": "PASS -13.7%"
+        },
+        {
+          "label": "Luma: Dock Occluder Cutout vs Pier Deck",
+          "frame": "frameA",
+          "rectPx": [
+            653,
+            535,
+            358,
+            126
+          ],
+          "zoomFactor": 2,
+          "localLuma": 117.0,
+          "localMeanDiff": 2.1976,
+          "localBgMeanDiff": 0.0,
+          "badgeText": "PASS -15.3%"
+        }
+      ]
+    }
+  },
+  "artifacts": {
+    "reportJson": "/home/antigravity/nancun1145/starfire/exp_tech_lab/qa_run_poc/qa_report.json",
+    "boardPng": "/home/antigravity/nancun1145/starfire/exp_tech_lab/qa_run_poc/qa_regression_board.png",
+    "frameA": "/home/antigravity/nancun1145/starfire/exp_tech_lab/qa_run_poc/frame_a.png",
+    "frameB": "/home/antigravity/nancun1145/starfire/exp_tech_lab/qa_run_poc/frame_b.png",
+    "bgDiff10x": "/home/antigravity/nancun1145/starfire/exp_tech_lab/qa_run_poc/bg_diff_10x.png",
+    "oceanFrame": "/home/antigravity/nancun1145/starfire/exp_tech_lab/qa_run_poc/frame_ocean.png",
+    "oceanWarmOverlay": null
+  }
+}

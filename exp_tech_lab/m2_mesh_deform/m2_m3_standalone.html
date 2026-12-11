@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tech Frontier Lab — M2 SimpleMesh Cloth Deform &amp; M3 Planar Water Reflection</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #0b1118;
+      color: #e6dfd2;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+    }
+    body.headless {
+      background: #000;
+      display: block;
+      overflow: hidden;
+    }
+    body.headless .toolbar,
+    body.headless .stats-bar { display: none !important; }
+    body.headless #stageHost {
+      width: 1344px;
+      height: 756px;
+      margin: 0;
+      border: none;
+    }
+    body.headless #stageHost canvas {
+      width: 1344px !important;
+      height: 756px !important;
+    }
+    .toolbar {
+      width: 100%;
+      max-width: 1344px;
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 14px;
+      align-items: center;
+      background: #131c27;
+      border-bottom: 1px solid #263547;
+    }
+    .toolbar h1 {
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: #f0c674;
+      margin-right: 8px;
+    }
+    .group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: #b7c4d3;
+    }
+    button, select {
+      background: #1d2b3b;
+      color: #e6dfd2;
+      border: 1px solid #354b65;
+      border-radius: 5px;
+      padding: 5px 10px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    button.active {
+      background: #c77d2b;
+      border-color: #f2b76b;
+      color: #0b1118;
+      font-weight: 700;
+    }
+    button:hover { border-color: #f0c674; }
+    input[type="range"] { width: 100px; accent-color: #f0c674; }
+    #stageHost {
+      width: 100%;
+      max-width: 1344px;
+      aspect-ratio: 16 / 9;
+      background: #000;
+      border: 1px solid #263547;
+      margin-top: 10px;
+      position: relative;
+    }
+    .stats-bar {
+      width: 100%;
+      max-width: 1344px;
+      padding: 10px 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      color: #9dc5dc;
+      background: #101822;
+      border: 1px solid #223042;
+      margin-top: 8px;
+      white-space: pre-wrap;
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar" id="toolbar">
+    <h1>STARFIRE TECH LAB</h1>
+    <div class="group">
+      <button id="btnModeM2">Module 2: SimpleMesh</button>
+      <button id="btnModeM3">Module 3: Water Reflection</button>
+    </div>
+    <div class="group">
+      <label>Wind <input id="rngWind" type="range" min="0" max="1" step="0.05" value="0.6" /></label>
+      <span id="lblWind">0.60</span>
+    </div>
+    <div class="group" id="grpM2">
+      <button id="btnDeform" class="active">Deform: ON</button>
+      <button id="btnWire">Wireframe: OFF</button>
+    </div>
+    <div class="group" id="grpM3">
+      <select id="selMood">
+        <option value="noon">Noon</option>
+        <option value="dusk" selected>Dusk</option>
+        <option value="night">Night</option>
+        <option value="storm">Storm</option>
+      </select>
+      <button id="btnRefl" class="active">Reflection: ON</button>
+      <button id="btnLanterns" class="active">Sky Lanterns: ON</button>
+      <button id="btnBolt">Flash Lightning</button>
+      <button id="btnBench">Benchmark GPU</button>
+    </div>
+  </div>
+
+  <div id="stageHost"></div>
+  <div class="stats-bar" id="statsBar">Initializing PixiJS WebGL2...</div>
+
+  <script src="../../js/vendor/pixi-legacy.min.js"></script>
+  <script src="./m2_module.js"></script>
+  <script src="../m3_water_reflection/m3_module.js"></script>
+  <script>
+    (function () {
+      const params = new URLSearchParams(window.location.search);
+      const isHeadless = params.get('headless') === '1';
+      if (isHeadless) document.body.classList.add('headless');
+
+      let currentMode = params.get('mode') === 'm2' ? 'm2' : 'm3';
+      let currentCtrl = null;
+      let uiState = { wind: 0.6, deform: true, wire: false, mood: 'dusk', refl: true, lanterns: true };
+
+      const stageHost = document.getElementById('stageHost');
+      const statsBar = document.getElementById('statsBar');
+
+      async function initMode(mode, extraOpts) {
+        if (currentCtrl) {
+          currentCtrl.destroy();
+          currentCtrl = null;
+        }
+        currentMode = mode;
+        const baseOpts = Object.assign({
+          assetsBase: '../../assets/scenes_e/bronze_land_cinema_exp',
+          galleyUrl: '../../assets/scenes_e/bronze_land/bronze_galley_8dir_4f.webp',
+          autoPlay: !isHeadless,
+          preserveDrawingBuffer: true
+        }, extraOpts || {});
+
+        if (mode === 'm2') {
+          currentCtrl = await window.TechLabM2.mount(stageHost, baseOpts);
+        } else {
+          currentCtrl = await window.TechLabM3.mount(stageHost, baseOpts);
+        }
+
+        document.getElementById('btnModeM2').classList.toggle('active', mode === 'm2');
+        document.getElementById('btnModeM3').classList.toggle('active', mode === 'm3');
+        document.getElementById('grpM2').style.display = mode === 'm2' ? 'flex' : 'none';
+        document.getElementById('grpM3').style.display = mode === 'm3' ? 'flex' : 'none';
+        updateStatsBar();
+        return currentCtrl;
+      }
+
+      function updateStatsBar(extraText) {
+        if (!currentCtrl || isHeadless) return;
+        const s = currentCtrl.getStats();
+        statsBar.textContent = JSON.stringify(s, null, 2) + (extraText ? '\n\n' + extraText : '');
+      }
+
+      // Wire interactive toolbar controls
+      document.getElementById('btnModeM2').onclick = () => initMode('m2', { wind: uiState.wind, enableMeshDeform: uiState.deform, showWireframe: uiState.wire });
+      document.getElementById('btnModeM3').onclick = () => initMode('m3', { wind: uiState.wind, mood: uiState.mood, reflectionEnabled: uiState.refl, skyLanterns: uiState.lanterns });
+
+      const rngWind = document.getElementById('rngWind');
+      rngWind.oninput = () => {
+        uiState.wind = parseFloat(rngWind.value);
+        document.getElementById('lblWind').textContent = uiState.wind.toFixed(2);
+        if (currentCtrl) currentCtrl.setWind(uiState.wind);
+        updateStatsBar();
+      };
+
+      const btnDeform = document.getElementById('btnDeform');
+      btnDeform.onclick = () => {
+        uiState.deform = !uiState.deform;
+        btnDeform.textContent = 'Deform: ' + (uiState.deform ? 'ON' : 'OFF');
+        btnDeform.classList.toggle('active', uiState.deform);
+        if (currentMode === 'm2' && currentCtrl) currentCtrl.setMeshDeform(uiState.deform);
+        updateStatsBar();
+      };
+
+      const btnWire = document.getElementById('btnWire');
+      btnWire.onclick = () => {
+        uiState.wire = !uiState.wire;
+        btnWire.textContent = 'Wireframe: ' + (uiState.wire ? 'ON' : 'OFF');
+        btnWire.classList.toggle('active', uiState.wire);
+        if (currentMode === 'm2' && currentCtrl) currentCtrl.setWireframe(uiState.wire);
+        updateStatsBar();
+      };
+
+      const selMood = document.getElementById('selMood');
+      selMood.onchange = () => {
+        uiState.mood = selMood.value;
+        if (currentMode === 'm3' && currentCtrl) currentCtrl.setMood(uiState.mood);
+        updateStatsBar();
+      };
+
+      const btnRefl = document.getElementById('btnRefl');
+      btnRefl.onclick = () => {
+        uiState.refl = !uiState.refl;
+        btnRefl.textContent = 'Reflection: ' + (uiState.refl ? 'ON' : 'OFF');
+        btnRefl.classList.toggle('active', uiState.refl);
+        if (currentMode === 'm3' && currentCtrl) currentCtrl.setReflectionEnabled(uiState.refl);
+        updateStatsBar();
+      };
+
+      const btnLanterns = document.getElementById('btnLanterns');
+      btnLanterns.onclick = () => {
+        uiState.lanterns = !uiState.lanterns;
+        btnLanterns.textContent = 'Sky Lanterns: ' + (uiState.lanterns ? 'ON' : 'OFF');
+        btnLanterns.classList.toggle('active', uiState.lanterns);
+        if (currentMode === 'm3' && currentCtrl) currentCtrl.setSkyLanterns(uiState.lanterns);
+        updateStatsBar();
+      };
+
+      document.getElementById('btnBolt').onclick = () => {
+        if (currentMode === 'm3' && currentCtrl) {
+          currentCtrl.triggerLightning(1.0);
+          setTimeout(() => { if (currentMode === 'm3' && currentCtrl) currentCtrl.triggerLightning(0.0); }, 280);
+        }
+      };
+
+      document.getElementById('btnBench').onclick = () => {
+        if (currentMode === 'm3' && currentCtrl) {
+          const res = currentCtrl.benchmarkGpuMs(40);
+          updateStatsBar('BENCHMARK:\n' + JSON.stringify(res, null, 2));
+        }
+      };
+
+      window.initMode = initMode;
+      window.__techLabReady = initMode(currentMode, {
+        wind: uiState.wind,
+        mood: uiState.mood,
+        reflectionEnabled: uiState.refl,
+        skyLanterns: uiState.lanterns
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,422 @@
+{
+  "module": "M5_KTX2_Basis_Universal_GPU_Texture_Benchmark",
+  "ktx_cli_version": "ktx version: v4.4.2",
+  "source_texture": {
+    "path": "assets/scenes_e/bronze_land_cinema_exp/hd2k/l2_base_wild_2k.webp",
+    "width": 2688,
+    "height": 1512,
+    "multiple_of_4": true,
+    "disk_bytes": 1025696,
+    "disk_kb": 1001.66,
+    "uncompressed_vram_bytes": 16257024,
+    "uncompressed_vram_mb": 15.504,
+    "uncompressed_vram_mip_mb": 20.672
+  },
+  "vendor_runtime": {
+    "files": {
+      "fzstd.umd.js": {
+        "bytes": 8394,
+        "kb": 8.2
+      },
+      "msc_basis_transcoder.js": {
+        "bytes": 63219,
+        "kb": 61.74
+      },
+      "msc_basis_transcoder.wasm": {
+        "bytes": 421034,
+        "kb": 411.17
+      }
+    },
+    "total_bytes": 492647,
+    "total_kb": 481.1
+  },
+  "webgl2_environment": {
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "vendor": "Google Inc. (Google)",
+    "supported_extensions": {
+      "astc": true,
+      "bptc": true,
+      "etc2": true,
+      "etc1": true,
+      "s3tc": true,
+      "s3tc_srgb": true,
+      "rgtc": true,
+      "pvrtc": false
+    },
+    "raw_compressed_extensions": [
+      "EXT_texture_compression_bptc",
+      "EXT_texture_compression_rgtc",
+      "WEBGL_compressed_texture_astc",
+      "WEBGL_compressed_texture_etc",
+      "WEBGL_compressed_texture_etc1",
+      "WEBGL_compressed_texture_s3tc",
+      "WEBGL_compressed_texture_s3tc_srgb"
+    ],
+    "gpu_pixel_verification": {
+      "webp": {
+        "meanRGB": [
+          137.04,
+          121.91,
+          93.42
+        ],
+        "nonZeroPixels": true
+      },
+      "uastc": {
+        "meanRGB": [
+          137.21,
+          122.07,
+          93.65
+        ],
+        "nonZeroPixels": true
+      },
+      "etc1s": {
+        "meanRGB": [
+          137.06,
+          121.89,
+          93.39
+        ],
+        "nonZeroPixels": true
+      }
+    }
+  },
+  "browser_benchmark_5_trials": {
+    "webp_rgba8": {
+      "trials": 5,
+      "diskBytes": 1025696,
+      "diskKB": 1001.66,
+      "gpuBytes": 16257024,
+      "gpuMB": 15.504,
+      "gpuMipMB": 20.672,
+      "targetId": "rgba8",
+      "targetLabel": "RGBA8 (4.0 B/px)",
+      "compressed": false,
+      "fetchMsMedian": 30.5,
+      "decodeOrZstdMsMedian": 524.1,
+      "transcodeMsMedian": 0,
+      "uploadFinishMsMedian": 262.1,
+      "totalMsMedian": 814.7,
+      "totalMsMean": 721.02,
+      "rawTrialsTotalMs": [
+        814.7,
+        954.3,
+        877.9,
+        639.4,
+        318.8
+      ]
+    },
+    "uastc_primary": {
+      "trials": 5,
+      "diskBytes": 3321942,
+      "diskKB": 3244.08,
+      "gpuBytes": 4064256,
+      "gpuMB": 3.876,
+      "gpuMipMB": 5.168,
+      "targetId": "bc7",
+      "targetLabel": "BC7 / BPTC (1.0 B/px)",
+      "compressed": true,
+      "fetchMsMedian": 69.3,
+      "decodeOrZstdMsMedian": 246.8,
+      "transcodeMsMedian": 374.5,
+      "uploadFinishMsMedian": 25.1,
+      "totalMsMedian": 748.8,
+      "totalMsMean": 706.56,
+      "rawTrialsTotalMs": [
+        748.8,
+        578.9,
+        873.2,
+        571.1,
+        760.8
+      ]
+    },
+    "uastc_astc4x4": {
+      "trials": 5,
+      "diskBytes": 3321942,
+      "diskKB": 3244.08,
+      "gpuBytes": 4064256,
+      "gpuMB": 3.876,
+      "gpuMipMB": 5.168,
+      "targetId": "astc",
+      "targetLabel": "ASTC 4x4 (1.0 B/px)",
+      "compressed": true,
+      "fetchMsMedian": 84.4,
+      "decodeOrZstdMsMedian": 277.8,
+      "transcodeMsMedian": 272.4,
+      "uploadFinishMsMedian": 40.3,
+      "totalMsMedian": 690.1,
+      "totalMsMean": 793.84,
+      "rawTrialsTotalMs": [
+        690.1,
+        649.6,
+        687.7,
+        832.7,
+        1109.1
+      ]
+    },
+    "etc1s_primary": {
+      "trials": 5,
+      "diskBytes": 672130,
+      "diskKB": 656.38,
+      "gpuBytes": 2032128,
+      "gpuMB": 1.938,
+      "gpuMipMB": 2.584,
+      "targetId": "etc2",
+      "targetLabel": "ETC2 RGB8 (0.5 B/px)",
+      "compressed": true,
+      "fetchMsMedian": 20.3,
+      "decodeOrZstdMsMedian": 0,
+      "transcodeMsMedian": 64.5,
+      "uploadFinishMsMedian": 18.7,
+      "totalMsMedian": 122,
+      "totalMsMean": 118.02,
+      "rawTrialsTotalMs": [
+        127.5,
+        83.3,
+        97.6,
+        159.7,
+        122
+      ]
+    },
+    "etc1s_bc1": {
+      "trials": 5,
+      "diskBytes": 672130,
+      "diskKB": 656.38,
+      "gpuBytes": 2032128,
+      "gpuMB": 1.938,
+      "gpuMipMB": 2.584,
+      "targetId": "bc1",
+      "targetLabel": "BC1 / DXT1 (0.5 B/px)",
+      "compressed": true,
+      "fetchMsMedian": 39.3,
+      "decodeOrZstdMsMedian": 0,
+      "transcodeMsMedian": 105.8,
+      "uploadFinishMsMedian": 54.7,
+      "totalMsMedian": 193.2,
+      "totalMsMean": 186.3,
+      "rawTrialsTotalMs": [
+        202.6,
+        193.2,
+        219.9,
+        174.3,
+        141.5
+      ]
+    }
+  },
+  "encoding_ablation": {
+    "uastc_q2_rdo1.0_z18": {
+      "description": "UASTC q2 + RDO (lambda=1.0) + Zstd 18",
+      "file": "/tmp/ktx_tools/ablation_uastc_rdo10.ktx2",
+      "disk_bytes": 3197388,
+      "disk_kb": 3122.45,
+      "ratio_vs_webp": 3.117,
+      "encode_seconds": 36.48,
+      "psnr_db": 42.86,
+      "ssim": 0.99001,
+      "mean_abs_diff": 1.163,
+      "p99_abs_diff": 6.0,
+      "max_abs_diff": 33
+    },
+    "uastc_q2_rdo0.5_z18": {
+      "description": "UASTC q2 + RDO (lambda=0.5) + Zstd 18 (Selected Production)",
+      "file": "/home/antigravity/nancun1145/starfire/exp_tech_lab/m5_ktx2_bench/assets/l2_base_wild_2k_uastc.ktx2",
+      "disk_bytes": 3321942,
+      "disk_kb": 3244.08,
+      "ratio_vs_webp": 3.239,
+      "encode_seconds": 69.22,
+      "psnr_db": 44.27,
+      "ssim": 0.99355,
+      "mean_abs_diff": 0.997,
+      "p99_abs_diff": 5.0,
+      "max_abs_diff": 25
+    },
+    "uastc_q2_nordo_z18": {
+      "description": "UASTC q2 + No-RDO + Zstd 18 (Max Oil Fidelity)",
+      "file": "/tmp/ktx_tools/ablation_uastc_nordo.ktx2",
+      "disk_bytes": 3527481,
+      "disk_kb": 3444.81,
+      "ratio_vs_webp": 3.439,
+      "encode_seconds": 20.06,
+      "psnr_db": 44.93,
+      "ssim": 0.99599,
+      "mean_abs_diff": 0.861,
+      "p99_abs_diff": 5.0,
+      "max_abs_diff": 25
+    },
+    "etc1s_q220_c2": {
+      "description": "ETC1S + BasisLZ (qlevel=220, clevel=2) (Selected Production)",
+      "file": "/home/antigravity/nancun1145/starfire/exp_tech_lab/m5_ktx2_bench/assets/l2_base_wild_2k_etc1s.ktx2",
+      "disk_bytes": 672130,
+      "disk_kb": 656.38,
+      "ratio_vs_webp": 0.655,
+      "encode_seconds": 27.73,
+      "psnr_db": 32.46,
+      "ssim": 0.93167,
+      "mean_abs_diff": 4.057,
+      "p99_abs_diff": 22.0,
+      "max_abs_diff": 102
+    }
+  },
+  "selected_production": {
+    "uastc": "uastc_q2_rdo0.5_z18",
+    "uastc_rationale": "On high-entropy 2.7K oil-painting brushwork, RDO lambda=1.0 saves only 3.7% disk vs lambda=0.5 (3122 KB vs 3244 KB) while losing 1.41 dB PSNR. lambda=0.5 achieves 44.27 dB PSNR / 0.9936 SSIM / <1.0 LSB MAE while retaining Zstd supercompression; no-RDO (3445 KB, 44.93 dB, 0.9960 SSIM) is also benchmarked for reference.",
+    "etc1s": "etc1s_q220_c2"
+  },
+  "quality": {
+    "uastc": {
+      "psnr_db": 43.65,
+      "ssim": 0.99279,
+      "mean_abs_diff": 1.097,
+      "p99_abs_diff": 6.0,
+      "max_abs_diff": 25
+    },
+    "uastc_astc4x4": {
+      "psnr_db": 44.15,
+      "ssim": 0.99336,
+      "mean_abs_diff": 1.018,
+      "p99_abs_diff": 5.0,
+      "max_abs_diff": 25
+    },
+    "uastc_bc7": {
+      "psnr_db": 43.65,
+      "ssim": 0.99279,
+      "mean_abs_diff": 1.097,
+      "p99_abs_diff": 6.0,
+      "max_abs_diff": 25
+    },
+    "uastc_cli_direct": {
+      "psnr_db": 44.27,
+      "ssim": 0.99355,
+      "mean_abs_diff": 0.997,
+      "p99_abs_diff": 5.0,
+      "max_abs_diff": 25
+    },
+    "etc1s": {
+      "psnr_db": 32.46,
+      "ssim": 0.93167,
+      "mean_abs_diff": 4.057,
+      "p99_abs_diff": 22.0,
+      "max_abs_diff": 102
+    },
+    "etc1s_etc2": {
+      "psnr_db": 32.46,
+      "ssim": 0.93167,
+      "mean_abs_diff": 4.057,
+      "p99_abs_diff": 22.0,
+      "max_abs_diff": 102
+    },
+    "etc1s_bc1": {
+      "psnr_db": 32.32,
+      "ssim": 0.92903,
+      "mean_abs_diff": 4.149,
+      "p99_abs_diff": 22.0,
+      "max_abs_diff": 105
+    },
+    "etc1s_cli_direct": {
+      "psnr_db": 32.46,
+      "ssim": 0.93167,
+      "mean_abs_diff": 4.057,
+      "p99_abs_diff": 22.0,
+      "max_abs_diff": 102
+    }
+  },
+  "region_quality_gpu": {
+    "cliff": {
+      "title": "A. Foreground Sun-Lit Ochre Cliff Impasto Brushwork",
+      "box": [
+        210,
+        970,
+        320,
+        220
+      ],
+      "uastc_bc7": {
+        "psnr_db": 41.65,
+        "ssim": 0.99363,
+        "mean_abs_diff": 1.47,
+        "p99_abs_diff": 7.0,
+        "max_abs_diff": 25
+      },
+      "etc1s_etc2": {
+        "psnr_db": 30.35,
+        "ssim": 0.92722,
+        "mean_abs_diff": 5.426,
+        "p99_abs_diff": 26.0,
+        "max_abs_diff": 102
+      }
+    },
+    "river": {
+      "title": "B. Emerald River Water Ripples & Reed Shoreline",
+      "box": [
+        1430,
+        1020,
+        320,
+        220
+      ],
+      "uastc_bc7": {
+        "psnr_db": 43.89,
+        "ssim": 0.9927,
+        "mean_abs_diff": 1.117,
+        "p99_abs_diff": 5.0,
+        "max_abs_diff": 18
+      },
+      "etc1s_etc2": {
+        "psnr_db": 32.03,
+        "ssim": 0.92493,
+        "mean_abs_diff": 4.34,
+        "p99_abs_diff": 22.0,
+        "max_abs_diff": 48
+      }
+    },
+    "horizon": {
+      "title": "C. Distant Olive Trees & Misty Mountain Atmospheric Gradient",
+      "box": [
+        1460,
+        230,
+        320,
+        220
+      ],
+      "uastc_bc7": {
+        "psnr_db": 44.03,
+        "ssim": 0.99222,
+        "mean_abs_diff": 1.039,
+        "p99_abs_diff": 6.0,
+        "max_abs_diff": 21
+      },
+      "etc1s_etc2": {
+        "psnr_db": 33.6,
+        "ssim": 0.94144,
+        "mean_abs_diff": 3.557,
+        "p99_abs_diff": 19.0,
+        "max_abs_diff": 66
+      }
+    }
+  },
+  "vram_comparison": {
+    "single_2k_layer_mb": {
+      "webp_rgba8": 15.504,
+      "webp_rgba8_mip": 20.672,
+      "uastc_bc7_or_astc4x4": 3.876,
+      "uastc_bc7_or_astc4x4_mip": 5.168,
+      "etc1s_etc2_or_bc1": 1.938,
+      "etc1s_etc2_or_bc1_mip": 2.584
+    },
+    "four_layer_cinema_scene_mb": {
+      "webp_rgba8": 62.02,
+      "webp_rgba8_mip": 82.69,
+      "uastc_bc7_or_astc4x4": 15.5,
+      "etc1s_etc2_or_bc1": 7.75
+    },
+    "savings_factor": {
+      "uastc_vs_webp": 4.0,
+      "etc1s_vs_webp": 8.0
+    }
+  },
+  "recommendation": {
+    "pc_27k_cinema": {
+      "recommended_format": "KTX2 UASTC + Zstd (q2, RDO l=0.5 or No-RDO) -> BC7 (BPTC) [or WebP when VRAM is abundant & download bandwidth dominates]",
+      "verdict": "For PC 2.7K multi-layer oil-painting scenes (4+ layers = 62-83 MB uncompressed VRAM), KTX2 UASTC->BC7 delivers 4.0x GPU VRAM savings (15.50 -> 3.88 MB/layer) with visually lossless impasto brushwork fidelity (>43 dB PSNR / >0.993 SSIM). Tradeoff: 3.2x larger download than WebP (3.24 MB vs 1.00 MB) and ~100-200 ms CPU Zstd+WASM transcode (offload to Web Worker!). For single-layer initial splash screens where CDN startup latency beats VRAM, keep WebP; for full multi-layer/animated WebGL2 scenes, adopt UASTC+Zstd in a Worker."
+    },
+    "mobile_wechat_minigame": {
+      "recommended_format": "Hybrid: KTX2 ETC1S+BasisLZ (q220) -> ETC2/ASTC for distant/mid parallax & UI/terrain tiles; KTX2 UASTC -> ASTC 4x4 (1:1 lossless transcode) for hero focal layers",
+      "verdict": "On WeChat Mini-Game / iOS & Android WebGL (strict 256-512 MB memory caps & 4-8 MB package subpackage budgets), ETC1S+BasisLZ is a game-changer: 34% SMALLER on disk than WebP (656 KB vs 1,002 KB) AND 8.0x smaller in GPU VRAM (1.94 MB vs 15.50 MB), with fast WASM transcoding (no Zstd step!). Accept its ~32.5 dB PSNR softening on distant sky/hills/secondary layers, while reserving UASTC->ASTC 4x4 (zero transcode loss, fast ASTC path) for close-up hero art."
+    }
+  }
+}

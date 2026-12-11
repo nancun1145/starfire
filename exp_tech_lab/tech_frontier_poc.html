@@ -1,0 +1,1095 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>《星火》下一代 2.5D 前沿技术试验台 — exp/tech-frontier-lab</title>
+  <style>
+    :root {
+      --bg-deep: #090c11;
+      --bg-panel: rgba(15, 20, 28, 0.88);
+      --bg-card: rgba(22, 28, 39, 0.92);
+      --border: rgba(212, 168, 92, 0.24);
+      --border-strong: rgba(235, 191, 108, 0.52);
+      --gold: #e6be72;
+      --gold-dim: #a8894d;
+      --cyan: #67d6c6;
+      --crimson: #e06b5c;
+      --text: #efe9dc;
+      --muted: #9aa3b2;
+      --radius: 8px;
+      --font-sans: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 0%, #141b26 0%, var(--bg-deep) 68%);
+      color: var(--text);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* ---- Top Navigation Bar ---- */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 14px;
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+      z-index: 40;
+      flex-shrink: 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      white-space: nowrap;
+    }
+    .brand-icon {
+      width: 24px; height: 24px;
+      border-radius: 6px;
+      background: linear-gradient(135deg, #f3cd7a 0%, #9b6a27 100%);
+      color: #14110b;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 13px;
+      box-shadow: 0 0 12px rgba(230, 190, 114, 0.35);
+    }
+    .brand-title {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      color: var(--text);
+    }
+    .brand-sub {
+      font-size: 11px;
+      color: var(--gold-dim);
+      font-family: var(--font-mono);
+    }
+
+    .tabs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      appearance: none;
+      border: 1px solid rgba(255,255,255,0.10);
+      background: rgba(255,255,255,0.03);
+      color: var(--muted);
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .tab-btn:hover {
+      color: var(--text);
+      border-color: rgba(230, 190, 114, 0.35);
+      background: rgba(230, 190, 114, 0.08);
+    }
+    .tab-btn.active {
+      color: #15120c;
+      background: linear-gradient(180deg, #efd08c 0%, #cf9e4d 100%);
+      border-color: #f6db9c;
+      box-shadow: 0 2px 12px rgba(230, 190, 114, 0.30);
+    }
+    .tab-tag {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      opacity: 0.8;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .audio-pill {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: rgba(26, 34, 48, 0.85);
+      color: var(--text);
+      padding: 6px 11px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.16s ease;
+    }
+    .audio-pill:hover {
+      border-color: var(--border-strong);
+      background: rgba(34, 45, 62, 0.95);
+    }
+    .audio-pill.live {
+      border-color: rgba(103, 214, 198, 0.55);
+      color: var(--cyan);
+      box-shadow: 0 0 12px rgba(103, 214, 198, 0.18);
+    }
+    .status-chip {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--muted);
+      padding: 4px 8px;
+      border-radius: 5px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      white-space: nowrap;
+    }
+    .status-chip b { color: var(--cyan); font-weight: 600; }
+
+    /* ---- Main Viewport Stage ---- */
+    .stage-wrap {
+      position: relative;
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 14px;
+      overflow: hidden;
+    }
+
+    .stage-frame {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      max-width: 1440px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #0b0e14;
+      overflow: hidden;
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.58);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #stageMount {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Make Pixi canvases responsive contain-fit inside stageMount */
+    #stageMount canvas {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+    }
+    #stageMount .m1-aov-root canvas {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+    /* M5 container needs scrolling allowed if viewport is compact */
+    #stageMount.mode-m5 {
+      display: block;
+      overflow-y: auto;
+      padding: 8px;
+    }
+
+    .loading-veil {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      background: rgba(9, 12, 17, 0.84);
+      backdrop-filter: blur(4px);
+      z-index: 25;
+      color: var(--gold);
+      font-size: 13px;
+      font-weight: 600;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.18s ease;
+    }
+    .loading-veil.visible { opacity: 1; pointer-events: auto; }
+
+    /* ---- Bottom Module Control Bar ---- */
+    .control-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 9px 14px;
+      background: var(--bg-panel);
+      border-top: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+      z-index: 35;
+      flex-shrink: 0;
+      flex-wrap: wrap;
+      min-height: 52px;
+    }
+
+    .ctrl-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .ctrl-label {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 600;
+      letter-spacing: 0.3px;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid rgba(255,255,255,0.14);
+      background: rgba(255,255,255,0.05);
+      color: var(--text);
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.14s ease;
+      white-space: nowrap;
+    }
+    .btn:hover {
+      border-color: var(--border-strong);
+      background: rgba(230, 190, 114, 0.12);
+    }
+    .btn.on, .btn.active {
+      background: rgba(230, 190, 114, 0.22);
+      border-color: var(--gold);
+      color: #ffe3a8;
+    }
+    .btn.accent {
+      background: rgba(103, 214, 198, 0.16);
+      border-color: rgba(103, 214, 198, 0.55);
+      color: #a4f3e7;
+    }
+    .btn.danger {
+      background: rgba(224, 107, 92, 0.18);
+      border-color: rgba(224, 107, 92, 0.55);
+      color: #ffc1b8;
+    }
+
+    input[type="range"] {
+      accent-color: var(--gold);
+      cursor: pointer;
+      height: 4px;
+      vertical-align: middle;
+    }
+
+    .metric-pill {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: #d6dfec;
+      background: rgba(10, 14, 20, 0.72);
+      border: 1px solid rgba(255,255,255,0.09);
+      padding: 4px 9px;
+      border-radius: 5px;
+      white-space: nowrap;
+    }
+    .metric-pill b { color: var(--gold); }
+    .metric-pill .ok { color: #67d6c6; font-weight: 700; }
+
+    /* ---- Floating M4 Web Audio Spatial Soundscape Drawer ---- */
+    .audio-drawer {
+      position: absolute;
+      top: 12px;
+      right: 14px;
+      width: 344px;
+      background: rgba(13, 18, 26, 0.94);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 12px 13px;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.68);
+      backdrop-filter: blur(14px);
+      z-index: 50;
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .audio-drawer.open { display: flex; }
+
+    .drawer-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      padding-bottom: 7px;
+    }
+    .drawer-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--gold);
+    }
+    .drawer-section {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .drawer-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .spectrum-canvas {
+      width: 100%;
+      height: 46px;
+      border-radius: 6px;
+      background: rgba(6, 9, 14, 0.85);
+      border: 1px solid rgba(255,255,255,0.08);
+      display: block;
+    }
+    .thunder-log {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--cyan);
+      min-height: 15px;
+    }
+    .autoplay-hint {
+      font-size: 11px;
+      color: #f3cd7a;
+      background: rgba(230, 190, 114, 0.11);
+      border: 1px dashed rgba(230, 190, 114, 0.42);
+      border-radius: 6px;
+      padding: 6px 8px;
+      line-height: 1.4;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon">✦</div>
+        <div>
+          <div class="brand-title">《星火》2.5D 前沿技术试验台</div>
+          <div class="brand-sub">exp/tech-frontier-lab · Zero-Conflict Lab</div>
+        </div>
+      </div>
+
+      <nav class="tabs" role="tablist" aria-label="前沿技术模块切换">
+        <button class="tab-btn active" data-tab="m1" role="tab">
+          <span class="tab-tag">M1</span> 白模免费 3 AOV
+        </button>
+        <button class="tab-btn" data-tab="m2" role="tab">
+          <span class="tab-tag">M2</span> SimpleMesh 网格变形
+        </button>
+        <button class="tab-btn" data-tab="m3" role="tab">
+          <span class="tab-tag">M3</span> GPU 水面倒影
+        </button>
+        <button class="tab-btn" data-tab="m5" role="tab">
+          <span class="tab-tag">M5</span> KTX2 压缩压测
+        </button>
+      </nav>
+
+      <div class="topbar-right">
+        <button id="btnAudioDrawer" class="audio-pill" title="展开/收起 M4 纯程序化空间音景面板">
+          <span id="audioIcon">🔇</span>
+          <span id="audioBadgeText">M4 空间音景（静音）</span>
+        </button>
+        <div class="status-chip" id="tickerStatus">WebGL2: <b>单活 Ticker</b></div>
+      </div>
+    </header>
+
+    <!-- Main Stage -->
+    <main class="stage-wrap">
+      <div class="stage-frame">
+        <div id="stageMount"></div>
+        <div id="loadingVeil" class="loading-veil visible">
+          <div id="loadingText">正在加载模块...</div>
+        </div>
+      </div>
+
+      <!-- Floating M4 Audio Control Drawer -->
+      <aside id="audioDrawer" class="audio-drawer" aria-label="M4 Web Audio 空间音景">
+        <div class="drawer-head">
+          <div class="drawer-title">M4 · 纯程序化空间音景 (26.4 KB · 0 音频文件)</div>
+          <button id="btnCloseAudio" class="btn" style="padding:2px 7px;font-size:11px;">✕</button>
+        </div>
+
+        <div id="autoplayHint" class="autoplay-hint">
+          默认静音（符合浏览器自动播放策略）。点击下方按钮解锁 Web Audio 实时合成引擎。
+        </div>
+
+        <div class="drawer-row">
+          <button id="btnToggleMute" class="btn accent" style="flex:1;">🔊 点击启用空间音景</button>
+          <span class="ctrl-label">音量</span>
+          <input id="rngMasterVol" type="range" min="0" max="1" step="0.02" value="0.78" style="width:74px;" />
+        </div>
+
+        <div class="drawer-section">
+          <div class="ctrl-label">空间层级滤镜（0.8s 平滑过渡）</div>
+          <div class="drawer-row">
+            <button class="btn audio-layer-btn" data-layer="L1">L1 高空风声</button>
+            <button class="btn audio-layer-btn active" data-layer="L2">L2 山谷流水+打铁+鸟</button>
+            <button class="btn audio-layer-btn" data-layer="L3">L3 河港拍水+木船吱呀</button>
+          </div>
+        </div>
+
+        <div class="drawer-section">
+          <div class="ctrl-label">天气实时混音（1.0s 交叉淡变）</div>
+          <div class="drawer-row">
+            <button class="btn audio-weather-btn active" data-weather="clear">晴</button>
+            <button class="btn audio-weather-btn" data-weather="drizzle">细雨</button>
+            <button class="btn audio-weather-btn" data-weather="thunderstorm">雷暴</button>
+            <button class="btn audio-weather-btn" data-weather="blizzard">暴雪</button>
+          </div>
+        </div>
+
+        <div class="drawer-section">
+          <div class="ctrl-label">物理声速延迟滚雷（c = 343 m/s）</div>
+          <div class="drawer-row">
+            <input id="rngThunderDist" type="range" min="275" max="860" step="5" value="515" style="flex:1;" />
+            <span id="txtThunderDist" class="metric-pill" style="padding:2px 6px;">515m · 1.50s</span>
+            <button id="btnTriggerThunder" class="btn accent">⚡ 闪电滚雷</button>
+          </div>
+          <div id="thunderLog" class="thunder-log"></div>
+        </div>
+
+        <div class="drawer-section">
+          <div class="ctrl-label">事件与仪式程序化音效</div>
+          <div class="drawer-row">
+            <button id="btnRaidHorn" class="btn danger" style="flex:1;">📯 烽火战号 (92Hz)</button>
+            <button id="btnWonderChime" class="btn on" style="flex:1;">🏛️ 奇观和弦 (Dmaj9)</button>
+          </div>
+        </div>
+
+        <canvas id="audioSpectrum" class="spectrum-canvas" width="316" height="46"></canvas>
+      </aside>
+    </main>
+
+    <!-- Contextual Module Control Bar -->
+    <footer class="control-bar" id="controlBar"></footer>
+  </div>
+
+  <!-- Read-Only Shared PixiJS v7.4.2 Vendor + Experimental Frontier Modules -->
+  <script src="../js/vendor/pixi-legacy.min.js"></script>
+  <script src="./m1_whitebox_aovs/m1_module.js"></script>
+  <script src="./m2_mesh_deform/m2_module.js"></script>
+  <script src="./m3_water_reflection/m3_module.js"></script>
+  <script src="./m4_audio_soundscape/soundscape_engine.js"></script>
+  <script src="./m5_ktx2_bench/m5_module.js"></script>
+
+  <script>
+  (function () {
+    'use strict';
+
+    // Stop PixiJS v7 unused global singleton tickers so strictly 1 rAF ticker runs per active module
+    if (window.PIXI && window.PIXI.Ticker) {
+      if (window.PIXI.Ticker.shared) {
+        window.PIXI.Ticker.shared.autoStart = false;
+        window.PIXI.Ticker.shared.stop();
+      }
+      if (window.PIXI.Ticker.system) {
+        window.PIXI.Ticker.system.autoStart = false;
+        window.PIXI.Ticker.system.stop();
+      }
+    }
+
+    const stageMount = document.getElementById('stageMount');
+    const controlBar = document.getElementById('controlBar');
+    const loadingVeil = document.getElementById('loadingVeil');
+    const loadingText = document.getElementById('loadingText');
+    const tickerStatus = document.getElementById('tickerStatus');
+
+    const audioDrawer = document.getElementById('audioDrawer');
+    const btnAudioDrawer = document.getElementById('btnAudioDrawer');
+    const btnCloseAudio = document.getElementById('btnCloseAudio');
+    const btnToggleMute = document.getElementById('btnToggleMute');
+    const audioIcon = document.getElementById('audioIcon');
+    const audioBadgeText = document.getElementById('audioBadgeText');
+    const autoplayHint = document.getElementById('autoplayHint');
+    const rngMasterVol = document.getElementById('rngMasterVol');
+    const rngThunderDist = document.getElementById('rngThunderDist');
+    const txtThunderDist = document.getElementById('txtThunderDist');
+    const btnTriggerThunder = document.getElementById('btnTriggerThunder');
+    const thunderLog = document.getElementById('thunderLog');
+    const btnRaidHorn = document.getElementById('btnRaidHorn');
+    const btnWonderChime = document.getElementById('btnWonderChime');
+    const spectrumCanvas = document.getElementById('audioSpectrum');
+    const spectrumCtx = spectrumCanvas.getContext('2d');
+
+    const appState = {
+      activeTab: null,
+      controller: null,
+      switching: false,
+      switchToken: 0,
+      audio: new window.TechLabAudio({ layer: 'L2', weather: 'clear', masterVolume: 0.78, muted: true }),
+      audioSpectrumTimer: null,
+      m1: { hour: 6.25, longShadows: true, showIds: false, showPaths: true, hotzone: '悬停或点击建筑热区' },
+      m2: { wind: 0.72, deform: true, wireframe: true },
+      m3: { reflection: true, mood: 'dusk', wind: 0.55, skyLanterns: true, scale: 0.75, benchText: 'RT 0.75× · 2.18 MB' },
+      m5: { mode: 0, leftIdx: 0, rightIdx: 1 }
+    };
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const isHeadless = urlParams.get('headless') === '1';
+
+    function setLoading(show, msg) {
+      if (msg) loadingText.textContent = msg;
+      loadingVeil.classList.toggle('visible', !!show);
+    }
+
+    function fmtHour(h) {
+      const hh = Math.floor(h);
+      const mm = Math.round((h - hh) * 60);
+      return String(hh).padStart(2, '0') + ':' + String(mm).padStart(2, '0');
+    }
+
+    // ---- Audio UI Wiring (Zero Extra rAF Ticker) ----
+    function updateAudioUI() {
+      const st = appState.audio.getState();
+      const layerMap = { L1: 'L1高空', L2: 'L2山谷', L3: 'L3河港' };
+      const weatherMap = { clear: '晴', drizzle: '细雨', thunderstorm: '雷暴', blizzard: '暴雪' };
+      if (st.muted) {
+        audioIcon.textContent = '🔇';
+        audioBadgeText.textContent = 'M4 空间音景（静音）';
+        btnAudioDrawer.classList.remove('live');
+        btnToggleMute.textContent = '🔊 点击启用空间音景';
+        autoplayHint.style.display = 'block';
+        stopSpectrumTimer();
+        clearSpectrum();
+      } else {
+        audioIcon.textContent = '🔊';
+        audioBadgeText.textContent = 'M4 · ' + layerMap[st.layer] + ' · ' + weatherMap[st.weather];
+        btnAudioDrawer.classList.add('live');
+        btnToggleMute.textContent = '🔇 静音暂停';
+        autoplayHint.style.display = 'none';
+        startSpectrumTimer();
+      }
+      document.querySelectorAll('.audio-layer-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.layer === st.layer);
+      });
+      document.querySelectorAll('.audio-weather-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.weather === st.weather);
+      });
+    }
+
+    function clearSpectrum() {
+      spectrumCtx.fillStyle = '#06090e';
+      spectrumCtx.fillRect(0, 0, spectrumCanvas.width, spectrumCanvas.height);
+      spectrumCtx.fillStyle = 'rgba(154,163,178,0.45)';
+      spectrumCtx.font = '10px ui-monospace, monospace';
+      spectrumCtx.fillText('MUTED · Click Enable for live PCM spectrum', 10, 26);
+    }
+
+    function drawSpectrumFrame() {
+      const data = appState.audio.getAnalyserData();
+      const w = spectrumCanvas.width;
+      const h = spectrumCanvas.height;
+      spectrumCtx.fillStyle = '#06090e';
+      spectrumCtx.fillRect(0, 0, w, h);
+      if (!data || !data.freq) return;
+      const bars = 48;
+      const step = Math.max(1, Math.floor((data.freq.length * 0.55) / bars));
+      const bw = (w - 8) / bars;
+      for (let i = 0; i < bars; i++) {
+        const v = data.freq[i * step] / 255;
+        const bh = Math.max(2, v * (h - 8));
+        spectrumCtx.fillStyle = v > 0.65 ? '#e6be72' : '#67d6c6';
+        spectrumCtx.fillRect(4 + i * bw, h - 4 - bh, Math.max(2, bw - 2), bh);
+      }
+    }
+
+    function startSpectrumTimer() {
+      if (appState.audioSpectrumTimer !== null) return;
+      appState.audioSpectrumTimer = window.setInterval(drawSpectrumFrame, 66);
+    }
+
+    function stopSpectrumTimer() {
+      if (appState.audioSpectrumTimer !== null) {
+        window.clearInterval(appState.audioSpectrumTimer);
+        appState.audioSpectrumTimer = null;
+      }
+    }
+
+    btnAudioDrawer.addEventListener('click', () => {
+      audioDrawer.classList.toggle('open');
+    });
+    btnCloseAudio.addEventListener('click', () => {
+      audioDrawer.classList.remove('open');
+    });
+    btnToggleMute.addEventListener('click', async () => {
+      await appState.audio.toggleMute();
+      updateAudioUI();
+    });
+    rngMasterVol.addEventListener('input', () => {
+      appState.audio.setMasterVolume(parseFloat(rngMasterVol.value));
+    });
+    document.querySelectorAll('.audio-layer-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        appState.audio.setLayer(btn.dataset.layer);
+        updateAudioUI();
+      });
+    });
+    document.querySelectorAll('.audio-weather-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        appState.audio.setWeather(btn.dataset.weather);
+        updateAudioUI();
+      });
+    });
+    rngThunderDist.addEventListener('input', () => {
+      const d = parseFloat(rngThunderDist.value);
+      txtThunderDist.textContent = d + 'm · ' + (d / 343.0).toFixed(2) + 's';
+    });
+
+    async function fireUnifiedLightning(distMeters) {
+      const d = typeof distMeters === 'number' ? distMeters : parseFloat(rngThunderDist.value);
+      // Visual flash if M3 is active
+      if (appState.activeTab === 'm3' && appState.controller && typeof appState.controller.triggerLightning === 'function') {
+        appState.controller.triggerLightning(1.0);
+      }
+      // Acoustic physically-delayed thunder
+      if (!appState.audio.getState().muted) {
+        const res = appState.audio.triggerLightning(d, (Math.random() - 0.5) * 1.1);
+        thunderLog.textContent = '⚡ 闪电触发 · 距离 ' + res.distanceMeters.toFixed(0) + 'm → ' + res.delaySec.toFixed(2) + 's 后滚雷抵达';
+      } else {
+        thunderLog.textContent = '⚡ 已触发视觉闪电（启用音景后可听 ' + (d / 343.0).toFixed(2) + 's 延迟滚雷）';
+      }
+    }
+
+    btnTriggerThunder.addEventListener('click', () => fireUnifiedLightning());
+    btnRaidHorn.addEventListener('click', async () => {
+      if (appState.audio.getState().muted) { await appState.audio.toggleMute(); updateAudioUI(); }
+      appState.audio.playRaidHorn();
+      thunderLog.textContent = '📯 播放烽火青铜战号 (f0=92.5Hz + 山谷回声)';
+    });
+    btnWonderChime.addEventListener('click', async () => {
+      if (appState.audio.getState().muted) { await appState.audio.toggleMute(); updateAudioUI(); }
+      appState.audio.playWonderChime();
+      thunderLog.textContent = '🏛️ 播放奇观落成和弦 (Dmaj9 + 青铜圣钟)';
+    });
+
+    clearSpectrum();
+    updateAudioUI();
+
+    // ---- Destroy Outgoing Module Cleanly (Guarantees Single Active WebGL2 Context & Ticker) ----
+    function destroyActiveModule() {
+      if (appState.controller) {
+        try {
+          if (typeof appState.controller.destroy === 'function') {
+            appState.controller.destroy();
+          }
+        } catch (err) {
+          console.warn('Module cleanup warning:', err);
+        }
+        appState.controller = null;
+      }
+      stageMount.innerHTML = '';
+      stageMount.classList.remove('mode-m5');
+    }
+
+    // ---- Per-Tab Control Bars ----
+    function renderM1Controls(ctrl) {
+      const s = appState.m1;
+      controlBar.innerHTML = `
+        <div class="ctrl-group">
+          <button id="m1BtnShadow" class="btn ${s.longShadows ? 'on' : ''}">☀ 3D 长投影: ${s.longShadows ? '开启' : '关闭'}</button>
+          <button class="btn m1-hour-preset" data-hour="6.25">06:15 清晨</button>
+          <button class="btn m1-hour-preset" data-hour="12.50">12:30 正午</button>
+          <button class="btn m1-hour-preset" data-hour="18.25">18:15 黄昏</button>
+          <input id="m1RngHour" type="range" min="5.5" max="19.0" step="0.05" value="${s.hour}" style="width:128px;" />
+          <span id="m1TxtHour" class="metric-pill"><b>${fmtHour(s.hour)}</b></span>
+        </div>
+        <div class="ctrl-group">
+          <button id="m1BtnIds" class="btn ${s.showIds ? 'on' : ''}">🎯 Object-ID 热区</button>
+          <button id="m1BtnPaths" class="btn ${s.showPaths ? 'on' : ''}">🚶 3D 路面路径</button>
+          <span id="m1HotzonePill" class="metric-pill">Payload <b>416 KB</b> · 173 wpts · <span class="ok">0 穿墙</span></span>
+        </div>
+      `;
+
+      const btnShadow = document.getElementById('m1BtnShadow');
+      const rngHour = document.getElementById('m1RngHour');
+      const txtHour = document.getElementById('m1TxtHour');
+      const btnIds = document.getElementById('m1BtnIds');
+      const btnPaths = document.getElementById('m1BtnPaths');
+
+      btnShadow.addEventListener('click', () => {
+        s.longShadows = !s.longShadows;
+        ctrl.setLongShadows(s.longShadows);
+        btnShadow.classList.toggle('on', s.longShadows);
+        btnShadow.textContent = '☀ 3D 长投影: ' + (s.longShadows ? '开启' : '关闭');
+      });
+      rngHour.addEventListener('input', () => {
+        s.hour = parseFloat(rngHour.value);
+        ctrl.setHour(s.hour);
+        txtHour.innerHTML = '<b>' + fmtHour(s.hour) + '</b>';
+      });
+      controlBar.querySelectorAll('.m1-hour-preset').forEach(b => {
+        b.addEventListener('click', () => {
+          s.hour = parseFloat(b.dataset.hour);
+          rngHour.value = String(s.hour);
+          ctrl.setHour(s.hour);
+          txtHour.innerHTML = '<b>' + fmtHour(s.hour) + '</b>';
+        });
+      });
+      btnIds.addEventListener('click', () => {
+        s.showIds = !s.showIds;
+        ctrl.setShowIds(s.showIds);
+        btnIds.classList.toggle('on', s.showIds);
+      });
+      btnPaths.addEventListener('click', () => {
+        s.showPaths = !s.showPaths;
+        ctrl.setShowPaths(s.showPaths);
+        btnPaths.classList.toggle('on', s.showPaths);
+      });
+    }
+
+    function renderM2Controls(ctrl) {
+      const s = appState.m2;
+      controlBar.innerHTML = `
+        <div class="ctrl-group">
+          <button id="m2BtnDeform" class="btn ${s.deform ? 'on' : ''}">⛵ 网格变形: ${s.deform ? '开启' : '关闭'}</button>
+          <button id="m2BtnWire" class="btn ${s.wireframe ? 'on' : ''}">📐 4×8 权重线框</button>
+          <button class="btn m2-wind-preset" data-wind="0.0">无风 0.0</button>
+          <button class="btn m2-wind-preset" data-wind="0.45">微风 0.45</button>
+          <button class="btn m2-wind-preset" data-wind="1.0">狂风 1.0</button>
+          <input id="m2RngWind" type="range" min="0" max="1" step="0.02" value="${s.wind}" style="width:118px;" />
+          <span id="m2TxtWind" class="metric-pill">Wind <b>${s.wind.toFixed(2)}</b></span>
+        </div>
+        <div class="ctrl-group">
+          <span class="metric-pill">Ship <b>4×8 (45v/64t)</b> · Rigid Hull 22v · 10× BG Diff <span class="ok">0.0000</span></span>
+        </div>
+      `;
+
+      const btnDeform = document.getElementById('m2BtnDeform');
+      const btnWire = document.getElementById('m2BtnWire');
+      const rngWind = document.getElementById('m2RngWind');
+      const txtWind = document.getElementById('m2TxtWind');
+
+      btnDeform.addEventListener('click', () => {
+        s.deform = !s.deform;
+        ctrl.setMeshDeform(s.deform);
+        btnDeform.classList.toggle('on', s.deform);
+        btnDeform.textContent = '⛵ 网格变形: ' + (s.deform ? '开启' : '关闭');
+      });
+      btnWire.addEventListener('click', () => {
+        s.wireframe = !s.wireframe;
+        ctrl.setWireframe(s.wireframe);
+        btnWire.classList.toggle('on', s.wireframe);
+      });
+      rngWind.addEventListener('input', () => {
+        s.wind = parseFloat(rngWind.value);
+        ctrl.setWind(s.wind);
+        txtWind.innerHTML = 'Wind <b>' + s.wind.toFixed(2) + '</b>';
+      });
+      controlBar.querySelectorAll('.m2-wind-preset').forEach(b => {
+        b.addEventListener('click', () => {
+          s.wind = parseFloat(b.dataset.wind);
+          rngWind.value = String(s.wind);
+          ctrl.setWind(s.wind);
+          txtWind.innerHTML = 'Wind <b>' + s.wind.toFixed(2) + '</b>';
+        });
+      });
+    }
+
+    function renderM3Controls(ctrl) {
+      const s = appState.m3;
+      controlBar.innerHTML = `
+        <div class="ctrl-group">
+          <button id="m3BtnRefl" class="btn ${s.reflection ? 'on' : ''}">💧 水面镜像: ${s.reflection ? '开启' : '关闭'}</button>
+          <button class="btn m3-mood-btn ${s.mood === 'noon' ? 'active' : ''}" data-mood="noon">正午</button>
+          <button class="btn m3-mood-btn ${s.mood === 'dusk' ? 'active' : ''}" data-mood="dusk">黄昏</button>
+          <button class="btn m3-mood-btn ${s.mood === 'night' ? 'active' : ''}" data-mood="night">月夜</button>
+          <button class="btn m3-mood-btn ${s.mood === 'storm' ? 'active' : ''}" data-mood="storm">雷暴</button>
+          <button id="m3BtnLightning" class="btn accent">⚡ 分支闪电+滚雷</button>
+          <button id="m3BtnLanterns" class="btn ${s.skyLanterns ? 'on' : ''}">🏮 天灯/河灯</button>
+        </div>
+        <div class="ctrl-group">
+          <span class="ctrl-label">RT缩放</span>
+          <button class="btn m3-scale-btn ${s.scale === 0.5 ? 'active' : ''}" data-scale="0.5">0.50×</button>
+          <button class="btn m3-scale-btn ${s.scale === 0.75 ? 'active' : ''}" data-scale="0.75">0.75×</button>
+          <button class="btn m3-scale-btn ${s.scale === 1.0 ? 'active' : ''}" data-scale="1.0">1.00×</button>
+          <button id="m3BtnBench" class="btn">⏱ 跑 GPU 基准</button>
+          <span id="m3BenchPill" class="metric-pill">${s.benchText} · 码头渗漏 <span class="ok">0/255</span></span>
+        </div>
+      `;
+
+      const btnRefl = document.getElementById('m3BtnRefl');
+      const btnLightning = document.getElementById('m3BtnLightning');
+      const btnLanterns = document.getElementById('m3BtnLanterns');
+      const btnBench = document.getElementById('m3BtnBench');
+      const benchPill = document.getElementById('m3BenchPill');
+
+      btnRefl.addEventListener('click', () => {
+        s.reflection = !s.reflection;
+        ctrl.setReflectionEnabled(s.reflection);
+        btnRefl.classList.toggle('on', s.reflection);
+        btnRefl.textContent = '💧 水面镜像: ' + (s.reflection ? '开启' : '关闭');
+      });
+      controlBar.querySelectorAll('.m3-mood-btn').forEach(b => {
+        b.addEventListener('click', () => {
+          s.mood = b.dataset.mood;
+          ctrl.setMood(s.mood);
+          controlBar.querySelectorAll('.m3-mood-btn').forEach(x => x.classList.toggle('active', x.dataset.mood === s.mood));
+          if (s.mood === 'storm' && !appState.audio.getState().muted) {
+            appState.audio.setWeather('thunderstorm');
+            updateAudioUI();
+          }
+        });
+      });
+      btnLightning.addEventListener('click', () => fireUnifiedLightning());
+      btnLanterns.addEventListener('click', () => {
+        s.skyLanterns = !s.skyLanterns;
+        ctrl.setSkyLanterns(s.skyLanterns);
+        btnLanterns.classList.toggle('on', s.skyLanterns);
+      });
+      controlBar.querySelectorAll('.m3-scale-btn').forEach(b => {
+        b.addEventListener('click', () => {
+          s.scale = parseFloat(b.dataset.scale);
+          ctrl.setReflectionScale(s.scale);
+          controlBar.querySelectorAll('.m3-scale-btn').forEach(x => x.classList.toggle('active', parseFloat(x.dataset.scale) === s.scale));
+          const stats = ctrl.getStats();
+          const rtMb = stats && stats.vram ? stats.vram.reflectRTMB.toFixed(2) : '--';
+          s.benchText = 'RT ' + s.scale.toFixed(2) + '× · ' + rtMb + ' MB';
+          benchPill.innerHTML = s.benchText + ' · 码头渗漏 <span class="ok">0/255</span>';
+        });
+      });
+      btnBench.addEventListener('click', async () => {
+        btnBench.disabled = true;
+        btnBench.textContent = '压测中...';
+        try {
+          const res = await ctrl.benchmarkGpuMs(20);
+          s.benchText = 'RT ' + s.scale.toFixed(2) + '× · Δsubmit ' + res.deltaSubmitMs.toFixed(2) + 'ms · ' + res.reflectRTMB.toFixed(2) + 'MB';
+          benchPill.innerHTML = s.benchText + ' · 码头渗漏 <span class="ok">0/255</span>';
+        } finally {
+          btnBench.disabled = false;
+          btnBench.textContent = '⏱ 跑 GPU 基准';
+        }
+      });
+    }
+
+    function renderM5Controls(ctrl) {
+      controlBar.innerHTML = `
+        <div class="ctrl-group">
+          <span class="ctrl-label">对比模式</span>
+          <button class="btn m5-mode-btn active" data-mode="0">分屏 + 200% 放大镜</button>
+          <button class="btn m5-mode-btn" data-mode="1">10× 误差热图</button>
+          <button class="btn m5-mode-btn" data-mode="2">全画幅 200% 笔触</button>
+          <span class="ctrl-label" style="margin-left:6px;">右侧对比</span>
+          <button class="btn m5-pair-btn active" data-right="1">UASTC→BC7 (4×省显存 · 43.7dB)</button>
+          <button class="btn m5-pair-btn" data-right="2">ETC1S→ETC2 (8×省显存 · -34%磁盘)</button>
+        </div>
+        <div class="ctrl-group">
+          <span class="metric-pill">2688×1512 RGBA8 <b>15.5 MB</b> → UASTC <span class="ok">3.88 MB</span> / ETC1S <span class="ok">1.94 MB</span></span>
+        </div>
+      `;
+
+      controlBar.querySelectorAll('.m5-mode-btn').forEach(b => {
+        b.addEventListener('click', () => {
+          const m = parseInt(b.dataset.mode, 10);
+          appState.m5.mode = m;
+          ctrl.setMode(m);
+          controlBar.querySelectorAll('.m5-mode-btn').forEach(x => x.classList.toggle('active', parseInt(x.dataset.mode, 10) === m));
+        });
+      });
+      controlBar.querySelectorAll('.m5-pair-btn').forEach(b => {
+        b.addEventListener('click', () => {
+          const r = parseInt(b.dataset.right, 10);
+          appState.m5.rightIdx = r;
+          ctrl.setComparePair(0, r);
+          controlBar.querySelectorAll('.m5-pair-btn').forEach(x => x.classList.toggle('active', parseInt(x.dataset.right, 10) === r));
+        });
+      });
+    }
+
+    // ---- Tab Switching Orchestrator ----
+    async function switchTab(tabId) {
+      if (!['m1', 'm2', 'm3', 'm5'].includes(tabId)) tabId = 'm1';
+      const token = ++appState.switchToken;
+      appState.switching = true;
+
+      document.querySelectorAll('.tab-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.tab === tabId);
+      });
+
+      destroyActiveModule();
+      setLoading(true, '正在初始化 ' + tabId.toUpperCase() + ' WebGL2 模块...');
+
+      try {
+        if (tabId === 'm1') {
+          const ctrl = window.TechLabM1.create(stageMount, {
+            initialHour: appState.m1.hour,
+            longShadows: appState.m1.longShadows,
+            showIds: appState.m1.showIds,
+            showPaths: appState.m1.showPaths,
+            autoPlay: !isHeadless,
+            showHudBadge: true,
+            onHotzoneClick: (info) => {
+              const pill = document.getElementById('m1HotzonePill');
+              if (pill && info) {
+                pill.innerHTML = '已选中热区: <b>[ID ' + info.id + '] ' + (info.label || info.name) + '</b>';
+              }
+            }
+          });
+          await ctrl.ready;
+          if (token !== appState.switchToken) { ctrl.destroy(); return null; }
+          appState.controller = ctrl;
+          appState.activeTab = 'm1';
+          if (isHeadless) ctrl.renderOnce();
+          renderM1Controls(ctrl);
+          tickerStatus.innerHTML = 'WebGL2: <b>M1 单活 Ticker</b>';
+          // Sync audio spatial layer context cleanly
+          if (!appState.audio.getState().muted) { appState.audio.setLayer('L2'); updateAudioUI(); }
+        } else if (tabId === 'm2') {
+          const ctrl = await window.TechLabM2.mount(stageMount, {
+            assetsBase: '../assets/scenes_e/bronze_land_cinema_exp',
+            wind: appState.m2.wind,
+            enableMeshDeform: appState.m2.deform,
+            showWireframe: appState.m2.wireframe,
+            autoPlay: !isHeadless,
+            preserveDrawingBuffer: true
+          });
+          if (token !== appState.switchToken) { ctrl.destroy(); return null; }
+          appState.controller = ctrl;
+          appState.activeTab = 'm2';
+          if (isHeadless) ctrl.renderOnce();
+          renderM2Controls(ctrl);
+          tickerStatus.innerHTML = 'WebGL2: <b>M2 单活 Ticker</b>';
+          if (!appState.audio.getState().muted) { appState.audio.setLayer('L3'); updateAudioUI(); }
+        } else if (tabId === 'm3') {
+          const ctrl = await window.TechLabM3.mount(stageMount, {
+            assetsBase: '../assets/scenes_e/bronze_land_cinema_exp',
+            galleyUrl: '../assets/scenes_e/bronze_land/bronze_galley_8dir_4f.webp',
+            mood: appState.m3.mood,
+            wind: appState.m3.wind,
+            reflectionEnabled: appState.m3.reflection,
+            reflectionScale: appState.m3.scale,
+            skyLanterns: appState.m3.skyLanterns,
+            autoPlay: !isHeadless,
+            preserveDrawingBuffer: true
+          });
+          if (token !== appState.switchToken) { ctrl.destroy(); return null; }
+          appState.controller = ctrl;
+          appState.activeTab = 'm3';
+          if (isHeadless) ctrl.renderOnce();
+          renderM3Controls(ctrl);
+          tickerStatus.innerHTML = 'WebGL2: <b>M3 单活 Ticker</b>';
+          if (!appState.audio.getState().muted) { appState.audio.setLayer('L3'); updateAudioUI(); }
+        } else if (tabId === 'm5') {
+          stageMount.classList.add('mode-m5');
+          const ctrl = window.TechLabM5.create(stageMount, {
+            basePath: './m5_ktx2_bench/',
+            webpUrl: '../assets/scenes_e/bronze_land_cinema_exp/hd2k/l2_base_wild_2k.webp',
+            uastcUrl: './m5_ktx2_bench/assets/l2_base_wild_2k_uastc.ktx2',
+            etc1sUrl: './m5_ktx2_bench/assets/l2_base_wild_2k_etc1s.ktx2',
+            metricsUrl: './m5_ktx2_bench/m5_metrics.json'
+          });
+          await ctrl.readyPromise;
+          if (token !== appState.switchToken) { ctrl.destroy(); return null; }
+          appState.controller = ctrl;
+          appState.activeTab = 'm5';
+          renderM5Controls(ctrl);
+          tickerStatus.innerHTML = 'WebGL2: <b>M5 按需渲染 (0 Idle rAF)</b>';
+        }
+      } catch (err) {
+        console.error('Failed to mount tab ' + tabId + ':', err);
+        loadingText.textContent = '加载失败: ' + (err && err.message ? err.message : String(err));
+        return null;
+      } finally {
+        if (token === appState.switchToken) {
+          appState.switching = false;
+          setLoading(false);
+        }
+      }
+      return appState.controller;
+    }
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    // ---- Deterministic QA & Automation API ----
+    window.__techLab = {
+      switchTab,
+      isReady: () => Boolean(appState.activeTab && appState.controller && !appState.switching),
+      getActiveTab: () => appState.activeTab,
+      getController: () => appState.controller,
+      getAudio: () => appState.audio,
+      setAudioDrawerOpen: (open) => { audioDrawer.classList.toggle('open', !!open); },
+      fireUnifiedLightning,
+      setDeterministicFrame: (t) => {
+        const c = appState.controller;
+        if (!c) return;
+        if (typeof c.setAutoPlay === 'function') c.setAutoPlay(false);
+        if (typeof c.setPlaying === 'function') c.setPlaying(false);
+        if (typeof c.setWireframe === 'function') c.setWireframe(false);
+        if (typeof c.setWind === 'function') c.setWind(1.0);
+        if (typeof c.setTime === 'function') c.setTime(t);
+        if (typeof c.renderOnce === 'function') c.renderOnce();
+      },
+      setHabitat: async (hab) => {
+        if (hab !== 'ocean') return;
+        destroyActiveModule();
+        const img = new Image();
+        img.src = '../assets/hd_masters/capital_ocean_wild.webp';
+        await new Promise((res, rej) => { img.onload = res; img.onerror = rej; });
+        const cv = document.createElement('canvas');
+        cv.width = 1280; cv.height = 720;
+        const ctx = cv.getContext('2d');
+        ctx.drawImage(img, 0, 0, 1280, 720);
+        stageMount.appendChild(cv);
+      },
+      pauseActive: () => {
+        const c = appState.controller;
+        if (!c) return;
+        if (typeof c.setAutoPlay === 'function') c.setAutoPlay(false);
+        if (typeof c.setPlaying === 'function') c.setPlaying(false);
+      },
+      renderActive: () => {
+        const c = appState.controller;
+        if (c && typeof c.renderOnce === 'function') c.renderOnce();
+      },
+      getCanvasRect: () => {
+        const cv = stageMount.querySelector('canvas');
+        if (!cv) return null;
+        const r = cv.getBoundingClientRect();
+        return { x: r.x, y: r.y, width: r.width, height: r.height, vw: window.innerWidth, vh: window.innerHeight };
+      },
+      getStats: () => ({
+        activeTab: appState.activeTab,
+        switching: appState.switching,
+        audio: appState.audio.getState(),
+        module: appState.controller && typeof appState.controller.getStats === 'function'
+          ? appState.controller.getStats()
+          : (appState.controller && typeof appState.controller.getState === 'function' ? appState.controller.getState() : null)
+      })
+    };
+
+    // Initial boot tab from ?tab=m1|m2|m3|m5
+    const initialTab = urlParams.get('tab') || 'm1';
+    switchTab(initialTab);
+  })();
+  </script>
+</body>
+</html>

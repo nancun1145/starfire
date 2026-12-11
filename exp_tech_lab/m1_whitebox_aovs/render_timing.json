@@ -1,0 +1,49 @@
+{
+  "timings": {
+    "object_id_pass_s": 5.34,
+    "shadow_dawn_pass_s": 40.85,
+    "shadow_noon_pass_s": 61.71,
+    "shadow_dusk_pass_s": 36.62,
+    "walk_paths_3d_s": 0.061,
+    "pack_and_preview_s": 8.69,
+    "total_pipeline_s": 153.94
+  },
+  "sun_passes": {
+    "dawn": {
+      "azimuth_deg": 102.0,
+      "elevation_deg": 20.5,
+      "sun_dir_L": [
+        0.9162,
+        -0.1947,
+        0.3502
+      ],
+      "description": "Low East-Southeast Dawn Sun (elev 20.5 deg, long shadows westward across terraces & river)",
+      "shadow_coverage_pct": 46.17,
+      "render_time_s": 40.85
+    },
+    "noon": {
+      "azimuth_deg": 118.0,
+      "elevation_deg": 56.0,
+      "sun_dir_L": [
+        0.4937,
+        -0.2625,
+        0.829
+      ],
+      "description": "High South-East Noon Sun (elev 56 deg, crisp compact midday shadows)",
+      "shadow_coverage_pct": 15.17,
+      "render_time_s": 61.71
+    },
+    "dusk": {
+      "azimuth_deg": -100.0,
+      "elevation_deg": 19.5,
+      "sun_dir_L": [
+        -0.9283,
+        -0.1637,
+        0.3338
+      ],
+      "description": "Low West-Southwest Dusk Sun (elev 19.5 deg, long shadows eastward across valley & river)",
+      "shadow_coverage_pct": 41.59,
+      "render_time_s": 36.62
+    }
+  }
+}

@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Starfire Tech Lab — M4 Procedural Spatial Soundscape Testbench</title>
+<style>
+  :root {
+    --bg: #0c1018; --panel: #141b28; --border: #253247;
+    --accent: #e0a94c; --cyan: #4cc9f0; --text: #e6ecf5; --muted: #8b9bb4;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    padding: 20px; line-height: 1.45;
+  }
+  .wrap { max-width: 980px; margin: 0 auto; display: grid; gap: 16px; }
+  header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 12px; }
+  h1 { font-size: 18px; color: var(--accent); letter-spacing: 0.4px; }
+  .badge { font-size: 12px; color: var(--cyan); background: #102438; border: 1px solid #204a6e; padding: 4px 10px; border-radius: 999px; }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 8px; }
+  button {
+    background: #1d293d; color: var(--text); border: 1px solid #324666;
+    border-radius: 6px; padding: 7px 14px; cursor: pointer; font-size: 13px;
+  }
+  button:hover { border-color: var(--accent); }
+  button.active { background: #362912; border-color: var(--accent); color: var(--accent); font-weight: 600; }
+  button.primary { background: #1b4332; border-color: #40916c; color: #b7e4c7; font-weight: 600; }
+  canvas { width: 100%; height: 150px; background: #090d14; border: 1px solid var(--border); border-radius: 8px; display: block; margin-top: 10px; }
+  .metrics { font-family: monospace; font-size: 12px; color: var(--muted); display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; margin-top: 10px; }
+  .metric-box { background: #0e1420; border: 1px solid #1e2a3d; padding: 8px 10px; border-radius: 6px; }
+  .metric-box b { color: var(--text); display: block; font-size: 14px; margin-top: 2px; }
+  label { font-size: 13px; color: var(--muted); display: inline-flex; align-items: center; gap: 6px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>M4 · Pure Procedural Web Audio Spatial Soundscape</h1>
+    <span class="badge" id="statusBadge">MUTED · SUSPENDED</span>
+  </header>
+
+  <div class="card">
+    <div class="row">
+      <button id="btnMute" class="primary">Unmute &amp; Unlock Audio</button>
+      <label>Volume <input id="volSlider" type="range" min="0" max="1" step="0.02" value="0.78"></label>
+      <span id="lastEvent" style="font-size:12px;color:var(--muted);">Autoplay-safe initial state</span>
+    </div>
+    <div class="row">
+      <strong style="font-size:12px;color:var(--muted);width:68px;">LAYER</strong>
+      <button data-layer="L1" class="active">L1 Continent</button>
+      <button data-layer="L2">L2 Mountain Valley</button>
+      <button data-layer="L3">L3 River Harbor</button>
+    </div>
+    <div class="row">
+      <strong style="font-size:12px;color:var(--muted);width:68px;">WEATHER</strong>
+      <button data-weather="clear" class="active">Clear</button>
+      <button data-weather="drizzle">Drizzle</button>
+      <button data-weather="thunderstorm">Thunderstorm</button>
+      <button data-weather="blizzard">Blizzard</button>
+    </div>
+    <div class="row">
+      <strong style="font-size:12px;color:var(--muted);width:68px;">EVENTS</strong>
+      <button id="btnLightning">Lightning (515m / 1.50s)</button>
+      <button id="btnHorn">Bronze Raid Horn</button>
+      <button id="btnChime">Wonder Ceremony Chime</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <strong style="font-size:13px;color:var(--accent);">Real-Time Analyser (Spectrum + Waveform)</strong>
+    <canvas id="vizCanvas" width="940" height="150"></canvas>
+    <div class="metrics" id="metricsGrid"></div>
+  </div>
+</div>
+
+<script src="./soundscape_engine.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  // Live instance: starts strictly muted/uninitialized (zero autoplay warnings)
+  const engine = new window.TechLabAudio({ layer: 'L1', weather: 'clear', masterVolume: 0.78 });
+  window.__m4LiveEngine = engine;
+
+  const badge = document.getElementById('statusBadge');
+  const btnMute = document.getElementById('btnMute');
+  const volSlider = document.getElementById('volSlider');
+  const lastEvent = document.getElementById('lastEvent');
+  const metricsGrid = document.getElementById('metricsGrid');
+  const canvas = document.getElementById('vizCanvas');
+  const g2d = canvas.getContext('2d');
+
+  function refreshUI() {
+    const st = engine.getState();
+    const m = engine.getMetrics();
+    badge.textContent = (st.muted ? 'MUTED' : 'LIVE') + ' · ' + st.contextState.toUpperCase();
+    btnMute.textContent = st.muted ? 'Unmute & Unlock Audio' : 'Mute Audio';
+    document.querySelectorAll('[data-layer]').forEach(b => b.classList.toggle('active', b.dataset.layer === st.layer));
+    document.querySelectorAll('[data-weather]').forEach(b => b.classList.toggle('active', b.dataset.weather === st.weather));
+    metricsGrid.innerHTML = [
+      ['Layer / Weather', st.layer + ' / ' + st.weather],
+      ['Active Voices', m.activeVoices + ' (' + m.persistentVoices + ' bed + ' + m.transientVoices + ' fx)'],
+      ['Last Thunder Delay', m.lastThunderDelay != null ? m.lastThunderDelay.toFixed(3) + ' s (' + Math.round(m.lastThunderDistance) + 'm)' : '—'],
+      ['Events Triggered', '⚡' + m.thunderCount + ' 📯' + m.hornCount + ' 🔔' + m.chimeCount]
+    ].map(([k, v]) => '<div class="metric-box">' + k + '<b>' + v + '</b></div>').join('');
+  }
+
+  btnMute.addEventListener('click', async () => {
+    await engine.toggleMute();
+    lastEvent.textContent = engine.getState().muted ? 'Muted' : 'AudioContext unlocked & active';
+    refreshUI();
+  });
+
+  volSlider.addEventListener('input', () => {
+    engine.setMasterVolume(parseFloat(volSlider.value));
+    refreshUI();
+  });
+
+  document.querySelectorAll('[data-layer]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      engine.setLayer(btn.dataset.layer);
+      lastEvent.textContent = 'Layer crossfade -> ' + btn.dataset.layer + ' (0.8s)';
+      refreshUI();
+    });
+  });
+
+  document.querySelectorAll('[data-weather]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      engine.setWeather(btn.dataset.weather);
+      lastEvent.textContent = 'Weather transition -> ' + btn.dataset.weather + ' (1.0s)';
+      refreshUI();
+    });
+  });
+
+  document.getElementById('btnLightning').addEventListener('click', () => {
+    const res = engine.triggerLightning(515, -0.55);
+    lastEvent.textContent = 'Lightning @ ' + res.distanceMeters + 'm -> thunder in ' + res.delaySec.toFixed(3) + 's';
+    refreshUI();
+  });
+
+  document.getElementById('btnHorn').addEventListener('click', () => {
+    engine.playRaidHorn();
+    lastEvent.textContent = 'Bronze Raid Horn triggered (92.5 Hz)';
+    refreshUI();
+  });
+
+  document.getElementById('btnChime').addEventListener('click', () => {
+    engine.playWonderChime();
+    lastEvent.textContent = 'Wonder Ceremony Chime triggered (Dmaj9)';
+    refreshUI();
+  });
+
+  function drawViz() {
+    const data = engine.getAnalyserData();
+    const w = canvas.width, h = canvas.height;
+    g2d.fillStyle = '#090d14';
+    g2d.fillRect(0, 0, w, h);
+
+    // Spectrum bars
+    const bars = 96;
+    const step = Math.floor(data.freq.length / 2 / bars);
+    for (let i = 0; i < bars; i++) {
+      let v = 0;
+      for (let j = 0; j < step; j++) v += data.freq[i * step + j];
+      v = (v / step) / 255;
+      const bh = v * (h - 16);
+      g2d.fillStyle = 'rgba(76, 201, 240, 0.55)';
+      g2d.fillRect(i * (w / bars), h - bh, (w / bars) - 2, bh);
+    }
+    // Waveform trace
+    g2d.strokeStyle = '#e0a94c';
+    g2d.lineWidth = 1.6;
+    g2d.beginPath();
+    for (let i = 0; i < data.wave.length; i++) {
+      const x = (i / data.wave.length) * w;
+      const y = (data.wave[i] / 255) * h;
+      if (i === 0) g2d.moveTo(x, y); else g2d.lineTo(x, y);
+    }
+    g2d.stroke();
+    requestAnimationFrame(drawViz);
+  }
+  refreshUI();
+  requestAnimationFrame(drawViz);
+
+  /* =========================================================================
+   * Automated OfflineAudioContext Verification Suite (called by Playwright)
+   * Renders deterministic Float32 stereo PCM buffers for Python/NumPy DSP
+   * ========================================================================= */
+
+  function float32ToBase64(f32) {
+    const bytes = new Uint8Array(f32.buffer, f32.byteOffset, f32.byteLength);
+    let bin = '';
+    const chunk = 0x8000;
+    for (let i = 0; i < bytes.length; i += chunk) {
+      bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+    }
+    return btoa(bin);
+  }
+
+  async function renderScenario(cfg) {
+    const sr = cfg.sampleRate || 44100;
+    const dur = cfg.durationSec || 4.0;
+    const octx = new OfflineAudioContext(2, Math.floor(sr * dur), sr);
+    const eng = new window.TechLabAudio({
+      ctx: octx,
+      layer: cfg.layer || 'L1',
+      weather: cfg.weather || 'clear',
+      masterVolume: cfg.masterVolume !== undefined ? cfg.masterVolume : 0.85,
+      muted: false,
+      seed: cfg.seed || 20260417,
+      autoEvents: cfg.autoEvents !== undefined ? cfg.autoEvents : true,
+      ambientEnabled: cfg.ambientEnabled !== undefined ? cfg.ambientEnabled : true
+    });
+
+    let eventResult = null;
+    if (cfg.action === 'lightning') {
+      eventResult = eng.triggerLightning(cfg.distanceMeters, cfg.pan, 0.0);
+    } else if (cfg.action === 'horn') {
+      eventResult = eng.playRaidHorn(0.05);
+    } else if (cfg.action === 'chime') {
+      eventResult = eng.playWonderChime(0.05);
+    } else if (cfg.action === 'xfade') {
+      eng.setLayer('L2', false);
+    }
+
+    const rendered = await octx.startRendering();
+    const metrics = eng.getMetrics();
+    const state = eng.getState();
+    const left = rendered.getChannelData(0);
+    const right = rendered.getChannelData(1);
+
+    // Compute quick summary stats + return exact Float32 PCM (stereo) as base64
+    let peak = 0, sq = 0;
+    for (let i = 0; i < left.length; i++) {
+      const al = Math.abs(left[i]), ar = Math.abs(right[i]);
+      if (al > peak) peak = al;
+      if (ar > peak) peak = ar;
+      const m = 0.5 * (left[i] + right[i]);
+      sq += m * m;
+    }
+
+    eng.destroy();
+    return {
+      name: cfg.name,
+      sampleRate: sr,
+      durationSec: dur,
+      numSamples: left.length,
+      rms: Math.sqrt(sq / left.length),
+      peak,
+      eventResult,
+      metrics,
+      state,
+      leftB64: float32ToBase64(left),
+      rightB64: float32ToBase64(right)
+    };
+  }
+
+  window.runM4OfflineSuite = async function runM4OfflineSuite() {
+    const scenarios = [
+      // 1) Spatial Layers (L1, L2, L3 under clear weather)
+      { name: 'layer_L1', layer: 'L1', weather: 'clear', durationSec: 4.0, seed: 101 },
+      { name: 'layer_L2', layer: 'L2', weather: 'clear', durationSec: 4.0, seed: 102 },
+      { name: 'layer_L3', layer: 'L3', weather: 'clear', durationSec: 4.0, seed: 103 },
+
+      // 2) Weather Profiles (evaluated consistently on L1 base + separate L2 blizzard bird check)
+      { name: 'weather_clear',        layer: 'L1', weather: 'clear',        durationSec: 4.0, seed: 201 },
+      { name: 'weather_drizzle',      layer: 'L1', weather: 'drizzle',      durationSec: 4.0, seed: 202 },
+      { name: 'weather_thunderstorm', layer: 'L1', weather: 'thunderstorm', durationSec: 4.0, seed: 203 },
+      { name: 'weather_blizzard',     layer: 'L1', weather: 'blizzard',     durationSec: 4.0, seed: 204 },
+      { name: 'weather_L2_blizzard',  layer: 'L2', weather: 'blizzard',     durationSec: 4.0, seed: 205 },
+
+      // 3) Physically Delayed Stereo Rolling Thunder (d=515m => expected 1.5015s)
+      { name: 'thunder_515m', ambientEnabled: false, autoEvents: false, action: 'lightning', distanceMeters: 515, pan: -0.55, durationSec: 5.5, seed: 301 },
+
+      // 4) Ceremony & Event Stingers
+      { name: 'stinger_horn',  ambientEnabled: false, autoEvents: false, action: 'horn',  durationSec: 4.5, seed: 401 },
+      { name: 'stinger_chime', ambientEnabled: false, autoEvents: false, action: 'chime', durationSec: 5.2, seed: 402 },
+
+      // 5) Smooth 0.8s L1 -> L2 crossfade test
+      { name: 'xfade_L1_L2', layer: 'L1', weather: 'clear', action: 'xfade', durationSec: 2.0, seed: 501 }
+    ];
+
+    const out = {};
+    for (const sc of scenarios) {
+      out[sc.name] = await renderScenario(sc);
+    }
+    return out;
+  };
+})();
+</script>
+</body>
+</html>

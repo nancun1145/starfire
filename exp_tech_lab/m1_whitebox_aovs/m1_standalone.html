@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Module 1 — Track B Advanced: 3 Free 3D Whitebox AOV Channels</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%;
+      background: #0c1016;
+      color: #f0ebe0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      overflow: hidden;
+    }
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100%;
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 16px;
+      background: #141a24;
+      border-bottom: 1px solid rgba(255, 224, 150, 0.16);
+      font-size: 13px;
+      z-index: 20;
+    }
+    .toolbar.hidden { display: none; }
+    .brand {
+      font-weight: 700;
+      color: #ffd978;
+      letter-spacing: 0.02em;
+      margin-right: 6px;
+    }
+    .ctrl-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.04);
+      padding: 4px 10px;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .ctrl-group label {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    input[type="range"] { width: 150px; accent-color: #f4be52; cursor: pointer; }
+    button {
+      background: #232d3f;
+      color: #e9e4d8;
+      border: 1px solid rgba(255, 220, 140, 0.24);
+      border-radius: 5px;
+      padding: 4px 9px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:hover { background: #2f3d55; }
+    button.active { background: #c58a24; color: #111; border-color: #ffd978; }
+    .stage-wrap {
+      flex: 1 1 auto;
+      position: relative;
+      width: 100%;
+      min-height: 0;
+      background: #0b0e14;
+    }
+    .stats-pill {
+      margin-left: auto;
+      font-size: 12px;
+      color: #a9bed8;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div id="toolbar" class="toolbar">
+      <span class="brand">M1 · 3D Whitebox AOVs</span>
+
+      <div class="ctrl-group">
+        <span>Sun Hour:</span>
+        <input id="hourSlider" type="range" min="5.5" max="19.0" step="0.05" value="6.25" />
+        <strong id="hourVal" style="min-width:44px;color:#ffd978;">06:15</strong>
+        <button data-hour="6.25">Dawn</button>
+        <button data-hour="12.50">Noon</button>
+        <button data-hour="18.25">Dusk</button>
+      </div>
+
+      <div class="ctrl-group">
+        <label><input id="chkShadows" type="checkbox" checked /> Long Shadows</label>
+        <label><input id="chkIds" type="checkbox" /> Object-ID Map</label>
+        <label><input id="chkPaths" type="checkbox" /> 3D Walk Paths</label>
+        <label><input id="chkPlay" type="checkbox" checked /> Walkers</label>
+      </div>
+
+      <span id="statsPill" class="stats-pill">Initializing WebGL2...</span>
+    </div>
+
+    <div id="stageWrap" class="stage-wrap"></div>
+  </div>
+
+  <script src="../../js/vendor/pixi-legacy.min.js"></script>
+  <script src="./m1_module.js"></script>
+  <script>
+    (function () {
+      const params = new URLSearchParams(window.location.search);
+      const chromeless = params.get('chromeless') === '1';
+      const hideHud = params.get('hud') === '0';
+      const autoPlay = params.get('autoplay') !== '0';
+
+      if (chromeless) {
+        document.getElementById('toolbar').classList.add('hidden');
+      }
+
+      const stageWrap = document.getElementById('stageWrap');
+      const inst = window.TechLabM1.create(stageWrap, {
+        initialHour: parseFloat(params.get('hour') || '6.25'),
+        longShadows: params.get('shadows') !== '0',
+        showIds: params.get('ids') === '1',
+        showPaths: params.get('paths') === '1',
+        autoPlay: autoPlay,
+        showHudBadge: !hideHud,
+      });
+      window.__m1 = inst;
+
+      const hourSlider = document.getElementById('hourSlider');
+      const hourVal = document.getElementById('hourVal');
+      const chkShadows = document.getElementById('chkShadows');
+      const chkIds = document.getElementById('chkIds');
+      const chkPaths = document.getElementById('chkPaths');
+      const chkPlay = document.getElementById('chkPlay');
+      const statsPill = document.getElementById('statsPill');
+
+      function fmtHour(h) {
+        const hh = Math.floor(h);
+        const mm = Math.round((h - hh) * 60);
+        return String(hh).padStart(2, '0') + ':' + String(mm === 60 ? 0 : mm).padStart(2, '0');
+      }
+
+      hourSlider.addEventListener('input', () => {
+        const h = parseFloat(hourSlider.value);
+        hourVal.textContent = fmtHour(h);
+        inst.setHour(h);
+      });
+
+      document.querySelectorAll('button[data-hour]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const h = parseFloat(btn.getAttribute('data-hour'));
+          hourSlider.value = String(h);
+          hourVal.textContent = fmtHour(h);
+          inst.setHour(h);
+        });
+      });
+
+      chkShadows.addEventListener('change', () => inst.setLongShadows(chkShadows.checked));
+      chkIds.addEventListener('change', () => inst.setShowIds(chkIds.checked));
+      chkPaths.addEventListener('change', () => inst.setShowPaths(chkPaths.checked));
+      chkPlay.addEventListener('change', () => inst.setAutoPlay(chkPlay.checked));
+
+      inst.ready.then(() => {
+        const st = inst.getStats();
+        hourSlider.value = String(st.hour);
+        hourVal.textContent = fmtHour(st.hour);
+        chkShadows.checked = st.longShadows;
+        chkIds.checked = st.showIds;
+        chkPaths.checked = st.showPaths;
+        chkPlay.checked = autoPlay;
+        statsPill.textContent = `${st.renderer} · ${st.resolution[0]}×${st.resolution[1]} · ${st.numWalkers} Walkers`;
+      });
+    })();
+  </script>
+</body>
+</html>

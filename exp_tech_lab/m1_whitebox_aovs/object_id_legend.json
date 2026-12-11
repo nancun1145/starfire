@@ -1,0 +1,240 @@
+{
+  "resolution": [
+    1280,
+    720
+  ],
+  "encoding": "Lossless RGB PNG: R = exact integer ID (0..9), G = ID * 28, B = 0",
+  "zeroAntiAliasing": true,
+  "classes": {
+    "0": {
+      "id": 0,
+      "key": "sky_background",
+      "label": "Mediterranean Sky",
+      "zh": "地中海晴空",
+      "visColor": [
+        22,
+        34,
+        58
+      ],
+      "pixelCount": 270668,
+      "coveragePct": 29.37,
+      "bbox": [
+        0,
+        0,
+        1279,
+        271
+      ],
+      "centroid": [
+        661.2,
+        106.9
+      ]
+    },
+    "1": {
+      "id": 1,
+      "key": "terrain_cliffs",
+      "label": "Canyon Terraces & Cliffs",
+      "zh": "峡谷台地与岩壁",
+      "visColor": [
+        126,
+        158,
+        96
+      ],
+      "pixelCount": 479986,
+      "coveragePct": 52.08,
+      "bbox": [
+        0,
+        158,
+        1279,
+        719
+      ],
+      "centroid": [
+        623.9,
+        445.2
+      ]
+    },
+    "2": {
+      "id": 2,
+      "key": "river_water",
+      "label": "Emerald River",
+      "zh": "翡翠河道",
+      "visColor": [
+        46,
+        168,
+        214
+      ],
+      "pixelCount": 49526,
+      "coveragePct": 5.37,
+      "bbox": [
+        503,
+        308,
+        961,
+        719
+      ],
+      "centroid": [
+        739.8,
+        578.8
+      ]
+    },
+    "3": {
+      "id": 3,
+      "key": "bridge_deck_road",
+      "label": "3-Arch Stone Bridge",
+      "zh": "三拱石桥桥面",
+      "visColor": [
+        238,
+        198,
+        72
+      ],
+      "pixelCount": 30583,
+      "coveragePct": 3.32,
+      "bbox": [
+        357,
+        465,
+        919,
+        611
+      ],
+      "centroid": [
+        643.8,
+        518.8
+      ]
+    },
+    "4": {
+      "id": 4,
+      "key": "bridge_front_parapet",
+      "label": "Bridge Parapet Occluder",
+      "zh": "石桥前景护栏(遮挡)",
+      "visColor": [
+        255,
+        82,
+        72
+      ],
+      "pixelCount": 10519,
+      "coveragePct": 1.14,
+      "bbox": [
+        436,
+        482,
+        845,
+        573
+      ],
+      "centroid": [
+        641.2,
+        510.4
+      ]
+    },
+    "5": {
+      "id": 5,
+      "key": "acropolis_walls_houses",
+      "label": "Acropolis Walls & Town",
+      "zh": "卫城城墙与民居",
+      "visColor": [
+        204,
+        112,
+        232
+      ],
+      "pixelCount": 25661,
+      "coveragePct": 2.78,
+      "bbox": [
+        464,
+        258,
+        847,
+        442
+      ],
+      "centroid": [
+        633.5,
+        332.2
+      ]
+    },
+    "6": {
+      "id": 6,
+      "key": "sun_temple_sanctuary",
+      "label": "Sun Temple Sanctuary",
+      "zh": "太阳神殿圣所",
+      "visColor": [
+        255,
+        168,
+        42
+      ],
+      "pixelCount": 10756,
+      "coveragePct": 1.17,
+      "bbox": [
+        567,
+        169,
+        728,
+        304
+      ],
+      "centroid": [
+        656.1,
+        236.0
+      ]
+    },
+    "7": {
+      "id": 7,
+      "key": "harbor_warehouses",
+      "label": "Harbor Quay & Warehouses",
+      "zh": "港湾石码头与商栈",
+      "visColor": [
+        92,
+        224,
+        174
+      ],
+      "pixelCount": 30874,
+      "coveragePct": 3.35,
+      "bbox": [
+        354,
+        525,
+        914,
+        719
+      ],
+      "centroid": [
+        514.4,
+        621.4
+      ]
+    },
+    "8": {
+      "id": 8,
+      "key": "pier_and_posts",
+      "label": "Wooden Pier & Bollards",
+      "zh": "木栈桥与系缆桩",
+      "visColor": [
+        168,
+        126,
+        78
+      ],
+      "pixelCount": 6292,
+      "coveragePct": 0.68,
+      "bbox": [
+        518,
+        638,
+        667,
+        713
+      ],
+      "centroid": [
+        591.1,
+        668.3
+      ]
+    },
+    "9": {
+      "id": 9,
+      "key": "moored_galley",
+      "label": "Bronze-Age Galley",
+      "zh": "青铜桨帆船",
+      "visColor": [
+        88,
+        122,
+        255
+      ],
+      "pixelCount": 6735,
+      "coveragePct": 0.73,
+      "bbox": [
+        672,
+        546,
+        800,
+        698
+      ],
+      "centroid": [
+        733.1,
+        646.3
+      ]
+    }
+  }
+}

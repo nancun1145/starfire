@@ -1,0 +1,124 @@
+{
+  "_comment": "Starfire Module 6 QA Harness Example Config — ready to adapt for exp_tech_lab/tech_frontier_poc.html or any Starfire WebGL2 scene.",
+  "target": {
+    "serveDir": ".",
+    "page": "exp_tech_lab/tech_frontier_poc.html",
+    "viewport": {
+      "width": 1280,
+      "height": 720
+    },
+    "deviceScaleFactor": 1.0,
+    "screenshotSelector": "canvas",
+    "waitUntil": "load",
+    "waitReadyExpr": "window.__techLab ? window.__techLab.isReady() : Boolean(document.querySelector('canvas'))",
+    "waitReadyTimeoutMs": 30000,
+    "settleMs": 500,
+    "postEvalDelayMs": 120,
+    "evalAfterLoad": null,
+    "evalSetup": "if (window.__techLab && window.__techLab.setHudVisible) window.__techLab.setHudVisible(false);"
+  },
+  "checks": {
+    "bgRigidity": {
+      "enabled": true,
+      "evalBeforeA": "if (window.__techLab && window.__techLab.setDeterministicFrame) window.__techLab.setDeterministicFrame(0.0);",
+      "evalBeforeB": "if (window.__techLab && window.__techLab.setDeterministicFrame) window.__techLab.setDeterministicFrame(1.57);",
+      "extraFrameEvals": [],
+      "deltaMs": 250,
+      "excludeRects": [
+        {
+          "label": "Moving Ship / Actor",
+          "x": 0.36,
+          "y": 0.42,
+          "w": 0.28,
+          "h": 0.34,
+          "coords": "norm"
+        },
+        {
+          "label": "Animated Water Strip",
+          "x": 0.0,
+          "y": 0.72,
+          "w": 1.0,
+          "h": 0.28,
+          "coords": "norm"
+        }
+      ],
+      "includeRects": [],
+      "maxMean": 0.01,
+      "maxPeak": null,
+      "diffAmplify": 10.0
+    },
+    "charLuma": {
+      "enabled": true,
+      "frame": "frameA",
+      "minDeltaPct": -18.0,
+      "maxDeltaPct": 15.0,
+      "ignoreNearWhite": false,
+      "ignoreNearBlack": false,
+      "pairs": [
+        {
+          "name": "Hero Actor vs Underfoot Masonry",
+          "charRect": [0.46, 0.48, 0.06, 0.14],
+          "groundRect": [0.44, 0.63, 0.10, 0.06]
+        },
+        {
+          "name": "Harbor Hull vs Adjacent Pier",
+          "charRect": [0.54, 0.56, 0.08, 0.10],
+          "groundRect": [0.64, 0.58, 0.08, 0.08]
+        }
+      ]
+    },
+    "oceanWarm": {
+      "enabled": true,
+      "frame": "auto",
+      "oceanUrl": null,
+      "oceanEval": "if (window.__techLab && window.__techLab.setHabitat) window.__techLab.setHabitat('ocean');",
+      "oceanWaitMs": 400,
+      "oceanRect": null,
+      "excludeRects": [],
+      "rRatio": 1.15,
+      "rDiffMin": 18.0,
+      "rMin": 40.0,
+      "maxWarmPct": 0.0
+    },
+    "runtime": {
+      "enabled": true,
+      "auditWindowMs": 800,
+      "maxConsoleErrors": 0,
+      "maxPageErrors": 0,
+      "maxHttpErrors": 0,
+      "maxRequestFailed": 0,
+      "minTickers": 0,
+      "maxTickers": 1,
+      "maxWebGLContexts": 1,
+      "requireWebGL2": true,
+      "ignoreHttpUrlPatterns": [],
+      "ignoreRequestFailedPatterns": []
+    },
+    "board": {
+      "enabled": true,
+      "zoomFactor": 2,
+      "boardWidth": 1800,
+      "zoomRois": [
+        {
+          "label": "Actor / Shadow Contact Edge",
+          "frame": "frameA",
+          "rect": [0.44, 0.48, 0.12, 0.18],
+          "compareDiff": true
+        },
+        {
+          "label": "Water Reflection Seam",
+          "frame": "frameA",
+          "rect": [0.35, 0.66, 0.14, 0.14],
+          "compareDiff": true
+        },
+        {
+          "label": "Static Masonry Architecture",
+          "frame": "frameA",
+          "rect": [0.16, 0.22, 0.14, 0.16],
+          "compareDiff": true
+        }
+      ]
+    }
+  },
+  "outDir": "exp_tech_lab/boards/qa_run"
+}

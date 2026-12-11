@@ -1,0 +1,156 @@
+{
+  "stage0_vs_stage1_locked": {
+    "untouched_area_pct": 92.9,
+    "dx_px": 0.0,
+    "dy_px": 0.0,
+    "phase_peak": 0.9011,
+    "mean_rgb_diff": 1.51,
+    "pct_pixels_diff_lt10": 99.2,
+    "pct_pixels_diff_lt20": 99.4,
+    "luminance_corr": 0.9971,
+    "edge_corr": 0.9848
+  },
+  "stage0_vs_stage2_locked": {
+    "untouched_area_pct": 77.3,
+    "dx_px": 0.0,
+    "dy_px": -0.0,
+    "phase_peak": 0.8022,
+    "mean_rgb_diff": 2.49,
+    "pct_pixels_diff_lt10": 96.9,
+    "pct_pixels_diff_lt20": 97.7,
+    "luminance_corr": 0.9869,
+    "edge_corr": 0.9544
+  },
+  "stage0_vs_stage1_raw_mask": {
+    "untouched_area_pct": 97.5,
+    "dx_px": -0.0,
+    "dy_px": -0.0,
+    "phase_peak": 0.8154,
+    "mean_rgb_diff": 2.02,
+    "pct_pixels_diff_lt10": 97.9,
+    "pct_pixels_diff_lt20": 98.5,
+    "luminance_corr": 0.9916,
+    "edge_corr": 0.9634
+  },
+  "stage0_vs_stage2_raw_mask": {
+    "untouched_area_pct": 86.8,
+    "dx_px": 0.0,
+    "dy_px": -0.0,
+    "phase_peak": 0.469,
+    "mean_rgb_diff": 5.08,
+    "pct_pixels_diff_lt10": 90.8,
+    "pct_pixels_diff_lt20": 93.0,
+    "luminance_corr": 0.9564,
+    "edge_corr": 0.8553
+  },
+  "ablation_naive_fullref_s1": {
+    "untouched_area_pct": 92.9,
+    "dx_px": 0.02,
+    "dy_px": 0.06,
+    "phase_peak": 0.0097,
+    "mean_rgb_diff": 37.38,
+    "pct_pixels_diff_lt10": 23.0,
+    "pct_pixels_diff_lt20": 38.9,
+    "luminance_corr": 0.569,
+    "edge_corr": 0.27
+  },
+  "ablation_naive_fullref_s2": {
+    "untouched_area_pct": 77.3,
+    "dx_px": 0.02,
+    "dy_px": -0.03,
+    "phase_peak": 0.188,
+    "mean_rgb_diff": 34.12,
+    "pct_pixels_diff_lt10": 27.6,
+    "pct_pixels_diff_lt20": 45.9,
+    "luminance_corr": 0.6488,
+    "edge_corr": 0.3618
+  },
+  "random_baseline_edge_dist_px": 4.68,
+  "stage2_3d_alignment": {
+    "all_3d_edges": {
+      "zone": "all_3d_edges",
+      "wb_edge_px": 11834,
+      "mean_edge_dist_px": 2.88,
+      "median_edge_dist_px": 2.0,
+      "recall_within_4px_pct": 77.0,
+      "recall_within_8px_pct": 93.9,
+      "edge_contrast_ratio": 1.53,
+      "local_shift_dx": -86.09,
+      "local_shift_dy": 31.02,
+      "shift_peak": 0.0088
+    },
+    "bridge": {
+      "zone": "3-arch_bridge",
+      "wb_edge_px": 1846,
+      "mean_edge_dist_px": 2.77,
+      "median_edge_dist_px": 2.0,
+      "recall_within_4px_pct": 82.2,
+      "recall_within_8px_pct": 91.2,
+      "edge_contrast_ratio": 1.61,
+      "local_shift_dx": 2.78,
+      "local_shift_dy": 4.15,
+      "shift_peak": 0.0405
+    },
+    "acropolis": {
+      "zone": "acropolis_city",
+      "wb_edge_px": 2257,
+      "mean_edge_dist_px": 2.52,
+      "median_edge_dist_px": 2.0,
+      "recall_within_4px_pct": 80.9,
+      "recall_within_8px_pct": 98.6,
+      "edge_contrast_ratio": 1.57,
+      "local_shift_dx": -16.98,
+      "local_shift_dy": -66.95,
+      "shift_peak": 0.0184
+    },
+    "harbor": {
+      "zone": "harbor_pier_galley",
+      "wb_edge_px": 2019,
+      "mean_edge_dist_px": 3.09,
+      "median_edge_dist_px": 3.0,
+      "recall_within_4px_pct": 70.9,
+      "recall_within_8px_pct": 96.2,
+      "edge_contrast_ratio": 1.46,
+      "local_shift_dx": 8.82,
+      "local_shift_dy": 5.91,
+      "shift_peak": 0.0285
+    },
+    "river": {
+      "zone": "river_shoreline",
+      "wb_edge_px": 2719,
+      "mean_edge_dist_px": 3.6,
+      "median_edge_dist_px": 3.0,
+      "recall_within_4px_pct": 67.0,
+      "recall_within_8px_pct": 91.4,
+      "edge_contrast_ratio": 1.42,
+      "local_shift_dx": 10.98,
+      "local_shift_dy": 3.96,
+      "shift_peak": 0.0198
+    },
+    "terrain_depth": {
+      "zone": "terrain_horizon_cliffs",
+      "wb_edge_px": 6257,
+      "mean_edge_dist_px": 2.89,
+      "median_edge_dist_px": 2.0,
+      "recall_within_4px_pct": 76.9,
+      "recall_within_8px_pct": 93.0,
+      "edge_contrast_ratio": 1.51,
+      "local_shift_dx": -86.09,
+      "local_shift_dy": 31.02,
+      "shift_peak": 0.0088
+    }
+  },
+  "l3_whitebox_alignment": {
+    "zone": "l3_closeup_full",
+    "wb_edge_px": 73728,
+    "mean_edge_dist_px": 4.2,
+    "median_edge_dist_px": 2.0,
+    "recall_within_4px_pct": 70.1,
+    "recall_within_8px_pct": 84.7,
+    "edge_contrast_ratio": 1.47,
+    "local_shift_dx": 0.13,
+    "local_shift_dy": 0.77,
+    "shift_peak": 0.0225
+  },
+  "l3_random_baseline_edge_dist_px": 10.8
+}

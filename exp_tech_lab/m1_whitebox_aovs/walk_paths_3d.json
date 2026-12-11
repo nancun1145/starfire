@@ -1,0 +1,3889 @@
+{
+  "resolution": [
+    1280,
+    720
+  ],
+  "uvConvention": "top-down (u: 0..1 left-to-right, v: 0..1 top-to-bottom)",
+  "camera": {
+    "name": "Cam_L2",
+    "location": [
+      -10.5,
+      -58.0,
+      20.5
+    ],
+    "lensMm": 28.0,
+    "refDistMeters": 48.913
+  },
+  "routes": [
+    {
+      "id": "bridge_crossing",
+      "label": "3-Arch Bridge Roadway",
+      "zh": "三拱石桥通道",
+      "color": "#FFD447",
+      "occluderId": 4,
+      "allowedSurfaceIds": [
+        3
+      ],
+      "totalLength3dMeters": 17.63,
+      "depthRange": [
+        46.86,
+        49.29
+      ],
+      "scaleRange": [
+        0.992,
+        1.044
+      ],
+      "points": [
+        {
+          "world": [
+            -10.336,
+            -12.499,
+            4.694
+          ],
+          "u": 0.35915,
+          "v": 0.71407,
+          "px": [
+            459.72,
+            514.13
+          ],
+          "depth": 46.857,
+          "perspectiveScale": 1.0439,
+          "occluderId": 4,
+          "surfaceId": 3,
+          "surfaceObj": "S2_BridgeBody",
+          "screenId": 4,
+          "normalZ": 0.9961,
+          "dist3d": 0.0,
+          "t": 0.0
+        },
+        {
+          "world": [
+            -10.14,
+            -12.505,
+            4.711
+          ],
+          "u": 0.36245,
+          "v": 0.71328,
+          "px": [
+            463.94,
+            513.56
+          ],
+          "depth": 46.884,
+          "perspectiveScale": 1.0433,
+          "occluderId": 4,
+          "surfaceId": 3,
+          "surfaceObj": "S2_BridgeBody",
+          "screenId": 4,
+          "normalZ": 0.9961,
+          "dist3d": 0.197,
+          "t": 0.01118
+        },
+        {
+          "world": [
+            -9.887,
+            -12.513,
+            4.734
+          ],
+          "u": 0.36669,
+          "v": 0.71225,
+          "px": [
+            469.36,
+            512.82
+          ],
+          "depth": 46.92,
+          "perspectiveScale": 1.0425,
+          "occluderId": 4,
+          "surfaceId": 3,
+          "surfaceObj": "S2_BridgeBody",
+          "screenId": 4,
+          "normalZ": 0.9961,
+          "dist3d": 0.451,
+          "t": 0.02559
+        },
+        {
+          "world": [
+            -9.589,
+            -12.522,
+            4.76
+          ],
+          "u": 0.37169,
+          "v": 0.71104,
+          "px": [
+            475.77,
+            511.95
+          ],
+          "depth": 46.962,
+          "perspectiveScale": 1.0416,
+          "occluderId": 4,
+          "surfaceId": 3,
+          "surfaceObj": "S2_BridgeBody",
+          "screenId": 4,
+          "normalZ": 0.9961,
+          "dist3d": 0.75,
+          "t": 0.04255
+        },
+        {
+          "world": [
+            -9.254,
+            -12.532,
+            4.79
+          ],
+          "u": 0.37729,
+          "v": 0.70968,
+          "px": [
+            482.93,
+            510.97
+          ],
+          "depth": 47.009,
+          "perspectiveScale": 1.0405,
+          "occluderId": 4,
+          "surfaceId": 3,
+          "surfaceObj": "S2_BridgeBody",
+          "screenId": 4,
+          "normalZ": 0.9961,
+          "dist3d": 1.087,
+          "t": 0.06167
+        },
+        {
+          "world": [
+            -8.893,
+            -12.544,
+            4.818
+          ],
+          "u": 0.38332,
+          "v": 0.70831,
+          "px": [
+            490.65,
+            509.98
+          ],
+          "depth": 47.06,
+          "perspectiveScale": 1.0394,
+          "occluderId": 4,
+          "surfaceId": 3,
+          "surfaceObj": "S2_BridgeBody",
+          "screenId": 4,
+          "normalZ": 0.9972,
+          "dist3d": 1.449,
+          "t": 0.0822
+        },
+        {
+          "world": [
+            -8.515,
+            -12.556,
+            4.847
+          ],
+          "u": 0.38962,
+          "v": 0.70693,
+          "px": [
+            498.71,
+            508.99
+          ],
+          "depth": 47.114,
+          "perspectiveScale": 1.0382,
+          "occluderId": 4,
+          "surfaceId": 3,
+          "surfaceObj": "S2_BridgeBody",
+          "screenId": 4,
+          "normalZ": 0.9973,
+          "dist3d": 1.828,
+          "t": 0.1037
+        },
+        {
+          "world": [
+            -8.131,
+            -12.568,
+            4.874
+          ],
+          "u": 0.396,
+          "v": 0.70557,
+          "px": [
+            506.89,
+            508.01
+          ],
+          "depth": 47.169,
+          "perspectiveScale": 1.037,
+          "occluderId": 4,
+          "surfaceId": 3,
+          "surfaceObj": "S2_BridgeBody",
+          "screenId": 4,
+          "normalZ": 0.9976,
+          "dist3d": 2.214,
+          "t": 0.1256
+        },
+        {
+          "world": [
+            -7.75,
+            -12.58,
+            4.899
+          ],
+          "u": 0.40232,
+          "v": 0.70428,
+          "px": [
+            514.98,
+            507.08
+          ],
+          "depth": 47.224,
+          "perspectiveScale": 1.0358,
+          "occluderId": 4,
+          "surfaceId": 3,
+          "surfaceObj": "S2_BridgeBody",
+          "screenId": 4,
+          "normalZ": 0.998,
+          "dist3d": 2.596,
+          "t": 0.14727
+        },
+        {
+          "world": [
+            -7.382,
+            -12.592,
+            4.922
+          ],
+          "u": 0.40841,
+          "v": 0.70307,
+          "px": [
+            522.77,
+            506.21
+          ],
+          "depth": 47.276,
+          "perspectiveScale": 1.0346,
+          "occluderId": 4,
+          "surfaceId": 3,
+          "surfaceObj": "S2_BridgeBody",
+          "screenId": 4,
+          "normalZ": 0.9983,
+          "dist3d": 2.965,
+          "t": 0.16821
+        },
+        {
+          "world": [
+            -7.037,
+            -12.604,
+            4.943
+          ],
+          "u": 0.41411,
+          "v": 0.70198,
+          "px": [
+            530.06,
+            505.43
+          ],
+          "depth": 47.326,
+          "perspectiveScale": 1.0335,
+          "occluderId": 4,
+          "surfaceId": 3,
+          "surfaceObj": "S2_BridgeBody",
+          "screenId": 4,
+          "normalZ": 0.9985,
+          "dist3d": 3.31,
+          "t": 0.18778
+        },
+        {
+          "world": [
+            -6.702,
+            -12.616,
+            4.961
+          ],
+          "u": 0.41963,
+          "v": 0.70097,
+          "px": [
+            537.12,
+            504.7
+          ],
+          "depth": 47.373,
+          "perspectiveScale": 1.0325,
+          "occluderId": 4,
+          "surfaceId": 3,
+          "surfaceObj": "S2_BridgeBody",
+          "screenId": 4,
+          "normalZ": 0.9985,
+          "dist3d": 3.646,
+          "t": 0.20684
+        },
+        {
+          "world": [
+            -6.36,
+            -12.628,
+            4.979
+          ],
+          "u": 0.42526,
+          "v": 0.69996,
+          "px": [
+            544.33,
+            503.97
+          ],
+          "depth": 47.423,
+          "perspectiveScale": 1.0314,
+          "occluderId": 4,
+          "surfaceId": 3,
+          "surfaceObj": "S2_BridgeBody",
+          "screenId": 4,
+          "normalZ": 0.9987,
+          "dist3d": 3.989,
+          "t": 0.2263
+        },
+        {
+          "world": [
+            -6.013,
+            -12.64,
+            4.996
+          ],
+          "u": 0.43096,
+          "v": 0.69898,
+          "px": [
+            551.62,
+            503.27
+          ],
+          "depth": 47.472,
+          "perspectiveScale": 1.0303,
+          "occluderId": 4,
+          "surfaceId": 3,
+          "surfaceObj": "S2_BridgeBody",
+          "screenId": 4,
+          "normalZ": 0.9989,
+          "dist3d": 4.336,
+          "t": 0.24599
+        },
+        {
+          "world": [
+            -5.665,
+            -12.652,
+            5.011
+          ],
+          "u": 0.43666,
+          "v": 0.69803,
+          "px": [
+            558.92,
+            502.58
+          ],
+          "depth": 47.522,
+          "perspectiveScale": 1.0293,
+          "occluderId": 4,
+          "surfaceId": 3,
+          "surfaceObj": "S2_BridgeBody",
+          "screenId": 4,
+          "normalZ": 0.999,
+          "dist3d": 4.685,
+          "t": 0.26579
+        },
+        {
+          "world": [
+            -5.319,
+            -12.665,
+            5.026
+          ],
+          "u": 0.44231,
+          "v": 0.69713,
+          "px": [
+            566.16,
+            501.94
+          ],
+          "depth": 47.572,
+          "perspectiveScale": 1.0282,
+          "occluderId": 4,
+          "surfaceId": 3,
+          "surfaceObj": "S2_BridgeBody",
+          "screenId": 4,
+          "normalZ": 0.9992,
+          "dist3d": 5.031,
+          "t": 0.28542
+        },
+        {
+          "world": [
+            -4.979,
+            -12.678,
+            5.038
+          ],
+          "u": 0.44787,
+          "v": 0.69628,
+          "px": [
+            573.27,
+            501.32
+          ],
+          "depth": 47.621,
+          "perspectiveScale": 1.0271,
+          "occluderId": 4,
+          "surfaceId": 3,
+          "surfaceObj": "S2_BridgeBody",
+          "screenId": 4,
+          "normalZ": 0.9994,
+          "dist3d": 5.372,
+          "t": 0.30476
+        },
+        {
+          "world": [
+            -4.648,
+            -12.691,
+            5.049
+          ],
+          "u": 0.45327,
+          "v": 0.69553,
+          "px": [
+            580.19,
+            500.78
+          ],
+          "depth": 47.669,
+          "perspectiveScale": 1.0261,
+          "occluderId": 4,
+          "surfaceId": 3,
+          "surfaceObj": "S2_BridgeBody",
+          "screenId": 4,
+          "normalZ": 0.9996,
+          "dist3d": 5.704,
+          "t": 0.3236
+        },
+        {
+          "world": [
+            -4.328,
+            -12.703,
+            5.058
+          ],
+          "u": 0.45846,
+          "v": 0.69482,
+          "px": [
+            586.83,
+            500.27
+          ],
+          "depth": 47.714,
+          "perspectiveScale": 1.0251,
+          "occluderId": 4,
+          "surfaceId": 3,
+          "surfaceObj": "S2_BridgeBody",
+          "screenId": 4,
+          "normalZ": 0.9996,
+          "dist3d": 6.023,
+          "t": 0.34169
+        },
+        {
+          "world": [
+            -4.024,
+            -12.716,
+            5.066
+          ],
+          "u": 0.4634,
+          "v": 0.69416,
+          "px": [
+            593.15,
+            499.8
+          ],
+          "depth": 47.757,
+          "perspectiveScale": 1.0242,
+          "occluderId": 4,
+          "surfaceId": 3,
+          "surfaceObj": "S2_BridgeBody",
+          "screenId": 4,
+          "normalZ": 0.9996,
+          "dist3d": 6.328,
+          "t": 0.359
+        },
+        {
+          "world": [
+            -3.739,
+            -12.729,
+            5.075
+          ],
+          "u": 0.46803,
+          "v": 0.69355,
+          "px": [
+            599.07,
+            499.35
+          ],
+          "depth": 47.796,
+          "perspectiveScale": 1.0234,
+          "occluderId": 4,
+          "surfaceId": 3,
+          "surfaceObj": "S2_BridgeBody",
+          "screenId": 4,
+          "normalZ": 0.9996,
+          "dist3d": 6.613,
+          "t": 0.37516
+        },
+        {
+          "world": [
+            -3.478,
+            -12.742,
+            5.08
+          ],
+          "u": 0.47226,
+          "v": 0.69304,
+          "px": [
+            604.5,
+            498.99
+          ],
+          "depth": 47.832,
+          "perspectiveScale": 1.0226,
+          "occluderId": 4,
+          "surfaceId": 3,
+          "surfaceObj": "S2_BridgeBody",
+          "screenId": 4,
+          "normalZ": 0.9998,
+          "dist3d": 6.875,
+          "t": 0.39003
+        },
+        {
+          "world": [
+            -3.239,
+            -12.755,
+            5.085
+          ],
+          "u": 0.47613,
+          "v": 0.69261,
+          "px": [
+            609.45,
+            498.68
+          ],
+          "depth": 47.863,
+          "perspectiveScale": 1.0219,
+          "occluderId": 4,
+          "surfaceId": 3,
+          "surfaceObj": "S2_BridgeBody",
+          "screenId": 4,
+          "normalZ": 0.9998,
+          "dist3d": 7.114,
+          "t": 0.40359
+        },
+        {
+          "world": [
+            -3.018,
+            -12.768,
+            5.089
+          ],
+          "u": 0.4797,
+          "v": 0.69224,
+          "px": [
+            614.02,
+            498.41
+          ],
+          "depth": 47.891,
+          "perspectiveScale": 1.0213,
+          "occluderId": 4,
+          "surfaceId": 3,
+          "surfaceObj": "S2_BridgeBody",
+          "screenId": 4,
+          "normalZ": 0.9999,
+          "dist3d": 7.335,
+          "t": 0.41612
+        },
+        {
+          "world": [
+            -2.81,
+            -12.781,
+            5.091
+          ],
+          "u": 0.48307,
+          "v": 0.69191,
+          "px": [
+            618.33,
+            498.17
+          ],
+          "depth": 47.916,
+          "perspectiveScale": 1.0208,
+          "occluderId": 4,
+          "surfaceId": 3,
+          "surfaceObj": "S2_BridgeBody",
+          "screenId": 4,
+          "normalZ": 0.9999,
+          "dist3d": 7.544,
+          "t": 0.42798
+        },
+        {
+          "world": [
+            -2.61,
+            -12.794,
+            5.094
+          ],
+          "u": 0.48631,
+          "v": 0.69161,
+          "px": [
+            622.48,
+            497.96
+          ],
+          "depth": 47.941,
+          "perspectiveScale": 1.0203,
+          "occluderId": 4,
+          "surfaceId": 3,
+          "surfaceObj": "S2_BridgeBody",
+          "screenId": 4,
+          "normalZ": 1.0,
+          "dist3d": 7.745,
+          "t": 0.43938
+        },
+        {
+          "world": [
+            -2.412,
+            -12.807,
+            5.096
+          ],
+          "u": 0.48951,
+          "v": 0.69133,
+          "px": [
+            626.57,
+            497.75
+          ],
+          "depth": 47.965,
+          "perspectiveScale": 1.0198,
+          "occluderId": 4,
+          "surfaceId": 3,
+          "surfaceObj": "S2_BridgeBody",
+          "screenId": 4,
+          "normalZ": 1.0,
+          "dist3d": 7.943,
+          "t": 0.45062
+        },
+        {
+          "world": [
+            -2.211,
+            -12.821,
+            5.098
+          ],
+          "u": 0.49275,
+          "v": 0.69105,
+          "px": [
+            630.72,
+            497.55
+          ],
+          "depth": 47.989,
+          "perspectiveScale": 1.0193,
+          "occluderId": 4,
+          "surfaceId": 3,
+          "surfaceObj": "S2_BridgeBody",
+          "screenId": 4,
+          "normalZ": 1.0,
+          "dist3d": 8.144,
+          "t": 0.46202
+        },
+        {
+          "world": [
+            -2.003,
+            -12.833,
+            5.099
+          ],
+          "u": 0.4961,
+          "v": 0.69076,
+          "px": [
+            635.01,
+            497.35
+          ],
+          "depth": 48.015,
+          "perspectiveScale": 1.0187,
+          "occluderId": 4,
+          "surfaceId": 3,
+          "surfaceObj": "S2_BridgeBody",
+          "screenId": 4,
+          "normalZ": 1.0,
+          "dist3d": 8.353,
+          "t": 0.47388
+        },
+        {
+          "world": [
+            -1.782,
+            -12.846,
+            5.1
+          ],
+          "u": 0.49966,
+          "v": 0.69047,
+          "px": [
+            639.56,
+            497.14
+          ],
+          "depth": 48.044,
+          "perspectiveScale": 1.0181,
+          "occluderId": 4,
+          "surfaceId": 3,
+          "surfaceObj": "S2_BridgeBody",
+          "screenId": 4,
+          "normalZ": 1.0,
+          "dist3d": 8.574,
+          "t": 0.48641
+        },
+        {
+          "world": [
+            -1.543,
+            -12.859,
+            5.1
+          ],
+          "u": 0.50349,
+          "v": 0.69015,
+          "px": [
+            644.47,
+            496.91
+          ],
+          "depth": 48.076,
+          "perspectiveScale": 1.0174,
+          "occluderId": 4,
+          "surfaceId": 3,
+          "surfaceObj": "S2_BridgeBody",
+          "screenId": 4,
+          "normalZ": 1.0,
+          "dist3d": 8.813,
+          "t": 0.49997
+        },
+        {
+          "world": [
+            -1.288,
+            -12.871,
+            5.1
+          ],
+          "u": 0.50757,
+          "v": 0.68983,
+          "px": [
+            649.69,
+            496.68
+          ],
+          "depth": 48.112,
+          "perspectiveScale": 1.0166,
+          "occluderId": 4,
+          "surfaceId": 3,
+          "surfaceObj": "S2_BridgeBody",
+          "screenId": 4,
+          "normalZ": 1.0,
+          "dist3d": 9.068,
+          "t": 0.51444
+        },
+        {
+          "world": [
+            -1.025,
+            -12.882,
+            5.098
+          ],
+          "u": 0.51177,
+          "v": 0.6895,
+          "px": [
+            655.07,
+            496.44
+          ],
+          "depth": 48.151,
+          "perspectiveScale": 1.0158,
+          "occluderId": 4,
+          "surfaceId": 3,
+          "surfaceObj": "S2_BridgeBody",
+          "screenId": 4,
+          "normalZ": 1.0,
+          "dist3d": 9.332,
+          "t": 0.52942
+        },
+        {
+          "world": [
+            -0.754,
+            -12.893,
+            5.097
+          ],
+          "u": 0.51609,
+          "v": 0.68918,
+          "px": [
+            660.6,
+            496.21
+          ],
+          "depth": 48.191,
+          "perspectiveScale": 1.015,
+          "occluderId": 4,
+          "surfaceId": 3,
+          "surfaceObj": "S2_BridgeBody",
+          "screenId": 4,
+          "normalZ": 1.0,
+          "dist3d": 9.603,
+          "t": 0.54479
+        },
+        {
+          "world": [
+            -0.477,
+            -12.904,
+            5.094
+          ],
+          "u": 0.5205,
+          "v": 0.68887,
+          "px": [
+            666.24,
+            495.98
+          ],
+          "depth": 48.233,
+          "perspectiveScale": 1.0141,
+          "occluderId": 4,
+          "surfaceId": 3,
+          "surfaceObj": "S2_BridgeBody",
+          "screenId": 4,
+          "normalZ": 1.0,
+          "dist3d": 9.881,
+          "t": 0.56056
+        },
+        {
+          "world": [
+            -0.194,
+            -12.915,
+            5.09
+          ],
+          "u": 0.52499,
+          "v": 0.68857,
+          "px": [
+            671.99,
+            495.77
+          ],
+          "depth": 48.276,
+          "perspectiveScale": 1.0132,
+          "occluderId": 4,
+          "surfaceId": 3,
+          "surfaceObj": "S2_BridgeBody",
+          "screenId": 4,
+          "normalZ": 0.9999,
+          "dist3d": 10.164,
+          "t": 0.57662
+        },
+        {
+          "world": [
+            0.092,
+            -12.926,
+            5.086
+          ],
+          "u": 0.52953,
+          "v": 0.68829,
+          "px": [
+            677.8,
+            495.57
+          ],
+          "depth": 48.319,
+          "perspectiveScale": 1.0123,
+          "occluderId": 4,
+          "surfaceId": 3,
+          "surfaceObj": "S2_BridgeBody",
+          "screenId": 4,
+          "normalZ": 0.9999,
+          "dist3d": 10.45,
+          "t": 0.59284
+        },
+        {
+          "world": [
+            0.382,
+            -12.938,
+            5.081
+          ],
+          "u": 0.53411,
+          "v": 0.68805,
+          "px": [
+            683.66,
+            495.39
+          ],
+          "depth": 48.363,
+          "perspectiveScale": 1.0114,
+          "occluderId": 4,
+          "surfaceId": 3,
+          "surfaceObj": "S2_BridgeBody",
+          "screenId": 4,
+          "normalZ": 0.9998,
+          "dist3d": 10.74,
+          "t": 0.60929
+        },
+        {
+          "world": [
+            0.673,
+            -12.951,
+            5.074
+          ],
+          "u": 0.5387,
+          "v": 0.68784,
+          "px": [
+            689.54,
+            495.24
+          ],
+          "depth": 48.407,
+          "perspectiveScale": 1.0105,
+          "occluderId": 4,
+          "surfaceId": 3,
+          "surfaceObj": "S2_BridgeBody",
+          "screenId": 4,
+          "normalZ": 0.9996,
+          "dist3d": 11.031,
+          "t": 0.6258
+        },
+        {
+          "world": [
+            0.964,
+            -12.964,
+            5.066
+          ],
+          "u": 0.5433,
+          "v": 0.68768,
+          "px": [
+            695.43,
+            495.13
+          ],
+          "depth": 48.449,
+          "perspectiveScale": 1.0096,
+          "occluderId": 4,
+          "surfaceId": 3,
+          "surfaceObj": "S2_BridgeBody",
+          "screenId": 4,
+          "normalZ": 0.9996,
+          "dist3d": 11.323,
+          "t": 0.64237
+        },
+        {
+          "world": [
+            1.255,
+            -12.979,
+            5.057
+          ],
+          "u": 0.54788,
+          "v": 0.68754,
+          "px": [
+            701.29,
+            495.03
+          ],
+          "depth": 48.491,
+          "perspectiveScale": 1.0087,
+          "occluderId": 4,
+          "surfaceId": 3,
+          "surfaceObj": "S2_BridgeBody",
+          "screenId": 4,
+          "normalZ": 0.9996,
+          "dist3d": 11.614,
+          "t": 0.65888
+        },
+        {
+          "world": [
+            1.546,
+            -12.995,
+            5.049
+          ],
+          "u": 0.55248,
+          "v": 0.68741,
+          "px": [
+            707.17,
+            494.93
+          ],
+          "depth": 48.531,
+          "perspectiveScale": 1.0079,
+          "occluderId": 4,
+          "surfaceId": 3,
+          "surfaceObj": "S2_BridgeBody",
+          "screenId": 4,
+          "normalZ": 0.9996,
+          "dist3d": 11.906,
+          "t": 0.67544
+        },
+        {
+          "world": [
+            1.841,
+            -13.012,
+            5.04
+          ],
+          "u": 0.55712,
+          "v": 0.68729,
+          "px": [
+            713.12,
+            494.85
+          ],
+          "depth": 48.572,
+          "perspectiveScale": 1.007,
+          "occluderId": 4,
+          "surfaceId": 3,
+          "surfaceObj": "S2_BridgeBody",
+          "screenId": 4,
+          "normalZ": 0.9994,
+          "dist3d": 12.201,
+          "t": 0.69218
+        },
+        {
+          "world": [
+            2.138,
+            -13.03,
+            5.029
+          ],
+          "u": 0.5618,
+          "v": 0.68724,
+          "px": [
+            719.11,
+            494.81
+          ],
+          "depth": 48.612,
+          "perspectiveScale": 1.0062,
+          "occluderId": 4,
+          "surfaceId": 3,
+          "surfaceObj": "S2_BridgeBody",
+          "screenId": 4,
+          "normalZ": 0.9992,
+          "dist3d": 12.5,
+          "t": 0.70914
+        },
+        {
+          "world": [
+            2.438,
+            -13.049,
+            5.017
+          ],
+          "u": 0.56651,
+          "v": 0.68722,
+          "px": [
+            725.14,
+            494.8
+          ],
+          "depth": 48.652,
+          "perspectiveScale": 1.0054,
+          "occluderId": 4,
+          "surfaceId": 3,
+          "surfaceObj": "S2_BridgeBody",
+          "screenId": 4,
+          "normalZ": 0.9991,
+          "dist3d": 12.8,
+          "t": 0.72616
+        },
+        {
+          "world": [
+            2.739,
+            -13.068,
+            5.004
+          ],
+          "u": 0.57124,
+          "v": 0.68722,
+          "px": [
+            731.19,
+            494.8
+          ],
+          "depth": 48.692,
+          "perspectiveScale": 1.0045,
+          "occluderId": 4,
+          "surfaceId": 3,
+          "surfaceObj": "S2_BridgeBody",
+          "screenId": 4,
+          "normalZ": 0.999,
+          "dist3d": 13.103,
+          "t": 0.74335
+        },
+        {
+          "world": [
+            3.042,
+            -13.088,
+            4.99
+          ],
+          "u": 0.57598,
+          "v": 0.68726,
+          "px": [
+            737.26,
+            494.83
+          ],
+          "depth": 48.732,
+          "perspectiveScale": 1.0037,
+          "occluderId": 4,
+          "surfaceId": 3,
+          "surfaceObj": "S2_BridgeBody",
+          "screenId": 4,
+          "normalZ": 0.9989,
+          "dist3d": 13.406,
+          "t": 0.76054
+        },
+        {
+          "world": [
+            3.344,
+            -13.108,
+            4.975
+          ],
+          "u": 0.58072,
+          "v": 0.68733,
+          "px": [
+            743.32,
+            494.88
+          ],
+          "depth": 48.772,
+          "perspectiveScale": 1.0029,
+          "occluderId": 4,
+          "surfaceId": 3,
+          "surfaceObj": "S2_BridgeBody",
+          "screenId": 4,
+          "normalZ": 0.9987,
+          "dist3d": 13.71,
+          "t": 0.77779
+        },
+        {
+          "world": [
+            3.647,
+            -13.128,
+            4.959
+          ],
+          "u": 0.58545,
+          "v": 0.68742,
+          "px": [
+            749.37,
+            494.94
+          ],
+          "depth": 48.812,
+          "perspectiveScale": 1.0021,
+          "occluderId": 4,
+          "surfaceId": 3,
+          "surfaceObj": "S2_BridgeBody",
+          "screenId": 4,
+          "normalZ": 0.9985,
+          "dist3d": 14.013,
+          "t": 0.79498
+        },
+        {
+          "world": [
+            3.949,
+            -13.149,
+            4.943
+          ],
+          "u": 0.59015,
+          "v": 0.68754,
+          "px": [
+            755.4,
+            495.03
+          ],
+          "depth": 48.851,
+          "perspectiveScale": 1.0013,
+          "occluderId": 4,
+          "surfaceId": 3,
+          "surfaceObj": "S2_BridgeBody",
+          "screenId": 4,
+          "normalZ": 0.9985,
+          "dist3d": 14.316,
+          "t": 0.81217
+        },
+        {
+          "world": [
+            4.249,
+            -13.169,
+            4.925
+          ],
+          "u": 0.59483,
+          "v": 0.68768,
+          "px": [
+            761.38,
+            495.13
+          ],
+          "depth": 48.891,
+          "perspectiveScale": 1.0004,
+          "occluderId": 4,
+          "surfaceId": 3,
+          "surfaceObj": "S2_BridgeBody",
+          "screenId": 4,
+          "normalZ": 0.9983,
+          "dist3d": 14.617,
+          "t": 0.82924
+        },
+        {
+          "world": [
+            4.562,
+            -13.19,
+            4.905
+          ],
+          "u": 0.5997,
+          "v": 0.68786,
+          "px": [
+            767.61,
+            495.26
+          ],
+          "depth": 48.933,
+          "perspectiveScale": 0.9996,
+          "occluderId": 4,
+          "surfaceId": 3,
+          "surfaceObj": "S2_BridgeBody",
+          "screenId": 4,
+          "normalZ": 0.998,
+          "dist3d": 14.931,
+          "t": 0.84706
+        },
+        {
+          "world": [
+            4.895,
+            -13.213,
+            4.884
+          ],
+          "u": 0.60488,
+          "v": 0.68808,
+          "px": [
+            774.25,
+            495.42
+          ],
+          "depth": 48.977,
+          "perspectiveScale": 0.9987,
+          "occluderId": 4,
+          "surfaceId": 3,
+          "surfaceObj": "S2_BridgeBody",
+          "screenId": 4,
+          "normalZ": 0.9978,
+          "dist3d": 15.267,
+          "t": 0.86612
+        },
+        {
+          "world": [
+            5.241,
+            -13.237,
+            4.86
+          ],
+          "u": 0.61024,
+          "v": 0.68835,
+          "px": [
+            781.11,
+            495.61
+          ],
+          "depth": 49.023,
+          "perspectiveScale": 0.9978,
+          "occluderId": 4,
+          "surfaceId": 3,
+          "surfaceObj": "S2_BridgeBody",
+          "screenId": 4,
+          "normalZ": 0.9976,
+          "dist3d": 15.614,
+          "t": 0.8858
+        },
+        {
+          "world": [
+            5.59,
+            -13.261,
+            4.834
+          ],
+          "u": 0.61564,
+          "v": 0.68865,
+          "px": [
+            788.01,
+            495.83
+          ],
+          "depth": 49.069,
+          "perspectiveScale": 0.9968,
+          "occluderId": 4,
+          "surfaceId": 3,
+          "surfaceObj": "S2_BridgeBody",
+          "screenId": 4,
+          "normalZ": 0.9973,
+          "dist3d": 15.965,
+          "t": 0.90572
+        },
+        {
+          "world": [
+            5.933,
+            -13.286,
+            4.808
+          ],
+          "u": 0.62093,
+          "v": 0.68898,
+          "px": [
+            794.79,
+            496.07
+          ],
+          "depth": 49.115,
+          "perspectiveScale": 0.9959,
+          "occluderId": 4,
+          "surfaceId": 3,
+          "surfaceObj": "S2_BridgeBody",
+          "screenId": 4,
+          "normalZ": 0.997,
+          "dist3d": 16.309,
+          "t": 0.92523
+        },
+        {
+          "world": [
+            6.26,
+            -13.309,
+            4.781
+          ],
+          "u": 0.62598,
+          "v": 0.68937,
+          "px": [
+            801.26,
+            496.34
+          ],
+          "depth": 49.159,
+          "perspectiveScale": 0.995,
+          "occluderId": 4,
+          "surfaceId": 3,
+          "surfaceObj": "S2_BridgeBody",
+          "screenId": 4,
+          "normalZ": 0.9961,
+          "dist3d": 16.639,
+          "t": 0.94395
+        },
+        {
+          "world": [
+            6.564,
+            -13.33,
+            4.754
+          ],
+          "u": 0.63066,
+          "v": 0.68976,
+          "px": [
+            807.24,
+            496.63
+          ],
+          "depth": 49.199,
+          "perspectiveScale": 0.9942,
+          "occluderId": 4,
+          "surfaceId": 3,
+          "surfaceObj": "S2_BridgeBody",
+          "screenId": 4,
+          "normalZ": 0.9961,
+          "dist3d": 16.945,
+          "t": 0.96131
+        },
+        {
+          "world": [
+            6.835,
+            -13.35,
+            4.73
+          ],
+          "u": 0.63482,
+          "v": 0.69011,
+          "px": [
+            812.57,
+            496.88
+          ],
+          "depth": 49.236,
+          "perspectiveScale": 0.9934,
+          "occluderId": 4,
+          "surfaceId": 3,
+          "surfaceObj": "S2_BridgeBody",
+          "screenId": 4,
+          "normalZ": 0.9961,
+          "dist3d": 17.217,
+          "t": 0.97674
+        },
+        {
+          "world": [
+            7.064,
+            -13.366,
+            4.71
+          ],
+          "u": 0.63833,
+          "v": 0.69041,
+          "px": [
+            817.07,
+            497.09
+          ],
+          "depth": 49.267,
+          "perspectiveScale": 0.9928,
+          "occluderId": 4,
+          "surfaceId": 3,
+          "surfaceObj": "S2_BridgeBody",
+          "screenId": 4,
+          "normalZ": 0.9961,
+          "dist3d": 17.448,
+          "t": 0.98985
+        },
+        {
+          "world": [
+            7.242,
+            -13.379,
+            4.694
+          ],
+          "u": 0.64106,
+          "v": 0.69064,
+          "px": [
+            820.56,
+            497.26
+          ],
+          "depth": 49.291,
+          "perspectiveScale": 0.9923,
+          "occluderId": 4,
+          "surfaceId": 3,
+          "surfaceObj": "S2_BridgeBody",
+          "screenId": 4,
+          "normalZ": 0.9961,
+          "dist3d": 17.627,
+          "t": 1.0
+        }
+      ]
+    },
+    {
+      "id": "harbor_quay",
+      "label": "Harbor Stone Quay & Wooden Pier",
+      "zh": "石码头与木栈桥",
+      "color": "#5CE0AE",
+      "occluderId": 0,
+      "allowedSurfaceIds": [
+        7,
+        8
+      ],
+      "totalLength3dMeters": 10.47,
+      "depthRange": [
+        39.04,
+        43.02
+      ],
+      "scaleRange": [
+        1.137,
+        1.253
+      ],
+      "points": [
+        {
+          "world": [
+            -9.55,
+            -17.2,
+            1.7
+          ],
+          "u": 0.3767,
+          "v": 0.8543,
+          "px": [
+            482.18,
+            615.09
+          ],
+          "depth": 43.023,
+          "perspectiveScale": 1.1369,
+          "occluderId": 0,
+          "surfaceId": 7,
+          "surfaceObj": "S2_QuayMain",
+          "screenId": 7,
+          "normalZ": 1.0,
+          "dist3d": 0.0,
+          "t": 0.0
+        },
+        {
+          "world": [
+            -9.544,
+            -17.319,
+            1.7
+          ],
+          "u": 0.37689,
+          "v": 0.85593,
+          "px": [
+            482.42,
+            616.27
+          ],
+          "depth": 42.909,
+          "perspectiveScale": 1.1399,
+          "occluderId": 0,
+          "surfaceId": 7,
+          "surfaceObj": "S2_QuayMain",
+          "screenId": 7,
+          "normalZ": 1.0,
+          "dist3d": 0.119,
+          "t": 0.01137
+        },
+        {
+          "world": [
+            -9.537,
+            -17.472,
+            1.7
+          ],
+          "u": 0.37712,
+          "v": 0.85803,
+          "px": [
+            482.71,
+            617.79
+          ],
+          "depth": 42.763,
+          "perspectiveScale": 1.1438,
+          "occluderId": 0,
+          "surfaceId": 7,
+          "surfaceObj": "S2_QuayMain",
+          "screenId": 7,
+          "normalZ": 1.0,
+          "dist3d": 0.272,
+          "t": 0.02598
+        },
+        {
+          "world": [
+            -9.529,
+            -17.653,
+            1.7
+          ],
+          "u": 0.3774,
+          "v": 0.86055,
+          "px": [
+            483.07,
+            619.6
+          ],
+          "depth": 42.589,
+          "perspectiveScale": 1.1485,
+          "occluderId": 0,
+          "surfaceId": 7,
+          "surfaceObj": "S2_QuayMain",
+          "screenId": 7,
+          "normalZ": 1.0,
+          "dist3d": 0.453,
+          "t": 0.04327
+        },
+        {
+          "world": [
+            -9.52,
+            -17.856,
+            1.7
+          ],
+          "u": 0.37771,
+          "v": 0.86339,
+          "px": [
+            483.47,
+            621.64
+          ],
+          "depth": 42.395,
+          "perspectiveScale": 1.1537,
+          "occluderId": 0,
+          "surfaceId": 7,
+          "surfaceObj": "S2_QuayMain",
+          "screenId": 7,
+          "normalZ": 1.0,
+          "dist3d": 0.657,
+          "t": 0.06275
+        },
+        {
+          "world": [
+            -9.509,
+            -18.075,
+            1.7
+          ],
+          "u": 0.37806,
+          "v": 0.86649,
+          "px": [
+            483.91,
+            623.87
+          ],
+          "depth": 42.186,
+          "perspectiveScale": 1.1595,
+          "occluderId": 0,
+          "surfaceId": 7,
+          "surfaceObj": "S2_QuayMain",
+          "screenId": 7,
+          "normalZ": 1.0,
+          "dist3d": 0.876,
+          "t": 0.08367
+        },
+        {
+          "world": [
+            -9.498,
+            -18.304,
+            1.7
+          ],
+          "u": 0.37843,
+          "v": 0.86976,
+          "px": [
+            484.39,
+            626.23
+          ],
+          "depth": 41.967,
+          "perspectiveScale": 1.1655,
+          "occluderId": 0,
+          "surfaceId": 7,
+          "surfaceObj": "S2_QuayMain",
+          "screenId": 7,
+          "normalZ": 1.0,
+          "dist3d": 1.105,
+          "t": 0.10554
+        },
+        {
+          "world": [
+            -9.487,
+            -18.537,
+            1.7
+          ],
+          "u": 0.37882,
+          "v": 0.87312,
+          "px": [
+            484.88,
+            628.65
+          ],
+          "depth": 41.744,
+          "perspectiveScale": 1.1717,
+          "occluderId": 0,
+          "surfaceId": 7,
+          "surfaceObj": "S2_QuayMain",
+          "screenId": 7,
+          "normalZ": 1.0,
+          "dist3d": 1.338,
+          "t": 0.12779
+        },
+        {
+          "world": [
+            -9.475,
+            -18.768,
+            1.7
+          ],
+          "u": 0.37922,
+          "v": 0.87649,
+          "px": [
+            485.4,
+            631.07
+          ],
+          "depth": 41.524,
+          "perspectiveScale": 1.178,
+          "occluderId": 0,
+          "surfaceId": 7,
+          "surfaceObj": "S2_QuayMain",
+          "screenId": 7,
+          "normalZ": 1.0,
+          "dist3d": 1.57,
+          "t": 0.14995
+        },
+        {
+          "world": [
+            -9.462,
+            -18.991,
+            1.7
+          ],
+          "u": 0.37962,
+          "v": 0.87977,
+          "px": [
+            485.91,
+            633.44
+          ],
+          "depth": 41.311,
+          "perspectiveScale": 1.184,
+          "occluderId": 0,
+          "surfaceId": 7,
+          "surfaceObj": "S2_QuayMain",
+          "screenId": 7,
+          "normalZ": 1.0,
+          "dist3d": 1.793,
+          "t": 0.17125
+        },
+        {
+          "world": [
+            -9.45,
+            -19.2,
+            1.7
+          ],
+          "u": 0.38002,
+          "v": 0.88288,
+          "px": [
+            486.42,
+            635.67
+          ],
+          "depth": 41.112,
+          "perspectiveScale": 1.1898,
+          "occluderId": 0,
+          "surfaceId": 7,
+          "surfaceObj": "S2_QuayMain",
+          "screenId": 7,
+          "normalZ": 1.0,
+          "dist3d": 2.003,
+          "t": 0.1913
+        },
+        {
+          "world": [
+            -9.442,
+            -19.408,
+            1.7
+          ],
+          "u": 0.38034,
+          "v": 0.88601,
+          "px": [
+            486.83,
+            637.92
+          ],
+          "depth": 40.913,
+          "perspectiveScale": 1.1956,
+          "occluderId": 0,
+          "surfaceId": 7,
+          "surfaceObj": "S2_QuayMain",
+          "screenId": 7,
+          "normalZ": 1.0,
+          "dist3d": 2.211,
+          "t": 0.21117
+        },
+        {
+          "world": [
+            -9.44,
+            -19.628,
+            1.7
+          ],
+          "u": 0.38055,
+          "v": 0.88937,
+          "px": [
+            487.1,
+            640.35
+          ],
+          "depth": 40.701,
+          "perspectiveScale": 1.2018,
+          "occluderId": 0,
+          "surfaceId": 7,
+          "surfaceObj": "S2_QuayMain",
+          "screenId": 7,
+          "normalZ": 1.0,
+          "dist3d": 2.431,
+          "t": 0.23218
+        },
+        {
+          "world": [
+            -9.442,
+            -19.855,
+            1.7
+          ],
+          "u": 0.3807,
+          "v": 0.8929,
+          "px": [
+            487.29,
+            642.89
+          ],
+          "depth": 40.481,
+          "perspectiveScale": 1.2083,
+          "occluderId": 0,
+          "surfaceId": 7,
+          "surfaceObj": "S2_QuayMain",
+          "screenId": 7,
+          "normalZ": 1.0,
+          "dist3d": 2.658,
+          "t": 0.25386
+        },
+        {
+          "world": [
+            -9.444,
+            -20.084,
+            1.7
+          ],
+          "u": 0.38084,
+          "v": 0.89649,
+          "px": [
+            487.47,
+            645.47
+          ],
+          "depth": 40.26,
+          "perspectiveScale": 1.2149,
+          "occluderId": 0,
+          "surfaceId": 7,
+          "surfaceObj": "S2_QuayMain",
+          "screenId": 7,
+          "normalZ": 1.0,
+          "dist3d": 2.887,
+          "t": 0.27573
+        },
+        {
+          "world": [
+            -9.444,
+            -20.309,
+            1.7
+          ],
+          "u": 0.38103,
+          "v": 0.90006,
+          "px": [
+            487.72,
+            648.04
+          ],
+          "depth": 40.043,
+          "perspectiveScale": 1.2215,
+          "occluderId": 0,
+          "surfaceId": 7,
+          "surfaceObj": "S2_QuayMain",
+          "screenId": 7,
+          "normalZ": 1.0,
+          "dist3d": 3.112,
+          "t": 0.29722
+        },
+        {
+          "world": [
+            -9.438,
+            -20.526,
+            1.7
+          ],
+          "u": 0.38132,
+          "v": 0.9035,
+          "px": [
+            488.09,
+            650.52
+          ],
+          "depth": 39.835,
+          "perspectiveScale": 1.2279,
+          "occluderId": 0,
+          "surfaceId": 7,
+          "surfaceObj": "S2_QuayMain",
+          "screenId": 7,
+          "normalZ": 1.0,
+          "dist3d": 3.329,
+          "t": 0.31795
+        },
+        {
+          "world": [
+            -9.424,
+            -20.729,
+            1.7
+          ],
+          "u": 0.38177,
+          "v": 0.90673,
+          "px": [
+            488.67,
+            652.85
+          ],
+          "depth": 39.642,
+          "perspectiveScale": 1.2339,
+          "occluderId": 0,
+          "surfaceId": 7,
+          "surfaceObj": "S2_QuayMain",
+          "screenId": 7,
+          "normalZ": 1.0,
+          "dist3d": 3.532,
+          "t": 0.33734
+        },
+        {
+          "world": [
+            -9.398,
+            -20.912,
+            1.7
+          ],
+          "u": 0.38244,
+          "v": 0.90964,
+          "px": [
+            489.53,
+            654.94
+          ],
+          "depth": 39.47,
+          "perspectiveScale": 1.2393,
+          "occluderId": 0,
+          "surfaceId": 7,
+          "surfaceObj": "S2_QuayMain",
+          "screenId": 7,
+          "normalZ": 1.0,
+          "dist3d": 3.717,
+          "t": 0.355
+        },
+        {
+          "world": [
+            -9.358,
+            -21.071,
+            1.7
+          ],
+          "u": 0.38339,
+          "v": 0.91213,
+          "px": [
+            490.73,
+            656.73
+          ],
+          "depth": 39.324,
+          "perspectiveScale": 1.2439,
+          "occluderId": 0,
+          "surfaceId": 7,
+          "surfaceObj": "S2_QuayMain",
+          "screenId": 7,
+          "normalZ": 1.0,
+          "dist3d": 3.881,
+          "t": 0.37067
+        },
+        {
+          "world": [
+            -9.3,
+            -21.2,
+            1.7
+          ],
+          "u": 0.38466,
+          "v": 0.91408,
+          "px": [
+            492.36,
+            658.14
+          ],
+          "depth": 39.21,
+          "perspectiveScale": 1.2475,
+          "occluderId": 0,
+          "surfaceId": 7,
+          "surfaceObj": "S2_QuayMain",
+          "screenId": 7,
+          "normalZ": 1.0,
+          "dist3d": 4.022,
+          "t": 0.38413
+        },
+        {
+          "world": [
+            -9.228,
+            -21.297,
+            1.7
+          ],
+          "u": 0.38619,
+          "v": 0.91547,
+          "px": [
+            494.32,
+            659.14
+          ],
+          "depth": 39.13,
+          "perspectiveScale": 1.25,
+          "occluderId": 0,
+          "surfaceId": 7,
+          "surfaceObj": "S2_QuayMain",
+          "screenId": 7,
+          "normalZ": 1.0,
+          "dist3d": 4.143,
+          "t": 0.39569
+        },
+        {
+          "world": [
+            -9.148,
+            -21.367,
+            1.7
+          ],
+          "u": 0.38787,
+          "v": 0.91637,
+          "px": [
+            496.47,
+            659.79
+          ],
+          "depth": 39.078,
+          "perspectiveScale": 1.2517,
+          "occluderId": 0,
+          "surfaceId": 7,
+          "surfaceObj": "S2_QuayMain",
+          "screenId": 7,
+          "normalZ": 1.0,
+          "dist3d": 4.249,
+          "t": 0.40581
+        },
+        {
+          "world": [
+            -9.058,
+            -21.413,
+            1.7
+          ],
+          "u": 0.38972,
+          "v": 0.91685,
+          "px": [
+            498.84,
+            660.13
+          ],
+          "depth": 39.05,
+          "perspectiveScale": 1.2526,
+          "occluderId": 0,
+          "surfaceId": 7,
+          "surfaceObj": "S2_QuayMain",
+          "screenId": 7,
+          "normalZ": 1.0,
+          "dist3d": 4.351,
+          "t": 0.41556
+        },
+        {
+          "world": [
+            -8.958,
+            -21.44,
+            1.7
+          ],
+          "u": 0.39176,
+          "v": 0.91698,
+          "px": [
+            501.46,
+            660.23
+          ],
+          "depth": 39.042,
+          "perspectiveScale": 1.2528,
+          "occluderId": 0,
+          "surfaceId": 7,
+          "surfaceObj": "S2_QuayMain",
+          "screenId": 7,
+          "normalZ": 1.0,
+          "dist3d": 4.454,
+          "t": 0.42539
+        },
+        {
+          "world": [
+            -8.847,
+            -21.453,
+            1.7
+          ],
+          "u": 0.39401,
+          "v": 0.91684,
+          "px": [
+            504.33,
+            660.12
+          ],
+          "depth": 39.05,
+          "perspectiveScale": 1.2526,
+          "occluderId": 0,
+          "surfaceId": 7,
+          "surfaceObj": "S2_QuayMain",
+          "screenId": 7,
+          "normalZ": 1.0,
+          "dist3d": 4.566,
+          "t": 0.43609
+        },
+        {
+          "world": [
+            -8.724,
+            -21.456,
+            1.7
+          ],
+          "u": 0.39647,
+          "v": 0.91648,
+          "px": [
+            507.49,
+            659.87
+          ],
+          "depth": 39.071,
+          "perspectiveScale": 1.2519,
+          "occluderId": 0,
+          "surfaceId": 7,
+          "surfaceObj": "S2_QuayMain",
+          "screenId": 7,
+          "normalZ": 1.0,
+          "dist3d": 4.689,
+          "t": 0.44784
+        },
+        {
+          "world": [
+            -8.589,
+            -21.452,
+            1.7
+          ],
+          "u": 0.39918,
+          "v": 0.91599,
+          "px": [
+            510.95,
+            659.51
+          ],
+          "depth": 39.1,
+          "perspectiveScale": 1.251,
+          "occluderId": 0,
+          "surfaceId": 7,
+          "surfaceObj": "S2_QuayMain",
+          "screenId": 7,
+          "normalZ": 1.0,
+          "dist3d": 4.825,
+          "t": 0.46083
+        },
+        {
+          "world": [
+            -8.44,
+            -21.447,
+            1.7
+          ],
+          "u": 0.40214,
+          "v": 0.91542,
+          "px": [
+            514.75,
+            659.1
+          ],
+          "depth": 39.132,
+          "perspectiveScale": 1.2499,
+          "occluderId": 0,
+          "surfaceId": 7,
+          "surfaceObj": "S2_QuayMain",
+          "screenId": 7,
+          "normalZ": 1.0,
+          "dist3d": 4.973,
+          "t": 0.47496
+        },
+        {
+          "world": [
+            -8.277,
+            -21.445,
+            1.21
+          ],
+          "u": 0.40561,
+          "v": 0.93086,
+          "px": [
+            519.18,
+            670.22
+          ],
+          "depth": 39.255,
+          "perspectiveScale": 1.246,
+          "occluderId": 0,
+          "surfaceId": 8,
+          "surfaceObj": "S2_PierDeck",
+          "screenId": 7,
+          "normalZ": 1.0,
+          "dist3d": 5.49,
+          "t": 0.52434
+        },
+        {
+          "world": [
+            -8.1,
+            -21.45,
+            1.21
+          ],
+          "u": 0.40914,
+          "v": 0.93037,
+          "px": [
+            523.7,
+            669.86
+          ],
+          "depth": 39.284,
+          "perspectiveScale": 1.2451,
+          "occluderId": 0,
+          "surfaceId": 8,
+          "surfaceObj": "S2_PierDeck",
+          "screenId": 8,
+          "normalZ": 1.0,
+          "dist3d": 5.667,
+          "t": 0.54125
+        },
+        {
+          "world": [
+            -7.902,
+            -21.457,
+            1.21
+          ],
+          "u": 0.41309,
+          "v": 0.92984,
+          "px": [
+            528.75,
+            669.49
+          ],
+          "depth": 39.314,
+          "perspectiveScale": 1.2442,
+          "occluderId": 0,
+          "surfaceId": 8,
+          "surfaceObj": "S2_PierDeck",
+          "screenId": 8,
+          "normalZ": 1.0,
+          "dist3d": 5.865,
+          "t": 0.56016
+        },
+        {
+          "world": [
+            -7.68,
+            -21.46,
+            1.21
+          ],
+          "u": 0.41749,
+          "v": 0.92916,
+          "px": [
+            534.38,
+            668.99
+          ],
+          "depth": 39.352,
+          "perspectiveScale": 1.2429,
+          "occluderId": 0,
+          "surfaceId": 8,
+          "surfaceObj": "S2_PierDeck",
+          "screenId": 8,
+          "normalZ": 1.0,
+          "dist3d": 6.087,
+          "t": 0.58136
+        },
+        {
+          "world": [
+            -7.439,
+            -21.459,
+            1.21
+          ],
+          "u": 0.42225,
+          "v": 0.92835,
+          "px": [
+            540.47,
+            668.41
+          ],
+          "depth": 39.399,
+          "perspectiveScale": 1.2415,
+          "occluderId": 0,
+          "surfaceId": 8,
+          "surfaceObj": "S2_PierDeck",
+          "screenId": 8,
+          "normalZ": 1.0,
+          "dist3d": 6.328,
+          "t": 0.60438
+        },
+        {
+          "world": [
+            -7.184,
+            -21.454,
+            1.21
+          ],
+          "u": 0.42727,
+          "v": 0.92744,
+          "px": [
+            546.91,
+            667.76
+          ],
+          "depth": 39.451,
+          "perspectiveScale": 1.2398,
+          "occluderId": 0,
+          "surfaceId": 8,
+          "surfaceObj": "S2_PierDeck",
+          "screenId": 8,
+          "normalZ": 1.0,
+          "dist3d": 6.583,
+          "t": 0.62873
+        },
+        {
+          "world": [
+            -6.919,
+            -21.447,
+            1.21
+          ],
+          "u": 0.43248,
+          "v": 0.92646,
+          "px": [
+            553.57,
+            667.05
+          ],
+          "depth": 39.507,
+          "perspectiveScale": 1.2381,
+          "occluderId": 0,
+          "surfaceId": 8,
+          "surfaceObj": "S2_PierDeck",
+          "screenId": 8,
+          "normalZ": 1.0,
+          "dist3d": 6.849,
+          "t": 0.65414
+        },
+        {
+          "world": [
+            -6.648,
+            -21.438,
+            1.21
+          ],
+          "u": 0.43777,
+          "v": 0.92543,
+          "px": [
+            560.34,
+            666.31
+          ],
+          "depth": 39.566,
+          "perspectiveScale": 1.2362,
+          "occluderId": 0,
+          "surfaceId": 8,
+          "surfaceObj": "S2_PierDeck",
+          "screenId": 8,
+          "normalZ": 1.0,
+          "dist3d": 7.119,
+          "t": 0.67992
+        },
+        {
+          "world": [
+            -6.376,
+            -21.428,
+            1.21
+          ],
+          "u": 0.44306,
+          "v": 0.92439,
+          "px": [
+            567.12,
+            665.56
+          ],
+          "depth": 39.627,
+          "perspectiveScale": 1.2343,
+          "occluderId": 0,
+          "surfaceId": 8,
+          "surfaceObj": "S2_PierDeck",
+          "screenId": 8,
+          "normalZ": 1.0,
+          "dist3d": 7.391,
+          "t": 0.7059
+        },
+        {
+          "world": [
+            -6.108,
+            -21.418,
+            1.21
+          ],
+          "u": 0.44827,
+          "v": 0.92335,
+          "px": [
+            573.79,
+            664.81
+          ],
+          "depth": 39.687,
+          "perspectiveScale": 1.2325,
+          "occluderId": 0,
+          "surfaceId": 8,
+          "surfaceObj": "S2_PierDeck",
+          "screenId": 8,
+          "normalZ": 1.0,
+          "dist3d": 7.66,
+          "t": 0.73159
+        },
+        {
+          "world": [
+            -5.848,
+            -21.408,
+            1.21
+          ],
+          "u": 0.45331,
+          "v": 0.92236,
+          "px": [
+            580.24,
+            664.1
+          ],
+          "depth": 39.744,
+          "perspectiveScale": 1.2307,
+          "occluderId": 0,
+          "surfaceId": 8,
+          "surfaceObj": "S2_PierDeck",
+          "screenId": 8,
+          "normalZ": 1.0,
+          "dist3d": 7.92,
+          "t": 0.75643
+        },
+        {
+          "world": [
+            -5.6,
+            -21.4,
+            1.21
+          ],
+          "u": 0.4581,
+          "v": 0.92142,
+          "px": [
+            586.37,
+            663.43
+          ],
+          "depth": 39.799,
+          "perspectiveScale": 1.229,
+          "occluderId": 0,
+          "surfaceId": 8,
+          "surfaceObj": "S2_PierDeck",
+          "screenId": 8,
+          "normalZ": 1.0,
+          "dist3d": 8.168,
+          "t": 0.78011
+        },
+        {
+          "world": [
+            -5.352,
+            -21.392,
+            1.21
+          ],
+          "u": 0.46289,
+          "v": 0.92049,
+          "px": [
+            592.49,
+            662.75
+          ],
+          "depth": 39.853,
+          "perspectiveScale": 1.2273,
+          "occluderId": 0,
+          "surfaceId": 8,
+          "surfaceObj": "S2_PierDeck",
+          "screenId": 8,
+          "normalZ": 1.0,
+          "dist3d": 8.417,
+          "t": 0.80389
+        },
+        {
+          "world": [
+            -5.09,
+            -21.382,
+            1.21
+          ],
+          "u": 0.4679,
+          "v": 0.9195,
+          "px": [
+            598.91,
+            662.04
+          ],
+          "depth": 39.912,
+          "perspectiveScale": 1.2255,
+          "occluderId": 0,
+          "surfaceId": 8,
+          "surfaceObj": "S2_PierDeck",
+          "screenId": 8,
+          "normalZ": 1.0,
+          "dist3d": 8.678,
+          "t": 0.82882
+        },
+        {
+          "world": [
+            -4.823,
+            -21.371,
+            1.21
+          ],
+          "u": 0.47302,
+          "v": 0.91846,
+          "px": [
+            605.46,
+            661.29
+          ],
+          "depth": 39.972,
+          "perspectiveScale": 1.2237,
+          "occluderId": 0,
+          "surfaceId": 8,
+          "surfaceObj": "S2_PierDeck",
+          "screenId": 8,
+          "normalZ": 1.0,
+          "dist3d": 8.946,
+          "t": 0.85442
+        },
+        {
+          "world": [
+            -4.555,
+            -21.359,
+            1.21
+          ],
+          "u": 0.47812,
+          "v": 0.91742,
+          "px": [
+            612.0,
+            660.55
+          ],
+          "depth": 40.034,
+          "perspectiveScale": 1.2218,
+          "occluderId": 0,
+          "surfaceId": 8,
+          "surfaceObj": "S2_PierDeck",
+          "screenId": 8,
+          "normalZ": 1.0,
+          "dist3d": 9.214,
+          "t": 0.88001
+        },
+        {
+          "world": [
+            -4.294,
+            -21.347,
+            1.21
+          ],
+          "u": 0.48309,
+          "v": 0.9164,
+          "px": [
+            618.35,
+            659.81
+          ],
+          "depth": 40.094,
+          "perspectiveScale": 1.22,
+          "occluderId": 0,
+          "surfaceId": 8,
+          "surfaceObj": "S2_PierDeck",
+          "screenId": 8,
+          "normalZ": 1.0,
+          "dist3d": 9.475,
+          "t": 0.90494
+        },
+        {
+          "world": [
+            -4.045,
+            -21.335,
+            1.21
+          ],
+          "u": 0.48781,
+          "v": 0.91543,
+          "px": [
+            624.39,
+            659.11
+          ],
+          "depth": 40.152,
+          "perspectiveScale": 1.2182,
+          "occluderId": 0,
+          "surfaceId": 8,
+          "surfaceObj": "S2_PierDeck",
+          "screenId": 8,
+          "normalZ": 1.0,
+          "dist3d": 9.725,
+          "t": 0.92882
+        },
+        {
+          "world": [
+            -3.815,
+            -21.324,
+            1.21
+          ],
+          "u": 0.49215,
+          "v": 0.91453,
+          "px": [
+            629.96,
+            658.46
+          ],
+          "depth": 40.205,
+          "perspectiveScale": 1.2166,
+          "occluderId": 0,
+          "surfaceId": 8,
+          "surfaceObj": "S2_PierDeck",
+          "screenId": 8,
+          "normalZ": 1.0,
+          "dist3d": 9.955,
+          "t": 0.95078
+        },
+        {
+          "world": [
+            -3.61,
+            -21.314,
+            1.21
+          ],
+          "u": 0.49602,
+          "v": 0.91373,
+          "px": [
+            634.9,
+            657.88
+          ],
+          "depth": 40.253,
+          "perspectiveScale": 1.2151,
+          "occluderId": 0,
+          "surfaceId": 8,
+          "surfaceObj": "S2_PierDeck",
+          "screenId": 8,
+          "normalZ": 1.0,
+          "dist3d": 10.16,
+          "t": 0.97036
+        },
+        {
+          "world": [
+            -3.436,
+            -21.306,
+            1.21
+          ],
+          "u": 0.49928,
+          "v": 0.91305,
+          "px": [
+            639.08,
+            657.4
+          ],
+          "depth": 40.293,
+          "perspectiveScale": 1.2139,
+          "occluderId": 0,
+          "surfaceId": 8,
+          "surfaceObj": "S2_PierDeck",
+          "screenId": 8,
+          "normalZ": 1.0,
+          "dist3d": 10.334,
+          "t": 0.98698
+        },
+        {
+          "world": [
+            -3.3,
+            -21.3,
+            1.21
+          ],
+          "u": 0.50183,
+          "v": 0.91253,
+          "px": [
+            642.35,
+            657.02
+          ],
+          "depth": 40.325,
+          "perspectiveScale": 1.213,
+          "occluderId": 0,
+          "surfaceId": 8,
+          "surfaceObj": "S2_PierDeck",
+          "screenId": 8,
+          "normalZ": 1.0,
+          "dist3d": 10.47,
+          "t": 0.99997
+        }
+      ]
+    },
+    {
+      "id": "acropolis_road",
+      "label": "Acropolis Lower Terrace Road",
+      "zh": "卫城山坡盘道",
+      "color": "#FF9A4D",
+      "occluderId": 0,
+      "allowedSurfaceIds": [
+        1
+      ],
+      "totalLength3dMeters": 19.1,
+      "depthRange": [
+        61.48,
+        69.96
+      ],
+      "scaleRange": [
+        0.699,
+        0.796
+      ],
+      "points": [
+        {
+          "world": [
+            -6.4,
+            1.4,
+            2.136
+          ],
+          "u": 0.40812,
+          "v": 0.65976,
+          "px": [
+            522.4,
+            475.03
+          ],
+          "depth": 61.475,
+          "perspectiveScale": 0.7957,
+          "occluderId": 0,
+          "surfaceId": 1,
+          "surfaceObj": "Terrain",
+          "screenId": 1,
+          "normalZ": -0.9975,
+          "dist3d": 0.0,
+          "t": 0.0
+        },
+        {
+          "world": [
+            -6.235,
+            1.411,
+            2.148
+          ],
+          "u": 0.4102,
+          "v": 0.65922,
+          "px": [
+            525.06,
+            474.64
+          ],
+          "depth": 61.515,
+          "perspectiveScale": 0.7951,
+          "occluderId": 0,
+          "surfaceId": 1,
+          "surfaceObj": "Terrain",
+          "screenId": 1,
+          "normalZ": -0.9975,
+          "dist3d": 0.166,
+          "t": 0.00869
+        },
+        {
+          "world": [
+            -6.026,
+            1.426,
+            2.162
+          ],
+          "u": 0.41284,
+          "v": 0.65855,
+          "px": [
+            528.43,
+            474.16
+          ],
+          "depth": 61.565,
+          "perspectiveScale": 0.7945,
+          "occluderId": 0,
+          "surfaceId": 1,
+          "surfaceObj": "Terrain",
+          "screenId": 1,
+          "normalZ": -0.9975,
+          "dist3d": 0.376,
+          "t": 0.01969
+        },
+        {
+          "world": [
+            -5.778,
+            1.442,
+            2.179
+          ],
+          "u": 0.41595,
+          "v": 0.65776,
+          "px": [
+            532.41,
+            473.59
+          ],
+          "depth": 61.624,
+          "perspectiveScale": 0.7937,
+          "occluderId": 0,
+          "surfaceId": 1,
+          "surfaceObj": "Terrain",
+          "screenId": 1,
+          "normalZ": -0.9975,
+          "dist3d": 0.625,
+          "t": 0.03273
+        },
+        {
+          "world": [
+            -5.501,
+            1.461,
+            2.198
+          ],
+          "u": 0.41943,
+          "v": 0.65687,
+          "px": [
+            536.87,
+            472.95
+          ],
+          "depth": 61.69,
+          "perspectiveScale": 0.7929,
+          "occluderId": 0,
+          "surfaceId": 1,
+          "surfaceObj": "Terrain",
+          "screenId": 1,
+          "normalZ": -0.9975,
+          "dist3d": 0.903,
+          "t": 0.04729
+        },
+        {
+          "world": [
+            -5.2,
+            1.481,
+            2.219
+          ],
+          "u": 0.42319,
+          "v": 0.65591,
+          "px": [
+            541.68,
+            472.25
+          ],
+          "depth": 61.762,
+          "perspectiveScale": 0.792,
+          "occluderId": 0,
+          "surfaceId": 1,
+          "surfaceObj": "Terrain",
+          "screenId": 1,
+          "normalZ": -0.9975,
+          "dist3d": 1.206,
+          "t": 0.06315
+        },
+        {
+          "world": [
+            -4.883,
+            1.503,
+            2.241
+          ],
+          "u": 0.42715,
+          "v": 0.6549,
+          "px": [
+            546.75,
+            471.53
+          ],
+          "depth": 61.839,
+          "perspectiveScale": 0.791,
+          "occluderId": 0,
+          "surfaceId": 1,
+          "surfaceObj": "Terrain",
+          "screenId": 1,
+          "normalZ": -0.9975,
+          "dist3d": 1.524,
+          "t": 0.0798
+        },
+        {
+          "world": [
+            -4.558,
+            1.526,
+            2.264
+          ],
+          "u": 0.4312,
+          "v": 0.65386,
+          "px": [
+            551.93,
+            470.78
+          ],
+          "depth": 61.918,
+          "perspectiveScale": 0.79,
+          "occluderId": 0,
+          "surfaceId": 1,
+          "surfaceObj": "Terrain",
+          "screenId": 1,
+          "normalZ": -0.9976,
+          "dist3d": 1.851,
+          "t": 0.09693
+        },
+        {
+          "world": [
+            -4.23,
+            1.55,
+            2.286
+          ],
+          "u": 0.43526,
+          "v": 0.65281,
+          "px": [
+            557.13,
+            470.02
+          ],
+          "depth": 61.998,
+          "perspectiveScale": 0.789,
+          "occluderId": 0,
+          "surfaceId": 1,
+          "surfaceObj": "Terrain",
+          "screenId": 1,
+          "normalZ": -0.9976,
+          "dist3d": 2.18,
+          "t": 0.11415
+        },
+        {
+          "world": [
+            -3.909,
+            1.575,
+            2.308
+          ],
+          "u": 0.43924,
+          "v": 0.65178,
+          "px": [
+            562.23,
+            469.28
+          ],
+          "depth": 62.078,
+          "perspectiveScale": 0.7879,
+          "occluderId": 0,
+          "surfaceId": 1,
+          "surfaceObj": "Terrain",
+          "screenId": 1,
+          "normalZ": -0.9976,
+          "dist3d": 2.503,
+          "t": 0.13107
+        },
+        {
+          "world": [
+            -3.6,
+            1.6,
+            2.329
+          ],
+          "u": 0.44305,
+          "v": 0.65079,
+          "px": [
+            567.11,
+            468.57
+          ],
+          "depth": 62.155,
+          "perspectiveScale": 0.7869,
+          "occluderId": 0,
+          "surfaceId": 1,
+          "surfaceObj": "Terrain",
+          "screenId": 1,
+          "normalZ": -0.9976,
+          "dist3d": 2.814,
+          "t": 0.14735
+        },
+        {
+          "world": [
+            -3.295,
+            1.625,
+            2.35
+          ],
+          "u": 0.4468,
+          "v": 0.64981,
+          "px": [
+            571.9,
+            467.87
+          ],
+          "depth": 62.233,
+          "perspectiveScale": 0.786,
+          "occluderId": 0,
+          "surfaceId": 1,
+          "surfaceObj": "Terrain",
+          "screenId": 1,
+          "normalZ": -0.9977,
+          "dist3d": 3.12,
+          "t": 0.16338
+        },
+        {
+          "world": [
+            -2.982,
+            1.652,
+            2.37
+          ],
+          "u": 0.45064,
+          "v": 0.64881,
+          "px": [
+            576.82,
+            467.15
+          ],
+          "depth": 62.313,
+          "perspectiveScale": 0.785,
+          "occluderId": 0,
+          "surfaceId": 1,
+          "surfaceObj": "Terrain",
+          "screenId": 1,
+          "normalZ": -0.9977,
+          "dist3d": 3.435,
+          "t": 0.17987
+        },
+        {
+          "world": [
+            -2.663,
+            1.679,
+            2.392
+          ],
+          "u": 0.45455,
+          "v": 0.6478,
+          "px": [
+            581.82,
+            466.41
+          ],
+          "depth": 62.395,
+          "perspectiveScale": 0.7839,
+          "occluderId": 0,
+          "surfaceId": 1,
+          "surfaceObj": "Terrain",
+          "screenId": 1,
+          "normalZ": -0.9977,
+          "dist3d": 3.756,
+          "t": 0.19668
+        },
+        {
+          "world": [
+            -2.339,
+            1.708,
+            2.447
+          ],
+          "u": 0.4585,
+          "v": 0.64603,
+          "px": [
+            586.87,
+            465.14
+          ],
+          "depth": 62.473,
+          "perspectiveScale": 0.7829,
+          "occluderId": 0,
+          "surfaceId": 1,
+          "surfaceObj": "Terrain",
+          "screenId": 1,
+          "normalZ": -0.9848,
+          "dist3d": 4.086,
+          "t": 0.21396
+        },
+        {
+          "world": [
+            -2.013,
+            1.737,
+            2.488
+          ],
+          "u": 0.46247,
+          "v": 0.64459,
+          "px": [
+            591.96,
+            464.1
+          ],
+          "depth": 62.555,
+          "perspectiveScale": 0.7819,
+          "occluderId": 0,
+          "surfaceId": 1,
+          "surfaceObj": "Terrain",
+          "screenId": 1,
+          "normalZ": -0.995,
+          "dist3d": 4.417,
+          "t": 0.23129
+        },
+        {
+          "world": [
+            -1.685,
+            1.768,
+            2.547
+          ],
+          "u": 0.46644,
+          "v": 0.64275,
+          "px": [
+            597.04,
+            462.78
+          ],
+          "depth": 62.635,
+          "perspectiveScale": 0.7809,
+          "occluderId": 0,
+          "surfaceId": 1,
+          "surfaceObj": "Terrain",
+          "screenId": 1,
+          "normalZ": -0.9724,
+          "dist3d": 4.751,
+          "t": 0.24878
+        },
+        {
+          "world": [
+            -1.358,
+            1.799,
+            2.623
+          ],
+          "u": 0.47039,
+          "v": 0.64054,
+          "px": [
+            602.1,
+            461.19
+          ],
+          "depth": 62.712,
+          "perspectiveScale": 0.78,
+          "occluderId": 0,
+          "surfaceId": 1,
+          "surfaceObj": "Terrain",
+          "screenId": 1,
+          "normalZ": -0.9782,
+          "dist3d": 5.088,
+          "t": 0.26643
+        },
+        {
+          "world": [
+            -1.034,
+            1.832,
+            2.661
+          ],
+          "u": 0.47429,
+          "v": 0.63915,
+          "px": [
+            607.1,
+            460.19
+          ],
+          "depth": 62.797,
+          "perspectiveScale": 0.7789,
+          "occluderId": 0,
+          "surfaceId": 1,
+          "surfaceObj": "Terrain",
+          "screenId": 1,
+          "normalZ": -0.968,
+          "dist3d": 5.416,
+          "t": 0.28361
+        },
+        {
+          "world": [
+            -0.714,
+            1.865,
+            2.719
+          ],
+          "u": 0.47813,
+          "v": 0.63733,
+          "px": [
+            612.01,
+            458.87
+          ],
+          "depth": 62.878,
+          "perspectiveScale": 0.7779,
+          "occluderId": 0,
+          "surfaceId": 1,
+          "surfaceObj": "Terrain",
+          "screenId": 1,
+          "normalZ": -0.968,
+          "dist3d": 5.743,
+          "t": 0.30073
+        },
+        {
+          "world": [
+            -0.4,
+            1.9,
+            2.761
+          ],
+          "u": 0.48189,
+          "v": 0.63586,
+          "px": [
+            616.81,
+            457.82
+          ],
+          "depth": 62.962,
+          "perspectiveScale": 0.7769,
+          "occluderId": 0,
+          "surfaceId": 1,
+          "surfaceObj": "Terrain",
+          "screenId": 1,
+          "normalZ": -0.9582,
+          "dist3d": 6.061,
+          "t": 0.31738
+        },
+        {
+          "world": [
+            -0.091,
+            1.934,
+            2.798
+          ],
+          "u": 0.48557,
+          "v": 0.63451,
+          "px": [
+            621.53,
+            456.84
+          ],
+          "depth": 63.046,
+          "perspectiveScale": 0.7758,
+          "occluderId": 0,
+          "surfaceId": 1,
+          "surfaceObj": "Terrain",
+          "screenId": 1,
+          "normalZ": -0.9554,
+          "dist3d": 6.374,
+          "t": 0.33377
+        },
+        {
+          "world": [
+            0.216,
+            1.966,
+            2.835
+          ],
+          "u": 0.48923,
+          "v": 0.63318,
+          "px": [
+            626.22,
+            455.89
+          ],
+          "depth": 63.127,
+          "perspectiveScale": 0.7748,
+          "occluderId": 0,
+          "surfaceId": 1,
+          "surfaceObj": "Terrain",
+          "screenId": 1,
+          "normalZ": -0.9554,
+          "dist3d": 6.685,
+          "t": 0.35006
+        },
+        {
+          "world": [
+            0.521,
+            1.997,
+            2.833
+          ],
+          "u": 0.49286,
+          "v": 0.63267,
+          "px": [
+            630.86,
+            455.52
+          ],
+          "depth": 63.214,
+          "perspectiveScale": 0.7738,
+          "occluderId": 0,
+          "surfaceId": 1,
+          "surfaceObj": "Terrain",
+          "screenId": 1,
+          "normalZ": -0.9193,
+          "dist3d": 6.992,
+          "t": 0.36613
+        },
+        {
+          "world": [
+            0.824,
+            2.029,
+            2.82
+          ],
+          "u": 0.49645,
+          "v": 0.6324,
+          "px": [
+            635.45,
+            455.33
+          ],
+          "depth": 63.304,
+          "perspectiveScale": 0.7727,
+          "occluderId": 0,
+          "surfaceId": 1,
+          "surfaceObj": "Terrain",
+          "screenId": 1,
+          "normalZ": -0.9193,
+          "dist3d": 7.297,
+          "t": 0.3821
+        },
+        {
+          "world": [
+            1.125,
+            2.062,
+            2.805
+          ],
+          "u": 0.5,
+          "v": 0.63217,
+          "px": [
+            640.0,
+            455.16
+          ],
+          "depth": 63.396,
+          "perspectiveScale": 0.7716,
+          "occluderId": 0,
+          "surfaceId": 1,
+          "surfaceObj": "Terrain",
+          "screenId": 1,
+          "normalZ": -0.8735,
+          "dist3d": 7.6,
+          "t": 0.39797
+        },
+        {
+          "world": [
+            1.424,
+            2.099,
+            2.785
+          ],
+          "u": 0.50351,
+          "v": 0.63204,
+          "px": [
+            644.49,
+            455.07
+          ],
+          "depth": 63.491,
+          "perspectiveScale": 0.7704,
+          "occluderId": 0,
+          "surfaceId": 1,
+          "surfaceObj": "Terrain",
+          "screenId": 1,
+          "normalZ": -0.3375,
+          "dist3d": 7.902,
+          "t": 0.41378
+        },
+        {
+          "world": [
+            1.721,
+            2.14,
+            2.817
+          ],
+          "u": 0.50698,
+          "v": 0.63078,
+          "px": [
+            648.93,
+            454.16
+          ],
+          "depth": 63.58,
+          "perspectiveScale": 0.7693,
+          "occluderId": 0,
+          "surfaceId": 1,
+          "surfaceObj": "Terrain",
+          "screenId": 1,
+          "normalZ": -0.3375,
+          "dist3d": 8.204,
+          "t": 0.4296
+        },
+        {
+          "world": [
+            2.016,
+            2.186,
+            2.841
+          ],
+          "u": 0.5104,
+          "v": 0.62966,
+          "px": [
+            653.31,
+            453.35
+          ],
+          "depth": 63.675,
+          "perspectiveScale": 0.7682,
+          "occluderId": 0,
+          "surfaceId": 1,
+          "surfaceObj": "Terrain",
+          "screenId": 1,
+          "normalZ": -0.3422,
+          "dist3d": 8.503,
+          "t": 0.44525
+        },
+        {
+          "world": [
+            2.309,
+            2.239,
+            2.87
+          ],
+          "u": 0.51377,
+          "v": 0.62841,
+          "px": [
+            657.62,
+            452.45
+          ],
+          "depth": 63.775,
+          "perspectiveScale": 0.767,
+          "occluderId": 0,
+          "surfaceId": 1,
+          "surfaceObj": "Terrain",
+          "screenId": 1,
+          "normalZ": -0.3422,
+          "dist3d": 8.802,
+          "t": 0.46091
+        },
+        {
+          "world": [
+            2.6,
+            2.3,
+            2.921
+          ],
+          "u": 0.51708,
+          "v": 0.62666,
+          "px": [
+            661.87,
+            451.2
+          ],
+          "depth": 63.879,
+          "perspectiveScale": 0.7657,
+          "occluderId": 0,
+          "surfaceId": 1,
+          "surfaceObj": "Terrain",
+          "screenId": 1,
+          "normalZ": -0.3422,
+          "dist3d": 9.104,
+          "t": 0.47673
+        },
+        {
+          "world": [
+            2.889,
+            2.365,
+            2.902
+          ],
+          "u": 0.52035,
+          "v": 0.62635,
+          "px": [
+            666.05,
+            450.97
+          ],
+          "depth": 63.999,
+          "perspectiveScale": 0.7643,
+          "occluderId": 0,
+          "surfaceId": 1,
+          "surfaceObj": "Terrain",
+          "screenId": 1,
+          "normalZ": -0.3785,
+          "dist3d": 9.401,
+          "t": 0.49228
+        },
+        {
+          "world": [
+            3.176,
+            2.432,
+            2.954
+          ],
+          "u": 0.52358,
+          "v": 0.62455,
+          "px": [
+            670.18,
+            449.68
+          ],
+          "depth": 64.108,
+          "perspectiveScale": 0.763,
+          "occluderId": 0,
+          "surfaceId": 1,
+          "surfaceObj": "Terrain",
+          "screenId": 1,
+          "normalZ": -0.3785,
+          "dist3d": 9.7,
+          "t": 0.50793
+        },
+        {
+          "world": [
+            3.461,
+            2.502,
+            2.966
+          ],
+          "u": 0.52676,
+          "v": 0.62357,
+          "px": [
+            674.26,
+            448.97
+          ],
+          "depth": 64.226,
+          "perspectiveScale": 0.7616,
+          "occluderId": 0,
+          "surfaceId": 1,
+          "surfaceObj": "Terrain",
+          "screenId": 1,
+          "normalZ": -0.3595,
+          "dist3d": 9.994,
+          "t": 0.52333
+        },
+        {
+          "world": [
+            3.744,
+            2.576,
+            2.877
+          ],
+          "u": 0.52989,
+          "v": 0.62469,
+          "px": [
+            678.26,
+            449.78
+          ],
+          "depth": 64.367,
+          "perspectiveScale": 0.7599,
+          "occluderId": 0,
+          "surfaceId": 1,
+          "surfaceObj": "Terrain",
+          "screenId": 1,
+          "normalZ": -0.3595,
+          "dist3d": 10.3,
+          "t": 0.53935
+        },
+        {
+          "world": [
+            4.025,
+            2.656,
+            2.935
+          ],
+          "u": 0.53298,
+          "v": 0.62271,
+          "px": [
+            682.21,
+            448.35
+          ],
+          "depth": 64.486,
+          "perspectiveScale": 0.7585,
+          "occluderId": 0,
+          "surfaceId": 1,
+          "surfaceObj": "Terrain",
+          "screenId": 1,
+          "normalZ": -0.4548,
+          "dist3d": 10.598,
+          "t": 0.55496
+        },
+        {
+          "world": [
+            4.304,
+            2.744,
+            2.899
+          ],
+          "u": 0.536,
+          "v": 0.62264,
+          "px": [
+            686.08,
+            448.3
+          ],
+          "depth": 64.63,
+          "perspectiveScale": 0.7568,
+          "occluderId": 0,
+          "surfaceId": 1,
+          "surfaceObj": "Terrain",
+          "screenId": 1,
+          "normalZ": -0.4183,
+          "dist3d": 10.892,
+          "t": 0.57035
+        },
+        {
+          "world": [
+            4.581,
+            2.841,
+            2.811
+          ],
+          "u": 0.53896,
+          "v": 0.62358,
+          "px": [
+            689.86,
+            448.98
+          ],
+          "depth": 64.791,
+          "perspectiveScale": 0.7549,
+          "occluderId": 0,
+          "surfaceId": 1,
+          "surfaceObj": "Terrain",
+          "screenId": 1,
+          "normalZ": -0.4183,
+          "dist3d": 11.198,
+          "t": 0.58638
+        },
+        {
+          "world": [
+            4.856,
+            2.948,
+            2.789
+          ],
+          "u": 0.54185,
+          "v": 0.62314,
+          "px": [
+            693.57,
+            448.66
+          ],
+          "depth": 64.95,
+          "perspectiveScale": 0.7531,
+          "occluderId": 0,
+          "surfaceId": 1,
+          "surfaceObj": "Terrain",
+          "screenId": 1,
+          "normalZ": -0.5712,
+          "dist3d": 11.494,
+          "t": 0.60188
+        },
+        {
+          "world": [
+            5.129,
+            3.067,
+            2.728
+          ],
+          "u": 0.54467,
+          "v": 0.62341,
+          "px": [
+            697.17,
+            448.85
+          ],
+          "depth": 65.127,
+          "perspectiveScale": 0.751,
+          "occluderId": 0,
+          "surfaceId": 1,
+          "surfaceObj": "Terrain",
+          "screenId": 1,
+          "normalZ": -0.3986,
+          "dist3d": 11.798,
+          "t": 0.6178
+        },
+        {
+          "world": [
+            5.4,
+            3.2,
+            2.764
+          ],
+          "u": 0.54742,
+          "v": 0.62162,
+          "px": [
+            700.69,
+            447.57
+          ],
+          "depth": 65.299,
+          "perspectiveScale": 0.7491,
+          "occluderId": 0,
+          "surfaceId": 1,
+          "surfaceObj": "Terrain",
+          "screenId": 1,
+          "normalZ": -0.3986,
+          "dist3d": 12.102,
+          "t": 0.63371
+        },
+        {
+          "world": [
+            5.668,
+            3.348,
+            2.826
+          ],
+          "u": 0.55008,
+          "v": 0.61923,
+          "px": [
+            704.1,
+            445.85
+          ],
+          "depth": 65.48,
+          "perspectiveScale": 0.747,
+          "occluderId": 0,
+          "surfaceId": 1,
+          "surfaceObj": "Terrain",
+          "screenId": 1,
+          "normalZ": -0.3817,
+          "dist3d": 12.415,
+          "t": 0.6501
+        },
+        {
+          "world": [
+            5.933,
+            3.51,
+            2.857
+          ],
+          "u": 0.55264,
+          "v": 0.61741,
+          "px": [
+            707.38,
+            444.54
+          ],
+          "depth": 65.68,
+          "perspectiveScale": 0.7447,
+          "occluderId": 0,
+          "surfaceId": 1,
+          "surfaceObj": "Terrain",
+          "screenId": 1,
+          "normalZ": -0.3817,
+          "dist3d": 12.726,
+          "t": 0.66639
+        },
+        {
+          "world": [
+            6.195,
+            3.684,
+            2.956
+          ],
+          "u": 0.55513,
+          "v": 0.61415,
+          "px": [
+            710.56,
+            442.19
+          ],
+          "depth": 65.879,
+          "perspectiveScale": 0.7425,
+          "occluderId": 0,
+          "surfaceId": 1,
+          "surfaceObj": "Terrain",
+          "screenId": 1,
+          "normalZ": -0.4661,
+          "dist3d": 13.056,
+          "t": 0.68367
+        },
+        {
+          "world": [
+            6.454,
+            3.869,
+            3.07
+          ],
+          "u": 0.55754,
+          "v": 0.61056,
+          "px": [
+            713.65,
+            439.6
+          ],
+          "depth": 66.085,
+          "perspectiveScale": 0.7402,
+          "occluderId": 0,
+          "surfaceId": 1,
+          "surfaceObj": "Terrain",
+          "screenId": 1,
+          "normalZ": -0.4311,
+          "dist3d": 13.395,
+          "t": 0.70142
+        },
+        {
+          "world": [
+            6.713,
+            4.062,
+            3.12
+          ],
+          "u": 0.55989,
+          "v": 0.60823,
+          "px": [
+            716.65,
+            437.93
+          ],
+          "depth": 66.31,
+          "perspectiveScale": 0.7376,
+          "occluderId": 0,
+          "surfaceId": 1,
+          "surfaceObj": "Terrain",
+          "screenId": 1,
+          "normalZ": -0.4162,
+          "dist3d": 13.722,
+          "t": 0.71854
+        },
+        {
+          "world": [
+            6.97,
+            4.263,
+            3.204
+          ],
+          "u": 0.56219,
+          "v": 0.60521,
+          "px": [
+            719.6,
+            435.75
+          ],
+          "depth": 66.537,
+          "perspectiveScale": 0.7351,
+          "occluderId": 0,
+          "surfaceId": 1,
+          "surfaceObj": "Terrain",
+          "screenId": 1,
+          "normalZ": -0.4162,
+          "dist3d": 14.058,
+          "t": 0.73614
+        },
+        {
+          "world": [
+            7.226,
+            4.469,
+            3.299
+          ],
+          "u": 0.56445,
+          "v": 0.60194,
+          "px": [
+            722.5,
+            433.4
+          ],
+          "depth": 66.766,
+          "perspectiveScale": 0.7326,
+          "occluderId": 0,
+          "surfaceId": 1,
+          "surfaceObj": "Terrain",
+          "screenId": 1,
+          "normalZ": -0.4179,
+          "dist3d": 14.401,
+          "t": 0.7541
+        },
+        {
+          "world": [
+            7.483,
+            4.678,
+            3.404
+          ],
+          "u": 0.5667,
+          "v": 0.59849,
+          "px": [
+            725.37,
+            430.91
+          ],
+          "depth": 66.996,
+          "perspectiveScale": 0.7301,
+          "occluderId": 0,
+          "surfaceId": 1,
+          "surfaceObj": "Terrain",
+          "screenId": 1,
+          "normalZ": -0.4179,
+          "dist3d": 14.749,
+          "t": 0.77232
+        },
+        {
+          "world": [
+            7.741,
+            4.889,
+            3.511
+          ],
+          "u": 0.56893,
+          "v": 0.59501,
+          "px": [
+            728.23,
+            428.4
+          ],
+          "depth": 67.228,
+          "perspectiveScale": 0.7276,
+          "occluderId": 0,
+          "surfaceId": 1,
+          "surfaceObj": "Terrain",
+          "screenId": 1,
+          "normalZ": -0.4179,
+          "dist3d": 15.098,
+          "t": 0.7906
+        },
+        {
+          "world": [
+            8.0,
+            5.1,
+            3.613
+          ],
+          "u": 0.57117,
+          "v": 0.59166,
+          "px": [
+            731.09,
+            425.99
+          ],
+          "depth": 67.461,
+          "perspectiveScale": 0.7251,
+          "occluderId": 0,
+          "surfaceId": 1,
+          "surfaceObj": "Terrain",
+          "screenId": 1,
+          "normalZ": -0.4296,
+          "dist3d": 15.448,
+          "t": 0.80893
+        },
+        {
+          "world": [
+            8.272,
+            5.324,
+            3.717
+          ],
+          "u": 0.57348,
+          "v": 0.58822,
+          "px": [
+            734.05,
+            423.52
+          ],
+          "depth": 67.708,
+          "perspectiveScale": 0.7224,
+          "occluderId": 0,
+          "surfaceId": 1,
+          "surfaceObj": "Terrain",
+          "screenId": 1,
+          "normalZ": -0.4296,
+          "dist3d": 15.815,
+          "t": 0.82814
+        },
+        {
+          "world": [
+            8.562,
+            5.571,
+            3.841
+          ],
+          "u": 0.57591,
+          "v": 0.58427,
+          "px": [
+            737.16,
+            420.67
+          ],
+          "depth": 67.978,
+          "perspectiveScale": 0.7195,
+          "occluderId": 0,
+          "surfaceId": 1,
+          "surfaceObj": "Terrain",
+          "screenId": 1,
+          "normalZ": -0.4296,
+          "dist3d": 16.215,
+          "t": 0.84909
+        },
+        {
+          "world": [
+            8.862,
+            5.833,
+            3.979
+          ],
+          "u": 0.57839,
+          "v": 0.57999,
+          "px": [
+            740.33,
+            417.6
+          ],
+          "depth": 68.261,
+          "perspectiveScale": 0.7166,
+          "occluderId": 0,
+          "surfaceId": 1,
+          "surfaceObj": "Terrain",
+          "screenId": 1,
+          "normalZ": -0.4289,
+          "dist3d": 16.637,
+          "t": 0.87119
+        },
+        {
+          "world": [
+            9.165,
+            6.102,
+            4.113
+          ],
+          "u": 0.58085,
+          "v": 0.57578,
+          "px": [
+            743.49,
+            414.56
+          ],
+          "depth": 68.552,
+          "perspectiveScale": 0.7135,
+          "occluderId": 0,
+          "surfaceId": 1,
+          "surfaceObj": "Terrain",
+          "screenId": 1,
+          "normalZ": -0.4492,
+          "dist3d": 17.063,
+          "t": 0.89349
+        },
+        {
+          "world": [
+            9.462,
+            6.369,
+            4.233
+          ],
+          "u": 0.58323,
+          "v": 0.57192,
+          "px": [
+            746.54,
+            411.78
+          ],
+          "depth": 68.843,
+          "perspectiveScale": 0.7105,
+          "occluderId": 0,
+          "surfaceId": 1,
+          "surfaceObj": "Terrain",
+          "screenId": 1,
+          "normalZ": -0.4618,
+          "dist3d": 17.481,
+          "t": 0.91538
+        },
+        {
+          "world": [
+            9.747,
+            6.626,
+            4.38
+          ],
+          "u": 0.5855,
+          "v": 0.56761,
+          "px": [
+            749.44,
+            408.68
+          ],
+          "depth": 69.118,
+          "perspectiveScale": 0.7077,
+          "occluderId": 0,
+          "surfaceId": 1,
+          "surfaceObj": "Terrain",
+          "screenId": 1,
+          "normalZ": -0.4618,
+          "dist3d": 17.892,
+          "t": 0.9369
+        },
+        {
+          "world": [
+            10.011,
+            6.866,
+            4.518
+          ],
+          "u": 0.58758,
+          "v": 0.56359,
+          "px": [
+            752.1,
+            405.78
+          ],
+          "depth": 69.373,
+          "perspectiveScale": 0.7051,
+          "occluderId": 0,
+          "surfaceId": 1,
+          "surfaceObj": "Terrain",
+          "screenId": 1,
+          "normalZ": -0.4618,
+          "dist3d": 18.275,
+          "t": 0.95696
+        },
+        {
+          "world": [
+            10.246,
+            7.081,
+            4.623
+          ],
+          "u": 0.58941,
+          "v": 0.56039,
+          "px": [
+            754.45,
+            403.48
+          ],
+          "depth": 69.604,
+          "perspectiveScale": 0.7027,
+          "occluderId": 0,
+          "surfaceId": 1,
+          "surfaceObj": "Terrain",
+          "screenId": 1,
+          "normalZ": -0.4672,
+          "dist3d": 18.61,
+          "t": 0.9745
+        },
+        {
+          "world": [
+            10.445,
+            7.261,
+            4.682
+          ],
+          "u": 0.59095,
+          "v": 0.55829,
+          "px": [
+            756.42,
+            401.97
+          ],
+          "depth": 69.805,
+          "perspectiveScale": 0.7007,
+          "occluderId": 0,
+          "surfaceId": 1,
+          "surfaceObj": "Terrain",
+          "screenId": 1,
+          "normalZ": -0.4672,
+          "dist3d": 18.885,
+          "t": 0.9889
+        },
+        {
+          "world": [
+            10.6,
+            7.4,
+            4.725
+          ],
+          "u": 0.59214,
+          "v": 0.55672,
+          "px": [
+            757.94,
+            400.84
+          ],
+          "depth": 69.959,
+          "perspectiveScale": 0.6992,
+          "occluderId": 0,
+          "surfaceId": 1,
+          "surfaceObj": "Terrain",
+          "screenId": 1,
+          "normalZ": -0.4672,
+          "dist3d": 19.097,
+          "t": 1.0
+        }
+      ]
+    }
+  ]
+}

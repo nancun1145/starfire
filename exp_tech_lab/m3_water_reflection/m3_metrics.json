@@ -1,0 +1,238 @@
+{
+  "module": "M3_PlanarWaterReflection",
+  "sceneResolution": [
+    1344,
+    756
+  ],
+  "defaultReflectionScale": 0.75,
+  "maskLeakageAudit": {
+    "dusk": {
+      "waterMeanDiff": 10.833,
+      "waterChangedPx_gt4": 83974,
+      "waterTotalPx": 254879,
+      "dockLeakMeanDiff": 0.0,
+      "dockLeakMaxDiff": 0,
+      "dockLeakNonZeroPx": 0,
+      "nonWaterLeakMeanDiff": 0.0,
+      "nonWaterLeakMaxDiff": 0,
+      "nonWaterLeakNonZeroPx": 0
+    },
+    "noon": {
+      "waterMeanDiff": 4.488,
+      "waterChangedPx_gt4": 46374,
+      "waterTotalPx": 254879,
+      "dockLeakMeanDiff": 0.0,
+      "dockLeakMaxDiff": 0,
+      "dockLeakNonZeroPx": 0,
+      "nonWaterLeakMeanDiff": 0.0,
+      "nonWaterLeakMaxDiff": 0,
+      "nonWaterLeakNonZeroPx": 0
+    },
+    "stormLightning": {
+      "waterMeanDiff": 23.532,
+      "waterChangedPx_gt4": 102872,
+      "waterTotalPx": 254879,
+      "dockLeakMeanDiff": 0.0,
+      "dockLeakMaxDiff": 0,
+      "dockLeakNonZeroPx": 0,
+      "nonWaterLeakMeanDiff": 0.0,
+      "nonWaterLeakMaxDiff": 0,
+      "nonWaterLeakNonZeroPx": 0
+    },
+    "zeroDockLeakageAllMoodsPass": true,
+    "zeroNonWaterLeakageAllMoodsPass": true,
+    "underShipKeelReflectionMeanDiffDusk": 16.183,
+    "underShipKeelReflectionMeanDiffNoon": 22.624
+  },
+  "gpuBenchmarks": {
+    "half_0.5x": {
+      "gpu": {
+        "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+        "vendor": "Google Inc. (Google)",
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+      },
+      "vram": {
+        "reflectRtWidth": 672,
+        "reflectRtHeight": 378,
+        "reflectionScale": 0.5,
+        "reflectRtBytes": 1016064,
+        "reflectRtMB": 0.969,
+        "waterMaskBytes": 4064256,
+        "waterMaskMB": 3.876,
+        "m3DedicatedVramBytes": 5080320,
+        "m3DedicatedVramMB": 4.845,
+        "sceneTotalVramMB": 15.396
+      },
+      "mood": "storm",
+      "wind": 0.85,
+      "lightning": 0.9,
+      "skyLanterns": true,
+      "reflectionOff": {
+        "frames": 24,
+        "avgMs": 3.446,
+        "medianMs": 2.4,
+        "p95Ms": 9.3,
+        "minMs": 0.8,
+        "maxMs": 13.3
+      },
+      "reflectionOn": {
+        "frames": 24,
+        "avgMs": 3.771,
+        "medianMs": 3.3,
+        "p95Ms": 10,
+        "minMs": 1.1,
+        "maxMs": 13.1
+      },
+      "overheadAvgMs": 0.325,
+      "overheadMedianMs": 0.2,
+      "pipelineSync": {
+        "method": "Interleaved paired A/B gl.finish() + 1x1 gl.readPixels() fence",
+        "reflectionOff": {
+          "frames": 8,
+          "avgMs": 355.413,
+          "medianMs": 375.5,
+          "p95Ms": 475.8,
+          "minMs": 232.1,
+          "maxMs": 475.8
+        },
+        "reflectionOn": {
+          "frames": 8,
+          "avgMs": 439,
+          "medianMs": 385.9,
+          "p95Ms": 698.1,
+          "minMs": 254.2,
+          "maxMs": 698.1
+        },
+        "overheadMedianMs": 91.4,
+        "overheadAvgMs": 83.59,
+        "relativeOverheadPct": 24.3
+      }
+    },
+    "balanced_0.75x": {
+      "gpu": {
+        "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+        "vendor": "Google Inc. (Google)",
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+      },
+      "vram": {
+        "reflectRtWidth": 1008,
+        "reflectRtHeight": 567,
+        "reflectionScale": 0.75,
+        "reflectRtBytes": 2286144,
+        "reflectRtMB": 2.18,
+        "waterMaskBytes": 4064256,
+        "waterMaskMB": 3.876,
+        "m3DedicatedVramBytes": 6350400,
+        "m3DedicatedVramMB": 6.056,
+        "sceneTotalVramMB": 16.607
+      },
+      "mood": "storm",
+      "wind": 0.85,
+      "lightning": 0.9,
+      "skyLanterns": true,
+      "reflectionOff": {
+        "frames": 24,
+        "avgMs": 3.842,
+        "medianMs": 0.9,
+        "p95Ms": 12.6,
+        "minMs": 0.6,
+        "maxMs": 13.1
+      },
+      "reflectionOn": {
+        "frames": 24,
+        "avgMs": 4.021,
+        "medianMs": 1.2,
+        "p95Ms": 10.7,
+        "minMs": 0.9,
+        "maxMs": 13.4
+      },
+      "overheadAvgMs": 0.179,
+      "overheadMedianMs": 0.3,
+      "pipelineSync": {
+        "method": "Interleaved paired A/B gl.finish() + 1x1 gl.readPixels() fence",
+        "reflectionOff": {
+          "frames": 8,
+          "avgMs": 484.313,
+          "medianMs": 479.9,
+          "p95Ms": 515.1,
+          "minMs": 466.7,
+          "maxMs": 515.1
+        },
+        "reflectionOn": {
+          "frames": 8,
+          "avgMs": 549.362,
+          "medianMs": 543.4,
+          "p95Ms": 605.3,
+          "minMs": 534.1,
+          "maxMs": 605.3
+        },
+        "overheadMedianMs": 66.6,
+        "overheadAvgMs": 65.05,
+        "relativeOverheadPct": 13.9
+      }
+    },
+    "full_1.0x": {
+      "gpu": {
+        "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+        "vendor": "Google Inc. (Google)",
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+      },
+      "vram": {
+        "reflectRtWidth": 1344,
+        "reflectRtHeight": 756,
+        "reflectionScale": 1,
+        "reflectRtBytes": 4064256,
+        "reflectRtMB": 3.876,
+        "waterMaskBytes": 4064256,
+        "waterMaskMB": 3.876,
+        "m3DedicatedVramBytes": 8128512,
+        "m3DedicatedVramMB": 7.752,
+        "sceneTotalVramMB": 18.303
+      },
+      "mood": "storm",
+      "wind": 0.85,
+      "lightning": 0.9,
+      "skyLanterns": true,
+      "reflectionOff": {
+        "frames": 24,
+        "avgMs": 1.113,
+        "medianMs": 0.7,
+        "p95Ms": 1.2,
+        "minMs": 0.6,
+        "maxMs": 8.9
+      },
+      "reflectionOn": {
+        "frames": 24,
+        "avgMs": 5.458,
+        "medianMs": 3.7,
+        "p95Ms": 16.7,
+        "minMs": 0.8,
+        "maxMs": 20.7
+      },
+      "overheadAvgMs": 4.346,
+      "overheadMedianMs": 2.7,
+      "pipelineSync": {
+        "method": "Interleaved paired A/B gl.finish() + 1x1 gl.readPixels() fence",
+        "reflectionOff": {
+          "frames": 8,
+          "avgMs": 463.162,
+          "medianMs": 471.7,
+          "p95Ms": 504.2,
+          "minMs": 400.8,
+          "maxMs": 504.2
+        },
+        "reflectionOn": {
+          "frames": 8,
+          "avgMs": 550.225,
+          "medianMs": 571.4,
+          "p95Ms": 602.8,
+          "minMs": 471.8,
+          "maxMs": 602.8
+        },
+        "overheadMedianMs": 94.6,
+        "overheadAvgMs": 87.06,
+        "relativeOverheadPct": 20.1
+      }
+    }
+  }
+}

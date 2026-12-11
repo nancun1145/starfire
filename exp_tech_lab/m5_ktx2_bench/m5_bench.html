@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Module 5 · KTX2 / Basis Universal GPU Compressed Texture Benchmark</title>
+  <link rel="icon" href="data:," />
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #080a0e;
+      color: #ece6da;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+    .page-shell {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+    .page-note {
+      margin-top: 12px;
+      font-size: 12px;
+      color: #8b95a5;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .page-note code {
+      color: #d4a259;
+      background: rgba(212, 162, 89, 0.1);
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+  <div class="page-shell">
+    <div id="m5-app"></div>
+    <div class="page-note">
+      <span>Runtime: Official Khronos KTX-Software v4.4.2 <code>msc_basis_transcoder.wasm</code> + <code>fzstd</code> (482 KB total)</span>
+      <span>Target Asset: <code>l2_base_wild_2k.webp</code> (2688×1512 · exact 4×4 block multiple)</span>
+    </div>
+  </div>
+
+  <script src="./vendor/fzstd.umd.js"></script>
+  <script src="./vendor/msc_basis_transcoder.js"></script>
+  <script src="./ktx2_loader.js"></script>
+  <script src="./m5_module.js"></script>
+  <script>
+    (function () {
+      const container = document.getElementById('m5-app');
+      const ctrl = window.TechLabM5.create(container, {
+        basePath: './',
+        webpUrl: '../../assets/scenes_e/bronze_land_cinema_exp/hd2k/l2_base_wild_2k.webp',
+        uastcUrl: './assets/l2_base_wild_2k_uastc.ktx2',
+        etc1sUrl: './assets/l2_base_wild_2k_etc1s.ktx2',
+        metricsUrl: './m5_metrics.json',
+      });
+      window.__M5_CTRL__ = ctrl;
+
+      /**
+       * Helper invoked by run_m5_bench.py to upload a KTX2 file transcoded to a specific
+       * WebGL2 compressed format (bc7 / astc / etc2 / bc1) and sample it 1:1 on the GPU
+       * at full 2688x1512 via an offscreen WebGL2 FBO, returning base64 PNG or raw crop metrics.
+       */
+      window.__M5_GPU_DECODE_FORMAT__ = async function (ktxUrl, preferredTarget) {
+        await ctrl.readyPromise;
+        const st = ctrl.getState();
+        const KTX = window.KTX2LoaderM5;
+
+        const resp = await fetch(ktxUrl, { cache: 'no-store' });
+        const ab = await resp.arrayBuffer();
+        const parsed = KTX.parseKTX2(ab);
+        const w = parsed.pixelWidth;
+        const h = parsed.pixelHeight;
+
+        const offCanvas = document.createElement('canvas');
+        offCanvas.width = w;
+        offCanvas.height = h;
+        const gl = offCanvas.getContext('webgl2', { preserveDrawingBuffer: true });
+        const support = KTX.detectWebGL2CompressedSupport(gl);
+        const targetSpec = KTX.selectTranscodeTarget(st.msc, support, parsed.colorModel, parsed.hasAlpha, preferredTarget);
+        const transcoded = KTX.transcodeKTX2Buffer(st.msc, window.fzstd, ab, targetSpec, parsed);
+        const up = KTX.uploadToWebGL2(gl, transcoded);
+
+        const vsSrc = `#version 300 es
+          const vec2 P[4] = vec2[4](vec2(-1,-1), vec2(1,-1), vec2(-1,1), vec2(1,1));
+          out vec2 vUv;
+          void main() {
+            vec2 p = P[gl_VertexID];
+            vUv = vec2(p.x * 0.5 + 0.5, 0.5 - p.y * 0.5);
+            gl_Position = vec4(p, 0.0, 1.0);
+          }`;
+        const fsSrc = `#version 300 es
+          precision highp float;
+          in vec2 vUv;
+          uniform sampler2D uTex;
+          out vec4 fragColor;
+          void main() {
+            fragColor = vec4(texture(uTex, vUv).rgb, 1.0);
+          }`;
+        const mk = function (type, src) {
+          const s = gl.createShader(type);
+          gl.shaderSource(s, src);
+          gl.compileShader(s);
+          return s;
+        };
+        const prog = gl.createProgram();
+        gl.attachShader(prog, mk(gl.VERTEX_SHADER, vsSrc));
+        gl.attachShader(prog, mk(gl.FRAGMENT_SHADER, fsSrc));
+        gl.linkProgram(prog);
+        gl.useProgram(prog);
+        gl.viewport(0, 0, w, h);
+        gl.activeTexture(gl.TEXTURE0);
+        gl.bindTexture(gl.TEXTURE_2D, up.texture);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+        const vao = gl.createVertexArray();
+        gl.bindVertexArray(vao);
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+        gl.finish();
+
+        const dataUrl = offCanvas.toDataURL('image/png');
+        gl.deleteTexture(up.texture);
+        gl.deleteVertexArray(vao);
+        gl.deleteProgram(prog);
+        return {
+          width: w,
+          height: h,
+          targetId: targetSpec.id,
+          targetLabel: targetSpec.label,
+          compressed: targetSpec.compressed,
+          gpuBytes: transcoded.data.byteLength,
+          dataUrl: dataUrl,
+        };
+      };
+    })();
+  </script>
+</body>
+</html>

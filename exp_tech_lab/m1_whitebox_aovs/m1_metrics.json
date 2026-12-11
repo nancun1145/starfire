@@ -1,0 +1,421 @@
+{
+  "module": "M1_TrackB_Whitebox_AOVs",
+  "resolution": [
+    1280,
+    720
+  ],
+  "object_id_integrity": {
+    "png_lossless_matches_npy": true,
+    "unique_ids_present": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "parapet_occluder_strict_binary": true,
+    "parapet_occluder_matches_id4": true
+  },
+  "object_id_edge_alignment": {
+    "method": "Chebyshev px distance from zero-AA Object-ID boundaries to smoothed top-10% Sobel edges of gen_stage2_city.jpg",
+    "painting_top10_sobel_threshold": 89.42,
+    "zones": {
+      "bridge_full": {
+        "zone": "bridge_full",
+        "area_px": 41102,
+        "boundary_px": 1672,
+        "mean_edge_dist_px": 2.66,
+        "median_edge_dist_px": 2.0,
+        "p90_edge_dist_px": 8.0,
+        "recall_within_4px_pct": 83.4,
+        "recall_within_8px_pct": 91.4,
+        "edge_contrast_ratio": 1.65,
+        "local_shift_dx": 3.0,
+        "local_shift_dy": 4.0,
+        "shift_peak": 0.0415
+      },
+      "bridge_front_parapet": {
+        "zone": "bridge_front_parapet",
+        "area_px": 10519,
+        "boundary_px": 1100,
+        "mean_edge_dist_px": 1.65,
+        "median_edge_dist_px": 1.0,
+        "p90_edge_dist_px": 5.0,
+        "recall_within_4px_pct": 89.0,
+        "recall_within_8px_pct": 94.9,
+        "edge_contrast_ratio": 2.12,
+        "local_shift_dx": 3.0,
+        "local_shift_dy": 4.0,
+        "shift_peak": 0.0553
+      },
+      "acropolis_full": {
+        "zone": "acropolis_full",
+        "area_px": 36417,
+        "boundary_px": 2054,
+        "mean_edge_dist_px": 2.47,
+        "median_edge_dist_px": 2.0,
+        "p90_edge_dist_px": 6.0,
+        "recall_within_4px_pct": 81.1,
+        "recall_within_8px_pct": 98.6,
+        "edge_contrast_ratio": 1.57,
+        "local_shift_dx": -17.0,
+        "local_shift_dy": -67.0,
+        "shift_peak": 0.0208
+      },
+      "acropolis_walls_houses": {
+        "zone": "acropolis_walls_houses",
+        "area_px": 25661,
+        "boundary_px": 1883,
+        "mean_edge_dist_px": 2.41,
+        "median_edge_dist_px": 2.0,
+        "p90_edge_dist_px": 6.0,
+        "recall_within_4px_pct": 82.2,
+        "recall_within_8px_pct": 98.7,
+        "edge_contrast_ratio": 1.6,
+        "local_shift_dx": -47.0,
+        "local_shift_dy": 72.0,
+        "shift_peak": 0.0216
+      },
+      "sun_temple_sanctuary": {
+        "zone": "sun_temple_sanctuary",
+        "area_px": 10756,
+        "boundary_px": 668,
+        "mean_edge_dist_px": 2.77,
+        "median_edge_dist_px": 3.0,
+        "p90_edge_dist_px": 6.0,
+        "recall_within_4px_pct": 76.8,
+        "recall_within_8px_pct": 99.4,
+        "edge_contrast_ratio": 1.37,
+        "local_shift_dx": -16.0,
+        "local_shift_dy": -12.0,
+        "shift_peak": 0.0369
+      },
+      "harbor_district": {
+        "zone": "harbor_district",
+        "area_px": 43901,
+        "boundary_px": 1793,
+        "mean_edge_dist_px": 3.01,
+        "median_edge_dist_px": 2.0,
+        "p90_edge_dist_px": 6.0,
+        "recall_within_4px_pct": 72.8,
+        "recall_within_8px_pct": 95.8,
+        "edge_contrast_ratio": 1.45,
+        "local_shift_dx": 10.0,
+        "local_shift_dy": 5.0,
+        "shift_peak": 0.0267
+      },
+      "harbor_warehouses": {
+        "zone": "harbor_warehouses",
+        "area_px": 30874,
+        "boundary_px": 843,
+        "mean_edge_dist_px": 2.5,
+        "median_edge_dist_px": 2.0,
+        "p90_edge_dist_px": 6.0,
+        "recall_within_4px_pct": 80.3,
+        "recall_within_8px_pct": 96.0,
+        "edge_contrast_ratio": 1.66,
+        "local_shift_dx": 10.0,
+        "local_shift_dy": 5.0,
+        "shift_peak": 0.0267
+      },
+      "pier_and_posts": {
+        "zone": "pier_and_posts",
+        "area_px": 6292,
+        "boundary_px": 475,
+        "mean_edge_dist_px": 3.08,
+        "median_edge_dist_px": 3.0,
+        "p90_edge_dist_px": 6.0,
+        "recall_within_4px_pct": 70.1,
+        "recall_within_8px_pct": 97.5,
+        "edge_contrast_ratio": 1.34,
+        "local_shift_dx": 2.0,
+        "local_shift_dy": 18.0,
+        "shift_peak": 0.0486
+      },
+      "moored_galley": {
+        "zone": "moored_galley",
+        "area_px": 6735,
+        "boundary_px": 554,
+        "mean_edge_dist_px": 3.49,
+        "median_edge_dist_px": 3.0,
+        "p90_edge_dist_px": 7.0,
+        "recall_within_4px_pct": 67.5,
+        "recall_within_8px_pct": 94.6,
+        "edge_contrast_ratio": 1.34,
+        "local_shift_dx": 11.0,
+        "local_shift_dy": 4.0,
+        "shift_peak": 0.0564
+      },
+      "river_water": {
+        "zone": "river_water",
+        "area_px": 49526,
+        "boundary_px": 2296,
+        "mean_edge_dist_px": 3.55,
+        "median_edge_dist_px": 3.0,
+        "p90_edge_dist_px": 8.0,
+        "recall_within_4px_pct": 67.6,
+        "recall_within_8px_pct": 91.8,
+        "edge_contrast_ratio": 1.4,
+        "local_shift_dx": 11.0,
+        "local_shift_dy": 4.0,
+        "shift_peak": 0.0184
+      },
+      "all_arch_and_river": {
+        "zone": "all_arch_and_river",
+        "area_px": 170946,
+        "boundary_px": 3884,
+        "mean_edge_dist_px": 2.81,
+        "median_edge_dist_px": 2.0,
+        "p90_edge_dist_px": 7.0,
+        "recall_within_4px_pct": 78.7,
+        "recall_within_8px_pct": 95.1,
+        "edge_contrast_ratio": 1.54,
+        "local_shift_dx": 50.0,
+        "local_shift_dy": 93.0,
+        "shift_peak": 0.0136
+      }
+    }
+  },
+  "dynamic_long_shadows": {
+    "sun_configs": {
+      "dawn": {
+        "azimuth_deg": 102.0,
+        "elevation_deg": 20.5,
+        "sun_dir_L": [
+          0.9162,
+          -0.1947,
+          0.3502
+        ],
+        "description": "Low East-Southeast Dawn Sun (elev 20.5 deg, long shadows westward across terraces & river)",
+        "shadow_coverage_pct": 46.17,
+        "render_time_s": 40.85
+      },
+      "noon": {
+        "azimuth_deg": 118.0,
+        "elevation_deg": 56.0,
+        "sun_dir_L": [
+          0.4937,
+          -0.2625,
+          0.829
+        ],
+        "description": "High South-East Noon Sun (elev 56 deg, crisp compact midday shadows)",
+        "shadow_coverage_pct": 15.17,
+        "render_time_s": 61.71
+      },
+      "dusk": {
+        "azimuth_deg": -100.0,
+        "elevation_deg": 19.5,
+        "sun_dir_L": [
+          -0.9283,
+          -0.1637,
+          0.3338
+        ],
+        "description": "Low West-Southwest Dusk Sun (elev 19.5 deg, long shadows eastward across valley & river)",
+        "shadow_coverage_pct": 41.59,
+        "render_time_s": 36.62
+      }
+    },
+    "passes": {
+      "dawn": {
+        "webp_channel": "R",
+        "webp_psnr_db": 99.0,
+        "webp_mae": 0.0,
+        "by_region": {
+          "all_ground_and_arch": {
+            "shadow_coverage_pct": 46.17,
+            "mean_transmittance": 0.532
+          },
+          "river_water": {
+            "shadow_coverage_pct": 87.92,
+            "mean_transmittance": 0.123
+          },
+          "bridge": {
+            "shadow_coverage_pct": 30.39,
+            "mean_transmittance": 0.644
+          },
+          "acropolis_and_temple": {
+            "shadow_coverage_pct": 42.12,
+            "mean_transmittance": 0.564
+          },
+          "harbor_pier_galley": {
+            "shadow_coverage_pct": 26.72,
+            "mean_transmittance": 0.728
+          }
+        }
+      },
+      "noon": {
+        "webp_channel": "G",
+        "webp_psnr_db": 99.0,
+        "webp_mae": 0.0,
+        "by_region": {
+          "all_ground_and_arch": {
+            "shadow_coverage_pct": 15.17,
+            "mean_transmittance": 0.845
+          },
+          "river_water": {
+            "shadow_coverage_pct": 24.27,
+            "mean_transmittance": 0.755
+          },
+          "bridge": {
+            "shadow_coverage_pct": 11.84,
+            "mean_transmittance": 0.874
+          },
+          "acropolis_and_temple": {
+            "shadow_coverage_pct": 22.1,
+            "mean_transmittance": 0.748
+          },
+          "harbor_pier_galley": {
+            "shadow_coverage_pct": 15.51,
+            "mean_transmittance": 0.841
+          }
+        }
+      },
+      "dusk": {
+        "webp_channel": "B",
+        "webp_psnr_db": 99.0,
+        "webp_mae": 0.0,
+        "by_region": {
+          "all_ground_and_arch": {
+            "shadow_coverage_pct": 41.59,
+            "mean_transmittance": 0.581
+          },
+          "river_water": {
+            "shadow_coverage_pct": 77.47,
+            "mean_transmittance": 0.227
+          },
+          "bridge": {
+            "shadow_coverage_pct": 22.3,
+            "mean_transmittance": 0.771
+          },
+          "acropolis_and_temple": {
+            "shadow_coverage_pct": 38.03,
+            "mean_transmittance": 0.606
+          },
+          "harbor_pier_galley": {
+            "shadow_coverage_pct": 69.6,
+            "mean_transmittance": 0.304
+          }
+        }
+      }
+    },
+    "dawn_vs_dusk_lit_flip_pct": 60.23,
+    "dawn_vs_dusk_mean_abs_diff": 0.604
+  },
+  "walking_paths_3d": {
+    "total_waypoints": 173,
+    "total_3d_clipping_violations": 0,
+    "routes": {
+      "bridge_crossing": {
+        "num_waypoints": 61,
+        "length_3d_m": 17.63,
+        "depth_range_m": [
+          46.86,
+          49.29
+        ],
+        "perspective_scale_range": [
+          0.992,
+          1.044
+        ],
+        "surface_3d_valid_pct": 100.0,
+        "wall_or_railing_clipping_count": 0,
+        "viewport_bounds_valid_pct": 100.0,
+        "screen_zone_valid_pct": 100.0,
+        "parapet_occluded_waypoints_pct": 100.0,
+        "occluder_id": 4
+      },
+      "harbor_quay": {
+        "num_waypoints": 51,
+        "length_3d_m": 10.47,
+        "depth_range_m": [
+          39.04,
+          43.02
+        ],
+        "perspective_scale_range": [
+          1.137,
+          1.253
+        ],
+        "surface_3d_valid_pct": 100.0,
+        "wall_or_railing_clipping_count": 0,
+        "viewport_bounds_valid_pct": 100.0,
+        "screen_zone_valid_pct": 100.0,
+        "parapet_occluded_waypoints_pct": 0.0,
+        "occluder_id": 0
+      },
+      "acropolis_road": {
+        "num_waypoints": 61,
+        "length_3d_m": 19.1,
+        "depth_range_m": [
+          61.48,
+          69.96
+        ],
+        "perspective_scale_range": [
+          0.699,
+          0.796
+        ],
+        "surface_3d_valid_pct": 100.0,
+        "wall_or_railing_clipping_count": 0,
+        "viewport_bounds_valid_pct": 100.0,
+        "screen_zone_valid_pct": 100.0,
+        "parapet_occluded_waypoints_pct": 0.0,
+        "occluder_id": 0
+      }
+    }
+  },
+  "authoring_cost_comparison": {
+    "automated_blender_all_3_aovs_s": 153.94,
+    "breakdown_s": {
+      "object_id_pass_s": 5.34,
+      "shadow_dawn_pass_s": 40.85,
+      "shadow_noon_pass_s": 61.71,
+      "shadow_dusk_pass_s": 36.62,
+      "walk_paths_3d_s": 0.061,
+      "pack_and_preview_s": 8.69,
+      "total_pipeline_s": 153.94
+    },
+    "manual_2d_baseline_min_per_scene": {
+      "polygon_hotzones_and_occluders_min": [
+        20,
+        40
+      ],
+      "three_angle_shadow_masks_min": [
+        30,
+        60
+      ],
+      "perspective_walk_splines_min": [
+        10,
+        20
+      ],
+      "total_manual_min": [
+        60,
+        120
+      ],
+      "conservative_polygon_only_min": [
+        30,
+        60
+      ]
+    },
+    "speedup_vs_conservative_manual_x": [
+      11.7,
+      23.4
+    ],
+    "speedup_vs_full_3aov_manual_x": [
+      23.4,
+      46.8
+    ]
+  },
+  "runtime_web_payload_kb": {
+    "files": {
+      "shadows_packed.webp": 315.31,
+      "object_id.png": 8.31,
+      "bridge_parapet_occluder.png": 4.08,
+      "walk_paths_3d.json": 84.03,
+      "object_id_legend.json": 4.01
+    },
+    "total_kb": 415.73
+  }
+}

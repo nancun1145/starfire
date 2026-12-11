@@ -1,0 +1,116 @@
+{
+  "_comment": "Live End-to-End QA Verification Config for exp_tech_lab/tech_frontier_poc.html (all 5 checks).",
+  "target": {
+    "serveDir": ".",
+    "page": "exp_tech_lab/tech_frontier_poc.html?tab=m2",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "deviceScaleFactor": 1.0,
+    "screenshotSelector": "#stageMount canvas",
+    "waitUntil": "load",
+    "waitReadyExpr": "window.__techLab && window.__techLab.isReady() && window.__techLab.getActiveTab() === 'm2'",
+    "waitReadyTimeoutMs": 30000,
+    "settleMs": 500,
+    "postEvalDelayMs": 150,
+    "evalAfterLoad": null,
+    "evalSetup": null
+  },
+  "checks": {
+    "bgRigidity": {
+      "enabled": true,
+      "evalBeforeA": "window.__techLab.setDeterministicFrame(0.0);",
+      "evalBeforeB": "window.__techLab.setDeterministicFrame(1.75);",
+      "extraFrameEvals": [],
+      "deltaMs": 120,
+      "excludeRects": [
+        {
+          "label": "SimpleMesh Hero Ship & Pennant",
+          "x": 0.616,
+          "y": 0.200,
+          "w": 0.316,
+          "h": 0.680,
+          "coords": "norm"
+        }
+      ],
+      "includeRects": [],
+      "maxMean": 0.01,
+      "maxPeak": 0.0,
+      "diffAmplify": 10.0
+    },
+    "charLuma": {
+      "enabled": true,
+      "frame": "frameA",
+      "minDeltaPct": -18.0,
+      "maxDeltaPct": 15.0,
+      "ignoreNearWhite": false,
+      "ignoreNearBlack": false,
+      "pairs": [
+        {
+          "name": "Ship Furled Sail vs Stone Bridge Arch",
+          "charRect": [0.68, 0.34, 0.14, 0.06],
+          "groundRect": [0.45, 0.28, 0.12, 0.08]
+        },
+        {
+          "name": "Dock Occluder Cutout vs Pier Deck",
+          "charRect": [0.60, 0.72, 0.10, 0.10],
+          "groundRect": [0.48, 0.72, 0.10, 0.10]
+        }
+      ]
+    },
+    "oceanWarm": {
+      "enabled": true,
+      "frame": "auto",
+      "oceanUrl": null,
+      "oceanEval": "return window.__techLab.setHabitat('ocean');",
+      "oceanWaitMs": 300,
+      "oceanRect": null,
+      "excludeRects": [],
+      "rRatio": 1.15,
+      "rDiffMin": 18.0,
+      "rMin": 40.0,
+      "maxWarmPct": 0.0
+    },
+    "runtime": {
+      "enabled": true,
+      "auditWindowMs": 700,
+      "maxConsoleErrors": 0,
+      "maxPageErrors": 0,
+      "maxHttpErrors": 0,
+      "maxRequestFailed": 0,
+      "minTickers": 1,
+      "maxTickers": 1,
+      "maxWebGLContexts": 1,
+      "requireWebGL2": true,
+      "ignoreHttpUrlPatterns": [],
+      "ignoreRequestFailedPatterns": []
+    },
+    "board": {
+      "enabled": true,
+      "zoomFactor": 2,
+      "boardWidth": 1800,
+      "zoomRois": [
+        {
+          "label": "SimpleMesh Sail & Masthead Pennant",
+          "frame": "frameA",
+          "rect": [0.65, 0.21, 0.22, 0.24],
+          "compareDiff": true
+        },
+        {
+          "label": "Dock Occluder & Ship Hull Seam",
+          "frame": "frameA",
+          "rect": [0.58, 0.68, 0.18, 0.20],
+          "compareDiff": true
+        },
+        {
+          "label": "Static Stone Bridge Arch Masonry",
+          "frame": "frameA",
+          "rect": [0.24, 0.24, 0.20, 0.22],
+          "compareDiff": true
+        }
+      ]
+    }
+  },
+  "outDir": "exp_tech_lab/qa_run_poc"
+}

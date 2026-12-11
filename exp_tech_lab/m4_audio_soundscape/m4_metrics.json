@@ -1,0 +1,416 @@
+{
+  "module": "M4_Pure_Procedural_WebAudio_Spatial_Soundscape",
+  "all_passed": true,
+  "engine_file": "/home/antigravity/nancun1145/starfire/exp_tech_lab/m4_audio_soundscape/soundscape_engine.js",
+  "engine_bytes": 27020,
+  "engine_kb": 26.39,
+  "budget_kb": 30.0,
+  "console_errors": [],
+  "console_warnings": [],
+  "page_errors": [],
+  "live_browser_check": {
+    "initial_state": {
+      "layer": "L1",
+      "weather": "clear",
+      "muted": true,
+      "unlocked": false,
+      "masterVolume": 0.78,
+      "isOffline": false,
+      "contextState": "uninitialized",
+      "sampleRate": 0,
+      "activeVoices": 0,
+      "lastThunderDelay": null,
+      "destroyed": false
+    },
+    "unlocked_state": {
+      "layer": "L1",
+      "weather": "clear",
+      "muted": false,
+      "unlocked": true,
+      "masterVolume": 0.78,
+      "isOffline": false,
+      "contextState": "running",
+      "sampleRate": 44100,
+      "activeVoices": 43,
+      "lastThunderDelay": null,
+      "destroyed": false
+    },
+    "after_destroy": {
+      "layer": "L2",
+      "weather": "thunderstorm",
+      "muted": true,
+      "unlocked": false,
+      "masterVolume": 0.75,
+      "isOffline": false,
+      "contextState": "closed",
+      "sampleRate": 44100,
+      "activeVoices": 0,
+      "lastThunderDelay": 1.501457725947522,
+      "destroyed": true
+    }
+  },
+  "layers": {
+    "L1": {
+      "rms": 0.07376,
+      "peak": 0.19819,
+      "centroid_hz": 864.6,
+      "mod_index": 0.0328,
+      "stereo_corr": 0.956,
+      "band_rms": {
+        "sub": 0.070576,
+        "low": 0.021085,
+        "mid": 0.009472,
+        "high": 0.0018
+      },
+      "band_db": {
+        "sub": -23.03,
+        "low": -33.52,
+        "mid": -40.47,
+        "high": -54.9
+      },
+      "band_share": {
+        "sub": 0.9026,
+        "low": 0.0806,
+        "mid": 0.0163,
+        "high": 0.0006
+      },
+      "anvilCount": 0,
+      "birdCount": 0,
+      "creakCount": 0
+    },
+    "L2": {
+      "rms": 0.05322,
+      "peak": 0.42636,
+      "centroid_hz": 2842.4,
+      "mod_index": 0.171,
+      "stereo_corr": 0.4896,
+      "band_rms": {
+        "sub": 0.004341,
+        "low": 0.018407,
+        "mid": 0.042181,
+        "high": 0.027762
+      },
+      "band_db": {
+        "sub": -47.25,
+        "low": -34.7,
+        "mid": -27.5,
+        "high": -31.13
+      },
+      "band_share": {
+        "sub": 0.0065,
+        "low": 0.1165,
+        "mid": 0.6119,
+        "high": 0.2651
+      },
+      "anvilCount": 2,
+      "birdCount": 2,
+      "creakCount": 0
+    },
+    "L3": {
+      "rms": 0.04434,
+      "peak": 0.32139,
+      "centroid_hz": 1501.3,
+      "mod_index": 0.3613,
+      "stereo_corr": 0.3444,
+      "band_rms": {
+        "sub": 0.009332,
+        "low": 0.032693,
+        "mid": 0.028595,
+        "high": 0.005751
+      },
+      "band_db": {
+        "sub": -40.6,
+        "low": -29.71,
+        "mid": -30.87,
+        "high": -44.8
+      },
+      "band_share": {
+        "sub": 0.0434,
+        "low": 0.5326,
+        "mid": 0.4075,
+        "high": 0.0165
+      },
+      "anvilCount": 0,
+      "birdCount": 0,
+      "creakCount": 3
+    }
+  },
+  "weathers": {
+    "clear": {
+      "rms": 0.07369,
+      "peak": 0.19692,
+      "centroid_hz": 873.0,
+      "band_rms": {
+        "sub": 0.070598,
+        "low": 0.020607,
+        "mid": 0.009738,
+        "high": 0.001854
+      },
+      "band_db": {
+        "sub": -23.02,
+        "low": -33.72,
+        "mid": -40.23,
+        "high": -54.64
+      },
+      "band_share": {
+        "sub": 0.905,
+        "low": 0.0771,
+        "mid": 0.0172,
+        "high": 0.0006
+      }
+    },
+    "drizzle": {
+      "rms": 0.09031,
+      "peak": 0.38847,
+      "centroid_hz": 5383.2,
+      "band_rms": {
+        "sub": 0.070652,
+        "low": 0.021314,
+        "mid": 0.011343,
+        "high": 0.037792
+      },
+      "band_db": {
+        "sub": -23.02,
+        "low": -33.43,
+        "mid": -38.91,
+        "high": -28.45
+      },
+      "band_share": {
+        "sub": 0.7128,
+        "low": 0.0649,
+        "mid": 0.0184,
+        "high": 0.2039
+      }
+    },
+    "thunderstorm": {
+      "rms": 0.14266,
+      "peak": 0.83545,
+      "centroid_hz": 3737.4,
+      "band_rms": {
+        "sub": 0.118375,
+        "low": 0.038622,
+        "mid": 0.026601,
+        "high": 0.044892
+      },
+      "band_db": {
+        "sub": -18.53,
+        "low": -28.26,
+        "mid": -31.5,
+        "high": -26.96
+      },
+      "band_share": {
+        "sub": 0.7688,
+        "low": 0.0818,
+        "mid": 0.0388,
+        "high": 0.1106
+      }
+    },
+    "blizzard": {
+      "rms": 0.11068,
+      "peak": 0.53224,
+      "centroid_hz": 5399.1,
+      "band_rms": {
+        "sub": 0.070741,
+        "low": 0.022425,
+        "mid": 0.029076,
+        "high": 0.057291
+      },
+      "band_db": {
+        "sub": -23.01,
+        "low": -32.99,
+        "mid": -30.73,
+        "high": -24.84
+      },
+      "band_share": {
+        "sub": 0.5194,
+        "low": 0.0522,
+        "mid": 0.0877,
+        "high": 0.3407
+      }
+    }
+  },
+  "weather_L2_blizzard_birdCount": 0,
+  "thunder_515m": {
+    "distance_m": 515.0,
+    "expected_delay_sec": 1.5015,
+    "returned_delay_sec": 1.5015,
+    "measured_onset_sec": 1.5026,
+    "measured_peak_sec": 1.5325,
+    "onset_error_sec": 0.0011,
+    "peak_error_sec": 0.0311,
+    "flash_cue_peak": 0.00355,
+    "propagation_gap_rms": 2e-06,
+    "peak": 0.73229,
+    "crack_lr_rms": [
+      0.2139,
+      0.0941
+    ],
+    "echo1_lr_rms": [
+      0.0594,
+      0.0782
+    ],
+    "echo2_lr_rms": [
+      0.0465,
+      0.0236
+    ]
+  },
+  "stingers": {
+    "raid_horn": {
+      "rms": 0.10158,
+      "peak": 0.6994,
+      "body_rms": 0.16391,
+      "tail_rms": 0.0001,
+      "decay_ratio": 0.0006,
+      "top_peaks_hz_db": [
+        [
+          91.5,
+          14.8
+        ],
+        [
+          183.0,
+          10.54
+        ],
+        [
+          463.0,
+          8.13
+        ],
+        [
+          279.9,
+          5.75
+        ],
+        [
+          554.5,
+          0.02
+        ],
+        [
+          371.4,
+          -0.06
+        ]
+      ]
+    },
+    "wonder_chime": {
+      "rms": 0.06035,
+      "peak": 0.80358,
+      "body_rms": 0.08432,
+      "tail_rms": 4e-05,
+      "decay_ratio": 0.0005,
+      "top_peaks_hz_db": [
+        [
+          145.3,
+          6.04
+        ],
+        [
+          220.7,
+          4.38
+        ],
+        [
+          441.4,
+          0.62
+        ],
+        [
+          554.5,
+          -0.52
+        ],
+        [
+          371.4,
+          -1.33
+        ],
+        [
+          296.1,
+          -1.38
+        ],
+        [
+          877.5,
+          -2.95
+        ]
+      ]
+    }
+  },
+  "checks": [
+    {
+      "name": "script_size_under_30kb",
+      "passed": true,
+      "detail": "27,020 B (26.39 KB < 30.00 KB)"
+    },
+    {
+      "name": "zero_console_and_page_errors",
+      "passed": true,
+      "detail": "errors=0, warnings=0, page_errors=0"
+    },
+    {
+      "name": "autoplay_safe_muted_start",
+      "passed": true,
+      "detail": "initial=uninitialized, muted=True"
+    },
+    {
+      "name": "live_gesture_unlock_running",
+      "passed": true,
+      "detail": "state=running, muted=False, voices=43"
+    },
+    {
+      "name": "layers_non_zero_no_clip",
+      "passed": true,
+      "detail": "RMS L1=0.0738, L2=0.0532, L3=0.0443"
+    },
+    {
+      "name": "layers_distinct_spectral_centroids",
+      "passed": true,
+      "detail": "L1=864.6 Hz < L3=1501.3 Hz < L2=2842.4 Hz"
+    },
+    {
+      "name": "L1_strongest_sub_bass_share",
+      "passed": true,
+      "detail": "Sub share: L1=90.3%, L2=0.7%, L3=4.3%"
+    },
+    {
+      "name": "L3_rhythmic_water_lapping_modulation",
+      "passed": true,
+      "detail": "ModIndex: L3=0.361 vs L1=0.033, L2=0.171"
+    },
+    {
+      "name": "L2_procedural_anvil_and_birds_active",
+      "passed": true,
+      "detail": "L2 anvils=2, birds=2; L3 creaks=3"
+    },
+    {
+      "name": "weather_drizzle_high_band_boost",
+      "passed": true,
+      "detail": "High RMS: drizzle=0.0378 vs clear=0.0019"
+    },
+    {
+      "name": "weather_thunderstorm_broadband_and_sub_surge",
+      "passed": true,
+      "detail": "Storm RMS=0.1427 (sub=0.1184) vs Clear RMS=0.0737 (sub=0.0706)"
+    },
+    {
+      "name": "weather_blizzard_mid_howl_high_gusts_birds_suppressed",
+      "passed": true,
+      "detail": "Blizzard mid=0.0291, high=0.0573, L2_blizzard_birds=0"
+    },
+    {
+      "name": "thunder_physical_delay_accuracy",
+      "passed": true,
+      "detail": "expected=1.501s, onset=1.503s (err=0.001s), peak=1.533s (err=0.031s), gapRMS=0.000002"
+    },
+    {
+      "name": "thunder_stereo_rolling_echoes_and_headroom",
+      "passed": true,
+      "detail": "Crack L/R=0.214/0.094 -> Echo1 L/R=0.059/0.078, peak=0.732"
+    },
+    {
+      "name": "raid_horn_harmonics_decay_no_clip",
+      "passed": true,
+      "detail": "peak=0.699, decayRatio=0.001, topHz=[91.5, 183.0, 463.0, 279.9]"
+    },
+    {
+      "name": "wonder_chime_harmonics_decay_no_clip",
+      "passed": true,
+      "detail": "peak=0.804, decayRatio=0.000, topHz=[145.3, 220.7, 441.4, 554.5, 371.4]"
+    },
+    {
+      "name": "smooth_layer_crossfade_no_clicks",
+      "passed": true,
+      "detail": "peak=0.276, maxSampleDelta=0.0651"
+    }
+  ]
+}

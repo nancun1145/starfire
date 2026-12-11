@@ -1,0 +1,45 @@
+{
+  "module": "M2_SimpleMesh_ClothDeform",
+  "topology": {
+    "shipGrid": "4x8",
+    "shipVertices": 45,
+    "shipTriangles": 64,
+    "rigidHullVertices": 22,
+    "weightedClothVertices": 23,
+    "hullBoundaryLocalY": 296.6,
+    "pennantGrid": "8x2",
+    "pennantVertices": 27,
+    "pennantTriangles": 32
+  },
+  "rigidityProof_10xDiff_t0_vs_t175_wind1": {
+    "shipSceneRect": [
+      834,
+      155,
+      413,
+      507
+    ],
+    "backgroundPixelsChecked": 806673,
+    "backgroundMeanPixelDiff": 0.0,
+    "backgroundMaxPixelDiff": 0,
+    "backgroundNonZeroPixels": 0,
+    "strictZeroBackgroundWarpPass": true,
+    "calmVsGaleBackgroundMaxDiff": 0,
+    "sailRegionMeanDiff": 10.393,
+    "sailRegionMaxDiff": 189,
+    "sailRegionChangedPx_gt8": 28356,
+    "calmVsGaleSailChangedPx_gt8": 28901,
+    "hullRegionMeanDiff_rigidBobRoll": 12.023,
+    "hullRegionMaxDiff": 185
+  },
+  "galePoseT0": {
+    "bobPx": 2.58,
+    "rollDeg": 0.517,
+    "maxClothDispPx": 17.53
+  },
+  "galePoseT175": {
+    "bobPx": -0.414,
+    "rollDeg": 0.777,
+    "maxClothDispPx": 19.14
+  },
+  "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+}
