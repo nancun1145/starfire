@@ -1,0 +1,309 @@
+{
+  "version": "1.0",
+  "generator": "exp_anim_lab/tools/build_blender_worker_24f.py",
+  "actions": {
+    "walk_carry": {
+      "sheet": "worker_walk_carry_24f.webp",
+      "normalSheet": "worker_walk_carry_24f_normal.webp",
+      "frames": 24,
+      "cols": 6,
+      "rows": 4,
+      "fps": 24,
+      "loop": true,
+      "facing": "right",
+      "yawDeg": 15.0,
+      "cycleDistancePx": 108.821,
+      "rootMotionDxPx": [
+        4.995,
+        5.035,
+        4.912,
+        4.659,
+        4.345,
+        4.052,
+        3.86,
+        3.82,
+        3.943,
+        4.195,
+        4.51,
+        4.803,
+        4.995,
+        5.303,
+        5.173,
+        4.907,
+        4.576,
+        4.268,
+        4.066,
+        4.024,
+        4.153,
+        4.419,
+        4.75,
+        5.058
+      ],
+      "footEvents": {
+        "leftContact": [
+          0
+        ],
+        "rightLift": [
+          1
+        ],
+        "rightContact": [
+          12
+        ],
+        "leftLift": [
+          13
+        ]
+      }
+    },
+    "walk_empty": {
+      "sheet": "worker_walk_empty_24f.webp",
+      "normalSheet": "worker_walk_empty_24f_normal.webp",
+      "frames": 24,
+      "cols": 6,
+      "rows": 4,
+      "fps": 24,
+      "loop": true,
+      "facing": "right",
+      "yawDeg": 15.0,
+      "cycleDistancePx": 129.63,
+      "rootMotionDxPx": [
+        5.756,
+        5.79,
+        5.686,
+        5.471,
+        5.203,
+        4.954,
+        4.791,
+        4.757,
+        4.862,
+        5.076,
+        5.344,
+        5.593,
+        5.756,
+        6.099,
+        5.989,
+        5.762,
+        5.48,
+        5.218,
+        5.046,
+        5.01,
+        5.12,
+        5.347,
+        5.629,
+        5.891
+      ],
+      "footEvents": {
+        "leftContact": [
+          0
+        ],
+        "rightLift": [
+          1
+        ],
+        "rightContact": [
+          12
+        ],
+        "leftLift": [
+          13
+        ]
+      }
+    },
+    "work_cycle": {
+      "sheet": "worker_work_cycle_24f.webp",
+      "normalSheet": "worker_work_cycle_24f_normal.webp",
+      "frames": 24,
+      "cols": 6,
+      "rows": 4,
+      "fps": 18,
+      "loop": true,
+      "facing": "right",
+      "yawDeg": 18.0,
+      "cycleDistancePx": 0.0,
+      "rootMotionDxPx": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "footEvents": {
+        "squatPlant": [
+          0,
+          5
+        ],
+        "hoistDrive": [
+          6,
+          11
+        ],
+        "setDown": [
+          12,
+          17
+        ],
+        "wipeBrow": [
+          18,
+          23
+        ]
+      },
+      "phases": {
+        "squat": [
+          0,
+          5
+        ],
+        "hoist": [
+          6,
+          11
+        ],
+        "setDown": [
+          12,
+          17
+        ],
+        "wipeBrow": [
+          18,
+          23
+        ]
+      }
+    },
+    "turn_180": {
+      "sheet": "worker_turn_180_16f.webp",
+      "normalSheet": "worker_turn_180_16f_normal.webp",
+      "frames": 16,
+      "cols": 4,
+      "rows": 4,
+      "fps": 24,
+      "loop": false,
+      "facing": "turn",
+      "yawStartDeg": 15.0,
+      "yawMidDeg": 90.0,
+      "yawEndDeg": 165.0,
+      "cycleDistancePx": 0.0,
+      "rootMotionDxPx": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "footEvents": {
+        "rightPivotStep": [
+          2,
+          8
+        ],
+        "leftPivotStep": [
+          8,
+          14
+        ]
+      }
+    },
+    "smith_hammer": {
+      "sheet": "smith_hammer_24f.webp",
+      "normalSheet": "smith_hammer_24f_normal.webp",
+      "frames": 24,
+      "cols": 6,
+      "rows": 4,
+      "fps": 24,
+      "loop": true,
+      "facing": "right",
+      "yawDeg": 18.0,
+      "strikeFrames": [
+        11,
+        12
+      ],
+      "cycleDistancePx": 0.0,
+      "rootMotionDxPx": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "footEvents": {
+        "brace": [
+          6,
+          10
+        ],
+        "impact": [
+          11,
+          12
+        ]
+      },
+      "phases": {
+        "windUp": [
+          0,
+          7
+        ],
+        "downswing": [
+          8,
+          10
+        ],
+        "hitStop": [
+          11,
+          12
+        ],
+        "rebound": [
+          13,
+          23
+        ]
+      }
+    }
+  },
+  "cellSize": 256,
+  "anchorPx": [
+    128,
+    232
+  ],
+  "charHeightPx": 165.79,
+  "pixelsPerMeter": 93.686,
+  "camera": {
+    "pitchDownDeg": 4.9,
+    "focalMm": 50.0,
+    "distanceM": 3.7
+  },
+  "normalConvention": "+X_right_+Y_up_+Z_cam"
+}

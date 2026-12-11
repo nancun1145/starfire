@@ -1,0 +1,1148 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>《星火》60fps 交互动画架构 R&D 实验室</title>
+<style>
+  :root {
+    --bg: #080a0f;
+    --bg-deep: #05070b;
+    --panel: rgba(15, 17, 24, 0.84);
+    --panel-strong: rgba(19, 21, 29, 0.94);
+    --panel-soft: rgba(24, 27, 37, 0.72);
+    --border: rgba(226, 184, 108, 0.26);
+    --border-strong: rgba(236, 194, 114, 0.52);
+    --gold: #e6bc70;
+    --gold-bright: #ffe5a3;
+    --bronze: #c67b36;
+    --bronze-dark: #7a471c;
+    --cyan: #7dd3fc;
+    --emerald: #6ee7b7;
+    --coral: #f87171;
+    --amber: #fbbf24;
+    --text: #eef1f6;
+    --muted: #9aa5b6;
+    --dim: #6f7a8c;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: radial-gradient(ellipse at 50% 0%, #15141c 0%, #090b10 55%, #050609 100%);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Segoe UI", system-ui, sans-serif;
+    font-size: 12px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .app-shell {
+    width: 100%;
+    height: 100vh;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 40px auto minmax(0, 1fr);
+    overflow: hidden;
+  }
+
+  /* ==================== TOP HEADER BAR ==================== */
+  .top-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 0 10px;
+    background: linear-gradient(180deg, rgba(22, 20, 26, 0.96), rgba(12, 14, 20, 0.94));
+    border-bottom: 1px solid var(--border);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.45);
+    z-index: 30;
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .brand-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    flex-shrink: 1;
+  }
+
+  .spark-emblem {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    background: radial-gradient(circle, #fff6cf 0%, #f5b342 52%, #b95e15 100%);
+    box-shadow: 0 0 12px rgba(245, 179, 66, 0.9), 0 0 4px #fff4cc;
+  }
+
+  .brand-title {
+    font-size: 12.5px;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+    color: var(--gold-bright);
+    white-space: nowrap;
+  }
+
+  .brand-ver {
+    font-size: 9.5px;
+    color: var(--gold);
+    background: rgba(230, 188, 112, 0.12);
+    border: 1px solid rgba(230, 188, 112, 0.28);
+    padding: 1px 5px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  .main-tabs {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    padding: 2.5px;
+    background: rgba(8, 10, 15, 0.78);
+    border: 1px solid rgba(230, 188, 112, 0.26);
+    border-radius: 8px;
+    flex-shrink: 0;
+  }
+
+  .tab-btn {
+    border: 1px solid transparent;
+    background: transparent;
+    color: #b4bece;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 8.5px;
+    border-radius: 6px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .tab-btn:hover {
+    color: #fff;
+    background: rgba(255, 255, 255, 0.05);
+  }
+
+  .tab-btn.active {
+    background: linear-gradient(135deg, rgba(230, 184, 96, 0.32), rgba(182, 102, 34, 0.34));
+    border-color: var(--gold);
+    color: var(--gold-bright);
+    box-shadow: 0 0 14px rgba(230, 184, 96, 0.22);
+  }
+
+  .header-telemetry {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+
+  .stat-chip {
+    font-size: 10px;
+    font-variant-numeric: tabular-nums;
+    padding: 2px 6px;
+    border-radius: 5px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(18, 22, 30, 0.85);
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .stat-chip.ok {
+    color: var(--emerald);
+    border-color: rgba(110, 231, 183, 0.32);
+    background: rgba(16, 44, 34, 0.65);
+  }
+
+  .stat-chip.gl {
+    color: var(--cyan);
+    border-color: rgba(125, 211, 252, 0.32);
+    background: rgba(14, 36, 52, 0.68);
+  }
+
+  .stat-chip.gold {
+    color: var(--gold-bright);
+    border-color: rgba(230, 188, 112, 0.35);
+    background: rgba(44, 31, 16, 0.72);
+  }
+
+  /* ==================== CONTROL RIBBON ==================== */
+  .control-ribbon {
+    display: flex;
+    flex-direction: column;
+    gap: 3.5px;
+    padding: 4.5px 10px 5px;
+    background: rgba(12, 14, 20, 0.90);
+    border-bottom: 1px solid rgba(226, 184, 108, 0.18);
+    z-index: 20;
+    min-width: 0;
+  }
+
+  .control-ribbon.hidden {
+    display: none;
+  }
+
+  .ribbon-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: 6px;
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .ribbon-row::-webkit-scrollbar { display: none; }
+
+  .ctrl-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 2.5px;
+    padding: 2px 3.5px;
+    background: rgba(20, 23, 32, 0.78);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 6px;
+    flex-shrink: 0;
+  }
+
+  .ctrl-label {
+    font-size: 9.8px;
+    font-weight: 700;
+    color: var(--gold);
+    padding: 0 3px 0 2px;
+    letter-spacing: 0.2px;
+    white-space: nowrap;
+  }
+
+  .pill-btn {
+    border: 1px solid transparent;
+    background: transparent;
+    color: #b7c2d2;
+    font-size: 10.4px;
+    font-weight: 600;
+    padding: 2.5px 6.5px;
+    border-radius: 5px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .pill-btn:hover {
+    color: #fff;
+    background: rgba(255, 255, 255, 0.07);
+  }
+
+  .pill-btn.active {
+    background: linear-gradient(135deg, rgba(230, 184, 96, 0.30), rgba(188, 106, 36, 0.30));
+    border-color: rgba(230, 188, 112, 0.65);
+    color: var(--gold-bright);
+  }
+
+  .pill-btn.toggle-on {
+    background: rgba(26, 74, 58, 0.68);
+    border-color: rgba(110, 231, 183, 0.55);
+    color: #a7f3d0;
+  }
+
+  .pill-btn.toggle-cyan {
+    background: rgba(18, 56, 78, 0.72);
+    border-color: rgba(125, 211, 252, 0.58);
+    color: #bae6fd;
+  }
+
+  .pill-btn.warn-on {
+    background: rgba(102, 34, 34, 0.72);
+    border-color: rgba(248, 113, 113, 0.62);
+    color: #fecaca;
+  }
+
+  .ctrl-divider {
+    width: 1px;
+    height: 15px;
+    background: rgba(255, 255, 255, 0.12);
+    flex-shrink: 0;
+  }
+
+  .slider-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 2px 8px;
+  }
+
+  .slider-wrap input[type="range"] {
+    width: 150px;
+    height: 4px;
+    accent-color: var(--gold);
+    cursor: pointer;
+  }
+
+  .slider-readout {
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--gold-bright);
+    font-variant-numeric: tabular-nums;
+    min-width: 78px;
+  }
+
+  .hint-inline {
+    margin-left: auto;
+    font-size: 10px;
+    color: var(--muted);
+    white-space: nowrap;
+    padding-right: 2px;
+  }
+  .hint-inline strong {
+    color: var(--gold-bright);
+    font-weight: 600;
+  }
+  @media (max-width: 1360px) {
+    .brand-ver { display: none; }
+    .hint-inline { display: none; }
+  }
+
+  /* ==================== STAGE CONTAINER ==================== */
+  .stage-main {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    padding: 8px 10px 10px;
+  }
+
+  .tab-panel {
+    width: 100%;
+    height: 100%;
+    display: none;
+  }
+
+  .tab-panel.active {
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ==================== TAB 1: WORKERS STAGE ==================== */
+  .workers-stage-wrap {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    background: #06080c;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.58);
+  }
+
+  #workersCanvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    cursor: grab;
+  }
+
+  #workersCanvas.dragging-light {
+    cursor: grabbing;
+  }
+
+  .vp-overlay-layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr 1fr;
+    gap: 2px;
+  }
+
+  .vp-overlay-layer.single-mode {
+    grid-template-columns: 1fr;
+    grid-template-rows: 1fr;
+  }
+
+  .vp-hud {
+    position: relative;
+    padding: 7px 9px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    border: 1px solid rgba(230, 188, 112, 0.14);
+  }
+
+  .vp-hud.hidden {
+    display: none;
+  }
+
+  .vp-top-bar {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .vp-title-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3.5px 9px;
+    border-radius: 7px;
+    background: rgba(10, 12, 18, 0.78);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(230, 188, 112, 0.30);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.42);
+    pointer-events: auto;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+
+  .vp-title-pill:hover {
+    border-color: var(--gold-bright);
+    background: rgba(24, 22, 18, 0.88);
+  }
+
+  .vp-tag {
+    font-size: 9.8px;
+    font-weight: 800;
+    padding: 1px 5px;
+    border-radius: 4px;
+    letter-spacing: 0.3px;
+  }
+
+  .vp-tag.t0 { background: rgba(248, 113, 113, 0.22); color: #fca5a5; border: 1px solid rgba(248, 113, 113, 0.45); }
+  .vp-tag.ta { background: rgba(110, 231, 183, 0.20); color: #86efac; border: 1px solid rgba(110, 231, 183, 0.45); }
+  .vp-tag.tb { background: rgba(251, 191, 36, 0.22); color: #fde68a; border: 1px solid rgba(251, 191, 36, 0.50); }
+  .vp-tag.tc { background: rgba(125, 211, 252, 0.22); color: #bae6fd; border: 1px solid rgba(125, 211, 252, 0.50); }
+  .vp-tag.ts { background: rgba(251, 146, 60, 0.24); color: #fed7aa; border: 1px solid rgba(251, 146, 60, 0.52); }
+
+  .vp-name {
+    font-size: 11.2px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .vp-metrics-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 8px;
+    border-radius: 7px;
+    background: rgba(10, 12, 18, 0.78);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    font-size: 10.4px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .m-fps { color: var(--gold-bright); font-weight: 700; }
+  .m-fps.low { color: #fca5a5; }
+  .m-skate-bad { color: #f87171; font-weight: 700; }
+  .m-skate-ok { color: #6ee7b7; font-weight: 700; }
+  .m-state { color: #cbd5e1; }
+  .m-sep { color: rgba(255, 255, 255, 0.22); }
+
+  .vp-bottom-bar {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .vp-note {
+    font-size: 10px;
+    color: rgba(226, 232, 240, 0.84);
+    padding: 2.5px 7px;
+    border-radius: 5px;
+    background: rgba(9, 11, 16, 0.68);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  /* ==================== TAB 2: COMPONENTS 2x2 GRID ==================== */
+  .comp-grid {
+    width: 100%;
+    height: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .comp-card {
+    position: relative;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    background: #07090e;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.50);
+  }
+
+  .comp-card canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .comp-hud-top {
+    position: absolute;
+    top: 7px;
+    left: 8px;
+    right: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    pointer-events: none;
+  }
+
+  .comp-title-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3.5px 9px;
+    border-radius: 7px;
+    background: rgba(10, 12, 18, 0.80);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(230, 188, 112, 0.34);
+    font-size: 11.2px;
+    font-weight: 700;
+    color: var(--gold-bright);
+  }
+
+  .comp-tech-pill {
+    padding: 3px 8px;
+    border-radius: 6px;
+    background: rgba(10, 14, 22, 0.80);
+    border: 1px solid rgba(125, 211, 252, 0.32);
+    color: var(--cyan);
+    font-size: 10px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .comp-hud-bottom {
+    position: absolute;
+    bottom: 7px;
+    left: 8px;
+    right: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    pointer-events: none;
+  }
+
+  .comp-desc {
+    padding: 2.5px 8px;
+    border-radius: 5px;
+    background: rgba(8, 10, 16, 0.76);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    font-size: 10px;
+    color: #d6deea;
+  }
+
+  /* ==================== TAB 3: MATRIX & ROADMAP ==================== */
+  .matrix-layout {
+    width: 100%;
+    height: 100%;
+    display: grid;
+    grid-template-rows: auto 1fr;
+    gap: 9px;
+    overflow: hidden;
+  }
+
+  .matrix-card {
+    background: linear-gradient(180deg, rgba(18, 20, 28, 0.92), rgba(11, 13, 19, 0.94));
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 13px;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .matrix-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+  }
+
+  .matrix-head h2 {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--gold-bright);
+    letter-spacing: 0.3px;
+  }
+
+  .matrix-head span {
+    font-size: 10.5px;
+    color: var(--muted);
+  }
+
+  .compare-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 11px;
+  }
+
+  .compare-table th {
+    text-align: left;
+    padding: 6px 8px;
+    color: var(--gold);
+    font-weight: 700;
+    font-size: 10.5px;
+    background: rgba(230, 188, 112, 0.08);
+    border-bottom: 1px solid rgba(230, 188, 112, 0.26);
+    white-space: nowrap;
+  }
+
+  .compare-table td {
+    padding: 6.5px 8px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    color: #dde4ef;
+    vertical-align: middle;
+  }
+
+  .compare-table tr:last-child td {
+    border-bottom: none;
+  }
+
+  .compare-table tr.rec-row {
+    background: rgba(230, 188, 112, 0.07);
+  }
+
+  .score-bar-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .score-bar {
+    width: 54px;
+    height: 6px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.10);
+    overflow: hidden;
+    display: inline-block;
+  }
+
+  .score-fill {
+    display: block;
+    height: 100%;
+    border-radius: 999px;
+  }
+
+  .fill-bad { background: linear-gradient(90deg, #ef4444, #f87171); }
+  .fill-mid { background: linear-gradient(90deg, #d97706, #fbbf24); }
+  .fill-good { background: linear-gradient(90deg, #10b981, #6ee7b7); }
+  .fill-cyan { background: linear-gradient(90deg, #0284c7, #7dd3fc); }
+
+  .era-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .era-card {
+    background: rgba(15, 18, 26, 0.88);
+    border: 1px solid rgba(230, 188, 112, 0.22);
+    border-radius: 9px;
+    padding: 9px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    overflow-y: auto;
+  }
+
+  .era-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 5px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .era-title {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--gold-bright);
+  }
+
+  .era-badge {
+    font-size: 9.5px;
+    padding: 1.5px 6px;
+    border-radius: 999px;
+    background: rgba(230, 188, 112, 0.14);
+    color: var(--gold);
+    border: 1px solid rgba(230, 188, 112, 0.28);
+  }
+
+  .recipe-item {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 6px;
+    padding: 5px 7px;
+  }
+
+  .recipe-k {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--cyan);
+    margin-bottom: 2px;
+  }
+
+  .recipe-v {
+    font-size: 10.2px;
+    color: #cfd8e6;
+    line-height: 1.38;
+  }
+
+  .recipe-v strong {
+    color: var(--emerald);
+    font-weight: 600;
+  }
+
+  .summary-banner {
+    margin-top: 7px;
+    padding: 7px 11px;
+    border-radius: 8px;
+    background: linear-gradient(90deg, rgba(230, 188, 112, 0.14), rgba(110, 231, 183, 0.10), rgba(125, 211, 252, 0.12));
+    border: 1px solid rgba(230, 188, 112, 0.34);
+    font-size: 10.8px;
+    color: #eef2f8;
+    line-height: 1.45;
+  }
+
+  .summary-banner strong {
+    color: var(--gold-bright);
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <!-- TOP HEADER -->
+  <header class="top-header">
+    <div class="brand-group">
+      <span class="spark-emblem"></span>
+      <span class="brand-title">《星火》动画组件 R&amp;D 实验室</span>
+      <span class="brand-ver">60fps Live Lab · L3 实景画布</span>
+    </div>
+
+    <nav class="main-tabs" id="mainTabs">
+      <button class="tab-btn active" data-tab="workers">👷 工人动画 4 方案同台对比</button>
+      <button class="tab-btn" data-tab="components">⛵ 场景组件动画实验室（船帆 / 吊机 / 阵风 / 群体）</button>
+      <button class="tab-btn" data-tab="matrix">📊 多时代架构横评与量产推荐</button>
+    </nav>
+
+    <div class="header-telemetry">
+      <span class="stat-chip ok" id="hudFps">60 FPS</span>
+      <span class="stat-chip gl" id="hudGl">WebGL2 ×2</span>
+      <span class="stat-chip gold" id="hudAssets">资源加载中…</span>
+    </div>
+  </header>
+
+  <!-- TAB 1 CONTROL RIBBON -->
+  <section class="control-ribbon" id="workersRibbon">
+    <div class="ribbon-row">
+      <div class="ctrl-group" id="viewModeGroup">
+        <span class="ctrl-label">视图</span>
+        <button class="pill-btn active" data-view="grid4">同屏 4 路对比 (2×2 Live)</button>
+        <button class="pill-btn" data-view="route0">方案0 现行6fps</button>
+        <button class="pill-btn" data-view="routeA">方案A 2D骨骼IK</button>
+        <button class="pill-btn" data-view="routeB">方案B Blender 24fps+法线</button>
+        <button class="pill-btn" data-view="routeC">方案C 实时3D笔触WebGL2</button>
+        <button class="pill-btn" data-view="smith">🔨 铁匠24fps顿帧重锤</button>
+      </div>
+
+      <div class="ctrl-group" id="speedGroup">
+        <span class="ctrl-label">倍速</span>
+        <button class="pill-btn" data-speed="0.2">0.2× 慢镜</button>
+        <button class="pill-btn" data-speed="0.5">0.5×</button>
+        <button class="pill-btn active" data-speed="1">1.0×</button>
+        <button class="pill-btn" data-speed="1.5">1.5×</button>
+        <span class="ctrl-divider"></span>
+        <button class="pill-btn" id="btnPause">⏸ 暂停</button>
+        <button class="pill-btn" id="btnStepFrame">⏭ +1帧</button>
+      </div>
+    </div>
+
+    <div class="ribbon-row">
+      <div class="ctrl-group" id="actionGroup">
+        <span class="ctrl-label">动作</span>
+        <button class="pill-btn active" data-action="full_loop">完整工作循环</button>
+        <button class="pill-btn" data-action="walk_only">纯行走（测脚底防滑）</button>
+        <button class="pill-btn" data-action="turn_180">180° 转身对比</button>
+        <button class="pill-btn" data-action="work_only">拾取/放下/擦汗</button>
+      </div>
+
+      <div class="ctrl-group" id="todGroup">
+        <span class="ctrl-label">昼夜光照</span>
+        <button class="pill-btn active" data-tod="dusk">黄金黄昏</button>
+        <button class="pill-btn" data-tod="noon">正午日光</button>
+        <button class="pill-btn" data-tod="night">深夜挂灯</button>
+        <button class="pill-btn" data-tod="storm">雷暴闪电</button>
+        <span class="ctrl-divider"></span>
+        <button class="pill-btn toggle-on" id="btnAutoLight">🏮 自动摇摆</button>
+      </div>
+
+      <div class="ctrl-group">
+        <span class="ctrl-label">工程透视</span>
+        <button class="pill-btn toggle-on" id="btnShowSkate">脚底滑步检测线</button>
+        <button class="pill-btn" id="btnShowRig">骨骼/法线/3D调试</button>
+        <button class="pill-btn toggle-cyan" id="btnRouteCShader">方案C: 油画笔触着色</button>
+      </div>
+
+      <span class="hint-inline">💡 <strong>直接拖拽画面中金色挂灯</strong> 实时测试 4 路法线受光与投射长影</span>
+    </div>
+  </section>
+
+  <!-- TAB 2 CONTROL RIBBON -->
+  <section class="control-ribbon hidden" id="componentsRibbon">
+    <div class="ribbon-row">
+      <div class="ctrl-group">
+        <span class="ctrl-label">全局阵风风力</span>
+        <div class="slider-wrap">
+          <input type="range" id="windSlider" min="0.05" max="1" step="0.01" value="0.38" />
+          <span class="slider-readout" id="windReadout">4 级和风 (38%)</span>
+        </div>
+      </div>
+
+      <div class="ctrl-group" id="weatherGroup">
+        <span class="ctrl-label">天气场</span>
+        <button class="pill-btn active" data-weather="clear">☀️ 晴朗</button>
+        <button class="pill-btn" data-weather="rain">🌧 细雨</button>
+        <button class="pill-btn" data-weather="storm">⛈ 雷暴</button>
+      </div>
+
+      <div class="ctrl-group" id="compCompareGroup">
+        <span class="ctrl-label">A/B 对比</span>
+        <button class="pill-btn toggle-on" id="btnCompNew">✨ 新版混合物理动画</button>
+        <button class="pill-btn" id="btnCompLegacy">🧊 旧版静态 / 整体刚体</button>
+      </div>
+
+      <span class="hint-inline">🌬️ <strong>同一阵风矢量</strong> 同步驱动船帆布料、旗帜波动、吊机绳摆、货棚篷布、物理挂灯与斜雨</span>
+    </div>
+  </section>
+
+  <!-- MAIN STAGE -->
+  <main class="stage-main">
+    <!-- TAB 1: WORKERS -->
+    <div class="tab-panel active" id="panelWorkers">
+      <div class="workers-stage-wrap">
+        <canvas id="workersCanvas"></canvas>
+        <div class="vp-overlay-layer" id="vpOverlayLayer">
+          <!-- Route 0 HUD -->
+          <div class="vp-hud" id="hudRoute0" data-route="route0">
+            <div class="vp-top-bar">
+              <div class="vp-title-pill" data-focus="route0" title="点击单路 2.5× 精看">
+                <span class="vp-tag t0">方案 0</span>
+                <span class="vp-name">现行 6.8fps 序列帧硬切（基线）</span>
+              </div>
+              <div class="vp-metrics-pill">
+                <span class="m-fps low" id="mFps0">6.8 fps</span>
+                <span class="m-sep">|</span>
+                <span class="m-skate-bad" id="mSkate0">滑步 14.8 px</span>
+                <span class="m-sep">|</span>
+                <span class="m-state" id="mState0">WALK</span>
+              </div>
+            </div>
+            <div class="vp-bottom-bar">
+              <span class="vp-note">1帧镜像硬切 · 平面均匀染色 · 静态椭圆假阴影</span>
+            </div>
+          </div>
+
+          <!-- Route A HUD -->
+          <div class="vp-hud" id="hudRouteA" data-route="routeA">
+            <div class="vp-top-bar">
+              <div class="vp-title-pill" data-focus="routeA" title="点击单路 2.5× 精看">
+                <span class="vp-tag ta">方案 A</span>
+                <span class="vp-name">60fps 2D 骨骼软蒙皮 + 2-Bone IK 脚底锁地</span>
+              </div>
+              <div class="vp-metrics-pill">
+                <span class="m-fps" id="mFpsA">60 fps</span>
+                <span class="m-sep">|</span>
+                <span class="m-skate-ok" id="mSkateA">滑步 0.0 px</span>
+                <span class="m-sep">|</span>
+                <span class="m-state" id="mStateA">WALK_CARRY</span>
+              </div>
+            </div>
+            <div class="vp-bottom-bar">
+              <span class="vp-note" id="noteRouteA">解析余弦双骨IK · 4×3可变形布料裙摆 · 拾取/扛起/擦汗五态</span>
+            </div>
+          </div>
+
+          <!-- Route B HUD -->
+          <div class="vp-hud" id="hudRouteB" data-route="routeB">
+            <div class="vp-top-bar">
+              <div class="vp-title-pill" data-focus="routeB" title="点击单路 2.5× 精看">
+                <span class="vp-tag tb" id="tagRouteB">方案 B</span>
+                <span class="vp-name" id="nameRouteB">Hades 范式 · 24fps Blender 笔触图集 + 3D法线受光</span>
+              </div>
+              <div class="vp-metrics-pill">
+                <span class="m-fps" id="mFpsB">24→60 fps</span>
+                <span class="m-sep">|</span>
+                <span class="m-skate-ok" id="mSkateB">滑步 0.0 px</span>
+                <span class="m-sep">|</span>
+                <span class="m-state" id="mStateB">WALK_CARRY</span>
+              </div>
+            </div>
+            <div class="vp-bottom-bar">
+              <span class="vp-note" id="noteRouteB">WebGL2 逐像素3D法线光照 · Root-Motion锁步 · 真实关节投射长影 · 16帧3D转身</span>
+            </div>
+          </div>
+
+          <!-- Route C HUD -->
+          <div class="vp-hud" id="hudRouteC" data-route="routeC">
+            <div class="vp-top-bar">
+              <div class="vp-title-pill" data-focus="routeC" title="点击单路 2.5× 精看">
+                <span class="vp-tag tc">方案 C</span>
+                <span class="vp-name">60fps 标定相机实时 3D WebGL2 油画笔触角色</span>
+              </div>
+              <div class="vp-metrics-pill">
+                <span class="m-fps" id="mFpsC">60 fps</span>
+                <span class="m-sep">|</span>
+                <span class="m-skate-ok" id="mSkateC">滑步 0.0 px</span>
+                <span class="m-sep">|</span>
+                <span class="m-state" id="mStateC">WALK_CARRY</span>
+              </div>
+            </div>
+            <div class="vp-bottom-bar">
+              <span class="vp-note" id="noteRouteC">L3真透视相机(f=29mm) · 360°真转身 · 头部注视挂灯 · 暴雨缩肩姿态 · 3D平面投影长影</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: SCENE COMPONENTS -->
+    <div class="tab-panel" id="panelComponents">
+      <div class="comp-grid">
+        <!-- Module 1: Ship -->
+        <div class="comp-card">
+          <canvas id="compCanvasShip"></canvas>
+          <div class="comp-hud-top">
+            <span class="comp-title-badge">⚓ L3 刚柔分离大商船</span>
+            <span class="comp-tech-pill" id="compShipMetric">Verlet 7×5 帆布 + 10节旗帜</span>
+          </div>
+          <div class="comp-hud-bottom">
+            <span class="comp-desc" id="compShipDesc">船体/桅杆严格刚体浮沉 · 船帆与桅顶飘带由实时 2D Verlet 弹簧质点布料驱动</span>
+          </div>
+        </div>
+
+        <!-- Module 2: Quarry Crane + Blacksmith -->
+        <div class="comp-card">
+          <canvas id="compCanvasCrane"></canvas>
+          <div class="comp-hud-top">
+            <span class="comp-title-badge">🏗️ L2 矿崖机械吊机 + 🔨 铸造坊铁匠顿帧</span>
+            <span class="comp-tech-pill" id="compCraneMetric">物理绳摆 + 24fps 法线顿帧火花</span>
+          </div>
+          <div class="comp-hud-bottom">
+            <span class="comp-desc" id="compCraneDesc">吊臂重感仰俯 + 巨石阻尼单摆 + 扬尘；右侧 24fps 铁匠 2帧顿帧重锤与炉火法线反光</span>
+          </div>
+        </div>
+
+        <!-- Module 3: Stall Awning + Pendulum Lantern -->
+        <div class="comp-card">
+          <canvas id="compCanvasAwning"></canvas>
+          <div class="comp-hud-top">
+            <span class="comp-title-badge">🎪 L3 货棚布料阵风 + 物理摆锤挂灯</span>
+            <span class="comp-tech-pill" id="compAwningMetric">Verlet 8×5 篷布 + ODE 挂灯摆</span>
+          </div>
+          <div class="comp-hud-bottom">
+            <span class="comp-desc" id="compAwningDesc">同一阵风驱动货棚布料鼓风波动、阻尼挂灯摆角、火星飘升与斜雨轨迹</span>
+          </div>
+        </div>
+
+        <!-- Module 4: Crowd Micro-Narrative -->
+        <div class="comp-card">
+          <canvas id="compCanvasCrowd"></canvas>
+          <div class="comp-hud-top">
+            <span class="comp-title-badge">👥 L3 群体微生态（Crowd Micro-Narrative）</span>
+            <span class="comp-tech-pill" id="compCrowdMetric">错峰步速 · 桥面驻足寒暄 · 雨天疾行</span>
+          </div>
+          <div class="comp-hud-bottom">
+            <span class="comp-desc" id="compCrowdDesc">石桥与对岸码头自然错频步态，迎面偶遇短暂停步点头交谈，降雨时自动提速 +35% 缩肩避雨</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 3: COMPARISON MATRIX & MULTI-ERA ROADMAP -->
+    <div class="tab-panel" id="panelMatrix">
+      <div class="matrix-layout">
+        <div class="matrix-card">
+          <div class="matrix-head">
+            <h2>📊 工人动画 4 范式实测横向评估矩阵</h2>
+            <span>基于本实验室 L3 码头实景 60fps 实测指标与《星火》多时代量产约束</span>
+          </div>
+          <table class="compare-table">
+            <thead>
+              <tr>
+                <th>动画架构方案</th>
+                <th>渲染帧率</th>
+                <th>脚底滑步</th>
+                <th>油画笔触保真</th>
+                <th>3D转身 / 视角</th>
+                <th>动态法线光影</th>
+                <th>动作扩展性</th>
+                <th>单角色包体</th>
+                <th>量产耗时</th>
+                <th>核心定位</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><span class="vp-tag t0">方案 0</span> 现行 6.8fps 序列帧</td>
+                <td><span style="color:#fca5a5;font-weight:700">6.8 fps</span></td>
+                <td><span style="color:#f87171;font-weight:700">~15 px/步</span></td>
+                <td><span class="score-bar-wrap"><span class="score-bar"><span class="score-fill fill-good" style="width:92%"></span></span>9.2</span></td>
+                <td>1帧镜像硬切</td>
+                <td>无（静态椭圆）</td>
+                <td>差（逐帧重画）</td>
+                <td>~225 KB</td>
+                <td>~25 min</td>
+                <td>仅限远景/极小尺寸</td>
+              </tr>
+              <tr>
+                <td><span class="vp-tag ta">方案 A</span> 2D骨骼软蒙皮 + IK</td>
+                <td><span style="color:#6ee7b7;font-weight:700">60 fps</span></td>
+                <td><span style="color:#6ee7b7;font-weight:700">0.0 px</span></td>
+                <td><span class="score-bar-wrap"><span class="score-bar"><span class="score-fill fill-good" style="width:94%"></span></span>9.4</span></td>
+                <td>2.5D 伪转身</td>
+                <td>边缘光+双脚AO</td>
+                <td>优（代码驱动）</td>
+                <td>~140 KB</td>
+                <td>~35 min</td>
+                <td>中近景轻巧叙事NPC</td>
+              </tr>
+              <tr class="rec-row">
+                <td><span class="vp-tag tb">方案 B</span> Blender 24fps + 法线 ⭐</td>
+                <td><span style="color:#fde68a;font-weight:700">24→60 fps</span></td>
+                <td><span style="color:#6ee7b7;font-weight:700">0.0 px</span></td>
+                <td><span class="score-bar-wrap"><span class="score-bar"><span class="score-fill fill-good" style="width:96%"></span></span>9.6</span></td>
+                <td>16帧真3D转身</td>
+                <td>逐像素3D法线+长影</td>
+                <td>良（Blender动作库）</td>
+                <td>~680 KB</td>
+                <td>~18 min*</td>
+                <td><strong>近景主力英雄工人</strong></td>
+              </tr>
+              <tr class="rec-row">
+                <td><span class="vp-tag tc">方案 C</span> 实时 3D 笔触 WebGL2 ⭐</td>
+                <td><span style="color:#7dd3fc;font-weight:700">60 fps</span></td>
+                <td><span style="color:#6ee7b7;font-weight:700">0.0 px</span></td>
+                <td><span class="score-bar-wrap"><span class="score-bar"><span class="score-fill fill-cyan" style="width:86%"></span></span>8.6</span></td>
+                <td>连续 360° 真3D</td>
+                <td>真3D点光+平面长影</td>
+                <td>极佳（零图集爆炸）</td>
+                <td>~95 KB</td>
+                <td>~12 min*</td>
+                <td><strong>多角度交互/多时代复用</strong></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="matrix-card">
+          <div class="matrix-head">
+            <h2>🏆《星火》多时代量产「黄金混合配方」推荐架构</h2>
+            <span>*注：建立共享人形骨架与笔触材质库后，跨时代换装（青铜→铁器→蒸汽→星际）单角色边际成本可降至 12~18 分钟</span>
+          </div>
+          <div class="era-grid">
+            <div class="era-card">
+              <div class="era-card-head">
+                <span class="era-title">🏺 青铜时代 (Bronze)</span>
+                <span class="era-badge">当前 L2 / L3</span>
+              </div>
+              <div class="recipe-item">
+                <div class="recipe-k">前景核心工人（码头搬运/铸铜铁匠）</div>
+                <div class="recipe-v"><strong>方案 B (24fps+法线)</strong>：完美继承油画厚涂肌理，铁匠重锤 2 帧顿帧 + 炉火实时照亮肌肉与青铜器。</div>
+              </div>
+              <div class="recipe-item">
+                <div class="recipe-k">商船 / 货棚 / 挂灯</div>
+                <div class="recipe-v"><strong>刚柔分离 + Verlet 布料</strong>：硬木船体与桅杆刚体浮沉，帆布与篷布统一接入全局阵风场。</div>
+              </div>
+              <div class="recipe-item">
+                <div class="recipe-k">石桥与对岸群体</div>
+                <div class="recipe-v"><strong>微生态错频精灵</strong>：错峰步速 + 桥面驻足寒暄 + 雨天自动缩肩提速。</div>
+              </div>
+            </div>
+
+            <div class="era-card">
+              <div class="era-card-head">
+                <span class="era-title">⚔️ 铁器 / 古典时代 (Iron)</span>
+                <span class="era-badge">城邦与军港</span>
+              </div>
+              <div class="recipe-item">
+                <div class="recipe-k">巡逻卫兵 / 马车 / 市场商贩</div>
+                <div class="recipe-v"><strong>方案 B + 方案 A 混搭</strong>：共享 Blender 骨架一键换锁子甲/披风烘焙 24f 法线图集；摊贩对话用方案 A 轻骨骼。</div>
+              </div>
+              <div class="recipe-item">
+                <div class="recipe-k">战船旗帜 / 城墙旌旗 / 吊桥</div>
+                <div class="recipe-v"><strong>Verlet 飘带 + 铰链刚体</strong>：城门铁链与战旗共享阵风，攻城塔/水车采用关节旋转 + 物理摆锤。</div>
+              </div>
+              <div class="recipe-item">
+                <div class="recipe-k">铁匠与水力锻锤</div>
+                <div class="recipe-v"><strong>24fps 顿帧 + 法线火花</strong>：水车齿轮刚体转动联动锻锤 2 帧冲击波。</div>
+              </div>
+            </div>
+
+            <div class="era-card">
+              <div class="era-card-head">
+                <span class="era-title">⚙️ 工业 / 蒸汽时代 (Industrial)</span>
+                <span class="era-badge">港吊与工厂</span>
+              </div>
+              <div class="recipe-item">
+                <div class="recipe-k">复杂多向工人 / 火车装卸</div>
+                <div class="recipe-v"><strong>方案 C (实时3D笔触) 占比提升</strong>：大纵深铁轨与斜向装卸通道无需 8 方向图集爆炸，3D 笔触着色直出真透视。</div>
+              </div>
+              <div class="recipe-item">
+                <div class="recipe-k">蒸汽门吊 / 活塞连杆 / 飞轮</div>
+                <div class="recipe-v"><strong>纯解析机械连杆 + 摆锤吊钩</strong>：零序列帧，60fps 精准运动学 + 蒸汽粒子 + 煤尘喷吐。</div>
+              </div>
+              <div class="recipe-item">
+                <div class="recipe-k">烟囱煤烟 / 信号旗</div>
+                <div class="recipe-v"><strong>阵风平流场统一驱动</strong>：全城烟柱倾角、吊钩风摆与斜雨严格同向。</div>
+              </div>
+            </div>
+
+            <div class="era-card">
+              <div class="era-card-head">
+                <span class="era-title">🚀 电气 / 科幻时代 (Sci-Fi)</span>
+                <span class="era-badge">穹顶与星港</span>
+              </div>
+              <div class="recipe-item">
+                <div class="recipe-k">宇航工程员 / 机械外骨骼 / 载具</div>
+                <div class="recipe-v"><strong>方案 C 为主 + PBR/笔触混合</strong>：自由视角与高动态霓虹点光、探照灯扫射下，真 3D 骨架 + 头部 Look-At 收益最大。</div>
+              </div>
+              <div class="recipe-item">
+                <div class="recipe-k">轨道龙门架 / 机械臂 / 穿梭机</div>
+                <div class="recipe-v"><strong>多轴 3D IK 机械臂</strong>：程序化精准抓取货柜，配合实时电弧点光投射真实阴影。</div>
+              </div>
+              <div class="recipe-item">
+                <div class="recipe-k">全息航标 / 能量护盾</div>
+                <div class="recipe-v"><strong>WebGL2 Shader 程序动画</strong>：与场景时间昼夜/天气系统无缝共振。</div>
+              </div>
+            </div>
+          </div>
+          <div class="summary-banner">
+            <strong>核心结论：</strong>彻底告别 6.8fps 滑步硬切（方案0）。<strong>近景油画质感优先</strong>选 <strong>方案 B（Blender 24fps + 3D法线 + Root-Motion）</strong>，在极低研发风险下实现 Hades 级光影与 0.0px 脚底锁地；<strong>多角度自由路径/跨时代海量动作</strong>引入 <strong>方案 C（标定相机 3D 油画笔触 WebGL2）</strong>消除图集爆炸；<strong>船帆/货棚/吊机/挂灯/群体</strong>全面升级为 <strong>刚柔分离 + Verlet 布料 + 物理摆锤 + 群体微生态</strong>，以统一全局阵风场让整幅油画真正“活”起来。
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="./anim_lab_engine.js"></script>
+</body>
+</html>

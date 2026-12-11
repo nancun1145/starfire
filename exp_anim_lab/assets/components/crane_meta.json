@@ -1,0 +1,102 @@
+{
+  "version": 1,
+  "sources": [
+    "assets/scenes_e/bronze_land_cinema_exp/hd2k/l2_base_wild_2k.webp",
+    "assets/scenes_e/bronze_land_cinema_exp/hd2k/zone_quarry_s2_2k.webp"
+  ],
+  "stageBgFile": "quarry_stage_bg.webp",
+  "stageSize": [
+    768,
+    432
+  ],
+  "stageCropIn2k": [
+    0,
+    140,
+    768,
+    432
+  ],
+  "parts": {
+    "crane_base": {
+      "file": "crane_base.webp",
+      "width": 116,
+      "height": 112,
+      "pivotPx": [
+        58.0,
+        104.0
+      ],
+      "jibHingePx": [
+        56.0,
+        17.0
+      ],
+      "windlassCenterPx": [
+        56.0,
+        65.0
+      ]
+    },
+    "crane_jib": {
+      "file": "crane_jib.webp",
+      "width": 176,
+      "height": 52,
+      "pivotPx": [
+        18.0,
+        29.0
+      ],
+      "tipPx": [
+        159.0,
+        26.0
+      ],
+      "lengthPx": 141.03,
+      "restAngleDeg": 0.0
+    },
+    "crane_stone_block": {
+      "file": "crane_stone_block.webp",
+      "width": 64,
+      "height": 72,
+      "pivotPx": [
+        32.0,
+        8.0
+      ],
+      "tipPx": [
+        32.0,
+        62.0
+      ],
+      "lengthPx": 54.0
+    }
+  },
+  "crane1": {
+    "basePosStagePx": [
+      264.0,
+      186.0
+    ],
+    "scale": 0.62,
+    "hingePosStagePx": [
+      262.76,
+      132.06
+    ],
+    "jibLengthStagePx": 87.44,
+    "defaultJibAngleDeg": -38.0,
+    "jibMinAngleDeg": -54.0,
+    "jibMaxAngleDeg": -18.0,
+    "quarryPitBottomY": 368.0,
+    "liftMinCablePx": 22.0,
+    "liftMaxCablePx": 257.77
+  },
+  "crane2": {
+    "basePosStagePx": [
+      460.0,
+      185.0
+    ],
+    "scale": 0.6,
+    "hingePosStagePx": [
+      458.8,
+      132.8
+    ],
+    "jibLengthStagePx": 84.62,
+    "defaultJibAngleDeg": -40.0,
+    "jibMinAngleDeg": -54.0,
+    "jibMaxAngleDeg": -18.0,
+    "quarryPitBottomY": 356.0,
+    "liftMinCablePx": 22.0,
+    "liftMaxCablePx": 245.59
+  }
+}

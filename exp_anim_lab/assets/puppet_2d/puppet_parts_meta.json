@@ -1,0 +1,219 @@
+{
+  "version": 1,
+  "source": "assets/scenes_e/bronze_land_cinema_exp/hd2k/l3_dock_porters_8f_2k.webp",
+  "coordinateSystem": {
+    "axes": "+X right (facing), +Y down",
+    "restLimbOrientation": "Limbs (arms, legs, skirt) point straight down (+Y) from pivotPx to tipPx; torso & head stand upright (-Y); foot faces right (+X).",
+    "rotationConvention": "Positive angle rotates +Y toward +X (counter-clockwise in screen space)."
+  },
+  "rigRestPose": {
+    "hipOffsetFromSolePx": 134.43,
+    "torsoLenPx": 70.03,
+    "neckAttachFromHipPx": [
+      2.0,
+      -70.0
+    ],
+    "shoulderAttachFromHipPx": [
+      -8.0,
+      -57.0
+    ],
+    "farShoulderAttachFromHipPx": [
+      9.0,
+      -57.0
+    ],
+    "thighLenPx": 62.0,
+    "calfLenPx": 57.43,
+    "footHeightPx": 15.0,
+    "upperArmLenPx": 38.81,
+    "forearmLenPx": 47.13,
+    "totalHeightPx": 246.44
+  },
+  "parts": {
+    "head": {
+      "file": "head.webp",
+      "width": 46,
+      "height": 67,
+      "pivotPx": [
+        20.0,
+        47.0
+      ],
+      "tipPx": [
+        21.0,
+        5.0
+      ],
+      "lengthPx": 42.01
+    },
+    "torso": {
+      "file": "torso.webp",
+      "width": 56,
+      "height": 86,
+      "pivotPx": [
+        27.0,
+        74.0
+      ],
+      "tipPx": [
+        29.0,
+        4.0
+      ],
+      "lengthPx": 70.03,
+      "neckSocketPx": [
+        29.0,
+        4.0
+      ],
+      "shoulderSocketPx": [
+        19.0,
+        17.0
+      ],
+      "farShoulderSocketPx": [
+        36.0,
+        17.0
+      ]
+    },
+    "tunic_skirt": {
+      "file": "tunic_skirt.webp",
+      "width": 65,
+      "height": 74,
+      "pivotPx": [
+        33.0,
+        10.0
+      ],
+      "tipPx": [
+        33.0,
+        67.0
+      ],
+      "lengthPx": 57.0,
+      "hemLeftPx": [
+        5.0,
+        62.0
+      ],
+      "hemRightPx": [
+        59.0,
+        64.0
+      ],
+      "waistLeftPx": [
+        16.0,
+        5.0
+      ],
+      "waistRightPx": [
+        52.0,
+        5.0
+      ]
+    },
+    "arm_upper": {
+      "file": "arm_upper.webp",
+      "width": 37,
+      "height": 68,
+      "pivotPx": [
+        17.0,
+        16.0
+      ],
+      "tipPx": [
+        17.0,
+        54.81
+      ],
+      "lengthPx": 38.81
+    },
+    "arm_forearm": {
+      "file": "arm_forearm.webp",
+      "width": 27,
+      "height": 77,
+      "pivotPx": [
+        13.0,
+        12.0
+      ],
+      "tipPx": [
+        13.0,
+        59.13
+      ],
+      "lengthPx": 47.13
+    },
+    "leg_thigh": {
+      "file": "leg_thigh.webp",
+      "width": 35,
+      "height": 91,
+      "pivotPx": [
+        17.0,
+        14.0
+      ],
+      "tipPx": [
+        17.0,
+        76.0
+      ],
+      "lengthPx": 62.0
+    },
+    "leg_calf": {
+      "file": "leg_calf.webp",
+      "width": 29,
+      "height": 82,
+      "pivotPx": [
+        15.0,
+        14.0
+      ],
+      "tipPx": [
+        15.0,
+        71.43
+      ],
+      "lengthPx": 57.43
+    },
+    "foot_sandal": {
+      "file": "foot_sandal.webp",
+      "width": 46,
+      "height": 35,
+      "pivotPx": [
+        14.5,
+        12.0
+      ],
+      "tipPx": [
+        40.0,
+        24.0
+      ],
+      "lengthPx": 28.18,
+      "soleY": 27.0,
+      "footHeightPx": 15.0
+    },
+    "prop_amphora": {
+      "file": "prop_amphora.webp",
+      "width": 104,
+      "height": 60,
+      "pivotPx": [
+        49.0,
+        30.0
+      ],
+      "tipPx": [
+        95.0,
+        26.0
+      ],
+      "lengthPx": 46.17,
+      "handleGripOffsetPx": [
+        29.0,
+        -23.0
+      ],
+      "shoulderRestOffsetPx": [
+        4.0,
+        18.0
+      ]
+    },
+    "prop_crate": {
+      "file": "prop_crate.webp",
+      "width": 84,
+      "height": 70,
+      "pivotPx": [
+        42.0,
+        35.0
+      ],
+      "tipPx": [
+        42.0,
+        6.0
+      ],
+      "lengthPx": 29.0,
+      "gripLeftOffsetPx": [
+        -30.0,
+        19.0
+      ],
+      "gripRightOffsetPx": [
+        10.0,
+        19.0
+      ]
+    }
+  }
+}

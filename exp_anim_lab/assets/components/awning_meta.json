@@ -1,0 +1,95 @@
+{
+  "version": 1,
+  "source": "assets/scenes_e/bronze_land_cinema_exp/l3_river_clean/base.webp",
+  "file": "l3_stall_awning_cloth.webp",
+  "sceneSize": [
+    1344,
+    756
+  ],
+  "awningRectInScene": [
+    0,
+    256,
+    254,
+    86
+  ],
+  "postPinsScenePx": {
+    "leftWallPin": [
+      0.0,
+      260.0
+    ],
+    "rearPeakPostPin": [
+      132.0,
+      260.0
+    ],
+    "frontLeftPostPin": [
+      102.0,
+      316.0
+    ],
+    "frontRightPostPin": [
+      242.0,
+      304.0
+    ]
+  },
+  "postPinsLocalPx": {
+    "leftWallPin": [
+      0.0,
+      4.0
+    ],
+    "rearPeakPostPin": [
+      132.0,
+      4.0
+    ],
+    "frontLeftPostPin": [
+      102.0,
+      60.0
+    ],
+    "frontRightPostPin": [
+      242.0,
+      48.0
+    ]
+  },
+  "postPinsNorm": {
+    "leftWallPin": [
+      0.0,
+      0.0471
+    ],
+    "rearPeakPostPin": [
+      0.5217,
+      0.0471
+    ],
+    "frontLeftPostPin": [
+      0.4032,
+      0.7059
+    ],
+    "frontRightPostPin": [
+      0.9565,
+      0.5647
+    ]
+  },
+  "valanceBottomEdgeNorm": [
+    [
+      0.4743,
+      0.9765
+    ],
+    [
+      0.6008,
+      0.9412
+    ],
+    [
+      0.7036,
+      0.9529
+    ],
+    [
+      0.8063,
+      0.9059
+    ],
+    [
+      0.8933,
+      0.7882
+    ],
+    [
+      0.9802,
+      0.8235
+    ]
+  ]
+}
