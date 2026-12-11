@@ -145,13 +145,31 @@
   let paused = false;
   let activeTab = 'city';
   let pointerHeld = false;
+  let controlFocused = false;
+  let suppressAutoRenderUntil = 0;
   let dirty = true;
   let selectedQuickSpecies = 'homo_sapiens';
   let lastTickMs = performance.now();
 
+  // 严禁在 pointerup 里同步 innerHTML 重绘（会抢在 click 派发前销毁按钮 DOM 导致点任何按钮都无反应！）
   document.addEventListener('pointerdown', () => { pointerHeld = true; });
-  document.addEventListener('pointerup', () => { pointerHeld = false; render(); });
+  document.addEventListener('pointerup', () => {
+    pointerHeld = false;
+    suppressAutoRenderUntil = performance.now() + 120;
+  });
   document.addEventListener('pointercancel', () => { pointerHeld = false; });
+  window.addEventListener('blur', () => { pointerHeld = false; controlFocused = false; });
+
+  appEl.addEventListener('focusin', (e) => {
+    if (e.target && (e.target.tagName === 'SELECT' || e.target.tagName === 'INPUT')) {
+      controlFocused = true;
+    }
+  });
+  appEl.addEventListener('focusout', (e) => {
+    if (e.target && (e.target.tagName === 'SELECT' || e.target.tagName === 'INPUT')) {
+      controlFocused = false;
+    }
+  });
 
   function esc(s) {
     return String(s == null ? '' : s)
@@ -187,7 +205,8 @@
   function dispatch(action) {
     const r = engine.dispatch(action);
     dirty = true;
-    render();
+    suppressAutoRenderUntil = 0;
+    render(true);
     return r;
   }
 
@@ -769,8 +788,8 @@
     `;
   }
 
-  function render() {
-    if (pointerHeld) return;
+  function render(force) {
+    if (!force && (pointerHeld || controlFocused || performance.now() < suppressAutoRenderUntil)) return;
     const ui = engine.getUISnapshot();
     const html = ui.era === 0
       ? renderTopBar(ui) + renderEra0(ui)
@@ -781,23 +800,26 @@
 
   appEl.addEventListener('change', (e) => {
     const el = e.target;
-    if (el.id === 'quickSpSel') { selectedQuickSpecies = el.value; return; }
+    controlFocused = false;
+    suppressAutoRenderUntil = 0;
+    if (el.id === 'quickSpSel') { selectedQuickSpecies = el.value; render(true); return; }
     if (el.dataset.act === 'tax_range') { dispatch({ type: 'set_tax', rate: Number(el.value) }); }
   });
 
   appEl.addEventListener('click', (e) => {
     const btn = e.target.closest('button[data-act]');
     if (!btn || btn.disabled) return;
+    suppressAutoRenderUntil = 0;
     const act = btn.dataset.act;
     const id = btn.dataset.id;
     const val = btn.dataset.val;
     const amt = Number(btn.dataset.amt || 1);
 
-    if (act === 'toggle_pause') { paused = !paused; render(); }
-    else if (act === 'speed') { speed = Number(val); paused = false; render(); }
-    else if (act === 'new_era0') { engine = SIM.createEngine({ planetSeed: Math.floor(Date.now() % 900000) + 10000, prestige: engine.state.prestige }); activeTab = 'city'; render(); }
-    else if (act === 'skip_to_sp') { engine = SIM.createEngine({ skipEvolution: true, speciesId: selectedQuickSpecies, planetSeed: Math.floor(Date.now() % 900000) + 10000, prestige: engine.state.prestige }); activeTab = 'city'; render(); }
-    else if (act === 'tab') { activeTab = id; render(); }
+    if (act === 'toggle_pause') { paused = !paused; render(true); }
+    else if (act === 'speed') { speed = Number(val); paused = false; render(true); }
+    else if (act === 'new_era0') { engine = SIM.createEngine({ planetSeed: Math.floor(Date.now() % 900000) + 10000, prestige: engine.state.prestige }); activeTab = 'city'; render(true); }
+    else if (act === 'skip_to_sp') { engine = SIM.createEngine({ skipEvolution: true, speciesId: selectedQuickSpecies, planetSeed: Math.floor(Date.now() % 900000) + 10000, prestige: engine.state.prestige }); activeTab = 'city'; render(true); }
+    else if (act === 'tab') { activeTab = id; render(true); }
     else if (act === 'evo_click') dispatch({ type: 'evo_click', target: id });
     else if (act === 'evo_buy') dispatch({ type: 'evo_buy', structId: id });
     else if (act === 'evo_branch') dispatch({ type: 'evo_choose_branch', branchId: id });
@@ -834,17 +856,21 @@
   });
 
   function loop(now) {
-    const dtReal = Math.min(0.25, (now - lastTickMs) / 1000);
-    lastTickMs = now;
-    if (!paused) {
-      engine.step(dtReal * speed);
-      dirty = true;
+    try {
+      const dtReal = Math.min(0.25, (now - lastTickMs) / 1000);
+      lastTickMs = now;
+      if (!paused) {
+        engine.step(dtReal * speed);
+        dirty = true;
+      }
+      if (dirty) render(false);
+    } catch (err) {
+      console.error('Starfire demo loop error:', err);
     }
-    if (dirty && !pointerHeld) render();
     setTimeout(() => loop(performance.now()), 200);
   }
 
-  render();
+  render(true);
   setTimeout(() => loop(performance.now()), 200);
 })();
 </script>
