@@ -288,8 +288,9 @@
           <div class="panel">
             <h3><span>演化谱系记录</span></h3>
             <div class="muted" style="margin-bottom:6px">
-              已获印记：${ev.imprints.length ? ev.imprints.map(id => esc(D.IMPRINT_BY_ID[id].name)).join('、') : '无'}<br>
-              生物界：${ev.kingdom ? esc(D.KINGDOM_NAMES[ev.kingdom]) : '未分化'} · 介质：${ev.medium === 'ocean' ? '水栖海洋' : (ev.medium === 'land' ? '陆栖大气' : '未定')}
+              细胞期特性（仅 Era 0 生效）：${ev.perks.length ? ev.perks.map(id => esc((D.EVO_BRANCH_BY_ID[id] && D.EVO_BRANCH_BY_ID[id].name) || id)).join('、') : '无'}<br>
+              生物界：${ev.kingdom ? esc(D.KINGDOM_NAMES[ev.kingdom]) : '未分化'} · 介质：${ev.medium === 'ocean' ? '水栖海洋' : (ev.medium === 'land' ? '陆栖大气' : '未定')}<br>
+              <span>说明：进入文明后所有特性完全由最终觉醒物种决定，细胞期分叉不附带跨时代加成。</span>
             </div>
             <div class="log-box">${ui.logs.slice().reverse().map(l => `<div class="log-item">${esc(l)}</div>`).join('')}</div>
           </div>

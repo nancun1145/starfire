@@ -38,7 +38,6 @@
           speciesId: o.speciesId || 'homo_sapiens',
           habitat: o.habitat,
           planetAffixId: o.planetAffixId,
-          imprints: o.imprints || ['fluid_membrane', 'chemosynthesis'],
           planetSeed: seed,
           source: 'direct'
         })
@@ -80,13 +79,13 @@
       prestige,
       challenges: Object.assign({}, o.challenges || {}),
 
-      // Era 0 史前演化状态
+      // Era 0 史前演化状态（perks 仅在 Era 0 细胞期生效，觉醒后不向文明时代继承跨时代加成）
       evo: {
         rna: 0,
         dna: 0,
         step: 0,
         structs: { membrane: 0, organelles: 0, eukaryote: 0, nucleus: 0, mitochondria: 0 },
-        imprints: [],
+        perks: [],
         kingdom: null,
         medium: null,
         genusId: null
@@ -229,6 +228,12 @@
       this.state = Object.assign(fresh, JSON.parse(JSON.stringify(raw)));
       this.state.prestige = PRESTIGE.sanitizePrestige(this.state.prestige);
       this.state.origin = DATA.normalizeOrigin(this.state.origin);
+      if (this.state.evo) {
+        if (!Array.isArray(this.state.evo.perks)) {
+          this.state.evo.perks = Array.isArray(this.state.evo.imprints) ? this.state.evo.imprints.slice() : [];
+        }
+        delete this.state.evo.imprints;
+      }
       // 显式忽略 savedAt，不做任何离线补算
       delete this.state.savedAt;
       this._refreshDerived();
@@ -590,7 +595,7 @@
         }
         const cost = F.getEvoBranchCost(s, br.id);
         if (!this._payCost(cost, true)) return { ok: false, reason: 'DNA 不足' };
-        if (br.grantsImprint && !s.evo.imprints.includes(br.grantsImprint)) s.evo.imprints.push(br.grantsImprint);
+        if (br.evoPerk && !s.evo.perks.includes(br.evoPerk)) s.evo.perks.push(br.evoPerk);
         if (br.sets) Object.assign(s.evo, br.sets);
         s.evo.step = br.nextStep;
         this._log(`【史前演化】完成关键分叉「${br.name}」！`);
@@ -603,11 +608,11 @@
         if (!picked) return { ok: false, reason: '无匹配物种' };
         const cost = F.getAwakenCost(s);
         if (!this._payCost(cost, true)) return { ok: false, reason: 'RNA/DNA 不足' };
-        this._enterEra1WithOrigin(picked.id, action.habitat, action.planetAffixId, s.evo.imprints);
+        this._enterEra1WithOrigin(picked.id, action.habitat, action.planetAffixId);
         res = { ok: true, speciesId: picked.id };
       } else if (type === 'skip_evolution') {
         if (s.era !== 0) return { ok: false, reason: '已处于文明阶段' };
-        this._enterEra1WithOrigin(action.speciesId || 'homo_sapiens', action.habitat, action.planetAffixId, action.imprints || ['fluid_membrane', 'chemosynthesis']);
+        this._enterEra1WithOrigin(action.speciesId || 'homo_sapiens', action.habitat, action.planetAffixId);
         res = { ok: true, speciesId: s.origin.speciesId };
       } else if (s.era >= 1) {
         // ---------- Era 1–3 动作 ----------
@@ -959,13 +964,12 @@
       return res;
     }
 
-    _enterEra1WithOrigin(speciesId, habitat, planetAffixId, imprints) {
+    _enterEra1WithOrigin(speciesId, habitat, planetAffixId) {
       const s = this.state;
       s.origin = DATA.normalizeOrigin({
         speciesId,
         habitat,
         planetAffixId: planetAffixId || s.origin.planetAffixId,
-        imprints: imprints || s.evo.imprints || [],
         planetSeed: s.origin.planetSeed,
         source: 'evolution'
       });

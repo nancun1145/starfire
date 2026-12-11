@@ -310,7 +310,7 @@
           kingdom: state.evo.kingdom,
           medium: state.evo.medium,
           genusId: state.evo.genusId,
-          imprints: state.evo.imprints || [],
+          perks: state.evo.perks || [],
           structs: visibleStructs,
           branches: visibleBranches,
           canAwaken: step >= 5,

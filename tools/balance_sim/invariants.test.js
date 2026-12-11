@@ -198,6 +198,21 @@ test('9. Pillar 3: Industrial web closure boosts integrity & synergy; steam engi
   eng.dispatch({ type: 'set_process_route', slotId: 'agri_proc', routeId: 'ash_rotation' });
   const closedIntegrity = eng.getComputed().web.integrity;
   assert.ok(closedIntegrity > openIntegrity + 15, `Closing slag+ash loops must boost webIntegrity (${openIntegrity} -> ${closedIntegrity})`);
+
+  // 冶金炉无燃料严禁白嫖产青铜，且 0 库存下绝不产生净负燃料消耗
+  eng.state.buildings.bronze_smelter = 4;
+  eng.state.jobs.smelter = 8;
+  eng.state.res.copper = 200;
+  eng.state.res.tin = 200;
+  eng.state.res.charcoal = 0;
+  eng.state.buildings.kiln = 0;
+  eng._refreshDerived();
+  assert.strictEqual(eng.getComputed().rates.bronze || 0, 0, 'Smelter with 0 charcoal & 0 kiln MUST produce 0 bronze');
+  eng.state.techs.charcoal_kiln = true;
+  eng.state.buildings.kiln = 2;
+  eng.state.res.lumber = 500;
+  eng._refreshDerived();
+  assert.ok((eng.getComputed().rates.charcoal || 0) >= 0, 'Smelters must NEVER drain 0-stock charcoal negative');
 });
 
 // 10. 支柱 ④ 实时市场零白嫖防印钞 + 商帮契约严格交货
@@ -308,6 +323,42 @@ test('15. T1 Critical Spark reset & CRISPR creep/web_mastery meta progression', 
   const buyRes = eng.dispatch({ type: 'buy_crispr', upgradeId: 'creep' });
   assert.strictEqual(buyRes.ok, true);
   assert.strictEqual(SIM.prestige.getCreepDelta(eng.state.prestige), -0.015);
+});
+
+// 16. Era 0 演化树关键分叉仅作用于 Era 0，严禁向 Era 1–3 叠加任何跨时代加成
+test('16. Era 0 early evolution branches affect Era 0 only and grant ZERO carryover bonuses to Era 1-3', () => {
+  const runPath = (b0, b1) => {
+    const eng = SIM.createEngine({ planetSeed: 777 });
+    eng.state.evo.structs.membrane = 2;
+    eng.state.evo.structs.organelles = 2;
+    eng.state.evo.structs.eukaryote = 2;
+    eng.state.evo.structs.nucleus = 2;
+    eng.state.evo.structs.mitochondria = 1;
+    eng.state.evo.rna = 500;
+    eng.state.evo.dna = 1200;
+    assert.strictEqual(eng.dispatch({ type: 'evo_choose_branch', branchId: b0 }).ok, true);
+    assert.strictEqual(eng.dispatch({ type: 'evo_choose_branch', branchId: b1 }).ok, true);
+    const evoStats = SIM.formulas.computeEvoStats(eng.state);
+    assert.strictEqual(eng.dispatch({ type: 'evo_choose_branch', branchId: 'kingdom_animal' }).ok, true);
+    assert.strictEqual(eng.dispatch({ type: 'evo_choose_branch', branchId: 'medium_land' }).ok, true);
+    assert.strictEqual(eng.dispatch({ type: 'evo_choose_branch', branchId: 'body_humanoid' }).ok, true);
+    assert.strictEqual(eng.dispatch({ type: 'evo_awaken', speciesId: 'homo_sapiens', habitat: 'valley' }).ok, true);
+    return { evoStats, profile: eng.getProfile(), computed: eng.getComputed() };
+  };
+
+  const pathA = runPath('fluid_membrane', 'chemosynthesis');
+  const pathB = runPath('silicate_wall', 'heterotrophy');
+
+  // Era 0 内部节奏必须存在真实差异
+  assert.notStrictEqual(pathA.evoStats.rnaCap, pathB.evoStats.rnaCap, 'Era 0 branches should differentiate Era 0 RNA cap');
+  assert.notStrictEqual(pathA.evoStats.clickRna, pathB.evoStats.clickRna, 'Era 0 branches should differentiate Era 0 click RNA');
+  assert.notStrictEqual(pathA.evoStats.rnaGross, pathB.evoStats.rnaGross, 'Era 0 branches should differentiate Era 0 RNA gross rate');
+
+  // 进入 Era 1 后，同一最终物种的文明加成与生效词条必须 100% 完全一致
+  assert.deepStrictEqual(pathA.profile.mods, pathB.profile.mods, 'Era 1-3 species mods must NOT depend on Era 0 early branches');
+  assert.deepStrictEqual(pathA.profile.activeEffectsList, pathB.profile.activeEffectsList, 'Era 1-3 activeEffectsList must NOT include Era 0 early branches');
+  assert.strictEqual(pathA.profile.mods.winterImmune, false, 'Homo sapiens must not inherit winterImmune from chemosynthesis');
+  assert.deepStrictEqual(pathA.computed.rates, pathB.computed.rates, 'Initial Era 1 resource rates must be identical regardless of Era 0 early branches');
 });
 
 console.log(`\nResult: ${passed}/${passed + failed} passed.`);

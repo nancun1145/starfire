@@ -55,15 +55,19 @@
     const euk = s.eukaryote || 0;
     const nuc = s.nucleus || 0;
     const speedMult = PRESTIGE.getEvoSpeedMult(state.prestige);
-    const hasHetero = !!(state.evo && state.evo.imprints && state.evo.imprints.includes('heterotrophy'));
+    const perks = (state.evo && state.evo.perks) || [];
+    const hasFluid = perks.includes('fluid_membrane');
+    const hasSilicate = perks.includes('silicate_wall');
+    const hasChemo = perks.includes('chemosynthesis');
+    const hasHetero = perks.includes('heterotrophy');
 
-    const capBoost = 1 + mito * 0.38;
+    const capBoost = (1 + mito * (hasChemo ? 0.48 : 0.38)) * (hasSilicate ? 1.30 : 1.0);
     const rnaCap = Math.round((36 + mem * 26) * capBoost);
     const dnaCap = Math.round((36 + euk * 34) * capBoost);
 
-    const orgPer = hasHetero ? 2.1 : 1.25;
+    const orgPer = (hasHetero ? 2.1 : 1.25) * (hasFluid ? 1.20 : 1.0);
     const rnaGross = org * orgPer * (1 + mito * 0.16) * speedMult;
-    const desiredRnaBurn = nuc * 1.5 * speedMult;
+    const desiredRnaBurn = nuc * (hasChemo ? 1.12 : 1.5) * speedMult;
     const rnaStock = (state.evo && state.evo.rna) || 0;
     const canSustain = rnaGross >= desiredRnaBurn || rnaStock > 0.5;
     const rnaRatio = desiredRnaBurn <= 0 ? 0 : (canSustain ? 1.0 : clamp(rnaGross / desiredRnaBurn, 0, 1));
@@ -78,7 +82,7 @@
       rnaBurn,
       rnaNet,
       dnaRate,
-      clickRna: Math.round((2.0 + mito * 0.6) * speedMult * 10) / 10
+      clickRna: Math.round((2.0 + mito * 0.6) * (hasFluid ? 1.45 : 1.0) * speedMult * 10) / 10
     };
   }
 
@@ -1094,6 +1098,17 @@
       const metalMult = craftYieldMult * profile.mods.metalCraftMult * civic.mods.metalCraftMult;
       const furnacePower = (b.bronze_smelter || 0) * 0.20 + (b.blast_furnace || 0) * 0.35;
 
+      // 预先统计多条冶炼产线（如青铜+熟铁共享木炭、熟铁+精钢共享铁矿）的公平配额，杜绝靠后产线饿死！
+      const smeltDemandCount = {};
+      const smeltInitGross = {};
+      for (const mid of activeSmeltLines) {
+        const mdef = DATA.CRAFT_RES_BY_ID[mid];
+        for (const inR of Object.keys(mdef.recipe)) {
+          smeltDemandCount[inR] = (smeltDemandCount[inR] || 0) + 1;
+          if (smeltInitGross[inR] === undefined) smeltInitGross[inR] = Math.max(0, rates[inR] || 0);
+        }
+      }
+
       for (const mid of activeSmeltLines) {
         const mdef = DATA.CRAFT_RES_BY_ID[mid];
         const recipe = {};
@@ -1105,12 +1120,26 @@
         const hydroBonus = (smeltR.id === 'hydro_reduction') ? (1 + Math.min(0.35, waterPower * 0.05)) : 1.0;
         const baseOps = share * 0.16 * craftSpeedMult * smeltR.smeltSpeedMult * (1 + furnacePower) * hydroBonus;
 
+        // 严格守恒 + 低库存平滑留余：
+        // 1) 绝不超出本产线分得的「库存份额 + 毛产份额」，彻底堵死 0 库存免费冶炼；
+        // 2) 当燃料/矿石库存低于仓容 45% 且正在持续产出时，最多占用毛产份额的 72%，保留 28% 稳步入库供科技与建城。
         let affordRatio = 1.0;
         for (const [inR, needPerOp] of Object.entries(recipe)) {
           const totalNeed = needPerOp * baseOps;
-          const avail = (state.res[inR] || 0) + Math.max(0, (rates[inR] || 0));
-          if (avail < totalNeed * 0.5) {
-            affordRatio = Math.min(affordRatio, clamp(avail / Math.max(0.01, totalNeed), 0, 1));
+          const cnt = smeltDemandCount[inR] || 1;
+          const stock = state.res[inR] || 0;
+          const stockShare = stock / cnt;
+          const grossShare = (smeltInitGross[inR] || 0) / cnt;
+          const inCap = capInfo.caps[inR] || 200;
+          const strictMax = stockShare + grossShare;
+          let allowed = strictMax;
+          if (stock < inCap * 0.45) {
+            allowed = grossShare > 0.04
+              ? Math.min(strictMax, grossShare * 0.72)
+              : Math.min(strictMax, Math.max(0, stockShare - 2) * 0.35);
+          }
+          if (allowed < totalNeed) {
+            affordRatio = Math.min(affordRatio, clamp(allowed / Math.max(0.01, totalNeed), 0, 1));
           }
         }
         if (affordRatio > 0.01) {

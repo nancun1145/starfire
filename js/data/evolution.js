@@ -65,50 +65,50 @@
     }
   ];
 
-  // 2. 演化里程碑与分叉树（决定最终涌现的物种、栖息介质与史前印记）
+  // 2. 演化里程碑与分叉树（仅作用于 Era 0 细胞期节奏并决定物种谱系方向，不向 Era 1–3 携带跨时代加成）
   const EVO_BRANCHES = [
-    // Step 0 -> 1: 膜结构固化（选外膜印记！）
+    // Step 0 -> 1: 膜结构分化（仅影响 Era 0 细胞期手点 vs 上限节奏）
     {
       id: 'fluid_membrane',
       step: 0,
       nextStep: 1,
-      group: 'imprint1',
+      group: 'evo_step0',
       name: '柔韧脂质外膜',
-      desc: '高通透性细胞壁：进入文明后全产出 +3%、手采 +12%',
+      desc: '仅 Era 0 生效：手动合成 RNA +45%，核糖体产 RNA +20%（快节奏主动演化）',
       cost: { dna: 14 },
-      grantsImprint: 'fluid_membrane'
+      evoPerk: 'fluid_membrane'
     },
     {
       id: 'silicate_wall',
       step: 0,
       nextStep: 1,
-      group: 'imprint1',
+      group: 'evo_step0',
       name: '硅质硬壳包被',
-      desc: '高强度微壳：进入文明后仓容 +10%、遭袭损失 -15%',
+      desc: '仅 Era 0 生效：RNA 与 DNA 上限 +30%（稳健挂机蓄能）',
       cost: { dna: 14 },
-      grantsImprint: 'silicate_wall'
+      evoPerk: 'silicate_wall'
     },
 
-    // Step 1 -> 2: 能量代谢跃迁（解锁线粒体 + 选代谢印记）
+    // Step 1 -> 2: 能量代谢跃迁（仅影响 Era 0 细胞期转录效率并解锁线粒体）
     {
       id: 'chemosynthesis',
       step: 1,
       nextStep: 2,
-      group: 'imprint2',
+      group: 'evo_step1',
       name: '化能自养代谢',
-      desc: '适应恶劣矿脉环境：免疫严冬减产、采石 +6%、矿煤 +8%',
+      desc: '仅 Era 0 生效：细胞核转录耗 RNA -25%，线粒体容积加成提升',
       cost: { dna: 32 },
-      grantsImprint: 'chemosynthesis'
+      evoPerk: 'chemosynthesis'
     },
     {
       id: 'heterotrophy',
       step: 1,
       nextStep: 2,
-      group: 'imprint2',
-      name: '高能有性异养',
-      desc: '高活性捕食演化：细胞器 RNA 提速，文明期军力 +10%、狩猎 +14%',
+      group: 'evo_step1',
+      name: '有性繁殖与高能异养',
+      desc: '仅 Era 0 生效：核糖体产 RNA 跃升至 +2.1/s，大幅加快 DNA 累积',
       cost: { dna: 32 },
-      grantsImprint: 'heterotrophy'
+      evoPerk: 'heterotrophy'
     },
 
     // Step 2 -> 3: 生物界大分叉（3 选 1：动物 / 植物 / 真菌）

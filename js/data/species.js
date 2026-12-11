@@ -1,4 +1,4 @@
-// 星火 Sim Core V3 · 物种 / 类群 / 地形 / 星球地质词缀 / 早期印记单一数据源与自动文案生成器
+// 星火 Sim Core V3 · 物种 / 类群 / 地形 / 星球地质词缀单一数据源与自动文案生成器
 // 零 DOM / 零 WebGL / 零外部依赖；所有数值效果只在此定义一次，文案实时编译零漂移，水栖 5 族 100% 零禁用词。
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) {
@@ -367,7 +367,7 @@
     }
   ];
 
-  // 3. 6 大栖息地形 + 4 史前印记
+  // 3. 6 大栖息地形
   const HABITAT_OPTIONS = [
     {
       id: 'valley', evolveBiome: 'grassland', name: '河谷平原', oceanName: '浅礁暖坪',
@@ -399,29 +399,9 @@
     }
   ];
 
-  const EARLY_IMPRINTS = [
-    {
-      id: 'fluid_membrane', group: 'imprint1', groupTitle: '外膜印记', name: '柔韧脂质外膜',
-      mods: { allProdMult: 1.03, gatherClickMult: 1.12 }
-    },
-    {
-      id: 'silicate_wall', group: 'imprint1', groupTitle: '外膜印记', name: '硅质硬壳包被',
-      mods: { capMult: 1.10, raidLossMult: 0.85 }
-    },
-    {
-      id: 'chemosynthesis', group: 'imprint2', groupTitle: '代谢印记', name: '化能自养代谢',
-      mods: { winterImmune: true, stoneMult: 1.06, oreMult: 1.08, coalMult: 1.08 }
-    },
-    {
-      id: 'heterotrophy', group: 'imprint2', groupTitle: '代谢印记', name: '高能有性异养',
-      mods: { armyPowerMult: 1.10, huntMult: 1.14, gatherClickMult: 1.12 }
-    }
-  ];
-
   const SPECIES_BY_ID = Object.fromEntries(SPECIES_CATALOG.map(s => [s.id, s]));
   const GENERA_BY_ID = Object.fromEntries(GENERA.map(g => [g.id, g]));
   const HABITAT_BY_ID = Object.fromEntries(HABITAT_OPTIONS.map(h => [h.id, h]));
-  const IMPRINT_BY_ID = Object.fromEntries(EARLY_IMPRINTS.map(i => [i.id, i]));
 
   function toId(x) {
     if (!x) return '';
@@ -675,9 +655,6 @@
     const affix = (src.planetAffixId && EVO.AFFIX_BY_ID[src.planetAffixId])
       ? EVO.AFFIX_BY_ID[src.planetAffixId]
       : EVO.seededPick(seed, EVO.PLANET_AFFIXES);
-    const imprints = Array.isArray(src.imprints)
-      ? [...new Set(src.imprints.filter(id => !!IMPRINT_BY_ID[id]))]
-      : [];
     const isAq = isAquaticSpecies(sp.id);
     return {
       speciesId: sp.id,
@@ -690,7 +667,6 @@
       habitatBiome: hab.evolveBiome,
       planetAffixId: affix.id,
       planetAffixName: isAq ? affix.oceanName : affix.name,
-      imprints,
       planetSeed: seed,
       source: src.source || 'evolution'
     };
@@ -780,19 +756,7 @@
       tone: 'env'
     });
 
-    // 7. 史前演化印记
-    for (const impId of origin.imprints) {
-      const imp = IMPRINT_BY_ID[impId];
-      if (!imp) continue;
-      applyModPatch(mods, imp.mods);
-      activeEffectsList.push({
-        source: imp.groupTitle,
-        name: imp.name,
-        desc: formatModPatch(imp.mods, isAquatic),
-        tone: 'pos'
-      });
-    }
-
+    // 注：Era 0 细胞期分叉仅作用于史前演化进程并决定物种谱系方向，不向 Era 1–3 附加任何跨时代加成！
     return {
       origin,
       species: sp,
@@ -814,11 +778,9 @@
     GENERA,
     SPECIES_CATALOG,
     HABITAT_OPTIONS,
-    EARLY_IMPRINTS,
     SPECIES_BY_ID,
     GENERA_BY_ID,
     HABITAT_BY_ID,
-    IMPRINT_BY_ID,
     isAquaticSpecies,
     isFungiSpecies,
     isCarnivoreSpecies,
