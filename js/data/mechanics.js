@@ -1,362 +1,708 @@
-// 星火 Sim Core V2 · 奇观、政体、邻邦行省、自定义优先级电网模块、易物、探路、零剧透理念、抉择事件与声望 CRISPR 目录
+// 星火 Sim Core V3 · 五大全期贯穿微策略支柱 + ARPA式分期工程 + 星火重置与CRISPR元成长
+// 0 DOM / 0 WebGL / 0 外部依赖
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) {
     module.exports = factory();
   } else {
-    root.STARFIRE_V2 = root.STARFIRE_V2 || {};
-    root.STARFIRE_V2.mechanics = factory();
+    root.STARFIRE_V3 = root.STARFIRE_V3 || {};
+    root.STARFIRE_V3.mechanics = factory();
   }
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
 
   // =========================================================================
-  // 1. 三座可选永久四阶奇观（铁器奇观精钢已从 17,200 重构平衡至 4,600）
+  // 支柱 ① 地貌勘探与地层开发（贯穿 Era 1→3+，支持粗放主产 vs 精采副产+样本）
   // =========================================================================
-  const WONDERS = {
-    stone: {
-      id: 'stone', era: 1, unlockTech: 'megalith_plan',
-      landName: '巨石星阵', oceanName: '潮汐玄武巨碑',
-      stages: [
-        { stage: 1, name: '夯土奠基', oceanName: '礁盘筑基', cost: { stone: 190, lumber: 150, tools: 5, fabric: 4 }, reward: '士气上限 +4% · 石与木产 +8%' },
-        { stage: 2, name: '竖立巨石柱', oceanName: '竖起玄武主碑', cost: { stone: 310, lumber: 210, masonry: 7, tools: 7, knowledge: 210 }, reward: '知识产出 +12% · 知识上限 +120' },
-        { stage: 3, name: '架设星轨横梁', oceanName: '镶嵌潮汐铜环', cost: { stone: 460, masonry: 11, copper: 110, fabric: 8, tools: 9, knowledge: 340 }, reward: '全局产出 +4% · 成品转化 +6%' },
-        { stage: 4, name: '铸嵌初铜圣徽 · 落成', oceanName: '点亮热泉铜核 · 落成', cost: { stone: 620, masonry: 14, copper: 165, tools: 12, knowledge: 460 }, reward: '全局产出再 +4%' }
-      ]
-    },
-    bronze: {
-      id: 'bronze', era: 2, unlockTech: 'ziggurat_blueprint',
-      landName: '青铜太阳阶梯塔', oceanName: '深海青铜潮汐神殿',
-      stages: [
-        { stage: 1, name: '夯石台基', oceanName: '玄武潮基', cost: { stone: 1380, lumber: 960, masonry: 92, gold: 1750 }, reward: '士气上限 +4% · 砌材与石产 +8%' },
-        { stage: 2, name: '三层砖阶', oceanName: '三层潮阶', cost: { stone: 1850, masonry: 145, bronze: 120, fabric: 74, gold: 2850, knowledge: 2250 }, reward: '商路 +2 条 · 全邦税收 +10%' },
-        { stage: 3, name: '青铜回廊', oceanName: '深海青铜廊', cost: { stone: 2350, masonry: 195, bronze: 185, fabric: 98, gold: 4100, knowledge: 2950 }, reward: '知识 +10% · 青铜转化 +8% · 科限 +350' },
-        { stage: 4, name: '镀金日轮顶殿 · 落成', oceanName: '辉光潮核圣殿 · 落成', cost: { stone: 2950, masonry: 250, bronze: 250, fabric: 132, gold: 5600, knowledge: 3500 }, reward: '全局产出 +5%' }
-      ]
-    },
-    iron: {
-      id: 'iron', era: 3, unlockTech: 'iron_wonder_blueprint',
-      landName: '星仪大图书馆与钢铁灯塔', oceanName: '裂谷钢骨观测穹顶',
-      stages: [
-        { stage: 1, name: '水泥巨基', oceanName: '玄武水泥基盘', cost: { stone: 3400, masonry: 320, iron: 310, gold: 10500 }, reward: '全基础上限 +12% · 士气上限 +5%' },
-        { stage: 2, name: '拱券书库回廊', oceanName: '深海钢肋拱架', cost: { masonry: 440, steel: 950, glass: 220, gold: 15500, knowledge: 15500 }, reward: '科学上限 +900 · 科学 +12% · 商路 +2 条' },
-        { stage: 3, name: '精钢星仪穹架', oceanName: '晶镜压力穹壁', cost: { masonry: 580, steel: 1550, glass: 320, gold: 20500, knowledge: 19000 }, reward: '精钢/水泥/玻璃 +10% · 动力网格 +3 MW' },
-        { stage: 4, name: '镜光旋转灯塔 · 落成', oceanName: '热泉声呐光核 · 落成', cost: { masonry: 740, steel: 2100, glass: 420, coal: 2400, gold: 25000, knowledge: 22500 }, reward: '全局产出 +6% · 灯塔光束照耀大陆' }
-      ]
-    }
-  };
-
-  // =========================================================================
-  // 2. 连贯政体体系
-  // =========================================================================
-  const GOVERNMENTS = [
-    { id: 'anarchy', era: 1, selectable: false, unlockTech: null, name: '部族长老共治', oceanName: '礁群长老共治' },
-    { id: 'autocracy', era: 2, selectable: true, unlockTech: 'city_charter', name: '王权专制', oceanName: '礁王专制' },
-    { id: 'democracy', era: 2, selectable: true, unlockTech: 'city_charter', name: '公民议事', oceanName: '潮汐议事' },
-    { id: 'oligarchy', era: 2, selectable: true, unlockTech: 'city_charter', name: '商贾寡头', oceanName: '商盟寡头' },
-    { id: 'theocracy', era: 2, selectable: true, unlockTech: 'city_charter', name: '神权祭司', oceanName: '潮汐祭司' },
-    { id: 'empire_monarchy', era: 3, selectable: true, unlockTech: 'provincial_governor', name: '帝国君主', oceanName: '深海帝制' },
-    { id: 'guild_commonwealth', era: 3, selectable: true, unlockTech: 'provincial_governor', name: '匠师公会', oceanName: '工匠商盟' },
-    { id: 'republic', era: 3, selectable: true, unlockTech: 'civic_republic', name: '共和议会', oceanName: '深海共和议会' },
-    { id: 'federation', era: 3, selectable: true, unlockTech: 'continental_federation', name: '大陆联邦', oceanName: '深海诸省联邦' }
-  ];
-
-  // =========================================================================
-  // 3. 三大连贯周边领土（Era 2 邻邦 → Era 3 行省三路径大一统）
-  // =========================================================================
-  const NEIGHBORS = [
+  const SURVEY_NODES = [
     {
-      id: 'south_granary',
-      era2Name: '河谷农邦', era2OceanName: '暖流藻邦',
-      era3Name: '南谷粮仓省', era3OceanName: '暖流藻海省',
-      milBronze: 40, milIron: 64, initRel: 58, initHstl: 40, initUnrest: 10, garrisonLock: 2,
-      spyCostBronze: 110, spyCostIron: 150,
-      allyCost: { gold: 420, fabric: 18 },
-      raidLootBronze: { gold: 95, food: 150, copper: 40, tin: 20 },
-      raidLootIron: { gold: 150, food: 220, stone: 135, iron_ore: 70 },
-      tributeBronze: { gold: 0.90, food: 2.2, lumber: 1.0 },
-      yieldIron: { food: 2.4, stone: 1.3, gold: 1.0 },
-      annexReqMorale: 101, annexMaxHstl: 30,
-      annexCost: { gold: 1500, masonry: 60 }, purchaseGold: 3400
+      id: 'alluvial_grove', era: 1, initial: true, depth: 0,
+      name: '河畔原生林滩', oceanName: '浅礁原生藻带',
+      desc: '开局已知表层节点：提供稳定木材与食源，精采时附带少量陶土与生物样本',
+      coarseYield: { lumber: 0.95, food: 0.65 },
+      precisionYield: { lumber: 0.55, food: 0.40, clay: 0.25 },
+      precisionSpecimen: { id: 'bio', rate: 0.012 },
+      ecoImpact: { coarse: { biomass: -0.14 }, precision: { biomass: -0.04 } }
     },
     {
-      id: 'north_iron',
-      era2Name: '岭南锡矿邦', era2OceanName: '海岭锡礁邦',
-      era3Name: '北境铁山省', era3OceanName: '黑烟囱矿省',
-      milBronze: 68, milIron: 88, initRel: 38, initHstl: 60, initUnrest: 12, garrisonLock: 2,
-      spyCostBronze: 145, spyCostIron: 170,
-      allyCost: { gold: 620, fabric: 26 },
-      raidLootBronze: { gold: 120, copper: 70, tin: 58 },
-      raidLootIron: { gold: 175, iron_ore: 135, coal: 75 },
-      tributeBronze: { gold: 1.05, copper: 1.05, tin: 0.85 },
-      yieldIron: { iron_ore: 1.6, coal: 0.95, gold: 1.1 },
-      annexReqMorale: 104, annexMaxHstl: 26,
-      annexCost: { gold: 1950, iron: 72 }, purchaseGold: 4400
+      id: 'flint_outcrop', era: 1, initial: true, depth: 0,
+      name: '燧石与黑曜石露头', oceanName: '玄武黑曜岩脊',
+      desc: '开局已知表层节点：粗放高产石料，精采产出陶土并沉淀地矿样本',
+      coarseYield: { stone: 0.95 },
+      precisionYield: { stone: 0.52, clay: 0.36 },
+      precisionSpecimen: { id: 'geo', rate: 0.014 },
+      ecoImpact: { coarse: { hydro: -0.08 }, precision: { hydro: -0.02 } }
     },
     {
-      id: 'east_trade',
-      era2Name: '海湾商埠', era2OceanName: '洋流商盟',
-      era3Name: '东海商贸省', era3OceanName: '洋流总商省',
-      milBronze: 54, milIron: 106, initRel: 48, initHstl: 50, initUnrest: 10, garrisonLock: 3,
-      spyCostBronze: 130, spyCostIron: 195,
-      allyCost: { gold: 540, fabric: 22 },
-      raidLootBronze: { gold: 195, copper: 48, tin: 38 },
-      raidLootIron: { gold: 280, iron_ore: 88, coal: 58 },
-      tributeBronze: { gold: 1.85, copper: 0.60, tin: 0.45 },
-      yieldIron: { gold: 2.6, iron_ore: 0.7, coal: 0.55 },
-      annexReqMorale: 107, annexMaxHstl: 22,
-      annexCost: { gold: 2500, glass: 52 }, purchaseGold: 5500
+      id: 'clay_shoal', era: 1, initial: false, depth: 1, unlockTech: 'hunting_craft',
+      name: '冲积高岭黏土滩', oceanName: '深海硅泥冲积盆',
+      desc: '浅表勘探发现：高产陶土与毛皮/食源，大幅加速陶砖与早期仓储起跳',
+      coarseYield: { clay: 0.72, furs: 0.28 },
+      precisionYield: { clay: 0.95, stone: 0.25, furs: 0.22 },
+      precisionSpecimen: { id: 'geo', rate: 0.016 },
+      ecoImpact: { coarse: { hydro: -0.10 }, precision: { hydro: -0.03 } }
+    },
+    {
+      id: 'copper_vein', era: 1, initial: false, depth: 1, unlockTech: 'copper_mining',
+      name: '浅层孔雀石铜脉', oceanName: '黑烟囱红铜喷口',
+      desc: '初阶地质勘探：高产铜矿，精采额外析出锡砂前兆与地矿样本',
+      coarseYield: { copper: 0.82, stone: 0.45 },
+      precisionYield: { copper: 0.58, tin: 0.22, clay: 0.25 },
+      precisionSpecimen: { id: 'geo', rate: 0.020 },
+      ecoImpact: { coarse: { hydro: -0.15 }, precision: { hydro: -0.05 } }
+    },
+    {
+      id: 'tin_placer', era: 2, initial: false, depth: 2, unlockTech: 'tin_prospecting',
+      name: '古河冲积锡砂扇', oceanName: '洋流重砂沉积扇',
+      desc: '中层地质勘探：青铜时代核心锡砂产地，精采同步析出铜矿与硅砂',
+      coarseYield: { tin: 0.68, copper: 0.35 },
+      precisionYield: { tin: 0.82, silica: 0.18, copper: 0.22 },
+      precisionSpecimen: { id: 'geo', rate: 0.022 },
+      ecoImpact: { coarse: { hydro: -0.16 }, precision: { hydro: -0.06 } }
+    },
+    {
+      id: 'fossil_bed', era: 2, initial: false, depth: 2, unlockTech: 'tin_prospecting',
+      name: '古生物化石与树脂层', oceanName: '古海生贝壳沉积层',
+      desc: '中层地质勘探：富产毛皮/林木与大量生物/工程双领域实证样本',
+      coarseYield: { lumber: 1.35, furs: 0.55 },
+      precisionYield: { lumber: 0.85, furs: 0.45, clay: 0.35 },
+      precisionSpecimen: { id: 'bio', rate: 0.028 },
+      ecoImpact: { coarse: { biomass: -0.12 }, precision: { biomass: 0.04 } }
+    },
+    {
+      id: 'magnetite_seam', era: 3, initial: false, depth: 3, unlockTech: 'iron_prospecting',
+      name: '深层磁铁矿脉', oceanName: '洋壳磁铁岩脉',
+      desc: '深井地质勘探：铁器时代核心铁矿来源，精采析出高纯硅砂与地矿样本',
+      coarseYield: { iron_ore: 1.35, stone: 0.65 },
+      precisionYield: { iron_ore: 0.92, silica: 0.42 },
+      precisionSpecimen: { id: 'geo', rate: 0.026 },
+      ecoImpact: { coarse: { hydro: -0.20 }, precision: { hydro: -0.08 } }
+    },
+    {
+      id: 'coal_basin', era: 3, initial: false, depth: 3, unlockTech: 'iron_prospecting',
+      name: '古生代深层煤田', oceanName: '深渊热碳矿床',
+      desc: '深井地质勘探：高产煤炭与伴生焦油，支撑鼓风高炉与蒸汽增压',
+      coarseYield: { coal: 1.40 },
+      precisionYield: { coal: 0.95, tar: 0.28 },
+      precisionSpecimen: { id: 'eng', rate: 0.024 },
+      ecoImpact: { coarse: { atmo: -0.22, hydro: -0.12 }, precision: { atmo: -0.08, hydro: -0.05 } }
+    },
+    {
+      id: 'quartz_ridge', era: 3, initial: false, depth: 3, unlockTech: 'iron_prospecting',
+      name: '高纯石英硅砂带', oceanName: '深海晶化硅砂岭',
+      desc: '深井地质勘探：光学玻璃与精密天文仪器的核心硅砂矿脉',
+      coarseYield: { silica: 1.05, stone: 0.70 },
+      precisionYield: { silica: 1.28, copper: 0.25 },
+      precisionSpecimen: { id: 'eng', rate: 0.028 },
+      ecoImpact: { coarse: { hydro: -0.12 }, precision: { hydro: -0.04 } }
     }
   ];
 
   // =========================================================================
-  // 4. 机械/蒸汽优先级配电网格（玩家可调优先级顺序 + 一键开关）
+  // 支柱 ② 物理仓容池（m³）× 战略配额盘（零重复点箱子，一键战略倾斜）
   // =========================================================================
-  const POWER_MODULES = [
-    { id: 'mines',   mw: 2, name: '矿井机械传动', oceanName: '矿井潮汐传动', effect: '金属矿与煤炭产量 +18%', oceanEffect: '裂谷矿砂与硫碳产量 +18%' },
-    { id: 'cement',  mw: 2, name: '水泥机械搅炼', oceanName: '火山灰潮汐搅炼', effect: '砌材/灰浆水泥加工提速 +22%', oceanEffect: '火山灰水泥加工提速 +22%' },
-    { id: 'craft',   mw: 2, name: '精密工坊传动', oceanName: '精密工室潮汐传动', effect: '工匠与炉工成品加工提速 +18%', oceanEffect: '深海工匠与炉师加工提速 +18%' },
-    { id: 'academy', mw: 3, name: '学院机械星仪', oceanName: '博物院潮汐星仪', effect: '观星台通电 (+1650 科限/座) · 科学 +15%', oceanEffect: '观潮台通电 (+1650 博限/座) · 博物 +15%' }
+  const STORAGE_PRESETS = [
+    {
+      id: 'balanced',
+      name: '均衡储备',
+      desc: '按各资源物理权重均衡分配仓容池，安全稳健适合挂机',
+      weights: {}
+    },
+    {
+      id: 'build_surge',
+      name: '基建攻坚',
+      desc: '将主要仓容向石料/木材/陶土/铜锡铁煤倾倒（粮食与毛皮上限同步收紧，适合硬冲高蠕变建筑）',
+      weights: { stone: 2.3, lumber: 2.1, clay: 1.9, copper: 2.4, tin: 2.2, iron_ore: 2.5, coal: 2.2, silica: 2.0, food: 0.55, furs: 0.55 }
+    },
+    {
+      id: 'order_rush',
+      name: '订单冲刺',
+      desc: '自动把大幅仓容向当前已接商帮大订单所需的目标物资倾斜，并压缩非目标料上限',
+      dynamicOrderBoost: 3.2,
+      weights: { food: 0.70, stone: 0.75, lumber: 0.75 }
+    },
+    {
+      id: 'eco_safe',
+      name: '过冬冗余',
+      desc: '大幅扩展粮食、燃料（木炭/煤炭）与副产物缓冲容积，稳渡严冬与生态调整期',
+      weights: { food: 2.6, charcoal: 2.2, coal: 2.2, ash: 1.8, slag: 1.8, tar: 1.8, stone: 0.65, copper: 0.75 }
+    }
   ];
 
   // =========================================================================
-  // 5. Era 1 易物市集（严守反套利比值 ≤ 0.85）& 探路队
+  // 支柱 ③ 产业网完整度 × 三域生态脉搏（主产 + 副产 + 废料再利用闭环）
   // =========================================================================
-  const BARTER_TRADES = [
-    { id: 'food_to_lumber',    from: 'food',   fromAmt: 100, to: 'lumber',    toAmt: 65 },
-    { id: 'food_to_stone',     from: 'food',   fromAmt: 100, to: 'stone',     toAmt: 65 },
-    { id: 'lumber_to_stone',   from: 'lumber', fromAmt: 100, to: 'stone',     toAmt: 65 },
-    { id: 'lumber_to_furs',    from: 'lumber', fromAmt: 100, to: 'furs',      toAmt: 52 },
-    { id: 'stone_to_lumber',   from: 'stone',  fromAmt: 100, to: 'lumber',    toAmt: 65 },
-    { id: 'stone_to_copper',   from: 'stone',  fromAmt: 120, to: 'copper',    toAmt: 55 },
-    { id: 'furs_to_copper',    from: 'furs',   fromAmt: 80,  to: 'copper',    toAmt: 52 },
-    { id: 'food_to_knowledge', from: 'food',   fromAmt: 150, to: 'knowledge', toAmt: 45 }
+  const ECO_DOMAINS = [
+    {
+      id: 'biomass', name: '地表肥力与林地', oceanName: '海藻床与生物量',
+      greenDesc: '绿区(≥75)：农林产出 +12%，基础劳工满意 +8，加速生物样本沉淀',
+      redDesc: '红区(<40)：农林产出 -15%，劳工满意下降（可建育林场或切灰肥轮作恢复）'
+    },
+    {
+      id: 'hydro', name: '流域水文与矿渣', oceanName: '洋流热排与沉降',
+      greenDesc: '绿区(≥75)：水车与河港运力 +12%，采掘维护顺畅',
+      redDesc: '红区(<40)：采掘与冶炼损耗 -12%（可用矿渣水泥闭环或沉淀生态站净化）'
+    },
+    {
+      id: 'atmo', name: '大气清晰度与热负荷', oceanName: '水体溶氧与热平衡',
+      greenDesc: '绿区(≥75)：观象台知识与天文实证样本 +28%，学者满意 +8！',
+      redDesc: '红区(<40)：观象台效率 -20%，市民与学者满意下滑（可转水力/洗涤站或透支完还债）'
+    }
   ];
 
-  const SCOUT_MISSIONS = [
-    { id: 'forage', name: '近郊寻食', oceanName: '浅礁寻贝', minSoldiers: 1, baseDuration: 24, rewards: { food: [48, 82], lumber: [26, 48] } },
-    { id: 'hunt_furs', name: '远野狩猎', oceanName: '深沟围猎', minSoldiers: 2, baseDuration: 36, rewards: { food: [65, 110], furs: [28, 52], knowledge: [14, 24] } },
-    { id: 'ore_survey', name: '矿崖勘探', oceanName: '热泉探矿', minSoldiers: 2, baseDuration: 45, rewards: { stone: [66, 115], knowledge: [26, 46], copper: [20, 38] } }
-  ];
-
-  // =========================================================================
-  // 6. 6 组零剧透永久理念（仅当 unlockTech 已完成才出现在 UISnapshot！）
-  // =========================================================================
-  const DOCTRINES = [
+  // 5 大核心产业网工艺节点槽（随时代零剧透解锁）
+  const PROCESS_SLOTS = [
     {
-      id: 'stone_subsistence', era: 1, unlockTech: 'oral_tradition',
-      title: '石器理念 ① · 生存之道', oceanTitle: '石器理念 ① · 深海生计',
-      choices: [
-        { id: 'nomad_hunt', name: '游猎尚武传统', oceanName: '海沟围猎传统', shortStat: '渔猎 +20% · 战力 +16% · 探路 +20%（农产 -6%）', oceanShortStat: '捕捞 +20% · 守礁 +16% · 探路 +20%（藻田 -6%）' },
-        { id: 'agrarian_settle', name: '农耕定居传统', oceanName: '礁坪耕藻传统', shortStat: '农产 +18% · 人口 +16% · 仓容 +10%（军力 -6%）', oceanShortStat: '藻田 +18% · 人口 +16% · 洞容 +10%（军力 -6%）' }
+      id: 'masonry_proc',
+      name: '建材与矿渣工艺',
+      oceanName: '礁砖与沉降工艺',
+      unlockTech: 'pottery_kiln',
+      defaultRoute: 'sun_brick',
+      routes: [
+        {
+          id: 'sun_brick', name: '日晒泥胚', oceanName: '冷压硅泥砖', unlockTech: 'pottery_kiln',
+          desc: '零燃料零生态消耗，产速标准，不消耗也不产生副产物',
+          brickInput: { stone: 5, clay: 3 }, brickYield: 1.0,
+          byproduct: null, consumesWaste: null, ecoDelta: {}
+        },
+        {
+          id: 'kiln_brick', name: '薪柴窑烧陶砖', oceanName: '热泉烧结礁砖', unlockTech: 'pottery_kiln',
+          desc: '耗少量木材令陶砖产速 +45%，并稳定副产「草木灰」供农田或玻璃闭环！',
+          brickInput: { stone: 4, clay: 3, lumber: 3 }, brickYield: 1.45,
+          byproduct: { ash: 0.75 }, consumesWaste: null, ecoDelta: { biomass: -0.10, atmo: -0.06 }
+        },
+        {
+          id: 'slag_cement_route', name: '矿渣火山灰水泥', oceanName: '沉降矿渣礁泥', unlockTech: 'slag_cement',
+          desc: '吃掉上游冶炼废料「矿渣」！陶砖建材产速 +85%，同时大幅净化流域水文并推高产业网完整度',
+          brickInput: { stone: 3, clay: 2, slag: 3 }, brickYield: 1.85,
+          byproduct: null, consumesWaste: 'slag', ecoDelta: { hydro: 0.22 }
+        }
       ]
     },
     {
-      id: 'stone_ethos', era: 1, unlockTech: 'totem_rite',
-      title: '石器理念 ② · 礼工之辩', oceanTitle: '石器理念 ② · 圣碑与礁工',
-      choices: [
-        { id: 'megalith_ritual', name: '巨石祭礼崇拜', oceanName: '潮汐圣碑崇拜', shortStat: '知识 +12% · 士气 +4% · 奇观 -8%（工匠 -6%）', oceanShortStat: '铭典 +12% · 士气 +4% · 奇观 -8%（工匠 -6%）' },
-        { id: 'artisan_craft', name: '百工实用巧艺', oceanName: '礁坊百工巧艺', shortStat: '工匠 +18% · 造价 -4% · 采矿 +10%', oceanShortStat: '工匠 +18% · 造价 -4% · 采矿 +10%' }
+      id: 'agri_proc',
+      name: '农林与灰肥闭环',
+      oceanName: '藻田与矿碱闭环',
+      unlockTech: 'pottery_kiln',
+      defaultRoute: 'basic_tillage',
+      routes: [
+        {
+          id: 'basic_tillage', name: '常规耕作', oceanName: '常规采收', unlockTech: 'pottery_kiln',
+          desc: '基础稳健耕作，轻微消耗地表肥力',
+          foodMult: 1.0, consumesWaste: null, ecoDelta: { biomass: -0.05 }
+        },
+        {
+          id: 'ash_rotation', name: '草木灰肥轮作', oceanName: '矿碱施肥轮作', unlockTech: 'pottery_kiln',
+          desc: '闭环消纳上游「草木灰」！农林食源 +22%、持续恢复地表肥力，大幅提升产业网完整度',
+          foodMult: 1.22, consumesWaste: 'ash', wasteBurnPerSec: 0.45, ecoDelta: { biomass: 0.26 }
+        },
+        {
+          id: 'intensive_terrace', name: '水利精耕梯田', oceanName: '导流立体藻床', unlockTech: 'irrigation_canal',
+          desc: '依托灌渠高产食源 +32% 并微幅回肥，适合人口高速扩张期',
+          foodMult: 1.32, consumesWaste: 'ash', wasteBurnPerSec: 0.30, ecoDelta: { biomass: 0.16, hydro: 0.08 }
+        }
       ]
     },
     {
-      id: 'bronze_expansion', era: 2, unlockTech: 'city_charter',
-      title: '青铜理念 ① · 拓业路线', oceanTitle: '青铜理念 ① · 礁邦拓业',
-      choices: [
-        { id: 'maritime_commerce', name: '海商重贸派', oceanName: '洋流重贸派', shortStat: '商路 +2 · 采购 -10% · 税收 +8%（军力 -8%）', oceanShortStat: '商路 +2 · 采购 -10% · 税收 +8%（军力 -8%）' },
-        { id: 'frontier_hegemony', name: '陆疆拓土派', oceanName: '海岭拓疆派', shortStat: '军力 +18% · 采矿 +10% · 建造 -4%（采购 +6%）', oceanShortStat: '军力 +18% · 采矿 +10% · 营建 -4%（采购 +6%）' }
+      id: 'charcoal_proc',
+      name: '炭化与炼焦工艺',
+      oceanName: '硫碳浓缩工艺',
+      unlockTech: 'charcoal_kiln',
+      defaultRoute: 'pit_charcoal',
+      routes: [
+        {
+          id: 'pit_charcoal', name: '明窑烧炭', oceanName: '浅泉硫碳焙制', unlockTech: 'charcoal_kiln',
+          desc: '木材直接烧成木炭（3.5 木 → 1 炭），林地与大气负载偏高',
+          input: { lumber: 3.5 }, output: { charcoal: 1.0 },
+          byproduct: { ash: 0.35 }, consumesWaste: null, ecoDelta: { biomass: -0.18, atmo: -0.14 }
+        },
+        {
+          id: 'retort_charcoal', name: '焖烧闭环炭窑', oceanName: '闭环压差硫碳舱', unlockTech: 'retort_kiln',
+          desc: '大幅省木（2.4 木 → 1.15 炭），并回收珍贵副产「木焦油」供河港防腐！',
+          input: { lumber: 2.4 }, output: { charcoal: 1.15 },
+          byproduct: { tar: 0.42, ash: 0.20 }, consumesWaste: null, ecoDelta: { biomass: -0.08, atmo: -0.05 }
+        },
+        {
+          id: 'coking_route', name: '深煤干馏炼焦', oceanName: '深渊热碳精馏', unlockTech: 'coking_process',
+          desc: '消耗原煤高速产出高热值焦炭替代木炭（1.6 煤 → 1.6 炭），附产「焦油」与「矿碱灰」供玻璃闭环！',
+          input: { coal: 1.6 }, output: { charcoal: 1.60 },
+          byproduct: { tar: 0.60, ash: 0.45 }, consumesWaste: null, ecoDelta: { atmo: -0.24, hydro: -0.10 }
+        }
       ]
     },
     {
-      id: 'bronze_order', era: 2, unlockTech: 'civic_theatre',
-      title: '青铜理念 ② · 治世理念', oceanTitle: '青铜理念 ② · 礁邦治世',
-      choices: [
-        { id: 'codified_law', name: '成文法典派', oceanName: '铭石法典派', shortStat: '重税罚 -20% · 知识 +10% · 成品 +5%（士气 -2%）', oceanShortStat: '重税罚 -20% · 铭典 +10% · 成品 +5%（士气 -2%）' },
-        { id: 'civic_rites', name: '礼乐教化派', oceanName: '声波礼乐派', shortStat: '士气 +5% · 上限 +4% · 奇观 -8%（税限 -5%）', oceanShortStat: '士气 +5% · 上限 +4% · 奇观 -8%（税限 -5%）' }
+      id: 'smelt_proc',
+      name: '冶金炉况与副产路线',
+      oceanName: '热泉压差冶金路线',
+      unlockTech: 'bronze_smelting',
+      defaultRoute: 'standard_smelt',
+      routes: [
+        {
+          id: 'eco_charcoal_smelt', name: '木炭洁净块炼', oceanName: '低热硫碳缓炼', unlockTech: 'bronze_smelting',
+          desc: '省燃料 25%、几乎零大气负载，产速略慢且矿渣极少',
+          smeltSpeedMult: 0.85, fuelCostMult: 0.75, slagPerSmelt: 0.25,
+          ecoDelta: { atmo: -0.03, hydro: -0.03 }
+        },
+        {
+          id: 'standard_smelt', name: '常规合铸与出渣', oceanName: '中压合铸沉降', unlockTech: 'bronze_smelting',
+          desc: '均衡产速，稳定副产「冶炼矿渣」喂给下游矿渣水泥闭环',
+          smeltSpeedMult: 1.12, fuelCostMult: 1.0, slagPerSmelt: 0.85,
+          ecoDelta: { atmo: -0.10, hydro: -0.12 }
+        },
+        {
+          id: 'overdrive_blast', name: '焦煤过载鼓风', oceanName: '超临界高压过载', unlockTech: 'steel_crucible',
+          desc: '高爆发！冶金与炼钢产速 +55%、海量矿渣与地矿样本，但消耗 1.45× 燃料并强力透支大气红线！',
+          smeltSpeedMult: 1.55, fuelCostMult: 1.45, slagPerSmelt: 1.60, geoSpecBonus: 0.018,
+          ecoDelta: { atmo: -0.42, hydro: -0.22 }
+        },
+        {
+          id: 'hydro_reduction', name: '水力/热泉洁净精炼', oceanName: '深海热泉超纯合成', unlockTech: 'steel_crucible',
+          desc: '依托水车/热泉机械功率零大气污染精炼，额外析出「高纯硅砂」供光学玻璃闭环！',
+          smeltSpeedMult: 1.24, fuelCostMult: 0.80, slagPerSmelt: 0.55, silicaBonus: 0.40,
+          ecoDelta: { atmo: 0.05, hydro: -0.06 }
+        }
       ]
     },
     {
-      id: 'iron_school', era: 3, unlockTech: 'blast_furnace_tech',
-      title: '铁器理念 ① · 工艺学派', oceanTitle: '铁器理念 ① · 深海工艺',
-      choices: [
-        { id: 'heavy_machinery', name: '重工机械学派', oceanName: '深海重工涡轮派', shortStat: '铁煤 +10% · 动力 ×1.10 · 建造 -4%', oceanShortStat: '铁碳 +10% · 动力 ×1.10 · 营建 -4%' },
-        { id: 'natural_optics', name: '博物光学学派', oceanName: '深海晶镜博物派', shortStat: '科学 +12% · 科限 +500 · 玻璃 +12%', oceanShortStat: '博物 +12% · 博限 +500 · 晶镜 +12%' }
-      ]
-    },
-    {
-      id: 'iron_empire', era: 3, unlockTech: 'imperial_academy',
-      title: '铁器理念 ② · 疆域体制', oceanTitle: '铁器理念 ② · 深海疆域',
-      choices: [
-        { id: 'centralized_highways', name: '集权干道帝国', oceanName: '中央洋流集权制', shortStat: '税收 +12% · 军力 +18% · 守军 -8%', oceanShortStat: '税收 +12% · 军力 +18% · 守军 -8%' },
-        { id: 'autonomous_provinces', name: '自治行省联盟', oceanName: '自治海省联盟', shortStat: '士气限 +4% · 商路 +2 · 归附并购 -10%', oceanShortStat: '士气限 +4% · 商路 +2 · 归附并购 -10%' }
+      id: 'port_glass_proc',
+      name: '焦油防腐与光学闭环',
+      oceanName: '沥青封舱与晶镜闭环',
+      unlockTech: 'retort_kiln',
+      defaultRoute: 'standard_maint',
+      routes: [
+        {
+          id: 'standard_maint', name: '常规设施维护', oceanName: '常规礁港维护', unlockTech: 'retort_kiln',
+          desc: '无额外消耗，焦油若无去处将堆积占仓',
+          tradeBonus: 0, glassBonus: 0, consumesWaste: null, ecoDelta: {}
+        },
+        {
+          id: 'tar_waterproof', name: '焦油船坞防腐闭环', oceanName: '沥青洋流封舱闭环', unlockTech: 'retort_kiln',
+          desc: '闭环吃掉上游「木/煤焦油」！商帮运力与订单收益 +18%、物理仓容 +8%，消除焦油堆积！',
+          tradeBonus: 0.18, capBonus: 0.08, consumesWaste: 'tar', wasteBurnPerSec: 0.35, ecoDelta: { hydro: 0.12 }
+        },
+        {
+          id: 'optical_closed_loop', name: '焦油+硅灰双闭环精炼', oceanName: '深海沥青晶镜双闭环', unlockTech: 'optical_glass',
+          desc: '同时闭环消纳焦油与草木灰，港务商运 +15%、光学玻璃产速 +45%、工程样本产出提升！',
+          tradeBonus: 0.15, capBonus: 0.06, glassBonus: 0.45, consumesWaste: 'tar', consumesWaste2: 'ash',
+          wasteBurnPerSec: 0.35, ecoDelta: { hydro: 0.15, atmo: 0.10 }
+        }
       ]
     }
   ];
 
   // =========================================================================
-  // 7. 精炼时代抉择事件（每时代 4 项，全陆海纯净双轨）
+  // 支柱 ④ 周边势力、动态商帮大订单 × 走廊驻留博弈
   // =========================================================================
-  const DILEMMA_EVENTS = [
+  const POLITIES = [
     {
-      id: 'st_wandering_kin', era: 1, minPop: 2,
-      title: '迁徙散族来投', oceanTitle: '漂流散族来投',
-      desc: '一支迷途的小股同族疲惫来到聚落边缘，恳求分些口粮与落脚之地。',
-      oceanDesc: '一支在暗流中离散的同族游到礁坪边缘，恳求分些藻贝与避流礁穴。',
-      choices: [
-        { id: 'accept', label: '接纳同族', oceanLabel: '敞开礁穴接纳', cost: { food: 28 }, effects: { addPopOrMorale: true, moraleDelta: 6, moraleSec: 60, res: { knowledge: 14 } } },
-        { id: 'trade_lore', label: '赠粮换艺', oceanLabel: '赠贝换艺', cost: { food: 18 }, effects: { res: { knowledge: 20 }, fallbackRes: { lumber: 24, stone: 20 } } },
-        { id: 'decline', label: '谨慎谢绝', oceanLabel: '谨慎谢绝', effects: { buffs: { prod: 45 } } }
-      ]
+      id: 'river_league', era: 2,
+      name: '河谷农耕同盟', oceanName: '暖坪藻农同盟',
+      specialty: 'food', wants: ['tools', 'pottery_brick', 'bronze'],
+      baseDefense: 26, unifyGold: 2600,
+      unifyBonusDesc: '全局食源 +14%、地表肥力恢复 +20%',
+      unifyMods: { foodMult: 1.14, ecoBiomassRegen: 0.25 }
     },
     {
-      id: 'st_rich_vein', era: 1, minPop: 4,
-      title: '岩壁露头矿脉', oceanTitle: '裂隙裸露矿脉',
-      desc: '采石队伍在悬崖深处发现罕见的蓝绿孔雀石与规整石层。',
-      oceanDesc: '采礁队伍在热泉裂隙处发现罕见的富铜析出层与致密玄武岩。',
-      choices: [
-        { id: 'mine_now', label: '全力抢采', oceanLabel: '全力抢采', cost: { food: 35 }, effects: { res: { stone: 55, copper: 28 }, fallbackRes: { stone: 75 } } },
-        { id: 'survey', label: '测绘记事', oceanLabel: '镌刻海图', effects: { res: { knowledge: 28 }, fallbackRes: { stone: 36 } } }
-      ]
+      id: 'ridge_guild', era: 2,
+      name: '岩脊矿匠邦联', oceanName: '黑烟囱矿匠邦',
+      specialty: 'copper', wants: ['food', 'fabric', 'resin_goods', 'iron'],
+      baseDefense: 44, unifyGold: 4600,
+      unifyBonusDesc: '全矿产 +16%、冶炼效率 +12%',
+      unifyMods: { oreMult: 1.16, craftMult: 1.12 }
     },
     {
-      id: 'br_caravan', era: 2, minPop: 10,
-      title: '远方商队来访', oceanTitle: '远洋商舟来访',
-      desc: '一支满载异域锡矿与织锦的商队停靠河港，愿以优惠价交易。',
-      oceanDesc: '一支满载海岭锡砂与发光藻锦的商舟停靠洋流港，愿以优惠价交易。',
-      choices: [
-        { id: 'buy_tin', label: '收购锡矿', oceanLabel: '收购锡砂', cost: { gold: 180 }, effects: { res: { tin: 85, copper: 60 } } },
-        { id: 'collect_tariff', label: '征收市税', oceanLabel: '征收港税', effects: { res: { gold: 220 } } }
-      ]
+      id: 'tide_syndicate', era: 2,
+      name: '潮汐海商议会', oceanName: '洋流远航商会',
+      specialty: 'gold', wants: ['bronze', 'resin_goods', 'steel', 'glass'],
+      baseDefense: 62, unifyGold: 7200,
+      unifyBonusDesc: '全局金币 +18%、商帮订单报酬 +25%、知识上限 +12%',
+      unifyMods: { goldMult: 1.18, contractMult: 1.25, knowCapMult: 1.12 }
+    }
+  ];
+
+  // 周边城邦动态景气波动（实时拉动市场价与刷新高溢价商帮大单！）
+  const MARKET_SHIFTS = [
+    { id: 'drought_boom', name: '邻邦旱荒求粮', res: 'food', priceMult: 1.85, orderRes: 'food', rewardRes: 'copper' },
+    { id: 'build_boom', name: '邻邦大兴土木', res: 'pottery_brick', priceMult: 1.65, orderRes: 'pottery_brick', rewardRes: 'tin' },
+    { id: 'tool_shortage', name: '矿区工具紧缺', res: 'tools', priceMult: 1.60, orderRes: 'tools', rewardRes: 'copper' },
+    { id: 'bronze_rush', name: '列邦铸器热潮', res: 'bronze', priceMult: 1.75, orderRes: 'bronze', rewardRes: 'iron_ore', minEra: 2 },
+    { id: 'luxury_gala', name: '海商节庆高价扫货', res: 'resin_goods', priceMult: 1.85, orderRes: 'resin_goods', rewardRes: 'silica', minEra: 2 },
+    { id: 'steel_demand', name: '行省工程急购精钢', res: 'steel', priceMult: 1.80, orderRes: 'steel', rewardRes: 'coal', minEra: 3 }
+  ];
+
+  // 走廊持续驻留姿态（消灭重复手点间谍/手点刷兵）
+  const CORRIDOR_POSTURES = [
+    { id: 'idle', name: '常规通商', desc: '仅维持基础市场互通，不占用额外运力' },
+    { id: 'trade_monopoly', name: '商队控盘', desc: '占用 1 商运力：持续产生金币顺差与商业影响力(+0.45/s)，加速刷新高额订单' },
+    { id: 'academic_exchange', name: '联合学社', desc: '占用 1 商运力：持续换回异域知识与社会实证样本，温和推高外交影响力(+0.38/s)' },
+    { id: 'military_pressure', name: '武装封锁', desc: '派驻卫士施压：按战力比持续削弱对方防线并推高威慑影响力(+0.55/s)，略降好感' }
+  ];
+
+  // =========================================================================
+  // 支柱 ⑤ 三层文明制度（彻底统一合并原政体 + 原教义）× 四大社会阶级
+  // =========================================================================
+  const SOCIAL_CLASSES = [
+    {
+      id: 'labor', name: '农耕与劳工阶级', oceanName: '藻农与采掘阶级',
+      desc: '掌握食源、林木与地层采掘底座；主导且满意(≥70%)时大幅拉升基础采集与人口增速',
+      bonusLabel: '基础采集 & 人口增速'
     },
     {
-      id: 'br_scholar_debate', era: 2, minPop: 14,
-      title: '城邦哲人论辩', oceanTitle: '礁邦智者共鸣',
-      desc: '数位城邦书吏在广场展开历法与冶金辩论，引发全城热议。',
-      oceanDesc: '数位铭典学者在礼堂展开潮汐与压铸辩论，引发全礁热议。',
-      choices: [
-        { id: 'patronize', label: '国库资助', oceanLabel: '司库资助', cost: { gold: 240 }, effects: { res: { knowledge: 240 }, buffs: { research: 75 } } },
-        { id: 'civic_feast', label: '同乐庆典', oceanLabel: '声波盛典', cost: { food: 160 }, effects: { moraleDelta: 8, moraleSec: 90 } }
-      ]
+      id: 'artisan', name: '工匠与技师阶级', oceanName: '礁坊与热泉技师阶级',
+      desc: '掌握精制品与产业网闭环；主导且满意时放大产业网协同增效并降低老建筑演化成本',
+      bonusLabel: '产业网协同 & 精制效率'
     },
     {
-      id: 'ir_coke_experiment', era: 3, minPop: 24,
-      title: '炉工焦炭改良试炼', oceanTitle: '炉师硫碳提纯试炼',
-      desc: '一批资深炉工请求拨付煤炭与精铁开展高温脱硫炉况试验。',
-      oceanDesc: '一批资深炉师请求拨付硫碳与熟铁开展高压热泉脱杂试验。',
-      choices: [
-        { id: 'fund_trial', label: '拨料支持试验', oceanLabel: '拨料支持试验', cost: { coal: 160, gold: 480 }, effects: { res: { knowledge: 620 }, crafts: { steel: 65 }, buffs: { furnace: 90 } } },
-        { id: 'keep_steady', label: '稳产优先', oceanLabel: '稳产优先', effects: { buffs: { prod: 60 } } }
-      ]
+      id: 'merchant', name: '商贾与市民阶级', oceanName: '洋商与城礁市民阶级',
+      desc: '掌握金币流通、货港与商帮大单；主导且满意时暴增订单收益、金币上限与市场汇率',
+      bonusLabel: '金币上限 & 订单收益'
     },
     {
-      id: 'ir_academy_symposium', era: 3, minPop: 28,
-      title: '帝国格物大会', oceanTitle: '深海博物盛会',
-      desc: '各行省学者与光学匠师齐聚王都，共议精密机械与星象测量。',
-      oceanDesc: '各海省学者与晶镜匠师齐聚帝都，共议潮汐机械与深海测量。',
-      choices: [
-        { id: 'sponsor', label: '全额赞助学会', oceanLabel: '全额赞助博物会', cost: { gold: 850 }, effects: { res: { knowledge: 1100 }, buffs: { research: 100 } } },
-        { id: 'publish', label: '刊印实用手册', oceanLabel: '铭印工坊手册', cost: { gold: 450 }, effects: { buffs: { craft: 90 }, crafts: { glass: 18 } } }
-      ]
+      id: 'scholar', name: '学者与工程师阶级', oceanName: '铭典与观测学者阶级',
+      desc: '掌握科研建筑与实证破壁；主导且满意时大幅推高知识上限与实证样本产出',
+      bonusLabel: '知识上限 & 实证产出'
+    }
+  ];
+
+  // 底层：根本体制底座（5 选 1 + 初始部族长老会）
+  const REGIMES = [
+    {
+      id: 'tribal_council', era: 1, unlockTech: null,
+      name: '部族长老会', oceanName: '浅礁长老会',
+      desc: '初期均衡体制，无明显阶级分化，提供稳定部族凝聚度',
+      extraCharterSlots: 0, favoredClass: 'labor',
+      cloutWeights: { labor: 1.2, artisan: 1.0, merchant: 0.8, scholar: 1.0 },
+      approvalMods: { labor: 6, artisan: 2, merchant: 0, scholar: 2 },
+      mods: { moraleBonus: 3 }
+    },
+    {
+      id: 'artisan_guild', era: 2, unlockTech: 'civic_classes',
+      name: '工匠行会邦联', oceanName: '热泉技师邦联',
+      desc: '额外 +1 法典槽；大幅扶植工匠话语权，产业网协同与精制效率显著增强，军事略弱',
+      extraCharterSlots: 1, favoredClass: 'artisan',
+      cloutWeights: { labor: 1.0, artisan: 1.65, merchant: 0.9, scholar: 1.1 },
+      approvalMods: { labor: 2, artisan: 14, merchant: -4, scholar: 4 },
+      mods: { craftMult: 1.16, webSynergyBonus: 0.08, armyPowerMult: 0.90 }
+    },
+    {
+      id: 'merchant_senate', era: 2, unlockTech: 'civic_classes',
+      name: '重商城邦议会', oceanName: '洋流商帮议会',
+      desc: '商帮同时可接订单 +1、走廊控盘 +25%、金币税收与上限大增；高税更易惹怒劳工',
+      extraCharterSlots: 0, favoredClass: 'merchant',
+      cloutWeights: { labor: 0.85, artisan: 1.0, merchant: 1.75, scholar: 1.0 },
+      approvalMods: { labor: -6, artisan: 2, merchant: 16, scholar: 4 },
+      mods: { goldMult: 1.18, goldCapMult: 1.22, contractMult: 1.20, extraOrders: 1 }
+    },
+    {
+      id: 'rational_republic', era: 2, unlockTech: 'civic_classes',
+      name: '学院理性共和', oceanName: '铭典理性共和',
+      desc: '额外 +1 法典槽；扶植学者话语权，知识上限 +18%、实证样本产出 +30%，基础采掘略降',
+      extraCharterSlots: 1, favoredClass: 'scholar',
+      cloutWeights: { labor: 0.85, artisan: 1.05, merchant: 1.0, scholar: 1.75 },
+      approvalMods: { labor: -4, artisan: 4, merchant: 4, scholar: 16 },
+      mods: { knowledgeMult: 1.16, knowledgeCapMult: 1.18, specimenMult: 1.30, extractMult: 0.93 }
+    },
+    {
+      id: 'central_empire', era: 2, unlockTech: 'civic_classes',
+      name: '集权工程帝国', oceanName: '深海集权帝国',
+      desc: '分期奇观与基建成本 -14%、军事战力 +24%、高税容忍度大增；创新与商运略受抑制',
+      extraCharterSlots: 0, favoredClass: 'labor',
+      cloutWeights: { labor: 1.35, artisan: 1.15, merchant: 0.70, scholar: 0.85 },
+      approvalMods: { labor: 6, artisan: 6, merchant: -8, scholar: -6 },
+      mods: { armyPowerMult: 1.24, projectCostMult: 0.86, taxPenaltyMult: 0.72, knowledgeMult: 0.93 }
+    },
+    {
+      id: 'eco_commune', era: 2, unlockTech: 'irrigation_canal',
+      name: '生态共生公社', oceanName: '深海生态共生盟',
+      desc: '三域生态恢复 +40%、绿区红利倍率 ×1.5，劳工与学者满意度双高；重工爆发略柔和',
+      extraCharterSlots: 0, favoredClass: 'labor',
+      cloutWeights: { labor: 1.45, artisan: 1.05, merchant: 0.80, scholar: 1.25 },
+      approvalMods: { labor: 12, artisan: 4, merchant: -4, scholar: 10 },
+      mods: { ecoRegenMult: 1.40, ecoGreenBoost: 1.50, foodMult: 1.12, buildCostMult: 0.96 }
+    }
+  ];
+
+  // 中层：可重组分域法典卡（12 张，替代旧 6 组静态教义！）
+  const CHARTERS = [
+    {
+      id: 'communal_granary', domain: 'econ', era: 1, unlockTech: 'tribal_customs',
+      name: '公社均粮惯例', desc: '食源 +14%、劳工满意 +10，但金币税收 -10%',
+      approval: { labor: 10, merchant: -6 },
+      mods: { foodMult: 1.14, goldMult: 0.90 }
+    },
+    {
+      id: 'free_barter_port', domain: 'econ', era: 1, unlockTech: 'barter_law',
+      name: '重商免税港', desc: '商帮订单报酬 +30%、物理仓容 +12%，但直接人头税 -18%',
+      approval: { merchant: 12, labor: -6 },
+      mods: { contractMult: 1.30, capMult: 1.12, taxYieldMult: 0.82 }
+    },
+    {
+      id: 'standard_weights', domain: 'econ', era: 2, unlockTech: 'coinage_bank',
+      name: '统一度量衡', desc: '市场买卖汇率 +10%、金币上限 +18%、建筑造价 -4%',
+      approval: { merchant: 8, artisan: 6 },
+      mods: { tradeDiscountMult: 0.90, goldCapMult: 1.18, buildCostMult: 0.96 }
+    },
+    {
+      id: 'guild_apprentices', domain: 'craft', era: 1, unlockTech: 'tribal_customs',
+      name: '行会学徒制', desc: '工坊与冶炼产率 +18%、工匠满意 +12，但粮食消耗 +6%',
+      approval: { artisan: 12, labor: -4 },
+      mods: { craftMult: 1.18, foodConsumeMult: 1.06 }
+    },
+    {
+      id: 'slag_recycling_act', domain: 'craft', era: 2, unlockTech: 'slag_cement',
+      name: '废渣强制回收令', desc: '产业网完整度额外 +12%、流域与大气恢复 +25%，但采掘微降 -6%',
+      approval: { artisan: 8, scholar: 6, labor: 4 },
+      mods: { webIntegrityBonus: 12, ecoRegenMult: 1.25, extractMult: 0.94 }
+    },
+    {
+      id: 'precision_standards', domain: 'craft', era: 3, unlockTech: 'imperial_charter',
+      name: '精密公差法典', desc: '高碳精钢与光学玻璃 +25%、工程样本 +25%，但维护耗金增加',
+      approval: { artisan: 10, scholar: 10, merchant: -6 },
+      mods: { metalCraftMult: 1.25, glassCraftMult: 1.25, specimenMult: 1.25, goldMult: 0.92 }
+    },
+    {
+      id: 'open_debate', domain: 'sci', era: 1, unlockTech: 'clay_archive',
+      name: '开放学派辩论', desc: '知识产率 +18%、知识上限 +15%、学者满意 +12，但军力 -10%',
+      approval: { scholar: 12, labor: -3 },
+      mods: { knowledgeMult: 1.18, knowledgeCapMult: 1.15, armyPowerMult: 0.90 }
+    },
+    {
+      id: 'field_empiricism', domain: 'sci', era: 2, unlockTech: 'city_academy',
+      name: '实证田野考察', desc: '地貌精采与观象台产出的实证样本 +40%、地貌勘探提速 +25%',
+      approval: { scholar: 10, artisan: 4 },
+      mods: { specimenMult: 1.40, scoutSpeedMult: 1.25 }
+    },
+    {
+      id: 'conscription_act', domain: 'def', era: 1, unlockTech: 'garrison_drill',
+      name: '公民征募令', desc: '卫士战力 +26%、走廊军事威慑 +30%，但学者与市民满意 -8',
+      approval: { labor: 4, scholar: -8, merchant: -8 },
+      mods: { armyPowerMult: 1.26, corridorMilMult: 1.30 }
+    },
+    {
+      id: 'wartime_rationing', domain: 'def', era: 2, unlockTech: 'charter_codex',
+      name: '总体动员配给', desc: '分期工程投入效率 +22%、物理仓容 +15%，但士气 -4%',
+      approval: { labor: -8, merchant: -8, artisan: 6 },
+      mods: { projectCostMult: 0.82, capMult: 1.15, moraleBonus: -4 }
+    },
+    {
+      id: 'eco_fallow_law', domain: 'eco', era: 2, unlockTech: 'irrigation_canal',
+      name: '林渔休养法', desc: '地表肥力与林地恢复 +45%、生物样本 +25%，但粗放采伐 -10%',
+      approval: { labor: 10, scholar: 8, artisan: -4 },
+      mods: { ecoBiomassRegenMult: 1.45, specimenMult: 1.20, lumberMult: 0.90 }
+    },
+    {
+      id: 'hydro_compact', domain: 'eco', era: 2, unlockTech: 'charter_codex',
+      name: '水文共治公约', desc: '流域与大气恢复 +35%、水车机械功率 +20%、观象清晰度提升',
+      approval: { scholar: 10, labor: 6 },
+      mods: { ecoHydroRegenMult: 1.35, ecoAtmoRegenMult: 1.35, waterPowerMult: 1.20 }
+    }
+  ];
+
+  // 6 组「法典共振（Synergy Combos）」——同装特定 2 张法典自动激活！
+  const CHARTER_RESONANCES = [
+    {
+      id: 'res_free_port', pair: ['free_barter_port', 'standard_weights'],
+      name: '共振 · 自由贸易港邦',
+      desc: '商帮订单冷却减半、交付订单额外赚取 +25% 金币，并使商贾满意 +8',
+      mods: { contractMult: 1.25, goldMult: 1.12 }, approval: { merchant: 8 }
+    },
+    {
+      id: 'res_lean_guild', pair: ['guild_apprentices', 'slag_recycling_act'],
+      name: '共振 · 精益工匠城',
+      desc: '产业网协同增效 +12%、全精制品产率 +14%，并使工匠满意 +8',
+      mods: { craftMult: 1.14, webSynergyBonus: 0.12 }, approval: { artisan: 8 }
+    },
+    {
+      id: 'res_enlightenment', pair: ['open_debate', 'field_empiricism'],
+      name: '共振 · 启蒙实证思潮',
+      desc: '全领域实证样本产出 ×1.45、科技破壁削减门槛提升至 32%（原 25%）',
+      mods: { specimenMult: 1.45, breakthroughPctBonus: 0.07 }, approval: { scholar: 10 }
+    },
+    {
+      id: 'res_total_mob', pair: ['conscription_act', 'wartime_rationing'],
+      name: '共振 · 总体动员体制',
+      desc: '分期奇观施工成本再降 12%、走廊军事施压 +40%，但全社会张力升高',
+      mods: { projectCostMult: 0.88, corridorMilMult: 1.40 }, approval: { labor: -5, merchant: -5 }
+    },
+    {
+      id: 'res_steady_eco', pair: ['eco_fallow_law', 'hydro_compact'],
+      name: '共振 · 稳态生态文明',
+      desc: '三域生态回复翻倍，且所有绿区生态红利再放大 ×1.35！',
+      mods: { ecoRegenMult: 1.60, ecoGreenBoost: 1.35 }, approval: { labor: 6, scholar: 6 }
+    },
+    {
+      id: 'res_industrial_precision', pair: ['precision_standards', 'field_empiricism'],
+      name: '共振 · 精密科学工业',
+      desc: '印刷坊与观象台知识产出 +25%、高碳精钢与玻璃 +18%',
+      mods: { knowledgeMult: 1.20, metalCraftMult: 1.18, glassCraftMult: 1.18 }, approval: { scholar: 6, artisan: 6 }
+    }
+  ];
+
+  // 顶层：临时紧急法令（短时强力行政阀门，有冷却与明确代价）
+  const DECREES = [
+    {
+      id: 'rush_works', era: 2, unlockTech: 'civic_classes',
+      name: '举国赶工令', duration: 90, cooldown: 240,
+      desc: '90s 内工坊/冶炼产速 +35%、分期工程成本 -15%，代价：期间劳工满意 -12',
+      mods: { craftMult: 1.35, projectCostMult: 0.85 }, approvalPenalty: { labor: -12 }
+    },
+    {
+      id: 'emergency_storage', era: 2, unlockTech: 'civic_classes',
+      name: '战略征储令', duration: 90, cooldown: 240,
+      desc: '90s 内强制征用民仓使全国物理仓容 +32%（方便吃下超大订单/高蠕变建筑），代价：市民满意 -12',
+      mods: { capMult: 1.32 }, approvalPenalty: { merchant: -12 }
+    },
+    {
+      id: 'grand_amnesty', era: 2, unlockTech: 'coinage_bank',
+      name: '大赦庆典与补贴', duration: 75, cooldown: 260,
+      cost: { gold: 220 },
+      desc: '耗费 220 金币举办城邦庆典：75s 内全体 4 大阶级满意 +14、士气 +10%',
+      mods: { moraleBonus: 10 }, approvalBonus: { labor: 14, artisan: 14, merchant: 14, scholar: 14 }
+    },
+    {
+      id: 'sky_clear_order', era: 3, unlockTech: 'scrubber_ecology',
+      name: '晴空禁烟令', duration: 90, cooldown: 260,
+      desc: '90s 内大幅恢复三域生态并令观象台知识 +45%，代价：重工冶炼短暂 -15%',
+      mods: { ecoRegenMult: 2.2, knowledgeMult: 1.20, craftMult: 0.85 }, approvalBonus: { scholar: 10 }
     }
   ];
 
   // =========================================================================
-  // 8. 星火重置阶梯（1B：Era 3 末蒸汽黎明即为正式 T1 临界重置）+ CRISPR 商店
+  // ARPA 式 1% / 10% / 25% 分期工程（3 座时代奇观 + 3 项可重复国家级基建）
+  // =========================================================================
+  const STAGED_PROJECTS = [
+    {
+      id: 'wonder_stone', kind: 'wonder', wonderKey: 'stone', era: 1, maxRank: 1,
+      unlockTech: 'stone_wonder_plan',
+      name: '巨石观象奇观', oceanName: '玄武潮汐圣碑',
+      desc: '石器时代标志性巨构（1%/10%/25% 分期投入）：建成后全产出 +6%、知识上限 +15%、解锁文旅税收阶位',
+      totalCost: { stone: 900, lumber: 650, pottery_brick: 65, tools: 45 },
+      scale: 1.10,
+      rankBonusDesc: '全产 +6%，知识上限 +15%，奇观阶位 +4'
+    },
+    {
+      id: 'wonder_bronze', kind: 'wonder', wonderKey: 'bronze', era: 2, maxRank: 1,
+      unlockTech: 'bronze_wonder_plan',
+      name: '青铜通海大灯塔', oceanName: '热泉导流灯塔',
+      desc: '青铜时代标志性巨构（分期投入）：建成后全产出 +8%、金币上限 +25%、商帮订单报酬 +20%',
+      totalCost: { pottery_brick: 190, bronze: 85, resin_goods: 32, gold: 2600 },
+      scale: 1.10,
+      rankBonusDesc: '全产 +8%，金币上限 +25%，订单 +20%，奇观阶位 +4'
+    },
+    {
+      id: 'wonder_iron', kind: 'wonder', wonderKey: 'iron', era: 3, maxRank: 1,
+      unlockTech: 'iron_wonder_plan',
+      name: '星火大熔炉穹顶', oceanName: '深渊热核穹顶',
+      desc: '铁器时代标志性巨构（分期投入）：建成后全产出 +12%、全上限 +22%、产业网完整度 +10%',
+      totalCost: { pottery_brick: 360, iron: 160, steel: 135, glass: 65, gold: 8200 },
+      scale: 1.10,
+      rankBonusDesc: '全产 +12%，全上限 +22%，产业网 +10%，奇观阶位 +4'
+    },
+    {
+      id: 'proj_canal_toll', kind: 'infra', era: 2, maxRank: 12,
+      unlockTech: 'canal_toll_project',
+      name: '大运河关税局', oceanName: '深海洋流关税枢纽',
+      desc: '可重复分期基建（低蠕变 1.08）：每完成 1 级，金币上限 +12%、商帮订单收益 +10%',
+      totalCost: { pottery_brick: 95, bronze: 34, gold: 1250 },
+      scale: 1.08,
+      rankBonusDesc: '每级：金币上限 +12%，订单收益 +10%'
+    },
+    {
+      id: 'proj_civic_monument', kind: 'infra', era: 2, maxRank: 12,
+      unlockTech: 'canal_toll_project',
+      name: '文明纪元丰碑', oceanName: '深海纪元浮雕碑',
+      desc: '可重复分期基建（低蠕变 1.08）：每完成 1 级，士气上限 +2%、剧场商旅文旅税 +18%',
+      totalCost: { stone: 720, pottery_brick: 85, resin_goods: 18, gold: 950 },
+      scale: 1.08,
+      rankBonusDesc: '每级：士气上限 +2%，文旅税 +18%'
+    },
+    {
+      id: 'proj_encyclopedia', kind: 'infra', era: 3, maxRank: 12,
+      unlockTech: 'imperial_encyclopedia',
+      name: '皇家大典编纂', oceanName: '深海全域总典编纂',
+      desc: '可重复分期基建（低蠕变 1.07）：每完成 1 级，全局知识上限 +14%、学者产速 +8%',
+      totalCost: { lumber: 1400, glass: 28, steel: 42, gold: 2800 },
+      scale: 1.07,
+      rankBonusDesc: '每级：知识上限 +14%，学者产速 +8%'
+    }
+  ];
+
+  // =========================================================================
+  // 星火重置（T1_CRITICAL 闭环 + T2/T3 预留）+ CRISPR 元成长 + 0-4★ 挑战基因
   // =========================================================================
   const PRESTIGE_TIERS = {
     T1_CRITICAL: {
-      id: 'T1_CRITICAL',
-      era: 3,
-      unlockTech: 'dawn_of_steam',
-      name: '临界星火协议',
-      oceanName: '深海临界星火协议',
-      desc: '铭刻本轮文明基因与知识图谱，重置世界并收割「星火余烬」与「成就专精」，用于购买永久 CRISPR 基因改造。',
-      rewards: ['embers', 'mastery']
+      id: 'T1_CRITICAL', name: '临界星火重置', unlockTech: 'spark_ignition', implemented: true,
+      desc: '在铁器与机械时代终局点燃文明星火，沉淀「星火余烬」与专精，开启新物种与 CRISPR 基因改造'
     },
     T2_BIOSEED: {
-      id: 'T2_BIOSEED',
-      era: 6,
-      implemented: false,
-      name: '生物种子方舟',
-      oceanName: '深海方舟播火',
-      desc: '预留：Era 6 发射方舟移民新星球 Biome，收割基因源质（Phage）并携带特质。',
-      rewards: ['embers', 'phage', 'mastery', 'planetBiome']
+      id: 'T2_BIOSEED', name: '星际方舟迁徙', unlockTech: 'future_bioseed', implemented: false,
+      desc: '预留 Era 5–6 跨星球重置阶位'
     },
     T3_SINGULARITY: {
-      id: 'T3_SINGULARITY',
-      era: 7,
-      implemented: false,
-      name: '奇点星火跃迁',
-      oceanName: '奇点深空跃迁',
-      desc: '预留：Era 7 注入戴森能量跨入平行宇宙，收割奇点暗能并切换宇宙法则。',
-      rewards: ['embers', 'phage', 'darkSparks', 'universe']
+      id: 'T3_SINGULARITY', name: '戴森奇点跃迁', unlockTech: 'future_singularity', implemented: false,
+      desc: '预留 Era 7 跨宇宙重置阶位'
     }
   };
 
-  // CRISPR 永久基因改造目录（消耗星火余烬 Embers）
   const CRISPR_UPGRADES = [
-    {
-      id: 'creep', name: '结构优化（Creep）', maxLevel: 5,
-      costs: [40, 90, 180, 320, 520],
-      descPerLevel: '全部建筑涨价指数每级 -0.01（最高 -0.05）'
-    },
-    {
-      id: 'store', name: '空间折叠（Spatial）', maxLevel: 4,
-      costs: [50, 120, 240, 420],
-      descPerLevel: '按持有星火余烬比例永久扩大仓储与书库容积'
-    },
-    {
-      id: 'crafty', name: '精密工匠（Crafty）', maxLevel: 3,
-      costs: [60, 150, 300],
-      descPerLevel: '1级自动工坊 2× 速；2级成品效率 1.5×；3级成品效率 2.0×'
-    },
-    {
-      id: 'queue', name: '统筹架构（Architect）', maxLevel: 2,
-      costs: [45, 130],
-      descPerLevel: '1级建造队列 +2；2级建造队列容量翻倍'
-    },
-    {
-      id: 'evolve', name: '基因记忆（Morphogenesis）', maxLevel: 4,
-      costs: [35, 85, 170, 300],
-      descPerLevel: '降低史前演化花费并加快早期基础积累'
-    }
+    { id: 'creep', name: '遗传记忆（降蠕变）', maxLevel: 5, costs: [25, 65, 160, 380, 750], desc: '每级降低全部建筑造价蠕变 -0.015（直击高蠕变陡墙！）' },
+    { id: 'store', name: '空间折叠仓储', maxLevel: 4, costs: [40, 110, 260, 480], desc: '让持有星火余烬按比例永久放大物理仓容池与知识/金币上限' },
+    { id: 'crafty', name: '精工基因强化', maxLevel: 3, costs: [35, 85, 140], desc: '1 级：工坊精制提速 ×1.5；2/3 级：不增原料耗费净产率 ×1.35 / ×1.75' },
+    { id: 'queue', name: '并行统筹中枢', maxLevel: 2, costs: [55, 135], desc: '1 级：建造队列 +2 格；2 级：队列翻倍' },
+    { id: 'evolve', name: '快速演化编码', maxLevel: 4, costs: [15, 40, 90, 180], desc: '大幅加速 Era 0 史前演化并降低分叉 DNA 成本 -15%/级' },
+    { id: 'web_mastery', name: '产业网协同记忆', maxLevel: 3, costs: [45, 120, 280], desc: '每级永久提升产业网完整度基准 +6% 与实证样本产出 +20%' }
   ];
 
-  // 0–4 星挑战开关（对标 Evolve 挑战星级，提高余烬与专精回报）
   const CHALLENGE_MODS = [
-    { id: 'no_manual_trade', name: '自给自足', desc: '禁用手动市集/易物即时买卖（保留被动商路）' },
-    { id: 'harsh_winter',    name: '严酷季候', desc: '冬季与恶劣天气惩罚 +35%' },
-    { id: 'no_ember_prod',   name: '无余烬增幅', desc: '关闭星火余烬全局产率加成（仅留 CRISPR）' },
-    { id: 'iron_will',       name: '钢铁意志', desc: '全建筑涨价指数 +0.02、邻邦军力 +20%' }
+    { id: 'no_market_buy', name: '自力更生（禁市场采购）', desc: '禁止从市场直接用金币买基础料（仍可接商帮订单）' },
+    { id: 'no_manual_craft', name: '纯机械分工（禁手动精制）', desc: '禁止手动点击合成精制品，全部依赖工坊/窑炉/高炉产出' },
+    { id: 'no_ember_prod', name: '无烬开荒（禁余烬产率）', desc: '屏蔽星火余烬的全局产率加成（保留 CRISPR 机制）' },
+    { id: 'harsh_ecology', name: '脆弱生物圈（严苛生态）', desc: '三域生态消耗提高 +35%，逼迫早期精耕闭环' }
   ];
 
-  const GOV_BY_ID = Object.fromEntries(GOVERNMENTS.map(g => [g.id, g]));
-  const NEIGHBOR_BY_ID = Object.fromEntries(NEIGHBORS.map(n => [n.id, n]));
-  const POWER_MODULE_BY_ID = Object.fromEntries(POWER_MODULES.map(m => [m.id, m]));
-  const BARTER_BY_ID = Object.fromEntries(BARTER_TRADES.map(t => [t.id, t]));
-  const SCOUT_BY_ID = Object.fromEntries(SCOUT_MISSIONS.map(m => [m.id, m]));
-  const DOCTRINE_BY_ID = Object.fromEntries(DOCTRINES.map(d => [d.id, d]));
-  const DILEMMA_BY_ID = Object.fromEntries(DILEMMA_EVENTS.map(e => [e.id, e]));
+  const SURVEY_NODE_BY_ID = Object.fromEntries(SURVEY_NODES.map(n => [n.id, n]));
+  const STORAGE_PRESET_BY_ID = Object.fromEntries(STORAGE_PRESETS.map(p => [p.id, p]));
+  const PROCESS_SLOT_BY_ID = Object.fromEntries(PROCESS_SLOTS.map(s => [s.id, s]));
+  const ECO_DOMAIN_BY_ID = Object.fromEntries(ECO_DOMAINS.map(e => [e.id, e]));
+  const POLITY_BY_ID = Object.fromEntries(POLITIES.map(p => [p.id, p]));
+  const MARKET_SHIFT_BY_ID = Object.fromEntries(MARKET_SHIFTS.map(m => [m.id, m]));
+  const CORRIDOR_POSTURE_BY_ID = Object.fromEntries(CORRIDOR_POSTURES.map(c => [c.id, c]));
+  const CLASS_BY_ID = Object.fromEntries(SOCIAL_CLASSES.map(c => [c.id, c]));
+  const REGIME_BY_ID = Object.fromEntries(REGIMES.map(r => [r.id, r]));
+  const CHARTER_BY_ID = Object.fromEntries(CHARTERS.map(c => [c.id, c]));
+  const DECREE_BY_ID = Object.fromEntries(DECREES.map(d => [d.id, d]));
+  const PROJECT_BY_ID = Object.fromEntries(STAGED_PROJECTS.map(p => [p.id, p]));
   const CRISPR_BY_ID = Object.fromEntries(CRISPR_UPGRADES.map(c => [c.id, c]));
 
   return {
-    WONDERS,
-    GOVERNMENTS,
-    NEIGHBORS,
-    POWER_MODULES,
-    BARTER_TRADES,
-    SCOUT_MISSIONS,
-    DOCTRINES,
-    DILEMMA_EVENTS,
+    SURVEY_NODES,
+    STORAGE_PRESETS,
+    ECO_DOMAINS,
+    PROCESS_SLOTS,
+    POLITIES,
+    MARKET_SHIFTS,
+    CORRIDOR_POSTURES,
+    SOCIAL_CLASSES,
+    REGIMES,
+    CHARTERS,
+    CHARTER_RESONANCES,
+    DECREES,
+    STAGED_PROJECTS,
     PRESTIGE_TIERS,
     CRISPR_UPGRADES,
     CHALLENGE_MODS,
-    GOV_BY_ID,
-    NEIGHBOR_BY_ID,
-    POWER_MODULE_BY_ID,
-    BARTER_BY_ID,
-    SCOUT_BY_ID,
-    DOCTRINE_BY_ID,
-    DILEMMA_BY_ID,
+    SURVEY_NODE_BY_ID,
+    STORAGE_PRESET_BY_ID,
+    PROCESS_SLOT_BY_ID,
+    ECO_DOMAIN_BY_ID,
+    POLITY_BY_ID,
+    MARKET_SHIFT_BY_ID,
+    CORRIDOR_POSTURE_BY_ID,
+    CLASS_BY_ID,
+    REGIME_BY_ID,
+    CHARTER_BY_ID,
+    DECREE_BY_ID,
+    PROJECT_BY_ID,
     CRISPR_BY_ID
   };
 });

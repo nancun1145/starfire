@@ -1,611 +1,406 @@
-// 星火 Sim Core V2 · 无头真实策略自动玩家（纯通过 UISnapshot + dispatch 游玩，零作弊）
+// 星火 Sim Core V3 · 无头自动玩家压测机器人（自动玩通 Era 0 → Era 1 石器 → Era 2 青铜 → Era 3 铁器机械 → T1 星火点火）
 'use strict';
 
 const SIM = require('../../js/sim/index');
-const DATA = SIM.data;
+const D = SIM.data;
 
-function runBotPlaythrough(options) {
-  const opts = options || {};
+function runSpeciesSimulation(speciesId, opts) {
+  const o = opts || {};
+  const maxSimSec = o.maxSimSec || 36000; // 10h safety cap
+  const includeEra0 = o.includeEra0 !== undefined ? !!o.includeEra0 : true;
   const eng = SIM.createEngine({
-    origin: opts.origin || { speciesId: 'homo_sapiens' },
-    prestige: opts.prestige || null,
-    challenges: opts.challenges || null,
-    seed: opts.seed || 20261211,
-    disableRandomEvents: opts.disableRandomEvents || false,
-    disableRaids: opts.disableRaids || false
+    skipEvolution: !includeEra0,
+    speciesId,
+    habitat: o.habitat,
+    planetSeed: o.planetSeed || 104729,
+    prestige: o.prestige,
+    challenges: o.challenges
   });
 
-  const maxSimSec = opts.maxSimSec || 12 * 3600; // 最长模拟 12 小时防死循环
-  const stepSec = opts.stepSec || 5;
-  const strategy = opts.strategy || 'balanced';
-  const buildWonders = opts.buildWonders !== false;
+  const milestones = { era0Sec: 0, era1Sec: null, era2Sec: null, era3Sec: null, totalSec: null };
+  let peakGlobalMult = 1.0;
 
-  const metrics = {
-    speciesId: eng.state.origin.speciesId,
-    habitat: eng.state.origin.habitat,
-    isAquatic: eng.profile.isAquatic,
-    cladeRuleId: eng.profile.cladeRuleId,
-    completed: false,
-    era2Sec: null,
-    era3Sec: null,
-    steamDawnSec: null,
-    starvingSec: 0,
-    peakGlobalBase: 1.0,
-    peakGlobalFinal: 1.0,
-    peakPop: 1,
-    maxLibrariesBeforeAcademy: 0,
-    maxLibrariesTotal: 0,
-    minMorale: 100,
-    wondersBuilt: { stone: 0, bronze: 0, iron: 0 },
-    unified: false,
-    finalBuildings: {},
-    bottleneckSamples: {}
+  // 若开启 Era 0，用真实点击 + 买细胞结构 + 选对应物种演化分叉玩通 Era 0
+  if (includeEra0) {
+    const sp = D.SPECIES_BY_ID[speciesId];
+    const g = D.GENERA_BY_ID[sp.genusId];
+    const isAq = D.isAquaticSpecies(speciesId);
+    const branchPlan = [
+      'fluid_membrane',
+      'chemosynthesis',
+      'kingdom_' + g.kingdom,
+      isAq ? 'medium_ocean' : 'medium_land',
+      isAq ? (g.kingdom === 'plant' ? 'body_plant_ocean' : 'body_aquatic_animal')
+        : (g.kingdom === 'plant' ? 'body_plant_land' : (g.kingdom === 'fungi' ? 'body_fungi' : 'body_' + sp.genusId))
+    ];
+    let t0 = 0;
+    while (eng.state.era === 0 && t0 < 1200) {
+      // 模拟玩家温和点击（每秒约 1.8 次）
+      eng.dispatch({ type: 'evo_click', target: 'rna' });
+      if (eng.state.evo.rna >= 4 && eng.state.evo.dna < SIM.formulas.computeEvoStats(eng.state).dnaCap) {
+        eng.dispatch({ type: 'evo_click', target: 'dna' });
+      }
+      // 优先推进分叉或神经觉醒
+      if (eng.state.evo.step < 5) {
+        eng.dispatch({ type: 'evo_choose_branch', branchId: branchPlan[eng.state.evo.step] });
+      } else {
+        eng.dispatch({ type: 'evo_awaken', speciesId });
+      }
+      // 买细胞结构
+      const ui0 = eng.getUISnapshot();
+      if (ui0.era === 0) {
+        const order = ['organelles', 'nucleus', 'membrane', 'eukaryote', 'mitochondria'];
+        for (const sid of order) {
+          const st = ui0.evolution.structs.find(x => x.id === sid);
+          if (st && st.affordable && st.count < (sid === 'mitochondria' ? 3 : 6)) {
+            eng.dispatch({ type: 'evo_buy', structId: sid });
+          }
+        }
+      }
+      eng.step(1);
+      t0 += 1;
+    }
+    milestones.era0Sec = Math.round(eng.state.simTime);
+  }
+
+  // Era 1–3 主循环（每 2s 决策一次，极速且拟人）
+  const stepDt = 2;
+  let elapsed = 0;
+  let prevEra = eng.state.era;
+
+  while (elapsed < maxSimSec && !eng.state.techs.spark_ignition) {
+    const s = eng.state;
+    const comp = eng.getComputed();
+    const prof = eng.getProfile();
+    const gMult = SIM.prestige.getGlobalMult(s.prestige, s.challenges) * comp.morale.prodMult * (comp.web.synergyMult || 1);
+    if (gMult > peakGlobalMult) peakGlobalMult = gMult;
+
+    // 1. 早期轻度手采（前 90 秒）
+    if (elapsed < 90) {
+      if ((s.res.lumber || 0) < 25) eng.dispatch({ type: 'gather', resId: 'lumber' });
+      if ((s.res.stone || 0) < 20) eng.dispatch({ type: 'gather', resId: 'stone' });
+      if ((s.res.food || 0) < 20) eng.dispatch({ type: 'gather', resId: 'food' });
+    }
+
+    // 2. 处理阶级请愿事件
+    if (s.activeEvent) {
+      const ok = eng.dispatch({ type: 'resolve_event', optionId: 'relief' }).ok;
+      if (!ok) eng.dispatch({ type: 'resolve_event', optionId: 'enforce' });
+    }
+
+    // 3. 支柱 ① 自动勘探新地貌 + 精采切换
+    const ui = eng.getUISnapshot();
+    if (ui.survey.unlocked && !ui.survey.expeditionRunning && ui.survey.undiscoveredCount > 0) {
+      eng.dispatch({ type: 'survey_expedition' });
+    }
+    // 根据时代挑选最优地貌节点并切换精采（补陶土/锡砂/硅砂与样本）
+    if (ui.survey.unlocked) {
+      const desiredNodes = s.era === 1
+        ? ['copper_vein', 'clay_shoal', 'flint_outcrop', 'alluvial_grove']
+        : (s.era === 2
+          ? ['tin_placer', 'copper_vein', 'fossil_bed', 'clay_shoal', 'flint_outcrop']
+          : ['magnetite_seam', 'coal_basin', 'quartz_ridge', 'tin_placer', 'copper_vein']);
+      const picked = desiredNodes.filter(id => s.discoveredNodes.includes(id)).slice(0, ui.survey.maxActiveNodes);
+      for (const cur of s.activeNodes.slice()) {
+        if (!picked.includes(cur)) eng.dispatch({ type: 'toggle_node', nodeId: cur });
+      }
+      for (const want of picked) {
+        if (!s.activeNodes.includes(want)) eng.dispatch({ type: 'toggle_node', nodeId: want });
+        if (ui.survey.canModeSwitch) {
+          const wantMode = ['flint_outcrop', 'clay_shoal', 'tin_placer', 'quartz_ridge', 'fossil_bed'].includes(want) ? 'precision' : 'coarse';
+          if (s.nodeModes[want] !== wantMode) eng.dispatch({ type: 'set_node_mode', nodeId: want, mode: wantMode });
+        }
+      }
+    }
+
+    // 4. 支柱 ③ 自动配成高完整度闭环产业网
+    if (ui.ecology.unlocked) {
+      const setProc = (sl, rt) => { if (s.processRoutes[sl] !== rt) eng.dispatch({ type: 'set_process_route', slotId: sl, routeId: rt }); };
+      if (s.techs.slag_cement) setProc('masonry_proc', 'slag_cement_route');
+      else if (s.techs.pottery_kiln) setProc('masonry_proc', 'kiln_brick');
+
+      if (s.techs.irrigation_canal) setProc('agri_proc', 'intensive_terrace');
+      else if (s.techs.pottery_kiln) setProc('agri_proc', 'ash_rotation');
+
+      if (s.techs.coking_process && (s.res.coal || 0) > 40) setProc('charcoal_proc', 'coking_route');
+      else if (s.techs.retort_kiln) setProc('charcoal_proc', 'retort_charcoal');
+
+      if (s.techs.steel_crucible) {
+        setProc('smelt_proc', s.eco.atmo < 55 ? 'hydro_reduction' : 'overdrive_blast');
+      }
+      if (s.techs.optical_glass) setProc('port_glass_proc', 'optical_closed_loop');
+      else if (s.techs.retort_kiln) setProc('port_glass_proc', 'tar_waterproof');
+    }
+
+    // 5. 支柱 ⑤ 体制与法典共振配置（走学院理性共和 + 启蒙思潮 + 精益工匠城）
+    if (ui.governance.unlocked) {
+      if (s.techs.civic_classes && s.regime === 'tribal_council') {
+        eng.dispatch({ type: 'set_regime', regimeId: 'rational_republic' });
+      }
+      const wantCharters = ['open_debate', 'field_empiricism', 'guild_apprentices', 'slag_recycling_act', 'standard_weights'];
+      for (const cid of wantCharters) {
+        if (s.equippedCharters.length >= ui.governance.maxCharterSlots) break;
+        const ch = ui.governance.charters.find(x => x.id === cid);
+        if (ch && !ch.equipped) eng.dispatch({ type: 'equip_charter', charterId: cid });
+      }
+      if (ui.governance.taxUnlocked) {
+        const targetTax = (s.res.gold || 0) < (comp.caps.gold || 500) * 0.45 ? 18 : 12;
+        if (s.taxRate !== targetTax) eng.dispatch({ type: 'set_tax', rate: targetTax });
+      }
+    }
+
+    // 6. 支柱 ④ 商帮订单接单/交单 + 走廊驻留 + 整合
+    if (ui.trade.unlocked) {
+      for (const ord of ui.trade.activeContracts) {
+        if (ord.canDeliver) eng.dispatch({ type: 'deliver_contract', contractId: ord.id });
+      }
+      if (ui.trade.activeContracts.length < ui.trade.maxActiveContracts && ui.trade.availableContracts.length > 0) {
+        const best = ui.trade.availableContracts.find(c => !D.CRAFT_RES_BY_ID[c.reqRes] || (s.res[c.reqRes] || 0) >= c.reqAmt * 0.5) || ui.trade.availableContracts[0];
+        if (best) eng.dispatch({ type: 'accept_contract', contractId: best.id });
+      }
+      for (const rid of ['lumber', 'stone', 'food']) {
+        const cap = comp.caps[rid] || 0;
+        if (cap > 0 && (s.res[rid] || 0) > cap * 0.92 && (s.res.gold || 0) < (comp.caps.gold || 500) * 0.85) {
+          eng.dispatch({ type: 'market_trade', side: 'sell', resId: rid, amount: 40 });
+        }
+      }
+      if (ui.trade.corridorsUnlocked) {
+        for (const p of ui.trade.polities) {
+          if (p.canUnify) eng.dispatch({ type: 'unify_polity', polityId: p.id, mode: 'influence' });
+          else if (p.canBuyout) eng.dispatch({ type: 'unify_polity', polityId: p.id, mode: 'buyout' });
+          else if (!p.unified && p.posture === 'idle' && ui.trade.usedCorridors < ui.trade.maxCorridorSlots) {
+            eng.dispatch({ type: 'set_corridor_posture', polityId: p.id, posture: p.id === 'river_league' ? 'academic_exchange' : 'trade_monopoly' });
+            ui.trade.usedCorridors++;
+          }
+        }
+      }
+    }
+
+    // 7. 实证样本智能使用：有卡知识上限的科技就破壁，否则入馆扩上限
+    for (const tk of ui.techsAvailable) {
+      if (tk.canBreakthrough && tk.cost.knowledge && tk.cost.knowledge > comp.caps.knowledge * 0.82) {
+        eng.dispatch({ type: 'specimen_breakthrough', techId: tk.id });
+      }
+    }
+    for (const sp of ui.specimens) {
+      if (sp.canArchive && sp.amount >= 2) {
+        eng.dispatch({ type: 'specimen_archive', domain: sp.id });
+      }
+    }
+
+    // 8. 优先研发所有负担得起的科技
+    for (const tk of ui.techsAvailable) {
+      if (tk.affordable) {
+        eng.dispatch({ type: 'research', techId: tk.id });
+      }
+    }
+
+    // 9. 智能手搓关键精制品（把溢流原材压成当前稀缺精制品）
+    if (!(s.challenges && s.challenges.no_manual_craft)) {
+      const craftTargets = [
+        ['tools', 12], ['fabric', 10], ['pottery_brick', 30], ['bronze', 24],
+        ['resin_goods', 14], ['iron', 28], ['steel', 36], ['glass', 24]
+      ];
+      for (const [cid, want] of craftTargets) {
+        if (D.CRAFT_RES_BY_ID[cid].unlockTech && !s.techs[D.CRAFT_RES_BY_ID[cid].unlockTech]) continue;
+        if ((s.res[cid] || 0) < want) {
+          eng.dispatch({ type: 'craft', craftId: cid, amount: 3 });
+        }
+      }
+    }
+
+    // 10. 支柱 ② 物理仓容智能切换
+    const needCapBoost = ui.techsAvailable.some(tk => Object.entries(tk.cost).some(([r, v]) => D.BASE_RES_BY_ID[r] && D.BASE_RES_BY_ID[r].storageType === 'bulk' && v > (comp.caps[r] || 0)));
+    const wantPreset = (s.res.food || 0) < 18 ? 'eco_safe' : (needCapBoost ? 'build_surge' : 'balanced');
+    if (s.storagePreset !== wantPreset) eng.dispatch({ type: 'set_storage_preset', presetId: wantPreset });
+
+    // 11. 智能建造策略（高蠕变停建，优先接力新建筑 + 补齐知识上限 & 仓容 & 金库 & 人口）
+    const nextKnowGoal = ui.techsAvailable.reduce((m, tk) => (tk.cost.knowledge ? Math.min(m, tk.cost.knowledge) : m), Infinity);
+    const needKnowCap = isFinite(nextKnowGoal) && nextKnowGoal > (comp.caps.knowledge || 0) * 0.96;
+    const needGoldCap = ui.techsAvailable.some(tk => tk.cost.gold && tk.cost.gold > (comp.caps.gold || 0) * 0.95);
+    const needPop = s.pop >= comp.popInfo.popCap;
+
+    const buildPriorities = [];
+    // 11a. 必须先建的核心功能首座
+    for (const must1 of ['workshop', 'kiln', 'hearth_circle', 'archive', 'barter_post', 'metal_mine', 'bronze_smelter', 'treasury_bank', 'harbor_wharf', 'academy', 'luxury_atelier', 'amphitheatre', 'observatory', 'blast_furnace', 'coal_mine', 'glass_works', 'printing_hall', 'scrubber_basin', 'watermill', 'forest_nursery', 'irrigation', 'sawmill', 'stone_works']) {
+      if ((s.buildings[must1] || 0) === 0) buildPriorities.push(must1);
+    }
+    // 11b. 缺知识上限 → 5 类互补知识建筑 + 皇家大典分期工程！
+    if (needKnowCap) {
+      buildPriorities.push('printing_hall', 'observatory', 'academy', 'archive', 'hearth_circle');
+      if (s.techs.imperial_encyclopedia) eng.dispatch({ type: 'invest_project', projectId: 'proj_encyclopedia', pct: 25 });
+    }
+    // 11c. 缺金币上限 → 5 条金税建筑 + 运河关税
+    if (needGoldCap) {
+      buildPriorities.push('treasury_bank', 'tenement', 'townhouse', 'harbor_wharf', 'amphitheatre', 'barter_post');
+      if (s.techs.canal_toll_project) eng.dispatch({ type: 'invest_project', projectId: 'proj_canal_toll', pct: 25 });
+    }
+    // 11d. 缺仓容
+    if (needCapBoost || comp.storagePool.usedVol > comp.storagePool.totalBulkVol * 0.82) {
+      buildPriorities.push('iron_warehouse', 'timber_storehouse', 'amphora_depot', 'cellar');
+    }
+    // 11e. 缺人口 → 按新接力住宅优先
+    if (needPop) {
+      buildPriorities.push('tenement', 'townhouse', 'longhouse', 'hut');
+    }
+    // 11f. 常规产能扩建（尊重高蠕变，粗放老建筑有合理软顶）
+    const softCaps = {
+      hut: 5, longhouse: 5, townhouse: 6, tenement: 6,
+      cellar: 4, amphora_depot: 5, timber_storehouse: 6, iron_warehouse: 6,
+      lumber_camp: 4, quarry_pit: 4, hearth_circle: 4, barter_post: 3,
+      farm: prof.cladeRuleId === 'carnivore_hunt' ? 1 : 6,
+      hunting_camp: prof.cladeRuleId === 'carnivore_hunt' ? 5 : 3,
+      pasture: 3, irrigation: 3, forest_nursery: 3, watermill: 4,
+      sawmill: 5, stone_works: 5, metal_mine: 6, coal_mine: 5,
+      workshop: 5, kiln: 4, bronze_smelter: 5, luxury_atelier: 3,
+      blast_furnace: 5, glass_works: 4, steam_engine: 2, scrubber_basin: 3,
+      archive: 10, academy: 6, observatory: 5, printing_hall: 5,
+      treasury_bank: 6, harbor_wharf: 4, amphitheatre: 4, garrison: 3
+    };
+    buildPriorities.push(
+      'hearth_circle', 'academy', 'observatory', 'printing_hall', 'archive',
+      'farm', 'hunting_camp', 'pasture', 'sawmill', 'stone_works', 'metal_mine', 'coal_mine',
+      'workshop', 'kiln', 'bronze_smelter', 'blast_furnace', 'glass_works', 'watermill',
+      'treasury_bank', 'harbor_wharf', 'amphitheatre', 'luxury_atelier', 'scrubber_basin',
+      'forest_nursery', 'irrigation', 'lumber_camp', 'quarry_pit', 'cellar',
+      'amphora_depot', 'timber_storehouse', 'iron_warehouse',
+      'hut', 'longhouse', 'townhouse', 'tenement', 'garrison'
+    );
+
+    let builtThisTick = 0;
+    const seenB = new Set();
+    for (const bid of buildPriorities) {
+      if (builtThisTick >= 2 || seenB.has(bid)) continue;
+      seenB.add(bid);
+      const bObj = ui.buildings.find(x => x.id === bid);
+      if (!bObj || !bObj.affordable) continue;
+      const capLim = (needKnowCap && ['archive', 'academy', 'observatory', 'printing_hall'].includes(bid))
+        ? (softCaps[bid] || 6) + 4
+        : (softCaps[bid] || 5);
+      if (bObj.count >= capLim) continue;
+      if (eng.dispatch({ type: 'build', buildingId: bid }).ok) builtThisTick++;
+    }
+
+    // 11g. 分期奇观推进（顺手消耗溢流资源）
+    for (const pid of ['wonder_stone', 'wonder_bronze', 'wonder_iron', 'proj_encyclopedia', 'proj_canal_toll']) {
+      const pr = ui.projects.find(p => p.id === pid);
+      if (!pr || pr.maxed) continue;
+      if (pr.kind === 'infra' && pr.rank >= 5) continue;
+      if (pr.affordable25) eng.dispatch({ type: 'invest_project', projectId: pid, pct: 25 });
+      else if (pr.affordable10) eng.dispatch({ type: 'invest_project', projectId: pid, pct: 10 });
+    }
+
+    // 12. 拟人智能人口分配（确保 0 饥荒 + 覆盖冶金/科研/商贸/采矿）
+    rebalanceJobs(eng);
+
+    eng.step(stepDt);
+    elapsed += stepDt;
+
+    if (eng.state.era !== prevEra) {
+      if (eng.state.era === 2 && milestones.era1Sec === null) milestones.era1Sec = Math.round(elapsed);
+      if (eng.state.era === 3 && milestones.era2Sec === null) milestones.era2Sec = Math.round(elapsed - (milestones.era1Sec || 0));
+      prevEra = eng.state.era;
+    }
+  }
+
+  const finished = !!eng.state.techs.spark_ignition;
+  if (finished) {
+    milestones.era3Sec = Math.round(elapsed - (milestones.era1Sec || 0) - (milestones.era2Sec || 0));
+    milestones.totalSec = Math.round(eng.state.simTime);
+  }
+
+  const finalComp = eng.getComputed();
+  return {
+    speciesId,
+    speciesName: eng.state.origin.speciesName,
+    isAquatic: eng.getProfile().isAquatic,
+    clade: eng.getProfile().cladeRuleId,
+    affix: eng.state.origin.planetAffixName,
+    finished,
+    eraReached: eng.state.era,
+    milestones,
+    starvationSec: Math.round(eng.state.stats.starvationSec),
+    peakPop: eng.state.stats.peakPop,
+    peakGlobalMult: Math.round(peakGlobalMult * 100) / 100,
+    webIntegrity: finalComp ? finalComp.web.integrity : 0,
+    eco: Object.assign({}, eng.state.eco),
+    archives: eng.state.buildings.archive || 0,
+    academies: eng.state.buildings.academy || 0,
+    observatories: eng.state.buildings.observatory || 0,
+    printHalls: eng.state.buildings.printing_hall || 0,
+    contractsDone: eng.state.stats.contractsCompleted,
+    specimensUsed: eng.state.stats.specimensUsed,
+    resetEmbers: SIM.prestige.estimateResetReward(eng.state, 'T1_CRITICAL').embers,
+    state: eng.state
+  };
+}
+
+function rebalanceJobs(eng) {
+  const s = eng.state;
+  const comp = eng.getComputed();
+  const caps = comp.popInfo.jobCaps;
+  const pop = s.pop;
+  if (pop <= 0) return;
+
+  for (const j of D.JOBS) s.jobs[j.id] = 0;
+  let rem = pop;
+  const put = (id, wantAdd) => {
+    const jdef = D.JOB_BY_ID[id];
+    if (!jdef || (jdef.unlockTech && !s.techs[jdef.unlockTech])) return 0;
+    const cur = s.jobs[id] || 0;
+    const room = Math.max(0, (caps[id] || 0) - cur);
+    const n = Math.min(rem, room, Math.max(0, Math.floor(wantAdd)));
+    s.jobs[id] = cur + n;
+    rem -= n;
+    return n;
   };
 
-  function getResMap(ui) {
-    const m = {};
-    for (const r of ui.resources) m[r.id] = r;
-    for (const c of ui.crafts) m[c.id] = c;
-    return m;
-  }
+  // 1. 粮食底座（保障 0 饥荒）
+  const isFungi = eng.getProfile().cladeRuleId === 'fungi_compost';
+  const isCarn = eng.getProfile().cladeRuleId === 'carnivore_hunt';
+  const foodNeed = isCarn ? Math.max(1, Math.ceil(pop * 0.28)) : (isFungi ? Math.max(1, Math.ceil(pop * 0.22)) : Math.max(1, Math.ceil(pop * 0.28)));
+  put('farmer', foodNeed);
+  if (isCarn && s.techs.garrison_drill) put('soldier', Math.min(3, Math.ceil(pop * 0.14)));
 
-  function getBldMap(ui) {
-    const m = {};
-    for (const b of ui.buildings) m[b.id] = b;
-    return m;
-  }
+  // 1b. 低人口期先保底 1 林木 + 1 采石，防断料
+  put('lumberjack', 1);
+  if (s.techs.quarrying) put('quarry', 1);
 
-  function pickTargetTech(ui) {
-    if (!ui.techs.available.length) return null;
-    // 优先核心进度科技（非奇观蓝图优先，直到末期顺带买奇观）
-    const priorityIds = [
-      'club', 'bone_tools', 'shelter', 'fire', 'basketry', 'sundial', 'farming',
-      'stone_axe', 'quarrying', 'storage', 'drying_smoke', 'cordage', 'oral_tradition',
-      'workshop_tech', 'pottery', 'prospecting', 'high_kiln', 'alloy_ratio_trials', 'dawn_of_bronze',
-      'tin_prospecting', 'bronze_smelting', 'brick_firing', 'clay_tablets', 'coinage',
-      'agora_market', 'city_charter', 'river_wharf', 'bronze_levy', 'standard_weights', 'dawn_of_iron',
-      'bloomery_iron', 'coal_prospecting', 'deep_iron_mining', 'blast_furnace_tech', 'pozzolan_cement',
-      'glass_blowing', 'provincial_governor', 'imperial_academy', 'steel_carburizing',
-      'mechanical_power', 'movable_type', 'optical_astronomy', 'precision_machinery',
-      'coke_smelting', 'scientific_method', 'high_pressure_vessel', 'experimental_steam', 'dawn_of_steam'
-    ];
-    for (const pid of priorityIds) {
-      const found = ui.techs.available.find(t => t.id === pid);
-      if (found) return found;
-    }
-    const nonWonder = ui.techs.available.filter(t => !t.optionalWonder);
-    const list = nonWonder.length ? nonWonder : ui.techs.available;
-    // 按知识或总成本排序挑最容易攻克的
-    return list.slice().sort((a, b) => {
-      const ca = (a.cost.knowledge || 0) + (a.cost.steel || 0) * 5 + (a.cost.gold || 0) * 0.2;
-      const cb = (b.cost.knowledge || 0) + (b.cost.steel || 0) * 5 + (b.cost.gold || 0) * 0.2;
-      return ca - cb;
-    })[0];
-  }
+  // 2. 核心专业岗：学者、冶金炉工、工艺技师、司账、掌柜
+  put('scholar', Math.min(caps.scholar || 0, Math.max(1, Math.floor(pop * 0.18))));
+  put('smelter', Math.min(caps.smelter || 0, Math.max(1, Math.floor(pop * 0.13))));
+  put('artisan', Math.min(caps.artisan || 0, Math.max(1, Math.floor(pop * 0.12))));
+  put('banker', Math.min(caps.banker || 0, Math.max(1, Math.floor(pop * 0.08))));
+  put('merchant', Math.min(caps.merchant || 0, Math.max(1, Math.floor(pop * 0.08))));
 
-  function tryBuild(bid, ui) {
-    const b = getBldMap(ui)[bid];
-    if (!b || !b.affordable) return false;
-    return eng.dispatch({ type: 'BUILD', payload: { id: bid } }).ok;
-  }
+  // 3. 采矿与煤矿
+  put('miner', Math.min(caps.miner || 0, Math.max(1, Math.floor(pop * 0.12))));
+  put('coal_miner', Math.min(caps.coal_miner || 0, Math.max(1, Math.floor(pop * 0.10))));
 
-  function manageDoctrinesAndGov(ui) {
-    for (const fork of ui.doctrines) {
-      if (fork.picked) continue;
-      const prefMap = {
-        stone_subsistence: eng.profile.cladeRuleId === 'carnivore_hunt' ? 'nomad_hunt' : 'agrarian_settle',
-        stone_ethos: 'artisan_craft',
-        bronze_expansion: (strategy === 'trade' || eng.profile.cladeRuleId === 'avian_sky') ? 'maritime_commerce' : 'frontier_hegemony',
-        bronze_order: 'codified_law',
-        iron_school: 'natural_optics',
-        iron_empire: 'autonomous_provinces'
-      };
-      const ch = prefMap[fork.id] || fork.choices[0].id;
-      eng.dispatch({ type: 'SELECT_DOCTRINE', payload: { forkId: fork.id, choiceId: ch } });
-    }
-    if (ui.mechanics.government && ui.mechanics.government.cooldownSec === 0) {
-      const cur = ui.mechanics.government.current;
-      const avail = new Set(ui.mechanics.government.available.map(g => g.id));
-      let want = cur;
-      if (avail.has('federation')) want = 'federation';
-      else if (avail.has('republic')) want = 'republic';
-      else if (avail.has('democracy') && cur === 'anarchy') want = 'democracy';
-      if (want !== cur && avail.has(want)) {
-        eng.dispatch({ type: 'SELECT_GOV', payload: { id: want } });
-      }
-    }
-  }
+  // 4. 剩余人口按短缺分配给伐木与采石
+  const lumShare = Math.ceil(rem * 0.55);
+  put('lumberjack', lumShare);
+  put('quarry', rem);
+  if (rem > 0) put('farmer', rem);
+  eng._refreshDerived();
 
-  function managePreserve(ui) {
-    if (!ui.unlockedSystems.preserve) return;
-    const res = getResMap(ui);
-    const rations = res.rations;
-    if (!rations) return;
-    const isWinter = ui.header.seasonId === 'winter';
-    const isFungi = ui.species.cladeRuleId === 'fungi_compost';
-    let targetRatio = 0;
-    if (isFungi) {
-      if (rations.stock < rations.cap * 0.90 && res.lumber && res.lumber.netRate > 1.5) {
-        targetRatio = (res.food && res.food.netRate < 0) ? 0.5 : 0.2;
-      }
-    } else {
-      if (!isWinter && rations.stock < rations.cap * 0.85 && res.food && res.food.netRate > 1.5 && res.lumber && res.lumber.stock > 45) {
-        targetRatio = 0.2;
-      } else {
-        targetRatio = 0;
-      }
-    }
-    if (Math.abs((ui.mechanics.preserve.ratio || 0) - targetRatio) > 0.01) {
-      eng.dispatch({ type: 'SET_PRESERVE_RATIO', payload: { ratio: targetRatio } });
-    }
-  }
-
-  function manageJobs(ui, targetTech) {
-    const pop = ui.header.pop;
-    if (pop <= 1) return;
-    const res = getResMap(ui);
-    const jobMap = Object.fromEntries(ui.jobs.map(j => [j.id, j]));
-    const isFungi = ui.species.cladeRuleId === 'fungi_compost';
-    const isCarnivore = ui.species.cladeRuleId === 'carnivore_hunt';
-
-    const desired = {};
-    for (const j of ui.jobs) desired[j.id] = 0;
-
-    // 1. 动态核算实际保粮所需农夫数（彻底杜绝饿死僵局）
-    const curFarmers = jobMap.farmer ? jobMap.farmer.count : 0;
-    const totalFoodNet = (res.food ? res.food.netRate : 0) + (res.rations ? res.rations.netRate : 0);
-    const rationsSafe = res.rations && res.rations.stock > pop * 12;
-    const baseFarmerRatio = isFungi ? 0.08 : (isCarnivore ? 0.16 : 0.24);
-    let wantFarmers = Math.max(isFungi ? 0 : 1, Math.ceil(pop * baseFarmerRatio));
-    if (!eng.state.techs.farming && !isFungi) {
-      // 农耕解锁前单农夫产粮有限，需确保 >= 55% 人口采食
-      wantFarmers = Math.max(wantFarmers, Math.ceil(pop * 0.62));
-    }
-    if (totalFoodNet < 0.6 && !rationsSafe) {
-      const deficit = 1.2 - totalFoodNet;
-      const add = Math.max(1, Math.ceil(deficit / 1.1));
-      wantFarmers = Math.min(pop, Math.max(wantFarmers, curFarmers + add));
-    } else if (res.food && res.food.stock < 35 && !rationsSafe) {
-      wantFarmers = Math.min(pop, Math.max(wantFarmers, curFarmers + 1));
-    } else if (totalFoodNet > 4.0 && res.food && res.food.stock > res.food.cap * 0.70) {
-      wantFarmers = Math.max(isFungi ? 0 : 1, Math.min(wantFarmers, curFarmers - 1));
-    } else {
-      wantFarmers = Math.max(wantFarmers, Math.min(curFarmers, Math.ceil(pop * 0.45)));
-    }
-    desired.farmer = Math.min(pop, wantFarmers);
-    let remaining = pop - desired.farmer;
-
-    // 至少保留 30% 基础采掘人力给伐木/采石/矿工，绝不让专家岗吸干基础原材！
-    const minGatherers = pop >= 6 ? Math.max(2, Math.floor(pop * 0.30)) : (pop >= 3 ? 1 : 0);
-    let specBudget = Math.max(0, remaining - minGatherers);
-
-    const assignSpec = (jid, want) => {
-      const jm = jobMap[jid];
-      if (!jm || specBudget <= 0) return;
-      const cap = jm.uncapped ? pop : jm.cap;
-      const take = Math.min(specBudget, cap, Math.max(0, want));
-      desired[jid] += take;
-      specBudget -= take;
-      remaining -= take;
-    };
-
-    // 保留最低守卫防袭扰（肉食类多配卫兵巡猎供肉！）
-    if (jobMap.soldier) {
-      const locked = jobMap.soldier.locked || 0;
-      const wantSoldiers = Math.max(
-        locked,
-        isCarnivore ? Math.min(jobMap.soldier.cap, Math.max(2, Math.ceil(pop * 0.14)))
-          : (ui.header.era >= 3 ? Math.min(6, Math.ceil(pop * 0.08)) : (ui.header.era === 2 ? Math.min(4, Math.ceil(pop * 0.08)) : (pop >= 8 ? 2 : 1)))
-      );
-      assignSpec('soldier', wantSoldiers);
-    }
-
-    // 学者（知识满仓 99% 时暂停腾人手去采木/采矿！）
-    if (jobMap.scholar) {
-      const knowFull = res.knowledge && res.knowledge.stock >= res.knowledge.cap * 0.99;
-      assignSpec('scholar', knowFull ? 0 : jobMap.scholar.cap);
-    }
-    // 炉工（青铜/铁器关键）
-    if (jobMap.smelter) assignSpec('smelter', Math.min(jobMap.smelter.cap, ui.header.era >= 3 ? 8 : 4));
-    // 工匠
-    if (jobMap.artisan) assignSpec('artisan', Math.min(jobMap.artisan.cap, Math.max(2, Math.ceil(pop * 0.14))));
-    // 财官
-    if (jobMap.banker) {
-      const goldFull = res.gold && res.gold.stock >= res.gold.cap * 0.98;
-      assignSpec('banker', goldFull ? 0 : Math.min(jobMap.banker.cap, Math.max(2, Math.ceil(pop * 0.12))));
-    }
-
-    // 分配剩余无上限基础采集岗位（按紧缺权重分配）
-    const uncappedPool = ['lumberjack', 'quarry', 'miner', 'coal_miner'].filter(id => !!jobMap[id]);
-    if (uncappedPool.length > 0 && remaining > 0) {
-      const weights = {
-        lumberjack: isFungi ? 2.8 : (ui.header.era === 1 ? 1.8 : 1.1),
-        quarry: isFungi ? 2.2 : (ui.header.era === 1 ? 1.6 : 1.3),
-        miner: ui.header.era >= 3 ? 2.8 : (ui.header.era === 2 ? 2.2 : 1.5),
-        coal_miner: ui.header.era >= 3 ? 2.6 : 0
-      };
-      if (targetTech && targetTech.cost) {
-        if (targetTech.cost.lumber && res.lumber && res.lumber.stock < targetTech.cost.lumber) weights.lumberjack += 1.4;
-        if (targetTech.cost.stone && res.stone && res.stone.stock < targetTech.cost.stone) weights.quarry += 1.4;
-        if ((targetTech.cost.copper || targetTech.cost.tin || targetTech.cost.iron_ore || targetTech.cost.steel) && jobMap.miner) weights.miner += 1.8;
-        if ((targetTech.cost.coal || targetTech.cost.steel || targetTech.cost.glass) && jobMap.coal_miner) weights.coal_miner += 2.0;
-      }
-      if (res.lumber && res.lumber.stock >= res.lumber.cap * 0.95 && !isFungi) weights.lumberjack *= 0.35;
-      if (res.stone && res.stone.stock >= res.stone.cap * 0.95 && !isFungi) weights.quarry *= 0.35;
-      if (res.coal && res.coal.netRate < 0.2 && jobMap.coal_miner) weights.coal_miner += 2.5;
-      if (res.iron_ore && res.iron_ore.netRate < 0.5 && jobMap.miner) weights.miner += 2.5;
-
-      const wSum = uncappedPool.reduce((s, id) => s + (weights[id] || 0.5), 0);
-      let left = remaining;
-      for (let i = 0; i < uncappedPool.length; i++) {
-        const id = uncappedPool[i];
-        const share = i === uncappedPool.length - 1 ? left : Math.round(remaining * ((weights[id] || 0.5) / wSum));
-        const take = Math.min(left, Math.max(0, share));
-        desired[id] += take;
-        left -= take;
-      }
-      if (left > 0) desired.farmer += left;
-    } else if (remaining > 0) {
-      desired.farmer += remaining;
-    }
-
-    if (eng.state.defaultJob !== 'farmer') {
-      eng.dispatch({ type: 'SET_DEFAULT_JOB', payload: { id: 'farmer' } });
-    }
-    for (const j of ui.jobs) {
-      if (j.id === 'farmer') continue;
-      const diff = (desired[j.id] || 0) - j.count;
-      if (diff < 0) eng.dispatch({ type: 'ASSIGN_JOB', payload: { id: j.id, delta: diff } });
-    }
-    for (const j of ui.jobs) {
-      if (j.id === 'farmer') continue;
-      const diff = (desired[j.id] || 0) - j.count;
-      if (diff > 0) eng.dispatch({ type: 'ASSIGN_JOB', payload: { id: j.id, delta: diff } });
-    }
-  }
-
-  function manageEconomyControls(ui, targetTech) {
-    const res = getResMap(ui);
-
-    // Era 2 税率动态调控
-    if (ui.mechanics.tax) {
-      const goldLow = res.gold && res.gold.stock < res.gold.cap * 0.65;
-      const mor = ui.header.morale.value;
-      let targetTax = 20;
-      if (!goldLow && mor >= 100) targetTax = 15; // 低税黄金时代加快人口与科研！
-      else if (goldLow && mor >= 104) targetTax = Math.min(ui.mechanics.tax.maxRate, 28);
-      else if (goldLow && mor >= 96) targetTax = 24;
-      else targetTax = 18;
-      if (Math.abs(ui.mechanics.tax.rate - targetTax) >= 2) {
-        eng.dispatch({ type: 'SET_TAX_RATE', payload: { rate: targetTax } });
-      }
-    }
-
-    // Era 2+ 严守恒被动商路调配
-    if (ui.mechanics.tradeRoutes && ui.mechanics.tradeRoutes.cap > 0) {
-      const cap = ui.mechanics.tradeRoutes.cap;
-      const routes = ui.mechanics.tradeRoutes.routes;
-      // 简单稳健策略：最多 1/3 出口满仓粮木石换金，2/3 进口紧缺锡/铜/铁/煤
-      const exportCand = ['food', 'lumber', 'stone'].filter(id => res[id] && res[id].stock > res[id].cap * 0.80 && res[id].netRate > 2.0);
-      const importCand = (ui.header.era >= 3 ? ['iron_ore', 'coal', 'stone'] : ['tin', 'copper', 'stone'])
-        .filter(id => res[id] && res[id].stock < res[id].cap * 0.75);
-
-      const wantRoutes = {};
-      for (const k of Object.keys(routes)) wantRoutes[k] = 0;
-      let left = cap;
-      if (exportCand.length && res.gold && res.gold.stock < res.gold.cap * 0.85) {
-        const expSlots = Math.min(left, Math.max(1, Math.floor(cap / 3)));
-        wantRoutes[exportCand[0]] = -expSlots;
-        left -= expSlots;
-      }
-      if (importCand.length && left > 0 && res.gold && (res.gold.stock > 180 || res.gold.netRate > 4)) {
-        const impSlots = Math.min(left, res.gold.stock > 600 ? left : Math.max(1, Math.floor(left / 2)));
-        wantRoutes[importCand[0]] = impSlots;
-      }
-      // 先释放再分配
-      for (const [k, cur] of Object.entries(routes)) {
-        if (Math.abs(wantRoutes[k] || 0) < Math.abs(cur)) {
-          eng.dispatch({ type: 'SET_TRADE_ROUTE', payload: { resId: k, value: wantRoutes[k] || 0 } });
-        }
-      }
-      for (const [k, want] of Object.entries(wantRoutes)) {
-        if ((routes[k] || 0) !== want) {
-          eng.dispatch({ type: 'SET_TRADE_ROUTE', payload: { resId: k, value: want } });
-        }
-      }
-    }
-
-    // Era 2+ 外交结盟与 Era 3 财政并购→帝国大一统
-    if (ui.mechanics.diplomacy) {
-      if (ui.mechanics.diplomacy.canUnify) {
-        eng.dispatch({ type: 'UNIFY_EMPIRE' });
-      }
-      for (const nb of ui.mechanics.diplomacy.neighbors) {
-        if (nb.status === 'neutral' && res.gold && res.gold.stock > 1200) {
-          eng.dispatch({ type: 'NEIGHBOR_ACTION', payload: { neighborId: nb.id, op: 'ally' } });
-        } else if (ui.unlockedSystems.provinces && (nb.status === 'neutral' || nb.status === 'allied' || nb.status === 'tributary')) {
-          if (nb.purchaseGold && res.gold && res.gold.stock >= nb.purchaseGold * 1.1) {
-            eng.dispatch({ type: 'NEIGHBOR_ACTION', payload: { neighborId: nb.id, op: 'purchase' } });
-          }
-        }
-      }
-    }
-
-    // Era 3 双轴鼓风高炉智能调配
-    if (ui.mechanics.blastFurnace && ui.mechanics.blastFurnace.slots > 0) {
-      const total = ui.mechanics.blastFurnace.slots;
-      const hasCoal = !!res.coal;
-      const hasSteel = !!eng.state.techs.steel_carburizing;
-      const coalFlow = res.coal ? (res.coal.stock > 120 ? 10 : Math.max(0, res.coal.netRate + ui.mechanics.blastFurnace.coalUse)) : 0;
-      const wantCoalFuel = hasCoal ? Math.min(total, Math.max(1, Math.floor(coalFlow / 0.55))) : 0;
-      const wantWoodFuel = Math.min(total - wantCoalFuel, (res.lumber && res.lumber.stock > 100) ? total - wantCoalFuel : 0);
-      const litCap = wantCoalFuel + wantWoodFuel;
-
-      let wantSteel = 0;
-      let wantIronBoost = litCap;
-      if (hasSteel && litCap > 0) {
-        const oreHealthy = res.iron_ore && (res.iron_ore.stock > 250 || res.iron_ore.netRate > 2.5);
-        const coalHealthy = res.coal && (res.coal.stock > 160 || res.coal.netRate > 0.8);
-        if (oreHealthy && coalHealthy) {
-          wantSteel = Math.max(1, Math.min(litCap, Math.ceil(litCap * 0.72)));
-          wantIronBoost = litCap - wantSteel;
-        } else if (res.iron_ore && res.iron_ore.stock > 100 && res.coal && res.coal.stock > 80) {
-          wantSteel = Math.max(1, Math.floor(litCap * 0.5));
-          wantIronBoost = litCap - wantSteel;
-        }
-      }
-      const cfg = ui.mechanics.blastFurnace.config;
-      if (cfg.woodFuel !== wantWoodFuel || cfg.coalFuel !== wantCoalFuel || cfg.ironBoost !== wantIronBoost || cfg.steelMode !== wantSteel) {
-        eng.dispatch({
-          type: 'SET_FURNACE_SLOTS',
-          payload: { woodFuel: wantWoodFuel, coalFuel: wantCoalFuel, ironBoost: wantIronBoost, steelMode: wantSteel }
-        });
-      }
-    }
-
-    // Era 3 自定义优先级配电网格调配
-    if (ui.mechanics.powerGrid) {
-      const pg = ui.mechanics.powerGrid;
-      // 优先保证学院通电（观星台 +1650 科限！）与矿井传动
-      if (pg.priorityOrder[0] !== 'academy') {
-        eng.dispatch({ type: 'REORDER_POWER_PRIORITY', payload: { order: ['academy', 'mines', 'craft', 'cement'] } });
-      }
-      const needMW = pg.modules.filter(m => m.enabled).reduce((s, m) => s + m.mw, 0);
-      const boilerMW = pg.boilerMW || 0;
-      const wonderMW = pg.wonderMW || 0;
-      const remMW = Math.max(0, needMW - boilerMW - wonderMW);
-      const perMill = Math.max(2, pg.baseMwPerMill * (pg.hydroMult || 1));
-      const wantMills = Math.min(pg.mills, Math.ceil(remMW / perMill));
-      if (wantMills !== pg.millPowerSlots) {
-        eng.dispatch({ type: 'SET_POWER_MILL_SLOTS', payload: { value: wantMills } });
-      }
-    }
-  }
-
-  function manageBuildingsAndCraft(ui, targetTech) {
-    const res = getResMap(ui);
-    const bMap = getBldMap(ui);
-    const isFungi = ui.species.cladeRuleId === 'fungi_compost';
-    const isCarnivore = ui.species.cladeRuleId === 'carnivore_hunt';
-
-    // 1. 优先解决当前目标科技的 extraReq 建筑与上限卡点（overCapRes）
-    if (targetTech) {
-      if (targetTech.extraReq && targetTech.extraReq.buildings) {
-        for (const [bid, reqCnt] of Object.entries(targetTech.extraReq.buildings)) {
-          if ((bMap[bid] ? bMap[bid].count : 0) < reqCnt) {
-            if (tryBuild(bid, ui)) return;
-          }
-        }
-      }
-      if (targetTech.overCapRes && targetTech.overCapRes.length > 0) {
-        for (const oc of targetTech.overCapRes) {
-          metrics.bottleneckSamples[oc.id] = (metrics.bottleneckSamples[oc.id] || 0) + 1;
-          if (oc.id === 'knowledge') {
-            if (bMap.observatory && bMap.observatory.count < 5 && tryBuild('observatory', ui)) return;
-            if (bMap.printing_hall && bMap.printing_hall.count < 5 && tryBuild('printing_hall', ui)) return;
-            if (tryBuild('library', ui)) return;
-            // 若观星台缺电未发挥 +1650 上限，赶紧造水车/锅炉
-            if (bMap.watermill && tryBuild('watermill', ui)) return;
-          } else if (oc.id === 'gold') {
-            if (tryBuild('treasury_bank', ui) || tryBuild('market', ui)) return;
-          } else if (oc.id === 'food') {
-            if (tryBuild('granary', ui) || tryBuild('pasture', ui)) return;
-          } else if (oc.id === 'coal') {
-            if (tryBuild('coal_mine', ui) || tryBuild('shed', ui)) return;
-          } else if (oc.id === 'copper' || oc.id === 'tin' || oc.id === 'iron_ore') {
-            if (tryBuild('metal_mine', ui) || tryBuild('shed', ui)) return;
-          } else if (oc.id === 'lumber') {
-            if (tryBuild('shed', ui) || tryBuild('lumber_camp', ui)) return;
-          } else if (oc.id === 'stone') {
-            if (tryBuild('shed', ui) || tryBuild('quarry_pit', ui)) return;
-          } else {
-            if (tryBuild('shed', ui)) return;
-          }
-        }
-      }
-    }
-
-    // 2. 人口与粮食基础设施（农耕前限制早期窝棚数防饥荒，粮流为正才扩房）
-    const foodOkToGrow = (ui.header.pop <= 3 && res.food && res.food.netRate > 0.02)
-      || (res.food && res.food.netRate > 0.35)
-      || (res.rations && res.rations.stock > 60);
-    const earlyHutCap = (!eng.state.techs.farming && !isFungi) ? 3 : (ui.header.era >= 3 ? 11 : (ui.header.era === 2 ? 9 : 7));
-    if (ui.header.pop >= ui.header.popCap - 1 && foodOkToGrow) {
-      const wantMansion = bMap.mansion && (bMap.mansion.count < (ui.header.era >= 3 ? 6 : (ui.header.era === 2 ? 4 : 2)));
-      if (wantMansion && tryBuild('mansion', ui)) return;
-      if (bMap.housing && bMap.housing.count < earlyHutCap && tryBuild('housing', ui)) return;
-    }
-
-    if (res.food && res.food.netRate < 1.5 && !isFungi) {
-      if (isCarnivore) {
-        if (bMap.pasture && bMap.pasture.count < 5 && tryBuild('pasture', ui)) return;
-        if (bMap.hunting_camp && bMap.hunting_camp.count < 5 && tryBuild('hunting_camp', ui)) return;
-      }
-      if (bMap.irrigation && bMap.irrigation.count < 4 && tryBuild('irrigation', ui)) return;
-      if (bMap.farm && bMap.farm.count < (ui.header.era >= 3 ? 9 : 7) && tryBuild('farm', ui)) return;
-    }
-
-    // 3. 按时代推进核心功能建筑配额（理性建城，不过度浪费目标科技资源）
-    const targetsByEra = {
-      1: {
-        housing: earlyHutCap, mansion: 2, farm: isFungi ? 2 : 5, granary: 3, shed: 4,
-        lumber_camp: 3, quarry_pit: 3, hunting_camp: isCarnivore ? 4 : 2, pasture: isCarnivore ? 3 : 2,
-        irrigation: isFungi ? 1 : 2, workshop: 3, weaver: 2, library: 5, culture: 2,
-        fortress: 2, market: 1, metal_mine: 3, smelter: 2
-      },
-      2: {
-        housing: 8, mansion: 4, farm: isFungi ? 3 : 6, granary: 4, shed: 5,
-        lumber_camp: 4, quarry_pit: 4, hunting_camp: isCarnivore ? 4 : 2, pasture: isCarnivore ? 4 : 2,
-        irrigation: isFungi ? 1 : 3, workshop: 4, weaver: 2, library: 7, culture: 3,
-        fortress: 3, market: 3, treasury_bank: 3, harbor_wharf: 3, sun_temple: 2,
-        metal_mine: 5, smelter: 4
-      },
-      3: {
-        housing: 10, mansion: 6, farm: isFungi ? 3 : 7, granary: 5, shed: 6,
-        lumber_camp: 5, quarry_pit: 5, workshop: 5, weaver: 3, library: 8,
-        observatory: 4, printing_hall: 4, culture: 4, fortress: 4, market: 4,
-        treasury_bank: 5, harbor_wharf: 4, sun_temple: 3, metal_mine: 7,
-        coal_mine: 6, smelter: 6, glass_foundry: 3, watermill: 5, steam_boiler: 2
-      }
-    };
-
-    const capsMap = targetsByEra[ui.header.era] || targetsByEra[3];
-    const buildOrder = [
-      'library', 'observatory', 'printing_hall', 'smelter', 'coal_mine', 'metal_mine',
-      'watermill', 'steam_boiler', 'glass_foundry', 'workshop', 'shed', 'granary',
-      'treasury_bank', 'harbor_wharf', 'market', 'mansion', 'housing', 'culture',
-      'sun_temple', 'lumber_camp', 'quarry_pit', 'irrigation', 'pasture', 'hunting_camp',
-      'farm', 'weaver', 'fortress'
-    ];
-    for (const bid of buildOrder) {
-      const b = bMap[bid];
-      if (!b || !b.affordable) continue;
-      if (b.count >= (capsMap[bid] || 0)) continue;
-      if (bid === 'housing' && !foodOkToGrow) continue;
-      // 保护当前目标科技紧缺的成品，避免非必要建筑把砖/钢/青铜花光导致卡科技
-      const isEssential = (bid === 'steam_boiler' || bid === 'observatory' || bid === 'printing_hall' || bid === 'library' || bid === 'treasury_bank');
-      if (targetTech && targetTech.cost && !isEssential) {
-        let conflicts = false;
-        for (const [ck, need] of Object.entries(targetTech.cost)) {
-          if (DATA.CRAFT_RES_BY_ID[ck] && b.cost[ck] && res[ck] && res[ck].stock < need + b.cost[ck]) {
-            conflicts = true;
-            break;
-          }
-        }
-        if (conflicts) continue;
-      }
-      if (tryBuild(bid, ui)) return;
-    }
-
-    // 4. 顺手建造可选奇观（仅在石器/青铜富余时）
-    if (buildWonders) {
-      for (const w of ui.wonders) {
-        if (w.nextStage && w.nextStage.affordable && w.id !== 'iron') {
-          eng.dispatch({ type: 'BUILD_WONDER', payload: { id: w.id } });
-          return;
-        }
-      }
-    }
-
-    // 5. 拟人手工辅助：当关键建筑（如首座书库/工坊/铸坊）或目标科技缺成品且原材充裕时手点制造（绝不手点精钢绕过高炉）
-    const craftDemand = {};
-    const collectCraftNeed = (cost) => {
-      if (!cost) return;
-      for (const [k, v] of Object.entries(cost)) {
-        if (k !== 'steel' && DATA.CRAFT_RES_BY_ID[k]) craftDemand[k] = Math.max(craftDemand[k] || 0, v);
-      }
-    };
-    if (targetTech) collectCraftNeed(targetTech.cost);
-    for (const urgentBid of ['library', 'workshop', 'smelter', 'metal_mine', 'coal_mine', 'observatory', 'printing_hall', 'steam_boiler', 'treasury_bank', 'harbor_wharf']) {
-      const ub = bMap[urgentBid];
-      if (ub && ub.count < (capsMap[urgentBid] || 1)) collectCraftNeed(ub.cost);
-    }
-    for (const [cid, need] of Object.entries(craftDemand)) {
-      const cInfo = res[cid];
-      if (!cInfo || cInfo.stock >= need || !cInfo.canCraftManual) continue;
-      const zeroAuto = (cInfo.netRate || 0) < 0.01;
-      const inputsAbundant = Object.entries(cInfo.recipe).every(([rk, rv]) => res[rk] && (zeroAuto ? res[rk].stock >= rv : res[rk].stock >= res[rk].cap * 0.62));
-      if (inputsAbundant) {
-        eng.dispatch({ type: 'MANUAL_CRAFT', payload: { id: cid, times: zeroAuto ? 3 : 2 } });
+  // 5. 动态防饥荒护栏：若当前粮食净产为负，临时从非核心岗位调人补农夫
+  let guard = 0;
+  while ((eng.getComputed().rates.food || 0) < 0.2 && guard < 12) {
+    guard++;
+    const donors = ['quarry', 'lumberjack', 'merchant', 'banker', 'miner', 'artisan'];
+    let moved = false;
+    for (const d of donors) {
+      if ((s.jobs[d] || 0) > 0 && (s.jobs.farmer || 0) < caps.farmer) {
+        s.jobs[d]--;
+        s.jobs.farmer++;
+        moved = true;
         break;
       }
     }
+    if (!moved) break;
+    eng._refreshDerived();
   }
-
-  // 主模拟循环
-  for (let elapsed = 0; elapsed < maxSimSec; elapsed += stepSec) {
-    eng.tick(stepSec);
-    const ui = eng.getUISnapshot();
-    const rates = eng.getRates();
-
-    if (rates.isStarving) metrics.starvingSec += stepSec;
-    if (rates.globalBase > metrics.peakGlobalBase) metrics.peakGlobalBase = rates.globalBase;
-    if (rates.globalFinal > metrics.peakGlobalFinal) metrics.peakGlobalFinal = rates.globalFinal;
-    if (ui.header.pop > metrics.peakPop) metrics.peakPop = ui.header.pop;
-    if (ui.header.morale.value < metrics.minMorale) metrics.minMorale = ui.header.morale.value;
-
-    const libCnt = eng.state.buildings.library || 0;
-    if (!eng.state.techs.imperial_academy && libCnt > metrics.maxLibrariesBeforeAcademy) {
-      metrics.maxLibrariesBeforeAcademy = libCnt;
-    }
-    if (libCnt > metrics.maxLibrariesTotal) metrics.maxLibrariesTotal = libCnt;
-
-    // 处理抉择事件
-    if (ui.activeEvent && ui.activeEvent.choices.length) {
-      const picked = ui.activeEvent.choices.find(ch => !ch.cost) || ui.activeEvent.choices[0];
-      eng.dispatch({ type: 'RESOLVE_EVENT', payload: { choiceId: picked.id } });
-    }
-
-    // 早期前 180 秒温和手动采集（模拟新手前 3 分钟点击）
-    if (elapsed < 180) {
-      const res = getResMap(ui);
-      const kind = (res.stone && res.stone.stock < 45) ? 'stone'
-        : ((res.lumber && res.lumber.stock < 55) ? 'lumber' : 'food');
-      eng.dispatch({ type: 'MANUAL_GATHER', payload: { kind } });
-      eng.dispatch({ type: 'MANUAL_GATHER', payload: { kind } });
-    }
-
-    // 优先研究可负担的科技
-    const targetTech = pickTargetTech(ui);
-    let researched = false;
-    for (const t of ui.techs.available) {
-      if (t.affordable && (!t.optionalWonder || ui.header.era >= t.era)) {
-        const res = eng.dispatch({ type: 'RESEARCH', payload: { id: t.id } });
-        if (res.ok) {
-          researched = true;
-          if (t.id === 'dawn_of_bronze' && metrics.era2Sec === null) metrics.era2Sec = Math.round(eng.state.totalPlaySec);
-          if (t.id === 'dawn_of_iron' && metrics.era3Sec === null) metrics.era3Sec = Math.round(eng.state.totalPlaySec);
-          if (t.id === 'dawn_of_steam') {
-            metrics.steamDawnSec = Math.round(eng.state.totalPlaySec);
-            metrics.completed = true;
-          }
-        }
-      }
-    }
-
-    if (metrics.completed) break;
-
-    const ui2 = researched ? eng.getUISnapshot() : ui;
-    manageDoctrinesAndGov(ui2);
-    managePreserve(ui2);
-    manageJobs(ui2, targetTech);
-    manageEconomyControls(ui2, targetTech);
-    manageBuildingsAndCraft(ui2, targetTech);
-
-    // 若已开探路队偶尔派一下
-    if (ui2.unlockedSystems.scout && !eng.state.scout && (eng.state.jobs.soldier || 0) >= 2 && (elapsed % 60 === 0)) {
-      eng.dispatch({ type: 'START_SCOUT', payload: { missionId: eng.state.techs.prospecting ? 'ore_survey' : 'hunt_furs' } });
-    }
-  }
-
-  metrics.wondersBuilt = Object.assign({}, eng.state.wonders);
-  metrics.unified = !!eng.state.unified;
-  metrics.finalBuildings = Object.assign({}, eng.state.buildings);
-  metrics.finalEra = eng.state.era;
-  metrics.techsDone = Object.keys(eng.state.techs).length;
-  metrics.t1Reward = SIM.prestige.estimateResetReward(eng.state, 'T1_CRITICAL');
-  metrics.engine = eng;
-  return metrics;
 }
 
-module.exports = { runBotPlaythrough };
+module.exports = { runSpeciesSimulation };

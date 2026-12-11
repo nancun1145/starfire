@@ -1,13 +1,13 @@
-// 星火 Sim Core V2 · 物种 / 类群 / 地形 / 早期印记单一数据源与自动文案生成器
-// 零 DOM / 零 WebGL / 零外部依赖；所有数值效果只在此定义一次，界面文案由结构化数值实时生成，彻底根除漂移与水下禁用词泄漏。
+// 星火 Sim Core V3 · 物种 / 类群 / 地形 / 星球地质词缀 / 早期印记单一数据源与自动文案生成器
+// 零 DOM / 零 WebGL / 零外部依赖；所有数值效果只在此定义一次，文案实时编译零漂移，水栖 5 族 100% 零禁用词。
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) {
-    module.exports = factory();
+    module.exports = factory(require('./evolution'));
   } else {
-    root.STARFIRE_V2 = root.STARFIRE_V2 || {};
-    root.STARFIRE_V2.species = factory();
+    root.STARFIRE_V3 = root.STARFIRE_V3 || {};
+    root.STARFIRE_V3.species = factory(root.STARFIRE_V3.evolution);
   }
-})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+})(typeof globalThis !== 'undefined' ? globalThis : this, function (EVO) {
   'use strict';
 
   const KINGDOM_NAMES = {
@@ -16,148 +16,147 @@
     fungi: '真菌'
   };
 
-  // 五大生态机制分歧分组（4A 规则级轻分歧）
+  // 六大结构性生态分歧分组（真·规则改写级）
   const AQUATIC_SET = new Set(['octigoran', 'teuthid', 'carcinid', 'cetacean', 'laminarian']);
   const FUNGI_SET = new Set(['lichenoid', 'mycelial', 'agaric']);
   const CARNIVORE_SET = new Set(['lupine', 'felid', 'mantis']);
   const PLANT_SET = new Set(['laminarian', 'arborean', 'cactoid', 'dionaean']);
   const AVIAN_SET = new Set(['corvid', 'pterosaur']);
+  const SWARM_SET = new Set(['antid', 'arachnid']);
 
-  // 生态规则定义（驱动 Sim 规则分歧与自动说明生成）
   const CLADE_RULES = {
     fungi_compost: {
       id: 'fungi_compost',
-      name: '菌床腐殖闭环',
+      name: '菌丝腐殖闭环',
       oceanName: '深海腐殖闭环',
-      summary: '林木工(+0.55/人)与石工(+0.40/人)自动产出腐殖养分，备冬滑块转为「菌床堆肥」将富余原材化为零腐败菌粮。',
-      oceanSummary: '采藻工(+0.55/人)与采礁工(+0.40/人)自动产出腐殖养分，滑块转为「礁床堆肥」将富余原材化为零腐败养分。',
-      lumberFoodPerWorker: 0.55,
-      quarryFoodPerWorker: 0.40,
-      farmMult: 0.90,
-      spoilageMult: 0.45,
+      summary: '不依赖标准农田：林木工(+0.62/人)与采石工(+0.45/人)直接产出腐殖养分，产业网灰肥闭环额外转化富余木材为粮，且余粮几乎不腐败。',
+      oceanSummary: '不依赖标准藻田：采藻工(+0.62/人)与采礁工(+0.45/人)直接产出腐殖养分，闭环额外转化富余藻材为食源，且储粮几乎不腐败。',
+      lumberFoodPerWorker: 0.62,
+      quarryFoodPerWorker: 0.45,
+      farmMult: 0.85,
+      spoilageMult: 0.30,
       compostMode: true
     },
     carnivore_hunt: {
       id: 'carnivore_hunt',
-      name: '围猎蓄牧与风干专精',
-      oceanName: '海沟围猎与盐封专精',
-      summary: '农田效率 -25%，但渔猎与畜栏 +45%，闲置卫兵巡猎供粮(+0.72/人)+毛皮(+0.20/人)且卫兵士气压力减半，熏干转化率 92%。',
-      oceanSummary: '藻田效率 -25%，但捕捞与养殖 +45%，闲置礁卫巡猎供藻贝(+0.72/人)+韧皮(+0.20/人)且卫士士气压力减半，盐封转化率 92%。',
-      farmMult: 0.75,
-      huntBuildingMult: 1.45,
-      guardFoodPerFreeSoldier: 0.72,
-      guardFursPerFreeSoldier: 0.20,
-      soldierMoralePenaltyMult: 0.50,
-      preserveEfficiency: 0.92
+      name: '围猎蓄牧与战团供粮',
+      oceanName: '海沟围猎与卫阵供粮',
+      summary: '改写农耕结构：农田效率 -35%，但围猎营与畜牧栏 +60%，且每名闲置卫士自动巡猎供粮(+0.80/人)与毛皮(+0.22/人)，卫士士气压力减半。',
+      oceanSummary: '改写藻田结构：藻田效率 -35%，但深海捕捞与养殖栏 +60%，且每名闲置礁卫自动巡猎供藻贝(+0.80/人)与韧皮(+0.22/人)，卫士士气压力减半。',
+      farmMult: 0.65,
+      huntBuildingMult: 1.60,
+      guardFoodPerFreeSoldier: 0.80,
+      guardFursPerFreeSoldier: 0.22,
+      soldierMoralePenaltyMult: 0.50
     },
     plant_photosyn: {
       id: 'plant_photosyn',
-      name: '光合节律与根系矿化',
+      name: '光合节律与树脂矿化',
       oceanName: '表光节律与礁根矿化',
-      summary: '人口口粮需求 -25%，晴朗/春夏产出 +12%、阴雨/严冬 -16%；根系随人口缓慢析出石料，人口生长 -15% 但单人效率 +8%。',
-      oceanSummary: '人口藻贝需求 -25%，清流/暖季产出 +12%、浊流/寒流 -16%；根系随人口缓慢析出玄武礁石，人口生长 -15% 但单人效率 +8%。',
+      summary: '口粮消耗 -25%，晴暖季产出 +12%、阴寒季 -14%；根系随人口持续分泌硬化树脂补充石料与黏土，人口生长 -12% 但单人效率 +9%。',
+      oceanSummary: '藻贝消耗 -25%，清流暖季产出 +12%、浊寒季 -14%；根系随人口持续析出玄武矿质补充礁石与硅泥，人口生长 -12% 但单人效率 +9%。',
       foodConsumeMult: 0.75,
       sunnySeasonProdMult: 1.12,
-      dimSeasonProdMult: 0.84,
-      sappyStonePerPop: 0.04,
-      sappyStoneBase: 0.18,
-      popGrowthMult: 0.85,
-      workerEffMult: 1.08
+      dimSeasonProdMult: 0.86,
+      sappyStonePerPop: 0.05,
+      sappyStoneBase: 0.22,
+      popGrowthMult: 0.88,
+      workerEffMult: 1.09
+    },
+    insectoid_swarm: {
+      id: 'insectoid_swarm',
+      name: '集群高密度巢穴',
+      oceanName: '集群高密度礁巢',
+      summary: '改写人口结构：住房人口上限 +55%、人口增速 +35%、个体口粮消耗 -28%，但单人基础效率 -18%；全建筑涨价蠕变 -0.02 且拥挤士气压力减半。',
+      oceanSummary: '改写人口结构：礁居人口上限 +55%、人口增速 +35%、个体藻贝消耗 -28%，但单人基础效率 -18%；全建筑涨价蠕变 -0.02 且拥挤士气压力减半。',
+      housingCapMult: 1.55,
+      popGrowthMult: 1.35,
+      foodConsumeMult: 0.72,
+      workerEffMult: 0.82,
+      costScaleDelta: -0.02,
+      overcrowdMoralePenaltyMult: 0.50
     },
     avian_sky: {
       id: 'avian_sky',
-      name: '空域航线与广域预警',
-      oceanName: '高流航线与广域预警',
-      summary: '解锁商路后天然 +1 免费商路配额，探路提速 +25%，袭扰预警翻倍且损失 -15%；轻骨体格令深井金属采矿 -12%。',
-      oceanSummary: '解锁商路后天然 +1 免费商路配额，探路提速 +25%，袭扰预警翻倍且损失 -15%；深井金属采矿 -12%。',
+      name: '高空走廊与勘探专精',
+      oceanName: '高流走廊与勘探专精',
+      summary: '天然 +1 免费商帮走廊运力，地貌勘探提速 +30%，袭扰预警翻倍且战损 -15%；轻骨体格令深井金属采矿 -10%。',
+      oceanSummary: '天然 +1 免费洋流商运力，海沟勘探提速 +30%，袭扰预警翻倍且战损 -15%；深井热泉采矿 -10%。',
       freeTradeRoutes: 1,
-      scoutSpeedMult: 1.25,
+      scoutSpeedMult: 1.30,
       raidWarnMult: 2.0,
       raidLossMult: 0.85,
-      oreMult: 0.88
+      oreMult: 0.90
     },
     standard: {
       id: 'standard',
       name: '均衡定居体系',
       oceanName: '均衡浅礁体系',
-      summary: '完整适配标准农耕、备冬熏干与均衡工业体系，无结构性短板。',
-      oceanSummary: '完整适配标准潮汐藻田、冷流封藏与均衡深海工业体系，无结构性短板。'
+      summary: '完整适配标准农耕、矿冶闭环与均衡城邦制度，无结构性短板。',
+      oceanSummary: '完整适配标准潮汐藻田、热泉闭环与均衡深海城邦制度，无结构性短板。'
     }
   };
 
-  // 水栖栖息地通用底层规则（5 族共享，零明火/零干陆硬科幻纯度）
+  // 水栖栖息地通用底层规则（5 族共享，100% 零明火/零干陆禁用词）
   const AQUATIC_HABITAT_RULE = {
     name: '深海热泉与洋流法则',
-    summary: '全文明依托深海热泉压差与硫碳供能（高温热泉设施造价 +6%），免疫贫流与浊流减益，洋流商路基础运量 +10%。',
-    fireSmeltCostMult: 1.06,
+    summary: '全文明依托深海热泉压差、沉降化学与洋流涡轮运转（高温热泉设施造价 +5%），免疫贫流与浊流减益，洋流商帮运量 +10%。',
+    fireSmeltCostMult: 1.05,
     tradeVolumeMult: 1.10,
     rainMoraleImmune: true,
     droughtImmune: true
   };
 
-  // =========================================================================
-  // 1. 9 大类群（结构化数值 + 自动生成文案）
-  // =========================================================================
+  // 1. 9 大类群
   const GENERA = [
     {
       id: 'humanoid', kingdom: 'animal', name: '类人', shortName: '类人', latin: '灵长支系',
       sharedTraitName: '双手灵巧',
-      mods: { craftMult: 1.06, buildCostMult: 0.95, terrainPenaltyImmune: true },
-      era0Fx: { rate_dna: 1.12 }
+      mods: { craftMult: 1.06, buildCostMult: 0.95, terrainPenaltyImmune: true }
     },
     {
       id: 'carnivora', kingdom: 'animal', name: '兽类', shortName: '兽类', latin: '食肉哺乳系',
       sharedTraitName: '嗅觉灵敏',
-      mods: { huntMult: 1.14, armyPowerMult: 1.12, raidLootMult: 1.15, snowImmune: true },
-      era0Fx: { click: 1.22, loot: 1.22 }
+      mods: { huntMult: 1.14, armyPowerMult: 1.12, raidLootMult: 1.15, snowImmune: true }
     },
     {
       id: 'reptilian', kingdom: 'animal', name: '爬行类', shortName: '爬行', latin: '鳞甲变温系',
       sharedTraitName: '厚鳞变温',
-      mods: { foodConsumeMult: 0.86, raidLossMult: 0.86, summerProdBonus: 0.06 },
-      era0Fx: { cap_all: 1.12, drain: 0.7 }
+      mods: { foodConsumeMult: 0.86, raidLossMult: 0.86, summerProdBonus: 0.06 }
     },
     {
       id: 'avian', kingdom: 'animal', name: '鸟类', shortName: '鸟类', latin: '中空羽翼系',
       sharedTraitName: '轻骨远视',
-      mods: { stoneBuildCostMult: 0.90, raidWarnMult: 2.0 },
-      era0Fx: { rate_atp: 1.15 }
+      mods: { stoneBuildCostMult: 0.90, raidWarnMult: 2.0 }
     },
     {
       id: 'insectoid', kingdom: 'animal', name: '节肢', shortName: '节肢', latin: '外骨骼系',
       sharedTraitName: '信息素分工',
-      mods: { costScaleDelta: -0.01, overcrowdMoralePenaltyMult: 0.50 },
-      era0Fx: { rate_protein: 1.12, scale: 0.96 }
+      mods: { costScaleDelta: -0.01, overcrowdMoralePenaltyMult: 0.65 }
     },
     {
       id: 'aquatic_symbiotic', kingdom: 'animal', name: '水栖', shortName: '水栖', latin: '海洋智慧系',
       sharedTraitName: '亲水协流',
-      mods: { foodMult: 1.10, craftMult: 1.05, rainMoraleImmune: true },
-      era0Fx: { rate_rna: 1.12, rate_biomass: 1.12 }
+      mods: { foodMult: 1.10, craftMult: 1.05, rainMoraleImmune: true }
     },
     {
       id: 'amphibian', kingdom: 'animal', name: '两栖', shortName: '两栖', latin: '湿皮两栖系',
       sharedTraitName: '水陆通达',
-      mods: { foodMult: 1.08, tradeVolumeMult: 1.10, gatherClickMult: 1.12 },
-      era0Fx: { rate_rna: 1.1, rate_atp: 1.1 }
+      mods: { foodMult: 1.08, tradeVolumeMult: 1.10, gatherClickMult: 1.12 }
     },
     {
       id: 'plant', kingdom: 'plant', name: '植物', shortName: '植物', latin: '光合扎根系',
       sharedTraitName: '光合扎根',
-      mods: { capMult: 1.06 },
-      era0Fx: { rate_atp: 1.12, rate_biomass: 1.12 }
+      mods: { capMult: 1.06 }
     },
     {
       id: 'fungi', kingdom: 'fungi', name: '真菌', shortName: '真菌', latin: '分解菌网系',
       sharedTraitName: '菌丝分解',
-      mods: { capMult: 1.06 },
-      era0Fx: { cap_all: 1.1, loot: 1.2 }
+      mods: { capMult: 1.06 }
     }
   ];
 
-  // =========================================================================
-  // 2. 23 个物种（2 正 + 1 负，全结构化数值，零手写数字防漂移）
-  // =========================================================================
+  // 2. 23 个物种（单一数据源）
   const SPECIES_CATALOG = [
     {
       id: 'homo_sapiens', genusId: 'humanoid', name: '人类', clade: '全能均衡', move: 'walk',
@@ -179,7 +178,7 @@
     },
     {
       id: 'lupine', genusId: 'carnivora', name: '狼族', clade: '群猎战团', move: 'walk',
-      tagline: '成群围猎与远途奔袭，适合以战养战与快节奏商队',
+      tagline: '成群围猎与远途奔袭，适合以战养战与快节奏商帮',
       traits: [
         { name: '狼群围猎', tone: 'pos', mods: { armyPowerMult: 1.18, raidLootMult: 1.18 } },
         { name: '长途奔袭', tone: 'pos', mods: { scoutSpeedMult: 1.20, tradeVolumeMult: 1.14 } },
@@ -235,9 +234,9 @@
       id: 'antid', genusId: 'insectoid', name: '蚁族', clade: '地底蚁巢', move: 'walk',
       tagline: '繁衍迅猛、掘进建城如潮，但科研偏保守',
       traits: [
-        { name: '极速繁殖', tone: 'pos', mods: { popGrowthMult: 1.25 } },
+        { name: '极速繁殖', tone: 'pos', mods: { popGrowthMult: 1.20 } },
         { name: '擅长掘进', tone: 'pos', mods: { stoneMult: 1.14, oreMult: 1.14, buildCostMult: 0.95 } },
-        { name: '按部就班', tone: 'neg', mods: { techCostMult: 1.09 } }
+        { name: '按部就班', tone: 'neg', mods: { techCostMult: 1.08 } }
       ]
     },
     {
@@ -289,7 +288,7 @@
       id: 'arachnid', genusId: 'insectoid', name: '蛛族', clade: '织网伏击', move: 'walk',
       tagline: '吐丝精纺与光学细作独步天下，但严冬略显迟钝',
       traits: [
-        { name: '丝线巧手', tone: 'pos', mods: { glassCraftMult: 1.12, craftMult: 1.07 } },
+        { name: '丝线巧手', tone: 'pos', mods: { glassCraftMult: 1.14, craftMult: 1.08 } },
         { name: '织网伏击', tone: 'pos', mods: { armyPowerMult: 1.14 } },
         { name: '畏寒休眠', tone: 'neg', mods: { winterPenaltyMult: 1.32 } }
       ]
@@ -368,9 +367,7 @@
     }
   ];
 
-  // =========================================================================
-  // 3. 6 大栖息地形 + 4 史前印记（结构化数值 + 自动生成文案）
-  // =========================================================================
+  // 3. 6 大栖息地形 + 4 史前印记
   const HABITAT_OPTIONS = [
     {
       id: 'valley', evolveBiome: 'grassland', name: '河谷平原', oceanName: '浅礁暖坪',
@@ -404,19 +401,19 @@
 
   const EARLY_IMPRINTS = [
     {
-      id: 'fluid_membrane', group: 'imprint1', groupTitle: '外膜印记', name: '柔软薄皮',
+      id: 'fluid_membrane', group: 'imprint1', groupTitle: '外膜印记', name: '柔韧脂质外膜',
       mods: { allProdMult: 1.03, gatherClickMult: 1.12 }
     },
     {
-      id: 'silicate_wall', group: 'imprint1', groupTitle: '外膜印记', name: '坚硬外壳',
+      id: 'silicate_wall', group: 'imprint1', groupTitle: '外膜印记', name: '硅质硬壳包被',
       mods: { capMult: 1.10, raidLossMult: 0.85 }
     },
     {
-      id: 'chemosynthesis', group: 'imprint2', groupTitle: '代谢印记', name: '化能合成',
+      id: 'chemosynthesis', group: 'imprint2', groupTitle: '代谢印记', name: '化能自养代谢',
       mods: { winterImmune: true, stoneMult: 1.06, oreMult: 1.08, coalMult: 1.08 }
     },
     {
-      id: 'heterotrophy', group: 'imprint2', groupTitle: '代谢印记', name: '异养吞食',
+      id: 'heterotrophy', group: 'imprint2', groupTitle: '代谢印记', name: '高能有性异养',
       mods: { armyPowerMult: 1.10, huntMult: 1.14, gatherClickMult: 1.12 }
     }
   ];
@@ -436,11 +433,13 @@
   function isCarnivoreSpecies(x) { return CARNIVORE_SET.has(toId(x)); }
   function isPlantSpecies(x) { return PLANT_SET.has(toId(x)); }
   function isAvianSpecies(x) { return AVIAN_SET.has(toId(x)); }
+  function isSwarmSpecies(x) { return SWARM_SET.has(toId(x)); }
 
   function getCladeRuleId(speciesId) {
     if (FUNGI_SET.has(speciesId)) return 'fungi_compost';
     if (CARNIVORE_SET.has(speciesId)) return 'carnivore_hunt';
     if (PLANT_SET.has(speciesId)) return 'plant_photosyn';
+    if (SWARM_SET.has(speciesId)) return 'insectoid_swarm';
     if (AVIAN_SET.has(speciesId)) return 'avian_sky';
     return 'standard';
   }
@@ -456,9 +455,17 @@
     return 'valley';
   }
 
-  // =========================================================================
-  // 4. 自动文案生成器（由结构化 mods 实时编译为陆/海纯净中文，100% 零漂移）
-  // =========================================================================
+  function getCandidatesForEvolution(kingdom, medium, genusId) {
+    return SPECIES_CATALOG.filter(sp => {
+      const g = GENERA_BY_ID[sp.genusId];
+      if (kingdom && g.kingdom !== kingdom) return false;
+      if (medium === 'ocean' && !isAquaticSpecies(sp.id)) return false;
+      if (medium === 'land' && isAquaticSpecies(sp.id)) return false;
+      if (genusId && sp.genusId !== genusId) return false;
+      return true;
+    });
+  }
+
   function pct(mult) {
     const d = Math.round((mult - 1) * 100);
     return (d >= 0 ? '+' : '') + d + '%';
@@ -472,13 +479,13 @@
       stone: '玄武采掘', ore: '热泉采矿', coal: '硫碳采掘', gold: '珠贝税收',
       know: '铭典与博物', craft: '深海精炼', metal: '合金冶铸', glass: '晶镜熔铸',
       fireCost: '高温热泉设施造价', winter: '寒流', drought: '贫流期', sunny: '清流暖季',
-      rain: '浊流期', build: '营建造价', stoneBuild: '玄武建造耗料', cap: '礁窖库容'
+      rain: '浊流期', build: '营建造价', stoneBuild: '玄武建造耗料', cap: '礁窖仓容'
     } : {
       food: '食源产出', farm: '农田效率', hunt: '渔猎产出', lumber: '林木采伐',
       stone: '采石产出', ore: '金属采矿', coal: '煤炭采掘', gold: '金币税收',
       know: '知识与科学', craft: '手工精炼', metal: '金属冶锻', glass: '织物与玻璃',
       fireCost: '高温冶炼设施造价', winter: '冬季', drought: '干旱', sunny: '晴朗天气',
-      rain: '阴雨天气', build: '建筑造价', stoneBuild: '建筑石料花费', cap: '全文明库容'
+      rain: '阴雨天气', build: '建筑造价', stoneBuild: '建筑石料花费', cap: '物理仓容池'
     };
 
     if (patch.allProdMult && patch.allProdMult !== 1) parts.push(`全文明产出 ${pct(patch.allProdMult)}`);
@@ -492,6 +499,7 @@
     if (patch.goldMult && patch.goldMult !== 1) parts.push(`${L.gold} ${pct(patch.goldMult)}`);
     if (patch.knowledgeMult && patch.knowledgeMult !== 1) parts.push(`${L.know} ${pct(patch.knowledgeMult)}`);
     if (patch.gatherClickMult && patch.gatherClickMult !== 1) parts.push(`亲手采集 ${pct(patch.gatherClickMult)}`);
+    if (patch.workerEffMult && patch.workerEffMult !== 1) parts.push(`单人劳效 ${pct(patch.workerEffMult)}`);
     if (patch.craftMult && patch.craftMult !== 1) parts.push(`${L.craft} ${pct(patch.craftMult)}`);
     if (patch.metalCraftMult && patch.metalCraftMult !== 1) parts.push(`${L.metal} ${pct(patch.metalCraftMult)}`);
     if (patch.glassCraftMult && patch.glassCraftMult !== 1) parts.push(`${L.glass} ${pct(patch.glassCraftMult)}`);
@@ -499,7 +507,7 @@
     if (patch.stoneBuildCostMult && patch.stoneBuildCostMult !== 1) parts.push(`${L.stoneBuild} ${pct(patch.stoneBuildCostMult)}`);
     if (patch.techCostMult && patch.techCostMult !== 1) parts.push(`科技花费 ${pct(patch.techCostMult)}`);
     if (patch.fireSmeltCostMult && patch.fireSmeltCostMult !== 1) parts.push(`${L.fireCost} ${pct(patch.fireSmeltCostMult)}`);
-    if (patch.costScaleDelta) parts.push(`建筑涨价指数 ${patch.costScaleDelta > 0 ? '+' : ''}${patch.costScaleDelta.toFixed(2)}`);
+    if (patch.costScaleDelta) parts.push(`建筑蠕变 ${patch.costScaleDelta > 0 ? '+' : ''}${patch.costScaleDelta.toFixed(2)}`);
     if (patch.capMult && patch.capMult !== 1) parts.push(`${L.cap} ${pct(patch.capMult)}`);
     if (patch.knowledgeCapMult && patch.knowledgeCapMult !== 1) parts.push(`${L.know}上限 ${pct(patch.knowledgeCapMult)}`);
     if (patch.housingCapMult && patch.housingCapMult !== 1) parts.push(`住房人口上限 ${pct(patch.housingCapMult)}`);
@@ -509,17 +517,17 @@
     if (patch.queueCapBonus) parts.push(`建造队列 +${patch.queueCapBonus}`);
     if (patch.queueSpeedMult && patch.queueSpeedMult !== 1) parts.push(`队列建造速度 ${pct(patch.queueSpeedMult)}`);
     if (patch.armyPowerMult && patch.armyPowerMult !== 1) parts.push(`全军战力 ${pct(patch.armyPowerMult)}`);
-    if (patch.raidLossMult && patch.raidLossMult !== 1) parts.push(`遭袭损失 ${pct(patch.raidLossMult)}`);
+    if (patch.raidLossMult && patch.raidLossMult !== 1) parts.push(`遭袭战损 ${pct(patch.raidLossMult)}`);
     if (patch.raidLootMult && patch.raidLootMult !== 1) parts.push(`突袭战利品 ${pct(patch.raidLootMult)}`);
     if (patch.raidWarnMult && patch.raidWarnMult > 1) parts.push(`袭扰预警 ×${patch.raidWarnMult}`);
-    if (patch.scoutSpeedMult && patch.scoutSpeedMult !== 1) parts.push(`探路速度 ${pct(patch.scoutSpeedMult)}`);
-    if (patch.tradeVolumeMult && patch.tradeVolumeMult !== 1) parts.push(`商路运量 ${pct(patch.tradeVolumeMult)}`);
+    if (patch.scoutSpeedMult && patch.scoutSpeedMult !== 1) parts.push(`勘探速度 ${pct(patch.scoutSpeedMult)}`);
+    if (patch.tradeVolumeMult && patch.tradeVolumeMult !== 1) parts.push(`商帮运量 ${pct(patch.tradeVolumeMult)}`);
     if (patch.tradeDiscountMult && patch.tradeDiscountMult !== 1) parts.push(`市场采购价 ${pct(patch.tradeDiscountMult)}`);
     if (patch.moraleBonus) parts.push(`基础士气 ${patch.moraleBonus > 0 ? '+' : ''}${patch.moraleBonus}%`);
     if (patch.overcrowdMoralePenaltyMult && patch.overcrowdMoralePenaltyMult < 1) parts.push(`拥挤士气压力 ${pct(patch.overcrowdMoralePenaltyMult)}`);
     if (patch.winterPenaltyMult && patch.winterPenaltyMult !== 1) parts.push(`${L.winter}减产幅度 ${pct(patch.winterPenaltyMult)}`);
     if (patch.winterStormProdMult && patch.winterStormProdMult !== 1) parts.push(`${L.winter}与恶劣工况产出 ${pct(patch.winterStormProdMult)}`);
-    if (patch.sunnyDayProdMult && patch.sunnyDayProdMult !== 1) parts.push(`${L.sunny}盛夏产出 ${pct(patch.sunnyDayProdMult)}`);
+    if (patch.sunnyDayProdMult && patch.sunnyDayProdMult !== 1) parts.push(`${L.sunny}产出 ${pct(patch.sunnyDayProdMult)}`);
     if (patch.sunnyFoodConsumeMult && patch.sunnyFoodConsumeMult !== 1) parts.push(`${L.sunny}口粮消耗 ${pct(patch.sunnyFoodConsumeMult)}`);
     if (patch.droughtFoodConsumeMult && patch.droughtFoodConsumeMult !== 1) parts.push(`${L.drought}口粮消耗 ${pct(patch.droughtFoodConsumeMult)}`);
     if (patch.cloudyRainProdMult && patch.cloudyRainProdMult !== 1) parts.push(`${L.rain}产出 ${pct(patch.cloudyRainProdMult)}`);
@@ -528,7 +536,7 @@
     if (patch.summerProdBonus) parts.push(`暖季产出 +${Math.round(patch.summerProdBonus * 100)}%`);
     if (patch.droughtChanceBonus) parts.push(`${L.drought}频次 +${Math.round(patch.droughtChanceBonus * 100)}%`);
     if (patch.winterExtraCold) parts.push(`${L.winter}寒潮偏重`);
-    if (patch.snowImmune) parts.push(`免疫${L.winter}风雪减速`);
+    if (patch.snowImmune) parts.push(`免疫${L.winter}减速`);
     if (patch.winterImmune) parts.push(`免疫${L.winter}减产`);
     if (patch.droughtImmune) parts.push(`免疫${L.drought}减产`);
     if (patch.rainMoraleImmune) parts.push(`免疫${L.rain}士气减益`);
@@ -604,17 +612,21 @@
       rainMoraleImmune: false,
       terrainPenaltyImmune: false,
 
-      // 4A 规则级分歧参数
       compostMode: false,
       lumberFoodPerWorker: 0,
       quarryFoodPerWorker: 0,
       guardFoodPerFreeSoldier: 0,
       guardFursPerFreeSoldier: 0,
-      preserveEfficiency: 0.80,
       sunnySeasonProdMult: 1.0,
       dimSeasonProdMult: 1.0,
       sappyStonePerPop: 0,
-      sappyStoneBase: 0
+      sappyStoneBase: 0,
+
+      // 星球地质词缀附加参数
+      nodeMults: {},
+      ecoBiomassRegenMult: 1.0,
+      ecoHydroDrainMult: 1.0,
+      ecoAtmoDrainMult: 1.0
     };
   }
 
@@ -629,7 +641,8 @@
     'tradeDiscountMult', 'tradeVolumeMult', 'overcrowdMoralePenaltyMult', 'soldierMoralePenaltyMult',
     'winterStormProdMult', 'sunnyDayProdMult', 'sunnyFoodConsumeMult',
     'droughtFoodConsumeMult', 'cloudyRainProdMult', 'rainProdMult',
-    'winterPenaltyMult', 'weatherPenaltyMult', 'sunnySeasonProdMult', 'dimSeasonProdMult'
+    'winterPenaltyMult', 'weatherPenaltyMult', 'sunnySeasonProdMult', 'dimSeasonProdMult',
+    'ecoBiomassRegenMult', 'ecoHydroDrainMult', 'ecoAtmoDrainMult'
   ]);
 
   const ADD_KEYS = new Set([
@@ -650,7 +663,6 @@
       if (MULT_KEYS.has(k)) target[k] *= v;
       else if (ADD_KEYS.has(k)) target[k] += v;
       else if (BOOL_OR_KEYS.has(k)) target[k] = target[k] || Boolean(v);
-      else if (k === 'preserveEfficiency') target[k] = Math.max(target[k], v);
     }
   }
 
@@ -659,12 +671,14 @@
     const sp = SPECIES_BY_ID[src.speciesId] || SPECIES_BY_ID.homo_sapiens;
     const genus = GENERA_BY_ID[sp.genusId] || GENERA[0];
     const hab = HABITAT_BY_ID[src.habitat] || HABITAT_BY_ID[getRecommendedHabitat(sp)] || HABITAT_OPTIONS[0];
+    const seed = typeof src.planetSeed === 'number' && isFinite(src.planetSeed) ? Math.floor(src.planetSeed) : 104729;
+    const affix = (src.planetAffixId && EVO.AFFIX_BY_ID[src.planetAffixId])
+      ? EVO.AFFIX_BY_ID[src.planetAffixId]
+      : EVO.seededPick(seed, EVO.PLANET_AFFIXES);
     const imprints = Array.isArray(src.imprints)
       ? [...new Set(src.imprints.filter(id => !!IMPRINT_BY_ID[id]))]
       : [];
-    const crisesSurvived = Array.isArray(src.crisesSurvived)
-      ? [...new Set(src.crisesSurvived.filter(Boolean))]
-      : [];
+    const isAq = isAquaticSpecies(sp.id);
     return {
       speciesId: sp.id,
       speciesName: sp.name,
@@ -672,12 +686,13 @@
       genusName: genus.name,
       kingdom: genus.kingdom,
       habitat: hab.id,
-      habitatName: isAquaticSpecies(sp.id) ? hab.oceanName : hab.name,
+      habitatName: isAq ? hab.oceanName : hab.name,
       habitatBiome: hab.evolveBiome,
+      planetAffixId: affix.id,
+      planetAffixName: isAq ? affix.oceanName : affix.name,
       imprints,
-      crisesSurvived,
-      planetSeed: typeof src.planetSeed === 'number' && isFinite(src.planetSeed) ? Math.floor(src.planetSeed) : 104729,
-      source: src.source || 'quick'
+      planetSeed: seed,
+      source: src.source || 'evolution'
     };
   }
 
@@ -686,6 +701,7 @@
     const sp = SPECIES_BY_ID[origin.speciesId];
     const genus = GENERA_BY_ID[sp.genusId];
     const hab = HABITAT_BY_ID[origin.habitat];
+    const affix = EVO.AFFIX_BY_ID[origin.planetAffixId] || EVO.PLANET_AFFIXES[0];
     const isAquatic = isAquaticSpecies(sp.id);
     const cladeRuleId = getCladeRuleId(sp.id);
     const cladeRule = CLADE_RULES[cladeRuleId];
@@ -693,7 +709,7 @@
     const mods = createBaseModifiers();
     const activeEffectsList = [];
 
-    // 1. 生态类群机制分歧（4A）
+    // 1. 生态类群规则改写
     applyModPatch(mods, cladeRule);
     activeEffectsList.push({
       source: '生态机制',
@@ -722,7 +738,7 @@
       tone: 'pos'
     });
 
-    // 4. 物种 2 正 + 1 负特质（自动文案生成）
+    // 4. 物种 2 正 + 1 负特质
     for (const tr of sp.traits) {
       applyModPatch(mods, tr.mods);
       activeEffectsList.push({
@@ -733,7 +749,7 @@
       });
     }
 
-    // 5. 落脚地形（类人免疫负面地形减产）
+    // 5. 落脚地形
     applyModPatch(mods, hab.mods);
     let habDesc = formatModPatch(hab.mods, isAquatic);
     if (hab.penaltyMods) {
@@ -745,13 +761,26 @@
       }
     }
     activeEffectsList.push({
-      source: '落脚地形',
+      source: '落脚群系',
       name: isAquatic ? hab.oceanName : hab.name,
       desc: habDesc,
       tone: 'env'
     });
 
-    // 6. 史前早期印记
+    // 6. 星球地质词缀
+    applyModPatch(mods, affix.mods);
+    if (affix.nodeMults) mods.nodeMults = Object.assign({}, affix.nodeMults);
+    if (affix.ecoBiomassRegenMult) mods.ecoBiomassRegenMult *= affix.ecoBiomassRegenMult;
+    if (affix.ecoHydroDrainMult) mods.ecoHydroDrainMult *= affix.ecoHydroDrainMult;
+    if (affix.ecoAtmoDrainMult) mods.ecoAtmoDrainMult *= affix.ecoAtmoDrainMult;
+    activeEffectsList.push({
+      source: '星球地质',
+      name: isAquatic ? affix.oceanName : affix.name,
+      desc: affix.desc,
+      tone: 'env'
+    });
+
+    // 7. 史前演化印记
     for (const impId of origin.imprints) {
       const imp = IMPRINT_BY_ID[impId];
       if (!imp) continue;
@@ -764,23 +793,12 @@
       });
     }
 
-    // 7. 史前历练
-    if (origin.crisesSurvived.length > 0) {
-      const mBonus = Math.min(4, origin.crisesSurvived.length * 2);
-      mods.moraleBonus += mBonus;
-      activeEffectsList.push({
-        source: '史前历练',
-        name: `历经 ${origin.crisesSurvived.length} 场大危机`,
-        desc: `基础士气 +${mBonus}%`,
-        tone: 'env'
-      });
-    }
-
     return {
       origin,
       species: sp,
       genus,
       habitat: hab,
+      planetAffix: affix,
       isAquatic,
       cladeRuleId,
       cladeRule,
@@ -806,8 +824,10 @@
     isCarnivoreSpecies,
     isPlantSpecies,
     isAvianSpecies,
+    isSwarmSpecies,
     getCladeRuleId,
     getRecommendedHabitat,
+    getCandidatesForEvolution,
     formatModPatch,
     normalizeOrigin,
     computeTraitProfile

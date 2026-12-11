@@ -1,5 +1,5 @@
-// 星火 Sim Core V2 · 纯逻辑无头模拟引擎（0 DOM / 0 WebGL / 0 Audio / 0 localStorage）
-// 唯一写入口 dispatch(action) + 确定性 PRNG + 严格不计算离线收益（5-NoOffline）+ 完整星火重置闭环
+// 星火 Sim Core V3 · 无头纯逻辑模拟核心（Era 0 史前演化 → Era 1 石器 → Era 2 青铜 → Era 3 铁器机械 → T1 临界星火重置）
+// 严格铁律：0 DOM / 0 WebGL / 0 音频 / 0 localStorage / 0 离线收益计算 / 100% 经济守恒
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) {
     module.exports = factory(
@@ -9,16 +9,15 @@
       require('./visibility')
     );
   } else {
-    root.STARFIRE_V2 = root.STARFIRE_V2 || {};
-    const v2 = root.STARFIRE_V2;
-    v2.engine = factory(v2.data, v2.prestige, v2.formulas, v2.visibility);
+    root.STARFIRE_V3 = root.STARFIRE_V3 || {};
+    const v3 = root.STARFIRE_V3;
+    v3.engine = factory(v3.data, v3.prestige, v3.formulas, v3.visibility);
   }
 })(typeof globalThis !== 'undefined' ? globalThis : this, function (DATA, PRESTIGE, F, VIS) {
   'use strict';
 
-  // 确定性 Mulberry32 PRNG，保证自动化平衡压测与回归测试 100% 可复现
   function mulberry32(seed) {
-    let a = (seed >>> 0) || 0x9e3779b9;
+    let a = (seed >>> 0) || 104729;
     return function () {
       a |= 0;
       a = (a + 0x6D2B79F5) | 0;
@@ -28,1083 +27,962 @@
     };
   }
 
-  function createZeroMap(list) {
-    const o = {};
-    for (const item of list) o[item.id] = 0;
-    return o;
-  }
+  function createFreshState(opts) {
+    const o = opts || {};
+    const prestige = PRESTIGE.sanitizePrestige(o.prestige);
+    const seed = typeof o.planetSeed === 'number' && isFinite(o.planetSeed) ? Math.floor(o.planetSeed) : 104729;
+    const startAtEra1 = !!o.skipEvolution;
 
-  function createFreshNeighbors() {
-    const o = {};
-    for (const nb of DATA.NEIGHBORS) {
-      o[nb.id] = { status: 'neutral', rel: nb.initRel, hstl: nb.initHstl, unrest: nb.initUnrest, intel: 0, raidCd: 0 };
-    }
-    return o;
-  }
+    const origin = startAtEra1
+      ? DATA.normalizeOrigin({
+          speciesId: o.speciesId || 'homo_sapiens',
+          habitat: o.habitat,
+          planetAffixId: o.planetAffixId,
+          imprints: o.imprints || ['fluid_membrane', 'chemosynthesis'],
+          planetSeed: seed,
+          source: 'direct'
+        })
+      : DATA.normalizeOrigin({ speciesId: 'homo_sapiens', planetSeed: seed, planetAffixId: o.planetAffixId, source: 'evolution' });
 
-  function createFreshState(rawOrigin, rawPrestige, rawChallenges) {
-    const origin = DATA.normalizeOrigin(rawOrigin);
-    const prestige = PRESTIGE.sanitizePrestige(rawPrestige);
-    const res = createZeroMap(DATA.BASE_RESOURCES);
-    res.food = 18;
-    res.lumber = 6;
-
-    const crafts = createZeroMap(DATA.CRAFT_RESOURCES);
-    const buildings = createZeroMap(DATA.BUILDINGS);
-    const jobs = createZeroMap(DATA.JOBS);
-    jobs.farmer = 1;
-
-    const tradeRoutes = {};
-    for (const r of DATA.BASE_RESOURCES) {
-      if (r.tradeable) tradeRoutes[r.id] = 0;
+    const res = {};
+    for (const r of DATA.BASE_RESOURCES) res[r.id] = 0;
+    for (const c of DATA.CRAFT_RESOURCES) res[c.id] = 0;
+    if (startAtEra1) {
+      res.food = 24;
+      res.lumber = 14;
+      res.stone = 10;
     }
 
-    const challenges = {};
-    if (rawChallenges && typeof rawChallenges === 'object') {
-      for (const cm of DATA.CHALLENGE_MODS) {
-        if (rawChallenges[cm.id]) challenges[cm.id] = true;
-      }
+    const buildings = {};
+    for (const b of DATA.BUILDINGS) buildings[b.id] = 0;
+
+    const jobs = {};
+    for (const j of DATA.JOBS) jobs[j.id] = 0;
+    if (startAtEra1) jobs.farmer = 1;
+
+    const processRoutes = {};
+    for (const sl of DATA.PROCESS_SLOTS) processRoutes[sl.id] = sl.defaultRoute;
+
+    const polities = {};
+    for (const p of DATA.POLITIES) {
+      polities[p.id] = { influence: 0, defense: p.baseDefense, posture: 'idle', unified: false, raidCd: 0 };
     }
+
+    const projects = {};
+    for (const p of DATA.STAGED_PROJECTS) projects[p.id] = { rank: 0, pct: 0 };
 
     return {
-      version: 2,
+      version: 3,
+      era: startAtEra1 ? 1 : 0,
+      simTime: 0,
+      rngState: (seed ^ 0x5A17) >>> 0,
       origin,
       prestige,
-      challenges,
-      era: 1,
-      totalPlaySec: 0,
-      seasonProgress: 0.15,
-      weather: 'sunny',
-      weatherTimer: 65,
-      pop: 1,
+      challenges: Object.assign({}, o.challenges || {}),
+
+      // Era 0 史前演化状态
+      evo: {
+        rna: 0,
+        dna: 0,
+        step: 0,
+        structs: { membrane: 0, organelles: 0, eukaryote: 0, nucleus: 0, mitochondria: 0 },
+        imprints: [],
+        kingdom: null,
+        medium: null,
+        genusId: null
+      },
+
+      // 基础文明状态
+      pop: startAtEra1 ? 1 : 0,
       popProgress: 0,
-      defaultJob: 'farmer',
       res,
-      crafts,
       buildings,
       jobs,
       techs: {},
-      wonders: { stone: 0, bronze: 0, iron: 0 },
-      doctrines: {},
-      // Era 1 玩具 1A：鲜食熏干 / 真菌堆肥分配比例（0..0.60）
-      preserveRatio: 0,
-      // 自动工坊并联权重（默认均衡 1:1:1:1）
-      artisanFocus: 'auto',
-      artisanWeights: { tools: 1, fabric: 1, masonry: 1, glass: 1 },
-      // Era 2 政商外交
-      gov: 'anarchy',
-      govCooldown: 0,
-      taxRate: 20,
-      tradeRoutes,
-      neighbors: createFreshNeighbors(),
-      unified: false,
-      // Era 3 双轴高炉与优先级配电网格
-      furnace: { woodFuel: 0, coalFuel: 0, ironBoost: 0, steelMode: 0 },
-      power: {
-        millPowerSlots: 0,
-        boilersEnabled: 0,
-        coalPriority: 'power',
-        priorityOrder: ['mines', 'academy', 'craft', 'cement'],
-        modules: { mines: true, cement: true, craft: true, academy: true }
-      },
-      // 动态事件、探路、袭扰、增益与队列
-      buffs: { prod: 0, harvest: 0, craft: 0, furnace: 0, research: 0, festival: 0, drill: 0, merc: 0, warWeary: 0, eventMorale: 0, eventMoraleVal: 0 },
-      hotspotCooldowns: {},
-      scout: null,
-      raid: null,
-      raidCooldown: 240,
+      techBreakthroughs: {},
+      buildQueue: [],
+
+      // 实证样本
+      specimens: { geo: 0, bio: 0, eng: 0, soc: 0 },
+      archivedSpecimens: { geo: 0, bio: 0, eng: 0, soc: 0 },
+
+      // 支柱 ① 地貌勘探
+      discoveredNodes: ['alluvial_grove', 'flint_outcrop'],
+      activeNodes: ['alluvial_grove', 'flint_outcrop'],
+      nodeModes: { alluvial_grove: 'coarse', flint_outcrop: 'coarse' },
+      surveyRunning: false,
+      surveyProgress: 0,
+
+      // 支柱 ② 物理仓容池
+      storagePreset: 'balanced',
+      pinnedResources: {},
+
+      // 支柱 ③ 产业网与三域生态
+      processRoutes,
+      webIntegrity: 0,
+      eco: { biomass: 82, hydro: 84, atmo: 88 },
+
+      // 支柱 ④ 实时市场、商帮大订单与走廊
+      marketBias: {},
+      marketShift: null,
+      availableContracts: [],
+      activeContracts: [],
+      contractCounter: 0,
+      polities,
+
+      // 支柱 ⑤ 三层制度与四大社会阶级
+      taxRate: 15,
+      regime: 'tribal_council',
+      equippedCharters: [],
+      decreeActive: {},
+      decreeCooldown: {},
+      classDrift: { labor: 0, artisan: 0, merchant: 0, scholar: 0 },
+      petitionCooldown: 40,
       activeEvent: null,
-      eventCooldown: 180,
-      seenEvents: [],
-      queue: [],
-      eraTimestamps: { 1: 0 },
+
+      // 分期工程
+      projects,
+
+      // 历法与天气
+      day: 1,
+      year: 1,
+      seasonIdx: 0,
+      weatherIdx: 0,
+      weatherTimer: 35,
+
+      // 统计与日志
       stats: {
-        manualClicks: 0,
         knowledgeSpent: 0,
-        buildingsBuilt: 0,
-        techsResearched: 0,
-        raidsWon: 0
+        contractsCompleted: 0,
+        starvationSec: 0,
+        raidsWon: 0,
+        specimensUsed: 0,
+        peakPop: startAtEra1 ? 1 : 0
       },
-      savedAt: null
+      logs: [
+        startAtEra1
+          ? `【星火纪元】${origin.speciesName}在${origin.habitatName}（${origin.planetAffixName}）点燃第一缕文明火种。`
+          : '【Era 0 史前演化】原始行星的化学汤中出现第一条自复制核酸链……点击合成 RNA 开启演化。'
+      ]
     };
   }
 
   class StarfireSimEngine {
-    constructor(options) {
-      const opts = options || {};
-      this.rngSeed = opts.seed !== undefined ? (opts.seed >>> 0) : 20261211;
-      this.rng = mulberry32(this.rngSeed);
-      this.disableRandomEvents = !!opts.disableRandomEvents;
-      this.disableRaids = !!opts.disableRaids;
-
-      this.state = createFreshState(opts.origin, opts.prestige, opts.challenges);
-      this.profile = DATA.computeTraitProfile(this.state.origin);
-      this.audioSeq = 0;
-      this.audioQueue = [];
-      this.prevZoneStages = {};
-      this.prevBrownoutSig = '';
-      this.prevStarving = false;
-      this.lastRates = F.computeRates(this.state, this.profile, 1.0);
-      this._captureVisualMilestones(false);
+    constructor(opts) {
+      this.state = createFreshState(opts);
+      this._audioQueue = [];
+      this._cachedProfile = null;
+      this._cachedComputed = null;
+      this._refreshDerived();
     }
 
-    _emitAudio(type, extra) {
-      this.audioSeq += 1;
-      const ev = Object.assign({ seq: this.audioSeq, type }, extra || {});
-      this.audioQueue.push(ev);
-      if (this.audioQueue.length > 120) this.audioQueue.shift();
-      return ev;
+    _rand() {
+      this.state.rngState = (Math.imul(this.state.rngState, 1664525) + 1013904223) >>> 0;
+      return this.state.rngState / 4294967296;
+    }
+
+    _log(msg) {
+      this.state.logs.push(msg);
+      if (this.state.logs.length > 80) this.state.logs.splice(0, this.state.logs.length - 80);
+    }
+
+    _emitAudio(type, payload) {
+      this._audioQueue.push(Object.assign({ type, t: Math.floor(this.state.simTime) }, payload || {}));
+      if (this._audioQueue.length > 100) this._audioQueue.shift();
     }
 
     drainAudioEvents() {
-      const out = this.audioQueue.slice();
-      this.audioQueue.length = 0;
+      const out = this._audioQueue.slice();
+      this._audioQueue.length = 0;
       return out;
     }
 
-    getRates() {
-      return this.lastRates;
+    _refreshDerived() {
+      this._cachedProfile = DATA.computeTraitProfile(this.state.origin);
+      if (this.state.era >= 1) {
+        this._cachedComputed = F.computeRates(this.state, this._cachedProfile);
+        this.state.webIntegrity = this._cachedComputed.web.integrity;
+      } else {
+        this._cachedComputed = null;
+      }
     }
 
+    getProfile() { return this._cachedProfile; }
+    getComputed() { return this._cachedComputed; }
+
     getVisualSnapshot() {
-      return VIS.computeVisualSnapshot(this.state, this.lastRates, this.profile);
+      return VIS.computeVisualSnapshot(this.state, this._cachedComputed, this._cachedProfile);
     }
 
     getUISnapshot() {
-      return VIS.buildUISnapshot(this.state, this.lastRates, this.profile);
+      return VIS.computeUISnapshot(this.state, this._cachedComputed, this._cachedProfile);
     }
 
-    getAudioAmbient() {
-      return VIS.buildAudioAmbient(this.state, this.lastRates, this.profile);
+    exportState() {
+      return JSON.parse(JSON.stringify(this.state));
     }
 
-    // =========================================================================
-    // 存档序列化 / 读档恢复（严格遵守决策 5：不计算离线收益！）
-    // =========================================================================
-    serialize(nowMs) {
-      return JSON.parse(JSON.stringify(Object.assign({}, this.state, {
-        savedAt: typeof nowMs === 'number' ? nowMs : Date.now()
-      })));
+    // 严格遵守用户决策 5：导入存档绝不计算离线时间收益！
+    importState(raw) {
+      if (!raw || typeof raw !== 'object') return { ok: false, reason: '无效存档' };
+      const fresh = createFreshState({ skipEvolution: raw.era >= 1, prestige: raw.prestige, planetSeed: raw.origin && raw.origin.planetSeed });
+      this.state = Object.assign(fresh, JSON.parse(JSON.stringify(raw)));
+      this.state.prestige = PRESTIGE.sanitizePrestige(this.state.prestige);
+      this.state.origin = DATA.normalizeOrigin(this.state.origin);
+      // 显式忽略 savedAt，不做任何离线补算
+      delete this.state.savedAt;
+      this._refreshDerived();
+      return { ok: true };
     }
 
-    hydrate(raw) {
-      if (!raw || typeof raw !== 'object') return false;
-      const fresh = createFreshState(raw.origin, raw.prestige, raw.challenges);
-      // 严禁按 Date.now() - raw.savedAt 计算任何离线收益！仅原样恢复保存瞬间状态。
-      this.state = Object.assign({}, fresh, raw, {
-        origin: fresh.origin,
-        prestige: fresh.prestige,
-        challenges: fresh.challenges,
-        res: Object.assign({}, fresh.res, raw.res || {}),
-        crafts: Object.assign({}, fresh.crafts, raw.crafts || {}),
-        buildings: Object.assign({}, fresh.buildings, raw.buildings || {}),
-        jobs: Object.assign({}, fresh.jobs, raw.jobs || {}),
-        techs: Object.assign({}, raw.techs || {}),
-        wonders: Object.assign({}, fresh.wonders, raw.wonders || {}),
-        doctrines: Object.assign({}, raw.doctrines || {}),
-        artisanWeights: Object.assign({}, fresh.artisanWeights, raw.artisanWeights || {}),
-        tradeRoutes: Object.assign({}, fresh.tradeRoutes, raw.tradeRoutes || {}),
-        furnace: Object.assign({}, fresh.furnace, raw.furnace || {}),
-        power: Object.assign({}, fresh.power, raw.power || {}, {
-          modules: Object.assign({}, fresh.power.modules, (raw.power && raw.power.modules) || {}),
-          priorityOrder: (raw.power && Array.isArray(raw.power.priorityOrder) && raw.power.priorityOrder.length === 4)
-            ? raw.power.priorityOrder.slice()
-            : fresh.power.priorityOrder.slice()
-        }),
-        buffs: Object.assign({}, fresh.buffs, raw.buffs || {}),
-        eraTimestamps: Object.assign({}, fresh.eraTimestamps, raw.eraTimestamps || {}),
-        stats: Object.assign({}, fresh.stats, raw.stats || {}),
-        neighbors: (() => {
-          const out = createFreshNeighbors();
-          if (raw.neighbors) {
-            for (const k of Object.keys(out)) {
-              if (raw.neighbors[k]) out[k] = Object.assign({}, out[k], raw.neighbors[k]);
-            }
-          }
-          return out;
-        })(),
-        queue: Array.isArray(raw.queue) ? raw.queue.slice(0, 20) : [],
-        seenEvents: Array.isArray(raw.seenEvents) ? raw.seenEvents.slice(0, 30) : []
-      });
-      this.state.pop = Math.max(1, Math.floor(this.state.pop || 1));
-      this.profile = DATA.computeTraitProfile(this.state.origin);
-      this._syncSlotsAndPop();
-      this.lastRates = F.computeRates(this.state, this.profile, 1.0);
-      this._captureVisualMilestones(false);
-      return true;
-    }
-
-    _getStock(id) {
-      if (DATA.BASE_RES_BY_ID[id]) return this.state.res[id] || 0;
-      if (DATA.CRAFT_RES_BY_ID[id]) return this.state.crafts[id] || 0;
-      return 0;
-    }
-
-    _addStock(id, delta) {
-      if (!delta || !isFinite(delta)) return;
-      if (DATA.BASE_RES_BY_ID[id]) {
-        const cap = this.lastRates && this.lastRates.caps && this.lastRates.caps[id] !== undefined
-          ? this.lastRates.caps[id]
-          : F.getResourceCap(this.state, this.profile, id, false);
-        const cur = this.state.res[id] || 0;
-        this.state.res[id] = Math.max(0, Math.min(cap, cur + delta));
-      } else if (DATA.CRAFT_RES_BY_ID[id]) {
-        const cur = this.state.crafts[id] || 0;
-        this.state.crafts[id] = Math.max(0, cur + delta);
-      }
-    }
-
-    _canAfford(cost) {
-      if (!cost) return true;
+    _payCost(cost, isEvo) {
+      if (!VIS.canAfford(this.state, cost, isEvo)) return false;
       for (const [k, v] of Object.entries(cost)) {
-        if (this._getStock(k) + 1e-6 < v) return false;
+        if (isEvo) this.state.evo[k] = Math.max(0, (this.state.evo[k] || 0) - v);
+        else {
+          this.state.res[k] = Math.max(0, (this.state.res[k] || 0) - v);
+          if (k === 'knowledge') this.state.stats.knowledgeSpent += v;
+        }
       }
       return true;
     }
 
-    _spendCost(cost) {
-      if (!this._canAfford(cost)) return false;
-      for (const [k, v] of Object.entries(cost)) {
-        this._addStock(k, -v);
-      }
-      return true;
-    }
-
-    _syncSlotsAndPop() {
-      const s = this.state;
-      // 1. 校验炉槽总数（保留闲置关炉能力，仅当超出总高炉数时裁剪）
-      const totalFurnaces = s.techs.blast_furnace_tech ? (s.buildings.smelter || 0) : 0;
-      const f = s.furnace;
-      f.woodFuel = Math.max(0, Math.floor(f.woodFuel || 0));
-      f.coalFuel = s.techs.coal_prospecting ? Math.max(0, Math.floor(f.coalFuel || 0)) : 0;
-      f.ironBoost = Math.max(0, Math.floor(f.ironBoost || 0));
-      f.steelMode = s.techs.steel_carburizing ? Math.max(0, Math.floor(f.steelMode || 0)) : 0;
-      while (f.woodFuel + f.coalFuel > totalFurnaces) {
-        if (f.woodFuel > 0) f.woodFuel--;
-        else if (f.coalFuel > 0) f.coalFuel--;
-      }
-      while (f.ironBoost + f.steelMode > totalFurnaces) {
-        if (f.steelMode > 0) f.steelMode--;
-        else if (f.ironBoost > 0) f.ironBoost--;
-      }
-
-      // 2. 校验水车与锅炉槽
-      const mills = s.buildings.watermill || 0;
-      s.power.millPowerSlots = Math.max(0, Math.min(mills, Math.floor(s.power.millPowerSlots || 0)));
-      const boilers = s.buildings.steam_boiler || 0;
-      s.power.boilersEnabled = Math.max(0, Math.min(boilers, Math.floor(s.power.boilersEnabled || 0)));
-
-      // 3. 校验商路配额上限
-      const routeCap = F.getTradeRouteCap(s, this.profile);
-      let used = F.getUsedTradeRoutes(s);
-      if (used > routeCap) {
-        for (const k of Object.keys(s.tradeRoutes)) {
-          while (s.tradeRoutes[k] !== 0 && used > routeCap) {
-            s.tradeRoutes[k] += s.tradeRoutes[k] > 0 ? -1 : 1;
-            used -= 1;
-          }
-        }
-      }
-
-      // 4. 校验岗位人数总和 === state.pop 且不超过各岗位上限
-      let sum = 0;
-      for (const j of DATA.JOBS) {
-        const cap = F.getJobCap(s, this.profile, j.id);
-        const minLocked = j.id === 'soldier' ? F.getTotalLockedSoldiers(s) : 0;
-        const cur = Math.max(minLocked, Math.min(cap, Math.floor(s.jobs[j.id] || 0)));
-        s.jobs[j.id] = cur;
-        sum += cur;
-      }
-      const defJob = (DATA.JOB_BY_ID[s.defaultJob] && DATA.JOB_BY_ID[s.defaultJob].uncapped) ? s.defaultJob : 'farmer';
-      if (sum < s.pop) {
-        s.jobs[defJob] = (s.jobs[defJob] || 0) + (s.pop - sum);
-      } else if (sum > s.pop) {
-        let excess = sum - s.pop;
-        const order = [defJob, 'farmer', 'lumberjack', 'quarry', 'miner', 'coal_miner', 'artisan', 'smelter', 'banker', 'scholar', 'soldier'];
-        for (const jid of order) {
-          if (excess <= 0) break;
-          const minLocked = jid === 'soldier' ? F.getTotalLockedSoldiers(s) : 0;
-          const take = Math.min(excess, Math.max(0, (s.jobs[jid] || 0) - minLocked));
-          s.jobs[jid] -= take;
-          excess -= take;
-        }
-      }
-    }
-
-    _captureVisualMilestones(emitEvents) {
-      const snap = VIS.computeVisualSnapshot(this.state, this.lastRates, this.profile);
-      if (emitEvents) {
-        for (const [zid, stg] of Object.entries(snap.zoneStages)) {
-          const prev = this.prevZoneStages[zid] || 0;
-          if (stg > prev) {
-            this._emitAudio('zone_stage_up', { zoneId: zid, stage: stg });
-          }
-        }
-      }
-      this.prevZoneStages = Object.assign({}, snap.zoneStages);
-    }
-
-    _rollNextWeather() {
-      const s = this.state;
-      const season = F.getSeason(s);
-      const r = this.rng();
-      const prev = s.weather;
-      if (season.winterCold) {
-        s.weather = r < 0.45 ? 'snow' : (r < 0.78 ? 'cloudy' : 'sunny');
-      } else if (season.summerHeat) {
-        const dr = 0.16 + (this.profile.mods.droughtChanceBonus || 0);
-        s.weather = r < dr ? 'drought' : (r < dr + 0.54 ? 'sunny' : (r < dr + 0.78 ? 'cloudy' : 'storm'));
-      } else {
-        s.weather = r < 0.48 ? 'sunny' : (r < 0.74 ? 'cloudy' : (r < 0.92 ? 'rain' : 'storm'));
-      }
-      s.weatherTimer = 55 + this.rng() * 45;
-      if (s.weather !== prev) this._emitAudio('weather_changed', { weather: s.weather });
-    }
-
     // =========================================================================
-    // 主模拟步进（大 dt 自动细分步进以保持严格数值守恒）
+    // 核心时间步进 step(dt)（支持 1x–100x 倍速平滑切片）
     // =========================================================================
-    tick(rawDt) {
-      if (!rawDt || rawDt <= 0 || !isFinite(rawDt)) return this.lastRates;
-      let rem = Math.min(120, rawDt);
+    step(dtSeconds) {
+      let rem = Math.max(0, Number(dtSeconds) || 0);
+      if (rem <= 0) return;
+      const maxSlice = 1.0;
       while (rem > 1e-6) {
-        const step = Math.min(1.0, rem);
-        this._stepOne(step);
-        rem -= step;
+        const dt = Math.min(rem, maxSlice);
+        this._stepSlice(dt);
+        rem -= dt;
       }
-      return this.lastRates;
+      this._refreshDerived();
     }
 
-    _stepOne(dt) {
+    _stepSlice(dt) {
       const s = this.state;
-      const prevSeasonIdx = Math.floor(F.getSeasonProgress(s));
-      s.totalPlaySec += dt;
-      s.seasonProgress = (s.seasonProgress + dt / DATA.SECONDS_PER_SEASON) % 4;
-      const newSeasonIdx = Math.floor(F.getSeasonProgress(s));
-      if (newSeasonIdx !== prevSeasonIdx) {
-        this._emitAudio('season_changed', { season: F.getSeason(s).id });
+      s.simTime += dt;
+
+      // ---------- Era 0 史前演化步进 ----------
+      if (s.era === 0) {
+        const st = F.computeEvoStats(s);
+        s.evo.rna = F.clamp((s.evo.rna || 0) + st.rnaNet * dt, 0, st.rnaCap);
+        s.evo.dna = F.clamp((s.evo.dna || 0) + st.dnaRate * dt, 0, st.dnaCap);
+        return;
       }
+
+      // ---------- Era 1–3 文明步进 ----------
+      const profile = this._cachedProfile || DATA.computeTraitProfile(s.origin);
+      const comp = F.computeRates(s, profile);
+      s.webIntegrity = comp.web.integrity;
+
+      // 1. 日历与天气推进
+      const totalDays = Math.floor(s.simTime / DATA.SECONDS_PER_DAY) + 1;
+      s.day = ((totalDays - 1) % DATA.DAYS_PER_SEASON) + 1;
+      s.seasonIdx = Math.floor((totalDays - 1) / DATA.DAYS_PER_SEASON) % 4;
+      s.year = Math.floor((totalDays - 1) / (DATA.DAYS_PER_SEASON * 4)) + 1;
 
       s.weatherTimer -= dt;
-      if (s.weatherTimer <= 0) this._rollNextWeather();
-
-      if (s.govCooldown > 0) s.govCooldown = Math.max(0, s.govCooldown - dt);
-      for (const k of Object.keys(s.buffs)) {
-        if (k === 'eventMoraleVal') continue;
-        if (s.buffs[k] > 0) s.buffs[k] = Math.max(0, s.buffs[k] - dt);
-      }
-      for (const k of Object.keys(s.hotspotCooldowns)) {
-        s.hotspotCooldowns[k] -= dt;
-        if (s.hotspotCooldowns[k] <= 0) delete s.hotspotCooldowns[k];
-      }
-      for (const nb of DATA.NEIGHBORS) {
-        const st = s.neighbors[nb.id];
-        if (st && st.raidCd > 0) st.raidCd = Math.max(0, st.raidCd - dt);
+      if (s.weatherTimer <= 0) {
+        s.weatherTimer = 30 + Math.floor(this._rand() * 25);
+        const roll = this._rand();
+        const droughtP = 0.10 + (profile.mods.droughtChanceBonus || 0);
+        if (s.seasonIdx === 3 && roll < 0.30) s.weatherIdx = 4; // storm
+        else if (s.seasonIdx === 1 && roll < droughtP) s.weatherIdx = 3; // drought
+        else if (roll < 0.45) s.weatherIdx = 0; // sunny
+        else if (roll < 0.76) s.weatherIdx = 1; // cloudy
+        else s.weatherIdx = 2; // rain
       }
 
-      const rates = F.computeRates(s, this.profile, dt);
-      this.lastRates = rates;
-
-      // 应用基础资源（严格按 dt 积分并钳位在 [0, cap]）
+      // 2. 应用资源产耗（严格非负、物理仓容上限封顶）
       for (const r of DATA.BASE_RESOURCES) {
-        if (!F.isBaseResUnlocked(s, r.id)) continue;
-        const d = rates.base[r.id] || 0;
-        if (d !== 0) this._addStock(r.id, d * dt);
+        if (!F.isBaseResUnlocked(s, r)) continue;
+        const cap = comp.caps[r.id] || 0;
+        const delta = (comp.rates[r.id] || 0) * dt;
+        s.res[r.id] = F.clamp((s.res[r.id] || 0) + delta, 0, cap);
       }
-
-      // 应用手工与工业成品（原料已在 rates.base 中严格扣除）
       for (const c of DATA.CRAFT_RESOURCES) {
-        if (!F.isCraftUnlocked(s, c.id)) continue;
-        const d = rates.crafts[c.id] || 0;
-        if (d > 0) this._addStock(c.id, d * dt);
+        if (c.unlockTech && !s.techs[c.unlockTech]) continue;
+        const delta = (comp.rates[c.id] || 0) * dt;
+        s.res[c.id] = Math.max(0, (s.res[c.id] || 0) + delta);
       }
 
-      // 人口自然生长（鲜食盈余驱动，低税黄金时代 +12%，不瞬间满人）
-      const popCap = F.getPopCap(s, this.profile);
-      if (s.pop < popCap && !rates.isStarving) {
-        let growSec = 18 / (this.profile.mods.popGrowthMult || 1.0);
-        if (s.techs.herbalism) growSec /= 1.15;
-        if (F.hasDoctrine(s, 'agrarian_settle')) growSec /= 1.16;
-        if (rates.morale.lowTaxGolden) growSec /= 1.12;
-        if (s.pop <= 1) growSec = Math.min(growSec, 6);
-        s.popProgress += dt / growSec;
-        if (s.popProgress >= 1) {
-          s.popProgress -= 1;
-          s.pop += 1;
-          this._addStock('food', -Math.min(s.res.food, 8));
-          this._syncSlotsAndPop();
-        }
-      } else if (s.pop >= popCap) {
-        s.popProgress = 0;
-      }
-
-      // 探路队结算
-      if (s.scout) {
-        s.scout.left -= dt;
-        if (s.scout.left <= 0) this._finishScout();
-      }
-
-      // 袭扰结算
-      if (!this.disableRaids) {
-        if (s.raid) {
-          s.raid.left -= dt;
-          if (s.raid.left <= 0) {
-            const won = F.computeArmyPower(s, this.profile, true) >= s.raid.power;
-            this._finishRaid(won);
-          }
-        } else if (s.pop >= 6 && s.techs.watchtower_tech) {
-          s.raidCooldown -= dt;
-          if (s.raidCooldown <= 0) {
-            this._startRaid();
-            s.raidCooldown = 210 + this.rng() * 110;
+      // 3. 人口增长与饥荒统计（绝不饿死清零，温和停滞）
+      if ((s.res.food || 0) <= 0.05 && s.pop > 0 && (comp.rates.food || 0) < 0) {
+        s.stats.starvationSec += dt;
+      } else if (s.pop < comp.popInfo.popCap) {
+        const foodOk = (s.res.food || 0) >= 6 || (comp.rates.food || 0) > 0.15;
+        if (foodOk) {
+          const gRate = (0.065 + (s.res.food || 0) / Math.max(80, comp.caps.food || 100) * 0.04) *
+            profile.mods.popGrowthMult * comp.social.classMods.popGrowthMult;
+          s.popProgress += gRate * dt;
+          if (s.popProgress >= 1) {
+            const add = Math.min(comp.popInfo.popCap - s.pop, Math.floor(s.popProgress));
+            s.pop += add;
+            s.popProgress -= add;
+            if (s.pop > s.stats.peakPop) s.stats.peakPop = s.pop;
+            // 新出生人口默认归入农夫保障粮食，若肉食族/农夫充足则归入林木
+            const foodNet = comp.rates.food || 0;
+            if (foodNet < 1.2) s.jobs.farmer = Math.min(comp.popInfo.jobCaps.farmer, (s.jobs.farmer || 0) + add);
+            else s.jobs.lumberjack = Math.min(comp.popInfo.jobCaps.lumberjack, (s.jobs.lumberjack || 0) + add);
           }
         }
       }
 
-      // 抉择事件触发
-      if (!this.disableRandomEvents && !s.activeEvent && s.pop >= 2) {
-        s.eventCooldown -= dt;
-        if (s.eventCooldown <= 0) {
-          this._triggerDilemmaEvent();
-          s.eventCooldown = 160 + this.rng() * 80;
+      // 4. 实证样本沉淀
+      for (const sp of DATA.SPECIMENS) {
+        const r = comp.specimenRates[sp.id] || 0;
+        if (r > 0) s.specimens[sp.id] = Math.min(25, (s.specimens[sp.id] || 0) + r * dt);
+      }
+
+      // 5. 支柱 ① 地貌勘探进度
+      if (s.surveyRunning) {
+        const speed = 0.032 * profile.mods.scoutSpeedMult * comp.civic.mods.scoutSpeedMult;
+        s.surveyProgress += speed * dt;
+        if (s.surveyProgress >= 1) {
+          s.surveyRunning = false;
+          s.surveyProgress = 0;
+          const maxDepth = s.techs.iron_prospecting ? 3 : (s.techs.tin_prospecting ? 2 : 1);
+          const pool = DATA.SURVEY_NODES.filter(n => !n.initial && n.depth <= maxDepth && (!n.unlockTech || s.techs[n.unlockTech]) && !s.discoveredNodes.includes(n.id));
+          if (pool.length > 0) {
+            const picked = pool[Math.floor(this._rand() * pool.length)];
+            s.discoveredNodes.push(picked.id);
+            s.nodeModes[picked.id] = 'coarse';
+            if (s.activeNodes.length < comp.maxActiveNodes) s.activeNodes.push(picked.id);
+            s.specimens.geo = Math.min(25, (s.specimens.geo || 0) + 0.65);
+            this._log(`【地貌勘探】发现新地层节点「${profile.isAquatic ? picked.oceanName : picked.name}」，并带回地矿实证样本！`);
+            this._emitAudio('survey_discovered', { nodeId: picked.id });
+          }
         }
       }
 
-      // 队列推进
-      this._processQueue(dt);
-
-      // 警报音频边沿触发
-      if (rates.isStarving && !this.prevStarving) this._emitAudio('starvation_start');
-      this.prevStarving = rates.isStarving;
-      const bSig = Object.keys(rates.power.brownout).filter(k => rates.power.brownout[k]).join(',');
-      if (bSig && bSig !== this.prevBrownoutSig) {
-        this._emitAudio('power_brownout', { modules: bSig.split(',') });
-      }
-      this.prevBrownoutSig = bSig;
-    }
-
-    _finishScout() {
-      const s = this.state;
-      if (!s.scout) return;
-      const m = DATA.SCOUT_BY_ID[s.scout.missionId];
-      s.scout = null;
-      if (!m) return;
-      for (const [k, range] of Object.entries(m.rewards)) {
-        if (!F.isBaseResUnlocked(s, k)) continue;
-        const amt = Math.round((range[0] + this.rng() * (range[1] - range[0])) * this.profile.mods.raidLootMult);
-        this._addStock(k, amt);
-      }
-    }
-
-    _startRaid() {
-      const s = this.state;
-      const power = Math.max(8, Math.round((s.era * 12 + s.pop * 0.9) * (0.85 + this.rng() * 0.3)));
-      const warnSec = Math.round(18 * (this.profile.mods.raidWarnMult || 1.0));
-      s.raid = { power, left: warnSec };
-      this._emitAudio('raid_alarm', { power });
-    }
-
-    _finishRaid(won) {
-      const s = this.state;
-      if (!s.raid) return;
-      const pwr = s.raid.power;
-      s.raid = null;
-      if (won) {
-        s.stats.raidsWon += 1;
-        const lootScale = this.profile.mods.raidLootMult || 1.0;
-        this._addStock('food', Math.round(pwr * 1.4 * lootScale));
-        if (F.isBaseResUnlocked(s, 'furs')) this._addStock('furs', Math.round(pwr * 0.6 * lootScale));
-        if (F.isBaseResUnlocked(s, 'gold')) this._addStock('gold', Math.round(pwr * 1.6 * lootScale));
-        this._emitAudio('raid_victory');
-      } else {
-        const lossMult = (this.profile.mods.raidLossMult || 1.0) * Math.max(0.4, 1 - (s.buildings.fortress || 0) * 0.12);
-        this._addStock('food', -Math.round(Math.min(s.res.food * 0.18, pwr * 2.2 * lossMult)));
-        this._addStock('lumber', -Math.round(Math.min(s.res.lumber * 0.15, pwr * 1.5 * lossMult)));
-        this._emitAudio('raid_defeat');
-      }
-    }
-
-    _triggerDilemmaEvent() {
-      const s = this.state;
-      const pool = DATA.DILEMMA_EVENTS.filter(ev => ev.era === s.era && s.pop >= ev.minPop && !s.seenEvents.includes(ev.id));
-      if (!pool.length) return;
-      const picked = pool[Math.floor(this.rng() * pool.length)];
-      s.activeEvent = picked;
-      s.seenEvents.push(picked.id);
-      if (s.seenEvents.length > 20) s.seenEvents.shift();
-      this._emitAudio('dilemma_triggered', { eventId: picked.id });
-    }
-
-    _processQueue(dt) {
-      const s = this.state;
-      if (!s.queue.length) return;
-      const head = s.queue[0];
-      if (!head) return;
-      if (head.kind === 'building') {
-        const cost = F.getBuildingCost(s, this.profile, head.id);
-        if (this._canAfford(cost)) {
-          this.dispatch({ type: 'BUILD', payload: { id: head.id } });
-          s.queue.shift();
-        }
-      } else if (head.kind === 'tech') {
-        if (s.techs[head.id]) { s.queue.shift(); return; }
-        const tech = DATA.TECH_BY_ID[head.id];
-        if (!tech || !VIS.isTechVisible(s, tech)) return;
-        const cost = F.getTechCost(s, this.profile, head.id);
-        if (VIS.areTechExtraReqsMet(s, tech) && this._canAfford(cost)) {
-          this.dispatch({ type: 'RESEARCH', payload: { id: head.id } });
-          s.queue.shift();
+      // 6. 支柱 ③ 三域生态脉搏演化
+      if (comp.web.unlocked) {
+        for (const d of ['biomass', 'hydro', 'atmo']) {
+          const prev = s.eco[d];
+          s.eco[d] = F.clamp(prev + (comp.ecoDelta[d] || 0) * dt, 8, 100);
+          if (prev >= 40 && s.eco[d] < 40) {
+            this._log(`【生态红线告警】${DATA.ECO_DOMAIN_BY_ID[d].name}跌入红区（${Math.round(s.eco[d])}），建议切换闭环工艺或建设复育设施！`);
+            this._emitAudio('eco_alert', { domain: d });
+          }
         }
       }
+
+      // 7. 支柱 ④ 市场价格均值回归、动态景气事件、商帮大订单与走廊驻留推进
+      for (const k of Object.keys(s.marketBias)) {
+        const v = s.marketBias[k];
+        if (Math.abs(v) < 0.002) delete s.marketBias[k];
+        else s.marketBias[k] = v * Math.pow(0.985, dt);
+      }
+      if (s.techs.barter_law) {
+        if (!s.marketShift || s.marketShift.ttl <= 0) {
+          const validShifts = DATA.MARKET_SHIFTS.filter(m => !m.minEra || m.minEra <= s.era);
+          const pick = validShifts[Math.floor(this._rand() * validShifts.length)];
+          s.marketShift = { id: pick.id, ttl: 150 + Math.floor(this._rand() * 70) };
+        } else {
+          s.marketShift.ttl -= dt;
+        }
+
+        // 刷出可用商帮大订单（最多保留 3 份）
+        s.availableContracts = s.availableContracts.filter(c => { c.ttl -= dt; return c.ttl > 0; });
+        s.activeContracts = s.activeContracts.filter(c => {
+          c.ttl -= dt;
+          if (c.ttl <= 0) {
+            this._log(`【商帮契约】订单（${DATA.getResName(c.reqRes, profile.isAquatic)} ×${c.reqAmt}）已逾期失效。`);
+            return false;
+          }
+          return true;
+        });
+        if (s.availableContracts.length < 3 && this._rand() < 0.014 * dt) {
+          this._spawnContract(profile, comp);
+        }
+
+        // 走廊持续驻留推进与突袭冷却
+        for (const pol of DATA.POLITIES) {
+          const ps = s.polities[pol.id];
+          if (!ps) continue;
+          if (ps.raidCd > 0) ps.raidCd = Math.max(0, ps.raidCd - dt);
+          if (ps.unified || !s.techs.river_port) continue;
+          if (ps.posture === 'trade_monopoly') {
+            ps.influence = Math.min(100, ps.influence + 0.48 * dt * (comp.civic.mods.contractMult || 1));
+          } else if (ps.posture === 'academic_exchange') {
+            ps.influence = Math.min(100, ps.influence + 0.40 * dt);
+          } else if (ps.posture === 'military_pressure') {
+            const ratio = F.clamp(comp.armyPower / Math.max(10, ps.defense), 0.3, 2.5);
+            ps.influence = Math.min(100, ps.influence + 0.52 * ratio * (comp.civic.mods.corridorMilMult || 1) * dt);
+            ps.defense = Math.max(pol.baseDefense * 0.45, ps.defense - 0.12 * ratio * dt);
+          }
+        }
+      }
+
+      // 8. 支柱 ⑤ 紧急法令计时、阶级满意度缓归、以及真实阶级请愿事件触发
+      for (const did of Object.keys(s.decreeActive)) {
+        s.decreeActive[did] = Math.max(0, s.decreeActive[did] - dt);
+        if (s.decreeActive[did] <= 0) delete s.decreeActive[did];
+      }
+      for (const did of Object.keys(s.decreeCooldown)) {
+        s.decreeCooldown[did] = Math.max(0, s.decreeCooldown[did] - dt);
+        if (s.decreeCooldown[did] <= 0) delete s.decreeCooldown[did];
+      }
+      for (const cid of ['labor', 'artisan', 'merchant', 'scholar']) {
+        if (s.classDrift[cid]) s.classDrift[cid] *= Math.pow(0.992, dt);
+      }
+      if (comp.social.unlocked && !s.activeEvent) {
+        s.petitionCooldown -= dt;
+        if (s.petitionCooldown <= 0) {
+          const tenseClasses = Object.values(comp.social.classes).filter(c => c.tense);
+          if (tenseClasses.length > 0) {
+            this._triggerClassPetition(tenseClasses[0], profile);
+            s.petitionCooldown = 140;
+          } else {
+            s.petitionCooldown = 45;
+          }
+        }
+      }
+
+      // 9. 建造队列自动消化
+      if (s.buildQueue.length > 0) {
+        const nextId = s.buildQueue[0];
+        const cost = F.getBuildingCost(s, nextId, profile, comp.civic, comp.social);
+        if (VIS.canAfford(s, cost, false)) {
+          s.buildQueue.shift();
+          this._buildImmediate(nextId, profile, comp);
+        }
+      }
+    }
+
+    _spawnContract(profile, comp) {
+      const s = this.state;
+      const pol = DATA.POLITIES[Math.floor(this._rand() * DATA.POLITIES.length)];
+      const unlockedWants = pol.wants.filter(rid => {
+        const d = DATA.BASE_RES_BY_ID[rid] || DATA.CRAFT_RES_BY_ID[rid];
+        return d && (!d.unlockTech || s.techs[d.unlockTech]);
+      });
+      if (unlockedWants.length === 0) unlockedWants.push('lumber', 'stone');
+      const shift = s.marketShift && DATA.MARKET_SHIFT_BY_ID[s.marketShift.id];
+      const reqRes = (shift && this._rand() < 0.45 && (!DATA.CRAFT_RES_BY_ID[shift.orderRes] || s.techs[DATA.CRAFT_RES_BY_ID[shift.orderRes].unlockTech]))
+        ? shift.orderRes
+        : unlockedWants[Math.floor(this._rand() * unlockedWants.length)];
+
+      const isCraft = !!DATA.CRAFT_RES_BY_ID[reqRes];
+      const baseDef = DATA.BASE_RES_BY_ID[reqRes] || DATA.CRAFT_RES_BY_ID[reqRes];
+      const scale = s.era === 1 ? 1.0 : (s.era === 2 ? 2.1 : 3.8);
+      const reqAmt = isCraft
+        ? Math.max(4, Math.round((4 + this._rand() * 5) * scale))
+        : Math.max(25, Math.round((32 + this._rand() * 36) * scale));
+
+      const mult = (comp.civic.mods.contractMult || 1) * (comp.social.classMods.contractMult || 1) *
+        (1 + ((s.projects.proj_canal_toll && s.projects.proj_canal_toll.rank) || 0) * 0.10) *
+        ((s.projects.wonder_bronze && s.projects.wonder_bronze.rank >= 1) ? 1.20 : 1.0);
+      const rewardGold = Math.round(reqAmt * (baseDef.basePrice || 10) * 1.38 * mult);
+
+      const bonusPool = ['copper', 'tin', 'iron_ore', 'coal', 'silica'].filter(id => {
+        const d = DATA.BASE_RES_BY_ID[id];
+        return d && (!d.unlockTech || s.techs[d.unlockTech]);
+      });
+      const rewardBonusRes = bonusPool.length > 0 ? bonusPool[Math.floor(this._rand() * bonusPool.length)] : null;
+      const rewardBonusAmt = rewardBonusRes ? Math.max(12, Math.round(18 * scale)) : 0;
+
+      s.contractCounter++;
+      s.availableContracts.push({
+        id: 'ord_' + s.contractCounter,
+        polityId: pol.id,
+        reqRes,
+        reqAmt,
+        rewardGold,
+        rewardBonusRes,
+        rewardBonusAmt,
+        ttl: 180
+      });
+    }
+
+    _triggerClassPetition(cls, profile) {
+      const map = {
+        labor: {
+          title: `${cls.name}联名陈情`,
+          desc: '高强度采掘或偏高税率令基层劳工疲惫不堪，请愿团提出了两条折中方案：',
+          options: [
+            { id: 'relief', label: '拨粮减负（耗 60 粮，劳工满意 +16，生态恢复 +8）' },
+            { id: 'enforce', label: '维持配额（劳工满意 -4，短期采掘维持全速）' }
+          ]
+        },
+        artisan: {
+          title: `${cls.name}闭环工艺倡议`,
+          desc: '工匠行会抗议废渣滞留与炉况失衡，请求拨款优化工坊设施：',
+          options: [
+            { id: 'relief', label: '拨款技改（耗 120 金，工匠满意 +16，获地矿样本 +1）' },
+            { id: 'enforce', label: '暂缓技改（工匠满意 -4，保留国库现金）' }
+          ]
+        },
+        merchant: {
+          title: `${cls.name}商税请愿`,
+          desc: '商帮与城邦市民认为当前税负与管制偏严，请求扶持商贸：',
+          options: [
+            { id: 'relief', label: '发放通商凭引（降税 3%，商贾满意 +16，获社会样本 +1）' },
+            { id: 'enforce', label: '坚守国库税率（商贾满意 -4）' }
+          ]
+        },
+        scholar: {
+          title: `${cls.name}晴空与经费上书`,
+          desc: '观象台与书院学者联名上书，反映大气烟尘或经费紧张影响了实证研究：',
+          options: [
+            { id: 'relief', label: '拨付学社专款（耗 140 金，学者满意 +16，获工程样本 +1、大气 +8）' },
+            { id: 'enforce', label: '暂缓专款（学者满意 -4）' }
+          ]
+        }
+      };
+      const cfg = map[cls.id];
+      this.state.activeEvent = Object.assign({ id: 'pet_' + cls.id, classId: cls.id }, cfg);
+      this._log(`【阶级请愿】${cfg.title}`);
+    }
+
+    _buildImmediate(bldId, profile, comp) {
+      const s = this.state;
+      const bld = DATA.BUILDING_BY_ID[bldId];
+      if (!bld || !VIS.isBuildingVisible(s, bld)) return { ok: false, reason: '建筑未解锁' };
+      const cost = F.getBuildingCost(s, bldId, profile, comp.civic, comp.social);
+      if (!this._payCost(cost, false)) return { ok: false, reason: '资源不足' };
+      s.buildings[bldId] = (s.buildings[bldId] || 0) + 1;
+      this._emitAudio('building_built', { buildingId: bldId, count: s.buildings[bldId] });
+      return { ok: true, count: s.buildings[bldId] };
     }
 
     // =========================================================================
     // 唯一写入口：dispatch(action)
     // =========================================================================
     dispatch(action) {
-      if (!action || typeof action !== 'object' || !action.type) {
-        return { ok: false, code: 'INVALID_ACTION', reason: '缺少 action.type' };
-      }
-      const type = action.type;
-      const p = action.payload || {};
+      if (!action || typeof action !== 'object') return { ok: false, reason: '无效动作' };
       const s = this.state;
-      const fail = (code, reason) => ({ ok: false, code, reason });
-      const ok = (extra) => {
-        this._syncSlotsAndPop();
-        this.lastRates = F.computeRates(s, this.profile, 1.0);
-        this._captureVisualMilestones(true);
-        return Object.assign({ ok: true, code: 'OK' }, extra || {});
-      };
+      const type = action.type;
+      let res = { ok: false, reason: `未知动作: ${type}` };
 
-      switch (type) {
-        case 'MANUAL_GATHER': {
-          const kind = p.kind || 'food';
-          let gain = 2;
-          if (s.techs.club && (kind === 'food' || kind === 'lumber')) gain *= 1.5;
-          if (s.techs.bone_tools) gain *= 1.25;
-          if (s.techs.basketry) gain *= 1.25;
-          if (s.era >= 2) gain *= 1.8;
-          if (s.era >= 3) gain *= 1.8;
-          if (kind === 'ore') gain *= 0.65;
-          gain = Math.max(1, Math.round(gain * (this.profile.mods.gatherClickMult || 1.0)));
-          s.stats.manualClicks += 1;
-
-          if (kind === 'food') {
-            this._addStock('food', gain);
-            if (F.isBaseResUnlocked(s, 'furs')) this._addStock('furs', Math.max(1, Math.round(gain * 0.3)));
-          } else if (kind === 'lumber') {
-            this._addStock('lumber', gain);
-          } else if (kind === 'stone') {
-            if (!F.isBaseResUnlocked(s, 'stone')) return fail('LOCKED', '石料尚未解锁');
-            this._addStock('stone', gain);
-          } else if (kind === 'ore') {
-            if (F.isBaseResUnlocked(s, 'iron_ore')) {
-              this._addStock('iron_ore', gain);
-              if (F.isBaseResUnlocked(s, 'coal')) this._addStock('coal', Math.max(1, Math.round(gain * 0.7)));
-            } else if (F.isBaseResUnlocked(s, 'copper')) {
-              this._addStock('copper', gain);
-              if (F.isBaseResUnlocked(s, 'tin')) this._addStock('tin', Math.max(1, Math.round(gain * 0.65)));
-            } else {
-              return fail('LOCKED', '矿石尚未解锁');
-            }
-          } else {
-            return fail('INVALID_KIND', '未知采集类别');
-          }
-          this._emitAudio('ui_click_gather', { kind });
-          return ok({ gain });
+      // ---------- Era 0 动作 ----------
+      if (type === 'evo_click') {
+        if (s.era !== 0) return { ok: false, reason: '已离开史前演化阶段' };
+        const st = F.computeEvoStats(s);
+        if (action.target === 'dna') {
+          if ((s.evo.rna || 0) < 2 || (s.evo.dna || 0) >= st.dnaCap) return { ok: false, reason: '需 2 RNA 或 DNA 已满' };
+          s.evo.rna -= 2;
+          s.evo.dna = Math.min(st.dnaCap, (s.evo.dna || 0) + 1);
+          res = { ok: true };
+        } else {
+          s.evo.rna = Math.min(st.rnaCap, (s.evo.rna || 0) + st.clickRna);
+          res = { ok: true };
         }
+      } else if (type === 'evo_buy') {
+        if (s.era !== 0) return { ok: false, reason: '已离开史前演化阶段' };
+        const def = DATA.EVO_STRUCT_BY_ID[action.structId];
+        if (!def || s.evo.step < def.unlockStep) return { ok: false, reason: '结构未解锁' };
+        const cost = F.getEvoStructCost(s, def.id);
+        if (!this._payCost(cost, true)) return { ok: false, reason: 'RNA/DNA 不足' };
+        s.evo.structs[def.id] = (s.evo.structs[def.id] || 0) + 1;
+        res = { ok: true, count: s.evo.structs[def.id] };
+      } else if (type === 'evo_choose_branch') {
+        if (s.era !== 0) return { ok: false, reason: '已离开史前演化阶段' };
+        const br = DATA.EVO_BRANCH_BY_ID[action.branchId];
+        if (!br || br.step !== s.evo.step) return { ok: false, reason: '该演化分叉当前不可选' };
+        if (br.reqKingdom && !br.reqKingdom.includes(s.evo.kingdom)) return { ok: false, reason: '生物界不匹配' };
+        if (br.req && ((br.req.kingdom && s.evo.kingdom !== br.req.kingdom) || (br.req.medium && s.evo.medium !== br.req.medium))) {
+          return { ok: false, reason: '前置演化条件不匹配' };
+        }
+        const cost = F.getEvoBranchCost(s, br.id);
+        if (!this._payCost(cost, true)) return { ok: false, reason: 'DNA 不足' };
+        if (br.grantsImprint && !s.evo.imprints.includes(br.grantsImprint)) s.evo.imprints.push(br.grantsImprint);
+        if (br.sets) Object.assign(s.evo, br.sets);
+        s.evo.step = br.nextStep;
+        this._log(`【史前演化】完成关键分叉「${br.name}」！`);
+        this._emitAudio('evo_branch', { branchId: br.id });
+        res = { ok: true, step: s.evo.step };
+      } else if (type === 'evo_awaken') {
+        if (s.era !== 0 || s.evo.step < 5) return { ok: false, reason: '尚未抵达神经觉醒阶段' };
+        const cands = DATA.getCandidatesForEvolution(s.evo.kingdom, s.evo.medium, s.evo.genusId);
+        const picked = cands.find(c => c.id === action.speciesId) || cands[0];
+        if (!picked) return { ok: false, reason: '无匹配物种' };
+        const cost = F.getAwakenCost(s);
+        if (!this._payCost(cost, true)) return { ok: false, reason: 'RNA/DNA 不足' };
+        this._enterEra1WithOrigin(picked.id, action.habitat, action.planetAffixId, s.evo.imprints);
+        res = { ok: true, speciesId: picked.id };
+      } else if (type === 'skip_evolution') {
+        if (s.era !== 0) return { ok: false, reason: '已处于文明阶段' };
+        this._enterEra1WithOrigin(action.speciesId || 'homo_sapiens', action.habitat, action.planetAffixId, action.imprints || ['fluid_membrane', 'chemosynthesis']);
+        res = { ok: true, speciesId: s.origin.speciesId };
+      } else if (s.era >= 1) {
+        // ---------- Era 1–3 动作 ----------
+        const profile = this._cachedProfile;
+        const comp = this._cachedComputed;
 
-        case 'MANUAL_CRAFT': {
-          const cid = p.id;
-          const times = Math.max(1, Math.min(100, Math.floor(Number(p.times) || 1)));
-          const def = DATA.CRAFT_RES_BY_ID[cid];
-          if (!def || !F.isCraftUnlocked(s, cid)) return fail('LOCKED', '该成品尚未解锁');
-          const yMult = F.computeCraftYieldMult(s, this.profile, cid);
-          let made = 0;
+        if (type === 'gather') {
+          const rDef = DATA.BASE_RES_BY_ID[action.resId];
+          if (!rDef || !rDef.clickYield) return { ok: false, reason: '该资源不可手采' };
+          const toolBonus = s.techs.stone_tools ? 1.35 : 1.0;
+          const gain = rDef.clickYield * toolBonus * profile.mods.gatherClickMult;
+          const cap = comp.caps[rDef.id] || 100;
+          s.res[rDef.id] = Math.min(cap, (s.res[rDef.id] || 0) + gain);
+          res = { ok: true, gain };
+        } else if (type === 'build') {
+          res = this._buildImmediate(action.buildingId, profile, comp);
+        } else if (type === 'queue_build') {
+          const maxQ = (2 + (profile.mods.queueCapBonus || 0) + PRESTIGE.getQueueBonus(s.prestige)) * PRESTIGE.getQueueMult(s.prestige);
+          const bld = DATA.BUILDING_BY_ID[action.buildingId];
+          if (!bld || !VIS.isBuildingVisible(s, bld)) return { ok: false, reason: '建筑未解锁' };
+          if (s.buildQueue.length >= maxQ) return { ok: false, reason: `队列已满 (${maxQ})` };
+          s.buildQueue.push(action.buildingId);
+          res = { ok: true };
+        } else if (type === 'remove_queue') {
+          const idx = Number(action.index);
+          if (idx >= 0 && idx < s.buildQueue.length) { s.buildQueue.splice(idx, 1); res = { ok: true }; }
+        } else if (type === 'craft') {
+          if (s.challenges && s.challenges.no_manual_craft) return { ok: false, reason: '当前挑战禁止手动精制' };
+          const cdef = DATA.CRAFT_RES_BY_ID[action.craftId];
+          if (!cdef || (cdef.unlockTech && !s.techs[cdef.unlockTech])) return { ok: false, reason: '该精制品未解锁' };
+          const times = Math.max(1, Math.min(25, Math.floor(Number(action.amount) || 1)));
+          let crafted = 0;
+          const yieldPer = PRESTIGE.getCraftYieldMult(s.prestige, s.challenges) * profile.mods.craftMult;
           for (let i = 0; i < times; i++) {
-            if (!this._canAfford(def.recipe)) break;
-            this._spendCost(def.recipe);
-            this._addStock(cid, yMult);
-            made += yMult;
+            if (!this._payCost(cdef.recipe, false)) break;
+            s.res[cdef.id] = (s.res[cdef.id] || 0) + yieldPer;
+            crafted++;
           }
-          if (made <= 0) return fail('INSUFFICIENT_RES', '原料不足');
-          this._emitAudio('craft_done', { craftId: cid, amount: made });
-          return ok({ made });
-        }
-
-        case 'BUILD': {
-          const bid = p.id;
-          const def = DATA.BUILDING_BY_ID[bid];
-          if (!def || !VIS.isBuildingVisible(s, def)) return fail('LOCKED', '建筑尚未解锁');
-          const cost = F.getBuildingCost(s, this.profile, bid);
-          if (!this._spendCost(cost)) return fail('INSUFFICIENT_RES', '资源不足');
-          s.buildings[bid] = (s.buildings[bid] || 0) + 1;
-          s.stats.buildingsBuilt += 1;
-          // 首次建高炉自动按可用燃料合理初始化槽位（不强行覆盖已有配置）
-          if (bid === 'smelter' && s.techs.blast_furnace_tech) {
-            if (s.techs.coal_prospecting && (s.buildings.coal_mine || 0) > 0) s.furnace.coalFuel += 1;
-            else s.furnace.woodFuel += 1;
-            s.furnace.ironBoost += 1;
+          res = crafted > 0 ? { ok: true, crafted } : { ok: false, reason: '原料不足' };
+        } else if (type === 'set_job') {
+          const jdef = DATA.JOB_BY_ID[action.jobId];
+          if (!jdef || !VIS.isJobVisible(s, jdef)) return { ok: false, reason: '岗位未解锁' };
+          const cur = s.jobs[jdef.id] || 0;
+          const cap = comp.popInfo.jobCaps[jdef.id] || 0;
+          const totalAssigned = Object.values(s.jobs).reduce((a, v) => a + (v || 0), 0);
+          const free = Math.max(0, s.pop - totalAssigned);
+          let target = action.count !== undefined ? Math.floor(Number(action.count)) : cur + Math.floor(Number(action.delta) || 0);
+          target = F.clamp(target, 0, Math.min(cap, cur + free));
+          s.jobs[jdef.id] = target;
+          res = { ok: true, workers: target };
+        } else if (type === 'research') {
+          const tk = DATA.TECH_BY_ID[action.techId];
+          if (!tk || s.techs[tk.id] || !VIS.isTechVisible(s, tk)) return { ok: false, reason: '科技当前不可研发' };
+          const cost = F.getTechCost(s, tk.id, profile, comp.civic);
+          if (!this._payCost(cost, false)) return { ok: false, reason: '资源或知识不足' };
+          s.techs[tk.id] = true;
+          this._log(`【科技突破】完成「${DATA.getTechName(tk.id, profile.isAquatic)}」：${tk.eff}`);
+          this._emitAudio('tech_researched', { techId: tk.id });
+          if (tk.advancesEra && tk.advancesEra > s.era) {
+            s.era = tk.advancesEra;
+            this._log(`【时代跃迁】文明正式步入 Era ${s.era} · ${profile.isAquatic ? DATA.ERAS[s.era].oceanName : DATA.ERAS[s.era].name}！`);
+            this._emitAudio('era_advance', { era: s.era });
           }
-          if (bid === 'steam_boiler') {
-            s.power.boilersEnabled = (s.power.boilersEnabled || 0) + 1;
-          }
-          this._emitAudio('building_constructed', { buildingId: bid, count: s.buildings[bid] });
-          return ok({ count: s.buildings[bid] });
-        }
-
-        case 'RESEARCH': {
-          const tid = p.id;
-          const tech = DATA.TECH_BY_ID[tid];
-          if (!tech) return fail('UNKNOWN_TECH', '未知科技');
-          if (s.techs[tid]) return fail('ALREADY_DONE', '已研究');
-          if (!VIS.isTechVisible(s, tech)) return fail('LOCKED', '前置科技未完成或未达对应时代');
-          if (!VIS.areTechExtraReqsMet(s, tech)) return fail('EXTRA_REQ', '未满足额外建筑前提');
-          const cost = F.getTechCost(s, this.profile, tid);
-          if (!this._spendCost(cost)) return fail('INSUFFICIENT_RES', '资源不足');
-
-          s.techs[tid] = true;
-          s.stats.techsResearched += 1;
-          if (cost.knowledge) s.stats.knowledgeSpent += cost.knowledge;
-
-          // 解锁高炉科技时为既有铸坊默认分配燃料与增铁槽
-          if (tid === 'blast_furnace_tech' && (s.buildings.smelter || 0) > 0) {
-            const n = s.buildings.smelter;
-            if (s.techs.coal_prospecting && (s.buildings.coal_mine || 0) > 0) {
-              s.furnace.coalFuel = n;
-              s.furnace.woodFuel = 0;
-            } else {
-              s.furnace.woodFuel = n;
-              s.furnace.coalFuel = 0;
-            }
-            s.furnace.ironBoost = n;
-            s.furnace.steelMode = 0;
-          }
-
-          // 检查是否触发时代原地晋升
-          let promotedTo = null;
-          if (tech.promotesToEra && tech.promotesToEra > s.era) {
-            s.era = tech.promotesToEra;
-            s.eraTimestamps[s.era] = Math.round(s.totalPlaySec);
-            promotedTo = s.era;
-            this._emitAudio('era_promoted', { era: s.era, isAquatic: this.profile.isAquatic });
-          }
-
-          // 检查建筑原地换代升级音频
-          for (const bdef of DATA.BUILDINGS) {
-            if ((s.buildings[bdef.id] || 0) > 0 && bdef.tiers.some(tr => tr.upgradeTech === tid)) {
-              this._emitAudio('building_upgraded', { buildingId: bdef.id, techId: tid });
-            }
-          }
-          // 检查区域解锁音频
-          for (const z of DATA.ZONES) {
-            if (z.unlockTech === tid) this._emitAudio('zone_unlocked', { zoneId: z.id });
-          }
-          this._emitAudio('tech_researched', { techId: tid });
-          return ok({ techId: tid, promotedTo });
-        }
-
-        case 'BUILD_WONDER': {
-          const wk = p.id;
-          const wDef = DATA.WONDERS[wk];
-          if (!wDef || !s.techs[wDef.unlockTech]) return fail('LOCKED', '奇观蓝图尚未解锁');
-          const cur = s.wonders[wk] || 0;
-          if (cur >= wDef.stages.length) return fail('MAX_STAGE', '奇观已完工');
-          const cost = F.getWonderStageCost(s, wk, cur);
-          if (!this._spendCost(cost)) return fail('INSUFFICIENT_RES', '资源不足');
-          s.wonders[wk] = cur + 1;
-          if (cost.knowledge) s.stats.knowledgeSpent += cost.knowledge;
-          this._emitAudio('wonder_stage_done', { wonderId: wk, stage: s.wonders[wk] });
-          return ok({ stage: s.wonders[wk] });
-        }
-
-        case 'ASSIGN_JOB': {
-          const jid = p.id;
-          const delta = Math.trunc(Number(p.delta) || 0);
-          const def = DATA.JOB_BY_ID[jid];
-          if (!def || !VIS.isJobVisible(s, def)) return fail('LOCKED', '岗位未解锁');
-          if (delta === 0) return ok();
-          const defJob = s.defaultJob;
-          if (jid === defJob) return fail('DEFAULT_JOB', '无法直接增减默认补位岗位，请调整其他岗位或切换默认岗位');
-          if (delta > 0) {
-            const cap = F.getJobCap(s, this.profile, jid);
-            const room = Math.max(0, cap - (s.jobs[jid] || 0));
-            const availFromDef = Math.max(0, s.jobs[defJob] || 0);
-            const move = Math.min(delta, room, availFromDef);
-            if (move <= 0) return fail('NO_WORKERS', '可用默认人口或岗位空位不足');
-            s.jobs[jid] = (s.jobs[jid] || 0) + move;
-            s.jobs[defJob] -= move;
+          res = { ok: true, era: s.era };
+        } else if (type === 'specimen_breakthrough') {
+          const tk = DATA.TECH_BY_ID[action.techId];
+          if (!tk || s.techs[tk.id] || !VIS.isTechVisible(s, tk)) return { ok: false, reason: '目标科技不可破壁' };
+          const dom = tk.domain;
+          if ((s.specimens[dom] || 0) < 1) return { ok: false, reason: '对应领域实证样本不足 1 份' };
+          const curDisc = s.techBreakthroughs[tk.id] || 0;
+          if (curDisc >= 0.45) return { ok: false, reason: '该科技已达破壁上限 (-45%)' };
+          const addDisc = 0.25 + (comp.civic.mods.breakthroughPctBonus || 0);
+          s.specimens[dom] -= 1;
+          s.techBreakthroughs[tk.id] = Math.min(0.45, curDisc + addDisc);
+          s.stats.specimensUsed += 1;
+          this._log(`【实证破壁】消耗 1 份${DATA.SPECIMEN_BY_ID[dom].name}，削减「${DATA.getTechName(tk.id, profile.isAquatic)}」知识门槛！`);
+          res = { ok: true, discount: s.techBreakthroughs[tk.id] };
+        } else if (type === 'specimen_archive') {
+          if (!s.techs.clay_archive) return { ok: false, reason: '需先研发泥板刻录档案馆' };
+          const dom = action.domain;
+          if (!DATA.SPECIMEN_BY_ID[dom] || (s.specimens[dom] || 0) < 1) return { ok: false, reason: '样本不足 1 份' };
+          s.specimens[dom] -= 1;
+          s.archivedSpecimens[dom] = (s.archivedSpecimens[dom] || 0) + 1;
+          s.stats.specimensUsed += 1;
+          this._log(`【样本入馆】永久珍藏 1 份${DATA.SPECIMEN_BY_ID[dom].name}，全局知识上限持续扩容！`);
+          res = { ok: true, archived: s.archivedSpecimens[dom] };
+        } else if (type === 'survey_expedition') {
+          if (!s.techs.hunting_craft && !s.techs.quarrying) return { ok: false, reason: '尚未解锁地貌勘探' };
+          if (s.surveyRunning) return { ok: false, reason: '勘探队正在作业中' };
+          const maxDepth = s.techs.iron_prospecting ? 3 : (s.techs.tin_prospecting ? 2 : 1);
+          const pool = DATA.SURVEY_NODES.filter(n => !n.initial && n.depth <= maxDepth && (!n.unlockTech || s.techs[n.unlockTech]) && !s.discoveredNodes.includes(n.id));
+          if (pool.length === 0) return { ok: false, reason: '当前勘探深度下已无未发现节点' };
+          s.surveyRunning = true;
+          s.surveyProgress = 0;
+          res = { ok: true };
+        } else if (type === 'toggle_node') {
+          const nid = action.nodeId;
+          if (!s.discoveredNodes.includes(nid)) return { ok: false, reason: '未发现该地貌节点' };
+          const idx = s.activeNodes.indexOf(nid);
+          if (idx >= 0) {
+            s.activeNodes.splice(idx, 1);
+            res = { ok: true, active: false };
           } else {
-            const minLocked = jid === 'soldier' ? F.getTotalLockedSoldiers(s) : 0;
-            const movable = Math.max(0, (s.jobs[jid] || 0) - minLocked);
-            const move = Math.min(-delta, movable);
-            if (move <= 0) return fail('LOCKED_WORKERS', '无可用调出人口');
-            s.jobs[jid] -= move;
-            s.jobs[defJob] = (s.jobs[defJob] || 0) + move;
+            if (s.activeNodes.length >= comp.maxActiveNodes) return { ok: false, reason: `开发营位已满 (${comp.maxActiveNodes})` };
+            s.activeNodes.push(nid);
+            res = { ok: true, active: true };
           }
-          return ok({ count: s.jobs[jid] });
-        }
-
-        case 'SET_DEFAULT_JOB': {
-          const jid = p.id;
-          const def = DATA.JOB_BY_ID[jid];
-          if (!def || !def.uncapped || !VIS.isJobVisible(s, def)) return fail('INVALID_JOB', '仅已解锁的无上限岗位可设为默认');
-          s.defaultJob = jid;
-          return ok({ defaultJob: jid });
-        }
-
-        case 'SET_PRESERVE_RATIO': {
-          if (!s.techs.drying_smoke) return fail('LOCKED', '尚未研究熏干备冬/冷流封藏');
-          const r = Math.max(0, Math.min(0.60, Math.round((Number(p.ratio) || 0) * 10) / 10));
-          s.preserveRatio = r;
-          return ok({ preserveRatio: r });
-        }
-
-        case 'SET_ARTISAN_WEIGHTS': {
-          if (p.focus !== undefined) s.artisanFocus = p.focus;
-          if (p.weights && typeof p.weights === 'object') {
-            for (const cid of ['tools', 'fabric', 'masonry', 'glass']) {
-              if (p.weights[cid] !== undefined) {
-                s.artisanWeights[cid] = Math.max(0, Math.min(10, Number(p.weights[cid]) || 0));
-              }
-            }
+        } else if (type === 'set_node_mode') {
+          if (!s.techs.quarrying) return { ok: false, reason: '需先解锁精采分选' };
+          const nid = action.nodeId;
+          if (!s.discoveredNodes.includes(nid)) return { ok: false, reason: '未发现该节点' };
+          s.nodeModes[nid] = action.mode === 'precision' ? 'precision' : 'coarse';
+          res = { ok: true, mode: s.nodeModes[nid] };
+        } else if (type === 'set_storage_preset') {
+          if (!DATA.STORAGE_PRESET_BY_ID[action.presetId]) return { ok: false, reason: '未知仓容预设' };
+          s.storagePreset = action.presetId;
+          res = { ok: true, preset: s.storagePreset };
+        } else if (type === 'toggle_pin_resource') {
+          const rid = action.resId;
+          const rDef = DATA.BASE_RES_BY_ID[rid];
+          if (!rDef || rDef.storageType !== 'bulk') return { ok: false, reason: '仅大宗物理资源可钉选' };
+          if (s.pinnedResources[rid]) {
+            delete s.pinnedResources[rid];
+            res = { ok: true, pinned: false };
+          } else {
+            const keys = Object.keys(s.pinnedResources);
+            if (keys.length >= 2) delete s.pinnedResources[keys[0]];
+            s.pinnedResources[rid] = true;
+            res = { ok: true, pinned: true };
           }
-          return ok();
-        }
-
-        case 'SET_TAX_RATE': {
-          if (!s.techs.coinage) return fail('LOCKED', '尚未解锁铸币税率');
-          const maxT = F.getMaxTaxRate(s);
-          s.taxRate = Math.max(0, Math.min(maxT, Math.round(Number(p.rate) || 0)));
-          return ok({ taxRate: s.taxRate });
-        }
-
-        case 'SELECT_GOV': {
-          const gid = p.id;
-          const g = DATA.GOV_BY_ID[gid];
-          if (!g || !g.selectable || (g.unlockTech && !s.techs[g.unlockTech])) return fail('LOCKED', '该政体尚未解锁');
-          if (s.gov === gid) return ok({ gov: gid });
-          if (s.gov !== 'anarchy' && s.govCooldown > 0) return fail('COOLDOWN', '改制冷却中');
-          s.gov = gid;
-          s.govCooldown = 90;
-          s.taxRate = Math.min(s.taxRate, F.getMaxTaxRate(s));
-          return ok({ gov: gid });
-        }
-
-        case 'SELECT_DOCTRINE': {
-          const fork = DATA.DOCTRINE_BY_ID[p.forkId];
-          if (!fork || !s.techs[fork.unlockTech]) return fail('LOCKED', '理念尚未启迪');
-          if (s.doctrines[fork.id]) return fail('ALREADY_PICKED', '该理念已永久确立');
-          if (!fork.choices.some(ch => ch.id === p.choiceId)) return fail('INVALID_CHOICE', '无效理念选项');
-          s.doctrines[fork.id] = p.choiceId;
-          s.taxRate = Math.min(s.taxRate, F.getMaxTaxRate(s));
-          this._emitAudio('doctrine_picked', { forkId: fork.id, choiceId: p.choiceId });
-          return ok();
-        }
-
-        case 'BARTER': {
-          if (s.challenges && s.challenges.no_manual_trade) return fail('CHALLENGE_LOCKED', '自给自足挑战禁用手动易物');
-          if ((s.buildings.market || 0) < 1) return fail('LOCKED', '需先建成易物市集');
-          const tr = DATA.BARTER_BY_ID[p.id];
-          if (!tr || !F.isBaseResUnlocked(s, tr.from) || !F.isBaseResUnlocked(s, tr.to)) return fail('LOCKED', '资源未解锁');
-          if (this._getStock(tr.from) < tr.fromAmt) return fail('INSUFFICIENT_RES', '原材不足');
-          const bonusPct = Math.min(24, (s.buildings.market || 0) * 4);
-          const outAmt = Math.round(tr.toAmt * (1 + bonusPct / 100));
-          this._addStock(tr.from, -tr.fromAmt);
-          this._addStock(tr.to, outAmt);
-          return ok({ outAmt });
-        }
-
-        case 'MARKET_TRADE': {
-          if (s.challenges && s.challenges.no_manual_trade) return fail('CHALLENGE_LOCKED', '自给自足挑战禁用手动集市买卖');
-          if (!s.techs.agora_market || (s.buildings.market || 0) < 1) return fail('LOCKED', '需先解锁城邦集市');
-          const resId = p.resId;
-          const side = p.side;
-          const qty = Math.max(1, Math.floor(Number(p.qty) || 25));
-          const def = DATA.BASE_RES_BY_ID[resId];
-          if (!def || !def.tradeable || !F.isBaseResUnlocked(s, resId)) return fail('INVALID_RES', '不可交易资源');
-          const unit = F.getMarketUnitPrice(s, this.profile, resId, side);
-          if (side === 'buy') {
-            const totalGold = Math.round(unit * qty);
-            if (this._getStock('gold') < totalGold) return fail('INSUFFICIENT_GOLD', '国库金币不足');
-            this._addStock('gold', -totalGold);
-            this._addStock(resId, qty);
-            return ok({ goldDelta: -totalGold, qty });
-          } else if (side === 'sell') {
-            if (this._getStock(resId) < qty) return fail('INSUFFICIENT_RES', '库存不足');
-            const totalGold = Math.round(unit * qty);
-            this._addStock(resId, -qty);
-            this._addStock('gold', totalGold);
-            return ok({ goldDelta: totalGold, qty });
+        } else if (type === 'set_process_route') {
+          const sl = DATA.PROCESS_SLOT_BY_ID[action.slotId];
+          if (!sl || (sl.unlockTech && !s.techs[sl.unlockTech])) return { ok: false, reason: '工艺槽未解锁' };
+          const rt = sl.routes.find(x => x.id === action.routeId && (!x.unlockTech || s.techs[x.unlockTech]));
+          if (!rt) return { ok: false, reason: '该工艺路线未解锁' };
+          s.processRoutes[sl.id] = rt.id;
+          res = { ok: true, routeId: rt.id };
+        } else if (type === 'market_trade') {
+          if (!s.techs.barter_law) return { ok: false, reason: '尚未解锁市场贸易' };
+          const rid = action.resId;
+          const pr = comp.prices[rid];
+          if (!pr) return { ok: false, reason: '该资源不可在市场交易' };
+          const qty = Math.max(1, Math.min(200, Math.floor(Number(action.amount) || 20)));
+          if (action.side === 'buy') {
+            if (s.challenges && s.challenges.no_market_buy) return { ok: false, reason: '当前挑战禁止市场直接采购' };
+            const totalCost = Math.ceil(pr.buy * qty);
+            if ((s.res.gold || 0) < totalCost) return { ok: false, reason: `金币不足（需 ${totalCost}）` };
+            const space = Math.max(0, (comp.caps[rid] || 0) - (s.res[rid] || 0));
+            const actualQty = Math.min(qty, Math.floor(space));
+            if (actualQty <= 0) return { ok: false, reason: '该资源仓容已满' };
+            const actualCost = Math.ceil(pr.buy * actualQty);
+            s.res.gold -= actualCost;
+            s.res[rid] += actualQty;
+            s.marketBias[rid] = F.clamp((s.marketBias[rid] || 0) + actualQty * 0.0025, -0.35, 0.65);
+            res = { ok: true, qty: actualQty, goldDelta: -actualCost };
+          } else {
+            const actualQty = Math.min(qty, Math.floor(s.res[rid] || 0));
+            if (actualQty <= 0) return { ok: false, reason: '库存不足' };
+            const gain = Math.floor(pr.sell * actualQty);
+            s.res[rid] -= actualQty;
+            s.res.gold = Math.min(comp.caps.gold || 500, (s.res.gold || 0) + gain);
+            s.marketBias[rid] = F.clamp((s.marketBias[rid] || 0) - actualQty * 0.0025, -0.35, 0.65);
+            res = { ok: true, qty: actualQty, goldDelta: gain };
           }
-          return fail('INVALID_SIDE', '无效方向');
-        }
-
-        case 'SET_TRADE_ROUTE': {
-          if (!s.techs.river_wharf) return fail('LOCKED', '尚未解锁被动商路');
-          const resId = p.resId;
-          const def = DATA.BASE_RES_BY_ID[resId];
-          if (!def || !def.tradeable || !F.isBaseResUnlocked(s, resId)) return fail('INVALID_RES', '不可设商路');
-          const cur = s.tradeRoutes[resId] || 0;
-          const next = p.value !== undefined ? Math.trunc(Number(p.value) || 0) : (cur + Math.trunc(Number(p.delta) || 0));
-          const cap = F.getTradeRouteCap(s, this.profile);
-          const otherUsed = F.getUsedTradeRoutes(s) - Math.abs(cur);
-          if (otherUsed + Math.abs(next) > cap) return fail('ROUTE_CAP', '商路配额不足');
-          s.tradeRoutes[resId] = next;
-          return ok({ routes: s.tradeRoutes[resId] });
-        }
-
-        case 'SET_FURNACE_SLOTS': {
-          if (!s.techs.blast_furnace_tech || (s.buildings.smelter || 0) <= 0) return fail('LOCKED', '双轴高炉尚未解锁');
-          const total = s.buildings.smelter;
-          if (p.woodFuel !== undefined) s.furnace.woodFuel = Math.max(0, Math.min(total, Math.floor(Number(p.woodFuel) || 0)));
-          if (p.coalFuel !== undefined) {
-            s.furnace.coalFuel = s.techs.coal_prospecting ? Math.max(0, Math.min(total - s.furnace.woodFuel, Math.floor(Number(p.coalFuel) || 0))) : 0;
+        } else if (type === 'accept_contract') {
+          if (s.activeContracts.length >= comp.maxActiveContracts) return { ok: false, reason: '已接订单槽位已满' };
+          const idx = s.availableContracts.findIndex(c => c.id === action.contractId);
+          if (idx < 0) return { ok: false, reason: '该契约已过期' };
+          const ord = s.availableContracts.splice(idx, 1)[0];
+          ord.ttl = Math.max(ord.ttl, 180);
+          s.activeContracts.push(ord);
+          res = { ok: true, contractId: ord.id };
+        } else if (type === 'deliver_contract') {
+          const idx = s.activeContracts.findIndex(c => c.id === action.contractId);
+          if (idx < 0) return { ok: false, reason: '未找到该进行中订单' };
+          const ord = s.activeContracts[idx];
+          if ((s.res[ord.reqRes] || 0) < ord.reqAmt) return { ok: false, reason: '交货物资不足' };
+          s.res[ord.reqRes] -= ord.reqAmt;
+          s.res.gold = Math.min(comp.caps.gold || 500, (s.res.gold || 0) + ord.rewardGold);
+          if (ord.rewardBonusRes && ord.rewardBonusAmt > 0) {
+            const bCap = comp.caps[ord.rewardBonusRes] || 500;
+            s.res[ord.rewardBonusRes] = Math.min(bCap, (s.res[ord.rewardBonusRes] || 0) + ord.rewardBonusAmt);
           }
-          if (p.ironBoost !== undefined) s.furnace.ironBoost = Math.max(0, Math.min(total, Math.floor(Number(p.ironBoost) || 0)));
-          if (p.steelMode !== undefined) {
-            s.furnace.steelMode = s.techs.steel_carburizing ? Math.max(0, Math.min(total - s.furnace.ironBoost, Math.floor(Number(p.steelMode) || 0))) : 0;
+          if (s.polities[ord.polityId]) {
+            s.polities[ord.polityId].influence = Math.min(100, s.polities[ord.polityId].influence + 14);
           }
-          return ok({ furnace: Object.assign({}, s.furnace) });
-        }
-
-        case 'SET_POWER_MILL_SLOTS': {
-          if (!s.techs.mechanical_power) return fail('LOCKED', '机械动力尚未解锁');
-          const mills = s.buildings.watermill || 0;
-          const next = p.value !== undefined ? Math.floor(Number(p.value) || 0) : ((s.power.millPowerSlots || 0) + Math.trunc(Number(p.delta) || 0));
-          s.power.millPowerSlots = Math.max(0, Math.min(mills, next));
-          return ok({ millPowerSlots: s.power.millPowerSlots });
-        }
-
-        case 'SET_BOILERS_ENABLED': {
-          if (!s.techs.experimental_steam) return fail('LOCKED', '蒸汽锅炉尚未解锁');
-          const maxB = s.buildings.steam_boiler || 0;
-          s.power.boilersEnabled = Math.max(0, Math.min(maxB, Math.floor(Number(p.count) || 0)));
-          return ok({ boilersEnabled: s.power.boilersEnabled });
-        }
-
-        case 'TOGGLE_POWER_MODULE': {
-          if (!s.techs.mechanical_power) return fail('LOCKED', '机械动力尚未解锁');
-          const mid = p.id;
-          if (!DATA.POWER_MODULE_BY_ID[mid]) return fail('UNKNOWN_MODULE', '未知动力模块');
-          s.power.modules[mid] = p.enabled !== undefined ? Boolean(p.enabled) : !s.power.modules[mid];
-          return ok({ module: mid, enabled: s.power.modules[mid] });
-        }
-
-        case 'REORDER_POWER_PRIORITY': {
-          if (!s.techs.mechanical_power) return fail('LOCKED', '机械动力尚未解锁');
-          if (!Array.isArray(p.order) || p.order.length !== 4) return fail('INVALID_ORDER', '需传入全部 4 个模块排序');
-          const validIds = new Set(DATA.POWER_MODULES.map(m => m.id));
-          if (new Set(p.order).size !== 4 || !p.order.every(id => validIds.has(id))) {
-            return fail('INVALID_ORDER', '模块 ID 无效或重复');
+          s.specimens.soc = Math.min(25, (s.specimens.soc || 0) + 0.55);
+          s.stats.contractsCompleted += 1;
+          s.activeContracts.splice(idx, 1);
+          this._log(`【商帮交单】顺利履约！进账 ${ord.rewardGold} 金币并收获社会实证样本！`);
+          this._emitAudio('contract_completed', { gold: ord.rewardGold });
+          res = { ok: true, rewardGold: ord.rewardGold };
+        } else if (type === 'set_corridor_posture') {
+          if (!s.techs.river_port) return { ok: false, reason: '需先解锁河海货港' };
+          const ps = s.polities[action.polityId];
+          if (!ps || ps.unified) return { ok: false, reason: '势力无效或已统一' };
+          if (!DATA.CORRIDOR_POSTURE_BY_ID[action.posture]) return { ok: false, reason: '未知走廊姿态' };
+          if (action.posture !== 'idle' && ps.posture === 'idle') {
+            const used = DATA.POLITIES.filter(p => s.polities[p.id] && !s.polities[p.id].unified && s.polities[p.id].posture !== 'idle').length;
+            if (used >= comp.maxCorridorSlots) return { ok: false, reason: `走廊运力槽已满 (${comp.maxCorridorSlots})` };
           }
-          s.power.priorityOrder = p.order.slice();
-          return ok({ priorityOrder: s.power.priorityOrder.slice() });
-        }
-
-        case 'SET_POWER_COAL_PRIORITY': {
-          if (p.priority !== 'power' && p.priority !== 'furnace') return fail('INVALID', '仅支持 power 或 furnace');
-          s.power.coalPriority = p.priority;
-          return ok({ coalPriority: p.priority });
-        }
-
-        case 'NEIGHBOR_ACTION': {
-          if (!s.techs.bronze_levy) return fail('LOCKED', '外交与军制尚未解锁');
-          const nb = DATA.NEIGHBOR_BY_ID[p.neighborId];
-          const nst = nb && s.neighbors[nb.id];
-          if (!nb || !nst) return fail('UNKNOWN_NEIGHBOR', '未知邻邦');
-          const op = p.op;
-          if (op === 'spy') {
-            const costG = s.era >= 3 ? nb.spyCostIron : nb.spyCostBronze;
-            if (!this._spendCost({ gold: costG })) return fail('INSUFFICIENT_GOLD', '金币不足');
-            nst.intel = Math.min(3, (nst.intel || 0) + 1);
-            nst.hstl = Math.max(0, nst.hstl - 8);
-            nst.unrest = Math.min(50, nst.unrest + 8);
-            return ok();
+          ps.posture = action.posture;
+          res = { ok: true, posture: ps.posture };
+        } else if (type === 'launch_raid') {
+          if (!s.techs.river_port) return { ok: false, reason: '需先解锁城邦走廊' };
+          const ps = s.polities[action.polityId];
+          const pdef = DATA.POLITY_BY_ID[action.polityId];
+          if (!ps || !pdef || ps.unified) return { ok: false, reason: '目标无效' };
+          if (ps.raidCd > 0) return { ok: false, reason: `休整冷却中 (${Math.ceil(ps.raidCd)}s)` };
+          if ((s.jobs.soldier || 0) < 1) return { ok: false, reason: '至少需要 1 名城邦卫士' };
+          const winRatio = comp.armyPower / Math.max(1, ps.defense);
+          const winChance = F.clamp(winRatio / (winRatio + 0.85), 0.05, 0.96);
+          ps.raidCd = 45;
+          const won = this._rand() < winChance;
+          if (won) {
+            const lootGold = Math.round((140 + s.era * 120) * profile.mods.raidLootMult);
+            s.res.gold = Math.min(comp.caps.gold || 500, (s.res.gold || 0) + lootGold);
+            ps.defense = Math.max(pdef.baseDefense * 0.4, ps.defense * 0.88);
+            ps.influence = Math.min(100, ps.influence + 10);
+            s.stats.raidsWon += 1;
+            this._log(`【战术快掠】大胜${pdef.name}（预估胜率 ${Math.round(winChance * 100)}%），缴获 ${lootGold} 金币并削弱敌防！`);
+            res = { ok: true, won: true, lootGold };
+          } else {
+            this._log(`【战术快掠】进攻${pdef.name}受阻撤回（预估胜率 ${Math.round(winChance * 100)}%），需扩编卫士或先用走廊施压。`);
+            res = { ok: true, won: false, lootGold: 0 };
           }
-          if (op === 'ally') {
-            if (nst.status !== 'neutral') return fail('INVALID_STATUS', '当前状态不可结盟');
-            if (!this._spendCost(nb.allyCost)) return fail('INSUFFICIENT_RES', '结盟物资不足');
-            nst.status = 'allied';
-            nst.rel = Math.min(100, nst.rel + 25);
-            nst.hstl = Math.max(0, nst.hstl - 25);
-            return ok();
+        } else if (type === 'unify_polity') {
+          if (!s.techs.corridor_hegemony) return { ok: false, reason: '需先研发跨流域整合条约' };
+          const ps = s.polities[action.polityId];
+          const pdef = DATA.POLITY_BY_ID[action.polityId];
+          if (!ps || !pdef || ps.unified) return { ok: false, reason: '目标无效或已整合' };
+          if (action.mode === 'buyout') {
+            if (ps.influence < 50 || (s.res.gold || 0) < pdef.unifyGold) return { ok: false, reason: `需影响力≥50且金币≥${pdef.unifyGold}` };
+            s.res.gold -= pdef.unifyGold;
+          } else {
+            if (ps.influence < 100) return { ok: false, reason: '需将该走廊影响力推满至 100' };
           }
-          if (op === 'raid') {
-            if (nst.raidCd > 0) return fail('COOLDOWN', '整军冷却中');
-            const myMil = F.computeArmyPower(s, this.profile, true);
-            const effMil = F.getNeighborEffectiveMil(s, nb.id);
-            if (myMil < effMil) return fail('WEAK_ARMY', '可用战力不足');
-            nst.raidCd = 45;
-            nst.hstl = Math.min(100, nst.hstl + 12);
-            const loot = s.era >= 3 ? nb.raidLootIron : nb.raidLootBronze;
-            for (const [k, v] of Object.entries(loot)) {
-              if (F.isBaseResUnlocked(s, k)) this._addStock(k, Math.round(v * this.profile.mods.raidLootMult));
-            }
-            if (s.gov !== 'autocracy' && s.gov !== 'empire_monarchy') s.buffs.warWeary = Math.max(s.buffs.warWeary, 30);
-            return ok();
+          ps.unified = true;
+          ps.posture = 'idle';
+          this._log(`【地缘整合】成功整合「${profile.isAquatic ? pdef.oceanName : pdef.name}」，永久激活：${pdef.unifyBonusDesc}！`);
+          this._emitAudio('polity_unified', { polityId: pdef.id });
+          res = { ok: true };
+        } else if (type === 'set_tax') {
+          if (!s.techs.coinage_bank) return { ok: false, reason: '需先研发铸币票号解锁税率调节' };
+          s.taxRate = F.clamp(Math.round(Number(action.rate) || 15), 0, 35);
+          res = { ok: true, taxRate: s.taxRate };
+        } else if (type === 'set_regime') {
+          const rg = DATA.REGIME_BY_ID[action.regimeId];
+          if (!rg || (rg.unlockTech && !s.techs[rg.unlockTech])) return { ok: false, reason: '该根本体制未解锁' };
+          s.regime = rg.id;
+          const maxSlots = F.getMaxCharterSlots(s);
+          if (s.equippedCharters.length > maxSlots) s.equippedCharters.length = maxSlots;
+          this._log(`【体制转型】切换为根本体制「${profile.isAquatic ? rg.oceanName : rg.name}」！`);
+          res = { ok: true, regime: s.regime };
+        } else if (type === 'equip_charter') {
+          const ch = DATA.CHARTER_BY_ID[action.charterId];
+          if (!ch || (ch.unlockTech && !s.techs[ch.unlockTech])) return { ok: false, reason: '法典未解锁' };
+          if (s.equippedCharters.includes(ch.id)) return { ok: false, reason: '法典已装配' };
+          const maxSlots = F.getMaxCharterSlots(s);
+          if (s.equippedCharters.length >= maxSlots) return { ok: false, reason: `法典槽位已满 (${maxSlots})` };
+          const prevResCount = F.getActiveResonances(s).length;
+          s.equippedCharters.push(ch.id);
+          const nowRes = F.getActiveResonances(s);
+          if (nowRes.length > prevResCount) {
+            const newest = nowRes[nowRes.length - 1];
+            this._log(`【法典共振激活！】${newest.name}：${newest.desc}`);
+            this._emitAudio('charter_resonance', { resonanceId: newest.id });
           }
-          if (op === 'tribute') {
-            if (nst.status !== 'neutral') return fail('INVALID_STATUS', '已结盟或已纳贡');
-            const myMil = F.computeArmyPower(s, this.profile, true);
-            const effMil = Math.round(F.getNeighborEffectiveMil(s, nb.id) * 1.15);
-            if (myMil < effMil) return fail('WEAK_ARMY', '战力不足以迫其纳贡');
-            nst.status = 'tributary';
-            if (s.gov !== 'autocracy' && s.gov !== 'empire_monarchy') s.buffs.warWeary = Math.max(s.buffs.warWeary, 45);
-            return ok();
-          }
-          if (op === 'occupy') {
-            if (!s.techs.provincial_governor) return fail('LOCKED', '尚未解锁行省整合');
-            if (nst.status === 'occupied' || nst.status === 'annexed' || nst.status === 'purchased') return fail('ALREADY_INTEGRATED', '已整合');
-            const needGarrison = F.getProvinceGarrisonReq(s, nb.id);
-            const freeSoldiers = Math.max(0, (s.jobs.soldier || 0) - F.getTotalLockedSoldiers(s));
-            if (freeSoldiers < needGarrison) return fail('GARRISON', `需至少 ${needGarrison} 名空闲驻军`);
-            const myMil = F.computeArmyPower(s, this.profile, true);
-            const effMil = Math.round(F.getNeighborEffectiveMil(s, nb.id) * 1.20);
-            if (myMil < effMil) return fail('WEAK_ARMY', '战力不足');
-            nst.status = 'occupied';
-            return ok();
-          }
-          if (op === 'annex') {
-            if (!s.techs.provincial_governor) return fail('LOCKED', '尚未解锁行省整合');
-            if (nst.status === 'occupied' || nst.status === 'annexed' || nst.status === 'purchased') return fail('ALREADY_INTEGRATED', '已整合');
-            const req = F.getProvinceAnnexReq(s, nb.id);
-            if (this.lastRates.morale.value < req.morale) return fail('MORALE_LOW', `需士气 ≥ ${req.morale}%`);
-            if (nst.hstl > req.maxHstl) return fail('HSTL_HIGH', `需敌意 ≤ ${req.maxHstl}`);
-            if (!this._spendCost(req.cost)) return fail('INSUFFICIENT_RES', '归附物资不足');
-            nst.status = 'annexed';
-            return ok();
-          }
-          if (op === 'purchase') {
-            if (!s.techs.provincial_governor) return fail('LOCKED', '尚未解锁行省整合');
-            if (nst.status === 'occupied' || nst.status === 'annexed' || nst.status === 'purchased') return fail('ALREADY_INTEGRATED', '已整合');
-            const gold = F.getProvincePurchaseGold(s, nb.id);
-            if (!this._spendCost({ gold })) return fail('INSUFFICIENT_GOLD', '金币不足');
-            nst.status = 'purchased';
-            return ok();
-          }
-          return fail('UNKNOWN_OP', '未知邻邦指令');
-        }
-
-        case 'UNIFY_EMPIRE': {
-          if (s.unified) return fail('ALREADY_UNIFIED', '已完成帝国大一统');
-          if (F.getIntegratedProvinceCount(s) < DATA.NEIGHBORS.length) return fail('NOT_READY', '尚未整合全部 3 个行省');
-          s.unified = true;
-          this._emitAudio('unification_declared');
-          return ok({ unified: true });
-        }
-
-        case 'START_SCOUT': {
-          if (!s.techs.watchtower_tech) return fail('LOCKED', '探路队尚未解锁');
-          if (s.scout) return fail('BUSY', '探路队正在外执行任务');
-          const m = DATA.SCOUT_BY_ID[p.missionId];
-          if (!m) return fail('UNKNOWN_MISSION', '未知探路任务');
-          if ((s.jobs.soldier || 0) < m.minSoldiers) return fail('NO_SOLDIERS', '卫兵不足');
-          let dur = m.baseDuration / (this.profile.mods.scoutSpeedMult || 1.0);
-          if (F.hasDoctrine(s, 'nomad_hunt')) dur /= 1.20;
-          s.scout = { missionId: m.id, left: Math.max(8, dur) };
-          return ok({ duration: s.scout.left });
-        }
-
-        case 'TRIGGER_FESTIVAL': {
-          if (!s.techs.totem_rite) return fail('LOCKED', '尚未解锁庆典');
-          if ((s.buffs.festival || 0) > 0) return fail('ACTIVE', '庆典进行中');
-          const cost = { food: Math.round(55 + s.pop * 3.5) };
-          if (!this._spendCost(cost)) return fail('INSUFFICIENT_RES', '口粮不足');
-          s.buffs.festival = 75;
-          return ok();
-        }
-
-        case 'RESOLVE_EVENT': {
-          if (!s.activeEvent) return fail('NO_EVENT', '当前无待处理事件');
+          res = { ok: true };
+        } else if (type === 'unequip_charter') {
+          const idx = s.equippedCharters.indexOf(action.charterId);
+          if (idx >= 0) { s.equippedCharters.splice(idx, 1); res = { ok: true }; }
+        } else if (type === 'trigger_decree') {
+          const d = DATA.DECREE_BY_ID[action.decreeId];
+          if (!d || (d.unlockTech && !s.techs[d.unlockTech])) return { ok: false, reason: '法令未解锁' };
+          if ((s.decreeCooldown[d.id] || 0) > 0) return { ok: false, reason: '法令冷却中' };
+          if (d.cost && !this._payCost(d.cost, false)) return { ok: false, reason: '金币不足' };
+          s.decreeActive[d.id] = d.duration;
+          s.decreeCooldown[d.id] = d.cooldown;
+          this._log(`【紧急法令】颁布「${d.name}」（持续 ${d.duration}s）`);
+          res = { ok: true };
+        } else if (type === 'resolve_event') {
           const ev = s.activeEvent;
-          const ch = ev.choices.find(c => c.id === p.choiceId);
-          if (!ch) return fail('INVALID_CHOICE', '无效选项');
-          if (ch.cost && !this._spendCost(ch.cost)) return fail('INSUFFICIENT_RES', '资源不足');
-          const fx = ch.effects || {};
-          if (fx.addPopOrMorale) {
-            if (s.pop < F.getPopCap(s, this.profile)) {
-              s.pop += 1;
-            } else {
-              s.buffs.eventMorale = fx.moraleSec || 60;
-              s.buffs.eventMoraleVal = fx.moraleDelta || 6;
+          if (!ev) return { ok: false, reason: '当前无待处理请愿事件' };
+          const cid = ev.classId;
+          if (action.optionId === 'relief') {
+            if (cid === 'labor') {
+              if ((s.res.food || 0) < 60) return { ok: false, reason: '粮食不足 60' };
+              s.res.food -= 60; s.eco.biomass = Math.min(100, s.eco.biomass + 8);
+            } else if (cid === 'artisan') {
+              if ((s.res.gold || 0) < 120) return { ok: false, reason: '金币不足 120' };
+              s.res.gold -= 120; s.specimens.geo = Math.min(25, (s.specimens.geo || 0) + 1);
+            } else if (cid === 'merchant') {
+              s.taxRate = Math.max(0, (s.taxRate || 15) - 3); s.specimens.soc = Math.min(25, (s.specimens.soc || 0) + 1);
+            } else if (cid === 'scholar') {
+              if ((s.res.gold || 0) < 140) return { ok: false, reason: '金币不足 140' };
+              s.res.gold -= 140; s.specimens.eng = Math.min(25, (s.specimens.eng || 0) + 1); s.eco.atmo = Math.min(100, s.eco.atmo + 8);
             }
-          } else if (fx.moraleDelta) {
-            s.buffs.eventMorale = fx.moraleSec || 60;
-            s.buffs.eventMoraleVal = fx.moraleDelta;
-          }
-          if (fx.res) {
-            let anyApplied = false;
-            for (const [k, v] of Object.entries(fx.res)) {
-              if (F.isBaseResUnlocked(s, k)) { this._addStock(k, v); anyApplied = true; }
-            }
-            if (!anyApplied && fx.fallbackRes) {
-              for (const [k, v] of Object.entries(fx.fallbackRes)) {
-                if (F.isBaseResUnlocked(s, k)) this._addStock(k, v);
-              }
-            }
-          }
-          if (fx.crafts) {
-            for (const [k, v] of Object.entries(fx.crafts)) {
-              if (F.isCraftUnlocked(s, k)) this._addStock(k, v);
-            }
-          }
-          if (fx.buffs) {
-            for (const [bk, sec] of Object.entries(fx.buffs)) {
-              s.buffs[bk] = Math.max(s.buffs[bk] || 0, sec);
-            }
+            s.classDrift[cid] = (s.classDrift[cid] || 0) + 16;
+          } else {
+            s.classDrift[cid] = (s.classDrift[cid] || 0) - 4;
           }
           s.activeEvent = null;
-          return ok();
+          res = { ok: true };
+        } else if (type === 'invest_project') {
+          const pr = DATA.PROJECT_BY_ID[action.projectId];
+          if (!pr || (pr.unlockTech && !s.techs[pr.unlockTech])) return { ok: false, reason: '工程未解锁' };
+          const ps = s.projects[pr.id];
+          if (!ps || ps.rank >= pr.maxRank) return { ok: false, reason: '工程已满级' };
+          const stepPct = [1, 10, 25].includes(action.pct) ? action.pct : 10;
+          const actualPct = Math.min(stepPct, 100 - ps.pct);
+          const cost = F.getProjectStepCost(s, pr.id, actualPct, comp.civic);
+          if (!this._payCost(cost, false)) return { ok: false, reason: '工程投料不足' };
+          ps.pct += actualPct;
+          if (ps.pct >= 100) {
+            ps.rank += 1;
+            ps.pct = 0;
+            this._log(`【分期巨构落成！】「${profile.isAquatic ? pr.oceanName : pr.name}」达成第 ${ps.rank} 级（${pr.rankBonusDesc}）！`);
+            this._emitAudio('project_stage', { projectId: pr.id, rank: ps.rank });
+          }
+          res = { ok: true, rank: ps.rank, pct: ps.pct };
+        } else if (type === 'prestige_reset') {
+          const outcome = PRESTIGE.applyPrestigeReset(s.prestige, s, action.tierId || 'T1_CRITICAL');
+          if (!outcome.ok) return outcome;
+          const nextSeed = (s.origin.planetSeed + 7919) % 999983;
+          this.state = createFreshState({
+            prestige: outcome.prestige,
+            planetSeed: nextSeed,
+            skipEvolution: !!action.skipEvolution,
+            speciesId: action.nextSpeciesId,
+            challenges: action.challenges || s.challenges
+          });
+          this._log(`【临界星火重置！】收获 +${outcome.reward.embers} 星火余烬，专精 +${outcome.reward.masteryGain}%！开启第 ${outcome.prestige.resets + 1} 周目！`);
+          this._emitAudio('prestige_reset', { embers: outcome.reward.embers });
+          res = { ok: true, reward: outcome.reward };
+        } else if (type === 'buy_crispr') {
+          const out = PRESTIGE.buyCrisprUpgrade(s.prestige, action.upgradeId);
+          if (!out.ok) return out;
+          s.prestige = out.prestige;
+          this._log(`【CRISPR 基因改造】升级「${DATA.CRISPR_BY_ID[action.upgradeId].name}」至 Lv.${out.newLevel}！`);
+          res = { ok: true, newLevel: out.newLevel };
+        } else if (type === 'set_challenges') {
+          s.challenges = Object.assign({}, action.challenges || {});
+          res = { ok: true };
         }
-
-        case 'QUEUE_ADD': {
-          if (s.queue.length >= F.getMaxQueue(s, this.profile)) return fail('QUEUE_FULL', '建造队列已满');
-          if (p.kind !== 'building' && p.kind !== 'tech') return fail('INVALID_KIND', '未知队列类型');
-          s.queue.push({ kind: p.kind, id: p.id });
-          return ok({ length: s.queue.length });
-        }
-
-        case 'QUEUE_REMOVE': {
-          const idx = Math.floor(Number(p.index));
-          if (idx < 0 || idx >= s.queue.length) return fail('OUT_OF_RANGE', '索引越界');
-          s.queue.splice(idx, 1);
-          return ok({ length: s.queue.length });
-        }
-
-        // =====================================================================
-        // 星火重置闭环 & CRISPR 购入
-        // =====================================================================
-        case 'BUY_CRISPR': {
-          const res = PRESTIGE.buyCrisprUpgrade(s.prestige, p.id);
-          if (!res.ok) return fail('CRISPR_FAILED', res.reason);
-          s.prestige = res.prestige;
-          return ok({ id: p.id, newLevel: res.newLevel, embersLeft: s.prestige.embers });
-        }
-
-        case 'PRESTIGE_RESET': {
-          const tierId = p.tierId || 'T1_CRITICAL';
-          const res = PRESTIGE.applyPrestigeReset(s.prestige, s, tierId);
-          if (!res.ok) return fail('PRESTIGE_LOCKED', res.reason);
-          const nextOrigin = p.nextOrigin || s.origin;
-          const nextChallenges = p.nextChallenges !== undefined ? p.nextChallenges : s.challenges;
-          this.state = createFreshState(nextOrigin, res.prestige, nextChallenges);
-          this.profile = DATA.computeTraitProfile(this.state.origin);
-          this._emitAudio('prestige_reset', { tierId, embersEarned: res.reward.embers, resets: res.prestige.resets });
-          this.prevZoneStages = {};
-          this.prevBrownoutSig = '';
-          this.prevStarving = false;
-          return ok({ reward: res.reward, prestige: Object.assign({}, res.prestige) });
-        }
-
-        default:
-          return fail('UNKNOWN_ACTION', `未知动作类型: ${type}`);
       }
+
+      if (res && res.ok) this._refreshDerived();
+      return res;
+    }
+
+    _enterEra1WithOrigin(speciesId, habitat, planetAffixId, imprints) {
+      const s = this.state;
+      s.origin = DATA.normalizeOrigin({
+        speciesId,
+        habitat,
+        planetAffixId: planetAffixId || s.origin.planetAffixId,
+        imprints: imprints || s.evo.imprints || [],
+        planetSeed: s.origin.planetSeed,
+        source: 'evolution'
+      });
+      s.era = 1;
+      s.pop = 1;
+      s.jobs.farmer = 1;
+      s.res.food = 24;
+      s.res.lumber = 14;
+      s.res.stone = 10;
+      s.stats.peakPop = 1;
+      this._log(`【神经觉醒 · Era 1】「${s.origin.speciesName}」自化学汤中觉醒，落脚于「${s.origin.habitatName}」（地质词缀：${s.origin.planetAffixName}）！`);
+      this._emitAudio('evo_awaken', { speciesId: s.origin.speciesId });
     }
   }
 
   return {
-    StarfireSimEngine,
-    createFreshState
+    createFreshState,
+    StarfireSimEngine
   };
 });

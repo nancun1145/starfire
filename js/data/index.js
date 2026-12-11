@@ -1,7 +1,8 @@
-// 星火 Sim Core V2 · 数据总入口与 Era 4+ 扩展注册槽位
+// 星火 Sim Core V3 · 数据总入口与 Era 4+ 扩展注册槽位
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) {
     module.exports = factory(
+      require('./evolution'),
       require('./species'),
       require('./resources'),
       require('./buildings'),
@@ -9,16 +10,15 @@
       require('./mechanics')
     );
   } else {
-    root.STARFIRE_V2 = root.STARFIRE_V2 || {};
-    const v2 = root.STARFIRE_V2;
-    v2.data = factory(v2.species, v2.resources, v2.buildings, v2.techs, v2.mechanics);
+    root.STARFIRE_V3 = root.STARFIRE_V3 || {};
+    const v3 = root.STARFIRE_V3;
+    v3.data = factory(v3.evolution, v3.species, v3.resources, v3.buildings, v3.techs, v3.mechanics);
   }
-})(typeof globalThis !== 'undefined' ? globalThis : this, function (species, resources, buildings, techs, mechanics) {
+})(typeof globalThis !== 'undefined' ? globalThis : this, function (evolution, species, resources, buildings, techs, mechanics) {
   'use strict';
 
   const registeredExtensions = [];
 
-  // 预留 Era 4–7 动态扩展接口（新资源/建筑/科技/奇观/时代可通过此入口零侵入注入）
   function registerEraExtension(ext) {
     if (!ext || typeof ext !== 'object' || !ext.eraId) {
       throw new Error('Invalid era extension: missing eraId');
@@ -64,6 +64,7 @@
 
   return Object.assign(
     {},
+    evolution,
     species,
     resources,
     buildings,

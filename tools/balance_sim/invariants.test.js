@@ -1,13 +1,12 @@
 #!/usr/bin/env node
 'use strict';
 
-// 星火 Sim Core V2 · 自动化不变量与回归测试套件
-// 验证：0 经济守恒漏洞、0 剧透泄漏、0 水栖禁用词泄漏、视觉三阶段单调性、不计算离线收益、星火重置闭环、物种单一数据源。
-
+// 星火 Sim Core V3 · 自动化不变量与零漏洞回归测试套件
 const assert = require('assert');
+const fs = require('fs');
+const path = require('path');
 const SIM = require('../../js/sim/index');
-const DATA = SIM.data;
-const F = SIM.formulas;
+const D = SIM.data;
 
 let passed = 0;
 let failed = 0;
@@ -15,403 +14,301 @@ let failed = 0;
 function test(name, fn) {
   try {
     fn();
-    passed++;
     console.log(`  [PASS] ${name}`);
-  } catch (err) {
+    passed++;
+  } catch (e) {
+    console.error(`  [FAIL] ${name}\n    ${e.stack || e.message}`);
     failed++;
-    console.error(`  [FAIL] ${name}`);
-    console.error(`         ${err.message}`);
   }
 }
 
-console.log('=== Starfire Sim Core V2 · Invariants & Regression Suite ===\n');
+console.log('=== Starfire Sim Core V3 · Invariants & Zero-Leak Test Suite ===\n');
 
-// -------------------------------------------------------------------------
-// 1. 数据完整性与 DAG 校验
-// -------------------------------------------------------------------------
-test('Data DAG: all 89 techs have valid prereqs, extraReq buildings, and no cycles', () => {
-  assert.strictEqual(DATA.TECHS.length, 89, `Expected 89 techs, got ${DATA.TECHS.length}`);
-  const visited = new Set();
-  const stack = new Set();
-  function dfs(id) {
-    if (stack.has(id)) throw new Error(`Cycle detected at tech: ${id}`);
-    if (visited.has(id)) return;
-    stack.add(id);
-    const t = DATA.TECH_BY_ID[id];
-    assert.ok(t, `Missing tech ${id}`);
-    for (const pid of (t.prereqs || [])) {
-      assert.ok(DATA.TECH_BY_ID[pid], `Tech ${id} has unknown prereq ${pid}`);
-      assert.ok(DATA.TECH_BY_ID[pid].era <= t.era, `Tech ${id} (Era ${t.era}) depends on future era tech ${pid}`);
-      dfs(pid);
-    }
-    if (t.extraReq && t.extraReq.buildings) {
-      for (const bid of Object.keys(t.extraReq.buildings)) {
-        assert.ok(DATA.BUILDING_BY_ID[bid], `Tech ${id} extraReq references unknown building ${bid}`);
-      }
-    }
-    stack.delete(id);
-    visited.add(id);
-  }
-  for (const t of DATA.TECHS) dfs(t.id);
-});
-
-test('Data Cliff Fixes: imperial_academy knowledge <= 3600 & Era 3 tech steel <= 8500', () => {
-  const aca = DATA.TECH_BY_ID.imperial_academy;
-  assert.ok(aca.cost.knowledge <= 3600, `imperial_academy knowledge too high: ${aca.cost.knowledge}`);
-  const techSteel = DATA.TECHS.reduce((s, t) => s + (t.cost.steel || 0), 0);
-  const wonderSteel = DATA.WONDERS.iron.stages.reduce((s, st) => s + (st.cost.steel || 0), 0);
-  assert.ok(techSteel <= 8500, `Era 3 tech steel cliff not fixed: ${techSteel}`);
-  assert.ok(wonderSteel <= 5500, `Iron wonder steel cliff not fixed: ${wonderSteel}`);
-});
-
-test('Species Single Source of Truth: all 23 species compute clean auto-generated descriptions', () => {
-  assert.strictEqual(DATA.SPECIES_CATALOG.length, 23);
-  for (const sp of DATA.SPECIES_CATALOG) {
-    const prof = DATA.computeTraitProfile({ speciesId: sp.id });
-    assert.ok(prof.activeEffectsList.length >= 5, `${sp.id} missing auto effects`);
-    for (const fx of prof.activeEffectsList) {
-      assert.ok(fx.desc && fx.desc.length > 2, `${sp.id} empty auto description for ${fx.name}`);
+// 1. 纯逻辑边界：0 DOM / 0 WebGL / 0 localStorage
+test('1. 0 DOM / 0 WebGL / 0 localStorage in js/data/* and js/sim/*', () => {
+  const dirs = [path.resolve(__dirname, '../../js/data'), path.resolve(__dirname, '../../js/sim')];
+  const forbidden = /\b(document\.|window\.|localStorage|sessionStorage|THREE\.|AudioContext|HTMLElement)\b/;
+  for (const dir of dirs) {
+    for (const f of fs.readdirSync(dir)) {
+      if (!f.endsWith('.js')) continue;
+      const raw = fs.readFileSync(path.join(dir, f), 'utf8');
+      const codeOnly = raw.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
+      assert.strictEqual(forbidden.test(codeOnly), false, `Forbidden browser global in ${f}`);
     }
   }
 });
 
-// -------------------------------------------------------------------------
-// 2. 水栖 5 族 100% 零干陆/明火禁用词核验
-// -------------------------------------------------------------------------
-test('Aquatic 0-Leak Lexicon: all 5 aquatic species have zero banned dry-land/open-fire words across all UI texts', () => {
-  const BANNED = ['明火', '篝火', '木炭', '干砖', '马车', '农夫', '伐木', '煤炭', '晒太阳', '沙漠', '陆地', '草原', '砍树', '种地', '小麦', '旱灾'];
-  const aquaticIds = ['octigoran', 'teuthid', 'carcinid', 'cetacean', 'laminarian'];
-
-  for (const spId of aquaticIds) {
-    const eng = SIM.createEngine({ origin: { speciesId: spId } });
-    // 解锁全部科技以便扫描全部可能呈现给玩家的文本
-    for (const t of DATA.TECHS) eng.state.techs[t.id] = true;
-    eng.state.era = 3;
-    for (const b of DATA.BUILDINGS) eng.state.buildings[b.id] = 2;
-    eng.tick(0.5);
-    const ui = eng.getUISnapshot();
-    const strings = [];
-    const walk = (obj, path) => {
-      if (typeof obj === 'string') strings.push({ path, text: obj });
-      else if (Array.isArray(obj)) obj.forEach((v, i) => walk(v, `${path}[${i}]`));
-      else if (obj && typeof obj === 'object') {
-        for (const [k, v] of Object.entries(obj)) walk(v, `${path}.${k}`);
-      }
-    };
-    walk(ui, spId);
-    for (const ev of DATA.DILEMMA_EVENTS) {
-      strings.push({ path: `${spId}.ev.${ev.id}.title`, text: ev.oceanTitle });
-      strings.push({ path: `${spId}.ev.${ev.id}.desc`, text: ev.oceanDesc });
-      for (const ch of ev.choices) strings.push({ path: `${spId}.ev.${ev.id}.${ch.id}`, text: ch.oceanLabel });
-    }
-
-    for (const item of strings) {
-      for (const word of BANNED) {
-        assert.ok(!item.text.includes(word), `Aquatic leak (${spId}): found "${word}" at ${item.path} -> "${item.text}"`);
-      }
-    }
-  }
-});
-
-// -------------------------------------------------------------------------
-// 3. 四大 P0 经济守恒铁律 + 备冬/堆肥守恒核验
-// -------------------------------------------------------------------------
-test('P0-1a Conservation: Trade route import with 0 gold delivers 0 free goods', () => {
-  const eng = SIM.createEngine({ origin: { speciesId: 'homo_sapiens' }, disableRandomEvents: true, disableRaids: true });
-  eng.state.techs.coinage = true;
-  eng.state.techs.agora_market = true;
-  eng.state.techs.river_wharf = true;
-  eng.state.techs.prospecting = true;
-  eng.state.techs.tin_prospecting = true;
-  eng.state.buildings.harbor_wharf = 2;
-  eng.state.taxRate = 0; // 0 税收
-  eng.state.jobs.banker = 0;
-  eng.state.res.gold = 0;
-  eng.state.res.tin = 0;
-  eng.state.jobs.miner = 0;
-  eng.state.buildings.metal_mine = 0;
-
-  const r = eng.dispatch({ type: 'SET_TRADE_ROUTE', payload: { resId: 'tin', value: 3 } });
-  assert.strictEqual(r.ok, true);
-  eng.tick(10);
-  assert.strictEqual(eng.state.res.tin, 0, `Imported free tin with 0 gold: ${eng.state.res.tin}`);
-  assert.strictEqual(eng.getRates().importThrottle, 0);
-});
-
-test('P0-1b Conservation: Trade route export with 0 stock & 0 production mints 0 free gold', () => {
-  const eng = SIM.createEngine({ origin: { speciesId: 'homo_sapiens' }, disableRandomEvents: true, disableRaids: true });
-  eng.state.techs.coinage = true;
-  eng.state.techs.agora_market = true;
-  eng.state.techs.river_wharf = true;
-  eng.state.techs.bone_tools = true;
-  eng.state.buildings.harbor_wharf = 2;
-  eng.state.taxRate = 0;
-  eng.state.jobs.farmer = 1;
-  eng.state.jobs.quarry = 0;
-  eng.state.techs.quarrying = true; // 禁用 farmer 兼采石
-  eng.state.res.stone = 0;
-  eng.state.res.gold = 0;
-
-  const r = eng.dispatch({ type: 'SET_TRADE_ROUTE', payload: { resId: 'stone', value: -3 } });
-  assert.strictEqual(r.ok, true);
-  eng.tick(10);
-  assert.strictEqual(eng.state.res.gold, 0, `Minted free gold from 0 stone: ${eng.state.res.gold}`);
-});
-
-test('P0-1c Anti-Arbitrage: sellPrice <= buyPrice * 0.85 across max discount/bonus stacks', () => {
-  const eng = SIM.createEngine({ origin: { speciesId: 'pterosaur' } });
-  for (const t of DATA.TECHS) eng.state.techs[t.id] = true;
-  eng.state.gov = 'guild_commonwealth';
-  eng.state.doctrines.bronze_expansion = 'maritime_commerce';
-  eng.state.buildings.market = 10;
-  for (const r of DATA.BASE_RESOURCES) {
-    if (!r.tradeable) continue;
-    const buy = F.getMarketUnitPrice(eng.state, eng.profile, r.id, 'buy');
-    const sell = F.getMarketUnitPrice(eng.state, eng.profile, r.id, 'sell');
-    assert.ok(sell <= buy * 0.85 + 1e-6, `Arbitrage possible on ${r.id}: sell=${sell}, buy=${buy}`);
-  }
-});
-
-test('P0-2 Conservation: 1 coal mine CANNOT power 20 steam boilers for free', () => {
-  const eng = SIM.createEngine({ origin: { speciesId: 'homo_sapiens' }, disableRandomEvents: true, disableRaids: true });
-  eng.state.era = 3;
-  eng.state.techs.coal_prospecting = true;
-  eng.state.techs.mechanical_power = true;
-  eng.state.techs.experimental_steam = true;
-  eng.state.buildings.coal_mine = 1; // ~0.9 coal/s
-  eng.state.buildings.steam_boiler = 20;
-  eng.state.power.boilersEnabled = 20;
-  eng.state.res.coal = 0;
-  eng.state.jobs.coal_miner = 0;
-
-  eng.tick(5);
-  const pwr = eng.getRates().power;
-  assert.ok(pwr.activeBoilers <= 2, `1 coal mine powered ${pwr.activeBoilers} boilers!`);
-  assert.ok(pwr.boilerMW <= 12, `Free boiler MW leak: ${pwr.boilerMW}`);
-  assert.ok(pwr.boilerCoalUse <= (eng.state.res.coal + 2.0), 'Boiler coal consumption unbacked');
-});
-
-test('P0-3 Conservation: Blast furnace with 0 wood & 0 coal gives 0% iron boost & 0 steel', () => {
-  const eng = SIM.createEngine({ origin: { speciesId: 'homo_sapiens' }, disableRandomEvents: true, disableRaids: true });
-  eng.state.era = 3;
-  eng.state.techs.bloomery_iron = true;
-  eng.state.techs.coal_prospecting = true;
-  eng.state.techs.blast_furnace_tech = true;
-  eng.state.techs.steel_carburizing = true;
-  eng.state.techs.stone_axe = true;
-  eng.state.buildings.smelter = 6;
-  eng.state.buildings.metal_mine = 2;
-  eng.state.buildings.coal_mine = 0;
-  eng.state.jobs.lumberjack = 0;
-  eng.state.jobs.coal_miner = 0;
-  eng.state.jobs.miner = 1;
-  eng.state.res.lumber = 0;
-  eng.state.res.coal = 0;
-  eng.state.res.iron_ore = 100;
-  eng.state.furnace = { woodFuel: 3, coalFuel: 3, ironBoost: 3, steelMode: 3 };
-
-  eng.tick(2);
-  const f = eng.getRates().furnace;
-  assert.strictEqual(f.ironBoostPct, 0, `Free iron boost with 0 fuel: +${f.ironBoostPct}%`);
-  assert.strictEqual(f.steelProd, 0, `Free steel with 0 fuel: ${f.steelProd}`);
-});
-
-test('P0-4 Conservation & Fairness: Manual steel reasonable ratio & Proportional crafter never starves glass/masonry', () => {
-  const steelRecipe = DATA.CRAFT_RES_BY_ID.steel.recipe;
-  assert.ok(steelRecipe.iron_ore <= 6 && !steelRecipe.iron, `Manual steel still inflated: ${JSON.stringify(steelRecipe)}`);
-
-  const eng = SIM.createEngine({ origin: { speciesId: 'homo_sapiens' }, disableRandomEvents: true, disableRaids: true });
-  eng.state.era = 3;
-  for (const tid of ['stone_axe', 'quarrying', 'cordage', 'workshop_tech', 'pottery', 'coal_prospecting', 'glass_blowing', 'shelter']) {
-    eng.state.techs[tid] = true;
-  }
-  eng.state.buildings.housing = 6;
-  eng.state.buildings.workshop = 3;
-  eng.state.buildings.glass_foundry = 2;
-  eng.state.pop = 12;
-  eng.state.jobs = { farmer: 3, lumberjack: 2, quarry: 1, miner: 0, coal_miner: 2, smelter: 0, artisan: 4, banker: 0, scholar: 0, soldier: 0 };
-  eng.state.res.food = 100;
-  eng.state.res.lumber = 100;
-  eng.state.res.furs = 100;
-  eng.state.res.coal = 100;
-  eng.state.res.stone = 20; // 低库存紧缺石料（低于 25% 软保底）！
-  eng.tick(1);
-  const rates = eng.getRates();
-  assert.ok(rates.crafts.tools > 0, 'tools should run');
-  assert.ok(rates.crafts.masonry > 0, 'masonry starved by tools!');
-  assert.ok(rates.crafts.glass > 0, 'glass starved by tools!');
-});
-
-test('Era 1 Toy 1A Conservation: Preservation requires surplus food + fuel; 0 wood => 0 rations', () => {
-  const eng = SIM.createEngine({ origin: { speciesId: 'homo_sapiens' }, disableRandomEvents: true, disableRaids: true });
-  eng.state.techs.fire = true;
-  eng.state.techs.storage = true;
-  eng.state.techs.drying_smoke = true;
-  eng.state.techs.stone_axe = true;
-  eng.state.buildings.granary = 1;
-  eng.state.buildings.housing = 2;
-  eng.state.pop = 4;
-  eng.state.jobs.farmer = 4;
-  eng.state.jobs.lumberjack = 0;
-  eng.state.res.food = 120;
-  eng.state.res.lumber = 0;
-  eng.state.res.rations = 0;
-  eng.dispatch({ type: 'SET_PRESERVE_RATIO', payload: { ratio: 0.5 } });
-  eng.tick(5);
-  assert.strictEqual(eng.state.res.rations, 0, 'Created rations with 0 lumber fuel!');
-
-  // 给予木材后严格按 80% 质量守恒转化且消耗木材
-  eng.state.res.lumber = 80;
-  const beforeLumber = eng.state.res.lumber;
-  eng.tick(5);
-  assert.ok(eng.state.res.rations > 0, 'Should produce rations when lumber + food surplus present');
-  assert.ok(eng.state.res.lumber < beforeLumber, 'Preservation must consume lumber fuel');
-});
-
-test('4A Clade Divergence: Fungi compost produces rations from wood without farmers; Carnivore gets 92% drying', () => {
-  const fungi = SIM.createEngine({ origin: { speciesId: 'mycelial' }, disableRandomEvents: true, disableRaids: true });
-  fungi.state.techs.stone_axe = true;
-  fungi.state.techs.drying_smoke = true;
-  fungi.state.buildings.housing = 2;
-  fungi.state.buildings.granary = 1;
-  fungi.state.pop = 4;
-  fungi.state.jobs.farmer = 0;
-  fungi.state.jobs.lumberjack = 4;
-  fungi.dispatch({ type: 'SET_PRESERVE_RATIO', payload: { ratio: 0.4 } });
-  fungi.tick(5);
-  assert.ok(fungi.getRates().preserve.mode === 'compost', 'Fungi must use compost mode');
-  assert.ok(fungi.state.res.rations > 0, 'Fungi compost must produce rations from lumber');
-
-  const wolf = SIM.createEngine({ origin: { speciesId: 'lupine' } });
-  assert.strictEqual(wolf.profile.mods.preserveEfficiency, 0.92, 'Carnivore must get 92% drying efficiency');
-});
-
-// -------------------------------------------------------------------------
-// 4. 2A 严格零剧透 + 视觉三阶段生长（0/1/2）不变量
-// -------------------------------------------------------------------------
-test('2A Zero-Spoiler Day 1: no future techs, no future resources, no doctrines, no wonders, no prestige', () => {
-  const eng = SIM.createEngine({ origin: { speciesId: 'homo_sapiens' } });
+// 2. 彻底移除无感的耐储干粮 rations
+test('2. No rations resource anywhere in data or UI snapshot', () => {
+  assert.strictEqual(D.BASE_RES_BY_ID.rations, undefined);
+  const eng = SIM.createEngine({ skipEvolution: true, speciesId: 'homo_sapiens' });
   const ui = eng.getUISnapshot();
-  const vis = eng.getVisualSnapshot();
-
-  assert.strictEqual(ui.header.era, 1);
-  assert.deepStrictEqual(ui.techs.available.map(t => t.id), ['club']);
-  assert.strictEqual(ui.techs.done.length, 0);
-  assert.strictEqual(ui.doctrines.length, 0);
-  assert.strictEqual(ui.wonders.length, 0);
-  assert.strictEqual(ui.prestige, null);
-  assert.deepStrictEqual(ui.resources.map(r => r.id), ['food', 'lumber']);
-  assert.strictEqual(ui.buildings.length, 0);
-  assert.strictEqual(vis.unlockedZones.includes('farm'), false);
-  assert.strictEqual(vis.unlockedZones.includes('academy'), false);
-  assert.strictEqual(vis.unlockedLayers.includes('planet'), false);
-  assert.strictEqual(vis.unlockedLayers.includes('continent'), false);
+  assert.strictEqual(ui.resources.some(r => r.id === 'rations'), false);
 });
 
-test('Visual Snapshot zoneStages (0/1/2) & upgradeTech strictness: no instant jump on 1 hut or era promotion', () => {
-  const eng = SIM.createEngine({ origin: { speciesId: 'homo_sapiens' } });
-  let vis = eng.getVisualSnapshot();
-  assert.strictEqual(vis.zoneStages.center, 0);
-  assert.strictEqual(vis.zoneStages.farm, 0);
-  assert.strictEqual(vis.buildingTiers.housing, 0);
+// 3. Era 0 史前演化闭环 + 严格零剧透 + DNA 严格耗 RNA
+test('3. Era 0 evolution full loop, strict zero-spoiler, and strict RNA->DNA conservation', () => {
+  const eng = SIM.createEngine({ planetSeed: 42 });
+  assert.strictEqual(eng.state.era, 0);
+  const ui0 = eng.getUISnapshot();
+  assert.strictEqual(ui0.era, 0);
+  assert.strictEqual(ui0.resources.length, 0);
+  assert.strictEqual(ui0.buildings.length, 0);
+  assert.strictEqual(ui0.techsAvailable.length, 0);
+  assert.strictEqual(eng.getVisualSnapshot().layer, 'L0');
 
-  // 建 1 座窝棚 -> Stage 1（绝不跳 Stage 2！）
-  eng.state.techs.shelter = true;
-  eng.state.res.lumber = 500;
-  eng.state.res.stone = 500;
-  eng.dispatch({ type: 'BUILD', payload: { id: 'housing' } });
-  vis = eng.getVisualSnapshot();
-  assert.strictEqual(vis.zoneStages.center, 1, '1 hut must be Stage 1, not Stage 2');
-  assert.strictEqual(vis.buildingTiers.housing, 1);
+  // DNA 点击在无 RNA 时严禁白嫖
+  assert.strictEqual(eng.dispatch({ type: 'evo_click', target: 'dna' }).ok, false);
+  for (let i = 0; i < 4; i++) eng.dispatch({ type: 'evo_click', target: 'rna' });
+  const rnaBefore = eng.state.evo.rna;
+  assert.strictEqual(eng.dispatch({ type: 'evo_click', target: 'dna' }).ok, true);
+  assert.ok(Math.abs((rnaBefore - eng.state.evo.rna) - 2) < 1e-6, 'DNA must strictly consume 2 RNA');
 
-  // 原地升 Era 2 但尚未研究 brick_housing -> 外观阶位保持 T1，绝不白嫖换皮！
-  eng.state.era = 2;
-  vis = eng.getVisualSnapshot();
-  assert.strictEqual(vis.buildingTiers.housing, 1, 'Era promotion without upgradeTech must not upgrade building tier');
-  assert.strictEqual(vis.zoneEraStyle.center, 1, 'Era promotion without upgradeTech must not jump zoneEraStyle');
-
-  // 原地升 Era 3 但尚未研究 imperial_academy -> academy 依然严格隐藏！
-  eng.state.era = 3;
-  vis = eng.getVisualSnapshot();
-  assert.strictEqual(vis.unlockedZones.includes('academy'), false, 'academy leaked by era===3 without imperial_academy!');
-  assert.strictEqual(vis.zoneStages.academy, 0);
-});
-
-// -------------------------------------------------------------------------
-// 5. 决策 5：严格不计算离线收益
-// -------------------------------------------------------------------------
-test('5-NoOffline: hydrate after 10 hours elapsed wall-clock changes ZERO resources or playSec', () => {
-  const eng1 = SIM.createEngine({ origin: { speciesId: 'homo_sapiens' } });
-  eng1.tick(30);
-  const t0 = 1700000000000;
-  const saved = eng1.serialize(t0);
-
-  // 模拟 10 小时后读档
-  const eng2 = SIM.createEngine({ origin: { speciesId: 'homo_sapiens' } });
-  const ok = eng2.hydrate(saved);
-  assert.strictEqual(ok, true);
-  assert.strictEqual(eng2.state.totalPlaySec, saved.totalPlaySec);
-  assert.strictEqual(eng2.state.res.food, saved.res.food);
-  assert.strictEqual(eng2.state.res.lumber, saved.res.lumber);
-  assert.strictEqual(eng2.state.pop, saved.pop);
-});
-
-// -------------------------------------------------------------------------
-// 6. 星火重置闭环（T1 临界协议）与 CRISPR 基因改造验证
-// -------------------------------------------------------------------------
-test('Prestige Reset & CRISPR Loop: dawn_of_steam unlocks T1 reset, grants Embers/Mastery, and upgrades Run 2', () => {
-  const eng = SIM.createEngine({ origin: { speciesId: 'homo_sapiens' }, disableRandomEvents: true, disableRaids: true });
-  for (const t of DATA.TECHS) eng.state.techs[t.id] = true;
-  eng.state.era = 3;
-  eng.state.pop = 60;
-  eng.state.stats.knowledgeSpent = 180000;
-  eng.state.wonders = { stone: 4, bronze: 4, iron: 4 };
-  eng.state.unified = true;
-  eng.tick(1);
-
-  const uiPre = eng.getUISnapshot();
-  assert.ok(uiPre.prestige && uiPre.prestige.t1Preview.eligible, 'T1 prestige should be eligible after dawn_of_steam');
-  assert.ok(uiPre.prestige.t1Preview.embers >= 60, `Expected substantial embers, got ${uiPre.prestige.t1Preview.embers}`);
-
-  const resetRes = eng.dispatch({ type: 'PRESTIGE_RESET', payload: { tierId: 'T1_CRITICAL', nextOrigin: { speciesId: 'octigoran' } } });
-  assert.strictEqual(resetRes.ok, true);
+  // 走完 5 步分叉（水栖动物 -> 章鱼族）并神经觉醒进入 Era 1
+  eng.state.evo.rna = 500;
+  eng.state.evo.dna = 1200;
+  assert.strictEqual(eng.dispatch({ type: 'evo_choose_branch', branchId: 'fluid_membrane' }).ok, true);
+  assert.strictEqual(eng.dispatch({ type: 'evo_choose_branch', branchId: 'chemosynthesis' }).ok, true);
+  assert.strictEqual(eng.dispatch({ type: 'evo_choose_branch', branchId: 'kingdom_animal' }).ok, true);
+  assert.strictEqual(eng.dispatch({ type: 'evo_choose_branch', branchId: 'medium_ocean' }).ok, true);
+  assert.strictEqual(eng.dispatch({ type: 'evo_choose_branch', branchId: 'body_aquatic_animal' }).ok, true);
+  assert.strictEqual(eng.dispatch({ type: 'evo_awaken', speciesId: 'octigoran' }).ok, true);
   assert.strictEqual(eng.state.era, 1);
-  assert.strictEqual(eng.state.pop, 1);
   assert.strictEqual(eng.state.origin.speciesId, 'octigoran');
-  assert.strictEqual(eng.state.prestige.resets, 1);
-  assert.ok(eng.state.prestige.embers >= 60);
-  assert.ok(eng.state.prestige.masteryPct >= 1.5);
-
-  const creepRes = eng.dispatch({ type: 'BUY_CRISPR', payload: { id: 'creep' } });
-  assert.strictEqual(creepRes.ok, true);
-  assert.strictEqual(eng.state.prestige.crispr.creep, 1);
-
-  // 验证 Run 2 全局产出倍率严格 > 1.0 且建筑涨价指数确实降低
-  const run2Mult = SIM.prestige.getGlobalMult(eng.state.prestige);
-  assert.ok(run2Mult > 1.15, `Run 2 globalMult should grow meaningfully, got ${run2Mult}`);
-  assert.strictEqual(SIM.prestige.getCreepDelta(eng.state.prestige), -0.01);
+  assert.ok(eng.state.origin.planetAffixId, 'Planet geological affix assigned');
 });
 
-// -------------------------------------------------------------------------
-// 7. 电网自定义优先级排序验证
-// -------------------------------------------------------------------------
-test('Priority Power Grid: reordering priorityOrder shifts brownout cleanly to lowest-priority module', () => {
-  const eng = SIM.createEngine({ origin: { speciesId: 'homo_sapiens' }, disableRandomEvents: true, disableRaids: true });
+// 4. Era 1 第 1 秒严格零剧透
+test('4. Era 1 Day-1 strict 2A zero-spoiler (no Era 2/3 leaks, no premature classes/ecology/trade)', () => {
+  const eng = SIM.createEngine({ skipEvolution: true, speciesId: 'homo_sapiens' });
+  const ui = eng.getUISnapshot();
+  assert.strictEqual(ui.era, 1);
+  assert.ok(ui.techsAvailable.every(t => t.era === 1));
+  assert.ok(ui.buildings.every(b => b.era === 1));
+  assert.strictEqual(ui.ecology.unlocked, false);
+  assert.strictEqual(ui.trade.unlocked, false);
+  assert.strictEqual(ui.governance.unlocked, false);
+  assert.strictEqual(ui.projects.length, 0);
+});
+
+// 5. 水栖 5 族零明火/零陆地禁用词
+test('5. All 5 aquatic species pass zero banned-word audit across UI & trait profiles', () => {
+  const banned = /明火|篝火|炭火|柴火|农田|伐木|陆地/;
+  for (const spId of ['octigoran', 'teuthid', 'carcinid', 'cetacean', 'laminarian']) {
+    const eng = SIM.createEngine({ skipEvolution: true, speciesId: spId });
+    for (const tk of D.TECHS) eng.state.techs[tk.id] = true;
+    eng.state.era = 3;
+    eng._refreshDerived();
+    const ui = eng.getUISnapshot();
+    const text = [
+      ui.eraName, ui.season, ui.weather,
+      ...ui.origin.effects.map(e => e.name + e.desc),
+      ...ui.resources.map(r => r.name),
+      ...ui.craftResources.map(r => r.name),
+      ...ui.buildings.map(b => b.name),
+      ...ui.jobs.map(j => j.name),
+      ...ui.survey.nodes.map(n => n.name),
+      ...ui.governance.regimes.map(r => r.name),
+      ...ui.governance.classes.map(c => c.name),
+      ...ui.projects.map(p => p.name)
+    ].join(' | ');
+    const m = text.match(banned);
+    assert.strictEqual(m, null, `Aquatic species ${spId} leaked banned word: ${m && m[0]}`);
+  }
+});
+
+// 6. 老建筑纵向演化：降蠕变 + 换料 + 功能升维
+test('6. Vertical building evolution: creep drop, material swap, and functional morph', () => {
+  const eng = SIM.createEngine({ skipEvolution: true, speciesId: 'homo_sapiens' });
+  eng.state.techs.settlement = true;
+  eng.state.buildings.hut = 5;
+  eng.state.buildings.cellar = 3;
+  eng.state.buildings.watermill = 2;
+  eng._refreshDerived();
+  const hutCostBefore = SIM.formulas.getBuildingCost(eng.state, 'hut', eng.getProfile(), eng.getComputed().civic, eng.getComputed().social);
+  const cellarCostBefore = SIM.formulas.getBuildingCost(eng.state, 'cellar', eng.getProfile(), eng.getComputed().civic, eng.getComputed().social);
+  assert.ok(cellarCostBefore.stone > 0 && !cellarCostBefore.pottery_brick);
+  assert.strictEqual(eng.getComputed().mechPower.water, 0);
+
+  // 触发演化科技
+  eng.state.techs.timber_frame = true;
+  eng.state.techs.amphora_storage = true;
+  eng.state.techs.geared_shaft = true;
+  eng._refreshDerived();
+  const hutCostAfter = SIM.formulas.getBuildingCost(eng.state, 'hut', eng.getProfile(), eng.getComputed().civic, eng.getComputed().social);
+  const cellarCostAfter = SIM.formulas.getBuildingCost(eng.state, 'cellar', eng.getProfile(), eng.getComputed().civic, eng.getComputed().social);
+  assert.ok(hutCostAfter.lumber < hutCostBefore.lumber, 'hut lumber cost must drop after timber_frame creep reduction');
+  assert.ok(!cellarCostAfter.stone && cellarCostAfter.pottery_brick > 0, 'cellar must swap stone -> pottery_brick');
+  assert.ok(eng.getComputed().mechPower.water > 3, 'watermill must morph to generate mechanical power after geared_shaft');
+});
+
+// 7. 支柱 ① 地貌勘探与粗放/精采切换
+test('7. Pillar 1: Survey expedition discovers new nodes & precision mode yields byproducts/specimens', () => {
+  const eng = SIM.createEngine({ skipEvolution: true, speciesId: 'homo_sapiens' });
+  eng.state.techs.hunting_craft = true;
+  eng.state.techs.quarrying = true;
+  eng.state.techs.pottery_kiln = true;
+  eng._refreshDerived();
+  assert.strictEqual(eng.dispatch({ type: 'set_node_mode', nodeId: 'flint_outcrop', mode: 'precision' }).ok, true);
+  const compPrec = eng.getComputed();
+  assert.ok((compPrec.rates.clay || 0) > 0, 'Precision flint outcrop must yield clay');
+  assert.ok(compPrec.specimenRates.geo > 0, 'Precision node must yield geo specimen rate');
+
+  assert.strictEqual(eng.dispatch({ type: 'survey_expedition' }).ok, true);
+  eng.step(40);
+  assert.ok(eng.state.discoveredNodes.length >= 3, 'Survey expedition should discover a new node');
+});
+
+// 8. 支柱 ② 物理仓容池 (m³) 零和动态倾斜守恒
+test('8. Pillar 2: Bulk physical volume pool (m³) strictly conserves total volume across presets & pins', () => {
+  const eng = SIM.createEngine({ skipEvolution: true, speciesId: 'homo_sapiens' });
+  eng.state.techs.settlement = true;
+  eng.state.buildings.cellar = 3;
+  eng._refreshDerived();
+  const bal = eng.getComputed();
+  const foodCapBal = bal.caps.food;
+  const stoneCapBal = bal.caps.stone;
+
+  eng.dispatch({ type: 'set_storage_preset', presetId: 'build_surge' });
+  const surge = eng.getComputed();
+  assert.strictEqual(surge.storagePool.totalBulkVol, bal.storagePool.totalBulkVol, 'Total m³ pool must remain conserved');
+  assert.ok(surge.caps.stone > stoneCapBal, 'build_surge must expand stone cap');
+  assert.ok(surge.caps.food < foodCapBal, 'build_surge must tighten food cap (real trade-off!)');
+
+  // 钉选粮食立刻反推粮食上限
+  eng.dispatch({ type: 'toggle_pin_resource', resId: 'food' });
+  assert.ok(eng.getComputed().caps.food > surge.caps.food, 'Pinning food must raise its m³ allocation');
+});
+
+// 9. 支柱 ③ 产业网完整度闭环 & 蒸汽机无煤 0 功率守恒
+test('9. Pillar 3: Industrial web closure boosts integrity & synergy; steam engine without coal yields 0 power', () => {
+  const eng = SIM.createEngine({ skipEvolution: true, speciesId: 'homo_sapiens' });
+  eng.state.techs.pottery_kiln = true;
+  eng.state.techs.bronze_smelting = true;
+  eng.state.techs.slag_cement = true;
+  eng.state.techs.steam_power = true;
+  eng.state.buildings.steam_engine = 2;
+  eng.state.res.coal = 0;
+  eng._refreshDerived();
+  assert.strictEqual(eng.getComputed().mechPower.steam, 0, 'Steam engine with 0 coal MUST produce 0 power');
+
+  // 未闭环（默认 sun_brick + basic_tillage）vs 全闭环（slag_cement_route + ash_rotation）
+  const openIntegrity = eng.getComputed().web.integrity;
+  eng.dispatch({ type: 'set_process_route', slotId: 'masonry_proc', routeId: 'slag_cement_route' });
+  eng.dispatch({ type: 'set_process_route', slotId: 'agri_proc', routeId: 'ash_rotation' });
+  const closedIntegrity = eng.getComputed().web.integrity;
+  assert.ok(closedIntegrity > openIntegrity + 15, `Closing slag+ash loops must boost webIntegrity (${openIntegrity} -> ${closedIntegrity})`);
+});
+
+// 10. 支柱 ④ 实时市场零白嫖防印钞 + 商帮契约严格交货
+test('10. Pillar 4: Market strictly blocks money printing (sell < buy) & zero-gold buying', () => {
+  const eng = SIM.createEngine({ skipEvolution: true, speciesId: 'homo_sapiens' });
+  eng.state.techs.barter_law = true;
+  eng.state.res.gold = 0;
+  eng._refreshDerived();
+  assert.strictEqual(eng.dispatch({ type: 'market_trade', side: 'buy', resId: 'lumber', amount: 10 }).ok, false);
+
+  eng.state.res.gold = 300;
+  eng.state.res.lumber = 0;
+  eng._refreshDerived();
+  const bRes = eng.dispatch({ type: 'market_trade', side: 'buy', resId: 'lumber', amount: 20 });
+  assert.strictEqual(bRes.ok, true);
+  const sRes = eng.dispatch({ type: 'market_trade', side: 'sell', resId: 'lumber', amount: 20 });
+  assert.strictEqual(sRes.ok, true);
+  assert.ok(eng.state.res.gold < 300, 'Buy-then-sell loop MUST strictly lose gold (0 arbitrage print leak)');
+});
+
+// 11. 支柱 ⑤ 三层制度、法典共振 & 四大社会阶级
+test('11. Pillar 5: 3-tier governance, charter resonance combos, and 4 social classes clout/golden bonus', () => {
+  const eng = SIM.createEngine({ skipEvolution: true, speciesId: 'homo_sapiens' });
+  eng.state.techs.tribal_customs = true;
+  eng.state.techs.barter_law = true;
+  eng.state.techs.civic_classes = true;
+  eng.state.techs.coinage_bank = true;
+  eng._refreshDerived();
+  assert.strictEqual(eng.dispatch({ type: 'set_regime', regimeId: 'merchant_senate' }).ok, true);
+  assert.strictEqual(eng.dispatch({ type: 'equip_charter', charterId: 'free_barter_port' }).ok, true);
+  assert.strictEqual(eng.dispatch({ type: 'equip_charter', charterId: 'standard_weights' }).ok, true);
+  const comp = eng.getComputed();
+  assert.ok(comp.civic.resonances.some(r => r.id === 'res_free_port'), 'Must activate res_free_port resonance');
+  const sumClout = Object.values(comp.social.classes).reduce((a, c) => a + c.clout, 0);
+  assert.ok(Math.abs(sumClout - 100) < 0.6, `Social classes clout must sum to ~100% (got ${sumClout})`);
+  assert.strictEqual(comp.social.classes.merchant.golden, true, 'Favored merchant class with trade charters should reach golden bonus');
+});
+
+// 12. 实证样本二选一：破壁减科技墙 vs 永久入馆扩上限
+test('12. Empirical specimen dual-use: breakthrough slashes tech cost & archive permanently raises knowledge cap', () => {
+  const eng = SIM.createEngine({ skipEvolution: true, speciesId: 'homo_sapiens' });
+  eng.state.techs.stone_tools = true;
+  eng.state.techs.settlement = true;
+  eng.state.techs.oral_tradition = true;
+  eng.state.techs.clay_archive = true;
+  eng.state.specimens.bio = 2.0;
+  eng._refreshDerived();
+
+  const kCostBefore = SIM.formulas.getTechCost(eng.state, 'farming', eng.getProfile(), eng.getComputed().civic).knowledge;
+  assert.strictEqual(eng.dispatch({ type: 'specimen_breakthrough', techId: 'farming' }).ok, true);
+  const kCostAfter = SIM.formulas.getTechCost(eng.state, 'farming', eng.getProfile(), eng.getComputed().civic).knowledge;
+  assert.ok(kCostAfter < kCostBefore, 'Breakthrough must reduce knowledge cost');
+
+  const capBefore = eng.getComputed().caps.knowledge;
+  assert.strictEqual(eng.dispatch({ type: 'specimen_archive', domain: 'bio' }).ok, true);
+  const capAfter = eng.getComputed().caps.knowledge;
+  assert.ok(capAfter > capBefore, 'Archiving specimen must permanently increase knowledge cap');
+});
+
+// 13. ARPA 分期工程 1%/10%/25% & zoneStages 0/1/2 不随 era 跳级白嫖
+test('13. Staged project 1%/10%/25% conservation & zoneStages never jump from era alone', () => {
+  const eng = SIM.createEngine({ skipEvolution: true, speciesId: 'homo_sapiens' });
+  eng.state.era = 3; // 人工强行改时代但 0 建筑
+  eng._refreshDerived();
+  const vis0 = eng.getVisualSnapshot();
+  assert.strictEqual(vis0.zoneStages.center, 0, 'Empty center MUST stay stage 0 even in Era 3');
+  assert.strictEqual(vis0.zoneStages.academy, 0, 'Empty academy MUST stay stage 0 even in Era 3');
+
+  eng.state.techs.stone_wonder_plan = true;
+  eng.state.res.stone = 2000;
+  eng.state.res.lumber = 2000;
+  eng.state.res.pottery_brick = 200;
+  eng.state.res.tools = 200;
+  eng._refreshDerived();
+  assert.strictEqual(eng.dispatch({ type: 'invest_project', projectId: 'wonder_stone', pct: 25 }).ok, true);
+  assert.strictEqual(eng.state.projects.wonder_stone.pct, 25);
+  assert.strictEqual(eng.getVisualSnapshot().zoneStages.wonder_stone, 1);
+  assert.strictEqual(eng.getVisualSnapshot().wonderStages.stone, 1);
+});
+
+// 14. 严格无离线收益计算 (决策 5)
+test('14. Decision 5: importState strictly ignores elapsed savedAt (0 offline gain)', () => {
+  const eng = SIM.createEngine({ skipEvolution: true, speciesId: 'homo_sapiens' });
+  eng.step(20);
+  const saved = eng.exportState();
+  saved.savedAt = Date.now() - 3600 * 1000 * 12; // 12 hours ago
+  const eng2 = SIM.createEngine({ skipEvolution: true });
+  eng2.importState(saved);
+  assert.strictEqual(eng2.state.res.food, saved.res.food, 'Offline time must grant 0 food');
+  assert.strictEqual(eng2.state.simTime, saved.simTime, 'simTime must not advance on import');
+});
+
+// 15. T1 临界星火重置 + CRISPR 元成长闭环
+test('15. T1 Critical Spark reset & CRISPR creep/web_mastery meta progression', () => {
+  const eng = SIM.createEngine({ skipEvolution: true, speciesId: 'homo_sapiens' });
   eng.state.era = 3;
-  eng.state.techs.mechanical_power = true;
-  eng.state.buildings.watermill = 2; // 春季约 6 MW
-  eng.state.seasonProgress = 0.2; // 春季 hydro=1.05 -> 6.3 MW
-  eng.dispatch({ type: 'SET_POWER_MILL_SLOTS', payload: { value: 2 } });
+  eng.state.pop = 55;
+  eng.state.stats.knowledgeSpent = 180000;
+  eng.state.techs.spark_ignition = true;
+  eng._refreshDerived();
 
-  // 优先级 academy (3MW) + craft (2MW) 先供 -> mines/cement 断电
-  const r = eng.dispatch({ type: 'REORDER_POWER_PRIORITY', payload: { order: ['academy', 'craft', 'mines', 'cement'] } });
-  assert.strictEqual(r.ok, true);
-  const pwr = eng.getRates().power;
-  assert.strictEqual(pwr.active.academy, true);
-  assert.strictEqual(pwr.active.craft, true);
-  assert.strictEqual(pwr.brownout.mines, true);
-  assert.strictEqual(pwr.brownout.cement, true);
+  const res = eng.dispatch({ type: 'prestige_reset', tierId: 'T1_CRITICAL', skipEvolution: true, nextSpeciesId: 'octigoran' });
+  assert.strictEqual(res.ok, true);
+  assert.ok(res.reward.embers >= 30, `Should earn >=30 embers (got ${res.reward.embers})`);
+  assert.strictEqual(eng.state.prestige.resets, 1);
+  assert.strictEqual(eng.state.origin.speciesId, 'octigoran');
+
+  const buyRes = eng.dispatch({ type: 'buy_crispr', upgradeId: 'creep' });
+  assert.strictEqual(buyRes.ok, true);
+  assert.strictEqual(SIM.prestige.getCreepDelta(eng.state.prestige), -0.015);
 });
 
-console.log(`\nSummary: ${passed} passed, ${failed} failed.`);
-if (failed > 0) process.exit(1);
+console.log(`\nResult: ${passed}/${passed + failed} passed.`);
+process.exit(failed > 0 ? 1 : 0);

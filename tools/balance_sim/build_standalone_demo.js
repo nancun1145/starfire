@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 'use strict';
 
-// 将 tools/balance_sim/demo.html 与 js/data/* + js/sim/* 精确打包为单文件自包含纯文字试玩 HTML（零代码漂移）
+// 将 tools/balance_sim/demo.html 与 js/data/* + js/sim/*（含 evolution.js）精确打包为单文件自包含纯文字试玩 HTML（零代码漂移）
 const fs = require('fs');
 const path = require('path');
 
@@ -10,6 +10,7 @@ const templatePath = path.join(__dirname, 'demo.html');
 const outPath = process.argv[2] ? path.resolve(process.argv[2]) : path.join(__dirname, 'demo_standalone.html');
 
 const modules = [
+  'js/data/evolution.js',
   'js/data/species.js',
   'js/data/resources.js',
   'js/data/buildings.js',
@@ -40,4 +41,4 @@ const inlineScripts = modules.map(rel => {
 
 const output = tpl.slice(0, sIdx) + inlineScripts + tpl.slice(eIdx + endMarker.length);
 fs.writeFileSync(outPath, output, 'utf8');
-console.log(`Built standalone demo: ${outPath} (${(Buffer.byteLength(output) / 1024).toFixed(1)} KB)`);
+console.log(`Built standalone V3 demo: ${outPath} (${(Buffer.byteLength(output) / 1024).toFixed(1)} KB)`);
