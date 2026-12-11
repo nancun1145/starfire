@@ -1,0 +1,1319 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>星火 Starfire · Sim Core V2 纯文字试玩沙盒</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    body { font-variant-numeric: tabular-nums; }
+    .btn-base {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--foreground);
+      border-radius: 0.375rem;
+      padding: 0.25rem 0.5rem;
+      font-size: 0.75rem;
+      line-height: 1.1rem;
+      cursor: pointer;
+      transition: opacity 0.12s, background-color 0.12s, border-color 0.12s;
+    }
+    .btn-base:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: var(--secondary);
+    }
+    .btn-base:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--primary-foreground);
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+    .btn-primary:hover:not(:disabled) {
+      opacity: 0.9;
+      background: var(--primary);
+      color: var(--primary-foreground);
+    }
+    .tab-btn {
+      padding: 0.45rem 0.75rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      border-bottom: 2px solid transparent;
+      color: var(--muted-foreground);
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      color: var(--foreground);
+      border-bottom-color: var(--primary);
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      padding: 0.125rem 0.45rem;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      border: 1px solid var(--border);
+      background: var(--secondary);
+      color: var(--foreground);
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0 min-h-screen">
+
+  <!-- 顶部状态与倍速栏 -->
+  <header class="sticky top-0 z-20 bg-[var(--card)] border-b border-[var(--border)] px-3 py-2">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <div class="flex flex-wrap items-center gap-2 min-w-0">
+        <span class="font-bold text-sm tracking-tight" id="hdrEraName">石器时代</span>
+        <span class="pill font-mono" id="hdrSpeciesPill">人类</span>
+        <span class="text-xs text-[var(--muted-foreground)] font-mono" id="hdrCalendar">春 · 第1天 · 晴朗</span>
+        <span class="text-xs font-mono" id="hdrPop">人口 1/1</span>
+        <span class="text-xs font-mono" id="hdrMorale">士气 100%</span>
+        <span class="text-xs font-mono text-[var(--muted-foreground)]" id="hdrMult">全局 1.00×</span>
+        <span class="text-xs font-mono text-[var(--muted-foreground)]" id="hdrClock">00:00:00</span>
+      </div>
+
+      <!-- 倍速 & 存档控制 -->
+      <div class="flex flex-wrap items-center gap-1">
+        <div class="inline-flex items-center rounded-md border border-[var(--border)] p-0.5 gap-0.5 bg-[var(--background)]" id="speedBar">
+          <button class="btn-base !border-0 !py-0.5" data-speed="0" title="暂停">⏸</button>
+          <button class="btn-base !border-0 !py-0.5" data-speed="1">1×</button>
+          <button class="btn-base !border-0 !py-0.5" data-speed="2">2×</button>
+          <button class="btn-base !border-0 !py-0.5" data-speed="5">5×</button>
+          <button class="btn-base !border-0 !py-0.5" data-speed="10">10×</button>
+          <button class="btn-base !border-0 !py-0.5" data-speed="25">25×</button>
+          <button class="btn-base !border-0 !py-0.5" data-speed="50">50×</button>
+          <button class="btn-base !border-0 !py-0.5" data-speed="100">100×</button>
+        </div>
+        <button class="btn-base font-mono" id="btnJump1m" title="步进模拟 1 分钟">+1m</button>
+        <button class="btn-base font-mono" id="btnJump10m" title="步进模拟 10 分钟">+10m</button>
+        <button class="btn-base" id="btnOpenNewGame">换族/新档</button>
+        <button class="btn-base" id="btnOpenSave">存档</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 警报 / 袭扰 / 抉择事件横幅 -->
+  <div class="max-w-7xl mx-auto px-3 pt-2 space-y-2" id="bannerArea"></div>
+
+  <!-- 主工作区：左列资源账本 + 右列多标签指令中心 -->
+  <main class="max-w-7xl mx-auto px-3 py-2 grid grid-cols-1 lg:grid-cols-12 gap-3 items-start">
+
+    <!-- 左列：采集 + 基础资源 + 成品 + 精简日志 -->
+    <section class="lg:col-span-4 space-y-3 min-w-0">
+      <!-- 手动采集 -->
+      <div class="card p-2.5 space-y-2">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xs font-bold uppercase tracking-wide text-[var(--muted-foreground)]">亲手采集</h2>
+          <span class="text-xs text-[var(--muted-foreground)]" id="gatherHint">零剧透 · 纯逻辑核心</span>
+        </div>
+        <div class="grid grid-cols-2 gap-1.5" id="manualGatherGrid"></div>
+      </div>
+
+      <!-- 基础资源账本（可展开分项 breakdown） -->
+      <div class="card p-2.5 space-y-1.5">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xs font-bold uppercase tracking-wide text-[var(--muted-foreground)]">基础资源（点行看分项明细）</h2>
+          <span class="text-xs text-[var(--muted-foreground)] font-mono">库存/上限 · 净率</span>
+        </div>
+        <div class="divide-y divide-[var(--border)]" id="resourceList"></div>
+      </div>
+
+      <!-- 手工与工业成品 -->
+      <div class="card p-2.5 space-y-1.5 hidden" id="craftCard">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-xs font-bold uppercase tracking-wide text-[var(--muted-foreground)]">手工与工业成品</h2>
+          <div class="flex flex-wrap gap-1" id="artisanFocusBar"></div>
+        </div>
+        <div class="divide-y divide-[var(--border)]" id="craftList"></div>
+      </div>
+
+      <!-- 实时事件与音频轨日志 -->
+      <div class="card p-2.5 space-y-1.5">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xs font-bold uppercase tracking-wide text-[var(--muted-foreground)]">文明日志 & 音频事件流</h2>
+          <button class="btn-base !py-0 !px-1.5 text-xs" id="btnClearLog">清空</button>
+        </div>
+        <div class="space-y-1 max-h-48 overflow-y-auto text-xs font-mono text-[var(--muted-foreground)]" id="logBox"></div>
+      </div>
+    </section>
+
+    <!-- 右列：标签页指令中心 -->
+    <section class="lg:col-span-8 space-y-2.5 min-w-0">
+      <div class="card overflow-hidden">
+        <div class="flex items-center overflow-x-auto border-b border-[var(--border)] px-2 bg-[var(--card)]" id="tabBar">
+          <button class="tab-btn active" data-tab="build">建设与岗位</button>
+          <button class="tab-btn" data-tab="tech">科技与理念 <span id="techTabBadge" class="ml-1 font-mono text-xs"></span></button>
+          <button class="tab-btn hidden" data-tab="mechanics" id="tabMechanicsBtn">策略调控</button>
+          <button class="tab-btn" data-tab="species">种族与星火</button>
+          <button class="tab-btn" data-tab="debug">四轨快照</button>
+        </div>
+
+        <div class="p-3 space-y-3" id="tabContent">
+          <!-- Tab 1: 建设与岗位 -->
+          <div id="pane-build" class="space-y-3">
+            <div class="space-y-1.5" id="jobsSection">
+              <div class="flex items-center justify-between">
+                <h3 class="text-xs font-bold text-[var(--muted-foreground)]">人口岗位分配（点无上限岗位名可设为 ★ 默认）</h3>
+                <span class="text-xs font-mono text-[var(--muted-foreground)]" id="jobsPopSummary"></span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5" id="jobsGrid"></div>
+            </div>
+
+            <div class="border-t border-[var(--border)] pt-2.5 space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h3 class="text-xs font-bold text-[var(--muted-foreground)]">聚落与设施建设（仅显示已解锁项）</h3>
+                <div class="flex items-center gap-1.5 text-xs" id="queueStrip"></div>
+              </div>
+              <div class="space-y-2.5" id="buildingsContainer"></div>
+            </div>
+          </div>
+
+          <!-- Tab 2: 科技、理念与奇观 -->
+          <div id="pane-tech" class="space-y-3 hidden">
+            <div id="doctrinesWrap" class="hidden space-y-2 pb-2 border-b border-[var(--border)]"></div>
+            <div id="wondersWrap" class="hidden space-y-2 pb-2 border-b border-[var(--border)]"></div>
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <h3 class="text-xs font-bold text-[var(--muted-foreground)]">可研究科技（2A 严格零剧透：仅显示前置已满项）</h3>
+                <span class="text-xs text-[var(--muted-foreground)] font-mono" id="techCountNote"></span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2" id="techAvailGrid"></div>
+            </div>
+            <details class="border-t border-[var(--border)] pt-2">
+              <summary class="text-xs font-semibold text-[var(--muted-foreground)] cursor-pointer select-none" id="techDoneSummary">已掌握科技 (0)</summary>
+              <div class="mt-2 flex flex-wrap gap-1.5" id="techDoneList"></div>
+            </details>
+          </div>
+
+          <!-- Tab 3: 3B 策略调控玩具 -->
+          <div id="pane-mechanics" class="space-y-3 hidden">
+            <div id="mechPreserveBox" class="hidden card p-2.5 space-y-2"></div>
+            <div id="mechScoutBarterBox" class="hidden card p-2.5 space-y-2"></div>
+            <div id="mechTaxGovBox" class="hidden card p-2.5 space-y-2"></div>
+            <div id="mechTradeBox" class="hidden card p-2.5 space-y-2"></div>
+            <div id="mechDiploBox" class="hidden card p-2.5 space-y-2"></div>
+            <div id="mechFurnaceBox" class="hidden card p-2.5 space-y-2"></div>
+            <div id="mechPowerBox" class="hidden card p-2.5 space-y-2"></div>
+          </div>
+
+          <!-- Tab 4: 种族机制与星火重置 -->
+          <div id="pane-species" class="space-y-3 hidden">
+            <div id="speciesInfoBox" class="space-y-2"></div>
+            <div id="prestigeBox" class="hidden border-t border-[var(--border)] pt-3 space-y-2.5"></div>
+          </div>
+
+          <!-- Tab 5: 四轨接口快照检查器 -->
+          <div id="pane-debug" class="space-y-3 hidden">
+            <p class="text-xs text-[var(--muted-foreground)]">实时只读检视 Sim Core V2 向 Scene / Audio 轨输出的权威状态（严守三阶段生长 0=荒野 / 1=初建 / 2=鼎盛 与 upgradeTech 阶位规则）。</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5" id="visualSummaryGrid"></div>
+            <details>
+              <summary class="text-xs font-semibold text-[var(--muted-foreground)] cursor-pointer">展开原始 VisualSnapshot & AudioAmbient JSON</summary>
+              <pre class="mt-2 p-2 rounded bg-[var(--background)] border border-[var(--border)] text-xs font-mono overflow-x-auto max-h-80" id="debugJsonPre"></pre>
+            </details>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 换族/新档弹窗 -->
+  <div id="modalNewGame" class="fixed inset-0 z-40 hidden items-center justify-center p-3" style="background: rgba(0,0,0,0.55);">
+    <div class="card w-full max-w-xl max-h-[88vh] overflow-y-auto p-4 space-y-3">
+      <div class="flex items-center justify-between border-b border-[var(--border)] pb-2">
+        <h3 class="text-sm font-bold">开启新文明 / 切换物种与生态</h3>
+        <button class="btn-base" id="btnCloseNewGame">✕ 关闭</button>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+        <label class="space-y-1">
+          <span class="font-semibold text-[var(--muted-foreground)]">选择物种（23 族 · 含 5 大生态规则与水栖 5 族）</span>
+          <select id="selSpecies" class="w-full p-1.5 rounded border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]"></select>
+        </label>
+        <label class="space-y-1">
+          <span class="font-semibold text-[var(--muted-foreground)]">落脚地形（6 地形）</span>
+          <select id="selHabitat" class="w-full p-1.5 rounded border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]"></select>
+        </label>
+      </div>
+      <div class="space-y-1 text-xs">
+        <div class="font-semibold text-[var(--muted-foreground)]">史前印记（外膜 + 代谢各选一项，可选）</div>
+        <div class="grid grid-cols-2 gap-1.5" id="imprintChecks"></div>
+      </div>
+      <div class="space-y-1 text-xs">
+        <div class="font-semibold text-[var(--muted-foreground)]">0–4 星挑战词条（提高重置余烬与成就专精回报）</div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5" id="challengeChecks"></div>
+      </div>
+      <div class="p-2 rounded border border-[var(--border)] bg-[var(--background)] text-xs space-y-1" id="newGamePreview"></div>
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+        <label class="text-xs flex items-center gap-1.5 text-[var(--muted-foreground)]">
+          <input type="checkbox" id="chkKeepPrestige" checked /> 保留现有星火声望与 CRISPR
+        </label>
+        <div class="flex gap-1.5">
+          <button class="btn-base" id="btnCancelNewGame">取消</button>
+          <button class="btn-base btn-primary" id="btnConfirmNewGame">确认开局</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 存档导入/导出弹窗（严守决策 5：不计算离线收益） -->
+  <div id="modalSave" class="fixed inset-0 z-40 hidden items-center justify-center p-3" style="background: rgba(0,0,0,0.55);">
+    <div class="card w-full max-w-lg p-4 space-y-3">
+      <div class="flex items-center justify-between border-b border-[var(--border)] pb-2">
+        <h3 class="text-sm font-bold">存档管理（严守决策 5：读档不计算离线收益）</h3>
+        <button class="btn-base" id="btnCloseSave">✕ 关闭</button>
+      </div>
+      <p class="text-xs text-[var(--muted-foreground)]">可随时保存至浏览器本地存储，或复制/粘贴 JSON 文本档案。重新载入将 100% 原样恢复保存瞬间状态，不结算任何离线挂机产出。</p>
+      <textarea id="saveTextArea" rows="6" class="w-full p-2 rounded border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] font-mono text-xs"></textarea>
+      <div class="flex flex-wrap justify-between gap-2">
+        <div class="flex gap-1.5">
+          <button class="btn-base btn-primary" id="btnSaveLocal">立即保存到本地</button>
+          <button class="btn-base" id="btnExportSave">刷新导出文本</button>
+        </div>
+        <div class="flex gap-1.5">
+          <button class="btn-base" id="btnImportSave">从文本导入读档</button>
+          <button class="btn-base" id="btnClearLocal">清除本地存档</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sim Core V2 模块（构建独立单文件版时会被打包脚本自动内联替换） -->
+  <!-- SIM_CORE_SCRIPTS_START -->
+  <script src="../../js/data/species.js"></script>
+  <script src="../../js/data/resources.js"></script>
+  <script src="../../js/data/buildings.js"></script>
+  <script src="../../js/data/techs.js"></script>
+  <script src="../../js/data/mechanics.js"></script>
+  <script src="../../js/data/index.js"></script>
+  <script src="../../js/sim/prestige.js"></script>
+  <script src="../../js/sim/formulas.js"></script>
+  <script src="../../js/sim/visibility.js"></script>
+  <script src="../../js/sim/engine.js"></script>
+  <script src="../../js/sim/index.js"></script>
+  <!-- SIM_CORE_SCRIPTS_END -->
+
+  <script>
+  (function () {
+    'use strict';
+    const SIM = window.STARFIRE_V2.sim;
+    const DATA = SIM.data;
+    const STORAGE_KEY = 'starfire_sim_v2_text_demo_save';
+
+    let engine = SIM.createEngine({ origin: { speciesId: 'homo_sapiens', habitat: 'valley' } });
+    let speed = 1;
+    let activeTab = 'build';
+    let expandedRes = new Set();
+    let logs = [];
+    let lastAutoSaveAt = Date.now();
+    let lastFrameMs = performance.now();
+    let renderAccum = 0;
+
+    // 尝试恢复本地存档（严守决策 5：绝不计算任何离线收益）
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (engine.hydrate(parsed)) {
+          pushLog('已恢复本地存档（严格按保存瞬间原样恢复，不计算离线收益）。');
+        }
+      }
+    } catch (_) {}
+
+    if (logs.length === 0) {
+      pushLog('欢迎体验《星火》Sim Core V2 纯文字试玩沙盒！可随时使用右上角倍速条（1×–100×）与 +1m/+10m 步进测试全流程。');
+    }
+
+    function pushLog(msg) {
+      const ui = engine.getUISnapshot();
+      const stamp = `${ui.header.seasonName}D${ui.header.dayInSeason}`;
+      logs.unshift(`[${stamp}] ${msg}`);
+      if (logs.length > 80) logs.pop();
+      renderLogs();
+    }
+
+    function fmt(n) {
+      if (n === null || n === undefined || !isFinite(n)) return '—';
+      const abs = Math.abs(n);
+      if (abs >= 1e6) return (n / 1e6).toFixed(2) + 'M';
+      if (abs >= 1e4) return (n / 1e3).toFixed(1) + 'K';
+      if (abs >= 100) return String(Math.round(n));
+      if (abs >= 10) return (Math.round(n * 10) / 10).toString();
+      return (Math.round(n * 100) / 100).toString();
+    }
+
+    function fmtRate(r) {
+      if (!isFinite(r) || Math.abs(r) < 0.001) return '0/s';
+      return (r > 0 ? '+' : '') + fmt(r) + '/s';
+    }
+
+    function fmtEta(sec) {
+      if (sec === null || sec === undefined || !isFinite(sec)) return '—';
+      if (sec <= 0) return '就绪';
+      if (sec < 60) return `${Math.ceil(sec)}s`;
+      const m = Math.floor(sec / 60);
+      const s = Math.ceil(sec % 60);
+      if (m < 60) return `${m}m${s < 10 ? '0' : ''}${s}s`;
+      return `${Math.floor(m / 60)}h${m % 60}m`;
+    }
+
+    function fmtClock(totalSec) {
+      const s = Math.floor(totalSec || 0);
+      const h = Math.floor(s / 3600);
+      const m = Math.floor((s % 3600) / 60);
+      const rem = s % 60;
+      const pad = x => (x < 10 ? '0' : '') + x;
+      return `${pad(h)}:${pad(m)}:${pad(rem)}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function getDisplayResName(id, ui) {
+      const r = ui.resources.find(x => x.id === id) || ui.crafts.find(x => x.id === id);
+      if (r) return r.name;
+      return DATA.getResName(id, engine.profile);
+    }
+
+    function formatCostHtml(cost, overCapRes, ui) {
+      const overSet = new Set((overCapRes || []).map(x => x.id));
+      const stockMap = {};
+      for (const r of ui.resources) stockMap[r.id] = r.stock;
+      for (const c of ui.crafts) stockMap[c.id] = c.stock;
+      return Object.entries(cost || {}).map(([k, v]) => {
+        const ok = (stockMap[k] || 0) + 1e-6 >= v;
+        const isOver = overSet.has(k);
+        const color = isOver ? 'color:var(--error);font-weight:700;' : (ok ? 'color:var(--success);' : 'color:var(--muted-foreground);');
+        return `<span style="${color}">${escapeHtml(getDisplayResName(k, ui))} ${fmt(v)}${isOver ? '⚠上限' : ''}</span>`;
+      }).join(' · ');
+    }
+
+    function act(type, payload, logMsg) {
+      const res = engine.dispatch({ type, payload: payload || {} });
+      drainAudioToLog();
+      if (!res.ok && res.reason) {
+        pushLog(`⚠ ${res.reason}`);
+      } else if (logMsg) {
+        pushLog(logMsg);
+      }
+      renderAll();
+      return res;
+    }
+
+    function drainAudioToLog() {
+      const events = engine.drainAudioEvents();
+      for (const ev of events) {
+        if (ev.type === 'era_promoted') pushLog(`★ [时代晋升] 文明迈入第 ${ev.era} 时代！`);
+        else if (ev.type === 'zone_unlocked') pushLog(`🗺 [新区域解锁] ${ev.zoneId}`);
+        else if (ev.type === 'zone_stage_up') pushLog(`🏗 [区域演进] ${ev.zoneId} → Stage ${ev.stage}`);
+        else if (ev.type === 'building_upgraded') pushLog(`⬆ [原地换代] ${ev.buildingId} 随科技升级！`);
+        else if (ev.type === 'wonder_stage_done') pushLog(`🏛 [奇观施工] ${ev.wonderId} 完成第 ${ev.stage}/4 阶！`);
+        else if (ev.type === 'power_brownout') pushLog(`⚡ [电网切负荷] 掉电模块：${(ev.modules || []).join(', ')}`);
+        else if (ev.type === 'starvation_start') pushLog(`⚠ [饥荒警报] 鲜粮与耐储干粮双双见底！`);
+        else if (ev.type === 'raid_alarm') pushLog(`⚔ [袭扰预警] 敌军战力 ${ev.power} 逼近！`);
+        else if (ev.type === 'raid_victory') pushLog(`🛡 [击退袭扰] 守军大胜并缴获物资！`);
+        else if (ev.type === 'raid_defeat') pushLog(`💥 [防线受损] 袭扰造成部分物资损失。`);
+        else if (ev.type === 'unification_declared') pushLog(`👑 [帝国大一统] 三省全部归入版图，免除维护并获永久全局红利！`);
+        else if (ev.type === 'prestige_reset') pushLog(`✨ [星火重置完成] 收获 +${ev.embersEarned} 星火余烬，开启第 ${ev.resets + 1} 周目！`);
+      }
+    }
+
+    // =========================================================================
+    // 渲染函数群（严格只读 getUISnapshot / getVisualSnapshot / getAudioAmbient）
+    // =========================================================================
+    function renderLogs() {
+      const box = document.getElementById('logBox');
+      if (!box) return;
+      box.innerHTML = logs.slice(0, 40).map(l => `<div class="leading-snug">${escapeHtml(l)}</div>`).join('');
+    }
+
+    function renderSpeedButtons() {
+      document.querySelectorAll('#speedBar [data-speed]').forEach(btn => {
+        const s = Number(btn.dataset.speed);
+        btn.classList.toggle('btn-primary', s === speed);
+      });
+    }
+
+    function renderHeaderAndBanners(ui, vis) {
+      document.getElementById('hdrEraName').textContent = `Era ${ui.header.era} · ${ui.header.eraName}`;
+      document.getElementById('hdrSpeciesPill').textContent = `${ui.species.name} · ${ui.species.habitatName}`;
+      document.getElementById('hdrCalendar').textContent = `${ui.header.seasonName} · 第${ui.header.dayInSeason}天 · ${ui.header.weatherName}`;
+      document.getElementById('hdrPop').textContent = `人口 ${ui.header.pop}/${ui.header.popCap}`;
+      const mor = ui.header.morale;
+      const morEl = document.getElementById('hdrMorale');
+      morEl.textContent = `士气 ${mor.value}/${mor.max}%`;
+      morEl.style.color = mor.value < 90 ? 'var(--error)' : (mor.value >= 110 ? 'var(--success)' : 'var(--foreground)');
+      morEl.title = `正面 ${mor.breakdown.pos} / 拥挤 ${mor.breakdown.crowd} / 驻军 ${mor.breakdown.soldier} / 税负 ${mor.breakdown.tax} / 其它 ${mor.breakdown.other}`;
+      document.getElementById('hdrMult').textContent = `全局 ${ui.header.globalMult.toFixed(2)}×`;
+      document.getElementById('hdrClock').textContent = fmtClock(ui.header.playSec);
+
+      // 策略标签仅在至少解锁 1 项策略玩法时显现（零剧透！）
+      const hasMech = !!(ui.unlockedSystems.preserve || ui.unlockedSystems.barter || ui.unlockedSystems.scout ||
+        ui.unlockedSystems.tax || ui.unlockedSystems.government || ui.unlockedSystems.tradeRoutes ||
+        ui.unlockedSystems.diplomacy || ui.unlockedSystems.blastFurnace || ui.unlockedSystems.powerGrid);
+      document.getElementById('tabMechanicsBtn').classList.toggle('hidden', !hasMech);
+      if (!hasMech && activeTab === 'mechanics') switchTab('build');
+
+      // 科技徽章（只显示当前可立刻点击研究的数量，绝不剧透总数！）
+      const readyTechs = ui.techs.available.filter(t => t.affordable).length;
+      const unpickedDoc = ui.doctrines.filter(d => !d.picked).length;
+      const badge = document.getElementById('techTabBadge');
+      const totalReady = readyTechs + unpickedDoc;
+      badge.textContent = totalReady > 0 ? `(${totalReady} 可点)` : '';
+      badge.style.color = totalReady > 0 ? 'var(--success)' : 'var(--muted-foreground)';
+
+      // 横幅：警报 + 袭扰 + 抉择事件
+      const banners = [];
+      for (const al of ui.alerts) {
+        const bc = al.tone === 'danger' ? 'var(--error)' : 'var(--warning)';
+        banners.push(`<div class="card px-3 py-2 text-xs font-semibold" style="border-color:${bc};color:${bc};">⚠ ${escapeHtml(al.text)}</div>`);
+      }
+      if (vis.activeEvents.raid) {
+        banners.push(`<div class="card px-3 py-2 text-xs font-semibold" style="border-color:var(--error);color:var(--error);">⚔ 敌军袭扰逼近：敌方战力 ${vis.activeEvents.raid.power} · 剩余 ${vis.activeEvents.raid.leftSec}s（请增派卫兵防卫）</div>`);
+      }
+      if (ui.activeEvent) {
+        const ev = ui.activeEvent;
+        const btns = ev.choices.map(ch => {
+          const costStr = ch.cost ? ` (${Object.entries(ch.cost).map(([k, v]) => `${getDisplayResName(k, ui)} ${fmt(v)}`).join(', ')})` : '';
+          return `<button class="btn-base btn-primary" data-ev-choice="${escapeHtml(ch.id)}">${escapeHtml(ch.label)}${escapeHtml(costStr)}</button>`;
+        }).join('');
+        banners.push(`
+          <div class="card p-3 space-y-2" style="border-color:var(--primary);">
+            <div class="text-xs font-bold">📜 文明抉择：${escapeHtml(ev.title)}</div>
+            <div class="text-xs text-[var(--muted-foreground)]">${escapeHtml(ev.desc)}</div>
+            <div class="flex flex-wrap gap-1.5">${btns}</div>
+          </div>
+        `);
+      }
+      document.getElementById('bannerArea').innerHTML = banners.join('');
+    }
+
+    function renderLeftColumn(ui) {
+      // 手动采集
+      const unlockedIds = new Set(ui.resources.map(r => r.id));
+      const gatherBtns = [
+        { kind: 'food', label: `采集 ${getDisplayResName('food', ui)}`, show: true },
+        { kind: 'lumber', label: `采集 ${getDisplayResName('lumber', ui)}`, show: true },
+        { kind: 'stone', label: `开采 ${getDisplayResName('stone', ui)}`, show: unlockedIds.has('stone') },
+        { kind: 'ore', label: unlockedIds.has('iron_ore') ? `采掘 ${getDisplayResName('iron_ore', ui)}` : `采掘 ${getDisplayResName('copper', ui)}`, show: unlockedIds.has('copper') || unlockedIds.has('iron_ore') }
+      ].filter(x => x.show);
+
+      document.getElementById('manualGatherGrid').innerHTML = gatherBtns.map(g =>
+        `<button class="btn-base font-semibold py-1.5" data-gather="${g.kind}">${escapeHtml(g.label)}</button>`
+      ).join('');
+
+      // 基础资源账本
+      document.getElementById('resourceList').innerHTML = ui.resources.map(r => {
+        const pct = r.cap > 0 ? Math.min(100, Math.round((r.stock / r.cap) * 100)) : 0;
+        const rateColor = r.netRate < -0.001 ? 'var(--error)' : (r.netRate > 0.001 ? 'var(--success)' : 'var(--muted-foreground)');
+        const etaText = r.netRate < -0.001 ? `空 ${fmtEta(r.emptyEtaSec)}` : (r.stock >= r.cap - 0.1 ? '已满' : `满 ${fmtEta(r.fillEtaSec)}`);
+        const isOpen = expandedRes.has(r.id);
+        const bdHtml = isOpen ? `
+          <div class="mt-1 pl-2 border-l-2 border-[var(--border)] space-y-0.5 text-xs text-[var(--muted-foreground)] font-mono">
+            ${r.breakdown.length ? r.breakdown.map(b => `<div class="flex justify-between"><span>${escapeHtml(b.label)}</span><span style="color:${b.rate < 0 ? 'var(--error)' : 'var(--success)'}">${fmtRate(b.rate)}</span></div>`).join('') : '<div>暂无净流动</div>'}
+          </div>` : '';
+        return `
+          <div class="py-1.5 cursor-pointer select-none" data-toggle-res="${r.id}">
+            <div class="flex items-center justify-between gap-2 text-xs">
+              <span class="font-semibold truncate">${isOpen ? '▾ ' : '▸ '}${escapeHtml(r.name)}</span>
+              <span class="font-mono">${fmt(r.stock)} / ${fmt(r.cap)}</span>
+              <span class="font-mono font-semibold text-right min-w-[4.5rem]" style="color:${rateColor}">${fmtRate(r.netRate)}</span>
+            </div>
+            <div class="mt-1 flex items-center gap-2">
+              <div class="flex-1 h-1.5 rounded bg-[var(--secondary)] overflow-hidden">
+                <div class="h-full rounded" style="width:${pct}%;background:var(--primary);"></div>
+              </div>
+              <span class="text-xs font-mono text-[var(--muted-foreground)] min-w-[3.5rem] text-right">${etaText}</span>
+            </div>
+            ${bdHtml}
+          </div>`;
+      }).join('');
+
+      // 成品账本
+      const craftCard = document.getElementById('craftCard');
+      craftCard.classList.toggle('hidden', ui.crafts.length === 0);
+      if (ui.crafts.length > 0) {
+        const artCrafts = ui.crafts.filter(c => ['tools', 'fabric', 'masonry', 'glass'].includes(c.id));
+        const curFocus = engine.state.artisanFocus || 'auto';
+        document.getElementById('artisanFocusBar').innerHTML = artCrafts.length >= 2
+          ? ['auto', ...artCrafts.map(c => c.id)].map(fid =>
+              `<button class="btn-base !py-0 !px-1.5 ${curFocus === fid ? 'btn-primary' : ''}" data-craft-focus="${fid}">${fid === 'auto' ? '均衡并联' : escapeHtml(getDisplayResName(fid, ui))}</button>`
+            ).join('')
+          : '';
+
+        document.getElementById('craftList').innerHTML = ui.crafts.map(c => {
+          const recTxt = Object.entries(c.recipe).map(([rk, rv]) => `${getDisplayResName(rk, ui)} ${fmt(rv)}`).join(' + ');
+          const thTxt = c.throttle < 0.99 ? ` (限流 ${Math.round(c.throttle * 100)}%)` : '';
+          return `
+            <div class="py-1.5 space-y-1 text-xs">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-semibold">${escapeHtml(c.name)} <span class="font-mono text-[var(--muted-foreground)]">×${fmt(c.stock)}</span></span>
+                <span class="font-mono" style="color:${c.netRate > 0 ? 'var(--success)' : 'var(--muted-foreground)'}">${fmtRate(c.netRate)}${thTxt}</span>
+              </div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs text-[var(--muted-foreground)] truncate">单次(+${c.yieldPerCraft}): ${escapeHtml(recTxt)}</span>
+                <div class="flex gap-1 shrink-0">
+                  <button class="btn-base !py-0.5" data-craft="${c.id}" data-times="1" ${c.canCraftManual ? '' : 'disabled'}>+1</button>
+                  <button class="btn-base !py-0.5" data-craft="${c.id}" data-times="5" ${c.canCraftManual ? '' : 'disabled'}>+5</button>
+                </div>
+              </div>
+            </div>`;
+        }).join('');
+      }
+    }
+
+    function renderBuildTab(ui) {
+      document.getElementById('jobsPopSummary').textContent = `总人口 ${ui.header.pop}/${ui.header.popCap}`;
+      document.getElementById('jobsGrid').innerHTML = ui.jobs.map(j => {
+        const capTxt = j.uncapped ? '∞' : j.cap;
+        const lockedTxt = j.locked > 0 ? ` (驻防锁${j.locked})` : '';
+        return `
+          <div class="flex items-center justify-between gap-2 px-2 py-1.5 rounded border border-[var(--border)] bg-[var(--background)] text-xs">
+            <button class="text-left font-semibold truncate ${j.uncapped ? 'cursor-pointer hover:underline' : 'cursor-default'}" data-set-defjob="${j.uncapped ? j.id : ''}">
+              ${j.isDefault ? '★ ' : ''}${escapeHtml(j.name)}${escapeHtml(lockedTxt)}
+            </button>
+            <div class="flex items-center gap-1 shrink-0">
+              <span class="font-mono mr-1">${j.count}/${capTxt}</span>
+              <button class="btn-base !px-1.5 !py-0" data-job="${j.id}" data-delta="-1" ${j.isDefault || j.count <= j.locked ? 'disabled' : ''}>-</button>
+              <button class="btn-base !px-1.5 !py-0" data-job="${j.id}" data-delta="1" ${j.isDefault || (!j.uncapped && j.count >= j.cap) ? 'disabled' : ''}>+</button>
+            </div>
+          </div>`;
+      }).join('');
+
+      // 队列
+      const qHtml = ui.queue.length
+        ? `<span class="text-[var(--muted-foreground)] font-mono">队列 ${ui.queue.length}/${ui.maxQueue}:</span> ` +
+          ui.queue.map((it, idx) => `<button class="pill !py-0" data-q-remove="${idx}" title="点击移除">${idx + 1}. ${escapeHtml(it.id)} ✕</button>`).join(' ')
+        : `<span class="text-[var(--muted-foreground)] font-mono">建造队列空 (0/${ui.maxQueue})</span>`;
+      document.getElementById('queueStrip').innerHTML = qHtml;
+
+      // 建筑按类别分组
+      const isAq = ui.species.isAquatic;
+      const byCat = {};
+      for (const b of ui.buildings) {
+        (byCat[b.category] = byCat[b.category] || []).push(b);
+      }
+      const catsHtml = DATA.BUILDING_CATEGORIES.map(cat => {
+        const list = byCat[cat.id];
+        if (!list || !list.length) return '';
+        const cards = list.map(b => `
+          <div class="p-2 rounded border border-[var(--border)] bg-[var(--background)] space-y-1 text-xs">
+            <div class="flex items-center justify-between gap-1">
+              <span class="font-bold truncate">${escapeHtml(b.name)} <span class="font-mono text-[var(--muted-foreground)]">T${b.tier}</span></span>
+              <span class="font-mono font-bold">×${b.count}</span>
+            </div>
+            <div class="text-xs leading-snug">${formatCostHtml(b.cost, b.overCapRes, ui)}</div>
+            <div class="flex items-center justify-between gap-1 pt-0.5">
+              <span class="font-mono text-[var(--muted-foreground)]">${b.overCapRes.length ? '上限不足' : fmtEta(b.etaSec)}</span>
+              <div class="flex gap-1">
+                <button class="btn-base !py-0.5" data-q-add="building" data-id="${b.id}" ${ui.queue.length >= ui.maxQueue ? 'disabled' : ''}>入队</button>
+                <button class="btn-base !py-0.5 ${b.affordable ? 'btn-primary' : ''}" data-build="${b.id}" ${b.affordable ? '' : 'disabled'}>建造</button>
+              </div>
+            </div>
+          </div>`).join('');
+        return `
+          <div class="space-y-1.5">
+            <div class="text-xs font-bold text-[var(--muted-foreground)]">${escapeHtml(isAq ? cat.oceanName : cat.name)}</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">${cards}</div>
+          </div>`;
+      }).join('');
+      document.getElementById('buildingsContainer').innerHTML = catsHtml || '<div class="text-xs text-[var(--muted-foreground)]">尚无已解锁建筑，请先在「科技与理念」研究定居科技。</div>';
+    }
+
+    function renderTechTab(ui) {
+      // 理念（仅已解锁）
+      const docWrap = document.getElementById('doctrinesWrap');
+      docWrap.classList.toggle('hidden', ui.doctrines.length === 0);
+      if (ui.doctrines.length > 0) {
+        docWrap.innerHTML = `<div class="text-xs font-bold text-[var(--muted-foreground)]">文明理念分岔（已启迪 ${ui.doctrines.length} 组 · 二选一永久生效）</div>` +
+          ui.doctrines.map(fork => `
+            <div class="p-2 rounded border border-[var(--border)] bg-[var(--background)] space-y-1.5 text-xs">
+              <div class="flex justify-between">
+                <span class="font-bold">${escapeHtml(fork.title)}</span>
+                <span class="font-mono" style="color:${fork.picked ? 'var(--success)' : 'var(--warning)'}">${fork.picked ? '已确立' : '待抉择'}</span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                ${fork.choices.map(ch => {
+                  const isPicked = fork.picked === ch.id;
+                  const disabled = !!fork.picked;
+                  return `<button class="btn-base text-left p-2 ${isPicked ? 'btn-primary' : ''}" data-doctrine-fork="${fork.id}" data-doctrine-choice="${ch.id}" ${disabled ? 'disabled' : ''}>
+                    <div class="font-bold">${isPicked ? '✓ ' : ''}${escapeHtml(ch.name)}</div>
+                    <div class="opacity-85 mt-0.5">${escapeHtml(ch.shortStat)}</div>
+                  </button>`;
+                }).join('')}
+              </div>
+            </div>`).join('');
+      }
+
+      // 奇观（仅已研究蓝图）
+      const wWrap = document.getElementById('wondersWrap');
+      wWrap.classList.toggle('hidden', ui.wonders.length === 0);
+      if (ui.wonders.length > 0) {
+        wWrap.innerHTML = `<div class="text-xs font-bold text-[var(--muted-foreground)]">永久四阶奇观大工程（可选 · 不卡时代晋升）</div>` +
+          ui.wonders.map(w => `
+            <div class="p-2 rounded border border-[var(--border)] bg-[var(--background)] space-y-1 text-xs">
+              <div class="flex justify-between">
+                <span class="font-bold">${escapeHtml(w.name)}</span>
+                <span class="font-mono font-bold">${w.stage}/${w.maxStage} 阶</span>
+              </div>
+              ${w.nextStage ? `
+                <div class="text-[var(--muted-foreground)]">下一阶：${escapeHtml(w.nextStage.name)} · 奖励：${escapeHtml(w.nextStage.reward)}</div>
+                <div>${formatCostHtml(w.nextStage.cost, w.nextStage.overCapRes, ui)}</div>
+                <div class="flex justify-between items-center pt-0.5">
+                  <span class="font-mono text-[var(--muted-foreground)]">${w.nextStage.overCapRes.length ? '上限不足' : fmtEta(w.nextStage.etaSec)}</span>
+                  <button class="btn-base ${w.nextStage.affordable ? 'btn-primary' : ''}" data-wonder="${w.id}" ${w.nextStage.affordable ? '' : 'disabled'}>建造第 ${w.nextStage.stage} 阶</button>
+                </div>` : `<div style="color:var(--success);" class="font-semibold">★ 已落成，永久护佑文明！</div>`}
+            </div>`).join('');
+      }
+
+      // 2A 零剧透可研究科技
+      document.getElementById('techCountNote').textContent = `当前可研 ${ui.techs.available.length} 项`;
+      document.getElementById('techAvailGrid').innerHTML = ui.techs.available.length
+        ? ui.techs.available.map(t => {
+            const extraTxt = (t.extraReq && t.extraReq.buildings)
+              ? Object.entries(t.extraReq.buildings).map(([bid, cnt]) => `${DATA.getBuildingName(bid, engine.state.techs, ui.species.isAquatic)} ≥ ${cnt}`).join(', ')
+              : '';
+            return `
+              <div class="p-2.5 rounded border border-[var(--border)] bg-[var(--background)] space-y-1 text-xs">
+                <div class="flex items-center justify-between gap-1">
+                  <span class="font-bold">${escapeHtml(t.name)}</span>
+                  <span class="font-mono text-[var(--muted-foreground)]">${t.optionalWonder ? '奇观' : `第${t.act}幕`}</span>
+                </div>
+                <div class="text-[var(--muted-foreground)]">${escapeHtml(t.effectTag)}</div>
+                ${extraTxt ? `<div class="font-mono" style="color:${t.extraReqMet ? 'var(--success)' : 'var(--warning)'}">建筑前提：${escapeHtml(extraTxt)}</div>` : ''}
+                <div>${formatCostHtml(t.cost, t.overCapRes, ui)}</div>
+                <div class="flex items-center justify-between pt-0.5">
+                  <span class="font-mono text-[var(--muted-foreground)]">${t.overCapRes.length ? '上限不足' : fmtEta(t.etaSec)}</span>
+                  <div class="flex gap-1">
+                    <button class="btn-base !py-0.5" data-q-add="tech" data-id="${t.id}" ${ui.queue.length >= ui.maxQueue ? 'disabled' : ''}>入队</button>
+                    <button class="btn-base !py-0.5 ${t.affordable ? 'btn-primary' : ''}" data-research="${t.id}" ${t.affordable ? '' : 'disabled'}>研究</button>
+                  </div>
+                </div>
+              </div>`;
+          }).join('')
+        : '<div class="text-xs text-[var(--muted-foreground)] col-span-2">本阶段所有科技均已研毕！</div>';
+
+      document.getElementById('techDoneSummary').textContent = `已掌握科技 (${ui.techs.done.length})`;
+      document.getElementById('techDoneList').innerHTML = ui.techs.done.map(t =>
+        `<span class="pill" title="${escapeHtml(t.effectTag)}">✓ ${escapeHtml(t.name)}</span>`
+      ).join('');
+    }
+
+    function renderMechanicsTab(ui) {
+      const m = ui.mechanics;
+      const isAq = ui.species.isAquatic;
+
+      // 1. Era 1 备冬熏干 / 真菌堆肥
+      const pBox = document.getElementById('mechPreserveBox');
+      pBox.classList.toggle('hidden', !m.preserve);
+      if (m.preserve) {
+        const pr = m.preserve;
+        const pct = Math.round((pr.ratio || 0) * 100);
+        const title = pr.mode === 'compost' ? '菌床腐殖堆肥分配器（真菌专属）' : (isAq ? '冷流盐封备荒分配器' : '鲜食熏干备冬分配器');
+        pBox.innerHTML = `
+          <div class="flex justify-between items-center text-xs">
+            <span class="font-bold">${title}</span>
+            <span class="font-mono">转化效率 ${Math.round(pr.efficiency * 100)}% · 产出 ${fmtRate(pr.rationsProd)}</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <span>分配比例：<strong class="font-mono">${pct}%</strong></span>
+            ${[0, 10, 20, 30, 40, 50, 60].map(v =>
+              `<button class="btn-base ${pct === v ? 'btn-primary' : ''}" data-preserve="${v / 100}">${v}%</button>`
+            ).join('')}
+          </div>
+          <div class="text-xs text-[var(--muted-foreground)] font-mono">
+            实时消耗：${pr.foodUse > 0 ? `鲜粮 -${fmt(pr.foodUse)}/s · ` : ''}${getDisplayResName('lumber', ui)} -${fmt(pr.lumberUse)}/s · 燃料满足度 ${Math.round(pr.throttle * 100)}%
+          </div>`;
+      }
+
+      // 2. 探路队 / 庆典 / 易物市集
+      const sbBox = document.getElementById('mechScoutBarterBox');
+      const showSB = ui.unlockedSystems.scout || ui.unlockedSystems.barter || !!engine.state.techs.totem_rite;
+      sbBox.classList.toggle('hidden', !showSB);
+      if (showSB) {
+        let html = '';
+        if (ui.unlockedSystems.scout) {
+          const sc = engine.state.scout;
+          html += `<div class="space-y-1 text-xs">
+            <div class="flex justify-between"><span class="font-bold">探路队</span><span class="font-mono text-[var(--muted-foreground)]">${sc ? `执行中 ${sc.missionId} (${Math.ceil(sc.left)}s)` : '待命'}</span></div>
+            <div class="flex flex-wrap gap-1.5">
+              ${DATA.SCOUT_MISSIONS.map(sm => `<button class="btn-base" data-scout="${sm.id}" ${sc || (engine.state.jobs.soldier || 0) < sm.minSoldiers ? 'disabled' : ''}>${escapeHtml(isAq ? sm.oceanName : sm.name)} (需${sm.minSoldiers}兵)</button>`).join('')}
+              ${engine.state.techs.totem_rite ? `<button class="btn-base" data-festival="1" ${(engine.state.buffs.festival || 0) > 0 ? 'disabled' : ''}>举办庆典${(engine.state.buffs.festival || 0) > 0 ? ` (${Math.ceil(engine.state.buffs.festival)}s)` : ''}</button>` : ''}
+            </div>
+          </div>`;
+        }
+        if (ui.unlockedSystems.barter) {
+          const unlocked = new Set(ui.resources.map(r => r.id));
+          const bonusPct = Math.min(24, (engine.state.buildings.market || 0) * 4);
+          const availB = DATA.BARTER_TRADES.filter(tr => unlocked.has(tr.from) && unlocked.has(tr.to));
+          html += `<div class="space-y-1 text-xs ${ui.unlockedSystems.scout ? 'border-t border-[var(--border)] pt-2' : ''}">
+            <div class="flex justify-between"><span class="font-bold">易物市集（反套利余缺调剂）</span><span class="font-mono text-[var(--muted-foreground)]">溢价 +${bonusPct}%</span></div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-1">
+              ${availB.map(tr => {
+                const out = Math.round(tr.toAmt * (1 + bonusPct / 100));
+                return `<button class="btn-base text-left" data-barter="${tr.id}">${tr.fromAmt} ${escapeHtml(getDisplayResName(tr.from, ui))} → +${out} ${escapeHtml(getDisplayResName(tr.to, ui))}</button>`;
+              }).join('')}
+            </div>
+          </div>`;
+        }
+        sbBox.innerHTML = html;
+      }
+
+      // 3. Era 2 税率与政体
+      const tgBox = document.getElementById('mechTaxGovBox');
+      tgBox.classList.toggle('hidden', !m.tax && !m.government);
+      if (m.tax || m.government) {
+        let html = '';
+        if (m.tax) {
+          html += `<div class="space-y-1.5 text-xs">
+            <div class="flex justify-between items-center">
+              <span class="font-bold">城邦税率（≤15% 触发轻税黄金时代：人口+12%/科研+8%）</span>
+              <span class="font-mono font-bold">${m.tax.rate}% · 税收 ${fmtRate(m.tax.taxIncome)}</span>
+            </div>
+            <div class="flex flex-wrap gap-1">
+              ${[0, 10, 15, 20, 25, 30, 35, 40, 50].filter(v => v <= m.tax.maxRate).map(v =>
+                `<button class="btn-base ${m.tax.rate === v ? 'btn-primary' : ''}" data-tax="${v}">${v}%</button>`
+              ).join('')}
+            </div>
+          </div>`;
+        }
+        if (m.government) {
+          html += `<div class="space-y-1.5 text-xs ${m.tax ? 'border-t border-[var(--border)] pt-2' : ''}">
+            <div class="flex justify-between"><span class="font-bold">政体选择</span><span class="font-mono text-[var(--muted-foreground)]">${m.government.cooldownSec > 0 ? `冷却 ${m.government.cooldownSec}s` : '可切政体'}</span></div>
+            <div class="flex flex-wrap gap-1.5">
+              ${m.government.available.map(g => `<button class="btn-base ${m.government.current === g.id ? 'btn-primary' : ''}" data-gov="${g.id}" ${m.government.current !== 'anarchy' && m.government.cooldownSec > 0 && m.government.current !== g.id ? 'disabled' : ''}>${escapeHtml(g.name)}</button>`).join('')}
+            </div>
+          </div>`;
+        }
+        tgBox.innerHTML = html;
+      }
+
+      // 4. Era 2 集市买卖与严守恒被动商路
+      const trBox = document.getElementById('mechTradeBox');
+      const showTr = ui.unlockedSystems.marketTrade || !!m.tradeRoutes;
+      trBox.classList.toggle('hidden', !showTr);
+      if (showTr) {
+        const tradeables = ui.resources.filter(r => r.tradeable);
+        let html = `<div class="flex justify-between text-xs"><span class="font-bold">商贸与严守恒被动商路</span><span class="font-mono">${m.tradeRoutes ? `商路 ${m.tradeRoutes.used}/${m.tradeRoutes.cap} · 进口满足度 ${Math.round(m.tradeRoutes.importThrottle * 100)}%` : '仅手动集市'}</span></div>`;
+        html += `<div class="divide-y divide-[var(--border)] text-xs">` + tradeables.map(r => {
+          const buyP = SIM.formulas.getMarketUnitPrice(engine.state, engine.profile, r.id, 'buy').toFixed(2);
+          const sellP = SIM.formulas.getMarketUnitPrice(engine.state, engine.profile, r.id, 'sell').toFixed(2);
+          const cnt = m.tradeRoutes ? (m.tradeRoutes.routes[r.id] || 0) : 0;
+          const st = m.tradeRoutes && m.tradeRoutes.status[r.id];
+          const stTxt = st ? ` [${st.side === 'import' ? '进' : '出'} ${Math.round(st.throttle * 100)}%]` : '';
+          return `
+            <div class="py-1.5 flex flex-wrap items-center justify-between gap-2">
+              <span class="font-semibold min-w-[5rem]">${escapeHtml(r.name)} <span class="font-mono text-[var(--muted-foreground)]">(买${buyP}/卖${sellP})</span></span>
+              <div class="flex items-center gap-1">
+                ${ui.unlockedSystems.marketTrade ? `<button class="btn-base !py-0" data-mkt-side="sell" data-mkt-res="${r.id}">卖25</button><button class="btn-base !py-0" data-mkt-side="buy" data-mkt-res="${r.id}">买25</button>` : ''}
+                ${m.tradeRoutes ? `
+                  <span class="mx-1 font-mono">路:${cnt > 0 ? '+' + cnt : cnt}${stTxt}</span>
+                  <button class="btn-base !py-0" data-route-res="${r.id}" data-route-delta="-1">出-</button>
+                  <button class="btn-base !py-0" data-route-res="${r.id}" data-route-delta="1">进+</button>
+                ` : ''}
+              </div>
+            </div>`;
+        }).join('') + `</div>`;
+        trBox.innerHTML = html;
+      }
+
+      // 5. Era 2-3 外交与三路径行省整合
+      const dBox = document.getElementById('mechDiploBox');
+      dBox.classList.toggle('hidden', !m.diplomacy);
+      if (m.diplomacy) {
+        const dp = m.diplomacy;
+        dBox.innerHTML = `
+          <div class="flex flex-wrap justify-between items-center gap-2 text-xs">
+            <span class="font-bold">周边领土外交与三路径整合</span>
+            <span class="font-mono">可用战力 ${dp.armyPowerFree} (总 ${dp.armyPowerTotal}) ${dp.unified ? '· ★ 已大一统' : ''}</span>
+            ${dp.canUnify ? `<button class="btn-base btn-primary" data-unify="1">👑 宣告大一统！</button>` : ''}
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+            ${dp.neighbors.map(nb => {
+              const integrated = ['occupied', 'annexed', 'purchased'].includes(nb.status);
+              return `
+                <div class="p-2 rounded border border-[var(--border)] bg-[var(--background)] space-y-1">
+                  <div class="font-bold flex justify-between"><span>${escapeHtml(nb.name)}</span><span class="font-mono">${escapeHtml(nb.status)}</span></div>
+                  <div class="font-mono text-[var(--muted-foreground)]">军力 ${nb.effMil} · 敌意 ${nb.hstl} · 情报 ${nb.intel}</div>
+                  ${!integrated ? `<div class="flex flex-wrap gap-1 pt-0.5">
+                    <button class="btn-base !py-0" data-nb="${nb.id}" data-op="spy">密探</button>
+                    ${nb.status === 'neutral' ? `<button class="btn-base !py-0" data-nb="${nb.id}" data-op="ally">结盟</button>` : ''}
+                    <button class="btn-base !py-0" data-nb="${nb.id}" data-op="raid">奇袭</button>
+                    ${nb.status === 'neutral' ? `<button class="btn-base !py-0" data-nb="${nb.id}" data-op="tribute">纳贡</button>` : ''}
+                    ${ui.unlockedSystems.provinces ? `
+                      <button class="btn-base !py-0" data-nb="${nb.id}" data-op="occupy">驻军占领</button>
+                      <button class="btn-base !py-0" data-nb="${nb.id}" data-op="annex">和平归附</button>
+                      <button class="btn-base !py-0" data-nb="${nb.id}" data-op="purchase">并购(${fmt(nb.purchaseGold)}金)</button>
+                    ` : ''}
+                  </div>` : `<div style="color:var(--success);" class="font-semibold">✓ 已整合入版图</div>`}
+                </div>`;
+            }).join('')}
+          </div>`;
+      }
+
+      // 6. Era 3 双轴鼓风高炉（严守燃料守恒）
+      const fBox = document.getElementById('mechFurnaceBox');
+      fBox.classList.toggle('hidden', !m.blastFurnace);
+      if (m.blastFurnace) {
+        const bf = m.blastFurnace;
+        const cfg = bf.config;
+        fBox.innerHTML = `
+          <div class="flex flex-wrap justify-between items-center text-xs">
+            <span class="font-bold">双轴鼓风高炉（严守 0 燃料 = 0 增幅 / 0 炼钢）</span>
+            <span class="font-mono">总炉槽 ${bf.slots} · 铁矿 +${bf.ironBoostPct}% · 精钢 ${fmtRate(bf.steelProd)} · 负载 ${Math.round(bf.throttle * 100)}%</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+            <div class="p-2 rounded border border-[var(--border)] bg-[var(--background)] space-y-1">
+              <div class="font-semibold">燃料轴（闲置槽 = ${bf.slots - cfg.woodFuel - cfg.coalFuel}）</div>
+              <div class="flex items-center justify-between">
+                <span>${escapeHtml(getDisplayResName('lumber', ui))}槽：${cfg.woodFuel} (实燃 ${bf.litWoodSlots.toFixed(1)})</span>
+                <div class="flex gap-1">
+                  <button class="btn-base !py-0" data-furn="wood" data-d="-1">-</button>
+                  <button class="btn-base !py-0" data-furn="wood" data-d="1">+</button>
+                </div>
+              </div>
+              <div class="flex items-center justify-between">
+                <span>${escapeHtml(getDisplayResName('coal', ui))}槽：${cfg.coalFuel} (实燃 ${bf.litCoalSlots.toFixed(1)})</span>
+                <div class="flex gap-1">
+                  <button class="btn-base !py-0" data-furn="coal" data-d="-1">-</button>
+                  <button class="btn-base !py-0" data-furn="coal" data-d="1">+</button>
+                </div>
+              </div>
+            </div>
+            <div class="p-2 rounded border border-[var(--border)] bg-[var(--background)] space-y-1">
+              <div class="font-semibold">产出轴（受实际点燃槽数严格裁剪）</div>
+              <div class="flex items-center justify-between">
+                <span>铁矿增幅槽：${cfg.ironBoost} (实效 ${bf.litIronBoostSlots.toFixed(1)})</span>
+                <div class="flex gap-1">
+                  <button class="btn-base !py-0" data-furn="iron" data-d="-1">-</button>
+                  <button class="btn-base !py-0" data-furn="iron" data-d="1">+</button>
+                </div>
+              </div>
+              <div class="flex items-center justify-between">
+                <span>精钢冶炼槽：${cfg.steelMode} (实效 ${bf.activeSteelSlots.toFixed(1)})</span>
+                <div class="flex gap-1">
+                  <button class="btn-base !py-0" data-furn="steel" data-d="-1">-</button>
+                  <button class="btn-base !py-0" data-furn="steel" data-d="1">+</button>
+                </div>
+              </div>
+            </div>
+          </div>`;
+      }
+
+      // 7. Era 3 自定义优先级机械/蒸汽配电网格
+      const pwBox = document.getElementById('mechPowerBox');
+      pwBox.classList.toggle('hidden', !m.powerGrid);
+      if (m.powerGrid) {
+        const pg = m.powerGrid;
+        const modById = Object.fromEntries(pg.modules.map(x => [x.id, x]));
+        pwBox.innerHTML = `
+          <div class="flex flex-wrap justify-between items-center gap-2 text-xs">
+            <span class="font-bold">机械/蒸汽优先级配电网格（严守逐台供煤）</span>
+            <span class="font-mono">出力 ${pg.powerProd} MW / 已用 ${pg.powerUsed} MW · 季候水文 ${Math.round(pg.hydroMult * 100)}%</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-3 text-xs p-2 rounded border border-[var(--border)] bg-[var(--background)]">
+            <div class="flex items-center gap-1.5">
+              <span>水轮发电槽 ${pg.millPowerSlots}/${pg.mills} (${pg.millMW} MW)：</span>
+              <button class="btn-base !py-0" data-mill-d="-1">-</button>
+              <button class="btn-base !py-0" data-mill-d="1">+</button>
+            </div>
+            ${pg.totalBoilers > 0 ? `<div class="flex items-center gap-1.5">
+              <span>锅炉开启 ${pg.requestedBoilers}/${pg.totalBoilers} (实燃 ${pg.activeBoilers} 台 · ${pg.boilerMW} MW)：</span>
+              <button class="btn-base !py-0" data-boiler-d="-1">-</button>
+              <button class="btn-base !py-0" data-boiler-d="1">+</button>
+            </div>` : ''}
+            <button class="btn-base !py-0" data-coal-prio="${pg.coalPriority === 'power' ? 'furnace' : 'power'}">
+              煤炭优先：${pg.coalPriority === 'power' ? '电网锅炉优先' : '高炉炼钢优先'}
+            </button>
+          </div>
+          <div class="space-y-1 text-xs">
+            ${pg.priorityOrder.map((mid, idx) => {
+              const pm = modById[mid];
+              if (!pm) return '';
+              const statusTxt = !pm.enabled ? '关闭' : (pm.active ? '供电中' : '⚡掉电');
+              const stColor = !pm.enabled ? 'var(--muted-foreground)' : (pm.active ? 'var(--success)' : 'var(--error)');
+              return `
+                <div class="flex items-center justify-between gap-2 p-1.5 rounded border border-[var(--border)] bg-[var(--background)]">
+                  <div class="min-w-0">
+                    <span class="font-mono mr-1">#${idx + 1}</span>
+                    <span class="font-bold">${escapeHtml(pm.name)}</span>
+                    <span class="font-mono text-[var(--muted-foreground)] ml-1">(${pm.mw} MW)</span>
+                    <span class="text-[var(--muted-foreground)] ml-1 hidden sm:inline">${escapeHtml(pm.effect)}</span>
+                  </div>
+                  <div class="flex items-center gap-1 shrink-0">
+                    <span class="font-mono font-semibold mr-1" style="color:${stColor}">${statusTxt}</span>
+                    <button class="btn-base !py-0 !px-1.5" data-pwr-up="${idx}" ${idx === 0 ? 'disabled' : ''}>↑</button>
+                    <button class="btn-base !py-0 !px-1.5" data-pwr-dn="${idx}" ${idx === pg.priorityOrder.length - 1 ? 'disabled' : ''}>↓</button>
+                    <button class="btn-base !py-0 ${pm.enabled ? 'btn-primary' : ''}" data-pwr-toggle="${pm.id}">${pm.enabled ? '开' : '关'}</button>
+                  </div>
+                </div>`;
+            }).join('')}
+          </div>`;
+      }
+    }
+
+    function renderSpeciesTab(ui) {
+      const sp = ui.species;
+      document.getElementById('speciesInfoBox').innerHTML = `
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <span class="text-sm font-bold">${escapeHtml(sp.name)}</span>
+          <span class="pill">${escapeHtml(sp.genusName)}</span>
+          <span class="pill">${escapeHtml(sp.habitatName)}</span>
+          <span class="pill font-mono">${sp.isAquatic ? '水栖硬科幻轨' : '陆地轨'} · ${escapeHtml(sp.cladeRuleId)}</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs">
+          ${sp.activeEffects.map(fx => {
+            const c = fx.tone === 'neg' ? 'var(--error)' : (fx.tone === 'rule' ? 'var(--primary)' : 'var(--border)');
+            return `<div class="p-2 rounded border bg-[var(--background)]" style="border-color:${c};">
+              <div class="flex justify-between font-bold"><span>${escapeHtml(fx.name)}</span><span class="text-[var(--muted-foreground)]">${escapeHtml(fx.source)}</span></div>
+              <div class="text-[var(--muted-foreground)] mt-0.5">${escapeHtml(fx.desc)}</div>
+            </div>`;
+          }).join('')}
+        </div>`;
+
+      const pBox = document.getElementById('prestigeBox');
+      pBox.classList.toggle('hidden', !ui.prestige);
+      if (ui.prestige) {
+        const pr = ui.prestige;
+        const t1 = pr.t1Preview;
+        pBox.innerHTML = `
+          <div class="flex flex-wrap justify-between items-center gap-2">
+            <h3 class="text-sm font-bold">✨ 星火声望与 CRISPR 基因改造</h3>
+            <span class="font-mono text-xs">星火余烬 <strong>${pr.embers}</strong> · 专精 <strong>${pr.masteryPct}%</strong> · 周目 ${pr.resets + 1} · 声望倍率 <strong>${pr.globalMult.toFixed(2)}×</strong></span>
+          </div>
+          <div class="p-2.5 rounded border border-[var(--border)] bg-[var(--background)] flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div>
+              <div class="font-bold">T1 临界星火协议（Era 3 蒸汽奇点重置）</div>
+              <div class="text-[var(--muted-foreground)]">${t1.eligible ? `当前重置可收获：+${t1.embers} 星火余烬 · +${t1.masteryGain}% 专精（${t1.stars}★ 挑战）` : '完成第 3 时代收官科技「瓦特分离冷凝蒸汽机 · 临界星火」后解锁执行'}</div>
+            </div>
+            <button class="btn-base btn-primary" id="btnDoT1Reset" ${t1.eligible ? '' : 'disabled'}>执行 T1 星火重置</button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs">
+            ${DATA.CRISPR_UPGRADES.map(up => {
+              const lv = pr.crispr[up.id] || 0;
+              const maxed = lv >= up.maxLevel;
+              const cost = maxed ? null : up.costs[lv];
+              return `<div class="p-2 rounded border border-[var(--border)] bg-[var(--background)] space-y-1">
+                <div class="flex justify-between font-bold"><span>${escapeHtml(up.name)}</span><span class="font-mono">Lv.${lv}/${up.maxLevel}</span></div>
+                <div class="text-[var(--muted-foreground)]">${escapeHtml(up.descPerLevel)}</div>
+                <div class="flex justify-end">
+                  <button class="btn-base ${!maxed && pr.embers >= cost ? 'btn-primary' : ''}" data-crispr="${up.id}" ${maxed || pr.embers < cost ? 'disabled' : ''}>${maxed ? '已满级' : `购入 (${cost} 余烬)`}</button>
+                </div>
+              </div>`;
+            }).join('')}
+          </div>`;
+      }
+    }
+
+    function renderDebugTab(vis, amb) {
+      const stageLabels = ['0·荒野', '1·初建施工', '2·鼎盛建成'];
+      const zHtml = Object.entries(vis.zoneStages).map(([k, v]) =>
+        `<div class="flex justify-between font-mono text-xs"><span>${escapeHtml(k)}</span><span>${stageLabels[v] || v}${vis.zoneEraStyle[k] ? ` (风貌E${vis.zoneEraStyle[k]})` : ''}</span></div>`
+      ).join('');
+      const bHtml = Object.entries(vis.buildingCounts).map(([k, cnt]) =>
+        `<div class="flex justify-between font-mono text-xs"><span>${escapeHtml(k)}</span><span>×${cnt} · T${vis.buildingTiers[k]}</span></div>`
+      ).join('') || '<div class="text-xs text-[var(--muted-foreground)]">尚未建造任何建筑</div>';
+
+      document.getElementById('visualSummaryGrid').innerHTML = `
+        <div class="p-2.5 rounded border border-[var(--border)] bg-[var(--background)] space-y-1">
+          <div class="text-xs font-bold mb-1">zoneStages (0/1/2) & zoneEraStyle</div>
+          ${zHtml}
+          <div class="border-t border-[var(--border)] pt-1 mt-1 text-xs font-mono text-[var(--muted-foreground)]">
+            已解锁层级: ${vis.unlockedLayers.join(', ')}<br/>
+            已解锁区域: ${vis.unlockedZones.join(', ')}<br/>
+            已建室内: ${vis.unlockedInteriors.join(', ')}
+          </div>
+        </div>
+        <div class="p-2.5 rounded border border-[var(--border)] bg-[var(--background)] space-y-1">
+          <div class="text-xs font-bold mb-1">buildingTiers (严格按 upgradeTech)</div>
+          ${bHtml}
+          <div class="border-t border-[var(--border)] pt-1 mt-1 text-xs font-mono text-[var(--muted-foreground)]">
+            AudioAmbient: Era ${amb.era} · ${amb.isAquatic ? '水栖' : '陆地'} · ${amb.season}/${amb.weather} · MW=${amb.powerActiveMW}
+          </div>
+        </div>`;
+
+      document.getElementById('debugJsonPre').textContent = JSON.stringify({ visual: vis, audioAmbient: amb }, null, 2);
+    }
+
+    function renderAll() {
+      const ui = engine.getUISnapshot();
+      const vis = engine.getVisualSnapshot();
+      const amb = engine.getAudioAmbient();
+      renderSpeedButtons();
+      renderHeaderAndBanners(ui, vis);
+      renderLeftColumn(ui);
+      if (activeTab === 'build') renderBuildTab(ui);
+      else if (activeTab === 'tech') renderTechTab(ui);
+      else if (activeTab === 'mechanics') renderMechanicsTab(ui);
+      else if (activeTab === 'species') renderSpeciesTab(ui);
+      else if (activeTab === 'debug') renderDebugTab(vis, amb);
+    }
+
+    function switchTab(tabId) {
+      activeTab = tabId;
+      document.querySelectorAll('#tabBar .tab-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tabId);
+      });
+      ['build', 'tech', 'mechanics', 'species', 'debug'].forEach(id => {
+        document.getElementById('pane-' + id).classList.toggle('hidden', id !== tabId);
+      });
+      renderAll();
+    }
+
+    // =========================================================================
+    // 统一事件委托（零重绘抖动、所有交互走唯一写入口 dispatch）
+    // =========================================================================
+    document.addEventListener('click', (e) => {
+      const t = e.target.closest('button, [data-toggle-res]');
+      if (!t) return;
+
+      if (t.dataset.speed !== undefined) {
+        speed = Number(t.dataset.speed);
+        renderSpeedButtons();
+        return;
+      }
+      if (t.id === 'btnJump1m') { engine.tick(60); drainAudioToLog(); pushLog('⏩ 快进模拟 +1 分钟（60s 严守恒步进）'); renderAll(); return; }
+      if (t.id === 'btnJump10m') { for (let i = 0; i < 10; i++) engine.tick(60); drainAudioToLog(); pushLog('⏩ 快进模拟 +10 分钟（600s 严守恒步进）'); renderAll(); return; }
+      if (t.id === 'btnClearLog') { logs = []; renderLogs(); return; }
+      if (t.dataset.tab) { switchTab(t.dataset.tab); return; }
+      if (t.dataset.toggleRes) {
+        const id = t.dataset.toggleRes;
+        if (expandedRes.has(id)) expandedRes.delete(id); else expandedRes.add(id);
+        renderAll();
+        return;
+      }
+      if (t.dataset.gather) { act('MANUAL_GATHER', { kind: t.dataset.gather }); return; }
+      if (t.dataset.craft) { act('MANUAL_CRAFT', { id: t.dataset.craft, times: Number(t.dataset.times || 1) }); return; }
+      if (t.dataset.craftFocus) { act('SET_ARTISAN_WEIGHTS', { focus: t.dataset.craftFocus }); return; }
+      if (t.dataset.job) { act('ASSIGN_JOB', { id: t.dataset.job, delta: Number(t.dataset.delta) }); return; }
+      if (t.dataset.setDefjob) { act('SET_DEFAULT_JOB', { id: t.dataset.setDefjob }); return; }
+      if (t.dataset.build) { act('BUILD', { id: t.dataset.build }); return; }
+      if (t.dataset.qAdd) { act('QUEUE_ADD', { kind: t.dataset.qAdd, id: t.dataset.id }); return; }
+      if (t.dataset.qRemove !== undefined) { act('QUEUE_REMOVE', { index: Number(t.dataset.qRemove) }); return; }
+      if (t.dataset.research) { act('RESEARCH', { id: t.dataset.research }); return; }
+      if (t.dataset.doctrineFork) { act('SELECT_DOCTRINE', { forkId: t.dataset.doctrineFork, choiceId: t.dataset.doctrineChoice }, '已确立永久文明理念！'); return; }
+      if (t.dataset.wonder) { act('BUILD_WONDER', { id: t.dataset.wonder }); return; }
+      if (t.dataset.preserve !== undefined) { act('SET_PRESERVE_RATIO', { ratio: Number(t.dataset.preserve) }); return; }
+      if (t.dataset.scout) { act('START_SCOUT', { missionId: t.dataset.scout }, '探路队已出发！'); return; }
+      if (t.dataset.festival) { act('TRIGGER_FESTIVAL', {}, '全城举办盛大庆典！'); return; }
+      if (t.dataset.barter) { act('BARTER', { id: t.dataset.barter }); return; }
+      if (t.dataset.tax !== undefined) { act('SET_TAX_RATE', { rate: Number(t.dataset.tax) }); return; }
+      if (t.dataset.gov) { act('SELECT_GOV', { id: t.dataset.gov }, '已完成政体改制！'); return; }
+      if (t.dataset.mktSide) { act('MARKET_TRADE', { resId: t.dataset.mktRes, side: t.dataset.mktSide, qty: 25 }); return; }
+      if (t.dataset.routeRes) { act('SET_TRADE_ROUTE', { resId: t.dataset.routeRes, delta: Number(t.dataset.routeDelta) }); return; }
+      if (t.dataset.nb) { act('NEIGHBOR_ACTION', { neighborId: t.dataset.nb, op: t.dataset.op }); return; }
+      if (t.dataset.unify) { act('UNIFY_EMPIRE', {}); return; }
+      if (t.dataset.evChoice) { act('RESOLVE_EVENT', { choiceId: t.dataset.evChoice }, '已作出文明抉择。'); return; }
+      if (t.dataset.furn) {
+        const cur = engine.state.furnace;
+        const d = Number(t.dataset.d);
+        const total = engine.state.buildings.smelter || 0;
+        const map = { wood: 'woodFuel', coal: 'coalFuel', iron: 'ironBoost', steel: 'steelMode' };
+        const key = map[t.dataset.furn];
+        const nextVal = Math.max(0, Math.min(total, (cur[key] || 0) + d));
+        const payload = {};
+        payload[key] = nextVal;
+        if (key === 'woodFuel' && nextVal + cur.coalFuel > total) payload.coalFuel = total - nextVal;
+        if (key === 'coalFuel' && nextVal + cur.woodFuel > total) payload.woodFuel = total - nextVal;
+        if (key === 'ironBoost' && nextVal + cur.steelMode > total) payload.steelMode = total - nextVal;
+        if (key === 'steelMode' && nextVal + cur.ironBoost > total) payload.ironBoost = total - nextVal;
+        act('SET_FURNACE_SLOTS', payload);
+        return;
+      }
+      if (t.dataset.millD) { act('SET_POWER_MILL_SLOTS', { delta: Number(t.dataset.millD) }); return; }
+      if (t.dataset.boilerD) { act('SET_BOILERS_ENABLED', { count: (engine.state.power.boilersEnabled || 0) + Number(t.dataset.boilerD) }); return; }
+      if (t.dataset.coalPrio) { act('SET_POWER_COAL_PRIORITY', { priority: t.dataset.coalPrio }); return; }
+      if (t.dataset.pwrToggle) { act('TOGGLE_POWER_MODULE', { id: t.dataset.pwrToggle }); return; }
+      if (t.dataset.pwrUp !== undefined || t.dataset.pwrDn !== undefined) {
+        const order = engine.state.power.priorityOrder.slice();
+        const i = Number(t.dataset.pwrUp !== undefined ? t.dataset.pwrUp : t.dataset.pwrDn);
+        const j = t.dataset.pwrUp !== undefined ? i - 1 : i + 1;
+        if (j >= 0 && j < order.length) {
+          [order[i], order[j]] = [order[j], order[i]];
+          act('REORDER_POWER_PRIORITY', { order });
+        }
+        return;
+      }
+      if (t.dataset.crispr) { act('BUY_CRISPR', { id: t.dataset.crispr }, `已购入 CRISPR 改造：${t.dataset.crispr}`); return; }
+      if (t.id === 'btnDoT1Reset') {
+        const res = act('PRESTIGE_RESET', { tierId: 'T1_CRITICAL' });
+        if (res.ok) saveToLocal();
+        return;
+      }
+    });
+
+    // =========================================================================
+    // 换族新档弹窗 & 存档弹窗
+    // =========================================================================
+    const modalNew = document.getElementById('modalNewGame');
+    const selSp = document.getElementById('selSpecies');
+    const selHab = document.getElementById('selHabitat');
+    const impBox = document.getElementById('imprintChecks');
+    const chalBox = document.getElementById('challengeChecks');
+
+    function populateNewGameModal() {
+      selSp.innerHTML = DATA.SPECIES_CATALOG.map(sp => {
+        const isAq = DATA.isAquaticSpecies(sp.id);
+        const rule = DATA.CLADE_RULES[DATA.getCladeRuleId(sp.id)];
+        return `<option value="${sp.id}">${sp.name} [${isAq ? '水栖' : '陆地'} · ${isAq ? rule.oceanName : rule.name}]</option>`;
+      }).join('');
+      selSp.value = engine.state.origin.speciesId;
+
+      selHab.innerHTML = DATA.HABITAT_OPTIONS.map(h => `<option value="${h.id}">${h.name} / ${h.oceanName}</option>`).join('');
+      selHab.value = engine.state.origin.habitat;
+
+      impBox.innerHTML = DATA.EARLY_IMPRINTS.map(imp =>
+        `<label class="flex items-center gap-1.5 p-1.5 rounded border border-[var(--border)] bg-[var(--background)] cursor-pointer">
+          <input type="checkbox" value="${imp.id}" data-imprint-group="${imp.group}" ${engine.state.origin.imprints.includes(imp.id) ? 'checked' : ''} />
+          <span><strong>${imp.name}</strong> (${imp.groupTitle})</span>
+        </label>`
+      ).join('');
+
+      chalBox.innerHTML = DATA.CHALLENGE_MODS.map(cm =>
+        `<label class="flex items-start gap-1.5 p-1.5 rounded border border-[var(--border)] bg-[var(--background)] cursor-pointer">
+          <input type="checkbox" value="${cm.id}" data-chal="1" ${engine.state.challenges[cm.id] ? 'checked' : ''} class="mt-0.5" />
+          <span><strong>${cm.name}</strong>：${cm.desc}</span>
+        </label>`
+      ).join('');
+      updateNewGamePreview();
+    }
+
+    function getSelectedOriginFromModal() {
+      const imprints = [...impBox.querySelectorAll('input:checked')].map(el => el.value);
+      return { speciesId: selSp.value, habitat: selHab.value, imprints };
+    }
+
+    function updateNewGamePreview() {
+      const prof = DATA.computeTraitProfile(getSelectedOriginFromModal());
+      document.getElementById('newGamePreview').innerHTML = prof.activeEffectsList.map(fx =>
+        `<div><strong>[${escapeHtml(fx.source)}] ${escapeHtml(fx.name)}：</strong>${escapeHtml(fx.desc)}</div>`
+      ).join('');
+    }
+
+    selSp.addEventListener('change', () => {
+      selHab.value = DATA.getRecommendedHabitat(selSp.value);
+      updateNewGamePreview();
+    });
+    selHab.addEventListener('change', updateNewGamePreview);
+    impBox.addEventListener('change', (e) => {
+      const inp = e.target;
+      if (inp.checked && inp.dataset.imprintGroup) {
+        impBox.querySelectorAll(`input[data-imprint-group="${inp.dataset.imprintGroup}"]`).forEach(other => {
+          if (other !== inp) other.checked = false;
+        });
+      }
+      updateNewGamePreview();
+    });
+
+    document.getElementById('btnOpenNewGame').addEventListener('click', () => {
+      populateNewGameModal();
+      modalNew.classList.remove('hidden');
+      modalNew.classList.add('flex');
+    });
+    const closeNew = () => { modalNew.classList.add('hidden'); modalNew.classList.remove('flex'); };
+    document.getElementById('btnCloseNewGame').addEventListener('click', closeNew);
+    document.getElementById('btnCancelNewGame').addEventListener('click', closeNew);
+    document.getElementById('btnConfirmNewGame').addEventListener('click', () => {
+      const origin = getSelectedOriginFromModal();
+      const keepP = document.getElementById('chkKeepPrestige').checked;
+      const challenges = {};
+      chalBox.querySelectorAll('input:checked').forEach(el => { challenges[el.value] = true; });
+      engine = SIM.createEngine({
+        origin,
+        prestige: keepP ? engine.state.prestige : null,
+        challenges
+      });
+      expandedRes.clear();
+      logs = [];
+      pushLog(`已开启新文明：${engine.profile.species.name}（${engine.profile.origin.habitatName}）！`);
+      saveToLocal();
+      closeNew();
+      renderAll();
+    });
+
+    // 存档弹窗
+    const modalSave = document.getElementById('modalSave');
+    const saveTA = document.getElementById('saveTextArea');
+    function saveToLocal() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(engine.serialize(Date.now()))); } catch (_) {}
+    }
+    document.getElementById('btnOpenSave').addEventListener('click', () => {
+      saveTA.value = JSON.stringify(engine.serialize(Date.now()));
+      modalSave.classList.remove('hidden');
+      modalSave.classList.add('flex');
+    });
+    const closeSave = () => { modalSave.classList.add('hidden'); modalSave.classList.remove('flex'); };
+    document.getElementById('btnCloseSave').addEventListener('click', closeSave);
+    document.getElementById('btnExportSave').addEventListener('click', () => {
+      saveTA.value = JSON.stringify(engine.serialize(Date.now()));
+      pushLog('已刷新导出存档 JSON。');
+    });
+    document.getElementById('btnSaveLocal').addEventListener('click', () => {
+      saveToLocal();
+      pushLog('已保存至浏览器本地存储。');
+      closeSave();
+    });
+    document.getElementById('btnImportSave').addEventListener('click', () => {
+      try {
+        const parsed = JSON.parse(saveTA.value.trim());
+        if (engine.hydrate(parsed)) {
+          saveToLocal();
+          pushLog('已导入存档（严格原样恢复，未计算任何离线收益）。');
+          closeSave();
+          renderAll();
+        } else {
+          pushLog('⚠ 导入失败：存档格式无效。');
+        }
+      } catch (err) {
+        pushLog('⚠ 导入失败：JSON 解析错误。');
+      }
+    });
+    document.getElementById('btnClearLocal').addEventListener('click', () => {
+      try { localStorage.removeItem(STORAGE_KEY); } catch (_) {}
+      pushLog('已清除本地存档。');
+    });
+
+    // =========================================================================
+    // 主循环（倍速严守步进细分，绝不因 100× 破坏物质守恒！）
+    // =========================================================================
+    let pointerHeld = false;
+    window.addEventListener('pointerdown', () => { pointerHeld = true; });
+    window.addEventListener('pointerup', () => { pointerHeld = false; });
+    window.addEventListener('pointercancel', () => { pointerHeld = false; });
+
+    function frame(now) {
+      const rawDt = Math.min(0.25, Math.max(0, (now - lastFrameMs) / 1000));
+      lastFrameMs = now;
+      if (speed > 0 && rawDt > 0) {
+        engine.tick(rawDt * speed);
+        drainAudioToLog();
+      }
+      renderAccum += rawDt;
+      if (renderAccum >= 0.25 && !pointerHeld) {
+        renderAccum = 0;
+        renderAll();
+      }
+      if (now - lastAutoSaveAt > 15000) {
+        lastAutoSaveAt = now;
+        saveToLocal();
+      }
+      requestAnimationFrame(frame);
+    }
+
+    renderAll();
+    requestAnimationFrame(frame);
+  })();
+  </script>
+</body>
+</html>
