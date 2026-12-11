@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>《星火》WB2 青铜旗舰影院引擎 · M1-M4 全管线控制台</title>
+<style>
+  :root {
+    --bg: #07090d;
+    --rail: rgba(12, 15, 22, 0.92);
+    --card: rgba(255, 255, 255, 0.032);
+    --border: rgba(226, 184, 108, 0.24);
+    --border-soft: rgba(255, 255, 255, 0.10);
+    --gold: #e6bc70;
+    --gold-hi: #ffe39e;
+    --cyan: #72e6ff;
+    --mint: #7ee3b4;
+    --text: #edf1f7;
+    --muted: #93a0b5;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+  html, body {
+    width: 100%; height: 100%;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Segoe UI", sans-serif;
+    font-size: 10.5px;
+    line-height: 1.2;
+  }
+
+  #appShell {
+    display: flex;
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  /* Main Interactive WebGL2 Stage */
+  #stageWrap {
+    position: relative;
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 100%;
+    background: #06080c;
+    overflow: hidden;
+  }
+  #stageMount {
+    width: 100%;
+    height: 100%;
+    cursor: crosshair;
+  }
+  #stageMount canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* Subtle floating top-left layer/telemetry pill over canvas */
+  #canvasBadge {
+    position: absolute;
+    top: 8px;
+    left: 10px;
+    z-index: 12;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 9px;
+    border-radius: 8px;
+    background: rgba(11, 14, 20, 0.78);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid var(--border);
+    pointer-events: none;
+    font-size: 10.5px;
+  }
+  .spark-dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: radial-gradient(circle, #fff3c0, #df8528);
+    box-shadow: 0 0 8px #f6a83a;
+  }
+  .tag-pill {
+    padding: 1px 5px;
+    border-radius: 4px;
+    font-size: 9.8px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    background: rgba(255, 255, 255, 0.07);
+    color: var(--gold-hi);
+  }
+  .tag-pill.res { background: rgba(42, 118, 178, 0.34); color: #b6e5ff; }
+  .tag-pill.fps { background: rgba(28, 86, 58, 0.42); color: #9beab9; }
+
+  #hudExpandBtn {
+    position: absolute;
+    top: 8px;
+    right: 10px;
+    z-index: 20;
+    display: none;
+    padding: 4px 9px;
+    border-radius: 7px;
+    background: rgba(14, 17, 24, 0.88);
+    border: 1px solid var(--border);
+    color: var(--gold-hi);
+    font-size: 10.5px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  body.hud-collapsed #hudExpandBtn { display: inline-flex; align-items: center; gap: 4px; }
+  body.hud-collapsed #hudPanel { display: none; }
+
+  /* Right Compact Glass Control Rail (268px, engineered for 1280x720 ZERO vertical overflow!) */
+  #hudPanel {
+    width: 268px;
+    flex: 0 0 268px;
+    height: 100vh;
+    padding: 6px 8px;
+    background: var(--rail);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-left: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+  #hudPanel::-webkit-scrollbar { width: 3px; }
+  #hudPanel::-webkit-scrollbar-thumb { background: rgba(230, 188, 112, 0.30); border-radius: 3px; }
+
+  .rail-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 4px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+  .rail-title {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--gold-hi);
+    letter-spacing: 0.2px;
+  }
+  .rail-sub {
+    font-size: 9.2px;
+    color: var(--muted);
+    margin-left: 4px;
+  }
+  .icon-btn {
+    border: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--gold-hi);
+    border-radius: 5px;
+    padding: 2px 6px;
+    font-size: 9.8px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .icon-btn:hover { background: rgba(230, 188, 112, 0.18); }
+
+  .sec {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding: 4px 6px;
+    border-radius: 7px;
+    background: var(--card);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+  }
+  .sec-hd {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 9.8px;
+    font-weight: 700;
+    color: var(--gold);
+    letter-spacing: 0.25px;
+  }
+  .sec-meta {
+    font-size: 9.4px;
+    font-weight: 600;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; }
+  .grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 2.5px; }
+  .grid-6 { display: grid; grid-template-columns: repeat(6, 1fr); gap: 2px; }
+
+  .pill {
+    border: 1px solid var(--border-soft);
+    background: rgba(255, 255, 255, 0.045);
+    color: #cfd7e3;
+    border-radius: 5px;
+    padding: 3px 3px;
+    font-size: 9.8px;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    transition: background 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+  }
+  .pill:hover {
+    background: rgba(230, 188, 112, 0.16);
+    border-color: rgba(230, 188, 112, 0.45);
+    color: #fff;
+  }
+  .pill.active {
+    background: linear-gradient(135deg, rgba(230, 188, 112, 0.34), rgba(188, 112, 42, 0.34));
+    border-color: var(--gold);
+    color: var(--gold-hi);
+  }
+  .pill.cyan.active {
+    background: linear-gradient(135deg, rgba(66, 168, 232, 0.34), rgba(36, 98, 162, 0.38));
+    border-color: var(--cyan);
+    color: #e4f8ff;
+  }
+  .pill.mint.active {
+    background: linear-gradient(135deg, rgba(72, 194, 144, 0.30), rgba(32, 126, 92, 0.36));
+    border-color: var(--mint);
+    color: #e4fff3;
+  }
+  .pill.danger.active {
+    background: linear-gradient(135deg, rgba(226, 78, 48, 0.38), rgba(142, 34, 24, 0.42));
+    border-color: #ff8260;
+    color: #ffe0d6;
+  }
+  .pill.mini {
+    padding: 2px 2px;
+    font-size: 9.2px;
+  }
+
+  .zone-pill {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 2px 5px;
+    border-radius: 5px;
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    background: rgba(255, 255, 255, 0.038);
+    color: #d2dae6;
+    font-size: 9.4px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .zone-pill:hover { border-color: var(--gold); color: #fff; }
+  .zone-pill .z-st {
+    font-size: 9px;
+    font-weight: 700;
+    padding: 0 4px;
+    border-radius: 3px;
+    background: rgba(255, 255, 255, 0.09);
+    color: #9ba8bc;
+  }
+  .zone-pill.s1 .z-st { background: rgba(114, 198, 128, 0.32); color: #c7f9cd; }
+  .zone-pill.s2 .z-st { background: rgba(232, 180, 84, 0.34); color: var(--gold-hi); }
+
+  .slider-row {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    flex: 1;
+    height: 3.5px;
+    border-radius: 99px;
+    background: rgba(255, 255, 255, 0.16);
+    outline: none;
+    cursor: pointer;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--gold-hi);
+    border: 1.5px solid #2b1d0c;
+  }
+  .val-tag {
+    font-size: 9.8px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--gold-hi);
+    min-width: 34px;
+    text-align: right;
+  }
+
+  .readout-box {
+    padding: 3px 6px;
+    border-radius: 5px;
+    background: rgba(6, 10, 16, 0.62);
+    border: 1px solid rgba(114, 230, 255, 0.22);
+    color: #d6eefc;
+    font-size: 9.6px;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-variant-numeric: tabular-nums;
+  }
+  .readout-box.locked {
+    border-color: rgba(255, 212, 92, 0.52);
+    color: var(--gold-hi);
+  }
+  .readout-box.bench {
+    border-color: rgba(126, 227, 180, 0.25);
+    color: #c2f5de;
+    font-size: 9.3px;
+  }
+
+  /* Loading overlay */
+  #loadingOverlay {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    background: #07090d;
+    transition: opacity 0.28s ease;
+  }
+  #loadingOverlay.hidden { opacity: 0; pointer-events: none; }
+  .load-bar {
+    width: 220px; height: 4px; border-radius: 99px;
+    background: rgba(255, 255, 255, 0.12);
+    overflow: hidden;
+  }
+  .load-fill {
+    width: 4%; height: 100%;
+    background: linear-gradient(90deg, #c67b36, #ffe39e);
+    transition: width 0.12s ease;
+  }
+</style>
+</head>
+<body>
+
+<div id="loadingOverlay">
+  <div id="loadingTitle" style="font-size:12.5px;font-weight:700;color:#ffe39e;">正在加载 WB2 青铜旗舰影院管线...</div>
+  <div class="load-bar"><div class="load-fill" id="loadingFill"></div></div>
+  <div id="loadingSub" style="font-size:10.5px;color:#8e9bb0;">读取 wb2_manifest.json...</div>
+</div>
+
+<div id="appShell">
+  <div id="stageWrap">
+    <div id="stageMount"></div>
+    <div id="canvasBadge">
+      <span class="spark-dot"></span>
+      <span style="font-weight:700;color:#ffe39e;">星火 WB2 旗舰</span>
+      <span class="tag-pill" id="badgeLayer">L2 山谷全景</span>
+      <span class="tag-pill res" id="badgeRes">2.7K</span>
+      <span class="tag-pill fps" id="badgeFps">60 FPS</span>
+    </div>
+    <button id="hudExpandBtn" type="button">🎛 展开控制</button>
+  </div>
+
+  <aside id="hudPanel" aria-label="WB2 Cinema Flagship Controls">
+    <div class="rail-head">
+      <div>
+        <span class="rail-title">WB2 影院控制台</span>
+        <span class="rail-sub" id="zoomReadout">1.00×</span>
+      </div>
+      <div style="display:flex;gap:3px;">
+        <button class="icon-btn" id="btnResetCam" type="button" title="复位视角">↺</button>
+        <button class="icon-btn" id="btnHudCollapse" type="button">收起</button>
+      </div>
+    </div>
+
+    <!-- 1. Layer Switch & Resolution Toggle -->
+    <section class="sec">
+      <div class="sec-hd"><span>1 · 场景层级 &amp; 超分画质</span><span class="sec-meta" id="resMeta">2688×1512</span></div>
+      <div class="grid-2">
+        <button class="pill active" id="btnLayerL2" type="button">L2 山谷全景</button>
+        <button class="pill cyan" id="btnLayerL3" type="button">L3 河港特写</button>
+      </div>
+      <div class="grid-2">
+        <button class="pill cyan active" id="btnRes2k" type="button">2.7K 超清</button>
+        <button class="pill" id="btnRes756" type="button">756p 原版</button>
+      </div>
+    </section>
+
+    <!-- 2. Evolution Stage + 6-Zone Mini Stage Pills -->
+    <section class="sec">
+      <div class="sec-hd"><span>2 · 聚落演化 (点击区名循环 0→1→2)</span><span class="sec-meta" id="stageMeta">S2 鼎盛</span></div>
+      <div class="grid-3">
+        <button class="pill" data-all-stage="0" type="button">S0 荒野</button>
+        <button class="pill" data-all-stage="1" type="button">S1 初建</button>
+        <button class="pill active" data-all-stage="2" type="button">S2 鼎盛</button>
+      </div>
+      <div class="grid-3" id="zoneMiniGrid"></div>
+    </section>
+
+    <!-- 3. M1 v2 6-Frame Sun Clock + Presets + Dynamic Shadow Toggle -->
+    <section class="sec">
+      <div class="sec-hd">
+        <span>3 · 6帧实时太阳光影</span>
+        <button class="pill mini mint active" id="btnShadows" type="button" style="padding:1px 6px;">动态长影 ON</button>
+      </div>
+      <div class="slider-row">
+        <input type="range" id="hourSlider" min="0" max="23.95" step="0.05" value="11.0" />
+        <span class="val-tag" id="hourVal">11:00</span>
+      </div>
+      <div class="grid-6" id="timePresets">
+        <button class="pill mini" data-hour="6.25" type="button">06:15</button>
+        <button class="pill mini" data-hour="9.5" type="button">09:30</button>
+        <button class="pill mini" data-hour="12.5" type="button">12:30</button>
+        <button class="pill mini" data-hour="15.5" type="button">15:30</button>
+        <button class="pill mini" data-hour="18.25" type="button">18:15</button>
+        <button class="pill mini" data-hour="22.4" type="button">22:24</button>
+      </div>
+    </section>
+
+    <!-- 4. 0-AA Object-ID Overlay + Hotzone Readout + Walk Paths Debug -->
+    <section class="sec">
+      <div class="sec-hd"><span>4 · 0-AA 语义拾取 &amp; 3D路径</span><span class="sec-meta" id="actorMeta">0 角色</span></div>
+      <div class="grid-2">
+        <button class="pill cyan" id="btnOidOverlay" type="button">ID 语义层 OFF</button>
+        <button class="pill" id="btnWalkPaths" type="button">3D 路径 OFF</button>
+      </div>
+      <div class="readout-box" id="hotzoneReadout">悬停/点击建筑高亮 · 未选中</div>
+    </section>
+
+    <!-- 5. 5 Dynamic Weathers + Wind Slider + Lightning Trigger -->
+    <section class="sec">
+      <div class="sec-hd">
+        <span>5 · 五态天气 &amp; 风力雷电</span>
+        <button class="pill mini cyan" id="btnLightning" type="button" style="padding:1px 6px;">⚡ 闪电</button>
+      </div>
+      <div class="grid-5" id="weatherBtns">
+        <button class="pill active" data-weather="clear" type="button">晴</button>
+        <button class="pill" data-weather="rain" type="button">雨</button>
+        <button class="pill" data-weather="storm" type="button">雷暴</button>
+        <button class="pill" data-weather="snow" type="button">雪</button>
+        <button class="pill" data-weather="autumn" type="button">秋</button>
+      </div>
+      <div class="slider-row">
+        <span style="font-size:9.4px;color:var(--muted);">风力</span>
+        <input type="range" id="windSlider" min="0" max="1" step="0.01" value="0.45" />
+        <span class="val-tag" id="windVal">0.45</span>
+      </div>
+    </section>
+
+    <!-- 6. Ceremonies -->
+    <section class="sec">
+      <div class="sec-hd"><span>6 · 文明仪式事件</span><span class="sec-meta" id="eventMeta">常态</span></div>
+      <div class="grid-4" id="eventBtns">
+        <button class="pill active" data-event="none" type="button">无</button>
+        <button class="pill danger" data-event="raid" type="button">烽火</button>
+        <button class="pill" data-event="festival" type="button">天灯</button>
+        <button class="pill" data-event="wonder" type="button">奇观</button>
+      </div>
+    </section>
+
+    <!-- 7. M3 v2 Water Reflection + RT Scale + GPU Bench -->
+    <section class="sec">
+      <div class="sec-hd">
+        <span>7 · M3 实时水面反射</span>
+        <button class="pill mini mint active" id="btnReflToggle" type="button" style="padding:1px 6px;">反射 ON</button>
+      </div>
+      <div class="grid-4">
+        <button class="pill mini cyan" data-refl-scale="0.5" type="button">0.50×</button>
+        <button class="pill mini cyan active" data-refl-scale="0.75" type="button">0.75×</button>
+        <button class="pill mini cyan" data-refl-scale="1.0" type="button">1.00×</button>
+        <button class="pill mini" id="btnReflBench" type="button">测速</button>
+      </div>
+      <div class="readout-box bench" id="reflBenchReadout">RT: -- MB · GPU开销: 点击测速</div>
+    </section>
+
+    <!-- 8. M4 Spatial Soundscape -->
+    <section class="sec">
+      <div class="sec-hd">
+        <span>8 · M4 空间声景</span>
+        <span class="sec-meta" id="audioBadge">静音 · 待解锁</span>
+      </div>
+      <div class="slider-row">
+        <button class="pill mini mint" id="btnAudioMute" type="button" style="min-width:52px;">🔇 静音</button>
+        <input type="range" id="volSlider" min="0" max="1" step="0.02" value="0.78" />
+        <span class="val-tag" id="volVal">78%</span>
+      </div>
+    </section>
+  </aside>
+</div>
+
+<script src="./js/vendor/pixi-legacy.min.js"></script>
+<script src="./js/audio/soundscape_engine.js"></script>
+<script src="./js/world/wb2_cinema_engine.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  // Fixed hour formatter: strictly rolls 60 minutes into hh + 1 (NEVER prints XX:60!)
+  function fmtHour(h) {
+    const norm = ((Number(h) % 24) + 24) % 24;
+    const totalMin = Math.round(norm * 60) % (24 * 60);
+    const hh = Math.floor(totalMin / 60);
+    const mm = totalMin % 60;
+    return String(hh).padStart(2, '0') + ':' + String(mm).padStart(2, '0');
+  }
+
+  const stageMount = document.getElementById('stageMount');
+  const hudPanel = document.getElementById('hudPanel');
+  const loadingOverlay = document.getElementById('loadingOverlay');
+  const loadingTitle = document.getElementById('loadingTitle');
+  const loadingFill = document.getElementById('loadingFill');
+  const loadingSub = document.getElementById('loadingSub');
+
+  const badgeLayer = document.getElementById('badgeLayer');
+  const badgeRes = document.getElementById('badgeRes');
+  const badgeFps = document.getElementById('badgeFps');
+  const zoomReadout = document.getElementById('zoomReadout');
+  const resMeta = document.getElementById('resMeta');
+  const stageMeta = document.getElementById('stageMeta');
+  const actorMeta = document.getElementById('actorMeta');
+  const eventMeta = document.getElementById('eventMeta');
+  const hourVal = document.getElementById('hourVal');
+  const windVal = document.getElementById('windVal');
+  const volVal = document.getElementById('volVal');
+  const audioBadge = document.getElementById('audioBadge');
+  const hotzoneReadout = document.getElementById('hotzoneReadout');
+  const reflBenchReadout = document.getElementById('reflBenchReadout');
+  const zoneMiniGrid = document.getElementById('zoneMiniGrid');
+
+  const btnLayerL2 = document.getElementById('btnLayerL2');
+  const btnLayerL3 = document.getElementById('btnLayerL3');
+  const btnRes2k = document.getElementById('btnRes2k');
+  const btnRes756 = document.getElementById('btnRes756');
+  const btnShadows = document.getElementById('btnShadows');
+  const btnOidOverlay = document.getElementById('btnOidOverlay');
+  const btnWalkPaths = document.getElementById('btnWalkPaths');
+  const btnLightning = document.getElementById('btnLightning');
+  const btnReflToggle = document.getElementById('btnReflToggle');
+  const btnReflBench = document.getElementById('btnReflBench');
+  const btnAudioMute = document.getElementById('btnAudioMute');
+  const btnResetCam = document.getElementById('btnResetCam');
+  const btnHudCollapse = document.getElementById('btnHudCollapse');
+  const hudExpandBtn = document.getElementById('hudExpandBtn');
+
+  const hourSlider = document.getElementById('hourSlider');
+  const windSlider = document.getElementById('windSlider');
+  const volSlider = document.getElementById('volSlider');
+
+  const allStageBtns = document.querySelectorAll('button[data-all-stage]');
+  const timePresetBtns = document.querySelectorAll('#timePresets button[data-hour]');
+  const weatherBtns = document.querySelectorAll('#weatherBtns button[data-weather]');
+  const eventBtns = document.querySelectorAll('#eventBtns button[data-event]');
+  const reflScaleBtns = document.querySelectorAll('button[data-refl-scale]');
+
+  const EVENT_LABELS = { none: '常态', raid: '烽火袭扰', festival: '丰收天灯', wonder: '奇观落成' };
+
+  let engine = null;
+  let soundscape = null;
+  let readyFlag = false;
+  let lastHover = { id: 0, info: null };
+  let lastClick = { id: 0, info: null };
+  let zoneButtons = [];
+
+  function setHudCollapsed(collapsed) {
+    document.body.classList.toggle('hud-collapsed', !!collapsed);
+    if (engine) engine.resize();
+  }
+
+  function updateHotzoneReadout() {
+    const locked = lastClick.id > 0 && lastClick.info;
+    const active = locked ? lastClick : (lastHover.id > 0 && lastHover.info ? lastHover : null);
+    if (active && active.info) {
+      const idNum = active.info.id != null ? active.info.id : active.id;
+      const name = active.info.zh || active.info.label || active.info.key || ('物体 ' + idNum);
+      hotzoneReadout.textContent = `[ID ${idNum}] ${name}${locked ? ' ★锁定' : ''}`;
+      hotzoneReadout.classList.toggle('locked', !!locked);
+    } else {
+      hotzoneReadout.textContent = '悬停/点击建筑高亮 · 未选中';
+      hotzoneReadout.classList.remove('locked');
+    }
+  }
+
+  function updateAudioUI() {
+    if (!soundscape) return;
+    const st = soundscape.getState();
+    btnAudioMute.textContent = st.muted ? '🔇 静音' : '🔊 开启';
+    btnAudioMute.classList.toggle('active', !st.muted);
+    const ctxTxt = st.contextState === 'running' ? '运行中' : (st.contextState === 'suspended' ? '已挂起' : '待解锁');
+    audioBadge.textContent = `${st.layer} · ${ctxTxt}`;
+    volSlider.value = st.masterVolume;
+    volVal.textContent = Math.round(st.masterVolume * 100) + '%';
+  }
+
+  function updateReflTelemetry(benchOverride) {
+    if (!engine) return;
+    const diag = engine.getDiagnostics();
+    const r = diag.reflection;
+    const mb = benchOverride && benchOverride.vram ? benchOverride.vram.reflectRtMB : r.vram.reflectRtMB;
+    const ms = benchOverride ? benchOverride.overheadMedianMs : r.overheadMedianMs;
+    const msTxt = (ms != null && isFinite(ms)) ? `${ms.toFixed(2)} ms` : '点击测速';
+    reflBenchReadout.textContent = `RT ${r.width}×${r.height} (${mb.toFixed(2)} MB) · Δ ${msTxt}`;
+  }
+
+  function buildZoneMiniGrid() {
+    if (!engine) return;
+    const zones = engine.getZones();
+    zoneMiniGrid.innerHTML = '';
+    zoneButtons = [];
+    zones.forEach((z) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'zone-pill s' + z.stage;
+      btn.dataset.zoneId = z.id;
+      const shortName = String(z.name || z.id).slice(0, 4);
+      btn.innerHTML = `<span>${shortName}</span><span class="z-st">${z.stage}</span>`;
+      btn.title = `${z.name} (点击循环 0→1→2)`;
+      btn.addEventListener('click', () => {
+        if (!engine) return;
+        const cur = engine.getState().zoneStages[z.id] || 0;
+        const next = (cur + 1) % 3;
+        if (engine.getState().layer === 'L3') engine.setLayer('L2', true);
+        engine.setZoneStage(z.id, next, { instant: false });
+      });
+      zoneMiniGrid.appendChild(btn);
+      zoneButtons.push({ id: z.id, el: btn });
+    });
+  }
+
+  function syncUI(st) {
+    if (!st) return;
+    const isL3 = st.layer === 'L3';
+    btnLayerL2.classList.toggle('active', !isL3);
+    btnLayerL3.classList.toggle('active', isL3);
+    badgeLayer.textContent = isL3 ? 'L3 河港特写' : 'L2 山谷全景';
+
+    const is2k = st.resMode === 'hd2k';
+    btnRes2k.classList.toggle('active', is2k);
+    btnRes756.classList.toggle('active', !is2k);
+    badgeRes.textContent = is2k ? '2.7K' : '756p';
+    resMeta.textContent = `${st.renderResolution[0]}×${st.renderResolution[1]}`;
+
+    zoomReadout.textContent = st.zoom.toFixed(2) + '×';
+
+    // Stages & 6-zone mini pills
+    if (st.zoneStages) {
+      const vals = Object.values(st.zoneStages);
+      const all0 = vals.length > 0 && vals.every((v) => v === 0);
+      const all2 = vals.length > 0 && vals.every((v) => v === 2);
+      const all1 = vals.length > 0 && !all0 && !all2 && vals.some((v) => v === 1) && vals.every((v) => v <= 1);
+      allStageBtns.forEach((b) => {
+        const s = Number(b.dataset.allStage);
+        b.classList.toggle('active', (s === 0 && all0) || (s === 1 && all1) || (s === 2 && all2));
+      });
+      stageMeta.textContent = all0 ? 'S0 荒野' : (all1 ? 'S1 初建' : (all2 ? 'S2 鼎盛' : '自定义'));
+      for (const zb of zoneButtons) {
+        const cur = st.zoneStages[zb.id] || 0;
+        zb.el.className = 'zone-pill s' + cur;
+        const badge = zb.el.querySelector('.z-st');
+        if (badge) badge.textContent = String(cur);
+      }
+    }
+
+    // Sun clock & dynamic shadows
+    hourSlider.value = st.hour;
+    hourVal.textContent = fmtHour(st.hour);
+    timePresetBtns.forEach((b) => {
+      b.classList.toggle('active', Math.abs(Number(b.dataset.hour) - st.hour) < 0.15);
+    });
+    btnShadows.classList.toggle('active', !!st.shadowsEnabled);
+    btnShadows.textContent = st.shadowsEnabled ? '动态长影 ON' : '动态长影 OFF';
+
+    // Object-ID & Walk paths
+    btnOidOverlay.classList.toggle('active', !!st.objectIdOverlay);
+    btnOidOverlay.textContent = st.objectIdOverlay ? 'ID 语义层 ON' : 'ID 语义层 OFF';
+    btnWalkPaths.classList.toggle('active', !!st.walkPathsOverlay);
+    btnWalkPaths.textContent = st.walkPathsOverlay ? '3D 路径 ON' : '3D 路径 OFF';
+    if (engine) {
+      const diag = engine.getDiagnostics();
+      const cnt = isL3 ? diag.actors.l3Count : diag.actors.l2Count;
+      actorMeta.textContent = `${cnt} 角色`;
+    }
+
+    // Weather & wind
+    weatherBtns.forEach((b) => b.classList.toggle('active', b.dataset.weather === st.weather));
+    windSlider.value = st.wind;
+    windVal.textContent = st.wind.toFixed(2);
+
+    // Ceremonies
+    eventBtns.forEach((b) => b.classList.toggle('active', b.dataset.event === st.event));
+    eventMeta.textContent = EVENT_LABELS[st.event] || st.event;
+
+    // M3 Reflections
+    btnReflToggle.classList.toggle('active', !!st.reflectionEnabled);
+    btnReflToggle.textContent = st.reflectionEnabled ? '反射 ON' : '反射 OFF';
+    reflScaleBtns.forEach((b) => {
+      b.classList.toggle('active', Math.abs(Number(b.dataset.reflScale) - st.reflectionScale) < 0.03);
+    });
+    updateReflTelemetry(null);
+
+    // Hotzone & audio
+    if (st.selectedId !== lastClick.id) {
+      lastClick = { id: st.selectedId, info: st.selectedInfo || null };
+    }
+    if (st.hoverId !== lastHover.id) {
+      lastHover = { id: st.hoverId, info: st.hoverInfo || null };
+    }
+    updateHotzoneReadout();
+    updateAudioUI();
+  }
+
+  async function boot() {
+    const params = new URLSearchParams(window.location.search);
+    const manifestUrl = params.get('manifest') || './assets/scenes_wb2/bronze_land/wb2_manifest.json';
+
+    try {
+      soundscape = window.StarfireSoundscape
+        ? window.StarfireSoundscape.create({ layer: 'L2', weather: 'clear', muted: true, masterVolume: 0.78 })
+        : null;
+
+      engine = await window.WB2CinemaEngine.create(stageMount, {
+        manifestUrl,
+        soundscape,
+        onStateChange: syncUI,
+        onFps: (fps) => { badgeFps.textContent = fps + ' FPS'; },
+        onProgress: (done, total, label) => {
+          const pct = Math.max(4, Math.min(100, Math.round((done / Math.max(1, total)) * 100)));
+          loadingFill.style.width = pct + '%';
+          loadingSub.textContent = `${label || '加载资产'} (${done}/${total} · ${pct}%)`;
+        },
+        onHotzoneHover: (id, info) => {
+          lastHover = { id: id || 0, info: info || null };
+          updateHotzoneReadout();
+        },
+        onHotzoneClick: (id, info) => {
+          lastClick = { id: id || 0, info: info || null };
+          updateHotzoneReadout();
+        },
+      });
+
+      buildZoneMiniGrid();
+
+      // Apply URL query parameters on boot
+      const qRes = (params.get('res') || '').toLowerCase();
+      const qStage = params.get('stage');
+      const qWeather = (params.get('weather') || '').toLowerCase();
+      const qHour = params.get('hour');
+      const qShadows = params.get('shadows');
+      const qRefl = params.get('refl');
+      const qReflScale = params.get('reflScale');
+      const qLayer = (params.get('layer') || '').toLowerCase();
+
+      if (qRes === 'hd2k' || qRes === 'sd756') engine.setResMode(qRes);
+      if (qStage !== null && isFinite(Number(qStage))) engine.setAllStages(Number(qStage), { instant: true });
+      if (qWeather) engine.setWeather(qWeather, true);
+      if (qHour !== null && isFinite(Number(qHour))) engine.setHour(Number(qHour));
+      if (qShadows !== null) engine.setShadowsEnabled(qShadows !== '0' && qShadows !== 'false');
+      if (qRefl !== null) engine.setReflectionEnabled(qRefl !== '0' && qRefl !== 'false');
+      if (qReflScale !== null && isFinite(Number(qReflScale))) engine.setReflectionScale(Number(qReflScale));
+      if (qLayer === 'l3' || qLayer === 'l2') engine.setLayer(qLayer.toUpperCase(), true);
+
+      engine.renderNow();
+      readyFlag = true;
+      syncUI(engine.getState());
+      loadingOverlay.classList.add('hidden');
+    } catch (err) {
+      console.error('[WB2Flagship] Boot failed:', err);
+      loadingTitle.textContent = 'WB2 旗舰引擎初始化失败';
+      loadingSub.textContent = String(err && err.message ? err.message : err);
+      return;
+    }
+
+    // Wire UI Controls
+    btnHudCollapse.addEventListener('click', () => setHudCollapsed(true));
+    hudExpandBtn.addEventListener('click', () => setHudCollapsed(false));
+    btnResetCam.addEventListener('click', () => engine.resetCamera());
+
+    btnLayerL2.addEventListener('click', () => engine.setLayer('L2', false));
+    btnLayerL3.addEventListener('click', () => engine.setLayer('L3', false));
+    btnRes2k.addEventListener('click', () => engine.setResMode('hd2k'));
+    btnRes756.addEventListener('click', () => engine.setResMode('sd756'));
+
+    allStageBtns.forEach((b) => {
+      b.addEventListener('click', () => {
+        if (engine.getState().layer === 'L3') engine.setLayer('L2', true);
+        engine.setAllStages(Number(b.dataset.allStage), { instant: false });
+      });
+    });
+
+    hourSlider.addEventListener('input', () => engine.setHour(parseFloat(hourSlider.value)));
+    timePresetBtns.forEach((b) => {
+      b.addEventListener('click', () => engine.setHour(Number(b.dataset.hour)));
+    });
+    btnShadows.addEventListener('click', () => {
+      engine.setShadowsEnabled(!engine.getState().shadowsEnabled);
+    });
+
+    btnOidOverlay.addEventListener('click', () => {
+      engine.setObjectIdOverlay(!engine.getState().objectIdOverlay);
+    });
+    btnWalkPaths.addEventListener('click', () => {
+      engine.setWalkPathsOverlay(!engine.getState().walkPathsOverlay);
+    });
+
+    weatherBtns.forEach((b) => {
+      b.addEventListener('click', () => engine.setWeather(b.dataset.weather, false));
+    });
+    windSlider.addEventListener('input', () => engine.setWind(parseFloat(windSlider.value)));
+    btnLightning.addEventListener('click', () => engine.triggerLightning(1.0));
+
+    eventBtns.forEach((b) => {
+      b.addEventListener('click', () => engine.setEvent(b.dataset.event, { instant: false }));
+    });
+
+    btnReflToggle.addEventListener('click', () => {
+      engine.setReflectionEnabled(!engine.getState().reflectionEnabled);
+    });
+    reflScaleBtns.forEach((b) => {
+      b.addEventListener('click', () => engine.setReflectionScale(Number(b.dataset.reflScale)));
+    });
+    btnReflBench.addEventListener('click', () => {
+      const res = engine.runReflectionBenchmark(24);
+      updateReflTelemetry(res);
+    });
+
+    btnAudioMute.addEventListener('click', async () => {
+      if (!soundscape) return;
+      await soundscape.toggleMute();
+      updateAudioUI();
+    });
+    volSlider.addEventListener('input', () => {
+      if (!soundscape) return;
+      soundscape.setMasterVolume(parseFloat(volSlider.value));
+      updateAudioUI();
+    });
+  }
+
+  // Deterministic QA & Telemetry API (window.__wb2Lab)
+  window.__wb2Lab = {
+    isReady: () => readyFlag && !!(engine && engine.isReady()),
+    getState: () => engine ? engine.getState() : null,
+    getDiagnostics: () => engine ? engine.getDiagnostics() : null,
+    setCaptureFreeze: (frozen) => { if (engine) engine.setCaptureFreeze(frozen); },
+    stepFrames: (n = 15, dt = 0.05, skipRender = false) => { if (engine) engine.stepFrames(n, dt, skipRender); },
+    renderNow: () => { if (engine) engine.renderNow(); },
+    setResMode: (mode) => { if (engine) engine.setResMode(mode); },
+    setLayer: (layer, instant = true) => { if (engine) return engine.setLayer(layer, instant); return false; },
+    setAllStages: (stage, opts = { instant: true }) => { if (engine) return engine.setAllStages(stage, opts); return false; },
+    setZoneStage: (zoneId, stage, opts = { instant: true }) => { if (engine) return engine.setZoneStage(zoneId, stage, opts); return false; },
+    setHour: (hour) => { if (engine) engine.setHour(hour); },
+    setShadowsEnabled: (enabled) => { if (engine) engine.setShadowsEnabled(enabled); },
+    setObjectIdOverlay: (enabled) => { if (engine) engine.setObjectIdOverlay(enabled); },
+    setWalkPathsOverlay: (enabled) => { if (engine) engine.setWalkPathsOverlay(enabled); },
+    setWeather: (weather, instant = true) => { if (engine) engine.setWeather(weather, instant); },
+    setWind: (wind) => { if (engine) engine.setWind(wind); },
+    setEvent: (event, opts = { instant: true }) => { if (engine) engine.setEvent(event, opts); },
+    triggerLightning: (strength = 1.0, boltX) => { if (engine) engine.triggerLightning(strength, boltX); },
+    setReflectionEnabled: (enabled) => { if (engine) engine.setReflectionEnabled(enabled); },
+    setReflectionScale: (scale) => { if (engine) engine.setReflectionScale(scale); },
+    runReflectionBenchmark: (frames = 24) => {
+      if (!engine) return null;
+      const res = engine.runReflectionBenchmark(frames);
+      updateReflTelemetry(res);
+      return res;
+    },
+    setDofEnabled: (enabled) => { if (engine) engine.setDofEnabled(enabled); },
+    setCameraZoom: (zoom, focusUV) => { if (engine) engine.setCameraZoom(zoom, focusUV); },
+    resetCamera: () => { if (engine) engine.resetCamera(); },
+    setAnimPhase: (rad) => { if (engine) engine.setAnimPhase(rad); },
+    clearAnimPhase: () => { if (engine) engine.clearAnimPhase(); },
+    setRigidityTestMode: (enabled) => { if (engine) engine.setRigidityTestMode(enabled); },
+    clickCanvasUV: (u, v) => engine ? engine.clickCanvasUV(u, v) : null,
+    hoverCanvasUV: (u, v) => engine ? engine.hoverCanvasUV(u, v) : null,
+    getAudioEngine: () => soundscape,
+    setHudCollapsed: (collapsed) => setHudCollapsed(collapsed),
+    getHudOverflow: () => {
+      const hudScrollH = hudPanel ? hudPanel.scrollHeight : 0;
+      const hudClientH = hudPanel ? hudPanel.clientHeight : 0;
+      const docScrollH = document.documentElement.scrollHeight;
+      const innerH = window.innerHeight;
+      return {
+        hudScrollH,
+        hudClientH,
+        hudOverflowY: Math.max(0, hudScrollH - hudClientH),
+        docScrollH,
+        innerH,
+        docOverflowY: Math.max(0, docScrollH - innerH),
+        ok: (hudScrollH <= hudClientH) && (docScrollH <= innerH),
+      };
+    },
+  };
+
+  boot();
+})();
+</script>
+</body>
+</html>

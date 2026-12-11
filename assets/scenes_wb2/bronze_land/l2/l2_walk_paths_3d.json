@@ -1,0 +1,6298 @@
+{
+  "viewId": "l2",
+  "resolution": [
+    1344,
+    756
+  ],
+  "uvConvention": "top-down (u: 0..1 left-to-right, v: 0..1 top-to-bottom)",
+  "camera": {
+    "name": "Cam_L2",
+    "location": [
+      -11.5,
+      -59.5,
+      22.8
+    ],
+    "lensMm": 26.0,
+    "refDistMeters": 1.0
+  },
+  "validation": {
+    "raycastMisses": 0,
+    "hazardViolations": 0,
+    "waterFootViolations": 0,
+    "pairClearances": [],
+    "allPairClearancesPassed": true
+  },
+  "hazards": [
+    {
+      "id": "haz_furnace_1",
+      "kind": "cylinder",
+      "category": "furnace",
+      "center": [
+        -20.8,
+        0.4,
+        4.6
+      ],
+      "radius": 1.418,
+      "zMin": 4.199999999999999,
+      "zMax": 9.1,
+      "views": [
+        "l2"
+      ],
+      "px": [
+        331.41,
+        472.9
+      ],
+      "depth": 59.469,
+      "inFrame": true
+    },
+    {
+      "id": "haz_furnace_2",
+      "kind": "cylinder",
+      "category": "furnace",
+      "center": [
+        -18.2,
+        1.0,
+        4.6
+      ],
+      "radius": 1.552,
+      "zMin": 4.199999999999999,
+      "zMax": 9.1,
+      "views": [
+        "l2"
+      ],
+      "px": [
+        376.44,
+        467.51
+      ],
+      "depth": 60.542,
+      "inFrame": true
+    },
+    {
+      "id": "haz_furnace_3",
+      "kind": "cylinder",
+      "category": "furnace",
+      "center": [
+        -15.6,
+        0.2,
+        4.6
+      ],
+      "radius": 1.35,
+      "zMin": 4.199999999999999,
+      "zMax": 9.1,
+      "views": [
+        "l2"
+      ],
+      "px": [
+        418.7,
+        468.84
+      ],
+      "depth": 60.274,
+      "inFrame": true
+    },
+    {
+      "id": "haz_foundry_anvil",
+      "kind": "cylinder",
+      "category": "anvil",
+      "center": [
+        -18.4,
+        -2.2,
+        4.6
+      ],
+      "radius": 0.78,
+      "zMin": 4.3,
+      "zMax": 6.199999999999999,
+      "views": [
+        "l2"
+      ],
+      "px": [
+        367.74,
+        483.65
+      ],
+      "depth": 57.436,
+      "inFrame": true
+    },
+    {
+      "id": "haz_S2_BridgeBrazier_cut0",
+      "kind": "cylinder",
+      "category": "brazier",
+      "center": [
+        -4.077,
+        -11.366,
+        5.513
+      ],
+      "radius": 0.662,
+      "zMin": 5.013,
+      "zMax": 7.537,
+      "views": [
+        "l2",
+        "l3"
+      ],
+      "px": [
+        631.03,
+        504.25
+      ],
+      "depth": 51.204,
+      "inFrame": true
+    },
+    {
+      "id": "haz_S2_BridgeBrazier_cut1",
+      "kind": "cylinder",
+      "category": "brazier",
+      "center": [
+        1.519,
+        -11.59,
+        5.513
+      ],
+      "radius": 0.662,
+      "zMin": 5.013,
+      "zMax": 7.537,
+      "views": [
+        "l2",
+        "l3"
+      ],
+      "px": [
+        734.84,
+        498.72
+      ],
+      "depth": 52.062,
+      "inFrame": true
+    },
+    {
+      "id": "haz_S2_BridgeBrazier_left",
+      "kind": "cylinder",
+      "category": "brazier",
+      "center": [
+        -10.167,
+        -11.003,
+        5.173
+      ],
+      "radius": 0.605,
+      "zMin": 4.673,
+      "zMax": 7.021,
+      "views": [
+        "l2",
+        "l3"
+      ],
+      "px": [
+        514.17,
+        515.91
+      ],
+      "depth": 50.455,
+      "inFrame": true
+    },
+    {
+      "id": "haz_S2_BridgeBrazier_right",
+      "kind": "cylinder",
+      "category": "brazier",
+      "center": [
+        7.619,
+        -11.714,
+        5.173
+      ],
+      "radius": 0.605,
+      "zMin": 4.673,
+      "zMax": 7.021,
+      "views": [
+        "l2",
+        "l3"
+      ],
+      "px": [
+        843.12,
+        498.11
+      ],
+      "depth": 53.184,
+      "inFrame": true
+    },
+    {
+      "id": "haz_wh_l1",
+      "kind": "aabb",
+      "category": "building_wall",
+      "center": [
+        -14.1,
+        -15.2,
+        3.9
+      ],
+      "halfExtents": [
+        1.85,
+        2.25,
+        2.0
+      ],
+      "zMin": 1.8,
+      "zMax": 6.0,
+      "views": [
+        "l2",
+        "l3"
+      ],
+      "px": [
+        434.59,
+        577.46
+      ],
+      "depth": 45.946,
+      "inFrame": true
+    },
+    {
+      "id": "haz_wh_l2",
+      "kind": "aabb",
+      "category": "building_wall",
+      "center": [
+        -14.2,
+        -21.4,
+        3.8
+      ],
+      "halfExtents": [
+        1.85,
+        2.15,
+        2.0
+      ],
+      "zMin": 1.8,
+      "zMax": 6.0,
+      "views": [
+        "l2",
+        "l3"
+      ],
+      "px": [
+        426.46,
+        640.61
+      ],
+      "depth": 40.004,
+      "inFrame": true
+    },
+    {
+      "id": "haz_S2_AwningL_post0",
+      "kind": "cylinder",
+      "category": "awning_post",
+      "center": [
+        -10.585,
+        -17.189,
+        1.55
+      ],
+      "radius": 0.36,
+      "zMin": 1.25,
+      "zMax": 3.571,
+      "views": [
+        "l2",
+        "l3"
+      ],
+      "px": [
+        513.1,
+        635.75
+      ],
+      "depth": 45.208,
+      "inFrame": true
+    },
+    {
+      "id": "haz_S2_AwningL_post1",
+      "kind": "cylinder",
+      "category": "awning_post",
+      "center": [
+        -8.607,
+        -17.109,
+        1.55
+      ],
+      "radius": 0.36,
+      "zMin": 1.25,
+      "zMax": 3.571,
+      "views": [
+        "l2",
+        "l3"
+      ],
+      "px": [
+        555.58,
+        631.09
+      ],
+      "depth": 45.664,
+      "inFrame": true
+    },
+    {
+      "id": "haz_S2_AwningL_post2",
+      "kind": "cylinder",
+      "category": "awning_post",
+      "center": [
+        -8.715,
+        -14.411,
+        1.55
+      ],
+      "radius": 0.36,
+      "zMin": 1.25,
+      "zMax": 3.994,
+      "views": [
+        "l2",
+        "l3"
+      ],
+      "px": [
+        548.99,
+        606.51
+      ],
+      "depth": 48.229,
+      "inFrame": true
+    },
+    {
+      "id": "haz_S2_AwningL_post3",
+      "kind": "cylinder",
+      "category": "awning_post",
+      "center": [
+        -10.693,
+        -14.491,
+        1.55
+      ],
+      "radius": 0.36,
+      "zMin": 1.25,
+      "zMax": 3.994,
+      "views": [
+        "l2",
+        "l3"
+      ],
+      "px": [
+        508.73,
+        610.68
+      ],
+      "depth": 47.773,
+      "inFrame": true
+    },
+    {
+      "id": "haz_S2_BarrelsL1",
+      "kind": "cylinder",
+      "category": "barrels_amphorae",
+      "center": [
+        -9.15,
+        -18.2,
+        1.55
+      ],
+      "radius": 0.78,
+      "zMin": 1.25,
+      "zMax": 3.05,
+      "views": [
+        "l2",
+        "l3"
+      ],
+      "px": [
+        545.63,
+        643.02
+      ],
+      "depth": 44.514,
+      "inFrame": true
+    },
+    {
+      "id": "haz_S2_BarrelsL2",
+      "kind": "cylinder",
+      "category": "barrels_amphorae",
+      "center": [
+        -9.85,
+        -24.4,
+        1.55
+      ],
+      "radius": 0.78,
+      "zMin": 1.25,
+      "zMax": 3.05,
+      "views": [
+        "l2",
+        "l3"
+      ],
+      "px": [
+        539.02,
+        717.97
+      ],
+      "depth": 38.436,
+      "inFrame": true
+    },
+    {
+      "id": "haz_moor_-7.6_-23.2",
+      "kind": "cylinder",
+      "category": "mooring_post",
+      "center": [
+        -7.6,
+        -23.2,
+        1.15
+      ],
+      "radius": 0.44,
+      "zMin": 0.0,
+      "zMax": 2.4,
+      "views": [
+        "l2",
+        "l3"
+      ],
+      "px": [
+        592.25,
+        705.07
+      ],
+      "depth": 40.102,
+      "inFrame": true
+    },
+    {
+      "id": "haz_moor_-7.6_-20.4",
+      "kind": "cylinder",
+      "category": "mooring_post",
+      "center": [
+        -7.6,
+        -20.4,
+        1.15
+      ],
+      "radius": 0.44,
+      "zMin": 0.0,
+      "zMax": 2.4,
+      "views": [
+        "l2",
+        "l3"
+      ],
+      "px": [
+        584.8,
+        671.44
+      ],
+      "depth": 42.786,
+      "inFrame": true
+    },
+    {
+      "id": "haz_moor_-5.1_-23.2",
+      "kind": "cylinder",
+      "category": "mooring_post",
+      "center": [
+        -5.1,
+        -23.2,
+        1.15
+      ],
+      "radius": 0.44,
+      "zMin": 0.0,
+      "zMax": 2.4,
+      "views": [
+        "l2",
+        "l3"
+      ],
+      "px": [
+        651.83,
+        698.74
+      ],
+      "depth": 40.581,
+      "inFrame": true
+    },
+    {
+      "id": "haz_moor_-5.1_-20.4",
+      "kind": "cylinder",
+      "category": "mooring_post",
+      "center": [
+        -5.1,
+        -20.4,
+        1.15
+      ],
+      "radius": 0.44,
+      "zMin": 0.0,
+      "zMax": 2.4,
+      "views": [
+        "l2",
+        "l3"
+      ],
+      "px": [
+        640.76,
+        665.88
+      ],
+      "depth": 43.265,
+      "inFrame": true
+    },
+    {
+      "id": "haz_moor_-2.4_-23.2",
+      "kind": "cylinder",
+      "category": "mooring_post",
+      "center": [
+        -2.4,
+        -23.2,
+        1.15
+      ],
+      "radius": 0.44,
+      "zMin": 0.0,
+      "zMax": 2.4,
+      "views": [
+        "l2",
+        "l3"
+      ],
+      "px": [
+        714.61,
+        692.07
+      ],
+      "depth": 41.099,
+      "inFrame": true
+    },
+    {
+      "id": "haz_moor_-2.4_-20.4",
+      "kind": "cylinder",
+      "category": "mooring_post",
+      "center": [
+        -2.4,
+        -20.4,
+        1.15
+      ],
+      "radius": 0.44,
+      "zMin": 0.0,
+      "zMax": 2.4,
+      "views": [
+        "l2",
+        "l3"
+      ],
+      "px": [
+        699.83,
+        660.0
+      ],
+      "depth": 43.783,
+      "inFrame": true
+    },
+    {
+      "id": "haz_wh_r1",
+      "kind": "aabb",
+      "category": "building_wall",
+      "center": [
+        12.8,
+        -14.2,
+        3.1
+      ],
+      "halfExtents": [
+        1.85,
+        1.95,
+        2.0
+      ],
+      "zMin": 1.2,
+      "zMax": 5.5,
+      "views": [
+        "l2",
+        "l3"
+      ],
+      "px": [
+        949.73,
+        543.53
+      ],
+      "depth": 52.23,
+      "inFrame": true
+    },
+    {
+      "id": "haz_wh_r2",
+      "kind": "aabb",
+      "category": "building_wall",
+      "center": [
+        12.8,
+        -19.2,
+        3.0
+      ],
+      "halfExtents": [
+        1.75,
+        1.85,
+        2.0
+      ],
+      "zMin": 1.2,
+      "zMax": 5.5,
+      "views": [
+        "l2",
+        "l3"
+      ],
+      "px": [
+        997.71,
+        583.28
+      ],
+      "depth": 47.458,
+      "inFrame": true
+    },
+    {
+      "id": "haz_S2_AwningR_post0",
+      "kind": "cylinder",
+      "category": "awning_post",
+      "center": [
+        7.844,
+        -16.421,
+        1.75
+      ],
+      "radius": 0.36,
+      "zMin": 1.45,
+      "zMax": 3.685,
+      "views": [
+        "l2",
+        "l3"
+      ],
+      "px": [
+        878.56,
+        591.82
+      ],
+      "depth": 49.435,
+      "inFrame": true
+    },
+    {
+      "id": "haz_S2_AwningR_post1",
+      "kind": "cylinder",
+      "category": "awning_post",
+      "center": [
+        9.416,
+        -16.515,
+        1.75
+      ],
+      "radius": 0.36,
+      "zMin": 1.45,
+      "zMax": 3.685,
+      "views": [
+        "l2",
+        "l3"
+      ],
+      "px": [
+        908.18,
+        590.02
+      ],
+      "depth": 49.647,
+      "inFrame": true
+    },
+    {
+      "id": "haz_S2_AwningR_post2",
+      "kind": "cylinder",
+      "category": "awning_post",
+      "center": [
+        9.556,
+        -14.179,
+        1.75
+      ],
+      "radius": 0.36,
+      "zMin": 1.45,
+      "zMax": 4.09,
+      "views": [
+        "l2",
+        "l3"
+      ],
+      "px": [
+        891.87,
+        571.64
+      ],
+      "depth": 51.913,
+      "inFrame": true
+    },
+    {
+      "id": "haz_S2_AwningR_post3",
+      "kind": "cylinder",
+      "category": "awning_post",
+      "center": [
+        7.984,
+        -14.085,
+        1.75
+      ],
+      "radius": 0.36,
+      "zMin": 1.45,
+      "zMax": 4.09,
+      "views": [
+        "l2",
+        "l3"
+      ],
+      "px": [
+        863.48,
+        573.29
+      ],
+      "depth": 51.701,
+      "inFrame": true
+    },
+    {
+      "id": "haz_S2_BarrelsR",
+      "kind": "cylinder",
+      "category": "barrels_amphorae",
+      "center": [
+        8.45,
+        -17.55,
+        1.75
+      ],
+      "radius": 0.78,
+      "zMin": 1.45,
+      "zMax": 3.25,
+      "views": [
+        "l2",
+        "l3"
+      ],
+      "px": [
+        899.01,
+        600.25
+      ],
+      "depth": 48.469,
+      "inFrame": true
+    },
+    {
+      "id": "haz_jettyR_5.5_-20.25",
+      "kind": "cylinder",
+      "category": "mooring_post",
+      "center": [
+        5.5,
+        -20.25,
+        0.95
+      ],
+      "radius": 0.34,
+      "zMin": 0.0,
+      "zMax": 2.0,
+      "views": [
+        "l2",
+        "l3"
+      ],
+      "px": [
+        863.48,
+        646.01
+      ],
+      "depth": 45.484,
+      "inFrame": true
+    },
+    {
+      "id": "haz_jettyR_5.5_-18.55",
+      "kind": "cylinder",
+      "category": "mooring_post",
+      "center": [
+        5.5,
+        -18.55,
+        0.95
+      ],
+      "radius": 0.34,
+      "zMin": 0.0,
+      "zMax": 2.0,
+      "views": [
+        "l2",
+        "l3"
+      ],
+      "px": [
+        849.99,
+        629.52
+      ],
+      "depth": 47.113,
+      "inFrame": true
+    },
+    {
+      "id": "haz_jettyR_7.6_-20.25",
+      "kind": "cylinder",
+      "category": "mooring_post",
+      "center": [
+        7.6,
+        -20.25,
+        0.95
+      ],
+      "radius": 0.34,
+      "zMin": 0.0,
+      "zMax": 2.0,
+      "views": [
+        "l2",
+        "l3"
+      ],
+      "px": [
+        905.36,
+        641.83
+      ],
+      "depth": 45.886,
+      "inFrame": true
+    },
+    {
+      "id": "haz_jettyR_7.6_-18.55",
+      "kind": "cylinder",
+      "category": "mooring_post",
+      "center": [
+        7.6,
+        -18.55,
+        0.95
+      ],
+      "radius": 0.34,
+      "zMin": 0.0,
+      "zMax": 2.0,
+      "views": [
+        "l2",
+        "l3"
+      ],
+      "px": [
+        890.54,
+        625.61
+      ],
+      "depth": 47.516,
+      "inFrame": true
+    },
+    {
+      "id": "haz_harbor_lantern",
+      "kind": "cylinder",
+      "category": "lantern_post",
+      "center": [
+        -7.95,
+        -23.1,
+        1.15
+      ],
+      "radius": 0.52,
+      "zMin": 0.7499999999999999,
+      "zMax": 4.1,
+      "views": [
+        "l2",
+        "l3"
+      ],
+      "px": [
+        583.53,
+        704.69
+      ],
+      "depth": 40.131,
+      "inFrame": true
+    }
+  ],
+  "routes": [
+    {
+      "id": "l2_bridge_road",
+      "label": "3-Arch Stone Bridge Roadway",
+      "zh": "三拱石桥通道",
+      "color": "#FFD447",
+      "occluderId": 11,
+      "allowedWalkSurfaces": [
+        "WS_BridgeRoad"
+      ],
+      "totalLength3dMeters": 16.82,
+      "minHazardClearanceM": 0.967,
+      "hazardViolations": 0,
+      "depthRange": [
+        52.15,
+        54.72
+      ],
+      "scaleRange": [
+        0.018,
+        0.019
+      ],
+      "points": [
+        {
+          "world": [
+            -9.607,
+            -9.514,
+            4.434
+          ],
+          "u": 0.38994,
+          "v": 0.68615,
+          "px": [
+            524.07,
+            518.73
+          ],
+          "depth": 52.146,
+          "perspectiveScale": 0.0192,
+          "occluderId": 11,
+          "walkSurface": "WS_BridgeRoad",
+          "screenId": -1,
+          "normalZ": 0.997,
+          "hazardClearanceM": 0.986,
+          "closestHazard": "haz_S2_BridgeBrazier_left",
+          "dist3d": 0.0,
+          "t": 0.0
+        },
+        {
+          "world": [
+            -9.441,
+            -9.521,
+            4.447
+          ],
+          "u": 0.39226,
+          "v": 0.68562,
+          "px": [
+            527.2,
+            518.33
+          ],
+          "depth": 52.168,
+          "perspectiveScale": 0.0192,
+          "occluderId": 11,
+          "walkSurface": "WS_BridgeRoad",
+          "screenId": -1,
+          "normalZ": 0.997,
+          "hazardClearanceM": 1.046,
+          "closestHazard": "haz_S2_BridgeBrazier_left",
+          "dist3d": 0.167,
+          "t": 0.00993
+        },
+        {
+          "world": [
+            -9.227,
+            -9.529,
+            4.464
+          ],
+          "u": 0.39525,
+          "v": 0.68494,
+          "px": [
+            531.21,
+            517.82
+          ],
+          "depth": 52.198,
+          "perspectiveScale": 0.0192,
+          "occluderId": 11,
+          "walkSurface": "WS_BridgeRoad",
+          "screenId": -1,
+          "normalZ": 0.997,
+          "hazardClearanceM": 1.143,
+          "closestHazard": "haz_S2_BridgeBrazier_left",
+          "dist3d": 0.382,
+          "t": 0.02271
+        },
+        {
+          "world": [
+            -8.974,
+            -9.539,
+            4.483
+          ],
+          "u": 0.39878,
+          "v": 0.68416,
+          "px": [
+            535.96,
+            517.22
+          ],
+          "depth": 52.233,
+          "perspectiveScale": 0.0191,
+          "occluderId": 11,
+          "walkSurface": "WS_BridgeRoad",
+          "screenId": -1,
+          "normalZ": 0.9974,
+          "hazardClearanceM": 1.284,
+          "closestHazard": "haz_S2_BridgeBrazier_left",
+          "dist3d": 0.636,
+          "t": 0.03782
+        },
+        {
+          "world": [
+            -8.69,
+            -9.551,
+            4.504
+          ],
+          "u": 0.40273,
+          "v": 0.6833,
+          "px": [
+            541.27,
+            516.57
+          ],
+          "depth": 52.272,
+          "perspectiveScale": 0.0191,
+          "occluderId": 11,
+          "walkSurface": "WS_BridgeRoad",
+          "screenId": -1,
+          "normalZ": 0.9974,
+          "hazardClearanceM": 1.467,
+          "closestHazard": "haz_S2_BridgeBrazier_left",
+          "dist3d": 0.921,
+          "t": 0.05477
+        },
+        {
+          "world": [
+            -8.383,
+            -9.563,
+            4.525
+          ],
+          "u": 0.40699,
+          "v": 0.68238,
+          "px": [
+            546.99,
+            515.88
+          ],
+          "depth": 52.314,
+          "perspectiveScale": 0.0191,
+          "occluderId": 11,
+          "walkSurface": "WS_BridgeRoad",
+          "screenId": -1,
+          "normalZ": 0.9978,
+          "hazardClearanceM": 1.687,
+          "closestHazard": "haz_S2_BridgeBrazier_left",
+          "dist3d": 1.228,
+          "t": 0.07302
+        },
+        {
+          "world": [
+            -8.063,
+            -9.576,
+            4.546
+          ],
+          "u": 0.41143,
+          "v": 0.68146,
+          "px": [
+            552.97,
+            515.18
+          ],
+          "depth": 52.359,
+          "perspectiveScale": 0.0191,
+          "occluderId": 11,
+          "walkSurface": "WS_BridgeRoad",
+          "screenId": -1,
+          "normalZ": 0.9978,
+          "hazardClearanceM": 1.937,
+          "closestHazard": "haz_S2_BridgeBrazier_left",
+          "dist3d": 1.549,
+          "t": 0.09211
+        },
+        {
+          "world": [
+            -7.737,
+            -9.589,
+            4.567
+          ],
+          "u": 0.41595,
+          "v": 0.68054,
+          "px": [
+            559.04,
+            514.49
+          ],
+          "depth": 52.404,
+          "perspectiveScale": 0.0191,
+          "occluderId": 11,
+          "walkSurface": "WS_BridgeRoad",
+          "screenId": -1,
+          "normalZ": 0.9982,
+          "hazardClearanceM": 2.206,
+          "closestHazard": "haz_S2_BridgeBrazier_left",
+          "dist3d": 1.876,
+          "t": 0.11155
+        },
+        {
+          "world": [
+            -7.414,
+            -9.602,
+            4.587
+          ],
+          "u": 0.42042,
+          "v": 0.67965,
+          "px": [
+            565.04,
+            513.82
+          ],
+          "depth": 52.45,
+          "perspectiveScale": 0.0191,
+          "occluderId": 11,
+          "walkSurface": "WS_BridgeRoad",
+          "screenId": -1,
+          "normalZ": 0.9982,
+          "hazardClearanceM": 2.484,
+          "closestHazard": "haz_S2_BridgeBrazier_left",
+          "dist3d": 2.2,
+          "t": 0.13082
+        },
+        {
+          "world": [
+            -7.102,
+            -9.614,
+            4.605
+          ],
+          "u": 0.42473,
+          "v": 0.67882,
+          "px": [
+            570.83,
+            513.19
+          ],
+          "depth": 52.494,
+          "perspectiveScale": 0.019,
+          "occluderId": 11,
+          "walkSurface": "WS_BridgeRoad",
+          "screenId": -1,
+          "normalZ": 0.9985,
+          "hazardClearanceM": 2.76,
+          "closestHazard": "haz_S2_BridgeBrazier_left",
+          "dist3d": 2.513,
+          "t": 0.14943
+        },
+        {
+          "world": [
+            -6.81,
+            -9.626,
+            4.621
+          ],
+          "u": 0.42876,
+          "v": 0.67806,
+          "px": [
+            576.25,
+            512.62
+          ],
+          "depth": 52.535,
+          "perspectiveScale": 0.019,
+          "occluderId": 11,
+          "walkSurface": "WS_BridgeRoad",
+          "screenId": -1,
+          "normalZ": 0.9985,
+          "hazardClearanceM": 2.578,
+          "closestHazard": "haz_S2_BridgeBrazier_cut0",
+          "dist3d": 2.806,
+          "t": 0.16685
+        },
+        {
+          "world": [
+            -6.53,
+            -9.637,
+            4.635
+          ],
+          "u": 0.43261,
+          "v": 0.67736,
+          "px": [
+            581.43,
+            512.08
+          ],
+          "depth": 52.575,
+          "perspectiveScale": 0.019,
+          "occluderId": 11,
+          "walkSurface": "WS_BridgeRoad",
+          "screenId": -1,
+          "normalZ": 0.9988,
+          "hazardClearanceM": 2.339,
+          "closestHazard": "haz_S2_BridgeBrazier_cut0",
+          "dist3d": 3.086,
+          "t": 0.1835
+        },
+        {
+          "world": [
+            -6.25,
+            -9.648,
+            4.649
+          ],
+          "u": 0.43646,
+          "v": 0.67667,
+          "px": [
+            586.6,
+            511.56
+          ],
+          "depth": 52.615,
+          "perspectiveScale": 0.019,
+          "occluderId": 11,
+          "walkSurface": "WS_BridgeRoad",
+          "screenId": -1,
+          "normalZ": 0.9988,
+          "hazardClearanceM": 2.108,
+          "closestHazard": "haz_S2_BridgeBrazier_cut0",
+          "dist3d": 3.366,
+          "t": 0.20015
+        },
+        {
+          "world": [
+            -5.971,
+            -9.66,
+            4.662
+          ],
+          "u": 0.4403,
+          "v": 0.67599,
+          "px": [
+            591.76,
+            511.05
+          ],
+          "depth": 52.655,
+          "perspectiveScale": 0.019,
+          "occluderId": 11,
+          "walkSurface": "WS_BridgeRoad",
+          "screenId": -1,
+          "normalZ": 0.9991,
+          "hazardClearanceM": 1.887,
+          "closestHazard": "haz_S2_BridgeBrazier_cut0",
+          "dist3d": 3.647,
+          "t": 0.21686
+        },
+        {
+          "world": [
+            -5.691,
+            -9.671,
+            4.674
+          ],
+          "u": 0.44414,
+          "v": 0.67535,
+          "px": [
+            596.92,
+            510.56
+          ],
+          "depth": 52.696,
+          "perspectiveScale": 0.019,
+          "occluderId": 11,
+          "walkSurface": "WS_BridgeRoad",
+          "screenId": -1,
+          "normalZ": 0.9991,
+          "hazardClearanceM": 1.679,
+          "closestHazard": "haz_S2_BridgeBrazier_cut0",
+          "dist3d": 3.927,
+          "t": 0.23351
+        },
+        {
+          "world": [
+            -5.411,
+            -9.682,
+            4.686
+          ],
+          "u": 0.44797,
+          "v": 0.6747,
+          "px": [
+            602.07,
+            510.08
+          ],
+          "depth": 52.736,
+          "perspectiveScale": 0.019,
+          "occluderId": 11,
+          "walkSurface": "WS_BridgeRoad",
+          "screenId": -1,
+          "normalZ": 0.9993,
+          "hazardClearanceM": 1.486,
+          "closestHazard": "haz_S2_BridgeBrazier_cut0",
+          "dist3d": 4.207,
+          "t": 0.25016
+        },
+        {
+          "world": [
+            -5.131,
+            -9.693,
+            4.697
+          ],
+          "u": 0.45179,
+          "v": 0.6741,
+          "px": [
+            607.21,
+            509.62
+          ],
+          "depth": 52.777,
+          "perspectiveScale": 0.0189,
+          "occluderId": 11,
+          "walkSurface": "WS_BridgeRoad",
+          "screenId": -1,
+          "normalZ": 0.9993,
+          "hazardClearanceM": 1.315,
+          "closestHazard": "haz_S2_BridgeBrazier_cut0",
+          "dist3d": 4.487,
+          "t": 0.26681
+        },
+        {
+          "world": [
+            -4.851,
+            -9.704,
+            4.707
+          ],
+          "u": 0.45561,
+          "v": 0.67349,
+          "px": [
+            612.34,
+            509.16
+          ],
+          "depth": 52.818,
+          "perspectiveScale": 0.0189,
+          "occluderId": 11,
+          "walkSurface": "WS_BridgeRoad",
+          "screenId": -1,
+          "normalZ": 0.9993,
+          "hazardClearanceM": 1.171,
+          "closestHazard": "haz_S2_BridgeBrazier_cut0",
+          "dist3d": 4.768,
+          "t": 0.28352
+        },
+        {
+          "world": [
+            -4.572,
+            -9.716,
+            4.716
+          ],
+          "u": 0.45942,
+          "v": 0.67292,
+          "px": [
+            617.47,
+            508.72
+          ],
+          "depth": 52.859,
+          "perspectiveScale": 0.0189,
+          "occluderId": 11,
+          "walkSurface": "WS_BridgeRoad",
+          "screenId": -1,
+          "normalZ": 0.9995,
+          "hazardClearanceM": 1.061,
+          "closestHazard": "haz_S2_BridgeBrazier_cut0",
+          "dist3d": 5.048,
+          "t": 0.30017
+        },
+        {
+          "world": [
+            -4.292,
+            -9.727,
+            4.725
+          ],
+          "u": 0.46323,
+          "v": 0.67235,
+          "px": [
+            622.58,
+            508.3
+          ],
+          "depth": 52.9,
+          "perspectiveScale": 0.0189,
+          "occluderId": 11,
+          "walkSurface": "WS_BridgeRoad",
+          "screenId": -1,
+          "normalZ": 0.9995,
+          "hazardClearanceM": 0.991,
+          "closestHazard": "haz_S2_BridgeBrazier_cut0",
+          "dist3d": 5.328,
+          "t": 0.31682
+        },
+        {
+          "world": [
+            -4.012,
+            -9.738,
+            4.732
+          ],
+          "u": 0.46703,
+          "v": 0.67181,
+          "px": [
+            627.69,
+            507.89
+          ],
+          "depth": 52.941,
+          "perspectiveScale": 0.0189,
+          "occluderId": 11,
+          "walkSurface": "WS_BridgeRoad",
+          "screenId": -1,
+          "normalZ": 0.9997,
+          "hazardClearanceM": 0.967,
+          "closestHazard": "haz_S2_BridgeBrazier_cut0",
+          "dist3d": 5.608,
+          "t": 0.33347
+        },
+        {
+          "world": [
+            -3.732,
+            -9.749,
+            4.74
+          ],
+          "u": 0.47083,
+          "v": 0.67128,
+          "px": [
+            632.79,
+            507.49
+          ],
+          "depth": 52.982,
+          "perspectiveScale": 0.0189,
+          "occluderId": 11,
+          "walkSurface": "WS_BridgeRoad",
+          "screenId": -1,
+          "normalZ": 0.9997,
+          "hazardClearanceM": 0.991,
+          "closestHazard": "haz_S2_BridgeBrazier_cut0",
+          "dist3d": 5.888,
+          "t": 0.35012
+        },
+        {
+          "world": [
+            -3.452,
+            -9.76,
+            4.746
+          ],
+          "u": 0.47462,
+          "v": 0.67078,
+          "px": [
+            637.89,
+            507.11
+          ],
+          "depth": 53.024,
+          "perspectiveScale": 0.0189,
+          "occluderId": 11,
+          "walkSurface": "WS_BridgeRoad",
+          "screenId": -1,
+          "normalZ": 0.9998,
+          "hazardClearanceM": 1.061,
+          "closestHazard": "haz_S2_BridgeBrazier_cut0",
+          "dist3d": 6.168,
+          "t": 0.36677
+        },
+        {
+          "world": [
+            -3.173,
+            -9.772,
+            4.751
+          ],
+          "u": 0.4784,
+          "v": 0.67028,
+          "px": [
+            642.97,
+            506.73
+          ],
+          "depth": 53.066,
+          "perspectiveScale": 0.0188,
+          "occluderId": 11,
+          "walkSurface": "WS_BridgeRoad",
+          "screenId": -1,
+          "normalZ": 0.9998,
+          "hazardClearanceM": 1.171,
+          "closestHazard": "haz_S2_BridgeBrazier_cut0",
+          "dist3d": 6.448,
+          "t": 0.38342
+        },
+        {
+          "world": [
+            -2.893,
+            -9.783,
+            4.756
+          ],
+          "u": 0.48218,
+          "v": 0.66981,
+          "px": [
+            648.05,
+            506.38
+          ],
+          "depth": 53.108,
+          "perspectiveScale": 0.0188,
+          "occluderId": 11,
+          "walkSurface": "WS_BridgeRoad",
+          "screenId": -1,
+          "normalZ": 0.9999,
+          "hazardClearanceM": 1.315,
+          "closestHazard": "haz_S2_BridgeBrazier_cut0",
+          "dist3d": 6.728,
+          "t": 0.40007
+        },
+        {
+          "world": [
+            -2.613,
+            -9.794,
+            4.76
+          ],
+          "u": 0.48595,
+          "v": 0.66936,
+          "px": [
+            653.12,
+            506.04
+          ],
+          "depth": 53.15,
+          "perspectiveScale": 0.0188,
+          "occluderId": 11,
+          "walkSurface": "WS_BridgeRoad",
+          "screenId": -1,
+          "normalZ": 0.9999,
+          "hazardClearanceM": 1.486,
+          "closestHazard": "haz_S2_BridgeBrazier_cut0",
+          "dist3d": 7.008,
+          "t": 0.41671
+        },
+        {
+          "world": [
+            -2.333,
+            -9.805,
+            4.764
+          ],
+          "u": 0.48972,
+          "v": 0.66892,
+          "px": [
+            658.18,
+            505.7
+          ],
+          "depth": 53.192,
+          "perspectiveScale": 0.0188,
+          "occluderId": 11,
+          "walkSurface": "WS_BridgeRoad",
+          "screenId": -1,
+          "normalZ": 1.0,
+          "hazardClearanceM": 1.678,
+          "closestHazard": "haz_S2_BridgeBrazier_cut0",
+          "dist3d": 7.289,
+          "t": 0.43342
+        },
+        {
+          "world": [
+            -2.053,
+            -9.816,
+            4.766
+          ],
+          "u": 0.49348,
+          "v": 0.6685,
+          "px": [
+            663.24,
+            505.39
+          ],
+          "depth": 53.234,
+          "perspectiveScale": 0.0188,
+          "occluderId": 11,
+          "walkSurface": "WS_BridgeRoad",
+          "screenId": -1,
+          "normalZ": 1.0,
+          "hazardClearanceM": 1.887,
+          "closestHazard": "haz_S2_BridgeBrazier_cut0",
+          "dist3d": 7.569,
+          "t": 0.45007
+        },
+        {
+          "world": [
+            -1.774,
+            -9.828,
+            4.768
+          ],
+          "u": 0.49723,
+          "v": 0.6681,
+          "px": [
+            668.28,
+            505.08
+          ],
+          "depth": 53.277,
+          "perspectiveScale": 0.0188,
+          "occluderId": 11,
+          "walkSurface": "WS_BridgeRoad",
+          "screenId": -1,
+          "normalZ": 1.0,
+          "hazardClearanceM": 2.108,
+          "closestHazard": "haz_S2_BridgeBrazier_cut0",
+          "dist3d": 7.849,
+          "t": 0.46672
+        },
+        {
+          "world": [
+            -1.494,
+            -9.839,
+            4.769
+          ],
+          "u": 0.50098,
+          "v": 0.66772,
+          "px": [
+            673.32,
+            504.8
+          ],
+          "depth": 53.319,
+          "perspectiveScale": 0.0188,
+          "occluderId": 11,
+          "walkSurface": "WS_BridgeRoad",
+          "screenId": -1,
+          "normalZ": 1.0,
+          "hazardClearanceM": 2.339,
+          "closestHazard": "haz_S2_BridgeBrazier_cut0",
+          "dist3d": 8.129,
+          "t": 0.48337
+        },
+        {
+          "world": [
+            -1.214,
+            -9.85,
+            4.77
+          ],
+          "u": 0.50472,
+          "v": 0.66735,
+          "px": [
+            678.35,
+            504.51
+          ],
+          "depth": 53.362,
+          "perspectiveScale": 0.0187,
+          "occluderId": 11,
+          "walkSurface": "WS_BridgeRoad",
+          "screenId": -1,
+          "normalZ": 1.0,
+          "hazardClearanceM": 2.578,
+          "closestHazard": "haz_S2_BridgeBrazier_cut0",
+          "dist3d": 8.409,
+          "t": 0.50002
+        },
+        {
+          "world": [
+            -0.934,
+            -9.861,
+            4.769
+          ],
+          "u": 0.50846,
+          "v": 0.66701,
+          "px": [
+            683.37,
+            504.26
+          ],
+          "depth": 53.405,
+          "perspectiveScale": 0.0187,
+          "occluderId": 11,
+          "walkSurface": "WS_BridgeRoad",
+          "screenId": -1,
+          "normalZ": 1.0,
+          "hazardClearanceM": 2.339,
+          "closestHazard": "haz_S2_BridgeBrazier_cut1",
+          "dist3d": 8.689,
+          "t": 0.51667
+        },
+        {
+          "world": [
+            -0.654,
+            -9.872,
+            4.768
+          ],
+          "u": 0.51219,
+          "v": 0.66667,
+          "px": [
+            688.38,
+            504.0
+          ],
+          "depth": 53.448,
+          "perspectiveScale": 0.0187,
+          "occluderId": 11,
+          "walkSurface": "WS_BridgeRoad",
+          "screenId": -1,
+          "normalZ": 1.0,
+          "hazardClearanceM": 2.108,
+          "closestHazard": "haz_S2_BridgeBrazier_cut1",
+          "dist3d": 8.969,
+          "t": 0.53332
+        },
+        {
+          "world": [
+            -0.375,
+            -9.884,
+            4.766
+          ],
+          "u": 0.51592,
+          "v": 0.66636,
+          "px": [
+            693.39,
+            503.77
+          ],
+          "depth": 53.492,
+          "perspectiveScale": 0.0187,
+          "occluderId": 11,
+          "walkSurface": "WS_BridgeRoad",
+          "screenId": -1,
+          "normalZ": 1.0,
+          "hazardClearanceM": 1.887,
+          "closestHazard": "haz_S2_BridgeBrazier_cut1",
+          "dist3d": 9.249,
+          "t": 0.54997
+        },
+        {
+          "world": [
+            -0.095,
+            -9.895,
+            4.764
+          ],
+          "u": 0.51963,
+          "v": 0.66606,
+          "px": [
+            698.39,
+            503.54
+          ],
+          "depth": 53.535,
+          "perspectiveScale": 0.0187,
+          "occluderId": 11,
+          "walkSurface": "WS_BridgeRoad",
+          "screenId": -1,
+          "normalZ": 1.0,
+          "hazardClearanceM": 1.679,
+          "closestHazard": "haz_S2_BridgeBrazier_cut1",
+          "dist3d": 9.529,
+          "t": 0.56662
+        },
+        {
+          "world": [
+            0.185,
+            -9.906,
+            4.76
+          ],
+          "u": 0.52335,
+          "v": 0.66579,
+          "px": [
+            703.38,
+            503.34
+          ],
+          "depth": 53.579,
+          "perspectiveScale": 0.0187,
+          "occluderId": 11,
+          "walkSurface": "WS_BridgeRoad",
+          "screenId": -1,
+          "normalZ": 0.9999,
+          "hazardClearanceM": 1.486,
+          "closestHazard": "haz_S2_BridgeBrazier_cut1",
+          "dist3d": 9.809,
+          "t": 0.58327
+        },
+        {
+          "world": [
+            0.465,
+            -9.917,
+            4.756
+          ],
+          "u": 0.52705,
+          "v": 0.66553,
+          "px": [
+            708.36,
+            503.14
+          ],
+          "depth": 53.622,
+          "perspectiveScale": 0.0186,
+          "occluderId": 11,
+          "walkSurface": "WS_BridgeRoad",
+          "screenId": -1,
+          "normalZ": 0.9999,
+          "hazardClearanceM": 1.315,
+          "closestHazard": "haz_S2_BridgeBrazier_cut1",
+          "dist3d": 10.089,
+          "t": 0.59992
+        },
+        {
+          "world": [
+            0.745,
+            -9.928,
+            4.751
+          ],
+          "u": 0.53075,
+          "v": 0.66528,
+          "px": [
+            713.33,
+            502.95
+          ],
+          "depth": 53.666,
+          "perspectiveScale": 0.0186,
+          "occluderId": 11,
+          "walkSurface": "WS_BridgeRoad",
+          "screenId": -1,
+          "normalZ": 0.9998,
+          "hazardClearanceM": 1.171,
+          "closestHazard": "haz_S2_BridgeBrazier_cut1",
+          "dist3d": 10.369,
+          "t": 0.61657
+        },
+        {
+          "world": [
+            1.024,
+            -9.94,
+            4.746
+          ],
+          "u": 0.53444,
+          "v": 0.66506,
+          "px": [
+            718.29,
+            502.78
+          ],
+          "depth": 53.71,
+          "perspectiveScale": 0.0186,
+          "occluderId": 11,
+          "walkSurface": "WS_BridgeRoad",
+          "screenId": -1,
+          "normalZ": 0.9998,
+          "hazardClearanceM": 1.061,
+          "closestHazard": "haz_S2_BridgeBrazier_cut1",
+          "dist3d": 10.649,
+          "t": 0.63322
+        },
+        {
+          "world": [
+            1.304,
+            -9.951,
+            4.74
+          ],
+          "u": 0.53813,
+          "v": 0.66485,
+          "px": [
+            723.25,
+            502.63
+          ],
+          "depth": 53.755,
+          "perspectiveScale": 0.0186,
+          "occluderId": 11,
+          "walkSurface": "WS_BridgeRoad",
+          "screenId": -1,
+          "normalZ": 0.9997,
+          "hazardClearanceM": 0.991,
+          "closestHazard": "haz_S2_BridgeBrazier_cut1",
+          "dist3d": 10.929,
+          "t": 0.64987
+        },
+        {
+          "world": [
+            1.584,
+            -9.962,
+            4.732
+          ],
+          "u": 0.54181,
+          "v": 0.66466,
+          "px": [
+            728.2,
+            502.48
+          ],
+          "depth": 53.799,
+          "perspectiveScale": 0.0186,
+          "occluderId": 11,
+          "walkSurface": "WS_BridgeRoad",
+          "screenId": -1,
+          "normalZ": 0.9997,
+          "hazardClearanceM": 0.967,
+          "closestHazard": "haz_S2_BridgeBrazier_cut1",
+          "dist3d": 11.209,
+          "t": 0.66652
+        },
+        {
+          "world": [
+            1.864,
+            -9.973,
+            4.725
+          ],
+          "u": 0.54549,
+          "v": 0.66448,
+          "px": [
+            733.14,
+            502.35
+          ],
+          "depth": 53.844,
+          "perspectiveScale": 0.0186,
+          "occluderId": 11,
+          "walkSurface": "WS_BridgeRoad",
+          "screenId": -1,
+          "normalZ": 0.9995,
+          "hazardClearanceM": 0.991,
+          "closestHazard": "haz_S2_BridgeBrazier_cut1",
+          "dist3d": 11.489,
+          "t": 0.68317
+        },
+        {
+          "world": [
+            2.144,
+            -9.984,
+            4.716
+          ],
+          "u": 0.54916,
+          "v": 0.66433,
+          "px": [
+            738.07,
+            502.23
+          ],
+          "depth": 53.888,
+          "perspectiveScale": 0.0186,
+          "occluderId": 11,
+          "walkSurface": "WS_BridgeRoad",
+          "screenId": -1,
+          "normalZ": 0.9995,
+          "hazardClearanceM": 1.061,
+          "closestHazard": "haz_S2_BridgeBrazier_cut1",
+          "dist3d": 11.77,
+          "t": 0.69988
+        },
+        {
+          "world": [
+            2.423,
+            -9.996,
+            4.707
+          ],
+          "u": 0.55282,
+          "v": 0.66418,
+          "px": [
+            742.99,
+            502.12
+          ],
+          "depth": 53.933,
+          "perspectiveScale": 0.0185,
+          "occluderId": 11,
+          "walkSurface": "WS_BridgeRoad",
+          "screenId": -1,
+          "normalZ": 0.9993,
+          "hazardClearanceM": 1.171,
+          "closestHazard": "haz_S2_BridgeBrazier_cut1",
+          "dist3d": 12.05,
+          "t": 0.71653
+        },
+        {
+          "world": [
+            2.703,
+            -10.007,
+            4.697
+          ],
+          "u": 0.55648,
+          "v": 0.66407,
+          "px": [
+            747.9,
+            502.04
+          ],
+          "depth": 53.978,
+          "perspectiveScale": 0.0185,
+          "occluderId": 11,
+          "walkSurface": "WS_BridgeRoad",
+          "screenId": -1,
+          "normalZ": 0.9993,
+          "hazardClearanceM": 1.315,
+          "closestHazard": "haz_S2_BridgeBrazier_cut1",
+          "dist3d": 12.33,
+          "t": 0.73318
+        },
+        {
+          "world": [
+            2.983,
+            -10.018,
+            4.686
+          ],
+          "u": 0.56013,
+          "v": 0.66395,
+          "px": [
+            752.81,
+            501.95
+          ],
+          "depth": 54.023,
+          "perspectiveScale": 0.0185,
+          "occluderId": 11,
+          "walkSurface": "WS_BridgeRoad",
+          "screenId": -1,
+          "normalZ": 0.9993,
+          "hazardClearanceM": 1.486,
+          "closestHazard": "haz_S2_BridgeBrazier_cut1",
+          "dist3d": 12.61,
+          "t": 0.74982
+        },
+        {
+          "world": [
+            3.263,
+            -10.029,
+            4.674
+          ],
+          "u": 0.56377,
+          "v": 0.66387,
+          "px": [
+            757.71,
+            501.89
+          ],
+          "depth": 54.069,
+          "perspectiveScale": 0.0185,
+          "occluderId": 11,
+          "walkSurface": "WS_BridgeRoad",
+          "screenId": -1,
+          "normalZ": 0.9991,
+          "hazardClearanceM": 1.678,
+          "closestHazard": "haz_S2_BridgeBrazier_cut1",
+          "dist3d": 12.89,
+          "t": 0.76647
+        },
+        {
+          "world": [
+            3.543,
+            -10.04,
+            4.662
+          ],
+          "u": 0.56741,
+          "v": 0.6638,
+          "px": [
+            762.6,
+            501.83
+          ],
+          "depth": 54.114,
+          "perspectiveScale": 0.0185,
+          "occluderId": 11,
+          "walkSurface": "WS_BridgeRoad",
+          "screenId": -1,
+          "normalZ": 0.9991,
+          "hazardClearanceM": 1.887,
+          "closestHazard": "haz_S2_BridgeBrazier_cut1",
+          "dist3d": 13.171,
+          "t": 0.78318
+        },
+        {
+          "world": [
+            3.822,
+            -10.052,
+            4.649
+          ],
+          "u": 0.57104,
+          "v": 0.66375,
+          "px": [
+            767.48,
+            501.79
+          ],
+          "depth": 54.16,
+          "perspectiveScale": 0.0185,
+          "occluderId": 11,
+          "walkSurface": "WS_BridgeRoad",
+          "screenId": -1,
+          "normalZ": 0.9988,
+          "hazardClearanceM": 2.108,
+          "closestHazard": "haz_S2_BridgeBrazier_cut1",
+          "dist3d": 13.451,
+          "t": 0.79983
+        },
+        {
+          "world": [
+            4.102,
+            -10.063,
+            4.635
+          ],
+          "u": 0.57466,
+          "v": 0.66371,
+          "px": [
+            772.35,
+            501.76
+          ],
+          "depth": 54.206,
+          "perspectiveScale": 0.0184,
+          "occluderId": 11,
+          "walkSurface": "WS_BridgeRoad",
+          "screenId": -1,
+          "normalZ": 0.9988,
+          "hazardClearanceM": 2.339,
+          "closestHazard": "haz_S2_BridgeBrazier_cut1",
+          "dist3d": 13.731,
+          "t": 0.81648
+        },
+        {
+          "world": [
+            4.382,
+            -10.074,
+            4.621
+          ],
+          "u": 0.57828,
+          "v": 0.66369,
+          "px": [
+            777.21,
+            501.75
+          ],
+          "depth": 54.252,
+          "perspectiveScale": 0.0184,
+          "occluderId": 11,
+          "walkSurface": "WS_BridgeRoad",
+          "screenId": -1,
+          "normalZ": 0.9985,
+          "hazardClearanceM": 2.578,
+          "closestHazard": "haz_S2_BridgeBrazier_cut1",
+          "dist3d": 14.012,
+          "t": 0.83319
+        },
+        {
+          "world": [
+            4.674,
+            -10.086,
+            4.605
+          ],
+          "u": 0.58206,
+          "v": 0.66368,
+          "px": [
+            782.28,
+            501.74
+          ],
+          "depth": 54.3,
+          "perspectiveScale": 0.0184,
+          "occluderId": 11,
+          "walkSurface": "WS_BridgeRoad",
+          "screenId": -1,
+          "normalZ": 0.9985,
+          "hazardClearanceM": 2.76,
+          "closestHazard": "haz_S2_BridgeBrazier_right",
+          "dist3d": 14.305,
+          "t": 0.85061
+        },
+        {
+          "world": [
+            4.986,
+            -10.098,
+            4.587
+          ],
+          "u": 0.58607,
+          "v": 0.6637,
+          "px": [
+            787.68,
+            501.76
+          ],
+          "depth": 54.351,
+          "perspectiveScale": 0.0184,
+          "occluderId": 11,
+          "walkSurface": "WS_BridgeRoad",
+          "screenId": -1,
+          "normalZ": 0.9982,
+          "hazardClearanceM": 2.484,
+          "closestHazard": "haz_S2_BridgeBrazier_right",
+          "dist3d": 14.617,
+          "t": 0.86917
+        },
+        {
+          "world": [
+            5.309,
+            -10.111,
+            4.567
+          ],
+          "u": 0.59023,
+          "v": 0.66374,
+          "px": [
+            793.27,
+            501.78
+          ],
+          "depth": 54.405,
+          "perspectiveScale": 0.0184,
+          "occluderId": 11,
+          "walkSurface": "WS_BridgeRoad",
+          "screenId": -1,
+          "normalZ": 0.9982,
+          "hazardClearanceM": 2.206,
+          "closestHazard": "haz_S2_BridgeBrazier_right",
+          "dist3d": 14.941,
+          "t": 0.88843
+        },
+        {
+          "world": [
+            5.635,
+            -10.124,
+            4.546
+          ],
+          "u": 0.59441,
+          "v": 0.6638,
+          "px": [
+            798.89,
+            501.83
+          ],
+          "depth": 54.459,
+          "perspectiveScale": 0.0184,
+          "occluderId": 11,
+          "walkSurface": "WS_BridgeRoad",
+          "screenId": -1,
+          "normalZ": 0.9978,
+          "hazardClearanceM": 1.937,
+          "closestHazard": "haz_S2_BridgeBrazier_right",
+          "dist3d": 15.268,
+          "t": 0.90788
+        },
+        {
+          "world": [
+            5.955,
+            -10.137,
+            4.525
+          ],
+          "u": 0.59851,
+          "v": 0.66388,
+          "px": [
+            804.4,
+            501.89
+          ],
+          "depth": 54.513,
+          "perspectiveScale": 0.0183,
+          "occluderId": 11,
+          "walkSurface": "WS_BridgeRoad",
+          "screenId": -1,
+          "normalZ": 0.9978,
+          "hazardClearanceM": 1.687,
+          "closestHazard": "haz_S2_BridgeBrazier_right",
+          "dist3d": 15.589,
+          "t": 0.92696
+        },
+        {
+          "world": [
+            6.262,
+            -10.149,
+            4.504
+          ],
+          "u": 0.60242,
+          "v": 0.66398,
+          "px": [
+            809.66,
+            501.97
+          ],
+          "depth": 54.565,
+          "perspectiveScale": 0.0183,
+          "occluderId": 11,
+          "walkSurface": "WS_BridgeRoad",
+          "screenId": -1,
+          "normalZ": 0.9974,
+          "hazardClearanceM": 1.466,
+          "closestHazard": "haz_S2_BridgeBrazier_right",
+          "dist3d": 15.897,
+          "t": 0.94528
+        },
+        {
+          "world": [
+            6.546,
+            -10.161,
+            4.483
+          ],
+          "u": 0.60605,
+          "v": 0.66409,
+          "px": [
+            814.52,
+            502.05
+          ],
+          "depth": 54.612,
+          "perspectiveScale": 0.0183,
+          "occluderId": 11,
+          "walkSurface": "WS_BridgeRoad",
+          "screenId": -1,
+          "normalZ": 0.9974,
+          "hazardClearanceM": 1.283,
+          "closestHazard": "haz_S2_BridgeBrazier_right",
+          "dist3d": 16.181,
+          "t": 0.96217
+        },
+        {
+          "world": [
+            6.799,
+            -10.171,
+            4.464
+          ],
+          "u": 0.60927,
+          "v": 0.6642,
+          "px": [
+            818.86,
+            502.13
+          ],
+          "depth": 54.655,
+          "perspectiveScale": 0.0183,
+          "occluderId": 11,
+          "walkSurface": "WS_BridgeRoad",
+          "screenId": -1,
+          "normalZ": 0.997,
+          "hazardClearanceM": 1.143,
+          "closestHazard": "haz_S2_BridgeBrazier_right",
+          "dist3d": 16.435,
+          "t": 0.97727
+        },
+        {
+          "world": [
+            7.013,
+            -10.179,
+            4.447
+          ],
+          "u": 0.61199,
+          "v": 0.66431,
+          "px": [
+            822.51,
+            502.22
+          ],
+          "depth": 54.691,
+          "perspectiveScale": 0.0183,
+          "occluderId": 11,
+          "walkSurface": "WS_BridgeRoad",
+          "screenId": -1,
+          "normalZ": 0.997,
+          "hazardClearanceM": 1.045,
+          "closestHazard": "haz_S2_BridgeBrazier_right",
+          "dist3d": 16.65,
+          "t": 0.99005
+        },
+        {
+          "world": [
+            7.179,
+            -10.186,
+            4.434
+          ],
+          "u": 0.6141,
+          "v": 0.66439,
+          "px": [
+            825.35,
+            502.28
+          ],
+          "depth": 54.72,
+          "perspectiveScale": 0.0183,
+          "occluderId": 11,
+          "walkSurface": "WS_BridgeRoad",
+          "screenId": -1,
+          "normalZ": 0.997,
+          "hazardClearanceM": 0.985,
+          "closestHazard": "haz_S2_BridgeBrazier_right",
+          "dist3d": 16.817,
+          "t": 0.99998
+        }
+      ]
+    },
+    {
+      "id": "l2_acropolis_road",
+      "label": "Acropolis Winding Approach Road",
+      "zh": "卫城石阶盘道",
+      "color": "#FF9844",
+      "occluderId": 0,
+      "allowedWalkSurfaces": [
+        "WS_AcropolisRoad"
+      ],
+      "totalLength3dMeters": 19.75,
+      "minHazardClearanceM": 12.209,
+      "hazardViolations": 0,
+      "depthRange": [
+        65.57,
+        75.5
+      ],
+      "scaleRange": [
+        0.013,
+        0.015
+      ],
+      "points": [
+        {
+          "world": [
+            -6.0,
+            3.25,
+            2.092
+          ],
+          "u": 0.42385,
+          "v": 0.63839,
+          "px": [
+            569.66,
+            482.62
+          ],
+          "depth": 65.566,
+          "perspectiveScale": 0.0153,
+          "occluderId": 0,
+          "walkSurface": "WS_AcropolisRoad",
+          "screenId": -1,
+          "normalZ": 0.996,
+          "hazardClearanceM": 17.364,
+          "closestHazard": "haz_wh_l1",
+          "dist3d": 0.0,
+          "t": 0.0
+        },
+        {
+          "world": [
+            -5.834,
+            3.291,
+            2.108
+          ],
+          "u": 0.42563,
+          "v": 0.63765,
+          "px": [
+            572.04,
+            482.06
+          ],
+          "depth": 65.634,
+          "perspectiveScale": 0.0152,
+          "occluderId": 0,
+          "walkSurface": "WS_AcropolisRoad",
+          "screenId": -1,
+          "normalZ": 0.996,
+          "hazardClearanceM": 17.463,
+          "closestHazard": "haz_wh_l1",
+          "dist3d": 0.171,
+          "t": 0.00866
+        },
+        {
+          "world": [
+            -5.622,
+            3.344,
+            2.127
+          ],
+          "u": 0.4279,
+          "v": 0.63671,
+          "px": [
+            575.09,
+            481.35
+          ],
+          "depth": 65.721,
+          "perspectiveScale": 0.0152,
+          "occluderId": 0,
+          "walkSurface": "WS_AcropolisRoad",
+          "screenId": -1,
+          "normalZ": 0.996,
+          "hazardClearanceM": 17.591,
+          "closestHazard": "haz_wh_l1",
+          "dist3d": 0.391,
+          "t": 0.0198
+        },
+        {
+          "world": [
+            -5.372,
+            3.407,
+            2.15
+          ],
+          "u": 0.43057,
+          "v": 0.63559,
+          "px": [
+            578.68,
+            480.51
+          ],
+          "depth": 65.825,
+          "perspectiveScale": 0.0152,
+          "occluderId": 0,
+          "walkSurface": "WS_AcropolisRoad",
+          "screenId": -1,
+          "normalZ": 0.996,
+          "hazardClearanceM": 17.744,
+          "closestHazard": "haz_wh_l1",
+          "dist3d": 0.65,
+          "t": 0.03292
+        },
+        {
+          "world": [
+            -5.091,
+            3.477,
+            2.177
+          ],
+          "u": 0.43356,
+          "v": 0.63435,
+          "px": [
+            582.7,
+            479.57
+          ],
+          "depth": 65.94,
+          "perspectiveScale": 0.0152,
+          "occluderId": 0,
+          "walkSurface": "WS_AcropolisRoad",
+          "screenId": -1,
+          "normalZ": 0.996,
+          "hazardClearanceM": 17.892,
+          "closestHazard": "haz_S2_AwningL_post2",
+          "dist3d": 0.941,
+          "t": 0.04765
+        },
+        {
+          "world": [
+            -4.787,
+            3.553,
+            2.205
+          ],
+          "u": 0.43677,
+          "v": 0.63301,
+          "px": [
+            587.02,
+            478.56
+          ],
+          "depth": 66.065,
+          "perspectiveScale": 0.0151,
+          "occluderId": 0,
+          "walkSurface": "WS_AcropolisRoad",
+          "screenId": -1,
+          "normalZ": 0.996,
+          "hazardClearanceM": 18.028,
+          "closestHazard": "haz_S2_AwningL_post2",
+          "dist3d": 1.255,
+          "t": 0.06355
+        },
+        {
+          "world": [
+            -4.469,
+            3.633,
+            2.234
+          ],
+          "u": 0.44014,
+          "v": 0.63161,
+          "px": [
+            591.55,
+            477.5
+          ],
+          "depth": 66.197,
+          "perspectiveScale": 0.0151,
+          "occluderId": 0,
+          "walkSurface": "WS_AcropolisRoad",
+          "screenId": -1,
+          "normalZ": 0.996,
+          "hazardClearanceM": 18.177,
+          "closestHazard": "haz_S2_AwningL_post2",
+          "dist3d": 1.585,
+          "t": 0.08027
+        },
+        {
+          "world": [
+            -4.143,
+            3.714,
+            2.269
+          ],
+          "u": 0.44356,
+          "v": 0.63012,
+          "px": [
+            596.15,
+            476.37
+          ],
+          "depth": 66.33,
+          "perspectiveScale": 0.0151,
+          "occluderId": 0,
+          "walkSurface": "WS_AcropolisRoad",
+          "screenId": -1,
+          "normalZ": 0.988,
+          "hazardClearanceM": 18.333,
+          "closestHazard": "haz_S2_AwningL_post2",
+          "dist3d": 1.922,
+          "t": 0.09733
+        },
+        {
+          "world": [
+            -3.818,
+            3.796,
+            2.321
+          ],
+          "u": 0.44697,
+          "v": 0.62829,
+          "px": [
+            600.72,
+            474.99
+          ],
+          "depth": 66.459,
+          "perspectiveScale": 0.015,
+          "occluderId": 0,
+          "walkSurface": "WS_AcropolisRoad",
+          "screenId": -1,
+          "normalZ": 0.988,
+          "hazardClearanceM": 18.494,
+          "closestHazard": "haz_S2_AwningL_post2",
+          "dist3d": 2.262,
+          "t": 0.11455
+        },
+        {
+          "world": [
+            -3.501,
+            3.875,
+            2.372
+          ],
+          "u": 0.45027,
+          "v": 0.62651,
+          "px": [
+            605.16,
+            473.64
+          ],
+          "depth": 66.585,
+          "perspectiveScale": 0.015,
+          "occluderId": 0,
+          "walkSurface": "WS_AcropolisRoad",
+          "screenId": -1,
+          "normalZ": 0.988,
+          "hazardClearanceM": 18.655,
+          "closestHazard": "haz_S2_AwningL_post2",
+          "dist3d": 2.592,
+          "t": 0.13126
+        },
+        {
+          "world": [
+            -3.2,
+            3.95,
+            2.421
+          ],
+          "u": 0.45339,
+          "v": 0.62484,
+          "px": [
+            609.36,
+            472.38
+          ],
+          "depth": 66.705,
+          "perspectiveScale": 0.015,
+          "occluderId": 0,
+          "walkSurface": "WS_AcropolisRoad",
+          "screenId": -1,
+          "normalZ": 0.988,
+          "hazardClearanceM": 18.811,
+          "closestHazard": "haz_S2_AwningL_post2",
+          "dist3d": 2.906,
+          "t": 0.14716
+        },
+        {
+          "world": [
+            -2.908,
+            4.023,
+            2.468
+          ],
+          "u": 0.45641,
+          "v": 0.62322,
+          "px": [
+            613.42,
+            471.15
+          ],
+          "depth": 66.82,
+          "perspectiveScale": 0.015,
+          "occluderId": 0,
+          "walkSurface": "WS_AcropolisRoad",
+          "screenId": -1,
+          "normalZ": 0.988,
+          "hazardClearanceM": 18.967,
+          "closestHazard": "haz_S2_AwningL_post2",
+          "dist3d": 3.211,
+          "t": 0.16261
+        },
+        {
+          "world": [
+            -2.613,
+            4.095,
+            2.515
+          ],
+          "u": 0.45946,
+          "v": 0.6216,
+          "px": [
+            617.51,
+            469.93
+          ],
+          "depth": 66.937,
+          "perspectiveScale": 0.0149,
+          "occluderId": 0,
+          "walkSurface": "WS_AcropolisRoad",
+          "screenId": -1,
+          "normalZ": 0.9883,
+          "hazardClearanceM": 12.209,
+          "closestHazard": "haz_furnace_3",
+          "dist3d": 3.518,
+          "t": 0.17815
+        },
+        {
+          "world": [
+            -2.315,
+            4.168,
+            2.562
+          ],
+          "u": 0.46252,
+          "v": 0.61998,
+          "px": [
+            621.63,
+            468.7
+          ],
+          "depth": 67.054,
+          "perspectiveScale": 0.0149,
+          "occluderId": 0,
+          "walkSurface": "WS_AcropolisRoad",
+          "screenId": -1,
+          "normalZ": 0.9883,
+          "hazardClearanceM": 12.515,
+          "closestHazard": "haz_furnace_3",
+          "dist3d": 3.829,
+          "t": 0.1939
+        },
+        {
+          "world": [
+            -2.014,
+            4.242,
+            2.61
+          ],
+          "u": 0.4656,
+          "v": 0.61835,
+          "px": [
+            625.77,
+            467.47
+          ],
+          "depth": 67.172,
+          "perspectiveScale": 0.0149,
+          "occluderId": 0,
+          "walkSurface": "WS_AcropolisRoad",
+          "screenId": -1,
+          "normalZ": 0.9883,
+          "hazardClearanceM": 12.824,
+          "closestHazard": "haz_furnace_3",
+          "dist3d": 4.142,
+          "t": 0.20975
+        },
+        {
+          "world": [
+            -1.712,
+            4.316,
+            2.658
+          ],
+          "u": 0.46868,
+          "v": 0.61672,
+          "px": [
+            629.91,
+            466.24
+          ],
+          "depth": 67.29,
+          "perspectiveScale": 0.0149,
+          "occluderId": 0,
+          "walkSurface": "WS_AcropolisRoad",
+          "screenId": -1,
+          "normalZ": 0.9883,
+          "hazardClearanceM": 13.135,
+          "closestHazard": "haz_furnace_3",
+          "dist3d": 4.456,
+          "t": 0.22565
+        },
+        {
+          "world": [
+            -1.41,
+            4.39,
+            2.706
+          ],
+          "u": 0.47176,
+          "v": 0.61508,
+          "px": [
+            634.05,
+            465.0
+          ],
+          "depth": 67.41,
+          "perspectiveScale": 0.0148,
+          "occluderId": 0,
+          "walkSurface": "WS_AcropolisRoad",
+          "screenId": -1,
+          "normalZ": 0.9883,
+          "hazardClearanceM": 13.446,
+          "closestHazard": "haz_furnace_3",
+          "dist3d": 4.772,
+          "t": 0.24166
+        },
+        {
+          "world": [
+            -1.106,
+            4.466,
+            2.79
+          ],
+          "u": 0.47483,
+          "v": 0.6128,
+          "px": [
+            638.18,
+            463.27
+          ],
+          "depth": 67.523,
+          "perspectiveScale": 0.0148,
+          "occluderId": 0,
+          "walkSurface": "WS_AcropolisRoad",
+          "screenId": -1,
+          "normalZ": 0.9647,
+          "hazardClearanceM": 13.758,
+          "closestHazard": "haz_furnace_3",
+          "dist3d": 5.095,
+          "t": 0.25801
+        },
+        {
+          "world": [
+            -0.803,
+            4.543,
+            2.875
+          ],
+          "u": 0.47789,
+          "v": 0.61049,
+          "px": [
+            642.28,
+            461.53
+          ],
+          "depth": 67.637,
+          "perspectiveScale": 0.0148,
+          "occluderId": 0,
+          "walkSurface": "WS_AcropolisRoad",
+          "screenId": -1,
+          "normalZ": 0.9647,
+          "hazardClearanceM": 14.071,
+          "closestHazard": "haz_furnace_3",
+          "dist3d": 5.42,
+          "t": 0.27447
+        },
+        {
+          "world": [
+            -0.501,
+            4.621,
+            2.96
+          ],
+          "u": 0.48092,
+          "v": 0.60818,
+          "px": [
+            646.36,
+            459.78
+          ],
+          "depth": 67.752,
+          "perspectiveScale": 0.0148,
+          "occluderId": 0,
+          "walkSurface": "WS_AcropolisRoad",
+          "screenId": -1,
+          "normalZ": 0.9647,
+          "hazardClearanceM": 14.383,
+          "closestHazard": "haz_furnace_3",
+          "dist3d": 5.743,
+          "t": 0.29083
+        },
+        {
+          "world": [
+            -0.2,
+            4.7,
+            3.045
+          ],
+          "u": 0.48393,
+          "v": 0.60588,
+          "px": [
+            650.4,
+            458.05
+          ],
+          "depth": 67.867,
+          "perspectiveScale": 0.0147,
+          "occluderId": 0,
+          "walkSurface": "WS_AcropolisRoad",
+          "screenId": -1,
+          "normalZ": 0.9647,
+          "hazardClearanceM": 14.694,
+          "closestHazard": "haz_furnace_3",
+          "dist3d": 6.066,
+          "t": 0.30719
+        },
+        {
+          "world": [
+            0.1,
+            4.779,
+            3.129
+          ],
+          "u": 0.48692,
+          "v": 0.60361,
+          "px": [
+            654.42,
+            456.33
+          ],
+          "depth": 67.983,
+          "perspectiveScale": 0.0147,
+          "occluderId": 0,
+          "walkSurface": "WS_AcropolisRoad",
+          "screenId": -1,
+          "normalZ": 0.9681,
+          "hazardClearanceM": 15.004,
+          "closestHazard": "haz_furnace_3",
+          "dist3d": 6.387,
+          "t": 0.32344
+        },
+        {
+          "world": [
+            0.4,
+            4.857,
+            3.209
+          ],
+          "u": 0.4899,
+          "v": 0.60142,
+          "px": [
+            658.42,
+            454.68
+          ],
+          "depth": 68.099,
+          "perspectiveScale": 0.0147,
+          "occluderId": 0,
+          "walkSurface": "WS_AcropolisRoad",
+          "screenId": -1,
+          "normalZ": 0.9681,
+          "hazardClearanceM": 15.314,
+          "closestHazard": "haz_furnace_3",
+          "dist3d": 6.707,
+          "t": 0.33965
+        },
+        {
+          "world": [
+            0.7,
+            4.935,
+            3.289
+          ],
+          "u": 0.49287,
+          "v": 0.59924,
+          "px": [
+            662.41,
+            453.03
+          ],
+          "depth": 68.214,
+          "perspectiveScale": 0.0147,
+          "occluderId": 0,
+          "walkSurface": "WS_AcropolisRoad",
+          "screenId": -1,
+          "normalZ": 0.9681,
+          "hazardClearanceM": 15.624,
+          "closestHazard": "haz_furnace_3",
+          "dist3d": 7.027,
+          "t": 0.35585
+        },
+        {
+          "world": [
+            1.0,
+            5.014,
+            3.369
+          ],
+          "u": 0.49583,
+          "v": 0.59707,
+          "px": [
+            666.39,
+            451.38
+          ],
+          "depth": 68.33,
+          "perspectiveScale": 0.0146,
+          "occluderId": 0,
+          "walkSurface": "WS_AcropolisRoad",
+          "screenId": -1,
+          "normalZ": 0.9681,
+          "hazardClearanceM": 15.934,
+          "closestHazard": "haz_furnace_3",
+          "dist3d": 7.348,
+          "t": 0.37211
+        },
+        {
+          "world": [
+            1.3,
+            5.094,
+            3.449
+          ],
+          "u": 0.49877,
+          "v": 0.59489,
+          "px": [
+            670.35,
+            449.74
+          ],
+          "depth": 68.447,
+          "perspectiveScale": 0.0146,
+          "occluderId": 0,
+          "walkSurface": "WS_AcropolisRoad",
+          "screenId": -1,
+          "normalZ": 0.9681,
+          "hazardClearanceM": 16.023,
+          "closestHazard": "haz_S2_BridgeBrazier_cut1",
+          "dist3d": 7.668,
+          "t": 0.38831
+        },
+        {
+          "world": [
+            1.6,
+            5.176,
+            3.529
+          ],
+          "u": 0.5017,
+          "v": 0.5927,
+          "px": [
+            674.29,
+            448.08
+          ],
+          "depth": 68.567,
+          "perspectiveScale": 0.0146,
+          "occluderId": 0,
+          "walkSurface": "WS_AcropolisRoad",
+          "screenId": -1,
+          "normalZ": 0.9681,
+          "hazardClearanceM": 16.105,
+          "closestHazard": "haz_S2_BridgeBrazier_cut1",
+          "dist3d": 7.99,
+          "t": 0.40462
+        },
+        {
+          "world": [
+            1.9,
+            5.262,
+            3.295
+          ],
+          "u": 0.50461,
+          "v": 0.59615,
+          "px": [
+            678.2,
+            450.69
+          ],
+          "depth": 68.756,
+          "perspectiveScale": 0.0145,
+          "occluderId": 0,
+          "walkSurface": "WS_AcropolisRoad",
+          "screenId": -1,
+          "normalZ": 0.7904,
+          "hazardClearanceM": 16.868,
+          "closestHazard": "haz_furnace_3",
+          "dist3d": 8.38,
+          "t": 0.42437
+        },
+        {
+          "world": [
+            2.2,
+            5.353,
+            3.053
+          ],
+          "u": 0.50749,
+          "v": 0.59972,
+          "px": [
+            682.07,
+            453.39
+          ],
+          "depth": 68.952,
+          "perspectiveScale": 0.0145,
+          "occluderId": 0,
+          "walkSurface": "WS_AcropolisRoad",
+          "screenId": -1,
+          "normalZ": 0.7904,
+          "hazardClearanceM": 17.181,
+          "closestHazard": "haz_furnace_3",
+          "dist3d": 8.776,
+          "t": 0.44442
+        },
+        {
+          "world": [
+            2.5,
+            5.448,
+            2.809
+          ],
+          "u": 0.51035,
+          "v": 0.60327,
+          "px": [
+            685.91,
+            456.07
+          ],
+          "depth": 69.152,
+          "perspectiveScale": 0.0145,
+          "occluderId": 0,
+          "walkSurface": "WS_AcropolisRoad",
+          "screenId": -1,
+          "normalZ": 0.7904,
+          "hazardClearanceM": 17.496,
+          "closestHazard": "haz_furnace_3",
+          "dist3d": 9.174,
+          "t": 0.46458
+        },
+        {
+          "world": [
+            2.8,
+            5.55,
+            2.563
+          ],
+          "u": 0.51317,
+          "v": 0.60679,
+          "px": [
+            689.7,
+            458.73
+          ],
+          "depth": 69.359,
+          "perspectiveScale": 0.0144,
+          "occluderId": 0,
+          "walkSurface": "WS_AcropolisRoad",
+          "screenId": -1,
+          "normalZ": 0.7904,
+          "hazardClearanceM": 17.812,
+          "closestHazard": "haz_furnace_3",
+          "dist3d": 9.575,
+          "t": 0.48488
+        },
+        {
+          "world": [
+            3.101,
+            5.656,
+            2.331
+          ],
+          "u": 0.51598,
+          "v": 0.61003,
+          "px": [
+            693.48,
+            461.18
+          ],
+          "depth": 69.567,
+          "perspectiveScale": 0.0144,
+          "occluderId": 0,
+          "walkSurface": "WS_AcropolisRoad",
+          "screenId": -1,
+          "normalZ": 0.8281,
+          "hazardClearanceM": 19.551,
+          "closestHazard": "haz_wh_r1",
+          "dist3d": 9.97,
+          "t": 0.50489
+        },
+        {
+          "world": [
+            3.403,
+            5.765,
+            2.115
+          ],
+          "u": 0.51878,
+          "v": 0.61293,
+          "px": [
+            697.24,
+            463.37
+          ],
+          "depth": 69.775,
+          "perspectiveScale": 0.0143,
+          "occluderId": 0,
+          "walkSurface": "WS_AcropolisRoad",
+          "screenId": -1,
+          "normalZ": 0.8281,
+          "hazardClearanceM": 19.532,
+          "closestHazard": "haz_wh_r1",
+          "dist3d": 10.357,
+          "t": 0.52449
+        },
+        {
+          "world": [
+            3.706,
+            5.877,
+            1.899
+          ],
+          "u": 0.52156,
+          "v": 0.61582,
+          "px": [
+            700.98,
+            465.56
+          ],
+          "depth": 69.986,
+          "perspectiveScale": 0.0143,
+          "occluderId": 0,
+          "walkSurface": "WS_AcropolisRoad",
+          "screenId": -1,
+          "normalZ": 0.8281,
+          "hazardClearanceM": 19.52,
+          "closestHazard": "haz_wh_r1",
+          "dist3d": 10.746,
+          "t": 0.54418
+        },
+        {
+          "world": [
+            4.01,
+            5.992,
+            1.681
+          ],
+          "u": 0.52432,
+          "v": 0.6187,
+          "px": [
+            704.69,
+            467.74
+          ],
+          "depth": 70.201,
+          "perspectiveScale": 0.0142,
+          "occluderId": 0,
+          "walkSurface": "WS_AcropolisRoad",
+          "screenId": -1,
+          "normalZ": 0.8281,
+          "hazardClearanceM": 19.518,
+          "closestHazard": "haz_wh_r1",
+          "dist3d": 11.137,
+          "t": 0.56399
+        },
+        {
+          "world": [
+            4.312,
+            6.113,
+            1.461
+          ],
+          "u": 0.52705,
+          "v": 0.62156,
+          "px": [
+            708.36,
+            469.9
+          ],
+          "depth": 70.42,
+          "perspectiveScale": 0.0142,
+          "occluderId": 0,
+          "walkSurface": "WS_AcropolisRoad",
+          "screenId": -1,
+          "normalZ": 0.8281,
+          "hazardClearanceM": 19.525,
+          "closestHazard": "haz_wh_r1",
+          "dist3d": 11.529,
+          "t": 0.58384
+        },
+        {
+          "world": [
+            4.614,
+            6.238,
+            1.237
+          ],
+          "u": 0.52974,
+          "v": 0.62446,
+          "px": [
+            711.97,
+            472.09
+          ],
+          "depth": 70.645,
+          "perspectiveScale": 0.0142,
+          "occluderId": 0,
+          "walkSurface": "WS_AcropolisRoad",
+          "screenId": -1,
+          "normalZ": 0.7748,
+          "hazardClearanceM": 19.543,
+          "closestHazard": "haz_wh_r1",
+          "dist3d": 11.926,
+          "t": 0.60394
+        },
+        {
+          "world": [
+            4.915,
+            6.368,
+            0.971
+          ],
+          "u": 0.53238,
+          "v": 0.62805,
+          "px": [
+            715.52,
+            474.8
+          ],
+          "depth": 70.884,
+          "perspectiveScale": 0.0141,
+          "occluderId": 0,
+          "walkSurface": "WS_AcropolisRoad",
+          "screenId": -1,
+          "normalZ": 0.7748,
+          "hazardClearanceM": 19.572,
+          "closestHazard": "haz_wh_r1",
+          "dist3d": 12.348,
+          "t": 0.62531
+        },
+        {
+          "world": [
+            5.213,
+            6.505,
+            0.703
+          ],
+          "u": 0.53497,
+          "v": 0.63159,
+          "px": [
+            718.99,
+            477.48
+          ],
+          "depth": 71.128,
+          "perspectiveScale": 0.0141,
+          "occluderId": 0,
+          "walkSurface": "WS_AcropolisRoad",
+          "screenId": -1,
+          "normalZ": 0.7748,
+          "hazardClearanceM": 19.613,
+          "closestHazard": "haz_wh_r1",
+          "dist3d": 12.771,
+          "t": 0.64673
+        },
+        {
+          "world": [
+            5.508,
+            6.649,
+            0.436
+          ],
+          "u": 0.53749,
+          "v": 0.63509,
+          "px": [
+            722.38,
+            480.13
+          ],
+          "depth": 71.379,
+          "perspectiveScale": 0.014,
+          "occluderId": 0,
+          "walkSurface": "WS_AcropolisRoad",
+          "screenId": -1,
+          "normalZ": 0.7748,
+          "hazardClearanceM": 19.667,
+          "closestHazard": "haz_wh_r1",
+          "dist3d": 13.195,
+          "t": 0.6682
+        },
+        {
+          "world": [
+            5.8,
+            6.8,
+            0.167
+          ],
+          "u": 0.53994,
+          "v": 0.63853,
+          "px": [
+            725.68,
+            482.73
+          ],
+          "depth": 71.636,
+          "perspectiveScale": 0.014,
+          "occluderId": 0,
+          "walkSurface": "WS_AcropolisRoad",
+          "screenId": -1,
+          "normalZ": 0.7748,
+          "hazardClearanceM": 19.734,
+          "closestHazard": "haz_wh_r1",
+          "dist3d": 13.619,
+          "t": 0.68968
+        },
+        {
+          "world": [
+            6.094,
+            6.963,
+            -0.081
+          ],
+          "u": 0.54237,
+          "v": 0.64154,
+          "px": [
+            728.95,
+            485.0
+          ],
+          "depth": 71.901,
+          "perspectiveScale": 0.0139,
+          "occluderId": 0,
+          "walkSurface": "WS_AcropolisRoad",
+          "screenId": -1,
+          "normalZ": 0.8265,
+          "hazardClearanceM": 19.817,
+          "closestHazard": "haz_wh_r1",
+          "dist3d": 14.037,
+          "t": 0.71084
+        },
+        {
+          "world": [
+            6.395,
+            7.139,
+            -0.313
+          ],
+          "u": 0.54482,
+          "v": 0.64416,
+          "px": [
+            732.23,
+            486.99
+          ],
+          "depth": 72.176,
+          "perspectiveScale": 0.0139,
+          "occluderId": 0,
+          "walkSurface": "WS_AcropolisRoad",
+          "screenId": -1,
+          "normalZ": 0.8265,
+          "hazardClearanceM": 19.917,
+          "closestHazard": "haz_wh_r1",
+          "dist3d": 14.456,
+          "t": 0.73206
+        },
+        {
+          "world": [
+            6.699,
+            7.325,
+            -0.551
+          ],
+          "u": 0.54724,
+          "v": 0.64681,
+          "px": [
+            735.49,
+            488.99
+          ],
+          "depth": 72.463,
+          "perspectiveScale": 0.0138,
+          "occluderId": 0,
+          "walkSurface": "WS_AcropolisRoad",
+          "screenId": -1,
+          "normalZ": 0.8265,
+          "hazardClearanceM": 25.551,
+          "closestHazard": "haz_jettyR_7.6_-18.55",
+          "dist3d": 14.884,
+          "t": 0.75374
+        },
+        {
+          "world": [
+            7.002,
+            7.518,
+            -0.792
+          ],
+          "u": 0.54962,
+          "v": 0.64944,
+          "px": [
+            738.69,
+            490.98
+          ],
+          "depth": 72.757,
+          "perspectiveScale": 0.0137,
+          "occluderId": 0,
+          "walkSurface": "WS_AcropolisRoad",
+          "screenId": -1,
+          "normalZ": 0.8265,
+          "hazardClearanceM": 25.735,
+          "closestHazard": "haz_jettyR_7.6_-18.55",
+          "dist3d": 15.317,
+          "t": 0.77566
+        },
+        {
+          "world": [
+            7.3,
+            7.716,
+            -1.032
+          ],
+          "u": 0.55193,
+          "v": 0.65203,
+          "px": [
+            741.79,
+            492.94
+          ],
+          "depth": 73.054,
+          "perspectiveScale": 0.0137,
+          "occluderId": 0,
+          "walkSurface": "WS_AcropolisRoad",
+          "screenId": -1,
+          "normalZ": 0.8265,
+          "hazardClearanceM": 25.927,
+          "closestHazard": "haz_jettyR_7.6_-18.55",
+          "dist3d": 15.748,
+          "t": 0.79749
+        },
+        {
+          "world": [
+            7.59,
+            7.914,
+            -1.185
+          ],
+          "u": 0.55416,
+          "v": 0.65316,
+          "px": [
+            744.79,
+            493.79
+          ],
+          "depth": 73.332,
+          "perspectiveScale": 0.0136,
+          "occluderId": 0,
+          "walkSurface": "WS_AcropolisRoad",
+          "screenId": -1,
+          "normalZ": 0.8934,
+          "hazardClearanceM": 26.124,
+          "closestHazard": "haz_jettyR_7.6_-18.55",
+          "dist3d": 16.131,
+          "t": 0.81689
+        },
+        {
+          "world": [
+            7.869,
+            8.109,
+            -1.016
+          ],
+          "u": 0.55631,
+          "v": 0.64893,
+          "px": [
+            747.68,
+            490.59
+          ],
+          "depth": 73.537,
+          "perspectiveScale": 0.0136,
+          "occluderId": 0,
+          "walkSurface": "WS_AcropolisRoad",
+          "screenId": -1,
+          "normalZ": 0.8934,
+          "hazardClearanceM": 26.321,
+          "closestHazard": "haz_jettyR_7.6_-18.55",
+          "dist3d": 16.512,
+          "t": 0.83618
+        },
+        {
+          "world": [
+            8.133,
+            8.299,
+            -0.854
+          ],
+          "u": 0.55833,
+          "v": 0.6449,
+          "px": [
+            750.39,
+            487.54
+          ],
+          "depth": 73.736,
+          "perspectiveScale": 0.0136,
+          "occluderId": 0,
+          "walkSurface": "WS_AcropolisRoad",
+          "screenId": -1,
+          "normalZ": 0.8934,
+          "hazardClearanceM": 26.514,
+          "closestHazard": "haz_jettyR_7.6_-18.55",
+          "dist3d": 16.875,
+          "t": 0.85456
+        },
+        {
+          "world": [
+            8.378,
+            8.481,
+            -0.701
+          ],
+          "u": 0.56018,
+          "v": 0.64112,
+          "px": [
+            752.88,
+            484.68
+          ],
+          "depth": 73.924,
+          "perspectiveScale": 0.0135,
+          "occluderId": 0,
+          "walkSurface": "WS_AcropolisRoad",
+          "screenId": -1,
+          "normalZ": 0.8934,
+          "hazardClearanceM": 26.702,
+          "closestHazard": "haz_jettyR_7.6_-18.55",
+          "dist3d": 17.215,
+          "t": 0.87178
+        },
+        {
+          "world": [
+            8.6,
+            8.65,
+            -0.561
+          ],
+          "u": 0.56184,
+          "v": 0.63765,
+          "px": [
+            755.11,
+            482.06
+          ],
+          "depth": 74.1,
+          "perspectiveScale": 0.0135,
+          "occluderId": 0,
+          "walkSurface": "WS_AcropolisRoad",
+          "screenId": -1,
+          "normalZ": 0.8934,
+          "hazardClearanceM": 26.878,
+          "closestHazard": "haz_jettyR_7.6_-18.55",
+          "dist3d": 17.528,
+          "t": 0.88763
+        },
+        {
+          "world": [
+            8.803,
+            8.815,
+            -0.43
+          ],
+          "u": 0.56332,
+          "v": 0.63438,
+          "px": [
+            757.1,
+            479.59
+          ],
+          "depth": 74.269,
+          "perspectiveScale": 0.0135,
+          "occluderId": 0,
+          "walkSurface": "WS_AcropolisRoad",
+          "screenId": -1,
+          "normalZ": 0.8934,
+          "hazardClearanceM": 21.174,
+          "closestHazard": "haz_wh_r1",
+          "dist3d": 17.821,
+          "t": 0.90247
+        },
+        {
+          "world": [
+            8.992,
+            8.981,
+            -0.304
+          ],
+          "u": 0.56465,
+          "v": 0.63121,
+          "px": [
+            758.89,
+            477.2
+          ],
+          "depth": 74.439,
+          "perspectiveScale": 0.0134,
+          "occluderId": 0,
+          "walkSurface": "WS_AcropolisRoad",
+          "screenId": -1,
+          "normalZ": 0.8934,
+          "hazardClearanceM": 21.321,
+          "closestHazard": "haz_wh_r1",
+          "dist3d": 18.103,
+          "t": 0.91675
+        },
+        {
+          "world": [
+            9.167,
+            9.147,
+            -0.182
+          ],
+          "u": 0.56586,
+          "v": 0.62817,
+          "px": [
+            760.51,
+            474.89
+          ],
+          "depth": 74.606,
+          "perspectiveScale": 0.0134,
+          "occluderId": 0,
+          "walkSurface": "WS_AcropolisRoad",
+          "screenId": -1,
+          "normalZ": 0.8934,
+          "hazardClearanceM": 21.471,
+          "closestHazard": "haz_wh_r1",
+          "dist3d": 18.373,
+          "t": 0.93042
+        },
+        {
+          "world": [
+            9.328,
+            9.31,
+            -0.067
+          ],
+          "u": 0.56693,
+          "v": 0.62527,
+          "px": [
+            761.95,
+            472.7
+          ],
+          "depth": 74.768,
+          "perspectiveScale": 0.0134,
+          "occluderId": 0,
+          "walkSurface": "WS_AcropolisRoad",
+          "screenId": -1,
+          "normalZ": 0.8934,
+          "hazardClearanceM": 21.621,
+          "closestHazard": "haz_wh_r1",
+          "dist3d": 18.628,
+          "t": 0.94333
+        },
+        {
+          "world": [
+            9.475,
+            9.466,
+            0.04
+          ],
+          "u": 0.56789,
+          "v": 0.62255,
+          "px": [
+            763.24,
+            470.65
+          ],
+          "depth": 74.923,
+          "perspectiveScale": 0.0133,
+          "occluderId": 0,
+          "walkSurface": "WS_AcropolisRoad",
+          "screenId": -1,
+          "normalZ": 0.8934,
+          "hazardClearanceM": 21.766,
+          "closestHazard": "haz_wh_r1",
+          "dist3d": 18.868,
+          "t": 0.95549
+        },
+        {
+          "world": [
+            9.608,
+            9.612,
+            0.139
+          ],
+          "u": 0.56873,
+          "v": 0.62004,
+          "px": [
+            764.38,
+            468.75
+          ],
+          "depth": 75.068,
+          "perspectiveScale": 0.0133,
+          "occluderId": 0,
+          "walkSurface": "WS_AcropolisRoad",
+          "screenId": -1,
+          "normalZ": 0.8934,
+          "hazardClearanceM": 21.904,
+          "closestHazard": "haz_wh_r1",
+          "dist3d": 19.09,
+          "t": 0.96673
+        },
+        {
+          "world": [
+            9.727,
+            9.747,
+            0.229
+          ],
+          "u": 0.56948,
+          "v": 0.61777,
+          "px": [
+            765.38,
+            467.04
+          ],
+          "depth": 75.201,
+          "perspectiveScale": 0.0133,
+          "occluderId": 0,
+          "walkSurface": "WS_AcropolisRoad",
+          "screenId": -1,
+          "normalZ": 0.8934,
+          "hazardClearanceM": 22.031,
+          "closestHazard": "haz_wh_r1",
+          "dist3d": 19.291,
+          "t": 0.97691
+        },
+        {
+          "world": [
+            9.832,
+            9.867,
+            0.309
+          ],
+          "u": 0.57013,
+          "v": 0.61576,
+          "px": [
+            766.26,
+            465.52
+          ],
+          "depth": 75.32,
+          "perspectiveScale": 0.0133,
+          "occluderId": 0,
+          "walkSurface": "WS_AcropolisRoad",
+          "screenId": -1,
+          "normalZ": 0.8934,
+          "hazardClearanceM": 22.145,
+          "closestHazard": "haz_wh_r1",
+          "dist3d": 19.469,
+          "t": 0.98592
+        },
+        {
+          "world": [
+            9.923,
+            9.969,
+            0.378
+          ],
+          "u": 0.5707,
+          "v": 0.61405,
+          "px": [
+            767.02,
+            464.22
+          ],
+          "depth": 75.42,
+          "perspectiveScale": 0.0133,
+          "occluderId": 0,
+          "walkSurface": "WS_AcropolisRoad",
+          "screenId": -1,
+          "normalZ": 0.8934,
+          "hazardClearanceM": 22.242,
+          "closestHazard": "haz_wh_r1",
+          "dist3d": 19.622,
+          "t": 0.99367
+        },
+        {
+          "world": [
+            10.0,
+            10.05,
+            0.434
+          ],
+          "u": 0.57119,
+          "v": 0.61265,
+          "px": [
+            767.68,
+            463.17
+          ],
+          "depth": 75.501,
+          "perspectiveScale": 0.0132,
+          "occluderId": 0,
+          "walkSurface": "WS_AcropolisRoad",
+          "screenId": -1,
+          "normalZ": 0.8934,
+          "hazardClearanceM": 22.32,
+          "closestHazard": "haz_wh_r1",
+          "dist3d": 19.747,
+          "t": 1.0
+        }
+      ]
+    },
+    {
+      "id": "l2_foundry_yard",
+      "label": "Bronze Foundry Courtyard",
+      "zh": "青铜铸造工坊院落",
+      "color": "#FF6B4A",
+      "occluderId": 0,
+      "allowedWalkSurfaces": [
+        "WS_FoundryYard"
+      ],
+      "totalLength3dMeters": 11.44,
+      "minHazardClearanceM": 0.432,
+      "hazardViolations": 0,
+      "depthRange": [
+        55.62,
+        58.67
+      ],
+      "scaleRange": [
+        0.017,
+        0.018
+      ],
+      "points": [
+        {
+          "world": [
+            -20.6,
+            -2.2,
+            4.64
+          ],
+          "u": 0.24458,
+          "v": 0.64197,
+          "px": [
+            328.71,
+            485.33
+          ],
+          "depth": 57.006,
+          "perspectiveScale": 0.0175,
+          "occluderId": 0,
+          "walkSurface": "WS_FoundryYard",
+          "screenId": -1,
+          "normalZ": 1.0,
+          "hazardClearanceM": 1.19,
+          "closestHazard": "haz_furnace_1",
+          "dist3d": 0.0,
+          "t": 0.0
+        },
+        {
+          "world": [
+            -20.556,
+            -2.137,
+            4.64
+          ],
+          "u": 0.24528,
+          "v": 0.64147,
+          "px": [
+            329.65,
+            484.95
+          ],
+          "depth": 57.075,
+          "perspectiveScale": 0.0175,
+          "occluderId": 0,
+          "walkSurface": "WS_FoundryYard",
+          "screenId": -1,
+          "normalZ": 1.0,
+          "hazardClearanceM": 1.131,
+          "closestHazard": "haz_furnace_1",
+          "dist3d": 0.077,
+          "t": 0.00673
+        },
+        {
+          "world": [
+            -20.504,
+            -2.051,
+            4.64
+          ],
+          "u": 0.24612,
+          "v": 0.6408,
+          "px": [
+            330.78,
+            484.44
+          ],
+          "depth": 57.167,
+          "perspectiveScale": 0.0175,
+          "occluderId": 0,
+          "walkSurface": "WS_FoundryYard",
+          "screenId": -1,
+          "normalZ": 1.0,
+          "hazardClearanceM": 1.051,
+          "closestHazard": "haz_furnace_1",
+          "dist3d": 0.177,
+          "t": 0.01548
+        },
+        {
+          "world": [
+            -20.444,
+            -1.948,
+            4.64
+          ],
+          "u": 0.2471,
+          "v": 0.63999,
+          "px": [
+            332.1,
+            483.83
+          ],
+          "depth": 57.277,
+          "perspectiveScale": 0.0175,
+          "occluderId": 0,
+          "walkSurface": "WS_FoundryYard",
+          "screenId": -1,
+          "normalZ": 1.0,
+          "hazardClearanceM": 0.957,
+          "closestHazard": "haz_furnace_1",
+          "dist3d": 0.296,
+          "t": 0.02588
+        },
+        {
+          "world": [
+            -20.376,
+            -1.834,
+            4.64
+          ],
+          "u": 0.24819,
+          "v": 0.6391,
+          "px": [
+            333.57,
+            483.16
+          ],
+          "depth": 57.4,
+          "perspectiveScale": 0.0174,
+          "occluderId": 0,
+          "walkSurface": "WS_FoundryYard",
+          "screenId": -1,
+          "normalZ": 1.0,
+          "hazardClearanceM": 0.855,
+          "closestHazard": "haz_furnace_1",
+          "dist3d": 0.43,
+          "t": 0.03759
+        },
+        {
+          "world": [
+            -20.3,
+            -1.712,
+            4.64
+          ],
+          "u": 0.2494,
+          "v": 0.63816,
+          "px": [
+            335.2,
+            482.45
+          ],
+          "depth": 57.531,
+          "perspectiveScale": 0.0174,
+          "occluderId": 0,
+          "walkSurface": "WS_FoundryYard",
+          "screenId": -1,
+          "normalZ": 1.0,
+          "hazardClearanceM": 0.753,
+          "closestHazard": "haz_furnace_1",
+          "dist3d": 0.573,
+          "t": 0.0501
+        },
+        {
+          "world": [
+            -20.216,
+            -1.59,
+            4.64
+          ],
+          "u": 0.25071,
+          "v": 0.6372,
+          "px": [
+            336.96,
+            481.72
+          ],
+          "depth": 57.664,
+          "perspectiveScale": 0.0173,
+          "occluderId": 0,
+          "walkSurface": "WS_FoundryYard",
+          "screenId": -1,
+          "normalZ": 1.0,
+          "hazardClearanceM": 0.656,
+          "closestHazard": "haz_furnace_1",
+          "dist3d": 0.721,
+          "t": 0.06304
+        },
+        {
+          "world": [
+            -20.124,
+            -1.473,
+            4.64
+          ],
+          "u": 0.25211,
+          "v": 0.63627,
+          "px": [
+            338.84,
+            481.02
+          ],
+          "depth": 57.795,
+          "perspectiveScale": 0.0173,
+          "occluderId": 0,
+          "walkSurface": "WS_FoundryYard",
+          "screenId": -1,
+          "normalZ": 1.0,
+          "hazardClearanceM": 0.573,
+          "closestHazard": "haz_furnace_1",
+          "dist3d": 0.87,
+          "t": 0.07606
+        },
+        {
+          "world": [
+            -20.024,
+            -1.365,
+            4.64
+          ],
+          "u": 0.2536,
+          "v": 0.63539,
+          "px": [
+            340.84,
+            480.36
+          ],
+          "depth": 57.917,
+          "perspectiveScale": 0.0173,
+          "occluderId": 0,
+          "walkSurface": "WS_FoundryYard",
+          "screenId": -1,
+          "normalZ": 1.0,
+          "hazardClearanceM": 0.51,
+          "closestHazard": "haz_furnace_1",
+          "dist3d": 1.017,
+          "t": 0.08892
+        },
+        {
+          "world": [
+            -19.916,
+            -1.272,
+            4.64
+          ],
+          "u": 0.25516,
+          "v": 0.63461,
+          "px": [
+            342.93,
+            479.77
+          ],
+          "depth": 58.027,
+          "perspectiveScale": 0.0172,
+          "occluderId": 0,
+          "walkSurface": "WS_FoundryYard",
+          "screenId": -1,
+          "normalZ": 1.0,
+          "hazardClearanceM": 0.473,
+          "closestHazard": "haz_furnace_1",
+          "dist3d": 1.16,
+          "t": 0.10142
+        },
+        {
+          "world": [
+            -19.8,
+            -1.2,
+            4.64
+          ],
+          "u": 0.25678,
+          "v": 0.63397,
+          "px": [
+            345.11,
+            479.28
+          ],
+          "depth": 58.118,
+          "perspectiveScale": 0.0172,
+          "occluderId": 0,
+          "walkSurface": "WS_FoundryYard",
+          "screenId": -1,
+          "normalZ": 1.0,
+          "hazardClearanceM": 0.469,
+          "closestHazard": "haz_furnace_1",
+          "dist3d": 1.296,
+          "t": 0.11331
+        },
+        {
+          "world": [
+            -19.673,
+            -1.144,
+            4.64
+          ],
+          "u": 0.25851,
+          "v": 0.63342,
+          "px": [
+            347.44,
+            478.87
+          ],
+          "depth": 58.196,
+          "perspectiveScale": 0.0172,
+          "occluderId": 0,
+          "walkSurface": "WS_FoundryYard",
+          "screenId": -1,
+          "normalZ": 1.0,
+          "hazardClearanceM": 0.494,
+          "closestHazard": "haz_furnace_1",
+          "dist3d": 1.435,
+          "t": 0.12546
+        },
+        {
+          "world": [
+            -19.534,
+            -1.098,
+            4.64
+          ],
+          "u": 0.26038,
+          "v": 0.63292,
+          "px": [
+            349.95,
+            478.49
+          ],
+          "depth": 58.267,
+          "perspectiveScale": 0.0172,
+          "occluderId": 0,
+          "walkSurface": "WS_FoundryYard",
+          "screenId": -1,
+          "normalZ": 1.0,
+          "hazardClearanceM": 0.543,
+          "closestHazard": "haz_furnace_1",
+          "dist3d": 1.581,
+          "t": 0.13823
+        },
+        {
+          "world": [
+            -19.385,
+            -1.059,
+            4.64
+          ],
+          "u": 0.26237,
+          "v": 0.63246,
+          "px": [
+            352.62,
+            478.14
+          ],
+          "depth": 58.333,
+          "perspectiveScale": 0.0171,
+          "occluderId": 0,
+          "walkSurface": "WS_FoundryYard",
+          "screenId": -1,
+          "normalZ": 1.0,
+          "hazardClearanceM": 0.615,
+          "closestHazard": "haz_furnace_1",
+          "dist3d": 1.735,
+          "t": 0.15169
+        },
+        {
+          "world": [
+            -19.227,
+            -1.029,
+            4.64
+          ],
+          "u": 0.26445,
+          "v": 0.63204,
+          "px": [
+            355.42,
+            477.82
+          ],
+          "depth": 58.392,
+          "perspectiveScale": 0.0171,
+          "occluderId": 0,
+          "walkSurface": "WS_FoundryYard",
+          "screenId": -1,
+          "normalZ": 1.0,
+          "hazardClearanceM": 0.654,
+          "closestHazard": "haz_foundry_anvil",
+          "dist3d": 1.896,
+          "t": 0.16577
+        },
+        {
+          "world": [
+            -19.062,
+            -1.006,
+            4.64
+          ],
+          "u": 0.26661,
+          "v": 0.63167,
+          "px": [
+            358.32,
+            477.54
+          ],
+          "depth": 58.445,
+          "perspectiveScale": 0.0171,
+          "occluderId": 0,
+          "walkSurface": "WS_FoundryYard",
+          "screenId": -1,
+          "normalZ": 1.0,
+          "hazardClearanceM": 0.585,
+          "closestHazard": "haz_foundry_anvil",
+          "dist3d": 2.062,
+          "t": 0.18028
+        },
+        {
+          "world": [
+            -18.893,
+            -0.991,
+            4.64
+          ],
+          "u": 0.26881,
+          "v": 0.63134,
+          "px": [
+            361.28,
+            477.3
+          ],
+          "depth": 58.492,
+          "perspectiveScale": 0.0171,
+          "occluderId": 0,
+          "walkSurface": "WS_FoundryYard",
+          "screenId": -1,
+          "normalZ": 1.0,
+          "hazardClearanceM": 0.525,
+          "closestHazard": "haz_foundry_anvil",
+          "dist3d": 2.233,
+          "t": 0.19523
+        },
+        {
+          "world": [
+            -18.72,
+            -0.983,
+            4.64
+          ],
+          "u": 0.27105,
+          "v": 0.63106,
+          "px": [
+            364.28,
+            477.08
+          ],
+          "depth": 58.533,
+          "perspectiveScale": 0.0171,
+          "occluderId": 0,
+          "walkSurface": "WS_FoundryYard",
+          "screenId": -1,
+          "normalZ": 1.0,
+          "hazardClearanceM": 0.478,
+          "closestHazard": "haz_foundry_anvil",
+          "dist3d": 2.406,
+          "t": 0.21036
+        },
+        {
+          "world": [
+            -18.546,
+            -0.982,
+            4.64
+          ],
+          "u": 0.27328,
+          "v": 0.63082,
+          "px": [
+            367.29,
+            476.9
+          ],
+          "depth": 58.567,
+          "perspectiveScale": 0.0171,
+          "occluderId": 0,
+          "walkSurface": "WS_FoundryYard",
+          "screenId": -1,
+          "normalZ": 1.0,
+          "hazardClearanceM": 0.446,
+          "closestHazard": "haz_foundry_anvil",
+          "dist3d": 2.58,
+          "t": 0.22557
+        },
+        {
+          "world": [
+            -18.372,
+            -0.988,
+            4.64
+          ],
+          "u": 0.27551,
+          "v": 0.63063,
+          "px": [
+            370.28,
+            476.75
+          ],
+          "depth": 58.595,
+          "perspectiveScale": 0.0171,
+          "occluderId": 0,
+          "walkSurface": "WS_FoundryYard",
+          "screenId": -1,
+          "normalZ": 1.0,
+          "hazardClearanceM": 0.432,
+          "closestHazard": "haz_foundry_anvil",
+          "dist3d": 2.754,
+          "t": 0.24078
+        },
+        {
+          "world": [
+            -18.2,
+            -1.0,
+            4.64
+          ],
+          "u": 0.27769,
+          "v": 0.63048,
+          "px": [
+            373.22,
+            476.64
+          ],
+          "depth": 58.617,
+          "perspectiveScale": 0.0171,
+          "occluderId": 0,
+          "walkSurface": "WS_FoundryYard",
+          "screenId": -1,
+          "normalZ": 1.0,
+          "hazardClearanceM": 0.437,
+          "closestHazard": "haz_foundry_anvil",
+          "dist3d": 2.926,
+          "t": 0.25582
+        },
+        {
+          "world": [
+            -18.024,
+            -1.016,
+            4.64
+          ],
+          "u": 0.27992,
+          "v": 0.63035,
+          "px": [
+            376.21,
+            476.55
+          ],
+          "depth": 58.635,
+          "perspectiveScale": 0.0171,
+          "occluderId": 0,
+          "walkSurface": "WS_FoundryYard",
+          "screenId": -1,
+          "normalZ": 1.0,
+          "hazardClearanceM": 0.462,
+          "closestHazard": "haz_foundry_anvil",
+          "dist3d": 3.102,
+          "t": 0.27121
+        },
+        {
+          "world": [
+            -17.84,
+            -1.036,
+            4.64
+          ],
+          "u": 0.28226,
+          "v": 0.63024,
+          "px": [
+            379.36,
+            476.46
+          ],
+          "depth": 58.651,
+          "perspectiveScale": 0.017,
+          "occluderId": 0,
+          "walkSurface": "WS_FoundryYard",
+          "screenId": -1,
+          "normalZ": 1.0,
+          "hazardClearanceM": 0.512,
+          "closestHazard": "haz_foundry_anvil",
+          "dist3d": 3.288,
+          "t": 0.28747
+        },
+        {
+          "world": [
+            -17.649,
+            -1.061,
+            4.64
+          ],
+          "u": 0.28467,
+          "v": 0.63015,
+          "px": [
+            382.59,
+            476.39
+          ],
+          "depth": 58.664,
+          "perspectiveScale": 0.017,
+          "occluderId": 0,
+          "walkSurface": "WS_FoundryYard",
+          "screenId": -1,
+          "normalZ": 1.0,
+          "hazardClearanceM": 0.581,
+          "closestHazard": "haz_furnace_2",
+          "dist3d": 3.48,
+          "t": 0.30426
+        },
+        {
+          "world": [
+            -17.456,
+            -1.092,
+            4.64
+          ],
+          "u": 0.2871,
+          "v": 0.6301,
+          "px": [
+            385.87,
+            476.36
+          ],
+          "depth": 58.671,
+          "perspectiveScale": 0.017,
+          "occluderId": 0,
+          "walkSurface": "WS_FoundryYard",
+          "screenId": -1,
+          "normalZ": 1.0,
+          "hazardClearanceM": 0.668,
+          "closestHazard": "haz_furnace_2",
+          "dist3d": 3.676,
+          "t": 0.32139
+        },
+        {
+          "world": [
+            -17.263,
+            -1.131,
+            4.64
+          ],
+          "u": 0.28953,
+          "v": 0.6301,
+          "px": [
+            389.13,
+            476.36
+          ],
+          "depth": 58.671,
+          "perspectiveScale": 0.017,
+          "occluderId": 0,
+          "walkSurface": "WS_FoundryYard",
+          "screenId": -1,
+          "normalZ": 1.0,
+          "hazardClearanceM": 0.776,
+          "closestHazard": "haz_furnace_2",
+          "dist3d": 3.874,
+          "t": 0.3387
+        },
+        {
+          "world": [
+            -17.072,
+            -1.18,
+            4.64
+          ],
+          "u": 0.29191,
+          "v": 0.63018,
+          "px": [
+            392.33,
+            476.41
+          ],
+          "depth": 58.66,
+          "perspectiveScale": 0.017,
+          "occluderId": 0,
+          "walkSurface": "WS_FoundryYard",
+          "screenId": -1,
+          "normalZ": 1.0,
+          "hazardClearanceM": 0.668,
+          "closestHazard": "haz_furnace_3",
+          "dist3d": 4.07,
+          "t": 0.35584
+        },
+        {
+          "world": [
+            -16.888,
+            -1.24,
+            4.64
+          ],
+          "u": 0.29421,
+          "v": 0.63033,
+          "px": [
+            395.41,
+            476.53
+          ],
+          "depth": 58.638,
+          "perspectiveScale": 0.0171,
+          "occluderId": 0,
+          "walkSurface": "WS_FoundryYard",
+          "screenId": -1,
+          "normalZ": 1.0,
+          "hazardClearanceM": 0.581,
+          "closestHazard": "haz_furnace_3",
+          "dist3d": 4.264,
+          "t": 0.3728
+        },
+        {
+          "world": [
+            -16.712,
+            -1.312,
+            4.64
+          ],
+          "u": 0.29638,
+          "v": 0.63057,
+          "px": [
+            398.33,
+            476.71
+          ],
+          "depth": 58.603,
+          "perspectiveScale": 0.0171,
+          "occluderId": 0,
+          "walkSurface": "WS_FoundryYard",
+          "screenId": -1,
+          "normalZ": 1.0,
+          "hazardClearanceM": 0.527,
+          "closestHazard": "haz_furnace_3",
+          "dist3d": 4.454,
+          "t": 0.38941
+        },
+        {
+          "world": [
+            -16.549,
+            -1.398,
+            4.64
+          ],
+          "u": 0.29839,
+          "v": 0.63093,
+          "px": [
+            401.03,
+            476.98
+          ],
+          "depth": 58.551,
+          "perspectiveScale": 0.0171,
+          "occluderId": 0,
+          "walkSurface": "WS_FoundryYard",
+          "screenId": -1,
+          "normalZ": 1.0,
+          "hazardClearanceM": 0.509,
+          "closestHazard": "haz_furnace_3",
+          "dist3d": 4.639,
+          "t": 0.40559
+        },
+        {
+          "world": [
+            -16.4,
+            -1.5,
+            4.64
+          ],
+          "u": 0.30019,
+          "v": 0.63141,
+          "px": [
+            403.46,
+            477.35
+          ],
+          "depth": 58.482,
+          "perspectiveScale": 0.0171,
+          "occluderId": 0,
+          "walkSurface": "WS_FoundryYard",
+          "screenId": -1,
+          "normalZ": 1.0,
+          "hazardClearanceM": 0.529,
+          "closestHazard": "haz_furnace_3",
+          "dist3d": 4.819,
+          "t": 0.42133
+        },
+        {
+          "world": [
+            -16.255,
+            -1.625,
+            4.64
+          ],
+          "u": 0.30194,
+          "v": 0.63205,
+          "px": [
+            405.81,
+            477.83
+          ],
+          "depth": 58.391,
+          "perspectiveScale": 0.0171,
+          "occluderId": 0,
+          "walkSurface": "WS_FoundryYard",
+          "screenId": -1,
+          "normalZ": 1.0,
+          "hazardClearanceM": 0.589,
+          "closestHazard": "haz_furnace_3",
+          "dist3d": 5.01,
+          "t": 0.43802
+        },
+        {
+          "world": [
+            -16.104,
+            -1.774,
+            4.64
+          ],
+          "u": 0.30375,
+          "v": 0.63286,
+          "px": [
+            408.24,
+            478.44
+          ],
+          "depth": 58.276,
+          "perspectiveScale": 0.0172,
+          "occluderId": 0,
+          "walkSurface": "WS_FoundryYard",
+          "screenId": -1,
+          "normalZ": 1.0,
+          "hazardClearanceM": 0.688,
+          "closestHazard": "haz_furnace_3",
+          "dist3d": 5.223,
+          "t": 0.45665
+        },
+        {
+          "world": [
+            -15.953,
+            -1.944,
+            4.64
+          ],
+          "u": 0.30555,
+          "v": 0.6338,
+          "px": [
+            410.66,
+            479.15
+          ],
+          "depth": 58.143,
+          "perspectiveScale": 0.0172,
+          "occluderId": 0,
+          "walkSurface": "WS_FoundryYard",
+          "screenId": -1,
+          "normalZ": 1.0,
+          "hazardClearanceM": 0.823,
+          "closestHazard": "haz_furnace_3",
+          "dist3d": 5.45,
+          "t": 0.47649
+        },
+        {
+          "world": [
+            -15.808,
+            -2.127,
+            4.64
+          ],
+          "u": 0.30727,
+          "v": 0.63484,
+          "px": [
+            412.97,
+            479.94
+          ],
+          "depth": 57.995,
+          "perspectiveScale": 0.0172,
+          "occluderId": 0,
+          "walkSurface": "WS_FoundryYard",
+          "screenId": -1,
+          "normalZ": 1.0,
+          "hazardClearanceM": 0.986,
+          "closestHazard": "haz_furnace_3",
+          "dist3d": 5.683,
+          "t": 0.49687
+        },
+        {
+          "world": [
+            -15.675,
+            -2.319,
+            4.64
+          ],
+          "u": 0.30884,
+          "v": 0.63597,
+          "px": [
+            415.09,
+            480.79
+          ],
+          "depth": 57.837,
+          "perspectiveScale": 0.0173,
+          "occluderId": 0,
+          "walkSurface": "WS_FoundryYard",
+          "screenId": -1,
+          "normalZ": 1.0,
+          "hazardClearanceM": 1.17,
+          "closestHazard": "haz_furnace_3",
+          "dist3d": 5.917,
+          "t": 0.51732
+        },
+        {
+          "world": [
+            -15.56,
+            -2.513,
+            4.64
+          ],
+          "u": 0.31019,
+          "v": 0.63714,
+          "px": [
+            416.89,
+            481.68
+          ],
+          "depth": 57.673,
+          "perspectiveScale": 0.0173,
+          "occluderId": 0,
+          "walkSurface": "WS_FoundryYard",
+          "screenId": -1,
+          "normalZ": 1.0,
+          "hazardClearanceM": 1.363,
+          "closestHazard": "haz_furnace_3",
+          "dist3d": 6.142,
+          "t": 0.537
+        },
+        {
+          "world": [
+            -15.469,
+            -2.704,
+            4.64
+          ],
+          "u": 0.31123,
+          "v": 0.63833,
+          "px": [
+            418.3,
+            482.58
+          ],
+          "depth": 57.507,
+          "perspectiveScale": 0.0174,
+          "occluderId": 0,
+          "walkSurface": "WS_FoundryYard",
+          "screenId": -1,
+          "normalZ": 1.0,
+          "hazardClearanceM": 1.557,
+          "closestHazard": "haz_furnace_3",
+          "dist3d": 6.354,
+          "t": 0.55553
+        },
+        {
+          "world": [
+            -15.408,
+            -2.886,
+            4.64
+          ],
+          "u": 0.3119,
+          "v": 0.63951,
+          "px": [
+            419.19,
+            483.47
+          ],
+          "depth": 57.344,
+          "perspectiveScale": 0.0174,
+          "occluderId": 0,
+          "walkSurface": "WS_FoundryYard",
+          "screenId": -1,
+          "normalZ": 1.0,
+          "hazardClearanceM": 1.742,
+          "closestHazard": "haz_furnace_3",
+          "dist3d": 6.545,
+          "t": 0.57223
+        },
+        {
+          "world": [
+            -15.383,
+            -3.053,
+            4.64
+          ],
+          "u": 0.31211,
+          "v": 0.64064,
+          "px": [
+            419.48,
+            484.32
+          ],
+          "depth": 57.189,
+          "perspectiveScale": 0.0175,
+          "occluderId": 0,
+          "walkSurface": "WS_FoundryYard",
+          "screenId": -1,
+          "normalZ": 1.0,
+          "hazardClearanceM": 1.91,
+          "closestHazard": "haz_furnace_3",
+          "dist3d": 6.715,
+          "t": 0.58709
+        },
+        {
+          "world": [
+            -15.4,
+            -3.2,
+            4.64
+          ],
+          "u": 0.31179,
+          "v": 0.64169,
+          "px": [
+            419.05,
+            485.12
+          ],
+          "depth": 57.044,
+          "perspectiveScale": 0.0175,
+          "occluderId": 0,
+          "walkSurface": "WS_FoundryYard",
+          "screenId": -1,
+          "normalZ": 1.0,
+          "hazardClearanceM": 2.056,
+          "closestHazard": "haz_furnace_3",
+          "dist3d": 6.863,
+          "t": 0.60003
+        },
+        {
+          "world": [
+            -15.464,
+            -3.335,
+            4.64
+          ],
+          "u": 0.31086,
+          "v": 0.64273,
+          "px": [
+            417.8,
+            485.9
+          ],
+          "depth": 56.903,
+          "perspectiveScale": 0.0176,
+          "occluderId": 0,
+          "walkSurface": "WS_FoundryYard",
+          "screenId": -1,
+          "normalZ": 1.0,
+          "hazardClearanceM": 2.187,
+          "closestHazard": "haz_furnace_3",
+          "dist3d": 7.012,
+          "t": 0.61306
+        },
+        {
+          "world": [
+            -15.571,
+            -3.467,
+            4.64
+          ],
+          "u": 0.30936,
+          "v": 0.64382,
+          "px": [
+            415.78,
+            486.73
+          ],
+          "depth": 56.755,
+          "perspectiveScale": 0.0176,
+          "occluderId": 0,
+          "walkSurface": "WS_FoundryYard",
+          "screenId": -1,
+          "normalZ": 1.0,
+          "hazardClearanceM": 2.317,
+          "closestHazard": "haz_furnace_3",
+          "dist3d": 7.182,
+          "t": 0.62792
+        },
+        {
+          "world": [
+            -15.715,
+            -3.596,
+            4.64
+          ],
+          "u": 0.30737,
+          "v": 0.64494,
+          "px": [
+            413.11,
+            487.57
+          ],
+          "depth": 56.605,
+          "perspectiveScale": 0.0177,
+          "occluderId": 0,
+          "walkSurface": "WS_FoundryYard",
+          "screenId": -1,
+          "normalZ": 1.0,
+          "hazardClearanceM": 2.246,
+          "closestHazard": "haz_foundry_anvil",
+          "dist3d": 7.375,
+          "t": 0.6448
+        },
+        {
+          "world": [
+            -15.89,
+            -3.718,
+            4.64
+          ],
+          "u": 0.30498,
+          "v": 0.64606,
+          "px": [
+            409.89,
+            488.42
+          ],
+          "depth": 56.454,
+          "perspectiveScale": 0.0177,
+          "occluderId": 0,
+          "walkSurface": "WS_FoundryYard",
+          "screenId": -1,
+          "normalZ": 1.0,
+          "hazardClearanceM": 2.153,
+          "closestHazard": "haz_foundry_anvil",
+          "dist3d": 7.588,
+          "t": 0.66342
+        },
+        {
+          "world": [
+            -16.087,
+            -3.831,
+            4.64
+          ],
+          "u": 0.30227,
+          "v": 0.64716,
+          "px": [
+            406.25,
+            489.26
+          ],
+          "depth": 56.308,
+          "perspectiveScale": 0.0178,
+          "occluderId": 0,
+          "walkSurface": "WS_FoundryYard",
+          "screenId": -1,
+          "normalZ": 1.0,
+          "hazardClearanceM": 2.05,
+          "closestHazard": "haz_foundry_anvil",
+          "dist3d": 7.816,
+          "t": 0.68335
+        },
+        {
+          "world": [
+            -16.302,
+            -3.934,
+            4.64
+          ],
+          "u": 0.29933,
+          "v": 0.64822,
+          "px": [
+            402.29,
+            490.06
+          ],
+          "depth": 56.167,
+          "perspectiveScale": 0.0178,
+          "occluderId": 0,
+          "walkSurface": "WS_FoundryYard",
+          "screenId": -1,
+          "normalZ": 1.0,
+          "hazardClearanceM": 1.942,
+          "closestHazard": "haz_foundry_anvil",
+          "dist3d": 8.055,
+          "t": 0.70425
+        },
+        {
+          "world": [
+            -16.528,
+            -4.025,
+            4.64
+          ],
+          "u": 0.29624,
+          "v": 0.64921,
+          "px": [
+            398.15,
+            490.8
+          ],
+          "depth": 56.037,
+          "perspectiveScale": 0.0178,
+          "occluderId": 0,
+          "walkSurface": "WS_FoundryYard",
+          "screenId": -1,
+          "normalZ": 1.0,
+          "hazardClearanceM": 1.835,
+          "closestHazard": "haz_foundry_anvil",
+          "dist3d": 8.297,
+          "t": 0.72541
+        },
+        {
+          "world": [
+            -16.757,
+            -4.101,
+            4.64
+          ],
+          "u": 0.29311,
+          "v": 0.65009,
+          "px": [
+            393.94,
+            491.47
+          ],
+          "depth": 55.921,
+          "perspectiveScale": 0.0179,
+          "occluderId": 0,
+          "walkSurface": "WS_FoundryYard",
+          "screenId": -1,
+          "normalZ": 1.0,
+          "hazardClearanceM": 1.733,
+          "closestHazard": "haz_foundry_anvil",
+          "dist3d": 8.539,
+          "t": 0.74657
+        },
+        {
+          "world": [
+            -16.983,
+            -4.16,
+            4.64
+          ],
+          "u": 0.29002,
+          "v": 0.65086,
+          "px": [
+            389.78,
+            492.05
+          ],
+          "depth": 55.821,
+          "perspectiveScale": 0.0179,
+          "occluderId": 0,
+          "walkSurface": "WS_FoundryYard",
+          "screenId": -1,
+          "normalZ": 1.0,
+          "hazardClearanceM": 1.638,
+          "closestHazard": "haz_foundry_anvil",
+          "dist3d": 8.773,
+          "t": 0.76702
+        },
+        {
+          "world": [
+            -17.2,
+            -4.2,
+            4.64
+          ],
+          "u": 0.28706,
+          "v": 0.65147,
+          "px": [
+            385.81,
+            492.51
+          ],
+          "depth": 55.741,
+          "perspectiveScale": 0.0179,
+          "occluderId": 0,
+          "walkSurface": "WS_FoundryYard",
+          "screenId": -1,
+          "normalZ": 1.0,
+          "hazardClearanceM": 1.552,
+          "closestHazard": "haz_foundry_anvil",
+          "dist3d": 8.993,
+          "t": 0.78626
+        },
+        {
+          "world": [
+            -17.427,
+            -4.215,
+            4.64
+          ],
+          "u": 0.284,
+          "v": 0.65192,
+          "px": [
+            381.69,
+            492.85
+          ],
+          "depth": 55.683,
+          "perspectiveScale": 0.018,
+          "occluderId": 0,
+          "walkSurface": "WS_FoundryYard",
+          "screenId": -1,
+          "normalZ": 1.0,
+          "hazardClearanceM": 1.458,
+          "closestHazard": "haz_foundry_anvil",
+          "dist3d": 9.22,
+          "t": 0.80611
+        },
+        {
+          "world": [
+            -17.68,
+            -4.203,
+            4.64
+          ],
+          "u": 0.2806,
+          "v": 0.6522,
+          "px": [
+            377.12,
+            493.07
+          ],
+          "depth": 55.646,
+          "perspectiveScale": 0.018,
+          "occluderId": 0,
+          "walkSurface": "WS_FoundryYard",
+          "screenId": -1,
+          "normalZ": 1.0,
+          "hazardClearanceM": 1.349,
+          "closestHazard": "haz_foundry_anvil",
+          "dist3d": 9.474,
+          "t": 0.82831
+        },
+        {
+          "world": [
+            -17.951,
+            -4.17,
+            4.64
+          ],
+          "u": 0.27697,
+          "v": 0.65236,
+          "px": [
+            372.25,
+            493.18
+          ],
+          "depth": 55.625,
+          "perspectiveScale": 0.018,
+          "occluderId": 0,
+          "walkSurface": "WS_FoundryYard",
+          "screenId": -1,
+          "normalZ": 1.0,
+          "hazardClearanceM": 1.241,
+          "closestHazard": "haz_foundry_anvil",
+          "dist3d": 9.748,
+          "t": 0.85227
+        },
+        {
+          "world": [
+            -18.232,
+            -4.122,
+            4.64
+          ],
+          "u": 0.27325,
+          "v": 0.65242,
+          "px": [
+            367.25,
+            493.23
+          ],
+          "depth": 55.618,
+          "perspectiveScale": 0.018,
+          "occluderId": 0,
+          "walkSurface": "WS_FoundryYard",
+          "screenId": -1,
+          "normalZ": 1.0,
+          "hazardClearanceM": 1.149,
+          "closestHazard": "haz_foundry_anvil",
+          "dist3d": 10.032,
+          "t": 0.8771
+        },
+        {
+          "world": [
+            -18.513,
+            -4.062,
+            4.64
+          ],
+          "u": 0.26954,
+          "v": 0.65239,
+          "px": [
+            362.26,
+            493.21
+          ],
+          "depth": 55.621,
+          "perspectiveScale": 0.018,
+          "occluderId": 0,
+          "walkSurface": "WS_FoundryYard",
+          "screenId": -1,
+          "normalZ": 1.0,
+          "hazardClearanceM": 1.086,
+          "closestHazard": "haz_foundry_anvil",
+          "dist3d": 10.319,
+          "t": 0.90219
+        },
+        {
+          "world": [
+            -18.784,
+            -3.998,
+            4.64
+          ],
+          "u": 0.26596,
+          "v": 0.65232,
+          "px": [
+            357.45,
+            493.15
+          ],
+          "depth": 55.63,
+          "perspectiveScale": 0.018,
+          "occluderId": 0,
+          "walkSurface": "WS_FoundryYard",
+          "screenId": -1,
+          "normalZ": 1.0,
+          "hazardClearanceM": 1.059,
+          "closestHazard": "haz_foundry_anvil",
+          "dist3d": 10.598,
+          "t": 0.92658
+        },
+        {
+          "world": [
+            -19.038,
+            -3.935,
+            4.64
+          ],
+          "u": 0.26262,
+          "v": 0.65223,
+          "px": [
+            352.97,
+            493.08
+          ],
+          "depth": 55.643,
+          "perspectiveScale": 0.018,
+          "occluderId": 0,
+          "walkSurface": "WS_FoundryYard",
+          "screenId": -1,
+          "normalZ": 1.0,
+          "hazardClearanceM": 1.068,
+          "closestHazard": "haz_foundry_anvil",
+          "dist3d": 10.859,
+          "t": 0.9494
+        },
+        {
+          "world": [
+            -19.264,
+            -3.877,
+            4.64
+          ],
+          "u": 0.25965,
+          "v": 0.65213,
+          "px": [
+            348.96,
+            493.01
+          ],
+          "depth": 55.655,
+          "perspectiveScale": 0.018,
+          "occluderId": 0,
+          "walkSurface": "WS_FoundryYard",
+          "screenId": -1,
+          "normalZ": 1.0,
+          "hazardClearanceM": 1.106,
+          "closestHazard": "haz_foundry_anvil",
+          "dist3d": 11.093,
+          "t": 0.96986
+        },
+        {
+          "world": [
+            -19.455,
+            -3.83,
+            4.64
+          ],
+          "u": 0.25714,
+          "v": 0.65207,
+          "px": [
+            345.59,
+            492.96
+          ],
+          "depth": 55.663,
+          "perspectiveScale": 0.018,
+          "occluderId": 0,
+          "walkSurface": "WS_FoundryYard",
+          "screenId": -1,
+          "normalZ": 1.0,
+          "hazardClearanceM": 1.161,
+          "closestHazard": "haz_foundry_anvil",
+          "dist3d": 11.289,
+          "t": 0.987
+        },
+        {
+          "world": [
+            -19.6,
+            -3.8,
+            4.64
+          ],
+          "u": 0.25522,
+          "v": 0.65206,
+          "px": [
+            343.01,
+            492.96
+          ],
+          "depth": 55.664,
+          "perspectiveScale": 0.018,
+          "occluderId": 0,
+          "walkSurface": "WS_FoundryYard",
+          "screenId": -1,
+          "normalZ": 1.0,
+          "hazardClearanceM": 1.22,
+          "closestHazard": "haz_foundry_anvil",
+          "dist3d": 11.438,
+          "t": 1.00003
+        }
+      ]
+    },
+    {
+      "id": "l2_harbor_quay",
+      "label": "Left Harbor Quay & Wooden Pier",
+      "zh": "左岸石码头与木栈桥",
+      "color": "#4CE0AE",
+      "occluderId": 0,
+      "allowedWalkSurfaces": [
+        "WS_QuayLowerL",
+        "WS_DockMain"
+      ],
+      "totalLength3dMeters": 9.99,
+      "minHazardClearanceM": 0.607,
+      "hazardViolations": 0,
+      "depthRange": [
+        41.0,
+        43.7
+      ],
+      "scaleRange": [
+        0.023,
+        0.024
+      ],
+      "points": [
+        {
+          "world": [
+            -10.4,
+            -18.8,
+            1.55
+          ],
+          "u": 0.38591,
+          "v": 0.86225,
+          "px": [
+            518.66,
+            651.86
+          ],
+          "depth": 43.699,
+          "perspectiveScale": 0.0229,
+          "occluderId": 0,
+          "walkSurface": "WS_QuayLowerL",
+          "screenId": -1,
+          "normalZ": 1.0,
+          "hazardClearanceM": 0.607,
+          "closestHazard": "haz_S2_BarrelsL1",
+          "dist3d": 0.0,
+          "t": 0.0
+        },
+        {
+          "world": [
+            -10.398,
+            -18.903,
+            1.55
+          ],
+          "u": 0.38602,
+          "v": 0.86369,
+          "px": [
+            518.82,
+            652.95
+          ],
+          "depth": 43.601,
+          "perspectiveScale": 0.0229,
+          "occluderId": 0,
+          "walkSurface": "WS_QuayLowerL",
+          "screenId": -1,
+          "normalZ": 1.0,
+          "hazardClearanceM": 0.652,
+          "closestHazard": "haz_S2_BarrelsL1",
+          "dist3d": 0.103,
+          "t": 0.01031
+        },
+        {
+          "world": [
+            -10.399,
+            -19.038,
+            1.55
+          ],
+          "u": 0.3861,
+          "v": 0.86559,
+          "px": [
+            518.92,
+            654.39
+          ],
+          "depth": 43.471,
+          "perspectiveScale": 0.023,
+          "occluderId": 0,
+          "walkSurface": "WS_QuayLowerL",
+          "screenId": -1,
+          "normalZ": 1.0,
+          "hazardClearanceM": 0.724,
+          "closestHazard": "haz_S2_BarrelsL1",
+          "dist3d": 0.238,
+          "t": 0.02383
+        },
+        {
+          "world": [
+            -10.403,
+            -19.198,
+            1.55
+          ],
+          "u": 0.38616,
+          "v": 0.86788,
+          "px": [
+            519.0,
+            656.12
+          ],
+          "depth": 43.317,
+          "perspectiveScale": 0.0231,
+          "occluderId": 0,
+          "walkSurface": "WS_QuayLowerL",
+          "screenId": -1,
+          "normalZ": 1.0,
+          "hazardClearanceM": 0.821,
+          "closestHazard": "haz_S2_BarrelsL1",
+          "dist3d": 0.398,
+          "t": 0.03986
+        },
+        {
+          "world": [
+            -10.406,
+            -19.377,
+            1.55
+          ],
+          "u": 0.38624,
+          "v": 0.87045,
+          "px": [
+            519.11,
+            658.06
+          ],
+          "depth": 43.145,
+          "perspectiveScale": 0.0232,
+          "occluderId": 0,
+          "walkSurface": "WS_QuayLowerL",
+          "screenId": -1,
+          "normalZ": 1.0,
+          "hazardClearanceM": 0.941,
+          "closestHazard": "haz_S2_BarrelsL1",
+          "dist3d": 0.577,
+          "t": 0.05778
+        },
+        {
+          "world": [
+            -10.406,
+            -19.569,
+            1.55
+          ],
+          "u": 0.38638,
+          "v": 0.87322,
+          "px": [
+            519.29,
+            660.16
+          ],
+          "depth": 42.961,
+          "perspectiveScale": 0.0233,
+          "occluderId": 0,
+          "walkSurface": "WS_QuayLowerL",
+          "screenId": -1,
+          "normalZ": 1.0,
+          "hazardClearanceM": 1.078,
+          "closestHazard": "haz_S2_BarrelsL1",
+          "dist3d": 0.769,
+          "t": 0.07701
+        },
+        {
+          "world": [
+            -10.402,
+            -19.767,
+            1.55
+          ],
+          "u": 0.3866,
+          "v": 0.8761,
+          "px": [
+            519.59,
+            662.33
+          ],
+          "depth": 42.771,
+          "perspectiveScale": 0.0234,
+          "occluderId": 0,
+          "walkSurface": "WS_QuayLowerL",
+          "screenId": -1,
+          "normalZ": 1.0,
+          "hazardClearanceM": 1.226,
+          "closestHazard": "haz_S2_BarrelsL1",
+          "dist3d": 0.967,
+          "t": 0.09684
+        },
+        {
+          "world": [
+            -10.392,
+            -19.966,
+            1.55
+          ],
+          "u": 0.38693,
+          "v": 0.87899,
+          "px": [
+            520.03,
+            664.52
+          ],
+          "depth": 42.583,
+          "perspectiveScale": 0.0235,
+          "occluderId": 0,
+          "walkSurface": "WS_QuayLowerL",
+          "screenId": -1,
+          "normalZ": 1.0,
+          "hazardClearanceM": 1.379,
+          "closestHazard": "haz_S2_BarrelsL1",
+          "dist3d": 1.166,
+          "t": 0.11677
+        },
+        {
+          "world": [
+            -10.373,
+            -20.158,
+            1.55
+          ],
+          "u": 0.38741,
+          "v": 0.88179,
+          "px": [
+            520.68,
+            666.63
+          ],
+          "depth": 42.402,
+          "perspectiveScale": 0.0236,
+          "occluderId": 0,
+          "walkSurface": "WS_QuayLowerL",
+          "screenId": -1,
+          "normalZ": 1.0,
+          "hazardClearanceM": 1.529,
+          "closestHazard": "haz_S2_BarrelsL1",
+          "dist3d": 1.36,
+          "t": 0.1362
+        },
+        {
+          "world": [
+            -10.343,
+            -20.339,
+            1.55
+          ],
+          "u": 0.38807,
+          "v": 0.88439,
+          "px": [
+            521.57,
+            668.6
+          ],
+          "depth": 42.235,
+          "perspectiveScale": 0.0237,
+          "occluderId": 0,
+          "walkSurface": "WS_QuayLowerL",
+          "screenId": -1,
+          "normalZ": 1.0,
+          "hazardClearanceM": 1.669,
+          "closestHazard": "haz_S2_BarrelsL1",
+          "dist3d": 1.542,
+          "t": 0.15442
+        },
+        {
+          "world": [
+            -10.3,
+            -20.5,
+            1.55
+          ],
+          "u": 0.38895,
+          "v": 0.88669,
+          "px": [
+            522.74,
+            670.34
+          ],
+          "depth": 42.088,
+          "perspectiveScale": 0.0238,
+          "occluderId": 0,
+          "walkSurface": "WS_QuayLowerL",
+          "screenId": -1,
+          "normalZ": 1.0,
+          "hazardClearanceM": 1.791,
+          "closestHazard": "haz_S2_BarrelsL1",
+          "dist3d": 1.709,
+          "t": 0.17115
+        },
+        {
+          "world": [
+            -10.248,
+            -20.652,
+            1.55
+          ],
+          "u": 0.38997,
+          "v": 0.88884,
+          "px": [
+            524.12,
+            671.96
+          ],
+          "depth": 41.953,
+          "perspectiveScale": 0.0238,
+          "occluderId": 0,
+          "walkSurface": "WS_QuayLowerL",
+          "screenId": -1,
+          "normalZ": 1.0,
+          "hazardClearanceM": 1.907,
+          "closestHazard": "haz_S2_BarrelsL1",
+          "dist3d": 1.87,
+          "t": 0.18727
+        },
+        {
+          "world": [
+            -10.192,
+            -20.806,
+            1.55
+          ],
+          "u": 0.39109,
+          "v": 0.89102,
+          "px": [
+            525.62,
+            673.61
+          ],
+          "depth": 41.815,
+          "perspectiveScale": 0.0239,
+          "occluderId": 0,
+          "walkSurface": "WS_QuayLowerL",
+          "screenId": -1,
+          "normalZ": 1.0,
+          "hazardClearanceM": 2.027,
+          "closestHazard": "haz_S2_BarrelsL1",
+          "dist3d": 2.034,
+          "t": 0.20369
+        },
+        {
+          "world": [
+            -10.13,
+            -20.96,
+            1.55
+          ],
+          "u": 0.39231,
+          "v": 0.89319,
+          "px": [
+            527.27,
+            675.25
+          ],
+          "depth": 41.68,
+          "perspectiveScale": 0.024,
+          "occluderId": 0,
+          "walkSurface": "WS_QuayLowerL",
+          "screenId": -1,
+          "normalZ": 1.0,
+          "hazardClearanceM": 2.149,
+          "closestHazard": "haz_S2_BarrelsL1",
+          "dist3d": 2.2,
+          "t": 0.22032
+        },
+        {
+          "world": [
+            -10.06,
+            -21.111,
+            1.55
+          ],
+          "u": 0.39368,
+          "v": 0.89531,
+          "px": [
+            529.1,
+            676.85
+          ],
+          "depth": 41.549,
+          "perspectiveScale": 0.0241,
+          "occluderId": 0,
+          "walkSurface": "WS_QuayLowerL",
+          "screenId": -1,
+          "normalZ": 1.0,
+          "hazardClearanceM": 2.121,
+          "closestHazard": "haz_moor_-7.6_-20.4",
+          "dist3d": 2.367,
+          "t": 0.23704
+        },
+        {
+          "world": [
+            -9.981,
+            -21.256,
+            1.55
+          ],
+          "u": 0.3952,
+          "v": 0.89732,
+          "px": [
+            531.15,
+            678.37
+          ],
+          "depth": 41.425,
+          "perspectiveScale": 0.0241,
+          "occluderId": 0,
+          "walkSurface": "WS_QuayLowerL",
+          "screenId": -1,
+          "normalZ": 1.0,
+          "hazardClearanceM": 2.091,
+          "closestHazard": "haz_moor_-7.6_-20.4",
+          "dist3d": 2.532,
+          "t": 0.25357
+        },
+        {
+          "world": [
+            -9.892,
+            -21.393,
+            1.55
+          ],
+          "u": 0.39691,
+          "v": 0.89917,
+          "px": [
+            533.45,
+            679.77
+          ],
+          "depth": 41.311,
+          "perspectiveScale": 0.0242,
+          "occluderId": 0,
+          "walkSurface": "WS_QuayLowerL",
+          "screenId": -1,
+          "normalZ": 1.0,
+          "hazardClearanceM": 2.058,
+          "closestHazard": "haz_moor_-7.6_-20.4",
+          "dist3d": 2.695,
+          "t": 0.26989
+        },
+        {
+          "world": [
+            -9.791,
+            -21.518,
+            1.55
+          ],
+          "u": 0.39883,
+          "v": 0.90082,
+          "px": [
+            536.03,
+            681.02
+          ],
+          "depth": 41.21,
+          "perspectiveScale": 0.0243,
+          "occluderId": 0,
+          "walkSurface": "WS_QuayLowerL",
+          "screenId": -1,
+          "normalZ": 1.0,
+          "hazardClearanceM": 1.907,
+          "closestHazard": "haz_harbor_lantern",
+          "dist3d": 2.856,
+          "t": 0.28601
+        },
+        {
+          "world": [
+            -9.676,
+            -21.63,
+            1.55
+          ],
+          "u": 0.40098,
+          "v": 0.90222,
+          "px": [
+            538.92,
+            682.08
+          ],
+          "depth": 41.125,
+          "perspectiveScale": 0.0243,
+          "occluderId": 0,
+          "walkSurface": "WS_QuayLowerL",
+          "screenId": -1,
+          "normalZ": 1.0,
+          "hazardClearanceM": 1.747,
+          "closestHazard": "haz_harbor_lantern",
+          "dist3d": 3.016,
+          "t": 0.30204
+        },
+        {
+          "world": [
+            -9.546,
+            -21.724,
+            1.55
+          ],
+          "u": 0.40339,
+          "v": 0.90331,
+          "px": [
+            542.15,
+            682.9
+          ],
+          "depth": 41.059,
+          "perspectiveScale": 0.0244,
+          "occluderId": 0,
+          "walkSurface": "WS_QuayLowerL",
+          "screenId": -1,
+          "normalZ": 1.0,
+          "hazardClearanceM": 1.587,
+          "closestHazard": "haz_harbor_lantern",
+          "dist3d": 3.177,
+          "t": 0.31816
+        },
+        {
+          "world": [
+            -9.4,
+            -21.8,
+            1.55
+          ],
+          "u": 0.40607,
+          "v": 0.90405,
+          "px": [
+            545.76,
+            683.46
+          ],
+          "depth": 41.015,
+          "perspectiveScale": 0.0244,
+          "occluderId": 0,
+          "walkSurface": "WS_QuayLowerL",
+          "screenId": -1,
+          "normalZ": 1.0,
+          "hazardClearanceM": 1.427,
+          "closestHazard": "haz_harbor_lantern",
+          "dist3d": 3.341,
+          "t": 0.33458
+        },
+        {
+          "world": [
+            -9.233,
+            -21.853,
+            1.55
+          ],
+          "u": 0.4091,
+          "v": 0.90435,
+          "px": [
+            549.83,
+            683.69
+          ],
+          "depth": 40.996,
+          "perspectiveScale": 0.0244,
+          "occluderId": 0,
+          "walkSurface": "WS_QuayLowerL",
+          "screenId": -1,
+          "normalZ": 1.0,
+          "hazardClearanceM": 1.269,
+          "closestHazard": "haz_harbor_lantern",
+          "dist3d": 3.517,
+          "t": 0.35221
+        },
+        {
+          "world": [
+            -9.043,
+            -21.883,
+            1.55
+          ],
+          "u": 0.41249,
+          "v": 0.90424,
+          "px": [
+            554.39,
+            683.6
+          ],
+          "depth": 41.003,
+          "perspectiveScale": 0.0244,
+          "occluderId": 0,
+          "walkSurface": "WS_QuayLowerL",
+          "screenId": -1,
+          "normalZ": 1.0,
+          "hazardClearanceM": 1.116,
+          "closestHazard": "haz_harbor_lantern",
+          "dist3d": 3.709,
+          "t": 0.37144
+        },
+        {
+          "world": [
+            -8.836,
+            -21.896,
+            1.55
+          ],
+          "u": 0.41618,
+          "v": 0.90377,
+          "px": [
+            559.34,
+            683.25
+          ],
+          "depth": 41.031,
+          "perspectiveScale": 0.0244,
+          "occluderId": 0,
+          "walkSurface": "WS_QuayLowerL",
+          "screenId": -1,
+          "normalZ": 1.0,
+          "hazardClearanceM": 0.975,
+          "closestHazard": "haz_harbor_lantern",
+          "dist3d": 3.917,
+          "t": 0.39227
+        },
+        {
+          "world": [
+            -8.614,
+            -21.894,
+            1.55
+          ],
+          "u": 0.42009,
+          "v": 0.90304,
+          "px": [
+            564.6,
+            682.69
+          ],
+          "depth": 41.076,
+          "perspectiveScale": 0.0243,
+          "occluderId": 0,
+          "walkSurface": "WS_QuayLowerL",
+          "screenId": -1,
+          "normalZ": 1.0,
+          "hazardClearanceM": 0.857,
+          "closestHazard": "haz_harbor_lantern",
+          "dist3d": 4.138,
+          "t": 0.4144
+        },
+        {
+          "world": [
+            -8.381,
+            -21.881,
+            1.15
+          ],
+          "u": 0.42431,
+          "v": 0.91346,
+          "px": [
+            570.27,
+            690.58
+          ],
+          "depth": 41.216,
+          "perspectiveScale": 0.0243,
+          "occluderId": 0,
+          "walkSurface": "WS_DockMain",
+          "screenId": -1,
+          "normalZ": 1.0,
+          "hazardClearanceM": 0.773,
+          "closestHazard": "haz_harbor_lantern",
+          "dist3d": 4.601,
+          "t": 0.46076
+        },
+        {
+          "world": [
+            -8.142,
+            -21.862,
+            1.15
+          ],
+          "u": 0.42846,
+          "v": 0.9124,
+          "px": [
+            575.85,
+            689.77
+          ],
+          "depth": 41.28,
+          "perspectiveScale": 0.0242,
+          "occluderId": 0,
+          "walkSurface": "WS_DockMain",
+          "screenId": -1,
+          "normalZ": 1.0,
+          "hazardClearanceM": 0.732,
+          "closestHazard": "haz_harbor_lantern",
+          "dist3d": 4.841,
+          "t": 0.4848
+        },
+        {
+          "world": [
+            -7.901,
+            -21.841,
+            1.15
+          ],
+          "u": 0.43264,
+          "v": 0.91128,
+          "px": [
+            581.47,
+            688.93
+          ],
+          "depth": 41.347,
+          "perspectiveScale": 0.0242,
+          "occluderId": 0,
+          "walkSurface": "WS_DockMain",
+          "screenId": -1,
+          "normalZ": 1.0,
+          "hazardClearanceM": 0.74,
+          "closestHazard": "haz_harbor_lantern",
+          "dist3d": 5.083,
+          "t": 0.50903
+        },
+        {
+          "world": [
+            -7.661,
+            -21.821,
+            1.15
+          ],
+          "u": 0.43678,
+          "v": 0.9102,
+          "px": [
+            587.04,
+            688.11
+          ],
+          "depth": 41.413,
+          "perspectiveScale": 0.0241,
+          "occluderId": 0,
+          "walkSurface": "WS_DockMain",
+          "screenId": -1,
+          "normalZ": 1.0,
+          "hazardClearanceM": 0.791,
+          "closestHazard": "haz_harbor_lantern",
+          "dist3d": 5.324,
+          "t": 0.53317
+        },
+        {
+          "world": [
+            -7.426,
+            -21.806,
+            1.15
+          ],
+          "u": 0.44084,
+          "v": 0.90921,
+          "px": [
+            592.48,
+            687.37
+          ],
+          "depth": 41.472,
+          "perspectiveScale": 0.0241,
+          "occluderId": 0,
+          "walkSurface": "WS_DockMain",
+          "screenId": -1,
+          "normalZ": 1.0,
+          "hazardClearanceM": 0.876,
+          "closestHazard": "haz_harbor_lantern",
+          "dist3d": 5.56,
+          "t": 0.5568
+        },
+        {
+          "world": [
+            -7.2,
+            -21.8,
+            1.15
+          ],
+          "u": 0.44474,
+          "v": 0.90841,
+          "px": [
+            597.73,
+            686.76
+          ],
+          "depth": 41.521,
+          "perspectiveScale": 0.0241,
+          "occluderId": 0,
+          "walkSurface": "WS_DockMain",
+          "screenId": -1,
+          "normalZ": 1.0,
+          "hazardClearanceM": 0.981,
+          "closestHazard": "haz_harbor_lantern",
+          "dist3d": 5.786,
+          "t": 0.57944
+        },
+        {
+          "world": [
+            -6.979,
+            -21.8,
+            1.15
+          ],
+          "u": 0.44856,
+          "v": 0.90771,
+          "px": [
+            602.86,
+            686.23
+          ],
+          "depth": 41.563,
+          "perspectiveScale": 0.0241,
+          "occluderId": 0,
+          "walkSurface": "WS_DockMain",
+          "screenId": -1,
+          "normalZ": 1.0,
+          "hazardClearanceM": 1.092,
+          "closestHazard": "haz_moor_-7.6_-20.4",
+          "dist3d": 6.006,
+          "t": 0.60147
+        },
+        {
+          "world": [
+            -6.757,
+            -21.8,
+            1.15
+          ],
+          "u": 0.45239,
+          "v": 0.90701,
+          "px": [
+            608.02,
+            685.7
+          ],
+          "depth": 41.606,
+          "perspectiveScale": 0.024,
+          "occluderId": 0,
+          "walkSurface": "WS_DockMain",
+          "screenId": -1,
+          "normalZ": 1.0,
+          "hazardClearanceM": 1.194,
+          "closestHazard": "haz_moor_-7.6_-20.4",
+          "dist3d": 6.229,
+          "t": 0.6238
+        },
+        {
+          "world": [
+            -6.534,
+            -21.8,
+            1.15
+          ],
+          "u": 0.45624,
+          "v": 0.90631,
+          "px": [
+            613.18,
+            685.17
+          ],
+          "depth": 41.649,
+          "perspectiveScale": 0.024,
+          "occluderId": 0,
+          "walkSurface": "WS_DockMain",
+          "screenId": -1,
+          "normalZ": 1.0,
+          "hazardClearanceM": 1.32,
+          "closestHazard": "haz_moor_-7.6_-20.4",
+          "dist3d": 6.452,
+          "t": 0.64613
+        },
+        {
+          "world": [
+            -6.31,
+            -21.8,
+            1.15
+          ],
+          "u": 0.46007,
+          "v": 0.90561,
+          "px": [
+            618.34,
+            684.64
+          ],
+          "depth": 41.691,
+          "perspectiveScale": 0.024,
+          "occluderId": 0,
+          "walkSurface": "WS_DockMain",
+          "screenId": -1,
+          "normalZ": 1.0,
+          "hazardClearanceM": 1.411,
+          "closestHazard": "haz_moor_-5.1_-20.4",
+          "dist3d": 6.675,
+          "t": 0.66846
+        },
+        {
+          "world": [
+            -6.088,
+            -21.8,
+            1.15
+          ],
+          "u": 0.4639,
+          "v": 0.90491,
+          "px": [
+            623.48,
+            684.11
+          ],
+          "depth": 41.734,
+          "perspectiveScale": 0.024,
+          "occluderId": 0,
+          "walkSurface": "WS_DockMain",
+          "screenId": -1,
+          "normalZ": 1.0,
+          "hazardClearanceM": 1.273,
+          "closestHazard": "haz_moor_-5.1_-20.4",
+          "dist3d": 6.898,
+          "t": 0.6908
+        },
+        {
+          "world": [
+            -5.866,
+            -21.8,
+            1.15
+          ],
+          "u": 0.4677,
+          "v": 0.90421,
+          "px": [
+            628.58,
+            683.59
+          ],
+          "depth": 41.777,
+          "perspectiveScale": 0.0239,
+          "occluderId": 0,
+          "walkSurface": "WS_DockMain",
+          "screenId": -1,
+          "normalZ": 1.0,
+          "hazardClearanceM": 1.156,
+          "closestHazard": "haz_moor_-5.1_-20.4",
+          "dist3d": 7.12,
+          "t": 0.71303
+        },
+        {
+          "world": [
+            -5.645,
+            -21.8,
+            1.15
+          ],
+          "u": 0.47146,
+          "v": 0.90353,
+          "px": [
+            633.64,
+            683.07
+          ],
+          "depth": 41.819,
+          "perspectiveScale": 0.0239,
+          "occluderId": 0,
+          "walkSurface": "WS_DockMain",
+          "screenId": -1,
+          "normalZ": 1.0,
+          "hazardClearanceM": 1.062,
+          "closestHazard": "haz_moor_-5.1_-20.4",
+          "dist3d": 7.34,
+          "t": 0.73506
+        },
+        {
+          "world": [
+            -5.427,
+            -21.8,
+            1.15
+          ],
+          "u": 0.47518,
+          "v": 0.90285,
+          "px": [
+            638.64,
+            682.55
+          ],
+          "depth": 41.861,
+          "perspectiveScale": 0.0239,
+          "occluderId": 0,
+          "walkSurface": "WS_DockMain",
+          "screenId": -1,
+          "normalZ": 1.0,
+          "hazardClearanceM": 0.998,
+          "closestHazard": "haz_moor_-5.1_-20.4",
+          "dist3d": 7.558,
+          "t": 0.75689
+        },
+        {
+          "world": [
+            -5.212,
+            -21.8,
+            1.15
+          ],
+          "u": 0.47884,
+          "v": 0.90218,
+          "px": [
+            643.56,
+            682.05
+          ],
+          "depth": 41.902,
+          "perspectiveScale": 0.0239,
+          "occluderId": 0,
+          "walkSurface": "WS_DockMain",
+          "screenId": -1,
+          "normalZ": 1.0,
+          "hazardClearanceM": 0.964,
+          "closestHazard": "haz_moor_-5.1_-20.4",
+          "dist3d": 7.774,
+          "t": 0.77852
+        },
+        {
+          "world": [
+            -5.0,
+            -21.8,
+            1.15
+          ],
+          "u": 0.48244,
+          "v": 0.90152,
+          "px": [
+            648.4,
+            681.55
+          ],
+          "depth": 41.943,
+          "perspectiveScale": 0.0238,
+          "occluderId": 0,
+          "walkSurface": "WS_DockMain",
+          "screenId": -1,
+          "normalZ": 1.0,
+          "hazardClearanceM": 0.964,
+          "closestHazard": "haz_moor_-5.1_-20.4",
+          "dist3d": 7.986,
+          "t": 0.79975
+        },
+        {
+          "world": [
+            -4.783,
+            -21.8,
+            1.15
+          ],
+          "u": 0.48612,
+          "v": 0.90085,
+          "px": [
+            653.34,
+            681.04
+          ],
+          "depth": 41.984,
+          "perspectiveScale": 0.0238,
+          "occluderId": 0,
+          "walkSurface": "WS_DockMain",
+          "screenId": -1,
+          "normalZ": 1.0,
+          "hazardClearanceM": 0.995,
+          "closestHazard": "haz_moor_-5.1_-20.4",
+          "dist3d": 8.203,
+          "t": 0.82148
+        },
+        {
+          "world": [
+            -4.555,
+            -21.8,
+            1.15
+          ],
+          "u": 0.48997,
+          "v": 0.90014,
+          "px": [
+            658.52,
+            680.51
+          ],
+          "depth": 42.028,
+          "perspectiveScale": 0.0238,
+          "occluderId": 0,
+          "walkSurface": "WS_DockMain",
+          "screenId": -1,
+          "normalZ": 1.0,
+          "hazardClearanceM": 1.062,
+          "closestHazard": "haz_moor_-5.1_-20.4",
+          "dist3d": 8.43,
+          "t": 0.84422
+        },
+        {
+          "world": [
+            -4.322,
+            -21.8,
+            1.15
+          ],
+          "u": 0.4939,
+          "v": 0.89943,
+          "px": [
+            663.8,
+            679.97
+          ],
+          "depth": 42.073,
+          "perspectiveScale": 0.0238,
+          "occluderId": 0,
+          "walkSurface": "WS_DockMain",
+          "screenId": -1,
+          "normalZ": 1.0,
+          "hazardClearanceM": 1.162,
+          "closestHazard": "haz_moor_-5.1_-20.4",
+          "dist3d": 8.663,
+          "t": 0.86755
+        },
+        {
+          "world": [
+            -4.09,
+            -21.8,
+            1.15
+          ],
+          "u": 0.49782,
+          "v": 0.89871,
+          "px": [
+            669.07,
+            679.43
+          ],
+          "depth": 42.117,
+          "perspectiveScale": 0.0237,
+          "occluderId": 0,
+          "walkSurface": "WS_DockMain",
+          "screenId": -1,
+          "normalZ": 1.0,
+          "hazardClearanceM": 1.287,
+          "closestHazard": "haz_moor_-5.1_-20.4",
+          "dist3d": 8.896,
+          "t": 0.89088
+        },
+        {
+          "world": [
+            -3.862,
+            -21.8,
+            1.15
+          ],
+          "u": 0.50164,
+          "v": 0.89801,
+          "px": [
+            674.2,
+            678.9
+          ],
+          "depth": 42.161,
+          "perspectiveScale": 0.0237,
+          "occluderId": 0,
+          "walkSurface": "WS_DockMain",
+          "screenId": -1,
+          "normalZ": 1.0,
+          "hazardClearanceM": 1.429,
+          "closestHazard": "haz_moor_-5.1_-20.4",
+          "dist3d": 9.123,
+          "t": 0.91362
+        },
+        {
+          "world": [
+            -3.646,
+            -21.8,
+            1.15
+          ],
+          "u": 0.50526,
+          "v": 0.89735,
+          "px": [
+            679.07,
+            678.4
+          ],
+          "depth": 42.202,
+          "perspectiveScale": 0.0237,
+          "occluderId": 0,
+          "walkSurface": "WS_DockMain",
+          "screenId": -1,
+          "normalZ": 1.0,
+          "hazardClearanceM": 1.434,
+          "closestHazard": "haz_moor_-2.4_-20.4",
+          "dist3d": 9.339,
+          "t": 0.93525
+        },
+        {
+          "world": [
+            -3.447,
+            -21.8,
+            1.15
+          ],
+          "u": 0.50861,
+          "v": 0.89674,
+          "px": [
+            683.57,
+            677.94
+          ],
+          "depth": 42.24,
+          "perspectiveScale": 0.0237,
+          "occluderId": 0,
+          "walkSurface": "WS_DockMain",
+          "screenId": -1,
+          "normalZ": 1.0,
+          "hazardClearanceM": 1.308,
+          "closestHazard": "haz_moor_-2.4_-20.4",
+          "dist3d": 9.539,
+          "t": 0.95528
+        },
+        {
+          "world": [
+            -3.269,
+            -21.8,
+            1.15
+          ],
+          "u": 0.51158,
+          "v": 0.8962,
+          "px": [
+            687.56,
+            677.53
+          ],
+          "depth": 42.275,
+          "perspectiveScale": 0.0237,
+          "occluderId": 0,
+          "walkSurface": "WS_DockMain",
+          "screenId": -1,
+          "normalZ": 1.0,
+          "hazardClearanceM": 1.208,
+          "closestHazard": "haz_moor_-2.4_-20.4",
+          "dist3d": 9.717,
+          "t": 0.9731
+        },
+        {
+          "world": [
+            -3.118,
+            -21.8,
+            1.15
+          ],
+          "u": 0.51409,
+          "v": 0.89574,
+          "px": [
+            690.94,
+            677.18
+          ],
+          "depth": 42.303,
+          "perspectiveScale": 0.0236,
+          "occluderId": 0,
+          "walkSurface": "WS_DockMain",
+          "screenId": -1,
+          "normalZ": 1.0,
+          "hazardClearanceM": 1.133,
+          "closestHazard": "haz_moor_-2.4_-20.4",
+          "dist3d": 9.867,
+          "t": 0.98812
+        },
+        {
+          "world": [
+            -3.0,
+            -21.8,
+            1.15
+          ],
+          "u": 0.51606,
+          "v": 0.89538,
+          "px": [
+            693.59,
+            676.91
+          ],
+          "depth": 42.326,
+          "perspectiveScale": 0.0236,
+          "occluderId": 0,
+          "walkSurface": "WS_DockMain",
+          "screenId": -1,
+          "normalZ": 1.0,
+          "hazardClearanceM": 1.083,
+          "closestHazard": "haz_moor_-2.4_-20.4",
+          "dist3d": 9.986,
+          "t": 1.00004
+        }
+      ]
+    }
+  ]
+}

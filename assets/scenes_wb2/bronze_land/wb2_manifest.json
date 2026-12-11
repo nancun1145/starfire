@@ -1,0 +1,1234 @@
+{
+  "schemaVersion": "wb2-1.0",
+  "sceneId": "bronze_land",
+  "title": "Bronze Age River Acropolis — WB2 Flagship",
+  "subtitle": "Bronze Land Flagship (L2 Valley Panorama + L3 River Harbor)",
+  "logicalResolution": [
+    1344,
+    756
+  ],
+  "hd2kResolution": [
+    2688,
+    1512
+  ],
+  "baseDir": "./assets/scenes_wb2/bronze_land",
+  "srModel": {
+    "name": "2xNomosUni_compact_otf_medium.onnx",
+    "sha256": "75c3f46fb2efd586"
+  },
+  "sunKeyframes": [
+    {
+      "hour": 6.25,
+      "label": "06:15",
+      "pack": "am",
+      "channel": 0,
+      "azimuthDeg": 104,
+      "elevationDeg": 14
+    },
+    {
+      "hour": 8.5,
+      "label": "08:30",
+      "pack": "am",
+      "channel": 1,
+      "azimuthDeg": 116,
+      "elevationDeg": 34
+    },
+    {
+      "hour": 11.0,
+      "label": "11:00",
+      "pack": "am",
+      "channel": 2,
+      "azimuthDeg": 148,
+      "elevationDeg": 58
+    },
+    {
+      "hour": 13.5,
+      "label": "13:30",
+      "pack": "pm",
+      "channel": 0,
+      "azimuthDeg": -148,
+      "elevationDeg": 56
+    },
+    {
+      "hour": 16.0,
+      "label": "16:00",
+      "pack": "pm",
+      "channel": 1,
+      "azimuthDeg": -114,
+      "elevationDeg": 33
+    },
+    {
+      "hour": 18.25,
+      "label": "18:15",
+      "pack": "pm",
+      "channel": 2,
+      "azimuthDeg": -100,
+      "elevationDeg": 14
+    }
+  ],
+  "weathers": [
+    "clear",
+    "rain",
+    "storm",
+    "snow",
+    "autumn"
+  ],
+  "l2": {
+    "assets": {
+      "s0Base": "l2/l2_s0_base.webp",
+      "s0Base2k": "l2/hd2k/l2_s0_base_2k.webp",
+      "s0Depth": "l2/l2_s0_depth.png",
+      "s0Normal": "l2/l2_s0_normal.webp",
+      "s0ShadowsAm": "l2/l2_s0_shadows_am.webp",
+      "s0ShadowsPm": "l2/l2_s0_shadows_pm.webp",
+      "s2ShadowsAm": "l2/l2_s2_shadows_am.webp",
+      "s2ShadowsPm": "l2/l2_s2_shadows_pm.webp",
+      "waterMask": "l2/l2_water_mask.webp",
+      "objectId": "l2/l2_object_id.png",
+      "objectIdLegend": "l2/l2_object_id_legend.json",
+      "plane1Far": "l2/l2_plane1_far.webp",
+      "plane1Far2k": "l2/hd2k/l2_plane1_far_2k.webp",
+      "plane2MaskS0": "l2/l2_plane2_mask_s0.webp",
+      "plane2MaskS1": "l2/l2_plane2_mask_s1.webp",
+      "plane2MaskS2": "l2/l2_plane2_mask_s2.webp",
+      "plane3Fg": "l2/l2_plane3_fg.webp",
+      "plane3Fg2k": "l2/hd2k/l2_plane3_fg_2k.webp",
+      "skyCloudsTile": "shared/sky_clouds_tile.webp",
+      "canvasGrain": "shared/canvas_grain.webp"
+    },
+    "horizonY": 0.26,
+    "parallax": {
+      "plane0": 0.14,
+      "plane1": 0.4,
+      "layer15": 0.68,
+      "plane2": 1.0,
+      "layer25": 1.12,
+      "plane3": 1.36,
+      "maxShiftPx": [
+        34,
+        14
+      ]
+    },
+    "l3EntryZone": {
+      "zoneId": "river",
+      "focusUV": [
+        0.51,
+        0.72
+      ],
+      "uvRect": [
+        0.24,
+        0.55,
+        0.88,
+        0.98
+      ],
+      "wheelZoomInThreshold": 1.65
+    },
+    "zones": [
+      {
+        "id": "quarry",
+        "name": "铜锡矿崖",
+        "stage1Name": "露天初矿",
+        "stage2Name": "铜锡矿堡",
+        "zOrder": 1,
+        "isWonder": false,
+        "suppressesRoofFireOfZone": null,
+        "requiresZone": null,
+        "requiresStage": 0,
+        "objectIds": [
+          5
+        ],
+        "hotspot": {
+          "u": 0.273,
+          "v": 0.3912
+        },
+        "stages": {
+          "1": {
+            "rect": [
+              276,
+              261,
+              184,
+              130
+            ],
+            "albedo": "l2/zones/zone_quarry_s1.webp",
+            "albedo2k": "l2/hd2k/zone_quarry_s1_2k.webp",
+            "depth": "l2/zones/zone_quarry_s1_depth.png",
+            "normal": "l2/zones/zone_quarry_s1_normal.webp",
+            "emissive": "l2/zones/zone_quarry_s1_emissive.webp",
+            "pointLights": [],
+            "fx": {
+              "braziers": [],
+              "chimneys": [],
+              "furnaces": [],
+              "heatSources": []
+            }
+          },
+          "2": {
+            "rect": [
+              270,
+              220,
+              204,
+              188
+            ],
+            "albedo": "l2/zones/zone_quarry_s2.webp",
+            "albedo2k": "l2/hd2k/zone_quarry_s2_2k.webp",
+            "depth": "l2/zones/zone_quarry_s2_depth.png",
+            "normal": "l2/zones/zone_quarry_s2_normal.webp",
+            "emissive": "l2/zones/zone_quarry_s2_emissive.webp",
+            "pointLights": [],
+            "fx": {
+              "braziers": [],
+              "chimneys": [],
+              "furnaces": [],
+              "heatSources": []
+            }
+          }
+        }
+      },
+      {
+        "id": "farm",
+        "name": "灌溉梯田",
+        "stage1Name": "初垦梯田",
+        "stage2Name": "灌溉良田",
+        "zOrder": 1,
+        "isWonder": false,
+        "suppressesRoofFireOfZone": null,
+        "requiresZone": null,
+        "requiresStage": 0,
+        "objectIds": [
+          7
+        ],
+        "hotspot": {
+          "u": 0.7709,
+          "v": 0.5247
+        },
+        "stages": {
+          "1": {
+            "rect": [
+              939,
+              332,
+              208,
+              196
+            ],
+            "albedo": "l2/zones/zone_farm_s1.webp",
+            "albedo2k": "l2/hd2k/zone_farm_s1_2k.webp",
+            "depth": "l2/zones/zone_farm_s1_depth.png",
+            "normal": "l2/zones/zone_farm_s1_normal.webp",
+            "emissive": "l2/zones/zone_farm_s1_emissive.webp",
+            "pointLights": [],
+            "fx": {
+              "braziers": [],
+              "chimneys": [],
+              "furnaces": [],
+              "heatSources": []
+            }
+          },
+          "2": {
+            "rect": [
+              915,
+              300,
+              256,
+              236
+            ],
+            "albedo": "l2/zones/zone_farm_s2.webp",
+            "albedo2k": "l2/hd2k/zone_farm_s2_2k.webp",
+            "depth": "l2/zones/zone_farm_s2_depth.png",
+            "normal": "l2/zones/zone_farm_s2_normal.webp",
+            "emissive": "l2/zones/zone_farm_s2_emissive.webp",
+            "pointLights": [],
+            "fx": {
+              "braziers": [],
+              "chimneys": [],
+              "furnaces": [],
+              "heatSources": []
+            }
+          }
+        }
+      },
+      {
+        "id": "center",
+        "name": "卫城王庭",
+        "stage1Name": "高台木寨",
+        "stage2Name": "城邦王庭",
+        "zOrder": 2,
+        "isWonder": false,
+        "suppressesRoofFireOfZone": null,
+        "requiresZone": null,
+        "requiresStage": 0,
+        "objectIds": [
+          8
+        ],
+        "hotspot": {
+          "u": 0.4789,
+          "v": 0.4026
+        },
+        "stages": {
+          "1": {
+            "rect": [
+              521,
+              268,
+              276,
+              94
+            ],
+            "albedo": "l2/zones/zone_center_s1.webp",
+            "albedo2k": "l2/hd2k/zone_center_s1_2k.webp",
+            "depth": "l2/zones/zone_center_s1_depth.png",
+            "normal": "l2/zones/zone_center_s1_normal.webp",
+            "emissive": "l2/zones/zone_center_s1_emissive.webp",
+            "pointLights": [],
+            "fx": {
+              "braziers": [],
+              "chimneys": [],
+              "furnaces": [],
+              "heatSources": []
+            }
+          },
+          "2": {
+            "rect": [
+              501,
+              250,
+              314,
+              264
+            ],
+            "albedo": "l2/zones/zone_center_s2.webp",
+            "albedo2k": "l2/hd2k/zone_center_s2_2k.webp",
+            "depth": "l2/zones/zone_center_s2_depth.png",
+            "normal": "l2/zones/zone_center_s2_normal.webp",
+            "emissive": "l2/zones/zone_center_s2_emissive.webp",
+            "pointLights": [
+              {
+                "u": 0.468,
+                "v": 0.357,
+                "radius": 0.032,
+                "color": [
+                  1.0,
+                  0.5,
+                  0.14
+                ],
+                "intensity": 0.55,
+                "flicker": 0.18,
+                "kind": "brazier",
+                "isRooftop": true
+              },
+              {
+                "u": 0.538,
+                "v": 0.355,
+                "radius": 0.032,
+                "color": [
+                  1.0,
+                  0.5,
+                  0.14
+                ],
+                "intensity": 0.55,
+                "flicker": 0.18,
+                "kind": "brazier",
+                "isRooftop": true
+              }
+            ],
+            "fx": {
+              "braziers": [
+                {
+                  "u": 0.468,
+                  "v": 0.357,
+                  "scale": 0.65,
+                  "isRooftop": true
+                },
+                {
+                  "u": 0.538,
+                  "v": 0.355,
+                  "scale": 0.65,
+                  "isRooftop": true
+                }
+              ],
+              "chimneys": [],
+              "furnaces": [],
+              "heatSources": []
+            }
+          }
+        }
+      },
+      {
+        "id": "industry",
+        "name": "青铜铸坊",
+        "stage1Name": "土窑冶营",
+        "stage2Name": "青铜铸坊",
+        "zOrder": 3,
+        "isWonder": false,
+        "suppressesRoofFireOfZone": null,
+        "requiresZone": null,
+        "requiresStage": 0,
+        "objectIds": [
+          6
+        ],
+        "hotspot": {
+          "u": 0.2805,
+          "v": 0.5874
+        },
+        "stages": {
+          "1": {
+            "rect": [
+              292,
+              407,
+              178,
+              120
+            ],
+            "albedo": "l2/zones/zone_industry_s1.webp",
+            "albedo2k": "l2/hd2k/zone_industry_s1_2k.webp",
+            "depth": "l2/zones/zone_industry_s1_depth.png",
+            "normal": "l2/zones/zone_industry_s1_normal.webp",
+            "emissive": "l2/zones/zone_industry_s1_emissive.webp",
+            "pointLights": [
+              {
+                "u": 0.24391,
+                "v": 0.61892,
+                "radius": 0.036,
+                "color": [
+                  1.0,
+                  0.4,
+                  0.08
+                ],
+                "intensity": 0.58,
+                "flicker": 0.16,
+                "kind": "forge"
+              }
+            ],
+            "fx": {
+              "braziers": [],
+              "chimneys": [
+                {
+                  "u": 0.24208,
+                  "v": 0.5417500000000001,
+                  "scale": 0.45,
+                  "driftX": 0.3
+                }
+              ],
+              "furnaces": [
+                {
+                  "u": 0.24391,
+                  "v": 0.61892,
+                  "scale": 0.45
+                }
+              ],
+              "heatSources": []
+            }
+          },
+          "2": {
+            "rect": [
+              245,
+              356,
+              250,
+              184
+            ],
+            "albedo": "l2/zones/zone_industry_s2.webp",
+            "albedo2k": "l2/hd2k/zone_industry_s2_2k.webp",
+            "depth": "l2/zones/zone_industry_s2_depth.png",
+            "normal": "l2/zones/zone_industry_s2_normal.webp",
+            "emissive": "l2/zones/zone_industry_s2_emissive.webp",
+            "pointLights": [
+              {
+                "u": 0.24391,
+                "v": 0.61892,
+                "radius": 0.045,
+                "color": [
+                  1.0,
+                  0.38,
+                  0.08
+                ],
+                "intensity": 0.78,
+                "flicker": 0.18,
+                "kind": "forge"
+              },
+              {
+                "u": 0.27799,
+                "v": 0.61111,
+                "radius": 0.045,
+                "color": [
+                  1.0,
+                  0.38,
+                  0.08
+                ],
+                "intensity": 0.78,
+                "flicker": 0.18,
+                "kind": "forge"
+              },
+              {
+                "u": 0.31036,
+                "v": 0.61384,
+                "radius": 0.045,
+                "color": [
+                  1.0,
+                  0.38,
+                  0.08
+                ],
+                "intensity": 0.78,
+                "flicker": 0.18,
+                "kind": "forge"
+              }
+            ],
+            "fx": {
+              "braziers": [],
+              "chimneys": [
+                {
+                  "u": 0.24208,
+                  "v": 0.52175,
+                  "scale": 0.62,
+                  "driftX": 0.35
+                },
+                {
+                  "u": 0.27587,
+                  "v": 0.50647,
+                  "scale": 0.62,
+                  "driftX": 0.35
+                },
+                {
+                  "u": 0.30839,
+                  "v": 0.52266,
+                  "scale": 0.62,
+                  "driftX": 0.35
+                }
+              ],
+              "furnaces": [
+                {
+                  "u": 0.24391,
+                  "v": 0.61892,
+                  "scale": 0.58
+                },
+                {
+                  "u": 0.27799,
+                  "v": 0.61111,
+                  "scale": 0.58
+                },
+                {
+                  "u": 0.31036,
+                  "v": 0.61384,
+                  "scale": 0.58
+                }
+              ],
+              "heatSources": [
+                {
+                  "u": 0.24391,
+                  "v": 0.61892,
+                  "radius": 0.028,
+                  "strength": 0.78
+                },
+                {
+                  "u": 0.27799,
+                  "v": 0.61111,
+                  "radius": 0.028,
+                  "strength": 0.78
+                },
+                {
+                  "u": 0.31036,
+                  "v": 0.61384,
+                  "radius": 0.028,
+                  "strength": 0.78
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "river",
+        "name": "石桥河港",
+        "stage1Name": "浅滩木桥",
+        "stage2Name": "三拱河港",
+        "zOrder": 4,
+        "isWonder": false,
+        "suppressesRoofFireOfZone": null,
+        "requiresZone": null,
+        "requiresStage": 0,
+        "objectIds": [
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19
+        ],
+        "hotspot": {
+          "u": 0.5097,
+          "v": 0.6734
+        },
+        "stages": {
+          "1": {
+            "rect": [
+              411,
+              514,
+              576,
+              242
+            ],
+            "albedo": "l2/zones/zone_river_s1.webp",
+            "albedo2k": "l2/hd2k/zone_river_s1_2k.webp",
+            "depth": "l2/zones/zone_river_s1_depth.png",
+            "normal": "l2/zones/zone_river_s1_normal.webp",
+            "emissive": "l2/zones/zone_river_s1_emissive.webp",
+            "pointLights": [],
+            "fx": {
+              "braziers": [],
+              "chimneys": [],
+              "furnaces": [],
+              "heatSources": []
+            }
+          },
+          "2": {
+            "rect": [
+              348,
+              446,
+              730,
+              310
+            ],
+            "albedo": "l2/zones/zone_river_s2.webp",
+            "albedo2k": "l2/hd2k/zone_river_s2_2k.webp",
+            "depth": "l2/zones/zone_river_s2_depth.png",
+            "normal": "l2/zones/zone_river_s2_normal.webp",
+            "emissive": "l2/zones/zone_river_s2_emissive.webp",
+            "pointLights": [
+              {
+                "u": 0.46937,
+                "v": 0.63946,
+                "radius": 0.036,
+                "color": [
+                  1.0,
+                  0.48,
+                  0.12
+                ],
+                "intensity": 0.65,
+                "flicker": 0.18,
+                "kind": "brazier"
+              },
+              {
+                "u": 0.54697,
+                "v": 0.63258,
+                "radius": 0.036,
+                "color": [
+                  1.0,
+                  0.48,
+                  0.12
+                ],
+                "intensity": 0.65,
+                "flicker": 0.18,
+                "kind": "brazier"
+              },
+              {
+                "u": 0.38205,
+                "v": 0.65699,
+                "radius": 0.036,
+                "color": [
+                  1.0,
+                  0.48,
+                  0.12
+                ],
+                "intensity": 0.65,
+                "flicker": 0.18,
+                "kind": "brazier"
+              },
+              {
+                "u": 0.62786,
+                "v": 0.63466,
+                "radius": 0.036,
+                "color": [
+                  1.0,
+                  0.48,
+                  0.12
+                ],
+                "intensity": 0.65,
+                "flicker": 0.18,
+                "kind": "brazier"
+              },
+              {
+                "u": 0.44675,
+                "v": 0.86595,
+                "radius": 0.03,
+                "color": [
+                  1.0,
+                  0.58,
+                  0.18
+                ],
+                "intensity": 0.52,
+                "flicker": 0.1,
+                "kind": "lantern"
+              }
+            ],
+            "fx": {
+              "braziers": [
+                {
+                  "u": 0.46937,
+                  "v": 0.63946,
+                  "scale": 0.68
+                },
+                {
+                  "u": 0.54697,
+                  "v": 0.63258,
+                  "scale": 0.68
+                },
+                {
+                  "u": 0.38205,
+                  "v": 0.65699,
+                  "scale": 0.68
+                },
+                {
+                  "u": 0.62786,
+                  "v": 0.63466,
+                  "scale": 0.68
+                }
+              ],
+              "chimneys": [],
+              "furnaces": [],
+              "heatSources": [
+                {
+                  "u": 0.46937,
+                  "v": 0.63946,
+                  "radius": 0.022,
+                  "strength": 0.65
+                },
+                {
+                  "u": 0.54697,
+                  "v": 0.63258,
+                  "radius": 0.022,
+                  "strength": 0.65
+                },
+                {
+                  "u": 0.38205,
+                  "v": 0.65699,
+                  "radius": 0.022,
+                  "strength": 0.65
+                },
+                {
+                  "u": 0.62786,
+                  "v": 0.63466,
+                  "radius": 0.022,
+                  "strength": 0.65
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "wonder_bronze",
+        "name": "太阳神殿",
+        "stage1Name": "神殿脚手架",
+        "stage2Name": "太阳神殿",
+        "zOrder": 5,
+        "isWonder": true,
+        "suppressesRoofFireOfZone": "center",
+        "requiresZone": "center",
+        "requiresStage": 2,
+        "objectIds": [
+          9,
+          12
+        ],
+        "hotspot": {
+          "u": 0.4998,
+          "v": 0.3078
+        },
+        "stages": {
+          "1": {
+            "rect": [
+              605,
+              149,
+              184,
+              184
+            ],
+            "albedo": "l2/zones/zone_wonder_bronze_s1.webp",
+            "albedo2k": "l2/hd2k/zone_wonder_bronze_s1_2k.webp",
+            "depth": "l2/zones/zone_wonder_bronze_s1_depth.png",
+            "normal": "l2/zones/zone_wonder_bronze_s1_normal.webp",
+            "emissive": "l2/zones/zone_wonder_bronze_s1_emissive.webp",
+            "pointLights": [],
+            "fx": {
+              "braziers": [],
+              "chimneys": [],
+              "furnaces": [],
+              "heatSources": []
+            }
+          },
+          "2": {
+            "rect": [
+              570,
+              196,
+              188,
+              134
+            ],
+            "albedo": "l2/zones/zone_wonder_bronze_s2.webp",
+            "albedo2k": "l2/hd2k/zone_wonder_bronze_s2_2k.webp",
+            "depth": "l2/zones/zone_wonder_bronze_s2_depth.png",
+            "normal": "l2/zones/zone_wonder_bronze_s2_normal.webp",
+            "emissive": "l2/zones/zone_wonder_bronze_s2_emissive.webp",
+            "pointLights": [
+              {
+                "u": 0.46763,
+                "v": 0.35732,
+                "radius": 0.036,
+                "color": [
+                  1.0,
+                  0.48,
+                  0.12
+                ],
+                "intensity": 0.65,
+                "flicker": 0.18,
+                "kind": "brazier"
+              },
+              {
+                "u": 0.53824,
+                "v": 0.35478,
+                "radius": 0.036,
+                "color": [
+                  1.0,
+                  0.48,
+                  0.12
+                ],
+                "intensity": 0.65,
+                "flicker": 0.18,
+                "kind": "brazier"
+              }
+            ],
+            "fx": {
+              "braziers": [
+                {
+                  "u": 0.46763,
+                  "v": 0.35732,
+                  "scale": 0.68
+                },
+                {
+                  "u": 0.53824,
+                  "v": 0.35478,
+                  "scale": 0.68
+                }
+              ],
+              "chimneys": [],
+              "furnaces": [],
+              "heatSources": [
+                {
+                  "u": 0.46763,
+                  "v": 0.35732,
+                  "radius": 0.022,
+                  "strength": 0.65
+                },
+                {
+                  "u": 0.53824,
+                  "v": 0.35478,
+                  "radius": 0.022,
+                  "strength": 0.65
+                }
+              ]
+            }
+          }
+        }
+      }
+    ],
+    "walkPathsFile": "l2/l2_walk_paths_3d.json",
+    "actorSpawns": [
+      {
+        "id": "l2_bridge_walker_1",
+        "sheet": "walkers",
+        "variant": 0,
+        "routeId": "l2_bridge_road",
+        "zoneId": "river",
+        "minStage": 2,
+        "speed": 0.055,
+        "startT": 0.18,
+        "dir": 1,
+        "baseHeightPx": 26,
+        "pauseAt": [
+          0.5
+        ],
+        "pauseSec": 2.4,
+        "occluderObjectIds": [
+          11,
+          12
+        ]
+      },
+      {
+        "id": "l2_bridge_caravan_2",
+        "sheet": "walkers",
+        "variant": 1,
+        "routeId": "l2_bridge_road",
+        "zoneId": "river",
+        "minStage": 2,
+        "speed": 0.044,
+        "startT": 0.78,
+        "dir": -1,
+        "baseHeightPx": 27,
+        "pauseAt": [
+          0.32
+        ],
+        "pauseSec": 2.2,
+        "occluderObjectIds": [
+          11,
+          12
+        ]
+      },
+      {
+        "id": "l2_acropolis_walker",
+        "sheet": "walkers",
+        "variant": 1,
+        "routeId": "l2_acropolis_road",
+        "zoneId": "center",
+        "minStage": 2,
+        "speed": 0.048,
+        "startT": 0.35,
+        "dir": 1,
+        "baseHeightPx": 22,
+        "pauseAt": [
+          0.65
+        ],
+        "pauseSec": 2.5,
+        "occluderObjectIds": []
+      },
+      {
+        "id": "l2_foundry_smith",
+        "sheet": "l2_smiths",
+        "variant": 0,
+        "action": "hammer",
+        "routeId": "l2_foundry_yard",
+        "zoneId": "industry",
+        "minStage": 2,
+        "speed": 0.0,
+        "startT": 0.38,
+        "dir": 1,
+        "baseHeightPx": 26,
+        "pauseAt": [],
+        "pauseSec": 0.0,
+        "occluderObjectIds": []
+      },
+      {
+        "id": "l2_foundry_hauler",
+        "sheet": "l2_smiths",
+        "variant": 1,
+        "action": "walk",
+        "routeId": "l2_foundry_yard",
+        "zoneId": "industry",
+        "minStage": 2,
+        "speed": 0.065,
+        "startT": 0.72,
+        "dir": -1,
+        "baseHeightPx": 25,
+        "pauseAt": [
+          0.22,
+          0.84
+        ],
+        "pauseSec": 2.0,
+        "occluderObjectIds": []
+      },
+      {
+        "id": "l2_harbor_porter",
+        "sheet": "walkers",
+        "variant": 0,
+        "routeId": "l2_harbor_quay",
+        "zoneId": "river",
+        "minStage": 2,
+        "speed": 0.052,
+        "startT": 0.42,
+        "dir": 1,
+        "baseHeightPx": 30,
+        "pauseAt": [
+          0.18,
+          0.85
+        ],
+        "pauseSec": 2.6,
+        "occluderObjectIds": [
+          15
+        ]
+      }
+    ]
+  },
+  "l3": {
+    "assets": {
+      "cleanBase": "l3/l3_clean_base.webp",
+      "cleanBase2k": "l3/hd2k/l3_clean_base_2k.webp",
+      "depth": "l3/l3_depth.png",
+      "normal": "l3/l3_normal.webp",
+      "emissive": "l3/l3_emissive.webp",
+      "waterMask": "l3/l3_water_mask.webp",
+      "skyMask": "l3/l3_sky_mask.webp",
+      "shadowsAm": "l3/l3_shadows_am.webp",
+      "shadowsPm": "l3/l3_shadows_pm.webp",
+      "objectId": "l3/l3_object_id.png",
+      "objectIdLegend": "l3/l3_object_id_legend.json",
+      "dockFgOccluder": "l3/l3_dock_fg_occluder.webp",
+      "dockFgOccluder2k": "l3/hd2k/l3_dock_fg_occluder_2k.webp",
+      "bridgeParapetOccluder": "l3/l3_bridge_parapet_occluder.webp",
+      "bridgeParapetOccluder2k": "l3/hd2k/l3_bridge_parapet_occluder_2k.webp",
+      "harborPropsOccluder": "l3/l3_harbor_props_occluder.webp",
+      "harborPropsOccluder2k": "l3/hd2k/l3_harbor_props_occluder_2k.webp",
+      "plane3Fg": "l3/l3_plane3_fg.webp",
+      "plane3Fg2k": "l3/hd2k/l3_plane3_fg_2k.webp"
+    },
+    "horizonY": 0.25,
+    "waterlineY": 599.56,
+    "reflectWaterlineUV": 0.6548,
+    "parallax": {
+      "plane2": 1.0,
+      "layer25": 1.12,
+      "plane3": 1.38,
+      "maxShiftPx": [
+        24,
+        10
+      ]
+    },
+    "props": {
+      "shipRigid": {
+        "albedo": "l3/props/l3_ship_rigid.webp",
+        "albedo2k": "l3/hd2k/l3_ship_rigid_2k.webp",
+        "rect": [
+          786,
+          290,
+          498,
+          356
+        ],
+        "pivotUV": [
+          0.444,
+          0.8477
+        ],
+        "waterlineY": 599.56,
+        "bobAmpPx": 2.4,
+        "rollAmpRad": 0.01,
+        "bobFreq": 1.12
+      },
+      "shipCloth": {
+        "albedo": "l3/props/l3_ship_cloth.webp",
+        "albedo2k": "l3/hd2k/l3_ship_cloth_2k.webp",
+        "rect": [
+          927,
+          357,
+          170,
+          142
+        ],
+        "attachedTo": "shipRigid",
+        "gridCols": 6,
+        "gridRows": 4,
+        "pinnedTopRow": true,
+        "waveAmpX": 7.5,
+        "waveAmpY": 4.0,
+        "windFreq": 2.6
+      },
+      "shipPennant": {
+        "albedo": "l3/props/l3_ship_pennant.webp",
+        "albedo2k": "l3/hd2k/l3_ship_pennant_2k.webp",
+        "rect": [
+          1002,
+          282,
+          82,
+          40
+        ],
+        "attachedTo": "shipRigid",
+        "hoistSide": "left",
+        "gridCols": 8,
+        "gridRows": 2,
+        "waveAmpY": 5.8,
+        "windFreq": 4.4
+      },
+      "lantern": {
+        "albedo": "l3/props/l3_lantern.webp",
+        "albedo2k": "l3/hd2k/l3_lantern_2k.webp",
+        "rect": [
+          450,
+          401,
+          142,
+          332
+        ],
+        "pivotLocalUV": [
+          0.2451,
+          0.9364
+        ],
+        "lightAnchorUV": [
+          0.7869,
+          0.2001
+        ],
+        "swingAmpRad": 0.0,
+        "swingFreq": 1.55
+      }
+    },
+    "braziers": [
+      {
+        "id": "temple_brazier_left",
+        "u": 0.35886,
+        "v": 0.27789,
+        "scale": 0.55,
+        "reflectWaterlineY": 460.0
+      },
+      {
+        "id": "temple_brazier_right",
+        "u": 0.44663,
+        "v": 0.29146,
+        "scale": 0.55,
+        "reflectWaterlineY": 460.0
+      },
+      {
+        "id": "bridge_brazier_cut0",
+        "u": 0.4056,
+        "v": 0.35182,
+        "scale": 1.05,
+        "reflectWaterlineY": 495.0
+      },
+      {
+        "id": "bridge_brazier_cut1",
+        "u": 0.55493,
+        "v": 0.36579,
+        "scale": 1.05,
+        "reflectWaterlineY": 495.0
+      },
+      {
+        "id": "bridge_brazier_left",
+        "u": 0.19854,
+        "v": 0.36029,
+        "scale": 1.05,
+        "reflectWaterlineY": 495.0
+      },
+      {
+        "id": "bridge_brazier_right",
+        "u": 0.68389,
+        "v": 0.39751,
+        "scale": 1.05,
+        "reflectWaterlineY": 495.0
+      }
+    ],
+    "skyLanternZones": [
+      {
+        "uMin": 0.14,
+        "uMax": 0.86,
+        "vMin": 0.04,
+        "vMax": 0.22
+      }
+    ],
+    "walkPathsFile": "l3/l3_walk_paths_3d.json",
+    "actorSpawns": [
+      {
+        "id": "l3_porter_dock_main",
+        "role": "dockMain",
+        "sheet": "l3_dock_porters",
+        "variant": 0,
+        "routeId": "dockMain",
+        "speed": 0.052,
+        "startT": 0.34,
+        "tMin": 0.08,
+        "tMax": 0.7,
+        "dir": 1,
+        "baseHeightPx": 90,
+        "pauseAt": [
+          0.16,
+          0.62
+        ],
+        "pauseSec": 2.6,
+        "clipMode": "dockPorter",
+        "occluderLayer": "none"
+      },
+      {
+        "id": "l3_porter_dock_upper",
+        "role": "dockUpper",
+        "sheet": "l3_dock_porters",
+        "variant": 1,
+        "routeId": "dockUpper",
+        "speed": 0.048,
+        "startT": 0.56,
+        "tMin": 0.28,
+        "tMax": 0.9,
+        "dir": -1,
+        "baseHeightPx": 86,
+        "pauseAt": [
+          0.36,
+          0.82
+        ],
+        "pauseSec": 2.6,
+        "clipMode": "dockPorter",
+        "occluderLayer": "harborProps"
+      },
+      {
+        "id": "l3_bridge_walker_1",
+        "role": "bridgeRoad",
+        "sheet": "walkers",
+        "variant": 0,
+        "routeId": "bridgeRoad",
+        "speed": 0.048,
+        "startT": 0.24,
+        "dir": 1,
+        "baseHeightPx": 46,
+        "pauseAt": [
+          0.52
+        ],
+        "pauseSec": 2.5,
+        "clipMode": "bridge",
+        "occluderLayer": "bridgeParapet"
+      },
+      {
+        "id": "l3_bridge_walker_2",
+        "role": "bridgeRoad",
+        "sheet": "walkers",
+        "variant": 1,
+        "routeId": "bridgeRoad",
+        "speed": 0.042,
+        "startT": 0.74,
+        "dir": -1,
+        "baseHeightPx": 46,
+        "pauseAt": [
+          0.34
+        ],
+        "pauseSec": 2.3,
+        "clipMode": "bridge",
+        "occluderLayer": "bridgeParapet"
+      },
+      {
+        "id": "l3_far_quay_porter",
+        "role": "farQuay",
+        "sheet": "walkers",
+        "variant": 0,
+        "routeId": "farQuay",
+        "speed": 0.052,
+        "startT": 0.45,
+        "dir": 1,
+        "baseHeightPx": 42,
+        "pauseAt": [
+          0.2,
+          0.82
+        ],
+        "pauseSec": 2.4,
+        "clipMode": "farQuay",
+        "occluderLayer": "harborProps"
+      },
+      {
+        "id": "l3_far_jetty_worker",
+        "role": "farQuayJetty",
+        "sheet": "walkers",
+        "variant": 1,
+        "routeId": "farQuayJetty",
+        "speed": 0.046,
+        "startT": 0.62,
+        "dir": -1,
+        "baseHeightPx": 44,
+        "pauseAt": [
+          0.18,
+          0.8
+        ],
+        "pauseSec": 2.8,
+        "clipMode": "farQuay",
+        "occluderLayer": "none"
+      }
+    ]
+  },
+  "actors": {
+    "l3_dock_porters": {
+      "image": "actors/l3_dock_porters_8f.webp",
+      "meta": "actors/l3_dock_porters_8f.json",
+      "image2k": "actors/l3_dock_porters_8f_2k.webp"
+    },
+    "l2_smiths": {
+      "image": "actors/l2_smiths_6f.webp",
+      "meta": "actors/l2_smiths_6f.json"
+    },
+    "walkers": {
+      "image": "actors/walkers_6f.webp",
+      "meta": "actors/walkers_6f.json"
+    }
+  },
+  "audioProfile": {
+    "defaultLayer": "L2",
+    "l2Layer": "L2",
+    "l3Layer": "L3",
+    "defaultWeather": "clear"
+  }
+}

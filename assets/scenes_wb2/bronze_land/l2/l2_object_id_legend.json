@@ -1,0 +1,470 @@
+{
+  "resolution": [
+    1344,
+    756
+  ],
+  "encoding": "Lossless RGB PNG: R=exact ID (0..19), G=ID*13, B=0",
+  "zeroAntiAliasing": true,
+  "classes": {
+    "0": {
+      "id": 0,
+      "key": "sky_background",
+      "label": "Sky Background",
+      "zh": "天空背景",
+      "visColor": [
+        24,
+        38,
+        66
+      ],
+      "pixelCount": 284346,
+      "coveragePct": 27.985,
+      "bbox": [
+        0,
+        0,
+        1343,
+        243
+      ],
+      "centroid": [
+        679.3,
+        106.4
+      ]
+    },
+    "1": {
+      "id": 1,
+      "key": "terrain_midground",
+      "label": "Midground Terrain & Cliffs",
+      "zh": "中景地形与崖壁",
+      "visColor": [
+        128,
+        156,
+        98
+      ],
+      "pixelCount": 367440,
+      "coveragePct": 36.163,
+      "bbox": [
+        0,
+        262,
+        1343,
+        755
+      ],
+      "centroid": [
+        656.6,
+        504.1
+      ]
+    },
+    "2": {
+      "id": 2,
+      "key": "river_water",
+      "label": "Emerald River Water",
+      "zh": "翡翠河道水面",
+      "visColor": [
+        42,
+        168,
+        214
+      ],
+      "pixelCount": 63587,
+      "coveragePct": 6.258,
+      "bbox": [
+        554,
+        347,
+        995,
+        755
+      ],
+      "centroid": [
+        776.8,
+        607.1
+      ]
+    },
+    "3": {
+      "id": 3,
+      "key": "distant_mountains",
+      "label": "Distant Mountain Horizon (P1)",
+      "zh": "远山天际线(P1)",
+      "visColor": [
+        74,
+        102,
+        148
+      ],
+      "pixelCount": 98472,
+      "coveragePct": 9.692,
+      "bbox": [
+        0,
+        168,
+        1343,
+        349
+      ],
+      "centroid": [
+        596.3,
+        250.8
+      ]
+    },
+    "4": {
+      "id": 4,
+      "key": "fg_framing",
+      "label": "Foreground Framing Cliffs/Trees",
+      "zh": "前景遮框崖树(P3)",
+      "visColor": [
+        62,
+        104,
+        72
+      ],
+      "pixelCount": 14904,
+      "coveragePct": 1.467,
+      "bbox": [
+        0,
+        432,
+        1343,
+        755
+      ],
+      "centroid": [
+        983.0,
+        674.9
+      ]
+    },
+    "5": {
+      "id": 5,
+      "key": "quarry_zone",
+      "label": "Limestone Quarry Zone",
+      "zh": "采石场区域",
+      "visColor": [
+        196,
+        178,
+        142
+      ],
+      "pixelCount": 12003,
+      "coveragePct": 1.181,
+      "bbox": [
+        295,
+        232,
+        448,
+        380
+      ],
+      "centroid": [
+        367.2,
+        307.5
+      ]
+    },
+    "6": {
+      "id": 6,
+      "key": "industry_zone",
+      "label": "Bronze Foundry & Furnaces",
+      "zh": "青铜冶炼炉区",
+      "visColor": [
+        214,
+        106,
+        62
+      ],
+      "pixelCount": 14506,
+      "coveragePct": 1.428,
+      "bbox": [
+        271,
+        382,
+        467,
+        512
+      ],
+      "centroid": [
+        373.0,
+        466.5
+      ]
+    },
+    "7": {
+      "id": 7,
+      "key": "farm_zone",
+      "label": "Irrigated Farm Terraces",
+      "zh": "梯田农耕区",
+      "visColor": [
+        168,
+        198,
+        78
+      ],
+      "pixelCount": 19265,
+      "coveragePct": 1.896,
+      "bbox": [
+        941,
+        325,
+        1144,
+        508
+      ],
+      "centroid": [
+        1032.6,
+        428.0
+      ]
+    },
+    "8": {
+      "id": 8,
+      "key": "acropolis_city",
+      "label": "Acropolis Walls & Town",
+      "zh": "卫城城墙与聚落",
+      "visColor": [
+        196,
+        112,
+        224
+      ],
+      "pixelCount": 25219,
+      "coveragePct": 2.482,
+      "bbox": [
+        522,
+        262,
+        801,
+        487
+      ],
+      "centroid": [
+        655.4,
+        344.1
+      ]
+    },
+    "9": {
+      "id": 9,
+      "key": "wonder_temple",
+      "label": "Sun Temple / Wonder Site",
+      "zh": "太阳神殿奇观",
+      "visColor": [
+        255,
+        196,
+        52
+      ],
+      "pixelCount": 5842,
+      "coveragePct": 0.575,
+      "bbox": [
+        596,
+        208,
+        721,
+        303
+      ],
+      "centroid": [
+        673.0,
+        261.1
+      ]
+    },
+    "10": {
+      "id": 10,
+      "key": "bridge_deck_body",
+      "label": "3-Arch Bridge Body & Deck",
+      "zh": "三拱石桥桥体",
+      "visColor": [
+        232,
+        186,
+        86
+      ],
+      "pixelCount": 24734,
+      "coveragePct": 2.434,
+      "bbox": [
+        417,
+        472,
+        931,
+        607
+      ],
+      "centroid": [
+        678.6,
+        526.4
+      ]
+    },
+    "11": {
+      "id": 11,
+      "key": "bridge_parapet_fg",
+      "label": "Bridge Front Parapet Occluder",
+      "zh": "石桥前景护栏遮挡",
+      "visColor": [
+        255,
+        76,
+        68
+      ],
+      "pixelCount": 9819,
+      "coveragePct": 0.966,
+      "bbox": [
+        493,
+        489,
+        861,
+        562
+      ],
+      "centroid": [
+        679.9,
+        516.2
+      ]
+    },
+    "12": {
+      "id": 12,
+      "key": "fire_braziers",
+      "label": "Bronze Fire Braziers (Hazard)",
+      "zh": "青铜火盆(障碍)",
+      "visColor": [
+        255,
+        134,
+        28
+      ],
+      "pixelCount": 1574,
+      "coveragePct": 0.155,
+      "bbox": [
+        504,
+        269,
+        851,
+        517
+      ],
+      "centroid": [
+        678.8,
+        451.1
+      ]
+    },
+    "13": {
+      "id": 13,
+      "key": "harbor_quays_warehouses",
+      "label": "Harbor Quays, Jetty & Warehouses",
+      "zh": "石码头栈桥商栈",
+      "visColor": [
+        78,
+        214,
+        168
+      ],
+      "pixelCount": 51876,
+      "coveragePct": 5.106,
+      "bbox": [
+        374,
+        508,
+        1051,
+        755
+      ],
+      "centroid": [
+        663.4,
+        628.5
+      ]
+    },
+    "14": {
+      "id": 14,
+      "key": "harbor_props_awnings",
+      "label": "Market Awnings, Barrels & Props",
+      "zh": "集市雨棚与陶罐木桶",
+      "visColor": [
+        228,
+        142,
+        192
+      ],
+      "pixelCount": 5063,
+      "coveragePct": 0.498,
+      "bbox": [
+        502,
+        528,
+        914,
+        724
+      ],
+      "centroid": [
+        656.7,
+        593.8
+      ]
+    },
+    "15": {
+      "id": 15,
+      "key": "dock_fg",
+      "label": "Foreground Wooden Pier & Posts",
+      "zh": "前景木栈桥与系缆桩",
+      "visColor": [
+        168,
+        122,
+        74
+      ],
+      "pixelCount": 6969,
+      "coveragePct": 0.686,
+      "bbox": [
+        570,
+        643,
+        724,
+        731
+      ],
+      "centroid": [
+        648.5,
+        686.4
+      ]
+    },
+    "16": {
+      "id": 16,
+      "key": "ship_rigid",
+      "label": "Merchant Ship Rigid Hull & Mast",
+      "zh": "商船刚体船身桅杆",
+      "visColor": [
+        82,
+        124,
+        248
+      ],
+      "pixelCount": 6270,
+      "coveragePct": 0.617,
+      "bbox": [
+        720,
+        560,
+        868,
+        691
+      ],
+      "centroid": [
+        791.4,
+        648.7
+      ]
+    },
+    "17": {
+      "id": 17,
+      "key": "ship_cloth",
+      "label": "Merchant Ship Linen Sail Cloth",
+      "zh": "商船麻布帆面",
+      "visColor": [
+        238,
+        232,
+        212
+      ],
+      "pixelCount": 3347,
+      "coveragePct": 0.329,
+      "bbox": [
+        751,
+        581,
+        831,
+        633
+      ],
+      "centroid": [
+        791.0,
+        606.5
+      ]
+    },
+    "18": {
+      "id": 18,
+      "key": "ship_pennant",
+      "label": "Masthead Silk Pennant",
+      "zh": "桅顶青铜丝旗",
+      "visColor": [
+        224,
+        64,
+        96
+      ],
+      "pixelCount": 230,
+      "coveragePct": 0.023,
+      "bbox": [
+        792,
+        555,
+        831,
+        563
+      ],
+      "centroid": [
+        809.7,
+        558.5
+      ]
+    },
+    "19": {
+      "id": 19,
+      "key": "harbor_lantern",
+      "label": "Harbor Entrance Lantern Post",
+      "zh": "港口木柱青铜灯笼",
+      "visColor": [
+        255,
+        232,
+        108
+      ],
+      "pixelCount": 598,
+      "coveragePct": 0.059,
+      "bbox": [
+        578,
+        643,
+        604,
+        707
+      ],
+      "centroid": [
+        586.8,
+        670.8
+      ]
+    }
+  }
+}
