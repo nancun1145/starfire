@@ -58,7 +58,7 @@ function runSpeciesSimulation(speciesId, opts) {
         continue;
       }
 
-      // 3. 计算目标谱系下一节点成本
+      // 3. 计算目标谱系下一节点成本、种群门槛与大考锁状态
       const uiNow = eng.getUISnapshot();
       const evNow = uiNow.evolution;
       if (evNow.canAwaken) {
@@ -66,10 +66,12 @@ function runSpeciesSimulation(speciesId, opts) {
         if (eng.state.era !== 0) break;
       }
 
+      let targetNode = null;
       let targetCost = null;
       for (const nid of priorityNodes) {
         if (eng.state.evo.techs[nid]) continue;
         if (SIM.formulas.isEvoNodeAvailable(eng.state.evo, nid)) {
+          targetNode = D.EVO_NODE_BY_ID[nid];
           targetCost = SIM.formulas.getEvoNodeCost(eng.state, nid);
           break;
         }
@@ -78,17 +80,22 @@ function runSpeciesSimulation(speciesId, opts) {
       // 4. 适度拟人手点（3 资源严格守恒催化）
       const st = SIM.formulas.computeEvoStats(eng.state);
       const resMap = Object.fromEntries(evNow.resources.map(r => [r.id, r]));
-      if ((eng.state.evo.gene || 0) < 25 || (st.rates.gene || 0) < 1.8) {
+      if ((eng.state.evo.gene || 0) < 30 || (st.rates.gene || 0) < 1.8) {
         eng.dispatch({ type: 'evo_click', target: 'gene' });
       }
-      if (evNow.clicks.atpUnlocked && targetCost && targetCost.atp && (eng.state.evo.atp || 0) < targetCost.atp && (st.rates.atp || 0) < 2.2) {
+      if (evNow.clicks.atpUnlocked && targetCost && targetCost.atp && (eng.state.evo.atp || 0) < targetCost.atp && (st.rates.atp || 0) < 2.5) {
         eng.dispatch({ type: 'evo_click', target: 'atp' });
       }
-      if (evNow.clicks.biomassUnlocked && (((targetCost && targetCost.biomass && (eng.state.evo.biomass || 0) < targetCost.biomass) || (eng.state.evo.biomass || 0) < 60) && (st.rates.biomass || 0) < 2.2)) {
+      if (evNow.clicks.biomassUnlocked && (((targetCost && targetCost.biomass && (eng.state.evo.biomass || 0) < targetCost.biomass) || (eng.state.evo.biomass || 0) < 60) && (st.rates.biomass || 0) < 2.5)) {
         eng.dispatch({ type: 'evo_click', target: 'biomass' });
       }
 
-      // 5. 智能建造当前阶 4 座地道生物学器官（破上限硬墙 + 预警期优先抗逆护甲 + 爆发期享造价折扣）
+      // 5. 智能建造当前阶 4 座地道生物学器官（破上限硬墙 + 扩 K 解锁 minPop/解除拥挤过载 + 按分阶护甲基准备战大考 + 爆发期享造价折扣）
+      const needPop = (targetNode && targetNode.minPop) || 0;
+      const needMoreK = (needPop > 0 && st.carryingCap < needPop * 1.12) || st.crowdingState === 'overcrowded';
+      const popWaiting = needPop > 0 && st.pop < needPop;
+      const catGateBlocked = !!(targetNode && targetNode.requiresCataclysm && !(eng.state.evo.completedCataclysms && eng.state.evo.completedCataclysms[targetNode.requiresCataclysm]));
+
       let capBottleneckRes = null;
       if (targetCost) {
         for (const [rk, rv] of Object.entries(targetCost)) {
@@ -111,7 +118,9 @@ function runSpeciesSimulation(speciesId, opts) {
       }
 
       const inWarning = !!(evNow.cataclysm && evNow.cataclysm.phase === 'warning');
+      const inPeak = !!(evNow.cataclysm && evNow.cataclysm.phase === 'peak');
       const inBoom = !!(evNow.cataclysm && evNow.cataclysm.phase === 'boom');
+      const armorDeficit = st.defenseLv < st.armorBenchmark;
 
       let bestStruct = null;
       let bestScore = -1;
@@ -120,30 +129,44 @@ function runSpeciesSimulation(speciesId, opts) {
         const def = D.EVO_STRUCT_BY_ID[sItem.id];
         if (!def) continue;
         const eff = SIM.formulas.getEvoStructEff(def, eng.state.evo);
-        // 若不卡上限且不处预警备战且目标 12s 内自然攒满，则留资源冲节点
-        if (!capBottleneckRes && !inWarning && slowestEta > 0 && slowestEta <= 12) continue;
+
+        // 峰期非免疫时，留足目标被抽资源做血包（除非严重缺护甲）
+        if (inPeak && !evNow.cataclysm.immune && evNow.cataclysm.targetRes) {
+          const tr = evNow.cataclysm.targetRes;
+          const costTr = (sItem.cost && sItem.cost[tr]) || 0;
+          if (costTr > 0 && !(def.defenseLv && armorDeficit)) {
+            if ((eng.state.evo[tr] || 0) - costTr < (st.caps[tr] || 60) * 0.45) continue;
+          }
+        }
+
+        // 若不卡上限/K/人口/大考锁且不处预警缺护甲，且目标 12s 内自然攒满，则留资源冲节点
+        if (!capBottleneckRes && !needMoreK && !popWaiting && !catGateBlocked && !(inWarning && armorDeficit) && slowestEta > 0 && slowestEta <= 12) continue;
 
         let score = 0;
+        if (needMoreK && def.carryPct) {
+          score += 135 + def.carryPct * 180;
+        }
         if (capBottleneckRes) {
-          if (eff.caps && eff.caps[capBottleneckRes]) score += 110 + eff.caps[capBottleneckRes];
-          if (def.capAllPct) score += 95 + def.capAllPct * 320;
+          if (eff.caps && eff.caps[capBottleneckRes]) score += 120 + eff.caps[capBottleneckRes] * 0.08;
+          if (def.capAllPct) score += 105 + def.capAllPct * 340;
+          if (def.carryPct) score += 75; // 扩 K 养 N 也能通过 popCapMult 同步拉高 3 资源储量上限！
           if (evNow.clicks.biomassUnlocked && (st.rates.biomass || 0) < 1.0 && eff.rates && eff.rates.biomass) score += 85;
         } else {
-          if (sItem.count < 2) score += 38;
-          else if (sItem.count < 4) score += 20;
-          else if (sItem.count < 6) score += 9;
-          else score += 1;
+          if (sItem.count < 2) score += 42;
+          else if (sItem.count < 4) score += 24;
+          else if (sItem.count < 6) score += 11;
+          else score += 2;
 
-          if (inWarning && def.defenseLv && sItem.count < 4) score += 65;
-          if (inBoom && sItem.count < 6) score += 18;
-          if (slowestRes && eff.rates && eff.rates[slowestRes]) score += 45 + eff.rates[slowestRes] * 22;
+          if (inWarning && def.defenseLv && armorDeficit) score += 110;
+          else if (armorDeficit && def.defenseLv && sItem.count < 4) score += 52;
+          if (inBoom && sItem.count < 7) score += 20;
+          if (slowestRes && eff.rates && eff.rates[slowestRes]) score += 48 + Math.min(60, eff.rates[slowestRes] * 6);
           if (slowestRes && eff.caps && eff.caps[slowestRes] && (resMap[slowestRes] && resMap[slowestRes].amount > resMap[slowestRes].cap * 0.85)) {
-            score += 28;
+            score += 32;
           }
-          if (def.carryPct && sItem.count < 5) score += 26;
+          if (def.carryPct && (sItem.count < 5 || st.occupancyPct > 84)) score += 36;
           if (def.globalPct && sItem.count < 5) score += 24;
-          if (def.defenseLv && sItem.count < 3) score += 22;
-          if (sItem.count >= 7) score -= 32;
+          if (sItem.count >= 8) score -= 35;
         }
         if (score > bestScore) { bestScore = score; bestStruct = sItem; }
       }

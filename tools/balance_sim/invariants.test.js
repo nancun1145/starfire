@@ -46,8 +46,8 @@ test('2. No rations resource anywhere in data or UI snapshot', () => {
   assert.strictEqual(ui.resources.some(r => r.id === 'rations'), false);
 });
 
-// 3. Era 0 硬科幻生物圈：3 资源守恒、Verhulst 活体种群×5阶生态带 K、跨膜质子泵→线粒体升维、3 场冰汽式大考（预警→峰期→爆发）
-test('3. Era 0 biosphere: 3-res click conservation, Verhulst pop & biomes K, mitochondrion upgrade, 3-phase cataclysms & awakening', () => {
+// 3. Era 0 V3.1 三幕对称生物圈：3 资源守恒、N/K 四位一体（拥挤过载/minPop 硬门/幂次代谢）、大考①硬闸门防套娃、大考②迁至 Tier 3、分阶护甲穿透与 3 场大考觉醒
+test('3. Era 0 V3.1: 3-res conservation, N/K crowding & minPop gates, anti-stacking gate, Tier 3 snowball, tiered armor & awakening', () => {
   const eng = SIM.createEngine({ planetSeed: 42 });
   assert.strictEqual(eng.state.era, 0);
   const ui0 = eng.getUISnapshot();
@@ -90,6 +90,20 @@ test('3. Era 0 biosphere: 3-res click conservation, Verhulst pop & biomes K, mit
   assert.strictEqual(eng.dispatch({ type: 'evo_node', nodeId: 'motility' }).ok, true);
   assert.ok(eng.getUISnapshot().evolution.carryingCap >= 1600, 'motility must unlock photic_sea (K >= 1600)');
 
+  // 验证 N/K 拥挤过载告警 + 扩 K 立即缓解 + eukaryote 硬性种群门槛 (minPop = 1200)
+  eng.state.evo.pop = 1520; // > 90% of 1600
+  const stCrowd = SIM.formulas.computeEvoStats(eng.state);
+  assert.strictEqual(stCrowd.crowdingState, 'overcrowded', 'pop/K > 90% must trigger overcrowded state');
+  assert.ok(stCrowd.crowdingMult < 0.95, 'Overcrowding must penalize biosphere feed efficiency');
+  assert.strictEqual(eng.dispatch({ type: 'evo_buy', structId: 'flagellum_cytoskeleton' }).ok, true);
+  assert.strictEqual(eng.dispatch({ type: 'evo_buy', structId: 'flagellum_cytoskeleton' }).ok, true);
+  const stRelief = SIM.formulas.computeEvoStats(eng.state);
+  assert.notStrictEqual(stRelief.crowdingState, 'overcrowded', 'Expanding K via colonization organ must immediately relieve overcrowding');
+
+  eng.state.evo.pop = 900; // < 1200 minPop
+  assert.strictEqual(eng.dispatch({ type: 'evo_node', nodeId: 'eukaryote' }).ok, false, 'eukaryote must enforce minPop >= 1200');
+  eng.state.evo.pop = 1250;
+
   // 达成真核细胞触发【大氧化毒潮】预警，点出【有氧呼吸】验证跨膜质子泵原地升维为内共生线粒体
   assert.strictEqual(eng.dispatch({ type: 'evo_node', nodeId: 'eukaryote' }).ok, true);
   assert.strictEqual(eng.state.evo.cataclysm && eng.state.evo.cataclysm.id, 'great_oxidation');
@@ -99,31 +113,56 @@ test('3. Era 0 biosphere: 3-res click conservation, Verhulst pop & biomes K, mit
   assert.strictEqual(mitoAfter.name, '内共生线粒体', 'mitochondrion must upgrade in-place after aerobic_respiration');
   assert.ok(eng.getUISnapshot().evolution.resources.find(r => r.id === 'atp').cap > atpCapBeforeAero, 'In-place mitochondrion upgrade must boost ATP cap');
 
-  // 推进时间穿过 warning -> peak -> boom（真核大爆发！）
-  eng.step(38);
+  // 硬闸门 #1 防连环大考套娃：大氧化毒潮未结束前，禁止进入【有性生殖与减数分裂】跨入第二幕！
+  assert.strictEqual(eng.dispatch({ type: 'evo_node', nodeId: 'sexual_reproduction' }).ok, false, 'sexual_reproduction MUST stay locked until great_oxidation completes');
+
+  // 推进时间穿过 warning (60s) -> peak (45s) -> boom（真核大爆发！）
+  eng.step(65);
   assert.strictEqual(eng.state.evo.cataclysm && eng.state.evo.cataclysm.phase, 'peak', 'Great Oxidation must enter peak');
-  eng.step(30);
+  eng.step(50);
   assert.strictEqual(eng.state.evo.cataclysm && eng.state.evo.cataclysm.phase, 'boom', 'Surviving peak with aerobic_respiration must trigger boom');
   assert.strictEqual(eng.state.evo.completedCataclysms.great_oxidation, true);
 
-  // 走章鱼族路线，验证 3 阶器官跃迁、生物质手点耗 2 ATP、前代器官固化保留与 3 场大考通关后觉醒
+  // 渡过大氧化后，硬闸门 #1 解锁，可点出有性生殖进入第二幕生命大分岔
+  eng.state.evo.gene = 5000; eng.state.evo.atp = 5000;
+  assert.strictEqual(eng.dispatch({ type: 'evo_node', nodeId: 'sexual_reproduction' }).ok, true);
+
+  // 走章鱼族路线，验证多细胞不触发大考②，而是进入 Tier 3 霸主节点（mol_cephalopod）才触发大考②！
   const octPath = D.getEvolutionPathForSpecies('octigoran');
   for (const nid of octPath) {
     if (eng.state.evo.techs[nid]) continue;
-    eng.state.evo.gene = 25000; eng.state.evo.atp = 25000; eng.state.evo.biomass = 25000;
+    const nd = D.EVO_NODE_BY_ID[nid];
+    eng.state.evo.gene = 250000; eng.state.evo.atp = 250000; eng.state.evo.biomass = 250000;
+    if (nd && nd.minPop) eng.state.evo.pop = Math.max(eng.state.evo.pop, nd.minPop + 500);
     assert.strictEqual(eng.dispatch({ type: 'evo_node', nodeId: nid }).ok, true, `Octigoran node ${nid} failed`);
     if (nid === 'multicellular') {
+      assert.strictEqual(eng.state.evo.cataclysm && eng.state.evo.cataclysm.id === 'snowball_earth', false, 'multicellular must NOT trigger Snowball Earth anymore');
       eng.state.evo.biomass = 0;
       const atpPreBio = eng.state.evo.atp;
       assert.strictEqual(eng.dispatch({ type: 'evo_click', target: 'biomass' }).ok, true);
       assert.ok(Math.abs((atpPreBio - eng.state.evo.atp) - 2.0) < 1e-6, 'Biomass click must strictly consume 2.0 ATP');
     }
+    if (nid === 'mol_cephalopod') {
+      // 等待大氧化 boom 结束后，Tier 3 霸主门槛触发雪球地球
+      if (eng.state.evo.cataclysm && eng.state.evo.cataclysm.id === 'great_oxidation') eng.step(65);
+      eng.step(1);
+      assert.strictEqual(eng.state.evo.cataclysm && eng.state.evo.cataclysm.id, 'snowball_earth', 'Tier 3 entry must trigger Snowball Earth');
+      // 硬闸门 #2：雪球地球峰期未过前，终阶前夜节点 mol_brain 严禁解锁，彻底杜绝大考②③套娃！
+      eng.state.evo.pop = 350000;
+      assert.strictEqual(eng.dispatch({ type: 'evo_node', nodeId: 'mol_brain' }).ok, false, 'Penultimate node mol_brain MUST stay locked until snowball_earth completes');
+      // 步过雪球地球 warning(65s) + peak(50s)
+      for (let w = 0; w < 14 && !eng.state.evo.completedCataclysms.snowball_earth; w++) {
+        eng.state.evo.gene = 250000; eng.state.evo.atp = 250000; eng.state.evo.biomass = 250000;
+        eng.step(10);
+      }
+      assert.strictEqual(eng.state.evo.completedCataclysms.snowball_earth, true, 'Snowball Earth must complete before penultimate node');
+    }
   }
-  // 尚余雪球地球与末日撞击未完成时，禁止提前跳过大考觉醒
+  // 尚余末日撞击未完成时，禁止提前跳过大考觉醒
   assert.strictEqual(eng.dispatch({ type: 'evo_awaken' }).ok, false, 'Cannot awaken before surviving all 3 cataclysms');
-  // 步过雪球地球与末日撞击 2 场剩余大考
+  // 步过末日撞击大考
   for (let i = 0; i < 45 && !eng.getUISnapshot().evolution.canAwaken; i++) {
-    eng.state.evo.gene = 25000; eng.state.evo.atp = 25000; eng.state.evo.biomass = 25000;
+    eng.state.evo.gene = 250000; eng.state.evo.atp = 250000; eng.state.evo.biomass = 250000;
     eng.step(10);
   }
   const uiLeaf = eng.getUISnapshot();
@@ -136,6 +175,12 @@ test('3. Era 0 biosphere: 3-res click conservation, Verhulst pop & biomes K, mit
   assert.strictEqual(eng.state.origin.speciesId, 'octigoran');
   assert.ok(eng.state.origin.planetAffixId, 'Planet geological affix assigned');
 
+  // 验证分阶护甲穿透：5 级 Tier 1 护甲抗大氧化有效，但面对基准 Lv.34 的小行星撞击减伤骤降！
+  const t1Ev = { structs: { lipid_membrane: 5 }, techs: { kingdom_animal: true, multicellular: true, tetrapod_land: true } };
+  const resOx = SIM.formulas.getEvoResilience(t1Ev, 5);
+  const resAst = SIM.formulas.getEvoResilience(t1Ev, 34);
+  assert.ok(resOx > resAst + 0.30, `Tier 1 armor must lose effectiveness vs Tier 3 benchmark (ox=${resOx}, ast=${resAst})`);
+
   // 验证白垩纪末撞击大考路线差异：真菌免疫 +40% 盛宴 vs 深海 -45% vs 翼龙 +35%
   const fungiImpact = SIM.formulas.getEvoCataclysmProfile('cretaceous_impact', { techs: { kingdom_fungi: true } });
   const seaImpact = SIM.formulas.getEvoCataclysmProfile('cretaceous_impact', { techs: { kingdom_animal: true, multicellular: true, mol_cephalopod: true } });
@@ -145,6 +190,7 @@ test('3. Era 0 biosphere: 3-res click conservation, Verhulst pop & biomes K, mit
   assert.strictEqual(fungiImpact.allPeakMult, 1.40, 'Fungi must enjoy +40% feast during impact');
   assert.ok(seaImpact.dmgMult < landImpact.dmgMult, 'Deep sea must take less impact damage than land');
   assert.ok(pteroImpact.dmgMult > landImpact.dmgMult, 'Pterosaur must suffer harsher impact damage');
+  assert.ok(landImpact.peakProdMult < 0.75, 'Impact peak must enforce real metabolic suppression');
 });
 
 // 4. Era 1 第 1 秒严格零剧透
@@ -430,8 +476,8 @@ test('15. T1 Critical Spark reset & CRISPR creep/web_mastery meta progression', 
   assert.strictEqual(SIM.prestige.getCreepDelta(eng.state.prestige), -0.015);
 });
 
-// 16. Era 0 真核细胞前 0 早熟分叉、32 座地道器官（每域 4 座）、97 节点全覆盖 23 物种、且 0 跨时代数值残留
-test('16. Era 0 has ZERO forks before eukaryote, 32 authentic organs (4/realm), 97 nodes covering 23 species, and ZERO Era 1-3 carryover', () => {
+// 16. Era 0 真核细胞与有性生殖前 0 早熟分叉、32 座地道器官（每域 4 座）、98 节点全覆盖 23 物种、且 0 跨时代数值残留
+test('16. Era 0 has ZERO forks before sexual_reproduction, 32 authentic organs (4/realm), 98 nodes covering 23 species, and ZERO Era 1-3 carryover', () => {
   const eng = SIM.createEngine({ planetSeed: 777 });
   eng.state.evo.gene = 9000;
   eng.state.evo.atp = 9000;
@@ -446,17 +492,24 @@ test('16. Era 0 has ZERO forks before eukaryote, 32 authentic organs (4/realm), 
   assert.strictEqual(eng.getUISnapshot().evolution.availableForkGroups.length, 0, 'Still zero fork groups before eukaryote');
   assert.strictEqual(eng.dispatch({ type: 'evo_node', nodeId: 'kingdom_animal' }).ok, false, 'Cannot pick kingdom before eukaryote');
 
-  // 达成真核细胞后，正式开启生命大分岔（动物 / 植物 / 真菌 3 选 1）与演化前瞻
+  // 达成真核细胞 -> 有氧呼吸 -> 渡过大氧化 -> 有性生殖与减数分裂，正式开启生命大分岔（动物 / 植物 / 真菌 3 选 1）
+  eng.state.evo.pop = 1400;
   assert.strictEqual(eng.dispatch({ type: 'evo_node', nodeId: 'eukaryote' }).ok, true);
-  const uiEuk = eng.getUISnapshot();
-  assert.strictEqual(uiEuk.evolution.availableForkGroups.length, 1, 'Exactly 1 fork group (kingdom) after eukaryote');
-  assert.strictEqual(uiEuk.evolution.availableForkGroups[0].groupId, 'kingdom');
-  assert.strictEqual(uiEuk.evolution.availableForkGroups[0].options.length, 3, 'Kingdom fork must offer Animal / Plant / Fungi');
-  assert.strictEqual(uiEuk.evolution.routeOutlook.unlocked, true);
-  assert.strictEqual(uiEuk.evolution.routeOutlook.reachable.length, 23, 'All 23 species must be reachable at kingdom fork');
+  assert.strictEqual(eng.getUISnapshot().evolution.availableForkGroups.length, 0, 'Still zero fork groups before sexual_reproduction');
+  assert.strictEqual(eng.dispatch({ type: 'evo_node', nodeId: 'aerobic_respiration' }).ok, true);
+  eng.state.evo.completedCataclysms.great_oxidation = true;
+  eng.state.evo.cataclysm = null;
+  assert.strictEqual(eng.dispatch({ type: 'evo_node', nodeId: 'sexual_reproduction' }).ok, true);
 
-  // 验证 97 节点 + 32 座地道生物学器官（8 域 × 每域 4 座）+ 全覆盖 23 物种
-  assert.ok(D.EVO_NODES.length >= 95, `Expected >=95 paleontological nodes, got ${D.EVO_NODES.length}`);
+  const uiSex = eng.getUISnapshot();
+  assert.strictEqual(uiSex.evolution.availableForkGroups.length, 1, 'Exactly 1 fork group (kingdom) after sexual_reproduction');
+  assert.strictEqual(uiSex.evolution.availableForkGroups[0].groupId, 'kingdom');
+  assert.strictEqual(uiSex.evolution.availableForkGroups[0].options.length, 3, 'Kingdom fork must offer Animal / Plant / Fungi');
+  assert.strictEqual(uiSex.evolution.routeOutlook.unlocked, true);
+  assert.strictEqual(uiSex.evolution.routeOutlook.reachable.length, 23, 'All 23 species must be reachable at kingdom fork');
+
+  // 验证 98 节点 + 32 座地道生物学器官（8 域 × 每域 4 座）+ 全覆盖 23 物种
+  assert.ok(D.EVO_NODES.length >= 98, `Expected >=98 paleontological nodes, got ${D.EVO_NODES.length}`);
   assert.strictEqual(D.EVO_STRUCTURES.length, 32, 'Expected 32 3-tier authentic biological organs (8 realms × 4)');
   const realmCnt = {};
   for (const s of D.EVO_STRUCTURES) realmCnt[s.realm] = (realmCnt[s.realm] || 0) + 1;
@@ -466,7 +519,7 @@ test('16. Era 0 has ZERO forks before eukaryote, 32 authentic organs (4/realm), 
   }
   for (const sp of D.SPECIES_CATALOG) {
     const p = D.getEvolutionPathForSpecies(sp.id);
-    assert.ok(p.length >= 12 && p.length <= 20, `Species ${sp.id} path length out of range: ${p.length}`);
+    assert.ok(p.length >= 13 && p.length <= 21, `Species ${sp.id} path length out of range: ${p.length}`);
     const last = D.EVO_NODE_BY_ID[p[p.length - 1]];
     assert.strictEqual(last && last.isLeaf && last.species, sp.id, `Species ${sp.id} must terminate at its leaf node`);
   }
@@ -478,10 +531,12 @@ test('16. Era 0 has ZERO forks before eukaryote, 32 authentic organs (4/realm), 
   eng.state.evo.cataclysm = null;
   for (const nid of D.getEvolutionPathForSpecies('homo_sapiens')) {
     if (eng.state.evo.techs[nid]) continue;
-    eng.state.evo.gene = 25000; eng.state.evo.atp = 25000; eng.state.evo.biomass = 25000;
+    const nd = D.EVO_NODE_BY_ID[nid];
+    eng.state.evo.gene = 250000; eng.state.evo.atp = 250000; eng.state.evo.biomass = 250000;
+    if (nd && nd.minPop) eng.state.evo.pop = Math.max(eng.state.evo.pop, nd.minPop + 500);
     assert.strictEqual(eng.dispatch({ type: 'evo_node', nodeId: nid }).ok, true, `Human node ${nid} failed`);
   }
-  if (eng.state.evo.cataclysm && eng.state.evo.cataclysm.phase === 'peak') eng.step(40);
+  if (eng.state.evo.cataclysm && eng.state.evo.cataclysm.phase === 'peak') eng.step(60);
   assert.strictEqual(eng.dispatch({ type: 'evo_awaken', habitat: 'valley' }).ok, true);
 
   const direct = SIM.createEngine({ skipEvolution: true, speciesId: 'homo_sapiens', habitat: 'valley', planetSeed: 777 });

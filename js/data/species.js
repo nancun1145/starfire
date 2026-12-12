@@ -755,7 +755,7 @@
     activeEffectsList.push({
       source: '星球地质',
       name: isAquatic ? affix.oceanName : affix.name,
-      desc: affix.desc,
+      desc: (isAquatic && affix.oceanDesc) ? affix.oceanDesc : affix.desc,
       tone: 'env'
     });
 

@@ -65,11 +65,11 @@
     const k = getEvoKingdom(ev) || 'animal';
     const t = (ev && ev.techs) || {};
     if (k === 'plant') {
-      if (t.plant_vascular || t.plant_kelp || t.kelp_float || t.kelp_forest) return Object.assign({ realm: 'plant_adv' }, titles.plant_adv);
+      if (t.plant_vascular || t.kelp_float || t.kelp_forest) return Object.assign({ realm: 'plant_adv' }, titles.plant_adv);
       return Object.assign({ realm: 'plant_early' }, titles.plant_early);
     }
     if (k === 'fungi') {
-      if (t.fungi_prototaxites || t.fungi_woodrot || t.fungi_lichen || t.lichen_rock || t.lichen_extreme) {
+      if (t.fungi_prototaxites || t.fungi_woodrot || t.lichen_rock || t.lichen_extreme) {
         return Object.assign({ realm: 'fungi_adv' }, titles.fungi_adv);
       }
       return Object.assign({ realm: 'fungi_early' }, titles.fungi_early);
@@ -164,16 +164,29 @@
     return lv;
   }
 
-  function getEvoResilience(ev) {
-    const lv = getEvoDefenseLevel(ev);
-    return Math.min(0.78, 1 - 1 / (1 + lv * 0.16));
+  function getEvoArmorBenchmark(ev) {
+    if (ev && ev.cataclysm && DATA.EVO_CATACLYSMS[ev.cataclysm.id]) {
+      return DATA.EVO_CATACLYSMS[ev.cataclysm.id].reqArmorLv || 5;
+    }
+    const done = (ev && ev.completedCataclysms) || {};
+    if (!done.great_oxidation) return 5;
+    if (!done.snowball_earth) return 16;
+    return 34;
   }
 
+  // 分阶护甲减伤：面对高阶地质大考（reqLv = 5 / 16 / 34），低阶老细胞膜无法白嫖满减伤！
+  function getEvoResilience(ev, reqArmorLv) {
+    const lv = getEvoDefenseLevel(ev);
+    const req = Math.max(1, reqArmorLv || getEvoArmorBenchmark(ev));
+    return Math.min(0.74, 0.78 * (lv / (lv + req * 0.65)));
+  }
+
+  // 三幕对称大考触发：大考①真核细胞 → 大考②跨入 Tier 3 霸主门槛 → 大考③终阶前夜（绝不连环套娃）
   function getEvoPendingCataclysm(ev) {
     if (!ev || !ev.techs) return null;
     const done = ev.completedCataclysms || {};
     if (!done.great_oxidation && ev.techs.eukaryote) return 'great_oxidation';
-    if (done.great_oxidation && !done.snowball_earth && hasEvoFlag(ev, 'multicell')) return 'snowball_earth';
+    if (done.great_oxidation && !done.snowball_earth && getActiveEvoTier(ev).tier >= 3) return 'snowball_earth';
     if (done.snowball_earth && !done.cretaceous_impact && hasReachedPenultimateNode(ev)) return 'cretaceous_impact';
     return null;
   }
@@ -185,9 +198,13 @@
     const t = (ev && ev.techs) || {};
     const kingdom = getEvoKingdom(ev);
     const tierInfo = getActiveEvoTier(ev);
-    const resilience = getEvoResilience(ev);
+    const reqArmorLv = def.reqArmorLv || 5;
+    const resilience = getEvoResilience(ev, reqArmorLv);
+    const armorFactor = Math.pow(Math.max(0.22, 1 - resilience), 1.35);
 
-    let dmgMult = fx.drain * (1 - resilience);
+    let dmgMult = fx.drain * armorFactor;
+    let peakProdMult = 1 - (def.peakSuppress || 0.5) * (1 - resilience * 0.35);
+    let targetDrainExtra = 1.05;
     let atpPeakMult = 1.0;
     let allPeakMult = 1.0;
     let immune = false;
@@ -195,42 +212,53 @@
 
     if (catId === 'great_oxidation') {
       if (t.aerobic_respiration) {
-        dmgMult *= 0.28;
+        dmgMult *= 0.45;
+        peakProdMult = 1.0;
+        targetDrainExtra = 0.28;
         atpPeakMult = 1.45;
-        traitNote = '有氧呼吸已就绪：氧化伤害 -72%，峰期 ATP 产出反增 +45%！';
+        traitNote = '有氧呼吸已就绪：氧化伤害骤降、解除代谢压制，峰期 ATP 产出反增 +45%！';
       } else {
-        traitNote = '尚未掌握「有氧呼吸」，游离氧正直接氧化断链遗传物质与种群！';
+        traitNote = '尚未掌握「有氧呼吸」，游离氧正压制代谢 -55% 并强抽遗传与种群！';
       }
     } else if (catId === 'snowball_earth') {
       if (fx.snow_immune) {
-        dmgMult *= 0.30;
-        traitNote = '抗寒血脉/共生体：冰封消耗锐减 70%！';
+        dmgMult *= 0.45;
+        peakProdMult = 0.85;
+        targetDrainExtra = 0.45;
+        traitNote = '抗寒血脉/共生体：冰封损耗锐减 55%，代谢维持 85%！';
       } else {
-        traitNote = '冰川合拢压低代谢并抽干 ATP，依靠护甲器官与血包硬扛峰期！';
+        traitNote = `冰川合拢压低代谢 -50% 并强抽 ATP 血包！护甲基准 Lv.${reqArmorLv}（当前减伤 ${Math.round(resilience * 100)}%）。`;
       }
     } else if (catId === 'cretaceous_impact') {
       if (kingdom === 'fungi') {
         immune = true;
         dmgMult = 0;
+        peakProdMult = 1.0;
+        targetDrainExtra = 0;
         allPeakMult = 1.40;
-        traitNote = '真菌腐木狂欢：免疫撞击消耗，万物凋零化作全产出 +40% 盛宴！';
+        traitNote = '真菌腐木狂欢：免疫撞击核冬损耗，万物凋零化作全产出 +40% 盛宴！';
       } else if (tierInfo.realm === 'animal_sea' || t.plant_kelp || t.leaf_laminarian) {
         dmgMult *= 0.55;
-        traitNote = '深海缓冲水层：隔绝火雨与剧烈温变，撞击伤害 -45%！';
+        peakProdMult = Math.min(1.0, peakProdMult + 0.16);
+        traitNote = `深海缓冲水层：隔绝火雨与剧烈温变，撞击伤害 -45%（护甲基准 Lv.${reqArmorLv}）！`;
       } else if (t.sau_pterosaur) {
         dmgMult *= 1.35;
-        traitNote = '巨翼滑翔风险：高空生态位受创最重，撞击伤害 +35%！';
+        traitNote = `巨翼滑翔风险：高空生态位受创最重，撞击伤害 +35%（须厚堆 Tier 3 护甲 Lv.${reqArmorLv}+）！`;
       } else if (kingdom === 'plant') {
         dmgMult *= 1.08;
-        traitNote = '尘埃遮蔽日照：植物依赖厚实储能上限与木栓护甲硬扛核冬天。';
+        traitNote = `尘埃遮蔽日照：植物依赖厚实储能上限与木栓护甲（基准 Lv.${reqArmorLv}）硬扛核冬天。`;
       } else {
-        traitNote = '小行星核冬天重创种群与生物质，凭 Tier 3 护甲与储备硬扛！';
+        traitNote = `核冬黑夜压低代谢 -60% 并重创种群与生物质，须凭 Tier 3 护甲（基准 Lv.${reqArmorLv}）与厚血包硬扛！`;
       }
     }
 
     return {
       def,
+      reqArmorLv,
+      effResilience: resilience,
       dmgMult: Math.round(dmgMult * 1000) / 1000,
+      peakProdMult: Math.round(clamp(peakProdMult, 0.25, 1.0) * 1000) / 1000,
+      targetDrainExtra,
       popDrainRate: immune ? 0 : def.basePopDrain * dmgMult,
       resDrainRate: immune ? 0 : def.baseResDrain * dmgMult,
       targetRes: def.targetRes,
@@ -393,11 +421,12 @@
     const storeMult = PRESTIGE.getStorageMult(state.prestige);
     const season = DATA.EVO_SEASONS[(ev.seasonIdx || 0) % DATA.EVO_SEASONS.length];
 
-    // 1. 5 阶行星生态带承载力 K 与 抗逆减伤
+    // 1. 5 阶行星生态带承载力 K 与 分阶抗逆减伤
     const biomes = getEvoBiomesStatus(ev);
     const carryingCap = getEvoCarryingCapacity(ev);
     const defenseLv = getEvoDefenseLevel(ev);
-    const resilience = getEvoResilience(ev);
+    const armorBenchmark = getEvoArmorBenchmark(ev);
+    const resilience = getEvoResilience(ev, armorBenchmark);
 
     // 2. 3 场地质大灭绝大考实时状态
     const cat = ev.cataclysm || null;
@@ -407,9 +436,26 @@
     const boomRateMult = isBoom ? catProfile.def.boomRateMult : 1.0;
     const peakAllMult = isPeak ? catProfile.allPeakMult : 1.0;
     const peakAtpMult = isPeak ? catProfile.atpPeakMult : 1.0;
+    const peakProdMult = isPeak ? catProfile.peakProdMult : 1.0;
 
-    // 3. 动态行星生态瓶（化学汤 / 原生竞争者 / 腐殖质 / 日照与大气氧）× 三界物理养分法则
-    const bio = ev.biosphere || { nutrients: 86, detritus: 16, rivals: 24, oxygen: 0.3 };
+    // 3. 活体种群 N / K 拥挤状态（解除过载的核心杠杆！）
+    const pop = Math.max(1, ev.pop || 2);
+    const occ = clamp(pop / Math.max(1, carryingCap), 0, 1);
+    let crowdingState = 'balanced';
+    let crowdingLabel = '均衡生态';
+    let crowdingMult = 1.0;
+    if (occ <= 0.75) {
+      crowdingState = 'abundant';
+      crowdingLabel = '宽裕生境';
+      crowdingMult = 1.12;
+    } else if (occ > 0.90) {
+      crowdingState = 'overcrowded';
+      crowdingLabel = '⚠ 生境过载';
+      crowdingMult = clamp(1.0 - (occ - 0.90) * 2.2, 0.78, 1.0);
+    }
+
+    // 4. 动态行星生态瓶（化学汤 / 原生竞争者 / 腐殖质 / 日照与大气氧）× 三界物理养分法则 × 拥挤系数
+    const bio = ev.biosphere || { nutrients: 86, detritus: 18, rivals: 38, oxygen: 0.3 };
     let sunWeatherMult = season.sunMult || 1.0;
     if (isPeak && cat.id === 'cretaceous_impact') sunWeatherMult *= 0.28;
     else if (isPeak && cat.id === 'snowball_earth') sunWeatherMult *= 0.56;
@@ -417,32 +463,36 @@
     const ruleKey = kingdom || 'cell';
     const feedingRule = DATA.EVO_FEEDING_RULES[ruleKey] || DATA.EVO_FEEDING_RULES.cell;
 
-    let feedMult = 1.0;
+    let baseFeedMult = 1.0;
     if (ruleKey === 'cell') {
-      feedMult = 0.78 + (clamp(bio.nutrients || 0, 0, 100) / 100) * 0.42;
+      baseFeedMult = 0.80 + (clamp(bio.nutrients || 0, 0, 100) / 100) * 0.38;
     } else if (ruleKey === 'animal') {
-      feedMult = 0.82 + (clamp(bio.rivals || 0, 0, 100) / 100) * 0.56;
+      baseFeedMult = 0.84 + (clamp(bio.rivals || 0, 0, 100) / 100) * 0.48;
     } else if (ruleKey === 'plant') {
-      feedMult = 0.72 + sunlight * 0.56;
+      baseFeedMult = 0.74 + sunlight * 0.50;
     } else if (ruleKey === 'fungi') {
-      feedMult = 0.84 + (clamp(bio.detritus || 0, 0, 100) / 100) * 0.58;
+      baseFeedMult = 0.84 + (clamp(bio.detritus || 0, 0, 100) / 100) * 0.52;
     }
+    const feedMult = baseFeedMult * crowdingMult;
 
-    // 4. 活体种群 Verhulst S 型繁殖公式：dN/dt = r·N·(1 - (N + αC)/K)·f_feed - D_cataclysm
-    const pop = Math.max(1, ev.pop || 2);
-    const rivalShare = (clamp(bio.rivals || 0, 0, 100) / 100) * carryingCap * (ruleKey === 'animal' ? 0.06 : 0.14);
-    let growthR = 0.048;
+    // 5. 活体种群 Verhulst S 型繁殖（每跨一生态带 45~90s 真实爬坡！）与幂次驱动（0.72 + 0.28 × N^0.22）
+    const rivalShare = (clamp(bio.rivals || 0, 0, 100) / 100) * carryingCap * (ruleKey === 'animal' ? 0.04 : 0.08);
+    let growthR = 0.022;
     for (const d of DATA.EVO_STRUCTURES) {
       const cnt = structs[d.id] || 0;
       if (cnt > 0 && d.growthAdd) growthR += cnt * d.growthAdd;
     }
+    growthR = Math.min(0.062, growthR);
     const crowdFactor = Math.max(0, 1 - (pop + rivalShare) / Math.max(10, carryingCap));
-    const popGrowthRaw = (growthR * pop * crowdFactor * feedMult + (pop < 8 ? 0.22 * feedMult : 0)) * (isBoom ? 1.55 : 1.0) * speedMult;
+    const peakGrowthSuppress = (isPeak && !catProfile.immune) ? 0 : 1.0;
+    const popGrowthRaw = (growthR * pop * crowdFactor * feedMult + (pop < 10 ? 0.24 * feedMult : 0)) *
+      peakGrowthSuppress * (isBoom ? 1.75 : 1.0) * speedMult;
     const popDrainPerSec = isPeak ? (catProfile.popDrainRate * pop) : 0;
     const popGrowthPerSec = popGrowthRaw - popDrainPerSec;
-    const popMetabolicMult = 1 + 0.36 * Math.log10(1 + pop);
+    const popMetabolicMult = 0.70 + 0.30 * Math.pow(pop, 0.24);
+    const popCapMult = 0.87 + 0.13 * Math.pow(pop, 0.22);
 
-    // 5. 全局乘区（三阶所有已建器官永久固化叠加 + 活体种群代谢乘区 + 生态瓶养分法则 + 辐射大爆发）
+    // 6. 全局乘区（三阶所有已建器官永久固化叠加 + 活体种群幂次代谢 + 生态瓶×拥挤度 + 辐射大爆发 + 峰期环境压制）
     let structGlobalAdd = 0;
     for (const d of DATA.EVO_STRUCTURES) {
       if (d.globalPct && (structs[d.id] || 0) > 0) {
@@ -451,9 +501,9 @@
     }
     const completedCatCount = Object.values(ev.completedCataclysms || {}).filter(Boolean).length;
     const globalMult = (1 + structGlobalAdd) * fx.global * popMetabolicMult * feedMult *
-      boomRateMult * peakAllMult * (1 + completedCatCount * 0.08) * speedMult;
+      boomRateMult * peakAllMult * peakProdMult * (1 + completedCatCount * 0.08) * speedMult;
 
-    // 6. 3 资源上限（三阶所有已建器官永久累加，含跨膜质子泵→线粒体原地升维！）
+    // 7. 3 资源上限（三阶器官累加 × 种群规模生物储备系数 popCapMult，扩 K 养 N 同步撑开储量！）
     const baseCaps = {
       gene: DATA.EVO_RES_BY_ID.gene.baseCap,
       atp: DATA.EVO_RES_BY_ID.atp.baseCap,
@@ -471,14 +521,14 @@
       }
       if (d.capAllPct) structCapAll += cnt * d.capAllPct * storeMult;
     }
-    const capMult = fx.cap_all * structCapAll;
+    const capMult = fx.cap_all * structCapAll * popCapMult;
     const caps = {
       gene: Math.round(baseCaps.gene * capMult),
       atp: Math.round(baseCaps.atp * capMult),
       biomass: Math.round(baseCaps.biomass * capMult)
     };
 
-    // 7. 3 资源产率与大考峰期净耗（严格匹配真实 d(res)/dt！）
+    // 8. 3 资源产率与大考峰期净耗（峰期真实红字倒扣，严格匹配 d(res)/dt！）
     const baseRates = { gene: 0, atp: 0, biomass: 0 };
     for (const d of DATA.EVO_STRUCTURES) {
       const cnt = structs[d.id] || 0;
@@ -499,7 +549,9 @@
     if (isPeak && !catProfile.immune && catProfile.resDrainRate > 0) {
       const tr = catProfile.targetRes;
       if (ev.unlockedRes && ev.unlockedRes[tr]) {
-        peakDrains[tr] = catProfile.resDrainRate * Math.max((caps[tr] || 60) * 0.35, ev[tr] || 0);
+        const stockpileDrain = catProfile.resDrainRate * Math.max((caps[tr] || 60) * 0.45, ev[tr] || 0);
+        const prodSiphon = (grossRates[tr] || 0) * (catProfile.targetDrainExtra || 1.0) * (1 - catProfile.effResilience * 0.35);
+        peakDrains[tr] = stockpileDrain + prodSiphon;
       }
     }
     const rates = {
@@ -508,7 +560,7 @@
       biomass: grossRates.biomass - peakDrains.biomass
     };
 
-    // 8. 3 资源手动催化数值（严格前置原料守恒！）
+    // 9. 3 资源手动催化数值（严格前置原料守恒！）
     const clickMult = getEvoClickMult(ev);
     const clickGene = Math.round(fx.click_gene_base * clickMult * speedMult * 100) / 100;
     const atpClickCost = Math.round(1.5 * fx.atp_click_cost * 100) / 100;
@@ -516,7 +568,7 @@
     const biomassClickCost = 2.0;
     const biomassClickGain = Math.round(1.5 * clickMult * speedMult * 100) / 100;
 
-    // 9. 当前形态与地质场景信息
+    // 10. 当前形态与地质场景信息（定型叶物种后立即以物种名刷新 stageLabel！）
     let stageLabel = '原始核酸世界';
     let sceneKey = 'map_ep1_hadean';
     let maxTierSeen = -1;
@@ -528,6 +580,9 @@
       }
       if (n.scene) sceneKey = n.scene;
     }
+    if (leafSpeciesId && DATA.SPECIES_BY_ID && DATA.SPECIES_BY_ID[leafSpeciesId]) {
+      stageLabel = `${DATA.SPECIES_BY_ID[leafSpeciesId].name}（已定型）`;
+    }
     if (isPeak && catProfile.def.scene) sceneKey = catProfile.def.scene;
 
     return {
@@ -538,9 +593,13 @@
       globalMult: Math.round(globalMult * 100) / 100,
       pop: Math.round(pop * 10) / 10,
       carryingCap,
-      occupancyPct: Math.round(clamp(pop / Math.max(1, carryingCap) * 100, 0, 100) * 10) / 10,
+      occupancyPct: Math.round(occ * 1000) / 10,
+      crowdingState,
+      crowdingLabel,
+      crowdingMult: Math.round(crowdingMult * 100) / 100,
       popGrowthPerSec: Math.round(popGrowthPerSec * 100) / 100,
       popMetabolicMult: Math.round(popMetabolicMult * 100) / 100,
+      popCapMult: Math.round(popCapMult * 100) / 100,
       biomes,
       biosphere: {
         nutrients: Math.round((bio.nutrients || 0) * 10) / 10,
@@ -555,6 +614,9 @@
         title: catProfile.def.title,
         boomTitle: catProfile.def.boomTitle,
         targetRes: catProfile.targetRes,
+        reqArmorLv: catProfile.reqArmorLv,
+        effResiliencePct: Math.round(catProfile.effResilience * 100),
+        peakProdPct: Math.round(catProfile.peakProdMult * 100),
         desc: cat.phase === 'warning' ? catProfile.def.warnDesc : (cat.phase === 'peak' ? catProfile.def.peakDesc : catProfile.def.boomDesc),
         traitNote: catProfile.traitNote,
         immune: catProfile.immune,
@@ -563,6 +625,7 @@
       }) : null,
       catProfile,
       defenseLv,
+      armorBenchmark,
       resiliencePct: Math.round(resilience * 100),
       clickGene,
       atpClickCost,

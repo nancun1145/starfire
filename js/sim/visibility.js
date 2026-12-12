@@ -337,6 +337,11 @@
       for (const n of DATA.EVO_NODES) {
         if (!F.isEvoNodeAvailable(ev, n)) continue;
         const cost = F.getEvoNodeCost(state, n.id);
+        const minPop = n.minPop || 0;
+        const popMet = !minPop || st.pop >= minPop;
+        const catGateMet = !n.requiresCataclysm || !!(ev.completedCataclysms && ev.completedCataclysms[n.requiresCataclysm]);
+        const catGateTitle = n.requiresCataclysm && DATA.EVO_CATACLYSMS[n.requiresCataclysm]
+          ? DATA.EVO_CATACLYSMS[n.requiresCataclysm].title : null;
         const item = {
           id: n.id,
           name: n.name,
@@ -348,8 +353,12 @@
           species: n.species || null,
           ageMa: n.ageMa,
           cataclysm: n.cataclysm || null,
+          minPop,
+          popMet,
+          catGateMet,
+          catGateTitle,
           cost,
-          affordable: canAfford(state, cost, true)
+          affordable: canAfford(state, cost, true) && popMet && catGateMet
         };
         if (!n.group) {
           availableMilestones.push(item);
@@ -442,14 +451,19 @@
           pop: st.pop,
           carryingCap: st.carryingCap,
           occupancyPct: st.occupancyPct,
+          crowdingState: st.crowdingState,
+          crowdingLabel: st.crowdingLabel,
+          crowdingMult: st.crowdingMult,
           popGrowthPerSec: st.popGrowthPerSec,
           popMetabolicMult: st.popMetabolicMult,
+          popCapMult: st.popCapMult,
           biomes: st.biomes,
           biosphere: st.biosphere,
           cataclysm,
           completedCataclysms,
           bottlenecks: ev.bottlenecks || 0,
           defenseLv: st.defenseLv,
+          armorBenchmark: st.armorBenchmark,
           resiliencePct: st.resiliencePct,
           resources,
           clicks,
@@ -528,16 +542,21 @@
         breakdown: computed.breakdown[c.id] || []
       }));
 
-    // 3. 可见岗位（含阶级归属）
+    // 3. 可见岗位（含阶级归属，水栖自动映射藻农标签）
     const jobs = DATA.JOBS
       .filter(jb => isJobVisible(state, jb))
-      .map(jb => ({
-        id: jb.id,
-        name: DATA.getJobName(jb.id, isAq),
-        classId: jb.classId,
-        workers: (state.jobs && state.jobs[jb.id]) || 0,
-        cap: computed.popInfo.jobCaps[jb.id] || 0
-      }));
+      .map(jb => {
+        const cdef = DATA.CLASS_BY_ID && DATA.CLASS_BY_ID[jb.classId];
+        const cname = cdef ? (isAq && cdef.oceanName ? cdef.oceanName : cdef.name) : jb.classId;
+        return {
+          id: jb.id,
+          name: DATA.getJobName(jb.id, isAq),
+          classId: jb.classId,
+          classLabel: cname.slice(0, 2),
+          workers: (state.jobs && state.jobs[jb.id]) || 0,
+          cap: computed.popInfo.jobCaps[jb.id] || 0
+        };
+      });
     const assigned = jobs.reduce((a, x) => a + x.workers, 0);
     const unemployed = Math.max(0, (state.pop || 0) - assigned);
 

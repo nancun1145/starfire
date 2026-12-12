@@ -85,14 +85,14 @@
         atp: 0,
         biomass: 0,
         pop: 2,
-        biosphere: { nutrients: 86, detritus: 16, rivals: 24, oxygen: 0.3 },
+        biosphere: { nutrients: 86, detritus: 18, rivals: 38, oxygen: 0.3 },
         unlockedRes: { gene: true, atp: false, biomass: false },
         structs: Object.fromEntries(DATA.EVO_STRUCTURES.map(d => [d.id, 0])),
         techs: {},
         path: [],
         ageMa: 4000,
         seasonIdx: 0,
-        seasonTimer: 45,
+        seasonTimer: 55,
         cataclysm: null,
         completedCataclysms: {},
         bottlenecks: 0,
@@ -350,25 +350,30 @@
         }
         ev.pop = F.clamp(nextPop, 1, st.carryingCap);
 
-        // 2. 动态行星生态瓶演替（化学汤 / 原生竞争者 / 腐殖质 / 大气氧）
-        const bio = ev.biosphere || (ev.biosphere = { nutrients: 86, detritus: 16, rivals: 24, oxygen: 0.3 });
+        // 2. 动态行星生态瓶演替（Lotka-Volterra 密度制约 + 拥挤过载压力 + 灾后反弹）
+        const bio = ev.biosphere || (ev.biosphere = { nutrients: 86, detritus: 16, rivals: 38, oxygen: 0.3 });
         const occ = ev.pop / Math.max(1, st.carryingCap);
+        const overPress = occ > 0.90 ? (1 + (occ - 0.90) * 5.5) : (occ <= 0.75 ? 0.75 : 1.0);
         const ruleKey = st.kingdom || 'cell';
 
-        // 化学汤：热泉补充 vs 细胞/竞争者消耗
-        const nutDelta = (2.2 * (season.nutMult || 1.0) - (ruleKey === 'cell' ? 1.8 * (0.25 + occ * 0.75) : 0.6) - (bio.rivals / 100) * 0.9) * dt;
-        bio.nutrients = F.clamp((bio.nutrients || 60) + nutDelta, 18, 100);
+        // 化学汤：热泉补充 vs 细胞/竞争者消耗（过载时加速压榨）
+        const nutIn = 2.5 * (season.nutMult || 1.0) * (1 - (bio.nutrients || 60) / 115);
+        const nutOut = (ruleKey === 'cell' ? 1.55 * (0.35 + occ * 0.65) * overPress : 0.45) + ((bio.rivals || 30) / 100) * 0.65;
+        bio.nutrients = F.clamp((bio.nutrients || 60) + (nutIn - nutOut) * dt, 20, 100);
 
-        // 原生竞争者：自然滋生 vs 动物捕食 vs 灭绝峰期骤减
-        const rivalNatural = 2.0 * (season.rivalMult || 1.0) * (1 - (bio.rivals || 24) / 100);
-        const rivalHunt = ruleKey === 'animal' ? (2.1 * (0.25 + occ * 0.75)) : 0;
-        const rivalCatLoss = isPeak ? 3.2 : 0;
-        bio.rivals = F.clamp((bio.rivals || 24) + (rivalNatural - rivalHunt - rivalCatLoss) * dt, 10, 92);
+        // 原生竞争者：密度制约自然振荡（动物捕食随猎物存量缩放，在 28%~78% 自然波动，绝不死锁 10% 地板！）
+        const curRiv = bio.rivals || 38;
+        const rivalNatural = 2.6 * (season.rivalMult || 1.0) * (1 - curRiv / 100) + (curRiv < 32 ? (32 - curRiv) * 0.09 : 0);
+        const rivalHunt = ruleKey === 'animal' ? (1.95 * (curRiv / 50) * (0.45 + occ * 0.75) * overPress) : 0;
+        const rivalCatLoss = isPeak ? 2.4 * (curRiv / 60) : 0;
+        const rivalBoomRebound = (ev.cataclysm && ev.cataclysm.phase === 'boom') ? 1.4 : 0;
+        bio.rivals = F.clamp(curRiv + (rivalNatural + rivalBoomRebound - rivalHunt - rivalCatLoss) * dt, 22, 92);
 
-        // 腐殖质：自然凋落 + 动物残骸 + 大考峰期井喷 vs 真菌分解 + 缓慢沉降
-        const detIn = 0.85 + occ * 0.65 + (ruleKey === 'animal' ? 1.1 : 0) + (isPeak ? (ev.cataclysm.id === 'cretaceous_impact' ? 6.5 : 4.2) : 0);
-        const detOut = 0.90 + (ruleKey === 'fungi' ? 1.7 * (0.25 + occ * 0.75) : 0.25);
-        bio.detritus = F.clamp((bio.detritus || 16) + (detIn - detOut) * dt, 8, 100);
+        // 腐殖质：自然凋落 + 动物残骸 + 大考峰期井喷 vs 真菌密度制约分解
+        const curDet = bio.detritus || 18;
+        const detIn = 1.05 + occ * 0.75 + (ruleKey === 'animal' ? 1.15 : 0) + (isPeak ? (ev.cataclysm.id === 'cretaceous_impact' ? 7.5 : 4.8) : 0);
+        const detOut = 0.75 * (curDet / 45) + (ruleKey === 'fungi' ? 1.55 * (curDet / 50) * (0.40 + occ * 0.70) * overPress : 0.25);
+        bio.detritus = F.clamp(curDet + (detIn - detOut) * dt, 14, 100);
 
         // 大气含氧量（%）
         let oxyTarget = 0.4;
@@ -420,10 +425,10 @@
           this._triggerEvoCataclysmIfReady();
         }
 
-        // 5. 古气候洋流节律（45s 一季）
-        ev.seasonTimer = (ev.seasonTimer || 45) - dt;
+        // 5. 古气候洋流节律（55s 一季 ≈ 3.7m 一古年）
+        ev.seasonTimer = (ev.seasonTimer || 55) - dt;
         if (ev.seasonTimer <= 0) {
-          ev.seasonTimer = 45;
+          ev.seasonTimer = 55;
           ev.seasonIdx = ((ev.seasonIdx || 0) + 1) % DATA.EVO_SEASONS.length;
         }
 
@@ -769,6 +774,13 @@
         const n = DATA.EVO_NODE_BY_ID[action.nodeId];
         if (!n) return { ok: false, reason: '未知演化节点' };
         if (!F.isEvoNodeAvailable(ev, n)) return { ok: false, reason: '该节点前置未满足或已被互斥锁闭' };
+        if (n.requiresCataclysm && !(ev.completedCataclysms && ev.completedCataclysms[n.requiresCataclysm])) {
+          const cd = DATA.EVO_CATACLYSMS[n.requiresCataclysm];
+          return { ok: false, reason: `须先渡过地质大考「${cd ? cd.title : n.requiresCataclysm}」峰期方可进入下一纪元！` };
+        }
+        if (n.minPop && (ev.pop || 0) + 1e-6 < n.minPop) {
+          return { ok: false, reason: `活体种群不足：需 N ≥ ${n.minPop.toLocaleString()}（当前 ${Math.floor(ev.pop || 0).toLocaleString()}，请扩 K！）` };
+        }
         const cost = F.getEvoNodeCost(s, n.id);
         if (!this._payCost(cost, true)) return { ok: false, reason: '生物资源不足' };
         const prevTier = F.getActiveEvoTier(ev);

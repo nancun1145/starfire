@@ -4,6 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>《星火》Sim Core V3 · 纯文字玩法验证沙盒（含 Era 0 + 五大贯穿支柱）</title>
+<link rel="icon" href="data:," />
 <style>
   :root {
     --bg: #0f131a;
@@ -22,7 +23,7 @@
   body {
     margin: 0; padding: 0; background: var(--bg); color: var(--text);
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", monospace;
-    font-size: 13px; line-height: 1.45;
+    font-size: 13px; line-height: 1.42;
   }
   button {
     background: var(--panel2); color: var(--text); border: 1px solid var(--border);
@@ -40,8 +41,8 @@
   }
   .topbar {
     position: sticky; top: 0; z-index: 20;
-    display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
-    background: #101621; border-bottom: 1px solid var(--border); padding: 8px 12px;
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+    background: #101621; border-bottom: 1px solid var(--border); padding: 7px 12px;
   }
   .brand { font-weight: 700; color: var(--accent); font-size: 14px; }
   .pill {
@@ -54,18 +55,18 @@
     padding: 10px; max-width: 1620px; margin: 0 auto;
   }
   .evo-layout {
-    display: grid; grid-template-columns: 1fr 340px; gap: 12px;
-    padding: 14px; max-width: 1280px; margin: 0 auto;
+    display: grid; grid-template-columns: 1fr 330px; gap: 10px;
+    padding: 10px 12px; max-width: 1320px; margin: 0 auto;
   }
   @media (max-width: 1100px) { .layout, .evo-layout { grid-template-columns: 1fr; } }
   .panel {
     background: var(--panel); border: 1px solid var(--border);
-    border-radius: 6px; padding: 10px; margin-bottom: 10px;
+    border-radius: 6px; padding: 8px 10px; margin-bottom: 8px;
   }
   .panel h3 {
-    margin: 0 0 8px 0; font-size: 13px; color: var(--accent);
+    margin: 0 0 6px 0; font-size: 13px; color: var(--accent);
     display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
-    border-bottom: 1px solid #222c3d; padding-bottom: 5px;
+    border-bottom: 1px solid #222c3d; padding-bottom: 4px;
   }
   .tabs { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 10px; }
   .tab-btn { padding: 5px 10px; font-weight: 600; }
@@ -86,10 +87,10 @@
   .tag.yellow { background: #423313; color: var(--yellow); }
   .tag.red { background: #441c1c; color: var(--red); }
   .tag.purple { background: #36204d; color: var(--purple); }
-  .grid2 { display: grid; grid-template-columns: repeat(auto-fill, minmax(255px, 1fr)); gap: 8px; }
+  .grid2 { display: grid; grid-template-columns: repeat(auto-fill, minmax(255px, 1fr)); gap: 7px; }
   .card {
     background: var(--panel2); border: 1px solid var(--border);
-    border-radius: 5px; padding: 8px; display: flex; flex-direction: column; gap: 5px;
+    border-radius: 5px; padding: 7px 8px; display: flex; flex-direction: column; gap: 4px;
   }
   .card.ready { border-color: #36649c; }
   .card.active-card { border-color: var(--green); background: #182924; }
@@ -174,6 +175,8 @@
   let dirty = true;
   let selectedQuickSpecies = 'homo_sapiens';
   let lastTickMs = performance.now();
+  let lastStructKey = '';
+  let lastLogCount = -1;
 
   // 严禁在 pointerup 里同步 innerHTML 重绘（会抢在 click 派发前销毁按钮 DOM 导致点任何按钮都无反应！）
   document.addEventListener('pointerdown', () => { pointerHeld = true; });
@@ -230,10 +233,24 @@
 
   function dispatch(action) {
     const r = engine.dispatch(action);
+    if (action && action.type === 'evo_awaken' && r && r.ok && engine.state.origin && engine.state.origin.speciesId) {
+      selectedQuickSpecies = engine.state.origin.speciesId;
+    }
     dirty = true;
     suppressAutoRenderUntil = 0;
-    render(true);
+    render(false, true);
     return r;
+  }
+
+  function renderPopGateHtml(n, ev) {
+    if (!n.minPop) return '';
+    if (n.popMet) {
+      return `<div class="pos" style="font-size:11px" data-live="node_pop_${n.id}">✔ 种群规模达标：${fmt(ev.pop)} / ${fmt(n.minPop)}</div>`;
+    }
+    if (ev.carryingCap < n.minPop) {
+      return `<div class="neg" style="font-size:11px" data-live="node_pop_${n.id}">🔒 需种群 N ≥ ${fmt(n.minPop)}（当前 ${fmt(ev.pop)}，承载力 K=${fmt(ev.carryingCap)} 不足，请先扩 K！）</div>`;
+    }
+    return `<div style="color:var(--yellow);font-size:11px" data-live="node_pop_${n.id}">⏳ 需种群 N ≥ ${fmt(n.minPop)}（当前 ${fmt(ev.pop)} / K=${fmt(ev.carryingCap)}，繁殖爬坡中）</div>`;
   }
 
   function renderTopBar(ui) {
@@ -247,10 +264,10 @@
     ).join('');
 
     const evoPills = ui.era === 0 && ui.evolution ? `
-      <span class="pill">${esc(ui.evolution.ageLabel)} · ${esc(ui.evolution.stageLabel)}</span>
-      <span class="pill">活体种群 ${fmt(ui.evolution.pop)} / ${fmt(ui.evolution.carryingCap)} (×${ui.evolution.popMetabolicMult})</span>
+      <span class="pill" data-live="top_stage">${esc(ui.evolution.ageLabel)} · ${esc(ui.evolution.stageLabel)}</span>
+      <span class="pill" data-live="top_pop">活体种群 ${fmt(ui.evolution.pop)} / ${fmt(ui.evolution.carryingCap)} (×${ui.evolution.popMetabolicMult} · 储×${ui.evolution.popCapMult})</span>
       <span class="pill">${esc(ui.evolution.biomes.current.name)} · ${esc(ui.evolution.biosphere.feedingRule.name)}</span>
-      <span class="pill">抗逆 ${ui.evolution.resiliencePct}% · 总倍率 ×${ui.evolution.globalMult}</span>
+      <span class="pill" data-live="top_resil">护甲 Lv.${ui.evolution.defenseLv}/${ui.evolution.armorBenchmark} (${ui.evolution.resiliencePct}%) · 总倍率 ×${ui.evolution.globalMult}</span>
     ` : '';
 
     return `
@@ -287,11 +304,11 @@
         cataclysmHtml = `
           <div class="threat-banner">
             <div class="card-head" style="margin-bottom:4px">
-              <span style="color:#fde047;font-size:13.5px">⏳ 【地质大考预警 · ${esc(cat.title)}】还有 ${cat.remainingSec}s 降临！</span>
-              <span class="tag yellow">备战倒计时 · 当前抗逆 ${ev.resiliencePct}%</span>
+              <span style="color:#fde047;font-size:13.5px">⏳ 【地质大考预警 · ${esc(cat.title)}】还有 <span data-live="cat_sec">${cat.remainingSec}s</span> 降临！</span>
+              <span class="tag yellow" data-live="cat_badge">备战倒计时 · 护甲 Lv.${ev.defenseLv}/${cat.reqArmorLv} (减伤 ${cat.effResiliencePct}%)</span>
             </div>
-            <div class="bar-wrap" style="margin-bottom:6px"><div class="bar-fill yellow" style="width:${pct}%"></div></div>
-            <div style="font-size:12px;color:#fef3c7;margin-bottom:3px">${esc(cat.desc)}</div>
+            <div class="bar-wrap" style="margin-bottom:5px"><div class="bar-fill yellow" data-live="cat_bar" style="width:${pct}%"></div></div>
+            <div style="font-size:12px;color:#fef3c7;margin-bottom:2px">${esc(cat.desc)}</div>
             <div class="muted" style="color:#fde68a">${esc(cat.traitNote)}</div>
           </div>
         `;
@@ -299,11 +316,11 @@
         cataclysmHtml = `
           <div class="${cat.immune ? 'awaken-banner' : 'crisis-banner'}">
             <div class="card-head" style="margin-bottom:4px">
-              <span style="color:${cat.immune ? '#86efac' : '#fecaca'};font-size:13.5px">${cat.immune ? '🍄' : '🔥'} 【大灭绝峰期 · ${esc(cat.title)}】剩余 ${cat.remainingSec}s</span>
-              <span class="tag ${cat.immune ? 'green' : 'red'}">${cat.immune ? '腐木狂欢 +40%' : `真实消耗中 · 抗逆 ${ev.resiliencePct}%`}</span>
+              <span style="color:${cat.immune ? '#86efac' : '#fecaca'};font-size:13.5px">${cat.immune ? '🍄' : '🔥'} 【大灭绝峰期 · ${esc(cat.title)}】剩余 <span data-live="cat_sec">${cat.remainingSec}s</span></span>
+              <span class="tag ${cat.immune ? 'green' : 'red'}" data-live="cat_badge">${cat.immune ? '腐木狂欢 +40%' : `真实消耗中 · 代谢 ${cat.peakProdPct}% · 护甲 Lv.${ev.defenseLv}/${cat.reqArmorLv} (${cat.effResiliencePct}%)`}</span>
             </div>
-            <div class="bar-wrap" style="margin-bottom:6px"><div class="bar-fill ${cat.immune ? 'green' : 'red'}" style="width:${pct}%"></div></div>
-            <div style="font-size:12px;color:${cat.immune ? '#d1fae5' : '#fca5a5'};margin-bottom:3px">${esc(cat.desc)}</div>
+            <div class="bar-wrap" style="margin-bottom:5px"><div class="bar-fill ${cat.immune ? 'green' : 'red'}" data-live="cat_bar" style="width:${pct}%"></div></div>
+            <div style="font-size:12px;color:${cat.immune ? '#d1fae5' : '#fca5a5'};margin-bottom:2px">${esc(cat.desc)}</div>
             <div class="muted" style="color:${cat.immune ? '#a7f3d0' : '#fde68a'}">${esc(cat.traitNote)}</div>
           </div>
         `;
@@ -311,10 +328,10 @@
         cataclysmHtml = `
           <div class="awaken-banner">
             <div class="card-head" style="margin-bottom:4px">
-              <span style="color:#86efac;font-size:13.5px">🌟 【辐射大爆发 · ${esc(cat.boomTitle)}】剩余 ${cat.remainingSec}s</span>
+              <span style="color:#86efac;font-size:13.5px">🌟 【辐射大爆发 · ${esc(cat.boomTitle)}】剩余 <span data-live="cat_sec">${cat.remainingSec}s</span></span>
               <span class="tag green">全产出 ×${cat.boomRateMult} · 器官造价 -${Math.round((1 - cat.boomCostMult) * 100)}%</span>
             </div>
-            <div class="bar-wrap" style="margin-bottom:6px"><div class="bar-fill green" style="width:${pct}%"></div></div>
+            <div class="bar-wrap" style="margin-bottom:5px"><div class="bar-fill green" data-live="cat_bar" style="width:${pct}%"></div></div>
             <div style="font-size:12px;color:#d1fae5">${esc(cat.desc)}</div>
           </div>
         `;
@@ -327,7 +344,7 @@
           <span style="color:#86efac;font-size:14px">🌟 物种定型：${esc(ev.leafSpecies.name)}</span>
           <span class="tag ${ev.leafSpecies.isAquatic ? 'purple' : 'green'}">${esc(ev.leafSpecies.clade)}</span>
         </div>
-        <div style="color:#d1fae5;font-size:12px;margin-bottom:8px">${esc(ev.leafSpecies.tagline)}</div>
+        <div style="color:#d1fae5;font-size:12px;margin-bottom:6px">${esc(ev.leafSpecies.tagline)}</div>
         <div class="row-flex" style="justify-content:space-between">
           <span class="muted" style="color:#a7f3d0">${ev.canAwaken ? '智慧星火已点亮，可随时步入 Era 1 原始聚落！（Era 1 特质 100% 仅取决于此物种）' : esc(ev.awakenBlockReason || '请先渡过全部 3 场大灭绝大考后再点燃智慧星火')}</span>
           <button class="primary" style="padding:7px 14px;font-size:13px" ${ev.canAwaken ? '' : 'disabled'} data-act="evo_awaken">🔥 点燃智慧星火 · 步入 Era 1</button>
@@ -337,20 +354,26 @@
 
     const bio = ev.biosphere;
     const popGrowthCls = ev.popGrowthPerSec >= 0 ? 'pos' : 'neg';
+    const crowdTagCls = ev.crowdingState === 'abundant' ? 'green' : (ev.crowdingState === 'overcrowded' ? 'red' : '');
+    const popBarCls = ev.crowdingState === 'overcrowded' ? 'red' : (ev.crowdingState === 'abundant' ? 'green' : 'yellow');
     const biosphereHtml = `
       <div class="panel">
         <h3>
           <span>行星生态瓶 & 活体种群承载力（${esc(ev.biomes.current.name)}）</span>
-          <span class="tag green">${esc(bio.feedingRule.name)} · 养分效率 ×${bio.feedMult}</span>
+          <span class="row-flex" style="gap:4px">
+            <span class="tag ${crowdTagCls}" data-live="evo_crowd_tag">${esc(ev.crowdingLabel)} ×${ev.crowdingMult}</span>
+            <span class="tag green" data-live="bio_feed_tag">${esc(bio.feedingRule.name)} · 养分效率 ×${bio.feedMult}</span>
+          </span>
         </h3>
         <div class="grid2">
           <div class="card">
             <div class="card-head">
               <span>活体种群 N / K</span>
-              <span class="${popGrowthCls}">${ev.popGrowthPerSec >= 0 ? '+' : ''}${ev.popGrowthPerSec}/s</span>
+              <span class="${popGrowthCls}" data-live="evo_pop_rate">${ev.popGrowthPerSec >= 0 ? '+' : ''}${ev.popGrowthPerSec}/s</span>
             </div>
-            <div><b>${fmt(ev.pop)}</b> / ${fmt(ev.carryingCap)} <span class="muted">(${ev.occupancyPct}% · 代谢 ×${ev.popMetabolicMult})</span></div>
-            <div class="bar-wrap"><div class="bar-fill ${ev.occupancyPct > 90 ? 'yellow' : 'green'}" style="width:${ev.occupancyPct}%"></div></div>
+            <div data-live="evo_pop_val"><b>${fmt(ev.pop)}</b> / ${fmt(ev.carryingCap)} <span class="muted">(${ev.occupancyPct}% · 代谢 ×${ev.popMetabolicMult} · 储量 ×${ev.popCapMult})</span></div>
+            <div class="bar-wrap"><div class="bar-fill ${popBarCls}" data-live="evo_pop_bar" style="width:${ev.occupancyPct}%"></div></div>
+            <div class="neg" data-live="evo_crowd_hint" style="font-size:11px;display:${ev.crowdingState === 'overcrowded' ? 'block' : 'none'}">⚠ 种群拥挤度 >90% 正在压低生态效率！请演化「+K 承载力」器官或突破下一生态带。</div>
             <div class="muted" style="margin-top:2px">
               已拓生态带 (${ev.biomes.unlocked.length}/5)：${ev.biomes.unlocked.map(b => `<span class="tag green">${esc(b.name)}</span>`).join('')}
             </div>
@@ -359,25 +382,25 @@
           <div class="card">
             <div class="card-head">
               <span>行星生态瓶实时脉搏</span>
-              <span class="muted">大气氧 ${bio.oxygen}% · 日照 ${bio.sunlightPct}%</span>
+              <span class="muted" data-live="bio_env">大气氧 ${bio.oxygen}% · 日照 ${bio.sunlightPct}%</span>
             </div>
-            <div class="muted" style="margin-bottom:4px">${esc(bio.feedingRule.desc)}</div>
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:11.5px">
+            <div class="muted" style="margin-bottom:3px">${esc(bio.feedingRule.desc)}</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;font-size:11.5px">
               <div>
-                <div class="row-flex" style="justify-content:space-between"><span>化学汤</span><span>${bio.nutrients}%</span></div>
-                <div class="bar-wrap"><div class="bar-fill" style="width:${bio.nutrients}%"></div></div>
+                <div class="row-flex" style="justify-content:space-between"><span>化学汤</span><span data-live="bio_nutrients">${bio.nutrients}%</span></div>
+                <div class="bar-wrap"><div class="bar-fill" data-live="bio_nutrients_bar" style="width:${bio.nutrients}%"></div></div>
               </div>
               <div>
-                <div class="row-flex" style="justify-content:space-between"><span>原生竞争者</span><span>${bio.rivals}%</span></div>
-                <div class="bar-wrap"><div class="bar-fill yellow" style="width:${bio.rivals}%"></div></div>
+                <div class="row-flex" style="justify-content:space-between"><span>原生竞争者</span><span data-live="bio_rivals">${bio.rivals}%</span></div>
+                <div class="bar-wrap"><div class="bar-fill yellow" data-live="bio_rivals_bar" style="width:${bio.rivals}%"></div></div>
               </div>
               <div>
-                <div class="row-flex" style="justify-content:space-between"><span>腐殖质</span><span>${bio.detritus}%</span></div>
-                <div class="bar-wrap"><div class="bar-fill purple" style="width:${bio.detritus}%"></div></div>
+                <div class="row-flex" style="justify-content:space-between"><span>腐殖质</span><span data-live="bio_detritus">${bio.detritus}%</span></div>
+                <div class="bar-wrap"><div class="bar-fill purple" data-live="bio_detritus_bar" style="width:${bio.detritus}%"></div></div>
               </div>
               <div>
-                <div class="row-flex" style="justify-content:space-between"><span>表层日照</span><span>${bio.sunlightPct}%</span></div>
-                <div class="bar-wrap"><div class="bar-fill green" style="width:${bio.sunlightPct}%"></div></div>
+                <div class="row-flex" style="justify-content:space-between"><span>表层日照</span><span data-live="bio_sun">${bio.sunlightPct}%</span></div>
+                <div class="bar-wrap"><div class="bar-fill green" data-live="bio_sun_bar" style="width:${bio.sunlightPct}%"></div></div>
               </div>
             </div>
           </div>
@@ -390,33 +413,39 @@
       const rCls = r.rate > 0 ? 'pos' : (r.rate < 0 ? 'neg' : 'muted');
       const drainNote = r.peakDrain > 0 ? ` <span class="neg">(大考耗 -${r.peakDrain}/s)</span>` : '';
       return `
-        <div style="margin-bottom:7px">
+        <div style="margin-bottom:6px">
           <div class="row-flex" style="justify-content:space-between">
-            <span><b>${esc(r.name)}</b> <span class="muted">(${esc(r.sub)})</span>：<b>${fmt(r.amount)}</b> / ${fmt(r.cap)}</span>
-            <span class="${rCls}">${r.rate >= 0 ? '+' : ''}${r.rate}/s${drainNote}</span>
+            <span><b>${esc(r.name)}</b> <span class="muted">(${esc(r.sub)})</span>：<span data-live="evo_res_amt_${r.id}"><b>${fmt(r.amount)}</b> / ${fmt(r.cap)}</span></span>
+            <span class="${rCls}" data-live="evo_res_rate_${r.id}">${r.rate >= 0 ? '+' : ''}${r.rate}/s${drainNote}</span>
           </div>
-          <div class="bar-wrap"><div class="bar-fill ${resBarCls[r.id] || ''}" style="width:${pct}%"></div></div>
+          <div class="bar-wrap"><div class="bar-fill ${resBarCls[r.id] || ''}" data-live="evo_res_bar_${r.id}" style="width:${pct}%"></div></div>
         </div>
       `;
     }).join('');
+
+    const treeSubTitle = ev.routeOutlook.unlocked
+      ? '三幕对称演化：一阶发育 → 一阶大考 → 爆发跃阶'
+      : '真核细胞前全物种一致，0 早熟分叉';
 
     const milestonesHtml = (ev.availableMilestones.length || ev.availableForkGroups.length) ? `
       <div class="panel">
         <h3>
           <span>古生物进化树 · 当前可推进节点（已完成 ${ev.step} 步）</span>
-          <span class="muted">真核细胞前全物种一致，0 早熟分叉</span>
+          <span class="muted">${esc(treeSubTitle)}</span>
         </h3>
         ${ev.availableMilestones.length ? `
           <div class="grid2">
             ${ev.availableMilestones.map(n => `
-              <div class="card ${n.affordable ? 'ready' : ''}">
+              <div class="card ${n.affordable ? 'ready' : ''}" data-live="node_card_${n.id}">
                 <div class="card-head">
                   <span>${esc(n.name)}</span>
                   <span class="tag green">${n.ageMa ? esc(D.formatAgeMa(n.ageMa)) : '里程碑'}</span>
                 </div>
                 <div class="muted">${esc(n.desc)}</div>
                 ${n.cataclysm ? '<div style="color:#fde047;font-size:11px">⏳ 将触发地质大灭绝预警倒计时</div>' : ''}
-                <div class="cost-line">耗费：${fmtCost(n.cost, engine.state, false, true)}</div>
+                ${!n.catGateMet && n.catGateTitle ? `<div class="neg" style="font-size:11px">🔒 须先渡过【${esc(n.catGateTitle)}】峰期后方可突破</div>` : ''}
+                ${renderPopGateHtml(n, ev)}
+                <div class="cost-line" data-live="node_cost_${n.id}">耗费：${fmtCost(n.cost, engine.state, false, true)}</div>
                 <button class="primary" ${n.affordable ? '' : 'disabled'} data-act="evo_node" data-id="${n.id}">${n.isLeaf ? `定型物种 · ${esc(n.name)}` : `突破 ${esc(n.name)}`}</button>
               </div>
             `).join('')}
@@ -430,7 +459,7 @@
             </div>
             <div class="grid2">
               ${fg.options.map(op => `
-                <div class="card ${op.affordable ? 'ready' : ''}">
+                <div class="card ${op.affordable ? 'ready' : ''}" data-live="node_card_${op.id}">
                   <div class="card-head">
                     <span>${esc(op.name)}</span>
                     <span class="tag ${op.isLeaf ? 'green' : 'purple'}">${op.isLeaf ? '终点物种' : (op.ageMa ? esc(D.formatAgeMa(op.ageMa)) : '分支')}</span>
@@ -438,7 +467,10 @@
                   <div class="muted">${esc(op.desc)}</div>
                   ${op.pro ? `<div class="pos" style="font-size:11px">+ 长处：${esc(op.pro)}</div>` : ''}
                   ${op.con ? `<div style="color:var(--yellow);font-size:11px">- 短处：${esc(op.con)}</div>` : ''}
-                  <div class="cost-line">耗费：${fmtCost(op.cost, engine.state, false, true)}</div>
+                  ${op.cataclysm ? '<div style="color:#fde047;font-size:11px">⏳ 将触发地质大灭绝预警倒计时</div>' : ''}
+                  ${!op.catGateMet && op.catGateTitle ? `<div class="neg" style="font-size:11px">🔒 须先渡过【${esc(op.catGateTitle)}】峰期后方可选择</div>` : ''}
+                  ${renderPopGateHtml(op, ev)}
+                  <div class="cost-line" data-live="node_cost_${op.id}">耗费：${fmtCost(op.cost, engine.state, false, true)}</div>
                   <button class="primary" ${op.affordable ? '' : 'disabled'} data-act="evo_node" data-id="${op.id}">${op.isLeaf ? `定型 · ${esc(op.name)}` : `选择「${esc(op.name)}」`}</button>
                 </div>
               `).join('')}
@@ -456,18 +488,18 @@
         </h3>
         <div class="grid2">
           ${ev.activeStructs.map(s => `
-            <div class="card ${s.affordable ? 'ready' : ''}">
-              <div class="card-head"><span>${esc(s.name)} <span class="tag">${esc(s.tag)}</span></span><span class="tag">×${s.count} · 蠕${s.effScale}</span></div>
+            <div class="card ${s.affordable ? 'ready' : ''}" data-live="struct_card_${s.id}">
+              <div class="card-head"><span>${esc(s.name)} <span class="tag">${esc(s.tag)}</span></span><span class="tag">×${s.count} · 涨×${s.effScale}</span></div>
               <div class="muted">${esc(s.desc)}</div>
               <div style="color:#93c5fd;font-size:11px">${esc(s.effectDesc)}</div>
-              <div class="cost-line">耗费：${fmtCost(s.cost, engine.state, false, true)}</div>
+              <div class="cost-line" data-live="struct_cost_${s.id}">耗费：${fmtCost(s.cost, engine.state, false, true)}</div>
               <button class="primary" ${s.affordable ? '' : 'disabled'} data-act="evo_buy" data-id="${s.id}">演化 ${esc(s.name)}</button>
             </div>
           `).join('')}
         </div>
         ${ev.solidifiedStructs.length ? `
-          <div style="margin-top:8px;padding-top:6px;border-top:1px dashed #253044">
-            <div class="muted" style="margin-bottom:4px">已固化前代器官基座（产率 / 上限 / 承载力 K / 抗逆护甲永久保留）：</div>
+          <div style="margin-top:6px;padding-top:5px;border-top:1px dashed #253044">
+            <div class="muted" style="margin-bottom:3px">已固化前代器官基座（产率 / 上限 / 承载力 K / 抗逆护甲永久保留）：</div>
             <div class="row-flex">
               ${ev.solidifiedStructs.map(ss => `<span class="tag green">${esc(ss.name)} ×${ss.count}</span>`).join('')}
             </div>
@@ -501,12 +533,12 @@
           <div class="panel">
             <h3>
               <span>Era 0 · 3 阶核心生物资源（${esc(ev.stageLabel)} · ${esc(ev.ageLabel)}）</span>
-              <span class="muted">${esc(ev.season.name)}</span>
+              <span class="muted" data-live="evo_season">${esc(ev.season.name)}</span>
             </h3>
-            <div class="row-flex" style="margin-bottom:10px">
-              <button class="primary" style="padding:7px 12px" ${ev.clicks.geneCan ? '' : 'disabled'} data-act="evo_click" data-id="gene">🧬 复制遗传物质 (+${ev.clicks.geneGain})</button>
-              ${ev.clicks.atpUnlocked ? `<button class="primary" style="padding:7px 12px" ${ev.clicks.atpCan ? '' : 'disabled'} data-act="evo_click" data-id="atp">⚡ 合成 ATP (-${ev.clicks.atpCost} 遗传 → +${ev.clicks.atpGain})</button>` : ''}
-              ${ev.clicks.biomassUnlocked ? `<button class="primary" style="padding:7px 12px" ${ev.clicks.biomassCan ? '' : 'disabled'} data-act="evo_click" data-id="biomass">🌱 累积生物质 (-${ev.clicks.biomassCost} ATP → +${ev.clicks.biomassGain})</button>` : ''}
+            <div class="row-flex" style="margin-bottom:8px">
+              <button class="primary" style="padding:6px 11px" ${ev.clicks.geneCan ? '' : 'disabled'} data-act="evo_click" data-id="gene">🧬 复制遗传物质 (+${ev.clicks.geneGain})</button>
+              ${ev.clicks.atpUnlocked ? `<button class="primary" style="padding:6px 11px" ${ev.clicks.atpCan ? '' : 'disabled'} data-act="evo_click" data-id="atp">⚡ 合成 ATP (-${ev.clicks.atpCost} 遗传 → +${ev.clicks.atpGain})</button>` : ''}
+              ${ev.clicks.biomassUnlocked ? `<button class="primary" style="padding:6px 11px" ${ev.clicks.biomassCan ? '' : 'disabled'} data-act="evo_click" data-id="biomass">🌱 累积生物质 (-${ev.clicks.biomassCost} ATP → +${ev.clicks.biomassGain})</button>` : ''}
             </div>
             ${resHtml}
           </div>
@@ -517,14 +549,14 @@
         <div>
           ${outlookHtml}
           <div class="panel">
-            <h3><span>地质大考与谱系档案</span><span class="muted">抗逆减伤 ${ev.resiliencePct}% (护甲 Lv.${ev.defenseLv})</span></h3>
+            <h3><span>地质大考与谱系档案</span><span class="muted" data-live="arch_resil">护甲 Lv.${ev.defenseLv}/${ev.armorBenchmark} · 减伤 ${ev.resiliencePct}%</span></h3>
             <div class="muted" style="margin-bottom:6px">
               生物界：<b>${esc(ev.kingdomName)}</b><br>
               已渡过地质大考 (${ev.completedCataclysms.length}/3)：${ev.completedCataclysms.length ? ev.completedCataclysms.map(c => esc(c.title)).join('、') : '尚无'}<br>
               已走节点 (${ev.pathHistory.length})：${ev.pathHistory.length ? ev.pathHistory.map(p => esc(p.name)).join(' → ') : '尚在海底热泉化学汤阶段'}<br>
               <span style="color:#93c5fd">铁律：真核细胞前全物种一致无分叉；Era 0 一切加成仅限史前，进入 Era 1 后文明特质 100% 仅由最终物种决定。</span>
             </div>
-            <div class="log-box">${ui.logs.slice().reverse().map(l => `<div class="log-item">${esc(l)}</div>`).join('')}</div>
+            <div class="log-box" data-live="logs">${ui.logs.slice().reverse().map(l => `<div class="log-item">${esc(l)}</div>`).join('')}</div>
           </div>
         </div>
       </div>
@@ -644,7 +676,7 @@
             ${ui.jobs.map(jb => `
               <div class="card" style="padding:6px">
                 <div class="card-head">
-                  <span>${esc(jb.name)} <span class="tag">${esc(D.CLASS_BY_ID[jb.classId].name.slice(0,2))}</span></span>
+                  <span>${esc(jb.name)} <span class="tag">${esc(jb.classLabel || (D.CLASS_BY_ID[jb.classId] ? D.CLASS_BY_ID[jb.classId].name.slice(0,2) : jb.classId))}</span></span>
                   <span><b>${jb.workers}</b> / ${jb.cap}</span>
                 </div>
                 <div class="row-flex">
@@ -669,7 +701,7 @@
                 <div class="card ${b.affordable ? 'ready' : ''}">
                   <div class="card-head">
                     <span>${esc(b.name)} ${b.evoLevel > 0 ? `<span class="tag purple">演化Lv.${b.evoLevel}</span>` : ''}</span>
-                    <span class="tag">×${b.count} · 蠕${b.effScale}</span>
+                    <span class="tag">×${b.count} · 涨×${b.effScale}</span>
                   </div>
                   <div class="muted">${esc(b.desc)}</div>
                   ${b.evoNotes.length ? `<div class="muted pos">✦ ${esc(b.evoNotes.join('；'))}</div>` : ''}
@@ -1021,13 +1053,169 @@
     `;
   }
 
-  function render(force) {
-    if (!force && (pointerHeld || controlFocused || performance.now() < suppressAutoRenderUntil)) return;
+  function getEvoStructKey(ui) {
+    const ev = ui.evolution;
+    if (!ev) return 'none';
+    const cat = ev.cataclysm ? `${ev.cataclysm.id}:${ev.cataclysm.phase}:${ev.cataclysm.immune ? 1 : 0}` : 'none';
+    const res = ev.resources.map(r => `${r.id}:${r.sub}`).join(',');
+    const structs = ev.activeStructs.map(s => `${s.id}:${s.count}:${s.name}`).join(',');
+    const solid = ev.solidifiedStructs.map(s => `${s.id}:${s.count}`).join(',');
+    const ms = ev.availableMilestones.map(n => `${n.id}:${n.catGateMet ? 1 : 0}`).join(',');
+    const fg = ev.availableForkGroups.map(g => `${g.groupId}:${g.options.map(o => `${o.id}:${o.catGateMet ? 1 : 0}`).join(';')}`).join('|');
+    return [
+      'era0', speed, paused ? 1 : 0, selectedQuickSpecies,
+      ev.step, ev.tierInfo.realm, ev.tierInfo.tier, ev.kingdom || '', ev.isMulticell ? 1 : 0,
+      ev.leafSpecies ? ev.leafSpecies.id : '', ev.canAwaken ? 1 : 0, ev.peakBlockingAwaken ? 1 : 0,
+      cat, ev.completedCataclysms.length, ev.biomes.unlocked.length,
+      res, ev.clicks.atpUnlocked ? 1 : 0, ev.clicks.biomassUnlocked ? 1 : 0,
+      ev.clicks.geneGain, ev.clicks.atpGain, ev.clicks.biomassGain,
+      structs, solid, ms, fg,
+      ev.routeOutlook.unlocked ? 1 : 0, ev.routeOutlook.reachable.length
+    ].join('#');
+  }
+
+  function patchEvoLive(ui) {
+    const ev = ui.evolution;
+    if (!ev) return;
+    const byLive = (k) => appEl.querySelector(`[data-live="${k}"]`);
+    const setText = (k, txt) => { const el = byLive(k); if (el && el.textContent !== txt) el.textContent = txt; };
+    const setHtml = (k, h) => { const el = byLive(k); if (el && el.innerHTML !== h) el.innerHTML = h; };
+    const setWidth = (k, pct) => { const el = byLive(k); if (el) el.style.width = `${pct}%`; };
+
+    setText('top_stage', `${ev.ageLabel} · ${ev.stageLabel}`);
+    setText('top_pop', `活体种群 ${fmt(ev.pop)} / ${fmt(ev.carryingCap)} (×${ev.popMetabolicMult} · 储×${ev.popCapMult})`);
+    setText('top_resil', `护甲 Lv.${ev.defenseLv}/${ev.armorBenchmark} (${ev.resiliencePct}%) · 总倍率 ×${ev.globalMult}`);
+    setText('arch_resil', `护甲 Lv.${ev.defenseLv}/${ev.armorBenchmark} · 减伤 ${ev.resiliencePct}%`);
+    setText('evo_season', ev.season.name);
+
+    if (ev.cataclysm) {
+      const cat = ev.cataclysm;
+      const pct = Math.min(100, Math.round((cat.remainingSec / Math.max(1, cat.totalSec)) * 100));
+      setText('cat_sec', `${cat.remainingSec}s`);
+      setWidth('cat_bar', pct);
+      if (cat.phase === 'warning') {
+        setText('cat_badge', `备战倒计时 · 护甲 Lv.${ev.defenseLv}/${cat.reqArmorLv} (减伤 ${cat.effResiliencePct}%)`);
+      } else if (cat.phase === 'peak') {
+        setText('cat_badge', cat.immune ? '腐木狂欢 +40%' : `真实消耗中 · 代谢 ${cat.peakProdPct}% · 护甲 Lv.${ev.defenseLv}/${cat.reqArmorLv} (${cat.effResiliencePct}%)`);
+      }
+    }
+
+    const bio = ev.biosphere;
+    const crowdTagCls = ev.crowdingState === 'abundant' ? 'green' : (ev.crowdingState === 'overcrowded' ? 'red' : '');
+    const popBarCls = ev.crowdingState === 'overcrowded' ? 'red' : (ev.crowdingState === 'abundant' ? 'green' : 'yellow');
+    const crowdEl = byLive('evo_crowd_tag');
+    if (crowdEl) {
+      crowdEl.className = `tag ${crowdTagCls}`;
+      crowdEl.textContent = `${ev.crowdingLabel} ×${ev.crowdingMult}`;
+    }
+    setText('bio_feed_tag', `${bio.feedingRule.name} · 养分效率 ×${bio.feedMult}`);
+
+    const popRateEl = byLive('evo_pop_rate');
+    if (popRateEl) {
+      popRateEl.className = ev.popGrowthPerSec >= 0 ? 'pos' : 'neg';
+      popRateEl.textContent = `${ev.popGrowthPerSec >= 0 ? '+' : ''}${ev.popGrowthPerSec}/s`;
+    }
+    setHtml('evo_pop_val', `<b>${fmt(ev.pop)}</b> / ${fmt(ev.carryingCap)} <span class="muted">(${ev.occupancyPct}% · 代谢 ×${ev.popMetabolicMult} · 储量 ×${ev.popCapMult})</span>`);
+    const popBarEl = byLive('evo_pop_bar');
+    if (popBarEl) {
+      popBarEl.className = `bar-fill ${popBarCls}`;
+      popBarEl.style.width = `${ev.occupancyPct}%`;
+    }
+    const hintEl = byLive('evo_crowd_hint');
+    if (hintEl) hintEl.style.display = ev.crowdingState === 'overcrowded' ? 'block' : 'none';
+
+    setText('bio_env', `大气氧 ${bio.oxygen}% · 日照 ${bio.sunlightPct}%`);
+    setText('bio_nutrients', `${bio.nutrients}%`); setWidth('bio_nutrients_bar', bio.nutrients);
+    setText('bio_rivals', `${bio.rivals}%`); setWidth('bio_rivals_bar', bio.rivals);
+    setText('bio_detritus', `${bio.detritus}%`); setWidth('bio_detritus_bar', bio.detritus);
+    setText('bio_sun', `${bio.sunlightPct}%`); setWidth('bio_sun_bar', bio.sunlightPct);
+
+    const cGene = appEl.querySelector('button[data-act="evo_click"][data-id="gene"]');
+    if (cGene) cGene.disabled = !ev.clicks.geneCan;
+    const cAtp = appEl.querySelector('button[data-act="evo_click"][data-id="atp"]');
+    if (cAtp) cAtp.disabled = !ev.clicks.atpCan;
+    const cBio = appEl.querySelector('button[data-act="evo_click"][data-id="biomass"]');
+    if (cBio) cBio.disabled = !ev.clicks.biomassCan;
+
+    for (const r of ev.resources) {
+      const pct = Math.min(100, (r.amount / Math.max(1, r.cap)) * 100);
+      setHtml(`evo_res_amt_${r.id}`, `<b>${fmt(r.amount)}</b> / ${fmt(r.cap)}`);
+      const rEl = byLive(`evo_res_rate_${r.id}`);
+      if (rEl) {
+        rEl.className = r.rate > 0 ? 'pos' : (r.rate < 0 ? 'neg' : 'muted');
+        const drainNote = r.peakDrain > 0 ? ` <span class="neg">(大考耗 -${r.peakDrain}/s)</span>` : '';
+        const h = `${r.rate >= 0 ? '+' : ''}${r.rate}/s${drainNote}`;
+        if (rEl.innerHTML !== h) rEl.innerHTML = h;
+      }
+      setWidth(`evo_res_bar_${r.id}`, pct);
+    }
+
+    const allNodes = ev.availableMilestones.slice();
+    for (const fg of ev.availableForkGroups) {
+      for (const op of fg.options) allNodes.push(op);
+    }
+    for (const n of allNodes) {
+      const card = byLive(`node_card_${n.id}`);
+      if (card) card.classList.toggle('ready', !!n.affordable);
+      if (n.minPop) {
+        const popEl = byLive(`node_pop_${n.id}`);
+        if (popEl) {
+          if (n.popMet) {
+            popEl.className = 'pos'; popEl.style.color = '';
+            popEl.textContent = `✔ 种群规模达标：${fmt(ev.pop)} / ${fmt(n.minPop)}`;
+          } else if (ev.carryingCap < n.minPop) {
+            popEl.className = 'neg'; popEl.style.color = '';
+            popEl.textContent = `🔒 需种群 N ≥ ${fmt(n.minPop)}（当前 ${fmt(ev.pop)}，承载力 K=${fmt(ev.carryingCap)} 不足，请先扩 K！）`;
+          } else {
+            popEl.className = ''; popEl.style.color = 'var(--yellow)';
+            popEl.textContent = `⏳ 需种群 N ≥ ${fmt(n.minPop)}（当前 ${fmt(ev.pop)} / K=${fmt(ev.carryingCap)}，繁殖爬坡中）`;
+          }
+        }
+      }
+      setHtml(`node_cost_${n.id}`, `耗费：${fmtCost(n.cost, engine.state, false, true)}`);
+      const btn = appEl.querySelector(`button[data-act="evo_node"][data-id="${n.id}"]`);
+      if (btn) btn.disabled = !n.affordable;
+    }
+
+    for (const s of ev.activeStructs) {
+      const card = byLive(`struct_card_${s.id}`);
+      if (card) card.classList.toggle('ready', !!s.affordable);
+      setHtml(`struct_cost_${s.id}`, `耗费：${fmtCost(s.cost, engine.state, false, true)}`);
+      const btn = appEl.querySelector(`button[data-act="evo_buy"][data-id="${s.id}"]`);
+      if (btn) btn.disabled = !s.affordable;
+    }
+
+    if (ui.logs.length !== lastLogCount) {
+      lastLogCount = ui.logs.length;
+      setHtml('logs', ui.logs.slice().reverse().map(l => `<div class="log-item">${esc(l)}</div>`).join(''));
+    }
+  }
+
+  function render(forceFull, immediate) {
     const ui = engine.getUISnapshot();
+    if (ui.era === 0 && !forceFull) {
+      const sk = getEvoStructKey(ui);
+      if (sk === lastStructKey && lastStructKey !== '') {
+        patchEvoLive(ui);
+        dirty = false;
+        return;
+      }
+      if (!immediate && (pointerHeld || controlFocused || performance.now() < suppressAutoRenderUntil)) {
+        return;
+      }
+      appEl.innerHTML = renderTopBar(ui) + renderEra0(ui);
+      lastStructKey = sk;
+      lastLogCount = ui.logs.length;
+      dirty = false;
+      return;
+    }
+    if (!forceFull && !immediate && (pointerHeld || controlFocused || performance.now() < suppressAutoRenderUntil)) return;
     const html = ui.era === 0
       ? renderTopBar(ui) + renderEra0(ui)
       : renderTopBar(ui) + `<div class="layout">${renderLeftColumn(ui)}${renderMainTabs(ui)}${renderRightColumn(ui)}</div>`;
     appEl.innerHTML = html;
+    lastStructKey = ui.era === 0 ? getEvoStructKey(ui) : '';
+    lastLogCount = ui.logs.length;
     dirty = false;
   }
 
@@ -1035,7 +1223,7 @@
     const el = e.target;
     controlFocused = false;
     suppressAutoRenderUntil = 0;
-    if (el.id === 'quickSpSel') { selectedQuickSpecies = el.value; render(true); return; }
+    if (el.id === 'quickSpSel') { selectedQuickSpecies = el.value; render(true, true); return; }
     if (el.dataset.act === 'tax_range') { dispatch({ type: 'set_tax', rate: Number(el.value) }); return; }
     if (el.dataset.act === 'wh_alloc') { dispatch({ type: 'set_warehouse_alloc', resId: el.dataset.id, weight: Number(el.value) }); return; }
   });
