@@ -64,11 +64,11 @@ test('3. Era 0 evolution full loop, strict zero-spoiler, and strict RNA->DNA con
   assert.strictEqual(eng.dispatch({ type: 'evo_click', target: 'dna' }).ok, true);
   assert.ok(Math.abs((rnaBefore - eng.state.evo.rna) - 2) < 1e-6, 'DNA must strictly consume 2 RNA');
 
-  // 走完 5 步分叉（水栖动物 -> 章鱼族）并神经觉醒进入 Era 1
+  // 走完 2 步统一线性里程碑 + 3 步演化分叉（水栖动物 -> 章鱼族）并神经觉醒进入 Era 1
   eng.state.evo.rna = 500;
   eng.state.evo.dna = 1200;
-  assert.strictEqual(eng.dispatch({ type: 'evo_choose_branch', branchId: 'fluid_membrane' }).ok, true);
-  assert.strictEqual(eng.dispatch({ type: 'evo_choose_branch', branchId: 'chemosynthesis' }).ok, true);
+  assert.strictEqual(eng.dispatch({ type: 'evo_choose_branch', branchId: 'eukaryogenesis' }).ok, true);
+  assert.strictEqual(eng.dispatch({ type: 'evo_choose_branch', branchId: 'sexual_symbiosis' }).ok, true);
   assert.strictEqual(eng.dispatch({ type: 'evo_choose_branch', branchId: 'kingdom_animal' }).ok, true);
   assert.strictEqual(eng.dispatch({ type: 'evo_choose_branch', branchId: 'medium_ocean' }).ok, true);
   assert.strictEqual(eng.dispatch({ type: 'evo_choose_branch', branchId: 'body_aquatic_animal' }).ok, true);
@@ -325,40 +325,40 @@ test('15. T1 Critical Spark reset & CRISPR creep/web_mastery meta progression', 
   assert.strictEqual(SIM.prestige.getCreepDelta(eng.state.prestige), -0.015);
 });
 
-// 16. Era 0 演化树关键分叉仅作用于 Era 0，严禁向 Era 1–3 叠加任何跨时代加成
-test('16. Era 0 early evolution branches affect Era 0 only and grant ZERO carryover bonuses to Era 1-3', () => {
-  const runPath = (b0, b1) => {
-    const eng = SIM.createEngine({ planetSeed: 777 });
-    eng.state.evo.structs.membrane = 2;
-    eng.state.evo.structs.organelles = 2;
-    eng.state.evo.structs.eukaryote = 2;
-    eng.state.evo.structs.nucleus = 2;
-    eng.state.evo.structs.mitochondria = 1;
-    eng.state.evo.rna = 500;
-    eng.state.evo.dna = 1200;
-    assert.strictEqual(eng.dispatch({ type: 'evo_choose_branch', branchId: b0 }).ok, true);
-    assert.strictEqual(eng.dispatch({ type: 'evo_choose_branch', branchId: b1 }).ok, true);
-    const evoStats = SIM.formulas.computeEvoStats(eng.state);
-    assert.strictEqual(eng.dispatch({ type: 'evo_choose_branch', branchId: 'kingdom_animal' }).ok, true);
-    assert.strictEqual(eng.dispatch({ type: 'evo_choose_branch', branchId: 'medium_land' }).ok, true);
-    assert.strictEqual(eng.dispatch({ type: 'evo_choose_branch', branchId: 'body_humanoid' }).ok, true);
-    assert.strictEqual(eng.dispatch({ type: 'evo_awaken', speciesId: 'homo_sapiens', habitat: 'valley' }).ok, true);
-    return { evoStats, profile: eng.getProfile(), computed: eng.getComputed() };
-  };
+// 16. Era 0 初期（Step 0 / Step 1）全物种统一线性细胞演化无分叉，Step 2 生物界起再分叉且文明特质只取决于最终物种
+test('16. Era 0 early steps (0 & 1) are strictly linear (no forks) and civilization traits depend solely on final species', () => {
+  const eng = SIM.createEngine({ planetSeed: 777 });
+  eng.state.evo.rna = 500;
+  eng.state.evo.dna = 1200;
 
-  const pathA = runPath('fluid_membrane', 'chemosynthesis');
-  const pathB = runPath('silicate_wall', 'heterotrophy');
+  // Step 0 必须是唯一线性里程碑（不分叉）
+  const ui0 = eng.getUISnapshot();
+  assert.strictEqual(ui0.evolution.branches.length, 1, 'Step 0 must have exactly 1 universal linear milestone (no fork)');
+  assert.strictEqual(ui0.evolution.isFork, false, 'Step 0 must not be a fork');
+  assert.strictEqual(ui0.evolution.branches[0].id, 'eukaryogenesis');
+  assert.strictEqual(eng.dispatch({ type: 'evo_choose_branch', branchId: 'eukaryogenesis' }).ok, true);
 
-  // Era 0 内部节奏必须存在真实差异
-  assert.notStrictEqual(pathA.evoStats.rnaCap, pathB.evoStats.rnaCap, 'Era 0 branches should differentiate Era 0 RNA cap');
-  assert.notStrictEqual(pathA.evoStats.clickRna, pathB.evoStats.clickRna, 'Era 0 branches should differentiate Era 0 click RNA');
-  assert.notStrictEqual(pathA.evoStats.rnaGross, pathB.evoStats.rnaGross, 'Era 0 branches should differentiate Era 0 RNA gross rate');
+  // Step 1 也必须是唯一线性里程碑（不分叉）
+  const ui1 = eng.getUISnapshot();
+  assert.strictEqual(ui1.evolution.branches.length, 1, 'Step 1 must have exactly 1 universal linear milestone (no fork)');
+  assert.strictEqual(ui1.evolution.isFork, false, 'Step 1 must not be a fork');
+  assert.strictEqual(ui1.evolution.branches[0].id, 'sexual_symbiosis');
+  assert.strictEqual(eng.dispatch({ type: 'evo_choose_branch', branchId: 'sexual_symbiosis' }).ok, true);
 
-  // 进入 Era 1 后，同一最终物种的文明加成与生效词条必须 100% 完全一致
-  assert.deepStrictEqual(pathA.profile.mods, pathB.profile.mods, 'Era 1-3 species mods must NOT depend on Era 0 early branches');
-  assert.deepStrictEqual(pathA.profile.activeEffectsList, pathB.profile.activeEffectsList, 'Era 1-3 activeEffectsList must NOT include Era 0 early branches');
-  assert.strictEqual(pathA.profile.mods.winterImmune, false, 'Homo sapiens must not inherit winterImmune from chemosynthesis');
-  assert.deepStrictEqual(pathA.computed.rates, pathB.computed.rates, 'Initial Era 1 resource rates must be identical regardless of Era 0 early branches');
+  // Step 2 起才真正进入生物界 3 选 1 演化分叉
+  const ui2 = eng.getUISnapshot();
+  assert.strictEqual(ui2.evolution.branches.length, 3, 'Step 2 should branch into 3 biological kingdoms');
+  assert.strictEqual(ui2.evolution.isFork, true, 'Step 2 should be a taxonomic fork');
+
+  // 走完分叉并觉醒为 homo_sapiens，其 Era 1 属性必须与直开同物种 100% 一致（无任何 Era 0 附加跨时代加成）
+  assert.strictEqual(eng.dispatch({ type: 'evo_choose_branch', branchId: 'kingdom_animal' }).ok, true);
+  assert.strictEqual(eng.dispatch({ type: 'evo_choose_branch', branchId: 'medium_land' }).ok, true);
+  assert.strictEqual(eng.dispatch({ type: 'evo_choose_branch', branchId: 'body_humanoid' }).ok, true);
+  assert.strictEqual(eng.dispatch({ type: 'evo_awaken', speciesId: 'homo_sapiens', habitat: 'valley' }).ok, true);
+
+  const direct = SIM.createEngine({ skipEvolution: true, speciesId: 'homo_sapiens', habitat: 'valley', planetSeed: 777 });
+  assert.deepStrictEqual(eng.getProfile().mods, direct.getProfile().mods, 'Era 1-3 species mods must depend strictly on final species');
+  assert.deepStrictEqual(eng.getProfile().activeEffectsList, direct.getProfile().activeEffectsList, 'Era 1-3 activeEffectsList must match final species only');
 });
 
 console.log(`\nResult: ${passed}/${passed + failed} passed.`);

@@ -275,6 +275,7 @@
             id: br.id,
             name: br.name,
             desc: br.desc,
+            isLinear: !!br.isLinear,
             cost,
             affordable: canAfford(state, cost, true)
           };
@@ -310,7 +311,8 @@
           kingdom: state.evo.kingdom,
           medium: state.evo.medium,
           genusId: state.evo.genusId,
-          perks: state.evo.perks || [],
+          history: state.evo.history || [],
+          isFork: visibleBranches.length > 1,
           structs: visibleStructs,
           branches: visibleBranches,
           canAwaken: step >= 5,

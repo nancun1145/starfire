@@ -79,13 +79,13 @@
       prestige,
       challenges: Object.assign({}, o.challenges || {}),
 
-      // Era 0 史前演化状态（perks 仅在 Era 0 细胞期生效，觉醒后不向文明时代继承跨时代加成）
+      // Era 0 史前演化状态（初期为全物种共通的线性细胞演化，生物界起再进入谱系分叉，文明特质只取决于最终物种）
       evo: {
         rna: 0,
         dna: 0,
         step: 0,
         structs: { membrane: 0, organelles: 0, eukaryote: 0, nucleus: 0, mitochondria: 0 },
-        perks: [],
+        history: [],
         kingdom: null,
         medium: null,
         genusId: null
@@ -229,9 +229,10 @@
       this.state.prestige = PRESTIGE.sanitizePrestige(this.state.prestige);
       this.state.origin = DATA.normalizeOrigin(this.state.origin);
       if (this.state.evo) {
-        if (!Array.isArray(this.state.evo.perks)) {
-          this.state.evo.perks = Array.isArray(this.state.evo.imprints) ? this.state.evo.imprints.slice() : [];
+        if (!Array.isArray(this.state.evo.history)) {
+          this.state.evo.history = [];
         }
+        delete this.state.evo.perks;
         delete this.state.evo.imprints;
       }
       // 显式忽略 savedAt，不做任何离线补算
@@ -595,10 +596,11 @@
         }
         const cost = F.getEvoBranchCost(s, br.id);
         if (!this._payCost(cost, true)) return { ok: false, reason: 'DNA 不足' };
-        if (br.evoPerk && !s.evo.perks.includes(br.evoPerk)) s.evo.perks.push(br.evoPerk);
+        if (!Array.isArray(s.evo.history)) s.evo.history = [];
+        if (!s.evo.history.includes(br.id)) s.evo.history.push(br.id);
         if (br.sets) Object.assign(s.evo, br.sets);
         s.evo.step = br.nextStep;
-        this._log(`【史前演化】完成关键分叉「${br.name}」！`);
+        this._log(br.isLinear ? `【史前演化】达成细胞里程碑「${br.name}」！` : `【史前演化】完成关键分叉「${br.name}」！`);
         this._emitAudio('evo_branch', { branchId: br.id });
         res = { ok: true, step: s.evo.step };
       } else if (type === 'evo_awaken') {

@@ -25,7 +25,7 @@
     {
       id: 'organelles',
       name: '核糖体与细胞器',
-      desc: '自动催化合成 RNA 链（+1.25/s，进化高能异养后升至 +2.1/s）',
+      desc: '自动催化合成 RNA 链（+1.25/s，完成有性繁殖与线粒体共生后升至 +1.85/s）',
       baseCost: { rna: 12, dna: 3 },
       scale: 1.35,
       effectType: 'rna_rate',
@@ -45,7 +45,7 @@
     {
       id: 'nucleus',
       name: '转录细胞核',
-      desc: '将游离 RNA 自动转录固化为 DNA（-1.5 RNA/s → +0.95 DNA/s）',
+      desc: '将游离 RNA 自动转录固化为 DNA（-1.5 RNA/s → +0.95 DNA/s，共生后转录更省 RNA）',
       baseCost: { rna: 24, dna: 12 },
       scale: 1.36,
       effectType: 'dna_rate',
@@ -56,59 +56,41 @@
     {
       id: 'mitochondria',
       name: '线粒体供能体',
-      desc: '能量代谢跃迁：每座放大细胞膜与核膜容量 +38%、转录效率 +22%',
+      desc: '能量代谢跃迁：每座放大细胞膜与核膜容量 +42%、转录效率 +22%',
       baseCost: { rna: 44, dna: 24 },
       scale: 1.40,
       effectType: 'mito_boost',
-      baseValue: 0.38,
+      baseValue: 0.42,
       unlockStep: 2
     }
   ];
 
-  // 2. 演化里程碑与分叉树（仅作用于 Era 0 细胞期节奏并决定物种谱系方向，不向 Era 1–3 携带跨时代加成）
+  // 2. 演化历程与进化树：
+  // - Step 0 -> 1、Step 1 -> 2 为全物种共通的线性细胞演化里程碑（不分叉）；
+  // - Step 2 起（生物界 → 生态介质 → 纲属体构 → 神经觉醒）才进入真正的进化树分叉，且文明期特质完全取决于最终觉醒物种。
   const EVO_BRANCHES = [
-    // Step 0 -> 1: 膜结构分化（仅影响 Era 0 细胞期手点 vs 上限节奏）
+    // Step 0 -> 1: 统一线性里程碑 · 真核细胞形成（所有细胞共同必经路程）
     {
-      id: 'fluid_membrane',
+      id: 'eukaryogenesis',
       step: 0,
       nextStep: 1,
-      group: 'evo_step0',
-      name: '柔韧脂质外膜',
-      desc: '仅 Era 0 生效：手动合成 RNA +45%，核糖体产 RNA +20%（快节奏主动演化）',
-      cost: { dna: 14 },
-      evoPerk: 'fluid_membrane'
-    },
-    {
-      id: 'silicate_wall',
-      step: 0,
-      nextStep: 1,
-      group: 'evo_step0',
-      name: '硅质硬壳包被',
-      desc: '仅 Era 0 生效：RNA 与 DNA 上限 +30%（稳健挂机蓄能）',
-      cost: { dna: 14 },
-      evoPerk: 'silicate_wall'
+      group: 'evo_milestone_0',
+      isLinear: true,
+      name: '真核细胞形成',
+      desc: '所有复杂生命的共同起点：解锁「真核双层核膜」与「转录细胞核」，手点 RNA +25%，RNA/DNA 容量 +15%',
+      cost: { dna: 14 }
     },
 
-    // Step 1 -> 2: 能量代谢跃迁（仅影响 Era 0 细胞期转录效率并解锁线粒体）
+    // Step 1 -> 2: 统一线性里程碑 · 有性繁殖与线粒体共生（所有复杂生命共同必经路程）
     {
-      id: 'chemosynthesis',
+      id: 'sexual_symbiosis',
       step: 1,
       nextStep: 2,
-      group: 'evo_step1',
-      name: '化能自养代谢',
-      desc: '仅 Era 0 生效：细胞核转录耗 RNA -25%，线粒体容积加成提升',
-      cost: { dna: 32 },
-      evoPerk: 'chemosynthesis'
-    },
-    {
-      id: 'heterotrophy',
-      step: 1,
-      nextStep: 2,
-      group: 'evo_step1',
-      name: '有性繁殖与高能异养',
-      desc: '仅 Era 0 生效：核糖体产 RNA 跃升至 +2.1/s，大幅加快 DNA 累积',
-      cost: { dna: 32 },
-      evoPerk: 'heterotrophy'
+      group: 'evo_milestone_1',
+      isLinear: true,
+      name: '有性繁殖与线粒体共生',
+      desc: '所有多细胞生命的共同跃迁：解锁「线粒体供能体」，核糖体产 RNA 升至 +1.85/s、转录更省 RNA，并开启生物界大分化',
+      cost: { dna: 32 }
     },
 
     // Step 2 -> 3: 生物界大分叉（3 选 1：动物 / 植物 / 真菌）

@@ -49,25 +49,22 @@
 
   function computeEvoStats(state) {
     const s = (state.evo && state.evo.structs) || {};
+    const step = (state.evo && state.evo.step) || 0;
     const mito = s.mitochondria || 0;
     const mem = s.membrane || 0;
     const org = s.organelles || 0;
     const euk = s.eukaryote || 0;
     const nuc = s.nucleus || 0;
     const speedMult = PRESTIGE.getEvoSpeedMult(state.prestige);
-    const perks = (state.evo && state.evo.perks) || [];
-    const hasFluid = perks.includes('fluid_membrane');
-    const hasSilicate = perks.includes('silicate_wall');
-    const hasChemo = perks.includes('chemosynthesis');
-    const hasHetero = perks.includes('heterotrophy');
 
-    const capBoost = (1 + mito * (hasChemo ? 0.48 : 0.38)) * (hasSilicate ? 1.30 : 1.0);
+    // 全物种共通线性里程碑：Step 1 真核形成 (+15% 容积 / +25% 手点 RNA)，Step 2 有性繁殖与线粒体共生（核糖体 +1.85/s、转录更省 RNA）
+    const capBoost = (1 + mito * 0.42) * (step >= 1 ? 1.15 : 1.0);
     const rnaCap = Math.round((36 + mem * 26) * capBoost);
     const dnaCap = Math.round((36 + euk * 34) * capBoost);
 
-    const orgPer = (hasHetero ? 2.1 : 1.25) * (hasFluid ? 1.20 : 1.0);
+    const orgPer = step >= 2 ? 1.85 : 1.25;
     const rnaGross = org * orgPer * (1 + mito * 0.16) * speedMult;
-    const desiredRnaBurn = nuc * (hasChemo ? 1.12 : 1.5) * speedMult;
+    const desiredRnaBurn = nuc * (step >= 2 ? 1.25 : 1.5) * speedMult;
     const rnaStock = (state.evo && state.evo.rna) || 0;
     const canSustain = rnaGross >= desiredRnaBurn || rnaStock > 0.5;
     const rnaRatio = desiredRnaBurn <= 0 ? 0 : (canSustain ? 1.0 : clamp(rnaGross / desiredRnaBurn, 0, 1));
@@ -82,7 +79,7 @@
       rnaBurn,
       rnaNet,
       dnaRate,
-      clickRna: Math.round((2.0 + mito * 0.6) * (hasFluid ? 1.45 : 1.0) * speedMult * 10) / 10
+      clickRna: Math.round((2.0 + mito * 0.6) * (step >= 1 ? 1.25 : 1.0) * speedMult * 10) / 10
     };
   }
 

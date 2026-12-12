@@ -267,10 +267,10 @@
         `).join('')}</div>`
       : `<div class="grid2">${ev.branches.map(br => `
           <div class="card ${br.affordable ? 'ready' : ''}">
-            <div class="card-head"><span>${esc(br.name)}</span><span class="tag">演化分叉</span></div>
+            <div class="card-head"><span>${esc(br.name)}</span><span class="tag ${br.isLinear || !ev.isFork ? 'green' : ''}">${br.isLinear || !ev.isFork ? '演化里程碑' : '演化分叉'}</span></div>
             <div class="muted">${esc(br.desc)}</div>
             <div class="cost-line">耗费：${fmtCost(br.cost, engine.state, false, true)}</div>
-            <button class="primary" ${br.affordable ? '' : 'disabled'} data-act="evo_branch" data-id="${br.id}">选择此演化方向</button>
+            <button class="primary" ${br.affordable ? '' : 'disabled'} data-act="evo_branch" data-id="${br.id}">${br.isLinear || !ev.isFork ? '推进此演化里程碑' : '选择此演化方向'}</button>
           </div>
         `).join('')}</div>`;
 
@@ -299,7 +299,7 @@
           </div>
 
           <div class="panel">
-            <h3><span>${ev.canAwaken ? '终阶里程碑：选择涌现物种并觉醒文明！' : '演化树关键分叉'}</span></h3>
+            <h3><span>${ev.canAwaken ? '终阶里程碑：选择涌现物种并觉醒文明！' : (ev.isFork ? '演化树关键分叉（多选一）' : '细胞演化里程碑（全物种共通必经路程）')}</span></h3>
             ${branchHtml}
           </div>
         </div>
@@ -307,9 +307,9 @@
           <div class="panel">
             <h3><span>演化谱系记录</span></h3>
             <div class="muted" style="margin-bottom:6px">
-              细胞期特性（仅 Era 0 生效）：${ev.perks.length ? ev.perks.map(id => esc((D.EVO_BRANCH_BY_ID[id] && D.EVO_BRANCH_BY_ID[id].name) || id)).join('、') : '无'}<br>
+              已完成阶段：${ev.history.length ? ev.history.map(id => esc((D.EVO_BRANCH_BY_ID[id] && D.EVO_BRANCH_BY_ID[id].name) || id)).join(' → ') : '原始核酸链'}<br>
               生物界：${ev.kingdom ? esc(D.KINGDOM_NAMES[ev.kingdom]) : '未分化'} · 介质：${ev.medium === 'ocean' ? '水栖海洋' : (ev.medium === 'land' ? '陆栖大气' : '未定')}<br>
-              <span>说明：进入文明后所有特性完全由最终觉醒物种决定，细胞期分叉不附带跨时代加成。</span>
+              <span>说明：初期细胞演化全物种一致；进入生物界起才展开谱系分叉，文明期特质完全由最终觉醒物种决定。</span>
             </div>
             <div class="log-box">${ui.logs.slice().reverse().map(l => `<div class="log-item">${esc(l)}</div>`).join('')}</div>
           </div>

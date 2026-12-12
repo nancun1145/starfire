@@ -26,8 +26,8 @@ function runSpeciesSimulation(speciesId, opts) {
     const g = D.GENERA_BY_ID[sp.genusId];
     const isAq = D.isAquaticSpecies(speciesId);
     const branchPlan = [
-      'fluid_membrane',
-      'chemosynthesis',
+      'eukaryogenesis',
+      'sexual_symbiosis',
       'kingdom_' + g.kingdom,
       isAq ? 'medium_ocean' : 'medium_land',
       isAq ? (g.kingdom === 'plant' ? 'body_plant_ocean' : 'body_aquatic_animal')
