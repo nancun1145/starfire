@@ -1,0 +1,58 @@
+{
+  "asset": "l3_water_sdf.webp",
+  "resolution": [
+    1344,
+    756
+  ],
+  "format": "WEBP",
+  "mode": "RGB",
+  "lossless": true,
+  "premultipliedAlphaRisk": false,
+  "fileSizeBytes": 38176,
+  "sources": {
+    "waterMask3dGitSpec": "origin/exp/concept-first-3d-proxy:exp_concept_proxy/assets/l3/l3_water_mask_3d.webp",
+    "waterMaskClean": "assets/scenes_e/bronze_land_cinema_exp/l3_river_clean/water_mask.webp",
+    "occluderMasks": "assets/scenes_e/bronze_land_cinema_exp/l3_river_clean/l3_occluder_masks.webp",
+    "baseAlbedo": "assets/scenes_e/bronze_land_cinema_exp/l3_river_clean/base.webp"
+  },
+  "channels": {
+    "R": "clamp(dist_px / 24.0, 0, 1) * 255 (sub-pixel 0..24px shoreline/pier/piling foam SDF)",
+    "G": "clamp(dist_px / 120.0, 0, 1) * 255 (shallow-to-deep 0..120px Beer-Lambert absorption SDF)",
+    "B": "clean water coverage (255 inside water_clean, 1px AA outer fringe strictly outside dockB, 0 on dockB)"
+  },
+  "stats": {
+    "w3d_mask_px": 258412,
+    "w3d_dock_overlap_removed_px": 5721,
+    "wcl_genuine_water_added_px": 10509,
+    "removed_speckles_px": 50,
+    "pinholes_filled_count": 2,
+    "pinholes_filled_px": 4,
+    "water_clean_px": 263154,
+    "water_coverage_pct": 25.9,
+    "aa_fringe_px": 3061,
+    "dock_overlap_px": 0,
+    "dock_b_nonzero_px": 0,
+    "interior_pinholes": 0,
+    "remaining_large_interior_holes": [],
+    "near_shore_0_10px_count": 37741,
+    "shallow_0_24px_count": 82253,
+    "deep_gt_60px_count": 92808,
+    "max_dist_px": 310.097,
+    "mean_dist_px": 65.673,
+    "water_component_count": 5,
+    "water_component_sizes": [
+      257136,
+      3040,
+      2734,
+      164,
+      80
+    ]
+  },
+  "assertions": {
+    "dock_overlap_px_eq_0": true,
+    "dock_b_nonzero_px_eq_0": true,
+    "interior_pinholes_eq_0": true,
+    "near_shore_0_10px_count_gt_10000": true,
+    "opaque_rgb_lossless_roundtrip": true
+  }
+}
