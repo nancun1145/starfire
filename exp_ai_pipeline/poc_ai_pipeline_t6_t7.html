@@ -156,7 +156,6 @@
     background: #0a0c12;
   }
   .stage-surface canvas {
-    display: block;
     width: 100%;
     height: 100%;
   }
@@ -318,8 +317,8 @@
   .tab-pane { display: none; flex-direction: column; gap: 9px; }
   .tab-pane.active { display: flex; }
 
-  .canvas-pane { display: none; }
-  .canvas-pane.active { display: block; }
+  .stage-surface canvas.canvas-pane { display: none; }
+  .stage-surface canvas.canvas-pane.active { display: block; }
 </style>
 </head>
 <body>
