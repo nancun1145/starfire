@@ -248,8 +248,9 @@
 
     const evoPills = ui.era === 0 && ui.evolution ? `
       <span class="pill">${esc(ui.evolution.ageLabel)} · ${esc(ui.evolution.stageLabel)}</span>
-      <span class="pill">${esc(ui.evolution.tierInfo.title)} (第${ui.evolution.tierInfo.tier}阶)</span>
-      <span class="pill">${esc(ui.evolution.season.name)} · 总倍率 ×${ui.evolution.globalMult}</span>
+      <span class="pill">活体种群 ${fmt(ui.evolution.pop)} / ${fmt(ui.evolution.carryingCap)} (×${ui.evolution.popMetabolicMult})</span>
+      <span class="pill">${esc(ui.evolution.biomes.current.name)} · ${esc(ui.evolution.biosphere.feedingRule.name)}</span>
+      <span class="pill">抗逆 ${ui.evolution.resiliencePct}% · 总倍率 ×${ui.evolution.globalMult}</span>
     ` : '';
 
     return `
@@ -276,54 +277,49 @@
 
   function renderEra0(ui) {
     const ev = ui.evolution;
-    const resBarCls = { rna: '', dna: 'purple', protein: 'green', atp: 'yellow', biomass: 'green' };
+    const resBarCls = { gene: 'purple', atp: 'yellow', biomass: 'green' };
 
-    const crisisHtml = ev.activeCrisis ? `
-      <div class="crisis-banner">
-        <div class="card-head" style="margin-bottom:4px">
-          <span style="color:#fecaca;font-size:13.5px">🌋 【大灭绝危机 · ${esc(ev.activeCrisis.title)}】</span>
-          <span class="tag red">${ev.activeCrisis.gate ? '阻断进化直到渡过' : '持续减产压制'}</span>
-        </div>
-        <div style="color:#fca5a5;font-size:12px;margin-bottom:4px">${esc(ev.activeCrisis.penaltyDesc)}</div>
-        <div class="muted" style="color:#e5c5c5;margin-bottom:6px">${esc(ev.activeCrisis.desc)}</div>
-        ${ev.activeCrisis.missingNodes.length ? `<div style="color:#fde047;font-size:11.5px;margin-bottom:5px">⚠ 需先完成节点：${ev.activeCrisis.missingNodes.map(esc).join('、')}</div>` : ''}
-        <div class="row-flex" style="justify-content:space-between">
-          <span class="cost-line">渡过耗费：${fmtCost(ev.activeCrisis.cost, engine.state, false, true)}</span>
-          <button class="primary" ${ev.activeCrisis.affordable ? '' : 'disabled'} data-act="evo_crisis">渡过本场大灭绝危机</button>
-        </div>
-      </div>
-    ` : '';
-
-    const threatHtml = ev.activeThreat ? `
-      <div class="threat-banner">
-        <div class="row-flex" style="justify-content:space-between;margin-bottom:5px">
-          <span><b style="color:#fde047">⚔ 外敌袭扰：${esc(ev.activeThreat.name)}</b> <span class="tag yellow">HP ${ev.activeThreat.hp}/${ev.activeThreat.maxHp}</span> <span class="tag red">全产出 -${ev.activeThreat.drainPct}%</span></span>
-          <span class="muted">自动防卫 Lv.${ev.defenseLv}</span>
-        </div>
-        <div class="bar-wrap" style="margin-bottom:6px"><div class="bar-fill yellow" style="width:${Math.round((ev.activeThreat.hp / Math.max(1, ev.activeThreat.maxHp)) * 100)}%"></div></div>
-        <button class="warn" data-act="evo_hit_threat">⚔ ${esc(ev.activeThreat.verb)} (-1 HP)</button>
-      </div>
-    ` : '';
-
-    const ecoEventHtml = ev.ecoEvent ? `
-      <div class="eco-banner">
-        <div class="card-head" style="margin-bottom:4px">
-          <span style="color:#93c5fd">✨ 生态奇遇 · ${esc(ev.ecoEvent.name)}</span>
-          <span class="tag">${esc(ev.ecoEvent.tag)} · 剩余 ${ev.ecoEvent.remainingSec}s</span>
-        </div>
-        <div class="muted" style="color:#c7d8f0;margin-bottom:8px">${esc(ev.ecoEvent.desc)}</div>
-        <div class="grid2">
-          ${ev.ecoEvent.choices.map(ch => `
-            <div class="card ${ch.affordable ? 'ready' : ''}">
-              <div class="card-head"><span>${esc(ch.label)}</span><span class="tag purple">${esc(ch.tag)}</span></div>
-              <div class="muted">${esc(ch.summary)}</div>
-              ${Object.keys(ch.cost || {}).length ? `<div class="cost-line">耗费：${fmtCost(ch.cost, engine.state, false, true)}</div>` : '<div class="cost-line pos">零耗费</div>'}
-              <button class="primary small-btn" ${ch.affordable ? '' : 'disabled'} data-act="evo_eco" data-val="${ch.idx}">采取此方案</button>
+    let cataclysmHtml = '';
+    if (ev.cataclysm) {
+      const cat = ev.cataclysm;
+      const pct = Math.min(100, Math.round((cat.remainingSec / Math.max(1, cat.totalSec)) * 100));
+      if (cat.phase === 'warning') {
+        cataclysmHtml = `
+          <div class="threat-banner">
+            <div class="card-head" style="margin-bottom:4px">
+              <span style="color:#fde047;font-size:13.5px">⏳ 【地质大考预警 · ${esc(cat.title)}】还有 ${cat.remainingSec}s 降临！</span>
+              <span class="tag yellow">备战倒计时 · 当前抗逆 ${ev.resiliencePct}%</span>
             </div>
-          `).join('')}
-        </div>
-      </div>
-    ` : '';
+            <div class="bar-wrap" style="margin-bottom:6px"><div class="bar-fill yellow" style="width:${pct}%"></div></div>
+            <div style="font-size:12px;color:#fef3c7;margin-bottom:3px">${esc(cat.desc)}</div>
+            <div class="muted" style="color:#fde68a">${esc(cat.traitNote)}</div>
+          </div>
+        `;
+      } else if (cat.phase === 'peak') {
+        cataclysmHtml = `
+          <div class="${cat.immune ? 'awaken-banner' : 'crisis-banner'}">
+            <div class="card-head" style="margin-bottom:4px">
+              <span style="color:${cat.immune ? '#86efac' : '#fecaca'};font-size:13.5px">${cat.immune ? '🍄' : '🔥'} 【大灭绝峰期 · ${esc(cat.title)}】剩余 ${cat.remainingSec}s</span>
+              <span class="tag ${cat.immune ? 'green' : 'red'}">${cat.immune ? '腐木狂欢 +40%' : `真实消耗中 · 抗逆 ${ev.resiliencePct}%`}</span>
+            </div>
+            <div class="bar-wrap" style="margin-bottom:6px"><div class="bar-fill ${cat.immune ? 'green' : 'red'}" style="width:${pct}%"></div></div>
+            <div style="font-size:12px;color:${cat.immune ? '#d1fae5' : '#fca5a5'};margin-bottom:3px">${esc(cat.desc)}</div>
+            <div class="muted" style="color:${cat.immune ? '#a7f3d0' : '#fde68a'}">${esc(cat.traitNote)}</div>
+          </div>
+        `;
+      } else {
+        cataclysmHtml = `
+          <div class="awaken-banner">
+            <div class="card-head" style="margin-bottom:4px">
+              <span style="color:#86efac;font-size:13.5px">🌟 【辐射大爆发 · ${esc(cat.boomTitle)}】剩余 ${cat.remainingSec}s</span>
+              <span class="tag green">全产出 ×${cat.boomRateMult} · 器官造价 -${Math.round((1 - cat.boomCostMult) * 100)}%</span>
+            </div>
+            <div class="bar-wrap" style="margin-bottom:6px"><div class="bar-fill green" style="width:${pct}%"></div></div>
+            <div style="font-size:12px;color:#d1fae5">${esc(cat.desc)}</div>
+          </div>
+        `;
+      }
+    }
 
     const awakenHtml = ev.leafSpecies ? `
       <div class="awaken-banner">
@@ -333,19 +329,71 @@
         </div>
         <div style="color:#d1fae5;font-size:12px;margin-bottom:8px">${esc(ev.leafSpecies.tagline)}</div>
         <div class="row-flex" style="justify-content:space-between">
-          <span class="muted" style="color:#a7f3d0">${ev.canAwaken ? '智慧星火已点亮，可随时步入 Era 1 原始聚落！（Era 1 特质 100% 取决于此物种）' : '请先渡过上方活跃大灭绝危机后再点燃智慧星火'}</span>
+          <span class="muted" style="color:#a7f3d0">${ev.canAwaken ? '智慧星火已点亮，可随时步入 Era 1 原始聚落！（Era 1 特质 100% 仅取决于此物种）' : esc(ev.awakenBlockReason || '请先渡过全部 3 场大灭绝大考后再点燃智慧星火')}</span>
           <button class="primary" style="padding:7px 14px;font-size:13px" ${ev.canAwaken ? '' : 'disabled'} data-act="evo_awaken">🔥 点燃智慧星火 · 步入 Era 1</button>
         </div>
       </div>
     ` : '';
 
+    const bio = ev.biosphere;
+    const popGrowthCls = ev.popGrowthPerSec >= 0 ? 'pos' : 'neg';
+    const biosphereHtml = `
+      <div class="panel">
+        <h3>
+          <span>行星生态瓶 & 活体种群承载力（${esc(ev.biomes.current.name)}）</span>
+          <span class="tag green">${esc(bio.feedingRule.name)} · 养分效率 ×${bio.feedMult}</span>
+        </h3>
+        <div class="grid2">
+          <div class="card">
+            <div class="card-head">
+              <span>活体种群 N / K</span>
+              <span class="${popGrowthCls}">${ev.popGrowthPerSec >= 0 ? '+' : ''}${ev.popGrowthPerSec}/s</span>
+            </div>
+            <div><b>${fmt(ev.pop)}</b> / ${fmt(ev.carryingCap)} <span class="muted">(${ev.occupancyPct}% · 代谢 ×${ev.popMetabolicMult})</span></div>
+            <div class="bar-wrap"><div class="bar-fill ${ev.occupancyPct > 90 ? 'yellow' : 'green'}" style="width:${ev.occupancyPct}%"></div></div>
+            <div class="muted" style="margin-top:2px">
+              已拓生态带 (${ev.biomes.unlocked.length}/5)：${ev.biomes.unlocked.map(b => `<span class="tag green">${esc(b.name)}</span>`).join('')}
+            </div>
+            ${ev.biomes.nextBiome ? `<div class="muted">下一生态带「${esc(ev.biomes.nextBiome.name)}」(K=${fmt(ev.biomes.nextBiome.baseK)})：${esc(ev.biomes.nextBiome.unlockHint)}</div>` : '<div class="pos" style="font-size:11px">✔ 已开拓全部 5 阶行星生态带！</div>'}
+          </div>
+          <div class="card">
+            <div class="card-head">
+              <span>行星生态瓶实时脉搏</span>
+              <span class="muted">大气氧 ${bio.oxygen}% · 日照 ${bio.sunlightPct}%</span>
+            </div>
+            <div class="muted" style="margin-bottom:4px">${esc(bio.feedingRule.desc)}</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:11.5px">
+              <div>
+                <div class="row-flex" style="justify-content:space-between"><span>化学汤</span><span>${bio.nutrients}%</span></div>
+                <div class="bar-wrap"><div class="bar-fill" style="width:${bio.nutrients}%"></div></div>
+              </div>
+              <div>
+                <div class="row-flex" style="justify-content:space-between"><span>原生竞争者</span><span>${bio.rivals}%</span></div>
+                <div class="bar-wrap"><div class="bar-fill yellow" style="width:${bio.rivals}%"></div></div>
+              </div>
+              <div>
+                <div class="row-flex" style="justify-content:space-between"><span>腐殖质</span><span>${bio.detritus}%</span></div>
+                <div class="bar-wrap"><div class="bar-fill purple" style="width:${bio.detritus}%"></div></div>
+              </div>
+              <div>
+                <div class="row-flex" style="justify-content:space-between"><span>表层日照</span><span>${bio.sunlightPct}%</span></div>
+                <div class="bar-wrap"><div class="bar-fill green" style="width:${bio.sunlightPct}%"></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+
     const resHtml = ev.resources.map(r => {
       const pct = Math.min(100, (r.amount / Math.max(1, r.cap)) * 100);
+      const rCls = r.rate > 0 ? 'pos' : (r.rate < 0 ? 'neg' : 'muted');
+      const drainNote = r.peakDrain > 0 ? ` <span class="neg">(大考耗 -${r.peakDrain}/s)</span>` : '';
       return `
         <div style="margin-bottom:7px">
           <div class="row-flex" style="justify-content:space-between">
             <span><b>${esc(r.name)}</b> <span class="muted">(${esc(r.sub)})</span>：<b>${fmt(r.amount)}</b> / ${fmt(r.cap)}</span>
-            <span class="${r.rate > 0 ? 'pos' : 'muted'}">+${r.rate}/s</span>
+            <span class="${rCls}">${r.rate >= 0 ? '+' : ''}${r.rate}/s${drainNote}</span>
           </div>
           <div class="bar-wrap"><div class="bar-fill ${resBarCls[r.id] || ''}" style="width:${pct}%"></div></div>
         </div>
@@ -356,7 +404,7 @@
       <div class="panel">
         <h3>
           <span>古生物进化树 · 当前可推进节点（已完成 ${ev.step} 步）</span>
-          <span class="muted">${ev.blockedByCrisis ? '⚠ 大灭绝危机阻断中' : '真核细胞前全物种一致，0 早熟分叉'}</span>
+          <span class="muted">真核细胞前全物种一致，0 早熟分叉</span>
         </h3>
         ${ev.availableMilestones.length ? `
           <div class="grid2">
@@ -367,7 +415,7 @@
                   <span class="tag green">${n.ageMa ? esc(D.formatAgeMa(n.ageMa)) : '里程碑'}</span>
                 </div>
                 <div class="muted">${esc(n.desc)}</div>
-                ${n.crisis ? '<div style="color:#fca5a5;font-size:11px">⚠ 将引发地质大灭绝事件</div>' : ''}
+                ${n.cataclysm ? '<div style="color:#fde047;font-size:11px">⏳ 将触发地质大灭绝预警倒计时</div>' : ''}
                 <div class="cost-line">耗费：${fmtCost(n.cost, engine.state, false, true)}</div>
                 <button class="primary" ${n.affordable ? '' : 'disabled'} data-act="evo_node" data-id="${n.id}">${n.isLeaf ? `定型物种 · ${esc(n.name)}` : `突破 ${esc(n.name)}`}</button>
               </div>
@@ -403,7 +451,7 @@
     const structsHtml = `
       <div class="panel">
         <h3>
-          <span>${esc(ev.tierInfo.title)}（第 ${ev.tierInfo.tier} 阶 · ${ev.activeStructs.length} 项已发现）</span>
+          <span>${esc(ev.tierInfo.title)}（第 ${ev.tierInfo.tier} 阶 · 同屏 ${ev.activeStructs.length}/4 座器官）</span>
           <span class="muted">${esc(ev.tierInfo.hint)}</span>
         </h3>
         <div class="grid2">
@@ -413,13 +461,13 @@
               <div class="muted">${esc(s.desc)}</div>
               <div style="color:#93c5fd;font-size:11px">${esc(s.effectDesc)}</div>
               <div class="cost-line">耗费：${fmtCost(s.cost, engine.state, false, true)}</div>
-              <button class="primary" ${s.affordable ? '' : 'disabled'} data-act="evo_buy" data-id="${s.id}">构建 ${esc(s.name)}</button>
+              <button class="primary" ${s.affordable ? '' : 'disabled'} data-act="evo_buy" data-id="${s.id}">演化 ${esc(s.name)}</button>
             </div>
           `).join('')}
         </div>
         ${ev.solidifiedStructs.length ? `
           <div style="margin-top:8px;padding-top:6px;border-top:1px dashed #253044">
-            <div class="muted" style="margin-bottom:4px">已固化前代底层基础（产出/上限/基因点/防卫永久保留生效）：</div>
+            <div class="muted" style="margin-bottom:4px">已固化前代器官基座（产率 / 上限 / 承载力 K / 抗逆护甲永久保留）：</div>
             <div class="row-flex">
               ${ev.solidifiedStructs.map(ss => `<span class="tag green">${esc(ss.name)} ×${ss.count}</span>`).join('')}
             </div>
@@ -427,27 +475,6 @@
         ` : ''}
       </div>
     `;
-
-    const genesHtml = ev.genes.unlocked ? `
-      <div class="panel">
-        <h3>
-          <span>自由基因通道（剩余 <b class="pos">${ev.genes.free}</b> / 总计 ${ev.genes.total} 点）</span>
-          <button class="small-btn" ${ev.genes.used > 0 ? '' : 'disabled'} data-act="evo_gene_reset">全部重置</button>
-        </h3>
-        <div class="grid2">
-          ${ev.genes.channels.map(ch => `
-            <div class="card">
-              <div class="card-head"><span>${esc(ch.name)}</span><span class="tag purple">已投 ${ch.value} 点</span></div>
-              <div class="muted">${esc(ch.desc)}</div>
-              <div class="row-flex">
-                <button class="small-btn" ${ch.value > 0 ? '' : 'disabled'} data-act="evo_gene" data-id="${ch.id}" data-val="-1">-1</button>
-                <button class="small-btn primary" ${ev.genes.free > 0 ? '' : 'disabled'} data-act="evo_gene" data-id="${ch.id}" data-val="1">+1</button>
-              </div>
-            </div>
-          `).join('')}
-        </div>
-      </div>
-    ` : '';
 
     const outlookHtml = ev.routeOutlook.unlocked ? `
       <div class="panel">
@@ -468,37 +495,34 @@
     return `
       <div class="evo-layout">
         <div>
-          ${crisisHtml}
-          ${threatHtml}
-          ${ecoEventHtml}
+          ${cataclysmHtml}
           ${awakenHtml}
+          ${biosphereHtml}
           <div class="panel">
             <h3>
-              <span>Era 0 · ${esc(ev.stageLabel)}（${esc(ev.ageLabel)}）</span>
-              <span class="muted">${esc(ev.season.name)}${ev.ecoBuff ? ` · ✨ ${esc(ev.ecoBuff.resName)}+${ev.ecoBuff.pct}% (${ev.ecoBuff.remainingSec}s)` : ''}</span>
+              <span>Era 0 · 3 阶核心生物资源（${esc(ev.stageLabel)} · ${esc(ev.ageLabel)}）</span>
+              <span class="muted">${esc(ev.season.name)}</span>
             </h3>
             <div class="row-flex" style="margin-bottom:10px">
-              <button class="primary" style="padding:7px 12px" ${ev.clicks.rnaCan ? '' : 'disabled'} data-act="evo_click" data-id="rna">🧬 合成 RNA (+${ev.clicks.rnaGain})</button>
-              <button class="primary" style="padding:7px 12px" ${ev.clicks.dnaCan ? '' : 'disabled'} data-act="evo_click" data-id="dna">🔬 固化 DNA (-${ev.clicks.dnaCost} RNA → +${ev.clicks.dnaGain})</button>
-              ${ev.clicks.proteinUnlocked ? `<button class="primary" style="padding:7px 12px" ${ev.clicks.proteinCan ? '' : 'disabled'} data-act="evo_click" data-id="protein">🧪 催化蛋白质 (-1.5 RNA → +${ev.clicks.proteinGain})</button>` : ''}
-              ${ev.clicks.biomassUnlocked ? `<button class="primary" style="padding:7px 12px" ${ev.clicks.biomassCan ? '' : 'disabled'} data-act="evo_click" data-id="biomass">🌱 累积生物质 (-2 ATP → +${ev.clicks.biomassGain})</button>` : ''}
+              <button class="primary" style="padding:7px 12px" ${ev.clicks.geneCan ? '' : 'disabled'} data-act="evo_click" data-id="gene">🧬 复制遗传物质 (+${ev.clicks.geneGain})</button>
+              ${ev.clicks.atpUnlocked ? `<button class="primary" style="padding:7px 12px" ${ev.clicks.atpCan ? '' : 'disabled'} data-act="evo_click" data-id="atp">⚡ 合成 ATP (-${ev.clicks.atpCost} 遗传 → +${ev.clicks.atpGain})</button>` : ''}
+              ${ev.clicks.biomassUnlocked ? `<button class="primary" style="padding:7px 12px" ${ev.clicks.biomassCan ? '' : 'disabled'} data-act="evo_click" data-id="biomass">🌱 累积生物质 (-${ev.clicks.biomassCost} ATP → +${ev.clicks.biomassGain})</button>` : ''}
             </div>
             ${resHtml}
           </div>
 
           ${milestonesHtml}
           ${structsHtml}
-          ${genesHtml}
         </div>
         <div>
           ${outlookHtml}
           <div class="panel">
-            <h3><span>地质与谱系档案</span><span class="muted">自动防卫 Lv.${ev.defenseLv}</span></h3>
+            <h3><span>地质大考与谱系档案</span><span class="muted">抗逆减伤 ${ev.resiliencePct}% (护甲 Lv.${ev.defenseLv})</span></h3>
             <div class="muted" style="margin-bottom:6px">
               生物界：<b>${esc(ev.kingdomName)}</b><br>
-              已渡过危机 (${ev.resolvedCrises.length}/6)：${ev.resolvedCrises.length ? ev.resolvedCrises.map(c => esc(c.title)).join('、') : '尚无'}<br>
-              已走节点 (${ev.pathHistory.length})：${ev.pathHistory.length ? ev.pathHistory.map(p => esc(p.name)).join(' → ') : '尚在原始化学汤阶段'}<br>
-              <span style="color:#93c5fd">铁律：真核细胞前全物种一致无分叉；Era 0 加成仅限史前，进入 Era 1 后文明特质 100% 仅由最终物种决定。</span>
+              已渡过地质大考 (${ev.completedCataclysms.length}/3)：${ev.completedCataclysms.length ? ev.completedCataclysms.map(c => esc(c.title)).join('、') : '尚无'}<br>
+              已走节点 (${ev.pathHistory.length})：${ev.pathHistory.length ? ev.pathHistory.map(p => esc(p.name)).join(' → ') : '尚在海底热泉化学汤阶段'}<br>
+              <span style="color:#93c5fd">铁律：真核细胞前全物种一致无分叉；Era 0 一切加成仅限史前，进入 Era 1 后文明特质 100% 仅由最终物种决定。</span>
             </div>
             <div class="log-box">${ui.logs.slice().reverse().map(l => `<div class="log-item">${esc(l)}</div>`).join('')}</div>
           </div>
@@ -512,32 +536,40 @@
     const sp = ui.storagePool;
     const volPct = Math.min(100, Math.round((sp.usedVol / Math.max(1, sp.totalBulkVol)) * 100));
 
-    const presetBtns = sp.unlocked ? `
+    const warehouseHtml = sp.unlocked ? `
       <div style="margin-bottom:8px">
         <div class="row-flex" style="justify-content:space-between;font-size:11.5px;margin-bottom:3px">
-          <span>物理仓容池：<b>${fmt(sp.usedVol)}</b> / ${fmt(sp.totalBulkVol)} m³</span>
-          <span class="muted">${volPct}%</span>
+          <span>通用仓库池：<b>${fmt(sp.usedVol)}</b> / ${fmt(sp.totalBulkVol)} m³</span>
+          <button class="small-btn" data-act="wh_reset" title="将所有大宗物资通用仓容滑条恢复均分">均分仓库</button>
         </div>
-        <div class="bar-wrap" style="margin-bottom:6px"><div class="bar-fill ${volPct > 85 ? 'yellow' : ''}" style="width:${volPct}%"></div></div>
-        <div class="row-flex">
-          ${sp.presets.map(p => `<button class="small-btn ${sp.preset === p.id ? 'active' : ''}" title="${esc(p.desc)}" data-act="storage_preset" data-id="${p.id}">${esc(p.name)}</button>`).join('')}
-        </div>
+        <div class="bar-wrap" style="margin-bottom:4px"><div class="bar-fill ${volPct > 85 ? 'yellow' : ''}" style="width:${volPct}%"></div></div>
+        <div class="muted">专属仓（如粮仓）固定独享；下方滑条自由分配通用仓库 m³（0–10）</div>
       </div>
     ` : '';
 
     const resRows = ui.resources.map(r => {
       const rateCls = r.rate > 0 ? 'pos' : (r.rate < 0 ? 'neg' : 'muted');
-      const tip = r.breakdown.map(b => `${b.label}: ${b.delta >= 0 ? '+' : ''}${b.delta}/s`).join('\n');
-      const pinBtn = r.storageType === 'bulk'
-        ? `<button class="small-btn ${r.pinned ? 'active' : ''}" style="padding:1px 4px" title="钉选此资源优先扩仓 (最多同时钉选2项)" data-act="pin_res" data-id="${r.id}">${r.pinned ? '📌' : '·'}</button>`
-        : '';
+      const capDetail = r.storageType === 'bulk' ? `专属/基础 ${fmt(r.dedicatedCap)} + 通用仓 ${fmt(r.generalCap)} (${r.allocatedVol}m³)` : '';
+      const tipLines = [];
+      if (capDetail) tipLines.push(capDetail);
+      for (const b of r.breakdown) tipLines.push(`${b.label}: ${b.delta >= 0 ? '+' : ''}${b.delta}/s`);
       const badge = r.isWaste ? '<span class="tag yellow">废料</span>' : (r.isByproduct ? '<span class="tag purple">副产</span>' : '');
+      const sliderRow = (r.storageType === 'bulk' && sp.unlocked) ? `
+        <div class="row-flex" style="justify-content:space-between;padding:1px 4px 4px 4px;border-bottom:1px dashed #202938;font-size:11px">
+          <span class="muted">固${fmt(r.dedicatedCap)}+仓${fmt(r.generalCap)}</span>
+          <span class="row-flex" style="gap:4px">
+            <input type="range" min="0" max="10" value="${r.allocWeight}" data-act="wh_alloc" data-id="${r.id}" style="width:76px;height:14px;padding:0" title="通用仓库配额权重 (0–10)" />
+            <span class="muted" style="min-width:14px;text-align:right">${r.allocWeight}</span>
+          </span>
+        </div>
+      ` : '';
       return `
-        <div class="res-row" title="${esc(tip || '暂无产耗明细')}">
-          <span>${pinBtn} <b>${esc(r.name)}</b>${badge}</span>
+        <div class="res-row" style="${sliderRow ? 'border-bottom:none;padding-bottom:1px' : ''}" title="${esc(tipLines.join('\n') || '暂无产耗明细')}">
+          <span><b>${esc(r.name)}</b>${badge}</span>
           <span>${fmt(r.amount)} / ${fmt(r.cap)}</span>
           <span class="${rateCls}">${r.rate >= 0 ? '+' : ''}${r.rate}/s</span>
         </div>
+        ${sliderRow}
       `;
     }).join('');
 
@@ -579,7 +611,7 @@
             <button class="primary small-btn" data-act="gather" data-id="lumber">采${esc(D.getResName('lumber', isAq))}</button>
             <button class="primary small-btn" data-act="gather" data-id="stone">采${esc(D.getResName('stone', isAq))}</button>
           </div>
-          ${presetBtns}
+          ${warehouseHtml}
           ${resRows}
         </div>
         ${craftRows}
@@ -596,7 +628,7 @@
     ];
     if (ui.survey.unlocked) tabs.push({ id: 'survey', label: `① 地貌勘探 (${ui.survey.activeCount}/${ui.survey.maxActiveNodes})` });
     if (ui.ecology.unlocked) tabs.push({ id: 'eco', label: `③ 产业网 ${ui.ecology.webIntegrity}%` });
-    if (ui.trade.unlocked) tabs.push({ id: 'trade', label: `④ 商帮走廊 (${ui.trade.activeContracts.length})` });
+    if (ui.trade.unlocked) tabs.push({ id: 'trade', label: `④ 商帮外交 (${ui.trade.activeContracts.length})` });
     if (ui.governance.unlocked) tabs.push({ id: 'gov', label: `⑤ 制度与阶级` });
     if (ui.projects.length) tabs.push({ id: 'proj', label: `分期巨构 (${ui.projects.length})` });
     if (ui.prestigeVisible) tabs.push({ id: 'prestige', label: `✦ 星火重置` });
@@ -689,7 +721,7 @@
       const sv = ui.survey;
       body = `
         <div class="panel">
-          <h3><span>支柱 ① · 地貌地层勘探与精采分选</span><span class="muted">激活营位 ${sv.activeCount}/${sv.maxActiveNodes}</span></h3>
+          <h3><span>支柱 ① · 地貌地层勘探与阶梯工程投资</span><span class="muted">激活营位 ${sv.activeCount}/${sv.maxActiveNodes}</span></h3>
           <div class="row-flex" style="margin-bottom:10px">
             <button class="primary" ${sv.expeditionRunning || sv.undiscoveredCount <= 0 ? 'disabled' : ''} data-act="survey_go">
               ${sv.expeditionRunning ? `勘探队作业中 (${sv.expeditionProgress}%)` : (sv.undiscoveredCount > 0 ? `🧭 派出地貌勘探队（当前深度还有 ${sv.undiscoveredCount} 处未知）` : '当前勘探深度已全部探明')}
@@ -698,16 +730,19 @@
           <div class="grid2">
             ${sv.nodes.map(n => `
               <div class="card ${n.active ? 'active-card' : ''}">
-                <div class="card-head"><span>${esc(n.name)}</span><span class="tag">深度 T${n.depth}</span></div>
+                <div class="card-head">
+                  <span>${esc(n.name)} <span class="tag ${n.level >= 3 ? 'purple' : (n.level === 2 ? 'green' : '')}">${esc(n.levelLabel)}</span></span>
+                  <span class="tag">深度 T${n.depth}</span>
+                </div>
                 <div class="muted">${esc(n.desc)}</div>
-                <div class="muted">粗放：${Object.entries(n.coarseYield).map(([k,v]) => D.getResName(k, isAq) + '+' + v).join(' ')}</div>
-                <div class="muted">精采：${Object.entries(n.precisionYield).map(([k,v]) => D.getResName(k, isAq) + '+' + v).join(' ')} +样本</div>
+                <div style="font-size:11.5px">当前产出：${Object.entries(n.yields || {}).map(([k,v]) => `${esc(D.getResName(k, isAq))}+${v}`).join(' ')}${n.specimen ? ` · <span class="pos">+${esc(D.SPECIMEN_BY_ID[n.specimen.id].name)}</span>` : ''}</div>
+                ${n.nextLevel ? `
+                  <div class="muted">升至 Lv.${n.nextLevel}：${Object.entries(n.nextYields || {}).map(([k,v]) => `${esc(D.getResName(k, isAq))}+${v}`).join(' ')} +实证样本</div>
+                  <div class="cost-line">投资造价：${fmtCost(n.nextCost, engine.state, isAq, false)}${!n.nextTechMet && n.nextTechName ? ` <span class="neg">(需科技:${esc(n.nextTechName)})</span>` : ''}</div>
+                ` : '<div class="pos" style="font-size:11px">✔ 已建成最高级深层工业矿井</div>'}
                 <div class="row-flex">
                   <button class="small-btn ${n.active ? 'warn' : 'primary'}" data-act="toggle_node" data-id="${n.id}">${n.active ? '撤出营位' : '激活开采'}</button>
-                  ${sv.canModeSwitch ? `
-                    <button class="small-btn ${n.mode === 'coarse' ? 'active' : ''}" data-act="node_mode" data-id="${n.id}" data-val="coarse">粗放主产</button>
-                    <button class="small-btn ${n.mode === 'precision' ? 'active' : ''}" data-act="node_mode" data-id="${n.id}" data-val="precision">精采副产</button>
-                  ` : ''}
+                  ${n.nextLevel ? `<button class="small-btn primary" ${n.upgradeAffordable ? '' : 'disabled'} data-act="upgrade_node" data-id="${n.id}">投资升级 Lv.${n.nextLevel}</button>` : ''}
                 </div>
               </div>
             `).join('')}
@@ -797,18 +832,27 @@
         </div>
         ${tr.corridorsUnlocked ? `
           <div class="panel">
-            <h3><span>周边城邦走廊驻留博弈（已派驻 ${tr.usedCorridors}/${tr.maxCorridorSlots}）</span><span class="muted">我军战力 ${tr.armyPower}</span></h3>
+            <h3><span>周边城邦实体派驻与整合（交单 +18% · 驻外商馆/联合学社 · 快掠 +22%）</span><span class="muted">我军战力 ${tr.armyPower}</span></h3>
             <div class="grid2">
               ${tr.polities.map(p => `
                 <div class="card ${p.unified ? 'active-card' : ''}">
                   <div class="card-head"><span>${esc(p.name)}</span><span class="tag ${p.unified ? 'green' : ''}">${p.unified ? '✔ 已整合' : `影响 ${p.influence}% · 防 ${p.defense}`}</span></div>
                   <div class="bar-wrap"><div class="bar-fill green" style="width:${p.unified ? 100 : p.influence}%"></div></div>
                   <div class="muted">整合永久红利：${esc(p.unifyBonusDesc)}</div>
+                  <div style="display:flex;flex-direction:column;gap:4px;margin-top:3px">
+                    ${p.outposts.map(op => op.built
+                      ? `<div class="pos" style="font-size:11.5px">✔ 已落成「${esc(op.name)}」（持续产出顺差/知识与样本）</div>`
+                      : `<div style="border-top:1px dashed #253044;padding-top:4px">
+                          <div class="row-flex" style="justify-content:space-between">
+                            <span style="font-size:11.5px"><b>${esc(op.name)}</b>${!op.techMet && op.reqTechName ? ` <span class="neg">(需:${esc(op.reqTechName)})</span>` : ''}</span>
+                            <button class="small-btn primary" ${op.affordable ? '' : 'disabled'} data-act="build_outpost" data-id="${p.id}" data-val="${op.id}">修建</button>
+                          </div>
+                          <div class="cost-line">${fmtCost(op.cost, engine.state, isAq, false)}</div>
+                        </div>`
+                    ).join('')}
+                  </div>
                   ${p.unified ? '' : `
-                    <div class="row-flex">
-                      ${tr.postures.map(ps => `<button class="small-btn ${p.posture === ps.id ? 'active' : ''}" title="${esc(ps.desc)}" data-act="corridor" data-id="${p.id}" data-val="${ps.id}">${esc(ps.name)}</button>`).join('')}
-                    </div>
-                    <div class="row-flex">
+                    <div class="row-flex" style="margin-top:4px">
                       <button class="small-btn warn" ${p.raidCd > 0 ? 'disabled' : ''} data-act="raid" data-id="${p.id}">${p.raidCd > 0 ? `休整 ${p.raidCd}s` : `战术快掠 (胜率${p.estWinChance}%)`}</button>
                       ${p.canUnify ? `<button class="small-btn primary" data-act="unify" data-id="${p.id}" data-val="influence">和平并入</button>` : ''}
                       ${p.canBuyout ? `<button class="small-btn primary" data-act="unify" data-id="${p.id}" data-val="buyout">买断(${p.unifyGold}金)</button>` : ''}
@@ -992,7 +1036,8 @@
     controlFocused = false;
     suppressAutoRenderUntil = 0;
     if (el.id === 'quickSpSel') { selectedQuickSpecies = el.value; render(true); return; }
-    if (el.dataset.act === 'tax_range') { dispatch({ type: 'set_tax', rate: Number(el.value) }); }
+    if (el.dataset.act === 'tax_range') { dispatch({ type: 'set_tax', rate: Number(el.value) }); return; }
+    if (el.dataset.act === 'wh_alloc') { dispatch({ type: 'set_warehouse_alloc', resId: el.dataset.id, weight: Number(el.value) }); return; }
   });
 
   appEl.addEventListener('click', (e) => {
@@ -1012,11 +1057,6 @@
     else if (act === 'evo_click') dispatch({ type: 'evo_click', target: id });
     else if (act === 'evo_buy') dispatch({ type: 'evo_buy', structId: id });
     else if (act === 'evo_node') dispatch({ type: 'evo_node', nodeId: id });
-    else if (act === 'evo_crisis') dispatch({ type: 'evo_resolve_crisis' });
-    else if (act === 'evo_hit_threat') dispatch({ type: 'evo_hit_threat' });
-    else if (act === 'evo_eco') dispatch({ type: 'evo_resolve_eco', choiceIdx: Number(val) });
-    else if (act === 'evo_gene') dispatch({ type: 'evo_gene', channelId: id, delta: Number(val) });
-    else if (act === 'evo_gene_reset') dispatch({ type: 'evo_gene', reset: true });
     else if (act === 'evo_awaken') dispatch({ type: 'evo_awaken' });
     else if (act === 'gather') dispatch({ type: 'gather', resId: id });
     else if (act === 'craft') dispatch({ type: 'craft', craftId: id, amount: amt });
@@ -1029,14 +1069,13 @@
     else if (act === 'spec_archive') dispatch({ type: 'specimen_archive', domain: id });
     else if (act === 'survey_go') dispatch({ type: 'survey_expedition' });
     else if (act === 'toggle_node') dispatch({ type: 'toggle_node', nodeId: id });
-    else if (act === 'node_mode') dispatch({ type: 'set_node_mode', nodeId: id, mode: val });
-    else if (act === 'storage_preset') dispatch({ type: 'set_storage_preset', presetId: id });
-    else if (act === 'pin_res') dispatch({ type: 'toggle_pin_resource', resId: id });
+    else if (act === 'upgrade_node') dispatch({ type: 'upgrade_node', nodeId: id });
+    else if (act === 'wh_reset') dispatch({ type: 'set_warehouse_alloc', reset: true });
     else if (act === 'proc_route') dispatch({ type: 'set_process_route', slotId: id, routeId: val });
     else if (act === 'market') dispatch({ type: 'market_trade', side: btn.dataset.side, resId: id, amount: amt });
     else if (act === 'accept_ord') dispatch({ type: 'accept_contract', contractId: id });
     else if (act === 'deliver_ord') dispatch({ type: 'deliver_contract', contractId: id });
-    else if (act === 'corridor') dispatch({ type: 'set_corridor_posture', polityId: id, posture: val });
+    else if (act === 'build_outpost') dispatch({ type: 'build_outpost', polityId: id, outpostId: val });
     else if (act === 'raid') dispatch({ type: 'launch_raid', polityId: id });
     else if (act === 'unify') dispatch({ type: 'unify_polity', polityId: id, mode: val });
     else if (act === 'set_regime') dispatch({ type: 'set_regime', regimeId: id });

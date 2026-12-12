@@ -91,21 +91,20 @@
       const ev = state.evo || {};
       const st = F.computeEvoStats(state);
       const activeEvents = [];
-      if (st.activeCrisisDef) activeEvents.push('crisis:' + st.activeCrisisDef.id);
-      if (ev.activeThreat && ev.activeThreat.hp > 0) activeEvents.push('threat:' + ev.activeThreat.id);
-      if (ev.ecoEvent) activeEvents.push('eco:' + ev.ecoEvent.id);
+      if (st.cataclysm) activeEvents.push('cataclysm:' + st.cataclysm.id + ':' + st.cataclysm.phase);
       return {
         schemaVersion: SCHEMA_VERSION,
         era: 0,
         layer: 'L0',
         habitat: 'primordial_soup',
         planetBiome: st.sceneKey,
+        evoBiomeId: st.biomes.current.id,
         planetAffix: null,
         zoneStages: {},
         zoneProgress: {},
         zoneEraStyle: {},
         buildingTiers: {},
-        weather: st.activeCrisisDef ? st.activeCrisisDef.id : st.season.id,
+        weather: (st.cataclysm && st.cataclysm.phase === 'peak') ? st.cataclysm.id : st.season.id,
         season: st.season.id,
         dayProgress: (state.simTime % 30) / 30,
         wonderStages: { stone: 0, bronze: 0, iron: 0 },
@@ -115,6 +114,9 @@
         evoStage: st.stageLabel,
         evoTier: st.tierInfo.tier,
         evoRealm: st.tierInfo.realm,
+        evoPop: st.pop,
+        evoCarryingCap: st.carryingCap,
+        evoOxygen: st.biosphere.oxygen,
         ageMa: Math.round(st.ageMa * 10) / 10,
         kingdom: st.kingdom,
         activeEvents
@@ -252,108 +254,51 @@
   // UI 零剧透完整只读快照（严格屏蔽未解锁时代与未前置系统）
   // =========================================================================
   function computeUISnapshot(state, computed, profile) {
-    // ---------- Era 0 史前演化专属视图（100% 零剧透 Era 1+ 文明系统 + 完整古生物进化树/3阶构造/大灭绝危机/基因通道） ----------
+    // ---------- Era 0 史前演化专属视图（100% 零剧透 Era 1+；A1 活体种群 × B 行星生态瓶 × 3 资源 × 32 器官 × 3 场大考） ----------
     if (state.era === 0) {
       const ev = state.evo || {};
       const et = ev.techs || {};
       const st = F.computeEvoStats(state);
-      const unlocked = ev.unlockedRes || { rna: true, dna: true };
+      const unlocked = ev.unlockedRes || { gene: true };
 
       const resources = DATA.EVO_RESOURCES
         .filter(r => !!unlocked[r.id])
         .map(r => ({
           id: r.id,
           name: r.name,
-          sub: DATA.getEvoResourceSub(r.id, st.kingdom, st.isMulticell),
+          sub: DATA.getEvoResourceSub(r.id, st.kingdom, st.isMulticell, ev),
           amount: Math.floor((ev[r.id] || 0) * 10) / 10,
           cap: st.caps[r.id] || r.baseCap,
-          rate: Math.round((st.rates[r.id] || 0) * 100) / 100
+          rate: Math.round((st.rates[r.id] || 0) * 100) / 100,
+          grossRate: Math.round((st.grossRates[r.id] || 0) * 100) / 100,
+          peakDrain: Math.round((st.peakDrains[r.id] || 0) * 100) / 100
         }));
 
       const clicks = {
-        rnaGain: st.clickRna,
-        rnaCan: (ev.rna || 0) < (st.caps.rna || 60) - 1e-6,
-        dnaCost: st.dnaClickCost,
-        dnaGain: st.dnaClickGain,
-        dnaCan: (ev.rna || 0) + 1e-6 >= st.dnaClickCost && (ev.dna || 0) < (st.caps.dna || 35) - 1e-6,
-        proteinUnlocked: !!unlocked.protein,
-        proteinCost: 1.5,
-        proteinGain: st.proteinClickGain,
-        proteinCan: !!unlocked.protein && (ev.rna || 0) + 1e-6 >= 1.5 && (ev.protein || 0) < (st.caps.protein || 40) - 1e-6,
+        geneGain: st.clickGene,
+        geneCan: (ev.gene || 0) < (st.caps.gene || 65) - 1e-6,
+        atpUnlocked: !!unlocked.atp,
+        atpCost: st.atpClickCost,
+        atpGain: st.atpClickGain,
+        atpCan: !!unlocked.atp && (ev.gene || 0) + 1e-6 >= st.atpClickCost && (ev.atp || 0) < (st.caps.atp || 55) - 1e-6,
         biomassUnlocked: !!unlocked.biomass,
-        biomassCost: 2.0,
+        biomassCost: st.biomassClickCost,
         biomassGain: st.biomassClickGain,
-        biomassCan: !!unlocked.biomass && (ev.atp || 0) + 1e-6 >= 2.0 && (ev.biomass || 0) < (st.caps.biomass || 60) - 1e-6
+        biomassCan: !!unlocked.biomass && (ev.atp || 0) + 1e-6 >= st.biomassClickCost && (ev.biomass || 0) < (st.caps.biomass || 65) - 1e-6
       };
 
-      let activeCrisis = null;
-      if (st.activeCrisisDef) {
-        const c = st.activeCrisisDef;
-        const cost = F.getEvoCrisisCost(state, c.id);
-        const missingNodes = (c.reqNodes || [])
-          .filter(nid => !et[nid])
-          .map(nid => (DATA.EVO_NODE_BY_ID[nid] ? DATA.EVO_NODE_BY_ID[nid].name : nid));
-        const reqMet = missingNodes.length === 0;
-        activeCrisis = {
-          id: c.id,
-          title: c.title,
-          desc: c.desc,
-          penaltyDesc: c.penaltyDesc,
-          gate: !!c.gate,
-          ageMa: c.ageMa,
-          cost,
-          missingNodes,
-          reqMet,
-          affordable: reqMet && canAfford(state, cost, true)
-        };
-      }
+      const cataclysm = st.cataclysm ? Object.assign({}, st.cataclysm, {
+        remainingSec: Math.ceil(Math.max(0, st.cataclysm.remainingSec || 0)),
+        totalSec: Math.ceil(st.cataclysm.totalSec || 30)
+      }) : null;
 
-      const activeThreat = (ev.activeThreat && ev.activeThreat.hp > 0) ? {
-        id: ev.activeThreat.id,
-        name: ev.activeThreat.name,
-        hp: ev.activeThreat.hp,
-        maxHp: ev.activeThreat.maxHp || ev.activeThreat.hp,
-        verb: ev.activeThreat.verb,
-        drainPct: Math.round((1 - st.threatDrainFactor) * 100)
-      } : null;
-
-      let ecoEvent = null;
-      if (ev.ecoEvent) {
-        const def = DATA.EVO_ECO_EVENT_BY_ID[ev.ecoEvent.id];
-        if (def) {
-          const choices = F.computeEvoEcoEventChoices(state, st.caps).map(ch =>
-            Object.assign({}, ch, { affordable: canAfford(state, ch.cost, true) })
-          );
-          ecoEvent = {
-            id: def.id,
-            name: def.name,
-            tag: def.tag,
-            desc: def.desc,
-            remainingSec: Math.ceil(Math.max(0, ev.ecoEvent.remainingSec || 0)),
-            choices
-          };
-        }
-      }
-
-      const ecoBuff = (ev.ecoBuff && ev.ecoBuff.remainingSec > 0) ? {
-        label: ev.ecoBuff.label,
-        resName: ev.ecoBuff.resId === 'all' ? '全资源' : (DATA.EVO_RES_BY_ID[ev.ecoBuff.resId] ? DATA.EVO_RES_BY_ID[ev.ecoBuff.resId].name : ev.ecoBuff.resId),
-        pct: Math.round((ev.ecoBuff.mult - 1) * 100),
-        remainingSec: Math.ceil(ev.ecoBuff.remainingSec)
-      } : null;
-
-      const genes = {
-        unlocked: !!et.rna_translation,
-        total: st.totalGenePts,
-        used: st.usedGenePts,
-        free: Math.max(0, st.totalGenePts - st.usedGenePts),
-        channels: DATA.GENE_CHANNELS.map(ch => ({
-          id: ch.id,
-          name: ch.name,
-          desc: ch.desc,
-          value: (ev.geneAlloc && ev.geneAlloc[ch.id]) || 0
-        }))
-      };
+      const completedCataclysms = DATA.EVO_CATACLYSM_ORDER
+        .filter(cid => !!(ev.completedCataclysms && ev.completedCataclysms[cid]))
+        .map(cid => ({
+          id: cid,
+          title: DATA.EVO_CATACLYSMS[cid].title,
+          boomTitle: DATA.EVO_CATACLYSMS[cid].boomTitle
+        }));
 
       const activeStructs = DATA.EVO_STRUCTURES
         .filter(d => F.isEvoStructUnlocked(ev, d))
@@ -386,12 +331,11 @@
           };
         });
 
-      const blockedByCrisis = !!F.isEvoCrisisBlocking(ev);
       const availableMilestones = [];
       const forkMap = {};
       const forkOrder = [];
       for (const n of DATA.EVO_NODES) {
-        if (!F.isEvoNodeAvailable(ev, n, true)) continue;
+        if (!F.isEvoNodeAvailable(ev, n)) continue;
         const cost = F.getEvoNodeCost(state, n.id);
         const item = {
           id: n.id,
@@ -403,9 +347,9 @@
           isLeaf: !!n.isLeaf,
           species: n.species || null,
           ageMa: n.ageMa,
-          crisis: n.crisis || null,
+          cataclysm: n.cataclysm || null,
           cost,
-          affordable: !blockedByCrisis && canAfford(state, cost, true)
+          affordable: canAfford(state, cost, true)
         };
         if (!n.group) {
           availableMilestones.push(item);
@@ -434,7 +378,20 @@
         tagline: leafSp.tagline,
         isAquatic: DATA.isAquaticSpecies(leafSp.id)
       } : null;
-      const canAwaken = !!leafSpecies && !ev.activeCrisis;
+      const peakBlockingAwaken = !!(ev.cataclysm && ev.cataclysm.phase === 'peak');
+      const doneCat = ev.completedCataclysms || {};
+      const missingCatId = DATA.EVO_CATACLYSM_ORDER.find(cid => !doneCat[cid]);
+      const canAwaken = !!leafSpecies && !peakBlockingAwaken && !missingCatId;
+      let awakenBlockReason = '';
+      if (leafSpecies && !canAwaken) {
+        if (peakBlockingAwaken) {
+          const def = DATA.EVO_CATACLYSMS[ev.cataclysm.id];
+          awakenBlockReason = `正在经历「${def ? def.title : ev.cataclysm.id}」大灭绝峰期，请硬扛渡过后再点燃智慧星火！`;
+        } else if (missingCatId) {
+          const def = DATA.EVO_CATACLYSMS[missingCatId];
+          awakenBlockReason = `物种已定型，但尚需经历并渡过地质大考「${def ? def.title : missingCatId}」峰期后方可加冕觉醒！`;
+        }
+      }
 
       // 严格零剧透：细胞共同期（真核细胞前）不剧透 23 物种前瞻，真核细胞大分化后开放演化前瞻方便玩家规划路线
       const outlookUnlocked = !!et.eukaryote;
@@ -464,13 +421,6 @@
         return { id: nid, name: nd ? nd.name : nid, isFork: !!(nd && nd.group), isLeaf: !!(nd && nd.isLeaf) };
       });
 
-      const resolvedCrises = Object.entries(ev.resolvedCrises || {})
-        .filter(([, v]) => !!v)
-        .map(([cid]) => {
-          const cd = F.getEvoCrisisDef(cid, ev);
-          return { id: cid, title: cd ? cd.title : cid };
-        });
-
       return {
         schemaVersion: SCHEMA_VERSION,
         era: 0,
@@ -489,23 +439,29 @@
           kingdom: st.kingdom,
           kingdomName: st.kingdom ? DATA.KINGDOM_NAMES[st.kingdom] : '未分化（全物种共通细胞期）',
           isMulticell: st.isMulticell,
+          pop: st.pop,
+          carryingCap: st.carryingCap,
+          occupancyPct: st.occupancyPct,
+          popGrowthPerSec: st.popGrowthPerSec,
+          popMetabolicMult: st.popMetabolicMult,
+          biomes: st.biomes,
+          biosphere: st.biosphere,
+          cataclysm,
+          completedCataclysms,
+          bottlenecks: ev.bottlenecks || 0,
           defenseLv: st.defenseLv,
+          resiliencePct: st.resiliencePct,
           resources,
           clicks,
-          activeCrisis,
-          resolvedCrises,
-          activeThreat,
-          ecoEvent,
-          ecoBuff,
-          genes,
           activeStructs,
           solidifiedStructs,
-          blockedByCrisis,
           availableMilestones,
           availableForkGroups,
           pathHistory,
           leafSpecies,
           canAwaken,
+          peakBlockingAwaken,
+          awakenBlockReason,
           routeOutlook: {
             unlocked: outlookUnlocked,
             reachable: reachableSpecies,
@@ -547,8 +503,11 @@
           isWaste: !!r.isWaste,
           amount: Math.floor(amt * 10) / 10,
           cap,
+          dedicatedCap: (computed.storagePool.dedicatedCaps && computed.storagePool.dedicatedCaps[r.id]) || 0,
+          generalCap: (computed.storagePool.generalCaps && computed.storagePool.generalCaps[r.id]) || 0,
           allocatedVol: computed.storagePool.allocatedVol[r.id] || 0,
-          pinned: !!(state.pinnedResources && state.pinnedResources[r.id]),
+          allocWeight: (computed.storagePool.allocWeights && computed.storagePool.allocWeights[r.id] !== undefined)
+            ? computed.storagePool.allocWeights[r.id] : 2,
           rate,
           fullEta,
           breakdown: computed.breakdown[r.id] || [],
@@ -645,13 +604,12 @@
       canArchive: !!t.clay_archive && ((state.specimens && state.specimens[sp.id]) || 0) >= 1
     })) : [];
 
-    // 7. 支柱 ① 地貌勘探与节点
+    // 7. 支柱 ① 地貌勘探与阶梯工程投资升级（Lv.1 粗放 → Lv.2 精采洗选 → Lv.3 深层工业矿井）
     const surveyUnlocked = !!t.hunting_craft || !!t.quarrying;
     const maxDepth = t.iron_prospecting ? 3 : (t.tin_prospecting ? 2 : (t.hunting_craft ? 1 : 0));
     const undiscoveredCount = DATA.SURVEY_NODES.filter(n => !n.initial && n.depth <= maxDepth && (!n.unlockTech || t[n.unlockTech]) && !(state.discoveredNodes || []).includes(n.id)).length;
     const survey = {
       unlocked: surveyUnlocked,
-      canModeSwitch: !!t.quarrying,
       maxActiveNodes: computed.maxActiveNodes,
       activeCount: (state.activeNodes || []).length,
       expeditionProgress: Math.round((state.surveyProgress || 0) * 100),
@@ -659,25 +617,46 @@
       undiscoveredCount,
       nodes: DATA.SURVEY_NODES
         .filter(n => (state.discoveredNodes || []).includes(n.id))
-        .map(n => ({
-          id: n.id,
-          depth: n.depth,
-          name: isAq ? n.oceanName : n.name,
-          desc: n.desc,
-          active: (state.activeNodes || []).includes(n.id),
-          mode: (state.nodeModes && state.nodeModes[n.id]) || 'coarse',
-          coarseYield: n.coarseYield,
-          precisionYield: n.precisionYield
-        }))
+        .map(n => {
+          const lv = F.clamp(Math.floor((state.nodeLevels && state.nodeLevels[n.id]) || 1), 1, 3);
+          const nextLv = lv < 3 ? lv + 1 : null;
+          const nextTechId = nextLv === 2 ? n.lv2Tech : (nextLv === 3 ? n.lv3Tech : null);
+          const nextTechMet = !nextTechId || !!t[nextTechId];
+          const nextCost = nextLv === 2 ? n.lv2Cost : (nextLv === 3 ? n.lv3Cost : null);
+          const curYields = lv === 3 ? n.lv3Yield : (lv === 2 ? n.lv2Yield : n.lv1Yield);
+          const nextYields = nextLv === 2 ? n.lv2Yield : (nextLv === 3 ? n.lv3Yield : null);
+          const curSpec = lv === 3 ? n.lv3Specimen : (lv === 2 ? n.lv2Specimen : null);
+          const lvLabel = lv === 3 ? 'Lv.3 深层工业矿井' : (lv === 2 ? 'Lv.2 精采洗选工程' : 'Lv.1 粗放露采');
+          return {
+            id: n.id,
+            depth: n.depth,
+            name: isAq ? n.oceanName : n.name,
+            desc: n.desc,
+            active: (state.activeNodes || []).includes(n.id),
+            level: lv,
+            levelLabel: lvLabel,
+            yields: curYields,
+            specimen: curSpec,
+            nextLevel: nextLv,
+            nextTechId,
+            nextTechName: nextTechId ? DATA.getTechName(nextTechId, isAq) : null,
+            nextTechMet,
+            nextCost,
+            nextYields,
+            upgradeAffordable: !!nextLv && nextTechMet && canAfford(state, nextCost, false)
+          };
+        })
     };
 
-    // 8. 支柱 ② 物理仓容池 (m³)
+    // 8. 支柱 ② 固定/专属仓容 + 通用仓库 (m³) 滑条分配池
     const storagePool = {
       unlocked: !!t.settlement,
       totalBulkVol: computed.storagePool.totalBulkVol,
       usedVol: computed.storagePool.usedVol,
-      preset: state.storagePreset || 'balanced',
-      presets: DATA.STORAGE_PRESETS.filter(p => p.id !== 'order_rush' || !!t.barter_law)
+      allocatedVol: computed.storagePool.allocatedVol,
+      dedicatedCaps: computed.storagePool.dedicatedCaps,
+      generalCaps: computed.storagePool.generalCaps,
+      allocWeights: computed.storagePool.allocWeights
     };
 
     // 9. 支柱 ③ 产业网完整度 × 三域生态
@@ -714,10 +693,9 @@
       processSlots
     } : { unlocked: false };
 
-    // 10. 支柱 ④ 实时市场、动态商帮契约 & 走廊驻留
+    // 10. 支柱 ④ 实时市场、动态商帮契约 & 周边城邦实体派驻设施（驻外商馆 / 联合学社 / 快掠）
     const tradeUnlocked = !!t.barter_law;
     const corridorsUnlocked = !!t.river_port;
-    const usedCorridors = DATA.POLITIES.filter(p => state.polities && state.polities[p.id] && !state.polities[p.id].unified && state.polities[p.id].posture !== 'idle').length;
     const trade = tradeUnlocked ? {
       unlocked: true,
       corridorsUnlocked,
@@ -758,19 +736,33 @@
         rewardBonusAmt: c.rewardBonusAmt || 0,
         ttl: Math.ceil(c.ttl)
       })),
-      maxCorridorSlots: computed.maxCorridorSlots,
-      usedCorridors,
       armyPower: computed.armyPower,
       polities: corridorsUnlocked ? DATA.POLITIES.map(p => {
-        const ps = (state.polities && state.polities[p.id]) || { influence: 0, defense: p.baseDefense, posture: 'idle', unified: false, raidCd: 0 };
+        const ps = (state.polities && state.polities[p.id]) || { influence: 0, defense: p.baseDefense, outposts: { trade_hall: false, academy_hall: false }, unified: false, raidCd: 0 };
+        const opMap = ps.outposts || {};
         const winRatio = computed.armyPower / Math.max(1, ps.defense);
         const estWinChance = Math.round(F.clamp(winRatio / (winRatio + 0.85), 0.05, 0.96) * 100);
+        const outposts = DATA.POLITY_OUTPOSTS.map(odef => {
+          const built = !!opMap[odef.id];
+          const techMet = !odef.unlockTech || !!t[odef.unlockTech];
+          const cost = DATA.getOutpostCost(p.id, odef.id);
+          return {
+            id: odef.id,
+            name: isAq ? odef.oceanName : odef.name,
+            desc: odef.desc,
+            built,
+            techMet,
+            reqTechName: odef.unlockTech ? DATA.getTechName(odef.unlockTech, isAq) : null,
+            cost,
+            affordable: !built && techMet && canAfford(state, cost, false)
+          };
+        });
         return {
           id: p.id,
           name: isAq ? p.oceanName : p.name,
           influence: Math.round(ps.influence * 10) / 10,
           defense: Math.round(ps.defense),
-          posture: ps.posture,
+          outposts,
           unified: !!ps.unified,
           unifyGold: p.unifyGold,
           canUnify: !!t.corridor_hegemony && !ps.unified && ps.influence >= 100,
@@ -779,8 +771,7 @@
           raidCd: Math.ceil(ps.raidCd || 0),
           estWinChance
         };
-      }) : [],
-      postures: DATA.CORRIDOR_POSTURES
+      }) : []
     } : { unlocked: false };
 
     // 11. 支柱 ⑤ 三层制度与四大社会阶级

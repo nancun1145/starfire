@@ -46,8 +46,8 @@ test('2. No rations resource anywhere in data or UI snapshot', () => {
   assert.strictEqual(ui.resources.some(r => r.id === 'rations'), false);
 });
 
-// 3. Era 0 完整史前演化：5 资源守恒、3 阶构造固化、6 场灭绝危机与变体、3 基因通道、终阶物种觉醒
-test('3. Era 0 full prehistoric loop: 5-res click conservation, 3-tier solidification, crises & variants, gene bounds, awakening', () => {
+// 3. Era 0 硬科幻生物圈：3 资源守恒、Verhulst 活体种群×5阶生态带 K、跨膜质子泵→线粒体升维、3 场冰汽式大考（预警→峰期→爆发）
+test('3. Era 0 biosphere: 3-res click conservation, Verhulst pop & biomes K, mitochondrion upgrade, 3-phase cataclysms & awakening', () => {
   const eng = SIM.createEngine({ planetSeed: 42 });
   assert.strictEqual(eng.state.era, 0);
   const ui0 = eng.getUISnapshot();
@@ -55,78 +55,96 @@ test('3. Era 0 full prehistoric loop: 5-res click conservation, 3-tier solidific
   assert.strictEqual(ui0.resources.length, 0);
   assert.strictEqual(ui0.buildings.length, 0);
   assert.strictEqual(ui0.techsAvailable.length, 0);
-  assert.deepStrictEqual(ui0.evolution.resources.map(r => r.id), ['rna', 'dna'], 'Only RNA & DNA unlocked at t=0');
-  assert.deepStrictEqual(ui0.evolution.activeStructs.map(s => s.id), ['membrane'], 'Only membrane unlocked at t=0');
+  assert.deepStrictEqual(ui0.evolution.resources.map(r => r.id), ['gene'], 'Only gene unlocked at t=0');
+  assert.deepStrictEqual(ui0.evolution.activeStructs.map(s => s.id), ['lipid_membrane'], 'Only lipid_membrane unlocked at t=0');
   assert.strictEqual(ui0.evolution.availableForkGroups.length, 0, 'Zero forks at t=0');
   assert.strictEqual(ui0.evolution.routeOutlook.unlocked, false, 'Route outlook hidden before eukaryote');
+  assert.strictEqual(ui0.evolution.carryingCap, 150, 'Starts in hydrothermal vent (K=150)');
   assert.strictEqual(eng.getVisualSnapshot().layer, 'L0');
 
-  // 严格点击守恒：无 RNA 时 DNA 不可白嫖；未解锁 protein/biomass 时点击拒绝
-  assert.strictEqual(eng.dispatch({ type: 'evo_click', target: 'dna' }).ok, false);
-  assert.strictEqual(eng.dispatch({ type: 'evo_click', target: 'protein' }).ok, false);
+  // 严格点击守恒：未解锁 atp/biomass 时点击拒绝；解锁后严格耗前置原料
+  assert.strictEqual(eng.dispatch({ type: 'evo_click', target: 'atp' }).ok, false);
   assert.strictEqual(eng.dispatch({ type: 'evo_click', target: 'biomass' }).ok, false);
-  for (let i = 0; i < 4; i++) eng.dispatch({ type: 'evo_click', target: 'rna' });
-  const rnaBefore = eng.state.evo.rna;
-  assert.strictEqual(eng.dispatch({ type: 'evo_click', target: 'dna' }).ok, true);
-  assert.ok(Math.abs((rnaBefore - eng.state.evo.rna) - 2) < 1e-6, 'DNA click must strictly consume 2 RNA');
+  for (let i = 0; i < 6; i++) eng.dispatch({ type: 'evo_click', target: 'gene' });
+  assert.ok(eng.state.evo.gene >= 6 && eng.state.evo.pop > 2, 'Gene click increases gene and nudges early pop');
 
-  // 解锁细胞期节点，验证蛋白质/ATP 解锁、大氧化危机触发、基因通道严格上限
-  eng.state.evo.rna = 5000; eng.state.evo.dna = 5000;
+  // 解锁形成细胞与原核代谢，验证 ATP 解锁与严格 1.5 gene -> atp 守恒
+  eng.state.evo.gene = 5000;
+  assert.strictEqual(eng.dispatch({ type: 'evo_buy', structId: 'lipid_membrane' }).ok, true);
   assert.strictEqual(eng.dispatch({ type: 'evo_node', nodeId: 'lipid_vesicle' }).ok, true);
   assert.strictEqual(eng.dispatch({ type: 'evo_node', nodeId: 'rna_translation' }).ok, true);
-  assert.strictEqual(eng.state.evo.unlockedRes.protein, true, 'rna_translation unlocks protein');
+  assert.strictEqual(eng.state.evo.unlockedRes.atp, true, 'rna_translation unlocks ATP');
+  const geneBeforeAtp = eng.state.evo.gene;
+  assert.strictEqual(eng.dispatch({ type: 'evo_click', target: 'atp' }).ok, true);
+  assert.ok(Math.abs((geneBeforeAtp - eng.state.evo.gene) - 1.5) < 1e-6, 'ATP click must strictly consume 1.5 gene');
 
-  // 蛋白质手点严格消耗 1.5 RNA
-  const rnaPreProt = eng.state.evo.rna;
-  assert.strictEqual(eng.dispatch({ type: 'evo_click', target: 'protein' }).ok, true);
-  assert.ok(Math.abs((rnaPreProt - eng.state.evo.rna) - 1.5) < 1e-6, 'Protein click must consume 1.5 RNA');
+  // 购买跨膜质子泵，推进摆尾游动验证浅海光亮带 K 跃升 (150 -> 1600)
+  eng.state.evo.atp = 5000;
+  assert.strictEqual(eng.dispatch({ type: 'evo_buy', structId: 'mitochondrion' }).ok, true);
+  const mitoBefore = eng.getUISnapshot().evolution.activeStructs.find(s => s.id === 'mitochondrion');
+  assert.strictEqual(mitoBefore.name, '跨膜质子泵');
+  const atpCapBeforeAero = eng.getUISnapshot().evolution.resources.find(r => r.id === 'atp').cap;
 
-  // 核糖体提供 1 基因点，基因分配不得超总点数
-  assert.strictEqual(eng.dispatch({ type: 'evo_buy', structId: 'ribosome' }).ok, true);
-  assert.strictEqual(eng.dispatch({ type: 'evo_gene', channelId: 'replication', delta: 1 }).ok, true);
-  assert.strictEqual(eng.dispatch({ type: 'evo_gene', channelId: 'synthesis', delta: 1 }).ok, false, 'Cannot exceed total gene points');
-
-  eng.state.evo.protein = 5000;
   assert.strictEqual(eng.dispatch({ type: 'evo_node', nodeId: 'nucleic_replication' }).ok, true);
   assert.strictEqual(eng.dispatch({ type: 'evo_node', nodeId: 'innate_immunity' }).ok, true);
   assert.strictEqual(eng.dispatch({ type: 'evo_node', nodeId: 'motility' }).ok, true);
-  assert.strictEqual(eng.dispatch({ type: 'evo_node', nodeId: 'eukaryote' }).ok, true);
-  assert.strictEqual(eng.state.evo.activeCrisis, 'oxidation', 'eukaryote must trigger oxidation crisis');
-  // 氧气危机未完成有氧呼吸前不可渡过
-  assert.strictEqual(eng.dispatch({ type: 'evo_resolve_crisis' }).ok, false);
-  assert.strictEqual(eng.dispatch({ type: 'evo_node', nodeId: 'aerobic_respiration' }).ok, true);
-  assert.strictEqual(eng.state.evo.unlockedRes.atp, true, 'aerobic_respiration unlocks ATP');
-  eng.state.evo.atp = 5000;
-  assert.strictEqual(eng.dispatch({ type: 'evo_resolve_crisis' }).ok, true);
-  assert.strictEqual(eng.state.evo.resolvedCrises.oxidation, true);
+  assert.ok(eng.getUISnapshot().evolution.carryingCap >= 1600, 'motility must unlock photic_sea (K >= 1600)');
 
-  // 走章鱼族路线，验证 3 阶构造跃迁与前代核糖体固化保留
+  // 达成真核细胞触发【大氧化毒潮】预警，点出【有氧呼吸】验证跨膜质子泵原地升维为内共生线粒体
+  assert.strictEqual(eng.dispatch({ type: 'evo_node', nodeId: 'eukaryote' }).ok, true);
+  assert.strictEqual(eng.state.evo.cataclysm && eng.state.evo.cataclysm.id, 'great_oxidation');
+  assert.strictEqual(eng.state.evo.cataclysm.phase, 'warning');
+  assert.strictEqual(eng.dispatch({ type: 'evo_node', nodeId: 'aerobic_respiration' }).ok, true);
+  const mitoAfter = eng.getUISnapshot().evolution.activeStructs.find(s => s.id === 'mitochondrion');
+  assert.strictEqual(mitoAfter.name, '内共生线粒体', 'mitochondrion must upgrade in-place after aerobic_respiration');
+  assert.ok(eng.getUISnapshot().evolution.resources.find(r => r.id === 'atp').cap > atpCapBeforeAero, 'In-place mitochondrion upgrade must boost ATP cap');
+
+  // 推进时间穿过 warning -> peak -> boom（真核大爆发！）
+  eng.step(38);
+  assert.strictEqual(eng.state.evo.cataclysm && eng.state.evo.cataclysm.phase, 'peak', 'Great Oxidation must enter peak');
+  eng.step(30);
+  assert.strictEqual(eng.state.evo.cataclysm && eng.state.evo.cataclysm.phase, 'boom', 'Surviving peak with aerobic_respiration must trigger boom');
+  assert.strictEqual(eng.state.evo.completedCataclysms.great_oxidation, true);
+
+  // 走章鱼族路线，验证 3 阶器官跃迁、生物质手点耗 2 ATP、前代器官固化保留与 3 场大考通关后觉醒
   const octPath = D.getEvolutionPathForSpecies('octigoran');
   for (const nid of octPath) {
     if (eng.state.evo.techs[nid]) continue;
-    eng.state.evo.rna = 5000; eng.state.evo.dna = 5000; eng.state.evo.protein = 5000; eng.state.evo.atp = 5000; eng.state.evo.biomass = 5000;
-    while (eng.state.evo.activeCrisis) {
-      assert.strictEqual(eng.dispatch({ type: 'evo_resolve_crisis' }).ok, true);
-    }
+    eng.state.evo.gene = 25000; eng.state.evo.atp = 25000; eng.state.evo.biomass = 25000;
     assert.strictEqual(eng.dispatch({ type: 'evo_node', nodeId: nid }).ok, true, `Octigoran node ${nid} failed`);
+    if (nid === 'multicellular') {
+      eng.state.evo.biomass = 0;
+      const atpPreBio = eng.state.evo.atp;
+      assert.strictEqual(eng.dispatch({ type: 'evo_click', target: 'biomass' }).ok, true);
+      assert.ok(Math.abs((atpPreBio - eng.state.evo.atp) - 2.0) < 1e-6, 'Biomass click must strictly consume 2.0 ATP');
+    }
   }
-  while (eng.state.evo.activeCrisis) {
-    eng.state.evo.rna = 5000; eng.state.evo.dna = 5000; eng.state.evo.protein = 5000; eng.state.evo.atp = 5000; eng.state.evo.biomass = 5000;
-    assert.strictEqual(eng.dispatch({ type: 'evo_resolve_crisis' }).ok, true);
+  // 尚余雪球地球与末日撞击未完成时，禁止提前跳过大考觉醒
+  assert.strictEqual(eng.dispatch({ type: 'evo_awaken' }).ok, false, 'Cannot awaken before surviving all 3 cataclysms');
+  // 步过雪球地球与末日撞击 2 场剩余大考
+  for (let i = 0; i < 45 && !eng.getUISnapshot().evolution.canAwaken; i++) {
+    eng.state.evo.gene = 25000; eng.state.evo.atp = 25000; eng.state.evo.biomass = 25000;
+    eng.step(10);
   }
   const uiLeaf = eng.getUISnapshot();
+  assert.strictEqual(uiLeaf.evolution.completedCataclysms.length, 3, 'All 3 geological cataclysms must complete before awakening');
   assert.strictEqual(uiLeaf.evolution.tierInfo.realm, 'animal_sea', 'Octigoran must reach Tier 3 animal_sea');
-  assert.ok(uiLeaf.evolution.solidifiedStructs.some(s => s.id === 'ribosome' && s.count === 1), 'Prior Tier 1 ribosome must stay solidified');
+  assert.strictEqual(uiLeaf.evolution.activeStructs.length, 4, 'Exactly 4 organs visible in active Tier 3 realm');
+  assert.ok(uiLeaf.evolution.solidifiedStructs.some(s => s.id === 'lipid_membrane' && s.count === 1), 'Prior Tier 1 lipid_membrane must stay solidified');
   assert.strictEqual(eng.dispatch({ type: 'evo_awaken' }).ok, true);
   assert.strictEqual(eng.state.era, 1);
   assert.strictEqual(eng.state.origin.speciesId, 'octigoran');
   assert.ok(eng.state.origin.planetAffixId, 'Planet geological affix assigned');
 
-  // 验证小行星危机路线专属变体：真菌生物质 +30% vs 翼龙全产出 -55%
-  const fungiImpact = SIM.formulas.getEvoCrisisDef('impact', { techs: { kingdom_fungi: true } });
-  const pteroImpact = SIM.formulas.getEvoCrisisDef('impact', { techs: { kingdom_animal: true, sau_pterosaur: true } });
-  assert.strictEqual(fungiImpact.penaltyRates.biomass, 1.30, 'Fungi gets +30% biomass feast during impact');
-  assert.strictEqual(pteroImpact.penaltyRates.atp, 0.45, 'Pterosaur suffers -55% penalty during impact');
+  // 验证白垩纪末撞击大考路线差异：真菌免疫 +40% 盛宴 vs 深海 -45% vs 翼龙 +35%
+  const fungiImpact = SIM.formulas.getEvoCataclysmProfile('cretaceous_impact', { techs: { kingdom_fungi: true } });
+  const seaImpact = SIM.formulas.getEvoCataclysmProfile('cretaceous_impact', { techs: { kingdom_animal: true, multicellular: true, mol_cephalopod: true } });
+  const landImpact = SIM.formulas.getEvoCataclysmProfile('cretaceous_impact', { techs: { kingdom_animal: true, multicellular: true, tetrapod_land: true } });
+  const pteroImpact = SIM.formulas.getEvoCataclysmProfile('cretaceous_impact', { techs: { kingdom_animal: true, multicellular: true, tetrapod_land: true, sau_pterosaur: true } });
+  assert.strictEqual(fungiImpact.immune, true, 'Fungi must be immune to impact drain');
+  assert.strictEqual(fungiImpact.allPeakMult, 1.40, 'Fungi must enjoy +40% feast during impact');
+  assert.ok(seaImpact.dmgMult < landImpact.dmgMult, 'Deep sea must take less impact damage than land');
+  assert.ok(pteroImpact.dmgMult > landImpact.dmgMult, 'Pterosaur must suffer harsher impact damage');
 });
 
 // 4. Era 1 第 1 秒严格零剧透
@@ -193,42 +211,65 @@ test('6. Vertical building evolution: creep drop, material swap, and functional 
   assert.ok(eng.getComputed().mechPower.water > 3, 'watermill must morph to generate mechanical power after geared_shaft');
 });
 
-// 7. 支柱 ① 地貌勘探与粗放/精采切换
-test('7. Pillar 1: Survey expedition discovers new nodes & precision mode yields byproducts/specimens', () => {
+// 7. 支柱 ① 地貌勘探与 Lv.1 → Lv.2 → Lv.3 资本工程投资升级
+test('7. Pillar 1: Survey expedition discovers new nodes & capital upgrade Lv.1->Lv.2 unlocks byproducts/specimens', () => {
   const eng = SIM.createEngine({ skipEvolution: true, speciesId: 'homo_sapiens' });
   eng.state.techs.hunting_craft = true;
   eng.state.techs.quarrying = true;
   eng.state.techs.pottery_kiln = true;
   eng._refreshDerived();
-  assert.strictEqual(eng.dispatch({ type: 'set_node_mode', nodeId: 'flint_outcrop', mode: 'precision' }).ok, true);
-  const compPrec = eng.getComputed();
-  assert.ok((compPrec.rates.clay || 0) > 0, 'Precision flint outcrop must yield clay');
-  assert.ok(compPrec.specimenRates.geo > 0, 'Precision node must yield geo specimen rate');
+  // 0 建材/工具时严禁免费升级
+  eng.state.res.lumber = 0; eng.state.res.stone = 0; eng.state.res.tools = 0;
+  assert.strictEqual(eng.dispatch({ type: 'upgrade_node', nodeId: 'flint_outcrop' }).ok, false, 'Cannot upgrade node without materials');
+
+  // 投入真实资源升级至 Lv.2 精采洗选工程
+  eng.state.res.lumber = 200; eng.state.res.stone = 200; eng.state.res.tools = 20;
+  const stoneBefore = eng.state.res.stone;
+  assert.strictEqual(eng.dispatch({ type: 'upgrade_node', nodeId: 'flint_outcrop' }).ok, true);
+  assert.strictEqual(eng.state.nodeLevels.flint_outcrop, 2);
+  assert.ok(eng.state.res.stone < stoneBefore, 'Node upgrade must strictly spend materials');
+  const compLv2 = eng.getComputed();
+  assert.ok((compLv2.rates.clay || 0) > 0, 'Lv.2 flint outcrop must yield clay byproduct');
+  assert.ok(compLv2.specimenRates.geo > 0, 'Lv.2 node must yield geo specimen rate');
 
   assert.strictEqual(eng.dispatch({ type: 'survey_expedition' }).ok, true);
   eng.step(40);
   assert.ok(eng.state.discoveredNodes.length >= 3, 'Survey expedition should discover a new node');
 });
 
-// 8. 支柱 ② 物理仓容池 (m³) 零和动态倾斜守恒
-test('8. Pillar 2: Bulk physical volume pool (m³) strictly conserves total volume across presets & pins', () => {
+// 8. 支柱 ② 专属粮仓隔离 + 通用仓库滑条严格零误差守恒
+test('8. Pillar 2: Dedicated cellar expands ONLY food cap; general warehouse sliders strictly conserve totalBulkVol', () => {
   const eng = SIM.createEngine({ skipEvolution: true, speciesId: 'homo_sapiens' });
   eng.state.techs.settlement = true;
+  eng.state.techs.amphora_storage = true;
+  eng._refreshDerived();
+  const base = eng.getComputed();
+  const baseVol = base.storagePool.totalBulkVol;
+  const baseFood = base.caps.food;
+  const baseStone = base.caps.stone;
+
+  // 建 3 座专属粮仓地窖：只增 food 上限，通用仓库总 m³ 与石料上限纹丝不动！
   eng.state.buildings.cellar = 3;
   eng._refreshDerived();
-  const bal = eng.getComputed();
-  const foodCapBal = bal.caps.food;
-  const stoneCapBal = bal.caps.stone;
+  const withCellar = eng.getComputed();
+  assert.strictEqual(withCellar.storagePool.totalBulkVol, baseVol, 'Dedicated cellar MUST NOT change general totalBulkVol');
+  assert.strictEqual(withCellar.caps.stone, baseStone, 'Dedicated cellar MUST NOT change stone cap');
+  assert.ok(withCellar.caps.food > baseFood + 600, 'Dedicated cellar must expand food cap substantially');
 
-  eng.dispatch({ type: 'set_storage_preset', presetId: 'build_surge' });
-  const surge = eng.getComputed();
-  assert.strictEqual(surge.storagePool.totalBulkVol, bal.storagePool.totalBulkVol, 'Total m³ pool must remain conserved');
-  assert.ok(surge.caps.stone > stoneCapBal, 'build_surge must expand stone cap');
-  assert.ok(surge.caps.food < foodCapBal, 'build_surge must tighten food cap (real trade-off!)');
+  // 建 2 座陶瓮通用仓库：扩充通用仓库 m³，并用滑条偏向石料，验证 ∑ allocatedVol === totalBulkVol 严格守恒！
+  eng.state.buildings.amphora_depot = 2;
+  eng._refreshDerived();
+  const withDepot = eng.getComputed();
+  assert.ok(withDepot.storagePool.totalBulkVol > baseVol + 1000, 'General warehouse must expand totalBulkVol');
 
-  // 钉选粮食立刻反推粮食上限
-  eng.dispatch({ type: 'toggle_pin_resource', resId: 'food' });
-  assert.ok(eng.getComputed().caps.food > surge.caps.food, 'Pinning food must raise its m³ allocation');
+  assert.strictEqual(eng.dispatch({ type: 'set_warehouse_alloc', resId: 'stone', weight: 10 }).ok, true);
+  assert.strictEqual(eng.dispatch({ type: 'set_warehouse_alloc', resId: 'food', weight: 0 }).ok, true);
+  const tilted = eng.getComputed();
+  const sumAlloc = Object.values(tilted.storagePool.allocatedVol).reduce((a, v) => a + v, 0);
+  assert.strictEqual(sumAlloc, tilted.storagePool.totalBulkVol, 'Sum of allocatedVol MUST strictly equal totalBulkVol');
+  assert.ok(tilted.caps.stone > withDepot.caps.stone, 'Raising stone slider must expand stone cap');
+  assert.strictEqual(tilted.storagePool.generalCaps.food, 0, 'Setting food slider to 0 zeroes its general warehouse share');
+  assert.strictEqual(tilted.caps.food, tilted.storagePool.dedicatedCaps.food, 'Food still retains its full dedicated granary cap');
 });
 
 // 9. 支柱 ③ 产业网完整度闭环 & 蒸汽机无煤 0 功率守恒
@@ -266,10 +307,13 @@ test('9. Pillar 3: Industrial web closure boosts integrity & synergy; steam engi
   assert.ok((eng.getComputed().rates.charcoal || 0) >= 0, 'Smelters must NEVER drain 0-stock charcoal negative');
 });
 
-// 10. 支柱 ④ 实时市场零白嫖防印钞 + 商帮契约严格交货
-test('10. Pillar 4: Market strictly blocks money printing (sell < buy) & zero-gold buying', () => {
+// 10. 支柱 ④ 实时市场零白嫖防印钞 + 实体驻外建设（商馆/联合学社）
+test('10. Pillar 4: Market blocks money printing & physical polity outposts spend capital and generate dividends', () => {
   const eng = SIM.createEngine({ skipEvolution: true, speciesId: 'homo_sapiens' });
   eng.state.techs.barter_law = true;
+  eng.state.techs.river_port = true;
+  eng.state.techs.city_academy = true;
+  eng.state.techs.oral_tradition = true;
   eng.state.res.gold = 0;
   eng._refreshDerived();
   assert.strictEqual(eng.dispatch({ type: 'market_trade', side: 'buy', resId: 'lumber', amount: 10 }).ok, false);
@@ -282,6 +326,16 @@ test('10. Pillar 4: Market strictly blocks money printing (sell < buy) & zero-go
   const sRes = eng.dispatch({ type: 'market_trade', side: 'sell', resId: 'lumber', amount: 20 });
   assert.strictEqual(sRes.ok, true);
   assert.ok(eng.state.res.gold < 300, 'Buy-then-sell loop MUST strictly lose gold (0 arbitrage print leak)');
+
+  // 实体驻外商馆修建必须扣真实建材与金币，并持续推高城邦影响力与金币产出
+  eng.state.res.gold = 2000; eng.state.res.pottery_brick = 80; eng.state.res.lumber = 500; eng.state.res.bronze = 40; eng.state.res.fabric = 40;
+  eng._refreshDerived();
+  const goldBefore = eng.state.res.gold;
+  assert.strictEqual(eng.dispatch({ type: 'build_outpost', polityId: 'river_league', outpostId: 'trade_hall' }).ok, true);
+  assert.ok(eng.state.res.gold < goldBefore, 'Building trade_hall outpost must spend gold');
+  assert.strictEqual(eng.dispatch({ type: 'build_outpost', polityId: 'river_league', outpostId: 'academy_hall' }).ok, true);
+  eng.step(10);
+  assert.ok(eng.state.polities.river_league.influence > 5, 'Built physical outposts must steadily accrue polity influence');
 });
 
 // 11. 支柱 ⑤ 三层制度、法典共振 & 四大社会阶级
@@ -376,16 +430,14 @@ test('15. T1 Critical Spark reset & CRISPR creep/web_mastery meta progression', 
   assert.strictEqual(SIM.prestige.getCreepDelta(eng.state.prestige), -0.015);
 });
 
-// 16. Era 0 真核细胞前 0 早熟分叉、97 节点全覆盖 23 物种、且 Era 0 任何节点/危机/基因/动量均不向 Era 1–3 附加跨时代加成
-test('16. Era 0 has ZERO forks before eukaryote, covers all 23 species in 97 nodes, and grants ZERO Era 1-3 carryover', () => {
+// 16. Era 0 真核细胞前 0 早熟分叉、32 座地道器官（每域 4 座）、97 节点全覆盖 23 物种、且 0 跨时代数值残留
+test('16. Era 0 has ZERO forks before eukaryote, 32 authentic organs (4/realm), 97 nodes covering 23 species, and ZERO Era 1-3 carryover', () => {
   const eng = SIM.createEngine({ planetSeed: 777 });
-  eng.state.evo.rna = 9000;
-  eng.state.evo.dna = 9000;
-  eng.state.evo.protein = 9000;
+  eng.state.evo.gene = 9000;
   eng.state.evo.atp = 9000;
   eng.state.evo.biomass = 9000;
 
-  // 在达成真核细胞前，细胞期（形成细胞 -> 合成蛋白质/DNA复制 -> 免疫/游动）严禁出现任何互斥分叉！
+  // 在达成真核细胞前，细胞期（形成细胞 -> 原核代谢/双螺旋复制酶 -> 先天防御/游动）严禁出现任何互斥分叉！
   const preEukNodes = ['lipid_vesicle', 'rna_translation', 'nucleic_replication', 'innate_immunity', 'motility'];
   for (const nid of preEukNodes) {
     assert.strictEqual(eng.getUISnapshot().evolution.availableForkGroups.length, 0, `No fork groups allowed before ${nid}`);
@@ -403,9 +455,15 @@ test('16. Era 0 has ZERO forks before eukaryote, covers all 23 species in 97 nod
   assert.strictEqual(uiEuk.evolution.routeOutlook.unlocked, true);
   assert.strictEqual(uiEuk.evolution.routeOutlook.reachable.length, 23, 'All 23 species must be reachable at kingdom fork');
 
-  // 验证 97 个古生物节点全覆盖全部 23 物种（每条路径 13~18 步且以 isLeaf 收尾）
+  // 验证 97 节点 + 32 座地道生物学器官（8 域 × 每域 4 座）+ 全覆盖 23 物种
   assert.ok(D.EVO_NODES.length >= 95, `Expected >=95 paleontological nodes, got ${D.EVO_NODES.length}`);
-  assert.strictEqual(D.EVO_STRUCTURES.length, 40, 'Expected 40 3-tier multi-realm structures');
+  assert.strictEqual(D.EVO_STRUCTURES.length, 32, 'Expected 32 3-tier authentic biological organs (8 realms × 4)');
+  const realmCnt = {};
+  for (const s of D.EVO_STRUCTURES) realmCnt[s.realm] = (realmCnt[s.realm] || 0) + 1;
+  assert.strictEqual(Object.keys(realmCnt).length, 8);
+  for (const [rm, cnt] of Object.entries(realmCnt)) {
+    assert.strictEqual(cnt, 4, `Realm ${rm} must have exactly 4 organs`);
+  }
   for (const sp of D.SPECIES_CATALOG) {
     const p = D.getEvolutionPathForSpecies(sp.id);
     assert.ok(p.length >= 12 && p.length <= 20, `Species ${sp.id} path length out of range: ${p.length}`);
@@ -413,25 +471,17 @@ test('16. Era 0 has ZERO forks before eukaryote, covers all 23 species in 97 nod
     assert.strictEqual(last && last.isLeaf && last.species, sp.id, `Species ${sp.id} must terminate at its leaf node`);
   }
 
-  // 叠加大量 Era 0 基因点、危机奖励与生态动量，走完智人完整古生物路线并觉醒；验证进入 Era 1 后 0 跨时代数值残留！
-  eng.state.evo.ecoMomentum.global = 0.08;
-  eng.state.evo.ecoMomentum.cap = 0.12;
-  eng.state.evo.structs.ribosome = 5;
-  eng.dispatch({ type: 'evo_gene', channelId: 'replication', delta: 3 });
+  // 叠加大量 Era 0 器官与大考记录，走完智人完整古生物路线并觉醒；验证进入 Era 1 后 0 跨时代数值残留！
+  eng.state.evo.structs.ribozyme_core = 8;
+  eng.state.evo.structs.flagellum_cytoskeleton = 6;
+  eng.state.evo.completedCataclysms = { great_oxidation: true, snowball_earth: true, cretaceous_impact: true };
+  eng.state.evo.cataclysm = null;
   for (const nid of D.getEvolutionPathForSpecies('homo_sapiens')) {
     if (eng.state.evo.techs[nid]) continue;
-    eng.state.evo.rna = 9000; eng.state.evo.dna = 9000; eng.state.evo.protein = 9000; eng.state.evo.atp = 9000; eng.state.evo.biomass = 9000;
-    while (eng.state.evo.activeCrisis) {
-      const c = SIM.formulas.getEvoCrisisDef(eng.state.evo.activeCrisis, eng.state.evo);
-      if ((c.reqNodes || []).some(req => !eng.state.evo.techs[req])) break;
-      assert.strictEqual(eng.dispatch({ type: 'evo_resolve_crisis' }).ok, true);
-    }
+    eng.state.evo.gene = 25000; eng.state.evo.atp = 25000; eng.state.evo.biomass = 25000;
     assert.strictEqual(eng.dispatch({ type: 'evo_node', nodeId: nid }).ok, true, `Human node ${nid} failed`);
   }
-  while (eng.state.evo.activeCrisis) {
-    eng.state.evo.rna = 9000; eng.state.evo.dna = 9000; eng.state.evo.protein = 9000; eng.state.evo.atp = 9000; eng.state.evo.biomass = 9000;
-    assert.strictEqual(eng.dispatch({ type: 'evo_resolve_crisis' }).ok, true);
-  }
+  if (eng.state.evo.cataclysm && eng.state.evo.cataclysm.phase === 'peak') eng.step(40);
   assert.strictEqual(eng.dispatch({ type: 'evo_awaken', habitat: 'valley' }).ok, true);
 
   const direct = SIM.createEngine({ skipEvolution: true, speciesId: 'homo_sapiens', habitat: 'valley', planetSeed: 777 });

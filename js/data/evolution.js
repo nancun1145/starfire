@@ -1,14 +1,13 @@
-// 星火 Sim Core V3 · Era 0 史前演化完整纯逻辑数据源
-// 深度学习并纯逻辑重构自原版《星火》史前设计（docs/EVOLUTION_DESIGN.md & js/game.js）：
-// - 5 阶生物资源（RNA → DNA → 蛋白质 → ATP → 生物质，按生物界动态命名）
-// - 3 阶多形态身体构造（37 座结构 × 8 大形态域，前代自动固化为底层基础永久生效）
-// - 97 个数据驱动古生物进化节点（40 亿年前冥古宙 → 新生代，含 13 组互斥分叉与 23 个终点物种 isLeaf）
-// - 6 场地质大灭绝危机（氧气危机 / 全球冰封 / 奥陶纪冰期 / 泥盆纪海洋缺氧 / 二叠纪大灭绝 / 白垩纪小行星，含路线专属变体）
-// - 3 大自由基因通道 + 天敌袭扰与自动防卫 + 6 项三选一生态事件 + 8 种星球地质词缀
+// 星火 Sim Core V3 · Era 0 史前演化纯逻辑数据源（A1+B 融合定稿版）
+// 核心机制：
+// - 活体种群 Verhulst S 型繁殖 × 5 阶行星生态带承载力 K 跃升（海底热泉 → 浅海光亮带 → 寒武纪浅礁深渊 → 潮间前沿 → 行星霸主带）
+// - 动态行星生态瓶（化学汤 / 原生竞争者 / 腐殖质 / 日照与大气氧）× 动/植/菌三界物理改写养分法则
+// - 3 种核心生物资源（遗传物质 → ATP → 生物质）× 3 阶 32 座地道生物学器官（同屏仅 4 座，前代自动固化）
+// - 97 个数据驱动古生物进化节点（40 亿年前 → 新生代 23 个路径决定终点物种）× 3 场冰汽时代式地质大灭绝大考
 //
 // 严格遵守两条架构铁律：
-// 1) 细胞期初期（形成细胞 → 合成蛋白质/DNA 复制 → 免疫/游动 → 真核细胞 → 有氧呼吸）全物种 100% 一致，无早熟印记分叉；
-// 2) Era 0 所有节点加成、危机适应与基因加点仅在 Era 0 生效，进入 Era 1 后文明特质 100% 仅取决于最终定型物种（及其地形与地质词缀）！
+// 1) 细胞期初期（形成细胞 → 原核代谢/DNA 复制 → 先天免疫/摆尾游动 → 真核细胞 → 有氧呼吸）全物种 100% 一致，0 早熟分叉；
+// 2) Era 0 一切加成、器官与生态大爆发仅在 Era 0 生效，进入 Era 1 后文明特质 100% 仅取决于最终定型物种（及其地形与地质词缀）！
 // 0 DOM / 0 WebGL / 0 Audio / 0 外部依赖
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) {
@@ -21,427 +20,354 @@
   'use strict';
 
   // =========================================================================
-  // 1. 5 阶生物资源定义（随进化节点渐进解锁，按生物界动态换称）
+  // 1. 3 阶核心生物资源（遗传物质 → ATP → 生物质，随演化与生物界动态换称）
   // =========================================================================
   const EVO_RESOURCES = [
-    { id: 'rna',     name: 'RNA',    sub: '基础遗传', baseCap: 60 },
-    { id: 'dna',     name: 'DNA',    sub: '稳定基因', baseCap: 35 },
-    { id: 'protein', name: '蛋白质', sub: '身体材料', baseCap: 40 },
-    { id: 'atp',     name: 'ATP',    sub: '细胞能量', baseCap: 55 },
-    { id: 'biomass', name: '生物质', sub: '血肉组织', baseCap: 60 }
+    { id: 'gene',    name: '遗传物质', sub: '原始核酸', baseCap: 65 },
+    { id: 'atp',     name: 'ATP',     sub: '细胞能量', baseCap: 55 },
+    { id: 'biomass', name: '生物质',   sub: '血肉组织', baseCap: 65 }
   ];
   const EVO_RES_BY_ID = Object.fromEntries(EVO_RESOURCES.map(r => [r.id, r]));
 
-  function getEvoResourceSub(resId, kingdom, isMulticell) {
-    const base = EVO_RES_BY_ID[resId] ? EVO_RES_BY_ID[resId].sub : '';
-    if (!isMulticell) return base;
+  function getEvoResourceSub(resId, kingdom, isMulticell, ev) {
+    if (resId === 'gene') {
+      if (ev && ev.techs && ev.techs.eukaryote) return '真核染色体';
+      if (ev && ev.techs && ev.techs.nucleic_replication) return '双螺旋基因';
+      return '原始核酸';
+    }
+    if (resId === 'atp') {
+      if (!isMulticell) return (ev && ev.techs && ev.techs.aerobic_respiration) ? '有氧代谢能' : '质子梯度能';
+      if (kingdom === 'plant') return '光合能量';
+      if (kingdom === 'fungi') return '分解代谢能';
+      return '肌体能量';
+    }
     if (resId === 'biomass') {
       if (kingdom === 'plant') return '枝叶组织';
       if (kingdom === 'fungi') return '菌丝实体';
       return '血肉组织';
     }
-    if (resId === 'atp') {
-      if (kingdom === 'plant') return '光合能量';
-      if (kingdom === 'fungi') return '代谢能量';
-      return '身体能量';
-    }
-    if (resId === 'protein') {
-      if (kingdom === 'plant') return '植物蛋白';
-      if (kingdom === 'fungi') return '分解酶蛋白';
-      return '身体材料';
-    }
-    return base;
+    return EVO_RES_BY_ID[resId] ? EVO_RES_BY_ID[resId].sub : '';
   }
 
   // =========================================================================
-  // 2. 3 阶多形态身体构造（37 座结构 × 8 大形态域）
-  //    跨阶时前代已建构造自动固化为「底层基础」，产出/上限/基因点/防卫永久保留，新躯体从 0 起步！
+  // 2. 3 阶 32 座地道生物学命名器官（8 大形态域 × 每域 4 座，同屏永远只见 4 座！）
+  //    每阶精准覆盖 4 种真实生态职能：产能代谢 / 承载力 K 拓殖 / 抗逆护甲+储能 / 神经与菌网协同
+  //    跨阶时前代所有已建器官自动固化为「底层基础」，产率/上限/抗逆/承载力永久保留！
   // =========================================================================
   const STRUCTURE_REALM_TITLES = {
-    cell:         { tier: 1, title: '细胞构造',     hint: '搭建单细胞基础结构，积累 RNA / DNA / 蛋白质 / ATP' },
-    animal_early: { tier: 2, title: '多细胞早期躯体', hint: '进入多细胞时代！旧细胞构造已固化为底层基础，从头搭建动物躯体' },
-    plant_early:  { tier: 2, title: '藻植早期构造',  hint: '进入多细胞藻植时代！旧细胞构造已固化，从头生长植物组织' },
-    fungi_early:  { tier: 2, title: '菌丝网络构造',  hint: '进入菌丝时代！旧细胞构造已固化，从头织就分解菌网' },
-    animal_land:  { tier: 3, title: '陆地进阶躯体',  hint: '踏上陆地新纪元！前代结构已固化，从头塑造陆生体格' },
-    animal_sea:   { tier: 3, title: '海洋进阶躯体',  hint: '称霸海洋新纪元！前代结构已固化，从头强化水栖机能' },
-    plant_adv:    { tier: 3, title: '进阶植物构造',  hint: '步入高阶植物时代！前代组织已固化，打造维管与感知网' },
-    fungi_adv:    { tier: 3, title: '进阶真菌构造',  hint: '步入林下真菌时代！前代菌丝已固化，筑起巨型分解网' }
+    cell:         { tier: 1, title: '单细胞器构造', hint: '构筑单细胞基础器室，应对大氧化毒潮并冲出海底热泉' },
+    animal_early: { tier: 2, title: '寒武纪早期躯体', hint: '进入多细胞动物时代！旧细胞器已永久固化，从零长出捕食躯体' },
+    plant_early:  { tier: 2, title: '多细胞藻植构造', hint: '进入多细胞植物时代！旧细胞器已永久固化，铺开光合枝叶' },
+    fungi_early:  { tier: 2, title: '地下菌丝网络',  hint: '进入分解菌丝时代！旧细胞器已永久固化，编织腐生菌网' },
+    animal_land:  { tier: 3, title: '陆生霸主躯体',  hint: '登陆大陆新纪元！前两阶器官已永久固化，锻造陆生高等体格' },
+    animal_sea:   { tier: 3, title: '深海霸主躯体',  hint: '称霸远洋新纪元！前两阶器官已永久固化，强化深水高速机能' },
+    plant_adv:    { tier: 3, title: '高阶维管植体',  hint: '步入高阶植物时代！前两阶组织已永久固化，撑起森林与特化器官' },
+    fungi_adv:    { tier: 3, title: '巨型分解菌网',  hint: '步入林下巨菌时代！前两阶菌丝已永久固化，掌控整片大陆腐殖循环' }
   };
 
   const EVO_STRUCTURES = [
-    // ---------- Tier 1 · 单细胞构造（7 座） ----------
+    // ---------- Tier 1 · 单细胞器构造（4 座，全物种 100% 统一） ----------
     {
-      id: 'membrane', eraTier: 1, realm: 'cell',
-      name: '细胞膜', tag: '上限',
-      desc: '把细胞包起来，大幅扩展遗传物质容积。',
-      baseCost: { rna: 14 }, scale: 1.26,
-      caps: { rna: 50, dna: 28 },
-      effectDesc: 'RNA 上限 +50 · DNA 上限 +28',
+      id: 'lipid_membrane', eraTier: 1, realm: 'cell',
+      name: '磷脂双分子膜', tag: '护甲·储量',
+      desc: '半透磷脂外壳围合胞质，大幅扩容并抵御早期环境氧化断链。',
+      baseCost: { gene: 14 }, scale: 1.27,
+      caps: { gene: 58, atp: 36, biomass: 36 }, defenseLv: 1,
+      effectDesc: '全储备上限 +58/+36 · 抗逆护甲 +1',
       unlockCond: { type: 'always' }
     },
     {
-      id: 'organelle', eraTier: 1, realm: 'cell',
-      name: '细胞器', tag: '产出',
-      desc: '在海水里自动吸收养分，持续催化产出 RNA。',
-      baseCost: { rna: 22, dna: 5 }, scale: 1.27,
-      rates: { rna: 1.25 },
-      effectDesc: 'RNA +1.25/秒',
-      unlockCond: { type: 'struct_or_node', structId: 'membrane', count: 1, nodeId: 'lipid_vesicle' }
+      id: 'ribozyme_core', eraTier: 1, realm: 'cell',
+      name: '自催化核酶', tag: '遗传复制',
+      desc: '自动催化核酸链延伸复制，持续产出遗传物质并加快细胞分裂。',
+      baseCost: { gene: 22 }, scale: 1.28,
+      rates: { gene: 1.35 }, growthAdd: 0.008,
+      effectDesc: '遗传物质 +1.35/秒 · 分裂速率提升',
+      unlockCond: { type: 'struct_or_node', structId: 'lipid_membrane', count: 1, nodeId: 'lipid_vesicle' }
     },
     {
-      id: 'ribosome', eraTier: 1, realm: 'cell',
-      name: '核糖体', tag: '蛋白',
-      desc: '组装蛋白质的小车间，每级还提供 1 个自由基因点。',
-      baseCost: { rna: 54, dna: 16 }, scale: 1.28,
-      rates: { protein: 0.85 }, caps: { protein: 34 }, genePts: 1,
-      effectDesc: '蛋白质 +0.85/秒 · 蛋白上限 +34 · 基因点 +1',
+      id: 'mitochondrion', eraTier: 1, realm: 'cell',
+      name: '跨膜质子泵', tag: '能量代谢',
+      desc: '借热泉与跨膜质子梯度合成 ATP；达成「有氧呼吸」后原地升维为内共生线粒体！',
+      baseCost: { gene: 56, atp: 12 }, scale: 1.29,
+      rates: { atp: 1.15 }, caps: { atp: 45 },
+      aeroRates: { atp: 2.35 }, aeroCaps: { atp: 80 },
+      effectDesc: 'ATP +1.15/秒 · ATP 上限 +45（有氧呼吸后翻倍升维为线粒体）',
       unlockCond: { type: 'nodes', nodes: ['rna_translation'] }
     },
     {
-      id: 'nucleus', eraTier: 1, realm: 'cell',
-      name: '细胞核', tag: '基因',
-      desc: '专门保存并稳定复制 DNA，每级提供 1 个自由基因点。',
-      baseCost: { rna: 78, dna: 25, protein: 20 }, scale: 1.29,
-      rates: { dna: 1.05 }, caps: { dna: 42 }, genePts: 1,
-      effectDesc: 'DNA +1.05/秒 · DNA 上限 +42 · 基因点 +1',
-      unlockCond: { type: 'nodes', nodes: ['nucleic_replication', 'rna_translation'] }
-    },
-    {
-      id: 'lysosome', eraTier: 1, realm: 'cell',
-      name: '溶酶体', tag: '杀毒',
-      desc: '自动消灭来偷资源的噬菌体病毒，拆解成额外 RNA 与 DNA。',
-      baseCost: { dna: 46, protein: 36 }, scale: 1.32,
-      defenseLv: 1, lootPct: 0.12,
-      effectDesc: '自动防卫 +1 · 驱逐掉落 +12%/级',
-      unlockCond: { type: 'nodes', nodes: ['innate_immunity'] }
-    },
-    {
-      id: 'flagellum', eraTier: 1, realm: 'cell',
-      name: '鞭毛', tag: '游动',
-      desc: '长出尾巴主动寻食，加快全体产出与手动采集。',
-      baseCost: { dna: 56, protein: 44 }, scale: 1.32,
-      globalPct: 0.04, clickPct: 0.14,
-      effectDesc: '总产出 +4% · 点击采集 +14%',
+      id: 'flagellum_cytoskeleton', eraTier: 1, realm: 'cell',
+      name: '鞭毛与微管骨架', tag: '生态拓殖',
+      desc: '驱动原生质冲出热泉窄域、拓展生存空间并强化手动催化与全局协同。',
+      baseCost: { gene: 88, atp: 34 }, scale: 1.31,
+      carryPct: 0.16, clickPct: 0.25, globalPct: 0.04,
+      effectDesc: '生态承载力 K +16% · 点击 +25% · 总产出 +4%',
       unlockCond: { type: 'nodes', nodes: ['motility'] }
     },
-    {
-      id: 'mitochondria', eraTier: 1, realm: 'cell',
-      name: '线粒体', tag: '供能',
-      desc: '细胞的能量工厂，借氧气高效产出 ATP 生物能。',
-      baseCost: { dna: 80, protein: 66 }, scale: 1.30,
-      rates: { atp: 1.55 }, caps: { atp: 58 },
-      effectDesc: 'ATP +1.55/秒 · ATP 上限 +58',
-      unlockCond: { type: 'nodes', nodes: ['aerobic_respiration'] }
-    },
 
-    // ---------- Tier 2 · 多细胞动物早期躯体（6 座） ----------
-    {
-      id: 'ani_body', eraTier: 2, realm: 'animal_early',
-      name: '体壁与肌纤维', tag: '体型',
-      desc: '细胞排成结实的体壁与肌纤维，开始长出真正的动物躯体。',
-      baseCost: { dna: 120, protein: 95, atp: 65 }, scale: 1.28,
-      rates: { biomass: 1.05 }, caps: { protein: 55, biomass: 60 },
-      effectDesc: '生物质 +1.05/秒 · 蛋白/生物质上限 +55/+60',
-      unlockCond: { type: 'realm', realm: 'animal_early' }
-    },
+    // ---------- Tier 2 · 寒武纪早期动物躯体（4 座） ----------
     {
       id: 'ani_gut', eraTier: 2, realm: 'animal_early',
-      name: '消化腔', tag: '消化',
-      desc: '体内围出专门消化食物的空腔，吸收养分远超单细胞。',
-      baseCost: { dna: 125, protein: 100 }, scale: 1.28,
-      rates: { rna: 1.8, protein: 1.15 }, caps: { rna: 70 },
-      effectDesc: 'RNA +1.8/秒 · 蛋白 +1.15/秒 · RNA 上限 +70',
+      name: '原始消化腔', tag: '捕食代谢',
+      desc: '把吞入体内的原生竞争者高效消化为血肉生物质与遗传原料。',
+      baseCost: { gene: 90, atp: 65 }, scale: 1.30,
+      rates: { biomass: 1.45, gene: 0.95 }, caps: { biomass: 75 },
+      effectDesc: '生物质 +1.45/秒 · 遗传 +0.95/秒 · 生物质上限 +75',
       unlockCond: { type: 'realm', realm: 'animal_early' }
     },
     {
-      id: 'ani_gill', eraTier: 2, realm: 'animal_early',
-      name: '鳃与循环', tag: '供能',
-      desc: '体表长出换气鳃丝与体液循环，把海水氧气送进每层组织。',
-      baseCost: { dna: 135, protein: 105, biomass: 45 }, scale: 1.29,
-      rates: { atp: 1.65 }, caps: { atp: 75 },
-      effectDesc: 'ATP +1.65/秒 · ATP 上限 +75',
+      id: 'ani_muscle', eraTier: 2, realm: 'animal_early',
+      name: '体节肌纤维', tag: '拓殖·供能',
+      desc: '分节肌束赋予主动追猎与远游能力，大幅拓宽海域承载力并爆发 ATP。',
+      baseCost: { gene: 78, atp: 55, biomass: 42 }, scale: 1.31,
+      rates: { atp: 1.55 }, carryPct: 0.20, growthAdd: 0.010,
+      effectDesc: 'ATP +1.55/秒 · 生态承载力 K +20% · 繁殖提速',
       unlockCond: { type: 'realm', realm: 'animal_early' }
     },
     {
-      id: 'ani_fin', eraTier: 2, realm: 'animal_early',
-      name: '鳍足与运动', tag: '游动',
-      desc: '长出划水的鳍叶与附肢主动追食，全面取代单细胞鞭毛。',
-      baseCost: { dna: 150, protein: 120, atp: 90 }, scale: 1.31,
-      globalPct: 0.04, clickPct: 0.15,
-      effectDesc: '总产出 +4% · 点击采集 +15%',
+      id: 'ani_carapace', eraTier: 2, realm: 'animal_early',
+      name: '矿化背甲', tag: '抗逆·血包',
+      desc: '分泌碳酸钙与几丁质硬壳抵御严寒与冲击，同时大幅扩厚全储备血包。',
+      baseCost: { gene: 105, atp: 75, biomass: 58 }, scale: 1.32,
+      defenseLv: 2, capAllPct: 0.14, caps: { atp: 85, biomass: 85 },
+      effectDesc: '抗逆护甲 +2 · 全上限 +14% · ATP/生物质上限 +85',
       unlockCond: { type: 'realm', realm: 'animal_early' }
     },
     {
-      id: 'ani_defense', eraTier: 2, realm: 'animal_early',
-      name: '棘刺与自卫器官', tag: '捕猎防卫',
-      desc: '体表长出护体棘刺与毒囊，自动反击海生天敌并提升战利品。',
-      baseCost: { protein: 135, atp: 105, biomass: 55 }, scale: 1.32,
-      defenseLv: 1, lootPct: 0.12,
-      effectDesc: '自动防卫 +1 · 驱逐掉落 +12%/级',
-      unlockCond: { type: 'realm', realm: 'animal_early' }
-    },
-    {
-      id: 'ani_ganglion', eraTier: 2, realm: 'animal_early',
-      name: '原始神经节', tag: '神经',
-      desc: '神经细胞聚成团块感知水流与猎物动向，统筹躯体发育。',
-      baseCost: { dna: 140, atp: 130, biomass: 90 }, scale: 1.33,
-      rates: { dna: 1.15 }, caps: { dna: 65 }, genePts: 1, globalPct: 0.05,
-      effectDesc: 'DNA +1.15/秒 · DNA 上限 +65 · 基因点 +1 · 总产出 +5%',
+      id: 'ani_nerve_net', eraTier: 2, realm: 'animal_early',
+      name: '网状神经节', tag: '神经协同',
+      desc: '串联起全身感官与运动协调，成倍放大多细胞群落的整体代谢与演化速度。',
+      baseCost: { gene: 135, atp: 100, biomass: 75 }, scale: 1.33,
+      rates: { gene: 1.25 }, caps: { gene: 155 }, globalPct: 0.07,
+      effectDesc: '遗传 +1.25/秒 · 遗传上限 +155 · 总产出 +7%',
       unlockCond: { type: 'realm', realm: 'animal_early' }
     },
 
-    // ---------- Tier 2 · 多细胞藻植早期构造（5 座） ----------
+    // ---------- Tier 2 · 多细胞藻植早期构造（4 座） ----------
     {
-      id: 'plt_wall', eraTier: 2, realm: 'plant_early',
-      name: '纤维素细胞壁', tag: '上限',
-      desc: '给植物细胞套上坚韧纤维素外墙，稳步扩充全资源储量。',
-      baseCost: { dna: 115, protein: 95, atp: 65 }, scale: 1.29,
-      capAllPct: 0.04, caps: { biomass: 55 },
-      effectDesc: '全上限 +4% · 生物质上限 +55',
-      unlockCond: { type: 'realm', realm: 'plant_early' }
-    },
-    {
-      id: 'plt_plastid', eraTier: 2, realm: 'plant_early',
-      name: '密布叶绿体层', tag: '光合',
-      desc: '把叶片面向阳光摊开，源源不断把阳光化成能量与遗传原料。',
-      baseCost: { dna: 125, protein: 100 }, scale: 1.28,
-      rates: { rna: 1.9, atp: 1.6 }, caps: { atp: 60 },
-      effectDesc: 'RNA +1.9/秒 · ATP +1.6/秒 · ATP 上限 +60',
+      id: 'plt_thylakoid', eraTier: 2, realm: 'plant_early',
+      name: '叶绿体基粒群', tag: '光合代谢',
+      desc: '堆叠致密类囊体膜，把恒星日照高效转化为澎湃 ATP 与枝叶生物质。',
+      baseCost: { gene: 85, atp: 55 }, scale: 1.30,
+      rates: { atp: 1.75, biomass: 1.25 }, caps: { atp: 95 },
+      effectDesc: 'ATP +1.75/秒 · 生物质 +1.25/秒 · ATP 上限 +95',
       unlockCond: { type: 'realm', realm: 'plant_early' }
     },
     {
       id: 'plt_holdfast', eraTier: 2, realm: 'plant_early',
-      name: '固着器与根须', tag: '扎根',
-      desc: '紧紧抓住岩石与湿泥吸收矿质，提高蛋白合成与手动采集。',
-      baseCost: { dna: 135, atp: 95 }, scale: 1.29,
-      rates: { protein: 1.15 }, clickPct: 0.15, caps: { protein: 55 },
-      effectDesc: '蛋白 +1.15/秒 · 点击 +15% · 蛋白上限 +55',
+      name: '固着器与假根', tag: '拓殖·吸收',
+      desc: '牢牢锚定礁岩与湿土并汲取矿质，大幅撑开藻植生态承载力并稳定增产遗传物质。',
+      baseCost: { gene: 80, atp: 60, biomass: 40 }, scale: 1.31,
+      rates: { gene: 1.25 }, caps: { gene: 130 }, carryPct: 0.22, growthAdd: 0.009,
+      effectDesc: '遗传 +1.25/秒 · 遗传上限 +130 · 生态承载力 K +22%',
       unlockCond: { type: 'realm', realm: 'plant_early' }
     },
     {
-      id: 'plt_toxin', eraTier: 2, realm: 'plant_early',
-      name: '苦碱与棘刺', tag: '防啃抗虫',
-      desc: '叶片存满苦味物质与细刺，自动赶走啃食海胆与害虫。',
-      baseCost: { protein: 135, atp: 105, biomass: 50 }, scale: 1.32,
-      defenseLv: 1, lootPct: 0.12,
-      effectDesc: '自动防啃 +1 · 吸收奖励 +12%/级',
+      id: 'plt_mucilage', eraTier: 2, realm: 'plant_early',
+      name: '多糖胶质胞壁', tag: '抗寒·护甲',
+      desc: '厚实多糖胶质层锁水抗冻，显著削减雪球冰封与干涸带来的种群损耗。',
+      baseCost: { gene: 100, atp: 80, biomass: 55 }, scale: 1.32,
+      defenseLv: 2, caps: { biomass: 105, atp: 85 },
+      effectDesc: '抗逆护甲 +2 · 生物质/ATP 上限 +105/+85',
       unlockCond: { type: 'realm', realm: 'plant_early' }
     },
     {
-      id: 'plt_meristem', eraTier: 2, realm: 'plant_early',
-      name: '分生组织', tag: '生长',
-      desc: '茎尖与叶基不断分裂出新细胞，持续长出嫩枝与稳定基因。',
-      baseCost: { dna: 140, protein: 115, atp: 100 }, scale: 1.31,
-      rates: { biomass: 1.05, dna: 1.1 }, caps: { dna: 65 }, genePts: 1,
-      effectDesc: '生物质 +1.05 · DNA +1.1/秒 · DNA 上限 +65 · 基因点 +1',
+      id: 'plt_vacuole', eraTier: 2, realm: 'plant_early',
+      name: '淀粉储能液泡', tag: '巨额储能',
+      desc: '在细胞中央囤积巨量淀粉与养分储备，顺风攒血包、逆风硬扛冰封核冬。',
+      baseCost: { gene: 125, atp: 95, biomass: 72 }, scale: 1.33,
+      capAllPct: 0.20, globalPct: 0.06,
+      effectDesc: '全储备上限 +20% · 总产出 +6%',
       unlockCond: { type: 'realm', realm: 'plant_early' }
     },
 
-    // ---------- Tier 2 · 真菌菌丝网络构造（5 座） ----------
+    // ---------- Tier 2 · 地下菌丝网络构造（4 座） ----------
     {
-      id: 'fng_chitin', eraTier: 2, realm: 'fungi_early',
-      name: '几丁质菌壁', tag: '护壁',
-      desc: '厚实耐酸的几丁质外壳，扩大全资源容量并抵御外来菌群窃取。',
-      baseCost: { dna: 115, protein: 95, atp: 65 }, scale: 1.29,
-      capAllPct: 0.04, caps: { biomass: 50, protein: 45 }, drainMult: 0.85,
-      effectDesc: '全上限 +4% · 生物质/蛋白上限 +50/+45 · 袭扰 -15%',
+      id: 'fng_hydrolase', eraTier: 2, realm: 'fungi_early',
+      name: '胞外水解酶腺', tag: '腐生代谢',
+      desc: '向基质分泌强效分解酶，把环境腐殖质与残骸直接化为菌丝生物质与 ATP。',
+      baseCost: { gene: 86, atp: 58 }, scale: 1.30,
+      rates: { biomass: 1.50, atp: 1.25 }, caps: { biomass: 95, atp: 70 },
+      effectDesc: '生物质 +1.50/秒 · ATP +1.25/秒 · 生物质/ATP 上限 +95/+70',
       unlockCond: { type: 'realm', realm: 'fungi_early' }
     },
     {
-      id: 'fng_enzyme', eraTier: 2, realm: 'fungi_early',
-      name: '胞外分解酶', tag: '分解',
-      desc: '向泥土与倒木分泌强力消化酶，分解残骸收获大增。',
-      baseCost: { dna: 125, protein: 100 }, scale: 1.28,
-      rates: { rna: 1.9, protein: 1.2 }, lootPct: 0.14,
-      effectDesc: 'RNA +1.9/秒 · 蛋白 +1.2/秒 · 分解掉落 +14%/级',
+      id: 'fng_mycelium', eraTier: 2, realm: 'fungi_early',
+      name: '蔓延菌丝体', tag: '菌网拓殖',
+      desc: '微米级菌丝钻透沉积岩隙与土壤，成倍扩张承载力并持续复制遗传物质。',
+      baseCost: { gene: 82, atp: 56, biomass: 42 }, scale: 1.31,
+      rates: { gene: 1.35 }, caps: { gene: 110 }, carryPct: 0.22, growthAdd: 0.009,
+      effectDesc: '遗传 +1.35/秒 · 遗传上限 +110 · 生态承载力 K +22%',
       unlockCond: { type: 'realm', realm: 'fungi_early' }
     },
     {
-      id: 'fng_hypha', eraTier: 2, realm: 'fungi_early',
-      name: '蔓延菌丝束', tag: '蔓延',
-      desc: '成束菌丝向四面八方钻进湿土，加快全部产出与手动分解。',
-      baseCost: { dna: 135, protein: 110, atp: 85 }, scale: 1.31,
-      rates: { biomass: 1.05 }, globalPct: 0.04, clickPct: 0.15,
-      effectDesc: '生物质 +1.05/秒 · 总产出 +4% · 点击 +15%',
+      id: 'fng_spore_cyst', eraTier: 2, realm: 'fungi_early',
+      name: '黑色素休眠孢囊', tag: '极端抗逆',
+      desc: '致密黑色素外壳无惧严寒与辐射，赋予真菌冠绝三界的灭绝抗逆护甲。',
+      baseCost: { gene: 102, atp: 76, biomass: 56 }, scale: 1.32,
+      defenseLv: 2, capAllPct: 0.17, caps: { gene: 115, biomass: 95 },
+      effectDesc: '抗逆护甲 +2 · 全上限 +17% · 遗传/生物质上限 +115/+95',
       unlockCond: { type: 'realm', realm: 'fungi_early' }
     },
     {
-      id: 'fng_antibio', eraTier: 2, realm: 'fungi_early',
-      name: '抗菌素腺', tag: '抗菌防卫',
-      desc: '自动分泌抗菌素驱逐竞争霉菌与食菌虫，回收额外养分。',
-      baseCost: { protein: 135, atp: 105, biomass: 55 }, scale: 1.32,
-      defenseLv: 1, lootPct: 0.12,
-      effectDesc: '自动抗菌 +1 · 奖励 +12%/级',
-      unlockCond: { type: 'realm', realm: 'fungi_early' }
-    },
-    {
-      id: 'fng_spore', eraTier: 2, realm: 'fungi_early',
-      name: '孢子基因库', tag: '孢子',
-      desc: '把适应环境的基因打包成无数孢子，提供基因点与充沛能量。',
-      baseCost: { dna: 140, protein: 115, biomass: 70 }, scale: 1.32,
-      rates: { dna: 1.15, atp: 1.55 }, caps: { dna: 65, atp: 65 }, genePts: 1,
-      effectDesc: 'DNA +1.15 · ATP +1.55/秒 · DNA/ATP 上限 +65 · 基因点 +1',
+      id: 'fng_anastomosis', eraTier: 2, realm: 'fungi_early',
+      name: '菌丝融合节点', tag: '菌网协同',
+      desc: '将分散菌丝融通为立体养分与信号大网，全面放大整个菌群的代谢与储量。',
+      baseCost: { gene: 130, atp: 92, biomass: 74 }, scale: 1.33,
+      rates: { gene: 0.95, atp: 0.85 }, globalPct: 0.07,
+      effectDesc: '遗传/ATP +0.95/+0.85/秒 · 总产出 +7%',
       unlockCond: { type: 'realm', realm: 'fungi_early' }
     },
 
-    // ---------- Tier 3 · 陆地动物进阶躯体（5 座） ----------
+    // ---------- Tier 3 · 陆生霸主躯体（4 座） ----------
+    {
+      id: 'land_cardiopulm', eraTier: 3, realm: 'animal_land',
+      name: '肺泡与双循环心室', tag: '高氧引擎',
+      desc: '直吸高浓度空气氧并高压泵血，令陆生群落的 ATP 与血肉生物质代谢全面跃升。',
+      baseCost: { gene: 220, atp: 180 }, scale: 1.33,
+      rates: { atp: 3.10, biomass: 1.40, gene: 1.25 }, caps: { atp: 310 },
+      effectDesc: 'ATP +3.10/秒 · 生物质 +1.40/秒 · 遗传 +1.25/秒 · ATP 上限 +310',
+      unlockCond: { type: 'realm', realm: 'animal_land' }
+    },
     {
       id: 'land_skeleton', eraTier: 3, realm: 'animal_land',
-      name: '骨骼 / 几丁质外甲', tag: '体格',
-      desc: '撑起摆脱浮力后的沉重躯体，让陆地生命长得更大更结实。',
-      baseCost: { protein: 195, atp: 155, biomass: 110 }, scale: 1.32,
-      rates: { biomass: 1.25 }, caps: { protein: 105, biomass: 110 },
-      effectDesc: '生物质 +1.25/秒 · 蛋白/生物质上限 +105/+110',
+      name: '横纹肌与内骨骼', tag: '大陆拓殖',
+      desc: '克服陆地重力迈向广袤内陆，巨幅拉高行星生态承载力与血肉生物质产储。',
+      baseCost: { gene: 255, atp: 215, biomass: 185 }, scale: 1.33,
+      rates: { biomass: 2.90 }, caps: { biomass: 325 }, carryPct: 0.25, growthAdd: 0.012,
+      effectDesc: '生物质 +2.90/秒 · 生物质上限 +325 · 承载力 K +25%',
       unlockCond: { type: 'realm', realm: 'animal_land' }
     },
     {
-      id: 'land_lung', eraTier: 3, realm: 'animal_land',
-      name: '肺与气管系统', tag: '呼吸',
-      desc: '直接呼吸富含氧气的陆地空气，爆发远超水中的高能代谢。',
-      baseCost: { dna: 185, protein: 210, biomass: 150 }, scale: 1.32,
-      rates: { atp: 1.75 }, caps: { atp: 120 },
-      effectDesc: 'ATP +1.75/秒 · ATP 上限 +120',
-      unlockCond: { type: 'realm', realm: 'animal_land' }
-    },
-    {
-      id: 'land_limb', eraTier: 3, realm: 'animal_land',
-      name: '强健四肢 / 翅翼', tag: '行动',
-      desc: '奔跑、攀爬或振翅翱翔，大范围觅食提升全部产出。',
-      baseCost: { dna: 260, atp: 280, biomass: 230 }, scale: 1.34,
-      globalPct: 0.04, clickPct: 0.18, rates: { rna: 2.0 },
-      effectDesc: '总产出 +4% · 点击 +18% · RNA +2.0/秒',
-      unlockCond: { type: 'realm', realm: 'animal_land' }
-    },
-    {
-      id: 'land_hunt', eraTier: 3, realm: 'animal_land',
-      name: '利爪与感官捕猎', tag: '捕猎防卫',
-      desc: '敏锐嗅觉视力配合尖牙利爪，自动协助狩猎并威慑陆地天敌。',
-      baseCost: { protein: 270, atp: 270, biomass: 220 }, scale: 1.34,
-      defenseLv: 1, lootPct: 0.15, rates: { protein: 1.35 },
-      effectDesc: '自动捕猎 +1 · 掉落 +15% · 蛋白 +1.35/秒',
+      id: 'land_integument', eraTier: 3, realm: 'animal_land',
+      name: '角质鳞甲与恒温皮羽', tag: '核冬护甲',
+      desc: '锁住体温并抵御撞击火雨与极寒黑夜，是陆生霸主熬过白垩纪末大考的核心屏障。',
+      baseCost: { gene: 270, atp: 245, biomass: 220 }, scale: 1.34,
+      defenseLv: 3, capAllPct: 0.24,
+      effectDesc: '抗逆护甲 +3 · 全储备上限 +24%',
       unlockCond: { type: 'realm', realm: 'animal_land' }
     },
     {
       id: 'land_cortex', eraTier: 3, realm: 'animal_land',
-      name: '大脑皮层与协作', tag: '智慧',
-      desc: '发达的大脑皮层带来记忆、学习与群体配合，直指智慧觉醒。',
-      baseCost: { dna: 195, atp: 320, biomass: 270 }, scale: 1.35,
-      rates: { dna: 1.35 }, caps: { dna: 125 }, genePts: 2, globalPct: 0.05,
-      effectDesc: 'DNA +1.35/秒 · DNA 上限 +125 · 基因点 +2 · 总产出 +5%',
+      name: '前额叶神经皮层', tag: '智慧涌现',
+      desc: '高度折叠的高级神经皮层孕育协作记忆与工具思维，引爆全系统演化乘区。',
+      baseCost: { gene: 310, atp: 280, biomass: 240 }, scale: 1.35,
+      rates: { gene: 2.85 }, caps: { gene: 390 }, globalPct: 0.09,
+      effectDesc: '遗传 +2.85/秒 · 遗传上限 +390 · 总产出 +9%',
       unlockCond: { type: 'realm', realm: 'animal_land' }
     },
 
-    // ---------- Tier 3 · 海洋动物进阶躯体（4 座） ----------
+    // ---------- Tier 3 · 深海霸主躯体（4 座） ----------
     {
-      id: 'sea_heart', eraTier: 3, realm: 'animal_sea',
-      name: '高压循环系统', tag: '供能',
-      desc: '强力心脏与闭管循环，在深水高压下依然保持澎湃动力。',
-      baseCost: { dna: 185, protein: 210, biomass: 140 }, scale: 1.32,
-      rates: { atp: 1.85 }, caps: { atp: 120, rna: 110 },
-      effectDesc: 'ATP +1.85/秒 · ATP/RNA 上限 +120/+110',
+      id: 'sea_gill_circ', eraTier: 3, realm: 'animal_sea',
+      name: '闭管鳃裂与蓝血循环', tag: '深水供能',
+      desc: '高效血蓝蛋白与多心室闭管循环，在低温深海依然维持澎湃 ATP 与生物质输出。',
+      baseCost: { gene: 215, atp: 175 }, scale: 1.33,
+      rates: { atp: 3.05, biomass: 1.40, gene: 1.30 }, caps: { atp: 305 },
+      effectDesc: 'ATP +3.05/秒 · 生物质 +1.40/秒 · 遗传 +1.30/秒 · ATP 上限 +305',
       unlockCond: { type: 'realm', realm: 'animal_sea' }
     },
     {
-      id: 'sea_mantle', eraTier: 3, realm: 'animal_sea',
-      name: '喷水推进 / 尾鳍', tag: '游速',
-      desc: '像箭一样在礁海与远洋穿梭，提升觅食速度与总产出。',
-      baseCost: { dna: 260, atp: 280, biomass: 230 }, scale: 1.34,
-      globalPct: 0.04, clickPct: 0.18, rates: { rna: 2.0 },
-      effectDesc: '总产出 +4% · 点击 +18% · RNA +2.0/秒',
+      id: 'sea_jet_mantle', eraTier: 3, realm: 'animal_sea',
+      name: '流体肌囊与喷射腔', tag: '远洋拓殖',
+      desc: '喷水推进与流线尾鳍横跨整片大洋，成倍拓宽远洋与深渊承载力。',
+      baseCost: { gene: 250, atp: 210, biomass: 180 }, scale: 1.33,
+      rates: { biomass: 2.85 }, caps: { biomass: 320 }, carryPct: 0.25, growthAdd: 0.012,
+      effectDesc: '生物质 +2.85/秒 · 生物质上限 +320 · 承载力 K +25%',
       unlockCond: { type: 'realm', realm: 'animal_sea' }
     },
     {
-      id: 'sea_tentacle', eraTier: 3, realm: 'animal_sea',
-      name: '灵巧腕足 / 螯钳', tag: '捕猎',
-      desc: '既能精准撬开贝壳与捕鱼，又能搬石头修筑海底石穴。',
-      baseCost: { protein: 185, atp: 150 }, scale: 1.32,
-      rates: { protein: 1.3, biomass: 1.2 }, caps: { protein: 105, biomass: 110 }, lootPct: 0.15,
-      effectDesc: '蛋白 +1.3 · 生物质 +1.2/秒 · 上限 +105/+110 · 掉落 +15%',
+      id: 'sea_pressure_armor', eraTier: 3, realm: 'animal_sea',
+      name: '深渊抗压脂层', tag: '抗压·护甲',
+      desc: '高密度鲸脂与抗压矿化甲壳隔绝剧变表层海温，稳稳渡过灭世撞击。',
+      baseCost: { gene: 265, atp: 240, biomass: 215 }, scale: 1.34,
+      defenseLv: 3, capAllPct: 0.24,
+      effectDesc: '抗逆护甲 +3 · 全储备上限 +24%',
       unlockCond: { type: 'realm', realm: 'animal_sea' }
     },
     {
-      id: 'sea_sonar', eraTier: 3, realm: 'animal_sea',
-      name: '变色发光 / 感知网', tag: '智识防卫',
-      desc: '靠发光、声呐与皮肤变色交流预警，自动反击并催生海洋智慧。',
-      baseCost: { dna: 195, atp: 320, biomass: 270 }, scale: 1.35,
-      rates: { dna: 1.3 }, caps: { dna: 125 }, genePts: 2, defenseLv: 1, globalPct: 0.05,
-      effectDesc: 'DNA +1.3/秒 · DNA 上限 +125 · 基因点 +2 · 防卫 +1 · 总产出 +5%',
+      id: 'sea_ganglion_hub', eraTier: 3, realm: 'animal_sea',
+      name: '环食管脑神经中枢', tag: '深海智脑',
+      desc: '分布式腕足智脑与回声定位中枢高度发达，加速深海智慧觉醒。',
+      baseCost: { gene: 305, atp: 275, biomass: 235 }, scale: 1.35,
+      rates: { gene: 2.90 }, caps: { gene: 390 }, globalPct: 0.09,
+      effectDesc: '遗传 +2.90/秒 · 遗传上限 +390 · 总产出 +9%',
       unlockCond: { type: 'realm', realm: 'animal_sea' }
     },
 
-    // ---------- Tier 3 · 进阶植物构造（4 座） ----------
+    // ---------- Tier 3 · 高阶维管植体（4 座，含巨藻/仙人掌/捕蝇草定制名） ----------
     {
-      id: 'plt_vascular', eraTier: 3, realm: 'plant_adv',
-      name: '维管输导束', tag: '输导',
-      desc: '纵贯根茎叶的高速输水与养分管道，撑起庞大的植物躯体。',
-      baseCost: { dna: 180, protein: 185, atp: 145 }, scale: 1.32,
-      rates: { atp: 2.1, protein: 1.6 }, capAllPct: 0.04, caps: { atp: 90, protein: 90 },
-      effectDesc: 'ATP +2.1 · 蛋白 +1.6/秒 · 全上限 +4% · ATP/蛋白上限 +90',
+      id: 'plt_xylem', eraTier: 3, realm: 'plant_adv',
+      name: '木质部维管束', tag: '输液供能',
+      desc: '纵向毛细输水管道支撑庞大植体，将阳光与水分高效转化为 ATP 与枝叶。',
+      baseCost: { gene: 215, atp: 175 }, scale: 1.33,
+      rates: { atp: 3.20, biomass: 1.80 }, caps: { atp: 310 },
+      effectDesc: 'ATP +3.20/秒 · 生物质 +1.80/秒 · ATP 上限 +310',
       unlockCond: { type: 'realm', realm: 'plant_adv' }
     },
     {
-      id: 'plt_canopy', eraTier: 3, realm: 'plant_adv',
-      name: '冠层枝叶', tag: '光合',
-      desc: '高高舒展的枝叶冠层抢占整片阳光，持续堆积茂密枝叶。',
-      baseCost: { dna: 215, atp: 225, biomass: 140 }, scale: 1.33,
-      rates: { rna: 2.3, biomass: 1.65 }, caps: { biomass: 110 }, clickPct: 0.18,
-      effectDesc: 'RNA +2.3 · 生物质 +1.65/秒 · 生物质上限 +110 · 点击 +18%',
+      id: 'plt_canopy_roots', eraTier: 3, realm: 'plant_adv',
+      name: '立体树冠与深层根网', tag: '林海拓殖',
+      desc: '层叠林冠独占大陆阳光、深根网锚定大地，巨幅提升生态承载力与组织储量。',
+      baseCost: { gene: 250, atp: 215, biomass: 185 }, scale: 1.33,
+      rates: { biomass: 2.75 }, caps: { biomass: 335 }, carryPct: 0.26, growthAdd: 0.011,
+      effectDesc: '生物质 +2.75/秒 · 生物质上限 +335 · 承载力 K +26%',
       unlockCond: { type: 'realm', realm: 'plant_adv' }
     },
     {
-      id: 'plt_defense', eraTier: 3, realm: 'plant_adv',
-      name: '树皮硬甲 / 防虫毒腺', tag: '防啃抗虫',
-      desc: '厚实木质树皮配防虫树脂，自动驱赶啃叶虫群并吸收肥力。',
-      baseCost: { protein: 270, atp: 270, biomass: 220 }, scale: 1.34,
-      defenseLv: 1, lootPct: 0.15,
-      effectDesc: '自动防啃/捕虫 +1 · 奖励 +15%/级',
+      id: 'plt_bark_resin', eraTier: 3, realm: 'plant_adv',
+      name: '木栓厚皮与次生毒腺', tag: '抗灾护甲',
+      desc: '木栓化厚树皮与树脂防线封存养分、抗寒抗火，守住撞击核冬天的生命火种。',
+      baseCost: { gene: 265, atp: 240, biomass: 215 }, scale: 1.34,
+      defenseLv: 3, capAllPct: 0.25,
+      effectDesc: '抗逆护甲 +3 · 全储备上限 +25%',
       unlockCond: { type: 'realm', realm: 'plant_adv' }
     },
     {
-      id: 'plt_network', eraTier: 3, realm: 'plant_adv',
-      name: '根际共生与电信号网', tag: '感知',
-      desc: '根系在地底彼此相连，以化学与动作电位传讯，孕育植物智慧。',
-      baseCost: { dna: 195, atp: 320, biomass: 270 }, scale: 1.35,
-      rates: { dna: 1.65 }, caps: { dna: 125 }, genePts: 2, globalPct: 0.06,
-      effectDesc: 'DNA +1.65/秒 · DNA 上限 +125 · 基因点 +2 · 总产出 +6%',
+      id: 'plt_woodwide_sig', eraTier: 3, realm: 'plant_adv',
+      name: '化学信号与菌根互网', tag: '林网智识',
+      desc: '整座森林通过根系电化学脉冲彼此通报险情与调配养分，唤醒植物群体智能。',
+      baseCost: { gene: 300, atp: 275, biomass: 235 }, scale: 1.35,
+      rates: { gene: 2.85 }, caps: { gene: 390 }, globalPct: 0.09,
+      effectDesc: '遗传 +2.85/秒 · 遗传上限 +390 · 总产出 +9%',
       unlockCond: { type: 'realm', realm: 'plant_adv' }
     },
 
-    // ---------- Tier 3 · 进阶真菌构造（4 座） ----------
+    // ---------- Tier 3 · 巨型分解菌网（4 座，含地衣定制名） ----------
     {
-      id: 'fng_digester', eraTier: 3, realm: 'fungi_adv',
-      name: '强效木质素分解', tag: '分解',
-      desc: '分泌罕见的木质素分解酶，连最硬的古树倒木也能彻底化成养分。',
-      baseCost: { dna: 180, protein: 185 }, scale: 1.32,
-      rates: { rna: 2.0, protein: 1.4, atp: 1.7 }, caps: { atp: 115 }, lootPct: 0.18,
-      effectDesc: 'RNA +2.0 · 蛋白 +1.4 · ATP +1.7/秒 · ATP 上限 +115 · 分解 +18%',
+      id: 'fng_ligninase', eraTier: 3, realm: 'fungi_adv',
+      name: '木质素过氧化物酶系', tag: '腐木分解',
+      desc: '掌握分解坚硬木质素的生化钥匙，把整片倒伏古林化为取之不尽的生物质与 ATP。',
+      baseCost: { gene: 215, atp: 175 }, scale: 1.33,
+      rates: { biomass: 3.10, atp: 2.35 }, caps: { atp: 305 },
+      effectDesc: '生物质 +3.10/秒 · ATP +2.35/秒 · ATP 上限 +305',
       unlockCond: { type: 'realm', realm: 'fungi_adv' }
     },
     {
-      id: 'fng_fruiting', eraTier: 3, realm: 'fungi_adv',
-      name: '子实体群', tag: '体型',
-      desc: '雨后成片涌出的巨型菌盖与子实体群，快速扩充菌体储量。',
-      baseCost: { dna: 185, protein: 195, atp: 160 }, scale: 1.33,
-      rates: { biomass: 1.45 }, caps: { biomass: 110, protein: 105 },
-      effectDesc: '生物质 +1.45/秒 · 生物质/蛋白上限 +110/+105',
+      id: 'fng_fruiting_body', eraTier: 3, realm: 'fungi_adv',
+      name: '巨型子实体群', tag: '孢子拓殖',
+      desc: '随季风播撒亿万孢子占领整片大陆，巨幅推高承载力与菌体储量。',
+      baseCost: { gene: 250, atp: 210, biomass: 185 }, scale: 1.33,
+      rates: { biomass: 2.40, gene: 1.15 }, caps: { biomass: 330 }, carryPct: 0.26, growthAdd: 0.011,
+      effectDesc: '生物质 +2.40/秒 · 遗传 +1.15/秒 · 承载力 K +26%',
       unlockCond: { type: 'realm', realm: 'fungi_adv' }
     },
     {
-      id: 'fng_shield', eraTier: 3, realm: 'fungi_adv',
-      name: '化学护域', tag: '抗菌防卫',
-      desc: '在整片领地布下精准抗菌化学屏障，自动压制竞争霉菌与食菌虫。',
-      baseCost: { protein: 270, atp: 270, biomass: 220 }, scale: 1.34,
-      defenseLv: 1, lootPct: 0.15,
-      effectDesc: '自动抗菌驱虫 +1 · 奖励 +15%/级',
+      id: 'fng_antimicrobial', eraTier: 3, realm: 'fungi_adv',
+      name: '多环抗菌护域', tag: '极端护甲',
+      desc: '向周边领地布下精准化学屏障，大幅削弱外部竞争与地质剧变冲击。',
+      baseCost: { gene: 265, atp: 235, biomass: 215 }, scale: 1.34,
+      defenseLv: 3, capAllPct: 0.24,
+      effectDesc: '抗逆护甲 +3 · 全储备上限 +24%',
       unlockCond: { type: 'realm', realm: 'fungi_adv' }
     },
     {
-      id: 'fng_woodwide', eraTier: 3, realm: 'fungi_adv',
-      name: '地下通信菌网', tag: '菌网',
-      desc: '连接整座森林的地下菌丝互联网，靠脉冲传递养分与林地信息。',
-      baseCost: { dna: 195, atp: 320, biomass: 270 }, scale: 1.35,
-      rates: { dna: 1.55 }, caps: { dna: 125 }, genePts: 2, globalPct: 0.06,
-      effectDesc: 'DNA +1.55/秒 · DNA 上限 +125 · 基因点 +2 · 总产出 +6%',
+      id: 'fng_bioelectric_net', eraTier: 3, realm: 'fungi_adv',
+      name: '林下生物电菌网', tag: '菌网智脑',
+      desc: '覆盖大陆地底的生物电脉冲菌丝互联网，最终整合出广域真菌集群意识。',
+      baseCost: { gene: 300, atp: 270, biomass: 235 }, scale: 1.35,
+      rates: { gene: 2.95 }, caps: { gene: 395 }, globalPct: 0.09,
+      effectDesc: '遗传 +2.95/秒 · 遗传上限 +395 · 总产出 +9%',
       unlockCond: { type: 'realm', realm: 'fungi_adv' }
     }
   ];
@@ -477,84 +403,84 @@
     // ---------- 细胞时代（全物种 100% 统一线性/汇聚历程，0 早熟分叉！） ----------
     {
       id: 'lipid_vesicle', kind: 'tech', route: 'cell', tier: 1,
-      name: '形成细胞', prereqs: [], cost: { rna: 22 },
-      desc: '磷脂分子围合出完整细胞外壳：解锁「细胞器」，手动合成 RNA 基础值翻倍。',
-      effects: { click_rna_base: 2 },
+      name: '形成细胞', prereqs: [], cost: { gene: 24 },
+      desc: '磷脂分子围合出完整原始细胞外壳：解锁「自催化核酶」，手动复制遗传物质基础值翻倍。',
+      effects: { click_gene_base: 2 },
       stage: 'protocell', stageLabel: '原初细胞', scene: 'map_ep1_hadean', ageMa: 3900
     },
     {
       id: 'rna_translation', kind: 'tech', route: 'cell', tier: 2,
-      name: '合成蛋白质', prereqs: ['lipid_vesicle'], cost: { rna: 70, dna: 18 },
-      desc: '密码子翻译机制成形：解锁「蛋白质」、手动催化蛋白、「核糖体」与自由基因通道！',
-      unlockRes: ['protein'],
+      name: '原核代谢与跨膜供能', prereqs: ['lipid_vesicle'], cost: { gene: 66 },
+      desc: '密码子翻译与跨膜质子梯度成形：解锁「ATP」能量货币、手动合能与「跨膜质子泵」！',
+      unlockRes: ['atp'],
       stage: 'prokaryote', stageLabel: '原核细胞', scene: 'map_ep2_archean', ageMa: 3700
     },
     {
       id: 'nucleic_replication', kind: 'tech', route: 'cell', tier: 2,
-      name: 'DNA 复制', prereqs: ['lipid_vesicle'], cost: { rna: 88, dna: 26 },
-      desc: '双螺旋复制酶稳定运转：手动固化 DNA 耗 RNA 降至 1.2、产出 +50%，解锁「细胞核」。',
-      effects: { dna_click_cost: 0.6, dna_click_gain: 1.5 },
+      name: '双螺旋复制酶', prereqs: ['lipid_vesicle'], cost: { gene: 82, atp: 16 },
+      desc: '遗传物质升级为「双螺旋基因」：手动合成 ATP 耗费 -28%、产出 +45%，遗传产出 +15%。',
+      effects: { atp_click_cost: 0.72, atp_click_gain: 1.45, rate_gene: 1.15 },
       stage: 'prokaryote', stageLabel: '稳定基因', scene: 'map_ep2_archean', ageMa: 3700
     },
     {
       id: 'innate_immunity', kind: 'tech', route: 'cell', tier: 3,
-      name: '免疫防御', prereqs: ['rna_translation'], cost: { rna: 135, dna: 45, protein: 32 },
-      desc: '细胞学会识别入侵噬菌体：解锁「溶酶体」自动清毒并回收核酸。',
+      name: '先天防御与修复酶', prereqs: ['rna_translation'], cost: { gene: 118, atp: 32 },
+      desc: '核酸修复酶抵御氧化断链与噬菌体侵袭：大考环境损耗 -15%，全资源储备上限 +12%。',
+      effects: { drain: 0.85, cap_all: 1.12 },
       ageMa: 3400
     },
     {
       id: 'motility', kind: 'tech', route: 'cell', tier: 3,
-      name: '摆尾游动', prereqs: ['rna_translation', 'nucleic_replication'], cost: { rna: 145, dna: 52, protein: 30 },
-      desc: '分子马达驱动原生质游动寻食：解锁「鞭毛」。',
+      name: '摆尾游动', prereqs: ['rna_translation', 'nucleic_replication'], cost: { gene: 132, atp: 42 },
+      desc: '分子马达驱动原生质冲出海底热泉窄域、迈向「浅海光亮带」（K 150 → 1,600），解锁「鞭毛与微管骨架」！',
       ageMa: 3300
     },
     {
       id: 'eukaryote', kind: 'tech', route: 'cell', tier: 4,
-      name: '真核细胞', prereqs: ['innate_immunity', 'motility'], cost: { rna: 230, dna: 95, protein: 68 },
-      desc: '细胞内部形成膜系区室：全资源上限 +30%，开启「生命大分岔（动物 / 植物 / 真菌）」！（会引发大氧化氧气危机）',
+      name: '真核细胞', prereqs: ['innate_immunity', 'motility'], cost: { gene: 215, atp: 78 },
+      desc: '细胞内膜系区室化，遗传物质升阶为「真核染色体」：全上限 +30%，开启「生命大分岔（动物/植物/真菌）」！（将触发【大氧化毒潮】倒计时）',
       effects: { cap_all: 1.3 },
       stage: 'eukaryote', stageLabel: '真核细胞', scene: 'map_ep3_proterozoic', ageMa: 2450,
-      crisis: 'oxidation'
+      cataclysm: 'great_oxidation'
     },
     {
       id: 'aerobic_respiration', kind: 'tech', route: 'cell', tier: 5,
-      name: '有氧呼吸', prereqs: ['eukaryote'], cost: { dna: 145, protein: 105 },
-      desc: '把有毒游离氧转化为澎湃能量：解锁「ATP」与「线粒体」，具备化解氧气危机的能力！',
-      unlockRes: ['atp'],
+      name: '有氧呼吸（内共生）', prereqs: ['eukaryote'], cost: { gene: 165, atp: 75 },
+      desc: '收编好氧细菌：「跨膜质子泵」原地升维为「内共生线粒体」（产率与上限翻倍），【大氧化毒潮】伤害骤降 72% 且峰期 ATP +45%！',
       stageLabel: '有氧呼吸', ageMa: 2300
     },
 
-    // ---------- 生命大分岔（真核之后首个真正的进化树分叉） ----------
+    // ---------- 生命大分岔（真核之后首个真正的进化树分叉，物理改写生态瓶养分法则！） ----------
     {
       id: 'kingdom_animal', kind: 'fork', group: 'kingdom', route: 'animal', tier: 5, setsKingdom: 'animal',
-      name: '动物 · 吞噬作用', prereqs: ['eukaryote'], cost: { dna: 120, protein: 80 },
-      desc: '把其它细胞整个吞进体内消化。从此走上主动运动、感官与捕食之路。',
-      effects: { click: 1.2, loot: 1.2, rate_rna: 0.94 },
-      pro: '主动捕食：点击与掉落 +20%', con: '需不断觅食：RNA -6%', ageMa: 1800
+      name: '动物 · 吞噬捕食', prereqs: ['eukaryote'], cost: { gene: 150, atp: 65 },
+      desc: '主动吞噬生态瓶中的原生竞争者并化为爆发性成长，从此踏上运动、感官与捕食之路。',
+      effects: { click: 1.2, loot: 1.2, rate_gene: 0.96 },
+      pro: '吞噬竞争者驱动高产、手动 +20%', con: '需维持竞争者生态源、遗传略耗', ageMa: 1800
     },
     {
       id: 'kingdom_plant', kind: 'fork', group: 'kingdom', route: 'plant', tier: 5, setsKingdom: 'plant',
-      name: '植物 · 叶绿体', prereqs: ['eukaryote'], cost: { dna: 120, protein: 80 },
-      desc: '将光合蓝藻收编为叶绿体，晒太阳便有源源不断的能量，代价是固着不动。',
-      effects: { rate_atp: 1.14, rate_rna: 1.08, click: 0.85 },
-      pro: '光合自养：ATP +14%、RNA +8%', con: '固着生长：点击 -15%', ageMa: 1800
+      name: '植物 · 叶绿体光合', prereqs: ['eukaryote'], cost: { gene: 150, atp: 65 },
+      desc: '收编光合蓝藻直食表层日照并释放氧气，彻底摆脱化学汤束缚，拥有丰沛 ATP 与厚实储能。',
+      effects: { rate_atp: 1.16, rate_gene: 1.06, click: 0.88 },
+      pro: '吃日照释氧：ATP +16%、稳定抗枯竭', con: '撞击黑夜受日照遮蔽影响、点击 -12%', ageMa: 1800
     },
     {
       id: 'kingdom_fungi', kind: 'fork', group: 'kingdom', route: 'fungi', tier: 5, setsKingdom: 'fungi',
-      name: '真菌 · 几丁质', prereqs: ['eukaryote'], cost: { dna: 120, protein: 80 },
-      desc: '筑起几丁质细胞壁，胞外酶分解万物，未来用菌丝连成广袤地下网络。',
-      effects: { cap_all: 1.1, loot: 1.25, rate_atp: 0.92 },
-      pro: '分解万物：全上限 +10%、掉落 +25%', con: '无法光合：ATP -8%', ageMa: 1800
+      name: '真菌 · 几丁质腐生', prereqs: ['eukaryote'], cost: { gene: 150, atp: 65 },
+      desc: '筑起几丁质细胞壁分泌胞外酶分解腐殖质：每逢地质灾难大地凋零，反而是真菌的狂欢盛宴！',
+      effects: { cap_all: 1.12, loot: 1.25, rate_atp: 0.94 },
+      pro: '吃腐殖质、全上限 +12%、撞击黑夜反而 +40% 狂欢', con: '早期常规供能略缓（ATP -6%）', ageMa: 1800
     },
 
     // ==================== 动物路线（16 物种） ====================
     {
       id: 'multicellular', kind: 'tech', route: 'animal', kingdom: 'animal', tier: 6,
-      name: '多细胞动物', prereqs: ['aerobic_respiration', 'kingdom_animal'], cost: { dna: 185, protein: 135, atp: 85 },
-      desc: '告别单细胞！解锁「生物质」与 Tier 2 多细胞早期躯体构造，迎战全球冰封并步入寒武纪蓝图大爆发。',
+      name: '多细胞动物', prereqs: ['aerobic_respiration', 'kingdom_animal'], cost: { gene: 240, atp: 115 },
+      desc: '迈入多细胞时代！解锁「生物质」、Tier 2 寒武纪早期躯体与「寒武纪浅礁与深渊」（K → 18,000）！（将触发【雪球地球】倒计时）',
       unlockRes: ['biomass'], flags: ['multicell'],
       stage: 'multicell', stageLabel: '多细胞动物', scene: 'map_ep4_cambrian', ageMa: 750,
-      crisis: 'snowball'
+      cataclysm: 'snowball_earth'
     },
     // 寒武纪身体蓝图 3 选 1
     {
@@ -839,10 +765,10 @@
     // ==================== 植物路线（4 物种） ====================
     {
       id: 'plant_multicell', kind: 'tech', route: 'plant', kingdom: 'plant', tier: 6,
-      name: '多细胞藻类', prereqs: ['aerobic_respiration', 'kingdom_plant'], cost: { dna: 185, protein: 135, atp: 85 },
-      desc: '藻细胞彼此联结成片共沐阳光！解锁「生物质」与 Tier 2 藻植早期构造，迎战全球冰封。',
+      name: '多细胞藻类', prereqs: ['aerobic_respiration', 'kingdom_plant'], cost: { gene: 240, atp: 115 },
+      desc: '藻细胞彼此联结成片共沐阳光！解锁「生物质」、Tier 2 多细胞藻植构造与「寒武纪浅礁与深渊」（K → 18,000）！（将触发【雪球地球】倒计时）',
       unlockRes: ['biomass'], flags: ['multicell'],
-      stage: 'multicell', stageLabel: '多细胞藻类', scene: 'map_ep4_cambrian', ageMa: 750, crisis: 'snowball'
+      stage: 'multicell', stageLabel: '多细胞藻类', scene: 'map_ep4_cambrian', ageMa: 750, cataclysm: 'snowball_earth'
     },
     {
       id: 'plant_kelp', group: 'plant_way', prereqs: ['plant_multicell'], mix: 'pa', flags: ['neural'],
@@ -948,10 +874,10 @@
     // ==================== 真菌路线（3 物种） ====================
     {
       id: 'fungi_hyphae', kind: 'tech', route: 'fungi', kingdom: 'fungi', tier: 6,
-      name: '菌丝', prereqs: ['aerobic_respiration', 'kingdom_fungi'], cost: { dna: 185, protein: 135, atp: 85 },
-      desc: '细胞连成细长菌丝四处钻探分解！解锁「生物质」与 Tier 2 菌丝网络构造，迎战全球冰封。',
+      name: '菌丝', prereqs: ['aerobic_respiration', 'kingdom_fungi'], cost: { gene: 240, atp: 115 },
+      desc: '细胞连成细长菌丝四处钻探分解！解锁「生物质」、Tier 2 地下菌丝网络与「寒武纪浅礁与深渊」（K → 18,000）！（将触发【雪球地球】倒计时）',
       unlockRes: ['biomass'], flags: ['multicell'],
-      stage: 'multicell', stageLabel: '菌丝体', scene: 'map_ep4_cambrian', ageMa: 750, crisis: 'snowball'
+      stage: 'multicell', stageLabel: '菌丝体', scene: 'map_ep4_cambrian', ageMa: 750, cataclysm: 'snowball_earth'
     },
     {
       id: 'fungi_lichen', group: 'fungi_way', prereqs: ['fungi_hyphae'], mix: 'pa', flags: ['neural'],
@@ -1030,17 +956,17 @@
   ];
 
   // =========================================================================
-  // 5. 节点效果合并规则与自动成本均衡计算（与原版 game.js 同源，保证长短路线总耗时一致！）
+  // 5. 节点效果合并规则与 3 资源自动成本均衡计算（保证 23 物种长短路线总耗时约 8–12 分钟）
   // =========================================================================
   const EFFECT_RULES = {
-    rate_rna: 'mul', rate_dna: 'mul', rate_protein: 'mul', rate_atp: 'mul', rate_biomass: 'mul',
+    rate_gene: 'mul', rate_rna: 'mul', rate_dna: 'mul', rate_protein: 'mul',
+    rate_atp: 'mul', rate_biomass: 'mul',
     cap_all: 'mul', global: 'mul', click: 'mul', loot: 'mul', scale: 'mul', drain: 'mul',
-    dna_click_cost: 'mul', dna_click_gain: 'mul', click_rna_base: 'max', snow_immune: 'flag'
+    atp_click_cost: 'mul', atp_click_gain: 'mul', click_gene_base: 'max', snow_immune: 'flag'
   };
-  const EFFECT_DEFAULTS = { click_rna_base: 1 };
-  const AUTO_COST_BASE0  = { dna: 165, protein: 125, atp: 85,  biomass: 105 };
-  const AUTO_COST_BASE10 = { dna: 1420, protein: 1120, atp: 1220, biomass: 1040 };
-  const MIX_RES = { d: 'dna', p: 'protein', a: 'atp', b: 'biomass' };
+  const EFFECT_DEFAULTS = { click_gene_base: 1 };
+  const AUTO_COST_BASE0  = { gene: 420, atp: 280, biomass: 260 };
+  const AUTO_COST_BASE10 = { gene: 9200, atp: 7200, biomass: 6200 };
 
   const EVO_STRUCT_BY_ID = Object.fromEntries(EVO_STRUCTURES.map(s => [s.id, s]));
   const EVO_NODE_BY_ID = {};
@@ -1085,7 +1011,17 @@
       for (const c of (EVO_CHILDREN[id] || [])) leavesUnder(c, acc);
       return acc;
     };
+    const distCache = {};
+    const getDistToLeaf = (id) => {
+      if (distCache[id] != null) return distCache[id];
+      const n = EVO_NODE_BY_ID[id];
+      if (!n || n.isLeaf) { distCache[id] = 0; return 0; }
+      const ch = EVO_CHILDREN[id] || [];
+      distCache[id] = ch.length ? (1 + Math.min(...ch.map(getDistToLeaf))) : 99;
+      return distCache[id];
+    };
     for (const n of EVO_NODES) {
+      n.distToLeaf = getDistToLeaf(n.id);
       if (!n.mix || n.cost) continue;
       const d = getDepth(n);
       const leaves = [...leavesUnder(n.id)].map(id => getDepth(EVO_NODE_BY_ID[id]));
@@ -1093,144 +1029,131 @@
       const L = leaves.reduce((s, N) => s + 10 * d / N, 0) / leaves.length;
       const w = n.isLeaf ? 1.0 : leaves.reduce((s, N) => s + Math.pow(5.5 / N, 0.85), 0) / leaves.length;
       n.cost = {};
-      for (const ch of n.mix) {
-        const r = MIX_RES[ch];
-        if (!r) continue;
-        const v = w * AUTO_COST_BASE0[r] * Math.pow(AUTO_COST_BASE10[r] / AUTO_COST_BASE0[r], L / 10);
-        n.cost[r] = Math.round(v / 5) * 5;
+      const hasD = n.mix.includes('d');
+      const hasP = n.mix.includes('p');
+      if (hasD || hasP) {
+        const gMult = (hasD && hasP) ? 1.18 : 1.0;
+        const vg = w * gMult * AUTO_COST_BASE0.gene * Math.pow(AUTO_COST_BASE10.gene / AUTO_COST_BASE0.gene, L / 10);
+        n.cost.gene = Math.max(5, Math.round(vg / 5) * 5);
+      }
+      if (n.mix.includes('a')) {
+        const va = w * AUTO_COST_BASE0.atp * Math.pow(AUTO_COST_BASE10.atp / AUTO_COST_BASE0.atp, L / 10);
+        n.cost.atp = Math.max(5, Math.round(va / 5) * 5);
+      }
+      if (n.mix.includes('b')) {
+        const vb = w * AUTO_COST_BASE0.biomass * Math.pow(AUTO_COST_BASE10.biomass / AUTO_COST_BASE0.biomass, L / 10);
+        n.cost.biomass = Math.max(5, Math.round(vb / 5) * 5);
       }
     }
   })();
 
   // =========================================================================
-  // 6. 6 场地质大灭绝与演化危机（带路线专属 variant 与永久适应奖励）
+  // 6. 5 阶行星生态带承载力 K（A1 Verhulst S 型增长突破阶梯）
   // =========================================================================
-  const EVO_CRISES = {
-    oxidation: {
-      id: 'oxidation', title: '大氧化 · 氧气危机', ageMa: 2420, scene: 'map_crisis_oxygen',
-      penaltyDesc: '游离氧中毒：RNA 与蛋白质产出 -30%',
-      desc: '蓝藻释放巨量氧气引发生物大氧化中毒！先研究「有氧呼吸」，再耗蛋白质与 ATP 适应氧气。',
-      resolveCost: { protein: 45, atp: 30 },
-      reqNodes: ['aerobic_respiration'], requires: [], gate: false,
-      penaltyRates: { rna: 0.70, protein: 0.70 }, rewardAdd: 0.06,
-      rewardLog: '成功适应氧气！氧气不再有毒，Era 0 危机适应总产出 +6%。'
+  const EVO_BIOMES = [
+    {
+      id: 'vent', order: 1, name: '海底热泉口', baseK: 150, sunlight: 0.14,
+      unlockHint: '初始生境（化能原生汤）',
+      desc: '深海碱性热泉喷口，狭窄但富含无机化学能，是原始核酸与原初细胞的摇篮。'
     },
-    snowball: {
-      id: 'snowball', title: '全球冰封（雪球地球）', ageMa: 720, scene: 'map_crisis_snowball',
-      penaltyDesc: '海面结冰：RNA/DNA/蛋白/生物质产出 -35%',
-      desc: '地球冻成雪球！消耗 ATP 与生物质合成抗冻蛋白扛过冰河期。',
-      resolveCost: { atp: 110, biomass: 65 },
-      reqNodes: [], requires: ['oxidation'], gate: false,
-      penaltyRates: { rna: 0.65, dna: 0.65, protein: 0.65, biomass: 0.65 },
-      immuneEffect: 'snow_immune', rewardAdd: 0.06,
-      rewardLog: '成功熬过全球冰封！冰川消融带来丰沛矿质，Era 0 危机适应总产出 +6%。'
+    {
+      id: 'photic_sea', order: 2, name: '浅海光亮带', baseK: 1600, sunlight: 0.72,
+      unlockHint: '解锁「摆尾游动」',
+      desc: '摆脱热泉束缚游向透光浅海，种群承载力 K 跃升 10 倍，迎接大氧化浪潮。'
     },
-    ord_ice: {
-      id: 'ord_ice', title: '奥陶纪末冰期', ageMa: 445, scene: 'map_crisis_ord_ice',
-      penaltyDesc: '海退变冷：RNA/蛋白/生物质产出 -30%（阻断进化直到渡过）',
-      desc: '大陆冰川扩张令海平面骤降、浅海大片干涸，渡过前无法推进后续进化。',
-      resolveCost: { atp: 200, biomass: 145 },
-      reqNodes: [], requires: ['snowball'], gate: true,
-      penaltyRates: { rna: 0.70, protein: 0.70, biomass: 0.70 },
-      immuneEffect: 'snow_immune', rewardAdd: 0.06,
-      rewardLog: '熬过奥陶纪末冰期！幸存者占据空白浅海，Era 0 危机适应总产出 +6%。'
+    {
+      id: 'reef_abyss', order: 3, name: '寒武纪浅礁与深渊', baseK: 18000, sunlight: 0.86,
+      unlockHint: '步入多细胞时代（多细胞动物 / 藻类 / 菌丝）',
+      desc: '广阔陆架浅礁与深海海沟全面敞开，生命躯体蓝图进入指数扩张纪元。'
     },
-    anoxia: {
-      id: 'anoxia', title: '泥盆纪晚期海洋缺氧', ageMa: 372, scene: 'map_crisis_anoxia',
-      penaltyDesc: '海水缺氧：ATP -40%、生物质 -30%、蛋白 -20%（海藻路线大减）',
-      desc: '陆上植物冲刷巨量养分入海引发富营养缺氧，渡过前无法继续进化。',
-      resolveCost: { atp: 270, protein: 210 },
-      reqNodes: [], requires: ['snowball'], gate: true,
-      penaltyRates: { atp: 0.60, biomass: 0.70, protein: 0.80 }, rewardAdd: 0.06,
-      rewardLog: '撑过泥盆纪海洋缺氧！海水重新清澈，Era 0 危机适应总产出 +6%。',
-      variantKind: 'anoxia_plant'
+    {
+      id: 'intertidal_frontier', order: 4, name: '潮间带与海陆前沿', baseK: 140000, sunlight: 0.96,
+      unlockHint: '步入 Tier 3 进阶体格（登陆 / 深海霸主 / 维管 / 巨菌）',
+      desc: '突破水陆或深渊边界，种群规模突破十万级并重塑行星表面生态。'
     },
-    permian: {
-      id: 'permian', title: '二叠纪末大灭绝', ageMa: 252, scene: 'map_crisis_permian',
-      penaltyDesc: '超级火山与海洋酸化：全资源产出 -40%（地衣路线仅 -20%）',
-      desc: '西伯利亚暗色岩火山喷发数十万年，九成物种陨落，必须咬牙挺过！',
-      resolveCost: { dna: 360, atp: 400, biomass: 310 },
-      reqNodes: [], requires: ['snowball'], gate: true,
-      penaltyRates: { rna: 0.60, dna: 0.60, protein: 0.60, atp: 0.60, biomass: 0.60 }, rewardAdd: 0.06,
-      rewardLog: '挺过史上最惨烈的二叠纪末大灭绝！空旷大陆任你开拓，Era 0 危机适应总产出 +6%。',
-      variantKind: 'permian_lichen'
+    {
+      id: 'planetary_dominion', order: 5, name: '行星大陆 / 远洋霸主带', baseK: 1000000, sunlight: 1.0,
+      unlockHint: '抵达终极物种前夜（准备迎接撞击大考）',
+      desc: '百万级优势种群遍布行星大陆与远洋，具备孕育高等智慧文明的种群基座。'
+    }
+  ];
+  const EVO_BIOME_BY_ID = Object.fromEntries(EVO_BIOMES.map(b => [b.id, b]));
+
+  // =========================================================================
+  // 7. 动态行星生态瓶养分法则（B：动/植/菌三界物理改写获取路径）
+  // =========================================================================
+  const EVO_FEEDING_RULES = {
+    cell: {
+      id: 'cell', name: '化能化学汤异养', resourceKey: 'nutrients',
+      desc: '消耗原生海洋「化学汤」缓慢分裂，受热泉喷涌补给维持平衡。'
     },
-    impact: {
-      id: 'impact', title: '白垩纪末小行星撞击', ageMa: 66, scene: 'map_crisis_impact',
-      penaltyDesc: '撞击黑夜：全产出 -45%（真菌享腐木盛宴 +30%！翼龙加剧至 -55%）',
-      desc: '巨型小行星撞击海湾，尘埃遮蔽阳光数年，非鸟恐龙时代落幕！',
-      resolveCost: { dna: 430, atp: 480, biomass: 390 },
-      reqNodes: [], requires: ['snowball'], gate: true,
-      penaltyRates: { rna: 0.55, dna: 0.55, protein: 0.55, atp: 0.55, biomass: 0.55 }, rewardAdd: 0.06,
-      rewardLog: '熬过白垩纪末撞击黑夜！阳光重返大地，Era 0 危机适应总产出 +6%。',
-      variantKind: 'impact_fungi_ptero'
+    animal: {
+      id: 'animal', name: '吞噬捕食法则', resourceKey: 'rivals',
+      desc: '主动捕食「原生竞争者」驱动高产与种群增长，被消化残骸转化为腐殖质。'
+    },
+    plant: {
+      id: 'plant', name: '叶绿体光合自养', resourceKey: 'sunlight',
+      desc: '直食表层「日照」并持续释放大气氧，不受化学汤枯竭束缚，但畏惧撞击尘埃黑夜。'
+    },
+    fungi: {
+      id: 'fungi', name: '几丁质腐生分解', resourceKey: 'detritus',
+      desc: '胞外酶分解「腐殖质」维生，每逢环境剧变万物凋零反而迎来营养井喷！'
     }
   };
 
   // =========================================================================
-  // 7. 3 大自由基因分配通道、史前季节节律、天敌威胁与 6 项三选一生态事件
+  // 8. 3 场冰汽时代式地质大灭绝大考（预警倒计时 → 峰期真实消耗 → 辐射大爆发）
+  //    绝非交过路费按钮！峰期靠护甲器官+厚储备硬扛；撑过即享高额辐射红利！
   // =========================================================================
-  const GENE_CHANNELS = [
-    { id: 'replication', name: '加速复制', desc: '每点：RNA、DNA 自动产出 +8%' },
-    { id: 'synthesis',   name: '加速长身体', desc: '每点：蛋白质、生物质自动产出 +9%' },
-    { id: 'bioenergy',   name: '强化供能', desc: '每点：ATP +10%，全资源上限 +4%' }
-  ];
+  const EVO_CATACLYSM_ORDER = ['great_oxidation', 'snowball_earth', 'cretaceous_impact'];
+  const EVO_CATACLYSMS = {
+    great_oxidation: {
+      id: 'great_oxidation', order: 1, title: '大氧化毒潮', ageMa: 2450,
+      scene: 'map_crisis_oxygen',
+      warnSec: 36, peakSec: 28, boomSec: 36,
+      targetRes: 'gene',
+      basePopDrain: 0.032, baseResDrain: 0.022,
+      warnDesc: '蓝藻释放的剧毒游离氧正席卷古海！趁倒计时抓紧点出「有氧呼吸」并加厚「磷脂双分子膜」护甲。',
+      peakDesc: '游离氧氧化断链侵袭种群与遗传物质！若已具备「有氧呼吸」伤害骤降 72% 且 ATP +45%！',
+      boomTitle: '真核大爆发', boomRateMult: 2.0, boomCostMult: 0.88,
+      boomDesc: '熬过大氧化洗礼！富氧海洋驱动 36 秒真核大爆发（全产出 ×2.0、器官造价 -12%）！'
+    },
+    snowball_earth: {
+      id: 'snowball_earth', order: 2, title: '雪球地球冰封', ageMa: 720,
+      scene: 'map_crisis_snowball',
+      warnSec: 38, peakSec: 30, boomSec: 40,
+      targetRes: 'atp',
+      basePopDrain: 0.036, baseResDrain: 0.026,
+      warnDesc: '全球冰盖正从两极合拢！倒计时结束前请囤积 ATP 血包并建造 Tier 2 抗逆护甲器官。',
+      peakDesc: '冰封严寒令代谢受阻、持续抽干种群与 ATP 储备！依靠护甲与能量血包硬扛过冰河峰期！',
+      boomTitle: '寒武纪生命大爆发', boomRateMult: 2.2, boomCostMult: 0.85,
+      boomDesc: '冰川轰然消融！富矿浅海引爆 40 秒寒武纪生命大爆发（全产出 ×2.2、器官造价 -15%）！'
+    },
+    cretaceous_impact: {
+      id: 'cretaceous_impact', order: 3, title: '末日小行星撞击', ageMa: 66,
+      scene: 'map_crisis_impact',
+      warnSec: 40, peakSec: 32, boomSec: 42,
+      targetRes: 'biomass',
+      basePopDrain: 0.042, baseResDrain: 0.028,
+      warnDesc: '巨型小行星已进入撞击轨道！请备齐 Tier 3 抗灾护甲与生物质储备迎战核冬天黑夜。',
+      peakDesc: '撞击尘埃遮蔽天日，持续重创种群与生物质！真菌享腐木狂欢 +40%、深海路线减伤 45%、翼龙承伤 +35%。',
+      boomTitle: '新生代霸主加冕', boomRateMult: 2.5, boomCostMult: 0.82,
+      boomDesc: '阳光重返大地！空旷生态位引爆 42 秒新生代霸主加冕期（全产出 ×2.5、器官造价 -18%）！'
+    }
+  };
 
+  // =========================================================================
+  // 9. 古气候洋流节律（纯环境律动，配合生态瓶日照与养分起伏）
+  // =========================================================================
   const EVO_SEASONS = [
-    { id: 'bloom',   name: '暖流繁盛期', rnaMult: 1.08, atpMult: 1.04 },
-    { id: 'thermal', name: '热泉活跃期', rnaMult: 1.00, atpMult: 1.12 },
-    { id: 'drift',   name: '洋流平缓期', rnaMult: 1.02, atpMult: 1.00 },
-    { id: 'chill',   name: '寒流沉降期', rnaMult: 0.94, atpMult: 0.96 }
+    { id: 'bloom',   name: '暖流繁盛期', sunMult: 1.12, nutMult: 1.08, rivalMult: 1.06, geneMult: 1.06, atpMult: 1.05 },
+    { id: 'thermal', name: '热泉涌升期', sunMult: 0.96, nutMult: 1.24, rivalMult: 1.02, geneMult: 1.02, atpMult: 1.10 },
+    { id: 'drift',   name: '洋流平缓期', sunMult: 1.02, nutMult: 1.00, rivalMult: 1.00, geneMult: 1.00, atpMult: 1.00 },
+    { id: 'chill',   name: '寒流沉降期', sunMult: 0.84, nutMult: 0.92, rivalMult: 0.94, geneMult: 0.95, atpMult: 0.94 }
   ];
-
-  const EVO_THREATS = {
-    cell:         { id: 'phage',        name: '红晶噬菌体',   hp: 3, drainPct: 0.18, lootRes: ['rna', 'dna'],               verb: '清除病毒' },
-    animal_early: { id: 'anomalocaris', name: '寒武纪奇虾',   hp: 4, drainPct: 0.18, lootRes: ['protein', 'biomass', 'dna'], verb: '驱赶奇虾' },
-    plant_early:  { id: 'grazer_urchin',name: '啃藻海胆群',   hp: 4, drainPct: 0.16, lootRes: ['rna', 'biomass', 'atp'],     verb: '驱散海胆' },
-    fungi_early:  { id: 'rival_mold',   name: '竞争霉菌团',   hp: 4, drainPct: 0.16, lootRes: ['protein', 'rna', 'biomass'], verb: '压制竞争菌' },
-    animal_land:  { id: 'land_predator',name: '荒野掠食兽',   hp: 5, drainPct: 0.18, lootRes: ['protein', 'biomass', 'atp'], verb: '反击掠食者' },
-    animal_sea:   { id: 'sea_nautiloid',name: '巨型直壳巨螺', hp: 5, drainPct: 0.18, lootRes: ['protein', 'biomass', 'dna'], verb: '击退巨螺' },
-    plant_adv:    { id: 'leaf_borer',   name: '食叶虫群',     hp: 5, drainPct: 0.16, lootRes: ['biomass', 'atp', 'dna'],     verb: '毒腺驱虫' },
-    fungi_adv:    { id: 'fungus_beetle',name: '食菌甲虫群',   hp: 5, drainPct: 0.16, lootRes: ['biomass', 'protein', 'dna'], verb: '化学驱虫' }
-  };
-
-  const EVO_ECO_EVENTS = [
-    {
-      id: 'hgt_window', name: '基因水平转移窗口', tag: '遗传奇遇',
-      desc: '周边解体菌群释放游离质粒与有利基因片段，迎来罕见的跨谱系水平基因转移窗口。',
-      burstRes: 'dna', burstLabel: '触发质粒复制共振', permKey: 'global', permAdd: 0.015, permLabel: '深度整合外源片段（永久总产出 +1.5%）'
-    },
-    {
-      id: 'meteor_organics', name: '陨石有机微粒降落', tag: '天外馈赠',
-      desc: '碳质球粒陨石在高层大气解体，富含氨基酸与核碱基的宇宙尘埃缓缓沉降。',
-      burstRes: 'protein', burstLabel: '定向合成外星氨基酸', permKey: 'cap', permAdd: 0.025, permLabel: '磷脂星尘结构强化（永久全上限 +2.5%）'
-    },
-    {
-      id: 'ocean_storm_mix', name: '古海洋风暴混合', tag: '大气翻涌',
-      desc: '超级气旋掀起深层上升流，把沉积千年的磷氮养分与矿物质翻涌上来。',
-      burstRes: 'biomass', burstLabel: '乘上升流抢占先机', permKey: 'global', permAdd: 0.015, permLabel: '锻造抗逆风暴基因（永久总产出 +1.5%）'
-    },
-    {
-      id: 'intertidal_niche', name: '潮间带新生态位', tag: '生态扩张',
-      desc: '板块抬升造就阳光充沛的浅滩潮间带，藏着尚未被竞争者占据的新生态位。',
-      burstRes: 'all', burstLabel: '派遣先锋群落拓殖', permKey: 'biomass', permAdd: 0.025, permLabel: '特化耐潮汐节律基因（永久生物质 +2.5%）'
-    },
-    {
-      id: 'symbiotic_bloom', name: '共生微生物集群', tag: '互利共生',
-      desc: '固氮蓝菌与化能微生物聚集成群，愿与宿主建立互利能量交换协议。',
-      burstRes: 'atp', burstLabel: '缔结能量共生协议', permKey: 'atp', permAdd: 0.025, permLabel: '铭刻长期共生通道（永久 ATP +2.5%）'
-    },
-    {
-      id: 'paleo_warm_spike', name: '古气候暖期突变', tag: '气候跃迁',
-      desc: '甲烷水合物短暂释放引发古气候暖期跃升，生化反应速率全面攀升。',
-      burstRes: 'all', burstLabel: '借暖期全速冲刺', permKey: 'cap', permAdd: 0.02, permLabel: '演化耐热蛋白折叠（永久全上限 +2%）'
-    }
-  ];
-  const EVO_ECO_EVENT_BY_ID = Object.fromEntries(EVO_ECO_EVENTS.map(e => [e.id, e]));
-  const ECO_MOMENTUM_CAPS = { global: 0.08, cap: 0.12, rna: 0.14, dna: 0.14, protein: 0.14, atp: 0.14, biomass: 0.14 };
 
   // =========================================================================
-  // 8. 星球地质矿脉词缀（8 种硬科幻行星地质特征，作用于 Era 1–3 地貌与副产）
+  // 10. 星球地质矿脉词缀（8 种硬科幻行星地质特征，作用于 Era 1–3 地貌与副产）
   // =========================================================================
   const PLANET_AFFIXES = [
     {
@@ -1303,27 +1226,43 @@
   function getStructureDisplayForEvo(def, ev) {
     if (!def) return { name: '', tag: '', desc: '', effectDesc: '' };
     const t = (ev && ev.techs) || {};
-    if (def.id === 'plt_canopy') {
+    if (def.id === 'mitochondrion' && t.aerobic_respiration) {
+      return {
+        name: '内共生线粒体',
+        tag: '有氧供能',
+        desc: '被收编的好氧内共生体，把游离氧转化为澎湃 ATP，大氧化毒潮伤害骤降！',
+        effectDesc: 'ATP +2.35/秒 · ATP 上限 +80（已原地升维）'
+      };
+    }
+    if (def.id === 'plt_xylem' && (t.plant_kelp || t.leaf_laminarian)) {
+      return {
+        name: '浮囊导流髓部',
+        tag: '海洋导流',
+        desc: '柔韧中空藻茎与气体浮囊输送养分并托举叶片沐浴海面阳光。',
+        effectDesc: def.effectDesc
+      };
+    }
+    if (def.id === 'plt_canopy_roots') {
       if (t.plant_carnivorous || t.leaf_dionaean) {
-        return { name: '捕虫夹阵', tag: '捕虫', desc: '灵敏带齿的捕虫夹连成一片，既晒太阳又能合拢捕虫补肥。', effectDesc: def.effectDesc };
+        return { name: '捕虫夹阵与诱蜜叶', tag: '捕虫拓殖', desc: '灵敏带齿的捕虫夹连成一片，既晒太阳又能合拢捕虫补肥、扩张生态位。', effectDesc: def.effectDesc };
       }
       if (t.plant_succulent || t.leaf_cactoid) {
-        return { name: '厚皮储水茎', tag: '储水', desc: '肥厚多汁的绿色肉质茎，锁住每一滴雨水持续光合生长。', effectDesc: def.effectDesc };
+        return { name: '厚皮储水茎与浅须根', tag: '荒漠储水', desc: '肥厚绿色肉质茎配合广布浅须根，暴雨一落瞬间吸干储水称霸荒漠。', effectDesc: def.effectDesc };
       }
       if (t.plant_kelp || t.leaf_laminarian) {
-        return { name: '巨藻浮叶冠', tag: '光合', desc: '由气囊托到海面的绵长巨藻叶片，尽收整片海域阳光。', effectDesc: def.effectDesc };
+        return { name: '巨藻浮叶冠林', tag: '海底林冠', desc: '由气囊托到海面的绵长巨藻叶片构成海底立体森林，尽收整片海域阳光。', effectDesc: def.effectDesc };
       }
     }
-    if (def.id === 'plt_defense') {
+    if (def.id === 'plt_bark_resin') {
       if (t.plant_carnivorous || t.leaf_dionaean) {
-        return { name: '捕虫毒腺与诱捕', tag: '捕虫防啃', desc: '散发蜜香诱捕飞虫并分泌酸液消化养分、驱赶害虫。', effectDesc: def.effectDesc };
+        return { name: '捕虫毒腺与诱捕', tag: '捕虫护甲', desc: '散发蜜香诱捕猎物并分泌酸液消化养分、筑起化学防线。', effectDesc: def.effectDesc };
       }
       if (t.plant_succulent || t.leaf_cactoid) {
-        return { name: '荒漠刺甲', tag: '防啃抗虫', desc: '密布坚硬尖刺，自动挡住啃食害虫并锁住宝贵水分。', effectDesc: def.effectDesc };
+        return { name: '荒漠刺甲', tag: '抗旱护甲', desc: '密布坚硬尖刺与蜡质厚皮，大幅降低蒸腾损耗并硬扛极端灾变。', effectDesc: def.effectDesc };
       }
     }
-    if (def.id === 'fng_fruiting' && (t.fungi_lichen || t.leaf_lichenoid)) {
-      return { name: '共生叶状体', tag: '共生', desc: '真菌与绿藻紧密交织的耐旱叶状体，贴着裸岩也能稳健扩张。', effectDesc: def.effectDesc };
+    if (def.id === 'fng_fruiting_body' && (t.fungi_lichen || t.leaf_lichenoid)) {
+      return { name: '共生耐旱叶状体', tag: '共生拓殖', desc: '真菌与绿藻紧密交织的耐旱叶状体，贴着冰原裸岩也能稳健扩张。', effectDesc: def.effectDesc };
     }
     return { name: def.name, tag: def.tag, desc: def.desc, effectDesc: def.effectDesc };
   }
@@ -1354,13 +1293,12 @@
     LEAF_BY_SPECIES,
     EFFECT_RULES,
     EFFECT_DEFAULTS,
-    EVO_CRISES,
-    GENE_CHANNELS,
+    EVO_BIOMES,
+    EVO_BIOME_BY_ID,
+    EVO_FEEDING_RULES,
+    EVO_CATACLYSM_ORDER,
+    EVO_CATACLYSMS,
     EVO_SEASONS,
-    EVO_THREATS,
-    EVO_ECO_EVENTS,
-    EVO_ECO_EVENT_BY_ID,
-    ECO_MOMENTUM_CAPS,
     PLANET_AFFIXES,
     AFFIX_BY_ID,
     getPathToEvoNode,

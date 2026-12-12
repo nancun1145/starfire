@@ -20,44 +20,31 @@ function runSpeciesSimulation(speciesId, opts) {
   const milestones = { era0Sec: 0, era1Sec: null, era2Sec: null, era3Sec: null, totalSec: null };
   let peakGlobalMult = 1.0;
 
-  // 若开启 Era 0，用真实点击 + 3阶40座身体构造 + 97古生物节点 + 6场灭绝危机 + 3基因通道 + 生态奇遇玩通 Era 0
+  // 若开启 Era 0，用真实点击 + A1活体种群×5生态带 + B动态生态瓶 + 3资源 + 32器官 + 3场冰汽式大考玩通 Era 0
   if (includeEra0) {
     const evoPath = D.getEvolutionPathForSpecies(speciesId);
-    const evoPathSet = new Set(evoPath);
     let t0 = 0;
     while (eng.state.era === 0 && t0 < 3600) {
       const ui0 = eng.getUISnapshot();
       const ev = ui0.evolution;
 
-      // 1. 优先驱逐外敌与处理生态三选一事件
-      if (ev.activeThreat) {
-        eng.dispatch({ type: 'evo_hit_threat' });
-      }
-      if (ev.ecoEvent) {
-        const ch1 = ev.ecoEvent.choices[1];
-        if (ch1 && ch1.affordable) eng.dispatch({ type: 'evo_resolve_eco', choiceIdx: 1 });
-        else eng.dispatch({ type: 'evo_resolve_eco', choiceIdx: 2 });
-      }
-
-      // 2. 自由基因点动态分配（平衡覆盖复制/生长/供能+上限）
-      if (ev.genes.unlocked && ev.genes.free > 0) {
-        const chs = ev.genes.channels.slice().sort((a, b) => a.value - b.value);
-        eng.dispatch({ type: 'evo_gene', channelId: chs[0].id, delta: 1 });
-      }
-
-      // 3. 若大灭绝危机可立即渡过，立刻渡过
-      if (ev.activeCrisis && ev.activeCrisis.affordable) {
-        eng.dispatch({ type: 'evo_resolve_crisis' });
-        if (eng.state.era !== 0) break;
-      }
-
-      // 4. 沿目标物种精确古生物谱系推进可负担节点（或抵达终点直接神经觉醒）
+      // 1. 若已抵达终点物种且不在灭绝峰期，立即觉醒
       if (ev.canAwaken) {
         eng.dispatch({ type: 'evo_awaken', habitat: o.habitat });
         if (eng.state.era !== 0) break;
       }
+
+      // 2. 沿目标物种精确古生物谱系推进可负担节点（优先有氧呼吸化解大氧化！）
       let advancedNode = false;
-      for (const nid of evoPath) {
+      const priorityNodes = evoPath.slice();
+      if (ev.cataclysm && ev.cataclysm.id === 'great_oxidation' && !eng.state.evo.techs.aerobic_respiration) {
+        const ai = priorityNodes.indexOf('aerobic_respiration');
+        if (ai > 0) {
+          priorityNodes.splice(ai, 1);
+          priorityNodes.unshift('aerobic_respiration');
+        }
+      }
+      for (const nid of priorityNodes) {
         if (eng.state.evo.techs[nid]) continue;
         if (SIM.formulas.isEvoNodeAvailable(eng.state.evo, nid)) {
           const r = eng.dispatch({ type: 'evo_node', nodeId: nid });
@@ -71,7 +58,7 @@ function runSpeciesSimulation(speciesId, opts) {
         continue;
       }
 
-      // 5. 计算当前首要目标（优先阻断危机或前置已满危机，其次目标谱系下一个可用节点）
+      // 3. 计算目标谱系下一节点成本
       const uiNow = eng.getUISnapshot();
       const evNow = uiNow.evolution;
       if (evNow.canAwaken) {
@@ -80,35 +67,28 @@ function runSpeciesSimulation(speciesId, opts) {
       }
 
       let targetCost = null;
-      if (evNow.activeCrisis && evNow.activeCrisis.reqMet) {
-        targetCost = evNow.activeCrisis.cost;
-      } else {
-        for (const nid of evoPath) {
-          if (eng.state.evo.techs[nid]) continue;
-          if (SIM.formulas.isEvoNodeAvailable(eng.state.evo, nid, true)) {
-            targetCost = SIM.formulas.getEvoNodeCost(eng.state, nid);
-            break;
-          }
+      for (const nid of priorityNodes) {
+        if (eng.state.evo.techs[nid]) continue;
+        if (SIM.formulas.isEvoNodeAvailable(eng.state.evo, nid)) {
+          targetCost = SIM.formulas.getEvoNodeCost(eng.state, nid);
+          break;
         }
       }
 
-      // 6. 适度拟人手点（前中期补短板，严格走守恒点击接口）
+      // 4. 适度拟人手点（3 资源严格守恒催化）
       const st = SIM.formulas.computeEvoStats(eng.state);
       const resMap = Object.fromEntries(evNow.resources.map(r => [r.id, r]));
-      if ((eng.state.evo.rna || 0) < 25 || (st.rates.rna || 0) < 1.5) {
-        eng.dispatch({ type: 'evo_click', target: 'rna' });
+      if ((eng.state.evo.gene || 0) < 25 || (st.rates.gene || 0) < 1.8) {
+        eng.dispatch({ type: 'evo_click', target: 'gene' });
       }
-      if (targetCost && targetCost.dna && (eng.state.evo.dna || 0) < targetCost.dna && (st.rates.dna || 0) < 2.0) {
-        eng.dispatch({ type: 'evo_click', target: 'dna' });
+      if (evNow.clicks.atpUnlocked && targetCost && targetCost.atp && (eng.state.evo.atp || 0) < targetCost.atp && (st.rates.atp || 0) < 2.2) {
+        eng.dispatch({ type: 'evo_click', target: 'atp' });
       }
-      if (evNow.clicks.proteinUnlocked && targetCost && targetCost.protein && (eng.state.evo.protein || 0) < targetCost.protein && (st.rates.protein || 0) < 2.0) {
-        eng.dispatch({ type: 'evo_click', target: 'protein' });
-      }
-      if (evNow.clicks.biomassUnlocked && targetCost && targetCost.biomass && (eng.state.evo.biomass || 0) < targetCost.biomass && (st.rates.biomass || 0) < 2.0) {
+      if (evNow.clicks.biomassUnlocked && (((targetCost && targetCost.biomass && (eng.state.evo.biomass || 0) < targetCost.biomass) || (eng.state.evo.biomass || 0) < 60) && (st.rates.biomass || 0) < 2.2)) {
         eng.dispatch({ type: 'evo_click', target: 'biomass' });
       }
 
-      // 7. 智能建造当前阶位身体构造：先破任何上限硬墙，再补短板产率/基因点/防卫
+      // 5. 智能建造当前阶 4 座地道生物学器官（破上限硬墙 + 预警期优先抗逆护甲 + 爆发期享造价折扣）
       let capBottleneckRes = null;
       if (targetCost) {
         for (const [rk, rv] of Object.entries(targetCost)) {
@@ -118,8 +98,6 @@ function runSpeciesSimulation(speciesId, opts) {
           }
         }
       }
-
-      // 找出等待时间最长的瓶颈资源
       let slowestRes = null;
       let slowestEta = 0;
       if (targetCost) {
@@ -132,36 +110,40 @@ function runSpeciesSimulation(speciesId, opts) {
         }
       }
 
-      // 挑出最具性价比的当前阶构造
+      const inWarning = !!(evNow.cataclysm && evNow.cataclysm.phase === 'warning');
+      const inBoom = !!(evNow.cataclysm && evNow.cataclysm.phase === 'boom');
+
       let bestStruct = null;
       let bestScore = -1;
       for (const sItem of evNow.activeStructs) {
         if (!sItem.affordable) continue;
         const def = D.EVO_STRUCT_BY_ID[sItem.id];
         if (!def) continue;
-        // 若不卡上限且目标 12 秒内就能自然攒满，就别乱花目标关键资源
-        if (!capBottleneckRes && slowestEta > 0 && slowestEta <= 12) continue;
+        const eff = SIM.formulas.getEvoStructEff(def, eng.state.evo);
+        // 若不卡上限且不处预警备战且目标 12s 内自然攒满，则留资源冲节点
+        if (!capBottleneckRes && !inWarning && slowestEta > 0 && slowestEta <= 12) continue;
 
         let score = 0;
         if (capBottleneckRes) {
-          if (def.caps && def.caps[capBottleneckRes]) score += 100 + def.caps[capBottleneckRes];
-          if (def.capAllPct) score += 90 + def.capAllPct * 300;
+          if (eff.caps && eff.caps[capBottleneckRes]) score += 110 + eff.caps[capBottleneckRes];
+          if (def.capAllPct) score += 95 + def.capAllPct * 320;
+          if (evNow.clicks.biomassUnlocked && (st.rates.biomass || 0) < 1.0 && eff.rates && eff.rates.biomass) score += 85;
         } else {
-          // 优先新阶位刚解锁的 0~2 级高性价比构造
-          if (sItem.count < 2) score += 35;
-          else if (sItem.count < 4) score += 18;
-          else if (sItem.count < 6) score += 8;
+          if (sItem.count < 2) score += 38;
+          else if (sItem.count < 4) score += 20;
+          else if (sItem.count < 6) score += 9;
           else score += 1;
 
-          if (slowestRes && def.rates && def.rates[slowestRes]) score += 40 + def.rates[slowestRes] * 20;
-          if (slowestRes && def.caps && def.caps[slowestRes] && (resMap[slowestRes] && resMap[slowestRes].amount > resMap[slowestRes].cap * 0.85)) {
-            score += 25;
+          if (inWarning && def.defenseLv && sItem.count < 4) score += 65;
+          if (inBoom && sItem.count < 6) score += 18;
+          if (slowestRes && eff.rates && eff.rates[slowestRes]) score += 45 + eff.rates[slowestRes] * 22;
+          if (slowestRes && eff.caps && eff.caps[slowestRes] && (resMap[slowestRes] && resMap[slowestRes].amount > resMap[slowestRes].cap * 0.85)) {
+            score += 28;
           }
-          if (def.genePts && sItem.count < 5) score += 22;
-          if (def.globalPct && sItem.count < 5) score += 20;
-          if (def.defenseLv && sItem.count < 2) score += 18;
-          // 避免无限买超高价老构造拖慢节奏
-          if (sItem.count >= 7) score -= 30;
+          if (def.carryPct && sItem.count < 5) score += 26;
+          if (def.globalPct && sItem.count < 5) score += 24;
+          if (def.defenseLv && sItem.count < 3) score += 22;
+          if (sItem.count >= 7) score -= 32;
         }
         if (score > bestScore) { bestScore = score; bestStruct = sItem; }
       }
@@ -200,12 +182,11 @@ function runSpeciesSimulation(speciesId, opts) {
       if (!ok) eng.dispatch({ type: 'resolve_event', optionId: 'enforce' });
     }
 
-    // 3. 支柱 ① 自动勘探新地貌 + 精采切换
+    // 3. 支柱 ① 自动勘探新地貌 + 资本投资升级 Lv.1 → Lv.2 → Lv.3
     const ui = eng.getUISnapshot();
     if (ui.survey.unlocked && !ui.survey.expeditionRunning && ui.survey.undiscoveredCount > 0) {
       eng.dispatch({ type: 'survey_expedition' });
     }
-    // 根据时代挑选最优地貌节点并切换精采（补陶土/锡砂/硅砂与样本）
     if (ui.survey.unlocked) {
       const desiredNodes = s.era === 1
         ? ['copper_vein', 'clay_shoal', 'flint_outcrop', 'alluvial_grove']
@@ -218,9 +199,9 @@ function runSpeciesSimulation(speciesId, opts) {
       }
       for (const want of picked) {
         if (!s.activeNodes.includes(want)) eng.dispatch({ type: 'toggle_node', nodeId: want });
-        if (ui.survey.canModeSwitch) {
-          const wantMode = ['flint_outcrop', 'clay_shoal', 'tin_placer', 'quartz_ridge', 'fossil_bed'].includes(want) ? 'precision' : 'coarse';
-          if (s.nodeModes[want] !== wantMode) eng.dispatch({ type: 'set_node_mode', nodeId: want, mode: wantMode });
+        const nodeUi = ui.survey.nodes.find(x => x.id === want);
+        if (nodeUi && nodeUi.upgradeAffordable) {
+          eng.dispatch({ type: 'upgrade_node', nodeId: want });
         }
       }
     }
@@ -261,7 +242,7 @@ function runSpeciesSimulation(speciesId, opts) {
       }
     }
 
-    // 6. 支柱 ④ 商帮订单接单/交单 + 走廊驻留 + 整合
+    // 6. 支柱 ④ 商帮订单接单/交单 + 实体驻外建设（商馆/联合学社） + 整合
     if (ui.trade.unlocked) {
       for (const ord of ui.trade.activeContracts) {
         if (ord.canDeliver) eng.dispatch({ type: 'deliver_contract', contractId: ord.id });
@@ -280,9 +261,13 @@ function runSpeciesSimulation(speciesId, opts) {
         for (const p of ui.trade.polities) {
           if (p.canUnify) eng.dispatch({ type: 'unify_polity', polityId: p.id, mode: 'influence' });
           else if (p.canBuyout) eng.dispatch({ type: 'unify_polity', polityId: p.id, mode: 'buyout' });
-          else if (!p.unified && p.posture === 'idle' && ui.trade.usedCorridors < ui.trade.maxCorridorSlots) {
-            eng.dispatch({ type: 'set_corridor_posture', polityId: p.id, posture: p.id === 'river_league' ? 'academic_exchange' : 'trade_monopoly' });
-            ui.trade.usedCorridors++;
+          for (const op of p.outposts) {
+            if (!op.built && op.affordable) {
+              eng.dispatch({ type: 'build_outpost', polityId: p.id, outpostId: op.id });
+            }
+          }
+          if (!p.unified && p.raidCd <= 0 && p.estWinChance >= 65 && (s.jobs.soldier || 0) >= 1) {
+            eng.dispatch({ type: 'launch_raid', polityId: p.id });
           }
         }
       }
@@ -321,10 +306,25 @@ function runSpeciesSimulation(speciesId, opts) {
       }
     }
 
-    // 10. 支柱 ② 物理仓容智能切换
-    const needCapBoost = ui.techsAvailable.some(tk => Object.entries(tk.cost).some(([r, v]) => D.BASE_RES_BY_ID[r] && D.BASE_RES_BY_ID[r].storageType === 'bulk' && v > (comp.caps[r] || 0)));
-    const wantPreset = (s.res.food || 0) < 18 ? 'eco_safe' : (needCapBoost ? 'build_surge' : 'balanced');
-    if (s.storagePreset !== wantPreset) eng.dispatch({ type: 'set_storage_preset', presetId: wantPreset });
+    // 10. 支柱 ② 通用仓库滑条动态调配（哪项物资卡科技上限就实时拉高其滑条权重！）
+    const capBlockedRes = new Set();
+    for (const tk of ui.techsAvailable) {
+      for (const [r, v] of Object.entries(tk.cost || {})) {
+        if (D.BASE_RES_BY_ID[r] && D.BASE_RES_BY_ID[r].storageType === 'bulk' && v > (comp.caps[r] || 0)) {
+          capBlockedRes.add(r);
+        }
+      }
+    }
+    const needCapBoost = capBlockedRes.size > 0;
+    if (ui.storagePool.unlocked) {
+      for (const r of ui.resources) {
+        if (r.storageType !== 'bulk') continue;
+        const wantW = capBlockedRes.has(r.id) ? 9 : (r.id === 'food' && (s.buildings.cellar || 0) >= 2 ? 1 : (r.isWaste ? 1 : 2));
+        if (r.allocWeight !== wantW) {
+          eng.dispatch({ type: 'set_warehouse_alloc', resId: r.id, weight: wantW });
+        }
+      }
+    }
 
     // 11. 智能建造策略（高蠕变停建，优先接力新建筑 + 补齐知识上限 & 仓容 & 金库 & 人口）
     const nextKnowGoal = ui.techsAvailable.reduce((m, tk) => (tk.cost.knowledge ? Math.min(m, tk.cost.knowledge) : m), Infinity);
@@ -347,9 +347,12 @@ function runSpeciesSimulation(speciesId, opts) {
       buildPriorities.push('treasury_bank', 'tenement', 'townhouse', 'harbor_wharf', 'amphitheatre', 'barter_post');
       if (s.techs.canal_toll_project) eng.dispatch({ type: 'invest_project', projectId: 'proj_canal_toll', pct: 25 });
     }
-    // 11d. 缺仓容
-    if (needCapBoost || comp.storagePool.usedVol > comp.storagePool.totalBulkVol * 0.82) {
-      buildPriorities.push('iron_warehouse', 'timber_storehouse', 'amphora_depot', 'cellar');
+    // 11d. 缺仓容（粮仓仅扩粮食，通用仓库扩全物资池！）
+    if (needCapBoost || comp.storagePool.usedVol > comp.storagePool.totalBulkVol * 0.80) {
+      buildPriorities.push('iron_warehouse', 'timber_storehouse', 'amphora_depot');
+    }
+    if ((s.res.food || 0) > (comp.caps.food || 160) * 0.88 && (s.buildings.cellar || 0) < 3) {
+      buildPriorities.push('cellar');
     }
     // 11e. 缺人口 → 按新接力住宅优先
     if (needPop) {

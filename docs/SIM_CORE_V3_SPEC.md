@@ -7,24 +7,24 @@
 
 ## 一、V3 核心架构升级总览
 
-1. **完整原版风味 Era 0 史前演化（深度学习并纯逻辑重构自原版《星火》史前设计）+ 星球地质词缀**：
-   - **5 阶渐进生物资源**：`RNA → DNA → 蛋白质 → ATP → 生物质`（进入多细胞后按动物/植物/真菌动态命名，4 种手动催化操作严格前置原料守恒）；
-   - **3 阶多形态身体构造（40 座结构 × 8 大形态域）**：`细胞构造(7)` → `多细胞早期躯体（动物6 / 植物5 / 真菌5）` → `进阶躯体（陆生5 / 海生4 / 进阶植物4 / 进阶真菌4）`；每次跨阶时，**前代所有已建构造自动固化为底层基础（产出/上限/基因点/防卫/总倍率永久保留）**，新形态躯体从 Lv.0 重新搭建；
-   - **97 个数据驱动古生物进化节点（40 亿年前冥古宙 → 新生代 23 个终点物种 `isLeaf`）**：
-     - **全物种共通细胞期（0 早熟分叉）**：`形成细胞 → 合成蛋白质 & DNA 复制 → 免疫防御 & 摆尾游动 → 真核细胞 → 有氧呼吸`，全物种 100% 一致；
-     - **17 组互斥生态分岔**：自真核细胞后的「生命大分岔（动物 / 植物 / 真菌）」起步，历经寒武纪身体蓝图、登陆/留海、羊膜卵、哺乳/蜥形、真菌/地衣、维管/巨藻等真实古生物谱系直至 23 个终点物种；
-   - **6 场地质大灭绝危机 + 3 大自由基因通道 + 天敌袭扰与自动防卫 + 6 项三选一生态奇遇**：大氧化危机、全球冰封、奥陶纪冰期、泥盆纪缺氧（海藻减伤）、二叠纪大灭绝（地衣减伤）、白垩纪小行星（真菌享腐木盛宴 +30% 生物质 / 翼龙重挫 -55%）；
-   - **史前隔离铁律**：Era 0 初期 0 分叉，且 Era 0 节点效果、危机适应、基因加点与生态动量**100% 仅作用于 Era 0 自身**，步入 Era 1 后文明特质 100% 仅取决于最终定型物种（及其落脚群系与星球地质词缀）；同时保留 `skipEvolution` 直入接口用于快速测试。
+1. **硬科幻生物圈 Era 0 史前演化（A1 活体种群承载力 + B 动态生态瓶融合版）+ 星球地质词缀**：
+   - **活体种群 Verhulst S 型繁殖 × 5 阶行星生态带承载力 K**：种群遵循 $dN/dt = r \cdot N \cdot (1 - (N + \alpha C)/K) \cdot f_{\text{feed}} - D_{\text{cataclysm}}$，依次冲破 5 阶生境天花板（`海底热泉口 150 → 浅海光亮带 1,600 → 寒武纪浅礁与深渊 18,000 → 潮间带与海陆前沿 140,000 → 行星大陆/远洋霸主带 1,000,000`），每突破一阶即触发 10 倍种群扩散并以 `1 + 0.36 × log10(1 + N)` 驱动代谢乘区；
+   - **动态行星生态瓶 × 动/植/菌三界物理改写养分法则**：生态瓶实时演替 `化学汤 / 原生竞争者 / 腐殖质 / 日照与大气氧`；细胞期吃化学汤、动物界捕食原生竞争者、植物界光合吃日照释氧、真菌界几丁质腐生分解腐殖质（逢灾反旺）；
+   - **3 阶核心生物资源**：`遗传物质`（原始核酸 / 双螺旋基因 / 真核染色体）→ `ATP` → `生物质`（血肉组织 / 枝叶组织 / 菌丝实体），手动催化严格前置原料守恒；
+   - **3 阶 32 座地道生物学命名器官（8 域 × 每域 4 座，同屏仅 4 座）**：`跨膜质子泵` 在达成 `有氧呼吸` 后原地升维为 `内共生线粒体`；跨阶时前代已建器官全部永久固化为底层基础（产率 / 上限 / 承载力 K / 抗逆护甲永久保留）；
+   - **97 个数据驱动古生物进化节点（40 亿年前 → 新生代 23 个路径决定终点物种 `isLeaf`）**：真核细胞前全物种 100% 一致（0 早熟分叉），自「生命大分岔」起经 17 组互斥生态抉择通往 23 物种；
+   - **3 场冰汽时代式地质大灭绝大考（预警倒计时 → 峰期真实折损 → 灾后辐射大爆发）**：`大氧化毒潮`（有氧呼吸减伤 72% 且 ATP +45% → `真核大爆发`）、`雪球地球冰封`（抗寒与护甲硬扛 → `寒武纪生命大爆发`）、`末日小行星撞击`（真菌腐木狂欢 +40% / 深海 -45% / 翼龙 +35% → `新生代霸主加冕`），彻底取消过路费按钮、姿态切换、自由基因滑条与打地鼠式骚扰；须抵达终点物种且渡过全部 3 场地质大考峰期后方可加冕觉醒；
+   - **史前隔离铁律**：Era 0 初期 0 分叉，且 Era 0 一切器官、种群与辐射爆发加成**100% 仅作用于 Era 0 自身**，步入 Era 1 后文明特质 100% 仅取决于最终定型物种（及其落脚群系与星球地质词缀）；同时保留 `skipEvolution` 直入接口用于快速测试。
 2. **双轨数值架构：高分化蠕变 + 老建筑纵向演化 × 38 座新建筑横向接力**：
    - 取消旧版“27 座建筑换 3 套皮 + 温吞 1.24–1.38 单一蠕变”；
    - 粗放初阶建筑采用 **1.58–1.74 高蠕变**，中坚接力建筑采用 **1.28–1.48 且支持同建筑内非对称原料蠕变**，扩容与分期工程采用 **1.06–1.24**；
    - 老建筑支持 4 种真实纵向演化（`evolutions[]`）：**降蠕变系数破墙**、**建造成本换料**、**跨座数阈值追加新料**、**功能升维**（如水车磨坊升级后兼供机械动力、民居加户籍金库上限、采石坑析出副产）；
    - 彻底扩充知识（5 类互补建筑：学社/档案馆/书院/观象台/印刷坊）与金币（5 条创收建筑网：易物栈/票号/货港/剧场文旅/工艺品作坊）。
-3. **移除无感的「耐储干粮 (`rations`)」，确立 5 大全期贯穿原创微策略支柱 + 实证科研联动**：
-   - **支柱 ① 地貌勘探 × 精采/粗放开发**：随勘探与深探发现真实地貌节点，有限开发营位随时切换节点及「粗放主产 / 精采副产」模式；
-   - **支柱 ② 物理仓容池（m³）× 战略配额盘**：仓储建筑统一注入全国物理仓容池（物料带真实密度 `vol`），支持一键「均衡 / 基建攻坚 / 订单冲刺 / 过冬安全」战略倾斜及单品钉选；
+3. **移除无感的「耐储干粮 (`rations`)」，确立 5 大全期贯穿写实微策略支柱 + 实证科研联动**：
+   - **支柱 ① 地貌勘探 × 阶梯工程投资**：勘探队发现真实地貌节点，初始为 `Lv.1 粗放露采`；随科技进步投入真实金币与建材升级为 `Lv.2 精采洗选工程` 与 `Lv.3 深层工业矿井`（彻底去除零成本免费粗/精切换！），解锁伴生副产与实证样本；
+   - **支柱 ② 固定专属仓容 + 通用仓库（m³）自由滑条分配**：每种大宗物资均拥有固定基础仓容，专属仓储建筑（如 `专属粮仓地窖` 仅扩 `foodCap`）不占用通用仓库；通用仓库建筑（陶瓮通用仓库 / 青铜架构货栈 / 铁箍大宗货仓 / 河海货港）统一注入全国 `m³` 仓容池，由玩家按每项物资 `0..10` 滑条严格守恒分配（`∑ allocatedVol === totalBulkVol`）；
    - **支柱 ③ 产业网完整度 × 三域生态脉搏**：将主产物、副产物与废料（草木灰 `ash`、矿渣 `slag`、木/煤焦油 `tar`、硅砂 `silica`）编织为闭环产业网，实时结算「产业网完整度（0–100%）」驱动全网协同增效与实证样本产出，联动地表肥力 / 流域水文 / 大气清晰度三域生态红利与透支策略；
-   - **支柱 ④ 动态商帮大订单 × 走廊驻留博弈**：3 个周边势力随动态供需事件刷新限时大宗订单，支持派驻商队/使团/驻军持续控盘，保留透明胜率可控风险的战术突袭；
+   - **支柱 ④ 动态商帮大订单 × 实体驻外建设（3A）**：3 个周边势力随动态供需事件刷新限时大宗订单（交付 +18% 影响力），支持耗资修建实体 **「驻外商馆」** 与 **「联合学社」** 持续产出顺差/知识/样本并推高影响力，配合可控风险的战术快掠（胜 +22% 影响力）完成和平整合或买断；
    - **支柱 ⑤ 三层文明制度（根本体制 + 可重组分域法典槽 & 法典共振 + 临时紧急法令）× 四大社会阶级**：正式统一替代旧版静态教义与扁平政体；Era 2 起自动按经济结构涌现农耕劳工 / 工匠技师 / 商贾市民 / 学者工程师四大阶级，以「话语权 × 满意度」驱动阶级黄金红利与真实动态阶级请愿事件；
    - **配套科研联动 · 实证样本催化**：4 大领域实证样本（地矿/生物/工程/社会），二选一用于「实验破壁（直减当前科技 25% 知识门槛并注入进度）」或「永久入馆（扩知识上限与学者效率）」。
 4. **ARPA 式 `1% / 10% / 25%` 分期工程**：
@@ -41,18 +41,18 @@
 ## 二、四轨零冲突接口契约（`schemaVersion: "3.0.0"`）
 
 - **唯一写入口**：`engine.dispatch(action)`
-  - Era 0：`evo_click`, `evo_buy`, `evo_node`, `evo_resolve_crisis`, `evo_gene`, `evo_hit_threat`, `evo_resolve_eco`, `evo_awaken`, `skip_evolution`
-  - 采集与建造：`gather`, `build`, `queue_build`, `remove_queue`, `craft`, `set_job`, `auto_balance_jobs`
+  - Era 0：`evo_click`, `evo_buy`, `evo_node`, `evo_awaken`, `skip_evolution`
+  - 采集与建造：`gather`, `build`, `queue_build`, `remove_queue`, `craft`, `set_job`
   - 科研与实证：`research`, `specimen_breakthrough`, `specimen_archive`
-  - 支柱 ① 地貌：`survey_expedition`, `toggle_node`, `set_node_mode`
-  - 支柱 ② 仓容：`set_storage_preset`, `toggle_pin_resource`
+  - 支柱 ① 地貌：`survey_expedition`, `toggle_node`, `upgrade_node`
+  - 支柱 ② 仓容：`set_warehouse_alloc`
   - 支柱 ③ 产业网：`set_process_route`
-  - 支柱 ④ 商帮走廊：`market_trade`, `accept_contract`, `deliver_contract`, `set_corridor_posture`, `launch_raid`, `unify_polity`
+  - 支柱 ④ 商帮与驻外：`market_trade`, `accept_contract`, `deliver_contract`, `build_outpost`, `launch_raid`, `unify_polity`
   - 支柱 ⑤ 制度与阶级：`set_tax`, `set_regime`, `equip_charter`, `unequip_charter`, `trigger_decree`, `resolve_event`
   - 分期与重置：`invest_project`, `prestige_reset`, `buy_crispr`, `set_challenges`
 - **`Sim → Scene` (`getVisualSnapshot()`)**：
-  - `schemaVersion, era, habitat, planetBiome, planetAffix, layer, zoneStages (0/1/2), zoneProgress, zoneEraStyle, buildingTiers, weather, season, dayProgress, wonderStages, eco (biomass/hydro/atmo), webIntegrity, activeEvents`
+  - `schemaVersion, era, habitat, planetBiome, planetAffix, layer, zoneStages (0/1/2), zoneProgress, zoneEraStyle, buildingTiers, weather, season, dayProgress, wonderStages, eco (biomass/hydro/atmo), webIntegrity, activeEvents`（Era 0 附带 `evoBiomeId, evoPop, evoCarryingCap, evoOxygen, evoStage, evoTier, evoRealm, ageMa, kingdom`）
 - **`Sim → Audio` (`drainAudioEvents()`)**：
-  - 结构化增量音效事件数组（`era_advance`, `evo_awaken`, `building_built`, `building_evolved`, `tech_researched`, `charter_resonance`, `contract_completed`, `project_stage`, `eco_alert`, `prestige_reset` 等）。
+  - 结构化增量音效事件数组（`cataclysm_warning`, `cataclysm_peak`, `cataclysm_boom`, `era_advance`, `evo_awaken`, `building_built`, `tech_researched`, `charter_resonance`, `contract_completed`, `project_stage`, `eco_alert`, `prestige_reset` 等）。
 - **`Sim → UI` (`getUISnapshot()`)**：
-  - 经过严格零剧透状态机过滤后的全量只读视图，含完整透明产率/上限/士气/生态/阶级/产业网 `breakdown` 与倒计时信息。
+  - 经过严格零剧透状态机过滤后的全量只读视图，含完整透明产率/上限/专属与通用仓容/士气/生态/阶级/产业网 `breakdown` 与倒计时信息。

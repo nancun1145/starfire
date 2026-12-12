@@ -23,7 +23,7 @@
       id: 'settlement', era: 1, domain: 'eng', prereqs: ['stone_tools'],
       name: '定居窝棚与地窖', oceanName: '浅礁贝巢与储窖',
       cost: { lumber: 18, stone: 12 },
-      eff: '解锁定居窝棚(+1口)与储物地窖，激活「物理仓容池 (m³)」'
+      eff: '解锁定居窝棚(+1口)与专属粮仓地窖，激活「通用仓库池 (m³)」自由滑条分配'
     },
     {
       id: 'oral_tradition', era: 1, domain: 'soc', prereqs: ['settlement'],
@@ -47,7 +47,7 @@
       id: 'quarrying', era: 1, domain: 'geo', prereqs: ['stone_tools', 'oral_tradition'],
       name: '露头采石与精采分选', oceanName: '玄武采掘与分选',
       cost: { knowledge: 20, lumber: 24, tools: 2 },
-      eff: '解锁浅层采石坑、采石工岗位与地貌节点「粗放 / 精采」模式切换'
+      eff: '解锁浅层采石坑、采石工岗位与地貌节点「Lv.2 精采洗选工程」资本投资升级'
     },
     {
       id: 'forestry_camp', era: 1, domain: 'bio', prereqs: ['quarrying'],
@@ -83,7 +83,7 @@
       id: 'amphora_storage', era: 1, domain: 'eng', prereqs: ['pottery_kiln', 'weaving_craft'],
       name: '陶瓮标准化储运', oceanName: '浮囊标准化储运',
       cost: { knowledge: 96, pottery_brick: 8, fabric: 4 },
-      eff: '老建筑演化：地窖石料换陶砖且降蠕变 -0.06；解锁接力「陶瓮货棚(+460 m³)」'
+      eff: '老建筑演化：专属粮仓地窖换陶砖且降蠕变 -0.06；解锁通用「陶瓮货棚(+620 m³)」'
     },
     {
       id: 'pasture_taming', era: 1, domain: 'bio', prereqs: ['hunting_craft', 'farming'],
@@ -168,9 +168,9 @@
     },
     {
       id: 'river_port', era: 2, domain: 'soc', prereqs: ['coinage_bank'],
-      name: '河海货港与商帮走廊', oceanName: '深海洋流货港与走廊',
+      name: '河海货港与商帮外交', oceanName: '深海洋流货港与商帮',
       cost: { knowledge: 1120, lumber: 280, bronze: 18, gold: 360 },
-      eff: '解锁河海货港、掌柜岗、3 大周边城邦实时商帮大订单与走廊驻留博弈！'
+      eff: '解锁河海货港、掌柜岗、3 大周边城邦商帮大订单、驻外实体设施建设与战术快掠！'
     },
     {
       id: 'bronze_sawmill', era: 2, domain: 'eng', prereqs: ['bronze_smelting'],
@@ -266,7 +266,7 @@
       id: 'corridor_hegemony', era: 2, domain: 'soc', prereqs: ['river_port', 'charter_codex'],
       name: '跨流域整合条约', oceanName: '跨洋流整合条约',
       cost: { knowledge: 5180, bronze: 40, resin_goods: 20, gold: 1880 },
-      eff: '当周边势力走廊影响力满 100 时，可和平并入、重金买断或武装接管并获得永久红利！'
+      eff: '当周边城邦影响力满 100 时，可和平并入、重金买断或武装接管并获得永久红利！'
     },
     {
       id: 'iron_prospecting', era: 2, domain: 'geo', prereqs: ['bronze_astronomy', 'slag_cement'],
@@ -317,7 +317,7 @@
       id: 'iron_warehouse_tech', era: 3, domain: 'eng', prereqs: ['iron_smelting'],
       name: '铁箍大宗货仓', oceanName: '精铁加压大仓',
       cost: { knowledge: 10900, iron: 38, pottery_brick: 82, gold: 3400 },
-      eff: '解锁低蠕变「铁箍大宗货仓(+3,100 m³)」，老货栈与票号同步换料大幅扩容！'
+      eff: '解锁低蠕变「铁箍大宗货仓(+3,600 m³)」，老货栈与票号同步换料大幅扩容！'
     },
     {
       id: 'steel_crucible', era: 3, domain: 'geo', prereqs: ['coking_process'],
@@ -389,7 +389,7 @@
       id: 'continental_grid', era: 3, domain: 'eng', prereqs: ['scrubber_ecology', 'imperial_charter'],
       name: '全域产运统筹网', oceanName: '全域洋流产运网',
       cost: { knowledge: 33200, steel: 92, glass: 44, gold: 10500 },
-      eff: '产业网协同增效上限 +12%、全商帮走廊运力 +2、物理仓容 +18%'
+      eff: '产业网协同增效上限 +12%、全商帮契约与商馆运力提升、通用物理仓容 +18%'
     },
     {
       id: 'planetary_unification', era: 3, domain: 'soc', prereqs: ['continental_grid', 'corridor_hegemony'],

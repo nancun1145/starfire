@@ -78,51 +78,51 @@
       evolutions: []
     },
 
-    // ======================== 2. 物理仓容池 4 级接力（全部注入统一 m³ 仓容池） ========================
+    // ======================== 2. 专属粮仓 + 通用仓库（m³ 全局仓容池） 4 级接力 ========================
     {
       id: 'cellar', cat: 'storage', zone: 'center', era: 1, unlockTech: 'settlement',
-      name: '储物地窖', oceanName: '浅礁储囊窖',
-      desc: '向全国物理仓容池注入 +190 m³；解锁陶瓮技术后石料换陶砖并降蠕变',
+      name: '专属粮仓地窖', oceanName: '专属藻粮礁窖',
+      desc: '专用于储藏粮食（每座固定 +260 食源上限，绝不占用通用仓库 m³）；解锁陶瓮后换陶砖降蠕变并大幅扩容',
       baseCost: { lumber: 24, stone: 20 },
-      costScale: 1.64,
-      scaleMap: { lumber: 1.60, stone: 1.68 },
-      effects: { bulkVol: 190 },
+      costScale: 1.62,
+      scaleMap: { lumber: 1.58, stone: 1.66 },
+      effects: { foodCap: 260 },
       evolutions: [
-        { tech: 'amphora_storage', creepDelta: -0.06, replaceCost: { stone: { to: 'pottery_brick', mult: 0.25 } }, addEffects: { bulkVol: 110 }, name: '砖衬地窖', oceanName: '烧结礁窖', note: '石料换陶砖，蠕变 -0.06，每座 +110 m³' }
+        { tech: 'amphora_storage', creepDelta: -0.06, replaceCost: { stone: { to: 'pottery_brick', mult: 0.25 } }, addEffects: { foodCap: 220 }, name: '砖衬专属粮仓', oceanName: '烧结专属藻窖', note: '石料换陶砖，蠕变 -0.06，每座额外 +220 专属食源上限' }
       ]
     },
     {
       id: 'amphora_depot', cat: 'storage', zone: 'center', era: 1, unlockTech: 'amphora_storage',
-      name: '陶瓮货棚', oceanName: '浮囊储运棚',
-      desc: '接力仓储，每座向物理仓容池注入 +460 m³',
+      name: '陶瓮通用仓库', oceanName: '浮囊通用货棚',
+      desc: '通用物理仓库：每座向全国通用仓容池注入 +620 m³（可凭各物资滑条自由配比分配）',
       baseCost: { lumber: 65, pottery_brick: 9, fabric: 4 },
       costScale: 1.38,
       scaleMap: { lumber: 1.42, pottery_brick: 1.35, fabric: 1.34 },
-      effects: { bulkVol: 460 },
+      effects: { bulkVol: 620 },
       evolutions: [
-        { tech: 'slag_cement', creepDelta: -0.04, addEffects: { bulkVol: 240 }, name: '水泥加固货棚', oceanName: '沉降加固储棚', note: '蠕变 -0.04，每座 +240 m³' }
+        { tech: 'slag_cement', creepDelta: -0.04, addEffects: { bulkVol: 340 }, name: '水泥加固通用仓', oceanName: '沉降加固通用棚', note: '蠕变 -0.04，每座额外 +340 m³' }
       ]
     },
     {
       id: 'timber_storehouse', cat: 'storage', zone: 'river', era: 2, unlockTech: 'slag_cement',
       name: '青铜架构货栈', oceanName: '洋流青铜货站',
-      desc: '青铜大宗仓储，每座注入 +1,150 m³；铁器期换铁箍降蠕变',
+      desc: '青铜大宗通用仓库，每座向通用仓容池注入 +1,450 m³；铁器期换铁箍降蠕变',
       baseCost: { pottery_brick: 20, lumber: 160, bronze: 6, gold: 160 },
       costScale: 1.32,
       scaleMap: { pottery_brick: 1.30, lumber: 1.36, bronze: 1.32, gold: 1.30 },
-      effects: { bulkVol: 1150 },
+      effects: { bulkVol: 1450 },
       evolutions: [
-        { tech: 'iron_warehouse_tech', creepDelta: -0.04, replaceCost: { lumber: { to: 'iron', mult: 0.08 } }, addEffects: { bulkVol: 550 }, name: '铁箍加固货栈', oceanName: '精铁加压货站', note: '木材换熟铁，蠕变 -0.04，每座 +550 m³' }
+        { tech: 'iron_warehouse_tech', creepDelta: -0.04, replaceCost: { lumber: { to: 'iron', mult: 0.08 } }, addEffects: { bulkVol: 700 }, name: '铁箍加固货栈', oceanName: '精铁加压货站', note: '木材换熟铁，蠕变 -0.04，每座额外 +700 m³' }
       ]
     },
     {
       id: 'iron_warehouse', cat: 'storage', zone: 'river', era: 3, unlockTech: 'iron_warehouse_tech',
       name: '铁箍大宗货仓', oceanName: '深海压力大仓',
-      desc: '低蠕变铁器大仓，每座注入 +3,100 m³',
+      desc: '低蠕变铁器通用大仓，每座向通用仓容池注入 +3,600 m³',
       baseCost: { pottery_brick: 42, iron: 14, steel: 6, gold: 520 },
       costScale: 1.24,
       scaleMap: { pottery_brick: 1.24, iron: 1.25, steel: 1.24, gold: 1.24 },
-      effects: { bulkVol: 3100 },
+      effects: { bulkVol: 3600 },
       evolutions: []
     },
 
@@ -427,7 +427,7 @@
     {
       id: 'harbor_wharf', cat: 'economy', zone: 'river', era: 2, unlockTech: 'river_port',
       name: '河海货港', oceanName: '深海洋流枢纽港',
-      desc: '提供掌柜岗、扩商帮走廊运力、改善市场买卖汇率；启用焦油防腐闭环享额外运力与物理仓容',
+      desc: '提供掌柜岗、扩充通用物理仓容、改善市场买卖汇率；启用焦油防腐闭环享额外运力与物理仓容',
       baseCost: { lumber: 190, pottery_brick: 16, bronze: 10, gold: 240 },
       costScale: 1.36,
       effects: { merchantSlots: 2, corridorSlots: 1, tradeRatePct: 4, bulkVol: 320, goldCap: 750 },
@@ -445,7 +445,7 @@
     {
       id: 'garrison', cat: 'economy', zone: 'center', era: 1, unlockTech: 'garrison_drill',
       name: '城邦营垒', oceanName: '礁壁卫垒',
-      desc: '提供城邦卫士编制，支持走廊军事施压、护航商路与可控风险战术快掠',
+      desc: '提供城邦卫士编制，支持城邦防务威慑、护航商路与可控风险战术快掠',
       baseCost: { lumber: 72, stone: 68, tools: 4 },
       costScale: 1.44,
       scaleMap: { lumber: 1.46, stone: 1.42, tools: 1.40 },

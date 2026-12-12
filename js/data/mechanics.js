@@ -11,122 +11,147 @@
   'use strict';
 
   // =========================================================================
-  // 支柱 ① 地貌勘探与地层开发（贯穿 Era 1→3+，支持粗放主产 vs 精采副产+样本）
+  // 支柱 ① 地貌勘探与阶梯工程投资开发（Lv.1 粗放露采 → Lv.2 精采洗选 → Lv.3 深层工业矿井）
   // =========================================================================
   const SURVEY_NODES = [
     {
       id: 'alluvial_grove', era: 1, initial: true, depth: 0,
       name: '河畔原生林滩', oceanName: '浅礁原生藻带',
-      desc: '开局已知表层节点：提供稳定木材与食源，精采时附带少量陶土与生物样本',
-      coarseYield: { lumber: 0.95, food: 0.65 },
-      precisionYield: { lumber: 0.55, food: 0.40, clay: 0.25 },
-      precisionSpecimen: { id: 'bio', rate: 0.012 },
-      ecoImpact: { coarse: { biomass: -0.14 }, precision: { biomass: -0.04 } }
+      desc: '开局已知表层节点：初为粗放林滩采掘，投资升级后转为精耕林场与高产陶土/生物样本基地',
+      lv1Yield: { lumber: 0.95, food: 0.65 },
+      lv2Tech: 'pottery_kiln', lv2Cost: { lumber: 75, stone: 55, tools: 4 },
+      lv2Yield: { lumber: 1.35, food: 0.90, clay: 0.36 },
+      lv2Specimen: { id: 'bio', rate: 0.014 },
+      lv3Tech: 'irrigation_canal', lv3Cost: { gold: 320, pottery_brick: 16, bronze: 6, tools: 8 },
+      lv3Yield: { lumber: 2.10, food: 1.35, clay: 0.58 },
+      lv3Specimen: { id: 'bio', rate: 0.024 },
+      ecoImpact: { 1: { biomass: -0.12 }, 2: { biomass: -0.04 }, 3: { biomass: 0.04 } }
     },
     {
       id: 'flint_outcrop', era: 1, initial: true, depth: 0,
       name: '燧石与黑曜石露头', oceanName: '玄武黑曜岩脊',
-      desc: '开局已知表层节点：粗放高产石料，精采产出陶土并沉淀地矿样本',
-      coarseYield: { stone: 0.95 },
-      precisionYield: { stone: 0.52, clay: 0.36 },
-      precisionSpecimen: { id: 'geo', rate: 0.014 },
-      ecoImpact: { coarse: { hydro: -0.08 }, precision: { hydro: -0.02 } }
+      desc: '开局已知表层节点：粗放采集石料，投资洗选与深采后高产石料、陶土并沉淀地矿样本',
+      lv1Yield: { stone: 0.95 },
+      lv2Tech: 'quarrying', lv2Cost: { lumber: 65, stone: 60, tools: 4 },
+      lv2Yield: { stone: 1.35, clay: 0.42 },
+      lv2Specimen: { id: 'geo', rate: 0.015 },
+      lv3Tech: 'deep_quarry', lv3Cost: { gold: 340, pottery_brick: 18, bronze: 6, lumber: 120 },
+      lv3Yield: { stone: 2.25, clay: 0.72 },
+      lv3Specimen: { id: 'geo', rate: 0.026 },
+      ecoImpact: { 1: { hydro: -0.08 }, 2: { hydro: -0.03 }, 3: { hydro: -0.02 } }
     },
     {
       id: 'clay_shoal', era: 1, initial: false, depth: 1, unlockTech: 'hunting_craft',
       name: '冲积高岭黏土滩', oceanName: '深海硅泥冲积盆',
-      desc: '浅表勘探发现：高产陶土与毛皮/食源，大幅加速陶砖与早期仓储起跳',
-      coarseYield: { clay: 0.72, furs: 0.28 },
-      precisionYield: { clay: 0.95, stone: 0.25, furs: 0.22 },
-      precisionSpecimen: { id: 'geo', rate: 0.016 },
-      ecoImpact: { coarse: { hydro: -0.10 }, precision: { hydro: -0.03 } }
+      desc: '浅表勘探发现：高产陶土与毛皮，投资精洗后为陶砖与仓储扩建提供源源不断的高岭泥',
+      lv1Yield: { clay: 0.75, furs: 0.30 },
+      lv2Tech: 'pottery_kiln', lv2Cost: { lumber: 85, stone: 65, tools: 5 },
+      lv2Yield: { clay: 1.25, stone: 0.35, furs: 0.42 },
+      lv2Specimen: { id: 'geo', rate: 0.017 },
+      lv3Tech: 'deep_quarry', lv3Cost: { gold: 380, pottery_brick: 20, bronze: 8 },
+      lv3Yield: { clay: 1.95, stone: 0.65, furs: 0.58 },
+      lv3Specimen: { id: 'geo', rate: 0.028 },
+      ecoImpact: { 1: { hydro: -0.10 }, 2: { hydro: -0.04 }, 3: { hydro: -0.03 } }
     },
     {
       id: 'copper_vein', era: 1, initial: false, depth: 1, unlockTech: 'copper_mining',
       name: '浅层孔雀石铜脉', oceanName: '黑烟囱红铜喷口',
-      desc: '初阶地质勘探：高产铜矿，精采额外析出锡砂前兆与地矿样本',
-      coarseYield: { copper: 0.82, stone: 0.45 },
-      precisionYield: { copper: 0.58, tin: 0.22, clay: 0.25 },
-      precisionSpecimen: { id: 'geo', rate: 0.020 },
-      ecoImpact: { coarse: { hydro: -0.15 }, precision: { hydro: -0.05 } }
+      desc: '初阶地质勘探：高产铜矿，投资选矿与深井后同步析出伴生锡砂与地矿样本',
+      lv1Yield: { copper: 0.85, stone: 0.45 },
+      lv2Tech: 'bronze_smelting', lv2Cost: { gold: 220, lumber: 110, pottery_brick: 12, tools: 6 },
+      lv2Yield: { copper: 1.25, tin: 0.32, clay: 0.32 },
+      lv2Specimen: { id: 'geo', rate: 0.020 },
+      lv3Tech: 'iron_mining', lv3Cost: { gold: 560, pottery_brick: 26, iron: 10, lumber: 180 },
+      lv3Yield: { copper: 2.05, tin: 0.62, stone: 0.75 },
+      lv3Specimen: { id: 'geo', rate: 0.032 },
+      ecoImpact: { 1: { hydro: -0.14 }, 2: { hydro: -0.06 }, 3: { hydro: -0.05 } }
     },
     {
       id: 'tin_placer', era: 2, initial: false, depth: 2, unlockTech: 'tin_prospecting',
       name: '古河冲积锡砂扇', oceanName: '洋流重砂沉积扇',
-      desc: '中层地质勘探：青铜时代核心锡砂产地，精采同步析出铜矿与硅砂',
-      coarseYield: { tin: 0.68, copper: 0.35 },
-      precisionYield: { tin: 0.82, silica: 0.18, copper: 0.22 },
-      precisionSpecimen: { id: 'geo', rate: 0.022 },
-      ecoImpact: { coarse: { hydro: -0.16 }, precision: { hydro: -0.06 } }
+      desc: '中层地质勘探：青铜时代核心锡砂产地，投资水洗分选与深采后析出铜矿与高纯硅砂',
+      lv1Yield: { tin: 0.72, copper: 0.38 },
+      lv2Tech: 'bronze_smelting', lv2Cost: { gold: 280, pottery_brick: 16, tools: 8, lumber: 130 },
+      lv2Yield: { tin: 1.15, copper: 0.55, silica: 0.24 },
+      lv2Specimen: { id: 'geo', rate: 0.022 },
+      lv3Tech: 'silica_sifting', lv3Cost: { gold: 620, pottery_brick: 28, iron: 12, bronze: 10 },
+      lv3Yield: { tin: 1.80, copper: 0.85, silica: 0.52 },
+      lv3Specimen: { id: 'geo', rate: 0.034 },
+      ecoImpact: { 1: { hydro: -0.15 }, 2: { hydro: -0.07 }, 3: { hydro: -0.05 } }
     },
     {
       id: 'fossil_bed', era: 2, initial: false, depth: 2, unlockTech: 'tin_prospecting',
       name: '古生物化石与树脂层', oceanName: '古海生贝壳沉积层',
-      desc: '中层地质勘探：富产毛皮/林木与大量生物/工程双领域实证样本',
-      coarseYield: { lumber: 1.35, furs: 0.55 },
-      precisionYield: { lumber: 0.85, furs: 0.45, clay: 0.35 },
-      precisionSpecimen: { id: 'bio', rate: 0.028 },
-      ecoImpact: { coarse: { biomass: -0.12 }, precision: { biomass: 0.04 } }
+      desc: '中层地质勘探：富产林木与毛皮，投资发掘与保护性研究后爆发大量生物实证样本',
+      lv1Yield: { lumber: 1.35, furs: 0.55 },
+      lv2Tech: 'irrigation_canal', lv2Cost: { gold: 260, pottery_brick: 14, tools: 7, lumber: 100 },
+      lv2Yield: { lumber: 1.75, furs: 0.78, clay: 0.42 },
+      lv2Specimen: { id: 'bio', rate: 0.028 },
+      lv3Tech: 'city_academy', lv3Cost: { gold: 540, pottery_brick: 24, bronze: 10, fabric: 12 },
+      lv3Yield: { lumber: 2.50, furs: 1.15, clay: 0.65 },
+      lv3Specimen: { id: 'bio', rate: 0.044 },
+      ecoImpact: { 1: { biomass: -0.10 }, 2: { biomass: 0.04 }, 3: { biomass: 0.10 } }
     },
     {
       id: 'magnetite_seam', era: 3, initial: false, depth: 3, unlockTech: 'iron_prospecting',
       name: '深层磁铁矿脉', oceanName: '洋壳磁铁岩脉',
-      desc: '深井地质勘探：铁器时代核心铁矿来源，精采析出高纯硅砂与地矿样本',
-      coarseYield: { iron_ore: 1.35, stone: 0.65 },
-      precisionYield: { iron_ore: 0.92, silica: 0.42 },
-      precisionSpecimen: { id: 'geo', rate: 0.026 },
-      ecoImpact: { coarse: { hydro: -0.20 }, precision: { hydro: -0.08 } }
+      desc: '深井地质勘探：铁器时代核心铁矿来源，投资磁选与蒸汽深井后附产高纯硅砂与地矿样本',
+      lv1Yield: { iron_ore: 1.40, stone: 0.68 },
+      lv2Tech: 'iron_mining', lv2Cost: { gold: 480, pottery_brick: 24, bronze: 12, lumber: 180 },
+      lv2Yield: { iron_ore: 2.05, silica: 0.50, stone: 0.85 },
+      lv2Specimen: { id: 'geo', rate: 0.028 },
+      lv3Tech: 'steel_crucible', lv3Cost: { gold: 980, pottery_brick: 36, iron: 18, steel: 8 },
+      lv3Yield: { iron_ore: 3.20, silica: 0.88, stone: 1.15 },
+      lv3Specimen: { id: 'geo', rate: 0.044 },
+      ecoImpact: { 1: { hydro: -0.18 }, 2: { hydro: -0.09 }, 3: { hydro: -0.06 } }
     },
     {
       id: 'coal_basin', era: 3, initial: false, depth: 3, unlockTech: 'iron_prospecting',
       name: '古生代深层煤田', oceanName: '深渊热碳矿床',
-      desc: '深井地质勘探：高产煤炭与伴生焦油，支撑鼓风高炉与蒸汽增压',
-      coarseYield: { coal: 1.40 },
-      precisionYield: { coal: 0.95, tar: 0.28 },
-      precisionSpecimen: { id: 'eng', rate: 0.024 },
-      ecoImpact: { coarse: { atmo: -0.22, hydro: -0.12 }, precision: { atmo: -0.08, hydro: -0.05 } }
+      desc: '深井地质勘探：高产煤炭，投资洗煤与深层通风后稳定析出木煤焦油与工程样本',
+      lv1Yield: { coal: 1.45 },
+      lv2Tech: 'coal_mining', lv2Cost: { gold: 460, pottery_brick: 24, iron: 10, lumber: 180 },
+      lv2Yield: { coal: 2.15, tar: 0.36 },
+      lv2Specimen: { id: 'eng', rate: 0.026 },
+      lv3Tech: 'steam_pressure', lv3Cost: { gold: 960, pottery_brick: 36, iron: 18, steel: 8 },
+      lv3Yield: { coal: 3.35, tar: 0.64 },
+      lv3Specimen: { id: 'eng', rate: 0.042 },
+      ecoImpact: { 1: { atmo: -0.20, hydro: -0.10 }, 2: { atmo: -0.10, hydro: -0.05 }, 3: { atmo: -0.08, hydro: -0.04 } }
     },
     {
       id: 'quartz_ridge', era: 3, initial: false, depth: 3, unlockTech: 'iron_prospecting',
       name: '高纯石英硅砂带', oceanName: '深海晶化硅砂岭',
-      desc: '深井地质勘探：光学玻璃与精密天文仪器的核心硅砂矿脉',
-      coarseYield: { silica: 1.05, stone: 0.70 },
-      precisionYield: { silica: 1.28, copper: 0.25 },
-      precisionSpecimen: { id: 'eng', rate: 0.028 },
-      ecoImpact: { coarse: { hydro: -0.12 }, precision: { hydro: -0.04 } }
+      desc: '深井地质勘探：光学玻璃与精密天文仪器的核心硅砂矿脉，投资水力精洗后高产晶砂与工程样本',
+      lv1Yield: { silica: 1.08, stone: 0.70 },
+      lv2Tech: 'silica_sifting', lv2Cost: { gold: 460, pottery_brick: 22, iron: 10, lumber: 160 },
+      lv2Yield: { silica: 1.65, copper: 0.35, stone: 0.85 },
+      lv2Specimen: { id: 'eng', rate: 0.028 },
+      lv3Tech: 'precision_optics', lv3Cost: { gold: 940, pottery_brick: 34, steel: 8, glass: 6 },
+      lv3Yield: { silica: 2.65, copper: 0.60, stone: 1.05 },
+      lv3Specimen: { id: 'eng', rate: 0.045 },
+      ecoImpact: { 1: { hydro: -0.12 }, 2: { hydro: -0.05 }, 3: { hydro: -0.03 } }
     }
   ];
 
   // =========================================================================
-  // 支柱 ② 物理仓容池（m³）× 战略配额盘（零重复点箱子，一键战略倾斜）
+  // 支柱 ② 固定基础/专属仓容 + 通用仓库（m³）自由分配滑条
   // =========================================================================
-  const STORAGE_PRESETS = [
-    {
-      id: 'balanced',
-      name: '均衡储备',
-      desc: '按各资源物理权重均衡分配仓容池，安全稳健适合挂机',
-      weights: {}
-    },
-    {
-      id: 'build_surge',
-      name: '基建攻坚',
-      desc: '将主要仓容向石料/木材/陶土/铜锡铁煤倾倒（粮食与毛皮上限同步收紧，适合硬冲高蠕变建筑）',
-      weights: { stone: 2.3, lumber: 2.1, clay: 1.9, copper: 2.4, tin: 2.2, iron_ore: 2.5, coal: 2.2, silica: 2.0, food: 0.55, furs: 0.55 }
-    },
-    {
-      id: 'order_rush',
-      name: '订单冲刺',
-      desc: '自动把大幅仓容向当前已接商帮大订单所需的目标物资倾斜，并压缩非目标料上限',
-      dynamicOrderBoost: 3.2,
-      weights: { food: 0.70, stone: 0.75, lumber: 0.75 }
-    },
-    {
-      id: 'eco_safe',
-      name: '过冬冗余',
-      desc: '大幅扩展粮食、燃料（木炭/煤炭）与副产物缓冲容积，稳渡严冬与生态调整期',
-      weights: { food: 2.6, charcoal: 2.2, coal: 2.2, ash: 1.8, slag: 1.8, tar: 1.8, stone: 0.65, copper: 0.75 }
-    }
-  ];
+  const BASE_DEDICATED_CAPS = {
+    food: 160,
+    lumber: 140,
+    stone: 120,
+    furs: 85,
+    clay: 100,
+    ash: 75,
+    copper: 105,
+    charcoal: 95,
+    tin: 85,
+    slag: 75,
+    tar: 75,
+    iron_ore: 130,
+    coal: 130,
+    silica: 100
+  };
 
   // =========================================================================
   // 支柱 ③ 产业网完整度 × 三域生态脉搏（主产 + 副产 + 废料再利用闭环）
@@ -290,7 +315,7 @@
   ];
 
   // =========================================================================
-  // 支柱 ④ 周边势力、动态商帮大订单 × 走廊驻留博弈
+  // 支柱 ④ 周边势力、动态商帮大订单 × 驻外实体设施博弈
   // =========================================================================
   const POLITIES = [
     {
@@ -329,13 +354,40 @@
     { id: 'steel_demand', name: '行省工程急购精钢', res: 'steel', priceMult: 1.80, orderRes: 'steel', rewardRes: 'coal', minEra: 3 }
   ];
 
-  // 走廊持续驻留姿态（消灭重复手点间谍/手点刷兵）
-  const CORRIDOR_POSTURES = [
-    { id: 'idle', name: '常规通商', desc: '仅维持基础市场互通，不占用额外运力' },
-    { id: 'trade_monopoly', name: '商队控盘', desc: '占用 1 商运力：持续产生金币顺差与商业影响力(+0.45/s)，加速刷新高额订单' },
-    { id: 'academic_exchange', name: '联合学社', desc: '占用 1 商运力：持续换回异域知识与社会实证样本，温和推高外交影响力(+0.38/s)' },
-    { id: 'military_pressure', name: '武装封锁', desc: '派驻卫士施压：按战力比持续削弱对方防线并推高威慑影响力(+0.55/s)，略降好感' }
+  // 周边城邦实体派驻设施（3A 实体建设：替代抽象姿态切换，花真实建材与金币修建驻外商馆与联合学社！）
+  const POLITY_OUTPOSTS = [
+    {
+      id: 'trade_hall',
+      name: '驻外商馆', oceanName: '洋流驻外商馆',
+      unlockTech: 'river_port',
+      desc: '耗资在邻邦城内修建常驻商馆：永久带来金币顺差、社会实证样本，并持续推高商业影响力 (+0.52/s)',
+      baseCost: { gold: 420, pottery_brick: 16, lumber: 180, bronze: 6 },
+      influenceRate: 0.52,
+      goldBase: 2.6, goldPerEra: 2.2,
+      socSpecRate: 0.014
+    },
+    {
+      id: 'academy_hall',
+      name: '联合学社', oceanName: '深海联合学社',
+      unlockTech: 'city_academy',
+      desc: '耗资与邻邦合办实证学社：永久换回异域知识与社会实证样本，并持续推高外交影响力 (+0.45/s)',
+      baseCost: { gold: 480, pottery_brick: 18, fabric: 12, bronze: 6 },
+      influenceRate: 0.45,
+      knowBase: 1.4, knowPerEra: 1.5,
+      socSpecRate: 0.018
+    }
   ];
+  const POLITY_OUTPOST_SCALE = { river_league: 1.0, ridge_guild: 1.25, tide_syndicate: 1.5 };
+  function getOutpostCost(polityId, outpostId) {
+    const def = POLITY_OUTPOSTS.find(o => o.id === outpostId);
+    if (!def) return {};
+    const mult = POLITY_OUTPOST_SCALE[polityId] || 1.0;
+    const out = {};
+    for (const [k, v] of Object.entries(def.baseCost)) {
+      out[k] = Math.max(1, Math.round(v * mult));
+    }
+    return out;
+  }
 
   // =========================================================================
   // 支柱 ⑤ 三层文明制度（彻底统一合并原政体 + 原教义）× 四大社会阶级
@@ -386,7 +438,7 @@
     {
       id: 'merchant_senate', era: 2, unlockTech: 'civic_classes',
       name: '重商城邦议会', oceanName: '洋流商帮议会',
-      desc: '商帮同时可接订单 +1、走廊控盘 +25%、金币税收与上限大增；高税更易惹怒劳工',
+      desc: '商帮同时可接订单 +1、驻外商馆与订单影响 +20%、金币税收与上限大增；高税更易惹怒劳工',
       extraCharterSlots: 0, favoredClass: 'merchant',
       cloutWeights: { labor: 0.85, artisan: 1.0, merchant: 1.75, scholar: 1.0 },
       approvalMods: { labor: -6, artisan: 2, merchant: 16, scholar: 4 },
@@ -467,13 +519,13 @@
     },
     {
       id: 'field_empiricism', domain: 'sci', era: 2, unlockTech: 'city_academy',
-      name: '实证田野考察', desc: '地貌精采与观象台产出的实证样本 +40%、地貌勘探提速 +25%',
+      name: '实证田野考察', desc: '地貌精采工程与观象台产出的实证样本 +40%、地貌勘探提速 +25%',
       approval: { scholar: 10, artisan: 4 },
       mods: { specimenMult: 1.40, scoutSpeedMult: 1.25 }
     },
     {
       id: 'conscription_act', domain: 'def', era: 1, unlockTech: 'garrison_drill',
-      name: '公民征募令', desc: '卫士战力 +26%、走廊军事威慑 +30%，但学者与市民满意 -8',
+      name: '公民征募令', desc: '卫士战力 +26%、战术快掠与军事威慑 +30%，但学者与市民满意 -8',
       approval: { labor: 4, scholar: -8, merchant: -8 },
       mods: { armyPowerMult: 1.26, corridorMilMult: 1.30 }
     },
@@ -520,7 +572,7 @@
     {
       id: 'res_total_mob', pair: ['conscription_act', 'wartime_rationing'],
       name: '共振 · 总体动员体制',
-      desc: '分期奇观施工成本再降 12%、走廊军事施压 +40%，但全社会张力升高',
+      desc: '分期奇观施工成本再降 12%、战术快掠与军事威慑 +40%，但全社会张力升高',
       mods: { projectCostMult: 0.88, corridorMilMult: 1.40 }, approval: { labor: -5, merchant: -5 }
     },
     {
@@ -661,12 +713,11 @@
   ];
 
   const SURVEY_NODE_BY_ID = Object.fromEntries(SURVEY_NODES.map(n => [n.id, n]));
-  const STORAGE_PRESET_BY_ID = Object.fromEntries(STORAGE_PRESETS.map(p => [p.id, p]));
   const PROCESS_SLOT_BY_ID = Object.fromEntries(PROCESS_SLOTS.map(s => [s.id, s]));
   const ECO_DOMAIN_BY_ID = Object.fromEntries(ECO_DOMAINS.map(e => [e.id, e]));
   const POLITY_BY_ID = Object.fromEntries(POLITIES.map(p => [p.id, p]));
   const MARKET_SHIFT_BY_ID = Object.fromEntries(MARKET_SHIFTS.map(m => [m.id, m]));
-  const CORRIDOR_POSTURE_BY_ID = Object.fromEntries(CORRIDOR_POSTURES.map(c => [c.id, c]));
+  const POLITY_OUTPOST_BY_ID = Object.fromEntries(POLITY_OUTPOSTS.map(o => [o.id, o]));
   const CLASS_BY_ID = Object.fromEntries(SOCIAL_CLASSES.map(c => [c.id, c]));
   const REGIME_BY_ID = Object.fromEntries(REGIMES.map(r => [r.id, r]));
   const CHARTER_BY_ID = Object.fromEntries(CHARTERS.map(c => [c.id, c]));
@@ -676,12 +727,13 @@
 
   return {
     SURVEY_NODES,
-    STORAGE_PRESETS,
+    BASE_DEDICATED_CAPS,
     ECO_DOMAINS,
     PROCESS_SLOTS,
     POLITIES,
     MARKET_SHIFTS,
-    CORRIDOR_POSTURES,
+    POLITY_OUTPOSTS,
+    getOutpostCost,
     SOCIAL_CLASSES,
     REGIMES,
     CHARTERS,
@@ -692,12 +744,11 @@
     CRISPR_UPGRADES,
     CHALLENGE_MODS,
     SURVEY_NODE_BY_ID,
-    STORAGE_PRESET_BY_ID,
     PROCESS_SLOT_BY_ID,
     ECO_DOMAIN_BY_ID,
     POLITY_BY_ID,
     MARKET_SHIFT_BY_ID,
-    CORRIDOR_POSTURE_BY_ID,
+    POLITY_OUTPOST_BY_ID,
     CLASS_BY_ID,
     REGIME_BY_ID,
     CHARTER_BY_ID,
