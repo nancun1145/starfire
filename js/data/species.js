@@ -435,7 +435,10 @@
     return 'valley';
   }
 
-  function getCandidatesForEvolution(kingdom, medium, genusId) {
+  function getCandidatesForEvolution(kingdom, medium, genusId, speciesPool) {
+    if (Array.isArray(speciesPool) && speciesPool.length > 0) {
+      return speciesPool.map(id => SPECIES_BY_ID[id]).filter(Boolean);
+    }
     return SPECIES_CATALOG.filter(sp => {
       const g = GENERA_BY_ID[sp.genusId];
       if (kingdom && g.kingdom !== kingdom) return false;

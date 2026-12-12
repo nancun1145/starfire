@@ -14,16 +14,66 @@
   function clamp(v, lo, hi) { return v < lo ? lo : (v > hi ? hi : v); }
 
   // =========================================================================
-  // 0. Era 0 史前演化数学公式
+  // 0. Era 0 史前演化数学公式（8 渐进细胞结构 × 9 全物种统一细胞科技 × 4 层生命之树）
   // =========================================================================
+  function isEvoStructUnlocked(state, def) {
+    if (!def) return false;
+    const ev = state.evo || {};
+    const structs = ev.structs || {};
+    if ((structs[def.id] || 0) > 0) return true;
+    const rule = def.unlockRule;
+    if (!rule) return true;
+    if (rule.type === 'peak_rna') return Math.max(ev.peakRna || 0, ev.rna || 0) >= rule.value;
+    if (rule.type === 'peak_dna') return Math.max(ev.peakDna || 0, ev.dna || 0) >= rule.value;
+    if (rule.type === 'struct') return (structs[rule.id] || 0) >= (rule.count || 1);
+    if (rule.type === 'tech') return !!(ev.techs && ev.techs[rule.id]);
+    return false;
+  }
+
+  function isEvoTechVisible(state, def) {
+    if (!def) return false;
+    const ev = state.evo || {};
+    const techs = ev.techs || {};
+    if (techs[def.id]) return false;
+    if (def.reqTechs) {
+      for (const reqId of def.reqTechs) {
+        if (!techs[reqId]) return false;
+      }
+    }
+    if (def.reqStruct) {
+      const structs = ev.structs || {};
+      if ((structs[def.reqStruct.id] || 0) < (def.reqStruct.count || 1)) return false;
+    }
+    if (def.reqTreeStage !== undefined && (ev.treeStage || 0) < def.reqTreeStage) return false;
+    return true;
+  }
+
+  function getEvoStructScale(state, def) {
+    const techs = (state.evo && state.evo.techs) || {};
+    if (def.reducedScaleTech && techs[def.reducedScaleTech]) return def.reducedScale;
+    return def.scale;
+  }
+
   function getEvoStructCost(state, structId) {
     const def = DATA.EVO_STRUCT_BY_ID[structId];
     if (!def) return {};
     const n = (state.evo && state.evo.structs && state.evo.structs[structId]) || 0;
+    const effScale = getEvoStructScale(state, def);
     const mult = PRESTIGE.getEvoCostMult(state.prestige);
     const out = {};
     for (const [k, base] of Object.entries(def.baseCost)) {
-      out[k] = Math.max(1, Math.round(base * Math.pow(def.scale, n) * mult));
+      out[k] = Math.max(1, Math.round(base * Math.pow(effScale, n) * mult));
+    }
+    return out;
+  }
+
+  function getEvoTechCost(state, techId) {
+    const def = DATA.EVO_TECH_BY_ID[techId];
+    if (!def) return {};
+    const mult = PRESTIGE.getEvoCostMult(state.prestige);
+    const out = {};
+    for (const [k, v] of Object.entries(def.cost)) {
+      out[k] = Math.max(1, Math.round(v * mult));
     }
     return out;
   }
@@ -41,36 +91,57 @@
 
   function getAwakenCost(state) {
     const mult = PRESTIGE.getEvoCostMult(state.prestige);
+    const ganglia = (state.evo && state.evo.structs && state.evo.structs.neural_ganglion) || 0;
+    const ganglionDiscount = Math.max(0.76, 1 - ganglia * 0.06);
     return {
-      rna: Math.max(20, Math.round(DATA.AWAKEN_COST.rna * mult)),
-      dna: Math.max(20, Math.round(DATA.AWAKEN_COST.dna * mult))
+      rna: Math.max(20, Math.round(DATA.AWAKEN_COST.rna * mult * ganglionDiscount)),
+      dna: Math.max(20, Math.round(DATA.AWAKEN_COST.dna * mult * ganglionDiscount))
     };
   }
 
   function computeEvoStats(state) {
-    const s = (state.evo && state.evo.structs) || {};
-    const step = (state.evo && state.evo.step) || 0;
-    const mito = s.mitochondria || 0;
+    const ev = state.evo || {};
+    const s = ev.structs || {};
+    const et = ev.techs || {};
     const mem = s.membrane || 0;
     const org = s.organelles || 0;
-    const euk = s.eukaryote || 0;
     const nuc = s.nucleus || 0;
+    const euk = s.eukaryote || 0;
+    const mito = s.mitochondria || 0;
+    const golgi = s.golgi || 0;
+    const tissue = s.tissue || 0;
+    const ganglia = s.neural_ganglion || 0;
+
     const speedMult = PRESTIGE.getEvoSpeedMult(state.prestige);
+    const mitoPower = et.homeostasis ? 1.35 : 1.0;
+    const memBaseMult = et.endosymbiosis ? 1.20 : 1.0;
+    const totalCapMult = et.encephalization ? 1.25 : 1.0;
 
-    // 全物种共通线性里程碑：Step 1 真核形成 (+15% 容积 / +25% 手点 RNA)，Step 2 有性繁殖与线粒体共生（核糖体 +1.85/s、转录更省 RNA）
-    const capBoost = (1 + mito * 0.42) * (step >= 1 ? 1.15 : 1.0);
-    const rnaCap = Math.round((36 + mem * 26) * capBoost);
-    const dnaCap = Math.round((36 + euk * 34) * capBoost);
+    // 1. RNA 与 DNA 双上限（线粒体回溯放大所有已建细胞膜与真核核膜！）
+    const memEach = (14 + mito * 8 * mitoPower) * memBaseMult;
+    const eukEach = (22 + mito * 14 * mitoPower) * memBaseMult;
+    const rnaCap = Math.round((24 + mem * memEach + golgi * 24 + tissue * 36 + ganglia * 95) * totalCapMult);
+    const dnaCap = Math.round((20 + euk * eukEach + golgi * 20 + tissue * 52 + ganglia * 95) * totalCapMult);
 
-    const orgPer = step >= 2 ? 1.85 : 1.25;
-    const rnaGross = org * orgPer * (1 + mito * 0.16) * speedMult;
-    const desiredRnaBurn = nuc * (step >= 2 ? 1.25 : 1.5) * speedMult;
-    const rnaStock = (state.evo && state.evo.rna) || 0;
+    // 2. RNA 自动合成速率
+    const globalEvoMult = (1 + golgi * 0.14) * (et.chemotaxis ? 1.28 : 1.0) * (et.encephalization ? 1.35 : 1.0) * speedMult;
+    const orgBase = 0.95 + (et.sexual_reproduction ? 0.75 : 0);
+    const orgTechMult = et.ribozyme_catalysis ? 1.35 : 1.0;
+    const rnaGross = org * orgBase * orgTechMult * (1 + mito * 0.16 * mitoPower) * globalEvoMult;
+
+    // 3. RNA -> DNA 自动转录与组织复制（严格 RNA 守恒，0 RNA 绝不白嫖 DNA！）
+    const nucBurnPer = et.dna_proofreading ? 1.35 : 1.80;
+    const desiredRnaBurn = (nuc * nucBurnPer + tissue * 1.10) * speedMult;
+    const rnaStock = ev.rna || 0;
     const canSustain = rnaGross >= desiredRnaBurn || rnaStock > 0.5;
     const rnaRatio = desiredRnaBurn <= 0 ? 0 : (canSustain ? 1.0 : clamp(rnaGross / desiredRnaBurn, 0, 1));
     const rnaBurn = desiredRnaBurn * rnaRatio;
-    const dnaRate = nuc * 0.95 * (1 + mito * 0.22) * speedMult * rnaRatio;
+
+    const dnaTechMult = (et.dna_proofreading ? 1.25 : 1.0) * (et.homeobox_reg ? 1.85 : 1.0);
+    const dnaRate = (nuc * 0.85 + tissue * 1.25) * dnaTechMult * (1 + mito * 0.20 * mitoPower + ganglia * 0.18) * globalEvoMult * rnaRatio;
     const rnaNet = rnaGross - rnaBurn;
+
+    const clickRna = Math.round((1.5 + mito * 0.6 * mitoPower) * (et.ribozyme_catalysis ? 1.45 : 1.0) * (et.sexual_reproduction ? 1.25 : 1.0) * speedMult * 10) / 10;
 
     return {
       rnaCap,
@@ -79,7 +150,9 @@
       rnaBurn,
       rnaNet,
       dnaRate,
-      clickRna: Math.round((2.0 + mito * 0.6) * (step >= 1 ? 1.25 : 1.0) * speedMult * 10) / 10
+      clickRna,
+      memEach: Math.round(memEach),
+      eukEach: Math.round(eukEach)
     };
   }
 
@@ -1288,7 +1361,11 @@
 
   return {
     clamp,
+    isEvoStructUnlocked,
+    isEvoTechVisible,
+    getEvoStructScale,
     getEvoStructCost,
+    getEvoTechCost,
     getEvoBranchCost,
     getAwakenCost,
     computeEvoStats,

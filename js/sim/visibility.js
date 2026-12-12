@@ -241,48 +241,70 @@
   // UI 零剧透完整只读快照（严格屏蔽未解锁时代与未前置系统）
   // =========================================================================
   function computeUISnapshot(state, computed, profile) {
-    // ---------- Era 0 史前演化专属视图（100% 零剧透 Era 1+ 文明系统！） ----------
+    // ---------- Era 0 史前演化专属视图（100% 零剧透 Era 1+ 文明系统 + 零剧透细胞渐进发现！） ----------
     if (state.era === 0) {
+      const ev = state.evo || {};
+      const et = ev.techs || {};
       const evoStats = F.computeEvoStats(state);
-      const step = state.evo.step || 0;
+      const treeStage = ev.treeStage || 0;
+      const treeUnlocked = !!et.homeobox_reg;
+      const techsDone = DATA.EVO_TECHS.filter(t => !!et[t.id]).map(t => ({ id: t.id, name: t.name }));
+      const techsAvailable = DATA.EVO_TECHS
+        .filter(t => F.isEvoTechVisible(state, t))
+        .map(t => {
+          const cost = F.getEvoTechCost(state, t.id);
+          return {
+            id: t.id,
+            act: t.act,
+            name: t.name,
+            desc: t.desc,
+            cost,
+            affordable: canAfford(state, cost, true)
+          };
+        });
+
       const visibleStructs = DATA.EVO_STRUCTURES
-        .filter(s => step >= s.unlockStep)
+        .filter(s => F.isEvoStructUnlocked(state, s))
         .map(s => {
           const cost = F.getEvoStructCost(state, s.id);
           return {
             id: s.id,
             name: s.name,
             desc: s.desc,
-            count: (state.evo.structs && state.evo.structs[s.id]) || 0,
+            count: (ev.structs && ev.structs[s.id]) || 0,
+            effScale: F.getEvoStructScale(state, s),
             cost,
             affordable: canAfford(state, cost, true)
           };
         });
 
-      const visibleBranches = DATA.EVO_BRANCHES
-        .filter(br => {
-          if (br.step !== step) return false;
-          if (br.reqKingdom && !br.reqKingdom.includes(state.evo.kingdom)) return false;
-          if (br.req) {
-            if (br.req.kingdom && state.evo.kingdom !== br.req.kingdom) return false;
-            if (br.req.medium && state.evo.medium !== br.req.medium) return false;
-          }
-          return true;
-        })
-        .map(br => {
-          const cost = F.getEvoBranchCost(state, br.id);
-          return {
-            id: br.id,
-            name: br.name,
-            desc: br.desc,
-            isLinear: !!br.isLinear,
-            cost,
-            affordable: canAfford(state, cost, true)
-          };
-        });
+      const visibleBranches = (treeUnlocked && treeStage < 4)
+        ? DATA.EVO_BRANCHES
+            .filter(br => {
+              if (br.stage !== treeStage) return false;
+              if (br.req) {
+                if (br.req.kingdom && ev.kingdom !== br.req.kingdom) return false;
+                if (br.req.clade && ev.clade !== br.req.clade) return false;
+                if (br.req.order && ev.order !== br.req.order) return false;
+              }
+              return true;
+            })
+            .map(br => {
+              const cost = F.getEvoBranchCost(state, br.id);
+              return {
+                id: br.id,
+                name: br.name,
+                desc: br.desc,
+                isLinear: !!br.isLinear,
+                cost,
+                affordable: canAfford(state, cost, true)
+              };
+            })
+        : [];
 
-      const candidates = step >= 5
-        ? DATA.getCandidatesForEvolution(state.evo.kingdom, state.evo.medium, state.evo.genusId).map(sp => ({
+      const canAwaken = treeUnlocked && treeStage >= 4;
+      const candidates = canAwaken
+        ? DATA.getCandidatesForEvolution(ev.kingdom, ev.medium, ev.genusId, ev.speciesPool).map(sp => ({
             id: sp.id,
             name: sp.name,
             clade: sp.clade,
@@ -291,7 +313,12 @@
           }))
         : [];
 
-      const awakenCost = step >= 5 ? F.getAwakenCost(state) : null;
+      const awakenCost = canAwaken ? F.getAwakenCost(state) : null;
+      const pulseUnlocked = !!et.sexual_reproduction;
+      const pulseCd = Math.ceil(Math.max(0, ev.pulseCd || 0));
+      const estPulseRna = Math.floor((ev.rna || 0) * 0.40);
+      const estPulseDna = Math.min(Math.max(0, evoStats.dnaCap - (ev.dna || 0)), Math.floor(estPulseRna / 1.5));
+      const act = treeUnlocked ? 3 : (et.endosymbiosis ? 2 : 1);
 
       return {
         schemaVersion: SCHEMA_VERSION,
@@ -300,24 +327,38 @@
         simTime: Math.floor(state.simTime),
         prestige: state.prestige,
         evolution: {
-          step,
-          rna: Math.floor((state.evo.rna || 0) * 10) / 10,
-          dna: Math.floor((state.evo.dna || 0) * 10) / 10,
+          act,
+          step: techsDone.length + treeStage,
+          dnaUnlocked: !!ev.dnaUnlocked,
+          rna: Math.floor((ev.rna || 0) * 10) / 10,
+          dna: Math.floor((ev.dna || 0) * 10) / 10,
           rnaCap: evoStats.rnaCap,
           dnaCap: evoStats.dnaCap,
           rnaNet: Math.round(evoStats.rnaNet * 100) / 100,
           dnaRate: Math.round(evoStats.dnaRate * 100) / 100,
           clickRna: evoStats.clickRna,
-          kingdom: state.evo.kingdom,
-          medium: state.evo.medium,
-          genusId: state.evo.genusId,
-          history: state.evo.history || [],
+          kingdom: ev.kingdom,
+          medium: ev.medium,
+          genusId: ev.genusId,
+          history: ev.history || [],
+          techsAvailable,
+          techsDone,
+          totalTechs: DATA.EVO_TECHS.length,
+          treeUnlocked,
+          treeStage,
           isFork: visibleBranches.length > 1,
           structs: visibleStructs,
           branches: visibleBranches,
-          canAwaken: step >= 5,
+          pulse: {
+            unlocked: pulseUnlocked,
+            cooldownLeft: pulseCd,
+            ready: pulseUnlocked && pulseCd <= 0 && estPulseRna >= 3 && estPulseDna >= 1,
+            estRnaCost: estPulseRna,
+            estDnaGain: estPulseDna
+          },
+          canAwaken,
           awakenCost,
-          awakenAffordable: step >= 5 && canAfford(state, awakenCost, true),
+          awakenAffordable: canAwaken && canAfford(state, awakenCost, true),
           candidates
         },
         // 严格零剧透：Era 0 不暴露任何 Era 1+ 建筑、科技、资源、阶级、商帮！

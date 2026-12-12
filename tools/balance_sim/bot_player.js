@@ -20,39 +20,60 @@ function runSpeciesSimulation(speciesId, opts) {
   const milestones = { era0Sec: 0, era1Sec: null, era2Sec: null, era3Sec: null, totalSec: null };
   let peakGlobalMult = 1.0;
 
-  // 若开启 Era 0，用真实点击 + 买细胞结构 + 选对应物种演化分叉玩通 Era 0
+  // 若开启 Era 0，用真实点击 + 8 细胞/器官结构 + 9 项统一细胞科技 + 诱变脉冲 + 4 层生命之树玩通 Era 0
   if (includeEra0) {
-    const sp = D.SPECIES_BY_ID[speciesId];
-    const g = D.GENERA_BY_ID[sp.genusId];
-    const isAq = D.isAquaticSpecies(speciesId);
-    const branchPlan = [
-      'eukaryogenesis',
-      'sexual_symbiosis',
-      'kingdom_' + g.kingdom,
-      isAq ? 'medium_ocean' : 'medium_land',
-      isAq ? (g.kingdom === 'plant' ? 'body_plant_ocean' : 'body_aquatic_animal')
-        : (g.kingdom === 'plant' ? 'body_plant_land' : (g.kingdom === 'fungi' ? 'body_fungi' : 'body_' + sp.genusId))
-    ];
+    const treePath = D.getEvolutionTreePathForSpecies(speciesId);
     let t0 = 0;
-    while (eng.state.era === 0 && t0 < 1200) {
-      // 模拟玩家温和点击（每秒约 1.8 次）
+    while (eng.state.era === 0 && t0 < 2400) {
+      // 模拟玩家温和手点（前期手点 RNA/DNA，自动化成熟后主要靠结构与诱变脉冲）
       eng.dispatch({ type: 'evo_click', target: 'rna' });
-      if (eng.state.evo.rna >= 4 && eng.state.evo.dna < SIM.formulas.computeEvoStats(eng.state).dnaCap) {
+      const evStats = SIM.formulas.computeEvoStats(eng.state);
+      if (eng.state.evo.dnaUnlocked && eng.state.evo.rna >= 4 && eng.state.evo.dna < evStats.dnaCap) {
         eng.dispatch({ type: 'evo_click', target: 'dna' });
       }
-      // 优先推进分叉或神经觉醒
-      if (eng.state.evo.step < 5) {
-        eng.dispatch({ type: 'evo_choose_branch', branchId: branchPlan[eng.state.evo.step] });
-      } else {
-        eng.dispatch({ type: 'evo_awaken', speciesId });
-      }
-      // 买细胞结构
       const ui0 = eng.getUISnapshot();
       if (ui0.era === 0) {
-        const order = ['organelles', 'nucleus', 'membrane', 'eukaryote', 'mitochondria'];
+        const ev = ui0.evolution;
+        // 1. 优先研发所有负担得起的统一细胞演化科技
+        for (const tk of ev.techsAvailable) {
+          if (tk.affordable) eng.dispatch({ type: 'evo_research', techId: tk.id });
+        }
+        // 2. 适时触发诱变脉冲（把多余 RNA 转成高纯 DNA）
+        if (ev.pulse && ev.pulse.ready && ev.rna >= ev.rnaCap * 0.65) {
+          eng.dispatch({ type: 'evo_pulse' });
+        }
+        // 3. 推进生命之树分叉或终阶神经觉醒
+        if (ev.canAwaken) {
+          eng.dispatch({ type: 'evo_awaken', speciesId });
+        } else if (ev.treeUnlocked && ev.treeStage < treePath.length) {
+          eng.dispatch({ type: 'evo_choose_branch', branchId: treePath[ev.treeStage] });
+        }
+        // 4. 动态按上限瓶颈与产能购建 8 座细胞/器官结构
+        const nextNeedRna = Math.max(
+          ...ev.techsAvailable.map(t => t.cost.rna || 0),
+          ev.canAwaken && ev.awakenCost ? ev.awakenCost.rna : 0,
+          0
+        );
+        const nextNeedDna = Math.max(
+          ...ev.techsAvailable.map(t => t.cost.dna || 0),
+          ...ev.branches.map(b => b.cost.dna || 0),
+          ev.canAwaken && ev.awakenCost ? ev.awakenCost.dna : 0,
+          0
+        );
+        const caps = {
+          membrane: ev.rnaCap < nextNeedRna ? 9 : 4,
+          eukaryote: ev.dnaCap < nextNeedDna ? 9 : 4,
+          organelles: 5,
+          nucleus: 4,
+          mitochondria: 3,
+          golgi: 3,
+          tissue: 3,
+          neural_ganglion: 3
+        };
+        const order = ['neural_ganglion', 'tissue', 'golgi', 'mitochondria', 'organelles', 'nucleus', 'membrane', 'eukaryote'];
         for (const sid of order) {
-          const st = ui0.evolution.structs.find(x => x.id === sid);
-          if (st && st.affordable && st.count < (sid === 'mitochondria' ? 3 : 6)) {
+          const st = ev.structs.find(x => x.id === sid);
+          if (st && st.affordable && st.count < (caps[sid] || 4)) {
             eng.dispatch({ type: 'evo_buy', structId: sid });
           }
         }
