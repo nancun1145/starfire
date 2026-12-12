@@ -1124,7 +1124,7 @@
   };
 
   // =========================================================================
-  // 8. 3 场冰汽时代式地质大灭绝大考（分阶护甲基准 + 峰期产率压制 + 真实折损 → 辐射大爆发）
+  // 8. 3 场硬科幻行星物理大灭绝大考（O₂浓度 / 全球均温 / 轨道距离+尘埃遮蔽率 + 参数驱动连续 Debuff + 血包归零穿透）
   // =========================================================================
   const EVO_CATACLYSM_ORDER = ['great_oxidation', 'snowball_earth', 'cretaceous_impact'];
   const EVO_CATACLYSMS = {
@@ -1132,37 +1132,37 @@
       id: 'great_oxidation', order: 1, title: '大氧化毒潮', ageMa: 2450,
       scene: 'map_crisis_oxygen',
       warnSec: 60, peakSec: 45, boomSec: 60,
-      reqArmorLv: 5, peakSuppress: 0.55,
+      reqArmorLv: 5, peakSuppress: 0.58,
       targetRes: 'gene',
-      basePopDrain: 0.020, baseResDrain: 0.024,
-      warnDesc: '蓝藻释放的剧毒游离氧正席卷古海！趁 60 秒倒计时抢点「有氧呼吸」升维线粒体，并加厚「磷脂双分子膜」(护甲基准 Lv.5)。',
-      peakDesc: '游离氧氧化断链重创种群与遗传！未有氧时产率压制 -55%；已点「有氧呼吸」大幅减伤且峰期 ATP +45%！',
+      basePopDrain: 0.022, baseResDrain: 0.026,
+      warnDesc: '蓝藻释放的游离氧正推高大气 O₂ 浓度！O₂ 超过 4.0% 即按公式开始氧化压制，冲破 6.0% 爆发毒潮峰期——请速点「有氧呼吸」并加厚细胞膜（护甲基准 Lv.5）。',
+      peakDesc: '大气 O₂ 正从 6.0% 飙升至 16.0% 富氧稳态！未掌握「有氧呼吸」时压制与损血随 O₂ 浓度连续飙升；若遗传血包归零将触发 ×2.4 失能穿透！',
       boomTitle: '真核大爆发', boomRateMult: 2.0, boomCostMult: 0.88,
-      boomDesc: '熬过大氧化洗礼！富氧海洋驱动 60 秒真核大爆发（全产出 ×2.0、器官造价 -12%），元古宙大门开启！'
+      boomDesc: '大气 O₂ 稳定于 16% 富氧新纪元！生态位空窗引爆真核大爆发（全产出 ×2.0、器官造价 -12%），元古宙大门开启！'
     },
     snowball_earth: {
       id: 'snowball_earth', order: 2, title: '全球大冰封', ageMa: 445,
       scene: 'map_crisis_snowball',
       warnSec: 65, peakSec: 50, boomSec: 65,
-      reqArmorLv: 16, peakSuppress: 0.50,
+      reqArmorLv: 16, peakSuppress: 0.54,
       targetRes: 'atp',
-      basePopDrain: 0.021, baseResDrain: 0.028,
-      warnDesc: '全球冰盖正从两极合拢！65 秒倒计时结束前请囤满 ATP 血包并备齐 Tier 2 抗寒护甲 (基准 Lv.16)！',
-      peakDesc: '冰封严寒令全球代谢受压 -50%、强抽种群与 ATP 血包！依靠 Tier 2 护甲与厚种群血条硬扛峰期！',
+      basePopDrain: 0.023, baseResDrain: 0.030,
+      warnDesc: '反照率失控令全球地表均温持续骤降！低于 +4.0°C 即开始低温代谢压制，跌破 0.0°C 全面冰封——请囤满 ATP 血包并备齐 Tier 2 抗寒护甲（基准 Lv.16）！',
+      peakDesc: '全球均温正下探 -38°C 极寒谷底再由火山温室回暖破冰！低温压制与 ATP 抽取随零下温差动态加剧；一旦 ATP 血包归零将触发 ×2.4 失温冻损与代谢僵直！',
       boomTitle: '寒武纪 / 古生代大爆发', boomRateMult: 2.2, boomCostMult: 0.85,
-      boomDesc: '冰川轰然消融！富矿浅海引爆 65 秒生命大爆发（全产出 ×2.2、器官造价 -15%），全面迈向 Tier 3 霸主纪元！'
+      boomDesc: '火山温室冲破 0°C 冰封线！融冰富矿浅海引爆生命大爆发（全产出 ×2.2、器官造价 -15%），全面迈向 Tier 3 霸主纪元！'
     },
     cretaceous_impact: {
       id: 'cretaceous_impact', order: 3, title: '末日小行星撞击', ageMa: 66,
       scene: 'map_crisis_impact',
       warnSec: 70, peakSec: 55, boomSec: 70,
-      reqArmorLv: 34, peakSuppress: 0.60,
+      reqArmorLv: 34, peakSuppress: 0.62,
       targetRes: 'biomass',
-      basePopDrain: 0.021, baseResDrain: 0.032,
-      warnDesc: '巨型小行星已进入撞击轨道！请备齐 Tier 3 抗灾护甲 (基准 Lv.34)、生物质血包与厚实种群 N 迎战核冬天。',
-      peakDesc: '核冬尘埃遮蔽天日（代谢 -60%），重创种群与生物质！真菌享腐木狂欢 +40%、深海减伤 45%、翼龙承伤 +35%。',
+      basePopDrain: 0.023, baseResDrain: 0.034,
+      warnDesc: '直径十公里级小行星正沿撞击轨道逼近（38 万 km → 0 km）！请备齐 Tier 3 护甲（基准 Lv.34）、生物质血包与厚实种群 N 迎战撞击核冬。',
+      peakDesc: '撞击抛射尘埃将遮蔽率推至 95% 后缓慢沉降至 15%！核冬压制与损血随尘埃遮蔽率实时演算；生物质归零触发 ×2.4 饥荒穿透！真菌享腐木狂欢、深海 -45%、翼龙 +35%。',
       boomTitle: '新生代霸主加冕', boomRateMult: 2.5, boomCostMult: 0.82,
-      boomDesc: '阳光重返大地！空旷生态位引爆 70 秒新生代霸主加冕期（全产出 ×2.5、器官造价 -18%），冲刺 190 万种群觉醒文明！'
+      boomDesc: '大气尘埃沉降至 15% 以下，阳光重返大地！空旷生态位引爆新生代霸主加冕期（全产出 ×2.5、器官造价 -18%），冲刺 190 万种群觉醒文明！'
     }
   };
 

@@ -11,127 +11,217 @@
   'use strict';
 
   // =========================================================================
-  // 支柱 ① 地貌勘探与阶梯工程投资开发（Lv.1 粗放露采 → Lv.2 精采洗选 → Lv.3 深层工业矿井）
+  // 支柱 ① 地形探索与勘探（近郊直探 vs 远郊派员探险 · Lv.0待开发(0产出) → Lv.1粗放高污 → Lv.2精采减污 → Lv.3绿色治污 · 支持直升两级）
+  // 与主线深度闭环：A(地形解锁主城建筑 + 全球品级增益) + B(产业网副产与治污闭环) + C(商帮奇珍特产溢价 + 奇观基石 -20% 折扣)
   // =========================================================================
   const SURVEY_NODES = [
+    // ---------- 近郊地形（zoneType: 'near'，exploreCrew: 0，无需探险队可直接踏勘） ----------
     {
       id: 'alluvial_grove', era: 1, initial: true, depth: 0,
+      zoneType: 'near', exploreCrew: 0, exploreSec: 0, crewReq: 2,
       name: '河畔原生林滩', oceanName: '浅礁原生藻带',
-      desc: '开局已知表层节点：初为粗放林滩采掘，投资升级后转为精耕林场与高产陶土/生物样本基地',
-      lv1Yield: { lumber: 0.95, food: 0.65 },
-      lv2Tech: 'pottery_kiln', lv2Cost: { lumber: 75, stone: 55, tools: 4 },
-      lv2Yield: { lumber: 1.35, food: 0.90, clay: 0.36 },
-      lv2Specimen: { id: 'bio', rate: 0.014 },
-      lv3Tech: 'irrigation_canal', lv3Cost: { gold: 320, pottery_brick: 16, bronze: 6, tools: 8 },
-      lv3Yield: { lumber: 2.10, food: 1.35, clay: 0.58 },
-      lv3Specimen: { id: 'bio', rate: 0.024 },
-      ecoImpact: { 1: { biomass: -0.12 }, 2: { biomass: -0.04 }, 3: { biomass: 0.04 } }
+      desc: '开局已探明（Lv.0 待开发，0产出）：投入首笔基建后方能派驻 2 人开采小队；升至 Lv.2/3 后治理耗肥并永久抬升主城木材产出！',
+      oceanDesc: '开局已探明（Lv.0 待开发，0产出）：投入首笔基建后方能派驻 2 人采礁小队；升至 Lv.2/3 后保育藻床并永久抬升主城巨藻产出！',
+      lv1Cost: { lumber: 24, stone: 14 },
+      lv1Yield: { lumber: 1.45, food: 0.90 },
+      lv2Tech: 'pottery_kiln', lv2Cost: { lumber: 70, stone: 50, tools: 4 },
+      lv2Yield: { lumber: 2.15, food: 1.30, clay: 0.48 },
+      lv2Specimen: { id: 'bio', rate: 0.016 },
+      lv3Tech: 'irrigation_canal', lv3Cost: { gold: 300, pottery_brick: 16, bronze: 6, tools: 8 },
+      lv3Yield: { lumber: 3.15, food: 1.85, clay: 0.78 },
+      lv3Specimen: { id: 'bio', rate: 0.028 },
+      ecoImpact: { 1: { biomass: -0.14 }, 2: { biomass: -0.04 }, 3: { biomass: 0.08 } },
+      unlocksBuildings: [],
+      gradeBonus: { category: 'lumber', lv2Pct: 18, lv3Pct: 38, label: '主城林木产出', oceanLabel: '主城巨藻产出' }
     },
     {
-      id: 'flint_outcrop', era: 1, initial: true, depth: 0,
+      id: 'flint_outcrop', era: 1, initial: false, depth: 1, unlockTech: 'stone_tools',
+      zoneType: 'near', exploreCrew: 0, exploreSec: 10, crewReq: 2,
       name: '燧石与黑曜石露头', oceanName: '玄武黑曜岩脊',
-      desc: '开局已知表层节点：粗放采集石料，投资洗选与深采后高产石料、陶土并沉淀地矿样本',
-      lv1Yield: { stone: 0.95 },
-      lv2Tech: 'quarrying', lv2Cost: { lumber: 65, stone: 60, tools: 4 },
-      lv2Yield: { stone: 1.35, clay: 0.42 },
-      lv2Specimen: { id: 'geo', rate: 0.015 },
-      lv3Tech: 'deep_quarry', lv3Cost: { gold: 340, pottery_brick: 18, bronze: 6, lumber: 120 },
-      lv3Yield: { stone: 2.25, clay: 0.72 },
-      lv3Specimen: { id: 'geo', rate: 0.026 },
-      ecoImpact: { 1: { hydro: -0.08 }, 2: { hydro: -0.03 }, 3: { hydro: -0.02 } }
+      desc: '近郊直探地形（免探险队）：投资开发后高产石料与陶土；达 Lv.2+ 成为巨石天象奇观基石（造价 -20%）并全局放大主城采石！',
+      oceanDesc: '近海直探地形（免探险队）：投资开发后高产礁石与硅泥；达 Lv.2+ 成为巨礁潮汐奇观基石（造价 -20%）并全局放大主城采礁！',
+      lv1Cost: { lumber: 28, stone: 18 },
+      lv1Yield: { stone: 1.85 },
+      lv2Tech: 'quarrying', lv2Cost: { lumber: 65, stone: 55, tools: 4 },
+      lv2Yield: { stone: 2.60, clay: 0.62 },
+      lv2Specimen: { id: 'geo', rate: 0.018 },
+      lv3Tech: 'deep_quarry', lv3Cost: { gold: 320, pottery_brick: 18, bronze: 6, lumber: 110 },
+      lv3Yield: { stone: 3.85, clay: 0.96 },
+      lv3Specimen: { id: 'geo', rate: 0.030 },
+      ecoImpact: { 1: { hydro: -0.14 }, 2: { hydro: -0.04 }, 3: { hydro: 0.04 } },
+      unlocksBuildings: [],
+      gradeBonus: { category: 'stone', lv2Pct: 18, lv3Pct: 38, label: '主城采石产出', oceanLabel: '主城采礁产出' },
+      wonderDiscountId: 'wonder_stone'
     },
     {
-      id: 'clay_shoal', era: 1, initial: false, depth: 1, unlockTech: 'hunting_craft',
-      name: '冲积高岭黏土滩', oceanName: '深海硅泥冲积盆',
-      desc: '浅表勘探发现：高产陶土与毛皮，投资精洗后为陶砖与仓储扩建提供源源不断的高岭泥',
-      lv1Yield: { clay: 0.75, furs: 0.30 },
-      lv2Tech: 'pottery_kiln', lv2Cost: { lumber: 85, stone: 65, tools: 5 },
-      lv2Yield: { clay: 1.25, stone: 0.35, furs: 0.42 },
-      lv2Specimen: { id: 'geo', rate: 0.017 },
-      lv3Tech: 'deep_quarry', lv3Cost: { gold: 380, pottery_brick: 20, bronze: 8 },
-      lv3Yield: { clay: 1.95, stone: 0.65, furs: 0.58 },
-      lv3Specimen: { id: 'geo', rate: 0.028 },
-      ecoImpact: { 1: { hydro: -0.10 }, 2: { hydro: -0.04 }, 3: { hydro: -0.03 } }
+      id: 'fertile_river_valley', era: 1, initial: false, depth: 1, unlockTech: 'farming',
+      zoneType: 'near', exploreCrew: 0, exploreSec: 12, crewReq: 2,
+      name: '沃土河谷盆地', oceanName: '暖流肥沃海盆',
+      desc: '近郊直探地形（免探险队）：探明即解锁主城「引水灌渠」与「育林复育场」；升至 Lv.2/3 后转入生态精耕并大幅放大主城食源！',
+      oceanDesc: '近海直探地形（免探险队）：探明即解锁「涌升导流渠」与「巨藻保育床」；升至 Lv.2/3 后反哺海藻床并大幅放大全域藻源！',
+      lv1Cost: { lumber: 32, stone: 20 },
+      lv1Yield: { food: 2.20, lumber: 0.55 },
+      lv2Tech: 'pottery_kiln', lv2Cost: { lumber: 75, stone: 55, tools: 4 },
+      lv2Yield: { food: 3.10, lumber: 0.88, clay: 0.36 },
+      lv2Specimen: { id: 'bio', rate: 0.018 },
+      lv3Tech: 'irrigation_canal', lv3Cost: { gold: 310, pottery_brick: 16, bronze: 6, lumber: 100 },
+      lv3Yield: { food: 4.45, lumber: 1.35, clay: 0.58 },
+      lv3Specimen: { id: 'bio', rate: 0.032 },
+      ecoImpact: { 1: { biomass: -0.16, hydro: -0.08 }, 2: { biomass: 0.04, hydro: 0.02 }, 3: { biomass: 0.14, hydro: 0.10 } },
+      unlocksBuildings: ['irrigation', 'forest_nursery'],
+      gradeBonus: { category: 'food', lv2Pct: 18, lv3Pct: 38, label: '主城食源产出', oceanLabel: '主城藻源产出' }
     },
+    {
+      id: 'clay_shoal', era: 1, initial: false, depth: 1, unlockTech: 'quarrying',
+      zoneType: 'near', exploreCrew: 0, exploreSec: 12, crewReq: 2,
+      name: '冲积高岭黏土滩', oceanName: '深海硅泥冲积盆',
+      desc: '近郊直探地形（免探险队）：探明即解锁主城「焙烧窑炉」；开发后高产陶土与毛皮，升级后消除采泥浊水污染！',
+      oceanDesc: '近海直探地形（免探险队）：探明即解锁「热泉烧结窑」；开发后高产硅泥与深海皮质，升级后消除沉降浑浊！',
+      lv1Cost: { lumber: 34, stone: 26 },
+      lv1Yield: { clay: 1.40, furs: 0.45 },
+      lv2Tech: 'pottery_kiln', lv2Cost: { lumber: 80, stone: 60, tools: 5 },
+      lv2Yield: { clay: 2.10, stone: 0.68, furs: 0.68 },
+      lv2Specimen: { id: 'geo', rate: 0.018 },
+      lv3Tech: 'deep_quarry', lv3Cost: { gold: 360, pottery_brick: 20, bronze: 8 },
+      lv3Yield: { clay: 3.15, stone: 1.08, furs: 0.92 },
+      lv3Specimen: { id: 'geo', rate: 0.030 },
+      ecoImpact: { 1: { hydro: -0.16 }, 2: { hydro: -0.05 }, 3: { hydro: 0.02 } },
+      unlocksBuildings: ['kiln']
+    },
+
+    // ---------- 远郊地层（zoneType: 'far'，须派真实闲置人口组成探险队探索，完成后归队） ----------
     {
       id: 'copper_vein', era: 1, initial: false, depth: 1, unlockTech: 'copper_mining',
+      zoneType: 'far', exploreCrew: 2, exploreSec: 16, crewReq: 3,
       name: '浅层孔雀石铜脉', oceanName: '黑烟囱红铜喷口',
-      desc: '初阶地质勘探：高产铜矿，投资选矿与深井后同步析出伴生锡砂与地矿样本',
-      lv1Yield: { copper: 0.85, stone: 0.45 },
-      lv2Tech: 'bronze_smelting', lv2Cost: { gold: 220, lumber: 110, pottery_brick: 12, tools: 6 },
-      lv2Yield: { copper: 1.25, tin: 0.32, clay: 0.32 },
-      lv2Specimen: { id: 'geo', rate: 0.020 },
-      lv3Tech: 'iron_mining', lv3Cost: { gold: 560, pottery_brick: 26, iron: 10, lumber: 180 },
-      lv3Yield: { copper: 2.05, tin: 0.62, stone: 0.75 },
-      lv3Specimen: { id: 'geo', rate: 0.032 },
-      ecoImpact: { 1: { hydro: -0.14 }, 2: { hydro: -0.06 }, 3: { hydro: -0.05 } }
+      desc: '远郊矿脉（需派 2 人探险队）：探明即解锁主城「铜锡矿井」；Lv.2+ 享青铜奇观造价 -20%、全局采矿增产并治理尾矿水污！',
+      oceanDesc: '深海远域喷口（需派 2 人探险队）：探明即解锁「热泉矿井」；Lv.2+ 享青铜奇观造价 -20%、全局热泉采矿增产并净化尾排！',
+      lv1Cost: { lumber: 65, stone: 55, tools: 4 },
+      lv1Yield: { copper: 1.60, stone: 0.72 },
+      lv2Tech: 'bronze_smelting', lv2Cost: { gold: 210, lumber: 105, pottery_brick: 12, tools: 6 },
+      lv2Yield: { copper: 2.35, tin: 0.55, clay: 0.45 },
+      lv2Specimen: { id: 'geo', rate: 0.022 },
+      lv3Tech: 'iron_mining', lv3Cost: { gold: 520, pottery_brick: 24, iron: 10, lumber: 160 },
+      lv3Yield: { copper: 3.60, tin: 0.98, stone: 1.05 },
+      lv3Specimen: { id: 'geo', rate: 0.036 },
+      ecoImpact: { 1: { hydro: -0.22 }, 2: { hydro: -0.08 }, 3: { hydro: 0.0 } },
+      unlocksBuildings: ['metal_mine'],
+      gradeBonus: { category: 'ore', lv2Pct: 18, lv3Pct: 38, label: '主城金属采矿', oceanLabel: '主城热泉采矿' },
+      wonderDiscountId: 'wonder_bronze'
     },
     {
       id: 'tin_placer', era: 2, initial: false, depth: 2, unlockTech: 'tin_prospecting',
+      zoneType: 'far', exploreCrew: 3, exploreSec: 18, crewReq: 3,
       name: '古河冲积锡砂扇', oceanName: '洋流重砂沉积扇',
-      desc: '中层地质勘探：青铜时代核心锡砂产地，投资水洗分选与深采后析出铜矿与高纯硅砂',
-      lv1Yield: { tin: 0.72, copper: 0.38 },
-      lv2Tech: 'bronze_smelting', lv2Cost: { gold: 280, pottery_brick: 16, tools: 8, lumber: 130 },
-      lv2Yield: { tin: 1.15, copper: 0.55, silica: 0.24 },
-      lv2Specimen: { id: 'geo', rate: 0.022 },
-      lv3Tech: 'silica_sifting', lv3Cost: { gold: 620, pottery_brick: 28, iron: 12, bronze: 10 },
-      lv3Yield: { tin: 1.80, copper: 0.85, silica: 0.52 },
-      lv3Specimen: { id: 'geo', rate: 0.034 },
-      ecoImpact: { 1: { hydro: -0.15 }, 2: { hydro: -0.07 }, 3: { hydro: -0.05 } }
+      desc: '远郊矿脉（需派 3 人探险队）：探明即解锁主城「青铜坩埚炉」；Lv.2/3 析出硅砂、全局放大冶金产率并消除洗砂泥污！',
+      oceanDesc: '远海沉积扇（需派 3 人探险队）：探明即解锁「高压青铜舱」；Lv.2/3 析出晶砂、全局放大高压冶炼效率并净化沉降！',
+      lv1Cost: { gold: 120, lumber: 85, pottery_brick: 8, tools: 5 },
+      lv1Yield: { tin: 1.40, copper: 0.68 },
+      lv2Tech: 'bronze_smelting', lv2Cost: { gold: 260, pottery_brick: 16, tools: 8, lumber: 120 },
+      lv2Yield: { tin: 2.10, copper: 0.98, silica: 0.42 },
+      lv2Specimen: { id: 'geo', rate: 0.024 },
+      lv3Tech: 'silica_sifting', lv3Cost: { gold: 580, pottery_brick: 26, iron: 12, bronze: 10 },
+      lv3Yield: { tin: 3.20, copper: 1.48, silica: 0.88 },
+      lv3Specimen: { id: 'geo', rate: 0.038 },
+      ecoImpact: { 1: { hydro: -0.24 }, 2: { hydro: -0.08 }, 3: { hydro: 0.0 } },
+      unlocksBuildings: ['bronze_smelter'],
+      gradeBonus: { category: 'smelt', lv2Pct: 16, lv3Pct: 35, label: '主城冶金效率', oceanLabel: '主城高压冶炼效率' }
     },
     {
       id: 'fossil_bed', era: 2, initial: false, depth: 2, unlockTech: 'tin_prospecting',
+      zoneType: 'far', exploreCrew: 3, exploreSec: 18, crewReq: 3,
       name: '古生物化石与树脂层', oceanName: '古海生贝壳沉积层',
-      desc: '中层地质勘探：富产林木与毛皮，投资发掘与保护性研究后爆发大量生物实证样本',
-      lv1Yield: { lumber: 1.35, furs: 0.55 },
-      lv2Tech: 'irrigation_canal', lv2Cost: { gold: 260, pottery_brick: 14, tools: 7, lumber: 100 },
-      lv2Yield: { lumber: 1.75, furs: 0.78, clay: 0.42 },
-      lv2Specimen: { id: 'bio', rate: 0.028 },
-      lv3Tech: 'city_academy', lv3Cost: { gold: 540, pottery_brick: 24, bronze: 10, fabric: 12 },
-      lv3Yield: { lumber: 2.50, furs: 1.15, clay: 0.65 },
-      lv3Specimen: { id: 'bio', rate: 0.044 },
-      ecoImpact: { 1: { biomass: -0.10 }, 2: { biomass: 0.04 }, 3: { biomass: 0.10 } }
+      desc: '远郊遗迹层（需派 3 人探险队）：探明即解锁「天象观象台」；驻队开采 Lv.2/3 爆发大量生物实证并激活商帮奇珍特产溢价！',
+      oceanDesc: '远海贝壳沉积层（需派 3 人探险队）：探明即解锁「深海潮汐观测塔」；驻队开采 Lv.2/3 爆发大量生物实证并激活洋流奇珍溢价！',
+      lv1Cost: { gold: 110, lumber: 75, pottery_brick: 8 },
+      lv1Yield: { lumber: 2.25, furs: 0.85 },
+      lv2Tech: 'irrigation_canal', lv2Cost: { gold: 240, pottery_brick: 14, tools: 7, lumber: 95 },
+      lv2Yield: { lumber: 3.15, furs: 1.28, clay: 0.65 },
+      lv2Specimen: { id: 'bio', rate: 0.034 },
+      lv3Tech: 'city_academy', lv3Cost: { gold: 520, pottery_brick: 24, bronze: 10, fabric: 12 },
+      lv3Yield: { lumber: 4.40, furs: 1.88, clay: 0.98 },
+      lv3Specimen: { id: 'bio', rate: 0.052 },
+      ecoImpact: { 1: { biomass: -0.16 }, 2: { biomass: 0.04 }, 3: { biomass: 0.14 } },
+      unlocksBuildings: ['observatory'],
+      tradeSpecialtyBonus: { lv2Pct: 18, lv3Pct: 32, label: '商帮奇珍特产溢价', oceanLabel: '洋流奇珍特产溢价' }
     },
     {
       id: 'magnetite_seam', era: 3, initial: false, depth: 3, unlockTech: 'iron_prospecting',
+      zoneType: 'far', exploreCrew: 4, exploreSec: 22, crewReq: 4,
       name: '深层磁铁矿脉', oceanName: '洋壳磁铁岩脉',
-      desc: '深井地质勘探：铁器时代核心铁矿来源，投资磁选与蒸汽深井后附产高纯硅砂与地矿样本',
-      lv1Yield: { iron_ore: 1.40, stone: 0.68 },
-      lv2Tech: 'iron_mining', lv2Cost: { gold: 480, pottery_brick: 24, bronze: 12, lumber: 180 },
-      lv2Yield: { iron_ore: 2.05, silica: 0.50, stone: 0.85 },
-      lv2Specimen: { id: 'geo', rate: 0.028 },
-      lv3Tech: 'steel_crucible', lv3Cost: { gold: 980, pottery_brick: 36, iron: 18, steel: 8 },
-      lv3Yield: { iron_ore: 3.20, silica: 0.88, stone: 1.15 },
-      lv3Specimen: { id: 'geo', rate: 0.044 },
-      ecoImpact: { 1: { hydro: -0.18 }, 2: { hydro: -0.09 }, 3: { hydro: -0.06 } }
+      desc: '远郊深矿（需派 4 人探险队）：探明即解锁主城「鼓风高炉」；Lv.2+ 享铁器奇观造价 -20%、大幅加速铁钢冶炼并根治矿水污染！',
+      oceanDesc: '洋壳深脉（需派 4 人探险队）：探明即解锁「超临界热泉熔炉」；Lv.2+ 享深渊奇观造价 -20%、大幅加速铁钢冶炼并净化矿排！',
+      lv1Cost: { gold: 240, pottery_brick: 16, bronze: 8, lumber: 120 },
+      lv1Yield: { iron_ore: 2.60, stone: 1.15 },
+      lv2Tech: 'iron_mining', lv2Cost: { gold: 460, pottery_brick: 24, bronze: 12, lumber: 170 },
+      lv2Yield: { iron_ore: 3.90, silica: 0.82, stone: 1.50 },
+      lv2Specimen: { id: 'geo', rate: 0.032 },
+      lv3Tech: 'steel_crucible', lv3Cost: { gold: 920, pottery_brick: 36, iron: 18, steel: 8 },
+      lv3Yield: { iron_ore: 5.80, silica: 1.48, stone: 2.05 },
+      lv3Specimen: { id: 'geo', rate: 0.050 },
+      ecoImpact: { 1: { hydro: -0.28 }, 2: { hydro: -0.10 }, 3: { hydro: 0.0 } },
+      unlocksBuildings: ['blast_furnace'],
+      gradeBonus: { category: 'iron_steel', lv2Pct: 20, lv3Pct: 42, label: '主城铁钢冶炼', oceanLabel: '主城深渊铁钢冶炼' },
+      wonderDiscountId: 'wonder_iron'
     },
     {
       id: 'coal_basin', era: 3, initial: false, depth: 3, unlockTech: 'iron_prospecting',
+      zoneType: 'far', exploreCrew: 4, exploreSec: 22, crewReq: 4,
       name: '古生代深层煤田', oceanName: '深渊热碳矿床',
-      desc: '深井地质勘探：高产煤炭，投资洗煤与深层通风后稳定析出木煤焦油与工程样本',
-      lv1Yield: { coal: 1.45 },
-      lv2Tech: 'coal_mining', lv2Cost: { gold: 460, pottery_brick: 24, iron: 10, lumber: 180 },
-      lv2Yield: { coal: 2.15, tar: 0.36 },
-      lv2Specimen: { id: 'eng', rate: 0.026 },
-      lv3Tech: 'steam_pressure', lv3Cost: { gold: 960, pottery_brick: 36, iron: 18, steel: 8 },
-      lv3Yield: { coal: 3.35, tar: 0.64 },
-      lv3Specimen: { id: 'eng', rate: 0.042 },
-      ecoImpact: { 1: { atmo: -0.20, hydro: -0.10 }, 2: { atmo: -0.10, hydro: -0.05 }, 3: { atmo: -0.08, hydro: -0.04 } }
+      desc: '远郊煤田（需派 4 人探险队）：探明即解锁「深井煤矿」；Lv.1 粗采烟尘极重，升至 Lv.2/3 回收焦油并彻底归零煤田污染！',
+      oceanDesc: '深渊热碳床（需派 4 人探险队）：探明即解锁「深渊硫碳井」；Lv.1 粗采热排极重，升至 Lv.2/3 回收硫碳油并归零热排！',
+      lv1Cost: { gold: 230, pottery_brick: 16, bronze: 8, lumber: 120 },
+      lv1Yield: { coal: 2.80 },
+      lv2Tech: 'coal_mining', lv2Cost: { gold: 440, pottery_brick: 24, iron: 10, lumber: 170 },
+      lv2Yield: { coal: 4.15, tar: 0.64 },
+      lv2Specimen: { id: 'eng', rate: 0.030 },
+      lv3Tech: 'steam_pressure', lv3Cost: { gold: 900, pottery_brick: 36, iron: 18, steel: 8 },
+      lv3Yield: { coal: 6.25, tar: 1.08 },
+      lv3Specimen: { id: 'eng', rate: 0.048 },
+      ecoImpact: { 1: { atmo: -0.36, hydro: -0.16 }, 2: { atmo: -0.10, hydro: -0.05 }, 3: { atmo: 0.0, hydro: 0.0 } },
+      unlocksBuildings: ['coal_mine']
     },
     {
       id: 'quartz_ridge', era: 3, initial: false, depth: 3, unlockTech: 'iron_prospecting',
+      zoneType: 'far', exploreCrew: 4, exploreSec: 22, crewReq: 4,
       name: '高纯石英硅砂带', oceanName: '深海晶化硅砂岭',
-      desc: '深井地质勘探：光学玻璃与精密天文仪器的核心硅砂矿脉，投资水力精洗后高产晶砂与工程样本',
-      lv1Yield: { silica: 1.08, stone: 0.70 },
-      lv2Tech: 'silica_sifting', lv2Cost: { gold: 460, pottery_brick: 22, iron: 10, lumber: 160 },
-      lv2Yield: { silica: 1.65, copper: 0.35, stone: 0.85 },
-      lv2Specimen: { id: 'eng', rate: 0.028 },
-      lv3Tech: 'precision_optics', lv3Cost: { gold: 940, pottery_brick: 34, steel: 8, glass: 6 },
-      lv3Yield: { silica: 2.65, copper: 0.60, stone: 1.05 },
-      lv3Specimen: { id: 'eng', rate: 0.045 },
-      ecoImpact: { 1: { hydro: -0.12 }, 2: { hydro: -0.05 }, 3: { hydro: -0.03 } }
+      desc: '远郊晶砂带（需派 4 人探险队）：探明即解锁「光学玻璃窑」；Lv.2/3 零污洗砂、产出工程实证并激活商帮晶砂特产溢价！',
+      oceanDesc: '深海晶砂岭（需派 4 人探险队）：探明即解锁「晶镜高压熔窑」；Lv.2/3 净水洗砂、产出工程实证并激活洋流晶砂溢价！',
+      lv1Cost: { gold: 220, pottery_brick: 14, bronze: 8, lumber: 110 },
+      lv1Yield: { silica: 2.00, stone: 1.12 },
+      lv2Tech: 'silica_sifting', lv2Cost: { gold: 440, pottery_brick: 22, iron: 10, lumber: 150 },
+      lv2Yield: { silica: 3.15, copper: 0.68, stone: 1.48 },
+      lv2Specimen: { id: 'eng', rate: 0.032 },
+      lv3Tech: 'precision_optics', lv3Cost: { gold: 880, pottery_brick: 34, steel: 8, glass: 6 },
+      lv3Yield: { silica: 4.90, copper: 1.08, stone: 1.88 },
+      lv3Specimen: { id: 'eng', rate: 0.052 },
+      ecoImpact: { 1: { hydro: -0.20 }, 2: { hydro: -0.06 }, 3: { hydro: 0.02 } },
+      unlocksBuildings: ['glass_works'],
+      tradeSpecialtyBonus: { lv2Pct: 18, lv3Pct: 32, label: '商帮晶砂特产溢价', oceanLabel: '洋流晶砂特产溢价' }
     }
   ];
+
+  // 计算地形节点升级成本：支持单级升级 (from->from+1) 与 直升两级 (0->2 或 1->3，享 92% 统筹工程折扣)
+  function getSurveyUpgradeCost(node, fromLv, toLv) {
+    if (!node) return null;
+    const f = Math.max(0, Math.min(3, Math.floor(fromLv || 0)));
+    const t = Math.max(0, Math.min(3, Math.floor(toLv || 0)));
+    if (t <= f || t - f > 2) return null;
+    const stepCost = (lv) => (lv === 1 ? node.lv1Cost : (lv === 2 ? node.lv2Cost : node.lv3Cost)) || {};
+    if (t - f === 1) return Object.assign({}, stepCost(t));
+    // 直升两级：合并两阶工程款并给予 0.92 统筹折扣（提前规划可跳过 Lv.1 粗放高污！）
+    const combined = {};
+    for (let lv = f + 1; lv <= t; lv++) {
+      for (const [r, amt] of Object.entries(stepCost(lv))) {
+        combined[r] = (combined[r] || 0) + amt;
+      }
+    }
+    const out = {};
+    for (const [r, amt] of Object.entries(combined)) {
+      out[r] = Math.max(1, Math.round(amt * 0.92));
+    }
+    return out;
+  }
 
   // =========================================================================
   // 支柱 ② 固定基础/专属仓容 + 通用仓库（m³）自由分配滑条
@@ -727,6 +817,7 @@
 
   return {
     SURVEY_NODES,
+    getSurveyUpgradeCost,
     BASE_DEDICATED_CAPS,
     ECO_DOMAINS,
     PROCESS_SLOTS,

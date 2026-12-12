@@ -77,9 +77,19 @@ function runSpeciesSimulation(speciesId, opts) {
         }
       }
 
-      // 4. 适度拟人手点（3 资源严格守恒催化）
+      // 4. 适度拟人手点（3 资源严格守恒催化 + 大考血包归零急点抢救！）
       const st = SIM.formulas.computeEvoStats(eng.state);
       const resMap = Object.fromEntries(evNow.resources.map(r => [r.id, r]));
+      if (evNow.cataclysm && evNow.cataclysm.phase === 'peak' && evNow.cataclysm.reserveDepleted) {
+        const tr = evNow.cataclysm.targetRes;
+        if (tr === 'biomass' && (eng.state.evo.atp || 0) < st.biomassClickCost) {
+          if ((eng.state.evo.gene || 0) < st.atpClickCost) eng.dispatch({ type: 'evo_click', target: 'gene' });
+          eng.dispatch({ type: 'evo_click', target: 'atp' });
+        } else if (tr === 'atp' && (eng.state.evo.gene || 0) < st.atpClickCost) {
+          eng.dispatch({ type: 'evo_click', target: 'gene' });
+        }
+        eng.dispatch({ type: 'evo_click', target: tr });
+      }
       if ((eng.state.evo.gene || 0) < 30 || (st.rates.gene || 0) < 1.8) {
         eng.dispatch({ type: 'evo_click', target: 'gene' });
       }
@@ -205,26 +215,92 @@ function runSpeciesSimulation(speciesId, opts) {
       if (!ok) eng.dispatch({ type: 'resolve_event', optionId: 'enforce' });
     }
 
-    // 3. 支柱 ① 自动勘探新地貌 + 资本投资升级 Lv.1 → Lv.2 → Lv.3
+    // 3. 支柱 ① 地形探索与勘探：近郊 0 人直探 + 远郊派真实探险队 + Lv.0->1/2/3 开发与直升两级 + 真实人口开采小队轮换！
     const ui = eng.getUISnapshot();
-    if (ui.survey.unlocked && !ui.survey.expeditionRunning && ui.survey.undiscoveredCount > 0) {
-      eng.dispatch({ type: 'survey_expedition' });
-    }
+    let reserveForFarExp = 0;
     if (ui.survey.unlocked) {
-      const desiredNodes = s.era === 1
-        ? ['copper_vein', 'clay_shoal', 'flint_outcrop', 'alluvial_grove']
-        : (s.era === 2
-          ? ['tin_placer', 'copper_vein', 'fossil_bed', 'clay_shoal', 'flint_outcrop']
-          : ['magnetite_seam', 'coal_basin', 'quartz_ridge', 'tin_placer', 'copper_vein']);
-      const picked = desiredNodes.filter(id => s.discoveredNodes.includes(id)).slice(0, ui.survey.maxActiveNodes);
-      for (const cur of s.activeNodes.slice()) {
-        if (!picked.includes(cur)) eng.dispatch({ type: 'toggle_node', nodeId: cur });
+      // 3a. 近郊免人直探：有未探明的近郊地形立即开始
+      if (!ui.survey.nearTask && ui.survey.nearUndiscovered.length > 0) {
+        const nearPriority = ['clay_shoal', 'fertile_river_valley', 'flint_outcrop'];
+        const pickNear = ui.survey.nearUndiscovered.slice().sort((a, b) => {
+          const ia = nearPriority.indexOf(a.id);
+          const ib = nearPriority.indexOf(b.id);
+          return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
+        })[0];
+        if (pickNear) eng.dispatch({ type: 'survey_explore', nodeId: pickNear.id });
       }
-      for (const want of picked) {
-        if (!s.activeNodes.includes(want)) eng.dispatch({ type: 'toggle_node', nodeId: want });
+
+      // 3b. 远郊派真实闲置人口探险：优先探明解锁主城建筑的远郊矿脉/遗迹层
+      if (!ui.survey.farTask && ui.survey.farUndiscovered.length > 0) {
+        const farPriority = ['copper_vein', 'tin_placer', 'fossil_bed', 'magnetite_seam', 'coal_basin', 'quartz_ridge'];
+        const pickFar = ui.survey.farUndiscovered.slice().sort((a, b) => {
+          const ia = farPriority.indexOf(a.id);
+          const ib = farPriority.indexOf(b.id);
+          return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
+        })[0];
+        if (pickFar) {
+          if (SIM.formulas.getUnemployedPop(s) >= pickFar.exploreCrew) {
+            eng.dispatch({ type: 'survey_explore', nodeId: pickFar.id });
+          } else if (s.pop >= pickFar.exploreCrew + 4) {
+            // 通知下方 rebalanceJobs 腾出探险队编制，下个 tick 立即出发！
+            reserveForFarExp = pickFar.exploreCrew;
+          }
+        }
+      }
+
+      // 3c. 开发与升级（优先尝试直升两级跳过 Lv.1 高污，否则稳步升 0->1->2->3）
+      const desiredNodes = s.era === 1
+        ? ['clay_shoal', 'copper_vein', 'flint_outcrop', 'fertile_river_valley', 'alluvial_grove']
+        : (s.era === 2
+          ? ['tin_placer', 'copper_vein', 'fossil_bed', 'fertile_river_valley', 'clay_shoal', 'flint_outcrop', 'alluvial_grove']
+          : ['magnetite_seam', 'coal_basin', 'quartz_ridge', 'tin_placer', 'copper_vein', 'fossil_bed', 'fertile_river_valley', 'flint_outcrop']);
+      for (const want of desiredNodes) {
         const nodeUi = ui.survey.nodes.find(x => x.id === want);
-        if (nodeUi && nodeUi.upgradeAffordable) {
-          eng.dispatch({ type: 'upgrade_node', nodeId: want });
+        if (!nodeUi) continue;
+        if (nodeUi.jumpAffordable) {
+          eng.dispatch({ type: 'upgrade_node', nodeId: want, targetLevel: nodeUi.jumpLevel });
+        } else if (nodeUi.upgradeAffordable) {
+          eng.dispatch({ type: 'upgrade_node', nodeId: want, targetLevel: nodeUi.nextLevel });
+        }
+      }
+
+      // 3d. 真实公民开采小队动态轮换（Era 1 pop>=5 即可派驻 1 支 2 人开采小队，Era 2+ 保底主城专家并按人口自然扩展至全兼顾！）
+      const coreJobsReserve = s.era === 1
+        ? 3
+        : (5 + (s.techs.bronze_smelting ? 1 : 0) + (prof.cladeRuleId === 'carnivore_hunt' && s.techs.garrison_drill ? 1 : 0));
+      const rawMiningBudget = s.pop < 5 ? 0 : (s.pop < 8 ? 2 : (s.pop < 12 ? 4 : (s.pop < 18 ? 6 : Math.min(28, Math.floor(s.pop * 0.28)))));
+      const miningBudget = Math.max(0, Math.min(rawMiningBudget, s.pop - coreJobsReserve));
+      const targetActive = [];
+      let usedCrew = 0;
+      for (const nid of desiredNodes) {
+        const nd = D.SURVEY_NODE_BY_ID[nid];
+        if (!nd || !s.discoveredNodes.includes(nid)) continue;
+        if ((s.nodeLevels[nid] || 0) < 1) continue;
+        const need = nd.crewReq || 2;
+        if (usedCrew + need <= miningBudget) {
+          targetActive.push(nid);
+          usedCrew += need;
+        }
+      }
+      // 若有远郊探险急需闲置人口且当前闲置不足，先临时撤出 1 支开采小队让路！
+      if (reserveForFarExp > 0 && SIM.formulas.getUnemployedPop(s) < reserveForFarExp && s.activeNodes.length > 0) {
+        eng.dispatch({ type: 'toggle_node', nodeId: s.activeNodes[s.activeNodes.length - 1] });
+      }
+      // 先撤出不在目标名单的开采小队（释放闲置人口）
+      for (const cur of s.activeNodes.slice()) {
+        if (!targetActive.includes(cur)) eng.dispatch({ type: 'toggle_node', nodeId: cur });
+      }
+      // 若空闲人口足够则派驻目标小队（若因主城岗位占满暂时不够，下方 rebalanceJobs 会预留编制）
+      if (reserveForFarExp === 0) {
+        for (const want of targetActive) {
+          if (!s.activeNodes.includes(want)) eng.dispatch({ type: 'toggle_node', nodeId: want });
+        }
+        const needMoreCrewForActive = targetActive.reduce((acc, nid) => {
+          if (s.activeNodes.includes(nid)) return acc;
+          return acc + ((D.SURVEY_NODE_BY_ID[nid] && D.SURVEY_NODE_BY_ID[nid].crewReq) || 2);
+        }, 0);
+        if (needMoreCrewForActive > 0 && s.pop >= 5) {
+          reserveForFarExp = Math.min(needMoreCrewForActive, Math.max(2, Math.floor(s.pop * 0.30)));
         }
       }
     }
@@ -315,14 +391,15 @@ function runSpeciesSimulation(speciesId, opts) {
       }
     }
 
-    // 9. 智能手搓关键精制品（把溢流原材压成当前稀缺精制品）
+    // 9. 智能手搓关键精制品（把溢流原材压成当前稀缺精制品；早期留足建窝棚/学社的石料）
     if (!(s.challenges && s.challenges.no_manual_craft)) {
       const craftTargets = [
-        ['tools', 12], ['fabric', 10], ['pottery_brick', 30], ['bronze', 24],
+        ['tools', (s.buildings.hearth_circle || 0) === 0 ? 2 : 12], ['fabric', 10], ['pottery_brick', 30], ['bronze', 24],
         ['resin_goods', 14], ['iron', 28], ['steel', 36], ['glass', 24]
       ];
       for (const [cid, want] of craftTargets) {
         if (D.CRAFT_RES_BY_ID[cid].unlockTech && !s.techs[D.CRAFT_RES_BY_ID[cid].unlockTech]) continue;
+        if (cid === 'tools' && (s.buildings.hearth_circle || 0) === 0 && (s.res.stone || 0) < 38) continue;
         if ((s.res[cid] || 0) < want) {
           eng.dispatch({ type: 'craft', craftId: cid, amount: 3 });
         }
@@ -428,8 +505,8 @@ function runSpeciesSimulation(speciesId, opts) {
       else if (pr.affordable10) eng.dispatch({ type: 'invest_project', projectId: pid, pct: 10 });
     }
 
-    // 12. 拟人智能人口分配（确保 0 饥荒 + 覆盖冶金/科研/商贸/采矿）
-    rebalanceJobs(eng);
+    // 12. 拟人智能人口分配（严守真实勘采小队占用 + 确保 0 饥荒 + 覆盖冶金/科研/商贸/采矿）
+    rebalanceJobs(eng, reserveForFarExp);
 
     eng.step(stepDt);
     elapsed += stepDt;
@@ -473,15 +550,19 @@ function runSpeciesSimulation(speciesId, opts) {
   };
 }
 
-function rebalanceJobs(eng) {
+function rebalanceJobs(eng, reserveForSurvey) {
   const s = eng.state;
   const comp = eng.getComputed();
   const caps = comp.popInfo.jobCaps;
   const pop = s.pop;
   if (pop <= 0) return;
 
+  const surveyUsed = SIM.formulas.getSurveyCrewUsage(s).totalSurveyCrew;
+  const extraReserve = Math.max(0, Math.min(Math.max(0, pop - surveyUsed - 2), Math.floor(reserveForSurvey || 0)));
+  const availPop = Math.max(0, pop - surveyUsed - extraReserve);
+
   for (const j of D.JOBS) s.jobs[j.id] = 0;
-  let rem = pop;
+  let rem = availPop;
   const put = (id, wantAdd) => {
     const jdef = D.JOB_BY_ID[id];
     if (!jdef || (jdef.unlockTech && !s.techs[jdef.unlockTech])) return 0;
@@ -493,27 +574,39 @@ function rebalanceJobs(eng) {
     return n;
   };
 
-  // 1. 粮食底座（保障 0 饥荒）
+  // 1. 粮食底座（保障 0 饥荒；肉食族靠围猎营+卫士巡猎已有丰沛食源，无需过度堆农夫）
   const isFungi = eng.getProfile().cladeRuleId === 'fungi_compost';
   const isCarn = eng.getProfile().cladeRuleId === 'carnivore_hunt';
-  const foodNeed = isCarn ? Math.max(1, Math.ceil(pop * 0.28)) : (isFungi ? Math.max(1, Math.ceil(pop * 0.22)) : Math.max(1, Math.ceil(pop * 0.28)));
+  const foodNeed = isCarn ? Math.max(1, Math.ceil(pop * 0.18)) : (isFungi ? Math.max(1, Math.ceil(pop * 0.22)) : Math.max(1, Math.ceil(pop * 0.26)));
   put('farmer', foodNeed);
-  if (isCarn && s.techs.garrison_drill) put('soldier', Math.min(3, Math.ceil(pop * 0.14)));
+  if (isCarn && s.techs.garrison_drill) put('soldier', Math.min(2, Math.max(1, Math.floor(availPop * 0.12))));
 
-  // 1b. 低人口期先保底 1 林木 + 1 采石，防断料
-  put('lumberjack', 1);
-  if (s.techs.quarrying) put('quarry', 1);
+  // 1b. 低人口期先保底 1 采石 + 1 林木，绝不卡死首座窝棚/学社原材
+  if (s.techs.stone_tools && (s.res.stone || 0) < 40) {
+    put('quarry', 1);
+    put('lumberjack', 1);
+  } else {
+    put('lumberjack', 1);
+    if (s.techs.stone_tools) put('quarry', 1);
+  }
 
-  // 2. 核心专业岗：学者、冶金炉工、工艺技师、司账、掌柜
-  put('scholar', Math.min(caps.scholar || 0, Math.max(1, Math.floor(pop * 0.18))));
-  put('smelter', Math.min(caps.smelter || 0, Math.max(1, Math.floor(pop * 0.13))));
-  put('artisan', Math.min(caps.artisan || 0, Math.max(1, Math.floor(pop * 0.12))));
-  put('banker', Math.min(caps.banker || 0, Math.max(1, Math.floor(pop * 0.08))));
-  put('merchant', Math.min(caps.merchant || 0, Math.max(1, Math.floor(pop * 0.08))));
+  // 2. 核心专业岗：先保底冶金炉工与学者，首座学社建成后再配工艺技师（防开局把木材全搓成 100+ 工具！）
+  put('smelter', Math.min(caps.smelter || 0, 1));
+  put('scholar', Math.min(caps.scholar || 0, 1));
+  if ((s.buildings.hearth_circle || 0) > 0 || (s.res.lumber || 0) >= 60) {
+    put('artisan', Math.min(caps.artisan || 0, 1));
+  }
+  put('scholar', Math.min(caps.scholar || 0, Math.max(0, Math.floor(availPop * 0.20) - 1)));
+  put('smelter', Math.min(caps.smelter || 0, Math.max(0, Math.floor(availPop * 0.14) - 1)));
+  if ((s.buildings.hearth_circle || 0) > 0) {
+    put('artisan', Math.min(caps.artisan || 0, Math.max(0, Math.floor(availPop * 0.14) - 1)));
+  }
+  put('banker', Math.min(caps.banker || 0, Math.max(1, Math.floor(availPop * 0.08))));
+  put('merchant', Math.min(caps.merchant || 0, Math.max(1, Math.floor(availPop * 0.08))));
 
   // 3. 采矿与煤矿
-  put('miner', Math.min(caps.miner || 0, Math.max(1, Math.floor(pop * 0.12))));
-  put('coal_miner', Math.min(caps.coal_miner || 0, Math.max(1, Math.floor(pop * 0.10))));
+  put('miner', Math.min(caps.miner || 0, Math.max(1, Math.floor(availPop * 0.12))));
+  put('coal_miner', Math.min(caps.coal_miner || 0, Math.max(1, Math.floor(availPop * 0.10))));
 
   // 4. 剩余人口按短缺分配给伐木与采石
   const lumShare = Math.ceil(rem * 0.55);
@@ -522,11 +615,14 @@ function rebalanceJobs(eng) {
   if (rem > 0) put('farmer', rem);
   eng._refreshDerived();
 
-  // 5. 动态防饥荒护栏：若当前粮食净产为负，临时从非核心岗位调人补农夫
+  // 5. 动态防饥荒护栏：若粮食库存告急(<60)或净产大幅为负，临时从非核心岗位调人补农夫（优先抽技师/商贾，绝不抽光低料期唯一伐木/采石工）
   let guard = 0;
-  while ((eng.getComputed().rates.food || 0) < 0.2 && guard < 12) {
+  const needFoodRescue = () => ((eng.getComputed().rates.food || 0) < 0.2) && ((s.res.food || 0) < 60 || (eng.getComputed().rates.food || 0) < -0.6);
+  while (needFoodRescue() && guard < 12) {
     guard++;
-    const donors = ['quarry', 'lumberjack', 'merchant', 'banker', 'miner', 'artisan'];
+    const donors = ((s.res.stone || 0) < 40 && (s.res.food || 0) > 25)
+      ? ['artisan', 'merchant', 'banker', 'miner', 'lumberjack', 'quarry']
+      : ['artisan', 'merchant', 'banker', 'miner', 'quarry', 'lumberjack'];
     let moved = false;
     for (const d of donors) {
       if ((s.jobs[d] || 0) > 0 && (s.jobs.farmer || 0) < caps.farmer) {

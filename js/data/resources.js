@@ -188,7 +188,7 @@
   const JOBS = [
     { id: 'farmer', era: 1, classId: 'labor', name: '农夫', oceanName: '采藻工', unlockTech: null },
     { id: 'lumberjack', era: 1, classId: 'labor', name: '伐木工', oceanName: '巨藻采割工', unlockTech: null },
-    { id: 'quarry', era: 1, classId: 'labor', name: '采石工', oceanName: '玄武采掘工', unlockTech: 'quarrying' },
+    { id: 'quarry', era: 1, classId: 'labor', name: '采石工', oceanName: '玄武采掘工', unlockTech: 'stone_tools' },
     { id: 'artisan', era: 1, classId: 'artisan', name: '工艺技师', oceanName: '礁坊技师', unlockTech: 'stone_tools' },
     { id: 'scholar', era: 1, classId: 'scholar', name: '学者', oceanName: '铭典学者', unlockTech: 'oral_tradition' },
     { id: 'miner', era: 1, classId: 'labor', name: '金属矿工', oceanName: '热泉矿工', unlockTech: 'copper_mining' },

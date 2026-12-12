@@ -104,10 +104,23 @@ test('3. Era 0 V3.1: 3-res conservation, N/K crowding & minPop gates, anti-stack
   assert.strictEqual(eng.dispatch({ type: 'evo_node', nodeId: 'eukaryote' }).ok, false, 'eukaryote must enforce minPop >= 1200');
   eng.state.evo.pop = 1250;
 
-  // 达成真核细胞触发【大氧化毒潮】预警，点出【有氧呼吸】验证跨膜质子泵原地升维为内共生线粒体
+  // 达成真核细胞触发【大氧化毒潮】实时 O2 遥测，验证公式驱动连续 debuff（O2 > 4% 启动，随 O2 攀升加剧）
   assert.strictEqual(eng.dispatch({ type: 'evo_node', nodeId: 'eukaryote' }).ok, true);
   assert.strictEqual(eng.state.evo.cataclysm && eng.state.evo.cataclysm.id, 'great_oxidation');
   assert.strictEqual(eng.state.evo.cataclysm.phase, 'warning');
+  const uiOxLow = eng.getUISnapshot().evolution.cataclysm;
+  assert.ok(uiOxLow.telemetry && uiOxLow.telemetry.metricLabel.includes('O₂'), 'Great Oxidation must expose live O2 telemetry');
+  assert.strictEqual(uiOxLow.severityPct, 0, 'O2 < 4.0% must start at 0% continuous severity');
+
+  // 将 O2 推至 12% 检连续公式惩罚（尚未点出有氧呼吸前）
+  eng.state.evo.biosphere.oxygen = 12.0;
+  const oxMidNoAero = SIM.formulas.getEvoCataclysmProfile('great_oxidation', eng.state.evo);
+  eng.state.evo.biosphere.oxygen = 15.5;
+  const oxHighNoAero = SIM.formulas.getEvoCataclysmProfile('great_oxidation', eng.state.evo);
+  assert.ok(oxHighNoAero.severity > oxMidNoAero.severity && oxHighNoAero.peakProdMult < oxMidNoAero.peakProdMult, 'Higher O2 must continuously deepen formula debuff');
+
+  // 恢复 O2 并点出【有氧呼吸】，验证跨膜质子泵原地升维为内共生线粒体
+  eng.state.evo.biosphere.oxygen = 1.4;
   assert.strictEqual(eng.dispatch({ type: 'evo_node', nodeId: 'aerobic_respiration' }).ok, true);
   const mitoAfter = eng.getUISnapshot().evolution.activeStructs.find(s => s.id === 'mitochondrion');
   assert.strictEqual(mitoAfter.name, '内共生线粒体', 'mitochondrion must upgrade in-place after aerobic_respiration');
@@ -116,18 +129,19 @@ test('3. Era 0 V3.1: 3-res conservation, N/K crowding & minPop gates, anti-stack
   // 硬闸门 #1 防连环大考套娃：大氧化毒潮未结束前，禁止进入【有性生殖与减数分裂】跨入第二幕！
   assert.strictEqual(eng.dispatch({ type: 'evo_node', nodeId: 'sexual_reproduction' }).ok, false, 'sexual_reproduction MUST stay locked until great_oxidation completes');
 
-  // 推进时间穿过 warning (60s) -> peak (45s) -> boom（真核大爆发！）
+  // 推进时间穿过 O2 预警 (1.4%->6.0%) -> 峰期 (6.0%->16.0%) -> boom（真核大爆发！）
   eng.step(65);
-  assert.strictEqual(eng.state.evo.cataclysm && eng.state.evo.cataclysm.phase, 'peak', 'Great Oxidation must enter peak');
-  eng.step(50);
-  assert.strictEqual(eng.state.evo.cataclysm && eng.state.evo.cataclysm.phase, 'boom', 'Surviving peak with aerobic_respiration must trigger boom');
+  assert.strictEqual(eng.state.evo.cataclysm && eng.state.evo.cataclysm.phase, 'peak', 'Great Oxidation must enter peak when O2 >= 6.0%');
+  assert.ok(eng.state.evo.biosphere.oxygen >= 6.0, 'Biosphere O2 must have reached >= 6.0%');
+  eng.step(55);
+  assert.strictEqual(eng.state.evo.cataclysm && eng.state.evo.cataclysm.phase, 'boom', 'Surviving O2 peak to 16% must trigger boom');
   assert.strictEqual(eng.state.evo.completedCataclysms.great_oxidation, true);
 
   // 渡过大氧化后，硬闸门 #1 解锁，可点出有性生殖进入第二幕生命大分岔
   eng.state.evo.gene = 5000; eng.state.evo.atp = 5000;
   assert.strictEqual(eng.dispatch({ type: 'evo_node', nodeId: 'sexual_reproduction' }).ok, true);
 
-  // 走章鱼族路线，验证多细胞不触发大考②，而是进入 Tier 3 霸主节点（mol_cephalopod）才触发大考②！
+  // 走章鱼族路线，验证多细胞不触发大考②，进入 Tier 3 霸主节点触发雪球地球（实时全球均温 °C + ATP 血包归零穿透惩罚！）
   const octPath = D.getEvolutionPathForSpecies('octigoran');
   for (const nid of octPath) {
     if (eng.state.evo.techs[nid]) continue;
@@ -150,21 +164,48 @@ test('3. Era 0 V3.1: 3-res conservation, N/K crowding & minPop gates, anti-stack
       // 硬闸门 #2：雪球地球峰期未过前，终阶前夜节点 mol_brain 严禁解锁，彻底杜绝大考②③套娃！
       eng.state.evo.pop = 350000;
       assert.strictEqual(eng.dispatch({ type: 'evo_node', nodeId: 'mol_brain' }).ok, false, 'Penultimate node mol_brain MUST stay locked until snowball_earth completes');
-      // 步过雪球地球 warning(65s) + peak(50s)
+
+      // 推进至雪球地球峰期（均温 <= 0°C），验证【ATP 血包归零惩罚】：种群流失 ×2.4 + 其余资源代谢僵直 ×0.50 + 手点救回立刻解除！
+      eng.step(70);
+      assert.strictEqual(eng.state.evo.cataclysm && eng.state.evo.cataclysm.phase, 'peak', 'Snowball Earth must enter peak when globalTempC <= 0');
+      assert.ok(eng.state.evo.biosphere.globalTempC <= 0, 'Global temp must drop to <= 0C in Snowball peak');
+      eng.state.evo.biosphere.globalTempC = -26.0;
+      eng.state.evo.structs.ribozyme_core = 3;
+      eng.state.evo.pop = 80000;
+      eng.state.evo.atp = 5000;
+      const stSafe = SIM.formulas.computeEvoStats(eng.state);
+      assert.strictEqual(stSafe.cataclysm.reserveDepleted, false);
+      assert.ok(stSafe.rates.gene > 0.5, 'Sanity: gene producer must be active before testing stall');
+      eng.state.evo.atp = 0;
+      const stDepleted = SIM.formulas.computeEvoStats(eng.state);
+      assert.strictEqual(stDepleted.cataclysm.reserveDepleted, true, 'atp=0 during Snowball peak MUST set reserveDepleted=true');
+      assert.ok(stDepleted.popGrowthPerSec < stSafe.popGrowthPerSec * 1.8, `Reserve depletion must sharply amplify pop bleed (safe=${stSafe.popGrowthPerSec}, dep=${stDepleted.popGrowthPerSec})`);
+      assert.ok(stDepleted.rates.gene < stSafe.rates.gene * 0.65, `Reserve depletion must inflict ~50% metabolic stall on other resources (safe=${stSafe.rates.gene}, dep=${stDepleted.rates.gene})`);
+      // 手点催化合成 ATP 抬过 0.5 立即抢救解除血包归零状态！
+      eng.state.evo.gene = 5000;
+      assert.strictEqual(eng.dispatch({ type: 'evo_click', target: 'atp' }).ok, true);
+      assert.strictEqual(SIM.formulas.computeEvoStats(eng.state).cataclysm.reserveDepleted, false, 'Manual ATP click must immediately rescue reserveDepleted state');
+
+      // 步过雪球地球冰封极值(-38°C) -> 火山解冻回温至 0°C 完成大考②
       for (let w = 0; w < 14 && !eng.state.evo.completedCataclysms.snowball_earth; w++) {
         eng.state.evo.gene = 250000; eng.state.evo.atp = 250000; eng.state.evo.biomass = 250000;
         eng.step(10);
       }
-      assert.strictEqual(eng.state.evo.completedCataclysms.snowball_earth, true, 'Snowball Earth must complete before penultimate node');
+      assert.strictEqual(eng.state.evo.completedCataclysms.snowball_earth, true, 'Snowball Earth must complete after thawing to 0C');
     }
   }
-  // 尚余末日撞击未完成时，禁止提前跳过大考觉醒
+  // 尚余末日撞击未完成时，禁止提前跳过大考觉醒；验证小行星距地与尘埃遮蔽直接压低日照！
   assert.strictEqual(eng.dispatch({ type: 'evo_awaken' }).ok, false, 'Cannot awaken before surviving all 3 cataclysms');
-  // 步过末日撞击大考
+  let sawDustDarkening = false;
   for (let i = 0; i < 45 && !eng.getUISnapshot().evolution.canAwaken; i++) {
     eng.state.evo.gene = 250000; eng.state.evo.atp = 250000; eng.state.evo.biomass = 250000;
-    eng.step(10);
+    eng.step(5);
+    const snap = eng.getUISnapshot().evolution;
+    if (snap.cataclysm && snap.cataclysm.id === 'cretaceous_impact' && snap.cataclysm.phase === 'peak') {
+      if (snap.biosphere.dustPct > 40 && snap.biosphere.sunlightPct < 55) sawDustDarkening = true;
+    }
   }
+  assert.strictEqual(sawDustDarkening, true, 'Impact dust veil must visibly darken biosphere sunlight during peak');
   const uiLeaf = eng.getUISnapshot();
   assert.strictEqual(uiLeaf.evolution.completedCataclysms.length, 3, 'All 3 geological cataclysms must complete before awakening');
   assert.strictEqual(uiLeaf.evolution.tierInfo.realm, 'animal_sea', 'Octigoran must reach Tier 3 animal_sea');
@@ -200,6 +241,7 @@ test('4. Era 1 Day-1 strict 2A zero-spoiler (no Era 2/3 leaks, no premature clas
   assert.strictEqual(ui.era, 1);
   assert.ok(ui.techsAvailable.every(t => t.era === 1));
   assert.ok(ui.buildings.every(b => b.era === 1));
+  assert.strictEqual(ui.survey.unlocked, false);
   assert.strictEqual(ui.ecology.unlocked, false);
   assert.strictEqual(ui.trade.unlocked, false);
   assert.strictEqual(ui.governance.unlocked, false);
@@ -212,6 +254,9 @@ test('5. All 5 aquatic species pass zero banned-word audit across UI & trait pro
   for (const spId of ['octigoran', 'teuthid', 'carcinid', 'cetacean', 'laminarian']) {
     const eng = SIM.createEngine({ skipEvolution: true, speciesId: spId });
     for (const tk of D.TECHS) eng.state.techs[tk.id] = true;
+    for (const nd of D.SURVEY_NODES) {
+      if (!eng.state.discoveredNodes.includes(nd.id)) eng.state.discoveredNodes.push(nd.id);
+    }
     eng.state.era = 3;
     eng._refreshDerived();
     const ui = eng.getUISnapshot();
@@ -220,9 +265,9 @@ test('5. All 5 aquatic species pass zero banned-word audit across UI & trait pro
       ...ui.origin.effects.map(e => e.name + e.desc),
       ...ui.resources.map(r => r.name),
       ...ui.craftResources.map(r => r.name),
-      ...ui.buildings.map(b => b.name),
+      ...ui.buildings.map(b => b.name + (b.reqSurveyNodeName || '')),
       ...ui.jobs.map(j => j.name),
-      ...ui.survey.nodes.map(n => n.name),
+      ...ui.survey.nodes.map(n => n.name + n.desc + (n.gradeSummary || '') + (n.tradeSpecialtySummary || '')),
       ...ui.governance.regimes.map(r => r.name),
       ...ui.governance.classes.map(c => c.name),
       ...ui.projects.map(p => p.name)
@@ -257,30 +302,85 @@ test('6. Vertical building evolution: creep drop, material swap, and functional 
   assert.ok(eng.getComputed().mechPower.water > 3, 'watermill must morph to generate mechanical power after geared_shaft');
 });
 
-// 7. 支柱 ① 地貌勘探与 Lv.1 → Lv.2 → Lv.3 资本工程投资升级
-test('7. Pillar 1: Survey expedition discovers new nodes & capital upgrade Lv.1->Lv.2 unlocks byproducts/specimens', () => {
+// 7. 支柱 ① V3.2 地形探索与勘探：近郊 0 人直探 vs 远郊真实人口探险 + Lv.0 零产出 + 直升两级 + 治污 + 主城建筑门控 + 真实开采小队人口守恒 + 奇观基石 -20%
+test('7. Pillar 1 V3.2: Near/Far exploration, Lv.0 zero yield, Jump+2, pollution cure, building gates, real mining crew & wonder -20%', () => {
   const eng = SIM.createEngine({ skipEvolution: true, speciesId: 'homo_sapiens' });
-  eng.state.techs.hunting_craft = true;
+  eng.state.techs.settlement = true;
+  eng.state.techs.stone_tools = true;
+  eng.state.techs.farming = true;
   eng.state.techs.quarrying = true;
   eng.state.techs.pottery_kiln = true;
+  eng.state.techs.irrigation_canal = true;
+  eng.state.techs.copper_mining = true;
+  eng.state.techs.stone_wonder_plan = true;
   eng._refreshDerived();
-  // 0 建材/工具时严禁免费升级
-  eng.state.res.lumber = 0; eng.state.res.stone = 0; eng.state.res.tools = 0;
-  assert.strictEqual(eng.dispatch({ type: 'upgrade_node', nodeId: 'flint_outcrop' }).ok, false, 'Cannot upgrade node without materials');
 
-  // 投入真实资源升级至 Lv.2 精采洗选工程
-  eng.state.res.lumber = 200; eng.state.res.stone = 200; eng.state.res.tools = 20;
-  const stoneBefore = eng.state.res.stone;
-  assert.strictEqual(eng.dispatch({ type: 'upgrade_node', nodeId: 'flint_outcrop' }).ok, true);
+  // 初始仅探明 alluvial_grove 且为 Lv.0（0产出，严禁派驻开采小队！）
+  assert.strictEqual(eng.state.nodeLevels.alluvial_grove, 0);
+  assert.strictEqual(eng.state.activeNodes.length, 0);
+  assert.strictEqual(eng.dispatch({ type: 'toggle_node', nodeId: 'alluvial_grove' }).ok, false, 'Lv.0 site MUST reject mining crew assignment');
+
+  // 主城建筑地形前置门控：未探明 fertile_river_valley 严禁建 irrigation！
+  eng.state.res.stone = 500; eng.state.res.pottery_brick = 50; eng.state.res.tools = 50; eng.state.res.gold = 500; eng.state.res.lumber = 500;
+  eng._refreshDerived();
+  assert.strictEqual(eng.dispatch({ type: 'build', buildingId: 'irrigation' }).ok, false, 'irrigation MUST be blocked until fertile_river_valley is discovered');
+
+  // 近郊直探（0 闲置人口即可直接踏勘 fertile_river_valley！）
+  assert.strictEqual(SIM.formulas.getUnemployedPop(eng.state), 0);
+  assert.strictEqual(eng.dispatch({ type: 'survey_explore', nodeId: 'fertile_river_valley' }).ok, true, 'Near terrain exploration must require 0 crew');
+  eng.step(15);
+  assert.ok(eng.state.discoveredNodes.includes('fertile_river_valley'), 'Near exploration must discover fertile_river_valley');
+  assert.strictEqual(eng.state.nodeLevels.fertile_river_valley, 0, 'Newly discovered terrain MUST start at Lv.0 (0 yield)');
+  // 探明后立即可建 irrigation！
+  eng.state.res.stone = 500; eng.state.res.pottery_brick = 50; eng.state.res.tools = 50; eng.state.res.gold = 500;
+  assert.strictEqual(eng.dispatch({ type: 'build', buildingId: 'irrigation' }).ok, true, 'Discovering fertile_river_valley must unlock irrigation');
+
+  // 远郊探险（copper_vein 需 2 名真实闲置人口：0 闲置拒绝，给人口后占用 2 人，完成后自动归队！）
+  assert.strictEqual(eng.dispatch({ type: 'survey_explore', nodeId: 'copper_vein' }).ok, false, 'Far expedition MUST reject when unemployed < exploreCrew');
+  for (const j of D.JOBS) eng.state.jobs[j.id] = 0;
+  eng.state.jobs.farmer = 1;
+  eng.state.pop = 5; // 1 farmer + 4 unemployed
+  eng._refreshDerived();
+  assert.strictEqual(eng.dispatch({ type: 'survey_explore', nodeId: 'copper_vein' }).ok, true, 'Far expedition must succeed with >= 2 unemployed');
+  assert.strictEqual(SIM.formulas.getSurveyCrewUsage(eng.state).farExploreCrew, 2);
+  assert.strictEqual(SIM.formulas.getUnemployedPop(eng.state), 2, 'Far expedition must deduct real citizens from unemployed');
+  eng.step(20);
+  assert.ok(eng.state.discoveredNodes.includes('copper_vein'), 'Far expedition must discover copper_vein');
+  assert.strictEqual(SIM.formulas.getSurveyCrewUsage(eng.state).farExploreCrew, 0, 'Completed far expedition must return citizens');
+  assert.strictEqual(eng.state.nodeLevels.copper_vein, 0, 'Newly discovered far site must start at Lv.0');
+
+  // 直升两级（Lv.0 -> Lv.2 享 92% 统筹折扣 + 跳过 Lv.1 高污 + 激活巨石奇观基石 -20% 折扣！）
+  assert.strictEqual(eng.dispatch({ type: 'survey_explore', nodeId: 'flint_outcrop' }).ok, true);
+  eng.step(14);
+  const wonderBaseStone = SIM.formulas.getProjectStepCost(eng.state, 'wonder_stone', 100, eng.getComputed().civic).stone;
+  eng.state.res.lumber = 500; eng.state.res.stone = 500; eng.state.res.tools = 50;
+  const jumpCost = D.getSurveyUpgradeCost(D.SURVEY_NODE_BY_ID.flint_outcrop, 0, 2);
+  assert.strictEqual(eng.dispatch({ type: 'upgrade_node', nodeId: 'flint_outcrop', targetLevel: 2 }).ok, true, 'Jump +2 (Lv.0 -> Lv.2) must succeed');
   assert.strictEqual(eng.state.nodeLevels.flint_outcrop, 2);
-  assert.ok(eng.state.res.stone < stoneBefore, 'Node upgrade must strictly spend materials');
-  const compLv2 = eng.getComputed();
-  assert.ok((compLv2.rates.clay || 0) > 0, 'Lv.2 flint outcrop must yield clay byproduct');
-  assert.ok(compLv2.specimenRates.geo > 0, 'Lv.2 node must yield geo specimen rate');
+  const wonderDiscStone = SIM.formulas.getProjectStepCost(eng.state, 'wonder_stone', 100, eng.getComputed().civic).stone;
+  assert.ok(wonderDiscStone <= Math.round(wonderBaseStone * 0.81), `flint_outcrop Lv.2 must grant -20% wonder_stone discount (${wonderBaseStone} -> ${wonderDiscStone})`);
 
-  assert.strictEqual(eng.dispatch({ type: 'survey_expedition' }).ok, true);
-  eng.step(40);
-  assert.ok(eng.state.discoveredNodes.length >= 3, 'Survey expedition should discover a new node');
+  // 真实开采小队人口守恒与轮换：锁定 1 farmer + 4 unemployed (pop=5)，flint_outcrop 占 2 人 + fertile_river_valley 占 2 人 = 0 闲置；第 3 处必被拒！
+  for (const j of D.JOBS) eng.state.jobs[j.id] = 0;
+  eng.state.jobs.farmer = 1;
+  eng.state.pop = 5;
+  eng._refreshDerived();
+  assert.strictEqual(eng.dispatch({ type: 'upgrade_node', nodeId: 'fertile_river_valley', targetLevel: 1 }).ok, true);
+  assert.strictEqual(eng.dispatch({ type: 'upgrade_node', nodeId: 'alluvial_grove', targetLevel: 1 }).ok, true);
+  assert.strictEqual(eng.dispatch({ type: 'toggle_node', nodeId: 'flint_outcrop' }).ok, true);
+  assert.strictEqual(eng.dispatch({ type: 'toggle_node', nodeId: 'fertile_river_valley' }).ok, true);
+  assert.strictEqual(SIM.formulas.getUnemployedPop(eng.state), 0, '2 active crews (4 pop) + 1 farmer = 5 pop -> 0 unemployed');
+  assert.strictEqual(eng.dispatch({ type: 'toggle_node', nodeId: 'alluvial_grove' }).ok, false, 'Cannot staff 3rd mining crew when unemployed < crewReq');
+  assert.strictEqual(eng.dispatch({ type: 'set_job', jobId: 'lumberjack', delta: 1 }).ok, true);
+  assert.strictEqual(eng.state.jobs.lumberjack, 0, 'set_job MUST NOT steal citizens from active mining crews');
+  assert.strictEqual(eng.dispatch({ type: 'toggle_node', nodeId: 'flint_outcrop' }).ok, true);
+  assert.strictEqual(SIM.formulas.getUnemployedPop(eng.state), 2, 'Recalling mining crew must immediately free 2 citizens');
+  assert.strictEqual(eng.dispatch({ type: 'toggle_node', nodeId: 'alluvial_grove' }).ok, true, 'Freed crew can immediately rotate to alluvial_grove');
+
+  // 污染随升级解决验证：coal_basin Lv.1(-0.36 atmo) -> Lv.2(-0.10) -> Lv.3(0.0)
+  const cb = D.SURVEY_NODE_BY_ID.coal_basin;
+  assert.ok(cb.ecoImpact[1].atmo < cb.ecoImpact[2].atmo && cb.ecoImpact[3].atmo === 0, 'coal_basin pollution must drop Lv.1 -> Lv.2 -> 0 at Lv.3');
+  assert.ok(jumpCost.lumber < (D.SURVEY_NODE_BY_ID.flint_outcrop.lv1Cost.lumber + D.SURVEY_NODE_BY_ID.flint_outcrop.lv2Cost.lumber), 'Jump +2 must apply 8% bundle engineering discount');
 });
 
 // 8. 支柱 ② 专属粮仓隔离 + 通用仓库滑条严格零误差守恒

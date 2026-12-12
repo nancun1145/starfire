@@ -17,13 +17,13 @@
       id: 'stone_tools', era: 1, domain: 'geo', prereqs: [],
       name: '打制石骨工具', oceanName: '精磨骨贝具',
       cost: { lumber: 10, stone: 8 },
-      eff: '解锁工具精制、工艺工坊与技师岗位，手采效率 +35%'
+      eff: '解锁工具精制、工艺工坊、技师与采石工岗位，近郊可直探「燧石露头」，手采效率 +35%'
     },
     {
       id: 'settlement', era: 1, domain: 'eng', prereqs: ['stone_tools'],
       name: '定居窝棚与地窖', oceanName: '浅礁贝巢与储窖',
       cost: { lumber: 18, stone: 12 },
-      eff: '解锁定居窝棚(+1口)与专属粮仓地窖，激活「通用仓库池 (m³)」自由滑条分配'
+      eff: '解锁定居窝棚(+1口)、专属粮仓地窖、「通用仓库池 (m³)」自由滑条与「① 地形探索与勘探」'
     },
     {
       id: 'oral_tradition', era: 1, domain: 'soc', prereqs: ['settlement'],
@@ -33,21 +33,21 @@
     },
     {
       id: 'hunting_craft', era: 1, domain: 'bio', prereqs: ['settlement'],
-      name: '围猎与浅表勘探', oceanName: '深海捕捞与浅探',
+      name: '围猎与皮草工艺', oceanName: '深海捕捞与皮质',
       cost: { knowledge: 12, lumber: 20, tools: 1 },
-      eff: '解锁毛皮、围猎营地与「地貌勘探」浅表探测（可发现黏土滩）'
+      eff: '解锁毛皮资源与围猎营地，拓展食源与革具原料'
     },
     {
       id: 'farming', era: 1, domain: 'bio', prereqs: ['settlement'],
       name: '定居农耕栽培', oceanName: '潮汐藻田栽培',
       cost: { knowledge: 16, food: 22, lumber: 18 },
-      eff: '解锁河谷农田并开辟耕区，大幅稳定食源供给'
+      eff: '解锁河谷农田，近郊可直探「沃土河谷盆地」（探明解锁灌渠与育林复育场）'
     },
     {
       id: 'quarrying', era: 1, domain: 'geo', prereqs: ['stone_tools', 'oral_tradition'],
-      name: '露头采石与精采分选', oceanName: '玄武采掘与分选',
+      name: '露头采石与黏土勘探', oceanName: '玄武采掘与硅泥勘探',
       cost: { knowledge: 20, lumber: 24, tools: 2 },
-      eff: '解锁浅层采石坑、采石工岗位与地貌节点「Lv.2 精采洗选工程」资本投资升级'
+      eff: '解锁浅层采石坑、近郊直探「黏土滩」（解锁焙烧窑炉）与燧石露头 Lv.2 精采减污'
     },
     {
       id: 'forestry_camp', era: 1, domain: 'bio', prereqs: ['quarrying'],

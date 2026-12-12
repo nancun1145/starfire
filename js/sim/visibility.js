@@ -117,6 +117,8 @@
         evoPop: st.pop,
         evoCarryingCap: st.carryingCap,
         evoOxygen: st.biosphere.oxygen,
+        evoGlobalTempC: st.biosphere.globalTempC,
+        evoDustPct: st.biosphere.dustPct,
         ageMa: Math.round(st.ageMa * 10) / 10,
         kingdom: st.kingdom,
         activeEvents
@@ -558,15 +560,19 @@
         };
       });
     const assigned = jobs.reduce((a, x) => a + x.workers, 0);
-    const unemployed = Math.max(0, (state.pop || 0) - assigned);
+    const surveyCrew = computed.surveyCrew || F.getSurveyCrewUsage(state);
+    const unemployed = F.getUnemployedPop(state);
 
-    // 4. 可见建筑（含演化标签、当前实际成本与倒计时）
+    // 4. 可见建筑（含演化标签、地形探明前置门控、当前实际成本与倒计时）
     const buildings = DATA.BUILDINGS
       .filter(bld => isBuildingVisible(state, bld))
       .map(bld => {
         const cost = F.getBuildingCost(state, bld.id, profile, computed.civic, computed.social);
         const ev = DATA.getBuildingEvolutionInfo(bld, t);
         const effScale = Math.max(1.12, bld.costScale + ev.creepDelta + profile.mods.costScaleDelta + PRESTIGE.getCreepDelta(state.prestige));
+        const reqNode = bld.reqSurveyNode ? DATA.SURVEY_NODE_BY_ID[bld.reqSurveyNode] : null;
+        const surveyMet = !bld.reqSurveyNode || (state.discoveredNodes || []).includes(bld.reqSurveyNode);
+        const reqSurveyNodeName = reqNode ? (isAq ? reqNode.oceanName : reqNode.name) : null;
         return {
           id: bld.id,
           cat: bld.cat,
@@ -578,8 +584,11 @@
           evoLevel: ev.evoLevel,
           evoNotes: ev.notes,
           effScale: Math.round(effScale * 100) / 100,
+          reqSurveyNode: bld.reqSurveyNode || null,
+          reqSurveyNodeName,
+          surveyMet,
           cost,
-          affordable: canAfford(state, cost, false),
+          affordable: surveyMet && canAfford(state, cost, false),
           eta: estimateEtaSeconds(state, cost, rates)
         };
       });
@@ -623,46 +632,137 @@
       canArchive: !!t.clay_archive && ((state.specimens && state.specimens[sp.id]) || 0) >= 1
     })) : [];
 
-    // 7. 支柱 ① 地貌勘探与阶梯工程投资升级（Lv.1 粗放 → Lv.2 精采洗选 → Lv.3 深层工业矿井）
-    const surveyUnlocked = !!t.hunting_craft || !!t.quarrying;
-    const maxDepth = t.iron_prospecting ? 3 : (t.tin_prospecting ? 2 : (t.hunting_craft ? 1 : 0));
-    const undiscoveredCount = DATA.SURVEY_NODES.filter(n => !n.initial && n.depth <= maxDepth && (!n.unlockTech || t[n.unlockTech]) && !(state.discoveredNodes || []).includes(n.id)).length;
+    // 7. 支柱 ① 地形探索与勘探（近郊 0 人直探 vs 远郊派真实人口探险 · Lv.0 待开发(0产出) → Lv.1 粗放高污 → Lv.2 精采减污 → Lv.3 绿色治污 · 支持直升两级）
+    const surveyUnlocked = !!t.settlement || !!t.stone_tools || !!t.farming || !!t.quarrying;
+    const discoveredSet = new Set(state.discoveredNodes || []);
+    const activeSet = new Set(state.activeNodes || []);
+    const mapUndiscovered = (n) => {
+      const unlockBlds = (n.unlocksBuildings || []).map(bid => DATA.getBuildingName(bid, t, isAq));
+      const isNear = n.zoneType === 'near';
+      const inTask = isNear
+        ? !!(state.surveyNearTask && state.surveyNearTask.nodeId === n.id)
+        : !!(state.surveyFarTask && state.surveyFarTask.nodeId === n.id);
+      return {
+        id: n.id,
+        zoneType: n.zoneType,
+        era: n.era,
+        name: isAq ? n.oceanName : n.name,
+        desc: (isAq && n.oceanDesc) ? n.oceanDesc : n.desc,
+        exploreCrew: n.exploreCrew || 0,
+        exploreSec: n.exploreSec || 12,
+        crewReq: n.crewReq || 2,
+        unlocksBuildingNames: unlockBlds,
+        inTask,
+        canStart: isNear
+          ? !state.surveyNearTask
+          : (!state.surveyFarTask && unemployed >= (n.exploreCrew || 2))
+      };
+    };
+    const nearUndiscovered = DATA.SURVEY_NODES
+      .filter(n => n.zoneType === 'near' && !discoveredSet.has(n.id) && (!n.unlockTech || t[n.unlockTech]))
+      .map(mapUndiscovered);
+    const farUndiscovered = DATA.SURVEY_NODES
+      .filter(n => n.zoneType === 'far' && !discoveredSet.has(n.id) && (!n.unlockTech || t[n.unlockTech]))
+      .map(mapUndiscovered);
+
+    const buildTaskView = (task) => {
+      if (!task) return null;
+      const nd = DATA.SURVEY_NODE_BY_ID[task.nodeId];
+      const total = Math.max(1, task.totalSec || 12);
+      const elapsed = Math.min(total, task.elapsed || 0);
+      return {
+        nodeId: task.nodeId,
+        nodeName: nd ? (isAq ? nd.oceanName : nd.name) : task.nodeId,
+        crew: task.crew || 0,
+        pct: Math.round((elapsed / total) * 100),
+        remainingSec: Math.max(0, Math.ceil(total - elapsed))
+      };
+    };
+    const nearTask = buildTaskView(state.surveyNearTask);
+    const farTask = buildTaskView(state.surveyFarTask);
+
     const survey = {
       unlocked: surveyUnlocked,
-      maxActiveNodes: computed.maxActiveNodes,
       activeCount: (state.activeNodes || []).length,
-      expeditionProgress: Math.round((state.surveyProgress || 0) * 100),
-      expeditionRunning: !!state.surveyRunning,
-      undiscoveredCount,
+      crewUsage: surveyCrew,
+      unemployed,
+      nearTask,
+      farTask,
+      nearUndiscovered,
+      farUndiscovered,
+      expeditionProgress: farTask ? farTask.pct : (nearTask ? nearTask.pct : 0),
+      expeditionRunning: !!(nearTask || farTask),
+      undiscoveredCount: nearUndiscovered.length + farUndiscovered.length,
+      tradeSpecialtyBonusPct: (computed.surveyBonuses && computed.surveyBonuses.tradeSpecialtyBonusPct) || 0,
       nodes: DATA.SURVEY_NODES
-        .filter(n => (state.discoveredNodes || []).includes(n.id))
+        .filter(n => discoveredSet.has(n.id))
         .map(n => {
-          const lv = F.clamp(Math.floor((state.nodeLevels && state.nodeLevels[n.id]) || 1), 1, 3);
+          const lv = F.clamp(Math.floor((state.nodeLevels && state.nodeLevels[n.id]) || 0), 0, 3);
+          const isActive = activeSet.has(n.id) && lv >= 1;
           const nextLv = lv < 3 ? lv + 1 : null;
           const nextTechId = nextLv === 2 ? n.lv2Tech : (nextLv === 3 ? n.lv3Tech : null);
           const nextTechMet = !nextTechId || !!t[nextTechId];
-          const nextCost = nextLv === 2 ? n.lv2Cost : (nextLv === 3 ? n.lv3Cost : null);
-          const curYields = lv === 3 ? n.lv3Yield : (lv === 2 ? n.lv2Yield : n.lv1Yield);
-          const nextYields = nextLv === 2 ? n.lv2Yield : (nextLv === 3 ? n.lv3Yield : null);
+          const nextCost = nextLv ? DATA.getSurveyUpgradeCost(n, lv, nextLv) : null;
+          const curYields = lv === 0 ? {} : (lv === 3 ? n.lv3Yield : (lv === 2 ? n.lv2Yield : n.lv1Yield));
+          const nextYields = nextLv === 1 ? n.lv1Yield : (nextLv === 2 ? n.lv2Yield : (nextLv === 3 ? n.lv3Yield : null));
+          const curEcoImpact = lv === 0 ? {} : ((n.ecoImpact && n.ecoImpact[lv]) || {});
+          const nextEcoImpact = nextLv ? ((n.ecoImpact && n.ecoImpact[nextLv]) || {}) : null;
           const curSpec = lv === 3 ? n.lv3Specimen : (lv === 2 ? n.lv2Specimen : null);
-          const lvLabel = lv === 3 ? 'Lv.3 深层工业矿井' : (lv === 2 ? 'Lv.2 精采洗选工程' : 'Lv.1 粗放露采');
+
+          // 直升两级（0->2 跳过 Lv.1 高污，或 1->3 一步到位，享 92% 统筹工程折扣）
+          const jumpLv = lv <= 1 ? lv + 2 : null;
+          const jumpTechId = jumpLv === 2 ? n.lv2Tech : (jumpLv === 3 ? n.lv3Tech : null);
+          const jumpTechMet = !!jumpLv && (!jumpTechId || !!t[jumpTechId]);
+          const jumpCost = jumpLv ? DATA.getSurveyUpgradeCost(n, lv, jumpLv) : null;
+
+          const lvLabel = lv === 0 ? 'Lv.0 已探明·待开发 (0产出)'
+            : (lv === 1 ? 'Lv.1 粗放开采（高污）'
+            : (lv === 2 ? 'Lv.2 精采减污工程' : 'Lv.3 绿色深井治污'));
+
+          const unlockBlds = (n.unlocksBuildings || []).map(bid => DATA.getBuildingName(bid, t, isAq));
+          const wonderPr = n.wonderDiscountId ? DATA.PROJECT_BY_ID[n.wonderDiscountId] : null;
+          const wonderDiscountName = wonderPr ? (isAq ? wonderPr.oceanName : wonderPr.name) : null;
+          const gradeSummary = n.gradeBonus
+            ? `${isAq ? n.gradeBonus.oceanLabel : n.gradeBonus.label} ${lv >= 3 ? '+' + n.gradeBonus.lv3Pct + '%' : (lv === 2 ? '+' + n.gradeBonus.lv2Pct + '%' : '待Lv.2激活(+' + n.gradeBonus.lv2Pct + '%/+' + n.gradeBonus.lv3Pct + '%)')}`
+            : null;
+          const tradeSpecialtySummary = n.tradeSpecialtyBonus
+            ? `${isAq ? n.tradeSpecialtyBonus.oceanLabel : n.tradeSpecialtyBonus.label} ${isActive && lv >= 3 ? '+' + n.tradeSpecialtyBonus.lv3Pct + '%' : (isActive && lv === 2 ? '+' + n.tradeSpecialtyBonus.lv2Pct + '%' : '驻队Lv.2+生效(+' + n.tradeSpecialtyBonus.lv2Pct + '%/+' + n.tradeSpecialtyBonus.lv3Pct + '%)')}`
+            : null;
+
           return {
             id: n.id,
+            zoneType: n.zoneType,
             depth: n.depth,
+            crewReq: n.crewReq || 2,
             name: isAq ? n.oceanName : n.name,
-            desc: n.desc,
-            active: (state.activeNodes || []).includes(n.id),
+            desc: (isAq && n.oceanDesc) ? n.oceanDesc : n.desc,
+            active: isActive,
+            canActivate: !isActive && lv >= 1 && unemployed >= (n.crewReq || 2),
             level: lv,
             levelLabel: lvLabel,
             yields: curYields,
+            ecoImpact: curEcoImpact,
             specimen: curSpec,
+            unlocksBuildingNames: unlockBlds,
+            gradeSummary,
+            wonderDiscountName,
+            wonderDiscountActive: !!wonderDiscountName && lv >= 2,
+            tradeSpecialtySummary,
+            tradeSpecialtyActive: !!tradeSpecialtySummary && isActive && lv >= 2,
             nextLevel: nextLv,
             nextTechId,
             nextTechName: nextTechId ? DATA.getTechName(nextTechId, isAq) : null,
             nextTechMet,
             nextCost,
             nextYields,
-            upgradeAffordable: !!nextLv && nextTechMet && canAfford(state, nextCost, false)
+            nextEcoImpact,
+            upgradeAffordable: !!nextLv && nextTechMet && canAfford(state, nextCost, false),
+            jumpLevel: jumpLv,
+            jumpTechId,
+            jumpTechName: jumpTechId ? DATA.getTechName(jumpTechId, isAq) : null,
+            jumpTechMet,
+            jumpCost,
+            jumpAffordable: !!jumpLv && jumpTechMet && canAfford(state, jumpCost, false)
           };
         })
     };
@@ -843,6 +943,7 @@
         const cost1 = maxed ? null : F.getProjectStepCost(state, p.id, 1, computed.civic);
         const cost10 = maxed ? null : F.getProjectStepCost(state, p.id, 10, computed.civic);
         const cost25 = maxed ? null : F.getProjectStepCost(state, p.id, 25, computed.civic);
+        const wonderDiscountPct = Math.round(((computed.surveyBonuses && computed.surveyBonuses.wonderDiscounts && computed.surveyBonuses.wonderDiscounts[p.id]) || 0) * 100);
         return {
           id: p.id,
           kind: p.kind,
@@ -853,6 +954,7 @@
           pct: ps.pct,
           maxed,
           rankBonusDesc: p.rankBonusDesc,
+          wonderDiscountPct,
           cost1, affordable1: !maxed && canAfford(state, cost1, false),
           cost10, affordable10: !maxed && canAfford(state, cost10, false),
           cost25, affordable25: !maxed && canAfford(state, cost25, false)
@@ -885,6 +987,7 @@
       pop: state.pop || 0,
       popCap: computed.popInfo.popCap,
       unemployed,
+      surveyCrew,
       morale: {
         current: computed.morale.current,
         cap: computed.morale.cap,

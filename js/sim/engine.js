@@ -85,7 +85,7 @@
         atp: 0,
         biomass: 0,
         pop: 2,
-        biosphere: { nutrients: 86, detritus: 18, rivals: 38, oxygen: 0.3 },
+        biosphere: { nutrients: 86, detritus: 18, rivals: 38, oxygen: 0.2, globalTempC: 16.0, asteroidKm: 0, dustPct: 0 },
         unlockedRes: { gene: true, atp: false, biomass: false },
         structs: Object.fromEntries(DATA.EVO_STRUCTURES.map(d => [d.id, 0])),
         techs: {},
@@ -113,10 +113,12 @@
       specimens: { geo: 0, bio: 0, eng: 0, soc: 0 },
       archivedSpecimens: { geo: 0, bio: 0, eng: 0, soc: 0 },
 
-      // 支柱 ① 地貌勘探与工程等级（Lv.1 → Lv.2 → Lv.3）
-      discoveredNodes: ['alluvial_grove', 'flint_outcrop'],
-      activeNodes: ['alluvial_grove', 'flint_outcrop'],
-      nodeLevels: { alluvial_grove: 1, flint_outcrop: 1 },
+      // 支柱 ① 地形探索与勘探（初始仅探明河畔原生林滩 Lv.0 待开发·0产出；近郊直探 / 远郊派真实闲置人口探险；驻队开采占真实人口）
+      discoveredNodes: ['alluvial_grove'],
+      activeNodes: [],
+      nodeLevels: { alluvial_grove: 0 },
+      surveyNearTask: null,
+      surveyFarTask: null,
       surveyRunning: false,
       surveyProgress: 0,
 
@@ -260,6 +262,12 @@
       if (!this.state.nodeLevels || typeof this.state.nodeLevels !== 'object') {
         this.state.nodeLevels = Object.assign({}, fresh.nodeLevels);
       }
+      if (!Array.isArray(this.state.discoveredNodes)) this.state.discoveredNodes = ['alluvial_grove'];
+      if (!Array.isArray(this.state.activeNodes)) this.state.activeNodes = [];
+      // 剔除 Lv.0 未开发节点，严守 Lv.0 不可驻队
+      this.state.activeNodes = this.state.activeNodes.filter(nid => (this.state.nodeLevels[nid] || 0) >= 1);
+      if (this.state.surveyNearTask === undefined) this.state.surveyNearTask = null;
+      if (this.state.surveyFarTask === undefined) this.state.surveyFarTask = null;
       if (!this.state.warehouseAlloc || typeof this.state.warehouseAlloc !== 'object') {
         this.state.warehouseAlloc = {};
       }
@@ -294,16 +302,27 @@
       if (!cid) return;
       const def = DATA.EVO_CATACLYSMS[cid];
       if (!def) return;
+      const bio = ev.biosphere || (ev.biosphere = { nutrients: 86, detritus: 18, rivals: 38, oxygen: 0.2, globalTempC: 16.0, asteroidKm: 0, dustPct: 0 });
+      if (cid === 'great_oxidation') {
+        bio.oxygen = Math.max(bio.oxygen || 0.2, 1.4);
+      } else if (cid === 'snowball_earth') {
+        bio.globalTempC = Math.max(typeof bio.globalTempC === 'number' ? bio.globalTempC : 15.6, 15.6);
+      } else if (cid === 'cretaceous_impact') {
+        bio.asteroidKm = 38.0;
+        bio.dustPct = 0;
+      }
       ev.cataclysm = {
         id: cid,
         phase: 'warning',
         remainingSec: def.warnSec,
         totalSec: def.warnSec,
         peakStartPop: Math.max(2, ev.pop || 2),
-        bottleneckHit: false
+        bottleneckHit: false,
+        thawing: false,
+        depletedLogged: false
       };
       if (typeof def.ageMa === 'number') ev.ageMa = Math.min(ev.ageMa, def.ageMa);
-      this._log(`⚠ 【地质大考预警 · ${def.title}（${def.warnSec}s 后降临）】${def.warnDesc}`);
+      this._log(`⚠ 【行星物理预警 · ${def.title}】${def.warnDesc}`);
       this._emitAudio('cataclysm_warning', { cataclysmId: cid });
     }
 
@@ -326,7 +345,7 @@
       const s = this.state;
       s.simTime += dt;
 
-      // ---------- Era 0 史前演化步进（Verhulst 活体种群 × 动态行星生态瓶 × 3 生物资源 × 3 阶段地质大考） ----------
+      // ---------- Era 0 史前演化步进（Verhulst 活体种群 × 动态行星生态瓶 × 3 生物资源 × 行星物理大考） ----------
       if (s.era === 0) {
         const ev = s.evo;
         const st = F.computeEvoStats(s);
@@ -335,6 +354,13 @@
         const season = st.season;
 
         // 1. 活体种群 Verhulst S 型繁殖与峰期真实折损（12% 瓶颈保底防死锁，触底则错失大爆发）
+        if (st.reserveDepleted && ev.cataclysm && !ev.cataclysm.depletedLogged) {
+          ev.cataclysm.depletedLogged = true;
+          const rName = (DATA.EVO_RES_BY_ID[st.cataclysm.targetRes] && DATA.EVO_RES_BY_ID[st.cataclysm.targetRes].name) || '血包';
+          this._log(`🚨 【${rName}血包归零！】失能穿透触发：种群损耗 ×2.4、其他代谢僵直 ×0.50，请急点手动催化抢救！`);
+        } else if (!st.reserveDepleted && ev.cataclysm && ev.cataclysm.depletedLogged) {
+          ev.cataclysm.depletedLogged = false;
+        }
         const prevPop = Math.max(1, ev.pop || 2);
         let nextPop = prevPop + st.popGrowthPerSec * dt;
         if (isPeak && st.catProfile && !st.catProfile.immune) {
@@ -350,8 +376,11 @@
         }
         ev.pop = F.clamp(nextPop, 1, st.carryingCap);
 
-        // 2. 动态行星生态瓶演替（Lotka-Volterra 密度制约 + 拥挤过载压力 + 灾后反弹）
-        const bio = ev.biosphere || (ev.biosphere = { nutrients: 86, detritus: 16, rivals: 38, oxygen: 0.3 });
+        // 2. 动态行星生态瓶演替（Lotka-Volterra 密度制约 + 拥挤过载压力 + 行星物理仪表演化）
+        const bio = ev.biosphere || (ev.biosphere = { nutrients: 86, detritus: 18, rivals: 38, oxygen: 0.2, globalTempC: 16.0, asteroidKm: 0, dustPct: 0 });
+        if (typeof bio.globalTempC !== 'number') bio.globalTempC = 16.0;
+        if (typeof bio.asteroidKm !== 'number') bio.asteroidKm = 0;
+        if (typeof bio.dustPct !== 'number') bio.dustPct = 0;
         const occ = ev.pop / Math.max(1, st.carryingCap);
         const overPress = occ > 0.90 ? (1 + (occ - 0.90) * 5.5) : (occ <= 0.75 ? 0.75 : 1.0);
         const ruleKey = st.kingdom || 'cell';
@@ -361,7 +390,7 @@
         const nutOut = (ruleKey === 'cell' ? 1.55 * (0.35 + occ * 0.65) * overPress : 0.45) + ((bio.rivals || 30) / 100) * 0.65;
         bio.nutrients = F.clamp((bio.nutrients || 60) + (nutIn - nutOut) * dt, 20, 100);
 
-        // 原生竞争者：密度制约自然振荡（动物捕食随猎物存量缩放，在 28%~78% 自然波动，绝不死锁 10% 地板！）
+        // 原生竞争者：密度制约自然振荡（动物捕食随猎物存量缩放，在 25%~78% 自然波动）
         const curRiv = bio.rivals || 38;
         const rivalNatural = 2.6 * (season.rivalMult || 1.0) * (1 - curRiv / 100) + (curRiv < 32 ? (32 - curRiv) * 0.09 : 0);
         const rivalHunt = ruleKey === 'animal' ? (1.95 * (curRiv / 50) * (0.45 + occ * 0.75) * overPress) : 0;
@@ -375,12 +404,21 @@
         const detOut = 0.75 * (curDet / 45) + (ruleKey === 'fungi' ? 1.55 * (curDet / 50) * (0.40 + occ * 0.70) * overPress : 0.25);
         bio.detritus = F.clamp(curDet + (detIn - detOut) * dt, 14, 100);
 
-        // 大气含氧量（%）
-        let oxyTarget = 0.4;
-        if (ev.techs && ev.techs.eukaryote) oxyTarget = 6.5;
-        if ((ev.completedCataclysms && ev.completedCataclysms.great_oxidation) || (ev.cataclysm && ev.cataclysm.id === 'great_oxidation')) oxyTarget = 16.0;
-        if (ruleKey === 'plant') oxyTarget = Math.max(oxyTarget, 22.5);
-        bio.oxygen = F.clamp((bio.oxygen || 0.3) + (oxyTarget - (bio.oxygen || 0.3)) * 0.03 * dt, 0.2, 32);
+        // 行星物理参数自然演替（非当前危机主导参数平缓回归常态）
+        const activeCatId = ev.cataclysm ? ev.cataclysm.id : null;
+        if (activeCatId !== 'great_oxidation') {
+          let oxyTarget = ev.completedCataclysms && ev.completedCataclysms.great_oxidation ? 16.8 : (ev.techs && ev.techs.motility ? 1.3 : 0.35);
+          if (ruleKey === 'plant') oxyTarget = Math.max(oxyTarget, 22.5);
+          bio.oxygen = F.clamp((bio.oxygen || 0.2) + (oxyTarget - (bio.oxygen || 0.2)) * 0.03 * dt, 0.1, 32);
+        }
+        if (activeCatId !== 'snowball_earth') {
+          const tempTarget = 16.5;
+          bio.globalTempC = F.clamp(bio.globalTempC + (tempTarget - bio.globalTempC) * 0.04 * dt, -40, 28);
+        }
+        if (activeCatId !== 'cretaceous_impact') {
+          bio.asteroidKm = 0;
+          bio.dustPct = Math.max(0, bio.dustPct - 1.2 * dt);
+        }
 
         // 3. 3 大核心生物资源实时净变化（含峰期真实消耗，严格封顶非负）
         for (const r of DATA.EVO_RESOURCES) {
@@ -389,18 +427,69 @@
           ev[r.id] = F.clamp((ev[r.id] || 0) + (st.rates[r.id] || 0) * dt, 0, cap);
         }
 
-        // 4. 3 场地质大灭绝大考三阶段状态机（预警 warning → 峰期 peak → 辐射爆发 boom）
+        // 4. 3 场行星物理大考状态机（完全由 O₂ % / 全球均温 °C / 轨道距离 km + 尘埃 % 驱动切换！）
         if (ev.cataclysm) {
-          ev.cataclysm.remainingSec -= dt;
-          if (ev.cataclysm.remainingSec <= 0) {
-            const def = DATA.EVO_CATACLYSMS[ev.cataclysm.id];
+          const def = DATA.EVO_CATACLYSMS[ev.cataclysm.id];
+          let advancePhase = false;
+          if (ev.cataclysm.phase === 'warning') {
+            if (ev.cataclysm.id === 'great_oxidation') {
+              bio.oxygen = Math.min(16.0, (bio.oxygen || 1.4) + (4.6 / def.warnSec) * dt);
+              ev.cataclysm.remainingSec = Math.max(0, (6.0 - bio.oxygen) / (4.6 / def.warnSec));
+              if (bio.oxygen >= 6.0) advancePhase = true;
+            } else if (ev.cataclysm.id === 'snowball_earth') {
+              bio.globalTempC -= (15.6 / def.warnSec) * dt;
+              ev.cataclysm.remainingSec = Math.max(0, bio.globalTempC / (15.6 / def.warnSec));
+              if (bio.globalTempC <= 0.0) { bio.globalTempC = 0.0; advancePhase = true; }
+            } else if (ev.cataclysm.id === 'cretaceous_impact') {
+              bio.asteroidKm = Math.max(0, bio.asteroidKm - (38.0 / def.warnSec) * dt);
+              ev.cataclysm.remainingSec = Math.max(0, bio.asteroidKm / (38.0 / def.warnSec));
+              if (bio.asteroidKm <= 0.0) { bio.asteroidKm = 0; advancePhase = true; }
+            }
+          } else if (ev.cataclysm.phase === 'peak') {
+            if (ev.cataclysm.id === 'great_oxidation') {
+              bio.oxygen = Math.min(16.2, (bio.oxygen || 6.0) + (10.0 / def.peakSec) * dt);
+              ev.cataclysm.remainingSec = Math.max(0, (16.0 - bio.oxygen) / (10.0 / def.peakSec));
+              if (bio.oxygen >= 16.0) advancePhase = true;
+            } else if (ev.cataclysm.id === 'snowball_earth') {
+              const freezeRate = 38.0 / (def.peakSec * 0.64);
+              const thawRate = 38.0 / (def.peakSec * 0.36);
+              if (!ev.cataclysm.thawing) {
+                bio.globalTempC -= freezeRate * dt;
+                if (bio.globalTempC <= -38.0) {
+                  bio.globalTempC = -38.0;
+                  ev.cataclysm.thawing = true;
+                  this._log('🌋 【极寒触底 · 火山温室启封】海底火山释放二氧化碳，全球均温开始自 -38°C 缓慢回暖破冰！');
+                }
+                ev.cataclysm.remainingSec = Math.max(0, (bio.globalTempC + 38.0) / freezeRate + def.peakSec * 0.36);
+              } else {
+                bio.globalTempC += thawRate * dt;
+                ev.cataclysm.remainingSec = Math.max(0, (0 - bio.globalTempC) / thawRate);
+                if (bio.globalTempC >= 0.0) { bio.globalTempC = 0.0; advancePhase = true; }
+              }
+            } else if (ev.cataclysm.id === 'cretaceous_impact') {
+              bio.dustPct = Math.max(15.0, bio.dustPct - (80.0 / def.peakSec) * dt);
+              ev.cataclysm.remainingSec = Math.max(0, (bio.dustPct - 15.0) / (80.0 / def.peakSec));
+              if (bio.dustPct <= 15.0) advancePhase = true;
+            }
+          } else {
+            // boom 生态位填充期
+            ev.cataclysm.remainingSec -= dt;
+            if (ev.cataclysm.id === 'snowball_earth') bio.globalTempC = Math.min(17.0, bio.globalTempC + 0.32 * dt);
+            if (ev.cataclysm.id === 'cretaceous_impact') bio.dustPct = Math.max(0, bio.dustPct - 0.30 * dt);
+            if (ev.cataclysm.remainingSec <= 0) advancePhase = true;
+          }
+
+          if (advancePhase) {
             if (ev.cataclysm.phase === 'warning') {
               ev.cataclysm.phase = 'peak';
               ev.cataclysm.remainingSec = def.peakSec;
               ev.cataclysm.totalSec = def.peakSec;
               ev.cataclysm.peakStartPop = Math.max(2, ev.pop || 2);
               ev.cataclysm.bottleneckHit = false;
-              this._log(`🔥 【大灭绝峰期 · ${def.title}（持续 ${def.peakSec}s）】${def.peakDesc}`);
+              ev.cataclysm.thawing = false;
+              ev.cataclysm.depletedLogged = false;
+              if (def.id === 'cretaceous_impact') bio.dustPct = 95.0;
+              this._log(`🔥 【大灭绝峰期 · ${def.title}】${def.peakDesc}`);
               this._emitAudio('cataclysm_peak', { cataclysmId: def.id });
             } else if (ev.cataclysm.phase === 'peak') {
               ev.completedCataclysms[def.id] = true;
@@ -509,26 +598,45 @@
         if (r > 0) s.specimens[sp.id] = Math.min(25, (s.specimens[sp.id] || 0) + r * dt);
       }
 
-      // 5. 支柱 ① 地貌勘探进度
-      if (s.surveyRunning) {
-        const speed = 0.032 * profile.mods.scoutSpeedMult * comp.civic.mods.scoutSpeedMult;
-        s.surveyProgress += speed * dt;
-        if (s.surveyProgress >= 1) {
-          s.surveyRunning = false;
-          s.surveyProgress = 0;
-          const maxDepth = s.techs.iron_prospecting ? 3 : (s.techs.tin_prospecting ? 2 : 1);
-          const pool = DATA.SURVEY_NODES.filter(n => !n.initial && n.depth <= maxDepth && (!n.unlockTech || s.techs[n.unlockTech]) && !s.discoveredNodes.includes(n.id));
-          if (pool.length > 0) {
-            const picked = pool[Math.floor(this._rand() * pool.length)];
-            s.discoveredNodes.push(picked.id);
-            s.nodeLevels[picked.id] = 1;
-            if (s.activeNodes.length < comp.maxActiveNodes) s.activeNodes.push(picked.id);
-            s.specimens.geo = Math.min(25, (s.specimens.geo || 0) + 0.65);
-            this._log(`【地貌勘探】发现新地层节点「${profile.isAquatic ? picked.oceanName : picked.name}」（Lv.1 粗放露采），并带回地矿实证样本！`);
-            this._emitAudio('survey_discovered', { nodeId: picked.id });
-          }
+      // 5. 支柱 ① 地形探索与勘探进度（近郊 0 人直探 + 远郊真实人口探险队，探明后落定 Lv.0 待开发）
+      this._reconcilePopulationCrew();
+      const scoutSpeed = profile.mods.scoutSpeedMult * comp.civic.mods.scoutSpeedMult;
+      const completeDiscovery = (nodeId, isFar) => {
+        const picked = DATA.SURVEY_NODE_BY_ID[nodeId];
+        if (!picked) return;
+        if (!s.discoveredNodes.includes(picked.id)) s.discoveredNodes.push(picked.id);
+        if (s.nodeLevels[picked.id] === undefined) s.nodeLevels[picked.id] = 0;
+        const specId = (picked.id === 'fertile_river_valley' || picked.id === 'fossil_bed') ? 'bio' : 'geo';
+        s.specimens[specId] = Math.min(25, (s.specimens[specId] || 0) + (isFar ? 0.75 : 0.45));
+        const nName = profile.isAquatic ? picked.oceanName : picked.name;
+        const unlockBlds = (picked.unlocksBuildings || [])
+          .map(bid => DATA.getBuildingName(bid, s.techs, profile.isAquatic));
+        const unlockMsg = unlockBlds.length > 0 ? `，已解锁主城蓝图【${unlockBlds.join('、')}】` : '';
+        const crewMsg = isFar ? `（${picked.exploreCrew} 名探险队员已安全归队）` : '';
+        this._log(`【地形探明 · Lv.0 待开发】发现「${nName}」${crewMsg}${unlockMsg}；投入开发资金升至 Lv.1 或直升 Lv.2 后即可派驻开采小队！`);
+        this._emitAudio('survey_discovered', { nodeId: picked.id, zoneType: picked.zoneType });
+      };
+
+      if (s.surveyNearTask) {
+        s.surveyNearTask.elapsed += scoutSpeed * dt;
+        if (s.surveyNearTask.elapsed >= s.surveyNearTask.totalSec) {
+          const doneId = s.surveyNearTask.nodeId;
+          s.surveyNearTask = null;
+          completeDiscovery(doneId, false);
         }
       }
+      if (s.surveyFarTask) {
+        s.surveyFarTask.elapsed += scoutSpeed * dt;
+        if (s.surveyFarTask.elapsed >= s.surveyFarTask.totalSec) {
+          const doneId = s.surveyFarTask.nodeId;
+          s.surveyFarTask = null; // 远郊探险队自动归队释放闲置人口！
+          completeDiscovery(doneId, true);
+        }
+      }
+      s.surveyRunning = !!(s.surveyNearTask || s.surveyFarTask);
+      s.surveyProgress = s.surveyFarTask
+        ? F.clamp(s.surveyFarTask.elapsed / Math.max(1, s.surveyFarTask.totalSec), 0, 1)
+        : (s.surveyNearTask ? F.clamp(s.surveyNearTask.elapsed / Math.max(1, s.surveyNearTask.totalSec), 0, 1) : 0);
 
       // 6. 支柱 ③ 三域生态脉搏演化
       if (comp.web.unlocked) {
@@ -617,10 +725,29 @@
       // 9. 建造队列自动消化
       if (s.buildQueue.length > 0) {
         const nextId = s.buildQueue[0];
+        const bld = DATA.BUILDING_BY_ID[nextId];
+        const surveyOk = !bld || !bld.reqSurveyNode || (s.discoveredNodes || []).includes(bld.reqSurveyNode);
         const cost = F.getBuildingCost(s, nextId, profile, comp.civic, comp.social);
-        if (VIS.canAfford(s, cost, false)) {
+        if (surveyOk && VIS.canAfford(s, cost, false)) {
           s.buildQueue.shift();
           this._buildImmediate(nextId, profile, comp);
+        }
+      }
+    }
+
+    _reconcilePopulationCrew() {
+      const s = this.state;
+      if (s.era < 1) return;
+      const jobSum = Object.values(s.jobs || {}).reduce((a, v) => a + (v || 0), 0);
+      // 清理任何非法 Lv.0 驻队
+      s.activeNodes = (s.activeNodes || []).filter(nid => (s.nodeLevels && s.nodeLevels[nid] || 0) >= 1);
+      while (jobSum + F.getSurveyCrewUsage(s).totalSurveyCrew > (s.pop || 0)) {
+        if (s.activeNodes.length > 0) {
+          s.activeNodes.pop();
+        } else if (s.surveyFarTask) {
+          s.surveyFarTask = null;
+        } else {
+          break;
         }
       }
     }
@@ -646,6 +773,7 @@
         : Math.max(25, Math.round((32 + this._rand() * 36) * scale));
 
       const mult = (comp.civic.mods.contractMult || 1) * (comp.social.classMods.contractMult || 1) *
+        (comp.surveyBonuses ? comp.surveyBonuses.tradeSpecialtyMult : 1.0) *
         (1 + ((s.projects.proj_canal_toll && s.projects.proj_canal_toll.rank) || 0) * 0.10) *
         ((s.projects.wonder_bronze && s.projects.wonder_bronze.rank >= 1) ? 1.20 : 1.0);
       const rewardGold = Math.round(reqAmt * (baseDef.basePrice || 10) * 1.38 * mult);
@@ -714,6 +842,11 @@
       const s = this.state;
       const bld = DATA.BUILDING_BY_ID[bldId];
       if (!bld || !VIS.isBuildingVisible(s, bld)) return { ok: false, reason: '建筑未解锁' };
+      if (bld.reqSurveyNode && !(s.discoveredNodes || []).includes(bld.reqSurveyNode)) {
+        const nd = DATA.SURVEY_NODE_BY_ID[bld.reqSurveyNode];
+        const nName = nd ? (profile.isAquatic ? nd.oceanName : nd.name) : bld.reqSurveyNode;
+        return { ok: false, reason: `须先在【地形探索】探明「${nName}」` };
+      }
       const cost = F.getBuildingCost(s, bldId, profile, comp.civic, comp.social);
       if (!this._payCost(cost, false)) return { ok: false, reason: '资源不足' };
       s.buildings[bldId] = (s.buildings[bldId] || 0) + 1;
@@ -888,8 +1021,7 @@
           if (!jdef || !VIS.isJobVisible(s, jdef)) return { ok: false, reason: '岗位未解锁' };
           const cur = s.jobs[jdef.id] || 0;
           const cap = comp.popInfo.jobCaps[jdef.id] || 0;
-          const totalAssigned = Object.values(s.jobs).reduce((a, v) => a + (v || 0), 0);
-          const free = Math.max(0, s.pop - totalAssigned);
+          const free = F.getUnemployedPop(s);
           let target = action.count !== undefined ? Math.floor(Number(action.count)) : cur + Math.floor(Number(action.delta) || 0);
           target = F.clamp(target, 0, Math.min(cap, cur + free));
           s.jobs[jdef.id] = target;
@@ -930,46 +1062,104 @@
           s.stats.specimensUsed += 1;
           this._log(`【样本入馆】永久珍藏 1 份${DATA.SPECIMEN_BY_ID[dom].name}，全局知识上限持续扩容！`);
           res = { ok: true, archived: s.archivedSpecimens[dom] };
-        } else if (type === 'survey_expedition') {
-          if (!s.techs.hunting_craft && !s.techs.quarrying) return { ok: false, reason: '尚未解锁地貌勘探' };
-          if (s.surveyRunning) return { ok: false, reason: '勘探队正在作业中' };
-          const maxDepth = s.techs.iron_prospecting ? 3 : (s.techs.tin_prospecting ? 2 : 1);
-          const pool = DATA.SURVEY_NODES.filter(n => !n.initial && n.depth <= maxDepth && (!n.unlockTech || s.techs[n.unlockTech]) && !s.discoveredNodes.includes(n.id));
-          if (pool.length === 0) return { ok: false, reason: '当前勘探深度下已无未发现节点' };
-          s.surveyRunning = true;
-          s.surveyProgress = 0;
-          res = { ok: true };
+        } else if (type === 'survey_explore' || type === 'survey_expedition') {
+          if (!s.techs.settlement && !s.techs.stone_tools && !s.techs.farming && !s.techs.quarrying) {
+            return { ok: false, reason: '尚未解锁地形探索' };
+          }
+          const availableNodes = DATA.SURVEY_NODES.filter(n =>
+            !s.discoveredNodes.includes(n.id) && (!n.unlockTech || s.techs[n.unlockTech])
+          );
+          let targetNode = action.nodeId ? DATA.SURVEY_NODE_BY_ID[action.nodeId] : null;
+          if (!targetNode && type === 'survey_expedition') {
+            // 兼容快捷勘探：优先免人近郊，其次可用闲置人口满足的远郊
+            const free = F.getUnemployedPop(s);
+            targetNode = availableNodes.find(n => n.zoneType === 'near' && !s.surveyNearTask) ||
+              availableNodes.find(n => n.zoneType === 'far' && !s.surveyFarTask && free >= (n.exploreCrew || 2));
+          }
+          if (!targetNode) return { ok: false, reason: '当前无可供探索的新地形（请先推进相关科技或腾出探险人口）' };
+          if (s.discoveredNodes.includes(targetNode.id)) return { ok: false, reason: '该地形已探明' };
+          if (targetNode.unlockTech && !s.techs[targetNode.unlockTech]) {
+            const tk = DATA.TECH_BY_ID[targetNode.unlockTech];
+            return { ok: false, reason: `需先研发「${tk ? DATA.getTechName(tk.id, profile.isAquatic) : targetNode.unlockTech}」` };
+          }
+          const nName = profile.isAquatic ? targetNode.oceanName : targetNode.name;
+          if (targetNode.zoneType === 'near') {
+            if (s.surveyNearTask) return { ok: false, reason: '近郊踏勘作业进行中' };
+            s.surveyNearTask = { nodeId: targetNode.id, elapsed: 0, totalSec: targetNode.exploreSec || 10 };
+            s.surveyRunning = true;
+            this._log(`【近郊踏勘】开始直接勘察近郊地形「${nName}」（免派探险队，预计 ${targetNode.exploreSec || 10}s）`);
+            res = { ok: true, zoneType: 'near', nodeId: targetNode.id };
+          } else {
+            if (s.surveyFarTask) return { ok: false, reason: '远郊探险队已在行进中' };
+            const needCrew = targetNode.exploreCrew || 2;
+            const free = F.getUnemployedPop(s);
+            if (free < needCrew) {
+              return { ok: false, reason: `闲置人口不足：派遣远郊探险队前往「${nName}」需 ${needCrew} 名闲置公民（当前闲置 ${free} 人，请先从岗位或开采小队调出人手）` };
+            }
+            s.surveyFarTask = { nodeId: targetNode.id, crew: needCrew, elapsed: 0, totalSec: targetNode.exploreSec || 18 };
+            s.surveyRunning = true;
+            this._log(`【远郊探险】已抽调 ${needCrew} 名公民奔赴远郊探索「${nName}」（预计 ${targetNode.exploreSec || 18}s，完成后自动归队）`);
+            res = { ok: true, zoneType: 'far', nodeId: targetNode.id, crew: needCrew };
+          }
+        } else if (type === 'cancel_expedition') {
+          if (action.zoneType === 'near') {
+            if (!s.surveyNearTask) return { ok: false, reason: '当前无近郊踏勘任务' };
+            s.surveyNearTask = null;
+            res = { ok: true, cancelled: 'near' };
+          } else {
+            if (!s.surveyFarTask) return { ok: false, reason: '当前无远郊探险队' };
+            const returned = s.surveyFarTask.crew || 0;
+            s.surveyFarTask = null;
+            this._log(`【远郊探险撤回】已召回 ${returned} 名探险队员返回闲置人口池。`);
+            res = { ok: true, cancelled: 'far', returnedCrew: returned };
+          }
+          s.surveyRunning = !!(s.surveyNearTask || s.surveyFarTask);
         } else if (type === 'toggle_node') {
           const nid = action.nodeId;
-          if (!s.discoveredNodes.includes(nid)) return { ok: false, reason: '未发现该地貌节点' };
+          const node = DATA.SURVEY_NODE_BY_ID[nid];
+          if (!node || !s.discoveredNodes.includes(nid)) return { ok: false, reason: '未探明该地形节点' };
           const idx = s.activeNodes.indexOf(nid);
           if (idx >= 0) {
             s.activeNodes.splice(idx, 1);
-            res = { ok: true, active: false };
+            res = { ok: true, active: false, freedCrew: node.crewReq || 2 };
           } else {
-            if (s.activeNodes.length >= comp.maxActiveNodes) return { ok: false, reason: `开发营位已满 (${comp.maxActiveNodes})` };
+            const lv = Math.floor((s.nodeLevels && s.nodeLevels[nid]) || 0);
+            if (lv < 1) {
+              return { ok: false, reason: '该地形仍处 Lv.0（仅探明·0产出），请先投入开发资金建至 Lv.1 或直升 Lv.2 后再派驻开采小队！' };
+            }
+            const needCrew = node.crewReq || 2;
+            const free = F.getUnemployedPop(s);
+            if (free < needCrew) {
+              return { ok: false, reason: `闲置人口不足：派驻该开采小队需 ${needCrew} 人（当前闲置 ${free} 人，可先撤出其他开采小队或调整主城岗位）` };
+            }
             s.activeNodes.push(nid);
-            res = { ok: true, active: true };
+            res = { ok: true, active: true, usedCrew: needCrew };
           }
         } else if (type === 'upgrade_node') {
           const nid = action.nodeId;
           const node = DATA.SURVEY_NODE_BY_ID[nid];
-          if (!node || !s.discoveredNodes.includes(nid)) return { ok: false, reason: '未发现该地貌节点' };
-          const curLv = F.clamp(Math.floor((s.nodeLevels && s.nodeLevels[nid]) || 1), 1, 3);
-          if (curLv >= 3) return { ok: false, reason: '该矿区工程已达最高级 (Lv.3)' };
-          const nextLv = curLv + 1;
-          const reqTech = nextLv === 2 ? node.lv2Tech : node.lv3Tech;
-          const cost = nextLv === 2 ? node.lv2Cost : node.lv3Cost;
+          if (!node || !s.discoveredNodes.includes(nid)) return { ok: false, reason: '未探明该地形节点' };
+          const curLv = F.clamp(Math.floor((s.nodeLevels && s.nodeLevels[nid]) || 0), 0, 3);
+          if (curLv >= 3) return { ok: false, reason: '该地形工程已达最高级 (Lv.3)' };
+          const targetLv = action.targetLevel !== undefined
+            ? F.clamp(Math.floor(Number(action.targetLevel)), 1, 3)
+            : curLv + 1;
+          if (targetLv <= curLv || targetLv - curLv > 2) {
+            return { ok: false, reason: '仅支持单级升级 (+1) 或统筹直升两级 (+2)' };
+          }
+          const reqTech = targetLv === 2 ? node.lv2Tech : (targetLv === 3 ? node.lv3Tech : null);
           if (reqTech && !s.techs[reqTech]) {
             const tk = DATA.TECH_BY_ID[reqTech];
-            return { ok: false, reason: `需先研发「${tk ? DATA.getTechName(tk.id, profile.isAquatic) : reqTech}」` };
+            return { ok: false, reason: `升至 Lv.${targetLv} 需先研发「${tk ? DATA.getTechName(tk.id, profile.isAquatic) : reqTech}」` };
           }
-          if (!this._payCost(cost || {}, false)) return { ok: false, reason: '工程投资材料或金币不足' };
-          s.nodeLevels[nid] = nextLv;
-          const lvName = nextLv === 2 ? 'Lv.2 精采洗选工程' : 'Lv.3 深层工业矿井';
-          this._log(`【矿区工程升级】「${profile.isAquatic ? node.oceanName : node.name}」竣工升级至 ${lvName}！`);
-          this._emitAudio('building_built', { nodeId: nid, level: nextLv });
-          res = { ok: true, nodeId: nid, level: nextLv };
+          const cost = DATA.getSurveyUpgradeCost(node, curLv, targetLv);
+          if (!cost || !this._payCost(cost, false)) return { ok: false, reason: '工程开发资金或材料不足' };
+          s.nodeLevels[nid] = targetLv;
+          const lvNames = { 1: 'Lv.1 粗放开采（高污）', 2: 'Lv.2 精采减污工程', 3: 'Lv.3 绿色深井治污' };
+          const jumpTag = (targetLv - curLv === 2) ? '⚡ 直升两级 ' : '';
+          this._log(`【地形工程${jumpTag}竣工】「${profile.isAquatic ? node.oceanName : node.name}」自 Lv.${curLv} 升至 ${lvNames[targetLv]}！`);
+          this._emitAudio('building_built', { nodeId: nid, level: targetLv, jumped: targetLv - curLv === 2 });
+          res = { ok: true, nodeId: nid, fromLevel: curLv, level: targetLv, jumped: targetLv - curLv === 2 };
         } else if (type === 'set_warehouse_alloc') {
           if (action.reset) {
             s.warehouseAlloc = {};

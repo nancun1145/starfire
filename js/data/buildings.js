@@ -160,6 +160,7 @@
     },
     {
       id: 'irrigation', cat: 'food_eco', zone: 'farm', era: 2, unlockTech: 'irrigation_canal',
+      reqSurveyNode: 'fertile_river_valley',
       name: '引水灌渠', oceanName: '涌升导流渠',
       desc: '全局食源 +10%/座，并持续恢复地表肥力与流域水文生态',
       baseCost: { stone: 95, pottery_brick: 12, tools: 6, gold: 90 },
@@ -169,6 +170,7 @@
     },
     {
       id: 'forest_nursery', cat: 'food_eco', zone: 'farm', era: 2, unlockTech: 'irrigation_canal',
+      reqSurveyNode: 'fertile_river_valley',
       name: '育林复育场', oceanName: '巨藻保育床',
       desc: '可持续供给木材并强力恢复地表生物量生态红线（生态流核心）',
       baseCost: { lumber: 85, pottery_brick: 8, gold: 100 },
@@ -237,6 +239,7 @@
     },
     {
       id: 'metal_mine', cat: 'extract', zone: 'quarry', era: 1, unlockTech: 'copper_mining',
+      reqSurveyNode: 'copper_vein',
       name: '铜锡矿井', oceanName: '热泉矿井',
       desc: '非对称蠕变（木材 1.48 vs 石料 1.34）；提供矿工岗并开采铜/锡，铁器期同步析出铁矿',
       baseCost: { lumber: 88, stone: 105, tools: 5 },
@@ -250,6 +253,7 @@
     },
     {
       id: 'coal_mine', cat: 'extract', zone: 'quarry', era: 3, unlockTech: 'coal_mining',
+      reqSurveyNode: 'coal_basin',
       name: '深井煤矿', oceanName: '深渊硫碳井',
       desc: '提供煤矿工岗并稳定采掘煤炭供高炉与蒸汽机使用',
       baseCost: { lumber: 240, stone: 280, iron: 10, gold: 380 },
@@ -274,6 +278,7 @@
     },
     {
       id: 'kiln', cat: 'industry', zone: 'industry', era: 1, unlockTech: 'pottery_kiln',
+      reqSurveyNode: 'clay_shoal',
       name: '焙烧窑炉', oceanName: '热泉烧结窑',
       desc: '驱动陶砖焙烧与木炭烧制，同时副产草木灰（及焖烧木焦油）融入产业网',
       baseCost: { stone: 75, clay: 35, lumber: 50 },
@@ -285,6 +290,7 @@
     },
     {
       id: 'bronze_smelter', cat: 'industry', zone: 'industry', era: 2, unlockTech: 'bronze_smelting',
+      reqSurveyNode: 'tin_placer',
       name: '青铜坩埚炉', oceanName: '高压青铜舱',
       desc: '提供冶金炉工岗，合铸青铜并副产冶炼矿渣（下游矿渣水泥可吃废成金！）',
       baseCost: { stone: 170, pottery_brick: 14, copper: 85, tools: 8 },
@@ -306,6 +312,7 @@
     },
     {
       id: 'blast_furnace', cat: 'industry', zone: 'industry', era: 3, unlockTech: 'iron_smelting',
+      reqSurveyNode: 'magnetite_seam',
       name: '鼓风高炉', oceanName: '超临界热泉熔炉',
       desc: '铁器冶金核心，消耗燃料与铁矿高效炼成熟铁与高碳精钢，副产大量矿渣',
       baseCost: { pottery_brick: 32, bronze: 14, iron_ore: 120, gold: 420 },
@@ -316,6 +323,7 @@
     },
     {
       id: 'glass_works', cat: 'industry', zone: 'industry', era: 3, unlockTech: 'optical_glass',
+      reqSurveyNode: 'quartz_ridge',
       name: '光学玻璃窑', oceanName: '晶镜高压熔窑',
       desc: '闭环消耗高纯硅砂 + 草木灰 + 燃料熔铸光学玻璃，供给观象台与印刷坊',
       baseCost: { pottery_brick: 28, iron: 12, silica: 75, gold: 480 },
@@ -380,6 +388,7 @@
     },
     {
       id: 'observatory', cat: 'science', zone: 'academy', era: 2, unlockTech: 'bronze_astronomy',
+      reqSurveyNode: 'fossil_bed',
       name: '天象观象台', oceanName: '深海潮汐观测塔',
       desc: '直吃「大气清晰度绿区红利」！晴朗低烟尘时爆发高额知识并周期产出工程/天文实证样本',
       baseCost: { pottery_brick: 26, bronze: 12, stone: 220, gold: 380 },
