@@ -1,0 +1,343 @@
+{
+  "experiment": "Exp2_T6_CrispAlbedo_and_Semantic_PBR",
+  "resolution": [
+    1344,
+    756
+  ],
+  "elapsedSeconds": 61.24,
+  "delightingParameters": {
+    "floorSrgb": 0.27,
+    "refSrgb": 0.77,
+    "chromaShadingWeight": 0.62,
+    "labLowFreqWeight": 0.38,
+    "labLowFreqSigmaPx": 16.0,
+    "bilateralParams": "2-pass (d=11,sc=0.10,ss=5.5) -> (d=9,sc=0.08,ss=4.5) + gauss(1.1)",
+    "highlightKneeLin": 0.8
+  },
+  "sharpnessGate": {
+    "hardGateThreshold": 0.9,
+    "passed": true,
+    "at1344x756NonSky": {
+      "originalLapVar": 13330.28,
+      "crispAlbedoLapVar": 15284.44,
+      "crispAlbedoRatio": 1.1466,
+      "rawAlbedoHypersimLapVar": 430.24,
+      "rawAlbedoHypersimRatio": 0.0323,
+      "rawAlbedoInteriorLapVar": 193.16,
+      "rawAlbedoInteriorRatio": 0.0145
+    },
+    "at1344x756FullImage": {
+      "originalLapVar": 10996.69,
+      "crispAlbedoLapVar": 12576.98,
+      "crispAlbedoRatio": 1.1437,
+      "rawAlbedoHypersimLapVar": 374.4,
+      "rawAlbedoHypersimRatio": 0.034,
+      "rawAlbedoInteriorLapVar": 166.7,
+      "rawAlbedoInteriorRatio": 0.0152
+    },
+    "atNative1024x576NonSky": {
+      "originalLapVar": 10490.2,
+      "crispAlbedoLapVar": 11890.32,
+      "crispAlbedoRatio": 1.1335,
+      "rawAlbedoHypersimLapVar": 898.18,
+      "rawAlbedoHypersimRatio": 0.0856,
+      "rawAlbedoInteriorLapVar": 372.24,
+      "rawAlbedoInteriorRatio": 0.0355
+    }
+  },
+  "delightingRegions": {
+    "bridgeArchShadow": {
+      "pixels": 27900,
+      "originalMeanLum": 0.3031,
+      "crispAlbedoMeanLum": 0.4829,
+      "hypersimMeanLum": 0.4977,
+      "luminanceGainPct": 59.36,
+      "originalWarmthRB": 0.1684,
+      "crispAlbedoWarmthRB": 0.2341,
+      "hypersimWarmthRB": 0.2654,
+      "warmthDeltaRB": 0.0657
+    },
+    "bridgeArchDeepInterior": {
+      "pixels": 11763,
+      "originalMeanLum": 0.2676,
+      "crispAlbedoMeanLum": 0.456,
+      "hypersimMeanLum": 0.4857,
+      "luminanceGainPct": 70.36,
+      "originalWarmthRB": 0.1575,
+      "crispAlbedoWarmthRB": 0.2326,
+      "hypersimWarmthRB": 0.2653,
+      "warmthDeltaRB": 0.075
+    },
+    "rightCliffShadowWall": {
+      "pixels": 30429,
+      "originalMeanLum": 0.273,
+      "crispAlbedoMeanLum": 0.4186,
+      "hypersimMeanLum": 0.3939,
+      "luminanceGainPct": 53.32,
+      "originalWarmthRB": 0.1284,
+      "crispAlbedoWarmthRB": 0.1825,
+      "hypersimWarmthRB": 0.2209,
+      "warmthDeltaRB": 0.0542
+    },
+    "sunlitBridgeParapet": {
+      "pixels": 16029,
+      "originalMeanLum": 0.6228,
+      "crispAlbedoMeanLum": 0.545,
+      "hypersimMeanLum": 0.4873,
+      "luminanceGainPct": -12.48,
+      "originalWarmthRB": 0.3173,
+      "crispAlbedoWarmthRB": 0.2692,
+      "hypersimWarmthRB": 0.2886,
+      "warmthDeltaRB": -0.0481
+    },
+    "sunlitCitadelWalls": {
+      "pixels": 17672,
+      "originalMeanLum": 0.6009,
+      "crispAlbedoMeanLum": 0.5414,
+      "hypersimMeanLum": 0.4814,
+      "luminanceGainPct": -9.9,
+      "originalWarmthRB": 0.3074,
+      "crispAlbedoWarmthRB": 0.2697,
+      "hypersimWarmthRB": 0.3022,
+      "warmthDeltaRB": -0.0377
+    }
+  },
+  "safetyChecks": {
+    "highlightClippedPctNonSky": 0.0022,
+    "skyMaxAbsDiffU8": 0,
+    "skyRoughnessMinU8": 255,
+    "nonMetalIdsMetallicMaxU8": 0,
+    "skyNormalFlat": true,
+    "riverNormalFlat": true
+  },
+  "marigoldPitfallDocumentation": {
+    "summary": "On outdoor epic paintings, Marigold-IID Appearance outputs swapped/confused material channels: `metallicity.png` behaves like Roughness (River ID=2 mean=0.183 smoothest, Sun Temple dome ~0.31-0.33, Stone Bridge parapet ID=9 mean=0.390 roughest), while `roughness.png` is inverted (River ID=2 mean=0.321 brightest vs Land/Stone ~0.17). Therefore `metallicity.png` is used ONLY as low-weight (w=0.22) per-region normalized spatial modulation inside `pbr_roughness.webp`, NEVER as metallic; `roughness.png` is excluded from production maps; and `pbr_metallic.webp` is strictly semantic.",
+    "perRegionMaterialStats": {
+      "ID_0_Sky": {
+        "pixels": 202617,
+        "rawMarigoldMetallicityMean": 0.5199,
+        "rawMarigoldMetallicityP10": 0.4196,
+        "rawMarigoldMetallicityP90": 0.6588,
+        "rawMarigoldRoughnessMean": 0.2989,
+        "finalPbrRoughnessMean": 1.0,
+        "finalPbrRoughnessMin": 1.0,
+        "finalPbrRoughnessMax": 1.0,
+        "finalPbrMetallicMean": 0.0,
+        "finalPbrMetallicMax": 0.0,
+        "finalPbrMetallicActivePx": 0
+      },
+      "ID_1_WildTerrain": {
+        "pixels": 468682,
+        "rawMarigoldMetallicityMean": 0.333,
+        "rawMarigoldMetallicityP10": 0.2863,
+        "rawMarigoldMetallicityP90": 0.3804,
+        "rawMarigoldRoughnessMean": 0.1751,
+        "finalPbrRoughnessMean": 0.8884,
+        "finalPbrRoughnessMin": 0.6393,
+        "finalPbrRoughnessMax": 0.8966,
+        "finalPbrMetallicMean": 0.0,
+        "finalPbrMetallicMax": 0.0,
+        "finalPbrMetallicActivePx": 0
+      },
+      "ID_2_River": {
+        "pixels": 61112,
+        "rawMarigoldMetallicityMean": 0.1826,
+        "rawMarigoldMetallicityP10": 0.1569,
+        "rawMarigoldMetallicityP90": 0.2314,
+        "rawMarigoldRoughnessMean": 0.321,
+        "finalPbrRoughnessMean": 0.078,
+        "finalPbrRoughnessMin": 0.0756,
+        "finalPbrRoughnessMax": 0.0844,
+        "finalPbrMetallicMean": 0.0,
+        "finalPbrMetallicMax": 0.0,
+        "finalPbrMetallicActivePx": 0
+      },
+      "ID_3_Quarry": {
+        "pixels": 37279,
+        "rawMarigoldMetallicityMean": 0.36,
+        "rawMarigoldMetallicityP10": 0.3333,
+        "rawMarigoldMetallicityP90": 0.3804,
+        "rawMarigoldRoughnessMean": 0.1708,
+        "finalPbrRoughnessMean": 0.8606,
+        "finalPbrRoughnessMin": 0.8534,
+        "finalPbrRoughnessMax": 0.8688,
+        "finalPbrMetallicMean": 0.0,
+        "finalPbrMetallicMax": 0.0,
+        "finalPbrMetallicActivePx": 0
+      },
+      "ID_4_Farm": {
+        "pixels": 28275,
+        "rawMarigoldMetallicityMean": 0.3454,
+        "rawMarigoldMetallicityP10": 0.3176,
+        "rawMarigoldMetallicityP90": 0.3725,
+        "rawMarigoldRoughnessMean": 0.1678,
+        "finalPbrRoughnessMean": 0.8803,
+        "finalPbrRoughnessMin": 0.7157,
+        "finalPbrRoughnessMax": 0.8888,
+        "finalPbrMetallicMean": 0.0,
+        "finalPbrMetallicMax": 0.0,
+        "finalPbrMetallicActivePx": 0
+      },
+      "ID_5_Citadel": {
+        "pixels": 49913,
+        "rawMarigoldMetallicityMean": 0.3565,
+        "rawMarigoldMetallicityP10": 0.3373,
+        "rawMarigoldMetallicityP90": 0.3765,
+        "rawMarigoldRoughnessMean": 0.1729,
+        "finalPbrRoughnessMean": 0.8173,
+        "finalPbrRoughnessMin": 0.8112,
+        "finalPbrRoughnessMax": 0.8288,
+        "finalPbrMetallicMean": 0.0,
+        "finalPbrMetallicMax": 0.0,
+        "finalPbrMetallicActivePx": 0
+      },
+      "ID_6_Foundry": {
+        "pixels": 37656,
+        "rawMarigoldMetallicityMean": 0.3148,
+        "rawMarigoldMetallicityP10": 0.2784,
+        "rawMarigoldMetallicityP90": 0.349,
+        "rawMarigoldRoughnessMean": 0.1659,
+        "finalPbrRoughnessMean": 0.8556,
+        "finalPbrRoughnessMin": 0.2812,
+        "finalPbrRoughnessMax": 0.8688,
+        "finalPbrMetallicMean": 0.0055,
+        "finalPbrMetallicMax": 0.64,
+        "finalPbrMetallicActivePx": 361
+      },
+      "ID_7_BridgeBody_Harbor": {
+        "pixels": 90380,
+        "rawMarigoldMetallicityMean": 0.3455,
+        "rawMarigoldMetallicityP10": 0.2784,
+        "rawMarigoldMetallicityP90": 0.4235,
+        "rawMarigoldRoughnessMean": 0.1801,
+        "finalPbrRoughnessMean": 0.8087,
+        "finalPbrRoughnessMin": 0.64,
+        "finalPbrRoughnessMax": 0.8188,
+        "finalPbrMetallicMean": 0.0,
+        "finalPbrMetallicMax": 0.0,
+        "finalPbrMetallicActivePx": 0
+      },
+      "ID_8_SunTemple": {
+        "pixels": 18012,
+        "rawMarigoldMetallicityMean": 0.323,
+        "rawMarigoldMetallicityP10": 0.2941,
+        "rawMarigoldMetallicityP90": 0.3569,
+        "rawMarigoldRoughnessMean": 0.1785,
+        "finalPbrRoughnessMean": 0.7451,
+        "finalPbrRoughnessMin": 0.2634,
+        "finalPbrRoughnessMax": 0.8088,
+        "finalPbrMetallicMean": 0.0812,
+        "finalPbrMetallicMax": 0.9002,
+        "finalPbrMetallicActivePx": 1846
+      },
+      "ID_9_BridgeParapet_Braziers": {
+        "pixels": 22138,
+        "rawMarigoldMetallicityMean": 0.3896,
+        "rawMarigoldMetallicityP10": 0.3451,
+        "rawMarigoldMetallicityP90": 0.4314,
+        "rawMarigoldRoughnessMean": 0.1722,
+        "finalPbrRoughnessMean": 0.7998,
+        "finalPbrRoughnessMin": 0.2867,
+        "finalPbrRoughnessMax": 0.8188,
+        "finalPbrMetallicMean": 0.0171,
+        "finalPbrMetallicMax": 0.62,
+        "finalPbrMetallicActivePx": 617
+      },
+      "SubRegion_GoldenDome": {
+        "pixels": 1618,
+        "rawMarigoldMetallicityMean": 0.3202,
+        "rawMarigoldRoughnessMean": 0.2059,
+        "finalPbrRoughnessMean": 0.2694,
+        "finalPbrRoughnessMin": 0.2634,
+        "finalPbrRoughnessMax": 0.2788,
+        "finalPbrMetallicMean": 0.8204,
+        "finalPbrMetallicMin": 0.76,
+        "finalPbrMetallicMax": 0.9002
+      },
+      "SubRegion_BronzeAccents": {
+        "pixels": 1206,
+        "rawMarigoldMetallicityMean": 0.3353,
+        "rawMarigoldRoughnessMean": 0.1699,
+        "finalPbrRoughnessMean": 0.2899,
+        "finalPbrRoughnessMin": 0.2812,
+        "finalPbrRoughnessMax": 0.2988,
+        "finalPbrMetallicMean": 0.5979,
+        "finalPbrMetallicMin": 0.5019,
+        "finalPbrMetallicMax": 0.64
+      }
+    }
+  },
+  "normalMapSpec": {
+    "space": "Camera/Tangent Space (OpenGL convention: +X right, +Y up, +Z toward camera)",
+    "neutralRGB": [
+      128,
+      128,
+      255
+    ],
+    "fusion": "RNM (Reoriented Normal Mapping) of Blender 4.0 L2 3D Proxy Macro Normals + CrispAlbedo high-pass Sobel Masonry Micro-Normals",
+    "flatRegions": [
+      "ID=0 Sky",
+      "ID=2 River Water"
+    ]
+  },
+  "emissiveAndLights": {
+    "emissiveActivePixelsGt10": 21646,
+    "emissiveMaxU8": 255,
+    "activePointLights": 18,
+    "rawManifestPointLights": 20
+  },
+  "outputFiles": {
+    "crisp_albedo.png": {
+      "bytes": 2005815,
+      "kb": 1958.8
+    },
+    "crisp_albedo.webp": {
+      "bytes": 438830,
+      "kb": 428.5
+    },
+    "exp2_metrics.json": {
+      "bytes": 11022,
+      "kb": 10.8
+    },
+    "l2_emissive.webp": {
+      "bytes": 42774,
+      "kb": 41.8
+    },
+    "l2_original.webp": {
+      "bytes": 399480,
+      "kb": 390.1
+    },
+    "marigold_metallicity_raw.webp": {
+      "bytes": 57412,
+      "kb": 56.1
+    },
+    "marigold_shading.webp": {
+      "bytes": 91778,
+      "kb": 89.6
+    },
+    "pbr_metallic.webp": {
+      "bytes": 2038,
+      "kb": 2.0
+    },
+    "pbr_normal.webp": {
+      "bytes": 250588,
+      "kb": 244.7
+    },
+    "pbr_roughness.webp": {
+      "bytes": 56658,
+      "kb": 55.3
+    },
+    "raw_albedo_hypersim.webp": {
+      "bytes": 166928,
+      "kb": 163.0
+    },
+    "raw_albedo_interior.webp": {
+      "bytes": 118704,
+      "kb": 115.9
+    },
+    "t6_lights.json": {
+      "bytes": 10691,
+      "kb": 10.4
+    }
+  }
+}

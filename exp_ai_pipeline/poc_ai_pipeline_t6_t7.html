@@ -1,0 +1,1226 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>《星火》AI 美术与渲染管线实验 B（Exp 1 · T6 · T7）交互验证实验室</title>
+<style>
+  :root {
+    --bg: #080a0f;
+    --bg-elev: #10131c;
+    --panel: #121622;
+    --panel-soft: rgba(20, 25, 38, 0.85);
+    --border: rgba(226, 184, 108, 0.24);
+    --border-strong: rgba(236, 192, 106, 0.50);
+    --gold: #e6bc70;
+    --gold-bright: #ffe39f;
+    --bronze: #c67b36;
+    --cyan: #7fd4ff;
+    --emerald: #7de4b2;
+    --rose: #ff8e8e;
+    --text: #eef1f7;
+    --muted: #939fb3;
+    --topbar-h: 46px;
+    --sidebar-w: 292px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Segoe UI", sans-serif;
+    user-select: none;
+  }
+
+  /* App Shell: Fixed Topbar + Non-Overlapping Stage | Docked Sidebar */
+  #appShell {
+    display: flex; flex-direction: column;
+    width: 100%; height: 100%;
+  }
+
+  /* Top Navigation Header (46px) */
+  #topBar {
+    height: var(--topbar-h);
+    flex: 0 0 var(--topbar-h);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 12px;
+    background: linear-gradient(180deg, #141824 0%, #0e111a 100%);
+    border-bottom: 1px solid var(--border);
+    z-index: 30;
+    gap: 10px;
+  }
+  .brand-group {
+    display: flex; align-items: center; gap: 8px;
+    min-width: 0; flex-shrink: 0;
+  }
+  .spark-dot {
+    width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0;
+    background: radial-gradient(circle, #fff4c2, #df8528);
+    box-shadow: 0 0 10px #f6a83a;
+  }
+  .brand-title {
+    font-size: 13px; font-weight: 700; color: var(--gold-bright);
+    letter-spacing: 0.3px; white-space: nowrap;
+  }
+  .brand-tag {
+    font-size: 10px; padding: 2px 6px; border-radius: 5px;
+    background: rgba(230, 188, 112, 0.14); border: 1px solid var(--border);
+    color: var(--gold); white-space: nowrap;
+  }
+
+  /* Primary 3-Tab Switcher */
+  #tabBar {
+    display: flex; align-items: center; gap: 4px;
+    padding: 3px;
+    background: rgba(8, 10, 16, 0.72);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+  }
+  .tab-btn {
+    border: 1px solid transparent;
+    background: transparent;
+    color: #b4bfd2;
+    font-size: 12px; font-weight: 600;
+    padding: 5px 12px; border-radius: 6px;
+    cursor: pointer; transition: all 0.16s ease;
+    white-space: nowrap;
+  }
+  .tab-btn:hover { color: #fff; background: rgba(255, 255, 255, 0.05); }
+  .tab-btn.active {
+    background: linear-gradient(135deg, rgba(236, 188, 96, 0.34), rgba(190, 106, 36, 0.36));
+    border-color: var(--gold);
+    color: var(--gold-bright);
+    box-shadow: 0 0 12px rgba(236, 184, 88, 0.22);
+  }
+
+  .top-actions {
+    display: flex; align-items: center; gap: 8px; flex-shrink: 0;
+  }
+  .status-pill {
+    font-size: 10.5px; font-variant-numeric: tabular-nums;
+    padding: 3px 8px; border-radius: 6px;
+    background: rgba(22, 48, 36, 0.7); border: 1px solid rgba(110, 224, 164, 0.32);
+    color: var(--emerald); white-space: nowrap;
+  }
+  .status-pill.loading {
+    background: rgba(46, 38, 18, 0.7); border-color: rgba(236, 190, 96, 0.4);
+    color: var(--gold-bright);
+  }
+  .icon-btn {
+    border: 1px solid var(--border);
+    background: rgba(22, 26, 38, 0.9);
+    color: var(--text);
+    font-size: 11px; font-weight: 600;
+    padding: 5px 9px; border-radius: 7px;
+    cursor: pointer; white-space: nowrap;
+  }
+  .icon-btn:hover { border-color: var(--gold); color: var(--gold-bright); }
+
+  /* Main Body: Stage on Left + Docked Non-Overlapping Control Panel on Right */
+  #mainBody {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    overflow: hidden;
+  }
+
+  #stageColumn {
+    flex: 1 1 auto;
+    min-width: 0; min-height: 0;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    background: radial-gradient(ellipse at center, #121622 0%, #07090d 100%);
+    padding: 10px 12px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* 16:9 Letterboxed Stage Wrapper — guaranteed zero HUD overlap on image */
+  #stageBox {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: flex; align-items: center; justify-content: center;
+    min-height: 0; min-width: 0;
+  }
+  .stage-surface {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    width: min(100%, calc((100vh - 96px) * 16 / 9));
+    height: auto;
+    max-width: 100%;
+    max-height: 100%;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid rgba(226, 184, 108, 0.25);
+    box-shadow: 0 14px 40px rgba(0, 0, 0, 0.65);
+    background: #0a0c12;
+  }
+  .stage-surface canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .stage-surface.draggable { cursor: ew-resize; }
+  .stage-surface.orbitable { cursor: grab; }
+  .stage-surface.orbitable:active { cursor: grabbing; }
+
+  /* Subtle Corner Caption Strip (outside image via stageFooter, ZERO overlap on subject!) */
+  #stageFooter {
+    flex: 0 0 28px;
+    width: 100%;
+    max-width: 1344px;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 6px 4px 0 4px;
+    font-size: 11px; color: var(--muted);
+    gap: 10px;
+  }
+  #stageCaptionLeft { color: #d6deec; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #stageCaptionRight { color: var(--gold); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+  /* Multiview Gallery inside StageBox (Tab 3 Submode 3) */
+  #multiviewBoard {
+    display: none;
+    width: 100%; height: 100%;
+    max-width: 1344px;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr 1fr;
+    gap: 8px;
+  }
+  #multiviewBoard.active { display: grid; }
+  .mv-card {
+    background: #0e121b;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 8px;
+    display: flex; flex-direction: column;
+    min-height: 0; overflow: hidden;
+  }
+  .mv-card-hdr {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 11px; font-weight: 600; color: var(--gold-bright);
+    margin-bottom: 5px; flex-shrink: 0;
+  }
+  .mv-card-hdr span { color: var(--muted); font-weight: 400; font-size: 10px; }
+  .mv-img-wrap {
+    flex: 1 1 auto; min-height: 0;
+    display: flex; align-items: center; justify-content: center;
+    background: #07090f; border-radius: 5px; overflow: hidden;
+  }
+  .mv-img-wrap img { max-width: 100%; max-height: 100%; object-fit: contain; display: block; }
+  .mv-3row {
+    flex: 1 1 auto; min-height: 0;
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+  }
+  .mv-3cell {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    border-radius: 5px; overflow: hidden; min-height: 0; position: relative;
+  }
+  .mv-3cell.dawn { background: linear-gradient(180deg, #3c5d7e, #243952); }
+  .mv-3cell.dusk { background: linear-gradient(180deg, #6b4e34, #3d2b1d); }
+  .mv-3cell.night { background: linear-gradient(180deg, #101b36, #070d1e); }
+  .mv-3cell img { max-width: 100%; max-height: calc(100% - 18px); object-fit: contain; }
+  .mv-3label {
+    font-size: 10px; font-weight: 600; color: #e8edf8; padding: 2px 0;
+  }
+
+  /* Docked Right Control Sidebar (ZERO overlap with canvas) */
+  #sidebar {
+    width: var(--sidebar-w);
+    flex: 0 0 var(--sidebar-w);
+    background: var(--panel);
+    border-left: 1px solid var(--border);
+    padding: 10px 11px;
+    display: flex; flex-direction: column;
+    gap: 10px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    transition: width 0.18s ease, flex-basis 0.18s ease, padding 0.18s ease, opacity 0.18s ease;
+  }
+  #sidebar.collapsed {
+    width: 0; flex-basis: 0; padding: 0; border-left: none; opacity: 0; pointer-events: none;
+  }
+  #sidebar::-webkit-scrollbar { width: 5px; }
+  #sidebar::-webkit-scrollbar-thumb { background: rgba(226, 184, 108, 0.25); border-radius: 4px; }
+
+  .ctrl-card {
+    background: rgba(11, 14, 22, 0.72);
+    border: 1px solid rgba(226, 184, 108, 0.18);
+    border-radius: 8px;
+    padding: 8px 9px;
+    display: flex; flex-direction: column; gap: 7px;
+  }
+  .ctrl-title {
+    font-size: 11px; font-weight: 700; color: var(--gold);
+    letter-spacing: 0.3px; display: flex; justify-content: space-between; align-items: center;
+  }
+  .ctrl-title small { color: var(--muted); font-weight: 500; font-size: 10px; }
+
+  .btn-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+  .btn-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+  .btn-grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+
+  .pill-btn {
+    border: 1px solid rgba(170, 184, 208, 0.22);
+    background: rgba(24, 29, 42, 0.85);
+    color: #c7d1e2;
+    font-size: 11px; font-weight: 600;
+    padding: 5px 6px; border-radius: 6px;
+    cursor: pointer; text-align: center;
+    transition: all 0.14s ease;
+    line-height: 1.25;
+  }
+  .pill-btn:hover { border-color: var(--gold); color: #fff; }
+  .pill-btn.active {
+    background: linear-gradient(135deg, rgba(230, 184, 96, 0.30), rgba(188, 104, 34, 0.32));
+    border-color: var(--gold);
+    color: var(--gold-bright);
+  }
+  .pill-btn.cyan.active {
+    background: rgba(54, 140, 198, 0.30);
+    border-color: var(--cyan);
+    color: #d6f3ff;
+  }
+
+  .slider-row {
+    display: flex; flex-direction: column; gap: 3px;
+  }
+  .slider-hdr {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 10.8px; color: #c4cedf;
+  }
+  .slider-val {
+    font-variant-numeric: tabular-nums;
+    color: var(--gold-bright); font-weight: 600;
+  }
+  input[type="range"] {
+    width: 100%; accent-color: var(--gold); cursor: pointer; height: 5px;
+  }
+
+  .metric-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 5px;
+  }
+  .metric-box {
+    background: rgba(18, 23, 35, 0.85);
+    border: 1px solid rgba(150, 170, 200, 0.15);
+    border-radius: 6px;
+    padding: 5px 6px;
+  }
+  .metric-k { font-size: 9.8px; color: var(--muted); }
+  .metric-v { font-size: 12.5px; font-weight: 700; color: var(--emerald); font-variant-numeric: tabular-nums; margin-top: 1px; }
+  .metric-v.warn { color: var(--gold-bright); }
+  .metric-v.bad { color: var(--rose); }
+
+  .note-text {
+    font-size: 10.4px; line-height: 1.45; color: #aeb9cc;
+  }
+  .note-text strong { color: var(--gold-bright); }
+
+  .tab-pane { display: none; flex-direction: column; gap: 9px; }
+  .tab-pane.active { display: flex; }
+
+  .canvas-pane { display: none; }
+  .canvas-pane.active { display: block; }
+</style>
+</head>
+<body>
+<div id="appShell">
+  <header id="topBar">
+    <div class="brand-group">
+      <span class="spark-dot"></span>
+      <span class="brand-title">《星火》AI 美术与渲染管线实验 B</span>
+      <span class="brand-tag">exp/ai-pipeline-t6-t7</span>
+    </div>
+
+    <nav id="tabBar" role="tablist">
+      <button class="tab-btn active" data-tab="1" id="tabBtn1">实验 1 · L2→L3 跨层重绘</button>
+      <button class="tab-btn" data-tab="2" id="tabBtn2">实验 2 (T6) · Crisp 去光影与重打光</button>
+      <button class="tab-btn" data-tab="3" id="tabBtn3">实验 3 (T7) · 混元 3D 船与 Kuwahara</button>
+    </nav>
+
+    <div class="top-actions">
+      <span id="statusBadge" class="status-pill loading">资源加载中...</span>
+      <button id="toggleSidebarBtn" class="icon-btn" title="切换侧边控制台 (快捷键 H)">隐藏控制台</button>
+    </div>
+  </header>
+
+  <div id="mainBody">
+    <main id="stageColumn">
+      <div id="stageBox">
+        <div id="stageSurface" class="stage-surface draggable">
+          <!-- Tab 1: 2D High-DPI Interactive Split + Vector Wireframe Canvas -->
+          <canvas id="canvasExp1" class="canvas-pane active" width="1344" height="756"></canvas>
+          <!-- Tab 2: Pure WebGL2 PBR Multi-Time Relight Canvas -->
+          <canvas id="canvasExp2" class="canvas-pane" width="1344" height="756"></canvas>
+          <!-- Tab 3: Pure WebGL2 Anisotropic Kuwahara + GLB Orbit Canvas -->
+          <canvas id="canvasExp3" class="canvas-pane" width="1344" height="756"></canvas>
+        </div>
+
+        <!-- Tab 3 Submode 3: Clean Multi-View & 3-Time Offline Renders Gallery -->
+        <div id="multiviewBoard">
+          <div class="mv-card">
+            <div class="mv-card-hdr">L3 近景河港 8 航向彩色序列 (Cam_L3 · 29mm · 8°) <span id="mvL3Info">2048×1024 · 零裁切</span></div>
+            <div class="mv-img-wrap"><img id="mvImgL3Col" src="./exp3_t7_ship/ship_l3_8dir_color.webp" alt="L3 8-dir color" /></div>
+          </div>
+          <div class="mv-card">
+            <div class="mv-card-hdr">L2 高空河谷 8 航向彩色序列 (Cam_L2 · 42mm · 24°) <span>1536×768 · 零形变</span></div>
+            <div class="mv-img-wrap"><img id="mvImgL2Col" src="./exp3_t7_ship/ship_l2_8dir_color.webp" alt="L2 8-dir color" /></div>
+          </div>
+          <div class="mv-card">
+            <div class="mv-card-hdr">Cycles 三时段实模受光（清晨 / 黄昏 / 月夜+船尾暖提灯） <span>768×768 RGBA</span></div>
+            <div class="mv-3row">
+              <div class="mv-3cell dawn"><img src="./exp3_t7_ship/ship_lit_dawn.webp" alt="Dawn" /><div class="mv-3label">清晨冷光 Dawn</div></div>
+              <div class="mv-3cell dusk"><img src="./exp3_t7_ship/ship_lit_dusk.webp" alt="Dusk" /><div class="mv-3label">黄昏暖光 Dusk</div></div>
+              <div class="mv-3cell night"><img src="./exp3_t7_ship/ship_lit_night.webp" alt="Night" /><div class="mv-3label">月夜 + 船尾暖灯</div></div>
+            </div>
+          </div>
+          <div class="mv-card">
+            <div class="mv-card-hdr">相机空间法线 (L3 Normal) 与 船尾视角三时段对照 <span>真 3D 透视 + 点光衰减</span></div>
+            <div class="mv-img-wrap" style="gap:6px; padding:4px;">
+              <img src="./exp3_t7_ship/ship_l3_8dir_normal.webp" alt="L3 Normal" style="max-width:52%; max-height:100%;" />
+              <img src="./exp3_t7_ship/ship_lit_3time_strip_stern.webp" alt="Stern 3-time" style="max-width:46%; max-height:100%;" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <footer id="stageFooter">
+        <div id="stageCaptionLeft">左：Blender UV Project 反投预览（真实暴露拉伸与空洞） ｜ 右：NB3 Coherent L3 重绘定稿</div>
+        <div id="stageCaptionRight">拖动画面可移动对比拉杆</div>
+      </footer>
+    </main>
+
+    <aside id="sidebar">
+      <!-- ================= TAB 1 CONTROLS ================= -->
+      <section id="pane1" class="tab-pane active">
+        <div class="ctrl-card">
+          <div class="ctrl-title">对比预设 (A / B 分屏) <small>1344×756</small></div>
+          <div class="btn-grid-2" id="exp1Presets">
+            <button class="pill-btn active" data-e1-pair="uv_nb3">UV反投 ↔ 新L3</button>
+            <button class="pill-btn" data-e1-pair="old_nb3">旧2D L3 ↔ 新L3</button>
+            <button class="pill-btn" data-e1-pair="clay_nb3">3D白模 ↔ 新L3</button>
+            <button class="pill-btn" data-e1-pair="l2_nb3">L2全景 ↔ 新L3</button>
+          </div>
+          <div class="slider-row">
+            <div class="slider-hdr"><span>分屏拉杆位置</span><span class="slider-val" id="e1SplitVal">50%</span></div>
+            <input type="range" id="e1SplitSlider" min="0" max="100" value="50" />
+          </div>
+        </div>
+
+        <div class="ctrl-card">
+          <div class="ctrl-title">3D 线框叠加 & 通道检视</div>
+          <div class="btn-grid-2">
+            <button class="pill-btn cyan" id="e1WireBtn">3D 线框叠加：关</button>
+            <button class="pill-btn cyan" id="e1ZoomBtn">200% 放大：关</button>
+          </div>
+          <div class="slider-row">
+            <div class="slider-hdr"><span>线框不透明度</span><span class="slider-val" id="e1WireAlphaVal">75%</span></div>
+            <input type="range" id="e1WireAlphaSlider" min="0" max="100" value="75" />
+          </div>
+          <div class="ctrl-title" style="margin-top:2px;">200% 聚焦地标</div>
+          <div class="btn-grid-2" id="e1ZoomTargets">
+            <button class="pill-btn active" data-z="0.41,0.58">三拱石桥</button>
+            <button class="pill-btn" data-z="0.46,0.82">前景栈桥/货摊</button>
+            <button class="pill-btn" data-z="0.79,0.44">右岸瞭望塔</button>
+            <button class="pill-btn" data-z="0.41,0.23">山顶太阳神殿</button>
+          </div>
+          <div class="ctrl-title" style="margin-top:2px;">单通道全图检视</div>
+          <div class="btn-grid-3" id="e1Channels">
+            <button class="pill-btn active" data-e1-ch="split">A/B 分屏</button>
+            <button class="pill-btn" data-e1-ch="nb3">新 L3</button>
+            <button class="pill-btn" data-e1-ch="uv">UV 反投</button>
+            <button class="pill-btn" data-e1-ch="clay">Clay 白模</button>
+            <button class="pill-btn" data-e1-ch="depth">3D Depth</button>
+            <button class="pill-btn" data-e1-ch="normal">3D Normal</button>
+            <button class="pill-btn" data-e1-ch="water">3D 水掩码</button>
+            <button class="pill-btn" data-e1-ch="old">旧 2D L3</button>
+            <button class="pill-btn" data-e1-ch="overlay">对齐叠图</button>
+          </div>
+        </div>
+
+        <div class="ctrl-card">
+          <div class="ctrl-title">实验 1 实测量化指标 <small>门禁 <= 5.0 px</small></div>
+          <div class="metric-grid">
+            <div class="metric-box"><div class="metric-k">全建筑中位误差</div><div class="metric-v">1.00 px</div></div>
+            <div class="metric-box"><div class="metric-k">最差主地标误差</div><div class="metric-v">2.00 px</div></div>
+            <div class="metric-box"><div class="metric-k">UV 拉伸+空洞</div><div class="metric-v warn">55.5%</div></div>
+            <div class="metric-box"><div class="metric-k">3D 水遮罩空洞</div><div class="metric-v">0 (旧版 7)</div></div>
+          </div>
+          <div class="note-text">
+            <strong>真实发现：</strong>L2 白模在低角度下暴露了粗盒栈桥略悬空与 55.5% UV 拉伸/遮挡空洞；NB3 原位补绘后桥拱、4 火盆、瞭望塔与山顶神殿与 L2 空间 100% 物理一致（全局漂移 0px）。
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= TAB 2 CONTROLS ================= -->
+      <section id="pane2" class="tab-pane">
+        <div class="ctrl-card">
+          <div class="ctrl-title">4 时段实时重打光预设 <small>WebGL2 PBR</small></div>
+          <div class="btn-grid-2" id="t6Presets">
+            <button class="pill-btn active" data-t6-preset="dawn">清晨 06:30<br><small style="opacity:.75">反向冷暖侧光</small></button>
+            <button class="pill-btn" data-t6-preset="noon">正午 12:30<br><small style="opacity:.75">高顶中性白昼</small></button>
+            <button class="pill-btn" data-t6-preset="dusk">黄昏 17:30<br><small style="opacity:.75">暖斜阳黄金光</small></button>
+            <button class="pill-btn" data-t6-preset="night">月夜 22:30<br><small style="opacity:.75">冷月光+18火光</small></button>
+          </div>
+        </div>
+
+        <div class="ctrl-card">
+          <div class="ctrl-title">A/B 模式 & 动态太阳参数</div>
+          <div class="btn-grid-3" id="t6ViewModes">
+            <button class="pill-btn active" data-t6-vm="0">分屏对比</button>
+            <button class="pill-btn" data-t6-vm="1">旧2D调色</button>
+            <button class="pill-btn" data-t6-vm="2">T6 重打光</button>
+          </div>
+          <div class="slider-row">
+            <div class="slider-hdr"><span>分屏拉杆（左 Baseline | 右 T6）</span><span class="slider-val" id="t6SplitVal">50%</span></div>
+            <input type="range" id="t6SplitSlider" min="0" max="100" value="50" />
+          </div>
+          <div class="slider-row">
+            <div class="slider-hdr"><span>太阳方位角 (Azimuth)</span><span class="slider-val" id="t6AzVal">165°</span></div>
+            <input type="range" id="t6AzSlider" min="0" max="360" value="165" />
+          </div>
+          <div class="slider-row">
+            <div class="slider-hdr"><span>太阳高度角 (Elevation)</span><span class="slider-val" id="t6ElVal">19°</span></div>
+            <input type="range" id="t6ElSlider" min="8" max="75" value="19" />
+          </div>
+        </div>
+
+        <div class="ctrl-card">
+          <div class="ctrl-title">通道检视器 & 200% 笔触放大</div>
+          <div class="btn-grid-3" id="t6Channels">
+            <button class="pill-btn active" data-t6-ch="0">实时重打光</button>
+            <button class="pill-btn" data-t6-ch="1">Original</button>
+            <button class="pill-btn" data-t6-ch="2">Raw Albedo</button>
+            <button class="pill-btn" data-t6-ch="3">Crisp Albedo</button>
+            <button class="pill-btn" data-t6-ch="4">Shading</button>
+            <button class="pill-btn" data-t6-ch="5">Roughness</button>
+            <button class="pill-btn" data-t6-ch="6">Metallic</button>
+            <button class="pill-btn" data-t6-ch="7">Normal</button>
+            <button class="pill-btn" data-t6-ch="8">金属度避坑</button>
+          </div>
+          <div class="btn-grid-2" style="margin-top:2px;">
+            <button class="pill-btn cyan" id="t6ZoomBtn">200% 锐度放大：关</button>
+            <button class="pill-btn" id="t6ZoomFocusBtn">焦点：三拱桥洞</button>
+          </div>
+        </div>
+
+        <div class="ctrl-card">
+          <div class="ctrl-title">T6 实测硬门禁指标 <small>LapRatio >= 0.90</small></div>
+          <div class="metric-grid">
+            <div class="metric-box"><div class="metric-k">Crisp 锐度比</div><div class="metric-v">1.147×</div></div>
+            <div class="metric-box"><div class="metric-k">Raw VAE 锐度比</div><div class="metric-v bad">0.032×</div></div>
+            <div class="metric-box"><div class="metric-k">桥洞阴影抬升</div><div class="metric-v">+70.4%</div></div>
+            <div class="metric-box"><div class="metric-k">崖壁阴影抬升</div><div class="metric-v">+53.3%</div></div>
+          </div>
+          <div class="note-text">
+            <strong>避坑实证：</strong>Marigold 原始 <code>metallicity.png</code> 在室外实为粗糙度（河水 0.18、石桥 0.39），仅作 22% 粗糙度微调；<code>Metallic</code> 严格由金顶/青铜语义掩码驱动。
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= TAB 3 CONTROLS ================= -->
+      <section id="pane3" class="tab-pane">
+        <div class="ctrl-card">
+          <div class="ctrl-title">展示模式 <small>混元 3D V3.6</small></div>
+          <div class="btn-grid-2" id="t7SubModes">
+            <button class="pill-btn active" data-t7-sub="l3_fusion">L3 河港实景融合</button>
+            <button class="pill-btn" data-t7-sub="l2_fusion">L2 河道实景融合</button>
+            <button class="pill-btn" data-t7-sub="multiview">8航向 & 3时段图板</button>
+            <button class="pill-btn cyan" data-t7-sub="glb_viewer">3D LOD 拖拽检视</button>
+          </div>
+        </div>
+
+        <div class="ctrl-card" id="t7FusionCard">
+          <div class="ctrl-title">同屏三方对照 (旧2D / 原3D / Kuwahara)</div>
+          <div class="btn-grid-3" id="t7CompModes">
+            <button class="pill-btn" data-t7-cmp="2">旧2D抠图船</button>
+            <button class="pill-btn" data-t7-cmp="1">原3D PBR船</button>
+            <button class="pill-btn" data-t7-cmp="0">Kuwahara融合</button>
+          </div>
+          <div class="btn-grid-2">
+            <button class="pill-btn" data-t7-cmp="3">分屏: 原3D | 融合</button>
+            <button class="pill-btn active" data-t7-cmp="4">分屏: 旧2D | 融合</button>
+          </div>
+          <div class="slider-row">
+            <div class="slider-hdr"><span>分屏拉杆位置</span><span class="slider-val" id="t7SplitVal">50%</span></div>
+            <input type="range" id="t7SplitSlider" min="0" max="100" value="50" />
+          </div>
+          <div class="btn-grid-2">
+            <button class="pill-btn cyan" id="t7ZoomBtn">200% 船体放大：关</button>
+            <button class="pill-btn" id="t7AutoRotBtn">自动转台：关</button>
+          </div>
+        </div>
+
+        <div class="ctrl-card" id="t7HeadingLightCard">
+          <div class="ctrl-title">航向角 (8 视角) & 3 时段受光</div>
+          <div class="btn-grid-4" id="t7Headings">
+            <button class="pill-btn" data-h="0">0° E</button>
+            <button class="pill-btn active" data-h="1">45° SE</button>
+            <button class="pill-btn" data-h="2">90° S</button>
+            <button class="pill-btn" data-h="3">135° SW</button>
+            <button class="pill-btn" data-h="4">180° W</button>
+            <button class="pill-btn" data-h="5">225° NW</button>
+            <button class="pill-btn" data-h="6">270° N</button>
+            <button class="pill-btn" data-h="7">315° NE</button>
+          </div>
+          <div class="btn-grid-3" id="t7Lights">
+            <button class="pill-btn" data-tm="0">清晨冷光</button>
+            <button class="pill-btn active" data-tm="1">黄昏暖光</button>
+            <button class="pill-btn" data-tm="2">月夜+船灯</button>
+          </div>
+        </div>
+
+        <div class="ctrl-card" id="t7KuwCard">
+          <div class="ctrl-title">Anisotropic Kuwahara <small>仅作用于3D船层</small></div>
+          <div class="slider-row">
+            <div class="slider-hdr"><span>油画滤镜半径 (Radius 3–7)</span><span class="slider-val" id="t7RadVal">4.5</span></div>
+            <input type="range" id="t7RadSlider" min="3" max="7" step="0.5" value="4.5" />
+          </div>
+          <div class="slider-row">
+            <div class="slider-hdr"><span>画风融合权重 (Mix 0–100%)</span><span class="slider-val" id="t7MixVal">80%</span></div>
+            <input type="range" id="t7MixSlider" min="0" max="100" value="80" />
+          </div>
+        </div>
+
+        <div class="ctrl-card">
+          <div class="ctrl-title">T7 资产减面与渲染实录</div>
+          <div class="metric-grid">
+            <div class="metric-box"><div class="metric-k">离线原始高模</div><div class="metric-v warn">987K / 43.2M</div></div>
+            <div class="metric-box"><div class="metric-k">入库 LOD GLB</div><div class="metric-v">25.9K / 1.78M</div></div>
+            <div class="metric-box"><div class="metric-k">背景糊化率</div><div class="metric-v">0.00%</div></div>
+            <div class="metric-box"><div class="metric-k">缝隙焊接修复</div><div class="metric-v">250K 重复点</div></div>
+          </div>
+          <div class="note-text">
+            <strong>Kuwahara 隔离：</strong>8 扇区各向异性结构张量滤波仅跑在独立船只 FBO 上，背景油画零损伤；右侧 3D 检视器加载 1.78 MB 轻量化 GLB，可直接拖拽 360° 旋转。
+          </div>
+        </div>
+      </section>
+    </aside>
+  </div>
+</div>
+
+<script src="./js/t6_relight_gl.js"></script>
+<script src="./js/t7_kuwahara_gl.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  const W = 1344, H = 756;
+  const ID_COLORS = {
+    3: '#ffa532', 4: '#f0e632', 5: '#ff465a', 6: '#ff6414',
+    7: '#32ebe1', 8: '#ffd700', 9: '#ff2deb',
+  };
+
+  function loadImg(url) {
+    return new Promise((res, rej) => {
+      const i = new Image();
+      i.crossOrigin = 'anonymous';
+      i.onload = () => res(i);
+      i.onerror = () => rej(new Error('Image load failed: ' + url));
+      i.src = url;
+    });
+  }
+
+  // =========================================================================
+  // TAB 1 ENGINE: Interactive Split + Vector 3D Wireframe + 200% Loupe
+  // =========================================================================
+  class Exp1Controller {
+    constructor(canvas) {
+      this.canvas = canvas;
+      this.ctx = canvas.getContext('2d');
+      this.imgs = {};
+      this.edges = null;
+      this.ready = false;
+      this.state = {
+        pair: 'uv_nb3',       // 'uv_nb3' | 'old_nb3' | 'clay_nb3' | 'l2_nb3'
+        channel: 'split',     // 'split' | 'nb3' | 'uv' | 'clay' | 'depth' | 'normal' | 'water' | 'old' | 'overlay'
+        splitPos: 0.5,
+        showWireframe: false,
+        wireAlpha: 0.75,
+        zoom: false,
+        zoomCenter: [0.41, 0.58],
+      };
+    }
+
+    async init() {
+      const specs = [
+        ['nb3', './exp1_l2_to_l3/l3_coherent_nb3.png'],
+        ['uv', './exp1_l2_to_l3/l3_uvproj_preview.png'],
+        ['clay', './exp1_l2_to_l3/l3_whitebox_clay.png'],
+        ['depth', './exp1_l2_to_l3/l3_depth_3d.png'],
+        ['normal', './exp1_l2_to_l3/l3_normal_3d.png'],
+        ['water', './exp1_l2_to_l3/l3_water_mask_3d.png'],
+        ['l2', './exp1_l2_to_l3/l2_full_s2.webp'],
+        ['old', '../assets/scenes_e/bronze_land_l3_river/base.webp'],
+        ['overlay', './exp1_l2_to_l3/fit_overlay_l3_from_l2.png'],
+      ];
+      const [loaded, edges] = await Promise.all([
+        Promise.all(specs.map(([, u]) => loadImg(u))),
+        fetch('./exp1_l2_to_l3/l3_wireframe_edges.json').then((r) => r.json()),
+      ]);
+      specs.forEach(([k], i) => { this.imgs[k] = loaded[i]; });
+      this.edges = edges;
+      this.ready = true;
+      this.render();
+    }
+
+    setState(patch) {
+      Object.assign(this.state, patch);
+      this.render();
+    }
+
+    _drawImageZoomed(img, clipX, clipW) {
+      const ctx = this.ctx;
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(clipX, 0, clipW, H);
+      ctx.clip();
+      const iw = img.naturalWidth || W;
+      const ih = img.naturalHeight || H;
+      if (!this.state.zoom) {
+        if (img === this.imgs.overlay) {
+          // Draw full top panel (1344x756) of fit_overlay_l3_from_l2.png or fit cleanly
+          const scale = Math.min(W / iw, H / ih);
+          const dw = iw * scale, dh = ih * scale;
+          ctx.fillStyle = '#0c1018';
+          ctx.fillRect(0, 0, W, H);
+          ctx.drawImage(img, (W - dw) * 0.5, (H - dh) * 0.5, dw, dh);
+        } else {
+          ctx.drawImage(img, 0, 0, W, H);
+        }
+      } else {
+        const zf = 2.0;
+        const sw = iw / zf, sh = ih / zf;
+        const cx = Math.max(sw * 0.5, Math.min(iw - sw * 0.5, this.state.zoomCenter[0] * iw));
+        const cy = Math.max(sh * 0.5, Math.min(ih - sh * 0.5, this.state.zoomCenter[1] * ih));
+        ctx.drawImage(img, cx - sw * 0.5, cy - sh * 0.5, sw, sh, 0, 0, W, H);
+      }
+      ctx.restore();
+    }
+
+    _drawWireframe() {
+      if (!this.state.showWireframe || !this.edges) return;
+      const ctx = this.ctx;
+      ctx.save();
+      ctx.globalAlpha = this.state.wireAlpha;
+      ctx.lineWidth = this.state.zoom ? 1.5 : 1.0;
+
+      const zf = this.state.zoom ? 2.0 : 1.0;
+      const sw = W / zf, sh = H / zf;
+      const ox = this.state.zoom ? Math.max(0, Math.min(W - sw, this.state.zoomCenter[0] * W - sw * 0.5)) : 0;
+      const oy = this.state.zoom ? Math.max(0, Math.min(H - sh, this.state.zoomCenter[1] * H - sh * 0.5)) : 0;
+
+      for (const [pidStr, segs] of Object.entries(this.edges)) {
+        ctx.strokeStyle = ID_COLORS[Number(pidStr)] || '#ffffff';
+        ctx.beginPath();
+        for (let i = 0; i < segs.length; i++) {
+          const s = segs[i];
+          const x0 = (s[0] - ox) * zf, y0 = (s[1] - oy) * zf;
+          const x1 = (s[2] - ox) * zf, y1 = (s[3] - oy) * zf;
+          if ((x0 < -10 && x1 < -10) || (x0 > W + 10 && x1 > W + 10) ||
+              (y0 < -10 && y1 < -10) || (y0 > H + 10 && y1 > H + 10)) continue;
+          ctx.moveTo(x0, y0);
+          ctx.lineTo(x1, y1);
+        }
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    render() {
+      if (!this.ready) return;
+      const ctx = this.ctx;
+      ctx.clearRect(0, 0, W, H);
+
+      if (this.state.channel !== 'split') {
+        const img = this.imgs[this.state.channel] || this.imgs.nb3;
+        this._drawImageZoomed(img, 0, W);
+        if (this.state.channel !== 'overlay' && this.state.channel !== 'old' && this.state.channel !== 'l2') {
+          this._drawWireframe();
+        }
+        return;
+      }
+
+      const pairMap = {
+        uv_nb3: ['uv', 'nb3'],
+        old_nb3: ['old', 'nb3'],
+        clay_nb3: ['clay', 'nb3'],
+        l2_nb3: ['l2', 'nb3'],
+      };
+      const [lk, rk] = pairMap[this.state.pair] || ['uv', 'nb3'];
+      const splitX = Math.round(this.state.splitPos * W);
+      this._drawImageZoomed(this.imgs[lk], 0, splitX);
+      this._drawImageZoomed(this.imgs[rk], splitX, W - splitX);
+
+      if (this.state.showWireframe) {
+        this._drawWireframe();
+      }
+
+      // Clean 2px gold split divider
+      ctx.save();
+      ctx.strokeStyle = 'rgba(245, 206, 118, 0.92)';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(splitX, 0);
+      ctx.lineTo(splitX, H);
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  // =========================================================================
+  // MAIN CONTROLLER & UI WIRING
+  // =========================================================================
+  const exp1 = new Exp1Controller(document.getElementById('canvasExp1'));
+  const exp2 = new window.T6RelightLab(document.getElementById('canvasExp2'));
+  const exp3 = new window.T7ShipLab(document.getElementById('canvasExp3'));
+
+  let activeTab = 1;
+  let allReady = false;
+  let sidebarOpen = true;
+  let rafStart = performance.now();
+
+  const stageSurface = document.getElementById('stageSurface');
+  const multiviewBoard = document.getElementById('multiviewBoard');
+  const captionLeft = document.getElementById('stageCaptionLeft');
+  const captionRight = document.getElementById('stageCaptionRight');
+
+  function updateCaptions() {
+    if (activeTab === 1) {
+      const pairLabels = {
+        uv_nb3: '左：Blender UV Project 反投预览（真实暴露拉伸与空洞） ｜ 右：NB3 Coherent L3 定稿',
+        old_nb3: '左：旧版 2D 独立 L3（仅 3 火盆/无山顶神殿） ｜ 右：L2→L3 3D 跨层一致新 L3',
+        clay_nb3: '左：Cam_L3 白模素模结构图 (Clay) ｜ 右：NB3 Coherent L3 定稿',
+        l2_nb3: '左：L2 青铜城完整 6 区全景 ｜ 右：同场景 Cam_L3 河港近景',
+      };
+      const chLabels = {
+        nb3: '全图检视：NB3 Coherent L3 重绘定稿（1344×756）',
+        uv: '全图检视：Blender UV Project 反投预览（32.5% 掠射拉伸 + 23.0% 空洞）',
+        clay: '全图检视：Cam_L3 白模素模结构图（Cycles AO + 侧光）',
+        depth: '全图检视：Cam_L3 3D 对数深度图（42.7m ~ 468.8m）',
+        normal: '全图检视：Cam_L3 相机空间 3D 法线图',
+        water: '全图检视：Cam_L3 3D 零空洞水掩码（0 内部空洞 vs 旧版 7 破洞）',
+        old: '全图检视：仓库旧版独立 2D L3 河港原画',
+        overlay: '全图检视：200% 局部放大线框与 0-AA 轮廓对齐验证图板',
+      };
+      captionLeft.textContent = exp1.state.channel === 'split'
+        ? (pairLabels[exp1.state.pair] || '')
+        : (chLabels[exp1.state.channel] || '');
+      captionRight.textContent = exp1.state.zoom
+        ? '200% 放大检视 · 建筑中位误差 1.00 px'
+        : (exp1.state.channel === 'split' ? `分屏 ${Math.round(exp1.state.splitPos * 100)}% · 拖动画面可拉杆对比` : '全建筑对齐中位误差 1.00 px');
+    } else if (activeTab === 2) {
+      const p = window.T6_PRESETS[exp2.state.preset];
+      const chNames = [
+        `左：原图直接 2D 调色 (Baseline) ｜ 右：T6 CrispAlbedo PBR 重打光 (${p.label})`,
+        '通道检视：Stage-2 L2 原始油画 (1344×756)',
+        '通道检视：Marigold 原始 albedo_hypersim.png（VAE 磨糊，锐度比仅 0.032×）',
+        '通道检视：CrispAlbedo 高频保细节去光影（锐度比 1.147×，桥洞亮度 +70.4%）',
+        '通道检视：Marigold-IID Lighting shading.png 漫反射光影图',
+        '通道检视：语义增强 PBR Roughness（紫=0.08河水，青=0.27金顶，绿黄=0.81–0.90石土）',
+        '通道检视：严格语义 PBR Metallic（仅太阳神殿金顶 0.82 与青铜火盆 0.60，陆地/水面严格为 0）',
+        '通道检视：3D 白模大面法线 + CrispAlbedo 高频 Sobel 砖石微法线 (RNM 融合)',
+        '避坑对照：原始上传 metallicity.png（室外实为粗糙度分布，切勿直作金属度！）',
+      ];
+      if (exp2.state.channelMode === 0) {
+        if (exp2.state.viewMode === 1) captionLeft.textContent = `Baseline（原图直接 2D 调色 · ${p.label} · 残留烤死橙光与死黑桥洞）`;
+        else if (exp2.state.viewMode === 2) captionLeft.textContent = `T6 PBR 重打光（CrispAlbedo + 3D 阴影 + 18 点光源 · ${p.label}）`;
+        else captionLeft.textContent = chNames[0];
+      } else {
+        captionLeft.textContent = chNames[exp2.state.channelMode] || '';
+      }
+      captionRight.textContent = `太阳方位 ${Math.round(exp2.state.azimuth)}° · 仰角 ${Math.round(exp2.state.elevation)}°${exp2.state.zoomFactor > 1.5 ? ' · 200% 锐度放大' : ''}`;
+    } else {
+      const moods = ['清晨冷光 Dawn', '黄昏暖光 Dusk', '月夜+船尾暖提灯 Night'];
+      const dirs = ['0° E', '45° SE', '90° S', '135° SW', '180° W', '225° NW', '270° N', '315° NE'];
+      if (exp3.state.subMode === 'multiview') {
+        captionLeft.textContent = '混元 3D V3.6 实模 · Cam_L2 / Cam_L3 8 航向多视角序列 + Cycles 三时段受光';
+        captionRight.textContent = '原始 987,682 面离线渲染 · 零形变 / 零裁切';
+      } else if (exp3.state.subMode === 'glb_viewer') {
+        captionLeft.textContent = `3D 轻量化实模实时检视器 (hero_ship_lod.glb · 25,937 三角面 · 1.78 MB) · ${moods[exp3.state.timeMood]}`;
+        captionRight.textContent = `鼠标拖拽 360° 旋转 · 滚轮缩放 · Kuwahara ${Math.round(exp3.state.kuwMix * 100)}%`;
+      } else {
+        const sceneLbl = exp3.state.subMode === 'l2_fusion' ? 'L2 山谷河道' : 'L3 河港实景';
+        const cmpLbl = [
+          'Kuwahara 融合 3D 船（仅滤波船层，背景 0% 模糊）',
+          '原始 3D PBR 渲染船（含 Cycles 阴影与水面倒影）',
+          '旧版 2D 抠图船基线（无法换角/无真 3D 光影）',
+          '分屏左：原始 3D PBR 船 ｜ 右：Anisotropic Kuwahara 融合 3D 船',
+          '分屏左：旧版 2D 抠图船 ｜ 右：Anisotropic Kuwahara 融合 3D 船',
+        ][exp3.state.compareMode];
+        captionLeft.textContent = `${sceneLbl} · ${cmpLbl}`;
+        captionRight.textContent = `航向 ${dirs[exp3.state.headingIdx]} · ${moods[exp3.state.timeMood]} · R=${exp3.state.kuwRadius} / Mix=${Math.round(exp3.state.kuwMix * 100)}%`;
+      }
+    }
+  }
+
+  function setTab(tabNum) {
+    activeTab = Number(tabNum);
+    document.querySelectorAll('.tab-btn').forEach((b) => b.classList.toggle('active', Number(b.dataset.tab) === activeTab));
+    document.querySelectorAll('.tab-pane').forEach((p, idx) => p.classList.toggle('active', idx + 1 === activeTab));
+    document.querySelectorAll('.canvas-pane').forEach((c, idx) => c.classList.toggle('active', idx + 1 === activeTab));
+
+    const showMv = activeTab === 3 && exp3.state.subMode === 'multiview';
+    stageSurface.style.display = showMv ? 'none' : 'block';
+    multiviewBoard.classList.toggle('active', showMv);
+
+    stageSurface.classList.toggle('orbitable', activeTab === 3 && exp3.state.subMode === 'glb_viewer');
+    stageSurface.classList.toggle('draggable', !(activeTab === 3 && exp3.state.subMode === 'glb_viewer'));
+
+    if (activeTab === 1) exp1.render();
+    else if (activeTab === 2) exp2.render((performance.now() - rafStart) * 0.001);
+    else if (activeTab === 3 && !showMv) exp3.render((performance.now() - rafStart) * 0.001);
+    updateCaptions();
+  }
+
+  // Tab buttons
+  document.querySelectorAll('.tab-btn').forEach((b) => {
+    b.addEventListener('click', () => setTab(Number(b.dataset.tab)));
+  });
+
+  // Sidebar collapse
+  function setSidebarVisible(visible) {
+    sidebarOpen = !!visible;
+    document.getElementById('sidebar').classList.toggle('collapsed', !sidebarOpen);
+    document.getElementById('toggleSidebarBtn').textContent = sidebarOpen ? '隐藏控制台' : '展开控制台';
+  }
+  document.getElementById('toggleSidebarBtn').addEventListener('click', () => setSidebarVisible(!sidebarOpen));
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'h' || e.key === 'H') setSidebarVisible(!sidebarOpen);
+    if (e.key === '1') setTab(1);
+    if (e.key === '2') setTab(2);
+    if (e.key === '3') setTab(3);
+  });
+
+  // Stage pointer interaction (split wipe drag OR 3D GLB orbit drag)
+  let dragging = false;
+  let lastPtrX = 0, lastPtrY = 0;
+  stageSurface.addEventListener('pointerdown', (e) => {
+    dragging = true;
+    lastPtrX = e.clientX;
+    lastPtrY = e.clientY;
+    stageSurface.setPointerCapture(e.pointerId);
+    handlePointerDrag(e, true);
+  });
+  stageSurface.addEventListener('pointermove', (e) => {
+    if (!dragging) return;
+    handlePointerDrag(e, false);
+  });
+  stageSurface.addEventListener('pointerup', () => { dragging = false; });
+  stageSurface.addEventListener('wheel', (e) => {
+    if (activeTab === 3 && exp3.state.subMode === 'glb_viewer') {
+      e.preventDefault();
+      exp3.setState({ orbitDist: Math.max(0.75, Math.min(2.8, exp3.state.orbitDist + e.deltaY * 0.0015)) });
+    }
+  }, { passive: false });
+
+  function handlePointerDrag(e, isDown) {
+    const rect = stageSurface.getBoundingClientRect();
+    const nx = Math.max(0, Math.min(1, (e.clientX - rect.left) / Math.max(rect.width, 1)));
+    if (activeTab === 1 && exp1.state.channel === 'split') {
+      exp1.setState({ splitPos: nx });
+      document.getElementById('e1SplitSlider').value = Math.round(nx * 100);
+      document.getElementById('e1SplitVal').textContent = Math.round(nx * 100) + '%';
+      updateCaptions();
+    } else if (activeTab === 2 && exp2.state.channelMode === 0 && exp2.state.viewMode === 0) {
+      exp2.setState({ splitPos: nx });
+      document.getElementById('t6SplitSlider').value = Math.round(nx * 100);
+      document.getElementById('t6SplitVal').textContent = Math.round(nx * 100) + '%';
+      updateCaptions();
+    } else if (activeTab === 3) {
+      if (exp3.state.subMode === 'glb_viewer' && !isDown) {
+        const dx = e.clientX - lastPtrX;
+        const dy = e.clientY - lastPtrY;
+        exp3.setState({
+          orbitYaw: exp3.state.orbitYaw - dx * 0.0085,
+          orbitPitch: Math.max(-0.12, Math.min(1.22, exp3.state.orbitPitch + dy * 0.0065)),
+        });
+      } else if (exp3.state.compareMode >= 3) {
+        exp3.setState({ splitPos: nx });
+        document.getElementById('t7SplitSlider').value = Math.round(nx * 100);
+        document.getElementById('t7SplitVal').textContent = Math.round(nx * 100) + '%';
+        updateCaptions();
+      }
+    }
+    lastPtrX = e.clientX;
+    lastPtrY = e.clientY;
+  }
+
+  // ---- TAB 1 UI Wiring ----
+  document.querySelectorAll('#exp1Presets .pill-btn').forEach((b) => {
+    b.addEventListener('click', () => {
+      document.querySelectorAll('#exp1Presets .pill-btn').forEach((x) => x.classList.remove('active'));
+      b.classList.add('active');
+      document.querySelectorAll('#e1Channels .pill-btn').forEach((x) => x.classList.toggle('active', x.dataset.e1Ch === 'split'));
+      exp1.setState({ pair: b.dataset.e1Pair, channel: 'split' });
+      updateCaptions();
+    });
+  });
+  document.getElementById('e1SplitSlider').addEventListener('input', (e) => {
+    const v = Number(e.target.value);
+    document.getElementById('e1SplitVal').textContent = v + '%';
+    exp1.setState({ splitPos: v / 100 });
+    updateCaptions();
+  });
+  document.getElementById('e1WireBtn').addEventListener('click', (e) => {
+    const next = !exp1.state.showWireframe;
+    e.target.classList.toggle('active', next);
+    e.target.textContent = '3D 线框叠加：' + (next ? '开' : '关');
+    exp1.setState({ showWireframe: next });
+  });
+  document.getElementById('e1WireAlphaSlider').addEventListener('input', (e) => {
+    const v = Number(e.target.value);
+    document.getElementById('e1WireAlphaVal').textContent = v + '%';
+    exp1.setState({ wireAlpha: v / 100 });
+  });
+  document.getElementById('e1ZoomBtn').addEventListener('click', (e) => {
+    const next = !exp1.state.zoom;
+    e.target.classList.toggle('active', next);
+    e.target.textContent = '200% 放大：' + (next ? '开' : '关');
+    exp1.setState({ zoom: next });
+    updateCaptions();
+  });
+  document.querySelectorAll('#e1ZoomTargets .pill-btn').forEach((b) => {
+    b.addEventListener('click', () => {
+      document.querySelectorAll('#e1ZoomTargets .pill-btn').forEach((x) => x.classList.remove('active'));
+      b.classList.add('active');
+      const [zx, zy] = b.dataset.z.split(',').map(Number);
+      document.getElementById('e1ZoomBtn').classList.add('active');
+      document.getElementById('e1ZoomBtn').textContent = '200% 放大：开';
+      exp1.setState({ zoom: true, zoomCenter: [zx, zy] });
+      updateCaptions();
+    });
+  });
+  document.querySelectorAll('#e1Channels .pill-btn').forEach((b) => {
+    b.addEventListener('click', () => {
+      document.querySelectorAll('#e1Channels .pill-btn').forEach((x) => x.classList.remove('active'));
+      b.classList.add('active');
+      exp1.setState({ channel: b.dataset.e1Ch });
+      updateCaptions();
+    });
+  });
+
+  // ---- TAB 2 UI Wiring ----
+  document.querySelectorAll('#t6Presets .pill-btn').forEach((b) => {
+    b.addEventListener('click', () => {
+      document.querySelectorAll('#t6Presets .pill-btn').forEach((x) => x.classList.remove('active'));
+      b.classList.add('active');
+      const p = exp2.setPreset(b.dataset.t6Preset);
+      document.getElementById('t6AzSlider').value = p.azimuth;
+      document.getElementById('t6AzVal').textContent = p.azimuth + '°';
+      document.getElementById('t6ElSlider').value = p.elevation;
+      document.getElementById('t6ElVal').textContent = p.elevation + '°';
+      // Ensure channel goes back to live relight
+      document.querySelectorAll('#t6Channels .pill-btn').forEach((x) => x.classList.toggle('active', x.dataset.t6Ch === '0'));
+      exp2.setState({ channelMode: 0 });
+      updateCaptions();
+    });
+  });
+  document.querySelectorAll('#t6ViewModes .pill-btn').forEach((b) => {
+    b.addEventListener('click', () => {
+      document.querySelectorAll('#t6ViewModes .pill-btn').forEach((x) => x.classList.remove('active'));
+      b.classList.add('active');
+      document.querySelectorAll('#t6Channels .pill-btn').forEach((x) => x.classList.toggle('active', x.dataset.t6Ch === '0'));
+      exp2.setState({ viewMode: Number(b.dataset.t6Vm), channelMode: 0 });
+      updateCaptions();
+    });
+  });
+  document.getElementById('t6SplitSlider').addEventListener('input', (e) => {
+    const v = Number(e.target.value);
+    document.getElementById('t6SplitVal').textContent = v + '%';
+    exp2.setState({ splitPos: v / 100, viewMode: 0, channelMode: 0 });
+    updateCaptions();
+  });
+  document.getElementById('t6AzSlider').addEventListener('input', (e) => {
+    const v = Number(e.target.value);
+    document.getElementById('t6AzVal').textContent = v + '°';
+    exp2.setState({ azimuth: v });
+    updateCaptions();
+  });
+  document.getElementById('t6ElSlider').addEventListener('input', (e) => {
+    const v = Number(e.target.value);
+    document.getElementById('t6ElVal').textContent = v + '°';
+    exp2.setState({ elevation: v });
+    updateCaptions();
+  });
+  document.querySelectorAll('#t6Channels .pill-btn').forEach((b) => {
+    b.addEventListener('click', () => {
+      document.querySelectorAll('#t6Channels .pill-btn').forEach((x) => x.classList.remove('active'));
+      b.classList.add('active');
+      exp2.setState({ channelMode: Number(b.dataset.t6Ch) });
+      updateCaptions();
+    });
+  });
+  const t6Focuses = [
+    ['三拱桥洞', [0.43, 0.72]],
+    ['太阳神殿', [0.49, 0.16]],
+    ['右岸崖壁', [0.85, 0.50]],
+    ['青铜铸坊', [0.22, 0.52]],
+  ];
+  let t6FocusIdx = 0;
+  document.getElementById('t6ZoomBtn').addEventListener('click', (e) => {
+    const on = exp2.state.zoomFactor < 1.5;
+    e.target.classList.toggle('active', on);
+    e.target.textContent = '200% 锐度放大：' + (on ? '开' : '关');
+    exp2.setState({ zoomFactor: on ? 2.0 : 1.0, zoomCenter: t6Focuses[t6FocusIdx][1] });
+    updateCaptions();
+  });
+  document.getElementById('t6ZoomFocusBtn').addEventListener('click', (e) => {
+    t6FocusIdx = (t6FocusIdx + 1) % t6Focuses.length;
+    e.target.textContent = '焦点：' + t6Focuses[t6FocusIdx][0];
+    document.getElementById('t6ZoomBtn').classList.add('active');
+    document.getElementById('t6ZoomBtn').textContent = '200% 锐度放大：开';
+    exp2.setState({ zoomFactor: 2.0, zoomCenter: t6Focuses[t6FocusIdx][1] });
+    updateCaptions();
+  });
+
+  // ---- TAB 3 UI Wiring ----
+  document.querySelectorAll('#t7SubModes .pill-btn').forEach((b) => {
+    b.addEventListener('click', () => {
+      document.querySelectorAll('#t7SubModes .pill-btn').forEach((x) => x.classList.remove('active'));
+      b.classList.add('active');
+      const sub = b.dataset.t7Sub;
+      const zc = sub === 'l2_fusion' ? [0.41, 0.78] : [0.768, 0.66];
+      const hIdx = sub === 'l2_fusion' ? 7 : 1;
+      exp3.setState({ subMode: sub, zoomCenter: zc, headingIdx: hIdx });
+      document.querySelectorAll('#t7Headings .pill-btn').forEach((x) => x.classList.toggle('active', Number(x.dataset.h) === hIdx));
+      setTab(3);
+    });
+  });
+  document.querySelectorAll('#t7CompModes .pill-btn, #t7FusionCard [data-t7-cmp]').forEach((b) => {
+    b.addEventListener('click', () => {
+      document.querySelectorAll('#t7FusionCard [data-t7-cmp]').forEach((x) => x.classList.remove('active'));
+      b.classList.add('active');
+      exp3.setState({ compareMode: Number(b.dataset.t7Cmp) });
+      updateCaptions();
+    });
+  });
+  document.getElementById('t7SplitSlider').addEventListener('input', (e) => {
+    const v = Number(e.target.value);
+    document.getElementById('t7SplitVal').textContent = v + '%';
+    exp3.setState({ splitPos: v / 100 });
+    updateCaptions();
+  });
+  document.getElementById('t7ZoomBtn').addEventListener('click', (e) => {
+    const on = exp3.state.zoomFactor < 1.5;
+    e.target.classList.toggle('active', on);
+    e.target.textContent = '200% 船体放大：' + (on ? '开' : '关');
+    const zc = exp3.state.subMode === 'l2_fusion' ? [0.41, 0.78] : [0.768, 0.66];
+    exp3.setState({ zoomFactor: on ? 2.0 : 1.0, zoomCenter: zc });
+    updateCaptions();
+  });
+  document.getElementById('t7AutoRotBtn').addEventListener('click', (e) => {
+    const on = !exp3.state.autoRotate;
+    e.target.classList.toggle('active', on);
+    e.target.textContent = '自动转台：' + (on ? '开' : '关');
+    exp3.setState({ autoRotate: on });
+  });
+  document.querySelectorAll('#t7Headings .pill-btn').forEach((b) => {
+    b.addEventListener('click', () => {
+      document.querySelectorAll('#t7Headings .pill-btn').forEach((x) => x.classList.remove('active'));
+      b.classList.add('active');
+      exp3.setState({ headingIdx: Number(b.dataset.h) });
+      updateCaptions();
+    });
+  });
+  document.querySelectorAll('#t7Lights .pill-btn').forEach((b) => {
+    b.addEventListener('click', () => {
+      document.querySelectorAll('#t7Lights .pill-btn').forEach((x) => x.classList.remove('active'));
+      b.classList.add('active');
+      exp3.setState({ timeMood: Number(b.dataset.tm) });
+      updateCaptions();
+    });
+  });
+  document.getElementById('t7RadSlider').addEventListener('input', (e) => {
+    const v = Number(e.target.value);
+    document.getElementById('t7RadVal').textContent = v.toFixed(1);
+    exp3.setState({ kuwRadius: v });
+    updateCaptions();
+  });
+  document.getElementById('t7MixSlider').addEventListener('input', (e) => {
+    const v = Number(e.target.value);
+    document.getElementById('t7MixVal').textContent = v + '%';
+    exp3.setState({ kuwMix: v / 100 });
+    updateCaptions();
+  });
+
+  // Single clean requestAnimationFrame loop (soft throttled & pausable for deterministic QA)
+  let lastTurnIdx = 0;
+  let animPaused = false;
+  let lastFrameMs = 0;
+  function tick(now) {
+    if (allReady && !animPaused && (now - lastFrameMs) >= 60) {
+      lastFrameMs = now;
+      const tSec = (now - rafStart) * 0.001;
+      if (activeTab === 2 && exp2.state.channelMode === 0) {
+        exp2.render(tSec);
+      } else if (activeTab === 3 && exp3.state.subMode !== 'multiview') {
+        if (exp3.state.autoRotate && exp3.state.subMode !== 'glb_viewer') {
+          const idx = Math.floor(tSec * 1.1) % 8;
+          if (idx !== lastTurnIdx) {
+            lastTurnIdx = idx;
+            exp3.state.headingIdx = idx;
+            document.querySelectorAll('#t7Headings .pill-btn').forEach((x) => x.classList.toggle('active', Number(x.dataset.h) === idx));
+            updateCaptions();
+          }
+        }
+        exp3.render(tSec);
+      }
+    }
+    requestAnimationFrame(tick);
+  }
+
+  // Expose deterministic QA API for Playwright verification
+  window.__AI_LAB__ = {
+    isReady: () => allReady,
+    setPaused: (v) => { animPaused = !!v; },
+    setTab,
+    setSidebarVisible,
+    exp1,
+    exp2,
+    exp3,
+    syncCaptions: updateCaptions,
+    getLayoutAudit: () => {
+      const vw = window.innerWidth, vh = window.innerHeight;
+      const topR = document.getElementById('topBar').getBoundingClientRect();
+      const sideR = document.getElementById('sidebar').getBoundingClientRect();
+      const stageR = (activeTab === 3 && exp3.state.subMode === 'multiview')
+        ? multiviewBoard.getBoundingClientRect()
+        : stageSurface.getBoundingClientRect();
+      // Compute intersection area between stage and sidebar / topbar (must be 0!)
+      const overlap = (a, b) => {
+        const x = Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left));
+        const y = Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
+        return Math.round(x * y);
+      };
+      return {
+        viewport: [vw, vh],
+        docOverflowX: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        docOverflowY: document.documentElement.scrollHeight - document.documentElement.clientHeight,
+        stageRect: [Math.round(stageR.left), Math.round(stageR.top), Math.round(stageR.width), Math.round(stageR.height)],
+        overlapWithTopBarPx: overlap(stageR, topR),
+        overlapWithSidebarPx: sidebarOpen ? overlap(stageR, sideR) : 0,
+        glbReady: exp3.glbReady,
+      };
+    },
+  };
+
+  // Boot all 3 experiment engines in parallel
+  Promise.all([exp1.init(), exp2.init(), exp3.init()])
+    .then(() => {
+      allReady = true;
+      const b = document.getElementById('statusBadge');
+      b.textContent = 'WebGL2 + GLB 就绪';
+      b.classList.remove('loading');
+      setTab(1);
+      requestAnimationFrame(tick);
+    })
+    .catch((err) => {
+      console.error('AI Pipeline Lab init failed:', err);
+      const b = document.getElementById('statusBadge');
+      b.textContent = '加载失败';
+      b.style.color = '#ff8e8e';
+    });
+})();
+</script>
+</body>
+</html>

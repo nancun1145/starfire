@@ -1,0 +1,176 @@
+{
+  "allPassed": true,
+  "elapsedSeconds": 71.17,
+  "gates": {
+    "zeroConsoleErrors": true,
+    "zeroPageErrors": true,
+    "zeroHttpErrors": true,
+    "zeroFailedRequests": true,
+    "layoutClean1280And1920": true,
+    "exp1AlignmentUnder5Px": true,
+    "exp2CrispSharpnessOver090": true,
+    "exp3LodGlbUnder2MbAnd30K": true,
+    "exp3KuwaharaZeroBgBlur": true,
+    "allFilesUnder5Mb": true
+  },
+  "errors": {
+    "consoleErrors": [],
+    "pageErrors": [],
+    "httpErrors": [],
+    "failedRequests": []
+  },
+  "layoutAudits": {
+    "1280x720_tab1": {
+      "viewport": [
+        1280,
+        720
+      ],
+      "docOverflowX": 0,
+      "docOverflowY": 0,
+      "stageRect": [
+        12,
+        98,
+        964,
+        542
+      ],
+      "overlapWithTopBarPx": 0,
+      "overlapWithSidebarPx": 0,
+      "glbReady": true
+    },
+    "1280x720_tab2": {
+      "viewport": [
+        1280,
+        720
+      ],
+      "docOverflowX": 0,
+      "docOverflowY": 0,
+      "stageRect": [
+        12,
+        98,
+        964,
+        542
+      ],
+      "overlapWithTopBarPx": 0,
+      "overlapWithSidebarPx": 0,
+      "glbReady": true
+    },
+    "1280x720_tab3": {
+      "viewport": [
+        1280,
+        720
+      ],
+      "docOverflowX": 0,
+      "docOverflowY": 0,
+      "stageRect": [
+        12,
+        98,
+        964,
+        542
+      ],
+      "overlapWithTopBarPx": 0,
+      "overlapWithSidebarPx": 0,
+      "glbReady": true
+    },
+    "1920x1080_tab1": {
+      "viewport": [
+        1920,
+        1080
+      ],
+      "docOverflowX": 0,
+      "docOverflowY": 0,
+      "stageRect": [
+        12,
+        98,
+        1604,
+        902
+      ],
+      "overlapWithTopBarPx": 0,
+      "overlapWithSidebarPx": 0,
+      "glbReady": true
+    },
+    "1920x1080_tab2": {
+      "viewport": [
+        1920,
+        1080
+      ],
+      "docOverflowX": 0,
+      "docOverflowY": 0,
+      "stageRect": [
+        12,
+        98,
+        1604,
+        902
+      ],
+      "overlapWithTopBarPx": 0,
+      "overlapWithSidebarPx": 0,
+      "glbReady": true
+    },
+    "1920x1080_tab3": {
+      "viewport": [
+        1920,
+        1080
+      ],
+      "docOverflowX": 0,
+      "docOverflowY": 0,
+      "stageRect": [
+        12,
+        98,
+        1604,
+        902
+      ],
+      "overlapWithTopBarPx": 0,
+      "overlapWithSidebarPx": 0,
+      "glbReady": true
+    }
+  },
+  "runtimeMetrics": {
+    "t6PresetDeltas": {
+      "dawn": {
+        "meanAbsDiffVsBaseline": 33.16,
+        "bridgeArchMeanLumBaseline": 81.71,
+        "bridgeArchMeanLumT6": 127.83,
+        "bridgeArchGainPct": 56.45
+      },
+      "noon": {
+        "meanAbsDiffVsBaseline": 47.03,
+        "bridgeArchMeanLumBaseline": 96.34,
+        "bridgeArchMeanLumT6": 140.71,
+        "bridgeArchGainPct": 46.06
+      },
+      "dusk": {
+        "meanAbsDiffVsBaseline": 29.04,
+        "bridgeArchMeanLumBaseline": 92.23,
+        "bridgeArchMeanLumT6": 91.51,
+        "bridgeArchGainPct": -0.78
+      },
+      "night": {
+        "meanAbsDiffVsBaseline": 36.77,
+        "bridgeArchMeanLumBaseline": 28.99,
+        "bridgeArchMeanLumT6": 88.49,
+        "bridgeArchGainPct": 205.19
+      }
+    },
+    "kuwaharaIsolation": {
+      "bgOutsideShipMaxDiff": 0.0,
+      "bgOutsideShipMeanDiff": 0.0,
+      "shipRoiMeanDiff": 1.048,
+      "shipChangedPixels": 31468,
+      "zeroBgBlurPassed": true
+    },
+    "glbViewerStd": 21.11
+  },
+  "boardsMB": {
+    "board_01_exp1_l2_to_l3_coherent.png": 3.204,
+    "board_02_exp2_t6_delight_and_relight.png": 4.246,
+    "board_03_exp3_t7_ship_multiview_lighting.png": 0.702,
+    "board_04_exp3_t7_scene_fusion_kuwahara.png": 2.417
+  },
+  "fileAudit": {
+    "totalFilesInExpDir": 51,
+    "totalSizeMB": 25.53,
+    "largestFile": "exp_ai_pipeline/qa_boards/board_02_exp2_t6_delight_and_relight.png",
+    "largestFileMB": 4.246,
+    "oversizedFilesOver5MB": [],
+    "forbiddenFiles": []
+  }
+}
