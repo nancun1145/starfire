@@ -20,64 +20,155 @@ function runSpeciesSimulation(speciesId, opts) {
   const milestones = { era0Sec: 0, era1Sec: null, era2Sec: null, era3Sec: null, totalSec: null };
   let peakGlobalMult = 1.0;
 
-  // 若开启 Era 0，用真实点击 + 8 细胞/器官结构 + 9 项统一细胞科技 + 诱变脉冲 + 4 层生命之树玩通 Era 0
+  // 若开启 Era 0，用真实点击 + 3阶40座身体构造 + 97古生物节点 + 6场灭绝危机 + 3基因通道 + 生态奇遇玩通 Era 0
   if (includeEra0) {
-    const treePath = D.getEvolutionTreePathForSpecies(speciesId);
+    const evoPath = D.getEvolutionPathForSpecies(speciesId);
+    const evoPathSet = new Set(evoPath);
     let t0 = 0;
-    while (eng.state.era === 0 && t0 < 2400) {
-      // 模拟玩家温和手点（前期手点 RNA/DNA，自动化成熟后主要靠结构与诱变脉冲）
-      eng.dispatch({ type: 'evo_click', target: 'rna' });
-      const evStats = SIM.formulas.computeEvoStats(eng.state);
-      if (eng.state.evo.dnaUnlocked && eng.state.evo.rna >= 4 && eng.state.evo.dna < evStats.dnaCap) {
-        eng.dispatch({ type: 'evo_click', target: 'dna' });
-      }
+    while (eng.state.era === 0 && t0 < 3600) {
       const ui0 = eng.getUISnapshot();
-      if (ui0.era === 0) {
-        const ev = ui0.evolution;
-        // 1. 优先研发所有负担得起的统一细胞演化科技
-        for (const tk of ev.techsAvailable) {
-          if (tk.affordable) eng.dispatch({ type: 'evo_research', techId: tk.id });
+      const ev = ui0.evolution;
+
+      // 1. 优先驱逐外敌与处理生态三选一事件
+      if (ev.activeThreat) {
+        eng.dispatch({ type: 'evo_hit_threat' });
+      }
+      if (ev.ecoEvent) {
+        const ch1 = ev.ecoEvent.choices[1];
+        if (ch1 && ch1.affordable) eng.dispatch({ type: 'evo_resolve_eco', choiceIdx: 1 });
+        else eng.dispatch({ type: 'evo_resolve_eco', choiceIdx: 2 });
+      }
+
+      // 2. 自由基因点动态分配（平衡覆盖复制/生长/供能+上限）
+      if (ev.genes.unlocked && ev.genes.free > 0) {
+        const chs = ev.genes.channels.slice().sort((a, b) => a.value - b.value);
+        eng.dispatch({ type: 'evo_gene', channelId: chs[0].id, delta: 1 });
+      }
+
+      // 3. 若大灭绝危机可立即渡过，立刻渡过
+      if (ev.activeCrisis && ev.activeCrisis.affordable) {
+        eng.dispatch({ type: 'evo_resolve_crisis' });
+        if (eng.state.era !== 0) break;
+      }
+
+      // 4. 沿目标物种精确古生物谱系推进可负担节点（或抵达终点直接神经觉醒）
+      if (ev.canAwaken) {
+        eng.dispatch({ type: 'evo_awaken', habitat: o.habitat });
+        if (eng.state.era !== 0) break;
+      }
+      let advancedNode = false;
+      for (const nid of evoPath) {
+        if (eng.state.evo.techs[nid]) continue;
+        if (SIM.formulas.isEvoNodeAvailable(eng.state.evo, nid)) {
+          const r = eng.dispatch({ type: 'evo_node', nodeId: nid });
+          if (r.ok) { advancedNode = true; break; }
         }
-        // 2. 适时触发诱变脉冲（把多余 RNA 转成高纯 DNA）
-        if (ev.pulse && ev.pulse.ready && ev.rna >= ev.rnaCap * 0.65) {
-          eng.dispatch({ type: 'evo_pulse' });
-        }
-        // 3. 推进生命之树分叉或终阶神经觉醒
-        if (ev.canAwaken) {
-          eng.dispatch({ type: 'evo_awaken', speciesId });
-        } else if (ev.treeUnlocked && ev.treeStage < treePath.length) {
-          eng.dispatch({ type: 'evo_choose_branch', branchId: treePath[ev.treeStage] });
-        }
-        // 4. 动态按上限瓶颈与产能购建 8 座细胞/器官结构
-        const nextNeedRna = Math.max(
-          ...ev.techsAvailable.map(t => t.cost.rna || 0),
-          ev.canAwaken && ev.awakenCost ? ev.awakenCost.rna : 0,
-          0
-        );
-        const nextNeedDna = Math.max(
-          ...ev.techsAvailable.map(t => t.cost.dna || 0),
-          ...ev.branches.map(b => b.cost.dna || 0),
-          ev.canAwaken && ev.awakenCost ? ev.awakenCost.dna : 0,
-          0
-        );
-        const caps = {
-          membrane: ev.rnaCap < nextNeedRna ? 9 : 4,
-          eukaryote: ev.dnaCap < nextNeedDna ? 9 : 4,
-          organelles: 5,
-          nucleus: 4,
-          mitochondria: 3,
-          golgi: 3,
-          tissue: 3,
-          neural_ganglion: 3
-        };
-        const order = ['neural_ganglion', 'tissue', 'golgi', 'mitochondria', 'organelles', 'nucleus', 'membrane', 'eukaryote'];
-        for (const sid of order) {
-          const st = ev.structs.find(x => x.id === sid);
-          if (st && st.affordable && st.count < (caps[sid] || 4)) {
-            eng.dispatch({ type: 'evo_buy', structId: sid });
+      }
+      if (eng.state.era !== 0) break;
+      if (advancedNode) {
+        eng.step(1);
+        t0 += 1;
+        continue;
+      }
+
+      // 5. 计算当前首要目标（优先阻断危机或前置已满危机，其次目标谱系下一个可用节点）
+      const uiNow = eng.getUISnapshot();
+      const evNow = uiNow.evolution;
+      if (evNow.canAwaken) {
+        eng.dispatch({ type: 'evo_awaken', habitat: o.habitat });
+        if (eng.state.era !== 0) break;
+      }
+
+      let targetCost = null;
+      if (evNow.activeCrisis && evNow.activeCrisis.reqMet) {
+        targetCost = evNow.activeCrisis.cost;
+      } else {
+        for (const nid of evoPath) {
+          if (eng.state.evo.techs[nid]) continue;
+          if (SIM.formulas.isEvoNodeAvailable(eng.state.evo, nid, true)) {
+            targetCost = SIM.formulas.getEvoNodeCost(eng.state, nid);
+            break;
           }
         }
       }
+
+      // 6. 适度拟人手点（前中期补短板，严格走守恒点击接口）
+      const st = SIM.formulas.computeEvoStats(eng.state);
+      const resMap = Object.fromEntries(evNow.resources.map(r => [r.id, r]));
+      if ((eng.state.evo.rna || 0) < 25 || (st.rates.rna || 0) < 1.5) {
+        eng.dispatch({ type: 'evo_click', target: 'rna' });
+      }
+      if (targetCost && targetCost.dna && (eng.state.evo.dna || 0) < targetCost.dna && (st.rates.dna || 0) < 2.0) {
+        eng.dispatch({ type: 'evo_click', target: 'dna' });
+      }
+      if (evNow.clicks.proteinUnlocked && targetCost && targetCost.protein && (eng.state.evo.protein || 0) < targetCost.protein && (st.rates.protein || 0) < 2.0) {
+        eng.dispatch({ type: 'evo_click', target: 'protein' });
+      }
+      if (evNow.clicks.biomassUnlocked && targetCost && targetCost.biomass && (eng.state.evo.biomass || 0) < targetCost.biomass && (st.rates.biomass || 0) < 2.0) {
+        eng.dispatch({ type: 'evo_click', target: 'biomass' });
+      }
+
+      // 7. 智能建造当前阶位身体构造：先破任何上限硬墙，再补短板产率/基因点/防卫
+      let capBottleneckRes = null;
+      if (targetCost) {
+        for (const [rk, rv] of Object.entries(targetCost)) {
+          if ((st.caps[rk] || 0) < rv) {
+            capBottleneckRes = rk;
+            break;
+          }
+        }
+      }
+
+      // 找出等待时间最长的瓶颈资源
+      let slowestRes = null;
+      let slowestEta = 0;
+      if (targetCost) {
+        for (const [rk, rv] of Object.entries(targetCost)) {
+          const have = eng.state.evo[rk] || 0;
+          if (have >= rv) continue;
+          const rate = Math.max(0.05, st.rates[rk] || 0);
+          const eta = (rv - have) / rate;
+          if (eta > slowestEta) { slowestEta = eta; slowestRes = rk; }
+        }
+      }
+
+      // 挑出最具性价比的当前阶构造
+      let bestStruct = null;
+      let bestScore = -1;
+      for (const sItem of evNow.activeStructs) {
+        if (!sItem.affordable) continue;
+        const def = D.EVO_STRUCT_BY_ID[sItem.id];
+        if (!def) continue;
+        // 若不卡上限且目标 12 秒内就能自然攒满，就别乱花目标关键资源
+        if (!capBottleneckRes && slowestEta > 0 && slowestEta <= 12) continue;
+
+        let score = 0;
+        if (capBottleneckRes) {
+          if (def.caps && def.caps[capBottleneckRes]) score += 100 + def.caps[capBottleneckRes];
+          if (def.capAllPct) score += 90 + def.capAllPct * 300;
+        } else {
+          // 优先新阶位刚解锁的 0~2 级高性价比构造
+          if (sItem.count < 2) score += 35;
+          else if (sItem.count < 4) score += 18;
+          else if (sItem.count < 6) score += 8;
+          else score += 1;
+
+          if (slowestRes && def.rates && def.rates[slowestRes]) score += 40 + def.rates[slowestRes] * 20;
+          if (slowestRes && def.caps && def.caps[slowestRes] && (resMap[slowestRes] && resMap[slowestRes].amount > resMap[slowestRes].cap * 0.85)) {
+            score += 25;
+          }
+          if (def.genePts && sItem.count < 5) score += 22;
+          if (def.globalPct && sItem.count < 5) score += 20;
+          if (def.defenseLv && sItem.count < 2) score += 18;
+          // 避免无限买超高价老构造拖慢节奏
+          if (sItem.count >= 7) score -= 30;
+        }
+        if (score > bestScore) { bestScore = score; bestStruct = sItem; }
+      }
+      if (bestStruct && bestScore > 0) {
+        eng.dispatch({ type: 'evo_buy', structId: bestStruct.id });
+      }
+
       eng.step(1);
       t0 += 1;
     }

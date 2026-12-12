@@ -46,8 +46,8 @@ test('2. No rations resource anywhere in data or UI snapshot', () => {
   assert.strictEqual(ui.resources.some(r => r.id === 'rations'), false);
 });
 
-// 3. Era 0 零剧透渐进演化闭环 + 9 细胞科技 + 诱变脉冲守恒 + 4 层生命之树神经觉醒
-test('3. Era 0 progressive discovery, 9 cellular techs, mutagenic pulse conservation, and 4-tier tree awakening', () => {
+// 3. Era 0 完整史前演化：5 资源守恒、3 阶构造固化、6 场灭绝危机与变体、3 基因通道、终阶物种觉醒
+test('3. Era 0 full prehistoric loop: 5-res click conservation, 3-tier solidification, crises & variants, gene bounds, awakening', () => {
   const eng = SIM.createEngine({ planetSeed: 42 });
   assert.strictEqual(eng.state.era, 0);
   const ui0 = eng.getUISnapshot();
@@ -55,56 +55,78 @@ test('3. Era 0 progressive discovery, 9 cellular techs, mutagenic pulse conserva
   assert.strictEqual(ui0.resources.length, 0);
   assert.strictEqual(ui0.buildings.length, 0);
   assert.strictEqual(ui0.techsAvailable.length, 0);
-  assert.strictEqual(ui0.evolution.dnaUnlocked, false, 'DNA must stay hidden at t=0 until RNA >= 2');
-  assert.strictEqual(ui0.evolution.structs.length, 0, 'Structures must stay hidden at t=0 (progressive discovery)');
-  assert.strictEqual(ui0.evolution.treeUnlocked, false, 'Evolution tree must stay hidden before homeobox_reg');
+  assert.deepStrictEqual(ui0.evolution.resources.map(r => r.id), ['rna', 'dna'], 'Only RNA & DNA unlocked at t=0');
+  assert.deepStrictEqual(ui0.evolution.activeStructs.map(s => s.id), ['membrane'], 'Only membrane unlocked at t=0');
+  assert.strictEqual(ui0.evolution.availableForkGroups.length, 0, 'Zero forks at t=0');
+  assert.strictEqual(ui0.evolution.routeOutlook.unlocked, false, 'Route outlook hidden before eukaryote');
   assert.strictEqual(eng.getVisualSnapshot().layer, 'L0');
 
-  // DNA 点击在未解锁或无 RNA 时严禁白嫖
+  // 严格点击守恒：无 RNA 时 DNA 不可白嫖；未解锁 protein/biomass 时点击拒绝
   assert.strictEqual(eng.dispatch({ type: 'evo_click', target: 'dna' }).ok, false);
+  assert.strictEqual(eng.dispatch({ type: 'evo_click', target: 'protein' }).ok, false);
+  assert.strictEqual(eng.dispatch({ type: 'evo_click', target: 'biomass' }).ok, false);
   for (let i = 0; i < 4; i++) eng.dispatch({ type: 'evo_click', target: 'rna' });
-  assert.strictEqual(eng.getUISnapshot().evolution.dnaUnlocked, true, 'RNA >= 2 unlocks DNA');
   const rnaBefore = eng.state.evo.rna;
   assert.strictEqual(eng.dispatch({ type: 'evo_click', target: 'dna' }).ok, true);
-  assert.ok(Math.abs((rnaBefore - eng.state.evo.rna) - 2) < 1e-6, 'DNA must strictly consume 2 RNA');
+  assert.ok(Math.abs((rnaBefore - eng.state.evo.rna) - 2) < 1e-6, 'DNA click must strictly consume 2 RNA');
 
-  // 推进前 6 项全物种统一细胞科技（无任何早熟分叉）+ 测试诱变脉冲守恒
-  eng.state.evo.structs.organelles = 2;
-  eng.state.evo.structs.nucleus = 1;
-  eng.state.evo.structs.eukaryote = 1;
-  eng.state.evo.rna = 900;
-  eng.state.evo.dna = 1600;
-  eng.state.evo.peakRna = 900;
-  eng.state.evo.peakDna = 1600;
-  assert.strictEqual(eng.dispatch({ type: 'evo_research', techId: 'ribozyme_catalysis' }).ok, true);
-  assert.strictEqual(eng.dispatch({ type: 'evo_research', techId: 'dna_proofreading' }).ok, true);
-  assert.strictEqual(eng.dispatch({ type: 'evo_research', techId: 'endosymbiosis' }).ok, true);
-  assert.strictEqual(eng.dispatch({ type: 'evo_buy', structId: 'mitochondria' }).ok, true);
-  assert.strictEqual(eng.dispatch({ type: 'evo_research', techId: 'sexual_reproduction' }).ok, true);
+  // 解锁细胞期节点，验证蛋白质/ATP 解锁、大氧化危机触发、基因通道严格上限
+  eng.state.evo.rna = 5000; eng.state.evo.dna = 5000;
+  assert.strictEqual(eng.dispatch({ type: 'evo_node', nodeId: 'lipid_vesicle' }).ok, true);
+  assert.strictEqual(eng.dispatch({ type: 'evo_node', nodeId: 'rna_translation' }).ok, true);
+  assert.strictEqual(eng.state.evo.unlockedRes.protein, true, 'rna_translation unlocks protein');
 
-  // 诱变脉冲必须严格消耗 RNA 且不得越过 DNA 上限
-  eng.state.evo.dna = 10;
-  eng.state.evo.rna = 60;
-  const pRes = eng.dispatch({ type: 'evo_pulse' });
-  assert.strictEqual(pRes.ok, true);
-  assert.ok(pRes.rnaSpent > 0 && pRes.dnaGain > 0 && Math.abs(eng.state.evo.rna - (60 - pRes.rnaSpent)) < 1e-6);
+  // 蛋白质手点严格消耗 1.5 RNA
+  const rnaPreProt = eng.state.evo.rna;
+  assert.strictEqual(eng.dispatch({ type: 'evo_click', target: 'protein' }).ok, true);
+  assert.ok(Math.abs((rnaPreProt - eng.state.evo.rna) - 1.5) < 1e-6, 'Protein click must consume 1.5 RNA');
 
-  // 多细胞化降低细胞核蠕变
-  eng.state.evo.rna = 2000;
-  eng.state.evo.dna = 3000;
-  assert.strictEqual(SIM.formulas.getEvoStructScale(eng.state, D.EVO_STRUCT_BY_ID.nucleus), 1.36);
-  assert.strictEqual(eng.dispatch({ type: 'evo_research', techId: 'multicellularity' }).ok, true);
-  assert.strictEqual(SIM.formulas.getEvoStructScale(eng.state, D.EVO_STRUCT_BY_ID.nucleus), 1.24, 'multicellularity must reduce nucleus creep');
-  assert.strictEqual(eng.dispatch({ type: 'evo_research', techId: 'homeobox_reg' }).ok, true);
+  // 核糖体提供 1 基因点，基因分配不得超总点数
+  assert.strictEqual(eng.dispatch({ type: 'evo_buy', structId: 'ribosome' }).ok, true);
+  assert.strictEqual(eng.dispatch({ type: 'evo_gene', channelId: 'replication', delta: 1 }).ok, true);
+  assert.strictEqual(eng.dispatch({ type: 'evo_gene', channelId: 'synthesis', delta: 1 }).ok, false, 'Cannot exceed total gene points');
 
-  // 走完 4 层生命之树（水栖动物 -> 头足软体 -> 章鱼族）并神经觉醒进入 Era 1
-  for (const brId of D.getEvolutionTreePathForSpecies('octigoran')) {
-    assert.strictEqual(eng.dispatch({ type: 'evo_choose_branch', branchId: brId }).ok, true, `Branch ${brId} failed`);
+  eng.state.evo.protein = 5000;
+  assert.strictEqual(eng.dispatch({ type: 'evo_node', nodeId: 'nucleic_replication' }).ok, true);
+  assert.strictEqual(eng.dispatch({ type: 'evo_node', nodeId: 'innate_immunity' }).ok, true);
+  assert.strictEqual(eng.dispatch({ type: 'evo_node', nodeId: 'motility' }).ok, true);
+  assert.strictEqual(eng.dispatch({ type: 'evo_node', nodeId: 'eukaryote' }).ok, true);
+  assert.strictEqual(eng.state.evo.activeCrisis, 'oxidation', 'eukaryote must trigger oxidation crisis');
+  // 氧气危机未完成有氧呼吸前不可渡过
+  assert.strictEqual(eng.dispatch({ type: 'evo_resolve_crisis' }).ok, false);
+  assert.strictEqual(eng.dispatch({ type: 'evo_node', nodeId: 'aerobic_respiration' }).ok, true);
+  assert.strictEqual(eng.state.evo.unlockedRes.atp, true, 'aerobic_respiration unlocks ATP');
+  eng.state.evo.atp = 5000;
+  assert.strictEqual(eng.dispatch({ type: 'evo_resolve_crisis' }).ok, true);
+  assert.strictEqual(eng.state.evo.resolvedCrises.oxidation, true);
+
+  // 走章鱼族路线，验证 3 阶构造跃迁与前代核糖体固化保留
+  const octPath = D.getEvolutionPathForSpecies('octigoran');
+  for (const nid of octPath) {
+    if (eng.state.evo.techs[nid]) continue;
+    eng.state.evo.rna = 5000; eng.state.evo.dna = 5000; eng.state.evo.protein = 5000; eng.state.evo.atp = 5000; eng.state.evo.biomass = 5000;
+    while (eng.state.evo.activeCrisis) {
+      assert.strictEqual(eng.dispatch({ type: 'evo_resolve_crisis' }).ok, true);
+    }
+    assert.strictEqual(eng.dispatch({ type: 'evo_node', nodeId: nid }).ok, true, `Octigoran node ${nid} failed`);
   }
-  assert.strictEqual(eng.dispatch({ type: 'evo_awaken', speciesId: 'octigoran' }).ok, true);
+  while (eng.state.evo.activeCrisis) {
+    eng.state.evo.rna = 5000; eng.state.evo.dna = 5000; eng.state.evo.protein = 5000; eng.state.evo.atp = 5000; eng.state.evo.biomass = 5000;
+    assert.strictEqual(eng.dispatch({ type: 'evo_resolve_crisis' }).ok, true);
+  }
+  const uiLeaf = eng.getUISnapshot();
+  assert.strictEqual(uiLeaf.evolution.tierInfo.realm, 'animal_sea', 'Octigoran must reach Tier 3 animal_sea');
+  assert.ok(uiLeaf.evolution.solidifiedStructs.some(s => s.id === 'ribosome' && s.count === 1), 'Prior Tier 1 ribosome must stay solidified');
+  assert.strictEqual(eng.dispatch({ type: 'evo_awaken' }).ok, true);
   assert.strictEqual(eng.state.era, 1);
   assert.strictEqual(eng.state.origin.speciesId, 'octigoran');
   assert.ok(eng.state.origin.planetAffixId, 'Planet geological affix assigned');
+
+  // 验证小行星危机路线专属变体：真菌生物质 +30% vs 翼龙全产出 -55%
+  const fungiImpact = SIM.formulas.getEvoCrisisDef('impact', { techs: { kingdom_fungi: true } });
+  const pteroImpact = SIM.formulas.getEvoCrisisDef('impact', { techs: { kingdom_animal: true, sau_pterosaur: true } });
+  assert.strictEqual(fungiImpact.penaltyRates.biomass, 1.30, 'Fungi gets +30% biomass feast during impact');
+  assert.strictEqual(pteroImpact.penaltyRates.atp, 0.45, 'Pterosaur suffers -55% penalty during impact');
 });
 
 // 4. Era 1 第 1 秒严格零剧透
@@ -354,51 +376,63 @@ test('15. T1 Critical Spark reset & CRISPR creep/web_mastery meta progression', 
   assert.strictEqual(SIM.prestige.getCreepDelta(eng.state.prestige), -0.015);
 });
 
-// 16. Era 0 前 6 项细胞科技全物种完全统一（0 早熟分叉）、23 物种全覆盖 4 层生命之树、且文明特质 100% 仅取决于最终物种
-test('16. Era 0 has ZERO forks before homeobox_reg, covers all 23 species in 4-tier tree, and grants ZERO Era 1-3 carryover', () => {
+// 16. Era 0 真核细胞前 0 早熟分叉、97 节点全覆盖 23 物种、且 Era 0 任何节点/危机/基因/动量均不向 Era 1–3 附加跨时代加成
+test('16. Era 0 has ZERO forks before eukaryote, covers all 23 species in 97 nodes, and grants ZERO Era 1-3 carryover', () => {
   const eng = SIM.createEngine({ planetSeed: 777 });
-  eng.state.evo.structs.organelles = 2;
-  eng.state.evo.structs.nucleus = 1;
-  eng.state.evo.structs.eukaryote = 1;
-  eng.state.evo.structs.mitochondria = 1;
-  eng.state.evo.rna = 5000;
-  eng.state.evo.dna = 5000;
-  eng.state.evo.peakRna = 5000;
-  eng.state.evo.peakDna = 5000;
+  eng.state.evo.rna = 9000;
+  eng.state.evo.dna = 9000;
+  eng.state.evo.protein = 9000;
+  eng.state.evo.atp = 9000;
+  eng.state.evo.biomass = 9000;
 
-  // 在研发前 6 项统一细胞科技之前，绝对不允许出现任何分叉！
-  const preForkTechs = ['ribozyme_catalysis', 'dna_proofreading', 'endosymbiosis', 'sexual_reproduction', 'multicellularity'];
-  for (const tid of preForkTechs) {
-    assert.strictEqual(eng.getUISnapshot().evolution.treeUnlocked, false, `Tree must remain locked before ${tid}`);
-    assert.strictEqual(eng.getUISnapshot().evolution.branches.length, 0, `No forks allowed before homeobox_reg`);
-    assert.strictEqual(eng.dispatch({ type: 'evo_research', techId: tid }).ok, true, `Failed early tech ${tid}`);
+  // 在达成真核细胞前，细胞期（形成细胞 -> 合成蛋白质/DNA复制 -> 免疫/游动）严禁出现任何互斥分叉！
+  const preEukNodes = ['lipid_vesicle', 'rna_translation', 'nucleic_replication', 'innate_immunity', 'motility'];
+  for (const nid of preEukNodes) {
+    assert.strictEqual(eng.getUISnapshot().evolution.availableForkGroups.length, 0, `No fork groups allowed before ${nid}`);
+    assert.strictEqual(eng.dispatch({ type: 'evo_node', nodeId: nid }).ok, true, `Failed early cell node ${nid}`);
   }
-  assert.strictEqual(eng.dispatch({ type: 'evo_choose_branch', branchId: 'kingdom_animal' }).ok, false, 'Cannot branch before homeobox_reg');
+  assert.strictEqual(eng.getUISnapshot().evolution.availableForkGroups.length, 0, 'Still zero fork groups before eukaryote');
+  assert.strictEqual(eng.dispatch({ type: 'evo_node', nodeId: 'kingdom_animal' }).ok, false, 'Cannot pick kingdom before eukaryote');
 
-  // 研发「同源异形基因调控」后正式开启生命之树（Layer 0: 生物界 3 选 1）
-  assert.strictEqual(eng.dispatch({ type: 'evo_research', techId: 'homeobox_reg' }).ok, true);
-  const uiTree = eng.getUISnapshot();
-  assert.strictEqual(uiTree.evolution.treeUnlocked, true);
-  assert.strictEqual(uiTree.evolution.branches.length, 3, 'Layer 0 of tree must offer 3 biological kingdoms');
+  // 达成真核细胞后，正式开启生命大分岔（动物 / 植物 / 真菌 3 选 1）与演化前瞻
+  assert.strictEqual(eng.dispatch({ type: 'evo_node', nodeId: 'eukaryote' }).ok, true);
+  const uiEuk = eng.getUISnapshot();
+  assert.strictEqual(uiEuk.evolution.availableForkGroups.length, 1, 'Exactly 1 fork group (kingdom) after eukaryote');
+  assert.strictEqual(uiEuk.evolution.availableForkGroups[0].groupId, 'kingdom');
+  assert.strictEqual(uiEuk.evolution.availableForkGroups[0].options.length, 3, 'Kingdom fork must offer Animal / Plant / Fungi');
+  assert.strictEqual(uiEuk.evolution.routeOutlook.unlocked, true);
+  assert.strictEqual(uiEuk.evolution.routeOutlook.reachable.length, 23, 'All 23 species must be reachable at kingdom fork');
 
-  // 验证全部 23 物种均可通过 4 层生命之树精确抵达
+  // 验证 97 个古生物节点全覆盖全部 23 物种（每条路径 13~18 步且以 isLeaf 收尾）
+  assert.ok(D.EVO_NODES.length >= 95, `Expected >=95 paleontological nodes, got ${D.EVO_NODES.length}`);
+  assert.strictEqual(D.EVO_STRUCTURES.length, 40, 'Expected 40 3-tier multi-realm structures');
   for (const sp of D.SPECIES_CATALOG) {
-    const p = D.getEvolutionTreePathForSpecies(sp.id);
-    assert.strictEqual(p.length, 4, `Species ${sp.id} must have a 4-tier evolution tree path`);
+    const p = D.getEvolutionPathForSpecies(sp.id);
+    assert.ok(p.length >= 12 && p.length <= 20, `Species ${sp.id} path length out of range: ${p.length}`);
+    const last = D.EVO_NODE_BY_ID[p[p.length - 1]];
+    assert.strictEqual(last && last.isLeaf && last.species, sp.id, `Species ${sp.id} must terminate at its leaf node`);
   }
 
-  // 走完人类路线（含后 3 项并行细胞科技）并觉醒，其 Era 1 属性必须与直开人类 100% 完全一致
-  const humanPath = D.getEvolutionTreePathForSpecies('homo_sapiens');
-  assert.strictEqual(eng.dispatch({ type: 'evo_choose_branch', branchId: humanPath[0] }).ok, true);
-  assert.strictEqual(eng.dispatch({ type: 'evo_research', techId: 'chemotaxis' }).ok, true);
-  assert.strictEqual(eng.dispatch({ type: 'evo_choose_branch', branchId: humanPath[1] }).ok, true);
-  assert.strictEqual(eng.dispatch({ type: 'evo_research', techId: 'homeostasis' }).ok, true);
-  assert.strictEqual(eng.dispatch({ type: 'evo_buy', structId: 'neural_ganglion' }).ok, true);
-  assert.strictEqual(eng.dispatch({ type: 'evo_choose_branch', branchId: humanPath[2] }).ok, true);
-  assert.strictEqual(eng.dispatch({ type: 'evo_research', techId: 'encephalization' }).ok, true);
-  assert.strictEqual(eng.dispatch({ type: 'evo_choose_branch', branchId: humanPath[3] }).ok, true);
-  assert.strictEqual(eng.getUISnapshot().evolution.techsDone.length, 9, 'All 9 universal cellular techs researched');
-  assert.strictEqual(eng.dispatch({ type: 'evo_awaken', speciesId: 'homo_sapiens', habitat: 'valley' }).ok, true);
+  // 叠加大量 Era 0 基因点、危机奖励与生态动量，走完智人完整古生物路线并觉醒；验证进入 Era 1 后 0 跨时代数值残留！
+  eng.state.evo.ecoMomentum.global = 0.08;
+  eng.state.evo.ecoMomentum.cap = 0.12;
+  eng.state.evo.structs.ribosome = 5;
+  eng.dispatch({ type: 'evo_gene', channelId: 'replication', delta: 3 });
+  for (const nid of D.getEvolutionPathForSpecies('homo_sapiens')) {
+    if (eng.state.evo.techs[nid]) continue;
+    eng.state.evo.rna = 9000; eng.state.evo.dna = 9000; eng.state.evo.protein = 9000; eng.state.evo.atp = 9000; eng.state.evo.biomass = 9000;
+    while (eng.state.evo.activeCrisis) {
+      const c = SIM.formulas.getEvoCrisisDef(eng.state.evo.activeCrisis, eng.state.evo);
+      if ((c.reqNodes || []).some(req => !eng.state.evo.techs[req])) break;
+      assert.strictEqual(eng.dispatch({ type: 'evo_resolve_crisis' }).ok, true);
+    }
+    assert.strictEqual(eng.dispatch({ type: 'evo_node', nodeId: nid }).ok, true, `Human node ${nid} failed`);
+  }
+  while (eng.state.evo.activeCrisis) {
+    eng.state.evo.rna = 9000; eng.state.evo.dna = 9000; eng.state.evo.protein = 9000; eng.state.evo.atp = 9000; eng.state.evo.biomass = 9000;
+    assert.strictEqual(eng.dispatch({ type: 'evo_resolve_crisis' }).ok, true);
+  }
+  assert.strictEqual(eng.dispatch({ type: 'evo_awaken', habitat: 'valley' }).ok, true);
 
   const direct = SIM.createEngine({ skipEvolution: true, speciesId: 'homo_sapiens', habitat: 'valley', planetSeed: 777 });
   assert.deepStrictEqual(eng.getProfile().mods, direct.getProfile().mods, 'Era 1-3 species mods must depend strictly on final species');

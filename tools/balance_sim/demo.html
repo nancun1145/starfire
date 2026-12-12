@@ -54,8 +54,8 @@
     padding: 10px; max-width: 1620px; margin: 0 auto;
   }
   .evo-layout {
-    display: grid; grid-template-columns: 1fr 320px; gap: 12px;
-    padding: 16px; max-width: 1120px; margin: 0 auto;
+    display: grid; grid-template-columns: 1fr 340px; gap: 12px;
+    padding: 14px; max-width: 1280px; margin: 0 auto;
   }
   @media (max-width: 1100px) { .layout, .evo-layout { grid-template-columns: 1fr; } }
   .panel {
@@ -64,7 +64,7 @@
   }
   .panel h3 {
     margin: 0 0 8px 0; font-size: 13px; color: var(--accent);
-    display: flex; justify-content: space-between; align-items: center;
+    display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
     border-bottom: 1px solid #222c3d; padding-bottom: 5px;
   }
   .tabs { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 10px; }
@@ -107,6 +107,30 @@
   .modal-banner {
     background: #2b1f3b; border: 1px solid var(--purple); border-radius: 6px;
     padding: 9px; margin-bottom: 10px;
+  }
+  .crisis-banner {
+    background: #36181c; border: 1px solid var(--red); border-radius: 6px;
+    padding: 10px; margin-bottom: 10px;
+  }
+  .threat-banner {
+    background: #332713; border: 1px solid var(--yellow); border-radius: 6px;
+    padding: 9px; margin-bottom: 10px;
+  }
+  .eco-banner {
+    background: #1a243d; border: 1px solid var(--accent); border-radius: 6px;
+    padding: 10px; margin-bottom: 10px;
+  }
+  .awaken-banner {
+    background: #143326; border: 1px solid var(--green); border-radius: 6px;
+    padding: 12px; margin-bottom: 10px;
+  }
+  .fork-box {
+    border: 1px solid #483366; background: #1a1829; border-radius: 6px;
+    padding: 8px; margin-top: 8px;
+  }
+  .fork-head {
+    display: flex; justify-content: space-between; align-items: center; gap: 6px;
+    font-weight: 700; color: #e2c6ff; margin-bottom: 6px; font-size: 12.5px;
   }
   .small-btn { padding: 2px 6px; font-size: 11px; }
 </style>
@@ -196,7 +220,9 @@
     if (!cost) return '';
     return Object.entries(cost).map(([k, v]) => {
       const have = isEvo ? ((state.evo && state.evo[k]) || 0) : ((state.res && state.res[k]) || 0);
-      const name = isEvo ? k.toUpperCase() : D.getResName(k, isAq);
+      const name = isEvo
+        ? ((D.EVO_RES_BY_ID && D.EVO_RES_BY_ID[k] && D.EVO_RES_BY_ID[k].name) || k.toUpperCase())
+        : D.getResName(k, isAq);
       const cls = have + 1e-6 >= v ? 'pos' : 'neg';
       return `<span class="${cls}">${esc(name)}:${fmt(v)}</span>`;
     }).join(' ');
@@ -220,6 +246,12 @@
       `<option value="${sp.id}" ${sp.id === selectedQuickSpecies ? 'selected' : ''}>${esc(sp.name)}(${D.isAquaticSpecies(sp.id) ? '水' : '陆'})</option>`
     ).join('');
 
+    const evoPills = ui.era === 0 && ui.evolution ? `
+      <span class="pill">${esc(ui.evolution.ageLabel)} · ${esc(ui.evolution.stageLabel)}</span>
+      <span class="pill">${esc(ui.evolution.tierInfo.title)} (第${ui.evolution.tierInfo.tier}阶)</span>
+      <span class="pill">${esc(ui.evolution.season.name)} · 总倍率 ×${ui.evolution.globalMult}</span>
+    ` : '';
+
     return `
       <div class="topbar">
         <span class="brand">✦ 星火 Sim Core V3</span>
@@ -230,7 +262,7 @@
           <span class="pill">人口 ${ui.pop}/${ui.popCap} (闲${ui.unemployed})</span>
           <span class="pill">士气 ${ui.morale.current}%/${ui.morale.cap}% (${ui.morale.prodPct >= 0 ? '+' : ''}${ui.morale.prodPct}%)</span>
           ${ui.mechPower.total > 0 ? `<span class="pill">机械功率 ${ui.mechPower.total} (×${ui.mechPower.boostMult})</span>` : ''}
-        ` : `<span class="pill">分子演化 · L0 原始行星汤</span>`}
+        ` : evoPills}
         <div class="speed-bar">
           <button class="small-btn ${paused ? 'warn' : ''}" data-act="toggle_pause">${paused ? '▶ 继续' : '⏸ 暂停'}</button>
           ${spBtns}
@@ -244,103 +276,229 @@
 
   function renderEra0(ui) {
     const ev = ui.evolution;
-    const rnaPct = Math.min(100, (ev.rna / Math.max(1, ev.rnaCap)) * 100);
-    const dnaPct = Math.min(100, (ev.dna / Math.max(1, ev.dnaCap)) * 100);
-    const actNames = { 1: '第一幕 · 分子汤与原核起源', 2: '第二幕 · 真核与多细胞跃迁', 3: '第三幕 · 生命之树与神经觉醒' };
+    const resBarCls = { rna: '', dna: 'purple', protein: 'green', atp: 'yellow', biomass: 'green' };
 
-    const structHtml = ev.structs.length ? `
-      <div class="panel">
-        <h3><span>细胞与器官结构 (${ev.structs.length}/8 已发现)</span><span class="muted">严格零剧透：随演化进程逐级浮现</span></h3>
+    const crisisHtml = ev.activeCrisis ? `
+      <div class="crisis-banner">
+        <div class="card-head" style="margin-bottom:4px">
+          <span style="color:#fecaca;font-size:13.5px">🌋 【大灭绝危机 · ${esc(ev.activeCrisis.title)}】</span>
+          <span class="tag red">${ev.activeCrisis.gate ? '阻断进化直到渡过' : '持续减产压制'}</span>
+        </div>
+        <div style="color:#fca5a5;font-size:12px;margin-bottom:4px">${esc(ev.activeCrisis.penaltyDesc)}</div>
+        <div class="muted" style="color:#e5c5c5;margin-bottom:6px">${esc(ev.activeCrisis.desc)}</div>
+        ${ev.activeCrisis.missingNodes.length ? `<div style="color:#fde047;font-size:11.5px;margin-bottom:5px">⚠ 需先完成节点：${ev.activeCrisis.missingNodes.map(esc).join('、')}</div>` : ''}
+        <div class="row-flex" style="justify-content:space-between">
+          <span class="cost-line">渡过耗费：${fmtCost(ev.activeCrisis.cost, engine.state, false, true)}</span>
+          <button class="primary" ${ev.activeCrisis.affordable ? '' : 'disabled'} data-act="evo_crisis">渡过本场大灭绝危机</button>
+        </div>
+      </div>
+    ` : '';
+
+    const threatHtml = ev.activeThreat ? `
+      <div class="threat-banner">
+        <div class="row-flex" style="justify-content:space-between;margin-bottom:5px">
+          <span><b style="color:#fde047">⚔ 外敌袭扰：${esc(ev.activeThreat.name)}</b> <span class="tag yellow">HP ${ev.activeThreat.hp}/${ev.activeThreat.maxHp}</span> <span class="tag red">全产出 -${ev.activeThreat.drainPct}%</span></span>
+          <span class="muted">自动防卫 Lv.${ev.defenseLv}</span>
+        </div>
+        <div class="bar-wrap" style="margin-bottom:6px"><div class="bar-fill yellow" style="width:${Math.round((ev.activeThreat.hp / Math.max(1, ev.activeThreat.maxHp)) * 100)}%"></div></div>
+        <button class="warn" data-act="evo_hit_threat">⚔ ${esc(ev.activeThreat.verb)} (-1 HP)</button>
+      </div>
+    ` : '';
+
+    const ecoEventHtml = ev.ecoEvent ? `
+      <div class="eco-banner">
+        <div class="card-head" style="margin-bottom:4px">
+          <span style="color:#93c5fd">✨ 生态奇遇 · ${esc(ev.ecoEvent.name)}</span>
+          <span class="tag">${esc(ev.ecoEvent.tag)} · 剩余 ${ev.ecoEvent.remainingSec}s</span>
+        </div>
+        <div class="muted" style="color:#c7d8f0;margin-bottom:8px">${esc(ev.ecoEvent.desc)}</div>
         <div class="grid2">
-          ${ev.structs.map(s => `
+          ${ev.ecoEvent.choices.map(ch => `
+            <div class="card ${ch.affordable ? 'ready' : ''}">
+              <div class="card-head"><span>${esc(ch.label)}</span><span class="tag purple">${esc(ch.tag)}</span></div>
+              <div class="muted">${esc(ch.summary)}</div>
+              ${Object.keys(ch.cost || {}).length ? `<div class="cost-line">耗费：${fmtCost(ch.cost, engine.state, false, true)}</div>` : '<div class="cost-line pos">零耗费</div>'}
+              <button class="primary small-btn" ${ch.affordable ? '' : 'disabled'} data-act="evo_eco" data-val="${ch.idx}">采取此方案</button>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    ` : '';
+
+    const awakenHtml = ev.leafSpecies ? `
+      <div class="awaken-banner">
+        <div class="card-head" style="margin-bottom:4px">
+          <span style="color:#86efac;font-size:14px">🌟 物种定型：${esc(ev.leafSpecies.name)}</span>
+          <span class="tag ${ev.leafSpecies.isAquatic ? 'purple' : 'green'}">${esc(ev.leafSpecies.clade)}</span>
+        </div>
+        <div style="color:#d1fae5;font-size:12px;margin-bottom:8px">${esc(ev.leafSpecies.tagline)}</div>
+        <div class="row-flex" style="justify-content:space-between">
+          <span class="muted" style="color:#a7f3d0">${ev.canAwaken ? '智慧星火已点亮，可随时步入 Era 1 原始聚落！（Era 1 特质 100% 取决于此物种）' : '请先渡过上方活跃大灭绝危机后再点燃智慧星火'}</span>
+          <button class="primary" style="padding:7px 14px;font-size:13px" ${ev.canAwaken ? '' : 'disabled'} data-act="evo_awaken">🔥 点燃智慧星火 · 步入 Era 1</button>
+        </div>
+      </div>
+    ` : '';
+
+    const resHtml = ev.resources.map(r => {
+      const pct = Math.min(100, (r.amount / Math.max(1, r.cap)) * 100);
+      return `
+        <div style="margin-bottom:7px">
+          <div class="row-flex" style="justify-content:space-between">
+            <span><b>${esc(r.name)}</b> <span class="muted">(${esc(r.sub)})</span>：<b>${fmt(r.amount)}</b> / ${fmt(r.cap)}</span>
+            <span class="${r.rate > 0 ? 'pos' : 'muted'}">+${r.rate}/s</span>
+          </div>
+          <div class="bar-wrap"><div class="bar-fill ${resBarCls[r.id] || ''}" style="width:${pct}%"></div></div>
+        </div>
+      `;
+    }).join('');
+
+    const milestonesHtml = (ev.availableMilestones.length || ev.availableForkGroups.length) ? `
+      <div class="panel">
+        <h3>
+          <span>古生物进化树 · 当前可推进节点（已完成 ${ev.step} 步）</span>
+          <span class="muted">${ev.blockedByCrisis ? '⚠ 大灭绝危机阻断中' : '真核细胞前全物种一致，0 早熟分叉'}</span>
+        </h3>
+        ${ev.availableMilestones.length ? `
+          <div class="grid2">
+            ${ev.availableMilestones.map(n => `
+              <div class="card ${n.affordable ? 'ready' : ''}">
+                <div class="card-head">
+                  <span>${esc(n.name)}</span>
+                  <span class="tag green">${n.ageMa ? esc(D.formatAgeMa(n.ageMa)) : '里程碑'}</span>
+                </div>
+                <div class="muted">${esc(n.desc)}</div>
+                ${n.crisis ? '<div style="color:#fca5a5;font-size:11px">⚠ 将引发地质大灭绝事件</div>' : ''}
+                <div class="cost-line">耗费：${fmtCost(n.cost, engine.state, false, true)}</div>
+                <button class="primary" ${n.affordable ? '' : 'disabled'} data-act="evo_node" data-id="${n.id}">${n.isLeaf ? `定型物种 · ${esc(n.name)}` : `突破 ${esc(n.name)}`}</button>
+              </div>
+            `).join('')}
+          </div>
+        ` : ''}
+        ${ev.availableForkGroups.map(fg => `
+          <div class="fork-box">
+            <div class="fork-head">
+              <span>🌿 ${esc(fg.title)}</span>
+              <span class="tag purple">${fg.final ? '终阶物种分岔 · 互斥' : '互斥分岔 · 选定后同组永久封闭'}</span>
+            </div>
+            <div class="grid2">
+              ${fg.options.map(op => `
+                <div class="card ${op.affordable ? 'ready' : ''}">
+                  <div class="card-head">
+                    <span>${esc(op.name)}</span>
+                    <span class="tag ${op.isLeaf ? 'green' : 'purple'}">${op.isLeaf ? '终点物种' : (op.ageMa ? esc(D.formatAgeMa(op.ageMa)) : '分支')}</span>
+                  </div>
+                  <div class="muted">${esc(op.desc)}</div>
+                  ${op.pro ? `<div class="pos" style="font-size:11px">+ 长处：${esc(op.pro)}</div>` : ''}
+                  ${op.con ? `<div style="color:var(--yellow);font-size:11px">- 短处：${esc(op.con)}</div>` : ''}
+                  <div class="cost-line">耗费：${fmtCost(op.cost, engine.state, false, true)}</div>
+                  <button class="primary" ${op.affordable ? '' : 'disabled'} data-act="evo_node" data-id="${op.id}">${op.isLeaf ? `定型 · ${esc(op.name)}` : `选择「${esc(op.name)}」`}</button>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    ` : '';
+
+    const structsHtml = `
+      <div class="panel">
+        <h3>
+          <span>${esc(ev.tierInfo.title)}（第 ${ev.tierInfo.tier} 阶 · ${ev.activeStructs.length} 项已发现）</span>
+          <span class="muted">${esc(ev.tierInfo.hint)}</span>
+        </h3>
+        <div class="grid2">
+          ${ev.activeStructs.map(s => `
             <div class="card ${s.affordable ? 'ready' : ''}">
-              <div class="card-head"><span>${esc(s.name)}</span><span class="tag">×${s.count} · 蠕${s.effScale}</span></div>
+              <div class="card-head"><span>${esc(s.name)} <span class="tag">${esc(s.tag)}</span></span><span class="tag">×${s.count} · 蠕${s.effScale}</span></div>
               <div class="muted">${esc(s.desc)}</div>
+              <div style="color:#93c5fd;font-size:11px">${esc(s.effectDesc)}</div>
               <div class="cost-line">耗费：${fmtCost(s.cost, engine.state, false, true)}</div>
               <button class="primary" ${s.affordable ? '' : 'disabled'} data-act="evo_buy" data-id="${s.id}">构建 ${esc(s.name)}</button>
             </div>
           `).join('')}
         </div>
+        ${ev.solidifiedStructs.length ? `
+          <div style="margin-top:8px;padding-top:6px;border-top:1px dashed #253044">
+            <div class="muted" style="margin-bottom:4px">已固化前代底层基础（产出/上限/基因点/防卫永久保留生效）：</div>
+            <div class="row-flex">
+              ${ev.solidifiedStructs.map(ss => `<span class="tag green">${esc(ss.name)} ×${ss.count}</span>`).join('')}
+            </div>
+          </div>
+        ` : ''}
       </div>
-    ` : '';
+    `;
 
-    const techHtml = ev.techsAvailable.length ? `
+    const genesHtml = ev.genes.unlocked ? `
       <div class="panel">
-        <h3><span>细胞演化科技（全物种共通 · 已研 ${ev.techsDone.length}/${ev.totalTechs}）</span><span class="muted">初期全物种一致，无早熟分叉</span></h3>
+        <h3>
+          <span>自由基因通道（剩余 <b class="pos">${ev.genes.free}</b> / 总计 ${ev.genes.total} 点）</span>
+          <button class="small-btn" ${ev.genes.used > 0 ? '' : 'disabled'} data-act="evo_gene_reset">全部重置</button>
+        </h3>
         <div class="grid2">
-          ${ev.techsAvailable.map(tk => `
-            <div class="card ${tk.affordable ? 'ready' : ''}">
-              <div class="card-head"><span>${esc(tk.name)}</span><span class="tag green">细胞科研</span></div>
-              <div class="muted">${esc(tk.desc)}</div>
-              <div class="cost-line">耗费：${fmtCost(tk.cost, engine.state, false, true)}</div>
-              <button class="primary" ${tk.affordable ? '' : 'disabled'} data-act="evo_research" data-id="${tk.id}">突破 ${esc(tk.name)}</button>
+          ${ev.genes.channels.map(ch => `
+            <div class="card">
+              <div class="card-head"><span>${esc(ch.name)}</span><span class="tag purple">已投 ${ch.value} 点</span></div>
+              <div class="muted">${esc(ch.desc)}</div>
+              <div class="row-flex">
+                <button class="small-btn" ${ch.value > 0 ? '' : 'disabled'} data-act="evo_gene" data-id="${ch.id}" data-val="-1">-1</button>
+                <button class="small-btn primary" ${ev.genes.free > 0 ? '' : 'disabled'} data-act="evo_gene" data-id="${ch.id}" data-val="1">+1</button>
+              </div>
             </div>
           `).join('')}
         </div>
       </div>
     ` : '';
 
-    let treePanelHtml = '';
-    if (ev.treeUnlocked) {
-      const branchHtml = ev.canAwaken
-        ? `<div class="grid2">${ev.candidates.map(c => `
-            <div class="card ${ev.awakenAffordable ? 'ready' : ''}">
-              <div class="card-head"><span>${esc(c.name)}</span><span class="tag ${c.isAquatic ? 'purple' : 'green'}">${esc(c.clade)}</span></div>
-              <div class="muted">${esc(c.tagline)}</div>
-              <div class="cost-line">觉醒耗费：${fmtCost(ev.awakenCost, engine.state, false, true)}</div>
-              <button class="primary" ${ev.awakenAffordable ? '' : 'disabled'} data-act="evo_awaken" data-id="${c.id}">神经觉醒 → 进入 Era 1</button>
-            </div>
-          `).join('')}</div>`
-        : `<div class="grid2">${ev.branches.map(br => `
-            <div class="card ${br.affordable ? 'ready' : ''}">
-              <div class="card-head"><span>${esc(br.name)}</span><span class="tag ${br.isLinear || !ev.isFork ? 'green' : 'purple'}">${br.isLinear || !ev.isFork ? '谱系推进' : '演化分叉'}</span></div>
-              <div class="muted">${esc(br.desc)}</div>
-              <div class="cost-line">耗费：${fmtCost(br.cost, engine.state, false, true)}</div>
-              <button class="primary" ${br.affordable ? '' : 'disabled'} data-act="evo_branch" data-id="${br.id}">${br.isLinear || !ev.isFork ? '推进此谱系阶段' : '选择此演化分支'}</button>
-            </div>
-          `).join('')}</div>`;
-      treePanelHtml = `
-        <div class="panel">
-          <h3><span>${ev.canAwaken ? '终阶 · 选择涌现物种并完成神经觉醒！' : `生命之树谱系分化（第 ${ev.treeStage + 1}/4 层${ev.isFork ? ' · 多选一' : ''}）`}</span><span class="muted">仅决定最终物种，0 跨时代额外加成</span></h3>
-          ${branchHtml}
+    const outlookHtml = ev.routeOutlook.unlocked ? `
+      <div class="panel">
+        <h3>
+          <span>演化前瞻 · 可抵达物种 (${ev.routeOutlook.reachable.length}/23)</span>
+          <span class="muted">已封闭 ${ev.routeOutlook.lockedCount} 种</span>
+        </h3>
+        <div class="row-flex">
+          ${ev.routeOutlook.reachable.map(sp => `
+            <span class="tag ${sp.status === 'determined' ? 'green' : (sp.isAquatic ? 'purple' : '')}">
+              ${esc(sp.name)}${sp.status === 'determined' ? ' ✔' : ` (剩${sp.stepsLeft}步)`}
+            </span>
+          `).join('')}
         </div>
-      `;
-    }
+      </div>
+    ` : '';
 
     return `
       <div class="evo-layout">
         <div>
+          ${crisisHtml}
+          ${threatHtml}
+          ${ecoEventHtml}
+          ${awakenHtml}
           <div class="panel">
-            <h3><span>Era 0 · ${actNames[ev.act] || '原始演化'}</span><span class="muted">细胞科技 ${ev.techsDone.length}/${ev.totalTechs}${ev.treeUnlocked ? ` · 生命之树 ${ev.treeStage}/4` : ''}</span></h3>
+            <h3>
+              <span>Era 0 · ${esc(ev.stageLabel)}（${esc(ev.ageLabel)}）</span>
+              <span class="muted">${esc(ev.season.name)}${ev.ecoBuff ? ` · ✨ ${esc(ev.ecoBuff.resName)}+${ev.ecoBuff.pct}% (${ev.ecoBuff.remainingSec}s)` : ''}</span>
+            </h3>
             <div class="row-flex" style="margin-bottom:10px">
-              <button class="primary" style="padding:8px 14px;font-size:13px" data-act="evo_click" data-id="rna">🧬 合成 RNA (+${ev.clickRna})</button>
-              ${ev.dnaUnlocked ? `<button class="primary" style="padding:8px 14px;font-size:13px" ${ev.rna >= 2 && ev.dna < ev.dnaCap ? '' : 'disabled'} data-act="evo_click" data-id="dna">🔬 固化 DNA (-2 RNA → +1 DNA)</button>` : ''}
-              ${ev.pulse.unlocked ? `<button class="primary" style="padding:8px 14px;font-size:13px" ${ev.pulse.ready ? '' : 'disabled'} data-act="evo_pulse">⚡ 诱变脉冲 ${ev.pulse.cooldownLeft > 0 ? `(冷却 ${ev.pulse.cooldownLeft}s)` : `(-${ev.pulse.estRnaCost} RNA → +${ev.pulse.estDnaGain} DNA)`}</button>` : ''}
+              <button class="primary" style="padding:7px 12px" ${ev.clicks.rnaCan ? '' : 'disabled'} data-act="evo_click" data-id="rna">🧬 合成 RNA (+${ev.clicks.rnaGain})</button>
+              <button class="primary" style="padding:7px 12px" ${ev.clicks.dnaCan ? '' : 'disabled'} data-act="evo_click" data-id="dna">🔬 固化 DNA (-${ev.clicks.dnaCost} RNA → +${ev.clicks.dnaGain})</button>
+              ${ev.clicks.proteinUnlocked ? `<button class="primary" style="padding:7px 12px" ${ev.clicks.proteinCan ? '' : 'disabled'} data-act="evo_click" data-id="protein">🧪 催化蛋白质 (-1.5 RNA → +${ev.clicks.proteinGain})</button>` : ''}
+              ${ev.clicks.biomassUnlocked ? `<button class="primary" style="padding:7px 12px" ${ev.clicks.biomassCan ? '' : 'disabled'} data-act="evo_click" data-id="biomass">🌱 累积生物质 (-2 ATP → +${ev.clicks.biomassGain})</button>` : ''}
             </div>
-            <div style="margin-bottom:8px">
-              <div class="row-flex" style="justify-content:space-between"><span>RNA：<b>${fmt(ev.rna)}</b> / ${ev.rnaCap}</span><span class="${ev.rnaNet >= 0 ? 'pos' : 'neg'}">${ev.rnaNet >= 0 ? '+' : ''}${ev.rnaNet}/s</span></div>
-              <div class="bar-wrap"><div class="bar-fill" style="width:${rnaPct}%"></div></div>
-            </div>
-            ${ev.dnaUnlocked ? `
-              <div>
-                <div class="row-flex" style="justify-content:space-between"><span>DNA：<b>${fmt(ev.dna)}</b> / ${ev.dnaCap}</span><span class="pos">+${ev.dnaRate}/s</span></div>
-                <div class="bar-wrap"><div class="bar-fill purple" style="width:${dnaPct}%"></div></div>
-              </div>
-            ` : `<div class="muted">提示：先手动合成 RNA 分子链，达到一定浓度后会自发涌现新的遗传结构……</div>`}
+            ${resHtml}
           </div>
 
-          ${techHtml}
-          ${treePanelHtml}
-          ${structHtml}
+          ${milestonesHtml}
+          ${structsHtml}
+          ${genesHtml}
         </div>
         <div>
+          ${outlookHtml}
           <div class="panel">
-            <h3><span>演化谱系与科研档案</span></h3>
+            <h3><span>地质与谱系档案</span><span class="muted">自动防卫 Lv.${ev.defenseLv}</span></h3>
             <div class="muted" style="margin-bottom:6px">
-              已突破细胞科技 (${ev.techsDone.length}/${ev.totalTechs})：${ev.techsDone.length ? ev.techsDone.map(t => esc(t.name)).join('、') : '尚在分子汤阶段'}<br>
-              生命之树轨迹：${ev.history.length ? ev.history.map(id => esc((D.EVO_BRANCH_BY_ID[id] && D.EVO_BRANCH_BY_ID[id].name) || id)).join(' → ') : '多细胞基因调控前全物种一致'}<br>
-              生物界：${ev.kingdom ? esc(D.KINGDOM_NAMES[ev.kingdom]) : '未分化'} · 介质：${ev.medium === 'ocean' ? '水栖海洋' : (ev.medium === 'land' ? '陆栖大气' : '未定')}<br>
-              <span>说明：前 6 项细胞演化全物种一致无分叉；文明期生物特质 100% 取决于最终觉醒物种。</span>
+              生物界：<b>${esc(ev.kingdomName)}</b><br>
+              已渡过危机 (${ev.resolvedCrises.length}/6)：${ev.resolvedCrises.length ? ev.resolvedCrises.map(c => esc(c.title)).join('、') : '尚无'}<br>
+              已走节点 (${ev.pathHistory.length})：${ev.pathHistory.length ? ev.pathHistory.map(p => esc(p.name)).join(' → ') : '尚在原始化学汤阶段'}<br>
+              <span style="color:#93c5fd">铁律：真核细胞前全物种一致无分叉；Era 0 加成仅限史前，进入 Era 1 后文明特质 100% 仅由最终物种决定。</span>
             </div>
             <div class="log-box">${ui.logs.slice().reverse().map(l => `<div class="log-item">${esc(l)}</div>`).join('')}</div>
           </div>
@@ -853,10 +1011,13 @@
     else if (act === 'tab') { activeTab = id; render(true); }
     else if (act === 'evo_click') dispatch({ type: 'evo_click', target: id });
     else if (act === 'evo_buy') dispatch({ type: 'evo_buy', structId: id });
-    else if (act === 'evo_research') dispatch({ type: 'evo_research', techId: id });
-    else if (act === 'evo_pulse') dispatch({ type: 'evo_pulse' });
-    else if (act === 'evo_branch') dispatch({ type: 'evo_choose_branch', branchId: id });
-    else if (act === 'evo_awaken') dispatch({ type: 'evo_awaken', speciesId: id });
+    else if (act === 'evo_node') dispatch({ type: 'evo_node', nodeId: id });
+    else if (act === 'evo_crisis') dispatch({ type: 'evo_resolve_crisis' });
+    else if (act === 'evo_hit_threat') dispatch({ type: 'evo_hit_threat' });
+    else if (act === 'evo_eco') dispatch({ type: 'evo_resolve_eco', choiceIdx: Number(val) });
+    else if (act === 'evo_gene') dispatch({ type: 'evo_gene', channelId: id, delta: Number(val) });
+    else if (act === 'evo_gene_reset') dispatch({ type: 'evo_gene', reset: true });
+    else if (act === 'evo_awaken') dispatch({ type: 'evo_awaken' });
     else if (act === 'gather') dispatch({ type: 'gather', resId: id });
     else if (act === 'craft') dispatch({ type: 'craft', craftId: id, amount: amt });
     else if (act === 'job') dispatch({ type: 'set_job', jobId: id, delta: Number(btn.dataset.delta) });

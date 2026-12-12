@@ -79,36 +79,32 @@
       prestige,
       challenges: Object.assign({}, o.challenges || {}),
 
-      // Era 0 史前演化状态（初期全物种统一线性细胞演化，同源异形基因调控后才开启生命之树分叉，0 跨时代加成）
+      // Era 0 史前演化完整状态（5 生物资源 × 40 座 3 阶身体构造 × 97 古生物节点 × 6 危机 × 3 基因通道；0 早熟分叉、0 跨时代额外加成）
       evo: {
         rna: 0,
         dna: 0,
-        peakRna: 0,
-        peakDna: 0,
-        dnaUnlocked: false,
-        step: 0,
-        structs: {
-          membrane: 0,
-          organelles: 0,
-          nucleus: 0,
-          eukaryote: 0,
-          mitochondria: 0,
-          golgi: 0,
-          tissue: 0,
-          neural_ganglion: 0
-        },
+        protein: 0,
+        atp: 0,
+        biomass: 0,
+        unlockedRes: { rna: true, dna: true, protein: false, atp: false, biomass: false },
+        structs: Object.fromEntries(DATA.EVO_STRUCTURES.map(d => [d.id, 0])),
         techs: {},
-        treeStage: 0,
-        history: [],
-        kingdom: null,
-        medium: null,
-        clade: null,
-        order: null,
-        genusId: null,
-        finalBranch: null,
-        speciesPool: null,
-        pulseCd: 0,
-        eventTimer: 42
+        path: [],
+        geneAlloc: { replication: 0, synthesis: 0, bioenergy: 0 },
+        ageMa: 4000,
+        seasonIdx: 0,
+        seasonTimer: 45,
+        activeCrisis: null,
+        resolvedCrises: {},
+        activeThreat: null,
+        threatCooldown: 28,
+        threatAutoTimer: 0,
+        ecoEvent: null,
+        ecoEventCooldown: 55,
+        ecoMomentum: {},
+        ecoBuff: null,
+        ecoHistory: [],
+        step: 0
       },
 
       // 基础文明状态
@@ -250,14 +246,21 @@
       this.state.origin = DATA.normalizeOrigin(this.state.origin);
       if (this.state.evo) {
         this.state.evo.structs = Object.assign({}, fresh.evo.structs, this.state.evo.structs || {});
+        this.state.evo.unlockedRes = Object.assign({}, fresh.evo.unlockedRes, this.state.evo.unlockedRes || {});
+        this.state.evo.geneAlloc = Object.assign({}, fresh.evo.geneAlloc, this.state.evo.geneAlloc || {});
         if (!this.state.evo.techs || typeof this.state.evo.techs !== 'object') this.state.evo.techs = {};
-        if (!Array.isArray(this.state.evo.history)) this.state.evo.history = [];
-        if (typeof this.state.evo.treeStage !== 'number') this.state.evo.treeStage = 0;
-        if (typeof this.state.evo.peakRna !== 'number') this.state.evo.peakRna = this.state.evo.rna || 0;
-        if (typeof this.state.evo.peakDna !== 'number') this.state.evo.peakDna = this.state.evo.dna || 0;
-        if (this.state.evo.peakRna >= 2 || (this.state.evo.dna || 0) > 0) this.state.evo.dnaUnlocked = true;
-        if (typeof this.state.evo.pulseCd !== 'number') this.state.evo.pulseCd = 0;
-        if (typeof this.state.evo.eventTimer !== 'number') this.state.evo.eventTimer = 42;
+        if (!Array.isArray(this.state.evo.path)) this.state.evo.path = [];
+        if (!this.state.evo.resolvedCrises || typeof this.state.evo.resolvedCrises !== 'object') this.state.evo.resolvedCrises = {};
+        if (!this.state.evo.ecoMomentum || typeof this.state.evo.ecoMomentum !== 'object') this.state.evo.ecoMomentum = {};
+        if (!Array.isArray(this.state.evo.ecoHistory)) this.state.evo.ecoHistory = [];
+        if (typeof this.state.evo.ageMa !== 'number') this.state.evo.ageMa = 4000;
+        if (typeof this.state.evo.seasonIdx !== 'number') this.state.evo.seasonIdx = 0;
+        if (typeof this.state.evo.seasonTimer !== 'number') this.state.evo.seasonTimer = 45;
+        if (typeof this.state.evo.threatCooldown !== 'number') this.state.evo.threatCooldown = 28;
+        if (typeof this.state.evo.ecoEventCooldown !== 'number') this.state.evo.ecoEventCooldown = 55;
+        for (const r of DATA.EVO_RESOURCES) {
+          if (typeof this.state.evo[r.id] !== 'number') this.state.evo[r.id] = 0;
+        }
         delete this.state.evo.perks;
         delete this.state.evo.imprints;
       }
@@ -279,17 +282,45 @@
       return true;
     }
 
-    _syncEvoDiscovery() {
+    _triggerEvoCrisisIfReady() {
       const ev = this.state.evo;
-      if (!ev) return;
-      if ((ev.rna || 0) > (ev.peakRna || 0)) ev.peakRna = ev.rna;
-      if ((ev.dna || 0) > (ev.peakDna || 0)) ev.peakDna = ev.dna;
-      if (!ev.dnaUnlocked && (ev.peakRna || 0) >= 2) {
-        ev.dnaUnlocked = true;
-        this._log('【分子发现】游离 RNA 链发生互补配对——解锁「固化 DNA」双螺旋！');
-      }
-      const techDone = Object.values(ev.techs || {}).filter(Boolean).length;
-      ev.step = techDone + (ev.treeStage || 0);
+      if (!ev || ev.activeCrisis) return;
+      const cid = F.getPendingEvoCrisis(ev);
+      if (!cid) return;
+      const c = F.getEvoCrisisDef(cid, ev);
+      if (!c) return;
+      ev.activeCrisis = cid;
+      if (typeof c.ageMa === 'number') ev.ageMa = Math.min(ev.ageMa, c.ageMa);
+      this._log(`⚠ 【大灭绝危机爆发 · ${c.title}】${c.desc}（${c.penaltyDesc}）`);
+      this._emitAudio('crisis_start', { crisisId: cid });
+    }
+
+    _hitEvoThreat(isAuto) {
+      const ev = this.state.evo;
+      if (!ev || !ev.activeThreat || ev.activeThreat.hp <= 0) return { ok: false, reason: '当前无外敌袭扰' };
+      const th = ev.activeThreat;
+      th.hp -= 1;
+      if (th.hp > 0) return { ok: true, defeated: false, hp: th.hp };
+
+      // 彻底击退天敌，按上限与掉落乘区发放资源奖励
+      const st = F.computeEvoStats(this.state);
+      const lootMult = F.getEvoLootMult(ev);
+      const unlocked = ev.unlockedRes || { rna: true, dna: true };
+      let pool = (th.lootRes || ['rna', 'dna']).filter(r => !!unlocked[r]);
+      if (!pool.length) pool = ['rna', 'dna'];
+      const pcts = [0.055, 0.045, 0.04];
+      const mins = [7, 5, 4];
+      const drops = [];
+      pool.forEach((r, idx) => {
+        const amt = Math.max(mins[Math.min(idx, mins.length - 1)], Math.round((st.caps[r] || 60) * pcts[Math.min(idx, pcts.length - 1)] * lootMult));
+        ev[r] = Math.min(st.caps[r] || 60, (ev[r] || 0) + amt);
+        drops.push(`${DATA.EVO_RES_BY_ID[r].name}+${amt}`);
+      });
+      ev.activeThreat = null;
+      ev.threatCooldown = 28 + Math.floor(this._rand() * 16);
+      ev.threatAutoTimer = 0;
+      this._log(`【${isAuto ? '自动防卫' : th.verb}】成功击退「${th.name}」，缴获 ${drops.join('、')}！`);
+      return { ok: true, defeated: true, drops };
     }
 
     // =========================================================================
@@ -311,40 +342,82 @@
       const s = this.state;
       s.simTime += dt;
 
-      // ---------- Era 0 史前演化步进 ----------
+      // ---------- Era 0 史前演化步进（5 资源 × 地质时钟 × 季节 × 天敌自动防卫 × 生态事件） ----------
       if (s.era === 0) {
         const ev = s.evo;
         const st = F.computeEvoStats(s);
-        ev.rna = F.clamp((ev.rna || 0) + st.rnaNet * dt, 0, st.rnaCap);
-        ev.dna = F.clamp((ev.dna || 0) + st.dnaRate * dt, 0, st.dnaCap);
-        if ((ev.pulseCd || 0) > 0) ev.pulseCd = Math.max(0, ev.pulseCd - dt);
-        this._syncEvoDiscovery();
+        const unlocked = ev.unlockedRes || { rna: true, dna: true };
 
-        // 研发「催化核酶」后周期触发史前化学汤随机事件（彗星有机雨 / 热泉脉冲 / 紫外复制潮）
-        if (ev.techs && ev.techs.ribozyme_catalysis) {
-          ev.eventTimer = (ev.eventTimer !== undefined ? ev.eventTimer : 42) - dt;
-          if (ev.eventTimer <= 0) {
-            ev.eventTimer = 38 + Math.floor(this._rand() * 20);
-            const evDef = DATA.EVO_EVENTS[Math.floor(this._rand() * DATA.EVO_EVENTS.length)];
-            const mult = ev.techs.chemotaxis ? 2.0 : 1.0;
-            if (evDef.target === 'rna') {
-              const gain = Math.max(evDef.minGain, Math.round(st.rnaCap * evDef.pctCap * mult));
-              ev.rna = Math.min(st.rnaCap, ev.rna + gain);
-              this._log(`【行星脉冲·${evDef.name}】${evDef.log}（+${gain} RNA）！`);
-            } else if (evDef.target === 'dna') {
-              const gain = Math.max(evDef.minGain, Math.round(st.dnaCap * evDef.pctCap * mult));
-              ev.dna = Math.min(st.dnaCap, ev.dna + gain);
-              this._log(`【行星脉冲·${evDef.name}】${evDef.log}（+${gain} DNA）！`);
-            } else {
-              const gR = Math.max(evDef.minGain, Math.round(st.rnaCap * evDef.pctCap * mult));
-              const gD = Math.max(evDef.minGain, Math.round(st.dnaCap * evDef.pctCap * mult));
-              ev.rna = Math.min(st.rnaCap, ev.rna + gR);
-              ev.dna = Math.min(st.dnaCap, ev.dna + gD);
-              this._log(`【行星脉冲·${evDef.name}】${evDef.log}（+${gR} RNA, +${gD} DNA）！`);
-            }
-            this._syncEvoDiscovery();
+        // 1. 5 大生物资源产出（严格封顶）
+        for (const r of DATA.EVO_RESOURCES) {
+          if (!unlocked[r.id]) continue;
+          const cap = st.caps[r.id] || r.baseCap;
+          ev[r.id] = F.clamp((ev[r.id] || 0) + (st.rates[r.id] || 0) * dt, 0, cap);
+        }
+
+        // 2. 史前环境季节节律（45s 一季）
+        ev.seasonTimer = (ev.seasonTimer || 45) - dt;
+        if (ev.seasonTimer <= 0) {
+          ev.seasonTimer = 45;
+          ev.seasonIdx = ((ev.seasonIdx || 0) + 1) % DATA.EVO_SEASONS.length;
+        }
+
+        // 3. 地质年代缓慢推进（不超过下一可走节点的 ageMa）
+        const availNodes = DATA.EVO_NODES.filter(n => F.isEvoNodeAvailable(ev, n, true) && typeof n.ageMa === 'number');
+        if (availNodes.length > 0) {
+          const floorMa = Math.max(...availNodes.map(n => n.ageMa));
+          if (ev.ageMa > floorMa + 0.5) {
+            ev.ageMa = Math.max(floorMa, ev.ageMa - Math.max(0.05, (ev.ageMa - floorMa) * 0.008) * dt);
           }
         }
+
+        // 4. 天敌袭扰与自动防卫（形成细胞后启用，危机期间不叠乱）
+        if (ev.techs && ev.techs.lipid_vesicle) {
+          if (ev.activeThreat && ev.activeThreat.hp > 0) {
+            if (st.defenseLv > 0) {
+              const hitInterval = Math.max(1.1, 4.2 / Math.sqrt(st.defenseLv));
+              ev.threatAutoTimer = (ev.threatAutoTimer || 0) + dt;
+              while (ev.threatAutoTimer >= hitInterval && ev.activeThreat && ev.activeThreat.hp > 0) {
+                ev.threatAutoTimer -= hitInterval;
+                this._hitEvoThreat(true);
+              }
+            }
+          } else if (!ev.activeCrisis) {
+            ev.threatCooldown = (ev.threatCooldown !== undefined ? ev.threatCooldown : 28) - dt;
+            if (ev.threatCooldown <= 0) {
+              const thDef = DATA.EVO_THREATS[st.tierInfo.realm] || DATA.EVO_THREATS.cell;
+              ev.activeThreat = Object.assign({ maxHp: thDef.hp }, thDef);
+              ev.threatAutoTimer = 0;
+              this._log(`【外敌袭扰】「${thDef.name}」闯入领地（产出受抑）！点击反击或升级防卫构造自动驱逐。`);
+            }
+          }
+        }
+
+        // 5. 史前生态三选一事件与限时 buff
+        if (ev.ecoBuff && ev.ecoBuff.remainingSec > 0) {
+          ev.ecoBuff.remainingSec -= dt;
+          if (ev.ecoBuff.remainingSec <= 0) ev.ecoBuff = null;
+        }
+        if (ev.ecoEvent) {
+          ev.ecoEvent.remainingSec -= dt;
+          if (ev.ecoEvent.remainingSec <= 0) {
+            ev.ecoEvent = null;
+            ev.ecoEventCooldown = 50 + Math.floor(this._rand() * 25);
+          }
+        } else if (!ev.activeCrisis && ev.techs && ev.techs.lipid_vesicle) {
+          ev.ecoEventCooldown = (ev.ecoEventCooldown !== undefined ? ev.ecoEventCooldown : 55) - dt;
+          if (ev.ecoEventCooldown <= 0) {
+            const recent = new Set((ev.ecoHistory || []).slice(-3));
+            const pool = DATA.EVO_ECO_EVENTS.filter(e => !recent.has(e.id));
+            const list = pool.length ? pool : DATA.EVO_ECO_EVENTS;
+            const picked = list[Math.floor(this._rand() * list.length)];
+            ev.ecoEvent = { id: picked.id, remainingSec: 45 };
+            ev.ecoHistory = (ev.ecoHistory || []).concat(picked.id).slice(-10);
+            this._log(`✨ 【生态奇遇 · ${picked.name}】出现演化抉择窗口（45 秒内有效）！`);
+          }
+        }
+
+        ev.step = Object.keys(ev.techs || {}).length;
         return;
       }
 
@@ -633,91 +706,177 @@
       const type = action.type;
       let res = { ok: false, reason: `未知动作: ${type}` };
 
-      // ---------- Era 0 动作 ----------
+      // ---------- Era 0 动作（完整史前演化纯逻辑分发） ----------
       if (type === 'evo_click') {
         if (s.era !== 0) return { ok: false, reason: '已离开史前演化阶段' };
+        const ev = s.evo;
         const st = F.computeEvoStats(s);
-        if (action.target === 'dna') {
-          if (!s.evo.dnaUnlocked) return { ok: false, reason: '尚未发现 DNA 双螺旋' };
-          if ((s.evo.rna || 0) < 2 || (s.evo.dna || 0) >= st.dnaCap) return { ok: false, reason: '需 2 RNA 或 DNA 已满' };
-          s.evo.rna -= 2;
-          s.evo.dna = Math.min(st.dnaCap, (s.evo.dna || 0) + 1);
-          this._syncEvoDiscovery();
-          res = { ok: true };
+        const target = action.target || 'rna';
+        if (target === 'dna') {
+          if ((ev.rna || 0) + 1e-6 < st.dnaClickCost || (ev.dna || 0) >= st.caps.dna - 1e-6) {
+            return { ok: false, reason: `需 ${st.dnaClickCost} RNA 或 DNA 已满` };
+          }
+          ev.rna = Math.max(0, (ev.rna || 0) - st.dnaClickCost);
+          ev.dna = Math.min(st.caps.dna, (ev.dna || 0) + st.dnaClickGain);
+          res = { ok: true, target: 'dna', cost: { rna: st.dnaClickCost }, gain: st.dnaClickGain };
+        } else if (target === 'protein') {
+          if (!ev.unlockedRes || !ev.unlockedRes.protein) return { ok: false, reason: '尚未解锁蛋白质合成' };
+          if ((ev.rna || 0) + 1e-6 < 1.5 || (ev.protein || 0) >= st.caps.protein - 1e-6) {
+            return { ok: false, reason: '需 1.5 RNA 或蛋白质已满' };
+          }
+          ev.rna = Math.max(0, (ev.rna || 0) - 1.5);
+          ev.protein = Math.min(st.caps.protein, (ev.protein || 0) + st.proteinClickGain);
+          res = { ok: true, target: 'protein', cost: { rna: 1.5 }, gain: st.proteinClickGain };
+        } else if (target === 'biomass') {
+          if (!ev.unlockedRes || !ev.unlockedRes.biomass) return { ok: false, reason: '尚未解锁生物质积累' };
+          if ((ev.atp || 0) + 1e-6 < 2.0 || (ev.biomass || 0) >= st.caps.biomass - 1e-6) {
+            return { ok: false, reason: '需 2.0 ATP 或生物质已满' };
+          }
+          ev.atp = Math.max(0, (ev.atp || 0) - 2.0);
+          ev.biomass = Math.min(st.caps.biomass, (ev.biomass || 0) + st.biomassClickGain);
+          res = { ok: true, target: 'biomass', cost: { atp: 2.0 }, gain: st.biomassClickGain };
         } else {
-          s.evo.rna = Math.min(st.rnaCap, (s.evo.rna || 0) + st.clickRna);
-          this._syncEvoDiscovery();
-          res = { ok: true };
+          if ((ev.rna || 0) >= st.caps.rna - 1e-6) return { ok: false, reason: 'RNA 已满' };
+          ev.rna = Math.min(st.caps.rna, (ev.rna || 0) + st.clickRna);
+          res = { ok: true, target: 'rna', gain: st.clickRna };
         }
       } else if (type === 'evo_buy') {
         if (s.era !== 0) return { ok: false, reason: '已离开史前演化阶段' };
         const def = DATA.EVO_STRUCT_BY_ID[action.structId];
-        if (!def || !F.isEvoStructUnlocked(s, def)) return { ok: false, reason: '结构未解锁' };
+        if (!def || !F.isEvoStructUnlocked(s.evo, def)) return { ok: false, reason: '构造尚未解锁或不在当前演化阶位' };
         const cost = F.getEvoStructCost(s, def.id);
-        if (!this._payCost(cost, true)) return { ok: false, reason: 'RNA/DNA 不足' };
+        if (!this._payCost(cost, true)) return { ok: false, reason: '生物资源不足' };
         s.evo.structs[def.id] = (s.evo.structs[def.id] || 0) + 1;
-        this._syncEvoDiscovery();
-        res = { ok: true, count: s.evo.structs[def.id] };
-      } else if (type === 'evo_research') {
+        res = { ok: true, structId: def.id, count: s.evo.structs[def.id] };
+      } else if (type === 'evo_node') {
         if (s.era !== 0) return { ok: false, reason: '已离开史前演化阶段' };
-        const tDef = DATA.EVO_TECH_BY_ID[action.techId];
-        if (!tDef || !F.isEvoTechVisible(s, tDef)) return { ok: false, reason: '该细胞演化科技尚未解锁' };
-        const cost = F.getEvoTechCost(s, tDef.id);
-        if (!this._payCost(cost, true)) return { ok: false, reason: 'RNA/DNA 不足' };
-        if (!s.evo.techs) s.evo.techs = {};
-        s.evo.techs[tDef.id] = true;
-        this._syncEvoDiscovery();
-        this._log(`【细胞科研】突破「${tDef.name}」！`);
-        this._emitAudio('tech_researched', { techId: tDef.id, era: 0 });
-        res = { ok: true, techId: tDef.id };
-      } else if (type === 'evo_pulse') {
+        const ev = s.evo;
+        const n = DATA.EVO_NODE_BY_ID[action.nodeId];
+        if (!n) return { ok: false, reason: '未知演化节点' };
+        const gate = F.isEvoCrisisBlocking(ev);
+        if (gate) return { ok: false, reason: `请先渡过「${gate.title}」大灭绝危机` };
+        if (!F.isEvoNodeAvailable(ev, n)) return { ok: false, reason: '该节点前置未满足或已被互斥锁闭' };
+        const cost = F.getEvoNodeCost(s, n.id);
+        if (!this._payCost(cost, true)) return { ok: false, reason: '生物资源不足' };
+        const prevTier = F.getActiveEvoTier(ev);
+        ev.techs[n.id] = true;
+        if (!Array.isArray(ev.path)) ev.path = [];
+        if (!ev.path.includes(n.id)) ev.path.push(n.id);
+        if (Array.isArray(n.unlockRes)) {
+          for (const r of n.unlockRes) ev.unlockedRes[r] = true;
+        }
+        if (typeof n.ageMa === 'number') ev.ageMa = Math.min(ev.ageMa, n.ageMa);
+        ev.step = Object.keys(ev.techs).length;
+
+        if (n.isLeaf) {
+          const sp = DATA.SPECIES_BY_ID[n.species];
+          this._log(`🌟 【物种定型 · ${sp ? sp.name : n.name}】历经亿万年演化抵达终点形态，准备点燃智慧星火步入 Era 1！`);
+        } else if (n.group) {
+          const g = DATA.EVO_GROUPS[n.group];
+          this._log(`【进化分岔 · ${g ? g.title : n.group}】选择「${n.name}」！`);
+        } else {
+          this._log(`【演化突破】达成「${n.name}」！`);
+        }
+
+        const nextTier = F.getActiveEvoTier(ev);
+        if (nextTier.realm !== prevTier.realm) {
+          this._log(`【构造跃迁 · ${nextTier.title}】${nextTier.hint}`);
+        }
+        this._triggerEvoCrisisIfReady();
+        this._emitAudio('evo_node', { nodeId: n.id, isFork: !!n.group, isLeaf: !!n.isLeaf });
+        res = { ok: true, nodeId: n.id, tierChanged: nextTier.realm !== prevTier.realm, leafSpecies: n.isLeaf ? n.species : null };
+      } else if (type === 'evo_resolve_crisis') {
         if (s.era !== 0) return { ok: false, reason: '已离开史前演化阶段' };
-        if (!s.evo.techs || !s.evo.techs.sexual_reproduction) return { ok: false, reason: '需先研究「有性繁殖与基因重组」' };
-        if ((s.evo.pulseCd || 0) > 0) return { ok: false, reason: '诱变脉冲冷却中' };
+        const ev = s.evo;
+        if (!ev.activeCrisis) return { ok: false, reason: '当前无活跃灭绝危机' };
+        const cid = ev.activeCrisis;
+        const c = F.getEvoCrisisDef(cid, ev);
+        if (!c) return { ok: false, reason: '无效危机定义' };
+        if ((c.reqNodes || []).some(nid => !ev.techs[nid])) {
+          const names = (c.reqNodes || []).map(nid => (DATA.EVO_NODE_BY_ID[nid] ? DATA.EVO_NODE_BY_ID[nid].name : nid)).join('、');
+          return { ok: false, reason: `需先完成「${names}」方可应对本场危机` };
+        }
+        const cost = F.getEvoCrisisCost(s, cid);
+        if (!this._payCost(cost, true)) return { ok: false, reason: '应对危机所需生物资源不足' };
+        ev.resolvedCrises[cid] = true;
+        ev.activeCrisis = null;
+        this._log(`✅ 【渡过大灭绝 · ${c.title}】${c.rewardLog || '成功挺过地质剧变！'}`);
+        this._emitAudio('crisis_resolved', { crisisId: cid });
+        this._triggerEvoCrisisIfReady();
+        res = { ok: true, crisisId: cid };
+      } else if (type === 'evo_gene') {
+        if (s.era !== 0) return { ok: false, reason: '已离开史前演化阶段' };
+        const ev = s.evo;
+        if (!ev.techs || !ev.techs.rna_translation) return { ok: false, reason: '需先完成「合成蛋白质」解锁自由基因通道' };
+        if (action.reset) {
+          ev.geneAlloc = { replication: 0, synthesis: 0, bioenergy: 0 };
+          res = { ok: true, reset: true };
+        } else {
+          const chId = action.channelId;
+          if (!['replication', 'synthesis', 'bioenergy'].includes(chId)) return { ok: false, reason: '未知基因通道' };
+          const delta = Math.trunc(Number(action.delta) || 0);
+          if (!delta) return { ok: false, reason: '无效变动值' };
+          const total = F.getEvoTotalGenePoints(ev);
+          const used = F.getEvoUsedGenePoints(ev);
+          const cur = (ev.geneAlloc && ev.geneAlloc[chId]) || 0;
+          if (delta > 0) {
+            const add = Math.min(delta, Math.max(0, total - used));
+            if (add <= 0) return { ok: false, reason: '无剩余自由基因点' };
+            ev.geneAlloc[chId] = cur + add;
+          } else {
+            const sub = Math.min(-delta, cur);
+            if (sub <= 0) return { ok: false, reason: '该通道点数已为 0' };
+            ev.geneAlloc[chId] = cur - sub;
+          }
+          res = { ok: true, channelId: chId, value: ev.geneAlloc[chId] };
+        }
+      } else if (type === 'evo_hit_threat') {
+        if (s.era !== 0) return { ok: false, reason: '已离开史前演化阶段' };
+        res = this._hitEvoThreat(false);
+      } else if (type === 'evo_resolve_eco') {
+        if (s.era !== 0) return { ok: false, reason: '已离开史前演化阶段' };
+        const ev = s.evo;
+        if (!ev.ecoEvent) return { ok: false, reason: '当前无活跃生态奇遇' };
         const st = F.computeEvoStats(s);
-        const dnaRoom = Math.max(0, st.dnaCap - (s.evo.dna || 0));
-        const maxRnaSpend = Math.floor((s.evo.rna || 0) * 0.40);
-        const dnaGain = Math.min(dnaRoom, Math.floor(maxRnaSpend / 1.5));
-        if (dnaGain < 1) return { ok: false, reason: 'RNA 不足或 DNA 已满' };
-        const actualRnaCost = Math.ceil(dnaGain * 1.5);
-        if ((s.evo.rna || 0) < actualRnaCost) return { ok: false, reason: 'RNA 不足' };
-        s.evo.rna -= actualRnaCost;
-        s.evo.dna = Math.min(st.dnaCap, (s.evo.dna || 0) + dnaGain);
-        s.evo.pulseCd = 25;
-        this._syncEvoDiscovery();
-        this._log(`【诱变脉冲】耗 ${actualRnaCost} RNA 爆发固化 +${dnaGain} DNA！`);
-        res = { ok: true, rnaSpent: actualRnaCost, dnaGain };
-      } else if (type === 'evo_choose_branch') {
-        if (s.era !== 0) return { ok: false, reason: '已离开史前演化阶段' };
-        if (!s.evo.techs || !s.evo.techs.homeobox_reg) return { ok: false, reason: '需先完成细胞期「同源异形基因调控」方能进入生物界分化' };
-        const br = DATA.EVO_BRANCH_BY_ID[action.branchId];
-        if (!br || br.stage !== (s.evo.treeStage || 0)) return { ok: false, reason: '该演化分叉当前不可选' };
-        if (br.req) {
-          if (br.req.kingdom && s.evo.kingdom !== br.req.kingdom) return { ok: false, reason: '生物界不匹配' };
-          if (br.req.clade && s.evo.clade !== br.req.clade) return { ok: false, reason: '体腔/栖息支系不匹配' };
-          if (br.req.order && s.evo.order !== br.req.order) return { ok: false, reason: '纲目支系不匹配' };
+        const choices = F.computeEvoEcoEventChoices(s, st.caps);
+        const ch = choices[Number(action.choiceIdx)];
+        if (!ch) return { ok: false, reason: '无效生态选项' };
+        if (ch.cost && Object.keys(ch.cost).length > 0 && !this._payCost(ch.cost, true)) {
+          return { ok: false, reason: '生物资源不足' };
         }
-        const cost = F.getEvoBranchCost(s, br.id);
-        if (!this._payCost(cost, true)) return { ok: false, reason: 'DNA 不足' };
-        if (!Array.isArray(s.evo.history)) s.evo.history = [];
-        if (!s.evo.history.includes(br.id)) s.evo.history.push(br.id);
-        if (br.sets) Object.assign(s.evo, br.sets);
-        s.evo.treeStage = br.nextStage;
-        this._syncEvoDiscovery();
-        this._log(br.isLinear ? `【生命之树】达成谱系定型「${br.name}」！` : `【生命之树】确立演化分支「${br.name}」！`);
-        this._emitAudio('evo_branch', { branchId: br.id });
-        res = { ok: true, treeStage: s.evo.treeStage };
+        if (ch.kind === 'burst') {
+          ev.ecoBuff = { resId: ch.targetRes, mult: ch.mult, remainingSec: ch.duration, label: ch.label };
+          this._log(`【生态爆发】${ch.label}：${ch.summary}`);
+        } else if (ch.kind === 'momentum') {
+          const cap = DATA.ECO_MOMENTUM_CAPS[ch.momKey] || 0.14;
+          const cur = (ev.ecoMomentum && ev.ecoMomentum[ch.momKey]) || 0;
+          if (cur < cap - 1e-6) {
+            ev.ecoMomentum[ch.momKey] = Math.min(cap, Math.round((cur + ch.momAdd) * 1000) / 1000);
+            this._log(`【生态动量】${ch.label}（当前累计 +${Math.round(ev.ecoMomentum[ch.momKey] * 100)}%，Era 0 内生效）`);
+          } else {
+            ev[ch.fallbackRes] = Math.min(st.caps[ch.fallbackRes] || 60, (ev[ch.fallbackRes] || 0) + ch.fallbackAmt);
+            this._log(`【生态动量已封顶】转为收获 +${ch.fallbackAmt} ${DATA.EVO_RES_BY_ID[ch.fallbackRes].name}！`);
+          }
+        } else if (ch.kind === 'instant') {
+          for (const [rk, rv] of Object.entries(ch.grants || {})) {
+            ev[rk] = Math.min(st.caps[rk] || 60, (ev[rk] || 0) + rv);
+          }
+          this._log(`【生态采集】${ch.summary}`);
+        }
+        ev.ecoEvent = null;
+        ev.ecoEventCooldown = 50 + Math.floor(this._rand() * 25);
+        res = { ok: true, choiceKind: ch.kind };
       } else if (type === 'evo_awaken') {
-        if (s.era !== 0 || !s.evo.techs || !s.evo.techs.homeobox_reg || (s.evo.treeStage || 0) < 4) {
-          return { ok: false, reason: '尚未抵达神经觉醒阶段' };
+        if (s.era !== 0) return { ok: false, reason: '已离开史前演化阶段' };
+        const ev = s.evo;
+        const leafId = F.getEvoLeafSpecies(ev);
+        if (!leafId) return { ok: false, reason: '请先在进化树抵达终点物种节点' };
+        if (ev.activeCrisis) {
+          const c = F.getEvoCrisisDef(ev.activeCrisis, ev);
+          return { ok: false, reason: `请先渡过「${c ? c.title : ev.activeCrisis}」大灭绝危机` };
         }
-        const cands = DATA.getCandidatesForEvolution(s.evo.kingdom, s.evo.medium, s.evo.genusId, s.evo.speciesPool);
-        const picked = cands.find(c => c.id === action.speciesId) || cands[0];
-        if (!picked) return { ok: false, reason: '无匹配物种' };
-        const cost = F.getAwakenCost(s);
-        if (!this._payCost(cost, true)) return { ok: false, reason: 'RNA/DNA 不足' };
-        this._enterEra1WithOrigin(picked.id, action.habitat, action.planetAffixId);
-        res = { ok: true, speciesId: picked.id };
+        this._enterEra1WithOrigin(leafId, action.habitat, action.planetAffixId);
+        res = { ok: true, speciesId: leafId };
       } else if (type === 'skip_evolution') {
         if (s.era !== 0) return { ok: false, reason: '已处于文明阶段' };
         this._enterEra1WithOrigin(action.speciesId || 'homo_sapiens', action.habitat, action.planetAffixId);

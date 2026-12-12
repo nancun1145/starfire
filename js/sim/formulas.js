@@ -14,62 +14,278 @@
   function clamp(v, lo, hi) { return v < lo ? lo : (v > hi ? hi : v); }
 
   // =========================================================================
-  // 0. Era 0 史前演化数学公式（8 渐进细胞结构 × 9 全物种统一细胞科技 × 4 层生命之树）
+  // 0. Era 0 史前演化完整纯逻辑公式（5 生物资源 × 40 座 3 阶身体构造 × 97 古生物节点 × 6 大灭绝危机 × 3 基因通道）
   // =========================================================================
-  function isEvoStructUnlocked(state, def) {
-    if (!def) return false;
-    const ev = state.evo || {};
-    const structs = ev.structs || {};
-    if ((structs[def.id] || 0) > 0) return true;
-    const rule = def.unlockRule;
-    if (!rule) return true;
-    if (rule.type === 'peak_rna') return Math.max(ev.peakRna || 0, ev.rna || 0) >= rule.value;
-    if (rule.type === 'peak_dna') return Math.max(ev.peakDna || 0, ev.dna || 0) >= rule.value;
-    if (rule.type === 'struct') return (structs[rule.id] || 0) >= (rule.count || 1);
-    if (rule.type === 'tech') return !!(ev.techs && ev.techs[rule.id]);
+  // 预索引高频 Era 0 查询（0 副作用，100% 数值等价，显著提升 100× 倍速与压测性能）
+  const _EVO_KINGDOM_NODES = DATA.EVO_NODES.filter(n => !!n.setsKingdom);
+  const _EVO_LEAF_NODES = DATA.EVO_NODES.filter(n => n.isLeaf && !!n.species);
+  const _EVO_GROUP_NODES = {};
+  const _EVO_FLAG_NODES = {};
+  for (const _n of DATA.EVO_NODES) {
+    if (_n.group) {
+      if (!_EVO_GROUP_NODES[_n.group]) _EVO_GROUP_NODES[_n.group] = [];
+      _EVO_GROUP_NODES[_n.group].push(_n.id);
+    }
+    if (Array.isArray(_n.flags)) {
+      for (const _fl of _n.flags) {
+        if (!_EVO_FLAG_NODES[_fl]) _EVO_FLAG_NODES[_fl] = [];
+        _EVO_FLAG_NODES[_fl].push(_n.id);
+      }
+    }
+  }
+
+  function getEvoKingdom(ev) {
+    if (!ev || !ev.techs) return null;
+    for (const n of _EVO_KINGDOM_NODES) {
+      if (ev.techs[n.id]) return n.setsKingdom;
+    }
+    return null;
+  }
+
+  function hasEvoFlag(ev, flag) {
+    if (!ev || !ev.techs) return false;
+    const ids = _EVO_FLAG_NODES[flag];
+    if (!ids) return false;
+    for (const id of ids) {
+      if (ev.techs[id]) return true;
+    }
     return false;
   }
 
-  function isEvoTechVisible(state, def) {
-    if (!def) return false;
-    const ev = state.evo || {};
-    const techs = ev.techs || {};
-    if (techs[def.id]) return false;
-    if (def.reqTechs) {
-      for (const reqId of def.reqTechs) {
-        if (!techs[reqId]) return false;
+  function getEvoLeafSpecies(ev) {
+    if (!ev || !ev.techs) return null;
+    for (const n of _EVO_LEAF_NODES) {
+      if (ev.techs[n.id]) return n.species;
+    }
+    return null;
+  }
+
+  function getActiveEvoTier(ev) {
+    const titles = DATA.STRUCTURE_REALM_TITLES;
+    if (!hasEvoFlag(ev, 'multicell')) return Object.assign({ realm: 'cell' }, titles.cell);
+    const k = getEvoKingdom(ev) || 'animal';
+    const t = (ev && ev.techs) || {};
+    if (k === 'plant') {
+      if (t.plant_vascular || t.kelp_forest) return Object.assign({ realm: 'plant_adv' }, titles.plant_adv);
+      return Object.assign({ realm: 'plant_early' }, titles.plant_early);
+    }
+    if (k === 'fungi') {
+      if (t.fungi_prototaxites || t.fungi_woodrot || t.lichen_rock || t.lichen_extreme) {
+        return Object.assign({ realm: 'fungi_adv' }, titles.fungi_adv);
+      }
+      return Object.assign({ realm: 'fungi_early' }, titles.fungi_early);
+    }
+    if (t.mam_cetacean || t.mol_cephalopod || t.arth_sea || t.crust_armor || t.crust_tide) {
+      return Object.assign({ realm: 'animal_sea' }, titles.animal_sea);
+    }
+    if (t.tetrapod_land || t.arth_land) {
+      return Object.assign({ realm: 'animal_land' }, titles.animal_land);
+    }
+    return Object.assign({ realm: 'animal_early' }, titles.animal_early);
+  }
+
+  function getEvoEffects(ev) {
+    const fx = {};
+    for (const [k, rule] of Object.entries(DATA.EFFECT_RULES)) {
+      fx[k] = rule === 'mul' ? 1 : (rule === 'flag' ? false : (DATA.EFFECT_DEFAULTS[k] || 0));
+    }
+    const t = (ev && ev.techs) || {};
+    for (const n of DATA.EVO_NODES) {
+      if (!t[n.id] || !n.effects) continue;
+      for (const [k, v] of Object.entries(n.effects)) {
+        const rule = DATA.EFFECT_RULES[k] || 'mul';
+        if (rule === 'mul') fx[k] *= v;
+        else if (rule === 'add') fx[k] += v;
+        else if (rule === 'max') fx[k] = Math.max(fx[k], v);
+        else if (rule === 'flag') fx[k] = fx[k] || !!v;
       }
     }
-    if (def.reqStruct) {
-      const structs = ev.structs || {};
-      if ((structs[def.reqStruct.id] || 0) < (def.reqStruct.count || 1)) return false;
+    return fx;
+  }
+
+  function getEvoCrisisDef(cid, ev) {
+    const base = DATA.EVO_CRISES[cid];
+    if (!base) return null;
+    const t = (ev && ev.techs) || {};
+    const k = getEvoKingdom(ev);
+    if (base.variantKind === 'anoxia_plant' && k === 'plant') {
+      return Object.assign({}, base, {
+        penaltyRates: { atp: 0.85, biomass: 0.90 },
+        penaltyDesc: '海藻自己会释放氧气：仅 ATP -15%、生物质 -10%'
+      });
     }
-    if (def.reqTreeStage !== undefined && (ev.treeStage || 0) < def.reqTreeStage) return false;
-    return true;
+    if (base.variantKind === 'permian_lichen' && t.fungi_lichen) {
+      return Object.assign({}, base, {
+        penaltyRates: { rna: 0.80, dna: 0.80, protein: 0.80, atp: 0.80, biomass: 0.80 },
+        penaltyDesc: '地衣极耐严酷逆境：所有产出仅 -20%'
+      });
+    }
+    if (base.variantKind === 'impact_fungi_ptero') {
+      if (k === 'fungi') {
+        return Object.assign({}, base, {
+          title: '白垩纪末小行星（真菌的腐木盛宴）',
+          penaltyDesc: '撞击黑夜古木成片倒伏：真菌生物质反增 +30%！',
+          desc: '尘埃遮日令林木与巨兽成片消亡——对分解者真菌而言，这是遍地养分的黄金盛宴！',
+          resolveCost: { dna: 320, atp: 360, biomass: 290 },
+          penaltyRates: { biomass: 1.30 },
+          rewardAdd: 0.09,
+          rewardLog: '在撞击后的黑暗里大快朵颐！真菌铺满大地，Era 0 危机适应总产出 +9%。'
+        });
+      }
+      if (t.sau_pterosaur) {
+        return Object.assign({}, base, {
+          title: '白垩纪末小行星（翼龙严峻考验）',
+          penaltyDesc: '大型滑翔生态位断粮：全产出重挫 -55%！',
+          resolveCost: { dna: 640, atp: 720, biomass: 580 },
+          penaltyRates: { rna: 0.45, dna: 0.45, protein: 0.45, atp: 0.45, biomass: 0.45 }
+        });
+      }
+    }
+    return base;
+  }
+
+  function getPendingEvoCrisis(ev) {
+    if (!ev || !ev.techs) return null;
+    const resolved = ev.resolvedCrises || {};
+    const ordered = Array.isArray(ev.path) && ev.path.length ? ev.path : Object.keys(ev.techs);
+    for (const nid of ordered) {
+      if (!ev.techs[nid]) continue;
+      const n = DATA.EVO_NODE_BY_ID[nid];
+      const cid = n && n.crisis;
+      if (!cid || resolved[cid]) continue;
+      const c = getEvoCrisisDef(cid, ev);
+      if (!c) continue;
+      if ((c.requires || []).every(r => !!resolved[r])) return cid;
+    }
+    return null;
+  }
+
+  function isEvoCrisisBlocking(ev) {
+    if (!ev || !ev.activeCrisis) return null;
+    const c = getEvoCrisisDef(ev.activeCrisis, ev);
+    return (c && c.gate) ? c : null;
+  }
+
+  function getEvoGroupChoice(ev, groupId) {
+    const t = (ev && ev.techs) || {};
+    const ids = _EVO_GROUP_NODES[groupId];
+    if (!ids) return null;
+    for (const id of ids) {
+      if (t[id]) return id;
+    }
+    return null;
+  }
+
+  function isEvoNodeLocked(ev, nodeOrId, visited) {
+    const n = typeof nodeOrId === 'string' ? DATA.EVO_NODE_BY_ID[nodeOrId] : nodeOrId;
+    const t = (ev && ev.techs) || {};
+    if (!n || t[n.id]) return false;
+    if (n.group) {
+      const c = getEvoGroupChoice(ev, n.group);
+      if (c && c !== n.id) return true;
+    }
+    if (n.kingdom) {
+      const k = getEvoKingdom(ev);
+      if (k && k !== n.kingdom) return true;
+    }
+    const seen = visited || new Set();
+    if (seen.has(n.id)) return false;
+    seen.add(n.id);
+    for (const pid of (n.prereqs || [])) {
+      if (isEvoNodeLocked(ev, pid, seen)) return true;
+    }
+    return false;
+  }
+
+  function getEvoNodeLockReason(ev, nodeOrId, visited) {
+    const n = typeof nodeOrId === 'string' ? DATA.EVO_NODE_BY_ID[nodeOrId] : nodeOrId;
+    const t = (ev && ev.techs) || {};
+    if (!n || t[n.id]) return '';
+    if (n.group) {
+      const c = getEvoGroupChoice(ev, n.group);
+      if (c && c !== n.id) {
+        const cNode = DATA.EVO_NODE_BY_ID[c];
+        const g = DATA.EVO_GROUPS[n.group];
+        return `已在「${g ? g.title : n.group}」选择了「${cNode ? cNode.name : c}」`;
+      }
+    }
+    if (n.kingdom) {
+      const k = getEvoKingdom(ev);
+      if (k && k !== n.kingdom) {
+        return `已在生命大分岔选择了「${DATA.KINGDOM_NAMES[k] || k}」`;
+      }
+    }
+    const seen = visited || new Set();
+    if (seen.has(n.id)) return '';
+    seen.add(n.id);
+    for (const pid of (n.prereqs || [])) {
+      const r = getEvoNodeLockReason(ev, pid, seen);
+      if (r) return r;
+    }
+    return '';
+  }
+
+  function isEvoNodeAvailable(ev, nodeOrId, ignoreGate) {
+    const n = typeof nodeOrId === 'string' ? DATA.EVO_NODE_BY_ID[nodeOrId] : nodeOrId;
+    const t = (ev && ev.techs) || {};
+    if (!n || t[n.id] || isEvoNodeLocked(ev, n)) return false;
+    if (!ignoreGate && isEvoCrisisBlocking(ev)) return false;
+    if (n.kingdom && getEvoKingdom(ev) !== n.kingdom) return false;
+    return (n.prereqs || []).every(pid => !!t[pid]);
+  }
+
+  function getEvoSpeciesRouteStatus(ev, speciesId) {
+    const leaf = DATA.LEAF_BY_SPECIES[speciesId];
+    if (!leaf) return { status: 'locked', reason: '未在进化树登记', stepsLeft: 99 };
+    const t = (ev && ev.techs) || {};
+    if (t[leaf.id]) return { status: 'determined', reason: '', stepsLeft: 0 };
+    if (isEvoNodeLocked(ev, leaf)) {
+      return { status: 'locked', reason: getEvoNodeLockReason(ev, leaf), stepsLeft: 99 };
+    }
+    const chain = DATA.getPathToEvoNode(leaf.id);
+    const rem = chain.filter(id => !t[id]);
+    return { status: 'reachable', reason: '', stepsLeft: rem.length };
+  }
+
+  function isEvoStructUnlocked(ev, def) {
+    if (!def || !ev) return false;
+    const tierInfo = getActiveEvoTier(ev);
+    if (def.eraTier !== tierInfo.tier || def.realm !== tierInfo.realm) return false;
+    const cond = def.unlockCond;
+    if (!cond || cond.type === 'always') return true;
+    const structs = ev.structs || {};
+    const t = ev.techs || {};
+    if (cond.type === 'struct_or_node') {
+      return (structs[cond.structId] || 0) >= (cond.count || 1) || !!t[cond.nodeId];
+    }
+    if (cond.type === 'nodes') {
+      return (cond.nodes || []).every(nid => !!t[nid]);
+    }
+    if (cond.type === 'realm') return tierInfo.realm === cond.realm;
+    return false;
   }
 
   function getEvoStructScale(state, def) {
-    const techs = (state.evo && state.evo.techs) || {};
-    if (def.reducedScaleTech && techs[def.reducedScaleTech]) return def.reducedScale;
-    return def.scale;
+    const fx = getEvoEffects(state.evo);
+    const delta = Math.max(0.08, (def.scale - 1) * fx.scale + PRESTIGE.getCreepDelta(state.prestige));
+    return Math.round((1 + delta) * 1000) / 1000;
   }
 
   function getEvoStructCost(state, structId) {
     const def = DATA.EVO_STRUCT_BY_ID[structId];
     if (!def) return {};
-    const n = (state.evo && state.evo.structs && state.evo.structs[structId]) || 0;
-    const effScale = getEvoStructScale(state, def);
-    const mult = PRESTIGE.getEvoCostMult(state.prestige);
+    const owned = (state.evo && state.evo.structs && state.evo.structs[structId]) || 0;
+    const factor = Math.pow(getEvoStructScale(state, def), owned) * PRESTIGE.getEvoCostMult(state.prestige);
     const out = {};
     for (const [k, base] of Object.entries(def.baseCost)) {
-      out[k] = Math.max(1, Math.round(base * Math.pow(effScale, n) * mult));
+      out[k] = Math.max(1, Math.ceil(base * factor));
     }
     return out;
   }
 
-  function getEvoTechCost(state, techId) {
-    const def = DATA.EVO_TECH_BY_ID[techId];
-    if (!def) return {};
+  function getEvoNodeCost(state, nodeId) {
+    const def = DATA.EVO_NODE_BY_ID[nodeId];
+    if (!def || !def.cost) return {};
     const mult = PRESTIGE.getEvoCostMult(state.prestige);
     const out = {};
     for (const [k, v] of Object.entries(def.cost)) {
@@ -78,81 +294,258 @@
     return out;
   }
 
-  function getEvoBranchCost(state, branchId) {
-    const def = DATA.EVO_BRANCH_BY_ID[branchId];
-    if (!def) return {};
+  function getEvoCrisisCost(state, crisisId) {
+    const c = getEvoCrisisDef(crisisId, state.evo);
+    if (!c || !c.resolveCost) return {};
     const mult = PRESTIGE.getEvoCostMult(state.prestige);
     const out = {};
-    for (const [k, v] of Object.entries(def.cost)) {
+    for (const [k, v] of Object.entries(c.resolveCost)) {
       out[k] = Math.max(1, Math.round(v * mult));
     }
     return out;
   }
 
-  function getAwakenCost(state) {
-    const mult = PRESTIGE.getEvoCostMult(state.prestige);
-    const ganglia = (state.evo && state.evo.structs && state.evo.structs.neural_ganglion) || 0;
-    const ganglionDiscount = Math.max(0.76, 1 - ganglia * 0.06);
-    return {
-      rna: Math.max(20, Math.round(DATA.AWAKEN_COST.rna * mult * ganglionDiscount)),
-      dna: Math.max(20, Math.round(DATA.AWAKEN_COST.dna * mult * ganglionDiscount))
-    };
+  function getEvoTotalGenePoints(ev) {
+    const structs = (ev && ev.structs) || {};
+    let total = 0;
+    for (const d of DATA.EVO_STRUCTURES) {
+      if (d.genePts) total += (structs[d.id] || 0) * d.genePts;
+    }
+    return total;
+  }
+
+  function getEvoUsedGenePoints(ev) {
+    const g = (ev && ev.geneAlloc) || {};
+    return (g.replication || 0) + (g.synthesis || 0) + (g.bioenergy || 0);
+  }
+
+  function getEvoDefenseLevel(ev) {
+    const structs = (ev && ev.structs) || {};
+    let lv = 0;
+    for (const d of DATA.EVO_STRUCTURES) {
+      if (d.defenseLv) lv += (structs[d.id] || 0) * d.defenseLv;
+    }
+    return lv;
+  }
+
+  function getEvoClickMult(ev) {
+    const fx = getEvoEffects(ev);
+    const structs = (ev && ev.structs) || {};
+    let bonus = 1;
+    for (const d of DATA.EVO_STRUCTURES) {
+      if (d.clickPct) bonus += (structs[d.id] || 0) * d.clickPct;
+    }
+    return bonus * fx.click;
+  }
+
+  function getEvoLootMult(ev) {
+    const fx = getEvoEffects(ev);
+    const structs = (ev && ev.structs) || {};
+    let bonus = 1;
+    for (const d of DATA.EVO_STRUCTURES) {
+      if (d.lootPct) bonus += (structs[d.id] || 0) * d.lootPct;
+    }
+    return bonus * fx.loot;
+  }
+
+  function computeEvoEcoEventChoices(state, caps) {
+    const ev = state.evo;
+    if (!ev || !ev.ecoEvent) return [];
+    const def = DATA.EVO_ECO_EVENT_BY_ID[ev.ecoEvent.id];
+    if (!def) return [];
+    const unlocked = ev.unlockedRes || { rna: true, dna: true };
+    const pickUnlocked = (prefs) => prefs.find(r => !!unlocked[r]) || 'rna';
+    const amt = (r, pct, minV) => Math.max(minV, Math.round((caps[r] || 60) * pct));
+    const burstTarget = def.burstRes === 'all' ? 'all' : pickUnlocked([def.burstRes, 'rna']);
+    const burstPay = pickUnlocked(['protein', 'dna', 'rna']);
+    const permPay = pickUnlocked(['dna', 'rna']);
+    const safe1 = pickUnlocked(['dna', 'rna']);
+    const safe2 = pickUnlocked(['protein', 'atp', 'rna']);
+    const burstName = burstTarget === 'all' ? '全资源' : DATA.EVO_RES_BY_ID[burstTarget].name;
+    const burstPct = burstTarget === 'all' ? 12 : 24;
+    const safeAmt1 = amt(safe1, 0.06, 4);
+    const safeAmt2 = amt(safe2, 0.055, 4);
+
+    return [
+      {
+        idx: 0,
+        label: def.burstLabel,
+        tag: '60s 爆发',
+        summary: `60 秒内 ${burstName} 产出 +${burstPct}%`,
+        cost: { [burstPay]: amt(burstPay, 0.09, 5) },
+        kind: 'burst',
+        targetRes: burstTarget,
+        mult: 1 + burstPct / 100,
+        duration: 60
+      },
+      {
+        idx: 1,
+        label: def.permLabel,
+        tag: '永久动量',
+        summary: `Era 0 内永久叠加动量（上限封顶防膨胀）`,
+        cost: { [permPay]: amt(permPay, 0.08, 4) },
+        kind: 'momentum',
+        momKey: def.permKey === 'biomass' && !unlocked.biomass ? 'rna' : (def.permKey === 'atp' && !unlocked.atp ? 'dna' : def.permKey),
+        momAdd: def.permAdd,
+        fallbackRes: safe1,
+        fallbackAmt: safeAmt1
+      },
+      {
+        idx: 2,
+        label: '稳健采集游离养分',
+        tag: '零风险',
+        summary: `立刻获得 +${safeAmt1} ${DATA.EVO_RES_BY_ID[safe1].name}、+${safeAmt2} ${DATA.EVO_RES_BY_ID[safe2].name}`,
+        cost: {},
+        kind: 'instant',
+        grants: safe1 === safe2 ? { [safe1]: safeAmt1 + safeAmt2 } : { [safe1]: safeAmt1, [safe2]: safeAmt2 }
+      }
+    ];
   }
 
   function computeEvoStats(state) {
     const ev = state.evo || {};
-    const s = ev.structs || {};
-    const et = ev.techs || {};
-    const mem = s.membrane || 0;
-    const org = s.organelles || 0;
-    const nuc = s.nucleus || 0;
-    const euk = s.eukaryote || 0;
-    const mito = s.mitochondria || 0;
-    const golgi = s.golgi || 0;
-    const tissue = s.tissue || 0;
-    const ganglia = s.neural_ganglion || 0;
-
+    const structs = ev.structs || {};
+    const fx = getEvoEffects(ev);
+    const tierInfo = getActiveEvoTier(ev);
+    const kingdom = getEvoKingdom(ev);
+    const isMulticell = hasEvoFlag(ev, 'multicell');
+    const leafSpeciesId = getEvoLeafSpecies(ev);
     const speedMult = PRESTIGE.getEvoSpeedMult(state.prestige);
-    const mitoPower = et.homeostasis ? 1.35 : 1.0;
-    const memBaseMult = et.endosymbiosis ? 1.20 : 1.0;
-    const totalCapMult = et.encephalization ? 1.25 : 1.0;
+    const storeMult = PRESTIGE.getStorageMult(state.prestige);
+    const season = DATA.EVO_SEASONS[(ev.seasonIdx || 0) % DATA.EVO_SEASONS.length];
 
-    // 1. RNA 与 DNA 双上限（线粒体回溯放大所有已建细胞膜与真核核膜！）
-    const memEach = (14 + mito * 8 * mitoPower) * memBaseMult;
-    const eukEach = (22 + mito * 14 * mitoPower) * memBaseMult;
-    const rnaCap = Math.round((24 + mem * memEach + golgi * 24 + tissue * 36 + ganglia * 95) * totalCapMult);
-    const dnaCap = Math.round((20 + euk * eukEach + golgi * 20 + tissue * 52 + ganglia * 95) * totalCapMult);
+    // 1. 危机与天敌袭扰
+    const activeCrisisDef = ev.activeCrisis ? getEvoCrisisDef(ev.activeCrisis, ev) : null;
+    let threatDrainFactor = 1.0;
+    if (ev.activeThreat && ev.activeThreat.hp > 0) {
+      let drainPct = (ev.activeThreat.drainPct || 0.18) * fx.drain;
+      for (const d of DATA.EVO_STRUCTURES) {
+        if (d.drainMult && (structs[d.id] || 0) > 0) {
+          drainPct *= Math.pow(d.drainMult, Math.min(6, structs[d.id]));
+        }
+      }
+      threatDrainFactor = 1 - Math.max(0.03, Math.min(0.45, drainPct));
+    }
 
-    // 2. RNA 自动合成速率
-    const globalEvoMult = (1 + golgi * 0.14) * (et.chemotaxis ? 1.28 : 1.0) * (et.encephalization ? 1.35 : 1.0) * speedMult;
-    const orgBase = 0.95 + (et.sexual_reproduction ? 0.75 : 0);
-    const orgTechMult = et.ribozyme_catalysis ? 1.35 : 1.0;
-    const rnaGross = org * orgBase * orgTechMult * (1 + mito * 0.16 * mitoPower) * globalEvoMult;
+    // 2. 全局乘区（三阶所有已建构造合并单一加法池 + 节点 global + 已渡过危机加法池上限 +40% + 生态动量/限时 buff）
+    let structGlobalAdd = 0;
+    for (const d of DATA.EVO_STRUCTURES) {
+      if (d.globalPct && (structs[d.id] || 0) > 0) {
+        structGlobalAdd += structs[d.id] * d.globalPct;
+      }
+    }
+    let crisisAdd = 0;
+    for (const [cid, done] of Object.entries(ev.resolvedCrises || {})) {
+      if (!done) continue;
+      const cd = getEvoCrisisDef(cid, ev);
+      if (cd && cd.rewardAdd) crisisAdd += cd.rewardAdd;
+    }
+    const mom = ev.ecoMomentum || {};
+    const ecoGlobalMom = Math.min(DATA.ECO_MOMENTUM_CAPS.global, mom.global || 0);
+    const ecoBuffAll = (ev.ecoBuff && ev.ecoBuff.remainingSec > 0 && ev.ecoBuff.resId === 'all') ? ev.ecoBuff.mult : 1.0;
 
-    // 3. RNA -> DNA 自动转录与组织复制（严格 RNA 守恒，0 RNA 绝不白嫖 DNA！）
-    const nucBurnPer = et.dna_proofreading ? 1.35 : 1.80;
-    const desiredRnaBurn = (nuc * nucBurnPer + tissue * 1.10) * speedMult;
-    const rnaStock = ev.rna || 0;
-    const canSustain = rnaGross >= desiredRnaBurn || rnaStock > 0.5;
-    const rnaRatio = desiredRnaBurn <= 0 ? 0 : (canSustain ? 1.0 : clamp(rnaGross / desiredRnaBurn, 0, 1));
-    const rnaBurn = desiredRnaBurn * rnaRatio;
+    const globalMult = (1 + structGlobalAdd) * fx.global * (1 + Math.min(0.40, crisisAdd)) * (1 + ecoGlobalMom) * ecoBuffAll * threatDrainFactor * speedMult;
 
-    const dnaTechMult = (et.dna_proofreading ? 1.25 : 1.0) * (et.homeobox_reg ? 1.85 : 1.0);
-    const dnaRate = (nuc * 0.85 + tissue * 1.25) * dnaTechMult * (1 + mito * 0.20 * mitoPower + ganglia * 0.18) * globalEvoMult * rnaRatio;
-    const rnaNet = rnaGross - rnaBurn;
+    // 3. 5 资源上限（三阶所有已建构造永久累加！）
+    const gene = ev.geneAlloc || {};
+    const bioCapMult = 1 + (gene.bioenergy || 0) * 0.04;
+    const baseCaps = {
+      rna: DATA.EVO_RES_BY_ID.rna.baseCap,
+      dna: DATA.EVO_RES_BY_ID.dna.baseCap,
+      protein: DATA.EVO_RES_BY_ID.protein.baseCap,
+      atp: DATA.EVO_RES_BY_ID.atp.baseCap,
+      biomass: DATA.EVO_RES_BY_ID.biomass.baseCap
+    };
+    let structCapAll = 1.0;
+    for (const d of DATA.EVO_STRUCTURES) {
+      const cnt = structs[d.id] || 0;
+      if (!cnt) continue;
+      if (d.caps) {
+        for (const [k, v] of Object.entries(d.caps)) baseCaps[k] += cnt * v * storeMult;
+      }
+      if (d.capAllPct) structCapAll += cnt * d.capAllPct * storeMult;
+    }
+    const ecoCapMult = 1 + Math.min(DATA.ECO_MOMENTUM_CAPS.cap, mom.cap || 0);
+    const capMult = fx.cap_all * bioCapMult * structCapAll * ecoCapMult;
+    const caps = {};
+    for (const r of DATA.EVO_RESOURCES) {
+      caps[r.id] = Math.round(baseCaps[r.id] * capMult);
+    }
 
-    const clickRna = Math.round((1.5 + mito * 0.6 * mitoPower) * (et.ribozyme_catalysis ? 1.45 : 1.0) * (et.sexual_reproduction ? 1.25 : 1.0) * speedMult * 10) / 10;
+    // 4. 5 资源产率（三阶所有已建构造永久累加 + 基因通道 + 季节 + 节点效果 + 危机减产/真菌增产）
+    const baseRates = { rna: 0, dna: 0, protein: 0, atp: 0, biomass: 0 };
+    for (const d of DATA.EVO_STRUCTURES) {
+      const cnt = structs[d.id] || 0;
+      if (!cnt || !d.rates) continue;
+      for (const [k, v] of Object.entries(d.rates)) baseRates[k] += cnt * v;
+    }
+    const repBoost = 1 + (gene.replication || 0) * 0.08;
+    const synBoost = 1 + (gene.synthesis || 0) * 0.09;
+    const nrgBoost = 1 + (gene.bioenergy || 0) * 0.10;
+
+    const crisisPen = (resId) => {
+      if (!activeCrisisDef || !activeCrisisDef.penaltyRates || activeCrisisDef.penaltyRates[resId] == null) return 1.0;
+      if (activeCrisisDef.immuneEffect && fx[activeCrisisDef.immuneEffect]) return 1.0;
+      return activeCrisisDef.penaltyRates[resId];
+    };
+    const ecoRes = (resId) => {
+      const m = 1 + Math.min(DATA.ECO_MOMENTUM_CAPS[resId] || 0.14, mom[resId] || 0);
+      const b = (ev.ecoBuff && ev.ecoBuff.remainingSec > 0 && ev.ecoBuff.resId === resId) ? ev.ecoBuff.mult : 1.0;
+      return m * b;
+    };
+
+    const rates = {
+      rna:     baseRates.rna     * repBoost * season.rnaMult * fx.rate_rna     * crisisPen('rna')     * ecoRes('rna')     * globalMult,
+      dna:     baseRates.dna     * repBoost                  * fx.rate_dna     * crisisPen('dna')     * ecoRes('dna')     * globalMult,
+      protein: baseRates.protein * synBoost * season.atpMult * fx.rate_protein * crisisPen('protein') * ecoRes('protein') * globalMult,
+      atp:     baseRates.atp     * nrgBoost * season.atpMult * fx.rate_atp     * crisisPen('atp')     * ecoRes('atp')     * globalMult,
+      biomass: baseRates.biomass * synBoost                  * fx.rate_biomass * crisisPen('biomass') * ecoRes('biomass') * globalMult
+    };
+
+    // 5. 手动采集数值（严格前置原料守恒）
+    const clickMult = getEvoClickMult(ev);
+    const clickRna = Math.round(fx.click_rna_base * clickMult * speedMult * 100) / 100;
+    const dnaClickCost = Math.round(2 * fx.dna_click_cost * 100) / 100;
+    const dnaClickGain = Math.round(fx.dna_click_gain * clickMult * 100) / 100;
+    const proteinClickGain = Math.round(1.1 * clickMult * 100) / 100;
+    const biomassClickGain = Math.round(1.4 * clickMult * 100) / 100;
+
+    // 6. 当前形态与地质场景信息
+    let stageLabel = 'RNA 世界';
+    let sceneKey = 'map_ep1_hadean';
+    let maxTierSeen = -1;
+    for (const n of DATA.EVO_NODES) {
+      if (!ev.techs || !ev.techs[n.id]) continue;
+      if (n.stageLabel && (n.tier || 0) >= maxTierSeen) {
+        maxTierSeen = n.tier || 0;
+        stageLabel = n.stageLabel;
+      }
+      if (n.scene) sceneKey = n.scene;
+    }
+    if (activeCrisisDef && activeCrisisDef.scene) sceneKey = activeCrisisDef.scene;
 
     return {
-      rnaCap,
-      dnaCap,
-      rnaGross,
-      rnaBurn,
-      rnaNet,
-      dnaRate,
+      caps,
+      rates,
+      globalMult: Math.round(globalMult * 100) / 100,
       clickRna,
-      memEach: Math.round(memEach),
-      eukEach: Math.round(eukEach)
+      dnaClickCost,
+      dnaClickGain,
+      proteinClickGain,
+      biomassClickGain,
+      tierInfo,
+      kingdom,
+      isMulticell,
+      leafSpeciesId,
+      stageLabel,
+      sceneKey,
+      ageMa: typeof ev.ageMa === 'number' ? ev.ageMa : 4000,
+      season,
+      activeCrisisDef,
+      threatDrainFactor,
+      defenseLv: getEvoDefenseLevel(ev),
+      totalGenePts: getEvoTotalGenePoints(ev),
+      usedGenePts: getEvoUsedGenePoints(ev)
     };
   }
 
@@ -1361,13 +1754,30 @@
 
   return {
     clamp,
+    getEvoKingdom,
+    hasEvoFlag,
+    getEvoLeafSpecies,
+    getActiveEvoTier,
+    getEvoEffects,
+    getEvoCrisisDef,
+    getPendingEvoCrisis,
+    isEvoCrisisBlocking,
+    getEvoGroupChoice,
+    isEvoNodeLocked,
+    getEvoNodeLockReason,
+    isEvoNodeAvailable,
+    getEvoSpeciesRouteStatus,
     isEvoStructUnlocked,
-    isEvoTechVisible,
     getEvoStructScale,
     getEvoStructCost,
-    getEvoTechCost,
-    getEvoBranchCost,
-    getAwakenCost,
+    getEvoNodeCost,
+    getEvoCrisisCost,
+    getEvoTotalGenePoints,
+    getEvoUsedGenePoints,
+    getEvoDefenseLevel,
+    getEvoClickMult,
+    getEvoLootMult,
+    computeEvoEcoEventChoices,
     computeEvoStats,
     getMaxCharterSlots,
     getActiveResonances,
