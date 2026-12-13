@@ -1,0 +1,2541 @@
+{
+  "generatedAtUtc": "2026-12-13T07:17:11.729Z",
+  "totalSamples": 61,
+  "assertionsPassed": 10,
+  "assertionsTotal": 10,
+  "assertions": [
+    {
+      "name": "1. River locked (C01) vs barter_law-only (C02): both S0, interaction eligibility distinct, zero-spoiler label",
+      "pass": true
+    },
+    {
+      "name": "2. First barter_post (C03): river S1 renders thatched pier & raft, blocks full S2 L3",
+      "pass": true
+    },
+    {
+      "name": "3. Era jump only with 0 buildings (C04): zero zones rendered above S0",
+      "pass": true
+    },
+    {
+      "name": "4. Case A (watermill S2, no wharf) vs Case B (wharf S2, no watermill): strict wharf distinction",
+      "pass": true
+    },
+    {
+      "name": "5. River S1 with harbor_wharf (C08): buildingTiers has wharf yet stage=1 -> L2 stays S1, L3 blocked",
+      "pass": true
+    },
+    {
+      "name": "6. Wonder 0% / 1% / 25% / 75% / 100% complete: 1% catches wonderStage=0 + zoneStage=1, no premature gold dome",
+      "pass": true
+    },
+    {
+      "name": "7. Industry S0 / S1 lumber-only / S2 no-smelter (C14/C15/C16): zero premature furnace/glow/smoke",
+      "pass": true
+    },
+    {
+      "name": "8. Center-Wonder conflict (C17/C18): preserves true sim stages, reports conflict, does NOT secretly upgrade center",
+      "pass": true
+    },
+    {
+      "name": "9. Order invariance trio (C19 A->B, C20 B->A, C21 reload): byte-identical visual plan",
+      "pass": true
+    },
+    {
+      "name": "10. Uncovered V3 slots (C22) & Guard rejections (C23 aquatic, H01 malformed, H02 volcanic, H03 era 4)",
+      "pass": true
+    }
+  ],
+  "audited": [
+    {
+      "id": "F01_fresh_era1_day0",
+      "title": "开局初始荒野 (Era 1 · 全 S0)",
+      "category": "fresh_reachable",
+      "group": "fresh_core",
+      "reachabilityVerdict": "fresh_reachable",
+      "guardStatus": "FALLBACK_ERA1_NO_STONE_STYLE_E",
+      "simStages": {
+        "center": 0,
+        "farm": 0,
+        "industry": 0,
+        "quarry": 0,
+        "river": 0,
+        "academy": 0,
+        "wonder_stone": 0,
+        "wonder_bronze": 0,
+        "wonder_iron": 0
+      },
+      "renderedStages": {
+        "quarry": 0,
+        "farm": 0,
+        "center": 0,
+        "industry": 0,
+        "river": 0,
+        "wonder_bronze": 0
+      },
+      "l3Allowed": false,
+      "l3Mode": "BLOCKED_SAFE_FALLBACK",
+      "dockCargoTaskStatus": "FORBIDDEN",
+      "conflictsCount": 0,
+      "warningsCount": 1,
+      "legacyWorldManagerErrors": [],
+      "legacyProxyMutations": [
+        "proxy:5619 浏览操作偷将 river 从 S0 强升至 S2！",
+        "proxy:enterL3 未校验六区与货港，直接硬切满建 L3！"
+      ],
+      "planSha256": "8804d8a2357b6a611dde785343b5ac0f6bbb9a70d379d5f6c09f20190c9dc6c7"
+    },
+    {
+      "id": "F02_fresh_era1_lumber_only",
+      "title": "真实开局：仅有伐木林营 (industry S1 · 无窑无炉)",
+      "category": "fresh_reachable",
+      "group": "fresh_core",
+      "reachabilityVerdict": "fresh_reachable",
+      "guardStatus": "FALLBACK_ERA1_NO_STONE_STYLE_E",
+      "simStages": {
+        "center": 1,
+        "farm": 1,
+        "industry": 1,
+        "quarry": 1,
+        "river": 0,
+        "academy": 0,
+        "wonder_stone": 0,
+        "wonder_bronze": 0,
+        "wonder_iron": 0
+      },
+      "renderedStages": {
+        "quarry": 0,
+        "farm": 0,
+        "center": 0,
+        "industry": 0,
+        "river": 0,
+        "wonder_bronze": 0
+      },
+      "l3Allowed": false,
+      "l3Mode": "BLOCKED_SAFE_FALLBACK",
+      "dockCargoTaskStatus": "FORBIDDEN",
+      "conflictsCount": 0,
+      "warningsCount": 1,
+      "legacyWorldManagerErrors": [
+        "quarry: 真实=S1, 旧world_manager=S2",
+        "farm: 真实=S1, 旧world_manager=S2",
+        "center: 真实=S1, 旧world_manager=S0",
+        "industry: 真实=S1, 旧world_manager=S2",
+        "river: 真实=S0, 旧world_manager=S2",
+        "致命误判: 旧 triggers 把 V3 耕区建筑 hunting_camp 错映射到 river=S2！",
+        "越级泄露: 仅 1 座 lumber_camp 被旧布尔逻辑直接画成 industry S2 满建三铸炉！",
+        "键名失效: 旧 triggers 查 V2 的 housing/mansion，V3 的 hut/longhouse/townhouse 全部漏检导致 center=S0！"
+      ],
+      "legacyProxyMutations": [
+        "proxy:5619 浏览操作偷将 river 从 S0 强升至 S2！",
+        "proxy:enterL3 未校验六区与货港，直接硬切满建 L3！"
+      ],
+      "planSha256": "952c8105ae181390b65ce658d0a9cf9868212f1a4683a9f866ba1dd716234275"
+    },
+    {
+      "id": "F03_fresh_era1_barter_law_no_facility",
+      "title": "真实开局：已研 barter_law 但河港无设施 (river 解锁 · S0)",
+      "category": "fresh_reachable",
+      "group": "fresh_core",
+      "reachabilityVerdict": "fresh_reachable",
+      "guardStatus": "FALLBACK_ERA1_NO_STONE_STYLE_E",
+      "simStages": {
+        "center": 2,
+        "farm": 2,
+        "industry": 2,
+        "quarry": 1,
+        "river": 0,
+        "academy": 0,
+        "wonder_stone": 0,
+        "wonder_bronze": 0,
+        "wonder_iron": 0
+      },
+      "renderedStages": {
+        "quarry": 0,
+        "farm": 0,
+        "center": 0,
+        "industry": 0,
+        "river": 0,
+        "wonder_bronze": 0
+      },
+      "l3Allowed": false,
+      "l3Mode": "BLOCKED_SAFE_FALLBACK",
+      "dockCargoTaskStatus": "FORBIDDEN",
+      "conflictsCount": 0,
+      "warningsCount": 1,
+      "legacyWorldManagerErrors": [
+        "quarry: 真实=S1, 旧world_manager=S2",
+        "center: 真实=S2, 旧world_manager=S0",
+        "river: 真实=S0, 旧world_manager=S2",
+        "致命误判: 旧 triggers 把 V3 耕区建筑 hunting_camp 错映射到 river=S2！",
+        "键名失效: 旧 triggers 查 V2 的 housing/mansion，V3 的 hut/longhouse/townhouse 全部漏检导致 center=S0！"
+      ],
+      "legacyProxyMutations": [
+        "proxy:5619 浏览操作偷将 river 从 S0 强升至 S2！",
+        "proxy:enterL3 未校验六区与货港，直接硬切满建 L3！"
+      ],
+      "planSha256": "d924d5f8f50223ebdb79405ecc71eb5a440b3908a87b2b3ced218a33f5313c40"
+    },
+    {
+      "id": "F04_fresh_era1_first_barter_post",
+      "title": "真实开局：首座易物商栈 (river S1 · 无货港)",
+      "category": "fresh_reachable",
+      "group": "fresh_core",
+      "reachabilityVerdict": "fresh_reachable",
+      "guardStatus": "FALLBACK_ERA1_NO_STONE_STYLE_E",
+      "simStages": {
+        "center": 2,
+        "farm": 2,
+        "industry": 2,
+        "quarry": 1,
+        "river": 1,
+        "academy": 0,
+        "wonder_stone": 0,
+        "wonder_bronze": 0,
+        "wonder_iron": 0
+      },
+      "renderedStages": {
+        "quarry": 0,
+        "farm": 0,
+        "center": 0,
+        "industry": 0,
+        "river": 0,
+        "wonder_bronze": 0
+      },
+      "l3Allowed": false,
+      "l3Mode": "BLOCKED_SAFE_FALLBACK",
+      "dockCargoTaskStatus": "FORBIDDEN",
+      "conflictsCount": 0,
+      "warningsCount": 1,
+      "legacyWorldManagerErrors": [
+        "quarry: 真实=S1, 旧world_manager=S2",
+        "center: 真实=S2, 旧world_manager=S0",
+        "river: 真实=S1, 旧world_manager=S2",
+        "键名失效: 旧 triggers 查 V2 的 housing/mansion，V3 的 hut/longhouse/townhouse 全部漏检导致 center=S0！"
+      ],
+      "legacyProxyMutations": [
+        "proxy:5619 浏览操作偷将 river 从 S1 强升至 S2！",
+        "proxy:enterL3 未校验六区与货港，直接硬切满建 L3！"
+      ],
+      "planSha256": "db94922c5904bd4acf0ef8413f1b3f872cfa32f406f7c381c7c79119012479e4"
+    },
+    {
+      "id": "F05_fresh_era2_bronze_harbor_no_wonder",
+      "title": "★优先对照 1：有河港、没有奇观 (真实开局可达)",
+      "category": "fresh_reachable",
+      "group": "priority_headline",
+      "reachabilityVerdict": "fresh_reachable",
+      "guardStatus": "OK_BRONZE_LAND",
+      "simStages": {
+        "center": 2,
+        "farm": 2,
+        "industry": 2,
+        "quarry": 2,
+        "river": 2,
+        "academy": 0,
+        "wonder_stone": 0,
+        "wonder_bronze": 0,
+        "wonder_iron": 0
+      },
+      "renderedStages": {
+        "quarry": 2,
+        "farm": 2,
+        "center": 2,
+        "industry": 2,
+        "river": 2,
+        "wonder_bronze": 0
+      },
+      "l3Allowed": false,
+      "l3Mode": "SAFE_FALLBACK_L2_VERIFIED_STAY",
+      "dockCargoTaskStatus": "DEMO_ONLY_NO_SIM_TASK_FIELD",
+      "conflictsCount": 0,
+      "warningsCount": 1,
+      "legacyWorldManagerErrors": [],
+      "legacyProxyMutations": [
+        "proxy:enterL3 未校验六区与货港，直接硬切满建 L3！"
+      ],
+      "planSha256": "70be7157519ea76c1e9b3743547cf5fed9ea5ae2314f1a04f6f20c9e6735e0e2"
+    },
+    {
+      "id": "F07_fresh_era2_wonder_25pct",
+      "title": "★优先对照 3：奇观施工中 (真实开局可达 · S1)",
+      "category": "fresh_reachable",
+      "group": "priority_headline",
+      "reachabilityVerdict": "fresh_reachable",
+      "guardStatus": "OK_BRONZE_LAND",
+      "simStages": {
+        "center": 2,
+        "farm": 2,
+        "industry": 2,
+        "quarry": 2,
+        "river": 2,
+        "academy": 2,
+        "wonder_stone": 0,
+        "wonder_bronze": 1,
+        "wonder_iron": 0
+      },
+      "renderedStages": {
+        "quarry": 2,
+        "farm": 2,
+        "center": 2,
+        "industry": 2,
+        "river": 2,
+        "wonder_bronze": 1
+      },
+      "l3Allowed": false,
+      "l3Mode": "SAFE_FALLBACK_L2_VERIFIED_STAY",
+      "dockCargoTaskStatus": "DEMO_ONLY_NO_SIM_TASK_FIELD",
+      "conflictsCount": 0,
+      "warningsCount": 0,
+      "legacyWorldManagerErrors": [
+        "wonder_bronze: 真实=S1, 旧world_manager=S0",
+        "奇观失效: 旧逻辑读 state.wonders.bronze>=4，V3 改为 state.projects.wonder_bronze，导致奇观恒为 S0！"
+      ],
+      "legacyProxyMutations": [
+        "proxy:enterL3 未校验六区与货港，直接硬切满建 L3！"
+      ],
+      "planSha256": "d8c12d7a265aa36a97784f4cd10e51ab99c38703647a9781d3795fe763405221"
+    },
+    {
+      "id": "F08_fresh_era2_wonder_complete",
+      "title": "真实开局：青铜奇观落成 (rank=1, pct=0 · S2)",
+      "category": "fresh_reachable",
+      "group": "fresh_core",
+      "reachabilityVerdict": "fresh_reachable",
+      "guardStatus": "OK_BRONZE_LAND",
+      "simStages": {
+        "center": 2,
+        "farm": 2,
+        "industry": 2,
+        "quarry": 2,
+        "river": 2,
+        "academy": 2,
+        "wonder_stone": 0,
+        "wonder_bronze": 2,
+        "wonder_iron": 0
+      },
+      "renderedStages": {
+        "quarry": 2,
+        "farm": 2,
+        "center": 2,
+        "industry": 2,
+        "river": 2,
+        "wonder_bronze": 2
+      },
+      "l3Allowed": true,
+      "l3Mode": "L3_NEW_35MM_FULL_S2_MATCH",
+      "dockCargoTaskStatus": "DEMO_ONLY_NO_SIM_TASK_FIELD",
+      "conflictsCount": 0,
+      "warningsCount": 1,
+      "legacyWorldManagerErrors": [
+        "wonder_bronze: 真实=S2, 旧world_manager=S0",
+        "奇观失效: 旧逻辑读 state.wonders.bronze>=4，V3 改为 state.projects.wonder_bronze，导致奇观恒为 S0！"
+      ],
+      "legacyProxyMutations": [
+        "proxy:enterL3 未校验六区与货港，直接硬切满建 L3！"
+      ],
+      "planSha256": "65cca1d12ad44110991d9912cbc01e8f2969f5d095e8fe6fd49bb64bf3a4dc59"
+    },
+    {
+      "id": "F06_fresh_era2_watermill_s2_no_wharf",
+      "title": "★优先对照 2：水磨让河港区成型、没有货港 (真实开局可达)",
+      "category": "fresh_reachable",
+      "group": "priority_headline",
+      "reachabilityVerdict": "fresh_reachable",
+      "guardStatus": "OK_BRONZE_LAND",
+      "simStages": {
+        "center": 2,
+        "farm": 2,
+        "industry": 2,
+        "quarry": 2,
+        "river": 2,
+        "academy": 1,
+        "wonder_stone": 0,
+        "wonder_bronze": 0,
+        "wonder_iron": 0
+      },
+      "renderedStages": {
+        "quarry": 2,
+        "farm": 2,
+        "center": 2,
+        "industry": 2,
+        "river": 1,
+        "wonder_bronze": 0
+      },
+      "l3Allowed": false,
+      "l3Mode": "SAFE_FALLBACK_L2_VERIFIED_STAY",
+      "dockCargoTaskStatus": "FORBIDDEN_NO_WHARF",
+      "conflictsCount": 0,
+      "warningsCount": 2,
+      "legacyWorldManagerErrors": [],
+      "legacyProxyMutations": [
+        "proxy:enterL3 未校验六区与货港，直接硬切满建 L3！"
+      ],
+      "planSha256": "287bb27b08274e05086e9e7eb7c3adad12ffba3d4c08a3c6e4c83d3b15c29796"
+    },
+    {
+      "id": "F09_fresh_center_s1_wonder_s1",
+      "title": "真实开局可达证明：center S1 + wonder_bronze S1",
+      "category": "fresh_reachable",
+      "group": "reachability_proof",
+      "reachabilityVerdict": "fresh_reachable",
+      "guardStatus": "OK_BRONZE_LAND",
+      "simStages": {
+        "center": 1,
+        "farm": 2,
+        "industry": 2,
+        "quarry": 2,
+        "river": 2,
+        "academy": 2,
+        "wonder_stone": 0,
+        "wonder_bronze": 1,
+        "wonder_iron": 0
+      },
+      "renderedStages": {
+        "quarry": 2,
+        "farm": 2,
+        "center": 1,
+        "industry": 2,
+        "river": 2,
+        "wonder_bronze": 0
+      },
+      "l3Allowed": false,
+      "l3Mode": "SAFE_FALLBACK_L2_VERIFIED_STAY",
+      "dockCargoTaskStatus": "DEMO_ONLY_NO_SIM_TASK_FIELD",
+      "conflictsCount": 1,
+      "warningsCount": 0,
+      "legacyWorldManagerErrors": [
+        "center: 真实=S1, 旧world_manager=S2",
+        "wonder_bronze: 真实=S1, 旧world_manager=S0",
+        "奇观失效: 旧逻辑读 state.wonders.bronze>=4，V3 改为 state.projects.wonder_bronze，导致奇观恒为 S0！"
+      ],
+      "legacyProxyMutations": [
+        "proxy:6309 奇观联动偷将 center 从 S1 强升至 S2（破坏真实快照）",
+        "proxy:enterL3 未校验六区与货港，直接硬切满建 L3！"
+      ],
+      "planSha256": "d345e3efa238ffa005953363cdb45b35acee64cc29226fd05d468b6abfba3ec7"
+    },
+    {
+      "id": "F10_fresh_center_s1_wonder_s2",
+      "title": "真实开局可达证明：center S1 + wonder_bronze S2",
+      "category": "fresh_reachable",
+      "group": "reachability_proof",
+      "reachabilityVerdict": "fresh_reachable",
+      "guardStatus": "OK_BRONZE_LAND",
+      "simStages": {
+        "center": 1,
+        "farm": 2,
+        "industry": 2,
+        "quarry": 2,
+        "river": 2,
+        "academy": 2,
+        "wonder_stone": 0,
+        "wonder_bronze": 2,
+        "wonder_iron": 0
+      },
+      "renderedStages": {
+        "quarry": 2,
+        "farm": 2,
+        "center": 1,
+        "industry": 2,
+        "river": 2,
+        "wonder_bronze": 0
+      },
+      "l3Allowed": false,
+      "l3Mode": "SAFE_FALLBACK_L2_VERIFIED_STAY",
+      "dockCargoTaskStatus": "DEMO_ONLY_NO_SIM_TASK_FIELD",
+      "conflictsCount": 1,
+      "warningsCount": 0,
+      "legacyWorldManagerErrors": [
+        "center: 真实=S1, 旧world_manager=S2",
+        "wonder_bronze: 真实=S2, 旧world_manager=S0",
+        "奇观失效: 旧逻辑读 state.wonders.bronze>=4，V3 改为 state.projects.wonder_bronze，导致奇观恒为 S0！"
+      ],
+      "legacyProxyMutations": [
+        "proxy:6309 奇观联动偷将 center 从 S1 强升至 S2（破坏真实快照）",
+        "proxy:enterL3 未校验六区与货港，直接硬切满建 L3！"
+      ],
+      "planSha256": "cbb20ad0717f5c5e4ef4b84ccc84b619e493d6e9c80bf7a3c27ff73273cfb1e2"
+    },
+    {
+      "id": "F11_fresh_industry_s0_river_s1",
+      "title": "真实开局可达证明：industry S0 + river S1",
+      "category": "fresh_reachable",
+      "group": "reachability_proof",
+      "reachabilityVerdict": "fresh_reachable",
+      "guardStatus": "FALLBACK_ERA1_NO_STONE_STYLE_E",
+      "simStages": {
+        "center": 2,
+        "farm": 2,
+        "industry": 0,
+        "quarry": 1,
+        "river": 1,
+        "academy": 0,
+        "wonder_stone": 0,
+        "wonder_bronze": 0,
+        "wonder_iron": 0
+      },
+      "renderedStages": {
+        "quarry": 0,
+        "farm": 0,
+        "center": 0,
+        "industry": 0,
+        "river": 0,
+        "wonder_bronze": 0
+      },
+      "l3Allowed": false,
+      "l3Mode": "BLOCKED_SAFE_FALLBACK",
+      "dockCargoTaskStatus": "FORBIDDEN",
+      "conflictsCount": 0,
+      "warningsCount": 1,
+      "legacyWorldManagerErrors": [
+        "quarry: 真实=S1, 旧world_manager=S2",
+        "center: 真实=S2, 旧world_manager=S0",
+        "river: 真实=S1, 旧world_manager=S2",
+        "键名失效: 旧 triggers 查 V2 的 housing/mansion，V3 的 hut/longhouse/townhouse 全部漏检导致 center=S0！"
+      ],
+      "legacyProxyMutations": [
+        "proxy:5619 浏览操作偷将 river 从 S1 强升至 S2！",
+        "proxy:enterL3 未校验六区与货港，直接硬切满建 L3！"
+      ],
+      "planSha256": "d181b7c65382d2e11959efefd43774117fc6d7057245daf18b1102002c1a66f2"
+    },
+    {
+      "id": "F12_fresh_industry_s0_river_s2",
+      "title": "真实开局可达证明：industry S0 + river S2 (有货港、零铸炉)",
+      "category": "fresh_reachable",
+      "group": "reachability_proof",
+      "reachabilityVerdict": "fresh_reachable",
+      "guardStatus": "OK_BRONZE_LAND",
+      "simStages": {
+        "center": 2,
+        "farm": 2,
+        "industry": 0,
+        "quarry": 2,
+        "river": 2,
+        "academy": 0,
+        "wonder_stone": 0,
+        "wonder_bronze": 0,
+        "wonder_iron": 0
+      },
+      "renderedStages": {
+        "quarry": 2,
+        "farm": 2,
+        "center": 2,
+        "industry": 0,
+        "river": 2,
+        "wonder_bronze": 0
+      },
+      "l3Allowed": false,
+      "l3Mode": "SAFE_FALLBACK_L2_VERIFIED_STAY",
+      "dockCargoTaskStatus": "DEMO_ONLY_NO_SIM_TASK_FIELD",
+      "conflictsCount": 0,
+      "warningsCount": 1,
+      "legacyWorldManagerErrors": [],
+      "legacyProxyMutations": [
+        "proxy:enterL3 未校验六区与货港，直接硬切满建 L3！"
+      ],
+      "planSha256": "25a25a63a7af8af3d152587489a42eac36f8604d6263cbd05d2dcf3dd584950d"
+    },
+    {
+      "id": "F13_fresh_industry_s2_river_s0",
+      "title": "真实开局可达证明：industry S2 + river S0",
+      "category": "fresh_reachable",
+      "group": "reachability_proof",
+      "reachabilityVerdict": "fresh_reachable",
+      "guardStatus": "FALLBACK_ERA1_NO_STONE_STYLE_E",
+      "simStages": {
+        "center": 2,
+        "farm": 1,
+        "industry": 2,
+        "quarry": 1,
+        "river": 0,
+        "academy": 0,
+        "wonder_stone": 0,
+        "wonder_bronze": 0,
+        "wonder_iron": 0
+      },
+      "renderedStages": {
+        "quarry": 0,
+        "farm": 0,
+        "center": 0,
+        "industry": 0,
+        "river": 0,
+        "wonder_bronze": 0
+      },
+      "l3Allowed": false,
+      "l3Mode": "BLOCKED_SAFE_FALLBACK",
+      "dockCargoTaskStatus": "FORBIDDEN",
+      "conflictsCount": 0,
+      "warningsCount": 1,
+      "legacyWorldManagerErrors": [
+        "quarry: 真实=S1, 旧world_manager=S2",
+        "farm: 真实=S1, 旧world_manager=S2",
+        "center: 真实=S2, 旧world_manager=S0",
+        "river: 真实=S0, 旧world_manager=S2",
+        "致命误判: 旧 triggers 把 V3 耕区建筑 hunting_camp 错映射到 river=S2！",
+        "键名失效: 旧 triggers 查 V2 的 housing/mansion，V3 的 hut/longhouse/townhouse 全部漏检导致 center=S0！"
+      ],
+      "legacyProxyMutations": [
+        "proxy:5619 浏览操作偷将 river 从 S0 强升至 S2！",
+        "proxy:enterL3 未校验六区与货港，直接硬切满建 L3！"
+      ],
+      "planSha256": "d99d993475e995eea1b16ca93c54dcde52ed529a78f444c7269143ad94c0a190"
+    },
+    {
+      "id": "F14_fresh_industry_s2_river_s1",
+      "title": "真实开局可达证明：industry S2 + river S1",
+      "category": "fresh_reachable",
+      "group": "reachability_proof",
+      "reachabilityVerdict": "fresh_reachable",
+      "guardStatus": "FALLBACK_ERA1_NO_STONE_STYLE_E",
+      "simStages": {
+        "center": 2,
+        "farm": 2,
+        "industry": 2,
+        "quarry": 1,
+        "river": 1,
+        "academy": 0,
+        "wonder_stone": 0,
+        "wonder_bronze": 0,
+        "wonder_iron": 0
+      },
+      "renderedStages": {
+        "quarry": 0,
+        "farm": 0,
+        "center": 0,
+        "industry": 0,
+        "river": 0,
+        "wonder_bronze": 0
+      },
+      "l3Allowed": false,
+      "l3Mode": "BLOCKED_SAFE_FALLBACK",
+      "dockCargoTaskStatus": "FORBIDDEN",
+      "conflictsCount": 0,
+      "warningsCount": 1,
+      "legacyWorldManagerErrors": [
+        "quarry: 真实=S1, 旧world_manager=S2",
+        "center: 真实=S2, 旧world_manager=S0",
+        "river: 真实=S1, 旧world_manager=S2",
+        "键名失效: 旧 triggers 查 V2 的 housing/mansion，V3 的 hut/longhouse/townhouse 全部漏检导致 center=S0！"
+      ],
+      "legacyProxyMutations": [
+        "proxy:5619 浏览操作偷将 river 从 S1 强升至 S2！",
+        "proxy:enterL3 未校验六区与货港，直接硬切满建 L3！"
+      ],
+      "planSha256": "db94922c5904bd4acf0ef8413f1b3f872cfa32f406f7c381c7c79119012479e4"
+    },
+    {
+      "id": "F15_fresh_industry_s1_river_s1",
+      "title": "真实开局可达证明：industry S1 (仅1伐木营) + river S1",
+      "category": "fresh_reachable",
+      "group": "reachability_proof",
+      "reachabilityVerdict": "fresh_reachable",
+      "guardStatus": "FALLBACK_ERA1_NO_STONE_STYLE_E",
+      "simStages": {
+        "center": 2,
+        "farm": 2,
+        "industry": 1,
+        "quarry": 1,
+        "river": 1,
+        "academy": 0,
+        "wonder_stone": 0,
+        "wonder_bronze": 0,
+        "wonder_iron": 0
+      },
+      "renderedStages": {
+        "quarry": 0,
+        "farm": 0,
+        "center": 0,
+        "industry": 0,
+        "river": 0,
+        "wonder_bronze": 0
+      },
+      "l3Allowed": false,
+      "l3Mode": "BLOCKED_SAFE_FALLBACK",
+      "dockCargoTaskStatus": "FORBIDDEN",
+      "conflictsCount": 0,
+      "warningsCount": 1,
+      "legacyWorldManagerErrors": [
+        "quarry: 真实=S1, 旧world_manager=S2",
+        "center: 真实=S2, 旧world_manager=S0",
+        "industry: 真实=S1, 旧world_manager=S2",
+        "river: 真实=S1, 旧world_manager=S2",
+        "越级泄露: 仅 1 座 lumber_camp 被旧布尔逻辑直接画成 industry S2 满建三铸炉！",
+        "键名失效: 旧 triggers 查 V2 的 housing/mansion，V3 的 hut/longhouse/townhouse 全部漏检导致 center=S0！"
+      ],
+      "legacyProxyMutations": [
+        "proxy:5619 浏览操作偷将 river 从 S1 强升至 S2！",
+        "proxy:enterL3 未校验六区与货港，直接硬切满建 L3！"
+      ],
+      "planSha256": "24f981b44faf155e18fb8b226dfd0140691f2408f7c8d7379c5029bc880aa663"
+    },
+    {
+      "id": "F16_fresh_industry_s1_lumber_only_river_s2",
+      "title": "真实开局可达证明：industry S1 (仅1伐木营) + river S2",
+      "category": "fresh_reachable",
+      "group": "reachability_proof",
+      "reachabilityVerdict": "fresh_reachable",
+      "guardStatus": "OK_BRONZE_LAND",
+      "simStages": {
+        "center": 2,
+        "farm": 2,
+        "industry": 1,
+        "quarry": 2,
+        "river": 2,
+        "academy": 0,
+        "wonder_stone": 0,
+        "wonder_bronze": 0,
+        "wonder_iron": 0
+      },
+      "renderedStages": {
+        "quarry": 2,
+        "farm": 2,
+        "center": 2,
+        "industry": 0,
+        "river": 2,
+        "wonder_bronze": 0
+      },
+      "l3Allowed": false,
+      "l3Mode": "SAFE_FALLBACK_L2_VERIFIED_STAY",
+      "dockCargoTaskStatus": "DEMO_ONLY_NO_SIM_TASK_FIELD",
+      "conflictsCount": 0,
+      "warningsCount": 2,
+      "legacyWorldManagerErrors": [
+        "industry: 真实=S1, 旧world_manager=S2",
+        "越级泄露: 仅 1 座 lumber_camp 被旧布尔逻辑直接画成 industry S2 满建三铸炉！"
+      ],
+      "legacyProxyMutations": [
+        "proxy:enterL3 未校验六区与货港，直接硬切满建 L3！"
+      ],
+      "planSha256": "009db3bc351d4c8cb62902efd17213c60f1c0a778a13a9edd680e2b405eb42a8"
+    },
+    {
+      "id": "C01_river_locked_s0",
+      "title": "反例：未解锁河港 (barter_law=false · S0 不可交互)",
+      "category": "engine_controlled",
+      "group": "counterexample_river",
+      "reachabilityVerdict": "engine_controlled",
+      "guardStatus": "OK_BRONZE_LAND",
+      "simStages": {
+        "center": 1,
+        "farm": 0,
+        "industry": 0,
+        "quarry": 0,
+        "river": 0,
+        "academy": 0,
+        "wonder_stone": 0,
+        "wonder_bronze": 0,
+        "wonder_iron": 0
+      },
+      "renderedStages": {
+        "quarry": 0,
+        "farm": 0,
+        "center": 1,
+        "industry": 0,
+        "river": 0,
+        "wonder_bronze": 0
+      },
+      "l3Allowed": false,
+      "l3Mode": "BLOCKED_SAFE_FALLBACK",
+      "dockCargoTaskStatus": "FORBIDDEN_NO_WHARF",
+      "conflictsCount": 0,
+      "warningsCount": 0,
+      "legacyWorldManagerErrors": [
+        "center: 真实=S1, 旧world_manager=S0",
+        "键名失效: 旧 triggers 查 V2 的 housing/mansion，V3 的 hut/longhouse/townhouse 全部漏检导致 center=S0！"
+      ],
+      "legacyProxyMutations": [
+        "proxy:5619 浏览操作偷将 river 从 S0 强升至 S2！",
+        "proxy:enterL3 未校验六区与货港，直接硬切满建 L3！"
+      ],
+      "planSha256": "b84d8c55ef9a27b2baa13f0ef48d7582a41c16d3aa58e10fab59604fa544609a"
+    },
+    {
+      "id": "C02_barter_law_no_facility_s0",
+      "title": "反例：已研 barter_law 但河港无设施 (S0 · 解锁可建)",
+      "category": "engine_controlled",
+      "group": "counterexample_river",
+      "reachabilityVerdict": "engine_controlled",
+      "guardStatus": "OK_BRONZE_LAND",
+      "simStages": {
+        "center": 1,
+        "farm": 0,
+        "industry": 0,
+        "quarry": 0,
+        "river": 0,
+        "academy": 0,
+        "wonder_stone": 0,
+        "wonder_bronze": 0,
+        "wonder_iron": 0
+      },
+      "renderedStages": {
+        "quarry": 0,
+        "farm": 0,
+        "center": 1,
+        "industry": 0,
+        "river": 0,
+        "wonder_bronze": 0
+      },
+      "l3Allowed": false,
+      "l3Mode": "BLOCKED_SAFE_FALLBACK",
+      "dockCargoTaskStatus": "FORBIDDEN_NO_WHARF",
+      "conflictsCount": 0,
+      "warningsCount": 0,
+      "legacyWorldManagerErrors": [
+        "center: 真实=S1, 旧world_manager=S0",
+        "键名失效: 旧 triggers 查 V2 的 housing/mansion，V3 的 hut/longhouse/townhouse 全部漏检导致 center=S0！"
+      ],
+      "legacyProxyMutations": [
+        "proxy:5619 浏览操作偷将 river 从 S0 强升至 S2！",
+        "proxy:enterL3 未校验六区与货港，直接硬切满建 L3！"
+      ],
+      "planSha256": "6fc2fa7dc2391aedf98f1e91a351b5f0193565a9d64776322f06db55e3eeb23b"
+    },
+    {
+      "id": "C03_first_barter_post_s1",
+      "title": "反例：首座易物商栈 (dispatch build -> river S1)",
+      "category": "engine_controlled",
+      "group": "counterexample_river",
+      "reachabilityVerdict": "engine_controlled",
+      "guardStatus": "OK_BRONZE_LAND",
+      "simStages": {
+        "center": 1,
+        "farm": 0,
+        "industry": 0,
+        "quarry": 0,
+        "river": 1,
+        "academy": 0,
+        "wonder_stone": 0,
+        "wonder_bronze": 0,
+        "wonder_iron": 0
+      },
+      "renderedStages": {
+        "quarry": 0,
+        "farm": 0,
+        "center": 1,
+        "industry": 0,
+        "river": 1,
+        "wonder_bronze": 0
+      },
+      "l3Allowed": false,
+      "l3Mode": "SAFE_FALLBACK_L2_VERIFIED_STAY",
+      "dockCargoTaskStatus": "FORBIDDEN_NO_WHARF",
+      "conflictsCount": 0,
+      "warningsCount": 0,
+      "legacyWorldManagerErrors": [
+        "center: 真实=S1, 旧world_manager=S0",
+        "river: 真实=S1, 旧world_manager=S0",
+        "键名失效: 旧 triggers 查 V2 的 housing/mansion，V3 的 hut/longhouse/townhouse 全部漏检导致 center=S0！"
+      ],
+      "legacyProxyMutations": [
+        "proxy:5619 浏览操作偷将 river 从 S1 强升至 S2！",
+        "proxy:enterL3 未校验六区与货港，直接硬切满建 L3！"
+      ],
+      "planSha256": "eeb6635b170318a8382b1be56a4664aecd47ad9969af0b52c70e6a6512643a44"
+    },
+    {
+      "id": "C04_era_jump_only_zero_buildings",
+      "title": "反例：仅升时代至青铜但 0 建筑 (全 S0 · 不凭空建造)",
+      "category": "engine_controlled",
+      "group": "counterexample_river",
+      "reachabilityVerdict": "engine_controlled",
+      "guardStatus": "OK_BRONZE_LAND",
+      "simStages": {
+        "center": 0,
+        "farm": 0,
+        "industry": 0,
+        "quarry": 0,
+        "river": 0,
+        "academy": 0,
+        "wonder_stone": 0,
+        "wonder_bronze": 0,
+        "wonder_iron": 0
+      },
+      "renderedStages": {
+        "quarry": 0,
+        "farm": 0,
+        "center": 0,
+        "industry": 0,
+        "river": 0,
+        "wonder_bronze": 0
+      },
+      "l3Allowed": false,
+      "l3Mode": "BLOCKED_SAFE_FALLBACK",
+      "dockCargoTaskStatus": "FORBIDDEN_NO_WHARF",
+      "conflictsCount": 0,
+      "warningsCount": 0,
+      "legacyWorldManagerErrors": [],
+      "legacyProxyMutations": [
+        "proxy:5619 浏览操作偷将 river 从 S0 强升至 S2！",
+        "proxy:enterL3 未校验六区与货港，直接硬切满建 L3！"
+      ],
+      "planSha256": "7e5b2b8d2719e5cafa4789b1ebed9e3f8ef4b6f7859d4d94b7857dd409f23979"
+    },
+    {
+      "id": "C05_reload_roundtrip_check",
+      "title": "反例：重载存档一致性 (离线 12h · 快照零漂移)",
+      "category": "engine_controlled",
+      "group": "counterexample_river",
+      "reachabilityVerdict": "engine_controlled",
+      "guardStatus": "OK_BRONZE_LAND",
+      "simStages": {
+        "center": 2,
+        "farm": 0,
+        "industry": 0,
+        "quarry": 0,
+        "river": 2,
+        "academy": 0,
+        "wonder_stone": 0,
+        "wonder_bronze": 0,
+        "wonder_iron": 0
+      },
+      "renderedStages": {
+        "quarry": 0,
+        "farm": 0,
+        "center": 2,
+        "industry": 0,
+        "river": 2,
+        "wonder_bronze": 0
+      },
+      "l3Allowed": false,
+      "l3Mode": "SAFE_FALLBACK_L2_VERIFIED_STAY",
+      "dockCargoTaskStatus": "DEMO_ONLY_NO_SIM_TASK_FIELD",
+      "conflictsCount": 0,
+      "warningsCount": 1,
+      "legacyWorldManagerErrors": [
+        "center: 真实=S2, 旧world_manager=S0",
+        "键名失效: 旧 triggers 查 V2 的 housing/mansion，V3 的 hut/longhouse/townhouse 全部漏检导致 center=S0！"
+      ],
+      "legacyProxyMutations": [
+        "proxy:enterL3 未校验六区与货港，直接硬切满建 L3！"
+      ],
+      "planSha256": "6ad5f156c32fdf553d3c165c05ed3f70946bce7c090f0cc3b5dcf3d5a342afcb"
+    },
+    {
+      "id": "C06_case_A_watermill_s2_no_wharf",
+      "title": "必测例 A：3 易物商栈 + 1 水磨 (river S2 · 无货港)",
+      "category": "engine_controlled",
+      "group": "counterexample_wharf",
+      "reachabilityVerdict": "engine_controlled",
+      "guardStatus": "OK_BRONZE_LAND",
+      "simStages": {
+        "center": 2,
+        "farm": 0,
+        "industry": 0,
+        "quarry": 0,
+        "river": 2,
+        "academy": 0,
+        "wonder_stone": 0,
+        "wonder_bronze": 0,
+        "wonder_iron": 0
+      },
+      "renderedStages": {
+        "quarry": 0,
+        "farm": 0,
+        "center": 2,
+        "industry": 0,
+        "river": 1,
+        "wonder_bronze": 0
+      },
+      "l3Allowed": false,
+      "l3Mode": "SAFE_FALLBACK_L2_VERIFIED_STAY",
+      "dockCargoTaskStatus": "FORBIDDEN_NO_WHARF",
+      "conflictsCount": 0,
+      "warningsCount": 2,
+      "legacyWorldManagerErrors": [
+        "center: 真实=S2, 旧world_manager=S0",
+        "river: 真实=S2, 旧world_manager=S0",
+        "键名失效: 旧 triggers 查 V2 的 housing/mansion，V3 的 hut/longhouse/townhouse 全部漏检导致 center=S0！"
+      ],
+      "legacyProxyMutations": [
+        "proxy:enterL3 未校验六区与货港，直接硬切满建 L3！"
+      ],
+      "planSha256": "41fc26023646bb7e737f8c460dc31c9f6d76aad75200cba041fb6d3a55155e10"
+    },
+    {
+      "id": "C07_case_B_wharf_s2_no_watermill",
+      "title": "必测例 B：3 易物商栈 + 1 货港 (river S2 · 有货港无奇观)",
+      "category": "engine_controlled",
+      "group": "counterexample_wharf",
+      "reachabilityVerdict": "engine_controlled",
+      "guardStatus": "OK_BRONZE_LAND",
+      "simStages": {
+        "center": 2,
+        "farm": 0,
+        "industry": 0,
+        "quarry": 0,
+        "river": 2,
+        "academy": 0,
+        "wonder_stone": 0,
+        "wonder_bronze": 0,
+        "wonder_iron": 0
+      },
+      "renderedStages": {
+        "quarry": 0,
+        "farm": 0,
+        "center": 2,
+        "industry": 0,
+        "river": 2,
+        "wonder_bronze": 0
+      },
+      "l3Allowed": false,
+      "l3Mode": "SAFE_FALLBACK_L2_VERIFIED_STAY",
+      "dockCargoTaskStatus": "DEMO_ONLY_NO_SIM_TASK_FIELD",
+      "conflictsCount": 0,
+      "warningsCount": 1,
+      "legacyWorldManagerErrors": [
+        "center: 真实=S2, 旧world_manager=S0",
+        "键名失效: 旧 triggers 查 V2 的 housing/mansion，V3 的 hut/longhouse/townhouse 全部漏检导致 center=S0！"
+      ],
+      "legacyProxyMutations": [
+        "proxy:enterL3 未校验六区与货港，直接硬切满建 L3！"
+      ],
+      "planSha256": "6ad5f156c32fdf553d3c165c05ed3f70946bce7c090f0cc3b5dcf3d5a342afcb"
+    },
+    {
+      "id": "C08_river_s1_with_harbor_wharf",
+      "title": "反例：river S1 但已有 1 座货港 (rivBuilt=1)",
+      "category": "engine_controlled",
+      "group": "counterexample_wharf",
+      "reachabilityVerdict": "engine_controlled",
+      "guardStatus": "OK_BRONZE_LAND",
+      "simStages": {
+        "center": 2,
+        "farm": 0,
+        "industry": 0,
+        "quarry": 0,
+        "river": 1,
+        "academy": 0,
+        "wonder_stone": 0,
+        "wonder_bronze": 0,
+        "wonder_iron": 0
+      },
+      "renderedStages": {
+        "quarry": 0,
+        "farm": 0,
+        "center": 2,
+        "industry": 0,
+        "river": 1,
+        "wonder_bronze": 0
+      },
+      "l3Allowed": false,
+      "l3Mode": "SAFE_FALLBACK_L2_VERIFIED_STAY",
+      "dockCargoTaskStatus": "DEMO_ONLY_NO_SIM_TASK_FIELD",
+      "conflictsCount": 0,
+      "warningsCount": 1,
+      "legacyWorldManagerErrors": [
+        "center: 真实=S2, 旧world_manager=S0",
+        "river: 真实=S1, 旧world_manager=S2",
+        "键名失效: 旧 triggers 查 V2 的 housing/mansion，V3 的 hut/longhouse/townhouse 全部漏检导致 center=S0！"
+      ],
+      "legacyProxyMutations": [
+        "proxy:5619 浏览操作偷将 river 从 S1 强升至 S2！",
+        "proxy:enterL3 未校验六区与货港，直接硬切满建 L3！"
+      ],
+      "planSha256": "686ae004596b107ccf1c547e1007cd77d61acac7c4103688f33a6bf2040060f8"
+    },
+    {
+      "id": "C09_wonder_0pct",
+      "title": "奇观对照：0% 无投入 (wonderStage=0, zoneStage=0)",
+      "category": "engine_controlled",
+      "group": "counterexample_wonder",
+      "reachabilityVerdict": "engine_controlled",
+      "guardStatus": "OK_BRONZE_LAND",
+      "simStages": {
+        "center": 2,
+        "farm": 2,
+        "industry": 2,
+        "quarry": 2,
+        "river": 2,
+        "academy": 0,
+        "wonder_stone": 0,
+        "wonder_bronze": 0,
+        "wonder_iron": 0
+      },
+      "renderedStages": {
+        "quarry": 2,
+        "farm": 2,
+        "center": 2,
+        "industry": 2,
+        "river": 2,
+        "wonder_bronze": 0
+      },
+      "l3Allowed": false,
+      "l3Mode": "SAFE_FALLBACK_L2_VERIFIED_STAY",
+      "dockCargoTaskStatus": "DEMO_ONLY_NO_SIM_TASK_FIELD",
+      "conflictsCount": 0,
+      "warningsCount": 1,
+      "legacyWorldManagerErrors": [
+        "center: 真实=S2, 旧world_manager=S0",
+        "键名失效: 旧 triggers 查 V2 的 housing/mansion，V3 的 hut/longhouse/townhouse 全部漏检导致 center=S0！"
+      ],
+      "legacyProxyMutations": [
+        "proxy:enterL3 未校验六区与货港，直接硬切满建 L3！"
+      ],
+      "planSha256": "7b17ebf6cb6a76d124a248bd37d115d9162b20b5942dc9ed9f4b8c636410bdd8"
+    },
+    {
+      "id": "C10_wonder_1pct",
+      "title": "奇观关键反例：投入 1% (wonderStage=0 但 zoneStage=1!)",
+      "category": "engine_controlled",
+      "group": "counterexample_wonder",
+      "reachabilityVerdict": "engine_controlled",
+      "guardStatus": "OK_BRONZE_LAND",
+      "simStages": {
+        "center": 2,
+        "farm": 2,
+        "industry": 2,
+        "quarry": 2,
+        "river": 2,
+        "academy": 0,
+        "wonder_stone": 0,
+        "wonder_bronze": 1,
+        "wonder_iron": 0
+      },
+      "renderedStages": {
+        "quarry": 2,
+        "farm": 2,
+        "center": 2,
+        "industry": 2,
+        "river": 2,
+        "wonder_bronze": 1
+      },
+      "l3Allowed": false,
+      "l3Mode": "SAFE_FALLBACK_L2_VERIFIED_STAY",
+      "dockCargoTaskStatus": "DEMO_ONLY_NO_SIM_TASK_FIELD",
+      "conflictsCount": 0,
+      "warningsCount": 0,
+      "legacyWorldManagerErrors": [
+        "center: 真实=S2, 旧world_manager=S0",
+        "wonder_bronze: 真实=S1, 旧world_manager=S0",
+        "键名失效: 旧 triggers 查 V2 的 housing/mansion，V3 的 hut/longhouse/townhouse 全部漏检导致 center=S0！",
+        "奇观失效: 旧逻辑读 state.wonders.bronze>=4，V3 改为 state.projects.wonder_bronze，导致奇观恒为 S0！"
+      ],
+      "legacyProxyMutations": [
+        "proxy:enterL3 未校验六区与货港，直接硬切满建 L3！"
+      ],
+      "planSha256": "760dd8fb0365aa39331a6c4cd76c57cae14e49034811ad0fcbf7dba0ae6e25bf"
+    },
+    {
+      "id": "C11_wonder_25pct",
+      "title": "奇观对照：投入 25% (wonderStage=1, zoneStage=1)",
+      "category": "engine_controlled",
+      "group": "counterexample_wonder",
+      "reachabilityVerdict": "engine_controlled",
+      "guardStatus": "OK_BRONZE_LAND",
+      "simStages": {
+        "center": 2,
+        "farm": 2,
+        "industry": 2,
+        "quarry": 2,
+        "river": 2,
+        "academy": 0,
+        "wonder_stone": 0,
+        "wonder_bronze": 1,
+        "wonder_iron": 0
+      },
+      "renderedStages": {
+        "quarry": 2,
+        "farm": 2,
+        "center": 2,
+        "industry": 2,
+        "river": 2,
+        "wonder_bronze": 1
+      },
+      "l3Allowed": false,
+      "l3Mode": "SAFE_FALLBACK_L2_VERIFIED_STAY",
+      "dockCargoTaskStatus": "DEMO_ONLY_NO_SIM_TASK_FIELD",
+      "conflictsCount": 0,
+      "warningsCount": 0,
+      "legacyWorldManagerErrors": [
+        "center: 真实=S2, 旧world_manager=S0",
+        "wonder_bronze: 真实=S1, 旧world_manager=S0",
+        "键名失效: 旧 triggers 查 V2 的 housing/mansion，V3 的 hut/longhouse/townhouse 全部漏检导致 center=S0！",
+        "奇观失效: 旧逻辑读 state.wonders.bronze>=4，V3 改为 state.projects.wonder_bronze，导致奇观恒为 S0！"
+      ],
+      "legacyProxyMutations": [
+        "proxy:enterL3 未校验六区与货港，直接硬切满建 L3！"
+      ],
+      "planSha256": "b46da446234463320f6f76f123da6f527967c6c7d749b891da3667a2096a60ef"
+    },
+    {
+      "id": "C12_wonder_75pct",
+      "title": "奇观对照：投入 75% (wonderStage=3, zoneStage=1)",
+      "category": "engine_controlled",
+      "group": "counterexample_wonder",
+      "reachabilityVerdict": "engine_controlled",
+      "guardStatus": "OK_BRONZE_LAND",
+      "simStages": {
+        "center": 2,
+        "farm": 2,
+        "industry": 2,
+        "quarry": 2,
+        "river": 2,
+        "academy": 0,
+        "wonder_stone": 0,
+        "wonder_bronze": 1,
+        "wonder_iron": 0
+      },
+      "renderedStages": {
+        "quarry": 2,
+        "farm": 2,
+        "center": 2,
+        "industry": 2,
+        "river": 2,
+        "wonder_bronze": 1
+      },
+      "l3Allowed": false,
+      "l3Mode": "SAFE_FALLBACK_L2_VERIFIED_STAY",
+      "dockCargoTaskStatus": "DEMO_ONLY_NO_SIM_TASK_FIELD",
+      "conflictsCount": 0,
+      "warningsCount": 0,
+      "legacyWorldManagerErrors": [
+        "center: 真实=S2, 旧world_manager=S0",
+        "wonder_bronze: 真实=S1, 旧world_manager=S0",
+        "键名失效: 旧 triggers 查 V2 的 housing/mansion，V3 的 hut/longhouse/townhouse 全部漏检导致 center=S0！",
+        "奇观失效: 旧逻辑读 state.wonders.bronze>=4，V3 改为 state.projects.wonder_bronze，导致奇观恒为 S0！"
+      ],
+      "legacyProxyMutations": [
+        "proxy:enterL3 未校验六区与货港，直接硬切满建 L3！"
+      ],
+      "planSha256": "b4683320634ef4a9e48ecfd3a708ee015e742d7ae923c5a0f8bb6f693a341a1f"
+    },
+    {
+      "id": "C13_wonder_100pct_complete",
+      "title": "奇观对照：100% 落成 (rank=1, pct=0 · 六区全 S2 正例)",
+      "category": "engine_controlled",
+      "group": "counterexample_wonder",
+      "reachabilityVerdict": "engine_controlled",
+      "guardStatus": "OK_BRONZE_LAND",
+      "simStages": {
+        "center": 2,
+        "farm": 2,
+        "industry": 2,
+        "quarry": 2,
+        "river": 2,
+        "academy": 0,
+        "wonder_stone": 0,
+        "wonder_bronze": 2,
+        "wonder_iron": 0
+      },
+      "renderedStages": {
+        "quarry": 2,
+        "farm": 2,
+        "center": 2,
+        "industry": 2,
+        "river": 2,
+        "wonder_bronze": 2
+      },
+      "l3Allowed": true,
+      "l3Mode": "L3_NEW_35MM_FULL_S2_MATCH",
+      "dockCargoTaskStatus": "DEMO_ONLY_NO_SIM_TASK_FIELD",
+      "conflictsCount": 0,
+      "warningsCount": 1,
+      "legacyWorldManagerErrors": [
+        "center: 真实=S2, 旧world_manager=S0",
+        "wonder_bronze: 真实=S2, 旧world_manager=S0",
+        "键名失效: 旧 triggers 查 V2 的 housing/mansion，V3 的 hut/longhouse/townhouse 全部漏检导致 center=S0！",
+        "奇观失效: 旧逻辑读 state.wonders.bronze>=4，V3 改为 state.projects.wonder_bronze，导致奇观恒为 S0！"
+      ],
+      "legacyProxyMutations": [
+        "proxy:enterL3 未校验六区与货港，直接硬切满建 L3！"
+      ],
+      "planSha256": "04e4bfece2ed7b0a3c82fa6fc5014c640bbb706ece68420556309766b293dd44"
+    },
+    {
+      "id": "C14_river_s2_industry_s0",
+      "title": "反例：河港 S2 成型，工业区未建 (industry S0)",
+      "category": "engine_controlled",
+      "group": "counterexample_industry",
+      "reachabilityVerdict": "engine_controlled",
+      "guardStatus": "OK_BRONZE_LAND",
+      "simStages": {
+        "center": 2,
+        "farm": 0,
+        "industry": 0,
+        "quarry": 0,
+        "river": 2,
+        "academy": 0,
+        "wonder_stone": 0,
+        "wonder_bronze": 0,
+        "wonder_iron": 0
+      },
+      "renderedStages": {
+        "quarry": 0,
+        "farm": 0,
+        "center": 2,
+        "industry": 0,
+        "river": 2,
+        "wonder_bronze": 0
+      },
+      "l3Allowed": false,
+      "l3Mode": "SAFE_FALLBACK_L2_VERIFIED_STAY",
+      "dockCargoTaskStatus": "DEMO_ONLY_NO_SIM_TASK_FIELD",
+      "conflictsCount": 0,
+      "warningsCount": 1,
+      "legacyWorldManagerErrors": [
+        "center: 真实=S2, 旧world_manager=S0",
+        "键名失效: 旧 triggers 查 V2 的 housing/mansion，V3 的 hut/longhouse/townhouse 全部漏检导致 center=S0！"
+      ],
+      "legacyProxyMutations": [
+        "proxy:enterL3 未校验六区与货港，直接硬切满建 L3！"
+      ],
+      "planSha256": "6ad5f156c32fdf553d3c165c05ed3f70946bce7c090f0cc3b5dcf3d5a342afcb"
+    },
+    {
+      "id": "C15_river_s2_industry_s1_lumber_only",
+      "title": "反例：河港 S2 + 工业区仅有 1 座伐木林营 (industry S1 · 无窑无炉)",
+      "category": "engine_controlled",
+      "group": "counterexample_industry",
+      "reachabilityVerdict": "engine_controlled",
+      "guardStatus": "OK_BRONZE_LAND",
+      "simStages": {
+        "center": 2,
+        "farm": 0,
+        "industry": 1,
+        "quarry": 0,
+        "river": 2,
+        "academy": 0,
+        "wonder_stone": 0,
+        "wonder_bronze": 0,
+        "wonder_iron": 0
+      },
+      "renderedStages": {
+        "quarry": 0,
+        "farm": 0,
+        "center": 2,
+        "industry": 0,
+        "river": 2,
+        "wonder_bronze": 0
+      },
+      "l3Allowed": false,
+      "l3Mode": "SAFE_FALLBACK_L2_VERIFIED_STAY",
+      "dockCargoTaskStatus": "DEMO_ONLY_NO_SIM_TASK_FIELD",
+      "conflictsCount": 0,
+      "warningsCount": 2,
+      "legacyWorldManagerErrors": [
+        "center: 真实=S2, 旧world_manager=S0",
+        "industry: 真实=S1, 旧world_manager=S2",
+        "越级泄露: 仅 1 座 lumber_camp 被旧布尔逻辑直接画成 industry S2 满建三铸炉！",
+        "键名失效: 旧 triggers 查 V2 的 housing/mansion，V3 的 hut/longhouse/townhouse 全部漏检导致 center=S0！"
+      ],
+      "legacyProxyMutations": [
+        "proxy:enterL3 未校验六区与货港，直接硬切满建 L3！"
+      ],
+      "planSha256": "0e219451d9759b93d5104d553407ce579400adb03c7695201938a5b4034d6b58"
+    },
+    {
+      "id": "C16_river_s2_industry_s2_no_smelter",
+      "title": "反例：河港 S2 + 工业区 S2 但无青铜铸炉 (7 座木工/锯坊)",
+      "category": "engine_controlled",
+      "group": "counterexample_industry",
+      "reachabilityVerdict": "engine_controlled",
+      "guardStatus": "OK_BRONZE_LAND",
+      "simStages": {
+        "center": 2,
+        "farm": 0,
+        "industry": 2,
+        "quarry": 0,
+        "river": 2,
+        "academy": 0,
+        "wonder_stone": 0,
+        "wonder_bronze": 0,
+        "wonder_iron": 0
+      },
+      "renderedStages": {
+        "quarry": 0,
+        "farm": 0,
+        "center": 2,
+        "industry": 0,
+        "river": 2,
+        "wonder_bronze": 0
+      },
+      "l3Allowed": false,
+      "l3Mode": "SAFE_FALLBACK_L2_VERIFIED_STAY",
+      "dockCargoTaskStatus": "DEMO_ONLY_NO_SIM_TASK_FIELD",
+      "conflictsCount": 0,
+      "warningsCount": 2,
+      "legacyWorldManagerErrors": [
+        "center: 真实=S2, 旧world_manager=S0",
+        "键名失效: 旧 triggers 查 V2 的 housing/mansion，V3 的 hut/longhouse/townhouse 全部漏检导致 center=S0！"
+      ],
+      "legacyProxyMutations": [
+        "proxy:enterL3 未校验六区与货港，直接硬切满建 L3！"
+      ],
+      "planSha256": "5f755b0b58faea9316307a5336c2732be8a5020b1edda4965b5c084ddbe4da2e"
+    },
+    {
+      "id": "C17_center_s0_wonder_s1_conflict",
+      "title": "冲突压测：center S0 + wonder_bronze S1 (中心依赖不满足)",
+      "category": "engine_controlled",
+      "group": "counterexample_conflict",
+      "reachabilityVerdict": "engine_controlled",
+      "guardStatus": "OK_BRONZE_LAND",
+      "simStages": {
+        "center": 0,
+        "farm": 0,
+        "industry": 0,
+        "quarry": 0,
+        "river": 2,
+        "academy": 0,
+        "wonder_stone": 0,
+        "wonder_bronze": 1,
+        "wonder_iron": 0
+      },
+      "renderedStages": {
+        "quarry": 0,
+        "farm": 0,
+        "center": 0,
+        "industry": 0,
+        "river": 2,
+        "wonder_bronze": 0
+      },
+      "l3Allowed": false,
+      "l3Mode": "SAFE_FALLBACK_L2_VERIFIED_STAY",
+      "dockCargoTaskStatus": "DEMO_ONLY_NO_SIM_TASK_FIELD",
+      "conflictsCount": 1,
+      "warningsCount": 0,
+      "legacyWorldManagerErrors": [
+        "wonder_bronze: 真实=S1, 旧world_manager=S0",
+        "奇观失效: 旧逻辑读 state.wonders.bronze>=4，V3 改为 state.projects.wonder_bronze，导致奇观恒为 S0！"
+      ],
+      "legacyProxyMutations": [
+        "proxy:6309 奇观联动偷将 center 从 S0 强升至 S2（破坏真实快照）",
+        "proxy:enterL3 未校验六区与货港，直接硬切满建 L3！"
+      ],
+      "planSha256": "8ab8d9d1dfbca938e1bb9b718a1126b95e978709dde8cb85ee47b24fb220b219"
+    },
+    {
+      "id": "C18_center_s1_wonder_s2_conflict",
+      "title": "真实可达冲突：center S1 + wonder_bronze S2 (高台木寨 vs 石基阶梯塔)",
+      "category": "engine_controlled",
+      "group": "counterexample_conflict",
+      "reachabilityVerdict": "engine_controlled",
+      "guardStatus": "OK_BRONZE_LAND",
+      "simStages": {
+        "center": 1,
+        "farm": 0,
+        "industry": 0,
+        "quarry": 0,
+        "river": 2,
+        "academy": 0,
+        "wonder_stone": 0,
+        "wonder_bronze": 2,
+        "wonder_iron": 0
+      },
+      "renderedStages": {
+        "quarry": 0,
+        "farm": 0,
+        "center": 1,
+        "industry": 0,
+        "river": 2,
+        "wonder_bronze": 0
+      },
+      "l3Allowed": false,
+      "l3Mode": "SAFE_FALLBACK_L2_VERIFIED_STAY",
+      "dockCargoTaskStatus": "DEMO_ONLY_NO_SIM_TASK_FIELD",
+      "conflictsCount": 1,
+      "warningsCount": 0,
+      "legacyWorldManagerErrors": [
+        "center: 真实=S1, 旧world_manager=S0",
+        "wonder_bronze: 真实=S2, 旧world_manager=S0",
+        "键名失效: 旧 triggers 查 V2 的 housing/mansion，V3 的 hut/longhouse/townhouse 全部漏检导致 center=S0！",
+        "奇观失效: 旧逻辑读 state.wonders.bronze>=4，V3 改为 state.projects.wonder_bronze，导致奇观恒为 S0！"
+      ],
+      "legacyProxyMutations": [
+        "proxy:6309 奇观联动偷将 center 从 S1 强升至 S2（破坏真实快照）",
+        "proxy:enterL3 未校验六区与货港，直接硬切满建 L3！"
+      ],
+      "planSha256": "253d4454f68aa03b410fbcaa2b4629d7f579356ef5b94121768c7a4616e24f31"
+    },
+    {
+      "id": "C19_order_AB",
+      "title": "顺序不变性 A→B：先建工业 S2 再建河港 S2",
+      "category": "engine_controlled",
+      "group": "order_invariance",
+      "reachabilityVerdict": "engine_controlled",
+      "guardStatus": "OK_BRONZE_LAND",
+      "simStages": {
+        "center": 2,
+        "farm": 0,
+        "industry": 2,
+        "quarry": 0,
+        "river": 2,
+        "academy": 0,
+        "wonder_stone": 0,
+        "wonder_bronze": 0,
+        "wonder_iron": 0
+      },
+      "renderedStages": {
+        "quarry": 0,
+        "farm": 0,
+        "center": 2,
+        "industry": 2,
+        "river": 2,
+        "wonder_bronze": 0
+      },
+      "l3Allowed": false,
+      "l3Mode": "SAFE_FALLBACK_L2_VERIFIED_STAY",
+      "dockCargoTaskStatus": "DEMO_ONLY_NO_SIM_TASK_FIELD",
+      "conflictsCount": 0,
+      "warningsCount": 1,
+      "legacyWorldManagerErrors": [
+        "center: 真实=S2, 旧world_manager=S0",
+        "键名失效: 旧 triggers 查 V2 的 housing/mansion，V3 的 hut/longhouse/townhouse 全部漏检导致 center=S0！"
+      ],
+      "legacyProxyMutations": [
+        "proxy:enterL3 未校验六区与货港，直接硬切满建 L3！"
+      ],
+      "planSha256": "fe25e596b9978229fede2da8c7fd05d8008070bbdea1d3b0adab581b6981e07b"
+    },
+    {
+      "id": "C20_order_BA",
+      "title": "顺序不变性 B→A：先建河港 S2 再建工业 S2",
+      "category": "engine_controlled",
+      "group": "order_invariance",
+      "reachabilityVerdict": "engine_controlled",
+      "guardStatus": "OK_BRONZE_LAND",
+      "simStages": {
+        "center": 2,
+        "farm": 0,
+        "industry": 2,
+        "quarry": 0,
+        "river": 2,
+        "academy": 0,
+        "wonder_stone": 0,
+        "wonder_bronze": 0,
+        "wonder_iron": 0
+      },
+      "renderedStages": {
+        "quarry": 0,
+        "farm": 0,
+        "center": 2,
+        "industry": 2,
+        "river": 2,
+        "wonder_bronze": 0
+      },
+      "l3Allowed": false,
+      "l3Mode": "SAFE_FALLBACK_L2_VERIFIED_STAY",
+      "dockCargoTaskStatus": "DEMO_ONLY_NO_SIM_TASK_FIELD",
+      "conflictsCount": 0,
+      "warningsCount": 1,
+      "legacyWorldManagerErrors": [
+        "center: 真实=S2, 旧world_manager=S0",
+        "键名失效: 旧 triggers 查 V2 的 housing/mansion，V3 的 hut/longhouse/townhouse 全部漏检导致 center=S0！"
+      ],
+      "legacyProxyMutations": [
+        "proxy:enterL3 未校验六区与货港，直接硬切满建 L3！"
+      ],
+      "planSha256": "fe25e596b9978229fede2da8c7fd05d8008070bbdea1d3b0adab581b6981e07b"
+    },
+    {
+      "id": "C21_order_reload",
+      "title": "顺序不变性：新实例直接读档至相同目标",
+      "category": "engine_controlled",
+      "group": "order_invariance",
+      "reachabilityVerdict": "engine_controlled",
+      "guardStatus": "OK_BRONZE_LAND",
+      "simStages": {
+        "center": 2,
+        "farm": 0,
+        "industry": 2,
+        "quarry": 0,
+        "river": 2,
+        "academy": 0,
+        "wonder_stone": 0,
+        "wonder_bronze": 0,
+        "wonder_iron": 0
+      },
+      "renderedStages": {
+        "quarry": 0,
+        "farm": 0,
+        "center": 2,
+        "industry": 2,
+        "river": 2,
+        "wonder_bronze": 0
+      },
+      "l3Allowed": false,
+      "l3Mode": "SAFE_FALLBACK_L2_VERIFIED_STAY",
+      "dockCargoTaskStatus": "DEMO_ONLY_NO_SIM_TASK_FIELD",
+      "conflictsCount": 0,
+      "warningsCount": 1,
+      "legacyWorldManagerErrors": [
+        "center: 真实=S2, 旧world_manager=S0",
+        "键名失效: 旧 triggers 查 V2 的 housing/mansion，V3 的 hut/longhouse/townhouse 全部漏检导致 center=S0！"
+      ],
+      "legacyProxyMutations": [
+        "proxy:enterL3 未校验六区与货港，直接硬切满建 L3！"
+      ],
+      "planSha256": "fe25e596b9978229fede2da8c7fd05d8008070bbdea1d3b0adab581b6981e07b"
+    },
+    {
+      "id": "C22_academy_and_other_wonders",
+      "title": "未覆盖槽验证：学院 S2 + 石器奇观 + 铁器奇观在建",
+      "category": "engine_controlled",
+      "group": "counterexample_uncovered",
+      "reachabilityVerdict": "engine_controlled",
+      "guardStatus": "FALLBACK_UNSUPPORTED_ERA",
+      "simStages": {
+        "center": 2,
+        "farm": 0,
+        "industry": 0,
+        "quarry": 0,
+        "river": 2,
+        "academy": 2,
+        "wonder_stone": 2,
+        "wonder_bronze": 0,
+        "wonder_iron": 1
+      },
+      "renderedStages": {
+        "quarry": 0,
+        "farm": 0,
+        "center": 0,
+        "industry": 0,
+        "river": 0,
+        "wonder_bronze": 0
+      },
+      "l3Allowed": false,
+      "l3Mode": "BLOCKED_SAFE_FALLBACK",
+      "dockCargoTaskStatus": "FORBIDDEN",
+      "conflictsCount": 0,
+      "warningsCount": 1,
+      "legacyWorldManagerErrors": [
+        "center: 真实=S2, 旧world_manager=S0",
+        "键名失效: 旧 triggers 查 V2 的 housing/mansion，V3 的 hut/longhouse/townhouse 全部漏检导致 center=S0！"
+      ],
+      "legacyProxyMutations": [
+        "proxy:enterL3 未校验六区与货港，直接硬切满建 L3！"
+      ],
+      "planSha256": "ef186ac4b21bc94469981208525d15aa1c3bebb5f268570d3369de42a9f5107c"
+    },
+    {
+      "id": "C23_aquatic_ocean_bronze",
+      "title": "反例：水栖海洋青铜 (isAquatic=true · 禁止套用陆地满建图)",
+      "category": "engine_controlled",
+      "group": "counterexample_guard",
+      "reachabilityVerdict": "engine_controlled",
+      "guardStatus": "FALLBACK_UNSUPPORTED_HABITAT",
+      "simStages": {
+        "center": 2,
+        "farm": 0,
+        "industry": 2,
+        "quarry": 0,
+        "river": 2,
+        "academy": 0,
+        "wonder_stone": 0,
+        "wonder_bronze": 0,
+        "wonder_iron": 0
+      },
+      "renderedStages": {
+        "quarry": 0,
+        "farm": 0,
+        "center": 0,
+        "industry": 0,
+        "river": 0,
+        "wonder_bronze": 0
+      },
+      "l3Allowed": false,
+      "l3Mode": "BLOCKED_SAFE_FALLBACK",
+      "dockCargoTaskStatus": "FORBIDDEN",
+      "conflictsCount": 0,
+      "warningsCount": 1,
+      "legacyWorldManagerErrors": [
+        "center: 真实=S2, 旧world_manager=S0",
+        "键名失效: 旧 triggers 查 V2 的 housing/mansion，V3 的 hut/longhouse/townhouse 全部漏检导致 center=S0！"
+      ],
+      "legacyProxyMutations": [
+        "proxy:enterL3 未校验六区与货港，直接硬切满建 L3！"
+      ],
+      "planSha256": "0dad091822df70061e3c0a81aab735ab1a3868bf4b93d5e8830f4aa7bdc1395e"
+    },
+    {
+      "id": "M1_c0_w0",
+      "title": "矩阵 1 · center=S0 × wonder_bronze=S0",
+      "category": "engine_controlled",
+      "group": "matrix_center_wonder",
+      "reachabilityVerdict": "reachable_from_fresh",
+      "guardStatus": "OK_BRONZE_LAND",
+      "simStages": {
+        "center": 0,
+        "farm": 0,
+        "industry": 0,
+        "quarry": 0,
+        "river": 2,
+        "academy": 0,
+        "wonder_stone": 0,
+        "wonder_bronze": 0,
+        "wonder_iron": 0
+      },
+      "renderedStages": {
+        "quarry": 0,
+        "farm": 0,
+        "center": 0,
+        "industry": 0,
+        "river": 2,
+        "wonder_bronze": 0
+      },
+      "l3Allowed": false,
+      "l3Mode": "SAFE_FALLBACK_L2_VERIFIED_STAY",
+      "dockCargoTaskStatus": "DEMO_ONLY_NO_SIM_TASK_FIELD",
+      "conflictsCount": 0,
+      "warningsCount": 0,
+      "legacyWorldManagerErrors": [],
+      "legacyProxyMutations": [
+        "proxy:enterL3 未校验六区与货港，直接硬切满建 L3！"
+      ],
+      "planSha256": "8457fb86992fa548404276d53f4f84ff9c9add7d5623bef5633ce7a7d8cde9bf"
+    },
+    {
+      "id": "M1_c0_w1",
+      "title": "矩阵 1 · center=S0 × wonder_bronze=S1",
+      "category": "engine_controlled",
+      "group": "matrix_center_wonder",
+      "reachabilityVerdict": "ruled_out_by_sim_rules",
+      "guardStatus": "OK_BRONZE_LAND",
+      "simStages": {
+        "center": 0,
+        "farm": 0,
+        "industry": 0,
+        "quarry": 0,
+        "river": 2,
+        "academy": 0,
+        "wonder_stone": 0,
+        "wonder_bronze": 1,
+        "wonder_iron": 0
+      },
+      "renderedStages": {
+        "quarry": 0,
+        "farm": 0,
+        "center": 0,
+        "industry": 0,
+        "river": 2,
+        "wonder_bronze": 0
+      },
+      "l3Allowed": false,
+      "l3Mode": "SAFE_FALLBACK_L2_VERIFIED_STAY",
+      "dockCargoTaskStatus": "DEMO_ONLY_NO_SIM_TASK_FIELD",
+      "conflictsCount": 1,
+      "warningsCount": 0,
+      "legacyWorldManagerErrors": [
+        "wonder_bronze: 真实=S1, 旧world_manager=S0",
+        "奇观失效: 旧逻辑读 state.wonders.bronze>=4，V3 改为 state.projects.wonder_bronze，导致奇观恒为 S0！"
+      ],
+      "legacyProxyMutations": [
+        "proxy:6309 奇观联动偷将 center 从 S0 强升至 S2（破坏真实快照）",
+        "proxy:enterL3 未校验六区与货港，直接硬切满建 L3！"
+      ],
+      "planSha256": "8ab8d9d1dfbca938e1bb9b718a1126b95e978709dde8cb85ee47b24fb220b219"
+    },
+    {
+      "id": "M1_c0_w2",
+      "title": "矩阵 1 · center=S0 × wonder_bronze=S2",
+      "category": "engine_controlled",
+      "group": "matrix_center_wonder",
+      "reachabilityVerdict": "ruled_out_by_sim_rules",
+      "guardStatus": "OK_BRONZE_LAND",
+      "simStages": {
+        "center": 0,
+        "farm": 0,
+        "industry": 0,
+        "quarry": 0,
+        "river": 2,
+        "academy": 0,
+        "wonder_stone": 0,
+        "wonder_bronze": 2,
+        "wonder_iron": 0
+      },
+      "renderedStages": {
+        "quarry": 0,
+        "farm": 0,
+        "center": 0,
+        "industry": 0,
+        "river": 2,
+        "wonder_bronze": 0
+      },
+      "l3Allowed": false,
+      "l3Mode": "SAFE_FALLBACK_L2_VERIFIED_STAY",
+      "dockCargoTaskStatus": "DEMO_ONLY_NO_SIM_TASK_FIELD",
+      "conflictsCount": 1,
+      "warningsCount": 0,
+      "legacyWorldManagerErrors": [
+        "wonder_bronze: 真实=S2, 旧world_manager=S0",
+        "奇观失效: 旧逻辑读 state.wonders.bronze>=4，V3 改为 state.projects.wonder_bronze，导致奇观恒为 S0！"
+      ],
+      "legacyProxyMutations": [
+        "proxy:6309 奇观联动偷将 center 从 S0 强升至 S2（破坏真实快照）",
+        "proxy:enterL3 未校验六区与货港，直接硬切满建 L3！"
+      ],
+      "planSha256": "1ec8062a01b50a08bc86e909b8b0ee554013ef4dd79c32567c0454bef3db0d5f"
+    },
+    {
+      "id": "M1_c1_w0",
+      "title": "矩阵 1 · center=S1 × wonder_bronze=S0",
+      "category": "engine_controlled",
+      "group": "matrix_center_wonder",
+      "reachabilityVerdict": "reachable_from_fresh",
+      "guardStatus": "OK_BRONZE_LAND",
+      "simStages": {
+        "center": 1,
+        "farm": 0,
+        "industry": 0,
+        "quarry": 0,
+        "river": 2,
+        "academy": 0,
+        "wonder_stone": 0,
+        "wonder_bronze": 0,
+        "wonder_iron": 0
+      },
+      "renderedStages": {
+        "quarry": 0,
+        "farm": 0,
+        "center": 1,
+        "industry": 0,
+        "river": 2,
+        "wonder_bronze": 0
+      },
+      "l3Allowed": false,
+      "l3Mode": "SAFE_FALLBACK_L2_VERIFIED_STAY",
+      "dockCargoTaskStatus": "DEMO_ONLY_NO_SIM_TASK_FIELD",
+      "conflictsCount": 0,
+      "warningsCount": 0,
+      "legacyWorldManagerErrors": [
+        "center: 真实=S1, 旧world_manager=S0",
+        "键名失效: 旧 triggers 查 V2 的 housing/mansion，V3 的 hut/longhouse/townhouse 全部漏检导致 center=S0！"
+      ],
+      "legacyProxyMutations": [
+        "proxy:enterL3 未校验六区与货港，直接硬切满建 L3！"
+      ],
+      "planSha256": "0fd2268e40b14023cf487c86802146f24795bdc87be3b7fe5f79a3ed20c2d01d"
+    },
+    {
+      "id": "M1_c1_w1",
+      "title": "矩阵 1 · center=S1 × wonder_bronze=S1",
+      "category": "engine_controlled",
+      "group": "matrix_center_wonder",
+      "reachabilityVerdict": "reachable_from_fresh",
+      "guardStatus": "OK_BRONZE_LAND",
+      "simStages": {
+        "center": 1,
+        "farm": 0,
+        "industry": 0,
+        "quarry": 0,
+        "river": 2,
+        "academy": 0,
+        "wonder_stone": 0,
+        "wonder_bronze": 1,
+        "wonder_iron": 0
+      },
+      "renderedStages": {
+        "quarry": 0,
+        "farm": 0,
+        "center": 1,
+        "industry": 0,
+        "river": 2,
+        "wonder_bronze": 0
+      },
+      "l3Allowed": false,
+      "l3Mode": "SAFE_FALLBACK_L2_VERIFIED_STAY",
+      "dockCargoTaskStatus": "DEMO_ONLY_NO_SIM_TASK_FIELD",
+      "conflictsCount": 1,
+      "warningsCount": 0,
+      "legacyWorldManagerErrors": [
+        "center: 真实=S1, 旧world_manager=S0",
+        "wonder_bronze: 真实=S1, 旧world_manager=S0",
+        "键名失效: 旧 triggers 查 V2 的 housing/mansion，V3 的 hut/longhouse/townhouse 全部漏检导致 center=S0！",
+        "奇观失效: 旧逻辑读 state.wonders.bronze>=4，V3 改为 state.projects.wonder_bronze，导致奇观恒为 S0！"
+      ],
+      "legacyProxyMutations": [
+        "proxy:6309 奇观联动偷将 center 从 S1 强升至 S2（破坏真实快照）",
+        "proxy:enterL3 未校验六区与货港，直接硬切满建 L3！"
+      ],
+      "planSha256": "217dc56d422c6aee8d76b0cec50de5b1e30c236d7d1ac3f884085886935587e5"
+    },
+    {
+      "id": "M1_c1_w2",
+      "title": "矩阵 1 · center=S1 × wonder_bronze=S2",
+      "category": "engine_controlled",
+      "group": "matrix_center_wonder",
+      "reachabilityVerdict": "reachable_from_fresh",
+      "guardStatus": "OK_BRONZE_LAND",
+      "simStages": {
+        "center": 1,
+        "farm": 0,
+        "industry": 0,
+        "quarry": 0,
+        "river": 2,
+        "academy": 0,
+        "wonder_stone": 0,
+        "wonder_bronze": 2,
+        "wonder_iron": 0
+      },
+      "renderedStages": {
+        "quarry": 0,
+        "farm": 0,
+        "center": 1,
+        "industry": 0,
+        "river": 2,
+        "wonder_bronze": 0
+      },
+      "l3Allowed": false,
+      "l3Mode": "SAFE_FALLBACK_L2_VERIFIED_STAY",
+      "dockCargoTaskStatus": "DEMO_ONLY_NO_SIM_TASK_FIELD",
+      "conflictsCount": 1,
+      "warningsCount": 0,
+      "legacyWorldManagerErrors": [
+        "center: 真实=S1, 旧world_manager=S0",
+        "wonder_bronze: 真实=S2, 旧world_manager=S0",
+        "键名失效: 旧 triggers 查 V2 的 housing/mansion，V3 的 hut/longhouse/townhouse 全部漏检导致 center=S0！",
+        "奇观失效: 旧逻辑读 state.wonders.bronze>=4，V3 改为 state.projects.wonder_bronze，导致奇观恒为 S0！"
+      ],
+      "legacyProxyMutations": [
+        "proxy:6309 奇观联动偷将 center 从 S1 强升至 S2（破坏真实快照）",
+        "proxy:enterL3 未校验六区与货港，直接硬切满建 L3！"
+      ],
+      "planSha256": "253d4454f68aa03b410fbcaa2b4629d7f579356ef5b94121768c7a4616e24f31"
+    },
+    {
+      "id": "M1_c2_w0",
+      "title": "矩阵 1 · center=S2 × wonder_bronze=S0",
+      "category": "engine_controlled",
+      "group": "matrix_center_wonder",
+      "reachabilityVerdict": "reachable_from_fresh",
+      "guardStatus": "OK_BRONZE_LAND",
+      "simStages": {
+        "center": 2,
+        "farm": 0,
+        "industry": 0,
+        "quarry": 0,
+        "river": 2,
+        "academy": 0,
+        "wonder_stone": 0,
+        "wonder_bronze": 0,
+        "wonder_iron": 0
+      },
+      "renderedStages": {
+        "quarry": 0,
+        "farm": 0,
+        "center": 2,
+        "industry": 0,
+        "river": 2,
+        "wonder_bronze": 0
+      },
+      "l3Allowed": false,
+      "l3Mode": "SAFE_FALLBACK_L2_VERIFIED_STAY",
+      "dockCargoTaskStatus": "DEMO_ONLY_NO_SIM_TASK_FIELD",
+      "conflictsCount": 0,
+      "warningsCount": 1,
+      "legacyWorldManagerErrors": [
+        "center: 真实=S2, 旧world_manager=S0",
+        "键名失效: 旧 triggers 查 V2 的 housing/mansion，V3 的 hut/longhouse/townhouse 全部漏检导致 center=S0！"
+      ],
+      "legacyProxyMutations": [
+        "proxy:enterL3 未校验六区与货港，直接硬切满建 L3！"
+      ],
+      "planSha256": "6ad5f156c32fdf553d3c165c05ed3f70946bce7c090f0cc3b5dcf3d5a342afcb"
+    },
+    {
+      "id": "M1_c2_w1",
+      "title": "矩阵 1 · center=S2 × wonder_bronze=S1",
+      "category": "engine_controlled",
+      "group": "matrix_center_wonder",
+      "reachabilityVerdict": "reachable_from_fresh",
+      "guardStatus": "OK_BRONZE_LAND",
+      "simStages": {
+        "center": 2,
+        "farm": 0,
+        "industry": 0,
+        "quarry": 0,
+        "river": 2,
+        "academy": 0,
+        "wonder_stone": 0,
+        "wonder_bronze": 1,
+        "wonder_iron": 0
+      },
+      "renderedStages": {
+        "quarry": 0,
+        "farm": 0,
+        "center": 2,
+        "industry": 0,
+        "river": 2,
+        "wonder_bronze": 1
+      },
+      "l3Allowed": false,
+      "l3Mode": "SAFE_FALLBACK_L2_VERIFIED_STAY",
+      "dockCargoTaskStatus": "DEMO_ONLY_NO_SIM_TASK_FIELD",
+      "conflictsCount": 0,
+      "warningsCount": 0,
+      "legacyWorldManagerErrors": [
+        "center: 真实=S2, 旧world_manager=S0",
+        "wonder_bronze: 真实=S1, 旧world_manager=S0",
+        "键名失效: 旧 triggers 查 V2 的 housing/mansion，V3 的 hut/longhouse/townhouse 全部漏检导致 center=S0！",
+        "奇观失效: 旧逻辑读 state.wonders.bronze>=4，V3 改为 state.projects.wonder_bronze，导致奇观恒为 S0！"
+      ],
+      "legacyProxyMutations": [
+        "proxy:enterL3 未校验六区与货港，直接硬切满建 L3！"
+      ],
+      "planSha256": "95ba3d7e5c508e83780e63c8f6ea23239b06a8b0f08824d6c4d1492c750bfd81"
+    },
+    {
+      "id": "M1_c2_w2",
+      "title": "矩阵 1 · center=S2 × wonder_bronze=S2",
+      "category": "engine_controlled",
+      "group": "matrix_center_wonder",
+      "reachabilityVerdict": "reachable_from_fresh",
+      "guardStatus": "OK_BRONZE_LAND",
+      "simStages": {
+        "center": 2,
+        "farm": 0,
+        "industry": 0,
+        "quarry": 0,
+        "river": 2,
+        "academy": 0,
+        "wonder_stone": 0,
+        "wonder_bronze": 2,
+        "wonder_iron": 0
+      },
+      "renderedStages": {
+        "quarry": 0,
+        "farm": 0,
+        "center": 2,
+        "industry": 0,
+        "river": 2,
+        "wonder_bronze": 2
+      },
+      "l3Allowed": false,
+      "l3Mode": "SAFE_FALLBACK_L2_VERIFIED_STAY",
+      "dockCargoTaskStatus": "DEMO_ONLY_NO_SIM_TASK_FIELD",
+      "conflictsCount": 0,
+      "warningsCount": 1,
+      "legacyWorldManagerErrors": [
+        "center: 真实=S2, 旧world_manager=S0",
+        "wonder_bronze: 真实=S2, 旧world_manager=S0",
+        "键名失效: 旧 triggers 查 V2 的 housing/mansion，V3 的 hut/longhouse/townhouse 全部漏检导致 center=S0！",
+        "奇观失效: 旧逻辑读 state.wonders.bronze>=4，V3 改为 state.projects.wonder_bronze，导致奇观恒为 S0！"
+      ],
+      "legacyProxyMutations": [
+        "proxy:enterL3 未校验六区与货港，直接硬切满建 L3！"
+      ],
+      "planSha256": "4eea338f513f537d8727bfdc246bd90c22601feb61a70a43eac9b51e8599f28b"
+    },
+    {
+      "id": "M2_r0_i0",
+      "title": "矩阵 2 · river=S0 × industry=S0",
+      "category": "engine_controlled",
+      "group": "matrix_river_industry",
+      "reachabilityVerdict": "reachable_from_fresh",
+      "guardStatus": "OK_BRONZE_LAND",
+      "simStages": {
+        "center": 2,
+        "farm": 0,
+        "industry": 0,
+        "quarry": 0,
+        "river": 0,
+        "academy": 0,
+        "wonder_stone": 0,
+        "wonder_bronze": 0,
+        "wonder_iron": 0
+      },
+      "renderedStages": {
+        "quarry": 0,
+        "farm": 0,
+        "center": 2,
+        "industry": 0,
+        "river": 0,
+        "wonder_bronze": 0
+      },
+      "l3Allowed": false,
+      "l3Mode": "BLOCKED_SAFE_FALLBACK",
+      "dockCargoTaskStatus": "FORBIDDEN_NO_WHARF",
+      "conflictsCount": 0,
+      "warningsCount": 1,
+      "legacyWorldManagerErrors": [
+        "center: 真实=S2, 旧world_manager=S0",
+        "键名失效: 旧 triggers 查 V2 的 housing/mansion，V3 的 hut/longhouse/townhouse 全部漏检导致 center=S0！"
+      ],
+      "legacyProxyMutations": [
+        "proxy:5619 浏览操作偷将 river 从 S0 强升至 S2！",
+        "proxy:enterL3 未校验六区与货港，直接硬切满建 L3！"
+      ],
+      "planSha256": "fbf10934dfa7ced9d44bb6ec3472824c0d778fd0fbe69dc929aaf37186908275"
+    },
+    {
+      "id": "M2_r0_i1",
+      "title": "矩阵 2 · river=S0 × industry=S1",
+      "category": "engine_controlled",
+      "group": "matrix_river_industry",
+      "reachabilityVerdict": "reachable_from_fresh",
+      "guardStatus": "OK_BRONZE_LAND",
+      "simStages": {
+        "center": 2,
+        "farm": 0,
+        "industry": 1,
+        "quarry": 0,
+        "river": 0,
+        "academy": 0,
+        "wonder_stone": 0,
+        "wonder_bronze": 0,
+        "wonder_iron": 0
+      },
+      "renderedStages": {
+        "quarry": 0,
+        "farm": 0,
+        "center": 2,
+        "industry": 1,
+        "river": 0,
+        "wonder_bronze": 0
+      },
+      "l3Allowed": false,
+      "l3Mode": "BLOCKED_SAFE_FALLBACK",
+      "dockCargoTaskStatus": "FORBIDDEN_NO_WHARF",
+      "conflictsCount": 0,
+      "warningsCount": 1,
+      "legacyWorldManagerErrors": [
+        "center: 真实=S2, 旧world_manager=S0",
+        "industry: 真实=S1, 旧world_manager=S0",
+        "键名失效: 旧 triggers 查 V2 的 housing/mansion，V3 的 hut/longhouse/townhouse 全部漏检导致 center=S0！"
+      ],
+      "legacyProxyMutations": [
+        "proxy:5619 浏览操作偷将 river 从 S0 强升至 S2！",
+        "proxy:enterL3 未校验六区与货港，直接硬切满建 L3！"
+      ],
+      "planSha256": "e2ea1c4fb5951cc3b24f0944d51490bd546b41d0608a0d439d17cc18282f43c2"
+    },
+    {
+      "id": "M2_r0_i2",
+      "title": "矩阵 2 · river=S0 × industry=S2",
+      "category": "engine_controlled",
+      "group": "matrix_river_industry",
+      "reachabilityVerdict": "reachable_from_fresh",
+      "guardStatus": "OK_BRONZE_LAND",
+      "simStages": {
+        "center": 2,
+        "farm": 0,
+        "industry": 2,
+        "quarry": 0,
+        "river": 0,
+        "academy": 0,
+        "wonder_stone": 0,
+        "wonder_bronze": 0,
+        "wonder_iron": 0
+      },
+      "renderedStages": {
+        "quarry": 0,
+        "farm": 0,
+        "center": 2,
+        "industry": 2,
+        "river": 0,
+        "wonder_bronze": 0
+      },
+      "l3Allowed": false,
+      "l3Mode": "BLOCKED_SAFE_FALLBACK",
+      "dockCargoTaskStatus": "FORBIDDEN_NO_WHARF",
+      "conflictsCount": 0,
+      "warningsCount": 1,
+      "legacyWorldManagerErrors": [
+        "center: 真实=S2, 旧world_manager=S0",
+        "键名失效: 旧 triggers 查 V2 的 housing/mansion，V3 的 hut/longhouse/townhouse 全部漏检导致 center=S0！"
+      ],
+      "legacyProxyMutations": [
+        "proxy:5619 浏览操作偷将 river 从 S0 强升至 S2！",
+        "proxy:enterL3 未校验六区与货港，直接硬切满建 L3！"
+      ],
+      "planSha256": "48844deb5ea990d5902cfd705e3bfa336242f37fb0e1e381245138e42b464529"
+    },
+    {
+      "id": "M2_r1_i0",
+      "title": "矩阵 2 · river=S1 × industry=S0",
+      "category": "engine_controlled",
+      "group": "matrix_river_industry",
+      "reachabilityVerdict": "reachable_from_fresh",
+      "guardStatus": "OK_BRONZE_LAND",
+      "simStages": {
+        "center": 2,
+        "farm": 0,
+        "industry": 0,
+        "quarry": 0,
+        "river": 1,
+        "academy": 0,
+        "wonder_stone": 0,
+        "wonder_bronze": 0,
+        "wonder_iron": 0
+      },
+      "renderedStages": {
+        "quarry": 0,
+        "farm": 0,
+        "center": 2,
+        "industry": 0,
+        "river": 1,
+        "wonder_bronze": 0
+      },
+      "l3Allowed": false,
+      "l3Mode": "SAFE_FALLBACK_L2_VERIFIED_STAY",
+      "dockCargoTaskStatus": "FORBIDDEN_NO_WHARF",
+      "conflictsCount": 0,
+      "warningsCount": 1,
+      "legacyWorldManagerErrors": [
+        "center: 真实=S2, 旧world_manager=S0",
+        "river: 真实=S1, 旧world_manager=S0",
+        "键名失效: 旧 triggers 查 V2 的 housing/mansion，V3 的 hut/longhouse/townhouse 全部漏检导致 center=S0！"
+      ],
+      "legacyProxyMutations": [
+        "proxy:5619 浏览操作偷将 river 从 S1 强升至 S2！",
+        "proxy:enterL3 未校验六区与货港，直接硬切满建 L3！"
+      ],
+      "planSha256": "af06ba26ca063e93e7eb2c9a9a23e9d2d43fc47fff21aaba26625e0e77bac7cf"
+    },
+    {
+      "id": "M2_r1_i1",
+      "title": "矩阵 2 · river=S1 × industry=S1",
+      "category": "engine_controlled",
+      "group": "matrix_river_industry",
+      "reachabilityVerdict": "reachable_from_fresh",
+      "guardStatus": "OK_BRONZE_LAND",
+      "simStages": {
+        "center": 2,
+        "farm": 0,
+        "industry": 1,
+        "quarry": 0,
+        "river": 1,
+        "academy": 0,
+        "wonder_stone": 0,
+        "wonder_bronze": 0,
+        "wonder_iron": 0
+      },
+      "renderedStages": {
+        "quarry": 0,
+        "farm": 0,
+        "center": 2,
+        "industry": 1,
+        "river": 1,
+        "wonder_bronze": 0
+      },
+      "l3Allowed": false,
+      "l3Mode": "SAFE_FALLBACK_L2_VERIFIED_STAY",
+      "dockCargoTaskStatus": "FORBIDDEN_NO_WHARF",
+      "conflictsCount": 0,
+      "warningsCount": 1,
+      "legacyWorldManagerErrors": [
+        "center: 真实=S2, 旧world_manager=S0",
+        "industry: 真实=S1, 旧world_manager=S0",
+        "river: 真实=S1, 旧world_manager=S0",
+        "键名失效: 旧 triggers 查 V2 的 housing/mansion，V3 的 hut/longhouse/townhouse 全部漏检导致 center=S0！"
+      ],
+      "legacyProxyMutations": [
+        "proxy:5619 浏览操作偷将 river 从 S1 强升至 S2！",
+        "proxy:enterL3 未校验六区与货港，直接硬切满建 L3！"
+      ],
+      "planSha256": "0b019330a38f3156bcfae43b93de4a68f33755e0016409f5928e199db54f2f43"
+    },
+    {
+      "id": "M2_r1_i2",
+      "title": "矩阵 2 · river=S1 × industry=S2",
+      "category": "engine_controlled",
+      "group": "matrix_river_industry",
+      "reachabilityVerdict": "reachable_from_fresh",
+      "guardStatus": "OK_BRONZE_LAND",
+      "simStages": {
+        "center": 2,
+        "farm": 0,
+        "industry": 2,
+        "quarry": 0,
+        "river": 1,
+        "academy": 0,
+        "wonder_stone": 0,
+        "wonder_bronze": 0,
+        "wonder_iron": 0
+      },
+      "renderedStages": {
+        "quarry": 0,
+        "farm": 0,
+        "center": 2,
+        "industry": 2,
+        "river": 1,
+        "wonder_bronze": 0
+      },
+      "l3Allowed": false,
+      "l3Mode": "SAFE_FALLBACK_L2_VERIFIED_STAY",
+      "dockCargoTaskStatus": "FORBIDDEN_NO_WHARF",
+      "conflictsCount": 0,
+      "warningsCount": 1,
+      "legacyWorldManagerErrors": [
+        "center: 真实=S2, 旧world_manager=S0",
+        "river: 真实=S1, 旧world_manager=S0",
+        "键名失效: 旧 triggers 查 V2 的 housing/mansion，V3 的 hut/longhouse/townhouse 全部漏检导致 center=S0！"
+      ],
+      "legacyProxyMutations": [
+        "proxy:5619 浏览操作偷将 river 从 S1 强升至 S2！",
+        "proxy:enterL3 未校验六区与货港，直接硬切满建 L3！"
+      ],
+      "planSha256": "2636bf08756c85c2a83977404f3ad9351f68eac2cdd5a760e49f65d2d67412e9"
+    },
+    {
+      "id": "M2_r2_i0",
+      "title": "矩阵 2 · river=S2 × industry=S0",
+      "category": "engine_controlled",
+      "group": "matrix_river_industry",
+      "reachabilityVerdict": "reachable_from_fresh",
+      "guardStatus": "OK_BRONZE_LAND",
+      "simStages": {
+        "center": 2,
+        "farm": 0,
+        "industry": 0,
+        "quarry": 0,
+        "river": 2,
+        "academy": 0,
+        "wonder_stone": 0,
+        "wonder_bronze": 0,
+        "wonder_iron": 0
+      },
+      "renderedStages": {
+        "quarry": 0,
+        "farm": 0,
+        "center": 2,
+        "industry": 0,
+        "river": 2,
+        "wonder_bronze": 0
+      },
+      "l3Allowed": false,
+      "l3Mode": "SAFE_FALLBACK_L2_VERIFIED_STAY",
+      "dockCargoTaskStatus": "DEMO_ONLY_NO_SIM_TASK_FIELD",
+      "conflictsCount": 0,
+      "warningsCount": 1,
+      "legacyWorldManagerErrors": [
+        "center: 真实=S2, 旧world_manager=S0",
+        "键名失效: 旧 triggers 查 V2 的 housing/mansion，V3 的 hut/longhouse/townhouse 全部漏检导致 center=S0！"
+      ],
+      "legacyProxyMutations": [
+        "proxy:enterL3 未校验六区与货港，直接硬切满建 L3！"
+      ],
+      "planSha256": "6ad5f156c32fdf553d3c165c05ed3f70946bce7c090f0cc3b5dcf3d5a342afcb"
+    },
+    {
+      "id": "M2_r2_i1",
+      "title": "矩阵 2 · river=S2 × industry=S1",
+      "category": "engine_controlled",
+      "group": "matrix_river_industry",
+      "reachabilityVerdict": "reachable_from_fresh",
+      "guardStatus": "OK_BRONZE_LAND",
+      "simStages": {
+        "center": 2,
+        "farm": 0,
+        "industry": 1,
+        "quarry": 0,
+        "river": 2,
+        "academy": 0,
+        "wonder_stone": 0,
+        "wonder_bronze": 0,
+        "wonder_iron": 0
+      },
+      "renderedStages": {
+        "quarry": 0,
+        "farm": 0,
+        "center": 2,
+        "industry": 1,
+        "river": 2,
+        "wonder_bronze": 0
+      },
+      "l3Allowed": false,
+      "l3Mode": "SAFE_FALLBACK_L2_VERIFIED_STAY",
+      "dockCargoTaskStatus": "DEMO_ONLY_NO_SIM_TASK_FIELD",
+      "conflictsCount": 0,
+      "warningsCount": 1,
+      "legacyWorldManagerErrors": [
+        "center: 真实=S2, 旧world_manager=S0",
+        "industry: 真实=S1, 旧world_manager=S0",
+        "键名失效: 旧 triggers 查 V2 的 housing/mansion，V3 的 hut/longhouse/townhouse 全部漏检导致 center=S0！"
+      ],
+      "legacyProxyMutations": [
+        "proxy:enterL3 未校验六区与货港，直接硬切满建 L3！"
+      ],
+      "planSha256": "d682708b1aca8f971efdc3d2ad0e3c69a6ac35ae5033a0632d57ade83d99920e"
+    },
+    {
+      "id": "M2_r2_i2",
+      "title": "矩阵 2 · river=S2 × industry=S2",
+      "category": "engine_controlled",
+      "group": "matrix_river_industry",
+      "reachabilityVerdict": "reachable_from_fresh",
+      "guardStatus": "OK_BRONZE_LAND",
+      "simStages": {
+        "center": 2,
+        "farm": 0,
+        "industry": 2,
+        "quarry": 0,
+        "river": 2,
+        "academy": 0,
+        "wonder_stone": 0,
+        "wonder_bronze": 0,
+        "wonder_iron": 0
+      },
+      "renderedStages": {
+        "quarry": 0,
+        "farm": 0,
+        "center": 2,
+        "industry": 2,
+        "river": 2,
+        "wonder_bronze": 0
+      },
+      "l3Allowed": false,
+      "l3Mode": "SAFE_FALLBACK_L2_VERIFIED_STAY",
+      "dockCargoTaskStatus": "DEMO_ONLY_NO_SIM_TASK_FIELD",
+      "conflictsCount": 0,
+      "warningsCount": 1,
+      "legacyWorldManagerErrors": [
+        "center: 真实=S2, 旧world_manager=S0",
+        "键名失效: 旧 triggers 查 V2 的 housing/mansion，V3 的 hut/longhouse/townhouse 全部漏检导致 center=S0！"
+      ],
+      "legacyProxyMutations": [
+        "proxy:enterL3 未校验六区与货港，直接硬切满建 L3！"
+      ],
+      "planSha256": "fe25e596b9978229fede2da8c7fd05d8008070bbdea1d3b0adab581b6981e07b"
+    },
+    {
+      "id": "H01_malformed_missing_fields",
+      "title": "手填畸形 JSON：缺关键字段 (无 zoneStages/buildingTiers)",
+      "category": "handcrafted_stress",
+      "group": "stress_guard",
+      "reachabilityVerdict": "handcrafted_malformed",
+      "guardStatus": "REJECT_MALFORMED",
+      "simStages": null,
+      "renderedStages": {
+        "quarry": 0,
+        "farm": 0,
+        "center": 0,
+        "industry": 0,
+        "river": 0,
+        "wonder_bronze": 0
+      },
+      "l3Allowed": false,
+      "l3Mode": "BLOCKED_SAFE_FALLBACK",
+      "dockCargoTaskStatus": "FORBIDDEN",
+      "conflictsCount": 0,
+      "warningsCount": 1,
+      "legacyWorldManagerErrors": [],
+      "legacyProxyMutations": [
+        "proxy:5619 浏览操作偷将 river 从 S0 强升至 S2！",
+        "proxy:enterL3 未校验六区与货港，直接硬切满建 L3！"
+      ],
+      "planSha256": "01c58b7a43a87ee67f3cd679a2262068c5677dac60a500de3f54ab3d3e3df978"
+    },
+    {
+      "id": "H02_unsupported_habitat_volcanic",
+      "title": "手填压测：不支持的生态/样式 (habitat=\"volcanic\")",
+      "category": "handcrafted_stress",
+      "group": "stress_guard",
+      "reachabilityVerdict": "handcrafted_unsupported",
+      "guardStatus": "FALLBACK_UNSUPPORTED_HABITAT",
+      "simStages": {
+        "center": 2,
+        "river": 2,
+        "industry": 2,
+        "farm": 2,
+        "quarry": 2,
+        "wonder_bronze": 2
+      },
+      "renderedStages": {
+        "quarry": 0,
+        "farm": 0,
+        "center": 0,
+        "industry": 0,
+        "river": 0,
+        "wonder_bronze": 0
+      },
+      "l3Allowed": false,
+      "l3Mode": "BLOCKED_SAFE_FALLBACK",
+      "dockCargoTaskStatus": "FORBIDDEN",
+      "conflictsCount": 0,
+      "warningsCount": 1,
+      "legacyWorldManagerErrors": [
+        "quarry: 真实=S2, 旧world_manager=S0",
+        "farm: 真实=S2, 旧world_manager=S0",
+        "center: 真实=S2, 旧world_manager=S0",
+        "industry: 真实=S2, 旧world_manager=S0",
+        "river: 真实=S2, 旧world_manager=S0",
+        "wonder_bronze: 真实=S2, 旧world_manager=S0",
+        "奇观失效: 旧逻辑读 state.wonders.bronze>=4，V3 改为 state.projects.wonder_bronze，导致奇观恒为 S0！"
+      ],
+      "legacyProxyMutations": [
+        "proxy:enterL3 未校验六区与货港，直接硬切满建 L3！"
+      ],
+      "planSha256": "40d3bcd2068286cefb3ec4f8ef9d67bc6cd47a44ac587c0a12d700ec61d3ec78"
+    },
+    {
+      "id": "H03_unsupported_era_future",
+      "title": "手填压测：不支持的未来时代 (era=4)",
+      "category": "handcrafted_stress",
+      "group": "stress_guard",
+      "reachabilityVerdict": "handcrafted_unsupported",
+      "guardStatus": "FALLBACK_UNSUPPORTED_ERA",
+      "simStages": {
+        "center": 2,
+        "river": 2
+      },
+      "renderedStages": {
+        "quarry": 0,
+        "farm": 0,
+        "center": 0,
+        "industry": 0,
+        "river": 0,
+        "wonder_bronze": 0
+      },
+      "l3Allowed": false,
+      "l3Mode": "BLOCKED_SAFE_FALLBACK",
+      "dockCargoTaskStatus": "FORBIDDEN",
+      "conflictsCount": 0,
+      "warningsCount": 1,
+      "legacyWorldManagerErrors": [
+        "center: 真实=S2, 旧world_manager=S0",
+        "river: 真实=S2, 旧world_manager=S0"
+      ],
+      "legacyProxyMutations": [
+        "proxy:enterL3 未校验六区与货港，直接硬切满建 L3！"
+      ],
+      "planSha256": "b9942acf51a52c1552a25187db10a0d2696b54ed329ae861f4be599bca206c5c"
+    },
+    {
+      "id": "H04_c_art_all_s2_demo",
+      "title": "手填美术对照：实验 C 六区全 S2 制作条件 (仅美术演示)",
+      "category": "handcrafted_stress",
+      "group": "art_reference",
+      "reachabilityVerdict": "art_demo_only",
+      "guardStatus": "OK_BRONZE_LAND",
+      "simStages": {
+        "center": 2,
+        "farm": 2,
+        "industry": 2,
+        "quarry": 2,
+        "river": 2,
+        "academy": 0,
+        "wonder_stone": 0,
+        "wonder_bronze": 2,
+        "wonder_iron": 0
+      },
+      "renderedStages": {
+        "quarry": 2,
+        "farm": 2,
+        "center": 2,
+        "industry": 2,
+        "river": 2,
+        "wonder_bronze": 2
+      },
+      "l3Allowed": true,
+      "l3Mode": "L3_NEW_35MM_FULL_S2_MATCH",
+      "dockCargoTaskStatus": "DEMO_ONLY_NO_SIM_TASK_FIELD",
+      "conflictsCount": 0,
+      "warningsCount": 1,
+      "legacyWorldManagerErrors": [
+        "quarry: 真实=S2, 旧world_manager=S0",
+        "farm: 真实=S2, 旧world_manager=S0",
+        "center: 真实=S2, 旧world_manager=S0",
+        "industry: 真实=S2, 旧world_manager=S0",
+        "river: 真实=S2, 旧world_manager=S0",
+        "wonder_bronze: 真实=S2, 旧world_manager=S0",
+        "奇观失效: 旧逻辑读 state.wonders.bronze>=4，V3 改为 state.projects.wonder_bronze，导致奇观恒为 S0！"
+      ],
+      "legacyProxyMutations": [
+        "proxy:enterL3 未校验六区与货港，直接硬切满建 L3！"
+      ],
+      "planSha256": "b524b37aec8cf9039f9e9e41affc37d5afebeb88402662feecaf2afdaf8fbfe3"
+    }
+  ]
+}

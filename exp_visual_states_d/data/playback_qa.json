@@ -1,0 +1,62 @@
+{
+  "generatedAtUtc": "2026-12-13T07:25:36.153064+00:00",
+  "disclaimer": "以下数据为离线编码 24 fps H.264 视频在真实 Chrome 浏览器 1280x720 与 1920x1080 原始显示尺寸下的 1.0x 原速回放校验，不代表游戏实时渲染帧率 (FPS)。",
+  "results": [
+    {
+      "viewport": "1280x720",
+      "video": "movies/d3_l2_to_l3_and_fallback.mp4",
+      "videoWidth": 1344,
+      "videoHeight": 756,
+      "durationSec": 12,
+      "wallElapsedSec": 12.004,
+      "playbackRate": 1,
+      "ended": true,
+      "currentTime": 12,
+      "totalVideoFrames": 288,
+      "droppedVideoFrames": 1,
+      "corruptedVideoFrames": 0
+    },
+    {
+      "viewport": "1280x720",
+      "video": "movies/d3_t2_classical_reveal_compare.mp4",
+      "videoWidth": 1344,
+      "videoHeight": 756,
+      "durationSec": 7.5,
+      "wallElapsedSec": 7.501,
+      "playbackRate": 1,
+      "ended": true,
+      "currentTime": 7.5,
+      "totalVideoFrames": 180,
+      "droppedVideoFrames": 0,
+      "corruptedVideoFrames": 0
+    },
+    {
+      "viewport": "1920x1080",
+      "video": "movies/d3_l2_to_l3_and_fallback.mp4",
+      "videoWidth": 1344,
+      "videoHeight": 756,
+      "durationSec": 12,
+      "wallElapsedSec": 12.034,
+      "playbackRate": 1,
+      "ended": true,
+      "currentTime": 12,
+      "totalVideoFrames": 288,
+      "droppedVideoFrames": 42,
+      "corruptedVideoFrames": 0
+    },
+    {
+      "viewport": "1920x1080",
+      "video": "movies/d3_t2_classical_reveal_compare.mp4",
+      "videoWidth": 1344,
+      "videoHeight": 756,
+      "durationSec": 7.5,
+      "wallElapsedSec": 7.505,
+      "playbackRate": 1,
+      "ended": true,
+      "currentTime": 7.5,
+      "totalVideoFrames": 180,
+      "droppedVideoFrames": 18,
+      "corruptedVideoFrames": 0
+    }
+  ]
+}

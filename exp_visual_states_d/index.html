@@ -1,0 +1,1333 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>星火 · 实验 D｜青铜城状态分层与 L2↔L3 实机审片台</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #111614;
+      --panel: #171e1b;
+      --panel-2: #1d2622;
+      --line: #343d38;
+      --ink: #ece6d8;
+      --muted: #9aa79f;
+      --amber: #e9c782;
+      --ok: #3ea875;
+      --warn: #d89b3c;
+      --bad: #df4d5e;
+      --info: #58b4c9;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font: 13px/1.55 "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 10px 18px;
+      background: #141a18;
+      border-bottom: 1px solid var(--line);
+    }
+    .brand { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+    .brand em { color: var(--amber); font: 600 12px Georgia, serif; letter-spacing: 2px; font-style: normal; }
+    .brand h1 { margin: 0; font: 600 18px "Noto Serif CJK SC", serif; letter-spacing: 1px; }
+    .brand small { color: var(--muted); font-size: 12px; }
+    .toolbar, .row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    button, select {
+      font: inherit;
+      color: #d6d3c7;
+      background: var(--panel-2);
+      border: 1px solid #444e48;
+      border-radius: 5px;
+      padding: 5px 10px;
+      cursor: pointer;
+    }
+    button:hover, select:hover { border-color: var(--amber); color: var(--amber); }
+    button.active, button[aria-pressed="true"] {
+      background: var(--amber);
+      color: #1c1a14;
+      border-color: var(--amber);
+      font-weight: 600;
+    }
+    button.danger { border-color: #7c3540; color: #f599a4; }
+    button.danger.active { background: var(--bad); color: #fff; border-color: var(--bad); }
+    button:disabled { opacity: 0.42; cursor: not-allowed; }
+
+    .priority-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 8px 18px;
+      background: #141b18;
+      border-bottom: 1px solid #262e2a;
+    }
+    .priority-bar .label { color: var(--amber); font-size: 12px; font-weight: 600; margin-right: 4px; }
+
+    .tabs {
+      display: flex;
+      gap: 4px;
+      padding: 0 18px;
+      background: #121816;
+      border-bottom: 1px solid var(--line);
+    }
+    .tab-btn {
+      border: none;
+      border-bottom: 2px solid transparent;
+      border-radius: 0;
+      background: transparent;
+      padding: 8px 14px;
+      color: var(--muted);
+    }
+    .tab-btn.active {
+      background: transparent;
+      color: var(--amber);
+      border-bottom-color: var(--amber);
+    }
+
+    main { padding: 14px 18px 20px; max-width: 1920px; margin: 0 auto; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* Main Workspace Grid */
+    .workspace {
+      display: grid;
+      grid-template-columns: 330px minmax(0, 1fr);
+      gap: 14px;
+      align-items: start;
+    }
+    .sidebar {
+      display: grid;
+      gap: 10px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 12px;
+      max-height: calc(100vh - 165px);
+      overflow-y: auto;
+    }
+    .card {
+      background: var(--panel-2);
+      border: 1px solid #2d3631;
+      border-radius: 6px;
+      padding: 9px 10px;
+    }
+    .card h3 {
+      margin: 0 0 6px;
+      font-size: 12px;
+      color: var(--amber);
+      letter-spacing: 0.4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .badge {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 3px;
+      font-size: 11px;
+      font-weight: 600;
+      font-family: ui-monospace, monospace;
+    }
+    .b-ok { background: rgba(62,168,117,0.2); color: #7ae2b0; border: 1px solid rgba(62,168,117,0.45); }
+    .b-warn { background: rgba(216,155,60,0.2); color: #f3ca7d; border: 1px solid rgba(216,155,60,0.45); }
+    .b-bad { background: rgba(223,77,94,0.2); color: #ff94a0; border: 1px solid rgba(223,77,94,0.45); }
+    .b-info { background: rgba(88,180,201,0.2); color: #8adff2; border: 1px solid rgba(88,180,201,0.45); }
+    .b-muted { background: rgba(154,167,159,0.16); color: #bfc8c2; border: 1px solid rgba(154,167,159,0.3); }
+
+    .stage-wrap {
+      display: grid;
+      gap: 10px;
+    }
+    .stage-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 8px 12px;
+    }
+    .viewport-box {
+      position: relative;
+      background: #080b0a;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .viewport-single { position: relative; width: 100%; }
+    .viewport-split {
+      display: none;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: #080b0a;
+      padding: 6px;
+    }
+    .viewport-split.active { display: grid; }
+    .viewport-single.hidden { display: none; }
+    .split-pane { position: relative; }
+    .split-tag {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      z-index: 3;
+      background: rgba(14,18,17,0.88);
+      border: 1px solid #4d5650;
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-size: 12px;
+      color: var(--amber);
+    }
+    canvas.stage-canvas {
+      display: block;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #080b0a;
+      cursor: crosshair;
+    }
+    .player-toast {
+      position: absolute;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 20, 18, 0.90);
+      border: 1px solid rgba(233, 199, 130, 0.55);
+      color: var(--ink);
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 12px;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.2s;
+      max-width: 90%;
+      text-align: center;
+      z-index: 4;
+    }
+    .player-toast.show { opacity: 1; }
+    .hover-pill {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: rgba(14, 19, 17, 0.86);
+      border: 1px solid #3f4a44;
+      color: var(--ink);
+      padding: 4px 10px;
+      border-radius: 4px;
+      font-size: 12px;
+      pointer-events: none;
+      z-index: 4;
+    }
+
+    .kv-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    .kv-table th, .kv-table td {
+      text-align: left;
+      padding: 4px 6px;
+      border-bottom: 1px solid #2a332e;
+      vertical-align: top;
+    }
+    .kv-table th { color: var(--muted); font-weight: 500; white-space: nowrap; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; word-break: break-all; }
+
+    .zone-grid { display: grid; grid-template-columns: 1fr; gap: 4px; }
+    .zone-row {
+      display: grid;
+      grid-template-columns: 92px 48px 48px 1fr;
+      gap: 6px;
+      align-items: center;
+      padding: 4px 6px;
+      background: #151c19;
+      border: 1px solid #262f2a;
+      border-radius: 4px;
+      font-size: 11px;
+    }
+    .zone-row.mismatch { border-color: #9e6a29; background: #221d14; }
+    .zone-row.conflict { border-color: #a63747; background: #261519; }
+
+    .data-table { width: 100%; border-collapse: collapse; font-size: 12px; background: var(--panel); border: 1px solid var(--line); }
+    .data-table th, .data-table td {
+      padding: 8px 10px;
+      border: 1px solid #2b342f;
+      text-align: left;
+      vertical-align: top;
+    }
+    .data-table th { background: #1c2420; color: var(--amber); font-weight: 600; }
+
+    .matrix-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .matrix-cell {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+    .matrix-cell canvas { display: block; width: 100%; aspect-ratio: 16 / 9; }
+    .matrix-meta { padding: 6px 8px; font-size: 11px; }
+
+    .t2-controls {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 10px 14px;
+      margin-bottom: 12px;
+    }
+    .t2-split {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    /* Pure Player Fullscreen Mode (Hide ALL Debug UI — Key 'F') */
+    body.pure-mode header,
+    body.pure-mode .priority-bar,
+    body.pure-mode .tabs,
+    body.pure-mode .sidebar,
+    body.pure-mode .stage-controls,
+    body.pure-mode .bottom-bar,
+    body.pure-mode .hover-pill { display: none !important; }
+    body.pure-mode main { padding: 0; max-width: none; }
+    body.pure-mode .workspace { display: block; }
+    body.pure-mode .viewport-box {
+      position: fixed;
+      inset: 0;
+      border: none;
+      border-radius: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #000;
+      z-index: 99;
+    }
+    body.pure-mode .viewport-single {
+      width: min(100vw, 177.777778vh);
+      height: auto;
+    }
+    body.pure-mode .pure-exit-hint {
+      display: block;
+      position: fixed;
+      top: 10px;
+      right: 12px;
+      z-index: 100;
+      background: rgba(0,0,0,0.45);
+      color: rgba(255,255,255,0.65);
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .pure-exit-hint { display: none; }
+
+    .bottom-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 8px 12px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    @media (max-width: 1120px) {
+      .workspace { grid-template-columns: 1fr; }
+      .sidebar { max-height: none; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <em>STARFIRE / D1–D3</em>
+      <h1>同一座青铜城 · 建到哪一步就看见哪一步</h1>
+      <small>陆地青铜 Style E 状态分层 · Sim V3.2 (快照 3.0.0) 只读驱动</small>
+    </div>
+    <div class="toolbar">
+      <button id="btnPure" title="快捷键 F：隐藏全部调试界面，仅看玩家实图">隐藏调试界面 (F)</button>
+      <button id="btnResetCam">重置镜头</button>
+    </div>
+  </header>
+
+  <div class="priority-bar">
+    <span class="label">优先对照：</span>
+    <button class="quick-btn" data-sample="F05_fresh_era2_bronze_harbor_no_wonder" data-mode="new_l2">① 有河港、没有奇观 (真实开局)</button>
+    <button class="quick-btn" data-sample="F06_fresh_era2_watermill_s2_no_wharf" data-mode="new_l2">② 水磨成型、没有货港 (真实开局)</button>
+    <button class="quick-btn" data-sample="F07_fresh_era2_wonder_25pct" data-mode="new_l2">③ 奇观施工中 (真实开局)</button>
+    <button class="quick-btn" data-sample="C10_wonder_1pct" data-mode="new_l2">奇观 1% (stage0 vs zone1)</button>
+    <button class="quick-btn" data-sample="C13_wonder_100pct_complete" data-mode="new_l3">正例：六区全 S2 进 L3</button>
+    <button class="quick-btn danger" data-sample="C07_case_B_wharf_s2_no_watermill" data-mode="l3_forced_leak">反例：无奇观强切 C 满建 L3</button>
+    <button class="quick-btn" data-sample="C15_river_s2_industry_s1_lumber_only" data-mode="split_old_new">旧 vs 新：仅伐木营防炉火泄露</button>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="review">实机审片与新旧对照 (L2/L3)</button>
+    <button class="tab-btn" data-tab="mapping">D1 状态映射表与样本溯源</button>
+    <button class="tab-btn" data-tab="matrices">D2 双 3×3 组合矩阵</button>
+    <button class="tab-btn" data-tab="t2" id="tabBtnT2">D3.3 古典施工动效对照 (T2)</button>
+  </div>
+
+  <div class="pure-exit-hint" id="pureExitHint">纯画面模式 · 按 F 或点此退出调试隐藏</div>
+
+  <main>
+    <!-- TAB 1: LIVE REVIEW -->
+    <section class="tab-panel active" id="tab-review">
+      <div class="workspace">
+        <aside class="sidebar">
+          <div class="card">
+            <h3>1. 样本选择 <span class="badge b-info" id="catBadge">--</span></h3>
+            <select id="sampleSelect" style="width:100%;margin-bottom:6px;"></select>
+            <div id="sampleMeta" style="font-size:11px;color:var(--muted);"></div>
+          </div>
+
+          <div class="card">
+            <h3>2. 快照字段 vs 实际渲染阶段 <span class="badge b-ok" id="guardBadge">--</span></h3>
+            <div class="zone-grid" id="zoneCompareList"></div>
+            <div id="uncoveredList" style="margin-top:6px;font-size:11px;color:var(--muted);"></div>
+          </div>
+
+          <div class="card">
+            <h3>3. L3 河港门控与任务边界 <span class="badge" id="l3Badge">--</span></h3>
+            <div id="l3Detail" style="font-size:11px;"></div>
+          </div>
+
+          <div class="card">
+            <h3>4. 旧逻辑错误与冲突对照</h3>
+            <div id="legacyErrors" style="font-size:11px;"></div>
+          </div>
+
+          <div class="card">
+            <h3>5. 只读交互不变量监护 <span class="badge b-ok" id="watchdogBadge">ZERO MUTATION</span></h3>
+            <table class="kv-table">
+              <tr><th>快照版本 / 引擎</th><td class="mono" id="wdSchema">--</td></tr>
+              <tr><th>加载前 SHA-256</th><td class="mono" id="wdHashInit">--</td></tr>
+              <tr><th>交互后 SHA-256</th><td class="mono" id="wdHashNow">--</td></tr>
+              <tr><th>派发至模拟动作</th><td class="mono" id="wdDispatches">0 (只读视图层)</td></tr>
+              <tr><th>镜头状态 (视图层)</th><td class="mono" id="wdCamera">L2 · zoom=1.00×</td></tr>
+              <tr><th>事件日志</th><td class="mono" id="wdLastEvt">ready</td></tr>
+            </table>
+          </div>
+        </aside>
+
+        <div class="stage-wrap">
+          <div class="stage-controls">
+            <div class="row">
+              <button class="mode-btn active" data-mode="new_l2">新受控 L2</button>
+              <button class="mode-btn" data-mode="new_l3">L2→L3 进入 / 安全回退</button>
+              <button class="mode-btn" data-mode="l2_safe_zoom">L2 河岸 1.5× 安全放大</button>
+              <button class="mode-btn danger" data-mode="l3_forced_leak">反例：强切满建 35mm L3</button>
+              <button class="mode-btn" data-mode="split_old_new">并排：旧逻辑 vs 新受控</button>
+              <button class="mode-btn" data-mode="old_wm_l2">仅看旧 world_manager</button>
+              <button class="mode-btn" data-mode="old_proxy_l2">仅看旧 proxy 联动</button>
+              <button class="mode-btn" data-mode="old_29mm_ref">旧 29mm 装卸对照</button>
+            </div>
+            <div class="row">
+              <label style="font-size:12px;color:var(--muted);">通道：</label>
+              <select id="channelSelect">
+                <option value="color">Color (合成实图)</option>
+                <option value="depth">Depth (RG16 深度)</option>
+                <option value="emissive">Emissive (自发光)</option>
+                <option value="cutout">Cutout (天际线切片)</option>
+                <option value="picking">Picking (零剧透拾取)</option>
+              </select>
+              <label style="font-size:12px;display:flex;align-items:center;gap:4px;">
+                <input type="checkbox" id="chkDebugOverlay" checked> 诊断标注
+              </label>
+              <label style="font-size:12px;display:flex;align-items:center;gap:4px;">
+                <input type="checkbox" id="chkEra1Preview"> 允许 Era1 借用 S1 预览
+              </label>
+            </div>
+          </div>
+
+          <div class="viewport-box" id="viewportBox">
+            <div class="viewport-single" id="viewportSingle">
+              <canvas id="mainCanvas" class="stage-canvas" width="1344" height="756" tabindex="0"></canvas>
+              <div class="hover-pill" id="hoverPill">悬停画面检验零剧透拾取 · 双击/滚轮河港区域测试 L2↔L3</div>
+              <div class="player-toast" id="playerToast"></div>
+            </div>
+            <div class="viewport-split" id="viewportSplit">
+              <div class="split-pane">
+                <div class="split-tag" id="splitLeftTag">旧逻辑</div>
+                <canvas id="splitLeftCanvas" class="stage-canvas" width="1344" height="756"></canvas>
+              </div>
+              <div class="split-pane">
+                <div class="split-tag" id="splitRightTag">新受控结果</div>
+                <canvas id="splitRightCanvas" class="stage-canvas" width="1344" height="756"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <div class="bottom-bar">
+            <span id="metricsReadout">加载资产中…</span>
+            <span>快捷键：F 隐藏调试界面 · Esc 退出 L3/纯画面 · 双击河岸或滚轮缩放测试进出港（零模拟写入）</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: MAPPING TABLE -->
+    <section class="tab-panel" id="tab-mapping">
+      <h2 style="margin:0 0 10px;font-size:16px;color:var(--amber);">D1 状态到画面唯一映射表（V3 九区 + L3 镜头 + 异常门控）</h2>
+      <div style="overflow-x:auto;">
+        <table class="data-table" id="mappingTableEl">
+          <thead>
+            <tr>
+              <th>层级与区域</th>
+              <th>画稿槽位</th>
+              <th>触发条件</th>
+              <th>实际画出内容</th>
+              <th>允许镜头</th>
+              <th>禁止显示的附属物</th>
+              <th>缺图回退</th>
+              <th>代码与资产依据</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 3: MATRICES -->
+    <section class="tab-panel" id="tab-matrices">
+      <div class="row" style="justify-content:space-between;margin-bottom:10px;">
+        <div>
+          <h2 style="margin:0;font-size:16px;color:var(--amber);">D2 真实画层 3×3 组合矩阵（固定相机、关闭天气与动态光）</h2>
+          <small style="color:var(--muted);">每格均标明从模拟可达 / 规则排除 / 冲突安全回退；可切换查看“新受控安全回退”与“美术压测强叠（暴露冲突）”。</small>
+        </div>
+        <div class="row">
+          <button id="btnMatrixSafe" class="active">新受控（安全回退）</button>
+          <button id="btnMatrixStress">强叠压测（暴露 center&lt;2 冲突）</button>
+          <button id="btnRenderMatrices">立即在当前浏览器重算两张矩阵</button>
+        </div>
+      </div>
+      <h3 style="color:var(--ink);margin:14px 0 4px;">矩阵 1：center (S0/S1/S2) × wonder_bronze (S0/S1/S2) <small style="color:var(--muted);">固定 river=S2(货港), quarry=farm=industry=S0</small></h3>
+      <div class="matrix-grid" id="matrix1Grid"></div>
+      <h3 style="color:var(--ink);margin:18px 0 4px;">矩阵 2：river (S0/S1/S2) × industry (S0/S1/S2) <small style="color:var(--muted);">固定 center=S2, wonder=farm=quarry=S0</small></h3>
+      <div class="matrix-grid" id="matrix2Grid"></div>
+    </section>
+
+    <!-- TAB 4: T2 CONSTRUCTION REVEAL (POST-STATIC ONLY!) -->
+    <section class="tab-panel" id="tab-t2">
+      <div class="t2-controls">
+        <span class="badge b-warn" id="t2GateBadge">静态验收前未启用</span>
+        <strong>D3.3 古典模式施工动效对照（河港 S1 → S2 · 关闭动效 vs 开启 T2 古典模式）</strong>
+        <button id="btnT2Play" disabled>播放一次 S1→S2 过渡</button>
+        <label>过渡插值 t₀₁：<input type="range" id="t2Slider" min="0" max="1" step="0.01" value="0.50" disabled style="width:160px;vertical-align:middle;"> <span class="mono" id="t2Val">0.50</span></label>
+        <button class="t2-step" data-t="0" disabled>0%</button>
+        <button class="t2-step" data-t="0.25" disabled>25%</button>
+        <button class="t2-step" data-t="0.5" disabled>50%</button>
+        <button class="t2-step" data-t="0.75" disabled>75%</button>
+        <button class="t2-step" data-t="1" disabled>100%</button>
+        <button id="btnT2AbortCut" disabled>中途切景 / 重载测试</button>
+      </div>
+      <div id="t2MetaNote" style="margin-bottom:10px;font-size:12px;color:var(--muted);">
+        按任务书要求：仅在静态状态（D1/D2/D3.1–D3.2）全部实机通过后，才加载 <code>t2_construction_reveal.js</code> 古典模式；同时严格区分模拟的 <code>zoneProgress</code>（S2 起点仅 0.72）与一次性视觉过渡插值 <code>t ∈ [0, 1]</code>。
+      </div>
+      <div class="t2-split">
+        <div class="viewport-box">
+          <div class="split-tag">关闭动效对照（直接切换至目标静态 S2）</div>
+          <canvas id="t2OffCanvas" class="stage-canvas" width="1344" height="756"></canvas>
+        </div>
+        <div class="viewport-box">
+          <div class="split-tag" id="t2OnTag">开启 T2 古典模式（S1 退场 + S2 逐层显形）</div>
+          <canvas id="t2OnCanvas" class="stage-canvas" width="1344" height="756"></canvas>
+        </div>
+      </div>
+      <div class="bottom-bar" style="margin-top:10px;" id="t2StatusReadout">T2 模块尚未加载（等待静态 QA 通过）。</div>
+    </section>
+  </main>
+
+  <script src="./resolver.js"></script>
+  <script src="./renderer_l2_l3.js"></script>
+  <script>
+  (function () {
+    'use strict';
+
+    const RESOLVER = window.STARFIRE_D_RESOLVER;
+    const RENDERER = window.STARFIRE_D_RENDERER;
+
+    const appState = {
+      samplesDoc: null,
+      samplesById: {},
+      mappingTable: [],
+      compositor: null,
+      compositorAlt: null, // Second compositor for clean side-by-side Old vs New comparison
+      currentSampleId: 'F05_fresh_era2_bronze_harbor_no_wonder',
+      viewMode: 'new_l2', // new_l2 | new_l3 | l2_safe_zoom | l3_forced_leak | split_old_new | old_wm_l2 | old_proxy_l2 | old_29mm_ref
+      channel: 'color',
+      showDebugOverlay: true,
+      allowEra1Preview: false,
+      cameraZoom: 1.0,
+      cameraLayer: 'L2',
+      simDispatchCount: 0,
+      interactionCount: 0,
+      matrixStressMode: false,
+      t2Enabled: false,
+      t2T01: 0.50,
+      t2Playing: false,
+      t2Raf: null
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    async function sha256Text(str) {
+      const buf = new TextEncoder().encode(str);
+      const digest = await crypto.subtle.digest('SHA-256', buf);
+      return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    function stableStringify(obj) {
+      if (obj === null || typeof obj !== 'object') return JSON.stringify(obj);
+      if (Array.isArray(obj)) return '[' + obj.map(stableStringify).join(',') + ']';
+      return '{' + Object.keys(obj).sort().map(k => JSON.stringify(k) + ':' + stableStringify(obj[k])).join(',') + '}';
+    }
+
+    let toastTimer = null;
+    function showPlayerToast(msg) {
+      const el = $('playerToast');
+      if (!msg) { el.classList.remove('show'); return; }
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+    }
+
+    function catLabel(cat) {
+      if (cat === 'fresh_reachable') return '从开局真实可达';
+      if (cat === 'engine_controlled') return '引擎受控样本';
+      return '手填/压测 JSON';
+    }
+
+    function populateSampleSelect() {
+      const sel = $('sampleSelect');
+      sel.innerHTML = '';
+      const groups = [
+        { key: 'fresh_reachable', label: 'A. 从开局真实可达 (Day 0 合法游玩)' },
+        { key: 'engine_controlled', label: 'B. 引擎计算受控样本 (importState + dispatch)' },
+        { key: 'handcrafted_stress', label: 'C. 手填/畸形/美术压测 JSON (与引擎分列)' }
+      ];
+      for (const g of groups) {
+        const og = document.createElement('optgroup');
+        og.label = g.label;
+        for (const s of appState.samplesDoc.samples.filter(x => x.category === g.key)) {
+          const op = document.createElement('option');
+          op.value = s.id;
+          op.textContent = `${s.id} · ${s.title}`;
+          og.appendChild(op);
+        }
+        sel.appendChild(og);
+      }
+      sel.value = appState.currentSampleId;
+    }
+
+    function populateMappingTable() {
+      const tbody = document.querySelector('#mappingTableEl tbody');
+      tbody.innerHTML = '';
+      for (const row of appState.mappingTable) {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td><strong>${row.layer}</strong></td>
+          <td class="mono">${row.slot}</td>
+          <td>${row.triggerCondition}</td>
+          <td>${row.drawnContent}</td>
+          <td>${row.allowedCameras}</td>
+          <td style="color:#f5a3ad;">${row.forbiddenAccessories}</td>
+          <td style="color:#f3ca7d;">${row.missingArtFallback}</td>
+          <td class="mono">${row.basis}</td>
+        `;
+        tbody.appendChild(tr);
+      }
+    }
+
+    async function renderCurrentView(evtLabel) {
+      const sample = appState.samplesById[appState.currentSampleId];
+      if (!sample || !appState.compositor) return;
+
+      const snapBeforeStr = stableStringify(sample.snapshot);
+      const hashBefore = await sha256Text(snapBeforeStr);
+
+      const plan = RESOLVER.resolveVisualPlan(sample.snapshot, {
+        allowEra1S1Preview: appState.allowEra1Preview
+      });
+      const legacy = RESOLVER.computeLegacyBehavior(sample.stateSummary, sample.snapshot, 'dblclick_river');
+
+      // Update sidebar metadata
+      $('catBadge').textContent = catLabel(sample.category);
+      $('catBadge').className = 'badge ' + (sample.category === 'fresh_reachable' ? 'b-ok' : (sample.category === 'engine_controlled' ? 'b-info' : 'b-warn'));
+      $('sampleMeta').innerHTML = `
+        <div><strong>来源：</strong>${sample.source}</div>
+        <div><strong>前置：</strong>${sample.preconditions}</div>
+        <div><strong>说明：</strong>${sample.notes || '无'}</div>
+      `;
+
+      $('guardBadge').textContent = plan.sceneGuard.status;
+      $('guardBadge').className = 'badge ' + (plan.sceneGuard.canRenderStyleEBronzeLand ? 'b-ok' : 'b-warn');
+
+      // Zone comparison table (Sim Stage vs Rendered Stage)
+      const zList = $('zoneCompareList');
+      zList.innerHTML = '';
+      for (const zid of RESOLVER.ART_ZONE_IDS) {
+        const z = plan.zones[zid];
+        const isConflict = plan.conflicts.some(c => c.zoneId === zid);
+        const isDiff = z.simStage !== z.renderedStage;
+        const div = document.createElement('div');
+        div.className = 'zone-row' + (isConflict ? ' conflict' : (isDiff ? ' mismatch' : ''));
+        const wExtra = zid === 'wonder_bronze' ? ` (w=${z.wonderStage04}/4)` : '';
+        div.innerHTML = `
+          <strong class="mono">${zid}</strong>
+          <span>拟 S${z.simStage}</span>
+          <span style="color:${isDiff ? 'var(--warn)' : 'var(--ok)'}">画 S${z.renderedStage}</span>
+          <span style="color:var(--muted);">${z.status}${wExtra}</span>
+        `;
+        div.title = z.debugReason;
+        zList.appendChild(div);
+      }
+      const uncov = RESOLVER.UNCOVERED_ZONE_IDS.map(u => {
+        const x = plan.uncoveredZones[u];
+        return `${u}=S${x.simStage}${x.wonderStage !== null ? `(w${x.wonderStage})` : ''}`;
+      }).join(' · ');
+      $('uncoveredList').innerHTML = `<strong>V3 未覆盖槽（单列不占槽）：</strong><span class="mono">${uncov}</span>`;
+
+      // L3 gate details
+      const l3 = plan.l3Harbor;
+      $('l3Badge').textContent = l3.allowed ? 'L3 ALLOWED' : l3.mode;
+      $('l3Badge').className = 'badge ' + (l3.allowed ? 'b-ok' : 'b-warn');
+      $('l3Detail').innerHTML = `
+        <div><strong>模式：</strong><span class="mono">${l3.mode}</span></div>
+        <div><strong>货港装船任务：</strong><span class="mono">${l3.dockCargoTaskStatus}</span></div>
+        <div style="margin-top:4px;color:var(--muted);">${l3.debugReason}</div>
+      `;
+
+      // Legacy bugs & conflicts
+      const legItems = [];
+      for (const c of plan.conflicts) legItems.push(`<div style="color:#ff94a0;">[冲突] ${c.detail}</div>`);
+      for (const e of legacy.legacyWorldManagerErrors) legItems.push(`<div style="color:#f3ca7d;">[旧 world_manager] ${e}</div>`);
+      for (const m of legacy.legacyProxyMutations) legItems.push(`<div style="color:#ff94a0;">[旧 proxy] ${m}</div>`);
+      if (legItems.length === 0) legItems.push('<div style="color:var(--ok);">旧逻辑在该状态未触发额外阶段偏移（仍须核验 18 处静物与灯塔语义）。</div>');
+      $('legacyErrors').innerHTML = legItems.join('');
+
+      // Render main or split canvases
+      const isSplit = appState.viewMode === 'split_old_new';
+      $('viewportSingle').classList.toggle('hidden', isSplit);
+      $('viewportSplit').classList.toggle('active', isSplit);
+
+      let metrics = null;
+      const comp = appState.compositor;
+      const compAlt = appState.compositorAlt;
+
+      if (isSplit) {
+        appState.cameraLayer = 'L2_SPLIT';
+        const oldPlan = compAlt._planFromStageMap(legacy.legacyWorldManagerStages, 'LEGACY_WORLD_MANAGER', true, true);
+        compAlt.renderL2(oldPlan, { useRawBakedPeople: true });
+        compAlt.presentTo($('splitLeftCanvas'), appState.channel);
+        $('splitLeftTag').textContent = `旧逻辑 world_manager (布尔触发: R=S${legacy.legacyWorldManagerStages.river}, I=S${legacy.legacyWorldManagerStages.industry}, C=S${legacy.legacyWorldManagerStages.center}, W=S${legacy.legacyWorldManagerStages.wonder_bronze})`;
+
+        metrics = comp.renderL2(plan, {});
+        comp.presentTo($('splitRightCanvas'), appState.channel);
+        $('splitRightTag').textContent = `新受控结果 (R=S${plan.zones.river.renderedStage}, I=S${plan.zones.industry.renderedStage}, C=S${plan.zones.center.renderedStage}, W=S${plan.zones.wonder_bronze.renderedStage})`;
+      } else if (appState.viewMode === 'new_l2') {
+        appState.cameraLayer = 'L2';
+        metrics = comp.renderL2(plan, {});
+        comp.presentTo($('mainCanvas'), appState.channel);
+        if (appState.cameraZoom > 1.01) applyL2CssZoom();
+        else resetCanvasTransform();
+      } else if (appState.viewMode === 'old_wm_l2') {
+        appState.cameraLayer = 'L2_OLD_WM';
+        const oldPlan = comp._planFromStageMap(legacy.legacyWorldManagerStages, 'LEGACY_WORLD_MANAGER', true, true);
+        metrics = comp.renderL2(oldPlan, { useRawBakedPeople: true });
+        comp.presentTo($('mainCanvas'), appState.channel);
+        resetCanvasTransform();
+      } else if (appState.viewMode === 'old_proxy_l2') {
+        appState.cameraLayer = 'L2_OLD_PROXY';
+        const proxyPlan = comp._planFromStageMap(legacy.legacyProxyStages, 'LEGACY_PROXY_MUTATED', true, true);
+        metrics = comp.renderL2(proxyPlan, { useRawBakedPeople: true });
+        comp.presentTo($('mainCanvas'), appState.channel);
+        resetCanvasTransform();
+      } else if (appState.viewMode === 'new_l3') {
+        appState.cameraLayer = l3.allowed ? 'L3' : 'L2_SAFE_FALLBACK';
+        metrics = comp.renderL3(plan, 'auto_controlled', appState.showDebugOverlay && !document.body.classList.contains('pure-mode'));
+        comp.presentTo($('mainCanvas'), 'l3');
+        resetCanvasTransform();
+        if (!l3.allowed && l3.playerHint) showPlayerToast(l3.playerHint);
+      } else if (appState.viewMode === 'l2_safe_zoom') {
+        appState.cameraLayer = 'L2_SAFE_ZOOM';
+        metrics = comp.renderL3(plan, 'l2_safe_zoom', appState.showDebugOverlay && !document.body.classList.contains('pure-mode'));
+        comp.presentTo($('mainCanvas'), 'l3');
+        resetCanvasTransform();
+      } else if (appState.viewMode === 'l3_forced_leak') {
+        appState.cameraLayer = 'L3_FORCED_LEAK';
+        metrics = comp.renderL3(plan, 'forced_leak_35mm', appState.showDebugOverlay && !document.body.classList.contains('pure-mode'));
+        comp.presentTo($('mainCanvas'), 'l3');
+        resetCanvasTransform();
+      } else if (appState.viewMode === 'old_29mm_ref') {
+        appState.cameraLayer = 'L3_OLD_29MM_REF';
+        metrics = comp.renderL3(plan, 'old_29mm_ref_only', appState.showDebugOverlay && !document.body.classList.contains('pure-mode'));
+        comp.presentTo($('mainCanvas'), 'l3');
+        resetCanvasTransform();
+      }
+
+      // Watchdog check: verify snapshot was NEVER mutated!
+      const snapAfterStr = stableStringify(sample.snapshot);
+      const hashAfter = await sha256Text(snapAfterStr);
+      const intact = (hashBefore === hashAfter) && (appState.simDispatchCount === 0);
+      $('wdSchema').textContent = `schema ${sample.snapshot.schemaVersion || 'MISSING'} / ${sample.simMeta.engineReleaseLabel}`;
+      $('wdHashInit').textContent = hashBefore.slice(0, 20) + '…';
+      $('wdHashNow').textContent = hashAfter.slice(0, 20) + '…';
+      $('wdDispatches').textContent = `${appState.simDispatchCount} (只读视图层)`;
+      $('wdCamera').textContent = `${appState.cameraLayer} · zoom=${appState.cameraZoom.toFixed(2)}×`;
+      $('wdLastEvt').textContent = evtLabel || `render(${appState.viewMode})`;
+      $('watchdogBadge').textContent = intact ? 'ZERO MUTATION' : 'MUTATION DETECTED!';
+      $('watchdogBadge').className = 'badge ' + (intact ? 'b-ok' : 'b-bad');
+
+      // Metrics bar
+      if (metrics && metrics.emissivePixelsTotal !== undefined) {
+        $('metricsReadout').textContent =
+          `通道=${appState.channel} | 发光像素 total=${metrics.emissivePixelsTotal} (industry=${metrics.emissivePixelsByZone.industry || 0}, river=${metrics.emissivePixelsByZone.river || 0}, wonder=${metrics.emissivePixelsByZone.wonder_bronze || 0}) | 天际透明像素=${metrics.skyCutoutTransparentPx}`;
+      } else if (metrics && metrics.leakedPixelsTotal !== undefined) {
+        $('metricsReadout').textContent =
+          `视图=${metrics.layer} | 泄露像素=${metrics.leakedPixelsTotal} | 阻断项=${(metrics.blockedLeaks || []).length} | 缺失区=${(metrics.missingZonesInSim || []).join(',') || '无'}`;
+      }
+
+      return { sample, plan, legacy, metrics, hashBefore, hashAfter, intact };
+    }
+
+    function applyL2CssZoom() {
+      const c = $('mainCanvas');
+      c.style.transformOrigin = '56% 73.5%';
+      c.style.transform = `scale(${appState.cameraZoom.toFixed(3)})`;
+    }
+    function resetCanvasTransform() {
+      const c = $('mainCanvas');
+      c.style.transform = '';
+      c.style.transformOrigin = '50% 50%';
+    }
+
+    function setActiveModeBtn(mode) {
+      appState.viewMode = mode;
+      document.querySelectorAll('.mode-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.mode === mode);
+      });
+    }
+
+    function renderMatrixGrid(gridId, ids, stressMode) {
+      const grid = $(gridId);
+      grid.innerHTML = '';
+      const comp = appState.compositorAlt;
+      for (const id of ids) {
+        const s = appState.samplesById[id];
+        if (!s) continue;
+        const plan = RESOLVER.resolveVisualPlan(s.snapshot, { allowRawMatrixStress: stressMode });
+        const m = comp.renderL2(plan, {});
+        const cell = document.createElement('div');
+        cell.className = 'matrix-cell';
+        const cv = document.createElement('canvas');
+        cv.width = 448;
+        cv.height = 252;
+        comp.presentTo(cv, 'color');
+        const reachBadge = s.reachabilityVerdict === 'reachable_from_fresh'
+          ? '<span class="badge b-ok">开局可达</span>'
+          : (s.reachabilityVerdict === 'ruled_out_by_sim_rules'
+            ? '<span class="badge b-bad">规则排除·压测</span>'
+            : '<span class="badge b-warn">受控/待定</span>');
+        const confTag = plan.conflicts.length > 0
+          ? (stressMode ? '<span class="badge b-bad">强叠冲突</span>' : '<span class="badge b-warn">冲突回退</span>')
+          : '';
+        const meta = document.createElement('div');
+        meta.className = 'matrix-meta';
+        meta.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;">
+            <strong>${s.title.replace(/^矩阵 [12] · /, '')}</strong>
+            <span>${reachBadge} ${confTag}</span>
+          </div>
+          <div class="mono" style="color:var(--muted);margin-top:2px;">
+            拟(C=${plan.zones.center.simStage},W=${plan.zones.wonder_bronze.simStage},R=${plan.zones.river.simStage},I=${plan.zones.industry.simStage})
+            → 画(C=${plan.zones.center.renderedStage},W=${plan.zones.wonder_bronze.renderedStage},R=${plan.zones.river.renderedStage},I=${plan.zones.industry.renderedStage})
+            · emi=${m.emissivePixelsTotal}
+          </div>
+        `;
+        cell.appendChild(cv);
+        cell.appendChild(meta);
+        cell.style.cursor = 'pointer';
+        cell.onclick = () => {
+          appState.currentSampleId = id;
+          $('sampleSelect').value = id;
+          switchTab('review');
+          setActiveModeBtn('new_l2');
+          renderCurrentView('matrix_cell_select');
+        };
+        grid.appendChild(cell);
+      }
+    }
+
+    function renderBothMatrices() {
+      const m1Ids = [];
+      for (const c of [0, 1, 2]) for (const w of [0, 1, 2]) m1Ids.push(`M1_c${c}_w${w}`);
+      const m2Ids = [];
+      for (const r of [0, 1, 2]) for (const i of [0, 1, 2]) m2Ids.push(`M2_r${r}_i${i}`);
+      renderMatrixGrid('matrix1Grid', m1Ids, appState.matrixStressMode);
+      renderMatrixGrid('matrix2Grid', m2Ids, appState.matrixStressMode);
+    }
+
+    // T2 Classical Reveal Rendering (ONLY callable after window.D_APP.enableT2AfterStaticPass() is invoked!)
+    function renderT2Comparison(t01, aborted) {
+      if (!appState.t2Enabled || !appState.compositor.t2Module) return null;
+      const sampleTarget = appState.samplesById['C07_case_B_wharf_s2_no_watermill'];
+      const planTarget = RESOLVER.resolveVisualPlan(sampleTarget.snapshot);
+      // Left: OFF (static S2 immediately, zero reveal animation)
+      const mOff = appState.compositorAlt.renderL2(planTarget, {});
+      appState.compositorAlt.presentTo($('t2OffCanvas'), 'color');
+
+      // Right: ON (T2 classical mode S1 -> S2 reveal at interpolation t01 in [0, 1])
+      const effT = aborted ? 1.0 : t01;
+      const mOn = appState.compositor.renderL2(planTarget, {
+        t2Transition: { zoneId: 'river', fromStage: 1, toStage: 2, t01: effT, seed: 11.4 }
+      });
+      appState.compositor.presentTo($('t2OnCanvas'), 'color');
+
+      $('t2Val').textContent = effT.toFixed(2);
+      $('t2Slider').value = effT;
+      $('t2OnTag').textContent = aborted
+        ? 'T2 中途切景/重载 → 立即收束至真实目标静态 S2 (t₀₁=1.00)'
+        : `开启 T2 古典模式（河港 S1→S2 过渡 t₀₁=${effT.toFixed(2)} | 模拟 zoneProgress=0.72）`;
+      $('t2StatusReadout').textContent =
+        `模拟快照 zoneStages.river=2, zoneProgress.river=0.72 (只读不变) | 视觉过渡 t₀₁=${effT.toFixed(2)} | 关闭动效 emi=${mOff.emissivePixelsTotal} vs 开启 T2 emi=${mOn.emissivePixelsTotal}`;
+      return { mOff, mOn, t01: effT, simZoneProgress: sampleTarget.snapshot.zoneProgress.river };
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabName));
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'tab-' + tabName));
+      if (tabName === 'matrices') renderBothMatrices();
+      if (tabName === 't2' && appState.t2Enabled) renderT2Comparison(appState.t2T01, false);
+    }
+
+    function togglePureMode(forceVal) {
+      const next = forceVal !== undefined ? !!forceVal : !document.body.classList.contains('pure-mode');
+      document.body.classList.toggle('pure-mode', next);
+      $('btnPure').setAttribute('aria-pressed', String(next));
+      renderCurrentView(next ? 'enter_pure_mode' : 'exit_pure_mode');
+    }
+
+    function bindEvents() {
+      document.querySelectorAll('.tab-btn').forEach(b => {
+        b.addEventListener('click', () => switchTab(b.dataset.tab));
+      });
+      $('sampleSelect').addEventListener('change', (e) => {
+        appState.currentSampleId = e.target.value;
+        appState.cameraZoom = 1.0;
+        renderCurrentView('sample_switch');
+      });
+      document.querySelectorAll('.quick-btn').forEach(b => {
+        b.addEventListener('click', () => {
+          appState.currentSampleId = b.dataset.sample;
+          $('sampleSelect').value = appState.currentSampleId;
+          appState.cameraZoom = 1.0;
+          switchTab('review');
+          setActiveModeBtn(b.dataset.mode);
+          renderCurrentView('quick_preset');
+        });
+      });
+      document.querySelectorAll('.mode-btn').forEach(b => {
+        b.addEventListener('click', () => {
+          appState.cameraZoom = 1.0;
+          setActiveModeBtn(b.dataset.mode);
+          renderCurrentView('mode_' + b.dataset.mode);
+        });
+      });
+      $('channelSelect').addEventListener('change', (e) => {
+        appState.channel = e.target.value;
+        renderCurrentView('channel_' + appState.channel);
+      });
+      $('chkDebugOverlay').addEventListener('change', (e) => {
+        appState.showDebugOverlay = e.target.checked;
+        renderCurrentView('toggle_debug_overlay');
+      });
+      $('chkEra1Preview').addEventListener('change', (e) => {
+        appState.allowEra1Preview = e.target.checked;
+        renderCurrentView('toggle_era1_preview');
+      });
+      $('btnPure').addEventListener('click', () => togglePureMode());
+      $('pureExitHint').addEventListener('click', () => togglePureMode(false));
+      $('btnResetCam').addEventListener('click', () => {
+        appState.cameraZoom = 1.0;
+        setActiveModeBtn('new_l2');
+        renderCurrentView('reset_camera');
+      });
+      $('btnMatrixSafe').addEventListener('click', () => {
+        appState.matrixStressMode = false;
+        $('btnMatrixSafe').classList.add('active');
+        $('btnMatrixStress').classList.remove('active');
+        renderBothMatrices();
+      });
+      $('btnMatrixStress').addEventListener('click', () => {
+        appState.matrixStressMode = true;
+        $('btnMatrixStress').classList.add('active');
+        $('btnMatrixSafe').classList.remove('active');
+        renderBothMatrices();
+      });
+      $('btnRenderMatrices').addEventListener('click', renderBothMatrices);
+
+      // Canvas real interactions (Hover, Click, Double-Click, Wheel Dive/Emerge — strictly read-only!)
+      const canvas = $('mainCanvas');
+      const getUV = (e) => {
+        const r = canvas.getBoundingClientRect();
+        return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height];
+      };
+
+      canvas.addEventListener('mousemove', (e) => {
+        if (!appState.compositor) return;
+        const [u, v] = getUV(e);
+        const hit = appState.compositor.pickAtUV(u, v);
+        $('hoverPill').textContent = `拾取 (${hit.x},${hit.y}) · 玩家可见: ${hit.playerLabel} | 调试 ID=${hit.id} (${hit.zoneId || 'bg'})`;
+      });
+
+      canvas.addEventListener('click', (e) => {
+        appState.interactionCount++;
+        const [u, v] = getUV(e);
+        const hit = appState.compositor.pickAtUV(u, v);
+        $('wdLastEvt').textContent = `click(${hit.x},${hit.y}) -> ${hit.playerLabel}`;
+        if (hit.playerLabel) showPlayerToast(`点击检视：${hit.playerLabel}`);
+      });
+
+      canvas.addEventListener('dblclick', (e) => {
+        appState.interactionCount++;
+        const [u, v] = getUV(e);
+        const hit = appState.compositor.pickAtUV(u, v);
+        // Check if double-clicking near river area
+        const overRiver = (hit.zoneId === 'river') || (u >= 0.24 && u <= 0.94 && v >= 0.50);
+        if (appState.viewMode === 'new_l2' && overRiver) {
+          setActiveModeBtn('new_l3');
+          renderCurrentView('dblclick_river_enter_l3_gate');
+        } else if (appState.viewMode === 'new_l3' || appState.viewMode === 'l3_forced_leak') {
+          setActiveModeBtn('new_l2');
+          renderCurrentView('dblclick_return_l2');
+        }
+      });
+
+      canvas.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        appState.interactionCount++;
+        const [u, v] = getUV(e);
+        const factor = e.deltaY < 0 ? 1.18 : (1 / 1.18);
+        const nextZoom = Math.max(0.75, Math.min(2.2, appState.cameraZoom * factor));
+        const overRiver = (u >= 0.24 && u <= 0.94 && v >= 0.50);
+
+        if (appState.viewMode === 'new_l2' && e.deltaY < 0 && overRiver && nextZoom > 1.65) {
+          appState.cameraZoom = 1.0;
+          setActiveModeBtn('new_l3');
+          renderCurrentView('wheel_dive_river_gate');
+          return;
+        }
+        if ((appState.viewMode === 'new_l3' || appState.viewMode === 'l2_safe_zoom') && e.deltaY > 0 && nextZoom < 0.90) {
+          appState.cameraZoom = 1.0;
+          setActiveModeBtn('new_l2');
+          renderCurrentView('wheel_emerge_to_l2');
+          return;
+        }
+        appState.cameraZoom = Math.max(1.0, Math.min(1.65, nextZoom));
+        if (appState.viewMode === 'new_l2') applyL2CssZoom();
+        $('wdCamera').textContent = `${appState.cameraLayer} · zoom=${appState.cameraZoom.toFixed(2)}×`;
+        $('wdLastEvt').textContent = `wheel(zoom=${appState.cameraZoom.toFixed(2)})`;
+      }, { passive: false });
+
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'f' || e.key === 'F') togglePureMode();
+        if (e.key === 'Escape') {
+          if (document.body.classList.contains('pure-mode')) togglePureMode(false);
+          else if (appState.viewMode !== 'new_l2') {
+            appState.cameraZoom = 1.0;
+            setActiveModeBtn('new_l2');
+            renderCurrentView('esc_return_l2');
+          }
+        }
+      });
+
+      // T2 controls (active only after post-static load)
+      $('t2Slider').addEventListener('input', (e) => {
+        appState.t2T01 = parseFloat(e.target.value);
+        renderT2Comparison(appState.t2T01, false);
+      });
+      document.querySelectorAll('.t2-step').forEach(b => {
+        b.addEventListener('click', () => {
+          appState.t2T01 = parseFloat(b.dataset.t);
+          renderT2Comparison(appState.t2T01, false);
+        });
+      });
+      $('btnT2AbortCut').addEventListener('click', () => {
+        appState.t2Playing = false;
+        if (appState.t2Raf) cancelAnimationFrame(appState.t2Raf);
+        renderT2Comparison(appState.t2T01, true);
+      });
+      $('btnT2Play').addEventListener('click', () => {
+        if (!appState.t2Enabled) return;
+        appState.t2Playing = true;
+        const tStart = performance.now();
+        const durMs = 1500;
+        const tick = (now) => {
+          if (!appState.t2Playing) return;
+          const p = Math.min(1, (now - tStart) / durMs);
+          appState.t2T01 = p;
+          renderT2Comparison(p, false);
+          if (p < 1) appState.t2Raf = requestAnimationFrame(tick);
+          else appState.t2Playing = false;
+        };
+        appState.t2Raf = requestAnimationFrame(tick);
+      });
+    }
+
+    async function init() {
+      const [samplesRes, tableRes] = await Promise.all([
+        fetch('./data/d1_samples.json'),
+        fetch('./data/d1_mapping_table.json')
+      ]);
+      appState.samplesDoc = await samplesRes.json();
+      appState.mappingTable = await tableRes.json();
+      for (const s of appState.samplesDoc.samples) appState.samplesById[s.id] = s;
+
+      populateSampleSelect();
+      populateMappingTable();
+
+      appState.compositor = new RENDERER.StyleEStateCompositor('./');
+      appState.compositorAlt = new RENDERER.StyleEStateCompositor('./');
+      await Promise.all([appState.compositor.preloadAll(), appState.compositorAlt.preloadAll()]);
+
+      // Auto-load post-static T2 adapter ONLY if t2_classical_adapter.js exists and not disabled by static-gate check
+      const disableT2 = new URLSearchParams(window.location.search).get('disableT2') === '1';
+      if (!disableT2) {
+        try {
+          const probe = await fetch('./t2_classical_adapter.js', { method: 'HEAD' });
+          if (probe.ok) {
+            await new Promise((resolve, reject) => {
+              const sc = document.createElement('script');
+              sc.src = './t2_classical_adapter.js';
+              sc.onload = resolve;
+              sc.onerror = reject;
+              document.head.appendChild(sc);
+            });
+            if (window.STARFIRE_D_T2_CLASSICAL) {
+              enableT2Module(window.STARFIRE_D_T2_CLASSICAL);
+            }
+          }
+        } catch (_) {}
+      }
+
+      bindEvents();
+      await renderCurrentView('init');
+      window.__D_READY__ = true;
+    }
+
+    function enableT2Module(mod) {
+      appState.compositor.setT2RevealModule(mod);
+      appState.t2Enabled = true;
+      $('t2GateBadge').textContent = '静态通过 · T2 古典模式就绪';
+      $('t2GateBadge').className = 'badge b-ok';
+      $('btnT2Play').disabled = false;
+      $('t2Slider').disabled = false;
+      $('btnT2AbortCut').disabled = false;
+      document.querySelectorAll('.t2-step').forEach(b => b.disabled = false);
+      renderT2Comparison(0.50, false);
+    }
+
+    // Expose deterministic QA automation API for Playwright verification & pixel diffing
+    window.D_APP = {
+      getState: () => ({
+        currentSampleId: appState.currentSampleId,
+        viewMode: appState.viewMode,
+        channel: appState.channel,
+        cameraLayer: appState.cameraLayer,
+        cameraZoom: appState.cameraZoom,
+        simDispatchCount: appState.simDispatchCount,
+        interactionCount: appState.interactionCount,
+        t2Enabled: appState.t2Enabled
+      }),
+      selectSample: async (id, mode, channel, debugOverlay) => {
+        appState.currentSampleId = id;
+        $('sampleSelect').value = id;
+        appState.cameraZoom = 1.0;
+        if (mode) setActiveModeBtn(mode);
+        if (channel) { appState.channel = channel; $('channelSelect').value = channel; }
+        if (debugOverlay !== undefined) { appState.showDebugOverlay = debugOverlay; $('chkDebugOverlay').checked = debugOverlay; }
+        return await renderCurrentView('qa_select');
+      },
+      setPureMode: (val) => togglePureMode(val),
+      switchTab: (tab) => switchTab(tab),
+      setMatrixStress: (val) => {
+        appState.matrixStressMode = !!val;
+        $('btnMatrixStress').classList.toggle('active', !!val);
+        $('btnMatrixSafe').classList.toggle('active', !val);
+        renderBothMatrices();
+      },
+      renderT2Step: (t01, aborted) => renderT2Comparison(t01, !!aborted),
+      renderT2VideoFrame: (t01) => {
+        if (!appState.t2Enabled || !appState.compositor.t2Module) return null;
+        const sTarget = appState.samplesById['C07_case_B_wharf_s2_no_watermill'];
+        const pTarget = RESOLVER.resolveVisualPlan(sTarget.snapshot);
+        if (!appState._cachedS2OffColor) {
+          appState.compositorAlt.renderL2(pTarget, {});
+          appState._cachedS2OffColor = appState.compositorAlt.ctx.color.getImageData(0, 0, RENDERER.W, RENDERER.H);
+        }
+        const mOn = appState.compositor.renderL2(pTarget, {
+          t2Transition: { zoneId: 'river', fromStage: 1, toStage: 2, t01, seed: 11.4, uTime: t01 * 1.5 }
+        });
+        const diffColor = RENDERER.StyleEStateCompositor.diffImageData(
+          appState.compositor.ctx.color.getImageData(0, 0, RENDERER.W, RENDERER.H),
+          appState._cachedS2OffColor,
+          0
+        );
+        return {
+          t01,
+          emissiveTotal: mOn.emissivePixelsTotal,
+          diffVsS2OffColorPx: diffColor.diffPixels,
+          colorOnUrl: appState.compositor.canvases.color.toDataURL('image/png')
+        };
+      },
+      auditT2Step: (t01, aborted) => {
+        if (!appState.t2Enabled || !appState.compositor.t2Module) return null;
+        const sTarget = appState.samplesById['C07_case_B_wharf_s2_no_watermill'];
+        const sStart = appState.samplesById['M2_r1_i0']; // exact same baseline (center=S2, others=S0) with river=S1!
+        const pTarget = RESOLVER.resolveVisualPlan(sTarget.snapshot);
+        const pStart = RESOLVER.resolveVisualPlan(sStart.snapshot);
+        const effT = aborted ? 1.0 : t01;
+        const mOn = appState.compositor.renderL2(pTarget, {
+          t2Transition: { zoneId: 'river', fromStage: 1, toStage: 2, t01: effT, seed: 11.4, uTime: effT * 1.5 }
+        });
+        appState.compositor.presentTo($('t2OnCanvas'), 'color');
+        const mOff = appState.compositorAlt.renderL2(pTarget, {});
+        appState.compositorAlt.presentTo($('t2OffCanvas'), 'color');
+
+        const W = RENDERER.W, H = RENDERER.H;
+        const channels = ['color', 'depth', 'emissive', 'cutout', 'picking'];
+        const diffVsS2Off = {};
+        for (const ch of channels) {
+          diffVsS2Off[ch] = RENDERER.StyleEStateCompositor.diffImageData(
+            appState.compositor.ctx[ch].getImageData(0, 0, W, H),
+            appState.compositorAlt.ctx[ch].getImageData(0, 0, W, H),
+            0
+          );
+        }
+        // Also compare against pure static S1 (M2_r1_i0) so t01=0.0 proves exact S1 starting state!
+        const mS1 = appState.compositorAlt.renderL2(pStart, {});
+        const diffVsS1 = {};
+        for (const ch of channels) {
+          diffVsS1[ch] = RENDERER.StyleEStateCompositor.diffImageData(
+            appState.compositor.ctx[ch].getImageData(0, 0, W, H),
+            appState.compositorAlt.ctx[ch].getImageData(0, 0, W, H),
+            0
+          );
+        }
+        // Export color, depth visualization, and emissive PNGs
+        const tmpDepth = document.createElement('canvas');
+        tmpDepth.width = W; tmpDepth.height = H;
+        appState.compositor.presentTo(tmpDepth, 'depth');
+        return {
+          t01: effT,
+          aborted: !!aborted,
+          simZoneProgressRiver: sTarget.snapshot.zoneProgress.river,
+          mOn,
+          mOff,
+          mS1,
+          diffVsS2Off,
+          diffVsS1,
+          colorOnUrl: appState.compositor.canvases.color.toDataURL('image/png'),
+          colorOffUrl: $('t2OffCanvas').toDataURL('image/png'),
+          depthOnUrl: tmpDepth.toDataURL('image/png'),
+          emissiveOnUrl: appState.compositor.canvases.emissive.toDataURL('image/png')
+        };
+      },
+      pickAt: (u, v) => appState.compositor.pickAtUV(u, v),
+      exportCanvasDataUrl: (canvasId) => $(canvasId || 'mainCanvas').toDataURL('image/png'),
+      // Exact 5-channel pixel diff between two samples (for D2.3 order invariance!)
+      compareTwoSamplesAllChannels: async (idA, idB, maxChanTol) => {
+        const sA = appState.samplesById[idA];
+        const sB = appState.samplesById[idB];
+        const pA = RESOLVER.resolveVisualPlan(sA.snapshot);
+        const pB = RESOLVER.resolveVisualPlan(sB.snapshot);
+        const mA = appState.compositor.renderL2(pA, {});
+        const mB = appState.compositorAlt.renderL2(pB, {});
+        const W = RENDERER.W, H = RENDERER.H;
+        const channels = ['color', 'depth', 'emissive', 'cutout', 'picking'];
+        const diffs = {};
+        for (const ch of channels) {
+          const imA = appState.compositor.ctx[ch].getImageData(0, 0, W, H);
+          const imB = appState.compositorAlt.ctx[ch].getImageData(0, 0, W, H);
+          diffs[ch] = RENDERER.StyleEStateCompositor.diffImageData(imA, imB, maxChanTol || 0);
+        }
+        return {
+          idA, idB,
+          hotspotsEqual: JSON.stringify(pA.hotspots) === JSON.stringify(pB.hotspots),
+          metricsEqual: JSON.stringify(mA) === JSON.stringify(mB),
+          diffs
+        };
+      },
+      // Compare Legacy vs New on a given sample across color & emissive
+      compareLegacyVsNew: async (id, legacyKind) => {
+        const s = appState.samplesById[id];
+        const newPlan = RESOLVER.resolveVisualPlan(s.snapshot);
+        const leg = RESOLVER.computeLegacyBehavior(s.stateSummary, s.snapshot, 'dblclick_river');
+        const oldStages = legacyKind === 'proxy' ? leg.legacyProxyStages : leg.legacyWorldManagerStages;
+        const oldPlan = appState.compositorAlt._planFromStageMap(oldStages, 'LEGACY', true, true);
+        const mNew = appState.compositor.renderL2(newPlan, {});
+        const mOld = appState.compositorAlt.renderL2(oldPlan, { useRawBakedPeople: true });
+        const W = RENDERER.W, H = RENDERER.H;
+        const colorDiff = RENDERER.StyleEStateCompositor.diffImageData(
+          appState.compositor.ctx.color.getImageData(0, 0, W, H),
+          appState.compositorAlt.ctx.color.getImageData(0, 0, W, H),
+          4
+        );
+        const emissiveDiff = RENDERER.StyleEStateCompositor.diffImageData(
+          appState.compositor.ctx.emissive.getImageData(0, 0, W, H),
+          appState.compositorAlt.ctx.emissive.getImageData(0, 0, W, H),
+          4
+        );
+        return { id, legacyKind, oldStages, newStages: mNew.renderedStages, mOld, mNew, colorDiff, emissiveDiff };
+      },
+      // Export a single matrix cell composited directly at full 1344x756 (or scaled) for high-res matrix PNG generation
+      renderCellToDataUrl: (sampleId, stressMode) => {
+        const s = appState.samplesById[sampleId];
+        const plan = RESOLVER.resolveVisualPlan(s.snapshot, { allowRawMatrixStress: !!stressMode });
+        const metrics = appState.compositor.renderL2(plan, {});
+        return {
+          sampleId,
+          title: s.title,
+          reachabilityVerdict: s.reachabilityVerdict,
+          planSummary: {
+            guard: plan.sceneGuard.status,
+            simStages: Object.fromEntries(RESOLVER.ART_ZONE_IDS.map(z => [z, plan.zones[z].simStage])),
+            renderedStages: metrics.renderedStages,
+            conflicts: plan.conflicts.map(c => c.code),
+            emissiveTotal: metrics.emissivePixelsTotal,
+            emissiveByZone: metrics.emissivePixelsByZone,
+            skyCutoutTransparentPx: metrics.skyCutoutTransparentPx
+          },
+          pngDataUrl: appState.compositor.canvases.color.toDataURL('image/png')
+        };
+      }
+    };
+
+    init().catch((err) => {
+      console.error(err);
+      $('metricsReadout').textContent = '初始化失败: ' + err.message;
+    });
+  })();
+  </script>
+</body>
+</html>

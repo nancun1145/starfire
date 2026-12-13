@@ -1,0 +1,1090 @@
+{
+  "version": 2,
+  "mode": "zones",
+  "sceneId": "bronze_land",
+  "era": 2,
+  "eraKey": "bronze",
+  "eraName": "青铜时代（陆地）",
+  "habitat": "land",
+  "style": "E",
+  "styleName": "史诗厚涂油画风",
+  "resolution": [
+    1344,
+    756
+  ],
+  "horizonY": 0.135,
+  "sunRefDir": [
+    -0.58,
+    -0.42,
+    0.7
+  ],
+  "base": {
+    "albedo": "base_wild.webp",
+    "depth": "base_wild_depth.png",
+    "normal": "base_wild_normal.webp",
+    "emissive": "base_wild_emissive.webp",
+    "waterMask": "water_mask.webp",
+    "windMask": "wind_mask.webp"
+  },
+  "shipAtlas": "bronze_galley_8dir_4f.json",
+  "zones": [
+    {
+      "id": "quarry",
+      "name": "铜锡矿堡",
+      "shortLabel": "建铜锡矿堡",
+      "hint": "大型露天采石场、铜锡双矿井、木质滑轮吊机与矿堡石墙 · 点击进入 L3 近景矿崖",
+      "zOrder": 1,
+      "triggerBuildings": [
+        "quarry_pit",
+        "metal_mine"
+      ],
+      "triggerLabels": [
+        "大型石矿场",
+        "铜锡双矿井"
+      ],
+      "rect": {
+        "x": 0,
+        "y": 115,
+        "w": 364,
+        "h": 186
+      },
+      "hotspot": {
+        "x": 0.13,
+        "y": 0.275,
+        "radius": 0.12,
+        "labelOffset": [
+          0.0,
+          -0.02
+        ]
+      },
+      "assets": {
+        "albedo": "zone_quarry.webp",
+        "depth": "zone_quarry_depth.png",
+        "normal": "zone_quarry_normal.webp",
+        "emissive": "zone_quarry_emissive.webp",
+        "wind": "zone_quarry_wind.webp"
+      },
+      "pointLights": [
+        {
+          "u": 0.11,
+          "v": 0.272,
+          "radius": 0.032,
+          "color": [
+            1.0,
+            0.44,
+            0.1
+          ],
+          "intensity": 0.88,
+          "flicker": 0.18,
+          "kind": "brazier"
+        },
+        {
+          "u": 0.178,
+          "v": 0.258,
+          "radius": 0.032,
+          "color": [
+            1.0,
+            0.44,
+            0.1
+          ],
+          "intensity": 0.88,
+          "flicker": 0.2,
+          "kind": "brazier"
+        }
+      ],
+      "fx": {
+        "heatSources": [
+          {
+            "u": 0.11,
+            "v": 0.268,
+            "radius": 0.018,
+            "strength": 0.55
+          },
+          {
+            "u": 0.178,
+            "v": 0.254,
+            "radius": 0.018,
+            "strength": 0.55
+          }
+        ]
+      },
+      "metrics": {
+        "coveragePct": 4.52,
+        "measuredShiftPx": [
+          0.0,
+          -0.0
+        ],
+        "appliedShiftPx": [
+          0.0,
+          0.0
+        ],
+        "colorAlignment": {
+          "gains": [
+            1.0,
+            1.0,
+            0.9886
+          ],
+          "biases": [
+            0.0,
+            0.0,
+            1.28
+          ],
+          "ringMedianDeltaE": 1.41
+        },
+        "emissivePixels": 592
+      },
+      "l3Scene": {
+        "sceneDir": "./assets/scenes_e/bronze_land_l3_quarry",
+        "title": "铜锡矿堡 · 近景矿崖 (L3)",
+        "focusUV": [
+          0.13,
+          0.275
+        ]
+      }
+    },
+    {
+      "id": "farm",
+      "name": "灌溉良田",
+      "shortLabel": "建灌溉良田",
+      "hint": "阶梯金黄麦田、石砌高架水渠、灌溉渠道与夯砖大粮仓 · 点击进入 L3 近景麦田",
+      "zOrder": 1,
+      "triggerBuildings": [
+        "farm",
+        "granary",
+        "irrigation"
+      ],
+      "triggerLabels": [
+        "灌溉庄园",
+        "砖砌大粮仓",
+        "高架水渠"
+      ],
+      "rect": {
+        "x": 569,
+        "y": 269,
+        "w": 480,
+        "h": 160
+      },
+      "hotspot": {
+        "x": 0.615,
+        "y": 0.46,
+        "radius": 0.125,
+        "labelOffset": [
+          0.0,
+          -0.02
+        ]
+      },
+      "assets": {
+        "albedo": "zone_farm.webp",
+        "depth": "zone_farm_depth.png",
+        "normal": "zone_farm_normal.webp",
+        "emissive": "zone_farm_emissive.webp",
+        "wind": "zone_farm_wind.webp"
+      },
+      "pointLights": [
+        {
+          "u": 0.678,
+          "v": 0.456,
+          "radius": 0.032,
+          "color": [
+            1.0,
+            0.58,
+            0.18
+          ],
+          "intensity": 0.62,
+          "flicker": 0.08,
+          "kind": "lantern"
+        }
+      ],
+      "fx": {},
+      "metrics": {
+        "coveragePct": 4.38,
+        "measuredShiftPx": [
+          0.0,
+          0.001
+        ],
+        "appliedShiftPx": [
+          0.0,
+          0.0
+        ],
+        "colorAlignment": {
+          "gains": [
+            1.0,
+            0.9851,
+            0.9796
+          ],
+          "biases": [
+            0.0,
+            1.4,
+            2.39
+          ],
+          "ringMedianDeltaE": 1.73
+        },
+        "emissivePixels": 120
+      },
+      "l3Scene": {
+        "sceneDir": "./assets/scenes_e/bronze_land_l3_farm",
+        "title": "灌溉良田 · 近景麦田 (L3)",
+        "focusUV": [
+          0.615,
+          0.46
+        ]
+      }
+    },
+    {
+      "id": "center",
+      "name": "城邦王庭",
+      "shortLabel": "建王庭",
+      "hint": "城邦中枢、夯砖民居、集市金库、剧场神庙与圣塔 · 点击进入 L3 近景王庭",
+      "zOrder": 2,
+      "triggerBuildings": [
+        "housing",
+        "treasury_bank",
+        "sun_temple"
+      ],
+      "triggerLabels": [
+        "夯砖民居",
+        "城邦金库",
+        "祭司神庙"
+      ],
+      "rect": {
+        "x": 374,
+        "y": 59,
+        "w": 646,
+        "h": 297
+      },
+      "hotspot": {
+        "x": 0.505,
+        "y": 0.255,
+        "radius": 0.17,
+        "labelOffset": [
+          0.0,
+          -0.02
+        ]
+      },
+      "assets": {
+        "albedo": "zone_center.webp",
+        "depth": "zone_center_depth.png",
+        "normal": "zone_center_normal.webp",
+        "emissive": "zone_center_emissive.webp",
+        "wind": "zone_center_wind.webp"
+      },
+      "pointLights": [
+        {
+          "u": 0.435,
+          "v": 0.171,
+          "radius": 0.03,
+          "color": [
+            1.0,
+            0.48,
+            0.12
+          ],
+          "intensity": 0.85,
+          "flicker": 0.18,
+          "kind": "brazier"
+        },
+        {
+          "u": 0.532,
+          "v": 0.173,
+          "radius": 0.03,
+          "color": [
+            1.0,
+            0.48,
+            0.12
+          ],
+          "intensity": 0.85,
+          "flicker": 0.2,
+          "kind": "brazier"
+        },
+        {
+          "u": 0.484,
+          "v": 0.195,
+          "radius": 0.042,
+          "color": [
+            1.0,
+            0.56,
+            0.16
+          ],
+          "intensity": 0.42,
+          "flicker": 0.06,
+          "kind": "window"
+        }
+      ],
+      "fx": {
+        "braziers": [
+          {
+            "u": 0.435,
+            "v": 0.168,
+            "scale": 0.85
+          },
+          {
+            "u": 0.532,
+            "v": 0.17,
+            "scale": 0.85
+          }
+        ],
+        "heatSources": [
+          {
+            "u": 0.435,
+            "v": 0.162,
+            "radius": 0.022,
+            "strength": 0.85
+          },
+          {
+            "u": 0.532,
+            "v": 0.164,
+            "radius": 0.022,
+            "strength": 0.85
+          }
+        ],
+        "banners": [
+          {
+            "u": 0.342,
+            "v": 0.228,
+            "scale": 0.72,
+            "color": "crimson"
+          },
+          {
+            "u": 0.492,
+            "v": 0.285,
+            "scale": 0.78,
+            "color": "gold"
+          },
+          {
+            "u": 0.576,
+            "v": 0.295,
+            "scale": 0.78,
+            "color": "crimson"
+          },
+          {
+            "u": 0.742,
+            "v": 0.238,
+            "scale": 0.74,
+            "color": "gold"
+          }
+        ]
+      },
+      "metrics": {
+        "coveragePct": 8.13,
+        "measuredShiftPx": [
+          0.001,
+          0.0
+        ],
+        "appliedShiftPx": [
+          0.0,
+          0.0
+        ],
+        "colorAlignment": {
+          "gains": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "biases": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "ringMedianDeltaE": 2.0
+        },
+        "emissivePixels": 629
+      },
+      "l3Scene": {
+        "sceneDir": "./assets/scenes_e/bronze_land_l3_center",
+        "title": "城邦王庭 · 近景神殿 (L3)",
+        "focusUV": [
+          0.505,
+          0.255
+        ]
+      }
+    },
+    {
+      "id": "industry",
+      "name": "青铜铸坊",
+      "shortLabel": "建青铜铸坊",
+      "hint": "大型锯木厂、青铜铸坊、砖纺大工坊与精纺染坊 · 点击进入 L3 近景工坊",
+      "zOrder": 3,
+      "triggerBuildings": [
+        "smelter",
+        "workshop"
+      ],
+      "triggerLabels": [
+        "青铜铸坊",
+        "砖纺大工坊"
+      ],
+      "rect": {
+        "x": 74,
+        "y": 312,
+        "w": 566,
+        "h": 257
+      },
+      "hotspot": {
+        "x": 0.255,
+        "y": 0.56,
+        "radius": 0.145,
+        "labelOffset": [
+          0.0,
+          -0.02
+        ]
+      },
+      "assets": {
+        "albedo": "zone_industry.webp",
+        "depth": "zone_industry_depth.png",
+        "normal": "zone_industry_normal.webp",
+        "emissive": "zone_industry_emissive.webp",
+        "wind": "zone_industry_wind.webp"
+      },
+      "pointLights": [
+        {
+          "u": 0.183,
+          "v": 0.557,
+          "radius": 0.056,
+          "color": [
+            1.0,
+            0.34,
+            0.06
+          ],
+          "intensity": 1.45,
+          "flicker": 0.2,
+          "kind": "forge"
+        },
+        {
+          "u": 0.243,
+          "v": 0.524,
+          "radius": 0.048,
+          "color": [
+            1.0,
+            0.36,
+            0.07
+          ],
+          "intensity": 1.25,
+          "flicker": 0.22,
+          "kind": "forge"
+        },
+        {
+          "u": 0.339,
+          "v": 0.557,
+          "radius": 0.05,
+          "color": [
+            1.0,
+            0.32,
+            0.06
+          ],
+          "intensity": 1.3,
+          "flicker": 0.18,
+          "kind": "forge"
+        }
+      ],
+      "fx": {
+        "chimneys": [
+          {
+            "u": 0.172,
+            "v": 0.451,
+            "scale": 1.05,
+            "driftX": 0.42
+          },
+          {
+            "u": 0.232,
+            "v": 0.428,
+            "scale": 1.02,
+            "driftX": 0.48
+          },
+          {
+            "u": 0.332,
+            "v": 0.473,
+            "scale": 0.94,
+            "driftX": 0.4
+          }
+        ],
+        "furnaces": [
+          {
+            "u": 0.183,
+            "v": 0.557,
+            "scale": 1.05
+          },
+          {
+            "u": 0.243,
+            "v": 0.524,
+            "scale": 0.9
+          },
+          {
+            "u": 0.339,
+            "v": 0.557,
+            "scale": 0.95
+          }
+        ],
+        "heatSources": [
+          {
+            "u": 0.183,
+            "v": 0.545,
+            "radius": 0.032,
+            "strength": 1.0
+          },
+          {
+            "u": 0.243,
+            "v": 0.514,
+            "radius": 0.028,
+            "strength": 0.9
+          },
+          {
+            "u": 0.339,
+            "v": 0.546,
+            "radius": 0.028,
+            "strength": 0.95
+          }
+        ],
+        "anvils": [
+          {
+            "u": 0.218,
+            "v": 0.568
+          },
+          {
+            "u": 0.356,
+            "v": 0.572
+          }
+        ]
+      },
+      "metrics": {
+        "coveragePct": 6.8,
+        "measuredShiftPx": [
+          -0.0,
+          0.0
+        ],
+        "appliedShiftPx": [
+          0.0,
+          0.0
+        ],
+        "colorAlignment": {
+          "gains": [
+            1.0087,
+            0.989,
+            0.9737
+          ],
+          "biases": [
+            -1.17,
+            1.16,
+            1.87
+          ],
+          "ringMedianDeltaE": 2.24
+        },
+        "emissivePixels": 2918
+      },
+      "l3Scene": {
+        "sceneDir": "./assets/scenes_e/bronze_land_l3_industry",
+        "title": "青铜铸坊 · 近景工坊 (L3)",
+        "focusUV": [
+          0.255,
+          0.525
+        ]
+      }
+    },
+    {
+      "id": "river",
+      "name": "河港商栈",
+      "shortLabel": "建河港商栈",
+      "hint": "商船码头、被动商路、石墙兵营与密探行会 · 点击进入 L3 近景码头",
+      "zOrder": 4,
+      "triggerBuildings": [
+        "harbor_wharf",
+        "fortress"
+      ],
+      "triggerLabels": [
+        "河港商栈",
+        "石墙兵营"
+      ],
+      "rect": {
+        "x": 280,
+        "y": 258,
+        "w": 958,
+        "h": 498
+      },
+      "hotspot": {
+        "x": 0.56,
+        "y": 0.735,
+        "radius": 0.19,
+        "labelOffset": [
+          0.0,
+          -0.02
+        ]
+      },
+      "assets": {
+        "albedo": "zone_river.webp",
+        "depth": "zone_river_depth.png",
+        "normal": "zone_river_normal.webp",
+        "emissive": "zone_river_emissive.webp",
+        "wind": "zone_river_wind.webp",
+        "water": "zone_river_water.webp"
+      },
+      "pointLights": [
+        {
+          "u": 0.332,
+          "v": 0.635,
+          "radius": 0.036,
+          "color": [
+            1.0,
+            0.46,
+            0.11
+          ],
+          "intensity": 0.95,
+          "flicker": 0.18,
+          "kind": "brazier"
+        },
+        {
+          "u": 0.374,
+          "v": 0.61,
+          "radius": 0.036,
+          "color": [
+            1.0,
+            0.46,
+            0.11
+          ],
+          "intensity": 0.9,
+          "flicker": 0.16,
+          "kind": "brazier"
+        },
+        {
+          "u": 0.488,
+          "v": 0.686,
+          "radius": 0.044,
+          "color": [
+            1.0,
+            0.44,
+            0.1
+          ],
+          "intensity": 1.05,
+          "flicker": 0.2,
+          "kind": "brazier"
+        },
+        {
+          "u": 0.528,
+          "v": 0.664,
+          "radius": 0.04,
+          "color": [
+            1.0,
+            0.44,
+            0.1
+          ],
+          "intensity": 0.95,
+          "flicker": 0.18,
+          "kind": "brazier"
+        },
+        {
+          "u": 0.812,
+          "v": 0.402,
+          "radius": 0.042,
+          "color": [
+            1.0,
+            0.4,
+            0.08
+          ],
+          "intensity": 1.15,
+          "flicker": 0.22,
+          "kind": "beacon"
+        },
+        {
+          "u": 0.427,
+          "v": 0.889,
+          "radius": 0.03,
+          "color": [
+            1.0,
+            0.56,
+            0.16
+          ],
+          "intensity": 0.85,
+          "flicker": 0.1,
+          "kind": "lantern"
+        },
+        {
+          "u": 0.686,
+          "v": 0.725,
+          "radius": 0.028,
+          "color": [
+            1.0,
+            0.56,
+            0.16
+          ],
+          "intensity": 0.8,
+          "flicker": 0.1,
+          "kind": "lantern"
+        }
+      ],
+      "fx": {
+        "bridgeFocusUV": [
+          0.44,
+          0.77
+        ],
+        "bridgeMacroZoom": 2.2,
+        "bridgeShipU": 0.352,
+        "beacon": {
+          "u": 0.812,
+          "v": 0.398,
+          "scale": 1.15,
+          "driftX": 0.54
+        },
+        "braziers": [
+          {
+            "u": 0.333,
+            "v": 0.626,
+            "scale": 0.88
+          },
+          {
+            "u": 0.373,
+            "v": 0.602,
+            "scale": 0.84
+          },
+          {
+            "u": 0.49,
+            "v": 0.682,
+            "scale": 1.0
+          },
+          {
+            "u": 0.529,
+            "v": 0.658,
+            "scale": 0.92
+          }
+        ],
+        "heatSources": [
+          {
+            "u": 0.333,
+            "v": 0.618,
+            "radius": 0.024,
+            "strength": 0.95
+          },
+          {
+            "u": 0.373,
+            "v": 0.594,
+            "radius": 0.022,
+            "strength": 0.9
+          },
+          {
+            "u": 0.49,
+            "v": 0.672,
+            "radius": 0.028,
+            "strength": 1.05
+          },
+          {
+            "u": 0.529,
+            "v": 0.648,
+            "radius": 0.025,
+            "strength": 0.95
+          },
+          {
+            "u": 0.812,
+            "v": 0.388,
+            "radius": 0.032,
+            "strength": 1.1
+          }
+        ],
+        "jetties": [
+          {
+            "u": 0.344,
+            "v": 0.906,
+            "scale": 0.82
+          },
+          {
+            "u": 0.642,
+            "v": 0.696,
+            "scale": 0.68
+          },
+          {
+            "u": 0.678,
+            "v": 0.665,
+            "scale": 0.6
+          }
+        ],
+        "shipRoute": [
+          {
+            "u": 0.155,
+            "v": 0.985,
+            "scale": 1.06,
+            "depth": 0.14119
+          },
+          {
+            "u": 0.238,
+            "v": 0.935,
+            "scale": 1.0,
+            "depth": 0.1699
+          },
+          {
+            "u": 0.315,
+            "v": 0.878,
+            "scale": 0.93,
+            "depth": 0.20836
+          },
+          {
+            "u": 0.378,
+            "v": 0.838,
+            "scale": 0.87,
+            "depth": 0.23751
+          },
+          {
+            "u": 0.426,
+            "v": 0.812,
+            "scale": 0.82,
+            "depth": 0.2572
+          },
+          {
+            "u": 0.49,
+            "v": 0.778,
+            "scale": 0.76,
+            "depth": 0.28368
+          },
+          {
+            "u": 0.562,
+            "v": 0.742,
+            "scale": 0.71,
+            "depth": 0.31253
+          },
+          {
+            "u": 0.638,
+            "v": 0.712,
+            "scale": 0.65,
+            "depth": 0.33713
+          },
+          {
+            "u": 0.698,
+            "v": 0.684,
+            "scale": 0.59,
+            "depth": 0.36052
+          },
+          {
+            "u": 0.726,
+            "v": 0.642,
+            "scale": 0.53,
+            "depth": 0.3963
+          },
+          {
+            "u": 0.714,
+            "v": 0.6,
+            "scale": 0.48,
+            "depth": 0.43284
+          },
+          {
+            "u": 0.676,
+            "v": 0.574,
+            "scale": 0.44,
+            "depth": 0.45582
+          },
+          {
+            "u": 0.615,
+            "v": 0.555,
+            "scale": 0.4,
+            "depth": 0.47277
+          },
+          {
+            "u": 0.548,
+            "v": 0.54,
+            "scale": 0.36,
+            "depth": 0.48624
+          }
+        ]
+      },
+      "metrics": {
+        "coveragePct": 25.19,
+        "measuredShiftPx": [
+          0.003,
+          0.001
+        ],
+        "appliedShiftPx": [
+          0.0,
+          0.0
+        ],
+        "colorAlignment": {
+          "gains": [
+            1.009,
+            0.988,
+            0.9365
+          ],
+          "biases": [
+            -1.96,
+            1.13,
+            3.0
+          ],
+          "ringMedianDeltaE": 2.24
+        },
+        "emissivePixels": 2959
+      },
+      "l3Scene": {
+        "sceneDir": "./assets/scenes_e/bronze_land_l3_river",
+        "title": "河港商栈 · 近景码头 (L3)",
+        "focusUV": [
+          0.56,
+          0.735
+        ]
+      }
+    },
+    {
+      "id": "wonder_bronze",
+      "name": "青铜太阳阶梯塔",
+      "shortLabel": "建太阳阶梯塔",
+      "hint": "青铜奇观 · 三层青铜柱廊与鎏金日轮顶殿矗立城邦中轴 · 点击进入王庭 L3",
+      "zOrder": 5,
+      "triggerBuildings": [
+        "ziggurat_blueprint"
+      ],
+      "triggerLabels": [
+        "青铜奇观",
+        "三层青铜回廊",
+        "鎏金日轮顶殿"
+      ],
+      "rect": {
+        "x": 525,
+        "y": 45,
+        "w": 292,
+        "h": 176
+      },
+      "hotspot": {
+        "x": 0.485,
+        "y": 0.165,
+        "radius": 0.1,
+        "labelOffset": [
+          0.0,
+          -0.02
+        ]
+      },
+      "assets": {
+        "albedo": "zone_wonder_bronze.webp",
+        "depth": "zone_wonder_bronze_depth.png",
+        "normal": "zone_wonder_bronze_normal.webp",
+        "emissive": "zone_wonder_bronze_emissive.webp",
+        "wind": "zone_wonder_bronze_wind.webp"
+      },
+      "pointLights": [
+        {
+          "u": 0.483,
+          "v": 0.12,
+          "radius": 0.05,
+          "color": [
+            1.0,
+            0.7,
+            0.22
+          ],
+          "intensity": 0.82,
+          "flicker": 0.08,
+          "kind": "brazier"
+        },
+        {
+          "u": 0.478,
+          "v": 0.162,
+          "radius": 0.036,
+          "color": [
+            1.0,
+            0.5,
+            0.12
+          ],
+          "intensity": 0.96,
+          "flicker": 0.18,
+          "kind": "brazier"
+        },
+        {
+          "u": 0.435,
+          "v": 0.165,
+          "radius": 0.032,
+          "color": [
+            1.0,
+            0.48,
+            0.12
+          ],
+          "intensity": 0.88,
+          "flicker": 0.18,
+          "kind": "brazier"
+        },
+        {
+          "u": 0.534,
+          "v": 0.165,
+          "radius": 0.032,
+          "color": [
+            1.0,
+            0.48,
+            0.12
+          ],
+          "intensity": 0.88,
+          "flicker": 0.2,
+          "kind": "brazier"
+        }
+      ],
+      "fx": {
+        "braziers": [
+          {
+            "u": 0.435,
+            "v": 0.162,
+            "scale": 0.9
+          },
+          {
+            "u": 0.478,
+            "v": 0.159,
+            "scale": 0.95
+          },
+          {
+            "u": 0.534,
+            "v": 0.162,
+            "scale": 0.9
+          }
+        ],
+        "heatSources": [
+          {
+            "u": 0.435,
+            "v": 0.155,
+            "radius": 0.022,
+            "strength": 0.85
+          },
+          {
+            "u": 0.478,
+            "v": 0.151,
+            "radius": 0.024,
+            "strength": 0.95
+          },
+          {
+            "u": 0.534,
+            "v": 0.155,
+            "radius": 0.022,
+            "strength": 0.85
+          },
+          {
+            "u": 0.483,
+            "v": 0.112,
+            "radius": 0.028,
+            "strength": 0.55
+          }
+        ]
+      },
+      "metrics": {
+        "coveragePct": 2.48,
+        "measuredShiftPx": [
+          -0.003,
+          0.001
+        ],
+        "appliedShiftPx": [
+          0.0,
+          0.0
+        ],
+        "colorAlignment": {
+          "gains": [
+            1.0,
+            1.0,
+            0.9927
+          ],
+          "biases": [
+            0.0,
+            1.0,
+            0.96
+          ],
+          "ringMedianDeltaE": 2.0
+        },
+        "emissivePixels": 3919
+      },
+      "l3Scene": {
+        "sceneDir": "./assets/scenes_e/bronze_land_l3_center",
+        "title": "城邦王庭 · 近景神殿 (L3)",
+        "focusUV": [
+          0.485,
+          0.175
+        ]
+      },
+      "requiresZone": "center",
+      "isWonder": true,
+      "wonderId": "bronze",
+      "revealDuration": 1.5,
+      "diffBaseImage": "edit_center"
+    }
+  ]
+}

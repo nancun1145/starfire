@@ -1,0 +1,92 @@
+[
+  {
+    "layer": "全局门控 (Schema / Habitat / Era)",
+    "slot": "Guard",
+    "triggerCondition": "schemaVersion 有效 && isAquatic===false && habitat∈{valley,coastal,highland,savanna,taiga,desert,land} && era===2",
+    "drawnContent": "允许加载 bronze_land 荒野底图与按状态分层的 S1/S2 贴片",
+    "allowedCameras": "L2 全景（42mm）；L3 仅在六区全满 S2 正例放行",
+    "forbiddenAccessories": "缺字段、海洋/水栖、未知生态、Era 0/1/3/4 严禁默认加载陆地青铜满建图",
+    "missingArtFallback": "安全回退画面（显示诊断原因，零满建贴图，零 L3 切入）",
+    "basis": "D1 边界规则；visibility.js:128-253；species/habitats 实测陆地值；scene_manifest.json:4-10"
+  },
+  {
+    "layer": "L2 · quarry (矿崖地层)",
+    "slot": "bronze_land[z=1]",
+    "triggerCondition": "S0: 未解锁或 0 建；S1: unlocked && zoneStages.quarry===1；S2: zoneStages.quarry===2",
+    "drawnContent": "S0 荒野山崖；S1 zone_quarry_s1 (13,163,248×115)；S2 zone_quarry (0,115,364×186) + 天际线 cutout",
+    "allowedCameras": "L2 全景",
+    "forbiddenAccessories": "S0/S1 禁止 S2 大型双吊机与矿堡石墙",
+    "missingArtFallback": "S0/S1/S2 均有 L2 实图；L3 矿崖未纳本轮验证",
+    "basis": "visibility.js:170-179；scene_manifest.json:31-144；stages_manifest.json:20-91"
+  },
+  {
+    "layer": "L2 · farm (河谷耕区)",
+    "slot": "bronze_land[z=1]",
+    "triggerCondition": "S0: 未解锁(farming)或 0 建；S1: zoneStages.farm===1；S2: zoneStages.farm===2",
+    "drawnContent": "S0 荒野坡地；S1 zone_farm_s1 (573,270,466×140)；S2 zone_farm (569,269,480×160)",
+    "allowedCameras": "L2 全景",
+    "forbiddenAccessories": "S0/S1 禁止高架石砌水渠与大粮仓；注意 hunting_camp 归 farm 不归 river",
+    "missingArtFallback": "S0/S1/S2 均有 L2 实图",
+    "basis": "visibility.js:147-155；buildings.js:131-180；scene_manifest.json:146-232"
+  },
+  {
+    "layer": "L2 · center (中心聚落)",
+    "slot": "bronze_land[z=2]",
+    "triggerCondition": "S0: centerBuilt===0；S1: 1..7 或 homes<4 或 civic<2；S2: homes>=4 && civic>=2 && centerBuilt>=8",
+    "drawnContent": "S0 荒野台地；S1 zone_center_s1 高台木寨 (404,121,585×192)；S2 zone_center 城邦王庭 (374,59,646×297) + 天际线 cutout",
+    "allowedCameras": "L2 全景",
+    "forbiddenAccessories": "升时代 0 建禁止出城；S1 禁止石墙王庭。注：zone_center.webp 顶部已烘入无日芒神殿圆顶，记为拆层风险",
+    "missingArtFallback": "S0/S1/S2 均有 L2 实图；若未来要求无奇观时山顶零金顶需拆离 center S2 顶殿",
+    "basis": "visibility.js:132-144；scene_manifest.json:234-399；stages_manifest.json:151-242"
+  },
+  {
+    "layer": "L2 · industry (工坊窑区)",
+    "slot": "bronze_land[z=3]",
+    "triggerCondition": "S0: indBuilt===0；S1(含窑): stage=1 && (kiln||smelter)；S2(含铸炉): stage=2 && bronze_smelter",
+    "drawnContent": "S0 荒野左坡；S1(有窑) zone_industry_s1 (192,367,267×125)；S2(有铸炉) l2_industry_clean_people (74,312,566×257)",
+    "allowedCameras": "L2 全景",
+    "forbiddenAccessories": "未建/仅伐木营/无铸炉 S2 严禁燃烧铸炉、炉口亮斑(560/2918px)、烟柱、水面暖斑与画死炉工",
+    "missingArtFallback": "仅伐木营(S1)或纯木作(S2无窑炉)缺无炉画层 -> 回退荒野(S0)；有窑无铸炉 S2 -> 保守降级至 S1 土窑",
+    "basis": "visibility.js:158-167；buildings.js:195-303；实测 zone_industry_s1 烘入燃烧土窑与铜矿"
+  },
+  {
+    "layer": "L2 · river (河港走廊)",
+    "slot": "bronze_land[z=4]",
+    "triggerCondition": "未解锁 S0 (!barter_law)；已解锁空地 S0 (barter_law, 0建)；S1 (rivBuilt 1..3)；S2-水磨无货港 (stage=2, !harbor_wharf)；S2-有货港 (stage=2, harbor_wharf>=1)",
+    "drawnContent": "S0 荒野河湾；S1 zone_river_s1 浅滩木栈与原木筏 (616,447,317×176)；S2(有货港) l2_river_clean_people (280,258,958×498)",
+    "allowedCameras": "L2 全景（S0~S2 均可见）；L3 河港近景须满足下方 L3 门控",
+    "forbiddenAccessories": "未解锁 S0 禁止交互与建筑名；S0/S1/例A(水磨无货港) 严禁石桥货港与专属装船任务；例B(有货港) 不可误把有货港当作正在发货",
+    "missingArtFallback": "例 A (水磨 S2 无货港) 缺水车磨坊河岸画层 -> L2 安全回退 S1 栈桥、阻断 L3；S1 单货港 (C08) 暂用 S1 不偷升石桥",
+    "basis": "visibility.js:181-191；buildings.js:182-191,413-444；zone_river_s1 实图审查"
+  },
+  {
+    "layer": "L2 · wonder_bronze (青铜奇观)",
+    "slot": "bronze_land[z=5]",
+    "triggerCondition": "同时读取 wonderStages.bronze(0..4) 与 zoneStages.wonder_bronze(0..2)：未建(0&0)；在建(zoneStage=1，含 1% 时 wonderStage=0)；完工(zoneStage=2 && wonderStage=4)；前置要求 center===S2",
+    "drawnContent": "未建不画；在建(center=S2) zone_wonder_bronze_s1 脚手架 (526,33,292×162) + replacesCenterCutoutRect；完工(center=S2) zone_wonder_bronze 太阳阶梯塔 (525,45,292×176) + mid_cutout_wonder",
+    "allowedCameras": "L2 全景",
+    "forbiddenAccessories": "未建与在建(1%/25%/75%) 严禁成品金顶、日芒与奇观光影；center<S2 时严禁偷偷把 center 补到 S2 或抹除快照奇观进度；不把太阳塔/右岸哨塔认作正式通海大灯塔",
+    "missingArtFallback": "center<S2 冲突 -> 保留真实快照、报告冲突、L2 隐藏奇观层安全回退；50%/75% 无独立中阶图 -> 复用 S1 脚手架并标进度",
+    "basis": "engine.js:1357-1373；visibility.js:205-219；mechanics.js:725-731；scene_manifest.json:916-927；stages_manifest.json:413-535"
+  },
+  {
+    "layer": "V3 未覆盖区位：academy / wonder_stone / wonder_iron",
+    "slot": "UNCOVERED (无画槽)",
+    "triggerCondition": "zoneStages.academy / wonder_stone / wonder_iron (任意 0/1/2)",
+    "drawnContent": "L2 场景不绘制任何占位贴片，仅在状态摘要中单列显示",
+    "allowedCameras": "无专属 Style E 镜头",
+    "forbiddenAccessories": "严禁占用 center、farm、river 或 wonder_bronze 等青铜画槽",
+    "missingArtFallback": "单列为未覆盖（Uncovered），待后续独立立项补画",
+    "basis": "resources.js:27-37；D1 规则：学院与另两奇观单列不占槽"
+  },
+  {
+    "layer": "L3 · 河港近景 (35mm 新版 / 29mm 旧清底)",
+    "slot": "Cam_L3_35mm",
+    "triggerCondition": "严苛零泄露正例：era===2 && !isAquatic && 陆地生态 && 六区(quarry/farm/center/industry/river/wonder_bronze) 全部渲染态为 S2 && buildingTiers 含 harbor_wharf 与 bronze_smelter",
+    "drawnContent": "满足时展示 l3_coherent_nb3.png (35mm 地点交代远景)，并标注 C 遗留 18 处静物与灯塔语义差异；装船动作仅标「演示（快照缺任务字段）」",
+    "allowedCameras": "满足正例时允许 L2↔L3；其余状态保持验证过的 L2（或受限 L2 局部放大）",
+    "forbiddenAccessories": "禁止在无奇观/奇观施工/无铸炉/无货港/S0/S1 下硬切 35mm 满建图；禁止将旧 29mm 清底图自动充当未建河港回退图；禁止玩家 UI 弹出未解锁建筑名；禁止切镜/双击/滚轮修改模拟或重复计货",
+    "missingArtFallback": "安全回退留在正确 L2，记录具体阻断的泄露项，并将该状态记作「L3 美术覆盖空缺」",
+    "basis": "exp_harbor_review/REPORT.md & HANDOFF_D.md；D3.1-D3.4 规则"
+  }
+]

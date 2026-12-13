@@ -1,0 +1,703 @@
+{
+  "generatedAtUtc": "2026-12-13T07:25:36.150847+00:00",
+  "staticGatePreconditionVerified": true,
+  "sourceRef": {
+    "branch": "exp/render-lab-t1-t5",
+    "commit": "6076a9732e3e5227a8b30eeec51e8ff2930deb84",
+    "file": "exp_render_lab/modules/t2_construction_reveal.js",
+    "sha256": "d085b75288ec4caccc6d67facebea6b913b206d8f5c46d11371ca8dd01b00c3b",
+    "mode": "CLASSICAL_ONLY (uT2Style = 0.0)"
+  },
+  "transitionTested": {
+    "zoneId": "river",
+    "fromSample": "M2_r1_i0 (river=S1, center=S2, others=S0)",
+    "toSample": "C07_case_B_wharf_s2_no_watermill (river=S2 with harbor_wharf, zoneProgress.river=0.72)",
+    "simZoneProgressDecoupledFromT01": true,
+    "revealDurationSec": 1.5
+  },
+  "checkpoints": [
+    {
+      "checkpointLabel": "起点 t=0.00 (纯 S1 栈桥)",
+      "t01Requested": 0.0,
+      "t01Effective": 0,
+      "aborted": false,
+      "simZoneProgressRiver": 0.72,
+      "emissiveTotalOn": 1739,
+      "emissiveTotalOff": 7191,
+      "emissiveTotalS1": 1739,
+      "diffVsS1": {
+        "color": {
+          "totalPixels": 1016064,
+          "toleranceMaxChan": 0,
+          "diffPixels": 0,
+          "diffPct": 0,
+          "maxAbsChannelDiff": 0,
+          "meanAbsRgbDiff": 0
+        },
+        "depth": {
+          "totalPixels": 1016064,
+          "toleranceMaxChan": 0,
+          "diffPixels": 0,
+          "diffPct": 0,
+          "maxAbsChannelDiff": 0,
+          "meanAbsRgbDiff": 0
+        },
+        "emissive": {
+          "totalPixels": 1016064,
+          "toleranceMaxChan": 0,
+          "diffPixels": 0,
+          "diffPct": 0,
+          "maxAbsChannelDiff": 0,
+          "meanAbsRgbDiff": 0
+        },
+        "cutout": {
+          "totalPixels": 1016064,
+          "toleranceMaxChan": 0,
+          "diffPixels": 0,
+          "diffPct": 0,
+          "maxAbsChannelDiff": 0,
+          "meanAbsRgbDiff": 0
+        },
+        "picking": {
+          "totalPixels": 1016064,
+          "toleranceMaxChan": 0,
+          "diffPixels": 103554,
+          "diffPct": 10.192,
+          "maxAbsChannelDiff": 170,
+          "meanAbsRgbDiff": 8.1492
+        }
+      },
+      "diffVsS2Off": {
+        "color": {
+          "totalPixels": 1016064,
+          "toleranceMaxChan": 0,
+          "diffPixels": 263624,
+          "diffPct": 25.946,
+          "maxAbsChannelDiff": 228,
+          "meanAbsRgbDiff": 10.0226
+        },
+        "depth": {
+          "totalPixels": 1016064,
+          "toleranceMaxChan": 0,
+          "diffPixels": 220740,
+          "diffPct": 21.725,
+          "maxAbsChannelDiff": 255,
+          "meanAbsRgbDiff": 7.8913
+        },
+        "emissive": {
+          "totalPixels": 1016064,
+          "toleranceMaxChan": 0,
+          "diffPixels": 12707,
+          "diffPct": 1.251,
+          "maxAbsChannelDiff": 255,
+          "meanAbsRgbDiff": 0.3419
+        },
+        "cutout": {
+          "totalPixels": 1016064,
+          "toleranceMaxChan": 0,
+          "diffPixels": 0,
+          "diffPct": 0,
+          "maxAbsChannelDiff": 0,
+          "meanAbsRgbDiff": 0
+        },
+        "picking": {
+          "totalPixels": 1016064,
+          "toleranceMaxChan": 0,
+          "diffPixels": 0,
+          "diffPct": 0,
+          "maxAbsChannelDiff": 0,
+          "meanAbsRgbDiff": 0
+        }
+      }
+    },
+    {
+      "checkpointLabel": "25% t=0.25 (基座砌筑)",
+      "t01Requested": 0.25,
+      "t01Effective": 0.25,
+      "aborted": false,
+      "simZoneProgressRiver": 0.72,
+      "emissiveTotalOn": 21022,
+      "emissiveTotalOff": 7191,
+      "emissiveTotalS1": 1739,
+      "diffVsS1": {
+        "color": {
+          "totalPixels": 1016064,
+          "toleranceMaxChan": 0,
+          "diffPixels": 116509,
+          "diffPct": 11.467,
+          "maxAbsChannelDiff": 223,
+          "meanAbsRgbDiff": 2.345
+        },
+        "depth": {
+          "totalPixels": 1016064,
+          "toleranceMaxChan": 0,
+          "diffPixels": 13206,
+          "diffPct": 1.3,
+          "maxAbsChannelDiff": 254,
+          "meanAbsRgbDiff": 0.3867
+        },
+        "emissive": {
+          "totalPixels": 1016064,
+          "toleranceMaxChan": 0,
+          "diffPixels": 30919,
+          "diffPct": 3.043,
+          "maxAbsChannelDiff": 255,
+          "meanAbsRgbDiff": 0.4415
+        },
+        "cutout": {
+          "totalPixels": 1016064,
+          "toleranceMaxChan": 0,
+          "diffPixels": 0,
+          "diffPct": 0,
+          "maxAbsChannelDiff": 0,
+          "meanAbsRgbDiff": 0
+        },
+        "picking": {
+          "totalPixels": 1016064,
+          "toleranceMaxChan": 0,
+          "diffPixels": 103554,
+          "diffPct": 10.192,
+          "maxAbsChannelDiff": 170,
+          "meanAbsRgbDiff": 8.1492
+        }
+      },
+      "diffVsS2Off": {
+        "color": {
+          "totalPixels": 1016064,
+          "toleranceMaxChan": 0,
+          "diffPixels": 263990,
+          "diffPct": 25.982,
+          "maxAbsChannelDiff": 231,
+          "meanAbsRgbDiff": 11.029
+        },
+        "depth": {
+          "totalPixels": 1016064,
+          "toleranceMaxChan": 0,
+          "diffPixels": 207534,
+          "diffPct": 20.425,
+          "maxAbsChannelDiff": 255,
+          "meanAbsRgbDiff": 7.5046
+        },
+        "emissive": {
+          "totalPixels": 1016064,
+          "toleranceMaxChan": 0,
+          "diffPixels": 43432,
+          "diffPct": 4.275,
+          "maxAbsChannelDiff": 255,
+          "meanAbsRgbDiff": 0.783
+        },
+        "cutout": {
+          "totalPixels": 1016064,
+          "toleranceMaxChan": 0,
+          "diffPixels": 0,
+          "diffPct": 0,
+          "maxAbsChannelDiff": 0,
+          "meanAbsRgbDiff": 0
+        },
+        "picking": {
+          "totalPixels": 1016064,
+          "toleranceMaxChan": 0,
+          "diffPixels": 0,
+          "diffPct": 0,
+          "maxAbsChannelDiff": 0,
+          "meanAbsRgbDiff": 0
+        }
+      }
+    },
+    {
+      "checkpointLabel": "50% t=0.50 (桥拱升起)",
+      "t01Requested": 0.5,
+      "t01Effective": 0.5,
+      "aborted": false,
+      "simZoneProgressRiver": 0.72,
+      "emissiveTotalOn": 50021,
+      "emissiveTotalOff": 7191,
+      "emissiveTotalS1": 1739,
+      "diffVsS1": {
+        "color": {
+          "totalPixels": 1016064,
+          "toleranceMaxChan": 0,
+          "diffPixels": 257628,
+          "diffPct": 25.355,
+          "maxAbsChannelDiff": 233,
+          "meanAbsRgbDiff": 12.1312
+        },
+        "depth": {
+          "totalPixels": 1016064,
+          "toleranceMaxChan": 0,
+          "diffPixels": 165538,
+          "diffPct": 16.292,
+          "maxAbsChannelDiff": 255,
+          "meanAbsRgbDiff": 6.0499
+        },
+        "emissive": {
+          "totalPixels": 1016064,
+          "toleranceMaxChan": 0,
+          "diffPixels": 85915,
+          "diffPct": 8.456,
+          "maxAbsChannelDiff": 255,
+          "meanAbsRgbDiff": 1.3143
+        },
+        "cutout": {
+          "totalPixels": 1016064,
+          "toleranceMaxChan": 0,
+          "diffPixels": 0,
+          "diffPct": 0,
+          "maxAbsChannelDiff": 0,
+          "meanAbsRgbDiff": 0
+        },
+        "picking": {
+          "totalPixels": 1016064,
+          "toleranceMaxChan": 0,
+          "diffPixels": 103554,
+          "diffPct": 10.192,
+          "maxAbsChannelDiff": 170,
+          "meanAbsRgbDiff": 8.1492
+        }
+      },
+      "diffVsS2Off": {
+        "color": {
+          "totalPixels": 1016064,
+          "toleranceMaxChan": 0,
+          "diffPixels": 196291,
+          "diffPct": 19.319,
+          "maxAbsChannelDiff": 231,
+          "meanAbsRgbDiff": 6.397
+        },
+        "depth": {
+          "totalPixels": 1016064,
+          "toleranceMaxChan": 0,
+          "diffPixels": 55230,
+          "diffPct": 5.436,
+          "maxAbsChannelDiff": 255,
+          "meanAbsRgbDiff": 1.8422
+        },
+        "emissive": {
+          "totalPixels": 1016064,
+          "toleranceMaxChan": 0,
+          "diffPixels": 87024,
+          "diffPct": 8.565,
+          "maxAbsChannelDiff": 255,
+          "meanAbsRgbDiff": 1.3486
+        },
+        "cutout": {
+          "totalPixels": 1016064,
+          "toleranceMaxChan": 0,
+          "diffPixels": 0,
+          "diffPct": 0,
+          "maxAbsChannelDiff": 0,
+          "meanAbsRgbDiff": 0
+        },
+        "picking": {
+          "totalPixels": 1016064,
+          "toleranceMaxChan": 0,
+          "diffPixels": 0,
+          "diffPct": 0,
+          "maxAbsChannelDiff": 0,
+          "meanAbsRgbDiff": 0
+        }
+      }
+    },
+    {
+      "checkpointLabel": "75% t=0.75 (上层合拢)",
+      "t01Requested": 0.75,
+      "t01Effective": 0.75,
+      "aborted": false,
+      "simZoneProgressRiver": 0.72,
+      "emissiveTotalOn": 7359,
+      "emissiveTotalOff": 7191,
+      "emissiveTotalS1": 1739,
+      "diffVsS1": {
+        "color": {
+          "totalPixels": 1016064,
+          "toleranceMaxChan": 0,
+          "diffPixels": 263597,
+          "diffPct": 25.943,
+          "maxAbsChannelDiff": 228,
+          "meanAbsRgbDiff": 10.048
+        },
+        "depth": {
+          "totalPixels": 1016064,
+          "toleranceMaxChan": 0,
+          "diffPixels": 220736,
+          "diffPct": 21.725,
+          "maxAbsChannelDiff": 255,
+          "meanAbsRgbDiff": 7.8913
+        },
+        "emissive": {
+          "totalPixels": 1016064,
+          "toleranceMaxChan": 0,
+          "diffPixels": 13481,
+          "diffPct": 1.327,
+          "maxAbsChannelDiff": 255,
+          "meanAbsRgbDiff": 0.3465
+        },
+        "cutout": {
+          "totalPixels": 1016064,
+          "toleranceMaxChan": 0,
+          "diffPixels": 0,
+          "diffPct": 0,
+          "maxAbsChannelDiff": 0,
+          "meanAbsRgbDiff": 0
+        },
+        "picking": {
+          "totalPixels": 1016064,
+          "toleranceMaxChan": 0,
+          "diffPixels": 103554,
+          "diffPct": 10.192,
+          "maxAbsChannelDiff": 170,
+          "meanAbsRgbDiff": 8.1492
+        }
+      },
+      "diffVsS2Off": {
+        "color": {
+          "totalPixels": 1016064,
+          "toleranceMaxChan": 0,
+          "diffPixels": 10090,
+          "diffPct": 0.993,
+          "maxAbsChannelDiff": 166,
+          "meanAbsRgbDiff": 0.0542
+        },
+        "depth": {
+          "totalPixels": 1016064,
+          "toleranceMaxChan": 0,
+          "diffPixels": 4,
+          "diffPct": 0,
+          "maxAbsChannelDiff": 42,
+          "meanAbsRgbDiff": 0
+        },
+        "emissive": {
+          "totalPixels": 1016064,
+          "toleranceMaxChan": 0,
+          "diffPixels": 1213,
+          "diffPct": 0.119,
+          "maxAbsChannelDiff": 116,
+          "meanAbsRgbDiff": 0.0046
+        },
+        "cutout": {
+          "totalPixels": 1016064,
+          "toleranceMaxChan": 0,
+          "diffPixels": 0,
+          "diffPct": 0,
+          "maxAbsChannelDiff": 0,
+          "meanAbsRgbDiff": 0
+        },
+        "picking": {
+          "totalPixels": 1016064,
+          "toleranceMaxChan": 0,
+          "diffPixels": 0,
+          "diffPct": 0,
+          "maxAbsChannelDiff": 0,
+          "meanAbsRgbDiff": 0
+        }
+      }
+    },
+    {
+      "checkpointLabel": "终点 t=1.00 (完工 S2)",
+      "t01Requested": 1.0,
+      "t01Effective": 1,
+      "aborted": false,
+      "simZoneProgressRiver": 0.72,
+      "emissiveTotalOn": 7191,
+      "emissiveTotalOff": 7191,
+      "emissiveTotalS1": 1739,
+      "diffVsS1": {
+        "color": {
+          "totalPixels": 1016064,
+          "toleranceMaxChan": 0,
+          "diffPixels": 263624,
+          "diffPct": 25.946,
+          "maxAbsChannelDiff": 228,
+          "meanAbsRgbDiff": 10.0226
+        },
+        "depth": {
+          "totalPixels": 1016064,
+          "toleranceMaxChan": 0,
+          "diffPixels": 220740,
+          "diffPct": 21.725,
+          "maxAbsChannelDiff": 255,
+          "meanAbsRgbDiff": 7.8913
+        },
+        "emissive": {
+          "totalPixels": 1016064,
+          "toleranceMaxChan": 0,
+          "diffPixels": 12707,
+          "diffPct": 1.251,
+          "maxAbsChannelDiff": 255,
+          "meanAbsRgbDiff": 0.3419
+        },
+        "cutout": {
+          "totalPixels": 1016064,
+          "toleranceMaxChan": 0,
+          "diffPixels": 0,
+          "diffPct": 0,
+          "maxAbsChannelDiff": 0,
+          "meanAbsRgbDiff": 0
+        },
+        "picking": {
+          "totalPixels": 1016064,
+          "toleranceMaxChan": 0,
+          "diffPixels": 103554,
+          "diffPct": 10.192,
+          "maxAbsChannelDiff": 170,
+          "meanAbsRgbDiff": 8.1492
+        }
+      },
+      "diffVsS2Off": {
+        "color": {
+          "totalPixels": 1016064,
+          "toleranceMaxChan": 0,
+          "diffPixels": 0,
+          "diffPct": 0,
+          "maxAbsChannelDiff": 0,
+          "meanAbsRgbDiff": 0
+        },
+        "depth": {
+          "totalPixels": 1016064,
+          "toleranceMaxChan": 0,
+          "diffPixels": 0,
+          "diffPct": 0,
+          "maxAbsChannelDiff": 0,
+          "meanAbsRgbDiff": 0
+        },
+        "emissive": {
+          "totalPixels": 1016064,
+          "toleranceMaxChan": 0,
+          "diffPixels": 0,
+          "diffPct": 0,
+          "maxAbsChannelDiff": 0,
+          "meanAbsRgbDiff": 0
+        },
+        "cutout": {
+          "totalPixels": 1016064,
+          "toleranceMaxChan": 0,
+          "diffPixels": 0,
+          "diffPct": 0,
+          "maxAbsChannelDiff": 0,
+          "meanAbsRgbDiff": 0
+        },
+        "picking": {
+          "totalPixels": 1016064,
+          "toleranceMaxChan": 0,
+          "diffPixels": 0,
+          "diffPct": 0,
+          "maxAbsChannelDiff": 0,
+          "meanAbsRgbDiff": 0
+        }
+      }
+    },
+    {
+      "checkpointLabel": "中途切景中断 (0.50→收束)",
+      "t01Requested": 0.5,
+      "t01Effective": 1,
+      "aborted": true,
+      "simZoneProgressRiver": 0.72,
+      "emissiveTotalOn": 7191,
+      "emissiveTotalOff": 7191,
+      "emissiveTotalS1": 1739,
+      "diffVsS1": {
+        "color": {
+          "totalPixels": 1016064,
+          "toleranceMaxChan": 0,
+          "diffPixels": 263624,
+          "diffPct": 25.946,
+          "maxAbsChannelDiff": 228,
+          "meanAbsRgbDiff": 10.0226
+        },
+        "depth": {
+          "totalPixels": 1016064,
+          "toleranceMaxChan": 0,
+          "diffPixels": 220740,
+          "diffPct": 21.725,
+          "maxAbsChannelDiff": 255,
+          "meanAbsRgbDiff": 7.8913
+        },
+        "emissive": {
+          "totalPixels": 1016064,
+          "toleranceMaxChan": 0,
+          "diffPixels": 12707,
+          "diffPct": 1.251,
+          "maxAbsChannelDiff": 255,
+          "meanAbsRgbDiff": 0.3419
+        },
+        "cutout": {
+          "totalPixels": 1016064,
+          "toleranceMaxChan": 0,
+          "diffPixels": 0,
+          "diffPct": 0,
+          "maxAbsChannelDiff": 0,
+          "meanAbsRgbDiff": 0
+        },
+        "picking": {
+          "totalPixels": 1016064,
+          "toleranceMaxChan": 0,
+          "diffPixels": 103554,
+          "diffPct": 10.192,
+          "maxAbsChannelDiff": 170,
+          "meanAbsRgbDiff": 8.1492
+        }
+      },
+      "diffVsS2Off": {
+        "color": {
+          "totalPixels": 1016064,
+          "toleranceMaxChan": 0,
+          "diffPixels": 0,
+          "diffPct": 0,
+          "maxAbsChannelDiff": 0,
+          "meanAbsRgbDiff": 0
+        },
+        "depth": {
+          "totalPixels": 1016064,
+          "toleranceMaxChan": 0,
+          "diffPixels": 0,
+          "diffPct": 0,
+          "maxAbsChannelDiff": 0,
+          "meanAbsRgbDiff": 0
+        },
+        "emissive": {
+          "totalPixels": 1016064,
+          "toleranceMaxChan": 0,
+          "diffPixels": 0,
+          "diffPct": 0,
+          "maxAbsChannelDiff": 0,
+          "meanAbsRgbDiff": 0
+        },
+        "cutout": {
+          "totalPixels": 1016064,
+          "toleranceMaxChan": 0,
+          "diffPixels": 0,
+          "diffPct": 0,
+          "maxAbsChannelDiff": 0,
+          "meanAbsRgbDiff": 0
+        },
+        "picking": {
+          "totalPixels": 1016064,
+          "toleranceMaxChan": 0,
+          "diffPixels": 0,
+          "diffPct": 0,
+          "maxAbsChannelDiff": 0,
+          "meanAbsRgbDiff": 0
+        }
+      }
+    },
+    {
+      "checkpointLabel": "88% t=0.88 (完工金边扫光验证)",
+      "t01Requested": 0.88,
+      "t01Effective": 0.88,
+      "aborted": false,
+      "simZoneProgressRiver": 0.72,
+      "emissiveTotalOn": 115238,
+      "emissiveTotalOff": 7191,
+      "emissiveTotalS1": 1739,
+      "diffVsS1": {
+        "color": {
+          "totalPixels": 1016064,
+          "toleranceMaxChan": 0,
+          "diffPixels": 263382,
+          "diffPct": 25.922,
+          "maxAbsChannelDiff": 237,
+          "meanAbsRgbDiff": 10.994
+        },
+        "depth": {
+          "totalPixels": 1016064,
+          "toleranceMaxChan": 0,
+          "diffPixels": 220740,
+          "diffPct": 21.725,
+          "maxAbsChannelDiff": 255,
+          "meanAbsRgbDiff": 7.8913
+        },
+        "emissive": {
+          "totalPixels": 1016064,
+          "toleranceMaxChan": 0,
+          "diffPixels": 160806,
+          "diffPct": 15.826,
+          "maxAbsChannelDiff": 255,
+          "meanAbsRgbDiff": 6.5192
+        },
+        "cutout": {
+          "totalPixels": 1016064,
+          "toleranceMaxChan": 0,
+          "diffPixels": 0,
+          "diffPct": 0,
+          "maxAbsChannelDiff": 0,
+          "meanAbsRgbDiff": 0
+        },
+        "picking": {
+          "totalPixels": 1016064,
+          "toleranceMaxChan": 0,
+          "diffPixels": 103554,
+          "diffPct": 10.192,
+          "maxAbsChannelDiff": 170,
+          "meanAbsRgbDiff": 8.1492
+        }
+      },
+      "diffVsS2Off": {
+        "color": {
+          "totalPixels": 1016064,
+          "toleranceMaxChan": 0,
+          "diffPixels": 154212,
+          "diffPct": 15.177,
+          "maxAbsChannelDiff": 90,
+          "meanAbsRgbDiff": 3.8246
+        },
+        "depth": {
+          "totalPixels": 1016064,
+          "toleranceMaxChan": 0,
+          "diffPixels": 0,
+          "diffPct": 0,
+          "maxAbsChannelDiff": 0,
+          "meanAbsRgbDiff": 0
+        },
+        "emissive": {
+          "totalPixels": 1016064,
+          "toleranceMaxChan": 0,
+          "diffPixels": 157424,
+          "diffPct": 15.494,
+          "maxAbsChannelDiff": 147,
+          "meanAbsRgbDiff": 6.1939
+        },
+        "cutout": {
+          "totalPixels": 1016064,
+          "toleranceMaxChan": 0,
+          "diffPixels": 0,
+          "diffPct": 0,
+          "maxAbsChannelDiff": 0,
+          "meanAbsRgbDiff": 0
+        },
+        "picking": {
+          "totalPixels": 1016064,
+          "toleranceMaxChan": 0,
+          "diffPixels": 0,
+          "diffPct": 0,
+          "maxAbsChannelDiff": 0,
+          "meanAbsRgbDiff": 0
+        }
+      }
+    }
+  ],
+  "midCutAbortTag": "T2 中途切景/重载 → 立即收束至真实目标静态 S2 (t₀₁=1.00)",
+  "afterReloadSimDispatches": 0,
+  "afterReloadSimZoneProgressRiver": 0.72,
+  "afterReloadDiffVsS2OffColorPx": 0,
+  "filmstrip": {
+    "path": "shots/d3_t2_classical_filmstrip.png",
+    "width": 2244,
+    "height": 1054
+  },
+  "video": {
+    "path": "/home/antigravity/nancun1145/starfire/exp_visual_states_d/movies/d3_t2_classical_reveal_compare.mp4",
+    "fps": 24,
+    "width": 1344,
+    "height": 756,
+    "writtenFrames": 180,
+    "decodedFrames": 180,
+    "durationSec": 7.5,
+    "bytes": 1086695
+  },
+  "browserErrors": {
+    "pageErrors": [],
+    "failedRequests": [],
+    "consoleCount": 0
+  },
+  "elapsedSec": 156.84
+}

@@ -1,0 +1,20 @@
+=== Starfire Sim Core V3 · Invariants & Zero-Leak Test Suite ===
+
+  [PASS] 1. 0 DOM / 0 WebGL / 0 localStorage in js/data/* and js/sim/*
+  [PASS] 2. No rations resource anywhere in data or UI snapshot
+  [PASS] 3. Era 0 V3.1: 3-res conservation, N/K crowding & minPop gates, anti-stacking gate, Tier 3 snowball, tiered armor & awakening
+  [PASS] 4. Era 1 Day-1 strict 2A zero-spoiler (no Era 2/3 leaks, no premature classes/ecology/trade)
+  [PASS] 5. All 5 aquatic species pass zero banned-word audit across UI & trait profiles
+  [PASS] 6. Vertical building evolution: creep drop, material swap, and functional morph
+  [PASS] 7. Pillar 1 V3.2: Near/Far exploration, Lv.0 zero yield, Jump+2, pollution cure, building gates, real mining crew & wonder -20%
+  [PASS] 8. Pillar 2: Dedicated cellar expands ONLY food cap; general warehouse sliders strictly conserve totalBulkVol
+  [PASS] 9. Pillar 3: Industrial web closure boosts integrity & synergy; steam engine without coal yields 0 power
+  [PASS] 10. Pillar 4: Market blocks money printing & physical polity outposts spend capital and generate dividends
+  [PASS] 11. Pillar 5: 3-tier governance, charter resonance combos, and 4 social classes clout/golden bonus
+  [PASS] 12. Empirical specimen dual-use: breakthrough slashes tech cost & archive permanently raises knowledge cap
+  [PASS] 13. Staged project 1%/10%/25% conservation & zoneStages never jump from era alone
+  [PASS] 14. Decision 5: importState strictly ignores elapsed savedAt (0 offline gain)
+  [PASS] 15. T1 Critical Spark reset & CRISPR creep/web_mastery meta progression
+  [PASS] 16. Era 0 has ZERO forks before sexual_reproduction, 32 authentic organs (4/realm), 98 nodes covering 23 species, and ZERO Era 1-3 carryover
+
+Result: 16/16 passed.

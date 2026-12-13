@@ -1,0 +1,1345 @@
+{
+  "generatedAtUtc": "2026-12-13T07:23:31.857170+00:00",
+  "matrix1_center_x_wonder": [
+    {
+      "sampleId": "M1_c0_w0",
+      "title": "矩阵 1 · center=S0 × wonder_bronze=S0",
+      "reachabilityVerdict": "reachable_from_fresh",
+      "planSummary": {
+        "guard": "OK_BRONZE_LAND",
+        "simStages": {
+          "quarry": 0,
+          "farm": 0,
+          "center": 0,
+          "industry": 0,
+          "river": 2,
+          "wonder_bronze": 0
+        },
+        "renderedStages": {
+          "quarry": 0,
+          "farm": 0,
+          "center": 0,
+          "industry": 0,
+          "river": 2,
+          "wonder_bronze": 0
+        },
+        "conflicts": [],
+        "emissiveTotal": 5673,
+        "emissiveByZone": {
+          "quarry": 0,
+          "farm": 0,
+          "center": 0,
+          "industry": 0,
+          "river": 5683,
+          "wonder_bronze": 0
+        },
+        "skyCutoutTransparentPx": 210614
+      }
+    },
+    {
+      "sampleId": "M1_c0_w1",
+      "title": "矩阵 1 · center=S0 × wonder_bronze=S1",
+      "reachabilityVerdict": "ruled_out_by_sim_rules",
+      "planSummary": {
+        "guard": "OK_BRONZE_LAND",
+        "simStages": {
+          "quarry": 0,
+          "farm": 0,
+          "center": 0,
+          "industry": 0,
+          "river": 2,
+          "wonder_bronze": 1
+        },
+        "renderedStages": {
+          "quarry": 0,
+          "farm": 0,
+          "center": 0,
+          "industry": 0,
+          "river": 2,
+          "wonder_bronze": 0
+        },
+        "conflicts": [
+          "WONDER_CENTER_DEPENDENCY_CONFLICT"
+        ],
+        "emissiveTotal": 5673,
+        "emissiveByZone": {
+          "quarry": 0,
+          "farm": 0,
+          "center": 0,
+          "industry": 0,
+          "river": 5683,
+          "wonder_bronze": 0
+        },
+        "skyCutoutTransparentPx": 210614
+      }
+    },
+    {
+      "sampleId": "M1_c0_w2",
+      "title": "矩阵 1 · center=S0 × wonder_bronze=S2",
+      "reachabilityVerdict": "ruled_out_by_sim_rules",
+      "planSummary": {
+        "guard": "OK_BRONZE_LAND",
+        "simStages": {
+          "quarry": 0,
+          "farm": 0,
+          "center": 0,
+          "industry": 0,
+          "river": 2,
+          "wonder_bronze": 2
+        },
+        "renderedStages": {
+          "quarry": 0,
+          "farm": 0,
+          "center": 0,
+          "industry": 0,
+          "river": 2,
+          "wonder_bronze": 0
+        },
+        "conflicts": [
+          "WONDER_CENTER_DEPENDENCY_CONFLICT"
+        ],
+        "emissiveTotal": 5673,
+        "emissiveByZone": {
+          "quarry": 0,
+          "farm": 0,
+          "center": 0,
+          "industry": 0,
+          "river": 5683,
+          "wonder_bronze": 0
+        },
+        "skyCutoutTransparentPx": 210614
+      }
+    },
+    {
+      "sampleId": "M1_c1_w0",
+      "title": "矩阵 1 · center=S1 × wonder_bronze=S0",
+      "reachabilityVerdict": "reachable_from_fresh",
+      "planSummary": {
+        "guard": "OK_BRONZE_LAND",
+        "simStages": {
+          "quarry": 0,
+          "farm": 0,
+          "center": 1,
+          "industry": 0,
+          "river": 2,
+          "wonder_bronze": 0
+        },
+        "renderedStages": {
+          "quarry": 0,
+          "farm": 0,
+          "center": 1,
+          "industry": 0,
+          "river": 2,
+          "wonder_bronze": 0
+        },
+        "conflicts": [],
+        "emissiveTotal": 6024,
+        "emissiveByZone": {
+          "quarry": 0,
+          "farm": 0,
+          "center": 356,
+          "industry": 0,
+          "river": 5683,
+          "wonder_bronze": 0
+        },
+        "skyCutoutTransparentPx": 207313
+      }
+    },
+    {
+      "sampleId": "M1_c1_w1",
+      "title": "矩阵 1 · center=S1 × wonder_bronze=S1",
+      "reachabilityVerdict": "reachable_from_fresh",
+      "planSummary": {
+        "guard": "OK_BRONZE_LAND",
+        "simStages": {
+          "quarry": 0,
+          "farm": 0,
+          "center": 1,
+          "industry": 0,
+          "river": 2,
+          "wonder_bronze": 1
+        },
+        "renderedStages": {
+          "quarry": 0,
+          "farm": 0,
+          "center": 1,
+          "industry": 0,
+          "river": 2,
+          "wonder_bronze": 0
+        },
+        "conflicts": [
+          "WONDER_CENTER_DEPENDENCY_CONFLICT"
+        ],
+        "emissiveTotal": 6024,
+        "emissiveByZone": {
+          "quarry": 0,
+          "farm": 0,
+          "center": 356,
+          "industry": 0,
+          "river": 5683,
+          "wonder_bronze": 0
+        },
+        "skyCutoutTransparentPx": 207313
+      }
+    },
+    {
+      "sampleId": "M1_c1_w2",
+      "title": "矩阵 1 · center=S1 × wonder_bronze=S2",
+      "reachabilityVerdict": "reachable_from_fresh",
+      "planSummary": {
+        "guard": "OK_BRONZE_LAND",
+        "simStages": {
+          "quarry": 0,
+          "farm": 0,
+          "center": 1,
+          "industry": 0,
+          "river": 2,
+          "wonder_bronze": 2
+        },
+        "renderedStages": {
+          "quarry": 0,
+          "farm": 0,
+          "center": 1,
+          "industry": 0,
+          "river": 2,
+          "wonder_bronze": 0
+        },
+        "conflicts": [
+          "WONDER_CENTER_DEPENDENCY_CONFLICT"
+        ],
+        "emissiveTotal": 6024,
+        "emissiveByZone": {
+          "quarry": 0,
+          "farm": 0,
+          "center": 356,
+          "industry": 0,
+          "river": 5683,
+          "wonder_bronze": 0
+        },
+        "skyCutoutTransparentPx": 207313
+      }
+    },
+    {
+      "sampleId": "M1_c2_w0",
+      "title": "矩阵 1 · center=S2 × wonder_bronze=S0",
+      "reachabilityVerdict": "reachable_from_fresh",
+      "planSummary": {
+        "guard": "OK_BRONZE_LAND",
+        "simStages": {
+          "quarry": 0,
+          "farm": 0,
+          "center": 2,
+          "industry": 0,
+          "river": 2,
+          "wonder_bronze": 0
+        },
+        "renderedStages": {
+          "quarry": 0,
+          "farm": 0,
+          "center": 2,
+          "industry": 0,
+          "river": 2,
+          "wonder_bronze": 0
+        },
+        "conflicts": [],
+        "emissiveTotal": 7191,
+        "emissiveByZone": {
+          "quarry": 0,
+          "farm": 0,
+          "center": 1528,
+          "industry": 0,
+          "river": 5683,
+          "wonder_bronze": 0
+        },
+        "skyCutoutTransparentPx": 200646
+      }
+    },
+    {
+      "sampleId": "M1_c2_w1",
+      "title": "矩阵 1 · center=S2 × wonder_bronze=S1",
+      "reachabilityVerdict": "reachable_from_fresh",
+      "planSummary": {
+        "guard": "OK_BRONZE_LAND",
+        "simStages": {
+          "quarry": 0,
+          "farm": 0,
+          "center": 2,
+          "industry": 0,
+          "river": 2,
+          "wonder_bronze": 1
+        },
+        "renderedStages": {
+          "quarry": 0,
+          "farm": 0,
+          "center": 2,
+          "industry": 0,
+          "river": 2,
+          "wonder_bronze": 1
+        },
+        "conflicts": [],
+        "emissiveTotal": 6621,
+        "emissiveByZone": {
+          "quarry": 0,
+          "farm": 0,
+          "center": 1528,
+          "industry": 0,
+          "river": 5683,
+          "wonder_bronze": 727
+        },
+        "skyCutoutTransparentPx": 197698
+      }
+    },
+    {
+      "sampleId": "M1_c2_w2",
+      "title": "矩阵 1 · center=S2 × wonder_bronze=S2",
+      "reachabilityVerdict": "reachable_from_fresh",
+      "planSummary": {
+        "guard": "OK_BRONZE_LAND",
+        "simStages": {
+          "quarry": 0,
+          "farm": 0,
+          "center": 2,
+          "industry": 0,
+          "river": 2,
+          "wonder_bronze": 2
+        },
+        "renderedStages": {
+          "quarry": 0,
+          "farm": 0,
+          "center": 2,
+          "industry": 0,
+          "river": 2,
+          "wonder_bronze": 2
+        },
+        "conflicts": [],
+        "emissiveTotal": 12284,
+        "emissiveByZone": {
+          "quarry": 0,
+          "farm": 0,
+          "center": 1528,
+          "industry": 0,
+          "river": 5683,
+          "wonder_bronze": 6419
+        },
+        "skyCutoutTransparentPx": 199790
+      }
+    }
+  ],
+  "matrix1_stress_override": [
+    {
+      "sampleId": "M1_c0_w0",
+      "title": "矩阵 1 · center=S0 × wonder_bronze=S0",
+      "reachabilityVerdict": "reachable_from_fresh",
+      "planSummary": {
+        "guard": "OK_BRONZE_LAND",
+        "simStages": {
+          "quarry": 0,
+          "farm": 0,
+          "center": 0,
+          "industry": 0,
+          "river": 2,
+          "wonder_bronze": 0
+        },
+        "renderedStages": {
+          "quarry": 0,
+          "farm": 0,
+          "center": 0,
+          "industry": 0,
+          "river": 2,
+          "wonder_bronze": 0
+        },
+        "conflicts": [],
+        "emissiveTotal": 5673,
+        "emissiveByZone": {
+          "quarry": 0,
+          "farm": 0,
+          "center": 0,
+          "industry": 0,
+          "river": 5683,
+          "wonder_bronze": 0
+        },
+        "skyCutoutTransparentPx": 210614
+      }
+    },
+    {
+      "sampleId": "M1_c0_w1",
+      "title": "矩阵 1 · center=S0 × wonder_bronze=S1",
+      "reachabilityVerdict": "ruled_out_by_sim_rules",
+      "planSummary": {
+        "guard": "OK_BRONZE_LAND",
+        "simStages": {
+          "quarry": 0,
+          "farm": 0,
+          "center": 0,
+          "industry": 0,
+          "river": 2,
+          "wonder_bronze": 1
+        },
+        "renderedStages": {
+          "quarry": 0,
+          "farm": 0,
+          "center": 0,
+          "industry": 0,
+          "river": 2,
+          "wonder_bronze": 1
+        },
+        "conflicts": [
+          "WONDER_CENTER_DEPENDENCY_CONFLICT"
+        ],
+        "emissiveTotal": 6393,
+        "emissiveByZone": {
+          "quarry": 0,
+          "farm": 0,
+          "center": 0,
+          "industry": 0,
+          "river": 5683,
+          "wonder_bronze": 727
+        },
+        "skyCutoutTransparentPx": 200768
+      }
+    },
+    {
+      "sampleId": "M1_c0_w2",
+      "title": "矩阵 1 · center=S0 × wonder_bronze=S2",
+      "reachabilityVerdict": "ruled_out_by_sim_rules",
+      "planSummary": {
+        "guard": "OK_BRONZE_LAND",
+        "simStages": {
+          "quarry": 0,
+          "farm": 0,
+          "center": 0,
+          "industry": 0,
+          "river": 2,
+          "wonder_bronze": 2
+        },
+        "renderedStages": {
+          "quarry": 0,
+          "farm": 0,
+          "center": 0,
+          "industry": 0,
+          "river": 2,
+          "wonder_bronze": 2
+        },
+        "conflicts": [
+          "WONDER_CENTER_DEPENDENCY_CONFLICT"
+        ],
+        "emissiveTotal": 12070,
+        "emissiveByZone": {
+          "quarry": 0,
+          "farm": 0,
+          "center": 0,
+          "industry": 0,
+          "river": 5683,
+          "wonder_bronze": 6419
+        },
+        "skyCutoutTransparentPx": 203460
+      }
+    },
+    {
+      "sampleId": "M1_c1_w0",
+      "title": "矩阵 1 · center=S1 × wonder_bronze=S0",
+      "reachabilityVerdict": "reachable_from_fresh",
+      "planSummary": {
+        "guard": "OK_BRONZE_LAND",
+        "simStages": {
+          "quarry": 0,
+          "farm": 0,
+          "center": 1,
+          "industry": 0,
+          "river": 2,
+          "wonder_bronze": 0
+        },
+        "renderedStages": {
+          "quarry": 0,
+          "farm": 0,
+          "center": 1,
+          "industry": 0,
+          "river": 2,
+          "wonder_bronze": 0
+        },
+        "conflicts": [],
+        "emissiveTotal": 6024,
+        "emissiveByZone": {
+          "quarry": 0,
+          "farm": 0,
+          "center": 356,
+          "industry": 0,
+          "river": 5683,
+          "wonder_bronze": 0
+        },
+        "skyCutoutTransparentPx": 207313
+      }
+    },
+    {
+      "sampleId": "M1_c1_w1",
+      "title": "矩阵 1 · center=S1 × wonder_bronze=S1",
+      "reachabilityVerdict": "reachable_from_fresh",
+      "planSummary": {
+        "guard": "OK_BRONZE_LAND",
+        "simStages": {
+          "quarry": 0,
+          "farm": 0,
+          "center": 1,
+          "industry": 0,
+          "river": 2,
+          "wonder_bronze": 1
+        },
+        "renderedStages": {
+          "quarry": 0,
+          "farm": 0,
+          "center": 1,
+          "industry": 0,
+          "river": 2,
+          "wonder_bronze": 1
+        },
+        "conflicts": [
+          "WONDER_CENTER_DEPENDENCY_CONFLICT"
+        ],
+        "emissiveTotal": 6673,
+        "emissiveByZone": {
+          "quarry": 0,
+          "farm": 0,
+          "center": 356,
+          "industry": 0,
+          "river": 5683,
+          "wonder_bronze": 727
+        },
+        "skyCutoutTransparentPx": 198640
+      }
+    },
+    {
+      "sampleId": "M1_c1_w2",
+      "title": "矩阵 1 · center=S1 × wonder_bronze=S2",
+      "reachabilityVerdict": "reachable_from_fresh",
+      "planSummary": {
+        "guard": "OK_BRONZE_LAND",
+        "simStages": {
+          "quarry": 0,
+          "farm": 0,
+          "center": 1,
+          "industry": 0,
+          "river": 2,
+          "wonder_bronze": 2
+        },
+        "renderedStages": {
+          "quarry": 0,
+          "farm": 0,
+          "center": 1,
+          "industry": 0,
+          "river": 2,
+          "wonder_bronze": 2
+        },
+        "conflicts": [
+          "WONDER_CENTER_DEPENDENCY_CONFLICT"
+        ],
+        "emissiveTotal": 12320,
+        "emissiveByZone": {
+          "quarry": 0,
+          "farm": 0,
+          "center": 356,
+          "industry": 0,
+          "river": 5683,
+          "wonder_bronze": 6419
+        },
+        "skyCutoutTransparentPx": 200970
+      }
+    },
+    {
+      "sampleId": "M1_c2_w0",
+      "title": "矩阵 1 · center=S2 × wonder_bronze=S0",
+      "reachabilityVerdict": "reachable_from_fresh",
+      "planSummary": {
+        "guard": "OK_BRONZE_LAND",
+        "simStages": {
+          "quarry": 0,
+          "farm": 0,
+          "center": 2,
+          "industry": 0,
+          "river": 2,
+          "wonder_bronze": 0
+        },
+        "renderedStages": {
+          "quarry": 0,
+          "farm": 0,
+          "center": 2,
+          "industry": 0,
+          "river": 2,
+          "wonder_bronze": 0
+        },
+        "conflicts": [],
+        "emissiveTotal": 7191,
+        "emissiveByZone": {
+          "quarry": 0,
+          "farm": 0,
+          "center": 1528,
+          "industry": 0,
+          "river": 5683,
+          "wonder_bronze": 0
+        },
+        "skyCutoutTransparentPx": 200646
+      }
+    },
+    {
+      "sampleId": "M1_c2_w1",
+      "title": "矩阵 1 · center=S2 × wonder_bronze=S1",
+      "reachabilityVerdict": "reachable_from_fresh",
+      "planSummary": {
+        "guard": "OK_BRONZE_LAND",
+        "simStages": {
+          "quarry": 0,
+          "farm": 0,
+          "center": 2,
+          "industry": 0,
+          "river": 2,
+          "wonder_bronze": 1
+        },
+        "renderedStages": {
+          "quarry": 0,
+          "farm": 0,
+          "center": 2,
+          "industry": 0,
+          "river": 2,
+          "wonder_bronze": 1
+        },
+        "conflicts": [],
+        "emissiveTotal": 6621,
+        "emissiveByZone": {
+          "quarry": 0,
+          "farm": 0,
+          "center": 1528,
+          "industry": 0,
+          "river": 5683,
+          "wonder_bronze": 727
+        },
+        "skyCutoutTransparentPx": 197698
+      }
+    },
+    {
+      "sampleId": "M1_c2_w2",
+      "title": "矩阵 1 · center=S2 × wonder_bronze=S2",
+      "reachabilityVerdict": "reachable_from_fresh",
+      "planSummary": {
+        "guard": "OK_BRONZE_LAND",
+        "simStages": {
+          "quarry": 0,
+          "farm": 0,
+          "center": 2,
+          "industry": 0,
+          "river": 2,
+          "wonder_bronze": 2
+        },
+        "renderedStages": {
+          "quarry": 0,
+          "farm": 0,
+          "center": 2,
+          "industry": 0,
+          "river": 2,
+          "wonder_bronze": 2
+        },
+        "conflicts": [],
+        "emissiveTotal": 12284,
+        "emissiveByZone": {
+          "quarry": 0,
+          "farm": 0,
+          "center": 1528,
+          "industry": 0,
+          "river": 5683,
+          "wonder_bronze": 6419
+        },
+        "skyCutoutTransparentPx": 199790
+      }
+    }
+  ],
+  "matrix2_river_x_industry": [
+    {
+      "sampleId": "M2_r0_i0",
+      "title": "矩阵 2 · river=S0 × industry=S0",
+      "reachabilityVerdict": "reachable_from_fresh",
+      "planSummary": {
+        "guard": "OK_BRONZE_LAND",
+        "simStages": {
+          "quarry": 0,
+          "farm": 0,
+          "center": 2,
+          "industry": 0,
+          "river": 0,
+          "wonder_bronze": 0
+        },
+        "renderedStages": {
+          "quarry": 0,
+          "farm": 0,
+          "center": 2,
+          "industry": 0,
+          "river": 0,
+          "wonder_bronze": 0
+        },
+        "conflicts": [],
+        "emissiveTotal": 1518,
+        "emissiveByZone": {
+          "quarry": 0,
+          "farm": 0,
+          "center": 1528,
+          "industry": 0,
+          "river": 0,
+          "wonder_bronze": 0
+        },
+        "skyCutoutTransparentPx": 200646
+      }
+    },
+    {
+      "sampleId": "M2_r0_i1",
+      "title": "矩阵 2 · river=S0 × industry=S1",
+      "reachabilityVerdict": "reachable_from_fresh",
+      "planSummary": {
+        "guard": "OK_BRONZE_LAND",
+        "simStages": {
+          "quarry": 0,
+          "farm": 0,
+          "center": 2,
+          "industry": 1,
+          "river": 0,
+          "wonder_bronze": 0
+        },
+        "renderedStages": {
+          "quarry": 0,
+          "farm": 0,
+          "center": 2,
+          "industry": 1,
+          "river": 0,
+          "wonder_bronze": 0
+        },
+        "conflicts": [],
+        "emissiveTotal": 2661,
+        "emissiveByZone": {
+          "quarry": 0,
+          "farm": 0,
+          "center": 1528,
+          "industry": 1143,
+          "river": 0,
+          "wonder_bronze": 0
+        },
+        "skyCutoutTransparentPx": 200646
+      }
+    },
+    {
+      "sampleId": "M2_r0_i2",
+      "title": "矩阵 2 · river=S0 × industry=S2",
+      "reachabilityVerdict": "reachable_from_fresh",
+      "planSummary": {
+        "guard": "OK_BRONZE_LAND",
+        "simStages": {
+          "quarry": 0,
+          "farm": 0,
+          "center": 2,
+          "industry": 2,
+          "river": 0,
+          "wonder_bronze": 0
+        },
+        "renderedStages": {
+          "quarry": 0,
+          "farm": 0,
+          "center": 2,
+          "industry": 2,
+          "river": 0,
+          "wonder_bronze": 0
+        },
+        "conflicts": [],
+        "emissiveTotal": 7406,
+        "emissiveByZone": {
+          "quarry": 0,
+          "farm": 0,
+          "center": 1528,
+          "industry": 5888,
+          "river": 0,
+          "wonder_bronze": 0
+        },
+        "skyCutoutTransparentPx": 200646
+      }
+    },
+    {
+      "sampleId": "M2_r1_i0",
+      "title": "矩阵 2 · river=S1 × industry=S0",
+      "reachabilityVerdict": "reachable_from_fresh",
+      "planSummary": {
+        "guard": "OK_BRONZE_LAND",
+        "simStages": {
+          "quarry": 0,
+          "farm": 0,
+          "center": 2,
+          "industry": 0,
+          "river": 1,
+          "wonder_bronze": 0
+        },
+        "renderedStages": {
+          "quarry": 0,
+          "farm": 0,
+          "center": 2,
+          "industry": 0,
+          "river": 1,
+          "wonder_bronze": 0
+        },
+        "conflicts": [],
+        "emissiveTotal": 1739,
+        "emissiveByZone": {
+          "quarry": 0,
+          "farm": 0,
+          "center": 1528,
+          "industry": 0,
+          "river": 221,
+          "wonder_bronze": 0
+        },
+        "skyCutoutTransparentPx": 200646
+      }
+    },
+    {
+      "sampleId": "M2_r1_i1",
+      "title": "矩阵 2 · river=S1 × industry=S1",
+      "reachabilityVerdict": "reachable_from_fresh",
+      "planSummary": {
+        "guard": "OK_BRONZE_LAND",
+        "simStages": {
+          "quarry": 0,
+          "farm": 0,
+          "center": 2,
+          "industry": 1,
+          "river": 1,
+          "wonder_bronze": 0
+        },
+        "renderedStages": {
+          "quarry": 0,
+          "farm": 0,
+          "center": 2,
+          "industry": 1,
+          "river": 1,
+          "wonder_bronze": 0
+        },
+        "conflicts": [],
+        "emissiveTotal": 2882,
+        "emissiveByZone": {
+          "quarry": 0,
+          "farm": 0,
+          "center": 1528,
+          "industry": 1143,
+          "river": 221,
+          "wonder_bronze": 0
+        },
+        "skyCutoutTransparentPx": 200646
+      }
+    },
+    {
+      "sampleId": "M2_r1_i2",
+      "title": "矩阵 2 · river=S1 × industry=S2",
+      "reachabilityVerdict": "reachable_from_fresh",
+      "planSummary": {
+        "guard": "OK_BRONZE_LAND",
+        "simStages": {
+          "quarry": 0,
+          "farm": 0,
+          "center": 2,
+          "industry": 2,
+          "river": 1,
+          "wonder_bronze": 0
+        },
+        "renderedStages": {
+          "quarry": 0,
+          "farm": 0,
+          "center": 2,
+          "industry": 2,
+          "river": 1,
+          "wonder_bronze": 0
+        },
+        "conflicts": [],
+        "emissiveTotal": 7627,
+        "emissiveByZone": {
+          "quarry": 0,
+          "farm": 0,
+          "center": 1528,
+          "industry": 5888,
+          "river": 221,
+          "wonder_bronze": 0
+        },
+        "skyCutoutTransparentPx": 200646
+      }
+    },
+    {
+      "sampleId": "M2_r2_i0",
+      "title": "矩阵 2 · river=S2 × industry=S0",
+      "reachabilityVerdict": "reachable_from_fresh",
+      "planSummary": {
+        "guard": "OK_BRONZE_LAND",
+        "simStages": {
+          "quarry": 0,
+          "farm": 0,
+          "center": 2,
+          "industry": 0,
+          "river": 2,
+          "wonder_bronze": 0
+        },
+        "renderedStages": {
+          "quarry": 0,
+          "farm": 0,
+          "center": 2,
+          "industry": 0,
+          "river": 2,
+          "wonder_bronze": 0
+        },
+        "conflicts": [],
+        "emissiveTotal": 7191,
+        "emissiveByZone": {
+          "quarry": 0,
+          "farm": 0,
+          "center": 1528,
+          "industry": 0,
+          "river": 5683,
+          "wonder_bronze": 0
+        },
+        "skyCutoutTransparentPx": 200646
+      }
+    },
+    {
+      "sampleId": "M2_r2_i1",
+      "title": "矩阵 2 · river=S2 × industry=S1",
+      "reachabilityVerdict": "reachable_from_fresh",
+      "planSummary": {
+        "guard": "OK_BRONZE_LAND",
+        "simStages": {
+          "quarry": 0,
+          "farm": 0,
+          "center": 2,
+          "industry": 1,
+          "river": 2,
+          "wonder_bronze": 0
+        },
+        "renderedStages": {
+          "quarry": 0,
+          "farm": 0,
+          "center": 2,
+          "industry": 1,
+          "river": 2,
+          "wonder_bronze": 0
+        },
+        "conflicts": [],
+        "emissiveTotal": 8334,
+        "emissiveByZone": {
+          "quarry": 0,
+          "farm": 0,
+          "center": 1528,
+          "industry": 1143,
+          "river": 5683,
+          "wonder_bronze": 0
+        },
+        "skyCutoutTransparentPx": 200646
+      }
+    },
+    {
+      "sampleId": "M2_r2_i2",
+      "title": "矩阵 2 · river=S2 × industry=S2",
+      "reachabilityVerdict": "reachable_from_fresh",
+      "planSummary": {
+        "guard": "OK_BRONZE_LAND",
+        "simStages": {
+          "quarry": 0,
+          "farm": 0,
+          "center": 2,
+          "industry": 2,
+          "river": 2,
+          "wonder_bronze": 0
+        },
+        "renderedStages": {
+          "quarry": 0,
+          "farm": 0,
+          "center": 2,
+          "industry": 2,
+          "river": 2,
+          "wonder_bronze": 0
+        },
+        "conflicts": [],
+        "emissiveTotal": 13079,
+        "emissiveByZone": {
+          "quarry": 0,
+          "farm": 0,
+          "center": 1528,
+          "industry": 5888,
+          "river": 5683,
+          "wonder_bronze": 0
+        },
+        "skyCutoutTransparentPx": 200646
+      }
+    }
+  ],
+  "legacyComparisons": [
+    {
+      "id": "C15_river_s2_industry_s1_lumber_only",
+      "legacyKind": "wm",
+      "oldStages": {
+        "center": 0,
+        "farm": 0,
+        "industry": 2,
+        "quarry": 0,
+        "river": 2,
+        "wonder_bronze": 0
+      },
+      "newStages": {
+        "quarry": 0,
+        "farm": 0,
+        "center": 2,
+        "industry": 0,
+        "river": 2,
+        "wonder_bronze": 0
+      },
+      "mOld": {
+        "layer": "L2",
+        "guardStatus": "LEGACY",
+        "renderedStages": {
+          "quarry": 0,
+          "farm": 0,
+          "center": 0,
+          "industry": 2,
+          "river": 2,
+          "wonder_bronze": 0
+        },
+        "emissivePixelsTotal": 11561,
+        "emissivePixelsByZone": {
+          "quarry": 0,
+          "farm": 0,
+          "center": 0,
+          "industry": 5888,
+          "river": 5683,
+          "wonder_bronze": 0
+        },
+        "skyCutoutTransparentPx": 210614,
+        "pickableZonePixels": {
+          "river": 112518,
+          "industry": 37656
+        }
+      },
+      "mNew": {
+        "layer": "L2",
+        "guardStatus": "OK_BRONZE_LAND",
+        "renderedStages": {
+          "quarry": 0,
+          "farm": 0,
+          "center": 2,
+          "industry": 0,
+          "river": 2,
+          "wonder_bronze": 0
+        },
+        "emissivePixelsTotal": 7191,
+        "emissivePixelsByZone": {
+          "quarry": 0,
+          "farm": 0,
+          "center": 1528,
+          "industry": 0,
+          "river": 5683,
+          "wonder_bronze": 0
+        },
+        "skyCutoutTransparentPx": 200646,
+        "pickableZonePixels": {
+          "center": 49913,
+          "river": 112518
+        }
+      },
+      "colorDiff": {
+        "totalPixels": 1016064,
+        "toleranceMaxChan": 4,
+        "diffPixels": 149740,
+        "diffPct": 14.737,
+        "maxAbsChannelDiff": 206,
+        "meanAbsRgbDiff": 5.7996
+      },
+      "emissiveDiff": {
+        "totalPixels": 1016064,
+        "toleranceMaxChan": 4,
+        "diffPixels": 11187,
+        "diffPct": 1.101,
+        "maxAbsChannelDiff": 255,
+        "meanAbsRgbDiff": 0.3337
+      }
+    },
+    {
+      "id": "C18_center_s1_wonder_s2_conflict",
+      "legacyKind": "proxy",
+      "oldStages": {
+        "quarry": 0,
+        "farm": 0,
+        "center": 2,
+        "industry": 0,
+        "river": 2,
+        "wonder_bronze": 2
+      },
+      "newStages": {
+        "quarry": 0,
+        "farm": 0,
+        "center": 1,
+        "industry": 0,
+        "river": 2,
+        "wonder_bronze": 0
+      },
+      "mOld": {
+        "layer": "L2",
+        "guardStatus": "LEGACY",
+        "renderedStages": {
+          "quarry": 0,
+          "farm": 0,
+          "center": 2,
+          "industry": 0,
+          "river": 2,
+          "wonder_bronze": 2
+        },
+        "emissivePixelsTotal": 12284,
+        "emissivePixelsByZone": {
+          "quarry": 0,
+          "farm": 0,
+          "center": 1528,
+          "industry": 0,
+          "river": 5683,
+          "wonder_bronze": 6419
+        },
+        "skyCutoutTransparentPx": 199790,
+        "pickableZonePixels": {
+          "wonder_bronze": 18012,
+          "center": 49913,
+          "river": 112518
+        }
+      },
+      "mNew": {
+        "layer": "L2",
+        "guardStatus": "OK_BRONZE_LAND",
+        "renderedStages": {
+          "quarry": 0,
+          "farm": 0,
+          "center": 1,
+          "industry": 0,
+          "river": 2,
+          "wonder_bronze": 0
+        },
+        "emissivePixelsTotal": 6024,
+        "emissivePixelsByZone": {
+          "quarry": 0,
+          "farm": 0,
+          "center": 356,
+          "industry": 0,
+          "river": 5683,
+          "wonder_bronze": 0
+        },
+        "skyCutoutTransparentPx": 207313,
+        "pickableZonePixels": {
+          "center": 48799,
+          "river": 112518
+        }
+      },
+      "colorDiff": {
+        "totalPixels": 1016064,
+        "toleranceMaxChan": 4,
+        "diffPixels": 99142,
+        "diffPct": 9.757,
+        "maxAbsChannelDiff": 199,
+        "meanAbsRgbDiff": 3.6896
+      },
+      "emissiveDiff": {
+        "totalPixels": 1016064,
+        "toleranceMaxChan": 4,
+        "diffPixels": 9404,
+        "diffPct": 0.926,
+        "maxAbsChannelDiff": 255,
+        "meanAbsRgbDiff": 0.3802
+      }
+    },
+    {
+      "id": "C06_case_A_watermill_s2_no_wharf",
+      "legacyKind": "proxy",
+      "oldStages": {
+        "quarry": 0,
+        "farm": 0,
+        "center": 2,
+        "industry": 0,
+        "river": 2,
+        "wonder_bronze": 0
+      },
+      "newStages": {
+        "quarry": 0,
+        "farm": 0,
+        "center": 2,
+        "industry": 0,
+        "river": 1,
+        "wonder_bronze": 0
+      },
+      "mOld": {
+        "layer": "L2",
+        "guardStatus": "LEGACY",
+        "renderedStages": {
+          "quarry": 0,
+          "farm": 0,
+          "center": 2,
+          "industry": 0,
+          "river": 2,
+          "wonder_bronze": 0
+        },
+        "emissivePixelsTotal": 7191,
+        "emissivePixelsByZone": {
+          "quarry": 0,
+          "farm": 0,
+          "center": 1528,
+          "industry": 0,
+          "river": 5683,
+          "wonder_bronze": 0
+        },
+        "skyCutoutTransparentPx": 200646,
+        "pickableZonePixels": {
+          "center": 49913,
+          "river": 112518
+        }
+      },
+      "mNew": {
+        "layer": "L2",
+        "guardStatus": "OK_BRONZE_LAND",
+        "renderedStages": {
+          "quarry": 0,
+          "farm": 0,
+          "center": 2,
+          "industry": 0,
+          "river": 1,
+          "wonder_bronze": 0
+        },
+        "emissivePixelsTotal": 1739,
+        "emissivePixelsByZone": {
+          "quarry": 0,
+          "farm": 0,
+          "center": 1528,
+          "industry": 0,
+          "river": 221,
+          "wonder_bronze": 0
+        },
+        "skyCutoutTransparentPx": 200646,
+        "pickableZonePixels": {
+          "center": 49913,
+          "river": 31247
+        }
+      },
+      "colorDiff": {
+        "totalPixels": 1016064,
+        "toleranceMaxChan": 4,
+        "diffPixels": 242583,
+        "diffPct": 23.875,
+        "maxAbsChannelDiff": 229,
+        "meanAbsRgbDiff": 9.978
+      },
+      "emissiveDiff": {
+        "totalPixels": 1016064,
+        "toleranceMaxChan": 4,
+        "diffPixels": 8188,
+        "diffPct": 0.806,
+        "maxAbsChannelDiff": 255,
+        "meanAbsRgbDiff": 0.3419
+      }
+    }
+  ],
+  "orderInvariance": {
+    "declaredToleranceMaxChannelDiff": 0,
+    "channelsTested": [
+      "color",
+      "depth",
+      "emissive",
+      "cutout",
+      "picking"
+    ],
+    "channelsUntested": [],
+    "ab_vs_ba": {
+      "idA": "C19_order_AB",
+      "idB": "C20_order_BA",
+      "hotspotsEqual": true,
+      "metricsEqual": true,
+      "diffs": {
+        "color": {
+          "totalPixels": 1016064,
+          "toleranceMaxChan": 0,
+          "diffPixels": 0,
+          "diffPct": 0,
+          "maxAbsChannelDiff": 0,
+          "meanAbsRgbDiff": 0
+        },
+        "depth": {
+          "totalPixels": 1016064,
+          "toleranceMaxChan": 0,
+          "diffPixels": 0,
+          "diffPct": 0,
+          "maxAbsChannelDiff": 0,
+          "meanAbsRgbDiff": 0
+        },
+        "emissive": {
+          "totalPixels": 1016064,
+          "toleranceMaxChan": 0,
+          "diffPixels": 0,
+          "diffPct": 0,
+          "maxAbsChannelDiff": 0,
+          "meanAbsRgbDiff": 0
+        },
+        "cutout": {
+          "totalPixels": 1016064,
+          "toleranceMaxChan": 0,
+          "diffPixels": 0,
+          "diffPct": 0,
+          "maxAbsChannelDiff": 0,
+          "meanAbsRgbDiff": 0
+        },
+        "picking": {
+          "totalPixels": 1016064,
+          "toleranceMaxChan": 0,
+          "diffPixels": 0,
+          "diffPct": 0,
+          "maxAbsChannelDiff": 0,
+          "meanAbsRgbDiff": 0
+        }
+      }
+    },
+    "ab_vs_reload": {
+      "idA": "C19_order_AB",
+      "idB": "C21_order_reload",
+      "hotspotsEqual": true,
+      "metricsEqual": true,
+      "diffs": {
+        "color": {
+          "totalPixels": 1016064,
+          "toleranceMaxChan": 0,
+          "diffPixels": 0,
+          "diffPct": 0,
+          "maxAbsChannelDiff": 0,
+          "meanAbsRgbDiff": 0
+        },
+        "depth": {
+          "totalPixels": 1016064,
+          "toleranceMaxChan": 0,
+          "diffPixels": 0,
+          "diffPct": 0,
+          "maxAbsChannelDiff": 0,
+          "meanAbsRgbDiff": 0
+        },
+        "emissive": {
+          "totalPixels": 1016064,
+          "toleranceMaxChan": 0,
+          "diffPixels": 0,
+          "diffPct": 0,
+          "maxAbsChannelDiff": 0,
+          "meanAbsRgbDiff": 0
+        },
+        "cutout": {
+          "totalPixels": 1016064,
+          "toleranceMaxChan": 0,
+          "diffPixels": 0,
+          "diffPct": 0,
+          "maxAbsChannelDiff": 0,
+          "meanAbsRgbDiff": 0
+        },
+        "picking": {
+          "totalPixels": 1016064,
+          "toleranceMaxChan": 0,
+          "diffPixels": 0,
+          "diffPct": 0,
+          "maxAbsChannelDiff": 0,
+          "meanAbsRgbDiff": 0
+        }
+      }
+    },
+    "passed": true
+  }
+}

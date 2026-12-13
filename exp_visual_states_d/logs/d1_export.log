@@ -1,0 +1,32 @@
+=== D1 Exporter Started ===
+Sim worktree: /home/antigravity/worktrees/sim_v3 @ dba16a53f2fee08301b48b70e4e9090eb637ff45
+
+--- Running Playthrough 1: Standard Bronze Progression ---
+Playthrough 1 hits: {"day0":true,"lumberOnly":true,"barterLawOnly":true,"firstBarter":true,"harborNoWonder":true,"wonder25":true,"wonderDone":true}
+
+--- Running Playthrough 2: Watermill River S2 without Harbor Wharf ---
+Playthrough 2 hits: {"watermillS2":true}
+
+--- Running Playthrough 3: Center S1 + Wonder S1/S2 Reachability Proof ---
+Playthrough 3 hits: {"c1w1":true,"c1w2":true}
+
+--- Running Playthrough 4: Zero-Industry + River S1/S2 Reachability Proof ---
+Playthrough 4 hits: {"i0r1":true,"i0r2":true}
+
+--- Running Playthrough 5: Industry S2 + River S0/S1 & Industry S1 + River S2 ---
+Playthrough 5 & 6 hits: {"p5Hits":{"i2r0":true,"i2r1":true},"p6Hits":{"i1r1":true,"i1r2":true}}
+
+--- Generating Engine-Controlled Samples (D1 Counterexamples + D2 Matrices + Order Invariance) ---
+Order invariance snapshot SHA-256: AB=30abee2a9ace BA=30abee2a9ace RL=30abee2a9ace equal=true
+
+--- Generating Frozen-Baseline 3x3 Matrix Samples ---
+
+--- Adding Handcrafted / Malformed Stress Samples ---
+
+=== Export Summary ===
+{
+  "total": 61,
+  "fresh_reachable": 16,
+  "engine_controlled": 41,
+  "handcrafted_stress": 4
+}
