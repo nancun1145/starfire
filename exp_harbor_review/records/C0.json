@@ -1,0 +1,400 @@
+{
+  "camera": {
+    "lens_mm": 35.0,
+    "sensor_w": 36.0,
+    "sensor_h": 20.25,
+    "cam_loc": [
+      -6.0,
+      50.0,
+      17.5
+    ],
+    "pitch_down_rad": 0.08028514559173916,
+    "pitch_down_deg": 4.6,
+    "yaw_rad": -0.09599310885968812,
+    "yaw_deg": -5.5,
+    "rot_euler_xyz": [
+      1.4905111812031575,
+      0.0,
+      -0.09599310885968812
+    ]
+  },
+  "oldCamera": {
+    "focalMm": 29.0,
+    "sensorWidthMm": 36.0,
+    "camPos": [
+      0.0,
+      0.0,
+      6.0
+    ],
+    "pitchDownDeg": 4.9,
+    "yawDeg": 0.0,
+    "rollDeg": 0.0,
+    "fPx": 1082.6666666666667,
+    "camEulerDeg": [
+      85.1,
+      0.0,
+      -0.0
+    ]
+  },
+  "depth": {
+    "min": 42.7,
+    "max": 468.76,
+    "p01": 43.83,
+    "p99": 377.82,
+    "encoding": "uint16 log-disparity: round(65535 * (1 - (ln(z)-ln(min))/(ln(max)-ln(min)))), sky=0"
+  },
+  "waterTest": {
+    "axisMedianAE": 0.0028812268886539982,
+    "rayMedianAE": 4.305718950858136
+  },
+  "wireSegments": {
+    "8": 912,
+    "5": 1424,
+    "3": 316,
+    "4": 567,
+    "6": 209,
+    "7": 1514,
+    "9": 400
+  },
+  "ship3": {
+    "u": 0.768,
+    "v": 0.775,
+    "scale": 0.86,
+    "drawSizePx": [
+      650,
+      650
+    ],
+    "headingIdx": 1,
+    "headingDeg": 45,
+    "direction": "SE (3/4 starboard bow-quarter moored alongside foreground wooden dock, stern tucked behind dock corner bollard)",
+    "anchorUV": [
+      0.5,
+      0.65121
+    ],
+    "zOrder": "Draw water shadow -> ship color (or ship_lit_{dawn|dusk|night}) -> prop_l3_dock_occluder.webp on top so dock planks & bollard cleanly occlude the stern hull."
+  },
+  "atlases": {
+    "ship_l3_8dir_normal.webp": {
+      "size": [
+        2048,
+        1024
+      ],
+      "mode": "RGBA",
+      "alphaCount": 191048
+    },
+    "ship_l3_8dir_shadow.webp": {
+      "size": [
+        2048,
+        1024
+      ],
+      "mode": "RGBA",
+      "alphaCount": 146547
+    },
+    "ship_l3_8dir_color.webp": {
+      "size": [
+        2048,
+        1024
+      ],
+      "mode": "RGBA",
+      "alphaCount": 193539
+    }
+  },
+  "samples": [
+    {
+      "x": 1032,
+      "y": 586,
+      "cleanR": 255,
+      "oldR": 255,
+      "newL": 0,
+      "newID": 1,
+      "depth": 81.419,
+      "normal": [
+        144,
+        8,
+        169
+      ]
+    },
+    {
+      "x": 1048,
+      "y": 602,
+      "cleanR": 255,
+      "oldR": 255,
+      "newL": 0,
+      "newID": 1,
+      "depth": 70.82,
+      "normal": [
+        2,
+        144,
+        144
+      ]
+    },
+    {
+      "x": 342,
+      "y": 645,
+      "cleanR": 0,
+      "oldR": 0,
+      "newL": 255,
+      "newID": 2,
+      "depth": 61.566,
+      "normal": [
+        128,
+        255,
+        138
+      ]
+    },
+    {
+      "x": 372,
+      "y": 650,
+      "cleanR": 0,
+      "oldR": 0,
+      "newL": 0,
+      "newID": 1,
+      "depth": 64.201,
+      "normal": [
+        153,
+        76,
+        241
+      ]
+    },
+    {
+      "x": 406,
+      "y": 655,
+      "cleanR": 0,
+      "oldR": 0,
+      "newL": 0,
+      "newID": 1,
+      "depth": 74.166,
+      "normal": [
+        240,
+        67,
+        133
+      ]
+    },
+    {
+      "x": 395,
+      "y": 608,
+      "cleanR": 0,
+      "oldR": 0,
+      "newL": 0,
+      "newID": 7,
+      "depth": 55.292,
+      "normal": [
+        127,
+        255,
+        138
+      ]
+    },
+    {
+      "x": 450,
+      "y": 635,
+      "cleanR": 0,
+      "oldR": 0,
+      "newL": 0,
+      "newID": 7,
+      "depth": 52.384,
+      "normal": [
+        140,
+        117,
+        254
+      ]
+    },
+    {
+      "x": 500,
+      "y": 621,
+      "cleanR": 0,
+      "oldR": 0,
+      "newL": 255,
+      "newID": 2,
+      "depth": 65.805,
+      "normal": [
+        128,
+        255,
+        138
+      ]
+    },
+    {
+      "x": 830,
+      "y": 522,
+      "cleanR": 255,
+      "oldR": 255,
+      "newL": 0,
+      "newID": 7,
+      "depth": 65.211,
+      "normal": [
+        63,
+        119,
+        237
+      ]
+    },
+    {
+      "x": 880,
+      "y": 564,
+      "cleanR": 0,
+      "oldR": 0,
+      "newL": 0,
+      "newID": 7,
+      "depth": 49.469,
+      "normal": [
+        131,
+        247,
+        173
+      ]
+    },
+    {
+      "x": 600,
+      "y": 647,
+      "cleanR": 0,
+      "oldR": 0,
+      "newL": 0,
+      "newID": 1,
+      "depth": 65.206,
+      "normal": [
+        153,
+        12,
+        176
+      ]
+    },
+    {
+      "x": 256,
+      "y": 650,
+      "cleanR": 0,
+      "oldR": 0,
+      "newL": 255,
+      "newID": 2,
+      "depth": 60.75,
+      "normal": [
+        128,
+        255,
+        138
+      ]
+    },
+    {
+      "x": 248,
+      "y": 625,
+      "cleanR": 0,
+      "oldR": 0,
+      "newL": 255,
+      "newID": 2,
+      "depth": 65.058,
+      "normal": [
+        128,
+        255,
+        138
+      ]
+    },
+    {
+      "x": 347,
+      "y": 581,
+      "cleanR": 0,
+      "oldR": 0,
+      "newL": 255,
+      "newID": 2,
+      "depth": 74.332,
+      "normal": [
+        128,
+        255,
+        138
+      ]
+    }
+  ],
+  "wrongBridgeUV": [
+    [
+      149,
+      227,
+      3
+    ],
+    [
+      221,
+      223,
+      0
+    ],
+    [
+      301,
+      217,
+      5
+    ],
+    [
+      380,
+      211,
+      5
+    ],
+    [
+      455,
+      205,
+      8
+    ],
+    [
+      535,
+      194,
+      8
+    ],
+    [
+      625,
+      198,
+      0
+    ],
+    [
+      724,
+      188,
+      0
+    ],
+    [
+      815,
+      199,
+      0
+    ],
+    [
+      918,
+      210,
+      0
+    ],
+    [
+      995,
+      224,
+      0
+    ],
+    [
+      1069,
+      238,
+      1
+    ],
+    [
+      1109,
+      240,
+      1
+    ],
+    [
+      1174,
+      254,
+      1
+    ],
+    [
+      1224,
+      259,
+      0
+    ],
+    [
+      1267,
+      261,
+      0
+    ]
+  ],
+  "skyCount": 8,
+  "waterCount": {
+    "oldClean": 254879,
+    "oldProxy": 258515,
+    "new": 65117
+  },
+  "ids": {
+    "0": 304740,
+    "1": 348409,
+    "2": 65121,
+    "3": 22127,
+    "4": 18121,
+    "5": 42050,
+    "6": 22331,
+    "7": 145148,
+    "8": 15570,
+    "9": 32447
+  }
+}

@@ -1,0 +1,1136 @@
+{
+  "current": {
+    "regression": {
+      "rail": {
+        "med": 1.0,
+        "n": 2543,
+        "offscreen": 0,
+        "mean": 1.152
+      },
+      "bridge": {
+        "med": 1.0,
+        "n": 3776,
+        "offscreen": 0,
+        "mean": 1.793
+      },
+      "jettyStalls": {
+        "med": 2.0,
+        "n": 1558,
+        "offscreen": 0,
+        "mean": 3.067
+      },
+      "tower": {
+        "med": 1.0,
+        "n": 1010,
+        "offscreen": 0,
+        "mean": 2.032
+      },
+      "temple": {
+        "med": 1.0,
+        "n": 903,
+        "offscreen": 0,
+        "mean": 0.931
+      },
+      "citadel": {
+        "med": 1.0,
+        "n": 2534,
+        "offscreen": 0,
+        "mean": 1.11
+      },
+      "all": {
+        "med": 1.0,
+        "n": 11358,
+        "offscreen": 0,
+        "mean": 1.517
+      }
+    },
+    "worstMedian": 2.0,
+    "oldPass": true,
+    "landmarks": [
+      {
+        "id": "A1",
+        "reference": [
+          130,
+          373
+        ],
+        "actual": [
+          131,
+          374
+        ],
+        "delta": [
+          1,
+          1
+        ],
+        "px": 1.41,
+        "accepted": true
+      },
+      {
+        "id": "A2",
+        "reference": [
+          1077,
+          467
+        ],
+        "actual": [
+          1080,
+          466
+        ],
+        "delta": [
+          3,
+          -1
+        ],
+        "px": 3.16,
+        "accepted": false
+      },
+      {
+        "id": "P1",
+        "reference": [
+          299,
+          545
+        ],
+        "actual": [
+          297,
+          550
+        ],
+        "delta": [
+          -2,
+          5
+        ],
+        "px": 5.39,
+        "accepted": true
+      },
+      {
+        "id": "P2",
+        "reference": [
+          586,
+          585
+        ],
+        "actual": [
+          587,
+          594
+        ],
+        "delta": [
+          1,
+          9
+        ],
+        "px": 9.06,
+        "accepted": true
+      },
+      {
+        "id": "C",
+        "reference": [
+          470,
+          402
+        ],
+        "actual": [
+          470,
+          402
+        ],
+        "delta": [
+          0,
+          0
+        ],
+        "px": 0.0,
+        "accepted": false
+      },
+      {
+        "id": "B1",
+        "reference": [
+          325,
+          359
+        ],
+        "actual": [
+          325,
+          366
+        ],
+        "delta": [
+          0,
+          7
+        ],
+        "px": 7.0,
+        "accepted": true
+      },
+      {
+        "id": "B2",
+        "reference": [
+          400,
+          352
+        ],
+        "actual": [
+          403,
+          355
+        ],
+        "delta": [
+          3,
+          3
+        ],
+        "px": 4.24,
+        "accepted": true
+      },
+      {
+        "id": "B3",
+        "reference": [
+          632,
+          383
+        ],
+        "actual": [
+          635,
+          383
+        ],
+        "delta": [
+          3,
+          0
+        ],
+        "px": 3.0,
+        "accepted": true
+      },
+      {
+        "id": "B4",
+        "reference": [
+          701,
+          374
+        ],
+        "actual": [
+          700,
+          377
+        ],
+        "delta": [
+          -1,
+          3
+        ],
+        "px": 3.16,
+        "accepted": true
+      },
+      {
+        "id": "J",
+        "reference": [
+          328,
+          630
+        ],
+        "actual": [
+          341,
+          611
+        ],
+        "delta": [
+          13,
+          -19
+        ],
+        "px": 23.02,
+        "accepted": false
+      },
+      {
+        "id": "W",
+        "reference": [
+          1043,
+          276
+        ],
+        "actual": [
+          1046,
+          273
+        ],
+        "delta": [
+          3,
+          -3
+        ],
+        "px": 4.24,
+        "accepted": true
+      },
+      {
+        "id": "T",
+        "reference": [
+          547,
+          132
+        ],
+        "actual": [
+          548,
+          133
+        ],
+        "delta": [
+          1,
+          1
+        ],
+        "px": 1.41,
+        "accepted": true
+      }
+    ],
+    "order": [
+      "B1近",
+      "B2远",
+      "B3近",
+      "B4远",
+      "前栏挡桥上双人下身",
+      "右孔后见水和小码头",
+      "棚屋局部挡右孔",
+      "前列桩挡板边，后列桩被板挡下段"
+    ],
+    "orderMatch": true,
+    "missing": [],
+    "worst": [
+      {
+        "id": "J",
+        "reference": [
+          328,
+          630
+        ],
+        "actual": [
+          341,
+          611
+        ],
+        "delta": [
+          13,
+          -19
+        ],
+        "px": 23.02,
+        "accepted": false
+      }
+    ],
+    "scene": false,
+    "local": false
+  },
+  "query48": {
+    "regression": {
+      "rail": {
+        "med": 2.0,
+        "n": 2543,
+        "offscreen": 0,
+        "mean": 2.492
+      },
+      "bridge": {
+        "med": 2.0,
+        "n": 3776,
+        "offscreen": 0,
+        "mean": 2.744
+      },
+      "jettyStalls": {
+        "med": 2.0,
+        "n": 1558,
+        "offscreen": 0,
+        "mean": 2.402
+      },
+      "tower": {
+        "med": 2.0,
+        "n": 1010,
+        "offscreen": 0,
+        "mean": 3.592
+      },
+      "temple": {
+        "med": 1.0,
+        "n": 903,
+        "offscreen": 0,
+        "mean": 4.509
+      },
+      "citadel": {
+        "med": 2.0,
+        "n": 2534,
+        "offscreen": 0,
+        "mean": 2.751
+      },
+      "all": {
+        "med": 2.0,
+        "n": 11268,
+        "offscreen": 90,
+        "mean": 3.095
+      }
+    },
+    "worstMedian": 2.0,
+    "oldPass": true,
+    "landmarks": [
+      {
+        "id": "A1",
+        "reference": [
+          178,
+          373
+        ],
+        "actual": [
+          131,
+          374
+        ],
+        "delta": [
+          -47,
+          1
+        ],
+        "px": 47.01,
+        "accepted": false
+      },
+      {
+        "id": "A2",
+        "reference": [
+          1125,
+          467
+        ],
+        "actual": [
+          1080,
+          466
+        ],
+        "delta": [
+          -45,
+          -1
+        ],
+        "px": 45.01,
+        "accepted": false
+      },
+      {
+        "id": "P1",
+        "reference": [
+          347,
+          545
+        ],
+        "actual": [
+          297,
+          550
+        ],
+        "delta": [
+          -50,
+          5
+        ],
+        "px": 50.25,
+        "accepted": false
+      },
+      {
+        "id": "P2",
+        "reference": [
+          634,
+          585
+        ],
+        "actual": [
+          587,
+          594
+        ],
+        "delta": [
+          -47,
+          9
+        ],
+        "px": 47.85,
+        "accepted": false
+      },
+      {
+        "id": "C",
+        "reference": [
+          518,
+          402
+        ],
+        "actual": [
+          470,
+          402
+        ],
+        "delta": [
+          -48,
+          0
+        ],
+        "px": 48.0,
+        "accepted": false
+      },
+      {
+        "id": "B1",
+        "reference": [
+          373,
+          359
+        ],
+        "actual": [
+          325,
+          366
+        ],
+        "delta": [
+          -48,
+          7
+        ],
+        "px": 48.51,
+        "accepted": false
+      },
+      {
+        "id": "B2",
+        "reference": [
+          448,
+          352
+        ],
+        "actual": [
+          403,
+          355
+        ],
+        "delta": [
+          -45,
+          3
+        ],
+        "px": 45.1,
+        "accepted": false
+      },
+      {
+        "id": "B3",
+        "reference": [
+          680,
+          383
+        ],
+        "actual": [
+          635,
+          383
+        ],
+        "delta": [
+          -45,
+          0
+        ],
+        "px": 45.0,
+        "accepted": false
+      },
+      {
+        "id": "B4",
+        "reference": [
+          749,
+          374
+        ],
+        "actual": [
+          700,
+          377
+        ],
+        "delta": [
+          -49,
+          3
+        ],
+        "px": 49.09,
+        "accepted": false
+      },
+      {
+        "id": "J",
+        "reference": [
+          376,
+          630
+        ],
+        "actual": [
+          341,
+          611
+        ],
+        "delta": [
+          -35,
+          -19
+        ],
+        "px": 39.82,
+        "accepted": false
+      },
+      {
+        "id": "W",
+        "reference": [
+          1091,
+          276
+        ],
+        "actual": [
+          1046,
+          273
+        ],
+        "delta": [
+          -45,
+          -3
+        ],
+        "px": 45.1,
+        "accepted": false
+      },
+      {
+        "id": "T",
+        "reference": [
+          595,
+          132
+        ],
+        "actual": [
+          548,
+          133
+        ],
+        "delta": [
+          -47,
+          1
+        ],
+        "px": 47.01,
+        "accepted": false
+      }
+    ],
+    "order": [
+      "B1近",
+      "B2远",
+      "B3近",
+      "B4远",
+      "前栏挡桥上双人下身",
+      "右孔后见水和小码头",
+      "棚屋局部挡右孔",
+      "前列桩挡板边，后列桩被板挡下段"
+    ],
+    "orderMatch": true,
+    "missing": [],
+    "worst": [
+      {
+        "id": "P1",
+        "reference": [
+          347,
+          545
+        ],
+        "actual": [
+          297,
+          550
+        ],
+        "delta": [
+          -50,
+          5
+        ],
+        "px": 50.25,
+        "accepted": false
+      }
+    ],
+    "scene": false,
+    "local": false
+  },
+  "panorama": {
+    "regression": {
+      "rail": {
+        "med": 2.0,
+        "n": 2543,
+        "offscreen": 0,
+        "mean": 3.873
+      },
+      "bridge": {
+        "med": 2.0,
+        "n": 3776,
+        "offscreen": 0,
+        "mean": 3.525
+      },
+      "jettyStalls": {
+        "med": 2.0,
+        "n": 1558,
+        "offscreen": 0,
+        "mean": 4.232
+      },
+      "tower": {
+        "med": 2.0,
+        "n": 1010,
+        "offscreen": 0,
+        "mean": 2.463
+      },
+      "temple": {
+        "med": 3.0,
+        "n": 903,
+        "offscreen": 0,
+        "mean": 4.192
+      },
+      "citadel": {
+        "med": 2.0,
+        "n": 2534,
+        "offscreen": 0,
+        "mean": 3.257
+      },
+      "all": {
+        "med": 2.0,
+        "n": 11358,
+        "offscreen": 0,
+        "mean": 2.967
+      }
+    },
+    "worstMedian": 3.0,
+    "oldPass": true,
+    "landmarks": [
+      {
+        "id": "A1",
+        "reference": [
+          130,
+          373
+        ],
+        "actual": [
+          306,
+          482
+        ],
+        "delta": [
+          176,
+          109
+        ],
+        "px": 207.02,
+        "accepted": false
+      },
+      {
+        "id": "A2",
+        "reference": [
+          1077,
+          467
+        ],
+        "actual": [
+          927,
+          618
+        ],
+        "delta": [
+          -150,
+          151
+        ],
+        "px": 212.84,
+        "accepted": false
+      },
+      {
+        "id": "P1",
+        "reference": [
+          299,
+          545
+        ],
+        "actual": [
+          424,
+          620
+        ],
+        "delta": [
+          125,
+          75
+        ],
+        "px": 145.77,
+        "accepted": false
+      },
+      {
+        "id": "P2",
+        "reference": [
+          586,
+          585
+        ],
+        "actual": [
+          625,
+          667
+        ],
+        "delta": [
+          39,
+          82
+        ],
+        "px": 90.8,
+        "accepted": false
+      },
+      {
+        "id": "C",
+        "reference": [
+          470,
+          402
+        ],
+        "actual": [
+          536,
+          524
+        ],
+        "delta": [
+          66,
+          122
+        ],
+        "px": 138.71,
+        "accepted": false
+      },
+      {
+        "id": "B1",
+        "reference": [
+          325,
+          359
+        ],
+        "actual": [
+          448,
+          486
+        ],
+        "delta": [
+          123,
+          127
+        ],
+        "px": 176.8,
+        "accepted": false
+      },
+      {
+        "id": "B2",
+        "reference": [
+          400,
+          352
+        ],
+        "actual": [
+          502,
+          472
+        ],
+        "delta": [
+          102,
+          120
+        ],
+        "px": 157.49,
+        "accepted": false
+      },
+      {
+        "id": "B3",
+        "reference": [
+          632,
+          383
+        ],
+        "actual": [
+          658,
+          527
+        ],
+        "delta": [
+          26,
+          144
+        ],
+        "px": 146.33,
+        "accepted": false
+      },
+      {
+        "id": "B4",
+        "reference": [
+          701,
+          374
+        ],
+        "actual": [
+          709,
+          508
+        ],
+        "delta": [
+          8,
+          134
+        ],
+        "px": 134.24,
+        "accepted": false
+      },
+      {
+        "id": "J",
+        "reference": [
+          328,
+          630
+        ],
+        "actual": [
+          464,
+          702
+        ],
+        "delta": [
+          136,
+          72
+        ],
+        "px": 153.88,
+        "accepted": false
+      },
+      {
+        "id": "W",
+        "reference": [
+          1043,
+          276
+        ],
+        "actual": [
+          1088,
+          311
+        ],
+        "delta": [
+          45,
+          35
+        ],
+        "px": 57.01,
+        "accepted": false
+      },
+      {
+        "id": "T",
+        "reference": [
+          547,
+          132
+        ],
+        "actual": [
+          649,
+          80
+        ],
+        "delta": [
+          102,
+          -52
+        ],
+        "px": 114.49,
+        "accepted": false
+      }
+    ],
+    "order": [
+      "B1近",
+      "B2远",
+      "B3近",
+      "B4远",
+      "俯瞰可见桥面与人脚，右孔与岸边棚屋错开"
+    ],
+    "orderMatch": true,
+    "missing": [],
+    "worst": [
+      {
+        "id": "A2",
+        "reference": [
+          1077,
+          467
+        ],
+        "actual": [
+          927,
+          618
+        ],
+        "delta": [
+          -150,
+          151
+        ],
+        "px": 212.84,
+        "accepted": false
+      }
+    ],
+    "scene": false,
+    "local": false
+  },
+  "independent": {
+    "regression": {
+      "rail": {
+        "med": 9.0,
+        "n": 2543,
+        "offscreen": 0,
+        "mean": 12.502
+      },
+      "bridge": {
+        "med": 5.0,
+        "n": 3776,
+        "offscreen": 0,
+        "mean": 9.828
+      },
+      "jettyStalls": {
+        "med": 2.0,
+        "n": 1558,
+        "offscreen": 0,
+        "mean": 3.046
+      },
+      "tower": {
+        "med": 3.0,
+        "n": 1010,
+        "offscreen": 0,
+        "mean": 6.672
+      },
+      "temple": {
+        "med": 1.0,
+        "n": 903,
+        "offscreen": 0,
+        "mean": 1.97
+      },
+      "citadel": {
+        "med": 2.0,
+        "n": 2534,
+        "offscreen": 0,
+        "mean": 2.259
+      },
+      "all": {
+        "med": 3.0,
+        "n": 11358,
+        "offscreen": 0,
+        "mean": 5.57
+      }
+    },
+    "worstMedian": 9.0,
+    "oldPass": false,
+    "landmarks": [
+      {
+        "id": "A1",
+        "reference": [
+          130,
+          373
+        ],
+        "actual": [
+          169,
+          212
+        ],
+        "delta": [
+          39,
+          -161
+        ],
+        "px": 165.66,
+        "accepted": false
+      },
+      {
+        "id": "A2",
+        "reference": [
+          1077,
+          467
+        ],
+        "actual": [
+          1190,
+          237
+        ],
+        "delta": [
+          113,
+          -230
+        ],
+        "px": 256.26,
+        "accepted": false
+      },
+      {
+        "id": "P1",
+        "reference": [
+          299,
+          545
+        ],
+        "actual": [
+          471,
+          406
+        ],
+        "delta": [
+          172,
+          -139
+        ],
+        "px": 221.14,
+        "accepted": false
+      },
+      {
+        "id": "P2",
+        "reference": [
+          586,
+          585
+        ],
+        "actual": [
+          770,
+          389
+        ],
+        "delta": [
+          184,
+          -196
+        ],
+        "px": 268.83,
+        "accepted": false
+      },
+      {
+        "id": "C",
+        "reference": [
+          470,
+          402
+        ],
+        "actual": [
+          720,
+          222
+        ],
+        "delta": [
+          250,
+          -180
+        ],
+        "px": 308.06,
+        "accepted": false
+      },
+      {
+        "id": "B1",
+        "reference": [
+          325,
+          359
+        ],
+        "actual": [
+          497,
+          176
+        ],
+        "delta": [
+          172,
+          -183
+        ],
+        "px": 251.14,
+        "accepted": false
+      },
+      {
+        "id": "B2",
+        "reference": [
+          400,
+          352
+        ],
+        "actual": [
+          566,
+          164
+        ],
+        "delta": [
+          166,
+          -188
+        ],
+        "px": 250.8,
+        "accepted": false
+      },
+      {
+        "id": "B3",
+        "reference": [
+          632,
+          383
+        ],
+        "actual": [
+          879,
+          175
+        ],
+        "delta": [
+          247,
+          -208
+        ],
+        "px": 322.91,
+        "accepted": false
+      },
+      {
+        "id": "B4",
+        "reference": [
+          701,
+          374
+        ],
+        "actual": null,
+        "delta": null,
+        "px": null,
+        "accepted": false
+      },
+      {
+        "id": "J",
+        "reference": [
+          328,
+          630
+        ],
+        "actual": [
+          997,
+          596
+        ],
+        "delta": [
+          669,
+          -34
+        ],
+        "px": 669.86,
+        "accepted": false
+      },
+      {
+        "id": "W",
+        "reference": [
+          1043,
+          276
+        ],
+        "actual": [
+          1105,
+          44
+        ],
+        "delta": [
+          62,
+          -232
+        ],
+        "px": 240.14,
+        "accepted": false
+      },
+      {
+        "id": "T",
+        "reference": [
+          547,
+          132
+        ],
+        "actual": null,
+        "delta": null,
+        "px": null,
+        "accepted": false
+      }
+    ],
+    "order": [
+      "B1远",
+      "B2近",
+      "B3近",
+      "B4缺",
+      "右孔被大船桅杆和帆索挡",
+      "无同构斜桥与山顶神殿"
+    ],
+    "orderMatch": false,
+    "missing": [
+      "B4",
+      "T"
+    ],
+    "worst": [
+      {
+        "id": "J",
+        "reference": [
+          328,
+          630
+        ],
+        "actual": [
+          997,
+          596
+        ],
+        "delta": [
+          669,
+          -34
+        ],
+        "px": 669.86,
+        "accepted": false
+      }
+    ],
+    "scene": false,
+    "local": false
+  }
+}

@@ -1,0 +1,283 @@
+{
+  "lab": {
+    "url": "/exp_ai_pipeline/poc_ai_pipeline_t6_t7.html",
+    "log": [
+      [
+        "error",
+        "Failed to load resource: the server responded with a status of 404 (File not found)"
+      ]
+    ],
+    "browser": "156.0.8078.79",
+    "isReady": true,
+    "1": {
+      "viewport": [
+        1280,
+        720
+      ],
+      "docOverflowX": 0,
+      "docOverflowY": 0,
+      "stageRect": [
+        12,
+        98,
+        964,
+        542
+      ],
+      "overlapWithTopBarPx": 0,
+      "overlapWithSidebarPx": 0,
+      "glbReady": true
+    },
+    "3": {
+      "viewport": [
+        1280,
+        720
+      ],
+      "docOverflowX": 0,
+      "docOverflowY": 0,
+      "stageRect": [
+        12,
+        98,
+        964,
+        542
+      ],
+      "overlapWithTopBarPx": 0,
+      "overlapWithSidebarPx": 0,
+      "glbReady": true
+    }
+  },
+  "proxy": {
+    "url": "/exp_concept_proxy/poc_concept_proxy.html?layer=l3&hud=0",
+    "log": [],
+    "browser": "156.0.8078.79",
+    "isReady": true,
+    "actors": [
+      {
+        "index": 0,
+        "route": "bridge",
+        "u": 0.39320312768000176,
+        "v": 0.2559309555199997,
+        "routeU": 0.3280000000000018,
+        "sceneX": 528.4650036019224,
+        "sceneY": 193.4838023731198,
+        "screenX": 497.57120888289217,
+        "screenY": 170.92113536973443,
+        "visibleHeightPx": 35.655199999999994,
+        "physHeightM": 1.7635880000000002,
+        "camDistM": 53.55132400000001,
+        "frameIdx": 5,
+        "isPaused": false,
+        "parapetVisibleFrac": 0.4551799999999999,
+        "using3dPath": true
+      },
+      {
+        "index": 1,
+        "route": "bridge",
+        "u": 0.6655466668799975,
+        "v": 0.2722624403199995,
+        "routeU": 0.5839999999999979,
+        "sceneX": 894.4947202867166,
+        "sceneY": 205.83040488191963,
+        "screenX": 871.7868936724582,
+        "screenY": 183.54385997937004,
+        "visibleHeightPx": 34.46120000000001,
+        "physHeightM": 1.76176,
+        "camDistM": 55.35535199999998,
+        "frameIdx": 2,
+        "isPaused": false,
+        "parapetVisibleFrac": 0.44710799999999984,
+        "using3dPath": true
+      },
+      {
+        "index": 2,
+        "route": "bridge",
+        "u": 0.5564083496800029,
+        "v": 0.25258214228000053,
+        "routeU": 0.4840000000000028,
+        "sceneX": 747.8128219699238,
+        "sceneY": 190.9520995636804,
+        "screenX": 721.8245695147147,
+        "screenY": 168.3328130086462,
+        "visibleHeightPx": 35.00159999999999,
+        "physHeightM": 1.764084,
+        "camDistM": 54.57131800000002,
+        "frameIdx": 4,
+        "isPaused": false,
+        "parapetVisibleFrac": 0.4518019999999995,
+        "using3dPath": true
+      },
+      {
+        "index": 3,
+        "route": "bridge",
+        "u": 0.7764985170800007,
+        "v": 0.3106899542800003,
+        "routeU": 0.7080000000000009,
+        "sceneX": 1043.614006955521,
+        "sceneY": 234.88160543568023,
+        "screenX": 1024.241116464846,
+        "screenY": 213.24476789375785,
+        "visibleHeightPx": 33.864,
+        "physHeightM": 1.75826,
+        "camDistM": 56.21539200000001,
+        "frameIdx": 0,
+        "isPaused": false,
+        "parapetVisibleFrac": 0.45198799999999956,
+        "using3dPath": true
+      },
+      {
+        "index": 4,
+        "route": "farQuay",
+        "u": 0.9287769953740801,
+        "v": 0.5229875149465599,
+        "routeU": 0.6480000000000024,
+        "sceneX": 1248.2762817827636,
+        "sceneY": 395.3785612995993,
+        "screenX": 1233.4805028696946,
+        "screenY": 377.33111254696587,
+        "visibleHeightPx": 39.2492,
+        "physHeightM": 1.7267,
+        "camDistM": 47.6290176,
+        "frameIdx": 1,
+        "isPaused": false,
+        "parapetVisibleFrac": null,
+        "using3dPath": true
+      },
+      {
+        "index": 5,
+        "route": "farQuayJetty",
+        "u": 0.829773737955,
+        "v": 0.54414041667,
+        "routeU": 0.33799999999999725,
+        "sceneX": 1115.2159038115199,
+        "sceneY": 411.37015500252,
+        "screenX": 1097.444333697816,
+        "screenY": 393.6803457256707,
+        "visibleHeightPx": 41.78659999999999,
+        "physHeightM": 1.714831,
+        "camDistM": 44.432341,
+        "frameIdx": 5,
+        "isPaused": false,
+        "parapetVisibleFrac": null,
+        "using3dPath": true
+      },
+      {
+        "index": 6,
+        "route": "dockMain",
+        "u": 0.41817176,
+        "v": 0.80955976,
+        "routeU": 0.96,
+        "sceneX": 562.02284544,
+        "sceneY": 612.0271785599999,
+        "screenX": 531.8795455863581,
+        "screenY": 598.8249065512093,
+        "visibleHeightPx": 115.82799999999999,
+        "physHeightM": 1.7173800000000001,
+        "camDistM": 16.05246,
+        "frameIdx": 6,
+        "isPaused": true,
+        "parapetVisibleFrac": null,
+        "using3dPath": true
+      },
+      {
+        "index": 7,
+        "route": "dockUpper",
+        "u": 0.496153055,
+        "v": 0.7726335362499999,
+        "routeU": 0.11000000000000065,
+        "sceneX": 666.82970592,
+        "sceneY": 584.1109534049999,
+        "screenX": 639.0303294636744,
+        "screenY": 570.2843568719761,
+        "visibleHeightPx": 106.0235,
+        "physHeightM": 1.71991,
+        "camDistM": 17.56369,
+        "frameIdx": 3,
+        "isPaused": false,
+        "parapetVisibleFrac": null,
+        "using3dPath": true
+      }
+    ],
+    "reflection": {
+      "enabled": true,
+      "rtWidth": 1008,
+      "rtHeight": 567,
+      "rtBytesMB": 2.18,
+      "using3dWaterMask": true
+    },
+    "state": {
+      "mode": "cinema",
+      "proxyMode": "enhanced",
+      "proxyFlags": {
+        "shadows3d": true,
+        "proxyIdAndPaths": true,
+        "m3WaterRefl": true,
+        "polishFixes": true
+      },
+      "hoverObjId": 0,
+      "selectedObjId": 0,
+      "prefilterRad": 0.62,
+      "proxyAssetsLoaded": {
+        "l2ObjectId": true,
+        "l2ShadowsAM": true,
+        "l2ShadowsPM": true,
+        "l2ProxyMeta": true,
+        "l3WaterMask3d": true,
+        "l3ObjectId": true,
+        "l3Occluder3d": true,
+        "l3WalkPaths3d": true,
+        "l3ProxyMeta": true
+      },
+      "resMode": "hd2k",
+      "renderResolution": [
+        2688,
+        1512
+      ],
+      "propAnimMode": "cutout",
+      "layer": "L3",
+      "weather": "clear",
+      "hour": 17.8,
+      "event": "none",
+      "zoom": 1,
+      "flags": {
+        "multiPlane": true,
+        "volumetricAtmo": true,
+        "tiltShiftDof": true,
+        "canvasGrain": true,
+        "roadCaravans": true
+      },
+      "parallax": [
+        0.15077982452344643,
+        -0.03877880359984621
+      ],
+      "zoneStages": {
+        "quarry": 2,
+        "farm": 2,
+        "center": 2,
+        "industry": 2,
+        "river": 2,
+        "wonder_bronze": 2
+      },
+      "unlockedZones": [
+        "quarry",
+        "farm",
+        "center",
+        "industry",
+        "river",
+        "wonder_bronze"
+      ],
+      "ceremonyActive": false,
+      "evolutionActive": false,
+      "transitioning": false,
+      "enableL3Actors": false,
+      "activeTickers": 0,
+      "lightningFlash": 0,
+      "lanternCount": 0,
+      "smokeCount": 96,
+      "visibleSparks": 11,
+      "l3WalkerCount": 6,
+      "l3DockPorterCount": 2,
+      "l2WalkerCount": 9,
+      "l2SmithCount": 3,
+      "lockedAnimPhase": null,
+      "diffFreeze": false
+    }
+  }
+}

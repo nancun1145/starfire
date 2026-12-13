@@ -1,0 +1,63 @@
+{
+  "log": [],
+  "sizes": [
+    [
+      0,
+      0,
+      1280,
+      720,
+      0,
+      1280,
+      720,
+      0,
+      1
+    ],
+    [
+      0,
+      0,
+      1920,
+      1080,
+      0,
+      1920,
+      1080,
+      0,
+      1
+    ],
+    [
+      0,
+      0,
+      1344,
+      756,
+      0,
+      1344,
+      756,
+      0,
+      1
+    ]
+  ],
+  "cut": {
+    "key": "old",
+    "mode": "cut",
+    "variant": "normal",
+    "now": 0.31509999999990396,
+    "playing": true
+  },
+  "job": {
+    "key": "old",
+    "mode": "job",
+    "variant": "normal",
+    "now": 0.012699999999997089,
+    "playing": true
+  },
+  "afterWheel": {
+    "state": {
+      "key": "old",
+      "mode": "job",
+      "variant": "debug",
+      "now": 5.08,
+      "playing": false
+    },
+    "storage": [],
+    "network": []
+  }
+}

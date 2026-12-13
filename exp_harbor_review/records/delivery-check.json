@@ -1,0 +1,45 @@
+{
+  "base": "bfa48f37605fdc0bfb2b61490c8955d09084d2de",
+  "verifiedInputs": 39,
+  "trackedChanges": [],
+  "imagesVerified": 110,
+  "standaloneEmbeddedImages": 31,
+  "videos": [
+    [
+      "movies/old-job.mp4",
+      240
+    ],
+    [
+      "movies/new-cut.mp4",
+      144
+    ],
+    [
+      "movies/new-job.mp4",
+      240
+    ],
+    [
+      "movies/old-cut.mp4",
+      144
+    ],
+    [
+      "movies/final/old-job.mp4",
+      240
+    ],
+    [
+      "movies/final/new-cut.mp4",
+      144
+    ],
+    [
+      "movies/final/new-job.mp4",
+      240
+    ],
+    [
+      "movies/final/old-cut.mp4",
+      144
+    ]
+  ],
+  "playbacks": 24,
+  "dropped": 19,
+  "documentsChecked": true,
+  "linksChecked": true
+}

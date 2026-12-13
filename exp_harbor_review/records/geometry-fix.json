@@ -1,0 +1,241 @@
+{
+  "new": {
+    "camera": {
+      "f": 1306.6666666666667,
+      "h": 17.5,
+      "p": 0.08028514559173916,
+      "pos": [
+        -6.0,
+        50.0,
+        17.5
+      ],
+      "yaw": -0.09599310885968812
+    },
+    "edge": [
+      -15.1826816743711,
+      64.03797586186546
+    ],
+    "normal": [
+      -0.6351466861829024,
+      0.7723915373894756
+    ],
+    "direction": [
+      -0.7723915373894756,
+      -0.6351466861829024
+    ],
+    "start": [
+      -8.131438213311728,
+      58.4027274369121
+    ],
+    "end": [
+      -14.954028867345254,
+      63.75991490840525
+    ],
+    "center": [
+      -18.007174242568684,
+      63.851584520337425
+    ],
+    "centerWorld": [
+      -17.804369616427827,
+      115.28353565730627
+    ],
+    "reach": 0.81,
+    "carrierLength": 8.6745,
+    "heights": [
+      34.529,
+      37.565
+    ],
+    "water": {
+      "n": 48786,
+      "paintWaterProxyDry": 4395,
+      "proxyWaterPaintDry": 844,
+      "iou": 0.8428
+    },
+    "posts": [
+      {
+        "x": 342,
+        "near": true,
+        "contactY": 647,
+        "expectedY": 631.52,
+        "errorY": 15.48,
+        "impliedZ": 1.822,
+        "workerCenterMin": 1.568
+      },
+      {
+        "x": 372,
+        "near": true,
+        "contactY": 654,
+        "expectedY": 640.07,
+        "errorY": 13.93,
+        "impliedZ": 1.743,
+        "workerCenterMin": 1.61
+      },
+      {
+        "x": 406,
+        "near": true,
+        "contactY": 658,
+        "expectedY": 650.75,
+        "errorY": 7.25,
+        "impliedZ": 1.452,
+        "workerCenterMin": 1.777
+      },
+      {
+        "x": 389,
+        "near": false,
+        "contactY": null,
+        "expectedY": 619.76,
+        "errorY": null,
+        "impliedZ": null,
+        "workerCenterMin": 1.287
+      },
+      {
+        "x": 422,
+        "near": false,
+        "contactY": null,
+        "expectedY": 628.31,
+        "errorY": null,
+        "impliedZ": null,
+        "workerCenterMin": 1.245
+      },
+      {
+        "x": 463,
+        "near": false,
+        "contactY": null,
+        "expectedY": 639.0,
+        "errorY": null,
+        "impliedZ": null,
+        "workerCenterMin": 1.195
+      }
+    ],
+    "minWorkerPost": 1.195,
+    "feetOff": 0,
+    "hullGap": 0.0633,
+    "pileGap": 0.54,
+    "dryWorst": 0,
+    "proxyDryWorst": 131
+  },
+  "old": {
+    "camera": {
+      "f": 1082.6666666666667,
+      "h": 6.0,
+      "p": 0.08552113334772216,
+      "pos": [
+        0.0,
+        0.0,
+        6.0
+      ],
+      "yaw": 0.0
+    },
+    "edge": [
+      3.852163885999359,
+      19.006100789744266
+    ],
+    "normal": [
+      0.9022839898350711,
+      0.43114220587563123
+    ],
+    "direction": [
+      0.43114220587563123,
+      -0.9022839898350711
+    ],
+    "start": [
+      -3.352357783371368,
+      15.389824795832139
+    ],
+    "end": [
+      3.5273416496587338,
+      18.850889595629038
+    ],
+    "center": [
+      6.332559542741178,
+      17.642232252818395
+    ],
+    "centerWorld": [
+      6.332559542741178,
+      17.642232252818395
+    ],
+    "reach": 0.81,
+    "carrierLength": 7.7012,
+    "heights": [
+      97.139,
+      118.045
+    ],
+    "water": {
+      "n": 100573,
+      "paintWaterProxyDry": 967,
+      "proxyWaterPaintDry": 1018,
+      "iou": 0.9762
+    },
+    "posts": [
+      {
+        "x": 501,
+        "near": true,
+        "contactY": 755,
+        "expectedY": 759.85,
+        "errorY": -4.85,
+        "impliedZ": 1.084,
+        "workerCenterMin": 2.448
+      },
+      {
+        "x": 675,
+        "near": true,
+        "contactY": 731,
+        "expectedY": 730.46,
+        "errorY": 0.54,
+        "impliedZ": 1.143,
+        "workerCenterMin": 2.622
+      },
+      {
+        "x": 823,
+        "near": true,
+        "contactY": 699,
+        "expectedY": 705.94,
+        "errorY": -6.94,
+        "impliedZ": 1.057,
+        "workerCenterMin": 2.805
+      },
+      {
+        "x": 969,
+        "near": true,
+        "contactY": 678,
+        "expectedY": 685.09,
+        "errorY": -7.09,
+        "impliedZ": 1.053,
+        "workerCenterMin": 3.113
+      },
+      {
+        "x": 520,
+        "near": false,
+        "contactY": null,
+        "expectedY": 608.92,
+        "errorY": null,
+        "impliedZ": null,
+        "workerCenterMin": 3.573
+      },
+      {
+        "x": 657,
+        "near": false,
+        "contactY": null,
+        "expectedY": 592.93,
+        "errorY": null,
+        "impliedZ": null,
+        "workerCenterMin": 3.377
+      },
+      {
+        "x": 779,
+        "near": false,
+        "contactY": null,
+        "expectedY": 575.7,
+        "errorY": null,
+        "impliedZ": null,
+        "workerCenterMin": 3.385
+      }
+    ],
+    "minWorkerPost": 2.448,
+    "feetOff": 0,
+    "hullGap": 0.1578,
+    "pileGap": 0.986,
+    "dryWorst": 0,
+    "proxyDryWorst": 147
+  }
+}

@@ -1,0 +1,241 @@
+{
+  "repo": "nancun1145/starfire",
+  "branch": "exp/ai-pipeline-t6-t7",
+  "head": "bfa48f37605fdc0bfb2b61490c8955d09084d2de",
+  "files": [
+    {
+      "path": "assets/scenes_e/bronze_land_cinema_exp/actors/l3_dock_porters_8f.json",
+      "bytes": 948,
+      "sha256": "d1320d3b77a38eab2190b24a266ce5936b1e7bbd25b4239585cad95349cd9c19",
+      "gitBlob": "c63c51df311d8cb053f5247745715c5005ea161d"
+    },
+    {
+      "path": "assets/scenes_e/bronze_land_cinema_exp/actors/l3_dock_porters_8f.webp",
+      "bytes": 159318,
+      "sha256": "bc081604caa89d7aa4410632669d461205c263258b724751d0e73346ae52f2d0",
+      "gitBlob": "097d71a0d97ea2bffeacabf1f8a2568201704836"
+    },
+    {
+      "path": "assets/scenes_e/bronze_land_cinema_exp/actors/walkers_6f.json",
+      "bytes": 463,
+      "sha256": "26465c84dd6b095f1bec20074ae977975151f497dbb3329ea0d1bbe02317af57",
+      "gitBlob": "0c7d5b71bfe38d4aca29d0df012332ba8c69131c"
+    },
+    {
+      "path": "assets/scenes_e/bronze_land_cinema_exp/actors/walkers_6f.webp",
+      "bytes": 79420,
+      "sha256": "66366b44e928fbbc6c79aa389b3411b5d8de34ae9148806139870b1a9d048d2b",
+      "gitBlob": "b0c23c3d6eb01c491ad8b059104fdbdd45c8d23c"
+    },
+    {
+      "path": "assets/scenes_e/bronze_land_cinema_exp/l3_river_clean/base.webp",
+      "bytes": 353304,
+      "sha256": "d0ecf33f81894075aab3e214f5e764ab97a37769ec444f6e56bd69ca206ff6a9",
+      "gitBlob": "8e6c98eeda95cdeaa6da9ec81f2afc2a396e7c52"
+    },
+    {
+      "path": "assets/scenes_e/bronze_land_cinema_exp/l3_river_clean/clean_meta.json",
+      "bytes": 3766,
+      "sha256": "4f31705c848b61ae8cb7ddc623150ac5464d05fcc761a16c98a57e5b5338031a",
+      "gitBlob": "3f4e3c6c2bdacb2dd938c5227715b6387a9cda8e"
+    },
+    {
+      "path": "assets/scenes_e/bronze_land_cinema_exp/l3_river_clean/water_mask.webp",
+      "bytes": 118480,
+      "sha256": "3a38fc13a843e2dce66b359b842c009df40b970e9069dc476617894275470550",
+      "gitBlob": "9b146a260f54febcc172932d9d45327fa5cc926b"
+    },
+    {
+      "path": "assets/scenes_e/bronze_land_cinema_exp/props/prop_l3_dock_occluder.webp",
+      "bytes": 27296,
+      "sha256": "fafda0da49dba18230e87532b924db394d053ece7077c97fc6e3e9e9879e9be3",
+      "gitBlob": "44a802f6b08f2591f556fd41d27037cdb26ac051"
+    },
+    {
+      "path": "assets/scenes_e/bronze_land_cinema_exp/props/props_meta.json",
+      "bytes": 5970,
+      "sha256": "ca1bd3decea6fd639a62f626888159f75ee1d12ce0476c5346f80ef805d69b35",
+      "gitBlob": "06f87a3f8c1f5bf856de8c49fac9bcea1b71188c"
+    },
+    {
+      "path": "assets/scenes_e/bronze_land_l3_river/base.webp",
+      "bytes": 338720,
+      "sha256": "077d07d749039d9d7cb84462e337a8a0df1f7ccc9293e54de12aef3d765f0ee6",
+      "gitBlob": "db3a70d132f4868c608ad827c4b4ce7ebc899389"
+    },
+    {
+      "path": "docs/AI_PIPELINE_T6_T7_REPORT.md",
+      "bytes": 27487,
+      "sha256": "9be69ae89666c943c1825f390489b2a93d5f84681afafa7bc21486506261339a",
+      "gitBlob": "2b1d4d3bb317bb14344d6ed15d506367e5008ba5"
+    },
+    {
+      "path": "docs/CONCEPT_FIRST_3D_PROXY_REPORT.md",
+      "bytes": 21275,
+      "sha256": "c6d32ca7fa3d09e46d628ff7d8b57d8324dd6f904788f5d38be93a1c87b5a058",
+      "gitBlob": "70d1e8e1dc6c8fd66859d89993635d9f308f7090"
+    },
+    {
+      "path": "docs/HANDOFF_PHASE3_AND_ENGINE_V2.md",
+      "bytes": 20389,
+      "sha256": "8c790d90bd694b1fdda951df98f933cb4227fb30180f0cf0e0999daa896766f5",
+      "gitBlob": "604072bd73d83fd70545fa8a11393f995662c1ec"
+    },
+    {
+      "path": "exp_ai_pipeline/exp1_l2_to_l3/exp1_metrics.json",
+      "bytes": 9211,
+      "sha256": "3f9069f22f0fdeeff81c2b700d6f60e5102be9251380eab73cc74ace354a24dc",
+      "gitBlob": "8ff01f40f5cd1f1bb0e05b3229e29709fb762138"
+    },
+    {
+      "path": "exp_ai_pipeline/exp1_l2_to_l3/fit_overlay_l3_from_l2.png",
+      "bytes": 2030502,
+      "sha256": "965067e1815be8f050555252dacd27c7f4d9aa843444bfac48719d081285503c",
+      "gitBlob": "909aea30c8041c9e74a90f1c03b6b986c9236a04"
+    },
+    {
+      "path": "exp_ai_pipeline/exp1_l2_to_l3/l2_full_s2.webp",
+      "bytes": 422028,
+      "sha256": "56cac04efc3d1346254a53c08add0616e96d8a1838b9abddaa53447438ec174e",
+      "gitBlob": "9930157d6262fc284c49a7727e6882f7c4a0ae8d"
+    },
+    {
+      "path": "exp_ai_pipeline/exp1_l2_to_l3/l3_coherent_nb3.png",
+      "bytes": 1653497,
+      "sha256": "450455226e03425f2413b771cb4ea950bde31931f573c6314630bbc737d1f8cb",
+      "gitBlob": "8a851147e8290c0de1598fb13cffa395402abe43"
+    },
+    {
+      "path": "exp_ai_pipeline/exp1_l2_to_l3/l3_depth_3d.png",
+      "bytes": 676673,
+      "sha256": "cfbb2a47af16e5b6a40276fb413a2f383929728be75e14a9e6abcff0187ea617",
+      "gitBlob": "09e5e65b1b04c75d7ed62b2e37b9f6883c6df8a6"
+    },
+    {
+      "path": "exp_ai_pipeline/exp1_l2_to_l3/l3_normal_3d.png",
+      "bytes": 379732,
+      "sha256": "fcd21772bfd5d34e11874b72543067d38cb9e5951432b1e9be006242f02244bb",
+      "gitBlob": "891f27e0407fb961054e01dd6add2099a7969cee"
+    },
+    {
+      "path": "exp_ai_pipeline/exp1_l2_to_l3/l3_object_id.png",
+      "bytes": 10989,
+      "sha256": "2de9cc26577577491b52dc9623fdc9f8c933a7fac12727e5b812200b401b9db1",
+      "gitBlob": "8622670715e1c3eee31baf8cf4b6ef576f8298f0"
+    },
+    {
+      "path": "exp_ai_pipeline/exp1_l2_to_l3/l3_uvproj_preview.png",
+      "bytes": 1386113,
+      "sha256": "3011a81a5219fe0fc7478f100a3e1d6bda6494f971ddd723449f1224e7e94e97",
+      "gitBlob": "a258ebbd67599f334202297b526ffeb31063f91f"
+    },
+    {
+      "path": "exp_ai_pipeline/exp1_l2_to_l3/l3_water_mask_3d.png",
+      "bytes": 3701,
+      "sha256": "e099de09fac79eb0ca22122ed9f44d514a2c10741a3d2d152072a8b7458a1801",
+      "gitBlob": "94e60204570bb895177ba047dcb047e12f5a7dab"
+    },
+    {
+      "path": "exp_ai_pipeline/exp1_l2_to_l3/l3_whitebox_clay.png",
+      "bytes": 1533794,
+      "sha256": "f79252e1207747e5cee9617995ba8e9b47f849a519312f060783ec17571d3442",
+      "gitBlob": "f8314d5a658203b08c245e51bba245f160d8dece"
+    },
+    {
+      "path": "exp_ai_pipeline/exp1_l2_to_l3/l3_wireframe_edges.json",
+      "bytes": 160739,
+      "sha256": "233f0ba863dec50b63a177a5473b637fe44fe29dae6b62c69e1342bbc2aa598d",
+      "gitBlob": "cf4b39fededd120296c2a675bca8ea0204eedd37"
+    },
+    {
+      "path": "exp_ai_pipeline/exp3_t7_ship/exp3_metrics.json",
+      "bytes": 12321,
+      "sha256": "68e498f528897e1a8a9acce04558557758158133e1a58b490e499261383b2ef8",
+      "gitBlob": "6f852c796af794fe10e886536d895e3a6b53fd74"
+    },
+    {
+      "path": "exp_ai_pipeline/exp3_t7_ship/hero_ship_lod.glb",
+      "bytes": 1862804,
+      "sha256": "10eea06caa4645fcad11c4d4854572f52470b5c2475dd2b61c9704152c47b6e7",
+      "gitBlob": "833a7e9fbdf5094aaa687d455550ec96e1428637"
+    },
+    {
+      "path": "exp_ai_pipeline/exp3_t7_ship/ship_l3_8dir_color.webp",
+      "bytes": 206712,
+      "sha256": "a43eec0c8384e58e8950aece13ce3faf1b52a05f4118fced22129da787d20071",
+      "gitBlob": "954dea991da5f26b1d9eab65aac1a41287b4d498"
+    },
+    {
+      "path": "exp_ai_pipeline/exp3_t7_ship/ship_l3_8dir_normal.webp",
+      "bytes": 204548,
+      "sha256": "2e58da5ce32a2c628cfee87d40d0562c13aa67abd8cd321cc6b1b139d5c5d2a8",
+      "gitBlob": "31cc020504d7e69a619a31b30ef1ebff8b923fec"
+    },
+    {
+      "path": "exp_ai_pipeline/exp3_t7_ship/ship_l3_8dir_shadow.webp",
+      "bytes": 249430,
+      "sha256": "2a369e20524815d1faef0cb9f83224926281484d9371ff90362763c25e140941",
+      "gitBlob": "b5903dd8a9fa6db49b0a75d8e9d7c740d46b8585"
+    },
+    {
+      "path": "exp_ai_pipeline/js/t7_kuwahara_gl.js",
+      "bytes": 42053,
+      "sha256": "bd19b3167df382c4d822c248a73664387d15e00d3ce8acd0821b8a7c0c8528dc",
+      "gitBlob": "1288f32fb0e3b2040ca3b320f1b112a53deab7e0"
+    },
+    {
+      "path": "exp_ai_pipeline/poc_ai_pipeline_t6_t7.html",
+      "bytes": 55457,
+      "sha256": "d55808449a579e8bfa36e4e5ad6250f046b036a5320c331591fe9b8ef92d1f88",
+      "gitBlob": "09946992bff9b2d0b2efb260ba57463797dddb88"
+    },
+    {
+      "path": "exp_ai_pipeline/tools/run_exp1_l2_to_l3.py",
+      "bytes": 108459,
+      "sha256": "74bc32a0c94d530c9b06a8fa2d3cec57830300c9adc830e72002e025287e1428",
+      "gitBlob": "08df1ad152f2dc76c32a2f826cabf3d0c93abeda"
+    },
+    {
+      "path": "exp_ai_pipeline/tools/run_exp3_t7_ship.py",
+      "bytes": 63080,
+      "sha256": "2ab2c3a3f0bbb633a81b05c45b0301b4ad31fa603a009efb0d7dba1e6068e3ed",
+      "gitBlob": "e2baacc5c676102cf295ce2925515e9724b9545e"
+    },
+    {
+      "path": "exp_ai_pipeline/tools/verify_ai_pipeline.py",
+      "bytes": 33985,
+      "sha256": "ea05f1603272470cc7b419870833e998d07474a5bb7ec29ca3a5537f4d763faa",
+      "gitBlob": "a65a4540871ec4cd441dc2e50798ddf69da638bb"
+    },
+    {
+      "path": "exp_concept_proxy/assets/l3/l3_proxy_meta.json",
+      "bytes": 3222,
+      "sha256": "d35d5a2a30ccc233d1630064bdc273a36bb71384cad81a6adbd2700ac24aeb68",
+      "gitBlob": "273f613b69dd2674ac608c37fe7bf7e5903ac1d1"
+    },
+    {
+      "path": "exp_concept_proxy/assets/l3/l3_walk_paths_3d.json",
+      "bytes": 19650,
+      "sha256": "7e6bdbfd02a1c0c7a916fc61ff2889f8c896e6cb8ea1586c84ce4ef4ed8ce8f5",
+      "gitBlob": "8c3e32cb77cee1f1718848f5afe092b4177c7c04"
+    },
+    {
+      "path": "exp_concept_proxy/assets/l3/l3_water_mask_3d.webp",
+      "bytes": 33044,
+      "sha256": "21d18ad74cc8a2cf8f536c78ece73bc542e777d402b9e16f35c5584b3fbbd775",
+      "gitBlob": "f0d6f5153e165f0794fce76982975601c28b3997"
+    },
+    {
+      "path": "exp_concept_proxy/poc_concept_proxy.html",
+      "bytes": 41378,
+      "sha256": "5858614873d7a91e97dbf18f3b2ea4f683ac2f21211883f6cc27694fbfd867a9",
+      "gitBlob": "5e91e4ff5dafb7f43720834d85afbbb461c604a5"
+    },
+    {
+      "path": "exp_concept_proxy/tools/fit_proxy_l3.py",
+      "bytes": 79365,
+      "sha256": "52edb29d6371d31b7b925d57bc34c32515e33bc6dc3a0571b72a45f02fd9e0b3",
+      "gitBlob": "fb2eac6515bed10b7d858ce19d6e7f1387301591"
+    }
+  ]
+}
