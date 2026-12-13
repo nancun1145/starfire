@@ -1,0 +1,78 @@
+{
+  "schema": "starfire-e1-web-frames-1.0",
+  "sourceResolution": [
+    1344,
+    756
+  ],
+  "cropRoi": [
+    220,
+    140,
+    1140,
+    560
+  ],
+  "totalFrames": 240,
+  "fps": 24,
+  "rebakeSheets": [
+    {
+      "file": "e1_rebake_roi_sheet_0.webp",
+      "frameStart": 0,
+      "frameEnd": 59,
+      "cols": 6,
+      "rows": 10,
+      "tileW": 460,
+      "tileH": 210,
+      "sizeBytes": 499820
+    },
+    {
+      "file": "e1_rebake_roi_sheet_1.webp",
+      "frameStart": 60,
+      "frameEnd": 119,
+      "cols": 6,
+      "rows": 10,
+      "tileW": 460,
+      "tileH": 210,
+      "sizeBytes": 509948
+    },
+    {
+      "file": "e1_rebake_roi_sheet_2.webp",
+      "frameStart": 120,
+      "frameEnd": 179,
+      "cols": 6,
+      "rows": 10,
+      "tileW": 460,
+      "tileH": 210,
+      "sizeBytes": 510410
+    },
+    {
+      "file": "e1_rebake_roi_sheet_3.webp",
+      "frameStart": 180,
+      "frameEnd": 239,
+      "cols": 6,
+      "rows": 10,
+      "tileW": 460,
+      "tileH": 210,
+      "sizeBytes": 515334
+    }
+  ],
+  "atlas50Demo": {
+    "file": "e1_atlas50_demo_24f.webp",
+    "frames": 24,
+    "cols": 6,
+    "rows": 4,
+    "tileW": 460,
+    "tileH": 210,
+    "sizeBytes": 199734
+  },
+  "baselineVsSyncZoomDemo": {
+    "file": "e1_baseline_vs_sync_zoom_24f.webp",
+    "frames": 24,
+    "frameStart": 24,
+    "cols": 6,
+    "rows": 4,
+    "tileW": 360,
+    "tileH": 140,
+    "sizeBytes": 166132
+  },
+  "totalSizeBytes": 2401378,
+  "totalSizeMB": 2.29
+}

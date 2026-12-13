@@ -1,0 +1,47 @@
+[2026-12-13T11:58:48.767862Z] Started local Range-capable HTTP server at http://127.0.0.1:40765 serving /home/antigravity/nancun1145/starfire/exp_harbor_e1
+[2026-12-13T11:58:49.629802Z] Launched real headless Chrome: /usr/bin/google-chrome (158.0.8127.36)
+[2026-12-13T11:58:51.016348Z] Initial boot state: sample=C13 verdict=ALLOWED tab=videos
+[2026-12-13T11:58:51.016450Z] ASSERT [PASS] app_boots_ready_on_C13 :: ALLOWED
+[2026-12-13T11:58:51.024504Z] ASSERT [PASS] initial_C13_sha256_matches_locked :: d6e9b774c64f920b8e4f64715005e52085a1dcc79ee1b4caf1a7b8c732a62ee6
+[2026-12-13T11:58:51.024610Z] ASSERT [PASS] initial_F08_sha256_matches_locked :: 4509e3ab73e2899c57602ad90e09436eeaca2cd86b2d9a4d0bec50c054cdef4c
+[2026-12-13T11:58:51.149068Z] ASSERT [PASS] live_ui_gate_C13 :: verdict=ALLOWED demo=True lockOverlay=False hcBadge=False
+[2026-12-13T11:58:51.220307Z] ASSERT [PASS] live_ui_gate_F08 :: verdict=ALLOWED demo=True lockOverlay=False hcBadge=False
+[2026-12-13T11:58:51.301784Z] ASSERT [PASS] live_ui_gate_H04 :: verdict=ALLOWED_HANDCRAFTED_DEMO_ONLY demo=True lockOverlay=False hcBadge=True
+[2026-12-13T11:58:51.401726Z] ASSERT [PASS] live_ui_gate_F06 :: verdict=L2_SAFE_FALLBACK demo=False lockOverlay=True hcBadge=False
+[2026-12-13T11:58:51.476335Z] ASSERT [PASS] live_ui_gate_C07 :: verdict=L2_SAFE_FALLBACK demo=False lockOverlay=True hcBadge=False
+[2026-12-13T11:58:51.540930Z] ASSERT [PASS] live_ui_gate_F07 :: verdict=L2_SAFE_FALLBACK demo=False lockOverlay=True hcBadge=False
+[2026-12-13T11:58:51.617806Z] ASSERT [PASS] live_ui_gate_F05 :: verdict=L2_SAFE_FALLBACK demo=False lockOverlay=True hcBadge=False
+[2026-12-13T11:58:51.675492Z] ASSERT [PASS] live_ui_gate_CE1 :: verdict=REJECT_UNSUPPORTED_SCHEMA demo=False lockOverlay=True hcBadge=False
+[2026-12-13T11:58:51.745077Z] ASSERT [PASS] live_ui_gate_CE2 :: verdict=REJECT_INVALID_ZONE_ERA_STYLE demo=False lockOverlay=True hcBadge=False
+[2026-12-13T11:58:51.785183Z] ASSERT [PASS] live_ui_gate_CE3 :: verdict=REJECT_CONTRADICTORY_SNAPSHOT demo=False lockOverlay=True hcBadge=False
+[2026-12-13T11:58:52.012884Z] Captured e1_gate_counterexample_1280x720.png (206226 bytes)
+[2026-12-13T11:58:52.433887Z] ASSERT [PASS] tab3_all_6_boards_loaded :: 6 boards
+[2026-12-13T11:58:52.661639Z] ASSERT [PASS] tab4_metrics_audit_tables_rendered :: tables=4
+[2026-12-13T11:58:52.879749Z] ASSERT [PASS] tab2_markers_default_off_clean :: {'controller': False, 'skeleton': False, 'sole': False, 'pin': False, 'loupe': False}
+[2026-12-13T11:58:53.537493Z] ASSERT [PASS] tab2_canvas_and_loupe_rendered_f34 :: {'minV': 0, 'maxV': 255, 'loupeVis': True, 'frame': 34}
+[2026-12-13T11:58:53.825332Z] Captured e1_ui_1280x720.png (582717 bytes)
+[2026-12-13T11:58:54.013623Z] ASSERT [PASS] pure_mode_key_F_activates :: True
+[2026-12-13T11:58:54.517443Z] Captured e1_pure_1280x720.png (735260 bytes)
+[2026-12-13T11:58:54.643337Z] ASSERT [PASS] pure_mode_key_Esc_exits :: Esc restored UI
+[2026-12-13T11:58:54.647405Z] ASSERT [PASS] dgate_all_10_buttons_fit_1280px_no_clip :: {'scrollWidth': 1256, 'clientWidth': 1256, 'overflow': False}
+[2026-12-13T11:58:55.342375Z] ASSERT [PASS] C13_F08_sha256_unchanged_after_full_ui_ops :: {'allUnchanged': True, 'simDispatchCount': 0, 'C13': 'd6e9b774c64f920b8e4f64715005e52085a1dcc79ee1b4caf1a7b8c732a62ee6', 'F08': '4509e3ab73e2899c57602ad90e09436eeaca2cd86b2d9a4d0bec50c054cdef4c'}
+[2026-12-13T11:58:56.272663Z] ASSERT [PASS] C13_F08_sha256_unchanged_after_page_reload :: {'allUnchanged': True, 'simDispatchCount': 0, 'C13': 'd6e9b774c64f920b8e4f64715005e52085a1dcc79ee1b4caf1a7b8c732a62ee6', 'F08': '4509e3ab73e2899c57602ad90e09436eeaca2cd86b2d9a4d0bec50c054cdef4c'}
+[2026-12-13T11:58:58.653476Z] Captured e1_ui_1920x1080.png (1118854 bytes)
+[2026-12-13T11:58:59.779569Z] Captured e1_pure_1920x1080.png (1414072 bytes)
+[2026-12-13T11:59:01.094101Z] Playing 1.0x original-speed video [e0_whitebox] (movies/e0_whitebox_unmarked.mp4) @ 1280x720 ...
+[2026-12-13T11:59:11.224313Z] ASSERT [PASS] playback_1x_e0_whitebox_1280x720 :: 1344x756 dur=10s wall=10.0789s frames=240 drop=0 corr=0 ended=True
+[2026-12-13T11:59:11.224396Z] Playing 1.0x original-speed video [e1_rebake] (movies/e1_rebake_unmarked.mp4) @ 1280x720 ...
+[2026-12-13T11:59:21.408442Z] ASSERT [PASS] playback_1x_e1_rebake_1280x720 :: 1344x756 dur=10s wall=10.1251s frames=240 drop=2 corr=0 ended=True
+[2026-12-13T11:59:21.408509Z] Playing 1.0x original-speed video [e1_compare] (movies/e1_baseline_vs_contact_sync.mp4) @ 1280x720 ...
+[2026-12-13T11:59:31.560371Z] ASSERT [PASS] playback_1x_e1_compare_1280x720 :: 1344x756 dur=10s wall=10.0861s frames=240 drop=0 corr=0 ended=True
+[2026-12-13T11:59:32.866268Z] Playing 1.0x original-speed video [e0_whitebox] (movies/e0_whitebox_unmarked.mp4) @ 1920x1080 ...
+[2026-12-13T11:59:43.075051Z] ASSERT [PASS] playback_1x_e0_whitebox_1920x1080 :: 1344x756 dur=10s wall=10.1366s frames=240 drop=5 corr=0 ended=True
+[2026-12-13T11:59:43.075193Z] Playing 1.0x original-speed video [e1_rebake] (movies/e1_rebake_unmarked.mp4) @ 1920x1080 ...
+[2026-12-13T11:59:53.181215Z] ASSERT [PASS] playback_1x_e1_rebake_1920x1080 :: 1344x756 dur=10s wall=10.0785s frames=240 drop=4 corr=0 ended=True
+[2026-12-13T11:59:53.181316Z] Playing 1.0x original-speed video [e1_compare] (movies/e1_baseline_vs_contact_sync.mp4) @ 1920x1080 ...
+[2026-12-13T12:00:03.377059Z] ASSERT [PASS] playback_1x_e1_compare_1920x1080 :: 1344x756 dur=10s wall=10.0977s frames=240 drop=7 corr=0 ended=True
+[2026-12-13T12:00:03.714282Z] ASSERT [PASS] zero_console_errors :: count=0
+[2026-12-13T12:00:03.714404Z] ASSERT [PASS] zero_page_errors :: count=0
+[2026-12-13T12:00:03.714432Z] ASSERT [PASS] zero_failed_http_requests :: failed=0, http4xx5xx=0
+[2026-12-13T12:00:03.714448Z] ASSERT [PASS] zero_external_network_requests_offline :: external=0
+[2026-12-13T12:00:03.716100Z] Wrote records/app_qa.json, records/playback_qa.json, and logs/e1_app_browser.log | ALL_PASSED=True (32/32)

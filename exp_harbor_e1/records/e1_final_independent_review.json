@@ -1,0 +1,370 @@
+{
+  "schema": "starfire-e1-final-independent-review-1.0",
+  "experiment": "starfire_harbor_e0_e1_independent_final_audit",
+  "reviewerRole": "Independent Final E1 QA Reviewer (did not participate in E0 camera/whitebox construction, E1 Blender rebake, foot-skate detection, or web app implementation)",
+  "reviewedAtUtc": "2026-12-13T12:15:00Z",
+  "overallVerdict": "PASS_E0_E1_WITH_NON_BLOCKING_NOTES",
+  "humanBlindTestConducted": false,
+  "humanBlindTestDisclosure": "本次 E1 最终独立审查由未参与构建、烘焙、检测器与前端实现的独立子对话完成，严格遵循先盲看无标记原速片并锁定 Stage 1、再核查技术指标与契约的两阶段流程；未组织真人玩家盲看。",
+  "offlinePlaybackVsRealtimeFpsDisclosure": "所有 24fps H.264 成片（e0_whitebox_unmarked.mp4 / e1_rebake_unmarked.mp4 / e1_baseline_vs_contact_sync.mp4）的浏览器 1.0x 回放测试仅反映离线视频解码流畅度，不代表游戏实时渲染帧率；Blender 离线渲染与 PyAV 离线编码耗时已分列核查。",
+  "protocolCompliance": {
+    "twoStageStrictBlind": true,
+    "stage1InspectedOnlyUnmarkedE1Video": true,
+    "stage1LockedToTmpBeforeReadingAnyJsonOrScripts": true,
+    "singleFileWriteScopeEnforced": true,
+    "writtenRepoFile": "/home/antigravity/nancun1145/starfire/exp_harbor_e1/records/e1_final_independent_review.json",
+    "tmpArtifactsCleanedUp": true
+  },
+  "stage1BlindAuditLocked": {
+    "videoInspected": "/home/antigravity/nancun1145/starfire/exp_harbor_e1/movies/e1_rebake_unmarked.mp4",
+    "pyavSpecs": {
+      "width": 1344,
+      "height": 756,
+      "fps": 24.0,
+      "decodedFrameCount": 240,
+      "durationSec": 10.0,
+      "codec": "h264",
+      "pixFmt": "yuv420p"
+    },
+    "unmarkedVerification": {
+      "is100PercentUnmarked": true,
+      "details": "Verified across 20-frame overview grid, full frames (0, 30, 125, 150, 200), and 2x/3x/4x local crops spanning f=0..11, 26..36, 50..100, 102..117, 115..157, 158..180, 190..201, 228..239: zero text, zero boxes, zero foot-contact markers, zero trajectory lines, zero arrows, zero HUD."
+    },
+    "blindTimelineAndReadability": {
+      "outboundCarryFrames": "0..107 (0.00s..4.46s)",
+      "brakingAndPlantFrames": "104..108 (4.33s..4.50s)",
+      "handoverExtendFrames": "109..124 (4.54s..5.17s)",
+      "visualSeparationReleaseFrameRange": [124, 125],
+      "visualSeparationReleaseTimeRangeSec": [5.167, 5.208],
+      "visualSeparationNote": "Crate begins separating from outstretched fingertips between f=124 (5.17s) and f=125 (5.21s), with first unambiguous free-flight air gap at f=125 (5.21s) while worker's hands smoothly lower over f=126..132.",
+      "freeFlightFrames": [125, 135],
+      "landingFrame": 136,
+      "landingTimeSec": 5.667,
+      "landingPixelStabilityProof": "Crate landing ROI (565..605, 375..410) mean abs frame-to-frame pixel diff drops from 26.59 (f=135->136) to 0.17 (f=136->137).",
+      "landingLocationVisual": "Pier-adjacent (rightmost/stern-side) transverse wooden bench inside the docked Bronze-Age ship hull, immediately left of the pier-end piling/bollard and just inside the curved right end-post.",
+      "restingCrateContinuouslyVisibleAfterTurn": true,
+      "restingCrateStationaryAfterLanding": true,
+      "turn180VisualFrames": [139, 152],
+      "turn180VisualTimeSec": [5.792, 6.333],
+      "emptyReturnFrames": [153, 239],
+      "emptyReturnArmsClearlyEmptyAndSwinging": true
+    },
+    "visualFootGroundingAudit": {
+      "outboundWalk_f26_36": {
+        "verdict": "PASS",
+        "details": "On 4x fixed-camera crops against stationary timber plank seams, left stance sandal locks cleanly to the exact plank seam from f=26 through f=35 with zero visible backward slip while right foot lifts cleanly off deck (f=29..34) with shadow separation and plants at f=35..36. Flush sole contact with tight contact shadows; no floating or sinking."
+      },
+      "handoverStance_f108_138": {
+        "verdict": "PASS",
+        "details": "Both feet stay solidly planted on the pier-end planks across all 30 frames of aiming, heave, release, and arm recovery with zero jitter or drift."
+      },
+      "turn180_f138_157": {
+        "verdict": "PASS_WITH_MINOR_NOTE",
+        "details": "No tank-spin skate across multiple planks and no floating/sinking; clean stepping/pivoting cadence followed by crisp high step-out at f=153..155 while rear foot stays locked f=152..157. Minor 4x-zoom observation: during tight in-place pivot (f=140..148), repositioning foot clearance is low (~1-2 px) with brief 2D foot overlap at f=143..145 and f=148..150; unobtrusive at 1x playback."
+      },
+      "emptyReturnWalk_f190_201": {
+        "verdict": "PASS",
+        "details": "On 4x fixed-camera crops, stance feet remain pixel-locked to stationary plank seams (left foot locked f=190..196; right foot locked f=196..201) while swing foot lifts clearly off deck with shadow separation. Zero visible skating, floating, or sinking."
+      }
+    },
+    "visualArtifactsObserved": [
+      {
+        "id": "VIS-1",
+        "category": "rigging_crossing_occlusion",
+        "severity": "minor_non_blocking",
+        "frames": "127..134 (and slight right-corner overlap at rest f=136..239)",
+        "details": "Thin dark rigging ropes from right yardarm tip toward near/starboard gunwale pass across the face of the falling crate in 2D image space. Confirmed in Stage 2 via e0_metrics.json to be pure 2D line-of-sight perspective overlap (0 SAT collisions across all 25,937 ship triangles)."
+      },
+      {
+        "id": "VIS-2",
+        "category": "pier_to_quay_corner_seam",
+        "severity": "minor_non_blocking",
+        "frames": "0..6 and 228..239",
+        "details": "Small geometric edge notch where the far-right timber pier plank corner meets the beige stone quay over the water edge. Worker foot elevation across the pier-to-quay transition itself remains smooth at Z=1.500m with no floating or sinking."
+      },
+      {
+        "id": "VIS-3",
+        "category": "crate_hand_handover_gap",
+        "severity": "none",
+        "details": "Hands grip crate sides cleanly through carry and extension (f=0..124) with no premature floating gap or snap; smooth separation at f=124->125 and natural arm lowering f=126..132."
+      },
+      {
+        "id": "VIS-4",
+        "category": "character_rigging_and_shadows",
+        "severity": "none_minor_stylized",
+        "details": "Consistent directional sunlight shadows tightly anchoring sandals to planks; minor expected tunic hem angularity at max stride (e.g. f=239), zero leg-through-cloth clipping."
+      }
+    ],
+    "stage1BlindVerdict": "PASS"
+  },
+  "stage2VisualDeliverablesAudit": {
+    "e1_baseline_vs_contact_sync_mp4": {
+      "specs": {
+        "width": 1344,
+        "height": 756,
+        "fps": 24.0,
+        "decodedFrames": 240,
+        "codec": "h264",
+        "pixFmt": "yuv420p"
+      },
+      "keyframesInspected": [30, 32, 128, 146, 195, 197],
+      "verdict": "PASS_WITH_DISCLOSURE_NOTE",
+      "details": "Clearly contrasts held-sprite sawtooth skating (left, red slip vector up to 10.71 px at f=32 and 8.47 px at f=197) vs contact-synced E1 rebake (right, sandal locked to green plank anchor). Important transparency note for REPORT.md: left baseline panel is a 24fps visual illustration holding every 3rd pose frame (8fps pose rate, leaving cast shadow behind in the erased actor bbox) so sawtooth slip is unmistakably visible at 24fps, whereas the quantitative 60Hz Route B metric in e1_foot_metrics.json (max 3.34 px @ 1344x756) is measured on true 24fps-sprite / 60Hz-display playback."
+    },
+    "shotsInspected": {
+      "e1_atlas50_vs_rebake35.png": {
+        "verdict": "PASS",
+        "details": "Cleanly proves Q2 on clean E0 whitebox jetty (never on baked oil painting): Exp C crate_sailor (34.5px, 42.1% merged) vs existing 50mm atlas (amphora prop, +15.21 deg pitch / -38.63 deg yaw mismatch, 33.3% walk / 81.3% turn merged blob) vs E1 35mm rebake (wooden crate, grounded sandals, 4-part 0-AA Foot-ID)."
+      },
+      "e1_foot_contact_strip.png": {
+        "verdict": "PASS",
+        "details": "8 crisp 4x panels covering heel-strike (f=26), flat mid-stance (f=30), double-support (f=34), push-off roll (f=35), turn_180 step 1/2 (f=141/147), and cycle24 loop wrap (f=23 -> f=24/0), each paired with exact 0-AA Foot-ID masks and crosshairs."
+      },
+      "e1_fault_injection_proof.png": {
+        "verdict": "PASS",
+        "details": "Static-plank 4x comparison of clean f=26..35 vs real Blender +0.18m L-foot slide with full 240-frame localization bar plot showing single spike at L f=26..35 (10.19 px vs 9.46 px GT, err 0.73 px, dir err 0.845 deg) and all clean holds <= 1.36 px."
+      },
+      "e1_ui_1280x720.png": {
+        "verdict": "PASS_WITH_MINOR_NOTE",
+        "details": "All 10 D-gate buttons fit 1280px with zero clipping; C13 ALLOWED banner, SHA-256 parity, simDispatchCount=0, live 4x loupe, and frame 34 telemetry match motion.json. Minor UI telemetry nuance: at f=34, left-foot '本帧漂移' displays 1.00 px (computed client-side from motion.json lowest-row contact patches) while '支撑最大漂移' displays 0.70 px / 5.0% (from verify_e1_feet.py full Foot-ID segment centroids), making current-frame drift visually read higher than hold-max drift by 0.30 px."
+      },
+      "e1_pure_1920x1080.png": {
+        "verdict": "PASS_WITH_MINOR_NOTE",
+        "details": "100% clean pure-canvas mode with zero UI/markers. Minor visual note: a very faint rectangular ROI boundary is visible on the turquoise water surrounding the ship+pier because Tab 2 composites 0.5x WebP ROI sheets (cropRoi=[220,140,1140,560]) over the static base plate to keep the offline web bundle at 2.29 MB; the full-res 1344x756 MP4 (movies/e1_rebake_unmarked.mp4) has zero ROI seam."
+      }
+    }
+  },
+  "stage2BlindVsGroundTruthComparison": [
+    {
+      "event": "Outbound carry walk",
+      "blindObserved": "f=0..107 (0.00s..4.46s)",
+      "groundTruth": "f=0..106 carry_outbound (0.00s..4.45s)",
+      "deltaFrames": 0.2,
+      "deltaSec": 0.008,
+      "status": "EXACT"
+    },
+    {
+      "event": "Berth brace & extend",
+      "blindObserved": "f=108..124 (4.50s..5.17s)",
+      "groundTruth": "brace f=107..115 (4.45s..4.80s), heave f=116..119 (4.80s..5.00s), arm followthrough hold 5.00s..5.15s",
+      "deltaFrames": 0.0,
+      "deltaSec": 0.0,
+      "status": "EXACT_WITH_FOLLOWTHROUGH_HOLD"
+    },
+    {
+      "event": "Crate release",
+      "blindObserved": "f=124..125 (5.17s..5.21s first visual fingertip gap)",
+      "groundTruth": "f=120 (5.00s kinematic release); arm followthrough heave_f stays 1.0 until t=5.15s (f=123.6)",
+      "deltaFrames": 4.0,
+      "deltaSec": 0.167,
+      "status": "EXPLAINED_BY_FOLLOWTHROUGH_ARM_HOLD",
+      "note": "Exact match to E0 blind review finding (f=126 gap in E0 whitebox -> improved slightly to f=124..125 in E1 articulated hands, still 4-5 frames after kinematic release f=120 because build_e1_worker_rebake.py holds heave_f=1.0 until t=5.15s). Flagged for E2 formal hand-open animation."
+    },
+    {
+      "event": "Crate landing & rest",
+      "blindObserved": "f=136 (5.667s) on pier-adjacent rightmost transverse ship bench",
+      "groundTruth": "f=136 (5.6667s) on T7 bench (world [-15.6309, 115.1254, 0.47] m, center Z=0.65m)",
+      "deltaFrames": 0.0,
+      "deltaSec": 0.0,
+      "status": "EXACT"
+    },
+    {
+      "event": "Resting crate visibility after turn",
+      "blindObserved": "Continuously visible & stationary f=136..239",
+      "groundTruth": "104 frames (4.3333s) rest; 596/641 px (92.98%) visible at 1344x756",
+      "deltaFrames": 0.0,
+      "deltaSec": 0.0,
+      "status": "EXACT"
+    },
+    {
+      "event": "180-degree turn",
+      "blindObserved": "f=139..152 (5.79s..6.33s)",
+      "groundTruth": "f=138..153 (5.75s..6.40s)",
+      "deltaFrames": 1.0,
+      "deltaSec": 0.042,
+      "status": "EXACT_SMOOTHSTEP"
+    },
+    {
+      "event": "Empty return walk",
+      "blindObserved": "f=153..239 (6.38s..9.96s), clearly empty swinging arms",
+      "groundTruth": "f=154..238 empty_return + f=239 return_complete (6.40s..9.95s)",
+      "deltaFrames": 0.4,
+      "deltaSec": 0.017,
+      "status": "EXACT"
+    }
+  ],
+  "stage2RecordsAndAntiFakingAudit": {
+    "recordsAudited": [
+      "records/inputs.json",
+      "records/state_gate_qa.json",
+      "records/e0_metrics.json",
+      "records/e0_blind_review.json",
+      "records/e1_foot_metrics.json",
+      "records/e1_fault_injection.json",
+      "records/app_qa.json",
+      "records/playback_qa.json"
+    ],
+    "artifactSha256OnDiskAllVerified": {
+      "passed": true,
+      "verifiedFiles": [
+        "data/camera.json",
+        "data/surfaces.json",
+        "data/e1_samples.json",
+        "movies/e0_whitebox_unmarked.mp4",
+        "movies/e1_rebake_unmarked.mp4",
+        "movies/e1_baseline_vs_contact_sync.mp4"
+      ]
+    },
+    "sampleSnapshotSha256CrossRecordParity": {
+      "passed": true,
+      "samplesVerified": 7,
+      "inputsVsStateGateQaVsAppQaAllMatch": true,
+      "f05AndC07DistinctNotSpliced": true,
+      "simDispatchCountZeroAcrossAllTests": true
+    },
+    "antiFakingIndependentChecks": {
+      "noHardcodedZeroCheatInE1Detector": true,
+      "tier1VsTier2ZeroExplained": "Verified in scripts/build_e1_worker_rebake.py (lines 1337-1388): pelvis Z is clamped strictly inside 2-bone analytical leg IK reach envelope (max_leg_reach = 0.8213 m), so solve_2bone_ik genuinely reaches exact ankle target (ikClampErr = 0.000000 m, ctrlVsSkelErrPx = 0.0000 px), while Tier 3 (0-AA rendered sole) independently deviates by median 0.90-1.19 px (max 5.18-5.90 px during pitch/occlusion).",
+      "independentRawPixelCheckOnCleanFootId_f26_35": {
+        "method": "Independent Python pixel scan directly on data/e1_foot_id_raw/foot_id_0026..0035.png (IDs 1=L_heel, 2=L_forefoot)",
+        "chainedDeltaUV": [-0.631, 0.293],
+        "chainedMagPx": 0.696,
+        "matchesE1FootMetrics": true
+      },
+      "independentRawPixelCheckOnFaultFootId_f26_35": {
+        "method": "Independent Python pixel scan directly on data/e1_fault_raw/fault_fid_0026..0035.png",
+        "chainedDeltaUV": [-10.094, -1.419],
+        "chainedMagPx": 10.194,
+        "matchesE1FaultInjectionJsonTo3Decimals": true
+      },
+      "mp4MatchesRawBlenderFrames": {
+        "frame_0030_meanAbsDiffU8": 1.714,
+        "frame_0136_meanAbsDiffU8": 1.627,
+        "consistentWithH264Crf18": true
+      },
+      "stanceHoldsAggregationRecomputed": {
+        "holdsCount": 31,
+        "medianPx": 0.5348,
+        "maxPx": 1.3602,
+        "exactMatchWithE1FootMetrics": true
+      },
+      "offlineVsRealtimeFpsSeparationAudit": {
+        "passed": true,
+        "playbackQaHasExplicitDisclaimer": true,
+        "indexHtmlHasExplicitDisclaimer": true,
+        "timingsSeparatedInE0AndE1Metrics": true
+      },
+      "humanBlindTestDisclaimerAudit": {
+        "presentInE0BlindReviewJson": true,
+        "presentInIndexHtml": true,
+        "presentInThisFinalReviewJson": true,
+        "note": "e1_foot_metrics.json, app_qa.json, and playback_qa.json are purely programmatic metrics/UI records (not blind reviews) and do not claim human blind testing; REPORT.md should explicitly carry humanBlindTestConducted: false for both E0 and E1 blind reviews."
+      },
+      "minorRecordDiscrepanciesFound": [
+        {
+          "id": "REC-1",
+          "severity": "minor_non_blocking",
+          "location": "data/camera.json & records/e0_metrics.json -> relationship_to_cam_l3.continuity_note",
+          "details": "Prose continuity_note says '(-17.8 deg yaw delta, +15.6 deg pitch_down delta vs Cam_L3)' while the exact numeric fields in the same object are yaw_delta_deg = -18.1294 and pitch_down_delta_deg = 15.5054. REPORT.md and HANDOFF_E2.md should cite the exact numeric values (-18.13 deg / +15.51 deg)."
+        },
+        {
+          "id": "REC-2",
+          "severity": "minor_non_blocking",
+          "location": "scripts/verify_e1_feet.py line 183 docstring vs lines 239-251 implementation",
+          "details": "Docstring mentions filtering each Foot-ID segment to y >= y_max - 1, while implementation computes centroid over all pixels of the thin 0-AA sole patch (heel/forefoot) and bottom_edge_v over column-wise lowest y. Behavior is deterministic, controller-blind, and validated by the fault-injection self-test (0.73 px error)."
+        }
+      ]
+    },
+    "qaSummaryCrossCheck": {
+      "stateGateQa": "67/67 assertions PASS (7 locked samples + 13 counterexamples + G5 bypass immunity + 30 staged byte-identical assets)",
+      "e0Metrics": "PASS_LOCK_E0_CAMERA (720p person 76.46-83.92px >=48px, crate 15.82-17.36px proj / 25px body >=10px, landed crate 596px gt4 = 29.8x vs Exp C 35mm, 0 SAT hits across 25,937 ship tris)",
+      "e0BlindReview": "PASS_LOCK_E0_CAMERA (humanBlindTestConducted: false properly disclosed)",
+      "e1FootMetrics": "PASS_E1_FOOT_LOCK_AND_FAULT_TEST (Normal 1x 240f: med 0.53px, p95 1.13px, max 1.36px <= 1.0/1.5/2.0px; V_max 1.10px <= 2.0px; 0.65x/1.45x max 0.83px; turn_180 max 0.52px; double-support 85f max 0.78px; loop 23->0 seam 0.27px; dt=4 jump sync 0.76px vs bug 1.39px; 35mm Route B 60Hz baseline FAILS at 3.34px)",
+      "e1FaultInjection": "self_test_passed: true (L f=26..35 exact hit, 10.194px detected vs 9.464px GT, mag err 0.730px <=1.5px, ang err 0.845deg <15deg, zero false positives)",
+      "appQa": "32/32 assertions PASS (0 console errors/warnings, 0 page errors, 0 failed/external requests; all 10 D-gate buttons live-verified; Pure mode F/Esc verified; C13/F08 SHA-256 immutable across ops & reload)",
+      "playbackQa": "6/6 1.0x runs PASS (3 videos x 1280x720 & 1920x1080, all ended cleanly at 10.0s / 240 frames, 0 corrupted frames, max 7 dropped frames at 1080p)"
+    }
+  },
+  "stage2E2ReplayabilityContractCheck": {
+    "filesLoadedOnly": [
+      "data/camera.json",
+      "data/surfaces.json",
+      "data/motion.json"
+    ],
+    "verdict": "PASS_CORE_CONTRACT_WITH_HANDOFF_E2_DOCUMENTATION_ITEMS",
+    "cameraProjectionVerification": {
+      "method": "Projected 3D skeletonJoints (pelvis, ankle_L/R, heel_L/R, forefoot_L/R) through camera.json projection_3x4 and compared to motion.json screenUV",
+      "tested5Frames": [0, 30, 120, 146, 200],
+      "maxReprojError5FramesPx": 0.001534,
+      "all240FramesX13JointsMaxReprojErrorPx": 0.001869,
+      "worstCase": {
+        "frame": 213,
+        "joint": "heel_R",
+        "errorPx": 0.001869
+      },
+      "gateThresholdPx": 0.2,
+      "passed": true,
+      "kTimesWorldToCamCvMaxDiff": 0.000649
+    },
+    "deckBerthAndT7BenchVerification": {
+      "zDeckConsistentAcrossSurfacesAndMotionM": 1.5,
+      "berthLineAndBerthPointPresent": true,
+      "t7BenchWorldAndShipLocalGltfPresent": true,
+      "crateLandedCenterAndDimsPresent": true,
+      "pilesAndOccludersPresent": true,
+      "passed": true
+    },
+    "worker240FrameTrajectoryVerification": {
+      "frameCount": 240,
+      "contiguousIndices0To239": true,
+      "rootHeadingPhaseDoubleSupportPresent": true,
+      "threeTierFeetPresent": true,
+      "releaseAndLandTimestampsPresentInSurfaces": {
+        "crate_release_s": 5.0,
+        "crate_land_s": 5.6667,
+        "crate_land_frame": 136
+      },
+      "passed": true
+    },
+    "missingFieldsOrHiddenConstantsForHandoffE2": [
+      {
+        "id": "E2-GAP-1",
+        "severity": "important_for_handoff_e2",
+        "item": "Per-frame crate 3D trajectory (crateWorldXYZ, crateYawRad, crateScreenUV) is NOT stored in data/motion.json",
+        "details": "surfaces.json provides crate_dims_m, crate_landed_center_world, t7_bench_surface_world, crate_release_s=5.0, crate_land_s=5.6667, ballistic_g_mps2=9.81, ballistic_z_release_m=2.25, and ballistic_vz_release_mps=0.87, BUT horizontal crate offsets during carry/heave/flight are only defined in build_e1_worker_rebake.py: carry c_xy = root_xy + 0.43 * fwd_2d, z_carry_c = z_deck + 0.90 + 0.5*bob, c_yaw = yaw - pi/2; heave/flight along berth normal n_w from berth_point_world: s_carry_at_stop = (walk_stop_world[:2] + 0.42*n_w - berth_point_world[:2]) · n_w, s_release = 0.40 m, s_land = 1.50 m (matches crate_landed_center_world[:2] to 0.034 mm), crate_ship_yaw = atan2(d_w[1], d_w[0]). HANDOFF_E2.md MUST explicitly document these exact formulas/constants (or E2 should add per-frame cratePose to motion.json)."
+      },
+      {
+        "id": "E2-GAP-2",
+        "severity": "important_for_handoff_e2",
+        "item": "Per-frame ship approach easing curve & glTF asset alignment transform are NOT stored in motion.json / surfaces.json",
+        "details": "surfaces.json provides ship_approach_start_world, ship_docked_center_world, ship_approach_s=[0.0, 3.8], and d_world_ship_bow, but the deceleration curve u = max(0, 1 - t/3.80), xy(t) = ship_dock_w[:2] + (ship_approach_start_w[:2] - ship_dock_w[:2]) * u^2 (quadratic ease-out, verified to 0.027 mm) and hero_ship_lod.glb Blender import orientation/scale transform live only in scripts/build_e0_scene.py / data/e0_scene.blend. HANDOFF_E2.md should explicitly document the u^2 approach law and reference data/e1_scene.blend + hero_ship_lod.glb alignment."
+      },
+      {
+        "id": "E2-GAP-3",
+        "severity": "handoff_e2_animation_note",
+        "item": "4-5 frame post-release arm follow-through hold (f=120..124)",
+        "details": "Kinematic crate release occurs at f=120 (5.00s), while build_e1_worker_rebake.py holds arm heave_f=1.0 until t=5.15s (f=123.6), delaying clear 2D fingertip-to-crate separation until f=124..125 (5.17..5.21s). E2 formal hand/finger rigging should open/recoil hands right at f=120 (5.00s)."
+      },
+      {
+        "id": "E2-GAP-4",
+        "severity": "handoff_e2_visual_polish_note",
+        "item": "Minor 2D rigging line sightline overlap during f=127..134 & pier-to-quay corner notch",
+        "details": "Zero 3D SAT collisions, but a thin yardarm rigging rope crosses the falling crate in 2D sightline during f=127..134, and the far-right timber pier plank corner has a small edge notch at the quay water junction. E2 final shading/environment pass can polish both."
+      }
+    ]
+  },
+  "repositoryCleanlinessAudit": {
+    "gitStatusShortOutput": [
+      "?? exp_harbor_e1/"
+    ],
+    "mainRepoFilesModified": 0,
+    "strictIsolationPassed": true
+  },
+  "nonBlockingRecommendationsForReportAndHandoff": [
+    "In REPORT.md: Explicitly state humanBlindTestConducted: false for both E0 and E1 independent blind reviews (subagent blind reviews, no human player study) and keep offline 24fps H.264 playback clearly separated from real-time engine FPS.",
+    "In REPORT.md: Clarify that the left panel of movies/e1_baseline_vs_contact_sync.mp4 illustrates held-sprite sawtooth skating using a 3-frame hold (8fps pose cadence -> up to ~10.71 px instantaneous slide at 24fps video rate), whereas the quantitative 60Hz Route B baseline failure metric in records/e1_foot_metrics.json is 3.34 px max cumulative drift at 1344x756.",
+    "In REPORT.md: Cite exact numeric camera deltas vs Cam_L3 (-18.13 deg yaw, +15.51 deg pitch_down) rather than the slightly stale prose continuity_note (-17.8 deg / +15.6 deg) in camera.json / e0_metrics.json.",
+    "In REPORT.md: Mention the two minor UI/preview notes transparently: (a) Tab 2 pure-mode uses 0.5x WebP ROI sheets (2.29 MB offline bundle) leaving a faint water ROI seam on e1_pure_1920x1080.png while the full-res MP4 has zero seam; (b) Tab 2 frame telemetry computes '本帧漂移' from motion.json lowest-row patches (1.00 px at f=34) while '支撑最大漂移' displays verify_e1_feet.py full-segment centroid hold-max (0.70 px).",
+    "In HANDOFF_E2.md: Explicitly document the exact crate carry/heave/ballistic horizontal constants (0.43 m carry offset, z_carry=z_deck+0.90 m, s_release=0.40 m, s_land=1.50 m along n_w from berth_point_world, crate_ship_yaw), the quadratic u^2 ship approach easing law (t in [0, 3.8] s) + hero_ship_lod.glb transform, the f=120..124 follow-through arm hold to tighten in E2 hand rigging, and minor polish items (turn_180 low step lift at 4x zoom, 2D rigging sightline overlap f=127..134, pier-to-quay corner notch)."
+  ]
+}

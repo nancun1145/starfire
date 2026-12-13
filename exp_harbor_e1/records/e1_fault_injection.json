@@ -1,0 +1,206 @@
+{
+  "schema": "starfire-e1-fault-injection-1.0",
+  "self_test_passed": true,
+  "detector_verdict_on_faulty_sequence": "FAIL_SKATE_DETECTED",
+  "assertions": {
+    "verdict_is_FAIL_SKATE_DETECTED": true,
+    "single_exact_fault_hold_flagged": true,
+    "exact_foot_and_frame_window_localized": true,
+    "direction_error_under_15_deg": true,
+    "magnitude_error_within_1.5_px": true
+  },
+  "injected_ground_truth": {
+    "foot": "L",
+    "frame_start": 26,
+    "frame_end": 35,
+    "slide_world_m": 0.18,
+    "direction_world_xy": [
+      -0.723826,
+      0.689983
+    ],
+    "end_screen_vec_1344px": [
+      -9.391,
+      -1.179
+    ],
+    "end_screen_mag_1344px": 9.464,
+    "blender_fault_render_s": 75.405
+  },
+  "blind_detector_recovery": {
+    "flagged_holds_count": 1,
+    "detected_foot": "L",
+    "detected_frame_start": 26,
+    "detected_frame_end": 35,
+    "detected_end_vec_1344px": [
+      -10.094,
+      -1.419
+    ],
+    "detected_end_mag_1344px": 10.194,
+    "detected_max_mag_1344px": 10.1935,
+    "detected_world_m": 0.19513,
+    "direction_angular_error_deg": 0.845,
+    "magnitude_error_1344px": 0.73,
+    "per_frame_trace": [
+      {
+        "step": 26,
+        "frame": 26,
+        "activePart": "heel",
+        "visMode": "heel",
+        "measurable": true,
+        "uv": [
+          954.75,
+          413.214
+        ],
+        "cum_uv": [
+          0.0,
+          0.0
+        ],
+        "cum_mag_px": 0.0
+      },
+      {
+        "step": 27,
+        "frame": 27,
+        "activePart": "heel",
+        "visMode": "heel",
+        "measurable": true,
+        "uv": [
+          953.603,
+          413.5
+        ],
+        "cum_uv": [
+          -1.147,
+          0.286
+        ],
+        "cum_mag_px": 1.182
+      },
+      {
+        "step": 28,
+        "frame": 28,
+        "activePart": "flat",
+        "visMode": "flat_both",
+        "measurable": true,
+        "uv": [
+          949.318,
+          413.064
+        ],
+        "cum_uv": [
+          -2.181,
+          0.01
+        ],
+        "cum_mag_px": 2.181
+      },
+      {
+        "step": 29,
+        "frame": 29,
+        "activePart": "flat",
+        "visMode": "flat_both",
+        "measurable": true,
+        "uv": [
+          948.407,
+          412.963
+        ],
+        "cum_uv": [
+          -3.092,
+          -0.091
+        ],
+        "cum_mag_px": 3.093
+      },
+      {
+        "step": 30,
+        "frame": 30,
+        "activePart": "flat",
+        "visMode": "flat_both",
+        "measurable": true,
+        "uv": [
+          947.241,
+          412.833
+        ],
+        "cum_uv": [
+          -4.258,
+          -0.22
+        ],
+        "cum_mag_px": 4.264
+      },
+      {
+        "step": 31,
+        "frame": 31,
+        "activePart": "flat",
+        "visMode": "flat_both",
+        "measurable": true,
+        "uv": [
+          946.13,
+          412.722
+        ],
+        "cum_uv": [
+          -5.37,
+          -0.332
+        ],
+        "cum_mag_px": 5.38
+      },
+      {
+        "step": 32,
+        "frame": 32,
+        "activePart": "flat",
+        "visMode": "flat_both",
+        "measurable": true,
+        "uv": [
+          945.118,
+          412.464
+        ],
+        "cum_uv": [
+          -6.381,
+          -0.59
+        ],
+        "cum_mag_px": 6.408
+      },
+      {
+        "step": 33,
+        "frame": 33,
+        "activePart": "forefoot",
+        "visMode": "forefoot",
+        "measurable": true,
+        "uv": [
+          940.574,
+          412.019
+        ],
+        "cum_uv": [
+          -7.384,
+          -0.764
+        ],
+        "cum_mag_px": 7.423
+      },
+      {
+        "step": 34,
+        "frame": 34,
+        "activePart": "forefoot",
+        "visMode": "forefoot",
+        "measurable": true,
+        "uv": [
+          939.429,
+          411.929
+        ],
+        "cum_uv": [
+          -8.529,
+          -0.854
+        ],
+        "cum_mag_px": 8.572
+      },
+      {
+        "step": 35,
+        "frame": 35,
+        "activePart": "forefoot",
+        "visMode": "forefoot",
+        "measurable": true,
+        "uv": [
+          937.864,
+          411.364
+        ],
+        "cum_uv": [
+          -10.094,
+          -1.419
+        ],
+        "cum_mag_px": 10.194
+      }
+    ]
+  },
+  "clean_non_fault_holds_max_drift_1344px": 1.3602
+}

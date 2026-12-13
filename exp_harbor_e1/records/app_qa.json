@@ -1,0 +1,472 @@
+{
+  "schema": "starfire-e1-app-qa-1.0",
+  "generatedAtUtc": "2026-12-13T12:00:03.714486+00:00",
+  "chromeBinary": "/usr/bin/google-chrome",
+  "chromeVersion": "158.0.8127.36",
+  "offlineZeroExternalRequests": true,
+  "summary": {
+    "totalAssertions": 32,
+    "passedAssertions": 32,
+    "failedAssertions": 0,
+    "allPassed": true,
+    "consoleErrorsCount": 0,
+    "consoleWarningsCount": 0,
+    "pageErrorsCount": 0,
+    "failedRequestsCount": 0,
+    "httpErrorResponsesCount": 0,
+    "externalRequestsCount": 0
+  },
+  "dGateLiveUiMatrix": [
+    {
+      "sampleKey": "C13",
+      "sampleId": "C13_wonder_100pct_complete",
+      "verdict": "ALLOWED",
+      "canRenderL2": true,
+      "canPlayHarborDemo": true,
+      "isHandcrafted": false,
+      "engineVerified": true,
+      "handcraftedBadgeVisible": false,
+      "gateOverlayVisible": false,
+      "snapshotSha256Before": "d6e9b774c64f920b8e4f64715005e52085a1dcc79ee1b4caf1a7b8c732a62ee6",
+      "snapshotSha256After": "d6e9b774c64f920b8e4f64715005e52085a1dcc79ee1b4caf1a7b8c732a62ee6",
+      "snapshotUnchanged": true,
+      "simDispatchCount": 0
+    },
+    {
+      "sampleKey": "F08",
+      "sampleId": "F08_fresh_era2_wonder_complete",
+      "verdict": "ALLOWED",
+      "canRenderL2": true,
+      "canPlayHarborDemo": true,
+      "isHandcrafted": false,
+      "engineVerified": true,
+      "handcraftedBadgeVisible": false,
+      "gateOverlayVisible": false,
+      "snapshotSha256Before": "4509e3ab73e2899c57602ad90e09436eeaca2cd86b2d9a4d0bec50c054cdef4c",
+      "snapshotSha256After": "4509e3ab73e2899c57602ad90e09436eeaca2cd86b2d9a4d0bec50c054cdef4c",
+      "snapshotUnchanged": true,
+      "simDispatchCount": 0
+    },
+    {
+      "sampleKey": "H04",
+      "sampleId": "H04_c_art_all_s2_demo",
+      "verdict": "ALLOWED_HANDCRAFTED_DEMO_ONLY",
+      "canRenderL2": true,
+      "canPlayHarborDemo": true,
+      "isHandcrafted": true,
+      "engineVerified": false,
+      "handcraftedBadgeVisible": true,
+      "gateOverlayVisible": false,
+      "snapshotSha256Before": "d73977c024c3411a7b37e15e54b883849153364179ed8d5688055537de154fcd",
+      "snapshotSha256After": "d73977c024c3411a7b37e15e54b883849153364179ed8d5688055537de154fcd",
+      "snapshotUnchanged": true,
+      "simDispatchCount": 0
+    },
+    {
+      "sampleKey": "F06",
+      "sampleId": "F06_fresh_era2_watermill_s2_no_wharf",
+      "verdict": "L2_SAFE_FALLBACK",
+      "canRenderL2": true,
+      "canPlayHarborDemo": false,
+      "isHandcrafted": false,
+      "engineVerified": true,
+      "handcraftedBadgeVisible": false,
+      "gateOverlayVisible": true,
+      "snapshotSha256Before": "fc6d63af53ce707d23607b4c4afb0230f04c1ee00a95e57c5cd4e1a785716e3b",
+      "snapshotSha256After": "fc6d63af53ce707d23607b4c4afb0230f04c1ee00a95e57c5cd4e1a785716e3b",
+      "snapshotUnchanged": true,
+      "simDispatchCount": 0
+    },
+    {
+      "sampleKey": "C07",
+      "sampleId": "C07_case_B_wharf_s2_no_watermill",
+      "verdict": "L2_SAFE_FALLBACK",
+      "canRenderL2": true,
+      "canPlayHarborDemo": false,
+      "isHandcrafted": false,
+      "engineVerified": true,
+      "handcraftedBadgeVisible": false,
+      "gateOverlayVisible": true,
+      "snapshotSha256Before": "d7b5f67aac99ca45fdcfa3d16bf44f76114259d30c3e00cb0c6fa2b96284b61f",
+      "snapshotSha256After": "d7b5f67aac99ca45fdcfa3d16bf44f76114259d30c3e00cb0c6fa2b96284b61f",
+      "snapshotUnchanged": true,
+      "simDispatchCount": 0
+    },
+    {
+      "sampleKey": "F07",
+      "sampleId": "F07_fresh_era2_wonder_25pct",
+      "verdict": "L2_SAFE_FALLBACK",
+      "canRenderL2": true,
+      "canPlayHarborDemo": false,
+      "isHandcrafted": false,
+      "engineVerified": true,
+      "handcraftedBadgeVisible": false,
+      "gateOverlayVisible": true,
+      "snapshotSha256Before": "cf84d561bc847630ff7e840ec277c4c835b25bfd5f4e0b5c65f9c90cd82dabcd",
+      "snapshotSha256After": "cf84d561bc847630ff7e840ec277c4c835b25bfd5f4e0b5c65f9c90cd82dabcd",
+      "snapshotUnchanged": true,
+      "simDispatchCount": 0
+    },
+    {
+      "sampleKey": "F05",
+      "sampleId": "F05_fresh_era2_bronze_harbor_no_wonder",
+      "verdict": "L2_SAFE_FALLBACK",
+      "canRenderL2": true,
+      "canPlayHarborDemo": false,
+      "isHandcrafted": false,
+      "engineVerified": true,
+      "handcraftedBadgeVisible": false,
+      "gateOverlayVisible": true,
+      "snapshotSha256Before": "0ba817c5a15192334ddf5b0672ea072541227c01351451005ec8b2143a49e8f2",
+      "snapshotSha256After": "0ba817c5a15192334ddf5b0672ea072541227c01351451005ec8b2143a49e8f2",
+      "snapshotUnchanged": true,
+      "simDispatchCount": 0
+    },
+    {
+      "sampleKey": "CE1",
+      "sampleId": "CE1_UNKNOWN_SCHEMA",
+      "verdict": "REJECT_UNSUPPORTED_SCHEMA",
+      "canRenderL2": false,
+      "canPlayHarborDemo": false,
+      "isHandcrafted": false,
+      "engineVerified": false,
+      "handcraftedBadgeVisible": false,
+      "gateOverlayVisible": true,
+      "snapshotSha256Before": "1732c9e563fb1aa82a944574c83415bccad4019754c44eb02bad18b21c780c9e",
+      "snapshotSha256After": "1732c9e563fb1aa82a944574c83415bccad4019754c44eb02bad18b21c780c9e",
+      "snapshotUnchanged": true,
+      "simDispatchCount": 0
+    },
+    {
+      "sampleKey": "CE2",
+      "sampleId": "CE2_EMPTY_ERA_STYLE",
+      "verdict": "REJECT_INVALID_ZONE_ERA_STYLE",
+      "canRenderL2": false,
+      "canPlayHarborDemo": false,
+      "isHandcrafted": false,
+      "engineVerified": false,
+      "handcraftedBadgeVisible": false,
+      "gateOverlayVisible": true,
+      "snapshotSha256Before": "964ea179fed1176db69e915c8d7d3c437656b9ed011dc04ce5ed331c42e04c47",
+      "snapshotSha256After": "964ea179fed1176db69e915c8d7d3c437656b9ed011dc04ce5ed331c42e04c47",
+      "snapshotUnchanged": true,
+      "simDispatchCount": 0
+    },
+    {
+      "sampleKey": "CE3",
+      "sampleId": "CE3_REMOVE_FARM_UNLOCK",
+      "verdict": "REJECT_CONTRADICTORY_SNAPSHOT",
+      "canRenderL2": false,
+      "canPlayHarborDemo": false,
+      "isHandcrafted": false,
+      "engineVerified": false,
+      "handcraftedBadgeVisible": false,
+      "gateOverlayVisible": true,
+      "snapshotSha256Before": "1febe729ea97487b60df34954d8a0b9a0b2823c0f96050fcbc5ae4453c567dd6",
+      "snapshotSha256After": "1febe729ea97487b60df34954d8a0b9a0b2823c0f96050fcbc5ae4453c567dd6",
+      "snapshotUnchanged": true,
+      "simDispatchCount": 0
+    }
+  ],
+  "snapshotImmutabilityAudit": {
+    "initial_load": {
+      "allUnchanged": true,
+      "simDispatchCount": 0,
+      "C13": "d6e9b774c64f920b8e4f64715005e52085a1dcc79ee1b4caf1a7b8c732a62ee6",
+      "F08": "4509e3ab73e2899c57602ad90e09436eeaca2cd86b2d9a4d0bec50c054cdef4c"
+    },
+    "after_scrub_markers_tabs_videos_counterexamples": {
+      "allUnchanged": true,
+      "simDispatchCount": 0,
+      "C13": "d6e9b774c64f920b8e4f64715005e52085a1dcc79ee1b4caf1a7b8c732a62ee6",
+      "F08": "4509e3ab73e2899c57602ad90e09436eeaca2cd86b2d9a4d0bec50c054cdef4c"
+    },
+    "after_full_page_reload": {
+      "allUnchanged": true,
+      "simDispatchCount": 0,
+      "C13": "d6e9b774c64f920b8e4f64715005e52085a1dcc79ee1b4caf1a7b8c732a62ee6",
+      "F08": "4509e3ab73e2899c57602ad90e09436eeaca2cd86b2d9a4d0bec50c054cdef4c"
+    }
+  },
+  "screenshots": {
+    "e1_gate_counterexample_1280x720.png": {
+      "path": "/home/antigravity/nancun1145/starfire/exp_harbor_e1/shots/e1_gate_counterexample_1280x720.png",
+      "viewport": [
+        1280,
+        720
+      ],
+      "dpr": 1,
+      "sampleKey": "CE3",
+      "verdict": "REJECT_CONTRADICTORY_SNAPSHOT",
+      "bytes": 206226
+    },
+    "e1_ui_1280x720.png": {
+      "path": "/home/antigravity/nancun1145/starfire/exp_harbor_e1/shots/e1_ui_1280x720.png",
+      "viewport": [
+        1280,
+        720
+      ],
+      "dpr": 1,
+      "tab": "inspector",
+      "frame": 34,
+      "markers": {
+        "controller": false,
+        "skeleton": false,
+        "sole": true,
+        "pin": true,
+        "loupe": true
+      },
+      "pureMode": false,
+      "bytes": 582717
+    },
+    "e1_pure_1280x720.png": {
+      "path": "/home/antigravity/nancun1145/starfire/exp_harbor_e1/shots/e1_pure_1280x720.png",
+      "viewport": [
+        1280,
+        720
+      ],
+      "dpr": 1,
+      "tab": "inspector",
+      "frame": 34,
+      "markers": {
+        "controller": false,
+        "skeleton": false,
+        "sole": false,
+        "pin": false,
+        "loupe": false
+      },
+      "pureMode": true,
+      "bytes": 735260
+    },
+    "e1_ui_1920x1080.png": {
+      "path": "/home/antigravity/nancun1145/starfire/exp_harbor_e1/shots/e1_ui_1920x1080.png",
+      "viewport": [
+        1920,
+        1080
+      ],
+      "dpr": 1,
+      "tab": "inspector",
+      "frame": 34,
+      "markers": {
+        "controller": false,
+        "skeleton": false,
+        "sole": true,
+        "pin": true,
+        "loupe": true
+      },
+      "pureMode": false,
+      "bytes": 1118854
+    },
+    "e1_pure_1920x1080.png": {
+      "path": "/home/antigravity/nancun1145/starfire/exp_harbor_e1/shots/e1_pure_1920x1080.png",
+      "viewport": [
+        1920,
+        1080
+      ],
+      "dpr": 1,
+      "tab": "inspector",
+      "frame": 34,
+      "markers": {
+        "controller": false,
+        "skeleton": false,
+        "sole": false,
+        "pin": false,
+        "loupe": false
+      },
+      "pureMode": true,
+      "bytes": 1414072
+    }
+  },
+  "consoleErrors": [],
+  "pageErrors": [],
+  "failedRequests": [],
+  "httpErrorResponses": [],
+  "externalRequests": [],
+  "assertions": [
+    {
+      "name": "app_boots_ready_on_C13",
+      "passed": true,
+      "detail": "ALLOWED"
+    },
+    {
+      "name": "initial_C13_sha256_matches_locked",
+      "passed": true,
+      "detail": "d6e9b774c64f920b8e4f64715005e52085a1dcc79ee1b4caf1a7b8c732a62ee6"
+    },
+    {
+      "name": "initial_F08_sha256_matches_locked",
+      "passed": true,
+      "detail": "4509e3ab73e2899c57602ad90e09436eeaca2cd86b2d9a4d0bec50c054cdef4c"
+    },
+    {
+      "name": "live_ui_gate_C13",
+      "passed": true,
+      "detail": "verdict=ALLOWED demo=True lockOverlay=False hcBadge=False"
+    },
+    {
+      "name": "live_ui_gate_F08",
+      "passed": true,
+      "detail": "verdict=ALLOWED demo=True lockOverlay=False hcBadge=False"
+    },
+    {
+      "name": "live_ui_gate_H04",
+      "passed": true,
+      "detail": "verdict=ALLOWED_HANDCRAFTED_DEMO_ONLY demo=True lockOverlay=False hcBadge=True"
+    },
+    {
+      "name": "live_ui_gate_F06",
+      "passed": true,
+      "detail": "verdict=L2_SAFE_FALLBACK demo=False lockOverlay=True hcBadge=False"
+    },
+    {
+      "name": "live_ui_gate_C07",
+      "passed": true,
+      "detail": "verdict=L2_SAFE_FALLBACK demo=False lockOverlay=True hcBadge=False"
+    },
+    {
+      "name": "live_ui_gate_F07",
+      "passed": true,
+      "detail": "verdict=L2_SAFE_FALLBACK demo=False lockOverlay=True hcBadge=False"
+    },
+    {
+      "name": "live_ui_gate_F05",
+      "passed": true,
+      "detail": "verdict=L2_SAFE_FALLBACK demo=False lockOverlay=True hcBadge=False"
+    },
+    {
+      "name": "live_ui_gate_CE1",
+      "passed": true,
+      "detail": "verdict=REJECT_UNSUPPORTED_SCHEMA demo=False lockOverlay=True hcBadge=False"
+    },
+    {
+      "name": "live_ui_gate_CE2",
+      "passed": true,
+      "detail": "verdict=REJECT_INVALID_ZONE_ERA_STYLE demo=False lockOverlay=True hcBadge=False"
+    },
+    {
+      "name": "live_ui_gate_CE3",
+      "passed": true,
+      "detail": "verdict=REJECT_CONTRADICTORY_SNAPSHOT demo=False lockOverlay=True hcBadge=False"
+    },
+    {
+      "name": "tab3_all_6_boards_loaded",
+      "passed": true,
+      "detail": "6 boards"
+    },
+    {
+      "name": "tab4_metrics_audit_tables_rendered",
+      "passed": true,
+      "detail": "tables=4"
+    },
+    {
+      "name": "tab2_markers_default_off_clean",
+      "passed": true,
+      "detail": {
+        "controller": false,
+        "skeleton": false,
+        "sole": false,
+        "pin": false,
+        "loupe": false
+      }
+    },
+    {
+      "name": "tab2_canvas_and_loupe_rendered_f34",
+      "passed": true,
+      "detail": {
+        "minV": 0,
+        "maxV": 255,
+        "loupeVis": true,
+        "frame": 34
+      }
+    },
+    {
+      "name": "pure_mode_key_F_activates",
+      "passed": true,
+      "detail": true
+    },
+    {
+      "name": "pure_mode_key_Esc_exits",
+      "passed": true,
+      "detail": "Esc restored UI"
+    },
+    {
+      "name": "dgate_all_10_buttons_fit_1280px_no_clip",
+      "passed": true,
+      "detail": {
+        "scrollWidth": 1256,
+        "clientWidth": 1256,
+        "overflow": false
+      }
+    },
+    {
+      "name": "C13_F08_sha256_unchanged_after_full_ui_ops",
+      "passed": true,
+      "detail": {
+        "allUnchanged": true,
+        "simDispatchCount": 0,
+        "C13": "d6e9b774c64f920b8e4f64715005e52085a1dcc79ee1b4caf1a7b8c732a62ee6",
+        "F08": "4509e3ab73e2899c57602ad90e09436eeaca2cd86b2d9a4d0bec50c054cdef4c"
+      }
+    },
+    {
+      "name": "C13_F08_sha256_unchanged_after_page_reload",
+      "passed": true,
+      "detail": {
+        "allUnchanged": true,
+        "simDispatchCount": 0,
+        "C13": "d6e9b774c64f920b8e4f64715005e52085a1dcc79ee1b4caf1a7b8c732a62ee6",
+        "F08": "4509e3ab73e2899c57602ad90e09436eeaca2cd86b2d9a4d0bec50c054cdef4c"
+      }
+    },
+    {
+      "name": "playback_1x_e0_whitebox_1280x720",
+      "passed": true,
+      "detail": "1344x756 dur=10s wall=10.0789s frames=240 drop=0 corr=0 ended=True"
+    },
+    {
+      "name": "playback_1x_e1_rebake_1280x720",
+      "passed": true,
+      "detail": "1344x756 dur=10s wall=10.1251s frames=240 drop=2 corr=0 ended=True"
+    },
+    {
+      "name": "playback_1x_e1_compare_1280x720",
+      "passed": true,
+      "detail": "1344x756 dur=10s wall=10.0861s frames=240 drop=0 corr=0 ended=True"
+    },
+    {
+      "name": "playback_1x_e0_whitebox_1920x1080",
+      "passed": true,
+      "detail": "1344x756 dur=10s wall=10.1366s frames=240 drop=5 corr=0 ended=True"
+    },
+    {
+      "name": "playback_1x_e1_rebake_1920x1080",
+      "passed": true,
+      "detail": "1344x756 dur=10s wall=10.0785s frames=240 drop=4 corr=0 ended=True"
+    },
+    {
+      "name": "playback_1x_e1_compare_1920x1080",
+      "passed": true,
+      "detail": "1344x756 dur=10s wall=10.0977s frames=240 drop=7 corr=0 ended=True"
+    },
+    {
+      "name": "zero_console_errors",
+      "passed": true,
+      "detail": "count=0"
+    },
+    {
+      "name": "zero_page_errors",
+      "passed": true,
+      "detail": "count=0"
+    },
+    {
+      "name": "zero_failed_http_requests",
+      "passed": true,
+      "detail": "failed=0, http4xx5xx=0"
+    },
+    {
+      "name": "zero_external_network_requests_offline",
+      "passed": true,
+      "detail": "external=0"
+    }
+  ]
+}

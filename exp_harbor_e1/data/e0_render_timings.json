@@ -1,0 +1,53 @@
+{
+  "cycles_samples": 4,
+  "cycles_max_bounces": 0,
+  "border_roi_acceleration": true,
+  "border_seam_checks": {
+    "frame_0000": {
+      "roi": [
+        150,
+        1180,
+        120,
+        585
+      ],
+      "max_seam_diff_u8": 3.0,
+      "edges_u8": [
+        2.0,
+        3.0,
+        3.0,
+        3.0
+      ]
+    },
+    "frame_0156": {
+      "roi": [
+        420,
+        1180,
+        235,
+        485
+      ],
+      "max_seam_diff_u8": 3.0,
+      "edges_u8": [
+        0.0,
+        0.0,
+        3.0,
+        0.0
+      ]
+    }
+  },
+  "resolution": [
+    1344,
+    756
+  ],
+  "sequence_frames": 240,
+  "resumed_skipped_frames": 240,
+  "rendered_this_run_frames": 0,
+  "background_prepass_s": 13.2,
+  "sequence_total_render_s": 680.452,
+  "sequence_mean_s_per_frame": 2.8352,
+  "approach_mean_s_per_frame": 3.8552,
+  "postdock_mean_s_per_frame": 2.112,
+  "ablation_frames_rendered": 15,
+  "ablation_total_render_s": 110.467,
+  "approach_frames_92_total_s": 354.679,
+  "postdock_frames_148_total_s": 312.573
+}

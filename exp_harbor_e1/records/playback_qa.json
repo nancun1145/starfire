@@ -1,0 +1,173 @@
+{
+  "schema": "starfire-e1-playback-qa-1.0",
+  "generatedAtUtc": "2026-12-13T12:00:03.714486+00:00",
+  "chromeBinary": "/usr/bin/google-chrome",
+  "chromeVersion": "158.0.8127.36",
+  "playbackPolicy": {
+    "playbackRate": 1.0,
+    "viewportsTested": [
+      [
+        1280,
+        720
+      ],
+      [
+        1920,
+        1080
+      ]
+    ],
+    "deviceScaleFactor": 1,
+    "videosTested": [
+      "movies/e0_whitebox_unmarked.mp4",
+      "movies/e1_rebake_unmarked.mp4",
+      "movies/e1_baseline_vs_contact_sync.mp4"
+    ],
+    "offlinePlaybackVsRealtimeFpsDisclaimerZh": "声明：本记录为浏览器 HTML5 <video> 在 1.0× 原速下解码播放 24 fps 离线 H.264 编码成片的实测结果，反映的是离线成片回放流畅度与解码完整性，绝对不代表游戏引擎实时渲染帧率（Real-time FPS）。Blender 离线渲染耗时与 PyAV 离线视频编码耗时已另行分列于 records/e0_metrics.json 与 records/e1_foot_metrics.json。"
+  },
+  "summary": {
+    "totalRuns": 6,
+    "allEndedCleanly": true,
+    "totalCorruptedFrames": 0,
+    "maxDroppedFrames": 7,
+    "allPassed": true
+  },
+  "runs": [
+    {
+      "videoKey": "e0_whitebox",
+      "videoTitle": "E0 白模候选机位无标记原速片",
+      "videoPath": "movies/e0_whitebox_unmarked.mp4",
+      "viewport": [
+        1280,
+        720
+      ],
+      "viewportLabel": "1280x720",
+      "deviceScaleFactor": 1,
+      "videoWidth": 1344,
+      "videoHeight": 756,
+      "durationSec": 10,
+      "wallElapsedSec": 10.0789,
+      "playbackRate": 1,
+      "currentTimeAtEndSec": 10,
+      "ended": true,
+      "totalVideoFrames": 240,
+      "droppedVideoFrames": 0,
+      "corruptedVideoFrames": 0,
+      "error": null,
+      "disclaimerZh": "声明：本记录为浏览器 HTML5 <video> 在 1.0× 原速下解码播放 24 fps 离线 H.264 编码成片的实测结果，反映的是离线成片回放流畅度与解码完整性，绝对不代表游戏引擎实时渲染帧率（Real-time FPS）。Blender 离线渲染耗时与 PyAV 离线视频编码耗时已另行分列于 records/e0_metrics.json 与 records/e1_foot_metrics.json。"
+    },
+    {
+      "videoKey": "e1_rebake",
+      "videoTitle": "E1 三维重烘焙无标记原速片",
+      "videoPath": "movies/e1_rebake_unmarked.mp4",
+      "viewport": [
+        1280,
+        720
+      ],
+      "viewportLabel": "1280x720",
+      "deviceScaleFactor": 1,
+      "videoWidth": 1344,
+      "videoHeight": 756,
+      "durationSec": 10,
+      "wallElapsedSec": 10.1251,
+      "playbackRate": 1,
+      "currentTimeAtEndSec": 10,
+      "ended": true,
+      "totalVideoFrames": 240,
+      "droppedVideoFrames": 2,
+      "corruptedVideoFrames": 0,
+      "error": null,
+      "disclaimerZh": "声明：本记录为浏览器 HTML5 <video> 在 1.0× 原速下解码播放 24 fps 离线 H.264 编码成片的实测结果，反映的是离线成片回放流畅度与解码完整性，绝对不代表游戏引擎实时渲染帧率（Real-time FPS）。Blender 离线渲染耗时与 PyAV 离线视频编码耗时已另行分列于 records/e0_metrics.json 与 records/e1_foot_metrics.json。"
+    },
+    {
+      "videoKey": "e1_compare",
+      "videoTitle": "E1 旧基线 vs 接触同步并排对照",
+      "videoPath": "movies/e1_baseline_vs_contact_sync.mp4",
+      "viewport": [
+        1280,
+        720
+      ],
+      "viewportLabel": "1280x720",
+      "deviceScaleFactor": 1,
+      "videoWidth": 1344,
+      "videoHeight": 756,
+      "durationSec": 10,
+      "wallElapsedSec": 10.0861,
+      "playbackRate": 1,
+      "currentTimeAtEndSec": 10,
+      "ended": true,
+      "totalVideoFrames": 240,
+      "droppedVideoFrames": 0,
+      "corruptedVideoFrames": 0,
+      "error": null,
+      "disclaimerZh": "声明：本记录为浏览器 HTML5 <video> 在 1.0× 原速下解码播放 24 fps 离线 H.264 编码成片的实测结果，反映的是离线成片回放流畅度与解码完整性，绝对不代表游戏引擎实时渲染帧率（Real-time FPS）。Blender 离线渲染耗时与 PyAV 离线视频编码耗时已另行分列于 records/e0_metrics.json 与 records/e1_foot_metrics.json。"
+    },
+    {
+      "videoKey": "e0_whitebox",
+      "videoTitle": "E0 白模候选机位无标记原速片",
+      "videoPath": "movies/e0_whitebox_unmarked.mp4",
+      "viewport": [
+        1920,
+        1080
+      ],
+      "viewportLabel": "1920x1080",
+      "deviceScaleFactor": 1,
+      "videoWidth": 1344,
+      "videoHeight": 756,
+      "durationSec": 10,
+      "wallElapsedSec": 10.1366,
+      "playbackRate": 1,
+      "currentTimeAtEndSec": 10,
+      "ended": true,
+      "totalVideoFrames": 240,
+      "droppedVideoFrames": 5,
+      "corruptedVideoFrames": 0,
+      "error": null,
+      "disclaimerZh": "声明：本记录为浏览器 HTML5 <video> 在 1.0× 原速下解码播放 24 fps 离线 H.264 编码成片的实测结果，反映的是离线成片回放流畅度与解码完整性，绝对不代表游戏引擎实时渲染帧率（Real-time FPS）。Blender 离线渲染耗时与 PyAV 离线视频编码耗时已另行分列于 records/e0_metrics.json 与 records/e1_foot_metrics.json。"
+    },
+    {
+      "videoKey": "e1_rebake",
+      "videoTitle": "E1 三维重烘焙无标记原速片",
+      "videoPath": "movies/e1_rebake_unmarked.mp4",
+      "viewport": [
+        1920,
+        1080
+      ],
+      "viewportLabel": "1920x1080",
+      "deviceScaleFactor": 1,
+      "videoWidth": 1344,
+      "videoHeight": 756,
+      "durationSec": 10,
+      "wallElapsedSec": 10.0785,
+      "playbackRate": 1,
+      "currentTimeAtEndSec": 10,
+      "ended": true,
+      "totalVideoFrames": 240,
+      "droppedVideoFrames": 4,
+      "corruptedVideoFrames": 0,
+      "error": null,
+      "disclaimerZh": "声明：本记录为浏览器 HTML5 <video> 在 1.0× 原速下解码播放 24 fps 离线 H.264 编码成片的实测结果，反映的是离线成片回放流畅度与解码完整性，绝对不代表游戏引擎实时渲染帧率（Real-time FPS）。Blender 离线渲染耗时与 PyAV 离线视频编码耗时已另行分列于 records/e0_metrics.json 与 records/e1_foot_metrics.json。"
+    },
+    {
+      "videoKey": "e1_compare",
+      "videoTitle": "E1 旧基线 vs 接触同步并排对照",
+      "videoPath": "movies/e1_baseline_vs_contact_sync.mp4",
+      "viewport": [
+        1920,
+        1080
+      ],
+      "viewportLabel": "1920x1080",
+      "deviceScaleFactor": 1,
+      "videoWidth": 1344,
+      "videoHeight": 756,
+      "durationSec": 10,
+      "wallElapsedSec": 10.0977,
+      "playbackRate": 1,
+      "currentTimeAtEndSec": 10,
+      "ended": true,
+      "totalVideoFrames": 240,
+      "droppedVideoFrames": 7,
+      "corruptedVideoFrames": 0,
+      "error": null,
+      "disclaimerZh": "声明：本记录为浏览器 HTML5 <video> 在 1.0× 原速下解码播放 24 fps 离线 H.264 编码成片的实测结果，反映的是离线成片回放流畅度与解码完整性，绝对不代表游戏引擎实时渲染帧率（Real-time FPS）。Blender 离线渲染耗时与 PyAV 离线视频编码耗时已另行分列于 records/e0_metrics.json 与 records/e1_foot_metrics.json。"
+    }
+  ]
+}

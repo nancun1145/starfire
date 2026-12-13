@@ -1,0 +1,248 @@
+{
+  "experiment": "starfire_harbor_e0_independent_blind_review",
+  "reviewerRole": "Independent E0 Blind Reviewer (did not participate in building camera, whitebox scene, or timeline)",
+  "reviewedAtUtc": "2026-12-13T10:35:00Z",
+  "humanBlindTestConducted": false,
+  "humanBlindTestDisclosure": "本盲审由未参与构建的独立子对话基于无标记原速片与 720p/1080p 静帧完成，未组织真人玩家盲看",
+  "engineeringFloorDisclosure": "沿用实验 C 工程下限（720p 人高 >= 48px、持箱短边 >= 10px、落箱显著可见），不宣称代表真人玩家研究结果。",
+  "overallVerdict": "PASS_LOCK_E0_CAMERA",
+  "protocolCompliance": {
+    "twoStageStrictBlind": true,
+    "stage1InspectedOnlyUnmarkedAssets": true,
+    "stage1LockedBeforeReadingGroundTruth": true,
+    "verifiedArtifactSha256": {
+      "movies/e0_whitebox_unmarked.mp4": "ba3e244043c8e8e7ad8a5ae5e874919c912c192cad45ad3cd16185ab7b06bfc4",
+      "data/camera.json": "2c56ba2f975908587f78d2d898d6c08973f3adbc57abab22034ad2774ee34215",
+      "data/surfaces.json": "0a236feb23ffc53d5e6b112b0f448f7c7b2e8f5bb8153289c485b28a7ddc2632",
+      "allMatchE0MetricsJson": true
+    }
+  },
+  "stage1BlindObservationsLocked": {
+    "videoSpecsObserved": {
+      "path": "/home/antigravity/nancun1145/starfire/exp_harbor_e1/movies/e0_whitebox_unmarked.mp4",
+      "width": 1344,
+      "height": 756,
+      "fps": 24.0,
+      "frameCount": 240,
+      "durationSec": 10.0,
+      "unmarkedConfirmed": true
+    },
+    "carryReadability": {
+      "readableWithoutHints": true,
+      "confidence": "high",
+      "outboundWalkFrameRange": [0, 107],
+      "outboundWalkTimeRangeSec": [0.0, 4.458],
+      "stationaryHoldAtPierTipFrameRange": [107, 115],
+      "stationaryHoldAtPierTipTimeRangeSec": [4.458, 4.792],
+      "summary": "Worker in orange-red shirt and light-gray trousers clearly carries a pale-tan rectangular wooden crate with both hands in front of waist/chest along the pier from right to left (f0-f107 walk, f107-f115 stationary hold at pier tip). Unambiguously readable at both 720p and 1080p."
+    },
+    "releaseMoment": {
+      "pushLeanStartFrame": 116,
+      "pushLeanStartSec": 4.833,
+      "pushLeanClearlyVisibleFrame": 117,
+      "pushLeanClearlyVisibleSec": 4.875,
+      "kinematicReleasePeakReachFrame": 120,
+      "kinematicReleasePeakReachSec": 5.0,
+      "fullVisualGapSeparationFrame": 126,
+      "fullVisualGapSeparationSec": 5.25,
+      "wideAirborneGapFrame": 127,
+      "wideAirborneGapSec": 5.292,
+      "summary": "At f115 (4.79s) worker stands upright holding crate. Lean-and-push starts at f116-117 (4.83-4.88s). At f120 (5.00s) arms reach peak forward extension and hold stationary while crate glides away on its arc. Complete 2D pixel gap between outstretched fingertips and crate trailing corner appears at f126 (5.25s), wide gap by f127 (5.29s)."
+    },
+    "overGunwaleAndLanding": {
+      "trackableOverGunwale": true,
+      "overGunwaleFrameRange": [120, 135],
+      "overGunwaleTimeRangeSec": [5.0, 5.625],
+      "arcApexFrameRange": [122, 125],
+      "arcApexTimeRangeSec": [5.083, 5.208],
+      "landingRestFrame": 136,
+      "landingRestSec": 5.667,
+      "landingLocationDescription": "Inside the wooden sailboat hull, resting squarely on the first transverse wooden bench/thwart in the near-pier (right) bay between the near-pier curved stempost/end-deck and the central mast, on the pier-facing side directly adjacent to the pier's front-left corner.",
+      "identifiableAt720pAfterTurnAndWalkAway": true,
+      "summary": "Crate arcs clearly above near-pier gunwale/stempost against bright cyan water, descends cleanly into hull (f127-135), and settles at pixel-stable rest at f136 (5.667s). Remains clearly identifiable at 720p in t=6.5s and t=8.5s unmarked keyframes after worker turns and walks away."
+    },
+    "turnAndEmptyReturn": {
+      "armsLoweredUprightFrame": 135,
+      "armsLoweredUprightSec": 5.625,
+      "turnStartFrame": 141,
+      "turnStartSec": 5.875,
+      "turnMidpointFrame": 144,
+      "turnMidpointSec": 6.0,
+      "turnCompleteFrame": 152,
+      "turnCompleteSec": 6.333,
+      "returnWalkStartFrame": 154,
+      "returnWalkStartSec": 6.417,
+      "returnWalkFullStrideFrame": 155,
+      "returnWalkFullStrideSec": 6.458,
+      "returnWalkEndFrame": 239,
+      "returnWalkEndSec": 9.958,
+      "emptyReturnUnambiguousWithoutHints": true,
+      "summary": "Worker stands upright facing boat until f140, turns clockwise 180 degrees through f141-152 (midpoint f144 / 6.00s), and walks steadily empty-handed back to the quay edge (f154-239 / 6.42-9.96s). Empty swinging arms against cyan water plus visible resting crate in hull make empty return 100% unambiguous at 720p and 1080p."
+    },
+    "compositionAndVisualDefects": {
+      "fullShipHullInFrame": true,
+      "allPierPilesInFrame": true,
+      "feetAndWalkPathInFrame": true,
+      "handoverInFrame": true,
+      "noPilingOcclusionOfCharacter": true,
+      "defectsNotedBlindly": [
+        {
+          "severity": "minor",
+          "category": "2d_line_of_sight_crossing",
+          "blindObservation": "Thin yardarm rigging line crosses visually across the crate during midair arc (f123-129).",
+          "stage2Resolution": "Confirmed 0 3D SAT collisions across all 25,937 ship triangles (single mesh/primitive in hero_ship_lod.glb); pure 2D perspective overlap."
+        },
+        {
+          "severity": "minor",
+          "category": "followthrough_arm_hold",
+          "blindObservation": "Worker holds peak outstretched arm pose nearly frozen from f120 (5.00s) to f125 (5.21s) while crate moves ahead past fingertips, delaying full 2D fingertip gap until f126 (5.25s).",
+          "stage2Resolution": "Matches build_e0_scene.py line 555 where heave_f holds 1.0 until t=5.15s before lowering. Permitted in E0 whitebox (01-E-Harbor.md E0.3 defers formal hand rigging to E2); logged for HANDOFF_E2."
+        },
+        {
+          "severity": "minor",
+          "category": "2d_perspective_grazing",
+          "blindObservation": "Left edge of pier appears to touch/overlap ship near gunwale, and pier front-left corner barely grazes (~1-2 px) bottom-right corner of resting crate (>90% of crate unobstructed).",
+          "stage2Resolution": "Confirmed 0.1917 m real 3D hull-to-deck gap and 0.5326 m hull-to-pile gap (no 3D clipping). Landed crate occlusion analysis confirms 92.98% visible (596/641 px at 1344x756) and 7.02% (45 px) occluded by gunwale/lip."
+        },
+        {
+          "severity": "negligible",
+          "category": "peripheral_background_crop",
+          "blindObservation": "Far-right edge of background quay awning/canopy roof touches/exits the right frame border.",
+          "stage2Resolution": "Peripheral background prop only; full ship, all 6 piles, walk path, feet, and handover remain 100% inside frame."
+        },
+        {
+          "severity": "info",
+          "category": "blind_still_filename_offset",
+          "blindObservation": "Unmarked keyframe e0_blind_*_t4.8_release.png (f115 / 4.79s) shows worker still upright holding crate before heave/release.",
+          "stage2Resolution": "Confirmed in e0_metrics.json: t4.8_release corresponds to frame 115 (4.7917s), which is handover_heave_s start (4.80s), 5 frames before actual crate_release_s = 5.00s (frame 120). Unmarked video covers full release cleanly."
+        }
+      ]
+    }
+  },
+  "stage2GroundTruthCrossCheck": {
+    "timelineComparison": [
+      {
+        "event": "Outbound carry walk end",
+        "blindFrame": 107,
+        "blindSec": 4.458,
+        "groundTruthFrame": 106.8,
+        "groundTruthSec": 4.45,
+        "deltaSec": 0.008,
+        "deltaFrames": 0.2,
+        "matchStatus": "EXACT"
+      },
+      {
+        "event": "Brace end / heave push start",
+        "blindFrame": 116,
+        "blindSec": 4.833,
+        "groundTruthFrame": 115.2,
+        "groundTruthSec": 4.8,
+        "deltaSec": 0.033,
+        "deltaFrames": 0.8,
+        "matchStatus": "EXACT"
+      },
+      {
+        "event": "Crate release (kinematic separation)",
+        "blindFrame": 120,
+        "blindSec": 5.0,
+        "groundTruthFrame": 120,
+        "groundTruthSec": 5.0,
+        "deltaSec": 0.0,
+        "deltaFrames": 0.0,
+        "matchStatus": "EXACT",
+        "note": "Full 2D fingertip pixel gap observed at f126 (5.25s) due to follow-through arm hold until 5.15s."
+      },
+      {
+        "event": "Over-gunwale flight window",
+        "blindFrameRange": [120, 135],
+        "blindSecRange": [5.0, 5.625],
+        "groundTruthFrameRange": [120, 136],
+        "groundTruthSecRange": [5.0, 5.6667],
+        "deltaSec": 0.0,
+        "matchStatus": "EXACT"
+      },
+      {
+        "event": "Crate lands and comes to rest",
+        "blindFrame": 136,
+        "blindSec": 5.667,
+        "groundTruthFrame": 136,
+        "groundTruthSec": 5.6667,
+        "deltaSec": 0.0,
+        "deltaFrames": 0.0,
+        "matchStatus": "EXACT"
+      },
+      {
+        "event": "Landing location on ship",
+        "blindLocation": "First transverse wooden bench/thwart in near-pier bay inside hull, pier-facing side",
+        "groundTruthLocation": "T7 receiving bench (ship-local glTF [-2.30, 0.47, -0.15] m, world [-15.6309, 115.1254, 0.47] m)",
+        "matchStatus": "EXACT"
+      },
+      {
+        "event": "180-degree turn window",
+        "blindFrameRange": [141, 152],
+        "blindSecRange": [5.875, 6.333],
+        "groundTruthFrameRange": [138, 153.6],
+        "groundTruthSecRange": [5.75, 6.4],
+        "deltaStartSec": 0.125,
+        "deltaEndSec": -0.067,
+        "matchStatus": "PASS_SMOOTHSTEP_THRESHOLD",
+        "note": "Smoothstep yaw ramp starts imperceptibly slowly at f138 (5.75s); first visually perceptible body rotation is f141 (5.875s)."
+      },
+      {
+        "event": "Empty return walk start",
+        "blindFrame": 154,
+        "blindSec": 6.417,
+        "groundTruthFrame": 153.6,
+        "groundTruthSec": 6.4,
+        "deltaSec": 0.017,
+        "deltaFrames": 0.4,
+        "matchStatus": "EXACT"
+      },
+      {
+        "event": "Empty return walk end",
+        "blindFrame": 239,
+        "blindSec": 9.958,
+        "groundTruthFrame": 238.8,
+        "groundTruthSec": 9.95,
+        "deltaSec": 0.008,
+        "deltaFrames": 0.2,
+        "matchStatus": "EXACT"
+      }
+    ],
+    "antiCheatingAudit": {
+      "noCroppingOrZoomCheat": true,
+      "noLegacy29mmDisguisedAsNew35mm": true,
+      "workerHeightExact174cmVerifiedInCode": true,
+      "crateDimsExact054x040x036mVerifiedInCode": true,
+      "shipLoa9mDraft036mRealGlbVerified": true,
+      "occludersRetainedVerified": true,
+      "satChecked100PercentOfGlbPrimitives": true,
+      "freshConditioningPassesNotReusingCamL3ScreenCoords": true,
+      "expC35mmFailureBaselinePreserved": true
+    },
+    "e0GateVerification": {
+      "e0_1_localSpaceAndDeckHeightAnalysis": {
+        "pass": true,
+        "evidence": "Z_deck=1.50m locked within near-pile triangulated range [1.452, 1.822]m (RMSE reduced 12.73px -> 6.07px), scale uncertainty (+/-1.8-1.9%) and unobserved faces documented in surfaces.json, ID 7 explicitly rejected."
+      },
+      "e0_2_cameraScaleAndPasses": {
+        "pass": true,
+        "evidence": "Cam_E0_Work 35mm / 36mm sensor at 24.49-27.21m walk optical distance (within 24-30m target); Cam_L3 spatial transform documented; fresh depth/normal/ID/water/occluder passes rendered directly from Cam_E0_Work."
+      },
+      "e0_3_10sWhiteboxAndCollision": {
+        "pass": true,
+        "evidence": "Complete 10.0s (240f @ 24fps) ship-approach, carry, release, over-gunwale, T7 bench landing, 180-turn, empty-return sequence; 0 SAT collisions across 169 samples against all 25,937 ship triangles; 0.9097m min gunwale clearance; flush bench rest verified (-5mm -> 3 hits)."
+      },
+      "e0_4_readabilityAblationAndBlindReview": {
+        "pass": true,
+        "evidence": "720p person 76.46-83.92px (>=48px); 720p crate short edge 15.82-17.36px projected / 25px measured body (>=10px); true crate-removed ablation yields 596px crate body gt4 at 1344x756 (29.8x vs Exp C 35mm 20px), 543px at 720p, 1215px at 1080p, 92.98% visible, 4.33s (104f) rest duration; independent blind review accurately read carry, release (0.00s error), landing (0.00s error, exact T7 bench), and empty return without annotations."
+      }
+    }
+  },
+  "handoffNotesForE1AndE2": [
+    "E0 camera Cam_E0_Work is verified ready to lock for E1 foot-support testing.",
+    "For E2 formal handoff animation: shorten or animate the post-release follow-through arm hold (currently clamped at heave_f=1.0 from 5.00s to 5.15s) so hand-to-crate release looks physically coupled rather than sliding past frozen fingertips.",
+    "For E2/shading passes: keep strong luminance contrast on the wooden crate against the sunlit T7 bench planks so 720p readability (~30x24 px body) stays effortless, and monitor the yardarm rigging line 2D sightline crossing during f123-129.",
+    "Note that shots/e0_blind/e0_blind_*_t4.8_release.png captures frame 115 (heave start at 4.79s) rather than kinematic release frame 120 (5.00s)."
+  ]
+}

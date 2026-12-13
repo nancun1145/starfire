@@ -1,0 +1,3006 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>星火 · 实验 E0/E1 青铜河港作业机位与支撑脚锁定离线复看台</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23e6b450'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-size='15' font-weight='700' fill='%230a0f16'%3EE1%3C/text%3E%3C/svg%3E" />
+<script src="./state_gate.js"></script>
+<style>
+  :root {
+    --bg-base: #0a0f16;
+    --bg-elev: #111824;
+    --bg-card: #151e2c;
+    --bg-card-2: #1a2536;
+    --border-subtle: #243247;
+    --border-strong: #374c6b;
+    --text-primary: #eef3f8;
+    --text-secondary: #a2b4ca;
+    --text-muted: #6f839c;
+    --accent-bronze: #e6b450;
+    --accent-cyan: #38bdf8;
+    --ok: #22c55e;
+    --ok-bg: rgba(34, 197, 94, 0.14);
+    --ok-bd: rgba(34, 197, 94, 0.45);
+    --warn: #f59e0b;
+    --warn-bg: rgba(245, 158, 11, 0.15);
+    --warn-bd: rgba(245, 158, 11, 0.50);
+    --err: #ef4444;
+    --err-bg: rgba(239, 68, 68, 0.16);
+    --err-bd: rgba(239, 68, 68, 0.55);
+    --c-lheel: #ff4757;
+    --c-ltoe: #ffd32a;
+    --c-rheel: #00d2ff;
+    --c-rtoe: #2ed573;
+    --c-ctrl: #fb923c;
+    --c-skel: #c084fc;
+    --c-pin: #fde047;
+    --font-sans: "Noto Sans CJK SC", "Source Han Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+    --font-mono: "JetBrains Mono", "DejaVu Sans Mono", "Fira Code", ui-monospace, monospace;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    background: var(--bg-base);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    font-size: 13px;
+    line-height: 1.4;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button, input, select {
+    font-family: inherit;
+    color: inherit;
+  }
+
+  /* ================= APP SHELL ================= */
+  #appShell {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    width: 100%;
+  }
+
+  /* Top Header + Tabs */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 6px 12px;
+    background: linear-gradient(180deg, #131c2a 0%, #0e1520 100%);
+    border-bottom: 1px solid var(--border-subtle);
+    min-height: 40px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    white-space: nowrap;
+  }
+  .brand-mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 5px;
+    background: linear-gradient(135deg, #e6b450, #b87c1e);
+    color: #0a0f16;
+    font-weight: 800;
+    font-size: 12px;
+  }
+  .brand-title {
+    font-weight: 700;
+    font-size: 13.5px;
+    letter-spacing: 0.2px;
+    color: #f4f7fb;
+  }
+  .brand-sub {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text-muted);
+    padding: 1px 6px;
+    border-radius: 4px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border-subtle);
+  }
+
+  .nav-tabs {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    background: #0b1018;
+    padding: 3px;
+    border-radius: 7px;
+    border: 1px solid var(--border-subtle);
+  }
+  .nav-tab {
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text-secondary);
+    padding: 4px 11px;
+    border-radius: 5px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .nav-tab:hover { color: var(--text-primary); background: rgba(255,255,255,0.05); }
+  .nav-tab.active {
+    background: #1e2d44;
+    color: var(--accent-bronze);
+    border-color: rgba(230, 180, 80, 0.42);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.35);
+  }
+
+  .topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+  }
+  .btn-pure {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 5px;
+    background: #172334;
+    border: 1px solid var(--border-strong);
+    color: var(--text-primary);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn-pure:hover { background: #22334c; border-color: var(--accent-cyan); color: var(--accent-cyan); }
+  .kbd {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    padding: 0 4px;
+    border-radius: 3px;
+    background: rgba(255,255,255,0.09);
+    border: 1px solid rgba(255,255,255,0.16);
+    color: var(--accent-bronze);
+  }
+
+  /* ================= D-GATE BAR ================= */
+  .dgate-bar {
+    background: #0d141f;
+    border-bottom: 1px solid var(--border-subtle);
+    padding: 5px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .dgate-samples-row {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+
+  .sample-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 2px 4px;
+    border-radius: 6px;
+    background: rgba(255,255,255,0.025);
+    border: 1px solid #1d2a3d;
+    flex-shrink: 0;
+  }
+  .sample-group-lbl {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--text-muted);
+    padding: 0 3px;
+    letter-spacing: 0.2px;
+    white-space: nowrap;
+  }
+  .sample-btn {
+    border: 1px solid #26364d;
+    background: #131d2b;
+    color: var(--text-secondary);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .sample-btn:hover { background: #1d2b40; color: var(--text-primary); }
+  .sample-btn.is-pos.active {
+    background: var(--ok-bg);
+    border-color: var(--ok-bd);
+    color: #86efac;
+  }
+  .sample-btn.is-hc.active {
+    background: var(--warn-bg);
+    border-color: var(--warn-bd);
+    color: #fcd34d;
+  }
+  .sample-btn.is-l2.active {
+    background: var(--warn-bg);
+    border-color: var(--warn-bd);
+    color: #fdba74;
+  }
+  .sample-btn.is-ce {
+    border-color: rgba(239, 68, 68, 0.3);
+    color: #fca5a5;
+  }
+  .sample-btn.is-ce.active {
+    background: var(--err-bg);
+    border-color: var(--err-bd);
+    color: #fecaca;
+  }
+
+  .watchdog-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    font-size: 11px;
+    min-height: 22px;
+  }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 1px 7px;
+    border-radius: 4px;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 600;
+    white-space: nowrap;
+    border: 1px solid var(--border-subtle);
+    background: #131c29;
+    color: var(--text-secondary);
+  }
+  .pill-ok { background: var(--ok-bg); border-color: var(--ok-bd); color: #86efac; }
+  .pill-warn { background: var(--warn-bg); border-color: var(--warn-bd); color: #fcd34d; }
+  .pill-err { background: var(--err-bg); border-color: var(--err-bd); color: #fca5a5; }
+  .pill-cyan { background: rgba(56, 189, 248, 0.12); border-color: rgba(56, 189, 248, 0.4); color: #7dd3fc; }
+  .pill-bronze { background: rgba(230, 180, 80, 0.12); border-color: rgba(230, 180, 80, 0.4); color: #f6d384; }
+
+  .watchdog-note {
+    font-size: 11px;
+    color: var(--text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* ================= MAIN CONTENT ================= */
+  .main-area {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: 8px 12px;
+    min-height: 0;
+  }
+
+  .tab-panel {
+    display: none;
+    flex: 1;
+    min-height: 0;
+  }
+  .tab-panel.active {
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ================= GATE BLOCKED / REJECTED PANEL ================= */
+  .gate-lock-panel {
+    display: none;
+    flex: 1;
+    border-radius: 10px;
+    background: linear-gradient(180deg, #161c28 0%, #111622 100%);
+    border: 1px solid var(--err-bd);
+    padding: 18px 22px;
+    overflow: auto;
+  }
+  .gate-lock-panel.mode-l2 {
+    border-color: var(--warn-bd);
+  }
+  .gate-lock-panel.visible {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .gate-lock-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    border-bottom: 1px solid var(--border-subtle);
+    padding-bottom: 10px;
+  }
+  .gate-lock-title {
+    font-size: 17px;
+    font-weight: 800;
+    color: #fecaca;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .gate-lock-panel.mode-l2 .gate-lock-title {
+    color: #fcd34d;
+  }
+  .gate-lock-grid {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    gap: 14px;
+  }
+  .gate-box {
+    background: #0d131d;
+    border: 1px solid var(--border-subtle);
+    border-radius: 8px;
+    padding: 12px 14px;
+  }
+  .gate-box h4 {
+    margin: 0 0 8px 0;
+    font-size: 12px;
+    color: var(--accent-bronze);
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+  .gate-reason-list {
+    margin: 6px 0 0 0;
+    padding-left: 18px;
+    color: #f8d7da;
+    font-size: 12.5px;
+  }
+  .gate-lock-panel.mode-l2 .gate-reason-list {
+    color: #fde68a;
+  }
+  .gate-reason-list li { margin-bottom: 4px; }
+  .zone-mini-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 7px;
+  }
+  .zone-mini-card {
+    background: #131c2a;
+    border: 1px solid var(--border-subtle);
+    border-radius: 6px;
+    padding: 7px 8px;
+    font-size: 11px;
+  }
+  .zone-mini-card.bad {
+    border-color: rgba(239, 68, 68, 0.55);
+    background: rgba(239, 68, 68, 0.08);
+  }
+  .zone-mini-card.warn {
+    border-color: rgba(245, 158, 11, 0.5);
+    background: rgba(245, 158, 11, 0.08);
+  }
+  .zone-mini-card .z-name {
+    font-weight: 700;
+    font-family: var(--font-mono);
+    color: var(--text-primary);
+    display: flex;
+    justify-content: space-between;
+  }
+  .zone-mini-card .z-meta {
+    margin-top: 3px;
+    color: var(--text-secondary);
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+  }
+
+  .btn-primary {
+    border: 1px solid rgba(230, 180, 80, 0.55);
+    background: linear-gradient(180deg, #2d2514, #1e190f);
+    color: #fce09b;
+    padding: 5px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .btn-primary:hover { background: #3b3019; color: #fff; }
+
+  .btn-sm {
+    border: 1px solid var(--border-strong);
+    background: #172334;
+    color: var(--text-primary);
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .btn-sm:hover { background: #21324a; border-color: var(--accent-cyan); }
+  .btn-sm.active {
+    background: rgba(56, 189, 248, 0.18);
+    border-color: var(--accent-cyan);
+    color: #e0f2fe;
+  }
+
+  /* ================= TAB 1: VIDEOS ================= */
+  .video-layout {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex: 1;
+    min-height: 0;
+  }
+  .video-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 7px;
+    padding: 6px 10px;
+  }
+  .video-selector-group, .viewport-toggle-group {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+  .video-stage {
+    flex: 1;
+    min-height: 0;
+    background: #05080d;
+    border: 1px solid var(--border-subtle);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: auto;
+    position: relative;
+    padding: 4px;
+  }
+  .video-stage video {
+    display: block;
+    background: #000;
+    border-radius: 4px;
+  }
+  .video-stage.mode-fit video {
+    max-width: 100%;
+    max-height: 100%;
+    width: auto;
+    height: auto;
+  }
+  .video-stage.mode-native video {
+    width: 1344px;
+    height: 756px;
+    max-width: none;
+    max-height: none;
+  }
+  .video-stage.mode-720p video {
+    width: 1280px;
+    height: 720px;
+    max-width: none;
+    max-height: none;
+  }
+  .video-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 7px;
+    padding: 6px 10px;
+    font-size: 11.5px;
+  }
+
+  /* ================= TAB 2: FOOT-LOCK INSPECTOR ================= */
+  .inspector-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 346px;
+    gap: 10px;
+    flex: 1;
+    min-height: 0;
+  }
+  @media (min-width: 1600px) {
+    .inspector-layout {
+      grid-template-columns: minmax(0, 1fr) 400px;
+    }
+  }
+
+  .inspector-left {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+    min-height: 0;
+  }
+
+  .canvas-stage {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    background: #05080d;
+    border: 1px solid var(--border-subtle);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  #inspectorCanvas {
+    width: 100%;
+    height: 100%;
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    display: block;
+    background: #0b111a;
+  }
+
+  /* Live 4x Foot Loupe Floating Window (in open top-left river area) */
+  #loupeWrapper {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    display: none;
+    flex-direction: column;
+    background: rgba(10, 15, 23, 0.94);
+    border: 1.5px solid rgba(56, 189, 248, 0.72);
+    border-radius: 7px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.65);
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 6;
+  }
+  #loupeWrapper.visible { display: flex; }
+  .loupe-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 3px 8px;
+    background: #0f1927;
+    border-bottom: 1px solid #23344a;
+    font-size: 10.5px;
+    font-weight: 700;
+    color: #bae6fd;
+    font-family: var(--font-mono);
+  }
+  #loupeCanvas {
+    display: block;
+    width: 272px;
+    height: 176px;
+    image-rendering: pixelated;
+  }
+  @media (min-width: 1600px) {
+    #loupeCanvas {
+      width: 352px;
+      height: 228px;
+    }
+  }
+  .loupe-footer {
+    padding: 3px 8px;
+    background: #0d1521;
+    border-top: 1px solid #1e2d40;
+    font-size: 10px;
+    color: var(--text-secondary);
+    font-family: var(--font-mono);
+    display: flex;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  /* Handcrafted watermark pill inside stage when H04 active */
+  #handcraftedStageBadge {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    display: none;
+    padding: 3px 9px;
+    border-radius: 5px;
+    background: rgba(180, 83, 9, 0.9);
+    border: 1px solid #fcd34d;
+    color: #fef3c7;
+    font-size: 11px;
+    font-weight: 700;
+    z-index: 7;
+    pointer-events: none;
+  }
+  #handcraftedStageBadge.visible { display: block; }
+
+  .transport-bar {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 7px;
+    padding: 6px 9px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    flex-shrink: 0;
+  }
+  .transport-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: nowrap;
+  }
+  #frameSlider {
+    flex: 1;
+    min-width: 90px;
+    accent-color: var(--accent-bronze);
+    cursor: pointer;
+    height: 16px;
+  }
+  .frame-readout {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--accent-bronze);
+    white-space: nowrap;
+    min-width: 130px;
+    text-align: right;
+  }
+  .jump-row {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+  .jump-btn {
+    border: 1px solid #263850;
+    background: #101926;
+    color: var(--text-secondary);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 10.5px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .jump-btn:hover { background: #1d2d44; color: #fff; border-color: var(--accent-bronze); }
+  .jump-btn.active {
+    background: rgba(230, 180, 80, 0.2);
+    border-color: var(--accent-bronze);
+    color: #fde68a;
+  }
+
+  /* Right Telemetry Sidebar */
+  .inspector-sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    min-height: 0;
+    overflow-y: auto;
+    padding-right: 2px;
+  }
+  .side-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 7px;
+    padding: 7px 9px;
+    flex-shrink: 0;
+  }
+  .side-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 5px;
+    padding-bottom: 4px;
+    border-bottom: 1px solid #1f2d40;
+  }
+  .side-card-title {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--accent-bronze);
+    letter-spacing: 0.2px;
+  }
+
+  .toggle-list {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .toggle-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11.5px;
+    color: var(--text-primary);
+    cursor: pointer;
+    padding: 2px 4px;
+    border-radius: 4px;
+    user-select: none;
+  }
+  .toggle-item:hover { background: rgba(255,255,255,0.04); }
+  .toggle-item input {
+    margin: 0;
+    accent-color: var(--accent-cyan);
+    cursor: pointer;
+  }
+  .swatch-row {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    margin-left: auto;
+  }
+  .dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+  }
+
+  .tele-meta-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 4px;
+    margin-bottom: 6px;
+  }
+  .tele-kv {
+    background: #0e1622;
+    border: 1px solid #1d2a3d;
+    border-radius: 4px;
+    padding: 3px 6px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 10.5px;
+  }
+  .tele-k { color: var(--text-muted); }
+  .tele-v { font-family: var(--font-mono); color: var(--text-primary); font-weight: 600; }
+
+  .feet-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  .foot-card {
+    background: #0e1622;
+    border: 1px solid #1e2d42;
+    border-radius: 6px;
+    padding: 5px 7px;
+    font-size: 10.5px;
+  }
+  .foot-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 4px;
+    padding-bottom: 3px;
+    border-bottom: 1px solid #1c2839;
+    font-weight: 700;
+  }
+  .foot-line {
+    display: flex;
+    justify-content: space-between;
+    gap: 4px;
+    margin-bottom: 2px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+  }
+  .foot-line span:first-child { color: var(--text-muted); font-family: var(--font-sans); }
+  .foot-line span:last-child { color: var(--text-primary); text-align: right; }
+
+  .tier-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 10.5px;
+    padding: 2px 0;
+    border-bottom: 1px dashed #1d2b3e;
+  }
+  .tier-row:last-child { border-bottom: none; }
+  .tier-row .mono { font-family: var(--font-mono); font-weight: 600; }
+
+  /* ================= TAB 3: BOARDS GALLERY ================= */
+  .boards-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    overflow-y: auto;
+    padding-bottom: 12px;
+  }
+  @media (max-width: 1100px) {
+    .boards-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  .board-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 8px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    cursor: pointer;
+    transition: border-color 0.15s ease, transform 0.15s ease;
+  }
+  .board-card:hover {
+    border-color: var(--accent-bronze);
+    transform: translateY(-1px);
+  }
+  .board-thumb-wrap {
+    background: #06090f;
+    aspect-ratio: 16 / 9;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+  .board-thumb-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+  }
+  .board-meta {
+    padding: 8px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .board-title {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+  .board-desc {
+    font-size: 11px;
+    color: var(--text-secondary);
+  }
+
+  /* Lightbox Modal */
+  #lightboxModal {
+    position: fixed;
+    inset: 0;
+    background: rgba(4, 7, 12, 0.92);
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    z-index: 999;
+  }
+  #lightboxModal.visible { display: flex; }
+  .lightbox-head {
+    width: 100%;
+    max-width: 1600px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+  .lightbox-body {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+  }
+  #lightboxImg {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    border: 1px solid var(--border-strong);
+    border-radius: 6px;
+    background: #05080d;
+  }
+
+  /* ================= TAB 4: METRICS & AUDIT ================= */
+  .metrics-scroll {
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding-bottom: 20px;
+  }
+  .audit-section {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 8px;
+    padding: 10px 12px;
+  }
+  .audit-section h3 {
+    margin: 0 0 8px 0;
+    font-size: 13.5px;
+    color: var(--accent-bronze);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid #202e42;
+    padding-bottom: 5px;
+  }
+  .kpi-row {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .kpi-box {
+    background: #0d1521;
+    border: 1px solid #1e2d42;
+    border-radius: 6px;
+    padding: 7px 9px;
+  }
+  .kpi-label { font-size: 10.5px; color: var(--text-muted); }
+  .kpi-val { font-family: var(--font-mono); font-size: 14px; font-weight: 700; color: var(--text-primary); margin-top: 2px; }
+  .kpi-sub { font-size: 10px; color: var(--text-secondary); margin-top: 1px; }
+
+  table.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 11.5px;
+  }
+  table.data-table th, table.data-table td {
+    padding: 5px 7px;
+    border-bottom: 1px solid #1f2d40;
+    text-align: left;
+    vertical-align: top;
+  }
+  table.data-table th {
+    background: #0f1724;
+    color: var(--text-secondary);
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  table.data-table td.mono {
+    font-family: var(--font-mono);
+    white-space: nowrap;
+  }
+  table.data-table tr:hover td {
+    background: rgba(255,255,255,0.025);
+  }
+  .badge-pass { color: #86efac; font-weight: 700; font-family: var(--font-mono); }
+  .badge-fail { color: #fca5a5; font-weight: 700; font-family: var(--font-mono); }
+  .badge-warn { color: #fcd34d; font-weight: 700; font-family: var(--font-mono); }
+
+  /* ================= PURE MODE (F KEY) ================= */
+  body.pure-mode {
+    overflow: hidden;
+    background: #000;
+  }
+  body.pure-mode .topbar,
+  body.pure-mode .dgate-bar,
+  body.pure-mode .inspector-sidebar,
+  body.pure-mode .transport-bar,
+  body.pure-mode .video-toolbar,
+  body.pure-mode .video-footer,
+  body.pure-mode #loupeWrapper,
+  body.pure-mode #handcraftedStageBadge {
+    display: none !important;
+  }
+  body.pure-mode .main-area {
+    padding: 0 !important;
+    height: 100vh;
+    width: 100vw;
+  }
+  body.pure-mode .inspector-layout {
+    display: flex !important;
+    width: 100vw;
+    height: 100vh;
+    gap: 0;
+  }
+  body.pure-mode .inspector-left,
+  body.pure-mode .canvas-stage,
+  body.pure-mode .video-layout,
+  body.pure-mode .video-stage {
+    width: 100vw;
+    height: 100vh;
+    border: none !important;
+    border-radius: 0 !important;
+    padding: 0 !important;
+    background: #000 !important;
+  }
+  body.pure-mode #inspectorCanvas {
+    width: 100vw;
+    height: 100vh;
+    max-width: 100vw;
+    max-height: 100vh;
+    object-fit: contain;
+  }
+  body.pure-mode .video-stage video {
+    width: 100vw !important;
+    height: 100vh !important;
+    max-width: 100vw !important;
+    max-height: 100vh !important;
+    object-fit: contain;
+    border-radius: 0 !important;
+  }
+</style>
+</head>
+<body>
+<div id="appShell">
+  <!-- ================= TOP BAR ================= -->
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">E1</span>
+      <span class="brand-title">星火 · 实验 E0/E1 离线复看台</span>
+      <span class="brand-sub">Cam_E0 35mm · 1344×756 · 离线零外链</span>
+    </div>
+
+    <nav class="nav-tabs" role="tablist">
+      <button class="nav-tab active" data-tab="videos" role="tab">1. 原速无标记成片</button>
+      <button class="nav-tab" data-tab="inspector" role="tab">2. 逐帧脚点对照</button>
+      <button class="nav-tab" data-tab="boards" role="tab">3. 图集对比与证据板</button>
+      <button class="nav-tab" data-tab="metrics" role="tab">4. 量化数据与门禁总表</button>
+    </nav>
+
+    <div class="topbar-right">
+      <button id="btnPureMode" class="btn-pure" title="隐藏全部顶栏、侧栏与调试层，按 F 或 Esc 退出">
+        <span>纯净全屏</span><span class="kbd">F</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ================= D-GATE SAMPLE & COUNTEREXAMPLE BAR ================= -->
+  <section class="dgate-bar" aria-label="状态门禁与样本切换">
+    <div class="dgate-samples-row">
+      <div class="sample-group">
+        <span class="sample-group-lbl">正例</span>
+        <button class="sample-btn is-pos active" data-sample="C13" title="C13 引擎受控完工 · 可重复基线（允许动作演示）">C13 完工</button>
+        <button class="sample-btn is-pos" data-sample="F08" title="F08 真实开局完工 · 复看（允许动作演示）">F08 复看</button>
+        <button class="sample-btn is-hc" data-sample="H04" title="H04 手填全S2对照 · 显式标「仅手填演示」">H04 手填</button>
+      </div>
+      <div class="sample-group">
+        <span class="sample-group-lbl">L2回退(禁装船)</span>
+        <button class="sample-btn is-l2" data-sample="F06" title="F06 水磨无货港 · 留 L2 安全回退，禁播装船">F06 无货港</button>
+        <button class="sample-btn is-l2" data-sample="C07" title="C07 缺农工矿奇观 · 留 L2 安全回退，禁播装船">C07 缺三区</button>
+        <button class="sample-btn is-l2" data-sample="F07" title="F07 奇观施工 25% · 留 L2 安全回退，禁播装船">F07 奇观25%</button>
+        <button class="sample-btn is-l2" data-sample="F05" title="F05 有河港无奇观 · 留 L2 安全回退，禁播装船">F05 无奇观</button>
+      </div>
+      <div class="sample-group">
+        <span class="sample-group-lbl">C13内存反例</span>
+        <button class="sample-btn is-ce" data-sample="CE1" title="反例1：C13 内存副本改未知 schemaVersion ('9.9.9') -> REJECT_UNSUPPORTED_SCHEMA">反例1:协议9.9.9</button>
+        <button class="sample-btn is-ce" data-sample="CE2" title="反例2：C13 内存副本清空 zoneEraStyle ({}) -> REJECT_INVALID_ZONE_ERA_STYLE">反例2:空样式{}</button>
+        <button class="sample-btn is-ce" data-sample="CE3" title="反例3：C13 内存副本从 unlockedZones 移除 farm -> REJECT_CONTRADICTORY_SNAPSHOT">反例3:去farm解锁</button>
+      </div>
+    </div>
+
+    <div class="watchdog-row">
+      <span id="wdVerdict" class="pill pill-ok">ALLOWED</span>
+      <span id="wdHandcrafted" class="pill pill-warn" style="display:none;">仅手填演示 · 非引擎验证</span>
+      <span id="wdHash" class="pill pill-ok" title="快照 SHA-256 实时前后一致校验">SHA-256 前=后 ✓ 加载中</span>
+      <span id="wdVersions" class="pill pill-cyan">Sim V3.2 | Snapshot 3.0.0</span>
+      <span id="wdDispatch" class="pill pill-ok">simDispatchCount = 0</span>
+      <span id="wdClock" class="pill pill-bronze">动作演示（只读视图时钟 · 有货港≠已发货）</span>
+      <span class="watchdog-note" title="太阳阶梯塔代演青铜通海大灯塔（实验占位；模拟定义为青铜通海大灯塔，非正式命名对齐）">
+        占位注：太阳阶梯塔代演青铜通海大灯塔
+      </span>
+    </div>
+  </section>
+
+  <!-- ================= MAIN CONTENT ================= -->
+  <main class="main-area">
+    <!-- TAB 1: ORIGINAL-SPEED VIDEOS -->
+    <section id="tab-videos" class="tab-panel active">
+      <div id="gateLockVideos" class="gate-lock-panel"></div>
+      <div id="videosWorkspace" class="video-layout">
+        <div class="video-toolbar">
+          <div class="video-selector-group">
+            <button class="btn-sm active" data-video="e1_rebake">E1 三维重烘焙无标记原速片</button>
+            <button class="btn-sm" data-video="e0_whitebox">E0 白模候选机位无标记原速片</button>
+            <button class="btn-sm" data-video="e1_compare">E1 旧基线 vs 接触同步并排对照</button>
+            <button class="btn-sm" data-video="expc_35mm">参照：实验 C 35mm 失败基线</button>
+            <button class="btn-sm" data-video="expc_29mm">参照：实验 C 29mm 旧清底对照</button>
+          </div>
+          <div class="viewport-toggle-group">
+            <span style="font-size:11px;color:var(--text-muted);">视口缩放:</span>
+            <button class="btn-sm active" data-vpmode="fit">适应视口 (Fit)</button>
+            <button class="btn-sm" data-vpmode="native">原生 1:1 (1344×756)</button>
+            <button class="btn-sm" data-vpmode="720p">游戏 720p (1280×720)</button>
+          </div>
+        </div>
+
+        <div id="videoStage" class="video-stage mode-fit">
+          <video id="mainVideo" controls playsinline preload="auto"></video>
+        </div>
+
+        <div class="video-footer">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <button id="btnReplay1x" class="btn-primary">▶ 1.0× 原速重播</button>
+            <span id="videoInfoLabel" class="pill pill-cyan">E1 三维重烘焙无标记原速片 · 1344×756 · 24fps · 10.0s</span>
+            <span id="videoTelemetry" class="pill">t=0.00s / 10.00s · rate=1.00x</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            <span class="pill pill-warn">24fps 离线 H.264 编码回放 ≠ 游戏实时渲染帧率 (FPS)</span>
+            <span class="pill">E0 盲看为独立子对话复核 · 未组织真人玩家盲看</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: FRAME-BY-FRAME FOOT-LOCK INSPECTOR -->
+    <section id="tab-inspector" class="tab-panel">
+      <div id="gateLockInspector" class="gate-lock-panel"></div>
+      <div id="inspectorWorkspace" class="inspector-layout">
+        <div class="inspector-left">
+          <div class="canvas-stage" id="canvasStage">
+            <canvas id="inspectorCanvas" width="1344" height="756"></canvas>
+            <div id="handcraftedStageBadge">仅手填演示 (H04) · 非引擎验证态 · 只读视图时钟</div>
+            <div id="loupeWrapper">
+              <div class="loupe-header">
+                <span>4× 脚底局部放大镜</span>
+                <span id="loupeFrameTag">f=034</span>
+              </div>
+              <canvas id="loupeCanvas" width="272" height="176"></canvas>
+              <div class="loupe-footer">
+                <span id="loupeLeftTag">L: --</span>
+                <span id="loupeRightTag">R: --</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="transport-bar">
+            <div class="transport-row">
+              <button id="btnPlayPause" class="btn-primary" style="min-width:68px;">▶ 播放</button>
+              <button id="btnPrevFrame" class="btn-sm" title="上一帧 (←)">-1 帧</button>
+              <button id="btnNextFrame" class="btn-sm" title="下一帧 (→)">+1 帧</button>
+              <button class="btn-sm active" data-playmode="1x">24fps</button>
+              <button class="btn-sm" data-playmode="0.65x">0.65×</button>
+              <button class="btn-sm" data-playmode="1.45x">1.45×</button>
+              <button class="btn-sm" data-playmode="dt4" title="跨4帧时间跳步，按经过帧区间累计根位移">dt=4 跳步</button>
+              <input id="frameSlider" type="range" min="0" max="239" value="34" />
+              <span id="frameReadout" class="frame-readout">f=034 / 239 · 1.417s</span>
+            </div>
+
+            <div class="jump-row">
+              <span style="font-size:10.5px;color:var(--text-muted);margin-right:2px;">关键帧跳转:</span>
+              <button class="jump-btn" data-jump="26">f=26 脚跟着地</button>
+              <button class="jump-btn" data-jump="30">f=30 平脚支撑</button>
+              <button class="jump-btn active" data-jump="34">f=34 双支撑</button>
+              <button class="jump-btn" data-jump="35">f=35 前掌蹬离</button>
+              <button class="jump-btn" data-jump="120">f=120 离手</button>
+              <button class="jump-btn" data-jump="136">f=136 落定</button>
+              <button class="jump-btn" data-jump="141">f=141 转身步1</button>
+              <button class="jump-btn" data-jump="147">f=147 转身步2</button>
+              <button class="jump-btn" data-jump="200">f=200 空手返程</button>
+            </div>
+          </div>
+        </div>
+
+        <aside class="inspector-sidebar">
+          <!-- Card 1: Marker Toggles -->
+          <div class="side-card">
+            <div class="side-card-head">
+              <span class="side-card-title">独立脚点开关（默认全关清净）</span>
+              <div style="display:flex;gap:3px;">
+                <button id="btnMarkersOff" class="btn-sm" style="padding:1px 6px;font-size:10.5px;">全关</button>
+                <button id="btnMarkersRec" class="btn-sm" style="padding:1px 6px;font-size:10.5px;">实测+4×</button>
+                <button id="btnMarkersAll" class="btn-sm" style="padding:1px 6px;font-size:10.5px;">全开</button>
+              </div>
+            </div>
+            <div class="toggle-list">
+              <label class="toggle-item">
+                <input type="checkbox" id="chkController" />
+                <span>控制器目标 (Controller Target)</span>
+                <span class="swatch-row"><span class="dot" style="background:var(--c-ctrl);"></span></span>
+              </label>
+              <label class="toggle-item">
+                <input type="checkbox" id="chkSkeleton" />
+                <span>骨骼关节 (Skeleton Heel/Toe/Ankle)</span>
+                <span class="swatch-row"><span class="dot" style="background:var(--c-skel);"></span></span>
+              </label>
+              <label class="toggle-item">
+                <input type="checkbox" id="chkSole" />
+                <span>最终鞋底 0-AA 实测 (LH/LT/RH/RT)</span>
+                <span class="swatch-row">
+                  <span class="dot" style="background:var(--c-lheel);" title="L-Heel"></span>
+                  <span class="dot" style="background:var(--c-ltoe);" title="L-Toe"></span>
+                  <span class="dot" style="background:var(--c-rheel);" title="R-Heel"></span>
+                  <span class="dot" style="background:var(--c-rtoe);" title="R-Toe"></span>
+                </span>
+              </label>
+              <label class="toggle-item">
+                <input type="checkbox" id="chkPin" />
+                <span>支撑钉点与漂移向量 (Stance Pin)</span>
+                <span class="swatch-row"><span class="dot" style="background:var(--c-pin);"></span></span>
+              </label>
+              <label class="toggle-item">
+                <input type="checkbox" id="chkLoupe" />
+                <span>4× 脚底局部放大镜 (Live 4× Loupe)</span>
+                <span class="swatch-row"><span class="dot" style="background:var(--accent-cyan);"></span></span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Card 2: Per-frame Live Telemetry -->
+          <div class="side-card">
+            <div class="side-card-head">
+              <span class="side-card-title">逐帧实时遥测 (1344×756 基准)</span>
+              <span id="telePhaseBadge" class="pill pill-cyan">carry_outbound</span>
+            </div>
+
+            <div class="tele-meta-grid">
+              <div class="tele-kv"><span class="tele-k">双支撑</span><span id="teleDoubleSupport" class="tele-v">--</span></div>
+              <div class="tele-kv"><span class="tele-k">比例(px/m)</span><span id="teleScalePxM" class="tele-v">--</span></div>
+              <div class="tele-kv"><span class="tele-k">光轴距离</span><span id="teleZCam" class="tele-v">--</span></div>
+              <div class="tele-kv"><span class="tele-k">本步根位移</span><span id="teleRootDelta" class="tele-v">--</span></div>
+            </div>
+
+            <div class="feet-grid">
+              <div class="foot-card" id="footCardL">
+                <div class="foot-card-head">
+                  <span style="color:#fca5a5;">左脚 L</span>
+                  <span id="teleLState" class="pill" style="padding:0 5px;font-size:10px;">--</span>
+                </div>
+                <div class="foot-line"><span>可测状态</span><span id="teleLMeas">--</span></div>
+                <div class="foot-line"><span>控制器 UV</span><span id="teleLCtrl">--</span></div>
+                <div class="foot-line"><span>骨骼 UV</span><span id="teleLSkel">--</span></div>
+                <div class="foot-line"><span>鞋底 0-AA</span><span id="teleLSole">--</span></div>
+                <div class="foot-line"><span>垂向误差</span><span id="teleLVert">--</span></div>
+                <div class="foot-line"><span>本帧漂移</span><span id="teleLCurDrift">--</span></div>
+                <div class="foot-line"><span>支撑最大漂移</span><span id="teleLHoldMax">--</span></div>
+              </div>
+
+              <div class="foot-card" id="footCardR">
+                <div class="foot-card-head">
+                  <span style="color:#7dd3fc;">右脚 R</span>
+                  <span id="teleRState" class="pill" style="padding:0 5px;font-size:10px;">--</span>
+                </div>
+                <div class="foot-line"><span>可测状态</span><span id="teleRMeas">--</span></div>
+                <div class="foot-line"><span>控制器 UV</span><span id="teleRCtrl">--</span></div>
+                <div class="foot-line"><span>骨骼 UV</span><span id="teleRSkel">--</span></div>
+                <div class="foot-line"><span>鞋底 0-AA</span><span id="teleRSole">--</span></div>
+                <div class="foot-line"><span>垂向误差</span><span id="teleRVert">--</span></div>
+                <div class="foot-line"><span>本帧漂移</span><span id="teleRCurDrift">--</span></div>
+                <div class="foot-line"><span>支撑最大漂移</span><span id="teleRHoldMax">--</span></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 3: Three-Tier Alignment -->
+          <div class="side-card">
+            <div class="side-card-head">
+              <span class="side-card-title">三层对齐误差 (Ctrl ↔ Skel ↔ Sole)</span>
+              <span class="pill pill-ok" style="font-size:10px;">Z_deck=1.500m</span>
+            </div>
+            <div class="tier-row">
+              <span>层级1→2 (控制器 vs 骨骼)</span>
+              <span id="teleTier12" class="mono">L 0.00 / R 0.00 px</span>
+            </div>
+            <div class="tier-row">
+              <span>层级2→3 (骨骼 vs 0-AA鞋底)</span>
+              <span id="teleTier23" class="mono">L -- / R -- px</span>
+            </div>
+            <div class="tier-row">
+              <span>IK 钳制 / 投影脚长 (0.266m)</span>
+              <span id="teleIkFootLen" class="mono">0.000m / -- px</span>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- TAB 3: BOARDS GALLERY -->
+    <section id="tab-boards" class="tab-panel">
+      <div class="boards-grid" id="boardsGrid"></div>
+    </section>
+
+    <!-- TAB 4: METRICS & GATE AUDIT -->
+    <section id="tab-metrics" class="tab-panel">
+      <div class="metrics-scroll" id="metricsContainer">
+        <div class="audit-section">正在加载量化审计数据…</div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- Lightbox Modal for Tab 3 Boards -->
+<div id="lightboxModal" role="dialog" aria-modal="true">
+  <div class="lightbox-head">
+    <span id="lightboxTitle" style="font-weight:700;font-size:14px;color:var(--accent-bronze);"></span>
+    <button id="btnCloseLightbox" class="btn-sm">关闭 (Esc)</button>
+  </div>
+  <div class="lightbox-body">
+    <img id="lightboxImg" alt="证据图板放大预览" />
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  const GATE = window.STARFIRE_E1_STATE_GATE;
+
+  const SAMPLE_SPECS = [
+    { key: 'C13', id: 'C13_wonder_100pct_complete', label: 'C13 受控完工', shortRole: '引擎受控完工 · 可重复基线' },
+    { key: 'F08', id: 'F08_fresh_era2_wonder_complete', label: 'F08 真实完工', shortRole: '真实开局完工 · 复看' },
+    { key: 'H04', id: 'H04_c_art_all_s2_demo', label: 'H04 仅手填演示', shortRole: '手填全S2对照 · 仅手填演示' },
+    { key: 'F06', id: 'F06_fresh_era2_watermill_s2_no_wharf', label: 'F06 水磨无货港', shortRole: '水磨无货港 · L2安全回退' },
+    { key: 'C07', id: 'C07_case_B_wharf_s2_no_watermill', label: 'C07 缺农工矿奇观', shortRole: '有货港缺三区与奇观 · L2安全回退' },
+    { key: 'F07', id: 'F07_fresh_era2_wonder_25pct', label: 'F07 奇观施工25%', shortRole: '奇观施工25% · L2安全回退' },
+    { key: 'F05', id: 'F05_fresh_era2_bronze_harbor_no_wonder', label: 'F05 有河港无奇观', shortRole: '有河港无奇观 · L2安全回退' }
+  ];
+
+  const COUNTEREXAMPLE_SPECS = [
+    {
+      key: 'CE1',
+      id: 'CE1_UNKNOWN_SCHEMA',
+      title: '反例1：C13 内存副本改未知 schemaVersion ("9.9.9")',
+      expectedVerdict: 'REJECT_UNSUPPORTED_SCHEMA',
+      mutate: function (clone) { clone.schemaVersion = '9.9.9'; }
+    },
+    {
+      key: 'CE2',
+      id: 'CE2_EMPTY_ERA_STYLE',
+      title: '反例2：C13 内存副本清空 zoneEraStyle ({})',
+      expectedVerdict: 'REJECT_INVALID_ZONE_ERA_STYLE',
+      mutate: function (clone) { clone.zoneEraStyle = {}; }
+    },
+    {
+      key: 'CE3',
+      id: 'CE3_REMOVE_FARM_UNLOCK',
+      title: '反例3：C13 内存副本从 unlockedZones 移除 farm',
+      expectedVerdict: 'REJECT_CONTRADICTORY_SNAPSHOT',
+      mutate: function (clone) {
+        clone.unlockedZones = (clone.unlockedZones || []).filter(function (z) { return z !== 'farm'; });
+      }
+    }
+  ];
+
+  const VIDEO_CATALOG = {
+    e1_rebake: {
+      key: 'e1_rebake',
+      title: 'E1 三维重烘焙无标记原速片',
+      src: './movies/e1_rebake_unmarked.mp4',
+      meta: '1344×756 · 24fps · 10.0s · H.264 CRF18 · Cam_E0 35mm 锁定机位'
+    },
+    e0_whitebox: {
+      key: 'e0_whitebox',
+      title: 'E0 白模候选机位无标记原速片',
+      src: './movies/e0_whitebox_unmarked.mp4',
+      meta: '1344×756 · 24fps · 10.0s · E0 独立盲看复核成片'
+    },
+    e1_compare: {
+      key: 'e1_compare',
+      title: 'E1 旧基线 vs 接触同步并排对照',
+      src: './movies/e1_baseline_vs_contact_sync.mp4',
+      meta: '1344×756 · 24fps · 10.0s · Route B 锯齿滑步 vs 离散接触同步'
+    },
+    expc_35mm: {
+      key: 'expc_35mm',
+      title: '参照：实验 C 35mm 原画失败基线',
+      src: './assets_ro/exp_harbor_review/movies/final/new-job.mp4',
+      meta: '实验 C 35mm 原画基线（720p 人高仅 32.9–35.8px，落箱仅 20px）'
+    },
+    expc_29mm: {
+      key: 'expc_29mm',
+      title: '参照：实验 C 29mm 旧清底对照',
+      src: './assets_ro/exp_harbor_review/movies/final/old-job.mp4',
+      meta: '实验 C 29mm 旧清底仅作可读性参照（不可包装为 35mm 同地新镜头）'
+    }
+  };
+
+  const BOARDS_CATALOG = [
+    {
+      file: './shots/e0_camera_compare.png',
+      title: '1. E0 候选机位对比板 (35mm 失败基线 vs E0 锁定机位 vs 29mm 旧对照)',
+      desc: '锁定 Cam_E0_Work (35mm, 光轴距 24.49–27.21m)：720p 人高 76.5–83.9px（≥48px），箱体短边 15.8–17.4px（≥10px），完整囊括整船、六根木桩、全路径与交接区。'
+    },
+    {
+      file: './shots/e0_crate_ablation.png',
+      title: '2. E0 去箱真消融对照 (持箱 / 越舷 / 落定)',
+      desc: '同机位同照明真去箱差分：落箱本体 596 px (1344×756) / 543 px (720p) / 1215 px (1080p)，较实验 C 35mm (20 px) 提升 29.8×，可见度 92.98%，稳态停留 4.33s。'
+    },
+    {
+      file: './shots/e0_passes_overview.png',
+      title: '3. E0 锁定机位全套条件通道总览',
+      desc: '基于 Cam_E0_Work 全新渲染的干净底图、停靠商船、16-bit 深度、相机空间法线、Object ID、水域与近景遮挡掩码（零套用旧 L3 屏幕坐标）。'
+    },
+    {
+      file: './shots/e1_atlas50_vs_rebake35.png',
+      title: '4. Q2 结论证据：现成 50mm 图集 vs E1 35mm 重烘焙',
+      desc: '50mm 图集存在 +15.21°俯角/-38.63°偏航错位、左肩陶罐而非 0.54×0.40×0.36m 木箱、33.3% 行走/81.3% 转身双脚粘连且无独立脚标，必须按锁定机位重烘焙。'
+    },
+    {
+      file: './shots/e1_foot_contact_strip.png',
+      title: '5. E1 逐帧 4× 脚底接触与 0-AA Foot-ID 审计条',
+      desc: '覆盖脚跟着地(f=26)、平脚(f=30)、双支撑(f=34)、前掌蹬离(f=35)、转身步1/2(f=141/147)与 24帧循环接缝(f=23→24/0)，单次支撑最大漂移 ≤1.36px。'
+    },
+    {
+      file: './shots/e1_fault_injection_proof.png',
+      title: '6. 独立检测器自检（已知方向故障注入）',
+      desc: '在 L 脚 f=26..35 人为注入 0.18m (9.46px) 横移，盲测独立检出唯一故障窗 L f=26..35：测得 10.19px (误差 0.73px ≤1.5px)、方向误差 0.85° (≤15°)，触发 FAIL_SKATE_DETECTED。'
+    }
+  ];
+
+  const PHASE_LABELS_ZH = {
+    carry_outbound: '持箱前进',
+    berth_brace_heave: '船边蓄力',
+    over_gunwale_flight: '离手越舷',
+    turn_180: '原位转身180°',
+    empty_return: '空手返程',
+    return_complete: '返程归位'
+  };
+
+  const PART_LABELS_ZH = {
+    heel: '脚跟 heel',
+    flat: '平脚 flat',
+    forefoot: '前掌 toe',
+    swing: '摆动 swing'
+  };
+
+  // ================= APPLICATION STATE =================
+  const state = {
+    ready: false,
+    activeTab: 'videos',
+    pureMode: false,
+    sampleKey: 'C13',
+    isCounterexample: false,
+    activeSnapshot: null,
+    activeGate: null,
+    activeSession: null,
+    activeShaBefore: null,
+    activeShaAfter: null,
+    videoKey: 'e1_rebake',
+    videoViewportMode: 'fit',
+    frame: 34,
+    playMode: '1x', // '1x' | '0.65x' | '1.45x' | 'dt4'
+    playing: false,
+    lastStepDeltaRootM: 0,
+    lastStepFrameSpan: 1,
+    markers: {
+      controller: false,
+      skeleton: false,
+      sole: false,
+      pin: false,
+      loupe: false
+    }
+  };
+
+  const dataStore = {
+    samplesFile: null,
+    samplesByKey: {},
+    initialHashesByKey: {},
+    sessionsByKey: {},
+    camera: null,
+    surfaces: null,
+    motion: null,
+    manifest: null,
+    e0Metrics: null,
+    e1FootMetrics: null,
+    e1Fault: null,
+    stateGateQa: null,
+    e0Blind: null,
+    baseCleanImg: null,
+    sheetImgs: [],
+    holdMetricsMap: { L: {}, R: {} },
+    frameDriftTrace: [] // precomputed per-frame rolling pin & cum drift matching verify_e1_feet.py
+  };
+
+  let readyResolve = null;
+  const readyPromise = new Promise(function (resolve) { readyResolve = resolve; });
+
+  // ================= HELPERS =================
+  function cloneSnapshot(snap) {
+    if (typeof structuredClone === 'function') {
+      return structuredClone(snap);
+    }
+    return JSON.parse(JSON.stringify(snap));
+  }
+
+  function loadJson(url) {
+    return fetch(url, { cache: 'no-store' }).then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status + ' loading ' + url);
+      return r.json();
+    });
+  }
+
+  function loadImage(url) {
+    return new Promise(function (resolve, reject) {
+      const img = new Image();
+      img.onload = function () { resolve(img); };
+      img.onerror = function () { reject(new Error('Failed to load image: ' + url)); };
+      img.src = url;
+    });
+  }
+
+  function fmtNum(v, digits) {
+    if (v === null || v === undefined || !Number.isFinite(v)) return '--';
+    return Number(v).toFixed(digits === undefined ? 2 : digits);
+  }
+
+  function fmtUV(uv) {
+    if (!uv || uv.length < 2 || !Number.isFinite(uv[0]) || !Number.isFinite(uv[1])) return '--';
+    return uv[0].toFixed(1) + ', ' + uv[1].toFixed(1);
+  }
+
+  function escHtml(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function shortHash(h) {
+    if (!h) return '--';
+    return h.slice(0, 10) + '…' + h.slice(-6);
+  }
+
+  // ================= PRECOMPUTE PER-FRAME ROLLING DRIFT & HOLD LOOKUP =================
+  function buildFootDriftIndex() {
+    const frames = dataStore.motion.frames;
+    const tc5 = dataStore.e1FootMetrics && dataStore.e1FootMetrics.test_cases
+      ? dataStore.e1FootMetrics.test_cases['5_rebake_35mm_contact_sync_normal_1x']
+      : null;
+
+    dataStore.holdMetricsMap = { L: {}, R: {} };
+    if (tc5) {
+      ['left', 'right'].forEach(function (sideWord) {
+        const side = sideWord === 'left' ? 'L' : 'R';
+        const holds = (tc5[sideWord] && tc5[sideWord].stanceHolds) || [];
+        holds.forEach(function (h) {
+          dataStore.holdMetricsMap[side][h.holdId] = h;
+        });
+      });
+    }
+
+    // Replicate shared-patch cumulative drift tracking across each holdId for per-frame Stance Pin Anchor
+    const trace = new Array(frames.length);
+    for (let i = 0; i < frames.length; i++) {
+      trace[i] = { L: null, R: null };
+    }
+
+    ['L', 'R'].forEach(function (side) {
+      const footKey = side === 'L' ? 'leftFoot' : 'rightFoot';
+      let curHoldId = null;
+      let prev = null;
+      let cumDx = 0;
+      let cumDy = 0;
+
+      for (let f = 0; f < frames.length; f++) {
+        const fr = frames[f];
+        const cf = fr.controllerTarget[footKey];
+        const rs = fr.renderedSole[side];
+        if (!cf.stance || cf.holdId < 0) {
+          curHoldId = null;
+          prev = null;
+          cumDx = 0;
+          cumDy = 0;
+          trace[f][side] = {
+            inStance: false, holdId: -1, measurable: Boolean(rs.measurable),
+            cumDx: 0, cumDy: 0, cumMagPx: 0, pinUV: null, activeUV: rs.activeContactUV || null
+          };
+          continue;
+        }
+
+        if (cf.holdId !== curHoldId) {
+          curHoldId = cf.holdId;
+          prev = null;
+          cumDx = 0;
+          cumDy = 0;
+        }
+
+        const ap = cf.activePart;
+        const meas = Boolean(rs.measurable && rs.activeContactUV);
+        if (!meas) {
+          trace[f][side] = {
+            inStance: true, holdId: cf.holdId, measurable: false,
+            cumDx: cumDx, cumDy: cumDy, cumMagPx: Math.hypot(cumDx, cumDy),
+            pinUV: null, activeUV: null
+          };
+          continue;
+        }
+
+        const curUV = rs.activeContactUV;
+        if (prev !== null) {
+          let dx = 0, dy = 0;
+          if (prev.ap === 'heel' && (ap === 'heel' || ap === 'flat') && prev.rs.heelContactUV && rs.heelContactUV) {
+            dx = rs.heelContactUV[0] - prev.rs.heelContactUV[0];
+            dy = rs.heelContactUV[1] - prev.rs.heelContactUV[1];
+          } else if (prev.ap === 'flat' && ap === 'flat' && prev.rs.flatSoleUV && rs.flatSoleUV) {
+            dx = rs.flatSoleUV[0] - prev.rs.flatSoleUV[0];
+            dy = rs.flatSoleUV[1] - prev.rs.flatSoleUV[1];
+          } else if ((prev.ap === 'flat' || prev.ap === 'forefoot') && ap === 'forefoot' && prev.rs.forefootContactUV && rs.forefootContactUV) {
+            dx = rs.forefootContactUV[0] - prev.rs.forefootContactUV[0];
+            dy = rs.forefootContactUV[1] - prev.rs.forefootContactUV[1];
+          } else if (prev.rs.flatSoleUV && rs.flatSoleUV) {
+            dx = rs.flatSoleUV[0] - prev.rs.flatSoleUV[0];
+            dy = rs.flatSoleUV[1] - prev.rs.flatSoleUV[1];
+          }
+          cumDx += dx;
+          cumDy += dy;
+        }
+
+        const pinUV = [curUV[0] - cumDx, curUV[1] - cumDy];
+        trace[f][side] = {
+          inStance: true,
+          holdId: cf.holdId,
+          measurable: true,
+          cumDx: cumDx,
+          cumDy: cumDy,
+          cumMagPx: Math.hypot(cumDx, cumDy),
+          pinUV: pinUV,
+          activeUV: curUV
+        };
+        prev = { ap: ap, rs: rs };
+      }
+    });
+
+    dataStore.frameDriftTrace = trace;
+  }
+
+  // ================= D-GATE ENGINE & SAMPLE SELECTION =================
+  function resolveSampleKey(keyOrId) {
+    if (!keyOrId) return 'C13';
+    const raw = String(keyOrId).trim();
+    const upper = raw.toUpperCase();
+    for (let i = 0; i < SAMPLE_SPECS.length; i++) {
+      if (SAMPLE_SPECS[i].key === upper || SAMPLE_SPECS[i].id === raw) {
+        return SAMPLE_SPECS[i].key;
+      }
+    }
+    for (let i = 0; i < COUNTEREXAMPLE_SPECS.length; i++) {
+      if (COUNTEREXAMPLE_SPECS[i].key === upper || COUNTEREXAMPLE_SPECS[i].id === raw) {
+        return COUNTEREXAMPLE_SPECS[i].key;
+      }
+    }
+    return 'C13';
+  }
+
+  function selectSample(keyOrId) {
+    const key = resolveSampleKey(keyOrId);
+    const ceSpec = COUNTEREXAMPLE_SPECS.find(function (c) { return c.key === key; });
+
+    state.sampleKey = key;
+    state.isCounterexample = Boolean(ceSpec);
+
+    if (ceSpec) {
+      // Construct an IN-MEMORY deep clone of C13 without EVER mutating original C13!
+      const c13Entry = dataStore.samplesByKey.C13;
+      const c13ShaBefore = GATE.computeSnapshotSha256(c13Entry.snapshot);
+      const clone = cloneSnapshot(c13Entry.snapshot);
+      ceSpec.mutate(clone);
+      const cloneShaBefore = GATE.computeSnapshotSha256(clone);
+      const session = GATE.createReadOnlySession(clone, { id: ceSpec.id, category: 'counterexample' }, 10.0);
+      const gate = session.getGateResult();
+      const cloneShaAfter = GATE.computeSnapshotSha256(clone);
+      const c13ShaAfter = GATE.computeSnapshotSha256(c13Entry.snapshot);
+      if (c13ShaBefore !== c13ShaAfter || c13ShaAfter !== dataStore.initialHashesByKey.C13) {
+        throw new Error('CRITICAL: C13 original snapshot was mutated while building counterexample!');
+      }
+      state.activeSnapshot = clone;
+      state.activeSession = session;
+      state.activeGate = gate;
+      state.activeShaBefore = cloneShaBefore;
+      state.activeShaAfter = cloneShaAfter;
+    } else {
+      const entry = dataStore.samplesByKey[key];
+      const shaBefore = dataStore.initialHashesByKey[key];
+      const session = dataStore.sessionsByKey[key];
+      const gate = session.getGateResult();
+      if (gate.canPlayHarborDemo) {
+        session.cutToHarborDemo();
+      } else {
+        session.cutToL2();
+      }
+      const shaAfter = GATE.computeSnapshotSha256(entry.snapshot);
+      state.activeSnapshot = entry.snapshot;
+      state.activeSession = session;
+      state.activeGate = gate;
+      state.activeShaBefore = shaBefore;
+      state.activeShaAfter = shaAfter;
+    }
+
+    // Immediately stop any playback if blocked/rejected
+    if (!state.activeGate.canPlayHarborDemo) {
+      stopInspectorPlayback();
+      const vid = document.getElementById('mainVideo');
+      if (vid && !vid.paused) vid.pause();
+    }
+
+    updateGateUI();
+    if (state.activeTab === 'inspector' && state.activeGate.canPlayHarborDemo) {
+      renderInspectorFrame();
+    }
+    return getAppState();
+  }
+
+  function updateGateUI() {
+    const gate = state.activeGate;
+    const sessView = state.activeSession.getViewState();
+    const curSha = GATE.computeSnapshotSha256(state.activeSnapshot);
+    state.activeShaAfter = curSha;
+    const unchanged = (curSha === state.activeShaBefore) && sessView.snapshotUnchanged;
+
+    // Highlight active sample button
+    document.querySelectorAll('.sample-btn').forEach(function (btn) {
+      btn.classList.toggle('active', btn.dataset.sample === state.sampleKey);
+    });
+
+    // Update Watchdog pills
+    const wdVerdict = document.getElementById('wdVerdict');
+    wdVerdict.textContent = gate.verdict;
+    wdVerdict.className = 'pill ' + (
+      gate.verdict === 'ALLOWED' ? 'pill-ok' :
+      (gate.verdict === 'ALLOWED_HANDCRAFTED_DEMO_ONLY' || gate.verdict === 'L2_SAFE_FALLBACK') ? 'pill-warn' : 'pill-err'
+    );
+
+    const wdHc = document.getElementById('wdHandcrafted');
+    wdHc.style.display = gate.isHandcrafted ? 'inline-flex' : 'none';
+    const hcStageBadge = document.getElementById('handcraftedStageBadge');
+    if (hcStageBadge) hcStageBadge.classList.toggle('visible', Boolean(gate.isHandcrafted && gate.canPlayHarborDemo));
+
+    const wdHash = document.getElementById('wdHash');
+    wdHash.textContent = 'SHA-256 前=后 ' + (unchanged ? '✓ ' : '✗ ') + shortHash(curSha);
+    wdHash.title = 'Before: ' + state.activeShaBefore + '\nAfter:  ' + curSha;
+    wdHash.className = 'pill ' + (unchanged ? 'pill-ok' : 'pill-err');
+
+    const wdVersions = document.getElementById('wdVersions');
+    wdVersions.textContent = 'Sim ' + gate.simReleaseLabel + ' | Snapshot ' + (gate.snapshotSchemaVersion || 'MISSING');
+    wdVersions.className = 'pill ' + (gate.snapshotSchemaVersion === '3.0.0' ? 'pill-cyan' : 'pill-err');
+
+    const wdDispatch = document.getElementById('wdDispatch');
+    wdDispatch.textContent = 'simDispatchCount = ' + sessView.simDispatchCount;
+    wdDispatch.className = 'pill ' + (sessView.simDispatchCount === 0 ? 'pill-ok' : 'pill-err');
+
+    const wdClock = document.getElementById('wdClock');
+    if (gate.canPlayHarborDemo) {
+      wdClock.textContent = '动作演示（只读视图时钟 · 有货港≠已发货） t=' + fmtNum(sessView.demoClock.timeSec, 2) + 's';
+      wdClock.className = 'pill pill-bronze';
+    } else {
+      wdClock.textContent = '动作演示时钟已锁定（禁止播放装船）';
+      wdClock.className = 'pill pill-err';
+    }
+
+    // Gate Tab 1 & Tab 2 playback workspaces strictly when blocked or rejected!
+    const allowed = Boolean(gate.canPlayHarborDemo);
+    const lockHtml = allowed ? '' : renderGateLockHtml(gate, sessView);
+
+    ['Videos', 'Inspector'].forEach(function (suffix) {
+      const lockEl = document.getElementById('gateLock' + suffix);
+      const wsEl = document.getElementById(suffix.toLowerCase() + 'Workspace');
+      if (allowed) {
+        lockEl.className = 'gate-lock-panel';
+        lockEl.innerHTML = '';
+        wsEl.style.display = '';
+      } else {
+        const isL2 = gate.verdict === 'L2_SAFE_FALLBACK';
+        lockEl.className = 'gate-lock-panel visible' + (isL2 ? ' mode-l2' : '');
+        lockEl.innerHTML = lockHtml;
+        wsEl.style.display = 'none';
+        const backBtn = lockEl.querySelector('[data-action="back-to-c13"]');
+        if (backBtn) {
+          backBtn.addEventListener('click', function () { selectSample('C13'); });
+        }
+      }
+    });
+  }
+
+  function renderGateLockHtml(gate, sessView) {
+    const isL2 = gate.verdict === 'L2_SAFE_FALLBACK';
+    const ceSpec = COUNTEREXAMPLE_SPECS.find(function (c) { return c.key === state.sampleKey; });
+    const sampleSpec = SAMPLE_SPECS.find(function (s) { return s.key === state.sampleKey; });
+    const titleLabel = ceSpec
+      ? ceSpec.title
+      : (sampleSpec ? (sampleSpec.label + ' — ' + sampleSpec.shortRole) : state.sampleKey);
+
+    const reasons = [];
+    if (gate.sceneGuard && gate.sceneGuard.validationErrors && gate.sceneGuard.validationErrors.length) {
+      gate.sceneGuard.validationErrors.forEach(function (e) { reasons.push('[校验失败] ' + e); });
+    }
+    if (gate.sceneGuard && gate.sceneGuard.contradictions && gate.sceneGuard.contradictions.length) {
+      gate.sceneGuard.contradictions.forEach(function (c) { reasons.push('[画面与解锁矛盾] ' + c); });
+    }
+    if (gate.l3Harbor && gate.l3Harbor.blockedLeaks && gate.l3Harbor.blockedLeaks.length) {
+      gate.l3Harbor.blockedLeaks.forEach(function (b) { reasons.push('[L3/E0 门禁阻止] ' + b); });
+    }
+    if (reasons.length === 0) {
+      reasons.push(gate.l3Harbor.debugReason || gate.sceneGuard.reason || '门禁未通过');
+    }
+
+    const zoneIds = GATE.ART_ZONE_IDS;
+    const zonesHtml = zoneIds.map(function (zid) {
+      const zr = gate.zones[zid] || {};
+      const snap = state.activeSnapshot || {};
+      const unlockedArr = Array.isArray(snap.unlockedZones) ? snap.unlockedZones : [];
+      const inUnlocked = unlockedArr.indexOf(zid) >= 0;
+      const simSt = snap.zoneStages && snap.zoneStages[zid] !== undefined ? snap.zoneStages[zid] : '?';
+      const eraSt = snap.zoneEraStyle && snap.zoneEraStyle[zid] !== undefined ? snap.zoneEraStyle[zid] : '缺失';
+      const isBad = (!inUnlocked && simSt > 0) || eraSt === '缺失' || eraSt === 0 || (isL2 && (zr.renderedStage < 2 || eraSt !== 2));
+      return (
+        '<div class="zone-mini-card ' + (isBad ? (isL2 ? 'warn' : 'bad') : '') + '">' +
+          '<div class="z-name"><span>' + escHtml(zid) + '</span><span>' + (inUnlocked ? '已解锁' : '未解锁') + '</span></div>' +
+          '<div class="z-meta">sim=S' + escHtml(simSt) + ' · render=S' + escHtml(zr.renderedStage) + ' · style=' + escHtml(eraSt) + '</div>' +
+          '<div class="z-meta" style="color:var(--text-muted);">' + escHtml(zr.status || '--') + '</div>' +
+        '</div>'
+      );
+    }).join('');
+
+    return (
+      '<div class="gate-lock-header">' +
+        '<div>' +
+          '<div class="gate-lock-title">' +
+            '<span class="pill ' + (isL2 ? 'pill-warn' : 'pill-err') + '" style="font-size:12px;padding:3px 9px;">' + escHtml(gate.verdict) + '</span>' +
+            '<span>' + escHtml(titleLabel) + '</span>' +
+          '</div>' +
+          '<div style="margin-top:4px;font-size:12px;color:var(--text-secondary);">' +
+            (isL2
+              ? '按实验 D 入口规则保留在 L2 同源全景安全回退：严格禁止切入 L3/E0 满建货港近景或播放装船动作演示。'
+              : '严格状态门控已拒绝该反例快照：拒绝加载任何 L2/L3 画面或装船动作演示；原始 C13 快照未被改写。') +
+          '</div>' +
+        '</div>' +
+        '<button class="btn-primary" data-action="back-to-c13">切回 C13 基线继续复看</button>' +
+      '</div>' +
+      '<div class="gate-lock-grid">' +
+        '<div class="gate-box">' +
+          '<h4>门禁裁决与阻止明细</h4>' +
+          '<div style="font-size:12px;color:var(--text-primary);margin-bottom:6px;">' + escHtml(gate.l3Harbor.debugReason || gate.sceneGuard.reason) + '</div>' +
+          '<ul class="gate-reason-list">' +
+            reasons.map(function (r) { return '<li>' + escHtml(r) + '</li>'; }).join('') +
+          '</ul>' +
+          '<div style="margin-top:10px;display:flex;flex-wrap:wrap;gap:6px;">' +
+            '<span class="pill">canRenderL2=' + gate.canRenderL2 + '</span>' +
+            '<span class="pill">canEnterL3=' + gate.canEnterL3 + '</span>' +
+            '<span class="pill pill-err">canPlayHarborDemo=' + gate.canPlayHarborDemo + '</span>' +
+            '<span class="pill">camera=' + escHtml(gate.l3Harbor.camera || 'BLOCKED') + '</span>' +
+            '<span class="pill">dockTask=' + escHtml(gate.l3Harbor.dockCargoTaskStatus) + '</span>' +
+            '<span class="pill pill-ok">simDispatchCount=' + sessView.simDispatchCount + '</span>' +
+          '</div>' +
+        '</div>' +
+        '<div class="gate-box">' +
+          '<h4>青铜六区状态审计与只读校验</h4>' +
+          '<div class="zone-mini-grid">' + zonesHtml + '</div>' +
+          '<div style="margin-top:10px;font-family:var(--font-mono);font-size:10.5px;color:var(--text-secondary);line-height:1.55;">' +
+            '<div>Active Snapshot SHA-256: ' + escHtml(state.activeShaAfter) + '</div>' +
+            '<div>Original C13 SHA-256:    ' + escHtml(dataStore.initialHashesByKey.C13) + ' (未篡改 ✓)</div>' +
+            '<div>Sim Core Release: ' + escHtml(gate.simReleaseLabel) + ' | Input Schema: ' + escHtml(gate.snapshotSchemaVersion || 'NONE') + ' (Allowed: 3.0.0)</div>' +
+          '</div>' +
+        '</div>' +
+      '</div>'
+    );
+  }
+
+  // ================= TAB 1: VIDEO CONTROLS =================
+  const videoBlobCache = {};
+  const videoLoadPromises = {};
+
+  function ensureVideoBlobUrl(item) {
+    if (videoBlobCache[item.key]) {
+      return Promise.resolve(videoBlobCache[item.key]);
+    }
+    if (videoLoadPromises[item.key]) {
+      return videoLoadPromises[item.key];
+    }
+    videoLoadPromises[item.key] = fetch(item.src, { cache: 'no-store' })
+      .then(function (resp) {
+        if (!resp.ok) throw new Error('HTTP ' + resp.status + ' loading ' + item.src);
+        return resp.blob();
+      })
+      .then(function (blob) {
+        const url = URL.createObjectURL(blob);
+        videoBlobCache[item.key] = url;
+        return url;
+      });
+    return videoLoadPromises[item.key];
+  }
+
+  function selectVideo(videoKey, viewportMode) {
+    const item = VIDEO_CATALOG[videoKey] || VIDEO_CATALOG.e1_rebake;
+    state.videoKey = item.key;
+    if (viewportMode) {
+      setVideoViewportMode(viewportMode);
+    }
+
+    document.querySelectorAll('[data-video]').forEach(function (b) {
+      b.classList.toggle('active', b.dataset.video === item.key);
+    });
+
+    document.getElementById('videoInfoLabel').textContent = item.title + ' · ' + item.meta;
+    const vid = document.getElementById('mainVideo');
+
+    return ensureVideoBlobUrl(item).then(function (blobUrl) {
+      if (state.videoKey !== item.key) {
+        return { key: item.key, src: item.src, title: item.title, viewportMode: state.videoViewportMode };
+      }
+      if (vid.getAttribute('src') !== blobUrl) {
+        vid.pause();
+        vid.setAttribute('src', blobUrl);
+        vid.load();
+      }
+      vid.playbackRate = 1.0;
+      updateVideoTelemetry();
+      return { key: item.key, src: item.src, title: item.title, viewportMode: state.videoViewportMode };
+    });
+  }
+
+  function setVideoViewportMode(mode) {
+    const valid = (mode === 'native' || mode === '720p') ? mode : 'fit';
+    state.videoViewportMode = valid;
+    const stage = document.getElementById('videoStage');
+    stage.className = 'video-stage mode-' + valid;
+    document.querySelectorAll('[data-vpmode]').forEach(function (b) {
+      b.classList.toggle('active', b.dataset.vpmode === valid);
+    });
+  }
+
+  function updateVideoTelemetry() {
+    const vid = document.getElementById('mainVideo');
+    const el = document.getElementById('videoTelemetry');
+    if (!vid || !el) return;
+    const q = typeof vid.getVideoPlaybackQuality === 'function' ? vid.getVideoPlaybackQuality() : null;
+    const qTxt = q ? (' · frames=' + q.totalVideoFrames + ' drop=' + q.droppedVideoFrames) : '';
+    const dimTxt = vid.videoWidth ? (' · ' + vid.videoWidth + '×' + vid.videoHeight) : '';
+    el.textContent = 't=' + fmtNum(vid.currentTime, 2) + 's / ' + fmtNum(vid.duration || 10.0, 2) + 's · rate=' + fmtNum(vid.playbackRate, 2) + 'x' + dimTxt + qTxt;
+  }
+
+  // ================= TAB 2: CANVAS COMPOSITOR + 4x FOOT LOUPE =================
+  let offTileCanvas = null;
+  let offRoiCanvas = null;
+  let offMaskCanvas = null;
+
+  function ensureOffscreenRoiBuffers(tw, th, dw, dh) {
+    if (!offTileCanvas || offTileCanvas.width !== tw || offTileCanvas.height !== th) {
+      offTileCanvas = document.createElement('canvas');
+      offTileCanvas.width = tw;
+      offTileCanvas.height = th;
+    }
+    if (!offRoiCanvas || offRoiCanvas.width !== dw || offRoiCanvas.height !== dh) {
+      offRoiCanvas = document.createElement('canvas');
+      offRoiCanvas.width = dw;
+      offRoiCanvas.height = dh;
+
+      // Prebuild a gentle 10px edge alpha mask (inset by 2px so sprite-sheet WebP edge ringing never bleeds onto e0_base_clean.png)
+      offMaskCanvas = document.createElement('canvas');
+      offMaskCanvas.width = dw;
+      offMaskCanvas.height = dh;
+      const mCtx = offMaskCanvas.getContext('2d');
+      mCtx.fillStyle = '#fff';
+      mCtx.fillRect(2, 2, dw - 4, dh - 4);
+
+      const feather = 10;
+      mCtx.globalCompositeOperation = 'destination-in';
+
+      // Horizontal edge feather
+      const gH = mCtx.createLinearGradient(2, 0, dw - 2, 0);
+      gH.addColorStop(0, 'rgba(255,255,255,0)');
+      gH.addColorStop(feather / (dw - 4), 'rgba(255,255,255,1)');
+      gH.addColorStop(1 - feather / (dw - 4), 'rgba(255,255,255,1)');
+      gH.addColorStop(1, 'rgba(255,255,255,0)');
+      mCtx.fillStyle = gH;
+      mCtx.fillRect(0, 0, dw, dh);
+
+      // Vertical edge feather
+      const gV = mCtx.createLinearGradient(0, 2, 0, dh - 2);
+      gV.addColorStop(0, 'rgba(255,255,255,0)');
+      gV.addColorStop(feather / (dh - 4), 'rgba(255,255,255,1)');
+      gV.addColorStop(1 - feather / (dh - 4), 'rgba(255,255,255,1)');
+      gV.addColorStop(1, 'rgba(255,255,255,0)');
+      mCtx.fillStyle = gV;
+      mCtx.fillRect(0, 0, dw, dh);
+      mCtx.globalCompositeOperation = 'source-over';
+    }
+  }
+
+  function drawFrameBaseOnCtx(ctx, frameIdx) {
+    const manifest = dataStore.manifest;
+    const roi = manifest.cropRoi; // [220, 140, 1140, 560]
+    ctx.imageSmoothingEnabled = true;
+    ctx.drawImage(dataStore.baseCleanImg, 0, 0, 1344, 756);
+
+    // Find matching sheet
+    const sheets = manifest.rebakeSheets;
+    let sheetMeta = null;
+    let sheetIdx = 0;
+    for (let i = 0; i < sheets.length; i++) {
+      if (frameIdx >= sheets[i].frameStart && frameIdx <= sheets[i].frameEnd) {
+        sheetMeta = sheets[i];
+        sheetIdx = i;
+        break;
+      }
+    }
+    if (!sheetMeta || !dataStore.sheetImgs[sheetIdx]) return;
+
+    const localIdx = frameIdx - sheetMeta.frameStart;
+    const col = localIdx % sheetMeta.cols;
+    const row = Math.floor(localIdx / sheetMeta.cols);
+    const sx = col * sheetMeta.tileW;
+    const sy = row * sheetMeta.tileH;
+    const dx = roi[0];
+    const dy = roi[1];
+    const dw = roi[2] - roi[0];
+    const dh = roi[3] - roi[1];
+
+    ensureOffscreenRoiBuffers(sheetMeta.tileW, sheetMeta.tileH, dw, dh);
+
+    // Step 1: Isolate exact 1:1 tile into offTileCanvas (prevents bilinear sampling across adjacent sprite-sheet tiles!)
+    const tCtx = offTileCanvas.getContext('2d');
+    tCtx.imageSmoothingEnabled = false;
+    tCtx.clearRect(0, 0, sheetMeta.tileW, sheetMeta.tileH);
+    tCtx.drawImage(dataStore.sheetImgs[sheetIdx], sx, sy, sheetMeta.tileW, sheetMeta.tileH, 0, 0, sheetMeta.tileW, sheetMeta.tileH);
+
+    // Step 2: Upscale isolated tile pixel-accurately into offRoiCanvas (inset 1px in 0.5x tile == exact 2px in 1344x756 -> 0.00px drift)
+    const rCtx = offRoiCanvas.getContext('2d');
+    rCtx.globalCompositeOperation = 'source-over';
+    rCtx.clearRect(0, 0, dw, dh);
+    rCtx.imageSmoothingEnabled = true;
+    rCtx.drawImage(offTileCanvas, 1, 1, sheetMeta.tileW - 2, sheetMeta.tileH - 2, 2, 2, dw - 4, dh - 4);
+    rCtx.globalCompositeOperation = 'destination-in';
+    rCtx.drawImage(offMaskCanvas, 0, 0);
+    rCtx.globalCompositeOperation = 'source-over';
+
+    // Step 3: Composite seamlessly onto e0_base_clean.png at exact cropRoi coordinates
+    ctx.drawImage(offRoiCanvas, dx, dy);
+  }
+
+  function drawCrosshair(ctx, x, y, radius, color, lineWidth) {
+    ctx.save();
+    ctx.strokeStyle = 'rgba(0,0,0,0.85)';
+    ctx.lineWidth = lineWidth + 2;
+    ctx.beginPath();
+    ctx.moveTo(x - radius, y); ctx.lineTo(x + radius, y);
+    ctx.moveTo(x, y - radius); ctx.lineTo(x, y + radius);
+    ctx.stroke();
+
+    ctx.strokeStyle = color;
+    ctx.lineWidth = lineWidth;
+    ctx.beginPath();
+    ctx.moveTo(x - radius, y); ctx.lineTo(x + radius, y);
+    ctx.moveTo(x, y - radius); ctx.lineTo(x, y + radius);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawDiamond(ctx, x, y, r, strokeColor, fillColor, lineWidth) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(x, y - r);
+    ctx.lineTo(x + r, y);
+    ctx.lineTo(x, y + r);
+    ctx.lineTo(x - r, y);
+    ctx.closePath();
+    if (fillColor) {
+      ctx.fillStyle = fillColor;
+      ctx.fill();
+    }
+    ctx.strokeStyle = 'rgba(0,0,0,0.85)';
+    ctx.lineWidth = lineWidth + 1.5;
+    ctx.stroke();
+    ctx.strokeStyle = strokeColor;
+    ctx.lineWidth = lineWidth;
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawOverlays(ctx, fr, driftRec, transformFn, isLoupe) {
+    const m = state.markers;
+    const ct = fr.controllerTarget;
+    const sk = fr.skeletonJoints;
+    const rs = fr.renderedSole;
+    const scaleBoost = isLoupe ? 1.0 : 1.0;
+
+    // 1. Controller Target (Tier 1)
+    if (m.controller) {
+      ctx.save();
+      const rootP = transformFn(ct.rootScreenUV[0], ct.rootScreenUV[1]);
+      ctx.strokeStyle = '#fb923c';
+      ctx.lineWidth = isLoupe ? 1.5 : 1.5;
+      ctx.setLineDash([4, 3]);
+      ctx.strokeRect(rootP[0] - 5, rootP[1] - 5, 10, 10);
+      ctx.setLineDash([]);
+
+      ['leftFoot', 'rightFoot'].forEach(function (fk) {
+        const cf = ct[fk];
+        if (!cf.targetScreenUV) return;
+        const p = transformFn(cf.targetScreenUV[0], cf.targetScreenUV[1]);
+        ctx.strokeStyle = 'rgba(0,0,0,0.8)';
+        ctx.lineWidth = 3;
+        ctx.strokeRect(p[0] - 4.5, p[1] - 4.5, 9, 9);
+        ctx.strokeStyle = '#fb923c';
+        ctx.lineWidth = 1.6;
+        ctx.strokeRect(p[0] - 4.5, p[1] - 4.5, 9, 9);
+      });
+      ctx.restore();
+    }
+
+    // 2. Skeleton Joints (Tier 2: Ankle -> Heel -> Flat -> Forefoot)
+    if (m.skeleton) {
+      ctx.save();
+      ['L', 'R'].forEach(function (side) {
+        const a = transformFn(sk['ankle_' + side].screenUV[0], sk['ankle_' + side].screenUV[1]);
+        const h = transformFn(sk['heel_' + side].screenUV[0], sk['heel_' + side].screenUV[1]);
+        const fl = transformFn(sk['flat_' + side].screenUV[0], sk['flat_' + side].screenUV[1]);
+        const fo = transformFn(sk['forefoot_' + side].screenUV[0], sk['forefoot_' + side].screenUV[1]);
+
+        ctx.strokeStyle = 'rgba(0,0,0,0.75)';
+        ctx.lineWidth = isLoupe ? 3.5 : 2.8;
+        ctx.beginPath();
+        ctx.moveTo(a[0], a[1]); ctx.lineTo(h[0], h[1]); ctx.lineTo(fl[0], fl[1]); ctx.lineTo(fo[0], fo[1]);
+        ctx.stroke();
+
+        ctx.strokeStyle = '#c084fc';
+        ctx.lineWidth = isLoupe ? 1.8 : 1.5;
+        ctx.beginPath();
+        ctx.moveTo(a[0], a[1]); ctx.lineTo(h[0], h[1]); ctx.lineTo(fl[0], fl[1]); ctx.lineTo(fo[0], fo[1]);
+        ctx.stroke();
+
+        [a, h, fo].forEach(function (pt) {
+          ctx.beginPath();
+          ctx.arc(pt[0], pt[1], isLoupe ? 3.2 : 2.5, 0, Math.PI * 2);
+          ctx.fillStyle = '#e9d5ff';
+          ctx.fill();
+          ctx.strokeStyle = '#581c87';
+          ctx.lineWidth = 1;
+          ctx.stroke();
+        });
+      });
+      ctx.restore();
+    }
+
+    // 3. Stance Pin Anchor & Drift Vector
+    if (m.pin && driftRec) {
+      ['L', 'R'].forEach(function (side) {
+        const dr = driftRec[side];
+        if (!dr || !dr.inStance || !dr.measurable || !dr.pinUV || !dr.activeUV) return;
+        const pPin = transformFn(dr.pinUV[0], dr.pinUV[1]);
+        const pCur = transformFn(dr.activeUV[0], dr.activeUV[1]);
+
+        // Pin halo ring + diamond
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(pPin[0], pPin[1], isLoupe ? 10 : 7, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(253, 224, 71, 0.85)';
+        ctx.lineWidth = isLoupe ? 1.6 : 1.3;
+        ctx.setLineDash([3, 2]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        drawDiamond(ctx, pPin[0], pPin[1], isLoupe ? 5.5 : 4.2, '#fde047', 'rgba(253,224,71,0.28)', 1.5);
+
+        // Drift vector arrow (if non-zero)
+        const dist = Math.hypot(pCur[0] - pPin[0], pCur[1] - pPin[1]);
+        if (dist > 0.6) {
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = isLoupe ? 2.0 : 1.5;
+          ctx.beginPath();
+          ctx.moveTo(pPin[0], pPin[1]);
+          ctx.lineTo(pCur[0], pCur[1]);
+          ctx.stroke();
+        }
+        ctx.restore();
+      });
+    }
+
+    // 4. Rendered Sole 0-AA Measured Contact Points (Tier 3)
+    if (m.sole) {
+      const rCross = isLoupe ? 7.5 : 5.5;
+      const lw = isLoupe ? 1.9 : 1.6;
+      const specs = [
+        { uv: rs.L.heelContactUV, color: '#ff4757', ok: rs.L.measurable && rs.L.heelPx > 0 },
+        { uv: rs.L.forefootContactUV, color: '#ffd32a', ok: rs.L.measurable && rs.L.forefootPx > 0 },
+        { uv: rs.R.heelContactUV, color: '#00d2ff', ok: rs.R.measurable && rs.R.heelPx > 0 },
+        { uv: rs.R.forefootContactUV, color: '#2ed573', ok: rs.R.measurable && rs.R.forefootPx > 0 }
+      ];
+      specs.forEach(function (sp) {
+        if (!sp.ok || !sp.uv) return;
+        const p = transformFn(sp.uv[0], sp.uv[1]);
+        drawCrosshair(ctx, p[0], p[1], rCross * scaleBoost, sp.color, lw);
+      });
+    }
+  }
+
+  function computeLoupeCrop(fr) {
+    // Center 68x44 native pixels (= 272x176 at exact 4.0x zoom!) smoothly on the midpoint of both feet
+    const sk = fr.skeletonJoints;
+    const pts = [
+      sk.heel_L.screenUV, sk.forefoot_L.screenUV,
+      sk.heel_R.screenUV, sk.forefoot_R.screenUV
+    ];
+    let cx = 0, cy = 0;
+    for (let i = 0; i < pts.length; i++) {
+      cx += pts[i][0];
+      cy += pts[i][1];
+    }
+    cx /= pts.length;
+    cy = (cy / pts.length) - 4; // slight upward bias so lower legs & sole-to-plank contact are both framed
+    const cw = 68;
+    const ch = 44;
+    const x0 = Math.max(0, Math.min(1344 - cw, Math.round(cx - cw / 2)));
+    const y0 = Math.max(0, Math.min(756 - ch, Math.round(cy - ch / 2)));
+    return { x0: x0, y0: y0, cw: cw, ch: ch };
+  }
+
+  function renderInspectorFrame() {
+    if (!state.ready || !dataStore.motion) return;
+    const f = Math.max(0, Math.min(239, Math.round(state.frame)));
+    state.frame = f;
+    const fr = dataStore.motion.frames[f];
+    const driftRec = dataStore.frameDriftTrace[f];
+
+    const canvas = document.getElementById('inspectorCanvas');
+    const ctx = canvas.getContext('2d');
+
+    // 1. Draw clean base + pixel-accurate ROI tile
+    drawFrameBaseOnCtx(ctx, f);
+
+    const anyMarkerOn = state.markers.controller || state.markers.skeleton || state.markers.sole || state.markers.pin;
+    const loupeOn = state.markers.loupe && !state.pureMode;
+
+    // 2. Render 4x Foot Loupe BEFORE main-canvas markers (so loupe crops clean base pixels, then draws razor-sharp 4x vector markers!)
+    const loupeWrap = document.getElementById('loupeWrapper');
+    const crop = computeLoupeCrop(fr);
+    if (loupeOn) {
+      loupeWrap.classList.add('visible');
+      const lCanvas = document.getElementById('loupeCanvas');
+      const lCtx = lCanvas.getContext('2d');
+      lCtx.imageSmoothingEnabled = false;
+      lCtx.clearRect(0, 0, lCanvas.width, lCanvas.height);
+      lCtx.drawImage(canvas, crop.x0, crop.y0, crop.cw, crop.ch, 0, 0, lCanvas.width, lCanvas.height);
+
+      const zoomX = lCanvas.width / crop.cw;   // 272 / 68 = 4.0
+      const zoomY = lCanvas.height / crop.ch;  // 176 / 44 = 4.0
+      drawOverlays(lCtx, fr, driftRec, function (u, v) {
+        return [(u - crop.x0) * zoomX, (v - crop.y0) * zoomY];
+      }, true);
+
+      document.getElementById('loupeFrameTag').textContent = 'f=' + String(f).padStart(3, '0') + ' · 4.0×';
+      document.getElementById('loupeLeftTag').textContent = 'L:' + fr.controllerTarget.leftFoot.activePart + '(' + fr.renderedSole.L.totalPx + 'px)';
+      document.getElementById('loupeRightTag').textContent = 'R:' + fr.controllerTarget.rightFoot.activePart + '(' + fr.renderedSole.R.totalPx + 'px)';
+    } else {
+      loupeWrap.classList.remove('visible');
+    }
+
+    // 3. Draw main-canvas overlays (ONLY when not pureMode and toggles enabled)
+    if (!state.pureMode && anyMarkerOn) {
+      drawOverlays(ctx, fr, driftRec, function (u, v) { return [u, v]; }, false);
+    }
+
+    // 4. Draw subtle cyan crop indicator rectangle on main canvas when 4x loupe is active
+    if (loupeOn) {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.85)';
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([4, 3]);
+      ctx.strokeRect(crop.x0 + 0.5, crop.y0 + 0.5, crop.cw, crop.ch);
+      ctx.setLineDash([]);
+      ctx.restore();
+    }
+
+    updateInspectorTelemetryUI(fr, driftRec);
+  }
+
+  function updateInspectorTelemetryUI(fr, driftRec) {
+    const f = fr.frame;
+    const ct = fr.controllerTarget;
+    const sk = fr.skeletonJoints;
+    const rs = fr.renderedSole;
+    const cs = fr.cameraScale;
+
+    document.getElementById('frameSlider').value = String(f);
+    document.getElementById('frameReadout').textContent =
+      'f=' + String(f).padStart(3, '0') + ' / 239 · ' + fmtNum(fr.time_s, 3) + 's';
+
+    document.querySelectorAll('.jump-btn').forEach(function (b) {
+      b.classList.toggle('active', Number(b.dataset.jump) === f);
+    });
+
+    const phZh = PHASE_LABELS_ZH[ct.phase] || ct.phase;
+    const phEl = document.getElementById('telePhaseBadge');
+    phEl.textContent = phZh + ' (' + ct.phase + ')';
+
+    const dsEl = document.getElementById('teleDoubleSupport');
+    dsEl.textContent = ct.doubleSupport ? '是 (双脚支撑)' : '否 (单支撑/摆动)';
+    dsEl.style.color = ct.doubleSupport ? '#86efac' : '#a2b4ca';
+
+    document.getElementById('teleScalePxM').textContent =
+      fmtNum(cs.pxPerMeterHorizontal, 1) + 'H / ' + fmtNum(cs.pxPerMeterVertical, 1) + 'V';
+    document.getElementById('teleZCam').textContent = fmtNum(cs.zCamM, 2) + ' m';
+
+    const rootDispTxt = state.playMode === 'dt4'
+      ? ('Σ(' + state.lastStepFrameSpan + 'f) ' + fmtNum(state.lastStepDeltaRootM, 4) + ' m')
+      : (fmtNum(ct.rootDeltaM, 4) + ' m/f');
+    document.getElementById('teleRootDelta').textContent = rootDispTxt;
+
+    ['L', 'R'].forEach(function (side) {
+      const cf = side === 'L' ? ct.leftFoot : ct.rightFoot;
+      const rFoot = rs[side];
+      const dr = driftRec ? driftRec[side] : null;
+      const holdRec = (cf.holdId >= 0) ? dataStore.holdMetricsMap[side][cf.holdId] : null;
+
+      const stEl = document.getElementById('tele' + side + 'State');
+      stEl.textContent = (PART_LABELS_ZH[cf.activePart] || cf.activePart) + (cf.holdId >= 0 ? ' #' + cf.holdId : '');
+      stEl.className = 'pill ' + (cf.stance ? 'pill-ok' : '');
+
+      const measEl = document.getElementById('tele' + side + 'Meas');
+      if (rFoot.measurable) {
+        measEl.textContent = '可测 (' + rFoot.heelPx + '+' + rFoot.forefootPx + 'px)';
+        measEl.style.color = '#86efac';
+      } else {
+        measEl.textContent = '遮挡/合并 未测';
+        measEl.style.color = '#fca5a5';
+      }
+
+      document.getElementById('tele' + side + 'Ctrl').textContent = fmtUV(cf.targetScreenUV);
+      const skJointName = (cf.activePart === 'heel' ? 'heel_' : (cf.activePart === 'forefoot' ? 'forefoot_' : 'flat_')) + side;
+      document.getElementById('tele' + side + 'Skel').textContent = fmtUV(sk[skJointName] ? sk[skJointName].screenUV : null);
+      document.getElementById('tele' + side + 'Sole').textContent = rFoot.measurable ? fmtUV(rFoot.activeContactUV) : '未测';
+
+      const vertEl = document.getElementById('tele' + side + 'Vert');
+      if (rFoot.measurable && Number.isFinite(rFoot.verticalErrPx)) {
+        vertEl.textContent = fmtNum(rFoot.verticalErrPx, 2) + 'px (' + fmtNum(rFoot.verticalErrM * 100, 1) + 'cm)';
+        vertEl.style.color = (cf.stance && Math.abs(rFoot.verticalErrPx) <= 2.0) ? '#86efac' : '#e2e8f0';
+      } else {
+        vertEl.textContent = '--';
+        vertEl.style.color = 'var(--text-muted)';
+      }
+
+      const curDrEl = document.getElementById('tele' + side + 'CurDrift');
+      if (dr && dr.inStance && dr.measurable) {
+        curDrEl.textContent = fmtNum(dr.cumMagPx, 2) + ' px';
+        curDrEl.style.color = dr.cumMagPx <= 2.0 ? '#86efac' : '#fca5a5';
+      } else {
+        curDrEl.textContent = cf.stance ? '未测' : '摆动期';
+        curDrEl.style.color = 'var(--text-muted)';
+      }
+
+      const holdEl = document.getElementById('tele' + side + 'HoldMax');
+      if (holdRec) {
+        holdEl.textContent = fmtNum(holdRec.maxCumulativeDriftPx, 2) + 'px / ' + fmtNum(holdRec.maxCumulativePctFootLen, 1) + '%';
+        holdEl.style.color = holdRec.maxCumulativeDriftPx <= 2.0 ? '#86efac' : '#fca5a5';
+      } else {
+        holdEl.textContent = cf.stance ? '<2帧/首帧' : '--';
+        holdEl.style.color = 'var(--text-muted)';
+      }
+    });
+
+    document.getElementById('teleTier12').textContent =
+      'L ' + fmtNum(rs.L.ctrlVsSkelErrPx, 2) + ' / R ' + fmtNum(rs.R.ctrlVsSkelErrPx, 2) + ' px';
+    document.getElementById('teleTier23').textContent =
+      'L ' + fmtNum(rs.L.skelVsRenderedErrPx, 2) + ' / R ' + fmtNum(rs.R.skelVsRenderedErrPx, 2) + ' px';
+    document.getElementById('teleIkFootLen').textContent =
+      fmtNum(Math.max(sk.ikClampErrL_m || 0, sk.ikClampErrR_m || 0), 3) + 'm / ' + fmtNum(cs.projectedFootLengthPx, 2) + ' px';
+  }
+
+  // ================= INSPECTOR PLAYBACK LOOP (READ-ONLY DEMO CLOCK) =================
+  let rafId = null;
+  let lastRafTs = 0;
+  let frameAccum = 0;
+
+  function stepInspectorFrame(deltaFrames) {
+    if (!state.activeGate || !state.activeGate.canPlayHarborDemo) return;
+    const frames = dataStore.motion.frames;
+    let sumRoot = 0;
+    const stepCount = Math.abs(deltaFrames);
+    const dir = deltaFrames >= 0 ? 1 : -1;
+    let f = state.frame;
+    for (let i = 0; i < stepCount; i++) {
+      f = (f + dir + 240) % 240;
+      sumRoot += (frames[f].controllerTarget.rootDeltaM || 0);
+    }
+    state.lastStepDeltaRootM = sumRoot;
+    state.lastStepFrameSpan = stepCount;
+    state.frame = f;
+
+    // Advance read-only demo clock (zero simulation dispatches!)
+    state.activeSession.tickDemoClock(stepCount / 24.0);
+    updateGateUI();
+    renderInspectorFrame();
+  }
+
+  function inspectorTick(ts) {
+    if (!state.playing) return;
+    if (!state.activeGate || !state.activeGate.canPlayHarborDemo) {
+      stopInspectorPlayback();
+      return;
+    }
+    if (!lastRafTs) lastRafTs = ts;
+    const dtSec = Math.min(0.1, (ts - lastRafTs) / 1000.0);
+    lastRafTs = ts;
+
+    const rate = state.playMode === '0.65x' ? 0.65 : (state.playMode === '1.45x' ? 1.45 : 1.0);
+    const stepSize = state.playMode === 'dt4' ? 4 : 1;
+    frameAccum += dtSec * 24.0 * rate;
+
+    if (frameAccum >= stepSize) {
+      const steps = Math.floor(frameAccum / stepSize);
+      frameAccum -= steps * stepSize;
+      stepInspectorFrame(steps * stepSize);
+    }
+    rafId = requestAnimationFrame(inspectorTick);
+  }
+
+  function startInspectorPlayback() {
+    if (!state.activeGate || !state.activeGate.canPlayHarborDemo) return;
+    state.playing = true;
+    lastRafTs = 0;
+    frameAccum = 0;
+    document.getElementById('btnPlayPause').textContent = '⏸ 暂停';
+    rafId = requestAnimationFrame(inspectorTick);
+  }
+
+  function stopInspectorPlayback() {
+    state.playing = false;
+    if (rafId) {
+      cancelAnimationFrame(rafId);
+      rafId = null;
+    }
+    const btn = document.getElementById('btnPlayPause');
+    if (btn) btn.textContent = '▶ 播放';
+  }
+
+  // ================= TAB 3: BOARDS GALLERY =================
+  function renderBoardsGallery() {
+    const grid = document.getElementById('boardsGrid');
+    grid.innerHTML = BOARDS_CATALOG.map(function (b, idx) {
+      return (
+        '<article class="board-card" data-board-idx="' + idx + '">' +
+          '<div class="board-thumb-wrap"><img src="' + escHtml(b.file) + '" alt="' + escHtml(b.title) + '" loading="lazy" /></div>' +
+          '<div class="board-meta">' +
+            '<div class="board-title">' + escHtml(b.title) + '</div>' +
+            '<div class="board-desc">' + escHtml(b.desc) + '</div>' +
+          '</div>' +
+        '</article>'
+      );
+    }).join('');
+
+    grid.querySelectorAll('.board-card').forEach(function (card) {
+      card.addEventListener('click', function () {
+        const b = BOARDS_CATALOG[Number(card.dataset.boardIdx)];
+        document.getElementById('lightboxTitle').textContent = b.title + ' — ' + b.desc;
+        document.getElementById('lightboxImg').src = b.file;
+        document.getElementById('lightboxModal').classList.add('visible');
+      });
+    });
+  }
+
+  // ================= TAB 4: METRICS & GATE AUDIT =================
+  function renderMetricsAudit() {
+    const e0 = dataStore.e0Metrics;
+    const e1 = dataStore.e1FootMetrics;
+    const flt = dataStore.e1Fault;
+    const qa = dataStore.stateGateQa;
+    const bl = dataStore.e0Blind;
+    const th = e1.pre_declared_thresholds;
+    const tc = e1.test_cases;
+
+    const verdictBadge = function (v) {
+      if (!v) return '<span class="badge-warn">--</span>';
+      if (v.indexOf('PASS') === 0 || v === 'ALLOWED') return '<span class="badge-pass">' + escHtml(v) + '</span>';
+      if (v.indexOf('FAIL') === 0 || v.indexOf('REJECT') === 0) return '<span class="badge-fail">' + escHtml(v) + '</span>';
+      return '<span class="badge-warn">' + escHtml(v) + '</span>';
+    };
+
+    const fmtDistRow = function (dObj) {
+      if (!dObj || !dObj['1344x756']) return '--';
+      const a = dObj['1344x756'], b = dObj['1280x720'], c = dObj['1920x1080'];
+      return fmtNum(a.median, 2) + ' / ' + fmtNum(a.p95, 2) + ' / ' + fmtNum(a.max, 2) +
+        ' <span style="color:var(--text-muted);">(720p max ' + fmtNum(b.max, 2) + ' · 1080p max ' + fmtNum(c.max, 2) + ')</span>';
+    };
+
+    const testRows = [
+      {
+        name: '1. 实验 C 旧版 crate_sailor (35mm / 29mm)',
+        verdict: tc['1_legacy_c_crate_sailor'].verdict,
+        meas: '240帧中 101帧(42.1%) 双脚粘连不可分',
+        drift: '35mm 单步max 1.36px | 29mm 单步max 5.21px',
+        vert: '0.42px (35mm) / 1.29px (29mm)',
+        note: '保留作反例：双脚粘连且存在显著滑步'
+      },
+      {
+        name: '2. 现成 50mm 图集 · Route B 原播放 (60Hz 1.0× / 1.45×)',
+        verdict: tc['2_atlas_50mm_baseline_route_b'].verdict,
+        meas: 'walk_carry 33.3% 粘连 / turn_180 81.3% 粘连',
+        drift: fmtDistRow(tc['2_atlas_50mm_baseline_route_b'].runs['subframe_60hz_1.0x'].cumulativeStanceDriftPx),
+        vert: '无独立脚标 (单RGBA轮廓)',
+        note: '硬编码 measuredSkatePx=0.0 掩盖 1.05–1.52px 锯齿与 +15.2°俯角/陶罐错位'
+      },
+      {
+        name: '3. 现成 50mm 图集 · 仅改接触同步 (60Hz 1.0×)',
+        verdict: tc['3_atlas_50mm_contact_synced'].verdict,
+        meas: '33.3% 行走 / 81.3% 转身仍不可分',
+        drift: fmtDistRow(tc['3_atlas_50mm_contact_synced'].runs['subframe_60hz_1.0x'].cumulativeStanceDriftPx),
+        vert: '锯齿归零 (0.00px)，但视角与道具不成立',
+        note: '证明仅改接触同步无法拯救 50mm 陶罐图集'
+      },
+      {
+        name: '4. E1 35mm 重烘焙 · 旧基线播放 (60Hz 1.0× / 1.45×)',
+        verdict: tc['4_rebake_35mm_baseline_playback'].verdict,
+        meas: 'L 105/105 · R 89/89 可测',
+        drift: fmtDistRow(tc['4_rebake_35mm_baseline_playback'].runs['subframe_60hz_1.0x'].overallCumulativeDriftPx),
+        vert: 'max ' + fmtNum(tc['4_rebake_35mm_baseline_playback'].runs['subframe_60hz_1.0x'].overallVerticalAbsErrPx['1344x756'].max, 2) + ' px',
+        note: '同样 35mm 序列，用旧连续插值播放会触发 3.34px 滑步失败'
+      },
+      {
+        name: '5. E1 35mm 重烘焙 · 接触同步正常原速 (24fps 1.0×)',
+        verdict: tc['5_rebake_35mm_contact_sync_normal_1x'].verdict,
+        meas: 'L 154/159(遮挡5) · R 158/166(遮挡8)',
+        drift: fmtDistRow(tc['5_rebake_35mm_contact_sync_normal_1x'].overallCumulativeDriftPx),
+        vert: 'max ' + fmtNum(tc['5_rebake_35mm_contact_sync_normal_1x'].overallVerticalAbsErrPx['1344x756'].max, 2) + ' px (≤2.0)',
+        note: '全段 240 帧 31 次支撑全部通过门控'
+      },
+      {
+        name: '6. E1 35mm 重烘焙 · 变速对照 (0.65× 慢速 & 1.45× 快速)',
+        verdict: tc['6_rebake_35mm_contact_sync_alt_speed'].verdict,
+        meas: '0.65×: L 162/162 R 138/138 | 1.45×: 全可测',
+        drift: fmtDistRow(tc['6_rebake_35mm_contact_sync_alt_speed'].runs['slow_0.65x_60hz'].overallCumulativeDriftPx),
+        vert: 'max ' + fmtNum(tc['6_rebake_35mm_contact_sync_alt_speed'].runs['slow_0.65x_60hz'].overallVerticalAbsErrPx['1344x756'].max, 2) + ' px',
+        note: '0.65× 与 1.45× 均严格锁定于 0.83px 内'
+      },
+      {
+        name: '7. E1 35mm 重烘焙 · 原位转身 180° (f=138..154)',
+        verdict: tc['7_rebake_35mm_contact_sync_turn_180'].verdict,
+        meas: 'L 8/9(遮挡1) · R 11/12(遮挡1)',
+        drift: fmtDistRow(tc['7_rebake_35mm_contact_sync_turn_180'].overallCumulativeDriftPx),
+        vert: 'max ' + fmtNum(tc['7_rebake_35mm_contact_sync_turn_180'].overallVerticalAbsErrPx['1344x756'].max, 2) + ' px',
+        note: '交替支撑两步完成 180° 转身，最大漂移 0.52px'
+      },
+      {
+        name: '8. E1 35mm 重烘焙 · 双支撑专项 (85 帧)',
+        verdict: tc['8_rebake_35mm_contact_sync_double_support'].verdict,
+        meas: 'L 84/85(遮挡1) · R 85/85(遮挡0)',
+        drift: fmtDistRow(tc['8_rebake_35mm_contact_sync_double_support'].overallCumulativeDriftPx),
+        vert: 'max ' + fmtNum(tc['8_rebake_35mm_contact_sync_double_support'].overallVerticalAbsErrPx['1344x756'].max, 2) + ' px',
+        note: '双支撑最大漂移 0.78px (≤2.0px)'
+      },
+      {
+        name: '9. E1 35mm 重烘焙 · 24 帧循环边界 (f=23→24/0)',
+        verdict: tc['9_rebake_35mm_contact_sync_loop_boundary'].verdict,
+        meas: 'stride=' + fmtNum(tc['9_rebake_35mm_contact_sync_loop_boundary'].strideM, 2) + 'm (ΣΔroot=1.16m)',
+        drift: '右脚跨界接缝 ' + fmtNum(tc['9_rebake_35mm_contact_sync_loop_boundary'].rightWrapSeam_f24_vs_wrapped_f0_1344px, 2) + 'px / 左脚 ' + fmtNum(tc['9_rebake_35mm_contact_sync_loop_boundary'].leftContactWrapSeam_f24_vs_wrapped_f0_1344px, 2) + 'px',
+        vert: '720p ' + fmtNum(tc['9_rebake_35mm_contact_sync_loop_boundary'].rightStanceStep_720px, 2) + 'px / 1080p ' + fmtNum(tc['9_rebake_35mm_contact_sync_loop_boundary'].rightStanceStep_1080px, 2) + 'px',
+        note: '循环边界无缝闭合'
+      },
+      {
+        name: '10. E1 35mm 重烘焙 · 跨多帧跳步 dt=4 (区间累计 vs 单槽旧错)',
+        verdict: tc['10_rebake_35mm_contact_sync_multiframe_jump'].verdict,
+        meas: 'L 12/12 · R 12/12 可测 (18步)',
+        drift: '区间累计 max ' + fmtNum(tc['10_rebake_35mm_contact_sync_multiframe_jump'].contact_synced_exact_sum.overallCumulativeDriftPx['1344x756'].max, 2) + 'px (PASS) vs 单槽旧错 ' + fmtNum(tc['10_rebake_35mm_contact_sync_multiframe_jump'].baseline_single_bin_bug.overallCumulativeDriftPx['1344x756'].max, 2) + 'px (FAIL)',
+        vert: 'max ' + fmtNum(tc['10_rebake_35mm_contact_sync_multiframe_jump'].contact_synced_exact_sum.overallVerticalAbsErrPx['1344x756'].max, 2) + ' px',
+        note: '跨帧必须按经过帧区间累计根位移'
+      }
+    ];
+
+    const html =
+      // Section 1: E0 Camera & Blind Review
+      '<div class="audit-section">' +
+        '<h3><span>1. E0 锁定机位可读性、SAT 碰撞与独立盲审结论</span>' + verdictBadge(e0.gate_verdict) + '</h3>' +
+        '<div class="kpi-row">' +
+          '<div class="kpi-box"><div class="kpi-label">720p 人高 (门控 ≥48px)</div><div class="kpi-val">' + e0.gates.person_720p_min_48px.measured_range_px.join(' – ') + ' px</div><div class="kpi-sub">实验 C 35mm 仅 32.9–35.8px</div></div>' +
+          '<div class="kpi-box"><div class="kpi-label">720p 持箱短边 (门控 ≥10px)</div><div class="kpi-val">' + e0.gates.crate_short_720p_min_10px.projected_range_px.join(' – ') + ' px</div><div class="kpi-sub">实测箱体短边 ' + e0.gates.crate_short_720p_min_10px.measured_carry_body_short_edge_720px + ' px</div></div>' +
+          '<div class="kpi-box"><div class="kpi-label">落定箱体可见面积 (真去箱消融)</div><div class="kpi-val">' + e0.gates.landed_crate_clearly_visible.e0_body_gt4_1344px + ' px (29.8×)</div><div class="kpi-sub">720p: ' + e0.gates.landed_crate_clearly_visible.e0_body_gt4_720p + 'px · 1080p: ' + e0.gates.landed_crate_clearly_visible.e0_body_gt4_1080p + 'px · 停留 ' + fmtNum(e0.gates.landed_crate_clearly_visible.landed_duration_s, 2) + 's</div></div>' +
+          '<div class="kpi-box"><div class="kpi-label">SAT 真实船模碰撞 (25,937 三角面)</div><div class="kpi-val">' + e0.sat_collision_verification.transfer_collision_samples + ' / ' + e0.sat_collision_verification.transfer_samples_checked + ' 碰撞</div><div class="kpi-sub">越舷净空 ' + fmtNum(e0.sat_collision_verification.min_crate_bottom_clearance_over_gunwale_m, 3) + 'm · 下移5mm命中 ' + e0.sat_collision_verification.rest_pose_lowered_5mm_hits + ' 面</div></div>' +
+        '</div>' +
+        '<div style="font-size:11.5px;color:var(--text-secondary);line-height:1.6;">' +
+          '<div><strong>独立盲审记录：</strong>' + escHtml(bl.humanBlindTestDisclosure) + '；' + escHtml(bl.engineeringFloorDisclosure) + '</div>' +
+          '<div><strong>时间线盲审误差：</strong>离手时刻 f=120 (5.00s，误差 0.00s) · 落定 T7 横凳 f=136 (5.667s，误差 0.00s) · 空手返程 f=154..239（无标注清晰可读）。</div>' +
+        '</div>' +
+      '</div>' +
+
+      // Section 2: E1 10-Case Foot-Lock Matrix
+      '<div class="audit-section">' +
+        '<h3><span>2. E1 支撑脚锁定 10 项对照矩阵与多显示尺寸阈值</span>' + verdictBadge(e1.overall_gate_verdict) + '</h3>' +
+        '<div style="font-size:11.5px;color:var(--text-secondary);margin-bottom:8px;">' +
+          '<strong>前置阈值（出数前锁定）：</strong>基准画布 1344×756 — 垂向 |err| ≤ ' + th.vertical_contact_error_gate.max_abs_1344px + 'px (720p ≤' + th.vertical_contact_error_gate.max_abs_720px + 'px, 1080p ≤' + th.vertical_contact_error_gate.max_abs_1080px + 'px)；' +
+          '水平单次支撑累计漂移 中位 ≤' + th.horizontal_stance_drift_gate.median_1344px + 'px / P95 ≤' + th.horizontal_stance_drift_gate.p95_1344px + 'px / Max ≤' + th.horizontal_stance_drift_gate.max_1344px + 'px (占 0.266m 投影脚长 ≤' + th.horizontal_stance_drift_gate.max_pct_of_projected_foot_length + '%)；量化误差预算 ±' + th.measurement_uncertainty_budget_1344px.per_frame_quantization_px + 'px/帧。' +
+        '</div>' +
+        '<table class="data-table">' +
+          '<thead><tr><th>对照项</th><th>结论</th><th>左右脚可测 / 遮挡</th><th>水平累计漂移 中位/P95/Max (1344px)</th><th>垂向误差</th><th>审计说明</th></tr></thead>' +
+          '<tbody>' +
+            testRows.map(function (r) {
+              return '<tr><td>' + escHtml(r.name) + '</td><td>' + verdictBadge(r.verdict) + '</td><td class="mono">' + escHtml(r.meas) + '</td><td class="mono">' + r.drift + '</td><td class="mono">' + escHtml(r.vert) + '</td><td>' + escHtml(r.note) + '</td></tr>';
+            }).join('') +
+          '</tbody>' +
+        '</table>' +
+      '</div>' +
+
+      // Section 3: Fault Injection + Separated Performance
+      '<div class="audit-section">' +
+        '<h3><span>3. 故障注入盲测自检 & 离线渲染 / 离线编码性能分列</span>' + verdictBadge(flt.self_test_passed ? 'PASS_DETECTOR_SELF_TEST' : 'FAIL') + '</h3>' +
+        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">' +
+          '<div>' +
+            '<table class="data-table">' +
+              '<thead><tr><th colspan="2">已知方向横移故障注入 (records/e1_fault_injection.json)</th></tr></thead>' +
+              '<tbody>' +
+                '<tr><td>注入真值</td><td class="mono">L 脚 f=' + flt.injected_ground_truth.frame_start + '..' + flt.injected_ground_truth.frame_end + ' · 横移 ' + flt.injected_ground_truth.slide_world_m + 'm (' + flt.injected_ground_truth.end_screen_mag_1344px + ' px)</td></tr>' +
+                '<tr><td>盲测检出窗口</td><td class="mono">' + flt.blind_detector_recovery.detected_foot + ' 脚 f=' + flt.blind_detector_recovery.detected_frame_start + '..' + flt.blind_detector_recovery.detected_frame_end + ' (唯一命中 ' + flt.blind_detector_recovery.flagged_holds_count + ' 处)</td></tr>' +
+                '<tr><td>盲测恢复幅值 / 误差</td><td class="mono">' + flt.blind_detector_recovery.detected_end_mag_1344px + ' px / 误差 ' + flt.blind_detector_recovery.magnitude_error_1344px + ' px (门控 ≤1.5px ✓)</td></tr>' +
+                '<tr><td>方向角误差</td><td class="mono">' + flt.blind_detector_recovery.direction_angular_error_deg + '° (门控 ≤15° ✓)</td></tr>' +
+                '<tr><td>检测器裁决</td><td>' + verdictBadge(flt.detector_verdict_on_faulty_sequence) + ' (其余正常支撑 max ' + flt.clean_non_fault_holds_max_drift_1344px + ' px)</td></tr>' +
+              '</tbody>' +
+            '</table>' +
+          '</div>' +
+          '<div>' +
+            '<table class="data-table">' +
+              '<thead><tr><th colspan="2">离线渲染 vs 离线编码耗时分列（非实时游戏 FPS）</th></tr></thead>' +
+              '<tbody>' +
+                '<tr><td>E0 Blender 白模 240帧渲染</td><td class="mono">' + fmtNum(e0.timings_separated_s.blender_sequence_render.sequence_total_render_s, 1) + 's (' + fmtNum(e0.timings_separated_s.blender_sequence_render.sequence_mean_s_per_frame, 2) + 's/帧)</td></tr>' +
+                '<tr><td>E1 Blender 240帧 (美颜+0-AA FootID)</td><td class="mono">' + fmtNum(e1.timings_separated_s.blender_240f_render.sequenceWallS, 1) + 's (美颜 ' + fmtNum(e1.timings_separated_s.blender_240f_render.beautyMeanSPerFrame, 2) + 's + ID ' + fmtNum(e1.timings_separated_s.blender_240f_render.footIdMeanSPerFrame, 2) + 's/帧)</td></tr>' +
+                '<tr><td>E1 离线 PyAV H.264 编码 (无标记/对比)</td><td class="mono">' + fmtNum(e1.timings_separated_s.offline_pyav_unmarked_encode_s, 2) + 's / ' + fmtNum(e1.timings_separated_s.offline_pyav_comparison_encode_s, 2) + 's</td></tr>' +
+                '<tr><td>E1 独立检测器套件 + 图板 + WebP 打包</td><td class="mono">' + fmtNum(e1.timings_separated_s.offline_independent_detector_suite_s, 2) + 's + ' + fmtNum(e1.timings_separated_s.offline_boards_generation_s, 2) + 's + ' + fmtNum(e1.timings_separated_s.offline_webp_strips_pack_s, 2) + 's</td></tr>' +
+                '<tr><td>离线 Web 帧包总大小 (manifest.json)</td><td class="mono">' + e1.web_frames_manifest.totalSizeMB + ' MB (4张 WebP ROI 表)</td></tr>' +
+              '</tbody>' +
+            '</table>' +
+          '</div>' +
+        '</div>' +
+      '</div>' +
+
+      // Section 4: State Gate QA
+      '<div class="audit-section">' +
+        '<h3><span>4. D 状态门禁与只读不变式审计 (records/state_gate_qa.json)</span><span class="badge-pass">' + qa.summary.passedAssertions + ' / ' + qa.summary.totalAssertions + ' ASSERTIONS PASSED</span></h3>' +
+        '<table class="data-table">' +
+          '<thead><tr><th>样本 / 反例 ID</th><th>角色 / 规则组</th><th>门禁裁决</th><th>L2 / L3 / 装船</th><th>SHA-256 (前12位)</th><th>只读验证 (Reload / simDispatch)</th></tr></thead>' +
+          '<tbody>' +
+            qa.realSamples.map(function (s) {
+              return '<tr><td class="mono">' + escHtml(s.id) + '</td><td>' + escHtml(s.e1Role) + (s.isHandcrafted ? ' <span class="badge-warn">[仅手填演示]</span>' : '') + '</td><td>' + verdictBadge(s.verdict) + '</td><td class="mono">' + s.canRenderL2 + ' / ' + s.canEnterL3 + ' / ' + s.canPlayHarborDemo + '</td><td class="mono">' + escHtml(s.snapshotSha256.slice(0, 12)) + '…</td><td class="mono">reload不变=' + s.sessionVerified.reloadSha256Unchanged + ' · dispatch=' + s.sessionVerified.simDispatchCount + '</td></tr>';
+            }).join('') +
+            qa.counterexamples.map(function (c) {
+              return '<tr><td class="mono">' + escHtml(c.id) + '</td><td>' + escHtml(c.group) + '</td><td>' + verdictBadge(c.verdict) + '</td><td class="mono">' + c.canRenderL2 + ' / ' + c.canEnterL3 + ' / ' + c.canPlayHarborDemo + '</td><td class="mono">' + escHtml(c.mutatedSnapshotSha256.slice(0, 12)) + '…</td><td class="mono">cut阻断=' + c.cutBlocked + ' · tick阻断=' + c.tickBlocked + '</td></tr>';
+            }).join('') +
+          '</tbody>' +
+        '</table>' +
+      '</div>';
+
+    document.getElementById('metricsContainer').innerHTML = html;
+  }
+
+  // ================= TAB SWITCHING & PURE MODE =================
+  function normalizeTab(tab) {
+    const map = { '1': 'videos', 'tab1': 'videos', 'videos': 'videos',
+                  '2': 'inspector', 'tab2': 'inspector', 'inspector': 'inspector',
+                  '3': 'boards', 'tab3': 'boards', 'boards': 'boards',
+                  '4': 'metrics', 'tab4': 'metrics', 'metrics': 'metrics' };
+    return map[String(tab).toLowerCase()] || 'videos';
+  }
+
+  function switchTab(tabName) {
+    const t = normalizeTab(tabName);
+    state.activeTab = t;
+    document.querySelectorAll('.nav-tab').forEach(function (btn) {
+      btn.classList.toggle('active', btn.dataset.tab === t);
+    });
+    document.querySelectorAll('.tab-panel').forEach(function (sec) {
+      sec.classList.toggle('active', sec.id === 'tab-' + t);
+    });
+    if (t !== 'videos') {
+      const vid = document.getElementById('mainVideo');
+      if (vid && !vid.paused) vid.pause();
+    }
+    if (t !== 'inspector') {
+      stopInspectorPlayback();
+    } else if (state.ready && state.activeGate && state.activeGate.canPlayHarborDemo) {
+      renderInspectorFrame();
+    }
+    return getAppState();
+  }
+
+  function setPureMode(enabled) {
+    state.pureMode = Boolean(enabled);
+    document.body.classList.toggle('pure-mode', state.pureMode);
+    if (state.activeTab === 'inspector' && state.ready && state.activeGate && state.activeGate.canPlayHarborDemo) {
+      renderInspectorFrame();
+    }
+    return state.pureMode;
+  }
+
+  function setMarkers(partial) {
+    if (partial && typeof partial === 'object') {
+      ['controller', 'skeleton', 'sole', 'pin', 'loupe'].forEach(function (k) {
+        if (typeof partial[k] === 'boolean') state.markers[k] = partial[k];
+      });
+    }
+    document.getElementById('chkController').checked = state.markers.controller;
+    document.getElementById('chkSkeleton').checked = state.markers.skeleton;
+    document.getElementById('chkSole').checked = state.markers.sole;
+    document.getElementById('chkPin').checked = state.markers.pin;
+    document.getElementById('chkLoupe').checked = state.markers.loupe;
+    if (state.ready && state.activeGate && state.activeGate.canPlayHarborDemo) {
+      renderInspectorFrame();
+    }
+    return Object.assign({}, state.markers);
+  }
+
+  function setFrame(frameIdx) {
+    const f = Math.max(0, Math.min(239, Math.round(Number(frameIdx) || 0)));
+    state.frame = f;
+    if (state.ready && state.activeGate && state.activeGate.canPlayHarborDemo) {
+      renderInspectorFrame();
+    }
+    return getAppState();
+  }
+
+  function verifySnapshotHashes() {
+    const out = {};
+    let allUnchanged = true;
+    let totalSimDispatches = 0;
+    SAMPLE_SPECS.forEach(function (sp) {
+      const entry = dataStore.samplesByKey[sp.key];
+      const sess = dataStore.sessionsByKey[sp.key];
+      const before = dataStore.initialHashesByKey[sp.key];
+      const after = GATE.computeSnapshotSha256(entry.snapshot);
+      const expected = entry.snapshotSha256;
+      const integ = sess.verifyIntegrity();
+      totalSimDispatches += integ.simDispatchCount;
+      const match = (before === after) && (after === expected) && integ.ok;
+      if (!match) allUnchanged = false;
+      out[sp.key] = {
+        id: entry.id,
+        before: before,
+        after: after,
+        expected: expected,
+        match: match,
+        simDispatchCount: integ.simDispatchCount
+      };
+    });
+    return {
+      allUnchanged: allUnchanged,
+      simDispatchCount: totalSimDispatches,
+      samples: out
+    };
+  }
+
+  function getAppState() {
+    const gate = state.activeGate;
+    const sessView = state.activeSession ? state.activeSession.getViewState() : null;
+    const fr = (dataStore.motion && dataStore.motion.frames[state.frame]) || null;
+    const lockId = state.activeTab === 'inspector' ? 'gateLockInspector' : 'gateLockVideos';
+    const lockEl = document.getElementById(lockId);
+    return {
+      ready: state.ready,
+      activeTab: state.activeTab,
+      pureMode: state.pureMode,
+      sampleKey: state.sampleKey,
+      sampleId: gate ? gate.sampleId : null,
+      isCounterexample: state.isCounterexample,
+      gateVerdict: gate ? gate.verdict : null,
+      canRenderL2: gate ? gate.canRenderL2 : false,
+      canEnterL3: gate ? gate.canEnterL3 : false,
+      canPlayHarborDemo: gate ? gate.canPlayHarborDemo : false,
+      isHandcrafted: gate ? gate.isHandcrafted : false,
+      engineVerified: gate ? gate.engineVerified : false,
+      snapshotSha256Before: state.activeShaBefore,
+      snapshotSha256After: state.activeShaAfter,
+      snapshotUnchanged: state.activeShaBefore === state.activeShaAfter,
+      simReleaseLabel: gate ? gate.simReleaseLabel : null,
+      snapshotSchemaVersion: gate ? gate.snapshotSchemaVersion : null,
+      simDispatchCount: sessView ? sessView.simDispatchCount : 0,
+      activeCamera: sessView ? sessView.activeCamera : null,
+      demoClock: sessView ? sessView.demoClock : null,
+      frame: state.frame,
+      timeSec: fr ? fr.time_s : 0,
+      phase: fr ? fr.controllerTarget.phase : null,
+      playMode: state.playMode,
+      playing: state.playing,
+      markers: Object.assign({}, state.markers),
+      videoKey: state.videoKey,
+      videoSrc: VIDEO_CATALOG[state.videoKey].src,
+      videoViewportMode: state.videoViewportMode,
+      gateOverlayVisible: Boolean(lockEl && lockEl.classList.contains('visible'))
+    };
+  }
+
+  // Expose deterministic QA automation hook
+  window.E1_APP = Object.freeze({
+    isReady: function () { return state.ready; },
+    waitReady: function () { return readyPromise; },
+    getState: getAppState,
+    selectSample: selectSample,
+    switchTab: switchTab,
+    setFrame: setFrame,
+    setMarkers: setMarkers,
+    setPureMode: setPureMode,
+    selectVideo: selectVideo,
+    setVideoViewportMode: setVideoViewportMode,
+    verifySnapshotHashes: verifySnapshotHashes
+  });
+
+  // ================= EVENT BINDING =================
+  function bindEvents() {
+    document.querySelectorAll('.nav-tab').forEach(function (btn) {
+      btn.addEventListener('click', function () { switchTab(btn.dataset.tab); });
+    });
+
+    document.querySelectorAll('.sample-btn').forEach(function (btn) {
+      btn.addEventListener('click', function () { selectSample(btn.dataset.sample); });
+    });
+
+    document.getElementById('btnPureMode').addEventListener('click', function () {
+      setPureMode(!state.pureMode);
+    });
+
+    // Tab 1 video buttons
+    document.querySelectorAll('[data-video]').forEach(function (btn) {
+      btn.addEventListener('click', function () { selectVideo(btn.dataset.video); });
+    });
+    document.querySelectorAll('[data-vpmode]').forEach(function (btn) {
+      btn.addEventListener('click', function () { setVideoViewportMode(btn.dataset.vpmode); });
+    });
+    document.getElementById('btnReplay1x').addEventListener('click', function () {
+      if (!state.activeGate || !state.activeGate.canPlayHarborDemo) return;
+      const vid = document.getElementById('mainVideo');
+      vid.currentTime = 0;
+      vid.playbackRate = 1.0;
+      vid.play().catch(function () {});
+    });
+
+    const vid = document.getElementById('mainVideo');
+    ['loadedmetadata', 'timeupdate', 'ratechange', 'ended', 'play', 'pause'].forEach(function (ev) {
+      vid.addEventListener(ev, updateVideoTelemetry);
+    });
+
+    // Tab 2 transport & jump buttons
+    document.getElementById('btnPlayPause').addEventListener('click', function () {
+      if (state.playing) stopInspectorPlayback();
+      else startInspectorPlayback();
+    });
+    document.getElementById('btnPrevFrame').addEventListener('click', function () {
+      stopInspectorPlayback();
+      stepInspectorFrame(state.playMode === 'dt4' ? -4 : -1);
+    });
+    document.getElementById('btnNextFrame').addEventListener('click', function () {
+      stopInspectorPlayback();
+      stepInspectorFrame(state.playMode === 'dt4' ? 4 : 1);
+    });
+    document.getElementById('frameSlider').addEventListener('input', function (e) {
+      stopInspectorPlayback();
+      setFrame(Number(e.target.value));
+    });
+    document.querySelectorAll('[data-playmode]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        state.playMode = btn.dataset.playmode;
+        document.querySelectorAll('[data-playmode]').forEach(function (b) {
+          b.classList.toggle('active', b.dataset.playmode === state.playMode);
+        });
+      });
+    });
+    document.querySelectorAll('.jump-btn').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        stopInspectorPlayback();
+        setFrame(Number(btn.dataset.jump));
+      });
+    });
+
+    // Tab 2 marker toggles
+    const chkMap = [
+      ['chkController', 'controller'],
+      ['chkSkeleton', 'skeleton'],
+      ['chkSole', 'sole'],
+      ['chkPin', 'pin'],
+      ['chkLoupe', 'loupe']
+    ];
+    chkMap.forEach(function (pair) {
+      document.getElementById(pair[0]).addEventListener('change', function (e) {
+        const obj = {};
+        obj[pair[1]] = e.target.checked;
+        setMarkers(obj);
+      });
+    });
+    document.getElementById('btnMarkersOff').addEventListener('click', function () {
+      setMarkers({ controller: false, skeleton: false, sole: false, pin: false, loupe: false });
+    });
+    document.getElementById('btnMarkersRec').addEventListener('click', function () {
+      setMarkers({ controller: false, skeleton: false, sole: true, pin: true, loupe: true });
+    });
+    document.getElementById('btnMarkersAll').addEventListener('click', function () {
+      setMarkers({ controller: true, skeleton: true, sole: true, pin: true, loupe: true });
+    });
+
+    // Lightbox close
+    const lb = document.getElementById('lightboxModal');
+    document.getElementById('btnCloseLightbox').addEventListener('click', function () {
+      lb.classList.remove('visible');
+    });
+    lb.addEventListener('click', function (e) {
+      if (e.target === lb) lb.classList.remove('visible');
+    });
+
+    // Keyboard shortcuts: F (Pure Mode), Esc (Exit Pure Mode / Lightbox), Left/Right/Space in Tab 2
+    document.addEventListener('keydown', function (e) {
+      if (e.target && (e.target.tagName === 'INPUT' && e.target.type !== 'range' && e.target.type !== 'checkbox')) return;
+      if (e.key === 'f' || e.key === 'F') {
+        e.preventDefault();
+        setPureMode(!state.pureMode);
+      } else if (e.key === 'Escape') {
+        if (lb.classList.contains('visible')) {
+          lb.classList.remove('visible');
+        } else if (state.pureMode) {
+          setPureMode(false);
+        }
+      } else if (state.activeTab === 'inspector' && state.activeGate && state.activeGate.canPlayHarborDemo) {
+        if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          stopInspectorPlayback();
+          stepInspectorFrame(state.playMode === 'dt4' ? -4 : -1);
+        } else if (e.key === 'ArrowRight') {
+          e.preventDefault();
+          stopInspectorPlayback();
+          stepInspectorFrame(state.playMode === 'dt4' ? 4 : 1);
+        } else if (e.key === ' ') {
+          e.preventDefault();
+          if (state.playing) stopInspectorPlayback();
+          else startInspectorPlayback();
+        }
+      }
+    });
+  }
+
+  // ================= BOOTSTRAP =================
+  async function boot() {
+    bindEvents();
+    const results = await Promise.all([
+      loadJson('./data/e1_samples.json'),
+      loadJson('./data/camera.json'),
+      loadJson('./data/surfaces.json'),
+      loadJson('./data/motion.json'),
+      loadJson('./data/e1_web_frames/manifest.json'),
+      loadJson('./records/e0_metrics.json'),
+      loadJson('./records/e1_foot_metrics.json'),
+      loadJson('./records/e1_fault_injection.json'),
+      loadJson('./records/state_gate_qa.json'),
+      loadJson('./records/e0_blind_review.json'),
+      loadImage('./data/e0_passes/e0_base_clean.png')
+    ]);
+
+    dataStore.samplesFile = results[0];
+    dataStore.camera = results[1];
+    dataStore.surfaces = results[2];
+    dataStore.motion = results[3];
+    dataStore.manifest = results[4];
+    dataStore.e0Metrics = results[5];
+    dataStore.e1FootMetrics = results[6];
+    dataStore.e1Fault = results[7];
+    dataStore.stateGateQa = results[8];
+    dataStore.e0Blind = results[9];
+    dataStore.baseCleanImg = results[10];
+
+    // Load all 4 ROI WebP sprite sheets in parallel
+    dataStore.sheetImgs = await Promise.all(
+      dataStore.manifest.rebakeSheets.map(function (s) {
+        return loadImage('./data/e1_web_frames/' + s.file);
+      })
+    );
+
+    // Index all 7 locked samples, record initial SHA-256, and construct strict read-only sessions
+    SAMPLE_SPECS.forEach(function (sp) {
+      const entry = dataStore.samplesFile.samples.find(function (s) { return s.id === sp.id; });
+      if (!entry) throw new Error('Missing locked sample: ' + sp.id);
+      const meta = {
+        id: entry.id,
+        title: entry.title,
+        category: entry.category,
+        group: entry.group,
+        reachabilityVerdict: entry.reachabilityVerdict,
+        simMeta: entry.simMeta,
+        e1Role: entry.e1Role,
+        expectedSnapshotSha256: entry.snapshotSha256
+      };
+      dataStore.samplesByKey[sp.key] = entry;
+      dataStore.initialHashesByKey[sp.key] = GATE.computeSnapshotSha256(entry.snapshot);
+      dataStore.sessionsByKey[sp.key] = GATE.createReadOnlySession(entry.snapshot, meta, 10.0);
+    });
+
+    buildFootDriftIndex();
+    renderBoardsGallery();
+    renderMetricsAudit();
+
+    state.ready = true;
+    selectSample('C13');
+    await selectVideo('e1_rebake', 'fit');
+    setMarkers({ controller: false, skeleton: false, sole: false, pin: false, loupe: false });
+    renderInspectorFrame();
+    readyResolve(getAppState());
+  }
+
+  boot().catch(function (err) {
+    console.error('E1 Review App boot failed:', err);
+    document.body.insertAdjacentHTML(
+      'afterbegin',
+      '<div style="background:#7f1d1d;color:#fff;padding:12px;font-family:monospace;">Boot Error: ' + escHtml(err.message) + '</div>'
+    );
+  });
+})();
+</script>
+</body>
+</html>

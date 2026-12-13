@@ -1,0 +1,5420 @@
+{
+  "schema": "starfire-e1-foot-metrics-1.0",
+  "experiment": "starfire_harbor_e1_worker_rebake_and_foot_lock",
+  "q2_conclusion": "REBAKE_REQUIRED_AND_VERIFIED: Existing 50mm Blender atlas CANNOT be reused on locked E0 camera (+15.21 deg pitch / -38.63 deg yaw mismatch, terracotta amphora instead of 0.54x0.40x0.36m crate, 33.3% walk_carry & 81.3% turn_180 merged feet with no L/R Foot-IDs, and Route B's hardcoded measuredSkatePx=0.0 masks real sawtooth & multi-frame drift). Locked-camera 35mm 3D rebake with world-space foot-lock kinematics and discrete contact-synced root motion PASSES every gate.",
+  "overall_gate_verdict": "PASS_E1_FOOT_LOCK_AND_FAULT_TEST",
+  "pre_declared_thresholds": {
+    "base_canvas_px": [
+      1344,
+      756
+    ],
+    "scale_factors": {
+      "1344x756": 1.0,
+      "1280x720": 0.952381,
+      "1920x1080": 1.428571
+    },
+    "physical_foot_length_m": 0.266,
+    "foot_sole_local_x_range_m": [
+      -0.062,
+      0.204
+    ],
+    "projected_foot_length_range_1344px": [
+      11.98,
+      13.34
+    ],
+    "measurement_uncertainty_budget_1344px": {
+      "per_frame_quantization_px": 0.5,
+      "frame_to_frame_differential_px": 0.71,
+      "multi_frame_stance_span_px": 1.0,
+      "source": "Discrete 1344x756 pixel grid & 0-AA Foot-ID boundary quantization"
+    },
+    "vertical_contact_error_gate": {
+      "max_abs_1344px": 2.0,
+      "max_abs_720px": 1.9,
+      "max_abs_1080px": 2.86,
+      "basis": "Inherited from Exp C vertical deck contact limit (2.0 px @ 1344x756)"
+    },
+    "horizontal_stance_drift_gate": {
+      "median_1344px": 1.0,
+      "p95_1344px": 1.5,
+      "max_1344px": 2.0,
+      "median_720px": 0.95,
+      "p95_720px": 1.43,
+      "max_720px": 1.9,
+      "median_1080px": 1.43,
+      "p95_1080px": 2.14,
+      "max_1080px": 2.86,
+      "max_pct_of_projected_foot_length": 18.0,
+      "basis": "2.0 px <= 16-18% of ~11-13 px projected 0.266m foot length at Cam_E0_Work (~25.85m), safely above +/-0.50px quantization noise"
+    },
+    "fault_injection_requirements": {
+      "min_injected_slide_m": 0.18,
+      "max_direction_error_deg": 15.0,
+      "max_magnitude_error_1344px": 1.5,
+      "must_trigger_verdict": "FAIL_SKATE_DETECTED"
+    }
+  },
+  "three_tier_alignment_240f": {
+    "max_ik_clamp_err_m": 0.0,
+    "max_skeleton_sole_z_err_m": 0.00017,
+    "tier1_controller_vs_tier2_skeleton_1344px": {
+      "left": {
+        "count": 159,
+        "median": 0.0,
+        "p95": 0.0,
+        "max": 0.0,
+        "mean": 0.0
+      },
+      "right": {
+        "count": 166,
+        "median": 0.0,
+        "p95": 0.0,
+        "max": 0.0,
+        "mean": 0.0
+      }
+    },
+    "tier2_skeleton_vs_tier3_rendered_sole_1344px": {
+      "left": {
+        "count": 159,
+        "median": 0.901,
+        "p95": 2.861,
+        "max": 5.898,
+        "mean": 1.1707
+      },
+      "right": {
+        "count": 166,
+        "median": 1.19,
+        "p95": 2.5497,
+        "max": 5.184,
+        "mean": 1.3382
+      }
+    }
+  },
+  "test_cases": {
+    "1_legacy_c_crate_sailor": {
+      "verdict": "FAIL_LEGACY_MERGED_AND_SLIP",
+      "exp_c_new_35mm": {
+        "frames": 240,
+        "merged_frames": 101,
+        "merged_pct": 42.08,
+        "held_frame_max_px_per_step": 1.36,
+        "held_frame_median_px_per_step": 1.21,
+        "max_support_y_error_px": 0.42,
+        "min_person_h_1344px": 34.53
+      },
+      "exp_c_old_29mm": {
+        "frames": 240,
+        "merged_frames": 101,
+        "merged_pct": 42.08,
+        "held_frame_max_px_per_step": 5.21,
+        "held_frame_median_px_per_step": 4.13,
+        "max_support_y_error_px": 1.29,
+        "min_person_h_1344px": 97.14
+      }
+    },
+    "2_atlas_50mm_baseline_route_b": {
+      "verdict": "FAIL_PERSPECTIVE_PROP_MERGED_AND_SKATE",
+      "route_b_hardcoded_measuredSkatePx": 0.0,
+      "single_bin_dt4_error_1344px": {
+        "count": 24,
+        "median": 0.6356,
+        "p95": 0.8979,
+        "max": 0.9198,
+        "mean": 0.584
+      },
+      "runs": {
+        "normal_24fps_1.0x": {
+          "mode": "route_b_baseline",
+          "hz": 24,
+          "speedMult": 1.0,
+          "jumpFrames": null,
+          "reportedByRouteBHardcodedPx": 0.0,
+          "totalTicks": 72,
+          "measurableFlatStanceTicks": 30,
+          "mergedUnmeasurableTicks": 24,
+          "mergedTickPct": 33.33,
+          "rollAmbiguousNoFootIdTicks": 18,
+          "rollAmbiguousTickPct": 25.0,
+          "cumulativeStanceDriftPx": {
+            "1344x756": {
+              "count": 7,
+              "median": 1.031,
+              "p95": 2.7365,
+              "max": 2.7365,
+              "mean": 1.6352
+            },
+            "1280x720": {
+              "count": 7,
+              "median": 0.9819,
+              "p95": 2.6062,
+              "max": 2.6062,
+              "mean": 1.5573
+            },
+            "1920x1080": {
+              "count": 7,
+              "median": 1.4729,
+              "p95": 3.9093,
+              "max": 3.9093,
+              "mean": 2.336
+            }
+          },
+          "sameSpriteSubframeSawtooth1344Px": {
+            "count": 0,
+            "median": null,
+            "p95": null,
+            "max": null,
+            "mean": null
+          }
+        },
+        "subframe_60hz_1.0x": {
+          "mode": "route_b_baseline",
+          "hz": 60,
+          "speedMult": 1.0,
+          "jumpFrames": null,
+          "reportedByRouteBHardcodedPx": 0.0,
+          "totalTicks": 180,
+          "measurableFlatStanceTicks": 73,
+          "mergedUnmeasurableTicks": 60,
+          "mergedTickPct": 33.33,
+          "rollAmbiguousNoFootIdTicks": 47,
+          "rollAmbiguousTickPct": 26.11,
+          "cumulativeStanceDriftPx": {
+            "1344x756": {
+              "count": 7,
+              "median": 2.7099,
+              "p95": 3.2077,
+              "max": 3.2077,
+              "mean": 2.5751
+            },
+            "1280x720": {
+              "count": 7,
+              "median": 2.5809,
+              "p95": 3.055,
+              "max": 3.055,
+              "mean": 2.4525
+            },
+            "1920x1080": {
+              "count": 7,
+              "median": 3.8713,
+              "p95": 4.5824,
+              "max": 4.5824,
+              "mean": 3.6787
+            }
+          },
+          "sameSpriteSubframeSawtooth1344Px": {
+            "count": 43,
+            "median": 0.9979,
+            "p95": 1.0509,
+            "max": 1.0509,
+            "mean": 0.9772
+          }
+        },
+        "alt_speed_60hz_1.45x": {
+          "mode": "route_b_baseline",
+          "hz": 60,
+          "speedMult": 1.45,
+          "jumpFrames": null,
+          "reportedByRouteBHardcodedPx": 0.0,
+          "totalTicks": 180,
+          "measurableFlatStanceTicks": 75,
+          "mergedUnmeasurableTicks": 61,
+          "mergedTickPct": 33.89,
+          "rollAmbiguousNoFootIdTicks": 44,
+          "rollAmbiguousTickPct": 24.44,
+          "cumulativeStanceDriftPx": {
+            "1344x756": {
+              "count": 9,
+              "median": 2.3862,
+              "p95": 3.6094,
+              "max": 3.7796,
+              "mean": 2.6815
+            },
+            "1280x720": {
+              "count": 9,
+              "median": 2.2726,
+              "p95": 3.4375,
+              "max": 3.5996,
+              "mean": 2.5538
+            },
+            "1920x1080": {
+              "count": 9,
+              "median": 3.4089,
+              "p95": 5.1563,
+              "max": 5.3994,
+              "mean": 3.8307
+            }
+          },
+          "sameSpriteSubframeSawtooth1344Px": {
+            "count": 32,
+            "median": 1.4469,
+            "p95": 1.5238,
+            "max": 1.5238,
+            "mean": 1.4131
+          }
+        },
+        "multiframe_jump_dt4": {
+          "mode": "route_b_baseline",
+          "hz": 24,
+          "speedMult": 1.0,
+          "jumpFrames": 4,
+          "reportedByRouteBHardcodedPx": 0.0,
+          "totalTicks": 60,
+          "measurableFlatStanceTicks": 30,
+          "mergedUnmeasurableTicks": 20,
+          "mergedTickPct": 33.33,
+          "rollAmbiguousNoFootIdTicks": 10,
+          "rollAmbiguousTickPct": 16.67,
+          "cumulativeStanceDriftPx": {
+            "1344x756": {
+              "count": 9,
+              "median": 1.2128,
+              "p95": 1.2128,
+              "max": 1.2128,
+              "mean": 1.2128
+            },
+            "1280x720": {
+              "count": 9,
+              "median": 1.155,
+              "p95": 1.155,
+              "max": 1.155,
+              "mean": 1.155
+            },
+            "1920x1080": {
+              "count": 9,
+              "median": 1.7326,
+              "p95": 1.7326,
+              "max": 1.7326,
+              "mean": 1.7326
+            }
+          },
+          "sameSpriteSubframeSawtooth1344Px": {
+            "count": 0,
+            "median": null,
+            "p95": null,
+            "max": null,
+            "mean": null
+          }
+        }
+      }
+    },
+    "3_atlas_50mm_contact_synced": {
+      "verdict": "FAIL_PERSPECTIVE_PROP_AND_MERGED_FEET",
+      "note": "Changing ONLY contact sync eliminates sub-frame sawtooth and single-bin dt=4 desync on measurable frames, but the 50mm atlas STILL fails Q2: 33.3% walk_carry / 81.3% turn_180 merged unmeasurable feet (no L/R IDs), +15.2 deg pitch / -38.6 deg yaw mismatch, and terracotta amphora instead of 0.54x0.40x0.36m wooden crate.",
+      "runs": {
+        "normal_24fps_1.0x": {
+          "mode": "contact_synced",
+          "hz": 24,
+          "speedMult": 1.0,
+          "jumpFrames": null,
+          "reportedByRouteBHardcodedPx": null,
+          "totalTicks": 72,
+          "measurableFlatStanceTicks": 30,
+          "mergedUnmeasurableTicks": 24,
+          "mergedTickPct": 33.33,
+          "rollAmbiguousNoFootIdTicks": 18,
+          "rollAmbiguousTickPct": 25.0,
+          "cumulativeStanceDriftPx": {
+            "1344x756": {
+              "count": 7,
+              "median": 1.0877,
+              "p95": 2.848,
+              "max": 2.8582,
+              "mean": 1.685
+            },
+            "1280x720": {
+              "count": 7,
+              "median": 1.0359,
+              "p95": 2.7124,
+              "max": 2.7221,
+              "mean": 1.6048
+            },
+            "1920x1080": {
+              "count": 7,
+              "median": 1.5539,
+              "p95": 4.0686,
+              "max": 4.0831,
+              "mean": 2.4071
+            }
+          },
+          "sameSpriteSubframeSawtooth1344Px": {
+            "count": 0,
+            "median": null,
+            "p95": null,
+            "max": null,
+            "mean": null
+          }
+        },
+        "subframe_60hz_1.0x": {
+          "mode": "contact_synced",
+          "hz": 60,
+          "speedMult": 1.0,
+          "jumpFrames": null,
+          "reportedByRouteBHardcodedPx": null,
+          "totalTicks": 180,
+          "measurableFlatStanceTicks": 73,
+          "mergedUnmeasurableTicks": 60,
+          "mergedTickPct": 33.33,
+          "rollAmbiguousNoFootIdTicks": 47,
+          "rollAmbiguousTickPct": 26.11,
+          "cumulativeStanceDriftPx": {
+            "1344x756": {
+              "count": 7,
+              "median": 1.0877,
+              "p95": 2.848,
+              "max": 2.8582,
+              "mean": 1.685
+            },
+            "1280x720": {
+              "count": 7,
+              "median": 1.0359,
+              "p95": 2.7124,
+              "max": 2.7221,
+              "mean": 1.6048
+            },
+            "1920x1080": {
+              "count": 7,
+              "median": 1.5539,
+              "p95": 4.0686,
+              "max": 4.0831,
+              "mean": 2.4071
+            }
+          },
+          "sameSpriteSubframeSawtooth1344Px": {
+            "count": 43,
+            "median": 0.0,
+            "p95": 0.0,
+            "max": 0.0,
+            "mean": 0.0
+          }
+        },
+        "alt_speed_60hz_1.45x": {
+          "mode": "contact_synced",
+          "hz": 60,
+          "speedMult": 1.45,
+          "jumpFrames": null,
+          "reportedByRouteBHardcodedPx": null,
+          "totalTicks": 180,
+          "measurableFlatStanceTicks": 75,
+          "mergedUnmeasurableTicks": 61,
+          "mergedTickPct": 33.89,
+          "rollAmbiguousNoFootIdTicks": 44,
+          "rollAmbiguousTickPct": 24.44,
+          "cumulativeStanceDriftPx": {
+            "1344x756": {
+              "count": 9,
+              "median": 1.0877,
+              "p95": 2.8445,
+              "max": 2.8582,
+              "mean": 1.7296
+            },
+            "1280x720": {
+              "count": 9,
+              "median": 1.0359,
+              "p95": 2.709,
+              "max": 2.7221,
+              "mean": 1.6472
+            },
+            "1920x1080": {
+              "count": 9,
+              "median": 1.5539,
+              "p95": 4.0636,
+              "max": 4.0831,
+              "mean": 2.4709
+            }
+          },
+          "sameSpriteSubframeSawtooth1344Px": {
+            "count": 32,
+            "median": 0.0,
+            "p95": 0.0,
+            "max": 0.0,
+            "mean": 0.0
+          }
+        },
+        "multiframe_jump_dt4": {
+          "mode": "contact_synced",
+          "hz": 24,
+          "speedMult": 1.0,
+          "jumpFrames": 4,
+          "reportedByRouteBHardcodedPx": null,
+          "totalTicks": 60,
+          "measurableFlatStanceTicks": 30,
+          "mergedUnmeasurableTicks": 20,
+          "mergedTickPct": 33.33,
+          "rollAmbiguousNoFootIdTicks": 10,
+          "rollAmbiguousTickPct": 16.67,
+          "cumulativeStanceDriftPx": {
+            "1344x756": {
+              "count": 9,
+              "median": 0.316,
+              "p95": 0.3242,
+              "max": 0.3244,
+              "mean": 0.3146
+            },
+            "1280x720": {
+              "count": 9,
+              "median": 0.301,
+              "p95": 0.3088,
+              "max": 0.309,
+              "mean": 0.2996
+            },
+            "1920x1080": {
+              "count": 9,
+              "median": 0.4514,
+              "p95": 0.4631,
+              "max": 0.4634,
+              "mean": 0.4494
+            }
+          },
+          "sameSpriteSubframeSawtooth1344Px": {
+            "count": 0,
+            "median": null,
+            "p95": null,
+            "max": null,
+            "mean": null
+          }
+        }
+      }
+    },
+    "4_rebake_35mm_baseline_playback": {
+      "verdict": "FAIL_SKATE_DETECTED",
+      "runs": {
+        "subframe_60hz_1.0x": {
+          "verdict": "FAIL_SKATE_DETECTED",
+          "passesHorizontalGate": false,
+          "passesVerticalGate": true,
+          "overallCumulativeDriftPx": {
+            "1344x756": {
+              "count": 7,
+              "median": 2.0284,
+              "p95": 3.2723,
+              "max": 3.3386,
+              "mean": 2.2957
+            },
+            "1280x720": {
+              "count": 7,
+              "median": 1.9318,
+              "p95": 3.1165,
+              "max": 3.1796,
+              "mean": 2.1864
+            },
+            "1920x1080": {
+              "count": 7,
+              "median": 2.8977,
+              "p95": 4.6747,
+              "max": 4.7694,
+              "mean": 3.2796
+            }
+          },
+          "overallVerticalAbsErrPx": {
+            "1344x756": {
+              "count": 194,
+              "median": 0.7135,
+              "p95": 0.88,
+              "max": 0.8988,
+              "mean": 0.5828
+            },
+            "1280x720": {
+              "count": 194,
+              "median": 0.6795,
+              "p95": 0.8381,
+              "max": 0.856,
+              "mean": 0.555
+            },
+            "1920x1080": {
+              "count": 194,
+              "median": 1.0193,
+              "p95": 1.2571,
+              "max": 1.284,
+              "mean": 0.8326
+            }
+          },
+          "left": {
+            "totalStanceFrames": 105,
+            "measurableStanceFrames": 105,
+            "occludedOrUnmeasurableFrames": 0,
+            "measurableStanceHolds": 3,
+            "cumulativeStanceDriftPx": {
+              "1344x756": {
+                "count": 3,
+                "median": 1.9244,
+                "p95": 2.9983,
+                "max": 3.1176,
+                "mean": 2.2493
+              },
+              "1280x720": {
+                "count": 3,
+                "median": 1.8328,
+                "p95": 2.8555,
+                "max": 2.9691,
+                "mean": 2.1422
+              },
+              "1920x1080": {
+                "count": 3,
+                "median": 2.7491,
+                "p95": 4.2833,
+                "max": 4.4537,
+                "mean": 3.2133
+              }
+            },
+            "cumulativeStanceDriftM": {
+              "count": 3,
+              "median": 0.0385,
+              "p95": 0.0609,
+              "max": 0.0634,
+              "mean": 0.0456
+            },
+            "cumulativeStanceDriftPctFootLen": {
+              "count": 3,
+              "median": 14.2773,
+              "p95": 21.9984,
+              "max": 22.8563,
+              "mean": 16.5355
+            },
+            "stepToStepDrift1344Px": {
+              "count": 102,
+              "median": 1.0886,
+              "p95": 1.6152,
+              "max": 1.9247,
+              "mean": 1.1571
+            },
+            "verticalErrorAbs1344Px": {
+              "1344x756": {
+                "count": 105,
+                "median": 0.7479,
+                "p95": 0.8988,
+                "max": 0.8988,
+                "mean": 0.622
+              },
+              "1280x720": {
+                "count": 105,
+                "median": 0.7123,
+                "p95": 0.856,
+                "max": 0.856,
+                "mean": 0.5924
+              },
+              "1920x1080": {
+                "count": 105,
+                "median": 1.0684,
+                "p95": 1.284,
+                "max": 1.284,
+                "mean": 0.8886
+              }
+            },
+            "verticalErrorSignedRange1344Px": [
+              -0.899,
+              0.349
+            ],
+            "stanceHolds": [
+              {
+                "holdId": 3,
+                "frameStart": 0,
+                "frameEnd": 13,
+                "stepStart": 0,
+                "stepEnd": 34,
+                "numFrames": 35,
+                "measurableFrames": 35,
+                "unmeasurableFrames": 0,
+                "maxCumulativeDriftPx": 3.1176,
+                "endCumulativeVecUV": [
+                  -2.3557,
+                  -0.0292
+                ],
+                "maxCumulativeVecUV": [
+                  -3.1115,
+                  0.1949
+                ],
+                "maxCumulativeDriftM": 0.06342,
+                "maxCumulativePctFootLen": 22.86
+              },
+              {
+                "holdId": 103,
+                "frameStart": 0,
+                "frameEnd": 13,
+                "stepStart": 61,
+                "stepEnd": 95,
+                "numFrames": 35,
+                "measurableFrames": 35,
+                "unmeasurableFrames": 0,
+                "maxCumulativeDriftPx": 1.9244,
+                "endCumulativeVecUV": [
+                  -1.9243,
+                  0.0249
+                ],
+                "maxCumulativeVecUV": [
+                  -1.9243,
+                  0.0249
+                ],
+                "maxCumulativeDriftM": 0.03845,
+                "maxCumulativePctFootLen": 14.28
+              },
+              {
+                "holdId": 203,
+                "frameStart": 0,
+                "frameEnd": 13,
+                "stepStart": 121,
+                "stepEnd": 155,
+                "numFrames": 35,
+                "measurableFrames": 35,
+                "unmeasurableFrames": 0,
+                "maxCumulativeDriftPx": 1.7059,
+                "endCumulativeVecUV": [
+                  -1.5757,
+                  0.0687
+                ],
+                "maxCumulativeVecUV": [
+                  -1.7045,
+                  0.0698
+                ],
+                "maxCumulativeDriftM": 0.03487,
+                "maxCumulativePctFootLen": 12.47
+              }
+            ]
+          },
+          "right": {
+            "totalStanceFrames": 105,
+            "measurableStanceFrames": 89,
+            "occludedOrUnmeasurableFrames": 16,
+            "measurableStanceHolds": 4,
+            "cumulativeStanceDriftPx": {
+              "1344x756": {
+                "count": 4,
+                "median": 2.1354,
+                "p95": 3.1741,
+                "max": 3.3386,
+                "mean": 2.3305
+              },
+              "1280x720": {
+                "count": 4,
+                "median": 2.0337,
+                "p95": 3.023,
+                "max": 3.1796,
+                "mean": 2.2195
+              },
+              "1920x1080": {
+                "count": 4,
+                "median": 3.0506,
+                "p95": 4.5344,
+                "max": 4.7694,
+                "mean": 3.3293
+              }
+            },
+            "cumulativeStanceDriftM": {
+              "count": 4,
+              "median": 0.0424,
+              "p95": 0.0629,
+              "max": 0.0663,
+              "mean": 0.0465
+            },
+            "cumulativeStanceDriftPctFootLen": {
+              "count": 4,
+              "median": 15.6016,
+              "p95": 23.2044,
+              "max": 24.41,
+              "mean": 17.0796
+            },
+            "stepToStepDrift1344Px": {
+              "count": 85,
+              "median": 1.0727,
+              "p95": 1.6304,
+              "max": 1.8787,
+              "mean": 1.1463
+            },
+            "verticalErrorAbs1344Px": {
+              "1344x756": {
+                "count": 89,
+                "median": 0.4871,
+                "p95": 0.88,
+                "max": 0.88,
+                "mean": 0.5366
+              },
+              "1280x720": {
+                "count": 89,
+                "median": 0.4639,
+                "p95": 0.8381,
+                "max": 0.8381,
+                "mean": 0.511
+              },
+              "1920x1080": {
+                "count": 89,
+                "median": 0.6959,
+                "p95": 1.2571,
+                "max": 1.2571,
+                "mean": 0.7666
+              }
+            },
+            "verticalErrorSignedRange1344Px": [
+              -0.88,
+              0.183
+            ],
+            "stanceHolds": [
+              {
+                "holdId": 2,
+                "frameStart": 0,
+                "frameEnd": 1,
+                "stepStart": 0,
+                "stepEnd": 4,
+                "numFrames": 5,
+                "measurableFrames": 5,
+                "unmeasurableFrames": 0,
+                "maxCumulativeDriftPx": 2.2424,
+                "endCumulativeVecUV": [
+                  -1.6779,
+                  -0.2088
+                ],
+                "maxCumulativeVecUV": [
+                  -2.2253,
+                  -0.2769
+                ],
+                "maxCumulativeDriftM": 0.04367,
+                "maxCumulativePctFootLen": 16.37
+              },
+              {
+                "holdId": 20,
+                "frameStart": 12,
+                "frameEnd": 1,
+                "stepStart": 30,
+                "stepEnd": 65,
+                "numFrames": 36,
+                "measurableFrames": 30,
+                "unmeasurableFrames": 6,
+                "maxCumulativeDriftPx": 3.3386,
+                "endCumulativeVecUV": [
+                  -3.3209,
+                  -0.3426
+                ],
+                "maxCumulativeVecUV": [
+                  -3.3209,
+                  -0.3426
+                ],
+                "maxCumulativeDriftM": 0.06635,
+                "maxCumulativePctFootLen": 24.41
+              },
+              {
+                "holdId": 120,
+                "frameStart": 12,
+                "frameEnd": 1,
+                "stepStart": 91,
+                "stepEnd": 125,
+                "numFrames": 35,
+                "measurableFrames": 30,
+                "unmeasurableFrames": 5,
+                "maxCumulativeDriftPx": 2.0284,
+                "endCumulativeVecUV": [
+                  -2.0203,
+                  -0.1807
+                ],
+                "maxCumulativeVecUV": [
+                  -2.0203,
+                  -0.1807
+                ],
+                "maxCumulativeDriftM": 0.04116,
+                "maxCumulativePctFootLen": 14.83
+              },
+              {
+                "holdId": 220,
+                "frameStart": 12,
+                "frameEnd": 23,
+                "stepStart": 151,
+                "stepEnd": 179,
+                "numFrames": 29,
+                "measurableFrames": 24,
+                "unmeasurableFrames": 5,
+                "maxCumulativeDriftPx": 1.7126,
+                "endCumulativeVecUV": [
+                  -0.7064,
+                  0.179
+                ],
+                "maxCumulativeVecUV": [
+                  -1.7126,
+                  -0.0027
+                ],
+                "maxCumulativeDriftM": 0.03502,
+                "maxCumulativePctFootLen": 12.71
+              }
+            ]
+          },
+          "scenarioConfig": {
+            "mode": "baseline_route_b",
+            "hz": 60,
+            "speedMult": 1.0,
+            "jumpFrames": null,
+            "totalEvaluatedSteps": 180
+          }
+        },
+        "alt_speed_60hz_1.45x": {
+          "verdict": "FAIL_SKATE_DETECTED",
+          "passesHorizontalGate": false,
+          "passesVerticalGate": true,
+          "overallCumulativeDriftPx": {
+            "1344x756": {
+              "count": 7,
+              "median": 2.0674,
+              "p95": 3.1035,
+              "max": 3.2135,
+              "mean": 2.1773
+            },
+            "1280x720": {
+              "count": 7,
+              "median": 1.969,
+              "p95": 2.9557,
+              "max": 3.0605,
+              "mean": 2.0736
+            },
+            "1920x1080": {
+              "count": 7,
+              "median": 2.9534,
+              "p95": 4.4336,
+              "max": 4.5907,
+              "mean": 3.1104
+            }
+          },
+          "overallVerticalAbsErrPx": {
+            "1344x756": {
+              "count": 136,
+              "median": 0.7135,
+              "p95": 0.88,
+              "max": 0.8988,
+              "mean": 0.59
+            },
+            "1280x720": {
+              "count": 136,
+              "median": 0.6795,
+              "p95": 0.8381,
+              "max": 0.856,
+              "mean": 0.5619
+            },
+            "1920x1080": {
+              "count": 136,
+              "median": 1.0193,
+              "p95": 1.2571,
+              "max": 1.284,
+              "mean": 0.8429
+            }
+          },
+          "left": {
+            "totalStanceFrames": 73,
+            "measurableStanceFrames": 73,
+            "occludedOrUnmeasurableFrames": 0,
+            "measurableStanceHolds": 3,
+            "cumulativeStanceDriftPx": {
+              "1344x756": {
+                "count": 3,
+                "median": 2.0674,
+                "p95": 3.0989,
+                "max": 3.2135,
+                "mean": 2.3959
+              },
+              "1280x720": {
+                "count": 3,
+                "median": 1.969,
+                "p95": 2.9513,
+                "max": 3.0605,
+                "mean": 2.2818
+              },
+              "1920x1080": {
+                "count": 3,
+                "median": 2.9534,
+                "p95": 4.427,
+                "max": 4.5907,
+                "mean": 3.4227
+              }
+            },
+            "cumulativeStanceDriftM": {
+              "count": 3,
+              "median": 0.046,
+              "p95": 0.0606,
+              "max": 0.0623,
+              "mean": 0.05
+            },
+            "cumulativeStanceDriftPctFootLen": {
+              "count": 3,
+              "median": 15.1158,
+              "p95": 22.9686,
+              "max": 23.8411,
+              "mean": 17.6881
+            },
+            "stepToStepDrift1344Px": {
+              "count": 70,
+              "median": 1.1542,
+              "p95": 1.6061,
+              "max": 1.6362,
+              "mean": 1.193
+            },
+            "verticalErrorAbs1344Px": {
+              "1344x756": {
+                "count": 73,
+                "median": 0.7479,
+                "p95": 0.8988,
+                "max": 0.8988,
+                "mean": 0.6258
+              },
+              "1280x720": {
+                "count": 73,
+                "median": 0.7123,
+                "p95": 0.856,
+                "max": 0.856,
+                "mean": 0.596
+              },
+              "1920x1080": {
+                "count": 73,
+                "median": 1.0684,
+                "p95": 1.284,
+                "max": 1.284,
+                "mean": 0.894
+              }
+            },
+            "verticalErrorSignedRange1344Px": [
+              -0.899,
+              0.349
+            ],
+            "stanceHolds": [
+              {
+                "holdId": 3,
+                "frameStart": 0,
+                "frameEnd": 13,
+                "stepStart": 0,
+                "stepEnd": 24,
+                "numFrames": 25,
+                "measurableFrames": 25,
+                "unmeasurableFrames": 0,
+                "maxCumulativeDriftPx": 3.2135,
+                "endCumulativeVecUV": [
+                  -3.2106,
+                  -0.1365
+                ],
+                "maxCumulativeVecUV": [
+                  -3.2106,
+                  -0.1365
+                ],
+                "maxCumulativeDriftM": 0.06225,
+                "maxCumulativePctFootLen": 23.84
+              },
+              {
+                "holdId": 103,
+                "frameStart": 0,
+                "frameEnd": 13,
+                "stepStart": 42,
+                "stepEnd": 65,
+                "numFrames": 24,
+                "measurableFrames": 24,
+                "unmeasurableFrames": 0,
+                "maxCumulativeDriftPx": 1.9068,
+                "endCumulativeVecUV": [
+                  -1.246,
+                  0.11
+                ],
+                "maxCumulativeVecUV": [
+                  -1.8593,
+                  0.4229
+                ],
+                "maxCumulativeDriftM": 0.046,
+                "maxCumulativePctFootLen": 14.11
+              },
+              {
+                "holdId": 203,
+                "frameStart": 0,
+                "frameEnd": 13,
+                "stepStart": 83,
+                "stepEnd": 106,
+                "numFrames": 24,
+                "measurableFrames": 24,
+                "unmeasurableFrames": 0,
+                "maxCumulativeDriftPx": 2.0674,
+                "endCumulativeVecUV": [
+                  -0.8315,
+                  0.1621
+                ],
+                "maxCumulativeVecUV": [
+                  -2.0672,
+                  0.0242
+                ],
+                "maxCumulativeDriftM": 0.04178,
+                "maxCumulativePctFootLen": 15.12
+              }
+            ]
+          },
+          "right": {
+            "totalStanceFrames": 73,
+            "measurableStanceFrames": 63,
+            "occludedOrUnmeasurableFrames": 10,
+            "measurableStanceHolds": 4,
+            "cumulativeStanceDriftPx": {
+              "1344x756": {
+                "count": 4,
+                "median": 1.9086,
+                "p95": 2.7327,
+                "max": 2.8467,
+                "mean": 2.0133
+              },
+              "1280x720": {
+                "count": 4,
+                "median": 1.8177,
+                "p95": 2.6026,
+                "max": 2.7111,
+                "mean": 1.9174
+              },
+              "1920x1080": {
+                "count": 4,
+                "median": 2.7266,
+                "p95": 3.9039,
+                "max": 4.0667,
+                "mean": 2.8761
+              }
+            },
+            "cumulativeStanceDriftM": {
+              "count": 4,
+              "median": 0.0382,
+              "p95": 0.0541,
+              "max": 0.0565,
+              "mean": 0.0419
+            },
+            "cumulativeStanceDriftPctFootLen": {
+              "count": 4,
+              "median": 14.1235,
+              "p95": 19.956,
+              "max": 20.7847,
+              "mean": 14.838
+            },
+            "stepToStepDrift1344Px": {
+              "count": 59,
+              "median": 1.2481,
+              "p95": 1.6026,
+              "max": 1.6385,
+              "mean": 1.2038
+            },
+            "verticalErrorAbs1344Px": {
+              "1344x756": {
+                "count": 63,
+                "median": 0.7135,
+                "p95": 0.88,
+                "max": 0.88,
+                "mean": 0.5487
+              },
+              "1280x720": {
+                "count": 63,
+                "median": 0.6795,
+                "p95": 0.8381,
+                "max": 0.8381,
+                "mean": 0.5226
+              },
+              "1920x1080": {
+                "count": 63,
+                "median": 1.0193,
+                "p95": 1.2571,
+                "max": 1.2571,
+                "mean": 0.7839
+              }
+            },
+            "verticalErrorSignedRange1344Px": [
+              -0.88,
+              0.183
+            ],
+            "stanceHolds": [
+              {
+                "holdId": 2,
+                "frameStart": 0,
+                "frameEnd": 1,
+                "stepStart": 0,
+                "stepEnd": 3,
+                "numFrames": 4,
+                "measurableFrames": 4,
+                "unmeasurableFrames": 0,
+                "maxCumulativeDriftPx": 2.0871,
+                "endCumulativeVecUV": [
+                  -2.0712,
+                  -0.2577
+                ],
+                "maxCumulativeVecUV": [
+                  -2.0712,
+                  -0.2577
+                ],
+                "maxCumulativeDriftM": 0.04064,
+                "maxCumulativePctFootLen": 15.26
+              },
+              {
+                "holdId": 20,
+                "frameStart": 12,
+                "frameEnd": 1,
+                "stepStart": 21,
+                "stepEnd": 44,
+                "numFrames": 24,
+                "measurableFrames": 21,
+                "unmeasurableFrames": 3,
+                "maxCumulativeDriftPx": 2.8467,
+                "endCumulativeVecUV": [
+                  -1.6983,
+                  -0.1407
+                ],
+                "maxCumulativeVecUV": [
+                  -2.8327,
+                  -0.2818
+                ],
+                "maxCumulativeDriftM": 0.05651,
+                "maxCumulativePctFootLen": 20.78
+              },
+              {
+                "holdId": 120,
+                "frameStart": 12,
+                "frameEnd": 1,
+                "stepStart": 63,
+                "stepEnd": 86,
+                "numFrames": 24,
+                "measurableFrames": 21,
+                "unmeasurableFrames": 3,
+                "maxCumulativeDriftPx": 1.3892,
+                "endCumulativeVecUV": [
+                  -1.2765,
+                  -0.0882
+                ],
+                "maxCumulativeVecUV": [
+                  -1.3483,
+                  0.3347
+                ],
+                "maxCumulativeDriftM": 0.03476,
+                "maxCumulativePctFootLen": 10.32
+              },
+              {
+                "holdId": 220,
+                "frameStart": 12,
+                "frameEnd": 23,
+                "stepStart": 104,
+                "stepEnd": 124,
+                "numFrames": 21,
+                "measurableFrames": 17,
+                "unmeasurableFrames": 4,
+                "maxCumulativeDriftPx": 1.7301,
+                "endCumulativeVecUV": [
+                  -1.7293,
+                  0.0517
+                ],
+                "maxCumulativeVecUV": [
+                  -1.7293,
+                  0.0517
+                ],
+                "maxCumulativeDriftM": 0.03569,
+                "maxCumulativePctFootLen": 12.99
+              }
+            ]
+          },
+          "scenarioConfig": {
+            "mode": "baseline_route_b",
+            "hz": 60,
+            "speedMult": 1.45,
+            "jumpFrames": null,
+            "totalEvaluatedSteps": 125
+          }
+        },
+        "multiframe_jump_dt4": {
+          "verdict": "FAIL_SKATE_DETECTED",
+          "passesHorizontalGate": false,
+          "passesVerticalGate": true,
+          "overallCumulativeDriftPx": {
+            "1344x756": {
+              "count": 6,
+              "median": 1.1791,
+              "p95": 1.3795,
+              "max": 1.3906,
+              "mean": 1.1842
+            },
+            "1280x720": {
+              "count": 6,
+              "median": 1.123,
+              "p95": 1.3138,
+              "max": 1.3244,
+              "mean": 1.1278
+            },
+            "1920x1080": {
+              "count": 6,
+              "median": 1.6844,
+              "p95": 1.9707,
+              "max": 1.9866,
+              "mean": 1.6917
+            }
+          },
+          "overallVerticalAbsErrPx": {
+            "1344x756": {
+              "count": 24,
+              "median": 0.7135,
+              "p95": 0.756,
+              "max": 0.756,
+              "mean": 0.5858
+            },
+            "1280x720": {
+              "count": 24,
+              "median": 0.6795,
+              "p95": 0.72,
+              "max": 0.72,
+              "mean": 0.5579
+            },
+            "1920x1080": {
+              "count": 24,
+              "median": 1.0193,
+              "p95": 1.08,
+              "max": 1.08,
+              "mean": 0.8369
+            }
+          },
+          "left": {
+            "totalStanceFrames": 12,
+            "measurableStanceFrames": 12,
+            "occludedOrUnmeasurableFrames": 0,
+            "measurableStanceHolds": 3,
+            "cumulativeStanceDriftPx": {
+              "1344x756": {
+                "count": 3,
+                "median": 1.1993,
+                "p95": 1.3715,
+                "max": 1.3906,
+                "mean": 1.2047
+              },
+              "1280x720": {
+                "count": 3,
+                "median": 1.1422,
+                "p95": 1.3062,
+                "max": 1.3244,
+                "mean": 1.1473
+              },
+              "1920x1080": {
+                "count": 3,
+                "median": 1.7133,
+                "p95": 1.9593,
+                "max": 1.9866,
+                "mean": 1.721
+              }
+            },
+            "cumulativeStanceDriftM": {
+              "count": 3,
+              "median": 0.0346,
+              "p95": 0.0364,
+              "max": 0.0366,
+              "mean": 0.0348
+            },
+            "cumulativeStanceDriftPctFootLen": {
+              "count": 3,
+              "median": 8.8434,
+              "p95": 10.1125,
+              "max": 10.2535,
+              "mean": 8.8831
+            },
+            "stepToStepDrift1344Px": {
+              "count": 9,
+              "median": 0.7273,
+              "p95": 0.9568,
+              "max": 0.9972,
+              "mean": 0.7608
+            },
+            "verticalErrorAbs1344Px": {
+              "1344x756": {
+                "count": 12,
+                "median": 0.7479,
+                "p95": 0.756,
+                "max": 0.756,
+                "mean": 0.6501
+              },
+              "1280x720": {
+                "count": 12,
+                "median": 0.7123,
+                "p95": 0.72,
+                "max": 0.72,
+                "mean": 0.6191
+              },
+              "1920x1080": {
+                "count": 12,
+                "median": 1.0684,
+                "p95": 1.08,
+                "max": 1.08,
+                "mean": 0.9287
+              }
+            },
+            "verticalErrorSignedRange1344Px": [
+              -0.756,
+              0.349
+            ],
+            "stanceHolds": [
+              {
+                "holdId": 3,
+                "frameStart": 0,
+                "frameEnd": 12,
+                "stepStart": 0,
+                "stepEnd": 3,
+                "numFrames": 4,
+                "measurableFrames": 4,
+                "unmeasurableFrames": 0,
+                "maxCumulativeDriftPx": 1.3906,
+                "endCumulativeVecUV": [
+                  -0.5399,
+                  0.422
+                ],
+                "maxCumulativeVecUV": [
+                  -1.3303,
+                  0.405
+                ],
+                "maxCumulativeDriftM": 0.03663,
+                "maxCumulativePctFootLen": 10.25
+              },
+              {
+                "holdId": 103,
+                "frameStart": 0,
+                "frameEnd": 12,
+                "stepStart": 6,
+                "stepEnd": 9,
+                "numFrames": 4,
+                "measurableFrames": 4,
+                "unmeasurableFrames": 0,
+                "maxCumulativeDriftPx": 1.1993,
+                "endCumulativeVecUV": [
+                  -0.2234,
+                  0.4617
+                ],
+                "maxCumulativeVecUV": [
+                  -1.119,
+                  0.4315
+                ],
+                "maxCumulativeDriftM": 0.03456,
+                "maxCumulativePctFootLen": 8.84
+              },
+              {
+                "holdId": 203,
+                "frameStart": 0,
+                "frameEnd": 12,
+                "stepStart": 12,
+                "stepEnd": 15,
+                "numFrames": 4,
+                "measurableFrames": 4,
+                "unmeasurableFrames": 0,
+                "maxCumulativeDriftPx": 1.0242,
+                "endCumulativeVecUV": [
+                  0.0796,
+                  0.4997
+                ],
+                "maxCumulativeVecUV": [
+                  -0.9167,
+                  0.4569
+                ],
+                "maxCumulativeDriftM": 0.03308,
+                "maxCumulativePctFootLen": 7.55
+              }
+            ]
+          },
+          "right": {
+            "totalStanceFrames": 12,
+            "measurableStanceFrames": 12,
+            "occludedOrUnmeasurableFrames": 0,
+            "measurableStanceHolds": 3,
+            "cumulativeStanceDriftPx": {
+              "1344x756": {
+                "count": 3,
+                "median": 1.1588,
+                "p95": 1.3276,
+                "max": 1.3463,
+                "mean": 1.1637
+              },
+              "1280x720": {
+                "count": 3,
+                "median": 1.1036,
+                "p95": 1.2644,
+                "max": 1.2822,
+                "mean": 1.1083
+              },
+              "1920x1080": {
+                "count": 3,
+                "median": 1.6554,
+                "p95": 1.8966,
+                "max": 1.9233,
+                "mean": 1.6624
+              }
+            },
+            "cumulativeStanceDriftM": {
+              "count": 3,
+              "median": 0.0323,
+              "p95": 0.0342,
+              "max": 0.0345,
+              "mean": 0.0325
+            },
+            "cumulativeStanceDriftPctFootLen": {
+              "count": 3,
+              "median": 8.6695,
+              "p95": 9.9317,
+              "max": 10.0719,
+              "mean": 8.7055
+            },
+            "stepToStepDrift1344Px": {
+              "count": 8,
+              "median": 0.6333,
+              "p95": 0.8097,
+              "max": 0.8394,
+              "mean": 0.652
+            },
+            "verticalErrorAbs1344Px": {
+              "1344x756": {
+                "count": 12,
+                "median": 0.595,
+                "p95": 0.7135,
+                "max": 0.7135,
+                "mean": 0.5216
+              },
+              "1280x720": {
+                "count": 12,
+                "median": 0.5667,
+                "p95": 0.6795,
+                "max": 0.6795,
+                "mean": 0.4968
+              },
+              "1920x1080": {
+                "count": 12,
+                "median": 0.85,
+                "p95": 1.0193,
+                "max": 1.0193,
+                "mean": 0.7451
+              }
+            },
+            "verticalErrorSignedRange1344Px": [
+              -0.714,
+              0.183
+            ],
+            "stanceHolds": [
+              {
+                "holdId": 20,
+                "frameStart": 12,
+                "frameEnd": 0,
+                "stepStart": 3,
+                "stepEnd": 6,
+                "numFrames": 4,
+                "measurableFrames": 4,
+                "unmeasurableFrames": 0,
+                "maxCumulativeDriftPx": 1.3463,
+                "endCumulativeVecUV": [
+                  -0.7603,
+                  -0.0608
+                ],
+                "maxCumulativeVecUV": [
+                  -1.3002,
+                  0.3493
+                ],
+                "maxCumulativeDriftM": 0.03446,
+                "maxCumulativePctFootLen": 10.07
+              },
+              {
+                "holdId": 120,
+                "frameStart": 12,
+                "frameEnd": 0,
+                "stepStart": 9,
+                "stepEnd": 12,
+                "numFrames": 4,
+                "measurableFrames": 4,
+                "unmeasurableFrames": 0,
+                "maxCumulativeDriftPx": 1.1588,
+                "endCumulativeVecUV": [
+                  -0.4553,
+                  -0.0228
+                ],
+                "maxCumulativeVecUV": [
+                  -1.0966,
+                  0.3746
+                ],
+                "maxCumulativeDriftM": 0.03227,
+                "maxCumulativePctFootLen": 8.67
+              },
+              {
+                "holdId": 220,
+                "frameStart": 12,
+                "frameEnd": 20,
+                "stepStart": 15,
+                "stepEnd": 17,
+                "numFrames": 3,
+                "measurableFrames": 3,
+                "unmeasurableFrames": 0,
+                "maxCumulativeDriftPx": 0.9858,
+                "endCumulativeVecUV": [
+                  -0.9015,
+                  0.3989
+                ],
+                "maxCumulativeVecUV": [
+                  -0.9015,
+                  0.3989
+                ],
+                "maxCumulativeDriftM": 0.03064,
+                "maxCumulativePctFootLen": 7.38
+              }
+            ]
+          },
+          "scenarioConfig": {
+            "mode": "baseline_route_b",
+            "hz": 24,
+            "speedMult": 1.0,
+            "jumpFrames": 4,
+            "totalEvaluatedSteps": 18
+          }
+        }
+      }
+    },
+    "5_rebake_35mm_contact_sync_normal_1x": {
+      "verdict": "PASS_FOOT_LOCK",
+      "passesHorizontalGate": true,
+      "passesVerticalGate": true,
+      "overallCumulativeDriftPx": {
+        "1344x756": {
+          "count": 31,
+          "median": 0.5348,
+          "p95": 1.1271,
+          "max": 1.3602,
+          "mean": 0.5781
+        },
+        "1280x720": {
+          "count": 31,
+          "median": 0.5093,
+          "p95": 1.0734,
+          "max": 1.2954,
+          "mean": 0.5506
+        },
+        "1920x1080": {
+          "count": 31,
+          "median": 0.764,
+          "p95": 1.6101,
+          "max": 1.9431,
+          "mean": 0.8259
+        }
+      },
+      "overallVerticalAbsErrPx": {
+        "1344x756": {
+          "count": 312,
+          "median": 0.6504,
+          "p95": 0.7909,
+          "max": 1.0992,
+          "mean": 0.5937
+        },
+        "1280x720": {
+          "count": 312,
+          "median": 0.6194,
+          "p95": 0.7532,
+          "max": 1.0469,
+          "mean": 0.5654
+        },
+        "1920x1080": {
+          "count": 312,
+          "median": 0.9291,
+          "p95": 1.1299,
+          "max": 1.5703,
+          "mean": 0.8481
+        }
+      },
+      "left": {
+        "totalStanceFrames": 159,
+        "measurableStanceFrames": 154,
+        "occludedOrUnmeasurableFrames": 5,
+        "measurableStanceHolds": 16,
+        "cumulativeStanceDriftPx": {
+          "1344x756": {
+            "count": 16,
+            "median": 0.5147,
+            "p95": 0.8589,
+            "max": 0.9045,
+            "mean": 0.4912
+          },
+          "1280x720": {
+            "count": 16,
+            "median": 0.4902,
+            "p95": 0.818,
+            "max": 0.8614,
+            "mean": 0.4678
+          },
+          "1920x1080": {
+            "count": 16,
+            "median": 0.7353,
+            "p95": 1.227,
+            "max": 1.2921,
+            "mean": 0.7017
+          }
+        },
+        "cumulativeStanceDriftM": {
+          "count": 16,
+          "median": 0.0172,
+          "p95": 0.0368,
+          "max": 0.0369,
+          "mean": 0.0185
+        },
+        "cumulativeStanceDriftPctFootLen": {
+          "count": 16,
+          "median": 3.6639,
+          "p95": 6.077,
+          "max": 6.6601,
+          "mean": 3.6458
+        },
+        "stepToStepDrift1344Px": {
+          "count": 137,
+          "median": 0.0,
+          "p95": 0.5305,
+          "max": 0.865,
+          "mean": 0.1208
+        },
+        "verticalErrorAbs1344Px": {
+          "1344x756": {
+            "count": 154,
+            "median": 0.6504,
+            "p95": 0.7932,
+            "max": 1.0992,
+            "mean": 0.5984
+          },
+          "1280x720": {
+            "count": 154,
+            "median": 0.6194,
+            "p95": 0.7554,
+            "max": 1.0469,
+            "mean": 0.5699
+          },
+          "1920x1080": {
+            "count": 154,
+            "median": 0.9291,
+            "p95": 1.1331,
+            "max": 1.5703,
+            "mean": 0.8549
+          }
+        },
+        "verticalErrorSignedRange1344Px": [
+          -1.099,
+          0.236
+        ],
+        "stanceHolds": [
+          {
+            "holdId": 2,
+            "frameStart": 0,
+            "frameEnd": 5,
+            "stepStart": 0,
+            "stepEnd": 5,
+            "numFrames": 6,
+            "measurableFrames": 6,
+            "unmeasurableFrames": 0,
+            "maxCumulativeDriftPx": 0.4992,
+            "endCumulativeVecUV": [
+              -0.3228,
+              -0.3807
+            ],
+            "maxCumulativeVecUV": [
+              -0.3228,
+              -0.3807
+            ],
+            "maxCumulativeDriftM": 0.01875,
+            "maxCumulativePctFootLen": 3.39
+          },
+          {
+            "holdId": 4,
+            "frameStart": 11,
+            "frameEnd": 20,
+            "stepStart": 11,
+            "stepEnd": 20,
+            "numFrames": 10,
+            "measurableFrames": 10,
+            "unmeasurableFrames": 0,
+            "maxCumulativeDriftPx": 0.8103,
+            "endCumulativeVecUV": [
+              -0.8102,
+              0.0129
+            ],
+            "maxCumulativeVecUV": [
+              -0.8102,
+              0.0129
+            ],
+            "maxCumulativeDriftM": 0.01557,
+            "maxCumulativePctFootLen": 5.66
+          },
+          {
+            "holdId": 6,
+            "frameStart": 26,
+            "frameEnd": 35,
+            "stepStart": 26,
+            "stepEnd": 35,
+            "numFrames": 10,
+            "measurableFrames": 10,
+            "unmeasurableFrames": 0,
+            "maxCumulativeDriftPx": 0.6956,
+            "endCumulativeVecUV": [
+              -0.6308,
+              0.2932
+            ],
+            "maxCumulativeVecUV": [
+              -0.6308,
+              0.2932
+            ],
+            "maxCumulativeDriftM": 0.02159,
+            "maxCumulativePctFootLen": 5.01
+          },
+          {
+            "holdId": 8,
+            "frameStart": 41,
+            "frameEnd": 50,
+            "stepStart": 41,
+            "stepEnd": 50,
+            "numFrames": 10,
+            "measurableFrames": 10,
+            "unmeasurableFrames": 0,
+            "maxCumulativeDriftPx": 0.4776,
+            "endCumulativeVecUV": [
+              -0.3038,
+              -0.0929
+            ],
+            "maxCumulativeVecUV": [
+              -0.2791,
+              0.3876
+            ],
+            "maxCumulativeDriftM": 0.02261,
+            "maxCumulativePctFootLen": 3.49
+          },
+          {
+            "holdId": 10,
+            "frameStart": 57,
+            "frameEnd": 65,
+            "stepStart": 57,
+            "stepEnd": 65,
+            "numFrames": 9,
+            "measurableFrames": 9,
+            "unmeasurableFrames": 0,
+            "maxCumulativeDriftPx": 0.6583,
+            "endCumulativeVecUV": [
+              -0.4657,
+              -0.4653
+            ],
+            "maxCumulativeVecUV": [
+              -0.4657,
+              -0.4653
+            ],
+            "maxCumulativeDriftM": 0.02673,
+            "maxCumulativePctFootLen": 5.05
+          },
+          {
+            "holdId": 12,
+            "frameStart": 72,
+            "frameEnd": 80,
+            "stepStart": 72,
+            "stepEnd": 80,
+            "numFrames": 9,
+            "measurableFrames": 9,
+            "unmeasurableFrames": 0,
+            "maxCumulativeDriftPx": 0.2346,
+            "endCumulativeVecUV": [
+              -0.0401,
+              -0.2311
+            ],
+            "maxCumulativeVecUV": [
+              -0.0401,
+              -0.2311
+            ],
+            "maxCumulativeDriftM": 0.01328,
+            "maxCumulativePctFootLen": 1.86
+          },
+          {
+            "holdId": 14,
+            "frameStart": 87,
+            "frameEnd": 96,
+            "stepStart": 87,
+            "stepEnd": 96,
+            "numFrames": 10,
+            "measurableFrames": 8,
+            "unmeasurableFrames": 2,
+            "maxCumulativeDriftPx": 0.3931,
+            "endCumulativeVecUV": [
+              -0.191,
+              0.1715
+            ],
+            "maxCumulativeVecUV": [
+              -0.3333,
+              0.2083
+            ],
+            "maxCumulativeDriftM": 0.01421,
+            "maxCumulativePctFootLen": 3.16
+          },
+          {
+            "holdId": 16,
+            "frameStart": 102,
+            "frameEnd": 138,
+            "stepStart": 102,
+            "stepEnd": 138,
+            "numFrames": 37,
+            "measurableFrames": 37,
+            "unmeasurableFrames": 0,
+            "maxCumulativeDriftPx": 0.085,
+            "endCumulativeVecUV": [
+              0.0782,
+              -0.0333
+            ],
+            "maxCumulativeVecUV": [
+              0.0782,
+              -0.0333
+            ],
+            "maxCumulativeDriftM": 0.00258,
+            "maxCumulativePctFootLen": 0.7
+          },
+          {
+            "holdId": 18,
+            "frameStart": 144,
+            "frameEnd": 151,
+            "stepStart": 144,
+            "stepEnd": 151,
+            "numFrames": 8,
+            "measurableFrames": 7,
+            "unmeasurableFrames": 1,
+            "maxCumulativeDriftPx": 0.1685,
+            "endCumulativeVecUV": [
+              -0.0806,
+              0.148
+            ],
+            "maxCumulativeVecUV": [
+              -0.0806,
+              0.148
+            ],
+            "maxCumulativeDriftM": 0.00911,
+            "maxCumulativePctFootLen": 1.4
+          },
+          {
+            "holdId": 20,
+            "frameStart": 155,
+            "frameEnd": 162,
+            "stepStart": 155,
+            "stepEnd": 162,
+            "numFrames": 8,
+            "measurableFrames": 8,
+            "unmeasurableFrames": 0,
+            "maxCumulativeDriftPx": 0.5303,
+            "endCumulativeVecUV": [
+              0.4948,
+              -0.191
+            ],
+            "maxCumulativeVecUV": [
+              0.4948,
+              -0.191
+            ],
+            "maxCumulativeDriftM": 0.01557,
+            "maxCumulativePctFootLen": 4.33
+          },
+          {
+            "holdId": 22,
+            "frameStart": 169,
+            "frameEnd": 176,
+            "stepStart": 169,
+            "stepEnd": 176,
+            "numFrames": 8,
+            "measurableFrames": 8,
+            "unmeasurableFrames": 0,
+            "maxCumulativeDriftPx": 0.6247,
+            "endCumulativeVecUV": [
+              0.2527,
+              0.2165
+            ],
+            "maxCumulativeVecUV": [
+              -0.05,
+              0.6227
+            ],
+            "maxCumulativeDriftM": 0.03692,
+            "maxCumulativePctFootLen": 5.01
+          },
+          {
+            "holdId": 24,
+            "frameStart": 183,
+            "frameEnd": 189,
+            "stepStart": 183,
+            "stepEnd": 189,
+            "numFrames": 7,
+            "measurableFrames": 6,
+            "unmeasurableFrames": 1,
+            "maxCumulativeDriftPx": 0.2331,
+            "endCumulativeVecUV": [
+              0.1627,
+              -0.167
+            ],
+            "maxCumulativeVecUV": [
+              0.1627,
+              -0.167
+            ],
+            "maxCumulativeDriftM": 0.01041,
+            "maxCumulativePctFootLen": 1.78
+          },
+          {
+            "holdId": 26,
+            "frameStart": 196,
+            "frameEnd": 203,
+            "stepStart": 196,
+            "stepEnd": 203,
+            "numFrames": 8,
+            "measurableFrames": 8,
+            "unmeasurableFrames": 0,
+            "maxCumulativeDriftPx": 0.9045,
+            "endCumulativeVecUV": [
+              0.8061,
+              0.4103
+            ],
+            "maxCumulativeVecUV": [
+              0.8061,
+              0.4103
+            ],
+            "maxCumulativeDriftM": 0.02587,
+            "maxCumulativePctFootLen": 6.66
+          },
+          {
+            "holdId": 28,
+            "frameStart": 210,
+            "frameEnd": 217,
+            "stepStart": 210,
+            "stepEnd": 217,
+            "numFrames": 8,
+            "measurableFrames": 8,
+            "unmeasurableFrames": 0,
+            "maxCumulativeDriftPx": 0.5348,
+            "endCumulativeVecUV": [
+              0.4021,
+              -0.2672
+            ],
+            "maxCumulativeVecUV": [
+              0.3679,
+              0.3881
+            ],
+            "maxCumulativeDriftM": 0.02079,
+            "maxCumulativePctFootLen": 3.84
+          },
+          {
+            "holdId": 30,
+            "frameStart": 223,
+            "frameEnd": 230,
+            "stepStart": 223,
+            "stepEnd": 230,
+            "numFrames": 8,
+            "measurableFrames": 7,
+            "unmeasurableFrames": 1,
+            "maxCumulativeDriftPx": 0.8437,
+            "endCumulativeVecUV": [
+              0.6119,
+              0.3177
+            ],
+            "maxCumulativeVecUV": [
+              0.4481,
+              0.7148
+            ],
+            "maxCumulativeDriftM": 0.0368,
+            "maxCumulativePctFootLen": 5.88
+          },
+          {
+            "holdId": 32,
+            "frameStart": 237,
+            "frameEnd": 239,
+            "stepStart": 237,
+            "stepEnd": 239,
+            "numFrames": 3,
+            "measurableFrames": 3,
+            "unmeasurableFrames": 0,
+            "maxCumulativeDriftPx": 0.1665,
+            "endCumulativeVecUV": [
+              -0.1323,
+              -0.1011
+            ],
+            "maxCumulativeVecUV": [
+              -0.1323,
+              -0.1011
+            ],
+            "maxCumulativeDriftM": 0.00514,
+            "maxCumulativePctFootLen": 1.12
+          }
+        ]
+      },
+      "right": {
+        "totalStanceFrames": 166,
+        "measurableStanceFrames": 158,
+        "occludedOrUnmeasurableFrames": 8,
+        "measurableStanceHolds": 15,
+        "cumulativeStanceDriftPx": {
+          "1344x756": {
+            "count": 15,
+            "median": 0.5999,
+            "p95": 1.2886,
+            "max": 1.3602,
+            "mean": 0.6707
+          },
+          "1280x720": {
+            "count": 15,
+            "median": 0.5713,
+            "p95": 1.2272,
+            "max": 1.2954,
+            "mean": 0.6388
+          },
+          "1920x1080": {
+            "count": 15,
+            "median": 0.857,
+            "p95": 1.8409,
+            "max": 1.9431,
+            "mean": 0.9581
+          }
+        },
+        "cumulativeStanceDriftM": {
+          "count": 15,
+          "median": 0.0178,
+          "p95": 0.0344,
+          "max": 0.0377,
+          "mean": 0.0206
+        },
+        "cumulativeStanceDriftPctFootLen": {
+          "count": 15,
+          "median": 4.9356,
+          "p95": 9.1144,
+          "max": 10.2019,
+          "mean": 5.102
+        },
+        "stepToStepDrift1344Px": {
+          "count": 141,
+          "median": 0.0,
+          "p95": 0.5276,
+          "max": 0.8065,
+          "mean": 0.127
+        },
+        "verticalErrorAbs1344Px": {
+          "1344x756": {
+            "count": 158,
+            "median": 0.6514,
+            "p95": 0.7873,
+            "max": 1.0599,
+            "mean": 0.5891
+          },
+          "1280x720": {
+            "count": 158,
+            "median": 0.6204,
+            "p95": 0.7498,
+            "max": 1.0094,
+            "mean": 0.561
+          },
+          "1920x1080": {
+            "count": 158,
+            "median": 0.9306,
+            "p95": 1.1247,
+            "max": 1.5141,
+            "mean": 0.8416
+          }
+        },
+        "verticalErrorSignedRange1344Px": [
+          -1.06,
+          0.279
+        ],
+        "stanceHolds": [
+          {
+            "holdId": 3,
+            "frameStart": 4,
+            "frameEnd": 13,
+            "stepStart": 4,
+            "stepEnd": 13,
+            "numFrames": 10,
+            "measurableFrames": 9,
+            "unmeasurableFrames": 1,
+            "maxCumulativeDriftPx": 1.2579,
+            "endCumulativeVecUV": [
+              -1.1712,
+              -0.023
+            ],
+            "maxCumulativeVecUV": [
+              -1.2382,
+              0.222
+            ],
+            "maxCumulativeDriftM": 0.02885,
+            "maxCumulativePctFootLen": 8.65
+          },
+          {
+            "holdId": 5,
+            "frameStart": 19,
+            "frameEnd": 27,
+            "stepStart": 19,
+            "stepEnd": 27,
+            "numFrames": 9,
+            "measurableFrames": 8,
+            "unmeasurableFrames": 1,
+            "maxCumulativeDriftPx": 0.5289,
+            "endCumulativeVecUV": [
+              -0.4389,
+              -0.2952
+            ],
+            "maxCumulativeVecUV": [
+              -0.4389,
+              -0.2952
+            ],
+            "maxCumulativeDriftM": 0.01624,
+            "maxCumulativePctFootLen": 3.75
+          },
+          {
+            "holdId": 7,
+            "frameStart": 34,
+            "frameEnd": 43,
+            "stepStart": 34,
+            "stepEnd": 43,
+            "numFrames": 10,
+            "measurableFrames": 9,
+            "unmeasurableFrames": 1,
+            "maxCumulativeDriftPx": 0.4321,
+            "endCumulativeVecUV": [
+              -0.3138,
+              -0.2971
+            ],
+            "maxCumulativeVecUV": [
+              -0.3138,
+              -0.2971
+            ],
+            "maxCumulativeDriftM": 0.01637,
+            "maxCumulativePctFootLen": 3.17
+          },
+          {
+            "holdId": 9,
+            "frameStart": 49,
+            "frameEnd": 58,
+            "stepStart": 49,
+            "stepEnd": 58,
+            "numFrames": 10,
+            "measurableFrames": 9,
+            "unmeasurableFrames": 1,
+            "maxCumulativeDriftPx": 0.6987,
+            "endCumulativeVecUV": [
+              -0.6756,
+              -0.1379
+            ],
+            "maxCumulativeVecUV": [
+              -0.6339,
+              0.2939
+            ],
+            "maxCumulativeDriftM": 0.02203,
+            "maxCumulativePctFootLen": 5.27
+          },
+          {
+            "holdId": 11,
+            "frameStart": 64,
+            "frameEnd": 73,
+            "stepStart": 64,
+            "stepEnd": 73,
+            "numFrames": 10,
+            "measurableFrames": 10,
+            "unmeasurableFrames": 0,
+            "maxCumulativeDriftPx": 0.8657,
+            "endCumulativeVecUV": [
+              -0.6538,
+              -0.0818
+            ],
+            "maxCumulativeVecUV": [
+              -0.6257,
+              0.5984
+            ],
+            "maxCumulativeDriftM": 0.03774,
+            "maxCumulativePctFootLen": 6.69
+          },
+          {
+            "holdId": 13,
+            "frameStart": 79,
+            "frameEnd": 88,
+            "stepStart": 79,
+            "stepEnd": 88,
+            "numFrames": 10,
+            "measurableFrames": 10,
+            "unmeasurableFrames": 0,
+            "maxCumulativeDriftPx": 0.6851,
+            "endCumulativeVecUV": [
+              -0.6796,
+              -0.0862
+            ],
+            "maxCumulativeVecUV": [
+              -0.6796,
+              -0.0862
+            ],
+            "maxCumulativeDriftM": 0.01466,
+            "maxCumulativePctFootLen": 5.5
+          },
+          {
+            "holdId": 15,
+            "frameStart": 94,
+            "frameEnd": 103,
+            "stepStart": 94,
+            "stepEnd": 103,
+            "numFrames": 10,
+            "measurableFrames": 7,
+            "unmeasurableFrames": 3,
+            "maxCumulativeDriftPx": 0.557,
+            "endCumulativeVecUV": [
+              -0.0652,
+              0.4277
+            ],
+            "maxCumulativeVecUV": [
+              -0.2301,
+              0.5072
+            ],
+            "maxCumulativeDriftM": 0.03127,
+            "maxCumulativePctFootLen": 4.54
+          },
+          {
+            "holdId": 17,
+            "frameStart": 107,
+            "frameEnd": 144,
+            "stepStart": 107,
+            "stepEnd": 144,
+            "numFrames": 38,
+            "measurableFrames": 37,
+            "unmeasurableFrames": 1,
+            "maxCumulativeDriftPx": 0.4956,
+            "endCumulativeVecUV": [
+              -0.3217,
+              0.0717
+            ],
+            "maxCumulativeVecUV": [
+              0.4702,
+              0.1567
+            ],
+            "maxCumulativeDriftM": 0.01382,
+            "maxCumulativePctFootLen": 4.12
+          },
+          {
+            "holdId": 19,
+            "frameStart": 150,
+            "frameEnd": 159,
+            "stepStart": 150,
+            "stepEnd": 159,
+            "numFrames": 10,
+            "measurableFrames": 10,
+            "unmeasurableFrames": 0,
+            "maxCumulativeDriftPx": 0.5999,
+            "endCumulativeVecUV": [
+              0.5578,
+              0.2206
+            ],
+            "maxCumulativeVecUV": [
+              0.5578,
+              0.2206
+            ],
+            "maxCumulativeDriftM": 0.0178,
+            "maxCumulativePctFootLen": 4.94
+          },
+          {
+            "holdId": 21,
+            "frameStart": 162,
+            "frameEnd": 169,
+            "stepStart": 162,
+            "stepEnd": 169,
+            "numFrames": 8,
+            "measurableFrames": 8,
+            "unmeasurableFrames": 0,
+            "maxCumulativeDriftPx": 0.9963,
+            "endCumulativeVecUV": [
+              0.9334,
+              0.3482
+            ],
+            "maxCumulativeVecUV": [
+              0.9334,
+              0.3482
+            ],
+            "maxCumulativeDriftM": 0.02777,
+            "maxCumulativePctFootLen": 8.0
+          },
+          {
+            "holdId": 23,
+            "frameStart": 176,
+            "frameEnd": 183,
+            "stepStart": 176,
+            "stepEnd": 183,
+            "numFrames": 8,
+            "measurableFrames": 8,
+            "unmeasurableFrames": 0,
+            "maxCumulativeDriftPx": 0.4904,
+            "endCumulativeVecUV": [
+              0.489,
+              0.0366
+            ],
+            "maxCumulativeVecUV": [
+              0.489,
+              0.0366
+            ],
+            "maxCumulativeDriftM": 0.00994,
+            "maxCumulativePctFootLen": 3.81
+          },
+          {
+            "holdId": 25,
+            "frameStart": 189,
+            "frameEnd": 196,
+            "stepStart": 189,
+            "stepEnd": 196,
+            "numFrames": 8,
+            "measurableFrames": 8,
+            "unmeasurableFrames": 0,
+            "maxCumulativeDriftPx": 1.3602,
+            "endCumulativeVecUV": [
+              1.3278,
+              0.2951
+            ],
+            "maxCumulativeVecUV": [
+              1.3278,
+              0.2951
+            ],
+            "maxCumulativeDriftM": 0.02929,
+            "maxCumulativePctFootLen": 10.2
+          },
+          {
+            "holdId": 27,
+            "frameStart": 203,
+            "frameEnd": 210,
+            "stepStart": 203,
+            "stepEnd": 210,
+            "numFrames": 8,
+            "measurableFrames": 8,
+            "unmeasurableFrames": 0,
+            "maxCumulativeDriftPx": 0.7692,
+            "endCumulativeVecUV": [
+              0.6765,
+              0.2822
+            ],
+            "maxCumulativeVecUV": [
+              0.4615,
+              0.6154
+            ],
+            "maxCumulativeDriftM": 0.03296,
+            "maxCumulativePctFootLen": 5.65
+          },
+          {
+            "holdId": 29,
+            "frameStart": 217,
+            "frameEnd": 223,
+            "stepStart": 217,
+            "stepEnd": 223,
+            "numFrames": 7,
+            "measurableFrames": 7,
+            "unmeasurableFrames": 0,
+            "maxCumulativeDriftPx": 0.2723,
+            "endCumulativeVecUV": [
+              0.2358,
+              -0.1362
+            ],
+            "maxCumulativeVecUV": [
+              0.2358,
+              -0.1362
+            ],
+            "maxCumulativeDriftM": 0.00926,
+            "maxCumulativePctFootLen": 1.9
+          },
+          {
+            "holdId": 31,
+            "frameStart": 230,
+            "frameEnd": 239,
+            "stepStart": 230,
+            "stepEnd": 239,
+            "numFrames": 10,
+            "measurableFrames": 10,
+            "unmeasurableFrames": 0,
+            "maxCumulativeDriftPx": 0.0517,
+            "endCumulativeVecUV": [
+              -0.0517,
+              0.0
+            ],
+            "maxCumulativeVecUV": [
+              -0.0517,
+              0.0
+            ],
+            "maxCumulativeDriftM": 0.00097,
+            "maxCumulativePctFootLen": 0.35
+          }
+        ]
+      }
+    },
+    "6_rebake_35mm_contact_sync_alt_speed": {
+      "verdict": "PASS_FOOT_LOCK",
+      "runs": {
+        "slow_0.65x_60hz": {
+          "verdict": "PASS_FOOT_LOCK",
+          "passesHorizontalGate": true,
+          "passesVerticalGate": true,
+          "overallCumulativeDriftPx": {
+            "1344x756": {
+              "count": 7,
+              "median": 0.7266,
+              "p95": 0.8328,
+              "max": 0.8342,
+              "mean": 0.6407
+            },
+            "1280x720": {
+              "count": 7,
+              "median": 0.692,
+              "p95": 0.7931,
+              "max": 0.7945,
+              "mean": 0.6102
+            },
+            "1920x1080": {
+              "count": 7,
+              "median": 1.038,
+              "p95": 1.1897,
+              "max": 1.1917,
+              "mean": 0.9153
+            }
+          },
+          "overallVerticalAbsErrPx": {
+            "1344x756": {
+              "count": 300,
+              "median": 0.7135,
+              "p95": 0.88,
+              "max": 0.8988,
+              "mean": 0.5873
+            },
+            "1280x720": {
+              "count": 300,
+              "median": 0.6795,
+              "p95": 0.8381,
+              "max": 0.856,
+              "mean": 0.5593
+            },
+            "1920x1080": {
+              "count": 300,
+              "median": 1.0193,
+              "p95": 1.2571,
+              "max": 1.284,
+              "mean": 0.839
+            }
+          },
+          "left": {
+            "totalStanceFrames": 162,
+            "measurableStanceFrames": 162,
+            "occludedOrUnmeasurableFrames": 0,
+            "measurableStanceHolds": 3,
+            "cumulativeStanceDriftPx": {
+              "1344x756": {
+                "count": 3,
+                "median": 0.7266,
+                "p95": 0.8195,
+                "max": 0.8298,
+                "mean": 0.761
+              },
+              "1280x720": {
+                "count": 3,
+                "median": 0.692,
+                "p95": 0.7805,
+                "max": 0.7903,
+                "mean": 0.7248
+              },
+              "1920x1080": {
+                "count": 3,
+                "median": 1.038,
+                "p95": 1.1707,
+                "max": 1.1854,
+                "mean": 1.0871
+              }
+            },
+            "cumulativeStanceDriftM": {
+              "count": 3,
+              "median": 0.0322,
+              "p95": 0.0351,
+              "max": 0.0354,
+              "mean": 0.0332
+            },
+            "cumulativeStanceDriftPctFootLen": {
+              "count": 3,
+              "median": 5.3202,
+              "p95": 6.0574,
+              "max": 6.1393,
+              "mean": 5.5932
+            },
+            "stepToStepDrift1344Px": {
+              "count": 159,
+              "median": 0.0,
+              "p95": 0.2375,
+              "max": 0.4648,
+              "mean": 0.0316
+            },
+            "verticalErrorAbs1344Px": {
+              "1344x756": {
+                "count": 162,
+                "median": 0.7479,
+                "p95": 0.8988,
+                "max": 0.8988,
+                "mean": 0.6235
+              },
+              "1280x720": {
+                "count": 162,
+                "median": 0.7123,
+                "p95": 0.856,
+                "max": 0.856,
+                "mean": 0.5938
+              },
+              "1920x1080": {
+                "count": 162,
+                "median": 1.0684,
+                "p95": 1.284,
+                "max": 1.284,
+                "mean": 0.8907
+              }
+            },
+            "verticalErrorSignedRange1344Px": [
+              -0.899,
+              0.349
+            ],
+            "stanceHolds": [
+              {
+                "holdId": 3,
+                "frameStart": 0,
+                "frameEnd": 13,
+                "stepStart": 0,
+                "stepEnd": 53,
+                "numFrames": 54,
+                "measurableFrames": 54,
+                "unmeasurableFrames": 0,
+                "maxCumulativeDriftPx": 0.8298,
+                "endCumulativeVecUV": [
+                  -0.6198,
+                  0.1886
+                ],
+                "maxCumulativeVecUV": [
+                  -0.5915,
+                  0.582
+                ],
+                "maxCumulativeDriftM": 0.03539,
+                "maxCumulativePctFootLen": 6.14
+              },
+              {
+                "holdId": 103,
+                "frameStart": 0,
+                "frameEnd": 13,
+                "stepStart": 93,
+                "stepEnd": 146,
+                "numFrames": 54,
+                "measurableFrames": 54,
+                "unmeasurableFrames": 0,
+                "maxCumulativeDriftPx": 0.7266,
+                "endCumulativeVecUV": [
+                  -0.3034,
+                  0.2284
+                ],
+                "maxCumulativeVecUV": [
+                  -0.5055,
+                  0.522
+                ],
+                "maxCumulativeDriftM": 0.03184,
+                "maxCumulativePctFootLen": 5.32
+              },
+              {
+                "holdId": 203,
+                "frameStart": 0,
+                "frameEnd": 13,
+                "stepStart": 185,
+                "stepEnd": 238,
+                "numFrames": 54,
+                "measurableFrames": 54,
+                "unmeasurableFrames": 0,
+                "maxCumulativeDriftPx": 0.7266,
+                "endCumulativeVecUV": [
+                  -0.0003,
+                  0.2664
+                ],
+                "maxCumulativeVecUV": [
+                  -0.5055,
+                  0.522
+                ],
+                "maxCumulativeDriftM": 0.03222,
+                "maxCumulativePctFootLen": 5.32
+              }
+            ]
+          },
+          "right": {
+            "totalStanceFrames": 161,
+            "measurableStanceFrames": 138,
+            "occludedOrUnmeasurableFrames": 23,
+            "measurableStanceHolds": 4,
+            "cumulativeStanceDriftPx": {
+              "1344x756": {
+                "count": 4,
+                "median": 0.6838,
+                "p95": 0.8116,
+                "max": 0.8342,
+                "mean": 0.5504
+              },
+              "1280x720": {
+                "count": 4,
+                "median": 0.6512,
+                "p95": 0.773,
+                "max": 0.7945,
+                "mean": 0.5242
+              },
+              "1920x1080": {
+                "count": 4,
+                "median": 0.9769,
+                "p95": 1.1594,
+                "max": 1.1917,
+                "mean": 0.7863
+              }
+            },
+            "cumulativeStanceDriftM": {
+              "count": 4,
+              "median": 0.0239,
+              "p95": 0.0284,
+              "max": 0.0284,
+              "mean": 0.0191
+            },
+            "cumulativeStanceDriftPctFootLen": {
+              "count": 4,
+              "median": 5.08,
+              "p95": 6.0843,
+              "max": 6.2615,
+              "mean": 4.1054
+            },
+            "stepToStepDrift1344Px": {
+              "count": 134,
+              "median": 0.0,
+              "p95": 0.2858,
+              "max": 0.4438,
+              "mean": 0.0413
+            },
+            "verticalErrorAbs1344Px": {
+              "1344x756": {
+                "count": 138,
+                "median": 0.7135,
+                "p95": 0.88,
+                "max": 0.88,
+                "mean": 0.5447
+              },
+              "1280x720": {
+                "count": 138,
+                "median": 0.6795,
+                "p95": 0.8381,
+                "max": 0.8381,
+                "mean": 0.5188
+              },
+              "1920x1080": {
+                "count": 138,
+                "median": 1.0193,
+                "p95": 1.2571,
+                "max": 1.2571,
+                "mean": 0.7781
+              }
+            },
+            "verticalErrorSignedRange1344Px": [
+              -0.88,
+              0.183
+            ],
+            "stanceHolds": [
+              {
+                "holdId": 2,
+                "frameStart": 0,
+                "frameEnd": 1,
+                "stepStart": 0,
+                "stepEnd": 7,
+                "numFrames": 8,
+                "measurableFrames": 8,
+                "unmeasurableFrames": 0,
+                "maxCumulativeDriftPx": 0.0,
+                "endCumulativeVecUV": [
+                  0.0,
+                  0.0
+                ],
+                "maxCumulativeVecUV": [
+                  0.0,
+                  0.0
+                ],
+                "maxCumulativeDriftM": 0.0,
+                "maxCumulativePctFootLen": 0.0
+              },
+              {
+                "holdId": 20,
+                "frameStart": 12,
+                "frameEnd": 1,
+                "stepStart": 47,
+                "stepEnd": 99,
+                "numFrames": 53,
+                "measurableFrames": 46,
+                "unmeasurableFrames": 7,
+                "maxCumulativeDriftPx": 0.8342,
+                "endCumulativeVecUV": [
+                  -0.7387,
+                  -0.0213
+                ],
+                "maxCumulativeVecUV": [
+                  -0.8177,
+                  0.1651
+                ],
+                "maxCumulativeDriftM": 0.01975,
+                "maxCumulativePctFootLen": 6.26
+              },
+              {
+                "holdId": 120,
+                "frameStart": 12,
+                "frameEnd": 1,
+                "stepStart": 139,
+                "stepEnd": 192,
+                "numFrames": 54,
+                "measurableFrames": 46,
+                "unmeasurableFrames": 8,
+                "maxCumulativeDriftPx": 0.6838,
+                "endCumulativeVecUV": [
+                  -0.4337,
+                  0.0167
+                ],
+                "maxCumulativeVecUV": [
+                  -0.5259,
+                  0.437
+                ],
+                "maxCumulativeDriftM": 0.02814,
+                "maxCumulativePctFootLen": 5.08
+              },
+              {
+                "holdId": 220,
+                "frameStart": 12,
+                "frameEnd": 23,
+                "stepStart": 231,
+                "stepEnd": 276,
+                "numFrames": 46,
+                "measurableFrames": 38,
+                "unmeasurableFrames": 8,
+                "maxCumulativeDriftPx": 0.6838,
+                "endCumulativeVecUV": [
+                  -0.2204,
+                  0.2394
+                ],
+                "maxCumulativeVecUV": [
+                  -0.5259,
+                  0.437
+                ],
+                "maxCumulativeDriftM": 0.02842,
+                "maxCumulativePctFootLen": 5.08
+              }
+            ]
+          },
+          "scenarioConfig": {
+            "mode": "contact_synced",
+            "hz": 60,
+            "speedMult": 0.65,
+            "jumpFrames": null,
+            "totalEvaluatedSteps": 277
+          }
+        },
+        "fast_1.45x_60hz": {
+          "verdict": "PASS_FOOT_LOCK",
+          "passesHorizontalGate": true,
+          "passesVerticalGate": true,
+          "overallCumulativeDriftPx": {
+            "1344x756": {
+              "count": 7,
+              "median": 0.7266,
+              "p95": 0.8328,
+              "max": 0.8342,
+              "mean": 0.6407
+            },
+            "1280x720": {
+              "count": 7,
+              "median": 0.692,
+              "p95": 0.7931,
+              "max": 0.7945,
+              "mean": 0.6102
+            },
+            "1920x1080": {
+              "count": 7,
+              "median": 1.038,
+              "p95": 1.1897,
+              "max": 1.1917,
+              "mean": 0.9153
+            }
+          },
+          "overallVerticalAbsErrPx": {
+            "1344x756": {
+              "count": 136,
+              "median": 0.7135,
+              "p95": 0.88,
+              "max": 0.8988,
+              "mean": 0.59
+            },
+            "1280x720": {
+              "count": 136,
+              "median": 0.6795,
+              "p95": 0.8381,
+              "max": 0.856,
+              "mean": 0.5619
+            },
+            "1920x1080": {
+              "count": 136,
+              "median": 1.0193,
+              "p95": 1.2571,
+              "max": 1.284,
+              "mean": 0.8429
+            }
+          },
+          "left": {
+            "totalStanceFrames": 73,
+            "measurableStanceFrames": 73,
+            "occludedOrUnmeasurableFrames": 0,
+            "measurableStanceHolds": 3,
+            "cumulativeStanceDriftPx": {
+              "1344x756": {
+                "count": 3,
+                "median": 0.7266,
+                "p95": 0.8195,
+                "max": 0.8298,
+                "mean": 0.761
+              },
+              "1280x720": {
+                "count": 3,
+                "median": 0.692,
+                "p95": 0.7805,
+                "max": 0.7903,
+                "mean": 0.7248
+              },
+              "1920x1080": {
+                "count": 3,
+                "median": 1.038,
+                "p95": 1.1707,
+                "max": 1.1854,
+                "mean": 1.0871
+              }
+            },
+            "cumulativeStanceDriftM": {
+              "count": 3,
+              "median": 0.0322,
+              "p95": 0.0351,
+              "max": 0.0354,
+              "mean": 0.0332
+            },
+            "cumulativeStanceDriftPctFootLen": {
+              "count": 3,
+              "median": 5.3202,
+              "p95": 6.0574,
+              "max": 6.1393,
+              "mean": 5.5932
+            },
+            "stepToStepDrift1344Px": {
+              "count": 70,
+              "median": 0.0,
+              "p95": 0.3322,
+              "max": 0.4648,
+              "mean": 0.0719
+            },
+            "verticalErrorAbs1344Px": {
+              "1344x756": {
+                "count": 73,
+                "median": 0.7479,
+                "p95": 0.8988,
+                "max": 0.8988,
+                "mean": 0.6258
+              },
+              "1280x720": {
+                "count": 73,
+                "median": 0.7123,
+                "p95": 0.856,
+                "max": 0.856,
+                "mean": 0.596
+              },
+              "1920x1080": {
+                "count": 73,
+                "median": 1.0684,
+                "p95": 1.284,
+                "max": 1.284,
+                "mean": 0.894
+              }
+            },
+            "verticalErrorSignedRange1344Px": [
+              -0.899,
+              0.349
+            ],
+            "stanceHolds": [
+              {
+                "holdId": 3,
+                "frameStart": 0,
+                "frameEnd": 13,
+                "stepStart": 0,
+                "stepEnd": 24,
+                "numFrames": 25,
+                "measurableFrames": 25,
+                "unmeasurableFrames": 0,
+                "maxCumulativeDriftPx": 0.8298,
+                "endCumulativeVecUV": [
+                  -0.6198,
+                  0.1886
+                ],
+                "maxCumulativeVecUV": [
+                  -0.5915,
+                  0.582
+                ],
+                "maxCumulativeDriftM": 0.03539,
+                "maxCumulativePctFootLen": 6.14
+              },
+              {
+                "holdId": 103,
+                "frameStart": 0,
+                "frameEnd": 13,
+                "stepStart": 42,
+                "stepEnd": 65,
+                "numFrames": 24,
+                "measurableFrames": 24,
+                "unmeasurableFrames": 0,
+                "maxCumulativeDriftPx": 0.7266,
+                "endCumulativeVecUV": [
+                  -0.3034,
+                  0.2284
+                ],
+                "maxCumulativeVecUV": [
+                  -0.5055,
+                  0.522
+                ],
+                "maxCumulativeDriftM": 0.03184,
+                "maxCumulativePctFootLen": 5.32
+              },
+              {
+                "holdId": 203,
+                "frameStart": 0,
+                "frameEnd": 13,
+                "stepStart": 83,
+                "stepEnd": 106,
+                "numFrames": 24,
+                "measurableFrames": 24,
+                "unmeasurableFrames": 0,
+                "maxCumulativeDriftPx": 0.7266,
+                "endCumulativeVecUV": [
+                  -0.0003,
+                  0.2664
+                ],
+                "maxCumulativeVecUV": [
+                  -0.5055,
+                  0.522
+                ],
+                "maxCumulativeDriftM": 0.03222,
+                "maxCumulativePctFootLen": 5.32
+              }
+            ]
+          },
+          "right": {
+            "totalStanceFrames": 73,
+            "measurableStanceFrames": 63,
+            "occludedOrUnmeasurableFrames": 10,
+            "measurableStanceHolds": 4,
+            "cumulativeStanceDriftPx": {
+              "1344x756": {
+                "count": 4,
+                "median": 0.6838,
+                "p95": 0.8116,
+                "max": 0.8342,
+                "mean": 0.5504
+              },
+              "1280x720": {
+                "count": 4,
+                "median": 0.6512,
+                "p95": 0.773,
+                "max": 0.7945,
+                "mean": 0.5242
+              },
+              "1920x1080": {
+                "count": 4,
+                "median": 0.9769,
+                "p95": 1.1594,
+                "max": 1.1917,
+                "mean": 0.7863
+              }
+            },
+            "cumulativeStanceDriftM": {
+              "count": 4,
+              "median": 0.0239,
+              "p95": 0.0284,
+              "max": 0.0284,
+              "mean": 0.0191
+            },
+            "cumulativeStanceDriftPctFootLen": {
+              "count": 4,
+              "median": 5.08,
+              "p95": 6.0843,
+              "max": 6.2615,
+              "mean": 4.1054
+            },
+            "stepToStepDrift1344Px": {
+              "count": 59,
+              "median": 0.0,
+              "p95": 0.4226,
+              "max": 0.4438,
+              "mean": 0.0938
+            },
+            "verticalErrorAbs1344Px": {
+              "1344x756": {
+                "count": 63,
+                "median": 0.7135,
+                "p95": 0.88,
+                "max": 0.88,
+                "mean": 0.5487
+              },
+              "1280x720": {
+                "count": 63,
+                "median": 0.6795,
+                "p95": 0.8381,
+                "max": 0.8381,
+                "mean": 0.5226
+              },
+              "1920x1080": {
+                "count": 63,
+                "median": 1.0193,
+                "p95": 1.2571,
+                "max": 1.2571,
+                "mean": 0.7839
+              }
+            },
+            "verticalErrorSignedRange1344Px": [
+              -0.88,
+              0.183
+            ],
+            "stanceHolds": [
+              {
+                "holdId": 2,
+                "frameStart": 0,
+                "frameEnd": 1,
+                "stepStart": 0,
+                "stepEnd": 3,
+                "numFrames": 4,
+                "measurableFrames": 4,
+                "unmeasurableFrames": 0,
+                "maxCumulativeDriftPx": 0.0,
+                "endCumulativeVecUV": [
+                  0.0,
+                  0.0
+                ],
+                "maxCumulativeVecUV": [
+                  0.0,
+                  0.0
+                ],
+                "maxCumulativeDriftM": 0.0,
+                "maxCumulativePctFootLen": 0.0
+              },
+              {
+                "holdId": 20,
+                "frameStart": 12,
+                "frameEnd": 1,
+                "stepStart": 21,
+                "stepEnd": 44,
+                "numFrames": 24,
+                "measurableFrames": 21,
+                "unmeasurableFrames": 3,
+                "maxCumulativeDriftPx": 0.8342,
+                "endCumulativeVecUV": [
+                  -0.7387,
+                  -0.0213
+                ],
+                "maxCumulativeVecUV": [
+                  -0.8177,
+                  0.1651
+                ],
+                "maxCumulativeDriftM": 0.01975,
+                "maxCumulativePctFootLen": 6.26
+              },
+              {
+                "holdId": 120,
+                "frameStart": 12,
+                "frameEnd": 1,
+                "stepStart": 63,
+                "stepEnd": 86,
+                "numFrames": 24,
+                "measurableFrames": 21,
+                "unmeasurableFrames": 3,
+                "maxCumulativeDriftPx": 0.6838,
+                "endCumulativeVecUV": [
+                  -0.4337,
+                  0.0167
+                ],
+                "maxCumulativeVecUV": [
+                  -0.5259,
+                  0.437
+                ],
+                "maxCumulativeDriftM": 0.02814,
+                "maxCumulativePctFootLen": 5.08
+              },
+              {
+                "holdId": 220,
+                "frameStart": 12,
+                "frameEnd": 23,
+                "stepStart": 104,
+                "stepEnd": 124,
+                "numFrames": 21,
+                "measurableFrames": 17,
+                "unmeasurableFrames": 4,
+                "maxCumulativeDriftPx": 0.6838,
+                "endCumulativeVecUV": [
+                  -0.2204,
+                  0.2394
+                ],
+                "maxCumulativeVecUV": [
+                  -0.5259,
+                  0.437
+                ],
+                "maxCumulativeDriftM": 0.02842,
+                "maxCumulativePctFootLen": 5.08
+              }
+            ]
+          },
+          "scenarioConfig": {
+            "mode": "contact_synced",
+            "hz": 60,
+            "speedMult": 1.45,
+            "jumpFrames": null,
+            "totalEvaluatedSteps": 125
+          }
+        }
+      }
+    },
+    "7_rebake_35mm_contact_sync_turn_180": {
+      "verdict": "PASS_FOOT_LOCK",
+      "passesHorizontalGate": true,
+      "passesVerticalGate": true,
+      "overallCumulativeDriftPx": {
+        "1344x756": {
+          "count": 3,
+          "median": 0.4956,
+          "p95": 0.5193,
+          "max": 0.5219,
+          "mean": 0.3953
+        },
+        "1280x720": {
+          "count": 3,
+          "median": 0.472,
+          "p95": 0.4946,
+          "max": 0.497,
+          "mean": 0.3765
+        },
+        "1920x1080": {
+          "count": 3,
+          "median": 0.708,
+          "p95": 0.7419,
+          "max": 0.7456,
+          "mean": 0.5647
+        }
+      },
+      "overallVerticalAbsErrPx": {
+        "1344x756": {
+          "count": 19,
+          "median": 0.5985,
+          "p95": 1.0199,
+          "max": 1.0599,
+          "mean": 0.56
+        },
+        "1280x720": {
+          "count": 19,
+          "median": 0.57,
+          "p95": 0.9713,
+          "max": 1.0094,
+          "mean": 0.5333
+        },
+        "1920x1080": {
+          "count": 19,
+          "median": 0.855,
+          "p95": 1.457,
+          "max": 1.5141,
+          "mean": 0.8
+        }
+      },
+      "left": {
+        "totalStanceFrames": 9,
+        "measurableStanceFrames": 8,
+        "occludedOrUnmeasurableFrames": 1,
+        "measurableStanceHolds": 1,
+        "cumulativeStanceDriftPx": {
+          "1344x756": {
+            "count": 1,
+            "median": 0.1685,
+            "p95": 0.1685,
+            "max": 0.1685,
+            "mean": 0.1685
+          },
+          "1280x720": {
+            "count": 1,
+            "median": 0.1605,
+            "p95": 0.1605,
+            "max": 0.1605,
+            "mean": 0.1605
+          },
+          "1920x1080": {
+            "count": 1,
+            "median": 0.2407,
+            "p95": 0.2407,
+            "max": 0.2407,
+            "mean": 0.2407
+          }
+        },
+        "cumulativeStanceDriftM": {
+          "count": 1,
+          "median": 0.0091,
+          "p95": 0.0091,
+          "max": 0.0091,
+          "mean": 0.0091
+        },
+        "cumulativeStanceDriftPctFootLen": {
+          "count": 1,
+          "median": 1.4,
+          "p95": 1.4,
+          "max": 1.4,
+          "mean": 1.4
+        },
+        "stepToStepDrift1344Px": {
+          "count": 6,
+          "median": 0.0412,
+          "p95": 0.1434,
+          "max": 0.156,
+          "mean": 0.0573
+        },
+        "verticalErrorAbs1344Px": {
+          "1344x756": {
+            "count": 8,
+            "median": 0.5985,
+            "p95": 0.6322,
+            "max": 0.6504,
+            "mean": 0.5911
+          },
+          "1280x720": {
+            "count": 8,
+            "median": 0.57,
+            "p95": 0.6021,
+            "max": 0.6194,
+            "mean": 0.563
+          },
+          "1920x1080": {
+            "count": 8,
+            "median": 0.855,
+            "p95": 0.9031,
+            "max": 0.9291,
+            "mean": 0.8444
+          }
+        },
+        "verticalErrorSignedRange1344Px": [
+          -0.65,
+          -0.487
+        ],
+        "stanceHolds": [
+          {
+            "holdId": 18,
+            "frameStart": 144,
+            "frameEnd": 151,
+            "stepStart": 144,
+            "stepEnd": 151,
+            "numFrames": 8,
+            "measurableFrames": 7,
+            "unmeasurableFrames": 1,
+            "maxCumulativeDriftPx": 0.1685,
+            "endCumulativeVecUV": [
+              -0.0806,
+              0.148
+            ],
+            "maxCumulativeVecUV": [
+              -0.0806,
+              0.148
+            ],
+            "maxCumulativeDriftM": 0.00911,
+            "maxCumulativePctFootLen": 1.4
+          }
+        ]
+      },
+      "right": {
+        "totalStanceFrames": 12,
+        "measurableStanceFrames": 11,
+        "occludedOrUnmeasurableFrames": 1,
+        "measurableStanceHolds": 2,
+        "cumulativeStanceDriftPx": {
+          "1344x756": {
+            "count": 2,
+            "median": 0.5087,
+            "p95": 0.5206,
+            "max": 0.5219,
+            "mean": 0.5087
+          },
+          "1280x720": {
+            "count": 2,
+            "median": 0.4845,
+            "p95": 0.4958,
+            "max": 0.497,
+            "mean": 0.4845
+          },
+          "1920x1080": {
+            "count": 2,
+            "median": 0.7267,
+            "p95": 0.7437,
+            "max": 0.7456,
+            "mean": 0.7267
+          }
+        },
+        "cumulativeStanceDriftM": {
+          "count": 2,
+          "median": 0.0227,
+          "p95": 0.0307,
+          "max": 0.0316,
+          "mean": 0.0227
+        },
+        "cumulativeStanceDriftPctFootLen": {
+          "count": 2,
+          "median": 4.2262,
+          "p95": 4.3247,
+          "max": 4.3357,
+          "mean": 4.2262
+        },
+        "stepToStepDrift1344Px": {
+          "count": 8,
+          "median": 0.0645,
+          "p95": 0.3585,
+          "max": 0.377,
+          "mean": 0.1286
+        },
+        "verticalErrorAbs1344Px": {
+          "1344x756": {
+            "count": 11,
+            "median": 0.5194,
+            "p95": 1.0377,
+            "max": 1.0599,
+            "mean": 0.5373
+          },
+          "1280x720": {
+            "count": 11,
+            "median": 0.4947,
+            "p95": 0.9883,
+            "max": 1.0094,
+            "mean": 0.5117
+          },
+          "1920x1080": {
+            "count": 11,
+            "median": 0.742,
+            "p95": 1.4824,
+            "max": 1.5141,
+            "mean": 0.7676
+          }
+        },
+        "verticalErrorSignedRange1344Px": [
+          -1.06,
+          -0.019
+        ],
+        "stanceHolds": [
+          {
+            "holdId": 17,
+            "frameStart": 138,
+            "frameEnd": 144,
+            "stepStart": 138,
+            "stepEnd": 144,
+            "numFrames": 7,
+            "measurableFrames": 6,
+            "unmeasurableFrames": 1,
+            "maxCumulativeDriftPx": 0.4956,
+            "endCumulativeVecUV": [
+              -0.3217,
+              0.0717
+            ],
+            "maxCumulativeVecUV": [
+              0.4702,
+              0.1567
+            ],
+            "maxCumulativeDriftM": 0.01382,
+            "maxCumulativePctFootLen": 4.12
+          },
+          {
+            "holdId": 19,
+            "frameStart": 150,
+            "frameEnd": 154,
+            "stepStart": 150,
+            "stepEnd": 154,
+            "numFrames": 5,
+            "measurableFrames": 5,
+            "unmeasurableFrames": 0,
+            "maxCumulativeDriftPx": 0.5219,
+            "endCumulativeVecUV": [
+              0.0548,
+              0.519
+            ],
+            "maxCumulativeVecUV": [
+              0.0548,
+              0.519
+            ],
+            "maxCumulativeDriftM": 0.03162,
+            "maxCumulativePctFootLen": 4.34
+          }
+        ]
+      }
+    },
+    "8_rebake_35mm_contact_sync_double_support": {
+      "verdict": "PASS_FOOT_LOCK",
+      "passesHorizontalGate": true,
+      "passesVerticalGate": true,
+      "overallCumulativeDriftPx": {
+        "1344x756": {
+          "count": 36,
+          "median": 0.391,
+          "p95": 0.6919,
+          "max": 0.7757,
+          "mean": 0.3515
+        },
+        "1280x720": {
+          "count": 36,
+          "median": 0.3724,
+          "p95": 0.659,
+          "max": 0.7388,
+          "mean": 0.3348
+        },
+        "1920x1080": {
+          "count": 36,
+          "median": 0.5586,
+          "p95": 0.9884,
+          "max": 1.1081,
+          "mean": 0.5021
+        }
+      },
+      "overallVerticalAbsErrPx": {
+        "1344x756": {
+          "count": 169,
+          "median": 0.6504,
+          "p95": 0.7898,
+          "max": 0.9924,
+          "mean": 0.534
+        },
+        "1280x720": {
+          "count": 169,
+          "median": 0.6194,
+          "p95": 0.7522,
+          "max": 0.9451,
+          "mean": 0.5086
+        },
+        "1920x1080": {
+          "count": 169,
+          "median": 0.9291,
+          "p95": 1.1283,
+          "max": 1.4177,
+          "mean": 0.7629
+        }
+      },
+      "left": {
+        "totalStanceFrames": 85,
+        "measurableStanceFrames": 84,
+        "occludedOrUnmeasurableFrames": 1,
+        "measurableStanceHolds": 18,
+        "cumulativeStanceDriftPx": {
+          "1344x756": {
+            "count": 18,
+            "median": 0.4089,
+            "p95": 0.7265,
+            "max": 0.7757,
+            "mean": 0.3548
+          },
+          "1280x720": {
+            "count": 18,
+            "median": 0.3894,
+            "p95": 0.6919,
+            "max": 0.7388,
+            "mean": 0.3379
+          },
+          "1920x1080": {
+            "count": 18,
+            "median": 0.5841,
+            "p95": 1.0379,
+            "max": 1.1081,
+            "mean": 0.5069
+          }
+        },
+        "cumulativeStanceDriftM": {
+          "count": 18,
+          "median": 0.0169,
+          "p95": 0.0293,
+          "max": 0.0328,
+          "mean": 0.0153
+        },
+        "cumulativeStanceDriftPctFootLen": {
+          "count": 18,
+          "median": 3.1089,
+          "p95": 5.4311,
+          "max": 5.5108,
+          "mean": 2.6574
+        },
+        "stepToStepDrift1344Px": {
+          "count": 54,
+          "median": 0.0,
+          "p95": 0.4907,
+          "max": 0.7757,
+          "mean": 0.1218
+        },
+        "verticalErrorAbs1344Px": {
+          "1344x756": {
+            "count": 84,
+            "median": 0.6504,
+            "p95": 0.7965,
+            "max": 0.9924,
+            "mean": 0.5402
+          },
+          "1280x720": {
+            "count": 84,
+            "median": 0.6194,
+            "p95": 0.7586,
+            "max": 0.9451,
+            "mean": 0.5145
+          },
+          "1920x1080": {
+            "count": 84,
+            "median": 0.9291,
+            "p95": 1.1379,
+            "max": 1.4177,
+            "mean": 0.7717
+          }
+        },
+        "verticalErrorSignedRange1344Px": [
+          -0.992,
+          0.236
+        ],
+        "stanceHolds": [
+          {
+            "holdId": 2,
+            "frameStart": 4,
+            "frameEnd": 5,
+            "stepStart": 4,
+            "stepEnd": 5,
+            "numFrames": 2,
+            "measurableFrames": 2,
+            "unmeasurableFrames": 0,
+            "maxCumulativeDriftPx": 0.0488,
+            "endCumulativeVecUV": [
+              -0.0345,
+              -0.0345
+            ],
+            "maxCumulativeVecUV": [
+              -0.0345,
+              -0.0345
+            ],
+            "maxCumulativeDriftM": 0.00171,
+            "maxCumulativePctFootLen": 0.33
+          },
+          {
+            "holdId": 4,
+            "frameStart": 11,
+            "frameEnd": 13,
+            "stepStart": 11,
+            "stepEnd": 13,
+            "numFrames": 3,
+            "measurableFrames": 3,
+            "unmeasurableFrames": 0,
+            "maxCumulativeDriftPx": 0.6832,
+            "endCumulativeVecUV": [
+              -0.351,
+              0.5862
+            ],
+            "maxCumulativeVecUV": [
+              -0.351,
+              0.5862
+            ],
+            "maxCumulativeDriftM": 0.0328,
+            "maxCumulativePctFootLen": 4.7
+          },
+          {
+            "holdId": 4,
+            "frameStart": 19,
+            "frameEnd": 20,
+            "stepStart": 19,
+            "stepEnd": 20,
+            "numFrames": 2,
+            "measurableFrames": 2,
+            "unmeasurableFrames": 0,
+            "maxCumulativeDriftPx": 0.7757,
+            "endCumulativeVecUV": [
+              -0.6,
+              -0.4917
+            ],
+            "maxCumulativeVecUV": [
+              -0.6,
+              -0.4917
+            ],
+            "maxCumulativeDriftM": 0.02548,
+            "maxCumulativePctFootLen": 5.42
+          },
+          {
+            "holdId": 6,
+            "frameStart": 26,
+            "frameEnd": 27,
+            "stepStart": 26,
+            "stepEnd": 27,
+            "numFrames": 2,
+            "measurableFrames": 2,
+            "unmeasurableFrames": 0,
+            "maxCumulativeDriftPx": 0.5103,
+            "endCumulativeVecUV": [
+              -0.2845,
+              0.4236
+            ],
+            "maxCumulativeVecUV": [
+              -0.2845,
+              0.4236
+            ],
+            "maxCumulativeDriftM": 0.02422,
+            "maxCumulativePctFootLen": 3.62
+          },
+          {
+            "holdId": 6,
+            "frameStart": 34,
+            "frameEnd": 35,
+            "stepStart": 34,
+            "stepEnd": 35,
+            "numFrames": 2,
+            "measurableFrames": 2,
+            "unmeasurableFrames": 0,
+            "maxCumulativeDriftPx": 0.4248,
+            "endCumulativeVecUV": [
+              -0.3941,
+              -0.1585
+            ],
+            "maxCumulativeVecUV": [
+              -0.3941,
+              -0.1585
+            ],
+            "maxCumulativeDriftM": 0.0102,
+            "maxCumulativePctFootLen": 3.06
+          },
+          {
+            "holdId": 8,
+            "frameStart": 41,
+            "frameEnd": 43,
+            "stepStart": 41,
+            "stepEnd": 43,
+            "numFrames": 3,
+            "measurableFrames": 3,
+            "unmeasurableFrames": 0,
+            "maxCumulativeDriftPx": 0.4776,
+            "endCumulativeVecUV": [
+              -0.1884,
+              0.3978
+            ],
+            "maxCumulativeVecUV": [
+              -0.2791,
+              0.3876
+            ],
+            "maxCumulativeDriftM": 0.02261,
+            "maxCumulativePctFootLen": 3.49
+          },
+          {
+            "holdId": 8,
+            "frameStart": 49,
+            "frameEnd": 50,
+            "stepStart": 49,
+            "stepEnd": 50,
+            "numFrames": 2,
+            "measurableFrames": 2,
+            "unmeasurableFrames": 0,
+            "maxCumulativeDriftPx": 0.4448,
+            "endCumulativeVecUV": [
+              -0.1564,
+              -0.4164
+            ],
+            "maxCumulativeVecUV": [
+              -0.1564,
+              -0.4164
+            ],
+            "maxCumulativeDriftM": 0.02247,
+            "maxCumulativePctFootLen": 3.31
+          },
+          {
+            "holdId": 10,
+            "frameStart": 57,
+            "frameEnd": 58,
+            "stepStart": 57,
+            "stepEnd": 58,
+            "numFrames": 2,
+            "measurableFrames": 2,
+            "unmeasurableFrames": 0,
+            "maxCumulativeDriftPx": 0.1171,
+            "endCumulativeVecUV": [
+              0.1111,
+              0.037
+            ],
+            "maxCumulativeVecUV": [
+              0.1111,
+              0.037
+            ],
+            "maxCumulativeDriftM": 0.00286,
+            "maxCumulativePctFootLen": 0.89
+          },
+          {
+            "holdId": 10,
+            "frameStart": 64,
+            "frameEnd": 65,
+            "stepStart": 64,
+            "stepEnd": 65,
+            "numFrames": 2,
+            "measurableFrames": 2,
+            "unmeasurableFrames": 0,
+            "maxCumulativeDriftPx": 0.7178,
+            "endCumulativeVecUV": [
+              -0.5492,
+              -0.4622
+            ],
+            "maxCumulativeVecUV": [
+              -0.5492,
+              -0.4622
+            ],
+            "maxCumulativeDriftM": 0.02703,
+            "maxCumulativePctFootLen": 5.51
+          },
+          {
+            "holdId": 12,
+            "frameStart": 72,
+            "frameEnd": 73,
+            "stepStart": 72,
+            "stepEnd": 73,
+            "numFrames": 2,
+            "measurableFrames": 2,
+            "unmeasurableFrames": 0,
+            "maxCumulativeDriftPx": 0.1387,
+            "endCumulativeVecUV": [
+              0.1154,
+              0.0769
+            ],
+            "maxCumulativeVecUV": [
+              0.1154,
+              0.0769
+            ],
+            "maxCumulativeDriftM": 0.00487,
+            "maxCumulativePctFootLen": 1.08
+          },
+          {
+            "holdId": 12,
+            "frameStart": 79,
+            "frameEnd": 80,
+            "stepStart": 79,
+            "stepEnd": 80,
+            "numFrames": 2,
+            "measurableFrames": 2,
+            "unmeasurableFrames": 0,
+            "maxCumulativeDriftPx": 0.3517,
+            "endCumulativeVecUV": [
+              -0.0864,
+              -0.3409
+            ],
+            "maxCumulativeVecUV": [
+              -0.0864,
+              -0.3409
+            ],
+            "maxCumulativeDriftM": 0.0196,
+            "maxCumulativePctFootLen": 2.78
+          },
+          {
+            "holdId": 14,
+            "frameStart": 87,
+            "frameEnd": 88,
+            "stepStart": 87,
+            "stepEnd": 88,
+            "numFrames": 2,
+            "measurableFrames": 2,
+            "unmeasurableFrames": 0,
+            "maxCumulativeDriftPx": 0.3931,
+            "endCumulativeVecUV": [
+              -0.3333,
+              0.2083
+            ],
+            "maxCumulativeVecUV": [
+              -0.3333,
+              0.2083
+            ],
+            "maxCumulativeDriftM": 0.01421,
+            "maxCumulativePctFootLen": 3.16
+          },
+          {
+            "holdId": 14,
+            "frameStart": 94,
+            "frameEnd": 96,
+            "stepStart": 94,
+            "stepEnd": 96,
+            "numFrames": 3,
+            "measurableFrames": 2,
+            "unmeasurableFrames": 1,
+            "maxCumulativeDriftPx": 0.4272,
+            "endCumulativeVecUV": [
+              -0.1768,
+              -0.3889
+            ],
+            "maxCumulativeVecUV": [
+              -0.1768,
+              -0.3889
+            ],
+            "maxCumulativeDriftM": 0.02323,
+            "maxCumulativePctFootLen": 3.48
+          },
+          {
+            "holdId": 16,
+            "frameStart": 102,
+            "frameEnd": 103,
+            "stepStart": 102,
+            "stepEnd": 103,
+            "numFrames": 2,
+            "measurableFrames": 2,
+            "unmeasurableFrames": 0,
+            "maxCumulativeDriftPx": 0.0,
+            "endCumulativeVecUV": [
+              0.0,
+              0.0
+            ],
+            "maxCumulativeVecUV": [
+              0.0,
+              0.0
+            ],
+            "maxCumulativeDriftM": 0.0,
+            "maxCumulativePctFootLen": 0.0
+          },
+          {
+            "holdId": 16,
+            "frameStart": 107,
+            "frameEnd": 138,
+            "stepStart": 107,
+            "stepEnd": 138,
+            "numFrames": 32,
+            "measurableFrames": 32,
+            "unmeasurableFrames": 0,
+            "maxCumulativeDriftPx": 0.0,
+            "endCumulativeVecUV": [
+              0.0,
+              0.0
+            ],
+            "maxCumulativeVecUV": [
+              0.0,
+              0.0
+            ],
+            "maxCumulativeDriftM": 0.0,
+            "maxCumulativePctFootLen": 0.0
+          },
+          {
+            "holdId": 18,
+            "frameStart": 150,
+            "frameEnd": 151,
+            "stepStart": 150,
+            "stepEnd": 151,
+            "numFrames": 2,
+            "measurableFrames": 2,
+            "unmeasurableFrames": 0,
+            "maxCumulativeDriftPx": 0.4802,
+            "endCumulativeVecUV": [
+              0.0789,
+              -0.4737
+            ],
+            "maxCumulativeVecUV": [
+              0.0789,
+              -0.4737
+            ],
+            "maxCumulativeDriftM": 0.02871,
+            "maxCumulativePctFootLen": 3.99
+          },
+          {
+            "holdId": 20,
+            "frameStart": 155,
+            "frameEnd": 159,
+            "stepStart": 155,
+            "stepEnd": 159,
+            "numFrames": 5,
+            "measurableFrames": 5,
+            "unmeasurableFrames": 0,
+            "maxCumulativeDriftPx": 0.2292,
+            "endCumulativeVecUV": [
+              0.0548,
+              0.169
+            ],
+            "maxCumulativeVecUV": [
+              0.1548,
+              0.169
+            ],
+            "maxCumulativeDriftM": 0.01082,
+            "maxCumulativePctFootLen": 1.89
+          },
+          {
+            "holdId": 32,
+            "frameStart": 237,
+            "frameEnd": 239,
+            "stepStart": 237,
+            "stepEnd": 239,
+            "numFrames": 3,
+            "measurableFrames": 3,
+            "unmeasurableFrames": 0,
+            "maxCumulativeDriftPx": 0.1665,
+            "endCumulativeVecUV": [
+              -0.1323,
+              -0.1011
+            ],
+            "maxCumulativeVecUV": [
+              -0.1323,
+              -0.1011
+            ],
+            "maxCumulativeDriftM": 0.00514,
+            "maxCumulativePctFootLen": 1.12
+          }
+        ]
+      },
+      "right": {
+        "totalStanceFrames": 85,
+        "measurableStanceFrames": 85,
+        "occludedOrUnmeasurableFrames": 0,
+        "measurableStanceHolds": 18,
+        "cumulativeStanceDriftPx": {
+          "1344x756": {
+            "count": 18,
+            "median": 0.3591,
+            "p95": 0.5898,
+            "max": 0.5972,
+            "mean": 0.3482
+          },
+          "1280x720": {
+            "count": 18,
+            "median": 0.342,
+            "p95": 0.5617,
+            "max": 0.5688,
+            "mean": 0.3316
+          },
+          "1920x1080": {
+            "count": 18,
+            "median": 0.513,
+            "p95": 0.8426,
+            "max": 0.8531,
+            "mean": 0.4974
+          }
+        },
+        "cumulativeStanceDriftM": {
+          "count": 18,
+          "median": 0.014,
+          "p95": 0.0283,
+          "max": 0.0313,
+          "mean": 0.015
+        },
+        "cumulativeStanceDriftPctFootLen": {
+          "count": 18,
+          "median": 2.7252,
+          "p95": 4.5807,
+          "max": 4.8128,
+          "mean": 2.6213
+        },
+        "stepToStepDrift1344Px": {
+          "count": 55,
+          "median": 0.0,
+          "p95": 0.5238,
+          "max": 0.5972,
+          "mean": 0.1229
+        },
+        "verticalErrorAbs1344Px": {
+          "1344x756": {
+            "count": 85,
+            "median": 0.6362,
+            "p95": 0.7821,
+            "max": 0.9286,
+            "mean": 0.5279
+          },
+          "1280x720": {
+            "count": 85,
+            "median": 0.6059,
+            "p95": 0.7449,
+            "max": 0.8844,
+            "mean": 0.5028
+          },
+          "1920x1080": {
+            "count": 85,
+            "median": 0.9089,
+            "p95": 1.1173,
+            "max": 1.3266,
+            "mean": 0.7541
+          }
+        },
+        "verticalErrorSignedRange1344Px": [
+          -0.929,
+          0.279
+        ],
+        "stanceHolds": [
+          {
+            "holdId": 3,
+            "frameStart": 4,
+            "frameEnd": 5,
+            "stepStart": 4,
+            "stepEnd": 5,
+            "numFrames": 2,
+            "measurableFrames": 2,
+            "unmeasurableFrames": 0,
+            "maxCumulativeDriftPx": 0.5972,
+            "endCumulativeVecUV": [
+              -0.5185,
+              0.2963
+            ],
+            "maxCumulativeVecUV": [
+              -0.5185,
+              0.2963
+            ],
+            "maxCumulativeDriftM": 0.02047,
+            "maxCumulativePctFootLen": 4.05
+          },
+          {
+            "holdId": 3,
+            "frameStart": 11,
+            "frameEnd": 13,
+            "stepStart": 11,
+            "stepEnd": 13,
+            "numFrames": 3,
+            "measurableFrames": 3,
+            "unmeasurableFrames": 0,
+            "maxCumulativeDriftPx": 0.5885,
+            "endCumulativeVecUV": [
+              -0.5185,
+              -0.1852
+            ],
+            "maxCumulativeVecUV": [
+              -0.5855,
+              0.0598
+            ],
+            "maxCumulativeDriftM": 0.01232,
+            "maxCumulativePctFootLen": 4.05
+          },
+          {
+            "holdId": 5,
+            "frameStart": 19,
+            "frameEnd": 20,
+            "stepStart": 19,
+            "stepEnd": 20,
+            "numFrames": 2,
+            "measurableFrames": 2,
+            "unmeasurableFrames": 0,
+            "maxCumulativeDriftPx": 0.2713,
+            "endCumulativeVecUV": [
+              -0.2247,
+              0.1521
+            ],
+            "maxCumulativeVecUV": [
+              -0.2247,
+              0.1521
+            ],
+            "maxCumulativeDriftM": 0.01002,
+            "maxCumulativePctFootLen": 1.89
+          },
+          {
+            "holdId": 5,
+            "frameStart": 26,
+            "frameEnd": 27,
+            "stepStart": 26,
+            "stepEnd": 27,
+            "numFrames": 2,
+            "measurableFrames": 2,
+            "unmeasurableFrames": 0,
+            "maxCumulativeDriftPx": 0.5276,
+            "endCumulativeVecUV": [
+              -0.3046,
+              -0.4308
+            ],
+            "maxCumulativeVecUV": [
+              -0.3046,
+              -0.4308
+            ],
+            "maxCumulativeDriftM": 0.02254,
+            "maxCumulativePctFootLen": 3.74
+          },
+          {
+            "holdId": 7,
+            "frameStart": 34,
+            "frameEnd": 35,
+            "stepStart": 34,
+            "stepEnd": 35,
+            "numFrames": 2,
+            "measurableFrames": 2,
+            "unmeasurableFrames": 0,
+            "maxCumulativeDriftPx": 0.3293,
+            "endCumulativeVecUV": [
+              -0.25,
+              0.2143
+            ],
+            "maxCumulativeVecUV": [
+              -0.25,
+              0.2143
+            ],
+            "maxCumulativeDriftM": 0.01348,
+            "maxCumulativePctFootLen": 2.37
+          },
+          {
+            "holdId": 7,
+            "frameStart": 41,
+            "frameEnd": 43,
+            "stepStart": 41,
+            "stepEnd": 43,
+            "numFrames": 3,
+            "measurableFrames": 3,
+            "unmeasurableFrames": 0,
+            "maxCumulativeDriftPx": 0.5215,
+            "endCumulativeVecUV": [
+              -0.1023,
+              -0.5114
+            ],
+            "maxCumulativeVecUV": [
+              -0.1023,
+              -0.5114
+            ],
+            "maxCumulativeDriftM": 0.02773,
+            "maxCumulativePctFootLen": 3.82
+          },
+          {
+            "holdId": 9,
+            "frameStart": 49,
+            "frameEnd": 50,
+            "stepStart": 49,
+            "stepEnd": 50,
+            "numFrames": 2,
+            "measurableFrames": 2,
+            "unmeasurableFrames": 0,
+            "maxCumulativeDriftPx": 0.5222,
+            "endCumulativeVecUV": [
+              -0.3631,
+              0.3754
+            ],
+            "maxCumulativeVecUV": [
+              -0.3631,
+              0.3754
+            ],
+            "maxCumulativeDriftM": 0.02317,
+            "maxCumulativePctFootLen": 3.88
+          },
+          {
+            "holdId": 9,
+            "frameStart": 57,
+            "frameEnd": 58,
+            "stepStart": 57,
+            "stepEnd": 58,
+            "numFrames": 2,
+            "measurableFrames": 2,
+            "unmeasurableFrames": 0,
+            "maxCumulativeDriftPx": 0.0457,
+            "endCumulativeVecUV": [
+              -0.0238,
+              -0.039
+            ],
+            "maxCumulativeVecUV": [
+              -0.0238,
+              -0.039
+            ],
+            "maxCumulativeDriftM": 0.00218,
+            "maxCumulativePctFootLen": 0.35
+          },
+          {
+            "holdId": 11,
+            "frameStart": 64,
+            "frameEnd": 65,
+            "stepStart": 64,
+            "stepEnd": 65,
+            "numFrames": 2,
+            "measurableFrames": 2,
+            "unmeasurableFrames": 0,
+            "maxCumulativeDriftPx": 0.4682,
+            "endCumulativeVecUV": [
+              -0.16,
+              0.44
+            ],
+            "maxCumulativeVecUV": [
+              -0.16,
+              0.44
+            ],
+            "maxCumulativeDriftM": 0.02583,
+            "maxCumulativePctFootLen": 3.59
+          },
+          {
+            "holdId": 11,
+            "frameStart": 72,
+            "frameEnd": 73,
+            "stepStart": 72,
+            "stepEnd": 73,
+            "numFrames": 2,
+            "measurableFrames": 2,
+            "unmeasurableFrames": 0,
+            "maxCumulativeDriftPx": 0.2915,
+            "endCumulativeVecUV": [
+              -0.15,
+              -0.25
+            ],
+            "maxCumulativeVecUV": [
+              -0.15,
+              -0.25
+            ],
+            "maxCumulativeDriftM": 0.01449,
+            "maxCumulativePctFootLen": 2.27
+          },
+          {
+            "holdId": 13,
+            "frameStart": 79,
+            "frameEnd": 80,
+            "stepStart": 79,
+            "stepEnd": 80,
+            "numFrames": 2,
+            "measurableFrames": 2,
+            "unmeasurableFrames": 0,
+            "maxCumulativeDriftPx": 0.389,
+            "endCumulativeVecUV": [
+              -0.2487,
+              0.2991
+            ],
+            "maxCumulativeVecUV": [
+              -0.2487,
+              0.2991
+            ],
+            "maxCumulativeDriftM": 0.01866,
+            "maxCumulativePctFootLen": 3.08
+          },
+          {
+            "holdId": 13,
+            "frameStart": 87,
+            "frameEnd": 88,
+            "stepStart": 87,
+            "stepEnd": 88,
+            "numFrames": 2,
+            "measurableFrames": 2,
+            "unmeasurableFrames": 0,
+            "maxCumulativeDriftPx": 0.1053,
+            "endCumulativeVecUV": [
+              -0.1053,
+              0.0
+            ],
+            "maxCumulativeVecUV": [
+              -0.1053,
+              0.0
+            ],
+            "maxCumulativeDriftM": 0.00216,
+            "maxCumulativePctFootLen": 0.85
+          },
+          {
+            "holdId": 15,
+            "frameStart": 94,
+            "frameEnd": 96,
+            "stepStart": 94,
+            "stepEnd": 96,
+            "numFrames": 3,
+            "measurableFrames": 3,
+            "unmeasurableFrames": 0,
+            "maxCumulativeDriftPx": 0.557,
+            "endCumulativeVecUV": [
+              -0.2301,
+              0.5072
+            ],
+            "maxCumulativeVecUV": [
+              -0.2301,
+              0.5072
+            ],
+            "maxCumulativeDriftM": 0.03127,
+            "maxCumulativePctFootLen": 4.54
+          },
+          {
+            "holdId": 15,
+            "frameStart": 102,
+            "frameEnd": 103,
+            "stepStart": 102,
+            "stepEnd": 103,
+            "numFrames": 2,
+            "measurableFrames": 2,
+            "unmeasurableFrames": 0,
+            "maxCumulativeDriftPx": 0.1989,
+            "endCumulativeVecUV": [
+              0.1333,
+              -0.1476
+            ],
+            "maxCumulativeVecUV": [
+              0.1333,
+              -0.1476
+            ],
+            "maxCumulativeDriftM": 0.00943,
+            "maxCumulativePctFootLen": 1.64
+          },
+          {
+            "holdId": 17,
+            "frameStart": 107,
+            "frameEnd": 138,
+            "stepStart": 107,
+            "stepEnd": 138,
+            "numFrames": 32,
+            "measurableFrames": 32,
+            "unmeasurableFrames": 0,
+            "maxCumulativeDriftPx": 0.072,
+            "endCumulativeVecUV": [
+              0.0,
+              0.0
+            ],
+            "maxCumulativeVecUV": [
+              0.0587,
+              -0.0418
+            ],
+            "maxCumulativeDriftM": 0.00284,
+            "maxCumulativePctFootLen": 0.6
+          },
+          {
+            "holdId": 19,
+            "frameStart": 150,
+            "frameEnd": 151,
+            "stepStart": 150,
+            "stepEnd": 151,
+            "numFrames": 2,
+            "measurableFrames": 2,
+            "unmeasurableFrames": 0,
+            "maxCumulativeDriftPx": 0.1982,
+            "endCumulativeVecUV": [
+              0.01,
+              0.198
+            ],
+            "maxCumulativeVecUV": [
+              0.01,
+              0.198
+            ],
+            "maxCumulativeDriftM": 0.01206,
+            "maxCumulativePctFootLen": 1.65
+          },
+          {
+            "holdId": 19,
+            "frameStart": 155,
+            "frameEnd": 159,
+            "stepStart": 155,
+            "stepEnd": 159,
+            "numFrames": 5,
+            "measurableFrames": 5,
+            "unmeasurableFrames": 0,
+            "maxCumulativeDriftPx": 0.5849,
+            "endCumulativeVecUV": [
+              0.5031,
+              -0.2985
+            ],
+            "maxCumulativeVecUV": [
+              0.5031,
+              -0.2985
+            ],
+            "maxCumulativeDriftM": 0.02078,
+            "maxCumulativePctFootLen": 4.81
+          },
+          {
+            "holdId": 31,
+            "frameStart": 237,
+            "frameEnd": 239,
+            "stepStart": 237,
+            "stepEnd": 239,
+            "numFrames": 3,
+            "measurableFrames": 3,
+            "unmeasurableFrames": 0,
+            "maxCumulativeDriftPx": 0.0,
+            "endCumulativeVecUV": [
+              0.0,
+              0.0
+            ],
+            "maxCumulativeVecUV": [
+              0.0,
+              0.0
+            ],
+            "maxCumulativeDriftM": 0.0,
+            "maxCumulativePctFootLen": 0.0
+          }
+        ]
+      },
+      "doubleSupportFrameCount": 85
+    },
+    "9_rebake_35mm_contact_sync_loop_boundary": {
+      "verdict": "PASS_FOOT_LOCK",
+      "strideM": 1.16,
+      "sumRootDeltaM_0_to_23": 1.16,
+      "rightStanceStep_f23_to_f24_real_1344px": 0.2441,
+      "rightStanceStep_f23_to_wrapped_f0_1344px": 0.2038,
+      "rightWrapSeam_f24_vs_wrapped_f0_1344px": 0.2681,
+      "leftContactWrapSeam_f24_vs_wrapped_f0_1344px": 0.0575,
+      "rightStanceStep_720px": 0.1941,
+      "rightStanceStep_1080px": 0.2912
+    },
+    "10_rebake_35mm_contact_sync_multiframe_jump": {
+      "verdict": "PASS_FOOT_LOCK",
+      "contact_synced_exact_sum": {
+        "verdict": "PASS_FOOT_LOCK",
+        "passesHorizontalGate": true,
+        "passesVerticalGate": true,
+        "overallCumulativeDriftPx": {
+          "1344x756": {
+            "count": 6,
+            "median": 0.5808,
+            "p95": 0.7434,
+            "max": 0.7627,
+            "mean": 0.615
+          },
+          "1280x720": {
+            "count": 6,
+            "median": 0.5531,
+            "p95": 0.708,
+            "max": 0.7264,
+            "mean": 0.5857
+          },
+          "1920x1080": {
+            "count": 6,
+            "median": 0.8297,
+            "p95": 1.062,
+            "max": 1.0896,
+            "mean": 0.8786
+          }
+        },
+        "overallVerticalAbsErrPx": {
+          "1344x756": {
+            "count": 24,
+            "median": 0.7135,
+            "p95": 0.756,
+            "max": 0.756,
+            "mean": 0.5858
+          },
+          "1280x720": {
+            "count": 24,
+            "median": 0.6795,
+            "p95": 0.72,
+            "max": 0.72,
+            "mean": 0.5579
+          },
+          "1920x1080": {
+            "count": 24,
+            "median": 1.0193,
+            "p95": 1.08,
+            "max": 1.08,
+            "mean": 0.8369
+          }
+        },
+        "left": {
+          "totalStanceFrames": 12,
+          "measurableStanceFrames": 12,
+          "occludedOrUnmeasurableFrames": 0,
+          "measurableStanceHolds": 3,
+          "cumulativeStanceDriftPx": {
+            "1344x756": {
+              "count": 3,
+              "median": 0.5855,
+              "p95": 0.6753,
+              "max": 0.6852,
+              "mean": 0.6131
+            },
+            "1280x720": {
+              "count": 3,
+              "median": 0.5576,
+              "p95": 0.6431,
+              "max": 0.6526,
+              "mean": 0.5839
+            },
+            "1920x1080": {
+              "count": 3,
+              "median": 0.8364,
+              "p95": 0.9647,
+              "max": 0.9789,
+              "mean": 0.8759
+            }
+          },
+          "cumulativeStanceDriftM": {
+            "count": 3,
+            "median": 0.0312,
+            "p95": 0.0324,
+            "max": 0.0325,
+            "mean": 0.0301
+          },
+          "cumulativeStanceDriftPctFootLen": {
+            "count": 3,
+            "median": 4.2985,
+            "p95": 4.9988,
+            "max": 5.0766,
+            "mean": 4.5163
+          },
+          "stepToStepDrift1344Px": {
+            "count": 9,
+            "median": 0.1347,
+            "p95": 0.6282,
+            "max": 0.6566,
+            "mean": 0.2447
+          },
+          "verticalErrorAbs1344Px": {
+            "1344x756": {
+              "count": 12,
+              "median": 0.7479,
+              "p95": 0.756,
+              "max": 0.756,
+              "mean": 0.6501
+            },
+            "1280x720": {
+              "count": 12,
+              "median": 0.7123,
+              "p95": 0.72,
+              "max": 0.72,
+              "mean": 0.6191
+            },
+            "1920x1080": {
+              "count": 12,
+              "median": 1.0684,
+              "p95": 1.08,
+              "max": 1.08,
+              "mean": 0.9287
+            }
+          },
+          "verticalErrorSignedRange1344Px": [
+            -0.756,
+            0.349
+          ],
+          "stanceHolds": [
+            {
+              "holdId": 3,
+              "frameStart": 0,
+              "frameEnd": 12,
+              "stepStart": 0,
+              "stepEnd": 3,
+              "numFrames": 4,
+              "measurableFrames": 4,
+              "unmeasurableFrames": 0,
+              "maxCumulativeDriftPx": 0.6852,
+              "endCumulativeVecUV": [
+                -0.5399,
+                0.422
+              ],
+              "maxCumulativeVecUV": [
+                -0.5399,
+                0.422
+              ],
+              "maxCumulativeDriftM": 0.02675,
+              "maxCumulativePctFootLen": 5.08
+            },
+            {
+              "holdId": 103,
+              "frameStart": 0,
+              "frameEnd": 12,
+              "stepStart": 6,
+              "stepEnd": 9,
+              "numFrames": 4,
+              "measurableFrames": 4,
+              "unmeasurableFrames": 0,
+              "maxCumulativeDriftPx": 0.5855,
+              "endCumulativeVecUV": [
+                -0.2234,
+                0.4617
+              ],
+              "maxCumulativeVecUV": [
+                -0.2137,
+                0.5452
+              ],
+              "maxCumulativeDriftM": 0.03118,
+              "maxCumulativePctFootLen": 4.3
+            },
+            {
+              "holdId": 203,
+              "frameStart": 0,
+              "frameEnd": 12,
+              "stepStart": 12,
+              "stepEnd": 15,
+              "numFrames": 4,
+              "measurableFrames": 4,
+              "unmeasurableFrames": 0,
+              "maxCumulativeDriftPx": 0.5685,
+              "endCumulativeVecUV": [
+                0.0796,
+                0.4997
+              ],
+              "maxCumulativeVecUV": [
+                -0.0368,
+                0.5674
+              ],
+              "maxCumulativeDriftM": 0.03251,
+              "maxCumulativePctFootLen": 4.17
+            }
+          ]
+        },
+        "right": {
+          "totalStanceFrames": 12,
+          "measurableStanceFrames": 12,
+          "occludedOrUnmeasurableFrames": 0,
+          "measurableStanceHolds": 3,
+          "cumulativeStanceDriftPx": {
+            "1344x756": {
+              "count": 3,
+              "median": 0.5761,
+              "p95": 0.7441,
+              "max": 0.7627,
+              "mean": 0.617
+            },
+            "1280x720": {
+              "count": 3,
+              "median": 0.5487,
+              "p95": 0.7087,
+              "max": 0.7264,
+              "mean": 0.5876
+            },
+            "1920x1080": {
+              "count": 3,
+              "median": 0.823,
+              "p95": 1.063,
+              "max": 1.0896,
+              "mean": 0.8814
+            }
+          },
+          "cumulativeStanceDriftM": {
+            "count": 3,
+            "median": 0.0279,
+            "p95": 0.0286,
+            "max": 0.0287,
+            "mean": 0.0239
+          },
+          "cumulativeStanceDriftPctFootLen": {
+            "count": 3,
+            "median": 4.2912,
+            "p95": 5.4412,
+            "max": 5.569,
+            "mean": 4.5582
+          },
+          "stepToStepDrift1344Px": {
+            "count": 8,
+            "median": 0.5379,
+            "p95": 0.6692,
+            "max": 0.6838,
+            "mean": 0.4246
+          },
+          "verticalErrorAbs1344Px": {
+            "1344x756": {
+              "count": 12,
+              "median": 0.595,
+              "p95": 0.7135,
+              "max": 0.7135,
+              "mean": 0.5216
+            },
+            "1280x720": {
+              "count": 12,
+              "median": 0.5667,
+              "p95": 0.6795,
+              "max": 0.6795,
+              "mean": 0.4968
+            },
+            "1920x1080": {
+              "count": 12,
+              "median": 0.85,
+              "p95": 1.0193,
+              "max": 1.0193,
+              "mean": 0.7451
+            }
+          },
+          "verticalErrorSignedRange1344Px": [
+            -0.714,
+            0.183
+          ],
+          "stanceHolds": [
+            {
+              "holdId": 20,
+              "frameStart": 12,
+              "frameEnd": 0,
+              "stepStart": 3,
+              "stepEnd": 6,
+              "numFrames": 4,
+              "measurableFrames": 4,
+              "unmeasurableFrames": 0,
+              "maxCumulativeDriftPx": 0.7627,
+              "endCumulativeVecUV": [
+                -0.7603,
+                -0.0608
+              ],
+              "maxCumulativeVecUV": [
+                -0.7603,
+                -0.0608
+              ],
+              "maxCumulativeDriftM": 0.01506,
+              "maxCumulativePctFootLen": 5.57
+            },
+            {
+              "holdId": 120,
+              "frameStart": 12,
+              "frameEnd": 0,
+              "stepStart": 9,
+              "stepEnd": 12,
+              "numFrames": 4,
+              "measurableFrames": 4,
+              "unmeasurableFrames": 0,
+              "maxCumulativeDriftPx": 0.5761,
+              "endCumulativeVecUV": [
+                -0.4553,
+                -0.0228
+              ],
+              "maxCumulativeVecUV": [
+                -0.348,
+                0.4592
+              ],
+              "maxCumulativeDriftM": 0.0279,
+              "maxCumulativePctFootLen": 4.29
+            },
+            {
+              "holdId": 220,
+              "frameStart": 12,
+              "frameEnd": 20,
+              "stepStart": 15,
+              "stepEnd": 17,
+              "numFrames": 3,
+              "measurableFrames": 3,
+              "unmeasurableFrames": 0,
+              "maxCumulativeDriftPx": 0.5121,
+              "endCumulativeVecUV": [
+                -0.04,
+                0.5061
+              ],
+              "maxCumulativeVecUV": [
+                -0.1774,
+                0.4804
+              ],
+              "maxCumulativeDriftM": 0.0287,
+              "maxCumulativePctFootLen": 3.81
+            }
+          ]
+        },
+        "scenarioConfig": {
+          "mode": "contact_synced",
+          "hz": 24,
+          "speedMult": 1.0,
+          "jumpFrames": 4,
+          "totalEvaluatedSteps": 18
+        }
+      },
+      "baseline_single_bin_bug": {
+        "verdict": "FAIL_SKATE_DETECTED",
+        "passesHorizontalGate": false,
+        "passesVerticalGate": true,
+        "overallCumulativeDriftPx": {
+          "1344x756": {
+            "count": 6,
+            "median": 1.1791,
+            "p95": 1.3795,
+            "max": 1.3906,
+            "mean": 1.1842
+          },
+          "1280x720": {
+            "count": 6,
+            "median": 1.123,
+            "p95": 1.3138,
+            "max": 1.3244,
+            "mean": 1.1278
+          },
+          "1920x1080": {
+            "count": 6,
+            "median": 1.6844,
+            "p95": 1.9707,
+            "max": 1.9866,
+            "mean": 1.6917
+          }
+        },
+        "overallVerticalAbsErrPx": {
+          "1344x756": {
+            "count": 24,
+            "median": 0.7135,
+            "p95": 0.756,
+            "max": 0.756,
+            "mean": 0.5858
+          },
+          "1280x720": {
+            "count": 24,
+            "median": 0.6795,
+            "p95": 0.72,
+            "max": 0.72,
+            "mean": 0.5579
+          },
+          "1920x1080": {
+            "count": 24,
+            "median": 1.0193,
+            "p95": 1.08,
+            "max": 1.08,
+            "mean": 0.8369
+          }
+        },
+        "left": {
+          "totalStanceFrames": 12,
+          "measurableStanceFrames": 12,
+          "occludedOrUnmeasurableFrames": 0,
+          "measurableStanceHolds": 3,
+          "cumulativeStanceDriftPx": {
+            "1344x756": {
+              "count": 3,
+              "median": 1.1993,
+              "p95": 1.3715,
+              "max": 1.3906,
+              "mean": 1.2047
+            },
+            "1280x720": {
+              "count": 3,
+              "median": 1.1422,
+              "p95": 1.3062,
+              "max": 1.3244,
+              "mean": 1.1473
+            },
+            "1920x1080": {
+              "count": 3,
+              "median": 1.7133,
+              "p95": 1.9593,
+              "max": 1.9866,
+              "mean": 1.721
+            }
+          },
+          "cumulativeStanceDriftM": {
+            "count": 3,
+            "median": 0.0346,
+            "p95": 0.0364,
+            "max": 0.0366,
+            "mean": 0.0348
+          },
+          "cumulativeStanceDriftPctFootLen": {
+            "count": 3,
+            "median": 8.8434,
+            "p95": 10.1125,
+            "max": 10.2535,
+            "mean": 8.8831
+          },
+          "stepToStepDrift1344Px": {
+            "count": 9,
+            "median": 0.7273,
+            "p95": 0.9568,
+            "max": 0.9972,
+            "mean": 0.7608
+          },
+          "verticalErrorAbs1344Px": {
+            "1344x756": {
+              "count": 12,
+              "median": 0.7479,
+              "p95": 0.756,
+              "max": 0.756,
+              "mean": 0.6501
+            },
+            "1280x720": {
+              "count": 12,
+              "median": 0.7123,
+              "p95": 0.72,
+              "max": 0.72,
+              "mean": 0.6191
+            },
+            "1920x1080": {
+              "count": 12,
+              "median": 1.0684,
+              "p95": 1.08,
+              "max": 1.08,
+              "mean": 0.9287
+            }
+          },
+          "verticalErrorSignedRange1344Px": [
+            -0.756,
+            0.349
+          ],
+          "stanceHolds": [
+            {
+              "holdId": 3,
+              "frameStart": 0,
+              "frameEnd": 12,
+              "stepStart": 0,
+              "stepEnd": 3,
+              "numFrames": 4,
+              "measurableFrames": 4,
+              "unmeasurableFrames": 0,
+              "maxCumulativeDriftPx": 1.3906,
+              "endCumulativeVecUV": [
+                -0.5399,
+                0.422
+              ],
+              "maxCumulativeVecUV": [
+                -1.3303,
+                0.405
+              ],
+              "maxCumulativeDriftM": 0.03663,
+              "maxCumulativePctFootLen": 10.25
+            },
+            {
+              "holdId": 103,
+              "frameStart": 0,
+              "frameEnd": 12,
+              "stepStart": 6,
+              "stepEnd": 9,
+              "numFrames": 4,
+              "measurableFrames": 4,
+              "unmeasurableFrames": 0,
+              "maxCumulativeDriftPx": 1.1993,
+              "endCumulativeVecUV": [
+                -0.2234,
+                0.4617
+              ],
+              "maxCumulativeVecUV": [
+                -1.119,
+                0.4315
+              ],
+              "maxCumulativeDriftM": 0.03456,
+              "maxCumulativePctFootLen": 8.84
+            },
+            {
+              "holdId": 203,
+              "frameStart": 0,
+              "frameEnd": 12,
+              "stepStart": 12,
+              "stepEnd": 15,
+              "numFrames": 4,
+              "measurableFrames": 4,
+              "unmeasurableFrames": 0,
+              "maxCumulativeDriftPx": 1.0242,
+              "endCumulativeVecUV": [
+                0.0796,
+                0.4997
+              ],
+              "maxCumulativeVecUV": [
+                -0.9167,
+                0.4569
+              ],
+              "maxCumulativeDriftM": 0.03308,
+              "maxCumulativePctFootLen": 7.55
+            }
+          ]
+        },
+        "right": {
+          "totalStanceFrames": 12,
+          "measurableStanceFrames": 12,
+          "occludedOrUnmeasurableFrames": 0,
+          "measurableStanceHolds": 3,
+          "cumulativeStanceDriftPx": {
+            "1344x756": {
+              "count": 3,
+              "median": 1.1588,
+              "p95": 1.3276,
+              "max": 1.3463,
+              "mean": 1.1637
+            },
+            "1280x720": {
+              "count": 3,
+              "median": 1.1036,
+              "p95": 1.2644,
+              "max": 1.2822,
+              "mean": 1.1083
+            },
+            "1920x1080": {
+              "count": 3,
+              "median": 1.6554,
+              "p95": 1.8966,
+              "max": 1.9233,
+              "mean": 1.6624
+            }
+          },
+          "cumulativeStanceDriftM": {
+            "count": 3,
+            "median": 0.0323,
+            "p95": 0.0342,
+            "max": 0.0345,
+            "mean": 0.0325
+          },
+          "cumulativeStanceDriftPctFootLen": {
+            "count": 3,
+            "median": 8.6695,
+            "p95": 9.9317,
+            "max": 10.0719,
+            "mean": 8.7055
+          },
+          "stepToStepDrift1344Px": {
+            "count": 8,
+            "median": 0.6333,
+            "p95": 0.8097,
+            "max": 0.8394,
+            "mean": 0.652
+          },
+          "verticalErrorAbs1344Px": {
+            "1344x756": {
+              "count": 12,
+              "median": 0.595,
+              "p95": 0.7135,
+              "max": 0.7135,
+              "mean": 0.5216
+            },
+            "1280x720": {
+              "count": 12,
+              "median": 0.5667,
+              "p95": 0.6795,
+              "max": 0.6795,
+              "mean": 0.4968
+            },
+            "1920x1080": {
+              "count": 12,
+              "median": 0.85,
+              "p95": 1.0193,
+              "max": 1.0193,
+              "mean": 0.7451
+            }
+          },
+          "verticalErrorSignedRange1344Px": [
+            -0.714,
+            0.183
+          ],
+          "stanceHolds": [
+            {
+              "holdId": 20,
+              "frameStart": 12,
+              "frameEnd": 0,
+              "stepStart": 3,
+              "stepEnd": 6,
+              "numFrames": 4,
+              "measurableFrames": 4,
+              "unmeasurableFrames": 0,
+              "maxCumulativeDriftPx": 1.3463,
+              "endCumulativeVecUV": [
+                -0.7603,
+                -0.0608
+              ],
+              "maxCumulativeVecUV": [
+                -1.3002,
+                0.3493
+              ],
+              "maxCumulativeDriftM": 0.03446,
+              "maxCumulativePctFootLen": 10.07
+            },
+            {
+              "holdId": 120,
+              "frameStart": 12,
+              "frameEnd": 0,
+              "stepStart": 9,
+              "stepEnd": 12,
+              "numFrames": 4,
+              "measurableFrames": 4,
+              "unmeasurableFrames": 0,
+              "maxCumulativeDriftPx": 1.1588,
+              "endCumulativeVecUV": [
+                -0.4553,
+                -0.0228
+              ],
+              "maxCumulativeVecUV": [
+                -1.0966,
+                0.3746
+              ],
+              "maxCumulativeDriftM": 0.03227,
+              "maxCumulativePctFootLen": 8.67
+            },
+            {
+              "holdId": 220,
+              "frameStart": 12,
+              "frameEnd": 20,
+              "stepStart": 15,
+              "stepEnd": 17,
+              "numFrames": 3,
+              "measurableFrames": 3,
+              "unmeasurableFrames": 0,
+              "maxCumulativeDriftPx": 0.9858,
+              "endCumulativeVecUV": [
+                -0.9015,
+                0.3989
+              ],
+              "maxCumulativeVecUV": [
+                -0.9015,
+                0.3989
+              ],
+              "maxCumulativeDriftM": 0.03064,
+              "maxCumulativePctFootLen": 7.38
+            }
+          ]
+        },
+        "scenarioConfig": {
+          "mode": "baseline_route_b",
+          "hz": 24,
+          "speedMult": 1.0,
+          "jumpFrames": 4,
+          "totalEvaluatedSteps": 18
+        }
+      }
+    }
+  },
+  "atlas_50mm_perspective_and_alpha_audit": {
+    "mismatches": {
+      "camera_50mm_atlas": {
+        "focal_mm": 50.0,
+        "pitch_down_deg": 4.9,
+        "yaw_deg": 15.0,
+        "distance_m": 3.7
+      },
+      "camera_e0_locked": {
+        "focal_mm": 35.0,
+        "pitch_down_deg": 20.1054,
+        "yaw_deg": -23.6294,
+        "walk_distance_range_m": [
+          24.487,
+          27.214
+        ]
+      },
+      "deltas_e0_minus_50mm": {
+        "focal_mm_delta": -15.0,
+        "pitch_down_delta_deg": 15.2054,
+        "yaw_delta_deg": -38.6294
+      },
+      "prop_and_content_mismatches": [
+        "walk_carry carries a terracotta amphora resting on the left shoulder; ZERO 0.54x0.40x0.36m wooden crate exists in the atlas.",
+        "turn_180 keeps the terracotta amphora on the shoulder throughout the turn (cannot release a crate before turning) and horizontal flipping mirrors shoulder handedness.",
+        "No berth heave / over-gunwale crate handover action exists.",
+        "No independent L/R foot IDs or heel/forefoot markers exist — only a single 2D RGBA alpha silhouette."
+      ]
+    },
+    "alpha_separation_audit": {
+      "walk_carry": {
+        "frames": 24,
+        "merged_in_32px_foot_band_count": 8,
+        "merged_in_32px_foot_band_pct": 33.33,
+        "merged_in_32px_frames": [
+          4,
+          5,
+          6,
+          7,
+          8,
+          17,
+          18,
+          19
+        ],
+        "merged_in_14px_sole_band_count": 9,
+        "merged_in_14px_sole_band_frames": [
+          5,
+          6,
+          7,
+          8,
+          17,
+          18,
+          19,
+          20,
+          21
+        ],
+        "merged_at_e0_scale_count": 8,
+        "merged_at_e0_scale_pct": 33.33,
+        "merged_at_e0_scale_frames": [
+          4,
+          5,
+          6,
+          7,
+          8,
+          17,
+          18,
+          19
+        ]
+      },
+      "walk_empty": {
+        "frames": 24,
+        "merged_in_32px_foot_band_count": 6,
+        "merged_in_32px_foot_band_pct": 25.0,
+        "merged_in_32px_frames": [
+          5,
+          6,
+          7,
+          8,
+          18,
+          19
+        ],
+        "merged_in_14px_sole_band_count": 8,
+        "merged_in_14px_sole_band_frames": [
+          6,
+          7,
+          8,
+          16,
+          17,
+          18,
+          19,
+          20
+        ],
+        "merged_at_e0_scale_count": 6,
+        "merged_at_e0_scale_pct": 25.0,
+        "merged_at_e0_scale_frames": [
+          5,
+          6,
+          7,
+          8,
+          18,
+          19
+        ]
+      },
+      "turn_180": {
+        "frames": 16,
+        "merged_in_32px_foot_band_count": 13,
+        "merged_in_32px_foot_band_pct": 81.25,
+        "merged_in_32px_frames": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          7,
+          8,
+          9,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "merged_in_14px_sole_band_count": 13,
+        "merged_in_14px_sole_band_frames": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          7,
+          8,
+          9,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "merged_at_e0_scale_count": 14,
+        "merged_at_e0_scale_pct": 87.5,
+        "merged_at_e0_scale_frames": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          6,
+          7,
+          8,
+          9,
+          11,
+          12,
+          13,
+          14,
+          15
+        ]
+      }
+    }
+  },
+  "fault_injection_summary": {
+    "self_test_passed": true,
+    "detector_verdict": "FAIL_SKATE_DETECTED",
+    "injected_mag_1344px": 9.464,
+    "detected_mag_1344px": 10.194,
+    "magnitude_error_1344px": 0.73,
+    "direction_angular_error_deg": 0.845,
+    "exact_window_localized": true,
+    "record_path": "/home/antigravity/nancun1145/starfire/exp_harbor_e1/records/e1_fault_injection.json"
+  },
+  "timings_separated_s": {
+    "blender_240f_render": {
+      "backgroundPrepassS": 19.197,
+      "beautyTotalRenderS": 539.028,
+      "beautyMeanSPerFrame": 2.246,
+      "footIdTotalRenderS": 184.31,
+      "footIdMeanSPerFrame": 0.768,
+      "sequenceWallS": 742.535,
+      "passBreakdownNote": "Combined 240-frame Blender 4.0.2 Cycles (4spp beauty + 1spp 0-AA Foot-ID) across Pass 1 (f=4..170, 167f moving ship), Pass 2 (f=171..239, 69f docked ship), and Pass 3 (f=0..3, 4f pre-start swing update).",
+      "pass3Resume4FramesOnlyS": {
+        "beautyS": 15.646,
+        "footIdS": 3.828,
+        "wallWithReloadS": 152.353
+      },
+      "seamChecks": {
+        "frame_0000_roi0": {
+          "roi": [
+            150,
+            660,
+            120,
+            585
+          ],
+          "max_seam_diff_u8": 7.0,
+          "edges_u8": [
+            2.0,
+            3.0,
+            3.0,
+            7.0
+          ]
+        },
+        "frame_0000_roi1": {
+          "roi": [
+            786,
+            1181,
+            281,
+            546
+          ],
+          "max_seam_diff_u8": 7.0,
+          "edges_u8": [
+            4.0,
+            1.0,
+            4.0,
+            7.0
+          ]
+        }
+      }
+    },
+    "blender_cycle24_render_s": 61.818,
+    "blender_fault_14f_render_s": 75.405,
+    "offline_independent_detector_suite_s": 5.106,
+    "offline_pyav_unmarked_encode_s": 17.026,
+    "offline_pyav_comparison_encode_s": 38.695,
+    "offline_boards_generation_s": 1.258,
+    "offline_webp_strips_pack_s": 15.644,
+    "offline_total_postprocess_s": 73.734
+  },
+  "videos": {
+    "e1_rebake_unmarked_mp4": {
+      "path": "/home/antigravity/nancun1145/starfire/exp_harbor_e1/movies/e1_rebake_unmarked.mp4",
+      "file_size_bytes": 1188617,
+      "sha256": "5d67b47cdf1c1d1e467363887dfec7597b0059ca2737e735fd65d5f379875198",
+      "codec": "h264",
+      "width": 1344,
+      "height": 756,
+      "fps": 24.0,
+      "decoded_frames": 240,
+      "duration_s": 10.0,
+      "crf": 18,
+      "pyav_encode_total_s": 17.026,
+      "pyav_encode_ms_per_frame": 70.94,
+      "pyav_verify_decode_s": 0.366,
+      "unmarked_verified": true
+    },
+    "e1_baseline_vs_contact_sync_mp4": {
+      "path": "/home/antigravity/nancun1145/starfire/exp_harbor_e1/movies/e1_baseline_vs_contact_sync.mp4",
+      "file_size_bytes": 2421438,
+      "sha256": "712f3e7c293c508f5a685e5f57d479aadbcd3bdbd29f63dc1ea5a4ed7bc2d427",
+      "codec": "h264",
+      "width": 1344,
+      "height": 756,
+      "fps": 24.0,
+      "decoded_frames": 240,
+      "duration_s": 10.0,
+      "crf": 18,
+      "pyav_encode_total_s": 38.695,
+      "pyav_encode_ms_per_frame": 161.23,
+      "pyav_verify_decode_s": 0.599
+    }
+  },
+  "boards": {
+    "atlas50_vs_rebake35": "/home/antigravity/nancun1145/starfire/exp_harbor_e1/shots/e1_atlas50_vs_rebake35.png",
+    "foot_contact_strip": "/home/antigravity/nancun1145/starfire/exp_harbor_e1/shots/e1_foot_contact_strip.png",
+    "fault_injection_proof": "/home/antigravity/nancun1145/starfire/exp_harbor_e1/shots/e1_fault_injection_proof.png"
+  },
+  "web_frames_manifest": {
+    "schema": "starfire-e1-web-frames-1.0",
+    "sourceResolution": [
+      1344,
+      756
+    ],
+    "cropRoi": [
+      220,
+      140,
+      1140,
+      560
+    ],
+    "totalFrames": 240,
+    "fps": 24,
+    "rebakeSheets": [
+      {
+        "file": "e1_rebake_roi_sheet_0.webp",
+        "frameStart": 0,
+        "frameEnd": 59,
+        "cols": 6,
+        "rows": 10,
+        "tileW": 460,
+        "tileH": 210,
+        "sizeBytes": 499820
+      },
+      {
+        "file": "e1_rebake_roi_sheet_1.webp",
+        "frameStart": 60,
+        "frameEnd": 119,
+        "cols": 6,
+        "rows": 10,
+        "tileW": 460,
+        "tileH": 210,
+        "sizeBytes": 509948
+      },
+      {
+        "file": "e1_rebake_roi_sheet_2.webp",
+        "frameStart": 120,
+        "frameEnd": 179,
+        "cols": 6,
+        "rows": 10,
+        "tileW": 460,
+        "tileH": 210,
+        "sizeBytes": 510410
+      },
+      {
+        "file": "e1_rebake_roi_sheet_3.webp",
+        "frameStart": 180,
+        "frameEnd": 239,
+        "cols": 6,
+        "rows": 10,
+        "tileW": 460,
+        "tileH": 210,
+        "sizeBytes": 515334
+      }
+    ],
+    "atlas50Demo": {
+      "file": "e1_atlas50_demo_24f.webp",
+      "frames": 24,
+      "cols": 6,
+      "rows": 4,
+      "tileW": 460,
+      "tileH": 210,
+      "sizeBytes": 199734
+    },
+    "baselineVsSyncZoomDemo": {
+      "file": "e1_baseline_vs_sync_zoom_24f.webp",
+      "frames": 24,
+      "frameStart": 24,
+      "cols": 6,
+      "rows": 4,
+      "tileW": 360,
+      "tileH": 140,
+      "sizeBytes": 166132
+    },
+    "totalSizeBytes": 2401378,
+    "totalSizeMB": 2.29
+  }
+}

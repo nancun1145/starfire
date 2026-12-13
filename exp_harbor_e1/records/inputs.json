@@ -1,0 +1,538 @@
+{
+  "schema": "starfire-e1-inputs-ledger-1.0",
+  "generatedAtUtc": "2026-12-13T09:41:03.329144+00:00",
+  "workspaceMainHead": "10f97a557ab2db6579b63f12877cc10a19c95465",
+  "isolationPolicy": {
+    "writeScope": "exp_harbor_e1/",
+    "mainRepoModified": false,
+    "worktreesReadOnly": true,
+    "noJsDirectoryOverwrite": true
+  },
+  "worktrees": {
+    "states_d": {
+      "path": "/home/antigravity/worktrees/states_d",
+      "branch": "exp/visual-states-d",
+      "pinnedCommit": "d350222a176836585f67b86a150e873ce919b9ac",
+      "actualHead": "d350222a176836585f67b86a150e873ce919b9ac",
+      "headMatchesPinned": true
+    },
+    "art_c": {
+      "path": "/home/antigravity/worktrees/art_c",
+      "branch": "exp/harbor-review-c",
+      "pinnedCommit": "0061284fb0228e5b521bb60feac5420ca502f799",
+      "actualHead": "0061284fb0228e5b521bb60feac5420ca502f799",
+      "headMatchesPinned": true
+    },
+    "anim_lab": {
+      "path": "/home/antigravity/worktrees/anim_lab",
+      "branch": "exp/anim-component-lab",
+      "pinnedCommit": "a964cbf790dd2989dd7b113e816a4f27027c8b51",
+      "actualHead": "a964cbf790dd2989dd7b113e816a4f27027c8b51",
+      "headMatchesPinned": true
+    }
+  },
+  "branchParity": {
+    "exp/visual-states-d": {
+      "pinnedCommit": "d350222a176836585f67b86a150e873ce919b9ac",
+      "remoteHead": "d350222a176836585f67b86a150e873ce919b9ac",
+      "matchesPinned": true,
+      "subsequentFixesFound": false
+    },
+    "exp/harbor-review-c": {
+      "pinnedCommit": "0061284fb0228e5b521bb60feac5420ca502f799",
+      "remoteHead": "0061284fb0228e5b521bb60feac5420ca502f799",
+      "matchesPinned": true,
+      "subsequentFixesFound": false
+    },
+    "exp/anim-component-lab": {
+      "pinnedCommit": "a964cbf790dd2989dd7b113e816a4f27027c8b51",
+      "remoteHead": "a964cbf790dd2989dd7b113e816a4f27027c8b51",
+      "matchesPinned": true,
+      "subsequentFixesFound": false
+    },
+    "main": {
+      "pinnedCommit": "10f97a557ab2db6579b63f12877cc10a19c95465",
+      "remoteHead": "10f97a557ab2db6579b63f12877cc10a19c95465",
+      "matchesPinned": true,
+      "subsequentFixesFound": false
+    }
+  },
+  "stagedAssetCount": 30,
+  "stagedTotalBytes": 10190758,
+  "stagedAssets": [
+    {
+      "worktree": "art_c",
+      "sourceBranch": "exp/harbor-review-c",
+      "sourceCommit": "0061284fb0228e5b521bb60feac5420ca502f799",
+      "sourcePath": "exp_ai_pipeline/exp3_t7_ship/hero_ship_lod.glb",
+      "stagedPath": "assets_ro/exp_ai_pipeline/exp3_t7_ship/hero_ship_lod.glb",
+      "bytes": 1862804,
+      "sha256": "10eea06caa4645fcad11c4d4854572f52470b5c2475dd2b61c9704152c47b6e7",
+      "byteIdenticalVerified": true
+    },
+    {
+      "worktree": "art_c",
+      "sourceBranch": "exp/harbor-review-c",
+      "sourceCommit": "0061284fb0228e5b521bb60feac5420ca502f799",
+      "sourcePath": "exp_ai_pipeline/exp1_l2_to_l3/l3_coherent_nb3.png",
+      "stagedPath": "assets_ro/exp_ai_pipeline/exp1_l2_to_l3/l3_coherent_nb3.png",
+      "bytes": 1653497,
+      "sha256": "450455226e03425f2413b771cb4ea950bde31931f573c6314630bbc737d1f8cb",
+      "byteIdenticalVerified": true
+    },
+    {
+      "worktree": "art_c",
+      "sourceBranch": "exp/harbor-review-c",
+      "sourceCommit": "0061284fb0228e5b521bb60feac5420ca502f799",
+      "sourcePath": "exp_ai_pipeline/exp1_l2_to_l3/l3_depth_3d.png",
+      "stagedPath": "assets_ro/exp_ai_pipeline/exp1_l2_to_l3/l3_depth_3d.png",
+      "bytes": 676673,
+      "sha256": "cfbb2a47af16e5b6a40276fb413a2f383929728be75e14a9e6abcff0187ea617",
+      "byteIdenticalVerified": true
+    },
+    {
+      "worktree": "art_c",
+      "sourceBranch": "exp/harbor-review-c",
+      "sourceCommit": "0061284fb0228e5b521bb60feac5420ca502f799",
+      "sourcePath": "exp_ai_pipeline/exp1_l2_to_l3/l3_normal_3d.png",
+      "stagedPath": "assets_ro/exp_ai_pipeline/exp1_l2_to_l3/l3_normal_3d.png",
+      "bytes": 379732,
+      "sha256": "fcd21772bfd5d34e11874b72543067d38cb9e5951432b1e9be006242f02244bb",
+      "byteIdenticalVerified": true
+    },
+    {
+      "worktree": "art_c",
+      "sourceBranch": "exp/harbor-review-c",
+      "sourceCommit": "0061284fb0228e5b521bb60feac5420ca502f799",
+      "sourcePath": "exp_ai_pipeline/exp1_l2_to_l3/l3_object_id.png",
+      "stagedPath": "assets_ro/exp_ai_pipeline/exp1_l2_to_l3/l3_object_id.png",
+      "bytes": 10989,
+      "sha256": "2de9cc26577577491b52dc9623fdc9f8c933a7fac12727e5b812200b401b9db1",
+      "byteIdenticalVerified": true
+    },
+    {
+      "worktree": "art_c",
+      "sourceBranch": "exp/harbor-review-c",
+      "sourceCommit": "0061284fb0228e5b521bb60feac5420ca502f799",
+      "sourcePath": "exp_ai_pipeline/exp1_l2_to_l3/l3_water_mask_3d.png",
+      "stagedPath": "assets_ro/exp_ai_pipeline/exp1_l2_to_l3/l3_water_mask_3d.png",
+      "bytes": 3701,
+      "sha256": "e099de09fac79eb0ca22122ed9f44d514a2c10741a3d2d152072a8b7458a1801",
+      "byteIdenticalVerified": true
+    },
+    {
+      "worktree": "art_c",
+      "sourceBranch": "exp/harbor-review-c",
+      "sourceCommit": "0061284fb0228e5b521bb60feac5420ca502f799",
+      "sourcePath": "exp_ai_pipeline/exp1_l2_to_l3/l3_whitebox_clay.png",
+      "stagedPath": "assets_ro/exp_ai_pipeline/exp1_l2_to_l3/l3_whitebox_clay.png",
+      "bytes": 1533794,
+      "sha256": "f79252e1207747e5cee9617995ba8e9b47f849a519312f060783ec17571d3442",
+      "byteIdenticalVerified": true
+    },
+    {
+      "worktree": "art_c",
+      "sourceBranch": "exp/harbor-review-c",
+      "sourceCommit": "0061284fb0228e5b521bb60feac5420ca502f799",
+      "sourcePath": "exp_ai_pipeline/exp1_l2_to_l3/exp1_metrics.json",
+      "stagedPath": "assets_ro/exp_ai_pipeline/exp1_l2_to_l3/exp1_metrics.json",
+      "bytes": 9211,
+      "sha256": "3f9069f22f0fdeeff81c2b700d6f60e5102be9251380eab73cc74ace354a24dc",
+      "byteIdenticalVerified": true
+    },
+    {
+      "worktree": "art_c",
+      "sourceBranch": "exp/harbor-review-c",
+      "sourceCommit": "0061284fb0228e5b521bb60feac5420ca502f799",
+      "sourcePath": "assets/scenes_e/bronze_land_cinema_exp/l3_river_clean/base.webp",
+      "stagedPath": "assets_ro/assets/scenes_e/bronze_land_cinema_exp/l3_river_clean/base.webp",
+      "bytes": 353304,
+      "sha256": "d0ecf33f81894075aab3e214f5e764ab97a37769ec444f6e56bd69ca206ff6a9",
+      "byteIdenticalVerified": true
+    },
+    {
+      "worktree": "art_c",
+      "sourceBranch": "exp/harbor-review-c",
+      "sourceCommit": "0061284fb0228e5b521bb60feac5420ca502f799",
+      "sourcePath": "assets/scenes_e/bronze_land_cinema_exp/l3_river_clean/water_mask.webp",
+      "stagedPath": "assets_ro/assets/scenes_e/bronze_land_cinema_exp/l3_river_clean/water_mask.webp",
+      "bytes": 118480,
+      "sha256": "3a38fc13a843e2dce66b359b842c009df40b970e9069dc476617894275470550",
+      "byteIdenticalVerified": true
+    },
+    {
+      "worktree": "art_c",
+      "sourceBranch": "exp/harbor-review-c",
+      "sourceCommit": "0061284fb0228e5b521bb60feac5420ca502f799",
+      "sourcePath": "assets/scenes_e/bronze_land_cinema_exp/l3_river_clean/clean_meta.json",
+      "stagedPath": "assets_ro/assets/scenes_e/bronze_land_cinema_exp/l3_river_clean/clean_meta.json",
+      "bytes": 3766,
+      "sha256": "4f31705c848b61ae8cb7ddc623150ac5464d05fcc761a16c98a57e5b5338031a",
+      "byteIdenticalVerified": true
+    },
+    {
+      "worktree": "art_c",
+      "sourceBranch": "exp/harbor-review-c",
+      "sourceCommit": "0061284fb0228e5b521bb60feac5420ca502f799",
+      "sourcePath": "assets/scenes_e/bronze_land_cinema_exp/actors/l3_dock_porters_8f.webp",
+      "stagedPath": "assets_ro/assets/scenes_e/bronze_land_cinema_exp/actors/l3_dock_porters_8f.webp",
+      "bytes": 159318,
+      "sha256": "bc081604caa89d7aa4410632669d461205c263258b724751d0e73346ae52f2d0",
+      "byteIdenticalVerified": true
+    },
+    {
+      "worktree": "art_c",
+      "sourceBranch": "exp/harbor-review-c",
+      "sourceCommit": "0061284fb0228e5b521bb60feac5420ca502f799",
+      "sourcePath": "assets/scenes_e/bronze_land_cinema_exp/actors/l3_dock_porters_8f.json",
+      "stagedPath": "assets_ro/assets/scenes_e/bronze_land_cinema_exp/actors/l3_dock_porters_8f.json",
+      "bytes": 948,
+      "sha256": "d1320d3b77a38eab2190b24a266ce5936b1e7bbd25b4239585cad95349cd9c19",
+      "byteIdenticalVerified": true
+    },
+    {
+      "worktree": "art_c",
+      "sourceBranch": "exp/harbor-review-c",
+      "sourceCommit": "0061284fb0228e5b521bb60feac5420ca502f799",
+      "sourcePath": "exp_harbor_review/data/first.json",
+      "stagedPath": "assets_ro/exp_harbor_review/data/first.json",
+      "bytes": 2398,
+      "sha256": "9e2b0a578673a22936d6bdc2f45b0a6f13c02d4a77f425bf5af1aca363fe45fc",
+      "byteIdenticalVerified": true
+    },
+    {
+      "worktree": "art_c",
+      "sourceBranch": "exp/harbor-review-c",
+      "sourceCommit": "0061284fb0228e5b521bb60feac5420ca502f799",
+      "sourcePath": "exp_harbor_review/data/surfaces.json",
+      "stagedPath": "assets_ro/exp_harbor_review/data/surfaces.json",
+      "bytes": 2188,
+      "sha256": "c0a6a29d06172479fbbea1f6727876e757fa8daf1bef29f4bf6489c53c7ea600",
+      "byteIdenticalVerified": true
+    },
+    {
+      "worktree": "art_c",
+      "sourceBranch": "exp/harbor-review-c",
+      "sourceCommit": "0061284fb0228e5b521bb60feac5420ca502f799",
+      "sourcePath": "exp_harbor_review/data/fix.json",
+      "stagedPath": "assets_ro/exp_harbor_review/data/fix.json",
+      "bytes": 99,
+      "sha256": "602f7b62707a3169782ef34b3dbde22fc49f9132779c92520f410e1e23c74011",
+      "byteIdenticalVerified": true
+    },
+    {
+      "worktree": "art_c",
+      "sourceBranch": "exp/harbor-review-c",
+      "sourceCommit": "0061284fb0228e5b521bb60feac5420ca502f799",
+      "sourcePath": "exp_harbor_review/records/ablation.json",
+      "stagedPath": "assets_ro/exp_harbor_review/records/ablation.json",
+      "bytes": 4865,
+      "sha256": "9a1b5ff4c5b8f10153213f816c06e08761c0c751d46bce723e8cb7ff57038b65",
+      "byteIdenticalVerified": true
+    },
+    {
+      "worktree": "art_c",
+      "sourceBranch": "exp/harbor-review-c",
+      "sourceCommit": "0061284fb0228e5b521bb60feac5420ca502f799",
+      "sourcePath": "exp_harbor_review/records/new-feet.json",
+      "stagedPath": "assets_ro/exp_harbor_review/records/new-feet.json",
+      "bytes": 84639,
+      "sha256": "6d31e7b8c0977234019b13131b29c5bf0e3ec21fb845418dcfde000de78a8e4d",
+      "byteIdenticalVerified": true
+    },
+    {
+      "worktree": "art_c",
+      "sourceBranch": "exp/harbor-review-c",
+      "sourceCommit": "0061284fb0228e5b521bb60feac5420ca502f799",
+      "sourcePath": "exp_harbor_review/records/old-feet.json",
+      "stagedPath": "assets_ro/exp_harbor_review/records/old-feet.json",
+      "bytes": 84651,
+      "sha256": "dbd9dc92fa709af6cacbfaee59e869a629ea238a6f6c7927308c540c04b5dabd",
+      "byteIdenticalVerified": true
+    },
+    {
+      "worktree": "art_c",
+      "sourceBranch": "exp/harbor-review-c",
+      "sourceCommit": "0061284fb0228e5b521bb60feac5420ca502f799",
+      "sourcePath": "exp_harbor_review/records/geometry-fix.json",
+      "stagedPath": "assets_ro/exp_harbor_review/records/geometry-fix.json",
+      "bytes": 4767,
+      "sha256": "5a3ea56966a9081d835bf695bfa2ae1468fbced506f71d604b94a0aa6b37b791",
+      "byteIdenticalVerified": true
+    },
+    {
+      "worktree": "art_c",
+      "sourceBranch": "exp/harbor-review-c",
+      "sourceCommit": "0061284fb0228e5b521bb60feac5420ca502f799",
+      "sourcePath": "exp_harbor_review/movies/final/new-job.mp4",
+      "stagedPath": "assets_ro/exp_harbor_review/movies/final/new-job.mp4",
+      "bytes": 589898,
+      "sha256": "4d13dde1e248a2863df5856554aad60cc26486848974cd1addcda3f5dd4e58ac",
+      "byteIdenticalVerified": true
+    },
+    {
+      "worktree": "art_c",
+      "sourceBranch": "exp/harbor-review-c",
+      "sourceCommit": "0061284fb0228e5b521bb60feac5420ca502f799",
+      "sourcePath": "exp_harbor_review/movies/final/old-job.mp4",
+      "stagedPath": "assets_ro/exp_harbor_review/movies/final/old-job.mp4",
+      "bytes": 1219939,
+      "sha256": "2c58031eaef6cf617d36bf69beb2fc63e35f00f7fb617d3aac3ee5d31d0ccda7",
+      "byteIdenticalVerified": true
+    },
+    {
+      "worktree": "anim_lab",
+      "sourceBranch": "exp/anim-component-lab",
+      "sourceCommit": "a964cbf790dd2989dd7b113e816a4f27027c8b51",
+      "sourcePath": "exp_anim_lab/assets/blender_worker/worker_24f_meta.json",
+      "stagedPath": "assets_ro/exp_anim_lab/assets/blender_worker/worker_24f_meta.json",
+      "bytes": 5182,
+      "sha256": "db8a743d9d918918e304034191141413b2b2b0146cbe266e557fb1e8c6b614e2",
+      "byteIdenticalVerified": true
+    },
+    {
+      "worktree": "anim_lab",
+      "sourceBranch": "exp/anim-component-lab",
+      "sourceCommit": "a964cbf790dd2989dd7b113e816a4f27027c8b51",
+      "sourcePath": "exp_anim_lab/assets/blender_worker/worker_walk_carry_24f.webp",
+      "stagedPath": "assets_ro/exp_anim_lab/assets/blender_worker/worker_walk_carry_24f.webp",
+      "bytes": 145480,
+      "sha256": "cf587e60509aa60f845bbb75eb4e108304d50aeceaaead53ce677b0e142b6014",
+      "byteIdenticalVerified": true
+    },
+    {
+      "worktree": "anim_lab",
+      "sourceBranch": "exp/anim-component-lab",
+      "sourceCommit": "a964cbf790dd2989dd7b113e816a4f27027c8b51",
+      "sourcePath": "exp_anim_lab/assets/blender_worker/worker_walk_carry_24f_normal.webp",
+      "stagedPath": "assets_ro/exp_anim_lab/assets/blender_worker/worker_walk_carry_24f_normal.webp",
+      "bytes": 386284,
+      "sha256": "311148a8c443d1ebcf3f540eea522d703cfb818d486b7a056c7943e224eb92bb",
+      "byteIdenticalVerified": true
+    },
+    {
+      "worktree": "anim_lab",
+      "sourceBranch": "exp/anim-component-lab",
+      "sourceCommit": "a964cbf790dd2989dd7b113e816a4f27027c8b51",
+      "sourcePath": "exp_anim_lab/assets/blender_worker/worker_walk_empty_24f.webp",
+      "stagedPath": "assets_ro/exp_anim_lab/assets/blender_worker/worker_walk_empty_24f.webp",
+      "bytes": 137808,
+      "sha256": "e750a51aa872deb176b24128c51659ab82862782ccf6ff3a34e2fce5c1f0c252",
+      "byteIdenticalVerified": true
+    },
+    {
+      "worktree": "anim_lab",
+      "sourceBranch": "exp/anim-component-lab",
+      "sourceCommit": "a964cbf790dd2989dd7b113e816a4f27027c8b51",
+      "sourcePath": "exp_anim_lab/assets/blender_worker/worker_walk_empty_24f_normal.webp",
+      "stagedPath": "assets_ro/exp_anim_lab/assets/blender_worker/worker_walk_empty_24f_normal.webp",
+      "bytes": 349936,
+      "sha256": "8e5d2d7f07be4cc255ef6ec59acbf691485adfb6bbc18de04989d9622a70f102",
+      "byteIdenticalVerified": true
+    },
+    {
+      "worktree": "anim_lab",
+      "sourceBranch": "exp/anim-component-lab",
+      "sourceCommit": "a964cbf790dd2989dd7b113e816a4f27027c8b51",
+      "sourcePath": "exp_anim_lab/assets/blender_worker/worker_turn_180_16f.webp",
+      "stagedPath": "assets_ro/exp_anim_lab/assets/blender_worker/worker_turn_180_16f.webp",
+      "bytes": 96662,
+      "sha256": "cd7deedcca0f3f9f3c3cdf5267ee1a2c346e2d96daa80ac679ccc05f1c0202ef",
+      "byteIdenticalVerified": true
+    },
+    {
+      "worktree": "anim_lab",
+      "sourceBranch": "exp/anim-component-lab",
+      "sourceCommit": "a964cbf790dd2989dd7b113e816a4f27027c8b51",
+      "sourcePath": "exp_anim_lab/assets/blender_worker/worker_turn_180_16f_normal.webp",
+      "stagedPath": "assets_ro/exp_anim_lab/assets/blender_worker/worker_turn_180_16f_normal.webp",
+      "bytes": 257554,
+      "sha256": "84a38ed40e96b3f9cedb22d760d74f2a39536426db5d5f77ab5a2ffb8dfeac54",
+      "byteIdenticalVerified": true
+    },
+    {
+      "worktree": "states_d",
+      "sourceBranch": "exp/visual-states-d",
+      "sourceCommit": "d350222a176836585f67b86a150e873ce919b9ac",
+      "sourcePath": "exp_visual_states_d/resolver.js",
+      "stagedPath": "assets_ro/states_d/resolver.js",
+      "bytes": 52191,
+      "sha256": "b5af2f87bc61665e4eb328a711fffde461f6f99fe642be64ae1525d0f1f1003d",
+      "byteIdenticalVerified": true
+    }
+  ],
+  "lockedSamples": {
+    "outputPath": "data/e1_samples.json",
+    "outputBytes": 50487,
+    "outputSha256": "a132872cff4266dd151f87a7d682d150c5ed527189e05ddc6149890e4231ab61",
+    "sourcePath": "exp_visual_states_d/data/d1_samples.json",
+    "sourceFileSha256": "c035f80ae11ee4bc9f17ad51609da600c57f9b08e74236d8b9d48e0367cbf183",
+    "sampleCount": 7,
+    "allSnapshotSha256MatchStatesD": true,
+    "f05AndC07DistinctNotSpliced": true,
+    "samples": [
+      {
+        "id": "C13_wonder_100pct_complete",
+        "category": "engine_controlled",
+        "e1Role": "repeatable_baseline",
+        "expectedE1GateVerdict": "ALLOWED",
+        "snapshotSha256": "d6e9b774c64f920b8e4f64715005e52085a1dcc79ee1b4caf1a7b8c732a62ee6",
+        "stateSha256": "138b01bc6c8f696c0bbcbbfb123a6b66cbcef176e09ab6d4c31ad1aad9c31db1",
+        "snapshotSha256MatchesStatesD": true
+      },
+      {
+        "id": "F08_fresh_era2_wonder_complete",
+        "category": "fresh_reachable",
+        "e1Role": "fresh_playthrough_verification",
+        "expectedE1GateVerdict": "ALLOWED",
+        "snapshotSha256": "4509e3ab73e2899c57602ad90e09436eeaca2cd86b2d9a4d0bec50c054cdef4c",
+        "stateSha256": "af155a24d742d5c975c415112836f1a9358959837e8f4939a73650f27deedd3d",
+        "snapshotSha256MatchesStatesD": true
+      },
+      {
+        "id": "H04_c_art_all_s2_demo",
+        "category": "handcrafted_stress",
+        "e1Role": "handcrafted_demo_only",
+        "expectedE1GateVerdict": "ALLOWED_HANDCRAFTED_DEMO_ONLY",
+        "snapshotSha256": "d73977c024c3411a7b37e15e54b883849153364179ed8d5688055537de154fcd",
+        "stateSha256": null,
+        "snapshotSha256MatchesStatesD": true
+      },
+      {
+        "id": "F06_fresh_era2_watermill_s2_no_wharf",
+        "category": "fresh_reachable",
+        "e1Role": "l2_fallback_watermill_no_wharf",
+        "expectedE1GateVerdict": "L2_SAFE_FALLBACK",
+        "snapshotSha256": "fc6d63af53ce707d23607b4c4afb0230f04c1ee00a95e57c5cd4e1a785716e3b",
+        "stateSha256": "a15a24ac02ca53ee755a1150b318fd9eb19bd304fc93d6f2cc02627c11b5edd8",
+        "snapshotSha256MatchesStatesD": true
+      },
+      {
+        "id": "C07_case_B_wharf_s2_no_watermill",
+        "category": "engine_controlled",
+        "e1Role": "l2_fallback_wharf_missing_zones",
+        "expectedE1GateVerdict": "L2_SAFE_FALLBACK",
+        "snapshotSha256": "d7b5f67aac99ca45fdcfa3d16bf44f76114259d30c3e00cb0c6fa2b96284b61f",
+        "stateSha256": "86a84e84de39ac33b81ccd73b3d9a775a05145e828864b230e0ed1453e660f1d",
+        "snapshotSha256MatchesStatesD": true
+      },
+      {
+        "id": "F07_fresh_era2_wonder_25pct",
+        "category": "fresh_reachable",
+        "e1Role": "l2_fallback_wonder_in_progress",
+        "expectedE1GateVerdict": "L2_SAFE_FALLBACK",
+        "snapshotSha256": "cf84d561bc847630ff7e840ec277c4c835b25bfd5f4e0b5c65f9c90cd82dabcd",
+        "stateSha256": "6196d05d1a852b99857d11159ba92d999241b06741cb04bff151852f918b9ef8",
+        "snapshotSha256MatchesStatesD": true
+      },
+      {
+        "id": "F05_fresh_era2_bronze_harbor_no_wonder",
+        "category": "fresh_reachable",
+        "e1Role": "l2_fallback_harbor_no_wonder",
+        "expectedE1GateVerdict": "L2_SAFE_FALLBACK",
+        "snapshotSha256": "0ba817c5a15192334ddf5b0672ea072541227c01351451005ec8b2143a49e8f2",
+        "stateSha256": "9c2d1a5517e0d80c1a79f16b8c671ef64f6a99278bb12825d04c78f77744a3e8",
+        "snapshotSha256MatchesStatesD": true
+      }
+    ]
+  },
+  "referenceSourceFileCount": 12,
+  "referenceSourceFiles": [
+    {
+      "worktree": "art_c",
+      "sourceBranch": "exp/harbor-review-c",
+      "sourceCommit": "0061284fb0228e5b521bb60feac5420ca502f799",
+      "sourcePath": "exp_harbor_review/src/scene.py",
+      "bytes": 3972,
+      "sha256": "90127a819ae139c80e9ca51e3af79aa4f004dac1aa45a87fa766fe0929c778d4"
+    },
+    {
+      "worktree": "art_c",
+      "sourceBranch": "exp/harbor-review-c",
+      "sourceCommit": "0061284fb0228e5b521bb60feac5420ca502f799",
+      "sourcePath": "exp_harbor_review/src/ship.js",
+      "bytes": 5988,
+      "sha256": "4a2d3aba7832ce07e1ad77437bc9428decee3ed397dda758c843f98aa0c59b3c"
+    },
+    {
+      "worktree": "art_c",
+      "sourceBranch": "exp/harbor-review-c",
+      "sourceCommit": "0061284fb0228e5b521bb60feac5420ca502f799",
+      "sourcePath": "exp_harbor_review/src/feet.py",
+      "bytes": 3522,
+      "sha256": "ac3ca3d62d1b0ee01541fc9435a584c00f24cccbf7e3ca51962afc0f76474097"
+    },
+    {
+      "worktree": "art_c",
+      "sourceBranch": "exp/harbor-review-c",
+      "sourceCommit": "0061284fb0228e5b521bb60feac5420ca502f799",
+      "sourcePath": "exp_ai_pipeline/tools/run_exp1_l2_to_l3.py",
+      "bytes": 108459,
+      "sha256": "74bc32a0c94d530c9b06a8fa2d3cec57830300c9adc830e72002e025287e1428"
+    },
+    {
+      "worktree": "art_c",
+      "sourceBranch": "exp/harbor-review-c",
+      "sourceCommit": "0061284fb0228e5b521bb60feac5420ca502f799",
+      "sourcePath": "exp_harbor_review/REPORT.md",
+      "bytes": 17025,
+      "sha256": "0383e23d7487d876f9100f0da84b5f47286b17539bb98c6179bfca3fe1492b19"
+    },
+    {
+      "worktree": "art_c",
+      "sourceBranch": "exp/harbor-review-c",
+      "sourceCommit": "0061284fb0228e5b521bb60feac5420ca502f799",
+      "sourcePath": "exp_harbor_review/HANDOFF_D.md",
+      "bytes": 7199,
+      "sha256": "64a6023993ecb181049a9c46624288166a5a22b38f77107c5c53e9b85ac54cda"
+    },
+    {
+      "worktree": "anim_lab",
+      "sourceBranch": "exp/anim-component-lab",
+      "sourceCommit": "a964cbf790dd2989dd7b113e816a4f27027c8b51",
+      "sourcePath": "exp_anim_lab/tools/build_blender_worker_24f.py",
+      "bytes": 141134,
+      "sha256": "9708c6755c5930abd98294b22dff98fec4ee244ca191134b0771b042ba87d769"
+    },
+    {
+      "worktree": "anim_lab",
+      "sourceBranch": "exp/anim-component-lab",
+      "sourceCommit": "a964cbf790dd2989dd7b113e816a4f27027c8b51",
+      "sourcePath": "exp_anim_lab/anim_lab_engine.js",
+      "bytes": 228297,
+      "sha256": "aa91dd5dc317b21b00b1395fc93dd0f8fb71e4cc35aa19635dfdeb1ab730834c"
+    },
+    {
+      "worktree": "states_d",
+      "sourceBranch": "exp/visual-states-d",
+      "sourceCommit": "d350222a176836585f67b86a150e873ce919b9ac",
+      "sourcePath": "exp_visual_states_d/HANDOFF_E.md",
+      "bytes": 10111,
+      "sha256": "fc5050821d1fcc437af49b2e9894033c34e473d4a19636e9738b69eaea1de75f"
+    },
+    {
+      "worktree": "states_d",
+      "sourceBranch": "exp/visual-states-d",
+      "sourceCommit": "d350222a176836585f67b86a150e873ce919b9ac",
+      "sourcePath": "exp_visual_states_d/REPORT.md",
+      "bytes": 40535,
+      "sha256": "464267382b58aac75c5c48adf1ce1b06c153dec44de6ca17a28d741d17cd9d87"
+    },
+    {
+      "worktree": "states_d",
+      "sourceBranch": "exp/visual-states-d",
+      "sourceCommit": "d350222a176836585f67b86a150e873ce919b9ac",
+      "sourcePath": "exp_visual_states_d/resolver.js",
+      "bytes": 52191,
+      "sha256": "b5af2f87bc61665e4eb328a711fffde461f6f99fe642be64ae1525d0f1f1003d"
+    },
+    {
+      "worktree": "states_d",
+      "sourceBranch": "exp/visual-states-d",
+      "sourceCommit": "d350222a176836585f67b86a150e873ce919b9ac",
+      "sourcePath": "exp_visual_states_d/data/d1_samples.json",
+      "bytes": 341967,
+      "sha256": "c035f80ae11ee4bc9f17ad51609da600c57f9b08e74236d8b9d48e0367cbf183"
+    }
+  ]
+}

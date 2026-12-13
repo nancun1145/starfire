@@ -1,0 +1,181 @@
+{
+  "faultFoot": "L",
+  "faultFrameStart": 26,
+  "faultFrameEnd": 35,
+  "injectedSlideWorldM": 0.18,
+  "injectedDirectionWorldXY": [
+    -0.723826,
+    0.689983
+  ],
+  "renderTimeS": 75.405,
+  "perFrameGroundTruth": [
+    {
+      "frame": 24,
+      "injectedWorldDeltaXY": [
+        0.0,
+        0.0
+      ],
+      "injectedScreenDeltaUV": [
+        0.0,
+        0.0
+      ],
+      "injectedScreenMagPx": 0.0
+    },
+    {
+      "frame": 25,
+      "injectedWorldDeltaXY": [
+        0.0,
+        0.0
+      ],
+      "injectedScreenDeltaUV": [
+        0.0,
+        0.0
+      ],
+      "injectedScreenMagPx": 0.0
+    },
+    {
+      "frame": 26,
+      "injectedWorldDeltaXY": [
+        -0.0,
+        0.0
+      ],
+      "injectedScreenDeltaUV": [
+        0.0,
+        0.0
+      ],
+      "injectedScreenMagPx": 0.0
+    },
+    {
+      "frame": 27,
+      "injectedWorldDeltaXY": [
+        -0.01448,
+        0.0138
+      ],
+      "injectedScreenDeltaUV": [
+        -1.051,
+        -0.132
+      ],
+      "injectedScreenMagPx": 1.06
+    },
+    {
+      "frame": 28,
+      "injectedWorldDeltaXY": [
+        -0.02895,
+        0.0276
+      ],
+      "injectedScreenDeltaUV": [
+        -2.095,
+        -0.263
+      ],
+      "injectedScreenMagPx": 2.112
+    },
+    {
+      "frame": 29,
+      "injectedWorldDeltaXY": [
+        -0.04343,
+        0.0414
+      ],
+      "injectedScreenDeltaUV": [
+        -3.142,
+        -0.394
+      ],
+      "injectedScreenMagPx": 3.167
+    },
+    {
+      "frame": 30,
+      "injectedWorldDeltaXY": [
+        -0.05791,
+        0.0552
+      ],
+      "injectedScreenDeltaUV": [
+        -4.189,
+        -0.526
+      ],
+      "injectedScreenMagPx": 4.221
+    },
+    {
+      "frame": 31,
+      "injectedWorldDeltaXY": [
+        -0.07238,
+        0.069
+      ],
+      "injectedScreenDeltaUV": [
+        -5.234,
+        -0.657
+      ],
+      "injectedScreenMagPx": 5.276
+    },
+    {
+      "frame": 32,
+      "injectedWorldDeltaXY": [
+        -0.08686,
+        0.0828
+      ],
+      "injectedScreenDeltaUV": [
+        -6.28,
+        -0.788
+      ],
+      "injectedScreenMagPx": 6.329
+    },
+    {
+      "frame": 33,
+      "injectedWorldDeltaXY": [
+        -0.10134,
+        0.0966
+      ],
+      "injectedScreenDeltaUV": [
+        -7.307,
+        -0.917
+      ],
+      "injectedScreenMagPx": 7.365
+    },
+    {
+      "frame": 34,
+      "injectedWorldDeltaXY": [
+        -0.11581,
+        0.1104
+      ],
+      "injectedScreenDeltaUV": [
+        -8.349,
+        -1.048
+      ],
+      "injectedScreenMagPx": 8.415
+    },
+    {
+      "frame": 35,
+      "injectedWorldDeltaXY": [
+        -0.13029,
+        0.1242
+      ],
+      "injectedScreenDeltaUV": [
+        -9.391,
+        -1.179
+      ],
+      "injectedScreenMagPx": 9.464
+    },
+    {
+      "frame": 36,
+      "injectedWorldDeltaXY": [
+        0.0,
+        0.0
+      ],
+      "injectedScreenDeltaUV": [
+        0.0,
+        0.0
+      ],
+      "injectedScreenMagPx": 0.0
+    },
+    {
+      "frame": 37,
+      "injectedWorldDeltaXY": [
+        0.0,
+        0.0
+      ],
+      "injectedScreenDeltaUV": [
+        0.0,
+        0.0
+      ],
+      "injectedScreenMagPx": 0.0
+    }
+  ]
+}

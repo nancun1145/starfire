@@ -1,0 +1,273 @@
+{
+  "experiment": "exp1_l2_to_l3",
+  "resolution": [
+    1344,
+    756
+  ],
+  "cam_l2": {
+    "lens_mm": 42.0,
+    "sensor_w": 36.0,
+    "sensor_h": 20.25,
+    "horizon_y": 0.135,
+    "cam_loc": [
+      0.0,
+      0.0,
+      45.0
+    ],
+    "pitch_down_rad": 0.17419846577079293,
+    "pitch_down_deg": 9.980836886320569,
+    "yaw_rad": 0.0,
+    "rot_euler_xyz": [
+      1.3965978610241037,
+      0.0,
+      0.0
+    ]
+  },
+  "cam_l3": {
+    "lens_mm": 35.0,
+    "sensor_w": 36.0,
+    "sensor_h": 20.25,
+    "cam_loc": [
+      -6.0,
+      50.0,
+      17.5
+    ],
+    "pitch_down_rad": 0.08028514559173916,
+    "pitch_down_deg": 4.6,
+    "yaw_rad": -0.09599310885968812,
+    "yaw_deg": -5.5,
+    "rot_euler_xyz": [
+      1.4905111812031575,
+      0.0,
+      -0.09599310885968812
+    ]
+  },
+  "extendFgMetersOutsideL2Frustum": 18.0,
+  "camL2UvProjSanityCheck": {
+    "nonSkyMeanAbsRgbDiff": 4.017,
+    "nonSkyMedianAbsRgbDiff": 3.0,
+    "nonSkyP95AbsRgbDiff": 13.0,
+    "nonSkyPsnrDb": 32.81
+  },
+  "uvProjectionStats": {
+    "skyPixels": 304740,
+    "skyPct": 29.99,
+    "nonSkyPixels": 711324,
+    "cleanVisiblePctOfNonSky": 44.54,
+    "grazingStretchedPctOfNonSky": 32.49,
+    "occludedOrBackfacePctOfNonSky": 10.27,
+    "outOfCamL2FrustumPctOfNonSky": 12.7,
+    "totalVoidOrGrazingPctOfNonSky": 55.46
+  },
+  "waterMask3d": {
+    "waterPixels": 65117,
+    "coveragePct": 6.41,
+    "rawInternalHoles": 0,
+    "internalHoles": 0
+  },
+  "depthMeters": {
+    "min": 42.7,
+    "max": 468.76,
+    "p01": 43.83,
+    "p99": 377.82,
+    "encoding": "uint16 log-disparity: round(65535 * (1 - (ln(z)-ln(min))/(ln(max)-ln(min)))), sky=0"
+  },
+  "normalSpace": "camera-space RGB ((N_cam*0.5+0.5)*255), +X right, +Y up, +Z toward Cam_L3, sky=(128,128,255)",
+  "uniqueObjectIds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "objectIdPixelCounts": {
+    "0": 304740,
+    "1": 348409,
+    "2": 65121,
+    "3": 22127,
+    "4": 18121,
+    "5": 42050,
+    "6": 22331,
+    "7": 145148,
+    "8": 15570,
+    "9": 32447
+  },
+  "nb3Repaint": {
+    "sourceSize": [
+      1344,
+      756
+    ],
+    "finalSize": [
+      1344,
+      756
+    ],
+    "fileSizeMb": 1.577,
+    "alignmentGatePx": 5.0,
+    "worstCoreLandmarkMedianPx": 2.0,
+    "gatePassed": true,
+    "diagnosticGlobalShiftPx": [
+      0,
+      0
+    ],
+    "diagnosticShiftedAllArchMedianPx": 1.0,
+    "perLandmarkAlignment": {
+      "L3_bridge_parapet_braziers": {
+        "pixelCount": 32447,
+        "boundaryPixels": 2543,
+        "medianPx": 1.0,
+        "meanPx": 1.152,
+        "p75Px": 2.0,
+        "p90Px": 3.0,
+        "within3PxPct": 92.17,
+        "within5PxPct": 97.76
+      },
+      "L3_bridge_3arch_full": {
+        "pixelCount": 115801,
+        "boundaryPixels": 3776,
+        "medianPx": 1.0,
+        "meanPx": 1.793,
+        "p75Px": 2.0,
+        "p90Px": 6.0,
+        "within3PxPct": 81.54,
+        "within5PxPct": 89.67
+      },
+      "L3_fg_jetty_and_stalls": {
+        "pixelCount": 36410,
+        "boundaryPixels": 1558,
+        "medianPx": 2.0,
+        "meanPx": 3.067,
+        "p75Px": 5.0,
+        "p90Px": 8.0,
+        "within3PxPct": 64.06,
+        "within5PxPct": 78.75
+      },
+      "L3_right_watchtower": {
+        "pixelCount": 12192,
+        "boundaryPixels": 1010,
+        "medianPx": 1.0,
+        "meanPx": 2.032,
+        "p75Px": 2.0,
+        "p90Px": 5.0,
+        "within3PxPct": 80.79,
+        "within5PxPct": 90.1
+      },
+      "L3_right_harbor_village": {
+        "pixelCount": 29642,
+        "boundaryPixels": 1472,
+        "medianPx": 1.0,
+        "meanPx": 2.134,
+        "p75Px": 3.0,
+        "p90Px": 6.0,
+        "within3PxPct": 77.79,
+        "within5PxPct": 88.25
+      },
+      "L3_sun_temple_wonder": {
+        "pixelCount": 15570,
+        "boundaryPixels": 903,
+        "medianPx": 1.0,
+        "meanPx": 0.931,
+        "p75Px": 1.0,
+        "p90Px": 2.0,
+        "within3PxPct": 95.79,
+        "within5PxPct": 100.0
+      },
+      "L3_acropolis_citadel": {
+        "pixelCount": 42050,
+        "boundaryPixels": 2534,
+        "medianPx": 1.0,
+        "meanPx": 1.11,
+        "p75Px": 2.0,
+        "p90Px": 3.0,
+        "within3PxPct": 93.53,
+        "within5PxPct": 99.09
+      },
+      "L3_farm_terraces": {
+        "pixelCount": 18121,
+        "boundaryPixels": 1563,
+        "medianPx": 1.0,
+        "meanPx": 0.782,
+        "p75Px": 1.0,
+        "p90Px": 2.0,
+        "within3PxPct": 97.06,
+        "within5PxPct": 99.17
+      },
+      "L3_foundry_furnaces": {
+        "pixelCount": 22331,
+        "boundaryPixels": 1391,
+        "medianPx": 0.0,
+        "meanPx": 0.719,
+        "p75Px": 1.0,
+        "p90Px": 2.0,
+        "within3PxPct": 98.2,
+        "within5PxPct": 99.71
+      },
+      "L3_all_architecture": {
+        "pixelCount": 297794,
+        "boundaryPixels": 11358,
+        "medianPx": 1.0,
+        "meanPx": 1.517,
+        "p75Px": 2.0,
+        "p90Px": 4.0,
+        "within3PxPct": 86.61,
+        "within5PxPct": 93.55
+      }
+    }
+  },
+  "legacyComparison": {
+    "legacy2dL3": {
+      "sourcePath": "assets/scenes_e/bronze_land_l3_river/base.webp",
+      "waterMaskCoveragePct": 21.37,
+      "waterMaskInternalHoles": 7,
+      "waterMaskDisconnectedComponents": 9,
+      "waterMaskIoUWith3dProxy": 0.0201,
+      "bridgeArchCount": 3,
+      "bridgeOrientationConsistentWithL2": false,
+      "bridgeBrazierCount": 3,
+      "watchtowerPresent": true,
+      "sunTempleAndCitadelPresent": false,
+      "foundryAndQuarryPresent": false,
+      "alignmentToL2ProjectedProxyMedianPx": 3.0,
+      "alignmentToL2ProjectedProxyMeanPx": 5.57,
+      "notes": "Independent 2D L3 painting; bridge runs straight horizontal with only 3 braziers instead of L2's diagonal 4-brazier sweep, Acropolis Citadel & Sun Temple Wonder (and Foundry/Quarry/Farm) are completely absent from the background valley, and color-thresholded water mask exhibits jagged borders and 7 enclosed internal holes (Sobel-p88 baseline mean 5.57px reflects coincidental dense texture edges)."
+    },
+    "exp13dProjectedL3": {
+      "sourcePath": "exp_ai_pipeline/exp1_l2_to_l3/l3_coherent_nb3.png",
+      "waterMaskCoveragePct": 6.41,
+      "waterMaskInternalHoles": 0,
+      "waterMaskVisibleSegmentsByBridgeOcclusion": 6,
+      "bridgeArchCount": 3,
+      "bridgeOrientationConsistentWithL2": true,
+      "bridgeBrazierCount": 4,
+      "watchtowerPresent": true,
+      "sunTempleAndCitadelPresent": true,
+      "foundryAndQuarryPresent": true,
+      "alignmentToL2ProjectedProxyMedianPx": 1.0,
+      "alignmentToL2ProjectedProxyMeanPx": 1.517,
+      "notes": "Directly rendered from the same L2 3D proxy world via Cam_L3 + UV_PROJECT + NB3 Style E coherent repaint; preserves exact 3-arch bridge geometry/diagonal sweep & 4 braziers, foreground jetty/stalls, right-bank watchtower & village, AND distant Acropolis Citadel + golden Sun Temple dome (+ Foundry/Quarry/Farm) with 0-hole 3D water mask (6 visible river segments cleanly separated by physical bridge piers/parapet)."
+    }
+  },
+  "honestObservations": [
+    "Coarse proxy geometry on foreground/side elements: the unmodified L2 proxy was reverse-fitted as screen-anchored boxes for Cam_L2, so viewing from low-angle Cam_L3 exposes a slightly floating wooden jetty box (~2.9m Z in L2 proxy) and an overly wide blocky market-stall box; NB3 honestly grounded the jetty with dark timber pilings into the river and trimmed the right edge of the stall box into natural coastal foliage, explaining why FG Dock has the largest local residual (med=2.00px, mean=3.07px, <=5px=78.8%).",
+    "UV stretch & occluded voids: moving from Cam_L2 (Z=45m, Y=0) down to Cam_L3 (Z=17.5m, Y=50m) exposes 55.46% non-sky pixels as grazing-stretched (32.49%), occluded/backfacing (10.27% — inner arch vaults, pier flanks, market-stall left wall), or outside Cam_L2's frustum (12.70% — bottom river/quay strip and far-right cliff); NB3 seamlessly repaired every occluded vault and void into cohesive Style E impasto oil texture.",
+    "NB3 conditioning gotcha discovered & solved: on Attempt 1, passing l2_full_s2.png as Image 3 caused NB3 to fall back to Cam_L2's high bird's-eye angle; explicitly framing Image 1 as the direct pixel-locked canvas and Image 3 strictly as a brushwork/color swatch produced zero global drift (dx=0, dy=0) and 1.00px overall median structural alignment on Attempt 2.",
+    "Residual micro-drift & background detail: distant Sun Temple (med=1.00px, 100% <=5px), Acropolis Citadel (med=1.00px, 99.1% <=5px), Bronze Foundry (med=0.00px, 99.7% <=5px), and Bridge Parapet/Braziers (med=1.00px, 97.8% <=5px) are sub-2px locked; minor 2-6px local brushwork softening remains on the blocky right-bank harbor house roofs (mean=2.34px) and underside arch edges."
+  ],
+  "files": {
+    "l2FullS2": "l2_full_s2.webp",
+    "l3UvprojPreview": "l3_uvproj_preview.png",
+    "l3WhiteboxClay": "l3_whitebox_clay.png",
+    "l3Depth3d": "l3_depth_3d.png",
+    "l3Normal3d": "l3_normal_3d.png",
+    "l3WaterMask3d": "l3_water_mask_3d.png",
+    "l3ObjectId": "l3_object_id.png",
+    "l3WireframeEdges": "l3_wireframe_edges.json",
+    "l3CoherentNb3": "l3_coherent_nb3.png",
+    "fitOverlay": "fit_overlay_l3_from_l2.png",
+    "metrics": "exp1_metrics.json"
+  }
+}
