@@ -1,0 +1,1964 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>《星火》实验 F｜轻量化货船 WebGL2 绘画着色对照台</title>
+  <style>
+    :root {
+      --bg-canvas: #141619;
+      --bg-panel: #1c1f24;
+      --bg-surface: #22262d;
+      --bg-surface-hover: #292e37;
+      --bg-input: #171a1f;
+      --border: #2b3038;
+      --border-strong: #3b424d;
+      --text-primary: #e8ecf2;
+      --text-secondary: #9aa4b2;
+      --text-muted: #6c7684;
+      --accent: #d89b4b;
+      --accent-hover: #e4ac61;
+      --accent-soft: rgba(216, 155, 75, 0.14);
+      --accent-border: rgba(216, 155, 75, 0.58);
+      --teal: #4ec9b0;
+      --teal-soft: rgba(78, 201, 176, 0.14);
+      --coral: #ef6c57;
+      --coral-soft: rgba(239, 108, 87, 0.14);
+      --gold: #f2c14e;
+      --sage: #5aa88f;
+      --copper: #e07b42;
+      --slate: #64748b;
+      --font-sans: "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: "JetBrains Mono", "Fira Code", "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      --radius-sm: 4px;
+      --radius-md: 6px;
+      --radius-lg: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      line-height: 1.4;
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+    }
+
+    /* Main Shell */
+    .app-shell {
+      display: grid;
+      grid-template-rows: 44px minmax(0, 1fr);
+      width: 100vw;
+      height: 100vh;
+      background: var(--bg-canvas);
+    }
+
+    /* Header & Provenance Bar */
+    .top-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 0 14px;
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
+      min-width: 0;
+      z-index: 20;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 8px;
+      height: 20px;
+      border-radius: 2px;
+      background: linear-gradient(180deg, #e7b56b 0%, #b5732c 100%);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .provenance-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 8px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      white-space: nowrap;
+    }
+
+    .badge-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .badge--commit {
+      color: var(--accent);
+      border-color: rgba(216, 155, 75, 0.32);
+      background: rgba(216, 155, 75, 0.08);
+    }
+
+    .badge--gpu {
+      color: var(--teal);
+      border-color: rgba(78, 201, 176, 0.35);
+      background: var(--teal-soft);
+    }
+
+    .badge--gpu .badge-dot {
+      background: var(--teal);
+    }
+
+    .badge--sw {
+      color: var(--accent);
+      border-color: rgba(216, 155, 75, 0.42);
+      background: var(--accent-soft);
+    }
+
+    .badge--sw .badge-dot {
+      background: var(--accent);
+    }
+
+    .res-switcher {
+      display: inline-flex;
+      align-items: center;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .res-btn {
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 3px;
+      cursor: pointer;
+      transition: background 120ms ease, color 120ms ease, border-color 120ms ease;
+    }
+
+    .res-btn:hover {
+      color: var(--text-primary);
+      background: var(--bg-surface);
+    }
+
+    .res-btn.is-active {
+      color: var(--accent-hover);
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      font-weight: 600;
+    }
+
+    /* Main Workspace Grid */
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 326px;
+      min-height: 0;
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    /* Left Column: Viewport + Bottom Timeline */
+    .viewport-column {
+      display: grid;
+      grid-template-rows: minmax(0, 1fr) auto;
+      min-width: 0;
+      min-height: 0;
+      background: var(--bg-canvas);
+      border-right: 1px solid var(--border);
+    }
+
+    /* Viewport Stage */
+    .viewport-stage {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px;
+      min-width: 0;
+      min-height: 0;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 45%, #191c21 0%, #141619 72%);
+    }
+
+    .viewport-stage-inner {
+      width: 100%;
+      height: 100%;
+      container-type: size;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 0;
+      min-height: 0;
+    }
+
+    .viewport-frame {
+      position: relative;
+      width: min(100cqw, calc(100cqh * 16 / 9));
+      height: min(100cqh, calc(100cqw * 9 / 16));
+      aspect-ratio: 16 / 9;
+      background: #101215;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.48);
+    }
+
+    .viewport-frame.is-checkerboard {
+      background-color: #1c1f24;
+      background-image:
+        linear-gradient(45deg, #272b33 25%, transparent 25%),
+        linear-gradient(-45deg, #272b33 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #272b33 75%),
+        linear-gradient(-45deg, transparent 75%, #272b33 75%);
+      background-size: 16px 16px;
+      background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+    }
+
+    #glCanvas,
+    #overlayCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    #glCanvas {
+      z-index: 1;
+    }
+
+    #overlayCanvas {
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    /* Viewport HUD overlays (DOM-only, never pollutes WebGL canvas pixels) */
+    .hud-chip {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      z-index: 4;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 8px;
+      border-radius: var(--radius-sm);
+      background: rgba(20, 22, 25, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(4px);
+      font-size: 11px;
+      color: var(--text-primary);
+      pointer-events: none;
+    }
+
+    .hud-chip .hud-mode {
+      color: var(--accent-hover);
+      font-weight: 600;
+    }
+
+    .hud-chip .hud-sep {
+      color: var(--text-muted);
+    }
+
+    .hud-chip .hud-meta {
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+    }
+
+    /* Split A/B Overlay */
+    .split-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 5;
+      pointer-events: none;
+      display: none;
+    }
+
+    .split-overlay.is-visible {
+      display: block;
+    }
+
+    .split-divider {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 2px;
+      margin-left: -1px;
+      background: var(--accent);
+      box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.55), 0 0 12px rgba(216, 155, 75, 0.45);
+      pointer-events: auto;
+      cursor: ew-resize;
+    }
+
+    .split-divider::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: -12px;
+      right: -12px;
+    }
+
+    .split-handle {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: rgba(28, 31, 36, 0.94);
+      border: 2px solid var(--accent);
+      color: var(--accent-hover);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.65);
+    }
+
+    .split-tag {
+      position: absolute;
+      top: 8px;
+      padding: 4px 8px;
+      border-radius: var(--radius-sm);
+      background: rgba(20, 22, 25, 0.84);
+      border: 1px solid rgba(216, 155, 75, 0.45);
+      font-size: 11px;
+      color: var(--text-primary);
+      white-space: nowrap;
+      backdrop-filter: blur(4px);
+    }
+
+    .split-tag--a {
+      left: 8px;
+    }
+
+    .split-tag--b {
+      right: 8px;
+    }
+
+    .split-tag strong {
+      color: var(--accent-hover);
+      font-family: var(--font-mono);
+      margin-right: 4px;
+    }
+
+    /* Quad Grid Overlay */
+    .quad-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 4;
+      pointer-events: none;
+      display: none;
+    }
+
+    .quad-overlay.is-visible {
+      display: block;
+    }
+
+    .quad-line-v {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 1px;
+      background: rgba(216, 155, 75, 0.55);
+      box-shadow: 0 0 2px rgba(0, 0, 0, 0.8);
+    }
+
+    .quad-line-h {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 50%;
+      height: 1px;
+      background: rgba(216, 155, 75, 0.55);
+      box-shadow: 0 0 2px rgba(0, 0, 0, 0.8);
+    }
+
+    .quad-label {
+      position: absolute;
+      padding: 3px 7px;
+      border-radius: 3px;
+      background: rgba(20, 22, 25, 0.82);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      font-size: 11px;
+      color: var(--text-primary);
+      font-weight: 500;
+      backdrop-filter: blur(4px);
+    }
+
+    .quad-label .q-key {
+      color: var(--accent-hover);
+      font-family: var(--font-mono);
+      font-weight: 700;
+      margin-right: 4px;
+    }
+
+    .quad-label--tl { top: 6px; left: 6px; }
+    .quad-label--tr { top: 6px; left: calc(50% + 6px); }
+    .quad-label--bl { top: calc(50% + 6px); left: 6px; }
+    .quad-label--br { top: calc(50% + 6px); left: calc(50% + 6px); }
+
+    /* Interactive Synced Magnifier / Zoom Loupe */
+    .loupe-panel {
+      position: absolute;
+      right: 16px;
+      bottom: 16px;
+      z-index: 12;
+      width: 232px;
+      background: rgba(24, 27, 32, 0.96);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.62);
+      overflow: hidden;
+      display: none;
+    }
+
+    .loupe-panel.is-visible {
+      display: block;
+    }
+
+    .loupe-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 5px 8px;
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
+      font-size: 11px;
+    }
+
+    .loupe-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .loupe-pin-tag {
+      font-size: 10px;
+      padding: 1px 5px;
+      border-radius: 3px;
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+    }
+
+    .loupe-pin-tag.is-pinned {
+      color: var(--accent-hover);
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+    }
+
+    .loupe-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .loupe-zoom-btn,
+    .loupe-close-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      padding: 1px 5px;
+      border-radius: 3px;
+      cursor: pointer;
+    }
+
+    .loupe-zoom-btn.is-active {
+      color: var(--accent-hover);
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+    }
+
+    .loupe-close-btn:hover,
+    .loupe-zoom-btn:hover {
+      color: var(--text-primary);
+    }
+
+    .loupe-canvas-wrap {
+      position: relative;
+      width: 230px;
+      height: 192px;
+      background: #0e1013;
+      overflow: hidden;
+    }
+
+    #loupeCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    .loupe-crosshair-h,
+    .loupe-crosshair-v {
+      position: absolute;
+      pointer-events: none;
+      background: rgba(216, 155, 75, 0.72);
+    }
+
+    .loupe-crosshair-h {
+      left: 0;
+      right: 0;
+      top: 50%;
+      height: 1px;
+    }
+
+    .loupe-crosshair-v {
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 1px;
+    }
+
+    .loupe-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 5px 8px;
+      background: var(--bg-panel);
+      border-top: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-secondary);
+    }
+
+    .loupe-swatch {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 2px;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      vertical-align: -1px;
+      margin-right: 4px;
+    }
+
+    /* Loading & Error Overlay */
+    .stage-status {
+      position: absolute;
+      inset: 0;
+      z-index: 15;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      background: rgba(20, 22, 25, 0.88);
+      backdrop-filter: blur(4px);
+      text-align: center;
+      padding: 20px;
+    }
+
+    .stage-status.is-hidden {
+      display: none;
+    }
+
+    .spinner {
+      width: 26px;
+      height: 26px;
+      border: 2px solid var(--border-strong);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .stage-status-msg {
+      color: var(--text-primary);
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .stage-status-sub {
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      max-width: 480px;
+      word-break: break-word;
+    }
+
+    .stage-status.is-error .spinner {
+      display: none;
+    }
+
+    .stage-status.is-error .stage-status-msg {
+      color: var(--coral);
+    }
+
+    /* Bottom Timeline & Playback Bar */
+    .timeline-bar {
+      background: var(--bg-panel);
+      border-top: 1px solid var(--border);
+      padding: 8px 12px 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .transport-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .transport-controls {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .btn {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      height: 26px;
+      padding: 0 9px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 11.5px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 110ms ease, border-color 110ms ease, color 110ms ease;
+    }
+
+    .btn:hover {
+      background: var(--bg-surface-hover);
+      border-color: var(--border-strong);
+    }
+
+    .btn:active {
+      transform: translateY(0.5px);
+    }
+
+    .btn--primary {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--accent-hover);
+      font-weight: 600;
+    }
+
+    .btn--primary:hover {
+      background: rgba(216, 155, 75, 0.22);
+      border-color: var(--accent);
+    }
+
+    .btn.is-active {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--accent-hover);
+    }
+
+    .btn:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+    }
+
+    .kbd {
+      display: inline-block;
+      padding: 0 4px;
+      border-radius: 3px;
+      background: rgba(0, 0, 0, 0.34);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-secondary);
+      line-height: 1.4;
+    }
+
+    .time-readout {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 3px 9px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 11px;
+    }
+
+    .time-val {
+      color: var(--text-primary);
+      font-weight: 600;
+      min-width: 48px;
+    }
+
+    .frame-val {
+      color: var(--text-secondary);
+      min-width: 78px;
+    }
+
+    .phase-pill {
+      padding: 1px 6px;
+      border-radius: 3px;
+      font-family: var(--font-sans);
+      font-size: 10.5px;
+      font-weight: 600;
+      background: rgba(100, 116, 139, 0.24);
+      color: #cbd5e1;
+    }
+
+    .phase-pill[data-phase="static_start"] {
+      background: rgba(100, 116, 139, 0.26);
+      color: #cbd5e1;
+    }
+
+    .phase-pill[data-phase="motion"] {
+      background: rgba(216, 155, 75, 0.2);
+      color: #ebb973;
+    }
+
+    .phase-pill[data-phase="warm_light"] {
+      background: rgba(224, 123, 66, 0.22);
+      color: #f3a172;
+    }
+
+    .phase-pill[data-phase="static_end"] {
+      background: rgba(90, 168, 143, 0.22);
+      color: #82cfb5;
+    }
+
+    .presets-row {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .preset-btn {
+      appearance: none;
+      height: 22px;
+      padding: 0 7px;
+      border-radius: 3px;
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      color: var(--text-secondary);
+      font-size: 10.5px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 100ms ease;
+    }
+
+    .preset-btn:hover {
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+      background: var(--bg-surface);
+    }
+
+    .preset-btn.is-active {
+      color: var(--accent-hover);
+      border-color: var(--accent-border);
+      background: var(--accent-soft);
+    }
+
+    /* Timeline Scrubber with Colored Phase Track */
+    .scrubber-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .scrubber-track-box {
+      position: relative;
+      height: 22px;
+      display: flex;
+      align-items: center;
+    }
+
+    .phase-bar {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 7px;
+      border-radius: 4px;
+      overflow: hidden;
+      display: flex;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      pointer-events: none;
+    }
+
+    .phase-seg {
+      height: 100%;
+      position: relative;
+    }
+
+    .phase-seg--static1 { width: 10%; background: rgba(100, 116, 139, 0.55); }
+    .phase-seg--motion  { width: 50%; background: rgba(216, 155, 75, 0.58); border-left: 1px solid rgba(0, 0, 0, 0.45); }
+    .phase-seg--light   { width: 30%; background: rgba(224, 123, 66, 0.62); border-left: 1px solid rgba(0, 0, 0, 0.45); }
+    .phase-seg--static2 { width: 10%; background: rgba(90, 168, 143, 0.60); border-left: 1px solid rgba(0, 0, 0, 0.45); }
+
+    .scrubber-input {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: 22px;
+      margin: 0;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    .scrubber-input:focus {
+      outline: none;
+    }
+
+    .scrubber-input::-webkit-slider-thumb {
+      appearance: none;
+      width: 13px;
+      height: 18px;
+      border-radius: 3px;
+      background: var(--accent-hover);
+      border: 1.5px solid #141619;
+      box-shadow: 0 0 0 1px rgba(216, 155, 75, 0.75), 0 2px 6px rgba(0, 0, 0, 0.6);
+      cursor: ew-resize;
+    }
+
+    .scrubber-input::-moz-range-thumb {
+      width: 13px;
+      height: 18px;
+      border-radius: 3px;
+      background: var(--accent-hover);
+      border: 1.5px solid #141619;
+      box-shadow: 0 0 0 1px rgba(216, 155, 75, 0.75), 0 2px 6px rgba(0, 0, 0, 0.6);
+      cursor: ew-resize;
+    }
+
+    .phase-legend {
+      display: flex;
+      width: 100%;
+      font-size: 10px;
+      color: var(--text-muted);
+      line-height: 1.2;
+    }
+
+    .phase-legend span {
+      display: inline-block;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      padding-right: 4px;
+    }
+
+    .phase-legend .pl-1 { width: 10%; color: #94a3b8; }
+    .phase-legend .pl-2 { width: 50%; color: #d89b4b; }
+    .phase-legend .pl-3 { width: 30%; color: #e07b42; }
+    .phase-legend .pl-4 { width: 10%; color: #5aa88f; text-align: right; padding-right: 0; }
+
+    /* Right Control Sidebar */
+    .sidebar {
+      background: var(--bg-panel);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 10px;
+      gap: 10px;
+      scrollbar-width: thin;
+      scrollbar-color: #363c47 transparent;
+    }
+
+    .sidebar::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .sidebar::-webkit-scrollbar-thumb {
+      background: #363c47;
+      border-radius: 3px;
+    }
+
+    .panel-section {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 9px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .section-title {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+    }
+
+    .section-hint {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+
+    /* Primary Shading Modes */
+    .mode-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 5px;
+    }
+
+    .mode-btn {
+      appearance: none;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 8px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      color: var(--text-primary);
+      text-align: left;
+      cursor: pointer;
+      transition: background 100ms ease, border-color 100ms ease;
+    }
+
+    .mode-btn:hover {
+      background: #1e2229;
+      border-color: var(--border-strong);
+    }
+
+    .mode-btn.is-active {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+    }
+
+    .mode-key {
+      width: 19px;
+      height: 19px;
+      border-radius: 3px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .mode-btn.is-active .mode-key {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #141619;
+    }
+
+    .mode-text {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .mode-name {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .mode-btn.is-active .mode-name {
+      color: #f4d3a1;
+    }
+
+    .mode-desc {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Segmented Controls (Layout & Loupe) */
+    .segmented {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 2px;
+    }
+
+    .seg-btn {
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 11px;
+      padding: 4px 4px;
+      border-radius: 3px;
+      cursor: pointer;
+      text-align: center;
+      transition: all 100ms ease;
+    }
+
+    .seg-btn:hover {
+      color: var(--text-primary);
+      background: var(--bg-surface);
+    }
+
+    .seg-btn.is-active {
+      color: var(--accent-hover);
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      font-weight: 600;
+    }
+
+    /* Split Sub-controls */
+    .split-controls {
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+      padding-top: 4px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .split-controls.is-visible {
+      display: flex;
+    }
+
+    .split-select-row {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 5px;
+      align-items: center;
+    }
+
+    .select-box {
+      width: 100%;
+      height: 25px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text-primary);
+      font-size: 11px;
+      padding: 0 6px;
+      outline: none;
+    }
+
+    .select-box:focus {
+      border-color: var(--accent-border);
+    }
+
+    .swap-btn {
+      width: 24px;
+      height: 25px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      color: var(--text-secondary);
+      cursor: pointer;
+      font-size: 12px;
+    }
+
+    .swap-btn:hover {
+      color: var(--accent-hover);
+      border-color: var(--accent-border);
+    }
+
+    /* Scene Selector */
+    .scene-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .scene-btn {
+      appearance: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      width: 100%;
+      padding: 5px 8px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      color: var(--text-secondary);
+      font-size: 11.5px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 100ms ease;
+    }
+
+    .scene-btn:hover {
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+    }
+
+    .scene-btn.is-active {
+      color: var(--accent-hover);
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      font-weight: 600;
+    }
+
+    .scene-tag {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+
+    .scene-btn.is-active .scene-tag {
+      color: var(--accent);
+    }
+
+    /* Loupe Control Row */
+    .loupe-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .loupe-mag-group {
+      display: inline-flex;
+      gap: 3px;
+    }
+
+    /* Collapsible Diagnostic Drawer */
+    details.diag-drawer {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+
+    details.diag-drawer > summary {
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 10px;
+      cursor: pointer;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--text-secondary);
+      user-select: none;
+    }
+
+    details.diag-drawer > summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.diag-drawer > summary:hover {
+      background: var(--bg-surface-hover);
+      color: var(--text-primary);
+    }
+
+    .drawer-chevron {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+      transition: transform 140ms ease;
+    }
+
+    details.diag-drawer[open] .drawer-chevron {
+      transform: rotate(90deg);
+      color: var(--accent);
+    }
+
+    .diag-body {
+      padding: 0 10px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      border-top: 1px solid var(--border);
+      padding-top: 8px;
+    }
+
+    .diag-mode-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+    }
+
+    .diag-mode-btn {
+      appearance: none;
+      padding: 5px 6px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      color: var(--text-secondary);
+      font-size: 10.5px;
+      text-align: left;
+      cursor: pointer;
+      line-height: 1.25;
+      transition: all 100ms ease;
+    }
+
+    .diag-mode-btn:hover {
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+    }
+
+    .diag-mode-btn.is-active {
+      color: #ffd3c8;
+      background: var(--coral-soft);
+      border-color: rgba(239, 108, 87, 0.58);
+      font-weight: 600;
+    }
+
+    .toggle-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+
+    .toggle-row:hover {
+      color: var(--text-primary);
+    }
+
+    .toggle-row input[type="checkbox"] {
+      accent-color: var(--accent);
+      width: 14px;
+      height: 14px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .landmark-legend {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 4px 7px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      font-size: 10px;
+      color: var(--text-secondary);
+    }
+
+    .landmark-legend.is-visible {
+      display: flex;
+    }
+
+    .lm-dots {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .lm-dot {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .lm-dot i {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    /* Parameter Sliders */
+    .param-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-top: 6px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .param-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .param-reset-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      color: var(--text-secondary);
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 3px;
+      cursor: pointer;
+    }
+
+    .param-reset-btn:hover {
+      color: var(--accent-hover);
+      border-color: var(--accent-border);
+    }
+
+    .slider-item {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .slider-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
+    .slider-val {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--text-primary);
+    }
+
+    .slider-val .lock-tag {
+      font-family: var(--font-sans);
+      font-size: 9.5px;
+      color: var(--teal);
+      margin-left: 4px;
+    }
+
+    .slider-val.is-modified {
+      color: var(--accent-hover);
+    }
+
+    .slider-val.is-modified .lock-tag {
+      color: var(--accent);
+    }
+
+    .compact-range {
+      width: 100%;
+      height: 14px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    /* Telemetry & Benchmark */
+    .telemetry-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5px;
+    }
+
+    .metric-card {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 5px 7px;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .metric-label {
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+
+    .metric-val {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .metric-val.is-accent {
+      color: var(--accent-hover);
+    }
+
+    .bench-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .bench-actions .btn {
+      flex: 1;
+    }
+
+    .bench-status {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--text-secondary);
+      display: none;
+    }
+
+    .bench-status.is-visible {
+      display: block;
+    }
+
+    .bench-table-wrap {
+      display: none;
+      max-height: 190px;
+      overflow: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--bg-input);
+    }
+
+    .bench-table-wrap.is-visible {
+      display: block;
+    }
+
+    .bench-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--font-mono);
+      font-size: 10px;
+    }
+
+    .bench-table th,
+    .bench-table td {
+      padding: 4px 5px;
+      text-align: right;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    .bench-table th:first-child,
+    .bench-table td:first-child {
+      text-align: left;
+    }
+
+    .bench-table th {
+      position: sticky;
+      top: 0;
+      background: var(--bg-panel);
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    .bench-table td {
+      color: var(--text-primary);
+    }
+
+    /* Responsive fallback for narrow viewports */
+    @media (max-width: 1024px) {
+      html, body {
+        overflow: auto;
+      }
+      .app-shell {
+        height: auto;
+        min-height: 100vh;
+      }
+      .workspace {
+        grid-template-columns: 1fr;
+        overflow: visible;
+      }
+      .viewport-stage-inner {
+        container-type: normal;
+        height: auto;
+      }
+      .viewport-frame {
+        width: 100%;
+        height: auto;
+      }
+      .provenance-group .badge--mesh {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 1. Header & Provenance Bar -->
+    <header class="top-header">
+      <div class="brand-group">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <h1 class="brand-title">《星火》实验 F｜轻量化货船 WebGL2 绘画着色对照台</h1>
+      </div>
+      <div class="provenance-group">
+        <span class="badge badge--commit" title="固定提交 0061284fb0228e5b521bb60feac5420ca502f799 · 分支 exp/harbor-review-c">
+          commit 0061284
+        </span>
+        <span class="badge badge--mesh" title="sha256: 10eea06caa4645fcad11c4d4854572f52470b5c2475dd2b61c9704152c47b6e7">
+          hero_ship_lod.glb (25,937 tris / 1.86 MB)
+        </span>
+        <span class="badge" id="rendererBadge" title="WebGL2 渲染器环境自动检测">
+          <span class="badge-dot"></span>
+          <span id="rendererBadgeText">检测 WebGL2…</span>
+        </span>
+        <div class="res-switcher" role="group" aria-label="画布分辨率切换">
+          <button type="button" class="res-btn is-active" data-res="1280x720">1280×720</button>
+          <button type="button" class="res-btn" data-res="1344x756" title="港景 29mm 底图原生尺寸">1344×756</button>
+          <button type="button" class="res-btn" data-res="1920x1080">1920×1080</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="workspace">
+      <!-- Viewport + Timeline -->
+      <section class="viewport-column">
+        <div class="viewport-stage" id="viewportStage">
+          <div class="viewport-stage-inner">
+            <div class="viewport-frame" id="viewportFrame">
+              <canvas id="glCanvas" width="1280" height="720"></canvas>
+              <canvas id="overlayCanvas" width="1280" height="720"></canvas>
+
+              <!-- Single-mode compact HUD -->
+              <div class="hud-chip" id="singleHud">
+                <span class="hud-mode" id="hudModeLabel">F0 关 (T7 原始实时)</span>
+                <span class="hud-sep">·</span>
+                <span class="hud-meta" id="hudSceneLabel">港景 29mm 正常航速转向</span>
+                <span class="hud-sep">·</span>
+                <span class="hud-meta" id="hudResLabel">1280×720</span>
+              </div>
+
+              <!-- A/B Split Curtain Overlay -->
+              <div class="split-overlay" id="splitOverlay">
+                <div class="split-tag split-tag--a" id="splitTagA"><strong>A</strong><span>F0 关</span></div>
+                <div class="split-tag split-tag--b" id="splitTagB"><strong>B</strong><span>F1</span></div>
+                <div class="split-divider" id="splitDivider" title="左右拖动卷帘对比">
+                  <div class="split-handle">⇄</div>
+                </div>
+              </div>
+
+              <!-- Quad 4-up Synced Overlay -->
+              <div class="quad-overlay" id="quadOverlay">
+                <div class="quad-line-v"></div>
+                <div class="quad-line-h"></div>
+                <div class="quad-label quad-label--tl"><span class="q-key">1</span>F0 关 (T7 原始实时)</div>
+                <div class="quad-label quad-label--tr"><span class="q-key">2</span>F0 开 (T7 + Kuwahara 0.80)</div>
+                <div class="quad-label quad-label--bl"><span class="q-key">3</span>F1 (线性明暗大面+收束高光)</div>
+                <div class="quad-label quad-label--br"><span class="q-key">4</span>F3 (F1 + 随形物体空间笔触)</div>
+              </div>
+
+              <!-- Loading / Error Status -->
+              <div class="stage-status" id="stageStatus">
+                <div class="spinner"></div>
+                <div class="stage-status-msg" id="stageStatusMsg">正在载入货船模型与 WebGL2 着色器…</div>
+                <div class="stage-status-sub" id="stageStatusSub">assets/hero_ship_lod.glb · seed 1337</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Interactive Synced Magnifier / Zoom Loupe -->
+          <aside class="loupe-panel" id="loupePanel" aria-label="像素级放大镜">
+            <div class="loupe-header">
+              <span class="loupe-title">
+                放大镜
+                <span class="loupe-pin-tag" id="loupePinTag">悬停追踪</span>
+              </span>
+              <div class="loupe-actions">
+                <button type="button" class="loupe-zoom-btn is-active" data-loupe-zoom="3">3×</button>
+                <button type="button" class="loupe-zoom-btn" data-loupe-zoom="4">4×</button>
+                <button type="button" class="loupe-close-btn" id="loupeCloseBtn" title="关闭放大镜">×</button>
+              </div>
+            </div>
+            <div class="loupe-canvas-wrap">
+              <canvas id="loupeCanvas" width="230" height="192"></canvas>
+              <div class="loupe-crosshair-h"></div>
+              <div class="loupe-crosshair-v"></div>
+            </div>
+            <div class="loupe-footer">
+              <span id="loupeCoord">px (640, 360)</span>
+              <span id="loupeRgba"><i class="loupe-swatch" id="loupeSwatch"></i>--</span>
+            </div>
+          </aside>
+        </div>
+
+        <!-- 4. Synced Playback & Exact Frame-Step Bar -->
+        <footer class="timeline-bar">
+          <div class="transport-row">
+            <div class="transport-controls">
+              <button type="button" class="btn btn--primary" id="btnPlayPause" title="播放/暂停 (Space)">
+                <span id="playPauseLabel">▶ 播放</span>
+                <span class="kbd">Space</span>
+              </button>
+              <button type="button" class="btn" id="btnReset" title="重置到 0.00s (R)">
+                重置 <span class="kbd">R</span>
+              </button>
+              <button type="button" class="btn is-active" id="btnLoop" title="循环播放开关">循环</button>
+              <button type="button" class="btn" id="btnPrevFrame" title="后退 1 帧 (←)">
+                −1 帧 <span class="kbd">←</span>
+              </button>
+              <button type="button" class="btn" id="btnNextFrame" title="前进 1 帧 (→)">
+                +1 帧 <span class="kbd">→</span>
+              </button>
+              <div class="time-readout">
+                <span class="time-val" id="timeReadout">0.00 s</span>
+                <span class="frame-val" id="frameReadout">000 / 300 帧</span>
+                <span class="phase-pill" id="phaseReadout" data-phase="static_start">0–1s 静止</span>
+              </div>
+            </div>
+
+            <div class="presets-row" role="group" aria-label="关键帧快速跳转">
+              <button type="button" class="preset-btn" data-jump="0.5">0.5s 起点</button>
+              <button type="button" class="preset-btn" data-jump="2.5">2.5s 转向中</button>
+              <button type="button" class="preset-btn" data-jump="4.2">4.2s 跨界角</button>
+              <button type="button" class="preset-btn" data-jump="6.0">6.0s 停船基准</button>
+              <button type="button" class="preset-btn" data-jump="7.5">7.5s 暖灯右侧</button>
+              <button type="button" class="preset-btn" data-jump="9.5">9.5s 关灯复原</button>
+            </div>
+          </div>
+
+          <div class="scrubber-wrap">
+            <div class="scrubber-track-box">
+              <div class="phase-bar" aria-hidden="true">
+                <div class="phase-seg phase-seg--static1" title="0–1s 静止"></div>
+                <div class="phase-seg phase-seg--motion" title="1–6s 运动/转向"></div>
+                <div class="phase-seg phase-seg--light" title="6–9s 局部暖灯 L→R→L"></div>
+                <div class="phase-seg phase-seg--static2" title="9–10s 静止复原"></div>
+              </div>
+              <input
+                type="range"
+                id="timelineScrubber"
+                class="scrubber-input"
+                min="0"
+                max="300"
+                step="1"
+                value="0"
+                aria-label="时间轴逐帧拖动 (0–300 帧, 30fps)"
+              />
+            </div>
+            <div class="phase-legend" aria-hidden="true">
+              <span class="pl-1">0–1s 静止</span>
+              <span class="pl-2">1–6s 运动 / 转向</span>
+              <span class="pl-3">6–9s 局部暖灯 L→R→L</span>
+              <span class="pl-4">9–10s 静止复原</span>
+            </div>
+          </div>
+        </footer>
+      </section>
+
+      <!-- Right Control Sidebar -->
+      <aside class="sidebar">
+        <!-- 2. Primary Shading Mode Switcher -->
+        <section class="panel-section">
+          <div class="section-head">
+            <span class="section-title">主着色档位</span>
+            <span class="section-hint">热键 1–4 零延迟切换</span>
+          </div>
+          <div class="mode-grid" id="primaryModes">
+            <button type="button" class="mode-btn is-active" data-mode="f0_off">
+              <span class="mode-key">1</span>
+              <span class="mode-text">
+                <span class="mode-name">F0 关 (T7 原始实时)</span>
+                <span class="mode-desc">Kuwahara 混合 0.00 · 实时 GLB 基准</span>
+              </span>
+            </button>
+            <button type="button" class="mode-btn" data-mode="f0_on">
+              <span class="mode-key">2</span>
+              <span class="mode-text">
+                <span class="mode-name">F0 开 (T7 + Kuwahara 0.80)</span>
+                <span class="mode-desc">离屏各向异性 Kuwahara · 查细杆与边缘</span>
+              </span>
+            </button>
+            <button type="button" class="mode-btn" data-mode="f1">
+              <span class="mode-key">3</span>
+              <span class="mode-text">
+                <span class="mode-name">F1 (线性明暗大面+收束高光)</span>
+                <span class="mode-desc">线性色阶软过渡 · 分材质控塑料光</span>
+              </span>
+            </button>
+            <button type="button" class="mode-btn" data-mode="f3">
+              <span class="mode-key">4</span>
+              <span class="mode-text">
+                <span class="mode-name">F3 (F1 + 随形物体空间笔触)</span>
+                <span class="mode-desc">三平面锚定沿船板走向 · 距离渐退</span>
+              </span>
+            </button>
+          </div>
+        </section>
+
+        <!-- View Layout Selector -->
+        <section class="panel-section">
+          <div class="section-head">
+            <span class="section-title">对照布局</span>
+            <span class="section-hint" id="layoutHint">单图</span>
+          </div>
+          <div class="segmented" role="group" aria-label="视图布局">
+            <button type="button" class="seg-btn is-active" data-layout="single">单图</button>
+            <button type="button" class="seg-btn" data-layout="split">A/B 卷帘对比</button>
+            <button type="button" class="seg-btn" data-layout="quad">四宫格同步</button>
+          </div>
+          <div class="split-controls" id="splitControls">
+            <div class="split-select-row">
+              <select id="selectModeA" class="select-box" aria-label="左侧 A 模式"></select>
+              <button type="button" class="swap-btn" id="btnSwapAB" title="互换 A/B 模式">⇄</button>
+              <select id="selectModeB" class="select-box" aria-label="右侧 B 模式"></select>
+            </div>
+            <div class="slider-item">
+              <div class="slider-label-row">
+                <span>卷帘分割位置</span>
+                <span class="slider-val" id="splitPosVal">50%</span>
+              </div>
+              <input type="range" id="splitSlider" class="compact-range" min="0.05" max="0.95" step="0.005" value="0.50" />
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. Scene & Motion Selector -->
+        <section class="panel-section">
+          <div class="section-head">
+            <span class="section-title">场景与运动轨迹</span>
+            <span class="section-hint">锁定相机 · 世界光向固定</span>
+          </div>
+          <div class="scene-list" id="sceneList">
+            <button type="button" class="scene-btn" data-scene="neutral_stress">
+              <span>中性底 10s 压力测试</span>
+              <span class="scene-tag">360°</span>
+            </button>
+            <button type="button" class="scene-btn is-active" data-scene="harbor_cruise">
+              <span>港景 29mm 正常航速转向</span>
+              <span class="scene-tag">~30°</span>
+            </button>
+            <button type="button" class="scene-btn" data-scene="harbor_stress">
+              <span>港景 29mm 360° 压力测试</span>
+              <span class="scene-tag">360°</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- 5. Magnifier Control -->
+        <section class="panel-section">
+          <div class="section-head">
+            <span class="section-title">放大帧检查</span>
+            <span class="section-hint">点击画布锁定坐标</span>
+          </div>
+          <div class="loupe-bar">
+            <button type="button" class="btn" id="btnToggleLoupe">
+              启用放大镜 <span class="kbd">Z</span>
+            </button>
+            <div class="loupe-mag-group">
+              <button type="button" class="btn is-active" data-loupe-zoom="3">3×</button>
+              <button type="button" class="btn" data-loupe-zoom="4">4×</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6. Diagnostic & Verification Modes (Collapsible Drawer) -->
+        <details class="diag-drawer" id="diagDrawer">
+          <summary>
+            <span>诊断与核验模式 / 参数微调</span>
+            <span class="drawer-chevron">▶</span>
+          </summary>
+          <div class="diag-body">
+            <div class="diag-mode-grid" id="diagModes">
+              <button type="button" class="diag-mode-btn" data-mode="f3_stroke">F3 单独笔触层</button>
+              <button type="button" class="diag-mode-btn" data-mode="f3_screen">F3 屏幕固定纹理反例</button>
+              <button type="button" class="diag-mode-btn" data-mode="f3_screen_stroke">反例单独笔触层</button>
+              <button type="button" class="diag-mode-btn" data-mode="mask">原始网格覆盖蒙版 (AA)</button>
+            </div>
+
+            <div class="toggle-list">
+              <label class="toggle-row">
+                <span>仅船体透明通道 (Alpha 边缘查黑边)</span>
+                <input type="checkbox" id="chkShipOnly" />
+              </label>
+              <label class="toggle-row">
+                <span>T7 原版固定裁剪框复现</span>
+                <input type="checkbox" id="chkT7FixedCrop" />
+              </label>
+              <label class="toggle-row">
+                <span>T7 Kuwahara mat2 矩阵修复对照</span>
+                <input type="checkbox" id="chkFixMat2SR" />
+              </label>
+              <label class="toggle-row">
+                <span>直通 Alpha 黑边对照</span>
+                <input type="checkbox" id="chkStraightAlpha" />
+              </label>
+              <label class="toggle-row">
+                <span>叠加表面追踪标记点 (船板/舷缘/UV接缝)</span>
+                <input type="checkbox" id="chkShowLandmarks" />
+              </label>
+            </div>
+
+            <div class="landmark-legend" id="landmarkLegend">
+              <div class="lm-dots">
+                <span class="lm-dot"><i style="background:#4ec9b0"></i>船板</span>
+                <span class="lm-dot"><i style="background:#f2c14e"></i>舷缘</span>
+                <span class="lm-dot"><i style="background:#ef6c57"></i>UV接缝</span>
+              </div>
+              <span id="landmarkCount" style="font-family:var(--font-mono);">0/0</span>
+            </div>
+
+            <div class="param-group">
+              <div class="param-header">
+                <span class="section-title">着色参数 (基线锁定值)</span>
+                <button type="button" class="param-reset-btn" id="btnResetParams">恢复默认</button>
+              </div>
+
+              <div class="slider-item">
+                <div class="slider-label-row">
+                  <span>Kuwahara 半径</span>
+                  <span class="slider-val" id="valKuwRadius">4.5<span class="lock-tag">默认</span></span>
+                </div>
+                <input type="range" id="rngKuwRadius" class="compact-range" min="1.0" max="8.0" step="0.5" value="4.5" />
+              </div>
+
+              <div class="slider-item">
+                <div class="slider-label-row">
+                  <span>Kuwahara 混合</span>
+                  <span class="slider-val" id="valKuwMix">0.80<span class="lock-tag">默认</span></span>
+                </div>
+                <input type="range" id="rngKuwMix" class="compact-range" min="0.00" max="1.00" step="0.05" value="0.80" />
+              </div>
+
+              <div class="slider-item">
+                <div class="slider-label-row">
+                  <span>F3 笔触强度</span>
+                  <span class="slider-val" id="valStrokeStrength">1.00<span class="lock-tag">默认</span></span>
+                </div>
+                <input type="range" id="rngStrokeStrength" class="compact-range" min="0.00" max="2.00" step="0.05" value="1.00" />
+              </div>
+
+              <div class="slider-item">
+                <div class="slider-label-row">
+                  <span>法线贴图强度</span>
+                  <span class="slider-val" id="valNormalStrength">0.60<span class="lock-tag">默认</span></span>
+                </div>
+                <input type="range" id="rngNormalStrength" class="compact-range" min="0.00" max="1.50" step="0.05" value="0.60" />
+              </div>
+            </div>
+          </div>
+        </details>
+
+        <!-- 7. Live Telemetry & Built-In Local Benchmark -->
+        <section class="panel-section">
+          <div class="section-head">
+            <span class="section-title">实时遥测与性能基准</span>
+            <span class="section-hint" id="gpuTimerHint">GPU 计时检测中</span>
+          </div>
+          <div class="telemetry-grid">
+            <div class="metric-card">
+              <span class="metric-label">实时 FPS / 帧间隔</span>
+              <span class="metric-val is-accent" id="telFps">-- fps / -- ms</span>
+            </div>
+            <div class="metric-card">
+              <span class="metric-label">GPU 着色耗时</span>
+              <span class="metric-val" id="telGpu">-- ms</span>
+            </div>
+            <div class="metric-card">
+              <span class="metric-label">绘制次数 (Draw Calls)</span>
+              <span class="metric-val" id="telDrawCalls">--</span>
+            </div>
+            <div class="metric-card">
+              <span class="metric-label">船宽像素 (W×H)</span>
+              <span class="metric-val" id="telShipBbox">-- px</span>
+            </div>
+            <div class="metric-card">
+              <span class="metric-label">动态裁剪 ROI</span>
+              <span class="metric-val" id="telScissor">-- px</span>
+            </div>
+            <div class="metric-card">
+              <span class="metric-label">额外显存估算</span>
+              <span class="metric-val" id="telVram">-- MB</span>
+            </div>
+          </div>
+
+          <div class="bench-actions">
+            <button type="button" class="btn btn--primary" id="btnRunBenchmark">
+              运行 720p/1080p 基准测试
+            </button>
+          </div>
+          <div class="bench-status" id="benchStatus"></div>
+          <div class="bench-table-wrap" id="benchTableWrap">
+            <table class="bench-table">
+              <thead>
+                <tr>
+                  <th>档位 / 分辨率</th>
+                  <th>中位ms</th>
+                  <th>P95ms</th>
+                  <th>GPUms</th>
+                  <th>Draw</th>
+                  <th>船宽px</th>
+                </tr>
+              </thead>
+              <tbody id="benchTableBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <script type="module" src="./src/app.js"></script>
+</body>
+</html>

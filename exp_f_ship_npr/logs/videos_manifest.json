@@ -1,0 +1,107 @@
+{
+  "fps": 30,
+  "resolution": "1280x720",
+  "video_count": 8,
+  "videos": [
+    {
+      "path": "/home/antigravity/exp_f_ship_npr/videos/neutral_4way_10s.mp4",
+      "rel_path": "videos/neutral_4way_10s.mp4",
+      "scene": "neutral_stress",
+      "kind": "4way_quad_10s",
+      "width": 1280,
+      "height": 720,
+      "fps": 30,
+      "frames": 300,
+      "duration_sec": 10.0,
+      "bytes": 2062068
+    },
+    {
+      "path": "/home/antigravity/exp_f_ship_npr/videos/harbor_cruise_4way_10s.mp4",
+      "rel_path": "videos/harbor_cruise_4way_10s.mp4",
+      "scene": "harbor_cruise",
+      "kind": "4way_quad_10s",
+      "width": 1280,
+      "height": 720,
+      "fps": 30,
+      "frames": 300,
+      "duration_sec": 10.0,
+      "bytes": 1850439
+    },
+    {
+      "path": "/home/antigravity/exp_f_ship_npr/videos/harbor_stress_4way_10s.mp4",
+      "rel_path": "videos/harbor_stress_4way_10s.mp4",
+      "scene": "harbor_stress",
+      "kind": "4way_quad_10s",
+      "width": 1280,
+      "height": 720,
+      "fps": 30,
+      "frames": 300,
+      "duration_sec": 10.0,
+      "bytes": 2001895
+    },
+    {
+      "path": "/home/antigravity/exp_f_ship_npr/videos/f3_vs_screen_counterexample_5s.mp4",
+      "rel_path": "videos/f3_vs_screen_counterexample_5s.mp4",
+      "scene": "neutral_stress",
+      "kind": "f3_vs_screen_counterexample_5s",
+      "width": 1280,
+      "height": 720,
+      "fps": 30,
+      "frames": 150,
+      "duration_sec": 5.0,
+      "bytes": 1082222
+    },
+    {
+      "path": "/home/antigravity/exp_f_ship_npr/videos/individual/harbor_cruise_f0_off_10s.mp4",
+      "rel_path": "videos/individual/harbor_cruise_f0_off_10s.mp4",
+      "scene": "harbor_cruise",
+      "kind": "individual_fullres_10s",
+      "width": 1280,
+      "height": 720,
+      "fps": 30,
+      "frames": 300,
+      "duration_sec": 10.0,
+      "bytes": 1336221,
+      "mode": "f0_off"
+    },
+    {
+      "path": "/home/antigravity/exp_f_ship_npr/videos/individual/harbor_cruise_f0_on_10s.mp4",
+      "rel_path": "videos/individual/harbor_cruise_f0_on_10s.mp4",
+      "scene": "harbor_cruise",
+      "kind": "individual_fullres_10s",
+      "width": 1280,
+      "height": 720,
+      "fps": 30,
+      "frames": 300,
+      "duration_sec": 10.0,
+      "bytes": 1402059,
+      "mode": "f0_on"
+    },
+    {
+      "path": "/home/antigravity/exp_f_ship_npr/videos/individual/harbor_cruise_f1_10s.mp4",
+      "rel_path": "videos/individual/harbor_cruise_f1_10s.mp4",
+      "scene": "harbor_cruise",
+      "kind": "individual_fullres_10s",
+      "width": 1280,
+      "height": 720,
+      "fps": 30,
+      "frames": 300,
+      "duration_sec": 10.0,
+      "bytes": 1323744,
+      "mode": "f1"
+    },
+    {
+      "path": "/home/antigravity/exp_f_ship_npr/videos/individual/harbor_cruise_f3_10s.mp4",
+      "rel_path": "videos/individual/harbor_cruise_f3_10s.mp4",
+      "scene": "harbor_cruise",
+      "kind": "individual_fullres_10s",
+      "width": 1280,
+      "height": 720,
+      "fps": 30,
+      "frames": 300,
+      "duration_sec": 10.0,
+      "bytes": 1323663,
+      "mode": "f3"
+    }
+  ]
+}

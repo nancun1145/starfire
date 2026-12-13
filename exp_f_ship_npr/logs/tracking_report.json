@@ -1,0 +1,5783 @@
+{
+  "resolution": "1280x720",
+  "total_landmarks": 22,
+  "categories": [
+    "plank",
+    "gunwale",
+    "uv_seam"
+  ],
+  "modes_tracked": [
+    "f3_stroke",
+    "f3_screen_stroke",
+    "f3",
+    "f1",
+    "f0_off",
+    "f0_on"
+  ],
+  "parameters": {
+    "time_range_sec": [
+      1.0,
+      6.0
+    ],
+    "patch_size_px": 11,
+    "patch_radius_px": 5,
+    "search_radius_px": 6,
+    "edge_margin_px": 12,
+    "min_ndv": 0.3,
+    "min_tri_area_px": 6.0,
+    "low_contrast_std_threshold": 1.5,
+    "jacobian_det_min": 0.01,
+    "subpixel_refinement": "2d_parabolic_zncc"
+  },
+  "scenes": {
+    "neutral_stress": {
+      "frame_count": 76,
+      "transition_count": 75,
+      "dt_sec": 0.066667,
+      "fps_effective": 15.0,
+      "frames_with_visible_landmarks": 76,
+      "culled_counts": {
+        "overall": {
+          "oob": 0,
+          "occluded": 211,
+          "backfacing": 795,
+          "too_small": 7,
+          "visible": 659
+        },
+        "by_category": {
+          "plank": {
+            "oob": 0,
+            "occluded": 78,
+            "backfacing": 298,
+            "too_small": 0,
+            "visible": 232
+          },
+          "gunwale": {
+            "oob": 0,
+            "occluded": 30,
+            "backfacing": 246,
+            "too_small": 7,
+            "visible": 173
+          },
+          "uv_seam": {
+            "oob": 0,
+            "occluded": 103,
+            "backfacing": 251,
+            "too_small": 0,
+            "visible": 254
+          }
+        }
+      },
+      "modes": {
+        "f3_stroke": {
+          "overall": {
+            "valid_pairs": 615,
+            "valid_frames": 75,
+            "low_contrast_skipped": 0,
+            "jacobian_fallback_count": 615,
+            "drift_px": {
+              "mean": 0.6314,
+              "median": 0.1637,
+              "p95": 4.3307,
+              "max": 8.4853
+            },
+            "flicker_mad": {
+              "mean": 7.904,
+              "median": 7.1746,
+              "p95": 14.9635,
+              "max": 21.2645
+            },
+            "ncc_at_zero": {
+              "mean": 0.7848,
+              "median": 0.8528,
+              "p95": 0.9903,
+              "max": 0.9983,
+              "p05": 0.3327,
+              "min": -0.0274
+            },
+            "ncc_best": {
+              "mean": 0.8054,
+              "median": 0.8547,
+              "p95": 0.9903,
+              "max": 0.9983,
+              "p05": 0.4593,
+              "min": 0.2862
+            },
+            "worst_flicker": {
+              "timeSec": 4.3333,
+              "prevTimeSec": 4.2667,
+              "frameIdx": 50,
+              "landmarkId": "uv_seam_08",
+              "category": "uv_seam",
+              "label": "aft_deck_uv_seam",
+              "flicker_mad": 21.2645,
+              "drift_px": 2.9239,
+              "dx_sub": -2.8599,
+              "dy_sub": 0.6081,
+              "ncc_at_zero": 0.2298,
+              "ncc_best": 0.5562,
+              "sx": 699.64,
+              "sy": 408.75,
+              "prev_sx": 703.54,
+              "prev_sy": 409.08
+            },
+            "worst_drift": {
+              "timeSec": 2.0,
+              "prevTimeSec": 1.9333,
+              "frameIdx": 15,
+              "landmarkId": "gunwale_05",
+              "category": "gunwale",
+              "label": "port_mid_gunwale",
+              "flicker_mad": 14.9533,
+              "drift_px": 8.4853,
+              "dx_sub": -6.0,
+              "dy_sub": 6.0,
+              "ncc_at_zero": 0.2138,
+              "ncc_best": 0.3589,
+              "sx": 495.01,
+              "sy": 413.03,
+              "prev_sx": 491.47,
+              "prev_sy": 411.73
+            }
+          },
+          "by_category": {
+            "plank": {
+              "valid_pairs": 220,
+              "valid_frames": 68,
+              "low_contrast_skipped": 0,
+              "drift_px": {
+                "mean": 0.1479,
+                "median": 0.0986,
+                "p95": 0.4561,
+                "max": 0.9848
+              },
+              "flicker_mad": {
+                "mean": 5.6013,
+                "median": 4.9388,
+                "p95": 11.3613,
+                "max": 15.6635
+              },
+              "ncc_at_zero": {
+                "mean": 0.9234,
+                "median": 0.9488,
+                "p95": 0.992,
+                "max": 0.9983,
+                "p05": 0.781,
+                "min": 0.5872
+              },
+              "ncc_best": {
+                "mean": 0.9258,
+                "median": 0.9488,
+                "p95": 0.992,
+                "max": 0.9983,
+                "p05": 0.7886,
+                "min": 0.6578
+              },
+              "worst_flicker": {
+                "timeSec": 4.8,
+                "prevTimeSec": 4.7333,
+                "frameIdx": 57,
+                "landmarkId": "plank_01",
+                "category": "plank",
+                "label": "starboard_aft_plank",
+                "flicker_mad": 15.6635,
+                "drift_px": 0.1566,
+                "dx_sub": 0.1178,
+                "dy_sub": -0.1033,
+                "ncc_at_zero": 0.7237,
+                "ncc_best": 0.7237,
+                "sx": 614.96,
+                "sy": 414.05,
+                "prev_sx": 616.91,
+                "prev_sy": 411.7
+              }
+            },
+            "gunwale": {
+              "valid_pairs": 162,
+              "valid_frames": 75,
+              "low_contrast_skipped": 0,
+              "drift_px": {
+                "mean": 1.5746,
+                "median": 0.454,
+                "p95": 6.559,
+                "max": 8.4853
+              },
+              "flicker_mad": {
+                "mean": 11.3119,
+                "median": 11.076,
+                "p95": 15.6574,
+                "max": 20.7638
+              },
+              "ncc_at_zero": {
+                "mean": 0.5609,
+                "median": 0.5907,
+                "p95": 0.8981,
+                "max": 0.9805,
+                "p05": 0.1751,
+                "min": -0.0274
+              },
+              "ncc_best": {
+                "mean": 0.614,
+                "median": 0.611,
+                "p95": 0.8981,
+                "max": 0.9805,
+                "p05": 0.3592,
+                "min": 0.2862
+              },
+              "worst_flicker": {
+                "timeSec": 4.3333,
+                "prevTimeSec": 4.2667,
+                "frameIdx": 50,
+                "landmarkId": "gunwale_06",
+                "category": "gunwale",
+                "label": "port_fore_gunwale",
+                "flicker_mad": 20.7638,
+                "drift_px": 1.0208,
+                "dx_sub": -0.9032,
+                "dy_sub": 0.4757,
+                "ncc_at_zero": 0.2178,
+                "ncc_best": 0.3041,
+                "sx": 762.83,
+                "sy": 452.44,
+                "prev_sx": 747.72,
+                "prev_sy": 453.97
+              }
+            },
+            "uv_seam": {
+              "valid_pairs": 233,
+              "valid_frames": 75,
+              "low_contrast_skipped": 0,
+              "drift_px": {
+                "mean": 0.4322,
+                "median": 0.1711,
+                "p95": 1.2895,
+                "max": 7.0222
+              },
+              "flicker_mad": {
+                "mean": 7.7088,
+                "median": 6.8017,
+                "p95": 14.8037,
+                "max": 21.2645
+              },
+              "ncc_at_zero": {
+                "mean": 0.8097,
+                "median": 0.8465,
+                "p95": 0.9928,
+                "max": 0.9965,
+                "p05": 0.4993,
+                "min": 0.1217
+              },
+              "ncc_best": {
+                "mean": 0.8248,
+                "median": 0.8476,
+                "p95": 0.9928,
+                "max": 0.9965,
+                "p05": 0.5641,
+                "min": 0.3862
+              },
+              "worst_flicker": {
+                "timeSec": 4.3333,
+                "prevTimeSec": 4.2667,
+                "frameIdx": 50,
+                "landmarkId": "uv_seam_08",
+                "category": "uv_seam",
+                "label": "aft_deck_uv_seam",
+                "flicker_mad": 21.2645,
+                "drift_px": 2.9239,
+                "dx_sub": -2.8599,
+                "dy_sub": 0.6081,
+                "ncc_at_zero": 0.2298,
+                "ncc_best": 0.5562,
+                "sx": 699.64,
+                "sy": 408.75,
+                "prev_sx": 703.54,
+                "prev_sy": 409.08
+              }
+            }
+          },
+          "by_landmark": [
+            {
+              "id": "plank_01",
+              "category": "plank",
+              "label": "starboard_aft_plank",
+              "valid_pairs": 30,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 0.0862,
+              "drift_px_p95": 0.1953,
+              "flicker_mad_mean": 5.0715,
+              "ncc_at_zero_mean": 0.9544
+            },
+            {
+              "id": "plank_02",
+              "category": "plank",
+              "label": "starboard_mid_aft_plank",
+              "valid_pairs": 30,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 0.2255,
+              "drift_px_p95": 0.6792,
+              "flicker_mad_mean": 5.0232,
+              "ncc_at_zero_mean": 0.8895
+            },
+            {
+              "id": "plank_03",
+              "category": "plank",
+              "label": "starboard_mid_fore_plank",
+              "valid_pairs": 29,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 0.0856,
+              "drift_px_p95": 0.2386,
+              "flicker_mad_mean": 4.8265,
+              "ncc_at_zero_mean": 0.9342
+            },
+            {
+              "id": "plank_04",
+              "category": "plank",
+              "label": "starboard_fore_plank",
+              "valid_pairs": 29,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 0.1299,
+              "drift_px_p95": 0.2481,
+              "flicker_mad_mean": 7.1385,
+              "ncc_at_zero_mean": 0.9188
+            },
+            {
+              "id": "plank_05",
+              "category": "plank",
+              "label": "port_aft_plank",
+              "valid_pairs": 25,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 0.164,
+              "drift_px_p95": 0.477,
+              "flicker_mad_mean": 5.3363,
+              "ncc_at_zero_mean": 0.9347
+            },
+            {
+              "id": "plank_06",
+              "category": "plank",
+              "label": "port_mid_aft_plank",
+              "valid_pairs": 25,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 0.2091,
+              "drift_px_p95": 0.393,
+              "flicker_mad_mean": 5.4471,
+              "ncc_at_zero_mean": 0.8962
+            },
+            {
+              "id": "plank_07",
+              "category": "plank",
+              "label": "port_mid_fore_plank",
+              "valid_pairs": 26,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 0.104,
+              "drift_px_p95": 0.2443,
+              "flicker_mad_mean": 4.8189,
+              "ncc_at_zero_mean": 0.9399
+            },
+            {
+              "id": "plank_08",
+              "category": "plank",
+              "label": "port_fore_plank",
+              "valid_pairs": 26,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 0.1887,
+              "drift_px_p95": 0.6363,
+              "flicker_mad_mean": 7.2149,
+              "ncc_at_zero_mean": 0.9183
+            },
+            {
+              "id": "gunwale_01",
+              "category": "gunwale",
+              "label": "starboard_aft_gunwale",
+              "valid_pairs": 29,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 0.543,
+              "drift_px_p95": 1.7185,
+              "flicker_mad_mean": 9.0312,
+              "ncc_at_zero_mean": 0.7148
+            },
+            {
+              "id": "gunwale_02",
+              "category": "gunwale",
+              "label": "starboard_mid_gunwale",
+              "valid_pairs": 29,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 2.8013,
+              "drift_px_p95": 7.0315,
+              "flicker_mad_mean": 12.4271,
+              "ncc_at_zero_mean": 0.416
+            },
+            {
+              "id": "gunwale_03",
+              "category": "gunwale",
+              "label": "starboard_fore_gunwale",
+              "valid_pairs": 29,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 0.2403,
+              "drift_px_p95": 0.5838,
+              "flicker_mad_mean": 9.3147,
+              "ncc_at_zero_mean": 0.7458
+            },
+            {
+              "id": "gunwale_04",
+              "category": "gunwale",
+              "label": "port_aft_gunwale",
+              "valid_pairs": 27,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 2.5533,
+              "drift_px_p95": 7.1633,
+              "flicker_mad_mean": 11.9653,
+              "ncc_at_zero_mean": 0.4715
+            },
+            {
+              "id": "gunwale_05",
+              "category": "gunwale",
+              "label": "port_mid_gunwale",
+              "valid_pairs": 23,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 2.7164,
+              "drift_px_p95": 7.6139,
+              "flicker_mad_mean": 13.8087,
+              "ncc_at_zero_mean": 0.3784
+            },
+            {
+              "id": "gunwale_06",
+              "category": "gunwale",
+              "label": "port_fore_gunwale",
+              "valid_pairs": 25,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 0.7886,
+              "drift_px_p95": 2.3204,
+              "flicker_mad_mean": 11.9777,
+              "ncc_at_zero_mean": 0.6005
+            },
+            {
+              "id": "uv_seam_01",
+              "category": "uv_seam",
+              "label": "starboard_aft_uv_seam",
+              "valid_pairs": 30,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 0.13,
+              "drift_px_p95": 0.1901,
+              "flicker_mad_mean": 5.6675,
+              "ncc_at_zero_mean": 0.8492
+            },
+            {
+              "id": "uv_seam_02",
+              "category": "uv_seam",
+              "label": "starboard_fore_uv_seam",
+              "valid_pairs": 29,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 0.1356,
+              "drift_px_p95": 0.2599,
+              "flicker_mad_mean": 5.1842,
+              "ncc_at_zero_mean": 0.9364
+            },
+            {
+              "id": "uv_seam_03",
+              "category": "uv_seam",
+              "label": "port_aft_uv_seam",
+              "valid_pairs": 27,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 0.1231,
+              "drift_px_p95": 0.1968,
+              "flicker_mad_mean": 4.6725,
+              "ncc_at_zero_mean": 0.9365
+            },
+            {
+              "id": "uv_seam_04",
+              "category": "uv_seam",
+              "label": "port_fore_uv_seam",
+              "valid_pairs": 25,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 0.0598,
+              "drift_px_p95": 0.0985,
+              "flicker_mad_mean": 5.4345,
+              "ncc_at_zero_mean": 0.9445
+            },
+            {
+              "id": "uv_seam_05",
+              "category": "uv_seam",
+              "label": "stern_quarter_uv_seam",
+              "valid_pairs": 29,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 0.5423,
+              "drift_px_p95": 0.7096,
+              "flicker_mad_mean": 8.5226,
+              "ncc_at_zero_mean": 0.681
+            },
+            {
+              "id": "uv_seam_06",
+              "category": "uv_seam",
+              "label": "bow_quarter_uv_seam",
+              "valid_pairs": 27,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 0.2081,
+              "drift_px_p95": 0.3636,
+              "flicker_mad_mean": 6.4346,
+              "ncc_at_zero_mean": 0.8883
+            },
+            {
+              "id": "uv_seam_07",
+              "category": "uv_seam",
+              "label": "midship_deck_uv_seam",
+              "valid_pairs": 46,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 1.0748,
+              "drift_px_p95": 4.2296,
+              "flicker_mad_mean": 12.1779,
+              "ncc_at_zero_mean": 0.6524
+            },
+            {
+              "id": "uv_seam_08",
+              "category": "uv_seam",
+              "label": "aft_deck_uv_seam",
+              "valid_pairs": 20,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 0.8637,
+              "drift_px_p95": 3.0331,
+              "flicker_mad_mean": 11.6347,
+              "ncc_at_zero_mean": 0.6696
+            }
+          ]
+        },
+        "f3_screen_stroke": {
+          "overall": {
+            "valid_pairs": 615,
+            "valid_frames": 75,
+            "low_contrast_skipped": 0,
+            "jacobian_fallback_count": 615,
+            "drift_px": {
+              "mean": 4.3953,
+              "median": 4.4629,
+              "p95": 6.7747,
+              "max": 8.4853
+            },
+            "flicker_mad": {
+              "mean": 24.3379,
+              "median": 24.679,
+              "p95": 31.7578,
+              "max": 39.0666
+            },
+            "ncc_at_zero": {
+              "mean": 0.126,
+              "median": 0.0868,
+              "p95": 0.5932,
+              "max": 0.973,
+              "p05": -0.2785,
+              "min": -0.5845
+            },
+            "ncc_best": {
+              "mean": 0.7402,
+              "median": 0.8173,
+              "p95": 0.9907,
+              "max": 0.9991,
+              "p05": 0.3736,
+              "min": 0.246
+            },
+            "worst_flicker": {
+              "timeSec": 2.7333,
+              "prevTimeSec": 2.6667,
+              "frameIdx": 26,
+              "landmarkId": "plank_05",
+              "category": "plank",
+              "label": "port_aft_plank",
+              "flicker_mad": 39.0666,
+              "drift_px": 6.045,
+              "dx_sub": -0.7361,
+              "dy_sub": -6.0,
+              "ncc_at_zero": -0.2799,
+              "ncc_best": 0.6214,
+              "sx": 679.73,
+              "sy": 465.02,
+              "prev_sx": 667.7,
+              "prev_sy": 467.57
+            },
+            "worst_drift": {
+              "timeSec": 2.3333,
+              "prevTimeSec": 2.2667,
+              "frameIdx": 20,
+              "landmarkId": "uv_seam_03",
+              "category": "uv_seam",
+              "label": "port_aft_uv_seam",
+              "flicker_mad": 26.3302,
+              "drift_px": 8.4853,
+              "dx_sub": -6.0,
+              "dy_sub": -6.0,
+              "ncc_at_zero": 0.0487,
+              "ncc_best": 0.4887,
+              "sx": 564.59,
+              "sy": 459.34,
+              "prev_sx": 552.5,
+              "prev_sy": 459.35
+            }
+          },
+          "by_category": {
+            "plank": {
+              "valid_pairs": 220,
+              "valid_frames": 68,
+              "low_contrast_skipped": 0,
+              "drift_px": {
+                "mean": 4.6079,
+                "median": 4.8711,
+                "p95": 6.8374,
+                "max": 8.4853
+              },
+              "flicker_mad": {
+                "mean": 25.0541,
+                "median": 25.0861,
+                "p95": 31.9193,
+                "max": 39.0666
+              },
+              "ncc_at_zero": {
+                "mean": 0.0984,
+                "median": 0.0861,
+                "p95": 0.4923,
+                "max": 0.5933,
+                "p05": -0.2733,
+                "min": -0.3519
+              },
+              "ncc_best": {
+                "mean": 0.7098,
+                "median": 0.6979,
+                "p95": 0.9919,
+                "max": 0.9991,
+                "p05": 0.3768,
+                "min": 0.2992
+              },
+              "worst_flicker": {
+                "timeSec": 2.7333,
+                "prevTimeSec": 2.6667,
+                "frameIdx": 26,
+                "landmarkId": "plank_05",
+                "category": "plank",
+                "label": "port_aft_plank",
+                "flicker_mad": 39.0666,
+                "drift_px": 6.045,
+                "dx_sub": -0.7361,
+                "dy_sub": -6.0,
+                "ncc_at_zero": -0.2799,
+                "ncc_best": 0.6214,
+                "sx": 679.73,
+                "sy": 465.02,
+                "prev_sx": 667.7,
+                "prev_sy": 467.57
+              }
+            },
+            "gunwale": {
+              "valid_pairs": 162,
+              "valid_frames": 75,
+              "low_contrast_skipped": 0,
+              "drift_px": {
+                "mean": 4.9051,
+                "median": 5.1647,
+                "p95": 6.7793,
+                "max": 7.2334
+              },
+              "flicker_mad": {
+                "mean": 23.976,
+                "median": 24.1639,
+                "p95": 31.0089,
+                "max": 35.6275
+              },
+              "ncc_at_zero": {
+                "mean": 0.1383,
+                "median": 0.1054,
+                "p95": 0.6111,
+                "max": 0.7854,
+                "p05": -0.2767,
+                "min": -0.5845
+              },
+              "ncc_best": {
+                "mean": 0.7459,
+                "median": 0.808,
+                "p95": 0.9922,
+                "max": 0.9961,
+                "p05": 0.3708,
+                "min": 0.246
+              },
+              "worst_flicker": {
+                "timeSec": 5.9333,
+                "prevTimeSec": 5.8667,
+                "frameIdx": 74,
+                "landmarkId": "gunwale_03",
+                "category": "gunwale",
+                "label": "starboard_fore_gunwale",
+                "flicker_mad": 35.6275,
+                "drift_px": 4.8036,
+                "dx_sub": 3.808,
+                "dy_sub": 2.928,
+                "ncc_at_zero": -0.4942,
+                "ncc_best": 0.995,
+                "sx": 877.4,
+                "sy": 405.69,
+                "prev_sx": 881.2,
+                "prev_sy": 408.72
+              }
+            },
+            "uv_seam": {
+              "valid_pairs": 233,
+              "valid_frames": 75,
+              "low_contrast_skipped": 0,
+              "drift_px": {
+                "mean": 3.84,
+                "median": 3.7497,
+                "p95": 6.6998,
+                "max": 8.4853
+              },
+              "flicker_mad": {
+                "mean": 23.9132,
+                "median": 24.6455,
+                "p95": 33.0097,
+                "max": 36.8096
+              },
+              "ncc_at_zero": {
+                "mean": 0.1434,
+                "median": 0.073,
+                "p95": 0.7948,
+                "max": 0.973,
+                "p05": -0.2787,
+                "min": -0.5052
+              },
+              "ncc_best": {
+                "mean": 0.7649,
+                "median": 0.9009,
+                "p95": 0.9855,
+                "max": 0.999,
+                "p05": 0.3791,
+                "min": 0.2589
+              },
+              "worst_flicker": {
+                "timeSec": 5.0667,
+                "prevTimeSec": 5.0,
+                "frameIdx": 61,
+                "landmarkId": "uv_seam_05",
+                "category": "uv_seam",
+                "label": "stern_quarter_uv_seam",
+                "flicker_mad": 36.8096,
+                "drift_px": 3.7114,
+                "dx_sub": 2.0858,
+                "dy_sub": -3.0698,
+                "ncc_at_zero": -0.3072,
+                "ncc_best": 0.9951,
+                "sx": 591.34,
+                "sy": 404.35,
+                "prev_sx": 593.45,
+                "prev_sy": 401.24
+              }
+            }
+          },
+          "by_landmark": [
+            {
+              "id": "plank_01",
+              "category": "plank",
+              "label": "starboard_aft_plank",
+              "valid_pairs": 30,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 4.1587,
+              "drift_px_p95": 6.7318,
+              "flicker_mad_mean": 26.4163,
+              "ncc_at_zero_mean": 0.0202
+            },
+            {
+              "id": "plank_02",
+              "category": "plank",
+              "label": "starboard_mid_aft_plank",
+              "valid_pairs": 30,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 5.6392,
+              "drift_px_p95": 6.1954,
+              "flicker_mad_mean": 26.6087,
+              "ncc_at_zero_mean": 0.0342
+            },
+            {
+              "id": "plank_03",
+              "category": "plank",
+              "label": "starboard_mid_fore_plank",
+              "valid_pairs": 29,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 3.8057,
+              "drift_px_p95": 6.5709,
+              "flicker_mad_mean": 22.8458,
+              "ncc_at_zero_mean": 0.1784
+            },
+            {
+              "id": "plank_04",
+              "category": "plank",
+              "label": "starboard_fore_plank",
+              "valid_pairs": 29,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 4.9868,
+              "drift_px_p95": 6.7363,
+              "flicker_mad_mean": 24.4934,
+              "ncc_at_zero_mean": 0.0997
+            },
+            {
+              "id": "plank_05",
+              "category": "plank",
+              "label": "port_aft_plank",
+              "valid_pairs": 25,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 4.7152,
+              "drift_px_p95": 6.7251,
+              "flicker_mad_mean": 26.9653,
+              "ncc_at_zero_mean": 0.0403
+            },
+            {
+              "id": "plank_06",
+              "category": "plank",
+              "label": "port_mid_aft_plank",
+              "valid_pairs": 25,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 4.6708,
+              "drift_px_p95": 7.5399,
+              "flicker_mad_mean": 23.0814,
+              "ncc_at_zero_mean": 0.1825
+            },
+            {
+              "id": "plank_07",
+              "category": "plank",
+              "label": "port_mid_fore_plank",
+              "valid_pairs": 26,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 4.4497,
+              "drift_px_p95": 7.0445,
+              "flicker_mad_mean": 22.6004,
+              "ncc_at_zero_mean": 0.2088
+            },
+            {
+              "id": "plank_08",
+              "category": "plank",
+              "label": "port_fore_plank",
+              "valid_pairs": 26,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 4.403,
+              "drift_px_p95": 6.9728,
+              "flicker_mad_mean": 27.2903,
+              "ncc_at_zero_mean": 0.0365
+            },
+            {
+              "id": "gunwale_01",
+              "category": "gunwale",
+              "label": "starboard_aft_gunwale",
+              "valid_pairs": 29,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 4.3117,
+              "drift_px_p95": 6.0151,
+              "flicker_mad_mean": 22.2686,
+              "ncc_at_zero_mean": 0.1849
+            },
+            {
+              "id": "gunwale_02",
+              "category": "gunwale",
+              "label": "starboard_mid_gunwale",
+              "valid_pairs": 29,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 5.5716,
+              "drift_px_p95": 6.1208,
+              "flicker_mad_mean": 21.3653,
+              "ncc_at_zero_mean": 0.366
+            },
+            {
+              "id": "gunwale_03",
+              "category": "gunwale",
+              "label": "starboard_fore_gunwale",
+              "valid_pairs": 29,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 4.6219,
+              "drift_px_p95": 6.7481,
+              "flicker_mad_mean": 25.9195,
+              "ncc_at_zero_mean": 0.02
+            },
+            {
+              "id": "gunwale_04",
+              "category": "gunwale",
+              "label": "port_aft_gunwale",
+              "valid_pairs": 27,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 4.5828,
+              "drift_px_p95": 6.7244,
+              "flicker_mad_mean": 25.5765,
+              "ncc_at_zero_mean": 0.039
+            },
+            {
+              "id": "gunwale_05",
+              "category": "gunwale",
+              "label": "port_mid_gunwale",
+              "valid_pairs": 23,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 4.5877,
+              "drift_px_p95": 6.4876,
+              "flicker_mad_mean": 22.6646,
+              "ncc_at_zero_mean": 0.2412
+            },
+            {
+              "id": "gunwale_06",
+              "category": "gunwale",
+              "label": "port_fore_gunwale",
+              "valid_pairs": 25,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 5.789,
+              "drift_px_p95": 7.0865,
+              "flicker_mad_mean": 26.2085,
+              "ncc_at_zero_mean": -0.0298
+            },
+            {
+              "id": "uv_seam_01",
+              "category": "uv_seam",
+              "label": "starboard_aft_uv_seam",
+              "valid_pairs": 30,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 4.4593,
+              "drift_px_p95": 6.3636,
+              "flicker_mad_mean": 24.9776,
+              "ncc_at_zero_mean": 0.0646
+            },
+            {
+              "id": "uv_seam_02",
+              "category": "uv_seam",
+              "label": "starboard_fore_uv_seam",
+              "valid_pairs": 29,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 3.3578,
+              "drift_px_p95": 6.3067,
+              "flicker_mad_mean": 26.1929,
+              "ncc_at_zero_mean": 0.0729
+            },
+            {
+              "id": "uv_seam_03",
+              "category": "uv_seam",
+              "label": "port_aft_uv_seam",
+              "valid_pairs": 27,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 4.3406,
+              "drift_px_p95": 6.4528,
+              "flicker_mad_mean": 24.8997,
+              "ncc_at_zero_mean": 0.1275
+            },
+            {
+              "id": "uv_seam_04",
+              "category": "uv_seam",
+              "label": "port_fore_uv_seam",
+              "valid_pairs": 25,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 4.8351,
+              "drift_px_p95": 6.7589,
+              "flicker_mad_mean": 23.7693,
+              "ncc_at_zero_mean": 0.1507
+            },
+            {
+              "id": "uv_seam_05",
+              "category": "uv_seam",
+              "label": "stern_quarter_uv_seam",
+              "valid_pairs": 29,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 4.341,
+              "drift_px_p95": 6.9701,
+              "flicker_mad_mean": 27.6797,
+              "ncc_at_zero_mean": -0.0321
+            },
+            {
+              "id": "uv_seam_06",
+              "category": "uv_seam",
+              "label": "bow_quarter_uv_seam",
+              "valid_pairs": 27,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 4.937,
+              "drift_px_p95": 7.4176,
+              "flicker_mad_mean": 26.1705,
+              "ncc_at_zero_mean": -0.0652
+            },
+            {
+              "id": "uv_seam_07",
+              "category": "uv_seam",
+              "label": "midship_deck_uv_seam",
+              "valid_pairs": 46,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 2.2596,
+              "drift_px_p95": 4.9658,
+              "flicker_mad_mean": 17.6785,
+              "ncc_at_zero_mean": 0.4205
+            },
+            {
+              "id": "uv_seam_08",
+              "category": "uv_seam",
+              "label": "aft_deck_uv_seam",
+              "valid_pairs": 20,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 3.1177,
+              "drift_px_p95": 4.0319,
+              "flicker_mad_mean": 23.6902,
+              "ncc_at_zero_mean": 0.2745
+            }
+          ]
+        },
+        "f3": {
+          "overall": {
+            "valid_pairs": 615,
+            "valid_frames": 75,
+            "low_contrast_skipped": 0,
+            "jacobian_fallback_count": 615,
+            "drift_px": {
+              "mean": 1.2567,
+              "median": 0.4276,
+              "p95": 6.0144,
+              "max": 8.4853
+            },
+            "flicker_mad": {
+              "mean": 13.6093,
+              "median": 10.8975,
+              "p95": 30.7443,
+              "max": 59.4326
+            },
+            "ncc_at_zero": {
+              "mean": 0.7939,
+              "median": 0.8551,
+              "p95": 0.9819,
+              "max": 0.9942,
+              "p05": 0.4143,
+              "min": -0.1341
+            },
+            "ncc_best": {
+              "mean": 0.8419,
+              "median": 0.8777,
+              "p95": 0.9823,
+              "max": 0.9947,
+              "p05": 0.577,
+              "min": 0.2745
+            },
+            "worst_flicker": {
+              "timeSec": 5.6,
+              "prevTimeSec": 5.5333,
+              "frameIdx": 69,
+              "landmarkId": "gunwale_02",
+              "category": "gunwale",
+              "label": "starboard_mid_gunwale",
+              "flicker_mad": 59.4326,
+              "drift_px": 3.6763,
+              "dx_sub": -0.6541,
+              "dy_sub": 3.6177,
+              "ncc_at_zero": 0.2783,
+              "ncc_best": 0.5028,
+              "sx": 738.15,
+              "sy": 434.08,
+              "prev_sx": 731.75,
+              "prev_sy": 433.59
+            },
+            "worst_drift": {
+              "timeSec": 2.8,
+              "prevTimeSec": 2.7333,
+              "frameIdx": 27,
+              "landmarkId": "gunwale_04",
+              "category": "gunwale",
+              "label": "port_aft_gunwale",
+              "flicker_mad": 30.2043,
+              "drift_px": 8.4853,
+              "dx_sub": -6.0,
+              "dy_sub": -6.0,
+              "ncc_at_zero": 0.0843,
+              "ncc_best": 0.509,
+              "sx": 689.59,
+              "sy": 438.79,
+              "prev_sx": 678.53,
+              "prev_sy": 441.3
+            }
+          },
+          "by_category": {
+            "plank": {
+              "valid_pairs": 220,
+              "valid_frames": 68,
+              "low_contrast_skipped": 0,
+              "drift_px": {
+                "mean": 0.669,
+                "median": 0.3928,
+                "p95": 1.3622,
+                "max": 8.4853
+              },
+              "flicker_mad": {
+                "mean": 8.9034,
+                "median": 8.8243,
+                "p95": 14.2862,
+                "max": 19.8223
+              },
+              "ncc_at_zero": {
+                "mean": 0.8245,
+                "median": 0.8613,
+                "p95": 0.9743,
+                "max": 0.9936,
+                "p05": 0.5818,
+                "min": 0.4
+              },
+              "ncc_best": {
+                "mean": 0.853,
+                "median": 0.8729,
+                "p95": 0.9743,
+                "max": 0.9936,
+                "p05": 0.6908,
+                "min": 0.4588
+              },
+              "worst_flicker": {
+                "timeSec": 4.1333,
+                "prevTimeSec": 4.0667,
+                "frameIdx": 47,
+                "landmarkId": "plank_08",
+                "category": "plank",
+                "label": "port_fore_plank",
+                "flicker_mad": 19.8223,
+                "drift_px": 0.5123,
+                "dx_sub": 0.2216,
+                "dy_sub": 0.4619,
+                "ncc_at_zero": 0.4588,
+                "ncc_best": 0.4588,
+                "sx": 717.08,
+                "sy": 473.05,
+                "prev_sx": 700.26,
+                "prev_sy": 473.73
+              }
+            },
+            "gunwale": {
+              "valid_pairs": 162,
+              "valid_frames": 75,
+              "low_contrast_skipped": 0,
+              "drift_px": {
+                "mean": 1.5137,
+                "median": 0.4724,
+                "p95": 6.4088,
+                "max": 8.4853
+              },
+              "flicker_mad": {
+                "mean": 21.3332,
+                "median": 20.7686,
+                "p95": 36.7301,
+                "max": 59.4326
+              },
+              "ncc_at_zero": {
+                "mean": 0.6689,
+                "median": 0.7053,
+                "p95": 0.9684,
+                "max": 0.9909,
+                "p05": 0.1759,
+                "min": -0.0437
+              },
+              "ncc_best": {
+                "mean": 0.7311,
+                "median": 0.761,
+                "p95": 0.9684,
+                "max": 0.9947,
+                "p05": 0.4244,
+                "min": 0.2745
+              },
+              "worst_flicker": {
+                "timeSec": 5.6,
+                "prevTimeSec": 5.5333,
+                "frameIdx": 69,
+                "landmarkId": "gunwale_02",
+                "category": "gunwale",
+                "label": "starboard_mid_gunwale",
+                "flicker_mad": 59.4326,
+                "drift_px": 3.6763,
+                "dx_sub": -0.6541,
+                "dy_sub": 3.6177,
+                "ncc_at_zero": 0.2783,
+                "ncc_best": 0.5028,
+                "sx": 738.15,
+                "sy": 434.08,
+                "prev_sx": 731.75,
+                "prev_sy": 433.59
+              }
+            },
+            "uv_seam": {
+              "valid_pairs": 233,
+              "valid_frames": 75,
+              "low_contrast_skipped": 0,
+              "drift_px": {
+                "mean": 1.633,
+                "median": 0.4487,
+                "p95": 6.0216,
+                "max": 8.4853
+              },
+              "flicker_mad": {
+                "mean": 12.6824,
+                "median": 10.0354,
+                "p95": 31.4792,
+                "max": 55.8189
+              },
+              "ncc_at_zero": {
+                "mean": 0.8519,
+                "median": 0.9227,
+                "p95": 0.987,
+                "max": 0.9942,
+                "p05": 0.4952,
+                "min": -0.1341
+              },
+              "ncc_best": {
+                "mean": 0.9085,
+                "median": 0.9413,
+                "p95": 0.9877,
+                "max": 0.9942,
+                "p05": 0.7392,
+                "min": 0.5171
+              },
+              "worst_flicker": {
+                "timeSec": 5.5333,
+                "prevTimeSec": 5.4667,
+                "frameIdx": 68,
+                "landmarkId": "uv_seam_07",
+                "category": "uv_seam",
+                "label": "midship_deck_uv_seam",
+                "flicker_mad": 55.8189,
+                "drift_px": 3.889,
+                "dx_sub": 3.0351,
+                "dy_sub": 2.4316,
+                "ncc_at_zero": 0.3122,
+                "ncc_best": 0.7815,
+                "sx": 734.87,
+                "sy": 432.32,
+                "prev_sx": 735.24,
+                "prev_sy": 432.1
+              }
+            }
+          },
+          "by_landmark": [
+            {
+              "id": "plank_01",
+              "category": "plank",
+              "label": "starboard_aft_plank",
+              "valid_pairs": 30,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 1.7683,
+              "drift_px_p95": 6.7319,
+              "flicker_mad_mean": 7.0282,
+              "ncc_at_zero_mean": 0.9001
+            },
+            {
+              "id": "plank_02",
+              "category": "plank",
+              "label": "starboard_mid_aft_plank",
+              "valid_pairs": 30,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 0.4183,
+              "drift_px_p95": 0.8042,
+              "flicker_mad_mean": 8.0552,
+              "ncc_at_zero_mean": 0.7883
+            },
+            {
+              "id": "plank_03",
+              "category": "plank",
+              "label": "starboard_mid_fore_plank",
+              "valid_pairs": 29,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 0.299,
+              "drift_px_p95": 0.6052,
+              "flicker_mad_mean": 7.8562,
+              "ncc_at_zero_mean": 0.9281
+            },
+            {
+              "id": "plank_04",
+              "category": "plank",
+              "label": "starboard_fore_plank",
+              "valid_pairs": 29,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 0.522,
+              "drift_px_p95": 1.193,
+              "flicker_mad_mean": 10.63,
+              "ncc_at_zero_mean": 0.7271
+            },
+            {
+              "id": "plank_05",
+              "category": "plank",
+              "label": "port_aft_plank",
+              "valid_pairs": 25,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 0.2946,
+              "drift_px_p95": 0.4455,
+              "flicker_mad_mean": 9.7278,
+              "ncc_at_zero_mean": 0.8638
+            },
+            {
+              "id": "plank_06",
+              "category": "plank",
+              "label": "port_mid_aft_plank",
+              "valid_pairs": 25,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 0.8969,
+              "drift_px_p95": 3.5648,
+              "flicker_mad_mean": 10.3681,
+              "ncc_at_zero_mean": 0.7334
+            },
+            {
+              "id": "plank_07",
+              "category": "plank",
+              "label": "port_mid_fore_plank",
+              "valid_pairs": 26,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 0.4693,
+              "drift_px_p95": 1.2718,
+              "flicker_mad_mean": 6.6069,
+              "ncc_at_zero_mean": 0.8876
+            },
+            {
+              "id": "plank_08",
+              "category": "plank",
+              "label": "port_fore_plank",
+              "valid_pairs": 26,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 0.6068,
+              "drift_px_p95": 1.221,
+              "flicker_mad_mean": 11.383,
+              "ncc_at_zero_mean": 0.7588
+            },
+            {
+              "id": "gunwale_01",
+              "category": "gunwale",
+              "label": "starboard_aft_gunwale",
+              "valid_pairs": 29,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 1.5004,
+              "drift_px_p95": 5.1296,
+              "flicker_mad_mean": 14.1149,
+              "ncc_at_zero_mean": 0.84
+            },
+            {
+              "id": "gunwale_02",
+              "category": "gunwale",
+              "label": "starboard_mid_gunwale",
+              "valid_pairs": 29,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 2.4229,
+              "drift_px_p95": 7.219,
+              "flicker_mad_mean": 28.1154,
+              "ncc_at_zero_mean": 0.5233
+            },
+            {
+              "id": "gunwale_03",
+              "category": "gunwale",
+              "label": "starboard_fore_gunwale",
+              "valid_pairs": 29,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 0.3034,
+              "drift_px_p95": 0.7213,
+              "flicker_mad_mean": 17.1188,
+              "ncc_at_zero_mean": 0.7875
+            },
+            {
+              "id": "gunwale_04",
+              "category": "gunwale",
+              "label": "port_aft_gunwale",
+              "valid_pairs": 27,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 1.1187,
+              "drift_px_p95": 6.4004,
+              "flicker_mad_mean": 20.2315,
+              "ncc_at_zero_mean": 0.68
+            },
+            {
+              "id": "gunwale_05",
+              "category": "gunwale",
+              "label": "port_mid_gunwale",
+              "valid_pairs": 23,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 2.1523,
+              "drift_px_p95": 6.5492,
+              "flicker_mad_mean": 27.6571,
+              "ncc_at_zero_mean": 0.5408
+            },
+            {
+              "id": "gunwale_06",
+              "category": "gunwale",
+              "label": "port_fore_gunwale",
+              "valid_pairs": 25,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 1.7177,
+              "drift_px_p95": 6.499,
+              "flicker_mad_mean": 22.0999,
+              "ncc_at_zero_mean": 0.6073
+            },
+            {
+              "id": "uv_seam_01",
+              "category": "uv_seam",
+              "label": "starboard_aft_uv_seam",
+              "valid_pairs": 30,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 0.7326,
+              "drift_px_p95": 3.3875,
+              "flicker_mad_mean": 11.0477,
+              "ncc_at_zero_mean": 0.8855
+            },
+            {
+              "id": "uv_seam_02",
+              "category": "uv_seam",
+              "label": "starboard_fore_uv_seam",
+              "valid_pairs": 29,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 0.6898,
+              "drift_px_p95": 3.0829,
+              "flicker_mad_mean": 5.8539,
+              "ncc_at_zero_mean": 0.9643
+            },
+            {
+              "id": "uv_seam_03",
+              "category": "uv_seam",
+              "label": "port_aft_uv_seam",
+              "valid_pairs": 27,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 0.4328,
+              "drift_px_p95": 1.2768,
+              "flicker_mad_mean": 8.3402,
+              "ncc_at_zero_mean": 0.8479
+            },
+            {
+              "id": "uv_seam_04",
+              "category": "uv_seam",
+              "label": "port_fore_uv_seam",
+              "valid_pairs": 25,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 0.2315,
+              "drift_px_p95": 0.5296,
+              "flicker_mad_mean": 7.7537,
+              "ncc_at_zero_mean": 0.8979
+            },
+            {
+              "id": "uv_seam_05",
+              "category": "uv_seam",
+              "label": "stern_quarter_uv_seam",
+              "valid_pairs": 29,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 3.0009,
+              "drift_px_p95": 6.0811,
+              "flicker_mad_mean": 12.277,
+              "ncc_at_zero_mean": 0.8106
+            },
+            {
+              "id": "uv_seam_06",
+              "category": "uv_seam",
+              "label": "bow_quarter_uv_seam",
+              "valid_pairs": 27,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 0.7034,
+              "drift_px_p95": 2.7192,
+              "flicker_mad_mean": 10.6578,
+              "ncc_at_zero_mean": 0.9287
+            },
+            {
+              "id": "uv_seam_07",
+              "category": "uv_seam",
+              "label": "midship_deck_uv_seam",
+              "valid_pairs": 46,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 3.7724,
+              "drift_px_p95": 6.133,
+              "flicker_mad_mean": 22.8416,
+              "ncc_at_zero_mean": 0.7332
+            },
+            {
+              "id": "uv_seam_08",
+              "category": "uv_seam",
+              "label": "aft_deck_uv_seam",
+              "valid_pairs": 20,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 2.0749,
+              "drift_px_p95": 6.0072,
+              "flicker_mad_mean": 17.013,
+              "ncc_at_zero_mean": 0.8151
+            }
+          ]
+        },
+        "f1": {
+          "overall": {
+            "valid_pairs": 615,
+            "valid_frames": 75,
+            "low_contrast_skipped": 0,
+            "jacobian_fallback_count": 615,
+            "drift_px": {
+              "mean": 1.2919,
+              "median": 0.4408,
+              "p95": 6.0107,
+              "max": 8.4853
+            },
+            "flicker_mad": {
+              "mean": 13.5355,
+              "median": 10.8844,
+              "p95": 30.2323,
+              "max": 58.3282
+            },
+            "ncc_at_zero": {
+              "mean": 0.7926,
+              "median": 0.8498,
+              "p95": 0.9818,
+              "max": 0.9949,
+              "p05": 0.4078,
+              "min": -0.0887
+            },
+            "ncc_best": {
+              "mean": 0.8426,
+              "median": 0.8809,
+              "p95": 0.9831,
+              "max": 0.9949,
+              "p05": 0.5812,
+              "min": 0.2955
+            },
+            "worst_flicker": {
+              "timeSec": 5.6,
+              "prevTimeSec": 5.5333,
+              "frameIdx": 69,
+              "landmarkId": "gunwale_02",
+              "category": "gunwale",
+              "label": "starboard_mid_gunwale",
+              "flicker_mad": 58.3282,
+              "drift_px": 3.7821,
+              "dx_sub": -0.656,
+              "dy_sub": 3.7248,
+              "ncc_at_zero": 0.2732,
+              "ncc_best": 0.5126,
+              "sx": 738.15,
+              "sy": 434.08,
+              "prev_sx": 731.75,
+              "prev_sy": 433.59
+            },
+            "worst_drift": {
+              "timeSec": 2.8,
+              "prevTimeSec": 2.7333,
+              "frameIdx": 27,
+              "landmarkId": "gunwale_04",
+              "category": "gunwale",
+              "label": "port_aft_gunwale",
+              "flicker_mad": 29.5199,
+              "drift_px": 8.4853,
+              "dx_sub": -6.0,
+              "dy_sub": -6.0,
+              "ncc_at_zero": 0.0939,
+              "ncc_best": 0.4724,
+              "sx": 689.59,
+              "sy": 438.79,
+              "prev_sx": 678.53,
+              "prev_sy": 441.3
+            }
+          },
+          "by_category": {
+            "plank": {
+              "valid_pairs": 220,
+              "valid_frames": 68,
+              "low_contrast_skipped": 0,
+              "drift_px": {
+                "mean": 0.6885,
+                "median": 0.4057,
+                "p95": 2.1776,
+                "max": 8.4853
+              },
+              "flicker_mad": {
+                "mean": 8.9443,
+                "median": 8.8418,
+                "p95": 14.2424,
+                "max": 20.0105
+              },
+              "ncc_at_zero": {
+                "mean": 0.8227,
+                "median": 0.8592,
+                "p95": 0.9736,
+                "max": 0.9915,
+                "p05": 0.5833,
+                "min": 0.4082
+              },
+              "ncc_best": {
+                "mean": 0.8507,
+                "median": 0.8699,
+                "p95": 0.9736,
+                "max": 0.9915,
+                "p05": 0.6734,
+                "min": 0.4346
+              },
+              "worst_flicker": {
+                "timeSec": 4.1333,
+                "prevTimeSec": 4.0667,
+                "frameIdx": 47,
+                "landmarkId": "plank_08",
+                "category": "plank",
+                "label": "port_fore_plank",
+                "flicker_mad": 20.0105,
+                "drift_px": 0.5016,
+                "dx_sub": 0.2835,
+                "dy_sub": 0.4138,
+                "ncc_at_zero": 0.4346,
+                "ncc_best": 0.4346,
+                "sx": 717.08,
+                "sy": 473.05,
+                "prev_sx": 700.26,
+                "prev_sy": 473.73
+              }
+            },
+            "gunwale": {
+              "valid_pairs": 162,
+              "valid_frames": 75,
+              "low_contrast_skipped": 0,
+              "drift_px": {
+                "mean": 1.5741,
+                "median": 0.481,
+                "p95": 6.4192,
+                "max": 8.4853
+              },
+              "flicker_mad": {
+                "mean": 21.2508,
+                "median": 20.6557,
+                "p95": 37.0757,
+                "max": 58.3282
+              },
+              "ncc_at_zero": {
+                "mean": 0.668,
+                "median": 0.7191,
+                "p95": 0.9676,
+                "max": 0.9903,
+                "p05": 0.1754,
+                "min": -0.0766
+              },
+              "ncc_best": {
+                "mean": 0.7333,
+                "median": 0.7637,
+                "p95": 0.9676,
+                "max": 0.9946,
+                "p05": 0.4466,
+                "min": 0.2955
+              },
+              "worst_flicker": {
+                "timeSec": 5.6,
+                "prevTimeSec": 5.5333,
+                "frameIdx": 69,
+                "landmarkId": "gunwale_02",
+                "category": "gunwale",
+                "label": "starboard_mid_gunwale",
+                "flicker_mad": 58.3282,
+                "drift_px": 3.7821,
+                "dx_sub": -0.656,
+                "dy_sub": 3.7248,
+                "ncc_at_zero": 0.2732,
+                "ncc_best": 0.5126,
+                "sx": 738.15,
+                "sy": 434.08,
+                "prev_sx": 731.75,
+                "prev_sy": 433.59
+              }
+            },
+            "uv_seam": {
+              "valid_pairs": 233,
+              "valid_frames": 75,
+              "low_contrast_skipped": 0,
+              "drift_px": {
+                "mean": 1.6655,
+                "median": 0.4781,
+                "p95": 6.0162,
+                "max": 8.4853
+              },
+              "flicker_mad": {
+                "mean": 12.5064,
+                "median": 9.9423,
+                "p95": 30.3115,
+                "max": 55.1982
+              },
+              "ncc_at_zero": {
+                "mean": 0.8508,
+                "median": 0.922,
+                "p95": 0.9872,
+                "max": 0.9949,
+                "p05": 0.48,
+                "min": -0.0887
+              },
+              "ncc_best": {
+                "mean": 0.9109,
+                "median": 0.9442,
+                "p95": 0.9888,
+                "max": 0.9949,
+                "p05": 0.7441,
+                "min": 0.5222
+              },
+              "worst_flicker": {
+                "timeSec": 5.5333,
+                "prevTimeSec": 5.4667,
+                "frameIdx": 68,
+                "landmarkId": "uv_seam_07",
+                "category": "uv_seam",
+                "label": "midship_deck_uv_seam",
+                "flicker_mad": 55.1982,
+                "drift_px": 4.1616,
+                "dx_sub": 3.2542,
+                "dy_sub": 2.594,
+                "ncc_at_zero": 0.3125,
+                "ncc_best": 0.7876,
+                "sx": 734.87,
+                "sy": 432.32,
+                "prev_sx": 735.24,
+                "prev_sy": 432.1
+              }
+            }
+          },
+          "by_landmark": [
+            {
+              "id": "plank_01",
+              "category": "plank",
+              "label": "starboard_aft_plank",
+              "valid_pairs": 30,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 1.9001,
+              "drift_px_p95": 6.6071,
+              "flicker_mad_mean": 7.1514,
+              "ncc_at_zero_mean": 0.9173
+            },
+            {
+              "id": "plank_02",
+              "category": "plank",
+              "label": "starboard_mid_aft_plank",
+              "valid_pairs": 30,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 0.4142,
+              "drift_px_p95": 0.7826,
+              "flicker_mad_mean": 8.0826,
+              "ncc_at_zero_mean": 0.7914
+            },
+            {
+              "id": "plank_03",
+              "category": "plank",
+              "label": "starboard_mid_fore_plank",
+              "valid_pairs": 29,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 0.2986,
+              "drift_px_p95": 0.6016,
+              "flicker_mad_mean": 7.8877,
+              "ncc_at_zero_mean": 0.9261
+            },
+            {
+              "id": "plank_04",
+              "category": "plank",
+              "label": "starboard_fore_plank",
+              "valid_pairs": 29,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 0.5261,
+              "drift_px_p95": 1.2047,
+              "flicker_mad_mean": 10.582,
+              "ncc_at_zero_mean": 0.7185
+            },
+            {
+              "id": "plank_05",
+              "category": "plank",
+              "label": "port_aft_plank",
+              "valid_pairs": 25,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 0.2881,
+              "drift_px_p95": 0.4382,
+              "flicker_mad_mean": 9.7695,
+              "ncc_at_zero_mean": 0.8659
+            },
+            {
+              "id": "plank_06",
+              "category": "plank",
+              "label": "port_mid_aft_plank",
+              "valid_pairs": 25,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 0.8964,
+              "drift_px_p95": 3.566,
+              "flicker_mad_mean": 10.5421,
+              "ncc_at_zero_mean": 0.7289
+            },
+            {
+              "id": "plank_07",
+              "category": "plank",
+              "label": "port_mid_fore_plank",
+              "valid_pairs": 26,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 0.4824,
+              "drift_px_p95": 1.2684,
+              "flicker_mad_mean": 6.6169,
+              "ncc_at_zero_mean": 0.8681
+            },
+            {
+              "id": "plank_08",
+              "category": "plank",
+              "label": "port_fore_plank",
+              "valid_pairs": 26,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 0.6137,
+              "drift_px_p95": 1.2104,
+              "flicker_mad_mean": 11.3566,
+              "ncc_at_zero_mean": 0.7535
+            },
+            {
+              "id": "gunwale_01",
+              "category": "gunwale",
+              "label": "starboard_aft_gunwale",
+              "valid_pairs": 29,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 1.4989,
+              "drift_px_p95": 5.4096,
+              "flicker_mad_mean": 13.962,
+              "ncc_at_zero_mean": 0.8401
+            },
+            {
+              "id": "gunwale_02",
+              "category": "gunwale",
+              "label": "starboard_mid_gunwale",
+              "valid_pairs": 29,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 2.7013,
+              "drift_px_p95": 7.9482,
+              "flicker_mad_mean": 28.1265,
+              "ncc_at_zero_mean": 0.5041
+            },
+            {
+              "id": "gunwale_03",
+              "category": "gunwale",
+              "label": "starboard_fore_gunwale",
+              "valid_pairs": 29,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 0.2777,
+              "drift_px_p95": 0.6532,
+              "flicker_mad_mean": 17.1175,
+              "ncc_at_zero_mean": 0.7892
+            },
+            {
+              "id": "gunwale_04",
+              "category": "gunwale",
+              "label": "port_aft_gunwale",
+              "valid_pairs": 27,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 1.0542,
+              "drift_px_p95": 5.6224,
+              "flicker_mad_mean": 20.2059,
+              "ncc_at_zero_mean": 0.6878
+            },
+            {
+              "id": "gunwale_05",
+              "category": "gunwale",
+              "label": "port_mid_gunwale",
+              "valid_pairs": 23,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 2.156,
+              "drift_px_p95": 6.5615,
+              "flicker_mad_mean": 27.7146,
+              "ncc_at_zero_mean": 0.5441
+            },
+            {
+              "id": "gunwale_06",
+              "category": "gunwale",
+              "label": "port_fore_gunwale",
+              "valid_pairs": 25,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 1.8841,
+              "drift_px_p95": 6.5314,
+              "flicker_mad_mean": 21.7063,
+              "ncc_at_zero_mean": 0.6105
+            },
+            {
+              "id": "uv_seam_01",
+              "category": "uv_seam",
+              "label": "starboard_aft_uv_seam",
+              "valid_pairs": 30,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 0.7442,
+              "drift_px_p95": 3.4911,
+              "flicker_mad_mean": 10.8676,
+              "ncc_at_zero_mean": 0.882
+            },
+            {
+              "id": "uv_seam_02",
+              "category": "uv_seam",
+              "label": "starboard_fore_uv_seam",
+              "valid_pairs": 29,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 0.7044,
+              "drift_px_p95": 3.1302,
+              "flicker_mad_mean": 5.8533,
+              "ncc_at_zero_mean": 0.9632
+            },
+            {
+              "id": "uv_seam_03",
+              "category": "uv_seam",
+              "label": "port_aft_uv_seam",
+              "valid_pairs": 27,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 0.4441,
+              "drift_px_p95": 1.286,
+              "flicker_mad_mean": 8.1329,
+              "ncc_at_zero_mean": 0.8441
+            },
+            {
+              "id": "uv_seam_04",
+              "category": "uv_seam",
+              "label": "port_fore_uv_seam",
+              "valid_pairs": 25,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 0.2469,
+              "drift_px_p95": 0.5485,
+              "flicker_mad_mean": 7.7292,
+              "ncc_at_zero_mean": 0.9008
+            },
+            {
+              "id": "uv_seam_05",
+              "category": "uv_seam",
+              "label": "stern_quarter_uv_seam",
+              "valid_pairs": 29,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 3.0014,
+              "drift_px_p95": 6.0397,
+              "flicker_mad_mean": 11.9806,
+              "ncc_at_zero_mean": 0.8172
+            },
+            {
+              "id": "uv_seam_06",
+              "category": "uv_seam",
+              "label": "bow_quarter_uv_seam",
+              "valid_pairs": 27,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 0.7018,
+              "drift_px_p95": 2.5934,
+              "flicker_mad_mean": 10.3305,
+              "ncc_at_zero_mean": 0.9368
+            },
+            {
+              "id": "uv_seam_07",
+              "category": "uv_seam",
+              "label": "midship_deck_uv_seam",
+              "valid_pairs": 46,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 3.8364,
+              "drift_px_p95": 6.1155,
+              "flicker_mad_mean": 22.6666,
+              "ncc_at_zero_mean": 0.7247
+            },
+            {
+              "id": "uv_seam_08",
+              "category": "uv_seam",
+              "label": "aft_deck_uv_seam",
+              "valid_pairs": 20,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 2.2346,
+              "drift_px_p95": 6.01,
+              "flicker_mad_mean": 16.8186,
+              "ncc_at_zero_mean": 0.8103
+            }
+          ]
+        },
+        "f0_off": {
+          "overall": {
+            "valid_pairs": 615,
+            "valid_frames": 75,
+            "low_contrast_skipped": 0,
+            "jacobian_fallback_count": 615,
+            "drift_px": {
+              "mean": 1.3235,
+              "median": 0.4586,
+              "p95": 6.0313,
+              "max": 8.4853
+            },
+            "flicker_mad": {
+              "mean": 14.4877,
+              "median": 11.2956,
+              "p95": 33.1517,
+              "max": 60.6106
+            },
+            "ncc_at_zero": {
+              "mean": 0.7895,
+              "median": 0.847,
+              "p95": 0.9835,
+              "max": 0.9949,
+              "p05": 0.3652,
+              "min": -0.2326
+            },
+            "ncc_best": {
+              "mean": 0.842,
+              "median": 0.8812,
+              "p95": 0.984,
+              "max": 0.995,
+              "p05": 0.5736,
+              "min": 0.2716
+            },
+            "worst_flicker": {
+              "timeSec": 5.6,
+              "prevTimeSec": 5.5333,
+              "frameIdx": 69,
+              "landmarkId": "gunwale_02",
+              "category": "gunwale",
+              "label": "starboard_mid_gunwale",
+              "flicker_mad": 60.6106,
+              "drift_px": 3.6887,
+              "dx_sub": -0.6133,
+              "dy_sub": 3.6374,
+              "ncc_at_zero": 0.259,
+              "ncc_best": 0.4906,
+              "sx": 738.15,
+              "sy": 434.08,
+              "prev_sx": 731.75,
+              "prev_sy": 433.59
+            },
+            "worst_drift": {
+              "timeSec": 2.8,
+              "prevTimeSec": 2.7333,
+              "frameIdx": 27,
+              "landmarkId": "gunwale_04",
+              "category": "gunwale",
+              "label": "port_aft_gunwale",
+              "flicker_mad": 33.3848,
+              "drift_px": 8.4853,
+              "dx_sub": -6.0,
+              "dy_sub": -6.0,
+              "ncc_at_zero": 0.0538,
+              "ncc_best": 0.5277,
+              "sx": 689.59,
+              "sy": 438.79,
+              "prev_sx": 678.53,
+              "prev_sy": 441.3
+            }
+          },
+          "by_category": {
+            "plank": {
+              "valid_pairs": 220,
+              "valid_frames": 68,
+              "low_contrast_skipped": 0,
+              "drift_px": {
+                "mean": 0.7133,
+                "median": 0.4139,
+                "p95": 2.2031,
+                "max": 8.4853
+              },
+              "flicker_mad": {
+                "mean": 9.3576,
+                "median": 9.1409,
+                "p95": 15.1003,
+                "max": 22.0785
+              },
+              "ncc_at_zero": {
+                "mean": 0.8248,
+                "median": 0.86,
+                "p95": 0.9769,
+                "max": 0.9912,
+                "p05": 0.5842,
+                "min": 0.4013
+              },
+              "ncc_best": {
+                "mean": 0.8514,
+                "median": 0.8704,
+                "p95": 0.9769,
+                "max": 0.9912,
+                "p05": 0.6713,
+                "min": 0.4162
+              },
+              "worst_flicker": {
+                "timeSec": 4.1333,
+                "prevTimeSec": 4.0667,
+                "frameIdx": 47,
+                "landmarkId": "plank_08",
+                "category": "plank",
+                "label": "port_fore_plank",
+                "flicker_mad": 22.0785,
+                "drift_px": 0.5267,
+                "dx_sub": -0.1043,
+                "dy_sub": 0.5163,
+                "ncc_at_zero": 0.4235,
+                "ncc_best": 0.4265,
+                "sx": 717.08,
+                "sy": 473.05,
+                "prev_sx": 700.26,
+                "prev_sy": 473.73
+              }
+            },
+            "gunwale": {
+              "valid_pairs": 162,
+              "valid_frames": 75,
+              "low_contrast_skipped": 0,
+              "drift_px": {
+                "mean": 1.6264,
+                "median": 0.583,
+                "p95": 6.3351,
+                "max": 8.4853
+              },
+              "flicker_mad": {
+                "mean": 23.1245,
+                "median": 22.5657,
+                "p95": 40.0589,
+                "max": 60.6106
+              },
+              "ncc_at_zero": {
+                "mean": 0.6535,
+                "median": 0.712,
+                "p95": 0.9638,
+                "max": 0.9904,
+                "p05": 0.1509,
+                "min": -0.0455
+              },
+              "ncc_best": {
+                "mean": 0.7266,
+                "median": 0.7531,
+                "p95": 0.9649,
+                "max": 0.995,
+                "p05": 0.4073,
+                "min": 0.2716
+              },
+              "worst_flicker": {
+                "timeSec": 5.6,
+                "prevTimeSec": 5.5333,
+                "frameIdx": 69,
+                "landmarkId": "gunwale_02",
+                "category": "gunwale",
+                "label": "starboard_mid_gunwale",
+                "flicker_mad": 60.6106,
+                "drift_px": 3.6887,
+                "dx_sub": -0.6133,
+                "dy_sub": 3.6374,
+                "ncc_at_zero": 0.259,
+                "ncc_best": 0.4906,
+                "sx": 738.15,
+                "sy": 434.08,
+                "prev_sx": 731.75,
+                "prev_sy": 433.59
+              }
+            },
+            "uv_seam": {
+              "valid_pairs": 233,
+              "valid_frames": 75,
+              "low_contrast_skipped": 0,
+              "drift_px": {
+                "mean": 1.689,
+                "median": 0.5037,
+                "p95": 6.0316,
+                "max": 8.4853
+              },
+              "flicker_mad": {
+                "mean": 13.3266,
+                "median": 10.3012,
+                "p95": 32.9015,
+                "max": 59.0248
+              },
+              "ncc_at_zero": {
+                "mean": 0.8509,
+                "median": 0.922,
+                "p95": 0.9886,
+                "max": 0.9949,
+                "p05": 0.4608,
+                "min": -0.2326
+              },
+              "ncc_best": {
+                "mean": 0.9134,
+                "median": 0.9456,
+                "p95": 0.9898,
+                "max": 0.9949,
+                "p05": 0.757,
+                "min": 0.5081
+              },
+              "worst_flicker": {
+                "timeSec": 5.5333,
+                "prevTimeSec": 5.4667,
+                "frameIdx": 68,
+                "landmarkId": "uv_seam_07",
+                "category": "uv_seam",
+                "label": "midship_deck_uv_seam",
+                "flicker_mad": 59.0248,
+                "drift_px": 4.2131,
+                "dx_sub": 3.1747,
+                "dy_sub": 2.7698,
+                "ncc_at_zero": 0.3068,
+                "ncc_best": 0.775,
+                "sx": 734.87,
+                "sy": 432.32,
+                "prev_sx": 735.24,
+                "prev_sy": 432.1
+              }
+            }
+          },
+          "by_landmark": [
+            {
+              "id": "plank_01",
+              "category": "plank",
+              "label": "starboard_aft_plank",
+              "valid_pairs": 30,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 1.8734,
+              "drift_px_p95": 6.9723,
+              "flicker_mad_mean": 7.3329,
+              "ncc_at_zero_mean": 0.9158
+            },
+            {
+              "id": "plank_02",
+              "category": "plank",
+              "label": "starboard_mid_aft_plank",
+              "valid_pairs": 30,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 0.4045,
+              "drift_px_p95": 0.759,
+              "flicker_mad_mean": 8.1113,
+              "ncc_at_zero_mean": 0.8032
+            },
+            {
+              "id": "plank_03",
+              "category": "plank",
+              "label": "starboard_mid_fore_plank",
+              "valid_pairs": 29,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 0.3202,
+              "drift_px_p95": 0.6579,
+              "flicker_mad_mean": 8.3733,
+              "ncc_at_zero_mean": 0.9294
+            },
+            {
+              "id": "plank_04",
+              "category": "plank",
+              "label": "starboard_fore_plank",
+              "valid_pairs": 29,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 0.5576,
+              "drift_px_p95": 1.3505,
+              "flicker_mad_mean": 11.2196,
+              "ncc_at_zero_mean": 0.7256
+            },
+            {
+              "id": "plank_05",
+              "category": "plank",
+              "label": "port_aft_plank",
+              "valid_pairs": 25,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 0.3156,
+              "drift_px_p95": 0.4301,
+              "flicker_mad_mean": 10.1772,
+              "ncc_at_zero_mean": 0.8595
+            },
+            {
+              "id": "plank_06",
+              "category": "plank",
+              "label": "port_mid_aft_plank",
+              "valid_pairs": 25,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 1.0607,
+              "drift_px_p95": 4.5973,
+              "flicker_mad_mean": 11.1615,
+              "ncc_at_zero_mean": 0.7242
+            },
+            {
+              "id": "plank_07",
+              "category": "plank",
+              "label": "port_mid_fore_plank",
+              "valid_pairs": 26,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 0.4664,
+              "drift_px_p95": 1.2906,
+              "flicker_mad_mean": 6.8225,
+              "ncc_at_zero_mean": 0.8712
+            },
+            {
+              "id": "plank_08",
+              "category": "plank",
+              "label": "port_fore_plank",
+              "valid_pairs": 26,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 0.6381,
+              "drift_px_p95": 1.2315,
+              "flicker_mad_mean": 12.165,
+              "ncc_at_zero_mean": 0.7556
+            },
+            {
+              "id": "gunwale_01",
+              "category": "gunwale",
+              "label": "starboard_aft_gunwale",
+              "valid_pairs": 29,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 1.7035,
+              "drift_px_p95": 6.2643,
+              "flicker_mad_mean": 14.6254,
+              "ncc_at_zero_mean": 0.8402
+            },
+            {
+              "id": "gunwale_02",
+              "category": "gunwale",
+              "label": "starboard_mid_gunwale",
+              "valid_pairs": 29,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 2.8281,
+              "drift_px_p95": 7.7859,
+              "flicker_mad_mean": 30.5918,
+              "ncc_at_zero_mean": 0.4666
+            },
+            {
+              "id": "gunwale_03",
+              "category": "gunwale",
+              "label": "starboard_fore_gunwale",
+              "valid_pairs": 29,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 0.3214,
+              "drift_px_p95": 0.7422,
+              "flicker_mad_mean": 18.8075,
+              "ncc_at_zero_mean": 0.7777
+            },
+            {
+              "id": "gunwale_04",
+              "category": "gunwale",
+              "label": "port_aft_gunwale",
+              "valid_pairs": 27,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 1.0718,
+              "drift_px_p95": 5.6539,
+              "flicker_mad_mean": 22.4015,
+              "ncc_at_zero_mean": 0.679
+            },
+            {
+              "id": "gunwale_05",
+              "category": "gunwale",
+              "label": "port_mid_gunwale",
+              "valid_pairs": 23,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 2.0946,
+              "drift_px_p95": 6.1029,
+              "flicker_mad_mean": 30.4322,
+              "ncc_at_zero_mean": 0.5381
+            },
+            {
+              "id": "gunwale_06",
+              "category": "gunwale",
+              "label": "port_fore_gunwale",
+              "valid_pairs": 25,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 1.8249,
+              "drift_px_p95": 6.0302,
+              "flicker_mad_mean": 23.3869,
+              "ncc_at_zero_mean": 0.5883
+            },
+            {
+              "id": "uv_seam_01",
+              "category": "uv_seam",
+              "label": "starboard_aft_uv_seam",
+              "valid_pairs": 30,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 0.6681,
+              "drift_px_p95": 2.4122,
+              "flicker_mad_mean": 11.2808,
+              "ncc_at_zero_mean": 0.895
+            },
+            {
+              "id": "uv_seam_02",
+              "category": "uv_seam",
+              "label": "starboard_fore_uv_seam",
+              "valid_pairs": 29,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 0.7233,
+              "drift_px_p95": 2.7713,
+              "flicker_mad_mean": 6.132,
+              "ncc_at_zero_mean": 0.9668
+            },
+            {
+              "id": "uv_seam_03",
+              "category": "uv_seam",
+              "label": "port_aft_uv_seam",
+              "valid_pairs": 27,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 0.4417,
+              "drift_px_p95": 1.2805,
+              "flicker_mad_mean": 8.5348,
+              "ncc_at_zero_mean": 0.8454
+            },
+            {
+              "id": "uv_seam_04",
+              "category": "uv_seam",
+              "label": "port_fore_uv_seam",
+              "valid_pairs": 25,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 0.2519,
+              "drift_px_p95": 0.6047,
+              "flicker_mad_mean": 8.1219,
+              "ncc_at_zero_mean": 0.8996
+            },
+            {
+              "id": "uv_seam_05",
+              "category": "uv_seam",
+              "label": "stern_quarter_uv_seam",
+              "valid_pairs": 29,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 3.1869,
+              "drift_px_p95": 6.0781,
+              "flicker_mad_mean": 12.5764,
+              "ncc_at_zero_mean": 0.831
+            },
+            {
+              "id": "uv_seam_06",
+              "category": "uv_seam",
+              "label": "bow_quarter_uv_seam",
+              "valid_pairs": 27,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 0.715,
+              "drift_px_p95": 2.7118,
+              "flicker_mad_mean": 11.1572,
+              "ncc_at_zero_mean": 0.9386
+            },
+            {
+              "id": "uv_seam_07",
+              "category": "uv_seam",
+              "label": "midship_deck_uv_seam",
+              "valid_pairs": 46,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 3.9576,
+              "drift_px_p95": 6.4158,
+              "flicker_mad_mean": 24.4797,
+              "ncc_at_zero_mean": 0.7049
+            },
+            {
+              "id": "uv_seam_08",
+              "category": "uv_seam",
+              "label": "aft_deck_uv_seam",
+              "valid_pairs": 20,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 2.0261,
+              "drift_px_p95": 6.013,
+              "flicker_mad_mean": 18.167,
+              "ncc_at_zero_mean": 0.8092
+            }
+          ]
+        },
+        "f0_on": {
+          "overall": {
+            "valid_pairs": 615,
+            "valid_frames": 75,
+            "low_contrast_skipped": 0,
+            "jacobian_fallback_count": 615,
+            "drift_px": {
+              "mean": 1.3534,
+              "median": 0.4966,
+              "p95": 6.0196,
+              "max": 8.4853
+            },
+            "flicker_mad": {
+              "mean": 15.0398,
+              "median": 11.5447,
+              "p95": 33.392,
+              "max": 61.6725
+            },
+            "ncc_at_zero": {
+              "mean": 0.7761,
+              "median": 0.83,
+              "p95": 0.9768,
+              "max": 0.9905,
+              "p05": 0.351,
+              "min": -0.2384
+            },
+            "ncc_best": {
+              "mean": 0.8311,
+              "median": 0.8685,
+              "p95": 0.9777,
+              "max": 0.9946,
+              "p05": 0.5621,
+              "min": 0.2694
+            },
+            "worst_flicker": {
+              "timeSec": 5.6,
+              "prevTimeSec": 5.5333,
+              "frameIdx": 69,
+              "landmarkId": "gunwale_02",
+              "category": "gunwale",
+              "label": "starboard_mid_gunwale",
+              "flicker_mad": 61.6725,
+              "drift_px": 3.8152,
+              "dx_sub": -0.6506,
+              "dy_sub": 3.7594,
+              "ncc_at_zero": 0.2383,
+              "ncc_best": 0.4801,
+              "sx": 738.15,
+              "sy": 434.08,
+              "prev_sx": 731.75,
+              "prev_sy": 433.59
+            },
+            "worst_drift": {
+              "timeSec": 2.8,
+              "prevTimeSec": 2.7333,
+              "frameIdx": 27,
+              "landmarkId": "gunwale_04",
+              "category": "gunwale",
+              "label": "port_aft_gunwale",
+              "flicker_mad": 33.8374,
+              "drift_px": 8.4853,
+              "dx_sub": -6.0,
+              "dy_sub": -6.0,
+              "ncc_at_zero": 0.0596,
+              "ncc_best": 0.5217,
+              "sx": 689.59,
+              "sy": 438.79,
+              "prev_sx": 678.53,
+              "prev_sy": 441.3
+            }
+          },
+          "by_category": {
+            "plank": {
+              "valid_pairs": 220,
+              "valid_frames": 68,
+              "low_contrast_skipped": 0,
+              "drift_px": {
+                "mean": 0.8152,
+                "median": 0.4331,
+                "p95": 3.6536,
+                "max": 8.4853
+              },
+              "flicker_mad": {
+                "mean": 9.9676,
+                "median": 9.7365,
+                "p95": 15.5731,
+                "max": 22.3451
+              },
+              "ncc_at_zero": {
+                "mean": 0.798,
+                "median": 0.83,
+                "p95": 0.9716,
+                "max": 0.9859,
+                "p05": 0.5353,
+                "min": 0.3423
+              },
+              "ncc_best": {
+                "mean": 0.8306,
+                "median": 0.8481,
+                "p95": 0.9716,
+                "max": 0.9859,
+                "p05": 0.6402,
+                "min": 0.426
+              },
+              "worst_flicker": {
+                "timeSec": 4.1333,
+                "prevTimeSec": 4.0667,
+                "frameIdx": 47,
+                "landmarkId": "plank_08",
+                "category": "plank",
+                "label": "port_fore_plank",
+                "flicker_mad": 22.3451,
+                "drift_px": 0.5611,
+                "dx_sub": -0.0728,
+                "dy_sub": 0.5564,
+                "ncc_at_zero": 0.4211,
+                "ncc_best": 0.431,
+                "sx": 717.08,
+                "sy": 473.05,
+                "prev_sx": 700.26,
+                "prev_sy": 473.73
+              }
+            },
+            "gunwale": {
+              "valid_pairs": 162,
+              "valid_frames": 75,
+              "low_contrast_skipped": 0,
+              "drift_px": {
+                "mean": 1.6298,
+                "median": 0.5968,
+                "p95": 6.3369,
+                "max": 8.4853
+              },
+              "flicker_mad": {
+                "mean": 23.3853,
+                "median": 22.9061,
+                "p95": 39.9457,
+                "max": 61.6725
+              },
+              "ncc_at_zero": {
+                "mean": 0.6512,
+                "median": 0.7114,
+                "p95": 0.9652,
+                "max": 0.9901,
+                "p05": 0.1473,
+                "min": -0.0519
+              },
+              "ncc_best": {
+                "mean": 0.724,
+                "median": 0.7515,
+                "p95": 0.9653,
+                "max": 0.9946,
+                "p05": 0.3901,
+                "min": 0.2694
+              },
+              "worst_flicker": {
+                "timeSec": 5.6,
+                "prevTimeSec": 5.5333,
+                "frameIdx": 69,
+                "landmarkId": "gunwale_02",
+                "category": "gunwale",
+                "label": "starboard_mid_gunwale",
+                "flicker_mad": 61.6725,
+                "drift_px": 3.8152,
+                "dx_sub": -0.6506,
+                "dy_sub": 3.7594,
+                "ncc_at_zero": 0.2383,
+                "ncc_best": 0.4801,
+                "sx": 738.15,
+                "sy": 434.08,
+                "prev_sx": 731.75,
+                "prev_sy": 433.59
+              }
+            },
+            "uv_seam": {
+              "valid_pairs": 233,
+              "valid_frames": 75,
+              "low_contrast_skipped": 0,
+              "drift_px": {
+                "mean": 1.6694,
+                "median": 0.5718,
+                "p95": 6.0122,
+                "max": 8.4853
+              },
+              "flicker_mad": {
+                "mean": 14.0266,
+                "median": 11.054,
+                "p95": 32.7755,
+                "max": 58.6025
+              },
+              "ncc_at_zero": {
+                "mean": 0.8423,
+                "median": 0.9067,
+                "p95": 0.9829,
+                "max": 0.9905,
+                "p05": 0.4635,
+                "min": -0.2384
+              },
+              "ncc_best": {
+                "mean": 0.9061,
+                "median": 0.9427,
+                "p95": 0.9844,
+                "max": 0.9912,
+                "p05": 0.7417,
+                "min": 0.5077
+              },
+              "worst_flicker": {
+                "timeSec": 5.5333,
+                "prevTimeSec": 5.4667,
+                "frameIdx": 68,
+                "landmarkId": "uv_seam_07",
+                "category": "uv_seam",
+                "label": "midship_deck_uv_seam",
+                "flicker_mad": 58.6025,
+                "drift_px": 4.1422,
+                "dx_sub": 3.1973,
+                "dy_sub": 2.6335,
+                "ncc_at_zero": 0.2878,
+                "ncc_best": 0.776,
+                "sx": 734.87,
+                "sy": 432.32,
+                "prev_sx": 735.24,
+                "prev_sy": 432.1
+              }
+            }
+          },
+          "by_landmark": [
+            {
+              "id": "plank_01",
+              "category": "plank",
+              "label": "starboard_aft_plank",
+              "valid_pairs": 30,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 2.0289,
+              "drift_px_p95": 6.9745,
+              "flicker_mad_mean": 7.9796,
+              "ncc_at_zero_mean": 0.8869
+            },
+            {
+              "id": "plank_02",
+              "category": "plank",
+              "label": "starboard_mid_aft_plank",
+              "valid_pairs": 30,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 0.4372,
+              "drift_px_p95": 0.94,
+              "flicker_mad_mean": 8.8236,
+              "ncc_at_zero_mean": 0.7826
+            },
+            {
+              "id": "plank_03",
+              "category": "plank",
+              "label": "starboard_mid_fore_plank",
+              "valid_pairs": 29,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 0.3281,
+              "drift_px_p95": 0.6667,
+              "flicker_mad_mean": 9.0779,
+              "ncc_at_zero_mean": 0.9228
+            },
+            {
+              "id": "plank_04",
+              "category": "plank",
+              "label": "starboard_fore_plank",
+              "valid_pairs": 29,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 0.7328,
+              "drift_px_p95": 1.3487,
+              "flicker_mad_mean": 11.7483,
+              "ncc_at_zero_mean": 0.6977
+            },
+            {
+              "id": "plank_05",
+              "category": "plank",
+              "label": "port_aft_plank",
+              "valid_pairs": 25,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 0.3138,
+              "drift_px_p95": 0.4651,
+              "flicker_mad_mean": 10.721,
+              "ncc_at_zero_mean": 0.8427
+            },
+            {
+              "id": "plank_06",
+              "category": "plank",
+              "label": "port_mid_aft_plank",
+              "valid_pairs": 25,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 1.1639,
+              "drift_px_p95": 4.552,
+              "flicker_mad_mean": 11.5878,
+              "ncc_at_zero_mean": 0.6895
+            },
+            {
+              "id": "plank_07",
+              "category": "plank",
+              "label": "port_mid_fore_plank",
+              "valid_pairs": 26,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 0.8223,
+              "drift_px_p95": 2.8588,
+              "flicker_mad_mean": 7.5389,
+              "ncc_at_zero_mean": 0.8097
+            },
+            {
+              "id": "plank_08",
+              "category": "plank",
+              "label": "port_fore_plank",
+              "valid_pairs": 26,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 0.6258,
+              "drift_px_p95": 1.2209,
+              "flicker_mad_mean": 12.7342,
+              "ncc_at_zero_mean": 0.735
+            },
+            {
+              "id": "gunwale_01",
+              "category": "gunwale",
+              "label": "starboard_aft_gunwale",
+              "valid_pairs": 29,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 1.7034,
+              "drift_px_p95": 6.2664,
+              "flicker_mad_mean": 14.9467,
+              "ncc_at_zero_mean": 0.8368
+            },
+            {
+              "id": "gunwale_02",
+              "category": "gunwale",
+              "label": "starboard_mid_gunwale",
+              "valid_pairs": 29,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 2.8365,
+              "drift_px_p95": 7.7678,
+              "flicker_mad_mean": 30.774,
+              "ncc_at_zero_mean": 0.4643
+            },
+            {
+              "id": "gunwale_03",
+              "category": "gunwale",
+              "label": "starboard_fore_gunwale",
+              "valid_pairs": 29,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 0.3189,
+              "drift_px_p95": 0.724,
+              "flicker_mad_mean": 19.0339,
+              "ncc_at_zero_mean": 0.7765
+            },
+            {
+              "id": "gunwale_04",
+              "category": "gunwale",
+              "label": "port_aft_gunwale",
+              "valid_pairs": 27,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 1.0746,
+              "drift_px_p95": 5.6695,
+              "flicker_mad_mean": 22.7309,
+              "ncc_at_zero_mean": 0.6784
+            },
+            {
+              "id": "gunwale_05",
+              "category": "gunwale",
+              "label": "port_mid_gunwale",
+              "valid_pairs": 23,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 2.1011,
+              "drift_px_p95": 6.1145,
+              "flicker_mad_mean": 30.7655,
+              "ncc_at_zero_mean": 0.5322
+            },
+            {
+              "id": "gunwale_06",
+              "category": "gunwale",
+              "label": "port_fore_gunwale",
+              "valid_pairs": 25,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 1.8314,
+              "drift_px_p95": 6.0124,
+              "flicker_mad_mean": 23.5678,
+              "ncc_at_zero_mean": 0.5874
+            },
+            {
+              "id": "uv_seam_01",
+              "category": "uv_seam",
+              "label": "starboard_aft_uv_seam",
+              "valid_pairs": 30,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 0.673,
+              "drift_px_p95": 2.4301,
+              "flicker_mad_mean": 12.1192,
+              "ncc_at_zero_mean": 0.8884
+            },
+            {
+              "id": "uv_seam_02",
+              "category": "uv_seam",
+              "label": "starboard_fore_uv_seam",
+              "valid_pairs": 29,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 0.6651,
+              "drift_px_p95": 2.5513,
+              "flicker_mad_mean": 7.0913,
+              "ncc_at_zero_mean": 0.9593
+            },
+            {
+              "id": "uv_seam_03",
+              "category": "uv_seam",
+              "label": "port_aft_uv_seam",
+              "valid_pairs": 27,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 0.4759,
+              "drift_px_p95": 1.292,
+              "flicker_mad_mean": 9.2164,
+              "ncc_at_zero_mean": 0.8303
+            },
+            {
+              "id": "uv_seam_04",
+              "category": "uv_seam",
+              "label": "port_fore_uv_seam",
+              "valid_pairs": 25,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 0.2922,
+              "drift_px_p95": 0.7485,
+              "flicker_mad_mean": 8.8096,
+              "ncc_at_zero_mean": 0.8739
+            },
+            {
+              "id": "uv_seam_05",
+              "category": "uv_seam",
+              "label": "stern_quarter_uv_seam",
+              "valid_pairs": 29,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 3.0133,
+              "drift_px_p95": 6.075,
+              "flicker_mad_mean": 13.2656,
+              "ncc_at_zero_mean": 0.821
+            },
+            {
+              "id": "uv_seam_06",
+              "category": "uv_seam",
+              "label": "bow_quarter_uv_seam",
+              "valid_pairs": 27,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 0.6274,
+              "drift_px_p95": 2.5922,
+              "flicker_mad_mean": 12.0923,
+              "ncc_at_zero_mean": 0.9352
+            },
+            {
+              "id": "uv_seam_07",
+              "category": "uv_seam",
+              "label": "midship_deck_uv_seam",
+              "valid_pairs": 46,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 3.9484,
+              "drift_px_p95": 6.3872,
+              "flicker_mad_mean": 24.8934,
+              "ncc_at_zero_mean": 0.7024
+            },
+            {
+              "id": "uv_seam_08",
+              "category": "uv_seam",
+              "label": "aft_deck_uv_seam",
+              "valid_pairs": 20,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 2.1698,
+              "drift_px_p95": 5.5277,
+              "flicker_mad_mean": 18.6795,
+              "ncc_at_zero_mean": 0.8075
+            }
+          ]
+        }
+      },
+      "elapsed_sec": 373.61
+    },
+    "harbor_cruise": {
+      "frame_count": 31,
+      "transition_count": 30,
+      "dt_sec": 0.166667,
+      "fps_effective": 6.0,
+      "frames_with_visible_landmarks": 31,
+      "culled_counts": {
+        "overall": {
+          "oob": 0,
+          "occluded": 106,
+          "backfacing": 351,
+          "too_small": 43,
+          "visible": 182
+        },
+        "by_category": {
+          "plank": {
+            "oob": 0,
+            "occluded": 38,
+            "backfacing": 90,
+            "too_small": 0,
+            "visible": 120
+          },
+          "gunwale": {
+            "oob": 0,
+            "occluded": 8,
+            "backfacing": 147,
+            "too_small": 0,
+            "visible": 31
+          },
+          "uv_seam": {
+            "oob": 0,
+            "occluded": 60,
+            "backfacing": 114,
+            "too_small": 43,
+            "visible": 31
+          }
+        }
+      },
+      "modes": {
+        "f3_stroke": {
+          "overall": {
+            "valid_pairs": 176,
+            "valid_frames": 30,
+            "low_contrast_skipped": 0,
+            "jacobian_fallback_count": 176,
+            "drift_px": {
+              "mean": 0.0908,
+              "median": 0.0605,
+              "p95": 0.3342,
+              "max": 0.5803
+            },
+            "flicker_mad": {
+              "mean": 4.189,
+              "median": 4.0401,
+              "p95": 7.4126,
+              "max": 9.6055
+            },
+            "ncc_at_zero": {
+              "mean": 0.9484,
+              "median": 0.9612,
+              "p95": 0.9903,
+              "max": 0.998,
+              "p05": 0.8589,
+              "min": 0.7709
+            },
+            "ncc_best": {
+              "mean": 0.9484,
+              "median": 0.9612,
+              "p95": 0.9903,
+              "max": 0.998,
+              "p05": 0.8589,
+              "min": 0.7709
+            },
+            "worst_flicker": {
+              "timeSec": 3.8333,
+              "prevTimeSec": 3.6667,
+              "frameIdx": 17,
+              "landmarkId": "gunwale_03",
+              "category": "gunwale",
+              "label": "starboard_fore_gunwale",
+              "flicker_mad": 9.6055,
+              "drift_px": 0.3502,
+              "dx_sub": 0.3044,
+              "dy_sub": -0.1731,
+              "ncc_at_zero": 0.7709,
+              "ncc_best": 0.7709,
+              "sx": 889.57,
+              "sy": 451.43,
+              "prev_sx": 879.0,
+              "prev_sy": 448.61
+            },
+            "worst_drift": {
+              "timeSec": 3.5,
+              "prevTimeSec": 3.3333,
+              "frameIdx": 15,
+              "landmarkId": "gunwale_03",
+              "category": "gunwale",
+              "label": "starboard_fore_gunwale",
+              "flicker_mad": 9.0429,
+              "drift_px": 0.5803,
+              "dx_sub": 0.422,
+              "dy_sub": -0.3984,
+              "ncc_at_zero": 0.799,
+              "ncc_best": 0.799,
+              "sx": 868.37,
+              "sy": 445.87,
+              "prev_sx": 857.79,
+              "prev_sy": 443.24
+            }
+          },
+          "by_category": {
+            "plank": {
+              "valid_pairs": 116,
+              "valid_frames": 30,
+              "low_contrast_skipped": 0,
+              "drift_px": {
+                "mean": 0.0556,
+                "median": 0.0515,
+                "p95": 0.1125,
+                "max": 0.1466
+              },
+              "flicker_mad": {
+                "mean": 3.6141,
+                "median": 3.7248,
+                "p95": 5.5013,
+                "max": 6.5056
+              },
+              "ncc_at_zero": {
+                "mean": 0.9617,
+                "median": 0.9713,
+                "p95": 0.9946,
+                "max": 0.998,
+                "p05": 0.8974,
+                "min": 0.8705
+              },
+              "ncc_best": {
+                "mean": 0.9617,
+                "median": 0.9713,
+                "p95": 0.9946,
+                "max": 0.998,
+                "p05": 0.8974,
+                "min": 0.8705
+              },
+              "worst_flicker": {
+                "timeSec": 3.5,
+                "prevTimeSec": 3.3333,
+                "frameIdx": 15,
+                "landmarkId": "plank_04",
+                "category": "plank",
+                "label": "starboard_fore_plank",
+                "flicker_mad": 6.5056,
+                "drift_px": 0.0364,
+                "dx_sub": -0.0224,
+                "dy_sub": 0.0287,
+                "ncc_at_zero": 0.9515,
+                "ncc_best": 0.9515,
+                "sx": 862.93,
+                "sy": 458.05,
+                "prev_sx": 852.43,
+                "prev_sy": 455.27
+              }
+            },
+            "gunwale": {
+              "valid_pairs": 30,
+              "valid_frames": 30,
+              "low_contrast_skipped": 0,
+              "drift_px": {
+                "mean": 0.2548,
+                "median": 0.2428,
+                "p95": 0.4828,
+                "max": 0.5803
+              },
+              "flicker_mad": {
+                "mean": 6.6703,
+                "median": 6.8904,
+                "p95": 9.2608,
+                "max": 9.6055
+              },
+              "ncc_at_zero": {
+                "mean": 0.89,
+                "median": 0.9059,
+                "p95": 0.9553,
+                "max": 0.9693,
+                "p05": 0.8011,
+                "min": 0.7709
+              },
+              "ncc_best": {
+                "mean": 0.8901,
+                "median": 0.9059,
+                "p95": 0.9553,
+                "max": 0.9693,
+                "p05": 0.8024,
+                "min": 0.7709
+              },
+              "worst_flicker": {
+                "timeSec": 3.8333,
+                "prevTimeSec": 3.6667,
+                "frameIdx": 17,
+                "landmarkId": "gunwale_03",
+                "category": "gunwale",
+                "label": "starboard_fore_gunwale",
+                "flicker_mad": 9.6055,
+                "drift_px": 0.3502,
+                "dx_sub": 0.3044,
+                "dy_sub": -0.1731,
+                "ncc_at_zero": 0.7709,
+                "ncc_best": 0.7709,
+                "sx": 889.57,
+                "sy": 451.43,
+                "prev_sx": 879.0,
+                "prev_sy": 448.61
+              }
+            },
+            "uv_seam": {
+              "valid_pairs": 30,
+              "valid_frames": 30,
+              "low_contrast_skipped": 0,
+              "drift_px": {
+                "mean": 0.0625,
+                "median": 0.0573,
+                "p95": 0.1235,
+                "max": 0.1574
+              },
+              "flicker_mad": {
+                "mean": 3.9309,
+                "median": 3.962,
+                "p95": 5.5119,
+                "max": 5.8873
+              },
+              "ncc_at_zero": {
+                "mean": 0.9556,
+                "median": 0.9577,
+                "p95": 0.9794,
+                "max": 0.9813,
+                "p05": 0.9249,
+                "min": 0.9076
+              },
+              "ncc_best": {
+                "mean": 0.9556,
+                "median": 0.9577,
+                "p95": 0.9794,
+                "max": 0.9813,
+                "p05": 0.9249,
+                "min": 0.9076
+              },
+              "worst_flicker": {
+                "timeSec": 3.5,
+                "prevTimeSec": 3.3333,
+                "frameIdx": 15,
+                "landmarkId": "uv_seam_02",
+                "category": "uv_seam",
+                "label": "starboard_fore_uv_seam",
+                "flicker_mad": 5.8873,
+                "drift_px": 0.1428,
+                "dx_sub": 0.0716,
+                "dy_sub": 0.1236,
+                "ncc_at_zero": 0.9203,
+                "ncc_best": 0.9203,
+                "sx": 835.98,
+                "sy": 453.26,
+                "prev_sx": 825.72,
+                "prev_sy": 450.68
+              }
+            }
+          },
+          "by_landmark": [
+            {
+              "id": "plank_01",
+              "category": "plank",
+              "label": "starboard_aft_plank",
+              "valid_pairs": 26,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 0.0528,
+              "drift_px_p95": 0.0975,
+              "flicker_mad_mean": 3.1788,
+              "ncc_at_zero_mean": 0.9789
+            },
+            {
+              "id": "plank_02",
+              "category": "plank",
+              "label": "starboard_mid_aft_plank",
+              "valid_pairs": 30,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 0.0608,
+              "drift_px_p95": 0.11,
+              "flicker_mad_mean": 2.8666,
+              "ncc_at_zero_mean": 0.9703
+            },
+            {
+              "id": "plank_03",
+              "category": "plank",
+              "label": "starboard_mid_fore_plank",
+              "valid_pairs": 30,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 0.0546,
+              "drift_px_p95": 0.1097,
+              "flicker_mad_mean": 3.9455,
+              "ncc_at_zero_mean": 0.9295
+            },
+            {
+              "id": "plank_04",
+              "category": "plank",
+              "label": "starboard_fore_plank",
+              "valid_pairs": 30,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 0.0541,
+              "drift_px_p95": 0.1117,
+              "flicker_mad_mean": 4.4073,
+              "ncc_at_zero_mean": 0.9703
+            },
+            {
+              "id": "plank_05",
+              "category": "plank",
+              "label": "port_aft_plank",
+              "valid_pairs": 0,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": null,
+              "drift_px_p95": null,
+              "flicker_mad_mean": null,
+              "ncc_at_zero_mean": null
+            },
+            {
+              "id": "plank_06",
+              "category": "plank",
+              "label": "port_mid_aft_plank",
+              "valid_pairs": 0,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": null,
+              "drift_px_p95": null,
+              "flicker_mad_mean": null,
+              "ncc_at_zero_mean": null
+            },
+            {
+              "id": "plank_07",
+              "category": "plank",
+              "label": "port_mid_fore_plank",
+              "valid_pairs": 0,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": null,
+              "drift_px_p95": null,
+              "flicker_mad_mean": null,
+              "ncc_at_zero_mean": null
+            },
+            {
+              "id": "plank_08",
+              "category": "plank",
+              "label": "port_fore_plank",
+              "valid_pairs": 0,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": null,
+              "drift_px_p95": null,
+              "flicker_mad_mean": null,
+              "ncc_at_zero_mean": null
+            },
+            {
+              "id": "gunwale_01",
+              "category": "gunwale",
+              "label": "starboard_aft_gunwale",
+              "valid_pairs": 0,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": null,
+              "drift_px_p95": null,
+              "flicker_mad_mean": null,
+              "ncc_at_zero_mean": null
+            },
+            {
+              "id": "gunwale_02",
+              "category": "gunwale",
+              "label": "starboard_mid_gunwale",
+              "valid_pairs": 0,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": null,
+              "drift_px_p95": null,
+              "flicker_mad_mean": null,
+              "ncc_at_zero_mean": null
+            },
+            {
+              "id": "gunwale_03",
+              "category": "gunwale",
+              "label": "starboard_fore_gunwale",
+              "valid_pairs": 30,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 0.2548,
+              "drift_px_p95": 0.4828,
+              "flicker_mad_mean": 6.6703,
+              "ncc_at_zero_mean": 0.89
+            },
+            {
+              "id": "gunwale_04",
+              "category": "gunwale",
+              "label": "port_aft_gunwale",
+              "valid_pairs": 0,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": null,
+              "drift_px_p95": null,
+              "flicker_mad_mean": null,
+              "ncc_at_zero_mean": null
+            },
+            {
+              "id": "gunwale_05",
+              "category": "gunwale",
+              "label": "port_mid_gunwale",
+              "valid_pairs": 0,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": null,
+              "drift_px_p95": null,
+              "flicker_mad_mean": null,
+              "ncc_at_zero_mean": null
+            },
+            {
+              "id": "gunwale_06",
+              "category": "gunwale",
+              "label": "port_fore_gunwale",
+              "valid_pairs": 0,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": null,
+              "drift_px_p95": null,
+              "flicker_mad_mean": null,
+              "ncc_at_zero_mean": null
+            },
+            {
+              "id": "uv_seam_01",
+              "category": "uv_seam",
+              "label": "starboard_aft_uv_seam",
+              "valid_pairs": 0,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": null,
+              "drift_px_p95": null,
+              "flicker_mad_mean": null,
+              "ncc_at_zero_mean": null
+            },
+            {
+              "id": "uv_seam_02",
+              "category": "uv_seam",
+              "label": "starboard_fore_uv_seam",
+              "valid_pairs": 30,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 0.0625,
+              "drift_px_p95": 0.1235,
+              "flicker_mad_mean": 3.9309,
+              "ncc_at_zero_mean": 0.9556
+            },
+            {
+              "id": "uv_seam_03",
+              "category": "uv_seam",
+              "label": "port_aft_uv_seam",
+              "valid_pairs": 0,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": null,
+              "drift_px_p95": null,
+              "flicker_mad_mean": null,
+              "ncc_at_zero_mean": null
+            },
+            {
+              "id": "uv_seam_04",
+              "category": "uv_seam",
+              "label": "port_fore_uv_seam",
+              "valid_pairs": 0,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": null,
+              "drift_px_p95": null,
+              "flicker_mad_mean": null,
+              "ncc_at_zero_mean": null
+            },
+            {
+              "id": "uv_seam_05",
+              "category": "uv_seam",
+              "label": "stern_quarter_uv_seam",
+              "valid_pairs": 0,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": null,
+              "drift_px_p95": null,
+              "flicker_mad_mean": null,
+              "ncc_at_zero_mean": null
+            },
+            {
+              "id": "uv_seam_06",
+              "category": "uv_seam",
+              "label": "bow_quarter_uv_seam",
+              "valid_pairs": 0,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": null,
+              "drift_px_p95": null,
+              "flicker_mad_mean": null,
+              "ncc_at_zero_mean": null
+            },
+            {
+              "id": "uv_seam_07",
+              "category": "uv_seam",
+              "label": "midship_deck_uv_seam",
+              "valid_pairs": 0,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": null,
+              "drift_px_p95": null,
+              "flicker_mad_mean": null,
+              "ncc_at_zero_mean": null
+            },
+            {
+              "id": "uv_seam_08",
+              "category": "uv_seam",
+              "label": "aft_deck_uv_seam",
+              "valid_pairs": 0,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": null,
+              "drift_px_p95": null,
+              "flicker_mad_mean": null,
+              "ncc_at_zero_mean": null
+            }
+          ]
+        },
+        "f3_screen_stroke": {
+          "overall": {
+            "valid_pairs": 176,
+            "valid_frames": 30,
+            "low_contrast_skipped": 0,
+            "jacobian_fallback_count": 176,
+            "drift_px": {
+              "mean": 4.3788,
+              "median": 4.452,
+              "p95": 6.9964,
+              "max": 7.9099
+            },
+            "flicker_mad": {
+              "mean": 23.9257,
+              "median": 24.6913,
+              "p95": 32.4687,
+              "max": 37.287
+            },
+            "ncc_at_zero": {
+              "mean": 0.1344,
+              "median": 0.0794,
+              "p95": 0.8619,
+              "max": 0.9429,
+              "p05": -0.263,
+              "min": -0.4796
+            },
+            "ncc_best": {
+              "mean": 0.6936,
+              "median": 0.6388,
+              "p95": 0.9833,
+              "max": 0.9978,
+              "p05": 0.3753,
+              "min": 0.2308
+            },
+            "worst_flicker": {
+              "timeSec": 3.0,
+              "prevTimeSec": 2.8333,
+              "frameIdx": 12,
+              "landmarkId": "gunwale_03",
+              "category": "gunwale",
+              "label": "starboard_fore_gunwale",
+              "flicker_mad": 37.287,
+              "drift_px": 3.7243,
+              "dx_sub": 0.3799,
+              "dy_sub": 3.7049,
+              "ncc_at_zero": -0.3181,
+              "ncc_best": 0.5591,
+              "sx": 837.08,
+              "sy": 438.36,
+              "prev_sx": 827.12,
+              "prev_sy": 436.14
+            },
+            "worst_drift": {
+              "timeSec": 2.3333,
+              "prevTimeSec": 2.1667,
+              "frameIdx": 8,
+              "landmarkId": "gunwale_03",
+              "category": "gunwale",
+              "label": "starboard_fore_gunwale",
+              "flicker_mad": 20.2889,
+              "drift_px": 7.9099,
+              "dx_sub": 6.0,
+              "dy_sub": -5.1542,
+              "ncc_at_zero": 0.2137,
+              "ncc_best": 0.5542,
+              "sx": 799.9,
+              "sy": 430.43,
+              "prev_sx": 792.01,
+              "prev_sy": 428.87
+            }
+          },
+          "by_category": {
+            "plank": {
+              "valid_pairs": 116,
+              "valid_frames": 30,
+              "low_contrast_skipped": 0,
+              "drift_px": {
+                "mean": 4.3595,
+                "median": 4.4438,
+                "p95": 6.9964,
+                "max": 7.7616
+              },
+              "flicker_mad": {
+                "mean": 23.7403,
+                "median": 24.2371,
+                "p95": 31.9545,
+                "max": 36.2434
+              },
+              "ncc_at_zero": {
+                "mean": 0.1289,
+                "median": 0.0899,
+                "p95": 0.8262,
+                "max": 0.9307,
+                "p05": -0.2671,
+                "min": -0.4796
+              },
+              "ncc_best": {
+                "mean": 0.6866,
+                "median": 0.6347,
+                "p95": 0.9854,
+                "max": 0.9978,
+                "p05": 0.3733,
+                "min": 0.2308
+              },
+              "worst_flicker": {
+                "timeSec": 4.0,
+                "prevTimeSec": 3.8333,
+                "frameIdx": 18,
+                "landmarkId": "plank_04",
+                "category": "plank",
+                "label": "starboard_fore_plank",
+                "flicker_mad": 36.2434,
+                "drift_px": 4.9307,
+                "dx_sub": 3.8104,
+                "dy_sub": 3.1293,
+                "ncc_at_zero": -0.4796,
+                "ncc_best": 0.444,
+                "sx": 894.3,
+                "sy": 466.99,
+                "prev_sx": 883.96,
+                "prev_sy": 463.94
+              }
+            },
+            "gunwale": {
+              "valid_pairs": 30,
+              "valid_frames": 30,
+              "low_contrast_skipped": 0,
+              "drift_px": {
+                "mean": 4.524,
+                "median": 4.7793,
+                "p95": 7.1898,
+                "max": 7.9099
+              },
+              "flicker_mad": {
+                "mean": 24.4187,
+                "median": 24.6913,
+                "p95": 33.9613,
+                "max": 37.287
+              },
+              "ncc_at_zero": {
+                "mean": 0.1343,
+                "median": 0.0247,
+                "p95": 0.7843,
+                "max": 0.9429,
+                "p05": -0.2421,
+                "min": -0.3181
+              },
+              "ncc_best": {
+                "mean": 0.6931,
+                "median": 0.6197,
+                "p95": 0.9817,
+                "max": 0.9946,
+                "p05": 0.3646,
+                "min": 0.3172
+              },
+              "worst_flicker": {
+                "timeSec": 3.0,
+                "prevTimeSec": 2.8333,
+                "frameIdx": 12,
+                "landmarkId": "gunwale_03",
+                "category": "gunwale",
+                "label": "starboard_fore_gunwale",
+                "flicker_mad": 37.287,
+                "drift_px": 3.7243,
+                "dx_sub": 0.3799,
+                "dy_sub": 3.7049,
+                "ncc_at_zero": -0.3181,
+                "ncc_best": 0.5591,
+                "sx": 837.08,
+                "sy": 438.36,
+                "prev_sx": 827.12,
+                "prev_sy": 436.14
+              }
+            },
+            "uv_seam": {
+              "valid_pairs": 30,
+              "valid_frames": 30,
+              "low_contrast_skipped": 0,
+              "drift_px": {
+                "mean": 4.3082,
+                "median": 4.3631,
+                "p95": 6.4325,
+                "max": 7.873
+              },
+              "flicker_mad": {
+                "mean": 24.1492,
+                "median": 25.6522,
+                "p95": 31.2888,
+                "max": 32.3058
+              },
+              "ncc_at_zero": {
+                "mean": 0.1554,
+                "median": 0.105,
+                "p95": 0.787,
+                "max": 0.8896,
+                "p05": -0.217,
+                "min": -0.4333
+              },
+              "ncc_best": {
+                "mean": 0.7211,
+                "median": 0.6902,
+                "p95": 0.9809,
+                "max": 0.9842,
+                "p05": 0.4489,
+                "min": 0.4092
+              },
+              "worst_flicker": {
+                "timeSec": 4.3333,
+                "prevTimeSec": 4.1667,
+                "frameIdx": 20,
+                "landmarkId": "uv_seam_02",
+                "category": "uv_seam",
+                "label": "starboard_fore_uv_seam",
+                "flicker_mad": 32.3058,
+                "drift_px": 3.5383,
+                "dx_sub": 1.3723,
+                "dy_sub": -3.2613,
+                "ncc_at_zero": -0.4333,
+                "ncc_best": 0.5486,
+                "sx": 885.94,
+                "sy": 467.21,
+                "prev_sx": 876.42,
+                "prev_sy": 464.36
+              }
+            }
+          },
+          "by_landmark": [
+            {
+              "id": "plank_01",
+              "category": "plank",
+              "label": "starboard_aft_plank",
+              "valid_pairs": 26,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 4.4973,
+              "drift_px_p95": 7.1393,
+              "flicker_mad_mean": 23.3045,
+              "ncc_at_zero_mean": 0.1686
+            },
+            {
+              "id": "plank_02",
+              "category": "plank",
+              "label": "starboard_mid_aft_plank",
+              "valid_pairs": 30,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 4.238,
+              "drift_px_p95": 6.4123,
+              "flicker_mad_mean": 24.7024,
+              "ncc_at_zero_mean": 0.0287
+            },
+            {
+              "id": "plank_03",
+              "category": "plank",
+              "label": "starboard_mid_fore_plank",
+              "valid_pairs": 30,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 4.0858,
+              "drift_px_p95": 6.7691,
+              "flicker_mad_mean": 23.0548,
+              "ncc_at_zero_mean": 0.223
+            },
+            {
+              "id": "plank_04",
+              "category": "plank",
+              "label": "starboard_fore_plank",
+              "valid_pairs": 30,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 4.6352,
+              "drift_px_p95": 6.4956,
+              "flicker_mad_mean": 23.8415,
+              "ncc_at_zero_mean": 0.1008
+            },
+            {
+              "id": "plank_05",
+              "category": "plank",
+              "label": "port_aft_plank",
+              "valid_pairs": 0,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": null,
+              "drift_px_p95": null,
+              "flicker_mad_mean": null,
+              "ncc_at_zero_mean": null
+            },
+            {
+              "id": "plank_06",
+              "category": "plank",
+              "label": "port_mid_aft_plank",
+              "valid_pairs": 0,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": null,
+              "drift_px_p95": null,
+              "flicker_mad_mean": null,
+              "ncc_at_zero_mean": null
+            },
+            {
+              "id": "plank_07",
+              "category": "plank",
+              "label": "port_mid_fore_plank",
+              "valid_pairs": 0,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": null,
+              "drift_px_p95": null,
+              "flicker_mad_mean": null,
+              "ncc_at_zero_mean": null
+            },
+            {
+              "id": "plank_08",
+              "category": "plank",
+              "label": "port_fore_plank",
+              "valid_pairs": 0,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": null,
+              "drift_px_p95": null,
+              "flicker_mad_mean": null,
+              "ncc_at_zero_mean": null
+            },
+            {
+              "id": "gunwale_01",
+              "category": "gunwale",
+              "label": "starboard_aft_gunwale",
+              "valid_pairs": 0,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": null,
+              "drift_px_p95": null,
+              "flicker_mad_mean": null,
+              "ncc_at_zero_mean": null
+            },
+            {
+              "id": "gunwale_02",
+              "category": "gunwale",
+              "label": "starboard_mid_gunwale",
+              "valid_pairs": 0,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": null,
+              "drift_px_p95": null,
+              "flicker_mad_mean": null,
+              "ncc_at_zero_mean": null
+            },
+            {
+              "id": "gunwale_03",
+              "category": "gunwale",
+              "label": "starboard_fore_gunwale",
+              "valid_pairs": 30,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 4.524,
+              "drift_px_p95": 7.1898,
+              "flicker_mad_mean": 24.4187,
+              "ncc_at_zero_mean": 0.1343
+            },
+            {
+              "id": "gunwale_04",
+              "category": "gunwale",
+              "label": "port_aft_gunwale",
+              "valid_pairs": 0,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": null,
+              "drift_px_p95": null,
+              "flicker_mad_mean": null,
+              "ncc_at_zero_mean": null
+            },
+            {
+              "id": "gunwale_05",
+              "category": "gunwale",
+              "label": "port_mid_gunwale",
+              "valid_pairs": 0,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": null,
+              "drift_px_p95": null,
+              "flicker_mad_mean": null,
+              "ncc_at_zero_mean": null
+            },
+            {
+              "id": "gunwale_06",
+              "category": "gunwale",
+              "label": "port_fore_gunwale",
+              "valid_pairs": 0,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": null,
+              "drift_px_p95": null,
+              "flicker_mad_mean": null,
+              "ncc_at_zero_mean": null
+            },
+            {
+              "id": "uv_seam_01",
+              "category": "uv_seam",
+              "label": "starboard_aft_uv_seam",
+              "valid_pairs": 0,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": null,
+              "drift_px_p95": null,
+              "flicker_mad_mean": null,
+              "ncc_at_zero_mean": null
+            },
+            {
+              "id": "uv_seam_02",
+              "category": "uv_seam",
+              "label": "starboard_fore_uv_seam",
+              "valid_pairs": 30,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 4.3082,
+              "drift_px_p95": 6.4325,
+              "flicker_mad_mean": 24.1492,
+              "ncc_at_zero_mean": 0.1554
+            },
+            {
+              "id": "uv_seam_03",
+              "category": "uv_seam",
+              "label": "port_aft_uv_seam",
+              "valid_pairs": 0,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": null,
+              "drift_px_p95": null,
+              "flicker_mad_mean": null,
+              "ncc_at_zero_mean": null
+            },
+            {
+              "id": "uv_seam_04",
+              "category": "uv_seam",
+              "label": "port_fore_uv_seam",
+              "valid_pairs": 0,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": null,
+              "drift_px_p95": null,
+              "flicker_mad_mean": null,
+              "ncc_at_zero_mean": null
+            },
+            {
+              "id": "uv_seam_05",
+              "category": "uv_seam",
+              "label": "stern_quarter_uv_seam",
+              "valid_pairs": 0,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": null,
+              "drift_px_p95": null,
+              "flicker_mad_mean": null,
+              "ncc_at_zero_mean": null
+            },
+            {
+              "id": "uv_seam_06",
+              "category": "uv_seam",
+              "label": "bow_quarter_uv_seam",
+              "valid_pairs": 0,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": null,
+              "drift_px_p95": null,
+              "flicker_mad_mean": null,
+              "ncc_at_zero_mean": null
+            },
+            {
+              "id": "uv_seam_07",
+              "category": "uv_seam",
+              "label": "midship_deck_uv_seam",
+              "valid_pairs": 0,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": null,
+              "drift_px_p95": null,
+              "flicker_mad_mean": null,
+              "ncc_at_zero_mean": null
+            },
+            {
+              "id": "uv_seam_08",
+              "category": "uv_seam",
+              "label": "aft_deck_uv_seam",
+              "valid_pairs": 0,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": null,
+              "drift_px_p95": null,
+              "flicker_mad_mean": null,
+              "ncc_at_zero_mean": null
+            }
+          ]
+        },
+        "f3": {
+          "overall": {
+            "valid_pairs": 176,
+            "valid_frames": 30,
+            "low_contrast_skipped": 0,
+            "jacobian_fallback_count": 176,
+            "drift_px": {
+              "mean": 0.1679,
+              "median": 0.1276,
+              "p95": 0.4294,
+              "max": 2.1741
+            },
+            "flicker_mad": {
+              "mean": 5.5358,
+              "median": 5.0101,
+              "p95": 11.2882,
+              "max": 14.0817
+            },
+            "ncc_at_zero": {
+              "mean": 0.8994,
+              "median": 0.9246,
+              "p95": 0.9904,
+              "max": 0.9969,
+              "p05": 0.7285,
+              "min": 0.5927
+            },
+            "ncc_best": {
+              "mean": 0.8995,
+              "median": 0.9246,
+              "p95": 0.9904,
+              "max": 0.9969,
+              "p05": 0.7285,
+              "min": 0.5927
+            },
+            "worst_flicker": {
+              "timeSec": 1.5,
+              "prevTimeSec": 1.3333,
+              "frameIdx": 3,
+              "landmarkId": "gunwale_03",
+              "category": "gunwale",
+              "label": "starboard_fore_gunwale",
+              "flicker_mad": 14.0817,
+              "drift_px": 0.074,
+              "dx_sub": -0.0292,
+              "dy_sub": 0.068,
+              "ncc_at_zero": 0.8422,
+              "ncc_best": 0.8422,
+              "sx": 768.84,
+              "sy": 424.54,
+              "prev_sx": 765.61,
+              "prev_sy": 423.96
+            },
+            "worst_drift": {
+              "timeSec": 1.5,
+              "prevTimeSec": 1.3333,
+              "frameIdx": 3,
+              "landmarkId": "plank_01",
+              "category": "plank",
+              "label": "starboard_aft_plank",
+              "flicker_mad": 4.6774,
+              "drift_px": 2.1741,
+              "dx_sub": -1.862,
+              "dy_sub": -1.1224,
+              "ncc_at_zero": 0.9451,
+              "ncc_best": 0.9527,
+              "sx": 664.24,
+              "sy": 419.88,
+              "prev_sx": 661.11,
+              "prev_sy": 419.46
+            }
+          },
+          "by_category": {
+            "plank": {
+              "valid_pairs": 116,
+              "valid_frames": 30,
+              "low_contrast_skipped": 0,
+              "drift_px": {
+                "mean": 0.1406,
+                "median": 0.1135,
+                "p95": 0.2781,
+                "max": 2.1741
+              },
+              "flicker_mad": {
+                "mean": 4.3878,
+                "median": 4.4473,
+                "p95": 7.1258,
+                "max": 9.3816
+              },
+              "ncc_at_zero": {
+                "mean": 0.8788,
+                "median": 0.9103,
+                "p95": 0.9912,
+                "max": 0.9951,
+                "p05": 0.7085,
+                "min": 0.5927
+              },
+              "ncc_best": {
+                "mean": 0.8789,
+                "median": 0.9103,
+                "p95": 0.9912,
+                "max": 0.9951,
+                "p05": 0.7085,
+                "min": 0.5927
+              },
+              "worst_flicker": {
+                "timeSec": 1.5,
+                "prevTimeSec": 1.3333,
+                "frameIdx": 3,
+                "landmarkId": "plank_03",
+                "category": "plank",
+                "label": "starboard_mid_fore_plank",
+                "flicker_mad": 9.3816,
+                "drift_px": 0.1165,
+                "dx_sub": -0.0876,
+                "dy_sub": 0.0767,
+                "ncc_at_zero": 0.8118,
+                "ncc_best": 0.8118,
+                "sx": 725.01,
+                "sy": 435.05,
+                "prev_sx": 721.89,
+                "prev_sy": 434.49
+              }
+            },
+            "gunwale": {
+              "valid_pairs": 30,
+              "valid_frames": 30,
+              "low_contrast_skipped": 0,
+              "drift_px": {
+                "mean": 0.1428,
+                "median": 0.129,
+                "p95": 0.2549,
+                "max": 0.4822
+              },
+              "flicker_mad": {
+                "mean": 10.349,
+                "median": 10.3058,
+                "p95": 13.2928,
+                "max": 14.0817
+              },
+              "ncc_at_zero": {
+                "mean": 0.9129,
+                "median": 0.9191,
+                "p95": 0.9601,
+                "max": 0.965,
+                "p05": 0.8448,
+                "min": 0.8392
+              },
+              "ncc_best": {
+                "mean": 0.9129,
+                "median": 0.9191,
+                "p95": 0.9601,
+                "max": 0.965,
+                "p05": 0.8448,
+                "min": 0.8392
+              },
+              "worst_flicker": {
+                "timeSec": 1.5,
+                "prevTimeSec": 1.3333,
+                "frameIdx": 3,
+                "landmarkId": "gunwale_03",
+                "category": "gunwale",
+                "label": "starboard_fore_gunwale",
+                "flicker_mad": 14.0817,
+                "drift_px": 0.074,
+                "dx_sub": -0.0292,
+                "dy_sub": 0.068,
+                "ncc_at_zero": 0.8422,
+                "ncc_best": 0.8422,
+                "sx": 768.84,
+                "sy": 424.54,
+                "prev_sx": 765.61,
+                "prev_sy": 423.96
+              }
+            },
+            "uv_seam": {
+              "valid_pairs": 30,
+              "valid_frames": 30,
+              "low_contrast_skipped": 0,
+              "drift_px": {
+                "mean": 0.2982,
+                "median": 0.2177,
+                "p95": 0.7019,
+                "max": 0.9494
+              },
+              "flicker_mad": {
+                "mean": 5.1613,
+                "median": 5.2383,
+                "p95": 7.6424,
+                "max": 8.0518
+              },
+              "ncc_at_zero": {
+                "mean": 0.9652,
+                "median": 0.9643,
+                "p95": 0.992,
+                "max": 0.9969,
+                "p05": 0.9339,
+                "min": 0.9238
+              },
+              "ncc_best": {
+                "mean": 0.966,
+                "median": 0.9649,
+                "p95": 0.992,
+                "max": 0.9969,
+                "p05": 0.9393,
+                "min": 0.9238
+              },
+              "worst_flicker": {
+                "timeSec": 1.5,
+                "prevTimeSec": 1.3333,
+                "frameIdx": 3,
+                "landmarkId": "uv_seam_02",
+                "category": "uv_seam",
+                "label": "starboard_fore_uv_seam",
+                "flicker_mad": 8.0518,
+                "drift_px": 0.031,
+                "dx_sub": 0.0053,
+                "dy_sub": 0.0306,
+                "ncc_at_zero": 0.9437,
+                "ncc_best": 0.9437,
+                "sx": 739.1,
+                "sy": 432.28,
+                "prev_sx": 735.96,
+                "prev_sy": 431.71
+              }
+            }
+          },
+          "by_landmark": [
+            {
+              "id": "plank_01",
+              "category": "plank",
+              "label": "starboard_aft_plank",
+              "valid_pairs": 26,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 0.1876,
+              "drift_px_p95": 0.3399,
+              "flicker_mad_mean": 2.8489,
+              "ncc_at_zero_mean": 0.9759
+            },
+            {
+              "id": "plank_02",
+              "category": "plank",
+              "label": "starboard_mid_aft_plank",
+              "valid_pairs": 30,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 0.1298,
+              "drift_px_p95": 0.22,
+              "flicker_mad_mean": 3.2522,
+              "ncc_at_zero_mean": 0.8526
+            },
+            {
+              "id": "plank_03",
+              "category": "plank",
+              "label": "starboard_mid_fore_plank",
+              "valid_pairs": 30,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 0.1067,
+              "drift_px_p95": 0.2014,
+              "flicker_mad_mean": 5.6404,
+              "ncc_at_zero_mean": 0.9214
+            },
+            {
+              "id": "plank_04",
+              "category": "plank",
+              "label": "starboard_fore_plank",
+              "valid_pairs": 30,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 0.1445,
+              "drift_px_p95": 0.2783,
+              "flicker_mad_mean": 5.6046,
+              "ncc_at_zero_mean": 0.7784
+            },
+            {
+              "id": "plank_05",
+              "category": "plank",
+              "label": "port_aft_plank",
+              "valid_pairs": 0,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": null,
+              "drift_px_p95": null,
+              "flicker_mad_mean": null,
+              "ncc_at_zero_mean": null
+            },
+            {
+              "id": "plank_06",
+              "category": "plank",
+              "label": "port_mid_aft_plank",
+              "valid_pairs": 0,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": null,
+              "drift_px_p95": null,
+              "flicker_mad_mean": null,
+              "ncc_at_zero_mean": null
+            },
+            {
+              "id": "plank_07",
+              "category": "plank",
+              "label": "port_mid_fore_plank",
+              "valid_pairs": 0,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": null,
+              "drift_px_p95": null,
+              "flicker_mad_mean": null,
+              "ncc_at_zero_mean": null
+            },
+            {
+              "id": "plank_08",
+              "category": "plank",
+              "label": "port_fore_plank",
+              "valid_pairs": 0,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": null,
+              "drift_px_p95": null,
+              "flicker_mad_mean": null,
+              "ncc_at_zero_mean": null
+            },
+            {
+              "id": "gunwale_01",
+              "category": "gunwale",
+              "label": "starboard_aft_gunwale",
+              "valid_pairs": 0,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": null,
+              "drift_px_p95": null,
+              "flicker_mad_mean": null,
+              "ncc_at_zero_mean": null
+            },
+            {
+              "id": "gunwale_02",
+              "category": "gunwale",
+              "label": "starboard_mid_gunwale",
+              "valid_pairs": 0,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": null,
+              "drift_px_p95": null,
+              "flicker_mad_mean": null,
+              "ncc_at_zero_mean": null
+            },
+            {
+              "id": "gunwale_03",
+              "category": "gunwale",
+              "label": "starboard_fore_gunwale",
+              "valid_pairs": 30,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 0.1428,
+              "drift_px_p95": 0.2549,
+              "flicker_mad_mean": 10.349,
+              "ncc_at_zero_mean": 0.9129
+            },
+            {
+              "id": "gunwale_04",
+              "category": "gunwale",
+              "label": "port_aft_gunwale",
+              "valid_pairs": 0,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": null,
+              "drift_px_p95": null,
+              "flicker_mad_mean": null,
+              "ncc_at_zero_mean": null
+            },
+            {
+              "id": "gunwale_05",
+              "category": "gunwale",
+              "label": "port_mid_gunwale",
+              "valid_pairs": 0,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": null,
+              "drift_px_p95": null,
+              "flicker_mad_mean": null,
+              "ncc_at_zero_mean": null
+            },
+            {
+              "id": "gunwale_06",
+              "category": "gunwale",
+              "label": "port_fore_gunwale",
+              "valid_pairs": 0,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": null,
+              "drift_px_p95": null,
+              "flicker_mad_mean": null,
+              "ncc_at_zero_mean": null
+            },
+            {
+              "id": "uv_seam_01",
+              "category": "uv_seam",
+              "label": "starboard_aft_uv_seam",
+              "valid_pairs": 0,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": null,
+              "drift_px_p95": null,
+              "flicker_mad_mean": null,
+              "ncc_at_zero_mean": null
+            },
+            {
+              "id": "uv_seam_02",
+              "category": "uv_seam",
+              "label": "starboard_fore_uv_seam",
+              "valid_pairs": 30,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 0.2982,
+              "drift_px_p95": 0.7019,
+              "flicker_mad_mean": 5.1613,
+              "ncc_at_zero_mean": 0.9652
+            },
+            {
+              "id": "uv_seam_03",
+              "category": "uv_seam",
+              "label": "port_aft_uv_seam",
+              "valid_pairs": 0,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": null,
+              "drift_px_p95": null,
+              "flicker_mad_mean": null,
+              "ncc_at_zero_mean": null
+            },
+            {
+              "id": "uv_seam_04",
+              "category": "uv_seam",
+              "label": "port_fore_uv_seam",
+              "valid_pairs": 0,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": null,
+              "drift_px_p95": null,
+              "flicker_mad_mean": null,
+              "ncc_at_zero_mean": null
+            },
+            {
+              "id": "uv_seam_05",
+              "category": "uv_seam",
+              "label": "stern_quarter_uv_seam",
+              "valid_pairs": 0,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": null,
+              "drift_px_p95": null,
+              "flicker_mad_mean": null,
+              "ncc_at_zero_mean": null
+            },
+            {
+              "id": "uv_seam_06",
+              "category": "uv_seam",
+              "label": "bow_quarter_uv_seam",
+              "valid_pairs": 0,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": null,
+              "drift_px_p95": null,
+              "flicker_mad_mean": null,
+              "ncc_at_zero_mean": null
+            },
+            {
+              "id": "uv_seam_07",
+              "category": "uv_seam",
+              "label": "midship_deck_uv_seam",
+              "valid_pairs": 0,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": null,
+              "drift_px_p95": null,
+              "flicker_mad_mean": null,
+              "ncc_at_zero_mean": null
+            },
+            {
+              "id": "uv_seam_08",
+              "category": "uv_seam",
+              "label": "aft_deck_uv_seam",
+              "valid_pairs": 0,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": null,
+              "drift_px_p95": null,
+              "flicker_mad_mean": null,
+              "ncc_at_zero_mean": null
+            }
+          ]
+        },
+        "f1": {
+          "overall": {
+            "valid_pairs": 176,
+            "valid_frames": 30,
+            "low_contrast_skipped": 0,
+            "jacobian_fallback_count": 176,
+            "drift_px": {
+              "mean": 0.1658,
+              "median": 0.1243,
+              "p95": 0.4305,
+              "max": 2.1843
+            },
+            "flicker_mad": {
+              "mean": 5.5309,
+              "median": 5.0192,
+              "p95": 11.4462,
+              "max": 14.1259
+            },
+            "ncc_at_zero": {
+              "mean": 0.9003,
+              "median": 0.9258,
+              "p95": 0.9905,
+              "max": 0.9971,
+              "p05": 0.7344,
+              "min": 0.5829
+            },
+            "ncc_best": {
+              "mean": 0.9005,
+              "median": 0.9258,
+              "p95": 0.9905,
+              "max": 0.9971,
+              "p05": 0.7344,
+              "min": 0.5829
+            },
+            "worst_flicker": {
+              "timeSec": 1.5,
+              "prevTimeSec": 1.3333,
+              "frameIdx": 3,
+              "landmarkId": "gunwale_03",
+              "category": "gunwale",
+              "label": "starboard_fore_gunwale",
+              "flicker_mad": 14.1259,
+              "drift_px": 0.0684,
+              "dx_sub": -0.0145,
+              "dy_sub": 0.0668,
+              "ncc_at_zero": 0.8454,
+              "ncc_best": 0.8454,
+              "sx": 768.84,
+              "sy": 424.54,
+              "prev_sx": 765.61,
+              "prev_sy": 423.96
+            },
+            "worst_drift": {
+              "timeSec": 1.5,
+              "prevTimeSec": 1.3333,
+              "frameIdx": 3,
+              "landmarkId": "plank_01",
+              "category": "plank",
+              "label": "starboard_aft_plank",
+              "flicker_mad": 4.6523,
+              "drift_px": 2.1843,
+              "dx_sub": -1.8838,
+              "dy_sub": -1.1057,
+              "ncc_at_zero": 0.9475,
+              "ncc_best": 0.9533,
+              "sx": 664.24,
+              "sy": 419.88,
+              "prev_sx": 661.11,
+              "prev_sy": 419.46
+            }
+          },
+          "by_category": {
+            "plank": {
+              "valid_pairs": 116,
+              "valid_frames": 30,
+              "low_contrast_skipped": 0,
+              "drift_px": {
+                "mean": 0.1372,
+                "median": 0.1104,
+                "p95": 0.271,
+                "max": 2.1843
+              },
+              "flicker_mad": {
+                "mean": 4.3729,
+                "median": 4.4485,
+                "p95": 7.0741,
+                "max": 9.4634
+              },
+              "ncc_at_zero": {
+                "mean": 0.8794,
+                "median": 0.9098,
+                "p95": 0.9922,
+                "max": 0.9951,
+                "p05": 0.7159,
+                "min": 0.5829
+              },
+              "ncc_best": {
+                "mean": 0.8795,
+                "median": 0.9098,
+                "p95": 0.9922,
+                "max": 0.9951,
+                "p05": 0.7159,
+                "min": 0.5829
+              },
+              "worst_flicker": {
+                "timeSec": 1.5,
+                "prevTimeSec": 1.3333,
+                "frameIdx": 3,
+                "landmarkId": "plank_03",
+                "category": "plank",
+                "label": "starboard_mid_fore_plank",
+                "flicker_mad": 9.4634,
+                "drift_px": 0.1126,
+                "dx_sub": -0.0823,
+                "dy_sub": 0.0769,
+                "ncc_at_zero": 0.8038,
+                "ncc_best": 0.8038,
+                "sx": 725.01,
+                "sy": 435.05,
+                "prev_sx": 721.89,
+                "prev_sy": 434.49
+              }
+            },
+            "gunwale": {
+              "valid_pairs": 30,
+              "valid_frames": 30,
+              "low_contrast_skipped": 0,
+              "drift_px": {
+                "mean": 0.132,
+                "median": 0.1154,
+                "p95": 0.2453,
+                "max": 0.4564
+              },
+              "flicker_mad": {
+                "mean": 10.3723,
+                "median": 10.4109,
+                "p95": 13.2912,
+                "max": 14.1259
+              },
+              "ncc_at_zero": {
+                "mean": 0.9164,
+                "median": 0.9205,
+                "p95": 0.9631,
+                "max": 0.967,
+                "p05": 0.8535,
+                "min": 0.8454
+              },
+              "ncc_best": {
+                "mean": 0.9164,
+                "median": 0.9205,
+                "p95": 0.9631,
+                "max": 0.967,
+                "p05": 0.8535,
+                "min": 0.8454
+              },
+              "worst_flicker": {
+                "timeSec": 1.5,
+                "prevTimeSec": 1.3333,
+                "frameIdx": 3,
+                "landmarkId": "gunwale_03",
+                "category": "gunwale",
+                "label": "starboard_fore_gunwale",
+                "flicker_mad": 14.1259,
+                "drift_px": 0.0684,
+                "dx_sub": -0.0145,
+                "dy_sub": 0.0668,
+                "ncc_at_zero": 0.8454,
+                "ncc_best": 0.8454,
+                "sx": 768.84,
+                "sy": 424.54,
+                "prev_sx": 765.61,
+                "prev_sy": 423.96
+              }
+            },
+            "uv_seam": {
+              "valid_pairs": 30,
+              "valid_frames": 30,
+              "low_contrast_skipped": 0,
+              "drift_px": {
+                "mean": 0.3101,
+                "median": 0.2244,
+                "p95": 0.8361,
+                "max": 0.8901
+              },
+              "flicker_mad": {
+                "mean": 5.1673,
+                "median": 5.3024,
+                "p95": 7.6705,
+                "max": 7.8661
+              },
+              "ncc_at_zero": {
+                "mean": 0.9647,
+                "median": 0.9641,
+                "p95": 0.9921,
+                "max": 0.9971,
+                "p05": 0.9329,
+                "min": 0.9194
+              },
+              "ncc_best": {
+                "mean": 0.9657,
+                "median": 0.9641,
+                "p95": 0.9921,
+                "max": 0.9971,
+                "p05": 0.9412,
+                "min": 0.9194
+              },
+              "worst_flicker": {
+                "timeSec": 1.5,
+                "prevTimeSec": 1.3333,
+                "frameIdx": 3,
+                "landmarkId": "uv_seam_02",
+                "category": "uv_seam",
+                "label": "starboard_fore_uv_seam",
+                "flicker_mad": 7.8661,
+                "drift_px": 0.0429,
+                "dx_sub": -0.0075,
+                "dy_sub": 0.0422,
+                "ncc_at_zero": 0.945,
+                "ncc_best": 0.945,
+                "sx": 739.1,
+                "sy": 432.28,
+                "prev_sx": 735.96,
+                "prev_sy": 431.71
+              }
+            }
+          },
+          "by_landmark": [
+            {
+              "id": "plank_01",
+              "category": "plank",
+              "label": "starboard_aft_plank",
+              "valid_pairs": 26,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 0.1813,
+              "drift_px_p95": 0.3282,
+              "flicker_mad_mean": 2.8045,
+              "ncc_at_zero_mean": 0.9776
+            },
+            {
+              "id": "plank_02",
+              "category": "plank",
+              "label": "starboard_mid_aft_plank",
+              "valid_pairs": 30,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 0.1278,
+              "drift_px_p95": 0.2102,
+              "flicker_mad_mean": 3.25,
+              "ncc_at_zero_mean": 0.8536
+            },
+            {
+              "id": "plank_03",
+              "category": "plank",
+              "label": "starboard_mid_fore_plank",
+              "valid_pairs": 30,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 0.1045,
+              "drift_px_p95": 0.2089,
+              "flicker_mad_mean": 5.6408,
+              "ncc_at_zero_mean": 0.9201
+            },
+            {
+              "id": "plank_04",
+              "category": "plank",
+              "label": "starboard_fore_plank",
+              "valid_pairs": 30,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 0.1412,
+              "drift_px_p95": 0.2722,
+              "flicker_mad_mean": 5.5871,
+              "ncc_at_zero_mean": 0.7795
+            },
+            {
+              "id": "plank_05",
+              "category": "plank",
+              "label": "port_aft_plank",
+              "valid_pairs": 0,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": null,
+              "drift_px_p95": null,
+              "flicker_mad_mean": null,
+              "ncc_at_zero_mean": null
+            },
+            {
+              "id": "plank_06",
+              "category": "plank",
+              "label": "port_mid_aft_plank",
+              "valid_pairs": 0,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": null,
+              "drift_px_p95": null,
+              "flicker_mad_mean": null,
+              "ncc_at_zero_mean": null
+            },
+            {
+              "id": "plank_07",
+              "category": "plank",
+              "label": "port_mid_fore_plank",
+              "valid_pairs": 0,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": null,
+              "drift_px_p95": null,
+              "flicker_mad_mean": null,
+              "ncc_at_zero_mean": null
+            },
+            {
+              "id": "plank_08",
+              "category": "plank",
+              "label": "port_fore_plank",
+              "valid_pairs": 0,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": null,
+              "drift_px_p95": null,
+              "flicker_mad_mean": null,
+              "ncc_at_zero_mean": null
+            },
+            {
+              "id": "gunwale_01",
+              "category": "gunwale",
+              "label": "starboard_aft_gunwale",
+              "valid_pairs": 0,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": null,
+              "drift_px_p95": null,
+              "flicker_mad_mean": null,
+              "ncc_at_zero_mean": null
+            },
+            {
+              "id": "gunwale_02",
+              "category": "gunwale",
+              "label": "starboard_mid_gunwale",
+              "valid_pairs": 0,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": null,
+              "drift_px_p95": null,
+              "flicker_mad_mean": null,
+              "ncc_at_zero_mean": null
+            },
+            {
+              "id": "gunwale_03",
+              "category": "gunwale",
+              "label": "starboard_fore_gunwale",
+              "valid_pairs": 30,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 0.132,
+              "drift_px_p95": 0.2453,
+              "flicker_mad_mean": 10.3723,
+              "ncc_at_zero_mean": 0.9164
+            },
+            {
+              "id": "gunwale_04",
+              "category": "gunwale",
+              "label": "port_aft_gunwale",
+              "valid_pairs": 0,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": null,
+              "drift_px_p95": null,
+              "flicker_mad_mean": null,
+              "ncc_at_zero_mean": null
+            },
+            {
+              "id": "gunwale_05",
+              "category": "gunwale",
+              "label": "port_mid_gunwale",
+              "valid_pairs": 0,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": null,
+              "drift_px_p95": null,
+              "flicker_mad_mean": null,
+              "ncc_at_zero_mean": null
+            },
+            {
+              "id": "gunwale_06",
+              "category": "gunwale",
+              "label": "port_fore_gunwale",
+              "valid_pairs": 0,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": null,
+              "drift_px_p95": null,
+              "flicker_mad_mean": null,
+              "ncc_at_zero_mean": null
+            },
+            {
+              "id": "uv_seam_01",
+              "category": "uv_seam",
+              "label": "starboard_aft_uv_seam",
+              "valid_pairs": 0,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": null,
+              "drift_px_p95": null,
+              "flicker_mad_mean": null,
+              "ncc_at_zero_mean": null
+            },
+            {
+              "id": "uv_seam_02",
+              "category": "uv_seam",
+              "label": "starboard_fore_uv_seam",
+              "valid_pairs": 30,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 0.3101,
+              "drift_px_p95": 0.8361,
+              "flicker_mad_mean": 5.1673,
+              "ncc_at_zero_mean": 0.9647
+            },
+            {
+              "id": "uv_seam_03",
+              "category": "uv_seam",
+              "label": "port_aft_uv_seam",
+              "valid_pairs": 0,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": null,
+              "drift_px_p95": null,
+              "flicker_mad_mean": null,
+              "ncc_at_zero_mean": null
+            },
+            {
+              "id": "uv_seam_04",
+              "category": "uv_seam",
+              "label": "port_fore_uv_seam",
+              "valid_pairs": 0,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": null,
+              "drift_px_p95": null,
+              "flicker_mad_mean": null,
+              "ncc_at_zero_mean": null
+            },
+            {
+              "id": "uv_seam_05",
+              "category": "uv_seam",
+              "label": "stern_quarter_uv_seam",
+              "valid_pairs": 0,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": null,
+              "drift_px_p95": null,
+              "flicker_mad_mean": null,
+              "ncc_at_zero_mean": null
+            },
+            {
+              "id": "uv_seam_06",
+              "category": "uv_seam",
+              "label": "bow_quarter_uv_seam",
+              "valid_pairs": 0,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": null,
+              "drift_px_p95": null,
+              "flicker_mad_mean": null,
+              "ncc_at_zero_mean": null
+            },
+            {
+              "id": "uv_seam_07",
+              "category": "uv_seam",
+              "label": "midship_deck_uv_seam",
+              "valid_pairs": 0,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": null,
+              "drift_px_p95": null,
+              "flicker_mad_mean": null,
+              "ncc_at_zero_mean": null
+            },
+            {
+              "id": "uv_seam_08",
+              "category": "uv_seam",
+              "label": "aft_deck_uv_seam",
+              "valid_pairs": 0,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": null,
+              "drift_px_p95": null,
+              "flicker_mad_mean": null,
+              "ncc_at_zero_mean": null
+            }
+          ]
+        },
+        "f0_off": {
+          "overall": {
+            "valid_pairs": 176,
+            "valid_frames": 30,
+            "low_contrast_skipped": 0,
+            "jacobian_fallback_count": 176,
+            "drift_px": {
+              "mean": 0.1614,
+              "median": 0.1177,
+              "p95": 0.3767,
+              "max": 2.1617
+            },
+            "flicker_mad": {
+              "mean": 6.1346,
+              "median": 5.6756,
+              "p95": 12.619,
+              "max": 15.8294
+            },
+            "ncc_at_zero": {
+              "mean": 0.901,
+              "median": 0.9264,
+              "p95": 0.9905,
+              "max": 0.9968,
+              "p05": 0.7449,
+              "min": 0.5788
+            },
+            "ncc_best": {
+              "mean": 0.9012,
+              "median": 0.9267,
+              "p95": 0.9905,
+              "max": 0.9968,
+              "p05": 0.7449,
+              "min": 0.5788
+            },
+            "worst_flicker": {
+              "timeSec": 1.5,
+              "prevTimeSec": 1.3333,
+              "frameIdx": 3,
+              "landmarkId": "gunwale_03",
+              "category": "gunwale",
+              "label": "starboard_fore_gunwale",
+              "flicker_mad": 15.8294,
+              "drift_px": 0.0821,
+              "dx_sub": 0.0213,
+              "dy_sub": 0.0793,
+              "ncc_at_zero": 0.8451,
+              "ncc_best": 0.8451,
+              "sx": 768.84,
+              "sy": 424.54,
+              "prev_sx": 765.61,
+              "prev_sy": 423.96
+            },
+            "worst_drift": {
+              "timeSec": 1.5,
+              "prevTimeSec": 1.3333,
+              "frameIdx": 3,
+              "landmarkId": "plank_01",
+              "category": "plank",
+              "label": "starboard_aft_plank",
+              "flicker_mad": 5.4239,
+              "drift_px": 2.1617,
+              "dx_sub": -1.8533,
+              "dy_sub": -1.1126,
+              "ncc_at_zero": 0.9354,
+              "ncc_best": 0.9426,
+              "sx": 664.24,
+              "sy": 419.88,
+              "prev_sx": 661.11,
+              "prev_sy": 419.46
+            }
+          },
+          "by_category": {
+            "plank": {
+              "valid_pairs": 116,
+              "valid_frames": 30,
+              "low_contrast_skipped": 0,
+              "drift_px": {
+                "mean": 0.1328,
+                "median": 0.1026,
+                "p95": 0.255,
+                "max": 2.1617
+              },
+              "flicker_mad": {
+                "mean": 4.9161,
+                "median": 4.8707,
+                "p95": 7.9174,
+                "max": 10.5147
+              },
+              "ncc_at_zero": {
+                "mean": 0.88,
+                "median": 0.9063,
+                "p95": 0.9908,
+                "max": 0.9943,
+                "p05": 0.7276,
+                "min": 0.5788
+              },
+              "ncc_best": {
+                "mean": 0.8801,
+                "median": 0.9063,
+                "p95": 0.9908,
+                "max": 0.9943,
+                "p05": 0.7276,
+                "min": 0.5788
+              },
+              "worst_flicker": {
+                "timeSec": 1.5,
+                "prevTimeSec": 1.3333,
+                "frameIdx": 3,
+                "landmarkId": "plank_03",
+                "category": "plank",
+                "label": "starboard_mid_fore_plank",
+                "flicker_mad": 10.5147,
+                "drift_px": 0.0807,
+                "dx_sub": -0.0594,
+                "dy_sub": 0.0546,
+                "ncc_at_zero": 0.8113,
+                "ncc_best": 0.8113,
+                "sx": 725.01,
+                "sy": 435.05,
+                "prev_sx": 721.89,
+                "prev_sy": 434.49
+              }
+            },
+            "gunwale": {
+              "valid_pairs": 30,
+              "valid_frames": 30,
+              "low_contrast_skipped": 0,
+              "drift_px": {
+                "mean": 0.1323,
+                "median": 0.1184,
+                "p95": 0.2423,
+                "max": 0.429
+              },
+              "flicker_mad": {
+                "mean": 11.3263,
+                "median": 11.4936,
+                "p95": 14.0602,
+                "max": 15.8294
+              },
+              "ncc_at_zero": {
+                "mean": 0.9204,
+                "median": 0.9243,
+                "p95": 0.9663,
+                "max": 0.9705,
+                "p05": 0.865,
+                "min": 0.8451
+              },
+              "ncc_best": {
+                "mean": 0.9204,
+                "median": 0.9243,
+                "p95": 0.9663,
+                "max": 0.9705,
+                "p05": 0.865,
+                "min": 0.8451
+              },
+              "worst_flicker": {
+                "timeSec": 1.5,
+                "prevTimeSec": 1.3333,
+                "frameIdx": 3,
+                "landmarkId": "gunwale_03",
+                "category": "gunwale",
+                "label": "starboard_fore_gunwale",
+                "flicker_mad": 15.8294,
+                "drift_px": 0.0821,
+                "dx_sub": 0.0213,
+                "dy_sub": 0.0793,
+                "ncc_at_zero": 0.8451,
+                "ncc_best": 0.8451,
+                "sx": 768.84,
+                "sy": 424.54,
+                "prev_sx": 765.61,
+                "prev_sy": 423.96
+              }
+            },
+            "uv_seam": {
+              "valid_pairs": 30,
+              "valid_frames": 30,
+              "low_contrast_skipped": 0,
+              "drift_px": {
+                "mean": 0.3007,
+                "median": 0.2479,
+                "p95": 0.6932,
+                "max": 1.0765
+              },
+              "flicker_mad": {
+                "mean": 5.6544,
+                "median": 5.8876,
+                "p95": 8.3483,
+                "max": 8.5387
+              },
+              "ncc_at_zero": {
+                "mean": 0.9626,
+                "median": 0.96,
+                "p95": 0.9924,
+                "max": 0.9968,
+                "p05": 0.9292,
+                "min": 0.9128
+              },
+              "ncc_best": {
+                "mean": 0.9635,
+                "median": 0.961,
+                "p95": 0.9924,
+                "max": 0.9968,
+                "p05": 0.9402,
+                "min": 0.9128
+              },
+              "worst_flicker": {
+                "timeSec": 1.5,
+                "prevTimeSec": 1.3333,
+                "frameIdx": 3,
+                "landmarkId": "uv_seam_02",
+                "category": "uv_seam",
+                "label": "starboard_fore_uv_seam",
+                "flicker_mad": 8.5387,
+                "drift_px": 0.0795,
+                "dx_sub": 0.0792,
+                "dy_sub": 0.0068,
+                "ncc_at_zero": 0.945,
+                "ncc_best": 0.945,
+                "sx": 739.1,
+                "sy": 432.28,
+                "prev_sx": 735.96,
+                "prev_sy": 431.71
+              }
+            }
+          },
+          "by_landmark": [
+            {
+              "id": "plank_01",
+              "category": "plank",
+              "label": "starboard_aft_plank",
+              "valid_pairs": 26,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 0.1894,
+              "drift_px_p95": 0.3467,
+              "flicker_mad_mean": 3.2351,
+              "ncc_at_zero_mean": 0.973
+            },
+            {
+              "id": "plank_02",
+              "category": "plank",
+              "label": "starboard_mid_aft_plank",
+              "valid_pairs": 30,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 0.1118,
+              "drift_px_p95": 0.1972,
+              "flicker_mad_mean": 3.6845,
+              "ncc_at_zero_mean": 0.8601
+            },
+            {
+              "id": "plank_03",
+              "category": "plank",
+              "label": "starboard_mid_fore_plank",
+              "valid_pairs": 30,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 0.0984,
+              "drift_px_p95": 0.2005,
+              "flicker_mad_mean": 6.2316,
+              "ncc_at_zero_mean": 0.9175
+            },
+            {
+              "id": "plank_04",
+              "category": "plank",
+              "label": "starboard_fore_plank",
+              "valid_pairs": 30,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 0.1392,
+              "drift_px_p95": 0.2645,
+              "flicker_mad_mean": 6.2891,
+              "ncc_at_zero_mean": 0.7818
+            },
+            {
+              "id": "plank_05",
+              "category": "plank",
+              "label": "port_aft_plank",
+              "valid_pairs": 0,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": null,
+              "drift_px_p95": null,
+              "flicker_mad_mean": null,
+              "ncc_at_zero_mean": null
+            },
+            {
+              "id": "plank_06",
+              "category": "plank",
+              "label": "port_mid_aft_plank",
+              "valid_pairs": 0,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": null,
+              "drift_px_p95": null,
+              "flicker_mad_mean": null,
+              "ncc_at_zero_mean": null
+            },
+            {
+              "id": "plank_07",
+              "category": "plank",
+              "label": "port_mid_fore_plank",
+              "valid_pairs": 0,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": null,
+              "drift_px_p95": null,
+              "flicker_mad_mean": null,
+              "ncc_at_zero_mean": null
+            },
+            {
+              "id": "plank_08",
+              "category": "plank",
+              "label": "port_fore_plank",
+              "valid_pairs": 0,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": null,
+              "drift_px_p95": null,
+              "flicker_mad_mean": null,
+              "ncc_at_zero_mean": null
+            },
+            {
+              "id": "gunwale_01",
+              "category": "gunwale",
+              "label": "starboard_aft_gunwale",
+              "valid_pairs": 0,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": null,
+              "drift_px_p95": null,
+              "flicker_mad_mean": null,
+              "ncc_at_zero_mean": null
+            },
+            {
+              "id": "gunwale_02",
+              "category": "gunwale",
+              "label": "starboard_mid_gunwale",
+              "valid_pairs": 0,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": null,
+              "drift_px_p95": null,
+              "flicker_mad_mean": null,
+              "ncc_at_zero_mean": null
+            },
+            {
+              "id": "gunwale_03",
+              "category": "gunwale",
+              "label": "starboard_fore_gunwale",
+              "valid_pairs": 30,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 0.1323,
+              "drift_px_p95": 0.2423,
+              "flicker_mad_mean": 11.3263,
+              "ncc_at_zero_mean": 0.9204
+            },
+            {
+              "id": "gunwale_04",
+              "category": "gunwale",
+              "label": "port_aft_gunwale",
+              "valid_pairs": 0,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": null,
+              "drift_px_p95": null,
+              "flicker_mad_mean": null,
+              "ncc_at_zero_mean": null
+            },
+            {
+              "id": "gunwale_05",
+              "category": "gunwale",
+              "label": "port_mid_gunwale",
+              "valid_pairs": 0,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": null,
+              "drift_px_p95": null,
+              "flicker_mad_mean": null,
+              "ncc_at_zero_mean": null
+            },
+            {
+              "id": "gunwale_06",
+              "category": "gunwale",
+              "label": "port_fore_gunwale",
+              "valid_pairs": 0,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": null,
+              "drift_px_p95": null,
+              "flicker_mad_mean": null,
+              "ncc_at_zero_mean": null
+            },
+            {
+              "id": "uv_seam_01",
+              "category": "uv_seam",
+              "label": "starboard_aft_uv_seam",
+              "valid_pairs": 0,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": null,
+              "drift_px_p95": null,
+              "flicker_mad_mean": null,
+              "ncc_at_zero_mean": null
+            },
+            {
+              "id": "uv_seam_02",
+              "category": "uv_seam",
+              "label": "starboard_fore_uv_seam",
+              "valid_pairs": 30,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 0.3007,
+              "drift_px_p95": 0.6932,
+              "flicker_mad_mean": 5.6544,
+              "ncc_at_zero_mean": 0.9626
+            },
+            {
+              "id": "uv_seam_03",
+              "category": "uv_seam",
+              "label": "port_aft_uv_seam",
+              "valid_pairs": 0,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": null,
+              "drift_px_p95": null,
+              "flicker_mad_mean": null,
+              "ncc_at_zero_mean": null
+            },
+            {
+              "id": "uv_seam_04",
+              "category": "uv_seam",
+              "label": "port_fore_uv_seam",
+              "valid_pairs": 0,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": null,
+              "drift_px_p95": null,
+              "flicker_mad_mean": null,
+              "ncc_at_zero_mean": null
+            },
+            {
+              "id": "uv_seam_05",
+              "category": "uv_seam",
+              "label": "stern_quarter_uv_seam",
+              "valid_pairs": 0,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": null,
+              "drift_px_p95": null,
+              "flicker_mad_mean": null,
+              "ncc_at_zero_mean": null
+            },
+            {
+              "id": "uv_seam_06",
+              "category": "uv_seam",
+              "label": "bow_quarter_uv_seam",
+              "valid_pairs": 0,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": null,
+              "drift_px_p95": null,
+              "flicker_mad_mean": null,
+              "ncc_at_zero_mean": null
+            },
+            {
+              "id": "uv_seam_07",
+              "category": "uv_seam",
+              "label": "midship_deck_uv_seam",
+              "valid_pairs": 0,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": null,
+              "drift_px_p95": null,
+              "flicker_mad_mean": null,
+              "ncc_at_zero_mean": null
+            },
+            {
+              "id": "uv_seam_08",
+              "category": "uv_seam",
+              "label": "aft_deck_uv_seam",
+              "valid_pairs": 0,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": null,
+              "drift_px_p95": null,
+              "flicker_mad_mean": null,
+              "ncc_at_zero_mean": null
+            }
+          ]
+        },
+        "f0_on": {
+          "overall": {
+            "valid_pairs": 176,
+            "valid_frames": 30,
+            "low_contrast_skipped": 0,
+            "jacobian_fallback_count": 176,
+            "drift_px": {
+              "mean": 0.1942,
+              "median": 0.1346,
+              "p95": 0.4442,
+              "max": 3.6083
+            },
+            "flicker_mad": {
+              "mean": 7.0618,
+              "median": 6.7902,
+              "p95": 12.8892,
+              "max": 15.4638
+            },
+            "ncc_at_zero": {
+              "mean": 0.8699,
+              "median": 0.9112,
+              "p95": 0.9746,
+              "max": 0.9941,
+              "p05": 0.686,
+              "min": 0.5607
+            },
+            "ncc_best": {
+              "mean": 0.8703,
+              "median": 0.9126,
+              "p95": 0.9746,
+              "max": 0.9941,
+              "p05": 0.686,
+              "min": 0.5607
+            },
+            "worst_flicker": {
+              "timeSec": 1.5,
+              "prevTimeSec": 1.3333,
+              "frameIdx": 3,
+              "landmarkId": "gunwale_03",
+              "category": "gunwale",
+              "label": "starboard_fore_gunwale",
+              "flicker_mad": 15.4638,
+              "drift_px": 0.0846,
+              "dx_sub": -0.0011,
+              "dy_sub": 0.0846,
+              "ncc_at_zero": 0.8498,
+              "ncc_best": 0.8498,
+              "sx": 768.84,
+              "sy": 424.54,
+              "prev_sx": 765.61,
+              "prev_sy": 423.96
+            },
+            "worst_drift": {
+              "timeSec": 3.0,
+              "prevTimeSec": 2.8333,
+              "frameIdx": 12,
+              "landmarkId": "plank_01",
+              "category": "plank",
+              "label": "starboard_aft_plank",
+              "flicker_mad": 5.7194,
+              "drift_px": 3.6083,
+              "dx_sub": -2.9725,
+              "dy_sub": -2.0455,
+              "ncc_at_zero": 0.9106,
+              "ncc_best": 0.9246,
+              "sx": 730.39,
+              "sy": 430.07,
+              "prev_sx": 720.75,
+              "prev_sy": 428.43
+            }
+          },
+          "by_category": {
+            "plank": {
+              "valid_pairs": 116,
+              "valid_frames": 30,
+              "low_contrast_skipped": 0,
+              "drift_px": {
+                "mean": 0.1786,
+                "median": 0.1209,
+                "p95": 0.3008,
+                "max": 3.6083
+              },
+              "flicker_mad": {
+                "mean": 6.0841,
+                "median": 6.024,
+                "p95": 8.9007,
+                "max": 11.1758
+              },
+              "ncc_at_zero": {
+                "mean": 0.8356,
+                "median": 0.8645,
+                "p95": 0.9692,
+                "max": 0.9805,
+                "p05": 0.6519,
+                "min": 0.5607
+              },
+              "ncc_best": {
+                "mean": 0.8358,
+                "median": 0.8645,
+                "p95": 0.9692,
+                "max": 0.9805,
+                "p05": 0.6519,
+                "min": 0.5607
+              },
+              "worst_flicker": {
+                "timeSec": 1.5,
+                "prevTimeSec": 1.3333,
+                "frameIdx": 3,
+                "landmarkId": "plank_03",
+                "category": "plank",
+                "label": "starboard_mid_fore_plank",
+                "flicker_mad": 11.1758,
+                "drift_px": 0.0395,
+                "dx_sub": -0.0171,
+                "dy_sub": 0.0356,
+                "ncc_at_zero": 0.7985,
+                "ncc_best": 0.7985,
+                "sx": 725.01,
+                "sy": 435.05,
+                "prev_sx": 721.89,
+                "prev_sy": 434.49
+              }
+            },
+            "gunwale": {
+              "valid_pairs": 30,
+              "valid_frames": 30,
+              "low_contrast_skipped": 0,
+              "drift_px": {
+                "mean": 0.1334,
+                "median": 0.1152,
+                "p95": 0.2348,
+                "max": 0.4578
+              },
+              "flicker_mad": {
+                "mean": 11.5883,
+                "median": 11.9643,
+                "p95": 14.3559,
+                "max": 15.4638
+              },
+              "ncc_at_zero": {
+                "mean": 0.9193,
+                "median": 0.9228,
+                "p95": 0.9651,
+                "max": 0.9713,
+                "p05": 0.857,
+                "min": 0.8498
+              },
+              "ncc_best": {
+                "mean": 0.9193,
+                "median": 0.9228,
+                "p95": 0.9651,
+                "max": 0.9713,
+                "p05": 0.857,
+                "min": 0.8498
+              },
+              "worst_flicker": {
+                "timeSec": 1.5,
+                "prevTimeSec": 1.3333,
+                "frameIdx": 3,
+                "landmarkId": "gunwale_03",
+                "category": "gunwale",
+                "label": "starboard_fore_gunwale",
+                "flicker_mad": 15.4638,
+                "drift_px": 0.0846,
+                "dx_sub": -0.0011,
+                "dy_sub": 0.0846,
+                "ncc_at_zero": 0.8498,
+                "ncc_best": 0.8498,
+                "sx": 768.84,
+                "sy": 424.54,
+                "prev_sx": 765.61,
+                "prev_sy": 423.96
+              }
+            },
+            "uv_seam": {
+              "valid_pairs": 30,
+              "valid_frames": 30,
+              "low_contrast_skipped": 0,
+              "drift_px": {
+                "mean": 0.3151,
+                "median": 0.2222,
+                "p95": 0.7244,
+                "max": 1.1182
+              },
+              "flicker_mad": {
+                "mean": 6.3155,
+                "median": 6.6794,
+                "p95": 8.5272,
+                "max": 9.0866
+              },
+              "ncc_at_zero": {
+                "mean": 0.9536,
+                "median": 0.9591,
+                "p95": 0.987,
+                "max": 0.9941,
+                "p05": 0.9208,
+                "min": 0.8949
+              },
+              "ncc_best": {
+                "mean": 0.9545,
+                "median": 0.9604,
+                "p95": 0.987,
+                "max": 0.9941,
+                "p05": 0.9222,
+                "min": 0.8949
+              },
+              "worst_flicker": {
+                "timeSec": 4.6667,
+                "prevTimeSec": 4.5,
+                "frameIdx": 22,
+                "landmarkId": "uv_seam_02",
+                "category": "uv_seam",
+                "label": "starboard_fore_uv_seam",
+                "flicker_mad": 9.0866,
+                "drift_px": 0.3371,
+                "dx_sub": 0.3294,
+                "dy_sub": -0.0717,
+                "ncc_at_zero": 0.8949,
+                "ncc_best": 0.8949,
+                "sx": 903.64,
+                "sy": 472.76,
+                "prev_sx": 895.04,
+                "prev_sy": 470.02
+              }
+            }
+          },
+          "by_landmark": [
+            {
+              "id": "plank_01",
+              "category": "plank",
+              "label": "starboard_aft_plank",
+              "valid_pairs": 26,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 0.3343,
+              "drift_px_p95": 1.6687,
+              "flicker_mad_mean": 4.6978,
+              "ncc_at_zero_mean": 0.9518
+            },
+            {
+              "id": "plank_02",
+              "category": "plank",
+              "label": "starboard_mid_aft_plank",
+              "valid_pairs": 30,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 0.1429,
+              "drift_px_p95": 0.2736,
+              "flicker_mad_mean": 4.8957,
+              "ncc_at_zero_mean": 0.7774
+            },
+            {
+              "id": "plank_03",
+              "category": "plank",
+              "label": "starboard_mid_fore_plank",
+              "valid_pairs": 30,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 0.1101,
+              "drift_px_p95": 0.2346,
+              "flicker_mad_mean": 7.2627,
+              "ncc_at_zero_mean": 0.9012
+            },
+            {
+              "id": "plank_04",
+              "category": "plank",
+              "label": "starboard_fore_plank",
+              "valid_pairs": 30,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 0.1479,
+              "drift_px_p95": 0.306,
+              "flicker_mad_mean": 7.2953,
+              "ncc_at_zero_mean": 0.7273
+            },
+            {
+              "id": "plank_05",
+              "category": "plank",
+              "label": "port_aft_plank",
+              "valid_pairs": 0,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": null,
+              "drift_px_p95": null,
+              "flicker_mad_mean": null,
+              "ncc_at_zero_mean": null
+            },
+            {
+              "id": "plank_06",
+              "category": "plank",
+              "label": "port_mid_aft_plank",
+              "valid_pairs": 0,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": null,
+              "drift_px_p95": null,
+              "flicker_mad_mean": null,
+              "ncc_at_zero_mean": null
+            },
+            {
+              "id": "plank_07",
+              "category": "plank",
+              "label": "port_mid_fore_plank",
+              "valid_pairs": 0,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": null,
+              "drift_px_p95": null,
+              "flicker_mad_mean": null,
+              "ncc_at_zero_mean": null
+            },
+            {
+              "id": "plank_08",
+              "category": "plank",
+              "label": "port_fore_plank",
+              "valid_pairs": 0,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": null,
+              "drift_px_p95": null,
+              "flicker_mad_mean": null,
+              "ncc_at_zero_mean": null
+            },
+            {
+              "id": "gunwale_01",
+              "category": "gunwale",
+              "label": "starboard_aft_gunwale",
+              "valid_pairs": 0,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": null,
+              "drift_px_p95": null,
+              "flicker_mad_mean": null,
+              "ncc_at_zero_mean": null
+            },
+            {
+              "id": "gunwale_02",
+              "category": "gunwale",
+              "label": "starboard_mid_gunwale",
+              "valid_pairs": 0,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": null,
+              "drift_px_p95": null,
+              "flicker_mad_mean": null,
+              "ncc_at_zero_mean": null
+            },
+            {
+              "id": "gunwale_03",
+              "category": "gunwale",
+              "label": "starboard_fore_gunwale",
+              "valid_pairs": 30,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 0.1334,
+              "drift_px_p95": 0.2348,
+              "flicker_mad_mean": 11.5883,
+              "ncc_at_zero_mean": 0.9193
+            },
+            {
+              "id": "gunwale_04",
+              "category": "gunwale",
+              "label": "port_aft_gunwale",
+              "valid_pairs": 0,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": null,
+              "drift_px_p95": null,
+              "flicker_mad_mean": null,
+              "ncc_at_zero_mean": null
+            },
+            {
+              "id": "gunwale_05",
+              "category": "gunwale",
+              "label": "port_mid_gunwale",
+              "valid_pairs": 0,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": null,
+              "drift_px_p95": null,
+              "flicker_mad_mean": null,
+              "ncc_at_zero_mean": null
+            },
+            {
+              "id": "gunwale_06",
+              "category": "gunwale",
+              "label": "port_fore_gunwale",
+              "valid_pairs": 0,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": null,
+              "drift_px_p95": null,
+              "flicker_mad_mean": null,
+              "ncc_at_zero_mean": null
+            },
+            {
+              "id": "uv_seam_01",
+              "category": "uv_seam",
+              "label": "starboard_aft_uv_seam",
+              "valid_pairs": 0,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": null,
+              "drift_px_p95": null,
+              "flicker_mad_mean": null,
+              "ncc_at_zero_mean": null
+            },
+            {
+              "id": "uv_seam_02",
+              "category": "uv_seam",
+              "label": "starboard_fore_uv_seam",
+              "valid_pairs": 30,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": 0.3151,
+              "drift_px_p95": 0.7244,
+              "flicker_mad_mean": 6.3155,
+              "ncc_at_zero_mean": 0.9536
+            },
+            {
+              "id": "uv_seam_03",
+              "category": "uv_seam",
+              "label": "port_aft_uv_seam",
+              "valid_pairs": 0,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": null,
+              "drift_px_p95": null,
+              "flicker_mad_mean": null,
+              "ncc_at_zero_mean": null
+            },
+            {
+              "id": "uv_seam_04",
+              "category": "uv_seam",
+              "label": "port_fore_uv_seam",
+              "valid_pairs": 0,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": null,
+              "drift_px_p95": null,
+              "flicker_mad_mean": null,
+              "ncc_at_zero_mean": null
+            },
+            {
+              "id": "uv_seam_05",
+              "category": "uv_seam",
+              "label": "stern_quarter_uv_seam",
+              "valid_pairs": 0,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": null,
+              "drift_px_p95": null,
+              "flicker_mad_mean": null,
+              "ncc_at_zero_mean": null
+            },
+            {
+              "id": "uv_seam_06",
+              "category": "uv_seam",
+              "label": "bow_quarter_uv_seam",
+              "valid_pairs": 0,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": null,
+              "drift_px_p95": null,
+              "flicker_mad_mean": null,
+              "ncc_at_zero_mean": null
+            },
+            {
+              "id": "uv_seam_07",
+              "category": "uv_seam",
+              "label": "midship_deck_uv_seam",
+              "valid_pairs": 0,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": null,
+              "drift_px_p95": null,
+              "flicker_mad_mean": null,
+              "ncc_at_zero_mean": null
+            },
+            {
+              "id": "uv_seam_08",
+              "category": "uv_seam",
+              "label": "aft_deck_uv_seam",
+              "valid_pairs": 0,
+              "low_contrast_skipped": 0,
+              "drift_px_mean": null,
+              "drift_px_p95": null,
+              "flicker_mad_mean": null,
+              "ncc_at_zero_mean": null
+            }
+          ]
+        }
+      },
+      "elapsed_sec": 163.44
+    }
+  },
+  "visual_evidence": {
+    "landmarks_overlay_neutral": "/home/antigravity/exp_f_ship_npr/keyframes/f3_stroke_layers/landmarks_overlay_neutral_t3.53.png",
+    "stroke_layer_compare_neutral": "/home/antigravity/exp_f_ship_npr/keyframes/f3_stroke_layers/stroke_layer_compare_neutral_t3.53.png",
+    "worst_flicker_neutral_f3_stroke": "/home/antigravity/exp_f_ship_npr/keyframes/f3_stroke_layers/worst_flicker_neutral_f3_stroke.png",
+    "worst_flicker_neutral_f0_on": "/home/antigravity/exp_f_ship_npr/keyframes/f3_stroke_layers/worst_flicker_neutral_f0_on.png",
+    "worst_flicker_neutral_f3_screen_stroke": "/home/antigravity/exp_f_ship_npr/keyframes/f3_stroke_layers/worst_flicker_neutral_f3_screen_stroke.png",
+    "landmarks_overlay_harbor": "/home/antigravity/exp_f_ship_npr/keyframes/f3_stroke_layers/landmarks_overlay_harbor_t3.50.png",
+    "stroke_layer_compare_harbor": "/home/antigravity/exp_f_ship_npr/keyframes/f3_stroke_layers/stroke_layer_compare_harbor_t3.50.png",
+    "worst_flicker_harbor_f3_stroke": "/home/antigravity/exp_f_ship_npr/keyframes/f3_stroke_layers/worst_flicker_harbor_f3_stroke.png",
+    "worst_flicker_harbor_f0_on": "/home/antigravity/exp_f_ship_npr/keyframes/f3_stroke_layers/worst_flicker_harbor_f0_on.png",
+    "worst_flicker_harbor_f3_screen_stroke": "/home/antigravity/exp_f_ship_npr/keyframes/f3_stroke_layers/worst_flicker_harbor_f3_screen_stroke.png"
+  },
+  "elapsed_sec": 537.05
+}

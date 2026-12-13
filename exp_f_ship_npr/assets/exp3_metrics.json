@@ -1,0 +1,451 @@
+{
+  "experiment": "exp3_t7_hunyuan3d_v36_ship",
+  "sourceAsset": {
+    "path": "/tmp/hero_ship.glb (read-only external input, never copied into repo)",
+    "fileSizeMB": 43.167,
+    "vertices": 735514,
+    "triangles": 987682,
+    "textures": [
+      {
+        "name": "Image_0",
+        "resolution": [
+          4096,
+          4096
+        ],
+        "colorspace": "sRGB",
+        "fileFormat": "JPEG",
+        "packedBytes": 5736378
+      },
+      {
+        "name": "Image_1",
+        "resolution": [
+          4096,
+          4096
+        ],
+        "colorspace": "Non-Color",
+        "fileFormat": "JPEG",
+        "packedBytes": 1135283
+      },
+      {
+        "name": "Image_2",
+        "resolution": [
+          4096,
+          4096
+        ],
+        "colorspace": "Non-Color",
+        "fileFormat": "JPEG",
+        "packedBytes": 2999477
+      }
+    ],
+    "bboxBlenderZUp": {
+      "min": [
+        -0.30115,
+        -0.56897,
+        0.0
+      ],
+      "max": [
+        0.29564,
+        0.55324,
+        0.77308
+      ],
+      "size": [
+        0.59679,
+        1.12221,
+        0.77308
+      ]
+    },
+    "canonicalOrientation": {
+      "bowAxis": "+X (rotated +90 deg around Z from raw -Y)",
+      "sternAxis": "-X",
+      "starboardAxis": "-Y (camera-facing at heading=0 deg)",
+      "upAxis": "+Z",
+      "waterlineOffsetZ": -0.015,
+      "normalizedSize": [
+        1.12221,
+        0.59679,
+        0.77308
+      ]
+    }
+  },
+  "lodGlb": {
+    "file": "hero_ship_lod.glb",
+    "fileSizeMB": 1.7765,
+    "vertices": 40273,
+    "triangles": 25937,
+    "textureRes": 1024,
+    "textureFormat": "JPEG (quality=80, uncompressed standard glTF 2.0, Draco=False)",
+    "reductionRatio": 0.02626,
+    "triangleReductionPct": 97.37,
+    "sizeReductionPct": 95.88,
+    "gltfBboxYUp": {
+      "min": [
+        -0.50046,
+        -7e-05,
+        -0.26513
+      ],
+      "max": [
+        0.50013,
+        0.68828,
+        0.26482
+      ],
+      "size": [
+        1.00059,
+        0.68835,
+        0.52995
+      ]
+    },
+    "passesBudget": true
+  },
+  "renderTimings": {
+    "l2_8dir_sec": 71.38,
+    "l3_8dir_sec": 91.64,
+    "lighting_3presets_sec": 109.53,
+    "lod_build_and_verify_sec": 70.67,
+    "total_blender_sec": 348.84
+  },
+  "atlases": {
+    "l2_8dir": {
+      "camera": {
+        "lensMm": 42.0,
+        "sensorMm": 36.0,
+        "pitchDownDeg": 24.0,
+        "distance": 1.7809,
+        "targetZ": 0.2277,
+        "camLoc": [
+          0.0,
+          -1.6269,
+          0.952
+        ],
+        "anchorUV": [
+          0.5,
+          0.62952
+        ],
+        "maxOccupancyUV": {
+          "uMin": 0.1099,
+          "uMax": 0.8899,
+          "vMin": 0.1383,
+          "vMax": 0.8117
+        },
+        "zeroClipping": true
+      },
+      "cols": 4,
+      "rows": 2,
+      "angles": [
+        0,
+        45,
+        90,
+        135,
+        180,
+        225,
+        270,
+        315
+      ],
+      "directions": [
+        "E",
+        "SE",
+        "S",
+        "SW",
+        "W",
+        "NW",
+        "N",
+        "NE"
+      ],
+      "cellW": 384,
+      "cellH": 384,
+      "atlasW": 1536,
+      "atlasH": 768,
+      "anchorUV": [
+        0.5,
+        0.62952
+      ],
+      "maxOccupancyUV": {
+        "uMin": 0.1099,
+        "uMax": 0.8899,
+        "vMin": 0.1383,
+        "vMax": 0.8117
+      },
+      "zeroClippingVerified": true,
+      "files": {
+        "color": {
+          "file": "ship_l2_8dir_color.webp",
+          "size": [
+            1536,
+            768
+          ],
+          "fileSizeKB": 135.7
+        },
+        "normal": {
+          "file": "ship_l2_8dir_normal.webp",
+          "size": [
+            1536,
+            768
+          ],
+          "fileSizeKB": 136.1
+        },
+        "shadow": {
+          "file": "ship_l2_8dir_shadow.webp",
+          "size": [
+            1536,
+            768
+          ],
+          "fileSizeKB": 177.5
+        }
+      },
+      "normalStats": {
+        "opaquePixels": 112709,
+        "R_mean": 127.9,
+        "G_mean": 136.4,
+        "B_mean": 208.4,
+        "B_p10": 178.0,
+        "cameraFacingBlueValid": true
+      }
+    },
+    "l3_8dir": {
+      "camera": {
+        "lensMm": 29.0,
+        "sensorMm": 36.0,
+        "pitchDownDeg": 8.0,
+        "distance": 1.263,
+        "targetZ": 0.2459,
+        "camLoc": [
+          0.0,
+          -1.2507,
+          0.4217
+        ],
+        "anchorUV": [
+          0.5,
+          0.65121
+        ],
+        "maxOccupancyUV": {
+          "uMin": 0.1002,
+          "uMax": 0.9002,
+          "vMin": 0.156,
+          "vMax": 0.784
+        },
+        "zeroClipping": true
+      },
+      "cols": 4,
+      "rows": 2,
+      "angles": [
+        0,
+        45,
+        90,
+        135,
+        180,
+        225,
+        270,
+        315
+      ],
+      "directions": [
+        "E",
+        "SE",
+        "S",
+        "SW",
+        "W",
+        "NW",
+        "N",
+        "NE"
+      ],
+      "cellW": 512,
+      "cellH": 512,
+      "atlasW": 2048,
+      "atlasH": 1024,
+      "anchorUV": [
+        0.5,
+        0.65121
+      ],
+      "maxOccupancyUV": {
+        "uMin": 0.1002,
+        "uMax": 0.9002,
+        "vMin": 0.156,
+        "vMax": 0.784
+      },
+      "zeroClippingVerified": true,
+      "files": {
+        "color": {
+          "file": "ship_l3_8dir_color.webp",
+          "size": [
+            2048,
+            1024
+          ],
+          "fileSizeKB": 201.9
+        },
+        "normal": {
+          "file": "ship_l3_8dir_normal.webp",
+          "size": [
+            2048,
+            1024
+          ],
+          "fileSizeKB": 199.8
+        },
+        "shadow": {
+          "file": "ship_l3_8dir_shadow.webp",
+          "size": [
+            2048,
+            1024
+          ],
+          "fileSizeKB": 243.6
+        }
+      },
+      "normalStats": {
+        "opaquePixels": 179205,
+        "R_mean": 127.9,
+        "G_mean": 121.7,
+        "B_mean": 215.6,
+        "B_p10": 176.0,
+        "cameraFacingBlueValid": true
+      }
+    },
+    "lighting_3presets": {
+      "heroHeadingDeg": 45,
+      "heroDirection": "SE (3/4 starboard bow-quarter matching L3 moored ship pose)",
+      "altStripHeadingDeg": 225,
+      "altStripFile": "ship_lit_3time_strip_stern.webp",
+      "anchorUV": [
+        0.5,
+        0.65121
+      ],
+      "sternLanternLocalXYZ": [
+        -0.375,
+        -0.02,
+        0.24
+      ],
+      "presets": {
+        "dawn": {
+          "color": "ship_lit_dawn.webp",
+          "colorSizeKB": 55.3,
+          "shadow": "ship_lit_dawn_shadow.webp",
+          "shadowSizeKB": 51.8,
+          "resolution": [
+            768,
+            768
+          ]
+        },
+        "dusk": {
+          "color": "ship_lit_dusk.webp",
+          "colorSizeKB": 55.1,
+          "shadow": "ship_lit_dusk_shadow.webp",
+          "shadowSizeKB": 48.3,
+          "resolution": [
+            768,
+            768
+          ]
+        },
+        "night": {
+          "color": "ship_lit_night.webp",
+          "colorSizeKB": 56.6,
+          "shadow": "ship_lit_night_shadow.webp",
+          "shadowSizeKB": 46.5,
+          "resolution": [
+            768,
+            768
+          ]
+        }
+      }
+    }
+  },
+  "recommendedPlacement": {
+    "l2_full_s2": {
+      "sceneResolution": [
+        1344,
+        756
+      ],
+      "riverChannelHero": {
+        "u": 0.415,
+        "v": 0.822,
+        "scale": 0.19,
+        "drawSizePx": [
+          144,
+          144
+        ],
+        "headingIdx": 7,
+        "headingDeg": 315,
+        "direction": "NE (sailing upstream into grand bridge arch)",
+        "anchorUV": [
+          0.5,
+          0.62952
+        ],
+        "note": "Aligned to scene_manifest.json shipRoute waypoint 3; scale 0.13-0.21 tracks river depth from upper bend (v=0.60) to foreground channel (v=0.88)."
+      },
+      "riverFarBend": {
+        "u": 0.676,
+        "v": 0.684,
+        "scale": 0.135,
+        "drawSizePx": [
+          102,
+          102
+        ],
+        "headingIdx": 3,
+        "headingDeg": 135,
+        "direction": "SW (sailing downstream past harbor quay)",
+        "anchorUV": [
+          0.5,
+          0.62952
+        ]
+      }
+    },
+    "l3_river_clean": {
+      "background": "assets/scenes_e/bronze_land_cinema_exp/l3_river_clean/base.webp",
+      "dockOccluder": "assets/scenes_e/bronze_land_cinema_exp/props/prop_l3_dock_occluder.webp",
+      "dockOccluderRectPx": [
+        810,
+        520,
+        200,
+        160
+      ],
+      "sceneResolution": [
+        1344,
+        756
+      ],
+      "mooredShip": {
+        "u": 0.768,
+        "v": 0.775,
+        "scale": 0.86,
+        "drawSizePx": [
+          650,
+          650
+        ],
+        "headingIdx": 1,
+        "headingDeg": 45,
+        "direction": "SE (3/4 starboard bow-quarter moored alongside foreground wooden dock, stern tucked behind dock corner bollard)",
+        "anchorUV": [
+          0.5,
+          0.65121
+        ],
+        "zOrder": "Draw water shadow -> ship color (or ship_lit_{dawn|dusk|night}) -> prop_l3_dock_occluder.webp on top so dock planks & bollard cleanly occlude the stern hull."
+      }
+    }
+  },
+  "outputFilesMB": {
+    "exp3_metrics.json": 0.0113,
+    "hero_ship_lod.glb": 1.7765,
+    "ship_l2_8dir_color.webp": 0.1326,
+    "ship_l2_8dir_normal.webp": 0.1329,
+    "ship_l2_8dir_shadow.webp": 0.1733,
+    "ship_l3_8dir_color.webp": 0.1971,
+    "ship_l3_8dir_normal.webp": 0.1951,
+    "ship_l3_8dir_shadow.webp": 0.2379,
+    "ship_lit_3time_strip_stern.webp": 0.0534,
+    "ship_lit_dawn.webp": 0.054,
+    "ship_lit_dawn_shadow.webp": 0.0506,
+    "ship_lit_dusk.webp": 0.0538,
+    "ship_lit_dusk_shadow.webp": 0.0472,
+    "ship_lit_night.webp": 0.0553,
+    "ship_lit_night_shadow.webp": 0.0455
+  },
+  "honestQualityAssessment": {
+    "strengths": [
+      "Faithful 3D geometry & silhouette reconstruction of prop_l3_ship.webp: curved bronze-age plank hull, red forward sheer strake, coiled side mooring ropes, interior rowing thwarts, mast, horizontal yardarm, and draped furled linen sail.",
+      "4096x4096 delit PBR maps (matte wood/cloth roughness ~0.77, dielectric metallic ~0.001, subtle woodgrain tangent normal map) respond convincingly to physically based Cycles dawn/dusk/night lighting and real stern lantern point-light falloff.",
+      "True 3D multi-view consistency across all 8 headings (0-315 deg) with exact pixel-aligned OpenGL camera-space normal maps (R=right, G=up, B=toward-camera) and Z=0 Cycles shadow-catcher water contact shadows.",
+      "Welding 250,717 duplicate UV-seam vertices prior to collapse decimation yields a watertight 25,937-tri LOD GLB (1.78 MB, 97.4% triangle reduction, 95.9% file-size reduction) with zero hull seam cracks and zero Draco/WebP extension requirements for pure WebGL2."
+    ],
+    "defectsAndTradeoffs": [
+      "Raw mesh unwelded seams (caught & fixed in LOD): the raw 987K Hunyuan V3.6 GLB contains 250,717 unwelded seam vertices (735K verts for 987K tris); naive collapse decimation tears black gaps along the bow hull planks unless remove_doubles welding is run first.",
+      "Thin rigging stays/shrouds: in the raw Hunyuan V3.6 mesh, rigging lines are solid sculpted tubes with minor organic thickness lumps near gunwale deadeyes and masthead lashings; after ~38x collapse decimation (~26K tris), the thinnest upper rigging lines become noticeably thinner/slightly broken in close-up zoom while hull, benches, mast, yardarm, and furled sail stay clean.",
+      "Furled sail & interior joinery: the sail is sculpted in its moored furled-to-yardarm state (ideal for L3 moored harbor scenes and usable for L2 river barges, though sailing L2 vessels historically look distinct with deployed sails); interior bilge/thwart seams show mild AI-sculpted softness under macro zoom.",
+      "No OpenImageDenoise in Ubuntu apt Blender 4.0.2: Cycles CPU renders rely on 28-40 spp adaptive sampling (plus gentle shadow-alpha Gaussian smoothing); color renders are clean at target display scales (384-768px) with slight high-frequency variance visible only in dark night shadows zoomed >200%.",
+      "Style E painterly blend: raw Cycles PBR shading is slightly crisper than thick hand-painted Style E oil strokes; at L2 valley scale the integration is immediate, while at L3 harbor close-up Starfire's existing painterly grading & canvas-grain shader pass completes the stylistic match."
+    ]
+  }
+}

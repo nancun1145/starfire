@@ -1,0 +1,4167 @@
+{
+  "schema_version": "1.1",
+  "experiment": "exp_f_ship_npr",
+  "generated_utc": "2026-12-13T11:19:26.533634+00:00",
+  "wall_clock_seconds": 139.53,
+  "offline_vs_realtime_separation": {
+    "offline_video_fps": 30.0,
+    "offline_capture_note": "Reference MP4 comparison videos (scripts/run_capture_and_qa.py) are captured offline frame-by-frame at fixed deterministic dt = 1/30 s (30 fps container playback rate) and must NOT be conflated with live interactive rendering throughput.",
+    "realtime_benchmark_note": "Benchmark metrics below measure real-time live WebGL2 frame execution latency (frame_interval_ms median/P95 and equivalent_realtime_fps = 1000 / median_ms) on the active software rendering backend using timing method 'sync_readpixels'.",
+    "statement": "Offline captured reference MP4s use fixed deterministic 30.0 fps; live frame timings below reflect real-time SOFTWARE WebGL2 performance (sync_readpixels) and are reported separately."
+  },
+  "environment": {
+    "system": {
+      "os_platform": "Linux-6.18.65-x86_64-with-glibc2.39",
+      "os_system": "Linux",
+      "os_release": "6.18.65",
+      "machine": "x86_64",
+      "python_version": "3.12.16",
+      "cpu_model": "Intel(R) Xeon(R) CPU @ 2.30GHz",
+      "cpu_architecture": "x86_64",
+      "cpu_cores_logical": 2,
+      "cpu_cores_physical": 2,
+      "cpu_threads_per_core": 1,
+      "hypervisor": "KVM",
+      "ram_total_kb": 8149968,
+      "ram_total_bytes": 8345567232,
+      "ram_total_gib": 7.77,
+      "ram_available_kb_at_start": 7546132
+    },
+    "browser": {
+      "browser_name": "Chromium",
+      "browser_version": "159.0.8154.6",
+      "user_agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
+      "hardware_concurrency_js": 2,
+      "device_pixel_ratio": 1,
+      "chromium_launch_args": [
+        "--use-gl=angle",
+        "--use-angle=swiftshader",
+        "--enable-unsafe-swiftshader",
+        "--ignore-gpu-blocklist"
+      ]
+    },
+    "webgl2": {
+      "unmasked_vendor": "Google Inc. (Google)",
+      "unmasked_renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "gl_vendor": "WebKit",
+      "gl_renderer": "WebKit WebGL",
+      "webgl_version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+      "glsl_version": "WebGL GLSL ES 3.00 (OpenGL ES GLSL ES 3.0 Chromium)",
+      "rendering_backend": "software",
+      "rendering_backend_reason": "matched software renderer token 'swiftshader'",
+      "renderer_is_software_flag": true,
+      "hasTimerQuery": true,
+      "maxSamples": 4,
+      "msaaSamples": 4,
+      "maxTextureSize": 8192,
+      "hasAniso": true,
+      "anisotropyApplied": 8
+    },
+    "asset_stats": {
+      "glbFileBytes": 1862804,
+      "bgFileBytes": 353304,
+      "totalLoadedBytes": 2216108,
+      "triangleCount": 25937,
+      "vertexCount": 40273,
+      "indexCount": 77811,
+      "geometryVramBytes": 1444358,
+      "textureVramBytes": 16777212,
+      "bboxMin": [
+        -0.5004614591598511,
+        -6.824767478974536e-05,
+        -0.265132874250412
+      ],
+      "bboxMax": [
+        0.5001269578933716,
+        0.6882768273353577,
+        0.26482057571411133
+      ],
+      "textures": {
+        "baseColor": {
+          "name": "lod_baseColor",
+          "width": 1024,
+          "height": 1024,
+          "compressedBytes": 281368,
+          "vramBytes": 5592404
+        },
+        "metalRough": {
+          "name": "lod_metallicRoughness",
+          "width": 1024,
+          "height": 1024,
+          "compressedBytes": 42324,
+          "vramBytes": 5592404
+        },
+        "normal": {
+          "name": "lod_normal",
+          "width": 1024,
+          "height": 1024,
+          "compressedBytes": 93004,
+          "vramBytes": 5592404
+        }
+      },
+      "bgWidth": 1344,
+      "bgHeight": 756,
+      "brushSize": 512,
+      "brushVramBytes": 1398066
+    },
+    "disk_assets_verified": {
+      "glb_path": "assets/hero_ship_lod.glb",
+      "glb_bytes": 1862804,
+      "background_webp_path": "assets/l3_river_clean_base.webp",
+      "background_webp_bytes": 353304,
+      "total_bytes": 2216108,
+      "pinned_commit": "0061284fb0228e5b521bb60feac5420ca502f799"
+    }
+  },
+  "benchmark_config": {
+    "scene": "harbor_cruise",
+    "resolutions": [
+      [
+        1280,
+        720,
+        "720p"
+      ],
+      [
+        1920,
+        1080,
+        "1080p"
+      ]
+    ],
+    "modes": [
+      "f0_off",
+      "f0_on",
+      "f1",
+      "f3"
+    ],
+    "warmup_arg": "auto",
+    "frames_arg": "auto",
+    "rounds": 3,
+    "settle_ms": 150,
+    "t_start": 1.0,
+    "t_end": 9.0,
+    "timing_mode_arg": "auto",
+    "effective_timing_method": "sync_readpixels"
+  },
+  "results": [
+    {
+      "resolution_label": "720p",
+      "resolution": [
+        1280,
+        720
+      ],
+      "scene": "harbor_cruise",
+      "mode": "f0_off",
+      "timing_method": "sync_readpixels_1x1",
+      "warmup_frames": 4,
+      "measure_frames_per_round": 8,
+      "rounds_count": 3,
+      "rounds": [
+        {
+          "round": 1,
+          "frame_interval_ms": {
+            "count": 8,
+            "median": 317.6,
+            "p95": 396.04,
+            "mean": 325.875,
+            "min": 275.9,
+            "max": 419.7,
+            "stdev": 46.565,
+            "equivalent_realtime_fps": 3.15
+          },
+          "cpu_submit_ms": {
+            "count": 8,
+            "median": 0.35,
+            "p95": 1.0,
+            "mean": 0.5,
+            "min": 0.2,
+            "max": 1.0,
+            "stdev": 0.321
+          },
+          "gpu_shader_ms": {
+            "status": "ok",
+            "reason": "8 valid non-disjoint timer queries collected (disjoint=0)",
+            "valid_sample_count": 8,
+            "disjoint_count": 0,
+            "total": {
+              "count": 8,
+              "median": 300.692,
+              "p95": 394.822,
+              "mean": 315.378,
+              "min": 267.124,
+              "max": 418.659,
+              "stdev": 50.207
+            },
+            "passes": {
+              "ship_pass_ms": {
+                "count": 8,
+                "median": 267.899,
+                "p95": 363.135,
+                "mean": 282.169,
+                "min": 228.098,
+                "max": 386.61,
+                "stdev": 51.546
+              },
+              "tensor_pass_ms": null,
+              "kuwahara_pass_ms": null,
+              "composite_pass_ms": {
+                "count": 8,
+                "median": 31.957,
+                "p95": 37.696,
+                "mean": 33.209,
+                "min": 30.905,
+                "max": 39.026,
+                "stdev": 2.86
+              }
+            }
+          },
+          "draw_calls_per_frame": 2,
+          "ship_width_px": {
+            "min": 278.9,
+            "median": 350.1,
+            "max": 365.6
+          },
+          "ship_height_px": {
+            "min": 201.7,
+            "median": 268.0,
+            "max": 281.8
+          },
+          "offscreen_fbo_resolution": [
+            1280,
+            720
+          ],
+          "scissor_roi_px": {
+            "active_for_kuwahara": false,
+            "median_width": null,
+            "median_height": null,
+            "median_area_px": null,
+            "frame_area_px": 921600,
+            "median_frame_pct": null
+          },
+          "loaded_asset_bytes": {
+            "glb_bytes": 1862804,
+            "background_webp_bytes": 353304,
+            "total_bytes": 2216108,
+            "total_mib": 2.113
+          },
+          "extra_vram_estimate_bytes": {
+            "source": "renderer_vramBreakdown",
+            "msaa_samples": 4,
+            "msaa_color_bytes": 14745600,
+            "msaa_depth_bytes": 14745600,
+            "msaa_total_bytes": 29491200,
+            "resolve_fbo_bytes": 3686400,
+            "common_ship_fbo_bytes": 33177600,
+            "tensor_fbo_bytes_mode_active": 0,
+            "tensor_fbo_bytes_allocated_pool": 3686400,
+            "kuwahara_fbo_bytes_mode_active": 0,
+            "kuwahara_fbo_bytes_allocated_pool": 3686400,
+            "f3_brush_texture_bytes_mode_active": 0,
+            "f3_brush_texture_bytes_allocated_pool": 1398066,
+            "base_glb_geometry_bytes": 1444358,
+            "base_glb_textures_bytes": 16777212,
+            "base_glb_total_bytes": 18221570,
+            "background_texture_bytes": 4064256,
+            "mode_delta_extra_bytes": 0,
+            "mode_delta_extra_mib": 0.0,
+            "extra_offscreen_and_npr_bytes": 33177600,
+            "extra_offscreen_and_npr_mib": 31.641,
+            "shared_base_bytes": 55463426,
+            "shared_base_mib": 52.894,
+            "total_estimated_vram_bytes": 55463426,
+            "total_estimated_vram_mib": 52.894
+          }
+        },
+        {
+          "round": 2,
+          "frame_interval_ms": {
+            "count": 8,
+            "median": 288.8,
+            "p95": 296.825,
+            "mean": 280.95,
+            "min": 245.5,
+            "max": 297.0,
+            "stdev": 18.341,
+            "equivalent_realtime_fps": 3.46
+          },
+          "cpu_submit_ms": {
+            "count": 8,
+            "median": 0.25,
+            "p95": 0.755,
+            "mean": 0.3,
+            "min": 0.1,
+            "max": 1.0,
+            "stdev": 0.298
+          },
+          "gpu_shader_ms": {
+            "status": "ok",
+            "reason": "8 valid non-disjoint timer queries collected (disjoint=0)",
+            "valid_sample_count": 8,
+            "disjoint_count": 0,
+            "total": {
+              "count": 8,
+              "median": 281.895,
+              "p95": 293.179,
+              "mean": 273.125,
+              "min": 241.949,
+              "max": 294.883,
+              "stdev": 21.169
+            },
+            "passes": {
+              "ship_pass_ms": {
+                "count": 8,
+                "median": 250.4,
+                "p95": 262.126,
+                "mean": 242.339,
+                "min": 211.427,
+                "max": 263.725,
+                "stdev": 20.923
+              },
+              "tensor_pass_ms": null,
+              "kuwahara_pass_ms": null,
+              "composite_pass_ms": {
+                "count": 8,
+                "median": 30.554,
+                "p95": 31.968,
+                "mean": 30.786,
+                "min": 30.152,
+                "max": 32.404,
+                "stdev": 0.732
+              }
+            }
+          },
+          "draw_calls_per_frame": 2,
+          "ship_width_px": {
+            "min": 278.9,
+            "median": 350.1,
+            "max": 365.6
+          },
+          "ship_height_px": {
+            "min": 201.7,
+            "median": 268.0,
+            "max": 281.8
+          },
+          "offscreen_fbo_resolution": [
+            1280,
+            720
+          ],
+          "scissor_roi_px": {
+            "active_for_kuwahara": false,
+            "median_width": null,
+            "median_height": null,
+            "median_area_px": null,
+            "frame_area_px": 921600,
+            "median_frame_pct": null
+          },
+          "loaded_asset_bytes": {
+            "glb_bytes": 1862804,
+            "background_webp_bytes": 353304,
+            "total_bytes": 2216108,
+            "total_mib": 2.113
+          },
+          "extra_vram_estimate_bytes": {
+            "source": "renderer_vramBreakdown",
+            "msaa_samples": 4,
+            "msaa_color_bytes": 14745600,
+            "msaa_depth_bytes": 14745600,
+            "msaa_total_bytes": 29491200,
+            "resolve_fbo_bytes": 3686400,
+            "common_ship_fbo_bytes": 33177600,
+            "tensor_fbo_bytes_mode_active": 0,
+            "tensor_fbo_bytes_allocated_pool": 3686400,
+            "kuwahara_fbo_bytes_mode_active": 0,
+            "kuwahara_fbo_bytes_allocated_pool": 3686400,
+            "f3_brush_texture_bytes_mode_active": 0,
+            "f3_brush_texture_bytes_allocated_pool": 1398066,
+            "base_glb_geometry_bytes": 1444358,
+            "base_glb_textures_bytes": 16777212,
+            "base_glb_total_bytes": 18221570,
+            "background_texture_bytes": 4064256,
+            "mode_delta_extra_bytes": 0,
+            "mode_delta_extra_mib": 0.0,
+            "extra_offscreen_and_npr_bytes": 33177600,
+            "extra_offscreen_and_npr_mib": 31.641,
+            "shared_base_bytes": 55463426,
+            "shared_base_mib": 52.894,
+            "total_estimated_vram_bytes": 55463426,
+            "total_estimated_vram_mib": 52.894
+          }
+        },
+        {
+          "round": 3,
+          "frame_interval_ms": {
+            "count": 8,
+            "median": 288.7,
+            "p95": 297.315,
+            "mean": 280.088,
+            "min": 241.7,
+            "max": 298.4,
+            "stdev": 20.269,
+            "equivalent_realtime_fps": 3.46
+          },
+          "cpu_submit_ms": {
+            "count": 8,
+            "median": 0.2,
+            "p95": 0.265,
+            "mean": 0.175,
+            "min": 0.1,
+            "max": 0.3,
+            "stdev": 0.071
+          },
+          "gpu_shader_ms": {
+            "status": "ok",
+            "reason": "8 valid non-disjoint timer queries collected (disjoint=0)",
+            "valid_sample_count": 8,
+            "disjoint_count": 0,
+            "total": {
+              "count": 8,
+              "median": 283.501,
+              "p95": 296.235,
+              "mean": 273.103,
+              "min": 240.05,
+              "max": 297.244,
+              "stdev": 24.057
+            },
+            "passes": {
+              "ship_pass_ms": {
+                "count": 8,
+                "median": 251.469,
+                "p95": 263.696,
+                "mean": 241.614,
+                "min": 208.214,
+                "max": 263.888,
+                "stdev": 23.832
+              },
+              "tensor_pass_ms": null,
+              "kuwahara_pass_ms": null,
+              "composite_pass_ms": {
+                "count": 8,
+                "median": 30.846,
+                "p95": 33.538,
+                "mean": 31.489,
+                "min": 30.338,
+                "max": 33.636,
+                "stdev": 1.326
+              }
+            }
+          },
+          "draw_calls_per_frame": 2,
+          "ship_width_px": {
+            "min": 278.9,
+            "median": 350.1,
+            "max": 365.6
+          },
+          "ship_height_px": {
+            "min": 201.7,
+            "median": 268.0,
+            "max": 281.8
+          },
+          "offscreen_fbo_resolution": [
+            1280,
+            720
+          ],
+          "scissor_roi_px": {
+            "active_for_kuwahara": false,
+            "median_width": null,
+            "median_height": null,
+            "median_area_px": null,
+            "frame_area_px": 921600,
+            "median_frame_pct": null
+          },
+          "loaded_asset_bytes": {
+            "glb_bytes": 1862804,
+            "background_webp_bytes": 353304,
+            "total_bytes": 2216108,
+            "total_mib": 2.113
+          },
+          "extra_vram_estimate_bytes": {
+            "source": "renderer_vramBreakdown",
+            "msaa_samples": 4,
+            "msaa_color_bytes": 14745600,
+            "msaa_depth_bytes": 14745600,
+            "msaa_total_bytes": 29491200,
+            "resolve_fbo_bytes": 3686400,
+            "common_ship_fbo_bytes": 33177600,
+            "tensor_fbo_bytes_mode_active": 0,
+            "tensor_fbo_bytes_allocated_pool": 3686400,
+            "kuwahara_fbo_bytes_mode_active": 0,
+            "kuwahara_fbo_bytes_allocated_pool": 3686400,
+            "f3_brush_texture_bytes_mode_active": 0,
+            "f3_brush_texture_bytes_allocated_pool": 1398066,
+            "base_glb_geometry_bytes": 1444358,
+            "base_glb_textures_bytes": 16777212,
+            "base_glb_total_bytes": 18221570,
+            "background_texture_bytes": 4064256,
+            "mode_delta_extra_bytes": 0,
+            "mode_delta_extra_mib": 0.0,
+            "extra_offscreen_and_npr_bytes": 33177600,
+            "extra_offscreen_and_npr_mib": 31.641,
+            "shared_base_bytes": 55463426,
+            "shared_base_mib": 52.894,
+            "total_estimated_vram_bytes": 55463426,
+            "total_estimated_vram_mib": 52.894
+          }
+        }
+      ],
+      "aggregated": {
+        "frame_interval_ms": {
+          "count": 24,
+          "median": 290.55,
+          "p95": 350.435,
+          "mean": 295.637,
+          "min": 241.7,
+          "max": 419.7,
+          "stdev": 36.939,
+          "equivalent_realtime_fps": 3.44,
+          "timing_method": "sync_readpixels_1x1",
+          "per_round_median_ms": [
+            317.6,
+            288.8,
+            288.7
+          ],
+          "per_round_p95_ms": [
+            396.04,
+            296.825,
+            297.315
+          ],
+          "inter_round_median_cv_pct": 5.58
+        },
+        "cpu_submit_ms": {
+          "count": 24,
+          "median": 0.25,
+          "p95": 1.0,
+          "mean": 0.325,
+          "min": 0.1,
+          "max": 1.0,
+          "stdev": 0.28
+        },
+        "gpu_shader_ms": {
+          "status": "ok",
+          "reason": "24 valid non-disjoint GPU timer samples across 3 rounds (disjoint=0)",
+          "valid_sample_count": 24,
+          "disjoint_count": 0,
+          "total": {
+            "count": 24,
+            "median": 287.268,
+            "p95": 347.294,
+            "mean": 287.202,
+            "min": 240.05,
+            "max": 418.659,
+            "stdev": 38.651
+          },
+          "passes": {
+            "ship_pass_ms": {
+              "count": 24,
+              "median": 256.761,
+              "p95": 316.151,
+              "mean": 255.374,
+              "min": 208.214,
+              "max": 386.61,
+              "stdev": 38.593
+            },
+            "tensor_pass_ms": null,
+            "kuwahara_pass_ms": null,
+            "composite_pass_ms": {
+              "count": 24,
+              "median": 31.018,
+              "p95": 35.115,
+              "mean": 31.828,
+              "min": 30.152,
+              "max": 39.026,
+              "stdev": 2.066
+            }
+          }
+        },
+        "draw_calls_per_frame": 2,
+        "ship_width_px": {
+          "min": 278.9,
+          "median": 350.1,
+          "max": 365.6
+        },
+        "ship_height_px": {
+          "min": 201.7,
+          "median": 268.0,
+          "max": 281.8
+        },
+        "offscreen_fbo_resolution": [
+          1280,
+          720
+        ],
+        "scissor_roi_px": {
+          "active_for_kuwahara": false,
+          "median_width": null,
+          "median_height": null,
+          "median_area_px": null,
+          "frame_area_px": 921600,
+          "median_frame_pct": null
+        },
+        "loaded_asset_bytes": {
+          "glb_bytes": 1862804,
+          "background_webp_bytes": 353304,
+          "total_bytes": 2216108,
+          "total_mib": 2.113
+        },
+        "extra_vram_estimate_bytes": {
+          "source": "renderer_vramBreakdown",
+          "msaa_samples": 4,
+          "msaa_color_bytes": 14745600,
+          "msaa_depth_bytes": 14745600,
+          "msaa_total_bytes": 29491200,
+          "resolve_fbo_bytes": 3686400,
+          "common_ship_fbo_bytes": 33177600,
+          "tensor_fbo_bytes_mode_active": 0,
+          "tensor_fbo_bytes_allocated_pool": 3686400,
+          "kuwahara_fbo_bytes_mode_active": 0,
+          "kuwahara_fbo_bytes_allocated_pool": 3686400,
+          "f3_brush_texture_bytes_mode_active": 0,
+          "f3_brush_texture_bytes_allocated_pool": 1398066,
+          "base_glb_geometry_bytes": 1444358,
+          "base_glb_textures_bytes": 16777212,
+          "base_glb_total_bytes": 18221570,
+          "background_texture_bytes": 4064256,
+          "mode_delta_extra_bytes": 0,
+          "mode_delta_extra_mib": 0.0,
+          "extra_offscreen_and_npr_bytes": 33177600,
+          "extra_offscreen_and_npr_mib": 31.641,
+          "shared_base_bytes": 55463426,
+          "shared_base_mib": 52.894,
+          "total_estimated_vram_bytes": 55463426,
+          "total_estimated_vram_mib": 52.894
+        }
+      }
+    },
+    {
+      "resolution_label": "720p",
+      "resolution": [
+        1280,
+        720
+      ],
+      "scene": "harbor_cruise",
+      "mode": "f0_on",
+      "timing_method": "sync_readpixels_1x1",
+      "warmup_frames": 4,
+      "measure_frames_per_round": 8,
+      "rounds_count": 3,
+      "rounds": [
+        {
+          "round": 1,
+          "frame_interval_ms": {
+            "count": 8,
+            "median": 629.0,
+            "p95": 651.31,
+            "mean": 589.238,
+            "min": 465.2,
+            "max": 656.7,
+            "stdev": 72.537,
+            "equivalent_realtime_fps": 1.59
+          },
+          "cpu_submit_ms": {
+            "count": 8,
+            "median": 0.3,
+            "p95": 0.4,
+            "mean": 0.275,
+            "min": 0.1,
+            "max": 0.4,
+            "stdev": 0.104
+          },
+          "gpu_shader_ms": {
+            "status": "ok",
+            "reason": "8 valid non-disjoint timer queries collected (disjoint=0)",
+            "valid_sample_count": 8,
+            "disjoint_count": 0,
+            "total": {
+              "count": 8,
+              "median": 594.771,
+              "p95": 636.767,
+              "mean": 561.106,
+              "min": 440.379,
+              "max": 639.946,
+              "stdev": 83.303
+            },
+            "passes": {
+              "ship_pass_ms": {
+                "count": 8,
+                "median": 251.759,
+                "p95": 270.282,
+                "mean": 243.934,
+                "min": 207.961,
+                "max": 273.673,
+                "stdev": 24.769
+              },
+              "tensor_pass_ms": {
+                "count": 8,
+                "median": 21.161,
+                "p95": 22.827,
+                "mean": 20.182,
+                "min": 15.147,
+                "max": 22.837,
+                "stdev": 3.059
+              },
+              "kuwahara_pass_ms": {
+                "count": 8,
+                "median": 289.398,
+                "p95": 315.329,
+                "mean": 266.078,
+                "min": 186.782,
+                "max": 316.358,
+                "stdev": 55.7
+              },
+              "composite_pass_ms": {
+                "count": 8,
+                "median": 30.421,
+                "p95": 32.796,
+                "mean": 30.912,
+                "min": 30.107,
+                "max": 33.527,
+                "stdev": 1.141
+              }
+            }
+          },
+          "draw_calls_per_frame": 4,
+          "ship_width_px": {
+            "min": 278.9,
+            "median": 350.1,
+            "max": 365.6
+          },
+          "ship_height_px": {
+            "min": 201.7,
+            "median": 268.0,
+            "max": 281.8
+          },
+          "offscreen_fbo_resolution": [
+            1280,
+            720
+          ],
+          "scissor_roi_px": {
+            "active_for_kuwahara": true,
+            "median_width": 381.5,
+            "median_height": 299.5,
+            "median_area_px": 114403.0,
+            "frame_area_px": 921600,
+            "median_frame_pct": 12.41
+          },
+          "loaded_asset_bytes": {
+            "glb_bytes": 1862804,
+            "background_webp_bytes": 353304,
+            "total_bytes": 2216108,
+            "total_mib": 2.113
+          },
+          "extra_vram_estimate_bytes": {
+            "source": "renderer_vramBreakdown",
+            "msaa_samples": 4,
+            "msaa_color_bytes": 14745600,
+            "msaa_depth_bytes": 14745600,
+            "msaa_total_bytes": 29491200,
+            "resolve_fbo_bytes": 3686400,
+            "common_ship_fbo_bytes": 33177600,
+            "tensor_fbo_bytes_mode_active": 3686400,
+            "tensor_fbo_bytes_allocated_pool": 3686400,
+            "kuwahara_fbo_bytes_mode_active": 3686400,
+            "kuwahara_fbo_bytes_allocated_pool": 3686400,
+            "f3_brush_texture_bytes_mode_active": 0,
+            "f3_brush_texture_bytes_allocated_pool": 1398066,
+            "base_glb_geometry_bytes": 1444358,
+            "base_glb_textures_bytes": 16777212,
+            "base_glb_total_bytes": 18221570,
+            "background_texture_bytes": 4064256,
+            "mode_delta_extra_bytes": 7372800,
+            "mode_delta_extra_mib": 7.031,
+            "extra_offscreen_and_npr_bytes": 40550400,
+            "extra_offscreen_and_npr_mib": 38.672,
+            "shared_base_bytes": 55463426,
+            "shared_base_mib": 52.894,
+            "total_estimated_vram_bytes": 62836226,
+            "total_estimated_vram_mib": 59.925
+          }
+        },
+        {
+          "round": 2,
+          "frame_interval_ms": {
+            "count": 8,
+            "median": 599.3,
+            "p95": 637.045,
+            "mean": 569.45,
+            "min": 471.4,
+            "max": 638.9,
+            "stdev": 74.731,
+            "equivalent_realtime_fps": 1.67
+          },
+          "cpu_submit_ms": {
+            "count": 8,
+            "median": 0.25,
+            "p95": 0.3,
+            "mean": 0.25,
+            "min": 0.2,
+            "max": 0.3,
+            "stdev": 0.053
+          },
+          "gpu_shader_ms": {
+            "status": "ok",
+            "reason": "8 valid non-disjoint timer queries collected (disjoint=0)",
+            "valid_sample_count": 8,
+            "disjoint_count": 0,
+            "total": {
+              "count": 8,
+              "median": 598.179,
+              "p95": 635.825,
+              "mean": 568.264,
+              "min": 470.132,
+              "max": 637.556,
+              "stdev": 74.764
+            },
+            "passes": {
+              "ship_pass_ms": {
+                "count": 8,
+                "median": 252.672,
+                "p95": 265.12,
+                "mean": 249.048,
+                "min": 225.552,
+                "max": 266.203,
+                "stdev": 15.598
+              },
+              "tensor_pass_ms": {
+                "count": 8,
+                "median": 20.857,
+                "p95": 26.533,
+                "mean": 20.287,
+                "min": 13.984,
+                "max": 28.487,
+                "stdev": 4.81
+              },
+              "kuwahara_pass_ms": {
+                "count": 8,
+                "median": 289.647,
+                "p95": 321.798,
+                "mean": 268.215,
+                "min": 186.8,
+                "max": 324.661,
+                "stdev": 57.165
+              },
+              "composite_pass_ms": {
+                "count": 8,
+                "median": 30.733,
+                "p95": 31.352,
+                "mean": 30.714,
+                "min": 29.774,
+                "max": 31.4,
+                "stdev": 0.558
+              }
+            }
+          },
+          "draw_calls_per_frame": 4,
+          "ship_width_px": {
+            "min": 278.9,
+            "median": 350.1,
+            "max": 365.6
+          },
+          "ship_height_px": {
+            "min": 201.7,
+            "median": 268.0,
+            "max": 281.8
+          },
+          "offscreen_fbo_resolution": [
+            1280,
+            720
+          ],
+          "scissor_roi_px": {
+            "active_for_kuwahara": true,
+            "median_width": 381.5,
+            "median_height": 299.5,
+            "median_area_px": 114403.0,
+            "frame_area_px": 921600,
+            "median_frame_pct": 12.41
+          },
+          "loaded_asset_bytes": {
+            "glb_bytes": 1862804,
+            "background_webp_bytes": 353304,
+            "total_bytes": 2216108,
+            "total_mib": 2.113
+          },
+          "extra_vram_estimate_bytes": {
+            "source": "renderer_vramBreakdown",
+            "msaa_samples": 4,
+            "msaa_color_bytes": 14745600,
+            "msaa_depth_bytes": 14745600,
+            "msaa_total_bytes": 29491200,
+            "resolve_fbo_bytes": 3686400,
+            "common_ship_fbo_bytes": 33177600,
+            "tensor_fbo_bytes_mode_active": 3686400,
+            "tensor_fbo_bytes_allocated_pool": 3686400,
+            "kuwahara_fbo_bytes_mode_active": 3686400,
+            "kuwahara_fbo_bytes_allocated_pool": 3686400,
+            "f3_brush_texture_bytes_mode_active": 0,
+            "f3_brush_texture_bytes_allocated_pool": 1398066,
+            "base_glb_geometry_bytes": 1444358,
+            "base_glb_textures_bytes": 16777212,
+            "base_glb_total_bytes": 18221570,
+            "background_texture_bytes": 4064256,
+            "mode_delta_extra_bytes": 7372800,
+            "mode_delta_extra_mib": 7.031,
+            "extra_offscreen_and_npr_bytes": 40550400,
+            "extra_offscreen_and_npr_mib": 38.672,
+            "shared_base_bytes": 55463426,
+            "shared_base_mib": 52.894,
+            "total_estimated_vram_bytes": 62836226,
+            "total_estimated_vram_mib": 59.925
+          }
+        },
+        {
+          "round": 3,
+          "frame_interval_ms": {
+            "count": 8,
+            "median": 595.1,
+            "p95": 645.095,
+            "mean": 566.775,
+            "min": 455.7,
+            "max": 652.2,
+            "stdev": 79.948,
+            "equivalent_realtime_fps": 1.68
+          },
+          "cpu_submit_ms": {
+            "count": 8,
+            "median": 0.2,
+            "p95": 0.3,
+            "mean": 0.225,
+            "min": 0.1,
+            "max": 0.3,
+            "stdev": 0.071
+          },
+          "gpu_shader_ms": {
+            "status": "ok",
+            "reason": "8 valid non-disjoint timer queries collected (disjoint=0)",
+            "valid_sample_count": 8,
+            "disjoint_count": 0,
+            "total": {
+              "count": 8,
+              "median": 593.908,
+              "p95": 644.088,
+              "mean": 560.762,
+              "min": 436.778,
+              "max": 651.199,
+              "stdev": 87.142
+            },
+            "passes": {
+              "ship_pass_ms": {
+                "count": 8,
+                "median": 249.236,
+                "p95": 266.432,
+                "mean": 242.483,
+                "min": 208.063,
+                "max": 267.931,
+                "stdev": 23.775
+              },
+              "tensor_pass_ms": {
+                "count": 8,
+                "median": 21.147,
+                "p95": 27.73,
+                "mean": 20.459,
+                "min": 13.545,
+                "max": 29.116,
+                "stdev": 5.475
+              },
+              "kuwahara_pass_ms": {
+                "count": 8,
+                "median": 289.243,
+                "p95": 321.15,
+                "mean": 266.954,
+                "min": 184.965,
+                "max": 324.833,
+                "stdev": 57.864
+              },
+              "composite_pass_ms": {
+                "count": 8,
+                "median": 30.609,
+                "p95": 32.543,
+                "mean": 30.866,
+                "min": 29.98,
+                "max": 33.278,
+                "stdev": 1.044
+              }
+            }
+          },
+          "draw_calls_per_frame": 4,
+          "ship_width_px": {
+            "min": 278.9,
+            "median": 350.1,
+            "max": 365.6
+          },
+          "ship_height_px": {
+            "min": 201.7,
+            "median": 268.0,
+            "max": 281.8
+          },
+          "offscreen_fbo_resolution": [
+            1280,
+            720
+          ],
+          "scissor_roi_px": {
+            "active_for_kuwahara": true,
+            "median_width": 381.5,
+            "median_height": 299.5,
+            "median_area_px": 114403.0,
+            "frame_area_px": 921600,
+            "median_frame_pct": 12.41
+          },
+          "loaded_asset_bytes": {
+            "glb_bytes": 1862804,
+            "background_webp_bytes": 353304,
+            "total_bytes": 2216108,
+            "total_mib": 2.113
+          },
+          "extra_vram_estimate_bytes": {
+            "source": "renderer_vramBreakdown",
+            "msaa_samples": 4,
+            "msaa_color_bytes": 14745600,
+            "msaa_depth_bytes": 14745600,
+            "msaa_total_bytes": 29491200,
+            "resolve_fbo_bytes": 3686400,
+            "common_ship_fbo_bytes": 33177600,
+            "tensor_fbo_bytes_mode_active": 3686400,
+            "tensor_fbo_bytes_allocated_pool": 3686400,
+            "kuwahara_fbo_bytes_mode_active": 3686400,
+            "kuwahara_fbo_bytes_allocated_pool": 3686400,
+            "f3_brush_texture_bytes_mode_active": 0,
+            "f3_brush_texture_bytes_allocated_pool": 1398066,
+            "base_glb_geometry_bytes": 1444358,
+            "base_glb_textures_bytes": 16777212,
+            "base_glb_total_bytes": 18221570,
+            "background_texture_bytes": 4064256,
+            "mode_delta_extra_bytes": 7372800,
+            "mode_delta_extra_mib": 7.031,
+            "extra_offscreen_and_npr_bytes": 40550400,
+            "extra_offscreen_and_npr_mib": 38.672,
+            "shared_base_bytes": 55463426,
+            "shared_base_mib": 52.894,
+            "total_estimated_vram_bytes": 62836226,
+            "total_estimated_vram_mib": 59.925
+          }
+        }
+      ],
+      "aggregated": {
+        "frame_interval_ms": {
+          "count": 24,
+          "median": 628.3,
+          "p95": 650.565,
+          "mean": 575.154,
+          "min": 455.7,
+          "max": 656.7,
+          "stdev": 73.151,
+          "equivalent_realtime_fps": 1.59,
+          "timing_method": "sync_readpixels_1x1",
+          "per_round_median_ms": [
+            629.0,
+            599.3,
+            595.1
+          ],
+          "per_round_p95_ms": [
+            651.31,
+            637.045,
+            645.095
+          ],
+          "inter_round_median_cv_pct": 3.04
+        },
+        "cpu_submit_ms": {
+          "count": 24,
+          "median": 0.25,
+          "p95": 0.385,
+          "mean": 0.25,
+          "min": 0.1,
+          "max": 0.4,
+          "stdev": 0.078
+        },
+        "gpu_shader_ms": {
+          "status": "ok",
+          "reason": "24 valid non-disjoint GPU timer samples across 3 rounds (disjoint=0)",
+          "valid_sample_count": 24,
+          "disjoint_count": 0,
+          "total": {
+            "count": 24,
+            "median": 595.978,
+            "p95": 639.588,
+            "mean": 563.377,
+            "min": 436.778,
+            "max": 651.199,
+            "stdev": 78.338
+          },
+          "passes": {
+            "ship_pass_ms": {
+              "count": 24,
+              "median": 252.672,
+              "p95": 267.672,
+              "mean": 245.155,
+              "min": 207.961,
+              "max": 273.673,
+              "stdev": 21.002
+            },
+            "tensor_pass_ms": {
+              "count": 24,
+              "median": 21.161,
+              "p95": 27.987,
+              "mean": 20.309,
+              "min": 13.545,
+              "max": 29.116,
+              "stdev": 4.362
+            },
+            "kuwahara_pass_ms": {
+              "count": 24,
+              "median": 289.398,
+              "p95": 323.434,
+              "mean": 267.082,
+              "min": 184.965,
+              "max": 324.833,
+              "stdev": 54.393
+            },
+            "composite_pass_ms": {
+              "count": 24,
+              "median": 30.519,
+              "p95": 33.002,
+              "mean": 30.831,
+              "min": 29.774,
+              "max": 33.527,
+              "stdev": 0.911
+            }
+          }
+        },
+        "draw_calls_per_frame": 4,
+        "ship_width_px": {
+          "min": 278.9,
+          "median": 350.1,
+          "max": 365.6
+        },
+        "ship_height_px": {
+          "min": 201.7,
+          "median": 268.0,
+          "max": 281.8
+        },
+        "offscreen_fbo_resolution": [
+          1280,
+          720
+        ],
+        "scissor_roi_px": {
+          "active_for_kuwahara": true,
+          "median_width": 381.5,
+          "median_height": 299.5,
+          "median_area_px": 114403.0,
+          "frame_area_px": 921600,
+          "median_frame_pct": 12.41
+        },
+        "loaded_asset_bytes": {
+          "glb_bytes": 1862804,
+          "background_webp_bytes": 353304,
+          "total_bytes": 2216108,
+          "total_mib": 2.113
+        },
+        "extra_vram_estimate_bytes": {
+          "source": "renderer_vramBreakdown",
+          "msaa_samples": 4,
+          "msaa_color_bytes": 14745600,
+          "msaa_depth_bytes": 14745600,
+          "msaa_total_bytes": 29491200,
+          "resolve_fbo_bytes": 3686400,
+          "common_ship_fbo_bytes": 33177600,
+          "tensor_fbo_bytes_mode_active": 3686400,
+          "tensor_fbo_bytes_allocated_pool": 3686400,
+          "kuwahara_fbo_bytes_mode_active": 3686400,
+          "kuwahara_fbo_bytes_allocated_pool": 3686400,
+          "f3_brush_texture_bytes_mode_active": 0,
+          "f3_brush_texture_bytes_allocated_pool": 1398066,
+          "base_glb_geometry_bytes": 1444358,
+          "base_glb_textures_bytes": 16777212,
+          "base_glb_total_bytes": 18221570,
+          "background_texture_bytes": 4064256,
+          "mode_delta_extra_bytes": 7372800,
+          "mode_delta_extra_mib": 7.031,
+          "extra_offscreen_and_npr_bytes": 40550400,
+          "extra_offscreen_and_npr_mib": 38.672,
+          "shared_base_bytes": 55463426,
+          "shared_base_mib": 52.894,
+          "total_estimated_vram_bytes": 62836226,
+          "total_estimated_vram_mib": 59.925
+        }
+      }
+    },
+    {
+      "resolution_label": "720p",
+      "resolution": [
+        1280,
+        720
+      ],
+      "scene": "harbor_cruise",
+      "mode": "f1",
+      "timing_method": "sync_readpixels_1x1",
+      "warmup_frames": 4,
+      "measure_frames_per_round": 8,
+      "rounds_count": 3,
+      "rounds": [
+        {
+          "round": 1,
+          "frame_interval_ms": {
+            "count": 8,
+            "median": 302.25,
+            "p95": 376.41,
+            "mean": 305.925,
+            "min": 258.4,
+            "max": 414.7,
+            "stdev": 47.26,
+            "equivalent_realtime_fps": 3.31
+          },
+          "cpu_submit_ms": {
+            "count": 8,
+            "median": 0.2,
+            "p95": 0.265,
+            "mean": 0.2,
+            "min": 0.1,
+            "max": 0.3,
+            "stdev": 0.053
+          },
+          "gpu_shader_ms": {
+            "status": "ok",
+            "reason": "8 valid non-disjoint timer queries collected (disjoint=0)",
+            "valid_sample_count": 8,
+            "disjoint_count": 0,
+            "total": {
+              "count": 8,
+              "median": 295.085,
+              "p95": 303.447,
+              "mean": 282.66,
+              "min": 238.053,
+              "max": 303.894,
+              "stdev": 25.251
+            },
+            "passes": {
+              "ship_pass_ms": {
+                "count": 8,
+                "median": 264.77,
+                "p95": 271.853,
+                "mean": 250.832,
+                "min": 208.272,
+                "max": 272.156,
+                "stdev": 26.035
+              },
+              "tensor_pass_ms": null,
+              "kuwahara_pass_ms": null,
+              "composite_pass_ms": {
+                "count": 8,
+                "median": 31.083,
+                "p95": 35.435,
+                "mean": 31.828,
+                "min": 29.781,
+                "max": 36.018,
+                "stdev": 2.208
+              }
+            }
+          },
+          "draw_calls_per_frame": 2,
+          "ship_width_px": {
+            "min": 278.9,
+            "median": 350.1,
+            "max": 365.6
+          },
+          "ship_height_px": {
+            "min": 201.7,
+            "median": 268.0,
+            "max": 281.8
+          },
+          "offscreen_fbo_resolution": [
+            1280,
+            720
+          ],
+          "scissor_roi_px": {
+            "active_for_kuwahara": false,
+            "median_width": null,
+            "median_height": null,
+            "median_area_px": null,
+            "frame_area_px": 921600,
+            "median_frame_pct": null
+          },
+          "loaded_asset_bytes": {
+            "glb_bytes": 1862804,
+            "background_webp_bytes": 353304,
+            "total_bytes": 2216108,
+            "total_mib": 2.113
+          },
+          "extra_vram_estimate_bytes": {
+            "source": "renderer_vramBreakdown",
+            "msaa_samples": 4,
+            "msaa_color_bytes": 14745600,
+            "msaa_depth_bytes": 14745600,
+            "msaa_total_bytes": 29491200,
+            "resolve_fbo_bytes": 3686400,
+            "common_ship_fbo_bytes": 33177600,
+            "tensor_fbo_bytes_mode_active": 0,
+            "tensor_fbo_bytes_allocated_pool": 3686400,
+            "kuwahara_fbo_bytes_mode_active": 0,
+            "kuwahara_fbo_bytes_allocated_pool": 3686400,
+            "f3_brush_texture_bytes_mode_active": 0,
+            "f3_brush_texture_bytes_allocated_pool": 1398066,
+            "base_glb_geometry_bytes": 1444358,
+            "base_glb_textures_bytes": 16777212,
+            "base_glb_total_bytes": 18221570,
+            "background_texture_bytes": 4064256,
+            "mode_delta_extra_bytes": 0,
+            "mode_delta_extra_mib": 0.0,
+            "extra_offscreen_and_npr_bytes": 33177600,
+            "extra_offscreen_and_npr_mib": 31.641,
+            "shared_base_bytes": 55463426,
+            "shared_base_mib": 52.894,
+            "total_estimated_vram_bytes": 55463426,
+            "total_estimated_vram_mib": 52.894
+          }
+        },
+        {
+          "round": 2,
+          "frame_interval_ms": {
+            "count": 8,
+            "median": 297.85,
+            "p95": 312.355,
+            "mean": 294.762,
+            "min": 267.5,
+            "max": 314.0,
+            "stdev": 16.576,
+            "equivalent_realtime_fps": 3.36
+          },
+          "cpu_submit_ms": {
+            "count": 8,
+            "median": 0.2,
+            "p95": 0.265,
+            "mean": 0.188,
+            "min": 0.1,
+            "max": 0.3,
+            "stdev": 0.064
+          },
+          "gpu_shader_ms": {
+            "status": "ok",
+            "reason": "8 valid non-disjoint timer queries collected (disjoint=0)",
+            "valid_sample_count": 8,
+            "disjoint_count": 0,
+            "total": {
+              "count": 8,
+              "median": 296.631,
+              "p95": 310.988,
+              "mean": 288.677,
+              "min": 248.766,
+              "max": 312.538,
+              "stdev": 22.963
+            },
+            "passes": {
+              "ship_pass_ms": {
+                "count": 8,
+                "median": 264.56,
+                "p95": 279.192,
+                "mean": 256.793,
+                "min": 217.841,
+                "max": 280.532,
+                "stdev": 23.102
+              },
+              "tensor_pass_ms": null,
+              "kuwahara_pass_ms": null,
+              "composite_pass_ms": {
+                "count": 8,
+                "median": 31.187,
+                "p95": 34.31,
+                "mean": 31.884,
+                "min": 30.628,
+                "max": 34.738,
+                "stdev": 1.482
+              }
+            }
+          },
+          "draw_calls_per_frame": 2,
+          "ship_width_px": {
+            "min": 278.9,
+            "median": 350.1,
+            "max": 365.6
+          },
+          "ship_height_px": {
+            "min": 201.7,
+            "median": 268.0,
+            "max": 281.8
+          },
+          "offscreen_fbo_resolution": [
+            1280,
+            720
+          ],
+          "scissor_roi_px": {
+            "active_for_kuwahara": false,
+            "median_width": null,
+            "median_height": null,
+            "median_area_px": null,
+            "frame_area_px": 921600,
+            "median_frame_pct": null
+          },
+          "loaded_asset_bytes": {
+            "glb_bytes": 1862804,
+            "background_webp_bytes": 353304,
+            "total_bytes": 2216108,
+            "total_mib": 2.113
+          },
+          "extra_vram_estimate_bytes": {
+            "source": "renderer_vramBreakdown",
+            "msaa_samples": 4,
+            "msaa_color_bytes": 14745600,
+            "msaa_depth_bytes": 14745600,
+            "msaa_total_bytes": 29491200,
+            "resolve_fbo_bytes": 3686400,
+            "common_ship_fbo_bytes": 33177600,
+            "tensor_fbo_bytes_mode_active": 0,
+            "tensor_fbo_bytes_allocated_pool": 3686400,
+            "kuwahara_fbo_bytes_mode_active": 0,
+            "kuwahara_fbo_bytes_allocated_pool": 3686400,
+            "f3_brush_texture_bytes_mode_active": 0,
+            "f3_brush_texture_bytes_allocated_pool": 1398066,
+            "base_glb_geometry_bytes": 1444358,
+            "base_glb_textures_bytes": 16777212,
+            "base_glb_total_bytes": 18221570,
+            "background_texture_bytes": 4064256,
+            "mode_delta_extra_bytes": 0,
+            "mode_delta_extra_mib": 0.0,
+            "extra_offscreen_and_npr_bytes": 33177600,
+            "extra_offscreen_and_npr_mib": 31.641,
+            "shared_base_bytes": 55463426,
+            "shared_base_mib": 52.894,
+            "total_estimated_vram_bytes": 55463426,
+            "total_estimated_vram_mib": 52.894
+          }
+        },
+        {
+          "round": 3,
+          "frame_interval_ms": {
+            "count": 8,
+            "median": 296.75,
+            "p95": 308.96,
+            "mean": 291.1,
+            "min": 257.4,
+            "max": 311.9,
+            "stdev": 17.99,
+            "equivalent_realtime_fps": 3.37
+          },
+          "cpu_submit_ms": {
+            "count": 8,
+            "median": 0.2,
+            "p95": 0.3,
+            "mean": 0.188,
+            "min": 0.1,
+            "max": 0.3,
+            "stdev": 0.083
+          },
+          "gpu_shader_ms": {
+            "status": "ok",
+            "reason": "8 valid non-disjoint timer queries collected (disjoint=0)",
+            "valid_sample_count": 8,
+            "disjoint_count": 0,
+            "total": {
+              "count": 8,
+              "median": 295.702,
+              "p95": 307.846,
+              "mean": 285.136,
+              "min": 244.508,
+              "max": 310.829,
+              "stdev": 24.174
+            },
+            "passes": {
+              "ship_pass_ms": {
+                "count": 8,
+                "median": 264.728,
+                "p95": 277.297,
+                "mean": 254.162,
+                "min": 214.374,
+                "max": 280.284,
+                "stdev": 24.101
+              },
+              "tensor_pass_ms": null,
+              "kuwahara_pass_ms": null,
+              "composite_pass_ms": {
+                "count": 8,
+                "median": 30.938,
+                "p95": 31.775,
+                "mean": 30.974,
+                "min": 30.134,
+                "max": 31.948,
+                "stdev": 0.595
+              }
+            }
+          },
+          "draw_calls_per_frame": 2,
+          "ship_width_px": {
+            "min": 278.9,
+            "median": 350.1,
+            "max": 365.6
+          },
+          "ship_height_px": {
+            "min": 201.7,
+            "median": 268.0,
+            "max": 281.8
+          },
+          "offscreen_fbo_resolution": [
+            1280,
+            720
+          ],
+          "scissor_roi_px": {
+            "active_for_kuwahara": false,
+            "median_width": null,
+            "median_height": null,
+            "median_area_px": null,
+            "frame_area_px": 921600,
+            "median_frame_pct": null
+          },
+          "loaded_asset_bytes": {
+            "glb_bytes": 1862804,
+            "background_webp_bytes": 353304,
+            "total_bytes": 2216108,
+            "total_mib": 2.113
+          },
+          "extra_vram_estimate_bytes": {
+            "source": "renderer_vramBreakdown",
+            "msaa_samples": 4,
+            "msaa_color_bytes": 14745600,
+            "msaa_depth_bytes": 14745600,
+            "msaa_total_bytes": 29491200,
+            "resolve_fbo_bytes": 3686400,
+            "common_ship_fbo_bytes": 33177600,
+            "tensor_fbo_bytes_mode_active": 0,
+            "tensor_fbo_bytes_allocated_pool": 3686400,
+            "kuwahara_fbo_bytes_mode_active": 0,
+            "kuwahara_fbo_bytes_allocated_pool": 3686400,
+            "f3_brush_texture_bytes_mode_active": 0,
+            "f3_brush_texture_bytes_allocated_pool": 1398066,
+            "base_glb_geometry_bytes": 1444358,
+            "base_glb_textures_bytes": 16777212,
+            "base_glb_total_bytes": 18221570,
+            "background_texture_bytes": 4064256,
+            "mode_delta_extra_bytes": 0,
+            "mode_delta_extra_mib": 0.0,
+            "extra_offscreen_and_npr_bytes": 33177600,
+            "extra_offscreen_and_npr_mib": 31.641,
+            "shared_base_bytes": 55463426,
+            "shared_base_mib": 52.894,
+            "total_estimated_vram_bytes": 55463426,
+            "total_estimated_vram_mib": 52.894
+          }
+        }
+      ],
+      "aggregated": {
+        "frame_interval_ms": {
+          "count": 24,
+          "median": 301.3,
+          "p95": 313.685,
+          "mean": 297.263,
+          "min": 257.4,
+          "max": 414.7,
+          "stdev": 30.056,
+          "equivalent_realtime_fps": 3.32,
+          "timing_method": "sync_readpixels_1x1",
+          "per_round_median_ms": [
+            302.25,
+            297.85,
+            296.75
+          ],
+          "per_round_p95_ms": [
+            376.41,
+            312.355,
+            308.96
+          ],
+          "inter_round_median_cv_pct": 0.97
+        },
+        "cpu_submit_ms": {
+          "count": 24,
+          "median": 0.2,
+          "p95": 0.3,
+          "mean": 0.192,
+          "min": 0.1,
+          "max": 0.3,
+          "stdev": 0.065
+        },
+        "gpu_shader_ms": {
+          "status": "ok",
+          "reason": "24 valid non-disjoint GPU timer samples across 3 rounds (disjoint=0)",
+          "valid_sample_count": 24,
+          "disjoint_count": 0,
+          "total": {
+            "count": 24,
+            "median": 295.702,
+            "p95": 310.421,
+            "mean": 285.491,
+            "min": 238.053,
+            "max": 312.538,
+            "stdev": 23.211
+          },
+          "passes": {
+            "ship_pass_ms": {
+              "count": 24,
+              "median": 264.728,
+              "p95": 279.747,
+              "mean": 253.929,
+              "min": 208.272,
+              "max": 280.532,
+              "stdev": 23.489
+            },
+            "tensor_pass_ms": null,
+            "kuwahara_pass_ms": null,
+            "composite_pass_ms": {
+              "count": 24,
+              "median": 31.087,
+              "p95": 34.68,
+              "mean": 31.562,
+              "min": 29.781,
+              "max": 36.018,
+              "stdev": 1.563
+            }
+          }
+        },
+        "draw_calls_per_frame": 2,
+        "ship_width_px": {
+          "min": 278.9,
+          "median": 350.1,
+          "max": 365.6
+        },
+        "ship_height_px": {
+          "min": 201.7,
+          "median": 268.0,
+          "max": 281.8
+        },
+        "offscreen_fbo_resolution": [
+          1280,
+          720
+        ],
+        "scissor_roi_px": {
+          "active_for_kuwahara": false,
+          "median_width": null,
+          "median_height": null,
+          "median_area_px": null,
+          "frame_area_px": 921600,
+          "median_frame_pct": null
+        },
+        "loaded_asset_bytes": {
+          "glb_bytes": 1862804,
+          "background_webp_bytes": 353304,
+          "total_bytes": 2216108,
+          "total_mib": 2.113
+        },
+        "extra_vram_estimate_bytes": {
+          "source": "renderer_vramBreakdown",
+          "msaa_samples": 4,
+          "msaa_color_bytes": 14745600,
+          "msaa_depth_bytes": 14745600,
+          "msaa_total_bytes": 29491200,
+          "resolve_fbo_bytes": 3686400,
+          "common_ship_fbo_bytes": 33177600,
+          "tensor_fbo_bytes_mode_active": 0,
+          "tensor_fbo_bytes_allocated_pool": 3686400,
+          "kuwahara_fbo_bytes_mode_active": 0,
+          "kuwahara_fbo_bytes_allocated_pool": 3686400,
+          "f3_brush_texture_bytes_mode_active": 0,
+          "f3_brush_texture_bytes_allocated_pool": 1398066,
+          "base_glb_geometry_bytes": 1444358,
+          "base_glb_textures_bytes": 16777212,
+          "base_glb_total_bytes": 18221570,
+          "background_texture_bytes": 4064256,
+          "mode_delta_extra_bytes": 0,
+          "mode_delta_extra_mib": 0.0,
+          "extra_offscreen_and_npr_bytes": 33177600,
+          "extra_offscreen_and_npr_mib": 31.641,
+          "shared_base_bytes": 55463426,
+          "shared_base_mib": 52.894,
+          "total_estimated_vram_bytes": 55463426,
+          "total_estimated_vram_mib": 52.894
+        }
+      }
+    },
+    {
+      "resolution_label": "720p",
+      "resolution": [
+        1280,
+        720
+      ],
+      "scene": "harbor_cruise",
+      "mode": "f3",
+      "timing_method": "sync_readpixels_1x1",
+      "warmup_frames": 4,
+      "measure_frames_per_round": 8,
+      "rounds_count": 3,
+      "rounds": [
+        {
+          "round": 1,
+          "frame_interval_ms": {
+            "count": 8,
+            "median": 595.15,
+            "p95": 636.715,
+            "mean": 576.212,
+            "min": 474.1,
+            "max": 642.7,
+            "stdev": 58.792,
+            "equivalent_realtime_fps": 1.68
+          },
+          "cpu_submit_ms": {
+            "count": 8,
+            "median": 0.2,
+            "p95": 0.465,
+            "mean": 0.25,
+            "min": 0.1,
+            "max": 0.5,
+            "stdev": 0.141
+          },
+          "gpu_shader_ms": {
+            "status": "ok",
+            "reason": "8 valid non-disjoint timer queries collected (disjoint=0)",
+            "valid_sample_count": 8,
+            "disjoint_count": 0,
+            "total": {
+              "count": 8,
+              "median": 569.254,
+              "p95": 631.016,
+              "mean": 552.303,
+              "min": 446.246,
+              "max": 641.811,
+              "stdev": 70.653
+            },
+            "passes": {
+              "ship_pass_ms": {
+                "count": 8,
+                "median": 538.485,
+                "p95": 597.405,
+                "mean": 520.112,
+                "min": 416.521,
+                "max": 609.398,
+                "stdev": 70.199
+              },
+              "tensor_pass_ms": null,
+              "kuwahara_pass_ms": null,
+              "composite_pass_ms": {
+                "count": 8,
+                "median": 30.769,
+                "p95": 37.158,
+                "mean": 32.191,
+                "min": 29.725,
+                "max": 37.871,
+                "stdev": 3.042
+              }
+            }
+          },
+          "draw_calls_per_frame": 2,
+          "ship_width_px": {
+            "min": 278.9,
+            "median": 350.1,
+            "max": 365.6
+          },
+          "ship_height_px": {
+            "min": 201.7,
+            "median": 268.0,
+            "max": 281.8
+          },
+          "offscreen_fbo_resolution": [
+            1280,
+            720
+          ],
+          "scissor_roi_px": {
+            "active_for_kuwahara": false,
+            "median_width": null,
+            "median_height": null,
+            "median_area_px": null,
+            "frame_area_px": 921600,
+            "median_frame_pct": null
+          },
+          "loaded_asset_bytes": {
+            "glb_bytes": 1862804,
+            "background_webp_bytes": 353304,
+            "total_bytes": 2216108,
+            "total_mib": 2.113
+          },
+          "extra_vram_estimate_bytes": {
+            "source": "renderer_vramBreakdown",
+            "msaa_samples": 4,
+            "msaa_color_bytes": 14745600,
+            "msaa_depth_bytes": 14745600,
+            "msaa_total_bytes": 29491200,
+            "resolve_fbo_bytes": 3686400,
+            "common_ship_fbo_bytes": 33177600,
+            "tensor_fbo_bytes_mode_active": 0,
+            "tensor_fbo_bytes_allocated_pool": 3686400,
+            "kuwahara_fbo_bytes_mode_active": 0,
+            "kuwahara_fbo_bytes_allocated_pool": 3686400,
+            "f3_brush_texture_bytes_mode_active": 1398066,
+            "f3_brush_texture_bytes_allocated_pool": 1398066,
+            "base_glb_geometry_bytes": 1444358,
+            "base_glb_textures_bytes": 16777212,
+            "base_glb_total_bytes": 18221570,
+            "background_texture_bytes": 4064256,
+            "mode_delta_extra_bytes": 1398066,
+            "mode_delta_extra_mib": 1.333,
+            "extra_offscreen_and_npr_bytes": 34575666,
+            "extra_offscreen_and_npr_mib": 32.974,
+            "shared_base_bytes": 55463426,
+            "shared_base_mib": 52.894,
+            "total_estimated_vram_bytes": 56861492,
+            "total_estimated_vram_mib": 54.227
+          }
+        },
+        {
+          "round": 2,
+          "frame_interval_ms": {
+            "count": 8,
+            "median": 573.9,
+            "p95": 603.385,
+            "mean": 553.263,
+            "min": 479.5,
+            "max": 607.9,
+            "stdev": 51.362,
+            "equivalent_realtime_fps": 1.74
+          },
+          "cpu_submit_ms": {
+            "count": 8,
+            "median": 0.25,
+            "p95": 0.365,
+            "mean": 0.262,
+            "min": 0.2,
+            "max": 0.4,
+            "stdev": 0.074
+          },
+          "gpu_shader_ms": {
+            "status": "ok",
+            "reason": "8 valid non-disjoint timer queries collected (disjoint=0)",
+            "valid_sample_count": 8,
+            "disjoint_count": 0,
+            "total": {
+              "count": 8,
+              "median": 572.966,
+              "p95": 602.359,
+              "mean": 547.016,
+              "min": 463.622,
+              "max": 606.906,
+              "stdev": 58.407
+            },
+            "passes": {
+              "ship_pass_ms": {
+                "count": 8,
+                "median": 539.927,
+                "p95": 571.296,
+                "mean": 514.515,
+                "min": 430.857,
+                "max": 575.721,
+                "stdev": 59.563
+              },
+              "tensor_pass_ms": null,
+              "kuwahara_pass_ms": null,
+              "composite_pass_ms": {
+                "count": 8,
+                "median": 31.469,
+                "p95": 36.382,
+                "mean": 32.501,
+                "min": 30.388,
+                "max": 37.003,
+                "stdev": 2.391
+              }
+            }
+          },
+          "draw_calls_per_frame": 2,
+          "ship_width_px": {
+            "min": 278.9,
+            "median": 350.1,
+            "max": 365.6
+          },
+          "ship_height_px": {
+            "min": 201.7,
+            "median": 268.0,
+            "max": 281.8
+          },
+          "offscreen_fbo_resolution": [
+            1280,
+            720
+          ],
+          "scissor_roi_px": {
+            "active_for_kuwahara": false,
+            "median_width": null,
+            "median_height": null,
+            "median_area_px": null,
+            "frame_area_px": 921600,
+            "median_frame_pct": null
+          },
+          "loaded_asset_bytes": {
+            "glb_bytes": 1862804,
+            "background_webp_bytes": 353304,
+            "total_bytes": 2216108,
+            "total_mib": 2.113
+          },
+          "extra_vram_estimate_bytes": {
+            "source": "renderer_vramBreakdown",
+            "msaa_samples": 4,
+            "msaa_color_bytes": 14745600,
+            "msaa_depth_bytes": 14745600,
+            "msaa_total_bytes": 29491200,
+            "resolve_fbo_bytes": 3686400,
+            "common_ship_fbo_bytes": 33177600,
+            "tensor_fbo_bytes_mode_active": 0,
+            "tensor_fbo_bytes_allocated_pool": 3686400,
+            "kuwahara_fbo_bytes_mode_active": 0,
+            "kuwahara_fbo_bytes_allocated_pool": 3686400,
+            "f3_brush_texture_bytes_mode_active": 1398066,
+            "f3_brush_texture_bytes_allocated_pool": 1398066,
+            "base_glb_geometry_bytes": 1444358,
+            "base_glb_textures_bytes": 16777212,
+            "base_glb_total_bytes": 18221570,
+            "background_texture_bytes": 4064256,
+            "mode_delta_extra_bytes": 1398066,
+            "mode_delta_extra_mib": 1.333,
+            "extra_offscreen_and_npr_bytes": 34575666,
+            "extra_offscreen_and_npr_mib": 32.974,
+            "shared_base_bytes": 55463426,
+            "shared_base_mib": 52.894,
+            "total_estimated_vram_bytes": 56861492,
+            "total_estimated_vram_mib": 54.227
+          }
+        },
+        {
+          "round": 3,
+          "frame_interval_ms": {
+            "count": 8,
+            "median": 567.1,
+            "p95": 625.91,
+            "mean": 552.4,
+            "min": 466.6,
+            "max": 641.8,
+            "stdev": 61.215,
+            "equivalent_realtime_fps": 1.76
+          },
+          "cpu_submit_ms": {
+            "count": 8,
+            "median": 0.2,
+            "p95": 0.265,
+            "mean": 0.175,
+            "min": 0.1,
+            "max": 0.3,
+            "stdev": 0.071
+          },
+          "gpu_shader_ms": {
+            "status": "ok",
+            "reason": "8 valid non-disjoint timer queries collected (disjoint=0)",
+            "valid_sample_count": 8,
+            "disjoint_count": 0,
+            "total": {
+              "count": 8,
+              "median": 566.078,
+              "p95": 624.835,
+              "mean": 546.494,
+              "min": 453.663,
+              "max": 640.722,
+              "stdev": 67.769
+            },
+            "passes": {
+              "ship_pass_ms": {
+                "count": 8,
+                "median": 535.465,
+                "p95": 593.897,
+                "mean": 515.439,
+                "min": 423.116,
+                "max": 609.995,
+                "stdev": 67.802
+              },
+              "tensor_pass_ms": null,
+              "kuwahara_pass_ms": null,
+              "composite_pass_ms": {
+                "count": 8,
+                "median": 30.828,
+                "p95": 31.957,
+                "mean": 31.055,
+                "min": 30.298,
+                "max": 31.959,
+                "stdev": 0.63
+              }
+            }
+          },
+          "draw_calls_per_frame": 2,
+          "ship_width_px": {
+            "min": 278.9,
+            "median": 350.1,
+            "max": 365.6
+          },
+          "ship_height_px": {
+            "min": 201.7,
+            "median": 268.0,
+            "max": 281.8
+          },
+          "offscreen_fbo_resolution": [
+            1280,
+            720
+          ],
+          "scissor_roi_px": {
+            "active_for_kuwahara": false,
+            "median_width": null,
+            "median_height": null,
+            "median_area_px": null,
+            "frame_area_px": 921600,
+            "median_frame_pct": null
+          },
+          "loaded_asset_bytes": {
+            "glb_bytes": 1862804,
+            "background_webp_bytes": 353304,
+            "total_bytes": 2216108,
+            "total_mib": 2.113
+          },
+          "extra_vram_estimate_bytes": {
+            "source": "renderer_vramBreakdown",
+            "msaa_samples": 4,
+            "msaa_color_bytes": 14745600,
+            "msaa_depth_bytes": 14745600,
+            "msaa_total_bytes": 29491200,
+            "resolve_fbo_bytes": 3686400,
+            "common_ship_fbo_bytes": 33177600,
+            "tensor_fbo_bytes_mode_active": 0,
+            "tensor_fbo_bytes_allocated_pool": 3686400,
+            "kuwahara_fbo_bytes_mode_active": 0,
+            "kuwahara_fbo_bytes_allocated_pool": 3686400,
+            "f3_brush_texture_bytes_mode_active": 1398066,
+            "f3_brush_texture_bytes_allocated_pool": 1398066,
+            "base_glb_geometry_bytes": 1444358,
+            "base_glb_textures_bytes": 16777212,
+            "base_glb_total_bytes": 18221570,
+            "background_texture_bytes": 4064256,
+            "mode_delta_extra_bytes": 1398066,
+            "mode_delta_extra_mib": 1.333,
+            "extra_offscreen_and_npr_bytes": 34575666,
+            "extra_offscreen_and_npr_mib": 32.974,
+            "shared_base_bytes": 55463426,
+            "shared_base_mib": 52.894,
+            "total_estimated_vram_bytes": 56861492,
+            "total_estimated_vram_mib": 54.227
+          }
+        }
+      ],
+      "aggregated": {
+        "frame_interval_ms": {
+          "count": 24,
+          "median": 585.7,
+          "p95": 639.37,
+          "mean": 560.625,
+          "min": 466.6,
+          "max": 642.7,
+          "stdev": 55.877,
+          "equivalent_realtime_fps": 1.71,
+          "timing_method": "sync_readpixels_1x1",
+          "per_round_median_ms": [
+            595.15,
+            573.9,
+            567.1
+          ],
+          "per_round_p95_ms": [
+            636.715,
+            603.385,
+            625.91
+          ],
+          "inter_round_median_cv_pct": 2.53
+        },
+        "cpu_submit_ms": {
+          "count": 24,
+          "median": 0.2,
+          "p95": 0.4,
+          "mean": 0.229,
+          "min": 0.1,
+          "max": 0.5,
+          "stdev": 0.104
+        },
+        "gpu_shader_ms": {
+          "status": "ok",
+          "reason": "24 valid non-disjoint GPU timer samples across 3 rounds (disjoint=0)",
+          "valid_sample_count": 24,
+          "disjoint_count": 0,
+          "total": {
+            "count": 24,
+            "median": 569.679,
+            "p95": 636.259,
+            "mean": 548.604,
+            "min": 446.246,
+            "max": 641.811,
+            "stdev": 62.948
+          },
+          "passes": {
+            "ship_pass_ms": {
+              "count": 24,
+              "median": 536.916,
+              "p95": 604.346,
+              "mean": 516.689,
+              "min": 416.521,
+              "max": 609.995,
+              "stdev": 63.126
+            },
+            "tensor_pass_ms": null,
+            "kuwahara_pass_ms": null,
+            "composite_pass_ms": {
+              "count": 24,
+              "median": 30.924,
+              "p95": 36.828,
+              "mean": 31.915,
+              "min": 29.725,
+              "max": 37.871,
+              "stdev": 2.254
+            }
+          }
+        },
+        "draw_calls_per_frame": 2,
+        "ship_width_px": {
+          "min": 278.9,
+          "median": 350.1,
+          "max": 365.6
+        },
+        "ship_height_px": {
+          "min": 201.7,
+          "median": 268.0,
+          "max": 281.8
+        },
+        "offscreen_fbo_resolution": [
+          1280,
+          720
+        ],
+        "scissor_roi_px": {
+          "active_for_kuwahara": false,
+          "median_width": null,
+          "median_height": null,
+          "median_area_px": null,
+          "frame_area_px": 921600,
+          "median_frame_pct": null
+        },
+        "loaded_asset_bytes": {
+          "glb_bytes": 1862804,
+          "background_webp_bytes": 353304,
+          "total_bytes": 2216108,
+          "total_mib": 2.113
+        },
+        "extra_vram_estimate_bytes": {
+          "source": "renderer_vramBreakdown",
+          "msaa_samples": 4,
+          "msaa_color_bytes": 14745600,
+          "msaa_depth_bytes": 14745600,
+          "msaa_total_bytes": 29491200,
+          "resolve_fbo_bytes": 3686400,
+          "common_ship_fbo_bytes": 33177600,
+          "tensor_fbo_bytes_mode_active": 0,
+          "tensor_fbo_bytes_allocated_pool": 3686400,
+          "kuwahara_fbo_bytes_mode_active": 0,
+          "kuwahara_fbo_bytes_allocated_pool": 3686400,
+          "f3_brush_texture_bytes_mode_active": 1398066,
+          "f3_brush_texture_bytes_allocated_pool": 1398066,
+          "base_glb_geometry_bytes": 1444358,
+          "base_glb_textures_bytes": 16777212,
+          "base_glb_total_bytes": 18221570,
+          "background_texture_bytes": 4064256,
+          "mode_delta_extra_bytes": 1398066,
+          "mode_delta_extra_mib": 1.333,
+          "extra_offscreen_and_npr_bytes": 34575666,
+          "extra_offscreen_and_npr_mib": 32.974,
+          "shared_base_bytes": 55463426,
+          "shared_base_mib": 52.894,
+          "total_estimated_vram_bytes": 56861492,
+          "total_estimated_vram_mib": 54.227
+        }
+      }
+    },
+    {
+      "resolution_label": "1080p",
+      "resolution": [
+        1920,
+        1080
+      ],
+      "scene": "harbor_cruise",
+      "mode": "f0_off",
+      "timing_method": "sync_readpixels_1x1",
+      "warmup_frames": 4,
+      "measure_frames_per_round": 6,
+      "rounds_count": 3,
+      "rounds": [
+        {
+          "round": 1,
+          "frame_interval_ms": {
+            "count": 6,
+            "median": 455.5,
+            "p95": 858.05,
+            "mean": 539.817,
+            "min": 423.3,
+            "max": 977.6,
+            "stdev": 216.183,
+            "equivalent_realtime_fps": 2.2
+          },
+          "cpu_submit_ms": {
+            "count": 6,
+            "median": 0.15,
+            "p95": 0.275,
+            "mean": 0.167,
+            "min": 0.1,
+            "max": 0.3,
+            "stdev": 0.082
+          },
+          "gpu_shader_ms": {
+            "status": "ok",
+            "reason": "6 valid non-disjoint timer queries collected (disjoint=0)",
+            "valid_sample_count": 6,
+            "disjoint_count": 0,
+            "total": {
+              "count": 6,
+              "median": 437.313,
+              "p95": 487.384,
+              "mean": 435.108,
+              "min": 378.54,
+              "max": 498.474,
+              "stdev": 42.326
+            },
+            "passes": {
+              "ship_pass_ms": {
+                "count": 6,
+                "median": 367.738,
+                "p95": 419.045,
+                "mean": 366.326,
+                "min": 310.868,
+                "max": 430.12,
+                "stdev": 42.423
+              },
+              "tensor_pass_ms": null,
+              "kuwahara_pass_ms": null,
+              "composite_pass_ms": {
+                "count": 6,
+                "median": 68.401,
+                "p95": 70.333,
+                "mean": 68.782,
+                "min": 67.672,
+                "max": 70.702,
+                "stdev": 1.063
+              }
+            }
+          },
+          "draw_calls_per_frame": 2,
+          "ship_width_px": {
+            "min": 418.4,
+            "median": 522.0,
+            "max": 548.4
+          },
+          "ship_height_px": {
+            "min": 302.6,
+            "median": 399.1,
+            "max": 422.6
+          },
+          "offscreen_fbo_resolution": [
+            1920,
+            1080
+          ],
+          "scissor_roi_px": {
+            "active_for_kuwahara": false,
+            "median_width": null,
+            "median_height": null,
+            "median_area_px": null,
+            "frame_area_px": 2073600,
+            "median_frame_pct": null
+          },
+          "loaded_asset_bytes": {
+            "glb_bytes": 1862804,
+            "background_webp_bytes": 353304,
+            "total_bytes": 2216108,
+            "total_mib": 2.113
+          },
+          "extra_vram_estimate_bytes": {
+            "source": "renderer_vramBreakdown",
+            "msaa_samples": 4,
+            "msaa_color_bytes": 33177600,
+            "msaa_depth_bytes": 33177600,
+            "msaa_total_bytes": 66355200,
+            "resolve_fbo_bytes": 8294400,
+            "common_ship_fbo_bytes": 74649600,
+            "tensor_fbo_bytes_mode_active": 0,
+            "tensor_fbo_bytes_allocated_pool": 8294400,
+            "kuwahara_fbo_bytes_mode_active": 0,
+            "kuwahara_fbo_bytes_allocated_pool": 8294400,
+            "f3_brush_texture_bytes_mode_active": 0,
+            "f3_brush_texture_bytes_allocated_pool": 1398066,
+            "base_glb_geometry_bytes": 1444358,
+            "base_glb_textures_bytes": 16777212,
+            "base_glb_total_bytes": 18221570,
+            "background_texture_bytes": 4064256,
+            "mode_delta_extra_bytes": 0,
+            "mode_delta_extra_mib": 0.0,
+            "extra_offscreen_and_npr_bytes": 74649600,
+            "extra_offscreen_and_npr_mib": 71.191,
+            "shared_base_bytes": 96935426,
+            "shared_base_mib": 92.445,
+            "total_estimated_vram_bytes": 96935426,
+            "total_estimated_vram_mib": 92.445
+          }
+        },
+        {
+          "round": 2,
+          "frame_interval_ms": {
+            "count": 6,
+            "median": 446.7,
+            "p95": 463.925,
+            "mean": 437.183,
+            "min": 386.1,
+            "max": 465.1,
+            "stdev": 31.088,
+            "equivalent_realtime_fps": 2.24
+          },
+          "cpu_submit_ms": {
+            "count": 6,
+            "median": 0.25,
+            "p95": 1.075,
+            "mean": 0.45,
+            "min": 0.1,
+            "max": 1.2,
+            "stdev": 0.423
+          },
+          "gpu_shader_ms": {
+            "status": "ok",
+            "reason": "6 valid non-disjoint timer queries collected (disjoint=0)",
+            "valid_sample_count": 6,
+            "disjoint_count": 0,
+            "total": {
+              "count": 6,
+              "median": 437.653,
+              "p95": 462.97,
+              "mean": 426.402,
+              "min": 374.23,
+              "max": 464.183,
+              "stdev": 40.049
+            },
+            "passes": {
+              "ship_pass_ms": {
+                "count": 6,
+                "median": 368.77,
+                "p95": 394.571,
+                "mean": 356.69,
+                "min": 300.128,
+                "max": 395.834,
+                "stdev": 41.699
+              },
+              "tensor_pass_ms": null,
+              "kuwahara_pass_ms": null,
+              "composite_pass_ms": {
+                "count": 6,
+                "median": 68.884,
+                "p95": 72.952,
+                "mean": 69.712,
+                "min": 68.349,
+                "max": 74.102,
+                "stdev": 2.187
+              }
+            }
+          },
+          "draw_calls_per_frame": 2,
+          "ship_width_px": {
+            "min": 418.4,
+            "median": 522.0,
+            "max": 548.4
+          },
+          "ship_height_px": {
+            "min": 302.6,
+            "median": 399.1,
+            "max": 422.6
+          },
+          "offscreen_fbo_resolution": [
+            1920,
+            1080
+          ],
+          "scissor_roi_px": {
+            "active_for_kuwahara": false,
+            "median_width": null,
+            "median_height": null,
+            "median_area_px": null,
+            "frame_area_px": 2073600,
+            "median_frame_pct": null
+          },
+          "loaded_asset_bytes": {
+            "glb_bytes": 1862804,
+            "background_webp_bytes": 353304,
+            "total_bytes": 2216108,
+            "total_mib": 2.113
+          },
+          "extra_vram_estimate_bytes": {
+            "source": "renderer_vramBreakdown",
+            "msaa_samples": 4,
+            "msaa_color_bytes": 33177600,
+            "msaa_depth_bytes": 33177600,
+            "msaa_total_bytes": 66355200,
+            "resolve_fbo_bytes": 8294400,
+            "common_ship_fbo_bytes": 74649600,
+            "tensor_fbo_bytes_mode_active": 0,
+            "tensor_fbo_bytes_allocated_pool": 8294400,
+            "kuwahara_fbo_bytes_mode_active": 0,
+            "kuwahara_fbo_bytes_allocated_pool": 8294400,
+            "f3_brush_texture_bytes_mode_active": 0,
+            "f3_brush_texture_bytes_allocated_pool": 1398066,
+            "base_glb_geometry_bytes": 1444358,
+            "base_glb_textures_bytes": 16777212,
+            "base_glb_total_bytes": 18221570,
+            "background_texture_bytes": 4064256,
+            "mode_delta_extra_bytes": 0,
+            "mode_delta_extra_mib": 0.0,
+            "extra_offscreen_and_npr_bytes": 74649600,
+            "extra_offscreen_and_npr_mib": 71.191,
+            "shared_base_bytes": 96935426,
+            "shared_base_mib": 92.445,
+            "total_estimated_vram_bytes": 96935426,
+            "total_estimated_vram_mib": 92.445
+          }
+        },
+        {
+          "round": 3,
+          "frame_interval_ms": {
+            "count": 6,
+            "median": 440.1,
+            "p95": 457.625,
+            "mean": 434.333,
+            "min": 383.3,
+            "max": 458.1,
+            "stdev": 28.2,
+            "equivalent_realtime_fps": 2.27
+          },
+          "cpu_submit_ms": {
+            "count": 6,
+            "median": 0.4,
+            "p95": 0.5,
+            "mean": 0.367,
+            "min": 0.2,
+            "max": 0.5,
+            "stdev": 0.137
+          },
+          "gpu_shader_ms": {
+            "status": "ok",
+            "reason": "6 valid non-disjoint timer queries collected (disjoint=0)",
+            "valid_sample_count": 6,
+            "disjoint_count": 0,
+            "total": {
+              "count": 6,
+              "median": 438.325,
+              "p95": 456.475,
+              "mean": 423.153,
+              "min": 368.045,
+              "max": 456.874,
+              "stdev": 39.004
+            },
+            "passes": {
+              "ship_pass_ms": {
+                "count": 6,
+                "median": 368.679,
+                "p95": 388.567,
+                "mean": 354.25,
+                "min": 298.946,
+                "max": 388.948,
+                "stdev": 39.561
+              },
+              "tensor_pass_ms": null,
+              "kuwahara_pass_ms": null,
+              "composite_pass_ms": {
+                "count": 6,
+                "median": 68.571,
+                "p95": 70.748,
+                "mean": 68.902,
+                "min": 67.851,
+                "max": 71.248,
+                "stdev": 1.301
+              }
+            }
+          },
+          "draw_calls_per_frame": 2,
+          "ship_width_px": {
+            "min": 418.4,
+            "median": 522.0,
+            "max": 548.4
+          },
+          "ship_height_px": {
+            "min": 302.6,
+            "median": 399.1,
+            "max": 422.6
+          },
+          "offscreen_fbo_resolution": [
+            1920,
+            1080
+          ],
+          "scissor_roi_px": {
+            "active_for_kuwahara": false,
+            "median_width": null,
+            "median_height": null,
+            "median_area_px": null,
+            "frame_area_px": 2073600,
+            "median_frame_pct": null
+          },
+          "loaded_asset_bytes": {
+            "glb_bytes": 1862804,
+            "background_webp_bytes": 353304,
+            "total_bytes": 2216108,
+            "total_mib": 2.113
+          },
+          "extra_vram_estimate_bytes": {
+            "source": "renderer_vramBreakdown",
+            "msaa_samples": 4,
+            "msaa_color_bytes": 33177600,
+            "msaa_depth_bytes": 33177600,
+            "msaa_total_bytes": 66355200,
+            "resolve_fbo_bytes": 8294400,
+            "common_ship_fbo_bytes": 74649600,
+            "tensor_fbo_bytes_mode_active": 0,
+            "tensor_fbo_bytes_allocated_pool": 8294400,
+            "kuwahara_fbo_bytes_mode_active": 0,
+            "kuwahara_fbo_bytes_allocated_pool": 8294400,
+            "f3_brush_texture_bytes_mode_active": 0,
+            "f3_brush_texture_bytes_allocated_pool": 1398066,
+            "base_glb_geometry_bytes": 1444358,
+            "base_glb_textures_bytes": 16777212,
+            "base_glb_total_bytes": 18221570,
+            "background_texture_bytes": 4064256,
+            "mode_delta_extra_bytes": 0,
+            "mode_delta_extra_mib": 0.0,
+            "extra_offscreen_and_npr_bytes": 74649600,
+            "extra_offscreen_and_npr_mib": 71.191,
+            "shared_base_bytes": 96935426,
+            "shared_base_mib": 92.445,
+            "total_estimated_vram_bytes": 96935426,
+            "total_estimated_vram_mib": 92.445
+          }
+        }
+      ],
+      "aggregated": {
+        "frame_interval_ms": {
+          "count": 18,
+          "median": 452.95,
+          "p95": 571.13,
+          "mean": 470.444,
+          "min": 383.3,
+          "max": 977.6,
+          "stdev": 129.665,
+          "equivalent_realtime_fps": 2.21,
+          "timing_method": "sync_readpixels_1x1",
+          "per_round_median_ms": [
+            455.5,
+            446.7,
+            440.1
+          ],
+          "per_round_p95_ms": [
+            858.05,
+            463.925,
+            457.625
+          ],
+          "inter_round_median_cv_pct": 1.73
+        },
+        "cpu_submit_ms": {
+          "count": 18,
+          "median": 0.2,
+          "p95": 0.775,
+          "mean": 0.328,
+          "min": 0.1,
+          "max": 1.2,
+          "stdev": 0.274
+        },
+        "gpu_shader_ms": {
+          "status": "ok",
+          "reason": "18 valid non-disjoint GPU timer samples across 3 rounds (disjoint=0)",
+          "valid_sample_count": 18,
+          "disjoint_count": 0,
+          "total": {
+            "count": 18,
+            "median": 438.325,
+            "p95": 469.327,
+            "mean": 428.221,
+            "min": 368.045,
+            "max": 498.474,
+            "stdev": 38.381
+          },
+          "passes": {
+            "ship_pass_ms": {
+              "count": 18,
+              "median": 368.679,
+              "p95": 400.977,
+              "mean": 359.089,
+              "min": 298.946,
+              "max": 430.12,
+              "stdev": 39.113
+            },
+            "tensor_pass_ms": null,
+            "kuwahara_pass_ms": null,
+            "composite_pass_ms": {
+              "count": 18,
+              "median": 68.671,
+              "p95": 71.676,
+              "mean": 69.132,
+              "min": 67.672,
+              "max": 74.102,
+              "stdev": 1.555
+            }
+          }
+        },
+        "draw_calls_per_frame": 2,
+        "ship_width_px": {
+          "min": 418.4,
+          "median": 522.0,
+          "max": 548.4
+        },
+        "ship_height_px": {
+          "min": 302.6,
+          "median": 399.1,
+          "max": 422.6
+        },
+        "offscreen_fbo_resolution": [
+          1920,
+          1080
+        ],
+        "scissor_roi_px": {
+          "active_for_kuwahara": false,
+          "median_width": null,
+          "median_height": null,
+          "median_area_px": null,
+          "frame_area_px": 2073600,
+          "median_frame_pct": null
+        },
+        "loaded_asset_bytes": {
+          "glb_bytes": 1862804,
+          "background_webp_bytes": 353304,
+          "total_bytes": 2216108,
+          "total_mib": 2.113
+        },
+        "extra_vram_estimate_bytes": {
+          "source": "renderer_vramBreakdown",
+          "msaa_samples": 4,
+          "msaa_color_bytes": 33177600,
+          "msaa_depth_bytes": 33177600,
+          "msaa_total_bytes": 66355200,
+          "resolve_fbo_bytes": 8294400,
+          "common_ship_fbo_bytes": 74649600,
+          "tensor_fbo_bytes_mode_active": 0,
+          "tensor_fbo_bytes_allocated_pool": 8294400,
+          "kuwahara_fbo_bytes_mode_active": 0,
+          "kuwahara_fbo_bytes_allocated_pool": 8294400,
+          "f3_brush_texture_bytes_mode_active": 0,
+          "f3_brush_texture_bytes_allocated_pool": 1398066,
+          "base_glb_geometry_bytes": 1444358,
+          "base_glb_textures_bytes": 16777212,
+          "base_glb_total_bytes": 18221570,
+          "background_texture_bytes": 4064256,
+          "mode_delta_extra_bytes": 0,
+          "mode_delta_extra_mib": 0.0,
+          "extra_offscreen_and_npr_bytes": 74649600,
+          "extra_offscreen_and_npr_mib": 71.191,
+          "shared_base_bytes": 96935426,
+          "shared_base_mib": 92.445,
+          "total_estimated_vram_bytes": 96935426,
+          "total_estimated_vram_mib": 92.445
+        }
+      }
+    },
+    {
+      "resolution_label": "1080p",
+      "resolution": [
+        1920,
+        1080
+      ],
+      "scene": "harbor_cruise",
+      "mode": "f0_on",
+      "timing_method": "sync_readpixels_1x1",
+      "warmup_frames": 4,
+      "measure_frames_per_round": 6,
+      "rounds_count": 3,
+      "rounds": [
+        {
+          "round": 1,
+          "frame_interval_ms": {
+            "count": 6,
+            "median": 1162.9,
+            "p95": 1349.175,
+            "mean": 1138.267,
+            "min": 892.8,
+            "max": 1402.7,
+            "stdev": 172.106,
+            "equivalent_realtime_fps": 0.86
+          },
+          "cpu_submit_ms": {
+            "count": 6,
+            "median": 0.3,
+            "p95": 2.325,
+            "mean": 0.717,
+            "min": 0.2,
+            "max": 3.0,
+            "stdev": 1.12
+          },
+          "gpu_shader_ms": {
+            "status": "ok",
+            "reason": "6 valid non-disjoint timer queries collected (disjoint=0)",
+            "valid_sample_count": 6,
+            "disjoint_count": 0,
+            "total": {
+              "count": 6,
+              "median": 1085.805,
+              "p95": 1183.194,
+              "mean": 1040.434,
+              "min": 823.334,
+              "max": 1187.686,
+              "stdev": 155.877
+            },
+            "passes": {
+              "ship_pass_ms": {
+                "count": 6,
+                "median": 371.85,
+                "p95": 393.014,
+                "mean": 357.243,
+                "min": 297.989,
+                "max": 396.19,
+                "stdev": 38.693
+              },
+              "tensor_pass_ms": {
+                "count": 6,
+                "median": 43.277,
+                "p95": 52.49,
+                "mean": 41.689,
+                "min": 28.392,
+                "max": 53.347,
+                "stdev": 10.032
+              },
+              "kuwahara_pass_ms": {
+                "count": 6,
+                "median": 602.929,
+                "p95": 671.467,
+                "mean": 571.048,
+                "min": 422.924,
+                "max": 673.575,
+                "stdev": 111.817
+              },
+              "composite_pass_ms": {
+                "count": 6,
+                "median": 67.964,
+                "p95": 76.6,
+                "mean": 70.454,
+                "min": 67.572,
+                "max": 77.457,
+                "stdev": 4.24
+              }
+            }
+          },
+          "draw_calls_per_frame": 4,
+          "ship_width_px": {
+            "min": 418.4,
+            "median": 522.0,
+            "max": 548.4
+          },
+          "ship_height_px": {
+            "min": 302.6,
+            "median": 399.1,
+            "max": 422.6
+          },
+          "offscreen_fbo_resolution": [
+            1920,
+            1080
+          ],
+          "scissor_roi_px": {
+            "active_for_kuwahara": true,
+            "median_width": 553.0,
+            "median_height": 430.5,
+            "median_area_px": 238651.5,
+            "frame_area_px": 2073600,
+            "median_frame_pct": 11.51
+          },
+          "loaded_asset_bytes": {
+            "glb_bytes": 1862804,
+            "background_webp_bytes": 353304,
+            "total_bytes": 2216108,
+            "total_mib": 2.113
+          },
+          "extra_vram_estimate_bytes": {
+            "source": "renderer_vramBreakdown",
+            "msaa_samples": 4,
+            "msaa_color_bytes": 33177600,
+            "msaa_depth_bytes": 33177600,
+            "msaa_total_bytes": 66355200,
+            "resolve_fbo_bytes": 8294400,
+            "common_ship_fbo_bytes": 74649600,
+            "tensor_fbo_bytes_mode_active": 8294400,
+            "tensor_fbo_bytes_allocated_pool": 8294400,
+            "kuwahara_fbo_bytes_mode_active": 8294400,
+            "kuwahara_fbo_bytes_allocated_pool": 8294400,
+            "f3_brush_texture_bytes_mode_active": 0,
+            "f3_brush_texture_bytes_allocated_pool": 1398066,
+            "base_glb_geometry_bytes": 1444358,
+            "base_glb_textures_bytes": 16777212,
+            "base_glb_total_bytes": 18221570,
+            "background_texture_bytes": 4064256,
+            "mode_delta_extra_bytes": 16588800,
+            "mode_delta_extra_mib": 15.82,
+            "extra_offscreen_and_npr_bytes": 91238400,
+            "extra_offscreen_and_npr_mib": 87.012,
+            "shared_base_bytes": 96935426,
+            "shared_base_mib": 92.445,
+            "total_estimated_vram_bytes": 113524226,
+            "total_estimated_vram_mib": 108.265
+          }
+        },
+        {
+          "round": 2,
+          "frame_interval_ms": {
+            "count": 6,
+            "median": 1079.7,
+            "p95": 1161.9,
+            "mean": 1018.067,
+            "min": 785.3,
+            "max": 1162.1,
+            "stdev": 171.046,
+            "equivalent_realtime_fps": 0.93
+          },
+          "cpu_submit_ms": {
+            "count": 6,
+            "median": 0.3,
+            "p95": 0.6,
+            "mean": 0.333,
+            "min": 0.2,
+            "max": 0.7,
+            "stdev": 0.186
+          },
+          "gpu_shader_ms": {
+            "status": "ok",
+            "reason": "6 valid non-disjoint timer queries collected (disjoint=0)",
+            "valid_sample_count": 6,
+            "disjoint_count": 0,
+            "total": {
+              "count": 6,
+              "median": 1078.265,
+              "p95": 1160.721,
+              "mean": 1016.747,
+              "min": 783.859,
+              "max": 1160.938,
+              "stdev": 171.119
+            },
+            "passes": {
+              "ship_pass_ms": {
+                "count": 6,
+                "median": 363.238,
+                "p95": 382.652,
+                "mean": 349.754,
+                "min": 298.402,
+                "max": 382.95,
+                "stdev": 38.244
+              },
+              "tensor_pass_ms": {
+                "count": 6,
+                "median": 43.725,
+                "p95": 47.67,
+                "mean": 40.483,
+                "min": 28.592,
+                "max": 47.713,
+                "stdev": 8.599
+              },
+              "kuwahara_pass_ms": {
+                "count": 6,
+                "median": 603.104,
+                "p95": 662.888,
+                "mean": 558.322,
+                "min": 389.256,
+                "max": 663.345,
+                "stdev": 124.412
+              },
+              "composite_pass_ms": {
+                "count": 6,
+                "median": 68.199,
+                "p95": 68.897,
+                "mean": 68.189,
+                "min": 67.423,
+                "max": 68.943,
+                "stdev": 0.673
+              }
+            }
+          },
+          "draw_calls_per_frame": 4,
+          "ship_width_px": {
+            "min": 418.4,
+            "median": 522.0,
+            "max": 548.4
+          },
+          "ship_height_px": {
+            "min": 302.6,
+            "median": 399.1,
+            "max": 422.6
+          },
+          "offscreen_fbo_resolution": [
+            1920,
+            1080
+          ],
+          "scissor_roi_px": {
+            "active_for_kuwahara": true,
+            "median_width": 553.0,
+            "median_height": 430.5,
+            "median_area_px": 238651.5,
+            "frame_area_px": 2073600,
+            "median_frame_pct": 11.51
+          },
+          "loaded_asset_bytes": {
+            "glb_bytes": 1862804,
+            "background_webp_bytes": 353304,
+            "total_bytes": 2216108,
+            "total_mib": 2.113
+          },
+          "extra_vram_estimate_bytes": {
+            "source": "renderer_vramBreakdown",
+            "msaa_samples": 4,
+            "msaa_color_bytes": 33177600,
+            "msaa_depth_bytes": 33177600,
+            "msaa_total_bytes": 66355200,
+            "resolve_fbo_bytes": 8294400,
+            "common_ship_fbo_bytes": 74649600,
+            "tensor_fbo_bytes_mode_active": 8294400,
+            "tensor_fbo_bytes_allocated_pool": 8294400,
+            "kuwahara_fbo_bytes_mode_active": 8294400,
+            "kuwahara_fbo_bytes_allocated_pool": 8294400,
+            "f3_brush_texture_bytes_mode_active": 0,
+            "f3_brush_texture_bytes_allocated_pool": 1398066,
+            "base_glb_geometry_bytes": 1444358,
+            "base_glb_textures_bytes": 16777212,
+            "base_glb_total_bytes": 18221570,
+            "background_texture_bytes": 4064256,
+            "mode_delta_extra_bytes": 16588800,
+            "mode_delta_extra_mib": 15.82,
+            "extra_offscreen_and_npr_bytes": 91238400,
+            "extra_offscreen_and_npr_mib": 87.012,
+            "shared_base_bytes": 96935426,
+            "shared_base_mib": 92.445,
+            "total_estimated_vram_bytes": 113524226,
+            "total_estimated_vram_mib": 108.265
+          }
+        },
+        {
+          "round": 3,
+          "frame_interval_ms": {
+            "count": 6,
+            "median": 1077.15,
+            "p95": 1159.875,
+            "mean": 1024.8,
+            "min": 834.2,
+            "max": 1160.3,
+            "stdev": 156.942,
+            "equivalent_realtime_fps": 0.93
+          },
+          "cpu_submit_ms": {
+            "count": 6,
+            "median": 0.2,
+            "p95": 0.275,
+            "mean": 0.217,
+            "min": 0.2,
+            "max": 0.3,
+            "stdev": 0.041
+          },
+          "gpu_shader_ms": {
+            "status": "ok",
+            "reason": "6 valid non-disjoint timer queries collected (disjoint=0)",
+            "valid_sample_count": 6,
+            "disjoint_count": 0,
+            "total": {
+              "count": 6,
+              "median": 1075.996,
+              "p95": 1158.675,
+              "mean": 1013.813,
+              "min": 781.543,
+              "max": 1159.244,
+              "stdev": 171.713
+            },
+            "passes": {
+              "ship_pass_ms": {
+                "count": 6,
+                "median": 361.718,
+                "p95": 378.074,
+                "mean": 348.021,
+                "min": 296.371,
+                "max": 378.243,
+                "stdev": 36.026
+              },
+              "tensor_pass_ms": {
+                "count": 6,
+                "median": 43.578,
+                "p95": 47.875,
+                "mean": 40.38,
+                "min": 28.772,
+                "max": 48.006,
+                "stdev": 8.69
+              },
+              "kuwahara_pass_ms": {
+                "count": 6,
+                "median": 602.016,
+                "p95": 665.361,
+                "mean": 557.408,
+                "min": 388.457,
+                "max": 665.949,
+                "stdev": 126.739
+              },
+              "composite_pass_ms": {
+                "count": 6,
+                "median": 67.693,
+                "p95": 69.465,
+                "mean": 68.004,
+                "min": 67.344,
+                "max": 69.972,
+                "stdev": 0.992
+              }
+            }
+          },
+          "draw_calls_per_frame": 4,
+          "ship_width_px": {
+            "min": 418.4,
+            "median": 522.0,
+            "max": 548.4
+          },
+          "ship_height_px": {
+            "min": 302.6,
+            "median": 399.1,
+            "max": 422.6
+          },
+          "offscreen_fbo_resolution": [
+            1920,
+            1080
+          ],
+          "scissor_roi_px": {
+            "active_for_kuwahara": true,
+            "median_width": 553.0,
+            "median_height": 430.5,
+            "median_area_px": 238651.5,
+            "frame_area_px": 2073600,
+            "median_frame_pct": 11.51
+          },
+          "loaded_asset_bytes": {
+            "glb_bytes": 1862804,
+            "background_webp_bytes": 353304,
+            "total_bytes": 2216108,
+            "total_mib": 2.113
+          },
+          "extra_vram_estimate_bytes": {
+            "source": "renderer_vramBreakdown",
+            "msaa_samples": 4,
+            "msaa_color_bytes": 33177600,
+            "msaa_depth_bytes": 33177600,
+            "msaa_total_bytes": 66355200,
+            "resolve_fbo_bytes": 8294400,
+            "common_ship_fbo_bytes": 74649600,
+            "tensor_fbo_bytes_mode_active": 8294400,
+            "tensor_fbo_bytes_allocated_pool": 8294400,
+            "kuwahara_fbo_bytes_mode_active": 8294400,
+            "kuwahara_fbo_bytes_allocated_pool": 8294400,
+            "f3_brush_texture_bytes_mode_active": 0,
+            "f3_brush_texture_bytes_allocated_pool": 1398066,
+            "base_glb_geometry_bytes": 1444358,
+            "base_glb_textures_bytes": 16777212,
+            "base_glb_total_bytes": 18221570,
+            "background_texture_bytes": 4064256,
+            "mode_delta_extra_bytes": 16588800,
+            "mode_delta_extra_mib": 15.82,
+            "extra_offscreen_and_npr_bytes": 91238400,
+            "extra_offscreen_and_npr_mib": 87.012,
+            "shared_base_bytes": 96935426,
+            "shared_base_mib": 92.445,
+            "total_estimated_vram_bytes": 113524226,
+            "total_estimated_vram_mib": 108.265
+          }
+        }
+      ],
+      "aggregated": {
+        "frame_interval_ms": {
+          "count": 18,
+          "median": 1154.0,
+          "p95": 1220.715,
+          "mean": 1060.378,
+          "min": 785.3,
+          "max": 1402.7,
+          "stdev": 166.676,
+          "equivalent_realtime_fps": 0.87,
+          "timing_method": "sync_readpixels_1x1",
+          "per_round_median_ms": [
+            1162.9,
+            1079.7,
+            1077.15
+          ],
+          "per_round_p95_ms": [
+            1349.175,
+            1161.9,
+            1159.875
+          ],
+          "inter_round_median_cv_pct": 4.41
+        },
+        "cpu_submit_ms": {
+          "count": 18,
+          "median": 0.25,
+          "p95": 1.045,
+          "mean": 0.422,
+          "min": 0.2,
+          "max": 3.0,
+          "stdev": 0.654
+        },
+        "gpu_shader_ms": {
+          "status": "ok",
+          "reason": "18 valid non-disjoint GPU timer samples across 3 rounds (disjoint=0)",
+          "valid_sample_count": 18,
+          "disjoint_count": 0,
+          "total": {
+            "count": 18,
+            "median": 1084.665,
+            "p95": 1172.414,
+            "mean": 1023.665,
+            "min": 781.543,
+            "max": 1187.686,
+            "stdev": 156.784
+          },
+          "passes": {
+            "ship_pass_ms": {
+              "count": 18,
+              "median": 370.195,
+              "p95": 385.392,
+              "mean": 351.672,
+              "min": 296.371,
+              "max": 396.19,
+              "stdev": 35.626
+            },
+            "tensor_pass_ms": {
+              "count": 18,
+              "median": 43.39,
+              "p95": 50.433,
+              "mean": 40.851,
+              "min": 28.392,
+              "max": 53.347,
+              "stdev": 8.598
+            },
+            "kuwahara_pass_ms": {
+              "count": 18,
+              "median": 602.464,
+              "p95": 667.093,
+              "mean": 562.259,
+              "min": 388.457,
+              "max": 673.575,
+              "stdev": 113.997
+            },
+            "composite_pass_ms": {
+              "count": 18,
+              "median": 67.861,
+              "p95": 74.543,
+              "mean": 68.882,
+              "min": 67.344,
+              "max": 77.457,
+              "stdev": 2.65
+            }
+          }
+        },
+        "draw_calls_per_frame": 4,
+        "ship_width_px": {
+          "min": 418.4,
+          "median": 522.0,
+          "max": 548.4
+        },
+        "ship_height_px": {
+          "min": 302.6,
+          "median": 399.1,
+          "max": 422.6
+        },
+        "offscreen_fbo_resolution": [
+          1920,
+          1080
+        ],
+        "scissor_roi_px": {
+          "active_for_kuwahara": true,
+          "median_width": 553.0,
+          "median_height": 430.5,
+          "median_area_px": 238651.5,
+          "frame_area_px": 2073600,
+          "median_frame_pct": 11.51
+        },
+        "loaded_asset_bytes": {
+          "glb_bytes": 1862804,
+          "background_webp_bytes": 353304,
+          "total_bytes": 2216108,
+          "total_mib": 2.113
+        },
+        "extra_vram_estimate_bytes": {
+          "source": "renderer_vramBreakdown",
+          "msaa_samples": 4,
+          "msaa_color_bytes": 33177600,
+          "msaa_depth_bytes": 33177600,
+          "msaa_total_bytes": 66355200,
+          "resolve_fbo_bytes": 8294400,
+          "common_ship_fbo_bytes": 74649600,
+          "tensor_fbo_bytes_mode_active": 8294400,
+          "tensor_fbo_bytes_allocated_pool": 8294400,
+          "kuwahara_fbo_bytes_mode_active": 8294400,
+          "kuwahara_fbo_bytes_allocated_pool": 8294400,
+          "f3_brush_texture_bytes_mode_active": 0,
+          "f3_brush_texture_bytes_allocated_pool": 1398066,
+          "base_glb_geometry_bytes": 1444358,
+          "base_glb_textures_bytes": 16777212,
+          "base_glb_total_bytes": 18221570,
+          "background_texture_bytes": 4064256,
+          "mode_delta_extra_bytes": 16588800,
+          "mode_delta_extra_mib": 15.82,
+          "extra_offscreen_and_npr_bytes": 91238400,
+          "extra_offscreen_and_npr_mib": 87.012,
+          "shared_base_bytes": 96935426,
+          "shared_base_mib": 92.445,
+          "total_estimated_vram_bytes": 113524226,
+          "total_estimated_vram_mib": 108.265
+        }
+      }
+    },
+    {
+      "resolution_label": "1080p",
+      "resolution": [
+        1920,
+        1080
+      ],
+      "scene": "harbor_cruise",
+      "mode": "f1",
+      "timing_method": "sync_readpixels_1x1",
+      "warmup_frames": 4,
+      "measure_frames_per_round": 6,
+      "rounds_count": 3,
+      "rounds": [
+        {
+          "round": 1,
+          "frame_interval_ms": {
+            "count": 6,
+            "median": 469.7,
+            "p95": 798.925,
+            "mean": 527.117,
+            "min": 403.2,
+            "max": 908.0,
+            "stdev": 188.475,
+            "equivalent_realtime_fps": 2.13
+          },
+          "cpu_submit_ms": {
+            "count": 6,
+            "median": 0.2,
+            "p95": 0.3,
+            "mean": 0.217,
+            "min": 0.1,
+            "max": 0.3,
+            "stdev": 0.075
+          },
+          "gpu_shader_ms": {
+            "status": "ok",
+            "reason": "6 valid non-disjoint timer queries collected (disjoint=0)",
+            "valid_sample_count": 6,
+            "disjoint_count": 0,
+            "total": {
+              "count": 6,
+              "median": 453.15,
+              "p95": 470.273,
+              "mean": 437.182,
+              "min": 374.43,
+              "max": 470.378,
+              "stdev": 40.646
+            },
+            "passes": {
+              "ship_pass_ms": {
+                "count": 6,
+                "median": 383.832,
+                "p95": 401.299,
+                "mean": 367.624,
+                "min": 304.937,
+                "max": 402.328,
+                "stdev": 40.543
+              },
+              "tensor_pass_ms": null,
+              "kuwahara_pass_ms": null,
+              "composite_pass_ms": {
+                "count": 6,
+                "median": 69.339,
+                "p95": 71.717,
+                "mean": 69.559,
+                "min": 67.632,
+                "max": 72.458,
+                "stdev": 1.578
+              }
+            }
+          },
+          "draw_calls_per_frame": 2,
+          "ship_width_px": {
+            "min": 418.4,
+            "median": 522.0,
+            "max": 548.4
+          },
+          "ship_height_px": {
+            "min": 302.6,
+            "median": 399.1,
+            "max": 422.6
+          },
+          "offscreen_fbo_resolution": [
+            1920,
+            1080
+          ],
+          "scissor_roi_px": {
+            "active_for_kuwahara": false,
+            "median_width": null,
+            "median_height": null,
+            "median_area_px": null,
+            "frame_area_px": 2073600,
+            "median_frame_pct": null
+          },
+          "loaded_asset_bytes": {
+            "glb_bytes": 1862804,
+            "background_webp_bytes": 353304,
+            "total_bytes": 2216108,
+            "total_mib": 2.113
+          },
+          "extra_vram_estimate_bytes": {
+            "source": "renderer_vramBreakdown",
+            "msaa_samples": 4,
+            "msaa_color_bytes": 33177600,
+            "msaa_depth_bytes": 33177600,
+            "msaa_total_bytes": 66355200,
+            "resolve_fbo_bytes": 8294400,
+            "common_ship_fbo_bytes": 74649600,
+            "tensor_fbo_bytes_mode_active": 0,
+            "tensor_fbo_bytes_allocated_pool": 8294400,
+            "kuwahara_fbo_bytes_mode_active": 0,
+            "kuwahara_fbo_bytes_allocated_pool": 8294400,
+            "f3_brush_texture_bytes_mode_active": 0,
+            "f3_brush_texture_bytes_allocated_pool": 1398066,
+            "base_glb_geometry_bytes": 1444358,
+            "base_glb_textures_bytes": 16777212,
+            "base_glb_total_bytes": 18221570,
+            "background_texture_bytes": 4064256,
+            "mode_delta_extra_bytes": 0,
+            "mode_delta_extra_mib": 0.0,
+            "extra_offscreen_and_npr_bytes": 74649600,
+            "extra_offscreen_and_npr_mib": 71.191,
+            "shared_base_bytes": 96935426,
+            "shared_base_mib": 92.445,
+            "total_estimated_vram_bytes": 96935426,
+            "total_estimated_vram_mib": 92.445
+          }
+        },
+        {
+          "round": 2,
+          "frame_interval_ms": {
+            "count": 6,
+            "median": 453.0,
+            "p95": 472.25,
+            "mean": 448.133,
+            "min": 399.7,
+            "max": 473.2,
+            "stdev": 27.32,
+            "equivalent_realtime_fps": 2.21
+          },
+          "cpu_submit_ms": {
+            "count": 6,
+            "median": 0.15,
+            "p95": 0.275,
+            "mean": 0.167,
+            "min": 0.1,
+            "max": 0.3,
+            "stdev": 0.082
+          },
+          "gpu_shader_ms": {
+            "status": "ok",
+            "reason": "6 valid non-disjoint timer queries collected (disjoint=0)",
+            "valid_sample_count": 6,
+            "disjoint_count": 0,
+            "total": {
+              "count": 6,
+              "median": 450.693,
+              "p95": 471.355,
+              "mean": 436.94,
+              "min": 381.789,
+              "max": 472.28,
+              "stdev": 38.665
+            },
+            "passes": {
+              "ship_pass_ms": {
+                "count": 6,
+                "median": 382.065,
+                "p95": 402.27,
+                "mean": 368.259,
+                "min": 313.45,
+                "max": 403.47,
+                "stdev": 38.204
+              },
+              "tensor_pass_ms": null,
+              "kuwahara_pass_ms": null,
+              "composite_pass_ms": {
+                "count": 6,
+                "median": 68.575,
+                "p95": 69.66,
+                "mean": 68.682,
+                "min": 67.778,
+                "max": 69.908,
+                "stdev": 0.725
+              }
+            }
+          },
+          "draw_calls_per_frame": 2,
+          "ship_width_px": {
+            "min": 418.4,
+            "median": 522.0,
+            "max": 548.4
+          },
+          "ship_height_px": {
+            "min": 302.6,
+            "median": 399.1,
+            "max": 422.6
+          },
+          "offscreen_fbo_resolution": [
+            1920,
+            1080
+          ],
+          "scissor_roi_px": {
+            "active_for_kuwahara": false,
+            "median_width": null,
+            "median_height": null,
+            "median_area_px": null,
+            "frame_area_px": 2073600,
+            "median_frame_pct": null
+          },
+          "loaded_asset_bytes": {
+            "glb_bytes": 1862804,
+            "background_webp_bytes": 353304,
+            "total_bytes": 2216108,
+            "total_mib": 2.113
+          },
+          "extra_vram_estimate_bytes": {
+            "source": "renderer_vramBreakdown",
+            "msaa_samples": 4,
+            "msaa_color_bytes": 33177600,
+            "msaa_depth_bytes": 33177600,
+            "msaa_total_bytes": 66355200,
+            "resolve_fbo_bytes": 8294400,
+            "common_ship_fbo_bytes": 74649600,
+            "tensor_fbo_bytes_mode_active": 0,
+            "tensor_fbo_bytes_allocated_pool": 8294400,
+            "kuwahara_fbo_bytes_mode_active": 0,
+            "kuwahara_fbo_bytes_allocated_pool": 8294400,
+            "f3_brush_texture_bytes_mode_active": 0,
+            "f3_brush_texture_bytes_allocated_pool": 1398066,
+            "base_glb_geometry_bytes": 1444358,
+            "base_glb_textures_bytes": 16777212,
+            "base_glb_total_bytes": 18221570,
+            "background_texture_bytes": 4064256,
+            "mode_delta_extra_bytes": 0,
+            "mode_delta_extra_mib": 0.0,
+            "extra_offscreen_and_npr_bytes": 74649600,
+            "extra_offscreen_and_npr_mib": 71.191,
+            "shared_base_bytes": 96935426,
+            "shared_base_mib": 92.445,
+            "total_estimated_vram_bytes": 96935426,
+            "total_estimated_vram_mib": 92.445
+          }
+        },
+        {
+          "round": 3,
+          "frame_interval_ms": {
+            "count": 6,
+            "median": 460.8,
+            "p95": 480.125,
+            "mean": 454.05,
+            "min": 402.5,
+            "max": 481.6,
+            "stdev": 29.126,
+            "equivalent_realtime_fps": 2.17
+          },
+          "cpu_submit_ms": {
+            "count": 6,
+            "median": 0.2,
+            "p95": 0.45,
+            "mean": 0.233,
+            "min": 0.1,
+            "max": 0.5,
+            "stdev": 0.151
+          },
+          "gpu_shader_ms": {
+            "status": "ok",
+            "reason": "6 valid non-disjoint timer queries collected (disjoint=0)",
+            "valid_sample_count": 6,
+            "disjoint_count": 0,
+            "total": {
+              "count": 6,
+              "median": 454.798,
+              "p95": 479.277,
+              "mean": 441.987,
+              "min": 385.199,
+              "max": 480.757,
+              "stdev": 40.292
+            },
+            "passes": {
+              "ship_pass_ms": {
+                "count": 6,
+                "median": 386.64,
+                "p95": 409.165,
+                "mean": 372.166,
+                "min": 309.662,
+                "max": 410.079,
+                "stdev": 41.911
+              },
+              "tensor_pass_ms": null,
+              "kuwahara_pass_ms": null,
+              "composite_pass_ms": {
+                "count": 6,
+                "median": 68.375,
+                "p95": 74.323,
+                "mean": 69.821,
+                "min": 67.979,
+                "max": 75.538,
+                "stdev": 2.979
+              }
+            }
+          },
+          "draw_calls_per_frame": 2,
+          "ship_width_px": {
+            "min": 418.4,
+            "median": 522.0,
+            "max": 548.4
+          },
+          "ship_height_px": {
+            "min": 302.6,
+            "median": 399.1,
+            "max": 422.6
+          },
+          "offscreen_fbo_resolution": [
+            1920,
+            1080
+          ],
+          "scissor_roi_px": {
+            "active_for_kuwahara": false,
+            "median_width": null,
+            "median_height": null,
+            "median_area_px": null,
+            "frame_area_px": 2073600,
+            "median_frame_pct": null
+          },
+          "loaded_asset_bytes": {
+            "glb_bytes": 1862804,
+            "background_webp_bytes": 353304,
+            "total_bytes": 2216108,
+            "total_mib": 2.113
+          },
+          "extra_vram_estimate_bytes": {
+            "source": "renderer_vramBreakdown",
+            "msaa_samples": 4,
+            "msaa_color_bytes": 33177600,
+            "msaa_depth_bytes": 33177600,
+            "msaa_total_bytes": 66355200,
+            "resolve_fbo_bytes": 8294400,
+            "common_ship_fbo_bytes": 74649600,
+            "tensor_fbo_bytes_mode_active": 0,
+            "tensor_fbo_bytes_allocated_pool": 8294400,
+            "kuwahara_fbo_bytes_mode_active": 0,
+            "kuwahara_fbo_bytes_allocated_pool": 8294400,
+            "f3_brush_texture_bytes_mode_active": 0,
+            "f3_brush_texture_bytes_allocated_pool": 1398066,
+            "base_glb_geometry_bytes": 1444358,
+            "base_glb_textures_bytes": 16777212,
+            "base_glb_total_bytes": 18221570,
+            "background_texture_bytes": 4064256,
+            "mode_delta_extra_bytes": 0,
+            "mode_delta_extra_mib": 0.0,
+            "extra_offscreen_and_npr_bytes": 74649600,
+            "extra_offscreen_and_npr_mib": 71.191,
+            "shared_base_bytes": 96935426,
+            "shared_base_mib": 92.445,
+            "total_estimated_vram_bytes": 96935426,
+            "total_estimated_vram_mib": 92.445
+          }
+        }
+      ],
+      "aggregated": {
+        "frame_interval_ms": {
+          "count": 18,
+          "median": 465.8,
+          "p95": 545.56,
+          "mean": 476.433,
+          "min": 399.7,
+          "max": 908.0,
+          "stdev": 110.829,
+          "equivalent_realtime_fps": 2.15,
+          "timing_method": "sync_readpixels_1x1",
+          "per_round_median_ms": [
+            469.7,
+            453.0,
+            460.8
+          ],
+          "per_round_p95_ms": [
+            798.925,
+            472.25,
+            480.125
+          ],
+          "inter_round_median_cv_pct": 1.81
+        },
+        "cpu_submit_ms": {
+          "count": 18,
+          "median": 0.2,
+          "p95": 0.33,
+          "mean": 0.206,
+          "min": 0.1,
+          "max": 0.5,
+          "stdev": 0.106
+        },
+        "gpu_shader_ms": {
+          "status": "ok",
+          "reason": "18 valid non-disjoint GPU timer samples across 3 rounds (disjoint=0)",
+          "valid_sample_count": 18,
+          "disjoint_count": 0,
+          "total": {
+            "count": 18,
+            "median": 451.856,
+            "p95": 475.726,
+            "mean": 438.703,
+            "min": 374.43,
+            "max": 480.757,
+            "stdev": 37.534
+          },
+          "passes": {
+            "ship_pass_ms": {
+              "count": 18,
+              "median": 383.518,
+              "p95": 406.973,
+              "mean": 369.349,
+              "min": 304.937,
+              "max": 410.079,
+              "stdev": 37.863
+            },
+            "tensor_pass_ms": null,
+            "kuwahara_pass_ms": null,
+            "composite_pass_ms": {
+              "count": 18,
+              "median": 68.863,
+              "p95": 72.92,
+              "mean": 69.354,
+              "min": 67.632,
+              "max": 75.538,
+              "stdev": 1.936
+            }
+          }
+        },
+        "draw_calls_per_frame": 2,
+        "ship_width_px": {
+          "min": 418.4,
+          "median": 522.0,
+          "max": 548.4
+        },
+        "ship_height_px": {
+          "min": 302.6,
+          "median": 399.1,
+          "max": 422.6
+        },
+        "offscreen_fbo_resolution": [
+          1920,
+          1080
+        ],
+        "scissor_roi_px": {
+          "active_for_kuwahara": false,
+          "median_width": null,
+          "median_height": null,
+          "median_area_px": null,
+          "frame_area_px": 2073600,
+          "median_frame_pct": null
+        },
+        "loaded_asset_bytes": {
+          "glb_bytes": 1862804,
+          "background_webp_bytes": 353304,
+          "total_bytes": 2216108,
+          "total_mib": 2.113
+        },
+        "extra_vram_estimate_bytes": {
+          "source": "renderer_vramBreakdown",
+          "msaa_samples": 4,
+          "msaa_color_bytes": 33177600,
+          "msaa_depth_bytes": 33177600,
+          "msaa_total_bytes": 66355200,
+          "resolve_fbo_bytes": 8294400,
+          "common_ship_fbo_bytes": 74649600,
+          "tensor_fbo_bytes_mode_active": 0,
+          "tensor_fbo_bytes_allocated_pool": 8294400,
+          "kuwahara_fbo_bytes_mode_active": 0,
+          "kuwahara_fbo_bytes_allocated_pool": 8294400,
+          "f3_brush_texture_bytes_mode_active": 0,
+          "f3_brush_texture_bytes_allocated_pool": 1398066,
+          "base_glb_geometry_bytes": 1444358,
+          "base_glb_textures_bytes": 16777212,
+          "base_glb_total_bytes": 18221570,
+          "background_texture_bytes": 4064256,
+          "mode_delta_extra_bytes": 0,
+          "mode_delta_extra_mib": 0.0,
+          "extra_offscreen_and_npr_bytes": 74649600,
+          "extra_offscreen_and_npr_mib": 71.191,
+          "shared_base_bytes": 96935426,
+          "shared_base_mib": 92.445,
+          "total_estimated_vram_bytes": 96935426,
+          "total_estimated_vram_mib": 92.445
+        }
+      }
+    },
+    {
+      "resolution_label": "1080p",
+      "resolution": [
+        1920,
+        1080
+      ],
+      "scene": "harbor_cruise",
+      "mode": "f3",
+      "timing_method": "sync_readpixels_1x1",
+      "warmup_frames": 4,
+      "measure_frames_per_round": 6,
+      "rounds_count": 3,
+      "rounds": [
+        {
+          "round": 1,
+          "frame_interval_ms": {
+            "count": 6,
+            "median": 946.9,
+            "p95": 1197.175,
+            "mean": 958.933,
+            "min": 770.7,
+            "max": 1280.1,
+            "stdev": 172.424,
+            "equivalent_realtime_fps": 1.06
+          },
+          "cpu_submit_ms": {
+            "count": 6,
+            "median": 0.2,
+            "p95": 0.825,
+            "mean": 0.333,
+            "min": 0.1,
+            "max": 1.0,
+            "stdev": 0.333
+          },
+          "gpu_shader_ms": {
+            "status": "ok",
+            "reason": "6 valid non-disjoint timer queries collected (disjoint=0)",
+            "valid_sample_count": 6,
+            "disjoint_count": 0,
+            "total": {
+              "count": 6,
+              "median": 901.332,
+              "p95": 947.1,
+              "mean": 863.529,
+              "min": 716.049,
+              "max": 947.363,
+              "stdev": 101.115
+            },
+            "passes": {
+              "ship_pass_ms": {
+                "count": 6,
+                "median": 831.201,
+                "p95": 876.547,
+                "mean": 791.541,
+                "min": 640.713,
+                "max": 876.629,
+                "stdev": 103.695
+              },
+              "tensor_pass_ms": null,
+              "kuwahara_pass_ms": null,
+              "composite_pass_ms": {
+                "count": 6,
+                "median": 70.772,
+                "p95": 75.523,
+                "mean": 71.988,
+                "min": 69.45,
+                "max": 75.586,
+                "stdev": 2.737
+              }
+            }
+          },
+          "draw_calls_per_frame": 2,
+          "ship_width_px": {
+            "min": 418.4,
+            "median": 522.0,
+            "max": 548.4
+          },
+          "ship_height_px": {
+            "min": 302.6,
+            "median": 399.1,
+            "max": 422.6
+          },
+          "offscreen_fbo_resolution": [
+            1920,
+            1080
+          ],
+          "scissor_roi_px": {
+            "active_for_kuwahara": false,
+            "median_width": null,
+            "median_height": null,
+            "median_area_px": null,
+            "frame_area_px": 2073600,
+            "median_frame_pct": null
+          },
+          "loaded_asset_bytes": {
+            "glb_bytes": 1862804,
+            "background_webp_bytes": 353304,
+            "total_bytes": 2216108,
+            "total_mib": 2.113
+          },
+          "extra_vram_estimate_bytes": {
+            "source": "renderer_vramBreakdown",
+            "msaa_samples": 4,
+            "msaa_color_bytes": 33177600,
+            "msaa_depth_bytes": 33177600,
+            "msaa_total_bytes": 66355200,
+            "resolve_fbo_bytes": 8294400,
+            "common_ship_fbo_bytes": 74649600,
+            "tensor_fbo_bytes_mode_active": 0,
+            "tensor_fbo_bytes_allocated_pool": 8294400,
+            "kuwahara_fbo_bytes_mode_active": 0,
+            "kuwahara_fbo_bytes_allocated_pool": 8294400,
+            "f3_brush_texture_bytes_mode_active": 1398066,
+            "f3_brush_texture_bytes_allocated_pool": 1398066,
+            "base_glb_geometry_bytes": 1444358,
+            "base_glb_textures_bytes": 16777212,
+            "base_glb_total_bytes": 18221570,
+            "background_texture_bytes": 4064256,
+            "mode_delta_extra_bytes": 1398066,
+            "mode_delta_extra_mib": 1.333,
+            "extra_offscreen_and_npr_bytes": 76047666,
+            "extra_offscreen_and_npr_mib": 72.525,
+            "shared_base_bytes": 96935426,
+            "shared_base_mib": 92.445,
+            "total_estimated_vram_bytes": 98333492,
+            "total_estimated_vram_mib": 93.778
+          }
+        },
+        {
+          "round": 2,
+          "frame_interval_ms": {
+            "count": 6,
+            "median": 920.2,
+            "p95": 1033.5,
+            "mean": 904.683,
+            "min": 760.8,
+            "max": 1040.4,
+            "stdev": 124.141,
+            "equivalent_realtime_fps": 1.09
+          },
+          "cpu_submit_ms": {
+            "count": 6,
+            "median": 0.2,
+            "p95": 0.2,
+            "mean": 0.183,
+            "min": 0.1,
+            "max": 0.2,
+            "stdev": 0.041
+          },
+          "gpu_shader_ms": {
+            "status": "ok",
+            "reason": "6 valid non-disjoint timer queries collected (disjoint=0)",
+            "valid_sample_count": 6,
+            "disjoint_count": 0,
+            "total": {
+              "count": 6,
+              "median": 918.61,
+              "p95": 1032.356,
+              "mean": 893.456,
+              "min": 712.964,
+              "max": 1039.285,
+              "stdev": 138.191
+            },
+            "passes": {
+              "ship_pass_ms": {
+                "count": 6,
+                "median": 850.233,
+                "p95": 960.172,
+                "mean": 822.293,
+                "min": 644.785,
+                "max": 970.957,
+                "stdev": 135.939
+              },
+              "tensor_pass_ms": null,
+              "kuwahara_pass_ms": null,
+              "composite_pass_ms": {
+                "count": 6,
+                "median": 68.377,
+                "p95": 80.305,
+                "mean": 71.162,
+                "min": 68.179,
+                "max": 83.754,
+                "stdev": 6.204
+              }
+            }
+          },
+          "draw_calls_per_frame": 2,
+          "ship_width_px": {
+            "min": 418.4,
+            "median": 522.0,
+            "max": 548.4
+          },
+          "ship_height_px": {
+            "min": 302.6,
+            "median": 399.1,
+            "max": 422.6
+          },
+          "offscreen_fbo_resolution": [
+            1920,
+            1080
+          ],
+          "scissor_roi_px": {
+            "active_for_kuwahara": false,
+            "median_width": null,
+            "median_height": null,
+            "median_area_px": null,
+            "frame_area_px": 2073600,
+            "median_frame_pct": null
+          },
+          "loaded_asset_bytes": {
+            "glb_bytes": 1862804,
+            "background_webp_bytes": 353304,
+            "total_bytes": 2216108,
+            "total_mib": 2.113
+          },
+          "extra_vram_estimate_bytes": {
+            "source": "renderer_vramBreakdown",
+            "msaa_samples": 4,
+            "msaa_color_bytes": 33177600,
+            "msaa_depth_bytes": 33177600,
+            "msaa_total_bytes": 66355200,
+            "resolve_fbo_bytes": 8294400,
+            "common_ship_fbo_bytes": 74649600,
+            "tensor_fbo_bytes_mode_active": 0,
+            "tensor_fbo_bytes_allocated_pool": 8294400,
+            "kuwahara_fbo_bytes_mode_active": 0,
+            "kuwahara_fbo_bytes_allocated_pool": 8294400,
+            "f3_brush_texture_bytes_mode_active": 1398066,
+            "f3_brush_texture_bytes_allocated_pool": 1398066,
+            "base_glb_geometry_bytes": 1444358,
+            "base_glb_textures_bytes": 16777212,
+            "base_glb_total_bytes": 18221570,
+            "background_texture_bytes": 4064256,
+            "mode_delta_extra_bytes": 1398066,
+            "mode_delta_extra_mib": 1.333,
+            "extra_offscreen_and_npr_bytes": 76047666,
+            "extra_offscreen_and_npr_mib": 72.525,
+            "shared_base_bytes": 96935426,
+            "shared_base_mib": 92.445,
+            "total_estimated_vram_bytes": 98333492,
+            "total_estimated_vram_mib": 93.778
+          }
+        },
+        {
+          "round": 3,
+          "frame_interval_ms": {
+            "count": 6,
+            "median": 897.3,
+            "p95": 951.1,
+            "mean": 873.133,
+            "min": 757.1,
+            "max": 952.3,
+            "stdev": 87.489,
+            "equivalent_realtime_fps": 1.11
+          },
+          "cpu_submit_ms": {
+            "count": 6,
+            "median": 0.2,
+            "p95": 0.275,
+            "mean": 0.217,
+            "min": 0.2,
+            "max": 0.3,
+            "stdev": 0.041
+          },
+          "gpu_shader_ms": {
+            "status": "ok",
+            "reason": "6 valid non-disjoint timer queries collected (disjoint=0)",
+            "valid_sample_count": 6,
+            "disjoint_count": 0,
+            "total": {
+              "count": 6,
+              "median": 895.746,
+              "p95": 950.077,
+              "mean": 862.065,
+              "min": 727.359,
+              "max": 951.302,
+              "stdev": 101.31
+            },
+            "passes": {
+              "ship_pass_ms": {
+                "count": 6,
+                "median": 824.67,
+                "p95": 878.732,
+                "mean": 791.979,
+                "min": 658.629,
+                "max": 879.118,
+                "stdev": 101.009
+              },
+              "tensor_pass_ms": null,
+              "kuwahara_pass_ms": null,
+              "composite_pass_ms": {
+                "count": 6,
+                "median": 68.778,
+                "p95": 73.846,
+                "mean": 70.085,
+                "min": 67.752,
+                "max": 74.4,
+                "stdev": 2.609
+              }
+            }
+          },
+          "draw_calls_per_frame": 2,
+          "ship_width_px": {
+            "min": 418.4,
+            "median": 522.0,
+            "max": 548.4
+          },
+          "ship_height_px": {
+            "min": 302.6,
+            "median": 399.1,
+            "max": 422.6
+          },
+          "offscreen_fbo_resolution": [
+            1920,
+            1080
+          ],
+          "scissor_roi_px": {
+            "active_for_kuwahara": false,
+            "median_width": null,
+            "median_height": null,
+            "median_area_px": null,
+            "frame_area_px": 2073600,
+            "median_frame_pct": null
+          },
+          "loaded_asset_bytes": {
+            "glb_bytes": 1862804,
+            "background_webp_bytes": 353304,
+            "total_bytes": 2216108,
+            "total_mib": 2.113
+          },
+          "extra_vram_estimate_bytes": {
+            "source": "renderer_vramBreakdown",
+            "msaa_samples": 4,
+            "msaa_color_bytes": 33177600,
+            "msaa_depth_bytes": 33177600,
+            "msaa_total_bytes": 66355200,
+            "resolve_fbo_bytes": 8294400,
+            "common_ship_fbo_bytes": 74649600,
+            "tensor_fbo_bytes_mode_active": 0,
+            "tensor_fbo_bytes_allocated_pool": 8294400,
+            "kuwahara_fbo_bytes_mode_active": 0,
+            "kuwahara_fbo_bytes_allocated_pool": 8294400,
+            "f3_brush_texture_bytes_mode_active": 1398066,
+            "f3_brush_texture_bytes_allocated_pool": 1398066,
+            "base_glb_geometry_bytes": 1444358,
+            "base_glb_textures_bytes": 16777212,
+            "base_glb_total_bytes": 18221570,
+            "background_texture_bytes": 4064256,
+            "mode_delta_extra_bytes": 1398066,
+            "mode_delta_extra_mib": 1.333,
+            "extra_offscreen_and_npr_bytes": 76047666,
+            "extra_offscreen_and_npr_mib": 72.525,
+            "shared_base_bytes": 96935426,
+            "shared_base_mib": 92.445,
+            "total_estimated_vram_bytes": 98333492,
+            "total_estimated_vram_mib": 93.778
+          }
+        }
+      ],
+      "aggregated": {
+        "frame_interval_ms": {
+          "count": 18,
+          "median": 945.45,
+          "p95": 1076.355,
+          "mean": 912.25,
+          "min": 757.1,
+          "max": 1280.1,
+          "stdev": 129.836,
+          "equivalent_realtime_fps": 1.06,
+          "timing_method": "sync_readpixels_1x1",
+          "per_round_median_ms": [
+            946.9,
+            920.2,
+            897.3
+          ],
+          "per_round_p95_ms": [
+            1197.175,
+            1033.5,
+            951.1
+          ],
+          "inter_round_median_cv_pct": 2.69
+        },
+        "cpu_submit_ms": {
+          "count": 18,
+          "median": 0.2,
+          "p95": 0.405,
+          "mean": 0.244,
+          "min": 0.1,
+          "max": 1.0,
+          "stdev": 0.195
+        },
+        "gpu_shader_ms": {
+          "status": "ok",
+          "reason": "18 valid non-disjoint GPU timer samples across 3 rounds (disjoint=0)",
+          "valid_sample_count": 18,
+          "disjoint_count": 0,
+          "total": {
+            "count": 18,
+            "median": 900.992,
+            "p95": 1015.728,
+            "mean": 873.016,
+            "min": 712.964,
+            "max": 1039.285,
+            "stdev": 108.922
+          },
+          "passes": {
+            "ship_pass_ms": {
+              "count": 18,
+              "median": 831.201,
+              "p95": 934.287,
+              "mean": 801.938,
+              "min": 640.713,
+              "max": 970.957,
+              "stdev": 108.71
+            },
+            "tensor_pass_ms": null,
+            "kuwahara_pass_ms": null,
+            "composite_pass_ms": {
+              "count": 18,
+              "median": 69.704,
+              "p95": 76.811,
+              "mean": 71.079,
+              "min": 67.752,
+              "max": 83.754,
+              "stdev": 4.021
+            }
+          }
+        },
+        "draw_calls_per_frame": 2,
+        "ship_width_px": {
+          "min": 418.4,
+          "median": 522.0,
+          "max": 548.4
+        },
+        "ship_height_px": {
+          "min": 302.6,
+          "median": 399.1,
+          "max": 422.6
+        },
+        "offscreen_fbo_resolution": [
+          1920,
+          1080
+        ],
+        "scissor_roi_px": {
+          "active_for_kuwahara": false,
+          "median_width": null,
+          "median_height": null,
+          "median_area_px": null,
+          "frame_area_px": 2073600,
+          "median_frame_pct": null
+        },
+        "loaded_asset_bytes": {
+          "glb_bytes": 1862804,
+          "background_webp_bytes": 353304,
+          "total_bytes": 2216108,
+          "total_mib": 2.113
+        },
+        "extra_vram_estimate_bytes": {
+          "source": "renderer_vramBreakdown",
+          "msaa_samples": 4,
+          "msaa_color_bytes": 33177600,
+          "msaa_depth_bytes": 33177600,
+          "msaa_total_bytes": 66355200,
+          "resolve_fbo_bytes": 8294400,
+          "common_ship_fbo_bytes": 74649600,
+          "tensor_fbo_bytes_mode_active": 0,
+          "tensor_fbo_bytes_allocated_pool": 8294400,
+          "kuwahara_fbo_bytes_mode_active": 0,
+          "kuwahara_fbo_bytes_allocated_pool": 8294400,
+          "f3_brush_texture_bytes_mode_active": 1398066,
+          "f3_brush_texture_bytes_allocated_pool": 1398066,
+          "base_glb_geometry_bytes": 1444358,
+          "base_glb_textures_bytes": 16777212,
+          "base_glb_total_bytes": 18221570,
+          "background_texture_bytes": 4064256,
+          "mode_delta_extra_bytes": 1398066,
+          "mode_delta_extra_mib": 1.333,
+          "extra_offscreen_and_npr_bytes": 76047666,
+          "extra_offscreen_and_npr_mib": 72.525,
+          "shared_base_bytes": 96935426,
+          "shared_base_mib": 92.445,
+          "total_estimated_vram_bytes": 98333492,
+          "total_estimated_vram_mib": 93.778
+        }
+      }
+    }
+  ],
+  "runtime_diagnostics": {
+    "console_errors": [],
+    "page_errors": []
+  }
+}

@@ -1,0 +1,103 @@
+{
+  "experiment": "exp_f_ship_npr",
+  "generated_utc": "2026-12-13T09:40:00.146221+00:00",
+  "source_repository": "https://github.com/nancun1145/starfire",
+  "source_branch": "exp/harbor-review-c",
+  "source_branch_remote_head_at_verification": "0061284fb0228e5b521bb60feac5420ca502f799",
+  "pinned_commit": "0061284fb0228e5b521bb60feac5420ca502f799",
+  "commit_matches_branch_head": true,
+  "locked_random_seed": 1337,
+  "copied_inputs": [
+    {
+      "role": "primary_3d_lod_mesh",
+      "source_repo_path": "exp_ai_pipeline/exp3_t7_ship/hero_ship_lod.glb",
+      "local_path": "assets/hero_ship_lod.glb",
+      "bytes": 1862804,
+      "sha256": "10eea06caa4645fcad11c4d4854572f52470b5c2475dd2b61c9704152c47b6e7",
+      "glb_verified": {
+        "bytes": 1862804,
+        "triangles": 25937,
+        "vertices_gltf_split": 40273,
+        "attributes": [
+          "POSITION",
+          "NORMAL",
+          "TEXCOORD_0"
+        ],
+        "bbox_min": [
+          -0.5004614591598511,
+          -6.824767478974536e-05,
+          -0.265132874250412
+        ],
+        "bbox_max": [
+          0.5001269578933716,
+          0.6882768273353577,
+          0.26482057571411133
+        ],
+        "images": [
+          {
+            "name": "lod_normal",
+            "mimeType": "image/jpeg",
+            "bytes": 93004
+          },
+          {
+            "name": "lod_baseColor",
+            "mimeType": "image/jpeg",
+            "bytes": 281368
+          },
+          {
+            "name": "lod_metallicRoughness",
+            "mimeType": "image/jpeg",
+            "bytes": 42324
+          }
+        ],
+        "doubleSided": true
+      }
+    },
+    {
+      "role": "t7_bake_metrics_reference",
+      "source_repo_path": "exp_ai_pipeline/exp3_t7_ship/exp3_metrics.json",
+      "local_path": "assets/exp3_metrics.json",
+      "bytes": 12321,
+      "sha256": "68e498f528897e1a8a9acce04558557758158133e1a58b490e499261383b2ef8"
+    },
+    {
+      "role": "harbor_29mm_static_background",
+      "source_repo_path": "assets/scenes_e/bronze_land_cinema_exp/l3_river_clean/base.webp",
+      "local_path": "assets/l3_river_clean_base.webp",
+      "bytes": 353304,
+      "sha256": "d0ecf33f81894075aab3e214f5e764ab97a37769ec444f6e56bd69ca206ff6a9"
+    }
+  ],
+  "read_only_reference_files": [
+    {
+      "source_repo_path": "exp_ai_pipeline/js/t7_kuwahara_gl.js",
+      "bytes": 42053,
+      "sha256": "bd19b3167df382c4d822c248a73664387d15e00d3ce8acd0821b8a7c0c8528dc"
+    },
+    {
+      "source_repo_path": "exp_ai_pipeline/tools/run_exp3_t7_ship.py",
+      "bytes": 63080,
+      "sha256": "2ab2c3a3f0bbb633a81b05c45b0301b4ad31fa603a009efb0d7dba1e6068e3ed"
+    },
+    {
+      "source_repo_path": "exp_harbor_review/src/ship.js",
+      "bytes": 5988,
+      "sha256": "4a2d3aba7832ce07e1ad77437bc9428decee3ed397dda758c843f98aa0c59b3c"
+    },
+    {
+      "source_repo_path": "exp_harbor_review/data/fix.json",
+      "bytes": 99,
+      "sha256": "602f7b62707a3169782ef34b3dbde22fc49f9132779c92520f410e1e23c74011"
+    },
+    {
+      "source_repo_path": "exp_concept_proxy/assets/l3/l3_proxy_meta.json",
+      "bytes": 3222,
+      "sha256": "d35d5a2a30ccc233d1630064bdc273a36bb71384cad81a6adbd2700ac24aeb68"
+    },
+    {
+      "source_repo_path": "exp_concept_proxy/assets/l3/l3_object_id.png",
+      "bytes": 8221,
+      "sha256": "4fd9fe24543664d87fe53b4291e95734449fc0ee5bc049b15579b28d77b70cc8"
+    }
+  ]
+}
