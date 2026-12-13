@@ -1,0 +1,294 @@
+{
+  "version": "preflight-v1",
+  "status": "phase1_preflight_only_waiting_03_cowl_v1_and_manual_hunyuan_glb",
+  "inputs": {
+    "h1_baseline_repo": "nancun1145/starfire",
+    "h1_baseline_branch": "exp/orbit-station-h1",
+    "h1_baseline_commit": "ffa143041e01e9a947411b73df37603da393df59",
+    "h1_station_spec_sha256": "6ed289413f5c29c13e3946ac4b74f0609c3b20eee0f1cf3f37892d5b52dd9a4b",
+    "h1_station_spec_verified": true,
+    "upstream_03_h2a_commit": "PENDING_NOT_RECEIVED",
+    "upstream_03_cowl_v1_freeze_sha256": "PENDING_NOT_RECEIVED",
+    "manual_return_cowl_hunyuan_glb_sha256": "PENDING_USER_MANUAL_RUN",
+    "local_working_head_sha": "ffa143041e01e9a947411b73df37603da393df59"
+  },
+  "conventions": {
+    "coordinate_system": "right-handed, meters, +Y up, +Z forward docking axis (hub_fixed_spine mouth [0,0,158])",
+    "color_space": "glTF PBR: baseColor & emissive decoded as sRGB (SRGB8_ALPHA8 -> linear); metallicRoughness & normal sampled strictly linear (RGBA8); ACES filmic tone map -> sRGB output",
+    "camera_projection": "H1 station_spec.json vertical_fov_deg = 37.8 (35mm nominal, registered discrepancy vs true 16:9 32.27 deg), Camera A/B exact world coordinates",
+    "time_convention": "10.0 s deterministic loop @ 30 fps (300 frames, t=10.0 s wrap probe)",
+    "formal_exchange_reservation": "exchange/candidates_v1/ is intentionally UNOCCUPIED during Phase-1 preflight"
+  },
+  "files": [
+    {
+      "path": "debug_proxy/debug_cowl_proxy.glb",
+      "bytes": 27428,
+      "sha256": "e0374b4c0ea93234c438db29b967f269083e35eda53017d2f433acedefd17eb8",
+      "role": "debug_only_proxy_glb_not_ai_result"
+    },
+    {
+      "path": "debug_proxy/debug_local_core.glb",
+      "bytes": 35268,
+      "sha256": "21d66329d4a29d89e922f8c4f9aa6aaf6f9df98c66011a038af25831904cc789",
+      "role": "debug_only_proxy_glb_not_ai_result"
+    },
+    {
+      "path": "debug_proxy/err_plugged_bore.glb",
+      "bytes": 30568,
+      "sha256": "ccf497e9799fd50c3f70b0350bf0d5fefa44931d46c9617d63f13f7bf4996b85",
+      "role": "debug_only_injected_error_counterexample_glb"
+    },
+    {
+      "path": "debug_proxy/err_shifted_origin.glb",
+      "bytes": 27452,
+      "sha256": "0948e567da4d5bdf6e4f3c2a3e9d8e253a6d7d943211f107f19669e25fb73e9f",
+      "role": "debug_only_injected_error_counterexample_glb"
+    },
+    {
+      "path": "debug_proxy/err_uv_misread.glb",
+      "bytes": 27412,
+      "sha256": "d086f8d399b4ea02949752b7fcf497d5d2005baf424b954823fc58e783b3efff",
+      "role": "debug_only_injected_error_counterexample_glb"
+    },
+    {
+      "path": "debug_proxy/textures/baseColor.png",
+      "bytes": 2541,
+      "sha256": "7045b1b169ff192586f9d9b94ae346316b7f5e6433aa540a3d3b0cc1506f8189",
+      "role": "debug_only_pbr_probe_texture"
+    },
+    {
+      "path": "debug_proxy/textures/checkerboard_probe.png",
+      "bytes": 2402,
+      "sha256": "3cb1378b1922aad81fd538c46cab562ff94c23c9a388c65d7c2e757345d8a057",
+      "role": "debug_only_pbr_probe_texture"
+    },
+    {
+      "path": "debug_proxy/textures/emissive.png",
+      "bytes": 900,
+      "sha256": "be2cb5132d523feb4708eed2e8e26948801528f2592c6514d80e1c11aeb14a9f",
+      "role": "debug_only_pbr_probe_texture"
+    },
+    {
+      "path": "debug_proxy/textures/metallicRoughness.png",
+      "bytes": 2048,
+      "sha256": "3145ab1df29a1fa12f3ee795d995e9fdbc30e5729684b8d719edc08d8a35cc17",
+      "role": "debug_only_pbr_probe_texture"
+    },
+    {
+      "path": "debug_proxy/textures/normal.png",
+      "bytes": 2391,
+      "sha256": "c547ffee14bb9c83fc8cb6f7ad42a4be4bff730750bf61a5e0aac167639b305b",
+      "role": "debug_only_pbr_probe_texture"
+    },
+    {
+      "path": "geometry_audit.json",
+      "bytes": 17515,
+      "sha256": "73735b57d0bc41af6a1a8df101aaf8c596e245cc00110f582d453f128845c779",
+      "role": "preflight_geometry_clearance_and_error_catch_audit"
+    },
+    {
+      "path": "preflight_qa_report.json",
+      "bytes": 5957,
+      "sha256": "d0ee23303bebc8c54eb2283108e4a04949441541cedece7c30581b61b9956ad4",
+      "role": "preflight_webgl2_pbr_probe_and_telemetry_report"
+    },
+    {
+      "path": "renders/board_assembly_views.png",
+      "bytes": 682592,
+      "sha256": "b4f14d5be42f3f1a93b7a8b3fe386287d70fcdd56c8f672671e8b5228098cc4b",
+      "role": "preflight_visual_proof_contact_board"
+    },
+    {
+      "path": "renders/board_error_injections.png",
+      "bytes": 212850,
+      "sha256": "19e1ef7fc3de639441c6033695b3cf49c0e2597c5e73294a5a55d064ea90ee2d",
+      "role": "preflight_visual_proof_contact_board"
+    },
+    {
+      "path": "renders/board_pbr_probes.png",
+      "bytes": 415644,
+      "sha256": "8ee427dc83fcaf57620f28cc8e2267e09ff81abfccc1e9d53c71161cb31986e9",
+      "role": "preflight_visual_proof_contact_board"
+    },
+    {
+      "path": "renders/err_01_plugged_bore_front.png",
+      "bytes": 118698,
+      "sha256": "a219811737f55d2edaefadb3d961ebf54b398dd3dfcd5efa79dbd3dce0c7d785",
+      "role": "preflight_debug_render_png"
+    },
+    {
+      "path": "renders/err_02_shifted_origin_seam.png",
+      "bytes": 259386,
+      "sha256": "340f4355270f07b2460383aaced865b88b7a73f67f576df03bc48bb534c14c56",
+      "role": "preflight_debug_render_png"
+    },
+    {
+      "path": "renders/err_03_uv_misread_checker.png",
+      "bytes": 128371,
+      "sha256": "b4fc8edca3121bdb565c8a1aacd98cbf854c127e5ab24012a9c2e30dbc4a3e37",
+      "role": "preflight_debug_render_png"
+    },
+    {
+      "path": "renders/err_03_uv_misread_pbr.png",
+      "bytes": 78195,
+      "sha256": "54194f486cf83f1f1f0a46f33e00c5e3b16ff414dd7ce414e58abb61aa29ca88",
+      "role": "preflight_debug_render_png"
+    },
+    {
+      "path": "renders/probe_01_pbr_full.png",
+      "bytes": 272898,
+      "sha256": "a3528b43f393d5078e6d0d025f323cc3bdba9636370a8cca86f88ecf5d95e201",
+      "role": "preflight_debug_render_png"
+    },
+    {
+      "path": "renders/probe_02_checkerboard.png",
+      "bytes": 331853,
+      "sha256": "050dc22c562a79e8012e212f19188c995d2d452bb2112297d8df3accc7e2d0d2",
+      "role": "preflight_debug_render_png"
+    },
+    {
+      "path": "renders/probe_03_mr_swap.png",
+      "bytes": 255655,
+      "sha256": "9f52a011c2289dda2cb5ab3638d19f647ef40aa8c22db40fb930cd6ab1765e1e",
+      "role": "preflight_debug_render_png"
+    },
+    {
+      "path": "renders/probe_04_normal_off.png",
+      "bytes": 184458,
+      "sha256": "77b66c69e21635dc32d559a1bc4a4d00ea45d3177f4c4dd9008f2d8322175efd",
+      "role": "preflight_debug_render_png"
+    },
+    {
+      "path": "renders/probe_05_h1_legacy.png",
+      "bytes": 60033,
+      "sha256": "959ec2b9c9a8f606fd244c65c3a010017d68e1d232332d0c11726a2290f8d6f7",
+      "role": "preflight_debug_render_png"
+    },
+    {
+      "path": "renders/probe_06_neutral_clay.png",
+      "bytes": 24522,
+      "sha256": "1748a5a374976864ae0298c4c2f4f2356f335c1ca96ee4f9ff7d3d195e79f807",
+      "role": "preflight_debug_render_png"
+    },
+    {
+      "path": "renders/probe_07_external_r_override.png",
+      "bytes": 332368,
+      "sha256": "1916f66d35fd03f5cb243337c038eaca8b330d94decee88759ea04ecfe85b250",
+      "role": "preflight_debug_render_png"
+    },
+    {
+      "path": "renders/view_01_hero_sun_default.png",
+      "bytes": 255142,
+      "sha256": "04f44f6941dc7c3f459165c8f8b603aa95e6ef8ceca432cf90ef93021b16066a",
+      "role": "preflight_debug_render_png"
+    },
+    {
+      "path": "renders/view_02_hero_sun_relight.png",
+      "bytes": 253091,
+      "sha256": "5078edf1f5ac432670dbe63aec4733410d565350bc3d0bf0823d5b3a1f30aa46",
+      "role": "preflight_debug_render_png"
+    },
+    {
+      "path": "renders/view_02a_iso_sun_default.png",
+      "bytes": 133580,
+      "sha256": "16be309a46d38b11b5dc458a3bd5f625dc76814bb98f099c4167a478394ff110",
+      "role": "preflight_debug_render_png"
+    },
+    {
+      "path": "renders/view_02b_iso_sun_relight.png",
+      "bytes": 165965,
+      "sha256": "947bbab2aebea8365ce461cdd5d3cf84df1481bc41f1694e0c34154edb020e76",
+      "role": "preflight_debug_render_png"
+    },
+    {
+      "path": "renders/view_03_front_bore_open.png",
+      "bytes": 94039,
+      "sha256": "ae0dec2acdff60cbff7d68547d3cd620dcd441762ed1f6eef780a0ba9258089c",
+      "role": "preflight_debug_render_png"
+    },
+    {
+      "path": "renders/view_04_side_rear_seam.png",
+      "bytes": 74654,
+      "sha256": "b3b683c2ea6f1f61d3110c12d7e97e6fd0df542d14c18f63fb3534d08e430a7b",
+      "role": "preflight_debug_render_png"
+    },
+    {
+      "path": "renders/view_05_cutaway_shuttle_inside.png",
+      "bytes": 98683,
+      "sha256": "fbe0995d82ba73beb3cd072ab122f1d6d7101f2422b6a132b5393f20c81c3bf4",
+      "role": "preflight_debug_render_png"
+    },
+    {
+      "path": "renders/view_06_shuttle_entry_t75.png",
+      "bytes": 265229,
+      "sha256": "c8cb97bea0d406b8c809fa1879a813798a158b2386be17df85787b579630d677",
+      "role": "preflight_debug_render_png"
+    },
+    {
+      "path": "renders/view_07_shuttle_entry_t84.png",
+      "bytes": 252396,
+      "sha256": "4f794dafa27ab9348d9d1cb4452bfc9b56dc684da1d5f3280d5c6cb49adee636",
+      "role": "preflight_debug_render_png"
+    },
+    {
+      "path": "renders/view_08_camera_A_full_station.png",
+      "bytes": 302656,
+      "sha256": "a59d1c0a023ee56970b28cb81c24c1057c41c7010216ce88f957dc60d6175df0",
+      "role": "preflight_debug_render_png"
+    },
+    {
+      "path": "renders/view_09_camera_B_full_station.png",
+      "bytes": 279469,
+      "sha256": "cd1512c520d82e0223d6c56302264ecac5a08e401faa47a7934830e2e10947f9",
+      "role": "preflight_debug_render_png"
+    },
+    {
+      "path": "renders/view_10_camera_A_relight.png",
+      "bytes": 257912,
+      "sha256": "2562a4258a20535916f03b6e936dcddcdca1342f7c09e53c059188f83380b149",
+      "role": "preflight_debug_render_png"
+    },
+    {
+      "path": "../manual/send/MANUAL_INSTRUCTIONS.md",
+      "bytes": 2142,
+      "sha256": "da9be145e566889b0a1cb37b5349d7bd2e6ea9bc52a6c2df5e41289d8337573c",
+      "role": "manual_hunyuan_3d_studio_instructions"
+    },
+    {
+      "path": "../manual/send/cowl_control_annotated.png",
+      "bytes": 115613,
+      "sha256": "dc5e4d3722ccd289bdce0c769d7c50fb7c53e0edacf79dc8becc59cc4cbf8cae",
+      "role": "contour_control_engineering_sheet"
+    },
+    {
+      "path": "../manual/send/cowl_control_clean.png",
+      "bytes": 17818,
+      "sha256": "fb01455f6589a96c2edec7093cd92f84bdf3e2c21da664143f8e343a428b30d0",
+      "role": "contour_control_image_clean"
+    },
+    {
+      "path": "../manual/send/cowl_control_meta.json",
+      "bytes": 1202,
+      "sha256": "4ed1ebf2678644ea720807ea2124cc98148de00de89398b0c62ff6b3794c917d",
+      "role": "structured_metadata_json"
+    },
+    {
+      "path": "../manual/send/cowl_white.png",
+      "bytes": 711122,
+      "sha256": "698994509072c638d1e90fdb75914ad6d62bf496f49ce2e24a8d037bae30ab0a",
+      "role": "manual_send_single_cowl_white_bg_image"
+    },
+    {
+      "path": "../manual/send/cowl_white_qa.json",
+      "bytes": 605,
+      "sha256": "2dd079faffdfba930a779bc9dd57dc90fdb65f743562bb426a65d4d99d2133ab",
+      "role": "structured_metadata_json"
+    },
+    {
+      "path": "../manual/send/cowl_white_raw.jpg",
+      "bytes": 373366,
+      "sha256": "675fa15837ec196e482007c20816dfdec2de50c5ae0ba048ad37b123fe6ade9a",
+      "role": "manual_send_raw_generated_concept"
+    }
+  ]
+}

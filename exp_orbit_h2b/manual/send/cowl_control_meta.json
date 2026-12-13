@@ -1,0 +1,36 @@
+{
+  "source_geometry": "exp_orbit_station_h1/tools/build_station_glbs.py (commit ffa143041e01e9a947411b73df37603da393df59)",
+  "z_range_m": [
+    126.0,
+    158.0
+  ],
+  "length_m": 32.0,
+  "rear_outer_circumradius_m": 23.8,
+  "rear_outer_flat_diameter_m": 43.9767,
+  "front_outer_circumradius_m": 19.6,
+  "front_outer_flat_diameter_m": 36.2161,
+  "inner_bore_flat_radius_m": 14.65,
+  "inner_bore_circumradius_m": 15.857,
+  "camera_3_4": {
+    "azimuth_deg": -26.0,
+    "elevation_deg": 12.0,
+    "distance_m": 124.0,
+    "eye": [
+      -53.17,
+      25.781,
+      251.015
+    ],
+    "target": [
+      0.0,
+      0.0,
+      142.0
+    ]
+  },
+  "recognizable_features_5": [
+    "1. Wide open octagonal through-bore cavity (Ø29.3 m flat-to-flat; front & rear openings both clearly visible)",
+    "2. Narrowed dark-graphite beveled front docking collar lip (z=154..158 m)",
+    "3. Single asymmetric ochre-gold maintenance armor segment on upper flank (z=144..154 m)",
+    "4. Segmented matte bone-white ceramic armor plates with restrained dark-graphite panel grooves (z=144 m ring seam)",
+    "5. Clean octagonal rear mating boundary at z=126 m (flat span 44.0 m) preserving flush docking-hub fit"
+  ]
+}

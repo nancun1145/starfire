@@ -1,0 +1,171 @@
+{
+  "phase": "phase1_preflight_debug_only",
+  "warning": "All renders and metrics below use debug_cowl_proxy.glb ONLY. Formal P/R/G AI metrics remain UNTESTED until 03 cowl_v1 and manual Hunyuan GLB arrive.",
+  "environment": {
+    "os": "Linux-6.18.65-x86_64-with-glibc2.39",
+    "cpu_arch": "x86_64",
+    "cpu_count": 2,
+    "python": "3.12.16",
+    "hardware_gpu_tested": false,
+    "render_backend_class": "software_webgl2_swiftshader_only"
+  },
+  "console_errors": [],
+  "page_errors": [],
+  "pbr_probe_diffs": {
+    "checkerboard_vs_pbr": {
+      "mad_rgb_255": 63.847,
+      "max_channel_diff_255": 216,
+      "pct_pixels_diff_gt5": 92.52
+    },
+    "mr_swap_vs_pbr": {
+      "mad_rgb_255": 15.902,
+      "max_channel_diff_255": 67,
+      "pct_pixels_diff_gt5": 73.38
+    },
+    "normal_off_vs_pbr": {
+      "mad_rgb_255": 3.067,
+      "max_channel_diff_255": 123,
+      "pct_pixels_diff_gt5": 11.36
+    },
+    "h1_legacy_vs_pbr": {
+      "mad_rgb_255": 19.316,
+      "max_channel_diff_255": 213,
+      "pct_pixels_diff_gt5": 57.26
+    },
+    "neutral_clay_vs_pbr": {
+      "mad_rgb_255": 87.552,
+      "max_channel_diff_255": 198,
+      "pct_pixels_diff_gt5": 91.79
+    },
+    "external_r_override_vs_pbr": {
+      "mad_rgb_255": 63.458,
+      "max_channel_diff_255": 171,
+      "pct_pixels_diff_gt5": 93.42
+    }
+  },
+  "pbr_probe_assertions": {
+    "uv0_checkerboard_active": true,
+    "mr_linear_swap_active": true,
+    "normal_map_toggle_active": true,
+    "pbr_distinct_from_h1_legacy": true,
+    "external_r_texture_swap_active": true
+  },
+  "all_pbr_probes_passed": true,
+  "lighting_and_bore_checks": {
+    "isolated_cowl_sun_flip": {
+      "mad_rgb_255": 21.065,
+      "max_channel_diff_255": 186,
+      "pct_pixels_diff_gt5": 31.36
+    },
+    "hero_assembly_sun_flip": {
+      "mad_rgb_255": 56.127,
+      "max_channel_diff_255": 206,
+      "pct_pixels_diff_gt5": 91.66
+    },
+    "clean_front_bore_center_luma_255": 243.65
+  },
+  "error_injection_visual_catches": {
+    "err_plugged_bore_caught_visually": true,
+    "err_plugged_bore_center_luma_255": 48.19,
+    "err_uv_misread_checker_diff": {
+      "mad_rgb_255": 64.0,
+      "max_channel_diff_255": 195,
+      "pct_pixels_diff_gt5": 92.11
+    },
+    "err_uv_misread_pbr_diff": {
+      "mad_rgb_255": 35.905,
+      "max_channel_diff_255": 212,
+      "pct_pixels_diff_gt5": 76.27
+    },
+    "err_uv_misread_caught_visually": true
+  },
+  "geometry_gates_summary": {
+    "debug_cowl_proxy": {
+      "pass": true,
+      "failures": []
+    },
+    "err_plugged_bore": {
+      "pass": false,
+      "failures": [
+        "BORE_PLUGGED: 16 axial corridor ray hits (e.g. z=152.0 m)",
+        "BORE_UNDERSIZED: exact face-to-axis 0.0000 m < nominal 14.50 m",
+        "SHUTTLE_CLEARANCE_FAIL: clearance -9.9415 m < 1.0 m",
+        "NON_MANIFOLD_EDGES: 8"
+      ]
+    },
+    "err_shifted_origin": {
+      "pass": false,
+      "failures": [
+        "BORE_PLUGGED: 6 axial corridor ray hits (e.g. z=135.132 m)",
+        "BORE_UNDERSIZED: exact face-to-axis 10.1154 m < nominal 14.50 m",
+        "SHUTTLE_CLEARANCE_FAIL: clearance 0.1739 m < 1.0 m",
+        "FIT_ALIGNMENT_FAIL: xy_offset=2.563m, z_min_err=2.289m, z_max_err=6.305m"
+      ]
+    },
+    "err_uv_misread": {
+      "pass": false,
+      "failures": [
+        "UV_MISREAD_OR_COLLAPSE_FAIL: has_uv0=True, collapsed=0.0, u_span=0.010, v_span=0.020, uv_area=0.0128, flipped=0.875"
+      ]
+    },
+    "h1_fixed_occluder_z126_158": {
+      "pass": false,
+      "failures": [
+        "FIT_ALIGNMENT_FAIL: xy_offset=23.920m, z_min_err=321.000m, z_max_err=0.000m",
+        "UV_MISREAD_OR_COLLAPSE_FAIL: has_uv0=True, collapsed=1.0, u_span=1.000, v_span=1.000, uv_area=0.0000, flipped=0.0",
+        "NON_MANIFOLD_EDGES: 16"
+      ]
+    },
+    "h1_fixed_occluder_z115_158": {
+      "pass": false,
+      "failures": [
+        "BORE_PLUGGED: 16 axial corridor ray hits (e.g. z=123.3 m)",
+        "BORE_UNDERSIZED: exact face-to-axis 0.0000 m < nominal 14.50 m",
+        "SHUTTLE_CLEARANCE_FAIL: clearance -9.9415 m < 1.0 m",
+        "FIT_ALIGNMENT_FAIL: xy_offset=23.920m, z_min_err=310.200m, z_max_err=0.000m",
+        "UV_MISREAD_OR_COLLAPSE_FAIL: has_uv0=True, collapsed=1.0, u_span=1.000, v_span=1.000, uv_area=0.0000, flipped=0.0",
+        "NON_MANIFOLD_EDGES: 16"
+      ]
+    }
+  },
+  "telemetry_software_webgl2": {
+    "720p_1280x720": {
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "vendor": "Google Inc. (Google)",
+      "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+      "canvasWidth": 1280,
+      "canvasHeight": 720,
+      "hasTimerQuery": true,
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
+      "frames": 24,
+      "sampleDurationMs": 5636,
+      "syncMethod": "1x1 gl.readPixels barrier (honest software/GPU frame completion)",
+      "p50Ms": 231.8,
+      "p95Ms": 242.4,
+      "meanMs": 234.83,
+      "minMs": 228.5,
+      "maxMs": 271.4,
+      "estFpsP50": 4.31
+    },
+    "1080p_1920x1080": {
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "vendor": "Google Inc. (Google)",
+      "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+      "canvasWidth": 1920,
+      "canvasHeight": 1080,
+      "hasTimerQuery": true,
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
+      "frames": 16,
+      "sampleDurationMs": 7149.5,
+      "syncMethod": "1x1 gl.readPixels barrier (honest software/GPU frame completion)",
+      "p50Ms": 446.4,
+      "p95Ms": 451.2,
+      "meanMs": 446.83,
+      "minMs": 434.1,
+      "maxMs": 466.5,
+      "estFpsP50": 2.24
+    }
+  },
+  "hardware_gpu_telemetry": "UNTESTED (cloud VM has no physical GPU)",
+  "video_decode_telemetry": "UNTESTED (no Phase-2 10s replay video yet)"
+}

@@ -1,0 +1,159 @@
+{
+  "schema_version": "1.0.0",
+  "experiment_id": "04_H2B_SINGLE_COWL_ASSET",
+  "phase": "phase1_preflight_complete_waiting_external_inputs",
+  "formal_exchange_dir": "exchange/candidates_v1 (UNOCCUPIED — reserved for Phase-2 freeze after 03 cowl_v1 arrives)",
+  "preflight_manifest": {
+    "path": "preflight/freeze_preflight.json",
+    "sha256": "6c55f26be7dfca1e2c4a83a414bf850e034629dafa405a07a3fffe13dd429ea0"
+  },
+  "upstream_inputs": {
+    "h1_baseline": {
+      "repo": "nancun1145/starfire",
+      "branch": "exp/orbit-station-h1",
+      "commit": "ffa143041e01e9a947411b73df37603da393df59",
+      "station_spec_sha256": "6ed289413f5c29c13e3946ac4b74f0609c3b20eee0f1cf3f37892d5b52dd9a4b",
+      "verified": true
+    },
+    "h2a_03_cowl_v1": {
+      "expected_branch": "exp/orbit-h2a",
+      "expected_path": "exp_orbit_h2a/exchange/cowl_v1/",
+      "status": "NOT_RECEIVED",
+      "commit": null,
+      "freeze_json_sha256": null,
+      "cowl_glb_sha256": null
+    }
+  },
+  "shared_concept_input": {
+    "control_clean": {
+      "path": "manual/send/cowl_control_clean.png",
+      "source": "Deterministic orthographic/3-4 math projection from H1 build_station_glbs.py (z=+126..+158m)",
+      "qa_pass": true
+    },
+    "cowl_white_raw": {
+      "path": "manual/send/cowl_white_raw.jpg",
+      "bytes": 373366,
+      "sha256": "675fa15837ec196e482007c20816dfdec2de50c5ae0ba048ad37b123fe6ade9a",
+      "source": "In-session generate_image conditioned solely on locally drawn cowl_control_clean.png (zero private repo assets uploaded)"
+    },
+    "cowl_white_png": {
+      "path": "manual/send/cowl_white.png",
+      "bytes": 711122,
+      "sha256": "698994509072c638d1e90fdb75914ad6d62bf496f49ce2e24a8d037bae30ab0a",
+      "dimensions": [1024, 1024],
+      "qa_metrics": {
+        "border_purity_pct": 100.0,
+        "center_bore_white_pct": 100.0,
+        "qa_pass": true
+      },
+      "distributability": "internal_project_concept_ready_for_user_hunyuan_upload"
+    }
+  },
+  "candidates": {
+    "P": {
+      "label": "参数化对照 (03 原始外罩与原材质)",
+      "status": "UNTESTED_BLOCKED",
+      "verdict": "未测",
+      "source": "待上游 03 (exp/orbit-h2a -> exp_orbit_h2a/exchange/cowl_v1/cowl.glb + fit.json)",
+      "bind_matrix": [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1],
+      "mesh_path": null,
+      "material_paths": null,
+      "hashes": {
+        "glb_sha256": null,
+        "position_sha256": null,
+        "index_sha256": null,
+        "uv0_sha256": null,
+        "node_matrices_sha256": null
+      },
+      "distributability": "pending_03_upstream",
+      "cost": {
+        "external_cny": 0,
+        "manual_hours": 0,
+        "rework_rounds": 0
+      },
+      "blockers": [
+        "远端仓库尚未存在分支 exp/orbit-h2a 或 03 冻结交接包 exp_orbit_h2a/exchange/cowl_v1/。"
+      ]
+    },
+    "R": {
+      "label": "保形换材质 (P 的同一网格/索引/UV/接口/变换 + 替换经核实的表面贴图)",
+      "subtype_planned": "R_transfer_or_R_manual_TBD_in_phase2",
+      "status": "UNTESTED_BLOCKED",
+      "verdict": "未测",
+      "source": "待 03 原始网格 (P) 到达后在原 UV 上执行保形重贴图或从 G 烘焙转贴 (R_transfer) / 手绘 (R_manual)",
+      "bind_matrix": [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1],
+      "mesh_path": null,
+      "material_paths": null,
+      "hashes": {
+        "must_match_P_position_sha256": null,
+        "must_match_P_index_sha256": null,
+        "must_match_P_uv0_sha256": null,
+        "must_match_P_node_matrices_sha256": null,
+        "textures_sha256": null
+      },
+      "distributability": "depends_on_phase2_texture_source",
+      "cost": {
+        "external_cny": 0,
+        "manual_hours": 0,
+        "rework_rounds": 0
+      },
+      "blockers": [
+        "依赖 03 原始网格 P 的最终 UV 与拓扑；若采用 R_transfer 还依赖 G 的原始带材质 GLB。"
+      ]
+    },
+    "G": {
+      "label": "图生外壳 (混元 3D Studio 单图生三维 -> 仅截取并修整可换外甲，保留 03 核心)",
+      "status": "UNTESTED_BLOCKED_WAITING_MANUAL_RETURN",
+      "verdict": "未测",
+      "source": "待用户使用 manual/send/cowl_white.png 在混元 3D Studio（优先 V3.6，开启去光与 PBR）生成并返回 manual/return/cowl_hunyuan.glb",
+      "raw_return_expected_path": "manual/return/cowl_hunyuan.glb",
+      "raw_return_local_sha256": null,
+      "cleaned_shell_path": null,
+      "bind_matrix": null,
+      "material_paths": null,
+      "hashes": {
+        "raw_glb_sha256": null,
+        "cleaned_glb_sha256": null
+      },
+      "distributability": "RAW_EXTERNAL_ASSET_READ_ONLY_NON_REDISTRIBUTABLE_BY_DEFAULT (未经明确分发授权不得推入公共仓库或分发包)",
+      "cost": {
+        "external_cny": "unknown_pending_user_run",
+        "manual_hours": "unknown_pending_user_run",
+        "rework_rounds": 0
+      },
+      "blockers": [
+        "等待用户一次手工操作：上传 manual/send/cowl_white.png 至混元 3D Studio 并回传原始 GLB 至 manual/return/cowl_hunyuan.glb（及模型/选项/耗时/费用/许可记录）。",
+        "正式装配与最终接口裁决还依赖 03 的 fit.json 与局部核心。"
+      ]
+    }
+  },
+  "preflight_debug_only": {
+    "warning": "仅用于第一阶段工具链自检与材质读写探针验证，绝对不是 P/R/G 正式实测或 AI 产出。",
+    "debug_cowl_proxy": {
+      "path": "preflight/debug_proxy/debug_cowl_proxy.glb",
+      "bytes": 27428,
+      "sha256": "e0374b4c0ea93234c438db29b967f269083e35eda53017d2f433acedefd17eb8",
+      "geometry_gate_pass": true,
+      "pbr_probe_pass": true,
+      "exact_min_face_to_axis_m": 14.65,
+      "shuttle_min_clearance_m": 4.7085
+    },
+    "injected_error_counterexamples": {
+      "err_plugged_bore": {
+        "path": "preflight/debug_proxy/err_plugged_bore.glb",
+        "caught_by_geometry_gate": true,
+        "caught_by_visual_probe": true
+      },
+      "err_shifted_origin": {
+        "path": "preflight/debug_proxy/err_shifted_origin.glb",
+        "caught_by_geometry_gate": true,
+        "caught_by_visual_probe": true
+      },
+      "err_uv_misread": {
+        "path": "preflight/debug_proxy/err_uv_misread.glb",
+        "caught_by_geometry_gate": true,
+        "caught_by_visual_probe": true
+      }
+    }
+  }
+}

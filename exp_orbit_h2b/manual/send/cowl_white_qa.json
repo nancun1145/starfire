@@ -1,0 +1,31 @@
+{
+  "size": [
+    1024,
+    1024
+  ],
+  "cowl_white_raw_jpg": {
+    "bytes": 373366,
+    "sha256": "675fa15837ec196e482007c20816dfdec2de50c5ae0ba048ad37b123fe6ade9a"
+  },
+  "cowl_white_png": {
+    "bytes": 711122,
+    "sha256": "698994509072c638d1e90fdb75914ad6d62bf496f49ce2e24a8d037bae30ab0a"
+  },
+  "border_nonwhite_pixels": 0,
+  "border_purity_pct": 100.0,
+  "center_bore_white_pct": 100.0,
+  "subject_bbox_px": [
+    158,
+    203,
+    847,
+    837
+  ],
+  "subject_margin_px": {
+    "left": 158,
+    "top": 203,
+    "right": 176,
+    "bottom": 186
+  },
+  "subject_area_pct": 29.21,
+  "qa_pass": true
+}

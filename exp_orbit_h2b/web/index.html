@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <title>星火 04 H2B — 前向对接罩 PBR 读写探针与装配试装台</title>
+  <style>
+    :root {
+      --bg: #0c1018;
+      --panel: rgba(16, 22, 34, 0.90);
+      --border: rgba(130, 160, 210, 0.24);
+      --text: #e6ecf5;
+      --muted: #93a4be;
+      --accent: #e5a94c;
+      --warn: #e05a47;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: var(--bg); color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans SC", sans-serif;
+      font-size: 13px;
+    }
+    #stage {
+      position: fixed; inset: 0;
+      display: flex; align-items: center; justify-content: center;
+      background: #070a10;
+    }
+    canvas#gl {
+      display: block;
+      max-width: 100vw; max-height: 100vh;
+      box-shadow: 0 0 40px rgba(0, 0, 0, 0.7);
+    }
+    #banner {
+      position: fixed; top: 12px; left: 12px; z-index: 20;
+      padding: 6px 12px; border-radius: 6px;
+      background: rgba(196, 86, 42, 0.92); color: #fff;
+      font-weight: 600; letter-spacing: 0.3px;
+      border: 1px solid rgba(255, 220, 180, 0.35);
+      pointer-events: none;
+    }
+    #hud {
+      position: fixed; top: 12px; right: 12px; z-index: 20;
+      width: 300px; max-height: calc(100vh - 24px); overflow-y: auto;
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 10px; padding: 12px; backdrop-filter: blur(8px);
+    }
+    #hud h1 { font-size: 14px; color: var(--accent); margin-bottom: 8px; }
+    .row { margin-bottom: 8px; }
+    .row label { display: block; color: var(--muted); font-size: 11px; margin-bottom: 3px; }
+    select, input[type="range"] {
+      width: 100%; background: #141c2c; color: var(--text);
+      border: 1px solid var(--border); border-radius: 5px; padding: 4px 6px; font-size: 12px;
+    }
+    .checks { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin: 6px 0; }
+    .checks label { display: flex; align-items: center; gap: 5px; color: var(--text); font-size: 12px; cursor: pointer; }
+    #diag {
+      margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px;
+      color: #b7c8e0; white-space: pre-wrap; line-height: 1.4;
+    }
+    body.headless #hud, body.headless #banner { display: none !important; }
+  </style>
+</head>
+<body>
+  <div id="stage"><canvas id="gl" width="1280" height="720"></canvas></div>
+  <div id="banner">PHASE-1 PREFLIGHT — DEBUG PROXY ONLY (非 P/R/G 正式实测)</div>
+  <aside id="hud">
+    <h1>H2B PBR 读写探针与试装台</h1>
+    <div class="row">
+      <label>试件 GLB（含注入故障反例）</label>
+      <select id="selCandidate">
+        <option value="debug_cowl_proxy|../preflight/debug_proxy/debug_cowl_proxy.glb">[调试代理] debug_cowl_proxy.glb</option>
+        <option value="err_plugged_bore|../preflight/debug_proxy/err_plugged_bore.glb">[反例 1] err_plugged_bore.glb (封口)</option>
+        <option value="err_shifted_origin|../preflight/debug_proxy/err_shifted_origin.glb">[反例 2] err_shifted_origin.glb (坐标偏移)</option>
+        <option value="err_uv_misread|../preflight/debug_proxy/err_uv_misread.glb">[反例 3] err_uv_misread.glb (UV 错读)</option>
+      </select>
+    </div>
+    <div class="row">
+      <label>渲染 / 材质探针模式</label>
+      <select id="selMode">
+        <option value="pbr_npr">真实 PBR + NPR（sRGB底色/发光 + 线性MR/法线）</option>
+        <option value="probe_checkerboard">探针 1：UV0 棋盘格覆写</option>
+        <option value="probe_mr_swap">探针 2：金属度/粗糙度通道对调</option>
+        <option value="probe_normal_off">探针 3：法线贴图关闭（对照开关）</option>
+        <option value="probe_h1_legacy">对照：H1 旧读法（仅 COLOR_0.a 标签）</option>
+        <option value="neutral_clay">中性同色白模（分离外形贡献）</option>
+      </select>
+    </div>
+    <div class="row">
+      <label>机位视角（严格沿用 H1 37.8° 投影）</label>
+      <select id="selCam">
+        <option value="hero_cowl">外罩 3/4 主视 (Hero Cowl)</option>
+        <option value="closeup_crop">局部材质裁切特写 (Closeup Crop)</option>
+        <option value="front_view">正视前口贯通检验 (Front Bore)</option>
+        <option value="side_rear">侧后视接缝检验 (Side-Rear z=126)</option>
+        <option value="cutaway_axial">穿口轴向剖切 (Axial Cutaway)</option>
+        <option value="shuttle_entry">飞船进舱特写 (Shuttle Entry)</option>
+        <option value="camera_A">H1 整站机位 A (Camera A)</option>
+        <option value="camera_B">H1 整站机位 B (Camera B)</option>
+      </select>
+    </div>
+    <div class="row">
+      <label>世界光预设</label>
+      <select id="selSun">
+        <option value="sun_default">sun_default（默认恒星光）</option>
+        <option value="sun_relight_stress">sun_relight_stress（反向压力光）</option>
+      </select>
+    </div>
+    <div class="row">
+      <label>背景</label>
+      <select id="selBg">
+        <option value="planet">H1 母星球面背景 + 星空</option>
+        <option value="studio_dark">深灰影棚背景</option>
+        <option value="studio_light">亮白影棚背景</option>
+      </select>
+    </div>
+    <div class="row">
+      <label>时间轴 t = <span id="tVal">7.50</span> s（0–10 s 对接循环）</label>
+      <input id="rngTime" type="range" min="0" max="10" step="0.1" value="7.5" />
+    </div>
+    <div class="checks">
+      <label><input id="chkCore" type="checkbox" checked /> 局部核心</label>
+      <label><input id="chkShuttle" type="checkbox" checked /> 货运飞船</label>
+      <label><input id="chkRing" type="checkbox" /> H1 旋转环</label>
+      <label><input id="chkCut" type="checkbox" /> X&lt;0 剖切面</label>
+    </div>
+    <div id="diag">初始化 WebGL2...</div>
+  </aside>
+
+  <script src="js/glb_pbr_loader.js"></script>
+  <script src="js/h2b_viewer.js"></script>
+  <script>
+    (async function () {
+      const qs = new URLSearchParams(location.search);
+      const isHeadless = qs.get('headless') === '1';
+      if (isHeadless) document.body.classList.add('headless');
+
+      const canvas = document.getElementById('gl');
+      const w = parseInt(qs.get('w') || '1280', 10);
+      const h = parseInt(qs.get('h') || '720', 10);
+      canvas.width = w;
+      canvas.height = h;
+
+      const viewer = new window.H2BViewer(canvas);
+      await viewer.init();
+      viewer.renderNow();
+
+      function updateHud() {
+        const d = viewer.getCandidateDiagnostics();
+        const env = viewer.getTelemetryEnv();
+        const banner = document.getElementById('banner');
+        const key = viewer.state.candidateKey;
+        if (key.startsWith('err_')) {
+          banner.textContent = `INJECTED FAILURE SAMPLE: ${key}`;
+          banner.style.background = 'rgba(180, 32, 32, 0.94)';
+        } else if (key.startsWith('debug_')) {
+          banner.textContent = 'PHASE-1 PREFLIGHT — DEBUG PROXY ONLY (非 P/R/G 正式实测)';
+          banner.style.background = 'rgba(196, 86, 42, 0.92)';
+        } else {
+          banner.textContent = `CANDIDATE: ${key}`;
+          banner.style.background = 'rgba(26, 118, 88, 0.92)';
+        }
+        document.getElementById('diag').textContent =
+          `GPU/Backend: ${env.renderer}\n` +
+          `Canvas: ${env.canvasWidth}x${env.canvasHeight}\n` +
+          `Candidate: ${key} (${d ? d.triangles : 0} tris, ${d ? d.bytes : 0} B)\n` +
+          `Attrs: UV0=${d?.hasUv0} TAN=${d?.hasTangent} COL0=${d?.hasColor0}\n` +
+          `PBR: BC=${d?.materials?.[0]?.textureMeta?.baseColor}\n` +
+          `     MR=${d?.materials?.[0]?.textureMeta?.metallicRoughness}\n` +
+          `     NRM=${d?.materials?.[0]?.textureMeta?.normal}\n` +
+          `     EM=${d?.materials?.[0]?.textureMeta?.emissive}`;
+      }
+      updateHud();
+
+      const selCandidate = document.getElementById('selCandidate');
+      const selMode = document.getElementById('selMode');
+      const selCam = document.getElementById('selCam');
+      const selSun = document.getElementById('selSun');
+      const selBg = document.getElementById('selBg');
+      const rngTime = document.getElementById('rngTime');
+      const chkCore = document.getElementById('chkCore');
+      const chkShuttle = document.getElementById('chkShuttle');
+      const chkRing = document.getElementById('chkRing');
+      const chkCut = document.getElementById('chkCut');
+
+      async function syncFromUI() {
+        const [ck, cu] = selCandidate.value.split('|');
+        const cam = selCam.value;
+        if (cam === 'cutaway_axial') chkCut.checked = true;
+        if (cam === 'camera_A' || cam === 'camera_B') chkRing.checked = true;
+        document.getElementById('tVal').textContent = Number(rngTime.value).toFixed(2);
+        await viewer.setState({
+          candidateKey: ck,
+          candidateUrl: cu,
+          renderMode: selMode.value,
+          cameraPreset: cam,
+          sunPreset: selSun.value,
+          bgMode: selBg.value,
+          timeSec: parseFloat(rngTime.value),
+          showCore: chkCore.checked,
+          showShuttle: chkShuttle.checked,
+          showRing: chkRing.checked,
+          cutawayX: chkCut.checked,
+        });
+        viewer.renderNow();
+        updateHud();
+      }
+      [selCandidate, selMode, selCam, selSun, selBg, rngTime, chkCore, chkShuttle, chkRing, chkCut].forEach(el => {
+        el.addEventListener('change', syncFromUI);
+        el.addEventListener('input', syncFromUI);
+      });
+
+      // Deterministic Headless QA API
+      window.__H2B__ = {
+        ready: true,
+        viewer,
+        async setState(patch) {
+          await viewer.setState(patch);
+          viewer.renderNow();
+          return viewer.getCandidateDiagnostics();
+        },
+        resize(width, height) {
+          canvas.width = width;
+          canvas.height = height;
+          viewer.renderNow();
+        },
+        renderNow() {
+          viewer.renderNow();
+        },
+        getDataUrl() {
+          viewer.renderNow();
+          return canvas.toDataURL('image/png');
+        },
+        benchmarkSync(frames) {
+          return viewer.benchmarkSync(frames || 40);
+        },
+        getTelemetryEnv() {
+          return viewer.getTelemetryEnv();
+        },
+      };
+    })();
+  </script>
+</body>
+</html>
