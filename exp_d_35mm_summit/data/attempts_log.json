@@ -1,0 +1,244 @@
+{
+  "generatedAtUtc": "2026-12-13T09:51:40.303543+00:00",
+  "toolUsed": "Nano Banana (Gemini Image Generation & Editing / generate_image, 16:9 native 1344x756)",
+  "totalApiCalls": 7,
+  "emptySummitCalls": 3,
+  "constructionSummitCalls": 4,
+  "estimatedPerImageCostUsdRange": [
+    0.039,
+    0.134
+  ],
+  "estimatedTotalApiCostUsdRange": [
+    0.273,
+    0.938
+  ],
+  "pricingNote": "API 单价随档位（标准 1K ~$0.039 / Pro 高精 ~$0.134）浮动；本实验实测单次生成耗时 10–30s，7 次对照尝试总模型等待约 134s，人工/工程审图、手修蒙版、配准与 QA 自动化耗时才是主要成本项。",
+  "attempts": [
+    {
+      "id": "E-A_full",
+      "stage": "empty_summit",
+      "strategy": "全图 1344×756 + 实心品红蒙版图（2 图输入）",
+      "roi": [
+        0,
+        0,
+        1344,
+        756
+      ],
+      "latencySec": 14,
+      "rawOutputFile": "attempts/raw/E-A_full.jpg",
+      "compositedFile": "attempts/composited/E-A_full_composited.png",
+      "metrics": {
+        "rawSize": [
+          1344,
+          756
+        ],
+        "bestSubpixelShift": [
+          0.0,
+          0.0
+        ],
+        "ringRmse": 2.014,
+        "rawUnmaskedChangedPxGt10": 7385,
+        "rawUnmaskedChangedPct": 0.74,
+        "skySeamMeanMaxCh": 3.25,
+        "lockedExteriorDiffPx": 0
+      },
+      "verdict": "REJECTED_FAILURE_DOCUMENTED",
+      "failureOrNotes": "严重越界污染：因提示词要求移除山顶三火盆与火焰，全图注意力溢出到蒙版外，连带抹除了桥上四盆火（Exp C 12–15）与右岸哨塔火光（Exp C 16），蒙版外 >10 级漂移达 7,385 px；且 1.79% 山顶区域分辨率受限，左斜坡衔接略平。"
+    },
+    {
+      "id": "E-B_roi576",
+      "stage": "empty_summit",
+      "strategy": "576×324 上下文 16:9 局部裁切 @ 2× (1152×648) + 实心品红蒙版图（2 图输入）",
+      "roi": [
+        296,
+        20,
+        872,
+        344
+      ],
+      "latencySec": 15,
+      "rawOutputFile": "attempts/raw/E-B_roi576.jpg",
+      "compositedFile": "attempts/composited/E-B_roi576_composited.png",
+      "metrics": {
+        "rawSize": [
+          1344,
+          756
+        ],
+        "bestSubpixelShift": [
+          0.0,
+          0.0
+        ],
+        "ringRmse": 3.054,
+        "rawUnmaskedChangedPxGt10": 142,
+        "rawUnmaskedChangedPct": 0.08,
+        "skySeamMeanMaxCh": 3.18,
+        "lockedExteriorDiffPx": 0
+      },
+      "verdict": "APPROVED_PRODUCTION_WINNER",
+      "failureOrNotes": "过审入选空底：山顶有效像素密度提升 5.4×；物理隔离桥与右塔，杜绝越界误删火光；蒙版外原始漂移仅 0.08% (142 px)；天空接缝均值 3.18（对比原画自然噪声 2.86，400% 放大不可见）；石台透视、左右阶梯衔接、受光方向与厚涂油画笔触高度一致，零金顶/日芒/火盆/烟柱/暖斑残留。"
+    },
+    {
+      "id": "E-C_tight384",
+      "stage": "empty_summit",
+      "strategy": "384×216 超紧 16:9 特写裁切 @ 3× (1152×648) + 实心品红蒙版图（2 图输入）",
+      "roi": [
+        360,
+        44,
+        744,
+        260
+      ],
+      "latencySec": 10,
+      "rawOutputFile": "attempts/raw/E-C_tight384.jpg",
+      "compositedFile": "attempts/composited/E-C_tight384_composited.png",
+      "metrics": {
+        "rawSize": [
+          1344,
+          756
+        ],
+        "bestSubpixelShift": [
+          0.0,
+          0.0
+        ],
+        "ringRmse": 3.872,
+        "rawUnmaskedChangedPxGt10": 410,
+        "rawUnmaskedChangedPct": 0.63,
+        "skySeamMeanMaxCh": 4.06,
+        "lockedExteriorDiffPx": 0
+      },
+      "verdict": "RESERVE_RUNNER_UP",
+      "failureOrNotes": "备选方案：石台结构良好，但因裁切过紧丢失周边大云层上下文，左上云端出现轻微暖粉色偏与较高接缝梯度 (4.06 vs E-B 3.18)，且原始外围漂移 (0.63%) 高于 E-B (0.08%)。证明上下文窗口不宜过窄。"
+    },
+    {
+      "id": "C-A_roi_guide",
+      "stage": "construction_summit",
+      "strategy": "基于过审空底 E-B 的 576×324 ROI + 品红边界线指引图 + L2 zone_wonder_bronze_s1 风格参考（3 图输入）",
+      "roi": [
+        296,
+        20,
+        872,
+        344
+      ],
+      "latencySec": 15,
+      "rawOutputFile": "attempts/raw/C-A_roi_guide.jpg",
+      "compositedFile": "attempts/composited/C-A_roi_guide_composited.png",
+      "metrics": {
+        "rawSize": [
+          1344,
+          756
+        ],
+        "bestSubpixelShift": [
+          0.0,
+          0.0
+        ],
+        "ringRmse": 2.043,
+        "structureSpillOutsideMaskGt25": 0,
+        "rawUnmaskedChangedPxGt10": 67,
+        "rawUnmaskedChangedPct": 0.04,
+        "skySeamMeanMaxCh": 3.29,
+        "minLum": 23.3,
+        "p01Lum": 52.6,
+        "lockedExteriorDiffPx": 0
+      },
+      "verdict": "DRAFT_PASSED_REFINED_IN_CD",
+      "failureOrNotes": "初版施工构图极佳：0 px 结构越界、0.04% 外围漂移、阶梯与左右斜坡严丝合缝、无火盆无金顶；但像素暗部审计发现木架最暗部亮度仅 23.3（低于原画 292m 远景大气黑场底限 45.9），线条略锐略黑，遂执行定向大气返修 C-D。"
+    },
+    {
+      "id": "C-B_roi_3ref",
+      "stage": "construction_summit",
+      "strategy": "576×324 ROI（空底 + 成品原图透视参考 + L2 参考，故意不提供显式品红蒙版图）",
+      "roi": [
+        296,
+        20,
+        872,
+        344
+      ],
+      "latencySec": 25,
+      "rawOutputFile": "attempts/raw/C-B_roi_3ref.jpg",
+      "compositedFile": "attempts/composited/C-B_roi_3ref_composited.png",
+      "metrics": {
+        "rawSize": [
+          1344,
+          756
+        ],
+        "bestSubpixelShift": [
+          0.0,
+          0.0
+        ],
+        "ringRmse": 15.41,
+        "structureSpillOutsideMaskGt25": 1166,
+        "rawUnmaskedChangedPxGt10": 26675,
+        "rawUnmaskedChangedPct": 15.84,
+        "skySeamMeanMaxCh": 4.55,
+        "lockedExteriorDiffPx": 0
+      },
+      "verdict": "REJECTED_FAILURE_DOCUMENTED",
+      "failureOrNotes": "无显式视觉蒙版失败反例：外围像素漂移暴增 396× 至 15.84% (26,675 px)，环带 RMSE 恶化至 15.41，模型微调了下方卫城与右侧阶梯，导致 1,166 px 结构冲出锁定蒙版，在 (642,182) 产生 124 级硬断缝。实证显式蒙版引导图是定点编辑刚需。"
+    },
+    {
+      "id": "C-C_full",
+      "stage": "construction_summit",
+      "strategy": "全图 1344×756 过审空底 + 实心品红蒙版 + L2 风格参考（3 图输入）",
+      "roi": [
+        0,
+        0,
+        1344,
+        756
+      ],
+      "latencySec": 30,
+      "rawOutputFile": "attempts/raw/C-C_full.jpg",
+      "compositedFile": "attempts/composited/C-C_full_composited.png",
+      "metrics": {
+        "rawSize": [
+          1344,
+          756
+        ],
+        "bestSubpixelShift": [
+          0.0,
+          0.0
+        ],
+        "ringRmse": 8.99,
+        "structureSpillOutsideMaskGt25": 586,
+        "rawUnmaskedChangedPxGt10": 106109,
+        "rawUnmaskedChangedPct": 10.63,
+        "skySeamMeanMaxCh": 4.19,
+        "lockedExteriorDiffPx": 0
+      },
+      "verdict": "REJECTED_FAILURE_DOCUMENTED",
+      "failureOrNotes": "全图增绘越界失败反例：虽然显式保住了桥上四盆火与右塔火，但全图未蒙版区有 10.63% (106,109 px) 出现 >10 级色彩/笔触重绘漂移，且施工台座向左右冲出蒙版 586 px，硬切回贴时把左下木斜坡与右下石基切出明显斜角断口。"
+    },
+    {
+      "id": "C-D_roi_atmo",
+      "stage": "construction_summit",
+      "strategy": "576×324 ROI 局部定向返修（空底 + 边界线指引 + C-A 初版 → 292m 空气透视与油画笔触软化）",
+      "roi": [
+        296,
+        20,
+        872,
+        344
+      ],
+      "latencySec": 14,
+      "rawOutputFile": "attempts/raw/C-D_roi_atmo.jpg",
+      "compositedFile": "attempts/composited/C-D_roi_atmo_composited.png",
+      "metrics": {
+        "rawSize": [
+          1344,
+          756
+        ],
+        "bestSubpixelShift": [
+          0.0,
+          0.0
+        ],
+        "ringRmse": 3.229,
+        "structureSpillOutsideMaskGt25": 6,
+        "rawUnmaskedChangedPxGt10": 768,
+        "rawUnmaskedChangedPct": 0.46,
+        "skySeamMeanMaxCh": 3.39,
+        "minLum": 45.9,
+        "p01Lum": 67.0,
+        "p05Lum": 82.8,
+        "lockedExteriorDiffPx": 0
+      },
+      "verdict": "APPROVED_PRODUCTION_WINNER",
+      "failureOrNotes": "过审入选施工层：保留 C-A 的精准透视、阶梯衔接、无火光无金顶特征，同时将暗部空气透视精确抬升至 minLum=45.9 / p01=67.0 / p05=82.8（与原画山顶 292m 处 45.9 / 68.0 / 81.9 误差仅 1 个亮度级），天空接缝均值 3.39，锁定回贴蒙版外 0 px 差异。"
+    }
+  ]
+}

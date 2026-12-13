@@ -1,0 +1,153 @@
+{
+  "generatedAtUtc": "2026-12-13T07:10:54.820438+00:00",
+  "t2EnabledBeforeStaticPass": false,
+  "staticGatePassed": true,
+  "deliberateLeak_C07": {
+    "layer": "L3_FORCED_LEAK",
+    "allowed": false,
+    "isForcedLeak": true,
+    "missingZonesInSim": [
+      "quarry",
+      "farm",
+      "industry",
+      "wonder_bronze"
+    ],
+    "leakedByZone": {
+      "wonder_bronze": 15570,
+      "quarry": 22127,
+      "industry": 22331,
+      "farm": 18121
+    },
+    "leakedPixelsTotal": 78149
+  },
+  "safeFallback_C07": {
+    "layer": "L2_SAFE_FALLBACK",
+    "allowed": false,
+    "blockedLeaks": [
+      "wonder_bronze 渲染态为 S0（实际阶段 0/4；35mm L3 顶部已烘入成品金顶与柱廊）",
+      "industry 渲染态为 S0（无完整青铜铸炉；35mm L3 左岸已烘入铸炉群与炉火）",
+      "farm 处于 S0（35mm L3 中景已烘入金黄梯田与水渠）",
+      "quarry 处于 S0（35mm L3 左上已烘入采石台阶与木吊机）"
+    ],
+    "leakedPixelsTotal": 0
+  },
+  "deliberateLeak_C14": {
+    "layer": "L3_FORCED_LEAK",
+    "allowed": false,
+    "isForcedLeak": true,
+    "missingZonesInSim": [
+      "quarry",
+      "farm",
+      "industry",
+      "wonder_bronze"
+    ],
+    "leakedByZone": {
+      "wonder_bronze": 15570,
+      "quarry": 22127,
+      "industry": 22331,
+      "farm": 18121
+    },
+    "leakedPixelsTotal": 78149
+  },
+  "positiveL3_C13": {
+    "layer": "L3_POSITIVE_35MM",
+    "allowed": true,
+    "isForcedLeak": false,
+    "missingZonesInSim": [],
+    "leakedByZone": {},
+    "leakedPixelsTotal": 0
+  },
+  "realInteractions": [
+    {
+      "sampleId": "C01_river_locked_s0",
+      "snapshotHashBefore": "abce2317927c2288ca0cf4a0463b152547d0e4d651c2be67e2c5cc1cae94939b",
+      "snapshotHashAfter": "abce2317927c2288ca0cf4a0463b152547d0e4d651c2be67e2c5cc1cae94939b",
+      "hashUnchanged": true,
+      "simDispatches": 0,
+      "hoverPickPlayerLabel": "山谷地形",
+      "hoverPickId": 1,
+      "layerAfterDblClick": "L2_SAFE_FALLBACK",
+      "layerAfterWheelDive": "L2_SAFE_FALLBACK",
+      "layerAfterWheelEmerge": "L2",
+      "toastAfterDblClick": "点击检视：山谷地形",
+      "forbiddenPlayerWordsChecked": [
+        "货港",
+        "石桥",
+        "奇观"
+      ],
+      "spoilerLeaks": []
+    },
+    {
+      "sampleId": "C06_case_A_watermill_s2_no_wharf",
+      "snapshotHashBefore": "7cdbd6ac0489e45731ec06796704d31cdd409389fad5dc94ce0ab7a833faa980",
+      "snapshotHashAfter": "7cdbd6ac0489e45731ec06796704d31cdd409389fad5dc94ce0ab7a833faa980",
+      "hashUnchanged": true,
+      "simDispatches": 0,
+      "hoverPickPlayerLabel": "河岸商栈与水磨区",
+      "hoverPickId": 7,
+      "layerAfterDblClick": "L2_SAFE_FALLBACK",
+      "layerAfterWheelDive": "L2_SAFE_FALLBACK",
+      "layerAfterWheelEmerge": "L2",
+      "toastAfterDblClick": "当前建设阶段暂无独立河港近景画层，保持同源全景视图",
+      "forbiddenPlayerWordsChecked": [
+        "货港",
+        "奇观"
+      ],
+      "spoilerLeaks": []
+    },
+    {
+      "sampleId": "F05_fresh_era2_bronze_harbor_no_wonder",
+      "snapshotHashBefore": "0ba817c5a15192334ddf5b0672ea072541227c01351451005ec8b2143a49e8f2",
+      "snapshotHashAfter": "0ba817c5a15192334ddf5b0672ea072541227c01351451005ec8b2143a49e8f2",
+      "hashUnchanged": true,
+      "simDispatches": 0,
+      "hoverPickPlayerLabel": "河港商栈与货港（S2）",
+      "hoverPickId": 7,
+      "layerAfterDblClick": "L2_SAFE_FALLBACK",
+      "layerAfterWheelDive": "L2_SAFE_FALLBACK",
+      "layerAfterWheelEmerge": "L2",
+      "toastAfterDblClick": "当前建设阶段暂无独立河港近景画层，保持同源全景视图",
+      "forbiddenPlayerWordsChecked": [
+        "奇观"
+      ],
+      "spoilerLeaks": []
+    },
+    {
+      "sampleId": "C13_wonder_100pct_complete",
+      "snapshotHashBefore": "d6e9b774c64f920b8e4f64715005e52085a1dcc79ee1b4caf1a7b8c732a62ee6",
+      "snapshotHashAfter": "d6e9b774c64f920b8e4f64715005e52085a1dcc79ee1b4caf1a7b8c732a62ee6",
+      "hashUnchanged": true,
+      "simDispatches": 0,
+      "hoverPickPlayerLabel": "河港商栈与货港（S2）",
+      "hoverPickId": 7,
+      "layerAfterDblClick": "L3",
+      "layerAfterWheelDive": "L3",
+      "layerAfterWheelEmerge": "L2",
+      "toastAfterDblClick": "点击检视：河港商栈与货港（S2）",
+      "forbiddenPlayerWordsChecked": [],
+      "spoilerLeaks": []
+    }
+  ],
+  "rapidSwitchSampleCount": 10,
+  "afterReloadSimDispatches": 0,
+  "multiResolutionChecked": [
+    "1280x720 (UI + Pure)",
+    "1920x1080 (UI + Pure)"
+  ],
+  "video": {
+    "path": "/home/antigravity/nancun1145/starfire/exp_visual_states_d/movies/d3_l2_to_l3_and_fallback.mp4",
+    "fps": 24,
+    "width": 1344,
+    "height": 756,
+    "writtenFrames": 288,
+    "decodedFrames": 288,
+    "durationSec": 12.0,
+    "bytes": 5573743
+  },
+  "browserErrors": {
+    "pageErrors": [],
+    "failedRequests": [],
+    "consoleCount": 2
+  },
+  "elapsedSec": 89.7
+}

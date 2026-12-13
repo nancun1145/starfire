@@ -1,0 +1,803 @@
+{
+  "generatedAtUtc": "2026-12-13T09:51:40.301911+00:00",
+  "pinnedSourceBranch": "exp/visual-states-d",
+  "pinnedSourceCommit": "d350222a176836585f67b86a150e873ce919b9ac",
+  "remoteHeadMatchesPinned": true,
+  "cameraContract": "35mm_1344x756_only_no_29mm_no_l2_upscale_no_full_redraw",
+  "c09ToC13ParityDiffsOnlyWonder": {
+    "C10_wonder_1pct": {
+      "zoneProgress": {
+        "wonder_bronze": [
+          0,
+          0.01
+        ]
+      },
+      "zoneStages": {
+        "wonder_bronze": [
+          0,
+          1
+        ]
+      }
+    },
+    "C11_wonder_25pct": {
+      "wonderStages": {
+        "bronze": [
+          0,
+          1
+        ]
+      },
+      "zoneProgress": {
+        "wonder_bronze": [
+          0,
+          0.25
+        ]
+      },
+      "zoneStages": {
+        "wonder_bronze": [
+          0,
+          1
+        ]
+      }
+    },
+    "C12_wonder_75pct": {
+      "wonderStages": {
+        "bronze": [
+          0,
+          3
+        ]
+      },
+      "zoneProgress": {
+        "wonder_bronze": [
+          0,
+          0.75
+        ]
+      },
+      "zoneStages": {
+        "wonder_bronze": [
+          0,
+          1
+        ]
+      }
+    },
+    "C13_wonder_100pct_complete": {
+      "wonderStages": {
+        "bronze": [
+          0,
+          4
+        ]
+      },
+      "zoneProgress": {
+        "wonder_bronze": [
+          0,
+          1
+        ]
+      },
+      "zoneStages": {
+        "wonder_bronze": [
+          0,
+          2
+        ]
+      }
+    }
+  },
+  "sixtyOneSampleCoverageAudit": {
+    "totalSamplesInD": 61,
+    "dOriginalL3Positives": 3,
+    "dOriginalL3Fallbacks": 58,
+    "newlyUnlockedBySummitOnlyPatch": 5,
+    "newlyUnlockedIds": [
+      "C09_wonder_0pct",
+      "C10_wonder_1pct",
+      "C11_wonder_25pct",
+      "C12_wonder_75pct",
+      "F07_fresh_era2_wonder_25pct"
+    ],
+    "heldOnL2AsStyleDoubt": 1,
+    "heldStyleDoubtIds": [
+      "F05_fresh_era2_bronze_harbor_no_wonder"
+    ],
+    "strictlyBlockedOnL2": 52,
+    "totalL3AfterSummitPatch": 8,
+    "remainingL2FallbackAfterSummitPatch": 53,
+    "fallbackUnlockRatePct": 8.62,
+    "explicitAntiInflationNote": "绝不把实验 D 的 58 个回退样本算作山顶补图收益；仅补山顶严格只新增解锁 5/58 (8.62%)，其余 53 份样本仍因缺非山顶区位/时代样式/无货港/全局门控保留 L2。"
+  },
+  "focusSamples": [
+    {
+      "id": "C09_wonder_0pct",
+      "group": "PRIMARY_CONTROLLED",
+      "targetMode": "SUMMIT_EMPTY",
+      "l3SummitAllowed": true,
+      "note": "空底 0% · 普通卫城空台（无金顶、工架、奇观火光或残影）",
+      "source": "importState(5常规区S2 + bronze_wonder_plan, 0%投入)",
+      "snapshotSha256": "22a904a2a5b7aab4dd6aefbd378cb299aec879e2eac1edf8b653f9698d499c0f",
+      "simTime": 100,
+      "weather": "sunny",
+      "season": "spring",
+      "era": 2,
+      "habitat": "valley",
+      "isAquatic": false,
+      "zoneStages": {
+        "center": 2,
+        "farm": 2,
+        "industry": 2,
+        "quarry": 2,
+        "river": 2,
+        "academy": 0,
+        "wonder_stone": 0,
+        "wonder_bronze": 0,
+        "wonder_iron": 0
+      },
+      "zoneProgress": {
+        "center": 0.72,
+        "farm": 0.72,
+        "industry": 0.72,
+        "quarry": 0.72,
+        "river": 0.72,
+        "academy": 0,
+        "wonder_stone": 0,
+        "wonder_bronze": 0,
+        "wonder_iron": 0
+      },
+      "zoneEraStyle": {
+        "center": 2,
+        "farm": 2,
+        "industry": 2,
+        "quarry": 2,
+        "river": 2,
+        "academy": 2,
+        "wonder_stone": 1,
+        "wonder_bronze": 2,
+        "wonder_iron": 3
+      },
+      "wonderStages": {
+        "stone": 0,
+        "bronze": 0,
+        "iron": 0
+      },
+      "archiveWonderProject": {
+        "rank": 0,
+        "pct": 0
+      },
+      "hasHarborWharf": true,
+      "hasBronzeSmelter": true,
+      "hasWatermill": false,
+      "l2FallbackShot": null
+    },
+    {
+      "id": "C10_wonder_1pct",
+      "group": "PRIMARY_CONTROLLED",
+      "targetMode": "SUMMIT_CONSTRUCTION",
+      "l3SummitAllowed": true,
+      "note": "施工 1% · wonderStages.bronze=0 但 zoneStages=1，共用施工层（明示覆盖限制）",
+      "source": "importState() + dispatch(invest_project: wonder_bronze, 1%)",
+      "snapshotSha256": "4c13f38b6cd9d4aa0ab89259ada53095573be3364c50f9a11db85273fbfc3fb6",
+      "simTime": 100,
+      "weather": "sunny",
+      "season": "spring",
+      "era": 2,
+      "habitat": "valley",
+      "isAquatic": false,
+      "zoneStages": {
+        "center": 2,
+        "farm": 2,
+        "industry": 2,
+        "quarry": 2,
+        "river": 2,
+        "academy": 0,
+        "wonder_stone": 0,
+        "wonder_bronze": 1,
+        "wonder_iron": 0
+      },
+      "zoneProgress": {
+        "center": 0.72,
+        "farm": 0.72,
+        "industry": 0.72,
+        "quarry": 0.72,
+        "river": 0.72,
+        "academy": 0,
+        "wonder_stone": 0,
+        "wonder_bronze": 0.01,
+        "wonder_iron": 0
+      },
+      "zoneEraStyle": {
+        "center": 2,
+        "farm": 2,
+        "industry": 2,
+        "quarry": 2,
+        "river": 2,
+        "academy": 2,
+        "wonder_stone": 1,
+        "wonder_bronze": 2,
+        "wonder_iron": 3
+      },
+      "wonderStages": {
+        "stone": 0,
+        "bronze": 0,
+        "iron": 0
+      },
+      "archiveWonderProject": {
+        "rank": 0,
+        "pct": 1
+      },
+      "hasHarborWharf": true,
+      "hasBronzeSmelter": true,
+      "hasWatermill": false,
+      "l2FallbackShot": "assets_ro/l2_ref/c10_l2_ref.png"
+    },
+    {
+      "id": "C11_wonder_25pct",
+      "group": "PRIMARY_CONTROLLED",
+      "targetMode": "SUMMIT_CONSTRUCTION",
+      "l3SummitAllowed": true,
+      "note": "施工 25% · wonderStages.bronze=1，共用施工层（明示覆盖限制）",
+      "source": "importState() + dispatch(invest_project: wonder_bronze, 25%)",
+      "snapshotSha256": "91eac3aae917bca00d654898d5a9a0f772bdfad2e01614cadfa80fcfc5a5abf7",
+      "simTime": 100,
+      "weather": "sunny",
+      "season": "spring",
+      "era": 2,
+      "habitat": "valley",
+      "isAquatic": false,
+      "zoneStages": {
+        "center": 2,
+        "farm": 2,
+        "industry": 2,
+        "quarry": 2,
+        "river": 2,
+        "academy": 0,
+        "wonder_stone": 0,
+        "wonder_bronze": 1,
+        "wonder_iron": 0
+      },
+      "zoneProgress": {
+        "center": 0.72,
+        "farm": 0.72,
+        "industry": 0.72,
+        "quarry": 0.72,
+        "river": 0.72,
+        "academy": 0,
+        "wonder_stone": 0,
+        "wonder_bronze": 0.25,
+        "wonder_iron": 0
+      },
+      "zoneEraStyle": {
+        "center": 2,
+        "farm": 2,
+        "industry": 2,
+        "quarry": 2,
+        "river": 2,
+        "academy": 2,
+        "wonder_stone": 1,
+        "wonder_bronze": 2,
+        "wonder_iron": 3
+      },
+      "wonderStages": {
+        "stone": 0,
+        "bronze": 1,
+        "iron": 0
+      },
+      "archiveWonderProject": {
+        "rank": 0,
+        "pct": 25
+      },
+      "hasHarborWharf": true,
+      "hasBronzeSmelter": true,
+      "hasWatermill": false,
+      "l2FallbackShot": null
+    },
+    {
+      "id": "C12_wonder_75pct",
+      "group": "PRIMARY_CONTROLLED",
+      "targetMode": "SUMMIT_CONSTRUCTION",
+      "l3SummitAllowed": true,
+      "note": "施工 75% · wonderStages.bronze=3，共用施工层（明示覆盖限制）",
+      "source": "importState() + 3×dispatch(invest_project: wonder_bronze, 25%)",
+      "snapshotSha256": "de066ddf0bcea63ec1ead38698eb403a78a64708763985b1409051bec33afd94",
+      "simTime": 100,
+      "weather": "sunny",
+      "season": "spring",
+      "era": 2,
+      "habitat": "valley",
+      "isAquatic": false,
+      "zoneStages": {
+        "center": 2,
+        "farm": 2,
+        "industry": 2,
+        "quarry": 2,
+        "river": 2,
+        "academy": 0,
+        "wonder_stone": 0,
+        "wonder_bronze": 1,
+        "wonder_iron": 0
+      },
+      "zoneProgress": {
+        "center": 0.72,
+        "farm": 0.72,
+        "industry": 0.72,
+        "quarry": 0.72,
+        "river": 0.72,
+        "academy": 0,
+        "wonder_stone": 0,
+        "wonder_bronze": 0.75,
+        "wonder_iron": 0
+      },
+      "zoneEraStyle": {
+        "center": 2,
+        "farm": 2,
+        "industry": 2,
+        "quarry": 2,
+        "river": 2,
+        "academy": 2,
+        "wonder_stone": 1,
+        "wonder_bronze": 2,
+        "wonder_iron": 3
+      },
+      "wonderStages": {
+        "stone": 0,
+        "bronze": 3,
+        "iron": 0
+      },
+      "archiveWonderProject": {
+        "rank": 0,
+        "pct": 75
+      },
+      "hasHarborWharf": true,
+      "hasBronzeSmelter": true,
+      "hasWatermill": false,
+      "l2FallbackShot": null
+    },
+    {
+      "id": "C13_wonder_100pct_complete",
+      "group": "PRIMARY_CONTROLLED",
+      "targetMode": "SUMMIT_COMPLETE",
+      "l3SummitAllowed": true,
+      "note": "完工 100% · rank=1, pct=0, wonderStage=4, zoneStage=2，复原原画成品（0 px 差）",
+      "source": "importState() + 4×dispatch(invest_project: wonder_bronze, 25%)",
+      "snapshotSha256": "d6e9b774c64f920b8e4f64715005e52085a1dcc79ee1b4caf1a7b8c732a62ee6",
+      "simTime": 100,
+      "weather": "sunny",
+      "season": "spring",
+      "era": 2,
+      "habitat": "valley",
+      "isAquatic": false,
+      "zoneStages": {
+        "center": 2,
+        "farm": 2,
+        "industry": 2,
+        "quarry": 2,
+        "river": 2,
+        "academy": 0,
+        "wonder_stone": 0,
+        "wonder_bronze": 2,
+        "wonder_iron": 0
+      },
+      "zoneProgress": {
+        "center": 0.72,
+        "farm": 0.72,
+        "industry": 0.72,
+        "quarry": 0.72,
+        "river": 0.72,
+        "academy": 0,
+        "wonder_stone": 0,
+        "wonder_bronze": 1,
+        "wonder_iron": 0
+      },
+      "zoneEraStyle": {
+        "center": 2,
+        "farm": 2,
+        "industry": 2,
+        "quarry": 2,
+        "river": 2,
+        "academy": 2,
+        "wonder_stone": 1,
+        "wonder_bronze": 2,
+        "wonder_iron": 3
+      },
+      "wonderStages": {
+        "stone": 0,
+        "bronze": 4,
+        "iron": 0
+      },
+      "archiveWonderProject": {
+        "rank": 1,
+        "pct": 0
+      },
+      "hasHarborWharf": true,
+      "hasBronzeSmelter": true,
+      "hasWatermill": false,
+      "l2FallbackShot": null
+    },
+    {
+      "id": "F07_fresh_era2_wonder_25pct",
+      "group": "FRESH_CROSS_CHECK",
+      "targetMode": "SUMMIT_CONSTRUCTION",
+      "l3SummitAllowed": true,
+      "note": "真实开局交叉核验 · 施工 25%（其余五区 S2 且 zoneEraStyle=2，含货港与铸炉）",
+      "source": "Legit playthrough #1 @ simTime=3532s (1364 dispatches)",
+      "snapshotSha256": "cf84d561bc847630ff7e840ec277c4c835b25bfd5f4e0b5c65f9c90cd82dabcd",
+      "simTime": 3532,
+      "weather": "sunny",
+      "season": "summer",
+      "era": 2,
+      "habitat": "valley",
+      "isAquatic": false,
+      "zoneStages": {
+        "center": 2,
+        "farm": 2,
+        "industry": 2,
+        "quarry": 2,
+        "river": 2,
+        "academy": 2,
+        "wonder_stone": 0,
+        "wonder_bronze": 1,
+        "wonder_iron": 0
+      },
+      "zoneProgress": {
+        "center": 1,
+        "farm": 1,
+        "industry": 1,
+        "quarry": 1,
+        "river": 1,
+        "academy": 1,
+        "wonder_stone": 0,
+        "wonder_bronze": 0.25,
+        "wonder_iron": 0
+      },
+      "zoneEraStyle": {
+        "center": 2,
+        "farm": 2,
+        "industry": 2,
+        "quarry": 2,
+        "river": 2,
+        "academy": 2,
+        "wonder_stone": 1,
+        "wonder_bronze": 2,
+        "wonder_iron": 3
+      },
+      "wonderStages": {
+        "stone": 0,
+        "bronze": 1,
+        "iron": 0
+      },
+      "archiveWonderProject": {
+        "rank": 0,
+        "pct": 25
+      },
+      "hasHarborWharf": true,
+      "hasBronzeSmelter": true,
+      "hasWatermill": true,
+      "l2FallbackShot": "assets_ro/l2_ref/f07_l2_ref.png"
+    },
+    {
+      "id": "F08_fresh_era2_wonder_complete",
+      "group": "FRESH_CROSS_CHECK",
+      "targetMode": "SUMMIT_COMPLETE",
+      "l3SummitAllowed": true,
+      "note": "真实开局交叉核验 · 完工（rank=1, pct=0，复原原画成品）",
+      "source": "Legit playthrough #1 @ simTime=3550s (1386 dispatches)",
+      "snapshotSha256": "4509e3ab73e2899c57602ad90e09436eeaca2cd86b2d9a4d0bec50c054cdef4c",
+      "simTime": 3550,
+      "weather": "drought",
+      "season": "summer",
+      "era": 2,
+      "habitat": "valley",
+      "isAquatic": false,
+      "zoneStages": {
+        "center": 2,
+        "farm": 2,
+        "industry": 2,
+        "quarry": 2,
+        "river": 2,
+        "academy": 2,
+        "wonder_stone": 0,
+        "wonder_bronze": 2,
+        "wonder_iron": 0
+      },
+      "zoneProgress": {
+        "center": 1,
+        "farm": 1,
+        "industry": 1,
+        "quarry": 1,
+        "river": 1,
+        "academy": 1,
+        "wonder_stone": 0,
+        "wonder_bronze": 1,
+        "wonder_iron": 0
+      },
+      "zoneEraStyle": {
+        "center": 2,
+        "farm": 2,
+        "industry": 2,
+        "quarry": 2,
+        "river": 2,
+        "academy": 2,
+        "wonder_stone": 1,
+        "wonder_bronze": 2,
+        "wonder_iron": 3
+      },
+      "wonderStages": {
+        "stone": 0,
+        "bronze": 4,
+        "iron": 0
+      },
+      "archiveWonderProject": {
+        "rank": 1,
+        "pct": 0
+      },
+      "hasHarborWharf": true,
+      "hasBronzeSmelter": true,
+      "hasWatermill": true,
+      "l2FallbackShot": null
+    },
+    {
+      "id": "F05_fresh_era2_bronze_harbor_no_wonder",
+      "group": "STYLE_DOUBT_HOLD_L2",
+      "targetMode": "L2_HOLD_STYLE_DOUBT",
+      "l3SummitAllowed": false,
+      "note": "样式疑点保留 L2 · 虽有港无奇观，但中心/农田/采石场 zoneEraStyle=1（非 2）",
+      "source": "Legit playthrough #1 @ simTime=2326s (679 dispatches)",
+      "snapshotSha256": "0ba817c5a15192334ddf5b0672ea072541227c01351451005ec8b2143a49e8f2",
+      "simTime": 2326,
+      "weather": "storm",
+      "season": "winter",
+      "era": 2,
+      "habitat": "valley",
+      "isAquatic": false,
+      "zoneStages": {
+        "center": 2,
+        "farm": 2,
+        "industry": 2,
+        "quarry": 2,
+        "river": 2,
+        "academy": 0,
+        "wonder_stone": 0,
+        "wonder_bronze": 0,
+        "wonder_iron": 0
+      },
+      "zoneProgress": {
+        "center": 1,
+        "farm": 0.96,
+        "industry": 1,
+        "quarry": 0.97,
+        "river": 0.72,
+        "academy": 0,
+        "wonder_stone": 0,
+        "wonder_bronze": 0,
+        "wonder_iron": 0
+      },
+      "zoneEraStyle": {
+        "center": 1,
+        "farm": 1,
+        "industry": 2,
+        "quarry": 1,
+        "river": 2,
+        "academy": 2,
+        "wonder_stone": 1,
+        "wonder_bronze": 2,
+        "wonder_iron": 3
+      },
+      "wonderStages": {
+        "stone": 0,
+        "bronze": 0,
+        "iron": 0
+      },
+      "archiveWonderProject": {
+        "rank": 0,
+        "pct": 0
+      },
+      "hasHarborWharf": true,
+      "hasBronzeSmelter": true,
+      "hasWatermill": false,
+      "l2FallbackShot": "assets_ro/l2_ref/f05_l2_fallback.png"
+    },
+    {
+      "id": "C07_case_B_wharf_s2_no_watermill",
+      "group": "BLOCKED_MUST_STAY_L2",
+      "targetMode": "L2_BLOCKED_MISSING_ZONES",
+      "l3SummitAllowed": false,
+      "note": "必须阻断 · 缺农/工/矿（三区 S0，无 bronze_smelter），仅补山顶仍泄露 62,579 px",
+      "source": "importState(barter_post=3) + dispatch(build: harbor_wharf)",
+      "snapshotSha256": "d7b5f67aac99ca45fdcfa3d16bf44f76114259d30c3e00cb0c6fa2b96284b61f",
+      "simTime": 100,
+      "weather": "sunny",
+      "season": "spring",
+      "era": 2,
+      "habitat": "valley",
+      "isAquatic": false,
+      "zoneStages": {
+        "center": 2,
+        "farm": 0,
+        "industry": 0,
+        "quarry": 0,
+        "river": 2,
+        "academy": 0,
+        "wonder_stone": 0,
+        "wonder_bronze": 0,
+        "wonder_iron": 0
+      },
+      "zoneProgress": {
+        "center": 0.72,
+        "farm": 0,
+        "industry": 0,
+        "quarry": 0,
+        "river": 0.72,
+        "academy": 0,
+        "wonder_stone": 0,
+        "wonder_bronze": 0,
+        "wonder_iron": 0
+      },
+      "zoneEraStyle": {
+        "center": 2,
+        "farm": 1,
+        "industry": 1,
+        "quarry": 1,
+        "river": 2,
+        "academy": 2,
+        "wonder_stone": 1,
+        "wonder_bronze": 2,
+        "wonder_iron": 3
+      },
+      "wonderStages": {
+        "stone": 0,
+        "bronze": 0,
+        "iron": 0
+      },
+      "archiveWonderProject": {
+        "rank": 0,
+        "pct": 0
+      },
+      "hasHarborWharf": true,
+      "hasBronzeSmelter": false,
+      "hasWatermill": false,
+      "l2FallbackShot": "assets_ro/l2_ref/c07_l2_fallback.png"
+    },
+    {
+      "id": "F06_fresh_era2_watermill_s2_no_wharf",
+      "group": "BLOCKED_MUST_STAY_L2",
+      "targetMode": "L2_BLOCKED_NO_WHARF",
+      "l3SummitAllowed": false,
+      "note": "必须阻断 · 靠水磨达河区 S2 但无 harbor_wharf（例 A），严禁进入 35mm 货港",
+      "source": "Legit playthrough #2 @ simTime=3274s (1137 dispatches)",
+      "snapshotSha256": "fc6d63af53ce707d23607b4c4afb0230f04c1ee00a95e57c5cd4e1a785716e3b",
+      "simTime": 3274,
+      "weather": "storm",
+      "season": "winter",
+      "era": 2,
+      "habitat": "valley",
+      "isAquatic": false,
+      "zoneStages": {
+        "center": 2,
+        "farm": 2,
+        "industry": 2,
+        "quarry": 2,
+        "river": 2,
+        "academy": 1,
+        "wonder_stone": 0,
+        "wonder_bronze": 0,
+        "wonder_iron": 0
+      },
+      "zoneProgress": {
+        "center": 1,
+        "farm": 1,
+        "industry": 1,
+        "quarry": 1,
+        "river": 1,
+        "academy": 0.68,
+        "wonder_stone": 0,
+        "wonder_bronze": 0,
+        "wonder_iron": 0
+      },
+      "zoneEraStyle": {
+        "center": 2,
+        "farm": 2,
+        "industry": 2,
+        "quarry": 2,
+        "river": 1,
+        "academy": 2,
+        "wonder_stone": 1,
+        "wonder_bronze": 2,
+        "wonder_iron": 3
+      },
+      "wonderStages": {
+        "stone": 0,
+        "bronze": 0,
+        "iron": 0
+      },
+      "archiveWonderProject": {
+        "rank": 0,
+        "pct": 0
+      },
+      "hasHarborWharf": false,
+      "hasBronzeSmelter": true,
+      "hasWatermill": true,
+      "l2FallbackShot": "assets_ro/l2_ref/f06_l2_fallback.png"
+    }
+  ],
+  "stagedReadOnlyAssets": [
+    {
+      "sourcePathInD": "assets_ro/exp_ai_pipeline/exp1_l2_to_l3/l3_coherent_nb3.png",
+      "stagedPath": "assets_ro/l3/l3_coherent_nb3.png",
+      "bytes": 1653497,
+      "sha256": "450455226e03425f2413b771cb4ea950bde31931f573c6314630bbc737d1f8cb"
+    },
+    {
+      "sourcePathInD": "assets_ro/exp_ai_pipeline/exp1_l2_to_l3/l3_object_id.png",
+      "stagedPath": "assets_ro/l3/l3_object_id.png",
+      "bytes": 10989,
+      "sha256": "2de9cc26577577491b52dc9623fdc9f8c933a7fac12727e5b812200b401b9db1"
+    },
+    {
+      "sourcePathInD": "assets_ro/exp_ai_pipeline/exp1_l2_to_l3/l3_depth_3d.png",
+      "stagedPath": "assets_ro/l3/l3_depth_3d.png",
+      "bytes": 676673,
+      "sha256": "cfbb2a47af16e5b6a40276fb413a2f383929728be75e14a9e6abcff0187ea617"
+    },
+    {
+      "sourcePathInD": "assets_ro/exp_ai_pipeline/exp1_l2_to_l3/l3_water_mask_3d.png",
+      "stagedPath": "assets_ro/l3/l3_water_mask_3d.png",
+      "bytes": 3701,
+      "sha256": "e099de09fac79eb0ca22122ed9f44d514a2c10741a3d2d152072a8b7458a1801"
+    },
+    {
+      "sourcePathInD": "assets_ro/exp_harbor_review/data/surfaces.json",
+      "stagedPath": "assets_ro/surfaces.json",
+      "bytes": 2188,
+      "sha256": "c0a6a29d06172479fbbea1f6727876e757fa8daf1bef29f4bf6489c53c7ea600"
+    },
+    {
+      "sourcePathInD": "assets_ro/assets/scenes_e/bronze_land_cinema_exp/stages/zone_wonder_bronze_s1.webp",
+      "stagedPath": "assets_ro/l2_ref/zone_wonder_bronze_s1.webp",
+      "bytes": 18396,
+      "sha256": "c6b3ea6a27c7398608a141c1acd918e0a17a7d07be6fa4f42ca7c7442d711858"
+    },
+    {
+      "sourcePathInD": "shots/p1_harbor_no_wonder_l2.png",
+      "stagedPath": "assets_ro/l2_ref/f05_l2_fallback.png",
+      "bytes": 1912109,
+      "sha256": "16570abea1f29e4dff819f93393b37a4d3d0f4127337f21d56dc3711e5de2244"
+    },
+    {
+      "sourcePathInD": "shots/p2_watermill_no_wharf_l2.png",
+      "stagedPath": "assets_ro/l2_ref/f06_l2_fallback.png",
+      "bytes": 1942762,
+      "sha256": "e3a6e40a0fd28820f71bc602d6dd91b17a291431e5edc9025c971e0a7d705745"
+    },
+    {
+      "sourcePathInD": "shots/p3_wonder_in_progress_l2.png",
+      "stagedPath": "assets_ro/l2_ref/f07_l2_ref.png",
+      "bytes": 1927252,
+      "sha256": "306d6d1c3d510ed69e99f44f6913744cbe17bbea5cfa2020e364025486426ede"
+    },
+    {
+      "sourcePathInD": "shots/p3_wonder_1pct_l2.png",
+      "stagedPath": "assets_ro/l2_ref/c10_l2_ref.png",
+      "bytes": 1927252,
+      "sha256": "306d6d1c3d510ed69e99f44f6913744cbe17bbea5cfa2020e364025486426ede"
+    },
+    {
+      "sourcePathInD": "shots/d3_safe_fallback_c07.png",
+      "stagedPath": "assets_ro/l2_ref/c07_l2_fallback.png",
+      "bytes": 1884854,
+      "sha256": "127dcc22296e3fc14d95e7ac6d109265932eb1fe5a665b075048513407502337"
+    },
+    {
+      "sourcePathInD": "data/d1_samples.json",
+      "stagedPath": "assets_ro/d1_samples.json",
+      "bytes": 341967,
+      "sha256": "c035f80ae11ee4bc9f17ad51609da600c57f9b08e74236d8b9d48e0367cbf183"
+    },
+    {
+      "sourcePathInD": "data/d3_static_qa.json",
+      "stagedPath": "assets_ro/d3_static_qa.json",
+      "bytes": 4953,
+      "sha256": "365d82d2d53cc79fe9396aec841051dd3bb252178b98ac6eddcbb5888aed4d88"
+    },
+    {
+      "sourcePathInD": "data/inputs.json",
+      "stagedPath": "assets_ro/d_inputs.json",
+      "bytes": 32088,
+      "sha256": "e6436d5c5def2c560869bd0ffec825b8f720acb7e150b577fd9cb5a4a31e6d2f"
+    }
+  ]
+}

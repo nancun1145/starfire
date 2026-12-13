@@ -1,0 +1,677 @@
+{
+  "generatedAtUtc": "2026-12-13T06:47:43.966370+00:00",
+  "workspaceMainHead": "10f97a557ab2db6579b63f12877cc10a19c95465",
+  "worktrees": {
+    "art_c": {
+      "path": "/home/antigravity/worktrees/art_c",
+      "head": "0061284fb0228e5b521bb60feac5420ca502f799"
+    },
+    "sim_v3": {
+      "path": "/home/antigravity/worktrees/sim_v3",
+      "head": "dba16a53f2fee08301b48b70e4e9090eb637ff45"
+    },
+    "render_t2": {
+      "path": "/home/antigravity/worktrees/render_t2",
+      "head": "6076a9732e3e5227a8b30eeec51e8ff2930deb84",
+      "readStatus": "READ_AFTER_STATIC_PASS",
+      "readAfterStaticPassAtUtc": "2026-12-13T07:22:59.315941+00:00"
+    }
+  },
+  "branchParity": {
+    "exp/harbor-review-c": {
+      "pinnedCommit": "0061284fb0228e5b521bb60feac5420ca502f799",
+      "remoteHead": "0061284fb0228e5b521bb60feac5420ca502f799",
+      "matchesPinned": true,
+      "subsequentFixesFound": false
+    },
+    "feat/sim-core-v3": {
+      "pinnedCommit": "dba16a53f2fee08301b48b70e4e9090eb637ff45",
+      "remoteHead": "dba16a53f2fee08301b48b70e4e9090eb637ff45",
+      "matchesPinned": true,
+      "subsequentFixesFound": false
+    },
+    "exp/render-lab-t1-t5": {
+      "pinnedCommit": "6076a9732e3e5227a8b30eeec51e8ff2930deb84",
+      "remoteHead": "6076a9732e3e5227a8b30eeec51e8ff2930deb84",
+      "matchesPinned": true,
+      "subsequentFixesFound": false
+    }
+  },
+  "stagedAssetCount": 66,
+  "stagedTotalBytes": 9095976,
+  "stagedAssets": [
+    {
+      "sourceBranch": "exp/harbor-review-c",
+      "sourceCommit": "0061284fb0228e5b521bb60feac5420ca502f799",
+      "sourcePath": "assets/scenes_e/bronze_land/scene_manifest.json",
+      "stagedPath": "assets_ro/assets/scenes_e/bronze_land/scene_manifest.json",
+      "bytes": 23081,
+      "sha256": "d7ca85c65f121817b6f9675954be2e7b6f3cbaa119672ea6003916e6dff731b2"
+    },
+    {
+      "sourceBranch": "exp/harbor-review-c",
+      "sourceCommit": "0061284fb0228e5b521bb60feac5420ca502f799",
+      "sourcePath": "assets/scenes_e/bronze_land_cinema_exp/cinema_exp_manifest.json",
+      "stagedPath": "assets_ro/assets/scenes_e/bronze_land_cinema_exp/cinema_exp_manifest.json",
+      "bytes": 1626,
+      "sha256": "af6e619cae5e6ef3ee05139eeff7c3383ef030df5235157ad68450ded6f07826"
+    },
+    {
+      "sourceBranch": "exp/harbor-review-c",
+      "sourceCommit": "0061284fb0228e5b521bb60feac5420ca502f799",
+      "sourcePath": "assets/scenes_e/bronze_land_cinema_exp/stages/stages_manifest.json",
+      "stagedPath": "assets_ro/assets/scenes_e/bronze_land_cinema_exp/stages/stages_manifest.json",
+      "bytes": 11421,
+      "sha256": "d0b9f659e82aed26515668b7f8174a3caf522cb8906abd0075dd8e0415593ca1"
+    },
+    {
+      "sourceBranch": "exp/harbor-review-c",
+      "sourceCommit": "0061284fb0228e5b521bb60feac5420ca502f799",
+      "sourcePath": "assets/scenes_e/bronze_land/base_wild.webp",
+      "stagedPath": "assets_ro/assets/scenes_e/bronze_land/base_wild.webp",
+      "bytes": 376558,
+      "sha256": "eebbcc5cfd032dab92d9cb315814a4e199c1888827fbe132ffbab5f616aea4a0"
+    },
+    {
+      "sourceBranch": "exp/harbor-review-c",
+      "sourceCommit": "0061284fb0228e5b521bb60feac5420ca502f799",
+      "sourcePath": "assets/scenes_e/bronze_land/base_wild_depth.png",
+      "stagedPath": "assets_ro/assets/scenes_e/bronze_land/base_wild_depth.png",
+      "bytes": 957365,
+      "sha256": "6ce47635d2b6e81f50b1d7dc9693984d1bbb05b6301947857f2e7bd9a748c8a4"
+    },
+    {
+      "sourceBranch": "exp/harbor-review-c",
+      "sourceCommit": "0061284fb0228e5b521bb60feac5420ca502f799",
+      "sourcePath": "assets/scenes_e/bronze_land/base_wild_normal.webp",
+      "stagedPath": "assets_ro/assets/scenes_e/bronze_land/base_wild_normal.webp",
+      "bytes": 22240,
+      "sha256": "f3da113fd9b58ac8c5dded0ff28860323c90a5ae60379931f14cc8df3a4524c5"
+    },
+    {
+      "sourceBranch": "exp/harbor-review-c",
+      "sourceCommit": "0061284fb0228e5b521bb60feac5420ca502f799",
+      "sourcePath": "assets/scenes_e/bronze_land/base_wild_emissive.webp",
+      "stagedPath": "assets_ro/assets/scenes_e/bronze_land/base_wild_emissive.webp",
+      "bytes": 84,
+      "sha256": "56d0b0cb46d305ff73204cd709857513610d9a775006547309bfdd4ceaf04547"
+    },
+    {
+      "sourceBranch": "exp/harbor-review-c",
+      "sourceCommit": "0061284fb0228e5b521bb60feac5420ca502f799",
+      "sourcePath": "assets/scenes_e/bronze_land/water_mask.webp",
+      "stagedPath": "assets_ro/assets/scenes_e/bronze_land/water_mask.webp",
+      "bytes": 22630,
+      "sha256": "dcd90378fb39f29b2b0007cbd6d49c08dc8b29af8d09732eb887be470d29aea2"
+    },
+    {
+      "sourceBranch": "exp/harbor-review-c",
+      "sourceCommit": "0061284fb0228e5b521bb60feac5420ca502f799",
+      "sourcePath": "assets/scenes_e/bronze_land/wind_mask.webp",
+      "stagedPath": "assets_ro/assets/scenes_e/bronze_land/wind_mask.webp",
+      "bytes": 60396,
+      "sha256": "5cd877421dce94d4223dca32e69b2437d25d73654f1af17f87a0471c6346842c"
+    },
+    {
+      "sourceBranch": "exp/harbor-review-c",
+      "sourceCommit": "0061284fb0228e5b521bb60feac5420ca502f799",
+      "sourcePath": "assets/scenes_e/bronze_land_cinema_exp/sky_clouds_tile.webp",
+      "stagedPath": "assets_ro/assets/scenes_e/bronze_land_cinema_exp/sky_clouds_tile.webp",
+      "bytes": 130848,
+      "sha256": "4894fd800a7041347a8501e80a96ff6be918c23a8058f423bb3f50e92a1e9fb5"
+    },
+    {
+      "sourceBranch": "exp/harbor-review-c",
+      "sourceCommit": "0061284fb0228e5b521bb60feac5420ca502f799",
+      "sourcePath": "assets/scenes_e/bronze_land_cinema_exp/far_mountains_plane1.webp",
+      "stagedPath": "assets_ro/assets/scenes_e/bronze_land_cinema_exp/far_mountains_plane1.webp",
+      "bytes": 70562,
+      "sha256": "85b92393c00b5cccd0fb5e4cddb33af499318b9e560ebda075a048a1aa16ed28"
+    },
+    {
+      "sourceBranch": "exp/harbor-review-c",
+      "sourceCommit": "0061284fb0228e5b521bb60feac5420ca502f799",
+      "sourcePath": "assets/scenes_e/bronze_land_cinema_exp/mid_cutout_masks.webp",
+      "stagedPath": "assets_ro/assets/scenes_e/bronze_land_cinema_exp/mid_cutout_masks.webp",
+      "bytes": 7180,
+      "sha256": "ecfb167e202fcf1396941827097ad43015193304781f76e6f8f637b4b2c26364"
+    },
+    {
+      "sourceBranch": "exp/harbor-review-c",
+      "sourceCommit": "0061284fb0228e5b521bb60feac5420ca502f799",
+      "sourcePath": "assets/scenes_e/bronze_land_cinema_exp/mid_cutout_wonder.webp",
+      "stagedPath": "assets_ro/assets/scenes_e/bronze_land_cinema_exp/mid_cutout_wonder.webp",
+      "bytes": 1432,
+      "sha256": "863eadbf634141bf4d5312b19bbaf04989c95cfb9c4856c81e561fe438211326"
+    },
+    {
+      "sourceBranch": "exp/harbor-review-c",
+      "sourceCommit": "0061284fb0228e5b521bb60feac5420ca502f799",
+      "sourcePath": "assets/scenes_e/bronze_land_cinema_exp/stages/mid_cutout_stage1_masks.webp",
+      "stagedPath": "assets_ro/assets/scenes_e/bronze_land_cinema_exp/stages/mid_cutout_stage1_masks.webp",
+      "bytes": 7540,
+      "sha256": "0bd3d7f4dc787735f666cd5028133048eb815f1205c588cc10ff539b156832f6"
+    },
+    {
+      "sourceBranch": "exp/harbor-review-c",
+      "sourceCommit": "0061284fb0228e5b521bb60feac5420ca502f799",
+      "sourcePath": "assets/scenes_e/bronze_land_cinema_exp/l2_river_clean_people.webp",
+      "stagedPath": "assets_ro/assets/scenes_e/bronze_land_cinema_exp/l2_river_clean_people.webp",
+      "bytes": 137680,
+      "sha256": "73001bc38c54755b2fdc17f958f108f545e4c0c28fc9585efd08df2c858b0ada"
+    },
+    {
+      "sourceBranch": "exp/harbor-review-c",
+      "sourceCommit": "0061284fb0228e5b521bb60feac5420ca502f799",
+      "sourcePath": "assets/scenes_e/bronze_land_cinema_exp/l2_industry_clean_people.webp",
+      "stagedPath": "assets_ro/assets/scenes_e/bronze_land_cinema_exp/l2_industry_clean_people.webp",
+      "bytes": 54940,
+      "sha256": "eb696227f842b91301d4abaa7df2d297f97705e3c9408f64f71320f8797244da"
+    },
+    {
+      "sourceBranch": "exp/harbor-review-c",
+      "sourceCommit": "0061284fb0228e5b521bb60feac5420ca502f799",
+      "sourcePath": "assets/scenes_e/bronze_land/zone_quarry.webp",
+      "stagedPath": "assets_ro/assets/scenes_e/bronze_land/zone_quarry.webp",
+      "bytes": 29022,
+      "sha256": "d780967f01fc80b440f593d33b87710ab19e1e5927c03d98786df1ccfdede101"
+    },
+    {
+      "sourceBranch": "exp/harbor-review-c",
+      "sourceCommit": "0061284fb0228e5b521bb60feac5420ca502f799",
+      "sourcePath": "assets/scenes_e/bronze_land/zone_quarry_depth.png",
+      "stagedPath": "assets_ro/assets/scenes_e/bronze_land/zone_quarry_depth.png",
+      "bytes": 91435,
+      "sha256": "5e73aecb2fb559896befce6c7687526dde2ba7ce6e27140e304e1e22dc0ca2aa"
+    },
+    {
+      "sourceBranch": "exp/harbor-review-c",
+      "sourceCommit": "0061284fb0228e5b521bb60feac5420ca502f799",
+      "sourcePath": "assets/scenes_e/bronze_land/zone_quarry_emissive.webp",
+      "stagedPath": "assets_ro/assets/scenes_e/bronze_land/zone_quarry_emissive.webp",
+      "bytes": 8336,
+      "sha256": "03279fad79a411a839bbb2b2fd5c911fdbe4a161798749d90e45097d737b4fa3"
+    },
+    {
+      "sourceBranch": "exp/harbor-review-c",
+      "sourceCommit": "0061284fb0228e5b521bb60feac5420ca502f799",
+      "sourcePath": "assets/scenes_e/bronze_land/zone_farm.webp",
+      "stagedPath": "assets_ro/assets/scenes_e/bronze_land/zone_farm.webp",
+      "bytes": 31392,
+      "sha256": "14aae1e71d39a00df2676b15182e0c95f52afa20557bfa3c81cc195bfaae6743"
+    },
+    {
+      "sourceBranch": "exp/harbor-review-c",
+      "sourceCommit": "0061284fb0228e5b521bb60feac5420ca502f799",
+      "sourcePath": "assets/scenes_e/bronze_land/zone_farm_depth.png",
+      "stagedPath": "assets_ro/assets/scenes_e/bronze_land/zone_farm_depth.png",
+      "bytes": 120106,
+      "sha256": "8b7a11a9d6cc9de26a8a2aa269871fe94e9360dc30b0a0720b54518d5886c0c9"
+    },
+    {
+      "sourceBranch": "exp/harbor-review-c",
+      "sourceCommit": "0061284fb0228e5b521bb60feac5420ca502f799",
+      "sourcePath": "assets/scenes_e/bronze_land/zone_farm_emissive.webp",
+      "stagedPath": "assets_ro/assets/scenes_e/bronze_land/zone_farm_emissive.webp",
+      "bytes": 9426,
+      "sha256": "c681981a5ad19eaca73299fb6eb6196dac8d6576bed42a1359a5734c867ca641"
+    },
+    {
+      "sourceBranch": "exp/harbor-review-c",
+      "sourceCommit": "0061284fb0228e5b521bb60feac5420ca502f799",
+      "sourcePath": "assets/scenes_e/bronze_land/zone_center.webp",
+      "stagedPath": "assets_ro/assets/scenes_e/bronze_land/zone_center.webp",
+      "bytes": 56442,
+      "sha256": "c1f1d6acd3ce9b72f572c643e9ba55a67a5e0fcd407ade63624cd349d369f3e9"
+    },
+    {
+      "sourceBranch": "exp/harbor-review-c",
+      "sourceCommit": "0061284fb0228e5b521bb60feac5420ca502f799",
+      "sourcePath": "assets/scenes_e/bronze_land/zone_center_depth.png",
+      "stagedPath": "assets_ro/assets/scenes_e/bronze_land/zone_center_depth.png",
+      "bytes": 244436,
+      "sha256": "28d7e860c102da69e41ba7764a11cfc6ac41cfef43d64f3616ac7ed4a1464e99"
+    },
+    {
+      "sourceBranch": "exp/harbor-review-c",
+      "sourceCommit": "0061284fb0228e5b521bb60feac5420ca502f799",
+      "sourcePath": "assets/scenes_e/bronze_land/zone_center_emissive.webp",
+      "stagedPath": "assets_ro/assets/scenes_e/bronze_land/zone_center_emissive.webp",
+      "bytes": 17012,
+      "sha256": "f52809bbabcad64a8e9a5ce79d379af8206264b982c73b57969f610323d9cc8f"
+    },
+    {
+      "sourceBranch": "exp/harbor-review-c",
+      "sourceCommit": "0061284fb0228e5b521bb60feac5420ca502f799",
+      "sourcePath": "assets/scenes_e/bronze_land/zone_industry.webp",
+      "stagedPath": "assets_ro/assets/scenes_e/bronze_land/zone_industry.webp",
+      "bytes": 50250,
+      "sha256": "9377df89e83e662dc508a861b08009eedb6c576d60a65d3def76b3f8780dee0c"
+    },
+    {
+      "sourceBranch": "exp/harbor-review-c",
+      "sourceCommit": "0061284fb0228e5b521bb60feac5420ca502f799",
+      "sourcePath": "assets/scenes_e/bronze_land/zone_industry_depth.png",
+      "stagedPath": "assets_ro/assets/scenes_e/bronze_land/zone_industry_depth.png",
+      "bytes": 238365,
+      "sha256": "ab3e29a7a71e8ea12b38b02ed87d77889382d77ac6b90b339301547f7d92c783"
+    },
+    {
+      "sourceBranch": "exp/harbor-review-c",
+      "sourceCommit": "0061284fb0228e5b521bb60feac5420ca502f799",
+      "sourcePath": "assets/scenes_e/bronze_land/zone_industry_emissive.webp",
+      "stagedPath": "assets_ro/assets/scenes_e/bronze_land/zone_industry_emissive.webp",
+      "bytes": 14066,
+      "sha256": "bb22969233eb67299eaddfb80e0ccafabaaee6bf9149c1bfb4d749cc6dc8c94d"
+    },
+    {
+      "sourceBranch": "exp/harbor-review-c",
+      "sourceCommit": "0061284fb0228e5b521bb60feac5420ca502f799",
+      "sourcePath": "assets/scenes_e/bronze_land/zone_river.webp",
+      "stagedPath": "assets_ro/assets/scenes_e/bronze_land/zone_river.webp",
+      "bytes": 130746,
+      "sha256": "cf4dc9d7c8d4f8806cfe1788a504eefde3307ee7740344f36575a9d6d99973c0"
+    },
+    {
+      "sourceBranch": "exp/harbor-review-c",
+      "sourceCommit": "0061284fb0228e5b521bb60feac5420ca502f799",
+      "sourcePath": "assets/scenes_e/bronze_land/zone_river_depth.png",
+      "stagedPath": "assets_ro/assets/scenes_e/bronze_land/zone_river_depth.png",
+      "bytes": 527720,
+      "sha256": "c77eaba74e34e156f57c4d3951c2c3e7c54d8eef16e94ad3db1d2ed74ff4f22a"
+    },
+    {
+      "sourceBranch": "exp/harbor-review-c",
+      "sourceCommit": "0061284fb0228e5b521bb60feac5420ca502f799",
+      "sourcePath": "assets/scenes_e/bronze_land/zone_river_emissive.webp",
+      "stagedPath": "assets_ro/assets/scenes_e/bronze_land/zone_river_emissive.webp",
+      "bytes": 31198,
+      "sha256": "9e43a5cb4b911aa3e2ecbf5ff88f65d6ab8fdbd2abe99be2d03463ad1b1fed53"
+    },
+    {
+      "sourceBranch": "exp/harbor-review-c",
+      "sourceCommit": "0061284fb0228e5b521bb60feac5420ca502f799",
+      "sourcePath": "assets/scenes_e/bronze_land/zone_river_water.webp",
+      "stagedPath": "assets_ro/assets/scenes_e/bronze_land/zone_river_water.webp",
+      "bytes": 38724,
+      "sha256": "d741509dacdee896cf06289503e444a2e3910b9d4abe2cea5fd50ce5adc803c1"
+    },
+    {
+      "sourceBranch": "exp/harbor-review-c",
+      "sourceCommit": "0061284fb0228e5b521bb60feac5420ca502f799",
+      "sourcePath": "assets/scenes_e/bronze_land/zone_wonder_bronze.webp",
+      "stagedPath": "assets_ro/assets/scenes_e/bronze_land/zone_wonder_bronze.webp",
+      "bytes": 17658,
+      "sha256": "a9745df5ca148c55bc810720303a27d02b21bc86fec0623eb9f387f11b9ba9ba"
+    },
+    {
+      "sourceBranch": "exp/harbor-review-c",
+      "sourceCommit": "0061284fb0228e5b521bb60feac5420ca502f799",
+      "sourcePath": "assets/scenes_e/bronze_land/zone_wonder_bronze_depth.png",
+      "stagedPath": "assets_ro/assets/scenes_e/bronze_land/zone_wonder_bronze_depth.png",
+      "bytes": 66139,
+      "sha256": "87073c7305f31854880dc38a91fbbb90ba01879a7ca23de23ef5ab07ba4ddc31"
+    },
+    {
+      "sourceBranch": "exp/harbor-review-c",
+      "sourceCommit": "0061284fb0228e5b521bb60feac5420ca502f799",
+      "sourcePath": "assets/scenes_e/bronze_land/zone_wonder_bronze_emissive.webp",
+      "stagedPath": "assets_ro/assets/scenes_e/bronze_land/zone_wonder_bronze_emissive.webp",
+      "bytes": 7838,
+      "sha256": "67508de1ef03b20186cff1b3228ac8267c0477d394fcad903f3451e54e32c512"
+    },
+    {
+      "sourceBranch": "exp/harbor-review-c",
+      "sourceCommit": "0061284fb0228e5b521bb60feac5420ca502f799",
+      "sourcePath": "assets/scenes_e/bronze_land_cinema_exp/stages/zone_quarry_s1.webp",
+      "stagedPath": "assets_ro/assets/scenes_e/bronze_land_cinema_exp/stages/zone_quarry_s1.webp",
+      "bytes": 13038,
+      "sha256": "778c6bea3bafde2bcb7fd2d36fffa24667c80c3d070a7029d408f20585740e23"
+    },
+    {
+      "sourceBranch": "exp/harbor-review-c",
+      "sourceCommit": "0061284fb0228e5b521bb60feac5420ca502f799",
+      "sourcePath": "assets/scenes_e/bronze_land_cinema_exp/stages/zone_quarry_s1_depth.png",
+      "stagedPath": "assets_ro/assets/scenes_e/bronze_land_cinema_exp/stages/zone_quarry_s1_depth.png",
+      "bytes": 42259,
+      "sha256": "d8a0d959ffda22d3919b6e8207bf0f0d272e7cc5ccf1564d5e768da1a361bc4f"
+    },
+    {
+      "sourceBranch": "exp/harbor-review-c",
+      "sourceCommit": "0061284fb0228e5b521bb60feac5420ca502f799",
+      "sourcePath": "assets/scenes_e/bronze_land_cinema_exp/stages/zone_quarry_s1_emissive.webp",
+      "stagedPath": "assets_ro/assets/scenes_e/bronze_land_cinema_exp/stages/zone_quarry_s1_emissive.webp",
+      "bytes": 4946,
+      "sha256": "739b489bbc70df673cae3e1ccf6f08d6b7ffa1e860c6f63de5abc84455221c32"
+    },
+    {
+      "sourceBranch": "exp/harbor-review-c",
+      "sourceCommit": "0061284fb0228e5b521bb60feac5420ca502f799",
+      "sourcePath": "assets/scenes_e/bronze_land_cinema_exp/stages/zone_farm_s1.webp",
+      "stagedPath": "assets_ro/assets/scenes_e/bronze_land_cinema_exp/stages/zone_farm_s1.webp",
+      "bytes": 27056,
+      "sha256": "d4c571959c7163501a57a114bb4f40811abde472c5444c78742bd6ff114a3c36"
+    },
+    {
+      "sourceBranch": "exp/harbor-review-c",
+      "sourceCommit": "0061284fb0228e5b521bb60feac5420ca502f799",
+      "sourcePath": "assets/scenes_e/bronze_land_cinema_exp/stages/zone_farm_s1_depth.png",
+      "stagedPath": "assets_ro/assets/scenes_e/bronze_land_cinema_exp/stages/zone_farm_s1_depth.png",
+      "bytes": 99119,
+      "sha256": "838a0902a6facd60426d47f313620acb7f28553e8f3555a1bfcfb473f5a50ef1"
+    },
+    {
+      "sourceBranch": "exp/harbor-review-c",
+      "sourceCommit": "0061284fb0228e5b521bb60feac5420ca502f799",
+      "sourcePath": "assets/scenes_e/bronze_land_cinema_exp/stages/zone_farm_s1_emissive.webp",
+      "stagedPath": "assets_ro/assets/scenes_e/bronze_land_cinema_exp/stages/zone_farm_s1_emissive.webp",
+      "bytes": 7414,
+      "sha256": "6bb356272e7c59598a4ae63c9561c3e81f2af0c372179571121cf046f0c79b3b"
+    },
+    {
+      "sourceBranch": "exp/harbor-review-c",
+      "sourceCommit": "0061284fb0228e5b521bb60feac5420ca502f799",
+      "sourcePath": "assets/scenes_e/bronze_land_cinema_exp/stages/zone_center_s1.webp",
+      "stagedPath": "assets_ro/assets/scenes_e/bronze_land_cinema_exp/stages/zone_center_s1.webp",
+      "bytes": 34012,
+      "sha256": "4fcbe77e119e16bdd3ec2922618eabf52fb12b96da56ce77a2bac5a748aa4cc7"
+    },
+    {
+      "sourceBranch": "exp/harbor-review-c",
+      "sourceCommit": "0061284fb0228e5b521bb60feac5420ca502f799",
+      "sourcePath": "assets/scenes_e/bronze_land_cinema_exp/stages/zone_center_s1_depth.png",
+      "stagedPath": "assets_ro/assets/scenes_e/bronze_land_cinema_exp/stages/zone_center_s1_depth.png",
+      "bytes": 147561,
+      "sha256": "6621674398d2ccd74a377255007cb41e33afba83866684ca70b76b3e479b4ae2"
+    },
+    {
+      "sourceBranch": "exp/harbor-review-c",
+      "sourceCommit": "0061284fb0228e5b521bb60feac5420ca502f799",
+      "sourcePath": "assets/scenes_e/bronze_land_cinema_exp/stages/zone_center_s1_emissive.webp",
+      "stagedPath": "assets_ro/assets/scenes_e/bronze_land_cinema_exp/stages/zone_center_s1_emissive.webp",
+      "bytes": 10120,
+      "sha256": "088f5455302f74df60443b4ea450101b0461cf2de84079fea7cc46f3d5afc7ed"
+    },
+    {
+      "sourceBranch": "exp/harbor-review-c",
+      "sourceCommit": "0061284fb0228e5b521bb60feac5420ca502f799",
+      "sourcePath": "assets/scenes_e/bronze_land_cinema_exp/stages/zone_industry_s1.webp",
+      "stagedPath": "assets_ro/assets/scenes_e/bronze_land_cinema_exp/stages/zone_industry_s1.webp",
+      "bytes": 17058,
+      "sha256": "773709088727c2b79d6456d1dd9b599e22186a85d50955f440d926580c976913"
+    },
+    {
+      "sourceBranch": "exp/harbor-review-c",
+      "sourceCommit": "0061284fb0228e5b521bb60feac5420ca502f799",
+      "sourcePath": "assets/scenes_e/bronze_land_cinema_exp/stages/zone_industry_s1_depth.png",
+      "stagedPath": "assets_ro/assets/scenes_e/bronze_land_cinema_exp/stages/zone_industry_s1_depth.png",
+      "bytes": 60986,
+      "sha256": "4bac03e041a5d8133b15046e868a14adcc23aaf0cb18b90a15b21e83db4a95ad"
+    },
+    {
+      "sourceBranch": "exp/harbor-review-c",
+      "sourceCommit": "0061284fb0228e5b521bb60feac5420ca502f799",
+      "sourcePath": "assets/scenes_e/bronze_land_cinema_exp/stages/zone_industry_s1_emissive.webp",
+      "stagedPath": "assets_ro/assets/scenes_e/bronze_land_cinema_exp/stages/zone_industry_s1_emissive.webp",
+      "bytes": 4584,
+      "sha256": "91bb5398956fc0f7be1c50994052240b92239522d14f999bb7703e7a919e31ec"
+    },
+    {
+      "sourceBranch": "exp/harbor-review-c",
+      "sourceCommit": "0061284fb0228e5b521bb60feac5420ca502f799",
+      "sourcePath": "assets/scenes_e/bronze_land_cinema_exp/stages/zone_river_s1.webp",
+      "stagedPath": "assets_ro/assets/scenes_e/bronze_land_cinema_exp/stages/zone_river_s1.webp",
+      "bytes": 24248,
+      "sha256": "c1e91f30ea5234d9bb1365c1150bd87c2542387a9d203646e4a1a9349577585d"
+    },
+    {
+      "sourceBranch": "exp/harbor-review-c",
+      "sourceCommit": "0061284fb0228e5b521bb60feac5420ca502f799",
+      "sourcePath": "assets/scenes_e/bronze_land_cinema_exp/stages/zone_river_s1_depth.png",
+      "stagedPath": "assets_ro/assets/scenes_e/bronze_land_cinema_exp/stages/zone_river_s1_depth.png",
+      "bytes": 89103,
+      "sha256": "8f113460b649f06f1e9fe0c8069d649b9e7b620e7ea6cc3c2fac329942d74ecc"
+    },
+    {
+      "sourceBranch": "exp/harbor-review-c",
+      "sourceCommit": "0061284fb0228e5b521bb60feac5420ca502f799",
+      "sourcePath": "assets/scenes_e/bronze_land_cinema_exp/stages/zone_river_s1_emissive.webp",
+      "stagedPath": "assets_ro/assets/scenes_e/bronze_land_cinema_exp/stages/zone_river_s1_emissive.webp",
+      "bytes": 8194,
+      "sha256": "f954ade1924c9e22cabaedc710b9e9bf530721e1d1065e47d8a01422d38efe65"
+    },
+    {
+      "sourceBranch": "exp/harbor-review-c",
+      "sourceCommit": "0061284fb0228e5b521bb60feac5420ca502f799",
+      "sourcePath": "assets/scenes_e/bronze_land_cinema_exp/stages/zone_river_s1_water.webp",
+      "stagedPath": "assets_ro/assets/scenes_e/bronze_land_cinema_exp/stages/zone_river_s1_water.webp",
+      "bytes": 10030,
+      "sha256": "2667d77822909301b083c11daf99162015f62e672f127a46a3ecd1628fc9a24a"
+    },
+    {
+      "sourceBranch": "exp/harbor-review-c",
+      "sourceCommit": "0061284fb0228e5b521bb60feac5420ca502f799",
+      "sourcePath": "assets/scenes_e/bronze_land_cinema_exp/stages/zone_wonder_bronze_s1.webp",
+      "stagedPath": "assets_ro/assets/scenes_e/bronze_land_cinema_exp/stages/zone_wonder_bronze_s1.webp",
+      "bytes": 18396,
+      "sha256": "c6b3ea6a27c7398608a141c1acd918e0a17a7d07be6fa4f42ca7c7442d711858"
+    },
+    {
+      "sourceBranch": "exp/harbor-review-c",
+      "sourceCommit": "0061284fb0228e5b521bb60feac5420ca502f799",
+      "sourcePath": "assets/scenes_e/bronze_land_cinema_exp/stages/zone_wonder_bronze_s1_depth.png",
+      "stagedPath": "assets_ro/assets/scenes_e/bronze_land_cinema_exp/stages/zone_wonder_bronze_s1_depth.png",
+      "bytes": 48617,
+      "sha256": "a3a64678bb664a33daeb1e2b4f99d8cecc39894f524c08015b53a99b42ad7bad"
+    },
+    {
+      "sourceBranch": "exp/harbor-review-c",
+      "sourceCommit": "0061284fb0228e5b521bb60feac5420ca502f799",
+      "sourcePath": "assets/scenes_e/bronze_land_cinema_exp/stages/zone_wonder_bronze_s1_emissive.webp",
+      "stagedPath": "assets_ro/assets/scenes_e/bronze_land_cinema_exp/stages/zone_wonder_bronze_s1_emissive.webp",
+      "bytes": 4362,
+      "sha256": "08f2a7e57a71c244d0175ae295607570a7482d7ce098ddd05ce4a08b384c2313"
+    },
+    {
+      "sourceBranch": "exp/harbor-review-c",
+      "sourceCommit": "0061284fb0228e5b521bb60feac5420ca502f799",
+      "sourcePath": "exp_concept_proxy/assets/l2/l2_object_id.png",
+      "stagedPath": "assets_ro/exp_concept_proxy/assets/l2/l2_object_id.png",
+      "bytes": 12643,
+      "sha256": "c7ef17d0d3fba52728a6f530e5e5ce55987ad86fa70b9631cfb3117588155a0b"
+    },
+    {
+      "sourceBranch": "exp/harbor-review-c",
+      "sourceCommit": "0061284fb0228e5b521bb60feac5420ca502f799",
+      "sourcePath": "exp_ai_pipeline/exp1_l2_to_l3/l3_coherent_nb3.png",
+      "stagedPath": "assets_ro/exp_ai_pipeline/exp1_l2_to_l3/l3_coherent_nb3.png",
+      "bytes": 1653497,
+      "sha256": "450455226e03425f2413b771cb4ea950bde31931f573c6314630bbc737d1f8cb"
+    },
+    {
+      "sourceBranch": "exp/harbor-review-c",
+      "sourceCommit": "0061284fb0228e5b521bb60feac5420ca502f799",
+      "sourcePath": "exp_ai_pipeline/exp1_l2_to_l3/l3_object_id.png",
+      "stagedPath": "assets_ro/exp_ai_pipeline/exp1_l2_to_l3/l3_object_id.png",
+      "bytes": 10989,
+      "sha256": "2de9cc26577577491b52dc9623fdc9f8c933a7fac12727e5b812200b401b9db1"
+    },
+    {
+      "sourceBranch": "exp/harbor-review-c",
+      "sourceCommit": "0061284fb0228e5b521bb60feac5420ca502f799",
+      "sourcePath": "exp_ai_pipeline/exp1_l2_to_l3/l3_depth_3d.png",
+      "stagedPath": "assets_ro/exp_ai_pipeline/exp1_l2_to_l3/l3_depth_3d.png",
+      "bytes": 676673,
+      "sha256": "cfbb2a47af16e5b6a40276fb413a2f383929728be75e14a9e6abcff0187ea617"
+    },
+    {
+      "sourceBranch": "exp/harbor-review-c",
+      "sourceCommit": "0061284fb0228e5b521bb60feac5420ca502f799",
+      "sourcePath": "exp_ai_pipeline/exp1_l2_to_l3/l3_water_mask_3d.png",
+      "stagedPath": "assets_ro/exp_ai_pipeline/exp1_l2_to_l3/l3_water_mask_3d.png",
+      "bytes": 3701,
+      "sha256": "e099de09fac79eb0ca22122ed9f44d514a2c10741a3d2d152072a8b7458a1801"
+    },
+    {
+      "sourceBranch": "exp/harbor-review-c",
+      "sourceCommit": "0061284fb0228e5b521bb60feac5420ca502f799",
+      "sourcePath": "exp_ai_pipeline/exp1_l2_to_l3/l2_full_s2.webp",
+      "stagedPath": "assets_ro/exp_ai_pipeline/exp1_l2_to_l3/l2_full_s2.webp",
+      "bytes": 422028,
+      "sha256": "56cac04efc3d1346254a53c08add0616e96d8a1838b9abddaa53447438ec174e"
+    },
+    {
+      "sourceBranch": "exp/harbor-review-c",
+      "sourceCommit": "0061284fb0228e5b521bb60feac5420ca502f799",
+      "sourcePath": "assets/scenes_e/bronze_land_cinema_exp/l3_river_clean/base.webp",
+      "stagedPath": "assets_ro/assets/scenes_e/bronze_land_cinema_exp/l3_river_clean/base.webp",
+      "bytes": 353304,
+      "sha256": "d0ecf33f81894075aab3e214f5e764ab97a37769ec444f6e56bd69ca206ff6a9"
+    },
+    {
+      "sourceBranch": "exp/harbor-review-c",
+      "sourceCommit": "0061284fb0228e5b521bb60feac5420ca502f799",
+      "sourcePath": "assets/scenes_e/bronze_land_cinema_exp/l3_river_clean/clean_meta.json",
+      "stagedPath": "assets_ro/assets/scenes_e/bronze_land_cinema_exp/l3_river_clean/clean_meta.json",
+      "bytes": 3766,
+      "sha256": "4f31705c848b61ae8cb7ddc623150ac5464d05fcc761a16c98a57e5b5338031a"
+    },
+    {
+      "sourceBranch": "exp/harbor-review-c",
+      "sourceCommit": "0061284fb0228e5b521bb60feac5420ca502f799",
+      "sourcePath": "assets/scenes_e/bronze_land_cinema_exp/l3_river_clean/l3_occluder_masks.webp",
+      "stagedPath": "assets_ro/assets/scenes_e/bronze_land_cinema_exp/l3_river_clean/l3_occluder_masks.webp",
+      "bytes": 6384,
+      "sha256": "9af09f8cc0c4ce9e7903b5f93d887e7731a34828cf8394ed1e7c2f52b763623d"
+    },
+    {
+      "sourceBranch": "exp/harbor-review-c",
+      "sourceCommit": "0061284fb0228e5b521bb60feac5420ca502f799",
+      "sourcePath": "exp_harbor_review/data/surfaces.json",
+      "stagedPath": "assets_ro/exp_harbor_review/data/surfaces.json",
+      "bytes": 2188,
+      "sha256": "c0a6a29d06172479fbbea1f6727876e757fa8daf1bef29f4bf6489c53c7ea600"
+    },
+    {
+      "sourceBranch": "exp/harbor-review-c",
+      "sourceCommit": "0061284fb0228e5b521bb60feac5420ca502f799",
+      "sourcePath": "exp_harbor_review/data/fix.json",
+      "stagedPath": "assets_ro/exp_harbor_review/data/fix.json",
+      "bytes": 99,
+      "sha256": "602f7b62707a3169782ef34b3dbde22fc49f9132779c92520f410e1e23c74011"
+    },
+    {
+      "sourceBranch": "exp/harbor-review-c",
+      "sourceCommit": "0061284fb0228e5b521bb60feac5420ca502f799",
+      "sourcePath": "exp_harbor_review/shots/baked.png",
+      "stagedPath": "assets_ro/exp_harbor_review/shots/baked.png",
+      "bytes": 1663707,
+      "sha256": "68008916764523bd1a8d046eebdf893a4a6bde62ac8a6886d25b21862d6d270f"
+    }
+  ],
+  "referenceSourceFiles": [
+    {
+      "sourceBranch": "exp/harbor-review-c",
+      "sourceCommit": "0061284fb0228e5b521bb60feac5420ca502f799",
+      "sourcePath": "exp_harbor_review/REPORT.md",
+      "bytes": 17025,
+      "sha256": "0383e23d7487d876f9100f0da84b5f47286b17539bb98c6179bfca3fe1492b19"
+    },
+    {
+      "sourceBranch": "exp/harbor-review-c",
+      "sourceCommit": "0061284fb0228e5b521bb60feac5420ca502f799",
+      "sourcePath": "exp_harbor_review/HANDOFF_D.md",
+      "bytes": 7199,
+      "sha256": "64a6023993ecb181049a9c46624288166a5a22b38f77107c5c53e9b85ac54cda"
+    },
+    {
+      "sourceBranch": "exp/harbor-review-c",
+      "sourceCommit": "0061284fb0228e5b521bb60feac5420ca502f799",
+      "sourcePath": "js/world/world_manager.js",
+      "bytes": 67740,
+      "sha256": "3f93312a46819b23986773a44fbc71a9b5cb283fea481621cd4381b748f6a36d"
+    },
+    {
+      "sourceBranch": "exp/harbor-review-c",
+      "sourceCommit": "0061284fb0228e5b521bb60feac5420ca502f799",
+      "sourcePath": "exp_concept_proxy/painterly_cinema_proxy_exp.js",
+      "bytes": 417150,
+      "sha256": "95fb11ecc7af9d5c71addd4f1be9ea60e260cd212b650374acfe1ec59fff080b"
+    },
+    {
+      "sourceBranch": "feat/sim-core-v3",
+      "sourceCommit": "dba16a53f2fee08301b48b70e4e9090eb637ff45",
+      "sourcePath": "js/sim/index.js",
+      "bytes": 920,
+      "sha256": "f5e9d3389f9b7a3c7a3af99384ad04a736c757f633143909ab2426cd386bbaeb"
+    },
+    {
+      "sourceBranch": "feat/sim-core-v3",
+      "sourceCommit": "dba16a53f2fee08301b48b70e4e9090eb637ff45",
+      "sourcePath": "js/sim/engine.js",
+      "bytes": 76220,
+      "sha256": "efd0c1a068796851bcf4ea24416d33a2770425ffe67070e540e46745821e232b"
+    },
+    {
+      "sourceBranch": "feat/sim-core-v3",
+      "sourceCommit": "dba16a53f2fee08301b48b70e4e9090eb637ff45",
+      "sourcePath": "js/sim/visibility.js",
+      "bytes": 44685,
+      "sha256": "92426aec562da1efebd37d4be47d8ce172bc434d50d85b8be2690d653b731e0f"
+    },
+    {
+      "sourceBranch": "feat/sim-core-v3",
+      "sourceCommit": "dba16a53f2fee08301b48b70e4e9090eb637ff45",
+      "sourcePath": "js/sim/formulas.js",
+      "bytes": 100697,
+      "sha256": "24c891c472d4439120a5263641e3777d83fb654bc1386d09138aaefd216390a8"
+    },
+    {
+      "sourceBranch": "feat/sim-core-v3",
+      "sourceCommit": "dba16a53f2fee08301b48b70e4e9090eb637ff45",
+      "sourcePath": "js/data/resources.js",
+      "bytes": 13294,
+      "sha256": "ef1236ce78243f574bd5fd6ca7851fabf54123d196ea16b70777b94b57c9bb79"
+    },
+    {
+      "sourceBranch": "feat/sim-core-v3",
+      "sourceCommit": "dba16a53f2fee08301b48b70e4e9090eb637ff45",
+      "sourcePath": "js/data/buildings.js",
+      "bytes": 27368,
+      "sha256": "45b7d528b0fd17acd084064de1b0a74f4637e325d2d74157e880d2757bfcd562"
+    },
+    {
+      "sourceBranch": "feat/sim-core-v3",
+      "sourceCommit": "dba16a53f2fee08301b48b70e4e9090eb637ff45",
+      "sourcePath": "js/data/techs.js",
+      "bytes": 23873,
+      "sha256": "0326d1d8322abc3f59326f310cd48558e81fefac65c284b0b8586dc2615ad296"
+    },
+    {
+      "sourceBranch": "feat/sim-core-v3",
+      "sourceCommit": "dba16a53f2fee08301b48b70e4e9090eb637ff45",
+      "sourcePath": "js/data/mechanics.js",
+      "bytes": 48527,
+      "sha256": "0d6010b634ca861ae9c5a33348bc4e721622483bc16f55dd7660477d314264ff"
+    },
+    {
+      "sourceBranch": "feat/sim-core-v3",
+      "sourceCommit": "dba16a53f2fee08301b48b70e4e9090eb637ff45",
+      "sourcePath": "tools/balance_sim/invariants.test.js",
+      "bytes": 43060,
+      "sha256": "7204356230113e062de86c23ce4ee1a3fd50d74e0481d48194885acb4ee5c9db"
+    }
+  ],
+  "t2ReferenceFiles": [
+    {
+      "sourceBranch": "exp/render-lab-t1-t5",
+      "sourceCommit": "6076a9732e3e5227a8b30eeec51e8ff2930deb84",
+      "sourcePath": "exp_render_lab/modules/t2_construction_reveal.js",
+      "bytes": 27761,
+      "sha256": "d085b75288ec4caccc6d67facebea6b913b206d8f5c46d11371ca8dd01b00c3b",
+      "modePorted": "CLASSICAL_ONLY (uT2Style = 0.0)",
+      "adapterPath": "exp_visual_states_d/t2_classical_adapter.js",
+      "adapterSha256": "e78a547ae07b27d624275aa4b79fdc64b0156009ce2c48748f26576228327a2a"
+    }
+  ]
+}

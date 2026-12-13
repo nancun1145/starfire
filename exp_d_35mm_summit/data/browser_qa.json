@@ -1,0 +1,636 @@
+{
+  "generatedAtUtc": "2026-12-13T09:55:38.232672+00:00",
+  "browser": "Google Chrome (Playwright headless)",
+  "pageErrors": [],
+  "failedRequests": [],
+  "inBrowserRoundTrip": {
+    "passed": true,
+    "startEmptyHash": "a3a733c883cbf1ec4c0a8530f32f2e1a54cbab23c0e2c4f0dffba019413b7c86",
+    "returnEmptyHash": "a3a733c883cbf1ec4c0a8530f32f2e1a54cbab23c0e2c4f0dffba019413b7c86",
+    "completeFullFrameDiffVsOrigPx": 0,
+    "returnEmptyDiffVsStartPx": 0,
+    "simDispatchCount": 0,
+    "steps": [
+      {
+        "step": "step1_empty_start",
+        "sampleId": "C09_wonder_0pct",
+        "canvasRgbaSha256": "a3a733c883cbf1ec4c0a8530f32f2e1a54cbab23c0e2c4f0dffba019413b7c86",
+        "exteriorDiffVsOrigPx": 0,
+        "fullFrameDiffVsOrigPx": 17959,
+        "diffVsInitEmptyPx": 0,
+        "allLandmarksZeroDiff": true
+      },
+      {
+        "step": "step2_const_1pct",
+        "sampleId": "C10_wonder_1pct",
+        "canvasRgbaSha256": "2d52cd2fe6dc81cc3c31be35d94923c49d9998c0ec4c60aab2b5650fb3db810d",
+        "exteriorDiffVsOrigPx": 0,
+        "fullFrameDiffVsOrigPx": 18097,
+        "diffVsInitEmptyPx": 17581,
+        "allLandmarksZeroDiff": true
+      },
+      {
+        "step": "step3_const_25pct",
+        "sampleId": "C11_wonder_25pct",
+        "canvasRgbaSha256": "2d52cd2fe6dc81cc3c31be35d94923c49d9998c0ec4c60aab2b5650fb3db810d",
+        "exteriorDiffVsOrigPx": 0,
+        "fullFrameDiffVsOrigPx": 18097,
+        "diffVsInitEmptyPx": 17581,
+        "allLandmarksZeroDiff": true
+      },
+      {
+        "step": "step4_const_75pct",
+        "sampleId": "C12_wonder_75pct",
+        "canvasRgbaSha256": "2d52cd2fe6dc81cc3c31be35d94923c49d9998c0ec4c60aab2b5650fb3db810d",
+        "exteriorDiffVsOrigPx": 0,
+        "fullFrameDiffVsOrigPx": 18097,
+        "diffVsInitEmptyPx": 17581,
+        "allLandmarksZeroDiff": true
+      },
+      {
+        "step": "step5_complete",
+        "sampleId": "C13_wonder_100pct_complete",
+        "canvasRgbaSha256": "bfe81ecb740c310701ce0f47650987973b5e36dbe87ebb8c5613851e3251b9c4",
+        "exteriorDiffVsOrigPx": 0,
+        "fullFrameDiffVsOrigPx": 0,
+        "diffVsInitEmptyPx": 17959,
+        "allLandmarksZeroDiff": true
+      },
+      {
+        "step": "step6_return_empty",
+        "sampleId": "C09_wonder_0pct",
+        "canvasRgbaSha256": "a3a733c883cbf1ec4c0a8530f32f2e1a54cbab23c0e2c4f0dffba019413b7c86",
+        "exteriorDiffVsOrigPx": 0,
+        "fullFrameDiffVsOrigPx": 17959,
+        "diffVsInitEmptyPx": 0,
+        "allLandmarksZeroDiff": true
+      }
+    ]
+  },
+  "sampleChecks": {
+    "C09_wonder_0pct": {
+      "metrics": {
+        "sampleId": "C09_wonder_0pct",
+        "l3Allowed": true,
+        "targetMode": "SUMMIT_EMPTY",
+        "summitKey": "empty",
+        "renderedCanvasRgbaSha256": "a3a733c883cbf1ec4c0a8530f32f2e1a54cbab23c0e2c4f0dffba019413b7c86",
+        "snapshotSha256": "22a904a2a5b7aab4dd6aefbd378cb299aec879e2eac1edf8b653f9698d499c0f",
+        "diffs": {
+          "summitKey": "empty",
+          "exteriorDiffVsOrigPx": 0,
+          "exteriorMaxCh": 0,
+          "insideMaskDiffVsOrigPx": 17959,
+          "insideMaskMaxCh": 163,
+          "fullFrameDiffVsOrigPx": 17959,
+          "fullFrameDiffVsInitEmptyPx": 0,
+          "landmarkDiffs": {
+            "bridge": 0,
+            "railing": 0,
+            "braziers4": 0,
+            "jetty3": 0,
+            "furnaces": 0,
+            "water": 0,
+            "right_tower": 0,
+            "battlements_l": 0,
+            "battlements_r": 0,
+            "lower_col_roof": 0,
+            "lower_gate": 0,
+            "terraces": 0
+          },
+          "allLandmarksZeroDiff": true,
+          "legacyDId8OnlyAreaPx": 15570
+        }
+      },
+      "pickDomeCenter_545_160": {
+        "x": 545,
+        "y": 160,
+        "pickId": 0,
+        "inLockedMask": true,
+        "isWonder": false,
+        "label": "远景云天（不可拾取）"
+      },
+      "pickTerrace_545_198": {
+        "x": 545,
+        "y": 198,
+        "pickId": 5,
+        "inLockedMask": true,
+        "isWonder": false,
+        "label": "普通卫城空台（中心 S2 · 无奇观）"
+      },
+      "pickBridge_500_410": {
+        "x": 500,
+        "y": 410,
+        "pickId": 1,
+        "inLockedMask": false,
+        "isWonder": false,
+        "label": "河谷地形与岸坡"
+      }
+    },
+    "C10_wonder_1pct": {
+      "metrics": {
+        "sampleId": "C10_wonder_1pct",
+        "l3Allowed": true,
+        "targetMode": "SUMMIT_CONSTRUCTION",
+        "summitKey": "construction",
+        "renderedCanvasRgbaSha256": "2d52cd2fe6dc81cc3c31be35d94923c49d9998c0ec4c60aab2b5650fb3db810d",
+        "snapshotSha256": "4c13f38b6cd9d4aa0ab89259ada53095573be3364c50f9a11db85273fbfc3fb6",
+        "diffs": {
+          "summitKey": "construction",
+          "exteriorDiffVsOrigPx": 0,
+          "exteriorMaxCh": 0,
+          "insideMaskDiffVsOrigPx": 18097,
+          "insideMaskMaxCh": 155,
+          "fullFrameDiffVsOrigPx": 18097,
+          "fullFrameDiffVsInitEmptyPx": 17581,
+          "landmarkDiffs": {
+            "bridge": 0,
+            "railing": 0,
+            "braziers4": 0,
+            "jetty3": 0,
+            "furnaces": 0,
+            "water": 0,
+            "right_tower": 0,
+            "battlements_l": 0,
+            "battlements_r": 0,
+            "lower_col_roof": 0,
+            "lower_gate": 0,
+            "terraces": 0
+          },
+          "allLandmarksZeroDiff": true,
+          "legacyDId8OnlyAreaPx": 15570
+        }
+      },
+      "pickDomeCenter_545_160": {
+        "x": 545,
+        "y": 160,
+        "pickId": 8,
+        "inLockedMask": true,
+        "isWonder": true,
+        "label": "青铜奇观施工中（1% · 工程阶段 0/4 · 共用施工层 · 太阳阶梯塔代演）"
+      },
+      "pickTerrace_545_198": {
+        "x": 545,
+        "y": 198,
+        "pickId": 8,
+        "inLockedMask": true,
+        "isWonder": true,
+        "label": "青铜奇观施工中（1% · 工程阶段 0/4 · 共用施工层 · 太阳阶梯塔代演）"
+      },
+      "pickBridge_500_410": {
+        "x": 500,
+        "y": 410,
+        "pickId": 1,
+        "inLockedMask": false,
+        "isWonder": false,
+        "label": "河谷地形与岸坡"
+      }
+    },
+    "C11_wonder_25pct": {
+      "metrics": {
+        "sampleId": "C11_wonder_25pct",
+        "l3Allowed": true,
+        "targetMode": "SUMMIT_CONSTRUCTION",
+        "summitKey": "construction",
+        "renderedCanvasRgbaSha256": "2d52cd2fe6dc81cc3c31be35d94923c49d9998c0ec4c60aab2b5650fb3db810d",
+        "snapshotSha256": "91eac3aae917bca00d654898d5a9a0f772bdfad2e01614cadfa80fcfc5a5abf7",
+        "diffs": {
+          "summitKey": "construction",
+          "exteriorDiffVsOrigPx": 0,
+          "exteriorMaxCh": 0,
+          "insideMaskDiffVsOrigPx": 18097,
+          "insideMaskMaxCh": 155,
+          "fullFrameDiffVsOrigPx": 18097,
+          "fullFrameDiffVsInitEmptyPx": 17581,
+          "landmarkDiffs": {
+            "bridge": 0,
+            "railing": 0,
+            "braziers4": 0,
+            "jetty3": 0,
+            "furnaces": 0,
+            "water": 0,
+            "right_tower": 0,
+            "battlements_l": 0,
+            "battlements_r": 0,
+            "lower_col_roof": 0,
+            "lower_gate": 0,
+            "terraces": 0
+          },
+          "allLandmarksZeroDiff": true,
+          "legacyDId8OnlyAreaPx": 15570
+        }
+      },
+      "pickDomeCenter_545_160": {
+        "x": 545,
+        "y": 160,
+        "pickId": 8,
+        "inLockedMask": true,
+        "isWonder": true,
+        "label": "青铜奇观施工中（25% · 工程阶段 1/4 · 共用施工层 · 太阳阶梯塔代演）"
+      },
+      "pickTerrace_545_198": {
+        "x": 545,
+        "y": 198,
+        "pickId": 8,
+        "inLockedMask": true,
+        "isWonder": true,
+        "label": "青铜奇观施工中（25% · 工程阶段 1/4 · 共用施工层 · 太阳阶梯塔代演）"
+      },
+      "pickBridge_500_410": {
+        "x": 500,
+        "y": 410,
+        "pickId": 1,
+        "inLockedMask": false,
+        "isWonder": false,
+        "label": "河谷地形与岸坡"
+      }
+    },
+    "C12_wonder_75pct": {
+      "metrics": {
+        "sampleId": "C12_wonder_75pct",
+        "l3Allowed": true,
+        "targetMode": "SUMMIT_CONSTRUCTION",
+        "summitKey": "construction",
+        "renderedCanvasRgbaSha256": "2d52cd2fe6dc81cc3c31be35d94923c49d9998c0ec4c60aab2b5650fb3db810d",
+        "snapshotSha256": "de066ddf0bcea63ec1ead38698eb403a78a64708763985b1409051bec33afd94",
+        "diffs": {
+          "summitKey": "construction",
+          "exteriorDiffVsOrigPx": 0,
+          "exteriorMaxCh": 0,
+          "insideMaskDiffVsOrigPx": 18097,
+          "insideMaskMaxCh": 155,
+          "fullFrameDiffVsOrigPx": 18097,
+          "fullFrameDiffVsInitEmptyPx": 17581,
+          "landmarkDiffs": {
+            "bridge": 0,
+            "railing": 0,
+            "braziers4": 0,
+            "jetty3": 0,
+            "furnaces": 0,
+            "water": 0,
+            "right_tower": 0,
+            "battlements_l": 0,
+            "battlements_r": 0,
+            "lower_col_roof": 0,
+            "lower_gate": 0,
+            "terraces": 0
+          },
+          "allLandmarksZeroDiff": true,
+          "legacyDId8OnlyAreaPx": 15570
+        }
+      },
+      "pickDomeCenter_545_160": {
+        "x": 545,
+        "y": 160,
+        "pickId": 8,
+        "inLockedMask": true,
+        "isWonder": true,
+        "label": "青铜奇观施工中（75% · 工程阶段 3/4 · 共用施工层 · 太阳阶梯塔代演）"
+      },
+      "pickTerrace_545_198": {
+        "x": 545,
+        "y": 198,
+        "pickId": 8,
+        "inLockedMask": true,
+        "isWonder": true,
+        "label": "青铜奇观施工中（75% · 工程阶段 3/4 · 共用施工层 · 太阳阶梯塔代演）"
+      },
+      "pickBridge_500_410": {
+        "x": 500,
+        "y": 410,
+        "pickId": 1,
+        "inLockedMask": false,
+        "isWonder": false,
+        "label": "河谷地形与岸坡"
+      }
+    },
+    "C13_wonder_100pct_complete": {
+      "metrics": {
+        "sampleId": "C13_wonder_100pct_complete",
+        "l3Allowed": true,
+        "targetMode": "SUMMIT_COMPLETE",
+        "summitKey": "complete",
+        "renderedCanvasRgbaSha256": "bfe81ecb740c310701ce0f47650987973b5e36dbe87ebb8c5613851e3251b9c4",
+        "snapshotSha256": "d6e9b774c64f920b8e4f64715005e52085a1dcc79ee1b4caf1a7b8c732a62ee6",
+        "diffs": {
+          "summitKey": "complete",
+          "exteriorDiffVsOrigPx": 0,
+          "exteriorMaxCh": 0,
+          "insideMaskDiffVsOrigPx": 0,
+          "insideMaskMaxCh": 0,
+          "fullFrameDiffVsOrigPx": 0,
+          "fullFrameDiffVsInitEmptyPx": 17959,
+          "landmarkDiffs": {
+            "bridge": 0,
+            "railing": 0,
+            "braziers4": 0,
+            "jetty3": 0,
+            "furnaces": 0,
+            "water": 0,
+            "right_tower": 0,
+            "battlements_l": 0,
+            "battlements_r": 0,
+            "lower_col_roof": 0,
+            "lower_gate": 0,
+            "terraces": 0
+          },
+          "allLandmarksZeroDiff": true,
+          "legacyDId8OnlyAreaPx": 15570
+        }
+      },
+      "pickDomeCenter_545_160": {
+        "x": 545,
+        "y": 160,
+        "pickId": 8,
+        "inLockedMask": true,
+        "isWonder": true,
+        "label": "青铜奇观已落成（太阳阶梯塔实验代演 · 正式通海大灯塔待确认）"
+      },
+      "pickTerrace_545_198": {
+        "x": 545,
+        "y": 198,
+        "pickId": 8,
+        "inLockedMask": true,
+        "isWonder": true,
+        "label": "青铜奇观已落成（太阳阶梯塔实验代演 · 正式通海大灯塔待确认）"
+      },
+      "pickBridge_500_410": {
+        "x": 500,
+        "y": 410,
+        "pickId": 1,
+        "inLockedMask": false,
+        "isWonder": false,
+        "label": "河谷地形与岸坡"
+      }
+    },
+    "F07_fresh_era2_wonder_25pct": {
+      "metrics": {
+        "sampleId": "F07_fresh_era2_wonder_25pct",
+        "l3Allowed": true,
+        "targetMode": "SUMMIT_CONSTRUCTION",
+        "summitKey": "construction",
+        "renderedCanvasRgbaSha256": "2d52cd2fe6dc81cc3c31be35d94923c49d9998c0ec4c60aab2b5650fb3db810d",
+        "snapshotSha256": "cf84d561bc847630ff7e840ec277c4c835b25bfd5f4e0b5c65f9c90cd82dabcd",
+        "diffs": {
+          "summitKey": "construction",
+          "exteriorDiffVsOrigPx": 0,
+          "exteriorMaxCh": 0,
+          "insideMaskDiffVsOrigPx": 18097,
+          "insideMaskMaxCh": 155,
+          "fullFrameDiffVsOrigPx": 18097,
+          "fullFrameDiffVsInitEmptyPx": 17581,
+          "landmarkDiffs": {
+            "bridge": 0,
+            "railing": 0,
+            "braziers4": 0,
+            "jetty3": 0,
+            "furnaces": 0,
+            "water": 0,
+            "right_tower": 0,
+            "battlements_l": 0,
+            "battlements_r": 0,
+            "lower_col_roof": 0,
+            "lower_gate": 0,
+            "terraces": 0
+          },
+          "allLandmarksZeroDiff": true,
+          "legacyDId8OnlyAreaPx": 15570
+        }
+      },
+      "pickDomeCenter_545_160": {
+        "x": 545,
+        "y": 160,
+        "pickId": 8,
+        "inLockedMask": true,
+        "isWonder": true,
+        "label": "青铜奇观施工中（25% · 工程阶段 1/4 · 共用施工层 · 太阳阶梯塔代演）"
+      },
+      "pickTerrace_545_198": {
+        "x": 545,
+        "y": 198,
+        "pickId": 8,
+        "inLockedMask": true,
+        "isWonder": true,
+        "label": "青铜奇观施工中（25% · 工程阶段 1/4 · 共用施工层 · 太阳阶梯塔代演）"
+      },
+      "pickBridge_500_410": {
+        "x": 500,
+        "y": 410,
+        "pickId": 1,
+        "inLockedMask": false,
+        "isWonder": false,
+        "label": "河谷地形与岸坡"
+      }
+    },
+    "F08_fresh_era2_wonder_complete": {
+      "metrics": {
+        "sampleId": "F08_fresh_era2_wonder_complete",
+        "l3Allowed": true,
+        "targetMode": "SUMMIT_COMPLETE",
+        "summitKey": "complete",
+        "renderedCanvasRgbaSha256": "bfe81ecb740c310701ce0f47650987973b5e36dbe87ebb8c5613851e3251b9c4",
+        "snapshotSha256": "4509e3ab73e2899c57602ad90e09436eeaca2cd86b2d9a4d0bec50c054cdef4c",
+        "diffs": {
+          "summitKey": "complete",
+          "exteriorDiffVsOrigPx": 0,
+          "exteriorMaxCh": 0,
+          "insideMaskDiffVsOrigPx": 0,
+          "insideMaskMaxCh": 0,
+          "fullFrameDiffVsOrigPx": 0,
+          "fullFrameDiffVsInitEmptyPx": 17959,
+          "landmarkDiffs": {
+            "bridge": 0,
+            "railing": 0,
+            "braziers4": 0,
+            "jetty3": 0,
+            "furnaces": 0,
+            "water": 0,
+            "right_tower": 0,
+            "battlements_l": 0,
+            "battlements_r": 0,
+            "lower_col_roof": 0,
+            "lower_gate": 0,
+            "terraces": 0
+          },
+          "allLandmarksZeroDiff": true,
+          "legacyDId8OnlyAreaPx": 15570
+        }
+      },
+      "pickDomeCenter_545_160": {
+        "x": 545,
+        "y": 160,
+        "pickId": 8,
+        "inLockedMask": true,
+        "isWonder": true,
+        "label": "青铜奇观已落成（太阳阶梯塔实验代演 · 正式通海大灯塔待确认）"
+      },
+      "pickTerrace_545_198": {
+        "x": 545,
+        "y": 198,
+        "pickId": 8,
+        "inLockedMask": true,
+        "isWonder": true,
+        "label": "青铜奇观已落成（太阳阶梯塔实验代演 · 正式通海大灯塔待确认）"
+      },
+      "pickBridge_500_410": {
+        "x": 500,
+        "y": 410,
+        "pickId": 1,
+        "inLockedMask": false,
+        "isWonder": false,
+        "label": "河谷地形与岸坡"
+      }
+    },
+    "F05_fresh_era2_bronze_harbor_no_wonder": {
+      "metrics": {
+        "sampleId": "F05_fresh_era2_bronze_harbor_no_wonder",
+        "l3Allowed": false,
+        "targetMode": "L2_HOLD_STYLE_DOUBT",
+        "summitKey": "L2_FALLBACK",
+        "renderedCanvasRgbaSha256": "9f1fe57efeab5f2c9a950efc150010b85e68d49c8208a903acdac62df114b641",
+        "snapshotSha256": "0ba817c5a15192334ddf5b0672ea072541227c01351451005ec8b2143a49e8f2",
+        "diffs": null
+      },
+      "pickDomeCenter_545_160": {
+        "x": 545,
+        "y": 160,
+        "pickId": -1,
+        "label": "L2 安全回退视图（未进入 35mm L3）",
+        "isWonder": false
+      },
+      "pickTerrace_545_198": {
+        "x": 545,
+        "y": 198,
+        "pickId": -1,
+        "label": "L2 安全回退视图（未进入 35mm L3）",
+        "isWonder": false
+      },
+      "pickBridge_500_410": {
+        "x": 500,
+        "y": 410,
+        "pickId": -1,
+        "label": "L2 安全回退视图（未进入 35mm L3）",
+        "isWonder": false
+      }
+    },
+    "C07_case_B_wharf_s2_no_watermill": {
+      "metrics": {
+        "sampleId": "C07_case_B_wharf_s2_no_watermill",
+        "l3Allowed": false,
+        "targetMode": "L2_BLOCKED_MISSING_ZONES",
+        "summitKey": "L2_FALLBACK",
+        "renderedCanvasRgbaSha256": "e882865de371ab2362a7a506fd10725f93cc3cf1281532704f97bcd80ff1d819",
+        "snapshotSha256": "d7b5f67aac99ca45fdcfa3d16bf44f76114259d30c3e00cb0c6fa2b96284b61f",
+        "diffs": null
+      },
+      "pickDomeCenter_545_160": {
+        "x": 545,
+        "y": 160,
+        "pickId": -1,
+        "label": "L2 安全回退视图（未进入 35mm L3）",
+        "isWonder": false
+      },
+      "pickTerrace_545_198": {
+        "x": 545,
+        "y": 198,
+        "pickId": -1,
+        "label": "L2 安全回退视图（未进入 35mm L3）",
+        "isWonder": false
+      },
+      "pickBridge_500_410": {
+        "x": 500,
+        "y": 410,
+        "pickId": -1,
+        "label": "L2 安全回退视图（未进入 35mm L3）",
+        "isWonder": false
+      }
+    },
+    "F06_fresh_era2_watermill_s2_no_wharf": {
+      "metrics": {
+        "sampleId": "F06_fresh_era2_watermill_s2_no_wharf",
+        "l3Allowed": false,
+        "targetMode": "L2_BLOCKED_NO_WHARF",
+        "summitKey": "L2_FALLBACK",
+        "renderedCanvasRgbaSha256": "9fe01069162f1cf0874ce24359c34c2862414a93299898cb391f48b36b835af1",
+        "snapshotSha256": "fc6d63af53ce707d23607b4c4afb0230f04c1ee00a95e57c5cd4e1a785716e3b",
+        "diffs": null
+      },
+      "pickDomeCenter_545_160": {
+        "x": 545,
+        "y": 160,
+        "pickId": -1,
+        "label": "L2 安全回退视图（未进入 35mm L3）",
+        "isWonder": false
+      },
+      "pickTerrace_545_198": {
+        "x": 545,
+        "y": 198,
+        "pickId": -1,
+        "label": "L2 安全回退视图（未进入 35mm L3）",
+        "isWonder": false
+      },
+      "pickBridge_500_410": {
+        "x": 500,
+        "y": 410,
+        "pickId": -1,
+        "label": "L2 安全回退视图（未进入 35mm L3）",
+        "isWonder": false
+      }
+    }
+  },
+  "reloadReplayCheck": {
+    "preReloadEmptyHash": "a3a733c883cbf1ec4c0a8530f32f2e1a54cbab23c0e2c4f0dffba019413b7c86",
+    "postReloadEmptyHash": "a3a733c883cbf1ec4c0a8530f32f2e1a54cbab23c0e2c4f0dffba019413b7c86",
+    "pixelDiffAfterReloadPx": 0,
+    "simDispatchCountAfterReload": 0,
+    "passed": true
+  },
+  "multiResolutionCaptures": [
+    "shots/ui_1280x720_c09_empty.png",
+    "shots/pure_1280x720_c09_empty.png",
+    "shots/pure_1280x720_c11_const.png",
+    "shots/pure_1280x720_c13_complete.png",
+    "shots/ui_1920x1080_c11_const.png",
+    "shots/pure_1920x1080_c09_empty.png",
+    "shots/pure_1920x1080_c11_const.png",
+    "shots/pure_1920x1080_c13_complete.png"
+  ],
+  "replayVideo": {
+    "fps": 24,
+    "width": 1344,
+    "height": 756,
+    "writtenFrames": 288,
+    "decodedFrames": 288,
+    "durationSec": 12.0,
+    "bytes": 870712
+  },
+  "playbackVerification": {
+    "note": "离线编码 24 fps H.264 视频在无头 Chrome 中的 1.0× 原速播放校验，不代表实时游戏 GPU 帧率。",
+    "runs": [
+      {
+        "viewport": "1280x720",
+        "nominalDurationSec": 12.0,
+        "measuredWallSec": 12.011,
+        "ended": true,
+        "duration": 12,
+        "currentTime": 12,
+        "totalVideoFrames": 288,
+        "droppedVideoFrames": 0,
+        "corruptedVideoFrames": 0
+      },
+      {
+        "viewport": "1920x1080",
+        "nominalDurationSec": 12.0,
+        "measuredWallSec": 12.008,
+        "ended": true,
+        "duration": 12,
+        "currentTime": 12,
+        "totalVideoFrames": 288,
+        "droppedVideoFrames": 0,
+        "corruptedVideoFrames": 0
+      }
+    ]
+  },
+  "elapsedSec": 58.98,
+  "consoleCount": 1
+}

@@ -1,0 +1,477 @@
+{
+  "generatedAtUtc": "2026-12-13T09:50:22.939783+00:00",
+  "sourceInputs": {
+    "pinnedBranch": "exp/visual-states-d",
+    "pinnedCommit": "d350222a176836585f67b86a150e873ce919b9ac",
+    "l3_coherent_nb3.png": "450455226e03425f2413b771cb4ea950bde31931f573c6314630bbc737d1f8cb",
+    "l3_object_id.png": "2de9cc26577577491b52dc9623fdc9f8c933a7fac12727e5b812200b401b9db1",
+    "l3_depth_3d.png": "cfbb2a47af16e5b6a40276fb413a2f383929728be75e14a9e6abcff0187ea617",
+    "l3_water_mask_3d.png": "e099de09fac79eb0ca22122ed9f44d514a2c10741a3d2d152072a8b7458a1801"
+  },
+  "approvedSchemes": {
+    "empty": "E-B_roi576 (576x324 context ROI @ 2x + locked magenta mask)",
+    "construction": "C-D_roi_atmo (C-A 576x324 ROI + boundary guide + L2 ref -> atmospheric 292m black-floor refinement)",
+    "complete": "EXACT_ORIGINAL_RECOVERY (lossless extract from l3_coherent_nb3.png)"
+  },
+  "losslessReversibilityVerification": {
+    "emptyExteriorDiffVsOrigPx": 0,
+    "constructionExteriorDiffVsOrigPx": 0,
+    "completeExteriorDiffVsOrigPx": 0,
+    "completeFullFrameDiffVsOrigPx": 0,
+    "roundtripEmptyToConstToCompleteToEmptyDiffPx": 0,
+    "allZeroPixelContractsPassed": true,
+    "realPixelDiffInsideMask": {
+      "emptyVsOrigPx": 17959,
+      "emptyVsOrigMaxCh": 163,
+      "constVsOrigPx": 18097,
+      "constVsOrigMaxCh": 155,
+      "constVsEmptyPx": 17581,
+      "constVsEmptyMaxCh": 166
+    },
+    "platePixelSha256": {
+      "orig": "bfe81ecb740c310701ce0f47650987973b5e36dbe87ebb8c5613851e3251b9c4",
+      "empty_1": "a3a733c883cbf1ec4c0a8530f32f2e1a54cbab23c0e2c4f0dffba019413b7c86",
+      "construction": "2d52cd2fe6dc81cc3c31be35d94923c49d9998c0ec4c60aab2b5650fb3db810d",
+      "complete_restored": "bfe81ecb740c310701ce0f47650987973b5e36dbe87ebb8c5613851e3251b9c4",
+      "empty_roundtrip": "a3a733c883cbf1ec4c0a8530f32f2e1a54cbab23c0e2c4f0dffba019413b7c86",
+      "completeEqualsOrigBitForBit": true,
+      "emptyRoundtripEqualsStartBitForBit": true
+    }
+  },
+  "nonSummitProtectionLandmarks": {
+    "oblique_bridge_ID7_ID9": {
+      "bbox": [
+        129,
+        347,
+        1132,
+        587
+      ],
+      "diffEmptyPx": 0,
+      "diffConstructionPx": 0,
+      "diffCompletePx": 0,
+      "status": "PASS_0PX"
+    },
+    "bridge_parapet_railing_ID9": {
+      "bbox": [
+        129,
+        347,
+        1131,
+        503
+      ],
+      "diffEmptyPx": 0,
+      "diffConstructionPx": 0,
+      "diffCompletePx": 0,
+      "status": "PASS_0PX"
+    },
+    "four_bridge_braziers_12_15": {
+      "bbox": [
+        313,
+        329,
+        718,
+        394
+      ],
+      "diffEmptyPx": 0,
+      "diffConstructionPx": 0,
+      "diffCompletePx": 0,
+      "status": "PASS_0PX"
+    },
+    "three_near_jetty_posts_0_2": {
+      "bbox": [
+        338,
+        596,
+        410,
+        658
+      ],
+      "diffEmptyPx": 0,
+      "diffConstructionPx": 0,
+      "diffCompletePx": 0,
+      "status": "PASS_0PX"
+    },
+    "left_bank_furnaces_ID6": {
+      "bbox": [
+        0,
+        285,
+        406,
+        422
+      ],
+      "diffEmptyPx": 0,
+      "diffConstructionPx": 0,
+      "diffCompletePx": 0,
+      "status": "PASS_0PX"
+    },
+    "water_reflections_ID2": {
+      "bbox": [
+        0,
+        396,
+        1043,
+        755
+      ],
+      "diffEmptyPx": 0,
+      "diffConstructionPx": 0,
+      "diffCompletePx": 0,
+      "status": "PASS_0PX"
+    },
+    "right_watchtower_and_fire_16": {
+      "bbox": [
+        998,
+        232,
+        1145,
+        375
+      ],
+      "diffEmptyPx": 0,
+      "diffConstructionPx": 0,
+      "diffCompletePx": 0,
+      "status": "PASS_0PX"
+    },
+    "left_battlement_tower": {
+      "bbox": [
+        410,
+        184,
+        443,
+        208
+      ],
+      "diffEmptyPx": 0,
+      "diffConstructionPx": 0,
+      "diffCompletePx": 0,
+      "status": "PASS_0PX"
+    },
+    "right_battlement_tower": {
+      "bbox": [
+        653,
+        189,
+        688,
+        214
+      ],
+      "diffEmptyPx": 0,
+      "diffConstructionPx": 0,
+      "diffCompletePx": 0,
+      "status": "PASS_0PX"
+    },
+    "lower_colonnade_and_front_roof": {
+      "bbox": [
+        484,
+        208,
+        610,
+        240
+      ],
+      "diffEmptyPx": 0,
+      "diffConstructionPx": 0,
+      "diffCompletePx": 0,
+      "status": "PASS_0PX"
+    },
+    "lower_city_gate": {
+      "bbox": [
+        516,
+        236,
+        568,
+        282
+      ],
+      "diffEmptyPx": 0,
+      "diffConstructionPx": 0,
+      "diffCompletePx": 0,
+      "status": "PASS_0PX"
+    },
+    "midground_terraces_ID4": {
+      "bbox": [
+        513,
+        299,
+        955,
+        386
+      ],
+      "diffEmptyPx": 0,
+      "diffConstructionPx": 0,
+      "diffCompletePx": 0,
+      "status": "PASS_0PX"
+    }
+  },
+  "expC18StaticItemsIntact": {
+    "count": 18,
+    "allZeroPixelDiff": true,
+    "statusNote": "实验 C 标注的 18 处人物、货物与火光维持原状，明确尚未解决（本实验仅拆山顶奇观区）。",
+    "items": [
+      {
+        "tag": "01",
+        "bbox": [
+          858,
+          395,
+          895,
+          430
+        ],
+        "diffEmptyPx": 0,
+        "diffConstructionPx": 0,
+        "diffCompletePx": 0
+      },
+      {
+        "tag": "02",
+        "bbox": [
+          919,
+          418,
+          940,
+          441
+        ],
+        "diffEmptyPx": 0,
+        "diffConstructionPx": 0,
+        "diffCompletePx": 0
+      },
+      {
+        "tag": "03",
+        "bbox": [
+          583,
+          607,
+          613,
+          650
+        ],
+        "diffEmptyPx": 0,
+        "diffConstructionPx": 0,
+        "diffCompletePx": 0
+      },
+      {
+        "tag": "04",
+        "bbox": [
+          554,
+          643,
+          610,
+          652
+        ],
+        "diffEmptyPx": 0,
+        "diffConstructionPx": 0,
+        "diffCompletePx": 0
+      },
+      {
+        "tag": "05",
+        "bbox": [
+          727,
+          590,
+          756,
+          632
+        ],
+        "diffEmptyPx": 0,
+        "diffConstructionPx": 0,
+        "diffCompletePx": 0
+      },
+      {
+        "tag": "06",
+        "bbox": [
+          512,
+          609,
+          573,
+          646
+        ],
+        "diffEmptyPx": 0,
+        "diffConstructionPx": 0,
+        "diffCompletePx": 0
+      },
+      {
+        "tag": "07",
+        "bbox": [
+          594,
+          628,
+          720,
+          689
+        ],
+        "diffEmptyPx": 0,
+        "diffConstructionPx": 0,
+        "diffCompletePx": 0
+      },
+      {
+        "tag": "08",
+        "bbox": [
+          709,
+          607,
+          837,
+          678
+        ],
+        "diffEmptyPx": 0,
+        "diffConstructionPx": 0,
+        "diffCompletePx": 0
+      },
+      {
+        "tag": "09",
+        "bbox": [
+          627,
+          544,
+          754,
+          605
+        ],
+        "diffEmptyPx": 0,
+        "diffConstructionPx": 0,
+        "diffCompletePx": 0
+      },
+      {
+        "tag": "10",
+        "bbox": [
+          1121,
+          449,
+          1163,
+          490
+        ],
+        "diffEmptyPx": 0,
+        "diffConstructionPx": 0,
+        "diffCompletePx": 0
+      },
+      {
+        "tag": "11",
+        "bbox": [
+          748,
+          519,
+          922,
+          594
+        ],
+        "diffEmptyPx": 0,
+        "diffConstructionPx": 0,
+        "diffCompletePx": 0
+      },
+      {
+        "tag": "12",
+        "bbox": [
+          313,
+          332,
+          339,
+          375
+        ],
+        "diffEmptyPx": 0,
+        "diffConstructionPx": 0,
+        "diffCompletePx": 0
+      },
+      {
+        "tag": "13",
+        "bbox": [
+          391,
+          329,
+          419,
+          361
+        ],
+        "diffEmptyPx": 0,
+        "diffConstructionPx": 0,
+        "diffCompletePx": 0
+      },
+      {
+        "tag": "14",
+        "bbox": [
+          613,
+          341,
+          656,
+          394
+        ],
+        "diffEmptyPx": 0,
+        "diffConstructionPx": 0,
+        "diffCompletePx": 0
+      },
+      {
+        "tag": "15",
+        "bbox": [
+          678,
+          346,
+          718,
+          385
+        ],
+        "diffEmptyPx": 0,
+        "diffConstructionPx": 0,
+        "diffCompletePx": 0
+      },
+      {
+        "tag": "16",
+        "bbox": [
+          1023,
+          232,
+          1074,
+          280
+        ],
+        "diffEmptyPx": 0,
+        "diffConstructionPx": 0,
+        "diffCompletePx": 0
+      },
+      {
+        "tag": "17",
+        "bbox": [
+          740,
+          516,
+          810,
+          555
+        ],
+        "diffEmptyPx": 0,
+        "diffConstructionPx": 0,
+        "diffCompletePx": 0
+      },
+      {
+        "tag": "18",
+        "bbox": [
+          503,
+          578,
+          523,
+          645
+        ],
+        "diffEmptyPx": 0,
+        "diffConstructionPx": 0,
+        "diffCompletePx": 0
+      }
+    ]
+  },
+  "channelsByState": {
+    "empty": {
+      "skylineCutoutFile": "layers/summit_empty_skyline_cutout.png",
+      "solidPixelsInsideMask": 2248,
+      "skyPixelsInsideMask": 15931,
+      "pickingIdFile": "layers/summit_empty_picking_id.png",
+      "wonderId8PickablePixels": 0,
+      "depthChannel": {
+        "status": "ESTIMATED_PROXY_ONLY_NO_TRUE_3D_REBAKE",
+        "file": "layers/summit_empty_depth_estimated.png",
+        "skyPixelsClearedFromOldDomeDepth": 5681,
+        "solidPixelsUsingEstimated292mProxy": 2248,
+        "estimatedSummitRaw16": 12932,
+        "estimatedSummitMeters": 292.16,
+        "note": "缺真实 3D 重烘底层深度数据：清出的天空像素已归零为远景无穷远(468.76m)，严禁沿用旧成品穹顶与火盆深度；新绘空台/施工架体像素统一按 292.16m 估算平面深度占位，位于前排城垛/柱廊(~272m)之后、远山天空(468.76m)之前。"
+      }
+    },
+    "construction": {
+      "skylineCutoutFile": "layers/summit_construction_skyline_cutout.png",
+      "solidPixelsInsideMask": 9849,
+      "skyPixelsInsideMask": 8330,
+      "pickingIdFile": "layers/summit_construction_picking_id.png",
+      "wonderId8PickablePixels": 9849,
+      "depthChannel": {
+        "status": "ESTIMATED_PROXY_ONLY_NO_TRUE_3D_REBAKE",
+        "file": "layers/summit_construction_depth_estimated.png",
+        "skyPixelsClearedFromOldDomeDepth": 830,
+        "solidPixelsUsingEstimated292mProxy": 9849,
+        "estimatedSummitRaw16": 12932,
+        "estimatedSummitMeters": 292.16,
+        "note": "缺真实 3D 重烘底层深度数据：清出的天空像素已归零为远景无穷远(468.76m)，严禁沿用旧成品穹顶与火盆深度；新绘空台/施工架体像素统一按 292.16m 估算平面深度占位，位于前排城垛/柱廊(~272m)之后、远山天空(468.76m)之前。"
+      }
+    },
+    "complete": {
+      "skylineCutoutFile": "layers/summit_complete_skyline_cutout.png",
+      "solidPixelsInsideMask": 8534,
+      "skyPixelsInsideMask": 9645,
+      "pickingIdFile": "layers/summit_complete_picking_id.png",
+      "wonderId8PickablePixels": 8534,
+      "depthChannel": {
+        "status": "TRUE_ORIGINAL_3D_DEPTH_WITH_PROXY_CAVEAT",
+        "file": "../exp_visual_states_d/assets_ro/exp_ai_pipeline/exp1_l2_to_l3/l3_depth_3d.png",
+        "note": "复原原画成品，直接复用原始 35mm l3_depth_3d.png（注：原始代理深度未含日芒与烟柱）。"
+      }
+    }
+  },
+  "emissiveAndWarmBounceAudit": {
+    "note": "35mm L3 原画无独立自发光贴图通道（烘入 RGB）。以下以 RGB 实像素统计山顶蒙版内高亮暖金/火光烘入像素退场情况；桥上四盆火(12-15)、右塔火(16)、左岸铸炉(ID 6)严格保持 0 px 变化。",
+    "insideMaskHighChromaGoldFirePx": {
+      "complete_original": 24,
+      "empty_summit": 0,
+      "construction_summit": 0
+    },
+    "insideMaskWarmHighlightPx": {
+      "complete_original": 91,
+      "empty_summit": 0,
+      "construction_summit": 14
+    }
+  },
+  "layerFileSha256": {
+    "layers/summit_empty_layer.png": "b0be3d6f0bac214bbef24b9b742b2ad6cfb801d9ad7f68575acbd47b80b85a9e",
+    "layers/summit_empty_crop.png": "d4e9f07b82c186aec67d6e7c43b642007e6219a160e06596921c4643fea2f060",
+    "layers/summit_construction_layer.png": "433ce8f823bb1d94c4cab7ee9f0528d35f00822879ace7ce9f55ba245c9ab6e1",
+    "layers/summit_construction_crop.png": "9f8f8ee97cdbfb1329ef629b57c361f2d2d6e0e66b10b0489334d34ca30a091a",
+    "layers/summit_complete_layer.png": "da05b8ee5e0ef3aafed780cf4d840170494be9cdb944d1bfb7b4c3e510e84ba3",
+    "layers/summit_complete_crop.png": "5cf18d0b904b19df6c2be0b505dc9f10474c7339d30cac4dc762e01ae6ae5cfc"
+  }
+}

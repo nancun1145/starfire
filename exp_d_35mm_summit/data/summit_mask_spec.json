@@ -1,0 +1,122 @@
+{
+  "lockedAtUtc": "2026-12-13T09:38:00Z",
+  "canvasSize": [
+    1344,
+    756
+  ],
+  "referenceGuideBoxFromBrief": [
+    465,
+    98,
+    640,
+    216
+  ],
+  "polygonVertices": [
+    [
+      455,
+      130
+    ],
+    [
+      478,
+      114
+    ],
+    [
+      510,
+      100
+    ],
+    [
+      548,
+      98
+    ],
+    [
+      588,
+      100
+    ],
+    [
+      622,
+      116
+    ],
+    [
+      647,
+      134
+    ],
+    [
+      648,
+      158
+    ],
+    [
+      643,
+      178
+    ],
+    [
+      640,
+      192
+    ],
+    [
+      632,
+      197
+    ],
+    [
+      618,
+      201
+    ],
+    [
+      606,
+      205
+    ],
+    [
+      596,
+      207
+    ],
+    [
+      542,
+      207
+    ],
+    [
+      494,
+      206
+    ],
+    [
+      482,
+      200
+    ],
+    [
+      468,
+      194
+    ],
+    [
+      460,
+      187
+    ],
+    [
+      455,
+      174
+    ]
+  ],
+  "maskBbox": [
+    455,
+    98,
+    648,
+    207
+  ],
+  "maskWidth": 194,
+  "maskHeight": 110,
+  "editablePixelCount": 18179,
+  "editableAreaPct": 1.7892,
+  "protectedExteriorPixelCount": 997885,
+  "objectIdOverlap": {
+    "0": 10323,
+    "8": 7856
+  },
+  "id8TotalPixels": 15570,
+  "id8InsideMaskPixels": 7856,
+  "id8BelowMaskPixels": 7714,
+  "maskPixelsOutsideId8": 10323,
+  "expC18StaticItemOverlaps": [],
+  "foregroundGuardOverlapPx": 0,
+  "whyId8BelowY207Excluded": "l3_object_id.png ID 8 was rasterized from a coarse 3D proxy mesh (15,570 px, y=125..249) that missed sun rays (y=112..124) & brazier smoke plumes (x=456..490, 604..646) while bundling the lower center-S2 colonnade (y=208..239), side ramps, and a foreground civilian house roof (x=485..506, y=219..238) into ID 8. The locked summit mask traces the true visual boundary of the upper sanctuary, dome, sun rays, 3 braziers, flames, smoke, and upper cast shadows while preserving the lower colonnade cornice, both battlement towers, front roofs, lower gate, and terraces.",
+  "hashes": {
+    "summit_master_mask.png": "82d21387c79097d62fef247a0ea42b707381f8bab2d8925f8b1998b03517a41f",
+    "summit_complete_layer.png": "da05b8ee5e0ef3aafed780cf4d840170494be9cdb944d1bfb7b4c3e510e84ba3",
+    "foreground_occlusion_guard_mask.png": "8b1d5b3a5132c4023746fe6397a348f703df09a9138be1df4eb26816a9d0a88f"
+  }
+}
