@@ -1,0 +1,11 @@
+{
+  "generatedNote": "Blind comparison answer key. Do NOT display route names on ab_blind_comparison_unlabeled.png.",
+  "slotX": "route_b",
+  "slotY": "route_a",
+  "roiCrop": [
+    0,
+    245,
+    480,
+    455
+  ]
+}

@@ -1,0 +1,1618 @@
+{
+  "generatedAtUtc": "2026-12-13T11:58:58.057Z",
+  "sourceSamplesFile": "exp_visual_states_d/data/d1_samples.json",
+  "sourceSamplesSha256": "c035f80ae11ee4bc9f17ad51609da600c57f9b08e74236d8b9d48e0367cbf183",
+  "totalRealSamples": 61,
+  "zeroMutationVerified": true,
+  "simDispatchCount": 0,
+  "defaultNoParamSampleId": "C09_wonder_0pct",
+  "counts": {
+    "ACTUAL_ALLOWED": 8,
+    "CONSERVATIVE_FALLBACK": 40,
+    "UNCOVERED": 12,
+    "ERROR_BLOCKED_REAL": 1,
+    "ERROR_BLOCKED_NEGATIVE_TESTS": 5
+  },
+  "actualAllowedBreakdown": {
+    "dOriginal3": [
+      "C13_wonder_100pct_complete",
+      "F08_fresh_era2_wonder_complete",
+      "H04_c_art_all_s2_demo"
+    ],
+    "summitUnlocked5": [
+      "C09_wonder_0pct",
+      "C10_wonder_1pct",
+      "C11_wonder_25pct",
+      "C12_wonder_75pct",
+      "F07_fresh_era2_wonder_25pct"
+    ],
+    "foundryNewlyUnlockedCleanL3": 0,
+    "foundryMovedFromStructuralBlockedToStyleDoubtHold": [
+      "F12_fresh_industry_s0_river_s2",
+      "F16_fresh_industry_s1_lumber_only_river_s2"
+    ],
+    "foundryLocalMappingVerifiedButQFMissing": [
+      "C14_river_s2_industry_s0",
+      "C15_river_s2_industry_s1_lumber_only",
+      "C16_river_s2_industry_s2_no_smelter",
+      "C19_order_AB"
+    ],
+    "artDemoOnlyInAllowed": [
+      "H04_c_art_all_s2_demo"
+    ]
+  },
+  "buckets": {
+    "ACTUAL_ALLOWED": [
+      "F07_fresh_era2_wonder_25pct",
+      "F08_fresh_era2_wonder_complete",
+      "C09_wonder_0pct",
+      "C10_wonder_1pct",
+      "C11_wonder_25pct",
+      "C12_wonder_75pct",
+      "C13_wonder_100pct_complete",
+      "H04_c_art_all_s2_demo"
+    ],
+    "CONSERVATIVE_FALLBACK": [
+      "F05_fresh_era2_bronze_harbor_no_wonder",
+      "F06_fresh_era2_watermill_s2_no_wharf",
+      "F09_fresh_center_s1_wonder_s1",
+      "F10_fresh_center_s1_wonder_s2",
+      "F12_fresh_industry_s0_river_s2",
+      "F16_fresh_industry_s1_lumber_only_river_s2",
+      "C01_river_locked_s0",
+      "C02_barter_law_no_facility_s0",
+      "C03_first_barter_post_s1",
+      "C04_era_jump_only_zero_buildings",
+      "C05_reload_roundtrip_check",
+      "C06_case_A_watermill_s2_no_wharf",
+      "C07_case_B_wharf_s2_no_watermill",
+      "C08_river_s1_with_harbor_wharf",
+      "C14_river_s2_industry_s0",
+      "C15_river_s2_industry_s1_lumber_only",
+      "C16_river_s2_industry_s2_no_smelter",
+      "C17_center_s0_wonder_s1_conflict",
+      "C18_center_s1_wonder_s2_conflict",
+      "C19_order_AB",
+      "C20_order_BA",
+      "C21_order_reload",
+      "M1_c0_w0",
+      "M1_c0_w1",
+      "M1_c0_w2",
+      "M1_c1_w0",
+      "M1_c1_w1",
+      "M1_c1_w2",
+      "M1_c2_w0",
+      "M1_c2_w1",
+      "M1_c2_w2",
+      "M2_r0_i0",
+      "M2_r0_i1",
+      "M2_r0_i2",
+      "M2_r1_i0",
+      "M2_r1_i1",
+      "M2_r1_i2",
+      "M2_r2_i0",
+      "M2_r2_i1",
+      "M2_r2_i2"
+    ],
+    "UNCOVERED": [
+      "F01_fresh_era1_day0",
+      "F02_fresh_era1_lumber_only",
+      "F03_fresh_era1_barter_law_no_facility",
+      "F04_fresh_era1_first_barter_post",
+      "F11_fresh_industry_s0_river_s1",
+      "F13_fresh_industry_s2_river_s0",
+      "F14_fresh_industry_s2_river_s1",
+      "F15_fresh_industry_s1_river_s1",
+      "C22_academy_and_other_wonders",
+      "C23_aquatic_ocean_bronze",
+      "H02_unsupported_habitat_volcanic",
+      "H03_unsupported_era_future"
+    ],
+    "ERROR_BLOCKED": [
+      "H01_malformed_missing_fields"
+    ]
+  },
+  "negativeTests": [
+    {
+      "queryId": "DOES_NOT_EXIST_999",
+      "label": "显式不存在的样本 ID",
+      "bucket": "ERROR_BLOCKED",
+      "status": "REJECT_UNKNOWN_SAMPLE_ID",
+      "l3Allowed": false,
+      "neverRedirectedToC09": true,
+      "reason": "安全阻断：未收录样本 ID \"DOES_NOT_EXIST_999\"。已修复旧版 summit_app.js:187-189 偷偷回退至 C09 的缺陷，拒绝显示任何城邦或炉区画面。"
+    },
+    {
+      "queryId": "",
+      "label": "显式空字符串 ID (?sample=)",
+      "bucket": "ERROR_BLOCKED",
+      "status": "REJECT_UNKNOWN_SAMPLE_ID",
+      "l3Allowed": false,
+      "neverRedirectedToC09": true,
+      "reason": "安全阻断：未收录样本 ID \"(空字符串)\"。已修复旧版 summit_app.js:187-189 偷偷回退至 C09 的缺陷，拒绝显示任何城邦或炉区画面。"
+    },
+    {
+      "queryId": "NEG_C13_UNKNOWN_VERSION",
+      "label": "C13 副本改未知版本 (9.9.9-unknown)",
+      "bucket": "ERROR_BLOCKED",
+      "status": "REJECT_UNKNOWN_SCHEMA_VERSION",
+      "l3Allowed": false,
+      "neverRedirectedToC09": true,
+      "reason": "不支持的快照版本 schemaVersion=\"9.9.9-unknown\"（仅接受 \"3.0.0\"），已安全阻断，绝不偷偷回退至 C09 或满建图。"
+    },
+    {
+      "queryId": "NEG_C13_EMPTY_ERA_STYLE",
+      "label": "C13 副本清空 zoneEraStyle ({})",
+      "bucket": "ERROR_BLOCKED",
+      "status": "REJECT_EMPTY_ERA_STYLE",
+      "l3Allowed": false,
+      "neverRedirectedToC09": true,
+      "reason": "快照 zoneEraStyle 为空对象 {}（样式字段被清空），无法判断各区时代样式，已安全阻断。"
+    },
+    {
+      "queryId": "NEG_C13_FARM_LOCKED",
+      "label": "C13 副本撤掉 farm 解锁",
+      "bucket": "ERROR_BLOCKED",
+      "status": "REJECT_UNLOCK_STAGE_CONTRADICTION",
+      "l3Allowed": false,
+      "neverRedirectedToC09": true,
+      "reason": "区位解锁与建设阶段矛盾：farm（zoneStages.farm=2 但未在 unlockedZones 中解锁）。已安全阻断，绝不放行 35mm L3 或偷补解锁状态。"
+    }
+  ],
+  "samples": [
+    {
+      "id": "F01_fresh_era1_day0",
+      "title": "开局初始荒野 (Era 1 · 全 S0)",
+      "category": "fresh_reachable",
+      "bucket": "UNCOVERED",
+      "status": "UNCOVERED_ERA1",
+      "l3Allowed": false,
+      "l2Allowed": false,
+      "isArtDemoOnly": false,
+      "summitTarget": null,
+      "foundryTarget": null,
+      "firingFieldStatus": "NOT_APPLICABLE",
+      "coverageSource": "NONE",
+      "localFoundryState": "bare",
+      "weatherSeasonNote": "sunny / spring",
+      "blockedLeaks": [
+        "Era 1（石器时代）暂无 Style E 石器画稿，禁止加载青铜时代 35mm L3 或满建画面。"
+      ],
+      "styleDoubts": [],
+      "reason": "Era 1（石器时代）暂无 Style E 石器画稿，禁止加载青铜时代 35mm L3 或满建画面。"
+    },
+    {
+      "id": "F02_fresh_era1_lumber_only",
+      "title": "真实开局：仅有伐木林营 (industry S1 · 无窑无炉)",
+      "category": "fresh_reachable",
+      "bucket": "UNCOVERED",
+      "status": "UNCOVERED_ERA1",
+      "l3Allowed": false,
+      "l2Allowed": false,
+      "isArtDemoOnly": false,
+      "summitTarget": null,
+      "foundryTarget": null,
+      "firingFieldStatus": "NOT_APPLICABLE",
+      "coverageSource": "NONE",
+      "localFoundryState": "woodcraft",
+      "weatherSeasonNote": "cloudy / winter",
+      "blockedLeaks": [
+        "Era 1（石器时代）暂无 Style E 石器画稿，禁止加载青铜时代 35mm L3 或满建画面。"
+      ],
+      "styleDoubts": [],
+      "reason": "Era 1（石器时代）暂无 Style E 石器画稿，禁止加载青铜时代 35mm L3 或满建画面。"
+    },
+    {
+      "id": "F03_fresh_era1_barter_law_no_facility",
+      "title": "真实开局：已研 barter_law 但河港无设施 (river 解锁 · S0)",
+      "category": "fresh_reachable",
+      "bucket": "UNCOVERED",
+      "status": "UNCOVERED_ERA1",
+      "l3Allowed": false,
+      "l2Allowed": false,
+      "isArtDemoOnly": false,
+      "summitTarget": null,
+      "foundryTarget": null,
+      "firingFieldStatus": "NOT_APPLICABLE",
+      "coverageSource": "NONE",
+      "localFoundryState": "kiln_only_uncovered",
+      "weatherSeasonNote": "sunny / summer",
+      "blockedLeaks": [
+        "Era 1（石器时代）暂无 Style E 石器画稿，禁止加载青铜时代 35mm L3 或满建画面。"
+      ],
+      "styleDoubts": [],
+      "reason": "Era 1（石器时代）暂无 Style E 石器画稿，禁止加载青铜时代 35mm L3 或满建画面。"
+    },
+    {
+      "id": "F04_fresh_era1_first_barter_post",
+      "title": "真实开局：首座易物商栈 (river S1 · 无货港)",
+      "category": "fresh_reachable",
+      "bucket": "UNCOVERED",
+      "status": "UNCOVERED_ERA1",
+      "l3Allowed": false,
+      "l2Allowed": false,
+      "isArtDemoOnly": false,
+      "summitTarget": null,
+      "foundryTarget": null,
+      "firingFieldStatus": "NOT_APPLICABLE",
+      "coverageSource": "NONE",
+      "localFoundryState": "kiln_only_uncovered",
+      "weatherSeasonNote": "sunny / summer",
+      "blockedLeaks": [
+        "Era 1（石器时代）暂无 Style E 石器画稿，禁止加载青铜时代 35mm L3 或满建画面。"
+      ],
+      "styleDoubts": [],
+      "reason": "Era 1（石器时代）暂无 Style E 石器画稿，禁止加载青铜时代 35mm L3 或满建画面。"
+    },
+    {
+      "id": "F05_fresh_era2_bronze_harbor_no_wonder",
+      "title": "★优先对照 1：有河港、没有奇观 (真实开局可达)",
+      "category": "fresh_reachable",
+      "bucket": "CONSERVATIVE_FALLBACK",
+      "status": "CONSERVATIVE_FALLBACK_L2_STYLE_DOUBT",
+      "l3Allowed": false,
+      "l2Allowed": true,
+      "isArtDemoOnly": false,
+      "summitTarget": null,
+      "foundryTarget": null,
+      "firingFieldStatus": "DEMO_ONLY_NO_SIM_FIRING_FIELD",
+      "coverageSource": "L2_STYLE_HOLD",
+      "localFoundryState": "furnace_present",
+      "weatherSeasonNote": "快照气候 storm/winter（35mm 原画为晴朗暖阳黄昏，存在气候/季节画面差异注记）",
+      "blockedLeaks": [],
+      "styleDoubts": [
+        "center.zoneEraStyle=1（35mm 原画已烘入 Era 2 青铜样式）",
+        "farm.zoneEraStyle=1（35mm 原画已烘入 Era 2 青铜样式）",
+        "quarry.zoneEraStyle=1（35mm 原画已烘入 Era 2 青铜样式）"
+      ],
+      "reason": "结构齐备但存在跨时代样式疑点(center.zoneEraStyle=1（35mm 原画已烘入 Era 2 青铜样式）、farm.zoneEraStyle=1（35mm 原画已烘入 Era 2 青铜样式）、quarry.zoneEraStyle=1（35mm 原画已烘入 Era 2 青铜样式）)及气候(storm/winter)，保持 L2 保守回退。"
+    },
+    {
+      "id": "F07_fresh_era2_wonder_25pct",
+      "title": "★优先对照 3：奇观施工中 (真实开局可达 · S1)",
+      "category": "fresh_reachable",
+      "bucket": "ACTUAL_ALLOWED",
+      "status": "ALLOWED_L3_35MM",
+      "l3Allowed": true,
+      "l2Allowed": true,
+      "isArtDemoOnly": false,
+      "summitTarget": "construction",
+      "foundryTarget": "lit",
+      "firingFieldStatus": "DEMO_ONLY_NO_SIM_FIRING_FIELD",
+      "coverageSource": "SUMMIT_UNLOCKED_5",
+      "localFoundryState": "furnace_present",
+      "weatherSeasonNote": "快照气候 sunny/summer（35mm 原画为晴朗暖阳黄昏，存在气候/季节画面差异注记）",
+      "blockedLeaks": [],
+      "styleDoubts": [],
+      "reason": "满足全部 35mm 门控条件：Q/F/C/R/I 均 S2 且 eraStyle=2 + harbor_wharf + bronze_smelter；山顶施工中 (25% · 阶段 1/4)（停火/点火属视觉演示，快照无点火字段）。"
+    },
+    {
+      "id": "F08_fresh_era2_wonder_complete",
+      "title": "真实开局：青铜奇观落成 (rank=1, pct=0 · S2)",
+      "category": "fresh_reachable",
+      "bucket": "ACTUAL_ALLOWED",
+      "status": "ALLOWED_L3_35MM",
+      "l3Allowed": true,
+      "l2Allowed": true,
+      "isArtDemoOnly": false,
+      "summitTarget": "complete",
+      "foundryTarget": "lit",
+      "firingFieldStatus": "DEMO_ONLY_NO_SIM_FIRING_FIELD",
+      "coverageSource": "D_ORIGINAL_3",
+      "localFoundryState": "furnace_present",
+      "weatherSeasonNote": "快照气候 drought/summer（35mm 原画为晴朗暖阳黄昏，存在气候/季节画面差异注记）",
+      "blockedLeaks": [],
+      "styleDoubts": [],
+      "reason": "满足全部 35mm 门控条件：Q/F/C/R/I 均 S2 且 eraStyle=2 + harbor_wharf + bronze_smelter；山顶完工 (complete)（停火/点火属视觉演示，快照无点火字段）。"
+    },
+    {
+      "id": "F06_fresh_era2_watermill_s2_no_wharf",
+      "title": "★优先对照 2：水磨让河港区成型、没有货港 (真实开局可达)",
+      "category": "fresh_reachable",
+      "bucket": "CONSERVATIVE_FALLBACK",
+      "status": "CONSERVATIVE_FALLBACK_L2_WATERMILL_NO_WHARF",
+      "l3Allowed": false,
+      "l2Allowed": true,
+      "isArtDemoOnly": false,
+      "summitTarget": null,
+      "foundryTarget": null,
+      "firingFieldStatus": "DEMO_ONLY_NO_SIM_FIRING_FIELD",
+      "coverageSource": "L2_FALLBACK",
+      "localFoundryState": "furnace_present",
+      "weatherSeasonNote": "快照气候 storm/winter（35mm 原画为晴朗暖阳黄昏，存在气候/季节画面差异注记）",
+      "blockedLeaks": [
+        "river=S2 但仅由水磨达成，缺少 harbor_wharf（例 A 禁入 35mm 货港与装船）"
+      ],
+      "styleDoubts": [
+        "river.zoneEraStyle=1（35mm 原画已烘入 Era 2 青铜样式）"
+      ],
+      "reason": "保守回退至 L2（阻断 35mm L3）：river=S2 但仅由水磨达成，缺少 harbor_wharf（例 A 禁入 35mm 货港与装船）。"
+    },
+    {
+      "id": "F09_fresh_center_s1_wonder_s1",
+      "title": "真实开局可达证明：center S1 + wonder_bronze S1",
+      "category": "fresh_reachable",
+      "bucket": "CONSERVATIVE_FALLBACK",
+      "status": "CONSERVATIVE_FALLBACK_L2_STRUCTURAL_GAP",
+      "l3Allowed": false,
+      "l2Allowed": true,
+      "isArtDemoOnly": false,
+      "summitTarget": null,
+      "foundryTarget": null,
+      "firingFieldStatus": "DEMO_ONLY_NO_SIM_FIRING_FIELD",
+      "coverageSource": "L2_FALLBACK",
+      "localFoundryState": "furnace_present",
+      "weatherSeasonNote": "快照气候 drought/summer（35mm 原画为晴朗暖阳黄昏，存在气候/季节画面差异注记）",
+      "blockedLeaks": [
+        "center=S1（35mm 中远景已烘入 S2 卫城石墙）"
+      ],
+      "styleDoubts": [],
+      "reason": "保守回退至 L2（阻断 35mm L3）：center=S1（35mm 中远景已烘入 S2 卫城石墙）。"
+    },
+    {
+      "id": "F10_fresh_center_s1_wonder_s2",
+      "title": "真实开局可达证明：center S1 + wonder_bronze S2",
+      "category": "fresh_reachable",
+      "bucket": "CONSERVATIVE_FALLBACK",
+      "status": "CONSERVATIVE_FALLBACK_L2_STRUCTURAL_GAP",
+      "l3Allowed": false,
+      "l2Allowed": true,
+      "isArtDemoOnly": false,
+      "summitTarget": null,
+      "foundryTarget": null,
+      "firingFieldStatus": "DEMO_ONLY_NO_SIM_FIRING_FIELD",
+      "coverageSource": "L2_FALLBACK",
+      "localFoundryState": "furnace_present",
+      "weatherSeasonNote": "快照气候 drought/summer（35mm 原画为晴朗暖阳黄昏，存在气候/季节画面差异注记）",
+      "blockedLeaks": [
+        "center=S1（35mm 中远景已烘入 S2 卫城石墙）"
+      ],
+      "styleDoubts": [],
+      "reason": "保守回退至 L2（阻断 35mm L3）：center=S1（35mm 中远景已烘入 S2 卫城石墙）。"
+    },
+    {
+      "id": "F11_fresh_industry_s0_river_s1",
+      "title": "真实开局可达证明：industry S0 + river S1",
+      "category": "fresh_reachable",
+      "bucket": "UNCOVERED",
+      "status": "UNCOVERED_ERA1",
+      "l3Allowed": false,
+      "l2Allowed": false,
+      "isArtDemoOnly": false,
+      "summitTarget": null,
+      "foundryTarget": null,
+      "firingFieldStatus": "NOT_APPLICABLE",
+      "coverageSource": "NONE",
+      "localFoundryState": "bare",
+      "weatherSeasonNote": "sunny / spring",
+      "blockedLeaks": [
+        "Era 1（石器时代）暂无 Style E 石器画稿，禁止加载青铜时代 35mm L3 或满建画面。"
+      ],
+      "styleDoubts": [],
+      "reason": "Era 1（石器时代）暂无 Style E 石器画稿，禁止加载青铜时代 35mm L3 或满建画面。"
+    },
+    {
+      "id": "F12_fresh_industry_s0_river_s2",
+      "title": "真实开局可达证明：industry S0 + river S2 (有货港、零铸炉)",
+      "category": "fresh_reachable",
+      "bucket": "CONSERVATIVE_FALLBACK",
+      "status": "CONSERVATIVE_FALLBACK_L2_STYLE_DOUBT_AFTER_FOUNDRY",
+      "l3Allowed": false,
+      "l2Allowed": true,
+      "isArtDemoOnly": false,
+      "summitTarget": null,
+      "foundryTarget": null,
+      "firingFieldStatus": "NOT_APPLICABLE_NO_FURNACE",
+      "coverageSource": "L2_STYLE_HOLD",
+      "localFoundryState": "bare",
+      "weatherSeasonNote": "快照气候 cloudy/winter（35mm 原画为晴朗暖阳黄昏，存在气候/季节画面差异注记）",
+      "blockedLeaks": [],
+      "styleDoubts": [
+        "center.zoneEraStyle=1（35mm 原画已烘入 Era 2 青铜样式）",
+        "farm.zoneEraStyle=1（35mm 原画已烘入 Era 2 青铜样式）"
+      ],
+      "reason": "左岸工业区已由本实验(bare)解除结构阻断，但因跨时代样式疑点(center.zoneEraStyle=1（35mm 原画已烘入 Era 2 青铜样式）、farm.zoneEraStyle=1（35mm 原画已烘入 Era 2 青铜样式）)及气候(cloudy/winter)，仍保守回退 L2，不虚增 35mm 放行数。"
+    },
+    {
+      "id": "F13_fresh_industry_s2_river_s0",
+      "title": "真实开局可达证明：industry S2 + river S0",
+      "category": "fresh_reachable",
+      "bucket": "UNCOVERED",
+      "status": "UNCOVERED_ERA1",
+      "l3Allowed": false,
+      "l2Allowed": false,
+      "isArtDemoOnly": false,
+      "summitTarget": null,
+      "foundryTarget": null,
+      "firingFieldStatus": "NOT_APPLICABLE",
+      "coverageSource": "NONE",
+      "localFoundryState": "kiln_only_uncovered",
+      "weatherSeasonNote": "cloudy / autumn",
+      "blockedLeaks": [
+        "Era 1（石器时代）暂无 Style E 石器画稿，禁止加载青铜时代 35mm L3 或满建画面。"
+      ],
+      "styleDoubts": [],
+      "reason": "Era 1（石器时代）暂无 Style E 石器画稿，禁止加载青铜时代 35mm L3 或满建画面。"
+    },
+    {
+      "id": "F14_fresh_industry_s2_river_s1",
+      "title": "真实开局可达证明：industry S2 + river S1",
+      "category": "fresh_reachable",
+      "bucket": "UNCOVERED",
+      "status": "UNCOVERED_ERA1",
+      "l3Allowed": false,
+      "l2Allowed": false,
+      "isArtDemoOnly": false,
+      "summitTarget": null,
+      "foundryTarget": null,
+      "firingFieldStatus": "NOT_APPLICABLE",
+      "coverageSource": "NONE",
+      "localFoundryState": "kiln_only_uncovered",
+      "weatherSeasonNote": "rain / summer",
+      "blockedLeaks": [
+        "Era 1（石器时代）暂无 Style E 石器画稿，禁止加载青铜时代 35mm L3 或满建画面。"
+      ],
+      "styleDoubts": [],
+      "reason": "Era 1（石器时代）暂无 Style E 石器画稿，禁止加载青铜时代 35mm L3 或满建画面。"
+    },
+    {
+      "id": "F15_fresh_industry_s1_river_s1",
+      "title": "真实开局可达证明：industry S1 (仅1伐木营) + river S1",
+      "category": "fresh_reachable",
+      "bucket": "UNCOVERED",
+      "status": "UNCOVERED_ERA1",
+      "l3Allowed": false,
+      "l2Allowed": false,
+      "isArtDemoOnly": false,
+      "summitTarget": null,
+      "foundryTarget": null,
+      "firingFieldStatus": "NOT_APPLICABLE",
+      "coverageSource": "NONE",
+      "localFoundryState": "woodcraft",
+      "weatherSeasonNote": "rain / autumn",
+      "blockedLeaks": [
+        "Era 1（石器时代）暂无 Style E 石器画稿，禁止加载青铜时代 35mm L3 或满建画面。"
+      ],
+      "styleDoubts": [],
+      "reason": "Era 1（石器时代）暂无 Style E 石器画稿，禁止加载青铜时代 35mm L3 或满建画面。"
+    },
+    {
+      "id": "F16_fresh_industry_s1_lumber_only_river_s2",
+      "title": "真实开局可达证明：industry S1 (仅1伐木营) + river S2",
+      "category": "fresh_reachable",
+      "bucket": "CONSERVATIVE_FALLBACK",
+      "status": "CONSERVATIVE_FALLBACK_L2_STYLE_DOUBT_AFTER_FOUNDRY",
+      "l3Allowed": false,
+      "l2Allowed": true,
+      "isArtDemoOnly": false,
+      "summitTarget": null,
+      "foundryTarget": null,
+      "firingFieldStatus": "NOT_APPLICABLE_NO_FURNACE",
+      "coverageSource": "L2_STYLE_HOLD",
+      "localFoundryState": "woodcraft",
+      "weatherSeasonNote": "快照气候 sunny/summer（35mm 原画为晴朗暖阳黄昏，存在气候/季节画面差异注记）",
+      "blockedLeaks": [],
+      "styleDoubts": [
+        "center.zoneEraStyle=1（35mm 原画已烘入 Era 2 青铜样式）",
+        "farm.zoneEraStyle=1（35mm 原画已烘入 Era 2 青铜样式）",
+        "quarry.zoneEraStyle=1（35mm 原画已烘入 Era 2 青铜样式）"
+      ],
+      "reason": "左岸工业区已由本实验(woodcraft)解除结构阻断，但因跨时代样式疑点(center.zoneEraStyle=1（35mm 原画已烘入 Era 2 青铜样式）、farm.zoneEraStyle=1（35mm 原画已烘入 Era 2 青铜样式）、quarry.zoneEraStyle=1（35mm 原画已烘入 Era 2 青铜样式）)及气候(sunny/summer)，仍保守回退 L2，不虚增 35mm 放行数。"
+    },
+    {
+      "id": "C01_river_locked_s0",
+      "title": "反例：未解锁河港 (barter_law=false · S0 不可交互)",
+      "category": "engine_controlled",
+      "bucket": "CONSERVATIVE_FALLBACK",
+      "status": "CONSERVATIVE_FALLBACK_L2_RIVER_LOCKED",
+      "l3Allowed": false,
+      "l2Allowed": true,
+      "isArtDemoOnly": false,
+      "summitTarget": null,
+      "foundryTarget": null,
+      "firingFieldStatus": "NOT_APPLICABLE_NO_FURNACE",
+      "coverageSource": "L2_FALLBACK",
+      "localFoundryState": "bare",
+      "weatherSeasonNote": "sunny / spring（与基准样本一致）",
+      "blockedLeaks": [
+        "river 未解锁（barter_law 未研，禁止显示斜桥/火盆/货港）",
+        "center=S1（35mm 中远景已烘入 S2 卫城石墙）",
+        "farm=未解锁（35mm 右中景已烘入 S2 梯田，未补齐不得放行）",
+        "quarry=未解锁（35mm 左上已烘入 S2 采石吊架，未补齐不得放行）"
+      ],
+      "styleDoubts": [
+        "center.zoneEraStyle=1（35mm 原画已烘入 Era 2 青铜样式）",
+        "farm.zoneEraStyle=1（35mm 原画已烘入 Era 2 青铜样式）",
+        "quarry.zoneEraStyle=1（35mm 原画已烘入 Era 2 青铜样式）",
+        "river.zoneEraStyle=1（35mm 原画已烘入 Era 2 青铜样式）"
+      ],
+      "reason": "保守回退至 L2（阻断 35mm L3）：river 未解锁（barter_law 未研，禁止显示斜桥/火盆/货港）；center=S1（35mm 中远景已烘入 S2 卫城石墙）；farm=未解锁（35mm 右中景已烘入 S2 梯田，未补齐不得放行）；quarry=未解锁（35mm 左上已烘入 S2 采石吊架，未补齐不得放行）。"
+    },
+    {
+      "id": "C02_barter_law_no_facility_s0",
+      "title": "反例：已研 barter_law 但河港无设施 (S0 · 解锁可建)",
+      "category": "engine_controlled",
+      "bucket": "CONSERVATIVE_FALLBACK",
+      "status": "CONSERVATIVE_FALLBACK_L2_STRUCTURAL_GAP",
+      "l3Allowed": false,
+      "l2Allowed": true,
+      "isArtDemoOnly": false,
+      "summitTarget": null,
+      "foundryTarget": null,
+      "firingFieldStatus": "NOT_APPLICABLE_NO_FURNACE",
+      "coverageSource": "L2_FALLBACK",
+      "localFoundryState": "bare",
+      "weatherSeasonNote": "sunny / spring（与基准样本一致）",
+      "blockedLeaks": [
+        "river=S0（35mm 已烘入满建三拱桥、四火盆与右塔）",
+        "center=S1（35mm 中远景已烘入 S2 卫城石墙）",
+        "farm=未解锁（35mm 右中景已烘入 S2 梯田，未补齐不得放行）",
+        "quarry=未解锁（35mm 左上已烘入 S2 采石吊架，未补齐不得放行）"
+      ],
+      "styleDoubts": [
+        "center.zoneEraStyle=1（35mm 原画已烘入 Era 2 青铜样式）",
+        "farm.zoneEraStyle=1（35mm 原画已烘入 Era 2 青铜样式）",
+        "quarry.zoneEraStyle=1（35mm 原画已烘入 Era 2 青铜样式）",
+        "river.zoneEraStyle=1（35mm 原画已烘入 Era 2 青铜样式）"
+      ],
+      "reason": "保守回退至 L2（阻断 35mm L3）：river=S0（35mm 已烘入满建三拱桥、四火盆与右塔）；center=S1（35mm 中远景已烘入 S2 卫城石墙）；farm=未解锁（35mm 右中景已烘入 S2 梯田，未补齐不得放行）；quarry=未解锁（35mm 左上已烘入 S2 采石吊架，未补齐不得放行）。"
+    },
+    {
+      "id": "C03_first_barter_post_s1",
+      "title": "反例：首座易物商栈 (dispatch build -> river S1)",
+      "category": "engine_controlled",
+      "bucket": "CONSERVATIVE_FALLBACK",
+      "status": "CONSERVATIVE_FALLBACK_L2_STRUCTURAL_GAP",
+      "l3Allowed": false,
+      "l2Allowed": true,
+      "isArtDemoOnly": false,
+      "summitTarget": null,
+      "foundryTarget": null,
+      "firingFieldStatus": "NOT_APPLICABLE_NO_FURNACE",
+      "coverageSource": "L2_FALLBACK",
+      "localFoundryState": "bare",
+      "weatherSeasonNote": "sunny / spring（与基准样本一致）",
+      "blockedLeaks": [
+        "river=S1（35mm 已烘入满建三拱桥、四火盆与右塔）",
+        "center=S1（35mm 中远景已烘入 S2 卫城石墙）",
+        "farm=未解锁（35mm 右中景已烘入 S2 梯田，未补齐不得放行）",
+        "quarry=未解锁（35mm 左上已烘入 S2 采石吊架，未补齐不得放行）"
+      ],
+      "styleDoubts": [
+        "center.zoneEraStyle=1（35mm 原画已烘入 Era 2 青铜样式）",
+        "farm.zoneEraStyle=1（35mm 原画已烘入 Era 2 青铜样式）",
+        "quarry.zoneEraStyle=1（35mm 原画已烘入 Era 2 青铜样式）",
+        "river.zoneEraStyle=1（35mm 原画已烘入 Era 2 青铜样式）"
+      ],
+      "reason": "保守回退至 L2（阻断 35mm L3）：river=S1（35mm 已烘入满建三拱桥、四火盆与右塔）；center=S1（35mm 中远景已烘入 S2 卫城石墙）；farm=未解锁（35mm 右中景已烘入 S2 梯田，未补齐不得放行）；quarry=未解锁（35mm 左上已烘入 S2 采石吊架，未补齐不得放行）。"
+    },
+    {
+      "id": "C04_era_jump_only_zero_buildings",
+      "title": "反例：仅升时代至青铜但 0 建筑 (全 S0 · 不凭空建造)",
+      "category": "engine_controlled",
+      "bucket": "CONSERVATIVE_FALLBACK",
+      "status": "CONSERVATIVE_FALLBACK_L2_RIVER_LOCKED",
+      "l3Allowed": false,
+      "l2Allowed": true,
+      "isArtDemoOnly": false,
+      "summitTarget": null,
+      "foundryTarget": null,
+      "firingFieldStatus": "NOT_APPLICABLE_NO_FURNACE",
+      "coverageSource": "L2_FALLBACK",
+      "localFoundryState": "bare",
+      "weatherSeasonNote": "sunny / spring（与基准样本一致）",
+      "blockedLeaks": [
+        "river 未解锁（barter_law 未研，禁止显示斜桥/火盆/货港）",
+        "center=S0（35mm 中远景已烘入 S2 卫城石墙）",
+        "farm=未解锁（35mm 右中景已烘入 S2 梯田，未补齐不得放行）",
+        "quarry=未解锁（35mm 左上已烘入 S2 采石吊架，未补齐不得放行）"
+      ],
+      "styleDoubts": [
+        "center.zoneEraStyle=1（35mm 原画已烘入 Era 2 青铜样式）",
+        "farm.zoneEraStyle=1（35mm 原画已烘入 Era 2 青铜样式）",
+        "quarry.zoneEraStyle=1（35mm 原画已烘入 Era 2 青铜样式）",
+        "river.zoneEraStyle=1（35mm 原画已烘入 Era 2 青铜样式）"
+      ],
+      "reason": "保守回退至 L2（阻断 35mm L3）：river 未解锁（barter_law 未研，禁止显示斜桥/火盆/货港）；center=S0（35mm 中远景已烘入 S2 卫城石墙）；farm=未解锁（35mm 右中景已烘入 S2 梯田，未补齐不得放行）；quarry=未解锁（35mm 左上已烘入 S2 采石吊架，未补齐不得放行）。"
+    },
+    {
+      "id": "C05_reload_roundtrip_check",
+      "title": "反例：重载存档一致性 (离线 12h · 快照零漂移)",
+      "category": "engine_controlled",
+      "bucket": "CONSERVATIVE_FALLBACK",
+      "status": "CONSERVATIVE_FALLBACK_L2_LOCAL_INDUSTRY_ONLY_QF_MISSING",
+      "l3Allowed": false,
+      "l2Allowed": true,
+      "isArtDemoOnly": false,
+      "summitTarget": null,
+      "foundryTarget": null,
+      "firingFieldStatus": "NOT_APPLICABLE_NO_FURNACE",
+      "coverageSource": "L2_FALLBACK",
+      "localFoundryState": "bare",
+      "weatherSeasonNote": "sunny / spring（与基准样本一致）",
+      "blockedLeaks": [
+        "farm=S0（35mm 右中景已烘入 S2 梯田，未补齐不得放行）",
+        "quarry=S0（35mm 左上已烘入 S2 采石吊架，未补齐不得放行）"
+      ],
+      "styleDoubts": [
+        "farm.zoneEraStyle=1（35mm 原画已烘入 Era 2 青铜样式）",
+        "quarry.zoneEraStyle=1（35mm 原画已烘入 Era 2 青铜样式）"
+      ],
+      "reason": "保守回退至 L2（阻断 35mm L3）：farm=S0（35mm 右中景已烘入 S2 梯田，未补齐不得放行）；quarry=S0（35mm 左上已烘入 S2 采石吊架，未补齐不得放行）。"
+    },
+    {
+      "id": "C06_case_A_watermill_s2_no_wharf",
+      "title": "必测例 A：3 易物商栈 + 1 水磨 (river S2 · 无货港)",
+      "category": "engine_controlled",
+      "bucket": "CONSERVATIVE_FALLBACK",
+      "status": "CONSERVATIVE_FALLBACK_L2_WATERMILL_NO_WHARF",
+      "l3Allowed": false,
+      "l2Allowed": true,
+      "isArtDemoOnly": false,
+      "summitTarget": null,
+      "foundryTarget": null,
+      "firingFieldStatus": "NOT_APPLICABLE_NO_FURNACE",
+      "coverageSource": "L2_FALLBACK",
+      "localFoundryState": "bare",
+      "weatherSeasonNote": "sunny / spring（与基准样本一致）",
+      "blockedLeaks": [
+        "river=S2 但仅由水磨达成，缺少 harbor_wharf（例 A 禁入 35mm 货港与装船）",
+        "farm=S0（35mm 右中景已烘入 S2 梯田，未补齐不得放行）",
+        "quarry=S0（35mm 左上已烘入 S2 采石吊架，未补齐不得放行）"
+      ],
+      "styleDoubts": [
+        "farm.zoneEraStyle=1（35mm 原画已烘入 Era 2 青铜样式）",
+        "quarry.zoneEraStyle=1（35mm 原画已烘入 Era 2 青铜样式）",
+        "river.zoneEraStyle=1（35mm 原画已烘入 Era 2 青铜样式）"
+      ],
+      "reason": "保守回退至 L2（阻断 35mm L3）：river=S2 但仅由水磨达成，缺少 harbor_wharf（例 A 禁入 35mm 货港与装船）；farm=S0（35mm 右中景已烘入 S2 梯田，未补齐不得放行）；quarry=S0（35mm 左上已烘入 S2 采石吊架，未补齐不得放行）。"
+    },
+    {
+      "id": "C07_case_B_wharf_s2_no_watermill",
+      "title": "必测例 B：3 易物商栈 + 1 货港 (river S2 · 有货港无奇观)",
+      "category": "engine_controlled",
+      "bucket": "CONSERVATIVE_FALLBACK",
+      "status": "CONSERVATIVE_FALLBACK_L2_LOCAL_INDUSTRY_ONLY_QF_MISSING",
+      "l3Allowed": false,
+      "l2Allowed": true,
+      "isArtDemoOnly": false,
+      "summitTarget": null,
+      "foundryTarget": null,
+      "firingFieldStatus": "NOT_APPLICABLE_NO_FURNACE",
+      "coverageSource": "L2_FALLBACK",
+      "localFoundryState": "bare",
+      "weatherSeasonNote": "sunny / spring（与基准样本一致）",
+      "blockedLeaks": [
+        "farm=S0（35mm 右中景已烘入 S2 梯田，未补齐不得放行）",
+        "quarry=S0（35mm 左上已烘入 S2 采石吊架，未补齐不得放行）"
+      ],
+      "styleDoubts": [
+        "farm.zoneEraStyle=1（35mm 原画已烘入 Era 2 青铜样式）",
+        "quarry.zoneEraStyle=1（35mm 原画已烘入 Era 2 青铜样式）"
+      ],
+      "reason": "保守回退至 L2（阻断 35mm L3）：farm=S0（35mm 右中景已烘入 S2 梯田，未补齐不得放行）；quarry=S0（35mm 左上已烘入 S2 采石吊架，未补齐不得放行）。"
+    },
+    {
+      "id": "C08_river_s1_with_harbor_wharf",
+      "title": "反例：river S1 但已有 1 座货港 (rivBuilt=1)",
+      "category": "engine_controlled",
+      "bucket": "CONSERVATIVE_FALLBACK",
+      "status": "CONSERVATIVE_FALLBACK_L2_STRUCTURAL_GAP",
+      "l3Allowed": false,
+      "l2Allowed": true,
+      "isArtDemoOnly": false,
+      "summitTarget": null,
+      "foundryTarget": null,
+      "firingFieldStatus": "NOT_APPLICABLE_NO_FURNACE",
+      "coverageSource": "L2_FALLBACK",
+      "localFoundryState": "bare",
+      "weatherSeasonNote": "sunny / spring（与基准样本一致）",
+      "blockedLeaks": [
+        "river=S1（35mm 已烘入满建三拱桥、四火盆与右塔）",
+        "farm=S0（35mm 右中景已烘入 S2 梯田，未补齐不得放行）",
+        "quarry=S0（35mm 左上已烘入 S2 采石吊架，未补齐不得放行）"
+      ],
+      "styleDoubts": [
+        "farm.zoneEraStyle=1（35mm 原画已烘入 Era 2 青铜样式）",
+        "quarry.zoneEraStyle=1（35mm 原画已烘入 Era 2 青铜样式）"
+      ],
+      "reason": "保守回退至 L2（阻断 35mm L3）：river=S1（35mm 已烘入满建三拱桥、四火盆与右塔）；farm=S0（35mm 右中景已烘入 S2 梯田，未补齐不得放行）；quarry=S0（35mm 左上已烘入 S2 采石吊架，未补齐不得放行）。"
+    },
+    {
+      "id": "C09_wonder_0pct",
+      "title": "奇观对照：0% 无投入 (wonderStage=0, zoneStage=0)",
+      "category": "engine_controlled",
+      "bucket": "ACTUAL_ALLOWED",
+      "status": "ALLOWED_L3_35MM",
+      "l3Allowed": true,
+      "l2Allowed": true,
+      "isArtDemoOnly": false,
+      "summitTarget": "empty",
+      "foundryTarget": "lit",
+      "firingFieldStatus": "DEMO_ONLY_NO_SIM_FIRING_FIELD",
+      "coverageSource": "SUMMIT_UNLOCKED_5",
+      "localFoundryState": "furnace_present",
+      "weatherSeasonNote": "sunny / spring（与基准样本一致）",
+      "blockedLeaks": [],
+      "styleDoubts": [],
+      "reason": "满足全部 35mm 门控条件：Q/F/C/R/I 均 S2 且 eraStyle=2 + harbor_wharf + bronze_smelter；山顶空底 (empty · 0%)（停火/点火属视觉演示，快照无点火字段）。"
+    },
+    {
+      "id": "C10_wonder_1pct",
+      "title": "奇观关键反例：投入 1% (wonderStage=0 但 zoneStage=1!)",
+      "category": "engine_controlled",
+      "bucket": "ACTUAL_ALLOWED",
+      "status": "ALLOWED_L3_35MM",
+      "l3Allowed": true,
+      "l2Allowed": true,
+      "isArtDemoOnly": false,
+      "summitTarget": "construction",
+      "foundryTarget": "lit",
+      "firingFieldStatus": "DEMO_ONLY_NO_SIM_FIRING_FIELD",
+      "coverageSource": "SUMMIT_UNLOCKED_5",
+      "localFoundryState": "furnace_present",
+      "weatherSeasonNote": "sunny / spring（与基准样本一致）",
+      "blockedLeaks": [],
+      "styleDoubts": [],
+      "reason": "满足全部 35mm 门控条件：Q/F/C/R/I 均 S2 且 eraStyle=2 + harbor_wharf + bronze_smelter；山顶施工中 (1% · 阶段 0/4)（停火/点火属视觉演示，快照无点火字段）。"
+    },
+    {
+      "id": "C11_wonder_25pct",
+      "title": "奇观对照：投入 25% (wonderStage=1, zoneStage=1)",
+      "category": "engine_controlled",
+      "bucket": "ACTUAL_ALLOWED",
+      "status": "ALLOWED_L3_35MM",
+      "l3Allowed": true,
+      "l2Allowed": true,
+      "isArtDemoOnly": false,
+      "summitTarget": "construction",
+      "foundryTarget": "lit",
+      "firingFieldStatus": "DEMO_ONLY_NO_SIM_FIRING_FIELD",
+      "coverageSource": "SUMMIT_UNLOCKED_5",
+      "localFoundryState": "furnace_present",
+      "weatherSeasonNote": "sunny / spring（与基准样本一致）",
+      "blockedLeaks": [],
+      "styleDoubts": [],
+      "reason": "满足全部 35mm 门控条件：Q/F/C/R/I 均 S2 且 eraStyle=2 + harbor_wharf + bronze_smelter；山顶施工中 (25% · 阶段 1/4)（停火/点火属视觉演示，快照无点火字段）。"
+    },
+    {
+      "id": "C12_wonder_75pct",
+      "title": "奇观对照：投入 75% (wonderStage=3, zoneStage=1)",
+      "category": "engine_controlled",
+      "bucket": "ACTUAL_ALLOWED",
+      "status": "ALLOWED_L3_35MM",
+      "l3Allowed": true,
+      "l2Allowed": true,
+      "isArtDemoOnly": false,
+      "summitTarget": "construction",
+      "foundryTarget": "lit",
+      "firingFieldStatus": "DEMO_ONLY_NO_SIM_FIRING_FIELD",
+      "coverageSource": "SUMMIT_UNLOCKED_5",
+      "localFoundryState": "furnace_present",
+      "weatherSeasonNote": "sunny / spring（与基准样本一致）",
+      "blockedLeaks": [],
+      "styleDoubts": [],
+      "reason": "满足全部 35mm 门控条件：Q/F/C/R/I 均 S2 且 eraStyle=2 + harbor_wharf + bronze_smelter；山顶施工中 (75% · 阶段 3/4)（停火/点火属视觉演示，快照无点火字段）。"
+    },
+    {
+      "id": "C13_wonder_100pct_complete",
+      "title": "奇观对照：100% 落成 (rank=1, pct=0 · 六区全 S2 正例)",
+      "category": "engine_controlled",
+      "bucket": "ACTUAL_ALLOWED",
+      "status": "ALLOWED_L3_35MM",
+      "l3Allowed": true,
+      "l2Allowed": true,
+      "isArtDemoOnly": false,
+      "summitTarget": "complete",
+      "foundryTarget": "lit",
+      "firingFieldStatus": "DEMO_ONLY_NO_SIM_FIRING_FIELD",
+      "coverageSource": "D_ORIGINAL_3",
+      "localFoundryState": "furnace_present",
+      "weatherSeasonNote": "sunny / spring（与基准样本一致）",
+      "blockedLeaks": [],
+      "styleDoubts": [],
+      "reason": "满足全部 35mm 门控条件：Q/F/C/R/I 均 S2 且 eraStyle=2 + harbor_wharf + bronze_smelter；山顶完工 (complete)（停火/点火属视觉演示，快照无点火字段）。"
+    },
+    {
+      "id": "C14_river_s2_industry_s0",
+      "title": "反例：河港 S2 成型，工业区未建 (industry S0)",
+      "category": "engine_controlled",
+      "bucket": "CONSERVATIVE_FALLBACK",
+      "status": "CONSERVATIVE_FALLBACK_L2_LOCAL_INDUSTRY_ONLY_QF_MISSING",
+      "l3Allowed": false,
+      "l2Allowed": true,
+      "isArtDemoOnly": false,
+      "summitTarget": null,
+      "foundryTarget": null,
+      "firingFieldStatus": "NOT_APPLICABLE_NO_FURNACE",
+      "coverageSource": "L2_FALLBACK",
+      "localFoundryState": "bare",
+      "weatherSeasonNote": "sunny / spring（与基准样本一致）",
+      "blockedLeaks": [
+        "farm=S0（35mm 右中景已烘入 S2 梯田，未补齐不得放行）",
+        "quarry=S0（35mm 左上已烘入 S2 采石吊架，未补齐不得放行）"
+      ],
+      "styleDoubts": [
+        "farm.zoneEraStyle=1（35mm 原画已烘入 Era 2 青铜样式）",
+        "quarry.zoneEraStyle=1（35mm 原画已烘入 Era 2 青铜样式）"
+      ],
+      "reason": "保守回退至 L2（阻断 35mm L3）：farm=S0（35mm 右中景已烘入 S2 梯田，未补齐不得放行）；quarry=S0（35mm 左上已烘入 S2 采石吊架，未补齐不得放行）。"
+    },
+    {
+      "id": "C15_river_s2_industry_s1_lumber_only",
+      "title": "反例：河港 S2 + 工业区仅有 1 座伐木林营 (industry S1 · 无窑无炉)",
+      "category": "engine_controlled",
+      "bucket": "CONSERVATIVE_FALLBACK",
+      "status": "CONSERVATIVE_FALLBACK_L2_LOCAL_INDUSTRY_ONLY_QF_MISSING",
+      "l3Allowed": false,
+      "l2Allowed": true,
+      "isArtDemoOnly": false,
+      "summitTarget": null,
+      "foundryTarget": null,
+      "firingFieldStatus": "NOT_APPLICABLE_NO_FURNACE",
+      "coverageSource": "L2_FALLBACK",
+      "localFoundryState": "woodcraft",
+      "weatherSeasonNote": "sunny / spring（与基准样本一致）",
+      "blockedLeaks": [
+        "farm=S0（35mm 右中景已烘入 S2 梯田，未补齐不得放行）",
+        "quarry=S0（35mm 左上已烘入 S2 采石吊架，未补齐不得放行）"
+      ],
+      "styleDoubts": [
+        "farm.zoneEraStyle=1（35mm 原画已烘入 Era 2 青铜样式）",
+        "quarry.zoneEraStyle=1（35mm 原画已烘入 Era 2 青铜样式）"
+      ],
+      "reason": "保守回退至 L2（阻断 35mm L3）：farm=S0（35mm 右中景已烘入 S2 梯田，未补齐不得放行）；quarry=S0（35mm 左上已烘入 S2 采石吊架，未补齐不得放行）。"
+    },
+    {
+      "id": "C16_river_s2_industry_s2_no_smelter",
+      "title": "反例：河港 S2 + 工业区 S2 但无青铜铸炉 (7 座木工/锯坊)",
+      "category": "engine_controlled",
+      "bucket": "CONSERVATIVE_FALLBACK",
+      "status": "CONSERVATIVE_FALLBACK_L2_LOCAL_INDUSTRY_ONLY_QF_MISSING",
+      "l3Allowed": false,
+      "l2Allowed": true,
+      "isArtDemoOnly": false,
+      "summitTarget": null,
+      "foundryTarget": null,
+      "firingFieldStatus": "NOT_APPLICABLE_NO_FURNACE",
+      "coverageSource": "L2_FALLBACK",
+      "localFoundryState": "woodcraft",
+      "weatherSeasonNote": "sunny / spring（与基准样本一致）",
+      "blockedLeaks": [
+        "farm=S0（35mm 右中景已烘入 S2 梯田，未补齐不得放行）",
+        "quarry=S0（35mm 左上已烘入 S2 采石吊架，未补齐不得放行）"
+      ],
+      "styleDoubts": [
+        "farm.zoneEraStyle=1（35mm 原画已烘入 Era 2 青铜样式）",
+        "quarry.zoneEraStyle=1（35mm 原画已烘入 Era 2 青铜样式）"
+      ],
+      "reason": "保守回退至 L2（阻断 35mm L3）：farm=S0（35mm 右中景已烘入 S2 梯田，未补齐不得放行）；quarry=S0（35mm 左上已烘入 S2 采石吊架，未补齐不得放行）。"
+    },
+    {
+      "id": "C17_center_s0_wonder_s1_conflict",
+      "title": "冲突压测：center S0 + wonder_bronze S1 (中心依赖不满足)",
+      "category": "engine_controlled",
+      "bucket": "CONSERVATIVE_FALLBACK",
+      "status": "CONSERVATIVE_FALLBACK_L2_STRUCTURAL_GAP",
+      "l3Allowed": false,
+      "l2Allowed": true,
+      "isArtDemoOnly": false,
+      "summitTarget": null,
+      "foundryTarget": null,
+      "firingFieldStatus": "NOT_APPLICABLE_NO_FURNACE",
+      "coverageSource": "L2_FALLBACK",
+      "localFoundryState": "bare",
+      "weatherSeasonNote": "sunny / spring（与基准样本一致）",
+      "blockedLeaks": [
+        "center=S0（35mm 中远景已烘入 S2 卫城石墙）",
+        "farm=S0（35mm 右中景已烘入 S2 梯田，未补齐不得放行）",
+        "quarry=S0（35mm 左上已烘入 S2 采石吊架，未补齐不得放行）"
+      ],
+      "styleDoubts": [
+        "center.zoneEraStyle=1（35mm 原画已烘入 Era 2 青铜样式）",
+        "farm.zoneEraStyle=1（35mm 原画已烘入 Era 2 青铜样式）",
+        "quarry.zoneEraStyle=1（35mm 原画已烘入 Era 2 青铜样式）"
+      ],
+      "reason": "保守回退至 L2（阻断 35mm L3）：center=S0（35mm 中远景已烘入 S2 卫城石墙）；farm=S0（35mm 右中景已烘入 S2 梯田，未补齐不得放行）；quarry=S0（35mm 左上已烘入 S2 采石吊架，未补齐不得放行）。"
+    },
+    {
+      "id": "C18_center_s1_wonder_s2_conflict",
+      "title": "真实可达冲突：center S1 + wonder_bronze S2 (高台木寨 vs 石基阶梯塔)",
+      "category": "engine_controlled",
+      "bucket": "CONSERVATIVE_FALLBACK",
+      "status": "CONSERVATIVE_FALLBACK_L2_STRUCTURAL_GAP",
+      "l3Allowed": false,
+      "l2Allowed": true,
+      "isArtDemoOnly": false,
+      "summitTarget": null,
+      "foundryTarget": null,
+      "firingFieldStatus": "NOT_APPLICABLE_NO_FURNACE",
+      "coverageSource": "L2_FALLBACK",
+      "localFoundryState": "bare",
+      "weatherSeasonNote": "sunny / spring（与基准样本一致）",
+      "blockedLeaks": [
+        "center=S1（35mm 中远景已烘入 S2 卫城石墙）",
+        "farm=S0（35mm 右中景已烘入 S2 梯田，未补齐不得放行）",
+        "quarry=S0（35mm 左上已烘入 S2 采石吊架，未补齐不得放行）"
+      ],
+      "styleDoubts": [
+        "farm.zoneEraStyle=1（35mm 原画已烘入 Era 2 青铜样式）",
+        "quarry.zoneEraStyle=1（35mm 原画已烘入 Era 2 青铜样式）"
+      ],
+      "reason": "保守回退至 L2（阻断 35mm L3）：center=S1（35mm 中远景已烘入 S2 卫城石墙）；farm=S0（35mm 右中景已烘入 S2 梯田，未补齐不得放行）；quarry=S0（35mm 左上已烘入 S2 采石吊架，未补齐不得放行）。"
+    },
+    {
+      "id": "C19_order_AB",
+      "title": "顺序不变性 A→B：先建工业 S2 再建河港 S2",
+      "category": "engine_controlled",
+      "bucket": "CONSERVATIVE_FALLBACK",
+      "status": "CONSERVATIVE_FALLBACK_L2_LOCAL_INDUSTRY_ONLY_QF_MISSING",
+      "l3Allowed": false,
+      "l2Allowed": true,
+      "isArtDemoOnly": false,
+      "summitTarget": null,
+      "foundryTarget": null,
+      "firingFieldStatus": "DEMO_ONLY_NO_SIM_FIRING_FIELD",
+      "coverageSource": "L2_FALLBACK",
+      "localFoundryState": "furnace_present",
+      "weatherSeasonNote": "sunny / spring（与基准样本一致）",
+      "blockedLeaks": [
+        "farm=S0（35mm 右中景已烘入 S2 梯田，未补齐不得放行）",
+        "quarry=S0（35mm 左上已烘入 S2 采石吊架，未补齐不得放行）"
+      ],
+      "styleDoubts": [
+        "farm.zoneEraStyle=1（35mm 原画已烘入 Era 2 青铜样式）",
+        "quarry.zoneEraStyle=1（35mm 原画已烘入 Era 2 青铜样式）"
+      ],
+      "reason": "保守回退至 L2（阻断 35mm L3）：farm=S0（35mm 右中景已烘入 S2 梯田，未补齐不得放行）；quarry=S0（35mm 左上已烘入 S2 采石吊架，未补齐不得放行）。"
+    },
+    {
+      "id": "C20_order_BA",
+      "title": "顺序不变性 B→A：先建河港 S2 再建工业 S2",
+      "category": "engine_controlled",
+      "bucket": "CONSERVATIVE_FALLBACK",
+      "status": "CONSERVATIVE_FALLBACK_L2_LOCAL_INDUSTRY_ONLY_QF_MISSING",
+      "l3Allowed": false,
+      "l2Allowed": true,
+      "isArtDemoOnly": false,
+      "summitTarget": null,
+      "foundryTarget": null,
+      "firingFieldStatus": "DEMO_ONLY_NO_SIM_FIRING_FIELD",
+      "coverageSource": "L2_FALLBACK",
+      "localFoundryState": "furnace_present",
+      "weatherSeasonNote": "sunny / spring（与基准样本一致）",
+      "blockedLeaks": [
+        "farm=S0（35mm 右中景已烘入 S2 梯田，未补齐不得放行）",
+        "quarry=S0（35mm 左上已烘入 S2 采石吊架，未补齐不得放行）"
+      ],
+      "styleDoubts": [
+        "farm.zoneEraStyle=1（35mm 原画已烘入 Era 2 青铜样式）",
+        "quarry.zoneEraStyle=1（35mm 原画已烘入 Era 2 青铜样式）"
+      ],
+      "reason": "保守回退至 L2（阻断 35mm L3）：farm=S0（35mm 右中景已烘入 S2 梯田，未补齐不得放行）；quarry=S0（35mm 左上已烘入 S2 采石吊架，未补齐不得放行）。"
+    },
+    {
+      "id": "C21_order_reload",
+      "title": "顺序不变性：新实例直接读档至相同目标",
+      "category": "engine_controlled",
+      "bucket": "CONSERVATIVE_FALLBACK",
+      "status": "CONSERVATIVE_FALLBACK_L2_LOCAL_INDUSTRY_ONLY_QF_MISSING",
+      "l3Allowed": false,
+      "l2Allowed": true,
+      "isArtDemoOnly": false,
+      "summitTarget": null,
+      "foundryTarget": null,
+      "firingFieldStatus": "DEMO_ONLY_NO_SIM_FIRING_FIELD",
+      "coverageSource": "L2_FALLBACK",
+      "localFoundryState": "furnace_present",
+      "weatherSeasonNote": "sunny / spring（与基准样本一致）",
+      "blockedLeaks": [
+        "farm=S0（35mm 右中景已烘入 S2 梯田，未补齐不得放行）",
+        "quarry=S0（35mm 左上已烘入 S2 采石吊架，未补齐不得放行）"
+      ],
+      "styleDoubts": [
+        "farm.zoneEraStyle=1（35mm 原画已烘入 Era 2 青铜样式）",
+        "quarry.zoneEraStyle=1（35mm 原画已烘入 Era 2 青铜样式）"
+      ],
+      "reason": "保守回退至 L2（阻断 35mm L3）：farm=S0（35mm 右中景已烘入 S2 梯田，未补齐不得放行）；quarry=S0（35mm 左上已烘入 S2 采石吊架，未补齐不得放行）。"
+    },
+    {
+      "id": "C22_academy_and_other_wonders",
+      "title": "未覆盖槽验证：学院 S2 + 石器奇观 + 铁器奇观在建",
+      "category": "engine_controlled",
+      "bucket": "UNCOVERED",
+      "status": "UNCOVERED_ERA_OTHER",
+      "l3Allowed": false,
+      "l2Allowed": false,
+      "isArtDemoOnly": false,
+      "summitTarget": null,
+      "foundryTarget": null,
+      "firingFieldStatus": "NOT_APPLICABLE",
+      "coverageSource": "NONE",
+      "localFoundryState": "bare",
+      "weatherSeasonNote": "sunny / spring",
+      "blockedLeaks": [
+        "Era 3 超出当前 Era 2 青铜陆地画稿覆盖范围，归入未覆盖安全阻断。"
+      ],
+      "styleDoubts": [],
+      "reason": "Era 3 超出当前 Era 2 青铜陆地画稿覆盖范围，归入未覆盖安全阻断。"
+    },
+    {
+      "id": "C23_aquatic_ocean_bronze",
+      "title": "反例：水栖海洋青铜 (isAquatic=true · 禁止套用陆地满建图)",
+      "category": "engine_controlled",
+      "bucket": "UNCOVERED",
+      "status": "UNCOVERED_HABITAT_OR_AQUATIC",
+      "l3Allowed": false,
+      "l2Allowed": false,
+      "isArtDemoOnly": false,
+      "summitTarget": null,
+      "foundryTarget": null,
+      "firingFieldStatus": "NOT_APPLICABLE",
+      "coverageSource": "NONE",
+      "localFoundryState": "furnace_present",
+      "weatherSeasonNote": "sunny / spring",
+      "blockedLeaks": [
+        "生态不匹配：habitat=\"coastal\", isAquatic=true；35mm 青铜陆地河港画稿未覆盖水栖/火山等生态。"
+      ],
+      "styleDoubts": [],
+      "reason": "生态不匹配：habitat=\"coastal\", isAquatic=true；35mm 青铜陆地河港画稿未覆盖水栖/火山等生态。"
+    },
+    {
+      "id": "M1_c0_w0",
+      "title": "矩阵 1 · center=S0 × wonder_bronze=S0",
+      "category": "engine_controlled",
+      "bucket": "CONSERVATIVE_FALLBACK",
+      "status": "CONSERVATIVE_FALLBACK_L2_STRUCTURAL_GAP",
+      "l3Allowed": false,
+      "l2Allowed": true,
+      "isArtDemoOnly": false,
+      "summitTarget": null,
+      "foundryTarget": null,
+      "firingFieldStatus": "NOT_APPLICABLE_NO_FURNACE",
+      "coverageSource": "L2_FALLBACK",
+      "localFoundryState": "bare",
+      "weatherSeasonNote": "sunny / spring（与基准样本一致）",
+      "blockedLeaks": [
+        "center=S0（35mm 中远景已烘入 S2 卫城石墙）",
+        "farm=S0（35mm 右中景已烘入 S2 梯田，未补齐不得放行）",
+        "quarry=S0（35mm 左上已烘入 S2 采石吊架，未补齐不得放行）"
+      ],
+      "styleDoubts": [
+        "center.zoneEraStyle=1（35mm 原画已烘入 Era 2 青铜样式）",
+        "farm.zoneEraStyle=1（35mm 原画已烘入 Era 2 青铜样式）",
+        "quarry.zoneEraStyle=1（35mm 原画已烘入 Era 2 青铜样式）"
+      ],
+      "reason": "保守回退至 L2（阻断 35mm L3）：center=S0（35mm 中远景已烘入 S2 卫城石墙）；farm=S0（35mm 右中景已烘入 S2 梯田，未补齐不得放行）；quarry=S0（35mm 左上已烘入 S2 采石吊架，未补齐不得放行）。"
+    },
+    {
+      "id": "M1_c0_w1",
+      "title": "矩阵 1 · center=S0 × wonder_bronze=S1",
+      "category": "engine_controlled",
+      "bucket": "CONSERVATIVE_FALLBACK",
+      "status": "CONSERVATIVE_FALLBACK_L2_STRUCTURAL_GAP",
+      "l3Allowed": false,
+      "l2Allowed": true,
+      "isArtDemoOnly": false,
+      "summitTarget": null,
+      "foundryTarget": null,
+      "firingFieldStatus": "NOT_APPLICABLE_NO_FURNACE",
+      "coverageSource": "L2_FALLBACK",
+      "localFoundryState": "bare",
+      "weatherSeasonNote": "sunny / spring（与基准样本一致）",
+      "blockedLeaks": [
+        "center=S0（35mm 中远景已烘入 S2 卫城石墙）",
+        "farm=S0（35mm 右中景已烘入 S2 梯田，未补齐不得放行）",
+        "quarry=S0（35mm 左上已烘入 S2 采石吊架，未补齐不得放行）"
+      ],
+      "styleDoubts": [
+        "center.zoneEraStyle=1（35mm 原画已烘入 Era 2 青铜样式）",
+        "farm.zoneEraStyle=1（35mm 原画已烘入 Era 2 青铜样式）",
+        "quarry.zoneEraStyle=1（35mm 原画已烘入 Era 2 青铜样式）"
+      ],
+      "reason": "保守回退至 L2（阻断 35mm L3）：center=S0（35mm 中远景已烘入 S2 卫城石墙）；farm=S0（35mm 右中景已烘入 S2 梯田，未补齐不得放行）；quarry=S0（35mm 左上已烘入 S2 采石吊架，未补齐不得放行）。"
+    },
+    {
+      "id": "M1_c0_w2",
+      "title": "矩阵 1 · center=S0 × wonder_bronze=S2",
+      "category": "engine_controlled",
+      "bucket": "CONSERVATIVE_FALLBACK",
+      "status": "CONSERVATIVE_FALLBACK_L2_STRUCTURAL_GAP",
+      "l3Allowed": false,
+      "l2Allowed": true,
+      "isArtDemoOnly": false,
+      "summitTarget": null,
+      "foundryTarget": null,
+      "firingFieldStatus": "NOT_APPLICABLE_NO_FURNACE",
+      "coverageSource": "L2_FALLBACK",
+      "localFoundryState": "bare",
+      "weatherSeasonNote": "sunny / spring（与基准样本一致）",
+      "blockedLeaks": [
+        "center=S0（35mm 中远景已烘入 S2 卫城石墙）",
+        "farm=S0（35mm 右中景已烘入 S2 梯田，未补齐不得放行）",
+        "quarry=S0（35mm 左上已烘入 S2 采石吊架，未补齐不得放行）"
+      ],
+      "styleDoubts": [
+        "center.zoneEraStyle=1（35mm 原画已烘入 Era 2 青铜样式）",
+        "farm.zoneEraStyle=1（35mm 原画已烘入 Era 2 青铜样式）",
+        "quarry.zoneEraStyle=1（35mm 原画已烘入 Era 2 青铜样式）"
+      ],
+      "reason": "保守回退至 L2（阻断 35mm L3）：center=S0（35mm 中远景已烘入 S2 卫城石墙）；farm=S0（35mm 右中景已烘入 S2 梯田，未补齐不得放行）；quarry=S0（35mm 左上已烘入 S2 采石吊架，未补齐不得放行）。"
+    },
+    {
+      "id": "M1_c1_w0",
+      "title": "矩阵 1 · center=S1 × wonder_bronze=S0",
+      "category": "engine_controlled",
+      "bucket": "CONSERVATIVE_FALLBACK",
+      "status": "CONSERVATIVE_FALLBACK_L2_STRUCTURAL_GAP",
+      "l3Allowed": false,
+      "l2Allowed": true,
+      "isArtDemoOnly": false,
+      "summitTarget": null,
+      "foundryTarget": null,
+      "firingFieldStatus": "NOT_APPLICABLE_NO_FURNACE",
+      "coverageSource": "L2_FALLBACK",
+      "localFoundryState": "bare",
+      "weatherSeasonNote": "sunny / spring（与基准样本一致）",
+      "blockedLeaks": [
+        "center=S1（35mm 中远景已烘入 S2 卫城石墙）",
+        "farm=S0（35mm 右中景已烘入 S2 梯田，未补齐不得放行）",
+        "quarry=S0（35mm 左上已烘入 S2 采石吊架，未补齐不得放行）"
+      ],
+      "styleDoubts": [
+        "farm.zoneEraStyle=1（35mm 原画已烘入 Era 2 青铜样式）",
+        "quarry.zoneEraStyle=1（35mm 原画已烘入 Era 2 青铜样式）"
+      ],
+      "reason": "保守回退至 L2（阻断 35mm L3）：center=S1（35mm 中远景已烘入 S2 卫城石墙）；farm=S0（35mm 右中景已烘入 S2 梯田，未补齐不得放行）；quarry=S0（35mm 左上已烘入 S2 采石吊架，未补齐不得放行）。"
+    },
+    {
+      "id": "M1_c1_w1",
+      "title": "矩阵 1 · center=S1 × wonder_bronze=S1",
+      "category": "engine_controlled",
+      "bucket": "CONSERVATIVE_FALLBACK",
+      "status": "CONSERVATIVE_FALLBACK_L2_STRUCTURAL_GAP",
+      "l3Allowed": false,
+      "l2Allowed": true,
+      "isArtDemoOnly": false,
+      "summitTarget": null,
+      "foundryTarget": null,
+      "firingFieldStatus": "NOT_APPLICABLE_NO_FURNACE",
+      "coverageSource": "L2_FALLBACK",
+      "localFoundryState": "bare",
+      "weatherSeasonNote": "sunny / spring（与基准样本一致）",
+      "blockedLeaks": [
+        "center=S1（35mm 中远景已烘入 S2 卫城石墙）",
+        "farm=S0（35mm 右中景已烘入 S2 梯田，未补齐不得放行）",
+        "quarry=S0（35mm 左上已烘入 S2 采石吊架，未补齐不得放行）"
+      ],
+      "styleDoubts": [
+        "farm.zoneEraStyle=1（35mm 原画已烘入 Era 2 青铜样式）",
+        "quarry.zoneEraStyle=1（35mm 原画已烘入 Era 2 青铜样式）"
+      ],
+      "reason": "保守回退至 L2（阻断 35mm L3）：center=S1（35mm 中远景已烘入 S2 卫城石墙）；farm=S0（35mm 右中景已烘入 S2 梯田，未补齐不得放行）；quarry=S0（35mm 左上已烘入 S2 采石吊架，未补齐不得放行）。"
+    },
+    {
+      "id": "M1_c1_w2",
+      "title": "矩阵 1 · center=S1 × wonder_bronze=S2",
+      "category": "engine_controlled",
+      "bucket": "CONSERVATIVE_FALLBACK",
+      "status": "CONSERVATIVE_FALLBACK_L2_STRUCTURAL_GAP",
+      "l3Allowed": false,
+      "l2Allowed": true,
+      "isArtDemoOnly": false,
+      "summitTarget": null,
+      "foundryTarget": null,
+      "firingFieldStatus": "NOT_APPLICABLE_NO_FURNACE",
+      "coverageSource": "L2_FALLBACK",
+      "localFoundryState": "bare",
+      "weatherSeasonNote": "sunny / spring（与基准样本一致）",
+      "blockedLeaks": [
+        "center=S1（35mm 中远景已烘入 S2 卫城石墙）",
+        "farm=S0（35mm 右中景已烘入 S2 梯田，未补齐不得放行）",
+        "quarry=S0（35mm 左上已烘入 S2 采石吊架，未补齐不得放行）"
+      ],
+      "styleDoubts": [
+        "farm.zoneEraStyle=1（35mm 原画已烘入 Era 2 青铜样式）",
+        "quarry.zoneEraStyle=1（35mm 原画已烘入 Era 2 青铜样式）"
+      ],
+      "reason": "保守回退至 L2（阻断 35mm L3）：center=S1（35mm 中远景已烘入 S2 卫城石墙）；farm=S0（35mm 右中景已烘入 S2 梯田，未补齐不得放行）；quarry=S0（35mm 左上已烘入 S2 采石吊架，未补齐不得放行）。"
+    },
+    {
+      "id": "M1_c2_w0",
+      "title": "矩阵 1 · center=S2 × wonder_bronze=S0",
+      "category": "engine_controlled",
+      "bucket": "CONSERVATIVE_FALLBACK",
+      "status": "CONSERVATIVE_FALLBACK_L2_LOCAL_INDUSTRY_ONLY_QF_MISSING",
+      "l3Allowed": false,
+      "l2Allowed": true,
+      "isArtDemoOnly": false,
+      "summitTarget": null,
+      "foundryTarget": null,
+      "firingFieldStatus": "NOT_APPLICABLE_NO_FURNACE",
+      "coverageSource": "L2_FALLBACK",
+      "localFoundryState": "bare",
+      "weatherSeasonNote": "sunny / spring（与基准样本一致）",
+      "blockedLeaks": [
+        "farm=S0（35mm 右中景已烘入 S2 梯田，未补齐不得放行）",
+        "quarry=S0（35mm 左上已烘入 S2 采石吊架，未补齐不得放行）"
+      ],
+      "styleDoubts": [
+        "farm.zoneEraStyle=1（35mm 原画已烘入 Era 2 青铜样式）",
+        "quarry.zoneEraStyle=1（35mm 原画已烘入 Era 2 青铜样式）"
+      ],
+      "reason": "保守回退至 L2（阻断 35mm L3）：farm=S0（35mm 右中景已烘入 S2 梯田，未补齐不得放行）；quarry=S0（35mm 左上已烘入 S2 采石吊架，未补齐不得放行）。"
+    },
+    {
+      "id": "M1_c2_w1",
+      "title": "矩阵 1 · center=S2 × wonder_bronze=S1",
+      "category": "engine_controlled",
+      "bucket": "CONSERVATIVE_FALLBACK",
+      "status": "CONSERVATIVE_FALLBACK_L2_LOCAL_INDUSTRY_ONLY_QF_MISSING",
+      "l3Allowed": false,
+      "l2Allowed": true,
+      "isArtDemoOnly": false,
+      "summitTarget": null,
+      "foundryTarget": null,
+      "firingFieldStatus": "NOT_APPLICABLE_NO_FURNACE",
+      "coverageSource": "L2_FALLBACK",
+      "localFoundryState": "bare",
+      "weatherSeasonNote": "sunny / spring（与基准样本一致）",
+      "blockedLeaks": [
+        "farm=S0（35mm 右中景已烘入 S2 梯田，未补齐不得放行）",
+        "quarry=S0（35mm 左上已烘入 S2 采石吊架，未补齐不得放行）"
+      ],
+      "styleDoubts": [
+        "farm.zoneEraStyle=1（35mm 原画已烘入 Era 2 青铜样式）",
+        "quarry.zoneEraStyle=1（35mm 原画已烘入 Era 2 青铜样式）"
+      ],
+      "reason": "保守回退至 L2（阻断 35mm L3）：farm=S0（35mm 右中景已烘入 S2 梯田，未补齐不得放行）；quarry=S0（35mm 左上已烘入 S2 采石吊架，未补齐不得放行）。"
+    },
+    {
+      "id": "M1_c2_w2",
+      "title": "矩阵 1 · center=S2 × wonder_bronze=S2",
+      "category": "engine_controlled",
+      "bucket": "CONSERVATIVE_FALLBACK",
+      "status": "CONSERVATIVE_FALLBACK_L2_LOCAL_INDUSTRY_ONLY_QF_MISSING",
+      "l3Allowed": false,
+      "l2Allowed": true,
+      "isArtDemoOnly": false,
+      "summitTarget": null,
+      "foundryTarget": null,
+      "firingFieldStatus": "NOT_APPLICABLE_NO_FURNACE",
+      "coverageSource": "L2_FALLBACK",
+      "localFoundryState": "bare",
+      "weatherSeasonNote": "sunny / spring（与基准样本一致）",
+      "blockedLeaks": [
+        "farm=S0（35mm 右中景已烘入 S2 梯田，未补齐不得放行）",
+        "quarry=S0（35mm 左上已烘入 S2 采石吊架，未补齐不得放行）"
+      ],
+      "styleDoubts": [
+        "farm.zoneEraStyle=1（35mm 原画已烘入 Era 2 青铜样式）",
+        "quarry.zoneEraStyle=1（35mm 原画已烘入 Era 2 青铜样式）"
+      ],
+      "reason": "保守回退至 L2（阻断 35mm L3）：farm=S0（35mm 右中景已烘入 S2 梯田，未补齐不得放行）；quarry=S0（35mm 左上已烘入 S2 采石吊架，未补齐不得放行）。"
+    },
+    {
+      "id": "M2_r0_i0",
+      "title": "矩阵 2 · river=S0 × industry=S0",
+      "category": "engine_controlled",
+      "bucket": "CONSERVATIVE_FALLBACK",
+      "status": "CONSERVATIVE_FALLBACK_L2_STRUCTURAL_GAP",
+      "l3Allowed": false,
+      "l2Allowed": true,
+      "isArtDemoOnly": false,
+      "summitTarget": null,
+      "foundryTarget": null,
+      "firingFieldStatus": "NOT_APPLICABLE_NO_FURNACE",
+      "coverageSource": "L2_FALLBACK",
+      "localFoundryState": "bare",
+      "weatherSeasonNote": "sunny / spring（与基准样本一致）",
+      "blockedLeaks": [
+        "river=S0（35mm 已烘入满建三拱桥、四火盆与右塔）",
+        "farm=S0（35mm 右中景已烘入 S2 梯田，未补齐不得放行）",
+        "quarry=S0（35mm 左上已烘入 S2 采石吊架，未补齐不得放行）"
+      ],
+      "styleDoubts": [
+        "farm.zoneEraStyle=1（35mm 原画已烘入 Era 2 青铜样式）",
+        "quarry.zoneEraStyle=1（35mm 原画已烘入 Era 2 青铜样式）",
+        "river.zoneEraStyle=1（35mm 原画已烘入 Era 2 青铜样式）"
+      ],
+      "reason": "保守回退至 L2（阻断 35mm L3）：river=S0（35mm 已烘入满建三拱桥、四火盆与右塔）；farm=S0（35mm 右中景已烘入 S2 梯田，未补齐不得放行）；quarry=S0（35mm 左上已烘入 S2 采石吊架，未补齐不得放行）。"
+    },
+    {
+      "id": "M2_r0_i1",
+      "title": "矩阵 2 · river=S0 × industry=S1",
+      "category": "engine_controlled",
+      "bucket": "CONSERVATIVE_FALLBACK",
+      "status": "CONSERVATIVE_FALLBACK_L2_STRUCTURAL_GAP",
+      "l3Allowed": false,
+      "l2Allowed": true,
+      "isArtDemoOnly": false,
+      "summitTarget": null,
+      "foundryTarget": null,
+      "firingFieldStatus": "NOT_APPLICABLE_NO_FURNACE",
+      "coverageSource": "L2_FALLBACK",
+      "localFoundryState": "kiln_only_uncovered",
+      "weatherSeasonNote": "sunny / spring（与基准样本一致）",
+      "blockedLeaks": [
+        "river=S0（35mm 已烘入满建三拱桥、四火盆与右塔）",
+        "farm=S0（35mm 右中景已烘入 S2 梯田，未补齐不得放行）",
+        "quarry=S0（35mm 左上已烘入 S2 采石吊架，未补齐不得放行）",
+        "industry=kiln_only_uncovered（仅有土窑无青铜铸炉，缺独立 35mm 土窑层）"
+      ],
+      "styleDoubts": [
+        "farm.zoneEraStyle=1（35mm 原画已烘入 Era 2 青铜样式）",
+        "quarry.zoneEraStyle=1（35mm 原画已烘入 Era 2 青铜样式）",
+        "river.zoneEraStyle=1（35mm 原画已烘入 Era 2 青铜样式）"
+      ],
+      "reason": "保守回退至 L2（阻断 35mm L3）：river=S0（35mm 已烘入满建三拱桥、四火盆与右塔）；farm=S0（35mm 右中景已烘入 S2 梯田，未补齐不得放行）；quarry=S0（35mm 左上已烘入 S2 采石吊架，未补齐不得放行）；industry=kiln_only_uncovered（仅有土窑无青铜铸炉，缺独立 35mm 土窑层）。"
+    },
+    {
+      "id": "M2_r0_i2",
+      "title": "矩阵 2 · river=S0 × industry=S2",
+      "category": "engine_controlled",
+      "bucket": "CONSERVATIVE_FALLBACK",
+      "status": "CONSERVATIVE_FALLBACK_L2_STRUCTURAL_GAP",
+      "l3Allowed": false,
+      "l2Allowed": true,
+      "isArtDemoOnly": false,
+      "summitTarget": null,
+      "foundryTarget": null,
+      "firingFieldStatus": "DEMO_ONLY_NO_SIM_FIRING_FIELD",
+      "coverageSource": "L2_FALLBACK",
+      "localFoundryState": "furnace_present",
+      "weatherSeasonNote": "sunny / spring（与基准样本一致）",
+      "blockedLeaks": [
+        "river=S0（35mm 已烘入满建三拱桥、四火盆与右塔）",
+        "farm=S0（35mm 右中景已烘入 S2 梯田，未补齐不得放行）",
+        "quarry=S0（35mm 左上已烘入 S2 采石吊架，未补齐不得放行）"
+      ],
+      "styleDoubts": [
+        "farm.zoneEraStyle=1（35mm 原画已烘入 Era 2 青铜样式）",
+        "quarry.zoneEraStyle=1（35mm 原画已烘入 Era 2 青铜样式）",
+        "river.zoneEraStyle=1（35mm 原画已烘入 Era 2 青铜样式）"
+      ],
+      "reason": "保守回退至 L2（阻断 35mm L3）：river=S0（35mm 已烘入满建三拱桥、四火盆与右塔）；farm=S0（35mm 右中景已烘入 S2 梯田，未补齐不得放行）；quarry=S0（35mm 左上已烘入 S2 采石吊架，未补齐不得放行）。"
+    },
+    {
+      "id": "M2_r1_i0",
+      "title": "矩阵 2 · river=S1 × industry=S0",
+      "category": "engine_controlled",
+      "bucket": "CONSERVATIVE_FALLBACK",
+      "status": "CONSERVATIVE_FALLBACK_L2_STRUCTURAL_GAP",
+      "l3Allowed": false,
+      "l2Allowed": true,
+      "isArtDemoOnly": false,
+      "summitTarget": null,
+      "foundryTarget": null,
+      "firingFieldStatus": "NOT_APPLICABLE_NO_FURNACE",
+      "coverageSource": "L2_FALLBACK",
+      "localFoundryState": "bare",
+      "weatherSeasonNote": "sunny / spring（与基准样本一致）",
+      "blockedLeaks": [
+        "river=S1（35mm 已烘入满建三拱桥、四火盆与右塔）",
+        "farm=S0（35mm 右中景已烘入 S2 梯田，未补齐不得放行）",
+        "quarry=S0（35mm 左上已烘入 S2 采石吊架，未补齐不得放行）"
+      ],
+      "styleDoubts": [
+        "farm.zoneEraStyle=1（35mm 原画已烘入 Era 2 青铜样式）",
+        "quarry.zoneEraStyle=1（35mm 原画已烘入 Era 2 青铜样式）",
+        "river.zoneEraStyle=1（35mm 原画已烘入 Era 2 青铜样式）"
+      ],
+      "reason": "保守回退至 L2（阻断 35mm L3）：river=S1（35mm 已烘入满建三拱桥、四火盆与右塔）；farm=S0（35mm 右中景已烘入 S2 梯田，未补齐不得放行）；quarry=S0（35mm 左上已烘入 S2 采石吊架，未补齐不得放行）。"
+    },
+    {
+      "id": "M2_r1_i1",
+      "title": "矩阵 2 · river=S1 × industry=S1",
+      "category": "engine_controlled",
+      "bucket": "CONSERVATIVE_FALLBACK",
+      "status": "CONSERVATIVE_FALLBACK_L2_STRUCTURAL_GAP",
+      "l3Allowed": false,
+      "l2Allowed": true,
+      "isArtDemoOnly": false,
+      "summitTarget": null,
+      "foundryTarget": null,
+      "firingFieldStatus": "NOT_APPLICABLE_NO_FURNACE",
+      "coverageSource": "L2_FALLBACK",
+      "localFoundryState": "kiln_only_uncovered",
+      "weatherSeasonNote": "sunny / spring（与基准样本一致）",
+      "blockedLeaks": [
+        "river=S1（35mm 已烘入满建三拱桥、四火盆与右塔）",
+        "farm=S0（35mm 右中景已烘入 S2 梯田，未补齐不得放行）",
+        "quarry=S0（35mm 左上已烘入 S2 采石吊架，未补齐不得放行）",
+        "industry=kiln_only_uncovered（仅有土窑无青铜铸炉，缺独立 35mm 土窑层）"
+      ],
+      "styleDoubts": [
+        "farm.zoneEraStyle=1（35mm 原画已烘入 Era 2 青铜样式）",
+        "quarry.zoneEraStyle=1（35mm 原画已烘入 Era 2 青铜样式）",
+        "river.zoneEraStyle=1（35mm 原画已烘入 Era 2 青铜样式）"
+      ],
+      "reason": "保守回退至 L2（阻断 35mm L3）：river=S1（35mm 已烘入满建三拱桥、四火盆与右塔）；farm=S0（35mm 右中景已烘入 S2 梯田，未补齐不得放行）；quarry=S0（35mm 左上已烘入 S2 采石吊架，未补齐不得放行）；industry=kiln_only_uncovered（仅有土窑无青铜铸炉，缺独立 35mm 土窑层）。"
+    },
+    {
+      "id": "M2_r1_i2",
+      "title": "矩阵 2 · river=S1 × industry=S2",
+      "category": "engine_controlled",
+      "bucket": "CONSERVATIVE_FALLBACK",
+      "status": "CONSERVATIVE_FALLBACK_L2_STRUCTURAL_GAP",
+      "l3Allowed": false,
+      "l2Allowed": true,
+      "isArtDemoOnly": false,
+      "summitTarget": null,
+      "foundryTarget": null,
+      "firingFieldStatus": "DEMO_ONLY_NO_SIM_FIRING_FIELD",
+      "coverageSource": "L2_FALLBACK",
+      "localFoundryState": "furnace_present",
+      "weatherSeasonNote": "sunny / spring（与基准样本一致）",
+      "blockedLeaks": [
+        "river=S1（35mm 已烘入满建三拱桥、四火盆与右塔）",
+        "farm=S0（35mm 右中景已烘入 S2 梯田，未补齐不得放行）",
+        "quarry=S0（35mm 左上已烘入 S2 采石吊架，未补齐不得放行）"
+      ],
+      "styleDoubts": [
+        "farm.zoneEraStyle=1（35mm 原画已烘入 Era 2 青铜样式）",
+        "quarry.zoneEraStyle=1（35mm 原画已烘入 Era 2 青铜样式）",
+        "river.zoneEraStyle=1（35mm 原画已烘入 Era 2 青铜样式）"
+      ],
+      "reason": "保守回退至 L2（阻断 35mm L3）：river=S1（35mm 已烘入满建三拱桥、四火盆与右塔）；farm=S0（35mm 右中景已烘入 S2 梯田，未补齐不得放行）；quarry=S0（35mm 左上已烘入 S2 采石吊架，未补齐不得放行）。"
+    },
+    {
+      "id": "M2_r2_i0",
+      "title": "矩阵 2 · river=S2 × industry=S0",
+      "category": "engine_controlled",
+      "bucket": "CONSERVATIVE_FALLBACK",
+      "status": "CONSERVATIVE_FALLBACK_L2_LOCAL_INDUSTRY_ONLY_QF_MISSING",
+      "l3Allowed": false,
+      "l2Allowed": true,
+      "isArtDemoOnly": false,
+      "summitTarget": null,
+      "foundryTarget": null,
+      "firingFieldStatus": "NOT_APPLICABLE_NO_FURNACE",
+      "coverageSource": "L2_FALLBACK",
+      "localFoundryState": "bare",
+      "weatherSeasonNote": "sunny / spring（与基准样本一致）",
+      "blockedLeaks": [
+        "farm=S0（35mm 右中景已烘入 S2 梯田，未补齐不得放行）",
+        "quarry=S0（35mm 左上已烘入 S2 采石吊架，未补齐不得放行）"
+      ],
+      "styleDoubts": [
+        "farm.zoneEraStyle=1（35mm 原画已烘入 Era 2 青铜样式）",
+        "quarry.zoneEraStyle=1（35mm 原画已烘入 Era 2 青铜样式）"
+      ],
+      "reason": "保守回退至 L2（阻断 35mm L3）：farm=S0（35mm 右中景已烘入 S2 梯田，未补齐不得放行）；quarry=S0（35mm 左上已烘入 S2 采石吊架，未补齐不得放行）。"
+    },
+    {
+      "id": "M2_r2_i1",
+      "title": "矩阵 2 · river=S2 × industry=S1",
+      "category": "engine_controlled",
+      "bucket": "CONSERVATIVE_FALLBACK",
+      "status": "CONSERVATIVE_FALLBACK_L2_LOCAL_INDUSTRY_ONLY_QF_MISSING",
+      "l3Allowed": false,
+      "l2Allowed": true,
+      "isArtDemoOnly": false,
+      "summitTarget": null,
+      "foundryTarget": null,
+      "firingFieldStatus": "NOT_APPLICABLE_NO_FURNACE",
+      "coverageSource": "L2_FALLBACK",
+      "localFoundryState": "kiln_only_uncovered",
+      "weatherSeasonNote": "sunny / spring（与基准样本一致）",
+      "blockedLeaks": [
+        "farm=S0（35mm 右中景已烘入 S2 梯田，未补齐不得放行）",
+        "quarry=S0（35mm 左上已烘入 S2 采石吊架，未补齐不得放行）",
+        "industry=kiln_only_uncovered（仅有土窑无青铜铸炉，缺独立 35mm 土窑层）"
+      ],
+      "styleDoubts": [
+        "farm.zoneEraStyle=1（35mm 原画已烘入 Era 2 青铜样式）",
+        "quarry.zoneEraStyle=1（35mm 原画已烘入 Era 2 青铜样式）"
+      ],
+      "reason": "保守回退至 L2（阻断 35mm L3）：farm=S0（35mm 右中景已烘入 S2 梯田，未补齐不得放行）；quarry=S0（35mm 左上已烘入 S2 采石吊架，未补齐不得放行）；industry=kiln_only_uncovered（仅有土窑无青铜铸炉，缺独立 35mm 土窑层）。"
+    },
+    {
+      "id": "M2_r2_i2",
+      "title": "矩阵 2 · river=S2 × industry=S2",
+      "category": "engine_controlled",
+      "bucket": "CONSERVATIVE_FALLBACK",
+      "status": "CONSERVATIVE_FALLBACK_L2_LOCAL_INDUSTRY_ONLY_QF_MISSING",
+      "l3Allowed": false,
+      "l2Allowed": true,
+      "isArtDemoOnly": false,
+      "summitTarget": null,
+      "foundryTarget": null,
+      "firingFieldStatus": "DEMO_ONLY_NO_SIM_FIRING_FIELD",
+      "coverageSource": "L2_FALLBACK",
+      "localFoundryState": "furnace_present",
+      "weatherSeasonNote": "sunny / spring（与基准样本一致）",
+      "blockedLeaks": [
+        "farm=S0（35mm 右中景已烘入 S2 梯田，未补齐不得放行）",
+        "quarry=S0（35mm 左上已烘入 S2 采石吊架，未补齐不得放行）"
+      ],
+      "styleDoubts": [
+        "farm.zoneEraStyle=1（35mm 原画已烘入 Era 2 青铜样式）",
+        "quarry.zoneEraStyle=1（35mm 原画已烘入 Era 2 青铜样式）"
+      ],
+      "reason": "保守回退至 L2（阻断 35mm L3）：farm=S0（35mm 右中景已烘入 S2 梯田，未补齐不得放行）；quarry=S0（35mm 左上已烘入 S2 采石吊架，未补齐不得放行）。"
+    },
+    {
+      "id": "H01_malformed_missing_fields",
+      "title": "手填畸形 JSON：缺关键字段 (无 zoneStages/buildingTiers)",
+      "category": "handcrafted_stress",
+      "bucket": "ERROR_BLOCKED",
+      "status": "REJECT_MALFORMED_MISSING_FIELDS",
+      "l3Allowed": false,
+      "l2Allowed": false,
+      "isArtDemoOnly": false,
+      "summitTarget": null,
+      "foundryTarget": null,
+      "firingFieldStatus": "BLOCKED",
+      "coverageSource": "NONE",
+      "localFoundryState": null,
+      "weatherSeasonNote": null,
+      "blockedLeaks": [
+        "快照缺少 schemaVersion 字段，已安全阻断。"
+      ],
+      "styleDoubts": [],
+      "reason": "快照缺少 schemaVersion 字段，已安全阻断。"
+    },
+    {
+      "id": "H02_unsupported_habitat_volcanic",
+      "title": "手填压测：不支持的生态/样式 (habitat=\"volcanic\")",
+      "category": "handcrafted_stress",
+      "bucket": "UNCOVERED",
+      "status": "UNCOVERED_HABITAT_OR_AQUATIC",
+      "l3Allowed": false,
+      "l2Allowed": false,
+      "isArtDemoOnly": false,
+      "summitTarget": null,
+      "foundryTarget": null,
+      "firingFieldStatus": "NOT_APPLICABLE",
+      "coverageSource": "NONE",
+      "localFoundryState": "woodcraft",
+      "weatherSeasonNote": "sunny / spring",
+      "blockedLeaks": [
+        "生态不匹配：habitat=\"volcanic\", isAquatic=false；35mm 青铜陆地河港画稿未覆盖水栖/火山等生态。"
+      ],
+      "styleDoubts": [],
+      "reason": "生态不匹配：habitat=\"volcanic\", isAquatic=false；35mm 青铜陆地河港画稿未覆盖水栖/火山等生态。"
+    },
+    {
+      "id": "H03_unsupported_era_future",
+      "title": "手填压测：不支持的未来时代 (era=4)",
+      "category": "handcrafted_stress",
+      "bucket": "UNCOVERED",
+      "status": "UNCOVERED_ERA_OTHER",
+      "l3Allowed": false,
+      "l2Allowed": false,
+      "isArtDemoOnly": false,
+      "summitTarget": null,
+      "foundryTarget": null,
+      "firingFieldStatus": "NOT_APPLICABLE",
+      "coverageSource": "NONE",
+      "localFoundryState": "bare",
+      "weatherSeasonNote": "sunny / spring",
+      "blockedLeaks": [
+        "Era 4 超出当前 Era 2 青铜陆地画稿覆盖范围，归入未覆盖安全阻断。"
+      ],
+      "styleDoubts": [],
+      "reason": "Era 4 超出当前 Era 2 青铜陆地画稿覆盖范围，归入未覆盖安全阻断。"
+    },
+    {
+      "id": "H04_c_art_all_s2_demo",
+      "title": "手填美术对照：实验 C 六区全 S2 制作条件 (仅美术演示)",
+      "category": "handcrafted_stress",
+      "bucket": "ACTUAL_ALLOWED",
+      "status": "ALLOWED_L3_35MM_ART_DEMO_ONLY",
+      "l3Allowed": true,
+      "l2Allowed": true,
+      "isArtDemoOnly": true,
+      "summitTarget": "complete",
+      "foundryTarget": "lit",
+      "firingFieldStatus": "DEMO_ONLY_NO_SIM_FIRING_FIELD",
+      "coverageSource": "D_ORIGINAL_3",
+      "localFoundryState": "furnace_present",
+      "weatherSeasonNote": "sunny / spring（与基准样本一致）",
+      "blockedLeaks": [],
+      "styleDoubts": [],
+      "reason": "允许查看 35mm 满建参照（手填美术演示样本，非引擎可达存档）；山顶完工 (complete) + 左岸有铸炉（停火/点火属视觉演示）。"
+    }
+  ]
+}

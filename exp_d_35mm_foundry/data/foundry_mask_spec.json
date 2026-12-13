@@ -1,0 +1,146 @@
+{
+  "lockedAtUtc": "2026-12-13T11:41:40.383789+00:00",
+  "canvasSize": [
+    1344,
+    756
+  ],
+  "roiLeftBank16x9": [
+    0,
+    174,
+    576,
+    498
+  ],
+  "polygonVertices": [
+    [
+      0,
+      326
+    ],
+    [
+      38,
+      324
+    ],
+    [
+      52,
+      274
+    ],
+    [
+      100,
+      274
+    ],
+    [
+      124,
+      326
+    ],
+    [
+      158,
+      326
+    ],
+    [
+      168,
+      266
+    ],
+    [
+      206,
+      266
+    ],
+    [
+      216,
+      314
+    ],
+    [
+      274,
+      314
+    ],
+    [
+      294,
+      336
+    ],
+    [
+      308,
+      336
+    ],
+    [
+      314,
+      294
+    ],
+    [
+      352,
+      294
+    ],
+    [
+      366,
+      335
+    ],
+    [
+      406,
+      335
+    ],
+    [
+      406,
+      362
+    ],
+    [
+      300,
+      368
+    ],
+    [
+      132,
+      374
+    ],
+    [
+      128,
+      448
+    ],
+    [
+      86,
+      449
+    ],
+    [
+      0,
+      448
+    ]
+  ],
+  "unionBbox": [
+    0,
+    266,
+    406,
+    449
+  ],
+  "editablePixelCount": 34806,
+  "editableAreaPct": 3.4256,
+  "objectIdOverlap": {
+    "3": 1791,
+    "1": 10721,
+    "6": 22294
+  },
+  "summitMaskOverlapPx": 0,
+  "solidForegroundOverlapPx": 0,
+  "waterMaskOverlapPx": 0,
+  "brazier12FlameZonePx": 1006,
+  "brazier12ExtractedFlamePx": 175,
+  "brazier13FlameZonePx": 644,
+  "brazier13ExtractedFlamePx": 159,
+  "waterReflectionAudit": {
+    "provableFurnaceWaterReflectionFound": false,
+    "leftWaterAvgRGB": [
+      54.0,
+      76.1,
+      57.2
+    ],
+    "geometricReason": "前景石桥主体与左岸高陡赭岩崖(y=372..560)完全阻断了炉口(y=358..388)向河面(y=520..755)的镜面反射视线，河面呈冷青绿深影，未发现可证明的炉火水面倒影；按要求保持河水 0 px 原状，绝不凭空画出发光水带。"
+  },
+  "naiveId6ToggleAudit": {
+    "id6TotalPx": 22331,
+    "misDamagedBrazier12Px": 635,
+    "misDamagedBrazier13Px": 81,
+    "missedFirewoodPilePx": 1323,
+    "missedLowerLadderPx": 600,
+    "missedChimneySmokePx": 1634
+  },
+  "hashes": {
+    "foundry_union_mask.png": "12ffeebc079d1f5f0e8609bc920babd2639779b915e4e5def52475568fb7a70a",
+    "foundry_fg_protected_mask.png": "a9ec47fbf4d843bb95df4b7444e08e8ccc2561ced055c2776d787f4c5f08c134",
+    "brazier12_flame_sprite.png": "57c1a091b8c442caf0ffff88fe4676b829b4e2a7f9a7635f079c3d09e9c0e857",
+    "brazier13_flame_sprite.png": "0287f7b143dfb0580195633039c948f55e4bf8570f2d804aba20147ec42477b9"
+  }
+}

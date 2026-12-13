@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'/%3E" />
+  <title>星火 · 35mm 河港左岸铸炉与桥火分离试验审片台</title>
+  <style>
+    :root {
+      --bg: #0e1311;
+      --panel: #151c19;
+      --card: #1c2521;
+      --border: #2c3a34;
+      --text: #ece5d8;
+      --muted: #98a89f;
+      --gold: #e8c074;
+      --ok: #55d196;
+      --warn: #f2b749;
+      --bad: #f4687c;
+      --cyan: #57cde8;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; height: 100%; background: var(--bg); color: var(--text);
+      font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+      font-size: 12.5px; overflow: hidden;
+    }
+    .topbar {
+      height: 44px; padding: 0 12px; background: #111714; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .topbar h1 { margin: 0; font-size: 13.5px; font-weight: 600; color: var(--gold); white-space: nowrap; }
+    .tab-bar { display: flex; gap: 5px; }
+    .tab-btn {
+      padding: 5px 10px; border-radius: 5px; border: 1px solid var(--border);
+      background: var(--card); color: var(--muted); cursor: pointer; font-size: 12px; font-weight: 600;
+    }
+    .tab-btn.active { background: #26362e; border-color: var(--gold); color: var(--gold); }
+    .tab-btn.stress.active { background: #3b2d15; border-color: var(--warn); color: #ffd98a; }
+    .topbar-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .pill {
+      padding: 3px 8px; border-radius: 999px; background: var(--card); border: 1px solid var(--border);
+      color: var(--muted); font-size: 11px; white-space: nowrap;
+    }
+    .btn {
+      padding: 4px 9px; border-radius: 5px; border: 1px solid var(--border);
+      background: var(--card); color: var(--text); cursor: pointer; font-size: 11.5px;
+    }
+    .btn:hover { border-color: var(--gold); color: var(--gold); }
+    .btn-primary { background: #22382e; border-color: #3a7358; color: #b7f5d5; }
+    .btn-danger { background: #3f1b24; border-color: #8b3346; color: #ffb3be; }
+    .btn-warn { background: #3b2c14; border-color: #856122; color: #ffe0a3; }
+
+    .layout { display: grid; grid-template-columns: 266px 1fr 356px; height: calc(100vh - 44px); }
+    .sidebar, .inspector { background: var(--panel); overflow-y: auto; padding: 9px; }
+    .sidebar { border-right: 1px solid var(--border); }
+    .inspector { border-left: 1px solid var(--border); }
+    .stage {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      background: #080b0a; position: relative; padding: 8px 10px; overflow: hidden;
+    }
+
+    .mode-banner {
+      width: 100%; max-width: 1344px; padding: 5px 10px; border-radius: 5px;
+      margin-bottom: 6px; font-size: 11.5px; font-weight: 600;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    }
+    .mode-banner.readonly { background: #142620; border: 1px solid #2b5c46; color: #9be8c1; }
+    .mode-banner.stress { background: #34250f; border: 1px solid #8c621d; color: #ffd98a; }
+    .mode-banner.blocked { background: #3a1620; border: 1px solid #963247; color: #ffb0bc; }
+
+    .channel-bar {
+      display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 6px; justify-content: center;
+    }
+    .ch-btn {
+      padding: 3.5px 8px; border-radius: 4px; border: 1px solid var(--border);
+      background: var(--card); color: var(--muted); cursor: pointer; font-size: 11px;
+    }
+    .ch-btn.active { background: #293630; border-color: var(--gold); color: var(--gold); font-weight: 600; }
+
+    .canvas-wrap {
+      position: relative; width: 100%; max-width: 1344px; aspect-ratio: 16 / 9;
+      display: flex; align-items: center; justify-content: center;
+      border: 1px solid #2b3731; background: #000; max-height: calc(100vh - 155px);
+    }
+    #mainCanvas { width: 100%; height: 100%; object-fit: contain; display: block; cursor: crosshair; }
+
+    .hover-bar {
+      margin-top: 6px; font-size: 11.5px; color: var(--gold); background: rgba(20, 26, 23, 0.94);
+      border: 1px solid var(--border); padding: 4px 9px; border-radius: 4px; width: 100%; max-width: 1344px;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    }
+
+    .group-hdr {
+      font-size: 11px; color: var(--muted); margin: 9px 0 4px; font-weight: 600;
+      border-bottom: 1px solid #24302b; padding-bottom: 2px;
+    }
+    .group-hdr:first-child { margin-top: 1px; }
+
+    .sample-btn, .ctrl-btn {
+      width: 100%; display: flex; justify-content: space-between; align-items: center;
+      padding: 5px 7px; margin-bottom: 3.5px; border-radius: 5px; border: 1px solid var(--border);
+      background: var(--card); color: var(--text); cursor: pointer; text-align: left; font-size: 11.5px;
+    }
+    .sample-btn:hover, .ctrl-btn:hover { border-color: #6a7d72; }
+    .sample-btn.active, .ctrl-btn.active { border-color: var(--gold); background: #25302a; color: var(--gold); }
+    .sample-btn.neg.active { border-color: var(--bad); background: #371b22; color: #ffb3be; }
+
+    .btn-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-bottom: 5px; }
+    .btn-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 4px; margin-bottom: 5px; }
+    .chip-btn {
+      padding: 5px 6px; border-radius: 4px; border: 1px solid var(--border);
+      background: var(--card); color: var(--text); cursor: pointer; font-size: 11px; text-align: center;
+    }
+    .chip-btn:hover { border-color: var(--gold); }
+    .chip-btn.active { background: #283830; border-color: var(--gold); color: var(--gold); font-weight: 600; }
+
+    .s-tag { font-size: 9.5px; padding: 1px 5px; border-radius: 3px; font-weight: 600; flex-shrink: 0; margin-left: 4px; }
+    .t-ok { background: #1d4030; color: var(--ok); }
+    .t-warn { background: #453318; color: var(--warn); }
+    .t-blk { background: #471c25; color: var(--bad); }
+    .t-demo { background: #22354a; color: var(--cyan); }
+
+    select.sample-select {
+      width: 100%; padding: 5px 6px; border-radius: 4px; border: 1px solid var(--border);
+      background: #121815; color: var(--text); font-size: 11.5px; margin-bottom: 6px;
+    }
+
+    .badge {
+      display: inline-block; padding: 3.5px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; margin-bottom: 5px;
+    }
+    .badge-ok { background: #1a3b2c; color: var(--ok); border: 1px solid #2e7052; }
+    .badge-warn { background: #423217; color: var(--warn); border: 1px solid #8a6423; }
+    .badge-block { background: #451c25; color: var(--bad); border: 1px solid #8c3445; }
+    .badge-demo { background: #193044; color: var(--cyan); border: 1px solid #356d96; }
+
+    .inspector h2 { margin: 2px 0 4px; font-size: 13.5px; color: var(--gold); word-break: break-all; }
+    .inspector p { margin: 0 0 7px; color: var(--muted); line-height: 1.45; font-size: 11.5px; }
+
+    .meta-grid {
+      display: grid; grid-template-columns: 1fr; gap: 3px; background: var(--card);
+      border: 1px solid var(--border); border-radius: 5px; padding: 7px; margin-bottom: 7px; font-size: 11px;
+    }
+    .meta-grid > div { display: flex; justify-content: space-between; gap: 8px; }
+    .meta-grid span { color: var(--muted); }
+    .meta-grid code { color: #b7d9c7; font-family: monospace; text-align: right; }
+
+    .stat-row { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-bottom: 6px; }
+    .stat-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 5px; padding: 5px 7px;
+    }
+    .stat-card small { display: block; color: var(--muted); font-size: 10px; }
+    .stat-card strong { font-size: 13px; color: var(--text); }
+    .stat-card.ok strong { color: var(--ok); }
+    .stat-card.bad strong { color: var(--bad); }
+    .stat-card.warn strong { color: var(--warn); }
+
+    .note-box {
+      background: #131a17; border: 1px solid var(--border); border-radius: 5px; padding: 6px 8px;
+      font-size: 11px; color: #bccbc2; line-height: 1.48; margin-bottom: 7px;
+    }
+    .warn-box {
+      background: #2b2012; border: 1px solid #7d5b25; border-radius: 5px; padding: 6px 8px;
+      font-size: 11px; color: #f6d598; line-height: 1.48; margin-bottom: 7px;
+    }
+    .err-box {
+      background: #31151d; border: 1px solid #8c3445; border-radius: 5px; padding: 6px 8px;
+      font-size: 11px; color: #ffb7c2; line-height: 1.48; margin-bottom: 7px;
+    }
+
+    .loupe-box {
+      background: var(--card); border: 1px solid var(--border); border-radius: 5px; padding: 6px; margin-top: 6px;
+    }
+    #loupeCanvas { width: 100%; height: auto; display: block; image-rendering: pixelated; border: 1px solid #35443d; }
+    #loupeCoord { font-size: 10px; color: var(--muted); margin-top: 3px; font-family: monospace; }
+    .hidden { display: none !important; }
+
+    /* Pure full-viewport inspection mode (F key) */
+    body.pure-mode .topbar,
+    body.pure-mode .sidebar,
+    body.pure-mode .inspector,
+    body.pure-mode .mode-banner,
+    body.pure-mode .channel-bar,
+    body.pure-mode .hover-bar { display: none !important; }
+    body.pure-mode .layout { display: block; height: 100vh; }
+    body.pure-mode .stage { padding: 0; height: 100vh; width: 100vw; }
+    body.pure-mode .canvas-wrap { max-width: 100vw; max-height: 100vh; width: 100vw; height: 100vh; border: none; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <h1>《星火》35mm 左岸铸炉与桥火分离审片台</h1>
+      <div class="tab-bar">
+        <button id="tabReadonly" class="tab-btn active" data-tab="readonly">只读快照审片（61 样本 + 负例）</button>
+        <button id="tabStress" class="tab-btn stress" data-tab="stress">美术压测（12 格 × A/B 路线 × 盲测 × 损坏检测）</button>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <span id="statusPill" class="pill">加载中…</span>
+      <button id="pureBtn" class="btn">纯画面 (F)</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <aside class="sidebar">
+      <!-- PANEL A: READONLY SNAPSHOTS -->
+      <div id="sidebarReadonly">
+        <div class="group-hdr">全部 61 份真实快照下拉选择</div>
+        <select id="allSamplesSelect" class="sample-select"></select>
+
+        <div class="group-hdr">前置一必验对照与安全阻断负例</div>
+        <div id="mandatorySamplesList"></div>
+
+        <div class="group-hdr">35mm 实际放行（8/61 · 本实验新增 +0）</div>
+        <div id="allowedSamplesList"></div>
+
+        <div class="group-hdr">跨样式疑点留守 L2（3/61）</div>
+        <div id="styleHoldSamplesList"></div>
+
+        <div class="group-hdr">局部工业映射验证（农矿未建禁入完整 L3）</div>
+        <div id="localIndustrySamplesList"></div>
+      </div>
+
+      <!-- PANEL B: ART STRESS LAB -->
+      <div id="sidebarStress" class="hidden">
+        <div class="warn-box" style="margin-bottom:6px;">
+          <strong>【美术压测模式】</strong> 仅用于独立验证 35mm 画层可逆性、A/B 路线与检测器，<strong>严禁当作引擎可达存档</strong>。
+        </div>
+
+        <div class="group-hdr">1. 左岸铸炉四态开关（独立于山顶）</div>
+        <div class="btn-grid-2" id="foundryStateBtns">
+          <button class="chip-btn" data-foundry="bare">1. 裸坡 bare</button>
+          <button class="chip-btn" data-foundry="woodcraft">2. 无炉木作</button>
+          <button class="chip-btn" data-foundry="unlit">3. 炉群停火</button>
+          <button class="chip-btn active" data-foundry="lit">4. 炉群点火</button>
+        </div>
+
+        <div class="group-hdr">2. 山顶奇观三态开关（独立于铸炉）</div>
+        <div class="btn-grid-3" id="summitStateBtns">
+          <button class="chip-btn active" data-summit="empty">空底</button>
+          <button class="chip-btn" data-summit="construction">施工</button>
+          <button class="chip-btn" data-summit="complete">完工</button>
+        </div>
+
+        <div class="group-hdr">3. 制作路线切换 &amp; A/B 无标记盲测</div>
+        <div class="btn-grid-2" id="routeBtns">
+          <button class="chip-btn active" data-route="route_a">路线 A（满建回拆）</button>
+          <button class="chip-btn" data-route="route_b">路线 B（裸坡正向）</button>
+        </div>
+        <div class="btn-grid-2">
+          <button id="blindToggleBtn" class="chip-btn">开启 A/B 盲测</button>
+          <button id="blindRevealBtn" class="chip-btn" disabled>揭晓盲测答案</button>
+        </div>
+        <div id="blindChoiceWrap" class="btn-grid-2 hidden">
+          <button class="chip-btn active" data-blind="X">方案 X（盲测）</button>
+          <button class="chip-btn" data-blind="Y">方案 Y（盲测）</button>
+        </div>
+
+        <div class="group-hdr">4. 12 格正逆序无损校验（实时画布）</div>
+        <button id="runCommBtn" class="btn btn-primary" style="width:100%; margin-bottom:4px;">执行 12 格正序/倒序/回起点校验</button>
+        <div id="commStatusBox" class="note-box" style="font-size:10.5px;">尚未执行实时浏览器 12 格正逆序校验。</div>
+
+        <div class="group-hdr">5. 故意损坏小样与实像素检测器</div>
+        <button id="corrupt1Btn" class="btn btn-danger" style="width:100%; margin-bottom:4px;">加载损坏 #1：无炉仍有火心</button>
+        <button id="corrupt2Btn" class="btn btn-danger" style="width:100%; margin-bottom:4px;">加载损坏 #2：第三炉带走 12 号桥火</button>
+        <button id="corruptClearBtn" class="btn" style="width:100%;">清除损坏小样（回到干净态）</button>
+      </div>
+    </aside>
+
+    <section class="stage">
+      <div id="modeBanner" class="mode-banner readonly">
+        <span id="modeBannerText">只读快照模式 · 按真实 VisualSnapshot 3.0.0 字段选图 · simDispatchCount = 0</span>
+        <span id="modeBannerRight">无参数默认 C09 · 未知/错误 ID 安全阻断</span>
+      </div>
+
+      <div class="channel-bar" id="channelBar">
+        <button class="ch-btn active" data-ch="rgb">RGB 实景</button>
+        <button class="ch-btn" data-ch="diff_orig">实像素 RGBA 差分</button>
+        <button class="ch-btn" data-ch="fire_smoke">分离火烟层</button>
+        <button class="ch-btn" data-ch="mask_overlay">遮挡与锁定蒙版</button>
+        <button class="ch-btn" data-ch="picking">Picking ID</button>
+        <button class="ch-btn" data-ch="depth">深度有效区（估算）</button>
+        <button class="ch-btn" data-ch="emissive">实测自发光</button>
+      </div>
+
+      <div class="canvas-wrap">
+        <canvas id="mainCanvas" width="1344" height="756"></canvas>
+      </div>
+
+      <div class="hover-bar">
+        <span id="hoverTip">移动鼠标检验左岸/桥火/山顶像素与 Picking，点击画布定位右侧 3× 原像素放大镜</span>
+        <span>1=裸坡 · 2=木作 · 3=停火 · 4=点火 · F=纯画面</span>
+      </div>
+    </section>
+
+    <aside class="inspector">
+      <div id="gateBadge" class="badge badge-ok">初始化中</div>
+      <h2 id="panelTitle">-</h2>
+      <p id="panelSub">-</p>
+      <div id="metaGrid" class="meta-grid"></div>
+      <div id="detectorBox"></div>
+      <div id="extraNoticeBox"></div>
+      <div class="loupe-box">
+        <canvas id="loupeCanvas" width="324" height="198"></canvas>
+        <div id="loupeCoord">3× 原像素放大 · 默认对准 12 号桥火与 3 号炉 (325, 348)</div>
+      </div>
+    </aside>
+  </main>
+
+  <script src="foundry_resolver.js"></script>
+  <script src="foundry_app.js"></script>
+</body>
+</html>

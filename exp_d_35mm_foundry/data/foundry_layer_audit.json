@@ -1,0 +1,649 @@
+{
+  "generatedAtUtc": "2026-12-13T12:05:54.974109+00:00",
+  "pinnedSummitBaseCommit": "a74f60a8892a6c465f41b55c432932b5f3531d24",
+  "activeEditableAreaBbox": [
+    0,
+    266,
+    418,
+    449
+  ],
+  "activeEditablePx": 35225,
+  "bWoodV3TopStraySpeckCleanedPx": 1703,
+  "fireSmokeDeltaPx": {
+    "routeA": 1096,
+    "routeB": 590
+  },
+  "commutativity12Cell": {
+    "route_a": {
+      "all12CellsBitExactOrderInvariant": true,
+      "cellCount": 12,
+      "hashes": {
+        "empty__x__shared_bare": "18f451f5abd3cbb4",
+        "empty__x__route_a_woodcraft": "1ce0e6b16e7df7c3",
+        "empty__x__route_a_unlit": "6ecbfa2f4d198dda",
+        "empty__x__route_a_lit": "a3a733c883cbf1ec",
+        "construction__x__shared_bare": "05a3de15c4803453",
+        "construction__x__route_a_woodcraft": "7fae2d737ef20e29",
+        "construction__x__route_a_unlit": "1e641a41571db500",
+        "construction__x__route_a_lit": "2d52cd2fe6dc81cc",
+        "complete__x__shared_bare": "c1cda5879d2cfff8",
+        "complete__x__route_a_woodcraft": "5ac313c3b3f5161b",
+        "complete__x__route_a_unlit": "bc495dec65d9ef24",
+        "complete__x__route_a_lit": "bfe81ecb740c3107"
+      }
+    },
+    "route_b": {
+      "all12CellsBitExactOrderInvariant": true,
+      "cellCount": 12,
+      "hashes": {
+        "empty__x__shared_bare": "18f451f5abd3cbb4",
+        "empty__x__route_b_woodcraft": "f5ef0df921225fb5",
+        "empty__x__route_b_unlit": "2edfbcbe38750817",
+        "empty__x__route_b_lit": "45bd630857f08bca",
+        "construction__x__shared_bare": "05a3de15c4803453",
+        "construction__x__route_b_woodcraft": "dbb62861f2619106",
+        "construction__x__route_b_unlit": "8bbec68dd55117f6",
+        "construction__x__route_b_lit": "d28c5885805631ef",
+        "complete__x__shared_bare": "c1cda5879d2cfff8",
+        "complete__x__route_b_woodcraft": "c07c85ba136120c4",
+        "complete__x__route_b_unlit": "147c1e01c90ff858",
+        "complete__x__route_b_lit": "88b3eb13085a306c"
+      }
+    }
+  },
+  "cleanStateDefectAudit": {
+    "shared_bare": {
+      "expectedState": "bare",
+      "passed": true,
+      "exteriorDiffPx": 0,
+      "fgSolidDiffPx": 0,
+      "brazier12Flame": {
+        "px": 187,
+        "cx": 324.51,
+        "cy": 346.96,
+        "meanR": 208.7,
+        "bbox": [
+          310,
+          326,
+          341,
+          359
+        ]
+      },
+      "brazier13Flame": {
+        "px": 191,
+        "cx": 406.85,
+        "cy": 337.86,
+        "meanR": 190.9,
+        "bbox": [
+          393,
+          326,
+          418,
+          346
+        ]
+      },
+      "furnaceFireCorePx": 0,
+      "furnaceFireCoreCentroid": null,
+      "furnaceFireCoreBbox": null,
+      "defects": []
+    },
+    "route_a_woodcraft": {
+      "expectedState": "woodcraft",
+      "passed": true,
+      "exteriorDiffPx": 0,
+      "fgSolidDiffPx": 0,
+      "brazier12Flame": {
+        "px": 250,
+        "cx": 323.23,
+        "cy": 348.1,
+        "meanR": 202.0,
+        "bbox": [
+          310,
+          333,
+          341,
+          359
+        ]
+      },
+      "brazier13Flame": {
+        "px": 214,
+        "cx": 405.33,
+        "cy": 338.54,
+        "meanR": 191.2,
+        "bbox": [
+          389,
+          326,
+          418,
+          347
+        ]
+      },
+      "furnaceFireCorePx": 0,
+      "furnaceFireCoreCentroid": null,
+      "furnaceFireCoreBbox": null,
+      "defects": []
+    },
+    "route_a_unlit": {
+      "expectedState": "unlit",
+      "passed": true,
+      "exteriorDiffPx": 0,
+      "fgSolidDiffPx": 0,
+      "brazier12Flame": {
+        "px": 315,
+        "cx": 331.95,
+        "cy": 342.73,
+        "meanR": 205.5,
+        "bbox": [
+          310,
+          324,
+          341,
+          359
+        ]
+      },
+      "brazier13Flame": {
+        "px": 211,
+        "cx": 405.34,
+        "cy": 338.61,
+        "meanR": 191.5,
+        "bbox": [
+          389,
+          326,
+          418,
+          347
+        ]
+      },
+      "furnaceFireCorePx": 0,
+      "furnaceFireCoreCentroid": null,
+      "furnaceFireCoreBbox": null,
+      "defects": []
+    },
+    "route_a_lit": {
+      "expectedState": "lit",
+      "passed": true,
+      "exteriorDiffPx": 0,
+      "fgSolidDiffPx": 0,
+      "brazier12Flame": {
+        "px": 314,
+        "cx": 332.0,
+        "cy": 342.82,
+        "meanR": 205.8,
+        "bbox": [
+          310,
+          324,
+          341,
+          359
+        ]
+      },
+      "brazier13Flame": {
+        "px": 214,
+        "cx": 405.32,
+        "cy": 338.46,
+        "meanR": 191.4,
+        "bbox": [
+          389,
+          326,
+          418,
+          347
+        ]
+      },
+      "furnaceFireCorePx": 43,
+      "furnaceFireCoreCentroid": [
+        93.9,
+        373.2
+      ],
+      "furnaceFireCoreBbox": [
+        85,
+        368,
+        197,
+        376
+      ],
+      "defects": []
+    },
+    "route_b_woodcraft": {
+      "expectedState": "woodcraft",
+      "passed": true,
+      "exteriorDiffPx": 0,
+      "fgSolidDiffPx": 0,
+      "brazier12Flame": {
+        "px": 182,
+        "cx": 324.55,
+        "cy": 347.05,
+        "meanR": 209.6,
+        "bbox": [
+          310,
+          326,
+          341,
+          359
+        ]
+      },
+      "brazier13Flame": {
+        "px": 190,
+        "cx": 406.74,
+        "cy": 337.69,
+        "meanR": 190.4,
+        "bbox": [
+          393,
+          326,
+          418,
+          346
+        ]
+      },
+      "furnaceFireCorePx": 0,
+      "furnaceFireCoreCentroid": null,
+      "furnaceFireCoreBbox": null,
+      "defects": []
+    },
+    "route_b_unlit": {
+      "expectedState": "unlit",
+      "passed": true,
+      "exteriorDiffPx": 0,
+      "fgSolidDiffPx": 0,
+      "brazier12Flame": {
+        "px": 300,
+        "cx": 330.32,
+        "cy": 343.16,
+        "meanR": 207.3,
+        "bbox": [
+          310,
+          324,
+          341,
+          354
+        ]
+      },
+      "brazier13Flame": {
+        "px": 206,
+        "cx": 406.37,
+        "cy": 337.46,
+        "meanR": 193.7,
+        "bbox": [
+          389,
+          326,
+          418,
+          346
+        ]
+      },
+      "furnaceFireCorePx": 0,
+      "furnaceFireCoreCentroid": null,
+      "furnaceFireCoreBbox": null,
+      "defects": []
+    },
+    "route_b_lit": {
+      "expectedState": "lit",
+      "passed": true,
+      "exteriorDiffPx": 0,
+      "fgSolidDiffPx": 0,
+      "brazier12Flame": {
+        "px": 306,
+        "cx": 330.67,
+        "cy": 343.29,
+        "meanR": 206.4,
+        "bbox": [
+          310,
+          324,
+          341,
+          354
+        ]
+      },
+      "brazier13Flame": {
+        "px": 203,
+        "cx": 406.52,
+        "cy": 337.54,
+        "meanR": 193.9,
+        "bbox": [
+          389,
+          326,
+          418,
+          346
+        ]
+      },
+      "furnaceFireCorePx": 100,
+      "furnaceFireCoreCentroid": [
+        173.3,
+        333.5
+      ],
+      "furnaceFireCoreBbox": [
+        92,
+        319,
+        348,
+        354
+      ],
+      "defects": []
+    }
+  },
+  "deliberateCorruptions": {
+    "corrupt_1_no_furnace_fire_core": {
+      "expectedState": "bare",
+      "passed": false,
+      "exteriorDiffPx": 0,
+      "fgSolidDiffPx": 0,
+      "brazier12Flame": {
+        "px": 187,
+        "cx": 324.51,
+        "cy": 346.96,
+        "meanR": 208.7,
+        "bbox": [
+          310,
+          326,
+          341,
+          359
+        ]
+      },
+      "brazier13Flame": {
+        "px": 191,
+        "cx": 406.85,
+        "cy": 337.86,
+        "meanR": 190.9,
+        "bbox": [
+          393,
+          326,
+          418,
+          346
+        ]
+      },
+      "furnaceFireCorePx": 41,
+      "furnaceFireCoreCentroid": [
+        88.9,
+        373.5
+      ],
+      "furnaceFireCoreBbox": [
+        85,
+        370,
+        93,
+        376
+      ],
+      "defects": [
+        {
+          "code": "RESIDUAL_FURNACE_FIRE_CORE",
+          "px": 41,
+          "centroid": [
+            88.9,
+            373.5
+          ],
+          "bbox": [
+            85,
+            370,
+            93,
+            376
+          ]
+        }
+      ]
+    },
+    "corrupt_2_furnace3_steals_brazier12": {
+      "expectedState": "bare",
+      "passed": false,
+      "exteriorDiffPx": 661,
+      "fgSolidDiffPx": 661,
+      "brazier12Flame": {
+        "px": 18,
+        "cx": 324.33,
+        "cy": 333.51,
+        "meanR": 175.0,
+        "bbox": [
+          310,
+          332,
+          339,
+          335
+        ]
+      },
+      "brazier13Flame": {
+        "px": 191,
+        "cx": 406.85,
+        "cy": 337.86,
+        "meanR": 190.9,
+        "bbox": [
+          393,
+          326,
+          418,
+          346
+        ]
+      },
+      "furnaceFireCorePx": 0,
+      "furnaceFireCoreCentroid": null,
+      "furnaceFireCoreBbox": null,
+      "defects": [
+        {
+          "code": "EXTERIOR_PIXEL_MODIFIED",
+          "px": 661
+        },
+        {
+          "code": "BRAZIER12_SOLID_BOWL_DAMAGED",
+          "px": 661,
+          "brazier12BowlDiffPx": 532,
+          "bbox": [
+            313,
+            357,
+            340,
+            375
+          ]
+        },
+        {
+          "code": "BRAZIER12_FLAME_DELETED_OR_WEAKENED",
+          "detectedFlamePx": 18,
+          "expectedMinPx": 90,
+          "zoneBbox": [
+            313,
+            332,
+            339,
+            375
+          ]
+        }
+      ]
+    }
+  },
+  "auxiliaryChannels": {
+    "shared_bare": {
+      "pickingIdFile": "layers/shared_bare_picking_id.png",
+      "foundryId6PickablePx": 0,
+      "depthFile": "layers/shared_bare_depth_estimated.png",
+      "depthStatus": "ESTIMATED_PROXY_ONLY_NO_TRUE_3D_REBAKE",
+      "emissiveMeasuredFile": "layers/shared_bare_emissive_measured.png",
+      "measuredFurnaceFireCorePx": 0,
+      "measuredBrazier12_13FlamePx": 378,
+      "firelightDepthStatus": "NO_TRUE_3D_DEPTH_LIGHT_EFFECT"
+    },
+    "route_a_woodcraft": {
+      "pickingIdFile": "layers/route_a_woodcraft_picking_id.png",
+      "foundryId6PickablePx": 22658,
+      "depthFile": "layers/route_a_woodcraft_depth_estimated.png",
+      "depthStatus": "ESTIMATED_PROXY_ONLY_NO_TRUE_3D_REBAKE",
+      "emissiveMeasuredFile": "layers/route_a_woodcraft_emissive_measured.png",
+      "measuredFurnaceFireCorePx": 0,
+      "measuredBrazier12_13FlamePx": 464,
+      "firelightDepthStatus": "NO_TRUE_3D_DEPTH_LIGHT_EFFECT"
+    },
+    "route_a_unlit": {
+      "pickingIdFile": "layers/route_a_unlit_picking_id.png",
+      "foundryId6PickablePx": 27186,
+      "depthFile": "layers/route_a_unlit_depth_estimated.png",
+      "depthStatus": "ESTIMATED_PROXY_ONLY_NO_TRUE_3D_REBAKE",
+      "emissiveMeasuredFile": "layers/route_a_unlit_emissive_measured.png",
+      "measuredFurnaceFireCorePx": 0,
+      "measuredBrazier12_13FlamePx": 526,
+      "firelightDepthStatus": "NO_TRUE_3D_DEPTH_LIGHT_EFFECT"
+    },
+    "route_a_lit": {
+      "pickingIdFile": "layers/route_a_lit_picking_id.png",
+      "foundryId6PickablePx": 27223,
+      "depthFile": "assets_ro/l3/l3_depth_3d.png",
+      "depthStatus": "TRUE_ORIGINAL_3D_DEPTH",
+      "emissiveMeasuredFile": "layers/route_a_lit_emissive_measured.png",
+      "measuredFurnaceFireCorePx": 43,
+      "measuredBrazier12_13FlamePx": 528,
+      "firelightDepthStatus": "NO_TRUE_3D_DEPTH_LIGHT_EFFECT"
+    },
+    "route_b_woodcraft": {
+      "pickingIdFile": "layers/route_b_woodcraft_picking_id.png",
+      "foundryId6PickablePx": 12207,
+      "depthFile": "layers/route_b_woodcraft_depth_estimated.png",
+      "depthStatus": "ESTIMATED_PROXY_ONLY_NO_TRUE_3D_REBAKE",
+      "emissiveMeasuredFile": "layers/route_b_woodcraft_emissive_measured.png",
+      "measuredFurnaceFireCorePx": 0,
+      "measuredBrazier12_13FlamePx": 372,
+      "firelightDepthStatus": "NO_TRUE_3D_DEPTH_LIGHT_EFFECT"
+    },
+    "route_b_unlit": {
+      "pickingIdFile": "layers/route_b_unlit_picking_id.png",
+      "foundryId6PickablePx": 17646,
+      "depthFile": "layers/route_b_unlit_depth_estimated.png",
+      "depthStatus": "ESTIMATED_PROXY_ONLY_NO_TRUE_3D_REBAKE",
+      "emissiveMeasuredFile": "layers/route_b_unlit_emissive_measured.png",
+      "measuredFurnaceFireCorePx": 0,
+      "measuredBrazier12_13FlamePx": 506,
+      "firelightDepthStatus": "NO_TRUE_3D_DEPTH_LIGHT_EFFECT"
+    },
+    "route_b_lit": {
+      "pickingIdFile": "layers/route_b_lit_picking_id.png",
+      "foundryId6PickablePx": 17733,
+      "depthFile": "layers/route_b_lit_depth_estimated.png",
+      "depthStatus": "ESTIMATED_PROXY_ONLY_NO_TRUE_3D_REBAKE",
+      "emissiveMeasuredFile": "layers/route_b_lit_emissive_measured.png",
+      "measuredFurnaceFireCorePx": 100,
+      "measuredBrazier12_13FlamePx": 509,
+      "firelightDepthStatus": "NO_TRUE_3D_DEPTH_LIGHT_EFFECT"
+    }
+  },
+  "incrementalPackageBytes": {
+    "sharedBareCropBytes": 82732,
+    "routeAIncrementalCropBytes": 258880,
+    "routeBIncrementalCropBytes": 275608,
+    "detailBytes": {
+      "shared_bare_layer": 91849,
+      "shared_bare_crop": 82732,
+      "route_a_woodcraft_layer": 95792,
+      "route_a_woodcraft_crop": 86572,
+      "route_a_unlit_layer": 93090,
+      "route_a_unlit_crop": 83870,
+      "route_a_lit_layer": 94637,
+      "route_a_lit_crop": 83187,
+      "route_b_woodcraft_layer": 96527,
+      "route_b_woodcraft_crop": 87284,
+      "route_b_unlit_layer": 102328,
+      "route_b_unlit_crop": 92937,
+      "route_b_lit_layer": 101490,
+      "route_b_lit_crop": 92189
+    }
+  },
+  "layerHashes": {
+    "layers/shared_bare_layer.png": "5c36a443128dd95bf1a38ac3eed90785b792818ae327f12369d468cbfec2a913",
+    "layers/shared_bare_crop.png": "6e949ad8619cf18643a29fdf6122639c8826c7ebf9e0cebf6727745affb3e574",
+    "layers/route_a_woodcraft_layer.png": "75521e74e6582de306a565a6fd5400b680b9cd80c53ff4955e9069268d52513f",
+    "layers/route_a_woodcraft_crop.png": "c59afc3782ea5604293b19bb013ae7526196ee4305dd20ec88b8b0914737e04c",
+    "layers/route_a_unlit_layer.png": "4a1e563cff8445071759feb7d2ca41533de19cbfad3ef462fba0d22e8e589e8e",
+    "layers/route_a_unlit_crop.png": "e2d186285575adb240e036b40534cb86c7fef66bf265abdf05f333876e1d9425",
+    "layers/route_a_lit_layer.png": "65189d916bd8899f9e59f6a0dfa06e0d85c9ad11ebda886b13cdf64b4f58bc5b",
+    "layers/route_a_lit_crop.png": "f0cd11cd359cb092d14059d79b123cd712b3754582ce9e084348dd1cfd5edc9b",
+    "layers/route_b_woodcraft_layer.png": "12893f5d93ec4b022d4a1b2769b1e3124ea311d6751806eff8b179f84a440ccf",
+    "layers/route_b_woodcraft_crop.png": "55da88af92582010197bd8e7edbfa88469e667ed87af890c6d5e8c1371bb5976",
+    "layers/route_b_unlit_layer.png": "28bb429d9f758e0efb977987a1206bef84256101d186b952d0ae129c804f0a51",
+    "layers/route_b_unlit_crop.png": "3e83d6c7d8e8fe8baaf63eda8b4958b95dd3b34be87954bc9228a8604b2ea165",
+    "layers/route_b_lit_layer.png": "772a74d30032df315c935162ce6aa4e764716b3ce7b41f7e2bc3bab6624a46aa",
+    "layers/route_b_lit_crop.png": "7d2e4e445c119ba1897266360b02439305e4b4f4e458096f2f322e126e36a68d"
+  },
+  "stagedReadOnlyAssets": [
+    {
+      "sourceRel": "exp_d_35mm_summit/assets_ro/l3/l3_coherent_nb3.png",
+      "stagedRel": "assets_ro/l3/l3_coherent_nb3.png",
+      "bytes": 1653497,
+      "sha256": "450455226e03425f2413b771cb4ea950bde31931f573c6314630bbc737d1f8cb"
+    },
+    {
+      "sourceRel": "exp_d_35mm_summit/assets_ro/l3/l3_object_id.png",
+      "stagedRel": "assets_ro/l3/l3_object_id.png",
+      "bytes": 10989,
+      "sha256": "2de9cc26577577491b52dc9623fdc9f8c933a7fac12727e5b812200b401b9db1"
+    },
+    {
+      "sourceRel": "exp_d_35mm_summit/assets_ro/l3/l3_depth_3d.png",
+      "stagedRel": "assets_ro/l3/l3_depth_3d.png",
+      "bytes": 676673,
+      "sha256": "cfbb2a47af16e5b6a40276fb413a2f383929728be75e14a9e6abcff0187ea617"
+    },
+    {
+      "sourceRel": "exp_d_35mm_summit/assets_ro/l3/l3_water_mask_3d.png",
+      "stagedRel": "assets_ro/l3/l3_water_mask_3d.png",
+      "bytes": 3701,
+      "sha256": "e099de09fac79eb0ca22122ed9f44d514a2c10741a3d2d152072a8b7458a1801"
+    },
+    {
+      "sourceRel": "exp_d_35mm_summit/assets_ro/surfaces.json",
+      "stagedRel": "assets_ro/surfaces.json",
+      "bytes": 2188,
+      "sha256": "c0a6a29d06172479fbbea1f6727876e757fa8daf1bef29f4bf6489c53c7ea600"
+    },
+    {
+      "sourceRel": "exp_d_35mm_summit/layers/summit_master_mask.png",
+      "stagedRel": "assets_ro/summit_layers/summit_master_mask.png",
+      "bytes": 1658,
+      "sha256": "82d21387c79097d62fef247a0ea42b707381f8bab2d8925f8b1998b03517a41f"
+    },
+    {
+      "sourceRel": "exp_d_35mm_summit/layers/summit_empty_layer.png",
+      "stagedRel": "assets_ro/summit_layers/summit_empty_layer.png",
+      "bytes": 37798,
+      "sha256": "b0be3d6f0bac214bbef24b9b742b2ad6cfb801d9ad7f68575acbd47b80b85a9e"
+    },
+    {
+      "sourceRel": "exp_d_35mm_summit/layers/summit_construction_layer.png",
+      "stagedRel": "assets_ro/summit_layers/summit_construction_layer.png",
+      "bytes": 48918,
+      "sha256": "433ce8f823bb1d94c4cab7ee9f0528d35f00822879ace7ce9f55ba245c9ab6e1"
+    },
+    {
+      "sourceRel": "exp_d_35mm_summit/layers/summit_complete_layer.png",
+      "stagedRel": "assets_ro/summit_layers/summit_complete_layer.png",
+      "bytes": 44913,
+      "sha256": "da05b8ee5e0ef3aafed780cf4d840170494be9cdb944d1bfb7b4c3e510e84ba3"
+    },
+    {
+      "sourceRel": "exp_d_35mm_summit/layers/summit_empty_picking_id.png",
+      "stagedRel": "assets_ro/summit_layers/summit_empty_picking_id.png",
+      "bytes": 10688,
+      "sha256": "427ed5c118a1f0428e8d3c5473820560f79e1bca7a11db022dfa568e4bc2b861"
+    },
+    {
+      "sourceRel": "exp_d_35mm_summit/layers/summit_construction_picking_id.png",
+      "stagedRel": "assets_ro/summit_layers/summit_construction_picking_id.png",
+      "bytes": 11432,
+      "sha256": "33ab68a823000bdee00cfce39c0203cdcc40eae45e9c6a97b68903661abda852"
+    },
+    {
+      "sourceRel": "exp_d_35mm_summit/layers/summit_complete_picking_id.png",
+      "stagedRel": "assets_ro/summit_layers/summit_complete_picking_id.png",
+      "bytes": 11154,
+      "sha256": "0a815756be7368ced4364eefe803a1935f718957a60ce44e503a4d15896f2dc2"
+    },
+    {
+      "sourceRel": "exp_visual_states_d/data/d1_samples.json",
+      "stagedRel": "assets_ro/d1_samples.json",
+      "bytes": 341967,
+      "sha256": "c035f80ae11ee4bc9f17ad51609da600c57f9b08e74236d8b9d48e0367cbf183"
+    },
+    {
+      "sourceRel": "exp_visual_states_d/data/d1_states_archive.json",
+      "stagedRel": "assets_ro/d1_states_archive.json",
+      "bytes": 536549,
+      "sha256": "32c653e1dcba9b5b26f03057e01feec8f82c17894532e81b5b5c5e69d28938c0"
+    },
+    {
+      "sourceRel": "exp_visual_states_d/shots/p1_harbor_no_wonder_l2.png",
+      "stagedRel": "assets_ro/l2_ref/f05_l2.png",
+      "bytes": 1912109,
+      "sha256": "16570abea1f29e4dff819f93393b37a4d3d0f4127337f21d56dc3711e5de2244"
+    },
+    {
+      "sourceRel": "exp_visual_states_d/shots/p2_watermill_no_wharf_l2.png",
+      "stagedRel": "assets_ro/l2_ref/f06_l2.png",
+      "bytes": 1942762,
+      "sha256": "e3a6e40a0fd28820f71bc602d6dd91b17a291431e5edc9025c971e0a7d705745"
+    },
+    {
+      "sourceRel": "exp_visual_states_d/shots/d3_safe_fallback_c07.png",
+      "stagedRel": "assets_ro/l2_ref/c07_l2.png",
+      "bytes": 1884854,
+      "sha256": "127dcc22296e3fc14d95e7ac6d109265932eb1fe5a665b075048513407502337"
+    },
+    {
+      "sourceRel": "exp_visual_states_d/shots/matrix2_river_x_industry.png",
+      "stagedRel": "assets_ro/l2_ref/matrix2_l2.png",
+      "bytes": 1688334,
+      "sha256": "0d474ed0b551dd0895723d4ffc897e02903720bfb82309a82a8289dd5bf6eae0"
+    }
+  ]
+}

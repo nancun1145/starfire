@@ -1,0 +1,133 @@
+{
+  "generatedAtUtc": "2026-12-13T12:05:54.975809+00:00",
+  "tool": "Nano Banana (generate_image, 16:9 native 1344x756 on 576x324@2x left-bank ROI [0,174,576,498])",
+  "summary": {
+    "commonPrepCalls": 2,
+    "commonPrepWaitSec": 47,
+    "routeAIncrementalCalls": 2,
+    "routeAReworks": 0,
+    "routeAWaitSec": 31,
+    "routeBIncrementalCalls": 6,
+    "routeBReworks": 3,
+    "routeBWaitSec": 107,
+    "totalCalls": 10,
+    "totalWaitSec": 185,
+    "estCostUsdPerCallRange": [
+      0.039,
+      0.134
+    ],
+    "estCommonCostUsdRange": [
+      0.078,
+      0.268
+    ],
+    "estRouteAIncrementalCostUsdRange": [
+      0.078,
+      0.268
+    ],
+    "estRouteBIncrementalCostUsdRange": [
+      0.234,
+      0.804
+    ]
+  },
+  "attempts": [
+    {
+      "id": "BS-1_keep_flame",
+      "group": "COMMON_BARE_SLOPE",
+      "latencySec": 21,
+      "ringRmse": 2.556,
+      "rawExtDriftPct": 0.35,
+      "verdict": "APPROVED_SHARED_BARE",
+      "note": "在蒙版指引中保留 12/13 号桥火可见，AI 自然将半透明火焰边缘重混合至新裸坡上，桥头土路自然落地，矿区火点与桥栏无损，优于 BS-2。"
+    },
+    {
+      "id": "BS-2_recomp_flame",
+      "group": "COMMON_BARE_SLOPE",
+      "latencySec": 26,
+      "ringRmse": 9.184,
+      "rawExtDriftPct": 5.28,
+      "verdict": "REJECTED_CONTRAST",
+      "note": "将火焰后方涂成纯品红再用程序分离火焰贴片重合成；实测 4× 放大下分离火焰边缘略硬且外围漂移 (5.28%) 显著高于 BS-1 (0.35%)。"
+    },
+    {
+      "id": "A-Lit_orig",
+      "group": "ROUTE_A",
+      "latencySec": 0,
+      "ringRmse": 0.0,
+      "rawExtDriftPct": 0.0,
+      "verdict": "APPROVED_ROUTE_A_LIT",
+      "note": "直接从原画 l3_coherent_nb3.png 无损提取，0 调用、0 返工、全图 0 px 差。"
+    },
+    {
+      "id": "A-Unlit_v1",
+      "group": "ROUTE_A",
+      "latencySec": 14,
+      "ringRmse": 1.531,
+      "rawExtDriftPct": 0.04,
+      "verdict": "APPROVED_ROUTE_A_UNLIT",
+      "note": "一发过审（0 返工）：清晰熄灭 1/2 号炉火心与烟柱，保留深暗冷炉口暗腔、原夕阳侧光与完整砖石质感，12/13 号桥火完全保留，火光差分层 1,031 px。"
+    },
+    {
+      "id": "A-Wood_v1",
+      "group": "ROUTE_A",
+      "latencySec": 17,
+      "ringRmse": 2.425,
+      "rawExtDriftPct": 0.32,
+      "verdict": "APPROVED_ROUTE_A_WOOD",
+      "note": "一发过审（0 返工）：从满建拆除三座铸炉并保留/改造为纯木作工棚与木料架，无炉无窑无火（火心 0 px），油画厚涂笔触原生一致；小缺憾：13 号火旁保留了一小段原低棚轮廓。"
+    },
+    {
+      "id": "B-Wood_v1",
+      "group": "ROUTE_B",
+      "latencySec": 16,
+      "ringRmse": 1.562,
+      "rawExtDriftPct": 0.04,
+      "verdict": "REJECTED_REWORK_1",
+      "note": "退回返修：引用 L2 裁图导致左侧原木截面与木凳出现偏卡通黑描边感，与 35mm 厚涂无描边笔触违和。"
+    },
+    {
+      "id": "B-Wood_v2_oil",
+      "group": "ROUTE_B",
+      "latencySec": 36,
+      "ringRmse": 4.821,
+      "rawExtDriftPct": 4.49,
+      "verdict": "REJECTED_REWORK_2",
+      "note": "退回返修：在 v1 基础上柔化笔触仍残留部分描边记忆，且外围漂移升至 4.49%。"
+    },
+    {
+      "id": "B-Wood_v3_pureoil",
+      "group": "ROUTE_B",
+      "latencySec": 10,
+      "ringRmse": 1.565,
+      "rawExtDriftPct": 0.06,
+      "verdict": "APPROVED_ROUTE_B_WOOD",
+      "note": "第 3 版过审（2 次返工）：去掉 L2 裁图输入，纯靠裸坡原图厚涂语境正向生出无描边木作棚与原木堆，12 号桥火后方完全通透；仅 2 号炉烟区顶缘有 27px 杂点由裸坡清回。"
+    },
+    {
+      "id": "B-Unlit_v1_samecam_ref",
+      "group": "ROUTE_B",
+      "latencySec": 14,
+      "ringRmse": 4.888,
+      "rawExtDriftPct": 5.08,
+      "verdict": "REJECTED_METHOD_LEAK",
+      "note": "方法学退回：传入同机位 35mm 原画作参考时，模型直接高度复刻原图炉体，退化为伪路线 A，失去“裸坡正向独立建设”实验独立性。"
+    },
+    {
+      "id": "B-Unlit_v2_indep",
+      "group": "ROUTE_B",
+      "latencySec": 21,
+      "ringRmse": 6.404,
+      "rawExtDriftPct": 9.46,
+      "verdict": "APPROVED_ROUTE_B_UNLIT",
+      "note": "真正独立正向过审（1 次方法返工）：仅以裸坡 + 三炉青色锚点框 + L2 俯视造型图正向建出 3 座停火冷炉与木棚；暴露出正向建炉的真实代价——受 L2 高视角影响炉体比原画偏小约 20%、外围漂移 9.46%。"
+    },
+    {
+      "id": "B-Lit_v1",
+      "group": "ROUTE_B",
+      "latencySec": 15,
+      "ringRmse": 4.057,
+      "rawExtDriftPct": 0.57,
+      "verdict": "APPROVED_ROUTE_B_LIT",
+      "note": "一发过审：在 B-Unlit v2 上独立正向点火，3 座炉口（含 12 号火后方 3 号炉口）均点亮清晰火心（90 px）、轻烟与石面暖斑，零架构偏移，分离火烟层 586 px。"
+    }
+  ]
+}

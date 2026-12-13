@@ -1,0 +1,285 @@
+{
+  "generatedAtUtc": "2026-12-13T12:07:11.958055+00:00",
+  "viewport720p": [
+    1280,
+    720
+  ],
+  "viewport1080p": [
+    1920,
+    1080
+  ],
+  "prereq1LiveChecks": {
+    "default_no_param": {
+      "ok": true,
+      "defaultUsed": true,
+      "resolvedId": "C09_wonder_0pct",
+      "bucket": "ACTUAL_ALLOWED",
+      "status": "ALLOWED_L3_35MM",
+      "l3Allowed": true,
+      "isArtDemoOnly": false
+    },
+    "DOES_NOT_EXIST_999": {
+      "ok": false,
+      "defaultUsed": false,
+      "resolvedId": null,
+      "bucket": "ERROR_BLOCKED",
+      "status": "REJECT_UNKNOWN_SAMPLE_ID",
+      "l3Allowed": false,
+      "isArtDemoOnly": false
+    },
+    "empty_sample_param": {
+      "ok": false,
+      "defaultUsed": false,
+      "resolvedId": null,
+      "bucket": "ERROR_BLOCKED",
+      "status": "REJECT_UNKNOWN_SAMPLE_ID",
+      "l3Allowed": false,
+      "isArtDemoOnly": false
+    },
+    "C01_river_locked_s0": {
+      "ok": true,
+      "defaultUsed": false,
+      "resolvedId": "C01_river_locked_s0",
+      "bucket": "CONSERVATIVE_FALLBACK",
+      "status": "CONSERVATIVE_FALLBACK_L2_RIVER_LOCKED",
+      "l3Allowed": false,
+      "isArtDemoOnly": false
+    },
+    "F06_fresh_era2_watermill_s2_no_wharf": {
+      "ok": true,
+      "defaultUsed": false,
+      "resolvedId": "F06_fresh_era2_watermill_s2_no_wharf",
+      "bucket": "CONSERVATIVE_FALLBACK",
+      "status": "CONSERVATIVE_FALLBACK_L2_WATERMILL_NO_WHARF",
+      "l3Allowed": false,
+      "isArtDemoOnly": false
+    },
+    "H04_c_art_all_s2_demo": {
+      "ok": true,
+      "defaultUsed": false,
+      "resolvedId": "H04_c_art_all_s2_demo",
+      "bucket": "ACTUAL_ALLOWED",
+      "status": "ALLOWED_L3_35MM_ART_DEMO_ONLY",
+      "l3Allowed": true,
+      "isArtDemoOnly": true
+    },
+    "NEG_C13_UNKNOWN_VERSION": {
+      "ok": true,
+      "defaultUsed": false,
+      "resolvedId": "NEG_C13_UNKNOWN_VERSION",
+      "bucket": "ERROR_BLOCKED",
+      "status": "REJECT_UNKNOWN_SCHEMA_VERSION",
+      "l3Allowed": false,
+      "isArtDemoOnly": false
+    },
+    "NEG_C13_EMPTY_ERA_STYLE": {
+      "ok": true,
+      "defaultUsed": false,
+      "resolvedId": "NEG_C13_EMPTY_ERA_STYLE",
+      "bucket": "ERROR_BLOCKED",
+      "status": "REJECT_EMPTY_ERA_STYLE",
+      "l3Allowed": false,
+      "isArtDemoOnly": false
+    },
+    "NEG_C13_FARM_LOCKED": {
+      "ok": true,
+      "defaultUsed": false,
+      "resolvedId": "NEG_C13_FARM_LOCKED",
+      "bucket": "ERROR_BLOCKED",
+      "status": "REJECT_UNLOCK_STAGE_CONTRADICTION",
+      "l3Allowed": false,
+      "isArtDemoOnly": false
+    }
+  },
+  "full61BrowserCounts": {
+    "ACTUAL_ALLOWED": 8,
+    "CONSERVATIVE_FALLBACK": 40,
+    "UNCOVERED": 12,
+    "ERROR_BLOCKED": 1
+  },
+  "commutativityLive": {
+    "route_a": {
+      "route": "route_a",
+      "cellsChecked": 12,
+      "orderMismatchCells": 0,
+      "roundTripDiffPx": 0,
+      "startHash": "18f451f5abd3cbb4",
+      "backHash": "18f451f5abd3cbb4",
+      "passed": true,
+      "hashes": {
+        "empty__x__bare": "18f451f5abd3cbb4",
+        "empty__x__woodcraft": "1ce0e6b16e7df7c3",
+        "empty__x__unlit": "6ecbfa2f4d198dda",
+        "empty__x__lit": "a3a733c883cbf1ec",
+        "construction__x__bare": "05a3de15c4803453",
+        "construction__x__woodcraft": "7fae2d737ef20e29",
+        "construction__x__unlit": "1e641a41571db500",
+        "construction__x__lit": "2d52cd2fe6dc81cc",
+        "complete__x__bare": "c1cda5879d2cfff8",
+        "complete__x__woodcraft": "5ac313c3b3f5161b",
+        "complete__x__unlit": "bc495dec65d9ef24",
+        "complete__x__lit": "bfe81ecb740c3107"
+      }
+    },
+    "route_b": {
+      "route": "route_b",
+      "cellsChecked": 12,
+      "orderMismatchCells": 0,
+      "roundTripDiffPx": 0,
+      "startHash": "18f451f5abd3cbb4",
+      "backHash": "18f451f5abd3cbb4",
+      "passed": true,
+      "hashes": {
+        "empty__x__bare": "18f451f5abd3cbb4",
+        "empty__x__woodcraft": "f5ef0df921225fb5",
+        "empty__x__unlit": "2edfbcbe38750817",
+        "empty__x__lit": "45bd630857f08bca",
+        "construction__x__bare": "05a3de15c4803453",
+        "construction__x__woodcraft": "dbb62861f2619106",
+        "construction__x__unlit": "8bbec68dd55117f6",
+        "construction__x__lit": "d28c5885805631ef",
+        "complete__x__bare": "c1cda5879d2cfff8",
+        "complete__x__woodcraft": "c07c85ba136120c4",
+        "complete__x__unlit": "147c1e01c90ff858",
+        "complete__x__lit": "88b3eb13085a306c"
+      }
+    }
+  },
+  "directAndReloadCheck": {
+    "targetCell": "construction__x__route_a_woodcraft",
+    "directHash": "7fae2d737ef20e29",
+    "reloadHash": "7fae2d737ef20e29",
+    "switchedHash": "7fae2d737ef20e29",
+    "exactMatch": true
+  },
+  "corruptDetectorLive": {
+    "corrupt_1": {
+      "expectedFoundryState": "bare",
+      "passed": false,
+      "exteriorDiffNonSummitPx": 0,
+      "fgSolidDiffPx": 0,
+      "brazier12Flame": {
+        "px": 187,
+        "cx": 324.51,
+        "cy": 346.96
+      },
+      "brazier13Flame": {
+        "px": 191,
+        "cx": 406.85,
+        "cy": 337.86
+      },
+      "furnaceFireCorePx": 41,
+      "furnaceFireCoreCentroid": [
+        88.9,
+        373.5
+      ],
+      "furnaceFireCoreBbox": [
+        85,
+        370,
+        93,
+        376
+      ],
+      "defects": [
+        {
+          "code": "RESIDUAL_FURNACE_FIRE_CORE",
+          "px": 41,
+          "centroid": [
+            88.9,
+            373.5
+          ],
+          "bbox": [
+            85,
+            370,
+            93,
+            376
+          ]
+        }
+      ]
+    },
+    "corrupt_2": {
+      "expectedFoundryState": "bare",
+      "passed": false,
+      "exteriorDiffNonSummitPx": 661,
+      "fgSolidDiffPx": 661,
+      "brazier12Flame": {
+        "px": 18,
+        "cx": 324.33,
+        "cy": 333.51
+      },
+      "brazier13Flame": {
+        "px": 191,
+        "cx": 406.85,
+        "cy": 337.86
+      },
+      "furnaceFireCorePx": 0,
+      "furnaceFireCoreCentroid": null,
+      "furnaceFireCoreBbox": null,
+      "defects": [
+        {
+          "code": "EXTERIOR_PIXEL_MODIFIED",
+          "px": 661,
+          "bbox": null
+        },
+        {
+          "code": "BRAZIER12_SOLID_BOWL_DAMAGED",
+          "px": 661,
+          "brazier12BowlDiffPx": 532,
+          "bbox": [
+            313,
+            357,
+            340,
+            375
+          ]
+        },
+        {
+          "code": "BRAZIER12_FLAME_DELETED_OR_WEAKENED",
+          "detectedFlamePx": 18,
+          "expectedMinPx": 90,
+          "bbox": [
+            313,
+            332,
+            339,
+            375
+          ]
+        }
+      ]
+    }
+  },
+  "videoPlaybackCheck": {
+    "720p": {
+      "videoWidth": 1344,
+      "videoHeight": 756,
+      "duration": 15.5,
+      "currentTime": 1.8,
+      "playbackRate": 1,
+      "paused": false,
+      "ended": false,
+      "readyState": 4
+    },
+    "1080p": {
+      "videoWidth": 1344,
+      "videoHeight": 756,
+      "duration": 15.5,
+      "currentTime": 1.81,
+      "playbackRate": 1,
+      "paused": false,
+      "ended": false,
+      "readyState": 4
+    }
+  },
+  "screenshots": [
+    "shots/browser_720p_ui_readonly_c09.png",
+    "shots/browser_720p_ui_blocked_unknown_id.png",
+    "shots/browser_720p_ui_stress_bare.png",
+    "shots/browser_720p_pure_woodcraft.png",
+    "shots/browser_1080p_ui_stress_unlit.png",
+    "shots/browser_1080p_ui_corrupt1_detected.png",
+    "shots/browser_1080p_pure_lit.png",
+    "shots/video_playback_720p.png",
+    "shots/video_playback_1080p.png"
+  ],
+  "pageErrors": [],
+  "consoleErrors": [],
+  "failedRequests": [],
+  "allAssertionsPassed": true
+}

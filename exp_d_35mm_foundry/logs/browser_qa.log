@@ -1,0 +1,11 @@
+=== exp_d_35mm_foundry · Real Headless Chrome Playwright QA Log ===
+Timestamp UTC : 2026-12-13T12:07:11.958055+00:00
+Errors        : pageErrors=0, consoleErrors=0, failedRequests=0, simDispatchCount=0
+61 Samples    : {'ACTUAL_ALLOWED': 8, 'CONSERVATIVE_FALLBACK': 40, 'UNCOVERED': 12, 'ERROR_BLOCKED': 1}
+Direct/Reload : {'targetCell': 'construction__x__route_a_woodcraft', 'directHash': '7fae2d737ef20e29', 'reloadHash': '7fae2d737ef20e29', 'switchedHash': '7fae2d737ef20e29', 'exactMatch': True}
+Commutativity : route_a=True, route_b=True
+Corrupt #1    : passed=False, defects=['RESIDUAL_FURNACE_FIRE_CORE']
+Corrupt #2    : passed=False, defects=['EXTERIOR_PIXEL_MODIFIED', 'BRAZIER12_SOLID_BOWL_DAMAGED', 'BRAZIER12_FLAME_DELETED_OR_WEAKENED']
+Video 720p    : {'videoWidth': 1344, 'videoHeight': 756, 'duration': 15.5, 'currentTime': 1.8, 'playbackRate': 1, 'paused': False, 'ended': False, 'readyState': 4}
+Video 1080p   : {'videoWidth': 1344, 'videoHeight': 756, 'duration': 15.5, 'currentTime': 1.81, 'playbackRate': 1, 'paused': False, 'ended': False, 'readyState': 4}
+Screenshots   : 9 files captured
