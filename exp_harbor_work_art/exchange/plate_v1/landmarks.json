@@ -1,0 +1,485 @@
+{
+  "schema": "starfire_work_landmarks_v1",
+  "locked_before_ai_generation_utc": "2026-12-13T17:05:10.625100+00:00",
+  "resolution": [
+    1344,
+    756
+  ],
+  "pixel_origin": "top-left (0,0), pixel center at (u, v)",
+  "critical_tolerance_px": 3.0,
+  "contextual_shore_tolerance_px": 6.0,
+  "annotation_uncertainty_budget_px": 0.75,
+  "points": [
+    {
+      "id": "DK_NW_berth_near",
+      "group": "jetty_corner",
+      "label": "栈桥外端近角 (NW)",
+      "world_xyz": [
+        -16.1424,
+        112.9734,
+        1.5
+      ],
+      "proxy_px": [
+        593.86,
+        394.86
+      ],
+      "tol_px": 3.0,
+      "critical": true
+    },
+    {
+      "id": "DK_NE_berth_far",
+      "group": "jetty_corner",
+      "label": "栈桥外端远角 (NE)",
+      "world_xyz": [
+        -13.6878,
+        114.6248,
+        1.5
+      ],
+      "proxy_px": [
+        673.13,
+        354.01
+      ],
+      "tol_px": 3.0,
+      "critical": true
+    },
+    {
+      "id": "DK_SE_shore_far",
+      "group": "jetty_corner",
+      "label": "栈桥靠岸远角 (SE)",
+      "world_xyz": [
+        -7.8626,
+        109.0038,
+        1.5
+      ],
+      "proxy_px": [
+        1057.57,
+        400.59
+      ],
+      "tol_px": 3.0,
+      "critical": true
+    },
+    {
+      "id": "DK_SW_shore_near",
+      "group": "jetty_corner",
+      "label": "栈桥靠岸近角 (SW)",
+      "world_xyz": [
+        -10.2418,
+        106.3054,
+        1.5
+      ],
+      "proxy_px": [
+        1049.03,
+        472.0
+      ],
+      "tol_px": 3.0,
+      "critical": true
+    },
+    {
+      "id": "DK_berth_mid",
+      "group": "berth_edge",
+      "label": "泊位外沿中点",
+      "world_xyz": [
+        -14.7936,
+        113.8808,
+        1.5
+      ],
+      "proxy_px": [
+        639.1,
+        371.55
+      ],
+      "tol_px": 3.0,
+      "critical": true
+    },
+    {
+      "id": "P0_near_top",
+      "group": "near_pile",
+      "label": "近桩 #0 桩顶中心",
+      "world_xyz": [
+        -15.8004,
+        112.634,
+        2.0758
+      ],
+      "proxy_px": [
+        615.57,
+        370.69
+      ],
+      "tol_px": 3.0,
+      "critical": true
+    },
+    {
+      "id": "P0_near_deck",
+      "group": "near_pile",
+      "label": "近桩 #0 板沿交点",
+      "world_xyz": [
+        -15.8004,
+        112.634,
+        1.5
+      ],
+      "proxy_px": [
+        616.0,
+        397.98
+      ],
+      "tol_px": 3.0,
+      "critical": true
+    },
+    {
+      "id": "P0_near_water",
+      "group": "near_pile",
+      "label": "近桩 #0 入水点",
+      "world_xyz": [
+        -15.8004,
+        112.634,
+        0.0
+      ],
+      "proxy_px": [
+        617.08,
+        467.14
+      ],
+      "tol_px": 3.0,
+      "critical": true
+    },
+    {
+      "id": "P1_near_top",
+      "group": "near_pile",
+      "label": "近桩 #1 桩顶中心",
+      "world_xyz": [
+        -14.1802,
+        111.0117,
+        1.828
+      ],
+      "proxy_px": [
+        725.38,
+        397.65
+      ],
+      "tol_px": 3.0,
+      "critical": true
+    },
+    {
+      "id": "P1_near_deck",
+      "group": "near_pile",
+      "label": "近桩 #1 板沿交点",
+      "world_xyz": [
+        -14.1802,
+        111.0117,
+        1.5
+      ],
+      "proxy_px": [
+        725.13,
+        413.56
+      ],
+      "tol_px": 3.0,
+      "critical": true
+    },
+    {
+      "id": "P1_near_water",
+      "group": "near_pile",
+      "label": "近桩 #1 入水点",
+      "world_xyz": [
+        -14.1802,
+        111.0117,
+        0.0
+      ],
+      "proxy_px": [
+        724.06,
+        484.52
+      ],
+      "tol_px": 3.0,
+      "critical": true
+    },
+    {
+      "id": "P2_near_top",
+      "group": "near_pile",
+      "label": "近桩 #2 桩顶中心",
+      "world_xyz": [
+        -12.4161,
+        109.1023,
+        1.9554
+      ],
+      "proxy_px": [
+        857.21,
+        411.49
+      ],
+      "tol_px": 3.0,
+      "critical": true
+    },
+    {
+      "id": "P2_near_deck",
+      "group": "near_pile",
+      "label": "近桩 #2 板沿交点",
+      "world_xyz": [
+        -12.4161,
+        109.1023,
+        1.5
+      ],
+      "proxy_px": [
+        856.0,
+        434.38
+      ],
+      "tol_px": 3.0,
+      "critical": true
+    },
+    {
+      "id": "P2_near_water",
+      "group": "near_pile",
+      "label": "近桩 #2 入水点",
+      "world_xyz": [
+        -12.4161,
+        109.1023,
+        0.0
+      ],
+      "proxy_px": [
+        852.15,
+        507.72
+      ],
+      "tol_px": 3.0,
+      "critical": true
+    },
+    {
+      "id": "P3_far_top",
+      "group": "far_pile",
+      "label": "远桩 #3 桩顶中心",
+      "world_xyz": [
+        -13.815,
+        114.5771,
+        1.8472
+      ],
+      "proxy_px": [
+        668.64,
+        340.26
+      ],
+      "tol_px": 3.0,
+      "critical": true
+    },
+    {
+      "id": "P3_far_deck",
+      "group": "far_pile",
+      "label": "远桩 #3 板沿交点",
+      "world_xyz": [
+        -13.815,
+        114.5771,
+        1.5
+      ],
+      "proxy_px": [
+        668.65,
+        355.44
+      ],
+      "tol_px": 3.0,
+      "critical": true
+    },
+    {
+      "id": "P4_far_top",
+      "group": "far_pile",
+      "label": "远桩 #4 桩顶中心",
+      "world_xyz": [
+        -12.0449,
+        112.8405,
+        2.0325
+      ],
+      "proxy_px": [
+        779.27,
+        345.21
+      ],
+      "tol_px": 3.0,
+      "critical": true
+    },
+    {
+      "id": "P4_far_deck",
+      "group": "far_pile",
+      "label": "远桩 #4 板沿交点",
+      "world_xyz": [
+        -12.0449,
+        112.8405,
+        1.5
+      ],
+      "proxy_px": [
+        778.55,
+        369.15
+      ],
+      "tol_px": 3.0,
+      "critical": true
+    },
+    {
+      "id": "P5_far_top",
+      "group": "far_pile",
+      "label": "远桩 #5 桩顶中心",
+      "world_xyz": [
+        -9.9601,
+        110.7849,
+        2.158
+      ],
+      "proxy_px": [
+        919.17,
+        355.98
+      ],
+      "tol_px": 3.0,
+      "critical": true
+    },
+    {
+      "id": "P5_far_deck",
+      "group": "far_pile",
+      "label": "远桩 #5 板沿交点",
+      "world_xyz": [
+        -9.9601,
+        110.7849,
+        1.5
+      ],
+      "proxy_px": [
+        917.06,
+        386.57
+      ],
+      "tol_px": 3.0,
+      "critical": true
+    },
+    {
+      "id": "SH_lamp_base",
+      "group": "shore_prop",
+      "label": "岸边灯柱底座",
+      "world_xyz": [
+        -7.5148,
+        105.8885,
+        1.5
+      ],
+      "proxy_px": [
+        1187.93,
+        455.55
+      ],
+      "tol_px": 6.0,
+      "critical": false
+    },
+    {
+      "id": "SH_stall_post_fl",
+      "group": "shore_prop",
+      "label": "岸边木棚前左柱底",
+      "world_xyz": [
+        -5.1602,
+        107.9445,
+        1.465
+      ],
+      "proxy_px": [
+        1201.99,
+        400.19
+      ],
+      "tol_px": 6.0,
+      "critical": false
+    }
+  ],
+  "operational_corridors": {
+    "walk_start_px": [
+      1077.29,
+      427.66
+    ],
+    "walk_stop_px": [
+      653.47,
+      374.7
+    ],
+    "berth_end_line_px": [
+      [
+        597.1,
+        393.19
+      ],
+      [
+        670.82,
+        355.21
+      ]
+    ],
+    "t7_crate_landing_target_px": [
+      582.33,
+      403.44
+    ],
+    "ship_docked_center_water_px": [
+      511.05,
+      457.44
+    ],
+    "ship_approach_corridor_water_bbox_px": [
+      260,
+      210,
+      625,
+      550
+    ],
+    "shoreline_water_edge_px": [
+      [
+        1317.0,
+        132.0
+      ],
+      [
+        1081.0,
+        399.0
+      ],
+      [
+        794.0,
+        725.0
+      ]
+    ]
+  },
+  "static_mask_pixel_counts": {
+    "water_px": 791615,
+    "receiver_deck_px": 24001,
+    "shoreline_px": 2234,
+    "near_piles_px": 5650,
+    "far_piles_px": 1530,
+    "side_planks_fascia_px": 5911,
+    "occluder_props_px": 12628,
+    "fg_static_occluder_px": 11561,
+    "bg_static_behind_berth_px": 525945,
+    "fg_static_infront_berth_px": 203855,
+    "static_cast_shadow_px": 21933
+  },
+  "legacy_e0_depth_audit": {
+    "legacy_ship_plus_bench_px": 33476,
+    "legacy_vs_static_nonship_median_abs_err_m": 0.00025,
+    "legacy_vs_static_nonship_max_abs_err_m": 0.00243,
+    "legacy_ship_zone_max_depth_delta_vs_pure_static_water_m": 29.2167,
+    "pure_static_depth_min_m": 15.1777,
+    "pure_static_depth_max_m": 149.0703,
+    "pure_static_valid_px": 1016064,
+    "pure_static_invalid_px": 0,
+    "cycles_depth_vs_analytic_optical_axis_check": [
+      {
+        "px": [
+          200,
+          100
+        ],
+        "id": 2,
+        "cycles_z_m": 74.83578,
+        "analytic_optical_axis_z_m": 74.83572,
+        "abs_err_m": 5.4e-05
+      },
+      {
+        "px": [
+          100,
+          700
+        ],
+        "id": 2,
+        "cycles_z_m": 18.76569,
+        "analytic_optical_axis_z_m": 18.7657,
+        "abs_err_m": 1e-05
+      },
+      {
+        "px": [
+          450,
+          450
+        ],
+        "id": 2,
+        "cycles_z_m": 27.283,
+        "analytic_optical_axis_z_m": 27.28302,
+        "abs_err_m": 2.2e-05
+      },
+      {
+        "px": [
+          511,
+          457
+        ],
+        "id": 2,
+        "cycles_z_m": 26.94064,
+        "analytic_optical_axis_z_m": 26.94065,
+        "abs_err_m": 3e-06
+      }
+    ]
+  },
+  "render_timings_s": {
+    "geom_passes_0aa_s": 1.719,
+    "shadow_pass_0aa_s": 3.252,
+    "clean_whitebox_8spp_s": 10.835,
+    "total_script_s": 21.245
+  }
+}

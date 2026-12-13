@@ -1,0 +1,144 @@
+{
+  "generated_at_utc": "2026-12-13T17:05:10.618266+00:00",
+  "shared_world_frame_verified": true,
+  "l2_coarse_jetty_proxy_mismatch_note": "L2 proxy jetty box floated at Z=2.944-3.344m (1.44-1.84m above E0 Z_deck=1.50m; J-point error 23.02 px in Cam_L3). Therefore direct L2 UV projection onto E0 cannot be used as a final plate and serves only as spatial continuity proof; we use L2 + L3 paintings + E0 clean whitebox as controlled multi-reference inputs.",
+  "cam_l2_projection_onto_e0_static": {
+    "source_camera": "Cam_L2_42mm",
+    "in_frustum_px": 996784,
+    "in_frustum_pct": 98.1,
+    "out_of_frustum_px": 19280,
+    "out_of_frustum_pct": 1.9,
+    "backface_or_occluded_px": 1522,
+    "backface_or_occluded_pct": 0.15,
+    "grazing_or_lowres_stretched_px": 926144,
+    "grazing_or_lowres_stretched_pct": 91.15,
+    "high_confidence_usable_px": 69118,
+    "high_confidence_usable_pct": 6.8,
+    "median_scale_stretch_in_frustum": 3.41,
+    "jetty_deck_in_frustum_pct": 100.0,
+    "jetty_deck_scale_stretch_median": 3.79
+  },
+  "cam_l3_projection_onto_e0_static": {
+    "source_camera": "Cam_L3_35mm",
+    "in_frustum_px": 1013732,
+    "in_frustum_pct": 99.77,
+    "out_of_frustum_px": 2332,
+    "out_of_frustum_pct": 0.23,
+    "backface_or_occluded_px": 1582,
+    "backface_or_occluded_pct": 0.16,
+    "grazing_or_lowres_stretched_px": 1011595,
+    "grazing_or_lowres_stretched_pct": 99.56,
+    "high_confidence_usable_px": 555,
+    "high_confidence_usable_pct": 0.05,
+    "median_scale_stretch_in_frustum": 2.25,
+    "jetty_deck_in_frustum_pct": 100.0,
+    "jetty_deck_scale_stretch_median": 2.37
+  },
+  "city_landmarks_in_cam_e0_frustum": {
+    "Sun_Temple_Wonder_Top": {
+      "world_xyz_m": [
+        0.0,
+        290.0,
+        72.0
+      ],
+      "cam_e0_uv_z": [
+        200.9,
+        -632.2,
+        160.25
+      ],
+      "in_cam_e0_frame": false
+    },
+    "Acropolis_Citadel_Center": {
+      "world_xyz_m": [
+        0.0,
+        270.0,
+        48.0
+      ],
+      "cam_e0_uv_z": [
+        242.2,
+        -442.9,
+        151.29
+      ],
+      "in_cam_e0_frame": false
+    },
+    "Bridge_Center_Arch_Crown": {
+      "world_xyz_m": [
+        -10.0,
+        155.0,
+        16.0
+      ],
+      "cam_e0_uv_z": [
+        391.5,
+        -222.2,
+        59.59
+      ],
+      "in_cam_e0_frame": false
+    },
+    "Right_Watchtower_Top": {
+      "world_xyz_m": [
+        55.0,
+        185.0,
+        28.0
+      ],
+      "cam_e0_uv_z": [
+        1101.0,
+        -327.1,
+        105.74
+      ],
+      "in_cam_e0_frame": false
+    },
+    "Left_Foundry_Furnace_1": {
+      "world_xyz_m": [
+        -62.0,
+        140.0,
+        18.0
+      ],
+      "cam_e0_uv_z": [
+        -2018.1,
+        -479.9,
+        26.43
+      ],
+      "in_cam_e0_frame": false
+    },
+    "Left_Quarry_Cliff": {
+      "world_xyz_m": [
+        -95.0,
+        215.0,
+        42.0
+      ],
+      "cam_e0_uv_z": [
+        -1460.9,
+        -718.5,
+        70.28
+      ],
+      "in_cam_e0_frame": false
+    },
+    "L2_Proxy_Jetty_Coarse_Box_Center": {
+      "world_xyz_m": [
+        -11.8,
+        105.25,
+        3.144
+      ],
+      "cam_e0_uv_z": [
+        1023.0,
+        418.0,
+        20.53
+      ],
+      "in_cam_e0_frame": true
+    },
+    "E0_Locked_Jetty_Berth_Point": {
+      "world_xyz_m": [
+        -14.7936,
+        113.8808,
+        1.5
+      ],
+      "cam_e0_uv_z": [
+        639.1,
+        371.5,
+        27.4
+      ],
+      "in_cam_e0_frame": true
+    }
+  },
+  "horizon_out_of_frame_proof": "Cam_E0_Work pitch_down=20.1054 deg > half_vfov=16.13 deg; top border looks 3.97 deg BELOW horizontal. All distant landmarks (Sun Temple, Acropolis, 3-Arch Bridge, Foundry, Watchtower) project far above v<0 (out of frame)."
+}

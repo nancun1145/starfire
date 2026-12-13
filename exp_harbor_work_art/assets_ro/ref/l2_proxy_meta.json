@@ -1,0 +1,410 @@
+{
+  "sceneId": "bronze_land_l2",
+  "resolution": [
+    1344,
+    756
+  ],
+  "camera": {
+    "lens_mm": 42.0,
+    "sensor_w": 36.0,
+    "sensor_h": 20.25,
+    "horizon_y": 0.135,
+    "cam_loc": [
+      0.0,
+      0.0,
+      45.0
+    ],
+    "pitch_down_rad": 0.17419846577079293,
+    "pitch_down_deg": 9.980836886320569,
+    "yaw_rad": 0.0,
+    "rot_euler_xyz": [
+      1.3965978610241037,
+      0.0,
+      0.0
+    ]
+  },
+  "depthCalibration": {
+    "formula": "z_cam_m = 81.0 * exp(2.15 * depth_rg16)",
+    "zPlaneMeters": 0.0
+  },
+  "iterations": 4,
+  "elapsedSeconds": 251.39,
+  "fitOffsets": {
+    "wonder": {
+      "dx": -1.3,
+      "dy": 0.65,
+      "sx": 1.0,
+      "sy": 1.0,
+      "pivot": [
+        650.0,
+        130.0
+      ]
+    },
+    "citadel": {
+      "dx": -2.6,
+      "dy": -1.3,
+      "sx": 1.0,
+      "sy": 1.0,
+      "pivot": [
+        690.0,
+        225.0
+      ]
+    },
+    "quarry": {
+      "dx": 0.0,
+      "dy": 3.0,
+      "sx": 1.0,
+      "sy": 1.0,
+      "pivot": [
+        175.0,
+        200.0
+      ]
+    },
+    "farm": {
+      "dx": -1.3,
+      "dy": 3.0,
+      "sx": 1.0,
+      "sy": 1.0,
+      "pivot": [
+        820.0,
+        345.0
+      ]
+    },
+    "foundry": {
+      "dx": 1.3,
+      "dy": -3.0,
+      "sx": 1.0,
+      "sy": 1.0,
+      "pivot": [
+        310.0,
+        405.0
+      ]
+    },
+    "bridge": {
+      "dx": -1.95,
+      "dy": 3.0,
+      "sx": 1.0,
+      "sy": 1.0,
+      "pivot": [
+        610.0,
+        545.0
+      ]
+    },
+    "harbor": {
+      "dx": -0.65,
+      "dy": 3.0,
+      "sx": 1.0,
+      "sy": 1.0,
+      "pivot": [
+        960.0,
+        490.0
+      ]
+    }
+  },
+  "iterationHistory": [
+    {
+      "iteration": 1,
+      "worstMedianPx": 2.0,
+      "avgMedianPx": 1.429,
+      "avgMeanPx": 1.94,
+      "landmarks": {
+        "L2_wonder_temple": 1.0,
+        "L2_bridge_parapet_braziers": 2.0,
+        "L2_bridge_and_harbor": 2.0,
+        "L2_foundry_furnaces": 1.0,
+        "L2_citadel_walls": 1.0,
+        "L2_farm_terraces": 1.0,
+        "L2_quarry_cliff": 2.0
+      }
+    },
+    {
+      "iteration": 2,
+      "worstMedianPx": 2.0,
+      "avgMedianPx": 1.429,
+      "avgMeanPx": 1.829,
+      "landmarks": {
+        "L2_wonder_temple": 1.0,
+        "L2_bridge_parapet_braziers": 2.0,
+        "L2_bridge_and_harbor": 2.0,
+        "L2_foundry_furnaces": 1.0,
+        "L2_citadel_walls": 1.0,
+        "L2_farm_terraces": 1.0,
+        "L2_quarry_cliff": 2.0
+      }
+    },
+    {
+      "iteration": 3,
+      "worstMedianPx": 2.0,
+      "avgMedianPx": 1.286,
+      "avgMeanPx": 1.788,
+      "landmarks": {
+        "L2_wonder_temple": 1.0,
+        "L2_bridge_parapet_braziers": 1.0,
+        "L2_bridge_and_harbor": 2.0,
+        "L2_foundry_furnaces": 1.0,
+        "L2_citadel_walls": 1.0,
+        "L2_farm_terraces": 1.0,
+        "L2_quarry_cliff": 2.0
+      }
+    },
+    {
+      "iteration": 4,
+      "worstMedianPx": 2.0,
+      "avgMedianPx": 1.429,
+      "avgMeanPx": 1.789,
+      "landmarks": {
+        "L2_wonder_temple": 1.0,
+        "L2_bridge_parapet_braziers": 2.0,
+        "L2_bridge_and_harbor": 2.0,
+        "L2_foundry_furnaces": 1.0,
+        "L2_citadel_walls": 1.0,
+        "L2_farm_terraces": 1.0,
+        "L2_quarry_cliff": 2.0
+      }
+    }
+  ],
+  "uniqueObjectIds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "landmarkAlignment": {
+    "L2_wonder_temple": {
+      "ids": [
+        8
+      ],
+      "pixelCount": 18012,
+      "boundaryPixels": 939,
+      "medianPx": 1.0,
+      "meanPx": 1.167,
+      "p75Px": 2.0,
+      "p90Px": 3.0,
+      "within2PxPct": 87.11,
+      "within4PxPct": 96.27
+    },
+    "L2_bridge_parapet_braziers": {
+      "ids": [
+        9
+      ],
+      "pixelCount": 22138,
+      "boundaryPixels": 3185,
+      "medianPx": 1.0,
+      "meanPx": 1.764,
+      "p75Px": 3.0,
+      "p90Px": 4.0,
+      "within2PxPct": 70.52,
+      "within4PxPct": 96.48
+    },
+    "L2_bridge_and_harbor": {
+      "ids": [
+        7,
+        9
+      ],
+      "pixelCount": 112518,
+      "boundaryPixels": 5213,
+      "medianPx": 2.0,
+      "meanPx": 2.518,
+      "p75Px": 3.0,
+      "p90Px": 6.0,
+      "within2PxPct": 62.44,
+      "within4PxPct": 84.75
+    },
+    "L2_foundry_furnaces": {
+      "ids": [
+        6
+      ],
+      "pixelCount": 37656,
+      "boundaryPixels": 1726,
+      "medianPx": 1.0,
+      "meanPx": 1.338,
+      "p75Px": 2.0,
+      "p90Px": 3.0,
+      "within2PxPct": 84.76,
+      "within4PxPct": 96.58
+    },
+    "L2_citadel_walls": {
+      "ids": [
+        5
+      ],
+      "pixelCount": 49913,
+      "boundaryPixels": 3374,
+      "medianPx": 1.0,
+      "meanPx": 1.87,
+      "p75Px": 3.0,
+      "p90Px": 4.0,
+      "within2PxPct": 72.7,
+      "within4PxPct": 91.94
+    },
+    "L2_farm_terraces": {
+      "ids": [
+        4
+      ],
+      "pixelCount": 28275,
+      "boundaryPixels": 1669,
+      "medianPx": 1.0,
+      "meanPx": 1.259,
+      "p75Px": 2.0,
+      "p90Px": 3.0,
+      "within2PxPct": 85.62,
+      "within4PxPct": 97.96
+    },
+    "L2_quarry_cliff": {
+      "ids": [
+        3
+      ],
+      "pixelCount": 37279,
+      "boundaryPixels": 1602,
+      "medianPx": 2.0,
+      "meanPx": 2.598,
+      "p75Px": 4.0,
+      "p90Px": 7.0,
+      "within2PxPct": 64.98,
+      "within4PxPct": 81.9
+    }
+  },
+  "shadowStats": {
+    "sunAngleDeg": 8.0,
+    "samples": 32,
+    "shadowFloor": 0.2,
+    "skyMin": 255,
+    "skyLeakageMax": 0,
+    "am0615_vs_pm1815_meanAbsDiff": 67.2,
+    "timestamps": {
+      "06:15": {
+        "tag": "am_r",
+        "azimuthDeg": 166.0,
+        "elevationDeg": 19.0,
+        "castVisibilityMean": 0.6514,
+        "nonSkyMin": 51,
+        "nonSkyMean": 156.05,
+        "nonSkyP10": 51.0,
+        "nonSkyP90": 234.0,
+        "skyMin": 255,
+        "skyCutMin": 255,
+        "skyIdMin": 255
+      },
+      "08:30": {
+        "tag": "am_g",
+        "azimuthDeg": 198.0,
+        "elevationDeg": 36.0,
+        "castVisibilityMean": 0.7642,
+        "nonSkyMin": 51,
+        "nonSkyMean": 189.12,
+        "nonSkyP10": 52.0,
+        "nonSkyP90": 251.0,
+        "skyMin": 255,
+        "skyCutMin": 255,
+        "skyIdMin": 255
+      },
+      "11:00": {
+        "tag": "am_b",
+        "azimuthDeg": 238.0,
+        "elevationDeg": 58.0,
+        "castVisibilityMean": 0.8288,
+        "nonSkyMin": 51,
+        "nonSkyMean": 206.92,
+        "nonSkyP10": 56.0,
+        "nonSkyP90": 254.0,
+        "skyMin": 255,
+        "skyCutMin": 255,
+        "skyIdMin": 255
+      },
+      "13:30": {
+        "tag": "pm_r",
+        "azimuthDeg": 302.0,
+        "elevationDeg": 58.0,
+        "castVisibilityMean": 0.8271,
+        "nonSkyMin": 51,
+        "nonSkyMean": 206.66,
+        "nonSkyP10": 55.0,
+        "nonSkyP90": 254.0,
+        "skyMin": 255,
+        "skyCutMin": 255,
+        "skyIdMin": 255
+      },
+      "16:00": {
+        "tag": "pm_g",
+        "azimuthDeg": 342.0,
+        "elevationDeg": 36.0,
+        "castVisibilityMean": 0.7483,
+        "nonSkyMin": 51,
+        "nonSkyMean": 182.76,
+        "nonSkyP10": 52.0,
+        "nonSkyP90": 251.0,
+        "skyMin": 255,
+        "skyCutMin": 255,
+        "skyIdMin": 255
+      },
+      "18:15": {
+        "tag": "pm_b",
+        "azimuthDeg": 14.0,
+        "elevationDeg": 19.0,
+        "castVisibilityMean": 0.5945,
+        "nonSkyMin": 51,
+        "nonSkyMean": 147.27,
+        "nonSkyP10": 51.0,
+        "nonSkyP90": 234.0,
+        "skyMin": 255,
+        "skyCutMin": 255,
+        "skyIdMin": 255
+      }
+    }
+  },
+  "idMap": {
+    "0": {
+      "zoneId": null,
+      "label": "Sky (Open Background)"
+    },
+    "1": {
+      "zoneId": null,
+      "label": "Wild Valley Terrain"
+    },
+    "2": {
+      "zoneId": null,
+      "label": "River Water Surface"
+    },
+    "3": {
+      "zoneId": "quarry",
+      "label": "Copper-Tin Quarry"
+    },
+    "4": {
+      "zoneId": "farm",
+      "label": "Terraced Farm & Aqueduct"
+    },
+    "5": {
+      "zoneId": "center",
+      "label": "Acropolis Citadel"
+    },
+    "6": {
+      "zoneId": "industry",
+      "label": "Bronze Foundry"
+    },
+    "7": {
+      "zoneId": "river",
+      "label": "River Harbor & 3-Arch Bridge Body"
+    },
+    "8": {
+      "zoneId": "wonder_bronze",
+      "label": "Sun Temple Wonder"
+    },
+    "9": {
+      "zoneId": "river",
+      "label": "3-Arch Bridge Parapet & Braziers"
+    }
+  },
+  "files": {
+    "objectId": "l2_object_id.png",
+    "shadowsAm": "l2_shadows_am.webp",
+    "shadowsPm": "l2_shadows_pm.webp",
+    "waterMask3d": "l2_water_mask_3d.webp",
+    "fitOverlay": "fit_overlay_l2.png",
+    "fitOverlay200pct": "fit_overlay_l2_200pct.png"
+  }
+}

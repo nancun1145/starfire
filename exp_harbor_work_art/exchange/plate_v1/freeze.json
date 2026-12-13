@@ -1,0 +1,190 @@
+{
+  "version": "plate_v1",
+  "status": "FROZEN_FOR_HANDOFF",
+  "frozen_at_utc": "2026-12-13T17:10:44.938992+00:00",
+  "inputs": {
+    "repository": "https://github.com/nancun1145/starfire",
+    "parent_commit_exp_harbor_e1": "527d246b96fbe31cb5b63cf31165407db6607922",
+    "ref_commit_exp_ai_pipeline_t6_t7": "bfa48f37605fdc0bfb2b61490c8955d09084d2de",
+    "ref_commit_exp_harbor_review_c": "0061284fb0228e5b521bb60feac5420ca502f799",
+    "ref_commit_exp_d_35mm_foundry": "0c307a743ea1f672ce8543a44f3c9740e5f10c5a",
+    "upstream_sha256": {
+      "exp_harbor_e1/data/camera.json": "2c56ba2f975908587f78d2d898d6c08973f3adbc57abab22034ad2774ee34215",
+      "exp_harbor_e1/data/surfaces.json": "0a236feb23ffc53d5e6b112b0f448f7c7b2e8f5bb8153289c485b28a7ddc2632",
+      "exp_harbor_e1/data/motion.json": "559efa2814c60cce83cac9ed0d377f0b633d214c778e51fd262792518fa966a2",
+      "exp_harbor_e1/data/e0_scene.blend": "4f485d02f779b7486d0b10ffc92bec9ab1dea7487a7115e645bc2a46c5de6ebe",
+      "assets_ro/ref/l2_full_s2.webp": "56cac04efc3d1346254a53c08add0616e96d8a1838b9abddaa53447438ec174e",
+      "assets_ro/ref/l3_coherent_nb3.png": "450455226e03425f2413b771cb4ea950bde31931f573c6314630bbc737d1f8cb"
+    }
+  },
+  "conventions": {
+    "view_ownership": "Cam_E0_Work (35 mm, 36x20.25 mm sensor, 1344x756, pitch down 20.1054 deg). Close-range bronze-age working jetty plate; horizon and distant city landmarks project above v < 0 (out of frame). NOT interchangeable with distant 35 mm Cam_L3 or legacy 29 mm shots.",
+    "scope_boundaries": "Full-build static base plate only; zero workers, ships, crates, sails, or dynamic cast shadows. Does not include construction stages, E3 differential lighting, NPR, or sci-fi elements.",
+    "pixel_coordinates": "Origin at top-left (0, 0); pixel center at (u, v) with u in [0, 1343], v in [0, 755]; exact pinhole projection via camera.json intrinsics & extrinsics.",
+    "world_coordinates": "Blender Z-up right-handed meters; water plane Z = 0.0 m; jetty deck Z = 1.50 m (locked test assumption).",
+    "aa_coverage": "0-AA (Cycles 1 spp, BOX pixel filter width=0.01) for depth_m.exr, depth_valid_mask.png, depth_16bit_log_static.png, normal_cam.png, normal_world.exr, id.png, water.png, receiver_deck.png, and all occlusion/*.png; 8 spp Blackman-Harris width=1.5 for reference whitebox and E1 preflight dynamic RGBA cutouts; native continuous painterly RGB for plate.png.",
+    "alpha_premultiplication": "plate.png is opaque 8-bit sRGB RGB (no alpha channel). Dynamic verification RGBA cutouts stored separately in ../../preflight/e1_dynamic_cutouts/ use straight (unpremultiplied) 8-bit alpha.",
+    "color_transfer_function": "sRGB IEC 61966-2-1 (Standard view transform, exposure=0.0 EV, gamma=1.0) for plate.png; Linear non-color (Raw) for depth_m.exr, normal_world.exr, normal_cam.png, id.png, and binary masks.",
+    "time_and_frame_numbering": "10.0 s at 24 fps, original frame indices f0..f239. Preflight dynamic verification frames: f0 (0.00s), f91 (3.80s), f120 (5.00s), f126 (5.25s), f136 (5.67s), f156 (6.50s), f204 (8.50s) — kept outside exchange/plate_v1/ in preflight/.",
+    "depth_convention": "Positive optical-axis camera depth Z_cam in meters (verified < 0.001 m against analytical Z=0 water plane, NOT Euclidean ray distance). Invalid pixel sentinel = 0.0, paired with binary depth_valid_mask.png (255=valid, 0=invalid). For Cam_E0_Work, 1,016,064 / 1,016,064 px (100.0%) are valid in [15.1777, 149.0703] m.",
+    "object_id_legend": {
+      "1": "shore_land (E0_Shore_Quay)",
+      "2": "water (E0_Water_Plane)",
+      "3": "jetty_deck (E0_Jetty_Deck)",
+      "4": "jetty_fascia (E0_Jetty_Fascia)",
+      "5": "near_piles (E0_Near_Piles)",
+      "6": "far_piles (E0_Far_Piles)",
+      "7": "occluder_props (E0_Occluder_Props)",
+      "8_purged": "ship_hull_mast (0 px in static id.png)",
+      "9_purged": "ship_bench_zone (0 px in static id.png)"
+    },
+    "light_vector_convention": "World-space unit vector pointing FROM receiving point TOWARD the sun: [0.55127, -0.5212, 0.6515] (azimuth -43.394 deg, elevation 40.655 deg).",
+    "versioning_rule": "Any modification to any frozen file requires bumping version to plate_v2 and generating a new freeze.json; preflight previews remain strictly in preflight/."
+  },
+  "files": [
+    {
+      "path": "camera.json",
+      "bytes": 4380,
+      "sha256": "2c56ba2f975908587f78d2d898d6c08973f3adbc57abab22034ad2774ee34215",
+      "role": "共同机位 Cam_E0_Work 相机内外参（与上游 exp/harbor-e1 逐字节一致，SHA-256 锁定）"
+    },
+    {
+      "path": "depth_16bit_log_static.png",
+      "bytes": 43419,
+      "sha256": "813ea3641dc0069346b79590e3ba3ab98651d64153e9b920f7afc9f2b04af9d0",
+      "role": "纯静态 16-bit 对数视差深度（兼容 E0 camera.json 解码公式供交叉校验）"
+    },
+    {
+      "path": "depth_m.exr",
+      "bytes": 1207814,
+      "sha256": "bc557a8fb2e67c2845bc9002ffdb5a5d854a3a212aacb7e7132245e429fe4a05",
+      "role": "纯静态 32-bit 浮点线性正向相机轴深度（单位：米，无效值=0.0，0-AA，已彻底清除船与横凳）"
+    },
+    {
+      "path": "depth_valid_mask.png",
+      "bytes": 2544,
+      "sha256": "cb4a7ffe4ec560fa805d1df390abac7da1c308bcf433036b43327b282ef89daf",
+      "role": "深度有效掩码（0-AA 二值 uint8，255=有效，0=无效；Cam_E0_Work 全幅 100% 有效）"
+    },
+    {
+      "path": "generation_log.json",
+      "bytes": 4249,
+      "sha256": "c54c77d81cbe73711e5245f41db1d4140b04fadc01e24a7d080a5c3bedebf122",
+      "role": "完整 AI 生图与修补记录（输入、完整提示词、原始输出、标准化变换、零局部修补决策）"
+    },
+    {
+      "path": "id.png",
+      "bytes": 6861,
+      "sha256": "6b0275481d0efe1c4588d87fc490748264f2408aad2cd26ec4208dd2af221304",
+      "role": "纯静态 0-AA 对象 ID 图（仅含静态 ID 1..7；动态船 ID 8 与横凳 ID 9 均为 0 px）"
+    },
+    {
+      "path": "landmarks.json",
+      "bytes": 9288,
+      "sha256": "ce414b457a17e817cb8c6481f4e551811e4d08eaa8b18b0eb44de28722ea46ad",
+      "role": "生图前预登记的 22 关键接触点与作业走廊（含 3px/6px 容差及标注不确定性约定）"
+    },
+    {
+      "path": "light.json",
+      "bytes": 4429,
+      "sha256": "61192e8f275c7450713fae405ed9a6c2ff2b0d9650e1a2bf3a5b1579ce4d658b",
+      "role": "供 05 使用的主光交接文件（从接收点指向太阳的世界单位向量、桩影复核误差、色彩空间与固定静态阴影范围）"
+    },
+    {
+      "path": "normal_cam.png",
+      "bytes": 23093,
+      "sha256": "8dd4901cedb13de6d07265df037d0f3307bc17b3311d589b47868626dbfcda91",
+      "role": "纯静态相机空间法线图（0-AA 8-bit RGB，+X右/+Y上/+Z朝向相机）"
+    },
+    {
+      "path": "normal_world.exr",
+      "bytes": 192428,
+      "sha256": "2083ee659f477a24fe8367d1b55ac53c1523e29d7e811731e111eeb1426cd57f",
+      "role": "纯静态世界空间单位法线浮点图（32-bit float EXR，Blender Z-up）"
+    },
+    {
+      "path": "occlusion/bg_static_behind_berth_mask.png",
+      "bytes": 3237,
+      "sha256": "74868386093932ee97707969b07c69a3b71f212d73e2c51ae4590df2539ef522",
+      "role": "静态深度大于泊位前沿深度（Z_cam > 27.14m）的背景静态区掩码"
+    },
+    {
+      "path": "occlusion/far_piles_mask.png",
+      "bytes": 1335,
+      "sha256": "c9016d06602fd285a7489b89c0439cca21f3accb6b52dbd7af0553fe51a9637e",
+      "role": "远侧三根系船桩掩码（ID==6，1,530 px）"
+    },
+    {
+      "path": "occlusion/fg_static_infront_berth_mask.png",
+      "bytes": 4328,
+      "sha256": "89e82d9a10d9fbbc57fb51a52af7e247d525b85c57d0f81fc91961d0ac254d1c",
+      "role": "静态深度小于泊位前沿深度（Z_cam <= 27.14m）的前景静态区掩码"
+    },
+    {
+      "path": "occlusion/fg_static_occluder_mask.png",
+      "bytes": 2649,
+      "sha256": "82a522c0f26051a66db745724c3a9c82c002cd94e41ec048db378a37149c8105",
+      "role": "近桩 + 侧板联合前景静态遮挡掩码（ID 4|5，11,561 px）"
+    },
+    {
+      "path": "occlusion/near_piles_mask.png",
+      "bytes": 1630,
+      "sha256": "63078f9994b6e02955f844ff6f0b7ee90a98edbca8372ea74bc5ea22cb344d95",
+      "role": "前景近侧三根系船桩掩码（ID==5，5,650 px，用于泊位船体前景遮挡）"
+    },
+    {
+      "path": "occlusion/occluder_props_mask.png",
+      "bytes": 2664,
+      "sha256": "ea87c4b82de62cd43c4f23d4e27922404eb566e57abe9abf3952b1e01cae7f75",
+      "role": "近岸灯柱、木棚、陶罐与系船柱静态道具掩码（ID==7，12,628 px）"
+    },
+    {
+      "path": "occlusion/shoreline_mask.png",
+      "bytes": 4127,
+      "sha256": "3990eefe61b55fb2ba9761d23fce49f29f52396dac8867001513486a82f0eaa4",
+      "role": "纯静态水岸交界线掩码（2,234 px）"
+    },
+    {
+      "path": "occlusion/side_planks_fascia_mask.png",
+      "bytes": 2312,
+      "sha256": "fe57640cba8dbae314eec59d1aecc938b3df3652b53290bd41495c722c8688f8",
+      "role": "栈桥近侧挡板/侧梁遮挡掩码（ID==4，5,911 px）"
+    },
+    {
+      "path": "occlusion/static_shadow_mask.png",
+      "bytes": 15487,
+      "sha256": "4a9acf0fcedcbcef36dcc9ff204fd489921562f9fd701a46105a2c9c0d87c16f",
+      "role": "纯静态物投射阴影二值掩码（Lambertian 0° 太阳光无噪渲染，21,933 px；不含任何动态影）"
+    },
+    {
+      "path": "plate.png",
+      "bytes": 1574628,
+      "sha256": "42f62933fa336d2147a976fc8428f71311ee354b55c40ee1385cf85736f65bfb",
+      "role": "主交付 Style E 厚涂油画纯空静态底图（1344x756 原生 sRGB 8-bit 无 Alpha；无船/无人/无箱/无旧动态影）"
+    },
+    {
+      "path": "receiver_deck.png",
+      "bytes": 2395,
+      "sha256": "45a9b79c0922cb181745de9cb790d9c16ed9bf44965b9efad5c44e727c109b7c",
+      "role": "栈桥木板面接收区二值掩码（ID==3，24,001 px，承载工人足底与投影）"
+    },
+    {
+      "path": "static_scene/e0_static_only.blend",
+      "bytes": 1639848,
+      "sha256": "04663e8023c450f1a18baba8b8dafac4e8b0ac6e56931bdc0c11504c7c18cb60",
+      "role": "已剥离全部 30 个动态对象的纯静态 Blender 4.0.2 工程源文件"
+    },
+    {
+      "path": "static_scene/render_static_channels_and_audit.py",
+      "bytes": 52389,
+      "sha256": "bfb0cea9bcf888e6430d35b649a0f0b07f1e6db378ba75aa3fdfc6a19b15bbc5",
+      "role": "纯静态三维通道确定性复跑脚本（参数化路径，支持空目录试跑）"
+    },
+    {
+      "path": "water.png",
+      "bytes": 4834,
+      "sha256": "e6a3fb83a43cd09e9c78c3befb005a3972412c5ae480ad709eef992f18b33612",
+      "role": "纯静态水面二值掩码（ID==2，791,615 px，已完整修补旧 E0 船区洞）"
+    }
+  ]
+}

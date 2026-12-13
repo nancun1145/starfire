@@ -1,0 +1,1362 @@
+{
+  "schema": "starfire_alignment_and_fault_injection_report_v1",
+  "generated_at_utc": "2026-12-13T17:05:32.755274+00:00",
+  "plate_path": "plate.png",
+  "overall_technical_alignment_verdict": "PASS",
+  "all_3_fault_injections_caught": true,
+  "current_plate_evaluation": {
+    "case_name": "current_plate_v1",
+    "verdict": "PASS",
+    "failure_reasons": [],
+    "global_jetty_ncc_shift_px": [
+      0,
+      0
+    ],
+    "global_jetty_ncc_score": 0.4893,
+    "water_mask_iou": 0.9608,
+    "land_and_jetty_iou": 0.8768,
+    "top_band_bright_sky_pct": 1.38,
+    "ship_corridor_open_water_pct": 100.0,
+    "deck_warm_timber_pct": 99.67,
+    "near_piles_timber_coverage_pct": 99.84,
+    "critical_20_ncc_median_px": 0.0,
+    "critical_20_ncc_p90_px": 1.22,
+    "critical_20_blind_median_px": 0.68,
+    "critical_20_blind_mean_px": 0.74,
+    "critical_20_blind_max_px": 1.44,
+    "contextual_2_blind_max_px": 4.38,
+    "blind_pick_annotation_uncertainty_px": 0.75,
+    "landmarks": [
+      {
+        "id": "DK_NW_berth_near",
+        "category": "critical",
+        "tol_px": 3.0,
+        "proxy_px": [
+          593.86,
+          394.86
+        ],
+        "ncc_shift_px": [
+          -1,
+          3
+        ],
+        "ncc_err_px": 3.16,
+        "ncc_score": 0.3807,
+        "blind_pick_px": [
+          594.0,
+          394.5
+        ],
+        "blind_delta_px": [
+          0.14,
+          -0.36
+        ],
+        "blind_err_px": 0.39,
+        "blind_uncertainty_px": 0.75,
+        "blind_pass": true
+      },
+      {
+        "id": "DK_NE_berth_far",
+        "category": "critical",
+        "tol_px": 3.0,
+        "proxy_px": [
+          673.13,
+          354.01
+        ],
+        "ncc_shift_px": [
+          0,
+          0
+        ],
+        "ncc_err_px": 0.0,
+        "ncc_score": 0.4806,
+        "blind_pick_px": [
+          673.0,
+          354.0
+        ],
+        "blind_delta_px": [
+          -0.13,
+          -0.01
+        ],
+        "blind_err_px": 0.13,
+        "blind_uncertainty_px": 0.75,
+        "blind_pass": true
+      },
+      {
+        "id": "DK_SE_shore_far",
+        "category": "critical",
+        "tol_px": 3.0,
+        "proxy_px": [
+          1057.57,
+          400.59
+        ],
+        "ncc_shift_px": [
+          0,
+          0
+        ],
+        "ncc_err_px": 0.0,
+        "ncc_score": 0.5198,
+        "blind_pick_px": [
+          1057.0,
+          401.0
+        ],
+        "blind_delta_px": [
+          -0.57,
+          0.41
+        ],
+        "blind_err_px": 0.7,
+        "blind_uncertainty_px": 0.75,
+        "blind_pass": true
+      },
+      {
+        "id": "DK_SW_shore_near",
+        "category": "critical",
+        "tol_px": 3.0,
+        "proxy_px": [
+          1049.03,
+          472.0
+        ],
+        "ncc_shift_px": [
+          0,
+          -1
+        ],
+        "ncc_err_px": 1.0,
+        "ncc_score": 0.4517,
+        "blind_pick_px": [
+          1049.0,
+          471.5
+        ],
+        "blind_delta_px": [
+          -0.03,
+          -0.5
+        ],
+        "blind_err_px": 0.5,
+        "blind_uncertainty_px": 0.75,
+        "blind_pass": true
+      },
+      {
+        "id": "DK_berth_mid",
+        "category": "critical",
+        "tol_px": 3.0,
+        "proxy_px": [
+          639.1,
+          371.55
+        ],
+        "ncc_shift_px": [
+          0,
+          0
+        ],
+        "ncc_err_px": 0.0,
+        "ncc_score": 0.4792,
+        "blind_pick_px": [
+          639.0,
+          372.0
+        ],
+        "blind_delta_px": [
+          -0.1,
+          0.45
+        ],
+        "blind_err_px": 0.46,
+        "blind_uncertainty_px": 0.75,
+        "blind_pass": true
+      },
+      {
+        "id": "P0_near_top",
+        "category": "critical",
+        "tol_px": 3.0,
+        "proxy_px": [
+          615.57,
+          370.69
+        ],
+        "ncc_shift_px": [
+          0,
+          0
+        ],
+        "ncc_err_px": 0.0,
+        "ncc_score": 0.4767,
+        "blind_pick_px": [
+          616.0,
+          371.0
+        ],
+        "blind_delta_px": [
+          0.43,
+          0.31
+        ],
+        "blind_err_px": 0.53,
+        "blind_uncertainty_px": 0.75,
+        "blind_pass": true
+      },
+      {
+        "id": "P0_near_deck",
+        "category": "critical",
+        "tol_px": 3.0,
+        "proxy_px": [
+          616.0,
+          397.98
+        ],
+        "ncc_shift_px": [
+          0,
+          0
+        ],
+        "ncc_err_px": 0.0,
+        "ncc_score": 0.2845,
+        "blind_pick_px": [
+          616.5,
+          398.0
+        ],
+        "blind_delta_px": [
+          0.5,
+          0.02
+        ],
+        "blind_err_px": 0.5,
+        "blind_uncertainty_px": 0.75,
+        "blind_pass": true
+      },
+      {
+        "id": "P0_near_water",
+        "category": "critical",
+        "tol_px": 3.0,
+        "proxy_px": [
+          617.08,
+          467.14
+        ],
+        "ncc_shift_px": [
+          0,
+          -1
+        ],
+        "ncc_err_px": 1.0,
+        "ncc_score": 0.3682,
+        "blind_pick_px": [
+          617.0,
+          467.0
+        ],
+        "blind_delta_px": [
+          -0.08,
+          -0.14
+        ],
+        "blind_err_px": 0.16,
+        "blind_uncertainty_px": 0.75,
+        "blind_pass": true
+      },
+      {
+        "id": "P1_near_top",
+        "category": "critical",
+        "tol_px": 3.0,
+        "proxy_px": [
+          725.38,
+          397.65
+        ],
+        "ncc_shift_px": [
+          0,
+          0
+        ],
+        "ncc_err_px": 0.0,
+        "ncc_score": 0.3179,
+        "blind_pick_px": [
+          725.5,
+          398.5
+        ],
+        "blind_delta_px": [
+          0.12,
+          0.85
+        ],
+        "blind_err_px": 0.86,
+        "blind_uncertainty_px": 0.75,
+        "blind_pass": true
+      },
+      {
+        "id": "P1_near_deck",
+        "category": "critical",
+        "tol_px": 3.0,
+        "proxy_px": [
+          725.13,
+          413.56
+        ],
+        "ncc_shift_px": [
+          0,
+          0
+        ],
+        "ncc_err_px": 0.0,
+        "ncc_score": 0.2688,
+        "blind_pick_px": [
+          725.0,
+          414.5
+        ],
+        "blind_delta_px": [
+          -0.13,
+          0.94
+        ],
+        "blind_err_px": 0.95,
+        "blind_uncertainty_px": 0.75,
+        "blind_pass": true
+      },
+      {
+        "id": "P1_near_water",
+        "category": "critical",
+        "tol_px": 3.0,
+        "proxy_px": [
+          724.06,
+          484.52
+        ],
+        "ncc_shift_px": [
+          0,
+          1
+        ],
+        "ncc_err_px": 1.0,
+        "ncc_score": 0.2948,
+        "blind_pick_px": [
+          724.5,
+          485.0
+        ],
+        "blind_delta_px": [
+          0.44,
+          0.48
+        ],
+        "blind_err_px": 0.65,
+        "blind_uncertainty_px": 0.75,
+        "blind_pass": true
+      },
+      {
+        "id": "P2_near_top",
+        "category": "critical",
+        "tol_px": 3.0,
+        "proxy_px": [
+          857.21,
+          411.49
+        ],
+        "ncc_shift_px": [
+          0,
+          0
+        ],
+        "ncc_err_px": 0.0,
+        "ncc_score": 0.4028,
+        "blind_pick_px": [
+          857.0,
+          412.5
+        ],
+        "blind_delta_px": [
+          -0.21,
+          1.01
+        ],
+        "blind_err_px": 1.03,
+        "blind_uncertainty_px": 0.75,
+        "blind_pass": true
+      },
+      {
+        "id": "P2_near_deck",
+        "category": "critical",
+        "tol_px": 3.0,
+        "proxy_px": [
+          856.0,
+          434.38
+        ],
+        "ncc_shift_px": [
+          0,
+          0
+        ],
+        "ncc_err_px": 0.0,
+        "ncc_score": 0.3246,
+        "blind_pick_px": [
+          856.0,
+          435.0
+        ],
+        "blind_delta_px": [
+          0.0,
+          0.62
+        ],
+        "blind_err_px": 0.62,
+        "blind_uncertainty_px": 0.75,
+        "blind_pass": true
+      },
+      {
+        "id": "P2_near_water",
+        "category": "critical",
+        "tol_px": 3.0,
+        "proxy_px": [
+          852.15,
+          507.72
+        ],
+        "ncc_shift_px": [
+          9,
+          1
+        ],
+        "ncc_err_px": 9.06,
+        "ncc_score": 0.2376,
+        "blind_pick_px": [
+          853.0,
+          508.5
+        ],
+        "blind_delta_px": [
+          0.85,
+          0.78
+        ],
+        "blind_err_px": 1.15,
+        "blind_uncertainty_px": 0.75,
+        "blind_pass": true
+      },
+      {
+        "id": "P3_far_top",
+        "category": "critical",
+        "tol_px": 3.0,
+        "proxy_px": [
+          668.64,
+          340.26
+        ],
+        "ncc_shift_px": [
+          0,
+          0
+        ],
+        "ncc_err_px": 0.0,
+        "ncc_score": 0.5305,
+        "blind_pick_px": [
+          669.5,
+          341.0
+        ],
+        "blind_delta_px": [
+          0.86,
+          0.74
+        ],
+        "blind_err_px": 1.13,
+        "blind_uncertainty_px": 0.75,
+        "blind_pass": true
+      },
+      {
+        "id": "P3_far_deck",
+        "category": "critical",
+        "tol_px": 3.0,
+        "proxy_px": [
+          668.65,
+          355.44
+        ],
+        "ncc_shift_px": [
+          0,
+          0
+        ],
+        "ncc_err_px": 0.0,
+        "ncc_score": 0.4663,
+        "blind_pick_px": [
+          669.5,
+          355.5
+        ],
+        "blind_delta_px": [
+          0.85,
+          0.06
+        ],
+        "blind_err_px": 0.85,
+        "blind_uncertainty_px": 0.75,
+        "blind_pass": true
+      },
+      {
+        "id": "P4_far_top",
+        "category": "critical",
+        "tol_px": 3.0,
+        "proxy_px": [
+          779.27,
+          345.21
+        ],
+        "ncc_shift_px": [
+          0,
+          1
+        ],
+        "ncc_err_px": 1.0,
+        "ncc_score": 0.5201,
+        "blind_pick_px": [
+          780.0,
+          346.0
+        ],
+        "blind_delta_px": [
+          0.73,
+          0.79
+        ],
+        "blind_err_px": 1.08,
+        "blind_uncertainty_px": 0.75,
+        "blind_pass": true
+      },
+      {
+        "id": "P4_far_deck",
+        "category": "critical",
+        "tol_px": 3.0,
+        "proxy_px": [
+          778.55,
+          369.15
+        ],
+        "ncc_shift_px": [
+          0,
+          1
+        ],
+        "ncc_err_px": 1.0,
+        "ncc_score": 0.3663,
+        "blind_pick_px": [
+          779.5,
+          369.0
+        ],
+        "blind_delta_px": [
+          0.95,
+          -0.15
+        ],
+        "blind_err_px": 0.96,
+        "blind_uncertainty_px": 0.75,
+        "blind_pass": true
+      },
+      {
+        "id": "P5_far_top",
+        "category": "critical",
+        "tol_px": 3.0,
+        "proxy_px": [
+          919.17,
+          355.98
+        ],
+        "ncc_shift_px": [
+          0,
+          1
+        ],
+        "ncc_err_px": 1.0,
+        "ncc_score": 0.5292,
+        "blind_pick_px": [
+          919.5,
+          356.5
+        ],
+        "blind_delta_px": [
+          0.33,
+          0.52
+        ],
+        "blind_err_px": 0.62,
+        "blind_uncertainty_px": 0.75,
+        "blind_pass": true
+      },
+      {
+        "id": "P5_far_deck",
+        "category": "critical",
+        "tol_px": 3.0,
+        "proxy_px": [
+          917.06,
+          386.57
+        ],
+        "ncc_shift_px": [
+          0,
+          0
+        ],
+        "ncc_err_px": 0.0,
+        "ncc_score": 0.4796,
+        "blind_pick_px": [
+          918.5,
+          386.5
+        ],
+        "blind_delta_px": [
+          1.44,
+          -0.07
+        ],
+        "blind_err_px": 1.44,
+        "blind_uncertainty_px": 0.75,
+        "blind_pass": true
+      },
+      {
+        "id": "SH_lamp_base",
+        "category": "contextual",
+        "tol_px": 6.0,
+        "proxy_px": [
+          1187.93,
+          455.55
+        ],
+        "ncc_shift_px": [
+          -1,
+          0
+        ],
+        "ncc_err_px": 1.0,
+        "ncc_score": 0.3894,
+        "blind_pick_px": [
+          1185.0,
+          453.0
+        ],
+        "blind_delta_px": [
+          -2.93,
+          -2.55
+        ],
+        "blind_err_px": 3.88,
+        "blind_uncertainty_px": 0.75,
+        "blind_pass": true
+      },
+      {
+        "id": "SH_stall_post_fl",
+        "category": "contextual",
+        "tol_px": 6.0,
+        "proxy_px": [
+          1201.99,
+          400.19
+        ],
+        "ncc_shift_px": [
+          -1,
+          1
+        ],
+        "ncc_err_px": 1.41,
+        "ncc_score": 0.6285,
+        "blind_pick_px": [
+          1198.0,
+          402.0
+        ],
+        "blind_delta_px": [
+          -3.99,
+          1.81
+        ],
+        "blind_err_px": 4.38,
+        "blind_uncertainty_px": 0.75,
+        "blind_pass": true
+      }
+    ]
+  },
+  "current_static_channels_evaluation": {
+    "case_name": "current_pure_static_channels",
+    "verdict": "PASS",
+    "failure_reasons": [],
+    "id8_ship_pixels": 0,
+    "id9_bench_pixels": 0,
+    "water_pixels": 791615,
+    "water_missing_vs_pure_static_px": 0,
+    "depth_valid_pct": 100.0,
+    "max_depth_delta_vs_pure_static_m": 0.0,
+    "ship_zone_max_depth_delta_m": 0.0
+  },
+  "fault_injections": {
+    "fault_1_shift_48px": {
+      "case_name": "fault_1_horizontal_shift_48px",
+      "verdict": "FAIL",
+      "failure_reasons": [
+        "GLOBAL_SHIFT_FAIL(dx=48,dy=0,norm=48.0px>2.5px)",
+        "LANDMARK_NCC_MEDIAN_FAIL(48.00px>3.0px)"
+      ],
+      "global_jetty_ncc_shift_px": [
+        48,
+        0
+      ],
+      "global_jetty_ncc_score": 0.4893,
+      "water_mask_iou": 0.9166,
+      "land_and_jetty_iou": 0.7305,
+      "top_band_bright_sky_pct": 1.17,
+      "ship_corridor_open_water_pct": 100.0,
+      "deck_warm_timber_pct": 92.83,
+      "near_piles_timber_coverage_pct": 94.71,
+      "critical_20_ncc_median_px": 48.0,
+      "critical_20_ncc_p90_px": 48.01,
+      "critical_20_blind_median_px": null,
+      "critical_20_blind_mean_px": null,
+      "critical_20_blind_max_px": null,
+      "contextual_2_blind_max_px": null,
+      "blind_pick_annotation_uncertainty_px": null,
+      "landmarks": [
+        {
+          "id": "DK_NW_berth_near",
+          "category": "critical",
+          "tol_px": 3.0,
+          "proxy_px": [
+            593.86,
+            394.86
+          ],
+          "ncc_shift_px": [
+            47,
+            3
+          ],
+          "ncc_err_px": 47.1,
+          "ncc_score": 0.3807
+        },
+        {
+          "id": "DK_NE_berth_far",
+          "category": "critical",
+          "tol_px": 3.0,
+          "proxy_px": [
+            673.13,
+            354.01
+          ],
+          "ncc_shift_px": [
+            48,
+            0
+          ],
+          "ncc_err_px": 48.0,
+          "ncc_score": 0.4806
+        },
+        {
+          "id": "DK_SE_shore_far",
+          "category": "critical",
+          "tol_px": 3.0,
+          "proxy_px": [
+            1057.57,
+            400.59
+          ],
+          "ncc_shift_px": [
+            48,
+            0
+          ],
+          "ncc_err_px": 48.0,
+          "ncc_score": 0.5198
+        },
+        {
+          "id": "DK_SW_shore_near",
+          "category": "critical",
+          "tol_px": 3.0,
+          "proxy_px": [
+            1049.03,
+            472.0
+          ],
+          "ncc_shift_px": [
+            48,
+            -1
+          ],
+          "ncc_err_px": 48.01,
+          "ncc_score": 0.4517
+        },
+        {
+          "id": "DK_berth_mid",
+          "category": "critical",
+          "tol_px": 3.0,
+          "proxy_px": [
+            639.1,
+            371.55
+          ],
+          "ncc_shift_px": [
+            48,
+            0
+          ],
+          "ncc_err_px": 48.0,
+          "ncc_score": 0.4792
+        },
+        {
+          "id": "P0_near_top",
+          "category": "critical",
+          "tol_px": 3.0,
+          "proxy_px": [
+            615.57,
+            370.69
+          ],
+          "ncc_shift_px": [
+            48,
+            0
+          ],
+          "ncc_err_px": 48.0,
+          "ncc_score": 0.4767
+        },
+        {
+          "id": "P0_near_deck",
+          "category": "critical",
+          "tol_px": 3.0,
+          "proxy_px": [
+            616.0,
+            397.98
+          ],
+          "ncc_shift_px": [
+            32,
+            -25
+          ],
+          "ncc_err_px": 40.61,
+          "ncc_score": 0.2899
+        },
+        {
+          "id": "P0_near_water",
+          "category": "critical",
+          "tol_px": 3.0,
+          "proxy_px": [
+            617.08,
+            467.14
+          ],
+          "ncc_shift_px": [
+            -2,
+            56
+          ],
+          "ncc_err_px": 56.04,
+          "ncc_score": 0.4334
+        },
+        {
+          "id": "P1_near_top",
+          "category": "critical",
+          "tol_px": 3.0,
+          "proxy_px": [
+            725.38,
+            397.65
+          ],
+          "ncc_shift_px": [
+            48,
+            0
+          ],
+          "ncc_err_px": 48.0,
+          "ncc_score": 0.3179
+        },
+        {
+          "id": "P1_near_deck",
+          "category": "critical",
+          "tol_px": 3.0,
+          "proxy_px": [
+            725.13,
+            413.56
+          ],
+          "ncc_shift_px": [
+            48,
+            0
+          ],
+          "ncc_err_px": 48.0,
+          "ncc_score": 0.2688
+        },
+        {
+          "id": "P1_near_water",
+          "category": "critical",
+          "tol_px": 3.0,
+          "proxy_px": [
+            724.06,
+            484.52
+          ],
+          "ncc_shift_px": [
+            28,
+            -26
+          ],
+          "ncc_err_px": 38.21,
+          "ncc_score": 0.3169
+        },
+        {
+          "id": "P2_near_top",
+          "category": "critical",
+          "tol_px": 3.0,
+          "proxy_px": [
+            857.21,
+            411.49
+          ],
+          "ncc_shift_px": [
+            48,
+            0
+          ],
+          "ncc_err_px": 48.0,
+          "ncc_score": 0.4028
+        },
+        {
+          "id": "P2_near_deck",
+          "category": "critical",
+          "tol_px": 3.0,
+          "proxy_px": [
+            856.0,
+            434.38
+          ],
+          "ncc_shift_px": [
+            48,
+            0
+          ],
+          "ncc_err_px": 48.0,
+          "ncc_score": 0.3246
+        },
+        {
+          "id": "P2_near_water",
+          "category": "critical",
+          "tol_px": 3.0,
+          "proxy_px": [
+            852.15,
+            507.72
+          ],
+          "ncc_shift_px": [
+            9,
+            -32
+          ],
+          "ncc_err_px": 33.24,
+          "ncc_score": 0.2743
+        },
+        {
+          "id": "P3_far_top",
+          "category": "critical",
+          "tol_px": 3.0,
+          "proxy_px": [
+            668.64,
+            340.26
+          ],
+          "ncc_shift_px": [
+            48,
+            0
+          ],
+          "ncc_err_px": 48.0,
+          "ncc_score": 0.5305
+        },
+        {
+          "id": "P3_far_deck",
+          "category": "critical",
+          "tol_px": 3.0,
+          "proxy_px": [
+            668.65,
+            355.44
+          ],
+          "ncc_shift_px": [
+            48,
+            0
+          ],
+          "ncc_err_px": 48.0,
+          "ncc_score": 0.4663
+        },
+        {
+          "id": "P4_far_top",
+          "category": "critical",
+          "tol_px": 3.0,
+          "proxy_px": [
+            779.27,
+            345.21
+          ],
+          "ncc_shift_px": [
+            48,
+            1
+          ],
+          "ncc_err_px": 48.01,
+          "ncc_score": 0.5201
+        },
+        {
+          "id": "P4_far_deck",
+          "category": "critical",
+          "tol_px": 3.0,
+          "proxy_px": [
+            778.55,
+            369.15
+          ],
+          "ncc_shift_px": [
+            48,
+            1
+          ],
+          "ncc_err_px": 48.01,
+          "ncc_score": 0.3663
+        },
+        {
+          "id": "P5_far_top",
+          "category": "critical",
+          "tol_px": 3.0,
+          "proxy_px": [
+            919.17,
+            355.98
+          ],
+          "ncc_shift_px": [
+            48,
+            1
+          ],
+          "ncc_err_px": 48.01,
+          "ncc_score": 0.5292
+        },
+        {
+          "id": "P5_far_deck",
+          "category": "critical",
+          "tol_px": 3.0,
+          "proxy_px": [
+            917.06,
+            386.57
+          ],
+          "ncc_shift_px": [
+            48,
+            0
+          ],
+          "ncc_err_px": 48.0,
+          "ncc_score": 0.4796
+        },
+        {
+          "id": "SH_lamp_base",
+          "category": "contextual",
+          "tol_px": 6.0,
+          "proxy_px": [
+            1187.93,
+            455.55
+          ],
+          "ncc_shift_px": [
+            47,
+            0
+          ],
+          "ncc_err_px": 47.0,
+          "ncc_score": 0.3894
+        },
+        {
+          "id": "SH_stall_post_fl",
+          "category": "contextual",
+          "tol_px": 6.0,
+          "proxy_px": [
+            1201.99,
+            400.19
+          ],
+          "ncc_shift_px": [
+            47,
+            1
+          ],
+          "ncc_err_px": 47.01,
+          "ncc_score": 0.6285
+        }
+      ]
+    },
+    "fault_2_swap_location_l3": {
+      "case_name": "fault_2_swap_location_l3_coherent_nb3",
+      "verdict": "FAIL",
+      "failure_reasons": [
+        "GLOBAL_SHIFT_FAIL(dx=-11,dy=-12,norm=16.3px>2.5px)",
+        "LOW_STRUCTURAL_NCC(0.088<0.45)",
+        "WATER_IOU_FAIL(0.163<0.78)",
+        "SKY_HORIZON_INTRUSION(82.9%>5%)",
+        "SHIP_CORRIDOR_BLOCKED(7.7%<92%)",
+        "LANDMARK_NCC_MEDIAN_FAIL(23.42px>3.0px)"
+      ],
+      "global_jetty_ncc_shift_px": [
+        -11,
+        -12
+      ],
+      "global_jetty_ncc_score": 0.0881,
+      "water_mask_iou": 0.1627,
+      "land_and_jetty_iou": 0.2451,
+      "top_band_bright_sky_pct": 82.93,
+      "ship_corridor_open_water_pct": 7.72,
+      "deck_warm_timber_pct": 93.27,
+      "near_piles_timber_coverage_pct": 100.0,
+      "critical_20_ncc_median_px": 23.42,
+      "critical_20_ncc_p90_px": 30.06,
+      "critical_20_blind_median_px": null,
+      "critical_20_blind_mean_px": null,
+      "critical_20_blind_max_px": null,
+      "contextual_2_blind_max_px": null,
+      "blind_pick_annotation_uncertainty_px": null,
+      "landmarks": [
+        {
+          "id": "DK_NW_berth_near",
+          "category": "critical",
+          "tol_px": 3.0,
+          "proxy_px": [
+            593.86,
+            394.86
+          ],
+          "ncc_shift_px": [
+            -3,
+            9
+          ],
+          "ncc_err_px": 9.49,
+          "ncc_score": 0.1408
+        },
+        {
+          "id": "DK_NE_berth_far",
+          "category": "critical",
+          "tol_px": 3.0,
+          "proxy_px": [
+            673.13,
+            354.01
+          ],
+          "ncc_shift_px": [
+            8,
+            17
+          ],
+          "ncc_err_px": 18.79,
+          "ncc_score": 0.2791
+        },
+        {
+          "id": "DK_SE_shore_far",
+          "category": "critical",
+          "tol_px": 3.0,
+          "proxy_px": [
+            1057.57,
+            400.59
+          ],
+          "ncc_shift_px": [
+            10,
+            10
+          ],
+          "ncc_err_px": 14.14,
+          "ncc_score": 0.2888
+        },
+        {
+          "id": "DK_SW_shore_near",
+          "category": "critical",
+          "tol_px": 3.0,
+          "proxy_px": [
+            1049.03,
+            472.0
+          ],
+          "ncc_shift_px": [
+            -9,
+            15
+          ],
+          "ncc_err_px": 17.49,
+          "ncc_score": 0.4091
+        },
+        {
+          "id": "DK_berth_mid",
+          "category": "critical",
+          "tol_px": 3.0,
+          "proxy_px": [
+            639.1,
+            371.55
+          ],
+          "ncc_shift_px": [
+            10,
+            -1
+          ],
+          "ncc_err_px": 10.05,
+          "ncc_score": 0.1905
+        },
+        {
+          "id": "P0_near_top",
+          "category": "critical",
+          "tol_px": 3.0,
+          "proxy_px": [
+            615.57,
+            370.69
+          ],
+          "ncc_shift_px": [
+            21,
+            -12
+          ],
+          "ncc_err_px": 24.19,
+          "ncc_score": 0.1999
+        },
+        {
+          "id": "P0_near_deck",
+          "category": "critical",
+          "tol_px": 3.0,
+          "proxy_px": [
+            616.0,
+            397.98
+          ],
+          "ncc_shift_px": [
+            19,
+            23
+          ],
+          "ncc_err_px": 29.83,
+          "ncc_score": 0.2364
+        },
+        {
+          "id": "P0_near_water",
+          "category": "critical",
+          "tol_px": 3.0,
+          "proxy_px": [
+            617.08,
+            467.14
+          ],
+          "ncc_shift_px": [
+            20,
+            -22
+          ],
+          "ncc_err_px": 29.73,
+          "ncc_score": 0.2837
+        },
+        {
+          "id": "P1_near_top",
+          "category": "critical",
+          "tol_px": 3.0,
+          "proxy_px": [
+            725.38,
+            397.65
+          ],
+          "ncc_shift_px": [
+            -1,
+            -11
+          ],
+          "ncc_err_px": 11.05,
+          "ncc_score": 0.1912
+        },
+        {
+          "id": "P1_near_deck",
+          "category": "critical",
+          "tol_px": 3.0,
+          "proxy_px": [
+            725.13,
+            413.56
+          ],
+          "ncc_shift_px": [
+            -1,
+            -11
+          ],
+          "ncc_err_px": 11.05,
+          "ncc_score": 0.26
+        },
+        {
+          "id": "P1_near_water",
+          "category": "critical",
+          "tol_px": 3.0,
+          "proxy_px": [
+            724.06,
+            484.52
+          ],
+          "ncc_shift_px": [
+            24,
+            -12
+          ],
+          "ncc_err_px": 26.83,
+          "ncc_score": 0.1692
+        },
+        {
+          "id": "P2_near_top",
+          "category": "critical",
+          "tol_px": 3.0,
+          "proxy_px": [
+            857.21,
+            411.49
+          ],
+          "ncc_shift_px": [
+            22,
+            -6
+          ],
+          "ncc_err_px": 22.8,
+          "ncc_score": 0.2077
+        },
+        {
+          "id": "P2_near_deck",
+          "category": "critical",
+          "tol_px": 3.0,
+          "proxy_px": [
+            856.0,
+            434.38
+          ],
+          "ncc_shift_px": [
+            23,
+            -7
+          ],
+          "ncc_err_px": 24.04,
+          "ncc_score": 0.2787
+        },
+        {
+          "id": "P2_near_water",
+          "category": "critical",
+          "tol_px": 3.0,
+          "proxy_px": [
+            852.15,
+            507.72
+          ],
+          "ncc_shift_px": [
+            -5,
+            15
+          ],
+          "ncc_err_px": 15.81,
+          "ncc_score": 0.2816
+        },
+        {
+          "id": "P3_far_top",
+          "category": "critical",
+          "tol_px": 3.0,
+          "proxy_px": [
+            668.64,
+            340.26
+          ],
+          "ncc_shift_px": [
+            -15,
+            19
+          ],
+          "ncc_err_px": 24.21,
+          "ncc_score": 0.2942
+        },
+        {
+          "id": "P3_far_deck",
+          "category": "critical",
+          "tol_px": 3.0,
+          "proxy_px": [
+            668.65,
+            355.44
+          ],
+          "ncc_shift_px": [
+            8,
+            17
+          ],
+          "ncc_err_px": 18.79,
+          "ncc_score": 0.2482
+        },
+        {
+          "id": "P4_far_top",
+          "category": "critical",
+          "tol_px": 3.0,
+          "proxy_px": [
+            779.27,
+            345.21
+          ],
+          "ncc_shift_px": [
+            18,
+            24
+          ],
+          "ncc_err_px": 30.0,
+          "ncc_score": 0.1839
+        },
+        {
+          "id": "P4_far_deck",
+          "category": "critical",
+          "tol_px": 3.0,
+          "proxy_px": [
+            778.55,
+            369.15
+          ],
+          "ncc_shift_px": [
+            -24,
+            -19
+          ],
+          "ncc_err_px": 30.61,
+          "ncc_score": 0.194
+        },
+        {
+          "id": "P5_far_top",
+          "category": "critical",
+          "tol_px": 3.0,
+          "proxy_px": [
+            919.17,
+            355.98
+          ],
+          "ncc_shift_px": [
+            -22,
+            -13
+          ],
+          "ncc_err_px": 25.55,
+          "ncc_score": 0.1798
+        },
+        {
+          "id": "P5_far_deck",
+          "category": "critical",
+          "tol_px": 3.0,
+          "proxy_px": [
+            917.06,
+            386.57
+          ],
+          "ncc_shift_px": [
+            -24,
+            24
+          ],
+          "ncc_err_px": 33.94,
+          "ncc_score": 0.1878
+        },
+        {
+          "id": "SH_lamp_base",
+          "category": "contextual",
+          "tol_px": 6.0,
+          "proxy_px": [
+            1187.93,
+            455.55
+          ],
+          "ncc_shift_px": [
+            22,
+            24
+          ],
+          "ncc_err_px": 32.56,
+          "ncc_score": 0.1933
+        },
+        {
+          "id": "SH_stall_post_fl",
+          "category": "contextual",
+          "tol_px": 6.0,
+          "proxy_px": [
+            1201.99,
+            400.19
+          ],
+          "ncc_shift_px": [
+            21,
+            -12
+          ],
+          "ncc_err_px": 24.19,
+          "ncc_score": 0.1517
+        }
+      ]
+    },
+    "fault_3_keep_static_ship_id": {
+      "case_name": "fault_3_keep_legacy_static_ship_id",
+      "verdict": "FAIL",
+      "failure_reasons": [
+        "DYNAMIC_ID_CONTAMINATION(id8_ship=33190px,id9_bench=286px)",
+        "WATER_HOLE_DETECTED(missing=33476px)",
+        "DEPTH_SHIP_INTRUSION(max_delta=29.22m)",
+        "INVALID_DEPTH_HOLE(valid=99.87%)"
+      ],
+      "id8_ship_pixels": 33190,
+      "id9_bench_pixels": 286,
+      "water_pixels": 758139,
+      "water_missing_vs_pure_static_px": 33476,
+      "depth_valid_pct": 99.868,
+      "max_depth_delta_vs_pure_static_m": 29.2161,
+      "ship_zone_max_depth_delta_m": 29.2161
+    }
+  },
+  "occlusion_order_verification": {
+    "z_berth_deck_front_m": 27.14,
+    "near_piles_id5_px": 5650,
+    "fg_static_occluder_px": 11561,
+    "near_piles_in_front_of_berth_verified": true,
+    "verified_visually_in_7moments_holdout": true
+  }
+}

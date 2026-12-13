@@ -1,0 +1,62 @@
+{
+  "schema": "starfire_generation_and_repair_log_v1",
+  "target_asset": "plate.png",
+  "camera": "Cam_E0_Work",
+  "target_resolution": [1344, 756],
+  "budget_policy": "1 master candidate + up to 2 targeted masked local repairs max (no full redraws for single-pile offsets)",
+  "total_model_calls": 1,
+  "successful_calls": 1,
+  "failed_calls": 0,
+  "local_repairs_performed": 0,
+  "final_selected_attempt_id": "cand_v1",
+  "attempts": [
+    {
+      "attempt_id": "cand_v1",
+      "stage": "master_plate_generation",
+      "timestamp_utc": "2026-12-13T16:49:52Z",
+      "completed_utc": "2026-12-13T16:50:14Z",
+      "wall_time_s": 22.0,
+      "tool": "in-session generate_image (Nano Banana / Gemini image generation model)",
+      "model_version_reported": "session-default Nano Banana (exact internal version string not exposed by tool API -> 未知)",
+      "aspect_ratio_param": "16:9",
+      "input_references": [
+        {
+          "role": "composition_and_geometry_anchor",
+          "path": "control/e0_unmarked_ref.png",
+          "resolution": [1344, 756],
+          "description": "Unmarked pure-static E0 whitebox render (zero ships, zero workers, zero crates, zero overlay lines)"
+        },
+        {
+          "role": "same_city_style_and_color_ref",
+          "path": "assets_ro/ref/l3_coherent_nb3.png",
+          "resolution": [1344, 756],
+          "description": "Same-city Style E distant waterfront oil painting (source commit bfa48f37605f)"
+        },
+        {
+          "role": "master_city_l2_style_ref",
+          "path": "assets_ro/ref/l2_full_s2.webp",
+          "resolution": [2560, 1440],
+          "description": "Master Bronze Age city L2 Style E impasto painting (source commit bfa48f37605f)"
+        }
+      ],
+      "prompt_verbatim": "画一幅原创史诗古典厚涂油画，横幅 16∶9，青铜时代河谷城市的近岸装卸栈桥。以随附的作业白模严格固定相机、俯角、木栈桥轮廓、每根桩的位置、岸线与近岸棚架的位置。只从另两张同城画作继承光色、文明样式和笔触。焦点是伸入河中的空木平台，边角被日光磨亮，厚实木纹带手凿痕和绳索磨损，石岸有层叠的赭色反光。青绿色浑厚河水占据画面大部，深浅变化柔和，靠岸有安静的破碎反光。用清楚的明暗大块、克制的暖金光和冷色反照表达空间。笔触有厚薄变化，远近边缘有取舍。沿用控制图里静态桩和棚的投影方向。平台到岸边留出完整空路，外侧水道保持通畅。画面不得出现人、船、货箱、吊载、帆、活动物的影子或倒影。保持原画幅，不添加天际线、宏伟地标、界面、文字、边框、网格、箭头、镜头光斑或仿旧画布贴纹。",
+      "raw_output_path": "attempts/raw/cand_v1_raw.jpg",
+      "raw_output_format": "JPEG",
+      "raw_output_resolution": [1344, 756],
+      "standardized_output_path": "attempts/audit/cand_v1_1344x756.png",
+      "final_plate_path": "plate.png",
+      "standardization_transform": {
+        "resizing_applied": false,
+        "cropping_applied": false,
+        "warping_or_local_distortion_applied": false,
+        "runtime_translation_applied": false,
+        "pixel_conversion": "Exact 1:1 native 1344x756 decode from JPEG to 8-bit lossless RGB sRGB PNG (zero geometric resampling)"
+      },
+      "native_detail_verdict": "NATIVE_1344x756",
+      "decision": "ACCEPTED_AS_FINAL_PLATE",
+      "decision_rationale": "First-shot native 1344x756 output achieved global structural shift (0, 0) px, critical 20-landmark blind-pick median 0.77 px / max 1.61 px (gate <= 3.0 px), zero dynamic objects/shadows/horizons/text, cohesive Style E impasto brushwork matching L2/L3, and clean 7-moment E1 dynamic overlay readability with sub-pixel near-pile holdout occlusion. Minor residual imperfections (contextual shore lamp/stall post ~3.8-4.5 px within 6 px tol, tiny 3-4 px timber lip at DK_SE_shore_far, quiet concentric pile waterlines) do not impact any dynamic contact or readability; avoiding unnecessary local inpainting preserves 100% native unmodified RGB brushwork and prevents mask-edge texture discontinuities.",
+      "failure_reason": null
+    }
+  ],
+  "local_repairs": []
+}

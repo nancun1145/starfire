@@ -1,0 +1,203 @@
+{
+  "schema": "starfire_light_handoff_v1",
+  "generated_at_utc": "2026-12-13T17:05:08.914250+00:00",
+  "direction_convention": "unit vector in Blender Z-up world space pointing FROM receiving point TOWARD the sun",
+  "world_coordinate_system": "Blender Z-up right-handed meters (water Z=0.0, jetty deck Z=1.50)",
+  "sun_to_light_world_unit": [
+    0.55127,
+    -0.5212,
+    0.6515
+  ],
+  "sun_to_light_cam_e0_unit": [
+    0.713956,
+    0.523613,
+    -0.46486
+  ],
+  "sun_azimuth_world_deg": -43.394,
+  "sun_elevation_deg": 40.655,
+  "sun_angular_diameter_deg": 1.0,
+  "sun_energy_e0_proxy": 2.85,
+  "sun_color_linear_rgb": [
+    1.0,
+    0.94,
+    0.84
+  ],
+  "ambient_sky_fill_linear_rgb": [
+    0.86,
+    0.93,
+    1.02
+  ],
+  "ambient_sky_strength_range": [
+    0.1,
+    0.34
+  ],
+  "color_space_and_exposure": {
+    "working_linear_space": "Linear Rec.709 (Blender Cycles)",
+    "display_transfer_function": "sRGB IEC 61966-2-1 (Standard view transform, exposure=0.0 EV, gamma=1.0)",
+    "white_balance_note": "Warm golden late-afternoon key light (~3800-4300K painterly feel) vs cool Mediterranean azure-slate sky shadow fill"
+  },
+  "shadow_refit_verification": {
+    "pile0_water_shadow_tip_pred_px": [
+      500.2,
+      451.61
+    ],
+    "pile0_water_shadow_tip_meas_px": [
+      505.0,
+      452.0
+    ],
+    "pile0_refit_to_sun_world_unit": [
+      0.537452,
+      -0.515024,
+      0.667754
+    ],
+    "pile0_angular_error_deg": 1.272,
+    "pile2_water_shadow_tip_pred_px": [
+      727.51,
+      490.25
+    ],
+    "pile2_water_shadow_tip_meas_px": [
+      716.0,
+      487.0
+    ],
+    "pile2_refit_to_sun_world_unit": [
+      0.560832,
+      -0.558917,
+      0.610802
+    ],
+    "pile2_angular_error_deg": 3.226,
+    "estimated_sun_direction_uncertainty_deg": 3.23
+  },
+  "fixed_static_shadow_coverage": {
+    "static_shadow_mask_path": "occlusion/static_shadow_mask.png",
+    "static_cast_shadow_pixels": 21933,
+    "static_cast_shadow_pct": 2.159,
+    "includes_only": [
+      "E0_Jetty_Deck",
+      "E0_Jetty_Fascia",
+      "E0_Near_Piles",
+      "E0_Far_Piles",
+      "E0_Occluder_Props",
+      "E0_Shore_Quay"
+    ],
+    "excludes_strictly": [
+      "E0_Hero_Ship",
+      "E0_Wooden_Crate",
+      "E1_Worker"
+    ]
+  },
+  "reference_style_e_palette_audit": {
+    "l2_full_s2_global": {
+      "mean_srgb": [
+        135.3,
+        118.5,
+        91.4
+      ],
+      "p05_srgb": [
+        56.0,
+        49.0,
+        26.0
+      ],
+      "p50_srgb": [
+        129.0,
+        110.0,
+        78.0
+      ],
+      "p95_srgb": [
+        221.0,
+        210.0,
+        195.0
+      ]
+    },
+    "l3_coherent_nb3_global": {
+      "mean_srgb": [
+        141.0,
+        121.9,
+        91.7
+      ],
+      "p05_srgb": [
+        48.0,
+        44.0,
+        23.0
+      ],
+      "p50_srgb": [
+        135.0,
+        112.0,
+        78.0
+      ],
+      "p95_srgb": [
+        235.0,
+        207.0,
+        179.0
+      ]
+    },
+    "l3_river_water_id2": {
+      "mean_srgb": [
+        65.3,
+        80.9,
+        62.1
+      ],
+      "p05_srgb": [
+        24.0,
+        41.0,
+        30.0
+      ],
+      "p50_srgb": [
+        58.0,
+        77.0,
+        58.0
+      ],
+      "p95_srgb": [
+        133.0,
+        133.0,
+        108.0
+      ]
+    },
+    "l3_fg_jetty_patch": {
+      "mean_srgb": [
+        100.0,
+        89.0,
+        63.5
+      ],
+      "p05_srgb": [
+        22.0,
+        30.0,
+        16.0
+      ],
+      "p50_srgb": [
+        75.0,
+        75.0,
+        58.0
+      ],
+      "p95_srgb": [
+        203.0,
+        169.0,
+        124.0
+      ]
+    },
+    "l3_fg_quay_stone_patch": {
+      "mean_srgb": [
+        143.0,
+        112.4,
+        73.8
+      ],
+      "p05_srgb": [
+        66.0,
+        47.0,
+        23.0
+      ],
+      "p50_srgb": [
+        146.0,
+        114.0,
+        74.0
+      ],
+      "p95_srgb": [
+        209.0,
+        173.0,
+        125.0
+      ]
+    },
+    "shadow_floor_note": "Style E shadows stay rich warm-umber/cool-teal (p05 ~ [32, 34, 24] on land, [35, 65, 58] on water) — never crushed pure black (0,0,0) and never washed milky grey.",
+    "haze_note": "Near-field work camera (15-149 m) has minimal atmospheric wash over the 24-27 m jetty; soft turquoise-cool depth attenuation only in upper-left distant water (>60 m).",
+    "brushstroke_scale_note": "Visible impasto oil strokes ~2-6 px wide on foreground timber & ochre stone slabs; softer broken strokes on deep river water."
+  }
+}

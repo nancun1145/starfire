@@ -1,0 +1,4 @@
+[2026-12-13T17:09:42.303780+00:00] Launched Chromium 159.0.8154.6
+[2026-12-13T17:09:48.496460+00:00] 720p bench (4.005s): samples=240 p50=16.7ms p95=16.7ms p99=16.8ms
+[2026-12-13T17:09:50.219404+00:00] 720p video 1.0x check: {'videoWidth': 1344, 'videoHeight': 756, 'duration_s': 10, 'playbackRate': 1, 'advanced_s_in_1_5s_wall': 1.5, 'error': None}
+[2026-12-13T17:09:56.638730+00:00] 1080p bench (4.002s): samples=239 p50=16.7ms p95=16.7ms p99=16.8ms
