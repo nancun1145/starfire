@@ -1,0 +1,340 @@
+{
+  "schema_version": "1.0.0",
+  "experiment_id": "H1_ORBIT_STATION",
+  "generator": "tools/build_painted_plates.py",
+  "style": "Style E Classical Impasto Oil Painting (calibrated to assets/concept/concept_art_hero.png)",
+  "resolution": [
+    1920,
+    1080
+  ],
+  "format": "1920x1080 straight-alpha RGBA PNG (top-down, loaded with flipY: true in h1_renderer.js)",
+  "elapsed_seconds": 52.04,
+  "plates": {
+    "plate_camA_fixed_aft.png": {
+      "file": "plate_camA_fixed_aft.png",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 116978,
+      "nonzero_alpha_px": 37400,
+      "opaque_px": 36963,
+      "reference_proxy_px": 36684,
+      "bbox_xyxy": [
+        684,
+        126,
+        968,
+        683
+      ],
+      "outside_2px_fringe_px": 0,
+      "zero_planet_bg_verified": true,
+      "mean_rgb_inside": [
+        0.3495,
+        0.366,
+        0.3855
+      ],
+      "luma_p10_p50_p95": [
+        0.1489,
+        0.265,
+        0.8714
+      ],
+      "silhouette_iou": 0.992398
+    },
+    "plate_camA_fixed_fore.png": {
+      "file": "plate_camA_fixed_fore.png",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 135892,
+      "nonzero_alpha_px": 47526,
+      "opaque_px": 47277,
+      "reference_proxy_px": 47175,
+      "bbox_xyxy": [
+        896,
+        427,
+        1278,
+        616
+      ],
+      "outside_2px_fringe_px": 0,
+      "zero_planet_bg_verified": true,
+      "mean_rgb_inside": [
+        0.3699,
+        0.3816,
+        0.3939
+      ],
+      "luma_p10_p50_p95": [
+        0.1063,
+        0.3703,
+        0.7551
+      ],
+      "silhouette_iou": 0.9978
+    },
+    "plate_camB_fixed_aft.png": {
+      "file": "plate_camB_fixed_aft.png",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 157376,
+      "nonzero_alpha_px": 54689,
+      "opaque_px": 54142,
+      "reference_proxy_px": 53832,
+      "bbox_xyxy": [
+        609,
+        122,
+        949,
+        715
+      ],
+      "outside_2px_fringe_px": 0,
+      "zero_planet_bg_verified": true,
+      "mean_rgb_inside": [
+        0.2876,
+        0.3035,
+        0.3238
+      ],
+      "luma_p10_p50_p95": [
+        0.0879,
+        0.1804,
+        0.8356
+      ],
+      "silhouette_iou": 0.994274
+    },
+    "plate_camB_fixed_fore.png": {
+      "file": "plate_camB_fixed_fore.png",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 145019,
+      "nonzero_alpha_px": 52451,
+      "opaque_px": 52162,
+      "reference_proxy_px": 52014,
+      "bbox_xyxy": [
+        896,
+        429,
+        1345,
+        599
+      ],
+      "outside_2px_fringe_px": 0,
+      "zero_planet_bg_verified": true,
+      "mean_rgb_inside": [
+        0.3623,
+        0.3741,
+        0.3866
+      ],
+      "luma_p10_p50_p95": [
+        0.0969,
+        0.3947,
+        0.715
+      ],
+      "silhouette_iou": 0.997086
+    },
+    "plate_camA_relight_fixed_aft.png": {
+      "file": "plate_camA_relight_fixed_aft.png",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 122714,
+      "nonzero_alpha_px": 37400,
+      "opaque_px": 36963,
+      "reference_proxy_px": 36684,
+      "bbox_xyxy": [
+        684,
+        126,
+        968,
+        683
+      ],
+      "outside_2px_fringe_px": 0,
+      "zero_planet_bg_verified": true,
+      "mean_rgb_inside": [
+        0.4351,
+        0.4387,
+        0.4421
+      ],
+      "luma_p10_p50_p95": [
+        0.1376,
+        0.3533,
+        0.9379
+      ],
+      "silhouette_iou": 0.992398
+    },
+    "plate_camA_relight_fixed_fore.png": {
+      "file": "plate_camA_relight_fixed_fore.png",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 139395,
+      "nonzero_alpha_px": 47526,
+      "opaque_px": 47277,
+      "reference_proxy_px": 47175,
+      "bbox_xyxy": [
+        896,
+        427,
+        1278,
+        616
+      ],
+      "outside_2px_fringe_px": 0,
+      "zero_planet_bg_verified": true,
+      "mean_rgb_inside": [
+        0.5114,
+        0.5116,
+        0.5086
+      ],
+      "luma_p10_p50_p95": [
+        0.1109,
+        0.4559,
+        0.9575
+      ],
+      "silhouette_iou": 0.9978
+    },
+    "plate_camA_cargo_pod_unfixed.png": {
+      "file": "plate_camA_cargo_pod_unfixed.png",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 25290,
+      "nonzero_alpha_px": 12541,
+      "opaque_px": 12454,
+      "reference_proxy_px": 11819,
+      "bbox_xyxy": [
+        941,
+        546,
+        1088,
+        684
+      ],
+      "outside_2px_fringe_px": 804,
+      "zero_planet_bg_verified": false,
+      "mean_rgb_inside": [
+        0.5848,
+        0.5577,
+        0.5026
+      ],
+      "luma_p10_p50_p95": [
+        0.2407,
+        0.6156,
+        0.8913
+      ],
+      "silhouette_iou": 0.86701,
+      "intentional_offset_px": [
+        4,
+        -3
+      ],
+      "note": "Intentional naive 2D paste (+4px, -3px offset, unclipped flat lighting, zero contact shadow) for Stress Test 1 Unfixed comparison"
+    },
+    "plate_camA_cargo_pod_fixed.png": {
+      "file": "plate_camA_cargo_pod_fixed.png",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 46008,
+      "nonzero_alpha_px": 11941,
+      "opaque_px": 11855,
+      "reference_proxy_px": 11819,
+      "bbox_xyxy": [
+        937,
+        552,
+        1080,
+        687
+      ],
+      "outside_2px_fringe_px": 0,
+      "zero_planet_bg_verified": true,
+      "mean_rgb_inside": [
+        0.446,
+        0.4293,
+        0.4007
+      ],
+      "luma_p10_p50_p95": [
+        0.1977,
+        0.4045,
+        0.6606
+      ],
+      "silhouette_iou": 0.99528
+    },
+    "plate_camA_cargo_shadow.png": {
+      "file": "plate_camA_cargo_shadow.png",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 16480,
+      "nonzero_alpha_px": 8147,
+      "opaque_px": 3874,
+      "reference_proxy_px": 47175,
+      "bbox_xyxy": [
+        1021,
+        498,
+        1143,
+        610
+      ],
+      "outside_2px_fringe_px": 0,
+      "zero_planet_bg_verified": true,
+      "mean_rgb_inside": [
+        0.128,
+        0.1498,
+        0.2075
+      ],
+      "luma_p10_p50_p95": [
+        0.1051,
+        0.1779,
+        0.1859
+      ],
+      "max_shadow_alpha": 0.9804,
+      "strictly_inside_fore_hub": true
+    }
+  },
+  "combined_alignment": {
+    "camA_default_fore_over_aft": {
+      "silhouette_iou": 0.995912,
+      "combined_opaque_px": 79979,
+      "full_proxy_ref_px": 79656
+    },
+    "camB_default_fore_over_aft": {
+      "silhouette_iou": 0.996024,
+      "combined_opaque_px": 103367,
+      "full_proxy_ref_px": 102960
+    },
+    "camA_relight_fore_over_aft": {
+      "silhouette_iou": 0.995912,
+      "combined_opaque_px": 79979,
+      "full_proxy_ref_px": 79656
+    }
+  },
+  "repaint_coverage": {
+    "stress1_cargo_pod_expansion": {
+      "mask_file": "repaint_mask_stress1.png",
+      "repainted_px": 17716,
+      "repainted_in_target_silhouette_px": 17716,
+      "base_station_px": 80549,
+      "target_station_px": 90703,
+      "union_station_px": 90703,
+      "repaint_coverage_pct_of_union": 19.53,
+      "repaint_coverage_pct_of_target": 19.53,
+      "repaint_coverage_pct_of_base": 21.99,
+      "mean_delta_rgb_on_repainted": 0.327,
+      "color_threshold": 0.018,
+      "alpha_threshold": 0.05,
+      "headline_repaint_pct": 19.53,
+      "summary": "Localized cargo pod patch + port contact AO / planet-bounce shadow on forward hub; rest of fixed station 100% reused."
+    },
+    "stress2_camera_b_orbit_20deg": {
+      "mask_file": "repaint_mask_stress2.png",
+      "repainted_px": 129642,
+      "repainted_in_target_silhouette_px": 100437,
+      "base_station_px": 80549,
+      "target_station_px": 104071,
+      "union_station_px": 133276,
+      "repaint_coverage_pct_of_union": 97.27,
+      "repaint_coverage_pct_of_target": 96.51,
+      "repaint_coverage_pct_of_base": 160.95,
+      "mean_delta_rgb_on_repainted": 0.3025,
+      "color_threshold": 0.03,
+      "alpha_threshold": 0.05,
+      "headline_repaint_pct": 97.27,
+      "summary": "Near-total repaint required across entire fixed station silhouette when orbiting camera -20 deg in H1."
+    },
+    "stress3_sun_relight_camA": {
+      "mask_file": "repaint_mask_stress3.png",
+      "repainted_px": 64308,
+      "repainted_in_target_silhouette_px": 64308,
+      "base_station_px": 80549,
+      "target_station_px": 80549,
+      "union_station_px": 80549,
+      "repaint_coverage_pct_of_union": 79.84,
+      "repaint_coverage_pct_of_target": 79.84,
+      "repaint_coverage_pct_of_base": 79.84,
+      "mean_delta_rgb_on_repainted": 0.2167,
+      "color_threshold": 0.045,
+      "alpha_threshold": 0.05,
+      "headline_repaint_pct": 79.84,
+      "summary": "Widespread repaint across sunlit/shadow planes, cast shadows, and metallic rim highlights when flipping starlight direction."
+    }
+  },
+  "all_qa_passed": true
+}

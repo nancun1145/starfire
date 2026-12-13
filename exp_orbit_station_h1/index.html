@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>星火一号 · H1 轨道站渲染校验台</title>
+  <style>
+    :root {
+      --bg-void: #080d16;
+      --bg-panel: rgba(11, 18, 30, 0.90);
+      --bg-card: rgba(17, 26, 42, 0.86);
+      --border: rgba(148, 163, 184, 0.18);
+      --border-strong: rgba(148, 163, 184, 0.34);
+      --text-main: #e2e8f0;
+      --text-dim: #94a3b8;
+      --text-muted: #64748b;
+      --accent-gold: #c99235;
+      --accent-gold-soft: rgba(201, 146, 53, 0.20);
+      --accent-cyan: #38bdf8;
+      --accent-cyan-soft: rgba(56, 189, 248, 0.16);
+      --accent-warn: #f97316;
+      --accent-warn-soft: rgba(249, 115, 22, 0.18);
+      --accent-ok: #2dd4bf;
+      --font-ui: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-void);
+      color: var(--text-main);
+      font-family: var(--font-ui);
+      font-size: 12px;
+      line-height: 1.4;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Full-bleed viewport stage */
+    #app-shell {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background: #050912;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #stage-wrap {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #050912;
+    }
+
+    #h1-canvas,
+    #l0-host {
+      display: block;
+      max-width: 100%;
+      max-height: 100%;
+      aspect-ratio: 16 / 9;
+      width: min(100vw, calc(100vh * 16 / 9));
+      height: min(100vh, calc(100vw * 9 / 16));
+      background: #050912;
+    }
+
+    #l0-host {
+      display: none;
+    }
+
+    body.mode-l0 #h1-canvas {
+      display: none;
+    }
+
+    body.mode-l0 #l0-host {
+      display: block;
+    }
+
+    /* Top compact telemetry HUD bar */
+    #top-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 40px;
+      padding: 0 12px;
+      background: linear-gradient(180deg, rgba(8, 13, 22, 0.94) 0%, rgba(8, 13, 22, 0.72) 100%);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      z-index: 20;
+      backdrop-filter: blur(8px);
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .brand-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent-gold);
+      box-shadow: 0 0 8px rgba(201, 146, 53, 0.7);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: #f1f5f9;
+      white-space: nowrap;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.78);
+      color: var(--text-dim);
+      white-space: nowrap;
+    }
+
+    .pill.pill-cyan {
+      color: #7dd3fc;
+      border-color: rgba(56, 189, 248, 0.35);
+      background: var(--accent-cyan-soft);
+    }
+
+    .pill.pill-gold {
+      color: #f6d594;
+      border-color: rgba(201, 146, 53, 0.45);
+      background: var(--accent-gold-soft);
+    }
+
+    .pill.pill-warn {
+      color: #fdba74;
+      border-color: rgba(249, 115, 22, 0.45);
+      background: var(--accent-warn-soft);
+    }
+
+    .top-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .telemetry-strip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-dim);
+    }
+
+    .telemetry-strip b {
+      color: var(--text-main);
+      font-weight: 600;
+    }
+
+    .top-btn {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: rgba(15, 23, 42, 0.85);
+      color: var(--text-main);
+      font-family: var(--font-ui);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: background 0.12s, border-color 0.12s;
+    }
+
+    .top-btn:hover {
+      background: rgba(30, 41, 59, 0.95);
+      border-color: rgba(148, 163, 184, 0.55);
+    }
+
+    /* Collapsible Right Control Drawer */
+    #drawer {
+      position: fixed;
+      top: 46px;
+      right: 10px;
+      bottom: 8px;
+      width: 304px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 8px;
+      overflow-y: auto;
+      overflow-x: hidden;
+      z-index: 18;
+      backdrop-filter: blur(10px);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(148, 163, 184, 0.3) transparent;
+    }
+
+    body.drawer-collapsed #drawer {
+      display: none;
+    }
+
+    /* Floating restore button when HUD is hidden */
+    #hud-restore-btn {
+      position: fixed;
+      top: 10px;
+      right: 10px;
+      z-index: 30;
+      display: none;
+      opacity: 0.45;
+    }
+
+    #hud-restore-btn:hover {
+      opacity: 1;
+    }
+
+    body.hud-hidden #top-bar,
+    body.hud-hidden #drawer,
+    body.hud-hidden #bottom-caption {
+      display: none !important;
+    }
+
+    body.hud-hidden #hud-restore-btn {
+      display: inline-block;
+    }
+
+    /* Section Cards inside Drawer */
+    .sec {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 7px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .sec-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: #cbd5e1;
+      line-height: 1.25;
+    }
+
+    .sec-tag {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .btn-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 4px;
+    }
+
+    .btn-grid.cols-3 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .btn-grid.cols-5 {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+
+    .btn-grid.cols-6 {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+
+    .btn-grid.cols-1 {
+      grid-template-columns: 1fr;
+    }
+
+    .ctrl-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.72);
+      color: var(--text-dim);
+      font-family: var(--font-ui);
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 4px 5px;
+      border-radius: 4px;
+      cursor: pointer;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      line-height: 1.2;
+      transition: all 0.12s ease;
+    }
+
+    .ctrl-btn:hover {
+      border-color: var(--border-strong);
+      color: var(--text-main);
+      background: rgba(30, 41, 59, 0.85);
+    }
+
+    .ctrl-btn.active {
+      color: #f8fafc;
+      border-color: rgba(56, 189, 248, 0.65);
+      background: var(--accent-cyan-soft);
+    }
+
+    .ctrl-btn.active-gold {
+      color: #fef3c7;
+      border-color: rgba(201, 146, 53, 0.75);
+      background: var(--accent-gold-soft);
+    }
+
+    .ctrl-btn.active-warn {
+      color: #ffedd5;
+      border-color: rgba(249, 115, 22, 0.78);
+      background: var(--accent-warn-soft);
+    }
+
+    .row-inline {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .slider-row {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .slider-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10.5px;
+      color: var(--text-dim);
+      line-height: 1.2;
+    }
+
+    .slider-label span:last-child {
+      font-family: var(--font-mono);
+      color: var(--text-main);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent-cyan);
+      cursor: pointer;
+      height: 12px;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      cursor: pointer;
+      font-size: 10.5px;
+      color: var(--text-main);
+      user-select: none;
+      line-height: 1.2;
+    }
+
+    .checkbox-row input {
+      accent-color: var(--accent-gold);
+      width: 13px;
+      height: 13px;
+      cursor: pointer;
+    }
+
+    .sub-lbl {
+      font-size: 10px;
+      color: var(--text-dim);
+      line-height: 1.15;
+    }
+
+    .metrics-box {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      line-height: 1.38;
+      color: var(--text-dim);
+      background: rgba(6, 10, 18, 0.78);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 4px 6px;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+
+    /* Subtle bottom-left state caption (hidden when hud-hidden) */
+    #bottom-caption {
+      position: fixed;
+      left: 12px;
+      bottom: 8px;
+      padding: 4px 9px;
+      background: rgba(8, 13, 22, 0.80);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      font-size: 11px;
+      color: var(--text-dim);
+      z-index: 15;
+      pointer-events: none;
+      backdrop-filter: blur(6px);
+      max-width: calc(100vw - 332px);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    #bottom-caption strong {
+      color: #f1f5f9;
+      font-weight: 600;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Zero-overflow compact HUD layout for 1280x720 viewports */
+    @media (max-height: 860px) {
+      #top-bar {
+        height: 34px;
+        padding: 0 10px;
+      }
+      #drawer {
+        top: 39px;
+        right: 8px;
+        bottom: 6px;
+        width: 316px;
+        padding: 5px 6px;
+        gap: 3px;
+      }
+      .sec {
+        padding: 4px 6px;
+        gap: 3px;
+        border-radius: 5px;
+      }
+      .sec-head {
+        font-size: 10px;
+        line-height: 1.15;
+      }
+      .sec-tag {
+        font-size: 9.5px;
+      }
+      .btn-grid {
+        gap: 3px;
+      }
+      .ctrl-btn {
+        font-size: 10px;
+        padding: 2.5px 4px;
+        line-height: 1.15;
+      }
+      .slider-row {
+        gap: 1px;
+      }
+      .slider-label,
+      .checkbox-row {
+        font-size: 9.5px;
+        line-height: 1.1;
+      }
+      .sub-lbl {
+        font-size: 9.5px;
+        line-height: 1.1;
+      }
+      input[type="range"] {
+        height: 10px;
+      }
+      .metrics-box {
+        font-size: 9.2px;
+        line-height: 1.22;
+        padding: 3px 5px;
+      }
+      #bottom-caption {
+        max-width: calc(100vw - 340px);
+        font-size: 10.5px;
+        padding: 3px 8px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="app-shell">
+    <div id="stage-wrap">
+      <canvas id="h1-canvas" width="1280" height="720"></canvas>
+      <div id="l0-host"></div>
+    </div>
+
+    <header id="top-bar">
+      <div class="brand-group">
+        <span class="brand-dot"></span>
+        <span class="brand-title">星火一号 · H1 轨道站渲染校验台</span>
+        <span id="badge-stage" class="pill pill-cyan">H1 混合渲染</span>
+        <span id="badge-alert" class="pill hidden"></span>
+      </div>
+      <div class="top-right">
+        <div class="telemetry-strip">
+          <span>RES <b id="tel-res">1280×720</b></span>
+          <span>T <b id="tel-time">0.00s</b></span>
+          <span>VRAM <b id="tel-vram">--</b></span>
+          <span>T5 <b style="color:#2dd4bf;">OFF</b></span>
+          <span>RAF <b id="tel-raf">1</b></span>
+        </div>
+        <button id="btn-toggle-drawer" class="top-btn" type="button">收起面板</button>
+        <button id="btn-hide-hud" class="top-btn" type="button">隐藏界面</button>
+      </div>
+    </header>
+
+    <button id="hud-restore-btn" class="top-btn" type="button">显示界面 (H)</button>
+
+    <div id="bottom-caption">
+      <strong id="cap-title">Camera A 主镜头基准</strong> · <span id="cap-detail">固定2D绘片中轴 + 局部3D深度遮挡旋转环与穿梭船（T7动态层隔离）· 查看不触发建设</span>
+    </div>
+
+    <aside id="drawer" aria-label="H1 渲染控制台">
+      <!-- Section 1: Stage & Planet Habitat -->
+      <section class="sec">
+        <div class="sec-head">
+          <span>场景与母星生态</span>
+          <span class="sec-tag">只读观察</span>
+        </div>
+        <div class="btn-grid">
+          <button class="ctrl-btn" data-action="stageMode" data-val="station" type="button">H1 轨道站主景</button>
+          <button class="ctrl-btn" data-action="stageMode" data-val="l0_overview" type="button">L0 球体遮挡校验</button>
+        </div>
+        <div class="btn-grid">
+          <button class="ctrl-btn" data-action="habitat" data-val="land" type="button">陆地母星 Land</button>
+          <button class="ctrl-btn" data-action="habitat" data-val="ocean" type="button">海洋母星 Ocean</button>
+        </div>
+      </section>
+
+      <!-- Section 2: L0 Occlusion Toggle (visible in L0 mode) -->
+      <section id="sec-l0-controls" class="sec hidden">
+        <div class="sec-head">
+          <span>L0 球体深度遮挡对照</span>
+          <span class="sec-tag">原版 shaders.js</span>
+        </div>
+        <div class="btn-grid">
+          <button class="ctrl-btn" data-action="l0Occlusion" data-val="true" type="button">解析球体遮挡 (正确)</button>
+          <button class="ctrl-btn" data-action="l0Occlusion" data-val="false" type="button">朴素2D叠加 (穿帮)</button>
+        </div>
+      </section>
+
+      <!-- Section 3: Camera & Stress Test 2 (+20 deg orbit) -->
+      <section id="sec-camera" class="sec">
+        <div class="sec-head">
+          <span>机位与压测2（-20°环绕）</span>
+          <span class="sec-tag">35mm等距</span>
+        </div>
+        <div class="btn-grid cols-3">
+          <button class="ctrl-btn" data-action="viewMode" data-val="camA" type="button">Cam A 基准</button>
+          <button class="ctrl-btn" data-action="viewMode" data-val="camB_unfixed" type="button">Cam B 未修</button>
+          <button class="ctrl-btn" data-action="viewMode" data-val="camB_fixed" type="button">Cam B 重绘</button>
+        </div>
+      </section>
+
+      <!-- Section 4: Playback & Deterministic Loop -->
+      <section class="sec">
+        <div class="sec-head">
+          <span>确定性循环时间轴</span>
+          <span class="sec-tag" id="lbl-time">0.00 s</span>
+        </div>
+        <div class="row-inline">
+          <button id="btn-play" class="ctrl-btn" style="flex:1;" type="button">暂停</button>
+          <button id="btn-reset-t" class="ctrl-btn" style="width:66px;" type="button">归零 0s</button>
+        </div>
+        <input id="rng-time" type="range" min="0" max="10" step="0.05" value="0" aria-label="当前时间" />
+        <div class="btn-grid cols-6">
+          <button class="ctrl-btn" data-jump="0" type="button">0s</button>
+          <button class="ctrl-btn" data-jump="2" type="button">2s</button>
+          <button class="ctrl-btn" data-jump="4" type="button">4s</button>
+          <button class="ctrl-btn" data-jump="6" type="button">6s</button>
+          <button class="ctrl-btn" data-jump="8" type="button">8s</button>
+          <button class="ctrl-btn" data-jump="10" type="button">10s</button>
+        </div>
+      </section>
+
+      <!-- Section 5: Stress Test 1 (Cargo Expansion) & Stress Test 3 (Relight) -->
+      <section id="sec-stress" class="sec">
+        <div class="sec-head">
+          <span>压测1 扩建 &amp; 压测3 换光</span>
+          <span class="sec-tag">独立状态</span>
+        </div>
+        <div class="sub-lbl">压测1 · 货舱接口扩建（切镜头不触发）</div>
+        <div class="btn-grid cols-3">
+          <button class="ctrl-btn" data-action="cargoMode" data-val="empty" type="button">空接口</button>
+          <button class="ctrl-btn" data-action="cargoMode" data-val="unfixed" type="button">未修硬贴</button>
+          <button class="ctrl-btn" data-action="cargoMode" data-val="fixed" type="button">补丁修复</button>
+        </div>
+        <div class="sub-lbl">压测3 · 恒星光照方向翻转</div>
+        <div class="btn-grid cols-3">
+          <button class="ctrl-btn" data-action="relightMode" data-val="default" type="button">默认右前</button>
+          <button class="ctrl-btn" data-action="relightMode" data-val="relight_unfixed" type="button">换光未修</button>
+          <button class="ctrl-btn" data-action="relightMode" data-val="relight_fixed" type="button">换光重绘</button>
+        </div>
+      </section>
+
+      <!-- Section 6: Counterexamples -->
+      <section id="sec-counter" class="sec">
+        <div class="sec-head">
+          <span>反例防幻觉校验</span>
+          <span class="sec-tag">对照缺陷</span>
+        </div>
+        <div class="btn-grid cols-3">
+          <button class="ctrl-btn" data-action="counterexample" data-val="none" type="button">正常基准</button>
+          <button class="ctrl-btn" data-action="counterexample" data-val="ochre_locked" type="button">反例1 赭金锁</button>
+          <button class="ctrl-btn" data-action="counterexample" data-val="hub_corotating" type="button">反例2 轴错转</button>
+        </div>
+      </section>
+
+      <!-- Section 7: T7 Kuwahara Dynamic Isolation & Debug Layers -->
+      <section id="sec-t7" class="sec">
+        <div class="sec-head">
+          <span>T7 动态层隔离 &amp; 分层诊断</span>
+          <span class="sec-tag">仅3D动态层</span>
+        </div>
+        <label class="checkbox-row">
+          <span>各向异性 Kuwahara（背景0%模糊）</span>
+          <input id="chk-kuw" type="checkbox" checked />
+        </label>
+        <div class="btn-grid">
+          <div class="slider-row">
+            <div class="slider-label">
+              <span>半径 R</span>
+              <span id="lbl-kuw-r">3.8</span>
+            </div>
+            <input id="rng-kuw-r" type="range" min="2.0" max="7.0" step="0.2" value="3.8" />
+          </div>
+          <div class="slider-row">
+            <div class="slider-label">
+              <span>混合 Mix</span>
+              <span id="lbl-kuw-m">0.76</span>
+            </div>
+            <input id="rng-kuw-m" type="range" min="0.0" max="1.0" step="0.02" value="0.76" />
+          </div>
+        </div>
+        <div class="btn-grid cols-5">
+          <button class="ctrl-btn" data-action="debugLayer" data-val="composite" type="button">合成</button>
+          <button class="ctrl-btn" data-action="debugLayer" data-val="planet_only" type="button">母星</button>
+          <button class="ctrl-btn" data-action="debugLayer" data-val="plates_only" type="button">2D片</button>
+          <button class="ctrl-btn" data-action="debugLayer" data-val="dynamic_3d_only" type="button">3D环</button>
+          <button class="ctrl-btn" data-action="debugLayer" data-val="depth_proxy_wire" type="button">代理网</button>
+        </div>
+      </section>
+
+      <!-- Section 8: Resolution, Benchmark & Teardown Telemetry -->
+      <section class="sec">
+        <div class="sec-head">
+          <span>分辨率与实时遥测</span>
+          <span class="sec-tag">T5 关闭</span>
+        </div>
+        <div class="btn-grid">
+          <button class="ctrl-btn" data-res="1280x720" type="button">1280 × 720</button>
+          <button class="ctrl-btn" data-res="1920x1080" type="button">1920 × 1080</button>
+        </div>
+        <div class="btn-grid">
+          <button id="btn-bench" class="ctrl-btn" type="button">GPU 压测 (60帧)</button>
+          <button id="btn-teardown" class="ctrl-btn" type="button">卸载/重载自检</button>
+        </div>
+        <div id="metrics-box" class="metrics-box">正在加载 station_spec.json 与 3D/2D 资产...</div>
+      </section>
+    </aside>
+  </div>
+
+  <!-- Unmodified repo L0 PixiJS & PlanetSphereFilter (read-only) -->
+  <script src="../js/vendor/pixi-legacy.min.js"></script>
+  <script src="../js/world/shaders.js"></script>
+
+  <!-- Experiment H1 modules -->
+  <script src="./js/station_math.js"></script>
+  <script src="./js/glb_loader.js"></script>
+  <script src="./js/h1_renderer.js"></script>
+  <script src="./js/l0_occlusion_verifier.js"></script>
+  <script src="./js/h1_app.js"></script>
+</body>
+</html>

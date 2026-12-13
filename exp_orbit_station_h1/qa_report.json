@@ -1,0 +1,560 @@
+{
+  "schema_version": "1.0.0",
+  "experiment_id": "H1_ORBIT_STATION",
+  "generated_at_utc": "2026-12-13T10:53:52Z",
+  "honesty_disclaimer": {
+    "rendering_mode": "ANGLE SwiftShader CPU Software WebGL2 (functional regression & relative scaling only)",
+    "real_hardware_gpu_p95": "untested_no_physical_gpu",
+    "t5_radiance_cascades_enabled": false
+  },
+  "runtime_errors": {
+    "consoleErrors": 0,
+    "pageErrors": 0,
+    "httpErrors": 0,
+    "glErrors": 0,
+    "console_messages": [],
+    "page_messages": [],
+    "http_failures": []
+  },
+  "hud_overflow_check": {
+    "all_passed": true,
+    "resolutions": {
+      "1280x720": {
+        "all_passed": true,
+        "elements": {
+          "documentElement": {
+            "scrollHeight": 720,
+            "clientHeight": 720,
+            "scrollWidth": 1280,
+            "clientWidth": 1280,
+            "overflowY": false,
+            "overflowX": false
+          },
+          "body": {
+            "scrollHeight": 720,
+            "clientHeight": 720,
+            "scrollWidth": 1280,
+            "clientWidth": 1280,
+            "overflowY": false,
+            "overflowX": false
+          },
+          "appShell": {
+            "scrollHeight": 720,
+            "clientHeight": 720,
+            "scrollWidth": 1280,
+            "clientWidth": 1280,
+            "overflowY": false,
+            "overflowX": false
+          },
+          "topBar": {
+            "scrollHeight": 33,
+            "clientHeight": 33,
+            "scrollWidth": 1280,
+            "clientWidth": 1280,
+            "overflowY": false,
+            "overflowX": false
+          },
+          "drawer": {
+            "scrollHeight": 673,
+            "clientHeight": 673,
+            "scrollWidth": 314,
+            "clientWidth": 314,
+            "overflowY": false,
+            "overflowX": false
+          },
+          "bottomCaption": {
+            "scrollHeight": 21,
+            "clientHeight": 21,
+            "scrollWidth": 817,
+            "clientWidth": 817,
+            "overflowY": false,
+            "overflowX": false
+          }
+        }
+      },
+      "1920x1080": {
+        "all_passed": true,
+        "elements": {
+          "documentElement": {
+            "scrollHeight": 1080,
+            "clientHeight": 1080,
+            "scrollWidth": 1920,
+            "clientWidth": 1920,
+            "overflowY": false,
+            "overflowX": false
+          },
+          "body": {
+            "scrollHeight": 1080,
+            "clientHeight": 1080,
+            "scrollWidth": 1920,
+            "clientWidth": 1920,
+            "overflowY": false,
+            "overflowX": false
+          },
+          "appShell": {
+            "scrollHeight": 1080,
+            "clientHeight": 1080,
+            "scrollWidth": 1920,
+            "clientWidth": 1920,
+            "overflowY": false,
+            "overflowX": false
+          },
+          "topBar": {
+            "scrollHeight": 39,
+            "clientHeight": 39,
+            "scrollWidth": 1920,
+            "clientWidth": 1920,
+            "overflowY": false,
+            "overflowX": false
+          },
+          "drawer": {
+            "scrollHeight": 1024,
+            "clientHeight": 1024,
+            "scrollWidth": 302,
+            "clientWidth": 302,
+            "overflowY": false,
+            "overflowX": false
+          },
+          "bottomCaption": {
+            "scrollHeight": 23,
+            "clientHeight": 23,
+            "scrollWidth": 881,
+            "clientWidth": 881,
+            "overflowY": false,
+            "overflowX": false
+          }
+        }
+      }
+    }
+  },
+  "loop_seam_verification_3x": {
+    "all_passed": true,
+    "max_boundary_mae": 0.0,
+    "boundaries": {
+      "0s_vs_10s": {
+        "mae": 0.0,
+        "max_abs_diff": 0.0,
+        "changed_px_gt2": 0,
+        "changed_px_pct": 0.0
+      },
+      "10s_vs_20s": {
+        "mae": 0.0,
+        "max_abs_diff": 0.0,
+        "changed_px_gt2": 0,
+        "changed_px_pct": 0.0
+      },
+      "20s_vs_30s": {
+        "mae": 0.0,
+        "max_abs_diff": 0.0,
+        "changed_px_gt2": 0,
+        "changed_px_pct": 0.0
+      }
+    },
+    "last_frame_vs_first_frame_9_9667s_vs_0s": {
+      "mae": 1.761016,
+      "max_abs_diff": 240.0,
+      "changed_px_gt2": 63730,
+      "changed_px_pct": 6.915
+    }
+  },
+  "counterexample_quantitative_diffs_at_t3s": {
+    "normal_vs_bug1_ochre_locked": {
+      "mae": 1.75241,
+      "max_abs_diff": 224.0,
+      "changed_px_gt2": 18698,
+      "changed_px_pct": 2.029
+    },
+    "normal_vs_bug2_hub_corotating": {
+      "mae": 1.884583,
+      "max_abs_diff": 241.0,
+      "changed_px_gt2": 29112,
+      "changed_px_pct": 3.159
+    },
+    "both_distinct_from_normal": true
+  },
+  "kuwahara_zero_background_blur_check": {
+    "passed": true,
+    "static_background_and_plates_px": 820940,
+    "static_background_and_plates_mae": 0.0,
+    "static_background_and_plates_max_abs_diff": 0.0,
+    "static_painted_plates_only_px": 22887,
+    "static_painted_plates_only_mae": 0.0,
+    "static_painted_plates_only_max_abs_diff": 0.0,
+    "pure_planet_and_space_px": 798053,
+    "pure_planet_and_space_mae": 0.0,
+    "pure_planet_and_space_max_abs_diff": 0.0,
+    "dynamic_3d_layer_px": 90451,
+    "dynamic_3d_layer_kuwahara_effect_mae": 7.658
+  },
+  "d_principle_non_mutation_check": {
+    "passed": true,
+    "cargo_mode_before": "empty",
+    "cargo_mode_after": "empty",
+    "relight_mode_before": "default",
+    "relight_mode_after": "default",
+    "pixel_diff_after_roundtrip": {
+      "mae": 0.0,
+      "max_abs_diff": 0.0,
+      "changed_px_gt2": 0,
+      "changed_px_pct": 0.0
+    }
+  },
+  "benchmarks": {
+    "renderer_backend": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "software_rendering": true,
+    "real_hardware_gpu_p95": "untested_no_physical_gpu",
+    "res_1280x720": {
+      "frames": 20,
+      "warmup_frames": 3,
+      "median_ms": 1161.3,
+      "p95_ms": 1282.7,
+      "mean_ms": 1160.575,
+      "min_ms": 1100.4,
+      "max_ms": 1282.7,
+      "fps_approx": 0.9,
+      "msaa_samples": 4,
+      "loaded_bytes": 3830186,
+      "resident_vram_bytes": 133102720,
+      "live_webgl_resources": 61,
+      "camera_switch_spike": {
+        "steady_camA_ms": 3588.5,
+        "camA_to_camB_fixed_ms": 3040.9,
+        "camB_fixed_to_camA_ms": 3183.6,
+        "max_switch_spike_ms": 3183.6
+      }
+    },
+    "res_1920x1080": {
+      "frames": 20,
+      "warmup_frames": 3,
+      "median_ms": 2392.1,
+      "p95_ms": 2537.9,
+      "mean_ms": 2398.895,
+      "min_ms": 2279.1,
+      "max_ms": 2537.9,
+      "fps_approx": 0.4,
+      "msaa_samples": 4,
+      "loaded_bytes": 3830186,
+      "resident_vram_bytes": 197614720,
+      "live_webgl_resources": 61,
+      "camera_switch_spike": {
+        "steady_camA_ms": 7360.4,
+        "camA_to_camB_fixed_ms": 6487.9,
+        "camB_fixed_to_camA_ms": 6716.1,
+        "max_switch_spike_ms": 6716.1
+      }
+    }
+  },
+  "l0_occlusion_verification": {
+    "uses_unmodified_l0_shader": true,
+    "panel1_front_hemisphere_t2_2s": {
+      "width": 932,
+      "height": 432,
+      "occlusionEnabled": true,
+      "habitat": "land",
+      "disposed": false,
+      "usesUnmodifiedL0Shader": true,
+      "rotY": 0.239,
+      "stationOccluded": false,
+      "stationHiddenByFilter": false,
+      "stationZNorm": 1.25,
+      "sphereZNorm": 0.75,
+      "clearanceRatio": 0.42
+    },
+    "panel2_far_hemisphere_naive_t7_5s": {
+      "width": 932,
+      "height": 432,
+      "occlusionEnabled": false,
+      "habitat": "land",
+      "disposed": false,
+      "usesUnmodifiedL0Shader": true,
+      "rotY": 0.43,
+      "stationOccluded": true,
+      "stationHiddenByFilter": false,
+      "stationZNorm": -1.28,
+      "sphereZNorm": 0.78,
+      "clearanceRatio": 0.42
+    },
+    "panel3_far_hemisphere_occluded_t7_5s": {
+      "width": 932,
+      "height": 432,
+      "occlusionEnabled": true,
+      "habitat": "land",
+      "disposed": false,
+      "usesUnmodifiedL0Shader": true,
+      "rotY": 0.43,
+      "stationOccluded": true,
+      "stationHiddenByFilter": true,
+      "stationZNorm": -1.28,
+      "sphereZNorm": 0.78,
+      "clearanceRatio": 0.42
+    },
+    "panel4_ocean_l0_t11_4s": {
+      "width": 932,
+      "height": 432,
+      "occlusionEnabled": true,
+      "habitat": "ocean",
+      "disposed": false,
+      "usesUnmodifiedL0Shader": true,
+      "rotY": 0.57,
+      "stationOccluded": false,
+      "stationHiddenByFilter": false,
+      "stationZNorm": 0.98,
+      "sphereZNorm": null,
+      "clearanceRatio": 0.42
+    },
+    "far_hemisphere_naive_vs_occluded_diff": {
+      "mae": 2.786267,
+      "max_abs_diff": 252.0,
+      "changed_px_gt2": 14957,
+      "changed_px_pct": 3.715
+    },
+    "planet_self_rotation_t0_vs_t11_4s": {
+      "rotY_t0_rad": 0.16,
+      "rotY_t11_4_rad": 0.57,
+      "delta_rot_deg": 23.49,
+      "pixel_diff": {
+        "mae": 7.744313,
+        "max_abs_diff": 255.0,
+        "changed_px_gt2": 83121,
+        "changed_px_pct": 20.645
+      }
+    },
+    "passed": true
+  },
+  "runtime_health_and_teardown": {
+    "mounted_telemetry": {
+      "activeRafLoops": 1,
+      "loadedBytes": 3830186,
+      "residentVramBytes": 133102720,
+      "liveWebGLResources": 61,
+      "t5Enabled": false,
+      "consoleErrors": 0,
+      "glErrors": 0,
+      "allPlatesLoaded": true,
+      "glbStats": {
+        "habitatRing": {
+          "loaded": true,
+          "byteLength": 1773304,
+          "gpuBytes": 1771800,
+          "triangleCount": 16708,
+          "vertexCount": 34824
+        },
+        "cargoShuttle": {
+          "loaded": true,
+          "byteLength": 259088,
+          "gpuBytes": 257664,
+          "triangleCount": 2400,
+          "vertexCount": 5068
+        },
+        "fixedOccluder": {
+          "loaded": true,
+          "byteLength": 546656,
+          "gpuBytes": 545160,
+          "triangleCount": 5196,
+          "vertexCount": 10708
+        },
+        "cargoPod": {
+          "loaded": true,
+          "byteLength": 76064,
+          "gpuBytes": 74592,
+          "triangleCount": 656,
+          "vertexCount": 1472
+        }
+      }
+    },
+    "unmount_and_verify_cleanup": {
+      "ok": true,
+      "activeRafLoops": 0,
+      "disposed": true,
+      "rendererDisposed": true,
+      "l0Disposed": true,
+      "liveWebGLResources": 0,
+      "t5Enabled": false
+    },
+    "webgl2_proxy_audit": {
+      "before_unmount": {
+        "contexts": 1,
+        "created": {
+          "textures": 36,
+          "framebuffers": 30,
+          "renderbuffers": 15,
+          "vaos": 6,
+          "buffers": 21,
+          "programs": 9
+        },
+        "deleted": {
+          "textures": 20,
+          "framebuffers": 24,
+          "renderbuffers": 12,
+          "vaos": 0,
+          "buffers": 0,
+          "programs": 0
+        },
+        "live": {
+          "textures": 16,
+          "framebuffers": 6,
+          "renderbuffers": 3,
+          "vaos": 6,
+          "buffers": 21,
+          "programs": 9
+        },
+        "totalLive": 61
+      },
+      "after_unmount": {
+        "contexts": 1,
+        "created": {
+          "textures": 36,
+          "framebuffers": 30,
+          "renderbuffers": 15,
+          "vaos": 6,
+          "buffers": 21,
+          "programs": 9
+        },
+        "deleted": {
+          "textures": 36,
+          "framebuffers": 30,
+          "renderbuffers": 15,
+          "vaos": 6,
+          "buffers": 21,
+          "programs": 9
+        },
+        "live": {
+          "textures": 0,
+          "framebuffers": 0,
+          "renderbuffers": 0,
+          "vaos": 0,
+          "buffers": 0,
+          "programs": 0
+        },
+        "totalLive": 0
+      },
+      "after_remount": {
+        "contexts": 2,
+        "created": {
+          "textures": 52,
+          "framebuffers": 36,
+          "renderbuffers": 18,
+          "vaos": 12,
+          "buffers": 42,
+          "programs": 18
+        },
+        "deleted": {
+          "textures": 36,
+          "framebuffers": 30,
+          "renderbuffers": 15,
+          "vaos": 6,
+          "buffers": 21,
+          "programs": 9
+        },
+        "live": {
+          "textures": 16,
+          "framebuffers": 6,
+          "renderbuffers": 3,
+          "vaos": 6,
+          "buffers": 21,
+          "programs": 9
+        },
+        "totalLive": 61
+      }
+    },
+    "remount_recovery": {
+      "ready": true,
+      "mounted": true,
+      "disposed": false,
+      "activeRafLoops": 1,
+      "liveWebGLResources": 61,
+      "consoleErrors": 0,
+      "glErrors": 0
+    },
+    "passed": true
+  },
+  "deliverables_manifest": {
+    "h1_hero_main_1080p.png": {
+      "path": "deliverables/h1_hero_main_1080p.png",
+      "bytes": 1116562,
+      "width": 1920,
+      "height": 1080
+    },
+    "h1_hero_ocean_1080p.png": {
+      "path": "deliverables/h1_hero_ocean_1080p.png",
+      "bytes": 1069996,
+      "width": 1920,
+      "height": 1080
+    },
+    "h1_workbench_ui_1080p.png": {
+      "path": "deliverables/h1_workbench_ui_1080p.png",
+      "bytes": 1280699,
+      "width": 1920,
+      "height": 1080
+    },
+    "h1_replay_10s.mp4": {
+      "path": "deliverables/h1_replay_10s.mp4",
+      "bytes": 4236167,
+      "video_stream": {
+        "codec_name": "h264",
+        "width": 1280,
+        "height": 720,
+        "pix_fmt": "yuv420p",
+        "r_frame_rate": "30/1",
+        "duration": "10.000000",
+        "nb_frames": "300"
+      }
+    },
+    "h1_replay_10s_strip.png": {
+      "path": "deliverables/h1_replay_10s_strip.png",
+      "bytes": 1473481,
+      "width": 1920,
+      "height": 1080
+    },
+    "h1_counterexamples_board.png": {
+      "path": "deliverables/h1_counterexamples_board.png",
+      "bytes": 965571,
+      "width": 1920,
+      "height": 1200
+    },
+    "h1_counterexample_compare.mp4": {
+      "path": "deliverables/h1_counterexample_compare.mp4",
+      "bytes": 1782236,
+      "video_stream": {
+        "codec_name": "h264",
+        "width": 1280,
+        "height": 480,
+        "pix_fmt": "yuv420p",
+        "r_frame_rate": "24/1",
+        "duration": "5.000000",
+        "nb_frames": "120"
+      }
+    },
+    "h1_l0_planet_occlusion_board.png": {
+      "path": "deliverables/h1_l0_planet_occlusion_board.png",
+      "bytes": 1070920,
+      "width": 1920,
+      "height": 1080
+    },
+    "stress1_cargo_expansion_board.png": {
+      "path": "deliverables/stress1_cargo_expansion_board.png",
+      "bytes": 1008693,
+      "width": 1920,
+      "height": 1080
+    },
+    "stress2_camera_b_20deg_board.png": {
+      "path": "deliverables/stress2_camera_b_20deg_board.png",
+      "bytes": 1275093,
+      "width": 1920,
+      "height": 1080
+    },
+    "stress3_sun_relight_board.png": {
+      "path": "deliverables/stress3_sun_relight_board.png",
+      "bytes": 1306814,
+      "width": 1920,
+      "height": 1080
+    }
+  },
+  "plates_repaint_coverage_summary": {
+    "stress1_cargo_pct": 19.53,
+    "stress2_camera_b_pct": 97.27,
+    "stress3_relight_pct": 79.84
+  },
+  "elapsed_seconds": 322.71,
+  "all_qa_passed": true
+}
