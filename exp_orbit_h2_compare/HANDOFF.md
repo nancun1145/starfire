@@ -64,10 +64,19 @@ python3 tools/run_benchmarks.py
 python3 tools/capture_clean_videos.py --candidates P
 python3 tools/capture_clean_videos.py --candidates R_manual
 
-# 6. 生成 7 张对比展板、独立审片页、冻结 exchange/h2_eval_v1/ 并打包可下载 ZIP
+# 6. 生成 7 张对比展板、独立审片页、冻结 exchange/h2_eval_v1/（历史参考）
 python3 tools/build_review_and_boards.py
 python3 tools/freeze_and_package.py
+
+# 7. 运行 04-H2-Fix 补验（飞船淡出自遮挡核验 + 256 组合全量矩阵 + v2 短片/10s 主片 + 冻结 exchange/h2_eval_v2/）
+python3 tools/verify_shuttle_fade_fix.py
+python3 tools/run_matrix_256_qa.py
+python3 tools/capture_fix_videos.py --mode all
+python3 tools/build_fix_boards_and_freeze_v2.py
 ```
 
-- **离线浏览审片页**：直接用浏览器打开解压后的 `exchange/h2_eval_v1/review_page.html`（全相对路径，无需服务器即可查看交互卷帘对比、展板、掩码与 3 路同步无标记 10s 视频）。
-- **交互式实时 WebGL2 回放台**：运行 `python3 web/serve.py --port 8126` 并在本地浏览器打开 `/exp_orbit_h2_compare/web/index.html`。
+- **离线浏览审片页**：
+  - 历史整站对照审片页：`exchange/h2_eval_v1/review_page.html`（原样保留未改动）；
+  - 本轮修复与 256 组合审片页：`exchange/h2_eval_v2/review_page_v2.html`（全相对路径，无需服务器即可查看修前修后卷帘、2 段短片与修复版 `P`/`R_manual` 10s 主片）。
+- **供星火 05 使用的 `P` 版本**：资产原件继续锁定 03 `cowl_v1/cowl.glb`（SHA-256 `af4f6fc204e9a0fdd6b6dac0f7602fa11288a4d5090876bb40fa76c5f578b9b3`），网格与贴图零变更；实时回放与 07 配对采用 `exchange/h2_eval_v2/` 修复版渲染器（仅修正 `t ∈ (0.0,0.6) ∪ (7.5,9.1) s` 共 62 帧飞船半透明自遮挡，其余 238 帧与 `v1` 零差值一致）。
+- **交互式实时 WebGL2 回放台**：运行 `python3 web/serve.py --port 8126` 并在本地浏览器打开 `/exp_orbit_h2_compare/web/index.html`（可勾选 `反例: 旧飞船淡出(自遮挡)` 对比复现修前缺陷）。

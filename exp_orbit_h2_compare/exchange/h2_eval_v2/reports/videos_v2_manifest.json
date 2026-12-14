@@ -1,0 +1,134 @@
+{
+  "short_clips": {
+    "closeup_before_after": {
+      "file": "shuttle_fix_closeup_before_after_7_4_to_9_2s.mp4",
+      "time_range_s": [
+        7.4,
+        9.2
+      ],
+      "frames": 55,
+      "fps": 30,
+      "capture_wall_s": 446.32,
+      "decode_benchmark": {
+        "file": "shuttle_fix_closeup_before_after_7_4_to_9_2s.mp4",
+        "bytes": 831095,
+        "width": 1280,
+        "height": 720,
+        "frames": 55,
+        "total_decode_ms": 251.61,
+        "mean_ms_per_frame": 4.575,
+        "p50_rgb_conv_ms": 0.713,
+        "p95_rgb_conv_ms": 2.281,
+        "decode_fps": 218.59
+      }
+    },
+    "hero_fade_segments_P": {
+      "file": "shuttle_fix_hero_fade_segments_P.mp4",
+      "segments_s": [
+        [
+          0.0,
+          0.667
+        ],
+        [
+          7.433,
+          9.2
+        ]
+      ],
+      "frames": 75,
+      "fps": 30,
+      "capture_wall_s": 164.49,
+      "decode_benchmark": {
+        "file": "shuttle_fix_hero_fade_segments_P.mp4",
+        "bytes": 707592,
+        "width": 1280,
+        "height": 720,
+        "frames": 75,
+        "total_decode_ms": 187.78,
+        "mean_ms_per_frame": 2.504,
+        "p50_rgb_conv_ms": 0.478,
+        "p95_rgb_conv_ms": 0.696,
+        "decode_fps": 399.39
+      }
+    }
+  },
+  "main_10s_videos": {
+    "P": {
+      "candidate": "P",
+      "version": "h2_eval_v2_fixed_shuttle_fade",
+      "affected_fade_frames_of_300": 62,
+      "affected_time_ranges_s": [
+        [
+          0.033,
+          0.567
+        ],
+        [
+          7.6,
+          9.067
+        ]
+      ],
+      "unaffected_frames_0diff_vs_legacy": {
+        "0.0": 0,
+        "2.0": 0,
+        "3.5": 0,
+        "6.0": 0,
+        "7.5": 0,
+        "9.5": 0
+      },
+      "capture_and_encode_wall_s": 323.55,
+      "t10_vs_t0_max_rgb_diff": 0,
+      "loop_exact_match": true,
+      "decode_benchmark": {
+        "file": "P_10s_720p_clean_v2.mp4",
+        "bytes": 2870752,
+        "width": 1280,
+        "height": 720,
+        "frames": 300,
+        "total_decode_ms": 1464.22,
+        "mean_ms_per_frame": 4.881,
+        "p50_rgb_conv_ms": 0.756,
+        "p95_rgb_conv_ms": 5.454,
+        "decode_fps": 204.89
+      }
+    },
+    "R_manual": {
+      "candidate": "R_manual",
+      "version": "h2_eval_v2_fixed_shuttle_fade",
+      "affected_fade_frames_of_300": 62,
+      "affected_time_ranges_s": [
+        [
+          0.033,
+          0.567
+        ],
+        [
+          7.6,
+          9.067
+        ]
+      ],
+      "unaffected_frames_0diff_vs_legacy": {
+        "0.0": 0,
+        "2.0": 0,
+        "3.5": 0,
+        "6.0": 0,
+        "7.5": 0,
+        "9.5": 0
+      },
+      "capture_and_encode_wall_s": 322.43,
+      "t10_vs_t0_max_rgb_diff": 0,
+      "loop_exact_match": true,
+      "decode_benchmark": {
+        "file": "R_manual_10s_720p_clean_v2.mp4",
+        "bytes": 2874773,
+        "width": 1280,
+        "height": 720,
+        "frames": 300,
+        "total_decode_ms": 1208.54,
+        "mean_ms_per_frame": 4.028,
+        "p50_rgb_conv_ms": 0.669,
+        "p95_rgb_conv_ms": 0.842,
+        "decode_fps": 248.23
+      }
+    }
+  },
+  "h1_note": "H1 baseline video NOT re-recorded per 04-H2-Fix; reuse exchange/h2_eval_v1/media/videos/h1_10s_720p_clean.mp4",
+  "historical_v1_P_note": "Historical pre-fix P video preserved untouched in exchange/h2_eval_v1/media/videos/P_10s_720p_clean.mp4"
+}

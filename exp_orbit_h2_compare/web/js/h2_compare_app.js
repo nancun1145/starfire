@@ -81,7 +81,7 @@
     const controls = [
       'selCandidate', 'selShader', 'selCam', 'selInspect', 'selSun',
       'selDiag', 'selLayer', 'selRing', 'rngTime', 'chkCargo',
-      'chkOpaque', 'chkLegacyCowl', 'chkBugCamB', 'chkBugDoubleT', 'chkBugFreeze',
+      'chkOpaque', 'chkLegacyCowl', 'chkBugCamB', 'chkBugDoubleT', 'chkBugFreeze', 'chkBugShuttleFade',
     ];
 
     function syncFromUi() {
@@ -101,6 +101,7 @@
         bugCamBWrongLight: byId('chkBugCamB').checked,
         bugCowlDoubleTranslate: byId('chkBugDoubleT').checked,
         bugOchreStaticFreeze: byId('chkBugFreeze').checked,
+        legacyShuttleFade: byId('chkBugShuttleFade') ? byId('chkBugShuttleFade').checked : false,
       };
       byId('tVal').textContent = s.timeSec.toFixed(2);
       renderer.setState(s);
@@ -151,10 +152,64 @@
         byId('chkBugCamB').checked = false;
         byId('chkBugDoubleT').checked = false;
         byId('chkBugFreeze').checked = false;
+        if (byId('chkBugShuttleFade')) byId('chkBugShuttleFade').checked = false;
         byId('tVal').textContent = '0.00';
         renderer.render();
         updateHud();
       });
+    }
+
+    // In-memory frame store for fast 256-combo pixel diffing without slow PNG encode/decode
+    const frameSlots = new Map();
+
+    async function sha256Hex(bytes) {
+      if (global.crypto && global.crypto.subtle) {
+        const digest = await global.crypto.subtle.digest('SHA-256', bytes);
+        const arr = new Uint8Array(digest);
+        let s = '';
+        for (let i = 0; i < arr.length; i++) s += arr[i].toString(16).padStart(2, '0');
+        return s;
+      }
+      // FNV-1a fallback if subtle unavailable
+      let h1 = 0x811c9dc5;
+      for (let i = 0; i < bytes.length; i += 4) {
+        h1 ^= bytes[i]; h1 = Math.imul(h1, 0x01000193);
+      }
+      return ('fnv_' + (h1 >>> 0).toString(16).padStart(8, '0'));
+    }
+
+    function diffRgbaBuffers(a, b) {
+      const nPx = a.length >> 2;
+      let sumAbs = 0;
+      let maxDiff = 0;
+      let pxGt3 = 0;
+      let pxGt12 = 0;
+      let posLumaGt12 = 0;
+      let negLumaGt12 = 0;
+      for (let i = 0; i < a.length; i += 4) {
+        const dr = Math.abs(b[i] - a[i]);
+        const dg = Math.abs(b[i + 1] - a[i + 1]);
+        const db = Math.abs(b[i + 2] - a[i + 2]);
+        sumAbs += dr + dg + db;
+        const m = dr > dg ? (dr > db ? dr : db) : (dg > db ? dg : db);
+        if (m > maxDiff) maxDiff = m;
+        if (m > 3) pxGt3++;
+        if (m > 12) pxGt12++;
+        const la = 0.2126 * a[i] + 0.7152 * a[i + 1] + 0.0722 * a[i + 2];
+        const lb = 0.2126 * b[i] + 0.7152 * b[i + 1] + 0.0722 * b[i + 2];
+        const dl = lb - la;
+        if (dl > 12.0) posLumaGt12++;
+        else if (dl < -12.0) negLumaGt12++;
+      }
+      return {
+        n_px: nPx,
+        mad_rgb_255: Number((sumAbs / (Math.max(1, nPx) * 3.0)).toFixed(4)),
+        max_rgb_diff: maxDiff,
+        px_gt3: pxGt3,
+        px_gt12: pxGt12,
+        pos_luma_gt12: posLumaGt12,
+        neg_luma_gt12: negLumaGt12,
+      };
     }
 
     // Deterministic Headless QA API
@@ -182,6 +237,9 @@
         renderer.resize(width, height);
         renderer.render();
       },
+      resizeOnly(width, height) {
+        renderer.resize(width, height);
+      },
       getDataUrl() {
         return canvas.toDataURL('image/png');
       },
@@ -197,6 +255,74 @@
       resetStateOnly() {
         stopLoop();
         renderer.resetBaseline();
+      },
+      evalShuttleState(tSec) {
+        const st = global.H1StationMath.evaluateShuttleState(renderer.spec, tSec);
+        return {
+          tSec,
+          alpha: st.alpha,
+          pos: st.pos,
+          phase: st.phase,
+          speedMps: st.speedMps,
+        };
+      },
+      async renderAndAuditSlot(patch, storeSlot, compareSlots, resetFirst) {
+        if (resetFirst) {
+          stopLoop();
+          renderer.resetBaseline();
+        }
+        if (patch) renderer.setState(patch);
+        renderer.render();
+        const gl = renderer.gl;
+        const cw = canvas.width, ch = canvas.height;
+        const buf = new Uint8Array(cw * ch * 4);
+        gl.readPixels(0, 0, cw, ch, gl.RGBA, gl.UNSIGNED_BYTE, buf);
+        let sumLuma = 0;
+        let nonzero = 0;
+        for (let i = 0; i < buf.length; i += 4) {
+          const r = buf[i], g = buf[i + 1], b = buf[i + 2];
+          if ((r | g | b) !== 0) nonzero++;
+          sumLuma += 0.2126 * r + 0.7152 * g + 0.0722 * b;
+        }
+        const sha = await sha256Hex(buf);
+        const diffs = {};
+        if (Array.isArray(compareSlots)) {
+          for (const key of compareSlots) {
+            const ref = frameSlots.get(key);
+            if (ref && ref.length === buf.length) {
+              diffs[key] = diffRgbaBuffers(ref, buf);
+            }
+          }
+        }
+        if (storeSlot) {
+          frameSlots.set(storeSlot, buf);
+        }
+        const st = renderer.state;
+        const shSt = global.H1StationMath.evaluateShuttleState(renderer.spec, st.timeSec);
+        return {
+          actualState: {
+            cowlCandidate: st.cowlCandidate,
+            cameraId: st.cameraId,
+            inspectView: st.inspectView,
+            sunPreset: st.sunPreset,
+            cargoInstalled: st.cargoInstalled,
+            shaderMode: st.shaderMode,
+            exposure: st.exposure,
+            timeSec: st.timeSec,
+            legacyShuttleFade: st.legacyShuttleFade,
+            forceShuttleOpaque: st.forceShuttleOpaque,
+          },
+          canvas: { width: cw, height: ch },
+          shuttle: { alpha: Number(shSt.alpha.toFixed(6)), z_m: Number(shSt.pos[2].toFixed(3)), phase: shSt.phase },
+          lastFrameStats: { ...renderer.lastFrameStats },
+          framebufferSha256: sha,
+          meanLuma: Number((sumLuma / Math.max(1, cw * ch)).toFixed(3)),
+          nonzeroPx: nonzero,
+          diffs,
+        };
+      },
+      clearFrameSlots() {
+        frameSlots.clear();
       },
       countMagentaPixels() {
         const gl = renderer.gl;
@@ -263,6 +389,7 @@
       },
       disposeAndVerify() {
         stopLoop();
+        frameSlots.clear();
         const before = { ...renderer.getResourceStats(), activeRafLoops };
         renderer.dispose();
         const after = { ...renderer.getResourceStats(), activeRafLoops };

@@ -1,0 +1,222 @@
+{
+  "version": "h2_eval_v2",
+  "status": "frozen_patch_verified_pass_real_gpu_untested",
+  "inputs": {
+    "h2_compare_v1_commit": "38bfd512583d639f0f3067477b3a40a599682ade",
+    "h2_eval_v1_freeze_sha256_preserved_untouched": "62e07bd52c647b2333a9555b1dc3b3180996037b330ef50b10bad8860fd174c1",
+    "h1_baseline_commit": "ffa143041e01e9a947411b73df37603da393df59",
+    "h1_station_spec_sha256": "6ed289413f5c29c13e3946ac4b74f0609c3b20eee0f1cf3f37892d5b52dd9a4b",
+    "h2a_03_commit": "443d8d039347bc47b483b5efac0e88765240a850",
+    "h2a_cowl_glb_sha256": "af4f6fc204e9a0fdd6b6dac0f7602fa11288a4d5090876bb40fa76c5f578b9b3",
+    "h2b_04_commit": "fe8a59e480ac133b9f795b15b197887a2cad8368",
+    "f_ship_npr_commit": "feb35f8dfa5db649a8402b25a6bc08c353e6e18b",
+    "external_07_input": "NOT_PRESENT_IN_REPO_YET"
+  },
+  "conventions": {
+    "coordinate_system": "right-handed, meters, +Y up, +Z forward docking; cowl local z=[0,32] mounted ONCE via T(0,0,+126) -> station z=[126,158]",
+    "color_space": "baseColor/emissive sRGB->linear; metallicRoughness & normalMap linear; ACES->sRGB; single-blend shuttle fade in sRGB framebuffer space",
+    "camera_and_lighting": "H1 station_spec.json Camera A/B (vfov=37.8 deg), world-space sun_default & sun_relight_stress, locked exposure 1.00 (1.12 fixedOnly)",
+    "time_convention": "10.0 s deterministic PCHIP loop @ 30 fps (300 frames, t=10.0s exact wrap probe); shuttle fade active ONLY on t in (0.0,0.6) U (7.5,9.1)s (62/300 frames)",
+    "distribution_policy": "ONLY clean-license deliverables, renders, boards, and videos included; unknown-license Hunyuan models/textures strictly EXCLUDED; exchange/h2_eval_v1/ preserved 100% untouched"
+  },
+  "files": [
+    {
+      "path": "DECISION.md",
+      "bytes": 11391,
+      "sha256": "49834c16a3e0034c68fe205e2900237cfc3a7a9a4d5dbe9bb7804881cce9485c",
+      "role": "updated_realtime_route_and_cowl_decision_v2"
+    },
+    {
+      "path": "FIX_v2_REPORT.md",
+      "bytes": 12238,
+      "sha256": "d5eb6607ea32dc03e4ab3d8a78752f75cc431f5804c2fae5e8c484fc4b9ffe47",
+      "role": "patch_04_h2_fix_verification_report"
+    },
+    {
+      "path": "fallback_to_P_config.json",
+      "bytes": 1652,
+      "sha256": "8b4fd30f1b97ca9203e6b6ecfa4cdd03862930da2e95f38855257355b1200daf",
+      "role": "one_switch_fallback_and_starfire05_P_config"
+    },
+    {
+      "path": "media/boards/fix_board_01_docking_closeup_before_after.png",
+      "bytes": 1248690,
+      "sha256": "cbac6e13cdfa57d9f272ef90701d3b155d93d0dcc646057bc06b91a4311ad75c",
+      "role": "before_after_or_matrix256_contact_board_png"
+    },
+    {
+      "path": "media/boards/fix_board_02_hero_fadein_and_PR_before_after.png",
+      "bytes": 713999,
+      "sha256": "235c7c7fa43b51f483b4936f11622e77f489a2cc1dc7c8986022f726dee29aaa",
+      "role": "before_after_or_matrix256_contact_board_png"
+    },
+    {
+      "path": "media/boards/fix_board_03_matrix_256_representative.png",
+      "bytes": 1038500,
+      "sha256": "552feaeb6ebf0045f1bbfb86ce2d170bef1936302417e06830f5e58d2cecdd29",
+      "role": "before_after_or_matrix256_contact_board_png"
+    },
+    {
+      "path": "media/renders/fix_bore_fixed_t8_0.png",
+      "bytes": 927492,
+      "sha256": "71c5753c8c62b6ca11afad5e5f4f4e2205710f2f3ccc4a9adbe43c07635ae58e",
+      "role": "before_after_or_reference_render_png"
+    },
+    {
+      "path": "media/renders/fix_bore_fixed_t8_4.png",
+      "bytes": 936269,
+      "sha256": "0de5d4cde6b820e972591dff6b4e9e438919a6c224c3c5edd4f954928867b2df",
+      "role": "before_after_or_reference_render_png"
+    },
+    {
+      "path": "media/renders/fix_bore_fixed_t8_8.png",
+      "bytes": 883069,
+      "sha256": "31362d503265dad7aa6e6086b6f4dd0be964e24fa004f35612367406df71c539",
+      "role": "before_after_or_reference_render_png"
+    },
+    {
+      "path": "media/renders/fix_bore_legacy_t8_0.png",
+      "bytes": 918815,
+      "sha256": "b47815c5b8855ce6d3a9ad47ca5fa0c3fd6204d4419397e8e829455ac22e7353",
+      "role": "before_after_or_reference_render_png"
+    },
+    {
+      "path": "media/renders/fix_bore_legacy_t8_4.png",
+      "bytes": 929780,
+      "sha256": "6ec70d12acfe8e4c3534f83666c802ef71fc22a9ef724e725f1c870b668ec86c",
+      "role": "before_after_or_reference_render_png"
+    },
+    {
+      "path": "media/renders/fix_bore_legacy_t8_8.png",
+      "bytes": 885281,
+      "sha256": "6edc6d1e1e18dd377cee174f9b78ce7fb53c6bd9bc0efd989d22fa0621599f97",
+      "role": "before_after_or_reference_render_png"
+    },
+    {
+      "path": "media/renders/fix_bore_opaque_t8_0.png",
+      "bytes": 929103,
+      "sha256": "60653224239928b499211c5e8b63656208aa3e8eac11e14221125bd2511aff64",
+      "role": "before_after_or_reference_render_png"
+    },
+    {
+      "path": "media/renders/fix_bore_opaque_t8_4.png",
+      "bytes": 937875,
+      "sha256": "28f906977f7edecc6b4b73270e785584cf4cd904586bd27d1653de2f12ed4052",
+      "role": "before_after_or_reference_render_png"
+    },
+    {
+      "path": "media/renders/fix_bore_ref_t8_0.png",
+      "bytes": 932205,
+      "sha256": "797a614663efe54145677d306fe113926b99aab41ae1efbadb0bc1ec5b9a5ed7",
+      "role": "before_after_or_reference_render_png"
+    },
+    {
+      "path": "media/renders/fix_bore_ref_t8_4.png",
+      "bytes": 941936,
+      "sha256": "ceef458e5852c7986f2e0397065fd789774f7168ccb4193a20b4f2679193dc79",
+      "role": "before_after_or_reference_render_png"
+    },
+    {
+      "path": "media/renders/fix_bore_ref_t8_8.png",
+      "bytes": 883669,
+      "sha256": "c3d41fae19147ecd58512fd3d9e448be7d70425fc713ab4785dd6790ced520ec",
+      "role": "before_after_or_reference_render_png"
+    },
+    {
+      "path": "media/renders/fix_hero_P_720p_fixed_t0_3.png",
+      "bytes": 578639,
+      "sha256": "052a8511eee2167967526e71691cf3329507ed19ac3ed9185207f2316f43640d",
+      "role": "before_after_or_reference_render_png"
+    },
+    {
+      "path": "media/renders/fix_hero_P_720p_fixed_t8_0.png",
+      "bytes": 579988,
+      "sha256": "6b6a6c5b4564a9f827a315e842b250b5605de645be0f81163bdaca050297f297",
+      "role": "before_after_or_reference_render_png"
+    },
+    {
+      "path": "media/renders/fix_hero_P_720p_legacy_t0_3.png",
+      "bytes": 578959,
+      "sha256": "74a5f0e045fb537f2be061c79216d248b32e72d3d47338326b4390666d68613f",
+      "role": "before_after_or_reference_render_png"
+    },
+    {
+      "path": "media/renders/fix_hero_P_720p_legacy_t8_0.png",
+      "bytes": 579966,
+      "sha256": "caace8ab27b091e641d4184c35dd4659974a0d2cb2d0e53f5176034262002a05",
+      "role": "before_after_or_reference_render_png"
+    },
+    {
+      "path": "media/renders/fix_hero_R_manual_720p_fixed_t8_0.png",
+      "bytes": 581310,
+      "sha256": "04915b825f70d133b6f2044443f9590a96b7526744a68638bd31c5eed7e5a40c",
+      "role": "before_after_or_reference_render_png"
+    },
+    {
+      "path": "media/renders/fix_hero_R_manual_720p_legacy_t8_0.png",
+      "bytes": 581267,
+      "sha256": "953904cdaa2d4335f0f92bf055e61bd62992c70e50e6acc255760b5aafd458ca",
+      "role": "before_after_or_reference_render_png"
+    },
+    {
+      "path": "media/videos/P_10s_720p_clean_v2.mp4",
+      "bytes": 2870752,
+      "sha256": "435fc47cc2dceb7ba2ba0a22f70d79626e97711c55b3f88791c6715b855e45f6",
+      "role": "before_after_short_clip_or_fixed_10s_video_mp4"
+    },
+    {
+      "path": "media/videos/R_manual_10s_720p_clean_v2.mp4",
+      "bytes": 2874773,
+      "sha256": "5ad2237f976c8d8088c9cce84fad7d30b087e25f6d51f50ef9a2d1f923353fec",
+      "role": "before_after_short_clip_or_fixed_10s_video_mp4"
+    },
+    {
+      "path": "media/videos/shuttle_fix_closeup_before_after_7_4_to_9_2s.mp4",
+      "bytes": 831095,
+      "sha256": "018a35348544ac03188c0e20d9592d8bc686b344545a9fb70d9b214655cc886b",
+      "role": "before_after_short_clip_or_fixed_10s_video_mp4"
+    },
+    {
+      "path": "media/videos/shuttle_fix_hero_fade_segments_P.mp4",
+      "bytes": 707592,
+      "sha256": "d028249483314e36bb9a2f826eb2a97d2e5bf27d0a998d2b317b6eaee8cfe286",
+      "role": "before_after_short_clip_or_fixed_10s_video_mp4"
+    },
+    {
+      "path": "paired_input.json",
+      "bytes": 5915,
+      "sha256": "76aeaffa04444c50d7a76154dc6c31be06ee17bef0d269248665d4b20bd2a85b",
+      "role": "paired_06_07_input_contract_v2"
+    },
+    {
+      "path": "reports/matrix_256_audit_summary.md",
+      "bytes": 6009,
+      "sha256": "a5cca642bb1041b2fc06d52c1ee3133dd7f7e757da255be8afb2b10a2c265980",
+      "role": "verified_v2_audit_or_matrix256_report"
+    },
+    {
+      "path": "reports/matrix_256_report.json",
+      "bytes": 354672,
+      "sha256": "4d683dc95f07aed2e54b79c9f01ace054d5f6580976f6829d754bb936ce5b3e8",
+      "role": "verified_v2_audit_or_matrix256_report"
+    },
+    {
+      "path": "reports/shuttle_fade_fix_report.json",
+      "bytes": 26656,
+      "sha256": "1201f39a6ea577c45111961e44e16428aa01529b72ba395f5da1f4b432c70942",
+      "role": "verified_v2_audit_or_matrix256_report"
+    },
+    {
+      "path": "reports/videos_v2_manifest.json",
+      "bytes": 3365,
+      "sha256": "0a9d9b6a4b934a839be5db0015cdc75fb3e52e9510602bfea7ff4ae8ebbcd809",
+      "role": "verified_v2_audit_or_matrix256_report"
+    },
+    {
+      "path": "review_page_v2.html",
+      "bytes": 7928,
+      "sha256": "403002b014e32cce7a52eb9d5699cd8222822139d4bd9842a51cdb9cd289dde5",
+      "role": "standalone_before_after_review_page_v2"
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "schema_version": "2.0.0",
+  "eval_version": "h2_eval_v2",
+  "supersedes_for_runtime_playback": "h2_eval_v1 (preserved untouched in exchange/h2_eval_v1/)",
+  "starfire_05_P_asset_contract": {
+    "cowl_glb_source": "exp/orbit-h2a @ 443d8d039347bc47b483b5efac0e88765240a850 -> exp_orbit_h2a/exchange/cowl_v1/cowl.glb",
+    "cowl_glb_sha256": "af4f6fc204e9a0fdd6b6dac0f7602fa11288a4d5090876bb40fa76c5f578b9b3",
+    "mesh_or_texture_changed_in_v2": false,
+    "recommended_for_starfire_05": "Use unchanged 03 cowl_v1/cowl.glb (SHA-256 af4f6fc2...) as P asset; for real-time WebGL2 playback & 06<->07 pairing during shuttle fade intervals t in (0.0,0.6) U (7.5,9.1)s, use h2_eval_v2 fixed renderer."
+  },
+  "launch_url_relative": "../../web/index.html?candidate=P&shader=f3&cam=camera_A&sun=sun_default",
+  "fallback_candidate": "P",
+  "recommended_clean_upgrade": {
+    "candidate": "R_manual",
+    "glb_sha256": "0fd5dfeedd0ac865119105fca3d889914c197cf1caffccb45a8f385365eb6678",
+    "same_mesh_as_P": true,
+    "revert_action": "Set cowlCandidate='P' or launch with ?candidate=P"
+  },
+  "shuttle_fade_fix_default": {
+    "legacyShuttleFade": false,
+    "method": "Shuttle-only invariant depth+stencil prepass (LESS, stencil=1) + equal-depth stencil-guarded single-blend (EQUAL, stencil 1->0)",
+    "reproduce_v1_bug_flag": "legacyShuttleFade=true",
+    "affected_time_ranges_s": [
+      [
+        0.033,
+        0.567
+      ],
+      [
+        7.6,
+        9.067
+      ]
+    ],
+    "unaffected_time_ranges_s": [
+      [
+        0.0,
+        0.0
+      ],
+      [
+        0.6,
+        7.5
+      ],
+      [
+        9.1,
+        10.0
+      ]
+    ]
+  }
+}

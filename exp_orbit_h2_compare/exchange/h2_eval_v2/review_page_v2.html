@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<title>《星火》06 补验 (h2_eval_v2) — 飞船自遮挡修复与 256 组合全量审片页</title>
+<style>
+  :root { --bg:#080c14; --card:#101725; --line:#24344e; --txt:#e8eef8; --muted:#95a8c4; --gold:#ebb354; --ok:#3bc27d; --bad:#e05a5a; }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:24px; background:var(--bg); color:var(--txt); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans SC",sans-serif; }
+  h1 { margin:0 0 6px; font-size:22px; color:var(--gold); }
+  h2 { margin:26px 0 10px; font-size:16px; color:var(--gold); border-bottom:1px solid var(--line); padding-bottom:6px; }
+  p.sub { color:var(--muted); margin:0 0 16px; font-size:13px; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px; }
+  .wipe-wrap { position:relative; width:100%; max-width:1280px; aspect-ratio:16/9; overflow:hidden; border-radius:8px; border:1px solid var(--line); background:#000; }
+  .wipe-wrap img { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; }
+  .wipe-top { clip-path:inset(0 50% 0 0); }
+  .wipe-bar { position:absolute; top:0; bottom:0; left:50%; width:2px; background:var(--gold); pointer-events:none; }
+  .ctrl { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin:10px 0; font-size:13px; }
+  select, input[type=range] { background:#162033; color:var(--txt); border:1px solid var(--line); border-radius:6px; padding:5px 8px; }
+  video { width:100%; border-radius:8px; background:#000; border:1px solid var(--line); }
+  img.board { width:100%; border-radius:8px; border:1px solid var(--line); margin-bottom:14px; }
+  .badge-ok { color:var(--ok); font-weight:700; }
+  .badge-bad { color:var(--bad); font-weight:700; }
+  .kv { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin:12px 0; }
+  .kv div { background:#0d1422; border:1px solid var(--line); border-radius:8px; padding:10px; font-size:12px; }
+  .kv b { display:block; font-size:16px; color:var(--gold); margin-bottom:3px; }
+</style>
+</head>
+<body>
+  <h1>《星火》06 补验 (exchange/h2_eval_v2) — 同帧卷帘审片与无标记同步视频</h1>
+  <p class="sub">全相对路径离线可用 | 保留 exchange/h2_eval_v1/ 原样历史对照 | 修复范围仅限飞船淡入淡出时段 t∈(0.0,0.6)∪(7.5,9.1)s（30fps 62/300 帧）</p>
+
+  <div class="kv">
+    <div><b>256 / 256 PASS</b>8态×8时点×双分辨率×(P/R_manual)<br>缺项 0 / 重复 0 / 失败 0</div>
+    <div><b>MAD 34.4157 → 0.2458</b>bore_entry t=8.0s vs 整船参考<br>px&gt;12: 98051 → 3</div>
+    <div><b>MAD 30.6386 → 0.2349</b>bore_entry t=8.4s (α=0.90)<br>px&gt;12: 74824 → 1</div>
+    <div><b>32 / 32 (0-diff)</b>同状态 t=10.0s→0.0s 回环<br>换光 32/32 · 装卸 32/32</div>
+  </div>
+
+  <h2>1. 修前（v1 旧实现反例）vs 修后（v2 深度+模板预写）交互同帧卷帘对比</h2>
+  <div class="card">
+    <div class="ctrl">
+      <label>对比场景：
+        <select id="selPair">
+          <option value="bore80">对接近景 bore_entry · t=8.0s (α=0.9679) — 修前 BUG vs 修后 FIXED</option>
+          <option value="bore84">对接近景 bore_entry · t=8.4s (α=0.9000) — 修前 BUG vs 修后 FIXED</option>
+          <option value="bore88">对接近景 bore_entry · t=8.8s (α=0.5149) — 修前 BUG vs 修后 FIXED</option>
+          <option value="bore84ref">对接近景 bore_entry · t=8.4s — 修后 FIXED vs sRGB 整船混合参考 I_ref</option>
+          <option value="heroP80">主镜头 Camera A 720p · P · t=8.0s — 修前 BUG vs 修后 FIXED</option>
+          <option value="heroR80">主镜头 Camera A 720p · R_manual · t=8.0s — 修前 BUG vs 修后 FIXED</option>
+          <option value="heroP03">主镜头 Camera A 720p · P · t=0.3s 淡入 — 修前 BUG vs 修后 FIXED</option>
+        </select>
+      </label>
+      <label>卷帘位置：<input id="rngWipe" type="range" min="0" max="100" value="50" style="width:220px;" /></label>
+      <span id="lblPair" class="sub" style="margin:0;"></span>
+    </div>
+    <div class="wipe-wrap">
+      <img id="imgR" src="./media/renders/fix_bore_fixed_t8_0.png" alt="After" />
+      <img id="imgL" class="wipe-top" src="./media/renders/fix_bore_legacy_t8_0.png" alt="Before" />
+      <div id="bar" class="wipe-bar"></div>
+    </div>
+  </div>
+
+  <h2>2. 原速短段对照视频（30fps）与最终 10s 无标记主片（P / R_manual）</h2>
+  <div class="grid2">
+    <div class="card">
+      <h3 style="margin:0 0 8px;font-size:14px;">短段原速片 ①：对接近景 bore_entry (7.40–9.20 s) 修前 vs 修后</h3>
+      <video controls loop muted playsinline src="./media/videos/shuttle_fix_closeup_before_after_7_4_to_9_2s.mp4"></video>
+    </div>
+    <div class="card">
+      <h3 style="margin:0 0 8px;font-size:14px;">短段原速片 ②：Camera A 淡入 (0.00–0.67 s) + 淡出 (7.43–9.20 s) 修前 vs 修后</h3>
+      <video controls loop muted playsinline src="./media/videos/shuttle_fix_hero_fade_segments_P.mp4"></video>
+    </div>
+    <div class="card">
+      <h3 style="margin:0 0 8px;font-size:14px;">最终 10s 无标记主片 (v2 修复版)：P (1280×720, 30fps)</h3>
+      <video id="vP" controls loop muted playsinline src="./media/videos/P_10s_720p_clean_v2.mp4"></video>
+    </div>
+    <div class="card">
+      <h3 style="margin:0 0 8px;font-size:14px;">最终 10s 无标记主片 (v2 修复版)：R_manual (1280×720, 30fps)</h3>
+      <video id="vR" controls loop muted playsinline src="./media/videos/R_manual_10s_720p_clean_v2.mp4"></video>
+    </div>
+  </div>
+
+  <h2>3. 三张核心视觉对照展板</h2>
+  <img class="board" src="./media/boards/fix_board_01_docking_closeup_before_after.png" alt="Board 1" />
+  <img class="board" src="./media/boards/fix_board_02_hero_fadein_and_PR_before_after.png" alt="Board 2" />
+  <img class="board" src="./media/boards/fix_board_03_matrix_256_representative.png" alt="Board 3" />
+
+<script>
+const PAIRS = {
+  bore80:    ['./media/renders/fix_bore_legacy_t8_0.png', './media/renders/fix_bore_fixed_t8_0.png', '左: v1 旧实现(金色内部截面) | 右: v2 修复版'],
+  bore84:    ['./media/renders/fix_bore_legacy_t8_4.png', './media/renders/fix_bore_fixed_t8_4.png', '左: v1 旧实现(α=0.90 内部截面) | 右: v2 修复版'],
+  bore88:    ['./media/renders/fix_bore_legacy_t8_8.png', './media/renders/fix_bore_fixed_t8_8.png', '左: v1 旧实现(α=0.51 叠色截面) | 右: v2 修复版'],
+  bore84ref: ['./media/renders/fix_bore_fixed_t8_4.png',  './media/renders/fix_bore_ref_t8_4.png',   '左: v2 修复版 | 右: sRGB 整船混合参考 I_ref (ROI MAD=0.2349)'],
+  heroP80:   ['./media/renders/fix_hero_P_720p_legacy_t8_0.png', './media/renders/fix_hero_P_720p_fixed_t8_0.png', '左: P Camera A 旧实现 | 右: P Camera A 修复版'],
+  heroR80:   ['./media/renders/fix_hero_R_manual_720p_legacy_t8_0.png', './media/renders/fix_hero_R_manual_720p_fixed_t8_0.png', '左: R_manual Camera A 旧实现 | 右: R_manual Camera A 修复版'],
+  heroP03:   ['./media/renders/fix_hero_P_720p_legacy_t0_3.png', './media/renders/fix_hero_P_720p_fixed_t0_3.png', '左: P t=0.3s 淡入旧实现 | 右: P t=0.3s 淡入修复版'],
+};
+const sel = document.getElementById('selPair');
+const rng = document.getElementById('rngWipe');
+const imgL = document.getElementById('imgL');
+const imgR = document.getElementById('imgR');
+const bar = document.getElementById('bar');
+const lbl = document.getElementById('lblPair');
+function upd() {
+  const p = PAIRS[sel.value];
+  imgL.src = p[0]; imgR.src = p[1]; lbl.textContent = p[2];
+  const v = rng.value;
+  imgL.style.clipPath = `inset(0 ${100 - v}% 0 0)`;
+  bar.style.left = v + '%';
+}
+sel.addEventListener('change', upd);
+rng.addEventListener('input', upd);
+upd();
+</script>
+</body>
+</html>

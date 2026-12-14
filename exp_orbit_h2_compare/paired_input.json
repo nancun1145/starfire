@@ -1,11 +1,23 @@
 {
-  "schema_version": "1.0.0",
+  "schema_version": "2.0.0",
   "purpose": "Locked 06 <-> 07 pairing contract ensuring identical P geometry, materials, cameras, clock, exposure, world lighting, and shader parameters when comparing real-time H2 (06) against offline/hybrid H3 (07).",
   "experiment_06": {
     "branch": "exp/orbit-h2-compare",
     "base_parent_commit": "ffa143041e01e9a947411b73df37603da393df59",
-    "eval_version": "h2_eval_v1",
-    "paired_07_status": "NOT_PRESENT_IN_REPO_YET (ready to pair once 07 delivers with matching hashes)"
+    "historical_v1_commit": "38bfd512583d639f0f3067477b3a40a599682ade",
+    "historical_v1_freeze_sha256": "62e07bd52c647b2333a9555b1dc3b3180996037b330ef50b10bad8860fd174c1",
+    "eval_version": "h2_eval_v2",
+    "paired_07_status": "NOT_PRESENT_IN_REPO_YET (ready to pair once 07 delivers with matching hashes)",
+    "starfire_05_P_version": "Unchanged 03 cowl_v1/cowl.glb (SHA-256 af4f6fc204e9a0fdd6b6dac0f7602fa11288a4d5090876bb40fa76c5f578b9b3) paired with h2_eval_v2 fixed runtime renderer",
+    "shuttle_fade_fix_07_pairing_impact": {
+      "asset_or_geometry_changed": false,
+      "camera_lighting_exposure_clock_changed": false,
+      "affected_time_ranges_s": [[0.033, 0.567], [7.600, 9.067]],
+      "affected_frames_at_30fps": "62 / 300 frames (frames 1..17 fade-in, 228..272 fade-out)",
+      "affected_audit_timestamps_s": [7.8, 8.0],
+      "unaffected_audit_timestamps_s_0diff_vs_v1": [0.0, 2.0, 3.5, 4.0, 6.0, 10.0],
+      "method": "Shuttle-only invariant depth+stencil prepass + equal-depth single-blend (legacyShuttleFade=false; legacy bug preserved under legacyShuttleFade=true)"
+    }
   },
   "upstream_frozen_inputs": {
     "h1_baseline": {

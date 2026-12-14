@@ -178,6 +178,8 @@ void main() {
     layerFilter: 'all',        // 'all' | 'fixedOnly' | 'ringOnly' | 'shuttleOnly' | 'planetOnly' | 'cowlOnly'
     ringMode: 'full',          // 'full' | 'lod1' | 'hidden'
     forceShuttleOpaque: false,
+    legacyShuttleFade: false,       // true = preserved old depthMask(false) bug as failure counterexample
+    hideShuttleMainOnly: false,     // diagnostic: keep shuttle shadow in Pass 0, hide shuttle in Pass 2 for exact whole-blend reference
     forceH1LegacyOnCowl: false,
     bugCamBWrongLight: false,
     bugCowlDoubleTranslate: false,
@@ -199,7 +201,7 @@ void main() {
         antialias: true,
         alpha: false,
         depth: true,
-        stencil: false,
+        stencil: true,
         preserveDrawingBuffer: true,
         powerPreference: 'high-performance',
       });
@@ -303,6 +305,7 @@ void main() {
       this.progF1 = this._link(vertSrc, f1Src, 'f1_painterly', commonU);
       this.progF3 = this._link(vertSrc, f3Src, 'f3_brushstroke', f3U);
       this.progShadow = this._link(SHADOW_VERT, SHADOW_FRAG, 'shadow_depth', ['uLightViewProj', 'uModel']);
+      this.progShuttleDepth = this._link(vertSrc, SHADOW_FRAG, 'shuttle_depth_prepass', ['uViewProj', 'uModel']);
       this.progCopyTex = this._link(QUAD_VERT, COPY_TEX_FRAG, 'copy_tex', ['uTex']);
       this.progPlanetDepth = this._link(QUAD_VERT, PLANET_DEPTH_FRAG, 'planet_depth', [
         'uCamPos', 'uCamRight', 'uCamUp', 'uCamFwd', 'uAspect', 'uTanHalfFov', 'uPlanetCenter', 'uPlanetRadius', 'uViewProj',
@@ -534,6 +537,24 @@ void main() {
       return draws;
     }
 
+    _drawAssetDepthPrepass(item, camProj) {
+      const gl = this.gl;
+      const locs = this.progShuttleDepth.locs;
+      gl.uniformMatrix4fv(locs.uViewProj, false, camProj.viewProj);
+      let draws = 0;
+      let tris = 0;
+      for (const p of item.asset.primitives) {
+        const fullModel = this.L.mat4Mul(item.model, p.nodeMatrix);
+        gl.uniformMatrix4fv(locs.uModel, false, fullModel);
+        gl.bindVertexArray(p.vao);
+        gl.drawElements(gl.TRIANGLES, p.indexCount, p.indexType, 0);
+        draws++;
+        tris += p.triangleCount;
+      }
+      gl.bindVertexArray(null);
+      return { draws, tris };
+    }
+
     _drawAssetMain(progObj, item, camProj, lightViewProj, w, h) {
       const gl = this.gl;
       const M = this.M;
@@ -647,7 +668,7 @@ void main() {
       const vfovDeg = typeof camSpec.vertical_fov_deg === 'number' ? camSpec.vertical_fov_deg : this.spec.cameras.vertical_fov_deg;
       const tanHalfFov = Math.tan(vfovDeg * DEG2RAD * 0.5);
 
-      const { items } = this._collectRenderables(tSec);
+      const { items, effShuttleAlpha } = this._collectRenderables(tSec);
       const globalLight = this._getLightingForPart(false);
       const fixedLight = this._getLightingForPart(true);
       const shadowSunDir = (this.state.bugCamBWrongLight && this.state.cameraId === 'camera_B')
@@ -658,6 +679,9 @@ void main() {
       let shadowDraws = 0;
       let mainDraws = 0;
       let totalTris = 0;
+      let shuttlePrepassDraws = 0;
+      let shuttlePrepassTris = 0;
+      let shuttleFadeMode = 'none';
 
       const isMaskPass = (this.state.diagMode | 0) === 6;
       const lf = this.state.layerFilter || 'all';
@@ -688,6 +712,9 @@ void main() {
       // Pass 1: Background Planet + Analytic Depth Prepass (or clean dark/black backdrop for isolation/mask)
       gl.viewport(0, 0, w, h);
       gl.disable(gl.BLEND);
+      gl.disable(gl.STENCIL_TEST);
+      gl.stencilMask(0xFF);
+      gl.clearStencil(0);
       gl.clearDepth(1.0);
       if (skipPlanet) {
         if (isMaskPass || lf === 'cowlOnly') {
@@ -695,10 +722,10 @@ void main() {
         } else {
           gl.clearColor(0.015, 0.020, 0.030, 1.0);
         }
-        gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+        gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT | gl.STENCIL_BUFFER_BIT);
       } else {
         gl.clearColor(0.008, 0.015, 0.036, 1.0);
-        gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+        gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT | gl.STENCIL_BUFFER_BIT);
 
         const pl = this.spec.planet;
         const isOcean = this.state.habitat === 'ocean';
@@ -823,31 +850,93 @@ void main() {
         gl.disable(gl.BLEND);
         gl.depthMask(true);
         for (const item of items) {
+          if (this.state.hideShuttleMainOnly && item.key === 'shuttle') continue;
           if (item.alpha >= 0.999) {
+            if (item.key === 'shuttle') shuttleFadeMode = 'opaque';
             const r = this._drawAssetMain(progObj, item, camProj, lightViewProj, w, h);
             mainDraws += r.draws;
             totalTris += r.tris;
           }
         }
-        // Fading shuttle second
-        gl.enable(gl.BLEND);
-        gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-        gl.depthMask(false);
+
+        // Fading shuttle second (0.002 < alpha < 0.999)
+        const fadingItems = [];
         for (const item of items) {
-          if (item.alpha > 0.002 && item.alpha < 0.999) {
-            const r = this._drawAssetMain(progObj, item, camProj, lightViewProj, w, h);
-            mainDraws += r.draws;
-            totalTris += r.tris;
+          if (this.state.hideShuttleMainOnly && item.key === 'shuttle') continue;
+          if (item.alpha > 0.002 && item.alpha < 0.999) fadingItems.push(item);
+        }
+
+        if (fadingItems.length > 0) {
+          if (this.state.legacyShuttleFade) {
+            // Preserved old broken implementation (failure counterexample):
+            // disabling depth writes exposes interior octagonal hoops over closer hull & double-blends
+            shuttleFadeMode = 'legacy_bug';
+            gl.enable(gl.BLEND);
+            gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+            gl.depthMask(false);
+            for (const item of fadingItems) {
+              const r = this._drawAssetMain(progObj, item, camProj, lightViewProj, w, h);
+              mainDraws += r.draws;
+              totalTris += r.tris;
+            }
+            gl.depthMask(true);
+            gl.disable(gl.BLEND);
+          } else {
+            // FIXED: Shuttle-only Depth + Stencil Prepass -> Equal-Depth Single-Blend Pass
+            // 1) Depth prepass (LESS) against station/planet depth writes ONLY closest visible outer shuttle surface
+            //    and marks stencil=1 on pixels/MSAA samples where shuttle beats station occlusion.
+            // 2) Equal-depth color pass (EQUAL) with stencil (EQUAL 1 -> ZERO) blends ONCE per pixel/sample,
+            //    preventing internal cross-sections and eliminating coplanar double-blending while keeping MSAA.
+            shuttleFadeMode = 'fixed_depth_stencil';
+            gl.disable(gl.BLEND);
+            gl.colorMask(false, false, false, false);
+            gl.enable(gl.DEPTH_TEST);
+            gl.depthMask(true);
+            gl.depthFunc(gl.LESS);
+            gl.enable(gl.STENCIL_TEST);
+            gl.stencilMask(0xFF);
+            gl.stencilFunc(gl.ALWAYS, 1, 0xFF);
+            gl.stencilOp(gl.KEEP, gl.KEEP, gl.REPLACE);
+            gl.useProgram(this.progShuttleDepth.prog);
+            for (const item of fadingItems) {
+              const rp = this._drawAssetDepthPrepass(item, camProj);
+              shuttlePrepassDraws += rp.draws;
+              shuttlePrepassTris += rp.tris;
+              mainDraws += rp.draws;
+              totalTris += rp.tris;
+            }
+
+            gl.colorMask(true, true, true, true);
+            gl.enable(gl.BLEND);
+            gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+            gl.depthMask(false);
+            gl.depthFunc(gl.EQUAL);
+            gl.stencilMask(0xFF);
+            gl.stencilFunc(gl.EQUAL, 1, 0xFF);
+            gl.stencilOp(gl.KEEP, gl.KEEP, gl.ZERO);
+            gl.useProgram(progObj.prog);
+            for (const item of fadingItems) {
+              const r = this._drawAssetMain(progObj, item, camProj, lightViewProj, w, h);
+              mainDraws += r.draws;
+              totalTris += r.tris;
+            }
+
+            gl.disable(gl.STENCIL_TEST);
+            gl.depthFunc(gl.LEQUAL);
+            gl.depthMask(true);
+            gl.disable(gl.BLEND);
           }
         }
-        gl.depthMask(true);
-        gl.disable(gl.BLEND);
       }
 
       this.lastFrameStats = {
         draws: shadowDraws + mainDraws,
         shadowDraws,
         mainDraws,
+        shuttlePrepassDraws,
+        shuttlePrepassTris,
+        shuttleFadeMode,
+        effShuttleAlpha: Number((effShuttleAlpha || 0).toFixed(6)),
         tris: totalTris,
         width: w,
         height: h,
