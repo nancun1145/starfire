@@ -83,7 +83,7 @@
       baseCost: { gene: 22 }, scale: 1.30,
       rates: { gene: 1.35 }, growthAdd: 0.004,
       effectDesc: '遗传物质 +1.35/秒 · 分裂速率提升',
-      unlockCond: { type: 'struct_or_node', structId: 'lipid_membrane', count: 1, nodeId: 'lipid_vesicle' }
+      unlockCond: { type: 'nodes', nodes: ['lipid_vesicle'] }
     },
     {
       id: 'mitochondrion', eraTier: 1, realm: 'cell',
@@ -111,8 +111,8 @@
       name: '原始消化腔', tag: '捕食代谢',
       desc: '把吞入体内的原生竞争者高效消化为血肉生物质与遗传原料。',
       baseCost: { gene: 360, atp: 240 }, scale: 1.34,
-      rates: { biomass: 1.65, gene: 1.15 }, caps: { biomass: 140 },
-      effectDesc: '生物质 +1.65/秒 · 遗传 +1.15/秒 · 生物质上限 +140',
+      rates: { biomass: 2.15, gene: 1.15 }, caps: { biomass: 185 },
+      effectDesc: '生物质 +2.15/秒 · 遗传 +1.15/秒 · 生物质上限 +185',
       unlockCond: { type: 'realm', realm: 'animal_early' }
     },
     {
@@ -127,19 +127,19 @@
     {
       id: 'ani_carapace', eraTier: 2, realm: 'animal_early',
       name: '矿化背甲', tag: '抗逆·血包',
-      desc: '分泌碳酸钙与几丁质硬壳抵御大冰封严寒，同时大幅扩厚全储备血包。',
+      desc: '分泌碳酸钙与几丁质硬壳抵御大冰封严寒，同时扩厚 ATP/生物质血包。',
       baseCost: { gene: 420, atp: 300, biomass: 210 }, scale: 1.36,
-      defenseLv: 3, capAllPct: 0.17, caps: { atp: 160, biomass: 160 },
-      effectDesc: '抗逆护甲 +3 · 全上限 +17% · ATP/生物质上限 +160',
+      defenseLv: 3, capAllPct: 0.12, caps: { atp: 150, biomass: 150 },
+      effectDesc: '抗逆护甲 +3 · 全上限 +12% · ATP/生物质上限 +150',
       unlockCond: { type: 'realm', realm: 'animal_early' }
     },
     {
       id: 'ani_nerve_net', eraTier: 2, realm: 'animal_early',
       name: '网状神经节', tag: '神经协同',
-      desc: '串联起全身感官与运动协调，成倍放大多细胞群落的整体代谢与演化速度。',
+      desc: '串联起全身感官与运动协调，成倍放大多细胞群落的整体代谢与储备协调。',
       baseCost: { gene: 500, atp: 360, biomass: 250 }, scale: 1.36,
-      rates: { gene: 1.55 }, caps: { gene: 260 }, globalPct: 0.08,
-      effectDesc: '遗传 +1.55/秒 · 遗传上限 +260 · 总产出 +8%',
+      rates: { gene: 1.55 }, capAllPct: 0.09, caps: { gene: 320, atp: 120, biomass: 120 }, globalPct: 0.08,
+      effectDesc: '遗传 +1.55/秒 · 全上限 +9% · 遗传上限 +320 · 总产出 +8%',
       unlockCond: { type: 'realm', realm: 'animal_early' }
     },
 
@@ -149,8 +149,8 @@
       name: '叶绿体基粒群', tag: '光合代谢',
       desc: '堆叠致密类囊体膜，把恒星日照高效转化为澎湃 ATP 与枝叶生物质。',
       baseCost: { gene: 350, atp: 230 }, scale: 1.34,
-      rates: { atp: 1.95, biomass: 1.50 }, caps: { atp: 160 },
-      effectDesc: 'ATP +1.95/秒 · 生物质 +1.50/秒 · ATP 上限 +160',
+      rates: { atp: 1.95, biomass: 1.95 }, caps: { atp: 165, biomass: 145 },
+      effectDesc: 'ATP +1.95/秒 · 生物质 +1.95/秒 · ATP/生物质上限 +165/+145',
       unlockCond: { type: 'realm', realm: 'plant_early' }
     },
     {
@@ -158,8 +158,8 @@
       name: '固着器与假根', tag: '拓殖·吸收',
       desc: '牢牢锚定礁岩与湿土并汲取矿质，大幅抬高承载力 K 解除过载并稳产遗传物质。',
       baseCost: { gene: 330, atp: 220, biomass: 150 }, scale: 1.34,
-      rates: { gene: 1.45 }, caps: { gene: 230 }, carryPct: 0.18, growthAdd: 0.004,
-      effectDesc: '遗传 +1.45/秒 · 遗传上限 +230 · 生态承载力 K +18%',
+      rates: { gene: 1.45 }, caps: { gene: 245 }, carryPct: 0.18, growthAdd: 0.004,
+      effectDesc: '遗传 +1.45/秒 · 遗传上限 +245 · 生态承载力 K +18%',
       unlockCond: { type: 'realm', realm: 'plant_early' }
     },
     {
@@ -167,8 +167,8 @@
       name: '多糖胶质胞壁', tag: '抗寒·护甲',
       desc: '厚实多糖胶质层锁水抗冻，显著削减全球大冰封与干涸带来的种群损耗。',
       baseCost: { gene: 410, atp: 295, biomass: 205 }, scale: 1.36,
-      defenseLv: 3, caps: { biomass: 175, atp: 155 },
-      effectDesc: '抗逆护甲 +3 · 生物质/ATP 上限 +175/+155',
+      defenseLv: 3, caps: { biomass: 160, atp: 145 },
+      effectDesc: '抗逆护甲 +3 · 生物质/ATP 上限 +160/+145',
       unlockCond: { type: 'realm', realm: 'plant_early' }
     },
     {
@@ -176,8 +176,8 @@
       name: '淀粉储能液泡', tag: '巨额储能',
       desc: '在细胞中央囤积巨量淀粉与养分储备，顺风攒血包、逆风硬扛冰封核冬。',
       baseCost: { gene: 490, atp: 350, biomass: 245 }, scale: 1.36,
-      capAllPct: 0.22, globalPct: 0.07,
-      effectDesc: '全储备上限 +22% · 总产出 +7%',
+      capAllPct: 0.24, caps: { gene: 210 }, globalPct: 0.07,
+      effectDesc: '全储备上限 +24% · 遗传上限 +210 · 总产出 +7%',
       unlockCond: { type: 'realm', realm: 'plant_early' }
     },
 
@@ -187,8 +187,8 @@
       name: '胞外水解酶腺', tag: '腐生代谢',
       desc: '向基质分泌强效分解酶，把环境腐殖质与残骸直接化为菌丝生物质与 ATP。',
       baseCost: { gene: 350, atp: 235 }, scale: 1.34,
-      rates: { biomass: 1.75, atp: 1.45 }, caps: { biomass: 165, atp: 125 },
-      effectDesc: '生物质 +1.75/秒 · ATP +1.45/秒 · 生物质/ATP 上限 +165/+125',
+      rates: { biomass: 2.25, atp: 1.45 }, caps: { biomass: 205, atp: 135 },
+      effectDesc: '生物质 +2.25/秒 · ATP +1.45/秒 · 生物质/ATP 上限 +205/+135',
       unlockCond: { type: 'realm', realm: 'fungi_early' }
     },
     {
@@ -196,8 +196,8 @@
       name: '蔓延菌丝体', tag: '菌网拓殖',
       desc: '微米级菌丝钻透沉积岩隙与土壤，成倍抬高承载力 K 解除过载并复制遗传物质。',
       baseCost: { gene: 330, atp: 225, biomass: 150 }, scale: 1.34,
-      rates: { gene: 1.55 }, caps: { gene: 210 }, carryPct: 0.18, growthAdd: 0.004,
-      effectDesc: '遗传 +1.55/秒 · 遗传上限 +210 · 生态承载力 K +18%',
+      rates: { gene: 1.55 }, caps: { gene: 230 }, carryPct: 0.18, growthAdd: 0.004,
+      effectDesc: '遗传 +1.55/秒 · 遗传上限 +230 · 生态承载力 K +18%',
       unlockCond: { type: 'realm', realm: 'fungi_early' }
     },
     {
@@ -205,8 +205,8 @@
       name: '黑色素休眠孢囊', tag: '极端抗逆',
       desc: '致密黑色素外壳无惧严寒与辐射，赋予真菌冠绝三界的灭绝抗逆护甲。',
       baseCost: { gene: 415, atp: 290, biomass: 205 }, scale: 1.36,
-      defenseLv: 3, capAllPct: 0.19, caps: { gene: 195, biomass: 165 },
-      effectDesc: '抗逆护甲 +3 · 全上限 +19% · 遗传/生物质上限 +195/+165',
+      defenseLv: 3, capAllPct: 0.14, caps: { gene: 170, biomass: 155 },
+      effectDesc: '抗逆护甲 +3 · 全上限 +14% · 遗传/生物质上限 +170/+155',
       unlockCond: { type: 'realm', realm: 'fungi_early' }
     },
     {
@@ -214,8 +214,8 @@
       name: '菌丝融合节点', tag: '菌网协同',
       desc: '将分散菌丝融通为立体养分与信号大网，全面放大整个菌群的代谢与储量。',
       baseCost: { gene: 495, atp: 345, biomass: 245 }, scale: 1.36,
-      rates: { gene: 1.25, atp: 1.15 }, globalPct: 0.08,
-      effectDesc: '遗传/ATP +1.25/+1.15/秒 · 总产出 +8%',
+      rates: { gene: 1.25, atp: 1.15 }, capAllPct: 0.09, caps: { gene: 250, atp: 120, biomass: 120 }, globalPct: 0.08,
+      effectDesc: '遗传/ATP +1.25/+1.15/秒 · 全上限 +9% · 总产出 +8%',
       unlockCond: { type: 'realm', realm: 'fungi_early' }
     },
 
@@ -225,8 +225,8 @@
       name: '肺泡与双循环心室', tag: '高氧引擎',
       desc: '直吸高浓度空气氧并高压泵血，令陆生群落的 ATP 与血肉生物质代谢全面跃升。',
       baseCost: { gene: 2600, atp: 2050 }, scale: 1.36,
-      rates: { atp: 3.60, biomass: 2.00, gene: 1.70 }, caps: { atp: 980 },
-      effectDesc: 'ATP +3.60/秒 · 生物质 +2.00/秒 · 遗传 +1.70/秒 · ATP 上限 +980',
+      rates: { atp: 3.60, biomass: 2.65, gene: 1.70 }, caps: { atp: 980 },
+      effectDesc: 'ATP +3.60/秒 · 生物质 +2.65/秒 · 遗传 +1.70/秒 · ATP 上限 +980',
       unlockCond: { type: 'realm', realm: 'animal_land' }
     },
     {
@@ -234,14 +234,14 @@
       name: '横纹肌与内骨骼', tag: '大陆拓殖',
       desc: '克服陆地重力迈向广袤内陆，巨幅抬高行星承载力 K 解除过载并扩张血肉储量。',
       baseCost: { gene: 2950, atp: 2400, biomass: 1950 }, scale: 1.36,
-      rates: { biomass: 3.40 }, caps: { biomass: 1020 }, carryPct: 0.20, growthAdd: 0.004,
-      effectDesc: '生物质 +3.40/秒 · 生物质上限 +1020 · 承载力 K +20%',
+      rates: { biomass: 4.35 }, caps: { biomass: 1220 }, carryPct: 0.20, growthAdd: 0.004,
+      effectDesc: '生物质 +4.35/秒 · 生物质上限 +1220 · 承载力 K +20%',
       unlockCond: { type: 'realm', realm: 'animal_land' }
     },
     {
       id: 'land_integument', eraTier: 3, realm: 'animal_land',
       name: '角质鳞甲与恒温皮羽', tag: '核冬护甲',
-      desc: '锁住体温并抵御撞击火雨与极寒黑夜，是陆生霸主熬过白垩纪末大考的核心屏障。',
+      desc: '锁住体温并抵御撞击火雨与极寒黑夜，是陆生霸主熬过末日撞击大考的核心屏障。',
       baseCost: { gene: 3400, atp: 2800, biomass: 2400 }, scale: 1.37,
       defenseLv: 5, capAllPct: 0.25,
       effectDesc: '抗逆护甲 +5 · 全储备上限 +25%',
@@ -260,26 +260,26 @@
     // ---------- Tier 3 · 深海霸主躯体（4 座） ----------
     {
       id: 'sea_gill_circ', eraTier: 3, realm: 'animal_sea',
-      name: '闭管鳃裂与蓝血循环', tag: '深水供能',
-      desc: '高效血蓝蛋白与多心室闭管循环，在低温深海依然维持澎湃 ATP 与生物质输出。',
+      name: '闭管鳃裂与高效循环', tag: '深水供能',
+      desc: '高效载氧血色素与多心室闭管循环，在低温深海依然维持澎湃 ATP 与生物质输出。',
       baseCost: { gene: 2550, atp: 2000 }, scale: 1.36,
-      rates: { atp: 3.55, biomass: 2.00, gene: 1.75 }, caps: { atp: 960 },
-      effectDesc: 'ATP +3.55/秒 · 生物质 +2.00/秒 · 遗传 +1.75/秒 · ATP 上限 +960',
+      rates: { atp: 3.55, biomass: 2.65, gene: 1.75 }, caps: { atp: 960 },
+      effectDesc: 'ATP +3.55/秒 · 生物质 +2.65/秒 · 遗传 +1.75/秒 · ATP 上限 +960',
       unlockCond: { type: 'realm', realm: 'animal_sea' }
     },
     {
       id: 'sea_jet_mantle', eraTier: 3, realm: 'animal_sea',
-      name: '流体肌囊与喷射腔', tag: '远洋拓殖',
-      desc: '喷水推进与流线尾鳍横跨整片大洋，巨幅抬高远洋承载力 K 并缓解拥挤。',
+      name: '深海流体推进肌囊', tag: '远洋拓殖',
+      desc: '强韧流体推进肌束横跨整片大洋，巨幅抬高远洋承载力 K 解除过载并扩张组织储量。',
       baseCost: { gene: 2900, atp: 2350, biomass: 1900 }, scale: 1.36,
-      rates: { biomass: 3.35 }, caps: { biomass: 1000 }, carryPct: 0.20, growthAdd: 0.004,
-      effectDesc: '生物质 +3.35/秒 · 生物质上限 +1000 · 承载力 K +20%',
+      rates: { biomass: 4.30 }, caps: { biomass: 1200 }, carryPct: 0.20, growthAdd: 0.004,
+      effectDesc: '生物质 +4.30/秒 · 生物质上限 +1200 · 承载力 K +20%',
       unlockCond: { type: 'realm', realm: 'animal_sea' }
     },
     {
       id: 'sea_pressure_armor', eraTier: 3, realm: 'animal_sea',
-      name: '深渊抗压脂层', tag: '抗压·护甲',
-      desc: '高密度鲸脂与抗压矿化甲壳隔绝剧变表层海温，稳稳渡过灭世撞击。',
+      name: '深渊抗压护层', tag: '抗压·护甲',
+      desc: '高密度抗压体壁与矿化防护层隔绝剧变表层海温与深海高压，稳稳渡过灭世撞击。',
       baseCost: { gene: 3350, atp: 2750, biomass: 2350 }, scale: 1.37,
       defenseLv: 5, capAllPct: 0.25,
       effectDesc: '抗逆护甲 +5 · 全储备上限 +25%',
@@ -287,8 +287,8 @@
     },
     {
       id: 'sea_ganglion_hub', eraTier: 3, realm: 'animal_sea',
-      name: '环食管脑神经中枢', tag: '深海智脑',
-      desc: '分布式腕足智脑与回声定位中枢高度发达，加速深海智慧觉醒。',
+      name: '深海神经智枢', tag: '深海智脑',
+      desc: '高度发达的分布式神经节与深水感官中枢精密协同，加速深海智慧觉醒。',
       baseCost: { gene: 3850, atp: 3150, biomass: 2650 }, scale: 1.37,
       rates: { gene: 3.60 }, caps: { gene: 1220 }, globalPct: 0.10,
       effectDesc: '遗传 +3.60/秒 · 遗传上限 +1220 · 总产出 +10%',
@@ -301,8 +301,8 @@
       name: '木质部维管束', tag: '输液供能',
       desc: '纵向毛细输水管道支撑庞大植体，将阳光与水分高效转化为 ATP 与枝叶。',
       baseCost: { gene: 2550, atp: 2000 }, scale: 1.36,
-      rates: { atp: 3.75, biomass: 2.25 }, caps: { atp: 980 },
-      effectDesc: 'ATP +3.75/秒 · 生物质 +2.25/秒 · ATP 上限 +980',
+      rates: { atp: 3.75, biomass: 2.95 }, caps: { atp: 980 },
+      effectDesc: 'ATP +3.75/秒 · 生物质 +2.95/秒 · ATP 上限 +980',
       unlockCond: { type: 'realm', realm: 'plant_adv' }
     },
     {
@@ -310,8 +310,8 @@
       name: '立体树冠与深层根网', tag: '林海拓殖',
       desc: '层叠林冠独占大陆阳光、深根网锚定大地，巨幅抬高承载力 K 与组织储量。',
       baseCost: { gene: 2900, atp: 2350, biomass: 1950 }, scale: 1.36,
-      rates: { biomass: 3.30 }, caps: { biomass: 1030 }, carryPct: 0.20, growthAdd: 0.004,
-      effectDesc: '生物质 +3.30/秒 · 生物质上限 +1030 · 承载力 K +20%',
+      rates: { biomass: 4.25 }, caps: { biomass: 1220 }, carryPct: 0.20, growthAdd: 0.004,
+      effectDesc: '生物质 +4.25/秒 · 生物质上限 +1220 · 承载力 K +20%',
       unlockCond: { type: 'realm', realm: 'plant_adv' }
     },
     {
@@ -339,8 +339,8 @@
       name: '木质素过氧化物酶系', tag: '腐木分解',
       desc: '掌握分解坚硬木质素的生化钥匙，把整片倒伏古林化为取之不尽的生物质与 ATP。',
       baseCost: { gene: 2550, atp: 2000 }, scale: 1.36,
-      rates: { biomass: 3.65, atp: 2.80 }, caps: { atp: 970 },
-      effectDesc: '生物质 +3.65/秒 · ATP +2.80/秒 · ATP 上限 +970',
+      rates: { biomass: 4.65, atp: 2.80 }, caps: { atp: 970 },
+      effectDesc: '生物质 +4.65/秒 · ATP +2.80/秒 · ATP 上限 +970',
       unlockCond: { type: 'realm', realm: 'fungi_adv' }
     },
     {
@@ -348,8 +348,8 @@
       name: '巨型子实体群', tag: '孢子拓殖',
       desc: '随季风播撒亿万孢子占领整片大陆，巨幅抬高承载力 K 与菌体储量。',
       baseCost: { gene: 2900, atp: 2350, biomass: 1950 }, scale: 1.36,
-      rates: { biomass: 2.90, gene: 1.60 }, caps: { biomass: 1020 }, carryPct: 0.20, growthAdd: 0.004,
-      effectDesc: '生物质 +2.90/秒 · 遗传 +1.60/秒 · 承载力 K +20%',
+      rates: { biomass: 3.75, gene: 1.60 }, caps: { biomass: 1220 }, carryPct: 0.20, growthAdd: 0.004,
+      effectDesc: '生物质 +3.75/秒 · 遗传 +1.60/秒 · 承载力 K +20%',
       unlockCond: { type: 'realm', realm: 'fungi_adv' }
     },
     {
@@ -517,8 +517,8 @@
     },
     {
       id: 'mol_cephalopod', prereqs: ['mol_shell'], mix: 'pab',
-      name: '头足类 · 甩掉外壳', desc: '卸下沉重外壳改靠喷水高速推进，腕足愈发灵巧（步入 Tier 3 海洋进阶躯体，触发奥陶纪冰期）。',
-      effects: { click: 1.2, rate_biomass: 1.1 }, stage: 'cephalopod', stageLabel: '头足类', ageMa: 445, crisis: 'ord_ice'
+      name: '头足类 · 甩掉外壳', desc: '卸下沉重外壳改靠喷水高速推进，腕足愈发灵巧（步入 Tier 3 海洋进阶躯体，触发【全球大冰封】）。',
+      effects: { click: 1.2, rate_biomass: 1.1 }, stage: 'cephalopod', stageLabel: '头足类', ageMa: 445
     },
     {
       id: 'mol_brain', prereqs: ['mol_cephalopod'], mix: 'dab',
@@ -527,47 +527,47 @@
     },
     {
       id: 'mol_skin', prereqs: ['mol_brain'], mix: 'dpb',
-      name: '变色皮肤', desc: '皮肤遍布色素小囊瞬息拟态伪装（触发泥盆纪海洋缺氧危机）。',
-      effects: { loot: 1.18, drain: 0.75 }, stage: 'cephalopod_skin', stageLabel: '变色伪装', scene: 'map_ocean_den', ageMa: 372, crisis: 'anoxia'
+      name: '变色皮肤', desc: '皮肤遍布色素小囊瞬息拟态伪装（步入终阶前夜，触发【末日小行星撞击】）。',
+      effects: { loot: 1.18, drain: 0.75 }, stage: 'cephalopod_skin', stageLabel: '变色伪装', scene: 'map_ocean_den', ageMa: 66
     },
     {
       id: 'leaf_octigoran', group: 'ceph_life', prereqs: ['mol_skin'], mix: 'dpab', isLeaf: true, species: 'octigoran',
       name: '独居 · 八腕巧手（章鱼族）', desc: '栖居深海石洞，八条腕足精密操控工具与热泉压差。',
-      effects: { click: 1.15, loot: 0.9 }, pro: '八腕巧手', con: '独居少群', habitat: 'water', ageMa: 300
+      effects: { click: 1.15, loot: 0.9 }, pro: '八腕巧手', con: '独居少群', habitat: 'water', ageMa: 20
     },
     {
       id: 'leaf_teuthid', group: 'ceph_life', prereqs: ['mol_skin'], mix: 'dpab', isLeaf: true, species: 'teuthid',
       name: '群居 · 发光交流（乌贼族）', desc: '成群巡游礁海，以瞬息闪烁的体表生物荧光编织语言。',
-      effects: { global: 1.05, rate_rna: 1.1, click: 0.9 }, pro: '发光交流', con: '身躯偏软', habitat: 'water', ageMa: 300
+      effects: { global: 1.05, rate_rna: 1.1, click: 0.9 }, pro: '发光交流', con: '身躯偏软', habitat: 'water', ageMa: 20
     },
 
     // ---- 节肢 → 留海甲壳(蟹族) | 登陆气管(昆虫[蚁/螳螂] / 蛛形[蛛族]) ----
     {
       id: 'arth_sea', group: 'arthro_way', prereqs: ['bp_arthropod'], mix: 'pa',
-      name: '留在海里 · 甲壳类', desc: '留在海洋演化厚重甲壳（步入 Tier 3 海洋进阶躯体），通向蟹族。',
+      name: '留在海里 · 甲壳类', desc: '留在海洋演化厚重甲壳（步入 Tier 3 海洋进阶躯体，触发【全球大冰封】），通向蟹族。',
       effects: { cap_all: 1.1, drain: 0.7, click: 0.9 }, pro: '甲厚安全', con: '略显笨重',
-      stage: 'crustacean', stageLabel: '甲壳类', habitat: 'water', scene: 'map_ord_cephalopod_reef', ageMa: 485
+      stage: 'crustacean', stageLabel: '甲壳类', habitat: 'water', scene: 'map_ord_cephalopod_reef', ageMa: 445
     },
     {
       id: 'arth_land', group: 'arthro_way', prereqs: ['bp_arthropod'], mix: 'pab',
-      name: '登陆 · 气管呼吸', desc: '演化出细密气管直吸空气爬上潮汐滩涂（步入 Tier 3 陆地进阶躯体），通向昆虫或蛛形类。',
+      name: '登陆 · 气管呼吸', desc: '演化出细密气管直吸空气爬上潮汐滩涂（步入 Tier 3 陆地进阶躯体，触发【全球大冰封】），通向昆虫或蛛形类。',
       effects: { rate_biomass: 1.14, rate_atp: 1.08, cap_all: 0.94 }, pro: '率先登岸', con: '初期怕干',
       stage: 'arthropod_land', stageLabel: '节肢登陆', habitat: 'land', scene: 'map_sil_tidal', ageMa: 430
     },
     {
       id: 'crust_armor', prereqs: ['arth_sea'], mix: 'pb',
-      name: '钙化硬壳', desc: '从海水中沉积碳酸钙，甲壳坚硬如岩（触发奥陶纪末冰期）。',
-      effects: { rate_protein: 1.12 }, stage: 'crustacean_armor', stageLabel: '钙化硬壳', ageMa: 445, crisis: 'ord_ice'
+      name: '钙化硬壳', desc: '从海水中沉积碳酸钙，甲壳坚硬如岩，大幅增强抗压与环境防护。',
+      effects: { rate_protein: 1.12 }, stage: 'crustacean_armor', stageLabel: '钙化硬壳', ageMa: 380
     },
     {
       id: 'crust_tide', prereqs: ['crust_armor'], mix: 'dpb',
-      name: '潮汐筑巢', desc: '在潮间礁石间堆筑石巢，随潮汐进退（触发泥盆纪海洋缺氧危机）。',
-      effects: { rate_dna: 1.12, cap_all: 1.06 }, stage: 'crustacean_den', stageLabel: '潮汐筑巢', scene: 'map_sil_tidal', ageMa: 372, crisis: 'anoxia'
+      name: '潮汐筑巢', desc: '在潮间礁石间堆筑石巢，随潮汐进退（步入终阶前夜，触发【末日小行星撞击】）。',
+      effects: { rate_dna: 1.12, cap_all: 1.06 }, stage: 'crustacean_den', stageLabel: '潮汐筑巢', scene: 'map_sil_tidal', ageMa: 66
     },
     {
       id: 'leaf_carcinid', prereqs: ['crust_tide'], mix: 'dpab', isLeaf: true, species: 'carcinid',
       name: '蟹族 · 大钳与石巢', desc: '双螯既能精准加工也能强悍防卫，建起坚固的海底石巢聚落。',
-      effects: { cap_all: 1.06, loot: 1.12 }, habitat: 'water', scene: 'map_ocean_den', ageMa: 300
+      effects: { cap_all: 1.06, loot: 1.12 }, habitat: 'water', scene: 'map_ocean_den', ageMa: 20
     },
     {
       id: 'arth_insect', group: 'arthro_land', prereqs: ['arth_land'], mix: 'pab',
@@ -588,50 +588,50 @@
     },
     {
       id: 'insect_meta', prereqs: ['insect_wings'], mix: 'dab',
-      name: '完全变态', desc: '幼虫与成虫彻底错开生态位不再争食（触发二叠纪末大灭绝）。',
-      effects: { rate_biomass: 1.14 }, stage: 'insect_meta', stageLabel: '完全变态', scene: 'map_perm_basin', ageMa: 252, crisis: 'permian'
+      name: '完全变态', desc: '幼虫与成虫彻底错开生态位不再争食（步入终阶前夜，触发【末日小行星撞击】）。',
+      effects: { rate_biomass: 1.14 }, stage: 'insect_meta', stageLabel: '完全变态', scene: 'map_perm_basin', ageMa: 66
     },
     {
       id: 'leaf_antid', group: 'insect_life', prereqs: ['insect_meta'], mix: 'dpab', isLeaf: true, species: 'antid',
       name: '群居 · 分工蚁巢（蚁族）', desc: '千万个体靠信息素高度分工筑巢，秩序井然。',
-      effects: { global: 1.06, scale: 0.96, click: 0.9 }, pro: '分工协作', con: '单体较弱', scene: 'map_meso_forest', ageMa: 120
+      effects: { global: 1.06, scale: 0.96, click: 0.9 }, pro: '分工协作', con: '单体较弱', scene: 'map_meso_forest', ageMa: 20
     },
     {
       id: 'leaf_mantis', group: 'insect_life', prereqs: ['insect_meta'], mix: 'dpab', isLeaf: true, species: 'mantis',
       name: '独居 · 镰刀猎手（螳螂族）', desc: '前肢特化为迅捷镰刀，精准伏击一击必中。',
-      effects: { click: 1.2, loot: 1.18, global: 0.96 }, pro: '快刀伏击', con: '独来独往', scene: 'map_meso_forest', ageMa: 120
+      effects: { click: 1.2, loot: 1.18, global: 0.96 }, pro: '快刀伏击', con: '独来独往', scene: 'map_meso_forest', ageMa: 20
     },
     {
       id: 'spider_silk', prereqs: ['arth_arachnid'], mix: 'pa',
       name: '吐丝', desc: '腹部纺器吐出高强度蛋白丝，用于护卵、垂降与筑巢。',
-      effects: { cap_all: 1.08 }, stage: 'arachnid_silk', stageLabel: '吐丝', scene: 'map_carb_swamp', ageMa: 380
+      effects: { cap_all: 1.08 }, stage: 'arachnid_silk', stageLabel: '吐丝', scene: 'map_carb_swamp', ageMa: 340
     },
     {
       id: 'spider_web', prereqs: ['spider_silk'], mix: 'dab',
-      name: '织网', desc: '以蛋白丝编织精密力学陷阱网拦截飞虫（触发二叠纪末大灭绝）。',
-      effects: { loot: 1.18, rate_dna: 1.1 }, stage: 'arachnid_web', stageLabel: '织网', scene: 'map_perm_basin', ageMa: 252, crisis: 'permian'
+      name: '织网', desc: '以蛋白丝编织精密力学陷阱网拦截飞虫（步入终阶前夜，触发【末日小行星撞击】）。',
+      effects: { loot: 1.18, rate_dna: 1.1 }, stage: 'arachnid_web', stageLabel: '织网', scene: 'map_perm_basin', ageMa: 66
     },
     {
       id: 'leaf_arachnid', prereqs: ['spider_web'], mix: 'dpab', isLeaf: true, species: 'arachnid',
       name: '蛛族 · 丝线巧手', desc: '以丝编绳、织网、搭桥，结构工程与耐性俱是一流。',
-      effects: { loot: 1.12, click: 1.1 }, scene: 'map_meso_forest', ageMa: 180
+      effects: { loot: 1.12, click: 1.1 }, scene: 'map_meso_forest', ageMa: 20
     },
 
     // ---- 脊索 → 有颌鱼 → 肉鳍鱼 → 提塔利克登陆 → 两栖(绿螈) | 羊膜卵(合弓→哺乳 / 蜥形→爬行/恐龙→鸟/翼龙) ----
     {
       id: 'jawed_fish', prereqs: ['bp_chordate'], mix: 'dp',
-      name: '有颌鱼 · 长出下巴', desc: '鳃弓演化出强力开合颌骨称霸古海（触发奥陶纪末冰期）。',
-      effects: { click: 1.15, rate_protein: 1.1 }, stage: 'fish', stageLabel: '有颌鱼', scene: 'map_ord_cephalopod_reef', ageMa: 443, crisis: 'ord_ice'
+      name: '有颌鱼 · 长出下巴', desc: '鳃弓演化出强力开合颌骨称霸古海，捕食代谢跃升。',
+      effects: { click: 1.15, rate_protein: 1.1 }, stage: 'fish', stageLabel: '有颌鱼', scene: 'map_ord_cephalopod_reef', ageMa: 460
     },
     {
       id: 'lobe_fin', prereqs: ['jawed_fish'], mix: 'pab',
       name: '肉鳍鱼 · 鳍里长骨头', desc: '胸腹鳍内长出承重骨骼，可在浅水滩底撑起身体爬行。',
-      effects: { rate_biomass: 1.12, rate_dna: 1.1 }, stage: 'lobe_fish', stageLabel: '肉鳍鱼', scene: 'map_ep5_devonian', ageMa: 400
+      effects: { rate_biomass: 1.12, rate_dna: 1.1 }, stage: 'lobe_fish', stageLabel: '肉鳍鱼', scene: 'map_ep5_devonian', ageMa: 420
     },
     {
       id: 'tetrapod_land', prereqs: ['lobe_fin'], mix: 'dab',
-      name: '登陆 · 提塔利克', desc: '长出颈部与四肢雏形，首次探出水面呼吸空气（步入 Tier 3 陆地进阶躯体，触发泥盆纪海洋缺氧）。',
-      effects: { rate_atp: 1.08, cap_all: 1.06 }, stage: 'tetrapod', stageLabel: '四足鱼登陆', habitat: 'land', ageMa: 370, crisis: 'anoxia'
+      name: '登陆 · 提塔利克', desc: '长出颈部与四肢雏形，首次探出水面呼吸空气（步入 Tier 3 陆地进阶躯体，触发【全球大冰封】）。',
+      effects: { rate_atp: 1.08, cap_all: 1.06 }, stage: 'tetrapod', stageLabel: '四足鱼登陆', habitat: 'land', ageMa: 375
     },
     {
       id: 'tet_amphibian', group: 'tetrapod_egg', prereqs: ['tetrapod_land'], mix: 'pab',
@@ -648,52 +648,52 @@
     {
       id: 'amph_skin', prereqs: ['tet_amphibian'], mix: 'pa',
       name: '会呼吸的皮肤', desc: '半透湿皮直接进行气体交换，泥泽与溪流皆可久居。',
-      effects: { rate_atp: 1.08 }, stage: 'amphibian_skin', stageLabel: '湿皮呼吸', ageMa: 300
+      effects: { rate_atp: 1.08 }, stage: 'amphibian_skin', stageLabel: '湿皮呼吸', ageMa: 280
     },
     {
       id: 'amph_algae', prereqs: ['amph_skin'], mix: 'dab',
-      name: '皮里住进绿藻', desc: '让光合绿藻共生于半透皮肤中（触发二叠纪末大灭绝）。',
-      effects: { rate_rna: 1.12, rate_biomass: 1.08 }, stage: 'amphibian_algae', stageLabel: '藻类共生', ageMa: 252, crisis: 'permian'
+      name: '皮里住进绿藻', desc: '让光合绿藻共生于半透皮肤中（步入终阶前夜，触发【末日小行星撞击】）。',
+      effects: { rate_rna: 1.12, rate_biomass: 1.08 }, stage: 'amphibian_algae', stageLabel: '藻类共生', ageMa: 66
     },
     {
       id: 'leaf_chlorosalamander', prereqs: ['amph_algae'], mix: 'dpab', isLeaf: true, species: 'chlorosalamander',
       name: '绿螈族 · 晒太阳回血', desc: '表皮绿藻供能省粮，断肢还能惊人再生。',
-      effects: { rate_atp: 1.08, cap_all: 1.06 }, scene: 'map_meso_forest', ageMa: 150
+      effects: { rate_atp: 1.08, cap_all: 1.06 }, scene: 'map_meso_forest', ageMa: 20
     },
     {
       id: 'am_synapsid', group: 'amniote_line', prereqs: ['tet_amniote'], mix: 'dab',
       name: '合弓类 · 似哺乳爬行动物', desc: '牙齿分化且体温趋于恒定，是全体哺乳动物的远祖。',
       effects: { rate_atp: 1.08, click: 1.08, rate_biomass: 0.93 }, pro: '代谢高能', con: '耗能偏大',
-      stage: 'synapsid', stageLabel: '合弓类', scene: 'map_perm_basin', ageMa: 300
+      stage: 'synapsid', stageLabel: '合弓类', scene: 'map_perm_basin', ageMa: 280
     },
     {
       id: 'am_sauropsid', group: 'amniote_line', prereqs: ['tet_amniote'], mix: 'dpb',
       name: '蜥形类 · 鳞片护身', desc: '角质鳞甲极度耐旱，通向爬行类、恐龙→鸟类与翼龙。',
       effects: { cap_all: 1.08, drain: 0.75, rate_biomass: 1.08, rate_atp: 0.93 }, pro: '鳞甲耐旱', con: '初期畏寒',
-      stage: 'sauropsid', stageLabel: '蜥形类', scene: 'map_perm_basin', ageMa: 300
+      stage: 'sauropsid', stageLabel: '蜥形类', scene: 'map_perm_basin', ageMa: 280
     },
     {
       id: 'mammal', prereqs: ['am_synapsid'], mix: 'dpb',
-      name: '哺乳动物 · 喂奶长毛', desc: '毛发保温配哺乳育幼，躲在洞穴熬过二叠纪末大灭绝！',
-      effects: { global: 1.06, rate_dna: 1.1 }, stage: 'mammal', stageLabel: '哺乳动物', scene: 'map_meso_forest', ageMa: 250, crisis: 'permian'
+      name: '哺乳动物 · 喂奶长毛', desc: '毛发保温配哺乳育幼，恒温代谢令群落在剧变气候中稳健兴盛。',
+      effects: { global: 1.06, rate_dna: 1.1 }, stage: 'mammal', stageLabel: '哺乳动物', scene: 'map_meso_forest', ageMa: 210
     },
     {
       id: 'mam_primate', group: 'mammal_order', prereqs: ['mammal'], mix: 'dpab',
-      name: '上树 · 灵长类', desc: '攀上树冠演化出抓握五指与双眼立体视觉（经历白垩纪末小行星撞击）。',
+      name: '上树 · 灵长类', desc: '攀上树冠演化出抓握五指与双眼立体视觉（步入终阶前夜，触发【末日小行星撞击】）。',
       effects: { rate_dna: 1.12, click: 1.08, rate_biomass: 0.93 }, pro: '手巧脑大', con: '成长偏慢',
-      stage: 'primate', stageLabel: '灵长类', scene: 'map_ceno_grassland', ageMa: 66, crisis: 'impact'
+      stage: 'primate', stageLabel: '灵长类', scene: 'map_ceno_grassland', ageMa: 66
     },
     {
       id: 'mam_carnivora', group: 'mammal_order', prereqs: ['mammal'], mix: 'dpab',
-      name: '打猎 · 食肉类', desc: '裂齿利爪配敏锐嗅觉，以主动围猎立足大地（经历白垩纪末小行星撞击）。',
+      name: '打猎 · 食肉类', desc: '裂齿利爪配敏锐嗅觉，以主动围猎立足大地（步入终阶前夜，触发【末日小行星撞击】）。',
       effects: { click: 1.18, loot: 1.18, rate_rna: 0.93 }, pro: '尖牙利爪', con: '代谢耗粮',
-      stage: 'carnivore', stageLabel: '食肉类', scene: 'map_ceno_grassland', ageMa: 66, crisis: 'impact'
+      stage: 'carnivore', stageLabel: '食肉类', scene: 'map_ceno_grassland', ageMa: 66
     },
     {
       id: 'mam_cetacean', group: 'mammal_order', prereqs: ['mammal'], mix: 'dpab',
-      name: '回到大海 · 鲸豚类', desc: '重返海洋前肢化鳍，切换至 Tier 3 海洋进阶躯体（经历白垩纪末小行星撞击）。',
+      name: '回到大海 · 鲸豚类', desc: '重返海洋前肢化鳍，切换至 Tier 3 海洋进阶躯体（步入终阶前夜，触发【末日小行星撞击】）。',
       effects: { cap_all: 1.1, rate_rna: 1.08, rate_protein: 0.93 }, pro: '纵横深海', con: '告别陆地',
-      stage: 'cetacean', stageLabel: '鲸豚类', habitat: 'water', scene: 'map_ceno_coast', ageMa: 66, crisis: 'impact'
+      stage: 'cetacean', stageLabel: '鲸豚类', habitat: 'water', scene: 'map_ceno_coast', ageMa: 66
     },
     {
       id: 'leaf_homo_sapiens', group: 'primate_line', prereqs: ['mam_primate'], mix: 'dpab', isLeaf: true, species: 'homo_sapiens',
@@ -722,36 +722,36 @@
     },
     {
       id: 'sau_reptile', group: 'sauro_line', prereqs: ['am_sauropsid'], mix: 'dpb',
-      name: '贴地生活 · 爬行类', desc: '低耗能变温策略省吃俭用，熬过二叠纪末大灭绝。',
+      name: '贴地生活 · 爬行类', desc: '低耗能变温策略省吃俭用（步入终阶前夜，触发【末日小行星撞击】）。',
       effects: { cap_all: 1.08, drain: 0.75, click: 0.92 }, pro: '极度省粮', con: '行动迟缓',
-      stage: 'reptile', stageLabel: '爬行类', ageMa: 250, crisis: 'permian'
+      stage: 'reptile', stageLabel: '爬行类', ageMa: 66
     },
     {
       id: 'sau_dinosaur', group: 'sauro_line', prereqs: ['am_sauropsid'], mix: 'dab',
-      name: '站起来跑 · 恐龙', desc: '直立四肢步态高速奔跑，称霸中生代大地（经历二叠纪末大灭绝）。',
+      name: '站起来跑 · 恐龙', desc: '直立四肢步态高速奔跑，称霸中生代大地，全面拉升群落代谢。',
       effects: { global: 1.07, rate_biomass: 1.1, rate_atp: 0.93 }, pro: '中生代霸主', con: '体型耗能大',
-      stage: 'dinosaur', stageLabel: '恐龙', scene: 'map_meso_forest', ageMa: 240, crisis: 'permian'
+      stage: 'dinosaur', stageLabel: '恐龙', scene: 'map_meso_forest', ageMa: 230
     },
     {
       id: 'sau_pterosaur', group: 'sauro_line', prereqs: ['am_sauropsid'], mix: 'pab',
-      name: '张开皮翼 · 翼龙', desc: '超长指骨撑起翼膜，成为最早翱翔天际的脊椎动物（白垩纪小行星撞击时将更难熬！）。',
+      name: '张开皮翼 · 翼龙', desc: '超长指骨撑起翼膜，成为最早翱翔天际的脊椎动物（面对终阶【末日小行星撞击】时将更严峻！）。',
       effects: { rate_atp: 1.1, click: 1.12, cap_all: 0.94 }, pro: '率先飞天', con: '撞击危机最严峻',
-      stage: 'pterosaur', stageLabel: '翼龙', scene: 'map_meso_forest', ageMa: 228, crisis: 'permian'
+      stage: 'pterosaur', stageLabel: '翼龙', scene: 'map_meso_forest', ageMa: 228
     },
     {
       id: 'leaf_gecko', group: 'reptile_line', prereqs: ['sau_reptile'], mix: 'dpab', isLeaf: true, species: 'gecko',
       name: '爬墙变色 · 壁虎族', desc: '微米级吸盘足掌攀行绝壁，体表隐匿变色。',
-      effects: { drain: 0.8, click: 1.12 }, pro: '攀岩伪装', con: '畏惧严寒', scene: 'map_ceno_grassland', ageMa: 40
+      effects: { drain: 0.8, click: 1.12 }, pro: '攀岩伪装', con: '畏惧严寒', scene: 'map_ceno_grassland', ageMa: 20
     },
     {
       id: 'leaf_tortoisan', group: 'reptile_line', prereqs: ['sau_reptile'], mix: 'dpab', isLeaf: true, species: 'tortoisan',
       name: '背上硬壳 · 陆龟族', desc: '背负厚重骨甲长寿沉稳，擅长深层筑城与采石。',
-      effects: { cap_all: 1.1, global: 0.96 }, pro: '重甲长寿', con: '节奏沉缓', scene: 'map_ceno_grassland', ageMa: 40
+      effects: { cap_all: 1.1, global: 0.96 }, pro: '重甲长寿', con: '节奏沉缓', scene: 'map_ceno_grassland', ageMa: 20
     },
     {
       id: 'bird', prereqs: ['sau_dinosaur'], mix: 'dpab',
-      name: '羽毛与翅膀 · 鸟类', desc: '小型带羽恐龙演化恒温飞翼，熬过白垩纪末小行星撞击！',
-      effects: { rate_atp: 1.12, click: 1.12 }, stage: 'bird', stageLabel: '鸟类', scene: 'map_ceno_grassland', ageMa: 66, crisis: 'impact'
+      name: '羽毛与翅膀 · 鸟类', desc: '小型带羽恐龙演化恒温飞翼（步入终阶前夜，触发【末日小行星撞击】）。',
+      effects: { rate_atp: 1.12, click: 1.12 }, stage: 'bird', stageLabel: '鸟类', scene: 'map_ceno_grassland', ageMa: 66
     },
     {
       id: 'leaf_corvid', prereqs: ['bird'], mix: 'dpab', isLeaf: true, species: 'corvid',
@@ -760,8 +760,8 @@
     },
     {
       id: 'ptero_glide', prereqs: ['sau_pterosaur'], mix: 'dpab',
-      name: '中空骨与翼膜', desc: '骨骼极端轻量化，乘海岸热气流滑翔千里（迎战白垩纪末小行星撞击！）。',
-      effects: { rate_atp: 1.12, global: 1.04 }, stage: 'pterosaur_glide', stageLabel: '乘风滑翔', scene: 'map_ceno_coast', ageMa: 66, crisis: 'impact'
+      name: '中空骨与翼膜', desc: '骨骼极端轻量化，乘海岸热气流滑翔千里（步入终阶前夜，迎战【末日小行星撞击】！）。',
+      effects: { rate_atp: 1.12, global: 1.04 }, stage: 'pterosaur_glide', stageLabel: '乘风滑翔', scene: 'map_ceno_coast', ageMa: 66
     },
     {
       id: 'leaf_pterosaur', prereqs: ['ptero_glide'], mix: 'dpab', isLeaf: true, species: 'pterosaur',
@@ -792,22 +792,22 @@
     {
       id: 'kelp_float', prereqs: ['plant_kelp'], mix: 'pa',
       name: '气囊浮叶', desc: '叶基鼓起气囊托举冠层浮向阳光海面（步入 Tier 3 高阶植物构造，触发【全球大冰封】）。',
-      effects: { cap_all: 1.08 }, stage: 'kelp_float', stageLabel: '气囊浮叶', ageMa: 445, crisis: 'ord_ice'
+      effects: { cap_all: 1.08 }, stage: 'kelp_float', stageLabel: '气囊浮叶', ageMa: 445
     },
     {
       id: 'kelp_forest', prereqs: ['kelp_float'], mix: 'pab',
-      name: '海底森林', desc: '连绵巨藻织成海底立体森林，抵御海洋缺氧并铺开海底冠层。',
-      effects: { rate_biomass: 1.14, rate_atp: 1.08 }, stage: 'kelp_forest', stageLabel: '海底森林', ageMa: 372, crisis: 'anoxia'
+      name: '海底森林', desc: '连绵巨藻织成海底立体森林，大幅拓展海下光合冠层。',
+      effects: { rate_biomass: 1.14, rate_atp: 1.08 }, stage: 'kelp_forest', stageLabel: '海底森林', ageMa: 360
     },
     {
       id: 'kelp_sense', prereqs: ['kelp_forest'], mix: 'dab',
-      name: '潮汐感知', desc: '整片巨藻林同步感知潮汐与涌升流节律。',
-      effects: { rate_dna: 1.12, global: 1.04 }, stage: 'kelp_sense', stageLabel: '潮汐感知', ageMa: 330
+      name: '潮汐感知', desc: '整片巨藻林同步感知潮汐与涌升流节律（步入终阶前夜，触发【末日小行星撞击】）。',
+      effects: { rate_dna: 1.12, global: 1.04 }, stage: 'kelp_sense', stageLabel: '潮汐感知', ageMa: 66
     },
     {
       id: 'leaf_laminarian', prereqs: ['kelp_sense'], mix: 'dpab', isLeaf: true, species: 'laminarian',
       name: '巨藻族 · 海底森林', desc: '连成一体的海底巨藻森林通过生物电共振孕育集体智慧。',
-      effects: { cap_all: 1.06, rate_rna: 1.08 }, habitat: 'water', ageMa: 300
+      effects: { cap_all: 1.06, rate_rna: 1.08 }, habitat: 'water', ageMa: 20
     },
     {
       id: 'plant_vascular', prereqs: ['plant_moss'], mix: 'pab',
@@ -830,52 +830,52 @@
       id: 'plant_carnivorous', group: 'plant_form', prereqs: ['plant_vascular'], mix: 'pab',
       name: '会抓虫 · 食虫植物', desc: '叶片特化为捕虫机关在贫瘠湿地补充氮磷，通向捕蝇草族。',
       effects: { click: 1.2, loot: 1.18, cap_all: 0.94 }, pro: '主动捕虫', con: '依赖湿地',
-      stage: 'carnivorous_plant', stageLabel: '食虫植物', scene: 'map_meso_forest', ageMa: 90
+      stage: 'carnivorous_plant', stageLabel: '食虫植物', scene: 'map_meso_forest', ageMa: 110
     },
     {
       id: 'tree_roots', prereqs: ['plant_tree'], mix: 'dpb',
       name: '根系连网', desc: '地下根系互连交换水分、矿质与化学讯号。',
-      effects: { global: 1.05, rate_dna: 1.1 }, stage: 'tree_roots', stageLabel: '根系连网', ageMa: 300
+      effects: { global: 1.05, rate_dna: 1.1 }, stage: 'tree_roots', stageLabel: '根系连网', ageMa: 260
     },
     {
       id: 'tree_heart', prereqs: ['tree_roots'], mix: 'dab',
-      name: '坚硬心材', desc: '树干核心硬化耐腐抗火（触发二叠纪末大灭绝）。',
-      effects: { cap_all: 1.08 }, stage: 'tree_heart', stageLabel: '坚硬心材', ageMa: 252, crisis: 'permian'
+      name: '坚硬心材', desc: '树干核心硬化耐腐抗火（步入终阶前夜，触发【末日小行星撞击】）。',
+      effects: { cap_all: 1.08 }, stage: 'tree_heart', stageLabel: '坚硬心材', ageMa: 66
     },
     {
       id: 'leaf_arborean', prereqs: ['tree_heart'], mix: 'dpab', isLeaf: true, species: 'arborean',
       name: '巨木族 · 千年古木', desc: '根系交织成整片古林，长老寿命跨越千年铭记历史。',
-      effects: { cap_all: 1.06, rate_dna: 1.08 }, scene: 'map_meso_forest', ageMa: 150
+      effects: { cap_all: 1.06, rate_dna: 1.08 }, scene: 'map_meso_forest', ageMa: 20
     },
     {
       id: 'succ_store', prereqs: ['plant_succulent'], mix: 'pab',
-      name: '厚皮储水', desc: '蜡质厚皮滴水不漏（触发二叠纪末大灭绝）。',
-      effects: { cap_all: 1.08 }, stage: 'succ_store', stageLabel: '厚皮储水', ageMa: 252, crisis: 'permian'
+      name: '厚皮储水', desc: '蜡质厚皮滴水不漏，极端干旱下也能稳稳锁住水分与养分。',
+      effects: { cap_all: 1.08 }, stage: 'succ_store', stageLabel: '厚皮储水', ageMa: 180
     },
     {
       id: 'succ_spines', prereqs: ['succ_store'], mix: 'dab',
-      name: '叶子变刺', desc: '叶片退化为密布尖刺，既节水又防啃食。',
-      effects: { drain: 0.75, loot: 1.15 }, stage: 'succ_spines', stageLabel: '叶子变刺', ageMa: 120
+      name: '叶子变刺', desc: '叶片退化为密布尖刺，既节水又防啃食（步入终阶前夜，触发【末日小行星撞击】）。',
+      effects: { drain: 0.75, loot: 1.15 }, stage: 'succ_spines', stageLabel: '叶子变刺', ageMa: 66
     },
     {
       id: 'leaf_cactoid', prereqs: ['succ_spines'], mix: 'dpab', isLeaf: true, species: 'cactoid',
       name: '仙人掌族 · 荒漠储水', desc: '在最炙热干旱的荒漠深扎根脉，一场甘霖足撑数月。',
-      effects: { drain: 0.82, cap_all: 1.06 }, scene: 'map_perm_basin', ageMa: 30
+      effects: { drain: 0.82, cap_all: 1.06 }, scene: 'map_perm_basin', ageMa: 20
     },
     {
       id: 'carn_trap', prereqs: ['plant_carnivorous'], mix: 'pab',
       name: '夹子叶', desc: '双瓣带齿捕虫夹遇触瞬间闭合。',
-      effects: { click: 1.15 }, stage: 'carn_trap', stageLabel: '夹子叶', ageMa: 80
+      effects: { click: 1.15 }, stage: 'carn_trap', stageLabel: '夹子叶', ageMa: 85
     },
     {
       id: 'carn_signal', prereqs: ['carn_trap'], mix: 'dab',
-      name: '电信号', desc: '叶脉传导类神经动作电位，反应快若闪电（经历白垩纪末小行星撞击）。',
-      effects: { rate_dna: 1.12 }, stage: 'carn_signal', stageLabel: '电信号', scene: 'map_ceno_grassland', ageMa: 66, crisis: 'impact'
+      name: '电信号', desc: '叶脉传导类神经动作电位，反应快若闪电（步入终阶前夜，触发【末日小行星撞击】）。',
+      effects: { rate_dna: 1.12 }, stage: 'carn_signal', stageLabel: '电信号', scene: 'map_ceno_grassland', ageMa: 66
     },
     {
       id: 'leaf_dionaean', prereqs: ['carn_signal'], mix: 'dpab', isLeaf: true, species: 'dionaean',
       name: '捕蝇草族 · 电闪捕手', desc: '靠动作电位高速协同的捕食植物智慧体。',
-      effects: { click: 1.12, loot: 1.12 }, ageMa: 30
+      effects: { click: 1.12, loot: 1.12 }, ageMa: 20
     },
 
     // ==================== 真菌路线（3 物种） ====================
@@ -900,27 +900,27 @@
     },
     {
       id: 'lichen_rock', prereqs: ['fungi_lichen'], mix: 'pa',
-      name: '溶石成土', desc: '分泌有机酸溶蚀裸岩化为地球第一层土壤（步入 Tier 3 进阶真菌构造）。',
+      name: '溶石成土', desc: '分泌有机酸溶蚀裸岩化为地球第一层土壤（步入 Tier 3 进阶真菌构造，触发【全球大冰封】）。',
       effects: { rate_protein: 1.14 }, stage: 'lichen_rock', stageLabel: '溶石成土', ageMa: 420
     },
     {
       id: 'lichen_extreme', prereqs: ['lichen_rock'], mix: 'pab',
-      name: '极限求生', desc: '休眠抗干抗冻，逢雨即复生（触发二叠纪末大灭绝，地衣减产大幅减轻！）。',
-      effects: { cap_all: 1.1 }, stage: 'lichen_extreme', stageLabel: '极限求生', ageMa: 252, crisis: 'permian'
+      name: '极限求生', desc: '休眠抗干抗冻、逢雨即复生，赋予共生体极高的环境耐受力。',
+      effects: { cap_all: 1.1 }, stage: 'lichen_extreme', stageLabel: '极限求生', ageMa: 250
     },
     {
       id: 'lichen_spread', prereqs: ['lichen_extreme'], mix: 'dab',
-      name: '粉芽繁殖', desc: '随风播撒菌藻共生粉芽，迅速占领高山与极地。',
-      effects: { global: 1.05 }, stage: 'lichen_spread', stageLabel: '粉芽繁殖', ageMa: 120
+      name: '粉芽繁殖', desc: '随风播撒菌藻共生粉芽，迅速占领高山与极地（步入终阶前夜，触发【末日小行星撞击】）。',
+      effects: { global: 1.05 }, stage: 'lichen_spread', stageLabel: '粉芽繁殖', ageMa: 66
     },
     {
       id: 'leaf_lichenoid', prereqs: ['lichen_spread'], mix: 'dpab', isLeaf: true, species: 'lichenoid',
       name: '地衣族 · 石上先锋', desc: '从冰原到荒漠绝壁皆可安家的顽强共生先锋。',
-      effects: { cap_all: 1.06, rate_protein: 1.08 }, scene: 'map_early_land', ageMa: 40
+      effects: { cap_all: 1.06, rate_protein: 1.08 }, scene: 'map_early_land', ageMa: 20
     },
     {
       id: 'fungi_prototaxites', prereqs: ['fungi_land'], mix: 'pab',
-      name: '原杉藻巨柱', desc: '矗立志留纪大地的数米高巨型真菌柱（步入 Tier 3 进阶真菌构造）！',
+      name: '原杉藻巨柱', desc: '矗立志留纪大地的数米高巨型真菌柱（步入 Tier 3 进阶真菌构造，触发【全球大冰封】）！',
       effects: { cap_all: 1.08, rate_biomass: 1.08 }, stage: 'prototaxites', stageLabel: '原杉藻巨柱', ageMa: 420
     },
     {
@@ -932,23 +932,23 @@
       id: 'fungi_net', group: 'fungi_form', prereqs: ['fungi_woodrot'], mix: 'dpb',
       name: '地下大网', desc: '菌丝绵延数里与树根互联互通，通向菌网族。',
       effects: { cap_all: 1.1, global: 1.04, click: 0.9 }, pro: '整片林网一体', con: '避光蛰伏',
-      stage: 'fungi_net', stageLabel: '地下菌网', ageMa: 250
+      stage: 'fungi_net', stageLabel: '地下菌网', ageMa: 220
     },
     {
       id: 'fungi_cap', group: 'fungi_form', prereqs: ['fungi_woodrot'], mix: 'pab',
       name: '冒出伞盖', desc: '林下撑起无数巨型子实体播撒孢子云，通向伞菌族。',
       effects: { rate_biomass: 1.14, loot: 1.15, cap_all: 0.94 }, pro: '扩张迅猛', con: '子实体脆弱',
-      stage: 'mushroom', stageLabel: '伞菌', ageMa: 250
+      stage: 'mushroom', stageLabel: '伞菌', ageMa: 220
     },
     {
       id: 'net_dark', prereqs: ['fungi_net'], mix: 'dab',
-      name: '撞击后的黑暗', desc: '小行星撞击令大地陷入黑暗、古木成片倒伏——地下菌网迎来前所未有的腐木盛宴！',
-      effects: { rate_biomass: 1.1 }, stage: 'fungi_net_dark', stageLabel: '撞击后的黑暗', ageMa: 66, crisis: 'impact'
+      name: '撞击后的黑暗', desc: '步入终阶前夜触发【末日小行星撞击】——大地陷入黑暗、古木倒伏，地下菌网迎来腐木盛宴！',
+      effects: { rate_biomass: 1.1 }, stage: 'fungi_net_dark', stageLabel: '撞击后的黑暗', ageMa: 66
     },
     {
       id: 'cap_dark', prereqs: ['fungi_cap'], mix: 'dab',
-      name: '撞击后的黑暗', desc: '小行星撞击遮蔽天日，遍地倒木让蘑菇铺满整个大陆！',
-      effects: { rate_biomass: 1.1 }, stage: 'mushroom_dark', stageLabel: '撞击后的黑暗', ageMa: 66, crisis: 'impact'
+      name: '撞击后的黑暗', desc: '步入终阶前夜触发【末日小行星撞击】——尘埃遮蔽天日，遍地倒木让蘑菇铺满大陆！',
+      effects: { rate_biomass: 1.1 }, stage: 'mushroom_dark', stageLabel: '撞击后的黑暗', ageMa: 66
     },
     {
       id: 'leaf_mycelial', prereqs: ['net_dark'], mix: 'dpab', isLeaf: true, species: 'mycelial',
@@ -973,7 +973,7 @@
   };
   const EFFECT_DEFAULTS = { click_gene_base: 1 };
   const AUTO_COST_BASE0  = { gene: 2200, atp: 1550, biomass: 1300 };
-  const AUTO_COST_BASE10 = { gene: 165000, atp: 130000, biomass: 108000 };
+  const AUTO_COST_BASE10 = { gene: 165000, atp: 130000, biomass: 92000 };
   const TIER3_ENTRY_IDS = new Set([
     'tetrapod_land', 'mol_cephalopod', 'arth_sea', 'arth_land',
     'plant_vascular', 'kelp_float', 'fungi_prototaxites', 'lichen_rock'
@@ -1095,7 +1095,7 @@
     },
     {
       id: 'planetary_dominion', order: 5, name: '行星大陆 / 远洋霸主带', baseK: 1000000, sunlight: 1.0,
-      unlockHint: '渡过全球大冰封并在前沿带扩 K 达 N ≥ 290,000',
+      unlockHint: '渡过全球大冰封并突破终阶前夜关键节点（需先扩 K 达 N ≥ 290,000）',
       desc: '百万级优势种群遍布行星大陆与远洋，具备孕育高等智慧文明的种群基座。'
     }
   ];
@@ -1131,23 +1131,23 @@
     great_oxidation: {
       id: 'great_oxidation', order: 1, title: '大氧化毒潮', ageMa: 2450,
       scene: 'map_crisis_oxygen',
-      warnSec: 60, peakSec: 45, boomSec: 60,
-      reqArmorLv: 5, peakSuppress: 0.58,
+      warnSec: 60, peakSec: 55, boomSec: 60,
+      reqArmorLv: 5, peakSuppress: 0.72,
       targetRes: 'gene',
-      basePopDrain: 0.022, baseResDrain: 0.026,
+      basePopDrain: 0.032, baseResDrain: 0.038,
       warnDesc: '蓝藻释放的游离氧正推高大气 O₂ 浓度！O₂ 超过 4.0% 即按公式开始氧化压制，冲破 6.0% 爆发毒潮峰期——请速点「有氧呼吸」并加厚细胞膜（护甲基准 Lv.5）。',
-      peakDesc: '大气 O₂ 正从 6.0% 飙升至 16.0% 富氧稳态！未掌握「有氧呼吸」时压制与损血随 O₂ 浓度连续飙升；若遗传血包归零将触发 ×2.4 失能穿透！',
+      peakDesc: '大气 O₂ 正从 6.0% 飙升至 16.0% 富氧稳态！未掌握「有氧呼吸」时压制高达 -72% 且强力抽取遗传血包；若血包归零将触发 ×2.4 失能穿透！',
       boomTitle: '真核大爆发', boomRateMult: 2.0, boomCostMult: 0.88,
       boomDesc: '大气 O₂ 稳定于 16% 富氧新纪元！生态位空窗引爆真核大爆发（全产出 ×2.0、器官造价 -12%），元古宙大门开启！'
     },
     snowball_earth: {
       id: 'snowball_earth', order: 2, title: '全球大冰封', ageMa: 445,
       scene: 'map_crisis_snowball',
-      warnSec: 65, peakSec: 50, boomSec: 65,
-      reqArmorLv: 16, peakSuppress: 0.54,
+      warnSec: 65, peakSec: 60, boomSec: 65,
+      reqArmorLv: 22, peakSuppress: 0.58,
       targetRes: 'atp',
-      basePopDrain: 0.023, baseResDrain: 0.030,
-      warnDesc: '反照率失控令全球地表均温持续骤降！低于 +4.0°C 即开始低温代谢压制，跌破 0.0°C 全面冰封——请囤满 ATP 血包并备齐 Tier 2 抗寒护甲（基准 Lv.16）！',
+      basePopDrain: 0.026, baseResDrain: 0.044,
+      warnDesc: '反照率失控令全球地表均温持续骤降！低于 +4.0°C 即开始低温代谢压制，跌破 0.0°C 全面冰封——请囤满 ATP 血包并备齐抗寒护甲（本阶基准 Lv.22）！',
       peakDesc: '全球均温正下探 -38°C 极寒谷底再由火山温室回暖破冰！低温压制与 ATP 抽取随零下温差动态加剧；一旦 ATP 血包归零将触发 ×2.4 失温冻损与代谢僵直！',
       boomTitle: '寒武纪 / 古生代大爆发', boomRateMult: 2.2, boomCostMult: 0.85,
       boomDesc: '火山温室冲破 0°C 冰封线！融冰富矿浅海引爆生命大爆发（全产出 ×2.2、器官造价 -15%），全面迈向 Tier 3 霸主纪元！'
@@ -1155,11 +1155,11 @@
     cretaceous_impact: {
       id: 'cretaceous_impact', order: 3, title: '末日小行星撞击', ageMa: 66,
       scene: 'map_crisis_impact',
-      warnSec: 70, peakSec: 55, boomSec: 70,
-      reqArmorLv: 34, peakSuppress: 0.62,
+      warnSec: 70, peakSec: 60, boomSec: 70,
+      reqArmorLv: 38, peakSuppress: 0.64,
       targetRes: 'biomass',
-      basePopDrain: 0.023, baseResDrain: 0.034,
-      warnDesc: '直径十公里级小行星正沿撞击轨道逼近（38 万 km → 0 km）！请备齐 Tier 3 护甲（基准 Lv.34）、生物质血包与厚实种群 N 迎战撞击核冬。',
+      basePopDrain: 0.025, baseResDrain: 0.038,
+      warnDesc: '直径十公里级小行星正沿撞击轨道逼近（38 万 km → 0 km）！请备齐 Tier 3 护甲（本阶基准 Lv.38）、生物质血包与厚实种群 N 迎战撞击核冬。',
       peakDesc: '撞击抛射尘埃将遮蔽率推至 95% 后缓慢沉降至 15%！核冬压制与损血随尘埃遮蔽率实时演算；生物质归零触发 ×2.4 饥荒穿透！真菌享腐木狂欢、深海 -45%、翼龙 +35%。',
       boomTitle: '新生代霸主加冕', boomRateMult: 2.5, boomCostMult: 0.82,
       boomDesc: '大气尘埃沉降至 15% 以下，阳光重返大地！空旷生态位引爆新生代霸主加冕期（全产出 ×2.5、器官造价 -18%），冲刺 190 万种群觉醒文明！'
@@ -1263,8 +1263,46 @@
         name: '内共生线粒体',
         tag: '有氧供能',
         desc: '被收编的好氧内共生体，把游离氧转化为澎湃 ATP，大氧化毒潮伤害骤降！',
-        effectDesc: 'ATP +2.35/秒 · ATP 上限 +80（已原地升维）'
+        effectDesc: 'ATP +2.35/秒 · ATP 上限 +85（已原地升维）'
       };
+    }
+    if (def.id === 'sea_gill_circ') {
+      if (t.mam_cetacean || t.leaf_cetacean) {
+        return { name: '深潜肌红蛋白心肺', tag: '深水供能', desc: '超高浓度肌红蛋白与恒温循环系统，在低温深海依然维持澎湃 ATP 与生物质输出。', effectDesc: def.effectDesc };
+      }
+      if (t.bp_mollusc) {
+        return { name: '三心室蓝血鳃循环', tag: '深水供能', desc: '高效血蓝蛋白与多心室闭管循环，在低温深海依然维持澎湃 ATP 与生物质输出。', effectDesc: def.effectDesc };
+      }
+    }
+    if (def.id === 'sea_jet_mantle') {
+      if (t.bp_mollusc) {
+        return { name: '外套膜喷射肌囊', tag: '远洋拓殖', desc: '外套膜喷水推进横跨整片大洋，巨幅抬高远洋承载力 K 解除过载并扩张组织储量。', effectDesc: def.effectDesc };
+      }
+      if (t.mam_cetacean || t.leaf_cetacean) {
+        return { name: '流线尾鳍与巡航肌', tag: '远洋拓殖', desc: '强健尾鳍肌肉横跨整片大洋，巨幅抬高远洋承载力 K 解除过载并扩张组织储量。', effectDesc: def.effectDesc };
+      }
+      if (t.arth_sea || t.leaf_carcinid) {
+        return { name: '深海步足与泳足群', tag: '海床拓殖', desc: '强韧泳足与步足纵横陆架礁床，巨幅抬高远洋承载力 K 解除过载并扩张组织储量。', effectDesc: def.effectDesc };
+      }
+    }
+    if (def.id === 'sea_pressure_armor') {
+      if (t.mam_cetacean || t.leaf_cetacean) {
+        return { name: '深渊抗压鲸脂层', tag: '抗压·护甲', desc: '厚实高密度鲸脂锁温抗压，隔绝剧变表层海温稳稳渡过灭世撞击。', effectDesc: def.effectDesc };
+      }
+      if (t.arth_sea || t.leaf_carcinid) {
+        return { name: '矿化抗压重甲壳', tag: '抗压·护甲', desc: '多层碳酸钙与几丁质重甲隔绝深海高压与寒潮，稳稳渡过灭世撞击。', effectDesc: def.effectDesc };
+      }
+      if (t.bp_mollusc) {
+        return { name: '深海抗压真皮膜', tag: '抗压·护甲', desc: '致密弹性真皮与抗压胶原网无惧深海剧变与极寒，稳稳渡过灭世撞击。', effectDesc: def.effectDesc };
+      }
+    }
+    if (def.id === 'sea_ganglion_hub') {
+      if (t.bp_mollusc) {
+        return { name: '环食管腕足智脑', tag: '深海智脑', desc: '主脑与分布式腕足神经节高度协同，精密操弄工具加速深海智慧觉醒。', effectDesc: def.effectDesc };
+      }
+      if (t.mam_cetacean || t.leaf_cetacean) {
+        return { name: '回声定位脑中枢', tag: '深海智脑', desc: '高度折叠的听觉皮层与跨洋回声定位中枢加速海洋声学智慧觉醒。', effectDesc: def.effectDesc };
+      }
     }
     if (def.id === 'plt_xylem' && (t.plant_kelp || t.leaf_laminarian)) {
       return {

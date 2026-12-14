@@ -64,12 +64,13 @@
     return true;
   }
 
-  function estimateEtaSeconds(state, cost, rates) {
+  function estimateEtaSeconds(state, cost, rates, caps) {
     if (!cost) return 0;
     let maxSec = 0;
     for (const [k, v] of Object.entries(cost)) {
       const have = (state.res && state.res[k]) || 0;
       if (have >= v) continue;
+      if (caps && caps[k] !== undefined && caps[k] > 0 && v > caps[k] + 1e-6) return -2;
       const r = (rates && rates[k]) || 0;
       if (r <= 0.0001) return null;
       const s = (v - have) / r;
@@ -306,19 +307,30 @@
         .filter(d => F.isEvoStructUnlocked(ev, d))
         .map(d => {
           const disp = DATA.getStructureDisplayForEvo(d, ev);
+          let effectDesc = disp.effectDesc;
+          if (d.id === 'lipid_membrane') {
+            if (!unlocked.atp && !unlocked.biomass) {
+              effectDesc = '遗传上限 +58 · 抗逆护甲 +1';
+            } else if (unlocked.atp && !unlocked.biomass) {
+              effectDesc = '遗传/ATP 上限 +58/+36 · 抗逆护甲 +1';
+            } else {
+              effectDesc = '全储备上限 +58/+36/+36 · 抗逆护甲 +1';
+            }
+          }
           const cost = F.getEvoStructCost(state, d.id);
           return {
             id: d.id,
             name: disp.name,
             tag: disp.tag,
             desc: disp.desc,
-            effectDesc: disp.effectDesc,
+            effectDesc,
             count: (ev.structs && ev.structs[d.id]) || 0,
             effScale: F.getEvoStructScale(state, d),
             cost,
             affordable: canAfford(state, cost, true)
           };
         });
+      const hasCarryOrganUnlocked = DATA.EVO_STRUCTURES.some(d => d.carryPct && F.isEvoStructUnlocked(ev, d));
 
       const solidifiedStructs = DATA.EVO_STRUCTURES
         .filter(d => d.realm !== st.tierInfo.realm && ((ev.structs && ev.structs[d.id]) || 0) > 0)
@@ -432,12 +444,24 @@
         return { id: nid, name: nd ? nd.name : nid, isFork: !!(nd && nd.group), isLeaf: !!(nd && nd.isLeaf) };
       });
 
+      const prestigeVisible = !!(state.prestige && (state.prestige.resets > 0 || state.prestige.embers > 0));
+      const crisprShop = prestigeVisible ? DATA.CRISPR_UPGRADES.map(u => {
+        const lv = (state.prestige && state.prestige.crispr && state.prestige.crispr[u.id]) || 0;
+        return {
+          id: u.id, name: u.name, desc: u.desc, level: lv, maxLevel: u.maxLevel,
+          nextCost: lv < u.maxLevel ? u.costs[lv] : null,
+          affordable: lv < u.maxLevel && ((state.prestige && state.prestige.embers) || 0) >= u.costs[lv]
+        };
+      }) : [];
+
       return {
         schemaVersion: SCHEMA_VERSION,
         era: 0,
         eraName: DATA.ERAS[0].name,
         simTime: Math.floor(state.simTime),
+        prestigeVisible,
         prestige: state.prestige,
+        crisprShop,
         evolution: {
           step: Object.keys(et).length,
           ageMa: Math.round(st.ageMa * 10) / 10,
@@ -456,10 +480,12 @@
           crowdingState: st.crowdingState,
           crowdingLabel: st.crowdingLabel,
           crowdingMult: st.crowdingMult,
+          hasCarryOrganUnlocked,
           popGrowthPerSec: st.popGrowthPerSec,
           popMetabolicMult: st.popMetabolicMult,
           popCapMult: st.popCapMult,
           biomes: st.biomes,
+          biomesTotal: DATA.EVO_BIOMES.length,
           biosphere: st.biosphere,
           cataclysm,
           completedCataclysms,
@@ -523,7 +549,7 @@
           generalCap: (computed.storagePool.generalCaps && computed.storagePool.generalCaps[r.id]) || 0,
           allocatedVol: computed.storagePool.allocatedVol[r.id] || 0,
           allocWeight: (computed.storagePool.allocWeights && computed.storagePool.allocWeights[r.id] !== undefined)
-            ? computed.storagePool.allocWeights[r.id] : 2,
+            ? computed.storagePool.allocWeights[r.id] : 0,
           rate,
           fullEta,
           breakdown: computed.breakdown[r.id] || [],
@@ -549,12 +575,14 @@
       .filter(jb => isJobVisible(state, jb))
       .map(jb => {
         const cdef = DATA.CLASS_BY_ID && DATA.CLASS_BY_ID[jb.classId];
-        const cname = cdef ? (isAq && cdef.oceanName ? cdef.oceanName : cdef.name) : jb.classId;
+        const classLabel = cdef
+          ? (isAq ? (cdef.oceanShortLabel || (cdef.oceanName || '').slice(0, 2)) : (cdef.shortLabel || (cdef.name || '').slice(0, 2)))
+          : jb.classId;
         return {
           id: jb.id,
           name: DATA.getJobName(jb.id, isAq),
           classId: jb.classId,
-          classLabel: cname.slice(0, 2),
+          classLabel,
           workers: (state.jobs && state.jobs[jb.id]) || 0,
           cap: computed.popInfo.jobCaps[jb.id] || 0
         };
@@ -568,7 +596,7 @@
       .filter(bld => isBuildingVisible(state, bld))
       .map(bld => {
         const cost = F.getBuildingCost(state, bld.id, profile, computed.civic, computed.social);
-        const ev = DATA.getBuildingEvolutionInfo(bld, t);
+        const ev = DATA.getBuildingEvolutionInfo(bld, t, isAq);
         const effScale = Math.max(1.12, bld.costScale + ev.creepDelta + profile.mods.costScaleDelta + PRESTIGE.getCreepDelta(state.prestige));
         const reqNode = bld.reqSurveyNode ? DATA.SURVEY_NODE_BY_ID[bld.reqSurveyNode] : null;
         const surveyMet = !bld.reqSurveyNode || (state.discoveredNodes || []).includes(bld.reqSurveyNode);
@@ -579,7 +607,7 @@
           zone: bld.zone,
           era: bld.era,
           name: DATA.getBuildingName(bld.id, t, isAq),
-          desc: bld.desc,
+          desc: DATA.getBuildingDesc(bld.id, isAq),
           count: b[bld.id] || 0,
           evoLevel: ev.evoLevel,
           evoNotes: ev.notes,
@@ -589,7 +617,7 @@
           surveyMet,
           cost,
           affordable: surveyMet && canAfford(state, cost, false),
-          eta: estimateEtaSeconds(state, cost, rates)
+          eta: estimateEtaSeconds(state, cost, rates, caps)
         };
       });
 
@@ -606,10 +634,10 @@
           domain: tk.domain,
           domainName: DATA.SPECIMEN_BY_ID[tk.domain].domainName,
           name: DATA.getTechName(tk.id, isAq),
-          eff: tk.eff,
+          eff: DATA.getTechEff(tk.id, isAq),
           cost,
           affordable: canAfford(state, cost, false),
-          eta: estimateEtaSeconds(state, cost, rates),
+          eta: estimateEtaSeconds(state, cost, rates, caps),
           breakthroughPct: Math.round(disc * 100),
           canBreakthrough: !!cost.knowledge && specHave >= 1 && disc < 0.45
         };
@@ -790,7 +818,7 @@
           .map(r => ({
             id: r.id,
             name: isAq ? r.oceanName : r.name,
-            desc: r.desc
+            desc: (isAq && r.oceanDesc) ? r.oceanDesc : r.desc
           }))
       }));
 
@@ -800,14 +828,17 @@
       webSynergyPct: Math.round((computed.web.synergyMult - 1) * 100),
       webLinks: computed.web.links,
       wasteLoadVol: computed.web.wasteLoadVol,
+      wasteOverflow: ['ash', 'slag', 'tar']
+        .filter(wid => computed.web.wasteOverflow && computed.web.wasteOverflow[wid])
+        .map(wid => DATA.getResName(wid, isAq)),
       domains: DATA.ECO_DOMAINS.map(d => ({
         id: d.id,
         name: isAq ? d.oceanName : d.name,
         value: Math.round((state.eco && state.eco[d.id]) || 80),
         deltaPerMin: Math.round((computed.ecoDelta[d.id] || 0) * 60 * 10) / 10,
         zone: computed.ecoM.zones[d.id],
-        greenDesc: d.greenDesc,
-        redDesc: d.redDesc
+        greenDesc: (isAq && d.oceanGreenDesc) ? d.oceanGreenDesc : d.greenDesc,
+        redDesc: (isAq && d.oceanRedDesc) ? d.oceanRedDesc : d.redDesc
       })),
       processSlots
     } : { unlocked: false };
@@ -815,15 +846,16 @@
     // 10. 支柱 ④ 实时市场、动态商帮契约 & 周边城邦实体派驻设施（驻外商馆 / 联合学社 / 快掠）
     const tradeUnlocked = !!t.barter_law;
     const corridorsUnlocked = !!t.river_port;
+    const msDef = state.marketShift ? DATA.MARKET_SHIFT_BY_ID[state.marketShift.id] : null;
     const trade = tradeUnlocked ? {
       unlocked: true,
       corridorsUnlocked,
       noMarketBuy: !!(state.challenges && state.challenges.no_market_buy),
-      marketShift: state.marketShift ? {
-        name: DATA.MARKET_SHIFT_BY_ID[state.marketShift.id].name,
-        res: DATA.MARKET_SHIFT_BY_ID[state.marketShift.id].res,
-        resName: DATA.getResName(DATA.MARKET_SHIFT_BY_ID[state.marketShift.id].res, isAq),
-        priceMult: DATA.MARKET_SHIFT_BY_ID[state.marketShift.id].priceMult,
+      marketShift: msDef ? {
+        name: (isAq && msDef.oceanName) ? msDef.oceanName : msDef.name,
+        res: msDef.res,
+        resName: DATA.getResName(msDef.res, isAq),
+        priceMult: msDef.priceMult,
         ttl: Math.ceil(state.marketShift.ttl || 0)
       } : null,
       maxActiveContracts: computed.maxActiveContracts,
@@ -868,7 +900,7 @@
           return {
             id: odef.id,
             name: isAq ? odef.oceanName : odef.name,
-            desc: odef.desc,
+            desc: (isAq && odef.oceanDesc) ? odef.oceanDesc : odef.desc,
             built,
             techMet,
             reqTechName: odef.unlockTech ? DATA.getTechName(odef.unlockTech, isAq) : null,
@@ -876,6 +908,9 @@
             affordable: !built && techMet && canAfford(state, cost, false)
           };
         });
+        const unifyLockHint = (!ps.unified && ps.influence >= 100 && !t.corridor_hegemony)
+          ? `影响力已满 100%，研发「${DATA.getTechName('corridor_hegemony', isAq)}」后即可一统并入`
+          : null;
         return {
           id: p.id,
           name: isAq ? p.oceanName : p.name,
@@ -886,7 +921,8 @@
           unifyGold: p.unifyGold,
           canUnify: !!t.corridor_hegemony && !ps.unified && ps.influence >= 100,
           canBuyout: !!t.corridor_hegemony && !ps.unified && (state.res.gold || 0) >= p.unifyGold && ps.influence >= 50,
-          unifyBonusDesc: p.unifyBonusDesc,
+          unifyLockHint,
+          unifyBonusDesc: (isAq && p.oceanUnifyBonusDesc) ? p.oceanUnifyBonusDesc : p.unifyBonusDesc,
           raidCd: Math.ceil(ps.raidCd || 0),
           estWinChance
         };
@@ -898,6 +934,7 @@
     const governance = governanceUnlocked ? {
       unlocked: true,
       classesUnlocked: computed.social.unlocked,
+      petitionPressurePct: Math.round(state.petitionPressure || 0),
       taxUnlocked: !!t.coinage_bank,
       taxRate: state.taxRate || 15,
       regimeId: state.regime || 'tribal_council',
@@ -916,17 +953,41 @@
         .map(ch => ({
           id: ch.id,
           domain: ch.domain,
-          name: ch.name,
-          desc: ch.desc,
+          name: (isAq && ch.oceanName) ? ch.oceanName : ch.name,
+          desc: (isAq && ch.oceanDesc) ? ch.oceanDesc : ch.desc,
           equipped: (state.equippedCharters || []).includes(ch.id)
         })),
-      activeResonances: computed.civic.resonances.map(r => ({ id: r.id, name: r.name, desc: r.desc })),
+      activeResonances: computed.civic.resonances.map(r => ({
+        id: r.id,
+        name: r.name,
+        desc: (isAq && r.oceanDesc) ? r.oceanDesc : r.desc
+      })),
+      resonanceHints: DATA.CHARTER_RESONANCES
+        .filter(resDef => resDef.pair.some(cid => {
+          const cd = DATA.CHARTER_BY_ID[cid];
+          return cd && (!cd.unlockTech || t[cd.unlockTech]);
+        }))
+        .map(resDef => {
+          const active = computed.civic.resonances.some(ar => ar.id === resDef.id);
+          const pairLabels = resDef.pair.map(cid => {
+            const cd = DATA.CHARTER_BY_ID[cid];
+            const unlocked = cd && (!cd.unlockTech || t[cd.unlockTech]);
+            return unlocked ? ((isAq && cd.oceanName) ? cd.oceanName : cd.name) : '???（待解锁法典）';
+          });
+          return {
+            id: resDef.id,
+            name: resDef.name,
+            desc: (isAq && resDef.oceanDesc) ? resDef.oceanDesc : resDef.desc,
+            active,
+            pairLabels
+          };
+        }),
       decrees: DATA.DECREES
         .filter(d => !d.unlockTech || t[d.unlockTech])
         .map(d => ({
           id: d.id,
-          name: d.name,
-          desc: d.desc,
+          name: (isAq && d.oceanName) ? d.oceanName : d.name,
+          desc: (isAq && d.oceanDesc) ? d.oceanDesc : d.desc,
           activeLeft: Math.ceil((state.decreeActive && state.decreeActive[d.id]) || 0),
           cooldownLeft: Math.ceil((state.decreeCooldown && state.decreeCooldown[d.id]) || 0),
           affordable: !d.cost || canAfford(state, d.cost, false)
@@ -948,12 +1009,12 @@
           id: p.id,
           kind: p.kind,
           name: isAq ? p.oceanName : p.name,
-          desc: p.desc,
+          desc: (isAq && p.oceanDesc) ? p.oceanDesc : p.desc,
           rank: ps.rank,
           maxRank: p.maxRank,
           pct: ps.pct,
           maxed,
-          rankBonusDesc: p.rankBonusDesc,
+          rankBonusDesc: (isAq && p.oceanRankBonusDesc) ? p.oceanRankBonusDesc : p.rankBonusDesc,
           wonderDiscountPct,
           cost1, affordable1: !maxed && canAfford(state, cost1, false),
           cost10, affordable10: !maxed && canAfford(state, cost10, false),
@@ -970,6 +1031,7 @@
       era: state.era,
       eraName: isAq ? DATA.ERAS[state.era].oceanName : DATA.ERAS[state.era].name,
       simTime: Math.floor(state.simTime),
+      civTime: Math.floor(state.civTime || 0),
       day: state.day || 1,
       year: state.year || 1,
       season: isAq ? computed.morale.season.oceanName : computed.morale.season.name,
@@ -1031,6 +1093,7 @@
     isBuildingVisible,
     isJobVisible,
     canAfford,
+    estimateEtaSeconds,
     computeVisualSnapshot,
     computeUISnapshot
   };

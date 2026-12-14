@@ -74,6 +74,7 @@
       version: 3,
       era: startAtEra1 ? 1 : 0,
       simTime: 0,
+      civTime: 0,
       rngState: (seed ^ 0x5A17) >>> 0,
       origin,
       prestige,
@@ -122,7 +123,7 @@
       surveyRunning: false,
       surveyProgress: 0,
 
-      // 支柱 ② 通用仓库滑条分配权重（每大宗物资 0..10，默认 2）
+      // 支柱 ② 通用仓库滑条分配权重（每大宗物资 0..10；废料默认 0）
       warehouseAlloc: {},
 
       // 支柱 ③ 产业网与三域生态
@@ -145,7 +146,8 @@
       decreeActive: {},
       decreeCooldown: {},
       classDrift: { labor: 0, artisan: 0, merchant: 0, scholar: 0 },
-      petitionCooldown: 40,
+      petitionCooldown: 20,
+      petitionPressure: 0,
       activeEvent: null,
 
       // 分期工程
@@ -215,6 +217,18 @@
       }
     }
 
+    _clampResToCaps() {
+      const s = this.state;
+      if (s.era < 1) return;
+      const profile = this._cachedProfile || DATA.computeTraitProfile(s.origin);
+      const comp = F.computeRates(s, profile);
+      for (const r of DATA.BASE_RESOURCES) {
+        if (!F.isBaseResUnlocked(s, r)) continue;
+        const cap = comp.caps[r.id] || 0;
+        if ((s.res[r.id] || 0) > cap) s.res[r.id] = cap;
+      }
+    }
+
     getProfile() { return this._cachedProfile; }
     getComputed() { return this._cachedComputed; }
 
@@ -237,6 +251,12 @@
       this.state = Object.assign(fresh, JSON.parse(JSON.stringify(raw)));
       this.state.prestige = PRESTIGE.sanitizePrestige(this.state.prestige);
       this.state.origin = DATA.normalizeOrigin(this.state.origin);
+      if (typeof this.state.civTime !== 'number' || !isFinite(this.state.civTime)) {
+        this.state.civTime = this.state.era >= 1 ? (this.state.simTime || 0) : 0;
+      }
+      if (typeof this.state.petitionPressure !== 'number' || !isFinite(this.state.petitionPressure)) {
+        this.state.petitionPressure = 0;
+      }
       if (this.state.evo) {
         this.state.evo.structs = Object.assign({}, fresh.evo.structs, this.state.evo.structs || {});
         this.state.evo.unlockedRes = Object.assign({}, fresh.evo.unlockedRes, this.state.evo.unlockedRes || {});
@@ -420,10 +440,11 @@
           bio.dustPct = Math.max(0, bio.dustPct - 1.2 * dt);
         }
 
-        // 3. 3 大核心生物资源实时净变化（含峰期真实消耗，严格封顶非负）
+        // 3. 3 大核心生物资源实时净变化（含峰期真实消耗，严格封顶非负；若种群跌落缩容亦即时同步封顶）
+        const effCaps = ev.pop < prevPop ? F.computeEvoStats(s).caps : st.caps;
         for (const r of DATA.EVO_RESOURCES) {
           if (!unlocked[r.id]) continue;
-          const cap = st.caps[r.id] || r.baseCap;
+          const cap = effCaps[r.id] || r.baseCap;
           ev[r.id] = F.clamp((ev[r.id] || 0) + (st.rates[r.id] || 0) * dt, 0, cap);
         }
 
@@ -474,8 +495,8 @@
           } else {
             // boom 生态位填充期
             ev.cataclysm.remainingSec -= dt;
-            if (ev.cataclysm.id === 'snowball_earth') bio.globalTempC = Math.min(17.0, bio.globalTempC + 0.32 * dt);
-            if (ev.cataclysm.id === 'cretaceous_impact') bio.dustPct = Math.max(0, bio.dustPct - 0.30 * dt);
+            if (ev.cataclysm.id === 'snowball_earth') bio.globalTempC = Math.min(17.0, bio.globalTempC + 0.36 * dt);
+            if (ev.cataclysm.id === 'cretaceous_impact') bio.dustPct = Math.max(0, bio.dustPct - 1.2 * dt);
             if (ev.cataclysm.remainingSec <= 0) advancePhase = true;
           }
 
@@ -536,11 +557,13 @@
 
       // ---------- Era 1–3 文明步进 ----------
       const profile = this._cachedProfile || DATA.computeTraitProfile(s.origin);
+      const isAq = !!profile.isAquatic;
       const comp = F.computeRates(s, profile);
       s.webIntegrity = comp.web.integrity;
 
-      // 1. 日历与天气推进
-      const totalDays = Math.floor(s.simTime / DATA.SECONDS_PER_DAY) + 1;
+      // 1. 日历与天气推进（独立使用 civTime，确保 Era 0 觉醒进 Era 1 必从第 1 年春第 1 天起算）
+      s.civTime = (s.civTime || 0) + dt;
+      const totalDays = Math.floor(s.civTime / DATA.SECONDS_PER_DAY) + 1;
       s.day = ((totalDays - 1) % DATA.DAYS_PER_SEASON) + 1;
       s.seasonIdx = Math.floor((totalDays - 1) / DATA.DAYS_PER_SEASON) % 4;
       s.year = Math.floor((totalDays - 1) / (DATA.DAYS_PER_SEASON * 4)) + 1;
@@ -608,10 +631,18 @@
         if (s.nodeLevels[picked.id] === undefined) s.nodeLevels[picked.id] = 0;
         const specId = (picked.id === 'fertile_river_valley' || picked.id === 'fossil_bed') ? 'bio' : 'geo';
         s.specimens[specId] = Math.min(25, (s.specimens[specId] || 0) + (isFar ? 0.75 : 0.45));
-        const nName = profile.isAquatic ? picked.oceanName : picked.name;
-        const unlockBlds = (picked.unlocksBuildings || [])
-          .map(bid => DATA.getBuildingName(bid, s.techs, profile.isAquatic));
-        const unlockMsg = unlockBlds.length > 0 ? `，已解锁主城蓝图【${unlockBlds.join('、')}】` : '';
+        const nName = isAq ? picked.oceanName : picked.name;
+        const readyBlds = [];
+        const pendingBlds = [];
+        for (const bid of (picked.unlocksBuildings || [])) {
+          const bdef = DATA.BUILDING_BY_ID[bid];
+          const bName = DATA.getBuildingName(bid, s.techs, isAq);
+          if (bdef && (!bdef.unlockTech || s.techs[bdef.unlockTech])) readyBlds.push(bName);
+          else pendingBlds.push(bName);
+        }
+        let unlockMsg = '';
+        if (readyBlds.length > 0) unlockMsg += `，已解锁主城蓝图【${readyBlds.join('、')}】`;
+        if (pendingBlds.length > 0) unlockMsg += `，已满足【${pendingBlds.join('、')}】地形前置（待研发对应科技后解锁）`;
         const crewMsg = isFar ? `（${picked.exploreCrew} 名探险队员已安全归队）` : '';
         this._log(`【地形探明 · Lv.0 待开发】发现「${nName}」${crewMsg}${unlockMsg}；投入开发资金升至 Lv.1 或直升 Lv.2 后即可派驻开采小队！`);
         this._emitAudio('survey_discovered', { nodeId: picked.id, zoneType: picked.zoneType });
@@ -644,7 +675,8 @@
           const prev = s.eco[d];
           s.eco[d] = F.clamp(prev + (comp.ecoDelta[d] || 0) * dt, 8, 100);
           if (prev >= 40 && s.eco[d] < 40) {
-            this._log(`【生态红线告警】${DATA.ECO_DOMAIN_BY_ID[d].name}跌入红区（${Math.round(s.eco[d])}），建议切换闭环工艺或建设复育设施！`);
+            const dName = isAq ? DATA.ECO_DOMAIN_BY_ID[d].oceanName : DATA.ECO_DOMAIN_BY_ID[d].name;
+            this._log(`【生态红线告警】${dName}跌入红区（${Math.round(s.eco[d])}），建议切换闭环工艺或建设复育设施！`);
             this._emitAudio('eco_alert', { domain: d });
           }
         }
@@ -670,7 +702,7 @@
         s.activeContracts = s.activeContracts.filter(c => {
           c.ttl -= dt;
           if (c.ttl <= 0) {
-            this._log(`【商帮契约】订单（${DATA.getResName(c.reqRes, profile.isAquatic)} ×${c.reqAmt}）已逾期失效。`);
+            this._log(`【商帮契约】订单（${DATA.getResName(c.reqRes, isAq)} ×${c.reqAmt}）已逾期失效。`);
             return false;
           }
           return true;
@@ -697,10 +729,14 @@
         }
       }
 
-      // 8. 支柱 ⑤ 紧急法令计时、阶级满意度缓归、以及真实阶级请愿事件触发
+      // 8. 支柱 ⑤ 紧急法令计时、阶级满意度缓归、以及真实阶级请愿压力推进
+      let capChanged = false;
       for (const did of Object.keys(s.decreeActive)) {
         s.decreeActive[did] = Math.max(0, s.decreeActive[did] - dt);
-        if (s.decreeActive[did] <= 0) delete s.decreeActive[did];
+        if (s.decreeActive[did] <= 0) {
+          delete s.decreeActive[did];
+          if (did === 'emergency_storage') capChanged = true;
+        }
       }
       for (const did of Object.keys(s.decreeCooldown)) {
         s.decreeCooldown[did] = Math.max(0, s.decreeCooldown[did] - dt);
@@ -710,15 +746,20 @@
         if (s.classDrift[cid]) s.classDrift[cid] *= Math.pow(0.992, dt);
       }
       if (comp.social.unlocked && !s.activeEvent) {
-        s.petitionCooldown -= dt;
-        if (s.petitionCooldown <= 0) {
-          const tenseClasses = Object.values(comp.social.classes).filter(c => c.tense);
-          if (tenseClasses.length > 0) {
-            this._triggerClassPetition(tenseClasses[0], profile);
-            s.petitionCooldown = 140;
-          } else {
-            s.petitionCooldown = 45;
+        s.petitionCooldown = Math.max(0, (s.petitionCooldown || 0) - dt);
+        const tenseClasses = Object.values(comp.social.classes).filter(c => c.tense);
+        if (tenseClasses.length > 0) {
+          tenseClasses.sort((a, b) => a.approval - b.approval);
+          if (s.petitionCooldown <= 0) {
+            s.petitionPressure = Math.min(100, (s.petitionPressure || 0) + (100 / 28) * dt);
+            if (s.petitionPressure >= 100) {
+              this._triggerClassPetition(tenseClasses[0], profile);
+              s.petitionCooldown = 25;
+              s.petitionPressure = 0;
+            }
           }
+        } else {
+          s.petitionPressure = Math.max(0, (s.petitionPressure || 0) - 5 * dt);
         }
       }
 
@@ -733,6 +774,7 @@
           this._buildImmediate(nextId, profile, comp);
         }
       }
+      if (capChanged) this._clampResToCaps();
     }
 
     _reconcilePopulationCrew() {
@@ -794,41 +836,53 @@
         rewardGold,
         rewardBonusRes,
         rewardBonusAmt,
-        ttl: 180
+        ttl: 300
       });
     }
 
     _triggerClassPetition(cls, profile) {
+      const isAq = !!(profile && profile.isAquatic);
+      const foodWord = isAq ? '藻贝' : '粮';
+      const goldWord = isAq ? '珠贝' : '金';
+      const atmoWord = isAq ? '溶氧平衡' : '大气';
       const map = {
         labor: {
           title: `${cls.name}联名陈情`,
-          desc: '高强度采掘或偏高税率令基层劳工疲惫不堪，请愿团提出了两条折中方案：',
+          desc: isAq
+            ? '高强度采掘或偏高税率令基层采工疲惫不堪，请愿团提出了两条折中方案：'
+            : '高强度采掘或偏高税率令基层劳工疲惫不堪，请愿团提出了两条折中方案：',
           options: [
-            { id: 'relief', label: '拨粮减负（耗 60 粮，劳工满意 +16，生态恢复 +8）' },
-            { id: 'enforce', label: '维持配额（劳工满意 -4，短期采掘维持全速）' }
+            { id: 'relief', label: `拨${foodWord}减负（耗 60 ${foodWord}，${cls.shortLabel || '劳工'}满意 +16，生态恢复 +8）` },
+            { id: 'enforce', label: `维持配额（${cls.shortLabel || '劳工'}满意 -4，短期采掘维持全速）` }
           ]
         },
         artisan: {
           title: `${cls.name}闭环工艺倡议`,
-          desc: '工匠行会抗议废渣滞留与炉况失衡，请求拨款优化工坊设施：',
+          desc: isAq
+            ? '技师行会抗议沉渣滞留与热泉压差失衡，请求拨款优化礁坊设施：'
+            : '工匠行会抗议废渣滞留与炉况失衡，请求拨款优化工坊设施：',
           options: [
-            { id: 'relief', label: '拨款技改（耗 120 金，工匠满意 +16，获地矿样本 +1）' },
-            { id: 'enforce', label: '暂缓技改（工匠满意 -4，保留国库现金）' }
+            { id: 'relief', label: `拨款技改（耗 120 ${goldWord}，${cls.shortLabel || '工匠'}满意 +16，获地矿样本 +1）` },
+            { id: 'enforce', label: `暂缓技改（${cls.shortLabel || '工匠'}满意 -4，保留国库储备）` }
           ]
         },
         merchant: {
           title: `${cls.name}商税请愿`,
-          desc: '商帮与城邦市民认为当前税负与管制偏严，请求扶持商贸：',
+          desc: isAq
+            ? '洋商与城礁市民认为当前税负与管制偏严，请求扶持洋流商贸：'
+            : '商帮与城邦市民认为当前税负与管制偏严，请求扶持商贸：',
           options: [
-            { id: 'relief', label: '发放通商凭引（降税 3%，商贾满意 +16，获社会样本 +1）' },
-            { id: 'enforce', label: '坚守国库税率（商贾满意 -4）' }
+            { id: 'relief', label: `发放通商凭引（降税 3%，${cls.shortLabel || '商贾'}满意 +16，获社会样本 +1）` },
+            { id: 'enforce', label: `坚守国库税率（${cls.shortLabel || '商贾'}满意 -4）` }
           ]
         },
         scholar: {
-          title: `${cls.name}晴空与经费上书`,
-          desc: '观象台与书院学者联名上书，反映大气烟尘或经费紧张影响了实证研究：',
+          title: `${cls.name}${isAq ? '清流与经费上书' : '晴空与经费上书'}`,
+          desc: isAq
+            ? '观测塔与铭典学者联名上书，反映热排浊流或经费紧张影响了实证研究：'
+            : '观象台与书院学者联名上书，反映大气烟尘或经费紧张影响了实证研究：',
           options: [
-            { id: 'relief', label: '拨付学社专款（耗 140 金，学者满意 +16，获工程样本 +1、大气 +8）' },
+            { id: 'relief', label: `拨付学社专款（耗 140 ${goldWord}，学者满意 +16，获工程样本 +1、${atmoWord} +8）` },
             { id: 'enforce', label: '暂缓专款（学者满意 -4）' }
           ]
         }
@@ -978,9 +1032,20 @@
         if (s.era !== 0) return { ok: false, reason: '已处于文明阶段' };
         this._enterEra1WithOrigin(action.speciesId || 'homo_sapiens', action.habitat, action.planetAffixId);
         res = { ok: true, speciesId: s.origin.speciesId };
+      } else if (type === 'buy_crispr') {
+        const out = PRESTIGE.buyCrisprUpgrade(s.prestige, action.upgradeId);
+        if (!out.ok) return out;
+        s.prestige = out.prestige;
+        this._log(`【CRISPR 基因改造】升级「${DATA.CRISPR_BY_ID[action.upgradeId].name}」至 Lv.${out.newLevel}！`);
+        res = { ok: true, newLevel: out.newLevel };
+      } else if (type === 'set_challenges') {
+        s.challenges = Object.assign({}, action.challenges || {});
+        res = { ok: true };
       } else if (s.era >= 1) {
         // ---------- Era 1–3 动作 ----------
         const profile = this._cachedProfile;
+        const isAq = !!(profile && profile.isAquatic);
+        const goldWord = isAq ? '珠贝' : '金币';
         const comp = this._cachedComputed;
 
         if (type === 'gather') {
@@ -997,6 +1062,11 @@
           const maxQ = (2 + (profile.mods.queueCapBonus || 0) + PRESTIGE.getQueueBonus(s.prestige)) * PRESTIGE.getQueueMult(s.prestige);
           const bld = DATA.BUILDING_BY_ID[action.buildingId];
           if (!bld || !VIS.isBuildingVisible(s, bld)) return { ok: false, reason: '建筑未解锁' };
+          if (bld.reqSurveyNode && !(s.discoveredNodes || []).includes(bld.reqSurveyNode)) {
+            const nd = DATA.SURVEY_NODE_BY_ID[bld.reqSurveyNode];
+            const nName = nd ? (isAq ? nd.oceanName : nd.name) : bld.reqSurveyNode;
+            return { ok: false, reason: `须先在【地形探索】探明「${nName}」再加入队列` };
+          }
           if (s.buildQueue.length >= maxQ) return { ok: false, reason: `队列已满 (${maxQ})` };
           s.buildQueue.push(action.buildingId);
           res = { ok: true };
@@ -1032,11 +1102,11 @@
           const cost = F.getTechCost(s, tk.id, profile, comp.civic);
           if (!this._payCost(cost, false)) return { ok: false, reason: '资源或知识不足' };
           s.techs[tk.id] = true;
-          this._log(`【科技突破】完成「${DATA.getTechName(tk.id, profile.isAquatic)}」：${tk.eff}`);
+          this._log(`【科技突破】完成「${DATA.getTechName(tk.id, isAq)}」：${DATA.getTechEff(tk.id, isAq)}`);
           this._emitAudio('tech_researched', { techId: tk.id });
           if (tk.advancesEra && tk.advancesEra > s.era) {
             s.era = tk.advancesEra;
-            this._log(`【时代跃迁】文明正式步入 Era ${s.era} · ${profile.isAquatic ? DATA.ERAS[s.era].oceanName : DATA.ERAS[s.era].name}！`);
+            this._log(`【时代跃迁】文明正式步入 Era ${s.era} · ${isAq ? DATA.ERAS[s.era].oceanName : DATA.ERAS[s.era].name}！`);
             this._emitAudio('era_advance', { era: s.era });
           }
           res = { ok: true, era: s.era };
@@ -1051,7 +1121,7 @@
           s.specimens[dom] -= 1;
           s.techBreakthroughs[tk.id] = Math.min(0.45, curDisc + addDisc);
           s.stats.specimensUsed += 1;
-          this._log(`【实证破壁】消耗 1 份${DATA.SPECIMEN_BY_ID[dom].name}，削减「${DATA.getTechName(tk.id, profile.isAquatic)}」知识门槛！`);
+          this._log(`【实证破壁】消耗 1 份${DATA.SPECIMEN_BY_ID[dom].name}，削减「${DATA.getTechName(tk.id, isAq)}」知识门槛！`);
           res = { ok: true, discount: s.techBreakthroughs[tk.id] };
         } else if (type === 'specimen_archive') {
           if (!s.techs.clay_archive) return { ok: false, reason: '需先研发泥板刻录档案馆' };
@@ -1080,9 +1150,9 @@
           if (s.discoveredNodes.includes(targetNode.id)) return { ok: false, reason: '该地形已探明' };
           if (targetNode.unlockTech && !s.techs[targetNode.unlockTech]) {
             const tk = DATA.TECH_BY_ID[targetNode.unlockTech];
-            return { ok: false, reason: `需先研发「${tk ? DATA.getTechName(tk.id, profile.isAquatic) : targetNode.unlockTech}」` };
+            return { ok: false, reason: `需先研发「${tk ? DATA.getTechName(tk.id, isAq) : targetNode.unlockTech}」` };
           }
-          const nName = profile.isAquatic ? targetNode.oceanName : targetNode.name;
+          const nName = isAq ? targetNode.oceanName : targetNode.name;
           if (targetNode.zoneType === 'near') {
             if (s.surveyNearTask) return { ok: false, reason: '近郊踏勘作业进行中' };
             s.surveyNearTask = { nodeId: targetNode.id, elapsed: 0, totalSec: targetNode.exploreSec || 10 };
@@ -1150,19 +1220,28 @@
           const reqTech = targetLv === 2 ? node.lv2Tech : (targetLv === 3 ? node.lv3Tech : null);
           if (reqTech && !s.techs[reqTech]) {
             const tk = DATA.TECH_BY_ID[reqTech];
-            return { ok: false, reason: `升至 Lv.${targetLv} 需先研发「${tk ? DATA.getTechName(tk.id, profile.isAquatic) : reqTech}」` };
+            return { ok: false, reason: `升至 Lv.${targetLv} 需先研发「${tk ? DATA.getTechName(tk.id, isAq) : reqTech}」` };
           }
           const cost = DATA.getSurveyUpgradeCost(node, curLv, targetLv);
           if (!cost || !this._payCost(cost, false)) return { ok: false, reason: '工程开发资金或材料不足' };
           s.nodeLevels[nid] = targetLv;
           const lvNames = { 1: 'Lv.1 粗放开采（高污）', 2: 'Lv.2 精采减污工程', 3: 'Lv.3 绿色深井治污' };
           const jumpTag = (targetLv - curLv === 2) ? '⚡ 直升两级 ' : '';
-          this._log(`【地形工程${jumpTag}竣工】「${profile.isAquatic ? node.oceanName : node.name}」自 Lv.${curLv} 升至 ${lvNames[targetLv]}！`);
+          this._log(`【地形工程${jumpTag}竣工】「${isAq ? node.oceanName : node.name}」自 Lv.${curLv} 升至 ${lvNames[targetLv]}！`);
           this._emitAudio('building_built', { nodeId: nid, level: targetLv, jumped: targetLv - curLv === 2 });
           res = { ok: true, nodeId: nid, fromLevel: curLv, level: targetLv, jumped: targetLv - curLv === 2 };
         } else if (type === 'set_warehouse_alloc') {
-          if (action.reset) {
+          if (action.reset === 'even_non_waste') {
             s.warehouseAlloc = {};
+            for (const r of DATA.BASE_RESOURCES) {
+              if (r.storageType !== 'bulk' || !F.isBaseResUnlocked(s, r)) continue;
+              s.warehouseAlloc[r.id] = r.isWaste ? 0 : 2;
+            }
+            this._clampResToCaps();
+            res = { ok: true, reset: 'even_non_waste' };
+          } else if (action.reset) {
+            s.warehouseAlloc = {};
+            this._clampResToCaps();
             res = { ok: true, reset: true };
           } else {
             const rid = action.resId;
@@ -1171,6 +1250,7 @@
             const w = F.clamp(Math.round(Number(action.weight)), 0, 10);
             if (!isFinite(w)) return { ok: false, reason: '无效滑条权重' };
             s.warehouseAlloc[rid] = w;
+            this._clampResToCaps();
             res = { ok: true, resId: rid, weight: w };
           }
         } else if (type === 'set_process_route') {
@@ -1189,7 +1269,7 @@
           if (action.side === 'buy') {
             if (s.challenges && s.challenges.no_market_buy) return { ok: false, reason: '当前挑战禁止市场直接采购' };
             const totalCost = Math.ceil(pr.buy * qty);
-            if ((s.res.gold || 0) < totalCost) return { ok: false, reason: `金币不足（需 ${totalCost}）` };
+            if ((s.res.gold || 0) < totalCost) return { ok: false, reason: `${goldWord}不足（需 ${totalCost}）` };
             const space = Math.max(0, (comp.caps[rid] || 0) - (s.res[rid] || 0));
             const actualQty = Math.min(qty, Math.floor(space));
             if (actualQty <= 0) return { ok: false, reason: '该资源仓容已满' };
@@ -1212,7 +1292,7 @@
           const idx = s.availableContracts.findIndex(c => c.id === action.contractId);
           if (idx < 0) return { ok: false, reason: '该契约已过期' };
           const ord = s.availableContracts.splice(idx, 1)[0];
-          ord.ttl = Math.max(ord.ttl, 180);
+          ord.ttl = Math.max(ord.ttl, 300);
           s.activeContracts.push(ord);
           res = { ok: true, contractId: ord.id };
         } else if (type === 'deliver_contract') {
@@ -1232,7 +1312,7 @@
           s.specimens.soc = Math.min(25, (s.specimens.soc || 0) + 0.55);
           s.stats.contractsCompleted += 1;
           s.activeContracts.splice(idx, 1);
-          this._log(`【商帮交单】顺利履约！进账 ${ord.rewardGold} 金币、邻邦影响力 +18，并收获社会实证样本！`);
+          this._log(`【商帮交单】顺利履约！进账 ${ord.rewardGold} ${goldWord}、邻邦影响力 +18，并收获社会实证样本！`);
           this._emitAudio('contract_completed', { gold: ord.rewardGold });
           res = { ok: true, rewardGold: ord.rewardGold };
         } else if (type === 'build_outpost') {
@@ -1244,23 +1324,23 @@
           if (!ps || !pdef || !odef) return { ok: false, reason: '目标势力或派驻设施无效' };
           if (odef.unlockTech && !s.techs[odef.unlockTech]) {
             const tk = DATA.TECH_BY_ID[odef.unlockTech];
-            return { ok: false, reason: `需先研发「${tk ? DATA.getTechName(tk.id, profile.isAquatic) : odef.unlockTech}」` };
+            return { ok: false, reason: `需先研发「${tk ? DATA.getTechName(tk.id, isAq) : odef.unlockTech}」` };
           }
           if (!ps.outposts) ps.outposts = { trade_hall: false, academy_hall: false };
           if (ps.outposts[outId]) return { ok: false, reason: '该城邦已建成此派驻设施' };
           const cost = DATA.getOutpostCost(polId, outId);
-          if (!this._payCost(cost, false)) return { ok: false, reason: '修建派驻设施的建材或金币不足' };
+          if (!this._payCost(cost, false)) return { ok: false, reason: `修建派驻设施的建材或${goldWord}不足` };
           ps.outposts[outId] = true;
-          this._log(`【驻外建设】在「${profile.isAquatic ? pdef.oceanName : pdef.name}」落成「${profile.isAquatic ? odef.oceanName : odef.name}」！`);
+          this._log(`【驻外建设】在「${isAq ? pdef.oceanName : pdef.name}」落成「${isAq ? odef.oceanName : odef.name}」！`);
           this._emitAudio('building_built', { polityId: polId, outpostId: outId });
           res = { ok: true, polityId: polId, outpostId: outId };
         } else if (type === 'launch_raid') {
-          if (!s.techs.river_port) return { ok: false, reason: '需先解锁「河海货港与商帮外交」' };
+          if (!s.techs.river_port) return { ok: false, reason: `需先解锁「${DATA.getTechName('river_port', isAq)}」` };
           const ps = s.polities[action.polityId];
           const pdef = DATA.POLITY_BY_ID[action.polityId];
           if (!ps || !pdef || ps.unified) return { ok: false, reason: '目标无效' };
           if (ps.raidCd > 0) return { ok: false, reason: `休整冷却中 (${Math.ceil(ps.raidCd)}s)` };
-          if ((s.jobs.soldier || 0) < 1) return { ok: false, reason: '至少需要 1 名城邦卫士' };
+          if ((s.jobs.soldier || 0) < 1) return { ok: false, reason: `至少需要 1 名${DATA.getJobName('soldier', isAq)}` };
           const winRatio = comp.armyPower / Math.max(1, ps.defense);
           const winChance = F.clamp(winRatio / (winRatio + 0.85), 0.05, 0.96);
           ps.raidCd = 45;
@@ -1271,29 +1351,30 @@
             ps.defense = Math.max(pdef.baseDefense * 0.4, ps.defense * 0.86);
             ps.influence = Math.min(100, ps.influence + 22);
             s.stats.raidsWon += 1;
-            this._log(`【战术快掠】大胜${profile.isAquatic ? pdef.oceanName : pdef.name}（胜率 ${Math.round(winChance * 100)}%），缴获 ${lootGold} 金币、影响力 +22 并削弱敌防！`);
+            this._log(`【战术快掠】大胜${isAq ? pdef.oceanName : pdef.name}（胜率 ${Math.round(winChance * 100)}%），缴获 ${lootGold} ${goldWord}、影响力 +22 并削弱敌防！`);
             res = { ok: true, won: true, lootGold };
           } else {
-            this._log(`【战术快掠】进攻${profile.isAquatic ? pdef.oceanName : pdef.name}受阻撤回（预估胜率 ${Math.round(winChance * 100)}%），需扩编卫士与武装。`);
+            this._log(`【战术快掠】进攻${isAq ? pdef.oceanName : pdef.name}受阻撤回（预估胜率 ${Math.round(winChance * 100)}%），需扩编卫士与武装。`);
             res = { ok: true, won: false, lootGold: 0 };
           }
         } else if (type === 'unify_polity') {
-          if (!s.techs.corridor_hegemony) return { ok: false, reason: '需先研发跨流域整合条约' };
+          if (!s.techs.corridor_hegemony) return { ok: false, reason: `需先研发「${DATA.getTechName('corridor_hegemony', isAq)}」` };
           const ps = s.polities[action.polityId];
           const pdef = DATA.POLITY_BY_ID[action.polityId];
           if (!ps || !pdef || ps.unified) return { ok: false, reason: '目标无效或已整合' };
           if (action.mode === 'buyout') {
-            if (ps.influence < 50 || (s.res.gold || 0) < pdef.unifyGold) return { ok: false, reason: `需影响力≥50且金币≥${pdef.unifyGold}` };
+            if (ps.influence < 50 || (s.res.gold || 0) < pdef.unifyGold) return { ok: false, reason: `需影响力≥50且${goldWord}≥${pdef.unifyGold}` };
             s.res.gold -= pdef.unifyGold;
           } else {
             if (ps.influence < 100) return { ok: false, reason: '需将该城邦影响力推满至 100' };
           }
           ps.unified = true;
-          this._log(`【地缘整合】成功整合「${profile.isAquatic ? pdef.oceanName : pdef.name}」，永久激活：${pdef.unifyBonusDesc}！`);
+          const uBonus = (isAq && pdef.oceanUnifyBonusDesc) ? pdef.oceanUnifyBonusDesc : pdef.unifyBonusDesc;
+          this._log(`【地缘整合】成功整合「${isAq ? pdef.oceanName : pdef.name}」，永久激活：${uBonus}！`);
           this._emitAudio('polity_unified', { polityId: pdef.id });
           res = { ok: true };
         } else if (type === 'set_tax') {
-          if (!s.techs.coinage_bank) return { ok: false, reason: '需先研发铸币票号解锁税率调节' };
+          if (!s.techs.coinage_bank) return { ok: false, reason: `需先研发「${DATA.getTechName('coinage_bank', isAq)}」解锁税率调节` };
           s.taxRate = F.clamp(Math.round(Number(action.rate) || 15), 0, 35);
           res = { ok: true, taxRate: s.taxRate };
         } else if (type === 'set_regime') {
@@ -1302,7 +1383,7 @@
           s.regime = rg.id;
           const maxSlots = F.getMaxCharterSlots(s);
           if (s.equippedCharters.length > maxSlots) s.equippedCharters.length = maxSlots;
-          this._log(`【体制转型】切换为根本体制「${profile.isAquatic ? rg.oceanName : rg.name}」！`);
+          this._log(`【体制转型】切换为根本体制「${isAq ? rg.oceanName : rg.name}」！`);
           res = { ok: true, regime: s.regime };
         } else if (type === 'equip_charter') {
           const ch = DATA.CHARTER_BY_ID[action.charterId];
@@ -1315,7 +1396,8 @@
           const nowRes = F.getActiveResonances(s);
           if (nowRes.length > prevResCount) {
             const newest = nowRes[nowRes.length - 1];
-            this._log(`【法典共振激活！】${newest.name}：${newest.desc}`);
+            const rDesc = (isAq && newest.oceanDesc) ? newest.oceanDesc : newest.desc;
+            this._log(`【法典共振激活！】${newest.name}：${rDesc}`);
             this._emitAudio('charter_resonance', { resonanceId: newest.id });
           }
           res = { ok: true };
@@ -1326,10 +1408,10 @@
           const d = DATA.DECREE_BY_ID[action.decreeId];
           if (!d || (d.unlockTech && !s.techs[d.unlockTech])) return { ok: false, reason: '法令未解锁' };
           if ((s.decreeCooldown[d.id] || 0) > 0) return { ok: false, reason: '法令冷却中' };
-          if (d.cost && !this._payCost(d.cost, false)) return { ok: false, reason: '金币不足' };
+          if (d.cost && !this._payCost(d.cost, false)) return { ok: false, reason: `${goldWord}不足` };
           s.decreeActive[d.id] = d.duration;
           s.decreeCooldown[d.id] = d.cooldown;
-          this._log(`【紧急法令】颁布「${d.name}」（持续 ${d.duration}s）`);
+          this._log(`【紧急法令】颁布「${(isAq && d.oceanName) ? d.oceanName : d.name}」（持续 ${d.duration}s）`);
           res = { ok: true };
         } else if (type === 'resolve_event') {
           const ev = s.activeEvent;
@@ -1337,15 +1419,15 @@
           const cid = ev.classId;
           if (action.optionId === 'relief') {
             if (cid === 'labor') {
-              if ((s.res.food || 0) < 60) return { ok: false, reason: '粮食不足 60' };
+              if ((s.res.food || 0) < 60) return { ok: false, reason: `${isAq ? '藻贝' : '粮食'}不足 60` };
               s.res.food -= 60; s.eco.biomass = Math.min(100, s.eco.biomass + 8);
             } else if (cid === 'artisan') {
-              if ((s.res.gold || 0) < 120) return { ok: false, reason: '金币不足 120' };
+              if ((s.res.gold || 0) < 120) return { ok: false, reason: `${goldWord}不足 120` };
               s.res.gold -= 120; s.specimens.geo = Math.min(25, (s.specimens.geo || 0) + 1);
             } else if (cid === 'merchant') {
               s.taxRate = Math.max(0, (s.taxRate || 15) - 3); s.specimens.soc = Math.min(25, (s.specimens.soc || 0) + 1);
             } else if (cid === 'scholar') {
-              if ((s.res.gold || 0) < 140) return { ok: false, reason: '金币不足 140' };
+              if ((s.res.gold || 0) < 140) return { ok: false, reason: `${goldWord}不足 140` };
               s.res.gold -= 140; s.specimens.eng = Math.min(25, (s.specimens.eng || 0) + 1); s.eco.atmo = Math.min(100, s.eco.atmo + 8);
             }
             s.classDrift[cid] = (s.classDrift[cid] || 0) + 16;
@@ -1367,7 +1449,8 @@
           if (ps.pct >= 100) {
             ps.rank += 1;
             ps.pct = 0;
-            this._log(`【分期巨构落成！】「${profile.isAquatic ? pr.oceanName : pr.name}」达成第 ${ps.rank} 级（${pr.rankBonusDesc}）！`);
+            const bonusTxt = (isAq && pr.oceanRankBonusDesc) ? pr.oceanRankBonusDesc : pr.rankBonusDesc;
+            this._log(`【分期巨构落成！】「${isAq ? pr.oceanName : pr.name}」达成第 ${ps.rank} 级（${bonusTxt}）！`);
             this._emitAudio('project_stage', { projectId: pr.id, rank: ps.rank });
           }
           res = { ok: true, rank: ps.rank, pct: ps.pct };
@@ -1385,15 +1468,6 @@
           this._log(`【临界星火重置！】收获 +${outcome.reward.embers} 星火余烬，专精 +${outcome.reward.masteryGain}%！开启第 ${outcome.prestige.resets + 1} 周目！`);
           this._emitAudio('prestige_reset', { embers: outcome.reward.embers });
           res = { ok: true, reward: outcome.reward };
-        } else if (type === 'buy_crispr') {
-          const out = PRESTIGE.buyCrisprUpgrade(s.prestige, action.upgradeId);
-          if (!out.ok) return out;
-          s.prestige = out.prestige;
-          this._log(`【CRISPR 基因改造】升级「${DATA.CRISPR_BY_ID[action.upgradeId].name}」至 Lv.${out.newLevel}！`);
-          res = { ok: true, newLevel: out.newLevel };
-        } else if (type === 'set_challenges') {
-          s.challenges = Object.assign({}, action.challenges || {});
-          res = { ok: true };
         }
       }
 
@@ -1411,6 +1485,12 @@
         source: 'evolution'
       });
       s.era = 1;
+      s.civTime = 0;
+      s.day = 1;
+      s.seasonIdx = 0;
+      s.year = 1;
+      s.petitionPressure = 0;
+      s.petitionCooldown = 10;
       s.pop = 1;
       s.jobs.farmer = 1;
       s.res.food = 24;

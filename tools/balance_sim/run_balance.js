@@ -28,6 +28,7 @@ for (const spId of targets) {
     ` | Starv:${String(r.starvationSec).padStart(2)}s` +
     ` | Web:${String(r.webIntegrity).padStart(3)}%` +
     ` | Sci(A/C/O/P):${r.archives}/${r.academies}/${r.observatories}/${r.printHalls}` +
+    ` | Stm:${r.steamEngines}` +
     ` | Ord:${String(r.contractsDone).padStart(2)}` +
     ` | Emb:${r.resetEmbers}`
   );
@@ -46,7 +47,7 @@ if (passed.length > 0) {
   console.log(`Passed: ${passed.length}/${results.length}`);
   console.log(`Mean Era0: ${fmtMin(avg(r => r.milestones.era0Sec))} | Era1: ${fmtMin(avg(r => r.milestones.era1Sec))} | Era2: ${fmtMin(avg(r => r.milestones.era2Sec))} | Era3: ${fmtMin(avg(r => r.milestones.era3Sec))} | Total: ${fmtMin(meanT)} (${(meanT / 3600).toFixed(2)}h optimal bot)`);
   console.log(`Spread: min=${fmtMin(minT)} max=${fmtMin(maxT)} half-spread=±${halfSpread.toFixed(1)}%`);
-  console.log(`Max Starvation: ${Math.max(...results.map(r => r.starvationSec))}s | Avg Web Integrity: ${avg(r => r.webIntegrity).toFixed(1)}%`);
+  console.log(`Max Starvation: ${Math.max(...results.map(r => r.starvationSec))}s | Avg Web Integrity: ${avg(r => r.webIntegrity).toFixed(1)}% | Avg Steam Engines: ${avg(r => r.steamEngines).toFixed(2)}`);
 
   // 二周目提速验证（T1 重置后买 creep 1 + evolve 1 再跑一次 octigoran）
   const r1 = passed.find(r => r.speciesId === 'octigoran') || passed[0];

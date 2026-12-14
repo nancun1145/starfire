@@ -406,20 +406,22 @@ function runSpeciesSimulation(speciesId, opts) {
       }
     }
 
-    // 10. 支柱 ② 通用仓库滑条动态调配（哪项物资卡科技上限就实时拉高其滑条权重！）
+    // 10. 支柱 ② 通用仓库滑条动态调配（若科技需求超过固定专属上限且库存未达标，则稳定维持高权重，避免来回清零截断！）
     const capBlockedRes = new Set();
     for (const tk of ui.techsAvailable) {
       for (const [r, v] of Object.entries(tk.cost || {})) {
-        if (D.BASE_RES_BY_ID[r] && D.BASE_RES_BY_ID[r].storageType === 'bulk' && v > (comp.caps[r] || 0)) {
+        if (D.BASE_RES_BY_ID[r] && D.BASE_RES_BY_ID[r].storageType === 'bulk' && v > (comp.storagePool.dedicatedCaps[r] || 0) && (s.res[r] || 0) < v) {
           capBlockedRes.add(r);
         }
       }
     }
-    const needCapBoost = capBlockedRes.size > 0;
+    const needCapBoost = ui.techsAvailable.some(tk =>
+      Object.entries(tk.cost || {}).some(([r, v]) => D.BASE_RES_BY_ID[r] && D.BASE_RES_BY_ID[r].storageType === 'bulk' && v > (comp.caps[r] || 0))
+    );
     if (ui.storagePool.unlocked) {
       for (const r of ui.resources) {
         if (r.storageType !== 'bulk') continue;
-        const wantW = capBlockedRes.has(r.id) ? 9 : (r.id === 'food' && (s.buildings.cellar || 0) >= 2 ? 1 : (r.isWaste ? 1 : 2));
+        const wantW = capBlockedRes.has(r.id) ? 9 : (r.isWaste ? 0 : (r.id === 'food' && (s.buildings.cellar || 0) >= 2 ? 1 : 2));
         if (r.allocWeight !== wantW) {
           eng.dispatch({ type: 'set_warehouse_alloc', resId: r.id, weight: wantW });
         }
@@ -433,9 +435,12 @@ function runSpeciesSimulation(speciesId, opts) {
     const needPop = s.pop >= comp.popInfo.popCap;
 
     const buildPriorities = [];
-    // 11a. 必须先建的核心功能首座
+    // 11a. 必须先建的核心功能首座（含蒸汽机与除尘池）
     for (const must1 of ['workshop', 'kiln', 'hearth_circle', 'archive', 'barter_post', 'metal_mine', 'bronze_smelter', 'treasury_bank', 'harbor_wharf', 'academy', 'luxury_atelier', 'amphitheatre', 'observatory', 'blast_furnace', 'coal_mine', 'glass_works', 'printing_hall', 'scrubber_basin', 'watermill', 'forest_nursery', 'irrigation', 'sawmill', 'stone_works']) {
       if ((s.buildings[must1] || 0) === 0) buildPriorities.push(must1);
+    }
+    if (s.techs.steam_power && (comp.rates.coal || 0) > 1.0 && (s.buildings.steam_engine || 0) < 2) {
+      buildPriorities.push('steam_engine');
     }
     // 11b. 缺知识上限 → 5 类互补知识建筑 + 皇家大典分期工程！
     if (needKnowCap) {
@@ -475,7 +480,7 @@ function runSpeciesSimulation(speciesId, opts) {
     buildPriorities.push(
       'hearth_circle', 'academy', 'observatory', 'printing_hall', 'archive',
       'farm', 'hunting_camp', 'pasture', 'sawmill', 'stone_works', 'metal_mine', 'coal_mine',
-      'workshop', 'kiln', 'bronze_smelter', 'blast_furnace', 'glass_works', 'watermill',
+      'workshop', 'kiln', 'bronze_smelter', 'blast_furnace', 'glass_works', 'steam_engine', 'watermill',
       'treasury_bank', 'harbor_wharf', 'amphitheatre', 'luxury_atelier', 'scrubber_basin',
       'forest_nursery', 'irrigation', 'lumber_camp', 'quarry_pit', 'cellar',
       'amphora_depot', 'timber_storehouse', 'iron_warehouse',
@@ -543,6 +548,7 @@ function runSpeciesSimulation(speciesId, opts) {
     academies: eng.state.buildings.academy || 0,
     observatories: eng.state.buildings.observatory || 0,
     printHalls: eng.state.buildings.printing_hall || 0,
+    steamEngines: eng.state.buildings.steam_engine || 0,
     contractsDone: eng.state.stats.contractsCompleted,
     specimensUsed: eng.state.stats.specimensUsed,
     resetEmbers: SIM.prestige.estimateResetReward(eng.state, 'T1_CRITICAL').embers,
