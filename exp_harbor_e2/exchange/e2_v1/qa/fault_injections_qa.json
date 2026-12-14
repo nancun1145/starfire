@@ -1,0 +1,55 @@
+{
+  "schema": "starfire.e2_three_fault_injections_qa.v1",
+  "allThreeFaultsDetectedAndLocalized": true,
+  "fault1_foot_slide": {
+    "pass": true,
+    "verdict": "FAIL_SKATE_DETECTED",
+    "detectedObject": "worker_foot_L",
+    "detectedFrameRange": [
+      26,
+      35
+    ],
+    "injectedScreenMagPx": 9.489,
+    "detectedScreenMagPx": 10.194,
+    "magnitudeErrorPx": 0.704,
+    "directionErrorDeg": 0.861
+  },
+  "fault2_hand_late_release": {
+    "pass": true,
+    "cleanSequenceVerdict": "PASS_CRISP_HAND_RELEASE",
+    "verdict": "FAIL_HAND_LATE_RELEASE_DETECTED",
+    "detectedObject": "worker_hands",
+    "detectedFrameRange": [
+      120,
+      125
+    ],
+    "flaggedFrames": [
+      120,
+      121,
+      122,
+      123,
+      124,
+      125
+    ]
+  },
+  "fault3_crate_bench_penetration": {
+    "pass": true,
+    "cleanSequenceVerdict": "PASS_NO_BENCH_PENETRATION",
+    "verdict": "FAIL_CRATE_BENCH_PENETRATION_DETECTED",
+    "detectedObject": "crate_01 vs ship_t7_bench",
+    "detectedFrameRange": [
+      136,
+      142
+    ],
+    "flaggedFrames": [
+      136,
+      137,
+      138,
+      139,
+      140,
+      141,
+      142
+    ],
+    "maxHitTriangles": 16
+  }
+}

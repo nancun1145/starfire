@@ -1,0 +1,1317 @@
+{
+  "version": "e2_v1",
+  "status": "FROZEN_FOR_E3_HANDOFF",
+  "inputs": {
+    "repository": "nancun1145/starfire",
+    "parentBranch": "exp/harbor-e1",
+    "parentCommit": "527d246b96fbe31cb5b63cf31165407db6607922",
+    "upstreamHandoffFilesSha256": {
+      "exp_harbor_e1/data/camera.json": "2c56ba2f975908587f78d2d898d6c08973f3adbc57abab22034ad2774ee34215",
+      "exp_harbor_e1/data/surfaces.json": "0a236feb23ffc53d5e6b112b0f448f7c7b2e8f5bb8153289c485b28a7ddc2632",
+      "exp_harbor_e1/data/motion.json": "559efa2814c60cce83cac9ed0d377f0b633d214c778e51fd262792518fa966a2",
+      "exp_harbor_e1/data/e1_samples.json": "a132872cff4266dd151f87a7d682d150c5ed527189e05ddc6149890e4231ab61",
+      "exp_visual_states_d/data/d1_samples.json": "c035f80ae11ee4bc9f17ad51609da600c57f9b08e74236d8b9d48e0367cbf183",
+      "exp_harbor_e1/assets_ro/exp_ai_pipeline/exp3_t7_ship/hero_ship_lod.glb": "10eea06caa4645fcad11c4d4854572f52470b5c2475dd2b61c9704152c47b6e7",
+      "exp_harbor_e1/HANDOFF_E2.md": "9aca1312a421ee041f7870399cd411a775d4b8cabf880ab1e2634cc5b22ef1b9",
+      "exp_harbor_e1/REPORT.md": "f893d237f014f935036dcb80203d2ee49bedcf530a4f8f7947cc1d24cb88b8b1"
+    },
+    "erratumCorrections": {
+      "vzReleaseMps": {
+        "wrongInE1Handoff": -0.2525,
+        "authoritativeValue": 0.87,
+        "formulaFromReleaseT0": "z = 2.25 + 0.870*t - 4.905*t^2"
+      }
+    }
+  },
+  "conventions": {
+    "world": {
+      "axes": "right_handed_Z_up",
+      "unit": "meter",
+      "waterSurfaceZM": 0.0,
+      "lockedTestJettyDeckZM": 1.5,
+      "shipLoaM": 9.0,
+      "shipDraftM": 0.36,
+      "workerStandingCrownHeightM": 1.74
+    },
+    "time": {
+      "fps": 24,
+      "totalFrames": 240,
+      "durationSec": 10.0,
+      "frameIndexRange": [
+        0,
+        239
+      ]
+    },
+    "camera": {
+      "name": "Cam_E0_Work",
+      "resolutionPx": [
+        1344,
+        756
+      ],
+      "focalMm": 35.0,
+      "sensorMm": [
+        36.0,
+        20.25
+      ],
+      "pixelOrigin": "top-left",
+      "pixelCenterOffset": [
+        0.5,
+        0.5
+      ]
+    },
+    "depthAndLayers": {
+      "pixelCoordinateOrigin": "top-left",
+      "pixelCenterOffset": [
+        0.5,
+        0.5
+      ],
+      "roiFormat": "[x0, y0, width, height] in top-left native 1344x756 pixels",
+      "depthQuantity": "positive_camera_optical_axis_depth_meters (z_cam = (P_world - cam_loc) . cam_forward > 0)",
+      "depthEncoding": "16-bit unsigned grayscale PNG (big-endian)",
+      "depthScaleMetersPerUnit": 0.003,
+      "depthRangeMeters": [
+        0.003,
+        196.605
+      ],
+      "depthInvalidValue": 0,
+      "validMaskRule": "pixel is valid surface iff depth_u16 > 0 (explicit bg_valid_mask.png provided for static base; dynamic layers also match id_u8 > 0)",
+      "aaCoverage": "4 spp Blackman-Harris (width=1.5) stored in straight RGBA alpha channel [0..255] -> [0.0..1.0]; 0-AA depth & ID use 1 spp BOX (width=0.01)",
+      "premultipliedAlpha": false,
+      "colorTransfer": "sRGB (Blender Standard view transform, exposure=0, gamma=1)",
+      "shadowPolicy": "worker/crate/ship RGBA layers are strictly shadowless (no cross-object cast shadows, intrinsic directional+sky shading preserved); cast shadows onto deck/water/piles are isolated in shadow_on_deck RGBA pass",
+      "sunDirectionWorldUnit_ReceiverToSun": [
+        0.551269,
+        -0.5212,
+        0.6515
+      ],
+      "layerIdTable": {
+        "static": {
+          "sky_invalid": 0,
+          "shore_quay": 1,
+          "water_plane": 2,
+          "jetty_deck": 3,
+          "jetty_fascia": 4,
+          "near_piles": 5,
+          "far_piles": 6,
+          "occluder_props": 7
+        },
+        "worker": {
+          "transparent_invalid": 0,
+          "worker_body": 101,
+          "worker_foot_L_heel": 102,
+          "worker_foot_L_forefoot": 103,
+          "worker_foot_R_heel": 104,
+          "worker_foot_R_forefoot": 105,
+          "worker_hand_L": 106,
+          "worker_hand_R": 107
+        },
+        "crate": {
+          "transparent_invalid": 0,
+          "crate_01": 201
+        },
+        "ship": {
+          "transparent_invalid": 0,
+          "ship_hero_hull_rigging": 301,
+          "ship_t7_bench_zone": 302
+        }
+      }
+    },
+    "gltfToBlenderAxisMatrix4x4": [
+      [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        -1.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "sunDirectionWorldUnit_ReceiverToSun": [
+      0.55127,
+      -0.5212,
+      0.6515
+    ]
+  },
+  "files": [
+    {
+      "path": "HANDOFF_E3.md",
+      "bytes": 10897,
+      "sha256": "072d96aece44c12c1460a5a125dfe867fb5980a6feacff958df6ebe22f4e72f5",
+      "role": "Downstream 05/E3 integration contract, erratum, and relighting instructions"
+    },
+    {
+      "path": "camera.json",
+      "bytes": 4380,
+      "sha256": "2c56ba2f975908587f78d2d898d6c08973f3adbc57abab22034ad2774ee34215",
+      "role": "Locked Cam_E0_Work 35mm intrinsics/extrinsics inherited read-only from E1"
+    },
+    {
+      "path": "deps_lock.json",
+      "bytes": 398,
+      "sha256": "967fa23c72b10e2089b3384112c0ac24b2160a108b1e963f195d4285d8423c0d",
+      "role": "Locked toolchain and library versions used for deterministic reproduction"
+    },
+    {
+      "path": "layers/keyframes/crate/f000_coverage.png",
+      "bytes": 1267,
+      "sha256": "f4e536193614a62a583ca5ccc16b299d8f8006e977a62385cf27e2da660fe2d0",
+      "role": "Full-frame 1344x756 independent shadowless dynamic keyframe layer (RGBA / meter depth u16 / non-conflicting ID / AA coverage)"
+    },
+    {
+      "path": "layers/keyframes/crate/f000_depth_m_u16.png",
+      "bytes": 2742,
+      "sha256": "2fb20c7baa73385c0f26c16de4b1ad81ce81063a93505612bbbeccf6d48e9128",
+      "role": "Full-frame 1344x756 independent shadowless dynamic keyframe layer (RGBA / meter depth u16 / non-conflicting ID / AA coverage)"
+    },
+    {
+      "path": "layers/keyframes/crate/f000_id.png",
+      "bytes": 1155,
+      "sha256": "d3c18308f6adeab0ae7963e8cae82bb792c30852db3107f61de32c266f52855c",
+      "role": "Full-frame 1344x756 independent shadowless dynamic keyframe layer (RGBA / meter depth u16 / non-conflicting ID / AA coverage)"
+    },
+    {
+      "path": "layers/keyframes/crate/f000_rgba.png",
+      "bytes": 7939,
+      "sha256": "676437469dd36d0f2138d37777e853e752afff32183c5430cf58c3ceac572393",
+      "role": "Full-frame 1344x756 independent shadowless dynamic keyframe layer (RGBA / meter depth u16 / non-conflicting ID / AA coverage)"
+    },
+    {
+      "path": "layers/keyframes/crate/f107_coverage.png",
+      "bytes": 1236,
+      "sha256": "3cccd924db31c77c06da983b21eba81ea8d7efa75b71e58bef0d82f77d722833",
+      "role": "Full-frame 1344x756 independent shadowless dynamic keyframe layer (RGBA / meter depth u16 / non-conflicting ID / AA coverage)"
+    },
+    {
+      "path": "layers/keyframes/crate/f107_depth_m_u16.png",
+      "bytes": 3039,
+      "sha256": "2358fa1aa20260b7e5c1a582257162d4504b16bc40c450ea889afbf9e73ac5e2",
+      "role": "Full-frame 1344x756 independent shadowless dynamic keyframe layer (RGBA / meter depth u16 / non-conflicting ID / AA coverage)"
+    },
+    {
+      "path": "layers/keyframes/crate/f107_id.png",
+      "bytes": 1146,
+      "sha256": "094541413b8bad6b050ece40f84731825a74f020b2e1919a7a076c28b4666c61",
+      "role": "Full-frame 1344x756 independent shadowless dynamic keyframe layer (RGBA / meter depth u16 / non-conflicting ID / AA coverage)"
+    },
+    {
+      "path": "layers/keyframes/crate/f107_rgba.png",
+      "bytes": 7692,
+      "sha256": "5ddede9b9d98fc558de46e5c5af3c4266a7dea0becc1d3e5788022253045204c",
+      "role": "Full-frame 1344x756 independent shadowless dynamic keyframe layer (RGBA / meter depth u16 / non-conflicting ID / AA coverage)"
+    },
+    {
+      "path": "layers/keyframes/crate/f120_coverage.png",
+      "bytes": 1235,
+      "sha256": "9f9cae934bd07a1b72d289ff00b9b7834dd29b27c0dd239f784bb1ccc54c02f1",
+      "role": "Full-frame 1344x756 independent shadowless dynamic keyframe layer (RGBA / meter depth u16 / non-conflicting ID / AA coverage)"
+    },
+    {
+      "path": "layers/keyframes/crate/f120_depth_m_u16.png",
+      "bytes": 2973,
+      "sha256": "60db29b44aede28319fd2c13080c6161aefe10835e3fdc198443dd9e59948140",
+      "role": "Full-frame 1344x756 independent shadowless dynamic keyframe layer (RGBA / meter depth u16 / non-conflicting ID / AA coverage)"
+    },
+    {
+      "path": "layers/keyframes/crate/f120_id.png",
+      "bytes": 1150,
+      "sha256": "1438b7faad399856f7967816eb2c2c753d35cb5695ca29d0f05430cc10ea9638",
+      "role": "Full-frame 1344x756 independent shadowless dynamic keyframe layer (RGBA / meter depth u16 / non-conflicting ID / AA coverage)"
+    },
+    {
+      "path": "layers/keyframes/crate/f120_rgba.png",
+      "bytes": 7741,
+      "sha256": "6df887f539f0119bdacd74e9aea5cc7fb1500874f4ec4f436f638c57a8964885",
+      "role": "Full-frame 1344x756 independent shadowless dynamic keyframe layer (RGBA / meter depth u16 / non-conflicting ID / AA coverage)"
+    },
+    {
+      "path": "layers/keyframes/crate/f121_coverage.png",
+      "bytes": 1240,
+      "sha256": "ac98f2f6ca2d96b023d9f953a6474220ce963ecf36b82426a3f31a2d64e6173c",
+      "role": "Full-frame 1344x756 independent shadowless dynamic keyframe layer (RGBA / meter depth u16 / non-conflicting ID / AA coverage)"
+    },
+    {
+      "path": "layers/keyframes/crate/f121_depth_m_u16.png",
+      "bytes": 2985,
+      "sha256": "d1b448ec9f9c581518efdc4772e7cdcdee2ae4d43d88a8052479ec77fb3d3ab2",
+      "role": "Full-frame 1344x756 independent shadowless dynamic keyframe layer (RGBA / meter depth u16 / non-conflicting ID / AA coverage)"
+    },
+    {
+      "path": "layers/keyframes/crate/f121_id.png",
+      "bytes": 1147,
+      "sha256": "00247c8ffa7a27c9360820fa694b65d23d2bbd7ba6dc3e23f3aaedef37ff3700",
+      "role": "Full-frame 1344x756 independent shadowless dynamic keyframe layer (RGBA / meter depth u16 / non-conflicting ID / AA coverage)"
+    },
+    {
+      "path": "layers/keyframes/crate/f121_rgba.png",
+      "bytes": 7644,
+      "sha256": "fb066ea09845a74864d41c715ee5dc76e21b9ea14f684322ef58662b4d49d71d",
+      "role": "Full-frame 1344x756 independent shadowless dynamic keyframe layer (RGBA / meter depth u16 / non-conflicting ID / AA coverage)"
+    },
+    {
+      "path": "layers/keyframes/crate/f122_coverage.png",
+      "bytes": 1227,
+      "sha256": "728bcd747e535575a92d442ba347da05dbd070647cc9722d6580471f2d69ec47",
+      "role": "Full-frame 1344x756 independent shadowless dynamic keyframe layer (RGBA / meter depth u16 / non-conflicting ID / AA coverage)"
+    },
+    {
+      "path": "layers/keyframes/crate/f122_depth_m_u16.png",
+      "bytes": 2959,
+      "sha256": "8429dbbf32271161fb1e7fdbc067a8c4bff705fadc4e0ad4d5664679cefdb263",
+      "role": "Full-frame 1344x756 independent shadowless dynamic keyframe layer (RGBA / meter depth u16 / non-conflicting ID / AA coverage)"
+    },
+    {
+      "path": "layers/keyframes/crate/f122_id.png",
+      "bytes": 1147,
+      "sha256": "5fb6d761032d90b660a0b0a3013ae3465db83f24abc0a10dafc592fa371e1abd",
+      "role": "Full-frame 1344x756 independent shadowless dynamic keyframe layer (RGBA / meter depth u16 / non-conflicting ID / AA coverage)"
+    },
+    {
+      "path": "layers/keyframes/crate/f122_rgba.png",
+      "bytes": 7598,
+      "sha256": "34cf4589e060c416586a6c780b2728c7644e7386caa589ec24adae4fc1a27de7",
+      "role": "Full-frame 1344x756 independent shadowless dynamic keyframe layer (RGBA / meter depth u16 / non-conflicting ID / AA coverage)"
+    },
+    {
+      "path": "layers/keyframes/crate/f123_coverage.png",
+      "bytes": 1241,
+      "sha256": "35578d5bc1b6ac28cc85dfb941f3c42d26919fd61788cf9f76781b7459ca22be",
+      "role": "Full-frame 1344x756 independent shadowless dynamic keyframe layer (RGBA / meter depth u16 / non-conflicting ID / AA coverage)"
+    },
+    {
+      "path": "layers/keyframes/crate/f123_depth_m_u16.png",
+      "bytes": 2953,
+      "sha256": "b577f7fd1afa0dc4a86fc73dd072e7c863a07c3ff7e5bd8b179c6855ca36743c",
+      "role": "Full-frame 1344x756 independent shadowless dynamic keyframe layer (RGBA / meter depth u16 / non-conflicting ID / AA coverage)"
+    },
+    {
+      "path": "layers/keyframes/crate/f123_id.png",
+      "bytes": 1148,
+      "sha256": "6bb4e7f5680944d986f5cd4e73a3a677ef4db1aca6b779eabb91961fb6caccc8",
+      "role": "Full-frame 1344x756 independent shadowless dynamic keyframe layer (RGBA / meter depth u16 / non-conflicting ID / AA coverage)"
+    },
+    {
+      "path": "layers/keyframes/crate/f123_rgba.png",
+      "bytes": 7629,
+      "sha256": "5f4e70a7c6c23bc08db112f282e7e42fa9a3a8e6ec5ce82ad324c1b49b6fe1ff",
+      "role": "Full-frame 1344x756 independent shadowless dynamic keyframe layer (RGBA / meter depth u16 / non-conflicting ID / AA coverage)"
+    },
+    {
+      "path": "layers/keyframes/crate/f125_coverage.png",
+      "bytes": 1233,
+      "sha256": "2d92e874a30737b5e99cf7ea054668bc197b5207ff1ddaf85ccff611e4dbd608",
+      "role": "Full-frame 1344x756 independent shadowless dynamic keyframe layer (RGBA / meter depth u16 / non-conflicting ID / AA coverage)"
+    },
+    {
+      "path": "layers/keyframes/crate/f125_depth_m_u16.png",
+      "bytes": 2942,
+      "sha256": "a2028f378243d307c8ccffcfcaa1678f71934d264f3f1027cc580504c7535146",
+      "role": "Full-frame 1344x756 independent shadowless dynamic keyframe layer (RGBA / meter depth u16 / non-conflicting ID / AA coverage)"
+    },
+    {
+      "path": "layers/keyframes/crate/f125_id.png",
+      "bytes": 1143,
+      "sha256": "8bbdd0b185b09fd5276939cda5a511b1bf9dae85b92dcb9fd1d50ae075fa50a4",
+      "role": "Full-frame 1344x756 independent shadowless dynamic keyframe layer (RGBA / meter depth u16 / non-conflicting ID / AA coverage)"
+    },
+    {
+      "path": "layers/keyframes/crate/f125_rgba.png",
+      "bytes": 7589,
+      "sha256": "98ae0af435bd4d2505a0db7f572af73bcc19540dfbe4b51661e2a1a8e15b2309",
+      "role": "Full-frame 1344x756 independent shadowless dynamic keyframe layer (RGBA / meter depth u16 / non-conflicting ID / AA coverage)"
+    },
+    {
+      "path": "layers/keyframes/crate/f130_coverage.png",
+      "bytes": 1229,
+      "sha256": "e39b07c98543aa8cd4567868620a75dc0a56d8d7983ea0eb71f27793e7d155f2",
+      "role": "Full-frame 1344x756 independent shadowless dynamic keyframe layer (RGBA / meter depth u16 / non-conflicting ID / AA coverage)"
+    },
+    {
+      "path": "layers/keyframes/crate/f130_depth_m_u16.png",
+      "bytes": 2905,
+      "sha256": "f92f1b6d944d3c7e27af2aba9908099912b193e36001195af98e215667ce4b92",
+      "role": "Full-frame 1344x756 independent shadowless dynamic keyframe layer (RGBA / meter depth u16 / non-conflicting ID / AA coverage)"
+    },
+    {
+      "path": "layers/keyframes/crate/f130_id.png",
+      "bytes": 1143,
+      "sha256": "d0134d8e498e8d333d61ecc83b9fb97049c771d9a8bde07879bd89c3af4e524f",
+      "role": "Full-frame 1344x756 independent shadowless dynamic keyframe layer (RGBA / meter depth u16 / non-conflicting ID / AA coverage)"
+    },
+    {
+      "path": "layers/keyframes/crate/f130_rgba.png",
+      "bytes": 7604,
+      "sha256": "3af2dc66df31e220bf1a9b01f2ca4df6be893dab8f2f70a57ecc1103dcdacbdd",
+      "role": "Full-frame 1344x756 independent shadowless dynamic keyframe layer (RGBA / meter depth u16 / non-conflicting ID / AA coverage)"
+    },
+    {
+      "path": "layers/keyframes/crate/f136_coverage.png",
+      "bytes": 1244,
+      "sha256": "f466a029b01a9165552a0acfa843b13834c39a3282f1517d9839129b74e28be3",
+      "role": "Full-frame 1344x756 independent shadowless dynamic keyframe layer (RGBA / meter depth u16 / non-conflicting ID / AA coverage)"
+    },
+    {
+      "path": "layers/keyframes/crate/f136_depth_m_u16.png",
+      "bytes": 2927,
+      "sha256": "a0e0f01ebde446777ab2a6d9964040416960538733419f83457999f83b3fa288",
+      "role": "Full-frame 1344x756 independent shadowless dynamic keyframe layer (RGBA / meter depth u16 / non-conflicting ID / AA coverage)"
+    },
+    {
+      "path": "layers/keyframes/crate/f136_id.png",
+      "bytes": 1146,
+      "sha256": "2950ffc882e9dabc4acf2e44c254be69b81bb416623529df741fdec88664348d",
+      "role": "Full-frame 1344x756 independent shadowless dynamic keyframe layer (RGBA / meter depth u16 / non-conflicting ID / AA coverage)"
+    },
+    {
+      "path": "layers/keyframes/crate/f136_rgba.png",
+      "bytes": 7570,
+      "sha256": "c28003c13c7ec8c9174317c2ca41dc54b9b68c923404b774be5b258ebfb163ae",
+      "role": "Full-frame 1344x756 independent shadowless dynamic keyframe layer (RGBA / meter depth u16 / non-conflicting ID / AA coverage)"
+    },
+    {
+      "path": "layers/keyframes/crate/f156_coverage.png",
+      "bytes": 1244,
+      "sha256": "f466a029b01a9165552a0acfa843b13834c39a3282f1517d9839129b74e28be3",
+      "role": "Full-frame 1344x756 independent shadowless dynamic keyframe layer (RGBA / meter depth u16 / non-conflicting ID / AA coverage)"
+    },
+    {
+      "path": "layers/keyframes/crate/f156_depth_m_u16.png",
+      "bytes": 2927,
+      "sha256": "a0e0f01ebde446777ab2a6d9964040416960538733419f83457999f83b3fa288",
+      "role": "Full-frame 1344x756 independent shadowless dynamic keyframe layer (RGBA / meter depth u16 / non-conflicting ID / AA coverage)"
+    },
+    {
+      "path": "layers/keyframes/crate/f156_id.png",
+      "bytes": 1146,
+      "sha256": "2950ffc882e9dabc4acf2e44c254be69b81bb416623529df741fdec88664348d",
+      "role": "Full-frame 1344x756 independent shadowless dynamic keyframe layer (RGBA / meter depth u16 / non-conflicting ID / AA coverage)"
+    },
+    {
+      "path": "layers/keyframes/crate/f156_rgba.png",
+      "bytes": 7570,
+      "sha256": "c28003c13c7ec8c9174317c2ca41dc54b9b68c923404b774be5b258ebfb163ae",
+      "role": "Full-frame 1344x756 independent shadowless dynamic keyframe layer (RGBA / meter depth u16 / non-conflicting ID / AA coverage)"
+    },
+    {
+      "path": "layers/keyframes/crate/f204_coverage.png",
+      "bytes": 1244,
+      "sha256": "f466a029b01a9165552a0acfa843b13834c39a3282f1517d9839129b74e28be3",
+      "role": "Full-frame 1344x756 independent shadowless dynamic keyframe layer (RGBA / meter depth u16 / non-conflicting ID / AA coverage)"
+    },
+    {
+      "path": "layers/keyframes/crate/f204_depth_m_u16.png",
+      "bytes": 2927,
+      "sha256": "a0e0f01ebde446777ab2a6d9964040416960538733419f83457999f83b3fa288",
+      "role": "Full-frame 1344x756 independent shadowless dynamic keyframe layer (RGBA / meter depth u16 / non-conflicting ID / AA coverage)"
+    },
+    {
+      "path": "layers/keyframes/crate/f204_id.png",
+      "bytes": 1146,
+      "sha256": "2950ffc882e9dabc4acf2e44c254be69b81bb416623529df741fdec88664348d",
+      "role": "Full-frame 1344x756 independent shadowless dynamic keyframe layer (RGBA / meter depth u16 / non-conflicting ID / AA coverage)"
+    },
+    {
+      "path": "layers/keyframes/crate/f204_rgba.png",
+      "bytes": 7570,
+      "sha256": "c28003c13c7ec8c9174317c2ca41dc54b9b68c923404b774be5b258ebfb163ae",
+      "role": "Full-frame 1344x756 independent shadowless dynamic keyframe layer (RGBA / meter depth u16 / non-conflicting ID / AA coverage)"
+    },
+    {
+      "path": "layers/keyframes/crate/f239_coverage.png",
+      "bytes": 1244,
+      "sha256": "f466a029b01a9165552a0acfa843b13834c39a3282f1517d9839129b74e28be3",
+      "role": "Full-frame 1344x756 independent shadowless dynamic keyframe layer (RGBA / meter depth u16 / non-conflicting ID / AA coverage)"
+    },
+    {
+      "path": "layers/keyframes/crate/f239_depth_m_u16.png",
+      "bytes": 2927,
+      "sha256": "a0e0f01ebde446777ab2a6d9964040416960538733419f83457999f83b3fa288",
+      "role": "Full-frame 1344x756 independent shadowless dynamic keyframe layer (RGBA / meter depth u16 / non-conflicting ID / AA coverage)"
+    },
+    {
+      "path": "layers/keyframes/crate/f239_id.png",
+      "bytes": 1146,
+      "sha256": "2950ffc882e9dabc4acf2e44c254be69b81bb416623529df741fdec88664348d",
+      "role": "Full-frame 1344x756 independent shadowless dynamic keyframe layer (RGBA / meter depth u16 / non-conflicting ID / AA coverage)"
+    },
+    {
+      "path": "layers/keyframes/crate/f239_rgba.png",
+      "bytes": 7570,
+      "sha256": "c28003c13c7ec8c9174317c2ca41dc54b9b68c923404b774be5b258ebfb163ae",
+      "role": "Full-frame 1344x756 independent shadowless dynamic keyframe layer (RGBA / meter depth u16 / non-conflicting ID / AA coverage)"
+    },
+    {
+      "path": "layers/keyframes/relight_proof/f120_with_worker.png",
+      "bytes": 1405616,
+      "sha256": "a7db7d47224978e307d009a295c399e8209896bcad0fa7ef982be04193eef6e1",
+      "role": "Same-jetty lighting recomputation verification pair (with worker vs without worker)"
+    },
+    {
+      "path": "layers/keyframes/relight_proof/f120_without_worker.png",
+      "bytes": 1402549,
+      "sha256": "189ea57eca4386090e4323246e4cdece53b59593087c4b9477a45a54bb016a0b",
+      "role": "Same-jetty lighting recomputation verification pair (with worker vs without worker)"
+    },
+    {
+      "path": "layers/keyframes/shadow_on_deck/f000_shadow_rgba.png",
+      "bytes": 105517,
+      "sha256": "d24e4524965ee1abe2f3868557ba0eb0cbbe5deb25447e8dd91fe4d8abeb878f",
+      "role": "Independent toggleable cast-shadow-on-deck RGBA keyframe pass"
+    },
+    {
+      "path": "layers/keyframes/shadow_on_deck/f107_shadow_rgba.png",
+      "bytes": 138161,
+      "sha256": "422b67456fda99d71774c66ca51abfc471940a81e05755e2902198bf68e4cd6f",
+      "role": "Independent toggleable cast-shadow-on-deck RGBA keyframe pass"
+    },
+    {
+      "path": "layers/keyframes/shadow_on_deck/f120_shadow_rgba.png",
+      "bytes": 140718,
+      "sha256": "6ce9452e1f0d717a878c7b4f778c7324e331cb26557790b2cdb8b44fd3a44f8f",
+      "role": "Independent toggleable cast-shadow-on-deck RGBA keyframe pass"
+    },
+    {
+      "path": "layers/keyframes/shadow_on_deck/f121_shadow_rgba.png",
+      "bytes": 140714,
+      "sha256": "afe39676e59e6e16fcfe6cafeefb0685b8ef5edc10cda45b00521ab4b69d17f3",
+      "role": "Independent toggleable cast-shadow-on-deck RGBA keyframe pass"
+    },
+    {
+      "path": "layers/keyframes/shadow_on_deck/f122_shadow_rgba.png",
+      "bytes": 140830,
+      "sha256": "57ffc44d35b21d30519961572e38c17f212c249730e6553a2f55b6298a8b6ad4",
+      "role": "Independent toggleable cast-shadow-on-deck RGBA keyframe pass"
+    },
+    {
+      "path": "layers/keyframes/shadow_on_deck/f123_shadow_rgba.png",
+      "bytes": 140861,
+      "sha256": "fd2320454aa188bd63bc34ee15d6f6c89cf208523b66c41a399e7a7236468d8c",
+      "role": "Independent toggleable cast-shadow-on-deck RGBA keyframe pass"
+    },
+    {
+      "path": "layers/keyframes/shadow_on_deck/f125_shadow_rgba.png",
+      "bytes": 140910,
+      "sha256": "a85b314aabd2998baa453e3beed2537c0244eb4ea816e63eefbbc65832cf4973",
+      "role": "Independent toggleable cast-shadow-on-deck RGBA keyframe pass"
+    },
+    {
+      "path": "layers/keyframes/shadow_on_deck/f130_shadow_rgba.png",
+      "bytes": 140672,
+      "sha256": "c6b19e934d3bafed497d66dd02d79bf8295a8c3f29f458631b8be634e0221582",
+      "role": "Independent toggleable cast-shadow-on-deck RGBA keyframe pass"
+    },
+    {
+      "path": "layers/keyframes/shadow_on_deck/f136_shadow_rgba.png",
+      "bytes": 137882,
+      "sha256": "d2625ced77a39c3078e455fe9b50ef4e200eacd7d34a9804871dac896cff7972",
+      "role": "Independent toggleable cast-shadow-on-deck RGBA keyframe pass"
+    },
+    {
+      "path": "layers/keyframes/shadow_on_deck/f156_shadow_rgba.png",
+      "bytes": 138382,
+      "sha256": "6ba18d4875b58f927fd29945e92188faa3ab0906b496e0a981c112098bcab3cb",
+      "role": "Independent toggleable cast-shadow-on-deck RGBA keyframe pass"
+    },
+    {
+      "path": "layers/keyframes/shadow_on_deck/f204_shadow_rgba.png",
+      "bytes": 143422,
+      "sha256": "d4471163e23457e88e9e027f5efad652f035c02f1dd53d690170ae78966c3d30",
+      "role": "Independent toggleable cast-shadow-on-deck RGBA keyframe pass"
+    },
+    {
+      "path": "layers/keyframes/shadow_on_deck/f239_shadow_rgba.png",
+      "bytes": 143432,
+      "sha256": "c0e55be97633176a83afaf85a55e856121f8ef929f550c77404427af9e9a68b5",
+      "role": "Independent toggleable cast-shadow-on-deck RGBA keyframe pass"
+    },
+    {
+      "path": "layers/keyframes/ship/f000_coverage.png",
+      "bytes": 7950,
+      "sha256": "69ab821caf1f15197a74a3e80628088c99da66a2b1dbf5c92b136f25cfc0fdb0",
+      "role": "Full-frame 1344x756 independent shadowless dynamic keyframe layer (RGBA / meter depth u16 / non-conflicting ID / AA coverage)"
+    },
+    {
+      "path": "layers/keyframes/ship/f000_depth_m_u16.png",
+      "bytes": 49034,
+      "sha256": "4c281a0895fda82ebf1011c1374dc9333ceb337267413d518821275f25002dc4",
+      "role": "Full-frame 1344x756 independent shadowless dynamic keyframe layer (RGBA / meter depth u16 / non-conflicting ID / AA coverage)"
+    },
+    {
+      "path": "layers/keyframes/ship/f000_id.png",
+      "bytes": 4864,
+      "sha256": "0408c141d373b7eb18a32acca80eeda34fa2d95d66534d80f0e052574d3a5281",
+      "role": "Full-frame 1344x756 independent shadowless dynamic keyframe layer (RGBA / meter depth u16 / non-conflicting ID / AA coverage)"
+    },
+    {
+      "path": "layers/keyframes/ship/f000_rgba.png",
+      "bytes": 181213,
+      "sha256": "be56e8fea903041f594869c3fcac28276c8ec2c9021544b82362a9705e16e6bb",
+      "role": "Full-frame 1344x756 independent shadowless dynamic keyframe layer (RGBA / meter depth u16 / non-conflicting ID / AA coverage)"
+    },
+    {
+      "path": "layers/keyframes/ship/f107_coverage.png",
+      "bytes": 8538,
+      "sha256": "28cb2abf48dc695d2725a862539e3c77b40768b51c9eada9f43ab83d83f47436",
+      "role": "Full-frame 1344x756 independent shadowless dynamic keyframe layer (RGBA / meter depth u16 / non-conflicting ID / AA coverage)"
+    },
+    {
+      "path": "layers/keyframes/ship/f107_depth_m_u16.png",
+      "bytes": 54817,
+      "sha256": "3055d8bed8e798f6610e9638ccd38536810f1116e3ef66f4e13e2bc5dd1ea420",
+      "role": "Full-frame 1344x756 independent shadowless dynamic keyframe layer (RGBA / meter depth u16 / non-conflicting ID / AA coverage)"
+    },
+    {
+      "path": "layers/keyframes/ship/f107_id.png",
+      "bytes": 5282,
+      "sha256": "0a7aead6aeeb5fe7475a1e94bd579f8046c2fdd81dc6d413eb6d15eec001381d",
+      "role": "Full-frame 1344x756 independent shadowless dynamic keyframe layer (RGBA / meter depth u16 / non-conflicting ID / AA coverage)"
+    },
+    {
+      "path": "layers/keyframes/ship/f107_rgba.png",
+      "bytes": 210027,
+      "sha256": "df1ff6d1f37a979c62e7616bf27d337487c20f9539759acb3fabce64bcada5a3",
+      "role": "Full-frame 1344x756 independent shadowless dynamic keyframe layer (RGBA / meter depth u16 / non-conflicting ID / AA coverage)"
+    },
+    {
+      "path": "layers/keyframes/ship/f120_coverage.png",
+      "bytes": 8538,
+      "sha256": "28cb2abf48dc695d2725a862539e3c77b40768b51c9eada9f43ab83d83f47436",
+      "role": "Full-frame 1344x756 independent shadowless dynamic keyframe layer (RGBA / meter depth u16 / non-conflicting ID / AA coverage)"
+    },
+    {
+      "path": "layers/keyframes/ship/f120_depth_m_u16.png",
+      "bytes": 54817,
+      "sha256": "3055d8bed8e798f6610e9638ccd38536810f1116e3ef66f4e13e2bc5dd1ea420",
+      "role": "Full-frame 1344x756 independent shadowless dynamic keyframe layer (RGBA / meter depth u16 / non-conflicting ID / AA coverage)"
+    },
+    {
+      "path": "layers/keyframes/ship/f120_id.png",
+      "bytes": 5282,
+      "sha256": "0a7aead6aeeb5fe7475a1e94bd579f8046c2fdd81dc6d413eb6d15eec001381d",
+      "role": "Full-frame 1344x756 independent shadowless dynamic keyframe layer (RGBA / meter depth u16 / non-conflicting ID / AA coverage)"
+    },
+    {
+      "path": "layers/keyframes/ship/f120_rgba.png",
+      "bytes": 210027,
+      "sha256": "df1ff6d1f37a979c62e7616bf27d337487c20f9539759acb3fabce64bcada5a3",
+      "role": "Full-frame 1344x756 independent shadowless dynamic keyframe layer (RGBA / meter depth u16 / non-conflicting ID / AA coverage)"
+    },
+    {
+      "path": "layers/keyframes/ship/f121_coverage.png",
+      "bytes": 8538,
+      "sha256": "28cb2abf48dc695d2725a862539e3c77b40768b51c9eada9f43ab83d83f47436",
+      "role": "Full-frame 1344x756 independent shadowless dynamic keyframe layer (RGBA / meter depth u16 / non-conflicting ID / AA coverage)"
+    },
+    {
+      "path": "layers/keyframes/ship/f121_depth_m_u16.png",
+      "bytes": 54817,
+      "sha256": "3055d8bed8e798f6610e9638ccd38536810f1116e3ef66f4e13e2bc5dd1ea420",
+      "role": "Full-frame 1344x756 independent shadowless dynamic keyframe layer (RGBA / meter depth u16 / non-conflicting ID / AA coverage)"
+    },
+    {
+      "path": "layers/keyframes/ship/f121_id.png",
+      "bytes": 5282,
+      "sha256": "0a7aead6aeeb5fe7475a1e94bd579f8046c2fdd81dc6d413eb6d15eec001381d",
+      "role": "Full-frame 1344x756 independent shadowless dynamic keyframe layer (RGBA / meter depth u16 / non-conflicting ID / AA coverage)"
+    },
+    {
+      "path": "layers/keyframes/ship/f121_rgba.png",
+      "bytes": 210027,
+      "sha256": "df1ff6d1f37a979c62e7616bf27d337487c20f9539759acb3fabce64bcada5a3",
+      "role": "Full-frame 1344x756 independent shadowless dynamic keyframe layer (RGBA / meter depth u16 / non-conflicting ID / AA coverage)"
+    },
+    {
+      "path": "layers/keyframes/ship/f122_coverage.png",
+      "bytes": 8538,
+      "sha256": "28cb2abf48dc695d2725a862539e3c77b40768b51c9eada9f43ab83d83f47436",
+      "role": "Full-frame 1344x756 independent shadowless dynamic keyframe layer (RGBA / meter depth u16 / non-conflicting ID / AA coverage)"
+    },
+    {
+      "path": "layers/keyframes/ship/f122_depth_m_u16.png",
+      "bytes": 54817,
+      "sha256": "3055d8bed8e798f6610e9638ccd38536810f1116e3ef66f4e13e2bc5dd1ea420",
+      "role": "Full-frame 1344x756 independent shadowless dynamic keyframe layer (RGBA / meter depth u16 / non-conflicting ID / AA coverage)"
+    },
+    {
+      "path": "layers/keyframes/ship/f122_id.png",
+      "bytes": 5282,
+      "sha256": "0a7aead6aeeb5fe7475a1e94bd579f8046c2fdd81dc6d413eb6d15eec001381d",
+      "role": "Full-frame 1344x756 independent shadowless dynamic keyframe layer (RGBA / meter depth u16 / non-conflicting ID / AA coverage)"
+    },
+    {
+      "path": "layers/keyframes/ship/f122_rgba.png",
+      "bytes": 210027,
+      "sha256": "df1ff6d1f37a979c62e7616bf27d337487c20f9539759acb3fabce64bcada5a3",
+      "role": "Full-frame 1344x756 independent shadowless dynamic keyframe layer (RGBA / meter depth u16 / non-conflicting ID / AA coverage)"
+    },
+    {
+      "path": "layers/keyframes/ship/f123_coverage.png",
+      "bytes": 8538,
+      "sha256": "28cb2abf48dc695d2725a862539e3c77b40768b51c9eada9f43ab83d83f47436",
+      "role": "Full-frame 1344x756 independent shadowless dynamic keyframe layer (RGBA / meter depth u16 / non-conflicting ID / AA coverage)"
+    },
+    {
+      "path": "layers/keyframes/ship/f123_depth_m_u16.png",
+      "bytes": 54817,
+      "sha256": "3055d8bed8e798f6610e9638ccd38536810f1116e3ef66f4e13e2bc5dd1ea420",
+      "role": "Full-frame 1344x756 independent shadowless dynamic keyframe layer (RGBA / meter depth u16 / non-conflicting ID / AA coverage)"
+    },
+    {
+      "path": "layers/keyframes/ship/f123_id.png",
+      "bytes": 5282,
+      "sha256": "0a7aead6aeeb5fe7475a1e94bd579f8046c2fdd81dc6d413eb6d15eec001381d",
+      "role": "Full-frame 1344x756 independent shadowless dynamic keyframe layer (RGBA / meter depth u16 / non-conflicting ID / AA coverage)"
+    },
+    {
+      "path": "layers/keyframes/ship/f123_rgba.png",
+      "bytes": 210027,
+      "sha256": "df1ff6d1f37a979c62e7616bf27d337487c20f9539759acb3fabce64bcada5a3",
+      "role": "Full-frame 1344x756 independent shadowless dynamic keyframe layer (RGBA / meter depth u16 / non-conflicting ID / AA coverage)"
+    },
+    {
+      "path": "layers/keyframes/ship/f125_coverage.png",
+      "bytes": 8538,
+      "sha256": "28cb2abf48dc695d2725a862539e3c77b40768b51c9eada9f43ab83d83f47436",
+      "role": "Full-frame 1344x756 independent shadowless dynamic keyframe layer (RGBA / meter depth u16 / non-conflicting ID / AA coverage)"
+    },
+    {
+      "path": "layers/keyframes/ship/f125_depth_m_u16.png",
+      "bytes": 54817,
+      "sha256": "3055d8bed8e798f6610e9638ccd38536810f1116e3ef66f4e13e2bc5dd1ea420",
+      "role": "Full-frame 1344x756 independent shadowless dynamic keyframe layer (RGBA / meter depth u16 / non-conflicting ID / AA coverage)"
+    },
+    {
+      "path": "layers/keyframes/ship/f125_id.png",
+      "bytes": 5282,
+      "sha256": "0a7aead6aeeb5fe7475a1e94bd579f8046c2fdd81dc6d413eb6d15eec001381d",
+      "role": "Full-frame 1344x756 independent shadowless dynamic keyframe layer (RGBA / meter depth u16 / non-conflicting ID / AA coverage)"
+    },
+    {
+      "path": "layers/keyframes/ship/f125_rgba.png",
+      "bytes": 210027,
+      "sha256": "df1ff6d1f37a979c62e7616bf27d337487c20f9539759acb3fabce64bcada5a3",
+      "role": "Full-frame 1344x756 independent shadowless dynamic keyframe layer (RGBA / meter depth u16 / non-conflicting ID / AA coverage)"
+    },
+    {
+      "path": "layers/keyframes/ship/f130_coverage.png",
+      "bytes": 8538,
+      "sha256": "28cb2abf48dc695d2725a862539e3c77b40768b51c9eada9f43ab83d83f47436",
+      "role": "Full-frame 1344x756 independent shadowless dynamic keyframe layer (RGBA / meter depth u16 / non-conflicting ID / AA coverage)"
+    },
+    {
+      "path": "layers/keyframes/ship/f130_depth_m_u16.png",
+      "bytes": 54817,
+      "sha256": "3055d8bed8e798f6610e9638ccd38536810f1116e3ef66f4e13e2bc5dd1ea420",
+      "role": "Full-frame 1344x756 independent shadowless dynamic keyframe layer (RGBA / meter depth u16 / non-conflicting ID / AA coverage)"
+    },
+    {
+      "path": "layers/keyframes/ship/f130_id.png",
+      "bytes": 5282,
+      "sha256": "0a7aead6aeeb5fe7475a1e94bd579f8046c2fdd81dc6d413eb6d15eec001381d",
+      "role": "Full-frame 1344x756 independent shadowless dynamic keyframe layer (RGBA / meter depth u16 / non-conflicting ID / AA coverage)"
+    },
+    {
+      "path": "layers/keyframes/ship/f130_rgba.png",
+      "bytes": 210027,
+      "sha256": "df1ff6d1f37a979c62e7616bf27d337487c20f9539759acb3fabce64bcada5a3",
+      "role": "Full-frame 1344x756 independent shadowless dynamic keyframe layer (RGBA / meter depth u16 / non-conflicting ID / AA coverage)"
+    },
+    {
+      "path": "layers/keyframes/ship/f136_coverage.png",
+      "bytes": 8538,
+      "sha256": "28cb2abf48dc695d2725a862539e3c77b40768b51c9eada9f43ab83d83f47436",
+      "role": "Full-frame 1344x756 independent shadowless dynamic keyframe layer (RGBA / meter depth u16 / non-conflicting ID / AA coverage)"
+    },
+    {
+      "path": "layers/keyframes/ship/f136_depth_m_u16.png",
+      "bytes": 54817,
+      "sha256": "3055d8bed8e798f6610e9638ccd38536810f1116e3ef66f4e13e2bc5dd1ea420",
+      "role": "Full-frame 1344x756 independent shadowless dynamic keyframe layer (RGBA / meter depth u16 / non-conflicting ID / AA coverage)"
+    },
+    {
+      "path": "layers/keyframes/ship/f136_id.png",
+      "bytes": 5282,
+      "sha256": "0a7aead6aeeb5fe7475a1e94bd579f8046c2fdd81dc6d413eb6d15eec001381d",
+      "role": "Full-frame 1344x756 independent shadowless dynamic keyframe layer (RGBA / meter depth u16 / non-conflicting ID / AA coverage)"
+    },
+    {
+      "path": "layers/keyframes/ship/f136_rgba.png",
+      "bytes": 210027,
+      "sha256": "df1ff6d1f37a979c62e7616bf27d337487c20f9539759acb3fabce64bcada5a3",
+      "role": "Full-frame 1344x756 independent shadowless dynamic keyframe layer (RGBA / meter depth u16 / non-conflicting ID / AA coverage)"
+    },
+    {
+      "path": "layers/keyframes/ship/f156_coverage.png",
+      "bytes": 8538,
+      "sha256": "28cb2abf48dc695d2725a862539e3c77b40768b51c9eada9f43ab83d83f47436",
+      "role": "Full-frame 1344x756 independent shadowless dynamic keyframe layer (RGBA / meter depth u16 / non-conflicting ID / AA coverage)"
+    },
+    {
+      "path": "layers/keyframes/ship/f156_depth_m_u16.png",
+      "bytes": 54817,
+      "sha256": "3055d8bed8e798f6610e9638ccd38536810f1116e3ef66f4e13e2bc5dd1ea420",
+      "role": "Full-frame 1344x756 independent shadowless dynamic keyframe layer (RGBA / meter depth u16 / non-conflicting ID / AA coverage)"
+    },
+    {
+      "path": "layers/keyframes/ship/f156_id.png",
+      "bytes": 5282,
+      "sha256": "0a7aead6aeeb5fe7475a1e94bd579f8046c2fdd81dc6d413eb6d15eec001381d",
+      "role": "Full-frame 1344x756 independent shadowless dynamic keyframe layer (RGBA / meter depth u16 / non-conflicting ID / AA coverage)"
+    },
+    {
+      "path": "layers/keyframes/ship/f156_rgba.png",
+      "bytes": 210027,
+      "sha256": "df1ff6d1f37a979c62e7616bf27d337487c20f9539759acb3fabce64bcada5a3",
+      "role": "Full-frame 1344x756 independent shadowless dynamic keyframe layer (RGBA / meter depth u16 / non-conflicting ID / AA coverage)"
+    },
+    {
+      "path": "layers/keyframes/ship/f204_coverage.png",
+      "bytes": 8538,
+      "sha256": "28cb2abf48dc695d2725a862539e3c77b40768b51c9eada9f43ab83d83f47436",
+      "role": "Full-frame 1344x756 independent shadowless dynamic keyframe layer (RGBA / meter depth u16 / non-conflicting ID / AA coverage)"
+    },
+    {
+      "path": "layers/keyframes/ship/f204_depth_m_u16.png",
+      "bytes": 54817,
+      "sha256": "3055d8bed8e798f6610e9638ccd38536810f1116e3ef66f4e13e2bc5dd1ea420",
+      "role": "Full-frame 1344x756 independent shadowless dynamic keyframe layer (RGBA / meter depth u16 / non-conflicting ID / AA coverage)"
+    },
+    {
+      "path": "layers/keyframes/ship/f204_id.png",
+      "bytes": 5282,
+      "sha256": "0a7aead6aeeb5fe7475a1e94bd579f8046c2fdd81dc6d413eb6d15eec001381d",
+      "role": "Full-frame 1344x756 independent shadowless dynamic keyframe layer (RGBA / meter depth u16 / non-conflicting ID / AA coverage)"
+    },
+    {
+      "path": "layers/keyframes/ship/f204_rgba.png",
+      "bytes": 210027,
+      "sha256": "df1ff6d1f37a979c62e7616bf27d337487c20f9539759acb3fabce64bcada5a3",
+      "role": "Full-frame 1344x756 independent shadowless dynamic keyframe layer (RGBA / meter depth u16 / non-conflicting ID / AA coverage)"
+    },
+    {
+      "path": "layers/keyframes/ship/f239_coverage.png",
+      "bytes": 8538,
+      "sha256": "28cb2abf48dc695d2725a862539e3c77b40768b51c9eada9f43ab83d83f47436",
+      "role": "Full-frame 1344x756 independent shadowless dynamic keyframe layer (RGBA / meter depth u16 / non-conflicting ID / AA coverage)"
+    },
+    {
+      "path": "layers/keyframes/ship/f239_depth_m_u16.png",
+      "bytes": 54817,
+      "sha256": "3055d8bed8e798f6610e9638ccd38536810f1116e3ef66f4e13e2bc5dd1ea420",
+      "role": "Full-frame 1344x756 independent shadowless dynamic keyframe layer (RGBA / meter depth u16 / non-conflicting ID / AA coverage)"
+    },
+    {
+      "path": "layers/keyframes/ship/f239_id.png",
+      "bytes": 5282,
+      "sha256": "0a7aead6aeeb5fe7475a1e94bd579f8046c2fdd81dc6d413eb6d15eec001381d",
+      "role": "Full-frame 1344x756 independent shadowless dynamic keyframe layer (RGBA / meter depth u16 / non-conflicting ID / AA coverage)"
+    },
+    {
+      "path": "layers/keyframes/ship/f239_rgba.png",
+      "bytes": 210027,
+      "sha256": "df1ff6d1f37a979c62e7616bf27d337487c20f9539759acb3fabce64bcada5a3",
+      "role": "Full-frame 1344x756 independent shadowless dynamic keyframe layer (RGBA / meter depth u16 / non-conflicting ID / AA coverage)"
+    },
+    {
+      "path": "layers/keyframes/worker/f000_coverage.png",
+      "bytes": 1672,
+      "sha256": "39225331f509d30816e8bd0acef33c6e64ab1ff43961c275f8dc793126919ea3",
+      "role": "Full-frame 1344x756 independent shadowless dynamic keyframe layer (RGBA / meter depth u16 / non-conflicting ID / AA coverage)"
+    },
+    {
+      "path": "layers/keyframes/worker/f000_depth_m_u16.png",
+      "bytes": 4741,
+      "sha256": "10f5f27309e553c40a28f2374f6ca20e6eb5f69f51460e46cded308ba12b2a6d",
+      "role": "Full-frame 1344x756 independent shadowless dynamic keyframe layer (RGBA / meter depth u16 / non-conflicting ID / AA coverage)"
+    },
+    {
+      "path": "layers/keyframes/worker/f000_id.png",
+      "bytes": 1411,
+      "sha256": "14d1814af5d6a4c5af28946953c92fee57151a53e4e7c28495f3c88d8a3a6522",
+      "role": "Full-frame 1344x756 independent shadowless dynamic keyframe layer (RGBA / meter depth u16 / non-conflicting ID / AA coverage)"
+    },
+    {
+      "path": "layers/keyframes/worker/f000_rgba.png",
+      "bytes": 14158,
+      "sha256": "7b02420f1dba34b9f34c7e6d716fab6524c340bb211c42fa8aab0b080f09621c",
+      "role": "Full-frame 1344x756 independent shadowless dynamic keyframe layer (RGBA / meter depth u16 / non-conflicting ID / AA coverage)"
+    },
+    {
+      "path": "layers/keyframes/worker/f107_coverage.png",
+      "bytes": 1658,
+      "sha256": "2d6f6e2aba72b2c22258102b2f626a3be58b6028ffdb58b368ca1dd022fd39bc",
+      "role": "Full-frame 1344x756 independent shadowless dynamic keyframe layer (RGBA / meter depth u16 / non-conflicting ID / AA coverage)"
+    },
+    {
+      "path": "layers/keyframes/worker/f107_depth_m_u16.png",
+      "bytes": 4566,
+      "sha256": "71d6ece4e994c0a04ff29a9375142232fca777385494435c08d883ec98213776",
+      "role": "Full-frame 1344x756 independent shadowless dynamic keyframe layer (RGBA / meter depth u16 / non-conflicting ID / AA coverage)"
+    },
+    {
+      "path": "layers/keyframes/worker/f107_id.png",
+      "bytes": 1383,
+      "sha256": "69e840ac92ebc26bf45d1981dcac93b3942c0e7ab2d1ec6153ad4fdfaa6d7a6c",
+      "role": "Full-frame 1344x756 independent shadowless dynamic keyframe layer (RGBA / meter depth u16 / non-conflicting ID / AA coverage)"
+    },
+    {
+      "path": "layers/keyframes/worker/f107_rgba.png",
+      "bytes": 12875,
+      "sha256": "8d174ddc8a681c88197b0a9d07ec999312965d0d11d274d1f336cdab43703bc4",
+      "role": "Full-frame 1344x756 independent shadowless dynamic keyframe layer (RGBA / meter depth u16 / non-conflicting ID / AA coverage)"
+    },
+    {
+      "path": "layers/keyframes/worker/f120_coverage.png",
+      "bytes": 1647,
+      "sha256": "8e606650e70c16b859a8c4456fbb6d42c07eddbb7e35adfac7b0fc9d5cad2dc5",
+      "role": "Full-frame 1344x756 independent shadowless dynamic keyframe layer (RGBA / meter depth u16 / non-conflicting ID / AA coverage)"
+    },
+    {
+      "path": "layers/keyframes/worker/f120_depth_m_u16.png",
+      "bytes": 4634,
+      "sha256": "814c956e03b8ba73c01f14ce237a6d66e18afcae6972faf9b54822d28f49c026",
+      "role": "Full-frame 1344x756 independent shadowless dynamic keyframe layer (RGBA / meter depth u16 / non-conflicting ID / AA coverage)"
+    },
+    {
+      "path": "layers/keyframes/worker/f120_id.png",
+      "bytes": 1417,
+      "sha256": "e60017c20bf46dd3905b03f0f57293182c513e0e27d41897fffb40c30a407626",
+      "role": "Full-frame 1344x756 independent shadowless dynamic keyframe layer (RGBA / meter depth u16 / non-conflicting ID / AA coverage)"
+    },
+    {
+      "path": "layers/keyframes/worker/f120_rgba.png",
+      "bytes": 13301,
+      "sha256": "69b2bafa27925d178f4a11a27397d9cdbbf790246290f8f7013e2e0b445c28b1",
+      "role": "Full-frame 1344x756 independent shadowless dynamic keyframe layer (RGBA / meter depth u16 / non-conflicting ID / AA coverage)"
+    },
+    {
+      "path": "layers/keyframes/worker/f121_coverage.png",
+      "bytes": 1666,
+      "sha256": "036d15be8d39c82e4f374f1fa99cd3a9eec61e89674ccfc8bf975ab0237caf86",
+      "role": "Full-frame 1344x756 independent shadowless dynamic keyframe layer (RGBA / meter depth u16 / non-conflicting ID / AA coverage)"
+    },
+    {
+      "path": "layers/keyframes/worker/f121_depth_m_u16.png",
+      "bytes": 4594,
+      "sha256": "18527e6d157e272bc33f85a33b619ef405aa335193a763b2d4b9ce7ab5feb5d7",
+      "role": "Full-frame 1344x756 independent shadowless dynamic keyframe layer (RGBA / meter depth u16 / non-conflicting ID / AA coverage)"
+    },
+    {
+      "path": "layers/keyframes/worker/f121_id.png",
+      "bytes": 1408,
+      "sha256": "0e8c119f277a573c2338f323a2ccf7ab1996df44b8512766415d0322434419d1",
+      "role": "Full-frame 1344x756 independent shadowless dynamic keyframe layer (RGBA / meter depth u16 / non-conflicting ID / AA coverage)"
+    },
+    {
+      "path": "layers/keyframes/worker/f121_rgba.png",
+      "bytes": 13025,
+      "sha256": "d840512eb654c677c1690d906ce17ef194e7e44200b901b0c06e7e6599c702ee",
+      "role": "Full-frame 1344x756 independent shadowless dynamic keyframe layer (RGBA / meter depth u16 / non-conflicting ID / AA coverage)"
+    },
+    {
+      "path": "layers/keyframes/worker/f122_coverage.png",
+      "bytes": 1630,
+      "sha256": "cffb20c21e7ccf07828cfb0351af915581bc42b904e30c6c4e50feb2c44f5632",
+      "role": "Full-frame 1344x756 independent shadowless dynamic keyframe layer (RGBA / meter depth u16 / non-conflicting ID / AA coverage)"
+    },
+    {
+      "path": "layers/keyframes/worker/f122_depth_m_u16.png",
+      "bytes": 4571,
+      "sha256": "bf91c14dda0ade253a5f836205f94fc070c7f51b40660f5f2a69eba2a94d2266",
+      "role": "Full-frame 1344x756 independent shadowless dynamic keyframe layer (RGBA / meter depth u16 / non-conflicting ID / AA coverage)"
+    },
+    {
+      "path": "layers/keyframes/worker/f122_id.png",
+      "bytes": 1397,
+      "sha256": "4224a510ac9243ac014e7ed3247adb511ecc906abb808cacb2119e80ea202053",
+      "role": "Full-frame 1344x756 independent shadowless dynamic keyframe layer (RGBA / meter depth u16 / non-conflicting ID / AA coverage)"
+    },
+    {
+      "path": "layers/keyframes/worker/f122_rgba.png",
+      "bytes": 12899,
+      "sha256": "0cfa0d30966dfd38701a29fb5363b6befbb54843c0acd0835f89cbbc71386f1c",
+      "role": "Full-frame 1344x756 independent shadowless dynamic keyframe layer (RGBA / meter depth u16 / non-conflicting ID / AA coverage)"
+    },
+    {
+      "path": "layers/keyframes/worker/f123_coverage.png",
+      "bytes": 1650,
+      "sha256": "fe19ae4889b40498a5bc7ff4fc92e3f67589f64235dc7773b0c69df5fbf0a505",
+      "role": "Full-frame 1344x756 independent shadowless dynamic keyframe layer (RGBA / meter depth u16 / non-conflicting ID / AA coverage)"
+    },
+    {
+      "path": "layers/keyframes/worker/f123_depth_m_u16.png",
+      "bytes": 4569,
+      "sha256": "47a8ad31d78e395f7473ad24e2b30887dd4f665461826fdc6e56cfdfe1d53e06",
+      "role": "Full-frame 1344x756 independent shadowless dynamic keyframe layer (RGBA / meter depth u16 / non-conflicting ID / AA coverage)"
+    },
+    {
+      "path": "layers/keyframes/worker/f123_id.png",
+      "bytes": 1397,
+      "sha256": "35c3e76f7cacafca73bd19439e39ab18f69c8e6abeba4d0ffb05bf1c8c575a4c",
+      "role": "Full-frame 1344x756 independent shadowless dynamic keyframe layer (RGBA / meter depth u16 / non-conflicting ID / AA coverage)"
+    },
+    {
+      "path": "layers/keyframes/worker/f123_rgba.png",
+      "bytes": 12795,
+      "sha256": "67229ffbf3b893dc93828a89271a995bc509ef810a31c54ae14d56d733d1ee97",
+      "role": "Full-frame 1344x756 independent shadowless dynamic keyframe layer (RGBA / meter depth u16 / non-conflicting ID / AA coverage)"
+    },
+    {
+      "path": "layers/keyframes/worker/f125_coverage.png",
+      "bytes": 1640,
+      "sha256": "9c6aa96b73dce11b1775d09b56069a4ce041e569f24aea48312c4306cbfb3486",
+      "role": "Full-frame 1344x756 independent shadowless dynamic keyframe layer (RGBA / meter depth u16 / non-conflicting ID / AA coverage)"
+    },
+    {
+      "path": "layers/keyframes/worker/f125_depth_m_u16.png",
+      "bytes": 4563,
+      "sha256": "4ebb0c58402f391737382d42b0df85efe6298a297b391aaf1939a14b3fe6310e",
+      "role": "Full-frame 1344x756 independent shadowless dynamic keyframe layer (RGBA / meter depth u16 / non-conflicting ID / AA coverage)"
+    },
+    {
+      "path": "layers/keyframes/worker/f125_id.png",
+      "bytes": 1389,
+      "sha256": "495618de568d83f61c9f6b30454f10d7ab486c200200f8fc75b2d60283fb676e",
+      "role": "Full-frame 1344x756 independent shadowless dynamic keyframe layer (RGBA / meter depth u16 / non-conflicting ID / AA coverage)"
+    },
+    {
+      "path": "layers/keyframes/worker/f125_rgba.png",
+      "bytes": 12730,
+      "sha256": "8aa3cd6dfa48d1ce27e68c3df18f85ad1223affa38d1483b89d0a884bac8b16b",
+      "role": "Full-frame 1344x756 independent shadowless dynamic keyframe layer (RGBA / meter depth u16 / non-conflicting ID / AA coverage)"
+    },
+    {
+      "path": "layers/keyframes/worker/f130_coverage.png",
+      "bytes": 1606,
+      "sha256": "238cda4d1c6f16afca30ce9c41012acfb48358ffc792643ad02d8532b0c79887",
+      "role": "Full-frame 1344x756 independent shadowless dynamic keyframe layer (RGBA / meter depth u16 / non-conflicting ID / AA coverage)"
+    },
+    {
+      "path": "layers/keyframes/worker/f130_depth_m_u16.png",
+      "bytes": 4500,
+      "sha256": "f9aadecfd540f13d895c55b970a67724965d89e4419b682f643dc5f60b4c6d42",
+      "role": "Full-frame 1344x756 independent shadowless dynamic keyframe layer (RGBA / meter depth u16 / non-conflicting ID / AA coverage)"
+    },
+    {
+      "path": "layers/keyframes/worker/f130_id.png",
+      "bytes": 1357,
+      "sha256": "34748694f98ef15156d8e7d7d18f448891e140f3ff0d7ce00616b96eec49fe10",
+      "role": "Full-frame 1344x756 independent shadowless dynamic keyframe layer (RGBA / meter depth u16 / non-conflicting ID / AA coverage)"
+    },
+    {
+      "path": "layers/keyframes/worker/f130_rgba.png",
+      "bytes": 12610,
+      "sha256": "77586d3f843a6a43e3ceb4c6caf1138709e9bcf312bf78eeed84489cdc5154e0",
+      "role": "Full-frame 1344x756 independent shadowless dynamic keyframe layer (RGBA / meter depth u16 / non-conflicting ID / AA coverage)"
+    },
+    {
+      "path": "layers/keyframes/worker/f136_coverage.png",
+      "bytes": 1591,
+      "sha256": "bb2bfdfde8f6f09726bc24ba2aea1f587b476ed0385825c8b2e38ad751906a9e",
+      "role": "Full-frame 1344x756 independent shadowless dynamic keyframe layer (RGBA / meter depth u16 / non-conflicting ID / AA coverage)"
+    },
+    {
+      "path": "layers/keyframes/worker/f136_depth_m_u16.png",
+      "bytes": 4441,
+      "sha256": "a404412bd3dcd9dd794f2250ca8dfc3a4d84fc479cc8671d8be9fedf938e5577",
+      "role": "Full-frame 1344x756 independent shadowless dynamic keyframe layer (RGBA / meter depth u16 / non-conflicting ID / AA coverage)"
+    },
+    {
+      "path": "layers/keyframes/worker/f136_id.png",
+      "bytes": 1350,
+      "sha256": "acffea9341c2d0d0559897758c94a8d7ae75d03a75e0c8cb556e21cf4ec33e18",
+      "role": "Full-frame 1344x756 independent shadowless dynamic keyframe layer (RGBA / meter depth u16 / non-conflicting ID / AA coverage)"
+    },
+    {
+      "path": "layers/keyframes/worker/f136_rgba.png",
+      "bytes": 12363,
+      "sha256": "70b1871368dad575be71df8714b445918258b4e3443f42d348fc07e017ea51d8",
+      "role": "Full-frame 1344x756 independent shadowless dynamic keyframe layer (RGBA / meter depth u16 / non-conflicting ID / AA coverage)"
+    },
+    {
+      "path": "layers/keyframes/worker/f156_coverage.png",
+      "bytes": 1660,
+      "sha256": "7b56e7723295f91162d35557762c5471fe7ea67a155a5abdd4a0d8e5b8377b3a",
+      "role": "Full-frame 1344x756 independent shadowless dynamic keyframe layer (RGBA / meter depth u16 / non-conflicting ID / AA coverage)"
+    },
+    {
+      "path": "layers/keyframes/worker/f156_depth_m_u16.png",
+      "bytes": 4550,
+      "sha256": "e53894cd69804cb68bcaa51fa69c484ca506d4867109717da55279442f57d38e",
+      "role": "Full-frame 1344x756 independent shadowless dynamic keyframe layer (RGBA / meter depth u16 / non-conflicting ID / AA coverage)"
+    },
+    {
+      "path": "layers/keyframes/worker/f156_id.png",
+      "bytes": 1427,
+      "sha256": "8e0af1c19899c78051ca9ca203e6381b38d5e4fc5213c3ed268b05b8720ffbdd",
+      "role": "Full-frame 1344x756 independent shadowless dynamic keyframe layer (RGBA / meter depth u16 / non-conflicting ID / AA coverage)"
+    },
+    {
+      "path": "layers/keyframes/worker/f156_rgba.png",
+      "bytes": 12874,
+      "sha256": "fa58befaf340f95cac8107867cce8037c7e04e1f8f2b9ba978e66df6384b0643",
+      "role": "Full-frame 1344x756 independent shadowless dynamic keyframe layer (RGBA / meter depth u16 / non-conflicting ID / AA coverage)"
+    },
+    {
+      "path": "layers/keyframes/worker/f204_coverage.png",
+      "bytes": 1771,
+      "sha256": "27b71c18d49725d34c772c9cc5817c056288cd46ef2caf3517a93c418d68cd76",
+      "role": "Full-frame 1344x756 independent shadowless dynamic keyframe layer (RGBA / meter depth u16 / non-conflicting ID / AA coverage)"
+    },
+    {
+      "path": "layers/keyframes/worker/f204_depth_m_u16.png",
+      "bytes": 5043,
+      "sha256": "7c6ca22b336f0b1bec9e3546bb3623208db89056e2cb870c5e8cdcd9cdcbc29a",
+      "role": "Full-frame 1344x756 independent shadowless dynamic keyframe layer (RGBA / meter depth u16 / non-conflicting ID / AA coverage)"
+    },
+    {
+      "path": "layers/keyframes/worker/f204_id.png",
+      "bytes": 1489,
+      "sha256": "67201a587e5cdd3393dbfe13d93da8b85fae980e9c413b2532838a42be07c8fa",
+      "role": "Full-frame 1344x756 independent shadowless dynamic keyframe layer (RGBA / meter depth u16 / non-conflicting ID / AA coverage)"
+    },
+    {
+      "path": "layers/keyframes/worker/f204_rgba.png",
+      "bytes": 15174,
+      "sha256": "a1fe776cc6754afb2f6017d7565c11daa66bc629f84b34bb42f1b28602f8415c",
+      "role": "Full-frame 1344x756 independent shadowless dynamic keyframe layer (RGBA / meter depth u16 / non-conflicting ID / AA coverage)"
+    },
+    {
+      "path": "layers/keyframes/worker/f239_coverage.png",
+      "bytes": 1643,
+      "sha256": "1d4f9c9bacdfe572b56659ddea997b9955895de742ac201d2d5d4c74c27cc6fe",
+      "role": "Full-frame 1344x756 independent shadowless dynamic keyframe layer (RGBA / meter depth u16 / non-conflicting ID / AA coverage)"
+    },
+    {
+      "path": "layers/keyframes/worker/f239_depth_m_u16.png",
+      "bytes": 4757,
+      "sha256": "fcfd5348fe695b6ac82c8713eaaafb8fca082a18476f0649f396463a8e3f24e3",
+      "role": "Full-frame 1344x756 independent shadowless dynamic keyframe layer (RGBA / meter depth u16 / non-conflicting ID / AA coverage)"
+    },
+    {
+      "path": "layers/keyframes/worker/f239_id.png",
+      "bytes": 1406,
+      "sha256": "de1b9eea5e3bb29d9c19ed378aed19db693563e2f07b9cf9ac347c5f07929bf4",
+      "role": "Full-frame 1344x756 independent shadowless dynamic keyframe layer (RGBA / meter depth u16 / non-conflicting ID / AA coverage)"
+    },
+    {
+      "path": "layers/keyframes/worker/f239_rgba.png",
+      "bytes": 14602,
+      "sha256": "63e932867ef8e84fcb7575c07bb585dace3b79ba38993ef6a8538224e7a4bfa2",
+      "role": "Full-frame 1344x756 independent shadowless dynamic keyframe layer (RGBA / meter depth u16 / non-conflicting ID / AA coverage)"
+    },
+    {
+      "path": "layers/layers_manifest.json",
+      "bytes": 174888,
+      "sha256": "688dd7bd4d5ca30921e2f1764c67bd474e8221f71495b5ae03a3b92ddbe352cf",
+      "role": "Unified positive camera-axis meter depth, alpha/color/coverage/ID manifest and 240f ROI frame map"
+    },
+    {
+      "path": "layers/static/bg_clean.png",
+      "bytes": 1292956,
+      "sha256": "dbaf8dc7eaa17074bfef9e4ccf2813db72dba890901aa9703ab92d794964c987",
+      "role": "Clean static harbor background layer (RGB / positive meter depth u16 / validMask / E0 ID / fg occluders)"
+    },
+    {
+      "path": "layers/static/bg_depth_m_u16.png",
+      "bytes": 49309,
+      "sha256": "c53811f753bdbd53d8b16a6859a924f1b9afd71a04057a5c53b9c95d4b0474fd",
+      "role": "Clean static harbor background layer (RGB / positive meter depth u16 / validMask / E0 ID / fg occluders)"
+    },
+    {
+      "path": "layers/static/bg_fg_occluders.png",
+      "bytes": 11558,
+      "sha256": "f3cea12bf442dd6f6f77a56adca78a0c9ab6fc9dec97506ba7663ae418339fae",
+      "role": "Clean static harbor background layer (RGB / positive meter depth u16 / validMask / E0 ID / fg occluders)"
+    },
+    {
+      "path": "layers/static/bg_id.png",
+      "bytes": 7486,
+      "sha256": "0875e435661e31ec983fda67a7760f9aebd6885bda4a74bbfd624734b7a025c8",
+      "role": "Clean static harbor background layer (RGB / positive meter depth u16 / validMask / E0 ID / fg occluders)"
+    },
+    {
+      "path": "layers/static/bg_valid_mask.png",
+      "bytes": 2542,
+      "sha256": "9bdb829ac7c9ca8bea6872b7dd35878f54649b9a3d1d5afd5307bdb9fbcb1e2d",
+      "role": "Clean static harbor background layer (RGB / positive meter depth u16 / validMask / E0 ID / fg occluders)"
+    },
+    {
+      "path": "motion_e2.json",
+      "bytes": 1433109,
+      "sha256": "a82d7d831d6cec579eb3676f0076083b6a16570f81cb97d4b8c1d474abb2b2ea",
+      "role": "240-frame E2 worker/hand/crate/ship motion truth with vzReleaseMps erratum and crate_01 continuous identity"
+    },
+    {
+      "path": "movies/e2_unloading_unmarked.mp4",
+      "bytes": 1467526,
+      "sha256": "f64f69127d48792352a415e7ca0033436e801f2332fd7eb4d262c168e4d84234",
+      "role": "Unmarked 10-second 24fps H.264 action playback video (no HUD or debug overlay)"
+    },
+    {
+      "path": "qa/ablation_and_visibility_qa.json",
+      "bytes": 30168,
+      "sha256": "1a231399b88f8851d1ffb24d1ebe68fb18d98625f92fb943a019b734a0e23382",
+      "role": "Automated QA verification JSON record"
+    },
+    {
+      "path": "qa/e2_browser_qa.json",
+      "bytes": 12794,
+      "sha256": "874e5e07ae97d3ec42041d31adca7aba40514a36bf4626537c7d0faaf293d42b",
+      "role": "Automated QA verification JSON record"
+    },
+    {
+      "path": "qa/empty_dir_repro.json",
+      "bytes": 3976,
+      "sha256": "4cc10dd1668291a07d71625638348d072cc054bfb0fe008e12f135fd669612b2",
+      "role": "Automated QA verification JSON record"
+    },
+    {
+      "path": "qa/fault_injections_qa.json",
+      "bytes": 1176,
+      "sha256": "e26aaa0f8e53408cd9176bca2fe1fc4eba5ff66db717b2d07828b8badc6289d6",
+      "role": "Automated QA verification JSON record"
+    },
+    {
+      "path": "qa/foot_lock_e2_qa.json",
+      "bytes": 79978,
+      "sha256": "8536de525b6e545e42e32181f076c80456c3a7df61a63cd77651ab074e550734",
+      "role": "Automated QA verification JSON record"
+    },
+    {
+      "path": "qa/hand_contact_f112_140.json",
+      "bytes": 44853,
+      "sha256": "b3dd950f2d3d91ee296a2bd4480b10f800f92ce9b4169f88ecb33dd9caf5a399",
+      "role": "Automated QA verification JSON record"
+    },
+    {
+      "path": "qa/layer_off_identity_qa.json",
+      "bytes": 2375,
+      "sha256": "45f32ee548278db0ce171db599b2b762d96f2d78fca95c6ce749614c3c1cdc9c",
+      "role": "Automated QA verification JSON record"
+    },
+    {
+      "path": "qa/state_gate_e2_qa.json",
+      "bytes": 54784,
+      "sha256": "6438b19a3b2777e5c19228a3b1d81ed61607d1683c2d72f35fe03f5e16ace772",
+      "role": "Automated QA verification JSON record"
+    },
+    {
+      "path": "qa/swept_collision_and_rigging_qa.json",
+      "bytes": 10085,
+      "sha256": "19c16c073e4824e2cfe4f22f9800a4e43423a8bd6c7d8ae45a77a52af462b4ff",
+      "role": "Automated QA verification JSON record"
+    },
+    {
+      "path": "replay/e2_samples.json",
+      "bytes": 55610,
+      "sha256": "ef34ea87e967ad1272aa1e216d394353daf080d97884d50a00aebfab6f6d64ad",
+      "role": "SHA-256 verified read-only D/E1/E2 sample snapshot bundle (8 samples incl. C01_river_locked_s0)"
+    },
+    {
+      "path": "replay/state_gate_e2.js",
+      "bytes": 47798,
+      "sha256": "380313990afe5289b0d09268e19bc6d5ded020671de3d3c9db75b9110a2fe4de",
+      "role": "Hardened read-only D-gate state validator with async out-of-order race guard"
+    },
+    {
+      "path": "scene/crate_01.glb",
+      "bytes": 19268,
+      "sha256": "6e0badc247566a6facbc254e099f9df9e449ffe5ac3104aada0a88c924ec0f9b",
+      "role": "Re-lightable wooden crate (0.54x0.40x0.36m) GLB with 240f animation"
+    },
+    {
+      "path": "scene/hero_ship_lod.glb",
+      "bytes": 1862804,
+      "sha256": "10eea06caa4645fcad11c4d4854572f52470b5c2475dd2b61c9704152c47b6e7",
+      "role": "Locked T7 hero ship GLB (9.0m LOA, 0.36m draft) for independent recoloring/relighting"
+    },
+    {
+      "path": "scene/scene_e2.blend",
+      "bytes": 9359724,
+      "sha256": "6b8725011cf310903a138ec8165713fbd59f882b36e2a02e48cf73db40e02d0b",
+      "role": "Full 240-frame animated Blender 4.0.2 scene for relighting/with-vs-without-worker recomputation"
+    },
+    {
+      "path": "scene/transforms_and_lighting.json",
+      "bytes": 4895,
+      "sha256": "88fe67427ec72d7e23d196058633b4b68e583707b01dc8cc588b67a5c7604c61",
+      "role": "Camera/object/world transforms, glTF-to-Blender 4x4 matrix, and receiver-to-sun unit vector"
+    },
+    {
+      "path": "scene/worker_e2.glb",
+      "bytes": 358660,
+      "sha256": "0aceb3a6f3af6a8ac395bbb602a1a735ac2a113b32da2939e367b55fba4f10f6",
+      "role": "Re-lightable articulated Bronze-Age worker GLB with palm/fingers/thumb proxy and 240f animation"
+    },
+    {
+      "path": "scripts/build_e2_exchange_and_zip.py",
+      "bytes": 19654,
+      "sha256": "b389dff392d766bbf323b8f3e4bc114ce8b3445b107648cd29760c75ee64cae1",
+      "role": "Parameterized deterministic generator / verifier script (zero hardcoded host paths)"
+    },
+    {
+      "path": "scripts/build_e2_replay_bundle.py",
+      "bytes": 3350,
+      "sha256": "2cd795e0a1289da56e0892c19690636325f48819c91177bf312327280fef9499",
+      "role": "Parameterized deterministic generator / verifier script (zero hardcoded host paths)"
+    },
+    {
+      "path": "scripts/build_e2_samples.py",
+      "bytes": 5833,
+      "sha256": "965e9bc0a9e5c1bfa10d32057a126859c6cd4104668e018a643db5b6ef95b40c",
+      "role": "Parameterized deterministic generator / verifier script (zero hardcoded host paths)"
+    },
+    {
+      "path": "scripts/build_e2_scene_and_layers.py",
+      "bytes": 175989,
+      "sha256": "15a9a3e77d2b5e470e008a78ffda5e9aaff1f2241d05756e1b8f26100e329545",
+      "role": "Parameterized deterministic generator / verifier script (zero hardcoded host paths)"
+    },
+    {
+      "path": "scripts/composite_e2_sequence.py",
+      "bytes": 29884,
+      "sha256": "e4225ed4012f302cb741390ecf35c3dd70d2a27909f24023da0c75b1a18d8609",
+      "role": "Parameterized deterministic generator / verifier script (zero hardcoded host paths)"
+    },
+    {
+      "path": "scripts/verify_e2_qa.py",
+      "bytes": 49667,
+      "sha256": "56e5ea1dd6584e6fb32378fae800da38e6ffa05bbf00fa840914b0c6bae7da80",
+      "role": "Parameterized deterministic generator / verifier script (zero hardcoded host paths)"
+    },
+    {
+      "path": "scripts/verify_e2_replay_browser.py",
+      "bytes": 20751,
+      "sha256": "2acbb8c0c9ccd699e376f2bed312dc4e6c31b13fbb814335f40c582ef1479416",
+      "role": "Parameterized deterministic generator / verifier script (zero hardcoded host paths)"
+    },
+    {
+      "path": "scripts/verify_state_gate_e2.js",
+      "bytes": 17370,
+      "sha256": "3ccd70439dfa0de33c759e6169523a418f81b70885cd9959b64f7f5c91702234",
+      "role": "Parameterized deterministic generator / verifier script (zero hardcoded host paths)"
+    },
+    {
+      "path": "surfaces.json",
+      "bytes": 22228,
+      "sha256": "0a236feb23ffc53d5e6b112b0f448f7c7b2e8f5bb8153289c485b28a7ddc2632",
+      "role": "Locked world-space jetty/berth/T7-bench surfaces inherited read-only from E1"
+    }
+  ]
+}

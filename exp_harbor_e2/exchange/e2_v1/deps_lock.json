@@ -1,0 +1,14 @@
+{
+  "schema": "starfire.e2_deps_lock.v1",
+  "os": "Linux-6.18.65-x86_64-with-glibc2.39",
+  "architecture": "x86_64",
+  "blender": "Blender 4.0.2",
+  "systemPython": "Python 3.12.3",
+  "systemNumpy": "1.26.4",
+  "qaPython": "3.12.16 (main, Nov 17 2026, 23:02:19) [GCC 13.3.0]",
+  "pillow": "13.0.0",
+  "pyav": "19.0.2",
+  "node": "v22.23.5",
+  "playwright": "1.65.2",
+  "chromium": "159.0.8154.6"
+}

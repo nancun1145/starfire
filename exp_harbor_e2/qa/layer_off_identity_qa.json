@@ -1,0 +1,79 @@
+{
+  "schema": "starfire.e2_layer_off_identity_qa.v1",
+  "allFramesZeroResidualPass": true,
+  "framesChecked": 9,
+  "results": [
+    {
+      "frame": 0,
+      "allDynamicAndShadowOff_diffPixelsVsBgClean": 0,
+      "workerOff_residualGhostPixels": 0,
+      "crateOff_residualGhostPixels": 0,
+      "compositeVsMonolithicMeanAbsRgb": null,
+      "passZeroResidual": true
+    },
+    {
+      "frame": 30,
+      "allDynamicAndShadowOff_diffPixelsVsBgClean": 0,
+      "workerOff_residualGhostPixels": 0,
+      "crateOff_residualGhostPixels": 0,
+      "compositeVsMonolithicMeanAbsRgb": null,
+      "passZeroResidual": true
+    },
+    {
+      "frame": 107,
+      "allDynamicAndShadowOff_diffPixelsVsBgClean": 0,
+      "workerOff_residualGhostPixels": 0,
+      "crateOff_residualGhostPixels": 0,
+      "compositeVsMonolithicMeanAbsRgb": 0.43,
+      "passZeroResidual": true
+    },
+    {
+      "frame": 120,
+      "allDynamicAndShadowOff_diffPixelsVsBgClean": 0,
+      "workerOff_residualGhostPixels": 0,
+      "crateOff_residualGhostPixels": 0,
+      "compositeVsMonolithicMeanAbsRgb": 0.438,
+      "passZeroResidual": true
+    },
+    {
+      "frame": 125,
+      "allDynamicAndShadowOff_diffPixelsVsBgClean": 0,
+      "workerOff_residualGhostPixels": 0,
+      "crateOff_residualGhostPixels": 0,
+      "compositeVsMonolithicMeanAbsRgb": 0.438,
+      "passZeroResidual": true
+    },
+    {
+      "frame": 136,
+      "allDynamicAndShadowOff_diffPixelsVsBgClean": 0,
+      "workerOff_residualGhostPixels": 0,
+      "crateOff_residualGhostPixels": 0,
+      "compositeVsMonolithicMeanAbsRgb": 0.431,
+      "passZeroResidual": true
+    },
+    {
+      "frame": 156,
+      "allDynamicAndShadowOff_diffPixelsVsBgClean": 0,
+      "workerOff_residualGhostPixels": 0,
+      "crateOff_residualGhostPixels": 0,
+      "compositeVsMonolithicMeanAbsRgb": 0.433,
+      "passZeroResidual": true
+    },
+    {
+      "frame": 204,
+      "allDynamicAndShadowOff_diffPixelsVsBgClean": 0,
+      "workerOff_residualGhostPixels": 0,
+      "crateOff_residualGhostPixels": 0,
+      "compositeVsMonolithicMeanAbsRgb": 0.47,
+      "passZeroResidual": true
+    },
+    {
+      "frame": 239,
+      "allDynamicAndShadowOff_diffPixelsVsBgClean": 0,
+      "workerOff_residualGhostPixels": 0,
+      "crateOff_residualGhostPixels": 0,
+      "compositeVsMonolithicMeanAbsRgb": null,
+      "passZeroResidual": true
+    }
+  ]
+}

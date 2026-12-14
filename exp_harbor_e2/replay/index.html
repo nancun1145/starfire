@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>《星火》E2 河港装卸 · 预烘焙独立动态层逐帧审片台</title>
+<style>
+  :root {
+    --bg: #0c1118;
+    --panel: #131b26;
+    --panel2: #192434;
+    --border: #27364c;
+    --text: #e6eef8;
+    --muted: #8ea4c0;
+    --accent: #4ecdc4;
+    --ok: #38d39f;
+    --warn: #f6b93b;
+    --err: #ff5c77;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 0;
+    background: var(--bg); color: var(--text);
+    font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    font-size: 13px; line-height: 1.45;
+  }
+  body.pure-mode .topbar,
+  body.pure-mode .sidebar,
+  body.pure-mode .controls-bar { display: none !important; }
+  body.pure-mode .stage-wrap { padding: 0; height: 100vh; }
+  body.pure-mode .canvas-frame { max-width: 100vw; max-height: 100vh; border: none; border-radius: 0; }
+
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+    padding: 8px 14px; background: var(--panel); border-bottom: 1px solid var(--border);
+  }
+  .topbar-title { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 15px; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600;
+    border: 1px solid var(--border); background: var(--panel2); color: var(--text);
+  }
+  .pill.mode { border-color: #3a7ca5; background: #142c42; color: #8fd3ff; }
+  .pill.ok { border-color: #248a66; background: #103528; color: #7af0c4; }
+  .pill.hc { border-color: #b07d1e; background: #38280b; color: #ffd97d; }
+  .pill.err { border-color: #b32842; background: #3c111b; color: #ff99ab; }
+
+  .layout {
+    display: grid; grid-template-columns: 1fr 332px; height: calc(100vh - 46px);
+  }
+  body.pure-mode .layout { display: block; height: 100vh; }
+  .main-col { display: flex; flex-direction: column; min-width: 0; background: #090d13; }
+  .stage-wrap {
+    flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center;
+    padding: 10px; position: relative; overflow: hidden;
+  }
+  .canvas-frame {
+    position: relative; width: 100%; max-width: 1344px; aspect-ratio: 16 / 9;
+    max-height: 100%; background: #06090e; border: 1px solid var(--border); border-radius: 6px; overflow: hidden;
+  }
+  #stageCanvas {
+    width: 100%; height: 100%; display: block; background: #06090e;
+  }
+  #loupeCanvas {
+    position: absolute; right: 12px; bottom: 12px; width: 224px; height: 224px;
+    border: 2px solid var(--accent); border-radius: 6px; background: #0a0f16;
+    display: none; image-rendering: pixelated; box-shadow: 0 8px 24px rgba(0,0,0,0.65);
+  }
+  #blockedOverlay {
+    position: absolute; inset: 0; display: none; flex-direction: column;
+    align-items: center; justify-content: center; padding: 24px; text-align: center;
+    background: rgba(10, 14, 22, 0.96); color: #ffd5dc; z-index: 10;
+  }
+  #blockedOverlay.visible { display: flex; }
+  #blockedOverlay h2 { margin: 0 0 8px; color: var(--err); font-size: 18px; }
+  #blockedOverlay .reason-box {
+    max-width: 680px; padding: 12px 16px; border-radius: 6px;
+    background: #1d121a; border: 1px solid #6b2234; color: #ffdfe5; margin-bottom: 12px;
+    text-align: left; font-size: 13px;
+  }
+  #blockedOverlay .hash-line { font-family: monospace; font-size: 11px; color: var(--muted); margin-bottom: 12px; }
+
+  .controls-bar {
+    padding: 8px 12px; background: var(--panel); border-top: 1px solid var(--border);
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .ctrl-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .scrubber { flex: 1; min-width: 180px; accent-color: var(--accent); cursor: pointer; }
+
+  button {
+    background: var(--panel2); color: var(--text); border: 1px solid var(--border);
+    border-radius: 4px; padding: 4px 9px; font-size: 12px; cursor: pointer;
+  }
+  button:hover { border-color: #4a668a; background: #223146; }
+  button.primary { background: #1a4b5c; border-color: #3ca3ba; color: #d8f8ff; }
+  button.active { background: #1e5746; border-color: #38d39f; color: #d9fff0; }
+  button.danger { background: #3b1721; border-color: #8f2d45; color: #ffcad4; }
+  button.warn { background: #3d2c0e; border-color: #a87b1f; color: #ffe6a8; }
+
+  .sidebar {
+    background: var(--panel); border-left: 1px solid var(--border);
+    overflow-y: auto; padding: 10px 12px; display: flex; flex-direction: column; gap: 10px;
+  }
+  .card {
+    background: var(--panel2); border: 1px solid var(--border); border-radius: 6px; padding: 8px 10px;
+  }
+  .card h3 {
+    margin: 0 0 6px; font-size: 12px; color: var(--accent); text-transform: uppercase; letter-spacing: 0.4px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .chk-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+  label.chk { display: flex; align-items: center; gap: 5px; cursor: pointer; font-size: 12px; }
+  .btn-grid { display: flex; flex-wrap: wrap; gap: 4px; }
+  .btn-grid button { font-size: 11px; padding: 3px 6px; }
+  .kv { display: grid; grid-template-columns: 108px 1fr; gap: 3px 6px; font-size: 11.5px; }
+  .kv .k { color: var(--muted); }
+  .kv .v { font-family: monospace; color: var(--text); word-break: break-all; }
+  .pure-hint {
+    position: fixed; top: 8px; right: 8px; z-index: 20; display: none;
+    background: rgba(10,14,22,0.75); color: #cde; padding: 3px 8px; border-radius: 4px; font-size: 11px;
+  }
+  body.pure-mode .pure-hint { display: block; }
+</style>
+</head>
+<body>
+<div class="pure-hint">纯画面模式 · 按 F 退出</div>
+
+<header class="topbar">
+  <div class="topbar-title">
+    <span>《星火》E2 河港装卸审片台</span>
+    <span class="pill mode">预烘焙多层回放 (Pre-baked · 非实时3D)</span>
+    <span id="gateBadge" class="pill ok">动作演示</span>
+  </div>
+  <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+    <span id="frameBadge" class="pill">f000 / 239 · 0.00s</span>
+    <span id="phaseBadge" class="pill">crate: held</span>
+    <span id="completionBadge" class="pill">完成事件: 0 (收益=0)</span>
+    <button id="btnPure" title="按 F 切换纯画面">纯画面 (F)</button>
+  </div>
+</header>
+
+<div class="layout">
+  <main class="main-col">
+    <div class="stage-wrap">
+      <div class="canvas-frame">
+        <canvas id="stageCanvas" width="1344" height="756"></canvas>
+        <canvas id="loupeCanvas" width="224" height="224"></canvas>
+        <div id="blockedOverlay">
+          <h2 id="blockedTitle">状态门控拦截：已停播并清空旧画面</h2>
+          <div id="blockedReason" class="reason-box"></div>
+          <div id="blockedMeta" class="hash-line"></div>
+          <button class="primary" id="btnRecoverC13">切回默认 C13 正例继续审片</button>
+        </div>
+      </div>
+    </div>
+
+    <section class="controls-bar">
+      <div class="ctrl-row">
+        <button id="btnPlay" class="primary">播放 / 暂停</button>
+        <button id="btnPrev">-1 帧</button>
+        <button id="btnNext">+1 帧</button>
+        <button id="btnReset">重置 (f0)</button>
+        <input id="scrubber" class="scrubber" type="range" min="0" max="239" value="0" />
+        <select id="speedSelect" style="background:#192434;color:#e6eef8;border:1px solid #27364c;border-radius:4px;padding:3px 6px;font-size:12px;">
+          <option value="0.65">0.65×</option>
+          <option value="1" selected>1.00×</option>
+          <option value="1.45">1.45×</option>
+        </select>
+      </div>
+      <div class="ctrl-row">
+        <span style="color:var(--muted);font-size:11px;">关键帧直达:</span>
+        <button data-jump="0">f0 出发</button>
+        <button data-jump="107">f107 稳姿</button>
+        <button data-jump="119">f119 推箱</button>
+        <button data-jump="120" class="primary">f120 离手</button>
+        <button data-jump="121">f121 真分离</button>
+        <button data-jump="122">f122 零重叠</button>
+        <button data-jump="123" class="primary">f123 显空隙</button>
+        <button data-jump="130">f130 索具层</button>
+        <button data-jump="136" class="primary">f136 落凳</button>
+        <button data-jump="146">f146 转身</button>
+        <button data-jump="156">f156 (6.5s)</button>
+        <button data-jump="204">f204 (8.5s)</button>
+        <button data-jump="239">f239 终帧</button>
+      </div>
+    </section>
+  </main>
+
+  <aside class="sidebar">
+    <div class="card">
+      <h3>独立动态层开关 <span style="font-size:10px;color:var(--muted);">全关=静态底图</span></h3>
+      <div class="chk-grid">
+        <label class="chk"><input type="checkbox" id="chkBg" checked /> 静态底图 (bg)</label>
+        <label class="chk"><input type="checkbox" id="chkShadow" checked /> 栈桥投影 (shadow)</label>
+        <label class="chk"><input type="checkbox" id="chkShip" checked /> 独立真船 (ship)</label>
+        <label class="chk"><input type="checkbox" id="chkWorker" checked /> 独立工人 (worker)</label>
+        <label class="chk"><input type="checkbox" id="chkCrate" checked /> 独立木箱 (crate_01)</label>
+      </div>
+      <div class="btn-grid" style="margin-top:6px;">
+        <button id="btnAllLayersOn">全部开启</button>
+        <button id="btnDynamicOff">仅留底图 (验证0残影)</button>
+        <button id="btnShadowToggle">开关投影</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>视图模式与接触/深度叠加</h3>
+      <div class="btn-grid" style="margin-bottom:6px;">
+        <button class="view-btn active" data-view="beauty">多层合成</button>
+        <button class="view-btn" data-view="depth">正向米深度</button>
+        <button class="view-btn" data-view="id">非冲突 ID</button>
+      </div>
+      <div class="chk-grid">
+        <label class="chk"><input type="checkbox" id="chkContact" /> 接触点/间隙叠加</label>
+        <label class="chk"><input type="checkbox" id="chkLoupe" /> 4× 手脚放大镜</label>
+      </div>
+      <div id="contactReadout" style="margin-top:6px;font-family:monospace;font-size:11px;color:#b7d8f7;"></div>
+    </div>
+
+    <div class="card">
+      <h3>状态门控样本入口（只读 · 不写快照）</h3>
+      <div class="btn-grid" style="margin-bottom:6px;">
+        <button data-sample="C13_wonder_100pct_complete" class="active">C13 受控</button>
+        <button data-sample="F08_fresh_era2_wonder_complete">F08 新开局</button>
+        <button data-sample="H04_c_art_all_s2_demo" class="warn">H04 手填</button>
+      </div>
+      <div class="btn-grid" style="margin-bottom:6px;">
+        <button data-sample="F05_fresh_era2_bronze_harbor_no_wonder" class="danger">F05 禁装</button>
+        <button data-sample="C07_case_B_wharf_s2_no_watermill" class="danger">C07 禁装</button>
+        <button data-sample="F06_fresh_era2_watermill_s2_no_wharf" class="danger">F06 水磨</button>
+        <button data-sample="F07_fresh_era2_wonder_25pct" class="danger">F07 施工</button>
+        <button data-sample="C01_river_locked_s0" class="danger">C01 未解锁</button>
+      </div>
+      <div class="btn-grid">
+        <button data-fail="null" class="danger">显式空值</button>
+        <button data-fail="missing-id" class="danger">missing-id</button>
+        <button data-fail="missing-fields" class="danger">缺失字段</button>
+        <button data-fail="bad-schema" class="danger">协议9.9.9</button>
+        <button data-fail="bad-style" class="danger">非法风格</button>
+        <button data-fail="contradiction" class="danger">解锁矛盾</button>
+        <button id="btnSuccessToFail" class="warn">先成功再失败</button>
+        <button id="btnAsyncRace" class="warn">异步乱序测试</button>
+      </div>
+      <div id="asyncStatus" style="margin-top:5px;font-size:11px;color:var(--muted);"></div>
+    </div>
+
+    <div class="card">
+      <h3>只读不变式与物理勘误</h3>
+      <div class="kv" id="kvReadonly">
+        <div class="k">样本裁定</div><div class="v" id="kvVerdict">-</div>
+        <div class="k">模拟调用次数</div><div class="v" id="kvDispatch">0</div>
+        <div class="k">完成事件/收益</div><div class="v" id="kvComp">0 / 收益 0</div>
+        <div class="k">输入前 SHA-256</div><div class="v" id="kvShaBefore">-</div>
+        <div class="k">输入后 SHA-256</div><div class="v" id="kvShaAfter">-</div>
+        <div class="k">离手竖向初速</div><div class="v">+0.870 m/s (已订正)</div>
+        <div class="k">箱体连续身份</div><div class="v">crate_01 (0.54×0.40×0.36m)</div>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<script src="./state_gate_e2.js"></script>
+<script src="./e2_replay_bundle.js"></script>
+<script>
+(function () {
+  'use strict';
+  const GATE = window.STARFIRE_E2_STATE_GATE;
+  const BUNDLE = window.STARFIRE_E2_BUNDLE;
+  const IMG_W = 1344, IMG_H = 756, FPS = 24, TOTAL_FRAMES = 240;
+
+  const canvas = document.getElementById('stageCanvas');
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  const loupeCanvas = document.getElementById('loupeCanvas');
+  const lctx = loupeCanvas.getContext('2d');
+  const blockedOverlay = document.getElementById('blockedOverlay');
+
+  const manifest = BUNDLE.manifest;
+  const handByFrame = Object.create(null);
+  BUNDLE.handContact.frames.forEach(function (r) { handByFrame[r.frame] = r; });
+  const motionFrames = BUNDLE.motionSummary.frames;
+
+  // Image cache for crisp zero-flicker layer switching
+  const imgCache = new Map();
+  function loadImg(relPath) {
+    if (imgCache.has(relPath)) return imgCache.get(relPath);
+    const p = new Promise(function (resolve) {
+      const im = new Image();
+      im.onload = function () { resolve(im); };
+      im.onerror = function () { resolve(null); };
+      im.src = '../' + relPath;
+    });
+    imgCache.set(relPath, p);
+    return p;
+  }
+
+  // Layer & View UI state
+  const ui = {
+    layers: { bg: true, shadow: true, ship: true, worker: true, crate: true },
+    viewMode: 'beauty', // 'beauty' | 'depth' | 'id'
+    showContact: false,
+    showLoupe: false,
+    speed: 1.0,
+    renderSeq: 0,
+    lastRenderMs: 0,
+    frameTimesMs: [],
+    lastCanvasBlankVerified: false
+  };
+
+  function clearCanvasCompletely(reason) {
+    ui.renderSeq += 1; // Invalidate any in-flight image decode draws!
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, IMG_W, IMG_H);
+    ctx.fillStyle = '#06090e';
+    ctx.fillRect(0, 0, IMG_W, IMG_H);
+    ctx.restore();
+    lctx.clearRect(0, 0, loupeCanvas.width, loupeCanvas.height);
+    loupeCanvas.style.display = 'none';
+    ui.lastCanvasBlankVerified = true;
+    document.getElementById('blockedReason').textContent = reason || '快照未通过门控：已停播并清空旧画面。';
+    blockedOverlay.classList.add('visible');
+  }
+
+  function nearestKeyframe(f) {
+    const kfs = manifest.keyframesFullFrame || [0, 107, 120, 136, 204, 239];
+    let best = kfs[0], bd = Math.abs(f - best);
+    for (let i = 1; i < kfs.length; i++) {
+      const d = Math.abs(f - kfs[i]);
+      if (d < bd) { bd = d; best = kfs[i]; }
+    }
+    return best;
+  }
+
+  async function renderFrameNow(f) {
+    const st = ctrl.getState();
+    if (!st.canPlayHarborDemo) {
+      clearCanvasCompletely(st.lastClearedReason);
+      return;
+    }
+    blockedOverlay.classList.remove('visible');
+    const mySeq = ++ui.renderSeq;
+    const t0 = performance.now();
+
+    const mf = manifest.frames[String(f)];
+    const pad3 = function (n) { return String(n).padStart(3, '0'); };
+
+    if (ui.viewMode === 'depth' || ui.viewMode === 'id') {
+      // Load real full-frame keyframe or static depth/id visualization cleanly
+      const kf = nearestKeyframe(f);
+      const bgPath = ui.viewMode === 'depth' ? 'layers/static/bg_depth_m_u16.png' : 'layers/static/bg_id.png';
+      const wPath = ui.viewMode === 'depth' ? ('layers/sequence/worker_depth_m_u16/f' + pad3(f) + '.png') : ('layers/sequence/worker_id/f' + pad3(f) + '.png');
+      const cPath = ui.viewMode === 'depth' ? ('layers/sequence/crate_depth_m_u16/f' + pad3(mf.crate.assetFrameIndex) + '.png') : ('layers/sequence/crate_id/f' + pad3(mf.crate.assetFrameIndex) + '.png');
+      const sPath = ui.viewMode === 'depth' ? ('layers/sequence/ship_depth_m_u16/f' + pad3(mf.ship.assetFrameIndex) + '.png') : ('layers/sequence/ship_id/f' + pad3(mf.ship.assetFrameIndex) + '.png');
+      const [bgIm, wIm, cIm, sIm] = await Promise.all([
+        ui.layers.bg ? loadImg(bgPath) : Promise.resolve(null),
+        ui.layers.worker ? loadImg(wPath) : Promise.resolve(null),
+        ui.layers.crate ? loadImg(cPath) : Promise.resolve(null),
+        ui.layers.ship ? loadImg(sPath) : Promise.resolve(null)
+      ]);
+      if (mySeq !== ui.renderSeq || !ctrl.getState().canPlayHarborDemo) return;
+      ctx.clearRect(0, 0, IMG_W, IMG_H);
+      ctx.fillStyle = '#0c1018';
+      ctx.fillRect(0, 0, IMG_W, IMG_H);
+      if (bgIm) ctx.drawImage(bgIm, 0, 0);
+      if (sIm) { ctx.globalCompositeOperation = 'lighten'; ctx.drawImage(sIm, mf.ship.roi[0], mf.ship.roi[1]); }
+      if (cIm) { ctx.globalCompositeOperation = 'lighten'; ctx.drawImage(cIm, mf.crate.roi[0], mf.crate.roi[1]); }
+      if (wIm) { ctx.globalCompositeOperation = 'lighten'; ctx.drawImage(wIm, mf.worker.roi[0], mf.worker.roi[1]); }
+      ctx.globalCompositeOperation = 'source-over';
+      // Draw clear mode & encoding legend
+      ctx.fillStyle = 'rgba(10,16,24,0.82)';
+      ctx.fillRect(14, 14, 520, 32);
+      ctx.fillStyle = '#8fd3ff';
+      ctx.font = '14px monospace';
+      ctx.fillText(
+        ui.viewMode === 'depth'
+          ? ('正向相机轴深度 (u16 × 0.003 m, 0=无效) · f' + pad3(f) + ' (最邻近全帧 kf=' + pad3(kf) + ')')
+          : ('非冲突 E2 层 ID (底图1..7 / 工人101..107 / 箱201 / 船301) · f' + pad3(f)),
+        24, 35
+      );
+      ui.lastCanvasBlankVerified = false;
+      ui.lastRenderMs = performance.now() - t0;
+      ui.frameTimesMs.push(ui.lastRenderMs);
+      if (ui.frameTimesMs.length > 600) ui.frameTimesMs.shift();
+      return;
+    }
+
+    // BEAUTY MULTI-LAYER INDEPENDENT COMPOSITION
+    const bgP = ui.layers.bg ? loadImg('layers/static/bg_clean.png') : Promise.resolve(null);
+    const shP = ui.layers.shadow ? loadImg('layers/sequence/shadow_on_deck/f' + pad3(f) + '.png') : Promise.resolve(null);
+    const shipP = ui.layers.ship ? loadImg('layers/sequence/ship_rgba/f' + pad3(mf.ship.assetFrameIndex) + '.png') : Promise.resolve(null);
+    const fgOccP = (ui.layers.bg && (ui.layers.ship || ui.layers.crate)) ? loadImg('layers/static/bg_fg_occluders.png') : Promise.resolve(null);
+    const crateP = ui.layers.crate ? loadImg('layers/sequence/crate_rgba/f' + pad3(mf.crate.assetFrameIndex) + '.png') : Promise.resolve(null);
+    const workerP = ui.layers.worker ? loadImg('layers/sequence/worker_rgba/f' + pad3(f) + '.png') : Promise.resolve(null);
+
+    const [bgIm, shIm, shipIm, fgOccIm, crateIm, workerIm] = await Promise.all([bgP, shP, shipP, fgOccP, crateP, workerP]);
+    if (mySeq !== ui.renderSeq || !ctrl.getState().canPlayHarborDemo) return;
+
+    ctx.clearRect(0, 0, IMG_W, IMG_H);
+    if (!bgIm) {
+      ctx.fillStyle = '#06090e';
+      ctx.fillRect(0, 0, IMG_W, IMG_H);
+    } else {
+      ctx.drawImage(bgIm, 0, 0);
+    }
+    if (shIm) ctx.drawImage(shIm, mf.shadow_on_deck.roi[0], mf.shadow_on_deck.roi[1]);
+    if (shipIm) ctx.drawImage(shipIm, mf.ship.roi[0], mf.ship.roi[1]);
+    if (fgOccIm) ctx.drawImage(fgOccIm, 0, 0);
+    if (crateIm) ctx.drawImage(crateIm, mf.crate.roi[0], mf.crate.roi[1]);
+    if (workerIm) ctx.drawImage(workerIm, mf.worker.roi[0], mf.worker.roi[1]);
+
+    // Optional contact-points overlay (f112..140)
+    if (ui.showContact) {
+      const mfr = motionFrames[f];
+      const hc = handByFrame[f];
+      const drawDot = function (uv, color, lbl) {
+        if (!uv) return;
+        ctx.beginPath();
+        ctx.arc(uv[0], uv[1], 4.5, 0, Math.PI * 2);
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        if (lbl) {
+          ctx.fillStyle = color;
+          ctx.font = 'bold 11px monospace';
+          ctx.fillText(lbl, uv[0] + 6, uv[1] - 4);
+        }
+      };
+      drawDot(mfr.flatLUV, '#38e888', 'L足');
+      drawDot(mfr.flatRUV, '#42b0ff', 'R足');
+      if (hc) {
+        drawDot(hc.leftHand.closestVertUV, '#ff4898', 'L手 ' + (hc.leftHand.signedGapM * 100).toFixed(1) + 'cm');
+        drawDot(hc.rightHand.closestVertUV, '#ffd43b', 'R手 ' + (hc.rightHand.signedGapM * 100).toFixed(1) + 'cm');
+      } else {
+        drawDot(mfr.palmLUV, '#ff4898', 'L掌');
+        drawDot(mfr.palmRUV, '#ffd43b', 'R掌');
+      }
+    }
+
+    // Optional 4x Hand/Foot Loupe
+    if (ui.showLoupe) {
+      loupeCanvas.style.display = 'block';
+      const mfr = motionFrames[f];
+      const focusUV = (f >= 107 && f <= 140) ? mfr.palmLUV : mfr.flatLUV;
+      const sx = Math.max(0, Math.min(IMG_W - 56, Math.round(focusUV[0] - 28)));
+      const sy = Math.max(0, Math.min(IMG_H - 56, Math.round(focusUV[1] - 28)));
+      lctx.imageSmoothingEnabled = false;
+      lctx.clearRect(0, 0, 224, 224);
+      lctx.drawImage(canvas, sx, sy, 56, 56, 0, 0, 224, 224);
+      lctx.fillStyle = 'rgba(10,16,24,0.8)';
+      lctx.fillRect(0, 0, 224, 22);
+      lctx.fillStyle = '#4ecdc4';
+      lctx.font = '11px monospace';
+      lctx.fillText('4× 放大镜 · ' + ((f >= 107 && f <= 140) ? '手箱区' : '支撑脚区') + ' f' + pad3(f), 6, 15);
+    } else {
+      loupeCanvas.style.display = 'none';
+    }
+
+    ui.lastCanvasBlankVerified = false;
+    ui.lastRenderMs = performance.now() - t0;
+    ui.frameTimesMs.push(ui.lastRenderMs);
+    if (ui.frameTimesMs.length > 600) ui.frameTimesMs.shift();
+  }
+
+  function updateHUD(st) {
+    const f = st.currentFrame;
+    const mfr = motionFrames[f] || motionFrames[0];
+    document.getElementById('frameBadge').textContent = 'f' + String(f).padStart(3, '0') + ' / 239 · ' + mfr.timeSec.toFixed(2) + 's';
+    document.getElementById('phaseBadge').textContent = 'crate: ' + st.cratePhase + ' · ' + mfr.phase;
+    document.getElementById('completionBadge').textContent = '完成事件: ' + st.completionEventCount + ' (收益=' + st.economicGain + ')';
+    document.getElementById('scrubber').value = String(f);
+
+    const gb = document.getElementById('gateBadge');
+    gb.textContent = (st.displayBadge || '禁止装卸') + (st.isDefaultNoParam ? ' (默认C13)' : '');
+    gb.className = 'pill ' + (!st.canPlayHarborDemo ? 'err' : (st.isHandcrafted ? 'hc' : 'ok'));
+
+    document.getElementById('kvVerdict').textContent = st.verdict || '-';
+    document.getElementById('kvDispatch').textContent = String(st.simDispatchCount) + ' (只读)';
+    document.getElementById('kvComp').textContent = st.completionEventCount + ' / 收益 ' + st.economicGain + ' / 库存Δ ' + st.inventoryDelta;
+    document.getElementById('kvShaBefore').textContent = st.snapshotSha256Before ? st.snapshotSha256Before.slice(0, 20) + '…' : '-';
+    document.getElementById('kvShaAfter').textContent = st.snapshotSha256After ? st.snapshotSha256After.slice(0, 20) + '… (' + (st.snapshotSha256VerifiedUnchanged ? '一致✓' : '篡改!') + ')' : '-';
+    document.getElementById('blockedMeta').textContent = 'Verdict: ' + st.verdict + ' | SimDispatch: ' + st.simDispatchCount + ' | ReqSeq: ' + st.appliedRequestSeq + ' | StaleDiscarded: ' + st.staleDiscardedCount;
+
+    const hc = handByFrame[f];
+    const cr = document.getElementById('contactReadout');
+    if (hc) {
+      const sg = hc.screenGap2D || {};
+      cr.textContent = 'f' + f + ' | L隙=' + (hc.leftHand.signedGapM * 100).toFixed(2) + 'cm R隙=' + (hc.rightHand.signedGapM * 100).toFixed(2) + 'cm | 穿箱=' + (Math.max(hc.leftHand.penetrationM, hc.rightHand.penetrationM) * 1000).toFixed(2) + 'mm | 分离速=' + hc.leftHand.separationVelMps.toFixed(2) + 'm/s | 腕角=' + hc.leftHand.wristAngleDeg.toFixed(1) + '° | 2D空隙=' + (sg.visibleAirGapPx_1344 !== undefined ? sg.visibleAirGapPx_1344 + 'px' : '-');
+    } else {
+      cr.textContent = 'f' + f + ' · 阶段 ' + mfr.phase + ' · 腕角 L=' + mfr.wristAngleLDeg.toFixed(1) + '° R=' + mfr.wristAngleRDeg.toFixed(1) + '°';
+    }
+
+    document.querySelectorAll('[data-sample]').forEach(function (b) {
+      b.classList.toggle('active', b.dataset.sample === st.resolvedSampleId);
+    });
+  }
+
+  const ctrl = GATE.createE2HarborPlaybackController({
+    samplesPayload: BUNDLE.samplesPayload,
+    totalFrames: TOTAL_FRAMES,
+    landingFrame: 136,
+    onClearCanvas: function (reason) { clearCanvasCompletely(reason); },
+    onRenderFrame: function (frameIdx) { renderFrameNow(frameIdx); },
+    onStateChange: function (st) { updateHUD(st); }
+  });
+
+  // Playback RAF loop (respects exact 24fps * speed, STOPS at f239 cleanly!)
+  let lastRafTs = null;
+  let accumSec = 0;
+  function rafLoop(ts) {
+    if (lastRafTs !== null) {
+      const dt = Math.min(0.1, (ts - lastRafTs) / 1000);
+      const st = ctrl.getState();
+      if (st.playing && st.canPlayHarborDemo) {
+        accumSec += dt * ui.speed;
+        const stepDur = 1.0 / FPS;
+        if (accumSec >= stepDur) {
+          const steps = Math.floor(accumSec / stepDur);
+          accumSec -= steps * stepDur;
+          ctrl.stepFrame(steps);
+        }
+      } else {
+        accumSec = 0;
+      }
+    }
+    lastRafTs = ts;
+    requestAnimationFrame(rafLoop);
+  }
+  requestAnimationFrame(rafLoop);
+
+  // Build in-memory counterexample snapshots from deepClone of C13 (NEVER mutating original C13!)
+  const reg = GATE.buildSampleRegistry(BUNDLE.samplesPayload);
+  function triggerFailCase(kind) {
+    const c13 = reg.byId.C13_wonder_100pct_complete.snapshot;
+    if (kind === 'null') return ctrl.selectSync({ hasParam: true, rawParam: null });
+    if (kind === 'missing-id') return ctrl.selectSync({ hasParam: true, rawParam: 'missing-id' });
+    if (kind === 'missing-fields') return ctrl.selectSync({ inlineSnapshot: { schemaVersion: '3.0.0', era: 2, habitat: 'valley', isAquatic: false }, sampleMeta: { id: 'CE_missing_fields' } });
+    if (kind === 'bad-schema') {
+      const s = GATE.deepClone(c13); s.schemaVersion = '9.9.9';
+      return ctrl.selectSync({ inlineSnapshot: s, sampleMeta: { id: 'CE_bad_schema' } });
+    }
+    if (kind === 'bad-style') {
+      const s = GATE.deepClone(c13); s.zoneEraStyle = {};
+      return ctrl.selectSync({ inlineSnapshot: s, sampleMeta: { id: 'CE_bad_style' } });
+    }
+    if (kind === 'contradiction') {
+      const s = GATE.deepClone(c13); s.unlockedZones = s.unlockedZones.filter(function (z) { return z !== 'farm'; });
+      return ctrl.selectSync({ inlineSnapshot: s, sampleMeta: { id: 'CE_contradiction' } });
+    }
+  }
+
+  async function runAsyncRaceDemo() {
+    const el = document.getElementById('asyncStatus');
+    el.textContent = '竞态测试中: 慢速 C13 (140ms) vs 快速 missing-id (20ms)...';
+    ctrl.selectSync({ hasParam: false });
+    ctrl.seekFrame(120);
+    const delay = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
+    const pSlow = ctrl.loadAsync(async function () { await delay(140); return { hasParam: true, rawParam: 'C13_wonder_100pct_complete' }; });
+    const pFast = ctrl.loadAsync(async function () { await delay(20); return { hasParam: true, rawParam: 'missing-id' }; });
+    const [rSlow, rFast] = await Promise.all([pSlow, pFast]);
+    const st = ctrl.getState();
+    el.textContent = '乱序通过 ✓ | 快速 missing-id 生效=' + rFast.applied + ' | 晚到 C13 已丢弃(stale=' + rSlow.stale + ') | 画布已清空=' + (!st.canvasHasFrame);
+    return { rSlow, rFast, state: st };
+  }
+
+  // Wire UI buttons
+  document.getElementById('btnPlay').addEventListener('click', function () {
+    const st = ctrl.getState();
+    if (!st.canPlayHarborDemo) return;
+    if (st.currentFrame >= TOTAL_FRAMES - 1) ctrl.resetDemo();
+    // Toggle play cleanly via seek/flag hack? Use explicit play toggle by stepping or pausing:
+    // Actually expose pause/resume cleanly! Let's handle local play toggle cleanly:
+    if (st.playing) {
+      ctrl.seekFrame(st.currentFrame); // wait: seek preserves playing; let's toggle pause properly!
+    }
+    togglePlay();
+  });
+  // Clean play/pause wrapper keeping ctrl as source of truth for allowed/blocked
+  let userPaused = false;
+  function togglePlay() {
+    const st = ctrl.getState();
+    if (!st.canPlayHarborDemo) return;
+    if (st.currentFrame >= TOTAL_FRAMES - 1) {
+      ctrl.resetDemo();
+      userPaused = false;
+      ctrl.selectSync({ hasParam: !st.isDefaultNoParam, rawParam: st.requestedParam });
+      return;
+    }
+    userPaused = !userPaused;
+  }
+  // Override RAF condition to honor userPaused cleanly
+  const origStep = ctrl.stepFrame;
+  ctrl.stepFrame = function (d) {
+    if (userPaused) return { ok: true, frame: ctrl.getState().currentFrame, state: ctrl.getState() };
+    return origStep(d);
+  };
+
+  document.getElementById('btnPrev').addEventListener('click', function () { userPaused = true; ctrl.seekFrame(ctrl.getState().currentFrame - 1); });
+  document.getElementById('btnNext').addEventListener('click', function () { userPaused = true; ctrl.seekFrame(ctrl.getState().currentFrame + 1); });
+  document.getElementById('btnReset').addEventListener('click', function () { userPaused = true; ctrl.resetDemo(); });
+  document.getElementById('scrubber').addEventListener('input', function (e) { userPaused = true; ctrl.seekFrame(Number(e.target.value)); });
+  document.getElementById('speedSelect').addEventListener('change', function (e) { ui.speed = Number(e.target.value) || 1.0; });
+  document.getElementById('btnRecoverC13').addEventListener('click', function () { userPaused = false; ctrl.selectSync({ hasParam: false }); });
+
+  document.querySelectorAll('[data-jump]').forEach(function (btn) {
+    btn.addEventListener('click', function () { userPaused = true; ctrl.seekFrame(Number(btn.dataset.jump)); });
+  });
+  document.querySelectorAll('[data-sample]').forEach(function (btn) {
+    btn.addEventListener('click', function () { userPaused = false; ctrl.selectSync({ hasParam: true, rawParam: btn.dataset.sample }); });
+  });
+  document.querySelectorAll('[data-fail]').forEach(function (btn) {
+    btn.addEventListener('click', function () { userPaused = true; triggerFailCase(btn.dataset.fail); });
+  });
+  document.getElementById('btnSuccessToFail').addEventListener('click', function () {
+    ctrl.selectSync({ hasParam: false });
+    ctrl.seekFrame(120);
+    setTimeout(function () { triggerFailCase('missing-id'); }, 40);
+  });
+  document.getElementById('btnAsyncRace').addEventListener('click', function () { runAsyncRaceDemo(); });
+
+  function syncLayerCheckboxes() {
+    document.getElementById('chkBg').checked = ui.layers.bg;
+    document.getElementById('chkShadow').checked = ui.layers.shadow;
+    document.getElementById('chkShip').checked = ui.layers.ship;
+    document.getElementById('chkWorker').checked = ui.layers.worker;
+    document.getElementById('chkCrate').checked = ui.layers.crate;
+    renderFrameNow(ctrl.getState().currentFrame);
+  }
+  [['chkBg', 'bg'], ['chkShadow', 'shadow'], ['chkShip', 'ship'], ['chkWorker', 'worker'], ['chkCrate', 'crate']].forEach(function (pair) {
+    document.getElementById(pair[0]).addEventListener('change', function (e) {
+      ui.layers[pair[1]] = e.target.checked;
+      renderFrameNow(ctrl.getState().currentFrame);
+    });
+  });
+  document.getElementById('btnAllLayersOn').addEventListener('click', function () {
+    ui.layers = { bg: true, shadow: true, ship: true, worker: true, crate: true };
+    syncLayerCheckboxes();
+  });
+  document.getElementById('btnDynamicOff').addEventListener('click', function () {
+    ui.layers = { bg: true, shadow: false, ship: false, worker: false, crate: false };
+    syncLayerCheckboxes();
+  });
+  document.getElementById('btnShadowToggle').addEventListener('click', function () {
+    ui.layers.shadow = !ui.layers.shadow;
+    syncLayerCheckboxes();
+  });
+
+  document.querySelectorAll('.view-btn').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      ui.viewMode = btn.dataset.view;
+      document.querySelectorAll('.view-btn').forEach(function (b) { b.classList.toggle('active', b === btn); });
+      renderFrameNow(ctrl.getState().currentFrame);
+    });
+  });
+  document.getElementById('chkContact').addEventListener('change', function (e) { ui.showContact = e.target.checked; renderFrameNow(ctrl.getState().currentFrame); });
+  document.getElementById('chkLoupe').addEventListener('change', function (e) { ui.showLoupe = e.target.checked; renderFrameNow(ctrl.getState().currentFrame); });
+
+  function togglePure() { document.body.classList.toggle('pure-mode'); }
+  document.getElementById('btnPure').addEventListener('click', togglePure);
+  window.addEventListener('keydown', function (e) {
+    if (e.key === 'f' || e.key === 'F') togglePure();
+    if (e.key === ' ') { e.preventDefault(); togglePlay(); }
+    if (e.key === 'ArrowRight') { userPaused = true; ctrl.seekFrame(ctrl.getState().currentFrame + 1); }
+    if (e.key === 'ArrowLeft') { userPaused = true; ctrl.seekFrame(ctrl.getState().currentFrame - 1); }
+  });
+
+  // Boot from URL ?sample=... parameter cleanly!
+  // ONLY truly omitted `?sample` triggers default C13; `?sample=` (empty) or `?sample=missing-id` REJECTS & clears!
+  const params = new URLSearchParams(window.location.search);
+  if (params.has('sample')) {
+    ctrl.selectSync({ hasParam: true, rawParam: params.get('sample') });
+  } else {
+    ctrl.selectSync({ hasParam: false });
+  }
+  if (params.get('pure') === '1') document.body.classList.add('pure-mode');
+
+  // Expose structured QA debug hook for real Chrome Playwright verification
+  window.__E2_DEBUG__ = {
+    getState: function () { return ctrl.getState(); },
+    selectSync: function (opts) { userPaused = true; return ctrl.selectSync(opts); },
+    triggerFailCase: function (k) { userPaused = true; return triggerFailCase(k); },
+    runAsyncRaceDemo: runAsyncRaceDemo,
+    seekFrame: async function (f) { userPaused = true; const r = ctrl.seekFrame(f); await renderFrameNow(ctrl.getState().currentFrame); return r; },
+    resetDemo: async function () { userPaused = true; const r = ctrl.resetDemo(); await renderFrameNow(ctrl.getState().currentFrame); return r; },
+    setLayers: async function (layersObj) { Object.assign(ui.layers, layersObj); syncLayerCheckboxes(); await renderFrameNow(ctrl.getState().currentFrame); },
+    setViewMode: async function (m) { ui.viewMode = m; await renderFrameNow(ctrl.getState().currentFrame); },
+    setOverlays: async function (contact, loupe) { ui.showContact = Boolean(contact); ui.showLoupe = Boolean(loupe); document.getElementById('chkContact').checked = ui.showContact; document.getElementById('chkLoupe').checked = ui.showLoupe; await renderFrameNow(ctrl.getState().currentFrame); },
+    setPureMode: function (on) { document.body.classList.toggle('pure-mode', Boolean(on)); },
+    getCanvasStats: function () {
+      const rect = canvas.getBoundingClientRect();
+      const d = ctx.getImageData(0, 0, IMG_W, IMG_H).data;
+      let nonBgCleared = 0;
+      for (let i = 0; i < d.length; i += 4) {
+        if (d[i] !== 6 || d[i + 1] !== 9 || d[i + 2] !== 14) nonBgCleared += 1;
+      }
+      return {
+        intrinsicWidth: canvas.width,
+        intrinsicHeight: canvas.height,
+        cssWidth: Math.round(rect.width),
+        cssHeight: Math.round(rect.height),
+        nonClearedPixels: nonBgCleared,
+        blockedOverlayVisible: blockedOverlay.classList.contains('visible'),
+        frameTimesMs: ui.frameTimesMs.slice()
+      };
+    },
+    diffCanvasAgainstBgClean: async function () {
+      const bgIm = await loadImg('layers/static/bg_clean.png');
+      const tmp = document.createElement('canvas');
+      tmp.width = IMG_W; tmp.height = IMG_H;
+      const tctx = tmp.getContext('2d');
+      tctx.drawImage(bgIm, 0, 0);
+      const a = ctx.getImageData(0, 0, IMG_W, IMG_H).data;
+      const b = tctx.getImageData(0, 0, IMG_W, IMG_H).data;
+      let diffPx = 0, maxCh = 0;
+      for (let i = 0; i < a.length; i += 4) {
+        const d0 = Math.abs(a[i] - b[i]);
+        const d1 = Math.abs(a[i + 1] - b[i + 1]);
+        const d2 = Math.abs(a[i + 2] - b[i + 2]);
+        const dm = Math.max(d0, d1, d2);
+        if (dm > 0) diffPx += 1;
+        if (dm > maxCh) maxCh = dm;
+      }
+      return { diffPixels: diffPx, maxChannelDiff: maxCh };
+    }
+  };
+})();
+</script>
+</body>
+</html>

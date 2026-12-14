@@ -1,0 +1,1946 @@
+{
+  "schema": "starfire.e2_hand_contact_f112_140.v1",
+  "handProxyDeclaration": {
+    "rigBonesPerHand": [
+      "palm",
+      "fingers_4block",
+      "thumb"
+    ],
+    "palmDimsM": [
+      0.088,
+      0.078,
+      0.024
+    ],
+    "fingersDimsM": [
+      0.082,
+      0.074,
+      0.018
+    ],
+    "thumbDimsM": [
+      0.056,
+      0.018,
+      0.018
+    ],
+    "geometricPrecisionM": 0.004,
+    "gripContactToleranceM": [
+      -0.002,
+      0.01
+    ],
+    "penetrationFailThresholdM": -0.003
+  },
+  "releaseMilestonesSeparate": {
+    "kinematicConstraintReleaseFrame": 120,
+    "kinematicConstraintReleaseTimeSec": 5.0,
+    "firstTrue3DSeparationFrame": 121,
+    "firstTrue3DSeparationTimeSec": 5.0417,
+    "firstScreenVisibleAirGapFrame_1344x756": 123,
+    "firstScreenVisibleAirGapFrame_1280x720": 123,
+    "e1BaselineFirstScreenGapFrame": "f125-126 (5.21-5.25s)"
+  },
+  "maxHandCratePenetrationM_f112_140": 0.0,
+  "zeroPenetrationPass": true,
+  "frames": [
+    {
+      "frame": 112,
+      "timeSec": 4.6667,
+      "phase": "brace_at_berth",
+      "cratePhase": "held",
+      "armKinState": "e2_carry_gripped",
+      "constraintActive": true,
+      "leftHand": {
+        "signedGapM": 0.00198,
+        "penetrationM": 0.0,
+        "closestVertWorld": [
+          -14.92305,
+          113.71135,
+          2.33902
+        ],
+        "closestVertUV": [
+          636.06,
+          336.64
+        ],
+        "palmCenterUV": [
+          635.16,
+          335.1
+        ],
+        "fingertipUV": [
+          629.83,
+          335.05
+        ],
+        "wristAngleDeg": 46.04,
+        "withinGripTolerance": true,
+        "separated3D": false,
+        "separationVelMps": 0.0
+      },
+      "rightHand": {
+        "signedGapM": 0.00201,
+        "penetrationM": 0.0,
+        "closestVertWorld": [
+          -14.60968,
+          113.96928,
+          2.33263
+        ],
+        "closestVertUV": [
+          645.31,
+          331.48
+        ],
+        "palmCenterUV": [
+          645.99,
+          329.98
+        ],
+        "fingertipUV": [
+          641.33,
+          329.64
+        ],
+        "wristAngleDeg": 46.04,
+        "withinGripTolerance": true,
+        "separated3D": false,
+        "separationVelMps": 0.0
+      }
+    },
+    {
+      "frame": 113,
+      "timeSec": 4.7083,
+      "phase": "brace_at_berth",
+      "cratePhase": "held",
+      "armKinState": "e2_carry_gripped",
+      "constraintActive": true,
+      "leftHand": {
+        "signedGapM": 0.00198,
+        "penetrationM": 0.0,
+        "closestVertWorld": [
+          -14.92305,
+          113.71135,
+          2.33902
+        ],
+        "closestVertUV": [
+          636.06,
+          336.64
+        ],
+        "palmCenterUV": [
+          635.16,
+          335.1
+        ],
+        "fingertipUV": [
+          629.83,
+          335.05
+        ],
+        "wristAngleDeg": 46.04,
+        "withinGripTolerance": true,
+        "separated3D": false,
+        "separationVelMps": 0.0
+      },
+      "rightHand": {
+        "signedGapM": 0.00201,
+        "penetrationM": 0.0,
+        "closestVertWorld": [
+          -14.60968,
+          113.96928,
+          2.33263
+        ],
+        "closestVertUV": [
+          645.31,
+          331.48
+        ],
+        "palmCenterUV": [
+          645.99,
+          329.98
+        ],
+        "fingertipUV": [
+          641.33,
+          329.64
+        ],
+        "wristAngleDeg": 46.04,
+        "withinGripTolerance": true,
+        "separated3D": false,
+        "separationVelMps": 0.0
+      }
+    },
+    {
+      "frame": 114,
+      "timeSec": 4.75,
+      "phase": "brace_at_berth",
+      "cratePhase": "held",
+      "armKinState": "e2_carry_gripped",
+      "constraintActive": true,
+      "leftHand": {
+        "signedGapM": 0.00198,
+        "penetrationM": 0.0,
+        "closestVertWorld": [
+          -14.92305,
+          113.71135,
+          2.33902
+        ],
+        "closestVertUV": [
+          636.06,
+          336.64
+        ],
+        "palmCenterUV": [
+          635.16,
+          335.1
+        ],
+        "fingertipUV": [
+          629.83,
+          335.05
+        ],
+        "wristAngleDeg": 46.04,
+        "withinGripTolerance": true,
+        "separated3D": false,
+        "separationVelMps": 0.0
+      },
+      "rightHand": {
+        "signedGapM": 0.00201,
+        "penetrationM": 0.0,
+        "closestVertWorld": [
+          -14.60968,
+          113.96928,
+          2.33263
+        ],
+        "closestVertUV": [
+          645.31,
+          331.48
+        ],
+        "palmCenterUV": [
+          645.99,
+          329.98
+        ],
+        "fingertipUV": [
+          641.33,
+          329.64
+        ],
+        "wristAngleDeg": 46.04,
+        "withinGripTolerance": true,
+        "separated3D": false,
+        "separationVelMps": 0.0
+      }
+    },
+    {
+      "frame": 115,
+      "timeSec": 4.7917,
+      "phase": "brace_at_berth",
+      "cratePhase": "held",
+      "armKinState": "e2_carry_gripped",
+      "constraintActive": true,
+      "leftHand": {
+        "signedGapM": 0.00198,
+        "penetrationM": 0.0,
+        "closestVertWorld": [
+          -14.92305,
+          113.71135,
+          2.33902
+        ],
+        "closestVertUV": [
+          636.06,
+          336.64
+        ],
+        "palmCenterUV": [
+          635.16,
+          335.1
+        ],
+        "fingertipUV": [
+          629.83,
+          335.05
+        ],
+        "wristAngleDeg": 46.04,
+        "withinGripTolerance": true,
+        "separated3D": false,
+        "separationVelMps": 0.0
+      },
+      "rightHand": {
+        "signedGapM": 0.00201,
+        "penetrationM": 0.0,
+        "closestVertWorld": [
+          -14.60968,
+          113.96928,
+          2.33263
+        ],
+        "closestVertUV": [
+          645.31,
+          331.48
+        ],
+        "palmCenterUV": [
+          645.99,
+          329.98
+        ],
+        "fingertipUV": [
+          641.33,
+          329.64
+        ],
+        "wristAngleDeg": 46.04,
+        "withinGripTolerance": true,
+        "separated3D": false,
+        "separationVelMps": 0.0
+      }
+    },
+    {
+      "frame": 116,
+      "timeSec": 4.8333,
+      "phase": "release_heave",
+      "cratePhase": "held",
+      "armKinState": "e2_heave_gripped",
+      "constraintActive": true,
+      "leftHand": {
+        "signedGapM": 0.00198,
+        "penetrationM": 0.0,
+        "closestVertWorld": [
+          -14.93546,
+          113.7299,
+          2.40477
+        ],
+        "closestVertUV": [
+          635.13,
+          333.43
+        ],
+        "palmCenterUV": [
+          634.63,
+          334.91
+        ],
+        "fingertipUV": [
+          629.3,
+          334.86
+        ],
+        "wristAngleDeg": 45.11,
+        "withinGripTolerance": true,
+        "separated3D": false,
+        "separationVelMps": 0.0
+      },
+      "rightHand": {
+        "signedGapM": 0.00201,
+        "penetrationM": 0.0,
+        "closestVertWorld": [
+          -14.62221,
+          113.98804,
+          2.40007
+        ],
+        "closestVertUV": [
+          644.39,
+          328.22
+        ],
+        "palmCenterUV": [
+          645.45,
+          329.79
+        ],
+        "fingertipUV": [
+          640.8,
+          329.45
+        ],
+        "wristAngleDeg": 45.1,
+        "withinGripTolerance": true,
+        "separated3D": false,
+        "separationVelMps": 0.0
+      }
+    },
+    {
+      "frame": 117,
+      "timeSec": 4.875,
+      "phase": "release_heave",
+      "cratePhase": "held",
+      "armKinState": "e2_heave_gripped",
+      "constraintActive": true,
+      "leftHand": {
+        "signedGapM": 0.00198,
+        "penetrationM": 0.0,
+        "closestVertWorld": [
+          -14.9767,
+          113.79108,
+          2.38145
+        ],
+        "closestVertUV": [
+          632.17,
+          333.9
+        ],
+        "palmCenterUV": [
+          631.67,
+          335.39
+        ],
+        "fingertipUV": [
+          626.35,
+          335.34
+        ],
+        "wristAngleDeg": 48.71,
+        "withinGripTolerance": true,
+        "separated3D": false,
+        "separationVelMps": 0.0
+      },
+      "rightHand": {
+        "signedGapM": 0.00198,
+        "penetrationM": 0.0,
+        "closestVertWorld": [
+          -14.66348,
+          114.0492,
+          2.37674
+        ],
+        "closestVertUV": [
+          641.45,
+          328.7
+        ],
+        "palmCenterUV": [
+          642.51,
+          330.27
+        ],
+        "fingertipUV": [
+          637.88,
+          329.93
+        ],
+        "wristAngleDeg": 48.71,
+        "withinGripTolerance": true,
+        "separated3D": false,
+        "separationVelMps": -0.0007
+      }
+    },
+    {
+      "frame": 118,
+      "timeSec": 4.9167,
+      "phase": "release_heave",
+      "cratePhase": "held",
+      "armKinState": "e2_heave_gripped",
+      "constraintActive": true,
+      "leftHand": {
+        "signedGapM": 0.00183,
+        "penetrationM": 0.0,
+        "closestVertWorld": [
+          -15.01721,
+          113.85162,
+          2.37961
+        ],
+        "closestVertUV": [
+          629.25,
+          333.4
+        ],
+        "palmCenterUV": [
+          628.75,
+          334.88
+        ],
+        "fingertipUV": [
+          623.45,
+          334.83
+        ],
+        "wristAngleDeg": 43.74,
+        "withinGripTolerance": true,
+        "separated3D": false,
+        "separationVelMps": -0.0036,
+        "visibleOcclusionBehindCratePx": 0
+      },
+      "rightHand": {
+        "signedGapM": 0.00185,
+        "penetrationM": 0.0,
+        "closestVertWorld": [
+          -14.70423,
+          114.10959,
+          2.3749
+        ],
+        "closestVertUV": [
+          638.55,
+          328.21
+        ],
+        "palmCenterUV": [
+          639.61,
+          329.78
+        ],
+        "fingertipUV": [
+          634.99,
+          329.44
+        ],
+        "wristAngleDeg": 43.74,
+        "withinGripTolerance": true,
+        "separated3D": false,
+        "separationVelMps": -0.0031,
+        "visibleOcclusionBehindCratePx": 15
+      },
+      "screenGap2D": {
+        "frame": 118,
+        "timeSec": 4.9167,
+        "handLPixels": 19,
+        "handRPixels": 15,
+        "cratePixels": 691,
+        "overlapPxL": 19,
+        "overlapPxR": 15,
+        "overlapPxBoth": 34,
+        "handLBehindCratePx": 0,
+        "handRBehindCratePx": 15,
+        "min2DDistPxL": 0.0,
+        "min2DDistPxR": 0.0,
+        "min2DDistPxBoth": 0.0,
+        "visibleAirGapPx_1344": 0.0,
+        "screenAirGapClearlyVisible_1344": false,
+        "screenAirGapClearlyVisible_720p": false
+      }
+    },
+    {
+      "frame": 119,
+      "timeSec": 4.9583,
+      "phase": "release_heave",
+      "cratePhase": "held",
+      "armKinState": "e2_heave_gripped",
+      "constraintActive": true,
+      "leftHand": {
+        "signedGapM": 0.00173,
+        "penetrationM": 0.0,
+        "closestVertWorld": [
+          -15.04869,
+          113.89851,
+          2.3766
+        ],
+        "closestVertUV": [
+          626.99,
+          333.08
+        ],
+        "palmCenterUV": [
+          626.5,
+          334.56
+        ],
+        "fingertipUV": [
+          621.21,
+          334.51
+        ],
+        "wristAngleDeg": 39.73,
+        "withinGripTolerance": true,
+        "separated3D": false,
+        "separationVelMps": -0.0024,
+        "visibleOcclusionBehindCratePx": 0
+      },
+      "rightHand": {
+        "signedGapM": 0.00173,
+        "penetrationM": 0.0,
+        "closestVertWorld": [
+          -14.73588,
+          114.15634,
+          2.3719
+        ],
+        "closestVertUV": [
+          636.3,
+          327.9
+        ],
+        "palmCenterUV": [
+          637.36,
+          329.47
+        ],
+        "fingertipUV": [
+          632.75,
+          329.13
+        ],
+        "wristAngleDeg": 39.73,
+        "withinGripTolerance": true,
+        "separated3D": false,
+        "separationVelMps": -0.0029,
+        "visibleOcclusionBehindCratePx": 11
+      },
+      "screenGap2D": {
+        "frame": 119,
+        "timeSec": 4.9583,
+        "handLPixels": 19,
+        "handRPixels": 11,
+        "cratePixels": 676,
+        "overlapPxL": 19,
+        "overlapPxR": 11,
+        "overlapPxBoth": 30,
+        "handLBehindCratePx": 0,
+        "handRBehindCratePx": 11,
+        "min2DDistPxL": 0.0,
+        "min2DDistPxR": 0.0,
+        "min2DDistPxBoth": 0.0,
+        "visibleAirGapPx_1344": 0.0,
+        "screenAirGapClearlyVisible_1344": false,
+        "screenAirGapClearlyVisible_720p": false
+      }
+    },
+    {
+      "frame": 120,
+      "timeSec": 5.0,
+      "phase": "over_gunwale_flight",
+      "cratePhase": "free_flight",
+      "armKinState": "e2_release_snap",
+      "constraintActive": false,
+      "leftHand": {
+        "signedGapM": 0.00679,
+        "penetrationM": 0.0,
+        "closestVertWorld": [
+          -15.04577,
+          113.88516,
+          2.32201
+        ],
+        "closestVertUV": [
+          627.4,
+          335.75
+        ],
+        "palmCenterUV": [
+          625.24,
+          334.83
+        ],
+        "fingertipUV": [
+          619.45,
+          335.91
+        ],
+        "wristAngleDeg": 33.08,
+        "withinGripTolerance": true,
+        "separated3D": false,
+        "separationVelMps": 0.1214,
+        "visibleOcclusionBehindCratePx": 0
+      },
+      "rightHand": {
+        "signedGapM": 0.00679,
+        "penetrationM": 0.0,
+        "closestVertWorld": [
+          -14.70262,
+          114.11603,
+          2.32202
+        ],
+        "closestVertUV": [
+          638.52,
+          330.52
+        ],
+        "palmCenterUV": [
+          636.81,
+          329.42
+        ],
+        "fingertipUV": [
+          633.47,
+          329.37
+        ],
+        "wristAngleDeg": 33.08,
+        "withinGripTolerance": true,
+        "separated3D": false,
+        "separationVelMps": 0.1214,
+        "visibleOcclusionBehindCratePx": 10
+      },
+      "screenGap2D": {
+        "frame": 120,
+        "timeSec": 5.0,
+        "handLPixels": 21,
+        "handRPixels": 10,
+        "cratePixels": 680,
+        "overlapPxL": 21,
+        "overlapPxR": 10,
+        "overlapPxBoth": 31,
+        "handLBehindCratePx": 0,
+        "handRBehindCratePx": 10,
+        "min2DDistPxL": 0.0,
+        "min2DDistPxR": 0.0,
+        "min2DDistPxBoth": 0.0,
+        "visibleAirGapPx_1344": 0.0,
+        "screenAirGapClearlyVisible_1344": false,
+        "screenAirGapClearlyVisible_720p": false
+      }
+    },
+    {
+      "frame": 121,
+      "timeSec": 5.0417,
+      "phase": "over_gunwale_flight",
+      "cratePhase": "free_flight",
+      "armKinState": "e2_followthrough_recoil",
+      "constraintActive": false,
+      "leftHand": {
+        "signedGapM": 0.14076,
+        "penetrationM": 0.0,
+        "closestVertWorld": [
+          -15.06369,
+          113.79347,
+          2.2201
+        ],
+        "closestVertUV": [
+          628.3,
+          341.83
+        ],
+        "palmCenterUV": [
+          630.89,
+          341.44
+        ],
+        "fingertipUV": [
+          626.63,
+          345.92
+        ],
+        "wristAngleDeg": 27.87,
+        "withinGripTolerance": false,
+        "separated3D": true,
+        "separationVelMps": 3.2153,
+        "visibleOcclusionBehindCratePx": 0
+      },
+      "rightHand": {
+        "signedGapM": 0.14435,
+        "penetrationM": 0.0,
+        "closestVertWorld": [
+          -14.60544,
+          114.1016,
+          2.22039
+        ],
+        "closestVertUV": [
+          643.11,
+          334.75
+        ],
+        "palmCenterUV": [
+          644.08,
+          335.13
+        ],
+        "fingertipUV": [
+          644.04,
+          337.54
+        ],
+        "wristAngleDeg": 27.27,
+        "withinGripTolerance": false,
+        "separated3D": true,
+        "separationVelMps": 3.3014,
+        "visibleOcclusionBehindCratePx": 0
+      },
+      "screenGap2D": {
+        "frame": 121,
+        "timeSec": 5.0417,
+        "handLPixels": 26,
+        "handRPixels": 3,
+        "cratePixels": 677,
+        "overlapPxL": 17,
+        "overlapPxR": 0,
+        "overlapPxBoth": 17,
+        "handLBehindCratePx": 0,
+        "handRBehindCratePx": 0,
+        "min2DDistPxL": 0.0,
+        "min2DDistPxR": 8.0,
+        "min2DDistPxBoth": 0.0,
+        "visibleAirGapPx_1344": 0.0,
+        "screenAirGapClearlyVisible_1344": false,
+        "screenAirGapClearlyVisible_720p": false
+      }
+    },
+    {
+      "frame": 122,
+      "timeSec": 5.0833,
+      "phase": "over_gunwale_flight",
+      "cratePhase": "free_flight",
+      "armKinState": "e2_followthrough_recoil",
+      "constraintActive": false,
+      "leftHand": {
+        "signedGapM": 0.27482,
+        "penetrationM": 0.0,
+        "closestVertWorld": [
+          -15.05315,
+          113.72199,
+          2.23433
+        ],
+        "closestVertUV": [
+          630.06,
+          342.12
+        ],
+        "palmCenterUV": [
+          633.27,
+          342.9
+        ],
+        "fingertipUV": [
+          630.2,
+          348.17
+        ],
+        "wristAngleDeg": 27.46,
+        "withinGripTolerance": false,
+        "separated3D": true,
+        "separationVelMps": 3.2174,
+        "visibleOcclusionBehindCratePx": 0
+      },
+      "rightHand": {
+        "signedGapM": 0.2783,
+        "penetrationM": 0.0,
+        "closestVertWorld": [
+          -14.54152,
+          114.06602,
+          2.23482
+        ],
+        "closestVertUV": [
+          646.58,
+          334.2
+        ],
+        "palmCenterUV": [
+          646.95,
+          336.3
+        ],
+        "fingertipUV": [
+          648.25,
+          339.4
+        ],
+        "wristAngleDeg": 26.59,
+        "withinGripTolerance": false,
+        "separated3D": true,
+        "separationVelMps": 3.2148,
+        "visibleOcclusionBehindCratePx": 0
+      },
+      "screenGap2D": {
+        "frame": 122,
+        "timeSec": 5.0833,
+        "handLPixels": 25,
+        "handRPixels": 0,
+        "cratePixels": 676,
+        "overlapPxL": 0,
+        "overlapPxR": 0,
+        "overlapPxBoth": 0,
+        "handLBehindCratePx": 0,
+        "handRBehindCratePx": 0,
+        "min2DDistPxL": 1.41,
+        "min2DDistPxR": null,
+        "min2DDistPxBoth": 1.41,
+        "visibleAirGapPx_1344": 0.41,
+        "screenAirGapClearlyVisible_1344": false,
+        "screenAirGapClearlyVisible_720p": false
+      }
+    },
+    {
+      "frame": 123,
+      "timeSec": 5.125,
+      "phase": "over_gunwale_flight",
+      "cratePhase": "free_flight",
+      "armKinState": "e2_followthrough_recoil",
+      "constraintActive": false,
+      "leftHand": {
+        "signedGapM": 0.37336,
+        "penetrationM": 0.0,
+        "closestVertWorld": [
+          -15.04105,
+          113.69021,
+          2.23516
+        ],
+        "closestVertUV": [
+          631.18,
+          342.46
+        ],
+        "palmCenterUV": [
+          634.35,
+          343.06
+        ],
+        "fingertipUV": [
+          631.8,
+          348.54
+        ],
+        "wristAngleDeg": 27.41,
+        "withinGripTolerance": false,
+        "separated3D": true,
+        "separationVelMps": 2.365,
+        "visibleOcclusionBehindCratePx": 0
+      },
+      "rightHand": {
+        "signedGapM": 0.37637,
+        "penetrationM": 0.0,
+        "closestVertWorld": [
+          -14.51607,
+          114.04321,
+          2.23572
+        ],
+        "closestVertUV": [
+          648.12,
+          334.32
+        ],
+        "palmCenterUV": [
+          648.19,
+          336.37
+        ],
+        "fingertipUV": [
+          649.96,
+          339.69
+        ],
+        "wristAngleDeg": 26.45,
+        "withinGripTolerance": false,
+        "separated3D": true,
+        "separationVelMps": 2.3537,
+        "visibleOcclusionBehindCratePx": 0
+      },
+      "screenGap2D": {
+        "frame": 123,
+        "timeSec": 5.125,
+        "handLPixels": 24,
+        "handRPixels": 0,
+        "cratePixels": 672,
+        "overlapPxL": 0,
+        "overlapPxR": 0,
+        "overlapPxBoth": 0,
+        "handLBehindCratePx": 0,
+        "handRBehindCratePx": 0,
+        "min2DDistPxL": 3.61,
+        "min2DDistPxR": null,
+        "min2DDistPxBoth": 3.61,
+        "visibleAirGapPx_1344": 2.61,
+        "screenAirGapClearlyVisible_1344": true,
+        "screenAirGapClearlyVisible_720p": true
+      }
+    },
+    {
+      "frame": 124,
+      "timeSec": 5.1667,
+      "phase": "over_gunwale_flight",
+      "cratePhase": "free_flight",
+      "armKinState": "e2_followthrough_recoil",
+      "constraintActive": false,
+      "leftHand": {
+        "signedGapM": 0.45759,
+        "penetrationM": 0.0,
+        "closestVertWorld": [
+          -15.03322,
+          113.67373,
+          2.24383
+        ],
+        "closestVertUV": [
+          631.83,
+          342.24
+        ],
+        "palmCenterUV": [
+          634.97,
+          342.78
+        ],
+        "fingertipUV": [
+          632.64,
+          348.33
+        ],
+        "wristAngleDeg": 27.35,
+        "withinGripTolerance": false,
+        "separated3D": true,
+        "separationVelMps": 2.0215,
+        "visibleOcclusionBehindCratePx": 0
+      },
+      "rightHand": {
+        "signedGapM": 0.46016,
+        "penetrationM": 0.0,
+        "closestVertWorld": [
+          -14.50361,
+          114.02985,
+          2.24441
+        ],
+        "closestVertUV": [
+          648.91,
+          334.03
+        ],
+        "palmCenterUV": [
+          648.86,
+          336.07
+        ],
+        "fingertipUV": [
+          650.81,
+          339.47
+        ],
+        "wristAngleDeg": 26.37,
+        "withinGripTolerance": false,
+        "separated3D": true,
+        "separationVelMps": 2.011,
+        "visibleOcclusionBehindCratePx": 0
+      },
+      "screenGap2D": {
+        "frame": 124,
+        "timeSec": 5.1667,
+        "handLPixels": 26,
+        "handRPixels": 0,
+        "cratePixels": 674,
+        "overlapPxL": 0,
+        "overlapPxR": 0,
+        "overlapPxBoth": 0,
+        "handLBehindCratePx": 0,
+        "handRBehindCratePx": 0,
+        "min2DDistPxL": 5.0,
+        "min2DDistPxR": null,
+        "min2DDistPxBoth": 5.0,
+        "visibleAirGapPx_1344": 4.0,
+        "screenAirGapClearlyVisible_1344": true,
+        "screenAirGapClearlyVisible_720p": true
+      }
+    },
+    {
+      "frame": 125,
+      "timeSec": 5.2083,
+      "phase": "over_gunwale_flight",
+      "cratePhase": "free_flight",
+      "armKinState": "e2_followthrough_recoil",
+      "constraintActive": false,
+      "leftHand": {
+        "signedGapM": 0.53751,
+        "penetrationM": 0.0,
+        "closestVertWorld": [
+          -15.02604,
+          113.66251,
+          2.25527
+        ],
+        "closestVertUV": [
+          632.35,
+          341.83
+        ],
+        "palmCenterUV": [
+          635.5,
+          342.33
+        ],
+        "fingertipUV": [
+          633.23,
+          347.91
+        ],
+        "wristAngleDeg": 27.11,
+        "withinGripTolerance": false,
+        "separated3D": true,
+        "separationVelMps": 1.9181,
+        "visibleOcclusionBehindCratePx": 0
+      },
+      "rightHand": {
+        "signedGapM": 0.53969,
+        "penetrationM": 0.0,
+        "closestVertWorld": [
+          -14.49602,
+          114.01893,
+          2.25584
+        ],
+        "closestVertUV": [
+          649.44,
+          333.62
+        ],
+        "palmCenterUV": [
+          649.38,
+          335.63
+        ],
+        "fingertipUV": [
+          651.38,
+          339.06
+        ],
+        "wristAngleDeg": 26.14,
+        "withinGripTolerance": false,
+        "separated3D": true,
+        "separationVelMps": 1.9087,
+        "visibleOcclusionBehindCratePx": 0
+      },
+      "screenGap2D": {
+        "frame": 125,
+        "timeSec": 5.2083,
+        "handLPixels": 24,
+        "handRPixels": 0,
+        "cratePixels": 671,
+        "overlapPxL": 0,
+        "overlapPxR": 0,
+        "overlapPxBoth": 0,
+        "handLBehindCratePx": 0,
+        "handRBehindCratePx": 0,
+        "min2DDistPxL": 8.06,
+        "min2DDistPxR": null,
+        "min2DDistPxBoth": 8.06,
+        "visibleAirGapPx_1344": 7.06,
+        "screenAirGapClearlyVisible_1344": true,
+        "screenAirGapClearlyVisible_720p": true
+      }
+    },
+    {
+      "frame": 126,
+      "timeSec": 5.25,
+      "phase": "over_gunwale_flight",
+      "cratePhase": "free_flight",
+      "armKinState": "e2_followthrough_recoil",
+      "constraintActive": false,
+      "leftHand": {
+        "signedGapM": 0.61732,
+        "penetrationM": 0.0,
+        "closestVertWorld": [
+          -15.01643,
+          113.65306,
+          2.26484
+        ],
+        "closestVertUV": [
+          632.95,
+          341.46
+        ],
+        "palmCenterUV": [
+          636.18,
+          341.92
+        ],
+        "fingertipUV": [
+          633.84,
+          347.5
+        ],
+        "wristAngleDeg": 26.13,
+        "withinGripTolerance": false,
+        "separated3D": true,
+        "separationVelMps": 1.9154,
+        "visibleOcclusionBehindCratePx": 0
+      },
+      "rightHand": {
+        "signedGapM": 0.61918,
+        "penetrationM": 0.0,
+        "closestVertWorld": [
+          -14.49114,
+          114.00626,
+          2.26539
+        ],
+        "closestVertUV": [
+          649.89,
+          333.33
+        ],
+        "palmCenterUV": [
+          650.02,
+          335.24
+        ],
+        "fingertipUV": [
+          651.91,
+          338.69
+        ],
+        "wristAngleDeg": 25.18,
+        "withinGripTolerance": false,
+        "separated3D": true,
+        "separationVelMps": 1.9078,
+        "visibleOcclusionBehindCratePx": 0
+      },
+      "screenGap2D": {
+        "frame": 126,
+        "timeSec": 5.25,
+        "handLPixels": 25,
+        "handRPixels": 0,
+        "cratePixels": 668,
+        "overlapPxL": 0,
+        "overlapPxR": 0,
+        "overlapPxBoth": 0,
+        "handLBehindCratePx": 0,
+        "handRBehindCratePx": 0,
+        "min2DDistPxL": 11.4,
+        "min2DDistPxR": null,
+        "min2DDistPxBoth": 11.4,
+        "visibleAirGapPx_1344": 10.4,
+        "screenAirGapClearlyVisible_1344": true,
+        "screenAirGapClearlyVisible_720p": true
+      }
+    },
+    {
+      "frame": 127,
+      "timeSec": 5.2917,
+      "phase": "over_gunwale_flight",
+      "cratePhase": "free_flight",
+      "armKinState": "e2_followthrough_recoil",
+      "constraintActive": false,
+      "leftHand": {
+        "signedGapM": 0.69687,
+        "penetrationM": 0.0,
+        "closestVertWorld": [
+          -15.0068,
+          113.64455,
+          2.27562
+        ],
+        "closestVertUV": [
+          633.54,
+          341.03
+        ],
+        "palmCenterUV": [
+          636.99,
+          341.6
+        ],
+        "fingertipUV": [
+          634.45,
+          347.14
+        ],
+        "wristAngleDeg": 24.41,
+        "withinGripTolerance": false,
+        "separated3D": true,
+        "separationVelMps": 1.9092,
+        "visibleOcclusionBehindCratePx": 0
+      },
+      "rightHand": {
+        "signedGapM": 0.69837,
+        "penetrationM": 0.0,
+        "closestVertWorld": [
+          -14.4873,
+          113.9939,
+          2.27617
+        ],
+        "closestVertUV": [
+          650.28,
+          332.98
+        ],
+        "palmCenterUV": [
+          650.77,
+          334.94
+        ],
+        "fingertipUV": [
+          652.39,
+          338.4
+        ],
+        "wristAngleDeg": 23.52,
+        "withinGripTolerance": false,
+        "separated3D": true,
+        "separationVelMps": 1.9006,
+        "visibleOcclusionBehindCratePx": 0
+      },
+      "screenGap2D": {
+        "frame": 127,
+        "timeSec": 5.2917,
+        "handLPixels": 26,
+        "handRPixels": 0,
+        "cratePixels": 669,
+        "overlapPxL": 0,
+        "overlapPxR": 0,
+        "overlapPxBoth": 0,
+        "handLBehindCratePx": 0,
+        "handRBehindCratePx": 0,
+        "min2DDistPxL": 14.0,
+        "min2DDistPxR": null,
+        "min2DDistPxBoth": 14.0,
+        "visibleAirGapPx_1344": 13.0,
+        "screenAirGapClearlyVisible_1344": true,
+        "screenAirGapClearlyVisible_720p": true
+      }
+    },
+    {
+      "frame": 128,
+      "timeSec": 5.3333,
+      "phase": "over_gunwale_flight",
+      "cratePhase": "free_flight",
+      "armKinState": "e2_arm_lowering",
+      "constraintActive": false,
+      "leftHand": {
+        "signedGapM": 0.78337,
+        "penetrationM": 0.0,
+        "closestVertWorld": [
+          -14.99172,
+          113.63903,
+          2.27929
+        ],
+        "closestVertUV": [
+          634.32,
+          340.84
+        ],
+        "palmCenterUV": [
+          637.87,
+          341.36
+        ],
+        "fingertipUV": [
+          635.07,
+          346.85
+        ],
+        "wristAngleDeg": 22.07,
+        "withinGripTolerance": false,
+        "separated3D": true,
+        "separationVelMps": 2.076,
+        "visibleOcclusionBehindCratePx": 0
+      },
+      "rightHand": {
+        "signedGapM": 0.78462,
+        "penetrationM": 0.0,
+        "closestVertWorld": [
+          -14.48839,
+          113.97746,
+          2.27982
+        ],
+        "closestVertUV": [
+          650.54,
+          333.05
+        ],
+        "palmCenterUV": [
+          651.59,
+          334.73
+        ],
+        "fingertipUV": [
+          652.77,
+          338.23
+        ],
+        "wristAngleDeg": 21.24,
+        "withinGripTolerance": false,
+        "separated3D": true,
+        "separationVelMps": 2.07,
+        "visibleOcclusionBehindCratePx": 0
+      },
+      "screenGap2D": {
+        "frame": 128,
+        "timeSec": 5.3333,
+        "handLPixels": 27,
+        "handRPixels": 0,
+        "cratePixels": 668,
+        "overlapPxL": 0,
+        "overlapPxR": 0,
+        "overlapPxBoth": 0,
+        "handLBehindCratePx": 0,
+        "handRBehindCratePx": 0,
+        "min2DDistPxL": 17.0,
+        "min2DDistPxR": null,
+        "min2DDistPxBoth": 17.0,
+        "visibleAirGapPx_1344": 16.0,
+        "screenAirGapClearlyVisible_1344": true,
+        "screenAirGapClearlyVisible_720p": true
+      }
+    },
+    {
+      "frame": 129,
+      "timeSec": 5.375,
+      "phase": "over_gunwale_flight",
+      "cratePhase": "free_flight",
+      "armKinState": "e2_arm_lowering",
+      "constraintActive": false,
+      "leftHand": {
+        "signedGapM": 0.87877,
+        "penetrationM": 0.0,
+        "closestVertWorld": [
+          -14.9989,
+          113.60603,
+          2.18333
+        ],
+        "closestVertUV": [
+          634.64,
+          345.78
+        ],
+        "palmCenterUV": [
+          638.73,
+          341.22
+        ],
+        "fingertipUV": [
+          635.73,
+          346.65
+        ],
+        "wristAngleDeg": 19.27,
+        "withinGripTolerance": false,
+        "separated3D": true,
+        "separationVelMps": 2.2896
+      },
+      "rightHand": {
+        "signedGapM": 0.87995,
+        "penetrationM": 0.0,
+        "closestVertWorld": [
+          -14.45578,
+          113.97131,
+          2.18384
+        ],
+        "closestVertUV": [
+          652.11,
+          337.3
+        ],
+        "palmCenterUV": [
+          652.42,
+          334.61
+        ],
+        "fingertipUV": [
+          653.03,
+          338.22
+        ],
+        "wristAngleDeg": 18.52,
+        "withinGripTolerance": false,
+        "separated3D": true,
+        "separationVelMps": 2.2879
+      }
+    },
+    {
+      "frame": 130,
+      "timeSec": 5.4167,
+      "phase": "over_gunwale_flight",
+      "cratePhase": "free_flight",
+      "armKinState": "e2_arm_lowering",
+      "constraintActive": false,
+      "leftHand": {
+        "signedGapM": 0.97945,
+        "penetrationM": 0.0,
+        "closestVertWorld": [
+          -14.98176,
+          113.604,
+          2.1848
+        ],
+        "closestVertUV": [
+          635.45,
+          345.64
+        ],
+        "palmCenterUV": [
+          639.53,
+          341.16
+        ],
+        "fingertipUV": [
+          636.46,
+          346.54
+        ],
+        "wristAngleDeg": 16.25,
+        "withinGripTolerance": false,
+        "separated3D": true,
+        "separationVelMps": 2.4163
+      },
+      "rightHand": {
+        "signedGapM": 0.98042,
+        "penetrationM": 0.0,
+        "closestVertWorld": [
+          -14.46103,
+          113.95417,
+          2.18527
+        ],
+        "closestVertUV": [
+          652.2,
+          337.5
+        ],
+        "palmCenterUV": [
+          653.21,
+          334.54
+        ],
+        "fingertipUV": [
+          653.23,
+          338.36
+        ],
+        "wristAngleDeg": 15.6,
+        "withinGripTolerance": false,
+        "separated3D": true,
+        "separationVelMps": 2.4113
+      }
+    },
+    {
+      "frame": 131,
+      "timeSec": 5.4583,
+      "phase": "over_gunwale_flight",
+      "cratePhase": "free_flight",
+      "armKinState": "e2_arm_lowering",
+      "constraintActive": false,
+      "leftHand": {
+        "signedGapM": 1.09798,
+        "penetrationM": 0.0,
+        "closestVertWorld": [
+          -14.96419,
+          113.60107,
+          2.18467
+        ],
+        "closestVertUV": [
+          636.3,
+          345.58
+        ],
+        "palmCenterUV": [
+          640.21,
+          341.19
+        ],
+        "fingertipUV": [
+          637.23,
+          346.5
+        ],
+        "wristAngleDeg": 13.36,
+        "withinGripTolerance": false,
+        "separated3D": true,
+        "separationVelMps": 2.8447
+      },
+      "rightHand": {
+        "signedGapM": 1.0987,
+        "penetrationM": 0.0,
+        "closestVertWorld": [
+          -14.46576,
+          113.93629,
+          2.18512
+        ],
+        "closestVertUV": [
+          652.32,
+          337.78
+        ],
+        "palmCenterUV": [
+          653.94,
+          334.55
+        ],
+        "fingertipUV": [
+          653.41,
+          338.61
+        ],
+        "wristAngleDeg": 12.83,
+        "withinGripTolerance": false,
+        "separated3D": true,
+        "separationVelMps": 2.8387
+      }
+    },
+    {
+      "frame": 132,
+      "timeSec": 5.5,
+      "phase": "over_gunwale_flight",
+      "cratePhase": "free_flight",
+      "armKinState": "e2_arm_lowering",
+      "constraintActive": false,
+      "leftHand": {
+        "signedGapM": 1.23652,
+        "penetrationM": 0.0,
+        "closestVertWorld": [
+          -14.95015,
+          113.59392,
+          2.18503
+        ],
+        "closestVertUV": [
+          637.06,
+          345.57
+        ],
+        "palmCenterUV": [
+          640.84,
+          341.28
+        ],
+        "fingertipUV": [
+          638.1,
+          346.53
+        ],
+        "wristAngleDeg": 10.88,
+        "withinGripTolerance": false,
+        "separated3D": true,
+        "separationVelMps": 3.325
+      },
+      "rightHand": {
+        "signedGapM": 1.23706,
+        "penetrationM": 0.0,
+        "closestVertWorld": [
+          -14.46529,
+          113.92003,
+          2.18541
+        ],
+        "closestVertUV": [
+          652.64,
+          337.99
+        ],
+        "palmCenterUV": [
+          654.65,
+          334.59
+        ],
+        "fingertipUV": [
+          653.69,
+          338.92
+        ],
+        "wristAngleDeg": 10.49,
+        "withinGripTolerance": false,
+        "separated3D": true,
+        "separationVelMps": 3.3206
+      }
+    },
+    {
+      "frame": 133,
+      "timeSec": 5.5417,
+      "phase": "over_gunwale_flight",
+      "cratePhase": "free_flight",
+      "armKinState": "e2_arm_lowering",
+      "constraintActive": false,
+      "leftHand": {
+        "signedGapM": 1.39687,
+        "penetrationM": 0.0,
+        "closestVertWorld": [
+          -14.93154,
+          113.58284,
+          2.18262
+        ],
+        "closestVertUV": [
+          638.11,
+          345.73
+        ],
+        "palmCenterUV": [
+          641.51,
+          341.43
+        ],
+        "fingertipUV": [
+          639.16,
+          346.66
+        ],
+        "wristAngleDeg": 8.72,
+        "withinGripTolerance": false,
+        "separated3D": true,
+        "separationVelMps": 3.8484
+      },
+      "rightHand": {
+        "signedGapM": 1.39724,
+        "penetrationM": 0.0,
+        "closestVertWorld": [
+          -14.463,
+          113.89801,
+          2.18294
+        ],
+        "closestVertUV": [
+          653.15,
+          338.39
+        ],
+        "palmCenterUV": [
+          655.44,
+          334.68
+        ],
+        "fingertipUV": [
+          654.22,
+          339.3
+        ],
+        "wristAngleDeg": 8.49,
+        "withinGripTolerance": false,
+        "separated3D": true,
+        "separationVelMps": 3.8443
+      }
+    },
+    {
+      "frame": 134,
+      "timeSec": 5.5833,
+      "phase": "over_gunwale_flight",
+      "cratePhase": "free_flight",
+      "armKinState": "e2_arm_lowering",
+      "constraintActive": false,
+      "leftHand": {
+        "signedGapM": 1.57902,
+        "penetrationM": 0.0,
+        "closestVertWorld": [
+          -14.91218,
+          113.56525,
+          2.17864
+        ],
+        "closestVertUV": [
+          639.31,
+          346.04
+        ],
+        "palmCenterUV": [
+          642.25,
+          341.65
+        ],
+        "fingertipUV": [
+          640.39,
+          346.92
+        ],
+        "wristAngleDeg": 6.48,
+        "withinGripTolerance": false,
+        "separated3D": true,
+        "separationVelMps": 4.3716
+      },
+      "rightHand": {
+        "signedGapM": 1.57928,
+        "penetrationM": 0.0,
+        "closestVertWorld": [
+          -14.45491,
+          113.87283,
+          2.17887
+        ],
+        "closestVertUV": [
+          653.98,
+          338.88
+        ],
+        "palmCenterUV": [
+          656.32,
+          334.82
+        ],
+        "fingertipUV": [
+          655.07,
+          339.73
+        ],
+        "wristAngleDeg": 6.36,
+        "withinGripTolerance": false,
+        "separated3D": true,
+        "separationVelMps": 4.369
+      }
+    },
+    {
+      "frame": 135,
+      "timeSec": 5.625,
+      "phase": "over_gunwale_flight",
+      "cratePhase": "free_flight",
+      "armKinState": "e2_arm_lowering",
+      "constraintActive": false,
+      "leftHand": {
+        "signedGapM": 1.77817,
+        "penetrationM": 0.0,
+        "closestVertWorld": [
+          -14.89524,
+          113.54523,
+          2.17319
+        ],
+        "closestVertUV": [
+          640.44,
+          346.47
+        ],
+        "palmCenterUV": [
+          642.94,
+          341.94
+        ],
+        "fingertipUV": [
+          641.57,
+          347.27
+        ],
+        "wristAngleDeg": 4.14,
+        "withinGripTolerance": false,
+        "separated3D": true,
+        "separationVelMps": 4.7796
+      },
+      "rightHand": {
+        "signedGapM": 1.77831,
+        "penetrationM": 0.0,
+        "closestVertWorld": [
+          -14.44359,
+          113.84906,
+          2.17332
+        ],
+        "closestVertUV": [
+          654.92,
+          339.39
+        ],
+        "palmCenterUV": [
+          657.17,
+          335.03
+        ],
+        "fingertipUV": [
+          656.04,
+          340.18
+        ],
+        "wristAngleDeg": 4.09,
+        "withinGripTolerance": false,
+        "separated3D": true,
+        "separationVelMps": 4.7767
+      }
+    },
+    {
+      "frame": 136,
+      "timeSec": 5.6667,
+      "phase": "landed_followthrough",
+      "cratePhase": "ship_attached",
+      "armKinState": "e2_arm_lowering",
+      "constraintActive": false,
+      "leftHand": {
+        "signedGapM": 1.99182,
+        "penetrationM": 0.0,
+        "closestVertWorld": [
+          -14.88316,
+          113.52814,
+          2.16925
+        ],
+        "closestVertUV": [
+          641.3,
+          346.82
+        ],
+        "palmCenterUV": [
+          643.47,
+          342.17
+        ],
+        "fingertipUV": [
+          642.47,
+          347.56
+        ],
+        "wristAngleDeg": 2.33,
+        "withinGripTolerance": false,
+        "separated3D": true,
+        "separationVelMps": 5.1276
+      },
+      "rightHand": {
+        "signedGapM": 1.99185,
+        "penetrationM": 0.0,
+        "closestVertWorld": [
+          -14.43295,
+          113.83105,
+          2.1693
+        ],
+        "closestVertUV": [
+          655.73,
+          339.76
+        ],
+        "palmCenterUV": [
+          657.84,
+          335.19
+        ],
+        "fingertipUV": [
+          656.87,
+          340.49
+        ],
+        "wristAngleDeg": 2.32,
+        "withinGripTolerance": false,
+        "separated3D": true,
+        "separationVelMps": 5.125
+      }
+    },
+    {
+      "frame": 137,
+      "timeSec": 5.7083,
+      "phase": "landed_followthrough",
+      "cratePhase": "ship_attached",
+      "armKinState": "e2_arm_lowering",
+      "constraintActive": false,
+      "leftHand": {
+        "signedGapM": 1.99859,
+        "penetrationM": 0.0,
+        "closestVertWorld": [
+          -14.8775,
+          113.51932,
+          2.16776
+        ],
+        "closestVertUV": [
+          641.72,
+          346.98
+        ],
+        "palmCenterUV": [
+          643.73,
+          342.27
+        ],
+        "fingertipUV": [
+          642.9,
+          347.69
+        ],
+        "wristAngleDeg": 1.45,
+        "withinGripTolerance": false,
+        "separated3D": true,
+        "separationVelMps": 0.1625
+      },
+      "rightHand": {
+        "signedGapM": 1.99858,
+        "penetrationM": 0.0,
+        "closestVertWorld": [
+          -14.42722,
+          113.82225,
+          2.16776
+        ],
+        "closestVertUV": [
+          656.15,
+          339.92
+        ],
+        "palmCenterUV": [
+          658.18,
+          335.26
+        ],
+        "fingertipUV": [
+          657.29,
+          340.61
+        ],
+        "wristAngleDeg": 1.45,
+        "withinGripTolerance": false,
+        "separated3D": true,
+        "separationVelMps": 0.1615
+      }
+    },
+    {
+      "frame": 138,
+      "timeSec": 5.75,
+      "phase": "turn_180",
+      "cratePhase": "ship_attached",
+      "armKinState": "e2_empty_idle",
+      "constraintActive": false,
+      "leftHand": {
+        "signedGapM": 1.99658,
+        "penetrationM": 0.0,
+        "closestVertWorld": [
+          -14.87975,
+          113.52271,
+          2.16926
+        ],
+        "closestVertUV": [
+          641.56,
+          346.88
+        ],
+        "palmCenterUV": [
+          643.6,
+          342.2
+        ],
+        "fingertipUV": [
+          642.73,
+          347.59
+        ],
+        "wristAngleDeg": 0.0,
+        "withinGripTolerance": false,
+        "separated3D": true,
+        "separationVelMps": -0.0482
+      },
+      "rightHand": {
+        "signedGapM": 1.99658,
+        "penetrationM": 0.0,
+        "closestVertWorld": [
+          -14.42953,
+          113.82559,
+          2.16926
+        ],
+        "closestVertUV": [
+          655.99,
+          339.82
+        ],
+        "palmCenterUV": [
+          658.05,
+          335.18
+        ],
+        "fingertipUV": [
+          657.12,
+          340.52
+        ],
+        "wristAngleDeg": 0.0,
+        "withinGripTolerance": false,
+        "separated3D": true,
+        "separationVelMps": -0.048
+      }
+    },
+    {
+      "frame": 139,
+      "timeSec": 5.7917,
+      "phase": "turn_180",
+      "cratePhase": "ship_attached",
+      "armKinState": "e2_empty_idle",
+      "constraintActive": false,
+      "leftHand": {
+        "signedGapM": 2.00633,
+        "penetrationM": 0.0,
+        "closestVertWorld": [
+          -14.87653,
+          113.50907,
+          2.16902
+        ],
+        "closestVertUV": [
+          641.96,
+          347.07
+        ],
+        "palmCenterUV": [
+          644.07,
+          342.35
+        ],
+        "fingertipUV": [
+          643.16,
+          347.76
+        ],
+        "wristAngleDeg": 0.01,
+        "withinGripTolerance": false,
+        "separated3D": true,
+        "separationVelMps": 0.234
+      },
+      "rightHand": {
+        "signedGapM": 1.98672,
+        "penetrationM": 0.0,
+        "closestVertWorld": [
+          -14.44136,
+          113.83312,
+          2.16902
+        ],
+        "closestVertUV": [
+          655.32,
+          339.79
+        ],
+        "palmCenterUV": [
+          657.45,
+          335.13
+        ],
+        "fingertipUV": [
+          656.49,
+          340.49
+        ],
+        "wristAngleDeg": 0.0,
+        "withinGripTolerance": false,
+        "separated3D": true,
+        "separationVelMps": -0.2366
+      }
+    },
+    {
+      "frame": 140,
+      "timeSec": 5.8333,
+      "phase": "turn_180",
+      "cratePhase": "ship_attached",
+      "armKinState": "e2_empty_idle",
+      "constraintActive": false,
+      "leftHand": {
+        "signedGapM": 2.03452,
+        "penetrationM": 0.0,
+        "closestVertWorld": [
+          -14.86416,
+          113.47181,
+          2.16822
+        ],
+        "closestVertUV": [
+          643.21,
+          347.56
+        ],
+        "palmCenterUV": [
+          645.48,
+          342.75
+        ],
+        "fingertipUV": [
+          644.5,
+          348.2
+        ],
+        "wristAngleDeg": 0.01,
+        "withinGripTolerance": false,
+        "separated3D": true,
+        "separationVelMps": 0.6766
+      },
+      "rightHand": {
+        "signedGapM": 1.9601,
+        "penetrationM": 0.0,
+        "closestVertWorld": [
+          -14.47264,
+          113.85303,
+          2.16721
+        ],
+        "closestVertUV": [
+          653.57,
+          339.79
+        ],
+        "palmCenterUV": [
+          655.71,
+          335.03
+        ],
+        "fingertipUV": [
+          654.7,
+          340.43
+        ],
+        "wristAngleDeg": 0.01,
+        "withinGripTolerance": false,
+        "separated3D": true,
+        "separationVelMps": -0.6389
+      }
+    }
+  ]
+}

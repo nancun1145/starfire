@@ -1,0 +1,274 @@
+{
+  "schema": "starfire.e2_transforms_and_lighting.v1",
+  "worldConvention": {
+    "axes": "right_handed_Z_up",
+    "unit": "meter",
+    "waterSurfaceZM": 0.0,
+    "lockedTestJettyDeckZM": 1.5,
+    "shipLoaM": 9.0,
+    "shipDraftM": 0.36,
+    "workerStandingCrownHeightM": 1.74
+  },
+  "gltfToBlenderAxisMatrix4x4": [
+    [
+      1.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      -1.0,
+      0.0
+    ],
+    [
+      0.0,
+      1.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "gltfToBlenderMapping": "x_bl = x_gltf, y_bl = -z_gltf, z_bl = +y_gltf (Blender glTF importer +90 deg X)",
+  "camera": {
+    "name": "Cam_E0_Work",
+    "resolutionPx": [
+      1344,
+      756
+    ],
+    "pixelOrigin": "top-left",
+    "pixelCenterOffset": [
+      0.5,
+      0.5
+    ],
+    "focalMm": 35.0,
+    "sensorMm": [
+      36.0,
+      20.25
+    ],
+    "focalPx": 1306.6666666666667,
+    "principalPointPx": [
+      671.5,
+      377.5
+    ],
+    "camLocWorld": [
+      -24.5,
+      90.0,
+      10.8
+    ],
+    "camToWorld4x4": [
+      [
+        0.916157,
+        0.13778,
+        -0.376394,
+        -24.5
+      ],
+      [
+        -0.400819,
+        0.314927,
+        -0.860329,
+        90.0
+      ],
+      [
+        0.0,
+        0.939062,
+        0.343747,
+        10.8
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "worldToCamCv4x4": [
+      [
+        0.916157,
+        -0.400819,
+        0.0,
+        58.51955
+      ],
+      [
+        -0.13778,
+        -0.314927,
+        -0.939062,
+        35.109654
+      ],
+      [
+        0.376394,
+        0.860329,
+        -0.343747,
+        -64.495461
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "projection3x4": [
+      [
+        1449.860686,
+        53.974098,
+        -230.826377,
+        33156.842806
+      ],
+      [
+        -37.944438,
+        -86.730143,
+        -1356.805856,
+        21529.577395
+      ],
+      [
+        0.376394,
+        0.860329,
+        -0.343747,
+        -64.495461
+      ]
+    ]
+  },
+  "lighting": {
+    "keyLightName": "E0_KeySun",
+    "type": "SUN",
+    "energy": 2.8499999046325684,
+    "angularDiameterRad": 0.01745329238474369,
+    "rotationEulerXYZRad": [
+      0.861236,
+      0.0,
+      0.813428
+    ],
+    "sunDirectionWorldUnit_ReceiverToSun": [
+      0.55127,
+      -0.5212,
+      0.6515
+    ],
+    "skyHemisphereAmbientFormula": "ambient_strength * (0.65 + 0.35 * N_world.z) * albedo * (0.86, 0.93, 1.02)",
+    "colorTransfer": "sRGB (Blender Standard view transform, look=None, exposure=0, gamma=1)"
+  },
+  "objects": {
+    "hero_ship_lod": {
+      "meshSource": "scene/hero_ship_lod.glb",
+      "sha256": "10eea06caa4645fcad11c4d4854572f52470b5c2475dd2b61c9704152c47b6e7",
+      "dockedCenterWorld": [
+        -17.623,
+        113.966,
+        -0.36
+      ],
+      "yawRad": -2.549388,
+      "uniformScale": 9.0,
+      "dockedWorldFromBlenderLocal4x4": [
+        [
+          -7.467407,
+          5.023726,
+          0.0,
+          -17.622999
+        ],
+        [
+          -5.023726,
+          -7.467407,
+          0.0,
+          113.966003
+        ],
+        [
+          0.0,
+          0.0,
+          9.0,
+          -0.36
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    "crate_01": {
+      "meshSource": "scene/crate_01.glb",
+      "dimensionsLocalM": {
+        "x_across_hands": 0.4,
+        "y_along_berth_normal": 0.54,
+        "z_height": 0.36
+      },
+      "landedCenterWorld": [
+        -15.6309,
+        115.1254,
+        0.65
+      ],
+      "landedBottomZM": 0.47,
+      "landedShipLocalBlender": [
+        -0.255559,
+        0.016668,
+        0.112222
+      ],
+      "landedShipLocalGltfMeters": [
+        -2.30003,
+        1.01,
+        -0.15002
+      ],
+      "landedWorldFromLocal4x4": [
+        [
+          -0.829712,
+          0.558192,
+          0.0,
+          -15.6309
+        ],
+        [
+          -0.558192,
+          -0.829712,
+          0.0,
+          115.125397
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.65
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    "worker_e2": {
+      "meshSource": "scene/worker_e2.glb",
+      "blendSource": "scene/scene_e2.blend",
+      "standingCrownHeightM": 1.74,
+      "footSoleLengthM": 0.266,
+      "handProxySpec": {
+        "palmDimsM": [
+          0.088,
+          0.078,
+          0.024
+        ],
+        "fingersDimsM": [
+          0.082,
+          0.074,
+          0.018
+        ],
+        "thumbDimsM": [
+          0.056,
+          0.018,
+          0.018
+        ],
+        "geometricPrecisionM": 0.004,
+        "gripContactToleranceM": [
+          -0.002,
+          0.01
+        ],
+        "penetrationFailThresholdM": -0.003
+      }
+    }
+  }
+}

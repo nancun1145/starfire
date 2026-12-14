@@ -1,0 +1,1033 @@
+{
+  "world_frame": {
+    "coordinate_system": "Blender Z-up right-handed meters",
+    "water_plane_z_m": 0.0,
+    "locked_test_deck_z_m": 1.5,
+    "person_height_m": 1.74,
+    "ship_loa_m": 9.0,
+    "ship_draft_m": 0.36,
+    "crate_dims_m": {
+      "width_across_ship_n_m": 0.54,
+      "length_along_ship_d_m": 0.4,
+      "height_z_m": 0.36
+    }
+  },
+  "deck_height_analysis": {
+    "chosen_test_z_deck_m": 1.5,
+    "justification": "Exp C assumed Z=1.17m (inherited from the unrelated 29mm legacy proxy), yielding near-pile waterline residuals of [+15.48, +13.93, +7.25] px (RMSE 12.73 px). Direct triangulation of the three painted near piles implies Z=[1.822, 1.743, 1.452] m (mean 1.672 m, median 1.743 m), while the Exp 1 L2 coarse proxy box floated at Z=2.944-3.344 m (J-point error 23.02 px). Against hero_ship_lod.glb's actual hull (jetty-side gunwale rail Z=0.979 m at x=-2.30 m, midship rail ~1.18 m, T7 bench Z=0.464-0.471 m), Z_deck=1.50 m lies cleanly inside the painted near-pile range [1.452, 1.822] m, cuts near-pile waterline RMSE in half (6.07 px; pile 3 error -0.37 px), and places the deck 0.52 m above the jetty-side gunwale for a physically realistic downward over-gunwale transfer onto the Z=0.47 m bench.",
+    "scale_uncertainty_note": "Across the plausible range Z_deck in [1.17, 1.743] m, unprojected jetty width varies from 2.810 m to 2.711 m (+/-1.8%), walk path length varies from 8.675 m to 8.358 m (+/-1.9%), and world XY shifts ~1.33 m along the Cam_L3 sightline per 0.33 m of height change. Bow heading d_world and outward normal n_world are strictly invariant.",
+    "candidates_comparison": [
+      {
+        "label": "exp_c_assumed_29mm_proxy",
+        "z_deck_m": 1.17,
+        "jetty_end_width_m": 2.8097,
+        "walk_length_m": 8.6745,
+        "berth_point_world_xy": [
+          -14.975,
+          115.1984
+        ],
+        "ship_center_world_xy": [
+          -17.8044,
+          115.2835
+        ],
+        "near_pile_waterline_residuals_px": [
+          15.48,
+          13.93,
+          7.25
+        ],
+        "near_pile_waterline_rmse_px": 12.73,
+        "clearance_above_jetty_gunwale_m": 0.191,
+        "height_above_t7_bench_m": 0.7
+      },
+      {
+        "label": "e0_locked_test_height",
+        "z_deck_m": 1.5,
+        "jetty_end_width_m": 2.7529,
+        "walk_length_m": 8.4921,
+        "berth_point_world_xy": [
+          -14.7936,
+          113.8808
+        ],
+        "ship_center_world_xy": [
+          -17.623,
+          113.966
+        ],
+        "near_pile_waterline_residuals_px": [
+          8.24,
+          6.52,
+          -0.37
+        ],
+        "near_pile_waterline_rmse_px": 6.07,
+        "clearance_above_jetty_gunwale_m": 0.521,
+        "height_above_t7_bench_m": 1.03
+      },
+      {
+        "label": "near_pile_mean",
+        "z_deck_m": 1.672,
+        "jetty_end_width_m": 2.7233,
+        "walk_length_m": 8.397,
+        "berth_point_world_xy": [
+          -14.6991,
+          113.1941
+        ],
+        "ship_center_world_xy": [
+          -17.5285,
+          113.2793
+        ],
+        "near_pile_waterline_residuals_px": [
+          4.35,
+          2.54,
+          -4.46
+        ],
+        "near_pile_waterline_rmse_px": 3.88,
+        "clearance_above_jetty_gunwale_m": 0.693,
+        "height_above_t7_bench_m": 1.202
+      },
+      {
+        "label": "near_pile_median",
+        "z_deck_m": 1.743,
+        "jetty_end_width_m": 2.7111,
+        "walk_length_m": 8.3578,
+        "berth_point_world_xy": [
+          -14.6601,
+          112.9106
+        ],
+        "ship_center_world_xy": [
+          -17.4894,
+          112.9958
+        ],
+        "near_pile_waterline_residuals_px": [
+          2.72,
+          0.87,
+          -6.18
+        ],
+        "near_pile_waterline_rmse_px": 3.93,
+        "clearance_above_jetty_gunwale_m": 0.764,
+        "height_above_t7_bench_m": 1.273
+      }
+    ],
+    "exp_c_reference": {
+      "j_point_proxy_px": [
+        328,
+        630
+      ],
+      "j_point_painted_px": [
+        341,
+        611
+      ],
+      "j_point_error_px": 23.02,
+      "l2_proxy_jetty_box_world": [
+        -14.706,
+        -8.892,
+        102.0,
+        108.5,
+        2.944,
+        3.344
+      ],
+      "near_pile_triangulated_z_m": [
+        1.822,
+        1.743,
+        1.452
+      ],
+      "near_pile_mean_z_m": 1.672,
+      "near_pile_median_z_m": 1.743,
+      "exp_c_centerWorld_at_1_17m": [
+        -17.804369616427827,
+        115.28353565730627
+      ],
+      "exp_c_bench_samples": [
+        [
+          -2.5,
+          -0.42,
+          0.47
+        ],
+        [
+          -2.5,
+          -0.15,
+          0.47
+        ],
+        [
+          -2.5,
+          0.12,
+          0.471
+        ],
+        [
+          -2.3,
+          -0.42,
+          0.464
+        ],
+        [
+          -2.3,
+          -0.15,
+          0.465
+        ],
+        [
+          -2.3,
+          0.12,
+          0.465
+        ],
+        [
+          -2.1,
+          -0.42,
+          0.458
+        ],
+        [
+          -2.1,
+          -0.15,
+          0.458
+        ],
+        [
+          -2.1,
+          0.12,
+          0.458
+        ]
+      ],
+      "id7_analysis": {
+        "total_id7_pixels_in_exp1": 145148,
+        "painted_deck_pixels": 3290,
+        "id7_inside_painted_deck_pixels": 2947,
+        "fraction_of_id7_that_is_deck": 0.0203,
+        "painted_deck_on_water_id2_pixels": 260,
+        "painted_deck_on_terrain_id1_pixels": 83,
+        "id7_screen_bbox": [
+          129,
+          276,
+          1308,
+          651
+        ],
+        "reason_unusable": "Exp 1 Object ID 7 merges the entire 3-arch bridge body, right watchtower, harbor village houses, foreground market stall, and coarse floating L2 jetty box (Z=2.944-3.344m, J-point error 23.02px). Only 2.03% of ID 7 pixels lie inside the painted jetty deck, while 10.4% of the painted deck leaks onto ID 1/ID 2."
+      }
+    }
+  },
+  "unobserved_faces_and_assumptions": [
+    "Far-row pile bases (piles 3, 4, 5) are occluded by the jetty deck in l3_coherent_nb3.png; water-entry Z=0 is assumed collinear with vertical pile shafts.",
+    "Under-deck water surface and underside cross-bearers are unobserved in l3_coherent_nb3.png and reconstructed structurally.",
+    "Back faces of the shore market stall, lamp post rear, and quay stone retaining wall below waterline are unobserved.",
+    "Submerged ship hull below Z=0.0 m (draft 0.36 m) is clipped by the opaque water plane; buoyancy/wake dynamics are not simulated in E0.",
+    "Distant 3-arch bridge, acropolis, foundry, and mountains are intentionally omitted from the E0 local whitebox (location continuity is provided by Cam_L3)."
+  ],
+  "local_geometry_world": {
+    "d_world_ship_bow": [
+      -0.829712,
+      -0.558192
+    ],
+    "n_world_berth_outward": [
+      -0.558192,
+      0.829712
+    ],
+    "jetty_deck_polygon_world": [
+      [
+        -16.1424,
+        112.9734,
+        1.5
+      ],
+      [
+        -13.6878,
+        114.6248,
+        1.5
+      ],
+      [
+        -7.8626,
+        109.0038,
+        1.5
+      ],
+      [
+        -10.2418,
+        106.3054,
+        1.5
+      ],
+      [
+        -11.2893,
+        107.9965,
+        1.5
+      ],
+      [
+        -13.0365,
+        109.8459,
+        1.5
+      ],
+      [
+        -15.0485,
+        111.6371,
+        1.5
+      ]
+    ],
+    "jetty_end_berth_line_world": [
+      [
+        -16.0499,
+        113.0356,
+        1.5
+      ],
+      [
+        -13.7658,
+        114.5723,
+        1.5
+      ]
+    ],
+    "berth_point_world": [
+      -14.7936,
+      113.8808,
+      1.5
+    ],
+    "walk_start_world": [
+      -8.4459,
+      107.7227,
+      1.5
+    ],
+    "walk_stop_world": [
+      -14.5927,
+      113.5821,
+      1.5
+    ],
+    "walk_length_m": 8.4921,
+    "ship_docked_center_world": [
+      -17.623,
+      113.966,
+      -0.36
+    ],
+    "ship_approach_start_world": [
+      -17.049,
+      115.9792,
+      -0.36
+    ],
+    "t7_bench_surface_world": [
+      -15.6309,
+      115.1254,
+      0.47
+    ],
+    "t7_bench_ship_local_gltf": [
+      -2.3,
+      0.47,
+      -0.15
+    ],
+    "crate_landed_center_world": [
+      -15.6309,
+      115.1254,
+      0.65
+    ],
+    "piles": [
+      {
+        "index": 0,
+        "row": "near",
+        "world_xy": [
+          -15.8004,
+          112.634
+        ],
+        "z_base_water_m": 0.0,
+        "z_submerged_m": -0.5,
+        "z_deck_m": 1.5,
+        "z_top_m": 2.0758,
+        "protrusion_above_deck_m": 0.5758,
+        "radius_m": 0.1913,
+        "exp_c_screen_post": [
+          342,
+          608,
+          596,
+          647,
+          4
+        ],
+        "water_contact_observed": true
+      },
+      {
+        "index": 1,
+        "row": "near",
+        "world_xy": [
+          -14.1802,
+          111.0117
+        ],
+        "z_base_water_m": 0.0,
+        "z_submerged_m": -0.5,
+        "z_deck_m": 1.5,
+        "z_top_m": 1.828,
+        "protrusion_above_deck_m": 0.328,
+        "radius_m": 0.1868,
+        "exp_c_screen_post": [
+          372,
+          616,
+          609,
+          654,
+          4
+        ],
+        "water_contact_observed": true
+      },
+      {
+        "index": 2,
+        "row": "near",
+        "world_xy": [
+          -12.4161,
+          109.1023
+        ],
+        "z_base_water_m": 0.0,
+        "z_submerged_m": -0.5,
+        "z_deck_m": 1.5,
+        "z_top_m": 1.9554,
+        "protrusion_above_deck_m": 0.4554,
+        "radius_m": 0.1816,
+        "exp_c_screen_post": [
+          406,
+          626,
+          616,
+          658,
+          4
+        ],
+        "water_contact_observed": true
+      },
+      {
+        "index": 3,
+        "row": "far",
+        "world_xy": [
+          -13.815,
+          114.5771
+        ],
+        "z_base_water_m": 0.0,
+        "z_submerged_m": -0.5,
+        "z_deck_m": 1.5,
+        "z_top_m": 1.8472,
+        "protrusion_above_deck_m": 0.3472,
+        "radius_m": 0.1978,
+        "exp_c_screen_post": [
+          389,
+          597,
+          590,
+          600,
+          4
+        ],
+        "water_contact_observed": false
+      },
+      {
+        "index": 4,
+        "row": "far",
+        "world_xy": [
+          -12.0449,
+          112.8405
+        ],
+        "z_base_water_m": 0.0,
+        "z_submerged_m": -0.5,
+        "z_deck_m": 1.5,
+        "z_top_m": 2.0325,
+        "protrusion_above_deck_m": 0.5325,
+        "radius_m": 0.193,
+        "exp_c_screen_post": [
+          422,
+          605,
+          594,
+          607,
+          4
+        ],
+        "water_contact_observed": false
+      },
+      {
+        "index": 5,
+        "row": "far",
+        "world_xy": [
+          -9.9601,
+          110.7849
+        ],
+        "z_base_water_m": 0.0,
+        "z_submerged_m": -0.5,
+        "z_deck_m": 1.5,
+        "z_top_m": 2.158,
+        "protrusion_above_deck_m": 0.658,
+        "radius_m": 0.1874,
+        "exp_c_screen_post": [
+          463,
+          615,
+          601,
+          617,
+          4
+        ],
+        "water_contact_observed": false
+      }
+    ],
+    "occluder_props": {
+      "lamp_post_base_world": [
+        -7.5148,
+        105.8885,
+        1.5
+      ],
+      "bollards_world_xy": [
+        [
+          -7.2459,
+          105.9227
+        ],
+        [
+          -10.1459,
+          105.2227
+        ]
+      ]
+    }
+  },
+  "e0_camera_reprojected_2d": {
+    "deck_polygon_px": [
+      [
+        593.86,
+        394.86
+      ],
+      [
+        673.13,
+        354.01
+      ],
+      [
+        1057.57,
+        400.59
+      ],
+      [
+        1049.03,
+        472.0
+      ],
+      [
+        941.63,
+        446.31
+      ],
+      [
+        806.91,
+        425.54
+      ],
+      [
+        670.8,
+        409.28
+      ]
+    ],
+    "berth_end_line_px": [
+      [
+        597.1,
+        393.19
+      ],
+      [
+        670.82,
+        355.21
+      ]
+    ],
+    "berth_point_px": [
+      639.1,
+      371.55
+    ],
+    "walk_start_foot_px": [
+      1077.29,
+      427.66
+    ],
+    "walk_stop_foot_px": [
+      653.47,
+      374.7
+    ],
+    "ship_docked_center_px": [
+      511.05,
+      457.44
+    ],
+    "t7_bench_surface_px": [
+      582.33,
+      403.44
+    ],
+    "crate_landed_center_px": [
+      582.14,
+      395.73
+    ],
+    "piles_px": [
+      {
+        "index": 0,
+        "row": "near",
+        "deck_px": [
+          616.0,
+          397.98
+        ],
+        "top_px": [
+          615.57,
+          370.69
+        ],
+        "water_px": [
+          617.08,
+          467.14
+        ]
+      },
+      {
+        "index": 1,
+        "row": "near",
+        "deck_px": [
+          725.13,
+          413.56
+        ],
+        "top_px": [
+          725.38,
+          397.65
+        ],
+        "water_px": [
+          724.06,
+          484.52
+        ]
+      },
+      {
+        "index": 2,
+        "row": "near",
+        "deck_px": [
+          856.0,
+          434.38
+        ],
+        "top_px": [
+          857.21,
+          411.49
+        ],
+        "water_px": [
+          852.15,
+          507.72
+        ]
+      },
+      {
+        "index": 3,
+        "row": "far",
+        "deck_px": [
+          668.65,
+          355.44
+        ],
+        "top_px": [
+          668.64,
+          340.26
+        ],
+        "water_px": [
+          668.7,
+          419.57
+        ]
+      },
+      {
+        "index": 4,
+        "row": "far",
+        "deck_px": [
+          778.55,
+          369.15
+        ],
+        "top_px": [
+          779.27,
+          345.21
+        ],
+        "water_px": [
+          776.59,
+          434.92
+        ]
+      },
+      {
+        "index": 5,
+        "row": "far",
+        "deck_px": [
+          917.06,
+          386.57
+        ],
+        "top_px": [
+          919.17,
+          355.98
+        ],
+        "water_px": [
+          912.39,
+          454.39
+        ]
+      }
+    ],
+    "walk_path_samples": [
+      {
+        "frac": 0.0,
+        "world_xyz": [
+          -8.4459,
+          107.7227,
+          1.5
+        ],
+        "screen_foot_px": [
+          1077.29,
+          427.66
+        ],
+        "z_cam_m": 24.487,
+        "person_h_1344px": 88.12,
+        "person_h_720px": 83.92,
+        "crate_short_720px": 17.36
+      },
+      {
+        "frac": 0.05,
+        "world_xyz": [
+          -8.7532,
+          108.0157,
+          1.5
+        ],
+        "screen_foot_px": [
+          1053.87,
+          424.73
+        ],
+        "z_cam_m": 24.623,
+        "person_h_1344px": 87.69,
+        "person_h_720px": 83.52,
+        "crate_short_720px": 17.28
+      },
+      {
+        "frac": 0.1,
+        "world_xyz": [
+          -9.0606,
+          108.3086,
+          1.5
+        ],
+        "screen_foot_px": [
+          1030.71,
+          421.84
+        ],
+        "z_cam_m": 24.76,
+        "person_h_1344px": 87.27,
+        "person_h_720px": 83.11,
+        "crate_short_720px": 17.2
+      },
+      {
+        "frac": 0.15,
+        "world_xyz": [
+          -9.3679,
+          108.6016,
+          1.5
+        ],
+        "screen_foot_px": [
+          1007.8,
+          418.98
+        ],
+        "z_cam_m": 24.896,
+        "person_h_1344px": 86.85,
+        "person_h_720px": 82.71,
+        "crate_short_720px": 17.11
+      },
+      {
+        "frac": 0.2,
+        "world_xyz": [
+          -9.6753,
+          108.8946,
+          1.5
+        ],
+        "screen_foot_px": [
+          985.14,
+          416.14
+        ],
+        "z_cam_m": 25.032,
+        "person_h_1344px": 86.43,
+        "person_h_720px": 82.32,
+        "crate_short_720px": 17.03
+      },
+      {
+        "frac": 0.25,
+        "world_xyz": [
+          -9.9826,
+          109.1875,
+          1.5
+        ],
+        "screen_foot_px": [
+          962.72,
+          413.34
+        ],
+        "z_cam_m": 25.169,
+        "person_h_1344px": 86.02,
+        "person_h_720px": 81.93,
+        "crate_short_720px": 16.95
+      },
+      {
+        "frac": 0.3,
+        "world_xyz": [
+          -10.2899,
+          109.4805,
+          1.5
+        ],
+        "screen_foot_px": [
+          940.55,
+          410.57
+        ],
+        "z_cam_m": 25.305,
+        "person_h_1344px": 85.61,
+        "person_h_720px": 81.54,
+        "crate_short_720px": 16.87
+      },
+      {
+        "frac": 0.35,
+        "world_xyz": [
+          -10.5973,
+          109.7735,
+          1.5
+        ],
+        "screen_foot_px": [
+          918.62,
+          407.83
+        ],
+        "z_cam_m": 25.441,
+        "person_h_1344px": 85.21,
+        "person_h_720px": 81.15,
+        "crate_short_720px": 16.79
+      },
+      {
+        "frac": 0.4,
+        "world_xyz": [
+          -10.9046,
+          110.0665,
+          1.5
+        ],
+        "screen_foot_px": [
+          896.92,
+          405.12
+        ],
+        "z_cam_m": 25.578,
+        "person_h_1344px": 84.81,
+        "person_h_720px": 80.77,
+        "crate_short_720px": 16.71
+      },
+      {
+        "frac": 0.45,
+        "world_xyz": [
+          -11.212,
+          110.3594,
+          1.5
+        ],
+        "screen_foot_px": [
+          875.45,
+          402.44
+        ],
+        "z_cam_m": 25.714,
+        "person_h_1344px": 84.41,
+        "person_h_720px": 80.39,
+        "crate_short_720px": 16.63
+      },
+      {
+        "frac": 0.5,
+        "world_xyz": [
+          -11.5193,
+          110.6524,
+          1.5
+        ],
+        "screen_foot_px": [
+          854.2,
+          399.78
+        ],
+        "z_cam_m": 25.851,
+        "person_h_1344px": 84.02,
+        "person_h_720px": 80.02,
+        "crate_short_720px": 16.56
+      },
+      {
+        "frac": 0.55,
+        "world_xyz": [
+          -11.8266,
+          110.9454,
+          1.5
+        ],
+        "screen_foot_px": [
+          833.18,
+          397.15
+        ],
+        "z_cam_m": 25.987,
+        "person_h_1344px": 83.63,
+        "person_h_720px": 79.65,
+        "crate_short_720px": 16.48
+      },
+      {
+        "frac": 0.6,
+        "world_xyz": [
+          -12.134,
+          111.2383,
+          1.5
+        ],
+        "screen_foot_px": [
+          812.38,
+          394.55
+        ],
+        "z_cam_m": 26.123,
+        "person_h_1344px": 83.25,
+        "person_h_720px": 79.28,
+        "crate_short_720px": 16.4
+      },
+      {
+        "frac": 0.65,
+        "world_xyz": [
+          -12.4413,
+          111.5313,
+          1.5
+        ],
+        "screen_foot_px": [
+          791.79,
+          391.98
+        ],
+        "z_cam_m": 26.26,
+        "person_h_1344px": 82.86,
+        "person_h_720px": 78.92,
+        "crate_short_720px": 16.33
+      },
+      {
+        "frac": 0.7,
+        "world_xyz": [
+          -12.7487,
+          111.8243,
+          1.5
+        ],
+        "screen_foot_px": [
+          771.42,
+          389.44
+        ],
+        "z_cam_m": 26.396,
+        "person_h_1344px": 82.48,
+        "person_h_720px": 78.56,
+        "crate_short_720px": 16.25
+      },
+      {
+        "frac": 0.75,
+        "world_xyz": [
+          -13.056,
+          112.1173,
+          1.5
+        ],
+        "screen_foot_px": [
+          751.26,
+          386.92
+        ],
+        "z_cam_m": 26.532,
+        "person_h_1344px": 82.11,
+        "person_h_720px": 78.2,
+        "crate_short_720px": 16.18
+      },
+      {
+        "frac": 0.8,
+        "world_xyz": [
+          -13.3633,
+          112.4102,
+          1.5
+        ],
+        "screen_foot_px": [
+          731.3,
+          384.42
+        ],
+        "z_cam_m": 26.669,
+        "person_h_1344px": 81.74,
+        "person_h_720px": 77.84,
+        "crate_short_720px": 16.11
+      },
+      {
+        "frac": 0.85,
+        "world_xyz": [
+          -13.6707,
+          112.7032,
+          1.5
+        ],
+        "screen_foot_px": [
+          711.54,
+          381.95
+        ],
+        "z_cam_m": 26.805,
+        "person_h_1344px": 81.37,
+        "person_h_720px": 77.49,
+        "crate_short_720px": 16.03
+      },
+      {
+        "frac": 0.9,
+        "world_xyz": [
+          -13.978,
+          112.9962,
+          1.5
+        ],
+        "screen_foot_px": [
+          691.99,
+          379.51
+        ],
+        "z_cam_m": 26.942,
+        "person_h_1344px": 81.0,
+        "person_h_720px": 77.14,
+        "crate_short_720px": 15.96
+      },
+      {
+        "frac": 0.95,
+        "world_xyz": [
+          -14.2854,
+          113.2891,
+          1.5
+        ],
+        "screen_foot_px": [
+          672.63,
+          377.09
+        ],
+        "z_cam_m": 27.078,
+        "person_h_1344px": 80.64,
+        "person_h_720px": 76.8,
+        "crate_short_720px": 15.89
+      },
+      {
+        "frac": 1.0,
+        "world_xyz": [
+          -14.5927,
+          113.5821,
+          1.5
+        ],
+        "screen_foot_px": [
+          653.47,
+          374.7
+        ],
+        "z_cam_m": 27.214,
+        "person_h_1344px": 80.28,
+        "person_h_720px": 76.46,
+        "crate_short_720px": 15.82
+      }
+    ]
+  },
+  "object_id_legend": {
+    "0": "sky",
+    "1": "shore_land",
+    "2": "water",
+    "3": "jetty_deck",
+    "4": "jetty_fascia",
+    "5": "near_piles",
+    "6": "far_piles",
+    "7": "occluder_props",
+    "8": "ship_hull_mast",
+    "9": "ship_bench_zone"
+  },
+  "timeline": {
+    "fps": 24,
+    "total_frames": 240,
+    "duration_s": 10.0,
+    "ship_approach_s": [
+      0.0,
+      3.8
+    ],
+    "worker_carry_outbound_s": [
+      0.0,
+      4.45
+    ],
+    "worker_brace_s": [
+      4.45,
+      4.8
+    ],
+    "handover_heave_s": [
+      4.8,
+      5.0
+    ],
+    "crate_release_s": 5.0,
+    "crate_flight_s": [
+      5.0,
+      5.6667
+    ],
+    "crate_land_s": 5.6667,
+    "crate_land_frame": 136,
+    "crate_rest_s": [
+      5.6667,
+      10.0
+    ],
+    "crate_rest_frames": 104,
+    "crate_rest_duration_s": 4.3333,
+    "worker_turn_180_s": [
+      5.75,
+      6.4
+    ],
+    "worker_empty_return_s": [
+      6.4,
+      9.95
+    ],
+    "ballistic_g_mps2": 9.81,
+    "ballistic_z_release_m": 2.25,
+    "ballistic_vz_release_mps": 0.87,
+    "ballistic_z_land_center_m": 0.6499999999999999,
+    "ballistic_z_land_bottom_m": 0.47
+  },
+  "sat_collision_verification": {
+    "ship_triangle_count": 25937,
+    "transfer_samples_checked": 169,
+    "transfer_collision_samples": 0,
+    "transfer_max_hit_triangles": 0,
+    "min_crate_bottom_clearance_over_gunwale_m": 0.9097,
+    "rest_pose_hits": 0,
+    "rest_pose_lowered_5mm_hits": 3,
+    "min_hull_to_deck_gap_m": 0.1917,
+    "min_hull_to_pile_gap_m": 0.5326,
+    "zero_collision_verified": true
+  }
+}

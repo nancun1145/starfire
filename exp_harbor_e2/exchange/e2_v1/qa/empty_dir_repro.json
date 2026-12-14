@@ -1,0 +1,88 @@
+{
+  "schema": "starfire.e2_empty_dir_repro_qa.v1",
+  "commandTemplate": "/usr/bin/blender --background --python exp_harbor_e2/scripts/build_e2_scene_and_layers.py -- --e1-dir <E1_DIR> --out-dir <EMPTY_DIR> --mode keyframes --samples 4",
+  "returnCode": 0,
+  "elapsedSec": 94.57,
+  "allCheckedFilesByteIdentical": true,
+  "pass": true,
+  "checkedFiles": {
+    "scene/transforms_and_lighting.json": {
+      "exists": true,
+      "origSha256": "88fe67427ec72d7e23d196058633b4b68e583707b01dc8cc588b67a5c7604c61",
+      "reproSha256": "88fe67427ec72d7e23d196058633b4b68e583707b01dc8cc588b67a5c7604c61",
+      "exactByteMatch": true
+    },
+    "qa/hand_contact_f112_140.json": {
+      "exists": true,
+      "origSha256": "b3dd950f2d3d91ee296a2bd4480b10f800f92ce9b4169f88ecb33dd9caf5a399",
+      "reproSha256": "b3dd950f2d3d91ee296a2bd4480b10f800f92ce9b4169f88ecb33dd9caf5a399",
+      "exactByteMatch": true
+    },
+    "qa/swept_collision_and_rigging_qa.json": {
+      "exists": true,
+      "origSha256": "19c16c073e4824e2cfe4f22f9800a4e43423a8bd6c7d8ae45a77a52af462b4ff",
+      "reproSha256": "19c16c073e4824e2cfe4f22f9800a4e43423a8bd6c7d8ae45a77a52af462b4ff",
+      "exactByteMatch": true
+    },
+    "layers/static/bg_clean.png": {
+      "exists": true,
+      "origSha256": "dbaf8dc7eaa17074bfef9e4ccf2813db72dba890901aa9703ab92d794964c987",
+      "reproSha256": "dbaf8dc7eaa17074bfef9e4ccf2813db72dba890901aa9703ab92d794964c987",
+      "exactByteMatch": true
+    },
+    "layers/static/bg_depth_m_u16.png": {
+      "exists": true,
+      "origSha256": "c53811f753bdbd53d8b16a6859a924f1b9afd71a04057a5c53b9c95d4b0474fd",
+      "reproSha256": "c53811f753bdbd53d8b16a6859a924f1b9afd71a04057a5c53b9c95d4b0474fd",
+      "exactByteMatch": true
+    },
+    "layers/static/bg_valid_mask.png": {
+      "exists": true,
+      "origSha256": "9bdb829ac7c9ca8bea6872b7dd35878f54649b9a3d1d5afd5307bdb9fbcb1e2d",
+      "reproSha256": "9bdb829ac7c9ca8bea6872b7dd35878f54649b9a3d1d5afd5307bdb9fbcb1e2d",
+      "exactByteMatch": true
+    },
+    "layers/static/bg_id.png": {
+      "exists": true,
+      "origSha256": "0875e435661e31ec983fda67a7760f9aebd6885bda4a74bbfd624734b7a025c8",
+      "reproSha256": "0875e435661e31ec983fda67a7760f9aebd6885bda4a74bbfd624734b7a025c8",
+      "exactByteMatch": true
+    },
+    "layers/keyframes/worker/f120_id.png": {
+      "exists": true,
+      "origSha256": "e60017c20bf46dd3905b03f0f57293182c513e0e27d41897fffb40c30a407626",
+      "reproSha256": "e60017c20bf46dd3905b03f0f57293182c513e0e27d41897fffb40c30a407626",
+      "exactByteMatch": true
+    },
+    "layers/keyframes/crate/f120_id.png": {
+      "exists": true,
+      "origSha256": "1438b7faad399856f7967816eb2c2c753d35cb5695ca29d0f05430cc10ea9638",
+      "reproSha256": "1438b7faad399856f7967816eb2c2c753d35cb5695ca29d0f05430cc10ea9638",
+      "exactByteMatch": true
+    },
+    "layers/keyframes/crate/f136_id.png": {
+      "exists": true,
+      "origSha256": "2950ffc882e9dabc4acf2e44c254be69b81bb416623529df741fdec88664348d",
+      "reproSha256": "2950ffc882e9dabc4acf2e44c254be69b81bb416623529df741fdec88664348d",
+      "exactByteMatch": true
+    },
+    "layers/keyframes/ship/f120_depth_m_u16.png": {
+      "exists": true,
+      "origSha256": "3055d8bed8e798f6610e9638ccd38536810f1116e3ef66f4e13e2bc5dd1ea420",
+      "reproSha256": "3055d8bed8e798f6610e9638ccd38536810f1116e3ef66f4e13e2bc5dd1ea420",
+      "exactByteMatch": true
+    },
+    "layers/keyframes/worker/f120_rgba.png": {
+      "exists": true,
+      "origSha256": "69b2bafa27925d178f4a11a27397d9cdbbf790246290f8f7013e2e0b445c28b1",
+      "reproSha256": "69b2bafa27925d178f4a11a27397d9cdbbf790246290f8f7013e2e0b445c28b1",
+      "exactByteMatch": true
+    },
+    "layers/keyframes/crate/f120_rgba.png": {
+      "exists": true,
+      "origSha256": "6df887f539f0119bdacd74e9aea5cc7fb1500874f4ec4f436f638c57a8964885",
+      "reproSha256": "6df887f539f0119bdacd74e9aea5cc7fb1500874f4ec4f436f638c57a8964885",
+      "exactByteMatch": true
+    }
+  }
+}

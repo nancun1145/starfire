@@ -1,0 +1,385 @@
+{
+  "schema": "starfire.e2_swept_collision_and_rigging_qa.v1",
+  "sweptPosesChecked": 402,
+  "shipTriangleCount": 25937,
+  "crateHalfExtentsM": [
+    0.2,
+    0.27,
+    0.18
+  ],
+  "shipDraftM": 0.36,
+  "waterSurfaceZM": 0.0,
+  "targets": {
+    "ship_all_25937": {
+      "hits": 0,
+      "minClearanceM": 0.02502,
+      "worstTimeSec": 5.6615
+    },
+    "ship_rigging_upper": {
+      "hits": 0,
+      "minClearanceM": 0.45216,
+      "worstTimeSec": 5.375
+    },
+    "ship_hull_and_bench": {
+      "hits": 0,
+      "minClearanceM": 0.02502,
+      "worstTimeSec": 5.6615
+    },
+    "jetty_deck": {
+      "hits": 0,
+      "minClearanceM": 0.58463,
+      "worstTimeSec": 5.0
+    },
+    "jetty_fascia": {
+      "hits": 0,
+      "minClearanceM": 0.59926,
+      "worstTimeSec": 5.0
+    },
+    "near_piles": {
+      "hits": 0,
+      "minClearanceM": 1.04506,
+      "worstTimeSec": 4.8177
+    },
+    "far_piles": {
+      "hits": 0,
+      "minClearanceM": 0.72261,
+      "worstTimeSec": 4.8229
+    },
+    "water_z0": {
+      "hits": 0,
+      "minClearanceM": 0.47,
+      "worstTimeSec": 5.6667
+    }
+  },
+  "benchFirstLandingCheck_f136": {
+    "nominalBottomZM": 0.47,
+    "nominalSatHits": 1,
+    "nominalMinClearanceM": -0.001,
+    "lowered5mmSatHits": 9
+  },
+  "flightFrames_f120_136": [
+    {
+      "frame": 120,
+      "crateCenterZ_m": 2.25,
+      "crateBottomZ_m": 2.07,
+      "shipAllHits": 0,
+      "shipAllMinClearM": 0.95575,
+      "riggingHits": 0,
+      "riggingMinClearM": 0.95575
+    },
+    {
+      "frame": 121,
+      "crateCenterZ_m": 2.27773,
+      "crateBottomZ_m": 2.09773,
+      "shipAllHits": 0,
+      "shipAllMinClearM": 0.89198,
+      "riggingHits": 0,
+      "riggingMinClearM": 0.89198
+    },
+    {
+      "frame": 122,
+      "crateCenterZ_m": 2.28844,
+      "crateBottomZ_m": 2.10844,
+      "shipAllHits": 0,
+      "shipAllMinClearM": 0.82281,
+      "riggingHits": 0,
+      "riggingMinClearM": 0.82281
+    },
+    {
+      "frame": 123,
+      "crateCenterZ_m": 2.28211,
+      "crateBottomZ_m": 2.10211,
+      "shipAllHits": 0,
+      "shipAllMinClearM": 0.75482,
+      "riggingHits": 0,
+      "riggingMinClearM": 0.75482
+    },
+    {
+      "frame": 124,
+      "crateCenterZ_m": 2.25875,
+      "crateBottomZ_m": 2.07875,
+      "shipAllHits": 0,
+      "shipAllMinClearM": 0.68884,
+      "riggingHits": 0,
+      "riggingMinClearM": 0.68884
+    },
+    {
+      "frame": 125,
+      "crateCenterZ_m": 2.21836,
+      "crateBottomZ_m": 2.03836,
+      "shipAllHits": 0,
+      "shipAllMinClearM": 0.6274,
+      "riggingHits": 0,
+      "riggingMinClearM": 0.6274
+    },
+    {
+      "frame": 126,
+      "crateCenterZ_m": 2.16094,
+      "crateBottomZ_m": 1.98094,
+      "shipAllHits": 0,
+      "shipAllMinClearM": 0.56618,
+      "riggingHits": 0,
+      "riggingMinClearM": 0.56618
+    },
+    {
+      "frame": 127,
+      "crateCenterZ_m": 2.08648,
+      "crateBottomZ_m": 1.90648,
+      "shipAllHits": 0,
+      "shipAllMinClearM": 0.51317,
+      "riggingHits": 0,
+      "riggingMinClearM": 0.51317
+    },
+    {
+      "frame": 128,
+      "crateCenterZ_m": 1.995,
+      "crateBottomZ_m": 1.815,
+      "shipAllHits": 0,
+      "shipAllMinClearM": 0.47454,
+      "riggingHits": 0,
+      "riggingMinClearM": 0.47454
+    },
+    {
+      "frame": 129,
+      "crateCenterZ_m": 1.88648,
+      "crateBottomZ_m": 1.70648,
+      "shipAllHits": 0,
+      "shipAllMinClearM": 0.45216,
+      "riggingHits": 0,
+      "riggingMinClearM": 0.45216
+    },
+    {
+      "frame": 130,
+      "crateCenterZ_m": 1.76094,
+      "crateBottomZ_m": 1.58094,
+      "shipAllHits": 0,
+      "shipAllMinClearM": 0.47709,
+      "riggingHits": 0,
+      "riggingMinClearM": 0.47709
+    },
+    {
+      "frame": 131,
+      "crateCenterZ_m": 1.61836,
+      "crateBottomZ_m": 1.43836,
+      "shipAllHits": 0,
+      "shipAllMinClearM": 0.48725,
+      "riggingHits": 0,
+      "riggingMinClearM": 0.55358
+    },
+    {
+      "frame": 132,
+      "crateCenterZ_m": 1.45875,
+      "crateBottomZ_m": 1.27875,
+      "shipAllHits": 0,
+      "shipAllMinClearM": 0.37829,
+      "riggingHits": 0,
+      "riggingMinClearM": 0.63012
+    },
+    {
+      "frame": 133,
+      "crateCenterZ_m": 1.28211,
+      "crateBottomZ_m": 1.10211,
+      "shipAllHits": 0,
+      "shipAllMinClearM": 0.27615,
+      "riggingHits": 0,
+      "riggingMinClearM": 0.63651
+    },
+    {
+      "frame": 134,
+      "crateCenterZ_m": 1.08844,
+      "crateBottomZ_m": 0.90844,
+      "shipAllHits": 0,
+      "shipAllMinClearM": 0.19143,
+      "riggingHits": 0,
+      "riggingMinClearM": 0.68498
+    },
+    {
+      "frame": 135,
+      "crateCenterZ_m": 0.87773,
+      "crateBottomZ_m": 0.69773,
+      "shipAllHits": 0,
+      "shipAllMinClearM": 0.22336,
+      "riggingHits": 0,
+      "riggingMinClearM": 0.73843
+    },
+    {
+      "frame": 136,
+      "crateCenterZ_m": 0.65,
+      "crateBottomZ_m": 0.47,
+      "shipAllHits": 1,
+      "shipAllMinClearM": -0.001,
+      "riggingHits": 0,
+      "riggingMinClearM": 0.73989
+    }
+  ],
+  "riggingDepthLayering_f123_134": [
+    {
+      "frame": 123,
+      "overlapPixels": 173,
+      "shipInFrontPixels": 0,
+      "crateInFrontPixels": 173,
+      "zShipMinM": 28.722,
+      "zShipMedianM": 29.727,
+      "zCrateMinM": 27.168,
+      "zCrateMedianM": 27.351,
+      "deltaZ_ShipMinusCrate_MinM": 1.368,
+      "deltaZ_ShipMinusCrate_MedianM": 2.337,
+      "deltaZ_ShipMinusCrate_MaxM": 2.694,
+      "frontOrderSummary": "crate_in_front_of_ship"
+    },
+    {
+      "frame": 124,
+      "overlapPixels": 137,
+      "shipInFrontPixels": 0,
+      "crateInFrontPixels": 137,
+      "zShipMinM": 28.641,
+      "zShipMedianM": 29.739,
+      "zCrateMinM": 27.234,
+      "zCrateMedianM": 27.393,
+      "deltaZ_ShipMinusCrate_MinM": 1.251,
+      "deltaZ_ShipMinusCrate_MedianM": 2.262,
+      "deltaZ_ShipMinusCrate_MaxM": 2.643,
+      "frontOrderSummary": "crate_in_front_of_ship"
+    },
+    {
+      "frame": 125,
+      "overlapPixels": 107,
+      "shipInFrontPixels": 16,
+      "crateInFrontPixels": 91,
+      "zShipMinM": 25.251,
+      "zShipMedianM": 29.271,
+      "zCrateMinM": 27.294,
+      "zCrateMedianM": 27.435,
+      "deltaZ_ShipMinusCrate_MinM": -2.184,
+      "deltaZ_ShipMinusCrate_MedianM": 1.932,
+      "deltaZ_ShipMinusCrate_MaxM": 2.577,
+      "frontOrderSummary": "crate_in_front_of_ship"
+    },
+    {
+      "frame": 126,
+      "overlapPixels": 116,
+      "shipInFrontPixels": 31,
+      "crateInFrontPixels": 85,
+      "zShipMinM": 25.251,
+      "zShipMedianM": 29.118,
+      "zCrateMinM": 27.294,
+      "zCrateMedianM": 27.4965,
+      "deltaZ_ShipMinusCrate_MinM": -2.328,
+      "deltaZ_ShipMinusCrate_MedianM": 1.782,
+      "deltaZ_ShipMinusCrate_MaxM": 2.451,
+      "frontOrderSummary": "crate_in_front_of_ship"
+    },
+    {
+      "frame": 127,
+      "overlapPixels": 138,
+      "shipInFrontPixels": 39,
+      "crateInFrontPixels": 99,
+      "zShipMinM": 25.272,
+      "zShipMedianM": 29.22,
+      "zCrateMinM": 27.303,
+      "zCrateMedianM": 27.5415,
+      "deltaZ_ShipMinusCrate_MinM": -2.418,
+      "deltaZ_ShipMinusCrate_MedianM": 1.8435,
+      "deltaZ_ShipMinusCrate_MaxM": 2.304,
+      "frontOrderSummary": "crate_in_front_of_ship"
+    },
+    {
+      "frame": 128,
+      "overlapPixels": 162,
+      "shipInFrontPixels": 44,
+      "crateInFrontPixels": 118,
+      "zShipMinM": 25.296,
+      "zShipMedianM": 29.385,
+      "zCrateMinM": 27.363,
+      "zCrateMedianM": 27.579,
+      "deltaZ_ShipMinusCrate_MinM": -2.562,
+      "deltaZ_ShipMinusCrate_MedianM": 1.746,
+      "deltaZ_ShipMinusCrate_MaxM": 2.286,
+      "frontOrderSummary": "crate_in_front_of_ship"
+    },
+    {
+      "frame": 129,
+      "overlapPixels": 205,
+      "shipInFrontPixels": 50,
+      "crateInFrontPixels": 155,
+      "zShipMinM": 25.404,
+      "zShipMedianM": 29.409,
+      "zCrateMinM": 27.477,
+      "zCrateMedianM": 27.633,
+      "deltaZ_ShipMinusCrate_MinM": -2.538,
+      "deltaZ_ShipMinusCrate_MedianM": 1.779,
+      "deltaZ_ShipMinusCrate_MaxM": 2.238,
+      "frontOrderSummary": "crate_in_front_of_ship"
+    },
+    {
+      "frame": 130,
+      "overlapPixels": 270,
+      "shipInFrontPixels": 59,
+      "crateInFrontPixels": 211,
+      "zShipMinM": 25.482,
+      "zShipMedianM": 29.5185,
+      "zCrateMinM": 27.546,
+      "zCrateMedianM": 27.7035,
+      "deltaZ_ShipMinusCrate_MinM": -2.547,
+      "deltaZ_ShipMinusCrate_MedianM": 1.869,
+      "deltaZ_ShipMinusCrate_MaxM": 2.223,
+      "frontOrderSummary": "crate_in_front_of_ship"
+    },
+    {
+      "frame": 131,
+      "overlapPixels": 372,
+      "shipInFrontPixels": 61,
+      "crateInFrontPixels": 311,
+      "zShipMinM": 25.611,
+      "zShipMedianM": 29.607,
+      "zCrateMinM": 27.591,
+      "zCrateMedianM": 27.786,
+      "deltaZ_ShipMinusCrate_MinM": -2.484,
+      "deltaZ_ShipMinusCrate_MedianM": 1.83,
+      "deltaZ_ShipMinusCrate_MaxM": 2.178,
+      "frontOrderSummary": "crate_in_front_of_ship"
+    },
+    {
+      "frame": 132,
+      "overlapPixels": 499,
+      "shipInFrontPixels": 57,
+      "crateInFrontPixels": 442,
+      "zShipMinM": 25.785,
+      "zShipMedianM": 29.607,
+      "zCrateMinM": 27.675,
+      "zCrateMedianM": 27.885,
+      "deltaZ_ShipMinusCrate_MinM": -2.367,
+      "deltaZ_ShipMinusCrate_MedianM": 1.713,
+      "deltaZ_ShipMinusCrate_MaxM": 2.028,
+      "frontOrderSummary": "crate_in_front_of_ship"
+    },
+    {
+      "frame": 133,
+      "overlapPixels": 605,
+      "shipInFrontPixels": 45,
+      "crateInFrontPixels": 560,
+      "zShipMinM": 25.971,
+      "zShipMedianM": 29.517,
+      "zCrateMinM": 27.774,
+      "zCrateMedianM": 27.99,
+      "deltaZ_ShipMinusCrate_MinM": -2.226,
+      "deltaZ_ShipMinusCrate_MedianM": 1.5,
+      "deltaZ_ShipMinusCrate_MaxM": 1.914,
+      "frontOrderSummary": "crate_in_front_of_ship"
+    },
+    {
+      "frame": 134,
+      "overlapPixels": 644,
+      "shipInFrontPixels": 41,
+      "crateInFrontPixels": 603,
+      "zShipMinM": 26.193,
+      "zShipMedianM": 29.466,
+      "zCrateMinM": 27.873,
+      "zCrateMedianM": 28.104,
+      "deltaZ_ShipMinusCrate_MinM": -2.037,
+      "deltaZ_ShipMinusCrate_MedianM": 1.341,
+      "deltaZ_ShipMinusCrate_MaxM": 1.806,
+      "frontOrderSummary": "crate_in_front_of_ship"
+    }
+  ]
+}

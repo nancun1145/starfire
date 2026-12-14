@@ -1,0 +1,422 @@
+{
+  "schema": "starfire.e2_fault_injections_raw.v1",
+  "fault1_foot_slide": [
+    {
+      "frame": 24,
+      "injectedDeltaXY": [
+        0.0,
+        0.0
+      ],
+      "ankleLWorld": [
+        -9.94813,
+        108.99168,
+        1.69168
+      ],
+      "heelLUV": [
+        973.689,
+        411.728
+      ],
+      "flatLUV": [
+        966.959,
+        410.884
+      ]
+    },
+    {
+      "frame": 25,
+      "injectedDeltaXY": [
+        0.0,
+        0.0
+      ],
+      "ankleLWorld": [
+        -10.11984,
+        109.15535,
+        1.63264
+      ],
+      "heelLUV": [
+        960.289,
+        413.267
+      ],
+      "flatLUV": [
+        953.723,
+        411.659
+      ]
+    },
+    {
+      "frame": 26,
+      "injectedDeltaXY": [
+        -0.0,
+        0.0
+      ],
+      "ankleLWorld": [
+        -10.16194,
+        109.19548,
+        1.59323
+      ],
+      "heelLUV": [
+        956.858,
+        414.855
+      ],
+      "flatLUV": [
+        950.368,
+        412.993
+      ]
+    },
+    {
+      "frame": 27,
+      "injectedDeltaXY": [
+        -0.01448,
+        0.0138
+      ],
+      "ankleLWorld": [
+        -10.18656,
+        109.21896,
+        1.58574
+      ],
+      "heelLUV": [
+        955.807,
+        414.723
+      ],
+      "flatLUV": [
+        949.15,
+        413.805
+      ]
+    },
+    {
+      "frame": 28,
+      "injectedDeltaXY": [
+        -0.02895,
+        0.0276
+      ],
+      "ankleLWorld": [
+        -10.20186,
+        109.23353,
+        1.585
+      ],
+      "heelLUV": [
+        954.756,
+        414.591
+      ],
+      "flatLUV": [
+        948.096,
+        413.755
+      ]
+    },
+    {
+      "frame": 29,
+      "injectedDeltaXY": [
+        -0.04343,
+        0.0414
+      ],
+      "ankleLWorld": [
+        -10.21633,
+        109.24733,
+        1.585
+      ],
+      "heelLUV": [
+        953.706,
+        414.459
+      ],
+      "flatLUV": [
+        947.049,
+        413.623
+      ]
+    },
+    {
+      "frame": 30,
+      "injectedDeltaXY": [
+        -0.05791,
+        0.0552
+      ],
+      "ankleLWorld": [
+        -10.23081,
+        109.26113,
+        1.585
+      ],
+      "heelLUV": [
+        952.656,
+        414.327
+      ],
+      "flatLUV": [
+        946.003,
+        413.492
+      ]
+    },
+    {
+      "frame": 31,
+      "injectedDeltaXY": [
+        -0.07238,
+        0.069
+      ],
+      "ankleLWorld": [
+        -10.24529,
+        109.27493,
+        1.585
+      ],
+      "heelLUV": [
+        951.607,
+        414.195
+      ],
+      "flatLUV": [
+        944.957,
+        413.361
+      ]
+    },
+    {
+      "frame": 32,
+      "injectedDeltaXY": [
+        -0.08686,
+        0.0828
+      ],
+      "ankleLWorld": [
+        -10.25976,
+        109.28873,
+        1.585
+      ],
+      "heelLUV": [
+        950.558,
+        414.064
+      ],
+      "flatLUV": [
+        943.912,
+        413.23
+      ]
+    },
+    {
+      "frame": 33,
+      "injectedDeltaXY": [
+        -0.10134,
+        0.0966
+      ],
+      "ankleLWorld": [
+        -10.27457,
+        109.30285,
+        1.58587
+      ],
+      "heelLUV": [
+        949.514,
+        413.876
+      ],
+      "flatLUV": [
+        942.869,
+        413.075
+      ]
+    },
+    {
+      "frame": 34,
+      "injectedDeltaXY": [
+        -0.11581,
+        0.1104
+      ],
+      "ankleLWorld": [
+        -10.29617,
+        109.32344,
+        1.60226
+      ],
+      "heelLUV": [
+        948.484,
+        412.637
+      ],
+      "flatLUV": [
+        941.831,
+        412.482
+      ]
+    },
+    {
+      "frame": 35,
+      "injectedDeltaXY": [
+        -0.13029,
+        0.1242
+      ],
+      "ankleLWorld": [
+        -10.3208,
+        109.34692,
+        1.62048
+      ],
+      "heelLUV": [
+        947.292,
+        411.17
+      ],
+      "flatLUV": [
+        940.726,
+        411.795
+      ]
+    },
+    {
+      "frame": 36,
+      "injectedDeltaXY": [
+        0.0,
+        0.0
+      ],
+      "ankleLWorld": [
+        -10.21249,
+        109.24367,
+        1.64212
+      ],
+      "heelLUV": [
+        955.158,
+        411.157
+      ],
+      "flatLUV": [
+        948.544,
+        411.675
+      ]
+    },
+    {
+      "frame": 37,
+      "injectedDeltaXY": [
+        0.0,
+        0.0
+      ],
+      "ankleLWorld": [
+        -10.35639,
+        109.38084,
+        1.68996
+      ],
+      "heelLUV": [
+        944.107,
+        408.045
+      ],
+      "flatLUV": [
+        937.461,
+        407.414
+      ]
+    }
+  ],
+  "fault2_hand_late_release": [
+    {
+      "frame": 119,
+      "armKinState": "e2_heave_gripped",
+      "signedGapL_m": 0.00173,
+      "signedGapR_m": 0.00173,
+      "minSignedGap_m": 0.00173
+    },
+    {
+      "frame": 120,
+      "armKinState": "fault_late_release_clamped",
+      "signedGapL_m": 0.00166,
+      "signedGapR_m": 0.00167,
+      "minSignedGap_m": 0.00166
+    },
+    {
+      "frame": 121,
+      "armKinState": "fault_late_release_clamped",
+      "signedGapL_m": 0.00158,
+      "signedGapR_m": 0.00159,
+      "minSignedGap_m": 0.00158
+    },
+    {
+      "frame": 122,
+      "armKinState": "fault_late_release_clamped",
+      "signedGapL_m": 0.00148,
+      "signedGapR_m": 0.00147,
+      "minSignedGap_m": 0.00147
+    },
+    {
+      "frame": 123,
+      "armKinState": "fault_late_release_clamped",
+      "signedGapL_m": 0.00509,
+      "signedGapR_m": 0.00505,
+      "minSignedGap_m": 0.00505
+    },
+    {
+      "frame": 124,
+      "armKinState": "fault_late_release_clamped",
+      "signedGapL_m": 0.03208,
+      "signedGapR_m": 0.03207,
+      "minSignedGap_m": 0.03207
+    },
+    {
+      "frame": 125,
+      "armKinState": "fault_late_release_clamped",
+      "signedGapL_m": 0.12684,
+      "signedGapR_m": 0.12682,
+      "minSignedGap_m": 0.12682
+    },
+    {
+      "frame": 126,
+      "armKinState": "e2_followthrough_recoil",
+      "signedGapL_m": 0.61732,
+      "signedGapR_m": 0.61918,
+      "minSignedGap_m": 0.61732
+    }
+  ],
+  "fault3_crate_bench_penetration": [
+    {
+      "frame": 134,
+      "crateCenterZ_m": 1.08844,
+      "crateBottomZ_m": 0.90844,
+      "shipSatHitTriangles": 0,
+      "minClearanceM": 0.19143
+    },
+    {
+      "frame": 135,
+      "crateCenterZ_m": 0.87773,
+      "crateBottomZ_m": 0.69773,
+      "shipSatHitTriangles": 0,
+      "minClearanceM": 0.22336
+    },
+    {
+      "frame": 136,
+      "crateCenterZ_m": 0.57,
+      "crateBottomZ_m": 0.39,
+      "shipSatHitTriangles": 16,
+      "minClearanceM": -0.001
+    },
+    {
+      "frame": 137,
+      "crateCenterZ_m": 0.57,
+      "crateBottomZ_m": 0.39,
+      "shipSatHitTriangles": 16,
+      "minClearanceM": -0.001
+    },
+    {
+      "frame": 138,
+      "crateCenterZ_m": 0.57,
+      "crateBottomZ_m": 0.39,
+      "shipSatHitTriangles": 16,
+      "minClearanceM": -0.001
+    },
+    {
+      "frame": 139,
+      "crateCenterZ_m": 0.57,
+      "crateBottomZ_m": 0.39,
+      "shipSatHitTriangles": 16,
+      "minClearanceM": -0.001
+    },
+    {
+      "frame": 140,
+      "crateCenterZ_m": 0.57,
+      "crateBottomZ_m": 0.39,
+      "shipSatHitTriangles": 16,
+      "minClearanceM": -0.001
+    },
+    {
+      "frame": 141,
+      "crateCenterZ_m": 0.57,
+      "crateBottomZ_m": 0.39,
+      "shipSatHitTriangles": 16,
+      "minClearanceM": -0.001
+    },
+    {
+      "frame": 142,
+      "crateCenterZ_m": 0.57,
+      "crateBottomZ_m": 0.39,
+      "shipSatHitTriangles": 16,
+      "minClearanceM": -0.001
+    },
+    {
+      "frame": 143,
+      "crateCenterZ_m": 0.65,
+      "crateBottomZ_m": 0.47,
+      "shipSatHitTriangles": 1,
+      "minClearanceM": -0.001
+    },
+    {
+      "frame": 144,
+      "crateCenterZ_m": 0.65,
+      "crateBottomZ_m": 0.47,
+      "shipSatHitTriangles": 1,
+      "minClearanceM": -0.001
+    }
+  ]
+}

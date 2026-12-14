@@ -1,0 +1,10191 @@
+{
+  "schema": "starfire.e2_independent_layers_manifest.v1",
+  "mode": "all",
+  "resolutionPx": [
+    1344,
+    756
+  ],
+  "fps": 24,
+  "totalFrames": 240,
+  "conventions": {
+    "pixelCoordinateOrigin": "top-left",
+    "pixelCenterOffset": [
+      0.5,
+      0.5
+    ],
+    "roiFormat": "[x0, y0, width, height] in top-left native 1344x756 pixels",
+    "depthQuantity": "positive_camera_optical_axis_depth_meters (z_cam = (P_world - cam_loc) . cam_forward > 0)",
+    "depthEncoding": "16-bit unsigned grayscale PNG (big-endian)",
+    "depthScaleMetersPerUnit": 0.003,
+    "depthRangeMeters": [
+      0.003,
+      196.605
+    ],
+    "depthInvalidValue": 0,
+    "validMaskRule": "pixel is valid surface iff depth_u16 > 0 (explicit bg_valid_mask.png provided for static base; dynamic layers also match id_u8 > 0)",
+    "aaCoverage": "4 spp Blackman-Harris (width=1.5) stored in straight RGBA alpha channel [0..255] -> [0.0..1.0]; 0-AA depth & ID use 1 spp BOX (width=0.01)",
+    "premultipliedAlpha": false,
+    "colorTransfer": "sRGB (Blender Standard view transform, exposure=0, gamma=1)",
+    "shadowPolicy": "worker/crate/ship RGBA layers are strictly shadowless (no cross-object cast shadows, intrinsic directional+sky shading preserved); cast shadows onto deck/water/piles are isolated in shadow_on_deck RGBA pass",
+    "sunDirectionWorldUnit_ReceiverToSun": [
+      0.551269,
+      -0.5212,
+      0.6515
+    ],
+    "layerIdTable": {
+      "static": {
+        "sky_invalid": 0,
+        "shore_quay": 1,
+        "water_plane": 2,
+        "jetty_deck": 3,
+        "jetty_fascia": 4,
+        "near_piles": 5,
+        "far_piles": 6,
+        "occluder_props": 7
+      },
+      "worker": {
+        "transparent_invalid": 0,
+        "worker_body": 101,
+        "worker_foot_L_heel": 102,
+        "worker_foot_L_forefoot": 103,
+        "worker_foot_R_heel": 104,
+        "worker_foot_R_forefoot": 105,
+        "worker_hand_L": 106,
+        "worker_hand_R": 107
+      },
+      "crate": {
+        "transparent_invalid": 0,
+        "crate_01": 201
+      },
+      "ship": {
+        "transparent_invalid": 0,
+        "ship_hero_hull_rigging": 301,
+        "ship_t7_bench_zone": 302
+      }
+    }
+  },
+  "static": {
+    "bgClean": "layers/static/bg_clean.png",
+    "bgDepthMetersU16": "layers/static/bg_depth_m_u16.png",
+    "bgValidMask": "layers/static/bg_valid_mask.png",
+    "bgId": "layers/static/bg_id.png"
+  },
+  "keyframesFullFrame": [
+    0,
+    30,
+    107,
+    118,
+    119,
+    120,
+    121,
+    122,
+    123,
+    125,
+    128,
+    130,
+    134,
+    136,
+    146,
+    156,
+    204,
+    239
+  ],
+  "sequencePaths": {
+    "workerRgba": "layers/sequence/worker_rgba/f{frame:03d}.png",
+    "workerDepthMetersU16": "layers/sequence/worker_depth_m_u16/f{frame:03d}.png",
+    "workerId": "layers/sequence/worker_id/f{frame:03d}.png",
+    "crateRgba": "layers/sequence/crate_rgba/f{assetFrame:03d}.png",
+    "crateDepthMetersU16": "layers/sequence/crate_depth_m_u16/f{assetFrame:03d}.png",
+    "crateId": "layers/sequence/crate_id/f{assetFrame:03d}.png",
+    "shipRgba": "layers/sequence/ship_rgba/f{assetFrame:03d}.png",
+    "shipDepthMetersU16": "layers/sequence/ship_depth_m_u16/f{assetFrame:03d}.png",
+    "shipId": "layers/sequence/ship_id/f{assetFrame:03d}.png",
+    "shadowOnDeck": "layers/sequence/shadow_on_deck/f{frame:03d}.png"
+  },
+  "deduplicationPolicy": {
+    "shipStationaryFrames": "f92..239 share exact rendered asset f092 (uApproach === 0.000000)",
+    "crateStationaryFrames": "f136..239 share exact rendered asset f136 (ship_attached constant on T7 bench)"
+  },
+  "frames": {
+    "0": {
+      "sourceFrameIndex": 0,
+      "timeSec": 0.0,
+      "worker": {
+        "roi": [
+          1038,
+          323,
+          81,
+          125
+        ],
+        "assetFrameIndex": 0
+      },
+      "crate": {
+        "roi": [
+          1028,
+          352,
+          63,
+          58
+        ],
+        "assetFrameIndex": 0,
+        "deduplicated": false
+      },
+      "ship": {
+        "roi": [
+          228,
+          101,
+          498,
+          456
+        ],
+        "assetFrameIndex": 0,
+        "deduplicated": false
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          101,
+          1121,
+          456
+        ],
+        "assetFrameIndex": 0
+      }
+    },
+    "1": {
+      "sourceFrameIndex": 1,
+      "timeSec": 0.041667,
+      "worker": {
+        "roi": [
+          1032,
+          323,
+          80,
+          125
+        ],
+        "assetFrameIndex": 1
+      },
+      "crate": {
+        "roi": [
+          1024,
+          352,
+          62,
+          57
+        ],
+        "assetFrameIndex": 1,
+        "deduplicated": false
+      },
+      "ship": {
+        "roi": [
+          227,
+          101,
+          499,
+          457
+        ],
+        "assetFrameIndex": 1,
+        "deduplicated": false
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          101,
+          1114,
+          457
+        ],
+        "assetFrameIndex": 1
+      }
+    },
+    "2": {
+      "sourceFrameIndex": 2,
+      "timeSec": 0.083333,
+      "worker": {
+        "roi": [
+          1027,
+          323,
+          81,
+          125
+        ],
+        "assetFrameIndex": 2
+      },
+      "crate": {
+        "roi": [
+          1019,
+          351,
+          63,
+          58
+        ],
+        "assetFrameIndex": 2,
+        "deduplicated": false
+      },
+      "ship": {
+        "roi": [
+          227,
+          102,
+          499,
+          457
+        ],
+        "assetFrameIndex": 2,
+        "deduplicated": false
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          102,
+          1110,
+          457
+        ],
+        "assetFrameIndex": 2
+      }
+    },
+    "3": {
+      "sourceFrameIndex": 3,
+      "timeSec": 0.125,
+      "worker": {
+        "roi": [
+          1020,
+          323,
+          85,
+          125
+        ],
+        "assetFrameIndex": 3
+      },
+      "crate": {
+        "roi": [
+          1015,
+          351,
+          62,
+          57
+        ],
+        "assetFrameIndex": 3,
+        "deduplicated": false
+      },
+      "ship": {
+        "roi": [
+          226,
+          102,
+          501,
+          458
+        ],
+        "assetFrameIndex": 3,
+        "deduplicated": false
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          102,
+          1107,
+          458
+        ],
+        "assetFrameIndex": 3
+      }
+    },
+    "4": {
+      "sourceFrameIndex": 4,
+      "timeSec": 0.166667,
+      "worker": {
+        "roi": [
+          1019,
+          322,
+          84,
+          126
+        ],
+        "assetFrameIndex": 4
+      },
+      "crate": {
+        "roi": [
+          1012,
+          351,
+          62,
+          57
+        ],
+        "assetFrameIndex": 4,
+        "deduplicated": false
+      },
+      "ship": {
+        "roi": [
+          226,
+          102,
+          501,
+          459
+        ],
+        "assetFrameIndex": 4,
+        "deduplicated": false
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          102,
+          1105,
+          459
+        ],
+        "assetFrameIndex": 4
+      }
+    },
+    "5": {
+      "sourceFrameIndex": 5,
+      "timeSec": 0.208333,
+      "worker": {
+        "roi": [
+          1019,
+          321,
+          83,
+          127
+        ],
+        "assetFrameIndex": 5
+      },
+      "crate": {
+        "roi": [
+          1009,
+          350,
+          63,
+          58
+        ],
+        "assetFrameIndex": 5,
+        "deduplicated": false
+      },
+      "ship": {
+        "roi": [
+          226,
+          103,
+          501,
+          459
+        ],
+        "assetFrameIndex": 5,
+        "deduplicated": false
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          103,
+          1104,
+          459
+        ],
+        "assetFrameIndex": 5
+      }
+    },
+    "6": {
+      "sourceFrameIndex": 6,
+      "timeSec": 0.25,
+      "worker": {
+        "roi": [
+          1018,
+          320,
+          81,
+          126
+        ],
+        "assetFrameIndex": 6
+      },
+      "crate": {
+        "roi": [
+          1006,
+          350,
+          62,
+          57
+        ],
+        "assetFrameIndex": 6,
+        "deduplicated": false
+      },
+      "ship": {
+        "roi": [
+          225,
+          103,
+          503,
+          460
+        ],
+        "assetFrameIndex": 6,
+        "deduplicated": false
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          103,
+          1101,
+          460
+        ],
+        "assetFrameIndex": 6
+      }
+    },
+    "7": {
+      "sourceFrameIndex": 7,
+      "timeSec": 0.291667,
+      "worker": {
+        "roi": [
+          1012,
+          319,
+          81,
+          123
+        ],
+        "assetFrameIndex": 7
+      },
+      "crate": {
+        "roi": [
+          1002,
+          349,
+          62,
+          58
+        ],
+        "assetFrameIndex": 7,
+        "deduplicated": false
+      },
+      "ship": {
+        "roi": [
+          225,
+          103,
+          503,
+          462
+        ],
+        "assetFrameIndex": 7,
+        "deduplicated": false
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          103,
+          1095,
+          462
+        ],
+        "assetFrameIndex": 7
+      }
+    },
+    "8": {
+      "sourceFrameIndex": 8,
+      "timeSec": 0.333333,
+      "worker": {
+        "roi": [
+          1006,
+          319,
+          80,
+          121
+        ],
+        "assetFrameIndex": 8
+      },
+      "crate": {
+        "roi": [
+          997,
+          349,
+          62,
+          57
+        ],
+        "assetFrameIndex": 8,
+        "deduplicated": false
+      },
+      "ship": {
+        "roi": [
+          224,
+          103,
+          504,
+          463
+        ],
+        "assetFrameIndex": 8,
+        "deduplicated": false
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          103,
+          1088,
+          463
+        ],
+        "assetFrameIndex": 8
+      }
+    },
+    "9": {
+      "sourceFrameIndex": 9,
+      "timeSec": 0.375,
+      "worker": {
+        "roi": [
+          1000,
+          320,
+          81,
+          120
+        ],
+        "assetFrameIndex": 9
+      },
+      "crate": {
+        "roi": [
+          992,
+          348,
+          62,
+          58
+        ],
+        "assetFrameIndex": 9,
+        "deduplicated": false
+      },
+      "ship": {
+        "roi": [
+          224,
+          104,
+          505,
+          463
+        ],
+        "assetFrameIndex": 9,
+        "deduplicated": false
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          104,
+          1083,
+          463
+        ],
+        "assetFrameIndex": 9
+      }
+    },
+    "10": {
+      "sourceFrameIndex": 10,
+      "timeSec": 0.416667,
+      "worker": {
+        "roi": [
+          993,
+          320,
+          84,
+          120
+        ],
+        "assetFrameIndex": 10
+      },
+      "crate": {
+        "roi": [
+          987,
+          348,
+          63,
+          57
+        ],
+        "assetFrameIndex": 10,
+        "deduplicated": false
+      },
+      "ship": {
+        "roi": [
+          224,
+          104,
+          505,
+          464
+        ],
+        "assetFrameIndex": 10,
+        "deduplicated": false
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          104,
+          1079,
+          464
+        ],
+        "assetFrameIndex": 10
+      }
+    },
+    "11": {
+      "sourceFrameIndex": 11,
+      "timeSec": 0.458333,
+      "worker": {
+        "roi": [
+          988,
+          319,
+          87,
+          122
+        ],
+        "assetFrameIndex": 11
+      },
+      "crate": {
+        "roi": [
+          984,
+          347,
+          62,
+          58
+        ],
+        "assetFrameIndex": 11,
+        "deduplicated": false
+      },
+      "ship": {
+        "roi": [
+          223,
+          104,
+          506,
+          465
+        ],
+        "assetFrameIndex": 11,
+        "deduplicated": false
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          104,
+          1077,
+          465
+        ],
+        "assetFrameIndex": 11
+      }
+    },
+    "12": {
+      "sourceFrameIndex": 12,
+      "timeSec": 0.5,
+      "worker": {
+        "roi": [
+          987,
+          319,
+          85,
+          122
+        ],
+        "assetFrameIndex": 12
+      },
+      "crate": {
+        "roi": [
+          981,
+          347,
+          62,
+          57
+        ],
+        "assetFrameIndex": 12,
+        "deduplicated": false
+      },
+      "ship": {
+        "roi": [
+          223,
+          104,
+          506,
+          466
+        ],
+        "assetFrameIndex": 12,
+        "deduplicated": false
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          104,
+          1074,
+          466
+        ],
+        "assetFrameIndex": 12
+      }
+    },
+    "13": {
+      "sourceFrameIndex": 13,
+      "timeSec": 0.541667,
+      "worker": {
+        "roi": [
+          987,
+          318,
+          84,
+          123
+        ],
+        "assetFrameIndex": 13
+      },
+      "crate": {
+        "roi": [
+          978,
+          347,
+          62,
+          57
+        ],
+        "assetFrameIndex": 13,
+        "deduplicated": false
+      },
+      "ship": {
+        "roi": [
+          222,
+          105,
+          508,
+          466
+        ],
+        "assetFrameIndex": 13,
+        "deduplicated": false
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          105,
+          1073,
+          466
+        ],
+        "assetFrameIndex": 13
+      }
+    },
+    "14": {
+      "sourceFrameIndex": 14,
+      "timeSec": 0.583333,
+      "worker": {
+        "roi": [
+          985,
+          316,
+          82,
+          125
+        ],
+        "assetFrameIndex": 14
+      },
+      "crate": {
+        "roi": [
+          974,
+          346,
+          62,
+          57
+        ],
+        "assetFrameIndex": 14,
+        "deduplicated": false
+      },
+      "ship": {
+        "roi": [
+          222,
+          105,
+          508,
+          467
+        ],
+        "assetFrameIndex": 14,
+        "deduplicated": false
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          105,
+          1069,
+          467
+        ],
+        "assetFrameIndex": 14
+      }
+    },
+    "15": {
+      "sourceFrameIndex": 15,
+      "timeSec": 0.625,
+      "worker": {
+        "roi": [
+          979,
+          316,
+          80,
+          125
+        ],
+        "assetFrameIndex": 15
+      },
+      "crate": {
+        "roi": [
+          969,
+          346,
+          63,
+          57
+        ],
+        "assetFrameIndex": 15,
+        "deduplicated": false
+      },
+      "ship": {
+        "roi": [
+          222,
+          105,
+          508,
+          468
+        ],
+        "assetFrameIndex": 15,
+        "deduplicated": false
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          105,
+          1061,
+          468
+        ],
+        "assetFrameIndex": 15
+      }
+    },
+    "16": {
+      "sourceFrameIndex": 16,
+      "timeSec": 0.666667,
+      "worker": {
+        "roi": [
+          973,
+          316,
+          79,
+          125
+        ],
+        "assetFrameIndex": 16
+      },
+      "crate": {
+        "roi": [
+          964,
+          345,
+          62,
+          57
+        ],
+        "assetFrameIndex": 16,
+        "deduplicated": false
+      },
+      "ship": {
+        "roi": [
+          221,
+          106,
+          510,
+          468
+        ],
+        "assetFrameIndex": 16,
+        "deduplicated": false
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          106,
+          1054,
+          468
+        ],
+        "assetFrameIndex": 16
+      }
+    },
+    "17": {
+      "sourceFrameIndex": 17,
+      "timeSec": 0.708333,
+      "worker": {
+        "roi": [
+          968,
+          316,
+          79,
+          125
+        ],
+        "assetFrameIndex": 17
+      },
+      "crate": {
+        "roi": [
+          959,
+          345,
+          62,
+          57
+        ],
+        "assetFrameIndex": 17,
+        "deduplicated": false
+      },
+      "ship": {
+        "roi": [
+          221,
+          106,
+          510,
+          469
+        ],
+        "assetFrameIndex": 17,
+        "deduplicated": false
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          106,
+          1049,
+          469
+        ],
+        "assetFrameIndex": 17
+      }
+    },
+    "18": {
+      "sourceFrameIndex": 18,
+      "timeSec": 0.75,
+      "worker": {
+        "roi": [
+          960,
+          316,
+          84,
+          125
+        ],
+        "assetFrameIndex": 18
+      },
+      "crate": {
+        "roi": [
+          955,
+          344,
+          62,
+          57
+        ],
+        "assetFrameIndex": 18,
+        "deduplicated": false
+      },
+      "ship": {
+        "roi": [
+          221,
+          106,
+          510,
+          470
+        ],
+        "assetFrameIndex": 18,
+        "deduplicated": false
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          106,
+          1046,
+          470
+        ],
+        "assetFrameIndex": 18
+      }
+    },
+    "19": {
+      "sourceFrameIndex": 19,
+      "timeSec": 0.791667,
+      "worker": {
+        "roi": [
+          958,
+          316,
+          83,
+          124
+        ],
+        "assetFrameIndex": 19
+      },
+      "crate": {
+        "roi": [
+          951,
+          344,
+          63,
+          57
+        ],
+        "assetFrameIndex": 19,
+        "deduplicated": false
+      },
+      "ship": {
+        "roi": [
+          220,
+          106,
+          511,
+          471
+        ],
+        "assetFrameIndex": 19,
+        "deduplicated": false
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          106,
+          1043,
+          471
+        ],
+        "assetFrameIndex": 19
+      }
+    },
+    "20": {
+      "sourceFrameIndex": 20,
+      "timeSec": 0.833333,
+      "worker": {
+        "roi": [
+          958,
+          315,
+          81,
+          125
+        ],
+        "assetFrameIndex": 20
+      },
+      "crate": {
+        "roi": [
+          948,
+          344,
+          62,
+          56
+        ],
+        "assetFrameIndex": 20,
+        "deduplicated": false
+      },
+      "ship": {
+        "roi": [
+          220,
+          106,
+          512,
+          472
+        ],
+        "assetFrameIndex": 20,
+        "deduplicated": false
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          106,
+          1041,
+          472
+        ],
+        "assetFrameIndex": 20
+      }
+    },
+    "21": {
+      "sourceFrameIndex": 21,
+      "timeSec": 0.875,
+      "worker": {
+        "roi": [
+          957,
+          314,
+          81,
+          125
+        ],
+        "assetFrameIndex": 21
+      },
+      "crate": {
+        "roi": [
+          945,
+          343,
+          62,
+          57
+        ],
+        "assetFrameIndex": 21,
+        "deduplicated": false
+      },
+      "ship": {
+        "roi": [
+          220,
+          107,
+          512,
+          472
+        ],
+        "assetFrameIndex": 21,
+        "deduplicated": false
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          107,
+          1040,
+          472
+        ],
+        "assetFrameIndex": 21
+      }
+    },
+    "22": {
+      "sourceFrameIndex": 22,
+      "timeSec": 0.916667,
+      "worker": {
+        "roi": [
+          952,
+          313,
+          79,
+          121
+        ],
+        "assetFrameIndex": 22
+      },
+      "crate": {
+        "roi": [
+          940,
+          342,
+          63,
+          57
+        ],
+        "assetFrameIndex": 22,
+        "deduplicated": false
+      },
+      "ship": {
+        "roi": [
+          219,
+          107,
+          513,
+          472
+        ],
+        "assetFrameIndex": 22,
+        "deduplicated": false
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          107,
+          1033,
+          472
+        ],
+        "assetFrameIndex": 22
+      }
+    },
+    "23": {
+      "sourceFrameIndex": 23,
+      "timeSec": 0.958333,
+      "worker": {
+        "roi": [
+          945,
+          312,
+          78,
+          120
+        ],
+        "assetFrameIndex": 23
+      },
+      "crate": {
+        "roi": [
+          935,
+          342,
+          62,
+          57
+        ],
+        "assetFrameIndex": 23,
+        "deduplicated": false
+      },
+      "ship": {
+        "roi": [
+          219,
+          107,
+          514,
+          473
+        ],
+        "assetFrameIndex": 23,
+        "deduplicated": false
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          107,
+          1025,
+          473
+        ],
+        "assetFrameIndex": 23
+      }
+    },
+    "24": {
+      "sourceFrameIndex": 24,
+      "timeSec": 1.0,
+      "worker": {
+        "roi": [
+          938,
+          312,
+          80,
+          120
+        ],
+        "assetFrameIndex": 24
+      },
+      "crate": {
+        "roi": [
+          930,
+          341,
+          62,
+          57
+        ],
+        "assetFrameIndex": 24,
+        "deduplicated": false
+      },
+      "ship": {
+        "roi": [
+          219,
+          107,
+          514,
+          474
+        ],
+        "assetFrameIndex": 24,
+        "deduplicated": false
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          107,
+          1020,
+          474
+        ],
+        "assetFrameIndex": 24
+      }
+    },
+    "25": {
+      "sourceFrameIndex": 25,
+      "timeSec": 1.041667,
+      "worker": {
+        "roi": [
+          929,
+          313,
+          85,
+          119
+        ],
+        "assetFrameIndex": 25
+      },
+      "crate": {
+        "roi": [
+          925,
+          341,
+          62,
+          57
+        ],
+        "assetFrameIndex": 25,
+        "deduplicated": false
+      },
+      "ship": {
+        "roi": [
+          218,
+          108,
+          515,
+          474
+        ],
+        "assetFrameIndex": 25,
+        "deduplicated": false
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          108,
+          1016,
+          474
+        ],
+        "assetFrameIndex": 25
+      }
+    },
+    "26": {
+      "sourceFrameIndex": 26,
+      "timeSec": 1.083333,
+      "worker": {
+        "roi": [
+          925,
+          313,
+          86,
+          120
+        ],
+        "assetFrameIndex": 26
+      },
+      "crate": {
+        "roi": [
+          921,
+          341,
+          62,
+          56
+        ],
+        "assetFrameIndex": 26,
+        "deduplicated": false
+      },
+      "ship": {
+        "roi": [
+          218,
+          108,
+          515,
+          475
+        ],
+        "assetFrameIndex": 26,
+        "deduplicated": false
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          108,
+          1013,
+          475
+        ],
+        "assetFrameIndex": 26
+      }
+    },
+    "27": {
+      "sourceFrameIndex": 27,
+      "timeSec": 1.125,
+      "worker": {
+        "roi": [
+          925,
+          312,
+          84,
+          121
+        ],
+        "assetFrameIndex": 27
+      },
+      "crate": {
+        "roi": [
+          918,
+          340,
+          62,
+          57
+        ],
+        "assetFrameIndex": 27,
+        "deduplicated": false
+      },
+      "ship": {
+        "roi": [
+          218,
+          108,
+          516,
+          476
+        ],
+        "assetFrameIndex": 27,
+        "deduplicated": false
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          108,
+          1011,
+          476
+        ],
+        "assetFrameIndex": 27
+      }
+    },
+    "28": {
+      "sourceFrameIndex": 28,
+      "timeSec": 1.166667,
+      "worker": {
+        "roi": [
+          925,
+          312,
+          84,
+          121
+        ],
+        "assetFrameIndex": 28
+      },
+      "crate": {
+        "roi": [
+          915,
+          340,
+          62,
+          56
+        ],
+        "assetFrameIndex": 28,
+        "deduplicated": false
+      },
+      "ship": {
+        "roi": [
+          217,
+          108,
+          517,
+          477
+        ],
+        "assetFrameIndex": 28,
+        "deduplicated": false
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          108,
+          1011,
+          477
+        ],
+        "assetFrameIndex": 28
+      }
+    },
+    "29": {
+      "sourceFrameIndex": 29,
+      "timeSec": 1.208333,
+      "worker": {
+        "roi": [
+          922,
+          310,
+          81,
+          123
+        ],
+        "assetFrameIndex": 29
+      },
+      "crate": {
+        "roi": [
+          911,
+          339,
+          62,
+          57
+        ],
+        "assetFrameIndex": 29,
+        "deduplicated": false
+      },
+      "ship": {
+        "roi": [
+          217,
+          109,
+          517,
+          477
+        ],
+        "assetFrameIndex": 29,
+        "deduplicated": false
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          109,
+          1005,
+          477
+        ],
+        "assetFrameIndex": 29
+      }
+    },
+    "30": {
+      "sourceFrameIndex": 30,
+      "timeSec": 1.25,
+      "worker": {
+        "roi": [
+          917,
+          309,
+          77,
+          124
+        ],
+        "assetFrameIndex": 30
+      },
+      "crate": {
+        "roi": [
+          906,
+          339,
+          62,
+          56
+        ],
+        "assetFrameIndex": 30,
+        "deduplicated": false
+      },
+      "ship": {
+        "roi": [
+          217,
+          109,
+          517,
+          477
+        ],
+        "assetFrameIndex": 30,
+        "deduplicated": false
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          109,
+          996,
+          477
+        ],
+        "assetFrameIndex": 30
+      }
+    },
+    "31": {
+      "sourceFrameIndex": 31,
+      "timeSec": 1.291667,
+      "worker": {
+        "roi": [
+          910,
+          309,
+          77,
+          124
+        ],
+        "assetFrameIndex": 31
+      },
+      "crate": {
+        "roi": [
+          901,
+          338,
+          62,
+          57
+        ],
+        "assetFrameIndex": 31,
+        "deduplicated": false
+      },
+      "ship": {
+        "roi": [
+          216,
+          109,
+          519,
+          478
+        ],
+        "assetFrameIndex": 31,
+        "deduplicated": false
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          109,
+          989,
+          478
+        ],
+        "assetFrameIndex": 31
+      }
+    },
+    "32": {
+      "sourceFrameIndex": 32,
+      "timeSec": 1.333333,
+      "worker": {
+        "roi": [
+          905,
+          309,
+          77,
+          124
+        ],
+        "assetFrameIndex": 32
+      },
+      "crate": {
+        "roi": [
+          895,
+          338,
+          62,
+          56
+        ],
+        "assetFrameIndex": 32,
+        "deduplicated": false
+      },
+      "ship": {
+        "roi": [
+          216,
+          109,
+          519,
+          479
+        ],
+        "assetFrameIndex": 32,
+        "deduplicated": false
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          109,
+          984,
+          479
+        ],
+        "assetFrameIndex": 32
+      }
+    },
+    "33": {
+      "sourceFrameIndex": 33,
+      "timeSec": 1.375,
+      "worker": {
+        "roi": [
+          896,
+          309,
+          83,
+          124
+        ],
+        "assetFrameIndex": 33
+      },
+      "crate": {
+        "roi": [
+          891,
+          337,
+          62,
+          57
+        ],
+        "assetFrameIndex": 33,
+        "deduplicated": false
+      },
+      "ship": {
+        "roi": [
+          216,
+          109,
+          519,
+          480
+        ],
+        "assetFrameIndex": 33,
+        "deduplicated": false
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          109,
+          981,
+          480
+        ],
+        "assetFrameIndex": 33
+      }
+    },
+    "34": {
+      "sourceFrameIndex": 34,
+      "timeSec": 1.416667,
+      "worker": {
+        "roi": [
+          895,
+          309,
+          81,
+          123
+        ],
+        "assetFrameIndex": 34
+      },
+      "crate": {
+        "roi": [
+          888,
+          337,
+          62,
+          56
+        ],
+        "assetFrameIndex": 34,
+        "deduplicated": false
+      },
+      "ship": {
+        "roi": [
+          215,
+          110,
+          520,
+          480
+        ],
+        "assetFrameIndex": 34,
+        "deduplicated": false
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          110,
+          978,
+          480
+        ],
+        "assetFrameIndex": 34
+      }
+    },
+    "35": {
+      "sourceFrameIndex": 35,
+      "timeSec": 1.458333,
+      "worker": {
+        "roi": [
+          894,
+          309,
+          82,
+          123
+        ],
+        "assetFrameIndex": 35
+      },
+      "crate": {
+        "roi": [
+          884,
+          336,
+          62,
+          57
+        ],
+        "assetFrameIndex": 35,
+        "deduplicated": false
+      },
+      "ship": {
+        "roi": [
+          215,
+          110,
+          520,
+          480
+        ],
+        "assetFrameIndex": 35,
+        "deduplicated": false
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          110,
+          978,
+          480
+        ],
+        "assetFrameIndex": 35
+      }
+    },
+    "36": {
+      "sourceFrameIndex": 36,
+      "timeSec": 1.5,
+      "worker": {
+        "roi": [
+          892,
+          308,
+          82,
+          123
+        ],
+        "assetFrameIndex": 36
+      },
+      "crate": {
+        "roi": [
+          881,
+          336,
+          62,
+          56
+        ],
+        "assetFrameIndex": 36,
+        "deduplicated": false
+      },
+      "ship": {
+        "roi": [
+          215,
+          110,
+          521,
+          481
+        ],
+        "assetFrameIndex": 36,
+        "deduplicated": false
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          110,
+          976,
+          481
+        ],
+        "assetFrameIndex": 36
+      }
+    },
+    "37": {
+      "sourceFrameIndex": 37,
+      "timeSec": 1.541667,
+      "worker": {
+        "roi": [
+          888,
+          306,
+          77,
+          120
+        ],
+        "assetFrameIndex": 37
+      },
+      "crate": {
+        "roi": [
+          876,
+          335,
+          62,
+          57
+        ],
+        "assetFrameIndex": 37,
+        "deduplicated": false
+      },
+      "ship": {
+        "roi": [
+          215,
+          110,
+          521,
+          482
+        ],
+        "assetFrameIndex": 37,
+        "deduplicated": false
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          110,
+          967,
+          482
+        ],
+        "assetFrameIndex": 37
+      }
+    },
+    "38": {
+      "sourceFrameIndex": 38,
+      "timeSec": 1.583333,
+      "worker": {
+        "roi": [
+          881,
+          306,
+          77,
+          118
+        ],
+        "assetFrameIndex": 38
+      },
+      "crate": {
+        "roi": [
+          871,
+          335,
+          62,
+          56
+        ],
+        "assetFrameIndex": 38,
+        "deduplicated": false
+      },
+      "ship": {
+        "roi": [
+          214,
+          110,
+          522,
+          483
+        ],
+        "assetFrameIndex": 38,
+        "deduplicated": false
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          110,
+          960,
+          483
+        ],
+        "assetFrameIndex": 38
+      }
+    },
+    "39": {
+      "sourceFrameIndex": 39,
+      "timeSec": 1.625,
+      "worker": {
+        "roi": [
+          874,
+          306,
+          78,
+          118
+        ],
+        "assetFrameIndex": 39
+      },
+      "crate": {
+        "roi": [
+          866,
+          334,
+          61,
+          57
+        ],
+        "assetFrameIndex": 39,
+        "deduplicated": false
+      },
+      "ship": {
+        "roi": [
+          214,
+          111,
+          522,
+          482
+        ],
+        "assetFrameIndex": 39,
+        "deduplicated": false
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          111,
+          954,
+          482
+        ],
+        "assetFrameIndex": 39
+      }
+    },
+    "40": {
+      "sourceFrameIndex": 40,
+      "timeSec": 1.666667,
+      "worker": {
+        "roi": [
+          865,
+          306,
+          83,
+          118
+        ],
+        "assetFrameIndex": 40
+      },
+      "crate": {
+        "roi": [
+          861,
+          334,
+          61,
+          56
+        ],
+        "assetFrameIndex": 40,
+        "deduplicated": false
+      },
+      "ship": {
+        "roi": [
+          214,
+          111,
+          523,
+          483
+        ],
+        "assetFrameIndex": 40,
+        "deduplicated": false
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          111,
+          950,
+          483
+        ],
+        "assetFrameIndex": 40
+      }
+    },
+    "41": {
+      "sourceFrameIndex": 41,
+      "timeSec": 1.708333,
+      "worker": {
+        "roi": [
+          860,
+          306,
+          86,
+          119
+        ],
+        "assetFrameIndex": 41
+      },
+      "crate": {
+        "roi": [
+          857,
+          333,
+          62,
+          57
+        ],
+        "assetFrameIndex": 41,
+        "deduplicated": false
+      },
+      "ship": {
+        "roi": [
+          214,
+          111,
+          523,
+          484
+        ],
+        "assetFrameIndex": 41,
+        "deduplicated": false
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          111,
+          948,
+          484
+        ],
+        "assetFrameIndex": 41
+      }
+    },
+    "42": {
+      "sourceFrameIndex": 42,
+      "timeSec": 1.75,
+      "worker": {
+        "roi": [
+          860,
+          305,
+          85,
+          120
+        ],
+        "assetFrameIndex": 42
+      },
+      "crate": {
+        "roi": [
+          854,
+          333,
+          61,
+          56
+        ],
+        "assetFrameIndex": 42,
+        "deduplicated": false
+      },
+      "ship": {
+        "roi": [
+          213,
+          111,
+          524,
+          485
+        ],
+        "assetFrameIndex": 42,
+        "deduplicated": false
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          111,
+          947,
+          485
+        ],
+        "assetFrameIndex": 42
+      }
+    },
+    "43": {
+      "sourceFrameIndex": 43,
+      "timeSec": 1.791667,
+      "worker": {
+        "roi": [
+          860,
+          306,
+          85,
+          119
+        ],
+        "assetFrameIndex": 43
+      },
+      "crate": {
+        "roi": [
+          850,
+          333,
+          62,
+          56
+        ],
+        "assetFrameIndex": 43,
+        "deduplicated": false
+      },
+      "ship": {
+        "roi": [
+          213,
+          111,
+          524,
+          485
+        ],
+        "assetFrameIndex": 43,
+        "deduplicated": false
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          111,
+          947,
+          485
+        ],
+        "assetFrameIndex": 43
+      }
+    },
+    "44": {
+      "sourceFrameIndex": 44,
+      "timeSec": 1.833333,
+      "worker": {
+        "roi": [
+          858,
+          303,
+          81,
+          122
+        ],
+        "assetFrameIndex": 44
+      },
+      "crate": {
+        "roi": [
+          846,
+          332,
+          62,
+          56
+        ],
+        "assetFrameIndex": 44,
+        "deduplicated": false
+      },
+      "ship": {
+        "roi": [
+          213,
+          111,
+          524,
+          486
+        ],
+        "assetFrameIndex": 44,
+        "deduplicated": false
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          111,
+          941,
+          486
+        ],
+        "assetFrameIndex": 44
+      }
+    },
+    "45": {
+      "sourceFrameIndex": 45,
+      "timeSec": 1.875,
+      "worker": {
+        "roi": [
+          852,
+          302,
+          77,
+          123
+        ],
+        "assetFrameIndex": 45
+      },
+      "crate": {
+        "roi": [
+          842,
+          332,
+          61,
+          56
+        ],
+        "assetFrameIndex": 45,
+        "deduplicated": false
+      },
+      "ship": {
+        "roi": [
+          213,
+          112,
+          524,
+          486
+        ],
+        "assetFrameIndex": 45,
+        "deduplicated": false
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          112,
+          931,
+          486
+        ],
+        "assetFrameIndex": 45
+      }
+    },
+    "46": {
+      "sourceFrameIndex": 46,
+      "timeSec": 1.916667,
+      "worker": {
+        "roi": [
+          846,
+          303,
+          75,
+          122
+        ],
+        "assetFrameIndex": 46
+      },
+      "crate": {
+        "roi": [
+          836,
+          331,
+          62,
+          56
+        ],
+        "assetFrameIndex": 46,
+        "deduplicated": false
+      },
+      "ship": {
+        "roi": [
+          212,
+          112,
+          526,
+          486
+        ],
+        "assetFrameIndex": 46,
+        "deduplicated": false
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          112,
+          923,
+          486
+        ],
+        "assetFrameIndex": 46
+      }
+    },
+    "47": {
+      "sourceFrameIndex": 47,
+      "timeSec": 1.958333,
+      "worker": {
+        "roi": [
+          840,
+          303,
+          76,
+          122
+        ],
+        "assetFrameIndex": 47
+      },
+      "crate": {
+        "roi": [
+          831,
+          331,
+          61,
+          55
+        ],
+        "assetFrameIndex": 47,
+        "deduplicated": false
+      },
+      "ship": {
+        "roi": [
+          212,
+          112,
+          526,
+          487
+        ],
+        "assetFrameIndex": 47,
+        "deduplicated": false
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          112,
+          918,
+          487
+        ],
+        "assetFrameIndex": 47
+      }
+    },
+    "48": {
+      "sourceFrameIndex": 48,
+      "timeSec": 2.0,
+      "worker": {
+        "roi": [
+          832,
+          303,
+          80,
+          122
+        ],
+        "assetFrameIndex": 48
+      },
+      "crate": {
+        "roi": [
+          826,
+          330,
+          62,
+          56
+        ],
+        "assetFrameIndex": 48,
+        "deduplicated": false
+      },
+      "ship": {
+        "roi": [
+          212,
+          112,
+          526,
+          487
+        ],
+        "assetFrameIndex": 48,
+        "deduplicated": false
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          112,
+          914,
+          487
+        ],
+        "assetFrameIndex": 48
+      }
+    },
+    "49": {
+      "sourceFrameIndex": 49,
+      "timeSec": 2.041667,
+      "worker": {
+        "roi": [
+          830,
+          302,
+          80,
+          122
+        ],
+        "assetFrameIndex": 49
+      },
+      "crate": {
+        "roi": [
+          823,
+          330,
+          61,
+          55
+        ],
+        "assetFrameIndex": 49,
+        "deduplicated": false
+      },
+      "ship": {
+        "roi": [
+          212,
+          112,
+          526,
+          488
+        ],
+        "assetFrameIndex": 49,
+        "deduplicated": false
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          112,
+          912,
+          488
+        ],
+        "assetFrameIndex": 49
+      }
+    },
+    "50": {
+      "sourceFrameIndex": 50,
+      "timeSec": 2.083333,
+      "worker": {
+        "roi": [
+          830,
+          302,
+          80,
+          122
+        ],
+        "assetFrameIndex": 50
+      },
+      "crate": {
+        "roi": [
+          820,
+          329,
+          61,
+          56
+        ],
+        "assetFrameIndex": 50,
+        "deduplicated": false
+      },
+      "ship": {
+        "roi": [
+          211,
+          112,
+          527,
+          489
+        ],
+        "assetFrameIndex": 50,
+        "deduplicated": false
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          112,
+          912,
+          489
+        ],
+        "assetFrameIndex": 50
+      }
+    },
+    "51": {
+      "sourceFrameIndex": 51,
+      "timeSec": 2.125,
+      "worker": {
+        "roi": [
+          827,
+          302,
+          82,
+          121
+        ],
+        "assetFrameIndex": 51
+      },
+      "crate": {
+        "roi": [
+          816,
+          329,
+          62,
+          56
+        ],
+        "assetFrameIndex": 51,
+        "deduplicated": false
+      },
+      "ship": {
+        "roi": [
+          211,
+          113,
+          528,
+          488
+        ],
+        "assetFrameIndex": 51,
+        "deduplicated": false
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          113,
+          911,
+          488
+        ],
+        "assetFrameIndex": 51
+      }
+    },
+    "52": {
+      "sourceFrameIndex": 52,
+      "timeSec": 2.166667,
+      "worker": {
+        "roi": [
+          823,
+          299,
+          76,
+          119
+        ],
+        "assetFrameIndex": 52
+      },
+      "crate": {
+        "roi": [
+          812,
+          328,
+          61,
+          56
+        ],
+        "assetFrameIndex": 52,
+        "deduplicated": false
+      },
+      "ship": {
+        "roi": [
+          211,
+          113,
+          528,
+          489
+        ],
+        "assetFrameIndex": 52,
+        "deduplicated": false
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          113,
+          901,
+          489
+        ],
+        "assetFrameIndex": 52
+      }
+    },
+    "53": {
+      "sourceFrameIndex": 53,
+      "timeSec": 2.208333,
+      "worker": {
+        "roi": [
+          817,
+          299,
+          75,
+          117
+        ],
+        "assetFrameIndex": 53
+      },
+      "crate": {
+        "roi": [
+          807,
+          328,
+          61,
+          56
+        ],
+        "assetFrameIndex": 53,
+        "deduplicated": false
+      },
+      "ship": {
+        "roi": [
+          211,
+          113,
+          528,
+          489
+        ],
+        "assetFrameIndex": 53,
+        "deduplicated": false
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          113,
+          894,
+          489
+        ],
+        "assetFrameIndex": 53
+      }
+    },
+    "54": {
+      "sourceFrameIndex": 54,
+      "timeSec": 2.25,
+      "worker": {
+        "roi": [
+          810,
+          300,
+          76,
+          116
+        ],
+        "assetFrameIndex": 54
+      },
+      "crate": {
+        "roi": [
+          801,
+          327,
+          62,
+          56
+        ],
+        "assetFrameIndex": 54,
+        "deduplicated": false
+      },
+      "ship": {
+        "roi": [
+          211,
+          113,
+          528,
+          490
+        ],
+        "assetFrameIndex": 54,
+        "deduplicated": false
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          113,
+          888,
+          490
+        ],
+        "assetFrameIndex": 54
+      }
+    },
+    "55": {
+      "sourceFrameIndex": 55,
+      "timeSec": 2.291667,
+      "worker": {
+        "roi": [
+          802,
+          300,
+          81,
+          116
+        ],
+        "assetFrameIndex": 55
+      },
+      "crate": {
+        "roi": [
+          796,
+          327,
+          62,
+          55
+        ],
+        "assetFrameIndex": 55,
+        "deduplicated": false
+      },
+      "ship": {
+        "roi": [
+          210,
+          113,
+          529,
+          490
+        ],
+        "assetFrameIndex": 55,
+        "deduplicated": false
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          113,
+          885,
+          490
+        ],
+        "assetFrameIndex": 55
+      }
+    },
+    "56": {
+      "sourceFrameIndex": 56,
+      "timeSec": 2.333333,
+      "worker": {
+        "roi": [
+          796,
+          299,
+          84,
+          117
+        ],
+        "assetFrameIndex": 56
+      },
+      "crate": {
+        "roi": [
+          793,
+          326,
+          61,
+          56
+        ],
+        "assetFrameIndex": 56,
+        "deduplicated": false
+      },
+      "ship": {
+        "roi": [
+          210,
+          113,
+          529,
+          491
+        ],
+        "assetFrameIndex": 56,
+        "deduplicated": false
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          113,
+          882,
+          491
+        ],
+        "assetFrameIndex": 56
+      }
+    },
+    "57": {
+      "sourceFrameIndex": 57,
+      "timeSec": 2.375,
+      "worker": {
+        "roi": [
+          796,
+          299,
+          84,
+          117
+        ],
+        "assetFrameIndex": 57
+      },
+      "crate": {
+        "roi": [
+          789,
+          326,
+          62,
+          55
+        ],
+        "assetFrameIndex": 57,
+        "deduplicated": false
+      },
+      "ship": {
+        "roi": [
+          210,
+          113,
+          529,
+          491
+        ],
+        "assetFrameIndex": 57,
+        "deduplicated": false
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          113,
+          882,
+          491
+        ],
+        "assetFrameIndex": 57
+      }
+    },
+    "58": {
+      "sourceFrameIndex": 58,
+      "timeSec": 2.416667,
+      "worker": {
+        "roi": [
+          795,
+          299,
+          85,
+          117
+        ],
+        "assetFrameIndex": 58
+      },
+      "crate": {
+        "roi": [
+          786,
+          326,
+          62,
+          55
+        ],
+        "assetFrameIndex": 58,
+        "deduplicated": false
+      },
+      "ship": {
+        "roi": [
+          210,
+          113,
+          530,
+          492
+        ],
+        "assetFrameIndex": 58,
+        "deduplicated": false
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          113,
+          882,
+          492
+        ],
+        "assetFrameIndex": 58
+      }
+    },
+    "59": {
+      "sourceFrameIndex": 59,
+      "timeSec": 2.458333,
+      "worker": {
+        "roi": [
+          793,
+          297,
+          83,
+          119
+        ],
+        "assetFrameIndex": 59
+      },
+      "crate": {
+        "roi": [
+          783,
+          325,
+          61,
+          56
+        ],
+        "assetFrameIndex": 59,
+        "deduplicated": false
+      },
+      "ship": {
+        "roi": [
+          210,
+          114,
+          530,
+          491
+        ],
+        "assetFrameIndex": 59,
+        "deduplicated": false
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          114,
+          878,
+          491
+        ],
+        "assetFrameIndex": 59
+      }
+    },
+    "60": {
+      "sourceFrameIndex": 60,
+      "timeSec": 2.5,
+      "worker": {
+        "roi": [
+          788,
+          296,
+          76,
+          120
+        ],
+        "assetFrameIndex": 60
+      },
+      "crate": {
+        "roi": [
+          778,
+          325,
+          61,
+          55
+        ],
+        "assetFrameIndex": 60,
+        "deduplicated": false
+      },
+      "ship": {
+        "roi": [
+          210,
+          114,
+          530,
+          492
+        ],
+        "assetFrameIndex": 60,
+        "deduplicated": false
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          114,
+          866,
+          492
+        ],
+        "assetFrameIndex": 60
+      }
+    },
+    "61": {
+      "sourceFrameIndex": 61,
+      "timeSec": 2.541667,
+      "worker": {
+        "roi": [
+          783,
+          297,
+          72,
+          119
+        ],
+        "assetFrameIndex": 61
+      },
+      "crate": {
+        "roi": [
+          773,
+          324,
+          61,
+          55
+        ],
+        "assetFrameIndex": 61,
+        "deduplicated": false
+      },
+      "ship": {
+        "roi": [
+          209,
+          114,
+          531,
+          492
+        ],
+        "assetFrameIndex": 61,
+        "deduplicated": false
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          114,
+          857,
+          492
+        ],
+        "assetFrameIndex": 61
+      }
+    },
+    "62": {
+      "sourceFrameIndex": 62,
+      "timeSec": 2.583333,
+      "worker": {
+        "roi": [
+          777,
+          297,
+          74,
+          119
+        ],
+        "assetFrameIndex": 62
+      },
+      "crate": {
+        "roi": [
+          767,
+          324,
+          62,
+          55
+        ],
+        "assetFrameIndex": 62,
+        "deduplicated": false
+      },
+      "ship": {
+        "roi": [
+          209,
+          114,
+          531,
+          493
+        ],
+        "assetFrameIndex": 62,
+        "deduplicated": false
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          114,
+          853,
+          493
+        ],
+        "assetFrameIndex": 62
+      }
+    },
+    "63": {
+      "sourceFrameIndex": 63,
+      "timeSec": 2.625,
+      "worker": {
+        "roi": [
+          770,
+          296,
+          77,
+          120
+        ],
+        "assetFrameIndex": 63
+      },
+      "crate": {
+        "roi": [
+          763,
+          323,
+          61,
+          55
+        ],
+        "assetFrameIndex": 63,
+        "deduplicated": false
+      },
+      "ship": {
+        "roi": [
+          209,
+          114,
+          531,
+          493
+        ],
+        "assetFrameIndex": 63,
+        "deduplicated": false
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          114,
+          849,
+          493
+        ],
+        "assetFrameIndex": 63
+      }
+    },
+    "64": {
+      "sourceFrameIndex": 64,
+      "timeSec": 2.666667,
+      "worker": {
+        "roi": [
+          768,
+          296,
+          77,
+          120
+        ],
+        "assetFrameIndex": 64
+      },
+      "crate": {
+        "roi": [
+          760,
+          323,
+          61,
+          55
+        ],
+        "assetFrameIndex": 64,
+        "deduplicated": false
+      },
+      "ship": {
+        "roi": [
+          209,
+          114,
+          531,
+          494
+        ],
+        "assetFrameIndex": 64,
+        "deduplicated": false
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          114,
+          847,
+          494
+        ],
+        "assetFrameIndex": 64
+      }
+    },
+    "65": {
+      "sourceFrameIndex": 65,
+      "timeSec": 2.708333,
+      "worker": {
+        "roi": [
+          767,
+          295,
+          78,
+          121
+        ],
+        "assetFrameIndex": 65
+      },
+      "crate": {
+        "roi": [
+          757,
+          322,
+          61,
+          56
+        ],
+        "assetFrameIndex": 65,
+        "deduplicated": false
+      },
+      "ship": {
+        "roi": [
+          209,
+          114,
+          531,
+          494
+        ],
+        "assetFrameIndex": 65,
+        "deduplicated": false
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          114,
+          847,
+          494
+        ],
+        "assetFrameIndex": 65
+      }
+    },
+    "66": {
+      "sourceFrameIndex": 66,
+      "timeSec": 2.75,
+      "worker": {
+        "roi": [
+          764,
+          296,
+          81,
+          119
+        ],
+        "assetFrameIndex": 66
+      },
+      "crate": {
+        "roi": [
+          753,
+          322,
+          62,
+          55
+        ],
+        "assetFrameIndex": 66,
+        "deduplicated": false
+      },
+      "ship": {
+        "roi": [
+          209,
+          114,
+          532,
+          494
+        ],
+        "assetFrameIndex": 66,
+        "deduplicated": false
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          114,
+          847,
+          494
+        ],
+        "assetFrameIndex": 66
+      }
+    },
+    "67": {
+      "sourceFrameIndex": 67,
+      "timeSec": 2.791667,
+      "worker": {
+        "roi": [
+          760,
+          293,
+          76,
+          118
+        ],
+        "assetFrameIndex": 67
+      },
+      "crate": {
+        "roi": [
+          749,
+          322,
+          61,
+          55
+        ],
+        "assetFrameIndex": 67,
+        "deduplicated": false
+      },
+      "ship": {
+        "roi": [
+          209,
+          114,
+          532,
+          495
+        ],
+        "assetFrameIndex": 67,
+        "deduplicated": false
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          114,
+          838,
+          495
+        ],
+        "assetFrameIndex": 67
+      }
+    },
+    "68": {
+      "sourceFrameIndex": 68,
+      "timeSec": 2.833333,
+      "worker": {
+        "roi": [
+          755,
+          293,
+          73,
+          115
+        ],
+        "assetFrameIndex": 68
+      },
+      "crate": {
+        "roi": [
+          744,
+          321,
+          62,
+          55
+        ],
+        "assetFrameIndex": 68,
+        "deduplicated": false
+      },
+      "ship": {
+        "roi": [
+          208,
+          114,
+          533,
+          495
+        ],
+        "assetFrameIndex": 68,
+        "deduplicated": false
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          114,
+          830,
+          495
+        ],
+        "assetFrameIndex": 68
+      }
+    },
+    "69": {
+      "sourceFrameIndex": 69,
+      "timeSec": 2.875,
+      "worker": {
+        "roi": [
+          748,
+          294,
+          74,
+          114
+        ],
+        "assetFrameIndex": 69
+      },
+      "crate": {
+        "roi": [
+          739,
+          320,
+          61,
+          56
+        ],
+        "assetFrameIndex": 69,
+        "deduplicated": false
+      },
+      "ship": {
+        "roi": [
+          208,
+          115,
+          533,
+          494
+        ],
+        "assetFrameIndex": 69,
+        "deduplicated": false
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          824,
+          494
+        ],
+        "assetFrameIndex": 69
+      }
+    },
+    "70": {
+      "sourceFrameIndex": 70,
+      "timeSec": 2.916667,
+      "worker": {
+        "roi": [
+          742,
+          293,
+          77,
+          115
+        ],
+        "assetFrameIndex": 70
+      },
+      "crate": {
+        "roi": [
+          735,
+          320,
+          61,
+          55
+        ],
+        "assetFrameIndex": 70,
+        "deduplicated": false
+      },
+      "ship": {
+        "roi": [
+          208,
+          115,
+          533,
+          495
+        ],
+        "assetFrameIndex": 70,
+        "deduplicated": false
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          821,
+          495
+        ],
+        "assetFrameIndex": 70
+      }
+    },
+    "71": {
+      "sourceFrameIndex": 71,
+      "timeSec": 2.958333,
+      "worker": {
+        "roi": [
+          735,
+          293,
+          82,
+          115
+        ],
+        "assetFrameIndex": 71
+      },
+      "crate": {
+        "roi": [
+          731,
+          319,
+          61,
+          56
+        ],
+        "assetFrameIndex": 71,
+        "deduplicated": false
+      },
+      "ship": {
+        "roi": [
+          208,
+          115,
+          533,
+          495
+        ],
+        "assetFrameIndex": 71,
+        "deduplicated": false
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          819,
+          495
+        ],
+        "assetFrameIndex": 71
+      }
+    },
+    "72": {
+      "sourceFrameIndex": 72,
+      "timeSec": 3.0,
+      "worker": {
+        "roi": [
+          734,
+          292,
+          83,
+          117
+        ],
+        "assetFrameIndex": 72
+      },
+      "crate": {
+        "roi": [
+          728,
+          319,
+          61,
+          55
+        ],
+        "assetFrameIndex": 72,
+        "deduplicated": false
+      },
+      "ship": {
+        "roi": [
+          208,
+          115,
+          533,
+          495
+        ],
+        "assetFrameIndex": 72,
+        "deduplicated": false
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          819,
+          495
+        ],
+        "assetFrameIndex": 72
+      }
+    },
+    "73": {
+      "sourceFrameIndex": 73,
+      "timeSec": 3.041667,
+      "worker": {
+        "roi": [
+          734,
+          292,
+          83,
+          117
+        ],
+        "assetFrameIndex": 73
+      },
+      "crate": {
+        "roi": [
+          725,
+          319,
+          61,
+          55
+        ],
+        "assetFrameIndex": 73,
+        "deduplicated": false
+      },
+      "ship": {
+        "roi": [
+          208,
+          115,
+          533,
+          495
+        ],
+        "assetFrameIndex": 73,
+        "deduplicated": false
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          819,
+          495
+        ],
+        "assetFrameIndex": 73
+      }
+    },
+    "74": {
+      "sourceFrameIndex": 74,
+      "timeSec": 3.083333,
+      "worker": {
+        "roi": [
+          731,
+          291,
+          83,
+          118
+        ],
+        "assetFrameIndex": 74
+      },
+      "crate": {
+        "roi": [
+          721,
+          318,
+          61,
+          55
+        ],
+        "assetFrameIndex": 74,
+        "deduplicated": false
+      },
+      "ship": {
+        "roi": [
+          208,
+          115,
+          533,
+          496
+        ],
+        "assetFrameIndex": 74,
+        "deduplicated": false
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          816,
+          496
+        ],
+        "assetFrameIndex": 74
+      }
+    },
+    "75": {
+      "sourceFrameIndex": 75,
+      "timeSec": 3.125,
+      "worker": {
+        "roi": [
+          727,
+          290,
+          75,
+          119
+        ],
+        "assetFrameIndex": 75
+      },
+      "crate": {
+        "roi": [
+          717,
+          318,
+          61,
+          55
+        ],
+        "assetFrameIndex": 75,
+        "deduplicated": false
+      },
+      "ship": {
+        "roi": [
+          208,
+          115,
+          533,
+          496
+        ],
+        "assetFrameIndex": 75,
+        "deduplicated": false
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          804,
+          496
+        ],
+        "assetFrameIndex": 75
+      }
+    },
+    "76": {
+      "sourceFrameIndex": 76,
+      "timeSec": 3.166667,
+      "worker": {
+        "roi": [
+          722,
+          291,
+          71,
+          118
+        ],
+        "assetFrameIndex": 76
+      },
+      "crate": {
+        "roi": [
+          712,
+          317,
+          61,
+          55
+        ],
+        "assetFrameIndex": 76,
+        "deduplicated": false
+      },
+      "ship": {
+        "roi": [
+          208,
+          115,
+          533,
+          496
+        ],
+        "assetFrameIndex": 76,
+        "deduplicated": false
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          795,
+          496
+        ],
+        "assetFrameIndex": 76
+      }
+    },
+    "77": {
+      "sourceFrameIndex": 77,
+      "timeSec": 3.208333,
+      "worker": {
+        "roi": [
+          717,
+          290,
+          72,
+          119
+        ],
+        "assetFrameIndex": 77
+      },
+      "crate": {
+        "roi": [
+          707,
+          317,
+          61,
+          55
+        ],
+        "assetFrameIndex": 77,
+        "deduplicated": false
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          534,
+          496
+        ],
+        "assetFrameIndex": 77,
+        "deduplicated": false
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          791,
+          496
+        ],
+        "assetFrameIndex": 77
+      }
+    },
+    "78": {
+      "sourceFrameIndex": 78,
+      "timeSec": 3.25,
+      "worker": {
+        "roi": [
+          712,
+          289,
+          74,
+          120
+        ],
+        "assetFrameIndex": 78
+      },
+      "crate": {
+        "roi": [
+          703,
+          316,
+          61,
+          55
+        ],
+        "assetFrameIndex": 78,
+        "deduplicated": false
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          534,
+          497
+        ],
+        "assetFrameIndex": 78,
+        "deduplicated": false
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          788,
+          497
+        ],
+        "assetFrameIndex": 78
+      }
+    },
+    "79": {
+      "sourceFrameIndex": 79,
+      "timeSec": 3.291667,
+      "worker": {
+        "roi": [
+          709,
+          289,
+          74,
+          119
+        ],
+        "assetFrameIndex": 79
+      },
+      "crate": {
+        "roi": [
+          700,
+          316,
+          61,
+          55
+        ],
+        "assetFrameIndex": 79,
+        "deduplicated": false
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          497
+        ],
+        "assetFrameIndex": 79,
+        "deduplicated": false
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          785,
+          497
+        ],
+        "assetFrameIndex": 79
+      }
+    },
+    "80": {
+      "sourceFrameIndex": 80,
+      "timeSec": 3.333333,
+      "worker": {
+        "roi": [
+          707,
+          288,
+          76,
+          120
+        ],
+        "assetFrameIndex": 80
+      },
+      "crate": {
+        "roi": [
+          697,
+          316,
+          61,
+          54
+        ],
+        "assetFrameIndex": 80,
+        "deduplicated": false
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          497
+        ],
+        "assetFrameIndex": 80,
+        "deduplicated": false
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          785,
+          497
+        ],
+        "assetFrameIndex": 80
+      }
+    },
+    "81": {
+      "sourceFrameIndex": 81,
+      "timeSec": 3.375,
+      "worker": {
+        "roi": [
+          704,
+          289,
+          79,
+          119
+        ],
+        "assetFrameIndex": 81
+      },
+      "crate": {
+        "roi": [
+          694,
+          315,
+          61,
+          55
+        ],
+        "assetFrameIndex": 81,
+        "deduplicated": false
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          497
+        ],
+        "assetFrameIndex": 81,
+        "deduplicated": false
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          785,
+          497
+        ],
+        "assetFrameIndex": 81
+      }
+    },
+    "82": {
+      "sourceFrameIndex": 82,
+      "timeSec": 3.416667,
+      "worker": {
+        "roi": [
+          700,
+          287,
+          76,
+          117
+        ],
+        "assetFrameIndex": 82
+      },
+      "crate": {
+        "roi": [
+          690,
+          315,
+          61,
+          55
+        ],
+        "assetFrameIndex": 82,
+        "deduplicated": false
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          497
+        ],
+        "assetFrameIndex": 82,
+        "deduplicated": false
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          778,
+          497
+        ],
+        "assetFrameIndex": 82
+      }
+    },
+    "83": {
+      "sourceFrameIndex": 83,
+      "timeSec": 3.458333,
+      "worker": {
+        "roi": [
+          696,
+          288,
+          72,
+          113
+        ],
+        "assetFrameIndex": 83
+      },
+      "crate": {
+        "roi": [
+          686,
+          315,
+          61,
+          54
+        ],
+        "assetFrameIndex": 83,
+        "deduplicated": false
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          497
+        ],
+        "assetFrameIndex": 83,
+        "deduplicated": false
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          770,
+          497
+        ],
+        "assetFrameIndex": 83
+      }
+    },
+    "84": {
+      "sourceFrameIndex": 84,
+      "timeSec": 3.5,
+      "worker": {
+        "roi": [
+          690,
+          287,
+          73,
+          114
+        ],
+        "assetFrameIndex": 84
+      },
+      "crate": {
+        "roi": [
+          681,
+          314,
+          61,
+          55
+        ],
+        "assetFrameIndex": 84,
+        "deduplicated": false
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 84,
+        "deduplicated": false
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          765,
+          498
+        ],
+        "assetFrameIndex": 84
+      }
+    },
+    "85": {
+      "sourceFrameIndex": 85,
+      "timeSec": 3.541667,
+      "worker": {
+        "roi": [
+          686,
+          287,
+          74,
+          114
+        ],
+        "assetFrameIndex": 85
+      },
+      "crate": {
+        "roi": [
+          677,
+          314,
+          60,
+          54
+        ],
+        "assetFrameIndex": 85,
+        "deduplicated": false
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 85,
+        "deduplicated": false
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          762,
+          498
+        ],
+        "assetFrameIndex": 85
+      }
+    },
+    "86": {
+      "sourceFrameIndex": 86,
+      "timeSec": 3.583333,
+      "worker": {
+        "roi": [
+          679,
+          286,
+          79,
+          115
+        ],
+        "assetFrameIndex": 86
+      },
+      "crate": {
+        "roi": [
+          673,
+          313,
+          61,
+          55
+        ],
+        "assetFrameIndex": 86,
+        "deduplicated": false
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 86,
+        "deduplicated": false
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          760,
+          498
+        ],
+        "assetFrameIndex": 86
+      }
+    },
+    "87": {
+      "sourceFrameIndex": 87,
+      "timeSec": 3.625,
+      "worker": {
+        "roi": [
+          678,
+          286,
+          80,
+          115
+        ],
+        "assetFrameIndex": 87
+      },
+      "crate": {
+        "roi": [
+          670,
+          313,
+          61,
+          54
+        ],
+        "assetFrameIndex": 87,
+        "deduplicated": false
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 87,
+        "deduplicated": false
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          760,
+          498
+        ],
+        "assetFrameIndex": 87
+      }
+    },
+    "88": {
+      "sourceFrameIndex": 88,
+      "timeSec": 3.666667,
+      "worker": {
+        "roi": [
+          677,
+          285,
+          80,
+          116
+        ],
+        "assetFrameIndex": 88
+      },
+      "crate": {
+        "roi": [
+          668,
+          312,
+          60,
+          55
+        ],
+        "assetFrameIndex": 88,
+        "deduplicated": false
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 88,
+        "deduplicated": false
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          759,
+          498
+        ],
+        "assetFrameIndex": 88
+      }
+    },
+    "89": {
+      "sourceFrameIndex": 89,
+      "timeSec": 3.708333,
+      "worker": {
+        "roi": [
+          674,
+          284,
+          82,
+          117
+        ],
+        "assetFrameIndex": 89
+      },
+      "crate": {
+        "roi": [
+          665,
+          312,
+          60,
+          55
+        ],
+        "assetFrameIndex": 89,
+        "deduplicated": false
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 89,
+        "deduplicated": false
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          758,
+          498
+        ],
+        "assetFrameIndex": 89
+      }
+    },
+    "90": {
+      "sourceFrameIndex": 90,
+      "timeSec": 3.75,
+      "worker": {
+        "roi": [
+          670,
+          284,
+          76,
+          117
+        ],
+        "assetFrameIndex": 90
+      },
+      "crate": {
+        "roi": [
+          661,
+          312,
+          60,
+          54
+        ],
+        "assetFrameIndex": 90,
+        "deduplicated": false
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 90,
+        "deduplicated": false
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          748,
+          498
+        ],
+        "assetFrameIndex": 90
+      }
+    },
+    "91": {
+      "sourceFrameIndex": 91,
+      "timeSec": 3.791667,
+      "worker": {
+        "roi": [
+          666,
+          285,
+          71,
+          116
+        ],
+        "assetFrameIndex": 91
+      },
+      "crate": {
+        "roi": [
+          656,
+          311,
+          61,
+          55
+        ],
+        "assetFrameIndex": 91,
+        "deduplicated": false
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 91,
+        "deduplicated": false
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          742,
+          498
+        ],
+        "assetFrameIndex": 91
+      }
+    },
+    "92": {
+      "sourceFrameIndex": 92,
+      "timeSec": 3.833333,
+      "worker": {
+        "roi": [
+          662,
+          284,
+          70,
+          117
+        ],
+        "assetFrameIndex": 92
+      },
+      "crate": {
+        "roi": [
+          652,
+          311,
+          61,
+          54
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": false
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": false
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          742,
+          498
+        ],
+        "assetFrameIndex": 92
+      }
+    },
+    "93": {
+      "sourceFrameIndex": 93,
+      "timeSec": 3.875,
+      "worker": {
+        "roi": [
+          658,
+          283,
+          71,
+          118
+        ],
+        "assetFrameIndex": 93
+      },
+      "crate": {
+        "roi": [
+          648,
+          310,
+          61,
+          55
+        ],
+        "assetFrameIndex": 93,
+        "deduplicated": false
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": true
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          742,
+          498
+        ],
+        "assetFrameIndex": 93
+      }
+    },
+    "94": {
+      "sourceFrameIndex": 94,
+      "timeSec": 3.916667,
+      "worker": {
+        "roi": [
+          654,
+          283,
+          73,
+          118
+        ],
+        "assetFrameIndex": 94
+      },
+      "crate": {
+        "roi": [
+          645,
+          310,
+          61,
+          54
+        ],
+        "assetFrameIndex": 94,
+        "deduplicated": false
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": true
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          742,
+          498
+        ],
+        "assetFrameIndex": 94
+      }
+    },
+    "95": {
+      "sourceFrameIndex": 95,
+      "timeSec": 3.958333,
+      "worker": {
+        "roi": [
+          652,
+          282,
+          74,
+          119
+        ],
+        "assetFrameIndex": 95
+      },
+      "crate": {
+        "roi": [
+          643,
+          309,
+          60,
+          55
+        ],
+        "assetFrameIndex": 95,
+        "deduplicated": false
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": true
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          742,
+          498
+        ],
+        "assetFrameIndex": 95
+      }
+    },
+    "96": {
+      "sourceFrameIndex": 96,
+      "timeSec": 4.0,
+      "worker": {
+        "roi": [
+          649,
+          282,
+          77,
+          119
+        ],
+        "assetFrameIndex": 96
+      },
+      "crate": {
+        "roi": [
+          640,
+          309,
+          61,
+          54
+        ],
+        "assetFrameIndex": 96,
+        "deduplicated": false
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": true
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          742,
+          498
+        ],
+        "assetFrameIndex": 96
+      }
+    },
+    "97": {
+      "sourceFrameIndex": 97,
+      "timeSec": 4.041667,
+      "worker": {
+        "roi": [
+          646,
+          281,
+          74,
+          116
+        ],
+        "assetFrameIndex": 97
+      },
+      "crate": {
+        "roi": [
+          637,
+          308,
+          61,
+          55
+        ],
+        "assetFrameIndex": 97,
+        "deduplicated": false
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": true
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          742,
+          498
+        ],
+        "assetFrameIndex": 97
+      }
+    },
+    "98": {
+      "sourceFrameIndex": 98,
+      "timeSec": 4.083333,
+      "worker": {
+        "roi": [
+          642,
+          281,
+          71,
+          113
+        ],
+        "assetFrameIndex": 98
+      },
+      "crate": {
+        "roi": [
+          633,
+          308,
+          61,
+          54
+        ],
+        "assetFrameIndex": 98,
+        "deduplicated": false
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": true
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          742,
+          498
+        ],
+        "assetFrameIndex": 98
+      }
+    },
+    "99": {
+      "sourceFrameIndex": 99,
+      "timeSec": 4.125,
+      "worker": {
+        "roi": [
+          637,
+          281,
+          72,
+          113
+        ],
+        "assetFrameIndex": 99
+      },
+      "crate": {
+        "roi": [
+          628,
+          307,
+          62,
+          55
+        ],
+        "assetFrameIndex": 99,
+        "deduplicated": false
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": true
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          742,
+          498
+        ],
+        "assetFrameIndex": 99
+      }
+    },
+    "100": {
+      "sourceFrameIndex": 100,
+      "timeSec": 4.166667,
+      "worker": {
+        "roi": [
+          628,
+          281,
+          78,
+          113
+        ],
+        "assetFrameIndex": 100
+      },
+      "crate": {
+        "roi": [
+          624,
+          306,
+          62,
+          55
+        ],
+        "assetFrameIndex": 100,
+        "deduplicated": false
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": true
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          742,
+          498
+        ],
+        "assetFrameIndex": 100
+      }
+    },
+    "101": {
+      "sourceFrameIndex": 101,
+      "timeSec": 4.208333,
+      "worker": {
+        "roi": [
+          622,
+          284,
+          83,
+          111
+        ],
+        "assetFrameIndex": 101
+      },
+      "crate": {
+        "roi": [
+          621,
+          306,
+          62,
+          55
+        ],
+        "assetFrameIndex": 101,
+        "deduplicated": false
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": true
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          742,
+          498
+        ],
+        "assetFrameIndex": 101
+      }
+    },
+    "102": {
+      "sourceFrameIndex": 102,
+      "timeSec": 4.25,
+      "worker": {
+        "roi": [
+          622,
+          282,
+          82,
+          113
+        ],
+        "assetFrameIndex": 102
+      },
+      "crate": {
+        "roi": [
+          619,
+          306,
+          61,
+          54
+        ],
+        "assetFrameIndex": 102,
+        "deduplicated": false
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": true
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          742,
+          498
+        ],
+        "assetFrameIndex": 102
+      }
+    },
+    "103": {
+      "sourceFrameIndex": 103,
+      "timeSec": 4.291667,
+      "worker": {
+        "roi": [
+          622,
+          281,
+          82,
+          113
+        ],
+        "assetFrameIndex": 103
+      },
+      "crate": {
+        "roi": [
+          617,
+          305,
+          61,
+          55
+        ],
+        "assetFrameIndex": 103,
+        "deduplicated": false
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": true
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          742,
+          498
+        ],
+        "assetFrameIndex": 103
+      }
+    },
+    "104": {
+      "sourceFrameIndex": 104,
+      "timeSec": 4.333333,
+      "worker": {
+        "roi": [
+          622,
+          279,
+          78,
+          115
+        ],
+        "assetFrameIndex": 104
+      },
+      "crate": {
+        "roi": [
+          614,
+          305,
+          62,
+          55
+        ],
+        "assetFrameIndex": 104,
+        "deduplicated": false
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": true
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          742,
+          498
+        ],
+        "assetFrameIndex": 104
+      }
+    },
+    "105": {
+      "sourceFrameIndex": 105,
+      "timeSec": 4.375,
+      "worker": {
+        "roi": [
+          619,
+          278,
+          72,
+          116
+        ],
+        "assetFrameIndex": 105
+      },
+      "crate": {
+        "roi": [
+          611,
+          304,
+          61,
+          55
+        ],
+        "assetFrameIndex": 105,
+        "deduplicated": false
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": true
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          742,
+          498
+        ],
+        "assetFrameIndex": 105
+      }
+    },
+    "106": {
+      "sourceFrameIndex": 106,
+      "timeSec": 4.416667,
+      "worker": {
+        "roi": [
+          615,
+          278,
+          71,
+          116
+        ],
+        "assetFrameIndex": 106
+      },
+      "crate": {
+        "roi": [
+          607,
+          304,
+          62,
+          55
+        ],
+        "assetFrameIndex": 106,
+        "deduplicated": false
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": true
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          742,
+          498
+        ],
+        "assetFrameIndex": 106
+      }
+    },
+    "107": {
+      "sourceFrameIndex": 107,
+      "timeSec": 4.458333,
+      "worker": {
+        "roi": [
+          613,
+          276,
+          73,
+          118
+        ],
+        "assetFrameIndex": 107
+      },
+      "crate": {
+        "roi": [
+          605,
+          303,
+          62,
+          55
+        ],
+        "assetFrameIndex": 107,
+        "deduplicated": false
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": true
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          742,
+          498
+        ],
+        "assetFrameIndex": 107
+      }
+    },
+    "108": {
+      "sourceFrameIndex": 108,
+      "timeSec": 4.5,
+      "worker": {
+        "roi": [
+          613,
+          276,
+          73,
+          118
+        ],
+        "assetFrameIndex": 108
+      },
+      "crate": {
+        "roi": [
+          605,
+          303,
+          62,
+          55
+        ],
+        "assetFrameIndex": 108,
+        "deduplicated": false
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": true
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          742,
+          498
+        ],
+        "assetFrameIndex": 108
+      }
+    },
+    "109": {
+      "sourceFrameIndex": 109,
+      "timeSec": 4.541667,
+      "worker": {
+        "roi": [
+          613,
+          276,
+          73,
+          118
+        ],
+        "assetFrameIndex": 109
+      },
+      "crate": {
+        "roi": [
+          605,
+          303,
+          62,
+          55
+        ],
+        "assetFrameIndex": 109,
+        "deduplicated": false
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": true
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          742,
+          498
+        ],
+        "assetFrameIndex": 109
+      }
+    },
+    "110": {
+      "sourceFrameIndex": 110,
+      "timeSec": 4.583333,
+      "worker": {
+        "roi": [
+          613,
+          276,
+          73,
+          118
+        ],
+        "assetFrameIndex": 110
+      },
+      "crate": {
+        "roi": [
+          605,
+          303,
+          62,
+          55
+        ],
+        "assetFrameIndex": 110,
+        "deduplicated": false
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": true
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          742,
+          498
+        ],
+        "assetFrameIndex": 110
+      }
+    },
+    "111": {
+      "sourceFrameIndex": 111,
+      "timeSec": 4.625,
+      "worker": {
+        "roi": [
+          613,
+          276,
+          73,
+          118
+        ],
+        "assetFrameIndex": 111
+      },
+      "crate": {
+        "roi": [
+          605,
+          303,
+          62,
+          55
+        ],
+        "assetFrameIndex": 111,
+        "deduplicated": false
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": true
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          742,
+          498
+        ],
+        "assetFrameIndex": 111
+      }
+    },
+    "112": {
+      "sourceFrameIndex": 112,
+      "timeSec": 4.666667,
+      "worker": {
+        "roi": [
+          613,
+          276,
+          73,
+          118
+        ],
+        "assetFrameIndex": 112
+      },
+      "crate": {
+        "roi": [
+          605,
+          303,
+          62,
+          55
+        ],
+        "assetFrameIndex": 112,
+        "deduplicated": false
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": true
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          742,
+          498
+        ],
+        "assetFrameIndex": 112
+      }
+    },
+    "113": {
+      "sourceFrameIndex": 113,
+      "timeSec": 4.708333,
+      "worker": {
+        "roi": [
+          613,
+          276,
+          73,
+          118
+        ],
+        "assetFrameIndex": 113
+      },
+      "crate": {
+        "roi": [
+          605,
+          303,
+          62,
+          55
+        ],
+        "assetFrameIndex": 113,
+        "deduplicated": false
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": true
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          742,
+          498
+        ],
+        "assetFrameIndex": 113
+      }
+    },
+    "114": {
+      "sourceFrameIndex": 114,
+      "timeSec": 4.75,
+      "worker": {
+        "roi": [
+          613,
+          276,
+          73,
+          118
+        ],
+        "assetFrameIndex": 114
+      },
+      "crate": {
+        "roi": [
+          605,
+          303,
+          62,
+          55
+        ],
+        "assetFrameIndex": 114,
+        "deduplicated": false
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": true
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          742,
+          498
+        ],
+        "assetFrameIndex": 114
+      }
+    },
+    "115": {
+      "sourceFrameIndex": 115,
+      "timeSec": 4.791667,
+      "worker": {
+        "roi": [
+          613,
+          276,
+          73,
+          118
+        ],
+        "assetFrameIndex": 115
+      },
+      "crate": {
+        "roi": [
+          605,
+          303,
+          62,
+          55
+        ],
+        "assetFrameIndex": 115,
+        "deduplicated": false
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": true
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          742,
+          498
+        ],
+        "assetFrameIndex": 115
+      }
+    },
+    "116": {
+      "sourceFrameIndex": 116,
+      "timeSec": 4.833333,
+      "worker": {
+        "roi": [
+          612,
+          276,
+          74,
+          118
+        ],
+        "assetFrameIndex": 116
+      },
+      "crate": {
+        "roi": [
+          605,
+          303,
+          61,
+          55
+        ],
+        "assetFrameIndex": 116,
+        "deduplicated": false
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": true
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          742,
+          498
+        ],
+        "assetFrameIndex": 116
+      }
+    },
+    "117": {
+      "sourceFrameIndex": 117,
+      "timeSec": 4.875,
+      "worker": {
+        "roi": [
+          610,
+          277,
+          76,
+          117
+        ],
+        "assetFrameIndex": 117
+      },
+      "crate": {
+        "roi": [
+          601,
+          304,
+          62,
+          55
+        ],
+        "assetFrameIndex": 117,
+        "deduplicated": false
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": true
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          742,
+          498
+        ],
+        "assetFrameIndex": 117
+      }
+    },
+    "118": {
+      "sourceFrameIndex": 118,
+      "timeSec": 4.916667,
+      "worker": {
+        "roi": [
+          607,
+          277,
+          78,
+          117
+        ],
+        "assetFrameIndex": 118
+      },
+      "crate": {
+        "roi": [
+          597,
+          306,
+          62,
+          54
+        ],
+        "assetFrameIndex": 118,
+        "deduplicated": false
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": true
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          742,
+          498
+        ],
+        "assetFrameIndex": 118
+      }
+    },
+    "119": {
+      "sourceFrameIndex": 119,
+      "timeSec": 4.958333,
+      "worker": {
+        "roi": [
+          604,
+          278,
+          81,
+          116
+        ],
+        "assetFrameIndex": 119
+      },
+      "crate": {
+        "roi": [
+          594,
+          307,
+          61,
+          54
+        ],
+        "assetFrameIndex": 119,
+        "deduplicated": false
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": true
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          742,
+          498
+        ],
+        "assetFrameIndex": 119
+      }
+    },
+    "120": {
+      "sourceFrameIndex": 120,
+      "timeSec": 5.0,
+      "worker": {
+        "roi": [
+          603,
+          279,
+          82,
+          115
+        ],
+        "assetFrameIndex": 120
+      },
+      "crate": {
+        "roi": [
+          592,
+          307,
+          62,
+          55
+        ],
+        "assetFrameIndex": 120,
+        "deduplicated": false
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": true
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          742,
+          498
+        ],
+        "assetFrameIndex": 120
+      }
+    },
+    "121": {
+      "sourceFrameIndex": 121,
+      "timeSec": 5.041667,
+      "worker": {
+        "roi": [
+          609,
+          279,
+          76,
+          115
+        ],
+        "assetFrameIndex": 121
+      },
+      "crate": {
+        "roi": [
+          589,
+          305,
+          62,
+          55
+        ],
+        "assetFrameIndex": 121,
+        "deduplicated": false
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": true
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          742,
+          498
+        ],
+        "assetFrameIndex": 121
+      }
+    },
+    "122": {
+      "sourceFrameIndex": 122,
+      "timeSec": 5.083333,
+      "worker": {
+        "roi": [
+          612,
+          278,
+          73,
+          116
+        ],
+        "assetFrameIndex": 122
+      },
+      "crate": {
+        "roi": [
+          587,
+          304,
+          61,
+          55
+        ],
+        "assetFrameIndex": 122,
+        "deduplicated": false
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": true
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          742,
+          498
+        ],
+        "assetFrameIndex": 122
+      }
+    },
+    "123": {
+      "sourceFrameIndex": 123,
+      "timeSec": 5.125,
+      "worker": {
+        "roi": [
+          614,
+          278,
+          71,
+          116
+        ],
+        "assetFrameIndex": 123
+      },
+      "crate": {
+        "roi": [
+          584,
+          304,
+          61,
+          55
+        ],
+        "assetFrameIndex": 123,
+        "deduplicated": false
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": true
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          742,
+          498
+        ],
+        "assetFrameIndex": 123
+      }
+    },
+    "124": {
+      "sourceFrameIndex": 124,
+      "timeSec": 5.166667,
+      "worker": {
+        "roi": [
+          614,
+          278,
+          71,
+          116
+        ],
+        "assetFrameIndex": 124
+      },
+      "crate": {
+        "roi": [
+          581,
+          305,
+          62,
+          54
+        ],
+        "assetFrameIndex": 124,
+        "deduplicated": false
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": true
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          742,
+          498
+        ],
+        "assetFrameIndex": 124
+      }
+    },
+    "125": {
+      "sourceFrameIndex": 125,
+      "timeSec": 5.208333,
+      "worker": {
+        "roi": [
+          615,
+          278,
+          70,
+          116
+        ],
+        "assetFrameIndex": 125
+      },
+      "crate": {
+        "roi": [
+          579,
+          306,
+          61,
+          54
+        ],
+        "assetFrameIndex": 125,
+        "deduplicated": false
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": true
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          742,
+          498
+        ],
+        "assetFrameIndex": 125
+      }
+    },
+    "126": {
+      "sourceFrameIndex": 126,
+      "timeSec": 5.25,
+      "worker": {
+        "roi": [
+          616,
+          278,
+          69,
+          116
+        ],
+        "assetFrameIndex": 126
+      },
+      "crate": {
+        "roi": [
+          576,
+          308,
+          61,
+          54
+        ],
+        "assetFrameIndex": 126,
+        "deduplicated": false
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": true
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          742,
+          498
+        ],
+        "assetFrameIndex": 126
+      }
+    },
+    "127": {
+      "sourceFrameIndex": 127,
+      "timeSec": 5.291667,
+      "worker": {
+        "roi": [
+          616,
+          278,
+          69,
+          116
+        ],
+        "assetFrameIndex": 127
+      },
+      "crate": {
+        "roi": [
+          574,
+          311,
+          61,
+          54
+        ],
+        "assetFrameIndex": 127,
+        "deduplicated": false
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": true
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          742,
+          498
+        ],
+        "assetFrameIndex": 127
+      }
+    },
+    "128": {
+      "sourceFrameIndex": 128,
+      "timeSec": 5.333333,
+      "worker": {
+        "roi": [
+          616,
+          277,
+          69,
+          117
+        ],
+        "assetFrameIndex": 128
+      },
+      "crate": {
+        "roi": [
+          571,
+          314,
+          61,
+          55
+        ],
+        "assetFrameIndex": 128,
+        "deduplicated": false
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": true
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          742,
+          498
+        ],
+        "assetFrameIndex": 128
+      }
+    },
+    "129": {
+      "sourceFrameIndex": 129,
+      "timeSec": 5.375,
+      "worker": {
+        "roi": [
+          616,
+          277,
+          69,
+          117
+        ],
+        "assetFrameIndex": 129
+      },
+      "crate": {
+        "roi": [
+          569,
+          319,
+          61,
+          54
+        ],
+        "assetFrameIndex": 129,
+        "deduplicated": false
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": true
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          742,
+          498
+        ],
+        "assetFrameIndex": 129
+      }
+    },
+    "130": {
+      "sourceFrameIndex": 130,
+      "timeSec": 5.416667,
+      "worker": {
+        "roi": [
+          616,
+          277,
+          69,
+          117
+        ],
+        "assetFrameIndex": 130
+      },
+      "crate": {
+        "roi": [
+          566,
+          324,
+          61,
+          54
+        ],
+        "assetFrameIndex": 130,
+        "deduplicated": false
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": true
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          742,
+          498
+        ],
+        "assetFrameIndex": 130
+      }
+    },
+    "131": {
+      "sourceFrameIndex": 131,
+      "timeSec": 5.458333,
+      "worker": {
+        "roi": [
+          616,
+          277,
+          70,
+          117
+        ],
+        "assetFrameIndex": 131
+      },
+      "crate": {
+        "roi": [
+          564,
+          329,
+          60,
+          55
+        ],
+        "assetFrameIndex": 131,
+        "deduplicated": false
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": true
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          742,
+          498
+        ],
+        "assetFrameIndex": 131
+      }
+    },
+    "132": {
+      "sourceFrameIndex": 132,
+      "timeSec": 5.5,
+      "worker": {
+        "roi": [
+          617,
+          277,
+          69,
+          117
+        ],
+        "assetFrameIndex": 132
+      },
+      "crate": {
+        "roi": [
+          561,
+          336,
+          61,
+          54
+        ],
+        "assetFrameIndex": 132,
+        "deduplicated": false
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": true
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          742,
+          498
+        ],
+        "assetFrameIndex": 132
+      }
+    },
+    "133": {
+      "sourceFrameIndex": 133,
+      "timeSec": 5.541667,
+      "worker": {
+        "roi": [
+          617,
+          277,
+          69,
+          117
+        ],
+        "assetFrameIndex": 133
+      },
+      "crate": {
+        "roi": [
+          559,
+          343,
+          60,
+          55
+        ],
+        "assetFrameIndex": 133,
+        "deduplicated": false
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": true
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          742,
+          498
+        ],
+        "assetFrameIndex": 133
+      }
+    },
+    "134": {
+      "sourceFrameIndex": 134,
+      "timeSec": 5.583333,
+      "worker": {
+        "roi": [
+          617,
+          277,
+          69,
+          117
+        ],
+        "assetFrameIndex": 134
+      },
+      "crate": {
+        "roi": [
+          556,
+          351,
+          61,
+          54
+        ],
+        "assetFrameIndex": 134,
+        "deduplicated": false
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": true
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          742,
+          498
+        ],
+        "assetFrameIndex": 134
+      }
+    },
+    "135": {
+      "sourceFrameIndex": 135,
+      "timeSec": 5.625,
+      "worker": {
+        "roi": [
+          617,
+          277,
+          69,
+          117
+        ],
+        "assetFrameIndex": 135
+      },
+      "crate": {
+        "roi": [
+          554,
+          359,
+          61,
+          55
+        ],
+        "assetFrameIndex": 135,
+        "deduplicated": false
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": true
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          742,
+          498
+        ],
+        "assetFrameIndex": 135
+      }
+    },
+    "136": {
+      "sourceFrameIndex": 136,
+      "timeSec": 5.666667,
+      "worker": {
+        "roi": [
+          617,
+          277,
+          69,
+          117
+        ],
+        "assetFrameIndex": 136
+      },
+      "crate": {
+        "roi": [
+          552,
+          368,
+          60,
+          55
+        ],
+        "assetFrameIndex": 136,
+        "deduplicated": false
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": true
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          742,
+          498
+        ],
+        "assetFrameIndex": 136
+      }
+    },
+    "137": {
+      "sourceFrameIndex": 137,
+      "timeSec": 5.708333,
+      "worker": {
+        "roi": [
+          617,
+          277,
+          69,
+          117
+        ],
+        "assetFrameIndex": 137
+      },
+      "crate": {
+        "roi": [
+          552,
+          368,
+          60,
+          55
+        ],
+        "assetFrameIndex": 136,
+        "deduplicated": true
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": true
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          742,
+          498
+        ],
+        "assetFrameIndex": 137
+      }
+    },
+    "138": {
+      "sourceFrameIndex": 138,
+      "timeSec": 5.75,
+      "worker": {
+        "roi": [
+          617,
+          277,
+          69,
+          117
+        ],
+        "assetFrameIndex": 138
+      },
+      "crate": {
+        "roi": [
+          552,
+          368,
+          60,
+          55
+        ],
+        "assetFrameIndex": 136,
+        "deduplicated": true
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": true
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          742,
+          498
+        ],
+        "assetFrameIndex": 138
+      }
+    },
+    "139": {
+      "sourceFrameIndex": 139,
+      "timeSec": 5.791667,
+      "worker": {
+        "roi": [
+          616,
+          277,
+          70,
+          116
+        ],
+        "assetFrameIndex": 139
+      },
+      "crate": {
+        "roi": [
+          552,
+          368,
+          60,
+          55
+        ],
+        "assetFrameIndex": 136,
+        "deduplicated": true
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": true
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          742,
+          498
+        ],
+        "assetFrameIndex": 139
+      }
+    },
+    "140": {
+      "sourceFrameIndex": 140,
+      "timeSec": 5.833333,
+      "worker": {
+        "roi": [
+          614,
+          277,
+          72,
+          115
+        ],
+        "assetFrameIndex": 140
+      },
+      "crate": {
+        "roi": [
+          552,
+          368,
+          60,
+          55
+        ],
+        "assetFrameIndex": 136,
+        "deduplicated": true
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": true
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          742,
+          498
+        ],
+        "assetFrameIndex": 140
+      }
+    },
+    "141": {
+      "sourceFrameIndex": 141,
+      "timeSec": 5.875,
+      "worker": {
+        "roi": [
+          613,
+          277,
+          73,
+          115
+        ],
+        "assetFrameIndex": 141
+      },
+      "crate": {
+        "roi": [
+          552,
+          368,
+          60,
+          55
+        ],
+        "assetFrameIndex": 136,
+        "deduplicated": true
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": true
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          742,
+          498
+        ],
+        "assetFrameIndex": 141
+      }
+    },
+    "142": {
+      "sourceFrameIndex": 142,
+      "timeSec": 5.916667,
+      "worker": {
+        "roi": [
+          613,
+          277,
+          74,
+          116
+        ],
+        "assetFrameIndex": 142
+      },
+      "crate": {
+        "roi": [
+          552,
+          368,
+          60,
+          55
+        ],
+        "assetFrameIndex": 136,
+        "deduplicated": true
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": true
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          742,
+          498
+        ],
+        "assetFrameIndex": 142
+      }
+    },
+    "143": {
+      "sourceFrameIndex": 143,
+      "timeSec": 5.958333,
+      "worker": {
+        "roi": [
+          615,
+          277,
+          72,
+          118
+        ],
+        "assetFrameIndex": 143
+      },
+      "crate": {
+        "roi": [
+          552,
+          368,
+          60,
+          55
+        ],
+        "assetFrameIndex": 136,
+        "deduplicated": true
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": true
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          742,
+          498
+        ],
+        "assetFrameIndex": 143
+      }
+    },
+    "144": {
+      "sourceFrameIndex": 144,
+      "timeSec": 6.0,
+      "worker": {
+        "roi": [
+          615,
+          277,
+          71,
+          119
+        ],
+        "assetFrameIndex": 144
+      },
+      "crate": {
+        "roi": [
+          552,
+          368,
+          60,
+          55
+        ],
+        "assetFrameIndex": 136,
+        "deduplicated": true
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": true
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          742,
+          498
+        ],
+        "assetFrameIndex": 144
+      }
+    },
+    "145": {
+      "sourceFrameIndex": 145,
+      "timeSec": 6.041667,
+      "worker": {
+        "roi": [
+          615,
+          277,
+          71,
+          119
+        ],
+        "assetFrameIndex": 145
+      },
+      "crate": {
+        "roi": [
+          552,
+          368,
+          60,
+          55
+        ],
+        "assetFrameIndex": 136,
+        "deduplicated": true
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": true
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          742,
+          498
+        ],
+        "assetFrameIndex": 145
+      }
+    },
+    "146": {
+      "sourceFrameIndex": 146,
+      "timeSec": 6.083333,
+      "worker": {
+        "roi": [
+          614,
+          277,
+          72,
+          119
+        ],
+        "assetFrameIndex": 146
+      },
+      "crate": {
+        "roi": [
+          552,
+          368,
+          60,
+          55
+        ],
+        "assetFrameIndex": 136,
+        "deduplicated": true
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": true
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          742,
+          498
+        ],
+        "assetFrameIndex": 146
+      }
+    },
+    "147": {
+      "sourceFrameIndex": 147,
+      "timeSec": 6.125,
+      "worker": {
+        "roi": [
+          613,
+          277,
+          77,
+          119
+        ],
+        "assetFrameIndex": 147
+      },
+      "crate": {
+        "roi": [
+          552,
+          368,
+          60,
+          55
+        ],
+        "assetFrameIndex": 136,
+        "deduplicated": true
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": true
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          742,
+          498
+        ],
+        "assetFrameIndex": 147
+      }
+    },
+    "148": {
+      "sourceFrameIndex": 148,
+      "timeSec": 6.166667,
+      "worker": {
+        "roi": [
+          622,
+          277,
+          65,
+          119
+        ],
+        "assetFrameIndex": 148
+      },
+      "crate": {
+        "roi": [
+          552,
+          368,
+          60,
+          55
+        ],
+        "assetFrameIndex": 136,
+        "deduplicated": true
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": true
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          742,
+          498
+        ],
+        "assetFrameIndex": 148
+      }
+    },
+    "149": {
+      "sourceFrameIndex": 149,
+      "timeSec": 6.208333,
+      "worker": {
+        "roi": [
+          622,
+          277,
+          65,
+          119
+        ],
+        "assetFrameIndex": 149
+      },
+      "crate": {
+        "roi": [
+          552,
+          368,
+          60,
+          55
+        ],
+        "assetFrameIndex": 136,
+        "deduplicated": true
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": true
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          742,
+          498
+        ],
+        "assetFrameIndex": 149
+      }
+    },
+    "150": {
+      "sourceFrameIndex": 150,
+      "timeSec": 6.25,
+      "worker": {
+        "roi": [
+          621,
+          277,
+          67,
+          119
+        ],
+        "assetFrameIndex": 150
+      },
+      "crate": {
+        "roi": [
+          552,
+          368,
+          60,
+          55
+        ],
+        "assetFrameIndex": 136,
+        "deduplicated": true
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": true
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          742,
+          498
+        ],
+        "assetFrameIndex": 150
+      }
+    },
+    "151": {
+      "sourceFrameIndex": 151,
+      "timeSec": 6.291667,
+      "worker": {
+        "roi": [
+          621,
+          277,
+          66,
+          119
+        ],
+        "assetFrameIndex": 151
+      },
+      "crate": {
+        "roi": [
+          552,
+          368,
+          60,
+          55
+        ],
+        "assetFrameIndex": 136,
+        "deduplicated": true
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": true
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          742,
+          498
+        ],
+        "assetFrameIndex": 151
+      }
+    },
+    "152": {
+      "sourceFrameIndex": 152,
+      "timeSec": 6.333333,
+      "worker": {
+        "roi": [
+          621,
+          277,
+          66,
+          118
+        ],
+        "assetFrameIndex": 152
+      },
+      "crate": {
+        "roi": [
+          552,
+          368,
+          60,
+          55
+        ],
+        "assetFrameIndex": 136,
+        "deduplicated": true
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": true
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          742,
+          498
+        ],
+        "assetFrameIndex": 152
+      }
+    },
+    "153": {
+      "sourceFrameIndex": 153,
+      "timeSec": 6.375,
+      "worker": {
+        "roi": [
+          621,
+          277,
+          70,
+          118
+        ],
+        "assetFrameIndex": 153
+      },
+      "crate": {
+        "roi": [
+          552,
+          368,
+          60,
+          55
+        ],
+        "assetFrameIndex": 136,
+        "deduplicated": true
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": true
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          742,
+          498
+        ],
+        "assetFrameIndex": 153
+      }
+    },
+    "154": {
+      "sourceFrameIndex": 154,
+      "timeSec": 6.416667,
+      "worker": {
+        "roi": [
+          624,
+          278,
+          74,
+          117
+        ],
+        "assetFrameIndex": 154
+      },
+      "crate": {
+        "roi": [
+          552,
+          368,
+          60,
+          55
+        ],
+        "assetFrameIndex": 136,
+        "deduplicated": true
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": true
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          742,
+          498
+        ],
+        "assetFrameIndex": 154
+      }
+    },
+    "155": {
+      "sourceFrameIndex": 155,
+      "timeSec": 6.458333,
+      "worker": {
+        "roi": [
+          627,
+          279,
+          74,
+          116
+        ],
+        "assetFrameIndex": 155
+      },
+      "crate": {
+        "roi": [
+          552,
+          368,
+          60,
+          55
+        ],
+        "assetFrameIndex": 136,
+        "deduplicated": true
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": true
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          742,
+          498
+        ],
+        "assetFrameIndex": 155
+      }
+    },
+    "156": {
+      "sourceFrameIndex": 156,
+      "timeSec": 6.5,
+      "worker": {
+        "roi": [
+          629,
+          280,
+          72,
+          115
+        ],
+        "assetFrameIndex": 156
+      },
+      "crate": {
+        "roi": [
+          552,
+          368,
+          60,
+          55
+        ],
+        "assetFrameIndex": 136,
+        "deduplicated": true
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": true
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          742,
+          498
+        ],
+        "assetFrameIndex": 156
+      }
+    },
+    "157": {
+      "sourceFrameIndex": 157,
+      "timeSec": 6.541667,
+      "worker": {
+        "roi": [
+          629,
+          281,
+          76,
+          114
+        ],
+        "assetFrameIndex": 157
+      },
+      "crate": {
+        "roi": [
+          552,
+          368,
+          60,
+          55
+        ],
+        "assetFrameIndex": 136,
+        "deduplicated": true
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": true
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          742,
+          498
+        ],
+        "assetFrameIndex": 157
+      }
+    },
+    "158": {
+      "sourceFrameIndex": 158,
+      "timeSec": 6.583333,
+      "worker": {
+        "roi": [
+          629,
+          282,
+          79,
+          113
+        ],
+        "assetFrameIndex": 158
+      },
+      "crate": {
+        "roi": [
+          552,
+          368,
+          60,
+          55
+        ],
+        "assetFrameIndex": 136,
+        "deduplicated": true
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": true
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          742,
+          498
+        ],
+        "assetFrameIndex": 158
+      }
+    },
+    "159": {
+      "sourceFrameIndex": 159,
+      "timeSec": 6.625,
+      "worker": {
+        "roi": [
+          629,
+          283,
+          81,
+          112
+        ],
+        "assetFrameIndex": 159
+      },
+      "crate": {
+        "roi": [
+          552,
+          368,
+          60,
+          55
+        ],
+        "assetFrameIndex": 136,
+        "deduplicated": true
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": true
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          742,
+          498
+        ],
+        "assetFrameIndex": 159
+      }
+    },
+    "160": {
+      "sourceFrameIndex": 160,
+      "timeSec": 6.666667,
+      "worker": {
+        "roi": [
+          630,
+          283,
+          83,
+          111
+        ],
+        "assetFrameIndex": 160
+      },
+      "crate": {
+        "roi": [
+          552,
+          368,
+          60,
+          55
+        ],
+        "assetFrameIndex": 136,
+        "deduplicated": true
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": true
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          742,
+          498
+        ],
+        "assetFrameIndex": 160
+      }
+    },
+    "161": {
+      "sourceFrameIndex": 161,
+      "timeSec": 6.708333,
+      "worker": {
+        "roi": [
+          646,
+          281,
+          81,
+          113
+        ],
+        "assetFrameIndex": 161
+      },
+      "crate": {
+        "roi": [
+          552,
+          368,
+          60,
+          55
+        ],
+        "assetFrameIndex": 136,
+        "deduplicated": true
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": true
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          742,
+          498
+        ],
+        "assetFrameIndex": 161
+      }
+    },
+    "162": {
+      "sourceFrameIndex": 162,
+      "timeSec": 6.75,
+      "worker": {
+        "roi": [
+          645,
+          282,
+          92,
+          119
+        ],
+        "assetFrameIndex": 162
+      },
+      "crate": {
+        "roi": [
+          552,
+          368,
+          60,
+          55
+        ],
+        "assetFrameIndex": 136,
+        "deduplicated": true
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": true
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          742,
+          498
+        ],
+        "assetFrameIndex": 162
+      }
+    },
+    "163": {
+      "sourceFrameIndex": 163,
+      "timeSec": 6.791667,
+      "worker": {
+        "roi": [
+          649,
+          283,
+          91,
+          118
+        ],
+        "assetFrameIndex": 163
+      },
+      "crate": {
+        "roi": [
+          552,
+          368,
+          60,
+          55
+        ],
+        "assetFrameIndex": 136,
+        "deduplicated": true
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": true
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          742,
+          498
+        ],
+        "assetFrameIndex": 163
+      }
+    },
+    "164": {
+      "sourceFrameIndex": 164,
+      "timeSec": 6.833333,
+      "worker": {
+        "roi": [
+          655,
+          283,
+          88,
+          118
+        ],
+        "assetFrameIndex": 164
+      },
+      "crate": {
+        "roi": [
+          552,
+          368,
+          60,
+          55
+        ],
+        "assetFrameIndex": 136,
+        "deduplicated": true
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": true
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          745,
+          498
+        ],
+        "assetFrameIndex": 164
+      }
+    },
+    "165": {
+      "sourceFrameIndex": 165,
+      "timeSec": 6.875,
+      "worker": {
+        "roi": [
+          668,
+          282,
+          72,
+          119
+        ],
+        "assetFrameIndex": 165
+      },
+      "crate": {
+        "roi": [
+          552,
+          368,
+          60,
+          55
+        ],
+        "assetFrameIndex": 136,
+        "deduplicated": true
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": true
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          742,
+          498
+        ],
+        "assetFrameIndex": 165
+      }
+    },
+    "166": {
+      "sourceFrameIndex": 166,
+      "timeSec": 6.916667,
+      "worker": {
+        "roi": [
+          673,
+          282,
+          73,
+          119
+        ],
+        "assetFrameIndex": 166
+      },
+      "crate": {
+        "roi": [
+          552,
+          368,
+          60,
+          55
+        ],
+        "assetFrameIndex": 136,
+        "deduplicated": true
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": true
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          748,
+          498
+        ],
+        "assetFrameIndex": 166
+      }
+    },
+    "167": {
+      "sourceFrameIndex": 167,
+      "timeSec": 6.958333,
+      "worker": {
+        "roi": [
+          677,
+          284,
+          75,
+          117
+        ],
+        "assetFrameIndex": 167
+      },
+      "crate": {
+        "roi": [
+          552,
+          368,
+          60,
+          55
+        ],
+        "assetFrameIndex": 136,
+        "deduplicated": true
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": true
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          754,
+          498
+        ],
+        "assetFrameIndex": 167
+      }
+    },
+    "168": {
+      "sourceFrameIndex": 168,
+      "timeSec": 7.0,
+      "worker": {
+        "roi": [
+          678,
+          285,
+          82,
+          116
+        ],
+        "assetFrameIndex": 168
+      },
+      "crate": {
+        "roi": [
+          552,
+          368,
+          60,
+          55
+        ],
+        "assetFrameIndex": 136,
+        "deduplicated": true
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": true
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          762,
+          498
+        ],
+        "assetFrameIndex": 168
+      }
+    },
+    "169": {
+      "sourceFrameIndex": 169,
+      "timeSec": 7.041667,
+      "worker": {
+        "roi": [
+          678,
+          286,
+          83,
+          116
+        ],
+        "assetFrameIndex": 169
+      },
+      "crate": {
+        "roi": [
+          552,
+          368,
+          60,
+          55
+        ],
+        "assetFrameIndex": 136,
+        "deduplicated": true
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": true
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          763,
+          498
+        ],
+        "assetFrameIndex": 169
+      }
+    },
+    "170": {
+      "sourceFrameIndex": 170,
+      "timeSec": 7.083333,
+      "worker": {
+        "roi": [
+          680,
+          286,
+          83,
+          116
+        ],
+        "assetFrameIndex": 170
+      },
+      "crate": {
+        "roi": [
+          552,
+          368,
+          60,
+          55
+        ],
+        "assetFrameIndex": 136,
+        "deduplicated": true
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": true
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          765,
+          498
+        ],
+        "assetFrameIndex": 170
+      }
+    },
+    "171": {
+      "sourceFrameIndex": 171,
+      "timeSec": 7.125,
+      "worker": {
+        "roi": [
+          690,
+          286,
+          76,
+          116
+        ],
+        "assetFrameIndex": 171
+      },
+      "crate": {
+        "roi": [
+          552,
+          368,
+          60,
+          55
+        ],
+        "assetFrameIndex": 136,
+        "deduplicated": true
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": true
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          768,
+          498
+        ],
+        "assetFrameIndex": 171
+      }
+    },
+    "172": {
+      "sourceFrameIndex": 172,
+      "timeSec": 7.166667,
+      "worker": {
+        "roi": [
+          701,
+          285,
+          70,
+          117
+        ],
+        "assetFrameIndex": 172
+      },
+      "crate": {
+        "roi": [
+          552,
+          368,
+          60,
+          55
+        ],
+        "assetFrameIndex": 136,
+        "deduplicated": true
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": true
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          773,
+          498
+        ],
+        "assetFrameIndex": 172
+      }
+    },
+    "173": {
+      "sourceFrameIndex": 173,
+      "timeSec": 7.208333,
+      "worker": {
+        "roi": [
+          706,
+          286,
+          72,
+          116
+        ],
+        "assetFrameIndex": 173
+      },
+      "crate": {
+        "roi": [
+          552,
+          368,
+          60,
+          55
+        ],
+        "assetFrameIndex": 136,
+        "deduplicated": true
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": true
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          780,
+          498
+        ],
+        "assetFrameIndex": 173
+      }
+    },
+    "174": {
+      "sourceFrameIndex": 174,
+      "timeSec": 7.25,
+      "worker": {
+        "roi": [
+          701,
+          288,
+          92,
+          117
+        ],
+        "assetFrameIndex": 174
+      },
+      "crate": {
+        "roi": [
+          552,
+          368,
+          60,
+          55
+        ],
+        "assetFrameIndex": 136,
+        "deduplicated": true
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": true
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          795,
+          498
+        ],
+        "assetFrameIndex": 174
+      }
+    },
+    "175": {
+      "sourceFrameIndex": 175,
+      "timeSec": 7.291667,
+      "worker": {
+        "roi": [
+          705,
+          289,
+          92,
+          119
+        ],
+        "assetFrameIndex": 175
+      },
+      "crate": {
+        "roi": [
+          552,
+          368,
+          60,
+          55
+        ],
+        "assetFrameIndex": 136,
+        "deduplicated": true
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": true
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          799,
+          498
+        ],
+        "assetFrameIndex": 175
+      }
+    },
+    "176": {
+      "sourceFrameIndex": 176,
+      "timeSec": 7.333333,
+      "worker": {
+        "roi": [
+          709,
+          290,
+          92,
+          119
+        ],
+        "assetFrameIndex": 176
+      },
+      "crate": {
+        "roi": [
+          552,
+          368,
+          60,
+          55
+        ],
+        "assetFrameIndex": 136,
+        "deduplicated": true
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": true
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          803,
+          498
+        ],
+        "assetFrameIndex": 176
+      }
+    },
+    "177": {
+      "sourceFrameIndex": 177,
+      "timeSec": 7.375,
+      "worker": {
+        "roi": [
+          713,
+          289,
+          92,
+          121
+        ],
+        "assetFrameIndex": 177
+      },
+      "crate": {
+        "roi": [
+          552,
+          368,
+          60,
+          55
+        ],
+        "assetFrameIndex": 136,
+        "deduplicated": true
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": true
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          807,
+          498
+        ],
+        "assetFrameIndex": 177
+      }
+    },
+    "178": {
+      "sourceFrameIndex": 178,
+      "timeSec": 7.416667,
+      "worker": {
+        "roi": [
+          723,
+          289,
+          83,
+          121
+        ],
+        "assetFrameIndex": 178
+      },
+      "crate": {
+        "roi": [
+          552,
+          368,
+          60,
+          55
+        ],
+        "assetFrameIndex": 136,
+        "deduplicated": true
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": true
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          808,
+          498
+        ],
+        "assetFrameIndex": 178
+      }
+    },
+    "179": {
+      "sourceFrameIndex": 179,
+      "timeSec": 7.458333,
+      "worker": {
+        "roi": [
+          734,
+          289,
+          72,
+          121
+        ],
+        "assetFrameIndex": 179
+      },
+      "crate": {
+        "roi": [
+          552,
+          368,
+          60,
+          55
+        ],
+        "assetFrameIndex": 136,
+        "deduplicated": true
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": true
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          808,
+          498
+        ],
+        "assetFrameIndex": 179
+      }
+    },
+    "180": {
+      "sourceFrameIndex": 180,
+      "timeSec": 7.5,
+      "worker": {
+        "roi": [
+          738,
+          290,
+          75,
+          120
+        ],
+        "assetFrameIndex": 180
+      },
+      "crate": {
+        "roi": [
+          552,
+          368,
+          60,
+          55
+        ],
+        "assetFrameIndex": 136,
+        "deduplicated": true
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": true
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          815,
+          498
+        ],
+        "assetFrameIndex": 180
+      }
+    },
+    "181": {
+      "sourceFrameIndex": 181,
+      "timeSec": 7.541667,
+      "worker": {
+        "roi": [
+          741,
+          292,
+          81,
+          118
+        ],
+        "assetFrameIndex": 181
+      },
+      "crate": {
+        "roi": [
+          552,
+          368,
+          60,
+          55
+        ],
+        "assetFrameIndex": 136,
+        "deduplicated": true
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": true
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          824,
+          498
+        ],
+        "assetFrameIndex": 181
+      }
+    },
+    "182": {
+      "sourceFrameIndex": 182,
+      "timeSec": 7.583333,
+      "worker": {
+        "roi": [
+          742,
+          293,
+          86,
+          117
+        ],
+        "assetFrameIndex": 182
+      },
+      "crate": {
+        "roi": [
+          552,
+          368,
+          60,
+          55
+        ],
+        "assetFrameIndex": 136,
+        "deduplicated": true
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": true
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          830,
+          498
+        ],
+        "assetFrameIndex": 182
+      }
+    },
+    "183": {
+      "sourceFrameIndex": 183,
+      "timeSec": 7.625,
+      "worker": {
+        "roi": [
+          742,
+          294,
+          86,
+          116
+        ],
+        "assetFrameIndex": 183
+      },
+      "crate": {
+        "roi": [
+          552,
+          368,
+          60,
+          55
+        ],
+        "assetFrameIndex": 136,
+        "deduplicated": true
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": true
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          830,
+          498
+        ],
+        "assetFrameIndex": 183
+      }
+    },
+    "184": {
+      "sourceFrameIndex": 184,
+      "timeSec": 7.666667,
+      "worker": {
+        "roi": [
+          747,
+          293,
+          87,
+          117
+        ],
+        "assetFrameIndex": 184
+      },
+      "crate": {
+        "roi": [
+          552,
+          368,
+          60,
+          55
+        ],
+        "assetFrameIndex": 136,
+        "deduplicated": true
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": true
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          836,
+          498
+        ],
+        "assetFrameIndex": 184
+      }
+    },
+    "185": {
+      "sourceFrameIndex": 185,
+      "timeSec": 7.708333,
+      "worker": {
+        "roi": [
+          760,
+          292,
+          76,
+          118
+        ],
+        "assetFrameIndex": 185
+      },
+      "crate": {
+        "roi": [
+          552,
+          368,
+          60,
+          55
+        ],
+        "assetFrameIndex": 136,
+        "deduplicated": true
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": true
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          838,
+          498
+        ],
+        "assetFrameIndex": 185
+      }
+    },
+    "186": {
+      "sourceFrameIndex": 186,
+      "timeSec": 7.75,
+      "worker": {
+        "roi": [
+          770,
+          292,
+          71,
+          118
+        ],
+        "assetFrameIndex": 186
+      },
+      "crate": {
+        "roi": [
+          552,
+          368,
+          60,
+          55
+        ],
+        "assetFrameIndex": 136,
+        "deduplicated": true
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": true
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          843,
+          498
+        ],
+        "assetFrameIndex": 186
+      }
+    },
+    "187": {
+      "sourceFrameIndex": 187,
+      "timeSec": 7.791667,
+      "worker": {
+        "roi": [
+          770,
+          294,
+          84,
+          117
+        ],
+        "assetFrameIndex": 187
+      },
+      "crate": {
+        "roi": [
+          552,
+          368,
+          60,
+          55
+        ],
+        "assetFrameIndex": 136,
+        "deduplicated": true
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": true
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          856,
+          498
+        ],
+        "assetFrameIndex": 187
+      }
+    },
+    "188": {
+      "sourceFrameIndex": 188,
+      "timeSec": 7.833333,
+      "worker": {
+        "roi": [
+          771,
+          296,
+          93,
+          119
+        ],
+        "assetFrameIndex": 188
+      },
+      "crate": {
+        "roi": [
+          552,
+          368,
+          60,
+          55
+        ],
+        "assetFrameIndex": 136,
+        "deduplicated": true
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": true
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          866,
+          498
+        ],
+        "assetFrameIndex": 188
+      }
+    },
+    "189": {
+      "sourceFrameIndex": 189,
+      "timeSec": 7.875,
+      "worker": {
+        "roi": [
+          775,
+          297,
+          93,
+          121
+        ],
+        "assetFrameIndex": 189
+      },
+      "crate": {
+        "roi": [
+          552,
+          368,
+          60,
+          55
+        ],
+        "assetFrameIndex": 136,
+        "deduplicated": true
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": true
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          870,
+          498
+        ],
+        "assetFrameIndex": 189
+      }
+    },
+    "190": {
+      "sourceFrameIndex": 190,
+      "timeSec": 7.916667,
+      "worker": {
+        "roi": [
+          779,
+          298,
+          93,
+          120
+        ],
+        "assetFrameIndex": 190
+      },
+      "crate": {
+        "roi": [
+          552,
+          368,
+          60,
+          55
+        ],
+        "assetFrameIndex": 136,
+        "deduplicated": true
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": true
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          874,
+          498
+        ],
+        "assetFrameIndex": 190
+      }
+    },
+    "191": {
+      "sourceFrameIndex": 191,
+      "timeSec": 7.958333,
+      "worker": {
+        "roi": [
+          784,
+          296,
+          93,
+          122
+        ],
+        "assetFrameIndex": 191
+      },
+      "crate": {
+        "roi": [
+          552,
+          368,
+          60,
+          55
+        ],
+        "assetFrameIndex": 136,
+        "deduplicated": true
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": true
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          879,
+          498
+        ],
+        "assetFrameIndex": 191
+      }
+    },
+    "192": {
+      "sourceFrameIndex": 192,
+      "timeSec": 8.0,
+      "worker": {
+        "roi": [
+          798,
+          295,
+          76,
+          123
+        ],
+        "assetFrameIndex": 192
+      },
+      "crate": {
+        "roi": [
+          552,
+          368,
+          60,
+          55
+        ],
+        "assetFrameIndex": 136,
+        "deduplicated": true
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": true
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          876,
+          498
+        ],
+        "assetFrameIndex": 192
+      }
+    },
+    "193": {
+      "sourceFrameIndex": 193,
+      "timeSec": 8.041667,
+      "worker": {
+        "roi": [
+          805,
+          296,
+          75,
+          122
+        ],
+        "assetFrameIndex": 193
+      },
+      "crate": {
+        "roi": [
+          552,
+          368,
+          60,
+          55
+        ],
+        "assetFrameIndex": 136,
+        "deduplicated": true
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": true
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          882,
+          498
+        ],
+        "assetFrameIndex": 193
+      }
+    },
+    "194": {
+      "sourceFrameIndex": 194,
+      "timeSec": 8.083333,
+      "worker": {
+        "roi": [
+          810,
+          298,
+          77,
+          120
+        ],
+        "assetFrameIndex": 194
+      },
+      "crate": {
+        "roi": [
+          552,
+          368,
+          60,
+          55
+        ],
+        "assetFrameIndex": 136,
+        "deduplicated": true
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": true
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          889,
+          498
+        ],
+        "assetFrameIndex": 194
+      }
+    },
+    "195": {
+      "sourceFrameIndex": 195,
+      "timeSec": 8.125,
+      "worker": {
+        "roi": [
+          811,
+          300,
+          85,
+          118
+        ],
+        "assetFrameIndex": 195
+      },
+      "crate": {
+        "roi": [
+          552,
+          368,
+          60,
+          55
+        ],
+        "assetFrameIndex": 136,
+        "deduplicated": true
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": true
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          898,
+          498
+        ],
+        "assetFrameIndex": 195
+      }
+    },
+    "196": {
+      "sourceFrameIndex": 196,
+      "timeSec": 8.166667,
+      "worker": {
+        "roi": [
+          811,
+          301,
+          88,
+          117
+        ],
+        "assetFrameIndex": 196
+      },
+      "crate": {
+        "roi": [
+          552,
+          368,
+          60,
+          55
+        ],
+        "assetFrameIndex": 136,
+        "deduplicated": true
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": true
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          901,
+          498
+        ],
+        "assetFrameIndex": 196
+      }
+    },
+    "197": {
+      "sourceFrameIndex": 197,
+      "timeSec": 8.208333,
+      "worker": {
+        "roi": [
+          812,
+          302,
+          92,
+          117
+        ],
+        "assetFrameIndex": 197
+      },
+      "crate": {
+        "roi": [
+          552,
+          368,
+          60,
+          55
+        ],
+        "assetFrameIndex": 136,
+        "deduplicated": true
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": true
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          906,
+          498
+        ],
+        "assetFrameIndex": 197
+      }
+    },
+    "198": {
+      "sourceFrameIndex": 198,
+      "timeSec": 8.25,
+      "worker": {
+        "roi": [
+          821,
+          299,
+          89,
+          120
+        ],
+        "assetFrameIndex": 198
+      },
+      "crate": {
+        "roi": [
+          552,
+          368,
+          60,
+          55
+        ],
+        "assetFrameIndex": 136,
+        "deduplicated": true
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": true
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          912,
+          498
+        ],
+        "assetFrameIndex": 198
+      }
+    },
+    "199": {
+      "sourceFrameIndex": 199,
+      "timeSec": 8.291667,
+      "worker": {
+        "roi": [
+          836,
+          299,
+          75,
+          120
+        ],
+        "assetFrameIndex": 199
+      },
+      "crate": {
+        "roi": [
+          552,
+          368,
+          60,
+          55
+        ],
+        "assetFrameIndex": 136,
+        "deduplicated": true
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": true
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          913,
+          498
+        ],
+        "assetFrameIndex": 199
+      }
+    },
+    "200": {
+      "sourceFrameIndex": 200,
+      "timeSec": 8.333333,
+      "worker": {
+        "roi": [
+          844,
+          301,
+          74,
+          118
+        ],
+        "assetFrameIndex": 200
+      },
+      "crate": {
+        "roi": [
+          552,
+          368,
+          60,
+          55
+        ],
+        "assetFrameIndex": 136,
+        "deduplicated": true
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": true
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          920,
+          498
+        ],
+        "assetFrameIndex": 200
+      }
+    },
+    "201": {
+      "sourceFrameIndex": 201,
+      "timeSec": 8.375,
+      "worker": {
+        "roi": [
+          840,
+          302,
+          93,
+          119
+        ],
+        "assetFrameIndex": 201
+      },
+      "crate": {
+        "roi": [
+          552,
+          368,
+          60,
+          55
+        ],
+        "assetFrameIndex": 136,
+        "deduplicated": true
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": true
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          935,
+          498
+        ],
+        "assetFrameIndex": 201
+      }
+    },
+    "202": {
+      "sourceFrameIndex": 202,
+      "timeSec": 8.416667,
+      "worker": {
+        "roi": [
+          845,
+          304,
+          94,
+          121
+        ],
+        "assetFrameIndex": 202
+      },
+      "crate": {
+        "roi": [
+          552,
+          368,
+          60,
+          55
+        ],
+        "assetFrameIndex": 136,
+        "deduplicated": true
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": true
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          941,
+          498
+        ],
+        "assetFrameIndex": 202
+      }
+    },
+    "203": {
+      "sourceFrameIndex": 203,
+      "timeSec": 8.458333,
+      "worker": {
+        "roi": [
+          849,
+          304,
+          95,
+          123
+        ],
+        "assetFrameIndex": 203
+      },
+      "crate": {
+        "roi": [
+          552,
+          368,
+          60,
+          55
+        ],
+        "assetFrameIndex": 136,
+        "deduplicated": true
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": true
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          946,
+          498
+        ],
+        "assetFrameIndex": 203
+      }
+    },
+    "204": {
+      "sourceFrameIndex": 204,
+      "timeSec": 8.5,
+      "worker": {
+        "roi": [
+          852,
+          305,
+          96,
+          123
+        ],
+        "assetFrameIndex": 204
+      },
+      "crate": {
+        "roi": [
+          552,
+          368,
+          60,
+          55
+        ],
+        "assetFrameIndex": 136,
+        "deduplicated": true
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": true
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          950,
+          498
+        ],
+        "assetFrameIndex": 204
+      }
+    },
+    "205": {
+      "sourceFrameIndex": 205,
+      "timeSec": 8.541667,
+      "worker": {
+        "roi": [
+          860,
+          303,
+          93,
+          125
+        ],
+        "assetFrameIndex": 205
+      },
+      "crate": {
+        "roi": [
+          552,
+          368,
+          60,
+          55
+        ],
+        "assetFrameIndex": 136,
+        "deduplicated": true
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": true
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          955,
+          498
+        ],
+        "assetFrameIndex": 205
+      }
+    },
+    "206": {
+      "sourceFrameIndex": 206,
+      "timeSec": 8.583333,
+      "worker": {
+        "roi": [
+          874,
+          304,
+          76,
+          124
+        ],
+        "assetFrameIndex": 206
+      },
+      "crate": {
+        "roi": [
+          552,
+          368,
+          60,
+          55
+        ],
+        "assetFrameIndex": 136,
+        "deduplicated": true
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": true
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          952,
+          498
+        ],
+        "assetFrameIndex": 206
+      }
+    },
+    "207": {
+      "sourceFrameIndex": 207,
+      "timeSec": 8.625,
+      "worker": {
+        "roi": [
+          880,
+          305,
+          78,
+          123
+        ],
+        "assetFrameIndex": 207
+      },
+      "crate": {
+        "roi": [
+          552,
+          368,
+          60,
+          55
+        ],
+        "assetFrameIndex": 136,
+        "deduplicated": true
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": true
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          960,
+          498
+        ],
+        "assetFrameIndex": 207
+      }
+    },
+    "208": {
+      "sourceFrameIndex": 208,
+      "timeSec": 8.666667,
+      "worker": {
+        "roi": [
+          884,
+          307,
+          83,
+          121
+        ],
+        "assetFrameIndex": 208
+      },
+      "crate": {
+        "roi": [
+          552,
+          368,
+          60,
+          55
+        ],
+        "assetFrameIndex": 136,
+        "deduplicated": true
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": true
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          969,
+          498
+        ],
+        "assetFrameIndex": 208
+      }
+    },
+    "209": {
+      "sourceFrameIndex": 209,
+      "timeSec": 8.708333,
+      "worker": {
+        "roi": [
+          884,
+          308,
+          89,
+          120
+        ],
+        "assetFrameIndex": 209
+      },
+      "crate": {
+        "roi": [
+          552,
+          368,
+          60,
+          55
+        ],
+        "assetFrameIndex": 136,
+        "deduplicated": true
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": true
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          975,
+          498
+        ],
+        "assetFrameIndex": 209
+      }
+    },
+    "210": {
+      "sourceFrameIndex": 210,
+      "timeSec": 8.75,
+      "worker": {
+        "roi": [
+          884,
+          308,
+          94,
+          120
+        ],
+        "assetFrameIndex": 210
+      },
+      "crate": {
+        "roi": [
+          552,
+          368,
+          60,
+          55
+        ],
+        "assetFrameIndex": 136,
+        "deduplicated": true
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": true
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          980,
+          498
+        ],
+        "assetFrameIndex": 210
+      }
+    },
+    "211": {
+      "sourceFrameIndex": 211,
+      "timeSec": 8.791667,
+      "worker": {
+        "roi": [
+          887,
+          308,
+          96,
+          120
+        ],
+        "assetFrameIndex": 211
+      },
+      "crate": {
+        "roi": [
+          552,
+          368,
+          60,
+          55
+        ],
+        "assetFrameIndex": 136,
+        "deduplicated": true
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": true
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          985,
+          498
+        ],
+        "assetFrameIndex": 211
+      }
+    },
+    "212": {
+      "sourceFrameIndex": 212,
+      "timeSec": 8.833333,
+      "worker": {
+        "roi": [
+          899,
+          307,
+          86,
+          121
+        ],
+        "assetFrameIndex": 212
+      },
+      "crate": {
+        "roi": [
+          552,
+          368,
+          60,
+          55
+        ],
+        "assetFrameIndex": 136,
+        "deduplicated": true
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": true
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          987,
+          498
+        ],
+        "assetFrameIndex": 212
+      }
+    },
+    "213": {
+      "sourceFrameIndex": 213,
+      "timeSec": 8.875,
+      "worker": {
+        "roi": [
+          913,
+          308,
+          76,
+          120
+        ],
+        "assetFrameIndex": 213
+      },
+      "crate": {
+        "roi": [
+          552,
+          368,
+          60,
+          55
+        ],
+        "assetFrameIndex": 136,
+        "deduplicated": true
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": true
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          991,
+          498
+        ],
+        "assetFrameIndex": 213
+      }
+    },
+    "214": {
+      "sourceFrameIndex": 214,
+      "timeSec": 8.916667,
+      "worker": {
+        "roi": [
+          919,
+          310,
+          78,
+          118
+        ],
+        "assetFrameIndex": 214
+      },
+      "crate": {
+        "roi": [
+          552,
+          368,
+          60,
+          55
+        ],
+        "assetFrameIndex": 136,
+        "deduplicated": true
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": true
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          999,
+          498
+        ],
+        "assetFrameIndex": 214
+      }
+    },
+    "215": {
+      "sourceFrameIndex": 215,
+      "timeSec": 8.958333,
+      "worker": {
+        "roi": [
+          916,
+          311,
+          95,
+          121
+        ],
+        "assetFrameIndex": 215
+      },
+      "crate": {
+        "roi": [
+          552,
+          368,
+          60,
+          55
+        ],
+        "assetFrameIndex": 136,
+        "deduplicated": true
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": true
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          1013,
+          498
+        ],
+        "assetFrameIndex": 215
+      }
+    },
+    "216": {
+      "sourceFrameIndex": 216,
+      "timeSec": 9.0,
+      "worker": {
+        "roi": [
+          921,
+          312,
+          95,
+          124
+        ],
+        "assetFrameIndex": 216
+      },
+      "crate": {
+        "roi": [
+          552,
+          368,
+          60,
+          55
+        ],
+        "assetFrameIndex": 136,
+        "deduplicated": true
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": true
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          1018,
+          498
+        ],
+        "assetFrameIndex": 216
+      }
+    },
+    "217": {
+      "sourceFrameIndex": 217,
+      "timeSec": 9.041667,
+      "worker": {
+        "roi": [
+          923,
+          312,
+          97,
+          125
+        ],
+        "assetFrameIndex": 217
+      },
+      "crate": {
+        "roi": [
+          552,
+          368,
+          60,
+          55
+        ],
+        "assetFrameIndex": 136,
+        "deduplicated": true
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": true
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          1022,
+          498
+        ],
+        "assetFrameIndex": 217
+      }
+    },
+    "218": {
+      "sourceFrameIndex": 218,
+      "timeSec": 9.083333,
+      "worker": {
+        "roi": [
+          928,
+          311,
+          97,
+          126
+        ],
+        "assetFrameIndex": 218
+      },
+      "crate": {
+        "roi": [
+          552,
+          368,
+          60,
+          55
+        ],
+        "assetFrameIndex": 136,
+        "deduplicated": true
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": true
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          1027,
+          498
+        ],
+        "assetFrameIndex": 218
+      }
+    },
+    "219": {
+      "sourceFrameIndex": 219,
+      "timeSec": 9.125,
+      "worker": {
+        "roi": [
+          941,
+          311,
+          83,
+          126
+        ],
+        "assetFrameIndex": 219
+      },
+      "crate": {
+        "roi": [
+          552,
+          368,
+          60,
+          55
+        ],
+        "assetFrameIndex": 136,
+        "deduplicated": true
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": true
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          1026,
+          498
+        ],
+        "assetFrameIndex": 219
+      }
+    },
+    "220": {
+      "sourceFrameIndex": 220,
+      "timeSec": 9.166667,
+      "worker": {
+        "roi": [
+          950,
+          313,
+          79,
+          124
+        ],
+        "assetFrameIndex": 220
+      },
+      "crate": {
+        "roi": [
+          552,
+          368,
+          60,
+          55
+        ],
+        "assetFrameIndex": 136,
+        "deduplicated": true
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": true
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          1031,
+          498
+        ],
+        "assetFrameIndex": 220
+      }
+    },
+    "221": {
+      "sourceFrameIndex": 221,
+      "timeSec": 9.208333,
+      "worker": {
+        "roi": [
+          955,
+          314,
+          81,
+          123
+        ],
+        "assetFrameIndex": 221
+      },
+      "crate": {
+        "roi": [
+          552,
+          368,
+          60,
+          55
+        ],
+        "assetFrameIndex": 136,
+        "deduplicated": true
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": true
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          1038,
+          498
+        ],
+        "assetFrameIndex": 221
+      }
+    },
+    "222": {
+      "sourceFrameIndex": 222,
+      "timeSec": 9.25,
+      "worker": {
+        "roi": [
+          957,
+          315,
+          89,
+          122
+        ],
+        "assetFrameIndex": 222
+      },
+      "crate": {
+        "roi": [
+          552,
+          368,
+          60,
+          55
+        ],
+        "assetFrameIndex": 136,
+        "deduplicated": true
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": true
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          1048,
+          498
+        ],
+        "assetFrameIndex": 222
+      }
+    },
+    "223": {
+      "sourceFrameIndex": 223,
+      "timeSec": 9.291667,
+      "worker": {
+        "roi": [
+          957,
+          316,
+          94,
+          121
+        ],
+        "assetFrameIndex": 223
+      },
+      "crate": {
+        "roi": [
+          552,
+          368,
+          60,
+          55
+        ],
+        "assetFrameIndex": 136,
+        "deduplicated": true
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": true
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          1053,
+          498
+        ],
+        "assetFrameIndex": 223
+      }
+    },
+    "224": {
+      "sourceFrameIndex": 224,
+      "timeSec": 9.333333,
+      "worker": {
+        "roi": [
+          958,
+          316,
+          97,
+          121
+        ],
+        "assetFrameIndex": 224
+      },
+      "crate": {
+        "roi": [
+          552,
+          368,
+          60,
+          55
+        ],
+        "assetFrameIndex": 136,
+        "deduplicated": true
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": true
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          1057,
+          498
+        ],
+        "assetFrameIndex": 224
+      }
+    },
+    "225": {
+      "sourceFrameIndex": 225,
+      "timeSec": 9.375,
+      "worker": {
+        "roi": [
+          964,
+          315,
+          97,
+          122
+        ],
+        "assetFrameIndex": 225
+      },
+      "crate": {
+        "roi": [
+          552,
+          368,
+          60,
+          55
+        ],
+        "assetFrameIndex": 136,
+        "deduplicated": true
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": true
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          1063,
+          498
+        ],
+        "assetFrameIndex": 225
+      }
+    },
+    "226": {
+      "sourceFrameIndex": 226,
+      "timeSec": 9.416667,
+      "worker": {
+        "roi": [
+          978,
+          315,
+          81,
+          122
+        ],
+        "assetFrameIndex": 226
+      },
+      "crate": {
+        "roi": [
+          552,
+          368,
+          60,
+          55
+        ],
+        "assetFrameIndex": 136,
+        "deduplicated": true
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": true
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          1061,
+          498
+        ],
+        "assetFrameIndex": 226
+      }
+    },
+    "227": {
+      "sourceFrameIndex": 227,
+      "timeSec": 9.458333,
+      "worker": {
+        "roi": [
+          988,
+          317,
+          78,
+          120
+        ],
+        "assetFrameIndex": 227
+      },
+      "crate": {
+        "roi": [
+          552,
+          368,
+          60,
+          55
+        ],
+        "assetFrameIndex": 136,
+        "deduplicated": true
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": true
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          1068,
+          498
+        ],
+        "assetFrameIndex": 227
+      }
+    },
+    "228": {
+      "sourceFrameIndex": 228,
+      "timeSec": 9.5,
+      "worker": {
+        "roi": [
+          991,
+          318,
+          84,
+          121
+        ],
+        "assetFrameIndex": 228
+      },
+      "crate": {
+        "roi": [
+          552,
+          368,
+          60,
+          55
+        ],
+        "assetFrameIndex": 136,
+        "deduplicated": true
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": true
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          1077,
+          498
+        ],
+        "assetFrameIndex": 228
+      }
+    },
+    "229": {
+      "sourceFrameIndex": 229,
+      "timeSec": 9.541667,
+      "worker": {
+        "roi": [
+          990,
+          318,
+          96,
+          125
+        ],
+        "assetFrameIndex": 229
+      },
+      "crate": {
+        "roi": [
+          552,
+          368,
+          60,
+          55
+        ],
+        "assetFrameIndex": 136,
+        "deduplicated": true
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": true
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          1088,
+          498
+        ],
+        "assetFrameIndex": 229
+      }
+    },
+    "230": {
+      "sourceFrameIndex": 230,
+      "timeSec": 9.583333,
+      "worker": {
+        "roi": [
+          994,
+          320,
+          96,
+          126
+        ],
+        "assetFrameIndex": 230
+      },
+      "crate": {
+        "roi": [
+          552,
+          368,
+          60,
+          55
+        ],
+        "assetFrameIndex": 136,
+        "deduplicated": true
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": true
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          1092,
+          498
+        ],
+        "assetFrameIndex": 230
+      }
+    },
+    "231": {
+      "sourceFrameIndex": 231,
+      "timeSec": 9.625,
+      "worker": {
+        "roi": [
+          995,
+          319,
+          100,
+          127
+        ],
+        "assetFrameIndex": 231
+      },
+      "crate": {
+        "roi": [
+          552,
+          368,
+          60,
+          55
+        ],
+        "assetFrameIndex": 136,
+        "deduplicated": true
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": true
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          1097,
+          498
+        ],
+        "assetFrameIndex": 231
+      }
+    },
+    "232": {
+      "sourceFrameIndex": 232,
+      "timeSec": 9.666667,
+      "worker": {
+        "roi": [
+          1003,
+          318,
+          96,
+          128
+        ],
+        "assetFrameIndex": 232
+      },
+      "crate": {
+        "roi": [
+          552,
+          368,
+          60,
+          55
+        ],
+        "assetFrameIndex": 136,
+        "deduplicated": true
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": true
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          1101,
+          498
+        ],
+        "assetFrameIndex": 232
+      }
+    },
+    "233": {
+      "sourceFrameIndex": 233,
+      "timeSec": 9.708333,
+      "worker": {
+        "roi": [
+          1015,
+          319,
+          81,
+          127
+        ],
+        "assetFrameIndex": 233
+      },
+      "crate": {
+        "roi": [
+          552,
+          368,
+          60,
+          55
+        ],
+        "assetFrameIndex": 136,
+        "deduplicated": true
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": true
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          1098,
+          498
+        ],
+        "assetFrameIndex": 233
+      }
+    },
+    "234": {
+      "sourceFrameIndex": 234,
+      "timeSec": 9.75,
+      "worker": {
+        "roi": [
+          1022,
+          320,
+          80,
+          126
+        ],
+        "assetFrameIndex": 234
+      },
+      "crate": {
+        "roi": [
+          552,
+          368,
+          60,
+          55
+        ],
+        "assetFrameIndex": 136,
+        "deduplicated": true
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": true
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          1104,
+          498
+        ],
+        "assetFrameIndex": 234
+      }
+    },
+    "235": {
+      "sourceFrameIndex": 235,
+      "timeSec": 9.791667,
+      "worker": {
+        "roi": [
+          1026,
+          321,
+          82,
+          125
+        ],
+        "assetFrameIndex": 235
+      },
+      "crate": {
+        "roi": [
+          552,
+          368,
+          60,
+          55
+        ],
+        "assetFrameIndex": 136,
+        "deduplicated": true
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": true
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          1110,
+          498
+        ],
+        "assetFrameIndex": 235
+      }
+    },
+    "236": {
+      "sourceFrameIndex": 236,
+      "timeSec": 9.833333,
+      "worker": {
+        "roi": [
+          1028,
+          322,
+          91,
+          124
+        ],
+        "assetFrameIndex": 236
+      },
+      "crate": {
+        "roi": [
+          552,
+          368,
+          60,
+          55
+        ],
+        "assetFrameIndex": 136,
+        "deduplicated": true
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": true
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          1121,
+          498
+        ],
+        "assetFrameIndex": 236
+      }
+    },
+    "237": {
+      "sourceFrameIndex": 237,
+      "timeSec": 9.875,
+      "worker": {
+        "roi": [
+          1028,
+          323,
+          96,
+          123
+        ],
+        "assetFrameIndex": 237
+      },
+      "crate": {
+        "roi": [
+          552,
+          368,
+          60,
+          55
+        ],
+        "assetFrameIndex": 136,
+        "deduplicated": true
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": true
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          1126,
+          498
+        ],
+        "assetFrameIndex": 237
+      }
+    },
+    "238": {
+      "sourceFrameIndex": 238,
+      "timeSec": 9.916667,
+      "worker": {
+        "roi": [
+          1028,
+          325,
+          91,
+          122
+        ],
+        "assetFrameIndex": 238
+      },
+      "crate": {
+        "roi": [
+          552,
+          368,
+          60,
+          55
+        ],
+        "assetFrameIndex": 136,
+        "deduplicated": true
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": true
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          1121,
+          498
+        ],
+        "assetFrameIndex": 238
+      }
+    },
+    "239": {
+      "sourceFrameIndex": 239,
+      "timeSec": 9.958333,
+      "worker": {
+        "roi": [
+          1028,
+          330,
+          96,
+          118
+        ],
+        "assetFrameIndex": 239
+      },
+      "crate": {
+        "roi": [
+          552,
+          368,
+          60,
+          55
+        ],
+        "assetFrameIndex": 136,
+        "deduplicated": true
+      },
+      "ship": {
+        "roi": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "assetFrameIndex": 92,
+        "deduplicated": true
+      },
+      "shadow_on_deck": {
+        "roi": [
+          0,
+          115,
+          1126,
+          498
+        ],
+        "assetFrameIndex": 239
+      }
+    }
+  }
+}

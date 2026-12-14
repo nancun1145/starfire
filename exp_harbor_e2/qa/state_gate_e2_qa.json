@@ -1,0 +1,1974 @@
+{
+  "schema": "starfire.e2_state_gate_qa.v1",
+  "gateVersion": "E2-1.0",
+  "samplesFile": "exp_harbor_e2/replay/e2_samples.json",
+  "sampleCount": 8,
+  "sampleMatrix": [
+    {
+      "id": "C13_wonder_100pct_complete",
+      "verdict": "ALLOWED",
+      "canPlayHarborDemo": true,
+      "displayBadge": "动作演示",
+      "isHandcrafted": false,
+      "snapshotSha256Before": "d6e9b774c64f920b8e4f64715005e52085a1dcc79ee1b4caf1a7b8c732a62ee6",
+      "snapshotSha256After": "d6e9b774c64f920b8e4f64715005e52085a1dcc79ee1b4caf1a7b8c732a62ee6",
+      "simDispatchCount": 0,
+      "reason": "六区全 S2、样式全 2、含 harbor_wharf 与 bronze_smelter；允许只读动作演示。"
+    },
+    {
+      "id": "F08_fresh_era2_wonder_complete",
+      "verdict": "ALLOWED",
+      "canPlayHarborDemo": true,
+      "displayBadge": "动作演示",
+      "isHandcrafted": false,
+      "snapshotSha256Before": "4509e3ab73e2899c57602ad90e09436eeaca2cd86b2d9a4d0bec50c054cdef4c",
+      "snapshotSha256After": "4509e3ab73e2899c57602ad90e09436eeaca2cd86b2d9a4d0bec50c054cdef4c",
+      "simDispatchCount": 0,
+      "reason": "六区全 S2、样式全 2、含 harbor_wharf 与 bronze_smelter；允许只读动作演示。"
+    },
+    {
+      "id": "H04_c_art_all_s2_demo",
+      "verdict": "ALLOWED_HANDCRAFTED_DEMO_ONLY",
+      "canPlayHarborDemo": true,
+      "displayBadge": "手填演示",
+      "isHandcrafted": true,
+      "snapshotSha256Before": "d73977c024c3411a7b37e15e54b883849153364179ed8d5688055537de154fcd",
+      "snapshotSha256After": "d73977c024c3411a7b37e15e54b883849153364179ed8d5688055537de154fcd",
+      "simDispatchCount": 0,
+      "reason": "H04 手填样本通过结构门控，但显式标为「手填演示」，不宣称为模拟验证态。"
+    },
+    {
+      "id": "F06_fresh_era2_watermill_s2_no_wharf",
+      "verdict": "L2_SAFE_FALLBACK",
+      "canPlayHarborDemo": false,
+      "displayBadge": "禁止装卸",
+      "isHandcrafted": false,
+      "snapshotSha256Before": "fc6d63af53ce707d23607b4c4afb0230f04c1ee00a95e57c5cd4e1a785716e3b",
+      "snapshotSha256After": "fc6d63af53ce707d23607b4c4afb0230f04c1ee00a95e57c5cd4e1a785716e3b",
+      "simDispatchCount": 0,
+      "reason": "禁止装卸（5 项未满足）：zoneEraStyle.river=1 !== 2；river 渲染态为 S1（要求 S2）；wonder_bronze 未解锁；wonder_bronze 渲染态为 S0（要求 S2）；缺少 buildingTiers.harbor_wharf（无货港禁止装卸）；已停播并清空旧画面。"
+    },
+    {
+      "id": "C07_case_B_wharf_s2_no_watermill",
+      "verdict": "L2_SAFE_FALLBACK",
+      "canPlayHarborDemo": false,
+      "displayBadge": "禁止装卸",
+      "isHandcrafted": false,
+      "snapshotSha256Before": "d7b5f67aac99ca45fdcfa3d16bf44f76114259d30c3e00cb0c6fa2b96284b61f",
+      "snapshotSha256After": "d7b5f67aac99ca45fdcfa3d16bf44f76114259d30c3e00cb0c6fa2b96284b61f",
+      "simDispatchCount": 0,
+      "reason": "禁止装卸（8 项未满足）：zoneEraStyle.quarry=1 !== 2；quarry 渲染态为 S0（要求 S2）；zoneEraStyle.farm=1 !== 2；farm 渲染态为 S0（要求 S2）；zoneEraStyle.industry=1 !== 2；industry 渲染态为 S0（要求 S2）；wonder_bronze 渲染态为 S0（要求 S2）；缺少 buildingTiers.bronze_smelter；已停播并清空旧画面。"
+    },
+    {
+      "id": "F07_fresh_era2_wonder_25pct",
+      "verdict": "L2_SAFE_FALLBACK",
+      "canPlayHarborDemo": false,
+      "displayBadge": "禁止装卸",
+      "isHandcrafted": false,
+      "snapshotSha256Before": "cf84d561bc847630ff7e840ec277c4c835b25bfd5f4e0b5c65f9c90cd82dabcd",
+      "snapshotSha256After": "cf84d561bc847630ff7e840ec277c4c835b25bfd5f4e0b5c65f9c90cd82dabcd",
+      "simDispatchCount": 0,
+      "reason": "禁止装卸（1 项未满足）：wonder_bronze 渲染态为 S1（要求 S2）；已停播并清空旧画面。"
+    },
+    {
+      "id": "F05_fresh_era2_bronze_harbor_no_wonder",
+      "verdict": "L2_SAFE_FALLBACK",
+      "canPlayHarborDemo": false,
+      "displayBadge": "禁止装卸",
+      "isHandcrafted": false,
+      "snapshotSha256Before": "0ba817c5a15192334ddf5b0672ea072541227c01351451005ec8b2143a49e8f2",
+      "snapshotSha256After": "0ba817c5a15192334ddf5b0672ea072541227c01351451005ec8b2143a49e8f2",
+      "simDispatchCount": 0,
+      "reason": "禁止装卸（5 项未满足）：zoneEraStyle.quarry=1 !== 2；zoneEraStyle.farm=1 !== 2；zoneEraStyle.center=1 !== 2；wonder_bronze 未解锁；wonder_bronze 渲染态为 S0（要求 S2）；已停播并清空旧画面。"
+    },
+    {
+      "id": "C01_river_locked_s0",
+      "verdict": "BLOCKED_RIVER_LOCKED_S0",
+      "canPlayHarborDemo": false,
+      "displayBadge": "禁止装卸",
+      "isHandcrafted": false,
+      "snapshotSha256Before": "abce2317927c2288ca0cf4a0463b152547d0e4d651c2be67e2c5cc1cae94939b",
+      "snapshotSha256After": "abce2317927c2288ca0cf4a0463b152547d0e4d651c2be67e2c5cc1cae94939b",
+      "simDispatchCount": 0,
+      "reason": "禁止装卸（17 项未满足）：river 未解锁（unlockedZones 不含 river，零剧透保护）；quarry 未解锁；zoneEraStyle.quarry=1 !== 2；quarry 渲染态为 S0（要求 S2）；farm 未解锁；zoneEraStyle.farm=1 !== 2；farm 渲染态为 S0（要求 S2）；zoneEraStyle.center=1 !== 2；center 渲染态为 S1（要求 S2）；zoneEraStyle.industry=1 !== 2；industry 渲染态为 S0（要求 S2）；zoneEraStyle.river=1 !== 2；river 渲染态为 S0（要求 S2）；wonder_bronze 未解锁；wonder_bronze 渲染态为 S0（要求 S2）；缺少 buildingTiers.harbor_wharf（无货港禁止装卸）；缺少 buildingTiers.bronze_smelter；已停播并清空旧画面。"
+    }
+  ],
+  "failureCases": [],
+  "successToFailureTests": [
+    {
+      "caseName": "explicit_null_param",
+      "verdict": "REJECT_EXPLICIT_EMPTY_INPUT",
+      "stoppedPlayback": true,
+      "canvasCleared": true,
+      "clearCallCount": 1,
+      "reason": "显式传入空样本参数（null / \"\" / 空白），严禁静默回退至 C13；已停播并清空旧画面。",
+      "simDispatchCount": 0
+    },
+    {
+      "caseName": "explicit_empty_string_param",
+      "verdict": "REJECT_EXPLICIT_EMPTY_INPUT",
+      "stoppedPlayback": true,
+      "canvasCleared": true,
+      "clearCallCount": 1,
+      "reason": "显式传入空样本参数（null / \"\" / 空白），严禁静默回退至 C13；已停播并清空旧画面。",
+      "simDispatchCount": 0
+    },
+    {
+      "caseName": "explicit_whitespace_param",
+      "verdict": "REJECT_EXPLICIT_EMPTY_INPUT",
+      "stoppedPlayback": true,
+      "canvasCleared": true,
+      "clearCallCount": 1,
+      "reason": "显式传入空样本参数（null / \"\" / 空白），严禁静默回退至 C13；已停播并清空旧画面。",
+      "simDispatchCount": 0
+    },
+    {
+      "caseName": "missing_id_literal",
+      "verdict": "REJECT_UNKNOWN_SAMPLE_ID",
+      "stoppedPlayback": true,
+      "canvasCleared": true,
+      "clearCallCount": 1,
+      "reason": "陌生或不存在的样本 ID \"missing-id\"（如 missing-id），严禁回退至 C13；已停播并清空旧画面。",
+      "simDispatchCount": 0
+    },
+    {
+      "caseName": "unknown_stranger_id",
+      "verdict": "REJECT_UNKNOWN_SAMPLE_ID",
+      "stoppedPlayback": true,
+      "canvasCleared": true,
+      "clearCallCount": 1,
+      "reason": "陌生或不存在的样本 ID \"Z99_stranger_sample\"（如 missing-id），严禁回退至 C13；已停播并清空旧画面。",
+      "simDispatchCount": 0
+    },
+    {
+      "caseName": "river_locked_s0",
+      "verdict": "BLOCKED_RIVER_LOCKED_S0",
+      "stoppedPlayback": true,
+      "canvasCleared": true,
+      "clearCallCount": 1,
+      "reason": "禁止装卸（17 项未满足）：river 未解锁（unlockedZones 不含 river，零剧透保护）；quarry 未解锁；zoneEraStyle.quarry=1 !== 2；quarry 渲染态为 S0（要求 S2）；farm 未解锁；zoneEraStyle.farm=1 !== 2；farm 渲染态为 S0（要求 S2）；zoneEraStyle.center=1 !== 2；center 渲染态为 S1（要求 S2）；zoneEraStyle.industry=1 !== 2；industry 渲染态为 S0（要求 S2）；zoneEraStyle.river=1 !== 2；river 渲染态为 S0（要求 S2）；wonder_bronze 未解锁；wonder_bronze 渲染态为 S0（要求 S2）；缺少 buildingTiers.harbor_wharf（无货港禁止装卸）；缺少 buildingTiers.bronze_smelter；已停播并清空旧画面。",
+      "simDispatchCount": 0
+    },
+    {
+      "caseName": "inline_null_snapshot",
+      "verdict": "REJECT_EXPLICIT_EMPTY_INPUT",
+      "stoppedPlayback": true,
+      "canvasCleared": true,
+      "clearCallCount": 1,
+      "reason": "输入快照为空值或非有效对象（禁止静默回退 C13）；已停播并清空旧画面。",
+      "simDispatchCount": 0
+    },
+    {
+      "caseName": "missing_required_fields",
+      "verdict": "REJECT_INVALID_ZONE_ERA_STYLE",
+      "stoppedPlayback": true,
+      "canvasCleared": true,
+      "clearCallCount": 1,
+      "reason": "拒绝非法或空置 zoneEraStyle：zoneEraStyle 缺失或不是对象；已停播并清空旧画面。",
+      "simDispatchCount": 0
+    },
+    {
+      "caseName": "wrong_schema_version_999",
+      "verdict": "REJECT_UNSUPPORTED_SCHEMA",
+      "stoppedPlayback": true,
+      "canvasCleared": true,
+      "clearCallCount": 1,
+      "reason": "拒绝不支持的协议版本 schemaVersion=\"9.9.9\"（仅允许 3.0.0）；已停播并清空旧画面。",
+      "simDispatchCount": 0
+    },
+    {
+      "caseName": "empty_zone_era_style",
+      "verdict": "REJECT_INVALID_ZONE_ERA_STYLE",
+      "stoppedPlayback": true,
+      "canvasCleared": true,
+      "clearCallCount": 1,
+      "reason": "拒绝非法或空置 zoneEraStyle：zoneEraStyle 不能为空对象 {}；已停播并清空旧画面。",
+      "simDispatchCount": 0
+    },
+    {
+      "caseName": "illegal_zone_era_style_val",
+      "verdict": "REJECT_INVALID_ZONE_ERA_STYLE",
+      "stoppedPlayback": true,
+      "canvasCleared": true,
+      "clearCallCount": 1,
+      "reason": "拒绝非法或空置 zoneEraStyle：zoneEraStyle.river=99 不在允许集合 {1,2,3}；Era 2 zoneEraStyle.river=99 不在允许集合 {1,2}；已停播并清空旧画面。",
+      "simDispatchCount": 0
+    },
+    {
+      "caseName": "contradictory_unlocked_zones",
+      "verdict": "REJECT_CONTRADICTORY_SNAPSHOT",
+      "stoppedPlayback": true,
+      "canvasCleared": true,
+      "clearCallCount": 1,
+      "reason": "拒绝画面与解锁矛盾的快照：区位 \"farm\" 未解锁但 zoneStages.farm=2 > 0；区位 \"farm\" 未解锁但 zoneProgress.farm=0.72 > 0；已停播并清空旧画面。",
+      "simDispatchCount": 0
+    }
+  ],
+  "asyncOutOfOrderTests": [
+    {
+      "test": "slow_valid_F08_overtaken_by_fast_missing-id",
+      "fastResultApplied": true,
+      "slowResultDiscarded": true,
+      "finalVerdict": "REJECT_UNKNOWN_SAMPLE_ID",
+      "finalPlaying": false,
+      "finalCanvasCleared": true,
+      "staleDiscardedCount": 1
+    },
+    {
+      "test": "slow_valid_C13_overtaken_by_fast_C01_river_locked_s0",
+      "fastResultApplied": true,
+      "slowResultDiscarded": true,
+      "finalVerdict": "BLOCKED_RIVER_LOCKED_S0",
+      "finalPlaying": false,
+      "finalCanvasCleared": true
+    },
+    {
+      "test": "slow_invalid_missing-id_overtaken_by_fast_valid_C13",
+      "fastResultApplied": true,
+      "slowResultDiscarded": true,
+      "finalVerdict": "ALLOWED",
+      "finalPlaying": true,
+      "finalCanvasActive": true
+    }
+  ],
+  "completionAndScrubTests": {
+    "singleFireVerified": true,
+    "scrubSequenceTested": "0 -> 120 -> 136 -> 239 -> 136 -> 80 -> 204 -> 239(stop) -> reset(0) -> reload",
+    "completionEventCountAfterScrubs": 1,
+    "stoppedAtEndWithoutFakeReverseUnload": true,
+    "simDispatchCount": 0,
+    "inventoryDelta": 0,
+    "constructionDelta": 0,
+    "economicGain": 0,
+    "snapshotSha256Before": "d6e9b774c64f920b8e4f64715005e52085a1dcc79ee1b4caf1a7b8c732a62ee6",
+    "snapshotSha256After": "d6e9b774c64f920b8e4f64715005e52085a1dcc79ee1b4caf1a7b8c732a62ee6"
+  },
+  "hashParity": {
+    "c13NodeSha256": "d6e9b774c64f920b8e4f64715005e52085a1dcc79ee1b4caf1a7b8c732a62ee6",
+    "c13PureJsSha256": "d6e9b774c64f920b8e4f64715005e52085a1dcc79ee1b4caf1a7b8c732a62ee6",
+    "match": true
+  },
+  "summary": {
+    "totalAssertions": 245,
+    "passedAssertions": 245,
+    "failedAssertions": 0,
+    "status": "PASS"
+  },
+  "assertions": [
+    {
+      "name": "sha256_pure_js_matches_node_crypto",
+      "pass": true,
+      "actual": "d6e9b774c64f920b8e4f64715005e52085a1dcc79ee1b4caf1a7b8c732a62ee6",
+      "expected": "d6e9b774c64f920b8e4f64715005e52085a1dcc79ee1b4caf1a7b8c732a62ee6",
+      "detail": "Browser file:// parity"
+    },
+    {
+      "name": "sample_exists_C13_wonder_100pct_complete",
+      "pass": true,
+      "actual": true,
+      "expected": true,
+      "detail": null
+    },
+    {
+      "name": "sample_verdict_C13_wonder_100pct_complete",
+      "pass": true,
+      "actual": "ALLOWED",
+      "expected": "ALLOWED",
+      "detail": null
+    },
+    {
+      "name": "sample_canPlay_C13_wonder_100pct_complete",
+      "pass": true,
+      "actual": true,
+      "expected": true,
+      "detail": null
+    },
+    {
+      "name": "sample_badge_C13_wonder_100pct_complete",
+      "pass": true,
+      "actual": "动作演示",
+      "expected": "动作演示",
+      "detail": null
+    },
+    {
+      "name": "sample_handcrafted_C13_wonder_100pct_complete",
+      "pass": true,
+      "actual": false,
+      "expected": false,
+      "detail": null
+    },
+    {
+      "name": "sample_sha_unchanged_C13_wonder_100pct_complete",
+      "pass": true,
+      "actual": "d6e9b774c64f920b8e4f64715005e52085a1dcc79ee1b4caf1a7b8c732a62ee6",
+      "expected": "d6e9b774c64f920b8e4f64715005e52085a1dcc79ee1b4caf1a7b8c732a62ee6",
+      "detail": null
+    },
+    {
+      "name": "sample_sha_matches_lock_C13_wonder_100pct_complete",
+      "pass": true,
+      "actual": "d6e9b774c64f920b8e4f64715005e52085a1dcc79ee1b4caf1a7b8c732a62ee6",
+      "expected": "d6e9b774c64f920b8e4f64715005e52085a1dcc79ee1b4caf1a7b8c732a62ee6",
+      "detail": null
+    },
+    {
+      "name": "sample_simDispatch_C13_wonder_100pct_complete",
+      "pass": true,
+      "actual": 0,
+      "expected": 0,
+      "detail": null
+    },
+    {
+      "name": "sample_exists_F08_fresh_era2_wonder_complete",
+      "pass": true,
+      "actual": true,
+      "expected": true,
+      "detail": null
+    },
+    {
+      "name": "sample_verdict_F08_fresh_era2_wonder_complete",
+      "pass": true,
+      "actual": "ALLOWED",
+      "expected": "ALLOWED",
+      "detail": null
+    },
+    {
+      "name": "sample_canPlay_F08_fresh_era2_wonder_complete",
+      "pass": true,
+      "actual": true,
+      "expected": true,
+      "detail": null
+    },
+    {
+      "name": "sample_badge_F08_fresh_era2_wonder_complete",
+      "pass": true,
+      "actual": "动作演示",
+      "expected": "动作演示",
+      "detail": null
+    },
+    {
+      "name": "sample_handcrafted_F08_fresh_era2_wonder_complete",
+      "pass": true,
+      "actual": false,
+      "expected": false,
+      "detail": null
+    },
+    {
+      "name": "sample_sha_unchanged_F08_fresh_era2_wonder_complete",
+      "pass": true,
+      "actual": "4509e3ab73e2899c57602ad90e09436eeaca2cd86b2d9a4d0bec50c054cdef4c",
+      "expected": "4509e3ab73e2899c57602ad90e09436eeaca2cd86b2d9a4d0bec50c054cdef4c",
+      "detail": null
+    },
+    {
+      "name": "sample_sha_matches_lock_F08_fresh_era2_wonder_complete",
+      "pass": true,
+      "actual": "4509e3ab73e2899c57602ad90e09436eeaca2cd86b2d9a4d0bec50c054cdef4c",
+      "expected": "4509e3ab73e2899c57602ad90e09436eeaca2cd86b2d9a4d0bec50c054cdef4c",
+      "detail": null
+    },
+    {
+      "name": "sample_simDispatch_F08_fresh_era2_wonder_complete",
+      "pass": true,
+      "actual": 0,
+      "expected": 0,
+      "detail": null
+    },
+    {
+      "name": "sample_exists_H04_c_art_all_s2_demo",
+      "pass": true,
+      "actual": true,
+      "expected": true,
+      "detail": null
+    },
+    {
+      "name": "sample_verdict_H04_c_art_all_s2_demo",
+      "pass": true,
+      "actual": "ALLOWED_HANDCRAFTED_DEMO_ONLY",
+      "expected": "ALLOWED_HANDCRAFTED_DEMO_ONLY",
+      "detail": null
+    },
+    {
+      "name": "sample_canPlay_H04_c_art_all_s2_demo",
+      "pass": true,
+      "actual": true,
+      "expected": true,
+      "detail": null
+    },
+    {
+      "name": "sample_badge_H04_c_art_all_s2_demo",
+      "pass": true,
+      "actual": "手填演示",
+      "expected": "手填演示",
+      "detail": null
+    },
+    {
+      "name": "sample_handcrafted_H04_c_art_all_s2_demo",
+      "pass": true,
+      "actual": true,
+      "expected": true,
+      "detail": null
+    },
+    {
+      "name": "sample_sha_unchanged_H04_c_art_all_s2_demo",
+      "pass": true,
+      "actual": "d73977c024c3411a7b37e15e54b883849153364179ed8d5688055537de154fcd",
+      "expected": "d73977c024c3411a7b37e15e54b883849153364179ed8d5688055537de154fcd",
+      "detail": null
+    },
+    {
+      "name": "sample_sha_matches_lock_H04_c_art_all_s2_demo",
+      "pass": true,
+      "actual": "d73977c024c3411a7b37e15e54b883849153364179ed8d5688055537de154fcd",
+      "expected": "d73977c024c3411a7b37e15e54b883849153364179ed8d5688055537de154fcd",
+      "detail": null
+    },
+    {
+      "name": "sample_simDispatch_H04_c_art_all_s2_demo",
+      "pass": true,
+      "actual": 0,
+      "expected": 0,
+      "detail": null
+    },
+    {
+      "name": "sample_exists_F06_fresh_era2_watermill_s2_no_wharf",
+      "pass": true,
+      "actual": true,
+      "expected": true,
+      "detail": null
+    },
+    {
+      "name": "sample_verdict_F06_fresh_era2_watermill_s2_no_wharf",
+      "pass": true,
+      "actual": "L2_SAFE_FALLBACK",
+      "expected": "L2_SAFE_FALLBACK",
+      "detail": null
+    },
+    {
+      "name": "sample_canPlay_F06_fresh_era2_watermill_s2_no_wharf",
+      "pass": true,
+      "actual": false,
+      "expected": false,
+      "detail": null
+    },
+    {
+      "name": "sample_badge_F06_fresh_era2_watermill_s2_no_wharf",
+      "pass": true,
+      "actual": "禁止装卸",
+      "expected": "禁止装卸",
+      "detail": null
+    },
+    {
+      "name": "sample_handcrafted_F06_fresh_era2_watermill_s2_no_wharf",
+      "pass": true,
+      "actual": false,
+      "expected": false,
+      "detail": null
+    },
+    {
+      "name": "sample_sha_unchanged_F06_fresh_era2_watermill_s2_no_wharf",
+      "pass": true,
+      "actual": "fc6d63af53ce707d23607b4c4afb0230f04c1ee00a95e57c5cd4e1a785716e3b",
+      "expected": "fc6d63af53ce707d23607b4c4afb0230f04c1ee00a95e57c5cd4e1a785716e3b",
+      "detail": null
+    },
+    {
+      "name": "sample_sha_matches_lock_F06_fresh_era2_watermill_s2_no_wharf",
+      "pass": true,
+      "actual": "fc6d63af53ce707d23607b4c4afb0230f04c1ee00a95e57c5cd4e1a785716e3b",
+      "expected": "fc6d63af53ce707d23607b4c4afb0230f04c1ee00a95e57c5cd4e1a785716e3b",
+      "detail": null
+    },
+    {
+      "name": "sample_simDispatch_F06_fresh_era2_watermill_s2_no_wharf",
+      "pass": true,
+      "actual": 0,
+      "expected": 0,
+      "detail": null
+    },
+    {
+      "name": "sample_exists_C07_case_B_wharf_s2_no_watermill",
+      "pass": true,
+      "actual": true,
+      "expected": true,
+      "detail": null
+    },
+    {
+      "name": "sample_verdict_C07_case_B_wharf_s2_no_watermill",
+      "pass": true,
+      "actual": "L2_SAFE_FALLBACK",
+      "expected": "L2_SAFE_FALLBACK",
+      "detail": null
+    },
+    {
+      "name": "sample_canPlay_C07_case_B_wharf_s2_no_watermill",
+      "pass": true,
+      "actual": false,
+      "expected": false,
+      "detail": null
+    },
+    {
+      "name": "sample_badge_C07_case_B_wharf_s2_no_watermill",
+      "pass": true,
+      "actual": "禁止装卸",
+      "expected": "禁止装卸",
+      "detail": null
+    },
+    {
+      "name": "sample_handcrafted_C07_case_B_wharf_s2_no_watermill",
+      "pass": true,
+      "actual": false,
+      "expected": false,
+      "detail": null
+    },
+    {
+      "name": "sample_sha_unchanged_C07_case_B_wharf_s2_no_watermill",
+      "pass": true,
+      "actual": "d7b5f67aac99ca45fdcfa3d16bf44f76114259d30c3e00cb0c6fa2b96284b61f",
+      "expected": "d7b5f67aac99ca45fdcfa3d16bf44f76114259d30c3e00cb0c6fa2b96284b61f",
+      "detail": null
+    },
+    {
+      "name": "sample_sha_matches_lock_C07_case_B_wharf_s2_no_watermill",
+      "pass": true,
+      "actual": "d7b5f67aac99ca45fdcfa3d16bf44f76114259d30c3e00cb0c6fa2b96284b61f",
+      "expected": "d7b5f67aac99ca45fdcfa3d16bf44f76114259d30c3e00cb0c6fa2b96284b61f",
+      "detail": null
+    },
+    {
+      "name": "sample_simDispatch_C07_case_B_wharf_s2_no_watermill",
+      "pass": true,
+      "actual": 0,
+      "expected": 0,
+      "detail": null
+    },
+    {
+      "name": "sample_exists_F07_fresh_era2_wonder_25pct",
+      "pass": true,
+      "actual": true,
+      "expected": true,
+      "detail": null
+    },
+    {
+      "name": "sample_verdict_F07_fresh_era2_wonder_25pct",
+      "pass": true,
+      "actual": "L2_SAFE_FALLBACK",
+      "expected": "L2_SAFE_FALLBACK",
+      "detail": null
+    },
+    {
+      "name": "sample_canPlay_F07_fresh_era2_wonder_25pct",
+      "pass": true,
+      "actual": false,
+      "expected": false,
+      "detail": null
+    },
+    {
+      "name": "sample_badge_F07_fresh_era2_wonder_25pct",
+      "pass": true,
+      "actual": "禁止装卸",
+      "expected": "禁止装卸",
+      "detail": null
+    },
+    {
+      "name": "sample_handcrafted_F07_fresh_era2_wonder_25pct",
+      "pass": true,
+      "actual": false,
+      "expected": false,
+      "detail": null
+    },
+    {
+      "name": "sample_sha_unchanged_F07_fresh_era2_wonder_25pct",
+      "pass": true,
+      "actual": "cf84d561bc847630ff7e840ec277c4c835b25bfd5f4e0b5c65f9c90cd82dabcd",
+      "expected": "cf84d561bc847630ff7e840ec277c4c835b25bfd5f4e0b5c65f9c90cd82dabcd",
+      "detail": null
+    },
+    {
+      "name": "sample_sha_matches_lock_F07_fresh_era2_wonder_25pct",
+      "pass": true,
+      "actual": "cf84d561bc847630ff7e840ec277c4c835b25bfd5f4e0b5c65f9c90cd82dabcd",
+      "expected": "cf84d561bc847630ff7e840ec277c4c835b25bfd5f4e0b5c65f9c90cd82dabcd",
+      "detail": null
+    },
+    {
+      "name": "sample_simDispatch_F07_fresh_era2_wonder_25pct",
+      "pass": true,
+      "actual": 0,
+      "expected": 0,
+      "detail": null
+    },
+    {
+      "name": "sample_exists_F05_fresh_era2_bronze_harbor_no_wonder",
+      "pass": true,
+      "actual": true,
+      "expected": true,
+      "detail": null
+    },
+    {
+      "name": "sample_verdict_F05_fresh_era2_bronze_harbor_no_wonder",
+      "pass": true,
+      "actual": "L2_SAFE_FALLBACK",
+      "expected": "L2_SAFE_FALLBACK",
+      "detail": null
+    },
+    {
+      "name": "sample_canPlay_F05_fresh_era2_bronze_harbor_no_wonder",
+      "pass": true,
+      "actual": false,
+      "expected": false,
+      "detail": null
+    },
+    {
+      "name": "sample_badge_F05_fresh_era2_bronze_harbor_no_wonder",
+      "pass": true,
+      "actual": "禁止装卸",
+      "expected": "禁止装卸",
+      "detail": null
+    },
+    {
+      "name": "sample_handcrafted_F05_fresh_era2_bronze_harbor_no_wonder",
+      "pass": true,
+      "actual": false,
+      "expected": false,
+      "detail": null
+    },
+    {
+      "name": "sample_sha_unchanged_F05_fresh_era2_bronze_harbor_no_wonder",
+      "pass": true,
+      "actual": "0ba817c5a15192334ddf5b0672ea072541227c01351451005ec8b2143a49e8f2",
+      "expected": "0ba817c5a15192334ddf5b0672ea072541227c01351451005ec8b2143a49e8f2",
+      "detail": null
+    },
+    {
+      "name": "sample_sha_matches_lock_F05_fresh_era2_bronze_harbor_no_wonder",
+      "pass": true,
+      "actual": "0ba817c5a15192334ddf5b0672ea072541227c01351451005ec8b2143a49e8f2",
+      "expected": "0ba817c5a15192334ddf5b0672ea072541227c01351451005ec8b2143a49e8f2",
+      "detail": null
+    },
+    {
+      "name": "sample_simDispatch_F05_fresh_era2_bronze_harbor_no_wonder",
+      "pass": true,
+      "actual": 0,
+      "expected": 0,
+      "detail": null
+    },
+    {
+      "name": "sample_exists_C01_river_locked_s0",
+      "pass": true,
+      "actual": true,
+      "expected": true,
+      "detail": null
+    },
+    {
+      "name": "sample_verdict_C01_river_locked_s0",
+      "pass": true,
+      "actual": "BLOCKED_RIVER_LOCKED_S0",
+      "expected": "BLOCKED_RIVER_LOCKED_S0",
+      "detail": null
+    },
+    {
+      "name": "sample_canPlay_C01_river_locked_s0",
+      "pass": true,
+      "actual": false,
+      "expected": false,
+      "detail": null
+    },
+    {
+      "name": "sample_badge_C01_river_locked_s0",
+      "pass": true,
+      "actual": "禁止装卸",
+      "expected": "禁止装卸",
+      "detail": null
+    },
+    {
+      "name": "sample_handcrafted_C01_river_locked_s0",
+      "pass": true,
+      "actual": false,
+      "expected": false,
+      "detail": null
+    },
+    {
+      "name": "sample_sha_unchanged_C01_river_locked_s0",
+      "pass": true,
+      "actual": "abce2317927c2288ca0cf4a0463b152547d0e4d651c2be67e2c5cc1cae94939b",
+      "expected": "abce2317927c2288ca0cf4a0463b152547d0e4d651c2be67e2c5cc1cae94939b",
+      "detail": null
+    },
+    {
+      "name": "sample_sha_matches_lock_C01_river_locked_s0",
+      "pass": true,
+      "actual": "abce2317927c2288ca0cf4a0463b152547d0e4d651c2be67e2c5cc1cae94939b",
+      "expected": "abce2317927c2288ca0cf4a0463b152547d0e4d651c2be67e2c5cc1cae94939b",
+      "detail": null
+    },
+    {
+      "name": "sample_simDispatch_C01_river_locked_s0",
+      "pass": true,
+      "actual": 0,
+      "expected": 0,
+      "detail": null
+    },
+    {
+      "name": "no_param_resolution_kind",
+      "pass": true,
+      "actual": "DEFAULT_NO_PARAM_C13",
+      "expected": "DEFAULT_NO_PARAM_C13",
+      "detail": null
+    },
+    {
+      "name": "no_param_resolved_id",
+      "pass": true,
+      "actual": "C13_wonder_100pct_complete",
+      "expected": "C13_wonder_100pct_complete",
+      "detail": null
+    },
+    {
+      "name": "no_param_can_play",
+      "pass": true,
+      "actual": true,
+      "expected": true,
+      "detail": null
+    },
+    {
+      "name": "s2f_pre_playing_explicit_null_param",
+      "pass": true,
+      "actual": true,
+      "expected": true,
+      "detail": null
+    },
+    {
+      "name": "s2f_pre_canvas_explicit_null_param",
+      "pass": true,
+      "actual": true,
+      "expected": true,
+      "detail": null
+    },
+    {
+      "name": "s2f_pre_pixelbuf_explicit_null_param",
+      "pass": true,
+      "actual": "FRAME_120_RENDERED",
+      "expected": "FRAME_120_RENDERED",
+      "detail": null
+    },
+    {
+      "name": "s2f_verdict_explicit_null_param",
+      "pass": true,
+      "actual": "REJECT_EXPLICIT_EMPTY_INPUT",
+      "expected": "REJECT_EXPLICIT_EMPTY_INPUT",
+      "detail": null
+    },
+    {
+      "name": "s2f_stopped_explicit_null_param",
+      "pass": true,
+      "actual": false,
+      "expected": false,
+      "detail": null
+    },
+    {
+      "name": "s2f_canvas_cleared_flag_explicit_null_param",
+      "pass": true,
+      "actual": false,
+      "expected": false,
+      "detail": null
+    },
+    {
+      "name": "s2f_canvas_buffer_wiped_explicit_null_param",
+      "pass": true,
+      "actual": null,
+      "expected": null,
+      "detail": null
+    },
+    {
+      "name": "s2f_clear_callback_fired_explicit_null_param",
+      "pass": true,
+      "actual": true,
+      "expected": true,
+      "detail": null
+    },
+    {
+      "name": "s2f_reason_non_empty_explicit_null_param",
+      "pass": true,
+      "actual": true,
+      "expected": true,
+      "detail": null
+    },
+    {
+      "name": "s2f_sim_dispatch_zero_explicit_null_param",
+      "pass": true,
+      "actual": 0,
+      "expected": 0,
+      "detail": null
+    },
+    {
+      "name": "s2f_seek_blocked_explicit_null_param",
+      "pass": true,
+      "actual": false,
+      "expected": false,
+      "detail": null
+    },
+    {
+      "name": "s2f_still_wiped_explicit_null_param",
+      "pass": true,
+      "actual": null,
+      "expected": null,
+      "detail": null
+    },
+    {
+      "name": "s2f_pre_playing_explicit_empty_string_param",
+      "pass": true,
+      "actual": true,
+      "expected": true,
+      "detail": null
+    },
+    {
+      "name": "s2f_pre_canvas_explicit_empty_string_param",
+      "pass": true,
+      "actual": true,
+      "expected": true,
+      "detail": null
+    },
+    {
+      "name": "s2f_pre_pixelbuf_explicit_empty_string_param",
+      "pass": true,
+      "actual": "FRAME_120_RENDERED",
+      "expected": "FRAME_120_RENDERED",
+      "detail": null
+    },
+    {
+      "name": "s2f_verdict_explicit_empty_string_param",
+      "pass": true,
+      "actual": "REJECT_EXPLICIT_EMPTY_INPUT",
+      "expected": "REJECT_EXPLICIT_EMPTY_INPUT",
+      "detail": null
+    },
+    {
+      "name": "s2f_stopped_explicit_empty_string_param",
+      "pass": true,
+      "actual": false,
+      "expected": false,
+      "detail": null
+    },
+    {
+      "name": "s2f_canvas_cleared_flag_explicit_empty_string_param",
+      "pass": true,
+      "actual": false,
+      "expected": false,
+      "detail": null
+    },
+    {
+      "name": "s2f_canvas_buffer_wiped_explicit_empty_string_param",
+      "pass": true,
+      "actual": null,
+      "expected": null,
+      "detail": null
+    },
+    {
+      "name": "s2f_clear_callback_fired_explicit_empty_string_param",
+      "pass": true,
+      "actual": true,
+      "expected": true,
+      "detail": null
+    },
+    {
+      "name": "s2f_reason_non_empty_explicit_empty_string_param",
+      "pass": true,
+      "actual": true,
+      "expected": true,
+      "detail": null
+    },
+    {
+      "name": "s2f_sim_dispatch_zero_explicit_empty_string_param",
+      "pass": true,
+      "actual": 0,
+      "expected": 0,
+      "detail": null
+    },
+    {
+      "name": "s2f_seek_blocked_explicit_empty_string_param",
+      "pass": true,
+      "actual": false,
+      "expected": false,
+      "detail": null
+    },
+    {
+      "name": "s2f_still_wiped_explicit_empty_string_param",
+      "pass": true,
+      "actual": null,
+      "expected": null,
+      "detail": null
+    },
+    {
+      "name": "s2f_pre_playing_explicit_whitespace_param",
+      "pass": true,
+      "actual": true,
+      "expected": true,
+      "detail": null
+    },
+    {
+      "name": "s2f_pre_canvas_explicit_whitespace_param",
+      "pass": true,
+      "actual": true,
+      "expected": true,
+      "detail": null
+    },
+    {
+      "name": "s2f_pre_pixelbuf_explicit_whitespace_param",
+      "pass": true,
+      "actual": "FRAME_120_RENDERED",
+      "expected": "FRAME_120_RENDERED",
+      "detail": null
+    },
+    {
+      "name": "s2f_verdict_explicit_whitespace_param",
+      "pass": true,
+      "actual": "REJECT_EXPLICIT_EMPTY_INPUT",
+      "expected": "REJECT_EXPLICIT_EMPTY_INPUT",
+      "detail": null
+    },
+    {
+      "name": "s2f_stopped_explicit_whitespace_param",
+      "pass": true,
+      "actual": false,
+      "expected": false,
+      "detail": null
+    },
+    {
+      "name": "s2f_canvas_cleared_flag_explicit_whitespace_param",
+      "pass": true,
+      "actual": false,
+      "expected": false,
+      "detail": null
+    },
+    {
+      "name": "s2f_canvas_buffer_wiped_explicit_whitespace_param",
+      "pass": true,
+      "actual": null,
+      "expected": null,
+      "detail": null
+    },
+    {
+      "name": "s2f_clear_callback_fired_explicit_whitespace_param",
+      "pass": true,
+      "actual": true,
+      "expected": true,
+      "detail": null
+    },
+    {
+      "name": "s2f_reason_non_empty_explicit_whitespace_param",
+      "pass": true,
+      "actual": true,
+      "expected": true,
+      "detail": null
+    },
+    {
+      "name": "s2f_sim_dispatch_zero_explicit_whitespace_param",
+      "pass": true,
+      "actual": 0,
+      "expected": 0,
+      "detail": null
+    },
+    {
+      "name": "s2f_seek_blocked_explicit_whitespace_param",
+      "pass": true,
+      "actual": false,
+      "expected": false,
+      "detail": null
+    },
+    {
+      "name": "s2f_still_wiped_explicit_whitespace_param",
+      "pass": true,
+      "actual": null,
+      "expected": null,
+      "detail": null
+    },
+    {
+      "name": "s2f_pre_playing_missing_id_literal",
+      "pass": true,
+      "actual": true,
+      "expected": true,
+      "detail": null
+    },
+    {
+      "name": "s2f_pre_canvas_missing_id_literal",
+      "pass": true,
+      "actual": true,
+      "expected": true,
+      "detail": null
+    },
+    {
+      "name": "s2f_pre_pixelbuf_missing_id_literal",
+      "pass": true,
+      "actual": "FRAME_120_RENDERED",
+      "expected": "FRAME_120_RENDERED",
+      "detail": null
+    },
+    {
+      "name": "s2f_verdict_missing_id_literal",
+      "pass": true,
+      "actual": "REJECT_UNKNOWN_SAMPLE_ID",
+      "expected": "REJECT_UNKNOWN_SAMPLE_ID",
+      "detail": null
+    },
+    {
+      "name": "s2f_stopped_missing_id_literal",
+      "pass": true,
+      "actual": false,
+      "expected": false,
+      "detail": null
+    },
+    {
+      "name": "s2f_canvas_cleared_flag_missing_id_literal",
+      "pass": true,
+      "actual": false,
+      "expected": false,
+      "detail": null
+    },
+    {
+      "name": "s2f_canvas_buffer_wiped_missing_id_literal",
+      "pass": true,
+      "actual": null,
+      "expected": null,
+      "detail": null
+    },
+    {
+      "name": "s2f_clear_callback_fired_missing_id_literal",
+      "pass": true,
+      "actual": true,
+      "expected": true,
+      "detail": null
+    },
+    {
+      "name": "s2f_reason_non_empty_missing_id_literal",
+      "pass": true,
+      "actual": true,
+      "expected": true,
+      "detail": null
+    },
+    {
+      "name": "s2f_sim_dispatch_zero_missing_id_literal",
+      "pass": true,
+      "actual": 0,
+      "expected": 0,
+      "detail": null
+    },
+    {
+      "name": "s2f_seek_blocked_missing_id_literal",
+      "pass": true,
+      "actual": false,
+      "expected": false,
+      "detail": null
+    },
+    {
+      "name": "s2f_still_wiped_missing_id_literal",
+      "pass": true,
+      "actual": null,
+      "expected": null,
+      "detail": null
+    },
+    {
+      "name": "s2f_pre_playing_unknown_stranger_id",
+      "pass": true,
+      "actual": true,
+      "expected": true,
+      "detail": null
+    },
+    {
+      "name": "s2f_pre_canvas_unknown_stranger_id",
+      "pass": true,
+      "actual": true,
+      "expected": true,
+      "detail": null
+    },
+    {
+      "name": "s2f_pre_pixelbuf_unknown_stranger_id",
+      "pass": true,
+      "actual": "FRAME_120_RENDERED",
+      "expected": "FRAME_120_RENDERED",
+      "detail": null
+    },
+    {
+      "name": "s2f_verdict_unknown_stranger_id",
+      "pass": true,
+      "actual": "REJECT_UNKNOWN_SAMPLE_ID",
+      "expected": "REJECT_UNKNOWN_SAMPLE_ID",
+      "detail": null
+    },
+    {
+      "name": "s2f_stopped_unknown_stranger_id",
+      "pass": true,
+      "actual": false,
+      "expected": false,
+      "detail": null
+    },
+    {
+      "name": "s2f_canvas_cleared_flag_unknown_stranger_id",
+      "pass": true,
+      "actual": false,
+      "expected": false,
+      "detail": null
+    },
+    {
+      "name": "s2f_canvas_buffer_wiped_unknown_stranger_id",
+      "pass": true,
+      "actual": null,
+      "expected": null,
+      "detail": null
+    },
+    {
+      "name": "s2f_clear_callback_fired_unknown_stranger_id",
+      "pass": true,
+      "actual": true,
+      "expected": true,
+      "detail": null
+    },
+    {
+      "name": "s2f_reason_non_empty_unknown_stranger_id",
+      "pass": true,
+      "actual": true,
+      "expected": true,
+      "detail": null
+    },
+    {
+      "name": "s2f_sim_dispatch_zero_unknown_stranger_id",
+      "pass": true,
+      "actual": 0,
+      "expected": 0,
+      "detail": null
+    },
+    {
+      "name": "s2f_seek_blocked_unknown_stranger_id",
+      "pass": true,
+      "actual": false,
+      "expected": false,
+      "detail": null
+    },
+    {
+      "name": "s2f_still_wiped_unknown_stranger_id",
+      "pass": true,
+      "actual": null,
+      "expected": null,
+      "detail": null
+    },
+    {
+      "name": "s2f_pre_playing_river_locked_s0",
+      "pass": true,
+      "actual": true,
+      "expected": true,
+      "detail": null
+    },
+    {
+      "name": "s2f_pre_canvas_river_locked_s0",
+      "pass": true,
+      "actual": true,
+      "expected": true,
+      "detail": null
+    },
+    {
+      "name": "s2f_pre_pixelbuf_river_locked_s0",
+      "pass": true,
+      "actual": "FRAME_120_RENDERED",
+      "expected": "FRAME_120_RENDERED",
+      "detail": null
+    },
+    {
+      "name": "s2f_verdict_river_locked_s0",
+      "pass": true,
+      "actual": "BLOCKED_RIVER_LOCKED_S0",
+      "expected": "BLOCKED_RIVER_LOCKED_S0",
+      "detail": null
+    },
+    {
+      "name": "s2f_stopped_river_locked_s0",
+      "pass": true,
+      "actual": false,
+      "expected": false,
+      "detail": null
+    },
+    {
+      "name": "s2f_canvas_cleared_flag_river_locked_s0",
+      "pass": true,
+      "actual": false,
+      "expected": false,
+      "detail": null
+    },
+    {
+      "name": "s2f_canvas_buffer_wiped_river_locked_s0",
+      "pass": true,
+      "actual": null,
+      "expected": null,
+      "detail": null
+    },
+    {
+      "name": "s2f_clear_callback_fired_river_locked_s0",
+      "pass": true,
+      "actual": true,
+      "expected": true,
+      "detail": null
+    },
+    {
+      "name": "s2f_reason_non_empty_river_locked_s0",
+      "pass": true,
+      "actual": true,
+      "expected": true,
+      "detail": null
+    },
+    {
+      "name": "s2f_sim_dispatch_zero_river_locked_s0",
+      "pass": true,
+      "actual": 0,
+      "expected": 0,
+      "detail": null
+    },
+    {
+      "name": "s2f_seek_blocked_river_locked_s0",
+      "pass": true,
+      "actual": false,
+      "expected": false,
+      "detail": null
+    },
+    {
+      "name": "s2f_still_wiped_river_locked_s0",
+      "pass": true,
+      "actual": null,
+      "expected": null,
+      "detail": null
+    },
+    {
+      "name": "s2f_pre_playing_inline_null_snapshot",
+      "pass": true,
+      "actual": true,
+      "expected": true,
+      "detail": null
+    },
+    {
+      "name": "s2f_pre_canvas_inline_null_snapshot",
+      "pass": true,
+      "actual": true,
+      "expected": true,
+      "detail": null
+    },
+    {
+      "name": "s2f_pre_pixelbuf_inline_null_snapshot",
+      "pass": true,
+      "actual": "FRAME_120_RENDERED",
+      "expected": "FRAME_120_RENDERED",
+      "detail": null
+    },
+    {
+      "name": "s2f_verdict_inline_null_snapshot",
+      "pass": true,
+      "actual": "REJECT_EXPLICIT_EMPTY_INPUT",
+      "expected": "REJECT_EXPLICIT_EMPTY_INPUT",
+      "detail": null
+    },
+    {
+      "name": "s2f_stopped_inline_null_snapshot",
+      "pass": true,
+      "actual": false,
+      "expected": false,
+      "detail": null
+    },
+    {
+      "name": "s2f_canvas_cleared_flag_inline_null_snapshot",
+      "pass": true,
+      "actual": false,
+      "expected": false,
+      "detail": null
+    },
+    {
+      "name": "s2f_canvas_buffer_wiped_inline_null_snapshot",
+      "pass": true,
+      "actual": null,
+      "expected": null,
+      "detail": null
+    },
+    {
+      "name": "s2f_clear_callback_fired_inline_null_snapshot",
+      "pass": true,
+      "actual": true,
+      "expected": true,
+      "detail": null
+    },
+    {
+      "name": "s2f_reason_non_empty_inline_null_snapshot",
+      "pass": true,
+      "actual": true,
+      "expected": true,
+      "detail": null
+    },
+    {
+      "name": "s2f_sim_dispatch_zero_inline_null_snapshot",
+      "pass": true,
+      "actual": 0,
+      "expected": 0,
+      "detail": null
+    },
+    {
+      "name": "s2f_seek_blocked_inline_null_snapshot",
+      "pass": true,
+      "actual": false,
+      "expected": false,
+      "detail": null
+    },
+    {
+      "name": "s2f_still_wiped_inline_null_snapshot",
+      "pass": true,
+      "actual": null,
+      "expected": null,
+      "detail": null
+    },
+    {
+      "name": "s2f_pre_playing_missing_required_fields",
+      "pass": true,
+      "actual": true,
+      "expected": true,
+      "detail": null
+    },
+    {
+      "name": "s2f_pre_canvas_missing_required_fields",
+      "pass": true,
+      "actual": true,
+      "expected": true,
+      "detail": null
+    },
+    {
+      "name": "s2f_pre_pixelbuf_missing_required_fields",
+      "pass": true,
+      "actual": "FRAME_120_RENDERED",
+      "expected": "FRAME_120_RENDERED",
+      "detail": null
+    },
+    {
+      "name": "s2f_verdict_missing_required_fields",
+      "pass": true,
+      "actual": "REJECT_INVALID_ZONE_ERA_STYLE",
+      "expected": "REJECT_INVALID_ZONE_ERA_STYLE",
+      "detail": null
+    },
+    {
+      "name": "s2f_stopped_missing_required_fields",
+      "pass": true,
+      "actual": false,
+      "expected": false,
+      "detail": null
+    },
+    {
+      "name": "s2f_canvas_cleared_flag_missing_required_fields",
+      "pass": true,
+      "actual": false,
+      "expected": false,
+      "detail": null
+    },
+    {
+      "name": "s2f_canvas_buffer_wiped_missing_required_fields",
+      "pass": true,
+      "actual": null,
+      "expected": null,
+      "detail": null
+    },
+    {
+      "name": "s2f_clear_callback_fired_missing_required_fields",
+      "pass": true,
+      "actual": true,
+      "expected": true,
+      "detail": null
+    },
+    {
+      "name": "s2f_reason_non_empty_missing_required_fields",
+      "pass": true,
+      "actual": true,
+      "expected": true,
+      "detail": null
+    },
+    {
+      "name": "s2f_sim_dispatch_zero_missing_required_fields",
+      "pass": true,
+      "actual": 0,
+      "expected": 0,
+      "detail": null
+    },
+    {
+      "name": "s2f_seek_blocked_missing_required_fields",
+      "pass": true,
+      "actual": false,
+      "expected": false,
+      "detail": null
+    },
+    {
+      "name": "s2f_still_wiped_missing_required_fields",
+      "pass": true,
+      "actual": null,
+      "expected": null,
+      "detail": null
+    },
+    {
+      "name": "s2f_pre_playing_wrong_schema_version_999",
+      "pass": true,
+      "actual": true,
+      "expected": true,
+      "detail": null
+    },
+    {
+      "name": "s2f_pre_canvas_wrong_schema_version_999",
+      "pass": true,
+      "actual": true,
+      "expected": true,
+      "detail": null
+    },
+    {
+      "name": "s2f_pre_pixelbuf_wrong_schema_version_999",
+      "pass": true,
+      "actual": "FRAME_120_RENDERED",
+      "expected": "FRAME_120_RENDERED",
+      "detail": null
+    },
+    {
+      "name": "s2f_verdict_wrong_schema_version_999",
+      "pass": true,
+      "actual": "REJECT_UNSUPPORTED_SCHEMA",
+      "expected": "REJECT_UNSUPPORTED_SCHEMA",
+      "detail": null
+    },
+    {
+      "name": "s2f_stopped_wrong_schema_version_999",
+      "pass": true,
+      "actual": false,
+      "expected": false,
+      "detail": null
+    },
+    {
+      "name": "s2f_canvas_cleared_flag_wrong_schema_version_999",
+      "pass": true,
+      "actual": false,
+      "expected": false,
+      "detail": null
+    },
+    {
+      "name": "s2f_canvas_buffer_wiped_wrong_schema_version_999",
+      "pass": true,
+      "actual": null,
+      "expected": null,
+      "detail": null
+    },
+    {
+      "name": "s2f_clear_callback_fired_wrong_schema_version_999",
+      "pass": true,
+      "actual": true,
+      "expected": true,
+      "detail": null
+    },
+    {
+      "name": "s2f_reason_non_empty_wrong_schema_version_999",
+      "pass": true,
+      "actual": true,
+      "expected": true,
+      "detail": null
+    },
+    {
+      "name": "s2f_sim_dispatch_zero_wrong_schema_version_999",
+      "pass": true,
+      "actual": 0,
+      "expected": 0,
+      "detail": null
+    },
+    {
+      "name": "s2f_seek_blocked_wrong_schema_version_999",
+      "pass": true,
+      "actual": false,
+      "expected": false,
+      "detail": null
+    },
+    {
+      "name": "s2f_still_wiped_wrong_schema_version_999",
+      "pass": true,
+      "actual": null,
+      "expected": null,
+      "detail": null
+    },
+    {
+      "name": "s2f_pre_playing_empty_zone_era_style",
+      "pass": true,
+      "actual": true,
+      "expected": true,
+      "detail": null
+    },
+    {
+      "name": "s2f_pre_canvas_empty_zone_era_style",
+      "pass": true,
+      "actual": true,
+      "expected": true,
+      "detail": null
+    },
+    {
+      "name": "s2f_pre_pixelbuf_empty_zone_era_style",
+      "pass": true,
+      "actual": "FRAME_120_RENDERED",
+      "expected": "FRAME_120_RENDERED",
+      "detail": null
+    },
+    {
+      "name": "s2f_verdict_empty_zone_era_style",
+      "pass": true,
+      "actual": "REJECT_INVALID_ZONE_ERA_STYLE",
+      "expected": "REJECT_INVALID_ZONE_ERA_STYLE",
+      "detail": null
+    },
+    {
+      "name": "s2f_stopped_empty_zone_era_style",
+      "pass": true,
+      "actual": false,
+      "expected": false,
+      "detail": null
+    },
+    {
+      "name": "s2f_canvas_cleared_flag_empty_zone_era_style",
+      "pass": true,
+      "actual": false,
+      "expected": false,
+      "detail": null
+    },
+    {
+      "name": "s2f_canvas_buffer_wiped_empty_zone_era_style",
+      "pass": true,
+      "actual": null,
+      "expected": null,
+      "detail": null
+    },
+    {
+      "name": "s2f_clear_callback_fired_empty_zone_era_style",
+      "pass": true,
+      "actual": true,
+      "expected": true,
+      "detail": null
+    },
+    {
+      "name": "s2f_reason_non_empty_empty_zone_era_style",
+      "pass": true,
+      "actual": true,
+      "expected": true,
+      "detail": null
+    },
+    {
+      "name": "s2f_sim_dispatch_zero_empty_zone_era_style",
+      "pass": true,
+      "actual": 0,
+      "expected": 0,
+      "detail": null
+    },
+    {
+      "name": "s2f_seek_blocked_empty_zone_era_style",
+      "pass": true,
+      "actual": false,
+      "expected": false,
+      "detail": null
+    },
+    {
+      "name": "s2f_still_wiped_empty_zone_era_style",
+      "pass": true,
+      "actual": null,
+      "expected": null,
+      "detail": null
+    },
+    {
+      "name": "s2f_pre_playing_illegal_zone_era_style_val",
+      "pass": true,
+      "actual": true,
+      "expected": true,
+      "detail": null
+    },
+    {
+      "name": "s2f_pre_canvas_illegal_zone_era_style_val",
+      "pass": true,
+      "actual": true,
+      "expected": true,
+      "detail": null
+    },
+    {
+      "name": "s2f_pre_pixelbuf_illegal_zone_era_style_val",
+      "pass": true,
+      "actual": "FRAME_120_RENDERED",
+      "expected": "FRAME_120_RENDERED",
+      "detail": null
+    },
+    {
+      "name": "s2f_verdict_illegal_zone_era_style_val",
+      "pass": true,
+      "actual": "REJECT_INVALID_ZONE_ERA_STYLE",
+      "expected": "REJECT_INVALID_ZONE_ERA_STYLE",
+      "detail": null
+    },
+    {
+      "name": "s2f_stopped_illegal_zone_era_style_val",
+      "pass": true,
+      "actual": false,
+      "expected": false,
+      "detail": null
+    },
+    {
+      "name": "s2f_canvas_cleared_flag_illegal_zone_era_style_val",
+      "pass": true,
+      "actual": false,
+      "expected": false,
+      "detail": null
+    },
+    {
+      "name": "s2f_canvas_buffer_wiped_illegal_zone_era_style_val",
+      "pass": true,
+      "actual": null,
+      "expected": null,
+      "detail": null
+    },
+    {
+      "name": "s2f_clear_callback_fired_illegal_zone_era_style_val",
+      "pass": true,
+      "actual": true,
+      "expected": true,
+      "detail": null
+    },
+    {
+      "name": "s2f_reason_non_empty_illegal_zone_era_style_val",
+      "pass": true,
+      "actual": true,
+      "expected": true,
+      "detail": null
+    },
+    {
+      "name": "s2f_sim_dispatch_zero_illegal_zone_era_style_val",
+      "pass": true,
+      "actual": 0,
+      "expected": 0,
+      "detail": null
+    },
+    {
+      "name": "s2f_seek_blocked_illegal_zone_era_style_val",
+      "pass": true,
+      "actual": false,
+      "expected": false,
+      "detail": null
+    },
+    {
+      "name": "s2f_still_wiped_illegal_zone_era_style_val",
+      "pass": true,
+      "actual": null,
+      "expected": null,
+      "detail": null
+    },
+    {
+      "name": "s2f_pre_playing_contradictory_unlocked_zones",
+      "pass": true,
+      "actual": true,
+      "expected": true,
+      "detail": null
+    },
+    {
+      "name": "s2f_pre_canvas_contradictory_unlocked_zones",
+      "pass": true,
+      "actual": true,
+      "expected": true,
+      "detail": null
+    },
+    {
+      "name": "s2f_pre_pixelbuf_contradictory_unlocked_zones",
+      "pass": true,
+      "actual": "FRAME_120_RENDERED",
+      "expected": "FRAME_120_RENDERED",
+      "detail": null
+    },
+    {
+      "name": "s2f_verdict_contradictory_unlocked_zones",
+      "pass": true,
+      "actual": "REJECT_CONTRADICTORY_SNAPSHOT",
+      "expected": "REJECT_CONTRADICTORY_SNAPSHOT",
+      "detail": null
+    },
+    {
+      "name": "s2f_stopped_contradictory_unlocked_zones",
+      "pass": true,
+      "actual": false,
+      "expected": false,
+      "detail": null
+    },
+    {
+      "name": "s2f_canvas_cleared_flag_contradictory_unlocked_zones",
+      "pass": true,
+      "actual": false,
+      "expected": false,
+      "detail": null
+    },
+    {
+      "name": "s2f_canvas_buffer_wiped_contradictory_unlocked_zones",
+      "pass": true,
+      "actual": null,
+      "expected": null,
+      "detail": null
+    },
+    {
+      "name": "s2f_clear_callback_fired_contradictory_unlocked_zones",
+      "pass": true,
+      "actual": true,
+      "expected": true,
+      "detail": null
+    },
+    {
+      "name": "s2f_reason_non_empty_contradictory_unlocked_zones",
+      "pass": true,
+      "actual": true,
+      "expected": true,
+      "detail": null
+    },
+    {
+      "name": "s2f_sim_dispatch_zero_contradictory_unlocked_zones",
+      "pass": true,
+      "actual": 0,
+      "expected": 0,
+      "detail": null
+    },
+    {
+      "name": "s2f_seek_blocked_contradictory_unlocked_zones",
+      "pass": true,
+      "actual": false,
+      "expected": false,
+      "detail": null
+    },
+    {
+      "name": "s2f_still_wiped_contradictory_unlocked_zones",
+      "pass": true,
+      "actual": null,
+      "expected": null,
+      "detail": null
+    },
+    {
+      "name": "race1_fast_invalid_applied",
+      "pass": true,
+      "actual": true,
+      "expected": true,
+      "detail": null
+    },
+    {
+      "name": "race1_slow_valid_discarded",
+      "pass": true,
+      "actual": false,
+      "expected": false,
+      "detail": null
+    },
+    {
+      "name": "race1_slow_valid_marked_stale",
+      "pass": true,
+      "actual": true,
+      "expected": true,
+      "detail": null
+    },
+    {
+      "name": "race1_final_verdict_is_missing_id",
+      "pass": true,
+      "actual": "REJECT_UNKNOWN_SAMPLE_ID",
+      "expected": "REJECT_UNKNOWN_SAMPLE_ID",
+      "detail": null
+    },
+    {
+      "name": "race1_final_playing_false",
+      "pass": true,
+      "actual": false,
+      "expected": false,
+      "detail": null
+    },
+    {
+      "name": "race1_final_canvas_cleared",
+      "pass": true,
+      "actual": null,
+      "expected": null,
+      "detail": null
+    },
+    {
+      "name": "race1_stale_discarded_count",
+      "pass": true,
+      "actual": 1,
+      "expected": 1,
+      "detail": null
+    },
+    {
+      "name": "race2_fast_c01_applied",
+      "pass": true,
+      "actual": true,
+      "expected": true,
+      "detail": null
+    },
+    {
+      "name": "race2_slow_c13_discarded",
+      "pass": true,
+      "actual": true,
+      "expected": true,
+      "detail": null
+    },
+    {
+      "name": "race2_final_verdict_c01",
+      "pass": true,
+      "actual": "BLOCKED_RIVER_LOCKED_S0",
+      "expected": "BLOCKED_RIVER_LOCKED_S0",
+      "detail": null
+    },
+    {
+      "name": "race2_final_canvas_cleared",
+      "pass": true,
+      "actual": null,
+      "expected": null,
+      "detail": null
+    },
+    {
+      "name": "race3_fast_c13_applied",
+      "pass": true,
+      "actual": true,
+      "expected": true,
+      "detail": null
+    },
+    {
+      "name": "race3_slow_invalid_discarded",
+      "pass": true,
+      "actual": true,
+      "expected": true,
+      "detail": null
+    },
+    {
+      "name": "race3_final_verdict_allowed",
+      "pass": true,
+      "actual": "ALLOWED",
+      "expected": "ALLOWED",
+      "detail": null
+    },
+    {
+      "name": "race3_final_playing_true",
+      "pass": true,
+      "actual": true,
+      "expected": true,
+      "detail": null
+    },
+    {
+      "name": "race3_final_canvas_rendered",
+      "pass": true,
+      "actual": "C13_wonder_100pct_complete_F0",
+      "expected": "C13_wonder_100pct_complete_F0",
+      "detail": null
+    },
+    {
+      "name": "cycle_f0_phase",
+      "pass": true,
+      "actual": "held",
+      "expected": "held",
+      "detail": null
+    },
+    {
+      "name": "cycle_f0_completion_0",
+      "pass": true,
+      "actual": 0,
+      "expected": 0,
+      "detail": null
+    },
+    {
+      "name": "cycle_f120_phase",
+      "pass": true,
+      "actual": "free_flight",
+      "expected": "free_flight",
+      "detail": null
+    },
+    {
+      "name": "cycle_f120_completion_0",
+      "pass": true,
+      "actual": 0,
+      "expected": 0,
+      "detail": null
+    },
+    {
+      "name": "cycle_f136_phase",
+      "pass": true,
+      "actual": "ship_attached",
+      "expected": "ship_attached",
+      "detail": null
+    },
+    {
+      "name": "cycle_f136_completion_fires_once",
+      "pass": true,
+      "actual": 1,
+      "expected": 1,
+      "detail": null
+    },
+    {
+      "name": "cycle_end_stopped_no_fake_reverse_unload",
+      "pass": true,
+      "actual": true,
+      "expected": true,
+      "detail": null
+    },
+    {
+      "name": "cycle_end_playing_false",
+      "pass": true,
+      "actual": false,
+      "expected": false,
+      "detail": null
+    },
+    {
+      "name": "cycle_scrub_completion_still_1",
+      "pass": true,
+      "actual": 1,
+      "expected": 1,
+      "detail": null
+    },
+    {
+      "name": "cycle_after_reset_f0",
+      "pass": true,
+      "actual": 0,
+      "expected": 0,
+      "detail": null
+    },
+    {
+      "name": "cycle_after_reset_completion_0",
+      "pass": true,
+      "actual": 0,
+      "expected": 0,
+      "detail": null
+    },
+    {
+      "name": "cycle_simDispatchCount_0",
+      "pass": true,
+      "actual": 0,
+      "expected": 0,
+      "detail": null
+    },
+    {
+      "name": "cycle_inventoryDelta_0",
+      "pass": true,
+      "actual": 0,
+      "expected": 0,
+      "detail": null
+    },
+    {
+      "name": "cycle_constructionDelta_0",
+      "pass": true,
+      "actual": 0,
+      "expected": 0,
+      "detail": null
+    },
+    {
+      "name": "cycle_economicGain_0",
+      "pass": true,
+      "actual": 0,
+      "expected": 0,
+      "detail": null
+    },
+    {
+      "name": "cycle_sha_unchanged",
+      "pass": true,
+      "actual": "d6e9b774c64f920b8e4f64715005e52085a1dcc79ee1b4caf1a7b8c732a62ee6",
+      "expected": "d6e9b774c64f920b8e4f64715005e52085a1dcc79ee1b4caf1a7b8c732a62ee6",
+      "detail": null
+    },
+    {
+      "name": "cycle_all_registry_hashes_intact",
+      "pass": true,
+      "actual": true,
+      "expected": true,
+      "detail": null
+    }
+  ]
+}
