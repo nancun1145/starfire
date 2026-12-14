@@ -1,0 +1,1821 @@
+{
+  "schema_version": "1.0.0",
+  "tool": "verify_mounted_station.py",
+  "implementation": "Pure Python 3.12 (stdlib + Pillow only; zero NumPy, zero OpenCV)",
+  "elapsed_s": 1.25,
+  "inputs_resolved": {
+    "h1_dir": "/home/antigravity/work_orbit_h2_compare/exp_orbit_station_h1",
+    "h2a_dir": "/home/antigravity/ref_h2a_443d8d0/exp_orbit_h2a",
+    "h2b_dir": "/home/antigravity/ref_h2b_fe8a59e/exp_orbit_h2b"
+  },
+  "mount_transform_contract": {
+    "fit_json_local_to_station_row_major": [
+      [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0,
+        126.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "matches_h2b_local_to_station_matrix_json": true,
+    "matches_h2a_cowl_swap_interface_json": true,
+    "single_application_translation_m": [
+      0.0,
+      0.0,
+      126.0
+    ],
+    "passed": true
+  },
+  "upstream_sha256_verification": {
+    "all_passed": true,
+    "files": {
+      "h1/station_spec.json": {
+        "path": "/home/antigravity/work_orbit_h2_compare/exp_orbit_station_h1/station_spec.json",
+        "exists": true,
+        "expected_sha256": "6ed289413f5c29c13e3946ac4b74f0609c3b20eee0f1cf3f37892d5b52dd9a4b",
+        "actual_sha256": "6ed289413f5c29c13e3946ac4b74f0609c3b20eee0f1cf3f37892d5b52dd9a4b",
+        "bytes": 13342,
+        "passed": true
+      },
+      "station_v1/station_spec.json": {
+        "path": "/home/antigravity/ref_h2a_443d8d0/exp_orbit_h2a/exchange/station_v1/station_spec.json",
+        "exists": true,
+        "expected_sha256": "6ed289413f5c29c13e3946ac4b74f0609c3b20eee0f1cf3f37892d5b52dd9a4b",
+        "actual_sha256": "6ed289413f5c29c13e3946ac4b74f0609c3b20eee0f1cf3f37892d5b52dd9a4b",
+        "bytes": 13342,
+        "passed": true
+      },
+      "station_v1/freeze.json": {
+        "path": "/home/antigravity/ref_h2a_443d8d0/exp_orbit_h2a/exchange/station_v1/freeze.json",
+        "exists": true,
+        "expected_sha256": "c1dc5880db964c17e4d398329b90a51412e6893952f9fbfd0e3c9034f780d382",
+        "actual_sha256": "c1dc5880db964c17e4d398329b90a51412e6893952f9fbfd0e3c9034f780d382",
+        "bytes": 16077,
+        "passed": true
+      },
+      "cowl_v1/freeze.json": {
+        "path": "/home/antigravity/ref_h2a_443d8d0/exp_orbit_h2a/exchange/cowl_v1/freeze.json",
+        "exists": true,
+        "expected_sha256": "6ea252907e514a5f05ca0e9c7557e25bbc7b36322a757868168fe39400971397",
+        "actual_sha256": "6ea252907e514a5f05ca0e9c7557e25bbc7b36322a757868168fe39400971397",
+        "bytes": 3602,
+        "passed": true
+      },
+      "candidates_v1/freeze.json": {
+        "path": "/home/antigravity/ref_h2b_fe8a59e/exp_orbit_h2b/exchange/candidates_v1/freeze.json",
+        "exists": true,
+        "expected_sha256": "71a710c3ff7a3852ba3b49d9cac7ef49fca1a15294a03a419525415b1046f64e",
+        "actual_sha256": "71a710c3ff7a3852ba3b49d9cac7ef49fca1a15294a03a419525415b1046f64e",
+        "bytes": 11242,
+        "passed": true
+      },
+      "cowl_v1/fit.json": {
+        "path": "/home/antigravity/ref_h2a_443d8d0/exp_orbit_h2a/exchange/cowl_v1/fit.json",
+        "exists": true,
+        "expected_sha256": "f1c728528220f8eaa102d0b2e74ae2c97c812cd6facbe30a6abfcf0b4b03992b",
+        "actual_sha256": "f1c728528220f8eaa102d0b2e74ae2c97c812cd6facbe30a6abfcf0b4b03992b",
+        "bytes": 21101,
+        "passed": true
+      },
+      "candidates_v1/fit_ref.json": {
+        "path": "/home/antigravity/ref_h2b_fe8a59e/exp_orbit_h2b/exchange/candidates_v1/fit_ref.json",
+        "exists": true,
+        "expected_sha256": "f1c728528220f8eaa102d0b2e74ae2c97c812cd6facbe30a6abfcf0b4b03992b",
+        "actual_sha256": "f1c728528220f8eaa102d0b2e74ae2c97c812cd6facbe30a6abfcf0b4b03992b",
+        "bytes": 21101,
+        "passed": true
+      },
+      "station_v1/cowl_v1_fit_ref.json": {
+        "path": "/home/antigravity/ref_h2a_443d8d0/exp_orbit_h2a/exchange/station_v1/cowl_v1_fit_ref.json",
+        "exists": true,
+        "expected_sha256": "f1c728528220f8eaa102d0b2e74ae2c97c812cd6facbe30a6abfcf0b4b03992b",
+        "actual_sha256": "f1c728528220f8eaa102d0b2e74ae2c97c812cd6facbe30a6abfcf0b4b03992b",
+        "bytes": 21101,
+        "passed": true
+      },
+      "cowl_v1/cowl.glb": {
+        "path": "/home/antigravity/ref_h2a_443d8d0/exp_orbit_h2a/exchange/cowl_v1/cowl.glb",
+        "exists": true,
+        "expected_sha256": "af4f6fc204e9a0fdd6b6dac0f7602fa11288a4d5090876bb40fa76c5f578b9b3",
+        "actual_sha256": "af4f6fc204e9a0fdd6b6dac0f7602fa11288a4d5090876bb40fa76c5f578b9b3",
+        "bytes": 1997160,
+        "passed": true
+      },
+      "station_v1/assets/meshes/cowl_replaceable_v1.glb": {
+        "path": "/home/antigravity/ref_h2a_443d8d0/exp_orbit_h2a/exchange/station_v1/assets/meshes/cowl_replaceable_v1.glb",
+        "exists": true,
+        "expected_sha256": "af4f6fc204e9a0fdd6b6dac0f7602fa11288a4d5090876bb40fa76c5f578b9b3",
+        "actual_sha256": "af4f6fc204e9a0fdd6b6dac0f7602fa11288a4d5090876bb40fa76c5f578b9b3",
+        "bytes": 1997160,
+        "passed": true
+      },
+      "candidates_v1/P_cowl_v1.glb": {
+        "path": "/home/antigravity/ref_h2b_fe8a59e/exp_orbit_h2b/exchange/candidates_v1/P_cowl_v1.glb",
+        "exists": true,
+        "expected_sha256": "af4f6fc204e9a0fdd6b6dac0f7602fa11288a4d5090876bb40fa76c5f578b9b3",
+        "actual_sha256": "af4f6fc204e9a0fdd6b6dac0f7602fa11288a4d5090876bb40fa76c5f578b9b3",
+        "bytes": 1997160,
+        "passed": true
+      },
+      "candidates_v1/R_manual.glb": {
+        "path": "/home/antigravity/ref_h2b_fe8a59e/exp_orbit_h2b/exchange/candidates_v1/R_manual.glb",
+        "exists": true,
+        "expected_sha256": "0fd5dfeedd0ac865119105fca3d889914c197cf1caffccb45a8f385365eb6678",
+        "actual_sha256": "0fd5dfeedd0ac865119105fca3d889914c197cf1caffccb45a8f385365eb6678",
+        "bytes": 2905372,
+        "passed": true
+      },
+      "candidates_v1/R_transfer.glb": {
+        "path": "/home/antigravity/ref_h2b_fe8a59e/exp_orbit_h2b/exchange/candidates_v1/R_transfer.glb",
+        "exists": true,
+        "expected_sha256": "49933bff17a33c1496f9cf3007f94ae4db958315e3b73303779c825ed1599802",
+        "actual_sha256": "49933bff17a33c1496f9cf3007f94ae4db958315e3b73303779c825ed1599802",
+        "bytes": 2438036,
+        "passed": true
+      },
+      "candidates_v1/G_cleaned.glb": {
+        "path": "/home/antigravity/ref_h2b_fe8a59e/exp_orbit_h2b/exchange/candidates_v1/G_cleaned.glb",
+        "exists": true,
+        "expected_sha256": "70fad8b59fd51c55cf58159e4cc463ad9ebef7424823a12734707e2df83f29d5",
+        "actual_sha256": "70fad8b59fd51c55cf58159e4cc463ad9ebef7424823a12734707e2df83f29d5",
+        "bytes": 2584224,
+        "passed": true
+      },
+      "candidates_v1/counterexamples/err_encroach_liner_15_8m.glb": {
+        "path": "/home/antigravity/ref_h2b_fe8a59e/exp_orbit_h2b/exchange/candidates_v1/counterexamples/err_encroach_liner_15_8m.glb",
+        "exists": true,
+        "expected_sha256": "424ebb198112e4a5c38c9f9784a87863db397305308bcdc48d6f95f12989851e",
+        "actual_sha256": "424ebb198112e4a5c38c9f9784a87863db397305308bcdc48d6f95f12989851e",
+        "bytes": 5692,
+        "passed": true
+      },
+      "station_v1/assets/meshes/hub_fixed_body_formal.glb": {
+        "path": "/home/antigravity/ref_h2a_443d8d0/exp_orbit_h2a/exchange/station_v1/assets/meshes/hub_fixed_body_formal.glb",
+        "exists": true,
+        "expected_sha256": "26043dec21ce8265af560768b212d09c11afea04625f97e7d817be0d2cd10f83",
+        "actual_sha256": "26043dec21ce8265af560768b212d09c11afea04625f97e7d817be0d2cd10f83",
+        "bytes": 3973964,
+        "passed": true
+      },
+      "station_v1/assets/meshes/cargo_shuttle_formal.glb": {
+        "path": "/home/antigravity/ref_h2a_443d8d0/exp_orbit_h2a/exchange/station_v1/assets/meshes/cargo_shuttle_formal.glb",
+        "exists": true,
+        "expected_sha256": "0a9162551e4a2bb30e86f6ec4a97c20dc7722af0e5573d14aabcd306082853ac",
+        "actual_sha256": "0a9162551e4a2bb30e86f6ec4a97c20dc7722af0e5573d14aabcd306082853ac",
+        "bytes": 3235532,
+        "passed": true
+      },
+      "cowl_v1/shuttle_collision_ref.glb": {
+        "path": "/home/antigravity/ref_h2a_443d8d0/exp_orbit_h2a/exchange/cowl_v1/shuttle_collision_ref.glb",
+        "exists": true,
+        "expected_sha256": "0a9162551e4a2bb30e86f6ec4a97c20dc7722af0e5573d14aabcd306082853ac",
+        "actual_sha256": "0a9162551e4a2bb30e86f6ec4a97c20dc7722af0e5573d14aabcd306082853ac",
+        "bytes": 3235532,
+        "passed": true
+      },
+      "station_v1/assets/meshes/cargo_pod_formal.glb": {
+        "path": "/home/antigravity/ref_h2a_443d8d0/exp_orbit_h2a/exchange/station_v1/assets/meshes/cargo_pod_formal.glb",
+        "exists": true,
+        "expected_sha256": "9b7f3c9f52c96a36824047d2be4967b4b062783ad5cae25361f3f0a6f9475951",
+        "actual_sha256": "9b7f3c9f52c96a36824047d2be4967b4b062783ad5cae25361f3f0a6f9475951",
+        "bytes": 3018852,
+        "passed": true
+      },
+      "station_v1/assets/meshes/habitat_ring_formal.glb": {
+        "path": "/home/antigravity/ref_h2a_443d8d0/exp_orbit_h2a/exchange/station_v1/assets/meshes/habitat_ring_formal.glb",
+        "exists": true,
+        "expected_sha256": "f4c9e5341847009472b1e21e7078321142797b56274458662c471dd502bedcd9",
+        "actual_sha256": "f4c9e5341847009472b1e21e7078321142797b56274458662c471dd502bedcd9",
+        "bytes": 7206208,
+        "passed": true
+      },
+      "station_v1/assets/meshes/habitat_ring_lod1.glb": {
+        "path": "/home/antigravity/ref_h2a_443d8d0/exp_orbit_h2a/exchange/station_v1/assets/meshes/habitat_ring_lod1.glb",
+        "exists": true,
+        "expected_sha256": "d03ede59c44ae64a8ee23a594ececd985d8b92ef6a3352ca90f0c61dcc12f947",
+        "actual_sha256": "d03ede59c44ae64a8ee23a594ececd985d8b92ef6a3352ca90f0c61dcc12f947",
+        "bytes": 4008340,
+        "passed": true
+      },
+      "h1/assets/meshes/fixed_occluder_proxy.glb": {
+        "path": "/home/antigravity/work_orbit_h2_compare/exp_orbit_station_h1/assets/meshes/fixed_occluder_proxy.glb",
+        "exists": true,
+        "expected_sha256": "a5c4007e968d4d3af6be6866ab9795cbc6f152331a13cd07c73b0a2572c6c8c9",
+        "actual_sha256": "a5c4007e968d4d3af6be6866ab9795cbc6f152331a13cd07c73b0a2572c6c8c9",
+        "bytes": 546656,
+        "passed": true
+      }
+    },
+    "freeze_manifests": {
+      "cowl_v1": {
+        "path": "/home/antigravity/ref_h2a_443d8d0/exp_orbit_h2a/exchange/cowl_v1/freeze.json",
+        "expected_sha256": "6ea252907e514a5f05ca0e9c7557e25bbc7b36322a757868168fe39400971397",
+        "actual_sha256": "6ea252907e514a5f05ca0e9c7557e25bbc7b36322a757868168fe39400971397",
+        "freeze_sha256_match": true,
+        "manifest_files_checked": 10,
+        "manifest_files_passed": 10,
+        "manifest_mismatches": [],
+        "passed": true
+      },
+      "station_v1": {
+        "path": "/home/antigravity/ref_h2a_443d8d0/exp_orbit_h2a/exchange/station_v1/freeze.json",
+        "expected_sha256": "c1dc5880db964c17e4d398329b90a51412e6893952f9fbfd0e3c9034f780d382",
+        "actual_sha256": "c1dc5880db964c17e4d398329b90a51412e6893952f9fbfd0e3c9034f780d382",
+        "freeze_sha256_match": true,
+        "manifest_files_checked": 62,
+        "manifest_files_passed": 62,
+        "manifest_mismatches": [],
+        "passed": true
+      },
+      "candidates_v1": {
+        "path": "/home/antigravity/ref_h2b_fe8a59e/exp_orbit_h2b/exchange/candidates_v1/freeze.json",
+        "expected_sha256": "71a710c3ff7a3852ba3b49d9cac7ef49fca1a15294a03a419525415b1046f64e",
+        "actual_sha256": "71a710c3ff7a3852ba3b49d9cac7ef49fca1a15294a03a419525415b1046f64e",
+        "freeze_sha256_match": true,
+        "manifest_files_checked": 38,
+        "manifest_files_passed": 38,
+        "manifest_mismatches": [],
+        "passed": true
+      }
+    }
+  },
+  "geometry_parity_proof": {
+    "hashes_by_candidate": {
+      "P_cowl_v1_03": {
+        "file_sha256": "af4f6fc204e9a0fdd6b6dac0f7602fa11288a4d5090876bb40fa76c5f578b9b3",
+        "position_sha256": "c5b5227e54d7037489bfc6c218c2beff32c01a2fdfd277af7cbdeb593ee94fcf",
+        "index_sha256": "cda2eb643f4d7e76343990373b56ac7a6b439e6c0bb5adea703d79b9b832efbc",
+        "uv0_sha256": "34e9c712e872846a82a14b551030c6652f40e8843260f718ddbfff3474fdcd0c",
+        "node_matrices_sha256": "5998e9d1dd9bf48af6af87a1ef8c7783b818ac8329637ada08cc5fb329042376"
+      },
+      "P_cowl_v1_candidates": {
+        "file_sha256": "af4f6fc204e9a0fdd6b6dac0f7602fa11288a4d5090876bb40fa76c5f578b9b3",
+        "position_sha256": "c5b5227e54d7037489bfc6c218c2beff32c01a2fdfd277af7cbdeb593ee94fcf",
+        "index_sha256": "cda2eb643f4d7e76343990373b56ac7a6b439e6c0bb5adea703d79b9b832efbc",
+        "uv0_sha256": "34e9c712e872846a82a14b551030c6652f40e8843260f718ddbfff3474fdcd0c",
+        "node_matrices_sha256": "5998e9d1dd9bf48af6af87a1ef8c7783b818ac8329637ada08cc5fb329042376"
+      },
+      "R_manual": {
+        "file_sha256": "0fd5dfeedd0ac865119105fca3d889914c197cf1caffccb45a8f385365eb6678",
+        "position_sha256": "c5b5227e54d7037489bfc6c218c2beff32c01a2fdfd277af7cbdeb593ee94fcf",
+        "index_sha256": "cda2eb643f4d7e76343990373b56ac7a6b439e6c0bb5adea703d79b9b832efbc",
+        "uv0_sha256": "34e9c712e872846a82a14b551030c6652f40e8843260f718ddbfff3474fdcd0c",
+        "node_matrices_sha256": "5998e9d1dd9bf48af6af87a1ef8c7783b818ac8329637ada08cc5fb329042376"
+      },
+      "R_transfer": {
+        "file_sha256": "49933bff17a33c1496f9cf3007f94ae4db958315e3b73303779c825ed1599802",
+        "position_sha256": "c5b5227e54d7037489bfc6c218c2beff32c01a2fdfd277af7cbdeb593ee94fcf",
+        "index_sha256": "cda2eb643f4d7e76343990373b56ac7a6b439e6c0bb5adea703d79b9b832efbc",
+        "uv0_sha256": "34e9c712e872846a82a14b551030c6652f40e8843260f718ddbfff3474fdcd0c",
+        "node_matrices_sha256": "5998e9d1dd9bf48af6af87a1ef8c7783b818ac8329637ada08cc5fb329042376"
+      },
+      "G_cleaned": {
+        "file_sha256": "70fad8b59fd51c55cf58159e4cc463ad9ebef7424823a12734707e2df83f29d5",
+        "position_sha256": "ca1536a718d6eb24d33390b3d133bc1969febfa30bd84bf89b47c50551b54d40",
+        "index_sha256": "3de8a45a7cd13fb201c233f4edffe9be12e2228cf421caa1c2362b4b724b947f",
+        "uv0_sha256": "054a4d5f3f3f98b195f56bb819e5f75be6fbdbb48f9184bffd2bbc5eec0f7271",
+        "node_matrices_sha256": "5998e9d1dd9bf48af6af87a1ef8c7783b818ac8329637ada08cc5fb329042376"
+      }
+    },
+    "assertions": {
+      "P_03_byte_equals_P_candidates": true,
+      "P_equals_R_manual_position": true,
+      "P_equals_R_manual_index": true,
+      "P_equals_R_manual_uv0": true,
+      "P_equals_R_manual_node_matrices": true,
+      "P_equals_R_transfer_position": true,
+      "P_equals_R_transfer_index": true,
+      "P_equals_R_transfer_uv0": true,
+      "P_equals_R_transfer_node_matrices": true,
+      "P_equals_R_manual_equals_R_transfer_all_geometry_uv_transforms": true,
+      "G_cleaned_differs_from_P_position": true,
+      "G_cleaned_differs_from_P_index": true,
+      "G_cleaned_differs_from_P_uv0": true,
+      "G_cleaned_differs_from_P": true
+    },
+    "passed": true
+  },
+  "shuttle_swept_envelope": {
+    "method": "Exact pure-Python Fritsch-Carlson PCHIP (63 samples across t=6.0..9.1 s, matches station_math.js)",
+    "shuttle_glb_sha256": "0a9162551e4a2bb30e86f6ec4a97c20dc7722af0e5573d14aabcd306082853ac",
+    "shuttle_local_max_r_xy_m": 9.9415,
+    "shuttle_local_z_span_m": [
+      -22.0,
+      22.0
+    ],
+    "t_range_s": [
+      6.0,
+      9.1
+    ],
+    "sample_count": 63,
+    "swept_max_r_inside_bay_m": 9.9415,
+    "swept_max_r_at_mouth_m": 9.9415,
+    "swept_deepest_nose_z_m": 118.0,
+    "fit_json_prose_conservative_r_m": 10.52,
+    "prose_minus_measured_delta_m": 0.5785
+  },
+  "mounted_cowls": {
+    "P": {
+      "label": "P (cowl_v1/cowl.glb == P_cowl_v1.glb)",
+      "file": "/home/antigravity/ref_h2b_fe8a59e/exp_orbit_h2b/exchange/candidates_v1/P_cowl_v1.glb",
+      "file_bytes": 1997160,
+      "file_sha256": "af4f6fc204e9a0fdd6b6dac0f7602fa11288a4d5090876bb40fa76c5f578b9b3",
+      "applied_transform": {
+        "source": "fit.json:transform.local_to_station_row_major (applied ONCE)",
+        "row_major": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            126.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      },
+      "bbox_station_m": {
+        "min": [
+          -23.2731,
+          -23.2731,
+          126.0
+        ],
+        "max": [
+          23.2731,
+          23.2731,
+          158.0
+        ]
+      },
+      "max_outer_r_m": 24.2,
+      "band_tri_count": 592,
+      "fit_errors": {
+        "xy_center_offset_m": 0.0,
+        "aft_centroid_xy_err_m": 0.0,
+        "fore_centroid_xy_err_m": 0.0,
+        "axis_tilt_deg": 0.0,
+        "z_rear_err_m": 0.0,
+        "z_front_err_m": 0.0
+      },
+      "clearance_m": {
+        "nominal_bore_radius_m": 14.5,
+        "hub_outer_liner_measured_flat_r_m": 15.95,
+        "hub_outer_liner_spec_flat_r_m": 15.95,
+        "cowl_hard_floor_radius_m": 16.0,
+        "cowl_design_inner_radius_m": 16.2,
+        "min_vertex_radius_m": 17.0452,
+        "exact_min_face_to_axis_m": 16.2,
+        "min_face_tri_idx": 352,
+        "radial_clearance_over_hub_liner_m": 0.25,
+        "hub_octagonal_liner_intersect_tris": 0,
+        "radial_clearance_over_bore_m": 1.7,
+        "shuttle_swept_max_r_exact_pchip_m": 9.9415,
+        "shuttle_clearance_exact_pchip_m": 6.2585,
+        "shuttle_swept_max_r_prose_conservative_m": 10.52,
+        "shuttle_clearance_prose_conservative_m": 5.68,
+        "axial_bore_ray_count": 41,
+        "axial_bore_ray_hits_count": 0,
+        "axial_bore_ray_hits_sample": []
+      },
+      "interface_and_collision": {
+        "cargo_pod_z_span_m": [
+          71.775,
+          104.225
+        ],
+        "cargo_pod_aabb_overlap": false,
+        "cargo_pod_axial_gap_m": 21.775,
+        "cargo_pod_min_aabb_dist_3d_m": 21.775,
+        "rear_hub_keepout_z_max_m": 125.6,
+        "rear_hub_intruding_verts": 0,
+        "rear_hub_intruding_tris": 0,
+        "rear_hub_axial_clearance_m": 0.4
+      },
+      "topology": {
+        "triangles": 592,
+        "vertices": 1776,
+        "welded_vertices": 360,
+        "connected_components": 33,
+        "top_component_vertex_counts": [
+          104,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8
+        ],
+        "degenerate_tris": 0,
+        "non_manifold_edges": 0,
+        "open_boundary_edges": 0,
+        "signed_volume_m3": 15916.49
+      },
+      "uv_and_pbr": {
+        "has_uv0": true,
+        "has_tangent": true,
+        "has_color0": true,
+        "has_part_id": true,
+        "has_baseColorTexture": true,
+        "has_metallicRoughnessTexture": true,
+        "has_normalTexture": true,
+        "has_emissiveTexture": true,
+        "texture_count": 10,
+        "image_count": 10,
+        "pillow_verified_images": 10,
+        "pillow_corrupt_images": 0,
+        "image_resolutions": [
+          "1024x1024",
+          "256x256"
+        ],
+        "material_names": [
+          "mat_cowl_ceramic",
+          "mat_cowl_graphite",
+          "mat_cowl_beacon"
+        ],
+        "uv_u_span": 0.96,
+        "uv_v_span": 0.927,
+        "uv_total_area": 1.178,
+        "uv_degenerate_tris": 0,
+        "uv_collapsed_ratio": 0.0,
+        "uv_flipped_ratio": 0.0541,
+        "uv_oob_verts": 0,
+        "missing_formal_material_slots": []
+      },
+      "geometry_hashes": {
+        "position_sha256": "c5b5227e54d7037489bfc6c218c2beff32c01a2fdfd277af7cbdeb593ee94fcf",
+        "index_sha256": "cda2eb643f4d7e76343990373b56ac7a6b439e6c0bb5adea703d79b9b832efbc",
+        "uv0_sha256": "34e9c712e872846a82a14b551030c6652f40e8843260f718ddbfff3474fdcd0c",
+        "node_matrices_sha256": "5998e9d1dd9bf48af6af87a1ef8c7783b818ac8329637ada08cc5fb329042376"
+      },
+      "integrity": {
+        "buffer_view_errors": [],
+        "index_errors": [],
+        "non_finite_positions": 0,
+        "non_finite_normals": 0,
+        "max_normal_len_err": 0.0,
+        "max_tangent_orth_err": 0.0
+      },
+      "pass": true,
+      "status": "PASS",
+      "failures": [],
+      "warnings": []
+    },
+    "R_manual": {
+      "label": "R_manual",
+      "file": "/home/antigravity/ref_h2b_fe8a59e/exp_orbit_h2b/exchange/candidates_v1/R_manual.glb",
+      "file_bytes": 2905372,
+      "file_sha256": "0fd5dfeedd0ac865119105fca3d889914c197cf1caffccb45a8f385365eb6678",
+      "applied_transform": {
+        "source": "fit.json:transform.local_to_station_row_major (applied ONCE)",
+        "row_major": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            126.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      },
+      "bbox_station_m": {
+        "min": [
+          -23.2731,
+          -23.2731,
+          126.0
+        ],
+        "max": [
+          23.2731,
+          23.2731,
+          158.0
+        ]
+      },
+      "max_outer_r_m": 24.2,
+      "band_tri_count": 592,
+      "fit_errors": {
+        "xy_center_offset_m": 0.0,
+        "aft_centroid_xy_err_m": 0.0,
+        "fore_centroid_xy_err_m": 0.0,
+        "axis_tilt_deg": 0.0,
+        "z_rear_err_m": 0.0,
+        "z_front_err_m": 0.0
+      },
+      "clearance_m": {
+        "nominal_bore_radius_m": 14.5,
+        "hub_outer_liner_measured_flat_r_m": 15.95,
+        "hub_outer_liner_spec_flat_r_m": 15.95,
+        "cowl_hard_floor_radius_m": 16.0,
+        "cowl_design_inner_radius_m": 16.2,
+        "min_vertex_radius_m": 17.0452,
+        "exact_min_face_to_axis_m": 16.2,
+        "min_face_tri_idx": 352,
+        "radial_clearance_over_hub_liner_m": 0.25,
+        "hub_octagonal_liner_intersect_tris": 0,
+        "radial_clearance_over_bore_m": 1.7,
+        "shuttle_swept_max_r_exact_pchip_m": 9.9415,
+        "shuttle_clearance_exact_pchip_m": 6.2585,
+        "shuttle_swept_max_r_prose_conservative_m": 10.52,
+        "shuttle_clearance_prose_conservative_m": 5.68,
+        "axial_bore_ray_count": 41,
+        "axial_bore_ray_hits_count": 0,
+        "axial_bore_ray_hits_sample": []
+      },
+      "interface_and_collision": {
+        "cargo_pod_z_span_m": [
+          71.775,
+          104.225
+        ],
+        "cargo_pod_aabb_overlap": false,
+        "cargo_pod_axial_gap_m": 21.775,
+        "cargo_pod_min_aabb_dist_3d_m": 21.775,
+        "rear_hub_keepout_z_max_m": 125.6,
+        "rear_hub_intruding_verts": 0,
+        "rear_hub_intruding_tris": 0,
+        "rear_hub_axial_clearance_m": 0.4
+      },
+      "topology": {
+        "triangles": 592,
+        "vertices": 1776,
+        "welded_vertices": 360,
+        "connected_components": 33,
+        "top_component_vertex_counts": [
+          104,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8
+        ],
+        "degenerate_tris": 0,
+        "non_manifold_edges": 0,
+        "open_boundary_edges": 0,
+        "signed_volume_m3": 15916.49
+      },
+      "uv_and_pbr": {
+        "has_uv0": true,
+        "has_tangent": true,
+        "has_color0": true,
+        "has_part_id": true,
+        "has_baseColorTexture": true,
+        "has_metallicRoughnessTexture": true,
+        "has_normalTexture": true,
+        "has_emissiveTexture": true,
+        "texture_count": 10,
+        "image_count": 10,
+        "pillow_verified_images": 10,
+        "pillow_corrupt_images": 0,
+        "image_resolutions": [
+          "1024x1024",
+          "256x256"
+        ],
+        "material_names": [
+          "mat_cowl_ceramic",
+          "mat_cowl_graphite",
+          "mat_cowl_beacon"
+        ],
+        "uv_u_span": 0.96,
+        "uv_v_span": 0.927,
+        "uv_total_area": 1.178,
+        "uv_degenerate_tris": 0,
+        "uv_collapsed_ratio": 0.0,
+        "uv_flipped_ratio": 0.0541,
+        "uv_oob_verts": 0,
+        "missing_formal_material_slots": []
+      },
+      "geometry_hashes": {
+        "position_sha256": "c5b5227e54d7037489bfc6c218c2beff32c01a2fdfd277af7cbdeb593ee94fcf",
+        "index_sha256": "cda2eb643f4d7e76343990373b56ac7a6b439e6c0bb5adea703d79b9b832efbc",
+        "uv0_sha256": "34e9c712e872846a82a14b551030c6652f40e8843260f718ddbfff3474fdcd0c",
+        "node_matrices_sha256": "5998e9d1dd9bf48af6af87a1ef8c7783b818ac8329637ada08cc5fb329042376"
+      },
+      "integrity": {
+        "buffer_view_errors": [],
+        "index_errors": [],
+        "non_finite_positions": 0,
+        "non_finite_normals": 0,
+        "max_normal_len_err": 0.0,
+        "max_tangent_orth_err": 0.0
+      },
+      "pass": true,
+      "status": "PASS",
+      "failures": [],
+      "warnings": []
+    },
+    "R_transfer": {
+      "label": "R_transfer",
+      "file": "/home/antigravity/ref_h2b_fe8a59e/exp_orbit_h2b/exchange/candidates_v1/R_transfer.glb",
+      "file_bytes": 2438036,
+      "file_sha256": "49933bff17a33c1496f9cf3007f94ae4db958315e3b73303779c825ed1599802",
+      "applied_transform": {
+        "source": "fit.json:transform.local_to_station_row_major (applied ONCE)",
+        "row_major": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            126.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      },
+      "bbox_station_m": {
+        "min": [
+          -23.2731,
+          -23.2731,
+          126.0
+        ],
+        "max": [
+          23.2731,
+          23.2731,
+          158.0
+        ]
+      },
+      "max_outer_r_m": 24.2,
+      "band_tri_count": 592,
+      "fit_errors": {
+        "xy_center_offset_m": 0.0,
+        "aft_centroid_xy_err_m": 0.0,
+        "fore_centroid_xy_err_m": 0.0,
+        "axis_tilt_deg": 0.0,
+        "z_rear_err_m": 0.0,
+        "z_front_err_m": 0.0
+      },
+      "clearance_m": {
+        "nominal_bore_radius_m": 14.5,
+        "hub_outer_liner_measured_flat_r_m": 15.95,
+        "hub_outer_liner_spec_flat_r_m": 15.95,
+        "cowl_hard_floor_radius_m": 16.0,
+        "cowl_design_inner_radius_m": 16.2,
+        "min_vertex_radius_m": 17.0452,
+        "exact_min_face_to_axis_m": 16.2,
+        "min_face_tri_idx": 352,
+        "radial_clearance_over_hub_liner_m": 0.25,
+        "hub_octagonal_liner_intersect_tris": 0,
+        "radial_clearance_over_bore_m": 1.7,
+        "shuttle_swept_max_r_exact_pchip_m": 9.9415,
+        "shuttle_clearance_exact_pchip_m": 6.2585,
+        "shuttle_swept_max_r_prose_conservative_m": 10.52,
+        "shuttle_clearance_prose_conservative_m": 5.68,
+        "axial_bore_ray_count": 41,
+        "axial_bore_ray_hits_count": 0,
+        "axial_bore_ray_hits_sample": []
+      },
+      "interface_and_collision": {
+        "cargo_pod_z_span_m": [
+          71.775,
+          104.225
+        ],
+        "cargo_pod_aabb_overlap": false,
+        "cargo_pod_axial_gap_m": 21.775,
+        "cargo_pod_min_aabb_dist_3d_m": 21.775,
+        "rear_hub_keepout_z_max_m": 125.6,
+        "rear_hub_intruding_verts": 0,
+        "rear_hub_intruding_tris": 0,
+        "rear_hub_axial_clearance_m": 0.4
+      },
+      "topology": {
+        "triangles": 592,
+        "vertices": 1776,
+        "welded_vertices": 360,
+        "connected_components": 33,
+        "top_component_vertex_counts": [
+          104,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8
+        ],
+        "degenerate_tris": 0,
+        "non_manifold_edges": 0,
+        "open_boundary_edges": 0,
+        "signed_volume_m3": 15916.49
+      },
+      "uv_and_pbr": {
+        "has_uv0": true,
+        "has_tangent": true,
+        "has_color0": true,
+        "has_part_id": true,
+        "has_baseColorTexture": true,
+        "has_metallicRoughnessTexture": true,
+        "has_normalTexture": true,
+        "has_emissiveTexture": true,
+        "texture_count": 10,
+        "image_count": 10,
+        "pillow_verified_images": 10,
+        "pillow_corrupt_images": 0,
+        "image_resolutions": [
+          "1024x1024",
+          "256x256"
+        ],
+        "material_names": [
+          "mat_cowl_ceramic",
+          "mat_cowl_graphite",
+          "mat_cowl_beacon"
+        ],
+        "uv_u_span": 0.96,
+        "uv_v_span": 0.927,
+        "uv_total_area": 1.178,
+        "uv_degenerate_tris": 0,
+        "uv_collapsed_ratio": 0.0,
+        "uv_flipped_ratio": 0.0541,
+        "uv_oob_verts": 0,
+        "missing_formal_material_slots": []
+      },
+      "geometry_hashes": {
+        "position_sha256": "c5b5227e54d7037489bfc6c218c2beff32c01a2fdfd277af7cbdeb593ee94fcf",
+        "index_sha256": "cda2eb643f4d7e76343990373b56ac7a6b439e6c0bb5adea703d79b9b832efbc",
+        "uv0_sha256": "34e9c712e872846a82a14b551030c6652f40e8843260f718ddbfff3474fdcd0c",
+        "node_matrices_sha256": "5998e9d1dd9bf48af6af87a1ef8c7783b818ac8329637ada08cc5fb329042376"
+      },
+      "integrity": {
+        "buffer_view_errors": [],
+        "index_errors": [],
+        "non_finite_positions": 0,
+        "non_finite_normals": 0,
+        "max_normal_len_err": 0.0,
+        "max_tangent_orth_err": 0.0
+      },
+      "pass": true,
+      "status": "PASS",
+      "failures": [],
+      "warnings": []
+    },
+    "G_cleaned": {
+      "label": "G_cleaned",
+      "file": "/home/antigravity/ref_h2b_fe8a59e/exp_orbit_h2b/exchange/candidates_v1/G_cleaned.glb",
+      "file_bytes": 2584224,
+      "file_sha256": "70fad8b59fd51c55cf58159e4cc463ad9ebef7424823a12734707e2df83f29d5",
+      "applied_transform": {
+        "source": "fit.json:transform.local_to_station_row_major (applied ONCE)",
+        "row_major": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            126.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      },
+      "bbox_station_m": {
+        "min": [
+          -22.8531,
+          -22.7754,
+          126.0
+        ],
+        "max": [
+          22.8216,
+          22.7688,
+          158.0
+        ]
+      },
+      "max_outer_r_m": 24.735,
+      "band_tri_count": 8448,
+      "fit_errors": {
+        "xy_center_offset_m": 0.0161,
+        "aft_centroid_xy_err_m": 0.2365,
+        "fore_centroid_xy_err_m": 0.2866,
+        "axis_tilt_deg": 0.2391,
+        "z_rear_err_m": 0.0,
+        "z_front_err_m": 0.0
+      },
+      "clearance_m": {
+        "nominal_bore_radius_m": 14.5,
+        "hub_outer_liner_measured_flat_r_m": 15.95,
+        "hub_outer_liner_spec_flat_r_m": 15.95,
+        "cowl_hard_floor_radius_m": 16.0,
+        "cowl_design_inner_radius_m": 16.2,
+        "min_vertex_radius_m": 16.2,
+        "exact_min_face_to_axis_m": 16.2,
+        "min_face_tri_idx": 6376,
+        "radial_clearance_over_hub_liner_m": 0.25,
+        "hub_octagonal_liner_intersect_tris": 0,
+        "radial_clearance_over_bore_m": 1.7,
+        "shuttle_swept_max_r_exact_pchip_m": 9.9415,
+        "shuttle_clearance_exact_pchip_m": 6.2585,
+        "shuttle_swept_max_r_prose_conservative_m": 10.52,
+        "shuttle_clearance_prose_conservative_m": 5.68,
+        "axial_bore_ray_count": 41,
+        "axial_bore_ray_hits_count": 0,
+        "axial_bore_ray_hits_sample": []
+      },
+      "interface_and_collision": {
+        "cargo_pod_z_span_m": [
+          71.775,
+          104.225
+        ],
+        "cargo_pod_aabb_overlap": false,
+        "cargo_pod_axial_gap_m": 21.775,
+        "cargo_pod_min_aabb_dist_3d_m": 21.775,
+        "rear_hub_keepout_z_max_m": 125.6,
+        "rear_hub_intruding_verts": 0,
+        "rear_hub_intruding_tris": 0,
+        "rear_hub_axial_clearance_m": 0.4
+      },
+      "topology": {
+        "triangles": 8448,
+        "vertices": 4884,
+        "welded_vertices": 4224,
+        "connected_components": 1,
+        "top_component_vertex_counts": [
+          4224
+        ],
+        "degenerate_tris": 0,
+        "non_manifold_edges": 0,
+        "open_boundary_edges": 0,
+        "signed_volume_m3": 23789.23
+      },
+      "uv_and_pbr": {
+        "has_uv0": true,
+        "has_tangent": true,
+        "has_color0": false,
+        "has_part_id": true,
+        "has_baseColorTexture": true,
+        "has_metallicRoughnessTexture": true,
+        "has_normalTexture": true,
+        "has_emissiveTexture": true,
+        "texture_count": 7,
+        "image_count": 7,
+        "pillow_verified_images": 7,
+        "pillow_corrupt_images": 0,
+        "image_resolutions": [
+          "1024x1024",
+          "256x256"
+        ],
+        "material_names": [
+          "mat_cowl_ceramic",
+          "mat_cowl_graphite",
+          "mat_cowl_beacon"
+        ],
+        "uv_u_span": 0.97,
+        "uv_v_span": 0.97,
+        "uv_total_area": 0.8827,
+        "uv_degenerate_tris": 0,
+        "uv_collapsed_ratio": 0.0,
+        "uv_flipped_ratio": 0.1818,
+        "uv_oob_verts": 0,
+        "missing_formal_material_slots": []
+      },
+      "geometry_hashes": {
+        "position_sha256": "ca1536a718d6eb24d33390b3d133bc1969febfa30bd84bf89b47c50551b54d40",
+        "index_sha256": "3de8a45a7cd13fb201c233f4edffe9be12e2228cf421caa1c2362b4b724b947f",
+        "uv0_sha256": "054a4d5f3f3f98b195f56bb819e5f75be6fbdbb48f9184bffd2bbc5eec0f7271",
+        "node_matrices_sha256": "5998e9d1dd9bf48af6af87a1ef8c7783b818ac8329637ada08cc5fb329042376"
+      },
+      "integrity": {
+        "buffer_view_errors": [],
+        "index_errors": [],
+        "non_finite_positions": 0,
+        "non_finite_normals": 0,
+        "max_normal_len_err": 0.0,
+        "max_tangent_orth_err": 0.0
+      },
+      "pass": true,
+      "status": "PASS",
+      "failures": [],
+      "warnings": []
+    }
+  },
+  "station_meshes": {
+    "hub_fixed_body_formal": {
+      "label": "hub_fixed_body_formal",
+      "file": "/home/antigravity/ref_h2a_443d8d0/exp_orbit_h2a/exchange/station_v1/assets/meshes/hub_fixed_body_formal.glb",
+      "file_bytes": 3973964,
+      "file_sha256": "26043dec21ce8265af560768b212d09c11afea04625f97e7d817be0d2cd10f83",
+      "triangles": 5204,
+      "vertices": 15612,
+      "bbox_station_m": {
+        "min": [
+          -63.9026,
+          -109.4589,
+          -195.0
+        ],
+        "max": [
+          75.0795,
+          155.9741,
+          157.4
+        ]
+      },
+      "bore_audit_z_range_m": [
+        115.5,
+        158.0
+      ],
+      "bore_band_tri_count": 352,
+      "bore_min_vertex_radius_m": 14.5386,
+      "bore_exact_min_face_to_axis_m": 14.53,
+      "bore_min_face_tri_idx": 5013,
+      "fore_z126_158_exact_min_face_r_m": 14.53,
+      "axial_bore_ray_count": 41,
+      "axial_bore_plug_hits_count": 0,
+      "axial_bore_plug_hit_z_levels_m": [],
+      "axial_bore_plug_hits_sample": [],
+      "shuttle_clearance_exact_pchip_m": 4.5885,
+      "rear_bulkhead_z115_tris": 8,
+      "rear_bulkhead_nose_clearance_m": 3.0,
+      "outer_structural_liner_barrel": {
+        "measured_flat_inradius_m": 15.95,
+        "measured_corner_circumradius_m": 17.2642,
+        "fore_end_z_m": 157.4
+      },
+      "bearing_stator_max_r_m": 26.0,
+      "radiator_wings_max_z_m": -124.3245,
+      "pbr_channels": {
+        "has_baseColorTexture": true,
+        "has_metallicRoughnessTexture": true,
+        "has_normalTexture": true,
+        "has_emissiveTexture": true,
+        "texture_count": 13,
+        "image_count": 13,
+        "pillow_verified_images": 13,
+        "pillow_corrupt_images": 0,
+        "image_resolutions": [
+          "1024x1024",
+          "256x256"
+        ],
+        "material_names": [
+          "mat_hub_ceramic",
+          "mat_hub_graphite",
+          "mat_hub_ochre",
+          "mat_hub_emissive"
+        ]
+      },
+      "geometry_hashes": {
+        "position_sha256": "ed35b232bb597f0fef2b6d33bc4bbef844046f1dbbcc63f5ff05fb31f46a24a5",
+        "index_sha256": "7a442eba2a66c89c91cddd0cdcd263ed895c9ce3278ccd703fd2a47cbc73df13",
+        "uv0_sha256": "de99b7b770d313d6c6fb259b71c22dcabb76744cc6a3e21dd61d579ccb117450",
+        "node_matrices_sha256": "5998e9d1dd9bf48af6af87a1ef8c7783b818ac8329637ada08cc5fb329042376"
+      },
+      "pass": true,
+      "status": "PASS",
+      "failures": []
+    },
+    "cargo_shuttle_formal": {
+      "label": "cargo_shuttle_formal",
+      "file": "/home/antigravity/ref_h2a_443d8d0/exp_orbit_h2a/exchange/station_v1/assets/meshes/cargo_shuttle_formal.glb",
+      "file_bytes": 3235532,
+      "file_sha256": "0a9162551e4a2bb30e86f6ec4a97c20dc7722af0e5573d14aabcd306082853ac",
+      "triangles": 1688,
+      "vertices": 5064,
+      "primitives": 4,
+      "bbox_station_m": {
+        "min": [
+          -9.0,
+          -6.1,
+          -22.0
+        ],
+        "max": [
+          9.0,
+          6.32,
+          22.0
+        ]
+      },
+      "min_vertex_r_xy_m": 0.0,
+      "max_vertex_r_xy_m": 9.9415,
+      "pbr_channels": {
+        "has_baseColorTexture": true,
+        "has_metallicRoughnessTexture": true,
+        "has_normalTexture": true,
+        "has_emissiveTexture": true,
+        "texture_count": 13,
+        "image_count": 13,
+        "pillow_verified_images": 13,
+        "pillow_corrupt_images": 0,
+        "image_resolutions": [
+          "1024x1024",
+          "256x256"
+        ],
+        "material_names": [
+          "mat_shuttle_ceramic",
+          "mat_shuttle_graphite",
+          "mat_shuttle_ochre",
+          "mat_shuttle_beacon"
+        ]
+      },
+      "attributes": {
+        "has_uv0": true,
+        "has_tangent": true,
+        "has_color0": true,
+        "has_part_id": true
+      },
+      "integrity": {
+        "buffer_view_errors": [],
+        "index_errors": [],
+        "non_finite_positions": 0,
+        "non_finite_normals": 0,
+        "max_normal_len_err": 0.0,
+        "max_tangent_orth_err": 0.0
+      },
+      "geometry_hashes": {
+        "position_sha256": "b8cf790b59a88a40fdff44d0812bf42914b4070eb9d5161628c09edae218a6b2",
+        "index_sha256": "7eb26be45e2e1a804f6e241ace94ddb13f4c32834c59523d2e972700e7a2fa15",
+        "uv0_sha256": "b06d107a6785678f1e8e4f9221e0b75004092918279c08d58ecab492ea7f689a",
+        "node_matrices_sha256": "5998e9d1dd9bf48af6af87a1ef8c7783b818ac8329637ada08cc5fb329042376"
+      }
+    },
+    "cargo_pod_formal": {
+      "label": "cargo_pod_formal",
+      "file": "/home/antigravity/ref_h2a_443d8d0/exp_orbit_h2a/exchange/station_v1/assets/meshes/cargo_pod_formal.glb",
+      "file_bytes": 3018852,
+      "file_sha256": "9b7f3c9f52c96a36824047d2be4967b4b062783ad5cae25361f3f0a6f9475951",
+      "triangles": 656,
+      "vertices": 1968,
+      "primitives": 4,
+      "bbox_station_m": {
+        "min": [
+          -73.2434,
+          -49.8815,
+          71.775
+        ],
+        "max": [
+          -18.2379,
+          -4.9281,
+          104.225
+        ]
+      },
+      "min_vertex_r_xy_m": 26.9849,
+      "max_vertex_r_xy_m": 79.4215,
+      "pbr_channels": {
+        "has_baseColorTexture": true,
+        "has_metallicRoughnessTexture": true,
+        "has_normalTexture": true,
+        "has_emissiveTexture": true,
+        "texture_count": 13,
+        "image_count": 13,
+        "pillow_verified_images": 13,
+        "pillow_corrupt_images": 0,
+        "image_resolutions": [
+          "1024x1024",
+          "256x256"
+        ],
+        "material_names": [
+          "mat_pod_ceramic",
+          "mat_pod_graphite",
+          "mat_pod_ochre",
+          "mat_pod_emissive"
+        ]
+      },
+      "attributes": {
+        "has_uv0": true,
+        "has_tangent": true,
+        "has_color0": true,
+        "has_part_id": true
+      },
+      "integrity": {
+        "buffer_view_errors": [],
+        "index_errors": [],
+        "non_finite_positions": 0,
+        "non_finite_normals": 0,
+        "max_normal_len_err": 0.0,
+        "max_tangent_orth_err": 0.0
+      },
+      "geometry_hashes": {
+        "position_sha256": "73a3f107e3bf400e89f72616a2c7abfa096d8f99c316edd04bd67bce7668b189",
+        "index_sha256": "b21fd3451e4691d25d41debe69bc9b6ebc4a8f517fdc7fa06d2473ced42e6d05",
+        "uv0_sha256": "2a5e044fc5beec3a7de629972145dd8059f1abaaef69354343709a84d01dd777",
+        "node_matrices_sha256": "5998e9d1dd9bf48af6af87a1ef8c7783b818ac8329637ada08cc5fb329042376"
+      }
+    },
+    "habitat_ring_formal": {
+      "label": "habitat_ring_formal",
+      "file": "/home/antigravity/ref_h2a_443d8d0/exp_orbit_h2a/exchange/station_v1/assets/meshes/habitat_ring_formal.glb",
+      "file_bytes": 7206208,
+      "file_sha256": "f4c9e5341847009472b1e21e7078321142797b56274458662c471dd502bedcd9",
+      "triangles": 20596,
+      "vertices": 61788,
+      "primitives": 4,
+      "bbox_station_m": {
+        "min": [
+          -147.9913,
+          -147.9913,
+          -20.0
+        ],
+        "max": [
+          147.9913,
+          147.9913,
+          20.0
+        ]
+      },
+      "min_vertex_r_xy_m": 29.5,
+      "max_vertex_r_xy_m": 148.0,
+      "pbr_channels": {
+        "has_baseColorTexture": true,
+        "has_metallicRoughnessTexture": true,
+        "has_normalTexture": true,
+        "has_emissiveTexture": true,
+        "texture_count": 13,
+        "image_count": 13,
+        "pillow_verified_images": 13,
+        "pillow_corrupt_images": 0,
+        "image_resolutions": [
+          "1024x1024",
+          "256x256"
+        ],
+        "material_names": [
+          "mat_ring_ceramic",
+          "mat_ring_graphite",
+          "mat_ring_ochre",
+          "mat_ring_emissive"
+        ]
+      },
+      "attributes": {
+        "has_uv0": true,
+        "has_tangent": true,
+        "has_color0": true,
+        "has_part_id": true
+      },
+      "integrity": {
+        "buffer_view_errors": [],
+        "index_errors": [],
+        "non_finite_positions": 0,
+        "non_finite_normals": 0,
+        "max_normal_len_err": 0.0,
+        "max_tangent_orth_err": 0.0
+      },
+      "geometry_hashes": {
+        "position_sha256": "c36598630f7272c60911b6ad00f68d273265bd89e0b24adaa0020f769fd254ec",
+        "index_sha256": "7729ee88ba99f1843984c0185229b1f9578c8cc6372e5d136f6eb7aa7722e4e3",
+        "uv0_sha256": "c1bc65aa40d734358d55524a8d5c79ea3f621c07546eae57d77256f338b1a0c3",
+        "node_matrices_sha256": "5998e9d1dd9bf48af6af87a1ef8c7783b818ac8329637ada08cc5fb329042376"
+      }
+    },
+    "habitat_ring_lod1": {
+      "label": "habitat_ring_lod1",
+      "file": "/home/antigravity/ref_h2a_443d8d0/exp_orbit_h2a/exchange/station_v1/assets/meshes/habitat_ring_lod1.glb",
+      "file_bytes": 4008340,
+      "file_sha256": "d03ede59c44ae64a8ee23a594ececd985d8b92ef6a3352ca90f0c61dcc12f947",
+      "triangles": 5368,
+      "vertices": 16104,
+      "primitives": 4,
+      "bbox_station_m": {
+        "min": [
+          -147.9913,
+          -147.9913,
+          -20.0
+        ],
+        "max": [
+          147.9913,
+          147.9913,
+          20.0
+        ]
+      },
+      "min_vertex_r_xy_m": 29.5,
+      "max_vertex_r_xy_m": 148.0,
+      "pbr_channels": {
+        "has_baseColorTexture": true,
+        "has_metallicRoughnessTexture": true,
+        "has_normalTexture": true,
+        "has_emissiveTexture": true,
+        "texture_count": 13,
+        "image_count": 13,
+        "pillow_verified_images": 13,
+        "pillow_corrupt_images": 0,
+        "image_resolutions": [
+          "1024x1024",
+          "256x256"
+        ],
+        "material_names": [
+          "mat_ring_ceramic",
+          "mat_ring_graphite",
+          "mat_ring_ochre",
+          "mat_ring_emissive"
+        ]
+      },
+      "attributes": {
+        "has_uv0": true,
+        "has_tangent": true,
+        "has_color0": true,
+        "has_part_id": true
+      },
+      "integrity": {
+        "buffer_view_errors": [],
+        "index_errors": [],
+        "non_finite_positions": 0,
+        "non_finite_normals": 0,
+        "max_normal_len_err": 0.0,
+        "max_tangent_orth_err": 0.0
+      },
+      "geometry_hashes": {
+        "position_sha256": "3400d8c030ccd9fe037828402f0352cf8bc252dd68318c55e224d4b52b4b954b",
+        "index_sha256": "ceef03d954cc6a2c49dfb17db6289ead836db18cc05fc41cde8c4cc4776a2342",
+        "uv0_sha256": "4aae5356b3f7145e737b5544c7de46aeea10846cbb066b60eb550206a9b5d3ac",
+        "node_matrices_sha256": "5998e9d1dd9bf48af6af87a1ef8c7783b818ac8329637ada08cc5fb329042376"
+      }
+    },
+    "assembly_summary": {
+      "bearing_stator_max_r_m": 26.0,
+      "habitat_ring_lod0_min_r_m": 29.5,
+      "habitat_ring_lod1_min_r_m": 29.5,
+      "bearing_radial_clearance_lod0_m": 3.5,
+      "bearing_radial_clearance_lod1_m": 3.5,
+      "cargo_pod_z_span_m": [
+        71.775,
+        104.225
+      ],
+      "cargo_pod_to_ring_axial_clearance_m": 51.775,
+      "radiator_to_ring_axial_clearance_m": 104.3245,
+      "habitat_ring_lod0_triangles": 20596,
+      "habitat_ring_lod1_triangles": 5368,
+      "habitat_ring_lod1_reduction_pct": 73.94,
+      "checks": {
+        "hub_bore_z115_5_to_158_zero_plug_hits": true,
+        "hub_bore_min_face_r_ge_14_50m": true,
+        "hub_outer_liner_measured_15_95m": true,
+        "hub_rear_bulkhead_nose_clearance_ge_3m": true,
+        "bearing_radial_clearance_lod0_ge_3_5m": true,
+        "bearing_radial_clearance_lod1_ge_3_5m": true,
+        "cargo_pod_to_ring_axial_clearance_ge_50m": true,
+        "radiator_to_ring_axial_clearance_ge_100m": true,
+        "habitat_ring_lod0_outer_r_le_148m": true,
+        "habitat_ring_lod1_outer_r_le_148m": true,
+        "habitat_ring_lod_z_spans_match": true,
+        "all_station_embedded_textures_valid_pillow": true
+      },
+      "passed": true
+    }
+  },
+  "h2a_vs_h1_bore_fix_comparison": {
+    "h2a_hub_fixed_body_formal_z115_5_to_158": {
+      "axial_bore_plug_hits_count": 0,
+      "exact_min_face_to_axis_m": 14.53,
+      "fore_z126_158_exact_min_face_r_m": 14.53,
+      "pass": true
+    },
+    "h1_fixed_occluder_proxy_z115_5_to_158": {
+      "axial_bore_plug_hits_count": 16,
+      "plug_hit_z_levels_m": [
+        123.3,
+        125.7
+      ],
+      "exact_min_face_to_axis_m": 0.0,
+      "fore_z126_158_exact_min_face_r_m": 14.4,
+      "pass": false
+    },
+    "h1_solid_rib_cap_bug_proven_fixed_in_h2a": true
+  },
+  "counterexamples": {
+    "err_encroach_liner_15_8m": {
+      "expected_pass": false,
+      "caught": true,
+      "audit": {
+        "label": "CE_a_err_encroach_liner_15_8m",
+        "file": "/home/antigravity/ref_h2b_fe8a59e/exp_orbit_h2b/exchange/candidates_v1/counterexamples/err_encroach_liner_15_8m.glb",
+        "file_bytes": 5692,
+        "file_sha256": "424ebb198112e4a5c38c9f9784a87863db397305308bcdc48d6f95f12989851e",
+        "applied_transform": {
+          "source": "fit.json:transform.local_to_station_row_major (applied ONCE)",
+          "row_major": [
+            [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0,
+              126.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ]
+        },
+        "bbox_station_m": {
+          "min": [
+            -21.8036,
+            -21.8036,
+            126.0
+          ],
+          "max": [
+            21.8036,
+            21.8036,
+            158.0
+          ]
+        },
+        "max_outer_r_m": 23.6,
+        "band_tri_count": 64,
+        "fit_errors": {
+          "xy_center_offset_m": 0.0,
+          "aft_centroid_xy_err_m": 0.0,
+          "fore_centroid_xy_err_m": 0.0,
+          "axis_tilt_deg": 0.0,
+          "z_rear_err_m": 0.0,
+          "z_front_err_m": 0.0
+        },
+        "clearance_m": {
+          "nominal_bore_radius_m": 14.5,
+          "hub_outer_liner_measured_flat_r_m": 15.95,
+          "hub_outer_liner_spec_flat_r_m": 15.95,
+          "cowl_hard_floor_radius_m": 16.0,
+          "cowl_design_inner_radius_m": 16.2,
+          "min_vertex_radius_m": 17.1018,
+          "exact_min_face_to_axis_m": 15.8,
+          "min_face_tri_idx": 2,
+          "radial_clearance_over_hub_liner_m": -0.15,
+          "hub_octagonal_liner_intersect_tris": 16,
+          "radial_clearance_over_bore_m": 1.3,
+          "shuttle_swept_max_r_exact_pchip_m": 9.9415,
+          "shuttle_clearance_exact_pchip_m": 5.8585,
+          "shuttle_swept_max_r_prose_conservative_m": 10.52,
+          "shuttle_clearance_prose_conservative_m": 5.28,
+          "axial_bore_ray_count": 41,
+          "axial_bore_ray_hits_count": 0,
+          "axial_bore_ray_hits_sample": []
+        },
+        "interface_and_collision": {
+          "cargo_pod_z_span_m": [
+            71.775,
+            104.225
+          ],
+          "cargo_pod_aabb_overlap": false,
+          "cargo_pod_axial_gap_m": 21.775,
+          "cargo_pod_min_aabb_dist_3d_m": 21.775,
+          "rear_hub_keepout_z_max_m": 125.6,
+          "rear_hub_intruding_verts": 0,
+          "rear_hub_intruding_tris": 0,
+          "rear_hub_axial_clearance_m": 0.4
+        },
+        "topology": {
+          "triangles": 64,
+          "vertices": 128,
+          "welded_vertices": 32,
+          "connected_components": 1,
+          "top_component_vertex_counts": [
+            32
+          ],
+          "degenerate_tris": 0,
+          "non_manifold_edges": 0,
+          "open_boundary_edges": 0,
+          "signed_volume_m3": 19385.53
+        },
+        "uv_and_pbr": {
+          "has_uv0": true,
+          "has_tangent": false,
+          "has_color0": false,
+          "has_part_id": false,
+          "has_baseColorTexture": false,
+          "has_metallicRoughnessTexture": false,
+          "has_normalTexture": false,
+          "has_emissiveTexture": false,
+          "texture_count": 0,
+          "image_count": 0,
+          "pillow_verified_images": 0,
+          "pillow_corrupt_images": 0,
+          "image_resolutions": [],
+          "material_names": [
+            "mat_cowl_ceramic"
+          ],
+          "uv_u_span": 0.88,
+          "uv_v_span": 0.94,
+          "uv_total_area": 0.7568,
+          "uv_degenerate_tris": 0,
+          "uv_collapsed_ratio": 0.0,
+          "uv_flipped_ratio": 0.0,
+          "uv_oob_verts": 0,
+          "missing_formal_material_slots": [
+            "mat_cowl_graphite",
+            "mat_cowl_beacon"
+          ]
+        },
+        "geometry_hashes": {
+          "position_sha256": "e1e2d349a20ce6b2bc7f4fd725b82b9337e2dbf8bcff49bdc167c0ac099d90ad",
+          "index_sha256": "129e90755dbcc5bbdcaba7f9d869634e45b7675e0accb7b32c66cbe3b2e08879",
+          "uv0_sha256": "bca648c1d289d994e1c7aff70031fd3ce431ef75f256aea7ec46d191c3cebedb",
+          "node_matrices_sha256": "5998e9d1dd9bf48af6af87a1ef8c7783b818ac8329637ada08cc5fb329042376"
+        },
+        "integrity": {
+          "buffer_view_errors": [],
+          "index_errors": [],
+          "non_finite_positions": 0,
+          "non_finite_normals": 0,
+          "max_normal_len_err": 0.0,
+          "max_tangent_orth_err": 0.0
+        },
+        "pass": false,
+        "status": "FAIL",
+        "failures": [
+          "LINER_KEEPOUT_ENCROACHMENT: exact face-to-axis 15.8000 m < cowl hard floor 16.00 m (hub outer liner r=15.95 m, radial encroachment=0.1500 m, octagonal_liner_intersect_tris=16, min_vertex_r=17.1018 m)"
+        ],
+        "warnings": [
+          "MISSING_FORMAL_MATERIAL_SLOTS: ['mat_cowl_graphite', 'mat_cowl_beacon']"
+        ]
+      }
+    },
+    "synthetic_double_translation_P_z252_284": {
+      "expected_pass": false,
+      "caught": true,
+      "audit": {
+        "label": "CE_b_synthetic_double_translation_P_T0_0_252",
+        "file": "/home/antigravity/ref_h2b_fe8a59e/exp_orbit_h2b/exchange/candidates_v1/P_cowl_v1.glb",
+        "file_bytes": 1997160,
+        "file_sha256": "af4f6fc204e9a0fdd6b6dac0f7602fa11288a4d5090876bb40fa76c5f578b9b3",
+        "applied_transform": {
+          "source": "SYNTHETIC_IN_MEMORY_DOUBLE_TRANSLATION: M_fit @ M_fit = T(0, 0, +252.0)",
+          "row_major": [
+            [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0,
+              252.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ]
+        },
+        "bbox_station_m": {
+          "min": [
+            -23.2731,
+            -23.2731,
+            252.0
+          ],
+          "max": [
+            23.2731,
+            23.2731,
+            284.0
+          ]
+        },
+        "max_outer_r_m": 24.2,
+        "band_tri_count": 0,
+        "fit_errors": {
+          "xy_center_offset_m": 0.0,
+          "aft_centroid_xy_err_m": 0.0,
+          "fore_centroid_xy_err_m": 0.0,
+          "axis_tilt_deg": 0.0,
+          "z_rear_err_m": 126.0,
+          "z_front_err_m": 126.0
+        },
+        "clearance_m": {
+          "nominal_bore_radius_m": 14.5,
+          "hub_outer_liner_measured_flat_r_m": 15.95,
+          "hub_outer_liner_spec_flat_r_m": 15.95,
+          "cowl_hard_floor_radius_m": 16.0,
+          "cowl_design_inner_radius_m": 16.2,
+          "min_vertex_radius_m": null,
+          "exact_min_face_to_axis_m": null,
+          "min_face_tri_idx": null,
+          "radial_clearance_over_hub_liner_m": null,
+          "hub_octagonal_liner_intersect_tris": 0,
+          "radial_clearance_over_bore_m": null,
+          "shuttle_swept_max_r_exact_pchip_m": 9.9415,
+          "shuttle_clearance_exact_pchip_m": null,
+          "shuttle_swept_max_r_prose_conservative_m": 10.52,
+          "shuttle_clearance_prose_conservative_m": null,
+          "axial_bore_ray_count": 41,
+          "axial_bore_ray_hits_count": 0,
+          "axial_bore_ray_hits_sample": []
+        },
+        "interface_and_collision": {
+          "cargo_pod_z_span_m": [
+            71.775,
+            104.225
+          ],
+          "cargo_pod_aabb_overlap": false,
+          "cargo_pod_axial_gap_m": 147.775,
+          "cargo_pod_min_aabb_dist_3d_m": 147.775,
+          "rear_hub_keepout_z_max_m": 125.6,
+          "rear_hub_intruding_verts": 0,
+          "rear_hub_intruding_tris": 0,
+          "rear_hub_axial_clearance_m": 126.4
+        },
+        "topology": {
+          "triangles": 592,
+          "vertices": 1776,
+          "welded_vertices": 360,
+          "connected_components": 33,
+          "top_component_vertex_counts": [
+            104,
+            8,
+            8,
+            8,
+            8,
+            8,
+            8,
+            8
+          ],
+          "degenerate_tris": 0,
+          "non_manifold_edges": 0,
+          "open_boundary_edges": 0,
+          "signed_volume_m3": 15916.49
+        },
+        "uv_and_pbr": {
+          "has_uv0": true,
+          "has_tangent": true,
+          "has_color0": true,
+          "has_part_id": true,
+          "has_baseColorTexture": true,
+          "has_metallicRoughnessTexture": true,
+          "has_normalTexture": true,
+          "has_emissiveTexture": true,
+          "texture_count": 10,
+          "image_count": 10,
+          "pillow_verified_images": 10,
+          "pillow_corrupt_images": 0,
+          "image_resolutions": [
+            "1024x1024",
+            "256x256"
+          ],
+          "material_names": [
+            "mat_cowl_ceramic",
+            "mat_cowl_graphite",
+            "mat_cowl_beacon"
+          ],
+          "uv_u_span": 0.96,
+          "uv_v_span": 0.927,
+          "uv_total_area": 1.178,
+          "uv_degenerate_tris": 0,
+          "uv_collapsed_ratio": 0.0,
+          "uv_flipped_ratio": 0.0541,
+          "uv_oob_verts": 0,
+          "missing_formal_material_slots": []
+        },
+        "geometry_hashes": {
+          "position_sha256": "c5b5227e54d7037489bfc6c218c2beff32c01a2fdfd277af7cbdeb593ee94fcf",
+          "index_sha256": "cda2eb643f4d7e76343990373b56ac7a6b439e6c0bb5adea703d79b9b832efbc",
+          "uv0_sha256": "34e9c712e872846a82a14b551030c6652f40e8843260f718ddbfff3474fdcd0c",
+          "node_matrices_sha256": "5998e9d1dd9bf48af6af87a1ef8c7783b818ac8329637ada08cc5fb329042376"
+        },
+        "integrity": {
+          "buffer_view_errors": [],
+          "index_errors": [],
+          "non_finite_positions": 0,
+          "non_finite_normals": 0,
+          "max_normal_len_err": 0.0,
+          "max_tangent_orth_err": 0.0
+        },
+        "pass": false,
+        "status": "UNTESTED_EMPTY_BAND",
+        "failures": [
+          "DOUBLE_TRANSLATION_DETECTED: cowl positioned at z=[252.00, 284.00] m (~2x mount translation T(0,0,+252.0) instead of single T(0,0,+126.0) -> expected [126.0, 158.0] m)",
+          "NO_TRIANGLES_IN_AXIAL_BAND: 0 triangles intersect station band [126.0, 158.0] m (mesh z=[252.00, 284.00] m; reported as null/FAIL, never 1e9)",
+          "FIT_ALIGNMENT_FAIL: xy_bbox=0.000m, aft_xy=0.000m, fore_xy=0.000m (tol 0.5m), z_rear_err=126.000m, z_front_err=126.000m (tol 0.4m)"
+        ],
+        "warnings": []
+      }
+    },
+    "h1_fixed_occluder_proxy_bore_plug": {
+      "expected_pass": false,
+      "caught": true,
+      "audit": {
+        "label": "CE_c_h1_fixed_occluder_proxy_z115_158_bore_plug",
+        "file": "/home/antigravity/work_orbit_h2_compare/exp_orbit_station_h1/assets/meshes/fixed_occluder_proxy.glb",
+        "file_bytes": 546656,
+        "file_sha256": "a5c4007e968d4d3af6be6866ab9795cbc6f152331a13cd07c73b0a2572c6c8c9",
+        "triangles": 5196,
+        "vertices": 10708,
+        "bbox_station_m": {
+          "min": [
+            -63.9026,
+            -109.4589,
+            -195.0
+          ],
+          "max": [
+            75.0795,
+            155.9741,
+            158.0
+          ]
+        },
+        "bore_audit_z_range_m": [
+          115.5,
+          158.0
+        ],
+        "bore_band_tri_count": 416,
+        "bore_min_vertex_radius_m": 0.0,
+        "bore_exact_min_face_to_axis_m": 0.0,
+        "bore_min_face_tri_idx": 1120,
+        "fore_z126_158_exact_min_face_r_m": 14.4,
+        "axial_bore_ray_count": 41,
+        "axial_bore_plug_hits_count": 16,
+        "axial_bore_plug_hit_z_levels_m": [
+          123.3,
+          125.7
+        ],
+        "axial_bore_plug_hits_sample": [
+          {
+            "tri": 1120,
+            "ray_xy": [
+              0.0,
+              0.0
+            ],
+            "hit_z": 123.3
+          },
+          {
+            "tri": 1121,
+            "ray_xy": [
+              0.0,
+              0.0
+            ],
+            "hit_z": 123.3
+          },
+          {
+            "tri": 1122,
+            "ray_xy": [
+              0.0,
+              0.0
+            ],
+            "hit_z": 123.3
+          },
+          {
+            "tri": 1123,
+            "ray_xy": [
+              0.0,
+              0.0
+            ],
+            "hit_z": 123.3
+          },
+          {
+            "tri": 1124,
+            "ray_xy": [
+              0.0,
+              0.0
+            ],
+            "hit_z": 123.3
+          },
+          {
+            "tri": 1125,
+            "ray_xy": [
+              0.0,
+              0.0
+            ],
+            "hit_z": 123.3
+          },
+          {
+            "tri": 1126,
+            "ray_xy": [
+              0.0,
+              0.0
+            ],
+            "hit_z": 123.3
+          },
+          {
+            "tri": 1127,
+            "ray_xy": [
+              0.0,
+              0.0
+            ],
+            "hit_z": 123.3
+          }
+        ],
+        "shuttle_clearance_exact_pchip_m": -9.9415,
+        "rear_bulkhead_z115_tris": 8,
+        "rear_bulkhead_nose_clearance_m": 3.0,
+        "outer_structural_liner_barrel": {
+          "measured_flat_inradius_m": null,
+          "measured_corner_circumradius_m": 22.4,
+          "fore_end_z_m": 158.0
+        },
+        "bearing_stator_max_r_m": 26.0,
+        "radiator_wings_max_z_m": -124.3507,
+        "pbr_channels": {
+          "has_baseColorTexture": false,
+          "has_metallicRoughnessTexture": false,
+          "has_normalTexture": false,
+          "has_emissiveTexture": false,
+          "texture_count": 0,
+          "image_count": 0,
+          "pillow_verified_images": 0,
+          "pillow_corrupt_images": 0,
+          "image_resolutions": [],
+          "material_names": [
+            "fixed_occluder_proxy_style_e_mat"
+          ]
+        },
+        "geometry_hashes": {
+          "position_sha256": "d794ae93e45a4f32c20f80dece2aaa2384c98bf76b7c1372fd6913691ec64795",
+          "index_sha256": "b8500e8643a1eb358e8f936018586f3e5677d70e678d50ec17fa82598a2051fa",
+          "uv0_sha256": "eb31f924412ea1e6fd6fd3ab644186b597b64b167b2f71c9f82968a9564d747f",
+          "node_matrices_sha256": "5998e9d1dd9bf48af6af87a1ef8c7783b818ac8329637ada08cc5fb329042376"
+        },
+        "pass": false,
+        "status": "FAIL",
+        "failures": [
+          "BORE_PLUGGED: 16 axial bore ray hits in z=[115.5, 158.0] m at z=[123.3, 125.7] (H1 z=124.5+/-1.2m solid rib cap bug)",
+          "BORE_UNDERSIZED: exact face-to-axis 0.0000 m < nominal bore 14.50 m in z=[115.5, 158.0] m",
+          "FORE_BORE_PROTRUSION: z=[126.0, 158.0] m exact face-to-axis 14.4000 m < nominal bore 14.50 m (guide lamp/rail protrusion)",
+          "SHUTTLE_BORE_CLEARANCE_FAIL: exact PCHIP clearance -9.9415 m < 3.50 m"
+        ]
+      }
+    }
+  },
+  "summary_gates": {
+    "upstream_sha256_all_verified": true,
+    "mount_transform_single_application_consistent": true,
+    "geometry_parity_P_eq_R_manual_eq_R_transfer_and_G_differs": true,
+    "all_4_mounted_cowls_passed": true,
+    "station_assembly_and_hub_bore_passed": true,
+    "all_3_counterexamples_caught": true,
+    "overall_audit_passed": true
+  }
+}

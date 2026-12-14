@@ -1,0 +1,19 @@
+{
+  "schema_version": "1.0.0",
+  "purpose": "Guaranteed zero-risk fallback to frozen 03 P (cowl_v1) baseline",
+  "launch_url_relative": "../../web/index.html?candidate=P&shader=f3&cam=camera_A&sun=sun_default",
+  "fallback_candidate": "P",
+  "cowl_glb_source": "exp/orbit-h2a @ 443d8d039347bc47b483b5efac0e88765240a850 -> exp_orbit_h2a/exchange/cowl_v1/cowl.glb",
+  "cowl_glb_sha256": "af4f6fc204e9a0fdd6b6dac0f7602fa11288a4d5090876bb40fa76c5f578b9b3",
+  "recommended_clean_upgrade": {
+    "candidate": "R_manual",
+    "source": "exp/orbit-h2b @ fe8a59e480ac133b9f795b15b197887a2cad8368 -> exp_orbit_h2b/exchange/candidates_v1/r_manual_textures/",
+    "glb_sha256": "0fd5dfeedd0ac865119105fca3d889914c197cf1caffccb45a8f385365eb6678",
+    "same_mesh_as_P": true,
+    "revert_action": "Set cowlCandidate='P' or launch with ?candidate=P (0 mesh reload, <1 frame swap)"
+  },
+  "excluded_internal_only_assets": [
+    "R_transfer.glb and r_transfer_textures/* (Hunyuan-derived, unknown redistribution license)",
+    "G_cleaned.glb and g_cleaned_textures/* (Hunyuan-derived, unknown redistribution license)"
+  ]
+}

@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <title>《星火》06 H2 实装比较与实时路线裁决回放台</title>
+  <style>
+    :root {
+      --bg: #080c14;
+      --panel: rgba(13, 19, 30, 0.92);
+      --border: rgba(130, 165, 215, 0.24);
+      --text: #e6ecf5;
+      --muted: #93a6c2;
+      --accent: #e5aa4e;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: var(--bg); color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans SC", sans-serif;
+      font-size: 12px;
+    }
+    #stage { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; }
+    canvas#gl { display: block; max-width: 100vw; max-height: 100vh; }
+    #hud {
+      position: fixed; top: 10px; right: 10px; z-index: 20;
+      width: 310px; max-height: calc(100vh - 20px); overflow-y: auto;
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 10px; padding: 12px; backdrop-filter: blur(8px);
+    }
+    #hud h1 { font-size: 14px; color: var(--accent); margin-bottom: 8px; }
+    .row { margin-bottom: 7px; }
+    .row label { display: block; color: var(--muted); font-size: 11px; margin-bottom: 2px; }
+    select, input[type="range"] {
+      width: 100%; background: #131c2c; color: var(--text);
+      border: 1px solid var(--border); border-radius: 5px; padding: 4px 6px; font-size: 12px;
+    }
+    .btns { display: flex; gap: 6px; margin: 8px 0; }
+    button {
+      flex: 1; padding: 6px 8px; border-radius: 5px; border: 1px solid var(--border);
+      background: #1a263b; color: var(--text); cursor: pointer; font-size: 12px;
+    }
+    button:hover { background: #243552; }
+    .checks { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin: 6px 0; }
+    .checks label { display: flex; align-items: center; gap: 5px; cursor: pointer; }
+    #diag {
+      margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px;
+      color: #b7c8e0; white-space: pre-wrap; line-height: 1.4;
+    }
+    body.headless #hud { display: none !important; }
+  </style>
+</head>
+<body>
+  <div id="stage"><canvas id="gl" width="1280" height="720"></canvas></div>
+  <aside id="hud">
+    <h1>06 H2 实装比较回放台</h1>
+    <div class="row">
+      <label>可换前向对接罩候选（同站锁定）</label>
+      <select id="selCandidate">
+        <option value="P">P — 03 参数化原件 (cowl_v1, 592 tris)</option>
+        <option value="R_manual">R_manual — P原网格 + 程序化厚涂贴图</option>
+        <option value="R_transfer">R_transfer — P原网格 + 混元表面转贴 [内部对照]</option>
+        <option value="G_cleaned">G_cleaned — 混元重建外壳 (8,448 tris) [内部对照]</option>
+        <option value="hidden">隐藏外甲（验证核心内衬可见与无穿帮）</option>
+      </select>
+    </div>
+    <div class="row">
+      <label>着色方案（F1 / F1+F3 源自 feb35f8）</label>
+      <select id="selShader">
+        <option value="f3">F1 + 选择性 F3 物体空间厚涂笔触（03→07 默认）</option>
+        <option value="f1">仅 F1 线性空间厚涂明暗分组</option>
+        <option value="neutral">中性 GGX PBR 基准</option>
+      </select>
+    </div>
+    <div class="row">
+      <label>标准机位</label>
+      <select id="selCam">
+        <option value="camera_A">Camera A（35mm/37.8° 主英雄位）</option>
+        <option value="camera_B">Camera B（-20° 压力机位）</option>
+      </select>
+    </div>
+    <div class="row">
+      <label>镜头焦段 / 细查视角</label>
+      <select id="selInspect">
+        <option value="spec">标准整站镜头 (Camera A / B)</option>
+        <option value="cowl_hero">外甲 3/4 特写 (cowl_hero)</option>
+        <option value="fore_hub">前轴港近景 (fore_hub)</option>
+        <option value="bore_entry">口沿与飞船入舱 (bore_entry)</option>
+        <option value="cowl_side_rear">后部接缝 z=126 (cowl_side_rear)</option>
+        <option value="ochre_panel">赭金检修段特写 (ochre_panel)</option>
+        <option value="ring_segment">环内结构特写 (ring_segment)</option>
+      </select>
+    </div>
+    <div class="row">
+      <label>世界光预设</label>
+      <select id="selSun">
+        <option value="sun_default">sun_default（默认恒星光）</option>
+        <option value="sun_relight_stress">sun_relight_stress（反向压力光）</option>
+      </select>
+    </div>
+    <div class="row">
+      <label>诊断探针 / 替换验证模式</label>
+      <select id="selDiag">
+        <option value="0">0 — 正常 PBR + NPR</option>
+        <option value="1">1 — UV0 棋盘格覆写</option>
+        <option value="2">2 — 金属度/粗糙度线性通道对调</option>
+        <option value="3">3 — 法线贴图关闭对照</option>
+        <option value="4">4 — 中性同色白模（分离外形贡献）</option>
+        <option value="5">5 — 外甲纯红替换验证</option>
+        <option value="6">6 — 深度遮挡部件掩码（外甲洋红）</option>
+      </select>
+    </div>
+    <div class="row">
+      <label>分层隔离检查</label>
+      <select id="selLayer">
+        <option value="all">全层 (All)</option>
+        <option value="fixedOnly">仅固定层 (Fixed Only, 锁曝光 1.12)</option>
+        <option value="ringOnly">仅旋转环 (Ring Only)</option>
+        <option value="shuttleOnly">仅穿梭飞船 (Shuttle Only)</option>
+        <option value="planetOnly">仅母星背景 (Planet Only)</option>
+        <option value="cowlOnly">仅可换外甲 (Cowl Only)</option>
+      </select>
+    </div>
+    <div class="row">
+      <label>旋转环 LOD</label>
+      <select id="selRing">
+        <option value="full">LOD0 正式环 (20,596 tris)</option>
+        <option value="lod1">LOD1 轻量化环 (5,368 tris)</option>
+        <option value="hidden">隐藏旋转环</option>
+      </select>
+    </div>
+    <div class="row">
+      <label>时钟 t = <span id="tVal">0.00</span> s（0–10 s 基准回环）</label>
+      <input id="rngTime" type="range" min="0" max="10" step="0.1" value="0" />
+    </div>
+    <div class="checks">
+      <label><input id="chkCargo" type="checkbox" /> 侧货舱 cargo_pod</label>
+      <label><input id="chkOpaque" type="checkbox" /> 关闭飞船淡出</label>
+      <label><input id="chkLegacyCowl" type="checkbox" /> 外甲用 H1 旧读法</label>
+      <label><input id="chkBugCamB" type="checkbox" /> 反例: B 错光</label>
+      <label><input id="chkBugDoubleT" type="checkbox" /> 反例: 双重平移</label>
+      <label><input id="chkBugFreeze" type="checkbox" /> 反例: 检修带冻结</label>
+    </div>
+    <div class="btns">
+      <button id="btnPlay">播放 10s 循环</button>
+      <button id="btnReset">一键回退 P 基准</button>
+    </div>
+    <div id="diag">加载中...</div>
+  </aside>
+
+  <script src="../../exp_orbit_station_h1/js/station_math.js"></script>
+  <script src="js/h2_compare_loader.js"></script>
+  <script src="js/h2_compare_renderer.js"></script>
+  <script src="js/h2_compare_app.js"></script>
+</body>
+</html>

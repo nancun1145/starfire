@@ -1,0 +1,86 @@
+{
+  "schema_version": "1.0.0",
+  "purpose": "Locked 06 <-> 07 pairing contract ensuring identical P geometry, materials, cameras, clock, exposure, world lighting, and shader parameters when comparing real-time H2 (06) against offline/hybrid H3 (07).",
+  "experiment_06": {
+    "branch": "exp/orbit-h2-compare",
+    "base_parent_commit": "ffa143041e01e9a947411b73df37603da393df59",
+    "eval_version": "h2_eval_v1",
+    "paired_07_status": "NOT_PRESENT_IN_REPO_YET (ready to pair once 07 delivers with matching hashes)"
+  },
+  "upstream_frozen_inputs": {
+    "h1_baseline": {
+      "commit": "ffa143041e01e9a947411b73df37603da393df59",
+      "station_spec_sha256": "6ed289413f5c29c13e3946ac4b74f0609c3b20eee0f1cf3f37892d5b52dd9a4b",
+      "concept_art_hero_sha256": "336dd0e5e05181120fab0561eb7436dea759a5407ce42e955b685a7c96f557c8"
+    },
+    "h2a_03": {
+      "commit": "443d8d039347bc47b483b5efac0e88765240a850",
+      "station_v1_freeze_sha256": "c1dc5880db964c17e4d398329b90a51412e6893952f9fbfd0e3c9034f780d382",
+      "cowl_v1_freeze_sha256": "6ea252907e514a5f05ca0e9c7557e25bbc7b36322a757868168fe39400971397",
+      "cowl_v1_cowl_glb_sha256": "af4f6fc204e9a0fdd6b6dac0f7602fa11288a4d5090876bb40fa76c5f578b9b3"
+    },
+    "h2b_04": {
+      "commit": "fe8a59e480ac133b9f795b15b197887a2cad8368",
+      "candidates_v1_freeze_sha256": "71a710c3ff7a3852ba3b49d9cac7ef49fca1a15294a03a419525415b1046f64e",
+      "P_cowl_v1_glb_sha256": "af4f6fc204e9a0fdd6b6dac0f7602fa11288a4d5090876bb40fa76c5f578b9b3",
+      "R_manual_glb_sha256": "0fd5dfeedd0ac865119105fca3d889914c197cf1caffccb45a8f385365eb6678",
+      "R_transfer_glb_sha256_internal_only": "49933bff17a33c1496f9cf3007f94ae4db958315e3b73303779c825ed1599802",
+      "G_cleaned_glb_sha256_internal_only": "70fad8b59fd51c55cf58159e4cc463ad9ebef7424823a12734707e2df83f29d5"
+    },
+    "f_ship_npr_02": {
+      "commit": "feb35f8dfa5db649a8402b25a6bc08c353e6e18b",
+      "migrated_shaders": ["exp_f_ship_npr/shaders/f1_painterly.frag.glsl", "exp_f_ship_npr/shaders/f3_brushstroke.frag.glsl"]
+    }
+  },
+  "locked_pairing_config": {
+    "paired_cowl_candidate": "P",
+    "paired_cowl_glb_sha256": "af4f6fc204e9a0fdd6b6dac0f7602fa11288a4d5090876bb40fa76c5f578b9b3",
+    "cowl_local_to_station_col_major": [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 126, 1],
+    "cowl_axial_span_station_m": [126.0, 158.0],
+    "coordinate_system": "right-handed, meters, +Y up, +Z forward docking",
+    "cameras": {
+      "vertical_fov_deg": 37.8,
+      "near_m": 10.0,
+      "far_m": 16000.0,
+      "camera_A": { "position_world_m": [-390.0, 128.0, 540.0], "target_world_m": [-12.0, -18.0, 4.0], "up_world": [0.0, 1.0, 0.0] },
+      "camera_B": { "position_world_m": [-551.171, 128.0, 374.046], "target_world_m": [-12.644, -18.0, -0.345], "up_world": [0.0, 1.0, 0.0], "orbit_delta_deg_about_world_y": -20.0 }
+    },
+    "clock": {
+      "duration_s": 10.0,
+      "fps": 30,
+      "loop_frames": 300,
+      "wrap_probe_t_s": 10.0,
+      "audit_timestamps_s": [0.0, 2.0, 3.5, 4.0, 6.0, 7.8, 8.0, 10.0],
+      "planet_rot_y_fixed_rad": 0.16,
+      "planet_time_s": 0.0
+    },
+    "lighting_world_space": {
+      "sun_default": { "sun_dir_world": [0.8226, 0.2408, 0.5150], "sun_color_linear": [1.0, 0.94, 0.84], "sun_intensity": 2.35 },
+      "sun_relight_stress": { "sun_dir_world": [-0.8409, 0.2603, -0.4745], "sun_color_linear": [0.96, 0.90, 0.82], "sun_intensity": 2.40 }
+    },
+    "shader_and_exposure": {
+      "matches_03_to_07_default": true,
+      "shader_mode": "f3 (F1 linear 3-plane painterly + selective object-space F3 impasto)",
+      "exposure_main": 1.00,
+      "exposure_fixed_only_relight_audit": 1.12,
+      "stroke_strength": 0.90,
+      "stroke_scale": 0.026,
+      "normal_strength": 1.35,
+      "tonemap": "Narkowicz ACES -> IEC 61966-2-1 sRGB",
+      "texture_colorspace": "baseColor/emissive sRGB->linear; metallicRoughness (R=AO,G=Rough,B=Metal) & normalMap strictly linear"
+    },
+    "review_resolutions": [[1280, 720], [1920, 1080]],
+    "recommended_realtime_upgrade_optional": {
+      "candidate": "R_manual",
+      "glb_sha256": "0fd5dfeedd0ac865119105fca3d889914c197cf1caffccb45a8f385365eb6678",
+      "same_mesh_as_P": true,
+      "redistributable_clean_license": true,
+      "note": "Use P strictly for 06<->07 paired comparison; R_manual is the recommended clean-license upgrade for interactive close-up / production shots with 1-switch fallback to P."
+    }
+  },
+  "specific_sites_for_07_audit": [
+    "Fore hub & forward docking cowl shadow-side tonal depth under sun_default Camera A (currently cooler/flatter than concept_art_hero.webp; test whether offline/hybrid bounce & crevice darkening closes the gap without breaking relight)",
+    "Habitat ring outer ceramic sunlit value grouping & panel patina variation (reduce chalky uniformity in far hero shot)",
+    "Fore hub axial neck & collar micro-greeble/rivet contrast & deep-space nebula atmosphere behind planet limb"
+  ]
+}

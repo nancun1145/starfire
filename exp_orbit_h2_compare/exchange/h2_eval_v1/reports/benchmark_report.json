@@ -1,0 +1,835 @@
+{
+  "methodology": "Same-machine strictly serial warmup (3 frames) + 2 repeated synced runs per configuration (1x1 gl.readPixels barrier).",
+  "environment": {
+    "os": "Linux-6.18.65-x86_64-with-glibc2.39",
+    "cpu_arch": "x86_64",
+    "cpu_count": 2,
+    "python": "3.12.16",
+    "hardware_gpu_tested": false,
+    "render_backend_class": "software_webgl2_swiftshader_only",
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "vendor": "Google Inc. (Google)",
+    "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+    "canvasWidth": 1280,
+    "canvasHeight": 720,
+    "hasTimerQuery": true,
+    "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36"
+  },
+  "h1_baseline": {
+    "720p": {
+      "repeat_1": {
+        "frames": 10,
+        "width": 1280,
+        "height": 720,
+        "avgMs": 1231.46,
+        "p50Ms": 1227.6,
+        "p95Ms": 1302.4,
+        "minMs": 1188.8,
+        "maxMs": 1302.4,
+        "fpsApprox": 0.8,
+        "t5Enabled": false,
+        "msaaSamples": 4,
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "loadedBytes": 3830186,
+        "residentVramBytes": 133102720,
+        "liveWebGLResources": 61
+      },
+      "repeat_2": {
+        "frames": 10,
+        "width": 1280,
+        "height": 720,
+        "avgMs": 1236.31,
+        "p50Ms": 1225.5,
+        "p95Ms": 1394.7,
+        "minMs": 1185.2,
+        "maxMs": 1394.7,
+        "fpsApprox": 0.8,
+        "t5Enabled": false,
+        "msaaSamples": 4,
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "loadedBytes": 3830186,
+        "residentVramBytes": 133102720,
+        "liveWebGLResources": 61
+      }
+    },
+    "1080p": {
+      "repeat_1": {
+        "frames": 8,
+        "width": 1920,
+        "height": 1080,
+        "avgMs": 2575.725,
+        "p50Ms": 2557.3,
+        "p95Ms": 2783.2,
+        "minMs": 2471.5,
+        "maxMs": 2783.2,
+        "fpsApprox": 0.4,
+        "t5Enabled": false,
+        "msaaSamples": 4,
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "loadedBytes": 3830186,
+        "residentVramBytes": 197614720,
+        "liveWebGLResources": 61
+      },
+      "repeat_2": {
+        "frames": 8,
+        "width": 1920,
+        "height": 1080,
+        "avgMs": 2567.613,
+        "p50Ms": 2554.3,
+        "p95Ms": 2788.4,
+        "minMs": 2373.9,
+        "maxMs": 2788.4,
+        "fpsApprox": 0.4,
+        "t5Enabled": false,
+        "msaaSamples": 4,
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "loadedBytes": 3830186,
+        "residentVramBytes": 197614720,
+        "liveWebGLResources": 61
+      }
+    },
+    "unmount": {
+      "ok": true,
+      "activeRafLoops": 0,
+      "disposed": true,
+      "rendererDisposed": true,
+      "l0Disposed": true,
+      "liveWebGLResources": 0,
+      "t5Enabled": false
+    }
+  },
+  "h2_compare": {
+    "720p": {
+      "P_f3_lod0": {
+        "repeat_1": {
+          "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+          "vendor": "Google Inc. (Google)",
+          "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+          "canvasWidth": 1280,
+          "canvasHeight": 720,
+          "hasTimerQuery": true,
+          "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
+          "frames": 12,
+          "sampleDurationMs": 9568.9,
+          "syncMethod": "1x1 gl.readPixels barrier",
+          "p50Ms": 792.8,
+          "p95Ms": 802.7,
+          "meanMs": 797.41,
+          "minMs": 781.2,
+          "maxMs": 845.8,
+          "estFpsP50": 1.26,
+          "lastFrameStats": {
+            "draws": 32,
+            "shadowDraws": 15,
+            "mainDraws": 17,
+            "tris": 28080,
+            "width": 1280,
+            "height": 720
+          }
+        },
+        "repeat_2": {
+          "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+          "vendor": "Google Inc. (Google)",
+          "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+          "canvasWidth": 1280,
+          "canvasHeight": 720,
+          "hasTimerQuery": true,
+          "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
+          "frames": 12,
+          "sampleDurationMs": 9750.7,
+          "syncMethod": "1x1 gl.readPixels barrier",
+          "p50Ms": 799.8,
+          "p95Ms": 848.5,
+          "meanMs": 812.53,
+          "minMs": 788.2,
+          "maxMs": 897.5,
+          "estFpsP50": 1.25,
+          "lastFrameStats": {
+            "draws": 32,
+            "shadowDraws": 15,
+            "mainDraws": 17,
+            "tris": 28080,
+            "width": 1280,
+            "height": 720
+          }
+        }
+      },
+      "P_f1_lod0": {
+        "repeat_1": {
+          "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+          "vendor": "Google Inc. (Google)",
+          "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+          "canvasWidth": 1280,
+          "canvasHeight": 720,
+          "hasTimerQuery": true,
+          "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
+          "frames": 12,
+          "sampleDurationMs": 5626.6,
+          "syncMethod": "1x1 gl.readPixels barrier",
+          "p50Ms": 464.6,
+          "p95Ms": 476.8,
+          "meanMs": 468.85,
+          "minMs": 458.5,
+          "maxMs": 507.7,
+          "estFpsP50": 2.15,
+          "lastFrameStats": {
+            "draws": 32,
+            "shadowDraws": 15,
+            "mainDraws": 17,
+            "tris": 28080,
+            "width": 1280,
+            "height": 720
+          }
+        },
+        "repeat_2": {
+          "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+          "vendor": "Google Inc. (Google)",
+          "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+          "canvasWidth": 1280,
+          "canvasHeight": 720,
+          "hasTimerQuery": true,
+          "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
+          "frames": 12,
+          "sampleDurationMs": 5669.4,
+          "syncMethod": "1x1 gl.readPixels barrier",
+          "p50Ms": 465.4,
+          "p95Ms": 491.5,
+          "meanMs": 472.43,
+          "minMs": 461.4,
+          "maxMs": 517.5,
+          "estFpsP50": 2.15,
+          "lastFrameStats": {
+            "draws": 32,
+            "shadowDraws": 15,
+            "mainDraws": 17,
+            "tris": 28080,
+            "width": 1280,
+            "height": 720
+          }
+        }
+      },
+      "P_neutral_lod0": {
+        "repeat_1": {
+          "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+          "vendor": "Google Inc. (Google)",
+          "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+          "canvasWidth": 1280,
+          "canvasHeight": 720,
+          "hasTimerQuery": true,
+          "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
+          "frames": 12,
+          "sampleDurationMs": 5431.3,
+          "syncMethod": "1x1 gl.readPixels barrier",
+          "p50Ms": 446.1,
+          "p95Ms": 487.3,
+          "meanMs": 452.61,
+          "minMs": 438,
+          "maxMs": 488.2,
+          "estFpsP50": 2.24,
+          "lastFrameStats": {
+            "draws": 32,
+            "shadowDraws": 15,
+            "mainDraws": 17,
+            "tris": 28080,
+            "width": 1280,
+            "height": 720
+          }
+        },
+        "repeat_2": {
+          "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+          "vendor": "Google Inc. (Google)",
+          "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+          "canvasWidth": 1280,
+          "canvasHeight": 720,
+          "hasTimerQuery": true,
+          "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
+          "frames": 12,
+          "sampleDurationMs": 5384.3,
+          "syncMethod": "1x1 gl.readPixels barrier",
+          "p50Ms": 445,
+          "p95Ms": 469.9,
+          "meanMs": 448.67,
+          "minMs": 434.8,
+          "maxMs": 480.2,
+          "estFpsP50": 2.25,
+          "lastFrameStats": {
+            "draws": 32,
+            "shadowDraws": 15,
+            "mainDraws": 17,
+            "tris": 28080,
+            "width": 1280,
+            "height": 720
+          }
+        }
+      },
+      "P_f3_lod1": {
+        "repeat_1": {
+          "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+          "vendor": "Google Inc. (Google)",
+          "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+          "canvasWidth": 1280,
+          "canvasHeight": 720,
+          "hasTimerQuery": true,
+          "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
+          "frames": 12,
+          "sampleDurationMs": 7191.6,
+          "syncMethod": "1x1 gl.readPixels barrier",
+          "p50Ms": 598.5,
+          "p95Ms": 603.5,
+          "meanMs": 599.28,
+          "minMs": 585.1,
+          "maxMs": 631.8,
+          "estFpsP50": 1.67,
+          "lastFrameStats": {
+            "draws": 32,
+            "shadowDraws": 15,
+            "mainDraws": 17,
+            "tris": 12852,
+            "width": 1280,
+            "height": 720
+          }
+        },
+        "repeat_2": {
+          "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+          "vendor": "Google Inc. (Google)",
+          "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+          "canvasWidth": 1280,
+          "canvasHeight": 720,
+          "hasTimerQuery": true,
+          "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
+          "frames": 12,
+          "sampleDurationMs": 7298.7,
+          "syncMethod": "1x1 gl.readPixels barrier",
+          "p50Ms": 595,
+          "p95Ms": 648,
+          "meanMs": 608.23,
+          "minMs": 581.5,
+          "maxMs": 677.6,
+          "estFpsP50": 1.68,
+          "lastFrameStats": {
+            "draws": 32,
+            "shadowDraws": 15,
+            "mainDraws": 17,
+            "tris": 12852,
+            "width": 1280,
+            "height": 720
+          }
+        }
+      },
+      "P_f3_lod0_cargoPod": {
+        "repeat_1": {
+          "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+          "vendor": "Google Inc. (Google)",
+          "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+          "canvasWidth": 1280,
+          "canvasHeight": 720,
+          "hasTimerQuery": true,
+          "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
+          "frames": 12,
+          "sampleDurationMs": 9915,
+          "syncMethod": "1x1 gl.readPixels barrier",
+          "p50Ms": 821.8,
+          "p95Ms": 841.2,
+          "meanMs": 826.25,
+          "minMs": 808.9,
+          "maxMs": 876.2,
+          "estFpsP50": 1.22,
+          "lastFrameStats": {
+            "draws": 40,
+            "shadowDraws": 19,
+            "mainDraws": 21,
+            "tris": 28736,
+            "width": 1280,
+            "height": 720
+          }
+        },
+        "repeat_2": {
+          "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+          "vendor": "Google Inc. (Google)",
+          "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+          "canvasWidth": 1280,
+          "canvasHeight": 720,
+          "hasTimerQuery": true,
+          "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
+          "frames": 12,
+          "sampleDurationMs": 9987,
+          "syncMethod": "1x1 gl.readPixels barrier",
+          "p50Ms": 834.3,
+          "p95Ms": 847.3,
+          "meanMs": 832.25,
+          "minMs": 801.3,
+          "maxMs": 881.6,
+          "estFpsP50": 1.2,
+          "lastFrameStats": {
+            "draws": 40,
+            "shadowDraws": 19,
+            "mainDraws": 21,
+            "tris": 28736,
+            "width": 1280,
+            "height": 720
+          }
+        }
+      },
+      "R_manual_f3_lod0": {
+        "repeat_1": {
+          "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+          "vendor": "Google Inc. (Google)",
+          "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+          "canvasWidth": 1280,
+          "canvasHeight": 720,
+          "hasTimerQuery": true,
+          "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
+          "frames": 12,
+          "sampleDurationMs": 9587.2,
+          "syncMethod": "1x1 gl.readPixels barrier",
+          "p50Ms": 796.9,
+          "p95Ms": 811.2,
+          "meanMs": 798.92,
+          "minMs": 778.7,
+          "maxMs": 816.8,
+          "estFpsP50": 1.25,
+          "lastFrameStats": {
+            "draws": 32,
+            "shadowDraws": 15,
+            "mainDraws": 17,
+            "tris": 28080,
+            "width": 1280,
+            "height": 720
+          }
+        },
+        "repeat_2": {
+          "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+          "vendor": "Google Inc. (Google)",
+          "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+          "canvasWidth": 1280,
+          "canvasHeight": 720,
+          "hasTimerQuery": true,
+          "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
+          "frames": 12,
+          "sampleDurationMs": 9630.2,
+          "syncMethod": "1x1 gl.readPixels barrier",
+          "p50Ms": 795.9,
+          "p95Ms": 827.9,
+          "meanMs": 802.52,
+          "minMs": 789.5,
+          "maxMs": 828.1,
+          "estFpsP50": 1.26,
+          "lastFrameStats": {
+            "draws": 32,
+            "shadowDraws": 15,
+            "mainDraws": 17,
+            "tris": 28080,
+            "width": 1280,
+            "height": 720
+          }
+        }
+      },
+      "R_transfer_f3_lod0": {
+        "repeat_1": {
+          "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+          "vendor": "Google Inc. (Google)",
+          "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+          "canvasWidth": 1280,
+          "canvasHeight": 720,
+          "hasTimerQuery": true,
+          "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
+          "frames": 12,
+          "sampleDurationMs": 9726.2,
+          "syncMethod": "1x1 gl.readPixels barrier",
+          "p50Ms": 800.1,
+          "p95Ms": 841.4,
+          "meanMs": 810.48,
+          "minMs": 787.2,
+          "maxMs": 855.5,
+          "estFpsP50": 1.25,
+          "lastFrameStats": {
+            "draws": 32,
+            "shadowDraws": 15,
+            "mainDraws": 17,
+            "tris": 28080,
+            "width": 1280,
+            "height": 720
+          }
+        },
+        "repeat_2": {
+          "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+          "vendor": "Google Inc. (Google)",
+          "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+          "canvasWidth": 1280,
+          "canvasHeight": 720,
+          "hasTimerQuery": true,
+          "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
+          "frames": 12,
+          "sampleDurationMs": 9524.4,
+          "syncMethod": "1x1 gl.readPixels barrier",
+          "p50Ms": 792.1,
+          "p95Ms": 806.9,
+          "meanMs": 793.69,
+          "minMs": 772.9,
+          "maxMs": 814,
+          "estFpsP50": 1.26,
+          "lastFrameStats": {
+            "draws": 32,
+            "shadowDraws": 15,
+            "mainDraws": 17,
+            "tris": 28080,
+            "width": 1280,
+            "height": 720
+          }
+        }
+      },
+      "G_cleaned_f3_lod0": {
+        "repeat_1": {
+          "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+          "vendor": "Google Inc. (Google)",
+          "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+          "canvasWidth": 1280,
+          "canvasHeight": 720,
+          "hasTimerQuery": true,
+          "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
+          "frames": 12,
+          "sampleDurationMs": 10075.9,
+          "syncMethod": "1x1 gl.readPixels barrier",
+          "p50Ms": 834,
+          "p95Ms": 880.7,
+          "meanMs": 839.66,
+          "minMs": 816.2,
+          "maxMs": 885.7,
+          "estFpsP50": 1.2,
+          "lastFrameStats": {
+            "draws": 32,
+            "shadowDraws": 15,
+            "mainDraws": 17,
+            "tris": 35936,
+            "width": 1280,
+            "height": 720
+          }
+        },
+        "repeat_2": {
+          "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+          "vendor": "Google Inc. (Google)",
+          "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+          "canvasWidth": 1280,
+          "canvasHeight": 720,
+          "hasTimerQuery": true,
+          "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
+          "frames": 12,
+          "sampleDurationMs": 10358.8,
+          "syncMethod": "1x1 gl.readPixels barrier",
+          "p50Ms": 827.1,
+          "p95Ms": 836.4,
+          "meanMs": 863.23,
+          "minMs": 820,
+          "maxMs": 1244.1,
+          "estFpsP50": 1.21,
+          "lastFrameStats": {
+            "draws": 32,
+            "shadowDraws": 15,
+            "mainDraws": 17,
+            "tris": 35936,
+            "width": 1280,
+            "height": 720
+          }
+        }
+      }
+    },
+    "1080p": {
+      "P_f3_lod0": {
+        "repeat_1": {
+          "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+          "vendor": "Google Inc. (Google)",
+          "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+          "canvasWidth": 1920,
+          "canvasHeight": 1080,
+          "hasTimerQuery": true,
+          "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
+          "frames": 8,
+          "sampleDurationMs": 10864.8,
+          "syncMethod": "1x1 gl.readPixels barrier",
+          "p50Ms": 1343,
+          "p95Ms": 1378.5,
+          "meanMs": 1358.1,
+          "minMs": 1332.8,
+          "maxMs": 1400.8,
+          "estFpsP50": 0.74,
+          "lastFrameStats": {
+            "draws": 32,
+            "shadowDraws": 15,
+            "mainDraws": 17,
+            "tris": 28080,
+            "width": 1920,
+            "height": 1080
+          }
+        },
+        "repeat_2": {
+          "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+          "vendor": "Google Inc. (Google)",
+          "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+          "canvasWidth": 1920,
+          "canvasHeight": 1080,
+          "hasTimerQuery": true,
+          "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
+          "frames": 8,
+          "sampleDurationMs": 11148.9,
+          "syncMethod": "1x1 gl.readPixels barrier",
+          "p50Ms": 1374.2,
+          "p95Ms": 1461,
+          "meanMs": 1393.6,
+          "minMs": 1334.7,
+          "maxMs": 1486.7,
+          "estFpsP50": 0.73,
+          "lastFrameStats": {
+            "draws": 32,
+            "shadowDraws": 15,
+            "mainDraws": 17,
+            "tris": 28080,
+            "width": 1920,
+            "height": 1080
+          }
+        }
+      },
+      "P_f3_lod1": {
+        "repeat_1": {
+          "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+          "vendor": "Google Inc. (Google)",
+          "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+          "canvasWidth": 1920,
+          "canvasHeight": 1080,
+          "hasTimerQuery": true,
+          "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
+          "frames": 8,
+          "sampleDurationMs": 8508.1,
+          "syncMethod": "1x1 gl.readPixels barrier",
+          "p50Ms": 1055.4,
+          "p95Ms": 1085.8,
+          "meanMs": 1063.51,
+          "minMs": 1044.2,
+          "maxMs": 1090,
+          "estFpsP50": 0.95,
+          "lastFrameStats": {
+            "draws": 32,
+            "shadowDraws": 15,
+            "mainDraws": 17,
+            "tris": 12852,
+            "width": 1920,
+            "height": 1080
+          }
+        },
+        "repeat_2": {
+          "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+          "vendor": "Google Inc. (Google)",
+          "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+          "canvasWidth": 1920,
+          "canvasHeight": 1080,
+          "hasTimerQuery": true,
+          "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
+          "frames": 8,
+          "sampleDurationMs": 8420.8,
+          "syncMethod": "1x1 gl.readPixels barrier",
+          "p50Ms": 1040.3,
+          "p95Ms": 1086.4,
+          "meanMs": 1052.6,
+          "minMs": 1031.9,
+          "maxMs": 1095.7,
+          "estFpsP50": 0.96,
+          "lastFrameStats": {
+            "draws": 32,
+            "shadowDraws": 15,
+            "mainDraws": 17,
+            "tris": 12852,
+            "width": 1920,
+            "height": 1080
+          }
+        }
+      },
+      "R_manual_f3_lod0": {
+        "repeat_1": {
+          "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+          "vendor": "Google Inc. (Google)",
+          "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+          "canvasWidth": 1920,
+          "canvasHeight": 1080,
+          "hasTimerQuery": true,
+          "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
+          "frames": 8,
+          "sampleDurationMs": 10956.4,
+          "syncMethod": "1x1 gl.readPixels barrier",
+          "p50Ms": 1365,
+          "p95Ms": 1372.6,
+          "meanMs": 1369.55,
+          "minMs": 1351,
+          "maxMs": 1404.3,
+          "estFpsP50": 0.73,
+          "lastFrameStats": {
+            "draws": 32,
+            "shadowDraws": 15,
+            "mainDraws": 17,
+            "tris": 28080,
+            "width": 1920,
+            "height": 1080
+          }
+        },
+        "repeat_2": {
+          "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+          "vendor": "Google Inc. (Google)",
+          "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+          "canvasWidth": 1920,
+          "canvasHeight": 1080,
+          "hasTimerQuery": true,
+          "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
+          "frames": 8,
+          "sampleDurationMs": 10861,
+          "syncMethod": "1x1 gl.readPixels barrier",
+          "p50Ms": 1356.5,
+          "p95Ms": 1369.7,
+          "meanMs": 1357.6,
+          "minMs": 1334.6,
+          "maxMs": 1391.6,
+          "estFpsP50": 0.74,
+          "lastFrameStats": {
+            "draws": 32,
+            "shadowDraws": 15,
+            "mainDraws": 17,
+            "tris": 28080,
+            "width": 1920,
+            "height": 1080
+          }
+        }
+      },
+      "G_cleaned_f3_lod0": {
+        "repeat_1": {
+          "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+          "vendor": "Google Inc. (Google)",
+          "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+          "canvasWidth": 1920,
+          "canvasHeight": 1080,
+          "hasTimerQuery": true,
+          "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
+          "frames": 8,
+          "sampleDurationMs": 11230.7,
+          "syncMethod": "1x1 gl.readPixels barrier",
+          "p50Ms": 1405.8,
+          "p95Ms": 1416.6,
+          "meanMs": 1403.83,
+          "minMs": 1375.4,
+          "maxMs": 1436,
+          "estFpsP50": 0.71,
+          "lastFrameStats": {
+            "draws": 32,
+            "shadowDraws": 15,
+            "mainDraws": 17,
+            "tris": 35936,
+            "width": 1920,
+            "height": 1080
+          }
+        },
+        "repeat_2": {
+          "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+          "vendor": "Google Inc. (Google)",
+          "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+          "canvasWidth": 1920,
+          "canvasHeight": 1080,
+          "hasTimerQuery": true,
+          "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
+          "frames": 8,
+          "sampleDurationMs": 11008.7,
+          "syncMethod": "1x1 gl.readPixels barrier",
+          "p50Ms": 1374.1,
+          "p95Ms": 1381.2,
+          "meanMs": 1376.09,
+          "minMs": 1371.7,
+          "maxMs": 1381.2,
+          "estFpsP50": 0.73,
+          "lastFrameStats": {
+            "draws": 32,
+            "shadowDraws": 15,
+            "mainDraws": 17,
+            "tris": 35936,
+            "width": 1920,
+            "height": 1080
+          }
+        }
+      }
+    }
+  },
+  "camera_switch_peaks": {
+    "720p": {
+      "camA_to_camB_first_frame_ms": 1698.5,
+      "sun_switch_first_frame_ms": 1631.8
+    },
+    "1080p": {
+      "camA_to_camB_first_frame_ms": 3231.5
+    }
+  },
+  "candidate_swap_latency": {
+    "P_to_R_manual": {
+      "from": "P",
+      "to": "R_manual",
+      "repeats": 6,
+      "p50Ms": 792.5,
+      "maxMs": 801.9
+    },
+    "P_to_G_cleaned": {
+      "from": "P",
+      "to": "G_cleaned",
+      "repeats": 6,
+      "p50Ms": 825.1,
+      "maxMs": 831.3
+    },
+    "G_cleaned_fallback_to_P": {
+      "from": "G_cleaned",
+      "to": "P",
+      "repeats": 6,
+      "p50Ms": 821.3,
+      "maxMs": 844.8
+    }
+  },
+  "resource_and_unload": {
+    "init_timing_ms": {
+      "shaders": 107.5,
+      "sharedTextures": 182.6,
+      "meshesAndCandidates": 2365.4,
+      "total": 2666.2
+    },
+    "loaded_resources": {
+      "disposed": false,
+      "programs": 7,
+      "vaos": 27,
+      "buffers": 179,
+      "textures": 128,
+      "fbos": 2,
+      "totalHandles": 343,
+      "geometryGpuMB": 7.17,
+      "textureVramMB": 361.51,
+      "activeRafLoops": 0
+    },
+    "dispose": {
+      "before": {
+        "disposed": false,
+        "programs": 7,
+        "vaos": 27,
+        "buffers": 179,
+        "textures": 128,
+        "fbos": 2,
+        "totalHandles": 343,
+        "geometryGpuMB": 7.17,
+        "textureVramMB": 361.51,
+        "activeRafLoops": 0
+      },
+      "after": {
+        "disposed": true,
+        "programs": 0,
+        "vaos": 0,
+        "buffers": 0,
+        "textures": 0,
+        "fbos": 0,
+        "totalHandles": 0,
+        "geometryGpuMB": 0,
+        "textureVramMB": 0,
+        "activeRafLoops": 0
+      },
+      "zeroLeak": true
+    }
+  },
+  "hardware_gpu_telemetry": "UNTESTED (cloud VM has no physical GPU)"
+}

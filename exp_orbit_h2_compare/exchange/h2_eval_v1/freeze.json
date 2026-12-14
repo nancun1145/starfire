@@ -1,0 +1,373 @@
+{
+  "version": "h2_eval_v1",
+  "status": "frozen_verified_pass_real_gpu_untested",
+  "inputs": {
+    "h1_baseline_commit": "ffa143041e01e9a947411b73df37603da393df59",
+    "h1_station_spec_sha256": "6ed289413f5c29c13e3946ac4b74f0609c3b20eee0f1cf3f37892d5b52dd9a4b",
+    "h2a_03_commit": "443d8d039347bc47b483b5efac0e88765240a850",
+    "h2a_station_v1_freeze_sha256": "c1dc5880db964c17e4d398329b90a51412e6893952f9fbfd0e3c9034f780d382",
+    "h2a_cowl_v1_freeze_sha256": "6ea252907e514a5f05ca0e9c7557e25bbc7b36322a757868168fe39400971397",
+    "h2a_cowl_glb_sha256": "af4f6fc204e9a0fdd6b6dac0f7602fa11288a4d5090876bb40fa76c5f578b9b3",
+    "h2b_04_commit": "fe8a59e480ac133b9f795b15b197887a2cad8368",
+    "h2b_candidates_v1_freeze_sha256": "71a710c3ff7a3852ba3b49d9cac7ef49fca1a15294a03a419525415b1046f64e",
+    "f_ship_npr_commit": "feb35f8dfa5db649a8402b25a6bc08c353e6e18b",
+    "external_07_input": "NOT_PRESENT_IN_REPO_YET"
+  },
+  "conventions": {
+    "coordinate_system": "right-handed, meters, +Y up, +Z forward docking; cowl local z=[0,32] mounted ONCE via T(0,0,+126) -> station z=[126,158]",
+    "color_space": "baseColor/emissive decoded sRGB->linear (IEC 61966-2-1); metallicRoughness (R=AO,G=Rough,B=Metal) & normalMap strictly linear; ACES -> sRGB",
+    "camera_and_lighting": "H1 station_spec.json Camera A/B (vfov=37.8 deg), world-space sun_default & sun_relight_stress, locked exposure 1.00 (1.12 fixedOnly)",
+    "time_convention": "10.0 s deterministic PCHIP loop @ 30 fps (300 frames, t=10.0s exact wrap probe)",
+    "distribution_policy": "ONLY clean-license deliverables and comparison renders/videos included; unknown-license Hunyuan models/textures (R_transfer.glb, G_cleaned.glb, *_textures) are strictly EXCLUDED from exchange/h2_eval_v1/ and public ZIP"
+  },
+  "files": [
+    {
+      "path": "DECISION.md",
+      "bytes": 9361,
+      "sha256": "eff81125c5766b302a71474bfd69604da78d017f266124444267b860b689c3ce",
+      "role": "realtime_route_and_cowl_decision"
+    },
+    {
+      "path": "fallback_to_P_config.json",
+      "bytes": 1107,
+      "sha256": "0934444c0249963915898ffb519378f49ea80c939ddaef5f3ed0fbf69f1bea40",
+      "role": "one_switch_fallback_to_P_config"
+    },
+    {
+      "path": "media/masks/mask_P_cowl_hero.png",
+      "bytes": 10402,
+      "sha256": "2338feaf59b8c27fa6d96fda44c04a3f98bdae57ee7f9b8e69b77ccfd2b6f851",
+      "role": "depth_tested_cowl_visibility_mask_png"
+    },
+    {
+      "path": "media/masks/mask_camA_P_t0_720p.png",
+      "bytes": 3710,
+      "sha256": "2b53429464750058bfb9e67686cd666d60b743da9bad364241278a4bf9047fbd",
+      "role": "depth_tested_cowl_visibility_mask_png"
+    },
+    {
+      "path": "media/masks/mask_camera_A_t0_1080p.png",
+      "bytes": 7723,
+      "sha256": "0234d32bdcc86f3099987a2951f5c63c64ff53cda221e25c5be3a0e348f2b6cd",
+      "role": "depth_tested_cowl_visibility_mask_png"
+    },
+    {
+      "path": "media/masks/mask_camera_A_t0_720p.png",
+      "bytes": 3710,
+      "sha256": "2b53429464750058bfb9e67686cd666d60b743da9bad364241278a4bf9047fbd",
+      "role": "depth_tested_cowl_visibility_mask_png"
+    },
+    {
+      "path": "media/masks/mask_camera_A_worst_t8_333_1080p.png",
+      "bytes": 7660,
+      "sha256": "486917813e59f35d982ce1b16faad52a6a1d2b29f5837f9f8ae0b5cf9b93ae98",
+      "role": "depth_tested_cowl_visibility_mask_png"
+    },
+    {
+      "path": "media/masks/mask_camera_A_worst_t8_333_720p.png",
+      "bytes": 3723,
+      "sha256": "43584cee8b8ce82c706979b7a69a82518c6dbf426100fa310b2c82a8d3538349",
+      "role": "depth_tested_cowl_visibility_mask_png"
+    },
+    {
+      "path": "media/masks/mask_camera_B_t0_1080p.png",
+      "bytes": 7526,
+      "sha256": "68503b6410a4473ce4015531bb9bea4664f399a6cb907364ab2b5664fd41caef",
+      "role": "depth_tested_cowl_visibility_mask_png"
+    },
+    {
+      "path": "media/masks/mask_camera_B_t0_720p.png",
+      "bytes": 3627,
+      "sha256": "58233acd90a28ee65abf021905073725a826a24e1eadd399a1d884702df3de82",
+      "role": "depth_tested_cowl_visibility_mask_png"
+    },
+    {
+      "path": "media/masks/mask_camera_B_worst_t8_0_1080p.png",
+      "bytes": 7456,
+      "sha256": "e1ea0e0cc481663597dd73ded2790a90c1cec82305c51432c81fdbab8bfd26d4",
+      "role": "depth_tested_cowl_visibility_mask_png"
+    },
+    {
+      "path": "media/masks/mask_camera_B_worst_t8_0_720p.png",
+      "bytes": 3614,
+      "sha256": "50e2525c7d21b20fcace72ea3804139fb6f2adef79b48151dd0b18fc82e769d0",
+      "role": "depth_tested_cowl_visibility_mask_png"
+    },
+    {
+      "path": "media/renders/board_01_h1_concept_P.png",
+      "bytes": 966740,
+      "sha256": "419f400c8384fad8b0fadd4590f6d42ecd03bc1be2d61e67b118c2cc09d3d4fc",
+      "role": "visual_comparison_contact_board_png"
+    },
+    {
+      "path": "media/renders/board_02_f1_vs_f3_ablation.png",
+      "bytes": 610004,
+      "sha256": "fa183325faa85a5ffd248f53c076506287d382932b052c953719004b10b539ae",
+      "role": "visual_comparison_contact_board_png"
+    },
+    {
+      "path": "media/renders/board_03_pbr_probes_and_replace.png",
+      "bytes": 582097,
+      "sha256": "c80acd5d7119d9443aa5e0e47c2721f609fa615b44341bafee6e1985d1296b65",
+      "role": "visual_comparison_contact_board_png"
+    },
+    {
+      "path": "media/renders/board_04_prg_clay_and_materials.png",
+      "bytes": 614655,
+      "sha256": "7c64f99e73cf87884071ed4bcd6ce236f2084ea4b55131a4b7ac20aa619fee5b",
+      "role": "visual_comparison_contact_board_png"
+    },
+    {
+      "path": "media/renders/board_05_8state_matrix_P.png",
+      "bytes": 339614,
+      "sha256": "c89d91304ede92c9438a477bb0991f13b7daa23880b76900966f760db5c8fded",
+      "role": "visual_comparison_contact_board_png"
+    },
+    {
+      "path": "media/renders/board_06_shuttle_docking_and_masks.png",
+      "bytes": 336890,
+      "sha256": "5394da91d8fe54a60b847a502cadeeb0eb39ddeaa286340e9acb97286c12ad49",
+      "role": "visual_comparison_contact_board_png"
+    },
+    {
+      "path": "media/renders/board_07_worst_and_counterexamples.png",
+      "bytes": 274761,
+      "sha256": "6375627ebbe2c4f9f7f6dc0eee360c09252b412257d86f49212a36c04616335b",
+      "role": "visual_comparison_contact_board_png"
+    },
+    {
+      "path": "media/renders/cand_G_cleaned_camA_def_t0_1080p.png",
+      "bytes": 1058186,
+      "sha256": "3926646f9a5e8723034d6304b14493006da88fc3c2f450e5d8c468c0466ca7e9",
+      "role": "same_frame_comparison_render_png"
+    },
+    {
+      "path": "media/renders/cand_G_cleaned_camA_rel_t0_1080p.png",
+      "bytes": 962331,
+      "sha256": "be0500e360edcb69a442b585c70cb864364d600e447f7146bcf7da5f4ea63ebf",
+      "role": "same_frame_comparison_render_png"
+    },
+    {
+      "path": "media/renders/cand_G_cleaned_cowl_hero_def_720p.png",
+      "bytes": 937117,
+      "sha256": "b6e32c2f4961797a29d254e3c79ec27f73a9555632dd2b9ff9197adecc6822f5",
+      "role": "same_frame_comparison_render_png"
+    },
+    {
+      "path": "media/renders/cand_G_cleaned_cowl_hero_rel_720p.png",
+      "bytes": 854116,
+      "sha256": "0b29a563d3c4514c7ac974b113c3a8a31ccfa9080437f2e4697c8b943b217ccc",
+      "role": "same_frame_comparison_render_png"
+    },
+    {
+      "path": "media/renders/cand_G_cleaned_cowl_rear_rel_720p.png",
+      "bytes": 642374,
+      "sha256": "d937681d849f651e1a130ac5c3631221d6ee4c18bb80502e27655e51ab675ccc",
+      "role": "same_frame_comparison_render_png"
+    },
+    {
+      "path": "media/renders/cand_P_camA_def_t0_1080p.png",
+      "bytes": 1053076,
+      "sha256": "4455222765b841586444a10dcfca89fc9fecc146781e29d8b764b60fc484b5f3",
+      "role": "same_frame_comparison_render_png"
+    },
+    {
+      "path": "media/renders/cand_P_camA_rel_t0_1080p.png",
+      "bytes": 957945,
+      "sha256": "746c1b64e3a2f62a997c18105f0483d331e5bf36f88e346246f8a52866772c20",
+      "role": "same_frame_comparison_render_png"
+    },
+    {
+      "path": "media/renders/cand_P_cowl_hero_def_720p.png",
+      "bytes": 807750,
+      "sha256": "f8010d849432378df0a57dbd947367a80bbfe68a6e459f8492d9a7cbdf633610",
+      "role": "same_frame_comparison_render_png"
+    },
+    {
+      "path": "media/renders/cand_P_cowl_hero_rel_720p.png",
+      "bytes": 753495,
+      "sha256": "d4fb5ca031db0845792b7c75bb3f263dfe5c4d79fb71f372a8c0e81c3f2dc0c2",
+      "role": "same_frame_comparison_render_png"
+    },
+    {
+      "path": "media/renders/cand_P_cowl_rear_rel_720p.png",
+      "bytes": 612459,
+      "sha256": "50f3b9ea798758d3b1dc0ef5ba83d9e6018da452a77193eb7ff52d408e968942",
+      "role": "same_frame_comparison_render_png"
+    },
+    {
+      "path": "media/renders/cand_R_manual_camA_def_t0_1080p.png",
+      "bytes": 1056709,
+      "sha256": "b9b5360cbc18f8c5d01da6479fcbe24eb3031ff77e2a0b1766ada136a90c30f2",
+      "role": "same_frame_comparison_render_png"
+    },
+    {
+      "path": "media/renders/cand_R_manual_camA_rel_t0_1080p.png",
+      "bytes": 960931,
+      "sha256": "1870ca1269120d06da7ef057b2fd21d032fc4d228ecb54f9b4ed0aa420abf337",
+      "role": "same_frame_comparison_render_png"
+    },
+    {
+      "path": "media/renders/cand_R_manual_cowl_hero_def_720p.png",
+      "bytes": 847440,
+      "sha256": "3ab6f46a9a91c4810a8469b3a5cea29f792391bdf75c68ed693559e1770cc1e5",
+      "role": "same_frame_comparison_render_png"
+    },
+    {
+      "path": "media/renders/cand_R_manual_cowl_hero_rel_720p.png",
+      "bytes": 802821,
+      "sha256": "21ca8d94863bbb13f65e30308abb0210a21585c158f8001a6a243948aafe2c11",
+      "role": "same_frame_comparison_render_png"
+    },
+    {
+      "path": "media/renders/cand_R_manual_cowl_rear_rel_720p.png",
+      "bytes": 633145,
+      "sha256": "6c5db86d9db36c8c2bbe95390f81b8545eb83d6ab6964701892c6d22f729611c",
+      "role": "same_frame_comparison_render_png"
+    },
+    {
+      "path": "media/renders/cand_R_transfer_camA_def_t0_1080p.png",
+      "bytes": 1057293,
+      "sha256": "76f84684a56f9e5a5c1d593fd1d0a1d859006a8636a14582242ee680e2c1d6c3",
+      "role": "same_frame_comparison_render_png"
+    },
+    {
+      "path": "media/renders/cand_R_transfer_camA_rel_t0_1080p.png",
+      "bytes": 960347,
+      "sha256": "17b72f6e15fe02e4e5986a019dde42c3caa74e68d884fdbcf29d288e4994a4a5",
+      "role": "same_frame_comparison_render_png"
+    },
+    {
+      "path": "media/renders/cand_R_transfer_cowl_hero_def_720p.png",
+      "bytes": 900336,
+      "sha256": "324c20eeeb0934b5620ebe59148dac34fb8dd018787841ddfc750d6d6b15fd6f",
+      "role": "same_frame_comparison_render_png"
+    },
+    {
+      "path": "media/renders/cand_R_transfer_cowl_hero_rel_720p.png",
+      "bytes": 837424,
+      "sha256": "e58df5459d832b4fab131f6f56db4e5923c3e75f8a7ce35669fdc9d93b2f7bd4",
+      "role": "same_frame_comparison_render_png"
+    },
+    {
+      "path": "media/renders/cand_R_transfer_cowl_rear_rel_720p.png",
+      "bytes": 628865,
+      "sha256": "56e045671f8101a84c703edfe138a3b0e275a7aa7d13dec6aea6ac6a79a04259",
+      "role": "same_frame_comparison_render_png"
+    },
+    {
+      "path": "media/renders/ce_01_camB_wrong_light.png",
+      "bytes": 90200,
+      "sha256": "415ec4b7a1835d19dcd9873bafa5690f0e7681b79ccfcc2e90f4eb91836769fe",
+      "role": "worst_frame_or_failure_counterexample_png"
+    },
+    {
+      "path": "media/renders/ce_02_cowl_double_translate.png",
+      "bytes": 533506,
+      "sha256": "7aab5389f8a7edb37f744b3e6bc5e496e439fc506cda6f9730c02b0c8ae809bf",
+      "role": "worst_frame_or_failure_counterexample_png"
+    },
+    {
+      "path": "media/renders/ce_03_ochre_static_freeze.png",
+      "bytes": 202803,
+      "sha256": "d12fc3fd824203e5d4add311bc651dc874d681bc928db060df89e00bf4f54d91",
+      "role": "worst_frame_or_failure_counterexample_png"
+    },
+    {
+      "path": "media/renders/clay_G_cleaned_cowl_hero.png",
+      "bytes": 234013,
+      "sha256": "0de0e853ab68fa2004d9b4ae70f0559bd5c717fb94324068496b8ef27dc2735c",
+      "role": "same_frame_comparison_render_png"
+    },
+    {
+      "path": "media/renders/clay_P_cowl_hero.png",
+      "bytes": 218711,
+      "sha256": "a27ad996a05ed7e2569f42e227e43a919658856afcd49c941c8b9410cab35e3d",
+      "role": "same_frame_comparison_render_png"
+    },
+    {
+      "path": "media/renders/h1_camA_default_t0_1080p.png",
+      "bytes": 1095741,
+      "sha256": "9bb091362628f16744580709726ddf01ff91cf906a818cb726cffae5bba1e663",
+      "role": "same_frame_comparison_render_png"
+    },
+    {
+      "path": "media/renders/h1_defect_camB_plates_relight.png",
+      "bytes": 107655,
+      "sha256": "878cb4f72db63259d8edda595c76be3ba3fd1d300fcba0b7f64665c2ddb087e8",
+      "role": "worst_frame_or_failure_counterexample_png"
+    },
+    {
+      "path": "media/renders/layer_fixed_camB_rel_t35.png",
+      "bytes": 98675,
+      "sha256": "bea5cd454383c99a36bb981eb107f31721581d8da10012bd1d965afa1400b4fa",
+      "role": "same_frame_comparison_render_png"
+    },
+    {
+      "path": "media/renders/ref_concept_art_hero.png",
+      "bytes": 1572869,
+      "sha256": "d0072aba4898b30420c41175ccf76423e704656bf00a1da385016ac78621d0da",
+      "role": "same_frame_comparison_render_png"
+    },
+    {
+      "path": "media/renders/worst_occluded_P_camA_720p.png",
+      "bytes": 524073,
+      "sha256": "0dbfd7b6dfc28a4c254fdc009669e96804743a217493aa5f2f26ba5e80e5810e",
+      "role": "worst_frame_or_failure_counterexample_png"
+    },
+    {
+      "path": "media/videos/P_10s_720p_clean.mp4",
+      "bytes": 2872028,
+      "sha256": "1b86d8565d79a02299ce23eee9c53bdbece7b7347df2137ef8c788eba7660a4a",
+      "role": "unlabeled_10s_720p_30fps_comparison_video"
+    },
+    {
+      "path": "media/videos/R_manual_10s_720p_clean.mp4",
+      "bytes": 2872893,
+      "sha256": "f96bd6c19c0c489396e17137740cb95cd8d2d31f7943f6c6f95269aa4aae9882",
+      "role": "unlabeled_10s_720p_30fps_comparison_video"
+    },
+    {
+      "path": "media/videos/h1_10s_720p_clean.mp4",
+      "bytes": 4236167,
+      "sha256": "b0fe53dc71071dd2792a4da60f093dfaa8a89b13a5cd4462e401fa81820e77d4",
+      "role": "unlabeled_10s_720p_30fps_comparison_video"
+    },
+    {
+      "path": "paired_input.json",
+      "bytes": 4948,
+      "sha256": "dbb193c4c63ec5e52635060e118c3811031a25d9dd9bcf64eb99363e7f5cc9d1",
+      "role": "paired_06_07_input_contract"
+    },
+    {
+      "path": "reports/benchmark_report.json",
+      "bytes": 28857,
+      "sha256": "8262382351957647798fad9a71b72852cee48f0b8ecb507350d4db6e9b8b2a6c",
+      "role": "verified_json_audit_or_benchmark_report"
+    },
+    {
+      "path": "reports/compare_qa_report.json",
+      "bytes": 73097,
+      "sha256": "78c6686b1d6ff7bcc5f856ecaa0ce7315bf6063295cd2ec346d38e9c58ba304b",
+      "role": "verified_json_audit_or_benchmark_report"
+    },
+    {
+      "path": "reports/mounted_geometry_audit.json",
+      "bytes": 62004,
+      "sha256": "7df932b4a285ab4a661fc21a798c24436429e796d9dbbe9272944ad6e470344f",
+      "role": "verified_json_audit_or_benchmark_report"
+    },
+    {
+      "path": "reports/videos_manifest.json",
+      "bytes": 1477,
+      "sha256": "ea989c5f5efb0122043a2ca4267b2b9004998f0f027ec76d67d32521742aae15",
+      "role": "verified_json_audit_or_benchmark_report"
+    },
+    {
+      "path": "review_page.html",
+      "bytes": 14732,
+      "sha256": "0798c1b148c3048829c02e53aaa6cad3b2b2a6f870aeaf1a077aed9876743baf",
+      "role": "standalone_same_frame_review_page"
+    }
+  ]
+}

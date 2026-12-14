@@ -1,0 +1,56 @@
+{
+  "videos": {
+    "H1": {
+      "candidate": "H1",
+      "source": "exp_orbit_station_h1/deliverables/h1_replay_10s.mp4",
+      "decode_benchmark": {
+        "file": "h1_10s_720p_clean.mp4",
+        "bytes": 4236167,
+        "width": 1280,
+        "height": 720,
+        "frames": 300,
+        "total_decode_ms": 1702.76,
+        "mean_ms_per_frame": 5.676,
+        "p50_rgb_conv_ms": 1.862,
+        "p95_rgb_conv_ms": 2.188,
+        "decode_fps": 176.18
+      }
+    },
+    "P": {
+      "candidate": "P",
+      "capture_and_encode_wall_s": 320.27,
+      "t10_vs_t0_max_rgb_diff": 0,
+      "loop_exact_match": true,
+      "decode_benchmark": {
+        "file": "P_10s_720p_clean.mp4",
+        "bytes": 2872028,
+        "width": 1280,
+        "height": 720,
+        "frames": 300,
+        "total_decode_ms": 752.98,
+        "mean_ms_per_frame": 2.51,
+        "p50_rgb_conv_ms": 0.492,
+        "p95_rgb_conv_ms": 0.695,
+        "decode_fps": 398.42
+      }
+    },
+    "R_manual": {
+      "candidate": "R_manual",
+      "capture_and_encode_wall_s": 325.63,
+      "t10_vs_t0_max_rgb_diff": 0,
+      "loop_exact_match": true,
+      "decode_benchmark": {
+        "file": "R_manual_10s_720p_clean.mp4",
+        "bytes": 2872893,
+        "width": 1280,
+        "height": 720,
+        "frames": 300,
+        "total_decode_ms": 711.08,
+        "mean_ms_per_frame": 2.37,
+        "p50_rgb_conv_ms": 0.493,
+        "p95_rgb_conv_ms": 0.639,
+        "decode_fps": 421.89
+      }
+    }
+  }
+}

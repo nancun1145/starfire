@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<title>《星火》06 H2 实装比较 — 同帧审片页</title>
+<style>
+  :root { --bg:#0b0f17; --card:#131a28; --border:#27354f; --text:#e6ecf5; --muted:#95a8c4; --gold:#e7ad4f; --ok:#38b578; --warn:#e09a3c; --bad:#dc4c4c; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans SC",sans-serif; line-height:1.5; padding:20px; }
+  header { max-width:1440px; margin:0 auto 18px; padding:16px 20px; background:var(--card); border:1px solid var(--border); border-radius:10px; }
+  h1 { font-size:20px; color:var(--gold); margin-bottom:6px; }
+  .sub { color:var(--muted); font-size:13px; }
+  .tabs { max-width:1440px; margin:0 auto 16px; display:flex; flex-wrap:wrap; gap:8px; }
+  .tab { padding:8px 14px; background:var(--card); border:1px solid var(--border); border-radius:7px; color:var(--text); cursor:pointer; font-size:13px; }
+  .tab.active { background:#22314d; border-color:var(--gold); color:var(--gold); font-weight:600; }
+  section.panel { display:none; max-width:1440px; margin:0 auto; background:var(--card); border:1px solid var(--border); border-radius:10px; padding:18px; }
+  section.panel.active { display:block; }
+  h2 { font-size:16px; color:var(--gold); margin-bottom:10px; }
+  .controls { display:flex; flex-wrap:wrap; gap:12px; align-items:center; margin-bottom:12px; padding:10px; background:#0e1420; border-radius:8px; border:1px solid var(--border); }
+  .controls label { font-size:12px; color:var(--muted); display:flex; align-items:center; gap:6px; }
+  select, input[type="range"] { background:#182336; color:var(--text); border:1px solid var(--border); border-radius:5px; padding:4px 8px; }
+  .wipe-wrap { position:relative; width:100%; max-width:1280px; margin:0 auto 16px; aspect-ratio:16/9; overflow:hidden; border-radius:8px; border:1px solid var(--border); background:#000; }
+  .wipe-wrap img { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; }
+  #wipeTop { clip-path:inset(0 50% 0 0); }
+  #wipeLine { position:absolute; top:0; bottom:0; left:50%; width:2px; background:var(--gold); pointer-events:none; }
+  .wipe-tag { position:absolute; top:10px; padding:4px 10px; border-radius:5px; background:rgba(10,14,22,0.85); border:1px solid var(--border); font-size:12px; font-weight:600; }
+  .wipe-tag.left { left:10px; color:var(--ok); }
+  .wipe-tag.right { right:10px; color:var(--gold); }
+  .grid2 { display:grid; grid-template-columns:repeat(auto-fit, minmax(460px, 1fr)); gap:14px; }
+  .grid3 { display:grid; grid-template-columns:repeat(auto-fit, minmax(360px, 1fr)); gap:14px; }
+  figure { background:#0e1420; border:1px solid var(--border); border-radius:8px; overflow:hidden; }
+  figure img, figure video { display:block; width:100%; height:auto; }
+  figcaption { padding:8px 10px; font-size:12px; color:var(--muted); }
+  table { width:100%; border-collapse:collapse; margin-top:12px; font-size:12px; }
+  th, td { padding:8px 10px; border:1px solid var(--border); text-align:left; }
+  th { background:#182336; color:var(--gold); }
+  .pill { display:inline-block; padding:2px 7px; border-radius:4px; font-weight:600; font-size:11px; }
+  .ok { background:rgba(56,181,120,0.2); color:var(--ok); }
+  .warn { background:rgba(224,154,60,0.2); color:var(--warn); }
+  .bad { background:rgba(220,76,76,0.2); color:var(--bad); }
+</style>
+</head>
+<body>
+<header>
+  <h1>《星火》06 H2 实装比较与实时路线裁决 — 统一同帧审片页</h1>
+  <p class="sub">所有候选均挂载于同一 03 <code>station_v1</code> 实装环站（<code>T(0,0,+126 m)</code>，锁定机位、太阳、环转、飞船、曝光与 F1+F3 着色）。注：<code>R_transfer</code> 与 <code>G_cleaned</code> 仅限内部对照渲染图展示，不公开分发原始外部模型或贴图。</p>
+</header>
+
+<nav class="tabs">
+  <button class="tab active" data-tab="t-wipe">1. 交互卷帘同帧对比 (H1/概念/P/R/G)</button>
+  <button class="tab" data-tab="t-videos">2. 同尺寸无标记 10s 视频对照</button>
+  <button class="tab" data-tab="t-boards">3. 候选、白模与 F1/F3 展板</button>
+  <button class="tab" data-tab="t-masks">4. PBR 探针、掩码与飞船入舱</button>
+  <button class="tab" data-tab="t-stress">5. 八态压测、最差帧与反例</button>
+</nav>
+
+<section id="t-wipe" class="panel active">
+  <h2>交互卷帘对比（锁定同画面坐标，先看原图再切特写）</h2>
+  <div class="controls">
+    <label>视角:
+      <select id="selView">
+        <option value="camA_1080">主镜头 1080p Camera A (t=0s, sun_default)</option>
+        <option value="camA_rel_1080">主镜头 1080p Camera A (t=0s, sun_relight)</option>
+        <option value="cowl_hero_rel">外甲 3/4 特写 (cowl_hero, sun_relight)</option>
+        <option value="cowl_hero_def">外甲 3/4 特写 (cowl_hero, sun_default)</option>
+        <option value="cowl_clay">纯外形白模对照 (P vs G_cleaned, cowl_hero)</option>
+        <option value="cowl_rear">侧后视 z=126 接缝 (cowl_side_rear)</option>
+      </select>
+    </label>
+    <label>左侧画面: <select id="selLeft"></select></label>
+    <label>右侧画面: <select id="selRight"></select></label>
+    <label>卷帘位置: <input id="rngWipe" type="range" min="0" max="100" value="50" /></label>
+  </div>
+  <div class="wipe-wrap">
+    <img id="wipeBot" alt="right" />
+    <img id="wipeTop" alt="left" />
+    <div id="wipeLine"></div>
+    <span class="wipe-tag left" id="tagLeft">Left</span>
+    <span class="wipe-tag right" id="tagRight">Right</span>
+  </div>
+  <table>
+    <thead><tr><th>对比维度</th><th>720p Camera A 可见面积 / ROI MAD</th><th>1080p Camera A 可见面积 / ROI MAD</th><th>特写 cowl_hero ROI MAD</th><th>说明</th></tr></thead>
+    <tbody>
+      <tr><td><b>P 可见面积（基准）</b></td><td>6776 px (0.7352%, 框 98×89)</td><td>15329 px (0.7392%, 框 147×134)</td><td>特写全可见</td><td>最大遮挡 32.94% (@ t=8.333s)，最长连续可辨 10.0 s</td></tr>
+      <tr><td><b>R_manual vs P</b></td><td>ROI MAD = 12.193</td><td>ROI MAD = 12.96</td><td>ROI MAD = 19.893</td><td><span class="pill ok">洁净许可 · 同网格换图</span></td></tr>
+      <tr><td><b>R_transfer* vs P</b></td><td>ROI MAD = 35.584</td><td>ROI MAD = 36.267</td><td>ROI MAD = 51.287</td><td><span class="pill warn">内部对照 · 混元表面转贴</span></td></tr>
+      <tr><td><b>G_cleaned* vs P</b></td><td>ROI MAD = 40.967</td><td>ROI MAD = 41.831</td><td>ROI MAD = 50.588</td><td><span class="pill warn">内部对照 · 8,448 面重建壳</span></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="t-videos" class="panel">
+  <h2>同尺寸无标记 10 秒 30 fps 同步回放（1280 × 720，无 HUD / 水印）</h2>
+  <div class="controls">
+    <button class="tab" id="btnSyncPlay">同步播放 / 暂停</button>
+    <button class="tab" id="btnSyncReset">同步归零 t=0</button>
+    <span class="sub">先在正常窗口原速观看，判断环体旋转、飞船入舱、换件辨识度与厚涂稳定性。</span>
+  </div>
+  <div class="grid3">
+    <figure><video class="syncvid" src="../deliverables/videos/h1_10s_720p_clean.mp4" controls loop muted playsinline></video><figcaption><b>H1 原始基线</b>（2D 固定定片 + 局部 3D + Kuwahara，1280×720 30fps）</figcaption></figure>
+    <figure><video class="syncvid" src="../deliverables/videos/P_10s_720p_clean.mp4" controls loop muted playsinline></video><figcaption><b>H2 实装 P（03 参数化外甲）</b>（真实 3D PBR + 动态阴影 + F1+F3，1280×720 30fps）</figcaption></figure>
+    <figure><video class="syncvid" src="../deliverables/videos/R_manual_10s_720p_clean.mp4" controls loop muted playsinline></video><figcaption><b>H2 实装 R_manual（保形换材质）</b>（P 原网格 + 程序化厚涂 PBR，1280×720 30fps）</figcaption></figure>
+  </div>
+</section>
+
+<section id="t-boards" class="panel">
+  <h2>主镜头对照、F1/F1+F3 消融与 P/R/G 候选展板</h2>
+  <div class="grid2">
+    <figure><img src="../deliverables/renders/board_01_h1_concept_P.png" /><figcaption>图 1：概念参考 vs H1 实时基线 vs H2 实装 P（主景与同位置裁切）</figcaption></figure>
+    <figure><img src="../deliverables/renders/board_02_f1_vs_f3_ablation.png" /><figcaption>图 2：P 上中性 PBR vs F1 vs F1+F3（迁移自 feb35f8，保留 03→07 默认配置）</figcaption></figure>
+  </div>
+  <figure style="margin-top:14px;"><img src="../deliverables/renders/board_04_prg_clay_and_materials.png" /><figcaption>图 3：P / R_manual / R_transfer* / G_cleaned* 1080p 主镜头 4× 裁切、特写、白模外形分离与 z=126 后部接缝</figcaption></figure>
+</section>
+
+<section id="t-masks" class="panel">
+  <h2>真实 PBR 读写探针、替换证明、部件掩码与 6.5–9.1 s 飞船入舱</h2>
+  <figure style="margin-bottom:14px;"><img src="../deliverables/renders/board_03_pbr_probes_and_replace.png" /><figcaption>图 4：P 棋盘格、M/R 对调、法线开关、H1 旧读法、纯红替换与屏蔽外甲露出 15.95 m 固定内衬</figcaption></figure>
+  <figure><img src="../deliverables/renders/board_06_shuttle_docking_and_masks.png" /><figcaption>图 5：6.5–9.1 s 飞船入舱（关闭淡出确认无穿模）与 720p Camera A/B 深度遮挡掩码</figcaption></figure>
+</section>
+
+<section id="t-stress" class="panel">
+  <h2>统一八态压测、H1 缺陷对比、注入故障反例与最差帧</h2>
+  <p class="sub" style="margin-bottom:10px;">H1 720p t=3.5s <code>plates_only</code> 换光实测：Camera A 改变 <b>32034 px</b>，Camera B 为 <b>0 px</b>（原缺陷复现）；H2 实装 <code>fixedOnly</code> Camera B 换光改变 <b>40577 px</b>（+22051 / -14211 双向翻转）。</p>
+  <figure style="margin-bottom:14px;"><img src="../deliverables/renders/board_05_8state_matrix_P.png" /><figcaption>图 6：P 完整八态矩阵（A/B × 双太阳 × 有无 cargo_pod_01，每次先复原基准再切换）</figcaption></figure>
+  <figure><img src="../deliverables/renders/board_07_worst_and_counterexamples.png" /><figcaption>图 7：H1 Camera B 0 像素缺陷 vs H2 修复 + 3 项注入反例（B 错光 / 双重平移 / 检修带冻结）+ 最差遮挡帧</figcaption></figure>
+</section>
+
+<script>
+  document.querySelectorAll('.tab[data-tab]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab[data-tab]').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('section.panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById(btn.dataset.tab).classList.add('active');
+    });
+  });
+
+  const SETS = {
+    camA_1080: [
+      ['H1 基线 (1080p)', '../deliverables/renders/h1_camA_default_t0_1080p.png'],
+      ['概念原画参考', '../deliverables/renders/ref_concept_art_hero.png'],
+      ['H2 P (03 原件)', '../deliverables/renders/cand_P_camA_def_t0_1080p.png'],
+      ['H2 R_manual', '../deliverables/renders/cand_R_manual_camA_def_t0_1080p.png'],
+      ['H2 R_transfer*', '../deliverables/renders/cand_R_transfer_camA_def_t0_1080p.png'],
+      ['H2 G_cleaned*', '../deliverables/renders/cand_G_cleaned_camA_def_t0_1080p.png'],
+    ],
+    camA_rel_1080: [
+      ['H2 P (Relight)', '../deliverables/renders/cand_P_camA_rel_t0_1080p.png'],
+      ['H2 R_manual (Relight)', '../deliverables/renders/cand_R_manual_camA_rel_t0_1080p.png'],
+      ['H2 R_transfer* (Relight)', '../deliverables/renders/cand_R_transfer_camA_rel_t0_1080p.png'],
+      ['H2 G_cleaned* (Relight)', '../deliverables/renders/cand_G_cleaned_camA_rel_t0_1080p.png'],
+    ],
+    cowl_hero_rel: [
+      ['P 特写 (sun_relight)', '../deliverables/renders/cand_P_cowl_hero_rel_720p.png'],
+      ['R_manual 特写', '../deliverables/renders/cand_R_manual_cowl_hero_rel_720p.png'],
+      ['R_transfer* 特写', '../deliverables/renders/cand_R_transfer_cowl_hero_rel_720p.png'],
+      ['G_cleaned* 特写', '../deliverables/renders/cand_G_cleaned_cowl_hero_rel_720p.png'],
+    ],
+    cowl_hero_def: [
+      ['P 特写 (sun_default)', '../deliverables/renders/cand_P_cowl_hero_def_720p.png'],
+      ['R_manual 特写', '../deliverables/renders/cand_R_manual_cowl_hero_def_720p.png'],
+      ['R_transfer* 特写', '../deliverables/renders/cand_R_transfer_cowl_hero_def_720p.png'],
+      ['G_cleaned* 特写', '../deliverables/renders/cand_G_cleaned_cowl_hero_def_720p.png'],
+    ],
+    cowl_clay: [
+      ['P 中性白模 (592t)', '../deliverables/renders/clay_P_cowl_hero.png'],
+      ['G_cleaned* 中性白模 (8,448t)', '../deliverables/renders/clay_G_cleaned_cowl_hero.png'],
+    ],
+    cowl_rear: [
+      ['P 侧后视 z=126', '../deliverables/renders/cand_P_cowl_rear_rel_720p.png'],
+      ['R_manual 侧后视', '../deliverables/renders/cand_R_manual_cowl_rear_rel_720p.png'],
+      ['G_cleaned* 侧后视', '../deliverables/renders/cand_G_cleaned_cowl_rear_rel_720p.png'],
+    ],
+  };
+
+  const selView = document.getElementById('selView');
+  const selLeft = document.getElementById('selLeft');
+  const selRight = document.getElementById('selRight');
+  const rngWipe = document.getElementById('rngWipe');
+  const imgTop = document.getElementById('wipeTop');
+  const imgBot = document.getElementById('wipeBot');
+  const wipeLine = document.getElementById('wipeLine');
+  const tagLeft = document.getElementById('tagLeft');
+  const tagRight = document.getElementById('tagRight');
+
+  function populateSides() {
+    const opts = SETS[selView.value];
+    selLeft.innerHTML = opts.map((o, i) => `<option value="${i}">${o[0]}</option>`).join('');
+    selRight.innerHTML = opts.map((o, i) => `<option value="${i}">${o[0]}</option>`).join('');
+    selLeft.value = '0';
+    selRight.value = String(Math.min(2, opts.length - 1));
+    updateWipe();
+  }
+  function updateWipe() {
+    const opts = SETS[selView.value];
+    const L = opts[parseInt(selLeft.value, 10)] || opts[0];
+    const R = opts[parseInt(selRight.value, 10)] || opts[0];
+    imgTop.src = L[1];
+    imgBot.src = R[1];
+    tagLeft.textContent = L[0];
+    tagRight.textContent = R[0];
+    const pct = parseFloat(rngWipe.value);
+    imgTop.style.clipPath = `inset(0 ${100 - pct}% 0 0)`;
+    wipeLine.style.left = pct + '%';
+  }
+  selView.addEventListener('change', populateSides);
+  selLeft.addEventListener('change', updateWipe);
+  selRight.addEventListener('change', updateWipe);
+  rngWipe.addEventListener('input', updateWipe);
+  populateSides();
+
+  const vids = Array.from(document.querySelectorAll('.syncvid'));
+  document.getElementById('btnSyncPlay').addEventListener('click', () => {
+    const anyPaused = vids.some(v => v.paused);
+    vids.forEach(v => anyPaused ? v.play().catch(()=>{}) : v.pause());
+  });
+  document.getElementById('btnSyncReset').addEventListener('click', () => {
+    vids.forEach(v => { v.pause(); v.currentTime = 0; });
+  });
+</script>
+</body>
+</html>
