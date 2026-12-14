@@ -1,0 +1,81 @@
+{
+  "version": "h2b-mv-v1",
+  "parent_commit": "fe8a59e480ac133b9f795b15b197887a2cad8368",
+  "upstream_03_commit": "443d8d039347bc47b483b5efac0e88765240a850",
+  "verdict": "只能提取材质或造型",
+  "excluded_local_only_assets": {
+    "raw_return": {
+      "filename": "20261214163008_9220339d.glb",
+      "bytes": 38056216,
+      "sha256": "1ad76e6fdb6815e592b5d50b9088159844099156b6e304166dcbe87b73987ab8",
+      "bundled": false
+    },
+    "light_clean_derived": {
+      "local_path": "local_only/B_multi_light_clean.glb",
+      "bundled": false,
+      "reason": "Unconfirmed external license & failed bounded light-cleanup stop-loss test"
+    }
+  },
+  "files": [
+    {
+      "path": "REPORT.md",
+      "bytes": 10655,
+      "sha256": "b89ba251f5965dcb5272e9ca56b2c33034763026aece442ea886361f400d53d3"
+    },
+    {
+      "path": "audit/b_multi_light_clean_audit.json",
+      "bytes": 15414,
+      "sha256": "e44f3d3113becc0bc54a6c09010196383975ff1791aea010cf2c2fe30b4ac74b"
+    },
+    {
+      "path": "audit/b_multi_raw_audit.json",
+      "bytes": 41389,
+      "sha256": "b44c8580133ea85ef17f92e44d1ee7e964b1133d149b5b9f0df2c2c4c240ccb5"
+    },
+    {
+      "path": "audit/mv_render_metrics.json",
+      "bytes": 696,
+      "sha256": "203317b72dc684da2278a0ff1e832334df00f7b9c1d2003d69f4c75abbb584c7"
+    },
+    {
+      "path": "local_only/.gitignore",
+      "bytes": 18,
+      "sha256": "acfe19d1b545b11d2b1a28078e53bf938a00c47a700bac747c1d38f132d0b6a7"
+    },
+    {
+      "path": "manual/return/.gitignore",
+      "bytes": 12,
+      "sha256": "a0aa910d35739b245c05385197476443f88fcb3a093b959535db393d173ace79"
+    },
+    {
+      "path": "renders/fig1_mv_axial_cutaway.png",
+      "bytes": 417694,
+      "sha256": "0d8e108b1a17d256943593148b844b6e74c354f2a0e60786458bf9f3d9156b76"
+    },
+    {
+      "path": "renders/fig2_mv_holdout_oblique.png",
+      "bytes": 846433,
+      "sha256": "ce99a94059dea95575e7f196f03cc460e42e401afcc96a3250738a761889a86f"
+    },
+    {
+      "path": "tools/audit_b_multi.py",
+      "bytes": 27952,
+      "sha256": "a8aeca37f3472bb05913e4f090f2d5182c734799d3423ce49242abf5eebf718e"
+    },
+    {
+      "path": "tools/light_cleanup_test.py",
+      "bytes": 14328,
+      "sha256": "4e91a3ecda9d5b42cb481f633f7f2e6b7cdd6e5f1dd990480c365dce8906978a"
+    },
+    {
+      "path": "tools/package_mv_zip.py",
+      "bytes": 4405,
+      "sha256": "507b072f7084032e0a08a81da94537151116b9f1518e24f8e54cd8b04bf999c1"
+    },
+    {
+      "path": "tools/render_mv_boards.py",
+      "bytes": 14560,
+      "sha256": "43081be8e012c7da1384a418c99a4c6c3bdefaa84dd6e0d2a31b8000a3388565"
+    }
+  ]
+}

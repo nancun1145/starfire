@@ -1,0 +1,34 @@
+{
+  "console_errors": [],
+  "page_errors": [],
+  "holdout_camera_station_m": {
+    "eye": [
+      -53.1702,
+      25.781,
+      251.015
+    ],
+    "target": [
+      0.0,
+      0.0,
+      142.0
+    ],
+    "vfov_deg": 28.8415
+  },
+  "visual_diffs": {
+    "B_multi_vs_R_manual_holdout_pbr": {
+      "mad_rgb_255": 43.004,
+      "max_channel_diff_255": 232,
+      "pct_pixels_diff_gt5": 42.28
+    },
+    "B_multi_vs_R_manual_holdout_clay": {
+      "mad_rgb_255": 26.738,
+      "max_channel_diff_255": 201,
+      "pct_pixels_diff_gt5": 30.68
+    },
+    "B_multi_vs_R_manual_cutaway_iso": {
+      "mad_rgb_255": 23.028,
+      "max_channel_diff_255": 216,
+      "pct_pixels_diff_gt5": 27.23
+    }
+  }
+}
