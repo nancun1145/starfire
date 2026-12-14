@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Starfire M2 · 双机位共用 E6 新动作离线回放台（作业镜 ↔ 回望镜）</title>
+<style>
+  :root {
+    --bg: #0f1412;
+    --panel: #171f1c;
+    --border: #2a3731;
+    --gold: #eab967;
+    --mint: #6be5a4;
+    --coral: #ee8277;
+    --sky: #7ecbf0;
+    --text: #e6ece8;
+    --muted: #98aba0;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Noto Sans CJK SC", "Segoe UI", sans-serif;
+    font-size: 13px; overflow-x: hidden;
+  }
+  body.pure-mode .chrome { display: none !important; }
+  body.pure-mode #stageWrap {
+    width: 100vw; height: 100vh; padding: 0; margin: 0; max-width: none;
+    display: flex; align-items: center; justify-content: center; background: #000;
+  }
+  body.pure-mode #viewportBox {
+    width: min(100vw, calc(100vh * 16 / 9));
+    height: min(100vh, calc(100vw * 9 / 16));
+    border: none; border-radius: 0;
+  }
+  .topbar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 10px; padding: 10px 16px; background: var(--panel); border-bottom: 1px solid var(--border);
+  }
+  .title { font-weight: 700; font-size: 15px; color: var(--gold); }
+  .subtitle { font-size: 12px; color: var(--muted); }
+  .btn-group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  button, select {
+    background: #202b27; color: var(--text); border: 1px solid #354740;
+    border-radius: 6px; padding: 5px 10px; font-size: 12px; cursor: pointer;
+  }
+  button:hover { border-color: var(--gold); }
+  button.active-m2 { background: #1c3a2c; border-color: var(--mint); color: var(--mint); font-weight: 700; }
+  button.active-e0 { background: #3b2220; border-color: var(--coral); color: var(--coral); font-weight: 700; }
+  button.active-gold { background: #382e18; border-color: var(--gold); color: var(--gold); font-weight: 700; }
+  #stageWrap {
+    max-width: 1420px; margin: 10px auto; padding: 0 14px;
+    display: grid; grid-template-columns: 1fr 330px; gap: 12px; align-items: start;
+  }
+  @media (max-width: 1120px) { #stageWrap { grid-template-columns: 1fr; } }
+  #viewportBox {
+    position: relative; width: 100%; aspect-ratio: 16 / 9;
+    background: #070908; border: 1px solid var(--border); border-radius: 8px; overflow: hidden;
+  }
+  #mainCanvas, #videoPlayer {
+    position: absolute; inset: 0; width: 100%; height: 100%; display: block;
+  }
+  #videoPlayer { display: none; background: #000; object-fit: contain; }
+  #blockedBanner {
+    display: none; position: absolute; inset: 0; background: rgba(10, 14, 13, 0.96);
+    flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px;
+  }
+  #blockedBanner h2 { color: var(--coral); margin: 0 0 8px 0; font-size: 18px; }
+  #blockedBanner p { color: var(--muted); max-width: 520px; line-height: 1.5; margin: 4px 0; }
+  .sidePanel {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 8px;
+    padding: 12px; display: flex; flex-direction: column; gap: 9px;
+  }
+  .sectionTitle {
+    font-size: 11px; text-transform: uppercase; letter-spacing: 0.6px;
+    color: var(--gold); font-weight: 700; border-bottom: 1px solid var(--border); padding-bottom: 4px;
+  }
+  .kv { display: flex; justify-content: space-between; font-size: 12px; margin: 2px 0; gap: 8px; }
+  .kv span:first-child { color: var(--muted); }
+  .kv span:last-child { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; text-align: right; }
+  .checks { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+  .checks label {
+    display: flex; align-items: center; gap: 6px; font-size: 12px;
+    background: #1d2723; padding: 4px 7px; border-radius: 5px; cursor: pointer;
+  }
+  .kfGrid { display: flex; flex-wrap: wrap; gap: 4px; }
+  .kfGrid button { padding: 4px 7px; font-size: 11px; }
+  .timelineBar {
+    grid-column: 1 / -1; background: var(--panel); border: 1px solid var(--border);
+    border-radius: 8px; padding: 10px 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+  }
+  #frameSlider { flex: 1; min-width: 220px; accent-color: var(--mint); }
+  .disclaimer {
+    grid-column: 1 / -1; font-size: 11px; color: var(--muted);
+    padding: 4px 4px 14px 4px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar chrome">
+  <div>
+    <div class="title">Starfire M2 · 双机位共用 E6 新版搬运动作离线回放台</div>
+    <div class="subtitle">单一世界时钟 · 暂停换镜不前进 · 船/水/两张油画零重绘复用 · 一次性装运事件仅重播复位</div>
+  </div>
+  <div class="btn-group">
+    <button id="btnCamWork" class="active-e0">1. 作业镜 Cam_E0_Work (E6 B)</button>
+    <button id="btnCamLookback">2. 回望镜 Cam_M1_Lookback (M2 E6)</button>
+    <button id="btnSwapCam" title="快捷键 C 同帧切换机位">⇄ 同帧换镜 [C]</button>
+    <button id="btnModeVideo">1.0× 无标记视频</button>
+    <button id="btnPure" title="快捷键 F 纯画全屏">F 纯画模式</button>
+  </div>
+</div>
+
+<div id="stageWrap">
+  <div id="viewportBox">
+    <canvas id="mainCanvas" width="1344" height="756"></canvas>
+    <video id="videoPlayer" controls playsinline preload="metadata"></video>
+    <div id="blockedBanner">
+      <h2>状态闸门阻断：C01_river_locked_s0（河港未建态）</h2>
+      <p>不显示任何建成内容（已清空全部动态层与清底画布），simDispatch = 0（只读）。</p>
+      <p id="blockedMeta" style="font-family:monospace; color:#eab967;"></p>
+    </div>
+  </div>
+
+  <div class="sidePanel chrome">
+    <div class="sectionTitle">单一世界时钟与事件状态</div>
+    <div class="kv"><span>当前机位</span><span id="stCam">Cam_E0_Work</span></div>
+    <div class="kv"><span>回望动作源</span><span id="stMotion">E6_WorkerAction (M2)</span></div>
+    <div class="kv"><span>世界帧 / 时刻</span><span id="stFrame">f111 (4.625s)</span></div>
+    <div class="kv"><span>木箱阶段</span><span id="stPhase">held</span></div>
+    <div class="kv"><span>建造态（只读）</span><span id="stBuild">C13_wonder_100pct_complete</span></div>
+    <div class="kv"><span>装运完成计数 (f136)</span><span id="stEvent">0 (待触发)</span></div>
+    <div class="kv"><span>simDispatch</span><span id="stSim">0 (禁止派发)</span></div>
+    <div class="kv"><span>渲染后端 / 软件耗时</span><span id="stMs">--</span></div>
+
+    <div class="sectionTitle">回望动作对照（仅作 7 关键帧对比）</div>
+    <div class="btn-group">
+      <button id="btnLookNew" class="active-m2">M2 新动作 (E6)</button>
+      <button id="btnLookOld" title="仅在 f103/111/120/123/130/136/161 切换旧 E2 对照">M1 旧动作 (7帧对照)</button>
+    </div>
+
+    <div class="sectionTitle">独立图层开关（全关还原 0 差清底）</div>
+    <div class="checks">
+      <label><input type="checkbox" id="chkBg" checked /> 清底油画</label>
+      <label><input type="checkbox" id="chkShadow" checked /> T3 桥面投影</label>
+      <label><input type="checkbox" id="chkWater" checked /> E4 船下水面</label>
+      <label><input type="checkbox" id="chkShip" checked /> F1 货船</label>
+      <label><input type="checkbox" id="chkWorker" checked /> E5 搬运工</label>
+      <label><input type="checkbox" id="chkCrate" checked /> 木箱</label>
+    </div>
+    <div class="btn-group">
+      <button id="btnAllOn">全开</button>
+      <button id="btnAllOff">全关动层（验 0 差清底）</button>
+    </div>
+
+    <div class="sectionTitle">状态闸门（仅展示 C13 / 阻断 C01）</div>
+    <select id="selState">
+      <option value="C13_wonder_100pct_complete">C13_wonder_100pct_complete（满建允许）</option>
+      <option value="C01_river_locked_s0">C01_river_locked_s0（未建阻断）</option>
+    </select>
+
+    <div class="sectionTitle">装卸关键帧（f060–164 连续 105 帧）</div>
+    <div class="kfGrid" id="kfLoading"></div>
+
+    <div class="sectionTitle">四个单列抽样静帧（不拼凑十秒）</div>
+    <div class="kfGrid" id="kfStills"></div>
+
+    <div id="videoSelectWrap" style="display:none;">
+      <div class="sectionTitle">无标记 1.0× 审片视频</div>
+      <select id="selVideo" style="width:100%; margin-top:6px;"></select>
+    </div>
+  </div>
+
+  <div class="timelineBar chrome">
+    <button id="btnPlay">▶ 播放装卸段 (f060–164)</button>
+    <button id="btnReplay">↺ 重播 (复位事件)</button>
+    <button id="btnStepBack">◀ -1f</button>
+    <button id="btnStepFwd">+1f ▶</button>
+    <input id="frameSlider" type="range" min="60" max="164" value="111" />
+    <span id="sliderLabel" style="font-family:monospace; min-width:165px; text-align:right;">f111 (clip 51/104)</span>
+  </div>
+
+  <div class="disclaimer chrome">
+    <span>说明：画布固定 1344×756；本页实测为当前浏览器软件合成耗时（真机 GPU 未测）；上游两机位桥墩差异由 03 独立处理，静态底图与深度保持可配置替换。</span>
+    <span>快捷键：[1] 作业镜 · [2] 回望镜 · [C] 同帧换镜 · [Space] 播放/暂停 · [←/→] 逐帧 · [F] 纯画</span>
+  </div>
+</div>
+
+<script src="./state_gate_e2.js"></script>
+<script src="./m2_replay_bundle.js"></script>
+<script>
+(() => {
+  const B = window.__M2_BUNDLE__;
+  const IMG_W = B.width, IMG_H = B.height;
+  const DEPTH_STEP = B.depthStepM;
+  const ZTOL = B.zTolM;
+  const LOADING_MIN = B.loadingSegment[0], LOADING_MAX = B.loadingSegment[1];
+
+  // Exact IEC 61966-2-1 sRGB <-> Linear Rec.709 LUTs
+  const SRGB_TO_LIN = new Float32Array(256);
+  for (let i = 0; i < 256; i++) {
+    const s = i / 255;
+    SRGB_TO_LIN[i] = s <= 0.04045 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+  }
+  const LIN_TO_SRGB = new Uint8Array(4096);
+  for (let i = 0; i < 4096; i++) {
+    const x = i / 4095;
+    const s = x <= 0.0031308 ? x * 12.92 : 1.055 * Math.pow(x, 1 / 2.4) - 0.055;
+    LIN_TO_SRGB[i] = Math.max(0, Math.min(255, Math.round(s * 255)));
+  }
+  const linToU8 = (x) => LIN_TO_SRGB[Math.max(0, Math.min(4095, (x * 4095 + 0.5) | 0))];
+
+  // WebGL straight-alpha PNG pixel reader (UNPACK_PREMULTIPLY_ALPHA_WEBGL = false -> <= 1 LSB parity!)
+  const glC = document.createElement("canvas");
+  const gl = glC.getContext("webgl2", { premultipliedAlpha: false, preserveDrawingBuffer: false })
+          || glC.getContext("webgl", { premultipliedAlpha: false, preserveDrawingBuffer: false });
+  let glTex = null, glFbo = null;
+  const renderBackend = gl ? "webgl_straight_alpha_decode+canvas2d_linear_rec709" : "canvas2d_fallback";
+  if (gl) {
+    glTex = gl.createTexture();
+    glFbo = gl.createFramebuffer();
+  }
+  const fbC = document.createElement("canvas");
+  const fbCtx = fbC.getContext("2d", { willReadFrequently: true });
+
+  function extractStraightRGBA(img) {
+    const w = img.naturalWidth || img.width;
+    const h = img.naturalHeight || img.height;
+    if (gl) {
+      gl.bindTexture(gl.TEXTURE_2D, glTex);
+      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, glFbo);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, glTex, 0);
+      const out = new Uint8Array(w * h * 4);
+      gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, out);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      return { w, h, data: out };
+    }
+    fbC.width = w; fbC.height = h;
+    fbCtx.clearRect(0, 0, w, h);
+    fbCtx.drawImage(img, 0, 0);
+    return { w, h, data: fbCtx.getImageData(0, 0, w, h).data };
+  }
+
+  const canvas = document.getElementById("mainCanvas");
+  const ctx = canvas.getContext("2d", { willReadFrequently: true });
+  const videoEl = document.getElementById("videoPlayer");
+  const blockedBanner = document.getElementById("blockedBanner");
+  const blockedMeta = document.getElementById("blockedMeta");
+
+  const imgPromiseCache = new Map();
+  const rgbaCache = new Map();
+  const staticCamCache = {};
+
+  function pad3(n) { return String(n).padStart(3, "0"); }
+  function fmtPath(tmpl, f) { return tmpl.replace("{f}", pad3(f)); }
+
+  function loadRGBA(url) {
+    if (rgbaCache.has(url)) return Promise.resolve(rgbaCache.get(url));
+    if (imgPromiseCache.has(url)) return imgPromiseCache.get(url);
+    const p = new Promise((resolve, reject) => {
+      const im = new Image();
+      im.crossOrigin = "anonymous";
+      im.onload = () => {
+        const res = extractStraightRGBA(im);
+        rgbaCache.set(url, res);
+        resolve(res);
+      };
+      im.onerror = () => reject(new Error("Failed to load " + url));
+      im.src = url;
+    });
+    imgPromiseCache.set(url, p);
+    return p;
+  }
+
+  function decodeDepthArray(rg16Data, w, h) {
+    const n = w * h;
+    const z = new Float32Array(n);
+    for (let i = 0; i < n; i++) {
+      const k = i * 4;
+      const u16 = (rg16Data[k] << 8) | rg16Data[k + 1];
+      z[i] = u16 > 0 ? u16 * DEPTH_STEP : Infinity;
+    }
+    return z;
+  }
+
+  function fillAAFringeDepth(zIn, rgbaData, w, h, neighbor8) {
+    const z = new Float32Array(zIn);
+    const tmp = new Float32Array(w * h);
+    for (let pass = 0; pass < 2; pass++) {
+      let changed = false;
+      tmp.set(z);
+      for (let y = 0; y < h; y++) {
+        const row = y * w;
+        for (let x = 0; x < w; x++) {
+          const i = row + x;
+          if (rgbaData[i * 4 + 3] === 0 || Number.isFinite(z[i])) continue;
+          let best = Infinity;
+          if (x > 0 && z[i - 1] < best) best = z[i - 1];
+          if (x + 1 < w && z[i + 1] < best) best = z[i + 1];
+          if (y > 0 && z[i - w] < best) best = z[i - w];
+          if (y + 1 < h && z[i + w] < best) best = z[i + w];
+          if (neighbor8) {
+            if (x > 0 && y > 0 && z[i - w - 1] < best) best = z[i - w - 1];
+            if (x + 1 < w && y > 0 && z[i - w + 1] < best) best = z[i - w + 1];
+            if (x > 0 && y + 1 < h && z[i + w - 1] < best) best = z[i + w - 1];
+            if (x + 1 < w && y + 1 < h && z[i + w + 1] < best) best = z[i + w + 1];
+          }
+          if (Number.isFinite(best)) {
+            tmp[i] = best;
+            changed = true;
+          }
+        }
+      }
+      z.set(tmp);
+      if (!changed) break;
+    }
+    return z;
+  }
+
+  async function ensureCamStatic(camName) {
+    if (staticCamCache[camName]) return staticCamCache[camName];
+    const cfg = B.staticInputs[camName];
+    const [plate, rg16, deckM, shM, watM] = await Promise.all([
+      loadRGBA(cfg.plate),
+      loadRGBA(cfg.staticRg16),
+      loadRGBA(cfg.receiverDeck),
+      loadRGBA(cfg.staticShadowMask),
+      loadRGBA(cfg.waterMask),
+    ]);
+    const n = IMG_W * IMG_H;
+    const plateLin = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) {
+      plateLin[i * 3] = SRGB_TO_LIN[plate.data[i * 4]];
+      plateLin[i * 3 + 1] = SRGB_TO_LIN[plate.data[i * 4 + 1]];
+      plateLin[i * 3 + 2] = SRGB_TO_LIN[plate.data[i * 4 + 2]];
+    }
+    const statZ = decodeDepthArray(rg16.data, IMG_W, IMG_H);
+    const deckAllowed = new Uint8Array(n);
+    const waterAllowed = new Uint8Array(n);
+    for (let i = 0; i < n; i++) {
+      deckAllowed[i] = (deckM.data[i * 4] > 127 && shM.data[i * 4] <= 127) ? 1 : 0;
+      waterAllowed[i] = watM.data[i * 4] > 127 ? 1 : 0;
+    }
+    staticCamCache[camName] = { cfg, plateU8: plate.data, plateLin, statZ, deckAllowed, waterAllowed };
+    return staticCamCache[camName];
+  }
+
+  const state = {
+    camera: "Cam_E0_Work",
+    lookbackMotion: "m2_e6", // "m2_e6" | "m1_old_7kf"
+    mode: "canvas",          // "canvas" | "video"
+    buildState: "C13_wonder_100pct_complete",
+    worldFrame: 111,
+    playing: false,
+    shipmentCount: 0,
+    shipmentArmed: true,
+    simDispatch: 0,
+    layers: { bg: true, shadow: true, water: true, ship: true, worker: true, crate: true },
+    pureMode: false,
+    ready: false,
+    lastRenderMs: 0,
+    perfSamplesMs: [],
+  };
+
+  function evaluateShipmentEvent(f) {
+    if (state.buildState !== "C13_wonder_100pct_complete") return;
+    if (f >= B.landingFrame && state.shipmentArmed) {
+      state.shipmentCount += 1;
+      state.shipmentArmed = false;
+    }
+  }
+
+  function updateHUD() {
+    const f = state.worldFrame;
+    const fm = B.frames[String(f)];
+    const isStill = B.sampledStills.includes(f);
+    document.getElementById("stCam").textContent = state.camera;
+    const motionTxt = state.camera === "Cam_E0_Work"
+      ? "E6_WorkerAction (Work B)"
+      : (state.lookbackMotion === "m1_old_7kf" && fm.hasM1OldCompare ? "M1 旧 E2 对照" : "E6_WorkerAction (M2)");
+    document.getElementById("stMotion").textContent = motionTxt;
+    document.getElementById("stFrame").textContent = `f${pad3(f)} (${fm.t.toFixed(3)}s)${isStill ? " [静帧]" : ""}`;
+    document.getElementById("stPhase").textContent = `${fm.cratePhase} / ${fm.phase}`;
+    document.getElementById("stBuild").textContent = state.buildState;
+    document.getElementById("stEvent").textContent = `${state.shipmentCount} (${state.shipmentArmed ? "待触发" : "已锁·重播复位"})`;
+    document.getElementById("stSim").textContent = `${state.simDispatch} (只读禁派发)`;
+    document.getElementById("stMs").textContent = `${gl ? "WebGL+2D" : "2D"} · ${state.lastRenderMs.toFixed(1)} ms`;
+
+    document.getElementById("btnCamWork").className = state.camera === "Cam_E0_Work" ? "active-e0" : "";
+    document.getElementById("btnCamLookback").className = state.camera === "Cam_M1_Lookback" ? "active-m2" : "";
+    document.getElementById("btnLookNew").className = state.lookbackMotion === "m2_e6" ? "active-m2" : "";
+    document.getElementById("btnLookOld").className = state.lookbackMotion === "m1_old_7kf" ? "active-gold" : "";
+    document.getElementById("btnPlay").textContent = state.playing ? "⏸ 暂停" : "▶ 播放装卸段 (f060–164)";
+    if (!isStill) {
+      document.getElementById("frameSlider").value = String(f);
+      document.getElementById("sliderLabel").textContent = `f${pad3(f)} (clip ${f - LOADING_MIN}/${LOADING_MAX - LOADING_MIN})`;
+    } else {
+      document.getElementById("sliderLabel").textContent = `f${pad3(f)} (单列抽样静帧)`;
+    }
+  }
+
+  let renderToken = 0;
+  async function renderFrame() {
+    const myTok = ++renderToken;
+    const t0 = performance.now();
+    const f = state.worldFrame;
+    const fm = B.frames[String(f)];
+
+    // Read-only state gate: block C01_river_locked_s0 completely (clear canvas, 0 built residue, simDispatch=0)
+    if (state.buildState !== "C13_wonder_100pct_complete") {
+      ctx.clearRect(0, 0, IMG_W, IMG_H);
+      blockedBanner.style.display = "flex";
+      blockedMeta.textContent = `sample=${state.buildState} | worldFrame=f${pad3(f)} | simDispatch=0`;
+      state.lastRenderMs = performance.now() - t0;
+      updateHUD();
+      return;
+    }
+    blockedBanner.style.display = "none";
+
+    const st = await ensureCamStatic(state.camera);
+    if (myTok !== renderToken) return;
+
+    const L = state.layers;
+    const anyDyn = L.shadow || (L.water && L.ship) || L.ship || L.worker || L.crate;
+    const imgOut = ctx.createImageData(IMG_W, IMG_H);
+    const outU8 = imgOut.data;
+
+    // Fast exact 0-LSB path when all dynamic layers are OFF
+    if (!anyDyn) {
+      if (L.bg) {
+        outU8.set(st.plateU8);
+      } else {
+        outU8.fill(0);
+      }
+      ctx.putImageData(imgOut, 0, 0);
+      state.lastRenderMs = performance.now() - t0;
+      state.perfSamplesMs.push(state.lastRenderMs);
+      updateHUD();
+      return;
+    }
+
+    const dp = B.dynamicPaths[state.camera];
+    const rois = state.camera === "Cam_E0_Work" ? fm.workRois : B.lookbackRois;
+    const useOldLook = (state.camera === "Cam_M1_Lookback" && state.lookbackMotion === "m1_old_7kf" && fm.hasM1OldCompare);
+
+    const saf = fm.shipAssetF;
+    const caf = fm.crateAssetF;
+    const urls = {};
+    if (L.shadow) urls.deck = fmtPath(useOldLook ? dp.oldCompareDeckAlpha : dp.deckAlpha, f);
+    if (L.water && L.ship) urls.water = fmtPath(dp.waterRgba, f);
+    if (L.ship) {
+      urls.shipRgba = fmtPath(dp.shipRgba, saf);
+      urls.shipRg16 = fmtPath(dp.shipRg16, saf);
+    }
+    if (L.worker) {
+      urls.workerRgba = fmtPath(useOldLook ? dp.oldCompareWorkerRgba : dp.workerRgba, f);
+      urls.workerRg16 = fmtPath(useOldLook ? dp.oldCompareWorkerRg16 : dp.workerRg16, f);
+    }
+    if (L.crate) {
+      if (useOldLook) {
+        urls.crateRgba = fmtPath(dp.oldCompareCrateRgba, caf);
+        urls.crateRg16 = fmtPath(dp.oldCompareCrateRg16, caf);
+      } else if (fm.crateIsPreRelease) {
+        urls.crateRgba = fmtPath(dp.cratePreRgba, caf);
+        urls.crateRg16 = fmtPath(dp.cratePreRg16, caf);
+      } else {
+        urls.crateRgba = fmtPath(dp.cratePostRgba, caf);
+        urls.crateRg16 = fmtPath(dp.cratePostRg16, caf);
+      }
+    }
+
+    const keys = Object.keys(urls);
+    const loaded = await Promise.all(keys.map((k) => loadRGBA(urls[k])));
+    if (myTok !== renderToken) return;
+    const assets = {};
+    keys.forEach((k, i) => { assets[k] = loaded[i]; });
+
+    // Start from linear plate (or black if bg off)
+    const linBuf = new Float32Array(IMG_W * IMG_H * 3);
+    if (L.bg) linBuf.set(st.plateLin);
+    if (L.bg) outU8.set(st.plateU8); else outU8.fill(0);
+
+    // 1. T3 Deck shadow strictly inside deck ROI & receiver_deck & ~static_shadow_mask
+    if (L.shadow && assets.deck) {
+      const [dx0, dy0, drw, drh] = rois.deck;
+      const dData = assets.deck.data;
+      const isTint = st.cfg.deckMode === "m1_tint";
+      const tint = st.cfg.deckTintLin || [0.30, 0.36, 0.42];
+      const floor = st.cfg.shadowFloorLin || [0.022, 0.017, 0.012];
+      for (let y = 0; y < drh; y++) {
+        const gy = dy0 + y;
+        for (let x = 0; x < drw; x++) {
+          const gx = dx0 + x;
+          const gi = gy * IMG_W + gx;
+          if (!st.deckAllowed[gi]) continue;
+          const a = dData[(y * assets.deck.w + x) * 4] / 255;
+          if (a <= 0) continue;
+          const p3 = gi * 3;
+          const r = linBuf[p3], g = linBuf[p3 + 1], b = linBuf[p3 + 2];
+          let nr, ng, nb;
+          if (isTint) {
+            nr = r * (1 - a) + (r * tint[0]) * a;
+            ng = g * (1 - a) + (g * tint[1]) * a;
+            nb = b * (1 - a) + (b * tint[2]) * a;
+          } else {
+            nr = r * (1 - a) + floor[0] * a;
+            ng = g * (1 - a) + floor[1] * a;
+            nb = b * (1 - a) + floor[2] * a;
+          }
+          linBuf[p3] = nr; linBuf[p3 + 1] = ng; linBuf[p3 + 2] = nb;
+          const o4 = gi * 4;
+          outU8[o4] = linToU8(nr); outU8[o4 + 1] = linToU8(ng); outU8[o4 + 2] = linToU8(nb); outU8[o4 + 3] = 255;
+        }
+      }
+    }
+
+    // 2. E4 V2 Water layer (strictly cleared whenever ship is OFF!)
+    if (L.water && L.ship && assets.water) {
+      const [wx0, wy0, wrw, wrh] = rois.water;
+      const wData = assets.water.data;
+      for (let y = 0; y < wrh; y++) {
+        const gy = wy0 + y;
+        for (let x = 0; x < wrw; x++) {
+          const gx = wx0 + x;
+          const gi = gy * IMG_W + gx;
+          if (!st.waterAllowed[gi]) continue;
+          const s4 = (y * assets.water.w + x) * 4;
+          const a = wData[s4 + 3] / 255;
+          if (a <= 0) continue;
+          const wr = SRGB_TO_LIN[wData[s4]], wg = SRGB_TO_LIN[wData[s4 + 1]], wb = SRGB_TO_LIN[wData[s4 + 2]];
+          const p3 = gi * 3;
+          const nr = linBuf[p3] * (1 - a) + wr * a;
+          const ng = linBuf[p3 + 1] * (1 - a) + wg * a;
+          const nb = linBuf[p3 + 2] * (1 - a) + wb * a;
+          linBuf[p3] = nr; linBuf[p3 + 1] = ng; linBuf[p3 + 2] = nb;
+          const o4 = gi * 4;
+          outU8[o4] = linToU8(nr); outU8[o4 + 1] = linToU8(ng); outU8[o4 + 2] = linToU8(nb); outU8[o4 + 3] = 255;
+        }
+      }
+    }
+
+    // 3. Per-pixel depth-sorted dynamic actors (ship, worker, crate) vs static_rg16_id
+    const actList = [];
+    const n8 = !!st.cfg.neighbor8;
+    if (L.ship && assets.shipRgba && assets.shipRg16) {
+      const zRaw = decodeDepthArray(assets.shipRg16.data, assets.shipRg16.w, assets.shipRg16.h);
+      const zFill = fillAAFringeDepth(zRaw, assets.shipRgba.data, assets.shipRgba.w, assets.shipRgba.h, n8);
+      actList.push({ rgba: assets.shipRgba, z: zFill, roi: rois.ship });
+    }
+    if (L.worker && assets.workerRgba && assets.workerRg16) {
+      const zRaw = decodeDepthArray(assets.workerRg16.data, assets.workerRg16.w, assets.workerRg16.h);
+      const zFill = fillAAFringeDepth(zRaw, assets.workerRgba.data, assets.workerRgba.w, assets.workerRgba.h, n8);
+      actList.push({ rgba: assets.workerRgba, z: zFill, roi: rois.worker });
+    }
+    if (L.crate && assets.crateRgba && assets.crateRg16) {
+      const zRaw = decodeDepthArray(assets.crateRg16.data, assets.crateRg16.w, assets.crateRg16.h);
+      const zFill = fillAAFringeDepth(zRaw, assets.crateRgba.data, assets.crateRgba.w, assets.crateRgba.h, n8);
+      actList.push({ rgba: assets.crateRgba, z: zFill, roi: rois.crate });
+    }
+
+    if (actList.length > 0) {
+      let ux0 = IMG_W, uy0 = IMG_H, ux1 = 0, uy1 = 0;
+      for (const a of actList) {
+        ux0 = Math.min(ux0, a.roi[0]);
+        uy0 = Math.min(uy0, a.roi[1]);
+        ux1 = Math.max(ux1, a.roi[0] + a.roi[2]);
+        uy1 = Math.max(uy1, a.roi[1] + a.roi[3]);
+      }
+      ux0 = Math.max(0, ux0); uy0 = Math.max(0, uy0);
+      ux1 = Math.min(IMG_W, ux1); uy1 = Math.min(IMG_H, uy1);
+      const slots = [];
+      for (let gy = uy0; gy < uy1; gy++) {
+        for (let gx = ux0; gx < ux1; gx++) {
+          const gi = gy * IMG_W + gx;
+          const sz = st.statZ[gi];
+          slots.length = 0;
+          for (let k = 0; k < actList.length; k++) {
+            const A = actList[k];
+            const rx = gx - A.roi[0], ry = gy - A.roi[1];
+            if (rx < 0 || ry < 0 || rx >= A.roi[2] || ry >= A.roi[3]) continue;
+            const si = ry * A.rgba.w + rx;
+            const al = A.rgba.data[si * 4 + 3];
+            if (al === 0) continue;
+            const az = A.z[si];
+            if (az <= sz + ZTOL) {
+              slots.push({
+                z: az,
+                a: al / 255,
+                r: SRGB_TO_LIN[A.rgba.data[si * 4]],
+                g: SRGB_TO_LIN[A.rgba.data[si * 4 + 1]],
+                b: SRGB_TO_LIN[A.rgba.data[si * 4 + 2]],
+              });
+            }
+          }
+          if (slots.length === 0) continue;
+          if (slots.length > 1) slots.sort((u, v) => v.z - u.z); // farthest first -> nearest last
+          const p3 = gi * 3;
+          let r = linBuf[p3], g = linBuf[p3 + 1], b = linBuf[p3 + 2];
+          for (let s = 0; s < slots.length; s++) {
+            const sl = slots[s];
+            const ia = 1 - sl.a;
+            r = r * ia + sl.r * sl.a;
+            g = g * ia + sl.g * sl.a;
+            b = b * ia + sl.b * sl.a;
+          }
+          const o4 = gi * 4;
+          outU8[o4] = linToU8(r);
+          outU8[o4 + 1] = linToU8(g);
+          outU8[o4 + 2] = linToU8(b);
+          outU8[o4 + 3] = 255;
+        }
+      }
+    }
+
+    ctx.putImageData(imgOut, 0, 0);
+    state.lastRenderMs = performance.now() - t0;
+    state.perfSamplesMs.push(state.lastRenderMs);
+    updateHUD();
+  }
+
+  // World clock playback loop (f060..f164 @ 24 fps, stops at f164; Replay resets!)
+  let lastTick = 0;
+  function rafLoop(ts) {
+    if (!state.playing) return;
+    if (!lastTick) lastTick = ts;
+    const dt = ts - lastTick;
+    if (dt >= 1000 / B.fps) {
+      lastTick = ts;
+      if (state.worldFrame < LOADING_MIN || state.worldFrame >= LOADING_MAX) {
+        state.playing = false;
+        updateHUD();
+        return;
+      }
+      state.worldFrame += 1;
+      evaluateShipmentEvent(state.worldFrame);
+      renderFrame();
+      if (state.worldFrame >= LOADING_MAX) {
+        state.playing = false;
+        updateHUD();
+        return;
+      }
+    }
+    requestAnimationFrame(rafLoop);
+  }
+
+  async function setWorldFrame(f) {
+    const target = Number(f);
+    if (!B.frames[String(target)]) throw new Error("Unsupported frame: " + target);
+    state.worldFrame = target;
+    evaluateShipmentEvent(target);
+    await renderFrame();
+  }
+
+  async function setCamera(cam) {
+    if (cam !== "Cam_E0_Work" && cam !== "Cam_M1_Lookback") throw new Error("Invalid camera: " + cam);
+    // CRITICAL: switching camera NEVER alters worldFrame or resets shipmentCount!
+    state.camera = cam;
+    await renderFrame();
+  }
+
+  async function replayFromStart() {
+    state.playing = false;
+    state.shipmentCount = 0;
+    state.shipmentArmed = true;
+    state.worldFrame = LOADING_MIN;
+    await renderFrame();
+  }
+
+  // Wire UI
+  document.getElementById("btnCamWork").onclick = () => setCamera("Cam_E0_Work");
+  document.getElementById("btnCamLookback").onclick = () => setCamera("Cam_M1_Lookback");
+  document.getElementById("btnSwapCam").onclick = () => setCamera(state.camera === "Cam_E0_Work" ? "Cam_M1_Lookback" : "Cam_E0_Work");
+  document.getElementById("btnLookNew").onclick = () => { state.lookbackMotion = "m2_e6"; renderFrame(); };
+  document.getElementById("btnLookOld").onclick = () => { state.lookbackMotion = "m1_old_7kf"; renderFrame(); };
+
+  document.getElementById("btnPlay").onclick = () => {
+    if (state.playing) {
+      state.playing = false;
+      updateHUD();
+      return;
+    }
+    if (state.worldFrame < LOADING_MIN || state.worldFrame >= LOADING_MAX) {
+      state.worldFrame = LOADING_MIN;
+    }
+    state.playing = true;
+    lastTick = 0;
+    updateHUD();
+    requestAnimationFrame(rafLoop);
+  };
+  document.getElementById("btnReplay").onclick = () => replayFromStart();
+  document.getElementById("btnStepBack").onclick = () => {
+    state.playing = false;
+    if (state.worldFrame > LOADING_MIN && state.worldFrame <= LOADING_MAX) setWorldFrame(state.worldFrame - 1);
+  };
+  document.getElementById("btnStepFwd").onclick = () => {
+    state.playing = false;
+    if (state.worldFrame >= LOADING_MIN && state.worldFrame < LOADING_MAX) setWorldFrame(state.worldFrame + 1);
+  };
+  document.getElementById("frameSlider").oninput = (e) => {
+    state.playing = false;
+    setWorldFrame(Number(e.target.value));
+  };
+
+  for (const [id, key] of [
+    ["chkBg", "bg"], ["chkShadow", "shadow"], ["chkWater", "water"],
+    ["chkShip", "ship"], ["chkWorker", "worker"], ["chkCrate", "crate"],
+  ]) {
+    document.getElementById(id).onchange = (e) => { state.layers[key] = e.target.checked; renderFrame(); };
+  }
+  document.getElementById("btnAllOn").onclick = () => {
+    for (const k of Object.keys(state.layers)) state.layers[k] = true;
+    for (const id of ["chkBg", "chkShadow", "chkWater", "chkShip", "chkWorker", "chkCrate"]) document.getElementById(id).checked = true;
+    renderFrame();
+  };
+  document.getElementById("btnAllOff").onclick = () => {
+    state.layers = { bg: true, shadow: false, water: false, ship: false, worker: false, crate: false };
+    document.getElementById("chkBg").checked = true;
+    for (const id of ["chkShadow", "chkWater", "chkShip", "chkWorker", "chkCrate"]) document.getElementById(id).checked = false;
+    renderFrame();
+  };
+  document.getElementById("selState").onchange = (e) => {
+    state.buildState = e.target.value;
+    state.playing = false;
+    renderFrame();
+  };
+  document.getElementById("btnPure").onclick = () => {
+    state.pureMode = !state.pureMode;
+    document.body.classList.toggle("pure-mode", state.pureMode);
+  };
+
+  // Video mode
+  const selVideo = document.getElementById("selVideo");
+  for (const m of B.movies) {
+    const opt = document.createElement("option");
+    opt.value = m.url; opt.textContent = m.label;
+    selVideo.appendChild(opt);
+  }
+  document.getElementById("btnModeVideo").onclick = () => {
+    state.mode = state.mode === "canvas" ? "video" : "canvas";
+    const isV = state.mode === "video";
+    state.playing = false;
+    canvas.style.display = isV ? "none" : "block";
+    videoEl.style.display = isV ? "block" : "none";
+    document.getElementById("videoSelectWrap").style.display = isV ? "block" : "none";
+    document.getElementById("btnModeVideo").className = isV ? "active-gold" : "";
+    if (isV) { videoEl.src = selVideo.value; videoEl.load(); } else { videoEl.pause(); renderFrame(); }
+  };
+  selVideo.onchange = () => { videoEl.src = selVideo.value; videoEl.load(); };
+
+  // Keyframe & Still buttons
+  const kfLoading = document.getElementById("kfLoading");
+  for (const [f, tag] of [
+    [60, "f060 进港"], [103, "f103 刹步"], [111, "f111 蓄力"], [116, "f116 切1"],
+    [120, "f120 离手"], [123, "f123 跟随"], [130, "f130 索具"], [136, "f136 落凳"],
+    [138, "f138 切2"], [161, "f161 空返"],
+  ]) {
+    const b = document.createElement("button");
+    b.textContent = tag;
+    b.onclick = () => { state.playing = false; setWorldFrame(f); };
+    kfLoading.appendChild(b);
+  }
+  const kfStills = document.getElementById("kfStills");
+  for (const [f, tag] of [[0, "f000 起步"], [30, "f030 行进"], [204, "f204 上岸"], [239, "f239 收步"]]) {
+    const b = document.createElement("button");
+    b.textContent = tag;
+    b.onclick = () => { state.playing = false; setWorldFrame(f); };
+    kfStills.appendChild(b);
+  }
+
+  window.addEventListener("keydown", (e) => {
+    if (e.key === "1") setCamera("Cam_E0_Work");
+    else if (e.key === "2") setCamera("Cam_M1_Lookback");
+    else if (e.key.toLowerCase() === "c") setCamera(state.camera === "Cam_E0_Work" ? "Cam_M1_Lookback" : "Cam_E0_Work");
+    else if (e.key.toLowerCase() === "f") { state.pureMode = !state.pureMode; document.body.classList.toggle("pure-mode", state.pureMode); }
+    else if (e.key === " ") { e.preventDefault(); document.getElementById("btnPlay").click(); }
+    else if (e.key === "ArrowLeft") document.getElementById("btnStepBack").click();
+    else if (e.key === "ArrowRight") document.getElementById("btnStepFwd").click();
+  });
+
+  // Expose deterministic QA API for automated Chromium verification
+  window.__M2_REPLAY__ = {
+    getState: () => ({
+      camera: state.camera,
+      lookbackMotion: state.lookbackMotion,
+      buildState: state.buildState,
+      worldFrame: state.worldFrame,
+      playing: state.playing,
+      shipmentCount: state.shipmentCount,
+      shipmentArmed: state.shipmentArmed,
+      simDispatch: state.simDispatch,
+      layers: { ...state.layers },
+      canvasSize: [canvas.width, canvas.height],
+      renderBackend,
+      lastRenderMs: state.lastRenderMs,
+      perfSamplesMs: state.perfSamplesMs.slice(),
+      movies: B.movies,
+      ready: state.ready,
+    }),
+    setWorldFrame,
+    setCamera,
+    setLookbackMotion: async (m) => { state.lookbackMotion = m; await renderFrame(); },
+    setBuildState: async (s) => { state.buildState = s; document.getElementById("selState").value = s; await renderFrame(); },
+    setLayers: async (patch) => {
+      Object.assign(state.layers, patch);
+      document.getElementById("chkBg").checked = state.layers.bg;
+      document.getElementById("chkShadow").checked = state.layers.shadow;
+      document.getElementById("chkWater").checked = state.layers.water;
+      document.getElementById("chkShip").checked = state.layers.ship;
+      document.getElementById("chkWorker").checked = state.layers.worker;
+      document.getElementById("chkCrate").checked = state.layers.crate;
+      await renderFrame();
+    },
+    setPureMode: (on) => { state.pureMode = !!on; document.body.classList.toggle("pure-mode", state.pureMode); },
+    replayFromStart,
+    getCanvasDataURL: () => canvas.toDataURL("image/png"),
+  };
+
+  // Init
+  const params = new URLSearchParams(location.search);
+  if (params.get("sample") === "C01_river_locked_s0") state.buildState = "C01_river_locked_s0";
+  if (params.get("cam") === "Cam_M1_Lookback") state.camera = "Cam_M1_Lookback";
+  if (params.get("frame") && B.frames[params.get("frame")]) state.worldFrame = Number(params.get("frame"));
+  document.getElementById("selState").value = state.buildState;
+
+  Promise.all([ensureCamStatic("Cam_E0_Work"), ensureCamStatic("Cam_M1_Lookback")])
+    .then(async () => {
+      evaluateShipmentEvent(state.worldFrame);
+      await renderFrame();
+      state.ready = true;
+    });
+})();
+</script>
+</body>
+</html>

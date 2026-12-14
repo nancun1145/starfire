@@ -1,0 +1,20 @@
+{
+  "schema": "starfire_m2_deps_lock_v1",
+  "generated_at_utc": "2026-12-14T15:27:27.769572+00:00",
+  "os": "Linux-6.18.65-x86_64-with-glibc2.39",
+  "python": "3.12.16",
+  "blender": "4.0.2",
+  "packages": {
+    "numpy": "1.26.4",
+    "Pillow": "13.0.0",
+    "av": "19.0.2",
+    "browser": "Playwright Headless Chromium 159.0.8154.6"
+  },
+  "upstream_read_only_commits": {
+    "exp_harbor_m1": "c3b2e9cfd71e12c2d0e51cb7bc777380d84d6431",
+    "exp_harbor_e6": "221eaa2eb2c922604f6b8ea26715df07c496b0e1",
+    "exp_harbor_work_art": "a042c28a0f746ebb1b6ecced053f133c31269795",
+    "exp_harbor_e3": "9901620953a02327b86d47400652cd495a568bad",
+    "exp_harbor_e4": "14c41cef36c703a18ac28b4341dcab21c4096641"
+  }
+}

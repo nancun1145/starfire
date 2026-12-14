@@ -1,0 +1,79 @@
+{
+  "schema": "starfire_m2_storage_and_cost_metrics_v1",
+  "generated_at_utc": "2026-12-14T15:27:27.768899+00:00",
+  "scope": "109 frames (f060..f164 continuous 105f + 4 stills f000,f030,f204,f239), PNG lossless baseline",
+  "lookback_m2_runtime_109f_bytes": {
+    "rebaked_motion_patch_breakdown": {
+      "worker_rgba_109f": 1953424,
+      "worker_rg16_109f": 154508,
+      "crate_pre_rgba_62f": 843674,
+      "crate_pre_rg16_62f": 44079,
+      "deck_A_T3_alpha_109f": 231119
+    },
+    "rebaked_motion_patch_subtotal_bytes": 3226804,
+    "rebaked_motion_patch_subtotal_mib": 3.08,
+    "reused_from_m1_breakdown": {
+      "static_plate_png": 1637280,
+      "static_rg16_id_png": 123570,
+      "ship_rgba_35f": 2905473,
+      "ship_rg16_35f": 643165,
+      "water_V2_rgba_109f": 5125483,
+      "crate_post_rgba_17f": 230719,
+      "crate_post_rg16_17f": 9841
+    },
+    "reused_from_m1_subtotal_bytes": 10675531,
+    "reused_from_m1_subtotal_mib": 10.18,
+    "lookback_total_runtime_109f_bytes": 13902335,
+    "lookback_total_runtime_109f_mib": 13.26,
+    "reused_fraction_of_lookback_runtime_pct": 76.79,
+    "rebaked_fraction_of_lookback_runtime_pct": 23.21
+  },
+  "dual_camera_future_single_motion_swap_109f_bytes": {
+    "cam_e0_work_motion_delta_109f_breakdown": {
+      "worker_rgba_109f": 912194,
+      "worker_rg16_109f": 302488,
+      "crate_pre_rgba_62f": 223125,
+      "crate_pre_rg16_62f": 65599,
+      "deck_A_T3_alpha_109f": 152429
+    },
+    "cam_e0_work_motion_delta_109f_bytes": 1655835,
+    "cam_e0_work_motion_delta_109f_mib": 1.58,
+    "cam_m1_lookback_motion_delta_109f_bytes": 3226804,
+    "cam_m1_lookback_motion_delta_109f_mib": 3.08,
+    "both_cameras_combined_motion_patch_109f_bytes": 4882639,
+    "both_cameras_combined_motion_patch_109f_mib": 4.66,
+    "both_cameras_reused_static_ship_water_postcrate_109f_bytes": 38017549,
+    "both_cameras_reused_static_ship_water_postcrate_109f_mib": 36.26,
+    "m2_incremental_download_if_player_already_has_e6_and_m1_bytes": 3226804,
+    "m2_incremental_download_if_player_already_has_e6_and_m1_mib": 3.08
+  },
+  "m1_vs_m2_same_109f_scope_comparison": {
+    "m1_total_game_download_109f_bytes": 14041261,
+    "m1_total_game_download_109f_mib": 13.39,
+    "m2_full_lookback_runtime_109f_bytes": 13902335,
+    "m2_full_lookback_runtime_109f_mib": 13.26,
+    "m2_net_storage_delta_vs_m1_bytes": -138926,
+    "m1_replaced_layers_equiv_bytes": 3365730,
+    "m2_rebaked_patch_bytes": 3226804,
+    "m1_all_worker_crate_deck_bytes": 3606290,
+    "m1_blender_render_sec": 454.03,
+    "m2_blender_render_sec": 162.38,
+    "blender_time_saved_pct": 64.2,
+    "m1_ai_plate_regen_count": 1,
+    "m2_ai_plate_regen_count": 0,
+    "m1_ship_and_water_rebake_sec": 273.73,
+    "m2_ship_and_water_rebake_sec": 0.0
+  },
+  "non_runtime_production_and_review_bytes": {
+    "scene_m2_dual_motion_blend": 18248154,
+    "raw_deck_r0_r1_passes": 1796341,
+    "review_movies_6_mp4": 6440274,
+    "sampled_stills_8_png": 13086937,
+    "qa_boards_screenshots_and_failure_case": 34102024,
+    "replay_m1_old_compare_7kf": 244297,
+    "replay_ui_and_bundle": 210245,
+    "subtotal_bytes": 74128272,
+    "subtotal_mib": 70.69,
+    "note": "Source .blend, raw R0/R1 passes, 6 review MP4s, 8 stills, QA boards/screenshots, and 7-frame old comparison pack are NOT required for game runtime."
+  }
+}

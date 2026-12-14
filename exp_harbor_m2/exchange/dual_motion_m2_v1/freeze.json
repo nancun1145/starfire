@@ -1,0 +1,3005 @@
+{
+  "schema": "starfire_dual_motion_m2_freeze_v1",
+  "version": "dual_motion_m2_v1",
+  "generated_at_utc": "2026-12-14T15:27:28.253335+00:00",
+  "input_commits_and_hashes": {
+    "exp_harbor_m1": {
+      "branch": "exp/harbor-m1",
+      "commit": "c3b2e9cfd71e12c2d0e51cb7bc777380d84d6431",
+      "freeze_json_sha256": "f8cf019f11e5c66acfa5c440789199475b1272c0a442635e2cc1e9aa79f83870"
+    },
+    "exp_harbor_e6": {
+      "branch": "exp/harbor-e6",
+      "commit": "221eaa2eb2c922604f6b8ea26715df07c496b0e1",
+      "freeze_json_sha256": "266ab0b94a84548fec6c921b5f603fab3a5614e1a17e8d3bc66b64a57545d85d"
+    },
+    "exp_harbor_work_art": {
+      "commit": "a042c28a0f746ebb1b6ecced053f133c31269795",
+      "plate_v1_png_sha256": "42f62933fa336d2147a976fc8428f71311ee354b55c40ee1385cf85736f65bfb",
+      "camera_v1_json_sha256": "2c56ba2f975908587f78d2d898d6c08973f3adbc57abab22034ad2774ee34215"
+    },
+    "m1_clean_plate_png_sha256": "a2b16b07b4d183516949a690103e0c9f0979d408e913533e87a4c1b0d8b2e299",
+    "m1_ship_rgba_35f_combined_sha256": "ddd665230c05eca60fd2f76e79db8c6854d60c80a616cd8269614c93a0aed2a6",
+    "m1_water_V2_rgba_109f_combined_sha256": "e75a9c28ee49a8f7d08a209bfa68639f23ed856c6d1e2051412c1f34dc1f1906",
+    "m1_crate_post_rgba_17f_combined_sha256": "4c2ea885118cea79b8dbcaf4300cdc36e706555420a9c960b1e0bc324309a0c8"
+  },
+  "coordinate_and_color_conventions": {
+    "units": "meters",
+    "handedness": "Blender right-handed Z-up",
+    "water_level_z_m": 0.0,
+    "jetty_deck_z_m": 1.5,
+    "resolution": [
+      1344,
+      756
+    ],
+    "lens_mm": 35.0,
+    "fps": 24,
+    "cameras": {
+      "Cam_E0_Work": {
+        "loc_m": [
+          -24.5,
+          90.0,
+          10.8
+        ],
+        "yaw_deg": -23.6294,
+        "pitch_down_deg": 20.1054
+      },
+      "Cam_M1_Lookback": {
+        "loc_m": [
+          -36.5,
+          75.5,
+          14.8
+        ],
+        "yaw_deg": -26.0,
+        "pitch_down_deg": 7.6
+      }
+    },
+    "color_pipeline": "IEC 61966-2-1 sRGB -> Linear Rec.709 straight-alpha compositing -> single sRGB encode (Standard view transform)",
+    "depth_encoding": "RG16+ID (0.003 m/step, zTol=0.008 m, 2-pass AA fringe fill)"
+  },
+  "supported_scope": {
+    "build_state_allowed": "C13_wonder_100pct_complete",
+    "build_state_blocked": "C01_river_locked_s0",
+    "continuous_loading_segment": [
+      60,
+      164
+    ],
+    "sampled_stills": [
+      0,
+      30,
+      204,
+      239
+    ],
+    "total_frames": 109,
+    "motion_provider": "exp_harbor_e6/exchange/motion_e6_v1 (E6_WorkerAction + E6_CrateAction f000..f119; f120..f239 locked)",
+    "reused_without_rebake": [
+      "Cam_E0_Work entire E6 B layers & plate_v1",
+      "Cam_M1_Lookback m1_static/* (m1_plate.png, static_rg16_id.png, masks)",
+      "Cam_M1_Lookback m1_dynamic/ship_{rgba,rg16} (35f)",
+      "Cam_M1_Lookback m1_dynamic/water_V2_rgba (109f)",
+      "Cam_M1_Lookback m1_dynamic/crate_{rgba,rg16} post-release f120..f136 (17f, verified 0/266 px diff)"
+    ],
+    "known_upstream_static_limitation": "Cam_E0_Work plate_v1 omits rear 3-arch bridge piers (handled independently by Starfire 03; static inputs kept replaceable via m2_replay_bundle.js)."
+  },
+  "file_count": 486,
+  "total_bytes": 46573485,
+  "excludes_self": true,
+  "files": [
+    {
+      "path": "m2_lookback_dynamic/crate_rg16/f000.png",
+      "bytes": 661,
+      "sha256": "c3b94aa384145c091128193224705c315b761e50316db70ff3305dd5ba4a6cf3",
+      "purpose": "Rebaked Cam_M1_Lookback E6 pre-release crate (f000,f030,f060..f119) 0-AA RG16+ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/crate_rg16/f030.png",
+      "bytes": 680,
+      "sha256": "63bb6a3bb866ba2aac5ccf406a1acd7759367a3a67f6361c59a48ded9eceda11",
+      "purpose": "Rebaked Cam_M1_Lookback E6 pre-release crate (f000,f030,f060..f119) 0-AA RG16+ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/crate_rg16/f060.png",
+      "bytes": 684,
+      "sha256": "4f7854f1a7405a57d1bfb57dbd56a63bd5ac797439ae7da8f931588cb85f3962",
+      "purpose": "Rebaked Cam_M1_Lookback E6 pre-release crate (f000,f030,f060..f119) 0-AA RG16+ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/crate_rg16/f061.png",
+      "bytes": 686,
+      "sha256": "4eb9688f0d347e5e126ff873faece846eb27546c2131a49c8d36e7cbeadcdfc3",
+      "purpose": "Rebaked Cam_M1_Lookback E6 pre-release crate (f000,f030,f060..f119) 0-AA RG16+ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/crate_rg16/f062.png",
+      "bytes": 685,
+      "sha256": "a7b20d1b1ecb70ccd28459799530cad1972595aa9879d82880d149285a1c5bb9",
+      "purpose": "Rebaked Cam_M1_Lookback E6 pre-release crate (f000,f030,f060..f119) 0-AA RG16+ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/crate_rg16/f063.png",
+      "bytes": 660,
+      "sha256": "f6f25d6f0a7ec1c034a994e8caae86769819b6389ae8a081d82df0b8e43b0c9a",
+      "purpose": "Rebaked Cam_M1_Lookback E6 pre-release crate (f000,f030,f060..f119) 0-AA RG16+ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/crate_rg16/f064.png",
+      "bytes": 670,
+      "sha256": "927cf5cf56554469dfed0f9796788344788255d64f45b6688a6b7bb907a9e9c4",
+      "purpose": "Rebaked Cam_M1_Lookback E6 pre-release crate (f000,f030,f060..f119) 0-AA RG16+ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/crate_rg16/f065.png",
+      "bytes": 673,
+      "sha256": "64c74575bbcff9cbc8c3c92f12712aec25b920aaa033396eb8a6e8f0adbf3d37",
+      "purpose": "Rebaked Cam_M1_Lookback E6 pre-release crate (f000,f030,f060..f119) 0-AA RG16+ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/crate_rg16/f066.png",
+      "bytes": 674,
+      "sha256": "81f49762fd76e14339cd04d1a16cc218ada3b46e8d135f9fcb08498997092edf",
+      "purpose": "Rebaked Cam_M1_Lookback E6 pre-release crate (f000,f030,f060..f119) 0-AA RG16+ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/crate_rg16/f067.png",
+      "bytes": 664,
+      "sha256": "d23d25f0d186e23c8af3c26fb09e3c7ca0ad3fc020cca05fde5684ad6003d52c",
+      "purpose": "Rebaked Cam_M1_Lookback E6 pre-release crate (f000,f030,f060..f119) 0-AA RG16+ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/crate_rg16/f068.png",
+      "bytes": 645,
+      "sha256": "b83e54a0ae963ee09e9c85f25193c1efc58cf55c853396dcea42c5af154390e9",
+      "purpose": "Rebaked Cam_M1_Lookback E6 pre-release crate (f000,f030,f060..f119) 0-AA RG16+ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/crate_rg16/f069.png",
+      "bytes": 693,
+      "sha256": "fc653a7377a71c969d6f6961834e7ccfde135ff64fdc995d41f888af9b44f108",
+      "purpose": "Rebaked Cam_M1_Lookback E6 pre-release crate (f000,f030,f060..f119) 0-AA RG16+ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/crate_rg16/f070.png",
+      "bytes": 665,
+      "sha256": "f753aa4dc1e794e7b82edb12f74c8d58dfd90c3b5cbdc84fad9ea04522754ba5",
+      "purpose": "Rebaked Cam_M1_Lookback E6 pre-release crate (f000,f030,f060..f119) 0-AA RG16+ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/crate_rg16/f071.png",
+      "bytes": 685,
+      "sha256": "ee282c3a9f0fe2e90b297da6dda46e035bc3f1d166ce7acdaa5000d181862401",
+      "purpose": "Rebaked Cam_M1_Lookback E6 pre-release crate (f000,f030,f060..f119) 0-AA RG16+ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/crate_rg16/f072.png",
+      "bytes": 671,
+      "sha256": "0917949e1de744cd24b3f6b0973620300a944189c5c23efeca93baccefdfc764",
+      "purpose": "Rebaked Cam_M1_Lookback E6 pre-release crate (f000,f030,f060..f119) 0-AA RG16+ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/crate_rg16/f073.png",
+      "bytes": 695,
+      "sha256": "df72389f0855116151bce87064fbaaf135bb2780019da3dacb00c6dadc1fbb3b",
+      "purpose": "Rebaked Cam_M1_Lookback E6 pre-release crate (f000,f030,f060..f119) 0-AA RG16+ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/crate_rg16/f074.png",
+      "bytes": 663,
+      "sha256": "6528b19e7b508b29a64ff9f8405f7017b8edbaaaccbda91d0590cde7c9913bb6",
+      "purpose": "Rebaked Cam_M1_Lookback E6 pre-release crate (f000,f030,f060..f119) 0-AA RG16+ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/crate_rg16/f075.png",
+      "bytes": 661,
+      "sha256": "d44d8fa34de43946e0b664dcca18550eac94d28d692c4191cffcf3aeaf0c21ad",
+      "purpose": "Rebaked Cam_M1_Lookback E6 pre-release crate (f000,f030,f060..f119) 0-AA RG16+ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/crate_rg16/f076.png",
+      "bytes": 658,
+      "sha256": "9ba273a2d700c8cd62074b6002babd1ed17a2a5f52457d8d30657d5a99e793c5",
+      "purpose": "Rebaked Cam_M1_Lookback E6 pre-release crate (f000,f030,f060..f119) 0-AA RG16+ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/crate_rg16/f077.png",
+      "bytes": 620,
+      "sha256": "ec196aba36d86ad00d8ff33dcafd99b3374d4f1a6be8bdee929d6662d5a72d3c",
+      "purpose": "Rebaked Cam_M1_Lookback E6 pre-release crate (f000,f030,f060..f119) 0-AA RG16+ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/crate_rg16/f078.png",
+      "bytes": 665,
+      "sha256": "0374cda4b2f8ebae121b4070b1a38f38ac2b5178ba2bd7898f51e2973c61f545",
+      "purpose": "Rebaked Cam_M1_Lookback E6 pre-release crate (f000,f030,f060..f119) 0-AA RG16+ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/crate_rg16/f079.png",
+      "bytes": 616,
+      "sha256": "07de1257bc6f97b9ee510e5718d305bf76689c15ebb7587a596ad766d9b40090",
+      "purpose": "Rebaked Cam_M1_Lookback E6 pre-release crate (f000,f030,f060..f119) 0-AA RG16+ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/crate_rg16/f080.png",
+      "bytes": 645,
+      "sha256": "fb1a9dbe786b4c46dfa6312288434805d0ff00f9777ef882af53612ccdb8cec8",
+      "purpose": "Rebaked Cam_M1_Lookback E6 pre-release crate (f000,f030,f060..f119) 0-AA RG16+ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/crate_rg16/f081.png",
+      "bytes": 684,
+      "sha256": "f2768b27161650aa9f24bb9c9acef74d22fa19348e12ffa4d6f8b6e913e15db8",
+      "purpose": "Rebaked Cam_M1_Lookback E6 pre-release crate (f000,f030,f060..f119) 0-AA RG16+ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/crate_rg16/f082.png",
+      "bytes": 658,
+      "sha256": "bef232a040dc0cddc3a9bc05aa9ff5828348b9337dce9a91fedb75a4a429e66e",
+      "purpose": "Rebaked Cam_M1_Lookback E6 pre-release crate (f000,f030,f060..f119) 0-AA RG16+ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/crate_rg16/f083.png",
+      "bytes": 720,
+      "sha256": "006c12767c6303e33076902a87f72c8b0cdac034638e938f8d2fb2c84fabc0e6",
+      "purpose": "Rebaked Cam_M1_Lookback E6 pre-release crate (f000,f030,f060..f119) 0-AA RG16+ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/crate_rg16/f084.png",
+      "bytes": 698,
+      "sha256": "3eb4ebb8d0795a8c7cdf989000e5ec77938c612521484c37384e2608f2c9b6f3",
+      "purpose": "Rebaked Cam_M1_Lookback E6 pre-release crate (f000,f030,f060..f119) 0-AA RG16+ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/crate_rg16/f085.png",
+      "bytes": 714,
+      "sha256": "bc4e16e0037513a1e5d779976f82cb97a8c4231b7d4533d7c79dd85fa9659061",
+      "purpose": "Rebaked Cam_M1_Lookback E6 pre-release crate (f000,f030,f060..f119) 0-AA RG16+ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/crate_rg16/f086.png",
+      "bytes": 673,
+      "sha256": "a4912d1ede6ca7d3b9954097c037cc6a10362e1d80285c5168d4daa981442c70",
+      "purpose": "Rebaked Cam_M1_Lookback E6 pre-release crate (f000,f030,f060..f119) 0-AA RG16+ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/crate_rg16/f087.png",
+      "bytes": 639,
+      "sha256": "9867921da01813bf2dcde9ba54c07fa03522a84bb68c91c454c70a9dd35a2c05",
+      "purpose": "Rebaked Cam_M1_Lookback E6 pre-release crate (f000,f030,f060..f119) 0-AA RG16+ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/crate_rg16/f088.png",
+      "bytes": 675,
+      "sha256": "67738060d29f10d3cb7f5b8a4449087fe6f063f14f9c9869b9ceda99bd9d8de3",
+      "purpose": "Rebaked Cam_M1_Lookback E6 pre-release crate (f000,f030,f060..f119) 0-AA RG16+ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/crate_rg16/f089.png",
+      "bytes": 728,
+      "sha256": "be454308d65479067e3bfc238e242b9737d90d784e96a84c9d23601890319c90",
+      "purpose": "Rebaked Cam_M1_Lookback E6 pre-release crate (f000,f030,f060..f119) 0-AA RG16+ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/crate_rg16/f090.png",
+      "bytes": 736,
+      "sha256": "a8642adee25a8bc882935eb5f8212de19e05a18d1144525d7d50fcf1f7a3be7e",
+      "purpose": "Rebaked Cam_M1_Lookback E6 pre-release crate (f000,f030,f060..f119) 0-AA RG16+ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/crate_rg16/f091.png",
+      "bytes": 764,
+      "sha256": "22154b9384b6651cab02f8c06c24cb8095138f5273befe4bae98d3b951358f01",
+      "purpose": "Rebaked Cam_M1_Lookback E6 pre-release crate (f000,f030,f060..f119) 0-AA RG16+ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/crate_rg16/f092.png",
+      "bytes": 747,
+      "sha256": "f99620caedc1ef0779cb54eec4e89290886936c13f4c605c43c81f67da8604b0",
+      "purpose": "Rebaked Cam_M1_Lookback E6 pre-release crate (f000,f030,f060..f119) 0-AA RG16+ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/crate_rg16/f093.png",
+      "bytes": 765,
+      "sha256": "1898e27635e662027bbc8b2e38a0f941a4f23695050c9a61f36227a82a2a35dc",
+      "purpose": "Rebaked Cam_M1_Lookback E6 pre-release crate (f000,f030,f060..f119) 0-AA RG16+ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/crate_rg16/f094.png",
+      "bytes": 746,
+      "sha256": "79a638c1bb67c802ac10ae71b814c3dcd7dee2c9cc00105967e263990e2cab46",
+      "purpose": "Rebaked Cam_M1_Lookback E6 pre-release crate (f000,f030,f060..f119) 0-AA RG16+ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/crate_rg16/f095.png",
+      "bytes": 756,
+      "sha256": "9318c283cfe70eed956153f6cd620524ea3d9edef9d5e0a37c1b8e73f8525bad",
+      "purpose": "Rebaked Cam_M1_Lookback E6 pre-release crate (f000,f030,f060..f119) 0-AA RG16+ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/crate_rg16/f096.png",
+      "bytes": 745,
+      "sha256": "05b7cd30f8725d3f1537394a65d24d81ad741c42975b1d2b85ab3e5f7aa038ee",
+      "purpose": "Rebaked Cam_M1_Lookback E6 pre-release crate (f000,f030,f060..f119) 0-AA RG16+ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/crate_rg16/f097.png",
+      "bytes": 751,
+      "sha256": "97852e9f5c1657d32f167dc661548149a30709e92c22d8c9ceef535ead31987f",
+      "purpose": "Rebaked Cam_M1_Lookback E6 pre-release crate (f000,f030,f060..f119) 0-AA RG16+ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/crate_rg16/f098.png",
+      "bytes": 728,
+      "sha256": "766ef3c439a36d64c071b5b4c0bbef527b5336d6e7b0349cd55dabc05ebd8c59",
+      "purpose": "Rebaked Cam_M1_Lookback E6 pre-release crate (f000,f030,f060..f119) 0-AA RG16+ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/crate_rg16/f099.png",
+      "bytes": 767,
+      "sha256": "c3ca23ca85a3b8b023f3c32cc78cd7455101a32105ac4bd669dd209c9485d192",
+      "purpose": "Rebaked Cam_M1_Lookback E6 pre-release crate (f000,f030,f060..f119) 0-AA RG16+ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/crate_rg16/f100.png",
+      "bytes": 736,
+      "sha256": "a46e11d94ec03749e5efe1c3872c9370550989ce2a5b3691d2ecd3ea1a78f36f",
+      "purpose": "Rebaked Cam_M1_Lookback E6 pre-release crate (f000,f030,f060..f119) 0-AA RG16+ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/crate_rg16/f101.png",
+      "bytes": 736,
+      "sha256": "8d9d6f6dd8ffe684044d5d1b2796be420a3a0a4edef1c5cd3d02c8b56f8bb665",
+      "purpose": "Rebaked Cam_M1_Lookback E6 pre-release crate (f000,f030,f060..f119) 0-AA RG16+ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/crate_rg16/f102.png",
+      "bytes": 732,
+      "sha256": "0ee87ca70d7794bdc109ba6f7d643eb6f46cd95f2c2d26deb95c55408310495a",
+      "purpose": "Rebaked Cam_M1_Lookback E6 pre-release crate (f000,f030,f060..f119) 0-AA RG16+ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/crate_rg16/f103.png",
+      "bytes": 721,
+      "sha256": "d7e67c3597b579e167761ecb0e5b6b219a72d9949d1ec071cb433bd6a12a6e64",
+      "purpose": "Rebaked Cam_M1_Lookback E6 pre-release crate (f000,f030,f060..f119) 0-AA RG16+ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/crate_rg16/f104.png",
+      "bytes": 749,
+      "sha256": "c8066b855bdc2b6b1edaebbb529955bc1312c95ddcbb1afa0afaf20ca10e0783",
+      "purpose": "Rebaked Cam_M1_Lookback E6 pre-release crate (f000,f030,f060..f119) 0-AA RG16+ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/crate_rg16/f105.png",
+      "bytes": 720,
+      "sha256": "20684c18a5c19a146ccb1fabdbb482f8407f7d16fc9059fa1a50bfd798031adf",
+      "purpose": "Rebaked Cam_M1_Lookback E6 pre-release crate (f000,f030,f060..f119) 0-AA RG16+ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/crate_rg16/f106.png",
+      "bytes": 761,
+      "sha256": "83d9989f7264621741ff65750fb04a6b9cc6cd63423ac969cfde0c4aac6b745b",
+      "purpose": "Rebaked Cam_M1_Lookback E6 pre-release crate (f000,f030,f060..f119) 0-AA RG16+ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/crate_rg16/f107.png",
+      "bytes": 756,
+      "sha256": "577295bcc28c9e5e2f697437832c121a37ae2edec32534729e62efdff20e0bfb",
+      "purpose": "Rebaked Cam_M1_Lookback E6 pre-release crate (f000,f030,f060..f119) 0-AA RG16+ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/crate_rg16/f108.png",
+      "bytes": 801,
+      "sha256": "46eb5edfa0d03e0fd87cd2549b5bb9b4884ef5dde175c37efe77bd53ad239c6a",
+      "purpose": "Rebaked Cam_M1_Lookback E6 pre-release crate (f000,f030,f060..f119) 0-AA RG16+ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/crate_rg16/f109.png",
+      "bytes": 762,
+      "sha256": "3d21d2e66d99286e79840aab56971c8e104d23e3e75847ee8cd243f7172b813d",
+      "purpose": "Rebaked Cam_M1_Lookback E6 pre-release crate (f000,f030,f060..f119) 0-AA RG16+ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/crate_rg16/f110.png",
+      "bytes": 758,
+      "sha256": "2f98ddccafa90de253b86eab0e6b1a819074573a7b53a0f9f54df1f178bafe11",
+      "purpose": "Rebaked Cam_M1_Lookback E6 pre-release crate (f000,f030,f060..f119) 0-AA RG16+ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/crate_rg16/f111.png",
+      "bytes": 778,
+      "sha256": "0a8ef7b64fe06d82d60f5692642e5c6d35ca104efbb4063ea8b636d2c1b5f57e",
+      "purpose": "Rebaked Cam_M1_Lookback E6 pre-release crate (f000,f030,f060..f119) 0-AA RG16+ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/crate_rg16/f112.png",
+      "bytes": 790,
+      "sha256": "8b55304320db7607597d12c1ecd8d20cf7f762dea14b1a5cc4957ec2de186807",
+      "purpose": "Rebaked Cam_M1_Lookback E6 pre-release crate (f000,f030,f060..f119) 0-AA RG16+ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/crate_rg16/f113.png",
+      "bytes": 735,
+      "sha256": "18bb9f418928b1fe2f8d248efa52cbc1ee88929111f0280028713d83c8741851",
+      "purpose": "Rebaked Cam_M1_Lookback E6 pre-release crate (f000,f030,f060..f119) 0-AA RG16+ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/crate_rg16/f114.png",
+      "bytes": 736,
+      "sha256": "9c0213cc69031a4806e3f6b6a1353326023322d3354060e0d5ce5d3bb8bec6ba",
+      "purpose": "Rebaked Cam_M1_Lookback E6 pre-release crate (f000,f030,f060..f119) 0-AA RG16+ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/crate_rg16/f115.png",
+      "bytes": 796,
+      "sha256": "57a13e9b40acf7c272f2dc619962db65228e36d447ea569916f2d846711b8ee4",
+      "purpose": "Rebaked Cam_M1_Lookback E6 pre-release crate (f000,f030,f060..f119) 0-AA RG16+ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/crate_rg16/f116.png",
+      "bytes": 761,
+      "sha256": "28743495e013ed80cd4c53fd2d2ba31f3fdc1065fa92f9afa8571875f60b1980",
+      "purpose": "Rebaked Cam_M1_Lookback E6 pre-release crate (f000,f030,f060..f119) 0-AA RG16+ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/crate_rg16/f117.png",
+      "bytes": 740,
+      "sha256": "a751d854839deb5fa6b625a0ac417bd188173537618f321f1825fd33fa649afa",
+      "purpose": "Rebaked Cam_M1_Lookback E6 pre-release crate (f000,f030,f060..f119) 0-AA RG16+ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/crate_rg16/f118.png",
+      "bytes": 752,
+      "sha256": "93336583924669a1b7c2284b6f26c06c4e843c270a01de9b59bc3f1ee89c5ef9",
+      "purpose": "Rebaked Cam_M1_Lookback E6 pre-release crate (f000,f030,f060..f119) 0-AA RG16+ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/crate_rg16/f119.png",
+      "bytes": 746,
+      "sha256": "95bc2d69a178d22a0e5f728c9971f5804e51848af42b37f8e616cb5d8ae8a90c",
+      "purpose": "Rebaked Cam_M1_Lookback E6 pre-release crate (f000,f030,f060..f119) 0-AA RG16+ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/crate_rgba/f000.png",
+      "bytes": 13535,
+      "sha256": "89e150a15a6b679144bfa5ebfe10a92228137b69ca38837c0bc21e205fb03b58",
+      "purpose": "Rebaked Cam_M1_Lookback E6 pre-release crate (f000,f030,f060..f119) 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/crate_rgba/f030.png",
+      "bytes": 13630,
+      "sha256": "bf0338e2867cf6183697d4efedc3df243eb12ed62945d42d3b2c43c95e61195f",
+      "purpose": "Rebaked Cam_M1_Lookback E6 pre-release crate (f000,f030,f060..f119) 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/crate_rgba/f060.png",
+      "bytes": 13643,
+      "sha256": "48149faf766ed956f59c47ff34d1592ff67ab44ffaf285a273b73e0d88a18963",
+      "purpose": "Rebaked Cam_M1_Lookback E6 pre-release crate (f000,f030,f060..f119) 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/crate_rgba/f061.png",
+      "bytes": 13627,
+      "sha256": "afc4c8419671fd27a5e9f7360cba7348e6aaa12fdf3e9d2f8ba14cdafe5fbb9e",
+      "purpose": "Rebaked Cam_M1_Lookback E6 pre-release crate (f000,f030,f060..f119) 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/crate_rgba/f062.png",
+      "bytes": 13602,
+      "sha256": "344cff01eaee4b8a97c09a4026afd6d3bd53e99dea08506a4401afc12e273e3d",
+      "purpose": "Rebaked Cam_M1_Lookback E6 pre-release crate (f000,f030,f060..f119) 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/crate_rgba/f063.png",
+      "bytes": 13596,
+      "sha256": "d345eda1a6ad6c81f5beda6f91621412bbd6f33a07e5ab3b01e46890205525d0",
+      "purpose": "Rebaked Cam_M1_Lookback E6 pre-release crate (f000,f030,f060..f119) 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/crate_rgba/f064.png",
+      "bytes": 13683,
+      "sha256": "47f12029cf60be15aa810f54a69f6aaaccccace7e0976b070722ba79e0d9c080",
+      "purpose": "Rebaked Cam_M1_Lookback E6 pre-release crate (f000,f030,f060..f119) 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/crate_rgba/f065.png",
+      "bytes": 13679,
+      "sha256": "7413287001fbb66637ec86b5dd0e8cb6616baf064d6821de806d03711cf41cb5",
+      "purpose": "Rebaked Cam_M1_Lookback E6 pre-release crate (f000,f030,f060..f119) 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/crate_rgba/f066.png",
+      "bytes": 13564,
+      "sha256": "68593214ec203b3db290784d4b2126329ad128ecd53a106ce4cfd0e6214b0037",
+      "purpose": "Rebaked Cam_M1_Lookback E6 pre-release crate (f000,f030,f060..f119) 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/crate_rgba/f067.png",
+      "bytes": 13635,
+      "sha256": "77889efeb02b3f6c22ba2fe11732320865190cced5419057f612bf55fd244d27",
+      "purpose": "Rebaked Cam_M1_Lookback E6 pre-release crate (f000,f030,f060..f119) 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/crate_rgba/f068.png",
+      "bytes": 13625,
+      "sha256": "9798e2f4817747c99f14b31905e8d3a4c403ee4acfe08a9840e7dbe38ad9384e",
+      "purpose": "Rebaked Cam_M1_Lookback E6 pre-release crate (f000,f030,f060..f119) 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/crate_rgba/f069.png",
+      "bytes": 13631,
+      "sha256": "2be1a31d98b958cf5467716bb8ceb0152bc93f30c8dc3a90907d79816fd64878",
+      "purpose": "Rebaked Cam_M1_Lookback E6 pre-release crate (f000,f030,f060..f119) 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/crate_rgba/f070.png",
+      "bytes": 13611,
+      "sha256": "fcb66c5150a312427b701abb98fa188812cbc05e537d7defbec9aa0823fbc170",
+      "purpose": "Rebaked Cam_M1_Lookback E6 pre-release crate (f000,f030,f060..f119) 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/crate_rgba/f071.png",
+      "bytes": 13575,
+      "sha256": "cc88cc65d24f7f7659bedebcbddcf37537e28bb78f4ec41198243f8a88c5823f",
+      "purpose": "Rebaked Cam_M1_Lookback E6 pre-release crate (f000,f030,f060..f119) 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/crate_rgba/f072.png",
+      "bytes": 13553,
+      "sha256": "a2d9615e9608dbb37285b46c563fa916f2c6c8f63e8e7561cfb8fc1b001e5b33",
+      "purpose": "Rebaked Cam_M1_Lookback E6 pre-release crate (f000,f030,f060..f119) 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/crate_rgba/f073.png",
+      "bytes": 13607,
+      "sha256": "cd9933d082fcf891ccaef470e05eccb70b1d2c1229a0658994463918fa6bc6de",
+      "purpose": "Rebaked Cam_M1_Lookback E6 pre-release crate (f000,f030,f060..f119) 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/crate_rgba/f074.png",
+      "bytes": 13545,
+      "sha256": "f1a346e2fbe68b53ed9799adedc55cc870e9f7d61b467476522f7788a1a71a65",
+      "purpose": "Rebaked Cam_M1_Lookback E6 pre-release crate (f000,f030,f060..f119) 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/crate_rgba/f075.png",
+      "bytes": 13624,
+      "sha256": "8a63ff29be757e62c2bfe54b2469c80fd5a6ec9851ff2b6b4a1e9457a6dd9973",
+      "purpose": "Rebaked Cam_M1_Lookback E6 pre-release crate (f000,f030,f060..f119) 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/crate_rgba/f076.png",
+      "bytes": 13612,
+      "sha256": "2030bc2329a3cc3cc3905e15285f7cfb03ad75ed7a3f77fffa5cff9ced217508",
+      "purpose": "Rebaked Cam_M1_Lookback E6 pre-release crate (f000,f030,f060..f119) 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/crate_rgba/f077.png",
+      "bytes": 13639,
+      "sha256": "e7b39b0d624bb00bb1e5c2217277d4d6fe58850af192b6b0ed60792b0dc52991",
+      "purpose": "Rebaked Cam_M1_Lookback E6 pre-release crate (f000,f030,f060..f119) 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/crate_rgba/f078.png",
+      "bytes": 13735,
+      "sha256": "adcdadd318eaf693da38c3fb8df66d37f696f92d631202c727ca9fd8c7183271",
+      "purpose": "Rebaked Cam_M1_Lookback E6 pre-release crate (f000,f030,f060..f119) 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/crate_rgba/f079.png",
+      "bytes": 13690,
+      "sha256": "c12cfe6e3fd56b85a52a6a29327f84c5e7553d792cc9099e23b7429abae94c9b",
+      "purpose": "Rebaked Cam_M1_Lookback E6 pre-release crate (f000,f030,f060..f119) 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/crate_rgba/f080.png",
+      "bytes": 13597,
+      "sha256": "90b2931eec691686d141404ab54715c277b0f192e234e740f8c44253ef3a8f86",
+      "purpose": "Rebaked Cam_M1_Lookback E6 pre-release crate (f000,f030,f060..f119) 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/crate_rgba/f081.png",
+      "bytes": 13681,
+      "sha256": "63d656c135d0fbd467692956cdba8d4f006410368db1da0053c9c17617a586c3",
+      "purpose": "Rebaked Cam_M1_Lookback E6 pre-release crate (f000,f030,f060..f119) 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/crate_rgba/f082.png",
+      "bytes": 13617,
+      "sha256": "874ac29965ed256080ca6d5ef79d4471d9d05d807eee5d555e598afbf441d737",
+      "purpose": "Rebaked Cam_M1_Lookback E6 pre-release crate (f000,f030,f060..f119) 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/crate_rgba/f083.png",
+      "bytes": 13664,
+      "sha256": "7877fca3d7e402f1f6ed17dfdca85b4d7f7b7ee78e1628b8c8228ec782ecde1a",
+      "purpose": "Rebaked Cam_M1_Lookback E6 pre-release crate (f000,f030,f060..f119) 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/crate_rgba/f084.png",
+      "bytes": 13624,
+      "sha256": "e0be4518585dfcc419989d3148cef6234b24c65d080d34b7a5c35d360831cba2",
+      "purpose": "Rebaked Cam_M1_Lookback E6 pre-release crate (f000,f030,f060..f119) 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/crate_rgba/f085.png",
+      "bytes": 13606,
+      "sha256": "a7b4820123ad4ba98638b38dfcf0dc12e48c06c198b9423c20c48c3fab37d4d2",
+      "purpose": "Rebaked Cam_M1_Lookback E6 pre-release crate (f000,f030,f060..f119) 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/crate_rgba/f086.png",
+      "bytes": 13536,
+      "sha256": "e2edfb21622b2a2146aaf3be5baefb45dcecf1d5ea1e35271cc806b64f3bf7c9",
+      "purpose": "Rebaked Cam_M1_Lookback E6 pre-release crate (f000,f030,f060..f119) 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/crate_rgba/f087.png",
+      "bytes": 13646,
+      "sha256": "eefd9d9a14a224be1e3b3a61e45682cbdf2f6f45c738687d5da6e78a00cbdd70",
+      "purpose": "Rebaked Cam_M1_Lookback E6 pre-release crate (f000,f030,f060..f119) 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/crate_rgba/f088.png",
+      "bytes": 13699,
+      "sha256": "0e2f5b6c8c770250bba456755c58dfafddfd79f409c74cfe75d712bcfaef4cf8",
+      "purpose": "Rebaked Cam_M1_Lookback E6 pre-release crate (f000,f030,f060..f119) 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/crate_rgba/f089.png",
+      "bytes": 13615,
+      "sha256": "78332203e852f305aa79bc3f02d584134a603ad47d7333080e75dd0eee7fd325",
+      "purpose": "Rebaked Cam_M1_Lookback E6 pre-release crate (f000,f030,f060..f119) 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/crate_rgba/f090.png",
+      "bytes": 13547,
+      "sha256": "3d67ae56e2bfcab498bbf6d64cfd35528fbb9104e6f75e159e23562e5bc7c2cd",
+      "purpose": "Rebaked Cam_M1_Lookback E6 pre-release crate (f000,f030,f060..f119) 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/crate_rgba/f091.png",
+      "bytes": 13636,
+      "sha256": "882b3207a9e2a3b2ba592246ed79121d0c8fd84785316ab25463d02f15775d48",
+      "purpose": "Rebaked Cam_M1_Lookback E6 pre-release crate (f000,f030,f060..f119) 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/crate_rgba/f092.png",
+      "bytes": 13647,
+      "sha256": "35d53f8659092c57768ef8243103ec003d2f3e32de04a5b4564400ebea856574",
+      "purpose": "Rebaked Cam_M1_Lookback E6 pre-release crate (f000,f030,f060..f119) 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/crate_rgba/f093.png",
+      "bytes": 13669,
+      "sha256": "f12f0a3d3c7067a9d193e30cd8fba177845bf06da2b73c757912e77200274d2d",
+      "purpose": "Rebaked Cam_M1_Lookback E6 pre-release crate (f000,f030,f060..f119) 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/crate_rgba/f094.png",
+      "bytes": 13616,
+      "sha256": "879b6bd1ddfb0d706e47277eaf398ac6368cbba66dee049f9303c2418e342f6d",
+      "purpose": "Rebaked Cam_M1_Lookback E6 pre-release crate (f000,f030,f060..f119) 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/crate_rgba/f095.png",
+      "bytes": 13629,
+      "sha256": "7c3e61347a8cd664e68c133015bc53ff7215c54d98f8f5f4487a5db7f9cc58c5",
+      "purpose": "Rebaked Cam_M1_Lookback E6 pre-release crate (f000,f030,f060..f119) 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/crate_rgba/f096.png",
+      "bytes": 13666,
+      "sha256": "0021d1150293dbedfdc2373b4b6b4ba06e135f8becbbc9e0dc041552175ee26d",
+      "purpose": "Rebaked Cam_M1_Lookback E6 pre-release crate (f000,f030,f060..f119) 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/crate_rgba/f097.png",
+      "bytes": 13582,
+      "sha256": "e3191cc01d3735b12fd14d911514242205ef920161281513ed45b5f2060d0994",
+      "purpose": "Rebaked Cam_M1_Lookback E6 pre-release crate (f000,f030,f060..f119) 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/crate_rgba/f098.png",
+      "bytes": 13571,
+      "sha256": "6df0825a591c94c112d14a46b92503af2aabdfe2520c40bbe644ce9e6370d4e3",
+      "purpose": "Rebaked Cam_M1_Lookback E6 pre-release crate (f000,f030,f060..f119) 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/crate_rgba/f099.png",
+      "bytes": 13573,
+      "sha256": "392f04fa84440deb748d5b3f88c7ce14857845b98bb2e9d4d6199573e3d03cdc",
+      "purpose": "Rebaked Cam_M1_Lookback E6 pre-release crate (f000,f030,f060..f119) 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/crate_rgba/f100.png",
+      "bytes": 13545,
+      "sha256": "9ee96525c25d8b8471faf90460a3b1e2a993a7530b5126ecffcb9b63d93bae2f",
+      "purpose": "Rebaked Cam_M1_Lookback E6 pre-release crate (f000,f030,f060..f119) 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/crate_rgba/f101.png",
+      "bytes": 13589,
+      "sha256": "9dc99f75753b2ddd0f145f40ee59040f37a25af1ca00cf268da6eecbb6aecda8",
+      "purpose": "Rebaked Cam_M1_Lookback E6 pre-release crate (f000,f030,f060..f119) 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/crate_rgba/f102.png",
+      "bytes": 13539,
+      "sha256": "617c7c8ca022d4280e86531ffa49e28396db9852cdf79eb95561d1d39185892b",
+      "purpose": "Rebaked Cam_M1_Lookback E6 pre-release crate (f000,f030,f060..f119) 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/crate_rgba/f103.png",
+      "bytes": 13591,
+      "sha256": "9303ebd779d26c9425b21bd5d01962abde5be6d536bbacd0c512b086b06e797b",
+      "purpose": "Rebaked Cam_M1_Lookback E6 pre-release crate (f000,f030,f060..f119) 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/crate_rgba/f104.png",
+      "bytes": 13544,
+      "sha256": "743288d7d289d0112818b359319b2e51def97c4591906cc0e19460b3961d753c",
+      "purpose": "Rebaked Cam_M1_Lookback E6 pre-release crate (f000,f030,f060..f119) 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/crate_rgba/f105.png",
+      "bytes": 13636,
+      "sha256": "f362be6027602b8e98ae1c0aec2dd489ee47a7b08d4db8f649893a90b8ec8bc0",
+      "purpose": "Rebaked Cam_M1_Lookback E6 pre-release crate (f000,f030,f060..f119) 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/crate_rgba/f106.png",
+      "bytes": 13512,
+      "sha256": "3ace4c85f59261c8a48dea12373454a2fade3fe64b4e271a70ae5eb266efc228",
+      "purpose": "Rebaked Cam_M1_Lookback E6 pre-release crate (f000,f030,f060..f119) 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/crate_rgba/f107.png",
+      "bytes": 13634,
+      "sha256": "3bc326d1dec2ab6eac6c7a05b788a26abdd3d9da0748e9eec89c2f9f6c1298c5",
+      "purpose": "Rebaked Cam_M1_Lookback E6 pre-release crate (f000,f030,f060..f119) 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/crate_rgba/f108.png",
+      "bytes": 13574,
+      "sha256": "948c5b8f67a45051ee4391ccfbcdc421fa48e0a3a1bd0b1b255a147302557113",
+      "purpose": "Rebaked Cam_M1_Lookback E6 pre-release crate (f000,f030,f060..f119) 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/crate_rgba/f109.png",
+      "bytes": 13546,
+      "sha256": "20673a5e944722d12140162512caae80c8dfbe2e9a0142fd8d2a3c43eb99c47b",
+      "purpose": "Rebaked Cam_M1_Lookback E6 pre-release crate (f000,f030,f060..f119) 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/crate_rgba/f110.png",
+      "bytes": 13585,
+      "sha256": "755c56103ba20dba6d7b4ad4109ee083fcdd7d34c2e55cbd64323d59e9032e36",
+      "purpose": "Rebaked Cam_M1_Lookback E6 pre-release crate (f000,f030,f060..f119) 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/crate_rgba/f111.png",
+      "bytes": 13603,
+      "sha256": "8553869545db143aaec884d6a632f2d3da9edaf7e6d7d53b74a24eec3e7fe19d",
+      "purpose": "Rebaked Cam_M1_Lookback E6 pre-release crate (f000,f030,f060..f119) 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/crate_rgba/f112.png",
+      "bytes": 13631,
+      "sha256": "d61bc038e371fc95d5ad7489a9a8ef1208af44730f038bc05e3aacf7a37f57ae",
+      "purpose": "Rebaked Cam_M1_Lookback E6 pre-release crate (f000,f030,f060..f119) 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/crate_rgba/f113.png",
+      "bytes": 13590,
+      "sha256": "1ec18e616c93fdc88d639aa55236b43d9345a5770ab5de98f4cab2283b8f1f01",
+      "purpose": "Rebaked Cam_M1_Lookback E6 pre-release crate (f000,f030,f060..f119) 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/crate_rgba/f114.png",
+      "bytes": 13574,
+      "sha256": "304e95c97b49c77f0a7464400c9503c37124d2f7cda5ee85bb22405631571aa0",
+      "purpose": "Rebaked Cam_M1_Lookback E6 pre-release crate (f000,f030,f060..f119) 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/crate_rgba/f115.png",
+      "bytes": 13590,
+      "sha256": "75dfec750d459c889d2e333f0b88ef37069b0fa1fcf77c72fc406ffe8a4b27a3",
+      "purpose": "Rebaked Cam_M1_Lookback E6 pre-release crate (f000,f030,f060..f119) 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/crate_rgba/f116.png",
+      "bytes": 13604,
+      "sha256": "8c2fcba12614d3c64c986599a11878eaf5b8097f2e984247760d57e2bf069c48",
+      "purpose": "Rebaked Cam_M1_Lookback E6 pre-release crate (f000,f030,f060..f119) 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/crate_rgba/f117.png",
+      "bytes": 13548,
+      "sha256": "1e7eda3c46d2b129c00f16e264096b35f92690ae291dcc60e43cced0127fc59c",
+      "purpose": "Rebaked Cam_M1_Lookback E6 pre-release crate (f000,f030,f060..f119) 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/crate_rgba/f118.png",
+      "bytes": 13641,
+      "sha256": "eaa04ff8305f64774ebec8d83fc3a1887cc8f4199d32a5f1ab19380c1b80edc1",
+      "purpose": "Rebaked Cam_M1_Lookback E6 pre-release crate (f000,f030,f060..f119) 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/crate_rgba/f119.png",
+      "bytes": 13536,
+      "sha256": "a87ec32453ad20662a8d5f5633f458d963937065359b7ed02a0d445cec6c15b0",
+      "purpose": "Rebaked Cam_M1_Lookback E6 pre-release crate (f000,f030,f060..f119) 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/deck_A_T3_alpha/f000.png",
+      "bytes": 2266,
+      "sha256": "9f149e55c3225351abf511dd6f041bc9d11f64cb4d42b080cf3342a8ac8841f6",
+      "purpose": "Rebaked Cam_M1_Lookback T3 union raytraced deck shadow alpha (runtime-required, zero double-shadow)"
+    },
+    {
+      "path": "m2_lookback_dynamic/deck_A_T3_alpha/f030.png",
+      "bytes": 3032,
+      "sha256": "4b4ccd2df219cfd703b7cf2b162dcb94b88636b226c31e98b2f3a794a9e42243",
+      "purpose": "Rebaked Cam_M1_Lookback T3 union raytraced deck shadow alpha (runtime-required, zero double-shadow)"
+    },
+    {
+      "path": "m2_lookback_dynamic/deck_A_T3_alpha/f060.png",
+      "bytes": 2848,
+      "sha256": "7444a2fe34bf8ee7975658d87de312b883edc9cc6daabccec21e2af6c09921b6",
+      "purpose": "Rebaked Cam_M1_Lookback T3 union raytraced deck shadow alpha (runtime-required, zero double-shadow)"
+    },
+    {
+      "path": "m2_lookback_dynamic/deck_A_T3_alpha/f061.png",
+      "bytes": 2808,
+      "sha256": "b1d850346dc3545db0c692c17718c25d950f1498f69088dd6135e98eedc31d54",
+      "purpose": "Rebaked Cam_M1_Lookback T3 union raytraced deck shadow alpha (runtime-required, zero double-shadow)"
+    },
+    {
+      "path": "m2_lookback_dynamic/deck_A_T3_alpha/f062.png",
+      "bytes": 2858,
+      "sha256": "adec2d80d2f0705018407c11679421f79c4518bc008e957caeb806a7df405885",
+      "purpose": "Rebaked Cam_M1_Lookback T3 union raytraced deck shadow alpha (runtime-required, zero double-shadow)"
+    },
+    {
+      "path": "m2_lookback_dynamic/deck_A_T3_alpha/f063.png",
+      "bytes": 2869,
+      "sha256": "03e196b15191f59d52ba623e5d11e70f3522552ad6b01bd5247763fd7329fa35",
+      "purpose": "Rebaked Cam_M1_Lookback T3 union raytraced deck shadow alpha (runtime-required, zero double-shadow)"
+    },
+    {
+      "path": "m2_lookback_dynamic/deck_A_T3_alpha/f064.png",
+      "bytes": 2863,
+      "sha256": "4b4a5bedccd709edab010cadbe924f9ba2e3bef832a22794c68831f80e9b5d9c",
+      "purpose": "Rebaked Cam_M1_Lookback T3 union raytraced deck shadow alpha (runtime-required, zero double-shadow)"
+    },
+    {
+      "path": "m2_lookback_dynamic/deck_A_T3_alpha/f065.png",
+      "bytes": 2904,
+      "sha256": "b55c1d56969856481239ed4a92675f5c8aab44d2c8f6be9bf77d9b6cffff59fb",
+      "purpose": "Rebaked Cam_M1_Lookback T3 union raytraced deck shadow alpha (runtime-required, zero double-shadow)"
+    },
+    {
+      "path": "m2_lookback_dynamic/deck_A_T3_alpha/f066.png",
+      "bytes": 2844,
+      "sha256": "a5b21dc03b70d49632ea484431666c26c6017911481f2c3caf54bfb7030d94da",
+      "purpose": "Rebaked Cam_M1_Lookback T3 union raytraced deck shadow alpha (runtime-required, zero double-shadow)"
+    },
+    {
+      "path": "m2_lookback_dynamic/deck_A_T3_alpha/f067.png",
+      "bytes": 2776,
+      "sha256": "6a9c8ee2404fd4486087f47c31610f6818d8e6237fdad2df4072ff6d9ba41561",
+      "purpose": "Rebaked Cam_M1_Lookback T3 union raytraced deck shadow alpha (runtime-required, zero double-shadow)"
+    },
+    {
+      "path": "m2_lookback_dynamic/deck_A_T3_alpha/f068.png",
+      "bytes": 2731,
+      "sha256": "77853c9f943990f0923a2a8a38434639989702e3babc0674e5902c4f4d22194b",
+      "purpose": "Rebaked Cam_M1_Lookback T3 union raytraced deck shadow alpha (runtime-required, zero double-shadow)"
+    },
+    {
+      "path": "m2_lookback_dynamic/deck_A_T3_alpha/f069.png",
+      "bytes": 2699,
+      "sha256": "af4382a14c9b265940bebcc5cb8cb8c8904a3953d8f89b4c75ed1d1c277aadbe",
+      "purpose": "Rebaked Cam_M1_Lookback T3 union raytraced deck shadow alpha (runtime-required, zero double-shadow)"
+    },
+    {
+      "path": "m2_lookback_dynamic/deck_A_T3_alpha/f070.png",
+      "bytes": 2700,
+      "sha256": "317530073112c08d3fd342171f30e5261a093df53e97ebc2687974a571b53ccd",
+      "purpose": "Rebaked Cam_M1_Lookback T3 union raytraced deck shadow alpha (runtime-required, zero double-shadow)"
+    },
+    {
+      "path": "m2_lookback_dynamic/deck_A_T3_alpha/f071.png",
+      "bytes": 2656,
+      "sha256": "e41d59db1b39fca4ac85ffdf2a984521fd3f2c3d6cbfef07b99c12b570dd8c02",
+      "purpose": "Rebaked Cam_M1_Lookback T3 union raytraced deck shadow alpha (runtime-required, zero double-shadow)"
+    },
+    {
+      "path": "m2_lookback_dynamic/deck_A_T3_alpha/f072.png",
+      "bytes": 2662,
+      "sha256": "2ea5f4ce9d17d11004afe704fae6ba97335581f511f9e14e9db4ada8da3f906a",
+      "purpose": "Rebaked Cam_M1_Lookback T3 union raytraced deck shadow alpha (runtime-required, zero double-shadow)"
+    },
+    {
+      "path": "m2_lookback_dynamic/deck_A_T3_alpha/f073.png",
+      "bytes": 2617,
+      "sha256": "f14f9d5a6b8cd9d05332bb5da25c30d3afe1a21989831a53265ae46dc41176d8",
+      "purpose": "Rebaked Cam_M1_Lookback T3 union raytraced deck shadow alpha (runtime-required, zero double-shadow)"
+    },
+    {
+      "path": "m2_lookback_dynamic/deck_A_T3_alpha/f074.png",
+      "bytes": 2552,
+      "sha256": "a7cb0d32ede499847415872792977703c1847614a53a9ac3e7a35c4269930f94",
+      "purpose": "Rebaked Cam_M1_Lookback T3 union raytraced deck shadow alpha (runtime-required, zero double-shadow)"
+    },
+    {
+      "path": "m2_lookback_dynamic/deck_A_T3_alpha/f075.png",
+      "bytes": 2538,
+      "sha256": "5491be12b4848da27092c40360bc4387e8486a809bf63b11a1ffbfb8b3dcb295",
+      "purpose": "Rebaked Cam_M1_Lookback T3 union raytraced deck shadow alpha (runtime-required, zero double-shadow)"
+    },
+    {
+      "path": "m2_lookback_dynamic/deck_A_T3_alpha/f076.png",
+      "bytes": 2528,
+      "sha256": "c2d189e04de4640d89ee85d75ddd2c770d096c66ae3a80ef56ac5ec0fdc8f0bb",
+      "purpose": "Rebaked Cam_M1_Lookback T3 union raytraced deck shadow alpha (runtime-required, zero double-shadow)"
+    },
+    {
+      "path": "m2_lookback_dynamic/deck_A_T3_alpha/f077.png",
+      "bytes": 2469,
+      "sha256": "058660816768ef67751f85f84241cab22386464e82fcc977fe85794f95aceb6c",
+      "purpose": "Rebaked Cam_M1_Lookback T3 union raytraced deck shadow alpha (runtime-required, zero double-shadow)"
+    },
+    {
+      "path": "m2_lookback_dynamic/deck_A_T3_alpha/f078.png",
+      "bytes": 2483,
+      "sha256": "67199afc82033109ec146ab180b69720541d2ea32a6c60a99b9039c99b83c9bb",
+      "purpose": "Rebaked Cam_M1_Lookback T3 union raytraced deck shadow alpha (runtime-required, zero double-shadow)"
+    },
+    {
+      "path": "m2_lookback_dynamic/deck_A_T3_alpha/f079.png",
+      "bytes": 2483,
+      "sha256": "c9e0cdf165b2b824d9bc80a036b4e9101d7901228394933294b1c9f779153bd4",
+      "purpose": "Rebaked Cam_M1_Lookback T3 union raytraced deck shadow alpha (runtime-required, zero double-shadow)"
+    },
+    {
+      "path": "m2_lookback_dynamic/deck_A_T3_alpha/f080.png",
+      "bytes": 2478,
+      "sha256": "9e935b260f902cbd003f5d19d111953f2cfa7987f261fd3bef2e73390988e3e6",
+      "purpose": "Rebaked Cam_M1_Lookback T3 union raytraced deck shadow alpha (runtime-required, zero double-shadow)"
+    },
+    {
+      "path": "m2_lookback_dynamic/deck_A_T3_alpha/f081.png",
+      "bytes": 2404,
+      "sha256": "483eb52829fad7c349a758efd7182d74e987882d4138118d46feb42e52345431",
+      "purpose": "Rebaked Cam_M1_Lookback T3 union raytraced deck shadow alpha (runtime-required, zero double-shadow)"
+    },
+    {
+      "path": "m2_lookback_dynamic/deck_A_T3_alpha/f082.png",
+      "bytes": 2315,
+      "sha256": "0c3c6c92e182e3b66fb49c703b1127001c6eb2d44a459f07605bc9e725663cc9",
+      "purpose": "Rebaked Cam_M1_Lookback T3 union raytraced deck shadow alpha (runtime-required, zero double-shadow)"
+    },
+    {
+      "path": "m2_lookback_dynamic/deck_A_T3_alpha/f083.png",
+      "bytes": 2299,
+      "sha256": "cdd2abda16d8620d3944aff29f3136dd30c9e546b02f095b68137021eaf266b1",
+      "purpose": "Rebaked Cam_M1_Lookback T3 union raytraced deck shadow alpha (runtime-required, zero double-shadow)"
+    },
+    {
+      "path": "m2_lookback_dynamic/deck_A_T3_alpha/f084.png",
+      "bytes": 2210,
+      "sha256": "fcb2e4367aaf80df59330304b4229a822fbed9fa036d3a485655ec026c48f3e9",
+      "purpose": "Rebaked Cam_M1_Lookback T3 union raytraced deck shadow alpha (runtime-required, zero double-shadow)"
+    },
+    {
+      "path": "m2_lookback_dynamic/deck_A_T3_alpha/f085.png",
+      "bytes": 2201,
+      "sha256": "a3c97f6c08a359749d483937e45f9927b6c18d88a1d5f8027db6bc7f4203b055",
+      "purpose": "Rebaked Cam_M1_Lookback T3 union raytraced deck shadow alpha (runtime-required, zero double-shadow)"
+    },
+    {
+      "path": "m2_lookback_dynamic/deck_A_T3_alpha/f086.png",
+      "bytes": 2160,
+      "sha256": "d6fc5b8cf1390eec5e72e261f1e59ddce0b1c6bf8042cbe63f96c2a382f1ae2e",
+      "purpose": "Rebaked Cam_M1_Lookback T3 union raytraced deck shadow alpha (runtime-required, zero double-shadow)"
+    },
+    {
+      "path": "m2_lookback_dynamic/deck_A_T3_alpha/f087.png",
+      "bytes": 2165,
+      "sha256": "ea9203102e8886a3508f8c03218bf49a2f19c7f58883e05a5cf8f6d61abfb924",
+      "purpose": "Rebaked Cam_M1_Lookback T3 union raytraced deck shadow alpha (runtime-required, zero double-shadow)"
+    },
+    {
+      "path": "m2_lookback_dynamic/deck_A_T3_alpha/f088.png",
+      "bytes": 2127,
+      "sha256": "5fcc51b1dcbe5eb3a2afb6766d970724e8642cd6a76635d416cf2a0bb4baf846",
+      "purpose": "Rebaked Cam_M1_Lookback T3 union raytraced deck shadow alpha (runtime-required, zero double-shadow)"
+    },
+    {
+      "path": "m2_lookback_dynamic/deck_A_T3_alpha/f089.png",
+      "bytes": 2036,
+      "sha256": "8dbaed33af2223822522409af009476319d311e5087fbc92ea2d6fae7e70f7af",
+      "purpose": "Rebaked Cam_M1_Lookback T3 union raytraced deck shadow alpha (runtime-required, zero double-shadow)"
+    },
+    {
+      "path": "m2_lookback_dynamic/deck_A_T3_alpha/f090.png",
+      "bytes": 2001,
+      "sha256": "02fa7ed5131e53c14c081ca5bad59ec16bec8d7faf7a5d005848327f3774b2ac",
+      "purpose": "Rebaked Cam_M1_Lookback T3 union raytraced deck shadow alpha (runtime-required, zero double-shadow)"
+    },
+    {
+      "path": "m2_lookback_dynamic/deck_A_T3_alpha/f091.png",
+      "bytes": 1983,
+      "sha256": "6b531e134070d46458c506d6ada4dfaac46c005e043b708c26725f1907d39b3b",
+      "purpose": "Rebaked Cam_M1_Lookback T3 union raytraced deck shadow alpha (runtime-required, zero double-shadow)"
+    },
+    {
+      "path": "m2_lookback_dynamic/deck_A_T3_alpha/f092.png",
+      "bytes": 1945,
+      "sha256": "aa8974c57efc948566f75f54b6c4fabb19d45dcabaf26a40f5c6ec2c4c9533ba",
+      "purpose": "Rebaked Cam_M1_Lookback T3 union raytraced deck shadow alpha (runtime-required, zero double-shadow)"
+    },
+    {
+      "path": "m2_lookback_dynamic/deck_A_T3_alpha/f093.png",
+      "bytes": 1957,
+      "sha256": "eed2dad86137cf24967c01a916f7b1d30e32ca19fb3513c65785bf234b587009",
+      "purpose": "Rebaked Cam_M1_Lookback T3 union raytraced deck shadow alpha (runtime-required, zero double-shadow)"
+    },
+    {
+      "path": "m2_lookback_dynamic/deck_A_T3_alpha/f094.png",
+      "bytes": 1949,
+      "sha256": "3ad9d66a1e448ff14dffb63d929345ad18530002d57b806a999f27035d4b06ad",
+      "purpose": "Rebaked Cam_M1_Lookback T3 union raytraced deck shadow alpha (runtime-required, zero double-shadow)"
+    },
+    {
+      "path": "m2_lookback_dynamic/deck_A_T3_alpha/f095.png",
+      "bytes": 1951,
+      "sha256": "29736a69322443f8bb18bd9ed5883b72de37425b829c67f4950e3b69b196b6a8",
+      "purpose": "Rebaked Cam_M1_Lookback T3 union raytraced deck shadow alpha (runtime-required, zero double-shadow)"
+    },
+    {
+      "path": "m2_lookback_dynamic/deck_A_T3_alpha/f096.png",
+      "bytes": 1909,
+      "sha256": "af1d474be5b1a5a9821d0e2ffe76a137e1ff572ea0970bfbcf92da7b993fb78b",
+      "purpose": "Rebaked Cam_M1_Lookback T3 union raytraced deck shadow alpha (runtime-required, zero double-shadow)"
+    },
+    {
+      "path": "m2_lookback_dynamic/deck_A_T3_alpha/f097.png",
+      "bytes": 1900,
+      "sha256": "a5d620e49868720f77533a777db1940b423810f206e5533a1ffae1a53b7178d0",
+      "purpose": "Rebaked Cam_M1_Lookback T3 union raytraced deck shadow alpha (runtime-required, zero double-shadow)"
+    },
+    {
+      "path": "m2_lookback_dynamic/deck_A_T3_alpha/f098.png",
+      "bytes": 1906,
+      "sha256": "e5a64ed1589674a2837ccc73f9569cd7bc92797b4c959e20750ac5b33b555998",
+      "purpose": "Rebaked Cam_M1_Lookback T3 union raytraced deck shadow alpha (runtime-required, zero double-shadow)"
+    },
+    {
+      "path": "m2_lookback_dynamic/deck_A_T3_alpha/f099.png",
+      "bytes": 1902,
+      "sha256": "c3bbc434a124d953a992ae4d117ef6ca6a22a3f744768a04c9e326d6485b573b",
+      "purpose": "Rebaked Cam_M1_Lookback T3 union raytraced deck shadow alpha (runtime-required, zero double-shadow)"
+    },
+    {
+      "path": "m2_lookback_dynamic/deck_A_T3_alpha/f100.png",
+      "bytes": 1905,
+      "sha256": "061c98651d59176f87062bbdbade698c1a197947da8dbc47e423f477623d29f1",
+      "purpose": "Rebaked Cam_M1_Lookback T3 union raytraced deck shadow alpha (runtime-required, zero double-shadow)"
+    },
+    {
+      "path": "m2_lookback_dynamic/deck_A_T3_alpha/f101.png",
+      "bytes": 1903,
+      "sha256": "20b265dc02ef63dbc27fd14bdd9e9372b3f0af287114dd6a752d90fc7a4c06df",
+      "purpose": "Rebaked Cam_M1_Lookback T3 union raytraced deck shadow alpha (runtime-required, zero double-shadow)"
+    },
+    {
+      "path": "m2_lookback_dynamic/deck_A_T3_alpha/f102.png",
+      "bytes": 1903,
+      "sha256": "16c89806e84561d64a943de844693457a6538db03b108ab15d9226d6483a23fb",
+      "purpose": "Rebaked Cam_M1_Lookback T3 union raytraced deck shadow alpha (runtime-required, zero double-shadow)"
+    },
+    {
+      "path": "m2_lookback_dynamic/deck_A_T3_alpha/f103.png",
+      "bytes": 1899,
+      "sha256": "e1dca289d77dacb88551f99231b2264fd76fb89ebc5c2495cfb11cd65a53912f",
+      "purpose": "Rebaked Cam_M1_Lookback T3 union raytraced deck shadow alpha (runtime-required, zero double-shadow)"
+    },
+    {
+      "path": "m2_lookback_dynamic/deck_A_T3_alpha/f104.png",
+      "bytes": 1884,
+      "sha256": "5b8715fc3f5718b01c34c4de266374a23e23e52feddb40c12af12600c4580335",
+      "purpose": "Rebaked Cam_M1_Lookback T3 union raytraced deck shadow alpha (runtime-required, zero double-shadow)"
+    },
+    {
+      "path": "m2_lookback_dynamic/deck_A_T3_alpha/f105.png",
+      "bytes": 1880,
+      "sha256": "c5f537e9006e5f26d53cfc16de24f080d10beef6d408320ea94e7645029919e9",
+      "purpose": "Rebaked Cam_M1_Lookback T3 union raytraced deck shadow alpha (runtime-required, zero double-shadow)"
+    },
+    {
+      "path": "m2_lookback_dynamic/deck_A_T3_alpha/f106.png",
+      "bytes": 1888,
+      "sha256": "9922cabbb1c079c5388554d2c5db7c9bb6d0b4e1a714edb4bb5a5be0d5003d5b",
+      "purpose": "Rebaked Cam_M1_Lookback T3 union raytraced deck shadow alpha (runtime-required, zero double-shadow)"
+    },
+    {
+      "path": "m2_lookback_dynamic/deck_A_T3_alpha/f107.png",
+      "bytes": 1864,
+      "sha256": "cc7dbcadb33a1037369bbd6512902cca0c88f503e08b341663a7dd8690262420",
+      "purpose": "Rebaked Cam_M1_Lookback T3 union raytraced deck shadow alpha (runtime-required, zero double-shadow)"
+    },
+    {
+      "path": "m2_lookback_dynamic/deck_A_T3_alpha/f108.png",
+      "bytes": 1875,
+      "sha256": "1af26e67cec5183cdcdea9c81dc6401c06bc2383c1c0f8328ae1b08e9e1a57e2",
+      "purpose": "Rebaked Cam_M1_Lookback T3 union raytraced deck shadow alpha (runtime-required, zero double-shadow)"
+    },
+    {
+      "path": "m2_lookback_dynamic/deck_A_T3_alpha/f109.png",
+      "bytes": 1912,
+      "sha256": "3cc429b9cd2b738b28f876dd615ad60a88533483d1d1ba3ee9fdfea25c2298f8",
+      "purpose": "Rebaked Cam_M1_Lookback T3 union raytraced deck shadow alpha (runtime-required, zero double-shadow)"
+    },
+    {
+      "path": "m2_lookback_dynamic/deck_A_T3_alpha/f110.png",
+      "bytes": 1890,
+      "sha256": "12ab30082a94813bfe632304b74d4be8b9f1d86f0c75eba5f6babb3792f13cb1",
+      "purpose": "Rebaked Cam_M1_Lookback T3 union raytraced deck shadow alpha (runtime-required, zero double-shadow)"
+    },
+    {
+      "path": "m2_lookback_dynamic/deck_A_T3_alpha/f111.png",
+      "bytes": 1889,
+      "sha256": "d6419920394d8da587a74268ed0e52ebc49e4529cd0be7894e2589a28e107bc0",
+      "purpose": "Rebaked Cam_M1_Lookback T3 union raytraced deck shadow alpha (runtime-required, zero double-shadow)"
+    },
+    {
+      "path": "m2_lookback_dynamic/deck_A_T3_alpha/f112.png",
+      "bytes": 1873,
+      "sha256": "7db538424f55c6e452116f9ddf215e3af91729377afba7ef3e39d663acd258c6",
+      "purpose": "Rebaked Cam_M1_Lookback T3 union raytraced deck shadow alpha (runtime-required, zero double-shadow)"
+    },
+    {
+      "path": "m2_lookback_dynamic/deck_A_T3_alpha/f113.png",
+      "bytes": 1851,
+      "sha256": "df8843b7b4fa58f9798605d0a26773b32c3528f21928d2afbc4731364bb21a9d",
+      "purpose": "Rebaked Cam_M1_Lookback T3 union raytraced deck shadow alpha (runtime-required, zero double-shadow)"
+    },
+    {
+      "path": "m2_lookback_dynamic/deck_A_T3_alpha/f114.png",
+      "bytes": 1862,
+      "sha256": "485f64bda9138d1a0bf906632e1849c64499893d401dffe7137f663fae3c2065",
+      "purpose": "Rebaked Cam_M1_Lookback T3 union raytraced deck shadow alpha (runtime-required, zero double-shadow)"
+    },
+    {
+      "path": "m2_lookback_dynamic/deck_A_T3_alpha/f115.png",
+      "bytes": 1855,
+      "sha256": "66258cd289e7ad4e8ad29faad1d7279c92b4d7318e20ac6aba7ca20d8a2eb905",
+      "purpose": "Rebaked Cam_M1_Lookback T3 union raytraced deck shadow alpha (runtime-required, zero double-shadow)"
+    },
+    {
+      "path": "m2_lookback_dynamic/deck_A_T3_alpha/f116.png",
+      "bytes": 1832,
+      "sha256": "9245f6cc6a4ef7a10bc9dbd117747a9d5b0f28285b29d02f5dd48d4ed806d4bb",
+      "purpose": "Rebaked Cam_M1_Lookback T3 union raytraced deck shadow alpha (runtime-required, zero double-shadow)"
+    },
+    {
+      "path": "m2_lookback_dynamic/deck_A_T3_alpha/f117.png",
+      "bytes": 1833,
+      "sha256": "efaae695eca580323d3072553d97cd5e6942a8df9852c8f8e9da932b848b4144",
+      "purpose": "Rebaked Cam_M1_Lookback T3 union raytraced deck shadow alpha (runtime-required, zero double-shadow)"
+    },
+    {
+      "path": "m2_lookback_dynamic/deck_A_T3_alpha/f118.png",
+      "bytes": 1806,
+      "sha256": "bf5e4c1f0ff6ec4df7e35bebef29f56a0870c754b5f10f38373dcf82581afb7e",
+      "purpose": "Rebaked Cam_M1_Lookback T3 union raytraced deck shadow alpha (runtime-required, zero double-shadow)"
+    },
+    {
+      "path": "m2_lookback_dynamic/deck_A_T3_alpha/f119.png",
+      "bytes": 1825,
+      "sha256": "5b1357c459a4fac01e56d5557ca72e5f03d5ceffa2cb54dfd509d63a944a1e25",
+      "purpose": "Rebaked Cam_M1_Lookback T3 union raytraced deck shadow alpha (runtime-required, zero double-shadow)"
+    },
+    {
+      "path": "m2_lookback_dynamic/deck_A_T3_alpha/f120.png",
+      "bytes": 1815,
+      "sha256": "94ea11e494caeb6f901849928c3f4d4a5931fee1717875dc276011dff5177536",
+      "purpose": "Rebaked Cam_M1_Lookback T3 union raytraced deck shadow alpha (runtime-required, zero double-shadow)"
+    },
+    {
+      "path": "m2_lookback_dynamic/deck_A_T3_alpha/f121.png",
+      "bytes": 1806,
+      "sha256": "2d674e1f8750a553fde34e8f026fb75ca45423e794787910fb4638619ee08bae",
+      "purpose": "Rebaked Cam_M1_Lookback T3 union raytraced deck shadow alpha (runtime-required, zero double-shadow)"
+    },
+    {
+      "path": "m2_lookback_dynamic/deck_A_T3_alpha/f122.png",
+      "bytes": 1811,
+      "sha256": "5b23bff47012d6f6dc6ab37048097bfe20ec57262bdeceacdb286414b7bcbb5d",
+      "purpose": "Rebaked Cam_M1_Lookback T3 union raytraced deck shadow alpha (runtime-required, zero double-shadow)"
+    },
+    {
+      "path": "m2_lookback_dynamic/deck_A_T3_alpha/f123.png",
+      "bytes": 1803,
+      "sha256": "b617d81db8db719bb804800383536c51288f2071d53045fba55543972cc5b512",
+      "purpose": "Rebaked Cam_M1_Lookback T3 union raytraced deck shadow alpha (runtime-required, zero double-shadow)"
+    },
+    {
+      "path": "m2_lookback_dynamic/deck_A_T3_alpha/f124.png",
+      "bytes": 1800,
+      "sha256": "8bb610e3d14ec39a1e52c72c6fc943e2b24c0a3d301a51ebfd51d00fd3e14644",
+      "purpose": "Rebaked Cam_M1_Lookback T3 union raytraced deck shadow alpha (runtime-required, zero double-shadow)"
+    },
+    {
+      "path": "m2_lookback_dynamic/deck_A_T3_alpha/f125.png",
+      "bytes": 1791,
+      "sha256": "6db2aaf3af37764cd42db41084c3acdbe408734049a0fd63ecb49c25ae793d19",
+      "purpose": "Rebaked Cam_M1_Lookback T3 union raytraced deck shadow alpha (runtime-required, zero double-shadow)"
+    },
+    {
+      "path": "m2_lookback_dynamic/deck_A_T3_alpha/f126.png",
+      "bytes": 1810,
+      "sha256": "5df108ca04e7fcbcade0b102164fa6f83e22c3674cab59886d353d0ea3920961",
+      "purpose": "Rebaked Cam_M1_Lookback T3 union raytraced deck shadow alpha (runtime-required, zero double-shadow)"
+    },
+    {
+      "path": "m2_lookback_dynamic/deck_A_T3_alpha/f127.png",
+      "bytes": 1816,
+      "sha256": "833abfd4127ed9c51aa0d29b478ed6caf12d359552dea835f4d87bc7e277294b",
+      "purpose": "Rebaked Cam_M1_Lookback T3 union raytraced deck shadow alpha (runtime-required, zero double-shadow)"
+    },
+    {
+      "path": "m2_lookback_dynamic/deck_A_T3_alpha/f128.png",
+      "bytes": 1796,
+      "sha256": "5353dfe327f6d76c971195d2a18b7a6122280b3b01e3171bd5bbda8fd8783eac",
+      "purpose": "Rebaked Cam_M1_Lookback T3 union raytraced deck shadow alpha (runtime-required, zero double-shadow)"
+    },
+    {
+      "path": "m2_lookback_dynamic/deck_A_T3_alpha/f129.png",
+      "bytes": 1828,
+      "sha256": "36cf95f6da29e738005becb2642bb44e8af50c451bef7a10ddafaed12ec0c291",
+      "purpose": "Rebaked Cam_M1_Lookback T3 union raytraced deck shadow alpha (runtime-required, zero double-shadow)"
+    },
+    {
+      "path": "m2_lookback_dynamic/deck_A_T3_alpha/f130.png",
+      "bytes": 1838,
+      "sha256": "b35002ca4f57461b6711adee1127a50f4b5d9e2e2adc5d4dcfa777d39d91ee5b",
+      "purpose": "Rebaked Cam_M1_Lookback T3 union raytraced deck shadow alpha (runtime-required, zero double-shadow)"
+    },
+    {
+      "path": "m2_lookback_dynamic/deck_A_T3_alpha/f131.png",
+      "bytes": 1836,
+      "sha256": "a2f83c179c7179cf6bc506fad3ede145fce8504e7e9d0afd721b76dad06ccee8",
+      "purpose": "Rebaked Cam_M1_Lookback T3 union raytraced deck shadow alpha (runtime-required, zero double-shadow)"
+    },
+    {
+      "path": "m2_lookback_dynamic/deck_A_T3_alpha/f132.png",
+      "bytes": 1813,
+      "sha256": "1f29a3d8ca8f96a9123cb86bf561cae2c02cfb2a39d1771ca480d2871da69788",
+      "purpose": "Rebaked Cam_M1_Lookback T3 union raytraced deck shadow alpha (runtime-required, zero double-shadow)"
+    },
+    {
+      "path": "m2_lookback_dynamic/deck_A_T3_alpha/f133.png",
+      "bytes": 1832,
+      "sha256": "e8ccd572c7aa94d5001ac70240ed4308e3f865d4d1180a577aea0b02cae4a411",
+      "purpose": "Rebaked Cam_M1_Lookback T3 union raytraced deck shadow alpha (runtime-required, zero double-shadow)"
+    },
+    {
+      "path": "m2_lookback_dynamic/deck_A_T3_alpha/f134.png",
+      "bytes": 1802,
+      "sha256": "85cbee3b7ebf1497d18c675c7a25999b7d1895625ec81f0bfe37db16cb60d61f",
+      "purpose": "Rebaked Cam_M1_Lookback T3 union raytraced deck shadow alpha (runtime-required, zero double-shadow)"
+    },
+    {
+      "path": "m2_lookback_dynamic/deck_A_T3_alpha/f135.png",
+      "bytes": 1785,
+      "sha256": "d1bad95b55e0753158ddc1a1ef97bc54b14c0b12287c2fc779f681e8ec48fbea",
+      "purpose": "Rebaked Cam_M1_Lookback T3 union raytraced deck shadow alpha (runtime-required, zero double-shadow)"
+    },
+    {
+      "path": "m2_lookback_dynamic/deck_A_T3_alpha/f136.png",
+      "bytes": 1771,
+      "sha256": "ec25784572dd218f68bc1c853e28b4c69be751801bf3e8c74588ee61c1c44ab2",
+      "purpose": "Rebaked Cam_M1_Lookback T3 union raytraced deck shadow alpha (runtime-required, zero double-shadow)"
+    },
+    {
+      "path": "m2_lookback_dynamic/deck_A_T3_alpha/f137.png",
+      "bytes": 1771,
+      "sha256": "e207a86f8d6a0e0ffaf53a4b88bca6fcebb698fb3e988da12090415d50c035c8",
+      "purpose": "Rebaked Cam_M1_Lookback T3 union raytraced deck shadow alpha (runtime-required, zero double-shadow)"
+    },
+    {
+      "path": "m2_lookback_dynamic/deck_A_T3_alpha/f138.png",
+      "bytes": 1789,
+      "sha256": "2a8481be52b4dc4a8b86a87956e1cf104cff5a75b507089d640d93540258cfc3",
+      "purpose": "Rebaked Cam_M1_Lookback T3 union raytraced deck shadow alpha (runtime-required, zero double-shadow)"
+    },
+    {
+      "path": "m2_lookback_dynamic/deck_A_T3_alpha/f139.png",
+      "bytes": 1800,
+      "sha256": "dfb0c39c2da7332a652676fa8b2524c6bfbe73fdddc3c75d5793014c04660974",
+      "purpose": "Rebaked Cam_M1_Lookback T3 union raytraced deck shadow alpha (runtime-required, zero double-shadow)"
+    },
+    {
+      "path": "m2_lookback_dynamic/deck_A_T3_alpha/f140.png",
+      "bytes": 1826,
+      "sha256": "d2946da1cb34c3068f1038c3bdc8dab5f56d82a81a86fcab3709c45fabd5d825",
+      "purpose": "Rebaked Cam_M1_Lookback T3 union raytraced deck shadow alpha (runtime-required, zero double-shadow)"
+    },
+    {
+      "path": "m2_lookback_dynamic/deck_A_T3_alpha/f141.png",
+      "bytes": 1858,
+      "sha256": "9f2db35e3ad18d7e0f06cacede64d5dd6a8711ab68f91766c9a265887a40c666",
+      "purpose": "Rebaked Cam_M1_Lookback T3 union raytraced deck shadow alpha (runtime-required, zero double-shadow)"
+    },
+    {
+      "path": "m2_lookback_dynamic/deck_A_T3_alpha/f142.png",
+      "bytes": 1873,
+      "sha256": "59bd708435ca3d41971381516d7178a72dded87239b7a90f508063b7d5cf563b",
+      "purpose": "Rebaked Cam_M1_Lookback T3 union raytraced deck shadow alpha (runtime-required, zero double-shadow)"
+    },
+    {
+      "path": "m2_lookback_dynamic/deck_A_T3_alpha/f143.png",
+      "bytes": 1863,
+      "sha256": "5e44ced7059a1d370a15a592dea852b03b2a618c4dea196056f325de857741d0",
+      "purpose": "Rebaked Cam_M1_Lookback T3 union raytraced deck shadow alpha (runtime-required, zero double-shadow)"
+    },
+    {
+      "path": "m2_lookback_dynamic/deck_A_T3_alpha/f144.png",
+      "bytes": 1878,
+      "sha256": "f692c00b5ae633d2793054a6b753c7aff18b701a615d143d73777f65eebc1c1f",
+      "purpose": "Rebaked Cam_M1_Lookback T3 union raytraced deck shadow alpha (runtime-required, zero double-shadow)"
+    },
+    {
+      "path": "m2_lookback_dynamic/deck_A_T3_alpha/f145.png",
+      "bytes": 1872,
+      "sha256": "2fd803edbb0fc68d6c5d2b15fcc5279c430333a9f28e939bad33be04624d2a95",
+      "purpose": "Rebaked Cam_M1_Lookback T3 union raytraced deck shadow alpha (runtime-required, zero double-shadow)"
+    },
+    {
+      "path": "m2_lookback_dynamic/deck_A_T3_alpha/f146.png",
+      "bytes": 1860,
+      "sha256": "34e5eda39e59cbc9c7f654984b60580b68670d37152dfa6f3918ac96bd54bf3f",
+      "purpose": "Rebaked Cam_M1_Lookback T3 union raytraced deck shadow alpha (runtime-required, zero double-shadow)"
+    },
+    {
+      "path": "m2_lookback_dynamic/deck_A_T3_alpha/f147.png",
+      "bytes": 1895,
+      "sha256": "7dedd131eba412c3568c97a407ed48bd9dc28d6328d8889b571269a6c7621225",
+      "purpose": "Rebaked Cam_M1_Lookback T3 union raytraced deck shadow alpha (runtime-required, zero double-shadow)"
+    },
+    {
+      "path": "m2_lookback_dynamic/deck_A_T3_alpha/f148.png",
+      "bytes": 1897,
+      "sha256": "0d7578b2d52f8d75444622a43f4508fcbc29b1e0b4620ba9028fc4d5d0d8020f",
+      "purpose": "Rebaked Cam_M1_Lookback T3 union raytraced deck shadow alpha (runtime-required, zero double-shadow)"
+    },
+    {
+      "path": "m2_lookback_dynamic/deck_A_T3_alpha/f149.png",
+      "bytes": 1896,
+      "sha256": "cb979b7be6fcfe5c5f184ee6293c6a73c65eb3191b535a8f7928a074d3b819ce",
+      "purpose": "Rebaked Cam_M1_Lookback T3 union raytraced deck shadow alpha (runtime-required, zero double-shadow)"
+    },
+    {
+      "path": "m2_lookback_dynamic/deck_A_T3_alpha/f150.png",
+      "bytes": 1891,
+      "sha256": "d0823920328f3b7fc8ce99db98d5f91b1c3829dbc58a90b14cee5a50a1fb6f6b",
+      "purpose": "Rebaked Cam_M1_Lookback T3 union raytraced deck shadow alpha (runtime-required, zero double-shadow)"
+    },
+    {
+      "path": "m2_lookback_dynamic/deck_A_T3_alpha/f151.png",
+      "bytes": 1918,
+      "sha256": "bae09a4650f119b0d1a89d4c3da0d543d4904cda36b65f5e401a7b788dde89cb",
+      "purpose": "Rebaked Cam_M1_Lookback T3 union raytraced deck shadow alpha (runtime-required, zero double-shadow)"
+    },
+    {
+      "path": "m2_lookback_dynamic/deck_A_T3_alpha/f152.png",
+      "bytes": 1942,
+      "sha256": "c8bf858bc51a1027284f543257667dd16ecbd01b03087c9fb473b9d5b071fded",
+      "purpose": "Rebaked Cam_M1_Lookback T3 union raytraced deck shadow alpha (runtime-required, zero double-shadow)"
+    },
+    {
+      "path": "m2_lookback_dynamic/deck_A_T3_alpha/f153.png",
+      "bytes": 1946,
+      "sha256": "75c992d3721772b02f31e559f2a5802b7778a9200cd0ef6127b181dc70ffdc10",
+      "purpose": "Rebaked Cam_M1_Lookback T3 union raytraced deck shadow alpha (runtime-required, zero double-shadow)"
+    },
+    {
+      "path": "m2_lookback_dynamic/deck_A_T3_alpha/f154.png",
+      "bytes": 2001,
+      "sha256": "2d38f9f69c26106b187041f593f01411350909123a8beb65ef1d50bab5e9a2e1",
+      "purpose": "Rebaked Cam_M1_Lookback T3 union raytraced deck shadow alpha (runtime-required, zero double-shadow)"
+    },
+    {
+      "path": "m2_lookback_dynamic/deck_A_T3_alpha/f155.png",
+      "bytes": 2032,
+      "sha256": "3b3beef67009fbae00909098cd171285937aa0a20d633abc721663e26add1c24",
+      "purpose": "Rebaked Cam_M1_Lookback T3 union raytraced deck shadow alpha (runtime-required, zero double-shadow)"
+    },
+    {
+      "path": "m2_lookback_dynamic/deck_A_T3_alpha/f156.png",
+      "bytes": 2086,
+      "sha256": "f67e81f9c6e49ae4c49a1b5a9744443e74f1cbd7f93a73b2837cc24dcc45485e",
+      "purpose": "Rebaked Cam_M1_Lookback T3 union raytraced deck shadow alpha (runtime-required, zero double-shadow)"
+    },
+    {
+      "path": "m2_lookback_dynamic/deck_A_T3_alpha/f157.png",
+      "bytes": 2103,
+      "sha256": "c3fc9c1a5e36cd957ae1ee4de33052e39dffed54cc57b71824467dbb389a2d32",
+      "purpose": "Rebaked Cam_M1_Lookback T3 union raytraced deck shadow alpha (runtime-required, zero double-shadow)"
+    },
+    {
+      "path": "m2_lookback_dynamic/deck_A_T3_alpha/f158.png",
+      "bytes": 2113,
+      "sha256": "c8d6cd1342fdd8f55833f6b8ac2104d42aa6bedc907b50dd71a67327a4330026",
+      "purpose": "Rebaked Cam_M1_Lookback T3 union raytraced deck shadow alpha (runtime-required, zero double-shadow)"
+    },
+    {
+      "path": "m2_lookback_dynamic/deck_A_T3_alpha/f159.png",
+      "bytes": 2168,
+      "sha256": "a2a8ec20346f492d20484172780c11defd44df71422f77d9629ee64779c7625e",
+      "purpose": "Rebaked Cam_M1_Lookback T3 union raytraced deck shadow alpha (runtime-required, zero double-shadow)"
+    },
+    {
+      "path": "m2_lookback_dynamic/deck_A_T3_alpha/f160.png",
+      "bytes": 2195,
+      "sha256": "5e5745b011dcb06b3c121fd808651601f4a0396fb467fec9429168337fb80066",
+      "purpose": "Rebaked Cam_M1_Lookback T3 union raytraced deck shadow alpha (runtime-required, zero double-shadow)"
+    },
+    {
+      "path": "m2_lookback_dynamic/deck_A_T3_alpha/f161.png",
+      "bytes": 2247,
+      "sha256": "f6405326cac032fa39a1779ee4bbc5c4b633572a2eacfd9fa6d9b6ed7ef898d5",
+      "purpose": "Rebaked Cam_M1_Lookback T3 union raytraced deck shadow alpha (runtime-required, zero double-shadow)"
+    },
+    {
+      "path": "m2_lookback_dynamic/deck_A_T3_alpha/f162.png",
+      "bytes": 2304,
+      "sha256": "658ee2e10275f27aefc92a18333915d534725793a41a6ad2086787b0225e970b",
+      "purpose": "Rebaked Cam_M1_Lookback T3 union raytraced deck shadow alpha (runtime-required, zero double-shadow)"
+    },
+    {
+      "path": "m2_lookback_dynamic/deck_A_T3_alpha/f163.png",
+      "bytes": 2356,
+      "sha256": "7d56f48506199371793e7b623d74eab14e921f563c3d5ad895ef89a840bd1272",
+      "purpose": "Rebaked Cam_M1_Lookback T3 union raytraced deck shadow alpha (runtime-required, zero double-shadow)"
+    },
+    {
+      "path": "m2_lookback_dynamic/deck_A_T3_alpha/f164.png",
+      "bytes": 2355,
+      "sha256": "d08f839e7e933b8424d20426a116aa5200ea2e9a1dd306028e2f8f40ff5a64c8",
+      "purpose": "Rebaked Cam_M1_Lookback T3 union raytraced deck shadow alpha (runtime-required, zero double-shadow)"
+    },
+    {
+      "path": "m2_lookback_dynamic/deck_A_T3_alpha/f204.png",
+      "bytes": 3077,
+      "sha256": "9be2fdd06a4d91d094ba860513cf1c7ef6a2d5e6571b344e07a0dcd4632d3a0a",
+      "purpose": "Rebaked Cam_M1_Lookback T3 union raytraced deck shadow alpha (runtime-required, zero double-shadow)"
+    },
+    {
+      "path": "m2_lookback_dynamic/deck_A_T3_alpha/f239.png",
+      "bytes": 3141,
+      "sha256": "0e921c4e7c7edfbfc2597b2ad8276f966dab678b90149ea61308a564eeb58c04",
+      "purpose": "Rebaked Cam_M1_Lookback T3 union raytraced deck shadow alpha (runtime-required, zero double-shadow)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rg16/f000.png",
+      "bytes": 1466,
+      "sha256": "c1772227bee2ced2172e5a7e35299d933619224a97424f1423a99e79683c0011",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 0-AA RG16+ID depth/ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rg16/f030.png",
+      "bytes": 1405,
+      "sha256": "811ba2d88a4bbe03e3a698f26b143e3e796b44ae6798630f037a4af9a3633cc7",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 0-AA RG16+ID depth/ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rg16/f060.png",
+      "bytes": 1373,
+      "sha256": "70f813ce1a5b7cdb3f941173e81be9caf4f2dea1bcef7c5fddf3175e650dc39b",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 0-AA RG16+ID depth/ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rg16/f061.png",
+      "bytes": 1343,
+      "sha256": "8e29e683fed79cfad4a6fb6d6874aa5bdfb097082d1c717dae8b442c66414a21",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 0-AA RG16+ID depth/ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rg16/f062.png",
+      "bytes": 1422,
+      "sha256": "6ed78bc63d6132a0539be13d19afb30dcf80bd962c94950e484a41c55a82d0cb",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 0-AA RG16+ID depth/ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rg16/f063.png",
+      "bytes": 1440,
+      "sha256": "1d835f46b2f8f7ebdf830ee757c928e4ab4c615191296c91914f4340823ab01a",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 0-AA RG16+ID depth/ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rg16/f064.png",
+      "bytes": 1457,
+      "sha256": "11c1e4ebab4185f72552debf42d1d0fbe8fb3696a001b9283d280f9b144522ea",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 0-AA RG16+ID depth/ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rg16/f065.png",
+      "bytes": 1476,
+      "sha256": "e7f14d9ee2c5b844e268a75f85d05b9b2cf5a29e90bca160592c66c8391d7a9f",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 0-AA RG16+ID depth/ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rg16/f066.png",
+      "bytes": 1433,
+      "sha256": "8fbd7841d83dd91faa68bf40e795ce3439bb194a75102b73e79f13a1fa07e033",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 0-AA RG16+ID depth/ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rg16/f067.png",
+      "bytes": 1301,
+      "sha256": "30ca5e56379b190dde5956a59ff6618802dd8ac149a6da7a3cc378cfcb8124d5",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 0-AA RG16+ID depth/ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rg16/f068.png",
+      "bytes": 1388,
+      "sha256": "3f8d27d6c693b92bcea297549cc48c700442eac31e338b83b95d42741cdc3957",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 0-AA RG16+ID depth/ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rg16/f069.png",
+      "bytes": 1443,
+      "sha256": "c7c16db92023207ec9ff50bd4450eefb9b88bbb6005cfd4bed605d28138aeeeb",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 0-AA RG16+ID depth/ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rg16/f070.png",
+      "bytes": 1476,
+      "sha256": "4cdbf3a5d9f551090f3b68f28d8bc517fa4c5a410959afba5d633d0d2cf2b8b7",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 0-AA RG16+ID depth/ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rg16/f071.png",
+      "bytes": 1505,
+      "sha256": "e73113efa90f25375774a5d12ea98aa83cf3d9c36a4916f3069d7964a04714dc",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 0-AA RG16+ID depth/ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rg16/f072.png",
+      "bytes": 1515,
+      "sha256": "bfae42c5ef19494b8fe98e2ffb34900d9ac69dc54d9a5e1fde626cdb1a887ed5",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 0-AA RG16+ID depth/ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rg16/f073.png",
+      "bytes": 1497,
+      "sha256": "1e2df28e943cf501e56a42957c9474e8f1ca2b3b9f911262c6191893ac61630e",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 0-AA RG16+ID depth/ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rg16/f074.png",
+      "bytes": 1453,
+      "sha256": "eaaaf478567e5e3baa218f7b91b5ef48c611e0551070867a335ed2086b10d0b2",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 0-AA RG16+ID depth/ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rg16/f075.png",
+      "bytes": 1365,
+      "sha256": "a0a82d1c4ea0230a8426eda3f409267c727a6432f21fbf6d4c38bb2153dc01e6",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 0-AA RG16+ID depth/ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rg16/f076.png",
+      "bytes": 1329,
+      "sha256": "c33b6512ec20c44d642b742e95a74e6802b7db8669515fef19a890341b0d050d",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 0-AA RG16+ID depth/ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rg16/f077.png",
+      "bytes": 1355,
+      "sha256": "164d87cb3a2b5d48e94e1b374fcfbf63b999bfafd45a5c5377d1c2b1b14f3583",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 0-AA RG16+ID depth/ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rg16/f078.png",
+      "bytes": 1423,
+      "sha256": "3e0af753a7b39d72c19d90a4719c3b6f16915a26f7a78ff9e2fb407585aea32f",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 0-AA RG16+ID depth/ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rg16/f079.png",
+      "bytes": 1434,
+      "sha256": "24ba43861a3c0f055fcd9fba8b3fd107a981828b813efd0a5a4adc4e4b78f2d1",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 0-AA RG16+ID depth/ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rg16/f080.png",
+      "bytes": 1418,
+      "sha256": "f46e1cd079936de6e4fcec3ce201c66a10579700311b804924c7a31333a797b9",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 0-AA RG16+ID depth/ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rg16/f081.png",
+      "bytes": 1389,
+      "sha256": "5b58b95f90f5a2dbd9990718f26789248e6b64677323eae9f0a764044aa35e5d",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 0-AA RG16+ID depth/ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rg16/f082.png",
+      "bytes": 1294,
+      "sha256": "cababbd0f53762901e9fa2d7aefbb7aa3e90ab80637147cdb010fbec0047184f",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 0-AA RG16+ID depth/ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rg16/f083.png",
+      "bytes": 1368,
+      "sha256": "ca6d98de27c1af2a9d2a430c2a9a2aefbcf5cfeba61d71c204873c9cb0a16d8a",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 0-AA RG16+ID depth/ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rg16/f084.png",
+      "bytes": 1467,
+      "sha256": "6b434867cf71cd530690b3bc5876d0a1b3a08dd9d35199f7155a944e3964fb01",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 0-AA RG16+ID depth/ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rg16/f085.png",
+      "bytes": 1490,
+      "sha256": "9db6ef8bdff76afbbd762d6fc61adfa638f0a38e0d52763824547a2ab0f9d6b9",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 0-AA RG16+ID depth/ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rg16/f086.png",
+      "bytes": 1478,
+      "sha256": "4ca730e677a0d50f34d73bca98e6c989a4176216f66f3a3959aa18d070d8990f",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 0-AA RG16+ID depth/ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rg16/f087.png",
+      "bytes": 1497,
+      "sha256": "def75937cf6841ffce137f8c9c24d76679e3f020debdabe1f35dcd9f3f09b41f",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 0-AA RG16+ID depth/ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rg16/f088.png",
+      "bytes": 1476,
+      "sha256": "db99e7a4d041a6efacbffd52161a3d8365d1778b1da6ce12bd622964398b57aa",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 0-AA RG16+ID depth/ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rg16/f089.png",
+      "bytes": 1429,
+      "sha256": "97945e18cf24b2859ee2f34d21d5dc383b2f0d2ca1134cd303b563d95e30271e",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 0-AA RG16+ID depth/ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rg16/f090.png",
+      "bytes": 1402,
+      "sha256": "f3e6c34a1b099afac31b5457a225927a9febb09389fbd2d213dc08d8d9d54383",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 0-AA RG16+ID depth/ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rg16/f091.png",
+      "bytes": 1362,
+      "sha256": "6bdb6e0c7bf34619109a81edf9c2d86d06557143710a7b68ac52abcae4a0e75d",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 0-AA RG16+ID depth/ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rg16/f092.png",
+      "bytes": 1253,
+      "sha256": "16c9a5180c152942c6bbfbd628b281f954a008ccf31d0301aab5b7637b0ad94c",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 0-AA RG16+ID depth/ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rg16/f093.png",
+      "bytes": 1272,
+      "sha256": "355562d410f3fc2f0d9332ac8b2ee3728eef5410114126b4c9c50fb143a41a39",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 0-AA RG16+ID depth/ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rg16/f094.png",
+      "bytes": 1274,
+      "sha256": "d2c0478d1bb069c9c2563c3d1e7872aa86788f5c0a6492cf3e08651a08fff82b",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 0-AA RG16+ID depth/ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rg16/f095.png",
+      "bytes": 1280,
+      "sha256": "035a57b1bd77959a82130368757b5ee26becf2bc5a91a552c4de1a6fc3df20e0",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 0-AA RG16+ID depth/ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rg16/f096.png",
+      "bytes": 1259,
+      "sha256": "172ace7f26187f232848185ffd0482f3aa2ceeb2d875014e2b2d82677db30734",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 0-AA RG16+ID depth/ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rg16/f097.png",
+      "bytes": 1328,
+      "sha256": "27941e921d71b99e25391cb820ad7db901a1e44d220e680d3ac1fa23632d8d64",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 0-AA RG16+ID depth/ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rg16/f098.png",
+      "bytes": 1386,
+      "sha256": "db9409e8d4e58bf0a98918d0e76f29766d2abd85fbd7d5ad8126cdb3f1f39eed",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 0-AA RG16+ID depth/ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rg16/f099.png",
+      "bytes": 1442,
+      "sha256": "2a787ceb7ecb2ccf2114f50272ccba67c365b12338a9fac5c572e4619ce518aa",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 0-AA RG16+ID depth/ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rg16/f100.png",
+      "bytes": 1487,
+      "sha256": "277e3569ddd3620f5b260c523bbc3c7307b2c821188f854cc7e7917338ce39f5",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 0-AA RG16+ID depth/ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rg16/f101.png",
+      "bytes": 1462,
+      "sha256": "489c75d67a14b7920260993f8969eca60756f9efc155399f6e8b263a5491e441",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 0-AA RG16+ID depth/ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rg16/f102.png",
+      "bytes": 1446,
+      "sha256": "46a1fee2f05cce5373a8c3231747109921102b63986d3280d2906c60163cbb07",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 0-AA RG16+ID depth/ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rg16/f103.png",
+      "bytes": 1451,
+      "sha256": "6ede4888e4efc68b213caba6a4bf4b0486918879aada47a242cf23921824a3fc",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 0-AA RG16+ID depth/ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rg16/f104.png",
+      "bytes": 1448,
+      "sha256": "f48202b0c07e0f61d66287783c772d7a65fdea0c762f92e32aac10e0ff777076",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 0-AA RG16+ID depth/ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rg16/f105.png",
+      "bytes": 1454,
+      "sha256": "dc7b531a9b660405437a1854366378647646ae3eee21dcba94d669649c23afa6",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 0-AA RG16+ID depth/ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rg16/f106.png",
+      "bytes": 1475,
+      "sha256": "472b7d4a3d8b2f1069d640f2d7acc4317d90e008a0ff3ef7205833daee124b2f",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 0-AA RG16+ID depth/ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rg16/f107.png",
+      "bytes": 1452,
+      "sha256": "669edab59c7f7c59fa5645765d89c149f4d19c8c15c942a26954711ed42e9ad0",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 0-AA RG16+ID depth/ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rg16/f108.png",
+      "bytes": 1480,
+      "sha256": "e86ab0bd877e262febe33f201f86fad57aa26a736ac067d7bf90cea74a8865d5",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 0-AA RG16+ID depth/ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rg16/f109.png",
+      "bytes": 1468,
+      "sha256": "d6825fddde9d2d8f97ec94cb06145906d5f5e5acf6ab760b8435b1d1631e23b6",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 0-AA RG16+ID depth/ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rg16/f110.png",
+      "bytes": 1467,
+      "sha256": "544cf978f9dd3966f9ccb0f609932e5c27ebb3f19e2af9babcf861f52854c9b6",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 0-AA RG16+ID depth/ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rg16/f111.png",
+      "bytes": 1496,
+      "sha256": "89cf1bf039ee460efea84cf343a525bf4ab16ca7a8b23541d3a5dd431e415461",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 0-AA RG16+ID depth/ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rg16/f112.png",
+      "bytes": 1474,
+      "sha256": "94f28a2679ccce241abd4a6c2d4a6af2a7a1aa045ad182538077e85edc40e732",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 0-AA RG16+ID depth/ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rg16/f113.png",
+      "bytes": 1476,
+      "sha256": "a6c063b91063503d195d917f618af02bb7e58d858fd8a191814d834e26eeb2bc",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 0-AA RG16+ID depth/ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rg16/f114.png",
+      "bytes": 1472,
+      "sha256": "684fcea60195f24a4a7f53887827919b4a833c6df22c530e78ca4afc4827dcb6",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 0-AA RG16+ID depth/ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rg16/f115.png",
+      "bytes": 1462,
+      "sha256": "d0f5ab3b3cbd0cd95d1ad889abd31db0b099ace3b37438c2ceade1d4beb4187d",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 0-AA RG16+ID depth/ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rg16/f116.png",
+      "bytes": 1486,
+      "sha256": "ba77b0e61fc4d752c15aea1ee2a6ad529a13145c94910f352f95853a5754f188",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 0-AA RG16+ID depth/ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rg16/f117.png",
+      "bytes": 1513,
+      "sha256": "de42711217f5d00551abba867bda7454dfe0c999973f8756bb2477200ad7acd8",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 0-AA RG16+ID depth/ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rg16/f118.png",
+      "bytes": 1511,
+      "sha256": "7eb0ae38e3c827a1436bb74a04333c9f2e724b53c60566ec14507bc875443085",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 0-AA RG16+ID depth/ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rg16/f119.png",
+      "bytes": 1511,
+      "sha256": "ccb8e8472dc2243937c22ae74e030e386fa929344f0927c9371bd9811e51ed0d",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 0-AA RG16+ID depth/ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rg16/f120.png",
+      "bytes": 1536,
+      "sha256": "08508d4ba55c9888550653bc28a215625088198386fc70b3eb1e0cf2955151f2",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 0-AA RG16+ID depth/ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rg16/f121.png",
+      "bytes": 1554,
+      "sha256": "1f3438d1fe77514042f409743659576640d2e8f3ba44b3972aa6e42078600195",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 0-AA RG16+ID depth/ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rg16/f122.png",
+      "bytes": 1514,
+      "sha256": "785e3a92d0120b7b4b76938e89eb16bcb4b3bc786015d3f8f8f18f196e88abb3",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 0-AA RG16+ID depth/ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rg16/f123.png",
+      "bytes": 1504,
+      "sha256": "9bef2ef7583b684a68efb8e0113b4b55c76205e989ec01e9f695bb64241ee2ec",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 0-AA RG16+ID depth/ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rg16/f124.png",
+      "bytes": 1496,
+      "sha256": "4967ef785289c8dffd521038a1d27265f740bdf9fae822bcad19ad1ff5fe31e7",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 0-AA RG16+ID depth/ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rg16/f125.png",
+      "bytes": 1506,
+      "sha256": "1c975552b09ff1f439d6efa3d71a5ed0dc0706484f3dbc70bda1a4fde0492069",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 0-AA RG16+ID depth/ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rg16/f126.png",
+      "bytes": 1464,
+      "sha256": "1b95f654904cb85303a899996aa92bab49884ba1ff85369dda32789db2a8bc98",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 0-AA RG16+ID depth/ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rg16/f127.png",
+      "bytes": 1500,
+      "sha256": "c354eb42617087a536653d53dbd268d1d6a97b4f35ac2cb9c8c4946966c14dba",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 0-AA RG16+ID depth/ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rg16/f128.png",
+      "bytes": 1461,
+      "sha256": "e9b15745d9cec7f1d155568191a92ec2bb6e2e3af680a9b6fb34e90448a19277",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 0-AA RG16+ID depth/ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rg16/f129.png",
+      "bytes": 1471,
+      "sha256": "2b8699d6a149af8eb98a91236da18ed63cb72635e10a08593c18ece12f6a890a",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 0-AA RG16+ID depth/ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rg16/f130.png",
+      "bytes": 1445,
+      "sha256": "acf77288d6967ba0ce13992053ca27763193f7c18a206836aad9d3e2ac7586b8",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 0-AA RG16+ID depth/ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rg16/f131.png",
+      "bytes": 1428,
+      "sha256": "66596be374f8cf3ddb6a0462c4f6f34505812fe966a7045fbb9af3f567b888be",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 0-AA RG16+ID depth/ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rg16/f132.png",
+      "bytes": 1421,
+      "sha256": "bd797b74d23ccd525ce8c23a1ce993cb54b720de8f1a05bade5f8b0f923dbe72",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 0-AA RG16+ID depth/ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rg16/f133.png",
+      "bytes": 1417,
+      "sha256": "1a763e5cb8d66007c2982dba9c12289d9b35c69a320ccc01742e9badaf3da9f1",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 0-AA RG16+ID depth/ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rg16/f134.png",
+      "bytes": 1428,
+      "sha256": "5d0e1c8171ca4be6877ca2926a451b0285dba7d03f7fdbd8a2808c7d49bc449c",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 0-AA RG16+ID depth/ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rg16/f135.png",
+      "bytes": 1444,
+      "sha256": "fe339ce2ae1cfefd5ae4ef0df842203a137339bfb7756609b02f3d7a4d4bb910",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 0-AA RG16+ID depth/ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rg16/f136.png",
+      "bytes": 1405,
+      "sha256": "c653e623b79d52295a5337d707b1840e08b9b08ca4391597831b34c22f8565f5",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 0-AA RG16+ID depth/ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rg16/f137.png",
+      "bytes": 1431,
+      "sha256": "5f12287f1e85de54cecd822f849eeff98c82c286afa5245a423e6e764c89003a",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 0-AA RG16+ID depth/ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rg16/f138.png",
+      "bytes": 1388,
+      "sha256": "166899ca83c5f2bfc568bb46f97675d66a9b8f204de172f139efcb98e34f6000",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 0-AA RG16+ID depth/ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rg16/f139.png",
+      "bytes": 1340,
+      "sha256": "5e30467628e7fdcfe3c0de148ba286fac11fc415f29672ef557f8230f8b7c415",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 0-AA RG16+ID depth/ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rg16/f140.png",
+      "bytes": 1320,
+      "sha256": "1c0390c41b5d3cb52add24e9e3db0a84bdcb3feaf3b295148b62b23f52c40d7d",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 0-AA RG16+ID depth/ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rg16/f141.png",
+      "bytes": 1335,
+      "sha256": "8c41950d304248bd1680dfb42ad67933b12b6d7cbcb63179c0e9477eb55acdfe",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 0-AA RG16+ID depth/ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rg16/f142.png",
+      "bytes": 1335,
+      "sha256": "d8999f6a0dad02dbe7f63aabc6564638ed3b3e527063d8c8f08239d5ca19b960",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 0-AA RG16+ID depth/ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rg16/f143.png",
+      "bytes": 1444,
+      "sha256": "6846e9b664f55ffde23c0ea44bceba31bf9443121fc78fa84ac0a66686abed08",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 0-AA RG16+ID depth/ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rg16/f144.png",
+      "bytes": 1453,
+      "sha256": "4744a1e0ac07bf9388ba69b9cc78a2853d04701ed1d95a9904fff1a504f34b9f",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 0-AA RG16+ID depth/ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rg16/f145.png",
+      "bytes": 1501,
+      "sha256": "3970c94f3fa6eb1f84414613a9f9ed05c5702d4d75d2c10ae6ccf69fcdcc78ce",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 0-AA RG16+ID depth/ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rg16/f146.png",
+      "bytes": 1465,
+      "sha256": "c3b855c59a826a2720663c7435a4009431a698ca991781a35bb68418e3a365e7",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 0-AA RG16+ID depth/ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rg16/f147.png",
+      "bytes": 1410,
+      "sha256": "d1e2172e1f0c2b7505ef46ab41b7e59a24e347ae8f613d01baf4d10b799da34e",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 0-AA RG16+ID depth/ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rg16/f148.png",
+      "bytes": 1363,
+      "sha256": "182dcde28f2df4eda1191c62ed7da8e08faf854299388f20ba0110b71b81c566",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 0-AA RG16+ID depth/ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rg16/f149.png",
+      "bytes": 1328,
+      "sha256": "f0b86f692ff4bb91fcf40ea11a5cee21ea8f886a7e85f67a64049e2355bec247",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 0-AA RG16+ID depth/ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rg16/f150.png",
+      "bytes": 1287,
+      "sha256": "6080165047e864ca5f1b10ba1e6ac79b40083adf02769be95c84cd23681babc7",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 0-AA RG16+ID depth/ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rg16/f151.png",
+      "bytes": 1315,
+      "sha256": "ab22b0557e1d323b7965854c16c4453bb5c252dcd8331e44e9d8141d1eec394e",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 0-AA RG16+ID depth/ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rg16/f152.png",
+      "bytes": 1317,
+      "sha256": "e13eaacce6c6fde4c5e2353b2d9d0c587b40d448a3b4ca01a8d3741de4a4938e",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 0-AA RG16+ID depth/ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rg16/f153.png",
+      "bytes": 1282,
+      "sha256": "c21bbd7b035ceedc5fd58006f5760ffdc78ff32d495b4089ff19652fce347a36",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 0-AA RG16+ID depth/ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rg16/f154.png",
+      "bytes": 1252,
+      "sha256": "bf7d947342a4f4b1a2009563c7bbc1f95e71515f0e23ad75f45f72171c43d2d9",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 0-AA RG16+ID depth/ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rg16/f155.png",
+      "bytes": 1393,
+      "sha256": "f2e5335c673ac0565c23b04b8649c1e3e654c914ed2a0e045d42ca5e19ae408f",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 0-AA RG16+ID depth/ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rg16/f156.png",
+      "bytes": 1436,
+      "sha256": "5807291fb63916de2fcbce730c1f4d04f9885edb8692b2bc27ba58e8b07a8dfc",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 0-AA RG16+ID depth/ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rg16/f157.png",
+      "bytes": 1459,
+      "sha256": "1d60127252b2a1315ecc650e3616821e53118986f04e04a6478f5f56f283a734",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 0-AA RG16+ID depth/ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rg16/f158.png",
+      "bytes": 1400,
+      "sha256": "ae73777bdbae164114ca4655f04c88391c90e002a9248eadb7bdce502b0e0671",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 0-AA RG16+ID depth/ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rg16/f159.png",
+      "bytes": 1388,
+      "sha256": "d60d7246f5f48117af02fcefc284eb12da57630d9603908011ded8fbe4758505",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 0-AA RG16+ID depth/ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rg16/f160.png",
+      "bytes": 1333,
+      "sha256": "702bf4dd39116e76c83d1790e39a2f172410aadfff5d0a26e63c27a27967fecd",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 0-AA RG16+ID depth/ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rg16/f161.png",
+      "bytes": 1259,
+      "sha256": "06be15310103b4a4244d655f661dced19b0fc282b626ba0ae157b5c7e65e25e5",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 0-AA RG16+ID depth/ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rg16/f162.png",
+      "bytes": 1370,
+      "sha256": "898b00bac5a8fac65510270c3c55421f04d86fdbb98e82eebec74d25552b02e3",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 0-AA RG16+ID depth/ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rg16/f163.png",
+      "bytes": 1384,
+      "sha256": "330116c7e9bfd3b5d887b68a32ccd2ab460da949764b5c8e4f74145b738e47b9",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 0-AA RG16+ID depth/ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rg16/f164.png",
+      "bytes": 1353,
+      "sha256": "6972d31b2f6df3391812734a3ad4f3cd0caaa073c20a075798af2e12920ed8c0",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 0-AA RG16+ID depth/ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rg16/f204.png",
+      "bytes": 1484,
+      "sha256": "7673fbb14ae84e94db4de1c9e0dc6556da91894c260195891f407bd6fb329229",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 0-AA RG16+ID depth/ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rg16/f239.png",
+      "bytes": 1335,
+      "sha256": "2b32249e640083cf7014b46fee2b968b587b1cc2f6482294f6fbcc8aa3778c91",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 0-AA RG16+ID depth/ID (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rgba/f000.png",
+      "bytes": 18041,
+      "sha256": "2a584e42f2652f9bacb3b58f60f9591e33c767f8d0258cc993274e46a79275b2",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rgba/f030.png",
+      "bytes": 18087,
+      "sha256": "87cefb05178decefef0c3561f2a89af676898b54e5d93597fd5029b48929eff6",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rgba/f060.png",
+      "bytes": 17905,
+      "sha256": "33148cbaa8efbd159efac1628e7194a2f5ba65115ace73342617a9c6a9c8aebf",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rgba/f061.png",
+      "bytes": 17737,
+      "sha256": "9c7e63cc023c47d47e4ae62c7be72faa3a275f272a19d1aee18298ac69cde258",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rgba/f062.png",
+      "bytes": 17896,
+      "sha256": "8d548c6f07456c8e25f9a55b4173a252a9b95c75726edf78ae42d0c1abb6bded",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rgba/f063.png",
+      "bytes": 18112,
+      "sha256": "fa13b720879ef3961d68552feefb0833282ceb7ee6fa09d422912d4b5d9e854b",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rgba/f064.png",
+      "bytes": 18010,
+      "sha256": "a4863871c46e5820cbf5357f8c0d14c451ae555239881f309319806041c5d483",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rgba/f065.png",
+      "bytes": 18109,
+      "sha256": "28cd07f4666c8d5d2e2e33b75b2c8d035e17fe020eb2976c30e86691af50d0b3",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rgba/f066.png",
+      "bytes": 18023,
+      "sha256": "7593fa2f8c51940b183c4c2783e63a134e0937764b66db2a615744d990942163",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rgba/f067.png",
+      "bytes": 17694,
+      "sha256": "8ec3678e7e2baa7661cc066f533e2d598700f2a67f295ad59c1ffed4ae0ca4d8",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rgba/f068.png",
+      "bytes": 17751,
+      "sha256": "734f818ae7cf19911e5c0f9ae2e9fa0d198f3287eb7b7782c4d3c9c080efac1c",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rgba/f069.png",
+      "bytes": 17884,
+      "sha256": "849ac142b28ad0444671a097dc02f58668191fe4c650d21500ca91f36cee2288",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rgba/f070.png",
+      "bytes": 18010,
+      "sha256": "7fb3c70bb89529b8d45125d2a05423d1e55b7746fd041e4e0ad8d6cbb0bf7a44",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rgba/f071.png",
+      "bytes": 18024,
+      "sha256": "f6c76bc23f610a1e5d0cc780ab97699088f9bcb98f62b2cc42801ef494402bdf",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rgba/f072.png",
+      "bytes": 18186,
+      "sha256": "5c0221774bcab1e8b1e4b37bb4dfb32ef1dc6b8ea441735533dc510620edf433",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rgba/f073.png",
+      "bytes": 18125,
+      "sha256": "b8f69e284f3f545ba7cd9512b63b6b903cfaf0500dc16393b8dbbed09281a1df",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rgba/f074.png",
+      "bytes": 17988,
+      "sha256": "3a833e8722f97b244cc6cf5b95d2c4d3fd757c668e047fef20a7a7636bf5f64e",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rgba/f075.png",
+      "bytes": 17695,
+      "sha256": "5a62bf8f815f4b030a0192e9ae9f796906c1751905882a139f262d092c5a6526",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rgba/f076.png",
+      "bytes": 17635,
+      "sha256": "be288af63be6a9d017fcfbb6eb816424fe8020f60891dc846eab92aa614e6fba",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rgba/f077.png",
+      "bytes": 18010,
+      "sha256": "7e2df78200dd4b7d7bd84e1534fd25395d45f0f7ac1a97928069dc31434408df",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rgba/f078.png",
+      "bytes": 17957,
+      "sha256": "4c16e8fc095e0d3d4c46143a2924c330f6b43dd6b2fd27a2dd2f416bac742f07",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rgba/f079.png",
+      "bytes": 17970,
+      "sha256": "e0d52c563987023b197797d52460b7090d547fb0104fb4817d02973f33620999",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rgba/f080.png",
+      "bytes": 17930,
+      "sha256": "0a605b006befa002097df6a4e9ce403153d1c471476dc9a35a19315ae0e4a096",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rgba/f081.png",
+      "bytes": 17910,
+      "sha256": "016386bafe004b0add833c4c377c6d3f1d16fc6440d2176d8b68aecfa6f8b00b",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rgba/f082.png",
+      "bytes": 17541,
+      "sha256": "7e8356375acd8cea5d8eea821e3c20d30037016a718c55c6c49148ebe75c2cb6",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rgba/f083.png",
+      "bytes": 17761,
+      "sha256": "b67a5c681d13067f1a0cf9cdf3943a611f50963ee763c9549463001f3602a80f",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rgba/f084.png",
+      "bytes": 17984,
+      "sha256": "ca4d98984310548ae197e4b57913e6fd21144100e7d869abb1a58af702377065",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rgba/f085.png",
+      "bytes": 18027,
+      "sha256": "699bce1a7e12b18e5398f2d998a22a8ac94b33fe85d2d899a0964b8e58884d5c",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rgba/f086.png",
+      "bytes": 18012,
+      "sha256": "9ac1e6658b5ffb058936a3eb29e032825ca7ce4c74dbfa7b7f6d2d6a49380ed5",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rgba/f087.png",
+      "bytes": 18011,
+      "sha256": "77e91d70de1c77e1b0c619f0a39cee3b1401c81219b0cdbac0258456f65c2972",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rgba/f088.png",
+      "bytes": 17973,
+      "sha256": "9a78f79e8da7090ee9b08eba361c10dec0adc6142e6fe6a6b21c17336691cd9d",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rgba/f089.png",
+      "bytes": 17945,
+      "sha256": "d578b4fd00b6c10f918987af1f7ad42748a88893ab95de5647d1ca25a74f0e0b",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rgba/f090.png",
+      "bytes": 17850,
+      "sha256": "2ebf30674ad9f7f3eac2a4da93763f6946ffe0f9d8d69c2412a2f5491b2eb6d8",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rgba/f091.png",
+      "bytes": 17719,
+      "sha256": "7bfb75ada397d1c87f8d778f3c57350d6b1b328ce67c681166108bbd1031382f",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rgba/f092.png",
+      "bytes": 17566,
+      "sha256": "f5e92c77f684ff9262dc8ef4beb3cdb36ee2eff0a8649da1be1358626dd9de3f",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rgba/f093.png",
+      "bytes": 17592,
+      "sha256": "e302441adbbfa00648607fa572e72e38919c1b77aefa4af0f9c61a4ccfeca0a9",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rgba/f094.png",
+      "bytes": 17540,
+      "sha256": "f0f125c371f5cc5fc922482c6868135921a24a0feb16de593361735ddf391913",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rgba/f095.png",
+      "bytes": 17578,
+      "sha256": "8c33aa5170caf53e76b5987b81752110c74df359c94c7fd1ab9263afcd73d7c6",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rgba/f096.png",
+      "bytes": 17537,
+      "sha256": "6daa52b33c7c3b35908eaadce16372cdcf73074d25be3f0a360efe773b9b5c41",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rgba/f097.png",
+      "bytes": 17571,
+      "sha256": "2a84ba61cf34085ae4dfef52f1c80ee3d04deea8f9e6dd8580ac10dd7e305b7b",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rgba/f098.png",
+      "bytes": 17706,
+      "sha256": "9a49ec7c858a64325408b20e72e209839367deeb4ccc754dd36f747a76d3712e",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rgba/f099.png",
+      "bytes": 17924,
+      "sha256": "6e793af4f432553fc13955469e2f9baf313b417881387c739c4ac4c87b481ab2",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rgba/f100.png",
+      "bytes": 17864,
+      "sha256": "22911fd419cd74b8b27308e76beb1912aca143e4cdc973ea939c94b0c7529ee0",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rgba/f101.png",
+      "bytes": 17883,
+      "sha256": "9222abe59e070ff7b4d7dc2596e1bfca8f62673a96bacf332b0605eeaebf3048",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rgba/f102.png",
+      "bytes": 17882,
+      "sha256": "f5da0eefe53858579d79e414360fa685edd7780bf1f4b55de5b05e1a21c6a2dd",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rgba/f103.png",
+      "bytes": 17901,
+      "sha256": "4b4e13f2b9935a3704aef92e4eaac0c207826010b4c483d3046f968b11df4511",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rgba/f104.png",
+      "bytes": 17864,
+      "sha256": "d10edb633ce951a343ae22de9c17166da7138a20627821a019e07da49a8e8aac",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rgba/f105.png",
+      "bytes": 17867,
+      "sha256": "79d533a740d98bc243744e991374aa8a88bf4f05d6bd85461827234505b778fd",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rgba/f106.png",
+      "bytes": 17942,
+      "sha256": "b72dd677a61c30f07078c4f85b89a35cb453657c0d93a26f59e5450432172ff0",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rgba/f107.png",
+      "bytes": 17934,
+      "sha256": "7d46ea9ce4ea72b2ce1277dfd54bd59a765e12c857356bfccf757594802add95",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rgba/f108.png",
+      "bytes": 17787,
+      "sha256": "dedba42365fb353eeecc8414d16c2e250ae8d317976cf9dbedb90b0b19b6e229",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rgba/f109.png",
+      "bytes": 17762,
+      "sha256": "abd3c56c4678b05448ba135ffbd457f94b605455fb9a763b0ea6d8992d359cb0",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rgba/f110.png",
+      "bytes": 17762,
+      "sha256": "7f90f932c635807d14880f0cbdc9702e537c7ff83f5dd044cd119fa9c699fb04",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rgba/f111.png",
+      "bytes": 17634,
+      "sha256": "b66a92d9ab0815654d004d35cf85f77067459a155d7da49382ce440f4a878512",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rgba/f112.png",
+      "bytes": 17751,
+      "sha256": "d9cf2c05cb2b2fa642d5c089fde422f9e1dc63a4a241fc12231b6bd376e476a1",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rgba/f113.png",
+      "bytes": 17692,
+      "sha256": "cfcada976d64aa41a454040087bf00aa128728105a144476cd2e0c961aa67b00",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rgba/f114.png",
+      "bytes": 17855,
+      "sha256": "f2fa61e9c14b4b0fce8b696b913f862776d35897475a2e84c2c3b822c2557db7",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rgba/f115.png",
+      "bytes": 17902,
+      "sha256": "f3681c60c929993ab03261e95b13e0022607c5583b1fa526cb1e8e060a6f499e",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rgba/f116.png",
+      "bytes": 18006,
+      "sha256": "c548485a511974ec3fb3a72387cb0217d1009ec4e3ec4ac0f920e2dd9f16659d",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rgba/f117.png",
+      "bytes": 18095,
+      "sha256": "e0482eefbf98ac83cff7d1f3ab08cb0f38c6167d2eb5bd7f52ca1f80163a0310",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rgba/f118.png",
+      "bytes": 18009,
+      "sha256": "bb451b709fba9b214cd5b25e34750cd306a9e96210cf8b38216907a7e3f7cd30",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rgba/f119.png",
+      "bytes": 18134,
+      "sha256": "3ce5da612973413bc96a36316532df55c96f4d134fe9fb7653f68b4b40802793",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rgba/f120.png",
+      "bytes": 18087,
+      "sha256": "c915b8025e9e0badba1b89b57b976c0c54d2f9b4eab92b6d5da2b75e167d1a06",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rgba/f121.png",
+      "bytes": 18092,
+      "sha256": "f46beb6758f6556ee2904e080722c3fe5c559a51a570d622f6d11df1c02bcaaa",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rgba/f122.png",
+      "bytes": 18149,
+      "sha256": "bb7335c71192d57ba679c0e176f7aac8a01e9a8dd671cfe2d22d7be64203c0ad",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rgba/f123.png",
+      "bytes": 18099,
+      "sha256": "358c09b2088bdb310c23ae69f01d7d243bab6f430cc963307ced93ead1409647",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rgba/f124.png",
+      "bytes": 18187,
+      "sha256": "f85e5dd564b4d4e42c3ef251dc6893bed606a927b44942a15a27a35ba4e1f62e",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rgba/f125.png",
+      "bytes": 18166,
+      "sha256": "e52c1b9ef2608a1b585d9d76b20a815e10f80655151b9616ef50c32847f2e7ac",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rgba/f126.png",
+      "bytes": 18121,
+      "sha256": "d096cd30fc1d2a776a531c824c2860a36f380655f113dab2167c16e573c6da96",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rgba/f127.png",
+      "bytes": 18109,
+      "sha256": "146f4cb7202377ea29f26f45934bf5a88d826e025bed8f8e3bca3c6ad0b12cfc",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rgba/f128.png",
+      "bytes": 18145,
+      "sha256": "55eb16afaaa233751d8d7da1abd3e5f4c665bb13935112343189f60c3ab8ec9b",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rgba/f129.png",
+      "bytes": 18065,
+      "sha256": "f3dfee0cb1a3be606c78c83cb9339bfbedc9107c3d6d24465899f6e8a800369c",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rgba/f130.png",
+      "bytes": 18011,
+      "sha256": "1dd6f1017c44a86e9a1740172eaf47345f5f2dcdd22e016950924b09d24754d3",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rgba/f131.png",
+      "bytes": 18012,
+      "sha256": "6085704725bbafb54fcf11c4ac41bc8003a1015dea5e6296b28abeabe154760b",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rgba/f132.png",
+      "bytes": 17973,
+      "sha256": "62227b704d5c4cccae557a554ea6b1ce898e7224620dfbe0e6603ba87a116b37",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rgba/f133.png",
+      "bytes": 17970,
+      "sha256": "864cf0a419d212cf3bf1942abbd313ab739d03ea5a4da7db8358ee0dca5ee787",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rgba/f134.png",
+      "bytes": 17937,
+      "sha256": "6d5755c337ded961aba6cf7b6eddc3bc33dda4106dec2eac535176ca3a36ebc6",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rgba/f135.png",
+      "bytes": 17873,
+      "sha256": "82a785ff46ef36b65fe1692b47af05b6a8285aedd5409ee7f70c0a596df707f2",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rgba/f136.png",
+      "bytes": 17945,
+      "sha256": "9a712f84562bf853cd2c0efe70c585bf9c06447c57e48007c38e914ce51c380f",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rgba/f137.png",
+      "bytes": 17899,
+      "sha256": "8a833ceed7bf0466fa36ef2f208543c91c2c8ae0f8900892e96b62cd56126104",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rgba/f138.png",
+      "bytes": 17931,
+      "sha256": "50fbdfe3803411df77491905ff950e92aaa3618f33feef04a3fe215c73670e37",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rgba/f139.png",
+      "bytes": 17946,
+      "sha256": "5648a74980ea7d89dfe5316fbbd211bd16ff5be120af25fa6cc8d005a882fb88",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rgba/f140.png",
+      "bytes": 17861,
+      "sha256": "974bbe2112917b77f60314804c38093462e26bb38e84fc6d232b5404c1db28fb",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rgba/f141.png",
+      "bytes": 17831,
+      "sha256": "908a4b1e213de49a0726fb75684e5f3bd7cc0e68cb7ec423ec8fb76c00d608f5",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rgba/f142.png",
+      "bytes": 17853,
+      "sha256": "83ba7cd790d2cf504c2e1413cabdf2f8aed34eda0a6a776e85089fb36a0a3020",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rgba/f143.png",
+      "bytes": 18090,
+      "sha256": "36d7d4d584be800cfd4ab8f1e14aa3775406efd331111ab555cf86f8d0f82259",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rgba/f144.png",
+      "bytes": 18205,
+      "sha256": "0c1443cefc40f4a0a69cba1691cddabd28fa53ca50967e9adac91d3241ee1b5c",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rgba/f145.png",
+      "bytes": 18260,
+      "sha256": "fa7efa96d7a8e1e9ff449cf77a581e758c0f60aeabbde502c6e13f7cc8819faf",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rgba/f146.png",
+      "bytes": 18119,
+      "sha256": "404a0c9ea1d7a8931978b022caa05f006a533172e347d5673eee8a7752ce0cca",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rgba/f147.png",
+      "bytes": 18061,
+      "sha256": "16d3547804f248f8a59335fa7f7681a0ba4f16d9fec36c18efff7077c237b6e2",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rgba/f148.png",
+      "bytes": 17994,
+      "sha256": "eb8ff2b3838ccb783e6eb51ebdb5ba650542c13f9ae8609cc409181322941091",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rgba/f149.png",
+      "bytes": 17944,
+      "sha256": "f5c82bb4c8fe1b898e994cabfb002740ac1d1cfcf4c3029fd1aa0b68ab86c825",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rgba/f150.png",
+      "bytes": 17814,
+      "sha256": "a7d8b6d9d67a0d86b16faa81b2d8fad942e02b484d61e719071e647dc62a19e8",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rgba/f151.png",
+      "bytes": 17909,
+      "sha256": "dd218a1d6c72f44480331ae5d022165b47e09714c145f1e6791bef1212d5fad1",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rgba/f152.png",
+      "bytes": 17867,
+      "sha256": "a42f186655c311c755abf19a0f35a5782346f6b17434fc9249e91499e92eda5e",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rgba/f153.png",
+      "bytes": 17728,
+      "sha256": "db390650c3297591cd7dc2e0b0351cc6fdc820acec3b0fde1d5ffa8e5ec6e271",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rgba/f154.png",
+      "bytes": 17653,
+      "sha256": "4849bf9bcdfa71ad536be18f10b67e6f20532fd23b19f5077b995ba31492c543",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rgba/f155.png",
+      "bytes": 18120,
+      "sha256": "2321be4525d9b8d35d57d239188360c5773d9c000493a79fb7675595227761fe",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rgba/f156.png",
+      "bytes": 18122,
+      "sha256": "f9a4ed7bd2634330ce033684b7b8018730a82effb7a7d8c8c4a272354c621c0f",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rgba/f157.png",
+      "bytes": 18093,
+      "sha256": "e9c5e2918bc15fa63bc5c61615dab6d942776b2c310dbcae05df3a918934435b",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rgba/f158.png",
+      "bytes": 17946,
+      "sha256": "fc0a83bcfa3b38ac90b08efaa2872e9a3d3ffff1f5147d81dc09e1351ae71fb3",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rgba/f159.png",
+      "bytes": 17999,
+      "sha256": "16f931e584c6b888b97ee18dddcc35d744eb599a33fd300852e688ccd3865fcf",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rgba/f160.png",
+      "bytes": 17764,
+      "sha256": "11d1c2595acf005aad5dfcff53012bca3612300ad38b9b032b35b9e4179d6950",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rgba/f161.png",
+      "bytes": 17609,
+      "sha256": "f71166a448a278657bba7c8ea749c7350e428f56aaa22f100fc5b708123b859e",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rgba/f162.png",
+      "bytes": 17885,
+      "sha256": "efa25f115fe0833f5dd8c3d25ced2a5f7de3f14f86a58780b7fb9dc92c41146f",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rgba/f163.png",
+      "bytes": 17956,
+      "sha256": "d8f1c8e1eb13298a5e4af69343cafec3dd5cdf760019c4b5cf6195c443a97343",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rgba/f164.png",
+      "bytes": 17796,
+      "sha256": "530938500c082d2036e3ffedfdbd49e2991236d47e0d258d33014b2fa84be977",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rgba/f204.png",
+      "bytes": 18236,
+      "sha256": "c20e0c775284f03dbce316559bb00c8a876c59c9f440fe9f37cbdce5baa5088d",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "m2_lookback_dynamic/worker_rgba/f239.png",
+      "bytes": 17940,
+      "sha256": "f7f7251a6b4e92c5e6ddb4c957a25a588044be7dd03b36fa89a3360f61eedd40",
+      "purpose": "Rebaked Cam_M1_Lookback E6 worker 4-spp straight RGBA (runtime-required)"
+    },
+    {
+      "path": "meta/camera_m1_lookback.json",
+      "bytes": 2449,
+      "sha256": "0543c500cc11aaf9dfb9b5cc28e77b6740e89229b880c778ee06b63782e3c697",
+      "purpose": "Frozen audit, camera, manifest, browser QA, storage/cost, or environment lock metadata"
+    },
+    {
+      "path": "meta/deps_lock.json",
+      "bytes": 709,
+      "sha256": "d9a86f024962201b5d40d29a37a6adcbd4dbbfba5a6863a5b5e6af2eab51595b",
+      "purpose": "Frozen audit, camera, manifest, browser QA, storage/cost, or environment lock metadata"
+    },
+    {
+      "path": "meta/m2_browser_qa.json",
+      "bytes": 6221,
+      "sha256": "bc6af405e8d3d50d2f64ae923c0a3235d75305866446d635ea7961c218725582",
+      "purpose": "Frozen audit, camera, manifest, browser QA, storage/cost, or environment lock metadata"
+    },
+    {
+      "path": "meta/m2_full109_audit.json",
+      "bytes": 36808,
+      "sha256": "1a7736d307d74df3982d8b192ed959b57d8e436e8cb2921715fdc0c8b1eceff6",
+      "purpose": "Frozen audit, camera, manifest, browser QA, storage/cost, or environment lock metadata"
+    },
+    {
+      "path": "meta/m2_input_and_camera_audit.json",
+      "bytes": 12601,
+      "sha256": "e030f67143f72f3bffe41172d460f86cbe282fcd87511382acff6f2a508436dd",
+      "purpose": "Frozen audit, camera, manifest, browser QA, storage/cost, or environment lock metadata"
+    },
+    {
+      "path": "meta/m2_render_manifest.json",
+      "bytes": 100631,
+      "sha256": "35c7c17258a605d6e7eccecc63d3135513596080ce4607214f1c78b82e928b0e",
+      "purpose": "Frozen audit, camera, manifest, browser QA, storage/cost, or environment lock metadata"
+    },
+    {
+      "path": "meta/m2_storage_and_cost_metrics.json",
+      "bytes": 3334,
+      "sha256": "2aee4e892016038906297c256e4d0f33968676de68a2e08a7bde8735b2b1260c",
+      "purpose": "Frozen audit, camera, manifest, browser QA, storage/cost, or environment lock metadata"
+    },
+    {
+      "path": "meta/m2_trial7_audit.json",
+      "bytes": 11134,
+      "sha256": "3cd324b7d5a1d7b4fabd922f49ec264639a7d06ee99e3ba5c7860de262343205",
+      "purpose": "Frozen audit, camera, manifest, browser QA, storage/cost, or environment lock metadata"
+    },
+    {
+      "path": "movies/m2_dual_roundtrip_cut_1080p_unmarked.mp4",
+      "bytes": 2273403,
+      "sha256": "ff197baa5177c37f1a7b109038627a5a87916d23cd10657f402f29d2877f594c",
+      "purpose": "Unmarked 1.0x (24 fps) H.264 review movie (review-only, not shipped as game runtime)"
+    },
+    {
+      "path": "movies/m2_lookback_e6_1080p_unmarked.mp4",
+      "bytes": 731884,
+      "sha256": "0786c59cc3598c68d351e51fcb9e2e840f2d5d1baa6b94a589f65bc48a65f2ff",
+      "purpose": "Unmarked 1.0x (24 fps) H.264 review movie (review-only, not shipped as game runtime)"
+    },
+    {
+      "path": "qa/boards/m2_board1_trial7_3way_fullframe.png",
+      "bytes": 3076768,
+      "sha256": "d527491149ce37e73a15627fc7fe15f1efb2b533eb5989491834051fb7fcf512",
+      "purpose": "Visual inspection comparison board or failure-case proof (review-only)"
+    },
+    {
+      "path": "qa/boards/m2_board2_trial7_3way_crops_and_id.png",
+      "bytes": 1633080,
+      "sha256": "06057ec1b75a933c5925eef130fe8e475de9b9f6fefea79041bf37ef6e37d407",
+      "purpose": "Visual inspection comparison board or failure-case proof (review-only)"
+    },
+    {
+      "path": "qa/boards/m2_board3_failure_case_e2_f111.png",
+      "bytes": 181759,
+      "sha256": "716ab49a9cbbf5aeb42fa930d515c87d954274b8b970a730c513054f1e197202",
+      "purpose": "Visual inspection comparison board or failure-case proof (review-only)"
+    },
+    {
+      "path": "qa/boards/m2_board4_4stills_dual.png",
+      "bytes": 2210614,
+      "sha256": "d6b6acec1a717aba4d82ceedce8dae358c8983c1d421b16772721fd7da571763",
+      "purpose": "Visual inspection comparison board or failure-case proof (review-only)"
+    },
+    {
+      "path": "qa/boards/m2_board5_loading_timeline_dual.png",
+      "bytes": 1363155,
+      "sha256": "8bc50389c8531a1d8559ba83da710f6d33e116cbbbedcf451e4f0ecb52950603",
+      "purpose": "Visual inspection comparison board or failure-case proof (review-only)"
+    },
+    {
+      "path": "qa/failure_case_e2_f111/failure_pose_check.json",
+      "bytes": 1896,
+      "sha256": "9d7a1cb97e872b7c3c751d65e77ca13d2c0a485ac5dd0c88a696ee01f31af1e9",
+      "purpose": "Deliberate legacy-E2 f111 failure-case pose detection record (QA evidence)"
+    },
+    {
+      "path": "replay/e2_samples.json",
+      "bytes": 55610,
+      "sha256": "ef34ea87e967ad1272aa1e216d394353daf080d97884d50a00aebfab6f6d64ad",
+      "purpose": "Standalone offline dual-camera interactive replay entry & config"
+    },
+    {
+      "path": "replay/index.html",
+      "bytes": 36625,
+      "sha256": "480eb738080049cb55b813c1e67b776e2d52d52b3879588962ffabdd1b76b23a",
+      "purpose": "Standalone offline dual-camera interactive replay entry & config"
+    },
+    {
+      "path": "replay/m2_replay_bundle.js",
+      "bytes": 70212,
+      "sha256": "ae9ea25f24c766c34aba32954a8b8c646e3be6abe0c98a65e90c5981275eb411",
+      "purpose": "Standalone offline dual-camera interactive replay entry & config"
+    },
+    {
+      "path": "replay/state_gate_e2.js",
+      "bytes": 47798,
+      "sha256": "380313990afe5289b0d09268e19bc6d5ded020671de3d3c9db75b9110a2fe4de",
+      "purpose": "Standalone offline dual-camera interactive replay entry & config"
+    },
+    {
+      "path": "scene/scene_m2_dual_motion.blend",
+      "bytes": 18248154,
+      "sha256": "7695a98abde9b99364d07daaf38d0cc7c6bd4fdeb97e7ac8e8d13bfb9933cbc3",
+      "purpose": "Unified dual-camera Blender scene (M1 shared proxy + E5 worker + E6 26-bone & crate actions)"
+    },
+    {
+      "path": "scripts/step0_audit_m2_inputs.py",
+      "bytes": 13090,
+      "sha256": "1a2acd920a6d5216aebcf0012009ec478ff728221e1b8465e8a8dd868ed349d5",
+      "purpose": "Zero-hardcoded-path reproducible M2 pipeline script"
+    },
+    {
+      "path": "scripts/step1_build_m2_scene_and_render.py",
+      "bytes": 35773,
+      "sha256": "1ba0a84bf4f2047dfadd3997c68af8464e86baac8422182dab13c163dc138a75",
+      "purpose": "Zero-hardcoded-path reproducible M2 pipeline script"
+    },
+    {
+      "path": "scripts/step2_composite_m2_and_audit.py",
+      "bytes": 48618,
+      "sha256": "e362c107f24380f08d08575953493653a4fea7ebb17fe7e5c46a2a6a69a83a99",
+      "purpose": "Zero-hardcoded-path reproducible M2 pipeline script"
+    },
+    {
+      "path": "scripts/step3_stage_replay_and_build_page.py",
+      "bytes": 14243,
+      "sha256": "3f9f02c60816f5e84bcf4313367637b7cfc1fab6792bd41d39e12493e99c7cee",
+      "purpose": "Zero-hardcoded-path reproducible M2 pipeline script"
+    },
+    {
+      "path": "scripts/step4_verify_m2_replay_browser.py",
+      "bytes": 19816,
+      "sha256": "b237827897c159cebd0ebf4dc05142cef1bb0610dc99c6d439731a2553dccabf",
+      "purpose": "Zero-hardcoded-path reproducible M2 pipeline script"
+    },
+    {
+      "path": "scripts/step5_freeze_m2_handoff_and_zip.py",
+      "bytes": 23359,
+      "sha256": "036943f1d10287cae681bfc34fbc9164f2c357f7f7c25294b3309cde622bf324",
+      "purpose": "Zero-hardcoded-path reproducible M2 pipeline script"
+    },
+    {
+      "path": "stills/f000_lookback_m2.png",
+      "bytes": 1654957,
+      "sha256": "36d9e6c57344d41cdc3b59f3120d66b96d88b25cb9fe467fa0cc9f46b0477765",
+      "purpose": "Sampled standalone still frame (f000/f030/f204/f239, review-only)"
+    },
+    {
+      "path": "stills/f000_work_e6.png",
+      "bytes": 1614608,
+      "sha256": "e920b38bb28a679fb58662ce7aaf7c01d08e89daf8b9caa55feaa2fa7a9ae7fd",
+      "purpose": "Sampled standalone still frame (f000/f030/f204/f239, review-only)"
+    },
+    {
+      "path": "stills/f030_lookback_m2.png",
+      "bytes": 1656060,
+      "sha256": "9ca0c90b39e3ca944e4c3032b337661169a9a35fd1644095d643954af4cc632c",
+      "purpose": "Sampled standalone still frame (f000/f030/f204/f239, review-only)"
+    },
+    {
+      "path": "stills/f030_work_e6.png",
+      "bytes": 1615699,
+      "sha256": "4ac850530acee4ae9de803f215e3f838e63ea980c0245dafa785082602e35d03",
+      "purpose": "Sampled standalone still frame (f000/f030/f204/f239, review-only)"
+    },
+    {
+      "path": "stills/f204_lookback_m2.png",
+      "bytes": 1656431,
+      "sha256": "e106fb6a4ca5cd059e14a788e8a0cda81d1dfc472ce6443d0c91092d05fe59b0",
+      "purpose": "Sampled standalone still frame (f000/f030/f204/f239, review-only)"
+    },
+    {
+      "path": "stills/f204_work_e6.png",
+      "bytes": 1616404,
+      "sha256": "1351c24911d16b46f3eac1665ff0a6f21461039e8e043367123b7e133ddf42a9",
+      "purpose": "Sampled standalone still frame (f000/f030/f204/f239, review-only)"
+    },
+    {
+      "path": "stills/f239_lookback_m2.png",
+      "bytes": 1656286,
+      "sha256": "fe7ba1705939fc70f869e2fde86738f3d3bf2a5ea125c6dc0dc3f5e68f59bc6e",
+      "purpose": "Sampled standalone still frame (f000/f030/f204/f239, review-only)"
+    },
+    {
+      "path": "stills/f239_work_e6.png",
+      "bytes": 1616492,
+      "sha256": "967c50abac1afb6e3f9655bf3dc7bf7f05fe06f105424c57f3a9cadd935629c8",
+      "purpose": "Sampled standalone still frame (f000/f030/f204/f239, review-only)"
+    }
+  ]
+}

@@ -1,0 +1,393 @@
+{
+  "schema": "starfire_m2_trial7_audit_v1",
+  "generated_at_utc": "2026-12-14T15:15:26.564472+00:00",
+  "elapsed_s": 9.3,
+  "e6_work_cam_parity_vs_keyframes_e6_max_lsb": 0,
+  "layer_off_clean_plate_parity_max_lsb": {
+    "Cam_M1_Lookback": 0,
+    "Cam_E0_Work": 0
+  },
+  "t3_shadow_pipeline_parity_e2_f111_vs_m1_max_lsb": 26,
+  "deliberate_failure_case_f111": {
+    "verdict": "FAIL_MOTION_MISMATCH_DETECTED",
+    "pelvis_diff_m": 0.306277,
+    "wrist_max_diff_m": 0.330584,
+    "crate_diff_m": 0.323793,
+    "fail_comp_vs_m1_original_max_lsb": 6,
+    "fail_comp_vs_m2_new_diff_px_gt10": 916,
+    "fail_comp_vs_m2_new_max_lsb": 184
+  },
+  "trial7_frames": {
+    "f103": {
+      "crate_layer_source": "m2_rebaked",
+      "m2_vs_m1_diff_px_gt10": 916,
+      "m2_vs_m1_diff_px_gt25": 761,
+      "m2_vs_m1_max_abs_diff": 169,
+      "m2_deck_shadow_active_px": 2529,
+      "m2_lookback_occlusion": {
+        "crate_0aa_total_px": 244,
+        "crate_0aa_visible_px": 168,
+        "crate_0aa_occ_by_ship_rigging_or_hull_px": 0,
+        "crate_0aa_occ_by_static_px": 0,
+        "crate_0aa_occ_by_worker_px": 76,
+        "crate_centroid_uv": [
+          749.03,
+          563.86
+        ],
+        "crate_bbox_uv": [
+          740,
+          557,
+          758,
+          571
+        ],
+        "worker_0aa_total_px": 461,
+        "worker_0aa_occ_by_static_px": 0,
+        "worker_0aa_occ_by_piles_px": 0,
+        "worker_height_px": 47,
+        "worker_bottom_v_px": 591,
+        "worker_top_v_px": 545
+      },
+      "m1_lookback_occlusion": {
+        "crate_0aa_total_px": 249,
+        "crate_0aa_visible_px": 179,
+        "crate_0aa_occ_by_ship_rigging_or_hull_px": 0,
+        "crate_0aa_occ_by_static_px": 0,
+        "crate_0aa_occ_by_worker_px": 70,
+        "crate_centroid_uv": [
+          754.28,
+          565.22
+        ],
+        "crate_bbox_uv": [
+          745,
+          558,
+          764,
+          572
+        ],
+        "worker_0aa_total_px": 476,
+        "worker_0aa_occ_by_static_px": 0,
+        "worker_0aa_occ_by_piles_px": 0,
+        "worker_height_px": 48,
+        "worker_bottom_v_px": 592,
+        "worker_top_v_px": 545
+      }
+    },
+    "f111": {
+      "crate_layer_source": "m2_rebaked",
+      "m2_vs_m1_diff_px_gt10": 916,
+      "m2_vs_m1_diff_px_gt25": 819,
+      "m2_vs_m1_max_abs_diff": 184,
+      "m2_deck_shadow_active_px": 2520,
+      "m2_lookback_occlusion": {
+        "crate_0aa_total_px": 245,
+        "crate_0aa_visible_px": 172,
+        "crate_0aa_occ_by_ship_rigging_or_hull_px": 0,
+        "crate_0aa_occ_by_static_px": 0,
+        "crate_0aa_occ_by_worker_px": 73,
+        "crate_centroid_uv": [
+          746.89,
+          573.3
+        ],
+        "crate_bbox_uv": [
+          737,
+          566,
+          756,
+          580
+        ],
+        "worker_0aa_total_px": 481,
+        "worker_0aa_occ_by_static_px": 0,
+        "worker_0aa_occ_by_piles_px": 0,
+        "worker_height_px": 40,
+        "worker_bottom_v_px": 591,
+        "worker_top_v_px": 552
+      },
+      "m1_lookback_occlusion": {
+        "crate_0aa_total_px": 241,
+        "crate_0aa_visible_px": 171,
+        "crate_0aa_occ_by_ship_rigging_or_hull_px": 0,
+        "crate_0aa_occ_by_static_px": 0,
+        "crate_0aa_occ_by_worker_px": 70,
+        "crate_centroid_uv": [
+          747.05,
+          564.32
+        ],
+        "crate_bbox_uv": [
+          738,
+          557,
+          756,
+          571
+        ],
+        "worker_0aa_total_px": 460,
+        "worker_0aa_occ_by_static_px": 0,
+        "worker_0aa_occ_by_piles_px": 0,
+        "worker_height_px": 50,
+        "worker_bottom_v_px": 592,
+        "worker_top_v_px": 543
+      }
+    },
+    "f120": {
+      "crate_layer_source": "m2_rebaked",
+      "m2_vs_m1_diff_px_gt10": 741,
+      "m2_vs_m1_diff_px_gt25": 618,
+      "m2_vs_m1_max_abs_diff": 151,
+      "m2_deck_shadow_active_px": 2464,
+      "m2_lookback_occlusion": {
+        "crate_0aa_total_px": 239,
+        "crate_0aa_visible_px": 199,
+        "crate_0aa_occ_by_ship_rigging_or_hull_px": 0,
+        "crate_0aa_occ_by_static_px": 0,
+        "crate_0aa_occ_by_worker_px": 40,
+        "crate_centroid_uv": [
+          738.93,
+          566.9
+        ],
+        "crate_bbox_uv": [
+          730,
+          560,
+          748,
+          574
+        ],
+        "worker_0aa_total_px": 490,
+        "worker_0aa_occ_by_static_px": 0,
+        "worker_0aa_occ_by_piles_px": 0,
+        "worker_height_px": 46,
+        "worker_bottom_v_px": 591,
+        "worker_top_v_px": 546
+      },
+      "m1_lookback_occlusion": {
+        "crate_0aa_total_px": 239,
+        "crate_0aa_visible_px": 211,
+        "crate_0aa_occ_by_ship_rigging_or_hull_px": 0,
+        "crate_0aa_occ_by_static_px": 0,
+        "crate_0aa_occ_by_worker_px": 28,
+        "crate_centroid_uv": [
+          738.93,
+          566.9
+        ],
+        "crate_bbox_uv": [
+          730,
+          560,
+          748,
+          574
+        ],
+        "worker_0aa_total_px": 477,
+        "worker_0aa_occ_by_static_px": 0,
+        "worker_0aa_occ_by_piles_px": 0,
+        "worker_height_px": 49,
+        "worker_bottom_v_px": 592,
+        "worker_top_v_px": 544
+      }
+    },
+    "f123": {
+      "crate_layer_source": "m2_rebaked",
+      "m2_vs_m1_diff_px_gt10": 773,
+      "m2_vs_m1_diff_px_gt25": 674,
+      "m2_vs_m1_max_abs_diff": 151,
+      "m2_deck_shadow_active_px": 2408,
+      "m2_lookback_occlusion": {
+        "crate_0aa_total_px": 239,
+        "crate_0aa_visible_px": 224,
+        "crate_0aa_occ_by_ship_rigging_or_hull_px": 15,
+        "crate_0aa_occ_by_static_px": 0,
+        "crate_0aa_occ_by_worker_px": 0,
+        "crate_centroid_uv": [
+          733.08,
+          565.16
+        ],
+        "crate_bbox_uv": [
+          724,
+          558,
+          742,
+          572
+        ],
+        "worker_0aa_total_px": 488,
+        "worker_0aa_occ_by_static_px": 0,
+        "worker_0aa_occ_by_piles_px": 0,
+        "worker_height_px": 46,
+        "worker_bottom_v_px": 591,
+        "worker_top_v_px": 546
+      },
+      "m1_lookback_occlusion": {
+        "crate_0aa_total_px": 239,
+        "crate_0aa_visible_px": 224,
+        "crate_0aa_occ_by_ship_rigging_or_hull_px": 15,
+        "crate_0aa_occ_by_static_px": 0,
+        "crate_0aa_occ_by_worker_px": 0,
+        "crate_centroid_uv": [
+          733.08,
+          565.16
+        ],
+        "crate_bbox_uv": [
+          724,
+          558,
+          742,
+          572
+        ],
+        "worker_0aa_total_px": 467,
+        "worker_0aa_occ_by_static_px": 0,
+        "worker_0aa_occ_by_piles_px": 0,
+        "worker_height_px": 49,
+        "worker_bottom_v_px": 592,
+        "worker_top_v_px": 544
+      }
+    },
+    "f130": {
+      "crate_layer_source": "m2_rebaked",
+      "m2_vs_m1_diff_px_gt10": 612,
+      "m2_vs_m1_diff_px_gt25": 480,
+      "m2_vs_m1_max_abs_diff": 139,
+      "m2_deck_shadow_active_px": 2416,
+      "m2_lookback_occlusion": {
+        "crate_0aa_total_px": 240,
+        "crate_0aa_visible_px": 223,
+        "crate_0aa_occ_by_ship_rigging_or_hull_px": 17,
+        "crate_0aa_occ_by_static_px": 0,
+        "crate_0aa_occ_by_worker_px": 0,
+        "crate_centroid_uv": [
+          720.96,
+          577.76
+        ],
+        "crate_bbox_uv": [
+          712,
+          571,
+          730,
+          585
+        ],
+        "worker_0aa_total_px": 469,
+        "worker_0aa_occ_by_static_px": 0,
+        "worker_0aa_occ_by_piles_px": 0,
+        "worker_height_px": 48,
+        "worker_bottom_v_px": 591,
+        "worker_top_v_px": 544
+      },
+      "m1_lookback_occlusion": {
+        "crate_0aa_total_px": 240,
+        "crate_0aa_visible_px": 223,
+        "crate_0aa_occ_by_ship_rigging_or_hull_px": 17,
+        "crate_0aa_occ_by_static_px": 0,
+        "crate_0aa_occ_by_worker_px": 0,
+        "crate_centroid_uv": [
+          720.96,
+          577.76
+        ],
+        "crate_bbox_uv": [
+          712,
+          571,
+          730,
+          585
+        ],
+        "worker_0aa_total_px": 452,
+        "worker_0aa_occ_by_static_px": 0,
+        "worker_0aa_occ_by_piles_px": 0,
+        "worker_height_px": 50,
+        "worker_bottom_v_px": 592,
+        "worker_top_v_px": 543
+      }
+    },
+    "f136": {
+      "crate_layer_source": "m2_rebaked",
+      "m2_vs_m1_diff_px_gt10": 468,
+      "m2_vs_m1_diff_px_gt25": 322,
+      "m2_vs_m1_max_abs_diff": 158,
+      "m2_deck_shadow_active_px": 2324,
+      "m2_lookback_occlusion": {
+        "crate_0aa_total_px": 239,
+        "crate_0aa_visible_px": 186,
+        "crate_0aa_occ_by_ship_rigging_or_hull_px": 53,
+        "crate_0aa_occ_by_static_px": 0,
+        "crate_0aa_occ_by_worker_px": 0,
+        "crate_centroid_uv": [
+          710.96,
+          606.59
+        ],
+        "crate_bbox_uv": [
+          702,
+          600,
+          720,
+          614
+        ],
+        "worker_0aa_total_px": 453,
+        "worker_0aa_occ_by_static_px": 0,
+        "worker_0aa_occ_by_piles_px": 0,
+        "worker_height_px": 49,
+        "worker_bottom_v_px": 591,
+        "worker_top_v_px": 543
+      },
+      "m1_lookback_occlusion": {
+        "crate_0aa_total_px": 239,
+        "crate_0aa_visible_px": 186,
+        "crate_0aa_occ_by_ship_rigging_or_hull_px": 53,
+        "crate_0aa_occ_by_static_px": 0,
+        "crate_0aa_occ_by_worker_px": 0,
+        "crate_centroid_uv": [
+          710.96,
+          606.59
+        ],
+        "crate_bbox_uv": [
+          702,
+          600,
+          720,
+          614
+        ],
+        "worker_0aa_total_px": 425,
+        "worker_0aa_occ_by_static_px": 0,
+        "worker_0aa_occ_by_piles_px": 0,
+        "worker_height_px": 50,
+        "worker_bottom_v_px": 592,
+        "worker_top_v_px": 543
+      }
+    },
+    "f161": {
+      "crate_layer_source": "m2_rebaked",
+      "m2_vs_m1_diff_px_gt10": 1079,
+      "m2_vs_m1_diff_px_gt25": 887,
+      "m2_vs_m1_max_abs_diff": 149,
+      "m2_deck_shadow_active_px": 3026,
+      "m2_lookback_occlusion": {
+        "crate_0aa_total_px": 239,
+        "crate_0aa_visible_px": 186,
+        "crate_0aa_occ_by_ship_rigging_or_hull_px": 53,
+        "crate_0aa_occ_by_static_px": 0,
+        "crate_0aa_occ_by_worker_px": 0,
+        "crate_centroid_uv": [
+          710.96,
+          606.59
+        ],
+        "crate_bbox_uv": [
+          702,
+          600,
+          720,
+          614
+        ],
+        "worker_0aa_total_px": 392,
+        "worker_0aa_occ_by_static_px": 0,
+        "worker_0aa_occ_by_piles_px": 0,
+        "worker_height_px": 48,
+        "worker_bottom_v_px": 594,
+        "worker_top_v_px": 547
+      },
+      "m1_lookback_occlusion": {
+        "crate_0aa_total_px": 239,
+        "crate_0aa_visible_px": 186,
+        "crate_0aa_occ_by_ship_rigging_or_hull_px": 53,
+        "crate_0aa_occ_by_static_px": 0,
+        "crate_0aa_occ_by_worker_px": 0,
+        "crate_centroid_uv": [
+          710.96,
+          606.59
+        ],
+        "crate_bbox_uv": [
+          702,
+          600,
+          720,
+          614
+        ],
+        "worker_0aa_total_px": 476,
+        "worker_0aa_occ_by_static_px": 0,
+        "worker_0aa_occ_by_piles_px": 0,
+        "worker_height_px": 47,
+        "worker_bottom_v_px": 591,
+        "worker_top_v_px": 545
+      }
+    }
+  }
+}

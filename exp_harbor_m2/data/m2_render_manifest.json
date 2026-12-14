@@ -1,0 +1,4453 @@
+{
+  "schema": "starfire_m2_render_manifest_v1",
+  "generated_at_utc": "2026-12-14T15:18:43.831963+00:00",
+  "camera": "Cam_M1_Lookback",
+  "camera_matrix_max_diff_vs_frozen_json": 4.7e-07,
+  "resolution": [
+    1344,
+    756
+  ],
+  "fps": 24,
+  "depthStepM": 0.003,
+  "zeroReuseOfOldCamera2DLayers": true,
+  "motionSource": {
+    "configuredProvider": "e6_json",
+    "sourceCommit": "221eaa2eb2c922604f6b8ea26715df07c496b0e1",
+    "sourcePackage": "exp_harbor_e6/exchange/motion_e6_v1",
+    "verifiedActionWorker": "E6_WorkerAction",
+    "verifiedActionCrate": "E6_CrateAction"
+  },
+  "roisTopLeftXYWH": {
+    "ship": [
+      508,
+      412,
+      314,
+      324
+    ],
+    "crate": [
+      678,
+      536,
+      354,
+      102
+    ],
+    "worker": [
+      714,
+      518,
+      332,
+      122
+    ],
+    "deck": [
+      692,
+      548,
+      376,
+      132
+    ],
+    "water": [
+      386,
+      408,
+      564,
+      348
+    ]
+  },
+  "rendered_worker_frames": [
+    0,
+    30,
+    60,
+    61,
+    62,
+    63,
+    64,
+    65,
+    66,
+    67,
+    68,
+    69,
+    70,
+    71,
+    72,
+    73,
+    74,
+    75,
+    76,
+    77,
+    78,
+    79,
+    80,
+    81,
+    82,
+    83,
+    84,
+    85,
+    86,
+    87,
+    88,
+    89,
+    90,
+    91,
+    92,
+    93,
+    94,
+    95,
+    96,
+    97,
+    98,
+    99,
+    100,
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108,
+    109,
+    110,
+    111,
+    112,
+    113,
+    114,
+    115,
+    116,
+    117,
+    118,
+    119,
+    120,
+    121,
+    122,
+    123,
+    124,
+    125,
+    126,
+    127,
+    128,
+    129,
+    130,
+    131,
+    132,
+    133,
+    134,
+    135,
+    136,
+    137,
+    138,
+    139,
+    140,
+    141,
+    142,
+    143,
+    144,
+    145,
+    146,
+    147,
+    148,
+    149,
+    150,
+    151,
+    152,
+    153,
+    154,
+    155,
+    156,
+    157,
+    158,
+    159,
+    160,
+    161,
+    162,
+    163,
+    164,
+    204,
+    239
+  ],
+  "rendered_crate_frames": [
+    0,
+    30,
+    60,
+    61,
+    62,
+    63,
+    64,
+    65,
+    66,
+    67,
+    68,
+    69,
+    70,
+    71,
+    72,
+    73,
+    74,
+    75,
+    76,
+    77,
+    78,
+    79,
+    80,
+    81,
+    82,
+    83,
+    84,
+    85,
+    86,
+    87,
+    88,
+    89,
+    90,
+    91,
+    92,
+    93,
+    94,
+    95,
+    96,
+    97,
+    98,
+    99,
+    100,
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108,
+    109,
+    110,
+    111,
+    112,
+    113,
+    114,
+    115,
+    116,
+    117,
+    118,
+    119,
+    120,
+    123,
+    130,
+    136
+  ],
+  "post_release_crate_parity_vs_m1": {
+    "f120": {
+      "rgba_max_abs_diff": 0,
+      "rgba_diff_px": 0,
+      "rgba_gt2_px": 0,
+      "rg16_max_abs_diff": 0,
+      "rg16_diff_px": 0,
+      "active_px": 266
+    },
+    "f123": {
+      "rgba_max_abs_diff": 0,
+      "rgba_diff_px": 0,
+      "rgba_gt2_px": 0,
+      "rg16_max_abs_diff": 0,
+      "rg16_diff_px": 0,
+      "active_px": 265
+    },
+    "f130": {
+      "rgba_max_abs_diff": 0,
+      "rgba_diff_px": 0,
+      "rgba_gt2_px": 0,
+      "rg16_max_abs_diff": 0,
+      "rg16_diff_px": 0,
+      "active_px": 263
+    },
+    "f136": {
+      "rgba_max_abs_diff": 0,
+      "rgba_diff_px": 0,
+      "rgba_gt2_px": 0,
+      "rg16_max_abs_diff": 0,
+      "rg16_diff_px": 0,
+      "active_px": 264
+    }
+  },
+  "pose_verification": {
+    "worker_action_name": "E6_WorkerAction",
+    "crate_action_name": "E6_CrateAction",
+    "frames_checked": 109,
+    "max_pelvis_diff_m": 8e-06,
+    "max_wrist_diff_m": 4.3e-05,
+    "max_ankle_diff_m": 3.3e-05,
+    "max_crate_diff_m": 1e-06,
+    "max_crate_post_release_diff_m": 1e-06,
+    "threshold_m": 0.001,
+    "verdict": "PASS",
+    "per_frame": {
+      "f000": {
+        "frame": 0,
+        "evaluated_pelvis_world_m": [
+          -8.441171,
+          107.718193,
+          2.363493
+        ],
+        "e6_ref_pelvis_world_m": [
+          -8.44117,
+          107.71819,
+          2.36349
+        ],
+        "pelvis_diff_m": 4e-06,
+        "evaluated_wrist_L_world_m": [
+          -8.743249,
+          107.705643,
+          2.367272
+        ],
+        "evaluated_wrist_R_world_m": [
+          -8.443116,
+          108.020508,
+          2.367265
+        ],
+        "wrist_max_diff_m": 2.1e-05,
+        "ankle_max_diff_m": 1.7e-05,
+        "all_26_bones_max_diff_m": 2.6e-05,
+        "evaluated_crate_world_m": [
+          -8.698129,
+          107.963135,
+          2.439274
+        ],
+        "e6_ref_crate_world_m": [
+          -8.698129,
+          107.963135,
+          2.439274
+        ],
+        "crate_diff_m": 0.0
+      },
+      "f030": {
+        "frame": 30,
+        "evaluated_pelvis_world_m": [
+          -10.401783,
+          109.587135,
+          2.348693
+        ],
+        "e6_ref_pelvis_world_m": [
+          -10.40178,
+          109.58714,
+          2.34869
+        ],
+        "pelvis_diff_m": 6e-06,
+        "evaluated_wrist_L_world_m": [
+          -10.703856,
+          109.5746,
+          2.352915
+        ],
+        "evaluated_wrist_R_world_m": [
+          -10.40371,
+          109.889458,
+          2.352908
+        ],
+        "wrist_max_diff_m": 1.9e-05,
+        "ankle_max_diff_m": 1.6e-05,
+        "all_26_bones_max_diff_m": 2.5e-05,
+        "evaluated_crate_world_m": [
+          -10.658741,
+          109.832077,
+          2.424917
+        ],
+        "e6_ref_crate_world_m": [
+          -10.658741,
+          109.832077,
+          2.424917
+        ],
+        "crate_diff_m": 0.0
+      },
+      "f060": {
+        "frame": 60,
+        "evaluated_pelvis_world_m": [
+          -12.370537,
+          111.463837,
+          2.368426
+        ],
+        "e6_ref_pelvis_world_m": [
+          -12.37054,
+          111.46384,
+          2.36843
+        ],
+        "pelvis_diff_m": 6e-06,
+        "evaluated_wrist_L_world_m": [
+          -12.672593,
+          111.451294,
+          2.369002
+        ],
+        "evaluated_wrist_R_world_m": [
+          -12.372461,
+          111.766174,
+          2.369011
+        ],
+        "wrist_max_diff_m": 1.8e-05,
+        "ankle_max_diff_m": 1.7e-05,
+        "all_26_bones_max_diff_m": 2.1e-05,
+        "evaluated_crate_world_m": [
+          -12.627495,
+          111.708778,
+          2.440999
+        ],
+        "e6_ref_crate_world_m": [
+          -12.627495,
+          111.708778,
+          2.440999
+        ],
+        "crate_diff_m": 0.0
+      },
+      "f061": {
+        "frame": 61,
+        "evaluated_pelvis_world_m": [
+          -12.443438,
+          111.533325,
+          2.359126
+        ],
+        "e6_ref_pelvis_world_m": [
+          -12.44344,
+          111.53333,
+          2.35913
+        ],
+        "pelvis_diff_m": 7e-06,
+        "evaluated_wrist_L_world_m": [
+          -12.745508,
+          111.520798,
+          2.372978
+        ],
+        "evaluated_wrist_R_world_m": [
+          -12.445358,
+          111.835663,
+          2.372973
+        ],
+        "wrist_max_diff_m": 2e-05,
+        "ankle_max_diff_m": 2.6e-05,
+        "all_26_bones_max_diff_m": 2.6e-05,
+        "evaluated_crate_world_m": [
+          -12.700396,
+          111.778275,
+          2.444985
+        ],
+        "e6_ref_crate_world_m": [
+          -12.700396,
+          111.778275,
+          2.444985
+        ],
+        "crate_diff_m": 1e-06
+      },
+      "f062": {
+        "frame": 62,
+        "evaluated_pelvis_world_m": [
+          -12.514682,
+          111.601242,
+          2.34851
+        ],
+        "e6_ref_pelvis_world_m": [
+          -12.51468,
+          111.60124,
+          2.34851
+        ],
+        "pelvis_diff_m": 3e-06,
+        "evaluated_wrist_L_world_m": [
+          -12.816761,
+          111.588715,
+          2.36808
+        ],
+        "evaluated_wrist_R_world_m": [
+          -12.516614,
+          111.90358,
+          2.368077
+        ],
+        "wrist_max_diff_m": 1.1e-05,
+        "ankle_max_diff_m": 2.1e-05,
+        "all_26_bones_max_diff_m": 2.7e-05,
+        "evaluated_crate_world_m": [
+          -12.77164,
+          111.846184,
+          2.440081
+        ],
+        "e6_ref_crate_world_m": [
+          -12.77164,
+          111.846184,
+          2.440081
+        ],
+        "crate_diff_m": 0.0
+      },
+      "f063": {
+        "frame": 63,
+        "evaluated_pelvis_world_m": [
+          -12.581083,
+          111.664536,
+          2.34517
+        ],
+        "e6_ref_pelvis_world_m": [
+          -12.58108,
+          111.66454,
+          2.34517
+        ],
+        "pelvis_diff_m": 6e-06,
+        "evaluated_wrist_L_world_m": [
+          -12.883161,
+          111.652,
+          2.358255
+        ],
+        "evaluated_wrist_R_world_m": [
+          -12.58302,
+          111.966858,
+          2.358254
+        ],
+        "wrist_max_diff_m": 1.3e-05,
+        "ankle_max_diff_m": 1.4e-05,
+        "all_26_bones_max_diff_m": 2.6e-05,
+        "evaluated_crate_world_m": [
+          -12.838041,
+          111.909485,
+          2.430256
+        ],
+        "e6_ref_crate_world_m": [
+          -12.838041,
+          111.909485,
+          2.430256
+        ],
+        "crate_diff_m": 0.0
+      },
+      "f064": {
+        "frame": 64,
+        "evaluated_pelvis_world_m": [
+          -12.638439,
+          111.719215,
+          2.351808
+        ],
+        "e6_ref_pelvis_world_m": [
+          -12.63844,
+          111.71922,
+          2.35181
+        ],
+        "pelvis_diff_m": 5e-06,
+        "evaluated_wrist_L_world_m": [
+          -12.940503,
+          111.70668,
+          2.351455
+        ],
+        "evaluated_wrist_R_world_m": [
+          -12.640366,
+          112.021545,
+          2.35146
+        ],
+        "wrist_max_diff_m": 9e-06,
+        "ankle_max_diff_m": 1.2e-05,
+        "all_26_bones_max_diff_m": 2e-05,
+        "evaluated_crate_world_m": [
+          -12.895397,
+          111.964157,
+          2.423461
+        ],
+        "e6_ref_crate_world_m": [
+          -12.895397,
+          111.964157,
+          2.423461
+        ],
+        "crate_diff_m": 0.0
+      },
+      "f065": {
+        "frame": 65,
+        "evaluated_pelvis_world_m": [
+          -12.694646,
+          111.772789,
+          2.354237
+        ],
+        "e6_ref_pelvis_world_m": [
+          -12.69465,
+          111.77279,
+          2.35424
+        ],
+        "pelvis_diff_m": 5e-06,
+        "evaluated_wrist_L_world_m": [
+          -12.996709,
+          111.760246,
+          2.353183
+        ],
+        "evaluated_wrist_R_world_m": [
+          -12.696585,
+          112.075104,
+          2.353194
+        ],
+        "wrist_max_diff_m": 2.7e-05,
+        "ankle_max_diff_m": 2.1e-05,
+        "all_26_bones_max_diff_m": 3.4e-05,
+        "evaluated_crate_world_m": [
+          -12.951604,
+          112.017738,
+          2.425195
+        ],
+        "e6_ref_crate_world_m": [
+          -12.951604,
+          112.017738,
+          2.425195
+        ],
+        "crate_diff_m": 0.0
+      },
+      "f066": {
+        "frame": 66,
+        "evaluated_pelvis_world_m": [
+          -12.759977,
+          111.835068,
+          2.369804
+        ],
+        "e6_ref_pelvis_world_m": [
+          -12.75998,
+          111.83507,
+          2.3698
+        ],
+        "pelvis_diff_m": 5e-06,
+        "evaluated_wrist_L_world_m": [
+          -13.062062,
+          111.82254,
+          2.362054
+        ],
+        "evaluated_wrist_R_world_m": [
+          -12.761916,
+          112.13739,
+          2.36204
+        ],
+        "wrist_max_diff_m": 1.7e-05,
+        "ankle_max_diff_m": 1.2e-05,
+        "all_26_bones_max_diff_m": 2.2e-05,
+        "evaluated_crate_world_m": [
+          -13.016935,
+          112.080009,
+          2.434055
+        ],
+        "e6_ref_crate_world_m": [
+          -13.016935,
+          112.080009,
+          2.434055
+        ],
+        "crate_diff_m": 1e-06
+      },
+      "f067": {
+        "frame": 67,
+        "evaluated_pelvis_world_m": [
+          -12.830661,
+          111.902443,
+          2.366598
+        ],
+        "e6_ref_pelvis_world_m": [
+          -12.83066,
+          111.90244,
+          2.3666
+        ],
+        "pelvis_diff_m": 4e-06,
+        "evaluated_wrist_L_world_m": [
+          -13.13274,
+          111.889908,
+          2.370877
+        ],
+        "evaluated_wrist_R_world_m": [
+          -12.832599,
+          112.204781,
+          2.370869
+        ],
+        "wrist_max_diff_m": 1.4e-05,
+        "ankle_max_diff_m": 2.3e-05,
+        "all_26_bones_max_diff_m": 2.3e-05,
+        "evaluated_crate_world_m": [
+          -13.087619,
+          112.147392,
+          2.44287
+        ],
+        "e6_ref_crate_world_m": [
+          -13.087619,
+          112.147392,
+          2.44287
+        ],
+        "crate_diff_m": 0.0
+      },
+      "f068": {
+        "frame": 68,
+        "evaluated_pelvis_world_m": [
+          -12.90351,
+          111.971893,
+          2.356029
+        ],
+        "e6_ref_pelvis_world_m": [
+          -12.90351,
+          111.97189,
+          2.35603
+        ],
+        "pelvis_diff_m": 3e-06,
+        "evaluated_wrist_L_world_m": [
+          -13.205593,
+          111.959381,
+          2.372496
+        ],
+        "evaluated_wrist_R_world_m": [
+          -12.905433,
+          112.274223,
+          2.372511
+        ],
+        "wrist_max_diff_m": 2.8e-05,
+        "ankle_max_diff_m": 1e-05,
+        "all_26_bones_max_diff_m": 4e-05,
+        "evaluated_crate_world_m": [
+          -13.160468,
+          112.216835,
+          2.444508
+        ],
+        "e6_ref_crate_world_m": [
+          -13.160468,
+          112.216835,
+          2.444508
+        ],
+        "crate_diff_m": 0.0
+      },
+      "f069": {
+        "frame": 69,
+        "evaluated_pelvis_world_m": [
+          -12.975341,
+          112.040359,
+          2.346651
+        ],
+        "e6_ref_pelvis_world_m": [
+          -12.97534,
+          112.04036,
+          2.34665
+        ],
+        "pelvis_diff_m": 1e-06,
+        "evaluated_wrist_L_world_m": [
+          -13.277412,
+          112.02784,
+          2.365645
+        ],
+        "evaluated_wrist_R_world_m": [
+          -12.977278,
+          112.342705,
+          2.36564
+        ],
+        "wrist_max_diff_m": 1.3e-05,
+        "ankle_max_diff_m": 2.5e-05,
+        "all_26_bones_max_diff_m": 2.5e-05,
+        "evaluated_crate_world_m": [
+          -13.232299,
+          112.285309,
+          2.437641
+        ],
+        "e6_ref_crate_world_m": [
+          -13.232299,
+          112.285309,
+          2.437641
+        ],
+        "crate_diff_m": 0.0
+      },
+      "f070": {
+        "frame": 70,
+        "evaluated_pelvis_world_m": [
+          -13.042966,
+          112.104828,
+          2.346053
+        ],
+        "e6_ref_pelvis_world_m": [
+          -13.04297,
+          112.10483,
+          2.34605
+        ],
+        "pelvis_diff_m": 6e-06,
+        "evaluated_wrist_L_world_m": [
+          -13.345047,
+          112.092323,
+          2.355839
+        ],
+        "evaluated_wrist_R_world_m": [
+          -13.044913,
+          112.407181,
+          2.355831
+        ],
+        "wrist_max_diff_m": 3.5e-05,
+        "ankle_max_diff_m": 8e-06,
+        "all_26_bones_max_diff_m": 4.4e-05,
+        "evaluated_crate_world_m": [
+          -13.299924,
+          112.34977,
+          2.427828
+        ],
+        "e6_ref_crate_world_m": [
+          -13.299924,
+          112.34977,
+          2.427828
+        ],
+        "crate_diff_m": 0.0
+      },
+      "f071": {
+        "frame": 71,
+        "evaluated_pelvis_world_m": [
+          -13.102046,
+          112.16114,
+          2.354719
+        ],
+        "e6_ref_pelvis_world_m": [
+          -13.10205,
+          112.16114,
+          2.35472
+        ],
+        "pelvis_diff_m": 4e-06,
+        "evaluated_wrist_L_world_m": [
+          -13.40413,
+          112.148605,
+          2.35101
+        ],
+        "evaluated_wrist_R_world_m": [
+          -13.10398,
+          112.463463,
+          2.351005
+        ],
+        "wrist_max_diff_m": 1.8e-05,
+        "ankle_max_diff_m": 1.6e-05,
+        "all_26_bones_max_diff_m": 2.4e-05,
+        "evaluated_crate_world_m": [
+          -13.359004,
+          112.40609,
+          2.42301
+        ],
+        "e6_ref_crate_world_m": [
+          -13.359004,
+          112.40609,
+          2.42301
+        ],
+        "crate_diff_m": 0.0
+      },
+      "f072": {
+        "frame": 72,
+        "evaluated_pelvis_world_m": [
+          -13.157125,
+          112.213646,
+          2.365636
+        ],
+        "e6_ref_pelvis_world_m": [
+          -13.15712,
+          112.21365,
+          2.36564
+        ],
+        "pelvis_diff_m": 8e-06,
+        "evaluated_wrist_L_world_m": [
+          -13.459218,
+          112.201164,
+          2.355084
+        ],
+        "evaluated_wrist_R_world_m": [
+          -13.159019,
+          112.515961,
+          2.355087
+        ],
+        "wrist_max_diff_m": 2.8e-05,
+        "ankle_max_diff_m": 1e-05,
+        "all_26_bones_max_diff_m": 2.8e-05,
+        "evaluated_crate_world_m": [
+          -13.414041,
+          112.458633,
+          2.427086
+        ],
+        "e6_ref_crate_world_m": [
+          -13.414041,
+          112.458633,
+          2.427086
+        ],
+        "crate_diff_m": 1e-06
+      },
+      "f073": {
+        "frame": 73,
+        "evaluated_pelvis_world_m": [
+          -13.215836,
+          112.269615,
+          2.369968
+        ],
+        "e6_ref_pelvis_world_m": [
+          -13.21584,
+          112.26962,
+          2.36997
+        ],
+        "pelvis_diff_m": 7e-06,
+        "evaluated_wrist_L_world_m": [
+          -13.517929,
+          112.257881,
+          2.364756
+        ],
+        "evaluated_wrist_R_world_m": [
+          -13.216955,
+          112.571953,
+          2.364757
+        ],
+        "wrist_max_diff_m": 1.6e-05,
+        "ankle_max_diff_m": 2.2e-05,
+        "all_26_bones_max_diff_m": 2.3e-05,
+        "evaluated_crate_world_m": [
+          -13.472142,
+          112.515236,
+          2.436757
+        ],
+        "e6_ref_crate_world_m": [
+          -13.472142,
+          112.515236,
+          2.436757
+        ],
+        "crate_diff_m": 0.0
+      },
+      "f074": {
+        "frame": 74,
+        "evaluated_pelvis_world_m": [
+          -13.283226,
+          112.333855,
+          2.364211
+        ],
+        "e6_ref_pelvis_world_m": [
+          -13.28323,
+          112.33385,
+          2.36421
+        ],
+        "pelvis_diff_m": 6e-06,
+        "evaluated_wrist_L_world_m": [
+          -13.585376,
+          112.323677,
+          2.372209
+        ],
+        "evaluated_wrist_R_world_m": [
+          -13.282772,
+          112.6362,
+          2.372213
+        ],
+        "wrist_max_diff_m": 2.1e-05,
+        "ankle_max_diff_m": 1.7e-05,
+        "all_26_bones_max_diff_m": 2.8e-05,
+        "evaluated_crate_world_m": [
+          -13.538252,
+          112.580811,
+          2.444197
+        ],
+        "e6_ref_crate_world_m": [
+          -13.538252,
+          112.580811,
+          2.444197
+        ],
+        "crate_diff_m": 0.0
+      },
+      "f075": {
+        "frame": 75,
+        "evaluated_pelvis_world_m": [
+          -13.35495,
+          112.402222,
+          2.353022
+        ],
+        "e6_ref_pelvis_world_m": [
+          -13.35495,
+          112.40222,
+          2.35302
+        ],
+        "pelvis_diff_m": 3e-06,
+        "evaluated_wrist_L_world_m": [
+          -13.657204,
+          112.394379,
+          2.37138
+        ],
+        "evaluated_wrist_R_world_m": [
+          -13.352211,
+          112.704552,
+          2.371384
+        ],
+        "wrist_max_diff_m": 3e-05,
+        "ankle_max_diff_m": 5e-06,
+        "all_26_bones_max_diff_m": 3e-05,
+        "evaluated_crate_world_m": [
+          -13.608088,
+          112.651108,
+          2.443385
+        ],
+        "e6_ref_crate_world_m": [
+          -13.608088,
+          112.651108,
+          2.443385
+        ],
+        "crate_diff_m": 1e-06
+      },
+      "f076": {
+        "frame": 76,
+        "evaluated_pelvis_world_m": [
+          -13.427819,
+          112.471687,
+          2.345457
+        ],
+        "e6_ref_pelvis_world_m": [
+          -13.42782,
+          112.47169,
+          2.34546
+        ],
+        "pelvis_diff_m": 4e-06,
+        "evaluated_wrist_L_world_m": [
+          -13.730131,
+          112.466782,
+          2.36297
+        ],
+        "evaluated_wrist_R_world_m": [
+          -13.422138,
+          112.773987,
+          2.362983
+        ],
+        "wrist_max_diff_m": 3.2e-05,
+        "ankle_max_diff_m": 1.1e-05,
+        "all_26_bones_max_diff_m": 3.2e-05,
+        "evaluated_crate_world_m": [
+          -13.678528,
+          112.723022,
+          2.434977
+        ],
+        "e6_ref_crate_world_m": [
+          -13.678528,
+          112.723022,
+          2.434977
+        ],
+        "crate_diff_m": 0.0
+      },
+      "f077": {
+        "frame": 77,
+        "evaluated_pelvis_world_m": [
+          -13.498651,
+          112.539207,
+          2.347639
+        ],
+        "e6_ref_pelvis_world_m": [
+          -13.49865,
+          112.53921,
+          2.34764
+        ],
+        "pelvis_diff_m": 3e-06,
+        "evaluated_wrist_L_world_m": [
+          -13.801001,
+          112.537758,
+          2.353777
+        ],
+        "evaluated_wrist_R_world_m": [
+          -13.48951,
+          112.8414,
+          2.353775
+        ],
+        "wrist_max_diff_m": 2.4e-05,
+        "ankle_max_diff_m": 1.8e-05,
+        "all_26_bones_max_diff_m": 2.5e-05,
+        "evaluated_crate_world_m": [
+          -13.746449,
+          112.793411,
+          2.425779
+        ],
+        "e6_ref_crate_world_m": [
+          -13.746449,
+          112.793411,
+          2.425779
+        ],
+        "crate_diff_m": 1e-06
+      },
+      "f078": {
+        "frame": 78,
+        "evaluated_pelvis_world_m": [
+          -13.564258,
+          112.601746,
+          2.357801
+        ],
+        "e6_ref_pelvis_world_m": [
+          -13.56426,
+          112.60175,
+          2.3578
+        ],
+        "pelvis_diff_m": 5e-06,
+        "evaluated_wrist_L_world_m": [
+          -13.866567,
+          112.604233,
+          2.351228
+        ],
+        "evaluated_wrist_R_world_m": [
+          -13.551158,
+          112.903801,
+          2.351232
+        ],
+        "wrist_max_diff_m": 1.6e-05,
+        "ankle_max_diff_m": 1.7e-05,
+        "all_26_bones_max_diff_m": 1.7e-05,
+        "evaluated_crate_world_m": [
+          -13.808729,
+          112.859154,
+          2.423234
+        ],
+        "e6_ref_crate_world_m": [
+          -13.808729,
+          112.859154,
+          2.423234
+        ],
+        "crate_diff_m": 0.0
+      },
+      "f079": {
+        "frame": 79,
+        "evaluated_pelvis_world_m": [
+          -13.620731,
+          112.655579,
+          2.365106
+        ],
+        "e6_ref_pelvis_world_m": [
+          -13.62073,
+          112.65558,
+          2.36511
+        ],
+        "pelvis_diff_m": 4e-06,
+        "evaluated_wrist_L_world_m": [
+          -13.922979,
+          112.662376,
+          2.357397
+        ],
+        "evaluated_wrist_R_world_m": [
+          -13.60334,
+          112.957443,
+          2.357399
+        ],
+        "wrist_max_diff_m": 3.9e-05,
+        "ankle_max_diff_m": 2e-05,
+        "all_26_bones_max_diff_m": 3.9e-05,
+        "evaluated_crate_world_m": [
+          -13.861526,
+          112.916428,
+          2.429401
+        ],
+        "e6_ref_crate_world_m": [
+          -13.861526,
+          112.916428,
+          2.429401
+        ],
+        "crate_diff_m": 1e-06
+      },
+      "f080": {
+        "frame": 80,
+        "evaluated_pelvis_world_m": [
+          -13.677718,
+          112.7099,
+          2.356835
+        ],
+        "e6_ref_pelvis_world_m": [
+          -13.67772,
+          112.7099,
+          2.35684
+        ],
+        "pelvis_diff_m": 5e-06,
+        "evaluated_wrist_L_world_m": [
+          -13.979843,
+          112.721237,
+          2.367287
+        ],
+        "evaluated_wrist_R_world_m": [
+          -13.655781,
+          113.011436,
+          2.367281
+        ],
+        "wrist_max_diff_m": 2.2e-05,
+        "ankle_max_diff_m": 1.5e-05,
+        "all_26_bones_max_diff_m": 2.2e-05,
+        "evaluated_crate_world_m": [
+          -13.914554,
+          112.97435,
+          2.439291
+        ],
+        "e6_ref_crate_world_m": [
+          -13.914554,
+          112.97435,
+          2.439291
+        ],
+        "crate_diff_m": 0.0
+      },
+      "f081": {
+        "frame": 81,
+        "evaluated_pelvis_world_m": [
+          -13.743509,
+          112.772614,
+          2.361412
+        ],
+        "e6_ref_pelvis_world_m": [
+          -13.74351,
+          112.77261,
+          2.36141
+        ],
+        "pelvis_diff_m": 4e-06,
+        "evaluated_wrist_L_world_m": [
+          -14.045417,
+          112.788689,
+          2.372905
+        ],
+        "evaluated_wrist_R_world_m": [
+          -13.716871,
+          113.073792,
+          2.372903
+        ],
+        "wrist_max_diff_m": 1.2e-05,
+        "ankle_max_diff_m": 1.4e-05,
+        "all_26_bones_max_diff_m": 2.3e-05,
+        "evaluated_crate_world_m": [
+          -13.976179,
+          113.040741,
+          2.444899
+        ],
+        "e6_ref_crate_world_m": [
+          -13.976179,
+          113.040741,
+          2.444899
+        ],
+        "crate_diff_m": 0.0
+      },
+      "f082": {
+        "frame": 82,
+        "evaluated_pelvis_world_m": [
+          -13.814114,
+          112.83992,
+          2.35029
+        ],
+        "e6_ref_pelvis_world_m": [
+          -13.81411,
+          112.83992,
+          2.35029
+        ],
+        "pelvis_diff_m": 4e-06,
+        "evaluated_wrist_L_world_m": [
+          -14.115745,
+          112.860794,
+          2.369683
+        ],
+        "evaluated_wrist_R_world_m": [
+          -13.782703,
+          113.140617,
+          2.369689
+        ],
+        "wrist_max_diff_m": 2.2e-05,
+        "ankle_max_diff_m": 1.3e-05,
+        "all_26_bones_max_diff_m": 2.6e-05,
+        "evaluated_crate_world_m": [
+          -14.042487,
+          113.11171,
+          2.441686
+        ],
+        "e6_ref_crate_world_m": [
+          -14.042487,
+          113.11171,
+          2.441686
+        ],
+        "crate_diff_m": 0.0
+      },
+      "f083": {
+        "frame": 83,
+        "evaluated_pelvis_world_m": [
+          -13.886446,
+          112.908867,
+          2.345003
+        ],
+        "e6_ref_pelvis_world_m": [
+          -13.88645,
+          112.90887,
+          2.345
+        ],
+        "pelvis_diff_m": 6e-06,
+        "evaluated_wrist_L_world_m": [
+          -14.187696,
+          112.934502,
+          2.360257
+        ],
+        "evaluated_wrist_R_world_m": [
+          -13.850267,
+          113.209038,
+          2.360253
+        ],
+        "wrist_max_diff_m": 1.9e-05,
+        "ankle_max_diff_m": 1.4e-05,
+        "all_26_bones_max_diff_m": 1.9e-05,
+        "evaluated_crate_world_m": [
+          -14.110476,
+          113.18425,
+          2.432253
+        ],
+        "e6_ref_crate_world_m": [
+          -14.110476,
+          113.18425,
+          2.432253
+        ],
+        "crate_diff_m": 0.0
+      },
+      "f084": {
+        "frame": 84,
+        "evaluated_pelvis_world_m": [
+          -13.957382,
+          112.976486,
+          2.349824
+        ],
+        "e6_ref_pelvis_world_m": [
+          -13.95738,
+          112.97649,
+          2.34982
+        ],
+        "pelvis_diff_m": 6e-06,
+        "evaluated_wrist_L_world_m": [
+          -14.258209,
+          113.006821,
+          2.352236
+        ],
+        "evaluated_wrist_R_world_m": [
+          -13.916536,
+          113.276062,
+          2.352233
+        ],
+        "wrist_max_diff_m": 2.3e-05,
+        "ankle_max_diff_m": 1.4e-05,
+        "all_26_bones_max_diff_m": 3.4e-05,
+        "evaluated_crate_world_m": [
+          -14.177111,
+          113.25531,
+          2.424234
+        ],
+        "e6_ref_crate_world_m": [
+          -14.177111,
+          113.25531,
+          2.424234
+        ],
+        "crate_diff_m": 0.0
+      },
+      "f085": {
+        "frame": 85,
+        "evaluated_pelvis_world_m": [
+          -14.023382,
+          113.039398,
+          2.360748
+        ],
+        "e6_ref_pelvis_world_m": [
+          -14.02338,
+          113.0394,
+          2.36075
+        ],
+        "pelvis_diff_m": 3e-06,
+        "evaluated_wrist_L_world_m": [
+          -14.323712,
+          113.074142,
+          2.352129
+        ],
+        "evaluated_wrist_R_world_m": [
+          -13.978119,
+          113.338318,
+          2.352124
+        ],
+        "wrist_max_diff_m": 1.3e-05,
+        "ankle_max_diff_m": 1.4e-05,
+        "all_26_bones_max_diff_m": 1.9e-05,
+        "evaluated_crate_world_m": [
+          -14.238976,
+          113.321434,
+          2.424118
+        ],
+        "e6_ref_crate_world_m": [
+          -14.238976,
+          113.321434,
+          2.424118
+        ],
+        "crate_diff_m": 0.0
+      },
+      "f086": {
+        "frame": 86,
+        "evaluated_pelvis_world_m": [
+          -14.079602,
+          113.092995,
+          2.368995
+        ],
+        "e6_ref_pelvis_world_m": [
+          -14.0796,
+          113.09299,
+          2.369
+        ],
+        "pelvis_diff_m": 7e-06,
+        "evaluated_wrist_L_world_m": [
+          -14.379429,
+          113.131798,
+          2.359961
+        ],
+        "evaluated_wrist_R_world_m": [
+          -14.030279,
+          113.391281,
+          2.359962
+        ],
+        "wrist_max_diff_m": 2.1e-05,
+        "ankle_max_diff_m": 2.1e-05,
+        "all_26_bones_max_diff_m": 3.6e-05,
+        "evaluated_crate_world_m": [
+          -14.291362,
+          113.377922,
+          2.431962
+        ],
+        "e6_ref_crate_world_m": [
+          -14.291362,
+          113.377922,
+          2.431962
+        ],
+        "crate_diff_m": 0.0
+      },
+      "f087": {
+        "frame": 87,
+        "evaluated_pelvis_world_m": [
+          -14.131217,
+          113.142197,
+          2.36864
+        ],
+        "e6_ref_pelvis_world_m": [
+          -14.13122,
+          113.1422,
+          2.36864
+        ],
+        "pelvis_diff_m": 4e-06,
+        "evaluated_wrist_L_world_m": [
+          -14.430566,
+          113.18457,
+          2.369327
+        ],
+        "evaluated_wrist_R_world_m": [
+          -14.078366,
+          113.439865,
+          2.369327
+        ],
+        "wrist_max_diff_m": 2.1e-05,
+        "ankle_max_diff_m": 1.2e-05,
+        "all_26_bones_max_diff_m": 2.4e-05,
+        "evaluated_crate_world_m": [
+          -14.339551,
+          113.429634,
+          2.441327
+        ],
+        "e6_ref_crate_world_m": [
+          -14.339551,
+          113.429634,
+          2.441327
+        ],
+        "crate_diff_m": 0.0
+      },
+      "f088": {
+        "frame": 88,
+        "evaluated_pelvis_world_m": [
+          -14.183522,
+          113.191811,
+          2.360768
+        ],
+        "e6_ref_pelvis_world_m": [
+          -14.18352,
+          113.19181,
+          2.36077
+        ],
+        "pelvis_diff_m": 3e-06,
+        "evaluated_wrist_L_world_m": [
+          -14.482419,
+          113.237259,
+          2.372987
+        ],
+        "evaluated_wrist_R_world_m": [
+          -14.12764,
+          113.488937,
+          2.372988
+        ],
+        "wrist_max_diff_m": 1.2e-05,
+        "ankle_max_diff_m": 1.9e-05,
+        "all_26_bones_max_diff_m": 2.6e-05,
+        "evaluated_crate_world_m": [
+          -14.388921,
+          113.481354,
+          2.444987
+        ],
+        "e6_ref_crate_world_m": [
+          -14.388921,
+          113.481354,
+          2.444987
+        ],
+        "crate_diff_m": 0.0
+      },
+      "f089": {
+        "frame": 89,
+        "evaluated_pelvis_world_m": [
+          -14.23822,
+          113.243286,
+          2.351243
+        ],
+        "e6_ref_pelvis_world_m": [
+          -14.23822,
+          113.24329,
+          2.35124
+        ],
+        "pelvis_diff_m": 5e-06,
+        "evaluated_wrist_L_world_m": [
+          -14.536732,
+          113.291206,
+          2.368813
+        ],
+        "evaluated_wrist_R_world_m": [
+          -14.179858,
+          113.53994,
+          2.368804
+        ],
+        "wrist_max_diff_m": 1.6e-05,
+        "ankle_max_diff_m": 2.2e-05,
+        "all_26_bones_max_diff_m": 2.3e-05,
+        "evaluated_crate_world_m": [
+          -14.441214,
+          113.534523,
+          2.440804
+        ],
+        "e6_ref_crate_world_m": [
+          -14.441214,
+          113.534523,
+          2.440804
+        ],
+        "crate_diff_m": 0.0
+      },
+      "f090": {
+        "frame": 90,
+        "evaluated_pelvis_world_m": [
+          -14.292253,
+          113.293922,
+          2.345599
+        ],
+        "e6_ref_pelvis_world_m": [
+          -14.29225,
+          113.29392,
+          2.3456
+        ],
+        "pelvis_diff_m": 4e-06,
+        "evaluated_wrist_L_world_m": [
+          -14.590435,
+          113.343735,
+          2.360407
+        ],
+        "evaluated_wrist_R_world_m": [
+          -14.231993,
+          113.590187,
+          2.360403
+        ],
+        "wrist_max_diff_m": 1.7e-05,
+        "ankle_max_diff_m": 1.7e-05,
+        "all_26_bones_max_diff_m": 2.4e-05,
+        "evaluated_crate_world_m": [
+          -14.49338,
+          113.586449,
+          2.432404
+        ],
+        "e6_ref_crate_world_m": [
+          -14.49338,
+          113.586449,
+          2.432404
+        ],
+        "crate_diff_m": 1e-06
+      },
+      "f091": {
+        "frame": 91,
+        "evaluated_pelvis_world_m": [
+          -14.343915,
+          113.342239,
+          2.34583
+        ],
+        "e6_ref_pelvis_world_m": [
+          -14.34391,
+          113.34224,
+          2.34583
+        ],
+        "pelvis_diff_m": 5e-06,
+        "evaluated_wrist_L_world_m": [
+          -14.641885,
+          113.393433,
+          2.35333
+        ],
+        "evaluated_wrist_R_world_m": [
+          -14.282302,
+          113.638214,
+          2.353336
+        ],
+        "wrist_max_diff_m": 9e-06,
+        "ankle_max_diff_m": 2.3e-05,
+        "all_26_bones_max_diff_m": 2.3e-05,
+        "evaluated_crate_world_m": [
+          -14.543687,
+          113.635696,
+          2.425329
+        ],
+        "e6_ref_crate_world_m": [
+          -14.543687,
+          113.635696,
+          2.425329
+        ],
+        "crate_diff_m": 0.0
+      },
+      "f092": {
+        "frame": 92,
+        "evaluated_pelvis_world_m": [
+          -14.392582,
+          113.387741,
+          2.350551
+        ],
+        "e6_ref_pelvis_world_m": [
+          -14.39258,
+          113.38774,
+          2.35055
+        ],
+        "pelvis_diff_m": 2e-06,
+        "evaluated_wrist_L_world_m": [
+          -14.69041,
+          113.439857,
+          2.350999
+        ],
+        "evaluated_wrist_R_world_m": [
+          -14.330066,
+          113.683556,
+          2.351011
+        ],
+        "wrist_max_diff_m": 1.7e-05,
+        "ankle_max_diff_m": 1.6e-05,
+        "all_26_bones_max_diff_m": 2.7e-05,
+        "evaluated_crate_world_m": [
+          -14.591459,
+          113.681808,
+          2.42301
+        ],
+        "e6_ref_crate_world_m": [
+          -14.591459,
+          113.681808,
+          2.42301
+        ],
+        "crate_diff_m": 1e-06
+      },
+      "f093": {
+        "frame": 93,
+        "evaluated_pelvis_world_m": [
+          -14.435733,
+          113.428162,
+          2.357018
+        ],
+        "e6_ref_pelvis_world_m": [
+          -14.43573,
+          113.42816,
+          2.35702
+        ],
+        "pelvis_diff_m": 4e-06,
+        "evaluated_wrist_L_world_m": [
+          -14.733465,
+          113.480782,
+          2.353516
+        ],
+        "evaluated_wrist_R_world_m": [
+          -14.372714,
+          113.723854,
+          2.353511
+        ],
+        "wrist_max_diff_m": 1.5e-05,
+        "ankle_max_diff_m": 1.7e-05,
+        "all_26_bones_max_diff_m": 2.1e-05,
+        "evaluated_crate_world_m": [
+          -14.634104,
+          113.722565,
+          2.425511
+        ],
+        "e6_ref_crate_world_m": [
+          -14.634104,
+          113.722565,
+          2.425511
+        ],
+        "crate_diff_m": 0.0
+      },
+      "f094": {
+        "frame": 94,
+        "evaluated_pelvis_world_m": [
+          -14.470174,
+          113.460571,
+          2.363004
+        ],
+        "e6_ref_pelvis_world_m": [
+          -14.47017,
+          113.46057,
+          2.363
+        ],
+        "pelvis_diff_m": 6e-06,
+        "evaluated_wrist_L_world_m": [
+          -14.767868,
+          113.51339,
+          2.358749
+        ],
+        "evaluated_wrist_R_world_m": [
+          -14.406946,
+          113.756203,
+          2.358747
+        ],
+        "wrist_max_diff_m": 1.3e-05,
+        "ankle_max_diff_m": 1.6e-05,
+        "all_26_bones_max_diff_m": 1.6e-05,
+        "evaluated_crate_world_m": [
+          -14.668345,
+          113.755104,
+          2.430752
+        ],
+        "e6_ref_crate_world_m": [
+          -14.668345,
+          113.755104,
+          2.430752
+        ],
+        "crate_diff_m": 0.0
+      },
+      "f095": {
+        "frame": 95,
+        "evaluated_pelvis_world_m": [
+          -14.500516,
+          113.488998,
+          2.367193
+        ],
+        "e6_ref_pelvis_world_m": [
+          -14.50052,
+          113.489,
+          2.36719
+        ],
+        "pelvis_diff_m": 5e-06,
+        "evaluated_wrist_L_world_m": [
+          -14.798205,
+          113.541855,
+          2.364425
+        ],
+        "evaluated_wrist_R_world_m": [
+          -14.437278,
+          113.784668,
+          2.36442
+        ],
+        "wrist_max_diff_m": 2.6e-05,
+        "ankle_max_diff_m": 1.4e-05,
+        "all_26_bones_max_diff_m": 2.8e-05,
+        "evaluated_crate_world_m": [
+          -14.698673,
+          113.783546,
+          2.436419
+        ],
+        "e6_ref_crate_world_m": [
+          -14.698673,
+          113.783546,
+          2.436419
+        ],
+        "crate_diff_m": 1e-06
+      },
+      "f096": {
+        "frame": 96,
+        "evaluated_pelvis_world_m": [
+          -14.527156,
+          113.513885,
+          2.367403
+        ],
+        "e6_ref_pelvis_world_m": [
+          -14.52716,
+          113.51389,
+          2.3674
+        ],
+        "pelvis_diff_m": 7e-06,
+        "evaluated_wrist_L_world_m": [
+          -14.826116,
+          113.568642,
+          2.367554
+        ],
+        "evaluated_wrist_R_world_m": [
+          -14.465185,
+          113.81144,
+          2.367564
+        ],
+        "wrist_max_diff_m": 1.4e-05,
+        "ankle_max_diff_m": 1e-05,
+        "all_26_bones_max_diff_m": 1.9e-05,
+        "evaluated_crate_world_m": [
+          -14.726594,
+          113.810341,
+          2.439564
+        ],
+        "e6_ref_crate_world_m": [
+          -14.726594,
+          113.810341,
+          2.439564
+        ],
+        "crate_diff_m": 0.0
+      },
+      "f097": {
+        "frame": 97,
+        "evaluated_pelvis_world_m": [
+          -14.547381,
+          113.532516,
+          2.362992
+        ],
+        "e6_ref_pelvis_world_m": [
+          -14.54738,
+          113.53252,
+          2.36299
+        ],
+        "pelvis_diff_m": 4e-06,
+        "evaluated_wrist_L_world_m": [
+          -14.849754,
+          113.592339,
+          2.366541
+        ],
+        "evaluated_wrist_R_world_m": [
+          -14.488831,
+          113.835159,
+          2.366546
+        ],
+        "wrist_max_diff_m": 1.8e-05,
+        "ankle_max_diff_m": 1.5e-05,
+        "all_26_bones_max_diff_m": 2.2e-05,
+        "evaluated_crate_world_m": [
+          -14.750241,
+          113.834053,
+          2.43855
+        ],
+        "e6_ref_crate_world_m": [
+          -14.750241,
+          113.834053,
+          2.43855
+        ],
+        "crate_diff_m": 0.0
+      },
+      "f098": {
+        "frame": 98,
+        "evaluated_pelvis_world_m": [
+          -14.560333,
+          113.544044,
+          2.356383
+        ],
+        "e6_ref_pelvis_world_m": [
+          -14.56033,
+          113.54404,
+          2.35638
+        ],
+        "pelvis_diff_m": 6e-06,
+        "evaluated_wrist_L_world_m": [
+          -14.867299,
+          113.610672,
+          2.36266
+        ],
+        "evaluated_wrist_R_world_m": [
+          -14.506369,
+          113.85347,
+          2.362656
+        ],
+        "wrist_max_diff_m": 1.5e-05,
+        "ankle_max_diff_m": 1.4e-05,
+        "all_26_bones_max_diff_m": 1.8e-05,
+        "evaluated_crate_world_m": [
+          -14.767767,
+          113.852379,
+          2.434664
+        ],
+        "e6_ref_crate_world_m": [
+          -14.767767,
+          113.852379,
+          2.434664
+        ],
+        "crate_diff_m": 0.0
+      },
+      "f099": {
+        "frame": 99,
+        "evaluated_pelvis_world_m": [
+          -14.566704,
+          113.549171,
+          2.349787
+        ],
+        "e6_ref_pelvis_world_m": [
+          -14.5667,
+          113.54917,
+          2.34979
+        ],
+        "pelvis_diff_m": 5e-06,
+        "evaluated_wrist_L_world_m": [
+          -14.878397,
+          113.622818,
+          2.357662
+        ],
+        "evaluated_wrist_R_world_m": [
+          -14.517466,
+          113.865639,
+          2.357659
+        ],
+        "wrist_max_diff_m": 1.4e-05,
+        "ankle_max_diff_m": 1.5e-05,
+        "all_26_bones_max_diff_m": 1.6e-05,
+        "evaluated_crate_world_m": [
+          -14.778869,
+          113.86454,
+          2.429658
+        ],
+        "e6_ref_crate_world_m": [
+          -14.778869,
+          113.86454,
+          2.429658
+        ],
+        "crate_diff_m": 0.0
+      },
+      "f100": {
+        "frame": 100,
+        "evaluated_pelvis_world_m": [
+          -14.568367,
+          113.54982,
+          2.345081
+        ],
+        "e6_ref_pelvis_world_m": [
+          -14.56837,
+          113.54982,
+          2.34508
+        ],
+        "pelvis_diff_m": 3e-06,
+        "evaluated_wrist_L_world_m": [
+          -14.883956,
+          113.629272,
+          2.353247
+        ],
+        "evaluated_wrist_R_world_m": [
+          -14.523022,
+          113.872078,
+          2.353245
+        ],
+        "wrist_max_diff_m": 1.3e-05,
+        "ankle_max_diff_m": 1.9e-05,
+        "all_26_bones_max_diff_m": 2.2e-05,
+        "evaluated_crate_world_m": [
+          -14.784431,
+          113.870979,
+          2.425248
+        ],
+        "e6_ref_crate_world_m": [
+          -14.784431,
+          113.870979,
+          2.425248
+        ],
+        "crate_diff_m": 1e-06
+      },
+      "f101": {
+        "frame": 101,
+        "evaluated_pelvis_world_m": [
+          -14.567629,
+          113.548325,
+          2.343799
+        ],
+        "e6_ref_pelvis_world_m": [
+          -14.56763,
+          113.54832,
+          2.3438
+        ],
+        "pelvis_diff_m": 5e-06,
+        "evaluated_wrist_L_world_m": [
+          -14.885287,
+          113.630859,
+          2.350889
+        ],
+        "evaluated_wrist_R_world_m": [
+          -14.52435,
+          113.873657,
+          2.35087
+        ],
+        "wrist_max_diff_m": 1.4e-05,
+        "ankle_max_diff_m": 1e-05,
+        "all_26_bones_max_diff_m": 2.4e-05,
+        "evaluated_crate_world_m": [
+          -14.785765,
+          113.872566,
+          2.422879
+        ],
+        "e6_ref_crate_world_m": [
+          -14.785765,
+          113.872566,
+          2.422879
+        ],
+        "crate_diff_m": 0.0
+      },
+      "f102": {
+        "frame": 102,
+        "evaluated_pelvis_world_m": [
+          -14.566625,
+          113.546844,
+          2.344101
+        ],
+        "e6_ref_pelvis_world_m": [
+          -14.56662,
+          113.54684,
+          2.3441
+        ],
+        "pelvis_diff_m": 7e-06,
+        "evaluated_wrist_L_world_m": [
+          -14.884412,
+          113.629547,
+          2.350725
+        ],
+        "evaluated_wrist_R_world_m": [
+          -14.523492,
+          113.872368,
+          2.350716
+        ],
+        "wrist_max_diff_m": 1.4e-05,
+        "ankle_max_diff_m": 8e-06,
+        "all_26_bones_max_diff_m": 1.6e-05,
+        "evaluated_crate_world_m": [
+          -14.784888,
+          113.871277,
+          2.422718
+        ],
+        "e6_ref_crate_world_m": [
+          -14.784888,
+          113.871277,
+          2.422718
+        ],
+        "crate_diff_m": 0.0
+      },
+      "f103": {
+        "frame": 103,
+        "evaluated_pelvis_world_m": [
+          -14.566051,
+          113.546051,
+          2.348206
+        ],
+        "e6_ref_pelvis_world_m": [
+          -14.56605,
+          113.54605,
+          2.34821
+        ],
+        "pelvis_diff_m": 4e-06,
+        "evaluated_wrist_L_world_m": [
+          -14.884192,
+          113.62925,
+          2.34493
+        ],
+        "evaluated_wrist_R_world_m": [
+          -14.523263,
+          113.872055,
+          2.344932
+        ],
+        "wrist_max_diff_m": 2.1e-05,
+        "ankle_max_diff_m": 1.9e-05,
+        "all_26_bones_max_diff_m": 2.3e-05,
+        "evaluated_crate_world_m": [
+          -14.78467,
+          113.870949,
+          2.416933
+        ],
+        "e6_ref_crate_world_m": [
+          -14.78467,
+          113.870949,
+          2.416933
+        ],
+        "crate_diff_m": 0.0
+      },
+      "f104": {
+        "frame": 104,
+        "evaluated_pelvis_world_m": [
+          -14.565923,
+          113.545883,
+          2.348909
+        ],
+        "e6_ref_pelvis_world_m": [
+          -14.56592,
+          113.54588,
+          2.34891
+        ],
+        "pelvis_diff_m": 4e-06,
+        "evaluated_wrist_L_world_m": [
+          -14.885905,
+          113.631554,
+          2.321301
+        ],
+        "evaluated_wrist_R_world_m": [
+          -14.524985,
+          113.874382,
+          2.321294
+        ],
+        "wrist_max_diff_m": 2.7e-05,
+        "ankle_max_diff_m": 7e-06,
+        "all_26_bones_max_diff_m": 3e-05,
+        "evaluated_crate_world_m": [
+          -14.786396,
+          113.87326,
+          2.393296
+        ],
+        "e6_ref_crate_world_m": [
+          -14.786396,
+          113.87326,
+          2.393296
+        ],
+        "crate_diff_m": 0.0
+      },
+      "f105": {
+        "frame": 105,
+        "evaluated_pelvis_world_m": [
+          -14.563475,
+          113.541939,
+          2.332515
+        ],
+        "e6_ref_pelvis_world_m": [
+          -14.56347,
+          113.54194,
+          2.33251
+        ],
+        "pelvis_diff_m": 7e-06,
+        "evaluated_wrist_L_world_m": [
+          -14.889389,
+          113.635994,
+          2.275612
+        ],
+        "evaluated_wrist_R_world_m": [
+          -14.528474,
+          113.878807,
+          2.275597
+        ],
+        "wrist_max_diff_m": 1e-05,
+        "ankle_max_diff_m": 8e-06,
+        "all_26_bones_max_diff_m": 1.9e-05,
+        "evaluated_crate_world_m": [
+          -14.790127,
+          113.878082,
+          2.346692
+        ],
+        "e6_ref_crate_world_m": [
+          -14.790127,
+          113.878082,
+          2.346692
+        ],
+        "crate_diff_m": 0.0
+      },
+      "f106": {
+        "frame": 106,
+        "evaluated_pelvis_world_m": [
+          -14.558683,
+          113.534225,
+          2.295987
+        ],
+        "e6_ref_pelvis_world_m": [
+          -14.55868,
+          113.53423,
+          2.29599
+        ],
+        "pelvis_diff_m": 6e-06,
+        "evaluated_wrist_L_world_m": [
+          -14.891308,
+          113.638374,
+          2.231404
+        ],
+        "evaluated_wrist_R_world_m": [
+          -14.530776,
+          113.880928,
+          2.231391
+        ],
+        "wrist_max_diff_m": 9e-06,
+        "ankle_max_diff_m": 2.3e-05,
+        "all_26_bones_max_diff_m": 2.3e-05,
+        "evaluated_crate_world_m": [
+          -14.797846,
+          113.888618,
+          2.281304
+        ],
+        "e6_ref_crate_world_m": [
+          -14.797846,
+          113.888618,
+          2.281304
+        ],
+        "crate_diff_m": 1e-06
+      },
+      "f107": {
+        "frame": 107,
+        "evaluated_pelvis_world_m": [
+          -14.552099,
+          113.523628,
+          2.245055
+        ],
+        "e6_ref_pelvis_world_m": [
+          -14.5521,
+          113.52363,
+          2.24506
+        ],
+        "pelvis_diff_m": 5e-06,
+        "evaluated_wrist_L_world_m": [
+          -14.899528,
+          113.650047,
+          2.17293
+        ],
+        "evaluated_wrist_R_world_m": [
+          -14.53924,
+          113.892441,
+          2.172918
+        ],
+        "wrist_max_diff_m": 1.6e-05,
+        "ankle_max_diff_m": 1.4e-05,
+        "all_26_bones_max_diff_m": 1.6e-05,
+        "evaluated_crate_world_m": [
+          -14.809971,
+          113.905807,
+          2.208077
+        ],
+        "e6_ref_crate_world_m": [
+          -14.809971,
+          113.905807,
+          2.208077
+        ],
+        "crate_diff_m": 1e-06
+      },
+      "f108": {
+        "frame": 108,
+        "evaluated_pelvis_world_m": [
+          -14.545338,
+          113.512741,
+          2.194831
+        ],
+        "e6_ref_pelvis_world_m": [
+          -14.54534,
+          113.51274,
+          2.19483
+        ],
+        "pelvis_diff_m": 3e-06,
+        "evaluated_wrist_L_world_m": [
+          -14.911356,
+          113.667244,
+          2.114771
+        ],
+        "evaluated_wrist_R_world_m": [
+          -14.551204,
+          113.909538,
+          2.114761
+        ],
+        "wrist_max_diff_m": 2.9e-05,
+        "ankle_max_diff_m": 2.2e-05,
+        "all_26_bones_max_diff_m": 3.3e-05,
+        "evaluated_crate_world_m": [
+          -14.824395,
+          113.926765,
+          2.141197
+        ],
+        "e6_ref_crate_world_m": [
+          -14.824395,
+          113.926765,
+          2.141197
+        ],
+        "crate_diff_m": 0.0
+      },
+      "f109": {
+        "frame": 109,
+        "evaluated_pelvis_world_m": [
+          -14.540087,
+          113.504288,
+          2.157278
+        ],
+        "e6_ref_pelvis_world_m": [
+          -14.54009,
+          113.50429,
+          2.15728
+        ],
+        "pelvis_diff_m": 4e-06,
+        "evaluated_wrist_L_world_m": [
+          -14.922168,
+          113.683212,
+          2.070536
+        ],
+        "evaluated_wrist_R_world_m": [
+          -14.562071,
+          113.925468,
+          2.070544
+        ],
+        "wrist_max_diff_m": 2.3e-05,
+        "ankle_max_diff_m": 1.5e-05,
+        "all_26_bones_max_diff_m": 2.4e-05,
+        "evaluated_crate_world_m": [
+          -14.836629,
+          113.944778,
+          2.093558
+        ],
+        "e6_ref_crate_world_m": [
+          -14.836629,
+          113.944778,
+          2.093558
+        ],
+        "crate_diff_m": 0.0
+      },
+      "f110": {
+        "frame": 110,
+        "evaluated_pelvis_world_m": [
+          -14.537381,
+          113.499931,
+          2.138426
+        ],
+        "e6_ref_pelvis_world_m": [
+          -14.53738,
+          113.49993,
+          2.13843
+        ],
+        "pelvis_diff_m": 4e-06,
+        "evaluated_wrist_L_world_m": [
+          -14.928004,
+          113.691856,
+          2.048319
+        ],
+        "evaluated_wrist_R_world_m": [
+          -14.567912,
+          113.934097,
+          2.048325
+        ],
+        "wrist_max_diff_m": 1.9e-05,
+        "ankle_max_diff_m": 1.5e-05,
+        "all_26_bones_max_diff_m": 3e-05,
+        "evaluated_crate_world_m": [
+          -14.843023,
+          113.954262,
+          2.070615
+        ],
+        "e6_ref_crate_world_m": [
+          -14.843023,
+          113.954262,
+          2.070615
+        ],
+        "crate_diff_m": 0.0
+      },
+      "f111": {
+        "frame": 111,
+        "evaluated_pelvis_world_m": [
+          -14.53688,
+          113.49913,
+          2.135
+        ],
+        "e6_ref_pelvis_world_m": [
+          -14.53688,
+          113.49913,
+          2.135
+        ],
+        "pelvis_diff_m": 1e-06,
+        "evaluated_wrist_L_world_m": [
+          -14.929102,
+          113.693474,
+          2.044287
+        ],
+        "evaluated_wrist_R_world_m": [
+          -14.569018,
+          113.935699,
+          2.044288
+        ],
+        "wrist_max_diff_m": 1.1e-05,
+        "ankle_max_diff_m": 2.1e-05,
+        "all_26_bones_max_diff_m": 2.1e-05,
+        "evaluated_crate_world_m": [
+          -14.844186,
+          113.955994,
+          2.066562
+        ],
+        "e6_ref_crate_world_m": [
+          -14.844186,
+          113.955994,
+          2.066562
+        ],
+        "crate_diff_m": 0.0
+      },
+      "f112": {
+        "frame": 112,
+        "evaluated_pelvis_world_m": [
+          -14.538554,
+          113.501617,
+          2.136765
+        ],
+        "e6_ref_pelvis_world_m": [
+          -14.53855,
+          113.50162,
+          2.13676
+        ],
+        "pelvis_diff_m": 7e-06,
+        "evaluated_wrist_L_world_m": [
+          -14.929706,
+          113.694366,
+          2.044824
+        ],
+        "evaluated_wrist_R_world_m": [
+          -14.569624,
+          113.936607,
+          2.044812
+        ],
+        "wrist_max_diff_m": 1.8e-05,
+        "ankle_max_diff_m": 1.1e-05,
+        "all_26_bones_max_diff_m": 1.9e-05,
+        "evaluated_crate_world_m": [
+          -14.844634,
+          113.956657,
+          2.067087
+        ],
+        "e6_ref_crate_world_m": [
+          -14.844634,
+          113.956657,
+          2.067087
+        ],
+        "crate_diff_m": 0.0
+      },
+      "f113": {
+        "frame": 113,
+        "evaluated_pelvis_world_m": [
+          -14.547971,
+          113.51561,
+          2.146691
+        ],
+        "e6_ref_pelvis_world_m": [
+          -14.54797,
+          113.51561,
+          2.14669
+        ],
+        "pelvis_diff_m": 1e-06,
+        "evaluated_wrist_L_world_m": [
+          -14.933387,
+          113.699745,
+          2.048247
+        ],
+        "evaluated_wrist_R_world_m": [
+          -14.573241,
+          113.942047,
+          2.048246
+        ],
+        "wrist_max_diff_m": 1.7e-05,
+        "ankle_max_diff_m": 2e-05,
+        "all_26_bones_max_diff_m": 2.2e-05,
+        "evaluated_crate_world_m": [
+          -14.847555,
+          113.960999,
+          2.070488
+        ],
+        "e6_ref_crate_world_m": [
+          -14.847555,
+          113.960999,
+          2.070488
+        ],
+        "crate_diff_m": 0.0
+      },
+      "f114": {
+        "frame": 114,
+        "evaluated_pelvis_world_m": [
+          -14.56734,
+          113.544403,
+          2.167111
+        ],
+        "e6_ref_pelvis_world_m": [
+          -14.56734,
+          113.5444,
+          2.16711
+        ],
+        "pelvis_diff_m": 3e-06,
+        "evaluated_wrist_L_world_m": [
+          -14.941751,
+          113.71212,
+          2.056882
+        ],
+        "evaluated_wrist_R_world_m": [
+          -14.581511,
+          113.954483,
+          2.056881
+        ],
+        "wrist_max_diff_m": 1.6e-05,
+        "ankle_max_diff_m": 1.4e-05,
+        "all_26_bones_max_diff_m": 2.6e-05,
+        "evaluated_crate_world_m": [
+          -14.854846,
+          113.97184,
+          2.078889
+        ],
+        "e6_ref_crate_world_m": [
+          -14.854846,
+          113.97184,
+          2.078889
+        ],
+        "crate_diff_m": 0.0
+      },
+      "f115": {
+        "frame": 115,
+        "evaluated_pelvis_world_m": [
+          -14.594452,
+          113.584702,
+          2.195693
+        ],
+        "e6_ref_pelvis_world_m": [
+          -14.59445,
+          113.5847,
+          2.19569
+        ],
+        "pelvis_diff_m": 4e-06,
+        "evaluated_wrist_L_world_m": [
+          -14.955414,
+          113.732224,
+          2.071987
+        ],
+        "evaluated_wrist_R_world_m": [
+          -14.595015,
+          113.974693,
+          2.071981
+        ],
+        "wrist_max_diff_m": 2.8e-05,
+        "ankle_max_diff_m": 1.9e-05,
+        "all_26_bones_max_diff_m": 2.8e-05,
+        "evaluated_crate_world_m": [
+          -14.867769,
+          113.991051,
+          2.093595
+        ],
+        "e6_ref_crate_world_m": [
+          -14.867769,
+          113.991051,
+          2.093595
+        ],
+        "crate_diff_m": 0.0
+      },
+      "f116": {
+        "frame": 116,
+        "evaluated_pelvis_world_m": [
+          -14.624439,
+          113.62928,
+          2.227307
+        ],
+        "e6_ref_pelvis_world_m": [
+          -14.62444,
+          113.62928,
+          2.22731
+        ],
+        "pelvis_diff_m": 3e-06,
+        "evaluated_wrist_L_world_m": [
+          -14.9747,
+          113.760742,
+          2.092875
+        ],
+        "evaluated_wrist_R_world_m": [
+          -14.614124,
+          114.003311,
+          2.09287
+        ],
+        "wrist_max_diff_m": 2.8e-05,
+        "ankle_max_diff_m": 1.7e-05,
+        "all_26_bones_max_diff_m": 3.6e-05,
+        "evaluated_crate_world_m": [
+          -14.886957,
+          114.019569,
+          2.115092
+        ],
+        "e6_ref_crate_world_m": [
+          -14.886957,
+          114.019569,
+          2.115092
+        ],
+        "crate_diff_m": 0.0
+      },
+      "f117": {
+        "frame": 117,
+        "evaluated_pelvis_world_m": [
+          -14.651551,
+          113.669579,
+          2.255889
+        ],
+        "e6_ref_pelvis_world_m": [
+          -14.65155,
+          113.66958,
+          2.25589
+        ],
+        "pelvis_diff_m": 2e-06,
+        "evaluated_wrist_L_world_m": [
+          -15.00021,
+          113.798416,
+          2.116948
+        ],
+        "evaluated_wrist_R_world_m": [
+          -14.639429,
+          114.041115,
+          2.116942
+        ],
+        "wrist_max_diff_m": 2.6e-05,
+        "ankle_max_diff_m": 1.1e-05,
+        "all_26_bones_max_diff_m": 3.2e-05,
+        "evaluated_crate_world_m": [
+          -14.91241,
+          114.057404,
+          2.143044
+        ],
+        "e6_ref_crate_world_m": [
+          -14.91241,
+          114.057404,
+          2.143044
+        ],
+        "crate_diff_m": 0.0
+      },
+      "f118": {
+        "frame": 118,
+        "evaluated_pelvis_world_m": [
+          -14.670921,
+          113.698372,
+          2.276309
+        ],
+        "e6_ref_pelvis_world_m": [
+          -14.67092,
+          113.69837,
+          2.27631
+        ],
+        "pelvis_diff_m": 3e-06,
+        "evaluated_wrist_L_world_m": [
+          -15.031161,
+          113.844269,
+          2.147704
+        ],
+        "evaluated_wrist_R_world_m": [
+          -14.670236,
+          114.087074,
+          2.147711
+        ],
+        "wrist_max_diff_m": 7e-06,
+        "ankle_max_diff_m": 2.3e-05,
+        "all_26_bones_max_diff_m": 2.3e-05,
+        "evaluated_crate_world_m": [
+          -14.943495,
+          114.103607,
+          2.176299
+        ],
+        "e6_ref_crate_world_m": [
+          -14.943495,
+          114.103607,
+          2.176299
+        ],
+        "crate_diff_m": 0.0
+      },
+      "f119": {
+        "frame": 119,
+        "evaluated_pelvis_world_m": [
+          -14.680337,
+          113.712364,
+          2.286236
+        ],
+        "e6_ref_pelvis_world_m": [
+          -14.68034,
+          113.71236,
+          2.28624
+        ],
+        "pelvis_diff_m": 7e-06,
+        "evaluated_wrist_L_world_m": [
+          -15.066341,
+          113.895363,
+          2.187337
+        ],
+        "evaluated_wrist_R_world_m": [
+          -14.704302,
+          114.138901,
+          2.187338
+        ],
+        "wrist_max_diff_m": 1.9e-05,
+        "ankle_max_diff_m": 1e-05,
+        "all_26_bones_max_diff_m": 2e-05,
+        "evaluated_crate_world_m": [
+          -14.978949,
+          114.156303,
+          2.212882
+        ],
+        "e6_ref_crate_world_m": [
+          -14.978949,
+          114.156303,
+          2.212882
+        ],
+        "crate_diff_m": 1e-06
+      },
+      "f120": {
+        "frame": 120,
+        "evaluated_pelvis_world_m": [
+          -14.682011,
+          113.714851,
+          2.288
+        ],
+        "e6_ref_pelvis_world_m": [
+          -14.68201,
+          113.71485,
+          2.288
+        ],
+        "pelvis_diff_m": 2e-06,
+        "evaluated_wrist_L_world_m": [
+          -15.106045,
+          113.950218,
+          2.224996
+        ],
+        "evaluated_wrist_R_world_m": [
+          -14.740156,
+          114.196381,
+          2.224994
+        ],
+        "wrist_max_diff_m": 1e-05,
+        "ankle_max_diff_m": 9e-06,
+        "all_26_bones_max_diff_m": 2.1e-05,
+        "evaluated_crate_world_m": [
+          -15.016877,
+          114.212685,
+          2.25
+        ],
+        "e6_ref_crate_world_m": [
+          -15.016877,
+          114.212685,
+          2.25
+        ],
+        "crate_diff_m": 0.0
+      },
+      "f121": {
+        "frame": 121,
+        "evaluated_pelvis_world_m": [
+          -14.684983,
+          113.719269,
+          2.288
+        ],
+        "e6_ref_pelvis_world_m": [
+          -14.68498,
+          113.71927,
+          2.288
+        ],
+        "pelvis_diff_m": 3e-06,
+        "evaluated_wrist_L_world_m": [
+          -15.086191,
+          113.904594,
+          2.185338
+        ],
+        "evaluated_wrist_R_world_m": [
+          -14.693669,
+          114.168335,
+          2.185922
+        ],
+        "wrist_max_diff_m": 1.8e-05,
+        "ankle_max_diff_m": 1e-05,
+        "all_26_bones_max_diff_m": 3.4e-05,
+        "evaluated_crate_world_m": [
+          -15.055252,
+          114.26973,
+          2.277734
+        ],
+        "e6_ref_crate_world_m": [
+          -15.055252,
+          114.26973,
+          2.277734
+        ],
+        "crate_diff_m": 0.0
+      },
+      "f122": {
+        "frame": 122,
+        "evaluated_pelvis_world_m": [
+          -14.690957,
+          113.728149,
+          2.288358
+        ],
+        "e6_ref_pelvis_world_m": [
+          -14.69096,
+          113.72815,
+          2.28836
+        ],
+        "pelvis_diff_m": 4e-06,
+        "evaluated_wrist_L_world_m": [
+          -15.075042,
+          113.879356,
+          2.165799
+        ],
+        "evaluated_wrist_R_world_m": [
+          -14.668042,
+          114.15255,
+          2.167052
+        ],
+        "wrist_max_diff_m": 3.1e-05,
+        "ankle_max_diff_m": 2e-05,
+        "all_26_bones_max_diff_m": 5.4e-05,
+        "evaluated_crate_world_m": [
+          -15.093628,
+          114.326767,
+          2.288438
+        ],
+        "e6_ref_crate_world_m": [
+          -15.093628,
+          114.326767,
+          2.288438
+        ],
+        "crate_diff_m": 0.0
+      },
+      "f123": {
+        "frame": 123,
+        "evaluated_pelvis_world_m": [
+          -14.695519,
+          113.734932,
+          2.290433
+        ],
+        "e6_ref_pelvis_world_m": [
+          -14.69552,
+          113.73493,
+          2.29043
+        ],
+        "pelvis_diff_m": 4e-06,
+        "evaluated_wrist_L_world_m": [
+          -15.067865,
+          113.863907,
+          2.159763
+        ],
+        "evaluated_wrist_R_world_m": [
+          -14.653096,
+          114.142265,
+          2.161488
+        ],
+        "wrist_max_diff_m": 8e-06,
+        "ankle_max_diff_m": 1.7e-05,
+        "all_26_bones_max_diff_m": 2.5e-05,
+        "evaluated_crate_world_m": [
+          -15.132004,
+          114.383812,
+          2.282109
+        ],
+        "e6_ref_crate_world_m": [
+          -15.132004,
+          114.383812,
+          2.282109
+        ],
+        "crate_diff_m": 0.0
+      },
+      "f124": {
+        "frame": 124,
+        "evaluated_pelvis_world_m": [
+          -14.695787,
+          113.735329,
+          2.295211
+        ],
+        "e6_ref_pelvis_world_m": [
+          -14.69579,
+          113.73533,
+          2.29521
+        ],
+        "pelvis_diff_m": 3e-06,
+        "evaluated_wrist_L_world_m": [
+          -15.061119,
+          113.848457,
+          2.166916
+        ],
+        "evaluated_wrist_R_world_m": [
+          -14.640114,
+          114.130951,
+          2.168938
+        ],
+        "wrist_max_diff_m": 1.4e-05,
+        "ankle_max_diff_m": 1.6e-05,
+        "all_26_bones_max_diff_m": 2.2e-05,
+        "evaluated_crate_world_m": [
+          -15.17038,
+          114.440857,
+          2.25875
+        ],
+        "e6_ref_crate_world_m": [
+          -15.17038,
+          114.440857,
+          2.25875
+        ],
+        "crate_diff_m": 0.0
+      },
+      "f125": {
+        "frame": 125,
+        "evaluated_pelvis_world_m": [
+          -14.694684,
+          113.733696,
+          2.303068
+        ],
+        "e6_ref_pelvis_world_m": [
+          -14.69468,
+          113.7337,
+          2.30307
+        ],
+        "pelvis_diff_m": 6e-06,
+        "evaluated_wrist_L_world_m": [
+          -15.054664,
+          113.828239,
+          2.181804
+        ],
+        "evaluated_wrist_R_world_m": [
+          -14.624164,
+          114.117081,
+          2.184084
+        ],
+        "wrist_max_diff_m": 2.1e-05,
+        "ankle_max_diff_m": 1.4e-05,
+        "all_26_bones_max_diff_m": 2.7e-05,
+        "evaluated_crate_world_m": [
+          -15.208755,
+          114.497902,
+          2.218359
+        ],
+        "e6_ref_crate_world_m": [
+          -15.208755,
+          114.497902,
+          2.218359
+        ],
+        "crate_diff_m": 1e-06
+      },
+      "f126": {
+        "frame": 126,
+        "evaluated_pelvis_world_m": [
+          -14.690797,
+          113.727913,
+          2.313884
+        ],
+        "e6_ref_pelvis_world_m": [
+          -14.6908,
+          113.72791,
+          2.31388
+        ],
+        "pelvis_diff_m": 6e-06,
+        "evaluated_wrist_L_world_m": [
+          -15.04757,
+          113.800735,
+          2.203149
+        ],
+        "evaluated_wrist_R_world_m": [
+          -14.602993,
+          114.099022,
+          2.205658
+        ],
+        "wrist_max_diff_m": 2.2e-05,
+        "ankle_max_diff_m": 6e-06,
+        "all_26_bones_max_diff_m": 2.2e-05,
+        "evaluated_crate_world_m": [
+          -15.247131,
+          114.554939,
+          2.160938
+        ],
+        "e6_ref_crate_world_m": [
+          -15.247131,
+          114.554939,
+          2.160938
+        ],
+        "crate_diff_m": 1e-06
+      },
+      "f127": {
+        "frame": 127,
+        "evaluated_pelvis_world_m": [
+          -14.682527,
+          113.715622,
+          2.327143
+        ],
+        "e6_ref_pelvis_world_m": [
+          -14.68253,
+          113.71562,
+          2.32714
+        ],
+        "pelvis_diff_m": 5e-06,
+        "evaluated_wrist_L_world_m": [
+          -15.038229,
+          113.765633,
+          2.229257
+        ],
+        "evaluated_wrist_R_world_m": [
+          -14.576467,
+          114.075447,
+          2.231862
+        ],
+        "wrist_max_diff_m": 1.5e-05,
+        "ankle_max_diff_m": 1.2e-05,
+        "all_26_bones_max_diff_m": 2.9e-05,
+        "evaluated_crate_world_m": [
+          -15.285506,
+          114.611984,
+          2.086484
+        ],
+        "e6_ref_crate_world_m": [
+          -15.285506,
+          114.611984,
+          2.086484
+        ],
+        "crate_diff_m": 1e-06
+      },
+      "f128": {
+        "frame": 128,
+        "evaluated_pelvis_world_m": [
+          -14.669834,
+          113.696754,
+          2.342046
+        ],
+        "e6_ref_pelvis_world_m": [
+          -14.66983,
+          113.69675,
+          2.34205
+        ],
+        "pelvis_diff_m": 7e-06,
+        "evaluated_wrist_L_world_m": [
+          -15.024555,
+          113.724442,
+          2.257241
+        ],
+        "evaluated_wrist_R_world_m": [
+          -14.546342,
+          114.045319,
+          2.259756
+        ],
+        "wrist_max_diff_m": 2e-05,
+        "ankle_max_diff_m": 2.6e-05,
+        "all_26_bones_max_diff_m": 2.6e-05,
+        "evaluated_crate_world_m": [
+          -15.323882,
+          114.669029,
+          1.995
+        ],
+        "e6_ref_crate_world_m": [
+          -15.323882,
+          114.669029,
+          1.995
+        ],
+        "crate_diff_m": 0.0
+      },
+      "f129": {
+        "frame": 129,
+        "evaluated_pelvis_world_m": [
+          -14.653774,
+          113.672882,
+          2.357617
+        ],
+        "e6_ref_pelvis_world_m": [
+          -14.65377,
+          113.67288,
+          2.35762
+        ],
+        "pelvis_diff_m": 6e-06,
+        "evaluated_wrist_L_world_m": [
+          -15.00482,
+          113.680099,
+          2.283908
+        ],
+        "evaluated_wrist_R_world_m": [
+          -14.51579,
+          114.0084,
+          2.286101
+        ],
+        "wrist_max_diff_m": 2e-05,
+        "ankle_max_diff_m": 1e-05,
+        "all_26_bones_max_diff_m": 2.2e-05,
+        "evaluated_crate_world_m": [
+          -15.362258,
+          114.726067,
+          1.886484
+        ],
+        "e6_ref_crate_world_m": [
+          -15.362258,
+          114.726067,
+          1.886484
+        ],
+        "crate_diff_m": 1e-06
+      },
+      "f130": {
+        "frame": 130,
+        "evaluated_pelvis_world_m": [
+          -14.636014,
+          113.646484,
+          2.37281
+        ],
+        "e6_ref_pelvis_world_m": [
+          -14.63601,
+          113.64648,
+          2.37281
+        ],
+        "pelvis_diff_m": 6e-06,
+        "evaluated_wrist_L_world_m": [
+          -14.97915,
+          113.63623,
+          2.306545
+        ],
+        "evaluated_wrist_R_world_m": [
+          -14.487879,
+          113.966194,
+          2.308227
+        ],
+        "wrist_max_diff_m": 2e-05,
+        "ankle_max_diff_m": 1.8e-05,
+        "all_26_bones_max_diff_m": 2.9e-05,
+        "evaluated_crate_world_m": [
+          -15.400634,
+          114.783112,
+          1.760937
+        ],
+        "e6_ref_crate_world_m": [
+          -15.400634,
+          114.783112,
+          1.760937
+        ],
+        "crate_diff_m": 1e-06
+      },
+      "f131": {
+        "frame": 131,
+        "evaluated_pelvis_world_m": [
+          -14.618405,
+          113.620308,
+          2.386619
+        ],
+        "e6_ref_pelvis_world_m": [
+          -14.61841,
+          113.62031,
+          2.38662
+        ],
+        "pelvis_diff_m": 5e-06,
+        "evaluated_wrist_L_world_m": [
+          -14.950131,
+          113.595993,
+          2.323817
+        ],
+        "evaluated_wrist_R_world_m": [
+          -14.464381,
+          113.922409,
+          2.324932
+        ],
+        "wrist_max_diff_m": 1.9e-05,
+        "ankle_max_diff_m": 1.5e-05,
+        "all_26_bones_max_diff_m": 2.1e-05,
+        "evaluated_crate_world_m": [
+          -15.43901,
+          114.840157,
+          1.618359
+        ],
+        "e6_ref_crate_world_m": [
+          -15.43901,
+          114.840157,
+          1.618359
+        ],
+        "crate_diff_m": 1e-06
+      },
+      "f132": {
+        "frame": 132,
+        "evaluated_pelvis_world_m": [
+          -14.602661,
+          113.596909,
+          2.394121
+        ],
+        "e6_ref_pelvis_world_m": [
+          -14.60266,
+          113.59691,
+          2.39412
+        ],
+        "pelvis_diff_m": 2e-06,
+        "evaluated_wrist_L_world_m": [
+          -14.922191,
+          113.561798,
+          2.331698
+        ],
+        "evaluated_wrist_R_world_m": [
+          -14.445806,
+          113.882118,
+          2.332344
+        ],
+        "wrist_max_diff_m": 1.9e-05,
+        "ankle_max_diff_m": 8e-06,
+        "all_26_bones_max_diff_m": 1.9e-05,
+        "evaluated_crate_world_m": [
+          -15.477386,
+          114.897194,
+          1.45875
+        ],
+        "e6_ref_crate_world_m": [
+          -15.477386,
+          114.897194,
+          1.45875
+        ],
+        "crate_diff_m": 0.0
+      },
+      "f133": {
+        "frame": 133,
+        "evaluated_pelvis_world_m": [
+          -14.590125,
+          113.57827,
+          2.398466
+        ],
+        "e6_ref_pelvis_world_m": [
+          -14.59013,
+          113.57827,
+          2.39847
+        ],
+        "pelvis_diff_m": 6e-06,
+        "evaluated_wrist_L_world_m": [
+          -14.899179,
+          113.535217,
+          2.334805
+        ],
+        "evaluated_wrist_R_world_m": [
+          -14.431876,
+          113.849525,
+          2.335096
+        ],
+        "wrist_max_diff_m": 1.4e-05,
+        "ankle_max_diff_m": 1e-05,
+        "all_26_bones_max_diff_m": 2.4e-05,
+        "evaluated_crate_world_m": [
+          -15.515761,
+          114.954239,
+          1.282109
+        ],
+        "e6_ref_crate_world_m": [
+          -15.515761,
+          114.954239,
+          1.282109
+        ],
+        "crate_diff_m": 1e-06
+      },
+      "f134": {
+        "frame": 134,
+        "evaluated_pelvis_world_m": [
+          -14.581568,
+          113.565552,
+          2.402085
+        ],
+        "e6_ref_pelvis_world_m": [
+          -14.58157,
+          113.56555,
+          2.40208
+        ],
+        "pelvis_diff_m": 6e-06,
+        "evaluated_wrist_L_world_m": [
+          -14.883812,
+          113.517517,
+          2.337279
+        ],
+        "evaluated_wrist_R_world_m": [
+          -14.422567,
+          113.82782,
+          2.337363
+        ],
+        "wrist_max_diff_m": 1.3e-05,
+        "ankle_max_diff_m": 1.7e-05,
+        "all_26_bones_max_diff_m": 1.7e-05,
+        "evaluated_crate_world_m": [
+          -15.554136,
+          115.011284,
+          1.088438
+        ],
+        "e6_ref_crate_world_m": [
+          -15.554136,
+          115.011284,
+          1.088438
+        ],
+        "crate_diff_m": 1e-06
+      },
+      "f135": {
+        "frame": 135,
+        "evaluated_pelvis_world_m": [
+          -14.577143,
+          113.558975,
+          2.403834
+        ],
+        "e6_ref_pelvis_world_m": [
+          -14.57714,
+          113.55898,
+          2.40383
+        ],
+        "pelvis_diff_m": 7e-06,
+        "evaluated_wrist_L_world_m": [
+          -14.876795,
+          113.509201,
+          2.33871
+        ],
+        "evaluated_wrist_R_world_m": [
+          -14.418041,
+          113.817825,
+          2.338724
+        ],
+        "wrist_max_diff_m": 1.2e-05,
+        "ankle_max_diff_m": 1.5e-05,
+        "all_26_bones_max_diff_m": 2.3e-05,
+        "evaluated_crate_world_m": [
+          -15.592512,
+          115.068329,
+          0.877734
+        ],
+        "e6_ref_crate_world_m": [
+          -15.592512,
+          115.068329,
+          0.877734
+        ],
+        "crate_diff_m": 0.0
+      },
+      "f136": {
+        "frame": 136,
+        "evaluated_pelvis_world_m": [
+          -14.575974,
+          113.557236,
+          2.404283
+        ],
+        "e6_ref_pelvis_world_m": [
+          -14.57597,
+          113.55724,
+          2.40428
+        ],
+        "pelvis_diff_m": 7e-06,
+        "evaluated_wrist_L_world_m": [
+          -14.87548,
+          113.50753,
+          2.33928
+        ],
+        "evaluated_wrist_R_world_m": [
+          -14.417061,
+          113.815964,
+          2.339281
+        ],
+        "wrist_max_diff_m": 2.3e-05,
+        "ankle_max_diff_m": 1.4e-05,
+        "all_26_bones_max_diff_m": 2.6e-05,
+        "evaluated_crate_world_m": [
+          -15.6309,
+          115.125397,
+          0.65
+        ],
+        "e6_ref_crate_world_m": [
+          -15.6309,
+          115.125397,
+          0.65
+        ],
+        "crate_diff_m": 0.0
+      },
+      "f137": {
+        "frame": 137,
+        "evaluated_pelvis_world_m": [
+          -14.572234,
+          113.555992,
+          2.405003
+        ],
+        "e6_ref_pelvis_world_m": [
+          -14.57223,
+          113.55599,
+          2.405
+        ],
+        "pelvis_diff_m": 6e-06,
+        "evaluated_wrist_L_world_m": [
+          -14.874024,
+          113.50338,
+          2.330369
+        ],
+        "evaluated_wrist_R_world_m": [
+          -14.416492,
+          113.819809,
+          2.330367
+        ],
+        "wrist_max_diff_m": 1.4e-05,
+        "ankle_max_diff_m": 2.1e-05,
+        "all_26_bones_max_diff_m": 2.1e-05,
+        "evaluated_crate_world_m": [
+          -15.6309,
+          115.125397,
+          0.65
+        ],
+        "e6_ref_crate_world_m": [
+          -15.6309,
+          115.125397,
+          0.65
+        ],
+        "crate_diff_m": 0.0
+      },
+      "f138": {
+        "frame": 138,
+        "evaluated_pelvis_world_m": [
+          -14.557804,
+          113.551392,
+          2.407203
+        ],
+        "e6_ref_pelvis_world_m": [
+          -14.5578,
+          113.55139,
+          2.4072
+        ],
+        "pelvis_diff_m": 5e-06,
+        "evaluated_wrist_L_world_m": [
+          -14.858064,
+          113.478394,
+          2.333072
+        ],
+        "evaluated_wrist_R_world_m": [
+          -14.416328,
+          113.82618,
+          2.333069
+        ],
+        "wrist_max_diff_m": 2.1e-05,
+        "ankle_max_diff_m": 1.6e-05,
+        "all_26_bones_max_diff_m": 2.7e-05,
+        "evaluated_crate_world_m": [
+          -15.6309,
+          115.125397,
+          0.65
+        ],
+        "e6_ref_crate_world_m": [
+          -15.6309,
+          115.125397,
+          0.65
+        ],
+        "crate_diff_m": 0.0
+      },
+      "f139": {
+        "frame": 139,
+        "evaluated_pelvis_world_m": [
+          -14.541287,
+          113.546333,
+          2.408531
+        ],
+        "e6_ref_pelvis_world_m": [
+          -14.54129,
+          113.54633,
+          2.40853
+        ],
+        "pelvis_diff_m": 4e-06,
+        "evaluated_wrist_L_world_m": [
+          -14.832128,
+          113.430412,
+          2.335235
+        ],
+        "evaluated_wrist_R_world_m": [
+          -14.434791,
+          113.841003,
+          2.335235
+        ],
+        "wrist_max_diff_m": 3.7e-05,
+        "ankle_max_diff_m": 1.5e-05,
+        "all_26_bones_max_diff_m": 3.7e-05,
+        "evaluated_crate_world_m": [
+          -15.6309,
+          115.125397,
+          0.65
+        ],
+        "e6_ref_crate_world_m": [
+          -15.6309,
+          115.125397,
+          0.65
+        ],
+        "crate_diff_m": 0.0
+      },
+      "f140": {
+        "frame": 140,
+        "evaluated_pelvis_world_m": [
+          -14.532248,
+          113.544006,
+          2.407188
+        ],
+        "e6_ref_pelvis_world_m": [
+          -14.53225,
+          113.54401,
+          2.40719
+        ],
+        "pelvis_diff_m": 5e-06,
+        "evaluated_wrist_L_world_m": [
+          -14.794206,
+          113.363968,
+          2.334956
+        ],
+        "evaluated_wrist_R_world_m": [
+          -14.488456,
+          113.859245,
+          2.334954
+        ],
+        "wrist_max_diff_m": 3.9e-05,
+        "ankle_max_diff_m": 1e-05,
+        "all_26_bones_max_diff_m": 4.5e-05,
+        "evaluated_crate_world_m": [
+          -15.6309,
+          115.125397,
+          0.65
+        ],
+        "e6_ref_crate_world_m": [
+          -15.6309,
+          115.125397,
+          0.65
+        ],
+        "crate_diff_m": 0.0
+      },
+      "f141": {
+        "frame": 141,
+        "evaluated_pelvis_world_m": [
+          -14.53289,
+          113.545219,
+          2.402555
+        ],
+        "e6_ref_pelvis_world_m": [
+          -14.53289,
+          113.54522,
+          2.40255
+        ],
+        "pelvis_diff_m": 5e-06,
+        "evaluated_wrist_L_world_m": [
+          -14.733124,
+          113.292297,
+          2.331471
+        ],
+        "evaluated_wrist_R_world_m": [
+          -14.580403,
+          113.864807,
+          2.331474
+        ],
+        "wrist_max_diff_m": 8e-06,
+        "ankle_max_diff_m": 1e-05,
+        "all_26_bones_max_diff_m": 2.4e-05,
+        "evaluated_crate_world_m": [
+          -15.6309,
+          115.125397,
+          0.65
+        ],
+        "e6_ref_crate_world_m": [
+          -15.6309,
+          115.125397,
+          0.65
+        ],
+        "crate_diff_m": 0.0
+      },
+      "f142": {
+        "frame": 142,
+        "evaluated_pelvis_world_m": [
+          -14.534015,
+          113.546898,
+          2.396156
+        ],
+        "e6_ref_pelvis_world_m": [
+          -14.53401,
+          113.5469,
+          2.39616
+        ],
+        "pelvis_diff_m": 6e-06,
+        "evaluated_wrist_L_world_m": [
+          -14.633614,
+          113.236023,
+          2.326094
+        ],
+        "evaluated_wrist_R_world_m": [
+          -14.689834,
+          113.834526,
+          2.326094
+        ],
+        "wrist_max_diff_m": 1.5e-05,
+        "ankle_max_diff_m": 2e-05,
+        "all_26_bones_max_diff_m": 2.4e-05,
+        "evaluated_crate_world_m": [
+          -15.6309,
+          115.125397,
+          0.65
+        ],
+        "e6_ref_crate_world_m": [
+          -15.6309,
+          115.125397,
+          0.65
+        ],
+        "crate_diff_m": 0.0
+      },
+      "f143": {
+        "frame": 143,
+        "evaluated_pelvis_world_m": [
+          -14.535341,
+          113.548866,
+          2.388764
+        ],
+        "e6_ref_pelvis_world_m": [
+          -14.53534,
+          113.54887,
+          2.38876
+        ],
+        "pelvis_diff_m": 6e-06,
+        "evaluated_wrist_L_world_m": [
+          -14.506567,
+          113.221344,
+          2.319352
+        ],
+        "evaluated_wrist_R_world_m": [
+          -14.790985,
+          113.756866,
+          2.31935
+        ],
+        "wrist_max_diff_m": 2.1e-05,
+        "ankle_max_diff_m": 2.2e-05,
+        "all_26_bones_max_diff_m": 2.2e-05,
+        "evaluated_crate_world_m": [
+          -15.6309,
+          115.125397,
+          0.65
+        ],
+        "e6_ref_crate_world_m": [
+          -15.6309,
+          115.125397,
+          0.65
+        ],
+        "crate_diff_m": 0.0
+      },
+      "f144": {
+        "frame": 144,
+        "evaluated_pelvis_world_m": [
+          -14.544744,
+          113.553558,
+          2.379132
+        ],
+        "e6_ref_pelvis_world_m": [
+          -14.54474,
+          113.55356,
+          2.37913
+        ],
+        "pelvis_diff_m": 4e-06,
+        "evaluated_wrist_L_world_m": [
+          -14.387873,
+          113.264259,
+          2.309813
+        ],
+        "evaluated_wrist_R_world_m": [
+          -14.862324,
+          113.643059,
+          2.309809
+        ],
+        "wrist_max_diff_m": 1.3e-05,
+        "ankle_max_diff_m": 1.5e-05,
+        "all_26_bones_max_diff_m": 1.9e-05,
+        "evaluated_crate_world_m": [
+          -15.6309,
+          115.125397,
+          0.65
+        ],
+        "e6_ref_crate_world_m": [
+          -15.6309,
+          115.125397,
+          0.65
+        ],
+        "crate_diff_m": 0.0
+      },
+      "f145": {
+        "frame": 145,
+        "evaluated_pelvis_world_m": [
+          -14.557373,
+          113.55706,
+          2.381696
+        ],
+        "e6_ref_pelvis_world_m": [
+          -14.55737,
+          113.55706,
+          2.3817
+        ],
+        "pelvis_diff_m": 5e-06,
+        "evaluated_wrist_L_world_m": [
+          -14.301156,
+          113.350571,
+          2.312377
+        ],
+        "evaluated_wrist_R_world_m": [
+          -14.88494,
+          113.517242,
+          2.31237
+        ],
+        "wrist_max_diff_m": 2.5e-05,
+        "ankle_max_diff_m": 1.3e-05,
+        "all_26_bones_max_diff_m": 3.8e-05,
+        "evaluated_crate_world_m": [
+          -15.6309,
+          115.125397,
+          0.65
+        ],
+        "e6_ref_crate_world_m": [
+          -15.6309,
+          115.125397,
+          0.65
+        ],
+        "crate_diff_m": 0.0
+      },
+      "f146": {
+        "frame": 146,
+        "evaluated_pelvis_world_m": [
+          -14.561069,
+          113.554779,
+          2.400007
+        ],
+        "e6_ref_pelvis_world_m": [
+          -14.56107,
+          113.55478,
+          2.40001
+        ],
+        "pelvis_diff_m": 3e-06,
+        "evaluated_wrist_L_world_m": [
+          -14.24888,
+          113.450668,
+          2.330684
+        ],
+        "evaluated_wrist_R_world_m": [
+          -14.854132,
+          113.403183,
+          2.330692
+        ],
+        "wrist_max_diff_m": 1.1e-05,
+        "ankle_max_diff_m": 1.4e-05,
+        "all_26_bones_max_diff_m": 1.5e-05,
+        "evaluated_crate_world_m": [
+          -15.6309,
+          115.125397,
+          0.65
+        ],
+        "e6_ref_crate_world_m": [
+          -15.6309,
+          115.125397,
+          0.65
+        ],
+        "crate_diff_m": 0.0
+      },
+      "f147": {
+        "frame": 147,
+        "evaluated_pelvis_world_m": [
+          -14.550354,
+          113.545189,
+          2.401107
+        ],
+        "e6_ref_pelvis_world_m": [
+          -14.55035,
+          113.54519,
+          2.40111
+        ],
+        "pelvis_diff_m": 5e-06,
+        "evaluated_wrist_L_world_m": [
+          -14.221332,
+          113.53643,
+          2.33179
+        ],
+        "evaluated_wrist_R_world_m": [
+          -14.786585,
+          113.314873,
+          2.331789
+        ],
+        "wrist_max_diff_m": 2.8e-05,
+        "ankle_max_diff_m": 1.4e-05,
+        "all_26_bones_max_diff_m": 3.3e-05,
+        "evaluated_crate_world_m": [
+          -15.6309,
+          115.125397,
+          0.65
+        ],
+        "e6_ref_crate_world_m": [
+          -15.6309,
+          115.125397,
+          0.65
+        ],
+        "crate_diff_m": 0.0
+      },
+      "f148": {
+        "frame": 148,
+        "evaluated_pelvis_world_m": [
+          -14.533142,
+          113.529381,
+          2.40151
+        ],
+        "e6_ref_pelvis_world_m": [
+          -14.53314,
+          113.52938,
+          2.40151
+        ],
+        "pelvis_diff_m": 2e-06,
+        "evaluated_wrist_L_world_m": [
+          -14.210744,
+          113.591896,
+          2.331968
+        ],
+        "evaluated_wrist_R_world_m": [
+          -14.712849,
+          113.253792,
+          2.331966
+        ],
+        "wrist_max_diff_m": 1.5e-05,
+        "ankle_max_diff_m": 2.7e-05,
+        "all_26_bones_max_diff_m": 2.7e-05,
+        "evaluated_crate_world_m": [
+          -15.6309,
+          115.125397,
+          0.65
+        ],
+        "e6_ref_crate_world_m": [
+          -15.6309,
+          115.125397,
+          0.65
+        ],
+        "crate_diff_m": 0.0
+      },
+      "f149": {
+        "frame": 149,
+        "evaluated_pelvis_world_m": [
+          -14.50666,
+          113.504593,
+          2.37163
+        ],
+        "e6_ref_pelvis_world_m": [
+          -14.50666,
+          113.50459,
+          2.37163
+        ],
+        "pelvis_diff_m": 3e-06,
+        "evaluated_wrist_L_world_m": [
+          -14.198933,
+          113.60807,
+          2.301063
+        ],
+        "evaluated_wrist_R_world_m": [
+          -14.643487,
+          113.209709,
+          2.301061
+        ],
+        "wrist_max_diff_m": 2e-05,
+        "ankle_max_diff_m": 1.7e-05,
+        "all_26_bones_max_diff_m": 2.4e-05,
+        "evaluated_crate_world_m": [
+          -15.6309,
+          115.125397,
+          0.65
+        ],
+        "e6_ref_crate_world_m": [
+          -15.6309,
+          115.125397,
+          0.65
+        ],
+        "crate_diff_m": 0.0
+      },
+      "f150": {
+        "frame": 150,
+        "evaluated_pelvis_world_m": [
+          -14.470756,
+          113.470573,
+          2.339819
+        ],
+        "e6_ref_pelvis_world_m": [
+          -14.47076,
+          113.47057,
+          2.33982
+        ],
+        "pelvis_diff_m": 6e-06,
+        "evaluated_wrist_L_world_m": [
+          -14.174929,
+          113.589561,
+          2.267699
+        ],
+        "evaluated_wrist_R_world_m": [
+          -14.583593,
+          113.171783,
+          2.267923
+        ],
+        "wrist_max_diff_m": 2.1e-05,
+        "ankle_max_diff_m": 1.7e-05,
+        "all_26_bones_max_diff_m": 2.8e-05,
+        "evaluated_crate_world_m": [
+          -15.6309,
+          115.125397,
+          0.65
+        ],
+        "e6_ref_crate_world_m": [
+          -15.6309,
+          115.125397,
+          0.65
+        ],
+        "crate_diff_m": 0.0
+      },
+      "f151": {
+        "frame": 151,
+        "evaluated_pelvis_world_m": [
+          -14.419744,
+          113.420212,
+          2.345261
+        ],
+        "e6_ref_pelvis_world_m": [
+          -14.41974,
+          113.42021,
+          2.34526
+        ],
+        "pelvis_diff_m": 4e-06,
+        "evaluated_wrist_L_world_m": [
+          -14.132528,
+          113.540718,
+          2.270742
+        ],
+        "evaluated_wrist_R_world_m": [
+          -14.522483,
+          113.123474,
+          2.272341
+        ],
+        "wrist_max_diff_m": 1.4e-05,
+        "ankle_max_diff_m": 2e-05,
+        "all_26_bones_max_diff_m": 2.1e-05,
+        "evaluated_crate_world_m": [
+          -15.6309,
+          115.125397,
+          0.65
+        ],
+        "e6_ref_crate_world_m": [
+          -15.6309,
+          115.125397,
+          0.65
+        ],
+        "crate_diff_m": 0.0
+      },
+      "f152": {
+        "frame": 152,
+        "evaluated_pelvis_world_m": [
+          -14.34833,
+          113.349785,
+          2.375353
+        ],
+        "e6_ref_pelvis_world_m": [
+          -14.34833,
+          113.34978,
+          2.37535
+        ],
+        "pelvis_diff_m": 6e-06,
+        "evaluated_wrist_L_world_m": [
+          -14.065596,
+          113.46714,
+          2.299075
+        ],
+        "evaluated_wrist_R_world_m": [
+          -14.449814,
+          113.059494,
+          2.299938
+        ],
+        "wrist_max_diff_m": 2.1e-05,
+        "ankle_max_diff_m": 1.3e-05,
+        "all_26_bones_max_diff_m": 2.3e-05,
+        "evaluated_crate_world_m": [
+          -15.6309,
+          115.125397,
+          0.65
+        ],
+        "e6_ref_crate_world_m": [
+          -15.6309,
+          115.125397,
+          0.65
+        ],
+        "crate_diff_m": 0.0
+      },
+      "f153": {
+        "frame": 153,
+        "evaluated_pelvis_world_m": [
+          -14.269797,
+          113.266922,
+          2.406893
+        ],
+        "e6_ref_pelvis_world_m": [
+          -14.2698,
+          113.26692,
+          2.40689
+        ],
+        "pelvis_diff_m": 4e-06,
+        "evaluated_wrist_L_world_m": [
+          -13.977494,
+          113.372459,
+          2.333892
+        ],
+        "evaluated_wrist_R_world_m": [
+          -14.384295,
+          112.993248,
+          2.32522
+        ],
+        "wrist_max_diff_m": 2.6e-05,
+        "ankle_max_diff_m": 2.7e-05,
+        "all_26_bones_max_diff_m": 2.7e-05,
+        "evaluated_crate_world_m": [
+          -15.6309,
+          115.125397,
+          0.65
+        ],
+        "e6_ref_crate_world_m": [
+          -15.6309,
+          115.125397,
+          0.65
+        ],
+        "crate_diff_m": 0.0
+      },
+      "f154": {
+        "frame": 154,
+        "evaluated_pelvis_world_m": [
+          -14.189935,
+          113.192635,
+          2.404922
+        ],
+        "e6_ref_pelvis_world_m": [
+          -14.18993,
+          113.19263,
+          2.40492
+        ],
+        "pelvis_diff_m": 7e-06,
+        "evaluated_wrist_L_world_m": [
+          -13.868675,
+          113.273277,
+          2.344665
+        ],
+        "evaluated_wrist_R_world_m": [
+          -14.336612,
+          112.95018,
+          2.315066
+        ],
+        "wrist_max_diff_m": 1.6e-05,
+        "ankle_max_diff_m": 1.6e-05,
+        "all_26_bones_max_diff_m": 2.1e-05,
+        "evaluated_crate_world_m": [
+          -15.6309,
+          115.125397,
+          0.65
+        ],
+        "e6_ref_crate_world_m": [
+          -15.6309,
+          115.125397,
+          0.65
+        ],
+        "crate_diff_m": 0.0
+      },
+      "f155": {
+        "frame": 155,
+        "evaluated_pelvis_world_m": [
+          -14.105947,
+          113.114517,
+          2.402362
+        ],
+        "e6_ref_pelvis_world_m": [
+          -14.10595,
+          113.11452,
+          2.40236
+        ],
+        "pelvis_diff_m": 5e-06,
+        "evaluated_wrist_L_world_m": [
+          -13.748281,
+          113.165489,
+          2.362901
+        ],
+        "evaluated_wrist_R_world_m": [
+          -14.293878,
+          112.91011,
+          2.308826
+        ],
+        "wrist_max_diff_m": 1.4e-05,
+        "ankle_max_diff_m": 1.1e-05,
+        "all_26_bones_max_diff_m": 1.7e-05,
+        "evaluated_crate_world_m": [
+          -15.6309,
+          115.125397,
+          0.65
+        ],
+        "e6_ref_crate_world_m": [
+          -15.6309,
+          115.125397,
+          0.65
+        ],
+        "crate_diff_m": 0.0
+      },
+      "f156": {
+        "frame": 156,
+        "evaluated_pelvis_world_m": [
+          -14.022246,
+          113.036469,
+          2.404463
+        ],
+        "e6_ref_pelvis_world_m": [
+          -14.02225,
+          113.03647,
+          2.40446
+        ],
+        "pelvis_diff_m": 5e-06,
+        "evaluated_wrist_L_world_m": [
+          -13.643682,
+          113.071342,
+          2.37878
+        ],
+        "evaluated_wrist_R_world_m": [
+          -14.237453,
+          112.856125,
+          2.312062
+        ],
+        "wrist_max_diff_m": 1.4e-05,
+        "ankle_max_diff_m": 1.8e-05,
+        "all_26_bones_max_diff_m": 2.5e-05,
+        "evaluated_crate_world_m": [
+          -15.6309,
+          115.125397,
+          0.65
+        ],
+        "e6_ref_crate_world_m": [
+          -15.6309,
+          115.125397,
+          0.65
+        ],
+        "crate_diff_m": 0.0
+      },
+      "f157": {
+        "frame": 157,
+        "evaluated_pelvis_world_m": [
+          -13.942081,
+          112.961296,
+          2.351259
+        ],
+        "e6_ref_pelvis_world_m": [
+          -13.94208,
+          112.9613,
+          2.35126
+        ],
+        "pelvis_diff_m": 4e-06,
+        "evaluated_wrist_L_world_m": [
+          -13.577198,
+          113.007118,
+          2.314221
+        ],
+        "evaluated_wrist_R_world_m": [
+          -14.14932,
+          112.774086,
+          2.257497
+        ],
+        "wrist_max_diff_m": 1.9e-05,
+        "ankle_max_diff_m": 1.2e-05,
+        "all_26_bones_max_diff_m": 2.3e-05,
+        "evaluated_crate_world_m": [
+          -15.6309,
+          115.125397,
+          0.65
+        ],
+        "e6_ref_crate_world_m": [
+          -15.6309,
+          115.125397,
+          0.65
+        ],
+        "crate_diff_m": 0.0
+      },
+      "f158": {
+        "frame": 158,
+        "evaluated_pelvis_world_m": [
+          -13.868584,
+          112.891548,
+          2.358784
+        ],
+        "e6_ref_pelvis_world_m": [
+          -13.86858,
+          112.89155,
+          2.35878
+        ],
+        "pelvis_diff_m": 6e-06,
+        "evaluated_wrist_L_world_m": [
+          -13.55636,
+          112.980705,
+          2.290102
+        ],
+        "evaluated_wrist_R_world_m": [
+          -14.030034,
+          112.662773,
+          2.264391
+        ],
+        "wrist_max_diff_m": 2.7e-05,
+        "ankle_max_diff_m": 7e-06,
+        "all_26_bones_max_diff_m": 3e-05,
+        "evaluated_crate_world_m": [
+          -15.6309,
+          115.125397,
+          0.65
+        ],
+        "e6_ref_crate_world_m": [
+          -15.6309,
+          115.125397,
+          0.65
+        ],
+        "crate_diff_m": 0.0
+      },
+      "f159": {
+        "frame": 159,
+        "evaluated_pelvis_world_m": [
+          -13.792898,
+          112.81942,
+          2.387372
+        ],
+        "e6_ref_pelvis_world_m": [
+          -13.7929,
+          112.81942,
+          2.38737
+        ],
+        "pelvis_diff_m": 3e-06,
+        "evaluated_wrist_L_world_m": [
+          -13.553434,
+          112.97377,
+          2.295074
+        ],
+        "evaluated_wrist_R_world_m": [
+          -13.887624,
+          112.524818,
+          2.308762
+        ],
+        "wrist_max_diff_m": 4.3e-05,
+        "ankle_max_diff_m": 3.3e-05,
+        "all_26_bones_max_diff_m": 4.3e-05,
+        "evaluated_crate_world_m": [
+          -15.6309,
+          115.125397,
+          0.65
+        ],
+        "e6_ref_crate_world_m": [
+          -15.6309,
+          115.125397,
+          0.65
+        ],
+        "crate_diff_m": 0.0
+      },
+      "f160": {
+        "frame": 160,
+        "evaluated_pelvis_world_m": [
+          -13.70865,
+          112.739159,
+          2.390193
+        ],
+        "e6_ref_pelvis_world_m": [
+          -13.70865,
+          112.73916,
+          2.39019
+        ],
+        "pelvis_diff_m": 3e-06,
+        "evaluated_wrist_L_world_m": [
+          -13.531186,
+          112.954697,
+          2.295902
+        ],
+        "evaluated_wrist_R_world_m": [
+          -13.742069,
+          112.378098,
+          2.348054
+        ],
+        "wrist_max_diff_m": 1.7e-05,
+        "ankle_max_diff_m": 2.2e-05,
+        "all_26_bones_max_diff_m": 2.2e-05,
+        "evaluated_crate_world_m": [
+          -15.6309,
+          115.125397,
+          0.65
+        ],
+        "e6_ref_crate_world_m": [
+          -15.6309,
+          115.125397,
+          0.65
+        ],
+        "crate_diff_m": 0.0
+      },
+      "f161": {
+        "frame": 161,
+        "evaluated_pelvis_world_m": [
+          -13.620389,
+          112.65509,
+          2.389729
+        ],
+        "e6_ref_pelvis_world_m": [
+          -13.62039,
+          112.65509,
+          2.38973
+        ],
+        "pelvis_diff_m": 1e-06,
+        "evaluated_wrist_L_world_m": [
+          -13.482063,
+          112.912354,
+          2.302939
+        ],
+        "evaluated_wrist_R_world_m": [
+          -13.618203,
+          112.251915,
+          2.381641
+        ],
+        "wrist_max_diff_m": 2.4e-05,
+        "ankle_max_diff_m": 2.4e-05,
+        "all_26_bones_max_diff_m": 2.4e-05,
+        "evaluated_crate_world_m": [
+          -15.6309,
+          115.125397,
+          0.65
+        ],
+        "e6_ref_crate_world_m": [
+          -15.6309,
+          115.125397,
+          0.65
+        ],
+        "crate_diff_m": 0.0
+      },
+      "f162": {
+        "frame": 162,
+        "evaluated_pelvis_world_m": [
+          -13.531574,
+          112.570503,
+          2.402359
+        ],
+        "e6_ref_pelvis_world_m": [
+          -13.53157,
+          112.5705,
+          2.40236
+        ],
+        "pelvis_diff_m": 5e-06,
+        "evaluated_wrist_L_world_m": [
+          -13.402643,
+          112.838211,
+          2.318517
+        ],
+        "evaluated_wrist_R_world_m": [
+          -13.52125,
+          112.157196,
+          2.403868
+        ],
+        "wrist_max_diff_m": 2.1e-05,
+        "ankle_max_diff_m": 1.5e-05,
+        "all_26_bones_max_diff_m": 2.1e-05,
+        "evaluated_crate_world_m": [
+          -15.6309,
+          115.125397,
+          0.65
+        ],
+        "e6_ref_crate_world_m": [
+          -15.6309,
+          115.125397,
+          0.65
+        ],
+        "crate_diff_m": 0.0
+      },
+      "f163": {
+        "frame": 163,
+        "evaluated_pelvis_world_m": [
+          -13.445665,
+          112.488663,
+          2.395769
+        ],
+        "e6_ref_pelvis_world_m": [
+          -13.44567,
+          112.48866,
+          2.39577
+        ],
+        "pelvis_diff_m": 5e-06,
+        "evaluated_wrist_L_world_m": [
+          -13.295206,
+          112.73275,
+          2.305861
+        ],
+        "evaluated_wrist_R_world_m": [
+          -13.454206,
+          112.098526,
+          2.376156
+        ],
+        "wrist_max_diff_m": 2.1e-05,
+        "ankle_max_diff_m": 1.3e-05,
+        "all_26_bones_max_diff_m": 2.2e-05,
+        "evaluated_crate_world_m": [
+          -15.6309,
+          115.125397,
+          0.65
+        ],
+        "e6_ref_crate_world_m": [
+          -15.6309,
+          115.125397,
+          0.65
+        ],
+        "crate_diff_m": 0.0
+      },
+      "f164": {
+        "frame": 164,
+        "evaluated_pelvis_world_m": [
+          -13.366468,
+          112.4132,
+          2.344368
+        ],
+        "e6_ref_pelvis_world_m": [
+          -13.36647,
+          112.4132,
+          2.34437
+        ],
+        "pelvis_diff_m": 3e-06,
+        "evaluated_wrist_L_world_m": [
+          -13.166653,
+          112.606018,
+          2.248935
+        ],
+        "evaluated_wrist_R_world_m": [
+          -13.421427,
+          112.076279,
+          2.286695
+        ],
+        "wrist_max_diff_m": 4.1e-05,
+        "ankle_max_diff_m": 1.2e-05,
+        "all_26_bones_max_diff_m": 4.8e-05,
+        "evaluated_crate_world_m": [
+          -15.6309,
+          115.125397,
+          0.65
+        ],
+        "e6_ref_crate_world_m": [
+          -15.6309,
+          115.125397,
+          0.65
+        ],
+        "crate_diff_m": 0.0
+      },
+      "f204": {
+        "frame": 204,
+        "evaluated_pelvis_world_m": [
+          -10.060223,
+          109.261543,
+          2.375474
+        ],
+        "e6_ref_pelvis_world_m": [
+          -10.06022,
+          109.26154,
+          2.37547
+        ],
+        "pelvis_diff_m": 6e-06,
+        "evaluated_wrist_L_world_m": [
+          -9.703012,
+          109.313652,
+          2.332129
+        ],
+        "evaluated_wrist_R_world_m": [
+          -10.265286,
+          109.072426,
+          2.281027
+        ],
+        "wrist_max_diff_m": 2.5e-05,
+        "ankle_max_diff_m": 1.1e-05,
+        "all_26_bones_max_diff_m": 2.6e-05,
+        "evaluated_crate_world_m": [
+          -15.6309,
+          115.125397,
+          0.65
+        ],
+        "e6_ref_crate_world_m": [
+          -15.6309,
+          115.125397,
+          0.65
+        ],
+        "crate_diff_m": 0.0
+      },
+      "f239": {
+        "frame": 239,
+        "evaluated_pelvis_world_m": [
+          -8.456758,
+          107.733047,
+          2.416
+        ],
+        "e6_ref_pelvis_world_m": [
+          -8.45676,
+          107.73305,
+          2.416
+        ],
+        "pelvis_diff_m": 4e-06,
+        "evaluated_wrist_L_world_m": [
+          -8.172365,
+          107.845306,
+          2.34126
+        ],
+        "evaluated_wrist_R_world_m": [
+          -8.555283,
+          107.443604,
+          2.341258
+        ],
+        "wrist_max_diff_m": 1.6e-05,
+        "ankle_max_diff_m": 2.2e-05,
+        "all_26_bones_max_diff_m": 2.5e-05,
+        "evaluated_crate_world_m": [
+          -15.6309,
+          115.125397,
+          0.65
+        ],
+        "e6_ref_crate_world_m": [
+          -15.6309,
+          115.125397,
+          0.65
+        ],
+        "crate_diff_m": 0.0
+      }
+    }
+  },
+  "cumulative_timings_sec": {
+    "worker_rgba_and_rg16_s": 30.31,
+    "crate_rgba_and_rg16_s": 8.16,
+    "deck_t3_shadow_r0_r1_s": 119.45,
+    "total_blender_s": 162.38
+  },
+  "run_timings_history": [
+    {
+      "frames_count": 7,
+      "crate_frames_count": 6,
+      "motion_source": "e6_json",
+      "crate_mode": "all_requested",
+      "motion_apply_s": 1.595,
+      "worker_rgba_and_rg16_s": 2.49,
+      "crate_rgba_and_rg16_s": 0.82,
+      "deck_r0_rendered": true,
+      "deck_t3_shadow_r0_r1_s": 8.06,
+      "total_run_s": 14.02
+    },
+    {
+      "frames_count": 102,
+      "crate_frames_count": 60,
+      "motion_source": "e6_json",
+      "crate_mode": "pre_release_only",
+      "motion_apply_s": 1.092,
+      "worker_rgba_and_rg16_s": 27.82,
+      "crate_rgba_and_rg16_s": 7.34,
+      "deck_r0_rendered": false,
+      "deck_t3_shadow_r0_r1_s": 111.39,
+      "total_run_s": 148.36
+    }
+  ]
+}

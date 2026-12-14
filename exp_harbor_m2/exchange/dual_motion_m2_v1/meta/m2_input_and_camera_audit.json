@@ -1,0 +1,555 @@
+{
+  "schema": "starfire_m2_input_and_camera_audit_v1",
+  "generated_at_utc": "2026-12-14T15:08:08.670780+00:00",
+  "upstream_locks": {
+    "exp_harbor_m1_commit": "c3b2e9cfd71e12c2d0e51cb7bc777380d84d6431",
+    "exp_harbor_m1_freeze": {
+      "freeze_sha256": "f8cf019f11e5c66acfa5c440789199475b1272c0a442635e2cc1e9aa79f83870",
+      "verified_files": 694,
+      "total_files": 694,
+      "mismatches": []
+    },
+    "exp_harbor_e6_commit": "221eaa2eb2c922604f6b8ea26715df07c496b0e1",
+    "exp_harbor_e6_freeze": {
+      "freeze_sha256": "266ab0b94a84548fec6c921b5f603fab3a5614e1a17e8d3bc66b64a57545d85d",
+      "verified_files": 40,
+      "total_files": 40,
+      "mismatches": []
+    },
+    "exp_harbor_work_art_commit": "a042c28a0f746ebb1b6ecced053f133c31269795"
+  },
+  "cameras_verified": {
+    "Cam_E0_Work": {
+      "resolution": [
+        1344,
+        756
+      ],
+      "lens_mm": 35.0,
+      "cam_loc": [
+        -24.5,
+        90.0,
+        10.8
+      ]
+    },
+    "Cam_M1_Lookback": {
+      "resolution": [
+        1344,
+        756
+      ],
+      "lens_mm": 35.0,
+      "cam_loc": [
+        -36.5,
+        75.5,
+        14.8
+      ],
+      "yaw_deg": -26.0,
+      "pitch_down_deg": 7.6,
+      "max_anchor_reproj_err_vs_json_px": 0.007,
+      "t7_crate_f136_proj_uv": [
+        710.68,
+        606.54
+      ],
+      "t7_crate_f136_m1_rg16_centroid_uv": [
+        710.96,
+        606.59
+      ],
+      "t7_crate_f136_centroid_err_px": 0.29,
+      "t7_crate_f136_expected_z_m": 46.242,
+      "t7_crate_f136_m1_rg16_med_z_m": 46.113,
+      "upstream_doc_discrepancy_note": "Verified: scene_m1_shared_proxy.blend Cam_M1_Lookback, m1_static/static_rg16_id.png, and m1_dynamic/crate_rg16/f136.png ALL match frozen camera_m1_lookback.json [-36.5, 75.5, 14.8] (15-anchor max err <= 0.01 px; crate f136 centroid err 0.28 px). Only M1 topdown diagram text label ('[-34.5, 81.5, 12.7]') and REPORT.md A05/A06 table rows carried stale earlier-draft numbers and are NOT used."
+    }
+  },
+  "e6_keyframe_targets_world": {
+    "f103": {
+      "pelvis_head_m": [
+        -14.56605,
+        113.54605,
+        2.34821
+      ],
+      "crate_center_m": [
+        -14.78467,
+        113.87095,
+        2.41693
+      ],
+      "crate_phase": "held"
+    },
+    "f111": {
+      "pelvis_head_m": [
+        -14.53688,
+        113.49913,
+        2.135
+      ],
+      "crate_center_m": [
+        -14.84419,
+        113.95599,
+        2.06656
+      ],
+      "crate_phase": "held"
+    },
+    "f120": {
+      "pelvis_head_m": [
+        -14.68201,
+        113.71485,
+        2.288
+      ],
+      "crate_center_m": [
+        -15.01688,
+        114.21268,
+        2.25
+      ],
+      "crate_phase": "free_flight"
+    },
+    "f121": {
+      "pelvis_head_m": [
+        -14.68498,
+        113.71927,
+        2.288
+      ],
+      "crate_center_m": [
+        -15.05525,
+        114.26973,
+        2.27773
+      ],
+      "crate_phase": "free_flight"
+    },
+    "f123": {
+      "pelvis_head_m": [
+        -14.69552,
+        113.73493,
+        2.29043
+      ],
+      "crate_center_m": [
+        -15.132,
+        114.38381,
+        2.28211
+      ],
+      "crate_phase": "free_flight"
+    },
+    "f130": {
+      "pelvis_head_m": [
+        -14.63601,
+        113.64648,
+        2.37281
+      ],
+      "crate_center_m": [
+        -15.40063,
+        114.78311,
+        1.76094
+      ],
+      "crate_phase": "free_flight"
+    },
+    "f136": {
+      "pelvis_head_m": [
+        -14.57597,
+        113.55724,
+        2.40428
+      ],
+      "crate_center_m": [
+        -15.6309,
+        115.1254,
+        0.65
+      ],
+      "crate_phase": "ship_attached"
+    },
+    "f161": {
+      "pelvis_head_m": [
+        -13.62039,
+        112.65509,
+        2.38973
+      ],
+      "crate_center_m": [
+        -15.6309,
+        115.1254,
+        0.65
+      ],
+      "crate_phase": "ship_attached"
+    }
+  },
+  "anchor_checks": [
+    {
+      "id": "A01_P0_Top",
+      "tier": "near",
+      "world_xyz": [
+        -15.8004,
+        112.634,
+        2.0758
+      ],
+      "proj_uv": [
+        740.96,
+        586.46
+      ],
+      "json_uv": [
+        740.96,
+        586.46
+      ],
+      "reproj_err_px": 0.0049,
+      "expected_z_m": 43.76,
+      "static_rg16_closest_5x5_z_m": 43.812,
+      "static_rg16_center_id": 25
+    },
+    {
+      "id": "A02_P0_Water",
+      "tier": "near",
+      "world_xyz": [
+        -15.8004,
+        112.634,
+        0.0
+      ],
+      "proj_uv": [
+        740.53,
+        646.22
+      ],
+      "json_uv": [
+        740.53,
+        646.22
+      ],
+      "reproj_err_px": 0.0035,
+      "expected_z_m": 44.034,
+      "static_rg16_closest_5x5_z_m": 43.854,
+      "static_rg16_center_id": 25
+    },
+    {
+      "id": "A03_Jetty_NW",
+      "tier": "near",
+      "world_xyz": [
+        -16.1424,
+        112.9734,
+        1.5
+      ],
+      "proj_uv": [
+        727.05,
+        601.72
+      ],
+      "json_uv": [
+        727.05,
+        601.72
+      ],
+      "reproj_err_px": 0.0044,
+      "expected_z_m": 43.99,
+      "static_rg16_closest_5x5_z_m": 43.98,
+      "static_rg16_center_id": 2
+    },
+    {
+      "id": "A04_Jetty_NE",
+      "tier": "near",
+      "world_xyz": [
+        -13.6878,
+        114.6248,
+        1.5
+      ],
+      "proj_uv": [
+        765.64,
+        579.98
+      ],
+      "json_uv": [
+        765.64,
+        579.98
+      ],
+      "reproj_err_px": 0.0054,
+      "expected_z_m": 46.528,
+      "static_rg16_closest_5x5_z_m": 46.317,
+      "static_rg16_center_id": 26
+    },
+    {
+      "id": "A05_P2_Water_Holdout",
+      "tier": "near",
+      "world_xyz": [
+        -12.4161,
+        109.1023,
+        0.0
+      ],
+      "proj_uv": [
+        884.85,
+        663.75
+      ],
+      "json_uv": [
+        884.85,
+        663.75
+      ],
+      "reproj_err_px": 0.0033,
+      "expected_z_m": 42.359,
+      "static_rg16_closest_5x5_z_m": 42.195,
+      "static_rg16_center_id": 25
+    },
+    {
+      "id": "A06_Lamp_Base",
+      "tier": "near",
+      "world_xyz": [
+        -7.5148,
+        105.8885,
+        1.5
+      ],
+      "proj_uv": [
+        1073.03,
+        626.38
+      ],
+      "json_uv": [
+        1073.03,
+        626.37
+      ],
+      "reproj_err_px": 0.0069,
+      "expected_z_m": 41.427,
+      "static_rg16_closest_5x5_z_m": 41.391,
+      "static_rg16_center_id": 27
+    },
+    {
+      "id": "A07_Arch1_Crown",
+      "tier": "mid",
+      "world_xyz": [
+        -24.63,
+        135.14,
+        8.35
+      ],
+      "proj_uv": [
+        329.59,
+        346.92
+      ],
+      "json_uv": [
+        329.59,
+        346.92
+      ],
+      "reproj_err_px": 0.0058,
+      "expected_z_m": 59.144,
+      "static_rg16_closest_5x5_z_m": 133.773,
+      "static_rg16_center_id": 2
+    },
+    {
+      "id": "A08_Arch2_Crown",
+      "tier": "mid",
+      "world_xyz": [
+        -10.67,
+        127.56,
+        9.8
+      ],
+      "proj_uv": [
+        680.34,
+        316.28
+      ],
+      "json_uv": [
+        680.34,
+        316.28
+      ],
+      "reproj_err_px": 0.002,
+      "expected_z_m": 58.265,
+      "static_rg16_closest_5x5_z_m": 103.002,
+      "static_rg16_center_id": 11
+    },
+    {
+      "id": "A09_Arch3_Crown",
+      "tier": "mid",
+      "world_xyz": [
+        4.4,
+        116.16,
+        7.77
+      ],
+      "proj_uv": [
+        1122.0,
+        371.88
+      ],
+      "json_uv": [
+        1122.0,
+        371.88
+      ],
+      "reproj_err_px": 0.0052,
+      "expected_z_m": 54.926,
+      "static_rg16_closest_5x5_z_m": 114.198,
+      "static_rg16_center_id": 2
+    },
+    {
+      "id": "A10_Pier2_Water",
+      "tier": "mid",
+      "world_xyz": [
+        -1.5,
+        121.3,
+        0.0
+      ],
+      "proj_uv": [
+        928.02,
+        539.72
+      ],
+      "json_uv": [
+        928.02,
+        539.71
+      ],
+      "reproj_err_px": 0.007,
+      "expected_z_m": 57.969,
+      "static_rg16_closest_5x5_z_m": 56.016,
+      "static_rg16_center_id": 7
+    },
+    {
+      "id": "A11_Brazier_B3",
+      "tier": "mid",
+      "world_xyz": [
+        -1.25,
+        124.02,
+        12.01
+      ],
+      "proj_uv": [
+        902.45,
+        265.58
+      ],
+      "json_uv": [
+        902.45,
+        265.58
+      ],
+      "reproj_err_px": 0.0053,
+      "expected_z_m": 58.912,
+      "static_rg16_closest_5x5_z_m": 54.678,
+      "static_rg16_center_id": 7
+    },
+    {
+      "id": "A12_Brazier_B1_Holdout",
+      "tier": "mid",
+      "world_xyz": [
+        -20.08,
+        135.38,
+        12.61
+      ],
+      "proj_uv": [
+        424.42,
+        250.66
+      ],
+      "json_uv": [
+        424.42,
+        250.66
+      ],
+      "reproj_err_px": 0.0016,
+      "expected_z_m": 60.771,
+      "static_rg16_closest_5x5_z_m": 57.3,
+      "static_rg16_center_id": 9
+    },
+    {
+      "id": "A13_SunTemple_Apex",
+      "tier": "far",
+      "world_xyz": [
+        -5.29,
+        369.5,
+        53.03
+      ],
+      "proj_uv": [
+        184.31,
+        16.8
+      ],
+      "json_uv": [
+        184.31,
+        16.8
+      ],
+      "reproj_err_px": 0.0038,
+      "expected_z_m": 270.43,
+      "static_rg16_closest_5x5_z_m": 196.605,
+      "static_rg16_center_id": 8
+    },
+    {
+      "id": "A14_Beacon_Top",
+      "tier": "far",
+      "world_xyz": [
+        54.6,
+        205.5,
+        17.17
+      ],
+      "proj_uv": [
+        881.22,
+        183.01
+      ],
+      "json_uv": [
+        881.22,
+        183.01
+      ],
+      "reproj_err_px": 0.0023,
+      "expected_z_m": 155.088,
+      "static_rg16_closest_5x5_z_m": null,
+      "static_rg16_center_id": 0
+    },
+    {
+      "id": "A15_Citadel_Gate_Holdout",
+      "tier": "far",
+      "world_xyz": [
+        -8.31,
+        311.0,
+        18.25
+      ],
+      "proj_uv": [
+        212.16,
+        182.63
+      ],
+      "json_uv": [
+        212.16,
+        182.63
+      ],
+      "reproj_err_px": 0.0047,
+      "expected_z_m": 221.6,
+      "static_rg16_closest_5x5_z_m": 196.605,
+      "static_rg16_center_id": 5
+    }
+  ],
+  "reused_upstream_hashes": {
+    "m1_clean_plate_png": {
+      "bytes": 1637280,
+      "sha256": "a2b16b07b4d183516949a690103e0c9f0979d408e913533e87a4c1b0d8b2e299"
+    },
+    "m1_static_rg16_id_png": {
+      "bytes": 123570,
+      "sha256": "acd23fb90314d3a46203377b17b9bec7eca808ab7e9f7eb0dc238d03d252ac27"
+    },
+    "m1_receiver_deck_png": {
+      "bytes": 1639,
+      "sha256": "187249223037e432a34afaa5b26354864e56f768e46fda77151bb4731e371083"
+    },
+    "m1_static_shadow_mask_png": {
+      "bytes": 7184,
+      "sha256": "e22b2d532c644076d194fed6231fcd4dac545732b4f4a1075ef6ae9aaa7de1a0"
+    },
+    "m1_water_mask_png": {
+      "bytes": 4002,
+      "sha256": "7fa494521a5f63902b5587c50b7d7e64918616edba40a52046bdcb24b1c7a814"
+    },
+    "work_clean_plate_v1_png": {
+      "bytes": 1574628,
+      "sha256": "42f62933fa336d2147a976fc8428f71311ee354b55c40ee1385cf85736f65bfb"
+    },
+    "work_camera_v1_json": {
+      "bytes": 4380,
+      "sha256": "2c56ba2f975908587f78d2d898d6c08973f3adbc57abab22034ad2774ee34215"
+    },
+    "work_e6_static_rg16_id_png": {
+      "bytes": 61212,
+      "sha256": "b2488ae2a1460ebd7dfc80dddf00eb23f0449539a9e8cd52ab829f49efe760f6"
+    },
+    "m1_ship_rgba_35f": {
+      "dir_name": "ship_rgba",
+      "file_count": 35,
+      "missing": [],
+      "total_bytes": 2905473,
+      "combined_sha256": "ddd665230c05eca60fd2f76e79db8c6854d60c80a616cd8269614c93a0aed2a6"
+    },
+    "m1_ship_rg16_35f": {
+      "dir_name": "ship_rg16",
+      "file_count": 35,
+      "missing": [],
+      "total_bytes": 643165,
+      "combined_sha256": "7385a7cb4aa42dfa40b3ba0986b9818bc0268d29cc6859196c442d05aaf8b3c8"
+    },
+    "m1_water_V2_rgba_109f": {
+      "dir_name": "water_V2_rgba",
+      "file_count": 109,
+      "missing": [],
+      "total_bytes": 5125483,
+      "combined_sha256": "e75a9c28ee49a8f7d08a209bfa68639f23ed856c6d1e2051412c1f34dc1f1906"
+    },
+    "m1_crate_post_rgba_17f": {
+      "dir_name": "crate_rgba",
+      "file_count": 17,
+      "missing": [],
+      "total_bytes": 230719,
+      "combined_sha256": "4c2ea885118cea79b8dbcaf4300cdc36e706555420a9c960b1e0bc324309a0c8"
+    },
+    "m1_crate_post_rg16_17f": {
+      "dir_name": "crate_rg16",
+      "file_count": 17,
+      "missing": [],
+      "total_bytes": 9841,
+      "combined_sha256": "72c9c943ecfbfbb060add4b5b60999d47202e0c5a5a09bd291d1e7b9ce3842fd"
+    }
+  },
+  "known_upstream_static_limitation": "Cam_E0_Work plate_v1/plate.png omits the 3-arch bridge piers behind the docked ship, whereas Cam_M1_Lookback m1_plate.png renders the full 3-arch stone bridge. Per M2 spec, bridge piers are owned by Starfire 03's parallel static-space task; M2 keeps both clean plates & static_rg16_id replaceable via config without hardcoding undelivered 03 files."
+}

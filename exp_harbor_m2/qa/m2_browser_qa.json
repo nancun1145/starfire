@@ -1,0 +1,267 @@
+{
+  "schema": "starfire_m2_browser_qa_v1",
+  "generated_at_utc": "2026-12-14T15:27:26.737813+00:00",
+  "elapsed_s": 22.1,
+  "verdict": "PASS",
+  "environment": {
+    "browser": "Playwright Headless Chromium 159.0.8154.6",
+    "user_agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
+    "canvas_size": [
+      1344,
+      756
+    ],
+    "render_backend": "webgl_straight_alpha_decode+canvas2d_linear_rec709",
+    "real_device_gpu_tested": false,
+    "note": "All timings below are remote Linux VM software rendering & video decode only; real-device GPU FPS is untested."
+  },
+  "errors": {
+    "console_errors": [],
+    "page_errors": [],
+    "failed_http_requests": []
+  },
+  "mandatory_sequence_test": [
+    {
+      "step": "step1_f119_work",
+      "camera": "Cam_E0_Work",
+      "worldFrame": 119,
+      "shipmentCount": 0,
+      "shipmentArmed": true,
+      "simDispatch": 0
+    },
+    {
+      "step": "step2_f120_work",
+      "camera": "Cam_E0_Work",
+      "worldFrame": 120,
+      "shipmentCount": 0,
+      "shipmentArmed": true,
+      "simDispatch": 0
+    },
+    {
+      "step": "step3_f130_work",
+      "camera": "Cam_E0_Work",
+      "worldFrame": 130,
+      "shipmentCount": 0,
+      "shipmentArmed": true,
+      "simDispatch": 0
+    },
+    {
+      "step": "step4_f136_work_fires_once",
+      "camera": "Cam_E0_Work",
+      "worldFrame": 136,
+      "shipmentCount": 1,
+      "shipmentArmed": false,
+      "simDispatch": 0
+    },
+    {
+      "step": "step5_f136_switch_to_lookback_paused",
+      "camera": "Cam_M1_Lookback",
+      "worldFrame": 136,
+      "shipmentCount": 1,
+      "shipmentArmed": false,
+      "simDispatch": 0
+    },
+    {
+      "step": "step6_scrub_back_to_f110",
+      "camera": "Cam_M1_Lookback",
+      "worldFrame": 110,
+      "shipmentCount": 1,
+      "shipmentArmed": false,
+      "simDispatch": 0
+    },
+    {
+      "step": "step7_cross_f136_again_no_double_fire",
+      "camera": "Cam_M1_Lookback",
+      "worldFrame": 136,
+      "shipmentCount": 1,
+      "shipmentArmed": false,
+      "simDispatch": 0
+    },
+    {
+      "step": "step8_f161_lookback",
+      "camera": "Cam_M1_Lookback",
+      "worldFrame": 161,
+      "shipmentCount": 1,
+      "shipmentArmed": false,
+      "simDispatch": 0
+    },
+    {
+      "step": "step9_explicit_replay_resets",
+      "camera": "Cam_M1_Lookback",
+      "worldFrame": 60,
+      "shipmentCount": 0,
+      "shipmentArmed": true,
+      "simDispatch": 0
+    },
+    {
+      "step": "step10_cross_f136_after_replay_fires",
+      "camera": "Cam_M1_Lookback",
+      "worldFrame": 136,
+      "shipmentCount": 1,
+      "shipmentArmed": false,
+      "simDispatch": 0
+    }
+  ],
+  "paused_camera_switch_checks": [
+    {
+      "frame": 111,
+      "beforeFrame": 111,
+      "afterFrame": 111,
+      "clockFrozen": true
+    },
+    {
+      "frame": 120,
+      "beforeFrame": 120,
+      "afterFrame": 120,
+      "clockFrozen": true
+    },
+    {
+      "frame": 136,
+      "beforeFrame": 136,
+      "afterFrame": 136,
+      "clockFrozen": true
+    }
+  ],
+  "full_frame_parity_vs_python_linear": {
+    "Cam_E0_Work": {
+      "f111": {
+        "max_abs_lsb": 1,
+        "gt2_px": 0,
+        "gt1_px": 0
+      },
+      "f120": {
+        "max_abs_lsb": 1,
+        "gt2_px": 0,
+        "gt1_px": 0
+      },
+      "f130": {
+        "max_abs_lsb": 1,
+        "gt2_px": 0,
+        "gt1_px": 0
+      },
+      "f136": {
+        "max_abs_lsb": 1,
+        "gt2_px": 0,
+        "gt1_px": 0
+      },
+      "f161": {
+        "max_abs_lsb": 1,
+        "gt2_px": 0,
+        "gt1_px": 0
+      }
+    },
+    "Cam_M1_Lookback": {
+      "f111": {
+        "max_abs_lsb": 1,
+        "gt2_px": 0,
+        "gt1_px": 0
+      },
+      "f120": {
+        "max_abs_lsb": 1,
+        "gt2_px": 0,
+        "gt1_px": 0
+      },
+      "f130": {
+        "max_abs_lsb": 1,
+        "gt2_px": 0,
+        "gt1_px": 0
+      },
+      "f136": {
+        "max_abs_lsb": 1,
+        "gt2_px": 0,
+        "gt1_px": 0
+      },
+      "f161": {
+        "max_abs_lsb": 1,
+        "gt2_px": 0,
+        "gt1_px": 0
+      }
+    }
+  },
+  "layer_off_and_ship_off_checks": {
+    "Cam_E0_Work": {
+      "all_dynamic_off_diff_px": 0,
+      "ship_off_water_residue_px": 0
+    },
+    "Cam_M1_Lookback": {
+      "all_dynamic_off_diff_px": 0,
+      "ship_off_water_residue_px": 0
+    }
+  },
+  "c01_gate_block_check": {
+    "blocked_banner_visible": true,
+    "canvas_nonzero_px": 0,
+    "simDispatch": 0
+  },
+  "warm_software_render_ms": {
+    "Cam_E0_Work": {
+      "samples": 20,
+      "p50_ms": 57.95,
+      "p95_ms": 64.98,
+      "max_ms": 68.4,
+      "implied_software_fps_at_p50": 17.3
+    },
+    "Cam_M1_Lookback": {
+      "samples": 20,
+      "p50_ms": 40.4,
+      "p95_ms": 53.04,
+      "max_ms": 57.5,
+      "implied_software_fps_at_p50": 24.8
+    }
+  },
+  "video_decode_checks": [
+    {
+      "id": "roundtrip_1080p",
+      "file": "m2_dual_roundtrip_cut_1080p_unmarked.mp4",
+      "readyState": 4,
+      "videoWidth": 1920,
+      "videoHeight": 1080,
+      "duration": 4.375,
+      "decodeReadyMs": 134.9
+    },
+    {
+      "id": "roundtrip_720p",
+      "file": "m2_dual_roundtrip_cut_720p_unmarked.mp4",
+      "readyState": 4,
+      "videoWidth": 1280,
+      "videoHeight": 720,
+      "duration": 4.375,
+      "decodeReadyMs": 85.5
+    },
+    {
+      "id": "lookback_m2_1080p",
+      "file": "m2_lookback_e6_1080p_unmarked.mp4",
+      "readyState": 4,
+      "videoWidth": 1920,
+      "videoHeight": 1080,
+      "duration": 4.375,
+      "decodeReadyMs": 106.9
+    },
+    {
+      "id": "lookback_m2_720p",
+      "file": "m2_lookback_e6_720p_unmarked.mp4",
+      "readyState": 4,
+      "videoWidth": 1280,
+      "videoHeight": 720,
+      "duration": 4.375,
+      "decodeReadyMs": 75.1
+    },
+    {
+      "id": "work_e6_1080p",
+      "file": "m2_work_e6_1080p_unmarked.mp4",
+      "readyState": 4,
+      "videoWidth": 1920,
+      "videoHeight": 1080,
+      "duration": 4.375,
+      "decodeReadyMs": 114
+    },
+    {
+      "id": "lookback_m1_old_1080p",
+      "file": "m1_lookback_old_e2_1080p_unmarked.mp4",
+      "readyState": 4,
+      "videoWidth": 1920,
+      "videoHeight": 1080,
+      "duration": 4.375,
+      "decodeReadyMs": 113.8
+    }
+  ]
+}

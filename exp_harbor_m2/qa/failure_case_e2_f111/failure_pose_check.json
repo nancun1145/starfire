@@ -1,0 +1,71 @@
+{
+  "schema": "starfire_m2_deliberate_e2_failure_case_v1",
+  "generated_at_utc": "2026-12-14T15:11:14.228931+00:00",
+  "motion_source_requested": "e2_legacy_fail",
+  "spoofed_provider_label_test": "exp_harbor_e6 (deliberately mislabeled to prove metadata alone cannot pass!)",
+  "camera": "Cam_M1_Lookback",
+  "frames": [
+    111
+  ],
+  "pose_verification": {
+    "worker_action_name": "E2_WorkerRigAction",
+    "crate_action_name": "E0_Wooden_CrateAction",
+    "frames_checked": 1,
+    "max_pelvis_diff_m": 0.306277,
+    "max_wrist_diff_m": 0.330584,
+    "max_ankle_diff_m": 0.150656,
+    "max_crate_diff_m": 0.323793,
+    "max_crate_post_release_diff_m": 0.0,
+    "max_ship_diff_m": 4e-06,
+    "threshold_m": 0.001,
+    "verdict": "FAIL_MOTION_MISMATCH_DETECTED",
+    "per_frame": {
+      "f111": {
+        "frame": 111,
+        "evaluated_pelvis_world_m": [
+          -14.5927,
+          113.5821,
+          2.424492
+        ],
+        "e6_ref_pelvis_world_m": [
+          -14.53688,
+          113.49913,
+          2.135
+        ],
+        "pelvis_diff_m": 0.306277,
+        "evaluated_wrist_L_world_m": [
+          -14.920938,
+          113.686714,
+          2.374704
+        ],
+        "evaluated_wrist_R_world_m": [
+          -14.565831,
+          113.925629,
+          2.374699
+        ],
+        "wrist_max_diff_m": 0.330584,
+        "ankle_max_diff_m": 0.150656,
+        "all_26_bones_max_diff_m": 0.341123,
+        "evaluated_crate_world_m": [
+          -14.8327,
+          113.938904,
+          2.3897
+        ],
+        "e6_ref_crate_world_m": [
+          -14.844186,
+          113.955994,
+          2.066562
+        ],
+        "crate_diff_m": 0.323793
+      }
+    }
+  },
+  "timings_sec": {
+    "motion_apply_s": 0.0,
+    "worker_rgba_and_rg16_s": 0.28,
+    "crate_rgba_and_rg16_s": 0.12,
+    "deck_r0_rendered": true,
+    "deck_t3_shadow_r0_r1_s": 2.17,
+    "total_run_s": 2.9
+  }
+}
