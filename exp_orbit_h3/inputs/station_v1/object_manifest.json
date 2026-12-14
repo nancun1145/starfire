@@ -1,0 +1,133 @@
+{
+  "schema_version": "1.0.0",
+  "editable_parameters": {
+    "ring_module_span_deg": 15.0,
+    "ring_module_count": 24,
+    "ring_subdivisions_per_module": 3,
+    "ring_major_bulkhead_step_deg": 30.0,
+    "ring_minor_ceramic_rib_step_deg": 15.0,
+    "ring_inner_truss_depth_m": 6.4,
+    "ring_inner_promenade_recess_m": 2.4,
+    "spoke_lattice_bays": 7,
+    "spoke_cage_half_width_m": 5.3,
+    "spoke_transfer_tube_radius_m": 2.25,
+    "radiator_louver_bay_target_len_m": 13.5,
+    "cowl_local_origin_station_m": [
+      0.0,
+      0.0,
+      126.0
+    ],
+    "bearing_stator_outer_r_m": 26.0,
+    "bearing_rotor_inner_r_m": 29.5,
+    "bearing_radial_clearance_m": 3.5
+  },
+  "modular_array_and_instancing_plan": {
+    "habitat_ring_segments": {
+      "prototype": "assets/ring_segment_test/ring_segment_15deg.glb",
+      "module_span_deg": 15.0,
+      "instance_count": 24,
+      "ochre_override_span_deg": [
+        44.0,
+        78.0
+      ],
+      "baked_runtime_mesh": "assets/meshes/habitat_ring_formal.glb",
+      "draw_calls_runtime": 4,
+      "note": "Authored parametrically from 24 arrayed 15-deg modules and merged by PBR material primitive (4 draw calls) to minimize WebGL2 CPU/driver overhead while preserving modular per-sector editing and ochre replacement."
+    },
+    "spoke_trusses": {
+      "instance_count": 3,
+      "angles_deg": [
+        90.0,
+        210.0,
+        330.0
+      ],
+      "shared_generator": "append_spoke_truss()"
+    },
+    "radiator_wings": {
+      "instance_count": 3,
+      "asymmetric_spec_driven": true,
+      "wing_ids": [
+        "radiator_wing_port_upper",
+        "radiator_wing_port_lower",
+        "radiator_wing_starboard_trim"
+      ]
+    },
+    "lod_plan": {
+      "LOD0_hero_0_to_900m": {
+        "mesh": "habitat_ring_formal.glb",
+        "triangles": 20596,
+        "features": "Full 5-deg curved sub-strips, X-braced inner Warren truss gallery, recessed portholes, 15-deg ceramic seam ribs + 30-deg graphite bulkheads, full spoke X-bracing & gussets."
+      },
+      "LOD1_mid_900_to_2200m": {
+        "mesh": "habitat_ring_lod1.glb",
+        "triangles": 5368,
+        "triangle_reduction_pct": 73.9,
+        "features": "Coarser arc strips, chord-only inner truss silhouette, 30-deg major bulkheads only, single-diagonal spoke bays."
+      },
+      "LOD2_far_gt_2200m": {
+        "strategy": "Silhouette torus shell + 3 spoke rods + axial cylinder (~1,800 tris, deferred to game-scale multi-station LOD pass)."
+      }
+    }
+  },
+  "clearances": {
+    "bearing_rotor_min_r_m": 29.5,
+    "bearing_stator_max_r_m": 26.0,
+    "bearing_radial_clearance_m": 3.5,
+    "habitat_ring_outer_max_r_m": 148.0,
+    "hub_docking_bore_exact_min_face_r_m": 14.53,
+    "cargo_pod_min_z_m": 71.775,
+    "ring_max_z_m": 20.0,
+    "cargo_pod_axial_clearance_to_ring_m": 51.775,
+    "radiator_max_z_m": -124.3245,
+    "radiator_axial_clearance_to_ring_m": 104.3245,
+    "all_clearances_passed": true
+  },
+  "objects": [
+    {
+      "id": "hub_fixed_body_formal",
+      "glb": "assets/meshes/hub_fixed_body_formal.glb",
+      "motion": "stationary",
+      "cowl_excluded": true
+    },
+    {
+      "id": "cowl_replaceable_v1",
+      "glb": "assets/meshes/cowl_replaceable_v1.glb",
+      "motion": "stationary_swappable",
+      "local_to_station_translation_m": [
+        0.0,
+        0.0,
+        126.0
+      ],
+      "frozen_from": "cowl_v1"
+    },
+    {
+      "id": "cowl_alt_test",
+      "glb": "assets/meshes/cowl_alt_test.glb",
+      "motion": "stationary_swappable_test_variant",
+      "local_to_station_translation_m": [
+        0.0,
+        0.0,
+        126.0
+      ]
+    },
+    {
+      "id": "habitat_ring_formal",
+      "glb": "assets/meshes/habitat_ring_formal.glb",
+      "lod1_glb": "assets/meshes/habitat_ring_lod1.glb",
+      "prototype_glb": "assets/ring_segment_test/ring_segment_15deg.glb",
+      "motion": "rotating_z_36deg_s"
+    },
+    {
+      "id": "cargo_shuttle_formal",
+      "glb": "assets/meshes/cargo_shuttle_formal.glb",
+      "motion": "pchip_keyframed_docking"
+    },
+    {
+      "id": "cargo_pod_formal",
+      "glb": "assets/meshes/cargo_pod_formal.glb",
+      "motion": "stationary_optional_module",
+      "installed_default": false,
+      "mount_port": "cargo_interface_port"
+    }
+  ]
+}

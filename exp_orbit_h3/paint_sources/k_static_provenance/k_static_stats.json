@@ -1,0 +1,14 @@
+{
+  "valid_static_px": 36133,
+  "edited_px_gt2": 21725,
+  "edited_pct_of_static": 60.13,
+  "strokes_placed": {
+    "ceramic_planes": 520,
+    "graphite_structure": 320,
+    "bevel_drybrush": 460,
+    "crevice_umber_glaze": 200,
+    "total": 1500
+  },
+  "mean_abs_diff_u8_on_static": 5.525,
+  "emissive_protected_px": 39
+}

@@ -1,0 +1,45 @@
+{
+  "stamps_extracted": 16,
+  "materials": [
+    {
+      "prefix": "k_ceramic",
+      "source_sheet": "impasto_ceramic_sheet.jpg",
+      "size": 1024,
+      "mean_srgb": [
+        210.1,
+        197.2,
+        171.4
+      ]
+    },
+    {
+      "prefix": "k_cowl_ceramic",
+      "source_sheet": "impasto_ceramic_sheet.jpg",
+      "size": 1024,
+      "mean_srgb": [
+        205.4,
+        192.7,
+        167.7
+      ]
+    },
+    {
+      "prefix": "k_graphite",
+      "source_sheet": "impasto_graphite_sheet.jpg",
+      "size": 1024,
+      "mean_srgb": [
+        60.8,
+        62.1,
+        67.5
+      ]
+    },
+    {
+      "prefix": "k_ochre",
+      "source_sheet": "impasto_ochre_sheet.jpg",
+      "size": 1024,
+      "mean_srgb": [
+        174.6,
+        121.3,
+        44.2
+      ]
+    }
+  ]
+}

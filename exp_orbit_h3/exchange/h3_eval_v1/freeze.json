@@ -1,0 +1,613 @@
+{
+  "version": "h3_eval_v1",
+  "status": "frozen_verified_pass_camA_default_only",
+  "inputs": {
+    "repository": "nancun1145/starfire",
+    "h1_parent_branch": "exp/orbit-station-h1",
+    "h1_parent_commit": "ffa143041e01e9a947411b73df37603da393df59",
+    "h2a_source_branch": "exp/orbit-h2a",
+    "h2a_source_commit": "443d8d039347bc47b483b5efac0e88765240a850",
+    "upstream_sha256": {
+      "exp_orbit_station_h1/station_spec.json": "6ed289413f5c29c13e3946ac4b74f0609c3b20eee0f1cf3f37892d5b52dd9a4b",
+      "exp_orbit_station_h1/assets/concept/concept_art_hero.webp": "336dd0e5e05181120fab0561eb7436dea759a5407ce42e955b685a7c96f557c8",
+      "exp_orbit_h2a/exchange/cowl_v1/freeze.json": "6ea252907e514a5f05ca0e9c7557e25bbc7b36322a757868168fe39400971397",
+      "exp_orbit_h2a/exchange/cowl_v1/cowl.glb": "af4f6fc204e9a0fdd6b6dac0f7602fa11288a4d5090876bb40fa76c5f578b9b3",
+      "exp_orbit_h2a/exchange/station_v1/freeze.json": "c1dc5880db964c17e4d398329b90a51412e6893952f9fbfd0e3c9034f780d382",
+      "exp_orbit_h2a/exchange/station_v1/assets/meshes/hub_fixed_body_formal.glb": "26043dec21ce8265af560768b212d09c11afea04625f97e7d817be0d2cd10f83",
+      "exp_orbit_h2a/exchange/station_v1/assets/meshes/cowl_replaceable_v1.glb": "af4f6fc204e9a0fdd6b6dac0f7602fa11288a4d5090876bb40fa76c5f578b9b3",
+      "exp_orbit_h2a/exchange/station_v1/assets/meshes/habitat_ring_formal.glb": "f4c9e5341847009472b1e21e7078321142797b56274458662c471dd502bedcd9",
+      "exp_orbit_h2a/exchange/station_v1/assets/meshes/cargo_shuttle_formal.glb": "0a9162551e4a2bb30e86f6ec4a97c20dc7722af0e5573d14aabcd306082853ac",
+      "exp_orbit_h2a/exchange/station_v1/assets/meshes/cargo_pod_formal.glb": "9b7f3c9f52c96a36824047d2be4967b4b062783ad5cae25361f3f0a6f9475951",
+      "exp_orbit_h2a/exchange/station_v1/cameras_and_lights.json": "3c1f164fee20fe51969367cfbb73875206bd0c36bbfcf96f87d9a0a27d04c91f",
+      "exp_orbit_h2a/exchange/station_v1/transforms_300f.json": "ef91b95efeac4fc47e6433daf9bc13cf0172f79525ee3a2472488d08b4a005b9"
+    }
+  },
+  "conventions": {
+    "coordinate_system": "right-handed, meters, +Y up, +Z forward docking (glTF 2.0); Blender Rx(+90 deg) Z-up verified <=0.09px contour residual",
+    "color_space": "baseColor/emissive=sRGB; normal/metallicRoughness=Linear; Cycles O=Scene-Linear EXR -> H2A-identical ACES Filmic sRGB (exposure=1.00)",
+    "time_base": "10.0s @ 30fps (300 loop frames + t=10.0s loop probe); review canvases 1280x720 & 1920x1080",
+    "approved_full_10s_coverage": [
+      "S0_A_def_empty (camera_A + sun_default + no cargo_pod_01)"
+    ],
+    "uncovered_full_10s_states": [
+      "S1_A_def_cargo",
+      "S2_A_rel_empty",
+      "S3_A_rel_cargo",
+      "S4_B_def_empty",
+      "S5_B_def_cargo",
+      "S6_B_rel_empty",
+      "S7_B_rel_cargo"
+    ],
+    "immutability_policy": "Any modification after freeze requires version bump (h3_eval_v2); incomplete drafts belong in preflight/.",
+    "clean_dir_rerun_verified": {
+      "passed": true,
+      "elapsed_s": 11.215,
+      "bit_identical_files": [
+        "k_ceramic_baseColor.png",
+        "k_ceramic_normal.png",
+        "k_ceramic_metallicRoughness.png",
+        "k_cowl_ceramic_baseColor.png",
+        "k_graphite_baseColor.png",
+        "k_ochre_baseColor.png"
+      ]
+    },
+    "untested_items": [
+      "Target physical GPU real-time frame rate (only 2-vCPU ANGLE SwiftShader software WebGL2 measured)",
+      "Real human artistic review feedback (strictly separated from automated/engineer self-assessment)"
+    ]
+  },
+  "files": [
+    {
+      "path": "COST.md",
+      "bytes": 12313,
+      "sha256": "6170fb81f9834b7711fee4f89ddb637a4d4e7c20b67f8ffddf4a64268482949f",
+      "role": "h3_cost_timing_storage_rework_audit"
+    },
+    {
+      "path": "DECISION.md",
+      "bytes": 8780,
+      "sha256": "52d480e8223f32cc16da32563e0b0e4acb0809de8714bb98db465e23a9786576",
+      "role": "h2_vs_h3_decision_and_scene_limits"
+    },
+    {
+      "path": "HANDOFF.md",
+      "bytes": 7978,
+      "sha256": "fd08a7a979195fecb6bb15f913d0112017953469cfa2840c8f2902c55e879ccf",
+      "role": "h3_repro_commands_and_handoff"
+    },
+    {
+      "path": "REPORT.md",
+      "bytes": 17365,
+      "sha256": "df1e6af3f4908fa17944025b6b4cc3fb8d80cb32d3a46d4bc330c14eae8db2b0",
+      "role": "h3_chinese_evaluation_report"
+    },
+    {
+      "path": "deliverables/board_h3_8state_o_matrix.png",
+      "bytes": 590053,
+      "sha256": "a5365ec4922c84000c065e0cfca63f77508f445a9bacefc2ddeb41f7487493ef",
+      "role": "visual_comparison_or_failure_proof_board"
+    },
+    {
+      "path": "deliverables/board_h3_camB_relight_and_failures.png",
+      "bytes": 95833,
+      "sha256": "55adfa4651e2ec37c9040e8b54011a8e8038c6110de6b319e936dc0fa0e86723",
+      "role": "visual_comparison_or_failure_proof_board"
+    },
+    {
+      "path": "deliverables/board_h3_edges_porthole_truss_audit.png",
+      "bytes": 889500,
+      "sha256": "14701332adcc4bfd5a9e8e805219e0634e197c131cb051d0e9ffa0fcae886954",
+      "role": "visual_comparison_or_failure_proof_board"
+    },
+    {
+      "path": "deliverables/board_h3_k_invalidation_audit.png",
+      "bytes": 597333,
+      "sha256": "1efb77339ccb581c3ea69ce74040107b62f65b203f90c434c7a50aa2469f3e21",
+      "role": "visual_comparison_or_failure_proof_board"
+    },
+    {
+      "path": "deliverables/board_h3_shuttle_bore_opaque.png",
+      "bytes": 485894,
+      "sha256": "ec0ec784bb37dab38bf5e8f50c3abd1bdfeb82989cfe989ac9d986beecdbe24e",
+      "role": "visual_comparison_or_failure_proof_board"
+    },
+    {
+      "path": "deliverables/board_k_gate_anti_sparkle_fix.png",
+      "bytes": 687143,
+      "sha256": "6378ac5a51f4453b6df79aaaa17a34c1959cd08c46eb1dad8a8439b591dd9592",
+      "role": "visual_comparison_or_failure_proof_board"
+    },
+    {
+      "path": "deliverables/board_k_overpaint_provenance.png",
+      "bytes": 443349,
+      "sha256": "a5019c45b4a837ec2c7e0f33d0e8760bec071079bade99a3e868da301572e654",
+      "role": "visual_comparison_or_failure_proof_board"
+    },
+    {
+      "path": "deliverables/board_o_alignment_and_negatives.png",
+      "bytes": 420140,
+      "sha256": "5b539dcad744ac68653462a05c8e7c565709f26706b0179ef554b23299d73c1f",
+      "role": "visual_comparison_or_failure_proof_board"
+    },
+    {
+      "path": "deliverables/board_o_aov_passes_and_layers.png",
+      "bytes": 389307,
+      "sha256": "58b54a3e69c49fe9925f8025710771d1e01a44f9327bfdb09171aae2f757641c",
+      "role": "visual_comparison_or_failure_proof_board"
+    },
+    {
+      "path": "deliverables/board_pok_crops_1to1_gate.png",
+      "bytes": 1062332,
+      "sha256": "5a825276bd15d70dfda6ced39e067338b87917bab9b4590b57f3362dccb23182",
+      "role": "visual_comparison_or_failure_proof_board"
+    },
+    {
+      "path": "deliverables/board_pok_fullframe_gate.png",
+      "bytes": 745028,
+      "sha256": "92de991d5839aad23a47cd1a897573788977d2901bd4adb04500e08ecadceba9",
+      "role": "visual_comparison_or_failure_proof_board"
+    },
+    {
+      "path": "deliverables/board_t9_optional_trial.png",
+      "bytes": 318164,
+      "sha256": "1139d01ac4e9f0eaf21d3d76b1af9c7135cdb90a480549f1ddb39aa7c4ca05cb",
+      "role": "visual_comparison_or_failure_proof_board"
+    },
+    {
+      "path": "deliverables/clip_K_6p5_9p2_720p.mp4",
+      "bytes": 1620171,
+      "sha256": "010b56514fc9ccb0fb46274ba087a0bc4f7ce6d54bfdd64a40aad410a8e9faf2",
+      "role": "native_speed_30fps_pok_video"
+    },
+    {
+      "path": "deliverables/clip_O_6p5_9p2_720p.mp4",
+      "bytes": 1383555,
+      "sha256": "ca286d3637f7ce526bb40ad87142abf88300b5ba914e0adf979e0d456d4ad2f2",
+      "role": "native_speed_30fps_pok_video"
+    },
+    {
+      "path": "deliverables/clip_POK_compare_6p5_9p2.mp4",
+      "bytes": 877445,
+      "sha256": "a13cccc9015731dc72cdbc376b4a420096c209c07999bb54be52ee2657a8881f",
+      "role": "native_speed_30fps_pok_video"
+    },
+    {
+      "path": "deliverables/clip_P_6p5_9p2_720p.mp4",
+      "bytes": 1039689,
+      "sha256": "20d3e483eba9bf1387f7b04a755bf291cc0cab6c913c1dcf2c5b996992d7b8ed",
+      "role": "native_speed_30fps_pok_video"
+    },
+    {
+      "path": "deliverables/full_K_10s_720p.mp4",
+      "bytes": 5866152,
+      "sha256": "87f188ab30013e3260aaee11b6f4bcd5c4bfd948f13071a6cef8e8c688484a6f",
+      "role": "native_speed_30fps_pok_video"
+    },
+    {
+      "path": "deliverables/full_O_10s_720p.mp4",
+      "bytes": 5055018,
+      "sha256": "e6202676282c509b5e7d8c906ceb539c552fddea936f90a2c9d0c9c91a967f66",
+      "role": "native_speed_30fps_pok_video"
+    },
+    {
+      "path": "deliverables/full_POK_compare_10s.mp4",
+      "bytes": 2457793,
+      "sha256": "568239eb4c1a970aaed5af359d705e224b95fa620e0c0db0b49ce5a47e99ec50",
+      "role": "native_speed_30fps_pok_video"
+    },
+    {
+      "path": "deliverables/full_P_10s_720p.mp4",
+      "bytes": 3744986,
+      "sha256": "db1a33e231b36c440587978a14c2e61da160718d1fa4da95307dcecee1325cf8",
+      "role": "native_speed_30fps_pok_video"
+    },
+    {
+      "path": "deliverables/gate_report_clip.json",
+      "bytes": 1469,
+      "sha256": "32b7b826cc60027875fdb55e6be4581a2f3c606501bab5cc95545912260cd8b2",
+      "role": "short_clip_gate_and_t9_report"
+    },
+    {
+      "path": "deliverables/gate_report_clip_pre_fix.json",
+      "bytes": 1470,
+      "sha256": "893c7969f4cef56c352f1bffec108492fcee61b2c345a2fa49467fa2535e8168",
+      "role": "short_clip_gate_pre_fix_rework_evidence"
+    },
+    {
+      "path": "deliverables/gate_report_full_10s.json",
+      "bytes": 797,
+      "sha256": "4b374ba5e1eb8cccb9c4e8b8014a73eea87313eb8fa40d811041f8e61c8411fc",
+      "role": "full_10s_compose_report"
+    },
+    {
+      "path": "deliverables/h3_player_ui_720p.png",
+      "bytes": 652133,
+      "sha256": "bea8f5e1ccd404b18fdea851ccbf7bdd918dcbd8ce0859a8610b2d9f8f2790c5",
+      "role": "visual_comparison_or_failure_proof_board"
+    },
+    {
+      "path": "deliverables/o_alignment_report.json",
+      "bytes": 6049,
+      "sha256": "962b5fa4fac72b52491ba5ff5ba8c6cd5c43d66e989c8c76f765f68293cc1886",
+      "role": "o_alignment_and_negative_bug_report"
+    },
+    {
+      "path": "deliverables/o_fixed_dynamic_off_completion_720p.png",
+      "bytes": 449124,
+      "sha256": "d85866ffaf25106a28f8aec0e7a5b8aa16193cf457f22cb6d6528ec8d57a3069",
+      "role": "visual_comparison_or_failure_proof_board"
+    },
+    {
+      "path": "deliverables/p_full_report.json",
+      "bytes": 641,
+      "sha256": "bdd2f7ca0880e1e1a8bcf86be9a4f6e72bbcb7170578d9e6cb46b10ee0c3d9a9",
+      "role": "p_full_10s_render_report"
+    },
+    {
+      "path": "deliverables/p_reproduce_report.json",
+      "bytes": 827,
+      "sha256": "4c4e5b2c47ab5aba184b16b331a6733a554c66fd201dc5cf253055ef5e5316c4",
+      "role": "p_parity_and_repro_report"
+    },
+    {
+      "path": "deliverables/qa_report_h3.json",
+      "bytes": 14515,
+      "sha256": "af58d0ac71022f0499981babcbef04cbf9a62fef214152d23801b731b6bcb337",
+      "role": "automated_qa_metrics_report"
+    },
+    {
+      "path": "keyframes_and_layers/k/static/fixed_aft_rgba.png",
+      "bytes": 92782,
+      "sha256": "6bdf8b77ff591eb6498b17d4a481c79e7d1782f062771c531066da634d941fc5",
+      "role": "lossless_static_layer_rgba_or_depth16"
+    },
+    {
+      "path": "keyframes_and_layers/k/static/fixed_cowl_rgba.png",
+      "bytes": 21188,
+      "sha256": "bc436a92adf74a87f5107b16d9e0a70a16b5441d874c3f44d5c1456c39ef22c5",
+      "role": "lossless_static_layer_rgba_or_depth16"
+    },
+    {
+      "path": "keyframes_and_layers/keyframes/k_frame_0000.png",
+      "bytes": 615904,
+      "sha256": "85c60be87e44f626e2f40942add08a41af76a3b53de8d76ae7622f03c1e62dae",
+      "role": "lossless_keyframe_k"
+    },
+    {
+      "path": "keyframes_and_layers/keyframes/k_frame_0105.png",
+      "bytes": 619038,
+      "sha256": "7c9abfd3c4b91011fb209f0dbadeb8e11ed28043fa6ec52c6ace46193585cc33",
+      "role": "lossless_keyframe_k"
+    },
+    {
+      "path": "keyframes_and_layers/keyframes/k_frame_0234.png",
+      "bytes": 620757,
+      "sha256": "8d3f46f947d2d233b329b40b7ee9f57fcd3326b054df6313cf27d06f0551dbfe",
+      "role": "lossless_keyframe_k"
+    },
+    {
+      "path": "keyframes_and_layers/keyframes/k_frame_0252.png",
+      "bytes": 619275,
+      "sha256": "214fe2651a1453195ebd1066c9194f6602572dc6ad7a868b67820a320c310c7b",
+      "role": "lossless_keyframe_k"
+    },
+    {
+      "path": "keyframes_and_layers/keyframes/o_frame_0000.png",
+      "bytes": 609068,
+      "sha256": "204e009a10d4bc9f8ab59a7bf1ae0b28b19e909e569ab240810530d638d597c5",
+      "role": "lossless_keyframe_o"
+    },
+    {
+      "path": "keyframes_and_layers/keyframes/o_frame_0105.png",
+      "bytes": 612204,
+      "sha256": "892507875f877f3457db70d4c7ad577d085d6a5119518898a18938094eb155ef",
+      "role": "lossless_keyframe_o"
+    },
+    {
+      "path": "keyframes_and_layers/keyframes/o_frame_0234.png",
+      "bytes": 613276,
+      "sha256": "26aa3f01f3dc81c86167c04f7d42825c3a81c1472cc85a721958defd63336573",
+      "role": "lossless_keyframe_o"
+    },
+    {
+      "path": "keyframes_and_layers/keyframes/o_frame_0252.png",
+      "bytes": 612197,
+      "sha256": "6b1da307db4dec7d62cf22c7d114da95575efe4a2b6dde769816b08b04bd9955",
+      "role": "lossless_keyframe_o"
+    },
+    {
+      "path": "keyframes_and_layers/keyframes/p_p_camA_default_t0.0_1080p.png",
+      "bytes": 1152221,
+      "sha256": "a5c05e9cd275e6219643d406b7bf4043adb70ce4bcdfc537d45dc60d7898b545",
+      "role": "lossless_keyframe_p"
+    },
+    {
+      "path": "keyframes_and_layers/keyframes/p_p_camA_default_t3.5_1080p.png",
+      "bytes": 1173120,
+      "sha256": "18acfd45a72704246da6696bc55ba2c7cfc87b2c0a1d0f054033f3d83c168da7",
+      "role": "lossless_keyframe_p"
+    },
+    {
+      "path": "keyframes_and_layers/keyframes/p_p_camA_default_t7.8_1080p.png",
+      "bytes": 1165220,
+      "sha256": "3dfec0ab9ddb7f084b15e155ce2e9624c775045b5cd18aa77997db1e2f92406b",
+      "role": "lossless_keyframe_p"
+    },
+    {
+      "path": "keyframes_and_layers/keyframes/p_p_camA_default_t8.4_1080p.png",
+      "bytes": 1174149,
+      "sha256": "216816574256ec2ee977a96112c2fad2b7c6bbf32c7a984eb6772f65425a8521",
+      "role": "lossless_keyframe_p"
+    },
+    {
+      "path": "keyframes_and_layers/layers_manifest.json",
+      "bytes": 9893,
+      "sha256": "de2dbf27ff557e5e41000c3e36577d97186a96a7aab45b5dec110c236e128406",
+      "role": "web_layers_compositor_manifest"
+    },
+    {
+      "path": "keyframes_and_layers/o/static/fixed_aft_rgba.png",
+      "bytes": 89603,
+      "sha256": "a7f42e062ce0aa4f809fe2833671c51614daef10e23c1c6b38685a5a8df4c91d",
+      "role": "lossless_static_layer_rgba_or_depth16"
+    },
+    {
+      "path": "keyframes_and_layers/o/static/fixed_cowl_rgba.png",
+      "bytes": 19751,
+      "sha256": "3cc6cd6644410d8865ffb10b07934c8dc393cc059061a6b38d58caa8d34c3405",
+      "role": "lossless_static_layer_rgba_or_depth16"
+    },
+    {
+      "path": "keyframes_and_layers/shared_depth/static_fixed_aft_depth16.png",
+      "bytes": 40428,
+      "sha256": "77fd41acee683569511fe4aa6ea3c115a5811707fa3f91580f56e6383fe6ddec",
+      "role": "lossless_static_layer_rgba_or_depth16"
+    },
+    {
+      "path": "keyframes_and_layers/shared_depth/static_fixed_cowl_depth16.png",
+      "bytes": 10473,
+      "sha256": "b1c1cb73d5e3911653d903358ae6a2b9e764a181c6f25dc868af96fb2f0e48ec",
+      "role": "lossless_static_layer_rgba_or_depth16"
+    },
+    {
+      "path": "paint_sources/impasto_bristle_stamps.jpg",
+      "bytes": 428688,
+      "sha256": "fe5f264d3551f1f26bc9557c9e55512d21268c977f47bea667a609a410ecbb0d",
+      "role": "real_oil_impasto_or_bristle_brush_source"
+    },
+    {
+      "path": "paint_sources/impasto_ceramic_sheet.jpg",
+      "bytes": 936691,
+      "sha256": "94700e0fe1655c10d51808c7e7ace12de30d1e779e0c8819095614ba3a1309a2",
+      "role": "real_oil_impasto_or_bristle_brush_source"
+    },
+    {
+      "path": "paint_sources/impasto_graphite_sheet.jpg",
+      "bytes": 1048321,
+      "sha256": "2f5d7803687149c1c8e431f21adcff17fc037c25b75753a41602a0f17e495049",
+      "role": "real_oil_impasto_or_bristle_brush_source"
+    },
+    {
+      "path": "paint_sources/impasto_ochre_sheet.jpg",
+      "bytes": 1129472,
+      "sha256": "7b2f82266b9bce94d1a7c99c448862384914206e144352fc15ab20943581e765",
+      "role": "real_oil_impasto_or_bristle_brush_source"
+    },
+    {
+      "path": "paint_sources/k_static_provenance/k_static_diff_o_to_k_5x.png",
+      "bytes": 105751,
+      "sha256": "911a0cb2d5e904a9e4cf9206a0971333e323f582d9f7753f3e09c463ad0d626a",
+      "role": "k_static_before_mask_strokes_after_provenance"
+    },
+    {
+      "path": "paint_sources/k_static_provenance/k_static_edit_mask.png",
+      "bytes": 19368,
+      "sha256": "5b9413455d4b2e86299c8c619b76c764487efa2ff2fa9867bf7621f84bdd8959",
+      "role": "k_static_before_mask_strokes_after_provenance"
+    },
+    {
+      "path": "paint_sources/k_static_provenance/k_static_k_after.png",
+      "bytes": 444698,
+      "sha256": "e8b68d96a09ab015790c121036fca557f80d7840a4f8c86d5b6b2811ebc071ce",
+      "role": "k_static_before_mask_strokes_after_provenance"
+    },
+    {
+      "path": "paint_sources/k_static_provenance/k_static_layer_rgba.png",
+      "bytes": 102273,
+      "sha256": "fcb6ba769d292886cd848c4f00c1567b32ae63654c0df3f244e13fd4e29b25c6",
+      "role": "k_static_before_mask_strokes_after_provenance"
+    },
+    {
+      "path": "paint_sources/k_static_provenance/k_static_o_before.png",
+      "bytes": 443960,
+      "sha256": "5e3446a1313dba94d835c711071f5dc4dd28bb995c2093e953317cd8f656967d",
+      "role": "k_static_before_mask_strokes_after_provenance"
+    },
+    {
+      "path": "paint_sources/k_static_provenance/k_static_stats.json",
+      "bytes": 321,
+      "sha256": "f40d9cc7223944dd3bdfca4970058850c6dcf3b5693ab38c2919dd550439671c",
+      "role": "k_static_before_mask_strokes_after_provenance"
+    },
+    {
+      "path": "paint_sources/k_static_provenance/k_static_stroke_overlay.png",
+      "bytes": 69341,
+      "sha256": "54e13b8a69acd1040367442a03c4eb697e3b40f349c5a3f201d4006d90fc53b2",
+      "role": "k_static_before_mask_strokes_after_provenance"
+    },
+    {
+      "path": "paint_sources/k_uv_textures/k_ceramic_baseColor.png",
+      "bytes": 1453880,
+      "sha256": "e1fb30e7c5e3b7a8bc31261448caa87a1b4580b9e67d01e23dff5b52f1e853f3",
+      "role": "uv_bound_k_impasto_texture_or_manifest"
+    },
+    {
+      "path": "paint_sources/k_uv_textures/k_ceramic_metallicRoughness.png",
+      "bytes": 226865,
+      "sha256": "c615ba2722145618877d832df1747273d21a8de4d1d707b68d36d9af294486cd",
+      "role": "uv_bound_k_impasto_texture_or_manifest"
+    },
+    {
+      "path": "paint_sources/k_uv_textures/k_ceramic_normal.png",
+      "bytes": 570889,
+      "sha256": "bcc0c58d8815cd79de5388f17e5699732845bdce17c28c2d9d3c4d7689ff0951",
+      "role": "uv_bound_k_impasto_texture_or_manifest"
+    },
+    {
+      "path": "paint_sources/k_uv_textures/k_cowl_ceramic_baseColor.png",
+      "bytes": 1430704,
+      "sha256": "fa4d1ae6f93561933c81e352fcb48852ac2af94d37137e941125bbb680b172bc",
+      "role": "uv_bound_k_impasto_texture_or_manifest"
+    },
+    {
+      "path": "paint_sources/k_uv_textures/k_cowl_ceramic_metallicRoughness.png",
+      "bytes": 239398,
+      "sha256": "c27ccbfe046c3f3a4ff1d09ffd85cf5a84ed7ec9b746ffe6fc796828aa9dd361",
+      "role": "uv_bound_k_impasto_texture_or_manifest"
+    },
+    {
+      "path": "paint_sources/k_uv_textures/k_cowl_ceramic_normal.png",
+      "bytes": 564154,
+      "sha256": "8b39a547435d0cc96cf4d2f16917920772aeaacc691348d8e7d34890129202a5",
+      "role": "uv_bound_k_impasto_texture_or_manifest"
+    },
+    {
+      "path": "paint_sources/k_uv_textures/k_graphite_baseColor.png",
+      "bytes": 1463973,
+      "sha256": "56c2d5eabb3dadd52ae769322af00eda7257e1b3000a0734a40ebad338413efb",
+      "role": "uv_bound_k_impasto_texture_or_manifest"
+    },
+    {
+      "path": "paint_sources/k_uv_textures/k_graphite_metallicRoughness.png",
+      "bytes": 258209,
+      "sha256": "806c95160deacbb95984836db98e46ce2ac0a4e46549b43e6c2399b0214d4a1b",
+      "role": "uv_bound_k_impasto_texture_or_manifest"
+    },
+    {
+      "path": "paint_sources/k_uv_textures/k_graphite_normal.png",
+      "bytes": 432649,
+      "sha256": "9a95689927947e248f55d3a8a114ff6e43f480330f08ca5b57a99a34c687c401",
+      "role": "uv_bound_k_impasto_texture_or_manifest"
+    },
+    {
+      "path": "paint_sources/k_uv_textures/k_ochre_baseColor.png",
+      "bytes": 1568053,
+      "sha256": "f9b02106119ac887199637724d0b182051ca3e92269e15f1e7f166015dd756f9",
+      "role": "uv_bound_k_impasto_texture_or_manifest"
+    },
+    {
+      "path": "paint_sources/k_uv_textures/k_ochre_metallicRoughness.png",
+      "bytes": 264424,
+      "sha256": "6bbf17467aebb3e001bd509b0654d8dd1abf91b8e7edc889ad4566fda0b3b3de",
+      "role": "uv_bound_k_impasto_texture_or_manifest"
+    },
+    {
+      "path": "paint_sources/k_uv_textures/k_ochre_normal.png",
+      "bytes": 574449,
+      "sha256": "04da5c1d4e334bab2038943cda75b19e00a2f1bc49a3407631578d68333aa05f",
+      "role": "uv_bound_k_impasto_texture_or_manifest"
+    },
+    {
+      "path": "paint_sources/k_uv_textures/k_uv_manifest.json",
+      "bytes": 792,
+      "sha256": "b7565d2c7a1670687f7c65475745dd9903f62d1ce839105693f8941ea0d627b3",
+      "role": "uv_bound_k_impasto_texture_or_manifest"
+    },
+    {
+      "path": "paired_input.json",
+      "bytes": 4005,
+      "sha256": "8eeb61bf3dd035a48d20c834c0fed04106e346d44799e2131e655c97eab0fbfc",
+      "role": "paired_06_07_frozen_input_contract"
+    },
+    {
+      "path": "player/index.html",
+      "bytes": 9319,
+      "sha256": "944341bfdfac3e891bfbff918c89d7242fde2147c0268778d73fafb61efbe271",
+      "role": "interactive_pok_web_player_html"
+    },
+    {
+      "path": "player/js/h3_compositor_gl.js",
+      "bytes": 16452,
+      "sha256": "206c4283e2d30d52e5fbe11236022e53c0a90b0828ae8103e1a1dd6ca00cbe7f",
+      "role": "interactive_pok_web_player_js"
+    },
+    {
+      "path": "player/js/h3_p_renderer.js",
+      "bytes": 32569,
+      "sha256": "1611f62deacf79f675dc4307ccba388a4687d8046ade77944ad8ee5e45f8953d",
+      "role": "interactive_pok_web_player_js"
+    },
+    {
+      "path": "player/js/h3_player.js",
+      "bytes": 23987,
+      "sha256": "7facbf06ec8ea863a469b96e4f5030d0074aaab5b5bd683fd175b029bdfc4761",
+      "role": "interactive_pok_web_player_js"
+    },
+    {
+      "path": "scripts/build_k_uv_textures.py",
+      "bytes": 14939,
+      "sha256": "6af5e8530452a648b7d5ea39d081e196c9f0195c64e7520b6ecb0b7d23fbd237",
+      "role": "deterministic_pipeline_script"
+    },
+    {
+      "path": "scripts/compose_layers.py",
+      "bytes": 14892,
+      "sha256": "3f7facab3860c82537f84623ab75740e66bfd2f8d91ea4fbec0ad67fb1fd2854",
+      "role": "deterministic_pipeline_script"
+    },
+    {
+      "path": "scripts/export_web_layers.py",
+      "bytes": 12429,
+      "sha256": "a30a70fec2d6a526dfba671d798ca5a7fc5d27a79c1615f9163f1a516cbf91cc",
+      "role": "deterministic_pipeline_script"
+    },
+    {
+      "path": "scripts/package_h3_eval_v1.py",
+      "bytes": 13042,
+      "sha256": "758d4200f27eb7b115943aa3cccf7d7df447113ef1d45dd847c4fd8ff4fdba51",
+      "role": "deterministic_pipeline_script"
+    },
+    {
+      "path": "scripts/paint_k_static.py",
+      "bytes": 18983,
+      "sha256": "ae64a5d59b70fec7dbe7ca3728bf4e32c169c001329302e1432b3c7469a28e8f",
+      "role": "deterministic_pipeline_script"
+    },
+    {
+      "path": "scripts/render_offline_o.py",
+      "bytes": 40815,
+      "sha256": "ddd55b7fd0ebc1dc4b325a1727e0e76775d3c330baa2cbe11bc85ff4fb85d23f",
+      "role": "deterministic_pipeline_script"
+    },
+    {
+      "path": "scripts/reproduce_p.py",
+      "bytes": 15973,
+      "sha256": "ceff81e855b0cbc6e1fcfcc8d3fb53fe00a739f9413b7d7a6106eef96ce6ee44",
+      "role": "deterministic_pipeline_script"
+    },
+    {
+      "path": "scripts/requirements_locked.txt",
+      "bytes": 274,
+      "sha256": "49311c5a47129855e82d809ac0ee03661d1fed757a1fb0bb08e92e946214e772",
+      "role": "locked_runtime_dependencies"
+    },
+    {
+      "path": "scripts/run_qa_h3.py",
+      "bytes": 36710,
+      "sha256": "c3d549f4856d8e70a737b1302ff34fb1e98499131d1f0cd4ede1d6137798f2ef",
+      "role": "deterministic_pipeline_script"
+    },
+    {
+      "path": "scripts/run_short_clip_gate.py",
+      "bytes": 29796,
+      "sha256": "5b8a35164f844aebef4c8b375d231008ff1bf7a2099fb1f231269002faa7b5d2",
+      "role": "deterministic_pipeline_script"
+    },
+    {
+      "path": "scripts/verify_o_alignment.py",
+      "bytes": 14227,
+      "sha256": "05e627c2b94ecf099a143388ef09093542b7e11dfd0d4fd2b26e15b2fd3c0971",
+      "role": "deterministic_pipeline_script"
+    }
+  ]
+}

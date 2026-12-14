@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <title>H3 Real-Time P Baseline Harness</title>
+  <style>
+    html, body { margin: 0; padding: 0; background: transparent; overflow: hidden; }
+    canvas { display: block; }
+  </style>
+</head>
+<body>
+  <canvas id="p-canvas" width="1280" height="720"></canvas>
+  <script src="../exp_orbit_station_h1/js/station_math.js"></script>
+  <script src="./inputs/station_v1/runtime_js/glb_pbr_loader.js"></script>
+  <script src="./js/h3_p_renderer.js"></script>
+  <script>
+    (async () => {
+      const canvas = document.getElementById('p-canvas');
+      const renderer = new window.H3RealtimePRenderer(canvas);
+      await renderer.init();
+      renderer.render(3.5);
+      window.__pHarness = {
+        renderer,
+        ready: true,
+        setSize(w, h) { renderer.resize(w, h); },
+        setState(s) { return renderer.setState(s); },
+        render(t) { renderer.render(t); return renderer.lastDrawStats; },
+        getTelemetry() { return renderer.getTelemetry(); },
+        readSyncFence() {
+          const gl = renderer.gl;
+          const px = new Uint8Array(4);
+          gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+          return Array.from(px);
+        },
+        dispose() { renderer.dispose(); return renderer.getTelemetry(); }
+      };
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+# Temporary bulky Cycles multi-layer EXR sequences (~6.2 GB) & scratch frames
+# Regenerable via deterministic scripts in tools/ & locked inputs/
+renders/
+__pycache__/
+*.pyc
+.DS_Store

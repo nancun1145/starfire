@@ -1,0 +1,250 @@
+{
+  "schema_version": "1.0.0",
+  "coordinate_system": {
+    "handedness": "right-handed",
+    "world_axes": {
+      "+X": "Starboard / East-tangent in station-local orbital frame",
+      "+Y": "Local Orbital Up (Zenith / Celestial North aligned with station reference plane)",
+      "+Z": "Axial Hub Forward Docking Axis (points obliquely toward Camera A & incoming docking corridor)"
+    },
+    "scale_and_time_compression_notes": {
+      "station_internal_scale": "1:1 metric meters (habitat ring outer diameter 296 m, axial spine length 353 m).",
+      "planet_visual_scale_exaggeration": "Planet radius compressed to R = 3600 m (visual ratio ~1:1770 vs real Earth 6371 km) with 585.4 m ring-to-surface visual gap so both station architectural detail and curved blue-grey planetary limb remain simultaneously legible in one heroic 35 mm frame while preserving exact analytical 3D ray-sphere occlusion.",
+      "shuttle_readability_scale": "Cargo shuttle length 44 m (approx. 1.35x subtle readability scale boost vs realistic 32 m freighter so docking alignment and silhouette read cleanly at 1280x720 and 1920x1080).",
+      "time_compression": "Habitat ring angular velocity set to 2*PI / 10.0 s = 0.62831853 rad/s (6.0 RPM, ~6x-12x visual time compression vs ~0.5-1.0 RPM centrifuge) so a complete 360-degree rotation, ochre-gold segment occlusion passage, and shuttle deceleration docking complete seamlessly inside one 10.0-second deterministic benchmark loop."
+    },
+    "lighting_transform_rule": "All sun vectors are defined strictly in 3D World Space (sun_dir_world). Camera view-space and planet-shader sun vectors MUST be derived via sun_dir_view = R_world_to_view * sun_dir_world; 2D screen-space light directions are strictly forbidden as 3D world light sources."
+  },
+  "cameras": {
+    "camera_A": {
+      "id": "camera_A",
+      "focal_length_mm_35mm_equiv": 35.0,
+      "vertical_fov_deg": 37.8,
+      "aspect_ratio": 1.7777777778,
+      "near_m": 10.0,
+      "far_m": 16000.0,
+      "position_world_m": [
+        -390.0,
+        128.0,
+        540.0
+      ],
+      "target_world_m": [
+        -12.0,
+        -18.0,
+        4.0
+      ],
+      "up_world": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "view_mat4_col_major": [
+        0.8172213,
+        0.1252254,
+        -0.5625548,
+        0.0,
+        -0.0,
+        0.9761086,
+        0.2172831,
+        0.0,
+        0.576324,
+        -0.1775684,
+        0.7976968,
+        0.0,
+        7.5013598,
+        19.7829342,
+        -677.9648701,
+        1.0
+      ],
+      "sun_dir_view_by_preset": {
+        "sun_default": [
+          0.969053,
+          0.24661,
+          0.000378
+        ],
+        "sun_relight_stress": [
+          -0.960667,
+          0.233035,
+          0.151104
+        ]
+      }
+    },
+    "camera_B": {
+      "id": "camera_B",
+      "focal_length_mm_35mm_equiv": 35.0,
+      "vertical_fov_deg": 37.8,
+      "aspect_ratio": 1.7777777778,
+      "near_m": 10.0,
+      "far_m": 16000.0,
+      "position_world_m": [
+        -551.171,
+        128.0,
+        374.046
+      ],
+      "target_world_m": [
+        -12.644,
+        -18.0,
+        -0.345
+      ],
+      "up_world": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "view_mat4_col_major": [
+        0.5708215,
+        0.1784055,
+        -0.8014576,
+        0.0,
+        -0.0,
+        0.9761086,
+        0.2172831,
+        0.0,
+        0.8210742,
+        -0.1240299,
+        0.5571838,
+        0.0,
+        7.5007376,
+        19.7829246,
+        -677.9647898,
+        1.0
+      ],
+      "sun_dir_view_by_preset": {
+        "sun_default": [
+          0.892411,
+          0.317928,
+          -0.320008
+        ],
+        "sun_relight_stress": [
+          -0.869603,
+          0.162912,
+          0.466121
+        ]
+      }
+    }
+  },
+  "lighting": {
+    "default_preset": "sun_default",
+    "presets": {
+      "sun_default": {
+        "label": "默认恒星光向 (Default Starlight — Upper-Right Front)",
+        "sun_dir_world": [
+          0.8226,
+          0.2408,
+          0.515
+        ],
+        "sun_color_linear": [
+          1.0,
+          0.94,
+          0.84
+        ],
+        "sun_intensity": 2.35,
+        "planet_shine_dir_world": [
+          -0.078,
+          -0.942,
+          -0.328
+        ],
+        "planet_shine_intensity": 0.58,
+        "ambient_space_rgb": [
+          0.035,
+          0.048,
+          0.078
+        ]
+      },
+      "sun_relight_stress": {
+        "label": "压力测试 3 换光 (Stress Relight — Upper-Left Aft Cross/Rim)",
+        "sun_dir_world": [
+          -0.8409,
+          0.2603,
+          -0.4745
+        ],
+        "sun_color_linear": [
+          0.96,
+          0.9,
+          0.82
+        ],
+        "sun_intensity": 2.4,
+        "planet_shine_dir_world": [
+          -0.078,
+          -0.942,
+          -0.328
+        ],
+        "planet_shine_intensity": 0.52,
+        "ambient_space_rgb": [
+          0.03,
+          0.044,
+          0.072
+        ]
+      }
+    }
+  },
+  "planet": {
+    "id": "starfire_homeworld_l0",
+    "albedo_land_url": "../assets/maps/planet_albedo_land.webp",
+    "albedo_ocean_url": "../assets/maps/planet_albedo_ocean.webp",
+    "default_habitat": "land",
+    "center_world_m": [
+      -340.0,
+      -4080.0,
+      -1420.0
+    ],
+    "radius_world_m": 3600.0,
+    "min_clearance_to_station_ring_m": 585.4,
+    "axial_tilt_rad": 0.22,
+    "rot_y_fixed_rad": 0.16,
+    "rot_speed_rad_s": 0.036,
+    "l0_overview_params": {
+      "planet_radius_screen_frac": 0.385,
+      "view_w_ref": 640,
+      "view_h_ref": 360,
+      "marker_lon_rad": 0.0,
+      "marker_lat_rad": 0.34,
+      "marker_is_elevator_anchor": false,
+      "marker_note": "Home continent marker from layer0_planet.js is strictly a landing UI beacon, NOT a space elevator or orbital station anchor."
+    },
+    "ocean_mode_color_constraints": {
+      "atmo_halo_rgb": [
+        0.2,
+        0.8,
+        0.98
+      ],
+      "rim_rgb": [
+        0.22,
+        0.84,
+        0.98
+      ],
+      "planet_shine_bounce_rgb": [
+        0.22,
+        0.62,
+        0.82
+      ],
+      "night_city_tint_rgb": [
+        0.18,
+        0.88,
+        0.94
+      ]
+    },
+    "land_mode_color_constraints": {
+      "atmo_halo_rgb": [
+        0.24,
+        0.62,
+        1.0
+      ],
+      "rim_rgb": [
+        0.28,
+        0.68,
+        1.0
+      ],
+      "planet_shine_bounce_rgb": [
+        0.34,
+        0.56,
+        0.82
+      ],
+      "night_city_tint_rgb": [
+        1.0,
+        0.78,
+        0.36
+      ]
+    }
+  }
+}

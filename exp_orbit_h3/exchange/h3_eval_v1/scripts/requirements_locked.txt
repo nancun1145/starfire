@@ -1,0 +1,10 @@
+# Locked runtime versions verified on clean-dir rerun for Experiment 07 (H3)
+python==3.12.16
+numpy==2.5.5
+scipy==1.18.1
+cv2==5.1.0
+PIL==13.0.0
+OpenEXR==3.5.5
+playwright==installed
+# Blender 4.0.2
+# ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers

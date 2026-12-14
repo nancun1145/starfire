@@ -1,0 +1,72 @@
+{
+  "schema_version": "1.0.0",
+  "experiment_id": "07_H3_OFFLINE_IMPASTO_COMPARISON",
+  "paired_with": ["06_H2B_COMPARE", "07_H3_OFFLINE"],
+  "policy": "Read-only inheritance of H1 (ffa1430) spec/concept and H2A (443d8d0) formal geometry, materials, loader, shaders, camera, clock, exposure, and world lights. No new H2B-MV return assets introduced.",
+  "upstream_commits": {
+    "repository": "nancun1145/starfire",
+    "h1_parent_branch": "exp/orbit-station-h1",
+    "h1_parent_commit": "ffa143041e01e9a947411b73df37603da393df59",
+    "h2a_source_branch": "exp/orbit-h2a",
+    "h2a_source_commit": "443d8d039347bc47b483b5efac0e88765240a850"
+  },
+  "verified_hashes": {
+    "exp_orbit_station_h1/station_spec.json": "6ed289413f5c29c13e3946ac4b74f0609c3b20eee0f1cf3f37892d5b52dd9a4b",
+    "exp_orbit_station_h1/assets/concept/concept_art_hero.webp": "336dd0e5e05181120fab0561eb7436dea759a5407ce42e955b685a7c96f557c8",
+    "exp_orbit_h2a/exchange/cowl_v1/freeze.json": "6ea252907e514a5f05ca0e9c7557e25bbc7b36322a757868168fe39400971397",
+    "exp_orbit_h2a/exchange/cowl_v1/cowl.glb": "af4f6fc204e9a0fdd6b6dac0f7602fa11288a4d5090876bb40fa76c5f578b9b3",
+    "exp_orbit_h2a/exchange/station_v1/freeze.json": "c1dc5880db964c17e4d398329b90a51412e6893952f9fbfd0e3c9034f780d382",
+    "exp_orbit_h2a/exchange/station_v1/assets/meshes/hub_fixed_body_formal.glb": "26043dec21ce8265af560768b212d09c11afea04625f97e7d817be0d2cd10f83",
+    "exp_orbit_h2a/exchange/station_v1/assets/meshes/cowl_replaceable_v1.glb": "af4f6fc204e9a0fdd6b6dac0f7602fa11288a4d5090876bb40fa76c5f578b9b3",
+    "exp_orbit_h2a/exchange/station_v1/assets/meshes/habitat_ring_formal.glb": "f4c9e5341847009472b1e21e7078321142797b56274458662c471dd502bedcd9",
+    "exp_orbit_h2a/exchange/station_v1/assets/meshes/cargo_shuttle_formal.glb": "0a9162551e4a2bb30e86f6ec4a97c20dc7722af0e5573d14aabcd306082853ac",
+    "exp_orbit_h2a/exchange/station_v1/assets/meshes/cargo_pod_formal.glb": "9b7f3c9f52c96a36824047d2be4967b4b062783ad5cae25361f3f0a6f9475951",
+    "exp_orbit_h2a/exchange/station_v1/cameras_and_lights.json": "3c1f164fee20fe51969367cfbb73875206bd0c36bbfcf96f87d9a0a27d04c91f",
+    "exp_orbit_h2a/exchange/station_v1/transforms_300f.json": "ef91b95efeac4fc47e6433daf9bc13cf0172f79525ee3a2472488d08b4a005b9"
+  },
+  "conventions": {
+    "coordinate_system": "right-handed, meters, +Y up, +Z forward docking axis (glTF 2.0 / WebGL2)",
+    "blender_axis_mapping": "M_yup_to_zup = Rx(+90 deg): (x, y, z)_gltf -> (x, -z, y)_blender; right-handed det=+1",
+    "color_space": "baseColor/emissive = sRGB; metallicRoughness/normal/f3_brush = Linear; offline O beauty = Scene-Linear EXR -> ACES Filmic sRGB (exposure=1.00)",
+    "time_base": {
+      "duration_s": 10.0,
+      "fps": 30,
+      "loop_frames": 300,
+      "loop_probe_t_s": 10.0
+    },
+    "review_resolutions": [
+      [1280, 720],
+      [1920, 1080]
+    ]
+  },
+  "paired_baseline_P_config": {
+    "camera_id": "camera_A",
+    "sun_preset": "sun_default",
+    "habitat": "land",
+    "cargo_installed": false,
+    "cowl_id": "cowl_replaceable_v1",
+    "cowl_local_to_station_m": [0.0, 0.0, 126.0],
+    "shader_mode": "f3",
+    "f3_mode": 0,
+    "stroke_strength": 0.90,
+    "stroke_scale": 0.026,
+    "normal_strength": 1.35,
+    "exposure": 1.00,
+    "fixed_only_locked_exposure": 1.12,
+    "t5_radiance_cascades": false
+  },
+  "diagnostic_intervals": {
+    "short_gate_clip": {
+      "start_s": 6.5,
+      "end_s": 9.2,
+      "frame_start": 195,
+      "frame_end": 276,
+      "frame_count": 82,
+      "fps": 30,
+      "rationale": "Simultaneously captures (1) ochre maintenance sector passing directly behind foreground fore-hub & cowl occlusion (t=7.0..8.6s, peak crossing t=7.8s) and (2) cargo_shuttle_01 decelerating and sliding into the hollow octagonal forward docking bore (t=6.5..9.1s)."
+    },
+    "hero_stills_s": [0.0, 3.5, 7.8, 8.4],
+    "unified_qa_timestamps_s": [0.0, 2.0, 3.5, 4.0, 6.0, 7.8, 8.0, 10.0],
+    "shuttle_bore_audit_s": [6.5, 7.5, 7.8, 8.0, 8.4, 8.8, 9.1]
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "freeze_json_sha256": "68b69b243f809eb6059433963639c780ef8b8423d7f30dedd5878d725b528131",
+  "exchange_file_count": 92,
+  "exchange_total_bytes": 53888628,
+  "deliverable_zip_path": "/home/antigravity/exp_orbit_h3_deliverable.zip",
+  "deliverable_zip_bytes": 156186233,
+  "deliverable_zip_uncompressed_bytes": 162852952,
+  "deliverable_zip_files": 1953,
+  "deliverable_zip_sha256": "98ef8e2c9bdc979d2590fae4a43fc56effddd91567f8813d82dbced3f99cf164",
+  "clean_dir_rerun": {
+    "passed": true,
+    "elapsed_s": 11.215,
+    "bit_identical_files": [
+      "k_ceramic_baseColor.png",
+      "k_ceramic_normal.png",
+      "k_ceramic_metallicRoughness.png",
+      "k_cowl_ceramic_baseColor.png",
+      "k_graphite_baseColor.png",
+      "k_ochre_baseColor.png"
+    ]
+  }
+}

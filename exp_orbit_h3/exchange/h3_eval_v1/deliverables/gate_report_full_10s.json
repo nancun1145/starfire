@@ -1,0 +1,38 @@
+{
+  "tag": "full_10s",
+  "frame_range": [
+    0,
+    299
+  ],
+  "timings_s": {
+    "k_static_overpaint": 8.394,
+    "compose_o_and_k_frames": 233.86,
+    "encode_o_full_mp4": 10.406,
+    "encode_k_full_mp4": 10.587,
+    "encode_pok_full_3up_mp4": 7.674
+  },
+  "k_static_provenance": {
+    "valid_static_px": 36133,
+    "edited_px_gt2": 21725,
+    "edited_pct_of_static": 60.13,
+    "strokes_placed": {
+      "ceramic_planes": 520,
+      "graphite_structure": 320,
+      "bevel_drybrush": 460,
+      "crevice_umber_glaze": 200,
+      "total": 1500
+    },
+    "mean_abs_diff_u8_on_static": 5.525,
+    "emissive_protected_px": 39
+  },
+  "loop_f0_vs_f300_probe": {
+    "O": {
+      "mae_f0_vs_f300": 0.0,
+      "max_abs": 0
+    },
+    "K": {
+      "mae_f0_vs_f300": 0.0,
+      "max_abs": 0
+    }
+  }
+}

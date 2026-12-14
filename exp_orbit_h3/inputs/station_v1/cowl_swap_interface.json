@@ -1,0 +1,38 @@
+{
+  "schema_version": "1.0.0",
+  "cowl_package_version": "cowl_v1",
+  "cowl_v1_freeze_sha256": "6ea252907e514a5f05ca0e9c7557e25bbc7b36322a757868168fe39400971397",
+  "cowl_v1_zip_sha256": "97429fd1614819a82ec6a9be1bea24944c00ec923780fddc0ae57bb0d563544f",
+  "cowl_glb_sha256": "af4f6fc204e9a0fdd6b6dac0f7602fa11288a4d5090876bb40fa76c5f578b9b3",
+  "fit_json_sha256": "f1c728528220f8eaa102d0b2e74ae2c97c812cd6facbe30a6abfcf0b4b03992b",
+  "local_to_station_translation_m": [
+    0.0,
+    0.0,
+    126.0
+  ],
+  "local_to_station_mat4_col_major": [
+    1,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    126.0,
+    1
+  ],
+  "required_material_slots": [
+    "mat_cowl_ceramic",
+    "mat_cowl_graphite",
+    "mat_cowl_beacon"
+  ],
+  "validator_script": "generators/verify_cowl_fit.py",
+  "swap_instructions": "Mount replacement GLB at [0,0,126.0]m on hub_fixed_body_formal.glb without modifying permanent inner docking barrel (z=115..157.4m, r_face>=14.53m) or side cargo_interface_port ([-24,-14,88]m)."
+}

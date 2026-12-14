@@ -1,0 +1,70 @@
+{
+  "schema_version": "1.0.0",
+  "exchange_id": "cowl_v1",
+  "color_management": {
+    "baseColorTexture": "sRGB (decode to linear in shader via srgbToLin)",
+    "emissiveTexture": "sRGB (decode to linear in shader via srgbToLin)",
+    "metallicRoughnessTexture": "Linear (glTF 2.0: R=AO optional, G=Roughness, B=Metallic; NO sRGB decode)",
+    "normalTexture": "Linear (Tangent-space OpenGL +X right, +Y up, +Z out; NO sRGB decode)"
+  },
+  "cowl_material_slots": [
+    {
+      "slot_index": 0,
+      "name": "mat_cowl_ceramic",
+      "part_id": 101,
+      "role": "Primary matte bone-white ceramic thermal armor plates",
+      "target_roughness_range": [
+        0.62,
+        0.9
+      ],
+      "target_metallic_range": [
+        0.04,
+        0.12
+      ],
+      "palette_hex": "#cbc5b6"
+    },
+    {
+      "slot_index": 1,
+      "name": "mat_cowl_graphite",
+      "part_id": 102,
+      "role": "Brushed dark graphite structural collar, aft mating flange, inner mount wall, mouth lip & bezels",
+      "target_roughness_range": [
+        0.34,
+        0.72
+      ],
+      "target_metallic_range": [
+        0.55,
+        0.88
+      ],
+      "palette_hex": "#3f444d"
+    },
+    {
+      "slot_index": 2,
+      "name": "mat_cowl_beacon",
+      "part_id": 103,
+      "role": "4 outer corner docking alignment beacons (restrained warm amber, NO neon strips)",
+      "target_roughness_range": [
+        0.25,
+        0.4
+      ],
+      "target_metallic_range": [
+        0.08,
+        0.2
+      ],
+      "palette_hex": "#f5cc7a"
+    }
+  ],
+  "fixed_core_part_ids": {
+    "201": "Permanent inner octagonal docking bore liner & mounting drum (z=115..157.4m)",
+    "202": "Permanent interior docking guide rails & recessed docking guide lamps",
+    "203": "Forward pressurized octagonal hub module, ribs, dorsal bridge & blister (z=62..115m)",
+    "204": "Side hollow octagonal cargo_interface_port collar ([-24,-14,88]m)",
+    "205": "Forward open graphite central lattice truss neck (z=24..62m)",
+    "206": "Stationary bearing stator yoke (z=-24..+24m)"
+  },
+  "rules_for_04_replacement": [
+    "Keep exact material slot names (mat_cowl_ceramic, mat_cowl_graphite, mat_cowl_beacon) or document remapping cleanly.",
+    "Keep origin_station_m = [0, 0, 126.0], +Z forward, units = meters, and non-overlapping UV0 in [0,1]^2.",
+    "Do NOT include inner docking liner, rails, lamps, rear hub, cargo port, or cap/seal the docking mouth."
+  ]
+}

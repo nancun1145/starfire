@@ -1,0 +1,59 @@
+{
+  "tag": "clip",
+  "frame_range": [
+    195,
+    276
+  ],
+  "timings_s": {
+    "k_static_overpaint": 9.238,
+    "compose_o_and_k_frames": 8.33,
+    "encode_o_clip_mp4": 3.391,
+    "encode_k_clip_mp4": 3.102,
+    "encode_pok_3up_mp4": 2.813
+  },
+  "k_static_provenance": {
+    "valid_static_px": 36133,
+    "edited_px_gt2": 21725,
+    "edited_pct_of_static": 60.13,
+    "strokes_placed": {
+      "ceramic_planes": 520,
+      "graphite_structure": 320,
+      "bevel_drybrush": 460,
+      "crevice_umber_glaze": 200,
+      "total": 1500
+    },
+    "mean_abs_diff_u8_on_static": 5.525,
+    "emissive_protected_px": 39
+  },
+  "temporal_stability_probe": {
+    "O": {
+      "frames_sampled": 41,
+      "mean_valid_reprojection_ratio": 0.8551,
+      "ochre_reproj_mae_u8": 17.113,
+      "truss_reproj_mae_u8": 16.597,
+      "specular_reproj_mae_u8": 10.665,
+      "shimmer_threshold_u8": 8.5,
+      "t9_triggered": true
+    },
+    "K": {
+      "frames_sampled": 41,
+      "mean_valid_reprojection_ratio": 0.8551,
+      "ochre_reproj_mae_u8": 22.281,
+      "truss_reproj_mae_u8": 13.899,
+      "specular_reproj_mae_u8": 14.256,
+      "shimmer_threshold_u8": 8.5,
+      "t9_triggered": true
+    }
+  },
+  "t9_optional_trial": {
+    "frames": [
+      220,
+      250
+    ],
+    "motion_blur_enabled": false,
+    "thin_line_edge_energy_loss_pct": 6.678,
+    "max_abs_delta_u8": 54.25,
+    "mixed_into_main_POK": false,
+    "verdict": "withdrawn_unnecessary_or_softens_wires"
+  }
+}

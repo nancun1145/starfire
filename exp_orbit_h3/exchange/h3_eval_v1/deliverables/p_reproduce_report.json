@@ -1,0 +1,31 @@
+{
+  "timings_s": {
+    "planet_plates_export": 24.82,
+    "p_clip_82f_render": 121.45,
+    "total": 216.15
+  },
+  "parity_check": {
+    "camA_default_t3.5_1080p_vs_h2a_frozen": {
+      "mae": 0.0,
+      "max_abs": 0,
+      "changed_gt0_px": 0,
+      "changed_gt4_px": 0
+    }
+  },
+  "outputs": {
+    "p_clip_mp4": "deliverables/clip_P_6p5_9p2_720p.mp4"
+  },
+  "renderer_info": {
+    "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+    "glslVersion": "WebGL GLSL ES 3.00 (OpenGL ES GLSL ES 3.0 Chromium)",
+    "vendor": "Google Inc. (Google)",
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "maxTextureSize": 8192
+  },
+  "load_timings_ms": {
+    "shaderCompileMs": 124,
+    "externalTexturesMs": 195.2,
+    "meshesMs": 2677.8,
+    "totalInitMs": 3033.5
+  }
+}
