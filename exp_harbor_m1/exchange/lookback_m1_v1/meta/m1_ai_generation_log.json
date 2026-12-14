@@ -1,0 +1,24 @@
+{
+  "schema": "starfire_m1_ai_generation_log_v1",
+  "generated_at_utc": "2026-12-14T13:39:50.777528+00:00",
+  "total_ai_calls": 1,
+  "accepted_attempt": 1,
+  "rejected_attempts": [],
+  "inputs_order": [
+    "1: layers/m1_static/m1_white_model.png (Cam_M1_Lookback 35mm clay + E0_KeySun shadows)",
+    "2: layers/m1_static/m1_reproj_with_missing_overlay.png (analytical 3D visible reprojection from plate.png [18.12%] + l2_full_s2.webp [48.94%] + magenta missing [9.64%] + cyan grazing [1.57%])",
+    "3: exp_harbor_work_art/assets_ro/ref/l3_coherent_nb3.png (Style E bronze-valley original light/palette/material reference)"
+  ],
+  "raw_generated_resolution": [
+    1344,
+    756
+  ],
+  "standardized_resolution": [
+    1344,
+    756
+  ],
+  "output_path": "/home/antigravity/starfire_harbor_m1/exp_harbor_m1/layers/m1_static/m1_plate.png",
+  "output_sha256": "a2b16b07b4d183516949a690103e0c9f0979d408e913533e87a4c1b0d8b2e299",
+  "machine_wait_sec": 13.0,
+  "human_art_review_status": "UNVERIFIED (self-review only; requires human art/player review)"
+}

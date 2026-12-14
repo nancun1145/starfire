@@ -1,0 +1,7 @@
+{
+  "status": "PASS",
+  "elapsed_s": 6.58,
+  "empty_dir_repro_verified": true,
+  "camera_matrix_exact_match": true,
+  "anchors_15_exact_match": true
+}

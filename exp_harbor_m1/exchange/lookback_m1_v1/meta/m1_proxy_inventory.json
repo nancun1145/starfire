@@ -1,0 +1,757 @@
+{
+  "schema": "starfire_m1_shared_proxy_inventory_v1",
+  "generated_at_utc": "2026-12-14T13:34:13.653892+00:00",
+  "blend_path": "/home/antigravity/starfire_harbor_m1/exp_harbor_m1/scene/scene_m1_shared_proxy.blend",
+  "world_convention": "1:1 identity with Cam_L2 / Cam_L3 / Cam_E0_Work; meters, Z-up, water Z=0.0, jetty deck Z=1.500",
+  "removed_conflicts": [
+    "L2 FG Coarse Wooden Jetty Box (X=[-14.71,-8.89], Y=[102.0,108.5], Z=[2.944,3.344]m -> +1.44..1.84m floating)",
+    "L2 FG Oversized Market Stall (X=[1.82,9.40], Y=[96.0,104.5], Z=[3.774,7.223]m)",
+    "E0_Shore_Quay -95*d_w upstream slab colliding with Bridge Arch 3 (+4.40, 116.16)"
+  ],
+  "proxy_refinements": [
+    "Bridge Pier 1 & Pier 2 bases grounded to Z=-0.50m (fixing +0.25..+0.88m waterline hover)",
+    "Inner Peninsula Harbor (ID=11, formerly floating at Z=+2.29m above water when seen through Arch 2) & Beacon Watchtower (ID=10) bases grounded cleanly to Z=-0.60m",
+    "4 sculptural bridge parapet braziers mounted flush atop exact front/back parapet coping flanking Arch 2",
+    "Left bridge abutment rocky cliff bank added (M1_LeftBank_AbutmentCliff) & river-channel terrain depressed below Z=-2.4m through Arch 1/2/3",
+    "Legacy monolithic ID=7 split into Bridge(7), Beacon(10), InnerHarbor(11), RightVillage(12)",
+    "Calibrated E1/E2 jetty imported verbatim (Deck=23, Fascia=24, NearPiles=25, FarPiles=26, Props=27) + trimmed M1_Shore_Quay(21)"
+  ],
+  "objects": [
+    {
+      "name": "L2_Terrain_Wild",
+      "pass_index": 1,
+      "verts": 54582,
+      "faces": 54013,
+      "world_min": [
+        -207.653,
+        71.103,
+        -86.378
+      ],
+      "world_max": [
+        206.503,
+        518.759,
+        38.204
+      ]
+    },
+    {
+      "name": "M1_LeftBank_AbutmentCliff",
+      "pass_index": 1,
+      "verts": 10,
+      "faces": 7,
+      "world_min": [
+        -56.0,
+        128.0,
+        -1.0
+      ],
+      "world_max": [
+        -27.0,
+        158.0,
+        10.0
+      ]
+    },
+    {
+      "name": "M1_Water_Plane",
+      "pass_index": 2,
+      "verts": 4,
+      "faces": 1,
+      "world_min": [
+        -280.0,
+        20.0,
+        0.0
+      ],
+      "world_max": [
+        220.0,
+        440.0,
+        0.0
+      ]
+    },
+    {
+      "name": "L2_Quarry_Cliff",
+      "pass_index": 3,
+      "verts": 212,
+      "faces": 164,
+      "world_min": [
+        -150.029,
+        280.173,
+        12.234
+      ],
+      "world_max": [
+        -60.571,
+        366.0,
+        40.301
+      ]
+    },
+    {
+      "name": "L2_Farm_Terraces",
+      "pass_index": 4,
+      "verts": 333,
+      "faces": 275,
+      "world_min": [
+        -10.476,
+        204.956,
+        1.205
+      ],
+      "world_max": [
+        53.53,
+        290.5,
+        13.606
+      ]
+    },
+    {
+      "name": "L2_Citadel_Acropolis",
+      "pass_index": 5,
+      "verts": 948,
+      "faces": 712,
+      "world_min": [
+        -59.215,
+        268.0,
+        8.825
+      ],
+      "world_max": [
+        74.508,
+        386.0,
+        36.003
+      ]
+    },
+    {
+      "name": "L2_Foundry_Furnaces",
+      "pass_index": 6,
+      "verts": 136,
+      "faces": 104,
+      "world_min": [
+        -64.79,
+        164.204,
+        4.193
+      ],
+      "world_max": [
+        -16.143,
+        217.0,
+        16.164
+      ]
+    },
+    {
+      "name": "M1_Bridge_Body_Arches",
+      "pass_index": 7,
+      "verts": 568,
+      "faces": 566,
+      "world_min": [
+        -34.072,
+        104.961,
+        -0.5
+      ],
+      "world_max": [
+        21.796,
+        147.786,
+        13.035
+      ]
+    },
+    {
+      "name": "L2_Wonder_SunTemple",
+      "pass_index": 8,
+      "verts": 533,
+      "faces": 429,
+      "world_min": [
+        -28.112,
+        334.691,
+        22.392
+      ],
+      "world_max": [
+        25.653,
+        385.0,
+        53.032
+      ]
+    },
+    {
+      "name": "L2_Bridge_Parapet_Braziers",
+      "pass_index": 9,
+      "verts": 848,
+      "faces": 674,
+      "world_min": [
+        -34.072,
+        105.156,
+        6.693
+      ],
+      "world_max": [
+        21.796,
+        143.934,
+        15.18
+      ]
+    },
+    {
+      "name": "M1_Beacon_Watchtower",
+      "pass_index": 10,
+      "verts": 104,
+      "faces": 78,
+      "world_min": [
+        51.873,
+        198.0,
+        -0.6
+      ],
+      "world_max": [
+        68.318,
+        214.5,
+        17.174
+      ]
+    },
+    {
+      "name": "M1_Inner_Peninsula_Harbor",
+      "pass_index": 11,
+      "verts": 54,
+      "faces": 42,
+      "world_min": [
+        2.302,
+        153.487,
+        -0.6
+      ],
+      "world_max": [
+        27.305,
+        183.445,
+        6.254
+      ]
+    },
+    {
+      "name": "M1_RightBank_Village",
+      "pass_index": 12,
+      "verts": 72,
+      "faces": 52,
+      "world_min": [
+        27.569,
+        122.0,
+        5.616
+      ],
+      "world_max": [
+        53.04,
+        163.5,
+        9.57
+      ]
+    },
+    {
+      "name": "M1_Shore_Quay",
+      "pass_index": 21,
+      "verts": 12,
+      "faces": 8,
+      "world_min": [
+        -29.963,
+        64.841,
+        -0.55
+      ],
+      "world_max": [
+        34.029,
+        116.714,
+        1.465
+      ]
+    },
+    {
+      "name": "E0_Jetty_Deck",
+      "pass_index": 23,
+      "verts": 262,
+      "faces": 188,
+      "world_min": [
+        -16.142,
+        106.305,
+        1.415
+      ],
+      "world_max": [
+        -7.863,
+        114.625,
+        1.5
+      ]
+    },
+    {
+      "name": "E0_Jetty_Fascia",
+      "pass_index": 24,
+      "verts": 80,
+      "faces": 60,
+      "world_min": [
+        -16.142,
+        106.305,
+        1.07
+      ],
+      "world_max": [
+        -7.863,
+        114.761,
+        1.485
+      ]
+    },
+    {
+      "name": "E0_Near_Piles",
+      "pass_index": 25,
+      "verts": 192,
+      "faces": 108,
+      "world_min": [
+        -16.001,
+        108.912,
+        -0.5
+      ],
+      "world_max": [
+        -12.225,
+        112.835,
+        2.076
+      ]
+    },
+    {
+      "name": "E0_Far_Piles",
+      "pass_index": 26,
+      "verts": 192,
+      "faces": 108,
+      "world_min": [
+        -14.023,
+        110.588,
+        -0.5
+      ],
+      "world_max": [
+        -9.763,
+        114.785,
+        2.158
+      ]
+    },
+    {
+      "name": "E0_Occluder_Props",
+      "pass_index": 27,
+      "verts": 336,
+      "faces": 200,
+      "world_min": [
+        -10.356,
+        105.018,
+        1.415
+      ],
+      "world_max": [
+        -1.582,
+        109.729,
+        4.15
+      ]
+    },
+    {
+      "name": "E5_Base_Arm_L",
+      "pass_index": 101,
+      "verts": 218,
+      "faces": 234,
+      "world_min": [
+        -8.86,
+        107.56,
+        2.341
+      ],
+      "world_max": [
+        -8.598,
+        107.816,
+        2.873
+      ]
+    },
+    {
+      "name": "E5_Base_Arm_R",
+      "pass_index": 101,
+      "verts": 218,
+      "faces": 234,
+      "world_min": [
+        -8.558,
+        107.874,
+        2.341
+      ],
+      "world_max": [
+        -8.292,
+        108.133,
+        2.873
+      ]
+    },
+    {
+      "name": "E5_Base_HairBeard",
+      "pass_index": 101,
+      "verts": 464,
+      "faces": 504,
+      "world_min": [
+        -8.63,
+        107.687,
+        2.938
+      ],
+      "world_max": [
+        -8.41,
+        107.9,
+        3.177
+      ]
+    },
+    {
+      "name": "E5_Base_Head",
+      "pass_index": 101,
+      "verts": 566,
+      "faces": 608,
+      "world_min": [
+        -8.627,
+        107.713,
+        2.955
+      ],
+      "world_max": [
+        -8.437,
+        107.899,
+        3.169
+      ]
+    },
+    {
+      "name": "E5_Base_Leg_L",
+      "pass_index": 101,
+      "verts": 222,
+      "faces": 240,
+      "world_min": [
+        -8.729,
+        107.593,
+        1.564
+      ],
+      "world_max": [
+        -8.454,
+        107.821,
+        2.409
+      ]
+    },
+    {
+      "name": "E5_Base_Leg_R",
+      "pass_index": 101,
+      "verts": 222,
+      "faces": 240,
+      "world_min": [
+        -8.661,
+        107.747,
+        1.686
+      ],
+      "world_max": [
+        -8.331,
+        108.119,
+        2.432
+      ]
+    },
+    {
+      "name": "E5_Base_Torso",
+      "pass_index": 101,
+      "verts": 314,
+      "faces": 336,
+      "world_min": [
+        -8.698,
+        107.599,
+        2.275
+      ],
+      "world_max": [
+        -8.328,
+        107.973,
+        3.012
+      ]
+    },
+    {
+      "name": "E5_Mod_BeltAndPouch",
+      "pass_index": 101,
+      "verts": 394,
+      "faces": 366,
+      "world_min": [
+        -8.662,
+        107.528,
+        2.324
+      ],
+      "world_max": [
+        -8.26,
+        107.943,
+        2.526
+      ]
+    },
+    {
+      "name": "E5_Mod_ShoulderCloth",
+      "pass_index": 101,
+      "verts": 422,
+      "faces": 440,
+      "world_min": [
+        -8.658,
+        107.692,
+        2.498
+      ],
+      "world_max": [
+        -8.303,
+        108.007,
+        2.884
+      ]
+    },
+    {
+      "name": "E5_Mod_SleeveCuffs_L",
+      "pass_index": 101,
+      "verts": 164,
+      "faces": 162,
+      "world_min": [
+        -8.788,
+        107.545,
+        2.668
+      ],
+      "world_max": [
+        -8.564,
+        107.719,
+        2.893
+      ]
+    },
+    {
+      "name": "E5_Mod_SleeveCuffs_R",
+      "pass_index": 101,
+      "verts": 164,
+      "faces": 162,
+      "world_min": [
+        -8.447,
+        107.836,
+        2.667
+      ],
+      "world_max": [
+        -8.274,
+        108.063,
+        2.892
+      ]
+    },
+    {
+      "name": "E5_Mod_TunicHem",
+      "pass_index": 101,
+      "verts": 352,
+      "faces": 288,
+      "world_min": [
+        -8.728,
+        107.579,
+        1.977
+      ],
+      "world_max": [
+        -8.33,
+        108.053,
+        2.46
+      ]
+    },
+    {
+      "name": "E5_Mod_TunicUpper",
+      "pass_index": 101,
+      "verts": 257,
+      "faces": 256,
+      "world_min": [
+        -8.714,
+        107.588,
+        2.45
+      ],
+      "world_max": [
+        -8.322,
+        107.987,
+        2.912
+      ]
+    },
+    {
+      "name": "E5_Mod_WorkApron",
+      "pass_index": 101,
+      "verts": 310,
+      "faces": 352,
+      "world_min": [
+        -8.732,
+        107.577,
+        2.075
+      ],
+      "world_max": [
+        -8.315,
+        108.049,
+        2.452
+      ]
+    },
+    {
+      "name": "E5_Base_Foot_L_Heel",
+      "pass_index": 102,
+      "verts": 144,
+      "faces": 182,
+      "world_min": [
+        -8.602,
+        107.566,
+        1.5
+      ],
+      "world_max": [
+        -8.456,
+        107.712,
+        1.588
+      ]
+    },
+    {
+      "name": "E5_Base_Foot_L_Forefoot",
+      "pass_index": 103,
+      "verts": 154,
+      "faces": 192,
+      "world_min": [
+        -8.698,
+        107.645,
+        1.5
+      ],
+      "world_max": [
+        -8.539,
+        107.803,
+        1.57
+      ]
+    },
+    {
+      "name": "E5_Base_Foot_R_Heel",
+      "pass_index": 104,
+      "verts": 144,
+      "faces": 182,
+      "world_min": [
+        -8.494,
+        107.789,
+        1.629
+      ],
+      "world_max": [
+        -8.347,
+        107.935,
+        1.717
+      ]
+    },
+    {
+      "name": "E5_Base_Foot_R_Forefoot",
+      "pass_index": 105,
+      "verts": 154,
+      "faces": 192,
+      "world_min": [
+        -8.59,
+        107.868,
+        1.629
+      ],
+      "world_max": [
+        -8.431,
+        108.026,
+        1.699
+      ]
+    },
+    {
+      "name": "E5_Base_Fingers_L",
+      "pass_index": 106,
+      "verts": 168,
+      "faces": 200,
+      "world_min": [
+        -8.959,
+        107.846,
+        2.313
+      ],
+      "world_max": [
+        -8.886,
+        107.916,
+        2.388
+      ]
+    },
+    {
+      "name": "E5_Base_Palm_L",
+      "pass_index": 106,
+      "verts": 34,
+      "faces": 40,
+      "world_min": [
+        -8.912,
+        107.781,
+        2.312
+      ],
+      "world_max": [
+        -8.819,
+        107.867,
+        2.403
+      ]
+    },
+    {
+      "name": "E5_Base_Thumb_L",
+      "pass_index": 106,
+      "verts": 42,
+      "faces": 50,
+      "world_min": [
+        -8.897,
+        107.803,
+        2.376
+      ],
+      "world_max": [
+        -8.844,
+        107.859,
+        2.411
+      ]
+    },
+    {
+      "name": "E5_Base_Fingers_R",
+      "pass_index": 107,
+      "verts": 168,
+      "faces": 200,
+      "world_min": [
+        -8.664,
+        108.156,
+        2.313
+      ],
+      "world_max": [
+        -8.59,
+        108.226,
+        2.388
+      ]
+    },
+    {
+      "name": "E5_Base_Palm_R",
+      "pass_index": 107,
+      "verts": 34,
+      "faces": 40,
+      "world_min": [
+        -8.611,
+        108.092,
+        2.312
+      ],
+      "world_max": [
+        -8.523,
+        108.183,
+        2.403
+      ]
+    },
+    {
+      "name": "E5_Base_Thumb_R",
+      "pass_index": 107,
+      "verts": 42,
+      "faces": 50,
+      "world_min": [
+        -8.603,
+        108.116,
+        2.376
+      ],
+      "world_max": [
+        -8.546,
+        108.167,
+        2.411
+      ]
+    },
+    {
+      "name": "E0_Wooden_Crate",
+      "pass_index": 201,
+      "verts": 112,
+      "faces": 84,
+      "world_min": [
+        -15.334,
+        113.877,
+        2.07
+      ],
+      "world_max": [
+        -14.7,
+        114.548,
+        2.43
+      ]
+    },
+    {
+      "name": "E0_Hero_Ship",
+      "pass_index": 301,
+      "verts": 40273,
+      "faces": 25937,
+      "world_min": [
+        -22.688,
+        109.474,
+        -0.361
+      ],
+      "world_max": [
+        -12.554,
+        118.458,
+        5.834
+      ]
+    },
+    {
+      "name": "E0_Ship_Bilge_Floor",
+      "pass_index": 301,
+      "verts": 18,
+      "faces": 8,
+      "world_min": [
+        -20.637,
+        111.511,
+        0.025
+      ],
+      "world_max": [
+        -14.609,
+        116.421,
+        0.025
+      ]
+    }
+  ]
+}

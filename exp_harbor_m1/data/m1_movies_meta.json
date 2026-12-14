@@ -1,0 +1,45 @@
+{
+  "schema": "starfire_m1_movies_meta_v1",
+  "generated_at_utc": "2026-12-14T13:56:50.257137+00:00",
+  "elapsed_s": 48.87,
+  "movies": {
+    "m1_720p_unmarked": {
+      "path": "/home/antigravity/starfire_harbor_m1/exp_harbor_m1/movies/m1_lookback_loading_720p_unmarked.mp4",
+      "frames": 105,
+      "fps": 24,
+      "duration_s": 4.375,
+      "resolution": [
+        1280,
+        720
+      ],
+      "bytes": 425048
+    },
+    "m1_1080p_unmarked": {
+      "path": "/home/antigravity/starfire_harbor_m1/exp_harbor_m1/movies/m1_lookback_loading_1080p_unmarked.mp4",
+      "frames": 105,
+      "fps": 24,
+      "duration_s": 4.375,
+      "resolution": [
+        1920,
+        1080
+      ],
+      "bytes": 729633
+    },
+    "dual_cut_1080p_unmarked": {
+      "path": "/home/antigravity/starfire_harbor_m1/exp_harbor_m1/movies/m1_dual_cut_demo_1080p.mp4",
+      "frames": 105,
+      "fps": 24,
+      "duration_s": 4.375,
+      "resolution": [
+        1920,
+        1080
+      ],
+      "bytes": 2237665,
+      "cut_schedule": {
+        "Cam_E0_Work_part1": "f060..f094 (2.50s..3.92s, ship docks at f092)",
+        "Cam_M1_Lookback_mid": "f095..f144 (3.96s..6.00s, carry arrival -> f120 release -> f130 flight -> f136 T7 landing)",
+        "Cam_E0_Work_part2": "f145..f164 (6.04s..6.83s, turnaround & empty return, crate stays on T7 bench)"
+      }
+    }
+  }
+}

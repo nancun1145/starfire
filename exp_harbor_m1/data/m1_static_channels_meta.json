@@ -1,0 +1,80 @@
+{
+  "schema": "starfire_m1_static_channels_meta_v1",
+  "generated_at_utc": "2026-12-14T13:38:18.655611+00:00",
+  "camera": "Cam_M1_Lookback",
+  "hidden_dynamic_objects_confirmed": [
+    "E0_Hero_Ship",
+    "E0_Ship_Bilge_Floor",
+    "E0_Wooden_Crate",
+    "E5_Mod_WorkApron",
+    "E5_Mod_TunicUpper",
+    "E5_Mod_TunicHem",
+    "E5_Mod_SleeveCuffs_R",
+    "E5_Mod_SleeveCuffs_L",
+    "E5_Mod_ShoulderCloth",
+    "E5_Mod_BeltAndPouch",
+    "E5_Base_Torso",
+    "E5_Base_Thumb_R",
+    "E5_Base_Thumb_L",
+    "E5_Base_Palm_R",
+    "E5_Base_Palm_L",
+    "E5_Base_Leg_R",
+    "E5_Base_Leg_L",
+    "E5_Base_Head",
+    "E5_Base_HairBeard",
+    "E5_Base_Foot_R_Heel",
+    "E5_Base_Foot_R_Forefoot",
+    "E5_Base_Foot_L_Heel",
+    "E5_Base_Foot_L_Forefoot",
+    "E5_Base_Fingers_R",
+    "E5_Base_Fingers_L",
+    "E5_Base_Arm_R",
+    "E5_Base_Arm_L",
+    "E2_WorkerRig"
+  ],
+  "timings_s": {
+    "white_model_16spp": 44.03,
+    "geom_and_shadow_0aa": 19.08,
+    "total": 70.51
+  },
+  "depth_range_m": {
+    "min": 31.8546,
+    "max": 469.6604,
+    "valid_px": 795340,
+    "sky_px": 220724
+  },
+  "reprojection_coverage": {
+    "sky_pct": 21.72,
+    "reprojected_from_plate_e0_pct": 18.12,
+    "reprojected_from_l2_pct": 48.94,
+    "grazing_stretch_pct": 1.57,
+    "missing_unseen_pct": 9.64
+  },
+  "mask_pixel_counts": {
+    "water": 277129,
+    "shore_land": 162859,
+    "receiver_deck": 6884,
+    "fg_occluders": 8977,
+    "static_shadow": 57712
+  },
+  "object_id_counts": {
+    "0": 220724,
+    "1": 81676,
+    "2": 277129,
+    "4": 4006,
+    "5": 43945,
+    "6": 5267,
+    "7": 202606,
+    "8": 21849,
+    "9": 40200,
+    "10": 3494,
+    "11": 16803,
+    "12": 1321,
+    "21": 81183,
+    "23": 6884,
+    "24": 2043,
+    "25": 2020,
+    "26": 788,
+    "27": 4126
+  }
+}

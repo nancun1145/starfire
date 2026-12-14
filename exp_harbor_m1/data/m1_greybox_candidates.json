@@ -1,0 +1,303 @@
+[
+  {
+    "id": "Cand_A_LowOblique_35mm",
+    "desc": "低水侧斜回望 35mm（船+栈桥+三拱桥+神殿+烽火塔）",
+    "cam_loc": [
+      -32.5,
+      92.0,
+      6.2
+    ],
+    "target_loc": [
+      -4.5,
+      134.0,
+      8.2
+    ],
+    "lens_mm": 35.0,
+    "yaw_deg": -33.69,
+    "pitch_down_deg": -2.27,
+    "delta_yaw_vs_l3_deg": -28.19,
+    "dist_to_berth_m": 27.72,
+    "worker_height_1344px": 82.0,
+    "proj_sun_temple_dome": [
+      -21.6,
+      196.3,
+      247.5,
+      false
+    ],
+    "proj_beacon_tower": [
+      758.4,
+      335.1,
+      143.0,
+      true
+    ],
+    "proj_arch2_crown": [
+      622.7,
+      316.7,
+      41.8,
+      true
+    ],
+    "proj_arch3_crown": [
+      1228.3,
+      378.7,
+      40.6,
+      true
+    ],
+    "proj_berth_worker": [
+      809.7,
+      610.9,
+      27.7,
+      true
+    ],
+    "image": "/home/antigravity/starfire_harbor_m1/exp_harbor_m1/qa/greybox_candidates/Cand_A_LowOblique_35mm_f120.png"
+  },
+  {
+    "id": "Cand_B_CloseAction_35mm",
+    "desc": "近距动作优先 35mm（人物/木箱更大+主桥孔+神殿）",
+    "cam_loc": [
+      -28.5,
+      95.5,
+      5.6
+    ],
+    "target_loc": [
+      -6.5,
+      130.0,
+      6.8
+    ],
+    "lens_mm": 35.0,
+    "yaw_deg": -32.52,
+    "pitch_down_deg": -1.68,
+    "delta_yaw_vs_l3_deg": -27.02,
+    "dist_to_berth_m": 22.62,
+    "worker_height_1344px": 100.5,
+    "proj_sun_temple_dome": [
+      -10.7,
+      177.0,
+      244.7,
+      false
+    ],
+    "proj_beacon_tower": [
+      775.2,
+      312.3,
+      137.7,
+      true
+    ],
+    "proj_arch2_crown": [
+      593.1,
+      266.3,
+      36.7,
+      true
+    ],
+    "proj_arch3_crown": [
+      1289.6,
+      335.1,
+      35.2,
+      true
+    ],
+    "proj_berth_worker": [
+      787.5,
+      603.7,
+      22.6,
+      true
+    ],
+    "image": "/home/antigravity/starfire_harbor_m1/exp_harbor_m1/qa/greybox_candidates/Cand_B_CloseAction_35mm_f120.png"
+  },
+  {
+    "id": "Cand_C_MidRiver_35mm",
+    "desc": "中河全景 35mm（完整三拱+完整神殿+烽火塔）",
+    "cam_loc": [
+      -31.5,
+      83.5,
+      7.6
+    ],
+    "target_loc": [
+      -1.5,
+      136.0,
+      9.6
+    ],
+    "lens_mm": 35.0,
+    "yaw_deg": -29.74,
+    "pitch_down_deg": -1.89,
+    "delta_yaw_vs_l3_deg": -24.24,
+    "dist_to_berth_m": 34.31,
+    "worker_height_1344px": 66.3,
+    "proj_sun_temple_dome": [
+      78.6,
+      208.1,
+      262.6,
+      true
+    ],
+    "proj_beacon_tower": [
+      796.4,
+      342.6,
+      148.9,
+      true
+    ],
+    "proj_arch2_crown": [
+      570.1,
+      361.6,
+      48.6,
+      true
+    ],
+    "proj_arch3_crown": [
+      1095.3,
+      415.9,
+      46.1,
+      true
+    ],
+    "proj_berth_worker": [
+      662.3,
+      620.7,
+      34.3,
+      true
+    ],
+    "image": "/home/antigravity/starfire_harbor_m1/exp_harbor_m1/qa/greybox_candidates/Cand_C_MidRiver_35mm_f120.png"
+  },
+  {
+    "id": "Cand_D_WestChannel_35mm",
+    "desc": "远西河道大斜角 35mm（与 L3 偏航差 >45°）",
+    "cam_loc": [
+      -38.5,
+      102.5,
+      6.8
+    ],
+    "target_loc": [
+      -4.0,
+      128.0,
+      7.0
+    ],
+    "lens_mm": 35.0,
+    "yaw_deg": -53.53,
+    "pitch_down_deg": -0.27,
+    "delta_yaw_vs_l3_deg": -48.03,
+    "dist_to_berth_m": 25.79,
+    "worker_height_1344px": 88.2,
+    "proj_sun_temple_dome": [
+      -701.2,
+      77.3,
+      185.6,
+      false
+    ],
+    "proj_beacon_tower": [
+      407.6,
+      290.5,
+      136.1,
+      true
+    ],
+    "proj_arch2_crown": [
+      545.0,
+      278.5,
+      37.3,
+      true
+    ],
+    "proj_arch3_crown": [
+      1116.5,
+      353.9,
+      42.6,
+      true
+    ],
+    "proj_berth_worker": [
+      940.1,
+      609.0,
+      25.8,
+      true
+    ],
+    "image": "/home/antigravity/starfire_harbor_m1/exp_harbor_m1/qa/greybox_candidates/Cand_D_WestChannel_35mm_f120.png"
+  },
+  {
+    "id": "Cand_E_CloseWide_28mm",
+    "desc": "焦距取舍对照 28mm（更广角近靠，验透视拉伸）",
+    "cam_loc": [
+      -26.8,
+      96.5,
+      5.2
+    ],
+    "target_loc": [
+      -5.5,
+      132.0,
+      7.8
+    ],
+    "lens_mm": 28.0,
+    "yaw_deg": -30.96,
+    "pitch_down_deg": -3.59,
+    "delta_yaw_vs_l3_deg": -25.46,
+    "dist_to_berth_m": 20.71,
+    "worker_height_1344px": 87.8,
+    "proj_sun_temple_dome": [
+      156.1,
+      252.3,
+      247.5,
+      true
+    ],
+    "proj_beacon_tower": [
+      777.1,
+      356.0,
+      135.8,
+      true
+    ],
+    "proj_arch2_crown": [
+      607.6,
+      306.1,
+      35.2,
+      true
+    ],
+    "proj_arch3_crown": [
+      1198.5,
+      361.6,
+      33.0,
+      true
+    ],
+    "proj_berth_worker": [
+      756.4,
+      587.3,
+      20.7,
+      true
+    ],
+    "image": "/home/antigravity/starfire_harbor_m1/exp_harbor_m1/qa/greybox_candidates/Cand_E_CloseWide_28mm_f120.png"
+  },
+  {
+    "id": "Cand_F_ReverseNW_35mm",
+    "desc": "反例构图·船北回看东南 35mm（验是否丢太阳神殿）",
+    "cam_loc": [
+      -28.0,
+      126.0,
+      7.2
+    ],
+    "target_loc": [
+      -10.5,
+      111.0,
+      2.5
+    ],
+    "lens_mm": 35.0,
+    "yaw_deg": -130.6,
+    "pitch_down_deg": 11.53,
+    "delta_yaw_vs_l3_deg": -125.1,
+    "dist_to_berth_m": 18.86,
+    "worker_height_1344px": 120.5,
+    "proj_sun_temple_dome": null,
+    "proj_beacon_tower": [
+      -16088.0,
+      -1282.9,
+      8.9,
+      false
+    ],
+    "proj_arch2_crown": [
+      -759.7,
+      -193.7,
+      11.4,
+      false
+    ],
+    "proj_arch3_crown": [
+      83.7,
+      85.9,
+      30.3,
+      true
+    ],
+    "proj_berth_worker": [
+      720.2,
+      453.9,
+      18.9,
+      true
+    ],
+    "image": "/home/antigravity/starfire_harbor_m1/exp_harbor_m1/qa/greybox_candidates/Cand_F_ReverseNW_35mm_f120.png"
+  }
+]

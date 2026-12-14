@@ -1,0 +1,1295 @@
+{
+  "schema": "starfire_m1_space_audit_and_anchors_v1",
+  "generated_at_utc": "2026-12-14T13:51:05.150049+00:00",
+  "coordinate_mapping": {
+    "full_city_proxy_to_work_space": "EXACT 1:1 IDENTITY (R=I, t=[0,0,0], s=1.0)",
+    "units_and_axes": "meters, right-handed Blender Z-up; origin (0,0,0) directly below Cam_L2 at water Z=0.0m; calibrated E1/E2 jetty deck Z=1.500m",
+    "why_same_focal_not_same_camera": "Cam_L3 (35mm, [-6,50,17.5], yaw=-5.5°, pitch_down=4.6°), Cam_E0_Work (35mm, [-24.5, 90.0, 10.8], yaw=-23.6294°, pitch_down=20.1054°), and Cam_M1_Lookback (35.0mm, [-36.5, 75.5, 14.8], yaw=-26.0°, pitch_down=7.6°) share 35mm lens but differ dramatically in 3D station, elevation, and sightline!"
+  },
+  "documented_upstream_conflicts": [
+    "Old L2 coarse jetty box floats +1.44..+1.84m above E1/E2 Z=1.500m (J-point error 23.02px in Cam_L3) -> REMOVED & replaced by calibrated E1/E2 jetty.",
+    "Legacy ID=7 merged 16 assemblies (bridge, watchtower, village, inner harbor, floating jetty) -> SPLIT into IDs 7, 10, 11, 12.",
+    "E0_Shore_Quay extended -95*d_w upstream directly through Bridge Arch 3 (+4.40, 116.16) -> TRIMMED to M1_Shore_Quay (ID=21) so Arch 3 remains open water.",
+    "Cam_E0_Work (plate.png) intentionally omitted the 3-arch bridge behind the jetty, painting open river water in the upper half whereas the unified world places Pier 1 & Pier 2 behind the docked ship -> DOCUMENTED HONESTLY; plate.png preserved untouched.",
+    "Bridge Pier 1 & Pier 2 hovered +0.25..+0.88m above Z=0.0 in L2 proxy -> GROUNDED cleanly to Z=-0.50m.",
+    "Inner Peninsula Harbor (ID=11) hovered at Z=+2.29m above water when exposed obliquely through Grand Arch 2 from Cam_M1_Lookback -> GROUNDED cleanly to Z=-0.60m (second-view modeling cost)."
+  ],
+  "unseen_rear_surfaces_design_completion": [
+    "Back/underside of jetty planks & cross-bearers (unseen from Cam_L3/Cam_E0_Work -> structural design completion)",
+    "NW rocky left-bank cliff abutment supporting left bridge end (M1_LeftBank_AbutmentCliff -> design completion)",
+    "Inner underside of 3-arch bridge vaults & rear faces of Pier 1/2 viewed obliquely from Cam_M1_Lookback",
+    "Far-right upper valley hills behind Beacon Tower beyond L2_Terrain_Wild right frustum edge",
+    "Back/west faces of cargo shed & lamp post seen from waterside"
+  ],
+  "anchors": [
+    {
+      "id": "A01_P0_Top",
+      "tier": "near",
+      "role": "primary",
+      "name": "近岸靠泊桩 #0 桩顶",
+      "world_xyz": [
+        -15.8004,
+        112.634,
+        2.0758
+      ],
+      "known_px": {
+        "Cam_L3": [
+          342.0,
+          596.0
+        ],
+        "Cam_E0_Work": [
+          615.57,
+          370.69
+        ]
+      },
+      "source_type": "实测（Exp C / E1 surfaces.json & plate_v1 landmarks.json）",
+      "evidence": "l3_coherent_nb3 与 plate.png 均清晰可见；E1 三角测高锚点",
+      "projections": {
+        "Cam_L2": {
+          "u": 462.2,
+          "v": 678.9,
+          "z_cam_m": 118.37,
+          "in_frame": true
+        },
+        "Cam_L3": {
+          "u": 341.76,
+          "v": 596.16,
+          "z_cam_m": 62.45,
+          "in_frame": true
+        },
+        "Cam_E0_Work": {
+          "u": 615.57,
+          "v": 370.69,
+          "z_cam_m": 25.75,
+          "in_frame": true
+        },
+        "Cam_M1_Lookback": {
+          "u": 740.96,
+          "v": 586.46,
+          "z_cam_m": 43.76,
+          "in_frame": true
+        }
+      },
+      "residuals_vs_known_px": {
+        "Cam_L3": {
+          "known_px": [
+            342.0,
+            596.0
+          ],
+          "proj_px": [
+            341.76,
+            596.16
+          ],
+          "du": -0.24,
+          "dv": 0.16,
+          "euclid_px": 0.29
+        },
+        "Cam_E0_Work": {
+          "known_px": [
+            615.57,
+            370.69
+          ],
+          "proj_px": [
+            615.57,
+            370.69
+          ],
+          "du": 0.0,
+          "dv": 0.0,
+          "euclid_px": 0.0
+        }
+      }
+    },
+    {
+      "id": "A02_P0_Water",
+      "tier": "near",
+      "role": "primary",
+      "name": "近岸靠泊桩 #0 入水点",
+      "world_xyz": [
+        -15.8004,
+        112.634,
+        0.0
+      ],
+      "known_px": {
+        "Cam_L3": [
+          342.0,
+          647.0
+        ],
+        "Cam_E0_Work": [
+          617.08,
+          467.14
+        ]
+      },
+      "source_type": "实测（Exp C / E1 surfaces.json Z=1.50m 校正残差 +8.24px）",
+      "evidence": "E1 Z_deck=1.50m 锁高标定实测水面接触点",
+      "projections": {
+        "Cam_L2": {
+          "u": 462.83,
+          "v": 704.99,
+          "z_cam_m": 118.73,
+          "in_frame": true
+        },
+        "Cam_L3": {
+          "u": 342.63,
+          "v": 638.76,
+          "z_cam_m": 62.61,
+          "in_frame": true
+        },
+        "Cam_E0_Work": {
+          "u": 617.08,
+          "v": 467.14,
+          "z_cam_m": 26.46,
+          "in_frame": true
+        },
+        "Cam_M1_Lookback": {
+          "u": 740.53,
+          "v": 646.22,
+          "z_cam_m": 44.03,
+          "in_frame": true
+        }
+      },
+      "residuals_vs_known_px": {
+        "Cam_L3": {
+          "known_px": [
+            342.0,
+            647.0
+          ],
+          "proj_px": [
+            342.63,
+            638.76
+          ],
+          "du": 0.63,
+          "dv": -8.24,
+          "euclid_px": 8.26
+        },
+        "Cam_E0_Work": {
+          "known_px": [
+            617.08,
+            467.14
+          ],
+          "proj_px": [
+            617.08,
+            467.14
+          ],
+          "du": 0.0,
+          "dv": 0.0,
+          "euclid_px": 0.0
+        }
+      }
+    },
+    {
+      "id": "A03_Jetty_NW",
+      "tier": "near",
+      "role": "primary",
+      "name": "栈桥外端近角 (NW)",
+      "world_xyz": [
+        -16.1424,
+        112.9734,
+        1.5
+      ],
+      "known_px": {
+        "Cam_L3": [
+          341.0,
+          611.0
+        ],
+        "Cam_E0_Work": [
+          593.86,
+          394.86
+        ]
+      },
+      "source_type": "实测（Exp C J点 341,611 & plate_v1 landmarks.json）",
+      "evidence": "栈桥泊位外角，相对旧 L2 悬浮粗盒修正了 23.02 px",
+      "projections": {
+        "Cam_L2": {
+          "u": 458.45,
+          "v": 684.51,
+          "z_cam_m": 118.8,
+          "in_frame": true
+        },
+        "Cam_L3": {
+          "u": 335.83,
+          "v": 606.38,
+          "z_cam_m": 62.8,
+          "in_frame": true
+        },
+        "Cam_E0_Work": {
+          "u": 593.86,
+          "v": 394.86,
+          "z_cam_m": 26.11,
+          "in_frame": true
+        },
+        "Cam_M1_Lookback": {
+          "u": 727.05,
+          "v": 601.72,
+          "z_cam_m": 43.99,
+          "in_frame": true
+        }
+      },
+      "residuals_vs_known_px": {
+        "Cam_L3": {
+          "known_px": [
+            341.0,
+            611.0
+          ],
+          "proj_px": [
+            335.83,
+            606.38
+          ],
+          "du": -5.17,
+          "dv": -4.62,
+          "euclid_px": 6.93
+        },
+        "Cam_E0_Work": {
+          "known_px": [
+            593.86,
+            394.86
+          ],
+          "proj_px": [
+            593.86,
+            394.86
+          ],
+          "du": 0.0,
+          "dv": 0.0,
+          "euclid_px": 0.0
+        }
+      }
+    },
+    {
+      "id": "A04_Jetty_NE",
+      "tier": "near",
+      "role": "primary",
+      "name": "栈桥外端远角 (NE)",
+      "world_xyz": [
+        -13.6878,
+        114.6248,
+        1.5
+      ],
+      "known_px": {
+        "Cam_E0_Work": [
+          673.13,
+          354.01
+        ]
+      },
+      "source_type": "实测（plate_v1 landmarks.json） / Cam_L3 代理推算",
+      "evidence": "泊位外沿远端，定义船舷靠泊线",
+      "projections": {
+        "Cam_L2": {
+          "u": 493.28,
+          "v": 676.64,
+          "z_cam_m": 120.43,
+          "in_frame": true
+        },
+        "Cam_L3": {
+          "u": 391.73,
+          "v": 596.7,
+          "z_cam_m": 64.67,
+          "in_frame": true
+        },
+        "Cam_E0_Work": {
+          "u": 673.13,
+          "v": 354.01,
+          "z_cam_m": 28.45,
+          "in_frame": true
+        },
+        "Cam_M1_Lookback": {
+          "u": 765.64,
+          "v": 579.98,
+          "z_cam_m": 46.53,
+          "in_frame": true
+        }
+      },
+      "residuals_vs_known_px": {
+        "Cam_E0_Work": {
+          "known_px": [
+            673.13,
+            354.01
+          ],
+          "proj_px": [
+            673.13,
+            354.01
+          ],
+          "du": 0.0,
+          "dv": 0.0,
+          "euclid_px": 0.0
+        }
+      }
+    },
+    {
+      "id": "A05_P2_Water_Holdout",
+      "tier": "near",
+      "role": "held_out_validation",
+      "name": "【核验点】近桩 #2 入水点",
+      "world_xyz": [
+        -12.4161,
+        109.1023,
+        0.0
+      ],
+      "known_px": {
+        "Cam_L3": [
+          406.0,
+          658.0
+        ],
+        "Cam_E0_Work": [
+          852.15,
+          507.72
+        ]
+      },
+      "source_type": "实测（未参与 M1 相机拟合，独立留出核验）",
+      "evidence": "靠近岸边木桩入水点，在 Cam_L3 中残差仅 -0.37 px",
+      "projections": {
+        "Cam_L2": {
+          "u": 502.58,
+          "v": 723.2,
+          "z_cam_m": 115.25,
+          "in_frame": true
+        },
+        "Cam_L3": {
+          "u": 406.54,
+          "v": 658.37,
+          "z_cam_m": 59.43,
+          "in_frame": true
+        },
+        "Cam_E0_Work": {
+          "u": 852.15,
+          "v": 507.72,
+          "z_cam_m": 24.7,
+          "in_frame": true
+        },
+        "Cam_M1_Lookback": {
+          "u": 884.85,
+          "v": 663.75,
+          "z_cam_m": 42.36,
+          "in_frame": true
+        }
+      },
+      "residuals_vs_known_px": {
+        "Cam_L3": {
+          "known_px": [
+            406.0,
+            658.0
+          ],
+          "proj_px": [
+            406.54,
+            658.37
+          ],
+          "du": 0.54,
+          "dv": 0.37,
+          "euclid_px": 0.65
+        },
+        "Cam_E0_Work": {
+          "known_px": [
+            852.15,
+            507.72
+          ],
+          "proj_px": [
+            852.15,
+            507.72
+          ],
+          "du": 0.0,
+          "dv": 0.0,
+          "euclid_px": 0.0
+        }
+      }
+    },
+    {
+      "id": "A06_Lamp_Base",
+      "tier": "near",
+      "role": "primary",
+      "name": "岸边灯柱底座",
+      "world_xyz": [
+        -7.5148,
+        105.8885,
+        1.5
+      ],
+      "known_px": {
+        "Cam_E0_Work": [
+          1187.93,
+          455.55
+        ]
+      },
+      "source_type": "实测（plate_v1 landmarks.json） / Cam_L3 见木灯杆",
+      "evidence": "连接石砌码头与木栈桥的固定地标",
+      "projections": {
+        "Cam_L2": {
+          "u": 566.13,
+          "v": 720.88,
+          "z_cam_m": 111.83,
+          "in_frame": true
+        },
+        "Cam_L3": {
+          "u": 513.0,
+          "v": 643.0,
+          "z_cam_m": 56.59,
+          "in_frame": true
+        },
+        "Cam_E0_Work": {
+          "u": 1187.93,
+          "v": 455.55,
+          "z_cam_m": 23.26,
+          "in_frame": true
+        },
+        "Cam_M1_Lookback": {
+          "u": 1073.03,
+          "v": 626.37,
+          "z_cam_m": 41.43,
+          "in_frame": true
+        }
+      },
+      "residuals_vs_known_px": {
+        "Cam_E0_Work": {
+          "known_px": [
+            1187.93,
+            455.55
+          ],
+          "proj_px": [
+            1187.93,
+            455.55
+          ],
+          "du": 0.0,
+          "dv": 0.0,
+          "euclid_px": 0.0
+        }
+      }
+    },
+    {
+      "id": "A07_Arch1_Crown",
+      "tier": "mid",
+      "role": "primary",
+      "name": "三拱桥·左孔 (Arch 1) 拱顶",
+      "world_xyz": [
+        -24.63,
+        135.14,
+        8.35
+      ],
+      "known_px": {
+        "Cam_L2": [
+          396.5,
+          517.0
+        ]
+      },
+      "source_type": "代理推算（fit_proxy_l2.py 收敛对齐中位残差 2.0 px）",
+      "evidence": "三孔石拱桥左孔，E0 作业镜头省略，M1 回望完整可见",
+      "projections": {
+        "Cam_L2": {
+          "u": 394.55,
+          "v": 520.0,
+          "z_cam_m": 139.45,
+          "in_frame": true
+        },
+        "Cam_L3": {
+          "u": 253.25,
+          "v": 416.14,
+          "z_cam_m": 83.43,
+          "in_frame": true
+        },
+        "Cam_E0_Work": {
+          "u": 70.99,
+          "v": -14.79,
+          "z_cam_m": 39.63,
+          "in_frame": false
+        },
+        "Cam_M1_Lookback": {
+          "u": 329.59,
+          "v": 346.92,
+          "z_cam_m": 59.14,
+          "in_frame": true
+        }
+      },
+      "residuals_vs_known_px": {
+        "Cam_L2": {
+          "known_px": [
+            396.5,
+            517.0
+          ],
+          "proj_px": [
+            394.55,
+            520.0
+          ],
+          "du": -1.95,
+          "dv": 3.0,
+          "euclid_px": 3.58
+        }
+      }
+    },
+    {
+      "id": "A08_Arch2_Crown",
+      "tier": "mid",
+      "role": "primary",
+      "name": "三拱桥·主孔 (Arch 2) 拱顶",
+      "world_xyz": [
+        -10.67,
+        127.56,
+        9.8
+      ],
+      "known_px": {
+        "Cam_L2": [
+          546.5,
+          524.0
+        ]
+      },
+      "source_type": "代理推算（fit_proxy_l2.py 收敛对齐中位残差 2.0 px）",
+      "evidence": "16.65m 大主拱孔，M1 回望中直框船桅与内河港湾",
+      "projections": {
+        "Cam_L2": {
+          "u": 544.49,
+          "v": 526.99,
+          "z_cam_m": 131.73,
+          "in_frame": true
+        },
+        "Cam_L3": {
+          "u": 466.8,
+          "v": 403.24,
+          "z_cam_m": 77.13,
+          "in_frame": true
+        },
+        "Cam_E0_Work": {
+          "u": 589.22,
+          "v": -64.06,
+          "z_cam_m": 37.86,
+          "in_frame": false
+        },
+        "Cam_M1_Lookback": {
+          "u": 680.34,
+          "v": 316.28,
+          "z_cam_m": 58.27,
+          "in_frame": true
+        }
+      },
+      "residuals_vs_known_px": {
+        "Cam_L2": {
+          "known_px": [
+            546.5,
+            524.0
+          ],
+          "proj_px": [
+            544.49,
+            526.99
+          ],
+          "du": -2.01,
+          "dv": 2.99,
+          "euclid_px": 3.6
+        }
+      }
+    },
+    {
+      "id": "A09_Arch3_Crown",
+      "tier": "mid",
+      "role": "primary",
+      "name": "三拱桥·右孔 (Arch 3) 拱顶",
+      "world_xyz": [
+        4.4,
+        116.16,
+        7.77
+      ],
+      "known_px": {
+        "Cam_L2": [
+          730.5,
+          589.0
+        ]
+      },
+      "source_type": "代理推算（fit_proxy_l2.py 收敛对齐中位残差 2.0 px）",
+      "evidence": "9.00m 右孔；修剪 M1_Shore_Quay 后保持全通河道",
+      "projections": {
+        "Cam_L2": {
+          "u": 728.59,
+          "v": 592.01,
+          "z_cam_m": 120.85,
+          "in_frame": true
+        },
+        "Cam_L3": {
+          "u": 749.24,
+          "v": 461.56,
+          "z_cam_m": 67.42,
+          "in_frame": true
+        },
+        "Cam_E0_Work": {
+          "u": 1278.48,
+          "v": 21.66,
+          "z_cam_m": 34.43,
+          "in_frame": true
+        },
+        "Cam_M1_Lookback": {
+          "u": 1122.0,
+          "v": 371.88,
+          "z_cam_m": 54.93,
+          "in_frame": true
+        }
+      },
+      "residuals_vs_known_px": {
+        "Cam_L2": {
+          "known_px": [
+            730.5,
+            589.0
+          ],
+          "proj_px": [
+            728.59,
+            592.01
+          ],
+          "du": -1.91,
+          "dv": 3.01,
+          "euclid_px": 3.56
+        }
+      }
+    },
+    {
+      "id": "A10_Pier2_Water",
+      "tier": "mid",
+      "role": "primary",
+      "name": "三拱桥·右主墩 (Pier 2) 迎水脚",
+      "world_xyz": [
+        -1.5,
+        121.3,
+        0.0
+      ],
+      "known_px": {
+        "Cam_L2": [
+          655.0,
+          666.0
+        ]
+      },
+      "source_type": "代理推算 + M1 接地修正（旧代理右缘悬浮 +0.81m）",
+      "evidence": "位于码头右前方河道，M1 已接地至 Z=-0.50m",
+      "projections": {
+        "Cam_L2": {
+          "u": 653.02,
+          "v": 664.52,
+          "z_cam_m": 127.26,
+          "in_frame": true
+        },
+        "Cam_L3": {
+          "u": 629.11,
+          "v": 588.46,
+          "z_cam_m": 72.58,
+          "in_frame": true
+        },
+        "Cam_E0_Work": {
+          "u": 954.99,
+          "v": 281.6,
+          "z_cam_m": 39.3,
+          "in_frame": true
+        },
+        "Cam_M1_Lookback": {
+          "u": 928.02,
+          "v": 539.71,
+          "z_cam_m": 57.97,
+          "in_frame": true
+        }
+      },
+      "residuals_vs_known_px": {
+        "Cam_L2": {
+          "known_px": [
+            655.0,
+            666.0
+          ],
+          "proj_px": [
+            653.02,
+            664.52
+          ],
+          "du": -1.98,
+          "dv": -1.48,
+          "euclid_px": 2.47
+        }
+      }
+    },
+    {
+      "id": "A11_Brazier_B3",
+      "tier": "mid",
+      "role": "primary",
+      "name": "三拱桥·前右火盆 (B3) 盆顶",
+      "world_xyz": [
+        -1.25,
+        124.02,
+        12.01
+      ],
+      "known_px": {
+        "Cam_L2": [
+          658.0,
+          512.0
+        ]
+      },
+      "source_type": "代理推算（fit_proxy_l2.py 火盆坐标 + M1 底座精化）",
+      "evidence": "三拱桥标志性四火盆之一，跨镜头强识别锚点",
+      "projections": {
+        "Cam_L2": {
+          "u": 656.17,
+          "v": 512.34,
+          "z_cam_m": 127.86,
+          "in_frame": true
+        },
+        "Cam_L3": {
+          "u": 629.9,
+          "v": 369.18,
+          "z_cam_m": 74.34,
+          "in_frame": true
+        },
+        "Cam_E0_Work": {
+          "u": 937.84,
+          "v": -145.59,
+          "z_cam_m": 37.6,
+          "in_frame": false
+        },
+        "Cam_M1_Lookback": {
+          "u": 902.45,
+          "v": 265.58,
+          "z_cam_m": 58.91,
+          "in_frame": true
+        }
+      },
+      "residuals_vs_known_px": {
+        "Cam_L2": {
+          "known_px": [
+            658.0,
+            512.0
+          ],
+          "proj_px": [
+            656.17,
+            512.34
+          ],
+          "du": -1.83,
+          "dv": 0.34,
+          "euclid_px": 1.86
+        }
+      }
+    },
+    {
+      "id": "A12_Brazier_B1_Holdout",
+      "tier": "mid",
+      "role": "held_out_validation",
+      "name": "【核验点】三拱桥·前左火盆 (B1) 盆顶",
+      "world_xyz": [
+        -20.08,
+        135.38,
+        12.61
+      ],
+      "known_px": {
+        "Cam_L2": [
+          449.0,
+          461.0
+        ]
+      },
+      "source_type": "代理推算（未参与 M1 相机拟合，独立留出核验）",
+      "evidence": "位于左墩上方栏板，检验桥面斜透视与高度一致性",
+      "projections": {
+        "Cam_L2": {
+          "u": 444.9,
+          "v": 472.7,
+          "z_cam_m": 138.94,
+          "in_frame": true
+        },
+        "Cam_L3": {
+          "u": 325.2,
+          "v": 348.9,
+          "z_cam_m": 83.76,
+          "in_frame": true
+        },
+        "Cam_E0_Work": {
+          "u": 210.56,
+          "v": -163.64,
+          "z_cam_m": 40.08,
+          "in_frame": false
+        },
+        "Cam_M1_Lookback": {
+          "u": 424.42,
+          "v": 250.66,
+          "z_cam_m": 60.77,
+          "in_frame": true
+        }
+      },
+      "residuals_vs_known_px": {
+        "Cam_L2": {
+          "known_px": [
+            449.0,
+            461.0
+          ],
+          "proj_px": [
+            444.9,
+            472.7
+          ],
+          "du": -4.1,
+          "dv": 11.7,
+          "euclid_px": 12.4
+        }
+      }
+    },
+    {
+      "id": "A13_SunTemple_Apex",
+      "tier": "far",
+      "role": "primary",
+      "name": "山顶太阳神殿金顶顶点",
+      "world_xyz": [
+        -5.29,
+        369.5,
+        53.03
+      ],
+      "known_px": {
+        "Cam_L2": [
+          648.7,
+          65.5
+        ]
+      },
+      "source_type": "代理推算（fit_proxy_l2.py wonder 中位残差 1.0 px）",
+      "evidence": "首都最高远景地标，在 Cam_M1_Lookback 左上三分位完整出画",
+      "projections": {
+        "Cam_L2": {
+          "u": 648.62,
+          "v": 66.29,
+          "z_cam_m": 362.52,
+          "in_frame": true
+        },
+        "Cam_L3": {
+          "u": 547.1,
+          "v": 124.14,
+          "z_cam_m": 314.22,
+          "in_frame": true
+        },
+        "Cam_E0_Work": {
+          "u": 142.34,
+          "v": -352.82,
+          "z_cam_m": 233.18,
+          "in_frame": false
+        },
+        "Cam_M1_Lookback": {
+          "u": 184.31,
+          "v": 16.8,
+          "z_cam_m": 270.43,
+          "in_frame": true
+        }
+      },
+      "residuals_vs_known_px": {
+        "Cam_L2": {
+          "known_px": [
+            648.7,
+            65.5
+          ],
+          "proj_px": [
+            648.62,
+            66.29
+          ],
+          "du": -0.08,
+          "dv": 0.79,
+          "euclid_px": 0.79
+        }
+      }
+    },
+    {
+      "id": "A14_Beacon_Top",
+      "tier": "far",
+      "role": "primary",
+      "name": "右岸烽火塔顶角",
+      "world_xyz": [
+        54.6,
+        205.5,
+        17.17
+      ],
+      "known_px": {
+        "Cam_L2": [
+          1085.0,
+          305.0
+        ]
+      },
+      "source_type": "代理推算（从旧 ID=7 独立拆出为 ID=10）",
+      "evidence": "右岸标志性烽火塔，在 Cam_M1_Lookback 右中偏上透过桥面上沿可见",
+      "projections": {
+        "Cam_L2": {
+          "u": 1084.66,
+          "v": 315.39,
+          "z_cam_m": 207.21,
+          "in_frame": true
+        },
+        "Cam_L3": {
+          "u": 1042.17,
+          "v": 275.07,
+          "z_cam_m": 160.1,
+          "in_frame": true
+        },
+        "Cam_E0_Work": {
+          "u": 940.89,
+          "v": -170.63,
+          "z_cam_m": 126.95,
+          "in_frame": false
+        },
+        "Cam_M1_Lookback": {
+          "u": 881.22,
+          "v": 183.01,
+          "z_cam_m": 155.09,
+          "in_frame": true
+        }
+      },
+      "residuals_vs_known_px": {
+        "Cam_L2": {
+          "known_px": [
+            1085.0,
+            305.0
+          ],
+          "proj_px": [
+            1084.66,
+            315.39
+          ],
+          "du": -0.34,
+          "dv": 10.39,
+          "euclid_px": 10.4
+        }
+      }
+    },
+    {
+      "id": "A15_Citadel_Gate_Holdout",
+      "tier": "far",
+      "role": "held_out_validation",
+      "name": "【核验点】卫城中门过梁中心",
+      "world_xyz": [
+        -8.31,
+        311.0,
+        18.25
+      ],
+      "known_px": {
+        "Cam_L2": [
+          628.0,
+          252.0
+        ]
+      },
+      "source_type": "代理推算（未参与 M1 相机拟合，独立留出核验）",
+      "evidence": "卫城中轴入口，验证太阳神殿与卫城台基相对高度",
+      "projections": {
+        "Cam_L2": {
+          "u": 629.59,
+          "v": 238.53,
+          "z_cam_m": 310.93,
+          "in_frame": true
+        },
+        "Cam_L3": {
+          "u": 533.52,
+          "v": 268.57,
+          "z_cam_m": 258.68,
+          "in_frame": true
+        },
+        "Cam_E0_Work": {
+          "u": 173.92,
+          "v": -154.34,
+          "z_cam_m": 193.67,
+          "in_frame": false
+        },
+        "Cam_M1_Lookback": {
+          "u": 212.16,
+          "v": 182.63,
+          "z_cam_m": 221.6,
+          "in_frame": true
+        }
+      },
+      "residuals_vs_known_px": {
+        "Cam_L2": {
+          "known_px": [
+            628.0,
+            252.0
+          ],
+          "proj_px": [
+            629.59,
+            238.53
+          ],
+          "du": 1.59,
+          "dv": -13.47,
+          "euclid_px": 13.56
+        }
+      }
+    }
+  ],
+  "drift_counterexamples": {
+    "wrong_lens_42mm_on_Cam_E0_Work": {
+      "mean_err_px": 33.64,
+      "max_err_px": 104.46,
+      "points": [
+        {
+          "id": "A01_P0_Top",
+          "err_px": 11.26,
+          "bad_px": [
+            604.39,
+            369.33
+          ],
+          "true_px": [
+            615.57,
+            370.69
+          ]
+        },
+        {
+          "id": "A02_P0_Water",
+          "err_px": 20.97,
+          "bad_px": [
+            606.2,
+            485.07
+          ],
+          "true_px": [
+            617.08,
+            467.14
+          ]
+        },
+        {
+          "id": "A03_Jetty_NW",
+          "err_px": 15.91,
+          "bad_px": [
+            578.33,
+            398.33
+          ],
+          "true_px": [
+            593.86,
+            394.86
+          ]
+        },
+        {
+          "id": "A04_Jetty_NE",
+          "err_px": 4.71,
+          "bad_px": [
+            673.46,
+            349.31
+          ],
+          "true_px": [
+            673.13,
+            354.01
+          ]
+        },
+        {
+          "id": "A05_P2_Water_Holdout",
+          "err_px": 44.54,
+          "bad_px": [
+            888.28,
+            533.77
+          ],
+          "true_px": [
+            852.15,
+            507.72
+          ]
+        },
+        {
+          "id": "A06_Lamp_Base",
+          "err_px": 104.46,
+          "bad_px": [
+            1291.22,
+            471.16
+          ],
+          "true_px": [
+            1187.93,
+            455.55
+          ]
+        }
+      ]
+    },
+    "wrong_camera_shift_6m_on_Cam_M1": {
+      "mean_err_px": 157.59,
+      "max_err_px": 229.58,
+      "points": [
+        {
+          "id": "A01_P0_Top",
+          "err_px": 210.47,
+          "bad_px": [
+            530.65,
+            578.27
+          ],
+          "true_px": [
+            740.96,
+            586.46
+          ]
+        },
+        {
+          "id": "A02_P0_Water",
+          "err_px": 209.23,
+          "bad_px": [
+            531.51,
+            636.8
+          ],
+          "true_px": [
+            740.53,
+            646.22
+          ]
+        },
+        {
+          "id": "A03_Jetty_NW",
+          "err_px": 209.11,
+          "bad_px": [
+            518.11,
+            593.23
+          ],
+          "true_px": [
+            727.05,
+            601.72
+          ]
+        },
+        {
+          "id": "A04_Jetty_NE",
+          "err_px": 198.69,
+          "bad_px": [
+            567.1,
+            572.39
+          ],
+          "true_px": [
+            765.64,
+            579.98
+          ]
+        },
+        {
+          "id": "A05_P2_Water_Holdout",
+          "err_px": 220.52,
+          "bad_px": [
+            664.56,
+            653.58
+          ],
+          "true_px": [
+            884.85,
+            663.75
+          ]
+        },
+        {
+          "id": "A06_Lamp_Base",
+          "err_px": 229.58,
+          "bad_px": [
+            843.65,
+            616.82
+          ],
+          "true_px": [
+            1073.03,
+            626.37
+          ]
+        },
+        {
+          "id": "A07_Arch1_Crown",
+          "err_px": 149.94,
+          "bad_px": [
+            179.67,
+            344.63
+          ],
+          "true_px": [
+            329.59,
+            346.92
+          ]
+        },
+        {
+          "id": "A08_Arch2_Crown",
+          "err_px": 157.83,
+          "bad_px": [
+            522.52,
+            314.45
+          ],
+          "true_px": [
+            680.34,
+            316.28
+          ]
+        },
+        {
+          "id": "A09_Arch3_Crown",
+          "err_px": 174.83,
+          "bad_px": [
+            947.19,
+            368.99
+          ],
+          "true_px": [
+            1122.0,
+            371.88
+          ]
+        },
+        {
+          "id": "A10_Pier2_Water",
+          "err_px": 162.72,
+          "bad_px": [
+            765.39,
+            534.25
+          ],
+          "true_px": [
+            928.02,
+            539.71
+          ]
+        },
+        {
+          "id": "A11_Brazier_B3",
+          "err_px": 159.66,
+          "bad_px": [
+            742.79,
+            264.59
+          ],
+          "true_px": [
+            902.45,
+            265.58
+          ]
+        },
+        {
+          "id": "A12_Brazier_B1_Holdout",
+          "err_px": 147.45,
+          "bad_px": [
+            276.97,
+            249.92
+          ],
+          "true_px": [
+            424.42,
+            250.66
+          ]
+        },
+        {
+          "id": "A13_SunTemple_Apex",
+          "err_px": 32.7,
+          "bad_px": [
+            151.62,
+            17.45
+          ],
+          "true_px": [
+            184.31,
+            16.8
+          ]
+        },
+        {
+          "id": "A14_Beacon_Top",
+          "err_px": 61.12,
+          "bad_px": [
+            820.1,
+            183.13
+          ],
+          "true_px": [
+            881.22,
+            183.01
+          ]
+        },
+        {
+          "id": "A15_Citadel_Gate_Holdout",
+          "err_px": 39.98,
+          "bad_px": [
+            172.18,
+            182.72
+          ],
+          "true_px": [
+            212.16,
+            182.63
+          ]
+        }
+      ]
+    },
+    "wrong_pile_and_legacy_box": {
+      "pile0_shifted_1p44m_in_Cam_E0_Work": {
+        "true_px": [
+          615.57,
+          370.69
+        ],
+        "shifted_px": [
+          687.79,
+          375.07
+        ],
+        "err_px": 72.35
+      },
+      "pile0_shifted_1p44m_in_Cam_M1_Lookback": {
+        "true_px": [
+          740.96,
+          586.46
+        ],
+        "shifted_px": [
+          784.13,
+          588.15
+        ],
+        "err_px": 43.2
+      },
+      "legacy_floating_l2_jetty_corner_in_Cam_L3": {
+        "painted_j_px": [
+          341.0,
+          611.0
+        ],
+        "legacy_box_px": [
+          327.82,
+          629.94
+        ],
+        "err_px": 23.07
+      }
+    }
+  }
+}

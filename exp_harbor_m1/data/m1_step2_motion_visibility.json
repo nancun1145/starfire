@@ -1,0 +1,494 @@
+{
+  "schema": "starfire_m1_step2_motion_visibility_v1",
+  "generated_at_utc": "2026-12-14T13:37:04.985833+00:00",
+  "camera": "Cam_M1_Lookback (35.0mm, [-36.5, 75.5, 14.8], yaw=-26.0°, pitch_down=7.6°)",
+  "elapsed_s": 167.99,
+  "screen_direction_continuity": {
+    "Cam_E0_Work_walk_u_start_to_stop": [
+      1077.29,
+      653.47
+    ],
+    "Cam_E0_Work_screen_dir": "right_to_left",
+    "Cam_M1_Lookback_walk_u_start_to_stop": [
+      1011.19,
+      758.1
+    ],
+    "Cam_M1_Lookback_screen_dir": "right_to_left",
+    "preserves_180_degree_rule_no_flip": true
+  },
+  "frames": {
+    "f060": {
+      "frame": 60,
+      "time_sec": 2.5,
+      "crate_phase": "held",
+      "world_positions": {
+        "ship": [
+          -17.555824,
+          114.201619,
+          -0.36
+        ],
+        "worker_pelvis": [
+          -11.903859,
+          111.018982,
+          2.398831
+        ],
+        "crate": [
+          -12.2151,
+          111.3157,
+          2.38
+        ]
+      },
+      "proj_Cam_M1": {
+        "ship": [
+          673.29,
+          650.08,
+          44.72
+        ],
+        "worker_pelvis": [
+          865.74,
+          574.94,
+          43.97
+        ],
+        "crate": [
+          853.01,
+          574.39,
+          44.1
+        ]
+      },
+      "proj_Cam_E0_Work": {
+        "worker_pelvis": [
+          829.81,
+          353.83,
+          25.71
+        ],
+        "crate": [
+          808.51,
+          352.3,
+          25.86
+        ]
+      },
+      "m1_visibility": {
+        "worker_visible_px": 451,
+        "worker_visible_height_1344px": 51,
+        "worker_bbox_px": [
+          852,
+          552,
+          874,
+          602
+        ],
+        "ship_visible_px": 10754,
+        "crate_raw_px": 235,
+        "crate_visible_px": 195,
+        "crate_occluded_by_id_px": {
+          "101": 28,
+          "106": 12
+        }
+      }
+    },
+    "f120": {
+      "frame": 120,
+      "time_sec": 5.0,
+      "crate_phase": "free_flight",
+      "world_positions": {
+        "ship": [
+          -17.623,
+          113.966,
+          -0.36
+        ],
+        "worker_pelvis": [
+          -14.5927,
+          113.5821,
+          2.393
+        ],
+        "crate": [
+          -15.016877,
+          114.212685,
+          2.25
+        ]
+      },
+      "proj_Cam_M1": {
+        "ship": [
+          674.56,
+          652.48,
+          44.48
+        ],
+        "worker_pelvis": [
+          758.33,
+          565.9,
+          45.09
+        ],
+        "crate": [
+          738.68,
+          566.89,
+          45.48
+        ]
+      },
+      "proj_Cam_E0_Work": {
+        "worker_pelvis": [
+          653.26,
+          333.94,
+          26.91
+        ],
+        "crate": [
+          622.9,
+          334.35,
+          27.34
+        ]
+      },
+      "m1_visibility": {
+        "worker_visible_px": 476,
+        "worker_visible_height_1344px": 49,
+        "worker_bbox_px": [
+          738,
+          544,
+          764,
+          592
+        ],
+        "ship_visible_px": 10717,
+        "crate_raw_px": 239,
+        "crate_visible_px": 211,
+        "crate_occluded_by_id_px": {
+          "101": 19,
+          "106": 9
+        }
+      }
+    },
+    "f121": {
+      "frame": 121,
+      "time_sec": 5.0417,
+      "crate_phase": "free_flight",
+      "world_positions": {
+        "ship": [
+          -17.623,
+          113.966,
+          -0.36
+        ],
+        "worker_pelvis": [
+          -14.5927,
+          113.5821,
+          2.393
+        ],
+        "crate": [
+          -15.055252,
+          114.269727,
+          2.277734
+        ]
+      },
+      "proj_Cam_M1": {
+        "ship": [
+          674.56,
+          652.48,
+          44.48
+        ],
+        "worker_pelvis": [
+          758.33,
+          565.9,
+          45.09
+        ],
+        "crate": [
+          736.92,
+          565.84,
+          45.51
+        ]
+      },
+      "proj_Cam_E0_Work": {
+        "worker_pelvis": [
+          653.26,
+          333.94,
+          26.91
+        ],
+        "crate": [
+          620.17,
+          332.54,
+          27.36
+        ]
+      },
+      "m1_visibility": {
+        "worker_visible_px": 480,
+        "worker_visible_height_1344px": 49,
+        "worker_bbox_px": [
+          743,
+          544,
+          764,
+          592
+        ],
+        "ship_visible_px": 10715,
+        "crate_raw_px": 241,
+        "crate_visible_px": 218,
+        "crate_occluded_by_id_px": {
+          "101": 4,
+          "106": 4,
+          "301": 15
+        }
+      }
+    },
+    "f130": {
+      "frame": 130,
+      "time_sec": 5.4167,
+      "crate_phase": "free_flight",
+      "world_positions": {
+        "ship": [
+          -17.623,
+          113.966,
+          -0.36
+        ],
+        "worker_pelvis": [
+          -14.5927,
+          113.5821,
+          2.409705
+        ],
+        "crate": [
+          -15.400634,
+          114.783112,
+          1.760938
+        ]
+      },
+      "proj_Cam_M1": {
+        "ship": [
+          674.56,
+          652.48,
+          44.48
+        ],
+        "worker_pelvis": [
+          758.33,
+          565.43,
+          45.09
+        ],
+        "crate": [
+          721.14,
+          577.72,
+          45.89
+        ]
+      },
+      "proj_Cam_E0_Work": {
+        "worker_pelvis": [
+          653.26,
+          333.17,
+          26.9
+        ],
+        "crate": [
+          596.58,
+          350.74,
+          27.85
+        ]
+      },
+      "m1_visibility": {
+        "worker_visible_px": 452,
+        "worker_visible_height_1344px": 50,
+        "worker_bbox_px": [
+          749,
+          543,
+          764,
+          592
+        ],
+        "ship_visible_px": 10694,
+        "crate_raw_px": 240,
+        "crate_visible_px": 223,
+        "crate_occluded_by_id_px": {
+          "301": 17
+        }
+      }
+    },
+    "f136": {
+      "frame": 136,
+      "time_sec": 5.6667,
+      "crate_phase": "ship_attached",
+      "world_positions": {
+        "ship": [
+          -17.623,
+          113.966,
+          -0.36
+        ],
+        "worker_pelvis": [
+          -14.5927,
+          113.5821,
+          2.424492
+        ],
+        "crate": [
+          -15.6309,
+          115.1254,
+          0.65
+        ]
+      },
+      "proj_Cam_M1": {
+        "ship": [
+          674.56,
+          652.48,
+          44.48
+        ],
+        "worker_pelvis": [
+          758.34,
+          565.02,
+          45.08
+        ],
+        "crate": [
+          710.68,
+          606.54,
+          46.24
+        ]
+      },
+      "proj_Cam_E0_Work": {
+        "worker_pelvis": [
+          653.26,
+          332.49,
+          26.9
+        ],
+        "crate": [
+          582.14,
+          395.73,
+          28.44
+        ]
+      },
+      "m1_visibility": {
+        "worker_visible_px": 425,
+        "worker_visible_height_1344px": 50,
+        "worker_bbox_px": [
+          750,
+          543,
+          764,
+          592
+        ],
+        "ship_visible_px": 10606,
+        "crate_raw_px": 239,
+        "crate_visible_px": 186,
+        "crate_occluded_by_id_px": {
+          "301": 53
+        }
+      }
+    },
+    "f156": {
+      "frame": 156,
+      "time_sec": 6.5,
+      "crate_phase": "ship_attached",
+      "world_positions": {
+        "ship": [
+          -17.623,
+          113.966,
+          -0.36
+        ],
+        "worker_pelvis": [
+          -14.446377,
+          113.442619,
+          2.380898
+        ],
+        "crate": [
+          -15.6309,
+          115.1254,
+          0.65
+        ]
+      },
+      "proj_Cam_M1": {
+        "ship": [
+          674.56,
+          652.48,
+          44.48
+        ],
+        "worker_pelvis": [
+          764.03,
+          566.73,
+          45.03
+        ],
+        "crate": [
+          710.68,
+          606.54,
+          46.24
+        ]
+      },
+      "proj_Cam_E0_Work": {
+        "worker_pelvis": [
+          662.47,
+          335.55,
+          26.85
+        ],
+        "crate": [
+          582.14,
+          395.73,
+          28.44
+        ]
+      },
+      "m1_visibility": {
+        "worker_visible_px": 479,
+        "worker_visible_height_1344px": 48,
+        "worker_bbox_px": [
+          755,
+          545,
+          778,
+          592
+        ],
+        "ship_visible_px": 10606,
+        "crate_raw_px": 239,
+        "crate_visible_px": 186,
+        "crate_occluded_by_id_px": {
+          "301": 53
+        }
+      }
+    },
+    "f204": {
+      "frame": 204,
+      "time_sec": 8.5,
+      "crate_phase": "ship_attached",
+      "world_positions": {
+        "ship": [
+          -17.623,
+          113.966,
+          -0.36
+        ],
+        "worker_pelvis": [
+          -10.943734,
+          110.103745,
+          2.367908
+        ],
+        "crate": [
+          -15.6309,
+          115.1254,
+          0.65
+        ]
+      },
+      "proj_Cam_M1": {
+        "ship": [
+          674.56,
+          652.48,
+          44.48
+        ],
+        "worker_pelvis": [
+          905.4,
+          579.23,
+          43.58
+        ],
+        "crate": [
+          710.68,
+          606.54,
+          46.24
+        ]
+      },
+      "proj_Cam_E0_Work": {
+        "worker_pelvis": [
+          896.8,
+          363.0,
+          25.3
+        ],
+        "crate": [
+          582.14,
+          395.73,
+          28.44
+        ]
+      },
+      "m1_visibility": {
+        "worker_visible_px": 539,
+        "worker_visible_height_1344px": 51,
+        "worker_bbox_px": [
+          891,
+          556,
+          924,
+          606
+        ],
+        "ship_visible_px": 10606,
+        "crate_raw_px": 239,
+        "crate_visible_px": 186,
+        "crate_occluded_by_id_px": {
+          "301": 53
+        }
+      }
+    }
+  }
+}

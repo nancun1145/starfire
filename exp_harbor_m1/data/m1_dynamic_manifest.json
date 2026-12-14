@@ -1,0 +1,1069 @@
+{
+  "schema": "starfire_m1_dynamic_layers_manifest_v1",
+  "generated_at_utc": "2026-12-14T13:48:08.533926+00:00",
+  "camera": "Cam_M1_Lookback",
+  "resolution": [
+    1344,
+    756
+  ],
+  "fps": 24,
+  "depthStepM": 0.003,
+  "zeroReuseOfOldCamera2DLayers": true,
+  "motionSource": {
+    "currentProvider": "exp_harbor_e2 (9dfab1551e51749aeabc5e1f9d73c162f7ff27f9) + exp_harbor_e5 modular worker (41dbe3a21f3f94d7215de690f44ecbf0f21b7f07)",
+    "decoupledUpgradeTarget": "exp_harbor_e6 (motion refinement branch)",
+    "staticPlateAffectedByMotionUpgrade": false,
+    "layersToReRenderOnMotionUpgrade": [
+      "m1_dynamic/worker_rgba",
+      "m1_dynamic/worker_rg16",
+      "m1_dynamic/crate_rgba",
+      "m1_dynamic/crate_rg16",
+      "m1_deck_A_T3_alpha"
+    ],
+    "layersUnchangedIfShipPathFixed": [
+      "m1_static/* (m1_plate.png, depth_m.exr, static_rg16_id.png, masks)",
+      "m1_dynamic/ship_rgba",
+      "m1_dynamic/ship_rg16",
+      "m1_water_V2_rgba"
+    ]
+  },
+  "coverage": {
+    "shortLoadingSegment": [
+      60,
+      164
+    ],
+    "extraKeyframes": [
+      0,
+      30,
+      204,
+      239
+    ],
+    "totalRenderedFrames": 109,
+    "uniqueShipPoses": 35,
+    "uniqueCratePoses": 79,
+    "uniqueWorkerPoses": 109
+  },
+  "roisTopLeftXYWH": {
+    "ship": [
+      508,
+      412,
+      314,
+      324
+    ],
+    "crate": [
+      678,
+      536,
+      354,
+      102
+    ],
+    "worker": [
+      714,
+      518,
+      332,
+      122
+    ],
+    "deck": [
+      692,
+      548,
+      376,
+      132
+    ],
+    "water": [
+      386,
+      408,
+      564,
+      348
+    ]
+  },
+  "timings_sec": {
+    "ship_rgba_and_rg16_s": 31.43,
+    "crate_rgba_and_rg16_s": 9.29,
+    "worker_rgba_and_rg16_s": 27.99,
+    "water_mirror_ao_sunvis_s": 242.3,
+    "deck_t3_shadow_r0_r1_s": 141.93,
+    "total_s": 454.03
+  },
+  "frames": {
+    "f000": {
+      "frame": 0,
+      "time_sec": 0.0,
+      "shipAssetFrame": 0,
+      "crateAssetFrame": 0,
+      "workerAssetFrame": 0,
+      "waterAssetFrame": 0,
+      "deckShadowAssetFrame": 0
+    },
+    "f030": {
+      "frame": 30,
+      "time_sec": 1.25,
+      "shipAssetFrame": 30,
+      "crateAssetFrame": 30,
+      "workerAssetFrame": 30,
+      "waterAssetFrame": 30,
+      "deckShadowAssetFrame": 30
+    },
+    "f060": {
+      "frame": 60,
+      "time_sec": 2.5,
+      "shipAssetFrame": 60,
+      "crateAssetFrame": 60,
+      "workerAssetFrame": 60,
+      "waterAssetFrame": 60,
+      "deckShadowAssetFrame": 60
+    },
+    "f061": {
+      "frame": 61,
+      "time_sec": 2.5417,
+      "shipAssetFrame": 61,
+      "crateAssetFrame": 61,
+      "workerAssetFrame": 61,
+      "waterAssetFrame": 61,
+      "deckShadowAssetFrame": 61
+    },
+    "f062": {
+      "frame": 62,
+      "time_sec": 2.5833,
+      "shipAssetFrame": 62,
+      "crateAssetFrame": 62,
+      "workerAssetFrame": 62,
+      "waterAssetFrame": 62,
+      "deckShadowAssetFrame": 62
+    },
+    "f063": {
+      "frame": 63,
+      "time_sec": 2.625,
+      "shipAssetFrame": 63,
+      "crateAssetFrame": 63,
+      "workerAssetFrame": 63,
+      "waterAssetFrame": 63,
+      "deckShadowAssetFrame": 63
+    },
+    "f064": {
+      "frame": 64,
+      "time_sec": 2.6667,
+      "shipAssetFrame": 64,
+      "crateAssetFrame": 64,
+      "workerAssetFrame": 64,
+      "waterAssetFrame": 64,
+      "deckShadowAssetFrame": 64
+    },
+    "f065": {
+      "frame": 65,
+      "time_sec": 2.7083,
+      "shipAssetFrame": 65,
+      "crateAssetFrame": 65,
+      "workerAssetFrame": 65,
+      "waterAssetFrame": 65,
+      "deckShadowAssetFrame": 65
+    },
+    "f066": {
+      "frame": 66,
+      "time_sec": 2.75,
+      "shipAssetFrame": 66,
+      "crateAssetFrame": 66,
+      "workerAssetFrame": 66,
+      "waterAssetFrame": 66,
+      "deckShadowAssetFrame": 66
+    },
+    "f067": {
+      "frame": 67,
+      "time_sec": 2.7917,
+      "shipAssetFrame": 67,
+      "crateAssetFrame": 67,
+      "workerAssetFrame": 67,
+      "waterAssetFrame": 67,
+      "deckShadowAssetFrame": 67
+    },
+    "f068": {
+      "frame": 68,
+      "time_sec": 2.8333,
+      "shipAssetFrame": 68,
+      "crateAssetFrame": 68,
+      "workerAssetFrame": 68,
+      "waterAssetFrame": 68,
+      "deckShadowAssetFrame": 68
+    },
+    "f069": {
+      "frame": 69,
+      "time_sec": 2.875,
+      "shipAssetFrame": 69,
+      "crateAssetFrame": 69,
+      "workerAssetFrame": 69,
+      "waterAssetFrame": 69,
+      "deckShadowAssetFrame": 69
+    },
+    "f070": {
+      "frame": 70,
+      "time_sec": 2.9167,
+      "shipAssetFrame": 70,
+      "crateAssetFrame": 70,
+      "workerAssetFrame": 70,
+      "waterAssetFrame": 70,
+      "deckShadowAssetFrame": 70
+    },
+    "f071": {
+      "frame": 71,
+      "time_sec": 2.9583,
+      "shipAssetFrame": 71,
+      "crateAssetFrame": 71,
+      "workerAssetFrame": 71,
+      "waterAssetFrame": 71,
+      "deckShadowAssetFrame": 71
+    },
+    "f072": {
+      "frame": 72,
+      "time_sec": 3.0,
+      "shipAssetFrame": 72,
+      "crateAssetFrame": 72,
+      "workerAssetFrame": 72,
+      "waterAssetFrame": 72,
+      "deckShadowAssetFrame": 72
+    },
+    "f073": {
+      "frame": 73,
+      "time_sec": 3.0417,
+      "shipAssetFrame": 73,
+      "crateAssetFrame": 73,
+      "workerAssetFrame": 73,
+      "waterAssetFrame": 73,
+      "deckShadowAssetFrame": 73
+    },
+    "f074": {
+      "frame": 74,
+      "time_sec": 3.0833,
+      "shipAssetFrame": 74,
+      "crateAssetFrame": 74,
+      "workerAssetFrame": 74,
+      "waterAssetFrame": 74,
+      "deckShadowAssetFrame": 74
+    },
+    "f075": {
+      "frame": 75,
+      "time_sec": 3.125,
+      "shipAssetFrame": 75,
+      "crateAssetFrame": 75,
+      "workerAssetFrame": 75,
+      "waterAssetFrame": 75,
+      "deckShadowAssetFrame": 75
+    },
+    "f076": {
+      "frame": 76,
+      "time_sec": 3.1667,
+      "shipAssetFrame": 76,
+      "crateAssetFrame": 76,
+      "workerAssetFrame": 76,
+      "waterAssetFrame": 76,
+      "deckShadowAssetFrame": 76
+    },
+    "f077": {
+      "frame": 77,
+      "time_sec": 3.2083,
+      "shipAssetFrame": 77,
+      "crateAssetFrame": 77,
+      "workerAssetFrame": 77,
+      "waterAssetFrame": 77,
+      "deckShadowAssetFrame": 77
+    },
+    "f078": {
+      "frame": 78,
+      "time_sec": 3.25,
+      "shipAssetFrame": 78,
+      "crateAssetFrame": 78,
+      "workerAssetFrame": 78,
+      "waterAssetFrame": 78,
+      "deckShadowAssetFrame": 78
+    },
+    "f079": {
+      "frame": 79,
+      "time_sec": 3.2917,
+      "shipAssetFrame": 79,
+      "crateAssetFrame": 79,
+      "workerAssetFrame": 79,
+      "waterAssetFrame": 79,
+      "deckShadowAssetFrame": 79
+    },
+    "f080": {
+      "frame": 80,
+      "time_sec": 3.3333,
+      "shipAssetFrame": 80,
+      "crateAssetFrame": 80,
+      "workerAssetFrame": 80,
+      "waterAssetFrame": 80,
+      "deckShadowAssetFrame": 80
+    },
+    "f081": {
+      "frame": 81,
+      "time_sec": 3.375,
+      "shipAssetFrame": 81,
+      "crateAssetFrame": 81,
+      "workerAssetFrame": 81,
+      "waterAssetFrame": 81,
+      "deckShadowAssetFrame": 81
+    },
+    "f082": {
+      "frame": 82,
+      "time_sec": 3.4167,
+      "shipAssetFrame": 82,
+      "crateAssetFrame": 82,
+      "workerAssetFrame": 82,
+      "waterAssetFrame": 82,
+      "deckShadowAssetFrame": 82
+    },
+    "f083": {
+      "frame": 83,
+      "time_sec": 3.4583,
+      "shipAssetFrame": 83,
+      "crateAssetFrame": 83,
+      "workerAssetFrame": 83,
+      "waterAssetFrame": 83,
+      "deckShadowAssetFrame": 83
+    },
+    "f084": {
+      "frame": 84,
+      "time_sec": 3.5,
+      "shipAssetFrame": 84,
+      "crateAssetFrame": 84,
+      "workerAssetFrame": 84,
+      "waterAssetFrame": 84,
+      "deckShadowAssetFrame": 84
+    },
+    "f085": {
+      "frame": 85,
+      "time_sec": 3.5417,
+      "shipAssetFrame": 85,
+      "crateAssetFrame": 85,
+      "workerAssetFrame": 85,
+      "waterAssetFrame": 85,
+      "deckShadowAssetFrame": 85
+    },
+    "f086": {
+      "frame": 86,
+      "time_sec": 3.5833,
+      "shipAssetFrame": 86,
+      "crateAssetFrame": 86,
+      "workerAssetFrame": 86,
+      "waterAssetFrame": 86,
+      "deckShadowAssetFrame": 86
+    },
+    "f087": {
+      "frame": 87,
+      "time_sec": 3.625,
+      "shipAssetFrame": 87,
+      "crateAssetFrame": 87,
+      "workerAssetFrame": 87,
+      "waterAssetFrame": 87,
+      "deckShadowAssetFrame": 87
+    },
+    "f088": {
+      "frame": 88,
+      "time_sec": 3.6667,
+      "shipAssetFrame": 88,
+      "crateAssetFrame": 88,
+      "workerAssetFrame": 88,
+      "waterAssetFrame": 88,
+      "deckShadowAssetFrame": 88
+    },
+    "f089": {
+      "frame": 89,
+      "time_sec": 3.7083,
+      "shipAssetFrame": 89,
+      "crateAssetFrame": 89,
+      "workerAssetFrame": 89,
+      "waterAssetFrame": 89,
+      "deckShadowAssetFrame": 89
+    },
+    "f090": {
+      "frame": 90,
+      "time_sec": 3.75,
+      "shipAssetFrame": 90,
+      "crateAssetFrame": 90,
+      "workerAssetFrame": 90,
+      "waterAssetFrame": 90,
+      "deckShadowAssetFrame": 90
+    },
+    "f091": {
+      "frame": 91,
+      "time_sec": 3.7917,
+      "shipAssetFrame": 91,
+      "crateAssetFrame": 91,
+      "workerAssetFrame": 91,
+      "waterAssetFrame": 91,
+      "deckShadowAssetFrame": 91
+    },
+    "f092": {
+      "frame": 92,
+      "time_sec": 3.8333,
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 92,
+      "workerAssetFrame": 92,
+      "waterAssetFrame": 92,
+      "deckShadowAssetFrame": 92
+    },
+    "f093": {
+      "frame": 93,
+      "time_sec": 3.875,
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 93,
+      "workerAssetFrame": 93,
+      "waterAssetFrame": 92,
+      "deckShadowAssetFrame": 93
+    },
+    "f094": {
+      "frame": 94,
+      "time_sec": 3.9167,
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 94,
+      "workerAssetFrame": 94,
+      "waterAssetFrame": 92,
+      "deckShadowAssetFrame": 94
+    },
+    "f095": {
+      "frame": 95,
+      "time_sec": 3.9583,
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 95,
+      "workerAssetFrame": 95,
+      "waterAssetFrame": 92,
+      "deckShadowAssetFrame": 95
+    },
+    "f096": {
+      "frame": 96,
+      "time_sec": 4.0,
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 96,
+      "workerAssetFrame": 96,
+      "waterAssetFrame": 92,
+      "deckShadowAssetFrame": 96
+    },
+    "f097": {
+      "frame": 97,
+      "time_sec": 4.0417,
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 97,
+      "workerAssetFrame": 97,
+      "waterAssetFrame": 92,
+      "deckShadowAssetFrame": 97
+    },
+    "f098": {
+      "frame": 98,
+      "time_sec": 4.0833,
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 98,
+      "workerAssetFrame": 98,
+      "waterAssetFrame": 92,
+      "deckShadowAssetFrame": 98
+    },
+    "f099": {
+      "frame": 99,
+      "time_sec": 4.125,
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 99,
+      "workerAssetFrame": 99,
+      "waterAssetFrame": 92,
+      "deckShadowAssetFrame": 99
+    },
+    "f100": {
+      "frame": 100,
+      "time_sec": 4.1667,
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 100,
+      "workerAssetFrame": 100,
+      "waterAssetFrame": 92,
+      "deckShadowAssetFrame": 100
+    },
+    "f101": {
+      "frame": 101,
+      "time_sec": 4.2083,
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 101,
+      "workerAssetFrame": 101,
+      "waterAssetFrame": 92,
+      "deckShadowAssetFrame": 101
+    },
+    "f102": {
+      "frame": 102,
+      "time_sec": 4.25,
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 102,
+      "workerAssetFrame": 102,
+      "waterAssetFrame": 92,
+      "deckShadowAssetFrame": 102
+    },
+    "f103": {
+      "frame": 103,
+      "time_sec": 4.2917,
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 103,
+      "workerAssetFrame": 103,
+      "waterAssetFrame": 92,
+      "deckShadowAssetFrame": 103
+    },
+    "f104": {
+      "frame": 104,
+      "time_sec": 4.3333,
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 104,
+      "workerAssetFrame": 104,
+      "waterAssetFrame": 92,
+      "deckShadowAssetFrame": 104
+    },
+    "f105": {
+      "frame": 105,
+      "time_sec": 4.375,
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 105,
+      "workerAssetFrame": 105,
+      "waterAssetFrame": 92,
+      "deckShadowAssetFrame": 105
+    },
+    "f106": {
+      "frame": 106,
+      "time_sec": 4.4167,
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 106,
+      "workerAssetFrame": 106,
+      "waterAssetFrame": 92,
+      "deckShadowAssetFrame": 106
+    },
+    "f107": {
+      "frame": 107,
+      "time_sec": 4.4583,
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 107,
+      "workerAssetFrame": 107,
+      "waterAssetFrame": 92,
+      "deckShadowAssetFrame": 107
+    },
+    "f108": {
+      "frame": 108,
+      "time_sec": 4.5,
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 108,
+      "workerAssetFrame": 108,
+      "waterAssetFrame": 92,
+      "deckShadowAssetFrame": 108
+    },
+    "f109": {
+      "frame": 109,
+      "time_sec": 4.5417,
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 109,
+      "workerAssetFrame": 109,
+      "waterAssetFrame": 92,
+      "deckShadowAssetFrame": 109
+    },
+    "f110": {
+      "frame": 110,
+      "time_sec": 4.5833,
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 110,
+      "workerAssetFrame": 110,
+      "waterAssetFrame": 92,
+      "deckShadowAssetFrame": 110
+    },
+    "f111": {
+      "frame": 111,
+      "time_sec": 4.625,
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 111,
+      "workerAssetFrame": 111,
+      "waterAssetFrame": 92,
+      "deckShadowAssetFrame": 111
+    },
+    "f112": {
+      "frame": 112,
+      "time_sec": 4.6667,
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 112,
+      "workerAssetFrame": 112,
+      "waterAssetFrame": 92,
+      "deckShadowAssetFrame": 112
+    },
+    "f113": {
+      "frame": 113,
+      "time_sec": 4.7083,
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 113,
+      "workerAssetFrame": 113,
+      "waterAssetFrame": 92,
+      "deckShadowAssetFrame": 113
+    },
+    "f114": {
+      "frame": 114,
+      "time_sec": 4.75,
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 114,
+      "workerAssetFrame": 114,
+      "waterAssetFrame": 92,
+      "deckShadowAssetFrame": 114
+    },
+    "f115": {
+      "frame": 115,
+      "time_sec": 4.7917,
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 115,
+      "workerAssetFrame": 115,
+      "waterAssetFrame": 92,
+      "deckShadowAssetFrame": 115
+    },
+    "f116": {
+      "frame": 116,
+      "time_sec": 4.8333,
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 116,
+      "workerAssetFrame": 116,
+      "waterAssetFrame": 92,
+      "deckShadowAssetFrame": 116
+    },
+    "f117": {
+      "frame": 117,
+      "time_sec": 4.875,
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 117,
+      "workerAssetFrame": 117,
+      "waterAssetFrame": 92,
+      "deckShadowAssetFrame": 117
+    },
+    "f118": {
+      "frame": 118,
+      "time_sec": 4.9167,
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 118,
+      "workerAssetFrame": 118,
+      "waterAssetFrame": 92,
+      "deckShadowAssetFrame": 118
+    },
+    "f119": {
+      "frame": 119,
+      "time_sec": 4.9583,
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 119,
+      "workerAssetFrame": 119,
+      "waterAssetFrame": 92,
+      "deckShadowAssetFrame": 119
+    },
+    "f120": {
+      "frame": 120,
+      "time_sec": 5.0,
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 120,
+      "workerAssetFrame": 120,
+      "waterAssetFrame": 92,
+      "deckShadowAssetFrame": 120
+    },
+    "f121": {
+      "frame": 121,
+      "time_sec": 5.0417,
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 121,
+      "workerAssetFrame": 121,
+      "waterAssetFrame": 92,
+      "deckShadowAssetFrame": 121
+    },
+    "f122": {
+      "frame": 122,
+      "time_sec": 5.0833,
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 122,
+      "workerAssetFrame": 122,
+      "waterAssetFrame": 92,
+      "deckShadowAssetFrame": 122
+    },
+    "f123": {
+      "frame": 123,
+      "time_sec": 5.125,
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 123,
+      "workerAssetFrame": 123,
+      "waterAssetFrame": 92,
+      "deckShadowAssetFrame": 123
+    },
+    "f124": {
+      "frame": 124,
+      "time_sec": 5.1667,
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 124,
+      "workerAssetFrame": 124,
+      "waterAssetFrame": 92,
+      "deckShadowAssetFrame": 124
+    },
+    "f125": {
+      "frame": 125,
+      "time_sec": 5.2083,
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 125,
+      "workerAssetFrame": 125,
+      "waterAssetFrame": 92,
+      "deckShadowAssetFrame": 125
+    },
+    "f126": {
+      "frame": 126,
+      "time_sec": 5.25,
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 126,
+      "workerAssetFrame": 126,
+      "waterAssetFrame": 92,
+      "deckShadowAssetFrame": 126
+    },
+    "f127": {
+      "frame": 127,
+      "time_sec": 5.2917,
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 127,
+      "workerAssetFrame": 127,
+      "waterAssetFrame": 92,
+      "deckShadowAssetFrame": 127
+    },
+    "f128": {
+      "frame": 128,
+      "time_sec": 5.3333,
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 128,
+      "workerAssetFrame": 128,
+      "waterAssetFrame": 92,
+      "deckShadowAssetFrame": 128
+    },
+    "f129": {
+      "frame": 129,
+      "time_sec": 5.375,
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 129,
+      "workerAssetFrame": 129,
+      "waterAssetFrame": 92,
+      "deckShadowAssetFrame": 129
+    },
+    "f130": {
+      "frame": 130,
+      "time_sec": 5.4167,
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 130,
+      "workerAssetFrame": 130,
+      "waterAssetFrame": 92,
+      "deckShadowAssetFrame": 130
+    },
+    "f131": {
+      "frame": 131,
+      "time_sec": 5.4583,
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 131,
+      "workerAssetFrame": 131,
+      "waterAssetFrame": 92,
+      "deckShadowAssetFrame": 131
+    },
+    "f132": {
+      "frame": 132,
+      "time_sec": 5.5,
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 132,
+      "workerAssetFrame": 132,
+      "waterAssetFrame": 92,
+      "deckShadowAssetFrame": 132
+    },
+    "f133": {
+      "frame": 133,
+      "time_sec": 5.5417,
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 133,
+      "workerAssetFrame": 133,
+      "waterAssetFrame": 92,
+      "deckShadowAssetFrame": 133
+    },
+    "f134": {
+      "frame": 134,
+      "time_sec": 5.5833,
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 134,
+      "workerAssetFrame": 134,
+      "waterAssetFrame": 92,
+      "deckShadowAssetFrame": 134
+    },
+    "f135": {
+      "frame": 135,
+      "time_sec": 5.625,
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 135,
+      "workerAssetFrame": 135,
+      "waterAssetFrame": 92,
+      "deckShadowAssetFrame": 135
+    },
+    "f136": {
+      "frame": 136,
+      "time_sec": 5.6667,
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 136,
+      "workerAssetFrame": 136,
+      "waterAssetFrame": 92,
+      "deckShadowAssetFrame": 136
+    },
+    "f137": {
+      "frame": 137,
+      "time_sec": 5.7083,
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 136,
+      "workerAssetFrame": 137,
+      "waterAssetFrame": 92,
+      "deckShadowAssetFrame": 137
+    },
+    "f138": {
+      "frame": 138,
+      "time_sec": 5.75,
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 136,
+      "workerAssetFrame": 138,
+      "waterAssetFrame": 92,
+      "deckShadowAssetFrame": 138
+    },
+    "f139": {
+      "frame": 139,
+      "time_sec": 5.7917,
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 136,
+      "workerAssetFrame": 139,
+      "waterAssetFrame": 92,
+      "deckShadowAssetFrame": 139
+    },
+    "f140": {
+      "frame": 140,
+      "time_sec": 5.8333,
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 136,
+      "workerAssetFrame": 140,
+      "waterAssetFrame": 92,
+      "deckShadowAssetFrame": 140
+    },
+    "f141": {
+      "frame": 141,
+      "time_sec": 5.875,
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 136,
+      "workerAssetFrame": 141,
+      "waterAssetFrame": 92,
+      "deckShadowAssetFrame": 141
+    },
+    "f142": {
+      "frame": 142,
+      "time_sec": 5.9167,
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 136,
+      "workerAssetFrame": 142,
+      "waterAssetFrame": 92,
+      "deckShadowAssetFrame": 142
+    },
+    "f143": {
+      "frame": 143,
+      "time_sec": 5.9583,
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 136,
+      "workerAssetFrame": 143,
+      "waterAssetFrame": 92,
+      "deckShadowAssetFrame": 143
+    },
+    "f144": {
+      "frame": 144,
+      "time_sec": 6.0,
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 136,
+      "workerAssetFrame": 144,
+      "waterAssetFrame": 92,
+      "deckShadowAssetFrame": 144
+    },
+    "f145": {
+      "frame": 145,
+      "time_sec": 6.0417,
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 136,
+      "workerAssetFrame": 145,
+      "waterAssetFrame": 92,
+      "deckShadowAssetFrame": 145
+    },
+    "f146": {
+      "frame": 146,
+      "time_sec": 6.0833,
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 136,
+      "workerAssetFrame": 146,
+      "waterAssetFrame": 92,
+      "deckShadowAssetFrame": 146
+    },
+    "f147": {
+      "frame": 147,
+      "time_sec": 6.125,
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 136,
+      "workerAssetFrame": 147,
+      "waterAssetFrame": 92,
+      "deckShadowAssetFrame": 147
+    },
+    "f148": {
+      "frame": 148,
+      "time_sec": 6.1667,
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 136,
+      "workerAssetFrame": 148,
+      "waterAssetFrame": 92,
+      "deckShadowAssetFrame": 148
+    },
+    "f149": {
+      "frame": 149,
+      "time_sec": 6.2083,
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 136,
+      "workerAssetFrame": 149,
+      "waterAssetFrame": 92,
+      "deckShadowAssetFrame": 149
+    },
+    "f150": {
+      "frame": 150,
+      "time_sec": 6.25,
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 136,
+      "workerAssetFrame": 150,
+      "waterAssetFrame": 92,
+      "deckShadowAssetFrame": 150
+    },
+    "f151": {
+      "frame": 151,
+      "time_sec": 6.2917,
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 136,
+      "workerAssetFrame": 151,
+      "waterAssetFrame": 92,
+      "deckShadowAssetFrame": 151
+    },
+    "f152": {
+      "frame": 152,
+      "time_sec": 6.3333,
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 136,
+      "workerAssetFrame": 152,
+      "waterAssetFrame": 92,
+      "deckShadowAssetFrame": 152
+    },
+    "f153": {
+      "frame": 153,
+      "time_sec": 6.375,
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 136,
+      "workerAssetFrame": 153,
+      "waterAssetFrame": 92,
+      "deckShadowAssetFrame": 153
+    },
+    "f154": {
+      "frame": 154,
+      "time_sec": 6.4167,
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 136,
+      "workerAssetFrame": 154,
+      "waterAssetFrame": 92,
+      "deckShadowAssetFrame": 154
+    },
+    "f155": {
+      "frame": 155,
+      "time_sec": 6.4583,
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 136,
+      "workerAssetFrame": 155,
+      "waterAssetFrame": 92,
+      "deckShadowAssetFrame": 155
+    },
+    "f156": {
+      "frame": 156,
+      "time_sec": 6.5,
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 136,
+      "workerAssetFrame": 156,
+      "waterAssetFrame": 92,
+      "deckShadowAssetFrame": 156
+    },
+    "f157": {
+      "frame": 157,
+      "time_sec": 6.5417,
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 136,
+      "workerAssetFrame": 157,
+      "waterAssetFrame": 92,
+      "deckShadowAssetFrame": 157
+    },
+    "f158": {
+      "frame": 158,
+      "time_sec": 6.5833,
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 136,
+      "workerAssetFrame": 158,
+      "waterAssetFrame": 92,
+      "deckShadowAssetFrame": 158
+    },
+    "f159": {
+      "frame": 159,
+      "time_sec": 6.625,
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 136,
+      "workerAssetFrame": 159,
+      "waterAssetFrame": 92,
+      "deckShadowAssetFrame": 159
+    },
+    "f160": {
+      "frame": 160,
+      "time_sec": 6.6667,
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 136,
+      "workerAssetFrame": 160,
+      "waterAssetFrame": 92,
+      "deckShadowAssetFrame": 160
+    },
+    "f161": {
+      "frame": 161,
+      "time_sec": 6.7083,
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 136,
+      "workerAssetFrame": 161,
+      "waterAssetFrame": 92,
+      "deckShadowAssetFrame": 161
+    },
+    "f162": {
+      "frame": 162,
+      "time_sec": 6.75,
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 136,
+      "workerAssetFrame": 162,
+      "waterAssetFrame": 92,
+      "deckShadowAssetFrame": 162
+    },
+    "f163": {
+      "frame": 163,
+      "time_sec": 6.7917,
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 136,
+      "workerAssetFrame": 163,
+      "waterAssetFrame": 92,
+      "deckShadowAssetFrame": 163
+    },
+    "f164": {
+      "frame": 164,
+      "time_sec": 6.8333,
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 136,
+      "workerAssetFrame": 164,
+      "waterAssetFrame": 92,
+      "deckShadowAssetFrame": 164
+    },
+    "f204": {
+      "frame": 204,
+      "time_sec": 8.5,
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 136,
+      "workerAssetFrame": 204,
+      "waterAssetFrame": 92,
+      "deckShadowAssetFrame": 204
+    },
+    "f239": {
+      "frame": 239,
+      "time_sec": 9.9583,
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 136,
+      "workerAssetFrame": 239,
+      "waterAssetFrame": 92,
+      "deckShadowAssetFrame": 239
+    }
+  }
+}

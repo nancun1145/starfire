@@ -1,0 +1,202 @@
+{
+  "schema": "starfire_m1_browser_qa_v1",
+  "generated_at_utc": "2026-12-14T13:57:39.386917+00:00",
+  "url": "http://127.0.0.1:39861/exp_harbor_m1/replay/index.html",
+  "hardware_note": "Headless Chromium software Canvas2D on remote Linux VM; real player GPU untested (真机 GPU 未测).",
+  "status": "PASS",
+  "elapsed_s": 14.49,
+  "errors": {
+    "console": [],
+    "page": [],
+    "network": []
+  },
+  "http_206_range_responses_observed": 2,
+  "round_trip_cut_sync": {
+    "e0_f120": {
+      "camera": "Cam_E0_Work",
+      "mode": "canvas",
+      "frame": 120,
+      "buildState": "C13_wonder_100pct_complete",
+      "completionEventCount": 0,
+      "simDispatch": 0,
+      "layers": {
+        "bg": true,
+        "shadow": true,
+        "water": true,
+        "ship": true,
+        "worker": true,
+        "crate": true
+      },
+      "pureMode": false,
+      "lastFrameMs": 61.8,
+      "perfSamplesMs": [
+        179.9,
+        174.2,
+        61.8
+      ]
+    },
+    "m1_f130": {
+      "camera": "Cam_M1_Lookback",
+      "mode": "canvas",
+      "frame": 130,
+      "buildState": "C13_wonder_100pct_complete",
+      "completionEventCount": 0,
+      "simDispatch": 0,
+      "layers": {
+        "bg": true,
+        "shadow": true,
+        "water": true,
+        "ship": true,
+        "worker": true,
+        "crate": true
+      },
+      "pureMode": false,
+      "lastFrameMs": 61.1,
+      "perfSamplesMs": [
+        179.9,
+        174.2,
+        61.8,
+        82.6,
+        61.1
+      ]
+    },
+    "m1_f136_event_triggered": {
+      "camera": "Cam_M1_Lookback",
+      "mode": "canvas",
+      "frame": 136,
+      "buildState": "C13_wonder_100pct_complete",
+      "completionEventCount": 1,
+      "simDispatch": 0,
+      "layers": {
+        "bg": true,
+        "shadow": true,
+        "water": true,
+        "ship": true,
+        "worker": true,
+        "crate": true
+      },
+      "pureMode": false,
+      "lastFrameMs": 66.9,
+      "perfSamplesMs": [
+        179.9,
+        174.2,
+        61.8,
+        82.6,
+        61.1,
+        66.9
+      ]
+    },
+    "e0_f136_after_cut_preserved": {
+      "camera": "Cam_E0_Work",
+      "mode": "canvas",
+      "frame": 136,
+      "buildState": "C13_wonder_100pct_complete",
+      "completionEventCount": 1,
+      "simDispatch": 0,
+      "layers": {
+        "bg": true,
+        "shadow": true,
+        "water": true,
+        "ship": true,
+        "worker": true,
+        "crate": true
+      },
+      "pureMode": false,
+      "lastFrameMs": 85.8,
+      "perfSamplesMs": [
+        179.9,
+        174.2,
+        61.8,
+        82.6,
+        61.1,
+        66.9,
+        85.8
+      ]
+    },
+    "m1_f156_after_cut_preserved": {
+      "camera": "Cam_M1_Lookback",
+      "mode": "canvas",
+      "frame": 156,
+      "buildState": "C13_wonder_100pct_complete",
+      "completionEventCount": 1,
+      "simDispatch": 0,
+      "layers": {
+        "bg": true,
+        "shadow": true,
+        "water": true,
+        "ship": true,
+        "worker": true,
+        "crate": true
+      },
+      "pureMode": false,
+      "lastFrameMs": 71,
+      "perfSamplesMs": [
+        179.9,
+        174.2,
+        61.8,
+        82.6,
+        61.1,
+        66.9,
+        85.8,
+        70.3,
+        71
+      ]
+    }
+  },
+  "layer_off_clean_plate_max_abs_diff_lsb": {
+    "Cam_M1_Lookback": 0,
+    "Cam_E0_Work": 0
+  },
+  "offline_compositor_parity": {
+    "f120": {
+      "max_abs_diff_lsb": 7,
+      "mean_abs_diff_lsb": 0.00263,
+      "exact_match_pct": 99.749,
+      "within_2lsb_pct": 99.9984,
+      "note": "Tiny <=7 LSB diff on <0.002% channels is standard HTML5 Canvas2D drawImage/getImageData low-alpha premul quantization on faint water-reflection fringe."
+    },
+    "f136": {
+      "max_abs_diff_lsb": 8,
+      "mean_abs_diff_lsb": 0.0026,
+      "exact_match_pct": 99.751,
+      "within_2lsb_pct": 99.9986,
+      "note": "Tiny <=7 LSB diff on <0.002% channels is standard HTML5 Canvas2D drawImage/getImageData low-alpha premul quantization on faint water-reflection fringe."
+    }
+  },
+  "state_gate_c01_blocked": {
+    "banner_visible": true,
+    "simDispatch": 0,
+    "canvas_max_rgb": 11
+  },
+  "video_1x_playback": {
+    "m1_1080p_unmarked": {
+      "videoWidth": 1920,
+      "videoHeight": 1080,
+      "duration": 4.375,
+      "currentTime": 0.5,
+      "playbackRate": 1,
+      "paused": false,
+      "ended": false,
+      "readyState": 4
+    },
+    "dual_cut_1080p": {
+      "videoWidth": 1920,
+      "videoHeight": 1080,
+      "duration": 4.375,
+      "currentTime": 0.459,
+      "playbackRate": 1,
+      "paused": false,
+      "ended": false,
+      "readyState": 4
+    }
+  },
+  "software_canvas2d_frame_time_ms_f095_f124": {
+    "samples": 30,
+    "median_ms": 86.4,
+    "p90_ms": 102.6,
+    "p95_ms": 132.0,
+    "max_ms": 132.2,
+    "real_gpu_tested": false
+  },
+  "board_path": "/home/antigravity/starfire_harbor_m1/exp_harbor_m1/qa/boards/m1_step5_browser_qa_proof.png"
+}

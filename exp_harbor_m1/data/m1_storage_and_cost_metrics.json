@@ -1,0 +1,32 @@
+{
+  "schema": "starfire_m1_storage_and_cost_metrics_v1",
+  "generated_at_utc": "2026-12-14T13:58:00.558672+00:00",
+  "game_incremental_download_m1_109f_bytes": {
+    "static_plate_png": 1637280,
+    "static_rg16_id_png": 123570,
+    "static_runtime_subtotal": 1760850,
+    "dynamic_layers_breakdown": {
+      "ship_rgba_35f": 2905473,
+      "ship_rg16_35f": 643165,
+      "crate_rgba_79f": 1072168,
+      "crate_rg16_79f": 44166,
+      "worker_rgba_109f": 1961654,
+      "worker_rg16_109f": 157802,
+      "water_V2_rgba_109f": 5125483,
+      "deck_A_T3_alpha_109f": 370500
+    },
+    "dynamic_runtime_subtotal_109f": 12280411,
+    "total_game_download_109f_bytes": 14041261,
+    "total_game_download_109f_mb": 13.39,
+    "estimated_full_10s_240f_game_download_mb": 28.51,
+    "note": "PNG lossless baseline; converting m1_plate.png to WebP q90 (~0.25 MB) + actor atlases reduces actual shipped game download further."
+  },
+  "raw_production_and_review_not_shipped_bytes": {
+    "shared_proxy_blend": 17885975,
+    "static_production_channels_exr_masks": 6636366,
+    "raw_water_and_deck_passes": 11933700,
+    "review_movies_mp4": 3392346,
+    "qa_boards_and_keyframes": 57419473,
+    "work_e0_replay_snapshot": 27420964
+  }
+}

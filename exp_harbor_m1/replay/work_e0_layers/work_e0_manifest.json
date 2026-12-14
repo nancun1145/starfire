@@ -1,0 +1,4046 @@
+{
+  "schema": "starfire_m1_work_e0_staged_layers_v1",
+  "note": "Read-only compact ROI snapshot of upstream Cam_E0_Work layers (e2+e3+e4+e5) for 109 sync frames so replay/index.html works 100% offline.",
+  "upstreamCommits": {
+    "exp_harbor_work_art": "a042c28a0f746ebb1b6ecced053f133c31269795",
+    "exp_harbor_e2": "9dfab1551e51749aeabc5e1f9d73c162f7ff27f9",
+    "exp_harbor_e3": "9901620953a02327b86d47400652cd495a568bad",
+    "exp_harbor_e4": "14c41cef36c703a18ac28b4341dcab21c4096641",
+    "exp_harbor_e5": "41dbe3a21f3f94d7215de690f44ecbf0f21b7f07"
+  },
+  "frames": {
+    "f000": {
+      "shipAssetFrame": 0,
+      "crateAssetFrame": 0,
+      "workerAssetFrame": 0,
+      "rois": {
+        "ship": [
+          228,
+          101,
+          498,
+          456
+        ],
+        "crate": [
+          1028,
+          352,
+          63,
+          58
+        ],
+        "worker": [
+          1040,
+          323,
+          72,
+          126
+        ],
+        "deck": [
+          595,
+          347,
+          477,
+          133
+        ],
+        "water": [
+          210,
+          320,
+          520,
+          420
+        ]
+      }
+    },
+    "f030": {
+      "shipAssetFrame": 30,
+      "crateAssetFrame": 30,
+      "workerAssetFrame": 30,
+      "rois": {
+        "ship": [
+          217,
+          109,
+          517,
+          477
+        ],
+        "crate": [
+          906,
+          339,
+          62,
+          56
+        ],
+        "worker": [
+          916,
+          309,
+          72,
+          125
+        ],
+        "deck": [
+          595,
+          347,
+          477,
+          133
+        ],
+        "water": [
+          210,
+          320,
+          520,
+          420
+        ]
+      }
+    },
+    "f060": {
+      "shipAssetFrame": 60,
+      "crateAssetFrame": 60,
+      "workerAssetFrame": 60,
+      "rois": {
+        "ship": [
+          210,
+          114,
+          530,
+          492
+        ],
+        "crate": [
+          778,
+          325,
+          61,
+          55
+        ],
+        "worker": [
+          787,
+          296,
+          76,
+          122
+        ],
+        "deck": [
+          595,
+          347,
+          477,
+          133
+        ],
+        "water": [
+          210,
+          320,
+          520,
+          420
+        ]
+      }
+    },
+    "f061": {
+      "shipAssetFrame": 61,
+      "crateAssetFrame": 61,
+      "workerAssetFrame": 61,
+      "rois": {
+        "ship": [
+          209,
+          114,
+          531,
+          492
+        ],
+        "crate": [
+          773,
+          324,
+          61,
+          55
+        ],
+        "worker": [
+          781,
+          296,
+          71,
+          122
+        ],
+        "deck": [
+          595,
+          347,
+          477,
+          133
+        ],
+        "water": [
+          210,
+          320,
+          520,
+          420
+        ]
+      }
+    },
+    "f062": {
+      "shipAssetFrame": 62,
+      "crateAssetFrame": 62,
+      "workerAssetFrame": 62,
+      "rois": {
+        "ship": [
+          209,
+          114,
+          531,
+          493
+        ],
+        "crate": [
+          767,
+          324,
+          62,
+          55
+        ],
+        "worker": [
+          776,
+          296,
+          71,
+          122
+        ],
+        "deck": [
+          595,
+          347,
+          477,
+          133
+        ],
+        "water": [
+          210,
+          320,
+          520,
+          420
+        ]
+      }
+    },
+    "f063": {
+      "shipAssetFrame": 63,
+      "crateAssetFrame": 63,
+      "workerAssetFrame": 63,
+      "rois": {
+        "ship": [
+          209,
+          114,
+          531,
+          493
+        ],
+        "crate": [
+          763,
+          323,
+          61,
+          55
+        ],
+        "worker": [
+          769,
+          296,
+          77,
+          122
+        ],
+        "deck": [
+          595,
+          347,
+          477,
+          133
+        ],
+        "water": [
+          210,
+          320,
+          520,
+          420
+        ]
+      }
+    },
+    "f064": {
+      "shipAssetFrame": 64,
+      "crateAssetFrame": 64,
+      "workerAssetFrame": 64,
+      "rois": {
+        "ship": [
+          209,
+          114,
+          531,
+          494
+        ],
+        "crate": [
+          760,
+          323,
+          61,
+          55
+        ],
+        "worker": [
+          767,
+          295,
+          79,
+          122
+        ],
+        "deck": [
+          595,
+          347,
+          477,
+          133
+        ],
+        "water": [
+          210,
+          320,
+          520,
+          420
+        ]
+      }
+    },
+    "f065": {
+      "shipAssetFrame": 65,
+      "crateAssetFrame": 65,
+      "workerAssetFrame": 65,
+      "rois": {
+        "ship": [
+          209,
+          114,
+          531,
+          494
+        ],
+        "crate": [
+          757,
+          322,
+          61,
+          56
+        ],
+        "worker": [
+          765,
+          295,
+          80,
+          121
+        ],
+        "deck": [
+          595,
+          347,
+          477,
+          133
+        ],
+        "water": [
+          210,
+          320,
+          520,
+          420
+        ]
+      }
+    },
+    "f066": {
+      "shipAssetFrame": 66,
+      "crateAssetFrame": 66,
+      "workerAssetFrame": 66,
+      "rois": {
+        "ship": [
+          209,
+          114,
+          532,
+          494
+        ],
+        "crate": [
+          753,
+          322,
+          62,
+          55
+        ],
+        "worker": [
+          762,
+          295,
+          83,
+          121
+        ],
+        "deck": [
+          595,
+          347,
+          477,
+          133
+        ],
+        "water": [
+          210,
+          320,
+          520,
+          420
+        ]
+      }
+    },
+    "f067": {
+      "shipAssetFrame": 67,
+      "crateAssetFrame": 67,
+      "workerAssetFrame": 67,
+      "rois": {
+        "ship": [
+          209,
+          114,
+          532,
+          495
+        ],
+        "crate": [
+          749,
+          322,
+          61,
+          55
+        ],
+        "worker": [
+          758,
+          293,
+          79,
+          119
+        ],
+        "deck": [
+          595,
+          347,
+          477,
+          133
+        ],
+        "water": [
+          210,
+          320,
+          520,
+          420
+        ]
+      }
+    },
+    "f068": {
+      "shipAssetFrame": 68,
+      "crateAssetFrame": 68,
+      "workerAssetFrame": 68,
+      "rois": {
+        "ship": [
+          208,
+          114,
+          533,
+          495
+        ],
+        "crate": [
+          744,
+          321,
+          62,
+          55
+        ],
+        "worker": [
+          753,
+          293,
+          71,
+          117
+        ],
+        "deck": [
+          595,
+          347,
+          477,
+          133
+        ],
+        "water": [
+          210,
+          320,
+          520,
+          420
+        ]
+      }
+    },
+    "f069": {
+      "shipAssetFrame": 69,
+      "crateAssetFrame": 69,
+      "workerAssetFrame": 69,
+      "rois": {
+        "ship": [
+          208,
+          115,
+          533,
+          494
+        ],
+        "crate": [
+          739,
+          320,
+          61,
+          56
+        ],
+        "worker": [
+          748,
+          293,
+          71,
+          117
+        ],
+        "deck": [
+          595,
+          347,
+          477,
+          133
+        ],
+        "water": [
+          210,
+          320,
+          520,
+          420
+        ]
+      }
+    },
+    "f070": {
+      "shipAssetFrame": 70,
+      "crateAssetFrame": 70,
+      "workerAssetFrame": 70,
+      "rois": {
+        "ship": [
+          208,
+          115,
+          533,
+          495
+        ],
+        "crate": [
+          735,
+          320,
+          61,
+          55
+        ],
+        "worker": [
+          741,
+          293,
+          76,
+          117
+        ],
+        "deck": [
+          595,
+          347,
+          477,
+          133
+        ],
+        "water": [
+          210,
+          320,
+          520,
+          420
+        ]
+      }
+    },
+    "f071": {
+      "shipAssetFrame": 71,
+      "crateAssetFrame": 71,
+      "workerAssetFrame": 71,
+      "rois": {
+        "ship": [
+          208,
+          115,
+          533,
+          495
+        ],
+        "crate": [
+          731,
+          319,
+          61,
+          56
+        ],
+        "worker": [
+          734,
+          292,
+          83,
+          118
+        ],
+        "deck": [
+          595,
+          347,
+          477,
+          133
+        ],
+        "water": [
+          210,
+          320,
+          520,
+          420
+        ]
+      }
+    },
+    "f072": {
+      "shipAssetFrame": 72,
+      "crateAssetFrame": 72,
+      "workerAssetFrame": 72,
+      "rois": {
+        "ship": [
+          208,
+          115,
+          533,
+          495
+        ],
+        "crate": [
+          728,
+          319,
+          61,
+          55
+        ],
+        "worker": [
+          733,
+          292,
+          84,
+          118
+        ],
+        "deck": [
+          595,
+          347,
+          477,
+          133
+        ],
+        "water": [
+          210,
+          320,
+          520,
+          420
+        ]
+      }
+    },
+    "f073": {
+      "shipAssetFrame": 73,
+      "crateAssetFrame": 73,
+      "workerAssetFrame": 73,
+      "rois": {
+        "ship": [
+          208,
+          115,
+          533,
+          495
+        ],
+        "crate": [
+          725,
+          319,
+          61,
+          55
+        ],
+        "worker": [
+          733,
+          292,
+          84,
+          118
+        ],
+        "deck": [
+          595,
+          347,
+          477,
+          133
+        ],
+        "water": [
+          210,
+          320,
+          520,
+          420
+        ]
+      }
+    },
+    "f074": {
+      "shipAssetFrame": 74,
+      "crateAssetFrame": 74,
+      "workerAssetFrame": 74,
+      "rois": {
+        "ship": [
+          208,
+          115,
+          533,
+          496
+        ],
+        "crate": [
+          721,
+          318,
+          61,
+          55
+        ],
+        "worker": [
+          730,
+          290,
+          84,
+          120
+        ],
+        "deck": [
+          595,
+          347,
+          477,
+          133
+        ],
+        "water": [
+          210,
+          320,
+          520,
+          420
+        ]
+      }
+    },
+    "f075": {
+      "shipAssetFrame": 75,
+      "crateAssetFrame": 75,
+      "workerAssetFrame": 75,
+      "rois": {
+        "ship": [
+          208,
+          115,
+          533,
+          496
+        ],
+        "crate": [
+          717,
+          318,
+          61,
+          55
+        ],
+        "worker": [
+          725,
+          290,
+          78,
+          120
+        ],
+        "deck": [
+          595,
+          347,
+          477,
+          133
+        ],
+        "water": [
+          210,
+          320,
+          520,
+          420
+        ]
+      }
+    },
+    "f076": {
+      "shipAssetFrame": 76,
+      "crateAssetFrame": 76,
+      "workerAssetFrame": 76,
+      "rois": {
+        "ship": [
+          208,
+          115,
+          533,
+          496
+        ],
+        "crate": [
+          712,
+          317,
+          61,
+          55
+        ],
+        "worker": [
+          720,
+          290,
+          71,
+          120
+        ],
+        "deck": [
+          595,
+          347,
+          477,
+          133
+        ],
+        "water": [
+          210,
+          320,
+          520,
+          420
+        ]
+      }
+    },
+    "f077": {
+      "shipAssetFrame": 77,
+      "crateAssetFrame": 77,
+      "workerAssetFrame": 77,
+      "rois": {
+        "ship": [
+          207,
+          115,
+          534,
+          496
+        ],
+        "crate": [
+          707,
+          317,
+          61,
+          55
+        ],
+        "worker": [
+          715,
+          290,
+          71,
+          120
+        ],
+        "deck": [
+          595,
+          347,
+          477,
+          133
+        ],
+        "water": [
+          210,
+          320,
+          520,
+          420
+        ]
+      }
+    },
+    "f078": {
+      "shipAssetFrame": 78,
+      "crateAssetFrame": 78,
+      "workerAssetFrame": 78,
+      "rois": {
+        "ship": [
+          207,
+          115,
+          534,
+          497
+        ],
+        "crate": [
+          703,
+          316,
+          61,
+          55
+        ],
+        "worker": [
+          711,
+          289,
+          73,
+          121
+        ],
+        "deck": [
+          595,
+          347,
+          477,
+          133
+        ],
+        "water": [
+          210,
+          320,
+          520,
+          420
+        ]
+      }
+    },
+    "f079": {
+      "shipAssetFrame": 79,
+      "crateAssetFrame": 79,
+      "workerAssetFrame": 79,
+      "rois": {
+        "ship": [
+          207,
+          115,
+          535,
+          497
+        ],
+        "crate": [
+          700,
+          316,
+          61,
+          55
+        ],
+        "worker": [
+          708,
+          289,
+          76,
+          120
+        ],
+        "deck": [
+          595,
+          347,
+          477,
+          133
+        ],
+        "water": [
+          210,
+          320,
+          520,
+          420
+        ]
+      }
+    },
+    "f080": {
+      "shipAssetFrame": 80,
+      "crateAssetFrame": 80,
+      "workerAssetFrame": 80,
+      "rois": {
+        "ship": [
+          207,
+          115,
+          535,
+          497
+        ],
+        "crate": [
+          697,
+          316,
+          61,
+          54
+        ],
+        "worker": [
+          705,
+          288,
+          79,
+          121
+        ],
+        "deck": [
+          595,
+          347,
+          477,
+          133
+        ],
+        "water": [
+          210,
+          320,
+          520,
+          420
+        ]
+      }
+    },
+    "f081": {
+      "shipAssetFrame": 81,
+      "crateAssetFrame": 81,
+      "workerAssetFrame": 81,
+      "rois": {
+        "ship": [
+          207,
+          115,
+          535,
+          497
+        ],
+        "crate": [
+          694,
+          315,
+          61,
+          55
+        ],
+        "worker": [
+          702,
+          289,
+          82,
+          119
+        ],
+        "deck": [
+          595,
+          347,
+          477,
+          133
+        ],
+        "water": [
+          210,
+          320,
+          520,
+          420
+        ]
+      }
+    },
+    "f082": {
+      "shipAssetFrame": 82,
+      "crateAssetFrame": 82,
+      "workerAssetFrame": 82,
+      "rois": {
+        "ship": [
+          207,
+          115,
+          535,
+          497
+        ],
+        "crate": [
+          690,
+          315,
+          61,
+          55
+        ],
+        "worker": [
+          698,
+          287,
+          79,
+          118
+        ],
+        "deck": [
+          595,
+          347,
+          477,
+          133
+        ],
+        "water": [
+          210,
+          320,
+          520,
+          420
+        ]
+      }
+    },
+    "f083": {
+      "shipAssetFrame": 83,
+      "crateAssetFrame": 83,
+      "workerAssetFrame": 83,
+      "rois": {
+        "ship": [
+          207,
+          115,
+          535,
+          497
+        ],
+        "crate": [
+          686,
+          315,
+          61,
+          54
+        ],
+        "worker": [
+          694,
+          287,
+          71,
+          115
+        ],
+        "deck": [
+          595,
+          347,
+          477,
+          133
+        ],
+        "water": [
+          210,
+          320,
+          520,
+          420
+        ]
+      }
+    },
+    "f084": {
+      "shipAssetFrame": 84,
+      "crateAssetFrame": 84,
+      "workerAssetFrame": 84,
+      "rois": {
+        "ship": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "crate": [
+          681,
+          314,
+          61,
+          55
+        ],
+        "worker": [
+          689,
+          287,
+          71,
+          115
+        ],
+        "deck": [
+          595,
+          347,
+          477,
+          133
+        ],
+        "water": [
+          210,
+          320,
+          520,
+          420
+        ]
+      }
+    },
+    "f085": {
+      "shipAssetFrame": 85,
+      "crateAssetFrame": 85,
+      "workerAssetFrame": 85,
+      "rois": {
+        "ship": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "crate": [
+          677,
+          314,
+          60,
+          54
+        ],
+        "worker": [
+          685,
+          286,
+          73,
+          116
+        ],
+        "deck": [
+          595,
+          347,
+          477,
+          133
+        ],
+        "water": [
+          210,
+          320,
+          520,
+          420
+        ]
+      }
+    },
+    "f086": {
+      "shipAssetFrame": 86,
+      "crateAssetFrame": 86,
+      "workerAssetFrame": 86,
+      "rois": {
+        "ship": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "crate": [
+          673,
+          313,
+          61,
+          55
+        ],
+        "worker": [
+          678,
+          286,
+          80,
+          116
+        ],
+        "deck": [
+          595,
+          347,
+          477,
+          133
+        ],
+        "water": [
+          210,
+          320,
+          520,
+          420
+        ]
+      }
+    },
+    "f087": {
+      "shipAssetFrame": 87,
+      "crateAssetFrame": 87,
+      "workerAssetFrame": 87,
+      "rois": {
+        "ship": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "crate": [
+          670,
+          313,
+          61,
+          54
+        ],
+        "worker": [
+          677,
+          285,
+          81,
+          118
+        ],
+        "deck": [
+          595,
+          347,
+          477,
+          133
+        ],
+        "water": [
+          210,
+          320,
+          520,
+          420
+        ]
+      }
+    },
+    "f088": {
+      "shipAssetFrame": 88,
+      "crateAssetFrame": 88,
+      "workerAssetFrame": 88,
+      "rois": {
+        "ship": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "crate": [
+          668,
+          312,
+          60,
+          55
+        ],
+        "worker": [
+          675,
+          285,
+          83,
+          118
+        ],
+        "deck": [
+          595,
+          347,
+          477,
+          133
+        ],
+        "water": [
+          210,
+          320,
+          520,
+          420
+        ]
+      }
+    },
+    "f089": {
+      "shipAssetFrame": 89,
+      "crateAssetFrame": 89,
+      "workerAssetFrame": 89,
+      "rois": {
+        "ship": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "crate": [
+          665,
+          312,
+          60,
+          55
+        ],
+        "worker": [
+          672,
+          284,
+          84,
+          119
+        ],
+        "deck": [
+          595,
+          347,
+          477,
+          133
+        ],
+        "water": [
+          210,
+          320,
+          520,
+          420
+        ]
+      }
+    },
+    "f090": {
+      "shipAssetFrame": 90,
+      "crateAssetFrame": 90,
+      "workerAssetFrame": 90,
+      "rois": {
+        "ship": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "crate": [
+          661,
+          312,
+          60,
+          54
+        ],
+        "worker": [
+          669,
+          284,
+          78,
+          119
+        ],
+        "deck": [
+          595,
+          347,
+          477,
+          133
+        ],
+        "water": [
+          210,
+          320,
+          520,
+          420
+        ]
+      }
+    },
+    "f091": {
+      "shipAssetFrame": 91,
+      "crateAssetFrame": 91,
+      "workerAssetFrame": 91,
+      "rois": {
+        "ship": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "crate": [
+          656,
+          311,
+          61,
+          55
+        ],
+        "worker": [
+          664,
+          284,
+          70,
+          119
+        ],
+        "deck": [
+          595,
+          347,
+          477,
+          133
+        ],
+        "water": [
+          210,
+          320,
+          520,
+          420
+        ]
+      }
+    },
+    "f092": {
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 92,
+      "workerAssetFrame": 92,
+      "rois": {
+        "ship": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "crate": [
+          652,
+          311,
+          61,
+          54
+        ],
+        "worker": [
+          660,
+          284,
+          70,
+          119
+        ],
+        "deck": [
+          595,
+          347,
+          477,
+          133
+        ],
+        "water": [
+          210,
+          320,
+          520,
+          420
+        ]
+      }
+    },
+    "f093": {
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 93,
+      "workerAssetFrame": 93,
+      "rois": {
+        "ship": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "crate": [
+          648,
+          310,
+          61,
+          55
+        ],
+        "worker": [
+          656,
+          283,
+          71,
+          120
+        ],
+        "deck": [
+          595,
+          347,
+          477,
+          133
+        ],
+        "water": [
+          210,
+          320,
+          520,
+          420
+        ]
+      }
+    },
+    "f094": {
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 94,
+      "workerAssetFrame": 94,
+      "rois": {
+        "ship": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "crate": [
+          645,
+          310,
+          61,
+          54
+        ],
+        "worker": [
+          653,
+          282,
+          74,
+          120
+        ],
+        "deck": [
+          595,
+          347,
+          477,
+          133
+        ],
+        "water": [
+          210,
+          320,
+          520,
+          420
+        ]
+      }
+    },
+    "f095": {
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 95,
+      "workerAssetFrame": 95,
+      "rois": {
+        "ship": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "crate": [
+          643,
+          309,
+          60,
+          55
+        ],
+        "worker": [
+          650,
+          282,
+          77,
+          120
+        ],
+        "deck": [
+          595,
+          347,
+          477,
+          133
+        ],
+        "water": [
+          210,
+          320,
+          520,
+          420
+        ]
+      }
+    },
+    "f096": {
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 96,
+      "workerAssetFrame": 96,
+      "rois": {
+        "ship": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "crate": [
+          640,
+          309,
+          61,
+          54
+        ],
+        "worker": [
+          647,
+          282,
+          80,
+          120
+        ],
+        "deck": [
+          595,
+          347,
+          477,
+          133
+        ],
+        "water": [
+          210,
+          320,
+          520,
+          420
+        ]
+      }
+    },
+    "f097": {
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 97,
+      "workerAssetFrame": 97,
+      "rois": {
+        "ship": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "crate": [
+          637,
+          308,
+          61,
+          55
+        ],
+        "worker": [
+          644,
+          281,
+          77,
+          117
+        ],
+        "deck": [
+          595,
+          347,
+          477,
+          133
+        ],
+        "water": [
+          210,
+          320,
+          520,
+          420
+        ]
+      }
+    },
+    "f098": {
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 98,
+      "workerAssetFrame": 98,
+      "rois": {
+        "ship": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "crate": [
+          633,
+          308,
+          61,
+          54
+        ],
+        "worker": [
+          640,
+          281,
+          71,
+          115
+        ],
+        "deck": [
+          595,
+          347,
+          477,
+          133
+        ],
+        "water": [
+          210,
+          320,
+          520,
+          420
+        ]
+      }
+    },
+    "f099": {
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 99,
+      "workerAssetFrame": 99,
+      "rois": {
+        "ship": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "crate": [
+          628,
+          307,
+          62,
+          55
+        ],
+        "worker": [
+          635,
+          281,
+          72,
+          115
+        ],
+        "deck": [
+          595,
+          347,
+          477,
+          133
+        ],
+        "water": [
+          210,
+          320,
+          520,
+          420
+        ]
+      }
+    },
+    "f100": {
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 100,
+      "workerAssetFrame": 100,
+      "rois": {
+        "ship": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "crate": [
+          624,
+          306,
+          62,
+          55
+        ],
+        "worker": [
+          627,
+          281,
+          79,
+          115
+        ],
+        "deck": [
+          595,
+          347,
+          477,
+          133
+        ],
+        "water": [
+          210,
+          320,
+          520,
+          420
+        ]
+      }
+    },
+    "f101": {
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 101,
+      "workerAssetFrame": 101,
+      "rois": {
+        "ship": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "crate": [
+          621,
+          306,
+          62,
+          55
+        ],
+        "worker": [
+          621,
+          283,
+          85,
+          113
+        ],
+        "deck": [
+          595,
+          347,
+          477,
+          133
+        ],
+        "water": [
+          210,
+          320,
+          520,
+          420
+        ]
+      }
+    },
+    "f102": {
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 102,
+      "workerAssetFrame": 102,
+      "rois": {
+        "ship": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "crate": [
+          619,
+          306,
+          61,
+          54
+        ],
+        "worker": [
+          621,
+          282,
+          84,
+          113
+        ],
+        "deck": [
+          595,
+          347,
+          477,
+          133
+        ],
+        "water": [
+          210,
+          320,
+          520,
+          420
+        ]
+      }
+    },
+    "f103": {
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 103,
+      "workerAssetFrame": 103,
+      "rois": {
+        "ship": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "crate": [
+          617,
+          305,
+          61,
+          55
+        ],
+        "worker": [
+          621,
+          280,
+          84,
+          115
+        ],
+        "deck": [
+          595,
+          347,
+          477,
+          133
+        ],
+        "water": [
+          210,
+          320,
+          520,
+          420
+        ]
+      }
+    },
+    "f104": {
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 104,
+      "workerAssetFrame": 104,
+      "rois": {
+        "ship": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "crate": [
+          614,
+          305,
+          62,
+          55
+        ],
+        "worker": [
+          620,
+          279,
+          81,
+          116
+        ],
+        "deck": [
+          595,
+          347,
+          477,
+          133
+        ],
+        "water": [
+          210,
+          320,
+          520,
+          420
+        ]
+      }
+    },
+    "f105": {
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 105,
+      "workerAssetFrame": 105,
+      "rois": {
+        "ship": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "crate": [
+          611,
+          304,
+          61,
+          55
+        ],
+        "worker": [
+          617,
+          278,
+          74,
+          117
+        ],
+        "deck": [
+          595,
+          347,
+          477,
+          133
+        ],
+        "water": [
+          210,
+          320,
+          520,
+          420
+        ]
+      }
+    },
+    "f106": {
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 106,
+      "workerAssetFrame": 106,
+      "rois": {
+        "ship": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "crate": [
+          607,
+          304,
+          62,
+          55
+        ],
+        "worker": [
+          613,
+          278,
+          71,
+          117
+        ],
+        "deck": [
+          595,
+          347,
+          477,
+          133
+        ],
+        "water": [
+          210,
+          320,
+          520,
+          420
+        ]
+      }
+    },
+    "f107": {
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 107,
+      "workerAssetFrame": 107,
+      "rois": {
+        "ship": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "crate": [
+          605,
+          303,
+          62,
+          55
+        ],
+        "worker": [
+          611,
+          276,
+          72,
+          119
+        ],
+        "deck": [
+          595,
+          347,
+          477,
+          133
+        ],
+        "water": [
+          210,
+          320,
+          520,
+          420
+        ]
+      }
+    },
+    "f108": {
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 108,
+      "workerAssetFrame": 108,
+      "rois": {
+        "ship": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "crate": [
+          605,
+          303,
+          62,
+          55
+        ],
+        "worker": [
+          611,
+          276,
+          72,
+          119
+        ],
+        "deck": [
+          595,
+          347,
+          477,
+          133
+        ],
+        "water": [
+          210,
+          320,
+          520,
+          420
+        ]
+      }
+    },
+    "f109": {
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 109,
+      "workerAssetFrame": 109,
+      "rois": {
+        "ship": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "crate": [
+          605,
+          303,
+          62,
+          55
+        ],
+        "worker": [
+          611,
+          276,
+          72,
+          119
+        ],
+        "deck": [
+          595,
+          347,
+          477,
+          133
+        ],
+        "water": [
+          210,
+          320,
+          520,
+          420
+        ]
+      }
+    },
+    "f110": {
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 110,
+      "workerAssetFrame": 110,
+      "rois": {
+        "ship": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "crate": [
+          605,
+          303,
+          62,
+          55
+        ],
+        "worker": [
+          611,
+          276,
+          72,
+          119
+        ],
+        "deck": [
+          595,
+          347,
+          477,
+          133
+        ],
+        "water": [
+          210,
+          320,
+          520,
+          420
+        ]
+      }
+    },
+    "f111": {
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 111,
+      "workerAssetFrame": 111,
+      "rois": {
+        "ship": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "crate": [
+          605,
+          303,
+          62,
+          55
+        ],
+        "worker": [
+          611,
+          276,
+          72,
+          119
+        ],
+        "deck": [
+          595,
+          347,
+          477,
+          133
+        ],
+        "water": [
+          210,
+          320,
+          520,
+          420
+        ]
+      }
+    },
+    "f112": {
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 112,
+      "workerAssetFrame": 112,
+      "rois": {
+        "ship": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "crate": [
+          605,
+          303,
+          62,
+          55
+        ],
+        "worker": [
+          611,
+          276,
+          72,
+          119
+        ],
+        "deck": [
+          595,
+          347,
+          477,
+          133
+        ],
+        "water": [
+          210,
+          320,
+          520,
+          420
+        ]
+      }
+    },
+    "f113": {
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 113,
+      "workerAssetFrame": 113,
+      "rois": {
+        "ship": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "crate": [
+          605,
+          303,
+          62,
+          55
+        ],
+        "worker": [
+          611,
+          276,
+          72,
+          119
+        ],
+        "deck": [
+          595,
+          347,
+          477,
+          133
+        ],
+        "water": [
+          210,
+          320,
+          520,
+          420
+        ]
+      }
+    },
+    "f114": {
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 114,
+      "workerAssetFrame": 114,
+      "rois": {
+        "ship": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "crate": [
+          605,
+          303,
+          62,
+          55
+        ],
+        "worker": [
+          611,
+          276,
+          72,
+          119
+        ],
+        "deck": [
+          595,
+          347,
+          477,
+          133
+        ],
+        "water": [
+          210,
+          320,
+          520,
+          420
+        ]
+      }
+    },
+    "f115": {
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 115,
+      "workerAssetFrame": 115,
+      "rois": {
+        "ship": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "crate": [
+          605,
+          303,
+          62,
+          55
+        ],
+        "worker": [
+          611,
+          276,
+          72,
+          119
+        ],
+        "deck": [
+          595,
+          347,
+          477,
+          133
+        ],
+        "water": [
+          210,
+          320,
+          520,
+          420
+        ]
+      }
+    },
+    "f116": {
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 116,
+      "workerAssetFrame": 116,
+      "rois": {
+        "ship": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "crate": [
+          605,
+          303,
+          61,
+          55
+        ],
+        "worker": [
+          611,
+          276,
+          72,
+          119
+        ],
+        "deck": [
+          595,
+          347,
+          477,
+          133
+        ],
+        "water": [
+          210,
+          320,
+          520,
+          420
+        ]
+      }
+    },
+    "f117": {
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 117,
+      "workerAssetFrame": 117,
+      "rois": {
+        "ship": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "crate": [
+          601,
+          304,
+          62,
+          55
+        ],
+        "worker": [
+          608,
+          276,
+          75,
+          119
+        ],
+        "deck": [
+          595,
+          347,
+          477,
+          133
+        ],
+        "water": [
+          210,
+          320,
+          520,
+          420
+        ]
+      }
+    },
+    "f118": {
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 118,
+      "workerAssetFrame": 118,
+      "rois": {
+        "ship": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "crate": [
+          597,
+          306,
+          62,
+          54
+        ],
+        "worker": [
+          605,
+          277,
+          78,
+          118
+        ],
+        "deck": [
+          595,
+          347,
+          477,
+          133
+        ],
+        "water": [
+          210,
+          320,
+          520,
+          420
+        ]
+      }
+    },
+    "f119": {
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 119,
+      "workerAssetFrame": 119,
+      "rois": {
+        "ship": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "crate": [
+          594,
+          307,
+          61,
+          54
+        ],
+        "worker": [
+          602,
+          278,
+          81,
+          117
+        ],
+        "deck": [
+          595,
+          347,
+          477,
+          133
+        ],
+        "water": [
+          210,
+          320,
+          520,
+          420
+        ]
+      }
+    },
+    "f120": {
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 120,
+      "workerAssetFrame": 120,
+      "rois": {
+        "ship": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "crate": [
+          592,
+          307,
+          62,
+          55
+        ],
+        "worker": [
+          601,
+          278,
+          82,
+          117
+        ],
+        "deck": [
+          595,
+          347,
+          477,
+          133
+        ],
+        "water": [
+          210,
+          320,
+          520,
+          420
+        ]
+      }
+    },
+    "f121": {
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 121,
+      "workerAssetFrame": 121,
+      "rois": {
+        "ship": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "crate": [
+          589,
+          305,
+          62,
+          55
+        ],
+        "worker": [
+          607,
+          278,
+          76,
+          117
+        ],
+        "deck": [
+          595,
+          347,
+          477,
+          133
+        ],
+        "water": [
+          210,
+          320,
+          520,
+          420
+        ]
+      }
+    },
+    "f122": {
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 122,
+      "workerAssetFrame": 122,
+      "rois": {
+        "ship": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "crate": [
+          587,
+          304,
+          61,
+          55
+        ],
+        "worker": [
+          611,
+          278,
+          72,
+          117
+        ],
+        "deck": [
+          595,
+          347,
+          477,
+          133
+        ],
+        "water": [
+          210,
+          320,
+          520,
+          420
+        ]
+      }
+    },
+    "f123": {
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 123,
+      "workerAssetFrame": 123,
+      "rois": {
+        "ship": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "crate": [
+          584,
+          304,
+          61,
+          55
+        ],
+        "worker": [
+          612,
+          278,
+          71,
+          117
+        ],
+        "deck": [
+          595,
+          347,
+          477,
+          133
+        ],
+        "water": [
+          210,
+          320,
+          520,
+          420
+        ]
+      }
+    },
+    "f124": {
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 124,
+      "workerAssetFrame": 124,
+      "rois": {
+        "ship": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "crate": [
+          581,
+          305,
+          62,
+          54
+        ],
+        "worker": [
+          613,
+          278,
+          70,
+          117
+        ],
+        "deck": [
+          595,
+          347,
+          477,
+          133
+        ],
+        "water": [
+          210,
+          320,
+          520,
+          420
+        ]
+      }
+    },
+    "f125": {
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 125,
+      "workerAssetFrame": 125,
+      "rois": {
+        "ship": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "crate": [
+          579,
+          306,
+          61,
+          54
+        ],
+        "worker": [
+          614,
+          278,
+          69,
+          117
+        ],
+        "deck": [
+          595,
+          347,
+          477,
+          133
+        ],
+        "water": [
+          210,
+          320,
+          520,
+          420
+        ]
+      }
+    },
+    "f126": {
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 126,
+      "workerAssetFrame": 126,
+      "rois": {
+        "ship": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "crate": [
+          576,
+          308,
+          61,
+          54
+        ],
+        "worker": [
+          614,
+          278,
+          69,
+          117
+        ],
+        "deck": [
+          595,
+          347,
+          477,
+          133
+        ],
+        "water": [
+          210,
+          320,
+          520,
+          420
+        ]
+      }
+    },
+    "f127": {
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 127,
+      "workerAssetFrame": 127,
+      "rois": {
+        "ship": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "crate": [
+          574,
+          311,
+          61,
+          54
+        ],
+        "worker": [
+          615,
+          277,
+          68,
+          118
+        ],
+        "deck": [
+          595,
+          347,
+          477,
+          133
+        ],
+        "water": [
+          210,
+          320,
+          520,
+          420
+        ]
+      }
+    },
+    "f128": {
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 128,
+      "workerAssetFrame": 128,
+      "rois": {
+        "ship": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "crate": [
+          571,
+          314,
+          61,
+          55
+        ],
+        "worker": [
+          615,
+          277,
+          68,
+          118
+        ],
+        "deck": [
+          595,
+          347,
+          477,
+          133
+        ],
+        "water": [
+          210,
+          320,
+          520,
+          420
+        ]
+      }
+    },
+    "f129": {
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 129,
+      "workerAssetFrame": 129,
+      "rois": {
+        "ship": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "crate": [
+          569,
+          319,
+          61,
+          54
+        ],
+        "worker": [
+          616,
+          277,
+          67,
+          118
+        ],
+        "deck": [
+          595,
+          347,
+          477,
+          133
+        ],
+        "water": [
+          210,
+          320,
+          520,
+          420
+        ]
+      }
+    },
+    "f130": {
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 130,
+      "workerAssetFrame": 130,
+      "rois": {
+        "ship": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "crate": [
+          566,
+          324,
+          61,
+          54
+        ],
+        "worker": [
+          617,
+          277,
+          65,
+          118
+        ],
+        "deck": [
+          595,
+          347,
+          477,
+          133
+        ],
+        "water": [
+          210,
+          320,
+          520,
+          420
+        ]
+      }
+    },
+    "f131": {
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 131,
+      "workerAssetFrame": 131,
+      "rois": {
+        "ship": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "crate": [
+          564,
+          329,
+          60,
+          55
+        ],
+        "worker": [
+          618,
+          277,
+          64,
+          118
+        ],
+        "deck": [
+          595,
+          347,
+          477,
+          133
+        ],
+        "water": [
+          210,
+          320,
+          520,
+          420
+        ]
+      }
+    },
+    "f132": {
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 132,
+      "workerAssetFrame": 132,
+      "rois": {
+        "ship": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "crate": [
+          561,
+          336,
+          61,
+          54
+        ],
+        "worker": [
+          618,
+          277,
+          64,
+          118
+        ],
+        "deck": [
+          595,
+          347,
+          477,
+          133
+        ],
+        "water": [
+          210,
+          320,
+          520,
+          420
+        ]
+      }
+    },
+    "f133": {
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 133,
+      "workerAssetFrame": 133,
+      "rois": {
+        "ship": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "crate": [
+          559,
+          343,
+          60,
+          55
+        ],
+        "worker": [
+          619,
+          276,
+          63,
+          119
+        ],
+        "deck": [
+          595,
+          347,
+          477,
+          133
+        ],
+        "water": [
+          210,
+          320,
+          520,
+          420
+        ]
+      }
+    },
+    "f134": {
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 134,
+      "workerAssetFrame": 134,
+      "rois": {
+        "ship": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "crate": [
+          556,
+          351,
+          61,
+          54
+        ],
+        "worker": [
+          621,
+          276,
+          61,
+          119
+        ],
+        "deck": [
+          595,
+          347,
+          477,
+          133
+        ],
+        "water": [
+          210,
+          320,
+          520,
+          420
+        ]
+      }
+    },
+    "f135": {
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 135,
+      "workerAssetFrame": 135,
+      "rois": {
+        "ship": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "crate": [
+          554,
+          359,
+          61,
+          55
+        ],
+        "worker": [
+          621,
+          276,
+          61,
+          119
+        ],
+        "deck": [
+          595,
+          347,
+          477,
+          133
+        ],
+        "water": [
+          210,
+          320,
+          520,
+          420
+        ]
+      }
+    },
+    "f136": {
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 136,
+      "workerAssetFrame": 136,
+      "rois": {
+        "ship": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "crate": [
+          552,
+          368,
+          60,
+          55
+        ],
+        "worker": [
+          621,
+          276,
+          61,
+          119
+        ],
+        "deck": [
+          595,
+          347,
+          477,
+          133
+        ],
+        "water": [
+          210,
+          320,
+          520,
+          420
+        ]
+      }
+    },
+    "f137": {
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 136,
+      "workerAssetFrame": 137,
+      "rois": {
+        "ship": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "crate": [
+          552,
+          368,
+          60,
+          55
+        ],
+        "worker": [
+          621,
+          276,
+          61,
+          119
+        ],
+        "deck": [
+          595,
+          347,
+          477,
+          133
+        ],
+        "water": [
+          210,
+          320,
+          520,
+          420
+        ]
+      }
+    },
+    "f138": {
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 136,
+      "workerAssetFrame": 138,
+      "rois": {
+        "ship": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "crate": [
+          552,
+          368,
+          60,
+          55
+        ],
+        "worker": [
+          621,
+          276,
+          61,
+          119
+        ],
+        "deck": [
+          595,
+          347,
+          477,
+          133
+        ],
+        "water": [
+          210,
+          320,
+          520,
+          420
+        ]
+      }
+    },
+    "f139": {
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 136,
+      "workerAssetFrame": 139,
+      "rois": {
+        "ship": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "crate": [
+          552,
+          368,
+          60,
+          55
+        ],
+        "worker": [
+          621,
+          276,
+          61,
+          118
+        ],
+        "deck": [
+          595,
+          347,
+          477,
+          133
+        ],
+        "water": [
+          210,
+          320,
+          520,
+          420
+        ]
+      }
+    },
+    "f140": {
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 136,
+      "workerAssetFrame": 140,
+      "rois": {
+        "ship": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "crate": [
+          552,
+          368,
+          60,
+          55
+        ],
+        "worker": [
+          620,
+          276,
+          62,
+          117
+        ],
+        "deck": [
+          595,
+          347,
+          477,
+          133
+        ],
+        "water": [
+          210,
+          320,
+          520,
+          420
+        ]
+      }
+    },
+    "f141": {
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 136,
+      "workerAssetFrame": 141,
+      "rois": {
+        "ship": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "crate": [
+          552,
+          368,
+          60,
+          55
+        ],
+        "worker": [
+          621,
+          276,
+          60,
+          117
+        ],
+        "deck": [
+          595,
+          347,
+          477,
+          133
+        ],
+        "water": [
+          210,
+          320,
+          520,
+          420
+        ]
+      }
+    },
+    "f142": {
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 136,
+      "workerAssetFrame": 142,
+      "rois": {
+        "ship": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "crate": [
+          552,
+          368,
+          60,
+          55
+        ],
+        "worker": [
+          622,
+          277,
+          59,
+          117
+        ],
+        "deck": [
+          595,
+          347,
+          477,
+          133
+        ],
+        "water": [
+          210,
+          320,
+          520,
+          420
+        ]
+      }
+    },
+    "f143": {
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 136,
+      "workerAssetFrame": 143,
+      "rois": {
+        "ship": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "crate": [
+          552,
+          368,
+          60,
+          55
+        ],
+        "worker": [
+          623,
+          277,
+          58,
+          119
+        ],
+        "deck": [
+          595,
+          347,
+          477,
+          133
+        ],
+        "water": [
+          210,
+          320,
+          520,
+          420
+        ]
+      }
+    },
+    "f144": {
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 136,
+      "workerAssetFrame": 144,
+      "rois": {
+        "ship": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "crate": [
+          552,
+          368,
+          60,
+          55
+        ],
+        "worker": [
+          621,
+          277,
+          62,
+          120
+        ],
+        "deck": [
+          595,
+          347,
+          477,
+          133
+        ],
+        "water": [
+          210,
+          320,
+          520,
+          420
+        ]
+      }
+    },
+    "f145": {
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 136,
+      "workerAssetFrame": 145,
+      "rois": {
+        "ship": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "crate": [
+          552,
+          368,
+          60,
+          55
+        ],
+        "worker": [
+          619,
+          277,
+          66,
+          120
+        ],
+        "deck": [
+          595,
+          347,
+          477,
+          133
+        ],
+        "water": [
+          210,
+          320,
+          520,
+          420
+        ]
+      }
+    },
+    "f146": {
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 136,
+      "workerAssetFrame": 146,
+      "rois": {
+        "ship": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "crate": [
+          552,
+          368,
+          60,
+          55
+        ],
+        "worker": [
+          619,
+          277,
+          68,
+          120
+        ],
+        "deck": [
+          595,
+          347,
+          477,
+          133
+        ],
+        "water": [
+          210,
+          320,
+          520,
+          420
+        ]
+      }
+    },
+    "f147": {
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 136,
+      "workerAssetFrame": 147,
+      "rois": {
+        "ship": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "crate": [
+          552,
+          368,
+          60,
+          55
+        ],
+        "worker": [
+          620,
+          277,
+          67,
+          120
+        ],
+        "deck": [
+          595,
+          347,
+          477,
+          133
+        ],
+        "water": [
+          210,
+          320,
+          520,
+          420
+        ]
+      }
+    },
+    "f148": {
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 136,
+      "workerAssetFrame": 148,
+      "rois": {
+        "ship": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "crate": [
+          552,
+          368,
+          60,
+          55
+        ],
+        "worker": [
+          621,
+          277,
+          66,
+          120
+        ],
+        "deck": [
+          595,
+          347,
+          477,
+          133
+        ],
+        "water": [
+          210,
+          320,
+          520,
+          420
+        ]
+      }
+    },
+    "f149": {
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 136,
+      "workerAssetFrame": 149,
+      "rois": {
+        "ship": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "crate": [
+          552,
+          368,
+          60,
+          55
+        ],
+        "worker": [
+          623,
+          277,
+          63,
+          120
+        ],
+        "deck": [
+          595,
+          347,
+          477,
+          133
+        ],
+        "water": [
+          210,
+          320,
+          520,
+          420
+        ]
+      }
+    },
+    "f150": {
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 136,
+      "workerAssetFrame": 150,
+      "rois": {
+        "ship": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "crate": [
+          552,
+          368,
+          60,
+          55
+        ],
+        "worker": [
+          623,
+          277,
+          61,
+          120
+        ],
+        "deck": [
+          595,
+          347,
+          477,
+          133
+        ],
+        "water": [
+          210,
+          320,
+          520,
+          420
+        ]
+      }
+    },
+    "f151": {
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 136,
+      "workerAssetFrame": 151,
+      "rois": {
+        "ship": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "crate": [
+          552,
+          368,
+          60,
+          55
+        ],
+        "worker": [
+          624,
+          277,
+          59,
+          120
+        ],
+        "deck": [
+          595,
+          347,
+          477,
+          133
+        ],
+        "water": [
+          210,
+          320,
+          520,
+          420
+        ]
+      }
+    },
+    "f152": {
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 136,
+      "workerAssetFrame": 152,
+      "rois": {
+        "ship": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "crate": [
+          552,
+          368,
+          60,
+          55
+        ],
+        "worker": [
+          625,
+          276,
+          57,
+          120
+        ],
+        "deck": [
+          595,
+          347,
+          477,
+          133
+        ],
+        "water": [
+          210,
+          320,
+          520,
+          420
+        ]
+      }
+    },
+    "f153": {
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 136,
+      "workerAssetFrame": 153,
+      "rois": {
+        "ship": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "crate": [
+          552,
+          368,
+          60,
+          55
+        ],
+        "worker": [
+          625,
+          276,
+          64,
+          120
+        ],
+        "deck": [
+          595,
+          347,
+          477,
+          133
+        ],
+        "water": [
+          210,
+          320,
+          520,
+          420
+        ]
+      }
+    },
+    "f154": {
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 136,
+      "workerAssetFrame": 154,
+      "rois": {
+        "ship": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "crate": [
+          552,
+          368,
+          60,
+          55
+        ],
+        "worker": [
+          626,
+          278,
+          73,
+          118
+        ],
+        "deck": [
+          595,
+          347,
+          477,
+          133
+        ],
+        "water": [
+          210,
+          320,
+          520,
+          420
+        ]
+      }
+    },
+    "f155": {
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 136,
+      "workerAssetFrame": 155,
+      "rois": {
+        "ship": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "crate": [
+          552,
+          368,
+          60,
+          55
+        ],
+        "worker": [
+          627,
+          279,
+          75,
+          117
+        ],
+        "deck": [
+          595,
+          347,
+          477,
+          133
+        ],
+        "water": [
+          210,
+          320,
+          520,
+          420
+        ]
+      }
+    },
+    "f156": {
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 136,
+      "workerAssetFrame": 156,
+      "rois": {
+        "ship": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "crate": [
+          552,
+          368,
+          60,
+          55
+        ],
+        "worker": [
+          628,
+          280,
+          75,
+          116
+        ],
+        "deck": [
+          595,
+          347,
+          477,
+          133
+        ],
+        "water": [
+          210,
+          320,
+          520,
+          420
+        ]
+      }
+    },
+    "f157": {
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 136,
+      "workerAssetFrame": 157,
+      "rois": {
+        "ship": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "crate": [
+          552,
+          368,
+          60,
+          55
+        ],
+        "worker": [
+          628,
+          281,
+          78,
+          115
+        ],
+        "deck": [
+          595,
+          347,
+          477,
+          133
+        ],
+        "water": [
+          210,
+          320,
+          520,
+          420
+        ]
+      }
+    },
+    "f158": {
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 136,
+      "workerAssetFrame": 158,
+      "rois": {
+        "ship": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "crate": [
+          552,
+          368,
+          60,
+          55
+        ],
+        "worker": [
+          628,
+          282,
+          82,
+          114
+        ],
+        "deck": [
+          595,
+          347,
+          477,
+          133
+        ],
+        "water": [
+          210,
+          320,
+          520,
+          420
+        ]
+      }
+    },
+    "f159": {
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 136,
+      "workerAssetFrame": 159,
+      "rois": {
+        "ship": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "crate": [
+          552,
+          368,
+          60,
+          55
+        ],
+        "worker": [
+          628,
+          282,
+          84,
+          114
+        ],
+        "deck": [
+          595,
+          347,
+          477,
+          133
+        ],
+        "water": [
+          210,
+          320,
+          520,
+          420
+        ]
+      }
+    },
+    "f160": {
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 136,
+      "workerAssetFrame": 160,
+      "rois": {
+        "ship": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "crate": [
+          552,
+          368,
+          60,
+          55
+        ],
+        "worker": [
+          629,
+          282,
+          86,
+          113
+        ],
+        "deck": [
+          595,
+          347,
+          477,
+          133
+        ],
+        "water": [
+          210,
+          320,
+          520,
+          420
+        ]
+      }
+    },
+    "f161": {
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 136,
+      "workerAssetFrame": 161,
+      "rois": {
+        "ship": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "crate": [
+          552,
+          368,
+          60,
+          55
+        ],
+        "worker": [
+          644,
+          281,
+          85,
+          114
+        ],
+        "deck": [
+          595,
+          347,
+          477,
+          133
+        ],
+        "water": [
+          210,
+          320,
+          520,
+          420
+        ]
+      }
+    },
+    "f162": {
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 136,
+      "workerAssetFrame": 162,
+      "rois": {
+        "ship": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "crate": [
+          552,
+          368,
+          60,
+          55
+        ],
+        "worker": [
+          643,
+          282,
+          95,
+          119
+        ],
+        "deck": [
+          595,
+          347,
+          477,
+          133
+        ],
+        "water": [
+          210,
+          320,
+          520,
+          420
+        ]
+      }
+    },
+    "f163": {
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 136,
+      "workerAssetFrame": 163,
+      "rois": {
+        "ship": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "crate": [
+          552,
+          368,
+          60,
+          55
+        ],
+        "worker": [
+          647,
+          283,
+          95,
+          120
+        ],
+        "deck": [
+          595,
+          347,
+          477,
+          133
+        ],
+        "water": [
+          210,
+          320,
+          520,
+          420
+        ]
+      }
+    },
+    "f164": {
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 136,
+      "workerAssetFrame": 164,
+      "rois": {
+        "ship": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "crate": [
+          552,
+          368,
+          60,
+          55
+        ],
+        "worker": [
+          653,
+          283,
+          92,
+          120
+        ],
+        "deck": [
+          595,
+          347,
+          477,
+          133
+        ],
+        "water": [
+          210,
+          320,
+          520,
+          420
+        ]
+      }
+    },
+    "f204": {
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 136,
+      "workerAssetFrame": 204,
+      "rois": {
+        "ship": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "crate": [
+          552,
+          368,
+          60,
+          55
+        ],
+        "worker": [
+          851,
+          305,
+          99,
+          124
+        ],
+        "deck": [
+          595,
+          347,
+          477,
+          133
+        ],
+        "water": [
+          210,
+          320,
+          520,
+          420
+        ]
+      }
+    },
+    "f239": {
+      "shipAssetFrame": 92,
+      "crateAssetFrame": 136,
+      "workerAssetFrame": 239,
+      "rois": {
+        "ship": [
+          207,
+          115,
+          535,
+          498
+        ],
+        "crate": [
+          552,
+          368,
+          60,
+          55
+        ],
+        "worker": [
+          1028,
+          330,
+          89,
+          117
+        ],
+        "deck": [
+          595,
+          347,
+          477,
+          133
+        ],
+        "water": [
+          210,
+          320,
+          520,
+          420
+        ]
+      }
+    }
+  }
+}

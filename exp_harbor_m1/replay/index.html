@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Starfire M1 · 双机位同步离线回放台（原作业镜 ↔ 新水侧回望）</title>
+<style>
+  :root {
+    --bg: #0f1412;
+    --panel: #171f1c;
+    --border: #2a3731;
+    --gold: #eab967;
+    --mint: #6be5a4;
+    --coral: #ee8277;
+    --sky: #7ecbf0;
+    --text: #e6ece8;
+    --muted: #98aba0;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Noto Sans CJK SC", "Segoe UI", sans-serif;
+    font-size: 13px; overflow-x: hidden;
+  }
+  body.pure-mode .chrome { display: none !important; }
+  body.pure-mode #stageWrap {
+    width: 100vw; height: 100vh; padding: 0; margin: 0; max-width: none;
+    display: flex; align-items: center; justify-content: center; background: #000;
+  }
+  body.pure-mode #viewportBox {
+    width: min(100vw, calc(100vh * 16 / 9));
+    height: min(100vh, calc(100vw * 9 / 16));
+    border: none; border-radius: 0;
+  }
+
+  .topbar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 10px; padding: 10px 16px; background: var(--panel); border-bottom: 1px solid var(--border);
+  }
+  .title { font-weight: 700; font-size: 15px; color: var(--gold); letter-spacing: 0.3px; }
+  .subtitle { font-size: 12px; color: var(--muted); }
+  .btn-group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  button, select {
+    background: #202b27; color: var(--text); border: 1px solid #354740;
+    border-radius: 6px; padding: 5px 10px; font-size: 12px; cursor: pointer;
+  }
+  button:hover { border-color: var(--gold); }
+  button.active-m1 { background: #1c3a2c; border-color: var(--mint); color: var(--mint); font-weight: 700; }
+  button.active-e0 { background: #3b2220; border-color: var(--coral); color: var(--coral); font-weight: 700; }
+  button.active-l3 { background: #1e3140; border-color: var(--sky); color: var(--sky); font-weight: 700; }
+  button.active-gold { background: #382e18; border-color: var(--gold); color: var(--gold); font-weight: 700; }
+
+  #stageWrap {
+    max-width: 1400px; margin: 10px auto; padding: 0 14px;
+    display: grid; grid-template-columns: 1fr 310px; gap: 12px; align-items: start;
+  }
+  @media (max-width: 1120px) {
+    #stageWrap { grid-template-columns: 1fr; }
+  }
+  #viewportBox {
+    position: relative; width: 100%; aspect-ratio: 16 / 9;
+    background: #070908; border: 1px solid var(--border); border-radius: 8px; overflow: hidden;
+  }
+  #mainCanvas, #overlayCanvas, #videoPlayer {
+    position: absolute; inset: 0; width: 100%; height: 100%; display: block;
+  }
+  #overlayCanvas { pointer-events: none; }
+  #videoPlayer { display: none; background: #000; object-fit: contain; }
+  #blockedBanner {
+    display: none; position: absolute; inset: 0; background: rgba(10, 14, 13, 0.94);
+    flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px;
+  }
+  #blockedBanner h2 { color: var(--coral); margin: 0 0 8px 0; font-size: 18px; }
+  #blockedBanner p { color: var(--muted); max-width: 520px; line-height: 1.5; margin: 4px 0; }
+
+  .sidePanel {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 8px;
+    padding: 12px; display: flex; flex-direction: column; gap: 10px;
+  }
+  .sectionTitle {
+    font-size: 11px; text-transform: uppercase; letter-spacing: 0.7px;
+    color: var(--gold); font-weight: 700; border-bottom: 1px solid var(--border); padding-bottom: 4px;
+  }
+  .kv { display: flex; justify-content: space-between; font-size: 12px; margin: 2px 0; gap: 8px; }
+  .kv span:first-child { color: var(--muted); }
+  .kv span:last-child { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; text-align: right; }
+  .checks { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+  .checks label {
+    display: flex; align-items: center; gap: 6px; font-size: 12px;
+    background: #1d2723; padding: 4px 7px; border-radius: 5px; cursor: pointer;
+  }
+  .kfGrid { display: flex; flex-wrap: wrap; gap: 4px; }
+  .kfGrid button { padding: 4px 7px; font-size: 11px; }
+  .timelineBar {
+    grid-column: 1 / -1; background: var(--panel); border: 1px solid var(--border);
+    border-radius: 8px; padding: 10px 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+  }
+  #frameSlider { flex: 1; min-width: 240px; accent-color: var(--mint); }
+  .disclaimer {
+    grid-column: 1 / -1; font-size: 11px; color: var(--muted);
+    padding: 4px 4px 14px 4px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar chrome">
+  <div>
+    <div class="title">Starfire M1 · 河港水侧回望双机位同步离线回放台</div>
+    <div class="subtitle">1:1 共享世界坐标 · 零复用旧机位 2D 贴片/倒影/ID · 切机位不重置船/工人/木箱/建造态/完成事件计数</div>
+  </div>
+  <div class="btn-group">
+    <button id="btnCamM1" class="active-m1" data-cam="Cam_M1_Lookback">1. 新回望 Cam_M1_Lookback</button>
+    <button id="btnCamE0" data-cam="Cam_E0_Work">2. 原作业 Cam_E0_Work</button>
+    <button id="btnCamL3" data-cam="Cam_L3_Ref">3. 远景参考 Cam_L3</button>
+    <button id="btnModeVideo">1.0× 无标注视频</button>
+    <button id="btnPure" title="快捷键 F 切换纯画审片模式">F 纯画模式</button>
+  </div>
+</div>
+
+<div id="stageWrap">
+  <div id="viewportBox">
+    <canvas id="mainCanvas" width="1344" height="756"></canvas>
+    <canvas id="overlayCanvas" width="1344" height="756"></canvas>
+    <video id="videoPlayer" controls playsinline preload="none"></video>
+    <div id="blockedBanner">
+      <h2>状态闸门阻断：C01_river_locked_s0（河港未建态）</h2>
+      <p>已清空全部动态前景层（货船 / 搬运工 / 木箱 / 桥面阴影 / 船体倒影），且严禁退回满建终态底图。</p>
+      <p id="blockedMeta" style="font-family:monospace; color:#eab967;"></p>
+    </div>
+  </div>
+
+  <div class="sidePanel chrome">
+    <div class="sectionTitle">世界同步状态（切镜不重置）</div>
+    <div class="kv"><span>当前机位</span><span id="stCam">Cam_M1_Lookback</span></div>
+    <div class="kv"><span>世界时刻 / 帧</span><span id="stFrame">f120 (5.000s)</span></div>
+    <div class="kv"><span>木箱阶段</span><span id="stPhase">free_flight</span></div>
+    <div class="kv"><span>建造态（只读）</span><span id="stBuild">C13_wonder_100pct_complete</span></div>
+    <div class="kv"><span>装卸完成事件 (f136)</span><span id="stEvent">0</span></div>
+    <div class="kv"><span>simDispatch</span><span id="stSim">0 (只读)</span></div>
+    <div class="kv"><span>软件合成耗时</span><span id="stMs">-- ms</span></div>
+
+    <div class="sectionTitle">独立画层开关（全关复原纯清底）</div>
+    <div class="checks">
+      <label><input type="checkbox" id="chkBg" checked /> 清底油画</label>
+      <label><input type="checkbox" id="chkShadow" checked /> T3 桥面阴影</label>
+      <label><input type="checkbox" id="chkWater" checked /> E4 倒影/水线</label>
+      <label><input type="checkbox" id="chkShip" checked /> F1 货船</label>
+      <label><input type="checkbox" id="chkWorker" checked /> E5 搬运工</label>
+      <label><input type="checkbox" id="chkCrate" checked /> 木箱</label>
+    </div>
+    <div class="btn-group">
+      <button id="btnAllOn">全开</button>
+      <button id="btnAllOff">全关动态层（验 0 差异清底）</button>
+    </div>
+
+    <div class="sectionTitle">核验叠加与状态闸门</div>
+    <div class="checks">
+      <label><input type="checkbox" id="chkAnchors" /> 15 锚点/留出点</label>
+      <label><input type="checkbox" id="chkCounter" /> 错位漂移反例</label>
+    </div>
+    <select id="selState">
+      <option value="C13_wonder_100pct_complete">C13 满建终态（允许演示）</option>
+      <option value="C01_river_locked_s0">C01 未建态（阻断测试）</option>
+    </select>
+
+    <div class="sectionTitle">关键帧与往返切换（109 帧已载）</div>
+    <div class="kfGrid" id="kfGrid"></div>
+    <div class="btn-group">
+      <button id="btnRoundTrip">往返切镜演示（E0→M1→E0）</button>
+    </div>
+
+    <div id="videoSelectWrap" style="display:none;">
+      <div class="sectionTitle">无标注 1.0× 视频流（HTTP 206 Range）</div>
+      <select id="selVideo" style="width:100%; margin-top:6px;">
+        <option value="../movies/m1_lookback_loading_1080p_unmarked.mp4">M1 新回望 · 装卸短段 1080p (f060..f164, 4.38s)</option>
+        <option value="../movies/m1_lookback_loading_720p_unmarked.mp4">M1 新回望 · 装卸短段 720p (f060..f164, 4.38s)</option>
+        <option value="../movies/m1_dual_cut_demo_1080p.mp4">双机位往返无缝切镜 1080p (E0→M1→E0)</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="timelineBar chrome">
+    <button id="btnPlay">▶ 播放装卸短段 (1.0× 24fps)</button>
+    <button id="btnStepBack">◀ -1f</button>
+    <button id="btnStepFwd">+1f ▶</button>
+    <input id="frameSlider" type="range" min="0" max="108" value="62" />
+    <span id="sliderLabel" style="font-family:monospace; min-width:130px; text-align:right;">f120 / 239 (5.00s)</span>
+  </div>
+
+  <div class="disclaimer chrome">
+    <span>说明：本台仅记录当前机器软件 Canvas2D 实测耗时（真机 GPU 未测）；画面评估为开发自评（真人盲测未测）。</span>
+    <span>快捷键：[1] M1回望 · [2] E0作业 · [3] L3参考 · [Space] 播放 · [F] 纯画模式</span>
+  </div>
+</div>
+
+<script src="./state_gate_e2.js"></script>
+<script>
+(() => {
+  const IMG_W = 1344, IMG_H = 756;
+  const DEPTH_STEP_M = 0.003;
+  const ZTOL_M = 0.008;
+  const DECK_TINT = [0.30, 0.36, 0.42];
+
+  // Exact IEC 61966-2-1 LUTs
+  const SRGB_TO_LIN = new Float32Array(256);
+  for (let i = 0; i < 256; i++) {
+    const s = i / 255;
+    SRGB_TO_LIN[i] = s <= 0.04045 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+  }
+  const LIN_TO_SRGB_LUT = new Uint8Array(4096);
+  for (let i = 0; i < 4096; i++) {
+    const x = i / 4095;
+    const s = x <= 0.0031308 ? x * 12.92 : 1.055 * Math.pow(x, 1 / 2.4) - 0.055;
+    LIN_TO_SRGB_LUT[i] = Math.max(0, Math.min(255, Math.round(s * 255)));
+  }
+  const linToU8 = (x) => LIN_TO_SRGB_LUT[Math.max(0, Math.min(4095, (x * 4095 + 0.5) | 0))];
+
+  const canvas = document.getElementById("mainCanvas");
+  const ctx = canvas.getContext("2d", { willReadFrequently: true });
+  const ovCanvas = document.getElementById("overlayCanvas");
+  const ovCtx = ovCanvas.getContext("2d");
+  const videoEl = document.getElementById("videoPlayer");
+  const blockedBanner = document.getElementById("blockedBanner");
+  const blockedMeta = document.getElementById("blockedMeta");
+
+  const offC = document.createElement("canvas");
+  const offCtx = offC.getContext("2d", { willReadFrequently: true });
+
+  const state = {
+    camera: "Cam_M1_Lookback",
+    mode: "canvas", // "canvas" | "video"
+    buildState: "C13_wonder_100pct_complete",
+    framesList: [],
+    frameIdx: 0,
+    frame: 120,
+    playing: false,
+    roundTripAuto: false,
+    completionEventCount: 0,
+    completionTriggeredThisPass: false,
+    layers: { bg: true, shadow: true, water: true, ship: true, worker: true, crate: true },
+    showAnchors: false,
+    showCounterexamples: false,
+    pureMode: false,
+    ready: false,
+    lastFrameMs: 0,
+    perfSamplesMs: [],
+  };
+
+  let m1Manifest = null;
+  let e0Manifest = null;
+  let anchorAudit = null;
+  const imgCache = new Map();
+  const dataCache = new Map();
+  const camStatic = {}; // { Cam_M1_Lookback: { plateU8, plateLin, statZ }, Cam_E0_Work: {...}, Cam_L3_Ref: { img } }
+
+  function pad3(n) { return String(n).padStart(3, "0"); }
+
+  function loadImage(url) {
+    if (imgCache.has(url)) return imgCache.get(url);
+    const p = new Promise((resolve, reject) => {
+      const im = new Image();
+      im.onload = () => resolve(im);
+      im.onerror = () => reject(new Error("Failed to load image: " + url));
+      im.src = url;
+    });
+    imgCache.set(url, p);
+    return p;
+  }
+
+  async function loadImageData(url) {
+    if (dataCache.has(url)) return dataCache.get(url);
+    const im = await loadImage(url);
+    offC.width = im.naturalWidth;
+    offC.height = im.naturalHeight;
+    offCtx.clearRect(0, 0, offC.width, offC.height);
+    offCtx.drawImage(im, 0, 0);
+    const idata = offCtx.getImageData(0, 0, offC.width, offC.height);
+    dataCache.set(url, idata);
+    return idata;
+  }
+
+  function decodeRG16Depth(rgData) {
+    const n = rgData.width * rgData.height;
+    const z = new Float32Array(n);
+    const d = rgData.data;
+    for (let i = 0; i < n; i++) {
+      const p = i * 4;
+      const u16 = (d[p] << 8) | d[p + 1];
+      z[i] = u16 > 0 ? u16 * DEPTH_STEP_M : Infinity;
+    }
+    return z;
+  }
+
+  function fillAAFringeDepth(zIn, rgbaData, passes = 2) {
+    const w = rgbaData.width, h = rgbaData.height;
+    const rd = rgbaData.data;
+    let z = new Float32Array(zIn);
+    let zNext = new Float32Array(zIn);
+    for (let pass = 0; pass < passes; pass++) {
+      let changed = false;
+      for (let y = 0; y < h; y++) {
+        const row = y * w;
+        for (let x = 0; x < w; x++) {
+          const i = row + x;
+          if (z[i] === Infinity && rd[i * 4 + 3] > 0) {
+            let best = Infinity;
+            if (x > 0 && z[i - 1] < best) best = z[i - 1];
+            if (x + 1 < w && z[i + 1] < best) best = z[i + 1];
+            if (y > 0 && z[i - w] < best) best = z[i - w];
+            if (y + 1 < h && z[i + w] < best) best = z[i + w];
+            if (best < Infinity) { zNext[i] = best; changed = true; }
+          }
+        }
+      }
+      if (!changed) break;
+      z.set(zNext);
+    }
+    return z;
+  }
+
+  async function initStaticCamera(camName, plateUrl, rg16Url) {
+    const plateData = await loadImageData(plateUrl);
+    const rgData = await loadImageData(rg16Url);
+    const n = IMG_W * IMG_H;
+    const plateLin = new Float32Array(n * 3);
+    const pd = plateData.data;
+    for (let i = 0; i < n; i++) {
+      plateLin[i * 3] = SRGB_TO_LIN[pd[i * 4]];
+      plateLin[i * 3 + 1] = SRGB_TO_LIN[pd[i * 4 + 1]];
+      plateLin[i * 3 + 2] = SRGB_TO_LIN[pd[i * 4 + 2]];
+    }
+    camStatic[camName] = {
+      plateData,
+      plateLin,
+      statZ: decodeRG16Depth(rgData),
+    };
+  }
+
+  function framePhase(f) {
+    if (f < 120) return "held (持箱前行)";
+    if (f < 136) return "free_flight (抛物飞行)";
+    return "ship_attached (落定 T7 横凳)";
+  }
+
+  function updateCompletionEvent(f, isPlayTick) {
+    if (state.buildState !== "C13_wonder_100pct_complete") return;
+    if (f < 136 && isPlayTick) state.completionTriggeredThisPass = false;
+    if (f >= 136 && !state.completionTriggeredThisPass) {
+      state.completionEventCount += 1;
+      state.completionTriggeredThisPass = true;
+    }
+  }
+
+  const outBuf = ctx.createImageData(IMG_W, IMG_H);
+
+  async function renderCurrentFrame() {
+    if (!state.ready) return;
+    const t0 = performance.now();
+    const gate = window.M1StateGate.evaluate(state.buildState);
+    document.getElementById("stCam").textContent = state.camera;
+    document.getElementById("stFrame").textContent = `f${pad3(state.frame)} (${(state.frame / 24).toFixed(3)}s)`;
+    document.getElementById("stPhase").textContent = framePhase(state.frame);
+    document.getElementById("stBuild").textContent = state.buildState;
+    document.getElementById("stEvent").textContent = String(state.completionEventCount);
+    document.getElementById("stSim").textContent = `${gate.simDispatch} (只读)`;
+    document.getElementById("sliderLabel").textContent = `f${pad3(state.frame)} / 239 (${(state.frame / 24).toFixed(2)}s)`;
+
+    if (!gate.allowed) {
+      blockedBanner.style.display = "flex";
+      blockedMeta.textContent = `state=${gate.id} | allowed=false | simDispatch=${gate.simDispatch} | dynamicLayers=CLEARED`;
+      ctx.fillStyle = "#080b0a";
+      ctx.fillRect(0, 0, IMG_W, IMG_H);
+      ovCtx.clearRect(0, 0, IMG_W, IMG_H);
+      return;
+    }
+    blockedBanner.style.display = "none";
+
+    if (state.camera === "Cam_L3_Ref") {
+      ctx.drawImage(camStatic.Cam_L3_Ref.img, 0, 0, IMG_W, IMG_H);
+      drawOverlays();
+      state.lastFrameMs = +(performance.now() - t0).toFixed(2);
+      document.getElementById("stMs").textContent = `${state.lastFrameMs} ms`;
+      return;
+    }
+
+    const isM1 = state.camera === "Cam_M1_Lookback";
+    const st = camStatic[state.camera];
+    const fk = `f${pad3(state.frame)}`;
+    const rec = isM1 ? m1Manifest.frames[fk] : e0Manifest.frames[fk];
+    const rois = isM1 ? m1Manifest.roisTopLeftXYWH : rec.rois;
+    const baseDir = isM1 ? "../layers/m1_dynamic" : "./work_e0_layers";
+
+    // Fast exact 0-diff path when ONLY clean plate is enabled!
+    const anyDyn = state.layers.shadow || state.layers.water || state.layers.ship || state.layers.worker || state.layers.crate;
+    if (!anyDyn) {
+      if (state.layers.bg) {
+        ctx.putImageData(st.plateData, 0, 0);
+      } else {
+        ctx.fillStyle = "#000";
+        ctx.fillRect(0, 0, IMG_W, IMG_H);
+      }
+      drawOverlays();
+      state.lastFrameMs = +(performance.now() - t0).toFixed(2);
+      document.getElementById("stMs").textContent = `${state.lastFrameMs} ms`;
+      return;
+    }
+
+    // Load required ROI patches in parallel
+    const saf = pad3(rec.shipAssetFrame);
+    const caf = pad3(rec.crateAssetFrame);
+    const waf = pad3(rec.workerAssetFrame);
+    const [deckData, waterData, shipRgba, shipRg16, workerRgba, workerRg16, crateRgba, crateRg16] = await Promise.all([
+      state.layers.shadow ? loadImageData(`${baseDir}/deck_A_T3_alpha/f${waf}.png`) : null,
+      state.layers.water ? loadImageData(`${baseDir}/water_V2_rgba/f${waf}.png`) : null,
+      state.layers.ship ? loadImageData(`${baseDir}/ship_rgba/f${saf}.png`) : null,
+      state.layers.ship ? loadImageData(`${baseDir}/ship_rg16/f${saf}.png`) : null,
+      state.layers.worker ? loadImageData(`${baseDir}/worker_rgba/f${waf}.png`) : null,
+      state.layers.worker ? loadImageData(`${baseDir}/worker_rg16/f${waf}.png`) : null,
+      state.layers.crate ? loadImageData(`${baseDir}/crate_rgba/f${caf}.png`) : null,
+      state.layers.crate ? loadImageData(`${baseDir}/crate_rg16/f${caf}.png`) : null,
+    ]);
+
+    // Copy base plate pixels (exact 0-diff outside active ROIs!)
+    const od = outBuf.data;
+    if (state.layers.bg) {
+      od.set(st.plateData.data);
+    } else {
+      od.fill(0);
+      for (let i = 3; i < od.length; i += 4) od[i] = 255;
+    }
+
+    // Compute union dirty bbox of all active dynamic ROIs so untouched plate pixels stay untouched & fast!
+    const dirtyBoxes = [];
+    if (deckData) dirtyBoxes.push(rois.deck);
+    if (waterData) dirtyBoxes.push(rois.water);
+    if (shipRgba) dirtyBoxes.push(rois.ship);
+    if (workerRgba) dirtyBoxes.push(rois.worker);
+    if (crateRgba) dirtyBoxes.push(rois.crate);
+
+    let ux0 = IMG_W, uy0 = IMG_H, ux1 = 0, uy1 = 0;
+    for (const [rx, ry, rw, rh] of dirtyBoxes) {
+      if (rx < ux0) ux0 = rx;
+      if (ry < uy0) uy0 = ry;
+      if (rx + rw > ux1) ux1 = rx + rw;
+      if (ry + rh > uy1) uy1 = ry + rh;
+    }
+
+    const shipZ = shipRg16 ? fillAAFringeDepth(decodeRG16Depth(shipRg16), shipRgba, 2) : null;
+    const workerZ = workerRg16 ? fillAAFringeDepth(decodeRG16Depth(workerRg16), workerRgba, 2) : null;
+    const crateZ = crateRg16 ? fillAAFringeDepth(decodeRG16Depth(crateRg16), crateRgba, 2) : null;
+
+    const pLin = st.plateLin;
+    const statZ = st.statZ;
+    const [dx0, dy0, drw, drh] = rois.deck;
+    const [wx0, wy0, wrw, wrh] = rois.water;
+    const [sx0, sy0, srw, srh] = rois.ship;
+    const [px0, py0, prw, prh] = rois.worker;
+    const [cx0, cy0, crw, crh] = rois.crate;
+
+    const dDat = deckData ? deckData.data : null;
+    const wDat = waterData ? waterData.data : null;
+    const sDat = shipRgba ? shipRgba.data : null;
+    const pDat = workerRgba ? workerRgba.data : null;
+    const cDat = crateRgba ? crateRgba.data : null;
+
+    for (let y = uy0; y < uy1; y++) {
+      const rowOff = y * IMG_W;
+      for (let x = ux0; x < ux1; x++) {
+        const gi = rowOff + x;
+        let r = state.layers.bg ? pLin[gi * 3] : 0;
+        let g = state.layers.bg ? pLin[gi * 3 + 1] : 0;
+        let b = state.layers.bg ? pLin[gi * 3 + 2] : 0;
+
+        // 1. T3 Deck Shadow
+        if (dDat && x >= dx0 && x < dx0 + drw && y >= dy0 && y < dy0 + drh) {
+          const di = ((y - dy0) * drw + (x - dx0)) * 4;
+          const a = dDat[di] / 255;
+          if (a > 0) {
+            r = r * (1 - a) + r * DECK_TINT[0] * a;
+            g = g * (1 - a) + g * DECK_TINT[1] * a;
+            b = b * (1 - a) + b * DECK_TINT[2] * a;
+          }
+        }
+
+        // 2. E4 V2 Water Reflection + Waterline Contact AO
+        if (wDat && x >= wx0 && x < wx0 + wrw && y >= wy0 && y < wy0 + wrh) {
+          const wi = ((y - wy0) * wrw + (x - wx0)) * 4;
+          const a = wDat[wi + 3] / 255;
+          if (a > 0) {
+            r = r * (1 - a) + SRGB_TO_LIN[wDat[wi]] * a;
+            g = g * (1 - a) + SRGB_TO_LIN[wDat[wi + 1]] * a;
+            b = b * (1 - a) + SRGB_TO_LIN[wDat[wi + 2]] * a;
+          }
+        }
+
+        // 3. Depth-sorted actors (ship, worker, crate) vs static depth (zTol = 0.008m)
+        const szLim = statZ[gi] + ZTOL_M;
+        let nA = 0;
+        let z0 = Infinity, a0 = 0, r0 = 0, g0 = 0, b0 = 0;
+        let z1 = Infinity, a1 = 0, r1 = 0, g1 = 0, b1 = 0;
+        let z2 = Infinity, a2 = 0, r2 = 0, g2 = 0, b2 = 0;
+
+        if (sDat && x >= sx0 && x < sx0 + srw && y >= sy0 && y < sy0 + srh) {
+          const li = (y - sy0) * srw + (x - sx0);
+          const al = sDat[li * 4 + 3];
+          if (al > 0 && shipZ[li] <= szLim) {
+            z0 = shipZ[li]; a0 = al / 255;
+            r0 = SRGB_TO_LIN[sDat[li * 4]]; g0 = SRGB_TO_LIN[sDat[li * 4 + 1]]; b0 = SRGB_TO_LIN[sDat[li * 4 + 2]];
+            nA++;
+          }
+        }
+        if (pDat && x >= px0 && x < px0 + prw && y >= py0 && y < py0 + prh) {
+          const li = (y - py0) * prw + (x - px0);
+          const al = pDat[li * 4 + 3];
+          if (al > 0 && workerZ[li] <= szLim) {
+            const zc = workerZ[li], ac = al / 255;
+            const rc = SRGB_TO_LIN[pDat[li * 4]], gc = SRGB_TO_LIN[pDat[li * 4 + 1]], bc = SRGB_TO_LIN[pDat[li * 4 + 2]];
+            if (nA === 0) { z0 = zc; a0 = ac; r0 = rc; g0 = gc; b0 = bc; }
+            else { z1 = zc; a1 = ac; r1 = rc; g1 = gc; b1 = bc; }
+            nA++;
+          }
+        }
+        if (cDat && x >= cx0 && x < cx0 + crw && y >= cy0 && y < cy0 + crh) {
+          const li = (y - cy0) * crw + (x - cx0);
+          const al = cDat[li * 4 + 3];
+          if (al > 0 && crateZ[li] <= szLim) {
+            const zc = crateZ[li], ac = al / 255;
+            const rc = SRGB_TO_LIN[cDat[li * 4]], gc = SRGB_TO_LIN[cDat[li * 4 + 1]], bc = SRGB_TO_LIN[cDat[li * 4 + 2]];
+            if (nA === 0) { z0 = zc; a0 = ac; r0 = rc; g0 = gc; b0 = bc; }
+            else if (nA === 1) { z1 = zc; a1 = ac; r1 = rc; g1 = gc; b1 = bc; }
+            else { z2 = zc; a2 = ac; r2 = rc; g2 = gc; b2 = bc; }
+            nA++;
+          }
+        }
+
+        if (nA === 1) {
+          r = r * (1 - a0) + r0 * a0;
+          g = g * (1 - a0) + g0 * a0;
+          b = b * (1 - a0) + b0 * a0;
+        } else if (nA === 2) {
+          if (z0 < z1) { // paint farther (1) first, then nearer (0)
+            r = r * (1 - a1) + r1 * a1; g = g * (1 - a1) + g1 * a1; b = b * (1 - a1) + b1 * a1;
+            r = r * (1 - a0) + r0 * a0; g = g * (1 - a0) + g0 * a0; b = b * (1 - a0) + b0 * a0;
+          } else {
+            r = r * (1 - a0) + r0 * a0; g = g * (1 - a0) + g0 * a0; b = b * (1 - a0) + b0 * a0;
+            r = r * (1 - a1) + r1 * a1; g = g * (1 - a1) + g1 * a1; b = b * (1 - a1) + b1 * a1;
+          }
+        } else if (nA === 3) {
+          const arr = [[z0, a0, r0, g0, b0], [z1, a1, r1, g1, b1], [z2, a2, r2, g2, b2]];
+          arr.sort((u, v) => v[0] - u[0]); // descending Z (back to front)
+          for (const [, ak, rk, gk, bk] of arr) {
+            r = r * (1 - ak) + rk * ak; g = g * (1 - ak) + gk * ak; b = b * (1 - ak) + bk * ak;
+          }
+        }
+
+        const oi = gi * 4;
+        od[oi] = linToU8(r);
+        od[oi + 1] = linToU8(g);
+        od[oi + 2] = linToU8(b);
+        od[oi + 3] = 255;
+      }
+    }
+
+    ctx.putImageData(outBuf, 0, 0);
+    drawOverlays();
+    const ms = +(performance.now() - t0).toFixed(2);
+    state.lastFrameMs = ms;
+    state.perfSamplesMs.push(ms);
+    if (state.perfSamplesMs.length > 240) state.perfSamplesMs.shift();
+    document.getElementById("stMs").textContent = `${ms} ms`;
+  }
+
+  function drawOverlays() {
+    ovCtx.clearRect(0, 0, IMG_W, IMG_H);
+    if (state.pureMode || !anchorAudit) return;
+    const camKey = state.camera === "Cam_L3_Ref" ? "Cam_L3" : state.camera;
+
+    if (state.showAnchors) {
+      ovCtx.font = "bold 12px monospace";
+      for (const a of anchorAudit.anchors) {
+        const pr = a.projections[camKey];
+        if (!pr || !pr.in_frame) continue;
+        const isHold = a.role === "held_out_validation";
+        const col = isHold ? "#ffdc4b" : "#55f591";
+        ovCtx.strokeStyle = col;
+        ovCtx.lineWidth = 2;
+        ovCtx.beginPath();
+        ovCtx.arc(pr.u, pr.v, 7, 0, Math.PI * 2);
+        ovCtx.stroke();
+        ovCtx.beginPath();
+        ovCtx.moveTo(pr.u - 10, pr.v); ovCtx.lineTo(pr.u + 10, pr.v);
+        ovCtx.moveTo(pr.u, pr.v - 10); ovCtx.lineTo(pr.u, pr.v + 10);
+        ovCtx.stroke();
+        ovCtx.fillStyle = col;
+        ovCtx.fillText(a.id.split("_")[0] + (isHold ? "*" : ""), pr.u + 9, pr.v - 6);
+      }
+    }
+
+    if (state.showCounterexamples && (camKey === "Cam_E0_Work" || camKey === "Cam_M1_Lookback")) {
+      const ce = anchorAudit.drift_counterexamples;
+      ovCtx.lineWidth = 2.5;
+      ovCtx.font = "bold 12px monospace";
+      const pts = camKey === "Cam_E0_Work"
+        ? ce.wrong_lens_42mm_on_Cam_E0_Work.points
+        : ce.wrong_camera_shift_6m_on_Cam_M1.points;
+      for (const p of pts) {
+        ovCtx.strokeStyle = "#ff5a5a";
+        ovCtx.beginPath();
+        ovCtx.moveTo(p.true_px[0], p.true_px[1]);
+        ovCtx.lineTo(p.bad_px[0], p.bad_px[1]);
+        ovCtx.stroke();
+        ovCtx.beginPath();
+        ovCtx.arc(p.bad_px[0], p.bad_px[1], 5, 0, Math.PI * 2);
+        ovCtx.stroke();
+      }
+      const p0 = camKey === "Cam_E0_Work"
+        ? ce.wrong_pile_and_legacy_box.pile0_shifted_1p44m_in_Cam_E0_Work
+        : ce.wrong_pile_and_legacy_box.pile0_shifted_1p44m_in_Cam_M1_Lookback;
+      ovCtx.strokeStyle = "#ffa53b";
+      ovCtx.beginPath();
+      ovCtx.moveTo(p0.true_px[0], p0.true_px[1]);
+      ovCtx.lineTo(p0.shifted_px[0], p0.shifted_px[1]);
+      ovCtx.stroke();
+      ovCtx.fillStyle = "#ffa53b";
+      ovCtx.fillText(`错桩漂移 ${p0.err_px}px`, p0.shifted_px[0] + 8, p0.shifted_px[1]);
+    }
+  }
+
+  function setCamera(camName) {
+    state.camera = camName;
+    state.mode = "canvas";
+    videoEl.pause();
+    videoEl.style.display = "none";
+    document.getElementById("videoSelectWrap").style.display = "none";
+    for (const [id, c, cls] of [
+      ["btnCamM1", "Cam_M1_Lookback", "active-m1"],
+      ["btnCamE0", "Cam_E0_Work", "active-e0"],
+      ["btnCamL3", "Cam_L3_Ref", "active-l3"],
+    ]) {
+      const el = document.getElementById(id);
+      el.classList.toggle(cls, camName === c);
+    }
+    document.getElementById("btnModeVideo").classList.remove("active-gold");
+    return renderCurrentFrame();
+  }
+
+  function setFrameByValue(fVal, isPlayTick = false) {
+    const idx = state.framesList.indexOf(fVal);
+    if (idx < 0) return Promise.resolve();
+    state.frameIdx = idx;
+    state.frame = fVal;
+    document.getElementById("frameSlider").value = String(idx);
+    updateCompletionEvent(fVal, isPlayTick);
+    return renderCurrentFrame();
+  }
+
+  let playTimer = null;
+  function stopPlayback() {
+    state.playing = false;
+    state.roundTripAuto = false;
+    if (playTimer) { clearTimeout(playTimer); playTimer = null; }
+    document.getElementById("btnPlay").textContent = "▶ 播放装卸短段 (1.0× 24fps)";
+  }
+
+  function startPlayback(roundTrip = false) {
+    stopPlayback();
+    state.playing = true;
+    state.roundTripAuto = roundTrip;
+    document.getElementById("btnPlay").textContent = "⏸ 暂停";
+    if (state.frame < 60 || state.frame >= 164) {
+      state.frame = 60;
+      state.frameIdx = state.framesList.indexOf(60);
+      state.completionTriggeredThisPass = false;
+    }
+    const step = async () => {
+      if (!state.playing) return;
+      const tickStart = performance.now();
+      if (state.roundTripAuto) {
+        const wantCam = (state.frame >= 95 && state.frame < 145) ? "Cam_M1_Lookback" : "Cam_E0_Work";
+        if (state.camera !== wantCam) setCamera(wantCam);
+      }
+      await setFrameByValue(state.frame, true);
+      let nextF = state.frame + 1;
+      if (nextF > 164) {
+        nextF = 60;
+        state.completionTriggeredThisPass = false;
+      }
+      state.frame = nextF;
+      const spent = performance.now() - tickStart;
+      playTimer = setTimeout(step, Math.max(4, (1000 / 24) - spent));
+    };
+    step();
+  }
+
+  function togglePureMode(forceVal) {
+    state.pureMode = (typeof forceVal === "boolean") ? forceVal : !state.pureMode;
+    document.body.classList.toggle("pure-mode", state.pureMode);
+    drawOverlays();
+  }
+
+  async function boot() {
+    [m1Manifest, e0Manifest, anchorAudit] = await Promise.all([
+      fetch("../data/m1_dynamic_manifest.json").then(r => r.json()),
+      fetch("./work_e0_layers/work_e0_manifest.json").then(r => r.json()),
+      fetch("../data/m1_space_audit_and_anchors.json").then(r => r.json()),
+    ]);
+    state.framesList = Object.values(m1Manifest.frames).map(x => x.frame).sort((a, b) => a - b);
+    document.getElementById("frameSlider").max = String(state.framesList.length - 1);
+
+    await Promise.all([
+      initStaticCamera("Cam_M1_Lookback", "../layers/m1_static/m1_plate.png", "../layers/m1_static/static_rg16_id.png"),
+      initStaticCamera("Cam_E0_Work", "../../exp_harbor_work_art/exchange/plate_v1/plate.png", "./work_e0_layers/static_rg16_id.png"),
+      loadImage("../../exp_harbor_work_art/assets_ro/ref/l3_coherent_nb3.png").then(img => { camStatic.Cam_L3_Ref = { img }; }),
+    ]);
+
+    // Build keyframe buttons
+    const kfGrid = document.getElementById("kfGrid");
+    for (const [f, lbl] of [
+      [0, "f000"], [30, "f030"], [60, "f060"], [92, "f092 靠泊"], [120, "f120 离手"],
+      [121, "f121 分离"], [130, "f130 飞行"], [136, "f136 落定"], [156, "f156 转身"],
+      [204, "f204 空返"], [239, "f239"]
+    ]) {
+      const b = document.createElement("button");
+      b.textContent = lbl;
+      b.onclick = () => { stopPlayback(); setFrameByValue(f, false); };
+      kfGrid.appendChild(b);
+    }
+
+    // Wire UI
+    document.getElementById("btnCamM1").onclick = () => setCamera("Cam_M1_Lookback");
+    document.getElementById("btnCamE0").onclick = () => setCamera("Cam_E0_Work");
+    document.getElementById("btnCamL3").onclick = () => setCamera("Cam_L3_Ref");
+    document.getElementById("btnModeVideo").onclick = () => {
+      stopPlayback();
+      state.mode = "video";
+      videoEl.style.display = "block";
+      document.getElementById("videoSelectWrap").style.display = "block";
+      document.getElementById("btnModeVideo").classList.add("active-gold");
+      const url = document.getElementById("selVideo").value;
+      if (videoEl.getAttribute("src") !== url) { videoEl.src = url; videoEl.load(); }
+    };
+    document.getElementById("selVideo").onchange = (e) => {
+      videoEl.src = e.target.value;
+      videoEl.load();
+    };
+    document.getElementById("btnPure").onclick = () => togglePureMode();
+    document.getElementById("btnPlay").onclick = () => state.playing ? stopPlayback() : startPlayback(false);
+    document.getElementById("btnRoundTrip").onclick = () => startPlayback(true);
+    document.getElementById("btnStepBack").onclick = () => {
+      stopPlayback();
+      const ni = Math.max(0, state.frameIdx - 1);
+      setFrameByValue(state.framesList[ni], false);
+    };
+    document.getElementById("btnStepFwd").onclick = () => {
+      stopPlayback();
+      const ni = Math.min(state.framesList.length - 1, state.frameIdx + 1);
+      setFrameByValue(state.framesList[ni], false);
+    };
+    document.getElementById("frameSlider").oninput = (e) => {
+      stopPlayback();
+      setFrameByValue(state.framesList[Number(e.target.value)], false);
+    };
+
+    for (const [id, key] of [
+      ["chkBg", "bg"], ["chkShadow", "shadow"], ["chkWater", "water"],
+      ["chkShip", "ship"], ["chkWorker", "worker"], ["chkCrate", "crate"],
+    ]) {
+      document.getElementById(id).onchange = (e) => {
+        state.layers[key] = e.target.checked;
+        renderCurrentFrame();
+      };
+    }
+    document.getElementById("btnAllOn").onclick = () => {
+      for (const k of Object.keys(state.layers)) state.layers[k] = true;
+      for (const id of ["chkBg", "chkShadow", "chkWater", "chkShip", "chkWorker", "chkCrate"]) document.getElementById(id).checked = true;
+      renderCurrentFrame();
+    };
+    document.getElementById("btnAllOff").onclick = () => {
+      state.layers = { bg: true, shadow: false, water: false, ship: false, worker: false, crate: false };
+      document.getElementById("chkBg").checked = true;
+      for (const id of ["chkShadow", "chkWater", "chkShip", "chkWorker", "chkCrate"]) document.getElementById(id).checked = false;
+      renderCurrentFrame();
+    };
+    document.getElementById("chkAnchors").onchange = (e) => { state.showAnchors = e.target.checked; drawOverlays(); };
+    document.getElementById("chkCounter").onchange = (e) => { state.showCounterexamples = e.target.checked; drawOverlays(); };
+    document.getElementById("selState").onchange = (e) => { state.buildState = e.target.value; renderCurrentFrame(); };
+
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "f" || e.key === "F") togglePureMode();
+      else if (e.key === "Escape" && state.pureMode) togglePureMode(false);
+      else if (e.key === "1") setCamera("Cam_M1_Lookback");
+      else if (e.key === "2") setCamera("Cam_E0_Work");
+      else if (e.key === "3") setCamera("Cam_L3_Ref");
+      else if (e.key === " ") { e.preventDefault(); state.playing ? stopPlayback() : startPlayback(false); }
+    });
+
+    state.ready = true;
+    await setFrameByValue(120, false);
+
+    // Expose deterministic QA automation API for Headless Chromium verification!
+    window.__M1_BENCH__ = {
+      isReady: () => state.ready,
+      getState: () => ({
+        camera: state.camera,
+        mode: state.mode,
+        frame: state.frame,
+        buildState: state.buildState,
+        completionEventCount: state.completionEventCount,
+        simDispatch: window.M1StateGate.evaluate(state.buildState).simDispatch,
+        layers: { ...state.layers },
+        pureMode: state.pureMode,
+        lastFrameMs: state.lastFrameMs,
+        perfSamplesMs: [...state.perfSamplesMs],
+      }),
+      setCamera: (c) => setCamera(c),
+      setFrame: (f) => { stopPlayback(); return setFrameByValue(f, false); },
+      setBuildState: (s) => { state.buildState = s; document.getElementById("selState").value = s; return renderCurrentFrame(); },
+      setLayers: (obj) => {
+        Object.assign(state.layers, obj);
+        for (const [id, key] of [["chkBg","bg"],["chkShadow","shadow"],["chkWater","water"],["chkShip","ship"],["chkWorker","worker"],["chkCrate","crate"]]) {
+          document.getElementById(id).checked = !!state.layers[key];
+        }
+        return renderCurrentFrame();
+      },
+      setOverlays: (anch, cnt) => {
+        state.showAnchors = !!anch; state.showCounterexamples = !!cnt;
+        document.getElementById("chkAnchors").checked = state.showAnchors;
+        document.getElementById("chkCounter").checked = state.showCounterexamples;
+        drawOverlays();
+      },
+      setPureMode: (v) => togglePureMode(!!v),
+      openVideo: (url) => {
+        document.getElementById("btnModeVideo").click();
+        if (url) { videoEl.src = url; videoEl.load(); }
+        return videoEl;
+      },
+      getCanvasMaxAbsDiffVsPlate: () => {
+        if (state.camera === "Cam_L3_Ref") return -1;
+        const cur = ctx.getImageData(0, 0, IMG_W, IMG_H).data;
+        const ref = camStatic[state.camera].plateData.data;
+        let maxD = 0;
+        for (let i = 0; i < cur.length; i += 4) {
+          const d0 = Math.abs(cur[i] - ref[i]);
+          const d1 = Math.abs(cur[i + 1] - ref[i + 1]);
+          const d2 = Math.abs(cur[i + 2] - ref[i + 2]);
+          if (d0 > maxD) maxD = d0;
+          if (d1 > maxD) maxD = d1;
+          if (d2 > maxD) maxD = d2;
+        }
+        return maxD;
+      },
+      getCanvasDataURL: () => canvas.toDataURL("image/png"),
+    };
+  }
+
+  boot().catch(err => {
+    console.error(err);
+    document.body.insertAdjacentHTML("afterbegin", `<pre style="color:#ff8080;padding:16px">${err.stack || err}</pre>`);
+  });
+})();
+</script>
+</body>
+</html>

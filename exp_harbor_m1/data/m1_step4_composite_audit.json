@@ -1,0 +1,12 @@
+{
+  "schema": "starfire_m1_step4_composite_audit_v1",
+  "generated_at_utc": "2026-12-14T13:54:25.266434+00:00",
+  "elapsed_s": 99.88,
+  "frames_composited": 109,
+  "m1_layer_off_max_abs_diff_vs_plate": 0,
+  "m1_water_layer_non_water_leak_px_max": 0,
+  "m1_deck_shadow_non_deck_leak_px_max": 0,
+  "m1_water_active_px_f092": 20572,
+  "m1_deck_shadow_active_px_f120": 5481,
+  "board_path": "/home/antigravity/starfire_harbor_m1/exp_harbor_m1/qa/boards/m1_step4_final_6keyframes_and_dual_compare.png"
+}
