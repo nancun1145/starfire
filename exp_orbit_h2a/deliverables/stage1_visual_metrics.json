@@ -1,0 +1,64 @@
+{
+  "telemetry_init": {
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "consoleErrors": 0,
+    "consoleErrorLog": [],
+    "loadTimingsMs": {
+      "shaderCompileMs": 92.8,
+      "externalTexturesMs": 189.4,
+      "meshesMs": 4311.5,
+      "totalInitMs": 4622.3
+    }
+  },
+  "texture_path_proofs": {
+    "uv_checker_vs_normal": {
+      "changed_px": 270393,
+      "changed_pct": 52.159,
+      "mean_abs_diff": 29.766
+    },
+    "mr_swap_vs_normal": {
+      "changed_px": 242173,
+      "changed_pct": 46.715,
+      "mean_abs_diff": 27.014
+    },
+    "normal_off_vs_normal": {
+      "changed_px": 12333,
+      "changed_pct": 2.379,
+      "mean_abs_diff": 0.294
+    },
+    "legacy_h1_vs_formal": {
+      "changed_px": 208654,
+      "changed_pct": 40.25,
+      "mean_abs_diff": 11.283
+    }
+  },
+  "shader_diffs_camA": {
+    "f1_vs_neutral": {
+      "changed_px": 88144,
+      "changed_pct": 9.564,
+      "mean_abs_diff": 4.013
+    },
+    "f3_vs_f1": {
+      "changed_px": 47285,
+      "changed_pct": 5.131,
+      "mean_abs_diff": 0.297
+    },
+    "f3_vs_neutral": {
+      "changed_px": 98290,
+      "changed_pct": 10.665,
+      "mean_abs_diff": 4.084
+    }
+  },
+  "shader_diffs_ochre_closeup": {
+    "f1_vs_neutral": {
+      "changed_px": 313227,
+      "changed_pct": 33.987,
+      "mean_abs_diff": 10.726
+    },
+    "f3_vs_f1": {
+      "changed_px": 254821,
+      "changed_pct": 27.65,
+      "mean_abs_diff": 2.207
+    }
+  }
+}

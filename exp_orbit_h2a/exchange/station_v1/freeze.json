@@ -1,0 +1,418 @@
+{
+  "version": "station_v1",
+  "status": "frozen_verified_pass",
+  "ready_for_compare": true,
+  "ready_for_offline": true,
+  "inputs": {
+    "repository": "nancun1145/starfire",
+    "parent_commit": "ffa143041e01e9a947411b73df37603da393df59",
+    "f_ship_npr_commit": "feb35f8dfa5db649a8402b25a6bc08c353e6e18b",
+    "station_spec_path": "exp_orbit_station_h1/station_spec.json",
+    "station_spec_sha256": "6ed289413f5c29c13e3946ac4b74f0609c3b20eee0f1cf3f37892d5b52dd9a4b",
+    "concept_art_path": "exp_orbit_station_h1/assets/concept/concept_art_hero.webp",
+    "concept_art_sha256": "336dd0e5e05181120fab0561eb7436dea759a5407ce42e955b685a7c96f557c8",
+    "cowl_v1_freeze_path": "exp_orbit_h2a/exchange/cowl_v1/freeze.json",
+    "cowl_v1_freeze_sha256": "6ea252907e514a5f05ca0e9c7557e25bbc7b36322a757868168fe39400971397",
+    "cowl_v1_zip_sha256": "97429fd1614819a82ec6a9be1bea24944c00ec923780fddc0ae57bb0d563544f",
+    "cowl_v1_glb_sha256": "af4f6fc204e9a0fdd6b6dac0f7602fa11288a4d5090876bb40fa76c5f578b9b3",
+    "cowl_v1_fit_sha256": "f1c728528220f8eaa102d0b2e74ae2c97c812cd6facbe30a6abfcf0b4b03992b"
+  },
+  "conventions": {
+    "coordinate_system": "right-handed, meters, +Y up, +Z forward docking axis",
+    "color_space": "baseColor/emissive = sRGB; normal/metallicRoughness/f3_brush = Linear",
+    "time_base": "10.0s @ 30fps (300 loop frames + t=10.0s probe)",
+    "immutability_policy": "Any change to frozen station_v1 artifacts requires version bump (station_v2); incomplete drafts belong in preflight/.",
+    "clean_dir_rerun_verified": {
+      "passed": true,
+      "elapsed_s": 10.586,
+      "bit_identical_files": [
+        "habitat_ring_formal.glb",
+        "habitat_ring_lod1.glb",
+        "hub_fixed_body_formal.glb",
+        "cargo_pod_formal.glb",
+        "cowl_alt_test.glb"
+      ]
+    },
+    "scope_boundaries": {
+      "experiment_04_image_to_3d_cowl": "not_run_by_h2a (receives frozen cowl_v1)",
+      "experiment_06_swap_back_verdict": "ready_for_compare=true (interface, cowl_v1_fit_ref.json & verify_cowl_fit.py delivered)",
+      "experiment_07_offline_render": "ready_for_offline=true (formal GLBs, cameras/lights, 300f transforms & offline_export_guide.md delivered)",
+      "physical_real_gpu_perf": "untested (no physical GPU in remote VM; ANGLE SwiftShader CPU only)",
+      "human_visual_review": "pending (self-assessment separated from real-human review in REPORT.md)"
+    }
+  },
+  "files": [
+    {
+      "path": "assets/meshes/cargo_pod_formal.glb",
+      "bytes": 3018852,
+      "sha256": "9b7f3c9f52c96a36824047d2be4967b4b062783ad5cae25361f3f0a6f9475951",
+      "role": "formal_expandable_cargo_pod_glb"
+    },
+    {
+      "path": "assets/meshes/cargo_shuttle_formal.glb",
+      "bytes": 3235532,
+      "sha256": "0a9162551e4a2bb30e86f6ec4a97c20dc7722af0e5573d14aabcd306082853ac",
+      "role": "formal_cargo_shuttle_glb"
+    },
+    {
+      "path": "assets/meshes/cowl_alt_test.glb",
+      "bytes": 1913896,
+      "sha256": "454aa36639c607331548c6ca44e71ae3a750b97aea5d488aa529951653f6b8e6",
+      "role": "swappable_alt_cowl_ui_test_glb"
+    },
+    {
+      "path": "assets/meshes/cowl_replaceable_v1.glb",
+      "bytes": 1997160,
+      "sha256": "af4f6fc204e9a0fdd6b6dac0f7602fa11288a4d5090876bb40fa76c5f578b9b3",
+      "role": "frozen_replaceable_cowl_v1_glb"
+    },
+    {
+      "path": "assets/meshes/habitat_ring_formal.glb",
+      "bytes": 7206208,
+      "sha256": "f4c9e5341847009472b1e21e7078321142797b56274458662c471dd502bedcd9",
+      "role": "formal_habitat_ring_lod0_glb"
+    },
+    {
+      "path": "assets/meshes/habitat_ring_lod1.glb",
+      "bytes": 4008340,
+      "sha256": "d03ede59c44ae64a8ee23a594ececd985d8b92ef6a3352ca90f0c61dcc12f947",
+      "role": "formal_habitat_ring_lod1_glb"
+    },
+    {
+      "path": "assets/meshes/hub_fixed_body_formal.glb",
+      "bytes": 3973964,
+      "sha256": "26043dec21ce8265af560768b212d09c11afea04625f97e7d817be0d2cd10f83",
+      "role": "formal_fixed_hub_spine_radiators_glb"
+    },
+    {
+      "path": "assets/meshes/station_build_manifest.json",
+      "bytes": 7368,
+      "sha256": "933abf8e6c39559dc6621280e3c6413d25a6202a4e622fd09d9512b168af7b6f",
+      "role": "formal_mesh_build_manifest"
+    },
+    {
+      "path": "assets/ring_segment_test/ring_segment_15deg.glb",
+      "bytes": 2023948,
+      "sha256": "8f67f4ab83c71acee67354df67ce96f13cde42eb9b865f7f6bd73e30932580d8",
+      "role": "modular_15deg_ring_segment_prototype_glb"
+    },
+    {
+      "path": "assets/textures/ceramic_baseColor.png",
+      "bytes": 381204,
+      "sha256": "92187de245ebf7221caa8ace30f1beea5264cbdf3ef90ad7758ab69d655a4d40",
+      "role": "pbr_f3_or_diagnostic_texture"
+    },
+    {
+      "path": "assets/textures/ceramic_emissive.png",
+      "bytes": 3129,
+      "sha256": "87658cfaf8e619d7f15fe7179e5874c38663d3254302928d9c1e7eaacee0a9f4",
+      "role": "pbr_f3_or_diagnostic_texture"
+    },
+    {
+      "path": "assets/textures/ceramic_metallicRoughness.png",
+      "bytes": 235028,
+      "sha256": "dc37cb5076078f2ff15e75268653628da58be2345f186c2c49f8cdf862f892af",
+      "role": "pbr_f3_or_diagnostic_texture"
+    },
+    {
+      "path": "assets/textures/ceramic_normal.png",
+      "bytes": 439586,
+      "sha256": "99bb57b021c1553ef061c30cc3c4f2cbd62ba86c314ac627ae1e93d99ff88b1e",
+      "role": "pbr_f3_or_diagnostic_texture"
+    },
+    {
+      "path": "assets/textures/diag_uv_checker_1024.png",
+      "bytes": 82593,
+      "sha256": "fdb73b071547039f5e3a9febfa39f1ad3f23b13a3cc4e02a37063839889c8eaf",
+      "role": "pbr_f3_or_diagnostic_texture"
+    },
+    {
+      "path": "assets/textures/emissive_baseColor.png",
+      "bytes": 13983,
+      "sha256": "fbff97fec62e32eccfb51ce1ce6880785b9cdc3f935b3071781fcefd6b177fe8",
+      "role": "pbr_f3_or_diagnostic_texture"
+    },
+    {
+      "path": "assets/textures/emissive_emissive.png",
+      "bytes": 14862,
+      "sha256": "e062adec2dbb2b4a3287f198f10417b7fa0c4aadb354c2c2af2e5b0420c30c6b",
+      "role": "pbr_f3_or_diagnostic_texture"
+    },
+    {
+      "path": "assets/textures/emissive_metallicRoughness.png",
+      "bytes": 569,
+      "sha256": "3e49b0543143a8c383bbb8f26428ea6c6d113d7adea98121db7e9d6c1b6fc630",
+      "role": "pbr_f3_or_diagnostic_texture"
+    },
+    {
+      "path": "assets/textures/emissive_normal.png",
+      "bytes": 1152,
+      "sha256": "3962a5fa44496f5dc5702c291956d6d32b7450c42c6517ececdb026651ee31f9",
+      "role": "pbr_f3_or_diagnostic_texture"
+    },
+    {
+      "path": "assets/textures/f3_impasto_brush_512.png",
+      "bytes": 519576,
+      "sha256": "0889ebdfa0c6913a058a253856e5d82bb7d0f477a5453b567f88939d30683abe",
+      "role": "pbr_f3_or_diagnostic_texture"
+    },
+    {
+      "path": "assets/textures/graphite_baseColor.png",
+      "bytes": 278543,
+      "sha256": "4c9b0010c898f2d8dc4027d49bed3ed11343b1aeb4eb469a701e0321f921416b",
+      "role": "pbr_f3_or_diagnostic_texture"
+    },
+    {
+      "path": "assets/textures/graphite_emissive.png",
+      "bytes": 3129,
+      "sha256": "87658cfaf8e619d7f15fe7179e5874c38663d3254302928d9c1e7eaacee0a9f4",
+      "role": "pbr_f3_or_diagnostic_texture"
+    },
+    {
+      "path": "assets/textures/graphite_metallicRoughness.png",
+      "bytes": 227608,
+      "sha256": "c77539fe3ccd1a185459f0c6c8c55d19e00c3f824eb6e5ad33dc1c816248deba",
+      "role": "pbr_f3_or_diagnostic_texture"
+    },
+    {
+      "path": "assets/textures/graphite_normal.png",
+      "bytes": 274086,
+      "sha256": "8a76367f5523f8e0aba34af773fe9ed16254abfa8d11a48f8d90dfb94377d83b",
+      "role": "pbr_f3_or_diagnostic_texture"
+    },
+    {
+      "path": "assets/textures/ochre_baseColor.png",
+      "bytes": 366357,
+      "sha256": "757a19b0f7e1e9bd0ec5eeb3302fadf29190f6f2dc74b5c79b45de4794c2c12e",
+      "role": "pbr_f3_or_diagnostic_texture"
+    },
+    {
+      "path": "assets/textures/ochre_emissive.png",
+      "bytes": 3129,
+      "sha256": "87658cfaf8e619d7f15fe7179e5874c38663d3254302928d9c1e7eaacee0a9f4",
+      "role": "pbr_f3_or_diagnostic_texture"
+    },
+    {
+      "path": "assets/textures/ochre_metallicRoughness.png",
+      "bytes": 229218,
+      "sha256": "a32b69d86b29a733a7cc148fce16f6d5bda80ebda34dbf0801fcc744ccd152e3",
+      "role": "pbr_f3_or_diagnostic_texture"
+    },
+    {
+      "path": "assets/textures/ochre_normal.png",
+      "bytes": 409823,
+      "sha256": "c797e5f02fb06d0aa48b88b0a5b79d202b789a5448a16d4d3ff80158fdb4fece",
+      "role": "pbr_f3_or_diagnostic_texture"
+    },
+    {
+      "path": "assets/textures/textures_manifest.json",
+      "bytes": 5313,
+      "sha256": "323c2c6ff3e5dfcb88de9863fc496eefee7b8890a3f19a0177819ae114b94620",
+      "role": "pbr_f3_or_diagnostic_texture"
+    },
+    {
+      "path": "cameras_and_lights.json",
+      "bytes": 6523,
+      "sha256": "3c1f164fee20fe51969367cfbb73875206bd0c36bbfcf96f87d9a0a27d04c91f",
+      "role": "cameras_and_world_lights_contract"
+    },
+    {
+      "path": "cowl_swap_interface.json",
+      "bytes": 1046,
+      "sha256": "c24e9cdddafd54868595ed09c0a6fe2f429e483dfcc14ff5ef6f80e312f66812",
+      "role": "replaceable_cowl_swap_interface_contract"
+    },
+    {
+      "path": "cowl_v1_fit_ref.json",
+      "bytes": 21101,
+      "sha256": "f1c728528220f8eaa102d0b2e74ae2c97c812cd6facbe30a6abfcf0b4b03992b",
+      "role": "frozen_cowl_v1_fit_contract_copy_for_06"
+    },
+    {
+      "path": "deliverables/compare_h1_concept_h2a.png",
+      "bytes": 1129013,
+      "sha256": "2884ade4510f9a18891658c1568f280cc32fc6cd3b39e5cf3b244e55013f12e7",
+      "role": "concept_art_vs_h1_vs_h2a_hero_comparison"
+    },
+    {
+      "path": "deliverables/compare_neutral_f1_f3.png",
+      "bytes": 815509,
+      "sha256": "a4c0527839acbc2fdee419dbfd55909ac6192c26e7b2d08e2bc88ddf77bf7d3b",
+      "role": "neutral_vs_f1_vs_f1_f3_shader_comparison"
+    },
+    {
+      "path": "deliverables/h2a_hero_camA_1080p.png",
+      "bytes": 1173120,
+      "sha256": "18acfd45a72704246da6696bc55ba2c7cfc87b2c0a1d0f054033f3d83c168da7",
+      "role": "clean_1080p_hero_camA_sun_default"
+    },
+    {
+      "path": "deliverables/h2a_hero_camB_1080p.png",
+      "bytes": 1117648,
+      "sha256": "1b79a379fec7a106ae7e417aa27d1eb94c6c14d828d6b73346b315f441814677",
+      "role": "clean_1080p_hero_camB_sun_default"
+    },
+    {
+      "path": "deliverables/h2a_relight_camA_1080p.png",
+      "bytes": 1119259,
+      "sha256": "1ad1c08797e820bf15a430a408745f59b236b7528115f4376efad639d2eba189",
+      "role": "clean_1080p_hero_camA_sun_relight"
+    },
+    {
+      "path": "deliverables/h2a_relight_camB_1080p.png",
+      "bytes": 1041003,
+      "sha256": "e2b9e5898a5c914d91d5f0eb880d13e1228b69d2465b61a19d37255a9707c2a0",
+      "role": "clean_1080p_hero_camB_sun_relight"
+    },
+    {
+      "path": "deliverables/h2a_replay_10s_clean.mp4",
+      "bytes": 2887415,
+      "sha256": "d390e04ff844de83e2bd78d08ca7895b7e401a95ac8f60a4aa29802449b12651",
+      "role": "baseline_unmarked_10s_30fps_replay_video"
+    },
+    {
+      "path": "deliverables/matrix_8state_overview.png",
+      "bytes": 455905,
+      "sha256": "5eea9867e0c5d13930cccc25732ce4a54c8390b6d85e78ad5489338cc4ea63d6",
+      "role": "matrix_8state_camera_sun_cargo_overview"
+    },
+    {
+      "path": "deliverables/proof_camB_relight.png",
+      "bytes": 82744,
+      "sha256": "f93d4f48053f968596c02d54262b932ed1472361e905efb2a1b47f22cc058605",
+      "role": "camera_b_relight_fix_and_failure_proof"
+    },
+    {
+      "path": "deliverables/proof_f3_tracking_and_portholes.png",
+      "bytes": 950323,
+      "sha256": "249250c9f1043011c1557639f89f1cc256231c6aa734df37e007fd8292cd0c5e",
+      "role": "f3_object_space_tracking_ce_and_porthole_proof"
+    },
+    {
+      "path": "deliverables/proof_pbr_texture_paths.png",
+      "bytes": 985462,
+      "sha256": "ba822fe4482cc7afd20c5629979b70faebac1d22fe8177dbe84f7cfb7ab608f6",
+      "role": "pbr_texture_path_diagnostic_proof"
+    },
+    {
+      "path": "deliverables/proof_shuttle_opaque_bore.png",
+      "bytes": 738496,
+      "sha256": "b0bbd575d106ac4a96c13f263fbede22637462afc3d4e4afa85b4a5f2892ba85",
+      "role": "forced_opaque_shuttle_bore_clearance_proof"
+    },
+    {
+      "path": "deliverables/qa_report.json",
+      "bytes": 22620,
+      "sha256": "8b5d73f189c0e0a42d328a9840dc209e8fd6ab558aacebf04c2c4d6a2fc6f3f3",
+      "role": "full_automated_qa_report"
+    },
+    {
+      "path": "deliverables/ring_segment_precheck.png",
+      "bytes": 1049587,
+      "sha256": "2e2370815ffff65ef7fb2b4f0e8f1f299bc4c7705638ecf77a011e6468da937b",
+      "role": "single_15deg_ring_segment_precheck"
+    },
+    {
+      "path": "generators/build_cowl_v1.py",
+      "bytes": 77570,
+      "sha256": "fbaa79c8658bc45342774b21027f14e600d4f863078ecd3e60daff5caced1830",
+      "role": "editable_cowl_v1_generator"
+    },
+    {
+      "path": "generators/build_formal_station.py",
+      "bytes": 74287,
+      "sha256": "49449c96add47fd87520f3c6f9f853c1ccd515248f3f2832fdc809cf50a0de31",
+      "role": "editable_parametric_station_generator"
+    },
+    {
+      "path": "generators/build_pbr_textures.py",
+      "bytes": 26261,
+      "sha256": "b31fcfa1ca0f5f77a2ceaddd210f033501637a16428f2760c93bc9214432b11f",
+      "role": "editable_pbr_f3_texture_generator"
+    },
+    {
+      "path": "generators/h2a_mesh_lib.py",
+      "bytes": 29515,
+      "sha256": "c5669659308b176f6f1a5b5f3252e194760f38d5255e28e8d50de0a023c6f748",
+      "role": "editable_gltf2_mesh_builder_library"
+    },
+    {
+      "path": "generators/requirements_locked.txt",
+      "bytes": 108,
+      "sha256": "ded1adeae3b3fac2beeb53e49397350228eea351e560648cddbc931a481518df",
+      "role": "locked_generator_dependencies"
+    },
+    {
+      "path": "generators/verify_cowl_fit.py",
+      "bytes": 39475,
+      "sha256": "c09fced85fb2285ccfa8e3b3c657673ead5c20dccb7b39f70d4d3b3e28365282",
+      "role": "standalone_cowl_fit_validator"
+    },
+    {
+      "path": "object_manifest.json",
+      "bytes": 4264,
+      "sha256": "527b4e1997b9c31fbfee0316c47cde64ae0b5115529888cbd1508d156c24cc14",
+      "role": "station_object_instance_lod_manifest"
+    },
+    {
+      "path": "offline_export_guide.md",
+      "bytes": 3047,
+      "sha256": "a6b6edb95a5ac718076fa97b3bb74c1f0fbc08865132ca3fd4db452c8ce0226a",
+      "role": "offline_render_export_guide_for_07"
+    },
+    {
+      "path": "runtime_js/glb_pbr_loader.js",
+      "bytes": 15554,
+      "sha256": "381f8340f22c035462ea49605cadc24ab0402733d542f49e866d57eaa020082d",
+      "role": "webgl2_formal_gltf2_pbr_loader"
+    },
+    {
+      "path": "runtime_js/h2a_renderer.js",
+      "bytes": 41812,
+      "sha256": "24abdd43455bba483b762c96f51371561c0e5df91fda2602f746fd6402275c62",
+      "role": "webgl2_formal_station_renderer"
+    },
+    {
+      "path": "shaders/f1_station_painterly.frag.glsl",
+      "bytes": 9240,
+      "sha256": "2faf13e8b82823206b4905dc4f3de5edaf0309d693677983202f4f2fca78b12e",
+      "role": "webgl2_glsl300_shader"
+    },
+    {
+      "path": "shaders/f3_station_brushstroke.frag.glsl",
+      "bytes": 12597,
+      "sha256": "da282ec8b23eca1f9b5c2ff8bd93ee33208dcaa5fa6ac5f328d097a3aa599d55",
+      "role": "webgl2_glsl300_shader"
+    },
+    {
+      "path": "shaders/neutral_pbr.frag.glsl",
+      "bytes": 5421,
+      "sha256": "2cb50d6e50af3e93f86684764b6ae91ce458ae743e9ca68dc08404d8c510912a",
+      "role": "webgl2_glsl300_shader"
+    },
+    {
+      "path": "shaders/planet_ray_sphere.frag.glsl",
+      "bytes": 12941,
+      "sha256": "6c7d1acf32153ae70ba9044206e8fdbea890f5d0b2d9e91160aeb58cb9903be7",
+      "role": "webgl2_glsl300_shader"
+    },
+    {
+      "path": "shaders/station_common.vert.glsl",
+      "bytes": 893,
+      "sha256": "ec2b9c2127490187a1fb320c522e125569add8b92eaef02a0ea5e901626faa23",
+      "role": "webgl2_glsl300_shader"
+    },
+    {
+      "path": "station_spec.json",
+      "bytes": 13342,
+      "sha256": "6ed289413f5c29c13e3946ac4b74f0609c3b20eee0f1cf3f37892d5b52dd9a4b",
+      "role": "upstream_frozen_station_spec"
+    },
+    {
+      "path": "transforms_300f.json",
+      "bytes": 330749,
+      "sha256": "ef91b95efeac4fc47e6433daf9bc13cf0172f79525ee3a2472488d08b4a005b9",
+      "role": "per_frame_300f_plus_t10_transforms"
+    }
+  ]
+}

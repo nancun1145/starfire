@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>《星火》03 H2A 天枢环站 · 正式几何与绘画着色工作台</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --panel: rgba(11, 16, 28, 0.90);
+      --border: rgba(196, 184, 162, 0.20);
+      --text: #eae4d8;
+      --muted: #98a2b3;
+      --accent: #d49b3e;
+      --accent-soft: rgba(212, 155, 62, 0.18);
+      --danger: #e05a47;
+      --ok: #4ec28c;
+      --btn-bg: rgba(255, 255, 255, 0.055);
+      --btn-hover: rgba(255, 255, 255, 0.11);
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%;
+      overflow: hidden; background: var(--bg); color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Noto Sans CJK SC", sans-serif;
+      font-size: 12px;
+    }
+    #stage-wrap {
+      position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+      background: #050810;
+    }
+    #viewport-stack {
+      position: relative; width: 100%; height: 100%; display: flex;
+    }
+    .pane {
+      position: relative; flex: 1 1 auto; height: 100%; overflow: hidden;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .pane.hidden { display: none !important; }
+    #h2a-canvas {
+      display: block; width: 100%; height: 100%; object-fit: contain; background: #050810;
+    }
+    #h1-frame {
+      width: 100%; height: 100%; border: 0; background: #050810;
+    }
+    .pane-tag {
+      position: absolute; top: 10px; left: 12px; z-index: 5;
+      padding: 3px 9px; border-radius: 4px;
+      background: rgba(7, 11, 20, 0.78); border: 1px solid var(--border);
+      font-size: 11px; letter-spacing: 0.3px; color: var(--text);
+      pointer-events: none;
+    }
+    body.hud-hidden #hud-top,
+    body.hud-hidden #drawer,
+    body.hud-hidden .pane-tag { display: none !important; }
+    #hud-restore-btn {
+      display: none; position: fixed; top: 10px; right: 10px; z-index: 40;
+      padding: 5px 10px; border-radius: 5px; border: 1px solid var(--border);
+      background: var(--panel); color: var(--text); cursor: pointer;
+    }
+    body.hud-hidden #hud-restore-btn { display: block; }
+    body.capture-clean #hud-restore-btn,
+    body.capture-clean #hud-top,
+    body.capture-clean #drawer,
+    body.capture-clean .pane-tag { display: none !important; }
+
+    #hud-top {
+      position: fixed; top: 10px; left: 12px; z-index: 20;
+      display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+      padding: 6px 11px; border-radius: 6px;
+      background: var(--panel); border: 1px solid var(--border);
+      backdrop-filter: blur(8px);
+      max-width: calc(100vw - 348px);
+    }
+    .badge {
+      padding: 2px 7px; border-radius: 4px; font-weight: 600; font-size: 11px;
+      background: var(--accent-soft); color: var(--accent); border: 1px solid rgba(212,155,62,0.35);
+    }
+    .badge.warn {
+      background: rgba(224,90,71,0.18); color: #ff8a7a; border-color: rgba(224,90,71,0.45);
+    }
+    .tel-item { color: var(--muted); white-space: nowrap; }
+    .tel-item b { color: var(--text); font-weight: 600; }
+
+    #drawer {
+      position: fixed; top: 10px; right: 10px; bottom: 10px; width: 324px; z-index: 25;
+      display: flex; flex-direction: column;
+      background: var(--panel); border: 1px solid var(--border); border-radius: 8px;
+      backdrop-filter: blur(10px); overflow: hidden;
+    }
+    #drawer.collapsed { bottom: auto; height: auto; }
+    #drawer.collapsed #drawer-body { display: none; }
+    #drawer-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 8px 11px; border-bottom: 1px solid var(--border);
+      background: rgba(255,255,255,0.03);
+    }
+    #drawer-head h1 { margin: 0; font-size: 13px; font-weight: 600; color: var(--text); }
+    .head-actions { display: flex; gap: 5px; }
+    #drawer-body {
+      flex: 1 1 auto; overflow-y: auto; padding: 9px 10px 12px;
+      display: flex; flex-direction: column; gap: 9px;
+    }
+    .sec {
+      padding: 7px 8px; border-radius: 6px;
+      background: rgba(255,255,255,0.025); border: 1px solid rgba(255,255,255,0.07);
+    }
+    .sec-title {
+      font-size: 11px; font-weight: 600; color: var(--accent);
+      margin-bottom: 6px; letter-spacing: 0.3px;
+    }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 4px; }
+    button {
+      background: var(--btn-bg); color: var(--text);
+      border: 1px solid rgba(255,255,255,0.12); border-radius: 4px;
+      padding: 4px 7px; font-size: 11px; cursor: pointer;
+      transition: background 0.12s, border-color 0.12s;
+    }
+    button:hover { background: var(--btn-hover); }
+    button.active {
+      background: var(--accent-soft); border-color: var(--accent); color: #ffe3b0; font-weight: 600;
+    }
+    button.danger.active {
+      background: rgba(224,90,71,0.25); border-color: var(--danger); color: #ffb5a8;
+    }
+    .chk-row {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 6px; margin-top: 5px; font-size: 11px; color: var(--text);
+    }
+    .chk-row label { display: flex; align-items: center; gap: 5px; cursor: pointer; }
+    .slider-row {
+      display: flex; align-items: center; gap: 7px; margin-top: 5px; font-size: 11px;
+    }
+    .slider-row input[type="range"] { flex: 1 1 auto; accent-color: var(--accent); }
+    .slider-val { min-width: 46px; text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }
+    select {
+      width: 100%; background: #0d1322; color: var(--text);
+      border: 1px solid rgba(255,255,255,0.16); border-radius: 4px;
+      padding: 4px 6px; font-size: 11px; margin-top: 4px;
+    }
+    #metrics-out {
+      margin: 4px 0 0; padding: 6px; border-radius: 4px;
+      background: rgba(0,0,0,0.38); color: #cbd5e1;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 10px; line-height: 1.45; white-space: pre-wrap; max-height: 120px; overflow-y: auto;
+    }
+    #file-cowl-input { display: none; }
+  </style>
+</head>
+<body>
+  <div id="stage-wrap">
+    <div id="viewport-stack">
+      <div id="pane-h1" class="pane hidden">
+        <div class="pane-tag">H1 只读基线（2D 绘版 + 局部 3D）</div>
+        <iframe id="h1-frame" title="H1 Reference"></iframe>
+      </div>
+      <div id="pane-h2a" class="pane">
+        <div id="h2a-pane-tag" class="pane-tag">H2A 正式参数化 3D（F1 + 选择性 F3）</div>
+        <canvas id="h2a-canvas" width="1280" height="720"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <button id="hud-restore-btn">显示 HUD</button>
+
+  <div id="hud-top">
+    <span class="badge" id="badge-mode">H2A 正式三维</span>
+    <span class="badge warn" id="badge-warn" style="display:none;">诊断/反例开启</span>
+    <span class="tel-item">分辨率 <b id="tel-res">1280×720</b></span>
+    <span class="tel-item">时间 <b id="tel-time">3.50 s</b></span>
+    <span class="tel-item">环角 <b id="tel-angle">126.0°</b></span>
+    <span class="tel-item">批次/三角 <b id="tel-draw">-</b></span>
+    <span class="tel-item">RAF <b id="tel-raf">1</b></span>
+  </div>
+
+  <aside id="drawer">
+    <div id="drawer-head">
+      <h1>H2A 天枢环站审片台</h1>
+      <div class="head-actions">
+        <button id="btn-hide-hud" title="隐藏全部 UI">无标记画面</button>
+        <button id="btn-collapse">折叠</button>
+      </div>
+    </div>
+    <div id="drawer-body">
+      <div class="sec">
+        <div class="sec-title">1. 同帧对照模式</div>
+        <div class="btn-row" data-group="compareMode">
+          <button data-val="h2a" class="active">仅 H2A 正式件</button>
+          <button data-val="h1">同帧切至 H1</button>
+          <button data-val="split">并排对照 H1 | H2A</button>
+        </div>
+      </div>
+
+      <div class="sec">
+        <div class="sec-title">2. 机位 / 世界光 / 生态 / 扩建</div>
+        <div class="btn-row" data-group="cameraId">
+          <button data-val="camera_A" class="active">机位 A (主视角)</button>
+          <button data-val="camera_B">机位 B (-20° 压力)</button>
+        </div>
+        <select id="sel-inspect">
+          <option value="spec">规格原机位 (35mm 锁定)</option>
+          <option value="ring_segment">局部近景：15° 环段与内桁架</option>
+          <option value="fore_hub">局部近景：前轴与对接罩</option>
+          <option value="bore_entry">局部近景：穿舱孔道净空</option>
+          <option value="ochre_panel">局部近景：赭金检修段笔触</option>
+        </select>
+        <div class="btn-row" data-group="sunPreset" style="margin-top:5px;">
+          <button data-val="sun_default" class="active">默认恒星光</button>
+          <button data-val="sun_relight_stress">换光压力测试</button>
+        </div>
+        <div class="btn-row" data-group="habitat" style="margin-top:5px;">
+          <button data-val="land" class="active">陆地母星</button>
+          <button data-val="ocean">海洋母星</button>
+        </div>
+        <div class="btn-row" data-group="cargoInstalled" style="margin-top:5px;">
+          <button data-val="false" class="active">侧接口空置</button>
+          <button data-val="true">安装 cargo_pod_01</button>
+        </div>
+      </div>
+
+      <div class="sec">
+        <div class="sec-title">3. 着色与 F3 笔触对照（同几何同光）</div>
+        <div class="btn-row" data-group="shaderMode">
+          <button data-val="neutral">中性 PBR</button>
+          <button data-val="f1">F1 绘画明暗</button>
+          <button data-val="f3" class="active">F1 + 选择性 F3</button>
+        </div>
+        <div class="btn-row" data-group="f3Mode" style="margin-top:5px;">
+          <button data-val="0" class="active">物体空间笔触</button>
+          <button data-val="1">孤立笔触层</button>
+          <button data-val="2" class="danger">屏幕锁定反例</button>
+        </div>
+        <div class="slider-row">
+          <span>笔触强度</span>
+          <input id="rng-stroke" type="range" min="0" max="1.2" step="0.04" value="0.72" />
+          <span class="slider-val" id="lbl-stroke">0.72</span>
+        </div>
+      </div>
+
+      <div class="sec">
+        <div class="sec-title">4. 贴图路径与旧 H1 读法验证</div>
+        <div class="btn-row" data-group="diagMode">
+          <button data-val="0" class="active">正常贴图</button>
+          <button data-val="1">UV 棋盘格</button>
+          <button data-val="2">金属/粗糙对调</button>
+          <button data-val="3">关闭法线</button>
+        </div>
+        <div class="chk-row">
+          <label><input type="checkbox" id="chk-legacy-h1" /> 使用旧 H1 顶点标签 GLB 读法</label>
+        </div>
+      </div>
+
+      <div class="sec">
+        <div class="sec-title">5. 模块环段与可换外甲（cowl_v1）</div>
+        <div class="btn-row" data-group="ringMode">
+          <button data-val="full" class="active">整环 LOD0</button>
+          <button data-val="lod1">中距 LOD1</button>
+          <button data-val="single_segment">单块 15° 原型</button>
+          <button data-val="hidden">隐藏旋转环</button>
+        </div>
+        <div class="btn-row" data-group="cowlMode" style="margin-top:5px;">
+          <button data-val="cowl_v1" class="active">cowl_v1 原件</button>
+          <button data-val="cowl_alt">换装测试外罩</button>
+          <button data-val="hidden">隐藏外甲</button>
+        </div>
+        <div class="btn-row" style="margin-top:5px;">
+          <button id="btn-upload-cowl">导入自定义外罩 GLB</button>
+          <button id="btn-restore-baseline">一键还原基准</button>
+          <input id="file-cowl-input" type="file" accept=".glb" />
+        </div>
+      </div>
+
+      <div class="sec">
+        <div class="sec-title">6. 穿舱 / 固定层 / 失败证明开关</div>
+        <div class="chk-row">
+          <label><input type="checkbox" id="chk-fixed-only" /> 仅固定件（锁曝光、去天空与运动件）</label>
+        </div>
+        <div class="chk-row">
+          <label><input type="checkbox" id="chk-force-opaque" /> 强制飞船不透明（6.5–9.1s 穿舱检验）</label>
+        </div>
+        <div class="chk-row">
+          <label><input type="checkbox" id="chk-bug-camb" /> 故意给机位 B 固定层馈送错光（失败例）</label>
+        </div>
+      </div>
+
+      <div class="sec">
+        <div class="sec-title">7. 10 秒基准回环与时间轴</div>
+        <div class="btn-row">
+          <button id="btn-play">暂停</button>
+          <button id="btn-t0">0s</button>
+          <button data-ts="2.0">2s</button>
+          <button data-ts="3.5">3.5s</button>
+          <button data-ts="6.0">6s</button>
+          <button data-ts="7.8">7.8s</button>
+          <button data-ts="8.8">8.8s</button>
+          <button data-ts="9.1">9.1s</button>
+          <button data-ts="10.0">10s</button>
+        </div>
+        <div class="slider-row">
+          <input id="rng-time" type="range" min="0" max="10" step="0.033333" value="3.5" />
+          <span class="slider-val" id="lbl-time">3.50 s</span>
+        </div>
+      </div>
+
+      <div class="sec">
+        <div class="sec-title">8. 运行遥测与资源清理</div>
+        <div class="btn-row">
+          <button id="btn-res-720" class="active">1280×720</button>
+          <button id="btn-res-1080">1920×1080</button>
+          <button id="btn-bench">帧时采样</button>
+          <button id="btn-cleanup">卸载/重挂检查</button>
+        </div>
+        <pre id="metrics-out">初始化中...</pre>
+      </div>
+    </div>
+  </aside>
+
+  <script src="../exp_orbit_station_h1/js/station_math.js"></script>
+  <script src="./js/glb_pbr_loader.js"></script>
+  <script src="./js/h2a_renderer.js"></script>
+  <script src="./js/h2a_app.js"></script>
+</body>
+</html>

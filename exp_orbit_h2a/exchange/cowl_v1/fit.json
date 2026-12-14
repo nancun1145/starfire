@@ -1,0 +1,1029 @@
+{
+  "schema_version": "1.0.0",
+  "exchange_id": "cowl_v1",
+  "target_part": "hub_fixed_spine.forward_docking_cowl_replaceable_shell",
+  "units": "meters",
+  "handedness": "right-handed",
+  "axes": {
+    "+X": "Starboard",
+    "+Y": "Orbital Up",
+    "+Z": "Forward Docking Axis (outward toward approaching shuttle)"
+  },
+  "origin_station_m": [
+    0.0,
+    0.0,
+    126.0
+  ],
+  "mouth_center_station_m": [
+    0.0,
+    0.0,
+    158.0
+  ],
+  "mouth_center_local_m": [
+    0.0,
+    0.0,
+    32.0
+  ],
+  "axial_span_station_m": [
+    126.0,
+    158.0
+  ],
+  "axial_span_local_m": [
+    0.0,
+    32.0
+  ],
+  "transform": {
+    "local_to_station_row_major": [
+      [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0,
+        126.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "local_to_station_column_major_webgl": [
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      126.0,
+      1.0
+    ],
+    "station_to_local_row_major": [
+      [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0,
+        -126.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  "cross_sections_and_mating_rings": {
+    "aft_mating_outer": {
+      "z_station_m": 126.0,
+      "z_local_m": 0.0,
+      "sides": 8,
+      "phase_rad": 0.392699,
+      "circumradius_m": 23.6,
+      "flat_to_flat_inradius_m": 21.8036,
+      "vertex_samples_station_m": [
+        [
+          21.8036,
+          9.0313,
+          126.0
+        ],
+        [
+          9.0313,
+          21.8036,
+          126.0
+        ],
+        [
+          -9.0313,
+          21.8036,
+          126.0
+        ],
+        [
+          -21.8036,
+          9.0313,
+          126.0
+        ],
+        [
+          -21.8036,
+          -9.0313,
+          126.0
+        ],
+        [
+          -9.0313,
+          -21.8036,
+          126.0
+        ],
+        [
+          9.0313,
+          -21.8036,
+          126.0
+        ],
+        [
+          21.8036,
+          -9.0313,
+          126.0
+        ]
+      ],
+      "face_midpoint_samples_station_m": [
+        [
+          15.4174,
+          15.4174,
+          126.0
+        ],
+        [
+          0.0,
+          21.8036,
+          126.0
+        ],
+        [
+          -15.4174,
+          15.4174,
+          126.0
+        ],
+        [
+          -21.8036,
+          0.0,
+          126.0
+        ],
+        [
+          -15.4174,
+          -15.4174,
+          126.0
+        ],
+        [
+          0.0,
+          -21.8036,
+          126.0
+        ],
+        [
+          15.4174,
+          -15.4174,
+          126.0
+        ],
+        [
+          21.8036,
+          0.0,
+          126.0
+        ]
+      ]
+    },
+    "aft_mating_flange_peak": {
+      "z_station_m": 127.6,
+      "z_local_m": 1.6,
+      "sides": 8,
+      "phase_rad": 0.392699,
+      "circumradius_m": 24.2,
+      "flat_to_flat_inradius_m": 22.3579,
+      "vertex_samples_station_m": [
+        [
+          22.3579,
+          9.2609,
+          127.6
+        ],
+        [
+          9.2609,
+          22.3579,
+          127.6
+        ],
+        [
+          -9.2609,
+          22.3579,
+          127.6
+        ],
+        [
+          -22.3579,
+          9.2609,
+          127.6
+        ],
+        [
+          -22.3579,
+          -9.2609,
+          127.6
+        ],
+        [
+          -9.2609,
+          -22.3579,
+          127.6
+        ],
+        [
+          9.2609,
+          -22.3579,
+          127.6
+        ],
+        [
+          22.3579,
+          -9.2609,
+          127.6
+        ]
+      ],
+      "face_midpoint_samples_station_m": [
+        [
+          15.8094,
+          15.8094,
+          127.6
+        ],
+        [
+          0.0,
+          22.3579,
+          127.6
+        ],
+        [
+          -15.8094,
+          15.8094,
+          127.6
+        ],
+        [
+          -22.3579,
+          0.0,
+          127.6
+        ],
+        [
+          -15.8094,
+          -15.8094,
+          127.6
+        ],
+        [
+          0.0,
+          -22.3579,
+          127.6
+        ],
+        [
+          15.8094,
+          -15.8094,
+          127.6
+        ],
+        [
+          22.3579,
+          0.0,
+          127.6
+        ]
+      ]
+    },
+    "mid_structural_groove": {
+      "z_station_m": 141.7,
+      "z_local_m": 15.7,
+      "sides": 8,
+      "phase_rad": 0.392699,
+      "circumradius_m": 22.1,
+      "flat_to_flat_inradius_m": 20.4177,
+      "vertex_samples_station_m": [
+        [
+          20.4177,
+          8.4573,
+          141.7
+        ],
+        [
+          8.4573,
+          20.4177,
+          141.7
+        ],
+        [
+          -8.4573,
+          20.4177,
+          141.7
+        ],
+        [
+          -20.4177,
+          8.4573,
+          141.7
+        ],
+        [
+          -20.4177,
+          -8.4573,
+          141.7
+        ],
+        [
+          -8.4573,
+          -20.4177,
+          141.7
+        ],
+        [
+          8.4573,
+          -20.4177,
+          141.7
+        ],
+        [
+          20.4177,
+          -8.4573,
+          141.7
+        ]
+      ],
+      "face_midpoint_samples_station_m": [
+        [
+          14.4375,
+          14.4375,
+          141.7
+        ],
+        [
+          0.0,
+          20.4177,
+          141.7
+        ],
+        [
+          -14.4375,
+          14.4375,
+          141.7
+        ],
+        [
+          -20.4177,
+          0.0,
+          141.7
+        ],
+        [
+          -14.4375,
+          -14.4375,
+          141.7
+        ],
+        [
+          0.0,
+          -20.4177,
+          141.7
+        ],
+        [
+          14.4375,
+          -14.4375,
+          141.7
+        ],
+        [
+          20.4177,
+          0.0,
+          141.7
+        ]
+      ]
+    },
+    "fore_armor_shoulder": {
+      "z_station_m": 154.0,
+      "z_local_m": 28.0,
+      "sides": 8,
+      "phase_rad": 0.392699,
+      "circumradius_m": 20.65,
+      "flat_to_flat_inradius_m": 19.0781,
+      "vertex_samples_station_m": [
+        [
+          19.0781,
+          7.9024,
+          154.0
+        ],
+        [
+          7.9024,
+          19.0781,
+          154.0
+        ],
+        [
+          -7.9024,
+          19.0781,
+          154.0
+        ],
+        [
+          -19.0781,
+          7.9024,
+          154.0
+        ],
+        [
+          -19.0781,
+          -7.9024,
+          154.0
+        ],
+        [
+          -7.9024,
+          -19.0781,
+          154.0
+        ],
+        [
+          7.9024,
+          -19.0781,
+          154.0
+        ],
+        [
+          19.0781,
+          -7.9024,
+          154.0
+        ]
+      ],
+      "face_midpoint_samples_station_m": [
+        [
+          13.4902,
+          13.4902,
+          154.0
+        ],
+        [
+          0.0,
+          19.0781,
+          154.0
+        ],
+        [
+          -13.4902,
+          13.4902,
+          154.0
+        ],
+        [
+          -19.0781,
+          0.0,
+          154.0
+        ],
+        [
+          -13.4902,
+          -13.4902,
+          154.0
+        ],
+        [
+          0.0,
+          -19.0781,
+          154.0
+        ],
+        [
+          13.4902,
+          -13.4902,
+          154.0
+        ],
+        [
+          19.0781,
+          0.0,
+          154.0
+        ]
+      ]
+    },
+    "fore_mouth_outer_lip": {
+      "z_station_m": 158.0,
+      "z_local_m": 32.0,
+      "sides": 8,
+      "phase_rad": 0.392699,
+      "circumradius_m": 19.35,
+      "flat_to_flat_inradius_m": 17.8771,
+      "vertex_samples_station_m": [
+        [
+          17.8771,
+          7.4049,
+          158.0
+        ],
+        [
+          7.4049,
+          17.8771,
+          158.0
+        ],
+        [
+          -7.4049,
+          17.8771,
+          158.0
+        ],
+        [
+          -17.8771,
+          7.4049,
+          158.0
+        ],
+        [
+          -17.8771,
+          -7.4049,
+          158.0
+        ],
+        [
+          -7.4049,
+          -17.8771,
+          158.0
+        ],
+        [
+          7.4049,
+          -17.8771,
+          158.0
+        ],
+        [
+          17.8771,
+          -7.4049,
+          158.0
+        ]
+      ],
+      "face_midpoint_samples_station_m": [
+        [
+          12.641,
+          12.641,
+          158.0
+        ],
+        [
+          0.0,
+          17.8771,
+          158.0
+        ],
+        [
+          -12.641,
+          12.641,
+          158.0
+        ],
+        [
+          -17.8771,
+          0.0,
+          158.0
+        ],
+        [
+          -12.641,
+          -12.641,
+          158.0
+        ],
+        [
+          0.0,
+          -17.8771,
+          158.0
+        ],
+        [
+          12.641,
+          -12.641,
+          158.0
+        ],
+        [
+          17.8771,
+          0.0,
+          158.0
+        ]
+      ]
+    },
+    "cowl_inner_mount_wall": {
+      "z_station_m": 126.0,
+      "z_local_m": 0.0,
+      "sides": 8,
+      "phase_rad": 0.392699,
+      "circumradius_m": 17.5348,
+      "flat_to_flat_inradius_m": 16.2,
+      "vertex_samples_station_m": [
+        [
+          16.2,
+          6.7103,
+          126.0
+        ],
+        [
+          6.7103,
+          16.2,
+          126.0
+        ],
+        [
+          -6.7103,
+          16.2,
+          126.0
+        ],
+        [
+          -16.2,
+          6.7103,
+          126.0
+        ],
+        [
+          -16.2,
+          -6.7103,
+          126.0
+        ],
+        [
+          -6.7103,
+          -16.2,
+          126.0
+        ],
+        [
+          6.7103,
+          -16.2,
+          126.0
+        ],
+        [
+          16.2,
+          -6.7103,
+          126.0
+        ]
+      ],
+      "face_midpoint_samples_station_m": [
+        [
+          11.4551,
+          11.4551,
+          126.0
+        ],
+        [
+          0.0,
+          16.2,
+          126.0
+        ],
+        [
+          -11.4551,
+          11.4551,
+          126.0
+        ],
+        [
+          -16.2,
+          0.0,
+          126.0
+        ],
+        [
+          -11.4551,
+          -11.4551,
+          126.0
+        ],
+        [
+          0.0,
+          -16.2,
+          126.0
+        ],
+        [
+          11.4551,
+          -11.4551,
+          126.0
+        ],
+        [
+          16.2,
+          0.0,
+          126.0
+        ]
+      ]
+    },
+    "fixed_core_inner_liner_bore": {
+      "z_station_m": 158.0,
+      "z_local_m": 32.0,
+      "sides": 8,
+      "phase_rad": 0.392699,
+      "circumradius_m": 15.857,
+      "flat_to_flat_inradius_m": 14.65,
+      "vertex_samples_station_m": [
+        [
+          14.65,
+          6.0682,
+          158.0
+        ],
+        [
+          6.0682,
+          14.65,
+          158.0
+        ],
+        [
+          -6.0682,
+          14.65,
+          158.0
+        ],
+        [
+          -14.65,
+          6.0682,
+          158.0
+        ],
+        [
+          -14.65,
+          -6.0682,
+          158.0
+        ],
+        [
+          -6.0682,
+          -14.65,
+          158.0
+        ],
+        [
+          6.0682,
+          -14.65,
+          158.0
+        ],
+        [
+          14.65,
+          -6.0682,
+          158.0
+        ]
+      ],
+      "face_midpoint_samples_station_m": [
+        [
+          10.3591,
+          10.3591,
+          158.0
+        ],
+        [
+          0.0,
+          14.65,
+          158.0
+        ],
+        [
+          -10.3591,
+          10.3591,
+          158.0
+        ],
+        [
+          -14.65,
+          0.0,
+          158.0
+        ],
+        [
+          -10.3591,
+          -10.3591,
+          158.0
+        ],
+        [
+          0.0,
+          -14.65,
+          158.0
+        ],
+        [
+          10.3591,
+          -10.3591,
+          158.0
+        ],
+        [
+          14.65,
+          0.0,
+          158.0
+        ]
+      ]
+    }
+  },
+  "axial_bore_radius_profile": [
+    {
+      "z_station_m": 115.0,
+      "fixed_core_min_face_r_m": 0.0,
+      "note": "Rear pressurized bulkhead wall (3.0m clear behind shuttle nose z=118.0m at t=9.1s)"
+    },
+    {
+      "z_station_m": 115.5,
+      "fixed_core_min_face_r_m": 14.65,
+      "cowl_min_face_r_m": null,
+      "note": "Permanent rear cavity inside hub core"
+    },
+    {
+      "z_station_m": 126.0,
+      "fixed_core_min_face_r_m": 14.55,
+      "cowl_min_face_r_m": 16.2,
+      "note": "Aft cowl mating plane; fixed guide rails start at r_face=14.55m"
+    },
+    {
+      "z_station_m": 142.0,
+      "fixed_core_min_face_r_m": 14.53,
+      "cowl_min_face_r_m": 16.2,
+      "note": "Mid docking bore; recessed lamps at r_face=14.53m"
+    },
+    {
+      "z_station_m": 158.0,
+      "fixed_core_min_face_r_m": 14.53,
+      "cowl_min_face_r_m": 16.2,
+      "note": "Docking mouth rim; 100% open bore, zero cap/obstruction"
+    }
+  ],
+  "keepout": {
+    "nominal_bore_radius_m": 14.5,
+    "fixed_core_liner_flat_radius_m": 14.65,
+    "fixed_core_barrel_outer_flat_radius_m": 15.95,
+    "cowl_min_inner_face_radius_m": 16.0,
+    "cowl_design_inner_face_radius_m": 16.2,
+    "keepout_volumes": [
+      {
+        "id": "docking_bore_cylinder",
+        "type": "cylinder_along_z",
+        "z_station_m": [
+          115.0,
+          160.0
+        ],
+        "radius_m": 14.5,
+        "rule": "STRICTLY FORBIDDEN for any replaceable cowl geometry or permanent rail/lamp to enter r < 14.50m."
+      },
+      {
+        "id": "fixed_core_structural_barrel",
+        "type": "octagonal_prism_along_z",
+        "z_station_m": [
+          126.0,
+          157.4
+        ],
+        "flat_inradius_m": 15.95,
+        "rule": "Replaceable cowl inner wall must remain at r_flat >= 16.00m (design 16.20m) to avoid intersecting permanent liner drum."
+      },
+      {
+        "id": "hub_rear_interface_and_cargo_port",
+        "type": "halfspace_z_lt",
+        "z_station_max_m": 125.6,
+        "rule": "Replaceable cowl must NOT extend behind z=125.6m; never interfere with hub body, side cargo port [-24,-14,88]m, or bearing stator."
+      }
+    ]
+  },
+  "envelope": {
+    "max_outer_radius_m": 26.2,
+    "allowed_radial_wall_thickness_m": {
+      "min": 1.6,
+      "max": 8.6
+    },
+    "hard_edges_and_seams": [
+      "8 longitudinal octagonal bevel seams at angles (22.5 + k*45) deg",
+      "Aft mating flange seam at z_station = 126.0 m (z_local = 0.0 m) locking against fixed z=124.5m graphite collar",
+      "Fore armored mouth lip bevel at z_station = 154.5..158.0 m (z_local = 28.5..32.0 m)"
+    ]
+  },
+  "tolerances": {
+    "axial_mating_tol_m": 0.4,
+    "coaxial_centroid_tol_m": 0.5,
+    "axis_tilt_tol_deg": 0.5,
+    "min_shuttle_swept_clearance_m": 4.5,
+    "derivation": "Derived from: (1) cargo_shuttle_01 actual 3D swept max radius in bore = 10.52m across t=6.0..9.1s PCHIP trajectory; (2) nominal bore r=14.50m leaves >= 3.98m guidance margin inside fixed rails/lamps; (3) fixed core inner barrel outer wall r_flat=15.95m + 0.25m slip assembly gap sets cowl_design_inner_face=16.20m (>=16.00m hard floor), giving >= 5.68m radial margin from shuttle swept hull to replaceable cowl; (4) +/-0.40m axial & +/-0.50m coaxial tolerances correspond to < 1.5px silhouette shift in Camera A 1080p (d=552m, vfov=37.8 deg)."
+  },
+  "shuttle_sweep": {
+    "verification_method": "Exact 3D vertex sweep of shuttle_collision_ref.glb transformed via Fritsch-Carlson PCHIP interpolation (identical to exp_orbit_station_h1/js/station_math.js evaluateShuttleState) across 63 samples in t=[6.0, 9.1]s, compared against exact analytic point-to-triangle face-to-Z-axis distance (NOT vertex-only) across 2m axial slabs.",
+    "t_range_s": [
+      6.0,
+      9.1
+    ],
+    "keyframes_active_docking": [
+      {
+        "t": 0.0,
+        "pos_m": [
+          42.0,
+          -18.0,
+          388.0
+        ],
+        "yaw_deg": -10.5,
+        "pitch_deg": 4.8,
+        "roll_deg": 6.0,
+        "rcs_brake": 0.15,
+        "alpha": 0.0,
+        "phase": "far_entry"
+      },
+      {
+        "t": 0.6,
+        "pos_m": [
+          34.5,
+          -14.8,
+          355.0
+        ],
+        "yaw_deg": -9.0,
+        "pitch_deg": 4.0,
+        "roll_deg": 5.0,
+        "rcs_brake": 0.35,
+        "alpha": 1.0,
+        "phase": "approach_high"
+      },
+      {
+        "t": 1.5,
+        "pos_m": [
+          23.5,
+          -10.0,
+          312.0
+        ],
+        "yaw_deg": -6.8,
+        "pitch_deg": 3.0,
+        "roll_deg": 3.6,
+        "rcs_brake": 0.65,
+        "alpha": 1.0,
+        "phase": "braking_curve"
+      },
+      {
+        "t": 2.5,
+        "pos_m": [
+          13.5,
+          -5.6,
+          274.0
+        ],
+        "yaw_deg": -4.2,
+        "pitch_deg": 1.8,
+        "roll_deg": 2.0,
+        "rcs_brake": 0.9,
+        "alpha": 1.0,
+        "phase": "braking_peak"
+      },
+      {
+        "t": 3.5,
+        "pos_m": [
+          6.4,
+          -2.6,
+          243.0
+        ],
+        "yaw_deg": -2.1,
+        "pitch_deg": 0.9,
+        "roll_deg": 0.9,
+        "rcs_brake": 1.0,
+        "alpha": 1.0,
+        "phase": "axis_align"
+      },
+      {
+        "t": 4.5,
+        "pos_m": [
+          2.2,
+          -0.9,
+          218.5
+        ],
+        "yaw_deg": -0.7,
+        "pitch_deg": 0.3,
+        "roll_deg": 0.3,
+        "rcs_brake": 0.82,
+        "alpha": 1.0,
+        "phase": "axial_decel"
+      },
+      {
+        "t": 5.5,
+        "pos_m": [
+          0.4,
+          -0.15,
+          199.5
+        ],
+        "yaw_deg": -0.1,
+        "pitch_deg": 0.05,
+        "roll_deg": 0.0,
+        "rcs_brake": 0.58,
+        "alpha": 1.0,
+        "phase": "final_approach"
+      },
+      {
+        "t": 6.5,
+        "pos_m": [
+          0.0,
+          0.0,
+          184.5
+        ],
+        "yaw_deg": 0.0,
+        "pitch_deg": 0.0,
+        "roll_deg": 0.0,
+        "rcs_brake": 0.36,
+        "alpha": 1.0,
+        "phase": "berth_threshold"
+      },
+      {
+        "t": 7.5,
+        "pos_m": [
+          0.0,
+          0.0,
+          171.5
+        ],
+        "yaw_deg": 0.0,
+        "pitch_deg": 0.0,
+        "roll_deg": 0.0,
+        "rcs_brake": 0.2,
+        "alpha": 1.0,
+        "phase": "bay_entry"
+      },
+      {
+        "t": 8.4,
+        "pos_m": [
+          0.0,
+          0.0,
+          157.0
+        ],
+        "yaw_deg": 0.0,
+        "pitch_deg": 0.0,
+        "roll_deg": 0.0,
+        "rcs_brake": 0.08,
+        "alpha": 0.9,
+        "phase": "bay_capture"
+      },
+      {
+        "t": 9.1,
+        "pos_m": [
+          0.0,
+          0.0,
+          140.0
+        ],
+        "yaw_deg": 0.0,
+        "pitch_deg": 0.0,
+        "roll_deg": 0.0,
+        "rcs_brake": 0.0,
+        "alpha": 0.0,
+        "phase": "bay_enclosed"
+      }
+    ]
+  },
+  "material_slots_required": [
+    "mat_cowl_ceramic",
+    "mat_cowl_graphite",
+    "mat_cowl_beacon"
+  ],
+  "h1_conflicts_and_resolutions": [
+    {
+      "id": "CONFLICT-00_H1_SOLID_RIB_CAP_SEALS_BORE_AT_Z125_7",
+      "h1_spec_value": "Open hollow docking cavity to accommodate shuttle center z=140.0m (nose z=118.0m) at t=9.1s",
+      "h1_mesh_value": "H1 build_station_glbs.py:1476-1483 builds z=124.5+/-1.2m armor rib using solid add_lofted_loop(cap0=True, cap1=True), sealing the bore at z=125.7m (exact face-to-axis r=0.0m, 136 intruding tris; missed by H1 centroid-only check because cap centroids sit at r=17.2m)",
+      "root_cause": "External collar rib was built as a solid capped octagon over the hollow z=115..126m chamber; hidden in H1 normal playback only because shuttle alpha faded to 0 between t=8.4..9.1s.",
+      "h2a_resolution": "H2A fixed_core_ref replaces the z=124.5m mating collar with a true hollow annular loft (inner flat-to-flat 14.65m), restoring 100% unobstructed bore to z=115.0m (3.0m nose clearance behind z=118.0m when shuttle is forced opaque). H1 original GLB retained untouched as read-only negative baseline."
+    },
+    {
+      "id": "CONFLICT-01_CAVITY_DEPTH_32M_VS_43M",
+      "h1_spec_value": "station_spec.json docking_bay_interior_depth_m = 32.0 (z=126..158m)",
+      "h1_mesh_value": "build_station_glbs.py hollow cavity outer/inner walls extend to z=115.0m (depth 43.0m)",
+      "root_cause": "At t=9.1s shuttle center reaches z=140.0m with nose at z_local=-22.0m -> shuttle nose reaches station z=118.0m. Closing bulkhead at z=126.0m causes an 8.0m nose crash.",
+      "h2a_resolution": "Permanent fixed_core_ref preserves the open cavity to z=115.0m (3.0m nose clearance behind z=118.0m). Replaceable outer cowl.glb cleanly occupies z=+126.0..+158.0m (length 32.0m) outside the permanent inner liner."
+    },
+    {
+      "id": "CONFLICT-02_H1_GUIDE_LAMP_PROTRUSION",
+      "h1_spec_value": "docking_bay_inner_radius_m = 14.50m",
+      "h1_mesh_value": "build_station_glbs.py:1542 docking guide lamps at r=14.48 +/- 0.08 -> inner face at r=14.40m (0.10m inside nominal bore)",
+      "root_cause": "Lamp boxes were placed slightly inside the 14.50m rail face.",
+      "h2a_resolution": "H2A fixed_core_ref recesses guide rails to r_face=14.56m and guide lamps to r_face=14.53m (strictly >= 14.50m nominal bore). H1 original asset left untouched as read-only baseline."
+    }
+  ]
+}

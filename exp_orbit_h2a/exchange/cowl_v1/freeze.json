@@ -1,0 +1,95 @@
+{
+  "version": "cowl_v1",
+  "status": "frozen_verified_pass",
+  "inputs": {
+    "repository": "nancun1145/starfire",
+    "parent_commit": "ffa143041e01e9a947411b73df37603da393df59",
+    "station_spec_path": "exp_orbit_station_h1/station_spec.json",
+    "station_spec_sha256": "6ed289413f5c29c13e3946ac4b74f0609c3b20eee0f1cf3f37892d5b52dd9a4b",
+    "concept_art_path": "exp_orbit_station_h1/assets/concept/concept_art_hero.webp",
+    "concept_art_sha256": "336dd0e5e05181120fab0561eb7436dea759a5407ce42e955b685a7c96f557c8",
+    "f_ship_npr_commit": "feb35f8dfa5db649a8402b25a6bc08c353e6e18b"
+  },
+  "conventions": {
+    "coordinate_system": "right-handed, meters, +Y up, +Z forward docking axis",
+    "cowl_local_origin_station_m": [
+      0.0,
+      0.0,
+      126.0
+    ],
+    "color_space": "baseColor/emissive = sRGB; normal/metallicRoughness = Linear",
+    "time_base": "10.0s @ 30fps (300 frames, t=10.0s loop probe)",
+    "immutability_policy": "Any change to cowl UV0, local_to_station transform, or material slot names requires version bump (cowl_v2)."
+  },
+  "verification_summary": {
+    "original_cowl_passed": true,
+    "counterexample_blocked_bore_caught": true,
+    "counterexample_misaligned_axis_caught": true,
+    "exact_cowl_min_face_to_axis_r_m": 16.2,
+    "shuttle_radial_clearance_to_cowl_m": 6.2585,
+    "fixed_core_min_face_r_m": 14.53,
+    "rear_bulkhead_nose_clearance_m": 3.0
+  },
+  "files": [
+    {
+      "path": "cowl.glb",
+      "bytes": 1997160,
+      "sha256": "af4f6fc204e9a0fdd6b6dac0f7602fa11288a4d5090876bb40fa76c5f578b9b3",
+      "role": "replaceable_outer_armor_cowl_glb"
+    },
+    {
+      "path": "fixed_core_ref.glb",
+      "bytes": 3440500,
+      "sha256": "8995efe37491f0462ed455fedacbdd128914fc4f3e8d85aded33cf0b1f78c94d",
+      "role": "permanent_fixed_hub_core_and_inner_liner_reference_glb"
+    },
+    {
+      "path": "shuttle_collision_ref.glb",
+      "bytes": 3235532,
+      "sha256": "0a9162551e4a2bb30e86f6ec4a97c20dc7722af0e5573d14aabcd306082853ac",
+      "role": "cargo_shuttle_01_collision_and_sweep_reference_glb"
+    },
+    {
+      "path": "fit.json",
+      "bytes": 21101,
+      "sha256": "f1c728528220f8eaa102d0b2e74ae2c97c812cd6facbe30a6abfcf0b4b03992b",
+      "role": "authoritative_assembly_fit_keepout_and_tolerance_contract"
+    },
+    {
+      "path": "material_slots.json",
+      "bytes": 2435,
+      "sha256": "b75d913b84d1cd0f23c122136a27d9d5feafaa2f01bbecd28211c716ed06b718",
+      "role": "material_slots_pbr_encoding_and_part_id_registry"
+    },
+    {
+      "path": "camA.png",
+      "bytes": 44117,
+      "sha256": "655b95abb5a6893814bafed5f3c35bb1c608a2562ace43623ce27ac624ce5b0c",
+      "role": "camera_A_assembled_cowl_and_core_reference_render"
+    },
+    {
+      "path": "camB.png",
+      "bytes": 44624,
+      "sha256": "1c83e970079fcc7f54aec6af59ad809762bfb6b041694ecf43bda99adef041fe",
+      "role": "camera_B_20deg_assembled_cowl_and_core_reference_render"
+    },
+    {
+      "path": "uv.png",
+      "bytes": 40714,
+      "sha256": "5b6a90268ff6695b865af4f598184e8148683f40e494eb5d8c90dd342808d3f0",
+      "role": "cowl_uv0_non_overlapping_unwrap_layout_chart"
+    },
+    {
+      "path": "neutral_34_white.png",
+      "bytes": 414715,
+      "sha256": "e2501c45c12942c293f83f5030035ff38322a124aac8693ce0c844ce522951df",
+      "role": "neutral_white_bg_3_4_view_for_04_image_to_3d"
+    },
+    {
+      "path": "verify_cowl_fit.py",
+      "bytes": 39475,
+      "sha256": "c09fced85fb2285ccfa8e3b3c657673ead5c20dccb7b39f70d4d3b3e28365282",
+      "role": "standalone_geometry_uv_material_and_swept_clearance_validator"
+    }
+  ]
+}

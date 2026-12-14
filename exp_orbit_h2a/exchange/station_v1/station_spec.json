@@ -1,0 +1,284 @@
+{
+  "schema_version": "1.0.0",
+  "experiment_id": "H1_ORBIT_STATION",
+  "shared_for": ["H1", "H2", "H3"],
+  "station_id": "sf_orbit_station_01",
+  "station_name": "星火一号·天枢环形轨道物流站 (Starfire-I Orbital Ring Logistics Station)",
+  "units": "meters",
+  "coordinate_system": {
+    "handedness": "right-handed",
+    "world_axes": {
+      "+X": "Starboard / East-tangent in station-local orbital frame",
+      "+Y": "Local Orbital Up (Zenith / Celestial North aligned with station reference plane)",
+      "+Z": "Axial Hub Forward Docking Axis (points obliquely toward Camera A & incoming docking corridor)"
+    },
+    "scale_and_time_compression_notes": {
+      "station_internal_scale": "1:1 metric meters (habitat ring outer diameter 296 m, axial spine length 353 m).",
+      "planet_visual_scale_exaggeration": "Planet radius compressed to R = 3600 m (visual ratio ~1:1770 vs real Earth 6371 km) with 585.4 m ring-to-surface visual gap so both station architectural detail and curved blue-grey planetary limb remain simultaneously legible in one heroic 35 mm frame while preserving exact analytical 3D ray-sphere occlusion.",
+      "shuttle_readability_scale": "Cargo shuttle length 44 m (approx. 1.35x subtle readability scale boost vs realistic 32 m freighter so docking alignment and silhouette read cleanly at 1280x720 and 1920x1080).",
+      "time_compression": "Habitat ring angular velocity set to 2*PI / 10.0 s = 0.62831853 rad/s (6.0 RPM, ~6x-12x visual time compression vs ~0.5-1.0 RPM centrifuge) so a complete 360-degree rotation, ochre-gold segment occlusion passage, and shuttle deceleration docking complete seamlessly inside one 10.0-second deterministic benchmark loop."
+    },
+    "lighting_transform_rule": "All sun vectors are defined strictly in 3D World Space (sun_dir_world). Camera view-space and planet-shader sun vectors MUST be derived via sun_dir_view = R_world_to_view * sun_dir_world; 2D screen-space light directions are strictly forbidden as 3D world light sources."
+  },
+  "benchmark_ref": {
+    "repository": "nancun1145/starfire",
+    "base_branch": "exp/ai-pipeline-t6-t7",
+    "base_commit": "bfa48f37605fdc0bfb2b61490c8955d09084d2de",
+    "main_commit_verified": "10f97a557ab2db6579b63f12877cc10a19c95465",
+    "l0_files_identical_to_main": [
+      "js/world/layer0_planet.js",
+      "js/world/shaders.js",
+      "js/assets_manifest.js"
+    ],
+    "t5_radiance_cascades_enabled": false,
+    "d_principle_adopted": "同一状态同一画面、查看不触发建设 (Deterministic state-to-image; inspection never mutates build state)"
+  },
+  "planet": {
+    "id": "starfire_homeworld_l0",
+    "albedo_land_url": "../assets/maps/planet_albedo_land.webp",
+    "albedo_ocean_url": "../assets/maps/planet_albedo_ocean.webp",
+    "default_habitat": "land",
+    "center_world_m": [-340.0, -4080.0, -1420.0],
+    "radius_world_m": 3600.0,
+    "min_clearance_to_station_ring_m": 585.4,
+    "axial_tilt_rad": 0.22,
+    "rot_y_fixed_rad": 0.16,
+    "rot_speed_rad_s": 0.036,
+    "l0_overview_params": {
+      "planet_radius_screen_frac": 0.385,
+      "view_w_ref": 640,
+      "view_h_ref": 360,
+      "marker_lon_rad": 0.0,
+      "marker_lat_rad": 0.34,
+      "marker_is_elevator_anchor": false,
+      "marker_note": "Home continent marker from layer0_planet.js is strictly a landing UI beacon, NOT a space elevator or orbital station anchor."
+    },
+    "ocean_mode_color_constraints": {
+      "atmo_halo_rgb": [0.20, 0.80, 0.98],
+      "rim_rgb": [0.22, 0.84, 0.98],
+      "planet_shine_bounce_rgb": [0.22, 0.62, 0.82],
+      "night_city_tint_rgb": [0.18, 0.88, 0.94]
+    },
+    "land_mode_color_constraints": {
+      "atmo_halo_rgb": [0.24, 0.62, 1.00],
+      "rim_rgb": [0.28, 0.68, 1.00],
+      "planet_shine_bounce_rgb": [0.34, 0.56, 0.82],
+      "night_city_tint_rgb": [1.00, 0.78, 0.36]
+    }
+  },
+  "lighting": {
+    "default_preset": "sun_default",
+    "presets": {
+      "sun_default": {
+        "label": "默认恒星光向 (Default Starlight — Upper-Right Front)",
+        "sun_dir_world": [0.8226, 0.2408, 0.5150],
+        "sun_color_linear": [1.00, 0.94, 0.84],
+        "sun_intensity": 2.35,
+        "planet_shine_dir_world": [-0.078, -0.942, -0.328],
+        "planet_shine_intensity": 0.58,
+        "ambient_space_rgb": [0.035, 0.048, 0.078]
+      },
+      "sun_relight_stress": {
+        "label": "压力测试 3 换光 (Stress Relight — Upper-Left Aft Cross/Rim)",
+        "sun_dir_world": [-0.8409, 0.2603, -0.4745],
+        "sun_color_linear": [0.96, 0.90, 0.82],
+        "sun_intensity": 2.40,
+        "planet_shine_dir_world": [-0.078, -0.942, -0.328],
+        "planet_shine_intensity": 0.52,
+        "ambient_space_rgb": [0.030, 0.044, 0.072]
+      }
+    }
+  },
+  "cameras": {
+    "focal_length_mm_35mm_equiv": 35.0,
+    "vertical_fov_deg": 37.8,
+    "aspect_ratio": 1.7777777778,
+    "near_m": 10.0,
+    "far_m": 16000.0,
+    "camera_A": {
+      "id": "camera_A",
+      "role": "Primary hero 3/4 oblique framing (ring negative space + planet arc + docking lane)",
+      "position_world_m": [-390.0, 128.0, 540.0],
+      "target_world_m": [-12.0, -18.0, 4.0],
+      "up_world": [0.0, 1.0, 0.0],
+      "distance_to_target_m": 671.93
+    },
+    "camera_B": {
+      "id": "camera_B",
+      "role": "Stress test only: +20.0 deg azimuth orbit around station pivot (0,0,0) at identical 35mm focal length",
+      "orbit_delta_deg_about_world_y": -20.0,
+      "position_world_m": [-551.171, 128.0, 374.046],
+      "target_world_m": [-12.644, -18.0, -0.345],
+      "up_world": [0.0, 1.0, 0.0],
+      "distance_to_target_m": 671.93
+    }
+  },
+  "materials_palette": {
+    "bone_white_ceramic": {
+      "hex": "#ddd7c8",
+      "rgb_srgb": [0.867, 0.843, 0.784],
+      "roughness": 0.62,
+      "metallic": 0.06,
+      "note": "Primary matte bone-white ceramic thermal hull tiles"
+    },
+    "graphite_structural_metal": {
+      "hex": "#3d4249",
+      "rgb_srgb": [0.239, 0.259, 0.286],
+      "roughness": 0.44,
+      "metallic": 0.78,
+      "note": "Brushed dark graphite structural trusses, docking collars, radiator fins"
+    },
+    "ochre_gold_maintenance": {
+      "hex": "#c99235",
+      "rgb_srgb": [0.788, 0.573, 0.208],
+      "roughness": 0.38,
+      "metallic": 0.52,
+      "note": "Distinct directional ochre-gold insulated maintenance sector on rotating habitat ring"
+    },
+    "porthole_warm_emissive": {
+      "hex": "#f6d594",
+      "rgb_srgb": [0.965, 0.835, 0.580],
+      "note": "Sparse warm porthole cabin lights & docking guide lamps"
+    }
+  },
+  "objects": {
+    "hub_fixed_spine": {
+      "id": "hub_fixed_spine",
+      "label": "固定中轴港与核心桁架",
+      "motion": "stationary",
+      "h1_representation": "2d_painted_plate_plus_depth_occluder_proxy",
+      "axis_local": [0.0, 0.0, 1.0],
+      "z_range_m": [-195.0, 158.0],
+      "fore_hub_z_range_m": [26.0, 158.0],
+      "aft_spine_z_range_m": [-195.0, -26.0],
+      "core_radius_m": 22.0,
+      "docking_bay_mouth_local_m": [0.0, 0.0, 158.0],
+      "docking_bay_interior_depth_m": 32.0,
+      "docking_bay_inner_radius_m": 14.5
+    },
+    "bearing_yoke_fixed": {
+      "id": "bearing_yoke_fixed",
+      "label": "止转轴承定子与净空桁架",
+      "motion": "stationary",
+      "h1_representation": "2d_painted_plate_plus_depth_occluder_proxy",
+      "center_local_m": [0.0, 0.0, 0.0],
+      "z_range_m": [-24.0, 24.0],
+      "inner_radius_m": 18.0,
+      "outer_stator_radius_m": 26.0,
+      "radial_clearance_to_rotor_m": 3.5,
+      "axial_clearance_to_fore_hub_m": 10.0,
+      "axial_clearance_to_aft_radiators_m": 64.0
+    },
+    "radiator_wings_fixed": {
+      "id": "radiator_wings_fixed",
+      "label": "非对称后段散热翼",
+      "motion": "stationary",
+      "h1_representation": "2d_painted_plate_plus_depth_occluder_proxy",
+      "mount_z_m": -142.0,
+      "axial_clearance_from_ring_m": 104.0,
+      "wings": [
+        {
+          "id": "radiator_wing_port_upper",
+          "root_local_m": [-14.0, 16.0, -142.0],
+          "tip_local_m": [-48.0, 155.0, -145.0],
+          "chord_m": 36.0,
+          "thickness_m": 3.0
+        },
+        {
+          "id": "radiator_wing_port_lower",
+          "root_local_m": [-16.0, -14.0, -146.0],
+          "tip_local_m": [-62.0, -108.0, -150.0],
+          "chord_m": 30.0,
+          "thickness_m": 3.0
+        },
+        {
+          "id": "radiator_wing_starboard_trim",
+          "root_local_m": [14.0, 8.0, -135.0],
+          "tip_local_m": [74.0, 24.0, -138.0],
+          "chord_m": 22.0,
+          "thickness_m": 2.5
+        }
+      ]
+    },
+    "cargo_interface_port": {
+      "id": "cargo_interface_port",
+      "label": "空货舱机械接口",
+      "motion": "stationary",
+      "h1_representation": "2d_painted_plate_base",
+      "position_local_m": [-24.0, -14.0, 88.0],
+      "outward_normal_local": [-0.8638, -0.5039, 0.0],
+      "collar_outer_radius_m": 14.5,
+      "collar_inner_radius_m": 10.5,
+      "initial_cargo_installed": false
+    },
+    "cargo_pod_01": {
+      "id": "cargo_pod_01",
+      "label": "扩建货运舱段 (Stress Test 1)",
+      "motion": "stationary_attached_to_cargo_interface_port",
+      "h1_representation": "local_2d_patch_and_3d_contact_proxy",
+      "installed_default": false,
+      "mount_port_id": "cargo_interface_port",
+      "center_local_m": [-49.0, -28.6, 88.0],
+      "dimensions_m": [44.0, 26.0, 32.0],
+      "axis_dir_local": [-0.8638, -0.5039, 0.0],
+      "ring_clearance_m": 52.0
+    },
+    "habitat_ring_rotating": {
+      "id": "habitat_ring_rotating",
+      "label": "独立旋转居住环（含三辐桁架、转动轴承外环与赭金检修段）",
+      "motion": "rotating",
+      "h1_representation": "local_3d_glb_with_t7_kuwahara_pass",
+      "mesh_glb": "./assets/meshes/habitat_ring_dynamic.glb",
+      "pivot_local_m": [0.0, 0.0, 0.0],
+      "rotation_axis_local": [0.0, 0.0, 1.0],
+      "angular_velocity_rad_s": 0.6283185307179586,
+      "initial_angle_rad": 0.0,
+      "major_radius_m": 128.0,
+      "outer_radius_m": 148.0,
+      "inner_radius_m": 108.0,
+      "axial_thickness_m": 38.0,
+      "spoke_count": 3,
+      "spoke_angles_deg_at_t0": [90.0, 210.0, 330.0],
+      "bearing_rotor_inner_radius_m": 29.5,
+      "bearing_rotor_outer_radius_m": 38.0,
+      "ochre_maintenance_sector": {
+        "id": "ochre_maintenance_sector",
+        "start_angle_deg_at_t0": 44.0,
+        "end_angle_deg_at_t0": 78.0,
+        "span_deg": 34.0,
+        "has_asymmetric_service_gantry": true,
+        "purpose": "Directional unique visual landmark for verifying continuous rotation, occlusion edge crossing, and anti-counterexample detection."
+      }
+    },
+    "cargo_shuttle_01": {
+      "id": "cargo_shuttle_01",
+      "label": "轨道货运穿梭船",
+      "motion": "keyframed_approach",
+      "h1_representation": "local_3d_glb_with_t7_kuwahara_pass",
+      "mesh_glb": "./assets/meshes/cargo_shuttle_01.glb",
+      "dimensions_m": [18.0, 13.0, 44.0],
+      "nose_local_axis": [0.0, 0.0, -1.0],
+      "approach_corridor": "Enters from starboard-lower deep space, aligns onto stationary +Z docking axis, decelerates smoothly into forward docking bay (z = +158 m -> +136 m) with zero hull clipping."
+    }
+  },
+  "playback": {
+    "duration_s": 10.0,
+    "fps_reference": 30,
+    "seamless_loop": true,
+    "test_timestamps_s": [0.0, 2.0, 4.0, 6.0, 8.0, 10.0],
+    "shuttle_keyframes": [
+      { "t": 0.0,  "pos_m": [42.0, -18.0, 388.0], "yaw_deg": -10.5, "pitch_deg": 4.8, "roll_deg": 6.0, "rcs_brake": 0.15, "alpha": 0.0, "phase": "far_entry" },
+      { "t": 0.6,  "pos_m": [34.5, -14.8, 355.0], "yaw_deg": -9.0,  "pitch_deg": 4.0, "roll_deg": 5.0, "rcs_brake": 0.35, "alpha": 1.0, "phase": "approach_high" },
+      { "t": 1.5,  "pos_m": [23.5, -10.0, 312.0], "yaw_deg": -6.8,  "pitch_deg": 3.0, "roll_deg": 3.6, "rcs_brake": 0.65, "alpha": 1.0, "phase": "braking_curve" },
+      { "t": 2.5,  "pos_m": [13.5, -5.6,  274.0], "yaw_deg": -4.2,  "pitch_deg": 1.8, "roll_deg": 2.0, "rcs_brake": 0.90, "alpha": 1.0, "phase": "braking_peak" },
+      { "t": 3.5,  "pos_m": [6.4,  -2.6,  243.0], "yaw_deg": -2.1,  "pitch_deg": 0.9, "roll_deg": 0.9, "rcs_brake": 1.00, "alpha": 1.0, "phase": "axis_align" },
+      { "t": 4.5,  "pos_m": [2.2,  -0.9,  218.5], "yaw_deg": -0.7,  "pitch_deg": 0.3, "roll_deg": 0.3, "rcs_brake": 0.82, "alpha": 1.0, "phase": "axial_decel" },
+      { "t": 5.5,  "pos_m": [0.4,  -0.15, 199.5], "yaw_deg": -0.1,  "pitch_deg": 0.05,"roll_deg": 0.0, "rcs_brake": 0.58, "alpha": 1.0, "phase": "final_approach" },
+      { "t": 6.5,  "pos_m": [0.0,   0.0,  184.5], "yaw_deg": 0.0,   "pitch_deg": 0.0, "roll_deg": 0.0, "rcs_brake": 0.36, "alpha": 1.0, "phase": "berth_threshold" },
+      { "t": 7.5,  "pos_m": [0.0,   0.0,  171.5], "yaw_deg": 0.0,   "pitch_deg": 0.0, "roll_deg": 0.0, "rcs_brake": 0.20, "alpha": 1.0, "phase": "bay_entry" },
+      { "t": 8.4,  "pos_m": [0.0,   0.0,  157.0], "yaw_deg": 0.0,   "pitch_deg": 0.0, "roll_deg": 0.0, "rcs_brake": 0.08, "alpha": 0.9, "phase": "bay_capture" },
+      { "t": 9.1,  "pos_m": [0.0,   0.0,  140.0], "yaw_deg": 0.0,   "pitch_deg": 0.0, "roll_deg": 0.0, "rcs_brake": 0.0,  "alpha": 0.0, "phase": "bay_enclosed" },
+      { "t": 10.0, "pos_m": [42.0, -18.0, 388.0], "yaw_deg": -10.5, "pitch_deg": 4.8, "roll_deg": 6.0, "rcs_brake": 0.15, "alpha": 0.0, "phase": "loop_reset" }
+    ]
+  }
+}

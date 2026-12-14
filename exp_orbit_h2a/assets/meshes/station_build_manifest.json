@@ -1,0 +1,272 @@
+{
+  "schema_version": "1.0.0",
+  "experiment": "H2A_FORMAL_STATION",
+  "editable_parameters": {
+    "ring_module_span_deg": 15.0,
+    "ring_module_count": 24,
+    "ring_subdivisions_per_module": 3,
+    "ring_major_bulkhead_step_deg": 30.0,
+    "ring_minor_ceramic_rib_step_deg": 15.0,
+    "ring_inner_truss_depth_m": 6.4,
+    "ring_inner_promenade_recess_m": 2.4,
+    "spoke_lattice_bays": 7,
+    "spoke_cage_half_width_m": 5.3,
+    "spoke_transfer_tube_radius_m": 2.25,
+    "radiator_louver_bay_target_len_m": 13.5,
+    "cowl_local_origin_station_m": [
+      0.0,
+      0.0,
+      126.0
+    ],
+    "bearing_stator_outer_r_m": 26.0,
+    "bearing_rotor_inner_r_m": 29.5,
+    "bearing_radial_clearance_m": 3.5
+  },
+  "modular_array_and_instancing_plan": {
+    "habitat_ring_segments": {
+      "prototype": "assets/ring_segment_test/ring_segment_15deg.glb",
+      "module_span_deg": 15.0,
+      "instance_count": 24,
+      "ochre_override_span_deg": [
+        44.0,
+        78.0
+      ],
+      "baked_runtime_mesh": "assets/meshes/habitat_ring_formal.glb",
+      "draw_calls_runtime": 4,
+      "note": "Authored parametrically from 24 arrayed 15-deg modules and merged by PBR material primitive (4 draw calls) to minimize WebGL2 CPU/driver overhead while preserving modular per-sector editing and ochre replacement."
+    },
+    "spoke_trusses": {
+      "instance_count": 3,
+      "angles_deg": [
+        90.0,
+        210.0,
+        330.0
+      ],
+      "shared_generator": "append_spoke_truss()"
+    },
+    "radiator_wings": {
+      "instance_count": 3,
+      "asymmetric_spec_driven": true,
+      "wing_ids": [
+        "radiator_wing_port_upper",
+        "radiator_wing_port_lower",
+        "radiator_wing_starboard_trim"
+      ]
+    },
+    "lod_plan": {
+      "LOD0_hero_0_to_900m": {
+        "mesh": "habitat_ring_formal.glb",
+        "triangles": 20596,
+        "features": "Full 5-deg curved sub-strips, X-braced inner Warren truss gallery, recessed portholes, 15-deg ceramic seam ribs + 30-deg graphite bulkheads, full spoke X-bracing & gussets."
+      },
+      "LOD1_mid_900_to_2200m": {
+        "mesh": "habitat_ring_lod1.glb",
+        "triangles": 5368,
+        "triangle_reduction_pct": 73.9,
+        "features": "Coarser arc strips, chord-only inner truss silhouette, 30-deg major bulkheads only, single-diagonal spoke bays."
+      },
+      "LOD2_far_gt_2200m": {
+        "strategy": "Silhouette torus shell + 3 spoke rods + axial cylinder (~1,800 tris, deferred to game-scale multi-station LOD pass)."
+      }
+    }
+  },
+  "clearances": {
+    "bearing_rotor_min_r_m": 29.5,
+    "bearing_stator_max_r_m": 26.0,
+    "bearing_radial_clearance_m": 3.5,
+    "habitat_ring_outer_max_r_m": 148.0,
+    "hub_docking_bore_exact_min_face_r_m": 14.53,
+    "cargo_pod_min_z_m": 71.775,
+    "ring_max_z_m": 20.0,
+    "cargo_pod_axial_clearance_to_ring_m": 51.775,
+    "radiator_max_z_m": -124.3245,
+    "radiator_axial_clearance_to_ring_m": 104.3245,
+    "all_clearances_passed": true
+  },
+  "cowl_alt_test_fit_verified": true,
+  "prototypes": {
+    "ring_segment_15deg": {
+      "name": "ring_segment_15deg",
+      "bytes": 2023948,
+      "vertices": 2148,
+      "triangles": 716,
+      "primitives": 3,
+      "materials": [
+        "mat_seg_ceramic",
+        "mat_seg_graphite",
+        "mat_seg_emissive"
+      ],
+      "embedded_images": 10,
+      "bounds_min": [
+        92.9409,
+        27.3694,
+        -19.0
+      ],
+      "bounds_max": [
+        143.1687,
+        75.3826,
+        19.0
+      ]
+    },
+    "ring_single_segment_in_station": {
+      "name": "ring_single_segment_in_station",
+      "bytes": 3712724,
+      "vertices": 11880,
+      "triangles": 3960,
+      "primitives": 4,
+      "materials": [
+        "mat_proto_ceramic",
+        "mat_proto_graphite",
+        "mat_proto_ochre",
+        "mat_proto_emissive"
+      ],
+      "embedded_images": 13,
+      "bounds_min": [
+        -38.3,
+        -38.3,
+        -20.0
+      ],
+      "bounds_max": [
+        141.8945,
+        127.6088,
+        20.0
+      ]
+    }
+  },
+  "meshes": {
+    "habitat_ring_formal.glb": {
+      "name": "habitat_ring_formal",
+      "bytes": 7206208,
+      "vertices": 61788,
+      "triangles": 20596,
+      "primitives": 4,
+      "materials": [
+        "mat_ring_ceramic",
+        "mat_ring_graphite",
+        "mat_ring_ochre",
+        "mat_ring_emissive"
+      ],
+      "embedded_images": 13,
+      "bounds_min": [
+        -147.9913,
+        -147.9913,
+        -20.0
+      ],
+      "bounds_max": [
+        147.9913,
+        147.9913,
+        20.0
+      ],
+      "sha256": "f4c9e5341847009472b1e21e7078321142797b56274458662c471dd502bedcd9"
+    },
+    "habitat_ring_lod1.glb": {
+      "name": "habitat_ring_lod1",
+      "bytes": 4008340,
+      "vertices": 16104,
+      "triangles": 5368,
+      "primitives": 4,
+      "materials": [
+        "mat_ring_ceramic",
+        "mat_ring_graphite",
+        "mat_ring_ochre",
+        "mat_ring_emissive"
+      ],
+      "embedded_images": 13,
+      "bounds_min": [
+        -147.9913,
+        -147.9913,
+        -20.0
+      ],
+      "bounds_max": [
+        147.9913,
+        147.9913,
+        20.0
+      ],
+      "sha256": "d03ede59c44ae64a8ee23a594ececd985d8b92ef6a3352ca90f0c61dcc12f947"
+    },
+    "hub_fixed_body_formal.glb": {
+      "name": "hub_fixed_body_formal",
+      "bytes": 3973964,
+      "vertices": 15612,
+      "triangles": 5204,
+      "primitives": 4,
+      "materials": [
+        "mat_hub_ceramic",
+        "mat_hub_graphite",
+        "mat_hub_ochre",
+        "mat_hub_emissive"
+      ],
+      "embedded_images": 13,
+      "bounds_min": [
+        -63.9026,
+        -109.4589,
+        -195.0
+      ],
+      "bounds_max": [
+        75.0795,
+        155.9741,
+        157.4
+      ],
+      "sha256": "26043dec21ce8265af560768b212d09c11afea04625f97e7d817be0d2cd10f83"
+    },
+    "cowl_replaceable_v1.glb": {
+      "bytes": 1997160,
+      "sha256": "af4f6fc204e9a0fdd6b6dac0f7602fa11288a4d5090876bb40fa76c5f578b9b3",
+      "frozen_source": "exchange/cowl_v1/cowl.glb"
+    },
+    "cowl_alt_test.glb": {
+      "name": "cowl_alt_test_ochre_armor",
+      "bytes": 1913896,
+      "vertices": 1296,
+      "triangles": 432,
+      "primitives": 3,
+      "materials": [
+        "mat_cowl_ceramic",
+        "mat_cowl_graphite",
+        "mat_cowl_beacon"
+      ],
+      "embedded_images": 10,
+      "bounds_min": [
+        -22.3579,
+        -22.3579,
+        0.0
+      ],
+      "bounds_max": [
+        22.3579,
+        22.3579,
+        32.0
+      ],
+      "sha256": "454aa36639c607331548c6ca44e71ae3a750b97aea5d488aa529951653f6b8e6"
+    },
+    "cargo_shuttle_formal.glb": {
+      "bytes": 3235532,
+      "sha256": "0a9162551e4a2bb30e86f6ec4a97c20dc7722af0e5573d14aabcd306082853ac",
+      "frozen_source": "exchange/cowl_v1/shuttle_collision_ref.glb"
+    },
+    "cargo_pod_formal.glb": {
+      "name": "cargo_pod_01_formal",
+      "bytes": 3018852,
+      "vertices": 1968,
+      "triangles": 656,
+      "primitives": 4,
+      "materials": [
+        "mat_pod_ceramic",
+        "mat_pod_graphite",
+        "mat_pod_ochre",
+        "mat_pod_emissive"
+      ],
+      "embedded_images": 13,
+      "bounds_min": [
+        -73.2434,
+        -49.8815,
+        71.775
+      ],
+      "bounds_max": [
+        -18.2379,
+        -4.9281,
+        104.225
+      ],
+      "sha256": "9b7f3c9f52c96a36824047d2be4967b4b062783ad5cae25361f3f0a6f9475951"
+    }
+  }
+}

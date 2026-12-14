@@ -1,0 +1,901 @@
+{
+  "schema_version": "1.0.0",
+  "experiment": "H2A_ORBIT_STATION_QA",
+  "environment": {
+    "platform": "Linux-6.18.65-x86_64-with-glibc2.39",
+    "python": "3.12.16",
+    "physical_gpu_tested": false,
+    "real_gpu_status": "未测 (无物理 GPU, 仅 ANGLE SwiftShader CPU 软件 WebGL2)",
+    "browser_version": "159.0.8154.6",
+    "webgl_renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "webgl_version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+  },
+  "checks": {
+    "camB_relight_proof": {
+      "h1_reproduced_camA_plates_only_diff_gt0": {
+        "changed_px": 36277,
+        "changed_pct": 3.936,
+        "mae": 1.6839,
+        "max_abs": 188
+      },
+      "h1_reproduced_camA_plates_only_diff_gt4": {
+        "changed_px": 32746,
+        "changed_pct": 3.553,
+        "mae": 1.6839,
+        "max_abs": 188
+      },
+      "h1_reproduced_camB_plates_only_diff": {
+        "changed_px": 0,
+        "changed_pct": 0.0,
+        "mae": 0.0,
+        "max_abs": 0
+      },
+      "h1_bug_confirmed_zero_on_camB": true,
+      "h2a_fixedOnly_camA_relight_diff": {
+        "changed_px": 31555,
+        "changed_pct": 3.424,
+        "mae": 1.9555,
+        "max_abs": 191
+      },
+      "h2a_fixedOnly_camB_relight_diff": {
+        "changed_px": 43015,
+        "changed_pct": 4.667,
+        "mae": 2.9416,
+        "max_abs": 191
+      },
+      "h2a_camA_directional": {
+        "default": {
+          "lit_px": 35984,
+          "centroid_x_norm": 0.4626,
+          "mean_luma": 95.01,
+          "left_luma": 95.36,
+          "right_luma": 94.63,
+          "right_minus_left": -0.74
+        },
+        "relight": {
+          "lit_px": 35973,
+          "centroid_x_norm": 0.5017,
+          "mean_luma": 117.75,
+          "left_luma": 100.12,
+          "right_luma": 136.86,
+          "right_minus_left": 36.74
+        },
+        "bidirectional": {
+          "brightened_gt12_px": 15465,
+          "darkened_lt_neg12_px": 10311,
+          "bidirectional_inversion": true
+        }
+      },
+      "h2a_camB_directional": {
+        "default": {
+          "lit_px": 46464,
+          "centroid_x_norm": 0.4236,
+          "mean_luma": 95.13,
+          "left_luma": 94.79,
+          "right_luma": 95.59,
+          "right_minus_left": 0.79
+        },
+        "relight": {
+          "lit_px": 46466,
+          "centroid_x_norm": 0.455,
+          "mean_luma": 127.74,
+          "left_luma": 116.22,
+          "right_luma": 143.64,
+          "right_minus_left": 27.43
+        },
+        "bidirectional": {
+          "brightened_gt12_px": 22113,
+          "darkened_lt_neg12_px": 14686,
+          "bidirectional_inversion": true
+        },
+        "right_minus_left_shift": 26.64,
+        "direction_verified": true
+      },
+      "h2a_bugCamBWrongLight_failure_case_diff": {
+        "changed_px": 0,
+        "changed_pct": 0.0,
+        "mae": 0.0,
+        "max_abs": 0
+      },
+      "failure_case_caught_zero_diff": true,
+      "passed": true
+    },
+    "matrix_8state_720p_1080p": {
+      "720p": {
+        "S0_A_def_empty": {
+          "camera": "camera_A",
+          "sun": "sun_default",
+          "cargo": false,
+          "timestamps_checked": [
+            0.0,
+            2.0,
+            3.5,
+            4.0,
+            6.0,
+            7.8,
+            8.0,
+            10.0
+          ],
+          "step_motion_px": [
+            75442,
+            77894,
+            73279,
+            75333,
+            71617,
+            70980
+          ],
+          "loop_0_vs_10_mae": 0.0,
+          "loop_0_vs_10_max_abs": 0,
+          "draw_calls_t35": 32,
+          "triangles_t35": 28080
+        },
+        "S1_A_def_cargo": {
+          "camera": "camera_A",
+          "sun": "sun_default",
+          "cargo": true,
+          "timestamps_checked": [
+            0.0,
+            2.0,
+            3.5,
+            4.0,
+            6.0,
+            7.8,
+            8.0,
+            10.0
+          ],
+          "step_motion_px": [
+            73891,
+            76309,
+            73106,
+            74439,
+            70388,
+            70063
+          ],
+          "loop_0_vs_10_mae": 0.0,
+          "loop_0_vs_10_max_abs": 0,
+          "draw_calls_t35": 40,
+          "triangles_t35": 28736
+        },
+        "S2_A_rel_empty": {
+          "camera": "camera_A",
+          "sun": "sun_relight_stress",
+          "cargo": false,
+          "timestamps_checked": [
+            0.0,
+            2.0,
+            3.5,
+            4.0,
+            6.0,
+            7.8,
+            8.0,
+            10.0
+          ],
+          "step_motion_px": [
+            73066,
+            77180,
+            72201,
+            73444,
+            69572,
+            69123
+          ],
+          "loop_0_vs_10_mae": 0.0,
+          "loop_0_vs_10_max_abs": 0,
+          "draw_calls_t35": 32,
+          "triangles_t35": 28080
+        },
+        "S3_A_rel_cargo": {
+          "camera": "camera_A",
+          "sun": "sun_relight_stress",
+          "cargo": true,
+          "timestamps_checked": [
+            0.0,
+            2.0,
+            3.5,
+            4.0,
+            6.0,
+            7.8,
+            8.0,
+            10.0
+          ],
+          "step_motion_px": [
+            71639,
+            75739,
+            72144,
+            72693,
+            68485,
+            68311
+          ],
+          "loop_0_vs_10_mae": 0.0,
+          "loop_0_vs_10_max_abs": 0,
+          "draw_calls_t35": 40,
+          "triangles_t35": 28736
+        },
+        "S4_B_def_empty": {
+          "camera": "camera_B",
+          "sun": "sun_default",
+          "cargo": false,
+          "timestamps_checked": [
+            0.0,
+            2.0,
+            3.5,
+            4.0,
+            6.0,
+            7.8,
+            8.0,
+            10.0
+          ],
+          "step_motion_px": [
+            67964,
+            70120,
+            66549,
+            68152,
+            62976,
+            63315
+          ],
+          "loop_0_vs_10_mae": 0.0,
+          "loop_0_vs_10_max_abs": 0,
+          "draw_calls_t35": 32,
+          "triangles_t35": 28080
+        },
+        "S5_B_def_cargo": {
+          "camera": "camera_B",
+          "sun": "sun_default",
+          "cargo": true,
+          "timestamps_checked": [
+            0.0,
+            2.0,
+            3.5,
+            4.0,
+            6.0,
+            7.8,
+            8.0,
+            10.0
+          ],
+          "step_motion_px": [
+            65924,
+            68419,
+            64745,
+            65843,
+            60701,
+            61488
+          ],
+          "loop_0_vs_10_mae": 0.0,
+          "loop_0_vs_10_max_abs": 0,
+          "draw_calls_t35": 40,
+          "triangles_t35": 28736
+        },
+        "S6_B_rel_empty": {
+          "camera": "camera_B",
+          "sun": "sun_relight_stress",
+          "cargo": false,
+          "timestamps_checked": [
+            0.0,
+            2.0,
+            3.5,
+            4.0,
+            6.0,
+            7.8,
+            8.0,
+            10.0
+          ],
+          "step_motion_px": [
+            65742,
+            70444,
+            66150,
+            66481,
+            60966,
+            61400
+          ],
+          "loop_0_vs_10_mae": 0.0,
+          "loop_0_vs_10_max_abs": 0,
+          "draw_calls_t35": 32,
+          "triangles_t35": 28080
+        },
+        "S7_B_rel_cargo": {
+          "camera": "camera_B",
+          "sun": "sun_relight_stress",
+          "cargo": true,
+          "timestamps_checked": [
+            0.0,
+            2.0,
+            3.5,
+            4.0,
+            6.0,
+            7.8,
+            8.0,
+            10.0
+          ],
+          "step_motion_px": [
+            63503,
+            68034,
+            63701,
+            63746,
+            58147,
+            58898
+          ],
+          "loop_0_vs_10_mae": 0.0,
+          "loop_0_vs_10_max_abs": 0,
+          "draw_calls_t35": 40,
+          "triangles_t35": 28736
+        }
+      },
+      "1080p": {
+        "S0_A_def_empty": {
+          "camera": "camera_A",
+          "sun": "sun_default",
+          "cargo": false,
+          "timestamps_checked": [
+            0.0,
+            2.0,
+            3.5,
+            4.0,
+            6.0,
+            7.8,
+            8.0,
+            10.0
+          ],
+          "step_motion_px": [
+            170010,
+            175356,
+            165014,
+            169865,
+            161952,
+            160641
+          ],
+          "loop_0_vs_10_mae": 0.0,
+          "loop_0_vs_10_max_abs": 0,
+          "draw_calls_t35": 32,
+          "triangles_t35": 28080
+        },
+        "S1_A_def_cargo": {
+          "camera": "camera_A",
+          "sun": "sun_default",
+          "cargo": true,
+          "timestamps_checked": [
+            0.0,
+            2.0,
+            3.5,
+            4.0,
+            6.0,
+            7.8,
+            8.0,
+            10.0
+          ],
+          "step_motion_px": [
+            166616,
+            171892,
+            164589,
+            167906,
+            159291,
+            158597
+          ],
+          "loop_0_vs_10_mae": 0.0,
+          "loop_0_vs_10_max_abs": 0,
+          "draw_calls_t35": 40,
+          "triangles_t35": 28736
+        },
+        "S2_A_rel_empty": {
+          "camera": "camera_A",
+          "sun": "sun_relight_stress",
+          "cargo": false,
+          "timestamps_checked": [
+            0.0,
+            2.0,
+            3.5,
+            4.0,
+            6.0,
+            7.8,
+            8.0,
+            10.0
+          ],
+          "step_motion_px": [
+            164821,
+            173986,
+            163261,
+            165544,
+            157705,
+            156947
+          ],
+          "loop_0_vs_10_mae": 0.0,
+          "loop_0_vs_10_max_abs": 0,
+          "draw_calls_t35": 32,
+          "triangles_t35": 28080
+        },
+        "S3_A_rel_cargo": {
+          "camera": "camera_A",
+          "sun": "sun_relight_stress",
+          "cargo": true,
+          "timestamps_checked": [
+            0.0,
+            2.0,
+            3.5,
+            4.0,
+            6.0,
+            7.8,
+            8.0,
+            10.0
+          ],
+          "step_motion_px": [
+            161707,
+            170807,
+            163111,
+            163880,
+            155335,
+            155186
+          ],
+          "loop_0_vs_10_mae": 0.0,
+          "loop_0_vs_10_max_abs": 0,
+          "draw_calls_t35": 40,
+          "triangles_t35": 28736
+        },
+        "S4_B_def_empty": {
+          "camera": "camera_B",
+          "sun": "sun_default",
+          "cargo": false,
+          "timestamps_checked": [
+            0.0,
+            2.0,
+            3.5,
+            4.0,
+            6.0,
+            7.8,
+            8.0,
+            10.0
+          ],
+          "step_motion_px": [
+            152839,
+            157365,
+            149118,
+            153356,
+            142670,
+            143001
+          ],
+          "loop_0_vs_10_mae": 0.0,
+          "loop_0_vs_10_max_abs": 0,
+          "draw_calls_t35": 32,
+          "triangles_t35": 28080
+        },
+        "S5_B_def_cargo": {
+          "camera": "camera_B",
+          "sun": "sun_default",
+          "cargo": true,
+          "timestamps_checked": [
+            0.0,
+            2.0,
+            3.5,
+            4.0,
+            6.0,
+            7.8,
+            8.0,
+            10.0
+          ],
+          "step_motion_px": [
+            148347,
+            153565,
+            145184,
+            148258,
+            137525,
+            138907
+          ],
+          "loop_0_vs_10_mae": 0.0,
+          "loop_0_vs_10_max_abs": 0,
+          "draw_calls_t35": 40,
+          "triangles_t35": 28736
+        },
+        "S6_B_rel_empty": {
+          "camera": "camera_B",
+          "sun": "sun_relight_stress",
+          "cargo": false,
+          "timestamps_checked": [
+            0.0,
+            2.0,
+            3.5,
+            4.0,
+            6.0,
+            7.8,
+            8.0,
+            10.0
+          ],
+          "step_motion_px": [
+            148282,
+            158668,
+            149312,
+            149949,
+            138304,
+            139284
+          ],
+          "loop_0_vs_10_mae": 0.0,
+          "loop_0_vs_10_max_abs": 0,
+          "draw_calls_t35": 32,
+          "triangles_t35": 28080
+        },
+        "S7_B_rel_cargo": {
+          "camera": "camera_B",
+          "sun": "sun_relight_stress",
+          "cargo": true,
+          "timestamps_checked": [
+            0.0,
+            2.0,
+            3.5,
+            4.0,
+            6.0,
+            7.8,
+            8.0,
+            10.0
+          ],
+          "step_motion_px": [
+            143125,
+            153147,
+            143673,
+            143714,
+            131873,
+            133578
+          ],
+          "loop_0_vs_10_mae": 0.0,
+          "loop_0_vs_10_max_abs": 0,
+          "draw_calls_t35": 40,
+          "triangles_t35": 28736
+        }
+      }
+    },
+    "loop_3x_and_tail_to_head": {
+      "loop1_0_vs_10": {
+        "changed_px": 0,
+        "changed_pct": 0.0,
+        "mae": 0.0,
+        "max_abs": 0
+      },
+      "loop2_10_vs_20": {
+        "changed_px": 0,
+        "changed_pct": 0.0,
+        "mae": 0.0,
+        "max_abs": 0
+      },
+      "loop3_20_vs_30": {
+        "changed_px": 0,
+        "changed_pct": 0.0,
+        "mae": 0.0,
+        "max_abs": 0
+      },
+      "tail_9_9667_to_0": {
+        "changed_px": 70234,
+        "changed_pct": 7.621,
+        "mae": 1.5556,
+        "max_abs": 230
+      },
+      "passed": true
+    },
+    "separated_layers": {
+      "fixed_layer_t0_vs_t5_mae": 0.0,
+      "hide_ring_diff_px": 85763,
+      "planet_land_vs_ocean_diff_px": 586164,
+      "passed": true
+    },
+    "reverse_order_and_cowl_swap": {
+      "reverse_order_restore_mae": 0.0,
+      "cowl_alt_vs_v1_diff_px": 3986,
+      "cowl_hidden_vs_v1_diff_px": 4510,
+      "cowl_restore_mae": 0.0,
+      "passed": true
+    },
+    "hud_layout_720p": {
+      "drawer_fits_viewport": true,
+      "top_hud_no_overlap_drawer": true,
+      "hud_rect": {
+        "x": 12,
+        "y": 10,
+        "width": 620.28125,
+        "height": 36,
+        "top": 10,
+        "right": 632.28125,
+        "bottom": 46,
+        "left": 12
+      },
+      "drawer_rect": {
+        "x": 946,
+        "y": 10,
+        "width": 324,
+        "height": 700,
+        "top": 10,
+        "right": 1270,
+        "bottom": 710,
+        "left": 946
+      }
+    },
+    "shuttle_forced_opaque_bore": {
+      "forced_opaque_samples": {
+        "6.5": {
+          "shuttleZ": 184.5,
+          "z_nose": 162.5,
+          "alpha_forced": 1
+        },
+        "7.4": {
+          "shuttleZ": 172.906,
+          "z_nose": 150.91,
+          "alpha_forced": 1
+        },
+        "8.2": {
+          "shuttleZ": 160.695,
+          "z_nose": 138.69,
+          "alpha_forced": 1
+        },
+        "8.8": {
+          "shuttleZ": 147.985,
+          "z_nose": 125.99,
+          "alpha_forced": 1
+        },
+        "9.1": {
+          "shuttleZ": 140,
+          "z_nose": 118.0,
+          "alpha_forced": 1
+        }
+      },
+      "normal_fade_t8_4_alpha": 0.9,
+      "normal_fade_t9_1_alpha": 0,
+      "passed": true
+    },
+    "f3_tracking_and_ce": {
+      "object_space_vs_screen_locked_ce_diff_px": 287807,
+      "ochre_panel_step_0_to_04_diff_px": 374402,
+      "passed": true
+    },
+    "unmount_cleanup_and_remount": {
+      "cleanup": {
+        "beforeDispose": {
+          "livePrograms": 7,
+          "liveBuffers": 230,
+          "liveVaos": 35,
+          "liveTextures": 152,
+          "liveFbos": 2,
+          "totalLive": 426
+        },
+        "afterDispose": {
+          "livePrograms": 0,
+          "liveBuffers": 0,
+          "liveVaos": 0,
+          "liveTextures": 0,
+          "liveFbos": 0,
+          "totalLive": 0
+        },
+        "activeRafLoopsAfterDispose": 0,
+        "cleanZeroLeak": true
+      },
+      "remount_ready": true,
+      "console_errors_final": 0,
+      "passed": true
+    }
+  },
+  "telemetry_init": {
+    "ready": true,
+    "disposed": false,
+    "canvas": {
+      "width": 1280,
+      "height": 720
+    },
+    "rendererInfo": {
+      "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+      "glslVersion": "WebGL GLSL ES 3.00 (OpenGL ES GLSL ES 3.0 Chromium)",
+      "vendor": "Google Inc. (Google)",
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "maxTextureSize": 8192
+    },
+    "loadTimingsMs": {
+      "shaderCompileMs": 103.6,
+      "externalTexturesMs": 173.8,
+      "meshesMs": 3154,
+      "totalInitMs": 3483.6
+    },
+    "lastDrawStats": {
+      "drawCalls": 33,
+      "trianglesDrawn": 28080,
+      "instancesDrawn": 4,
+      "activeShader": "f3",
+      "shuttleAlpha": 1,
+      "shuttleZ": 243,
+      "ringAngleDeg": 126
+    },
+    "formalAssetsSummary": {
+      "loadedMeshCount": 8,
+      "totalFileBytes": 29938767,
+      "geometryGpuBytes": 8084160,
+      "textureVramBytes": 409840280,
+      "estimatedTotalGpuBytes": 417924440,
+      "estimationBasis": "VBO/IBO exact byteLength + decoded RGBA8 mipmap chain (w*h*4*1.334) + 2048x2048 DEPTH24 shadow map (16 MiB); note that embedded PNGs shared across separate GLBs are decoded per-GLB in this viewer (unpooled upper bound).",
+      "totalVerticesLoaded": 115488,
+      "totalTrianglesLoaded": 38496
+    },
+    "meshBreakdown": {
+      "hub": {
+        "bytes": 3973964,
+        "vertices": 15612,
+        "triangles": 5204,
+        "primitives": 4,
+        "embeddedImages": 13,
+        "geometryGpuBytes": 1092840,
+        "textureVramBytes": 51755634,
+        "isLegacyH1": false
+      },
+      "cowl_v1": {
+        "bytes": 1997160,
+        "vertices": 1776,
+        "triangles": 592,
+        "primitives": 3,
+        "embeddedImages": 10,
+        "geometryGpuBytes": 124320,
+        "textureVramBytes": 34970028,
+        "isLegacyH1": false
+      },
+      "cowl_alt": {
+        "bytes": 1913896,
+        "vertices": 1296,
+        "triangles": 432,
+        "primitives": 3,
+        "embeddedImages": 10,
+        "geometryGpuBytes": 90720,
+        "textureVramBytes": 34970028,
+        "isLegacyH1": false
+      },
+      "ring_full": {
+        "bytes": 7206208,
+        "vertices": 61788,
+        "triangles": 20596,
+        "primitives": 4,
+        "embeddedImages": 13,
+        "geometryGpuBytes": 4325160,
+        "textureVramBytes": 51755634,
+        "isLegacyH1": false
+      },
+      "ring_lod1": {
+        "bytes": 4008340,
+        "vertices": 16104,
+        "triangles": 5368,
+        "primitives": 4,
+        "embeddedImages": 13,
+        "geometryGpuBytes": 1127280,
+        "textureVramBytes": 51755634,
+        "isLegacyH1": false
+      },
+      "ring_single": {
+        "bytes": 3712724,
+        "vertices": 11880,
+        "triangles": 3960,
+        "primitives": 4,
+        "embeddedImages": 13,
+        "geometryGpuBytes": 831600,
+        "textureVramBytes": 51755634,
+        "isLegacyH1": false
+      },
+      "shuttle": {
+        "bytes": 3235532,
+        "vertices": 5064,
+        "triangles": 1688,
+        "primitives": 4,
+        "embeddedImages": 13,
+        "geometryGpuBytes": 354480,
+        "textureVramBytes": 51755634,
+        "isLegacyH1": false
+      },
+      "cargo_pod": {
+        "bytes": 3018852,
+        "vertices": 1968,
+        "triangles": 656,
+        "primitives": 4,
+        "embeddedImages": 13,
+        "geometryGpuBytes": 137760,
+        "textureVramBytes": 51755634,
+        "isLegacyH1": false
+      },
+      "h1_fixed": {
+        "bytes": 546656,
+        "vertices": 10708,
+        "triangles": 5196,
+        "primitives": 1,
+        "embeddedImages": 0,
+        "geometryGpuBytes": 545160,
+        "textureVramBytes": 16,
+        "isLegacyH1": true
+      },
+      "h1_ring": {
+        "bytes": 1773304,
+        "vertices": 34824,
+        "triangles": 16708,
+        "primitives": 1,
+        "embeddedImages": 0,
+        "geometryGpuBytes": 1771800,
+        "textureVramBytes": 16,
+        "isLegacyH1": true
+      },
+      "h1_shuttle": {
+        "bytes": 259088,
+        "vertices": 5068,
+        "triangles": 2400,
+        "primitives": 1,
+        "embeddedImages": 0,
+        "geometryGpuBytes": 257664,
+        "textureVramBytes": 16,
+        "isLegacyH1": true
+      },
+      "h1_pod": {
+        "bytes": 76064,
+        "vertices": 1472,
+        "triangles": 656,
+        "primitives": 1,
+        "embeddedImages": 0,
+        "geometryGpuBytes": 74592,
+        "textureVramBytes": 16,
+        "isLegacyH1": true
+      }
+    },
+    "gpuResources": {
+      "livePrograms": 7,
+      "liveBuffers": 230,
+      "liveVaos": 35,
+      "liveTextures": 152,
+      "liveFbos": 2,
+      "totalLive": 426
+    },
+    "activeRafLoops": 1,
+    "consoleErrors": 0,
+    "consoleErrorLog": []
+  },
+  "performance_software_swiftshader": {
+    "note": "Measured on headless Chromium ANGLE SwiftShader CPU software rasterizer (2-vCPU Xeon, NO physical GPU) using synchronous 1x1 gl.readPixels fence. Physical hardware GPU performance is strictly UNTESTED (未测).",
+    "720p_f3": {
+      "width": 1280,
+      "height": 720,
+      "shaderMode": "f3",
+      "sampleFrames": 20,
+      "totalSamplingMs": 16379.7,
+      "minMs": 762,
+      "p50Ms": 829.8,
+      "p95Ms": 875.8,
+      "maxMs": 969.5,
+      "meanMs": 818.98,
+      "effectiveFps": 1.22,
+      "camSwitchPlanetRebuildMs": 1780.8,
+      "syncFenceMethod": "1x1_gl_readPixels",
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "drawCalls": 33,
+      "trianglesDrawn": 28080
+    },
+    "1080p_f3": {
+      "width": 1920,
+      "height": 1080,
+      "shaderMode": "f3",
+      "sampleFrames": 15,
+      "totalSamplingMs": 20263.4,
+      "minMs": 1296.8,
+      "p50Ms": 1313.3,
+      "p95Ms": 1462.7,
+      "maxMs": 1467.9,
+      "meanMs": 1350.88,
+      "effectiveFps": 0.74,
+      "camSwitchPlanetRebuildMs": 3203.9,
+      "syncFenceMethod": "1x1_gl_readPixels",
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "drawCalls": 33,
+      "trianglesDrawn": 28080
+    },
+    "real_gpu_720p": "未测",
+    "real_gpu_1080p": "未测"
+  },
+  "console_errors_total": 0,
+  "total_qa_wall_s": 541.44,
+  "replay_video": {
+    "file": "deliverables/h2a_replay_10s_clean.mp4",
+    "bytes": 2887415,
+    "frames": 300,
+    "software_render_plus_readback_s": 375.88,
+    "png_decode_plus_ffmpeg_encode_s": 11.3,
+    "total_wall_s": 387.19,
+    "ffprobe": {
+      "codec_name": "h264",
+      "width": 1280,
+      "height": 720,
+      "pix_fmt": "yuv420p",
+      "r_frame_rate": "30/1",
+      "duration": "10.000000",
+      "nb_frames": "300"
+    }
+  }
+}
