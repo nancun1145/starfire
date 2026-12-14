@@ -1,0 +1,499 @@
+{
+  "schema_version": "1.0.0",
+  "experiment_id": "H4_SPACE_ELEVATOR_T8",
+  "task_id": "T8",
+  "facility_id": "sf_orbital_elevator_seg01",
+  "facility_name": "星火·天梯轨道端第一段 (Starfire Orbital Space Elevator — First Segment)",
+  "units": "meters",
+  "upstream_refs": {
+    "repository": "nancun1145/starfire",
+    "pinned_commits": {
+      "h2_compare_v2": {
+        "sha": "d038e3a0a41a059a11b6ce3049193d21c999c9f2",
+        "role": "H2 Compare v2 — WebGL2 glTF 2.0 loader (h2_compare_loader.js), 256-case matrix audit, shuttle fade self-occlusion fix"
+      },
+      "h1_orbit_station": {
+        "sha": "ffa143041e01e9a947411b73df37603da393df59",
+        "role": "H1 Orbital Ring Station hybrid benchmark — world-space lighting, L0 planet ray-sphere, civilization palette"
+      },
+      "h2a_formal_station": {
+        "sha": "443d8d039347bc47b483b5efac0e88765240a850",
+        "role": "H2A Formal Orbital Station — formal PBR glTF 2.0 pipeline, F1/F3 painterly brushstroke shaders, frozen station_v1"
+      },
+      "h3_offline_comparison": {
+        "sha": "51071c104312ddd06ef3cbc891cfa801a1393735",
+        "role": "H3 Offline Cycles O + impasto K depth/shadow contrast lessons (deep graphite cavity contrast, broad lit ceramic planes)"
+      }
+    },
+    "concept_first_freeze": {
+      "decisions_md": "./deliverables/concept/CONCEPT_DECISIONS.md",
+      "hero_concept": "./deliverables/concept/elevator_h4_concept_hero.jpg",
+      "roller_detail_concept": "./deliverables/concept/elevator_h4_concept_roller_detail.jpg",
+      "dimension_blueprint": "./deliverables/concept/dimension_interface_diagram.png"
+    },
+    "d_principle_adopted": "同一状态同一画面、查看不触发建设 (Deterministic state-to-image; inspection never mutates build state)"
+  },
+  "coordinate_system": {
+    "handedness": "right-handed",
+    "units": "meters",
+    "world_axes": {
+      "+X": "Precision guide-rail symmetry axis (starboard +X / port -X)",
+      "+Y": "Outbound orbital axis (radial zenith away from planet toward deep orbit)",
+      "+Z": "Open viewing bay facing primary observation cameras"
+    },
+    "lighting_transform_rule": "All sun vectors are defined strictly in 3D World Space (sun_dir_world). Camera view-space and planet-shader sun vectors MUST be derived via sun_dir_view = R_world_to_view * sun_dir_world.",
+    "scale_and_time_compression_notes": {
+      "elevator_internal_scale": "1:1 metric meters (standard segment length L_seg = 48.0 m, climber length 14.0 m, guide roller radius R_wheel = 0.70 m, coupling ring outer apothem 12.40 m, bore apothem 6.20 m).",
+      "orbital_local_scope": "Continuous carbon-nanotube tether extends off-screen from y = -900.0 m (into planetary limb) to y = +900.0 m (into deep orbit); guide truss and coupling rings represent an expandable local orbital station segment, never a ground tower.",
+      "planet_visual_scale_exaggeration": "Planet radius R = 3600.0 m centered at [0.0, -3720.0, -240.0] so the curved blue-grey planetary limb frames directly below seg_0 (~80 m visual clearance from seg_0 bottom y=-48 m) while the tether descends continuously into the atmosphere at y = -128.01 m.",
+      "time_compression": "Baseline 56.0 m trip (-28.0 m -> +28.0 m) completes in 9.2 s (held stationary to 10.0 s @ 30 fps, v_max ~ 7.5 m/s), representing ~3x-6x orbital docking time compression."
+    }
+  },
+  "glb_and_color_conventions": {
+    "format": "glTF 2.0 binary (.glb)",
+    "loader_compatibility": "h2_compare_loader.js (WebGL2 real-PBR loader)",
+    "vertex_attributes": {
+      "POSITION": { "location": 0, "type": "VEC3", "component_type": "FLOAT32", "minmax_required": true },
+      "NORMAL": { "location": 1, "type": "VEC3", "component_type": "FLOAT32", "unit_outward_ccw": true },
+      "TANGENT": { "location": 2, "type": "VEC4", "component_type": "FLOAT32", "orthogonal_handedness_w": "+1.0 or -1.0" },
+      "TEXCOORD_0": { "location": 3, "type": "VEC2", "component_type": "FLOAT32", "meter_proportional": true },
+      "COLOR_0": { "location": 4, "type": "VEC4", "component_type": "FLOAT32", "linear_rgba": true },
+      "_PART_ID": { "location": 5, "type": "SCALAR", "component_type": "FLOAT32" }
+    },
+    "winding": "CCW outward-facing triangles",
+    "embedded_textures": {
+      "baseColor": { "format": "PNG", "color_space": "sRGB", "shader_decode": "srgbToLin" },
+      "metallicRoughness": { "format": "PNG", "color_space": "Linear", "channels": "R=AO, G=Roughness, B=Metallic" },
+      "normal": { "format": "PNG", "color_space": "Linear", "convention": "Tangent-Space OpenGL (+X right, +Y up, +Z out)" },
+      "emissive": { "format": "PNG", "color_space": "sRGB", "optional": true, "shader_decode": "srgbToLin" }
+    }
+  },
+  "materials_palette": {
+    "bone_white_ceramic": {
+      "hex": "#ddd7c8",
+      "rgb_srgb": [0.867, 0.843, 0.784],
+      "roughness_range": [0.74, 0.86],
+      "metallic_range": [0.04, 0.08],
+      "note": "Primary matte bone-white ceramic outer cladding, coupling ring armor blocks, climber bridge pods; warm-umber recessed panel seams"
+    },
+    "graphite_structural_metal": {
+      "hex": "#3d4249",
+      "rgb_srgb": [0.239, 0.259, 0.286],
+      "roughness_range": [0.40, 0.54],
+      "metallic_range": [0.76, 0.86],
+      "note": "Brushed dark graphite open X-truss, precision guide rails, coupling ring bore liner & rail saddles, climber drive sponsons & bogie yokes"
+    },
+    "ochre_gold_maintenance": {
+      "hex": "#c99235",
+      "rgb_srgb": [0.788, 0.573, 0.208],
+      "roughness_range": [0.36, 0.48],
+      "metallic_range": [0.48, 0.58],
+      "note": "High-visibility ochre-gold climber dorsal stripe, roller spokes, brake caliper housings, and Change-2 swappable service cladding with louver grooves"
+    },
+    "carbon_tether_ribbon": {
+      "hex": "#2b3038",
+      "rgb_srgb": [0.169, 0.188, 0.220],
+      "roughness_range": [0.46, 0.60],
+      "metallic_range": [0.46, 0.58],
+      "note": "Continuous woven carbon-nanotube primary tether ribbon with longitudinal tension ribs"
+    },
+    "amber_signal_beacon": {
+      "hex": "#f6d594",
+      "rgb_srgb": [0.965, 0.835, 0.580],
+      "emissive_factor": [1.5, 1.25, 0.72],
+      "note": "Restrained warm amber transit beacons on coupling rings, maintenance bays, and climber shoulders"
+    }
+  },
+  "geometry_contract": {
+    "tether": {
+      "prototype_id": "tether_core",
+      "glb_path": "./assets/meshes/tether_core.glb",
+      "x_range_m": [-0.65, 0.65],
+      "y_range_m": [-900.0, 900.0],
+      "z_range_m": [-0.18, 0.18],
+      "width_x_m": 1.30,
+      "thickness_z_m": 0.36,
+      "length_y_m": 1800.0
+    },
+    "segment": {
+      "prototype_id": "standard_segment_core",
+      "glb_path": "./assets/meshes/standard_segment_core.glb",
+      "L_seg_m": 48.0,
+      "y_local_range_m": [0.0, 48.0],
+      "baseline_num_segments": 2,
+      "baseline_segments": [
+        { "id": "seg_0", "y_range_m": [-48.0, 0.0], "origin_world_m": [0.0, -48.0, 0.0], "cladding_prototype": "cladding_bone_ceramic_v1" },
+        { "id": "seg_1", "y_range_m": [0.0, 48.0], "origin_world_m": [0.0, 0.0, 0.0], "cladding_prototype": "cladding_bone_ceramic_v1" }
+      ],
+      "baseline_rings": [
+        { "id": "ring_0", "y_world_m": 0.0, "joins": ["seg_0.socket_top", "seg_1.socket_bottom"], "prototype_id": "coupling_ring" }
+      ],
+      "corner_columns_xz_m": [
+        [-7.40, -7.40],
+        [7.40, -7.40],
+        [7.40, 7.40],
+        [-7.40, 7.40]
+      ],
+      "column_half_width_m": 0.60,
+      "open_viewing_bay": {
+        "faces": ["+Z", "-Z"],
+        "clear_x_abs_max_m": 6.80,
+        "clear_y_local_range_m": [1.30, 46.70]
+      },
+      "sockets": {
+        "socket_bottom": {
+          "position_local_m": [0.0, 0.0, 0.0],
+          "normal_local": [0.0, -1.0, 0.0],
+          "role": "Joins below segment socket_top inside coupling ring"
+        },
+        "socket_top": {
+          "position_local_m": [0.0, 48.0, 0.0],
+          "normal_local": [0.0, 1.0, 0.0],
+          "role": "Joins above segment socket_bottom inside coupling ring"
+        },
+        "cladding_sockets": [
+          { "id": "clad_negX_lower", "position_local_m": [-8.35, 13.0, 0.0], "normal_local": [-1.0, 0.0, 0.0] },
+          { "id": "clad_negX_upper", "position_local_m": [-8.35, 35.0, 0.0], "normal_local": [-1.0, 0.0, 0.0] },
+          { "id": "clad_posX_lower", "position_local_m": [8.35, 13.0, 0.0], "normal_local": [1.0, 0.0, 0.0] },
+          { "id": "clad_posX_upper", "position_local_m": [8.35, 35.0, 0.0], "normal_local": [1.0, 0.0, 0.0] }
+        ]
+      }
+    },
+    "guide_rails": {
+      "included_in_prototype": "standard_segment_core",
+      "x_abs_range_m": [3.80, 4.75],
+      "z_range_m": [-0.85, 0.85],
+      "y_local_range_m": [0.0, 48.0],
+      "working_face_abs_x_m": 3.800,
+      "braking_cheek_abs_z_m": 0.850,
+      "tie_beam_min_abs_x_m": 4.750,
+      "seam_offset_tolerance_m": 0.005,
+      "seam_tangent_tolerance_deg": 0.10
+    },
+    "cladding_variants": {
+      "cladding_bone_ceramic_v1": {
+        "prototype_id": "cladding_bone_ceramic_v1",
+        "glb_path": "./assets/meshes/cladding_bone_ceramic_v1.glb",
+        "x_abs_range_m": [8.35, 9.75],
+        "y_local_range_m": [4.2, 43.8],
+        "z_range_m": [-5.8, 5.8],
+        "role": "Default broad chamfered warm bone-white ceramic side armor slabs"
+      },
+      "cladding_ochre_service_v1": {
+        "prototype_id": "cladding_ochre_service_v1",
+        "glb_path": "./assets/meshes/cladding_ochre_service_v1.glb",
+        "x_abs_range_m": [8.35, 9.95],
+        "y_local_range_m": [4.2, 43.8],
+        "z_range_m": [-5.8, 5.8],
+        "role": "Change-2 ochre-gold insulated maintenance armor with dark graphite louver ribs, recessed sensor bay, and warm amber beacons"
+      }
+    },
+    "coupling_ring": {
+      "prototype_id": "coupling_ring",
+      "glb_path": "./assets/meshes/coupling_ring.glb",
+      "y_local_range_m": [-3.4, 3.4],
+      "thickness_y_m": 6.8,
+      "polygon_sides": 8,
+      "octagon_orientation": "flat_sides_aligned_to_pmX_and_pmZ",
+      "R_outer_m": 12.40,
+      "R_bore_m": 6.20,
+      "bore_vertex_radius_m": 6.7108,
+      "bore_is_true_3d_open": true,
+      "rail_anchor_saddles": {
+        "count": 2,
+        "x_abs_range_m": [4.75, 6.20],
+        "z_range_m": [-1.05, 1.05],
+        "y_local_range_m": [-2.60, 2.60]
+      },
+      "counterexample_shrunk_bore": {
+        "prototype_id": "ce_coupling_ring_shrunk_bore",
+        "glb_path": "./assets/meshes/ce_coupling_ring_shrunk_bore.glb",
+        "R_outer_m": 12.40,
+        "R_bore_m": 3.60,
+        "purpose": "Deliberate failure counterexample CE1: shrunk bore apothem 3.60 m physically intersects climber hull (diagonal 4.137 m) and guide rails (3.80..4.75 m)"
+      }
+    },
+    "climber": {
+      "body_prototype_id": "climber_body",
+      "body_glb_path": "./assets/meshes/climber_body.glb",
+      "roller_prototype_id": "climber_roller_wheel",
+      "roller_glb_path": "./assets/meshes/climber_roller_wheel.glb",
+      "brake_pad_prototype_id": "climber_brake_pad",
+      "brake_pad_glb_path": "./assets/meshes/climber_brake_pad.glb",
+      "y_local_range_m": [-7.0, 7.0],
+      "length_y_m": 14.0,
+      "hull_x_abs_max_m": 3.10,
+      "hull_z_abs_max_m": 2.75,
+      "yoke_x_abs_max_m": 3.45,
+      "front_aft_bridge_pods_z_abs_range_m": [0.75, 2.75],
+      "side_drive_sponsons_x_abs_range_m": [1.05, 3.10],
+      "central_tether_slot": {
+        "x_range_m": [-1.05, 1.05],
+        "z_range_m": [-0.75, 0.75],
+        "y_local_range_m": [-7.0, 7.0],
+        "min_clearance_to_tether_x_m": 0.40,
+        "min_clearance_to_tether_z_m": 0.57
+      },
+      "bogie_rollers": {
+        "count": 4,
+        "R_wheel_m": 0.70,
+        "axial_z_range_m": [-0.36, 0.36],
+        "spoke_count": 6,
+        "tread_tangent_abs_x_m": 3.800,
+        "rolling_contact_gap_m": 0.000,
+        "rotation_axis_local": [0.0, 0.0, 1.0],
+        "zero_slip_law": {
+          "posX_wheels_rad": "-s / 0.70",
+          "negX_wheels_rad": "+s / 0.70",
+          "note": "Right-hand rule around +Z: for +Y travel (s > 0), +X wheel contact at (+R,0,0) rotates CW (-s/R), -X wheel contact at (-R,0,0) rotates CCW (+s/R)"
+        },
+        "axles_local_m": [
+          { "id": "roller_negX_lower", "side_x": -1, "pos_m": [-3.10, -4.20, 0.0], "spin_sign": 1.0 },
+          { "id": "roller_negX_upper", "side_x": -1, "pos_m": [-3.10, 4.20, 0.0], "spin_sign": 1.0 },
+          { "id": "roller_posX_lower", "side_x": 1, "pos_m": [3.10, -4.20, 0.0], "spin_sign": -1.0 },
+          { "id": "roller_posX_upper", "side_x": 1, "pos_m": [3.10, 4.20, 0.0], "spin_sign": -1.0 }
+        ]
+      },
+      "brake_calipers": {
+        "station_count": 4,
+        "opposing_pad_instances": 8,
+        "y_offsets_m": [-1.60, 1.60],
+        "pad_x_center_abs_m": 4.15,
+        "pad_local_bounds_m": { "x": [-0.55, 0.55], "y": [-0.95, 0.95], "z": [0.0, 0.50] },
+        "rail_braking_cheek_abs_z_m": 0.850,
+        "open_gap_m": 0.220,
+        "open_inner_face_abs_z_m": 1.070,
+        "clamped_inner_face_abs_z_m": 0.850,
+        "stations": [
+          { "id": "caliper_negX_lower", "side_x": -1, "x_m": -4.15, "y_m": -1.60 },
+          { "id": "caliper_negX_upper", "side_x": -1, "x_m": -4.15, "y_m": 1.60 },
+          { "id": "caliper_posX_lower", "side_x": 1, "x_m": 4.15, "y_m": -1.60 },
+          { "id": "caliper_posX_upper", "side_x": 1, "x_m": 4.15, "y_m": 1.60 }
+        ],
+        "pads": [
+          { "id": "brake_negX_lower_posZ", "side_x": -1, "y_m": -1.60, "cheek_z": 1, "x_m": -4.15, "rot_y_rad": 0.0 },
+          { "id": "brake_negX_lower_negZ", "side_x": -1, "y_m": -1.60, "cheek_z": -1, "x_m": -4.15, "rot_y_rad": 3.141592653589793 },
+          { "id": "brake_negX_upper_posZ", "side_x": -1, "y_m": 1.60, "cheek_z": 1, "x_m": -4.15, "rot_y_rad": 0.0 },
+          { "id": "brake_negX_upper_negZ", "side_x": -1, "y_m": 1.60, "cheek_z": -1, "x_m": -4.15, "rot_y_rad": 3.141592653589793 },
+          { "id": "brake_posX_lower_posZ", "side_x": 1, "y_m": -1.60, "cheek_z": 1, "x_m": 4.15, "rot_y_rad": 0.0 },
+          { "id": "brake_posX_lower_negZ", "side_x": 1, "y_m": -1.60, "cheek_z": -1, "x_m": 4.15, "rot_y_rad": 3.141592653589793 },
+          { "id": "brake_posX_upper_posZ", "side_x": 1, "y_m": 1.60, "cheek_z": 1, "x_m": 4.15, "rot_y_rad": 0.0 },
+          { "id": "brake_posX_upper_negZ", "side_x": 1, "y_m": 1.60, "cheek_z": -1, "x_m": 4.15, "rot_y_rad": 3.141592653589793 }
+        ]
+      }
+    },
+    "clearances_m": {
+      "permitted_contacts": {
+        "roller_tread_to_rail_working_face": 0.000,
+        "brake_pad_to_rail_cheek_clamped": 0.000
+      },
+      "forbidden_intersections_min_gap": {
+        "gate_min_m": 0.250,
+        "climber_hull_to_tether_x": 0.400,
+        "climber_hull_to_tether_z": 0.570,
+        "climber_yoke_to_rail_face": 0.350,
+        "climber_hull_to_rail_face": 0.700,
+        "climber_hull_to_ring_bore_apothem": 2.063,
+        "climber_hull_corner_to_ring_bore_radial": 2.056,
+        "roller_tread_to_ring_saddle": 0.950
+      }
+    }
+  },
+  "cameras": {
+    "default_vertical_fov_deg": 37.8,
+    "aspect_ratio": 1.7777777778,
+    "near_m": 2.0,
+    "far_m": 16000.0,
+    "presets": {
+      "cam_hero_oblique": {
+        "id": "cam_hero_oblique",
+        "role": "Primary hero 3/4 oblique view showing planet limb, seg_0, ring_0, seg_1, open viewing bay, and complete uncropped headroom for Change-1 seg_2 + ring_1 in the same fixed camera",
+        "position_world_m": [132.0, 42.0, 212.0],
+        "target_world_m": [0.0, 22.0, 0.0],
+        "up_world": [0.0, 1.0, 0.0],
+        "vertical_fov_deg": 39.0,
+        "near_m": 2.0,
+        "far_m": 16000.0,
+        "follow_climber": false
+      },
+      "cam_diag_closeup": {
+        "id": "cam_diag_closeup",
+        "role": "Elevated diagnostic close-up looking down into ring_0 open octagonal bore, tether transit, dual rail seam, and climber passage",
+        "position_world_m": [-16.5, 11.2, 24.5],
+        "target_world_m": [0.0, 0.8, 0.0],
+        "up_world": [0.0, 1.0, 0.0],
+        "vertical_fov_deg": 38.0,
+        "near_m": 1.0,
+        "far_m": 16000.0,
+        "follow_climber": false
+      },
+      "cam_roller_macro": {
+        "id": "cam_roller_macro",
+        "role": "Unobstructed interior-bay macro inspection of +X 6-spoke roller tangent contact at x=+3.800 m, wheel rotation, and opposing brake caliper clamping at z=+0.850 m",
+        "position_world_m": [4.4, 4.6, 7.6],
+        "target_world_m": [3.4, 3.0, 0.0],
+        "up_world": [0.0, 1.0, 0.0],
+        "vertical_fov_deg": 38.0,
+        "near_m": 0.4,
+        "far_m": 16000.0,
+        "follow_climber": true,
+        "dynamic_tracking": {
+          "anchor": "climber_y",
+          "position_offset_m": [4.4, 4.6, 7.6],
+          "target_offset_m": [3.4, 3.0, 0.0]
+        }
+      },
+      "cam_rear_diag": {
+        "id": "cam_rear_diag",
+        "role": "Rear-side diagnostic angle verifying 3D backside completeness, open rear bay, and true ring bore occlusion",
+        "position_world_m": [-42.0, 16.0, -54.0],
+        "target_world_m": [0.0, 4.0, 0.0],
+        "up_world": [0.0, 1.0, 0.0],
+        "vertical_fov_deg": 36.0,
+        "near_m": 2.0,
+        "far_m": 16000.0,
+        "follow_climber": false
+      },
+      "cam_ext_segment": {
+        "id": "cam_ext_segment",
+        "role": "Upper elevation view for inspecting Change-1 seg_2 [+48, +96] m, ring_1 @ y=+48 m, and +28 -> +72 m trial climb",
+        "position_world_m": [96.0, 68.0, 138.0],
+        "target_world_m": [0.0, 56.0, 0.0],
+        "up_world": [0.0, 1.0, 0.0],
+        "vertical_fov_deg": 37.8,
+        "near_m": 2.0,
+        "far_m": 16000.0,
+        "follow_climber": false
+      }
+    }
+  },
+  "lighting": {
+    "default_preset": "sun_default",
+    "presets": {
+      "sun_default": {
+        "label": "Default Starlight — Upper-Right Front",
+        "sun_dir_world_raw": [0.78, 0.34, 0.525],
+        "sun_dir_world": [0.780146, 0.340064, 0.525098],
+        "sun_color_linear": [1.00, 0.94, 0.84],
+        "sun_intensity": 2.38,
+        "planet_shine_dir_world": [0.0, -0.997925, -0.064382],
+        "planet_shine_color_linear": [0.34, 0.56, 0.82],
+        "planet_shine_intensity": 0.56,
+        "ambient_space_rgb": [0.032, 0.044, 0.072]
+      },
+      "sun_relight_stress": {
+        "label": "Relight Stress — Upper-Left Aft Cross/Rim",
+        "sun_dir_world_raw": [-0.82, 0.28, -0.50],
+        "sun_dir_world": [-0.819672, 0.279888, -0.499800],
+        "sun_color_linear": [0.96, 0.90, 0.82],
+        "sun_intensity": 2.42,
+        "planet_shine_dir_world": [0.0, -0.997925, -0.064382],
+        "planet_shine_color_linear": [0.34, 0.56, 0.82],
+        "planet_shine_intensity": 0.50,
+        "ambient_space_rgb": [0.028, 0.040, 0.068]
+      }
+    }
+  },
+  "planet": {
+    "id": "starfire_homeworld_l0",
+    "albedo_land_local_url": "./assets/textures/planet_albedo_land.webp",
+    "albedo_land_repo_url": "../assets/maps/planet_albedo_land.webp",
+    "default_habitat": "land",
+    "center_world_m": [0.0, -3720.0, -240.0],
+    "radius_world_m": 3600.0,
+    "rot_y_fixed_rad": 0.16,
+    "axial_tilt_rad": 0.22,
+    "rot_speed_rad_s": 0.0,
+    "tether_planet_entry_y_m": -128.009,
+    "seg0_bottom_clearance_to_limb_m": 79.832,
+    "land_mode_color_constraints": {
+      "atmo_halo_rgb": [0.24, 0.62, 1.00],
+      "rim_rgb": [0.28, 0.68, 1.00],
+      "planet_shine_bounce_rgb": [0.34, 0.56, 0.82],
+      "night_city_tint_rgb": [1.00, 0.78, 0.36]
+    }
+  },
+  "kinematics_and_operations": {
+    "legal_dock_benchmarks": [
+      { "id": "dock_seg0_lower", "segment_id": "seg_0", "y_world_m": -28.0, "requires_segments": 2, "role": "Baseline departure dock on seg_0" },
+      { "id": "dock_seg1_mid", "segment_id": "seg_1", "y_world_m": 14.0, "requires_segments": 2, "role": "Change-3 relocated stop dock on seg_1" },
+      { "id": "dock_seg1_upper", "segment_id": "seg_1", "y_world_m": 28.0, "requires_segments": 2, "role": "Baseline arrival stop dock on seg_1" },
+      { "id": "dock_seg2_upper", "segment_id": "seg_2", "y_world_m": 72.0, "requires_segments": 3, "role": "Change-1 extended-segment trial arrival dock on seg_2" }
+    ],
+    "baseline_trip": {
+      "trip_id": "baseline_seg0_to_seg1",
+      "start_y_m": -28.0,
+      "stop_y_m": 28.0,
+      "travel_distance_m": 56.0,
+      "duration_s": 10.0,
+      "fps": 30,
+      "total_frames": 300,
+      "motion_stop_s": 9.2,
+      "hold_window_s": [9.2, 10.0],
+      "time_compression_factor": "3x-6x",
+      "loop_policy": "single_trip_hold_explicit_reset_no_teleport",
+      "profile": {
+        "type": "smooth_c2_trapezoid",
+        "accel_duration_s": 1.6,
+        "cruise_duration_s": 6.0,
+        "decel_duration_s": 1.6,
+        "peak_velocity_m_s": 7.3684,
+        "brake_release_window_s": [0.0, 0.45],
+        "brake_clamp_window_s": [8.4, 9.2]
+      }
+    },
+    "engineering_changes": {
+      "change_1_extend_segment": {
+        "id": "change_1_extend_segment",
+        "label": "Change 1: Append +1 Standard Segment (seg_2 + ring_1) & Trial Climb",
+        "num_segments": 3,
+        "added_segment": { "id": "seg_2", "y_range_m": [48.0, 96.0], "origin_world_m": [0.0, 48.0, 0.0], "cladding_prototype": "cladding_bone_ceramic_v1" },
+        "added_ring": { "id": "ring_1", "y_world_m": 48.0, "joins": ["seg_1.socket_top", "seg_2.socket_bottom"], "prototype_id": "coupling_ring" },
+        "trial_trip": {
+          "start_y_m": 28.0,
+          "stop_y_m": 72.0,
+          "travel_distance_m": 44.0,
+          "duration_s": 10.0,
+          "motion_stop_s": 9.2,
+          "crosses_ring": "ring_1"
+        },
+        "reuses_identical_prototypes": ["standard_segment_core", "cladding_bone_ceramic_v1", "coupling_ring"]
+      },
+      "change_2_swap_cladding": {
+        "id": "change_2_swap_cladding",
+        "label": "Change 2: Swap seg_1 Outer Cladding (Bone Ceramic -> Ochre Service)",
+        "target_segment": "seg_1",
+        "from_prototype": "cladding_bone_ceramic_v1",
+        "to_prototype": "cladding_ochre_service_v1",
+        "unchanged_components": ["tether_core", "standard_segment_core", "coupling_ring", "climber_body", "climber_roller_wheel", "climber_brake_pad"]
+      },
+      "change_3_relocate_stop": {
+        "id": "change_3_relocate_stop",
+        "label": "Change 3: Relocate Stop Benchmark (+28.0 m -> +14.0 m)",
+        "start_y_m": -28.0,
+        "from_stop_y_m": 28.0,
+        "to_stop_y_m": 14.0,
+        "travel_distance_m": 42.0,
+        "duration_s": 10.0,
+        "motion_stop_s": 9.2,
+        "brake_clamp_required_at_stop": true
+      }
+    },
+    "counterexamples": {
+      "ce_1_shrunk_bore": {
+        "id": "ce_1_shrunk_bore",
+        "prototype_id": "ce_coupling_ring_shrunk_bore",
+        "glb_path": "./assets/meshes/ce_coupling_ring_shrunk_bore.glb",
+        "fault": "Coupling ring inner bore apothem shrunk from 6.20 m to 3.60 m",
+        "expected_qa_detection": "FAIL — physical bore intersection with climber hull and guide rails"
+      },
+      "ce_2_misaligned_rail": {
+        "id": "ce_2_misaligned_rail",
+        "fault": "Upper segment rail seam misaligned by dx = +0.65 m and yaw/tilt = 3.5 deg",
+        "offset_x_m": 0.65,
+        "tilt_deg": 3.5,
+        "expected_qa_detection": "FAIL — rail seam offset (>0.005 m) and tangent deviation (>0.10 deg)"
+      }
+    }
+  }
+}

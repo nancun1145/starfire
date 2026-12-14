@@ -1,0 +1,235 @@
+{
+  "ceramic_baseColor.png": {
+    "width": 512,
+    "height": 512,
+    "mode": "RGB",
+    "bytes": 87784,
+    "sha256": "d1976dd496c586e9c7187e854fb45289d3ddcb9a47c874674d5be9809bb5b1aa",
+    "material": "ceramic",
+    "channel": "baseColor",
+    "color_space": "sRGB"
+  },
+  "ceramic_metallicRoughness.png": {
+    "width": 512,
+    "height": 512,
+    "mode": "RGB",
+    "bytes": 55329,
+    "sha256": "cbd1f700fa157f07477b8ff2b5acf5e4c4583c70d987bf929cc5156067270c28",
+    "material": "ceramic",
+    "channel": "metallicRoughness",
+    "color_space": "Linear (R=AO, G=Roughness, B=Metallic)"
+  },
+  "ceramic_normal.png": {
+    "width": 512,
+    "height": 512,
+    "mode": "RGB",
+    "bytes": 102219,
+    "sha256": "36ec44b37977a679df7192f012e019b01abe2c598707ef1fc58a2ea7865ca069",
+    "material": "ceramic",
+    "channel": "normal",
+    "color_space": "Linear (Tangent-Space OpenGL +X/+Y/+Z)"
+  },
+  "ceramic_emissive.png": {
+    "width": 512,
+    "height": 512,
+    "mode": "RGB",
+    "bytes": 842,
+    "sha256": "57b5e40e68e97c62837b9d0a5a8f7aac22471c1633897f9bcf4fa62864ecc974",
+    "material": "ceramic",
+    "channel": "emissive",
+    "color_space": "sRGB"
+  },
+  "graphite_baseColor.png": {
+    "width": 512,
+    "height": 512,
+    "mode": "RGB",
+    "bytes": 84731,
+    "sha256": "7b6fc1bfd9fb6dd4735fc59d86b055a6ddddbe800c7be3c116ff62952ae649f5",
+    "material": "graphite",
+    "channel": "baseColor",
+    "color_space": "sRGB"
+  },
+  "graphite_metallicRoughness.png": {
+    "width": 512,
+    "height": 512,
+    "mode": "RGB",
+    "bytes": 47514,
+    "sha256": "217ffebd672a9c6cb40283c8ffb9beb63f408d847a80cd42f1187687ed309a66",
+    "material": "graphite",
+    "channel": "metallicRoughness",
+    "color_space": "Linear (R=AO, G=Roughness, B=Metallic)"
+  },
+  "graphite_normal.png": {
+    "width": 512,
+    "height": 512,
+    "mode": "RGB",
+    "bytes": 114352,
+    "sha256": "ef299c1edde9d07863aeecb5630d4731395fc04df32f857bbe318d97c8f96203",
+    "material": "graphite",
+    "channel": "normal",
+    "color_space": "Linear (Tangent-Space OpenGL +X/+Y/+Z)"
+  },
+  "graphite_emissive.png": {
+    "width": 512,
+    "height": 512,
+    "mode": "RGB",
+    "bytes": 842,
+    "sha256": "57b5e40e68e97c62837b9d0a5a8f7aac22471c1633897f9bcf4fa62864ecc974",
+    "material": "graphite",
+    "channel": "emissive",
+    "color_space": "sRGB"
+  },
+  "ochre_baseColor.png": {
+    "width": 512,
+    "height": 512,
+    "mode": "RGB",
+    "bytes": 105705,
+    "sha256": "7319d05430d4135f3e5e3aaffef2fb835da64dc8913937f72b21fc55bf8eec6f",
+    "material": "ochre",
+    "channel": "baseColor",
+    "color_space": "sRGB"
+  },
+  "ochre_metallicRoughness.png": {
+    "width": 512,
+    "height": 512,
+    "mode": "RGB",
+    "bytes": 50402,
+    "sha256": "20bfcdc30adaa5e69a308e1fda4b52f0a73e5fd9a4921d81da2c96f760d7ce72",
+    "material": "ochre",
+    "channel": "metallicRoughness",
+    "color_space": "Linear (R=AO, G=Roughness, B=Metallic)"
+  },
+  "ochre_normal.png": {
+    "width": 512,
+    "height": 512,
+    "mode": "RGB",
+    "bytes": 140439,
+    "sha256": "39f617a6f8ef004ed005b0aa5a60a46e48f5f44cfb63a258ea0e85cc8141de54",
+    "material": "ochre",
+    "channel": "normal",
+    "color_space": "Linear (Tangent-Space OpenGL +X/+Y/+Z)"
+  },
+  "ochre_emissive.png": {
+    "width": 512,
+    "height": 512,
+    "mode": "RGB",
+    "bytes": 842,
+    "sha256": "57b5e40e68e97c62837b9d0a5a8f7aac22471c1633897f9bcf4fa62864ecc974",
+    "material": "ochre",
+    "channel": "emissive",
+    "color_space": "sRGB"
+  },
+  "tether_baseColor.png": {
+    "width": 512,
+    "height": 512,
+    "mode": "RGB",
+    "bytes": 169020,
+    "sha256": "df539fbd829b8f175f12870dc6658f6817522d1ffa101e69e1156426906609dc",
+    "material": "tether",
+    "channel": "baseColor",
+    "color_space": "sRGB"
+  },
+  "tether_metallicRoughness.png": {
+    "width": 512,
+    "height": 512,
+    "mode": "RGB",
+    "bytes": 272460,
+    "sha256": "db5c2bbbafb352a321972a411678f7f27975dc76f302781b2c12ede6fa7a3c46",
+    "material": "tether",
+    "channel": "metallicRoughness",
+    "color_space": "Linear (R=AO, G=Roughness, B=Metallic)"
+  },
+  "tether_normal.png": {
+    "width": 512,
+    "height": 512,
+    "mode": "RGB",
+    "bytes": 254917,
+    "sha256": "721eeead58ce475f0dbac99d9ebb7879aac4b3c2d8187a954d39ae4148537130",
+    "material": "tether",
+    "channel": "normal",
+    "color_space": "Linear (Tangent-Space OpenGL +X/+Y/+Z)"
+  },
+  "tether_emissive.png": {
+    "width": 512,
+    "height": 512,
+    "mode": "RGB",
+    "bytes": 842,
+    "sha256": "57b5e40e68e97c62837b9d0a5a8f7aac22471c1633897f9bcf4fa62864ecc974",
+    "material": "tether",
+    "channel": "emissive",
+    "color_space": "sRGB"
+  },
+  "beacon_baseColor.png": {
+    "width": 256,
+    "height": 256,
+    "mode": "RGB",
+    "bytes": 13674,
+    "sha256": "fb32bb84f629f23408e74e0f7f77f538608e8c15807acd9074a7c8d4880c30f0",
+    "material": "beacon",
+    "channel": "baseColor",
+    "color_space": "sRGB"
+  },
+  "beacon_metallicRoughness.png": {
+    "width": 256,
+    "height": 256,
+    "mode": "RGB",
+    "bytes": 598,
+    "sha256": "f0f65fa8e697d7ee9547d16f56742a3cd1bbdc9d03f70d751ad4134a06285069",
+    "material": "beacon",
+    "channel": "metallicRoughness",
+    "color_space": "Linear (R=AO, G=Roughness, B=Metallic)"
+  },
+  "beacon_normal.png": {
+    "width": 256,
+    "height": 256,
+    "mode": "RGB",
+    "bytes": 9841,
+    "sha256": "ffa5d59e0ae72b1996cfb1c514d2d34d10bf83d373d1f9624cd36ce89df9ea38",
+    "material": "beacon",
+    "channel": "normal",
+    "color_space": "Linear (Tangent-Space OpenGL +X/+Y/+Z)"
+  },
+  "beacon_emissive.png": {
+    "width": 256,
+    "height": 256,
+    "mode": "RGB",
+    "bytes": 17790,
+    "sha256": "14c277b847bcbe29f0189cab2c26e3db38d7a5f113c02718c9a03453b2375207",
+    "material": "beacon",
+    "channel": "emissive",
+    "color_space": "sRGB"
+  },
+  "f3_impasto_brush_512.png": {
+    "material": "shared_f3_brush",
+    "channel": "RGBA_impasto",
+    "color_space": "Linear (R=Height, G=dU, B=dV, A=PigmentShift)",
+    "width": 512,
+    "height": 512,
+    "mode": "RGBA",
+    "bytes": 519576,
+    "sha256": "0889ebdfa0c6913a058a253856e5d82bb7d0f477a5453b567f88939d30683abe",
+    "copied_from": "/home/antigravity/ref_h2a_443d8d0/exp_orbit_h2a/exchange/station_v1/assets/textures/f3_impasto_brush_512.png"
+  },
+  "diag_uv_checker_1024.png": {
+    "material": "diagnostic",
+    "channel": "uv_checker",
+    "color_space": "sRGB",
+    "width": 1024,
+    "height": 1024,
+    "mode": "RGB",
+    "bytes": 82593,
+    "sha256": "fdb73b071547039f5e3a9febfa39f1ad3f23b13a3cc4e02a37063839889c8eaf",
+    "copied_from": "/home/antigravity/ref_h2a_443d8d0/exp_orbit_h2a/exchange/station_v1/assets/textures/diag_uv_checker_1024.png"
+  },
+  "planet_albedo_land.webp": {
+    "material": "planet_l0",
+    "channel": "albedo_land",
+    "color_space": "sRGB",
+    "width": 1024,
+    "height": 512,
+    "mode": "RGB",
+    "bytes": 141356,
+    "sha256": "853558a5a23e9205862c66d1acd9cd68d2772dbdc81f42492dc427d93e6a3d51",
+    "copied_from": "/home/antigravity/work_elevator_h4/assets/maps/planet_albedo_land.webp"
+  }
+}

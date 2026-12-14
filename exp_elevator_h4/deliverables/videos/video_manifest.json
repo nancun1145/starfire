@@ -1,0 +1,634 @@
+{
+  "schema_version": "1.0.0",
+  "experiment_id": "H4_SPACE_ELEVATOR_T8",
+  "generated_utc": "2026-12-14T16:49:21Z",
+  "generator_script": "tools/capture_elevator_videos.py",
+  "video_spec": {
+    "width": 1280,
+    "height": 720,
+    "fps": 30,
+    "frames_per_clip": 300,
+    "duration_s": 10.0,
+    "codec": "libx264",
+    "crf": 18,
+    "preset": "medium",
+    "pix_fmt": "yuv420p",
+    "movflags": "+faststart",
+    "canvas_readback_format": "image/png (lossless)",
+    "hud_overlays": "none (headless=1 clean unlabeled canvas)"
+  },
+  "environment": {
+    "python_version": "3.12.16",
+    "pyav_version": "19.0.2",
+    "pillow_version": "13.0.0",
+    "chromium_args": [
+      "--use-gl=angle",
+      "--use-angle=swiftshader",
+      "--enable-webgl",
+      "--ignore-gpu-blocklist",
+      "--no-sandbox"
+    ],
+    "webgl_renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "webgl_vendor": "Google Inc. (Google)",
+    "webgl_version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+    "canvas_width": 1280,
+    "canvas_height": 720
+  },
+  "runtime_checks": {
+    "page_errors": [],
+    "console_errors": [],
+    "dispose_verification": {
+      "before": {
+        "vaos": 21,
+        "buffers": 140,
+        "textures": 97,
+        "programs": 7,
+        "framebuffers": 2,
+        "renderbuffers": 0,
+        "totalHandles": 267,
+        "livePrototypes": 7,
+        "livePrototypeIds": [
+          "cladding_bone_ceramic_v1",
+          "climber_body",
+          "climber_brake_pad",
+          "climber_roller_wheel",
+          "coupling_ring",
+          "standard_segment_core",
+          "tether_core"
+        ],
+        "totalGpuBytes": 85031675,
+        "prototypeGpuBytes": 75240072,
+        "sharedTextureVramBytes": 9791603,
+        "liveInstanceCount": 19,
+        "activeRafCount": 0,
+        "disposed": false
+      },
+      "after": {
+        "vaos": 0,
+        "buffers": 0,
+        "textures": 0,
+        "programs": 0,
+        "framebuffers": 0,
+        "renderbuffers": 0,
+        "totalHandles": 0,
+        "livePrototypes": 0,
+        "livePrototypeIds": [],
+        "totalGpuBytes": 0,
+        "prototypeGpuBytes": 0,
+        "sharedTextureVramBytes": 0,
+        "liveInstanceCount": 0,
+        "activeRafCount": 0,
+        "disposed": true
+      },
+      "remainingHandles": {
+        "vaos": 0,
+        "buffers": 0,
+        "textures": 0,
+        "programs": 0,
+        "framebuffers": 0,
+        "renderbuffers": 0
+      },
+      "totalRemainingHandles": 0,
+      "activeRafCount": 0,
+      "zeroLeak": true
+    }
+  },
+  "summary": {
+    "expected_clips": 3,
+    "recorded_clips": 3,
+    "all_clips_recorded": true,
+    "clips_order": [
+      "main",
+      "diag_closeup",
+      "chg1_trial_seg2"
+    ],
+    "all_hold_verifications_passed": true,
+    "all_decode_integrity_passed": true,
+    "max_rgb_diff_hold_window_across_all": 0,
+    "total_offline_capture_wall_s": 1202.13,
+    "per_clip": {
+      "main": {
+        "file": "elevator_h4_main_10s_720p.mp4",
+        "bytes": 259071,
+        "sha256": "cc88668cc64b750bc385ec9eb757bf60ddd37ec60e45b1d8ed04158d3e8e840a",
+        "width": 1280,
+        "height": 720,
+        "frames": 300,
+        "offline_capture_wall_s": 174.99,
+        "decode_fps": 647.45,
+        "max_rgb_diff_hold_window": 0,
+        "zero_end_frame_teleport": true,
+        "hold_passed": true,
+        "decode_integrity_ok": true
+      },
+      "diag_closeup": {
+        "file": "elevator_h4_diag_closeup_10s_720p.mp4",
+        "bytes": 631666,
+        "sha256": "f0f6c8085eff50d127256de78f39c80508f123e1c5d7d53656ac958566343868",
+        "width": 1280,
+        "height": 720,
+        "frames": 300,
+        "offline_capture_wall_s": 771.28,
+        "decode_fps": 545.83,
+        "max_rgb_diff_hold_window": 0,
+        "zero_end_frame_teleport": true,
+        "hold_passed": true,
+        "decode_integrity_ok": true
+      },
+      "chg1_trial_seg2": {
+        "file": "elevator_h4_chg1_trial_seg2_10s_720p.mp4",
+        "bytes": 296996,
+        "sha256": "5792ae864fb7e990aaa5ea94215b0c16eebfd03858e1419c90532a2a53dfd10c",
+        "width": 1280,
+        "height": 720,
+        "frames": 300,
+        "offline_capture_wall_s": 255.86,
+        "decode_fps": 630.96,
+        "max_rgb_diff_hold_window": 0,
+        "zero_end_frame_teleport": true,
+        "hold_passed": true,
+        "decode_integrity_ok": true
+      }
+    }
+  },
+  "clips": {
+    "main": {
+      "clip_id": "main",
+      "file": "elevator_h4_main_10s_720p.mp4",
+      "rel_path": "deliverables/videos/elevator_h4_main_10s_720p.mp4",
+      "description": "Baseline 10s hero oblique single-trip climb (seg_0 y=-28.0m -> seg_1 y=+28.0m) through ring_0 in cam_hero_oblique with F1+F3 shading and sun_default, holding clamped at y=+28.000m over frames 276..299 (t=9.20..9.967s) with zero end-frame teleport.",
+      "config": {
+        "numSegments": 2,
+        "claddingOverrides": {},
+        "startY": -28.0,
+        "targetStopY": 28.0,
+        "t": 0.0,
+        "playing": false,
+        "camera": "cam_hero_oblique",
+        "shadingMode": "f3",
+        "sunPreset": "sun_default",
+        "diagMode": 0,
+        "ceShrunkRingBore": false,
+        "ceMisalignedRail": false
+      },
+      "assembly_metrics_snapshot": {
+        "numSegments": 2,
+        "camera": "cam_hero_oblique",
+        "shadingMode": "f3",
+        "sunPreset": "sun_default",
+        "startY": -28,
+        "targetStopY": 28,
+        "liveInstances": 19,
+        "livePrototypes": 7,
+        "railBoundsY": [
+          -48,
+          48
+        ],
+        "isStartLegal": true,
+        "isTargetLegal": true,
+        "allJointsWithinTolerance": true
+      },
+      "frames": 300,
+      "fps": 30,
+      "duration_s": 10.0,
+      "time_range_s": [
+        0.0,
+        9.9667
+      ],
+      "capture_and_encode_wall_s": 174.99,
+      "offline_capture_timing": {
+        "total_wall_s": 174.99,
+        "render_and_png_readback_s": 157.37,
+        "png_decode_and_x264_encode_s": 17.61,
+        "mean_offline_ms_per_frame": 583.28,
+        "offline_capture_fps": 1.71,
+        "note": "Offline headless SwiftShader WebGL2 render + lossless PNG readback + libx264 CRF=18 encode wall time; strictly separate from independent H.264 decode_fps."
+      },
+      "kinematics_telemetry": {
+        "frame_0": {
+          "t_s": 0.0,
+          "y_m": -28.0,
+          "v_m_s": 0.0,
+          "s_m": 0.0,
+          "wheel_rad_right": -0.0,
+          "wheel_rad_left": 0.0,
+          "brake_clamp": 1.0,
+          "brake_gap_m": 0.0,
+          "phase": "start_hold",
+          "draw_calls": 59,
+          "triangles": 23256
+        },
+        "ring_crossing_sample": {
+          "ring_id": "ring_0",
+          "ring_y_m": 0.0,
+          "frame_index": 144,
+          "t_s": 4.8,
+          "y_m": 0.0,
+          "v_m_s": 9.0323,
+          "phase": "cruise"
+        },
+        "frame_276": {
+          "t_s": 9.2,
+          "y_m": 28.0,
+          "v_m_s": 0.0,
+          "s_m": 56.0,
+          "wheel_rad_right": -80.0,
+          "wheel_rad_left": 80.0,
+          "brake_clamp": 1.0,
+          "brake_gap_m": 0.0,
+          "phase": "arrived_hold",
+          "draw_calls": 116,
+          "triangles": 23256
+        },
+        "frame_299": {
+          "t_s": 9.9667,
+          "y_m": 28.0,
+          "v_m_s": 0.0,
+          "s_m": 56.0,
+          "wheel_rad_right": -80.0,
+          "wheel_rad_left": 80.0,
+          "brake_clamp": 1.0,
+          "brake_gap_m": 0.0,
+          "phase": "arrived_hold",
+          "draw_calls": 116,
+          "triangles": 23256
+        },
+        "expected_start_y_m": -28.0,
+        "expected_target_stop_y_m": 28.0,
+        "min_y_m": -28.0,
+        "max_y_m": 28.0,
+        "peak_abs_v_m_s": 9.032258,
+        "start_vs_end_max_rgb_diff": 241,
+        "non_empty_motion_verified": true
+      },
+      "max_rgb_diff_hold_window": 0,
+      "hold_verification": {
+        "hold_frame_range": [
+          276,
+          299
+        ],
+        "hold_frame_count": 24,
+        "hold_time_range_s": [
+          9.2,
+          9.9667
+        ],
+        "expected_target_stop_y_m": 28.0,
+        "max_target_y_err_m": 0.0,
+        "max_hold_abs_v_m_s": 0.0,
+        "min_hold_brake_clamp": 1.0,
+        "all_hold_phase_arrived": true,
+        "all_hold_flag_true": true,
+        "max_rgb_diff_hold_window": 0,
+        "t10_probe": {
+          "t_s": 10.0,
+          "y_m": 28.0,
+          "v_m_s": 0.0,
+          "brake_clamp": 1.0,
+          "phase": "arrived_hold",
+          "max_rgb_diff_vs_frame_276": 0
+        },
+        "zero_end_frame_teleport": true,
+        "passed": true
+      },
+      "decode_benchmark": {
+        "file": "elevator_h4_main_10s_720p.mp4",
+        "rel_path": "deliverables/videos/elevator_h4_main_10s_720p.mp4",
+        "bytes": 259071,
+        "sha256": "cc88668cc64b750bc385ec9eb757bf60ddd37ec60e45b1d8ed04158d3e8e840a",
+        "width": 1280,
+        "height": 720,
+        "frames": 300,
+        "codec": "h264",
+        "pix_fmt": "yuv420p",
+        "average_fps": 30.0,
+        "duration_s": 10.0,
+        "faststart_moov_before_mdat": true,
+        "total_decode_ms": 463.35,
+        "mean_ms_per_frame": 1.545,
+        "p50_rgb_conv_ms": 0.513,
+        "p95_rgb_conv_ms": 0.771,
+        "decode_fps": 647.45,
+        "decoded_integrity_ok": true
+      }
+    },
+    "diag_closeup": {
+      "clip_id": "diag_closeup",
+      "file": "elevator_h4_diag_closeup_10s_720p.mp4",
+      "rel_path": "deliverables/videos/elevator_h4_diag_closeup_10s_720p.mp4",
+      "description": "Baseline 10s diagnostic close-up (-28.0m -> +28.0m) in cam_diag_closeup with F1+F3 shading and sun_default, proving real 3D entry, open octagonal bore passage through ring_0 (y=0.0m), guide-rail seam alignment, and climb past ring_0.",
+      "config": {
+        "numSegments": 2,
+        "claddingOverrides": {},
+        "startY": -28.0,
+        "targetStopY": 28.0,
+        "t": 0.0,
+        "playing": false,
+        "camera": "cam_diag_closeup",
+        "shadingMode": "f3",
+        "sunPreset": "sun_default",
+        "diagMode": 0,
+        "ceShrunkRingBore": false,
+        "ceMisalignedRail": false
+      },
+      "assembly_metrics_snapshot": {
+        "numSegments": 2,
+        "camera": "cam_diag_closeup",
+        "shadingMode": "f3",
+        "sunPreset": "sun_default",
+        "startY": -28,
+        "targetStopY": 28,
+        "liveInstances": 19,
+        "livePrototypes": 7,
+        "railBoundsY": [
+          -48,
+          48
+        ],
+        "isStartLegal": true,
+        "isTargetLegal": true,
+        "allJointsWithinTolerance": true
+      },
+      "frames": 300,
+      "fps": 30,
+      "duration_s": 10.0,
+      "time_range_s": [
+        0.0,
+        9.9667
+      ],
+      "capture_and_encode_wall_s": 771.28,
+      "offline_capture_timing": {
+        "total_wall_s": 771.28,
+        "render_and_png_readback_s": 746.71,
+        "png_decode_and_x264_encode_s": 24.57,
+        "mean_offline_ms_per_frame": 2570.94,
+        "offline_capture_fps": 0.39,
+        "note": "Offline headless SwiftShader WebGL2 render + lossless PNG readback + libx264 CRF=18 encode wall time; strictly separate from independent H.264 decode_fps."
+      },
+      "kinematics_telemetry": {
+        "frame_0": {
+          "t_s": 0.0,
+          "y_m": -28.0,
+          "v_m_s": 0.0,
+          "s_m": 0.0,
+          "wheel_rad_right": -0.0,
+          "wheel_rad_left": 0.0,
+          "brake_clamp": 1.0,
+          "brake_gap_m": 0.0,
+          "phase": "start_hold",
+          "draw_calls": 59,
+          "triangles": 23256
+        },
+        "ring_crossing_sample": {
+          "ring_id": "ring_0",
+          "ring_y_m": 0.0,
+          "frame_index": 144,
+          "t_s": 4.8,
+          "y_m": 0.0,
+          "v_m_s": 9.0323,
+          "phase": "cruise"
+        },
+        "frame_276": {
+          "t_s": 9.2,
+          "y_m": 28.0,
+          "v_m_s": 0.0,
+          "s_m": 56.0,
+          "wheel_rad_right": -80.0,
+          "wheel_rad_left": 80.0,
+          "brake_clamp": 1.0,
+          "brake_gap_m": 0.0,
+          "phase": "arrived_hold",
+          "draw_calls": 116,
+          "triangles": 23256
+        },
+        "frame_299": {
+          "t_s": 9.9667,
+          "y_m": 28.0,
+          "v_m_s": 0.0,
+          "s_m": 56.0,
+          "wheel_rad_right": -80.0,
+          "wheel_rad_left": 80.0,
+          "brake_clamp": 1.0,
+          "brake_gap_m": 0.0,
+          "phase": "arrived_hold",
+          "draw_calls": 116,
+          "triangles": 23256
+        },
+        "expected_start_y_m": -28.0,
+        "expected_target_stop_y_m": 28.0,
+        "min_y_m": -28.0,
+        "max_y_m": 28.0,
+        "peak_abs_v_m_s": 9.032258,
+        "start_vs_end_max_rgb_diff": 0,
+        "start_vs_crossing_max_rgb_diff": 240,
+        "non_empty_motion_verified": true
+      },
+      "max_rgb_diff_hold_window": 0,
+      "hold_verification": {
+        "hold_frame_range": [
+          276,
+          299
+        ],
+        "hold_frame_count": 24,
+        "hold_time_range_s": [
+          9.2,
+          9.9667
+        ],
+        "expected_target_stop_y_m": 28.0,
+        "max_target_y_err_m": 0.0,
+        "max_hold_abs_v_m_s": 0.0,
+        "min_hold_brake_clamp": 1.0,
+        "all_hold_phase_arrived": true,
+        "all_hold_flag_true": true,
+        "max_rgb_diff_hold_window": 0,
+        "t10_probe": {
+          "t_s": 10.0,
+          "y_m": 28.0,
+          "v_m_s": 0.0,
+          "brake_clamp": 1.0,
+          "phase": "arrived_hold",
+          "max_rgb_diff_vs_frame_276": 0
+        },
+        "zero_end_frame_teleport": true,
+        "passed": true
+      },
+      "decode_benchmark": {
+        "file": "elevator_h4_diag_closeup_10s_720p.mp4",
+        "rel_path": "deliverables/videos/elevator_h4_diag_closeup_10s_720p.mp4",
+        "bytes": 631666,
+        "sha256": "f0f6c8085eff50d127256de78f39c80508f123e1c5d7d53656ac958566343868",
+        "width": 1280,
+        "height": 720,
+        "frames": 300,
+        "codec": "h264",
+        "pix_fmt": "yuv420p",
+        "average_fps": 30.0,
+        "duration_s": 10.0,
+        "faststart_moov_before_mdat": true,
+        "total_decode_ms": 549.62,
+        "mean_ms_per_frame": 1.832,
+        "p50_rgb_conv_ms": 0.534,
+        "p95_rgb_conv_ms": 0.834,
+        "decode_fps": 545.83,
+        "decoded_integrity_ok": true
+      }
+    },
+    "chg1_trial_seg2": {
+      "clip_id": "chg1_trial_seg2",
+      "file": "elevator_h4_chg1_trial_seg2_10s_720p.mp4",
+      "rel_path": "deliverables/videos/elevator_h4_chg1_trial_seg2_10s_720p.mp4",
+      "description": "Change 1 extended-segment trial climb (numSegments=3, seg_2 [+48,+96]m + ring_1 @ y=+48.0m, startY=+28.0m -> targetStopY=+72.0m) in cam_ext_segment with F1+F3 shading and sun_default, proving real 3D passage through ring_1 and smooth clamped stop at y=+72.000m.",
+      "config": {
+        "numSegments": 3,
+        "claddingOverrides": {},
+        "startY": 28.0,
+        "targetStopY": 72.0,
+        "t": 0.0,
+        "playing": false,
+        "camera": "cam_ext_segment",
+        "shadingMode": "f3",
+        "sunPreset": "sun_default",
+        "diagMode": 0,
+        "ceShrunkRingBore": false,
+        "ceMisalignedRail": false
+      },
+      "assembly_metrics_snapshot": {
+        "numSegments": 3,
+        "camera": "cam_ext_segment",
+        "shadingMode": "f3",
+        "sunPreset": "sun_default",
+        "startY": 28,
+        "targetStopY": 72,
+        "liveInstances": 22,
+        "livePrototypes": 7,
+        "railBoundsY": [
+          -48,
+          96
+        ],
+        "isStartLegal": true,
+        "isTargetLegal": true,
+        "allJointsWithinTolerance": true
+      },
+      "frames": 300,
+      "fps": 30,
+      "duration_s": 10.0,
+      "time_range_s": [
+        0.0,
+        9.9667
+      ],
+      "capture_and_encode_wall_s": 255.86,
+      "offline_capture_timing": {
+        "total_wall_s": 255.86,
+        "render_and_png_readback_s": 238.18,
+        "png_decode_and_x264_encode_s": 17.67,
+        "mean_offline_ms_per_frame": 852.85,
+        "offline_capture_fps": 1.17,
+        "note": "Offline headless SwiftShader WebGL2 render + lossless PNG readback + libx264 CRF=18 encode wall time; strictly separate from independent H.264 decode_fps."
+      },
+      "kinematics_telemetry": {
+        "frame_0": {
+          "t_s": 0.0,
+          "y_m": 28.0,
+          "v_m_s": 0.0,
+          "s_m": 0.0,
+          "wheel_rad_right": -0.0,
+          "wheel_rad_left": 0.0,
+          "brake_clamp": 1.0,
+          "brake_gap_m": 0.0,
+          "phase": "start_hold",
+          "draw_calls": 66,
+          "triangles": 30536
+        },
+        "ring_crossing_sample": {
+          "ring_id": "ring_1",
+          "ring_y_m": 48.0,
+          "frame_index": 136,
+          "t_s": 4.5333,
+          "y_m": 48.1075,
+          "v_m_s": 7.0968,
+          "phase": "cruise"
+        },
+        "frame_276": {
+          "t_s": 9.2,
+          "y_m": 72.0,
+          "v_m_s": 0.0,
+          "s_m": 44.0,
+          "wheel_rad_right": -62.857143,
+          "wheel_rad_left": 62.857143,
+          "brake_clamp": 1.0,
+          "brake_gap_m": 0.0,
+          "phase": "arrived_hold",
+          "draw_calls": 130,
+          "triangles": 30536
+        },
+        "frame_299": {
+          "t_s": 9.9667,
+          "y_m": 72.0,
+          "v_m_s": 0.0,
+          "s_m": 44.0,
+          "wheel_rad_right": -62.857143,
+          "wheel_rad_left": 62.857143,
+          "brake_clamp": 1.0,
+          "brake_gap_m": 0.0,
+          "phase": "arrived_hold",
+          "draw_calls": 130,
+          "triangles": 30536
+        },
+        "expected_start_y_m": 28.0,
+        "expected_target_stop_y_m": 72.0,
+        "min_y_m": 28.0,
+        "max_y_m": 72.0,
+        "peak_abs_v_m_s": 7.096774,
+        "start_vs_end_max_rgb_diff": 241,
+        "non_empty_motion_verified": true
+      },
+      "max_rgb_diff_hold_window": 0,
+      "hold_verification": {
+        "hold_frame_range": [
+          276,
+          299
+        ],
+        "hold_frame_count": 24,
+        "hold_time_range_s": [
+          9.2,
+          9.9667
+        ],
+        "expected_target_stop_y_m": 72.0,
+        "max_target_y_err_m": 0.0,
+        "max_hold_abs_v_m_s": 0.0,
+        "min_hold_brake_clamp": 1.0,
+        "all_hold_phase_arrived": true,
+        "all_hold_flag_true": true,
+        "max_rgb_diff_hold_window": 0,
+        "t10_probe": {
+          "t_s": 10.0,
+          "y_m": 72.0,
+          "v_m_s": 0.0,
+          "brake_clamp": 1.0,
+          "phase": "arrived_hold",
+          "max_rgb_diff_vs_frame_276": 0
+        },
+        "zero_end_frame_teleport": true,
+        "passed": true
+      },
+      "decode_benchmark": {
+        "file": "elevator_h4_chg1_trial_seg2_10s_720p.mp4",
+        "rel_path": "deliverables/videos/elevator_h4_chg1_trial_seg2_10s_720p.mp4",
+        "bytes": 296996,
+        "sha256": "5792ae864fb7e990aaa5ea94215b0c16eebfd03858e1419c90532a2a53dfd10c",
+        "width": 1280,
+        "height": 720,
+        "frames": 300,
+        "codec": "h264",
+        "pix_fmt": "yuv420p",
+        "average_fps": 30.0,
+        "duration_s": 10.0,
+        "faststart_moov_before_mdat": true,
+        "total_decode_ms": 475.47,
+        "mean_ms_per_frame": 1.585,
+        "p50_rgb_conv_ms": 0.491,
+        "p95_rgb_conv_ms": 0.686,
+        "decode_fps": 630.96,
+        "decoded_integrity_ok": true
+      }
+    }
+  }
+}

@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Starfire H4 (T8) — Orbital Space Elevator Engineering Workbench</title>
+  <style>
+    :root {
+      --bg: #050811;
+      --panel: rgba(11, 16, 27, 0.88);
+      --panel-card: rgba(19, 27, 43, 0.78);
+      --border: rgba(145, 174, 214, 0.22);
+      --border-strong: rgba(201, 146, 53, 0.55);
+      --text: #e9eef6;
+      --muted: #8ea1bd;
+      --bone: #ddd7c8;
+      --ochre: #c99235;
+      --ochre-bright: #e7b55c;
+      --cyan: #59a9e6;
+      --ok: #59c98a;
+      --warn: #e5a849;
+      --danger: #e26356;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans SC", Roboto, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 12px;
+      line-height: 1.35;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    #stage {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 50% 45%, #0a1224 0%, #050811 72%);
+    }
+
+    canvas#glCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      max-width: 100vw;
+      max-height: 100vh;
+      object-fit: contain;
+      cursor: grab;
+      touch-action: none;
+    }
+
+    canvas#glCanvas:active {
+      cursor: grabbing;
+    }
+
+    /* Top-left minimalist engineering title pill */
+    #brandTag {
+      position: fixed;
+      top: 12px;
+      left: 14px;
+      z-index: 15;
+      pointer-events: none;
+      background: rgba(10, 15, 25, 0.72);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 11px;
+      backdrop-filter: blur(8px);
+    }
+
+    #brandTag .title {
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--bone);
+    }
+
+    #brandTag .sub {
+      font-size: 10px;
+      color: var(--muted);
+      font-family: var(--mono);
+      margin-top: 2px;
+    }
+
+    #bootStatus {
+      position: fixed;
+      bottom: 14px;
+      left: 14px;
+      z-index: 30;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--ochre-bright);
+      background: rgba(10, 15, 25, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 5px 9px;
+      pointer-events: none;
+    }
+
+    #bootStatus:empty {
+      display: none;
+    }
+
+    #bootStatus.error {
+      color: var(--danger);
+      border-color: rgba(226, 99, 86, 0.6);
+    }
+
+    /* Collapsible Sidebar Toggle */
+    #hudToggleBar {
+      position: fixed;
+      top: 12px;
+      right: 12px;
+      z-index: 25;
+    }
+
+    #btnToggleHud {
+      background: var(--panel);
+      color: var(--bone);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 6px 10px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      backdrop-filter: blur(10px);
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    #btnToggleHud:hover {
+      border-color: var(--border-strong);
+      background: rgba(23, 33, 52, 0.94);
+    }
+
+    /* Collapsible Engineering HUD Sidebar */
+    #hud {
+      position: fixed;
+      top: 46px;
+      right: 12px;
+      bottom: 12px;
+      width: 332px;
+      z-index: 20;
+      overflow-y: auto;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.48);
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+
+    #hud.collapsed {
+      transform: translateX(360px);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    #hud::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    #hud::-webkit-scrollbar-thumb {
+      background: rgba(145, 174, 214, 0.25);
+      border-radius: 3px;
+    }
+
+    .section {
+      background: var(--panel-card);
+      border: 1px solid rgba(145, 174, 214, 0.14);
+      border-radius: 8px;
+      padding: 9px 10px;
+      margin-bottom: 9px;
+    }
+
+    .section:last-child {
+      margin-bottom: 0;
+    }
+
+    .sec-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 7px;
+    }
+
+    .sec-title {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ochre-bright);
+    }
+
+    .sec-hint {
+      font-size: 10px;
+      color: var(--muted);
+      margin-top: 5px;
+    }
+
+    /* Phase Badge */
+    .phase-badge {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      padding: 2px 7px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+    }
+
+    .badge-hold {
+      color: var(--bone);
+      background: rgba(142, 161, 189, 0.18);
+      border-color: rgba(142, 161, 189, 0.35);
+    }
+
+    .badge-active {
+      color: #8ee2ff;
+      background: rgba(89, 169, 230, 0.18);
+      border-color: rgba(89, 169, 230, 0.45);
+    }
+
+    .badge-cruise {
+      color: #7ee7af;
+      background: rgba(89, 201, 138, 0.18);
+      border-color: rgba(89, 201, 138, 0.45);
+    }
+
+    .badge-warn {
+      color: #ffd07b;
+      background: rgba(229, 168, 73, 0.18);
+      border-color: rgba(229, 168, 73, 0.45);
+    }
+
+    .badge-brake {
+      color: #ff9c8e;
+      background: rgba(226, 99, 86, 0.20);
+      border-color: rgba(226, 99, 86, 0.50);
+    }
+
+    .badge-arrived {
+      color: #ffe3a8;
+      background: rgba(201, 146, 53, 0.25);
+      border-color: rgba(231, 181, 92, 0.60);
+    }
+
+    /* Buttons & Inputs */
+    .btn-row {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 7px;
+    }
+
+    .btn-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5px;
+    }
+
+    .btn-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+    }
+
+    button.ctrl-btn {
+      appearance: none;
+      width: 100%;
+      padding: 6px 7px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: rgba(24, 35, 56, 0.92);
+      color: var(--text);
+      font-size: 11px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+      text-align: center;
+    }
+
+    button.ctrl-btn:hover:not(:disabled) {
+      background: rgba(36, 52, 82, 0.96);
+      border-color: rgba(170, 198, 236, 0.45);
+    }
+
+    button.ctrl-btn.active {
+      background: rgba(201, 146, 53, 0.24);
+      border-color: var(--ochre-bright);
+      color: #fff3da;
+      font-weight: 600;
+    }
+
+    button.ctrl-btn.primary {
+      background: rgba(89, 169, 230, 0.20);
+      border-color: rgba(89, 169, 230, 0.55);
+      color: #e6f5ff;
+      font-weight: 600;
+    }
+
+    button.ctrl-btn.primary:hover:not(:disabled) {
+      background: rgba(89, 169, 230, 0.32);
+    }
+
+    button.ctrl-btn.accent {
+      background: rgba(201, 146, 53, 0.18);
+      border-color: rgba(201, 146, 53, 0.50);
+      color: #ffebc2;
+      font-weight: 600;
+    }
+
+    button.ctrl-btn.accent:hover:not(:disabled) {
+      background: rgba(201, 146, 53, 0.30);
+    }
+
+    button.ctrl-btn:disabled {
+      opacity: 0.42;
+      cursor: default;
+    }
+
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .slider-head .mono {
+      font-family: var(--mono);
+      color: var(--bone);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--ochre-bright);
+      cursor: pointer;
+    }
+
+    select.ctrl-select {
+      width: 100%;
+      background: rgba(15, 22, 36, 0.95);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 5px 7px;
+      font-size: 11px;
+      margin-top: 6px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 10px;
+      color: var(--muted);
+      margin-top: 7px;
+      margin-bottom: 3px;
+    }
+
+    /* Checkboxes */
+    .toggle-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .toggle-item {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 11px;
+      color: var(--text);
+      cursor: pointer;
+      padding: 4px 6px;
+      border-radius: 5px;
+      background: rgba(12, 18, 30, 0.55);
+      border: 1px solid rgba(145, 174, 214, 0.12);
+    }
+
+    .toggle-item:hover {
+      border-color: rgba(145, 174, 214, 0.30);
+    }
+
+    .toggle-item input[type="checkbox"] {
+      accent-color: var(--ochre-bright);
+      cursor: pointer;
+    }
+
+    .toggle-item.fault {
+      border-color: rgba(226, 99, 86, 0.26);
+    }
+
+    .toggle-item.fault input[type="checkbox"] {
+      accent-color: var(--danger);
+    }
+
+    /* Live Telemetry Grid */
+    .tel-grid {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 4px 8px;
+      font-family: var(--mono);
+      font-size: 10.5px;
+    }
+
+    .tel-grid .lbl {
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .tel-grid .val {
+      color: var(--bone);
+      text-align: right;
+      word-break: break-word;
+    }
+
+    .tel-grid .val-ok {
+      color: var(--ok);
+      font-weight: 600;
+    }
+
+    .tel-grid .val-fail {
+      color: var(--danger);
+      font-weight: 700;
+    }
+
+    /* Headless clean-capture mode: zero HUD chrome */
+    body.headless #hud,
+    body.headless #hudToggleBar,
+    body.headless #brandTag,
+    body.headless #bootStatus {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage">
+    <canvas id="glCanvas" width="1280" height="720"></canvas>
+  </div>
+
+  <div id="brandTag">
+    <div class="title">STARFIRE H4 (T8) · ORBITAL SPACE ELEVATOR</div>
+    <div class="sub">1:1 Metric WebGL2 · Modular Segments · Zero-Slip Kinematics</div>
+  </div>
+
+  <div id="hudToggleBar">
+    <button id="btnToggleHud" type="button" aria-expanded="true">Hide HUD</button>
+  </div>
+
+  <div id="bootStatus"></div>
+
+  <aside id="hud" aria-label="Elevator Engineering Controls">
+    <!-- 1. Playback -->
+    <section class="section">
+      <div class="sec-head">
+        <span class="sec-title">Playback (Single Trip)</span>
+        <span id="phaseBadge" class="phase-badge badge-hold">START HOLD</span>
+      </div>
+      <div class="btn-row">
+        <button id="btnPlayPause" class="ctrl-btn primary" type="button">Play Single Trip</button>
+        <button id="btnResetTrip" class="ctrl-btn" type="button" title="Explicit single-trip reset to t=0.00s (no end-frame teleport)">Reset to Start (t=0)</button>
+      </div>
+      <div class="slider-head">
+        <span>Timeline (No Teleport)</span>
+        <span id="lblTime" class="mono">0.00s / 10.00s</span>
+      </div>
+      <input id="rngTime" type="range" min="0" max="10" step="0.01" value="0" />
+      <div class="sec-hint">Holds clamped at target dock over t=9.2..10.0s; reset explicitly to replay.</div>
+    </section>
+
+    <!-- 2. Camera Presets -->
+    <section class="section">
+      <div class="sec-head">
+        <span class="sec-title">Camera Presets</span>
+        <button id="btnResetOrbit" class="ctrl-btn" type="button" style="width:auto; padding:2px 7px; font-size:10px;" disabled>Reset Orbit</button>
+      </div>
+      <div class="btn-grid-3" style="margin-bottom:5px;">
+        <button class="ctrl-btn active" type="button" data-cam="cam_hero_oblique">Hero Oblique</button>
+        <button class="ctrl-btn" type="button" data-cam="cam_diag_closeup">Ring Close-up</button>
+        <button class="ctrl-btn" type="button" data-cam="cam_roller_macro">Roller Macro</button>
+      </div>
+      <div class="btn-grid-2">
+        <button class="ctrl-btn" type="button" data-cam="cam_rear_diag">Rear Diag</button>
+        <button class="ctrl-btn" type="button" data-cam="cam_ext_segment">Ext Seg_2</button>
+      </div>
+      <div class="sec-hint">Drag canvas to orbit · Scroll to zoom · Click to pick 3D instance</div>
+    </section>
+
+    <!-- 3. Shading & Light -->
+    <section class="section">
+      <div class="sec-head">
+        <span class="sec-title">Shading &amp; Light</span>
+      </div>
+      <div class="btn-grid-2" style="margin-bottom:6px;">
+        <button class="ctrl-btn" type="button" data-shading="clay">Clay (Untextured)</button>
+        <button class="ctrl-btn" type="button" data-shading="f1">F1 Painterly</button>
+        <button class="ctrl-btn active" type="button" data-shading="f3">F1+F3 Object Brushstroke</button>
+        <button class="ctrl-btn" type="button" data-shading="f3_closeup_auto">F3 Close-up Auto</button>
+      </div>
+      <span class="field-label">World-Space Sun Lighting</span>
+      <div class="btn-grid-2">
+        <button class="ctrl-btn active" type="button" data-sun="sun_default">Default Sun</button>
+        <button class="ctrl-btn" type="button" data-sun="sun_relight_stress">Relight Stress</button>
+      </div>
+      <label class="field-label" for="selDiagMode">Diagnostic Render Probe</label>
+      <select id="selDiagMode" class="ctrl-select">
+        <option value="0">Normal</option>
+        <option value="1">UV Checker</option>
+        <option value="6">Part Mask</option>
+      </select>
+    </section>
+
+    <!-- 4. Single-Variable Engineering Changes -->
+    <section class="section">
+      <div class="sec-head">
+        <span class="sec-title">Engineering Changes</span>
+      </div>
+      <div class="btn-row">
+        <button id="btnBaseline" class="ctrl-btn accent" type="button">Baseline (2 Seg, Bone, +28m)</button>
+      </div>
+      <div class="toggle-list">
+        <label class="toggle-item">
+          <input id="chkChange1" type="checkbox" />
+          <span>Change 1: +1 Segment (seg_2)</span>
+        </label>
+        <button id="btnChange1Trial" class="ctrl-btn" type="button">Run seg_2 Trial (+28→+72m)</button>
+        <label class="toggle-item">
+          <input id="chkChange2" type="checkbox" />
+          <span>Change 2: Swap seg_1 Cladding (Ochre)</span>
+        </label>
+        <label class="toggle-item">
+          <input id="chkChange3" type="checkbox" />
+          <span>Change 3: Relocate Stop (+28→+14m)</span>
+        </label>
+      </div>
+    </section>
+
+    <!-- 5. Counterexample Fault Injection -->
+    <section class="section">
+      <div class="sec-head">
+        <span class="sec-title" style="color: var(--danger);">Counterexample Fault Injection</span>
+      </div>
+      <div class="toggle-list">
+        <label class="toggle-item fault">
+          <input id="chkCe1" type="checkbox" />
+          <span>CE1: Shrunk Ring Bore (3.6m)</span>
+        </label>
+        <label class="toggle-item fault">
+          <input id="chkCe2" type="checkbox" />
+          <span>CE2: Misaligned Rail (+0.65m, 3.5deg)</span>
+        </label>
+      </div>
+    </section>
+
+    <!-- 6. Live Telemetry & Metrics -->
+    <section class="section">
+      <div class="sec-head">
+        <span class="sec-title">Live Telemetry &amp; Metrics</span>
+      </div>
+      <div class="tel-grid">
+        <span class="lbl">Climber Y</span><span id="telClimberY" class="val">-28.00 m</span>
+        <span class="lbl">Velocity V</span><span id="telClimberV" class="val">0.00 m/s</span>
+        <span class="lbl">Wheel θ</span><span id="telWheelRad" class="val">R 0.00 / L 0.00 rad</span>
+        <span class="lbl">Brake Clamp</span><span id="telBrake" class="val">100% (0 mm gap)</span>
+        <span class="lbl">Joint Seam</span><span id="telJointSeam" class="val val-ok">PASS</span>
+        <span class="lbl">Prototypes</span><span id="telProtos" class="val">7 cached / 19 inst</span>
+        <span class="lbl">Draws &amp; Tris</span><span id="telDrawsTris" class="val">-</span>
+        <span class="lbl">Last Change</span><span id="telChangeDelta" class="val">0 B</span>
+        <span class="lbl">3D Pick</span><span id="telPick" class="val">Click 3D viewport to pick</span>
+      </div>
+    </section>
+  </aside>
+
+  <script src="./js/elevator_math.js"></script>
+  <script src="./js/elevator_loader.js"></script>
+  <script src="./js/elevator_renderer.js"></script>
+  <script src="./js/elevator_app.js"></script>
+</body>
+</html>

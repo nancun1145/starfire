@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>《星火》实验 H4 (T8) 轨道太空电梯 — 离线审片与工程验证总览 (elevator_h4_v1)</title>
+<style>
+  :root {
+    --bg: #070b14;
+    --bg-card: #0e1624;
+    --bg-sub: #131e31;
+    --border: #23344f;
+    --txt: #e8eef7;
+    --muted: #93a7c4;
+    --gold: #eab558;
+    --cyan: #5cb0eb;
+    --ok: #46c884;
+    --warn: #e6a84c;
+    --fail: #e2645a;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans SC", Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 24px 28px 60px;
+    background: var(--bg);
+    color: var(--txt);
+    font-family: var(--sans);
+    font-size: 13.5px;
+    line-height: 1.5;
+  }
+  .wrap { max-width: 1640px; margin: 0 auto; }
+  header.hero {
+    background: linear-gradient(135deg, #10192b 0%, #0b1220 100%);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--gold);
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-bottom: 18px;
+  }
+  h1 { margin: 0 0 6px; font-size: 24px; color: var(--gold); letter-spacing: 0.01em; }
+  h2 {
+    margin: 30px 0 12px;
+    font-size: 17px;
+    color: var(--gold);
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 6px;
+  }
+  h3 { margin: 0 0 6px; font-size: 14.5px; color: var(--txt); }
+  p.lead { margin: 0 0 12px; color: var(--muted); font-size: 13.5px; }
+  .muted { color: var(--muted); }
+  .small { font-size: 12px; }
+  .mono { font-family: var(--mono); }
+  .ok { color: var(--ok); font-weight: 600; }
+
+  .honest-banner {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 24px;
+    align-items: center;
+    background: rgba(230, 168, 76, 0.11);
+    border: 1px solid rgba(230, 168, 76, 0.45);
+    border-radius: 8px;
+    padding: 10px 14px;
+    margin-top: 12px;
+    font-size: 13px;
+  }
+  .honest-banner strong { color: #ffd486; }
+
+  .doc-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  a.doc-link {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--bg-sub);
+    color: var(--cyan);
+    text-decoration: none;
+    font-family: var(--mono);
+    font-size: 12px;
+  }
+  a.doc-link:hover { border-color: var(--gold); color: var(--gold); }
+
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 12px;
+    margin: 16px 0 6px;
+  }
+  .kpi {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 13px 15px;
+  }
+  .kpi .k-lbl { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+  .kpi .k-val { font-size: 20px; font-weight: 700; color: var(--gold); margin: 4px 0; }
+  .kpi .k-sub { font-size: 12px; color: var(--muted); }
+
+  .pill {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    font-family: var(--mono);
+    vertical-align: middle;
+  }
+  .pill-ok { background: rgba(70, 200, 132, 0.16); color: var(--ok); border: 1px solid rgba(70, 200, 132, 0.45); }
+  .pill-fail { background: rgba(226, 100, 90, 0.16); color: var(--fail); border: 1px solid rgba(226, 100, 90, 0.45); }
+  .pill-warn { background: rgba(230, 168, 76, 0.16); color: var(--warn); border: 1px solid rgba(230, 168, 76, 0.45); }
+
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+  }
+  .grid3 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
+    gap: 16px;
+  }
+  .video-card video {
+    width: 100%;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: #000;
+    margin: 8px 0 10px;
+  }
+  .vid-metrics {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    border-top: 1px solid var(--border);
+    padding-top: 8px;
+    font-size: 12px;
+  }
+  .vm-row { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .vm-k { color: var(--muted); }
+  .vm-v { color: var(--txt); text-align: right; }
+
+  .board-fig {
+    margin: 0 0 18px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px;
+  }
+  .board-img {
+    width: 100%;
+    height: auto;
+    display: block;
+    border-radius: 6px;
+    cursor: zoom-in;
+  }
+  .board-fig figcaption {
+    margin-top: 8px;
+    font-size: 13px;
+    color: var(--txt);
+    font-weight: 600;
+  }
+
+  .thumb-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+    gap: 14px;
+  }
+  .thumb-fig {
+    margin: 0;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 8px;
+  }
+  .thumb-fig img {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    display: block;
+    border-radius: 6px;
+    cursor: zoom-in;
+    background: #050811;
+  }
+  .thumb-fig figcaption {
+    margin-top: 6px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .table-wrap {
+    overflow-x: auto;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin-bottom: 14px;
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th, td { padding: 9px 11px; border-bottom: 1px solid rgba(35, 52, 79, 0.7); text-align: left; vertical-align: top; }
+  th { background: var(--bg-sub); color: var(--gold); font-weight: 600; white-space: nowrap; }
+  tr:last-child td { border-bottom: none; }
+  td.num { text-align: right; font-family: var(--mono); white-space: nowrap; }
+
+  pre.cmd {
+    background: #060a12;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 14px;
+    font-family: var(--mono);
+    font-size: 12.5px;
+    color: #d7e6ff;
+    overflow-x: auto;
+    margin: 8px 0;
+  }
+
+  /* Lightbox modal */
+  #lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: rgba(4, 7, 14, 0.94);
+    padding: 20px;
+  }
+  #lightbox.open { display: flex; }
+  #lightbox img {
+    max-width: 96vw;
+    max-height: 84vh;
+    border-radius: 8px;
+    border: 1px solid var(--gold);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8);
+  }
+  .lb-bar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 12px;
+    color: var(--txt);
+    font-size: 13.5px;
+  }
+  .lb-btn {
+    background: var(--bg-sub);
+    color: var(--txt);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 5px 12px;
+    cursor: pointer;
+    font-size: 12.5px;
+  }
+  .lb-btn:hover { border-color: var(--gold); color: var(--gold); }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <h1>《星火》实验 H4 (T8) · 星火·天梯轨道端第一段 (Starfire Orbital Space Elevator — First Segment) — 离线审片总览 (elevator_h4_v1)</h1>
+    <p class="lead">
+      纯离线自包含审片页（零外链 CDN、全相对路径）· 1:1 米制真 3D WebGL2 轨道端太空电梯模块段、贯通耦合环、零打滑滚轮夹紧机构与三项单变量工程变更验证。
+    </p>
+    <div class="honest-banner">
+      <span><strong>真实硬件 GPU 测试：</strong><span class="pill pill-warn">未测</span>（全部 WebGL2 渲染与串行基准仅运行于 ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver) 软件光栅后端）</span>
+      <span><strong>真人视觉审片结论：</strong><span class="pill pill-warn">待真人反馈</span></span>
+    </div>
+    <div class="doc-bar">
+      <a class="doc-link" href="./HANDOFF.md" target="_blank">HANDOFF.md</a>
+<a class="doc-link" href="./REPORT.md" target="_blank">REPORT.md</a>
+<a class="doc-link" href="./spec/elevator_spec.json" target="_blank">elevator_spec.json</a>
+<a class="doc-link" href="./concept/CONCEPT_DECISIONS.md" target="_blank">CONCEPT_DECISIONS.md</a>
+<a class="doc-link" href="./reports/elevator_geometry_audit.json" target="_blank">elevator_geometry_audit.json</a>
+<a class="doc-link" href="./reports/elevator_qa_report.json" target="_blank">elevator_qa_report.json</a>
+<a class="doc-link" href="./media/videos/video_manifest.json" target="_blank">video_manifest.json</a>
+    </div>
+  </header>
+
+  <section class="kpi-grid">
+    <div class="kpi">
+      <div class="k-lbl">3D Geometry &amp; Clearance Audit</div>
+      <div class="k-val"><span class="pill pill-ok">PASS</span></div>
+      <div class="k-sub">13 项禁穿检查 0 三角相交 · Ring_0 孔壁最小净空 2.452 m · 接缝 0.0000 m / 0.0000°</div>
+    </div>
+    <div class="kpi">
+      <div class="k-lbl">Headless WebGL2 QA &amp; Zero-Leak</div>
+      <div class="k-val">20 / 20 <span class="pill pill-ok">PASS</span></div>
+      <div class="k-sub">QA 帧 43/43 · 0 Console/GL Error · dispose 剩余句柄 0 (zeroLeak=True)</div>
+    </div>
+    <div class="kpi">
+      <div class="k-lbl">3 Single-Variable Changes × 2 Cycles</div>
+      <div class="k-val"><span class="pill pill-ok">PASS</span></div>
+      <div class="k-sub">Change 1 (+seg_2) · Change 2 (Ochre) · Change 3 (Stop +14m) 全部 2 轮复原 0 RGB diff / 0 句柄残留</div>
+    </div>
+    <div class="kpi">
+      <div class="k-lbl">Clean 720p@30fps H.264 Videos</div>
+      <div class="k-val">3 / 3 <span class="pill pill-ok">PASS</span></div>
+      <div class="k-sub">终点停留 max_rgb_diff = 0（零瞬移）· 离线录制与 PyAV 解码帧率独立报告</div>
+    </div>
+    <div class="kpi">
+      <div class="k-lbl">Counterexamples Caught (CE1 &amp; CE2)</div>
+      <div class="k-val"><span class="pill pill-ok">PASS</span></div>
+      <div class="k-sub">CE1 缩孔捕获 324 车体 + 186 滚轮相交 · CE2 错位捕获 0.697 m</div>
+    </div>
+  </section>
+
+  <h2>1. 三支无标记 1280×720 @ 30fps H.264 主验证视频（离线渲染耗时与独立 PyAV 解码 FPS 严格分列）</h2>
+  <section class="grid3">
+    
+            <article class="card video-card">
+              <h3>主片 ①：Hero Oblique 10s 无标记单程运移（-28m → +28m）</h3>
+              <p class="muted small">cam_hero_oblique · F1+F3 · sun_default · 1280×720 @ 30 fps · t=9.20–10.00s 夹紧停留无瞬移</p>
+              <video controls preload="metadata" playsinline src="./media/videos/elevator_h4_main_10s_720p.mp4"></video>
+              <div class="vid-metrics">
+                <div class="vm-row"><span class="vm-k">离线渲染+编码耗时 (SwiftShader)</span><span class="vm-v">174.99 s <span class="muted">(render+PNG 157.4s / x264 17.6s)</span></span></div>
+                <div class="vm-row"><span class="vm-k">独立 PyAV H.264 解码速度</span><span class="vm-v ok">647.45 fps <span class="muted">(total 463.4ms, mean 1.54ms/f, P50/P95 RGB 0.51/0.77ms)</span></span></div>
+                <div class="vm-row"><span class="vm-k">终点停留零瞬移 (frames 276..299)</span><span class="vm-v">max_rgb_diff = 0 · t=10s diff = 0 <span class="pill pill-ok">PASS</span></span></div>
+                <div class="vm-row"><span class="vm-k">规格与完整性</span><span class="vm-v mono">1,280×720 · 300f · 253.0 KB · faststart=True</span></div>
+              </div>
+            </article>
+            
+
+            <article class="card video-card">
+              <h3>近景片 ②：Ring_0 八角真贯通孔与导轨接缝特写（-28m → +28m）</h3>
+              <p class="muted small">cam_diag_closeup · F1+F3 · sun_default · 1280×720 @ 30 fps · 验证无穿模贯通与导轨对齐</p>
+              <video controls preload="metadata" playsinline src="./media/videos/elevator_h4_diag_closeup_10s_720p.mp4"></video>
+              <div class="vid-metrics">
+                <div class="vm-row"><span class="vm-k">离线渲染+编码耗时 (SwiftShader)</span><span class="vm-v">771.28 s <span class="muted">(render+PNG 746.7s / x264 24.6s)</span></span></div>
+                <div class="vm-row"><span class="vm-k">独立 PyAV H.264 解码速度</span><span class="vm-v ok">545.83 fps <span class="muted">(total 549.6ms, mean 1.83ms/f, P50/P95 RGB 0.53/0.83ms)</span></span></div>
+                <div class="vm-row"><span class="vm-k">终点停留零瞬移 (frames 276..299)</span><span class="vm-v">max_rgb_diff = 0 · t=10s diff = 0 <span class="pill pill-ok">PASS</span></span></div>
+                <div class="vm-row"><span class="vm-k">规格与完整性</span><span class="vm-v mono">1,280×720 · 300f · 616.9 KB · faststart=True</span></div>
+              </div>
+            </article>
+            
+
+            <article class="card video-card">
+              <h3>变更 1 试跑片 ③：新接标准段 seg_2 跨 ring_1 试跑（+28m → +72m）</h3>
+              <p class="muted small">cam_ext_segment · F1+F3 · numSegments=3 · 1280×720 @ 30 fps · 验证扩段贯通与 +72.000m 稳停</p>
+              <video controls preload="metadata" playsinline src="./media/videos/elevator_h4_chg1_trial_seg2_10s_720p.mp4"></video>
+              <div class="vid-metrics">
+                <div class="vm-row"><span class="vm-k">离线渲染+编码耗时 (SwiftShader)</span><span class="vm-v">255.86 s <span class="muted">(render+PNG 238.2s / x264 17.7s)</span></span></div>
+                <div class="vm-row"><span class="vm-k">独立 PyAV H.264 解码速度</span><span class="vm-v ok">630.96 fps <span class="muted">(total 475.5ms, mean 1.58ms/f, P50/P95 RGB 0.49/0.69ms)</span></span></div>
+                <div class="vm-row"><span class="vm-k">终点停留零瞬移 (frames 276..299)</span><span class="vm-v">max_rgb_diff = 0 · t=10s diff = 0 <span class="pill pill-ok">PASS</span></span></div>
+                <div class="vm-row"><span class="vm-k">规格与完整性</span><span class="vm-v mono">1,280×720 · 300f · 290.0 KB · faststart=True</span></div>
+              </div>
+            </article>
+            
+  </section>
+
+  <h2>2. 四张核心视觉对照展板（点击任意展板全屏放大）</h2>
+  <section>
+    
+                <figure class="board-fig">
+                  <img class="lightbox-img board-img" src="./media/boards/board_01_concept_vs_clay_vs_f1_f3.png" alt="Board 01 — Concept Art vs Stage-1 Clay vs Stage-2 F1 &amp; F1+F3 Object Brushstroke" data-caption="Board 01 — Concept Art vs Stage-1 Clay vs Stage-2 F1 &amp; F1+F3 Object Brushstroke" />
+                  <figcaption>Board 01 — Concept Art vs Stage-1 Clay vs Stage-2 F1 &amp; F1+F3 Object Brushstroke <span class="muted">(点击放大)</span></figcaption>
+                </figure>
+                
+
+                <figure class="board-fig">
+                  <img class="lightbox-img board-img" src="./media/boards/board_02_passage_roller_relight_720p_1080p.png" alt="Board 02 — Single-Trip Passage, Open-Bore/Roller/Brake Proof, Sun Relight &amp; 720p vs 1080p 1:1 Crops" data-caption="Board 02 — Single-Trip Passage, Open-Bore/Roller/Brake Proof, Sun Relight &amp; 720p vs 1080p 1:1 Crops" />
+                  <figcaption>Board 02 — Single-Trip Passage, Open-Bore/Roller/Brake Proof, Sun Relight &amp; 720p vs 1080p 1:1 Crops <span class="muted">(点击放大)</span></figcaption>
+                </figure>
+                
+
+                <figure class="board-fig">
+                  <img class="lightbox-img board-img" src="./media/boards/board_03_three_changes_and_restore.png" alt="Board 03 — Three Single-Variable Engineering Changes (Same Fixed Camera) &amp; 2-Cycle Clean Restore" data-caption="Board 03 — Three Single-Variable Engineering Changes (Same Fixed Camera) &amp; 2-Cycle Clean Restore" />
+                  <figcaption>Board 03 — Three Single-Variable Engineering Changes (Same Fixed Camera) &amp; 2-Cycle Clean Restore <span class="muted">(点击放大)</span></figcaption>
+                </figure>
+                
+
+                <figure class="board-fig">
+                  <img class="lightbox-img board-img" src="./media/boards/board_04_counterexamples_and_fix.png" alt="Board 04 — Deliberate Counterexamples (CE1 Shrunk Bore &amp; CE2 Misaligned Rail) vs Valid Fixed Geometry" data-caption="Board 04 — Deliberate Counterexamples (CE1 Shrunk Bore &amp; CE2 Misaligned Rail) vs Valid Fixed Geometry" />
+                  <figcaption>Board 04 — Deliberate Counterexamples (CE1 Shrunk Bore &amp; CE2 Misaligned Rail) vs Valid Fixed Geometry <span class="muted">(点击放大)</span></figcaption>
+                </figure>
+                
+  </section>
+
+  <h2>3. 概念设定先冻结与 1:1 尺寸接口蓝图</h2>
+  <section class="thumb-grid">
+    
+        <figure class="thumb-fig">
+          <img class="lightbox-img" src="./concept/elevator_h4_concept_hero.jpg" alt="Concept Art — Hero 3/4 Oblique View (Frozen Target)" data-caption="Concept Art — Hero 3/4 Oblique View (Frozen Target)" />
+          <figcaption>Concept Art — Hero 3/4 Oblique View (Frozen Target)</figcaption>
+        </figure>
+        
+
+        <figure class="thumb-fig">
+          <img class="lightbox-img" src="./concept/elevator_h4_concept_roller_detail.jpg" alt="Concept Art — 6-Spoke Guide Roller &amp; Brake Caliper Detail" data-caption="Concept Art — 6-Spoke Guide Roller &amp; Brake Caliper Detail" />
+          <figcaption>Concept Art — 6-Spoke Guide Roller &amp; Brake Caliper Detail</figcaption>
+        </figure>
+        
+
+        <figure class="thumb-fig">
+          <img class="lightbox-img" src="./concept/dimension_interface_diagram.png" alt="1:1 Metric Dimension &amp; Interface Blueprint (mm/m Tolerances)" data-caption="1:1 Metric Dimension &amp; Interface Blueprint (mm/m Tolerances)" />
+          <figcaption>1:1 Metric Dimension &amp; Interface Blueprint (mm/m Tolerances)</figcaption>
+        </figure>
+        
+  </section>
+
+  <h2>4. 关键代表帧（含 720p / 1080p、变更对照、反例诊断与交互 HUD 全貌）</h2>
+  <section class="thumb-grid">
+    
+        <figure class="thumb-fig">
+          <img class="lightbox-img" src="./media/frames/ui_interactive_hud.png" alt="Interactive WebGL2 Engineering Workbench (Full HUD, t=4.80s)" data-caption="Interactive WebGL2 Engineering Workbench (Full HUD, t=4.80s)" />
+          <figcaption>Interactive WebGL2 Engineering Workbench (Full HUD, t=4.80s)</figcaption>
+        </figure>
+        
+
+        <figure class="thumb-fig">
+          <img class="lightbox-img" src="./media/frames/f1_hero_720p_t48.png" alt="F1 Painterly Hero (720p, t=4.80s)" data-caption="F1 Painterly Hero (720p, t=4.80s)" />
+          <figcaption>F1 Painterly Hero (720p, t=4.80s)</figcaption>
+        </figure>
+        
+
+        <figure class="thumb-fig">
+          <img class="lightbox-img" src="./media/frames/f3_hero_720p_t48.png" alt="F1+F3 Object Brushstroke Hero (720p, t=4.80s)" data-caption="F1+F3 Object Brushstroke Hero (720p, t=4.80s)" />
+          <figcaption>F1+F3 Object Brushstroke Hero (720p, t=4.80s)</figcaption>
+        </figure>
+        
+
+        <figure class="thumb-fig">
+          <img class="lightbox-img" src="./media/frames/f1_hero_1080p_t48.png" alt="F1 Painterly Hero (1080p, t=4.80s)" data-caption="F1 Painterly Hero (1080p, t=4.80s)" />
+          <figcaption>F1 Painterly Hero (1080p, t=4.80s)</figcaption>
+        </figure>
+        
+
+        <figure class="thumb-fig">
+          <img class="lightbox-img" src="./media/frames/f3_hero_1080p_t48.png" alt="F1+F3 Object Brushstroke Hero (1080p, t=4.80s)" data-caption="F1+F3 Object Brushstroke Hero (1080p, t=4.80s)" />
+          <figcaption>F1+F3 Object Brushstroke Hero (1080p, t=4.80s)</figcaption>
+        </figure>
+        
+
+        <figure class="thumb-fig">
+          <img class="lightbox-img" src="./media/frames/f3_diag_closeup_t48.png" alt="Ring_0 Open-Bore Close-up (F1+F3, t=4.80s)" data-caption="Ring_0 Open-Bore Close-up (F1+F3, t=4.80s)" />
+          <figcaption>Ring_0 Open-Bore Close-up (F1+F3, t=4.80s)</figcaption>
+        </figure>
+        
+
+        <figure class="thumb-fig">
+          <img class="lightbox-img" src="./media/frames/f3_roller_macro_t55.png" alt="Roller Spin + Brake Open (F1+F3, t=5.50s)" data-caption="Roller Spin + Brake Open (F1+F3, t=5.50s)" />
+          <figcaption>Roller Spin + Brake Open (F1+F3, t=5.50s)</figcaption>
+        </figure>
+        
+
+        <figure class="thumb-fig">
+          <img class="lightbox-img" src="./media/frames/f3_roller_macro_t96.png" alt="Roller Stopped + Brake Clamped (F1+F3, t=9.60s)" data-caption="Roller Stopped + Brake Clamped (F1+F3, t=9.60s)" />
+          <figcaption>Roller Stopped + Brake Clamped (F1+F3, t=9.60s)</figcaption>
+        </figure>
+        
+
+        <figure class="thumb-fig">
+          <img class="lightbox-img" src="./media/frames/f3_rear_diag_t48.png" alt="Rear 3D Completeness &amp; Occlusion (F1+F3, t=4.80s)" data-caption="Rear 3D Completeness &amp; Occlusion (F1+F3, t=4.80s)" />
+          <figcaption>Rear 3D Completeness &amp; Occlusion (F1+F3, t=4.80s)</figcaption>
+        </figure>
+        
+
+        <figure class="thumb-fig">
+          <img class="lightbox-img" src="./media/frames/f3_hero_relight_t48.png" alt="World-Space Sun Relight Stress (F1+F3, t=4.80s)" data-caption="World-Space Sun Relight Stress (F1+F3, t=4.80s)" />
+          <figcaption>World-Space Sun Relight Stress (F1+F3, t=4.80s)</figcaption>
+        </figure>
+        
+
+        <figure class="thumb-fig">
+          <img class="lightbox-img" src="./media/frames/chg1_hero_seg2_t48.png" alt="Change 1: +1 Standard Segment seg_2 + ring_1 (t=4.80s)" data-caption="Change 1: +1 Standard Segment seg_2 + ring_1 (t=4.80s)" />
+          <figcaption>Change 1: +1 Standard Segment seg_2 + ring_1 (t=4.80s)</figcaption>
+        </figure>
+        
+
+        <figure class="thumb-fig">
+          <img class="lightbox-img" src="./media/frames/chg2_hero_ochre_t48.png" alt="Change 2: seg_1 Swapped to Ochre Service Cladding (t=4.80s)" data-caption="Change 2: seg_1 Swapped to Ochre Service Cladding (t=4.80s)" />
+          <figcaption>Change 2: seg_1 Swapped to Ochre Service Cladding (t=4.80s)</figcaption>
+        </figure>
+        
+
+        <figure class="thumb-fig">
+          <img class="lightbox-img" src="./media/frames/chg3_hero_stop14_t96.png" alt="Change 3: Stop Relocated +28m -&gt; +14m (t=9.60s)" data-caption="Change 3: Stop Relocated +28m -&gt; +14m (t=9.60s)" />
+          <figcaption>Change 3: Stop Relocated +28m -&gt; +14m (t=9.60s)</figcaption>
+        </figure>
+        
+
+        <figure class="thumb-fig">
+          <img class="lightbox-img" src="./media/frames/ce1_shrunk_bore_clay_diag.png" alt="CE1 Counterexample: Shrunk Ring Bore 3.60m (Clay)" data-caption="CE1 Counterexample: Shrunk Ring Bore 3.60m (Clay)" />
+          <figcaption>CE1 Counterexample: Shrunk Ring Bore 3.60m (Clay)</figcaption>
+        </figure>
+        
+
+        <figure class="thumb-fig">
+          <img class="lightbox-img" src="./media/frames/ce2_misaligned_rail_clay_diag.png" alt="CE2 Counterexample: Misaligned Rail +0.65m / 3.5deg (Clay)" data-caption="CE2 Counterexample: Misaligned Rail +0.65m / 3.5deg (Clay)" />
+          <figcaption>CE2 Counterexample: Misaligned Rail +0.65m / 3.5deg (Clay)</figcaption>
+        </figure>
+        
+  </section>
+
+  <h2>5. 几何连续性、许可接触与 13 项禁穿净空审计（来源：elevator_geometry_audit.json）</h2>
+  <div class="card" style="margin-bottom:12px;">
+    <strong>接缝与许可接触摘要：</strong>
+    Baseline joint_0 导轨端面偏差 = <span class="mono">0.0000 m</span> / 切向偏差 = <span class="mono">0.0000 deg</span>；
+    Change 1 joint_1 (seg_1↔seg_2) = <span class="mono">0.0000 m</span> / <span class="mono">0.0000 deg</span>；
+    4 组导轮外径 <span class="mono">R=0.70 m</span> 贴合 <span class="mono">|x|=3.800 m</span>（301 帧最大侵入 <span class="mono">0.0000 m</span>）；
+    8 块对置刹车片巡航开隙 <span class="mono">0.220 m</span> → 停靠夹紧 <span class="mono">0.000 m</span>（0 侵入）。
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>禁穿净空检查项 (3D GLB Exact Triangle Check)</th>
+          <th style="text-align:right;">最小净空</th>
+          <th style="text-align:right;">门槛下限</th>
+          <th style="text-align:right;">三角相交数</th>
+          <th style="text-align:right;">最紧位置 (t / y)</th>
+          <th>状态</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td class='mono'>climber_body_vs_tether_ribbon</td><td class='num'>0.4000 m</td><td class='num'>0.25 m</td><td class='num'>0</td><td class='num'>0.000 s (y=-28.00m)</td><td><span class="pill pill-ok">PASS</span></td></tr>
+<tr><td class='mono'>climber_body_vs_dual_rails</td><td class='num'>0.3500 m</td><td class='num'>0.25 m</td><td class='num'>0</td><td class='num'>0.000 s (y=-28.00m)</td><td><span class="pill pill-ok">PASS</span></td></tr>
+<tr><td class='mono'>climber_body_vs_ring0_inner_bore</td><td class='num'>2.4520 m</td><td class='num'>0.25 m</td><td class='num'>0</td><td class='num'>4.183 s (y=-5.57m)</td><td><span class="pill pill-ok">PASS</span></td></tr>
+<tr><td class='mono'>climber_body_vs_ring0_rail_saddles</td><td class='num'>1.3000 m</td><td class='num'>0.25 m</td><td class='num'>0</td><td class='num'>4.050 s (y=-6.77m)</td><td><span class="pill pill-ok">PASS</span></td></tr>
+<tr><td class='mono'>climber_body_vs_ring0_complete_glb</td><td class='num'>1.3000 m</td><td class='num'>0.25 m</td><td class='num'>0</td><td class='num'>4.050 s (y=-6.77m)</td><td><span class="pill pill-ok">PASS</span></td></tr>
+<tr><td class='mono'>climber_body_vs_truss_columns_and_frame</td><td class='num'>1.2859 m</td><td class='num'>0.25 m</td><td class='num'>0</td><td class='num'>1.400 s (y=-27.23m)</td><td><span class="pill pill-ok">PASS</span></td></tr>
+<tr><td class='mono'>climber_body_vs_cladding_baseline</td><td class='num'>4.9000 m</td><td class='num'>0.25 m</td><td class='num'>0</td><td class='num'>0.000 s (y=-28.00m)</td><td><span class="pill pill-ok">PASS</span></td></tr>
+<tr><td class='mono'>climber_body_vs_cladding_change2_ochre</td><td class='num'>4.9000 m</td><td class='num'>0.25 m</td><td class='num'>0</td><td class='num'>0.000 s (y=-28.00m)</td><td><span class="pill pill-ok">PASS</span></td></tr>
+<tr><td class='mono'>rollers_vs_ring0_inner_bore</td><td class='num'>2.4000 m</td><td class='num'>0.25 m</td><td class='num'>0</td><td class='num'>4.017 s (y=-7.08m)</td><td><span class="pill pill-ok">PASS</span></td></tr>
+<tr><td class='mono'>rollers_vs_ring0_rail_saddles</td><td class='num'>0.9500 m</td><td class='num'>0.25 m</td><td class='num'>0</td><td class='num'>4.083 s (y=-6.47m)</td><td><span class="pill pill-ok">PASS</span></td></tr>
+<tr><td class='mono'>rollers_vs_tether_ribbon</td><td class='num'>1.7500 m</td><td class='num'>0.25 m</td><td class='num'>0</td><td class='num'>3.650 s (y=-10.39m)</td><td><span class="pill pill-ok">PASS</span></td></tr>
+<tr><td class='mono'>open_brake_pads_vs_ring0_complete_glb</td><td class='num'>0.1562 m</td><td class='num'>0.02 m</td><td class='num'>0</td><td class='num'>4.233 s (y=-5.12m)</td><td><span class="pill pill-ok">PASS</span></td></tr>
+<tr><td class='mono'>change1_climber_body_vs_ring1_complete_glb</td><td class='num'>1.3000 m</td><td class='num'>0.25 m</td><td class='num'>0</td><td class='num'>3.550 s (y=+41.13m)</td><td><span class="pill pill-ok">PASS</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>6. 三项单变量工程变更与 2 轮无残留复原对比表（来源：elevator_qa_report.json）</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>工程变更项 &amp; 参数差异</th>
+          <th>重建节点 / 未变节点</th>
+          <th style="text-align:right;">复用原型 / 新增下载</th>
+          <th style="text-align:right;">Main Draws / Tris</th>
+          <th style="text-align:right;">下载增量</th>
+          <th style="text-align:right;">操作耗时</th>
+          <th>2 轮复原一致性 (Cyc1 / Cyc2)</th>
+          <th>状态</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>Change 1: +1 Standard Segment (seg_2 + ring_1)</strong><div class='muted small mono'>numSegments: 2 → 3</div></td><td class='mono small'>seg_2, seg_2_cladding, ring_1<div class='muted'>unchanged: 19</div></td><td class='num'>7 / DL: none</td><td class='num'>64 / 30,536</td><td class='num'>0 B</td><td class='num'>0.50 ms</td><td class='mono small'>Cyc1/2 RGB diff: 0/0<br>dHandles: 0/0 · dVRAM: 0 B/0 B</td><td><span class="pill pill-ok">PASS</span></td></tr>
+<tr><td><strong>Change 2: Swap seg_1 Cladding (Ochre Service)</strong><div class='muted small mono'>claddingOverrides.seg_1 → ochre_service_v1</div></td><td class='mono small'>seg_1_cladding<div class='muted'>unchanged: 18</div></td><td class='num'>7 / DL: cladding_ochre_service_v1</td><td class='num'>58 / 24,760</td><td class='num'>1.12 MB</td><td class='num'>148.80 ms</td><td class='mono small'>Cyc1/2 RGB diff: 0/0<br>dHandles: 0/0 · dVRAM: 0 B/0 B</td><td><span class="pill pill-ok">PASS</span></td></tr>
+<tr><td><strong>Change 3: Relocate Stop Benchmark (+28m → +14m)</strong><div class='muted small mono'>targetStopY: +28.0 → +14.0 m</div></td><td class='mono small'>0 (none)<div class='muted'>unchanged: 19</div></td><td class='num'>7 / DL: none</td><td class='num'>57 / 23,256</td><td class='num'>0 B</td><td class='num'>0.20 ms</td><td class='mono small'>Cyc1/2 RGB diff: 0/0<br>dHandles: 0/0 · dVRAM: 0 B/0 B</td><td><span class="pill pill-ok">PASS</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>7. 刻意构造失效反例（CE1 缩孔卡死 &amp; CE2 导轨错位）捕获记录</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>反例编号</th>
+          <th>注入缺陷</th>
+          <th>几何审计实测违规量</th>
+          <th>WebGL2 QA 渲染与无残留复原</th>
+          <th>捕获结论</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="mono"><strong>CE1</strong><div class="muted small">ce_coupling_ring_shrunk_bore</div></td>
+          <td>耦合环内孔边心距 6.20 m → 3.60 m（缩孔）</td>
+          <td class="mono small">车体三角相交 324 · 滚轮相交 186<br>车体有符号净空 -0.1480 m · 滚轮 -0.2000 m</td>
+          <td class="mono small">按需下载 698.7 KB · Clay px&gt;3=357,324<br>复原释放原型并回归 0-diff (0), dHandles=0</td>
+          <td><span class="pill pill-ok">PASS</span></td>
+        </tr>
+        <tr>
+          <td class="mono"><strong>CE2</strong><div class="muted small">ceMisalignedRail</div></td>
+          <td>上段导轨错位 dx = +0.65 m、偏斜 3.5°</td>
+          <td class="mono small">导轨端面偏差 0.6968 m · 切向 3.50 deg<br>滚轮脱轨空隙 1.323 m · 侵入 1.311 m · y=28m 相交 249+178</td>
+          <td class="mono small">allJointsWithinTolerance=False · DL=0 B<br>复原后公差恢复 PASS, 0-diff (0), dHandles=0</td>
+          <td><span class="pill pill-ok">PASS</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>8. 严格串行 SwiftShader 基准测试（1×1 gl.readPixels 同步屏障 · 硬件 GPU：未测）</h2>
+  <div class="card" style="margin-bottom:12px;">
+    <strong>冷启动与行星缓存尖峰：</strong>
+    冷启动页面加载 = <span class="mono">2345.4 ms</span>；
+    切相机触发行星 FBO 缓存未命中首帧 = <span class="mono">4659.1 ms</span>（命中稳态帧 <span class="mono">2744.4 ms</span>，尖峰增量 <span class="mono">+1914.7 ms</span>）。
+    <span class="muted">注意：下表为软件光栅器 SwiftShader 实测帧时间，不代表独立显卡实时帧率。</span>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>测试项</th>
+          <th>分辨率</th>
+          <th style="text-align:right;">中位帧时</th>
+          <th style="text-align:right;">P95 帧时</th>
+          <th style="text-align:right;">等效软件 FPS</th>
+          <th style="text-align:right;">Draw Calls</th>
+          <th style="text-align:right;">Triangles</th>
+          <th style="text-align:right;">Instances / Protos</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td class='mono'>clay</td><td>1280×720</td><td class='num'>226.50 ms</td><td class='num'>239.30 ms</td><td class='num'>4.42 fps</td><td class='num'>116 (57 main)</td><td class='num'>23,256</td><td class='num'>19 / 7</td></tr>
+<tr><td class='mono'>f1</td><td>1280×720</td><td class='num'>308.15 ms</td><td class='num'>334.00 ms</td><td class='num'>3.25 fps</td><td class='num'>116 (57 main)</td><td class='num'>23,256</td><td class='num'>19 / 7</td></tr>
+<tr><td class='mono'>f3</td><td>1280×720</td><td class='num'>440.20 ms</td><td class='num'>444.40 ms</td><td class='num'>2.27 fps</td><td class='num'>116 (57 main)</td><td class='num'>23,256</td><td class='num'>19 / 7</td></tr>
+<tr><td class='mono'>f3_closeup_auto</td><td>1280×720</td><td class='num'>435.95 ms</td><td class='num'>455.20 ms</td><td class='num'>2.29 fps</td><td class='num'>116 (57 main)</td><td class='num'>23,256</td><td class='num'>19 / 7</td></tr>
+<tr><td class='mono'>chg1_3seg_f3</td><td>1280×720</td><td class='num'>580.90 ms</td><td class='num'>615.60 ms</td><td class='num'>1.72 fps</td><td class='num'>130 (64 main)</td><td class='num'>30,536</td><td class='num'>22 / 7</td></tr>
+<tr><td class='mono'>chg2_ochre_f3</td><td>1280×720</td><td class='num'>467.25 ms</td><td class='num'>474.10 ms</td><td class='num'>2.14 fps</td><td class='num'>118 (58 main)</td><td class='num'>24,760</td><td class='num'>19 / 8</td></tr>
+<tr><td class='mono'>chg3_stop14_f3</td><td>1280×720</td><td class='num'>428.15 ms</td><td class='num'>441.40 ms</td><td class='num'>2.34 fps</td><td class='num'>116 (57 main)</td><td class='num'>23,256</td><td class='num'>19 / 7</td></tr>
+<tr><td class='mono'>diag_closeup_f3</td><td>1280×720</td><td class='num'>2345.35 ms</td><td class='num'>2721.50 ms</td><td class='num'>0.43 fps</td><td class='num'>116 (57 main)</td><td class='num'>23,256</td><td class='num'>19 / 7</td></tr>
+<tr><td class='mono'>f1_1080p</td><td>1920×1080</td><td class='num'>472.50 ms</td><td class='num'>513.80 ms</td><td class='num'>2.12 fps</td><td class='num'>116 (57 main)</td><td class='num'>23,256</td><td class='num'>19 / 7</td></tr>
+<tr><td class='mono'>f3_1080p</td><td>1920×1080</td><td class='num'>681.10 ms</td><td class='num'>699.50 ms</td><td class='num'>1.47 fps</td><td class='num'>116 (57 main)</td><td class='num'>23,256</td><td class='num'>19 / 7</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>9. 启动本地独立 WebGL2 交互工作台</h2>
+  <div class="card">
+    <p style="margin-top:0;">在项目根目录 <code>exp_elevator_h4/</code> 运行以下单条命令即可拉起零外部依赖的 WebGL2 交互端：</p>
+    <pre class="cmd">cd exp_elevator_h4
+python3 web/serve.py --port 8128
+# 然后在浏览器打开：http://127.0.0.1:8128/web/index.html</pre>
+    <p class="muted small" style="margin-bottom:0;">
+      交互能力：单程播放 / 暂停 / 任意时刻拖拽 Scrub / 显式 Reset（无终点瞬移）· 5 组工程相机预设 + 拖拽环绕 + 滚轮缩放 + 点击 3D 实例拾取 ·
+      Clay / F1 / F1+F3 / F3-auto 实时切换 · Default / Relight Stress 世界空间换光 · 3 项单变量变更一键切换与 seg_2 独立试跑 · CE1 / CE2 反例缺陷注入与无残留复原。
+    </p>
+  </div>
+
+</div>
+
+<div id="lightbox" role="dialog" aria-modal="true" aria-label="Image Lightbox">
+  <img id="lbImg" src="" alt="" />
+  <div class="lb-bar">
+    <button type="button" class="lb-btn" id="lbPrev">← 上一张</button>
+    <span id="lbCap"></span>
+    <button type="button" class="lb-btn" id="lbNext">下一张 →</button>
+    <button type="button" class="lb-btn" id="lbClose">关闭 (Esc)</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  const imgs = Array.from(document.querySelectorAll('img.lightbox-img'));
+  const lb = document.getElementById('lightbox');
+  const lbImg = document.getElementById('lbImg');
+  const lbCap = document.getElementById('lbCap');
+  let cur = -1;
+
+  function show(idx) {
+    if (!imgs.length) return;
+    cur = (idx + imgs.length) % imgs.length;
+    const el = imgs[cur];
+    lbImg.src = el.getAttribute('src');
+    lbImg.alt = el.getAttribute('alt') || '';
+    lbCap.textContent = (el.getAttribute('data-caption') || el.alt || '') + ' (' + (cur + 1) + '/' + imgs.length + ')';
+    lb.classList.add('open');
+  }
+
+  function close() {
+    lb.classList.remove('open');
+    lbImg.src = '';
+  }
+
+  imgs.forEach((el, idx) => {
+    el.addEventListener('click', () => show(idx));
+  });
+
+  document.getElementById('lbPrev').addEventListener('click', (e) => { e.stopPropagation(); show(cur - 1); });
+  document.getElementById('lbNext').addEventListener('click', (e) => { e.stopPropagation(); show(cur + 1); });
+  document.getElementById('lbClose').addEventListener('click', (e) => { e.stopPropagation(); close(); });
+  lb.addEventListener('click', (e) => { if (e.target === lb) close(); });
+  document.addEventListener('keydown', (e) => {
+    if (!lb.classList.contains('open')) return;
+    if (e.key === 'Escape') close();
+    else if (e.key === 'ArrowLeft') show(cur - 1);
+    else if (e.key === 'ArrowRight') show(cur + 1);
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,316 @@
+{
+  "schema_version": "1.0.0",
+  "experiment_id": "H4_SPACE_ELEVATOR_T8",
+  "generator": "tools/generate_elevator_assets.py",
+  "deterministic": true,
+  "prototype_count": 9,
+  "total_prototype_triangles": 15532,
+  "total_prototype_bytes": 9146140,
+  "prototypes": {
+    "tether_core": {
+      "prototype_id": "tether_core",
+      "bytes": 1073572,
+      "vertices": 1800,
+      "triangles": 600,
+      "primitives": 2,
+      "materials": [
+        "mat_graphite",
+        "mat_tether"
+      ],
+      "embedded_images": 6,
+      "aabb_min": [
+        -0.65,
+        -900.0,
+        -0.18
+      ],
+      "aabb_max": [
+        0.65,
+        900.0,
+        0.18
+      ],
+      "sha256": "795685b70361fce6fc770c99925b84d78b6e6d586e0c0d594d186b2371ed3eff",
+      "geometry_checks": {
+        "finite_all": true,
+        "max_abs_n_dot_t": 0.0,
+        "min_face_normal_agreement": 1.0,
+        "tangent_w_values": [
+          1.0
+        ]
+      },
+      "file": "./assets/meshes/tether_core.glb",
+      "role": "formal"
+    },
+    "standard_segment_core": {
+      "prototype_id": "standard_segment_core",
+      "bytes": 1501288,
+      "vertices": 14352,
+      "triangles": 4784,
+      "primitives": 2,
+      "materials": [
+        "mat_ceramic",
+        "mat_graphite"
+      ],
+      "embedded_images": 6,
+      "aabb_min": [
+        -8.35,
+        0.0,
+        -8.12
+      ],
+      "aabb_max": [
+        8.35,
+        48.0,
+        8.12
+      ],
+      "sha256": "52565bf6056e2a9823a7424d24bd127f706c44c661ab5db42b468acb95ce1aa4",
+      "geometry_checks": {
+        "finite_all": true,
+        "max_abs_n_dot_t": 0.0,
+        "min_face_normal_agreement": 1.0,
+        "tangent_w_values": [
+          1.0
+        ]
+      },
+      "file": "./assets/meshes/standard_segment_core.glb",
+      "role": "formal"
+    },
+    "cladding_bone_ceramic_v1": {
+      "prototype_id": "cladding_bone_ceramic_v1",
+      "bytes": 765408,
+      "vertices": 3840,
+      "triangles": 1280,
+      "primitives": 2,
+      "materials": [
+        "mat_ceramic",
+        "mat_graphite"
+      ],
+      "embedded_images": 6,
+      "aabb_min": [
+        -9.75,
+        4.2,
+        -5.8
+      ],
+      "aabb_max": [
+        9.75,
+        43.8,
+        5.8
+      ],
+      "sha256": "6256a0822494bcd6141dc1f85dcaabd6128c1f6175d1f921788a8438beb3f7f3",
+      "geometry_checks": {
+        "finite_all": true,
+        "max_abs_n_dot_t": 0.0,
+        "min_face_normal_agreement": 1.0,
+        "tangent_w_values": [
+          1.0
+        ]
+      },
+      "file": "./assets/meshes/cladding_bone_ceramic_v1.glb",
+      "role": "formal"
+    },
+    "cladding_ochre_service_v1": {
+      "prototype_id": "cladding_ochre_service_v1",
+      "bytes": 1176552,
+      "vertices": 8352,
+      "triangles": 2784,
+      "primitives": 3,
+      "materials": [
+        "mat_graphite",
+        "mat_ochre",
+        "mat_beacon"
+      ],
+      "embedded_images": 10,
+      "aabb_min": [
+        -9.95,
+        4.2,
+        -5.8
+      ],
+      "aabb_max": [
+        9.95,
+        43.8,
+        5.8
+      ],
+      "sha256": "3a73add6a6fb2fd00df53d037597ea38fab4a395949cd43ae2299ad2db6ec836",
+      "geometry_checks": {
+        "finite_all": true,
+        "max_abs_n_dot_t": 0.0,
+        "min_face_normal_agreement": 1.0,
+        "tangent_w_values": [
+          1.0
+        ]
+      },
+      "file": "./assets/meshes/cladding_ochre_service_v1.glb",
+      "role": "formal"
+    },
+    "coupling_ring": {
+      "prototype_id": "coupling_ring",
+      "bytes": 796040,
+      "vertices": 3648,
+      "triangles": 1216,
+      "primitives": 3,
+      "materials": [
+        "mat_ceramic",
+        "mat_graphite",
+        "mat_beacon"
+      ],
+      "embedded_images": 10,
+      "aabb_min": [
+        -12.4,
+        -3.4,
+        -12.4
+      ],
+      "aabb_max": [
+        12.4,
+        3.4,
+        12.4
+      ],
+      "sha256": "6e1ed4848b196b42c923347baca0a5ef07515abae48886a28e70c31b21630b65",
+      "geometry_checks": {
+        "finite_all": true,
+        "max_abs_n_dot_t": 0.0,
+        "min_face_normal_agreement": 1.0,
+        "tangent_w_values": [
+          1.0
+        ]
+      },
+      "file": "./assets/meshes/coupling_ring.glb",
+      "role": "formal"
+    },
+    "ce_coupling_ring_shrunk_bore": {
+      "prototype_id": "ce_coupling_ring_shrunk_bore",
+      "bytes": 715460,
+      "vertices": 2496,
+      "triangles": 832,
+      "primitives": 3,
+      "materials": [
+        "mat_ceramic",
+        "mat_graphite",
+        "mat_beacon"
+      ],
+      "embedded_images": 10,
+      "aabb_min": [
+        -12.4,
+        -3.4,
+        -12.4
+      ],
+      "aabb_max": [
+        12.4,
+        3.4,
+        12.4
+      ],
+      "sha256": "ecd1833c3d216faddd750bc87abdc575902dba5b0af637bca825b0f4f9309313",
+      "geometry_checks": {
+        "finite_all": true,
+        "max_abs_n_dot_t": 0.0,
+        "min_face_normal_agreement": 1.0,
+        "tangent_w_values": [
+          1.0
+        ]
+      },
+      "file": "./assets/meshes/ce_coupling_ring_shrunk_bore.glb",
+      "role": "counterexample"
+    },
+    "climber_body": {
+      "prototype_id": "climber_body",
+      "bytes": 1400288,
+      "vertices": 8016,
+      "triangles": 2672,
+      "primitives": 4,
+      "materials": [
+        "mat_ceramic",
+        "mat_graphite",
+        "mat_ochre",
+        "mat_beacon"
+      ],
+      "embedded_images": 13,
+      "aabb_min": [
+        -3.45,
+        -7.0,
+        -2.75
+      ],
+      "aabb_max": [
+        3.45,
+        7.0,
+        2.75
+      ],
+      "sha256": "d755405a8a0579d319eb3d482411aac5795fc9c202946521fd702806b6a4c560",
+      "geometry_checks": {
+        "finite_all": true,
+        "max_abs_n_dot_t": 0.0,
+        "min_face_normal_agreement": 0.984808,
+        "tangent_w_values": [
+          1.0
+        ]
+      },
+      "file": "./assets/meshes/climber_body.glb",
+      "role": "formal"
+    },
+    "climber_roller_wheel": {
+      "prototype_id": "climber_roller_wheel",
+      "bytes": 1063532,
+      "vertices": 3204,
+      "triangles": 1068,
+      "primitives": 4,
+      "materials": [
+        "mat_ceramic",
+        "mat_graphite",
+        "mat_ochre",
+        "mat_beacon"
+      ],
+      "embedded_images": 13,
+      "aabb_min": [
+        -0.7,
+        -0.7,
+        -0.36
+      ],
+      "aabb_max": [
+        0.7,
+        0.7,
+        0.36
+      ],
+      "sha256": "7eb87a52e1eda938ffedc6f494558647664c57e4971acfa79408159c3e9c0504",
+      "geometry_checks": {
+        "finite_all": true,
+        "max_abs_n_dot_t": 0.0,
+        "min_face_normal_agreement": 0.984808,
+        "tangent_w_values": [
+          1.0
+        ]
+      },
+      "file": "./assets/meshes/climber_roller_wheel.glb",
+      "role": "formal"
+    },
+    "climber_brake_pad": {
+      "prototype_id": "climber_brake_pad",
+      "bytes": 654000,
+      "vertices": 888,
+      "triangles": 296,
+      "primitives": 3,
+      "materials": [
+        "mat_graphite",
+        "mat_ochre",
+        "mat_beacon"
+      ],
+      "embedded_images": 10,
+      "aabb_min": [
+        -0.55,
+        -0.95,
+        0.0
+      ],
+      "aabb_max": [
+        0.55,
+        0.95,
+        0.5
+      ],
+      "sha256": "e520346acb125812fbc04f9aeb01e98bce9adae73ec0f0450c88b2072b3efaf8",
+      "geometry_checks": {
+        "finite_all": true,
+        "max_abs_n_dot_t": 0.0,
+        "min_face_normal_agreement": 0.984808,
+        "tangent_w_values": [
+          1.0
+        ]
+      },
+      "file": "./assets/meshes/climber_brake_pad.glb",
+      "role": "formal"
+    }
+  }
+}

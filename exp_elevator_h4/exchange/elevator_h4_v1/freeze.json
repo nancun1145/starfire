@@ -1,0 +1,397 @@
+{
+  "version": "elevator_h4_v1",
+  "status": "frozen_verified_pass_swiftshader_hw_gpu_untested_pending_human_review",
+  "generated_at_utc": "2026-12-14T16:51:17Z",
+  "inputs": {
+    "upstream_repository": "nancun1145/starfire",
+    "pinned_commits": {
+      "h2_compare_v2": {
+        "sha": "d038e3a0a41a059a11b6ce3049193d21c999c9f2",
+        "role": "H2 Compare v2 — WebGL2 glTF 2.0 loader (h2_compare_loader.js), 256-case matrix audit, shuttle fade self-occlusion fix"
+      },
+      "h1_orbit_station": {
+        "sha": "ffa143041e01e9a947411b73df37603da393df59",
+        "role": "H1 Orbital Ring Station hybrid benchmark — world-space lighting, L0 planet ray-sphere, civilization palette"
+      },
+      "h2a_formal_station": {
+        "sha": "443d8d039347bc47b483b5efac0e88765240a850",
+        "role": "H2A Formal Orbital Station — formal PBR glTF 2.0 pipeline, F1/F3 painterly brushstroke shaders, frozen station_v1"
+      },
+      "h3_offline_comparison": {
+        "sha": "51071c104312ddd06ef3cbc891cfa801a1393735",
+        "role": "H3 Offline Cycles O + impasto K depth/shadow contrast lessons (deep graphite cavity contrast, broad lit ceramic planes)"
+      }
+    },
+    "elevator_spec_sha256": "c9ea7dfa16b90e9eb9c6b3b8da6274259b29078356ecf67fb0b3ca98532a14c1",
+    "copied_reference_textures": {
+      "planet_albedo_land.webp": {
+        "source_rel_path": "assets/textures/planet_albedo_land.webp",
+        "bytes": 141356,
+        "sha256": "853558a5a23e9205862c66d1acd9cd68d2772dbdc81f42492dc427d93e6a3d51"
+      },
+      "f3_impasto_brush_512.png": {
+        "source_rel_path": "assets/textures/f3_impasto_brush_512.png",
+        "bytes": 519576,
+        "sha256": "0889ebdfa0c6913a058a253856e5d82bb7d0f477a5453b567f88939d30683abe"
+      },
+      "diag_uv_checker_1024.png": {
+        "source_rel_path": "assets/textures/diag_uv_checker_1024.png",
+        "bytes": 82593,
+        "sha256": "fdb73b071547039f5e3a9febfa39f1ad3f23b13a3cc4e02a37063839889c8eaf"
+      }
+    }
+  },
+  "conventions": {
+    "coordinate_system": "right-handed, meters; +X=guide-rail symmetry, +Y=outbound orbital axis, +Z=open viewing bay",
+    "lighting_transform_rule": "All sun vectors are defined strictly in 3D World Space (sun_dir_world). Camera view-space and planet-shader sun vectors MUST be derived via sun_dir_view = R_world_to_view * sun_dir_world.",
+    "color_space": "glTF 2.0 binary (.glb); baseColor/emissive PNG sRGB->linear; metallicRoughness (R=AO, G=Roughness, B=Metallic) & OpenGL normalMap linear; ACES filmic tonemap->sRGB; exposure locked 1.08 across F1/F3/F3_closeup_auto",
+    "winding": "CCW outward-facing triangles",
+    "kinematics_and_loop_policy": "single_trip_hold_explicit_reset_no_teleport",
+    "d_principle": "同一状态同一画面、查看不触发建设 (Deterministic state-to-image; inspection never mutates build state)"
+  },
+  "supported_scope": {
+    "verified_capabilities": [
+      "1:1 metric modular 3D orbital elevator (2 baseline 48m segments + open octagonal coupling ring + continuous carbon tether)",
+      "Zero-slip 4-roller bogie kinematics (R=0.70m on |x|=3.800m) + 8 opposing brake caliper pads (220mm open -> 0mm clamped)",
+      "Single-trip C2 quintic S-curve [0..10.0s] with clamped arrival hold [9.2..10.0s] and zero end-frame teleport",
+      "Stage-1 Clay, Stage-2 F1 Painterly, F1+F3 Object-Space Brushstroke, F3 Close-up Auto, and World-Space Sun Relight",
+      "Three single-variable changes (Change 1 +seg_2 & +28->+72m trial, Change 2 seg_1 ochre swap, Change 3 stop +28->+14m) with 2-cycle bit-exact 0-leak restore",
+      "Deliberate failure counterexamples CE1 (shrunk bore 3.60m) and CE2 (misaligned rail +0.65m / 3.5deg) cleanly caught & restored",
+      "3 clean unlabeled 1280x720@30fps libx264 CRF=18 faststart MP4 deliverables with independent PyAV H.264 decode benchmarks",
+      "Self-contained offline review_page.html with 100% verified relative links"
+    ],
+    "untested_or_pending": {
+      "hardware_gpu": "未测 (WebGL2 QA & benchmarks ran strictly on Chromium ANGLE SwiftShader CPU software backend)",
+      "human_visual_review": "待真人反馈"
+    },
+    "partial_missing_inputs": []
+  },
+  "summary_gates": {
+    "geometry_audit_overall_pass": true,
+    "webgl2_qa_overall_pass": true,
+    "webgl2_qa_gates_passed": 20,
+    "webgl2_qa_gates_total": 20,
+    "zero_leak_dispose": true,
+    "all_3_videos_recorded": true,
+    "all_3_videos_hold_zero_teleport": true,
+    "all_3_videos_decode_integrity": true,
+    "max_rgb_diff_hold_window_across_videos": 0,
+    "review_page_links_verified": {
+      "total_links_checked": 32,
+      "unique_targets_verified": 32,
+      "broken_links": 0,
+      "external_links": 0,
+      "pass": true
+    },
+    "frozen_file_count": 51,
+    "frozen_total_bytes": 26832248
+  },
+  "files": [
+    {
+      "path": "HANDOFF.md",
+      "bytes": 8501,
+      "sha256": "88db8de6c99266d3b3a4c63e863d9a2a0b5378b6614ec523db16cac04dd19b0a",
+      "role": "experiment_h4_handoff_guide_md"
+    },
+    {
+      "path": "REPORT.md",
+      "bytes": 23005,
+      "sha256": "58879e9d2c16da463f463e26364377cff14979623e7d617c9f57dd35d04a45bc",
+      "role": "experiment_h4_final_report_md"
+    },
+    {
+      "path": "concept/CONCEPT_DECISIONS.md",
+      "bytes": 6079,
+      "sha256": "67114a86a81ce78fd650774f35b10239337b1f38ddce3510effdbf60a4609063",
+      "role": "concept_first_design_decisions_md"
+    },
+    {
+      "path": "concept/dimension_interface_diagram.png",
+      "bytes": 705657,
+      "sha256": "e27b9cf6ad3fa62a2f1c34ba0fb79e6960e2b7f40ff2bcd66b3d0d7f5dc1013f",
+      "role": "engineering_dimension_interface_blueprint_png"
+    },
+    {
+      "path": "concept/elevator_h4_concept_hero.jpg",
+      "bytes": 656166,
+      "sha256": "037057682bfb159c9805da9786da9a0b88dbafa98e1a1a9bc304d1ca55c1da77",
+      "role": "concept_art_reference_image"
+    },
+    {
+      "path": "concept/elevator_h4_concept_roller_detail.jpg",
+      "bytes": 783423,
+      "sha256": "ed18bedd21b2d454677326770f456b0bcbc2015358a0c5448c6dc10112c13de1",
+      "role": "concept_art_reference_image"
+    },
+    {
+      "path": "media/boards/board_01_concept_vs_clay_vs_f1_f3.png",
+      "bytes": 3209766,
+      "sha256": "e9023f9c34725c67894d6c74dbd9f7e8167284e91462a94b0474f3b3085b810b",
+      "role": "visual_comparison_contact_board_png"
+    },
+    {
+      "path": "media/boards/board_02_passage_roller_relight_720p_1080p.png",
+      "bytes": 1504657,
+      "sha256": "0b5c66c9a8b2324fd139c99e171e97475caa17f77cd5c66356240304d96e4546",
+      "role": "visual_comparison_contact_board_png"
+    },
+    {
+      "path": "media/boards/board_03_three_changes_and_restore.png",
+      "bytes": 865898,
+      "sha256": "96bf76377c4ccb0c077b7c58c1207e5cdd4d85f22ec244662815de8fcb64c3b2",
+      "role": "visual_comparison_contact_board_png"
+    },
+    {
+      "path": "media/boards/board_04_counterexamples_and_fix.png",
+      "bytes": 1612889,
+      "sha256": "dd2b5f32ff356acc215f00bf96846ef45ebf341c907cf779fb393285cbe5c900",
+      "role": "visual_comparison_contact_board_png"
+    },
+    {
+      "path": "media/frames/ce1_shrunk_bore_clay_diag.png",
+      "bytes": 189627,
+      "sha256": "1bfa02672d63c4968643c986f98b768dc8101c3e772588ecc299e541d0d564c7",
+      "role": "counterexample_diagnostic_render_png"
+    },
+    {
+      "path": "media/frames/ce2_misaligned_rail_clay_diag.png",
+      "bytes": 195577,
+      "sha256": "877d3a96614a6a7e078323b3a230455f6f2d29302a6e9dce96be927b1fa8d0b8",
+      "role": "counterexample_diagnostic_render_png"
+    },
+    {
+      "path": "media/frames/chg1_hero_seg2_t48.png",
+      "bytes": 341954,
+      "sha256": "99b2ccc8bcd8a5df88da6d576296e22b953dd8ac9a651f422105e4a04efc4f32",
+      "role": "engineering_change_verification_render_png"
+    },
+    {
+      "path": "media/frames/chg2_hero_ochre_t48.png",
+      "bytes": 317291,
+      "sha256": "fbfc01aca5ec2ec04d725a952a733fca7655e1b253531661bc9e1653345b6eac",
+      "role": "engineering_change_verification_render_png"
+    },
+    {
+      "path": "media/frames/chg3_hero_stop14_t96.png",
+      "bytes": 314202,
+      "sha256": "cb45c4792f3d3f2e4a4825c27a9a8297cde6e4c85b35b11f40994ee70061a6ab",
+      "role": "engineering_change_verification_render_png"
+    },
+    {
+      "path": "media/frames/f1_hero_1080p_t48.png",
+      "bytes": 608049,
+      "sha256": "39bc919ef01b61b6cd2c1909cc1985d443ddd8215fc8e2f1c880203b19c09cf2",
+      "role": "representative_qa_render_png"
+    },
+    {
+      "path": "media/frames/f1_hero_720p_t48.png",
+      "bytes": 309057,
+      "sha256": "3f9ed83def858b4072f485b29a2020ab3ce60f766fd37d3930e9ee2ad8e5ab65",
+      "role": "representative_qa_render_png"
+    },
+    {
+      "path": "media/frames/f3_diag_closeup_t48.png",
+      "bytes": 866740,
+      "sha256": "a3c9ed56f54ecd8000eb6da63f691dcbde894b91b664ee6560923bacedc52def",
+      "role": "representative_qa_render_png"
+    },
+    {
+      "path": "media/frames/f3_hero_1080p_t48.png",
+      "bytes": 618513,
+      "sha256": "73fd144fd5dab072c2fe3a61b67306f0dcfebab20de0044757716ba2a6a472e9",
+      "role": "representative_qa_render_png"
+    },
+    {
+      "path": "media/frames/f3_hero_720p_t48.png",
+      "bytes": 313169,
+      "sha256": "2b64fdc8bda4de2179f651a5fc33851a947f791f59d4736fc7d36659e1610151",
+      "role": "representative_qa_render_png"
+    },
+    {
+      "path": "media/frames/f3_hero_relight_t48.png",
+      "bytes": 324089,
+      "sha256": "407f3122efb335e88c8290d7c2ac396c4498f65925ec2c71bef5e3cfea8f7f4d",
+      "role": "representative_qa_render_png"
+    },
+    {
+      "path": "media/frames/f3_rear_diag_t48.png",
+      "bytes": 495662,
+      "sha256": "fc338ae20c09b0c19d6328ccfa54f6e1717bd97b0e53211e29731c167637a999",
+      "role": "representative_qa_render_png"
+    },
+    {
+      "path": "media/frames/f3_roller_macro_t55.png",
+      "bytes": 608315,
+      "sha256": "5847f277f364cf3f15d321bab92a12d14723f6ceadb0b24fbfb7a34be87f7b46",
+      "role": "representative_qa_render_png"
+    },
+    {
+      "path": "media/frames/f3_roller_macro_t96.png",
+      "bytes": 591868,
+      "sha256": "2f4b49a1a56301f5ef61405093361b12a421ecb8248dce1ab48104e08b303a2d",
+      "role": "representative_qa_render_png"
+    },
+    {
+      "path": "media/frames/ui_interactive_hud.png",
+      "bytes": 339072,
+      "sha256": "8f614ddece757dd81e1cf1ff14f35b7a7c28e291c11891afad0d0eb21fdab0fd",
+      "role": "interactive_webgl2_hud_screenshot_png"
+    },
+    {
+      "path": "media/videos/elevator_h4_chg1_trial_seg2_10s_720p.mp4",
+      "bytes": 296996,
+      "sha256": "5792ae864fb7e990aaa5ea94215b0c16eebfd03858e1419c90532a2a53dfd10c",
+      "role": "clean_unlabeled_720p30_h264_video_mp4"
+    },
+    {
+      "path": "media/videos/elevator_h4_diag_closeup_10s_720p.mp4",
+      "bytes": 631666,
+      "sha256": "f0f6c8085eff50d127256de78f39c80508f123e1c5d7d53656ac958566343868",
+      "role": "clean_unlabeled_720p30_h264_video_mp4"
+    },
+    {
+      "path": "media/videos/elevator_h4_main_10s_720p.mp4",
+      "bytes": 259071,
+      "sha256": "cc88668cc64b750bc385ec9eb757bf60ddd37ec60e45b1d8ed04158d3e8e840a",
+      "role": "clean_unlabeled_720p30_h264_video_mp4"
+    },
+    {
+      "path": "media/videos/video_manifest.json",
+      "bytes": 19364,
+      "sha256": "9a06bfcf6a94d8c1246445a2cf724148d3777d78c714fb45ce31b7ab1a2674f1",
+      "role": "video_capture_and_pyav_decode_manifest_json"
+    },
+    {
+      "path": "prototypes/ce_coupling_ring_shrunk_bore.glb",
+      "bytes": 715460,
+      "sha256": "ecd1833c3d216faddd750bc87abdc575902dba5b0af637bca825b0f4f9309313",
+      "role": "counterexample_fault_glb_prototype"
+    },
+    {
+      "path": "prototypes/cladding_bone_ceramic_v1.glb",
+      "bytes": 765408,
+      "sha256": "6256a0822494bcd6141dc1f85dcaabd6128c1f6175d1f921788a8438beb3f7f3",
+      "role": "formal_pbr_glb_prototype"
+    },
+    {
+      "path": "prototypes/cladding_ochre_service_v1.glb",
+      "bytes": 1176552,
+      "sha256": "3a73add6a6fb2fd00df53d037597ea38fab4a395949cd43ae2299ad2db6ec836",
+      "role": "formal_pbr_glb_prototype"
+    },
+    {
+      "path": "prototypes/climber_body.glb",
+      "bytes": 1400288,
+      "sha256": "d755405a8a0579d319eb3d482411aac5795fc9c202946521fd702806b6a4c560",
+      "role": "formal_pbr_glb_prototype"
+    },
+    {
+      "path": "prototypes/climber_brake_pad.glb",
+      "bytes": 654000,
+      "sha256": "e520346acb125812fbc04f9aeb01e98bce9adae73ec0f0450c88b2072b3efaf8",
+      "role": "formal_pbr_glb_prototype"
+    },
+    {
+      "path": "prototypes/climber_roller_wheel.glb",
+      "bytes": 1063532,
+      "sha256": "7eb87a52e1eda938ffedc6f494558647664c57e4971acfa79408159c3e9c0504",
+      "role": "formal_pbr_glb_prototype"
+    },
+    {
+      "path": "prototypes/coupling_ring.glb",
+      "bytes": 796040,
+      "sha256": "6e1ed4848b196b42c923347baca0a5ef07515abae48886a28e70c31b21630b65",
+      "role": "formal_pbr_glb_prototype"
+    },
+    {
+      "path": "prototypes/standard_segment_core.glb",
+      "bytes": 1501288,
+      "sha256": "52565bf6056e2a9823a7424d24bd127f706c44c661ab5db42b468acb95ce1aa4",
+      "role": "formal_pbr_glb_prototype"
+    },
+    {
+      "path": "prototypes/tether_core.glb",
+      "bytes": 1073572,
+      "sha256": "795685b70361fce6fc770c99925b84d78b6e6d586e0c0d594d186b2371ed3eff",
+      "role": "formal_pbr_glb_prototype"
+    },
+    {
+      "path": "reports/elevator_geometry_audit.json",
+      "bytes": 16607,
+      "sha256": "57566a2eb4fed86370bc1d351017028414b695643f367901c23d736d6ddc24e7",
+      "role": "geometry_and_clearance_audit_report_json"
+    },
+    {
+      "path": "reports/elevator_qa_report.json",
+      "bytes": 90769,
+      "sha256": "4e214c8874b02f63a0f2f7f2330596459bef118c51863ca2dd553b668065bece",
+      "role": "webgl2_qa_and_serial_benchmark_report_json"
+    },
+    {
+      "path": "review_page.html",
+      "bytes": 37601,
+      "sha256": "9ba4f38fefe6c26946afc0fe8758acbd351cfdd127ab2694d986afa64954e747",
+      "role": "standalone_offline_review_page_html"
+    },
+    {
+      "path": "spec/elevator_spec.json",
+      "bytes": 23353,
+      "sha256": "c9ea7dfa16b90e9eb9c6b3b8da6274259b29078356ecf67fb0b3ca98532a14c1",
+      "role": "canonical_experiment_spec_json"
+    },
+    {
+      "path": "spec/instance_table_baseline.json",
+      "bytes": 14276,
+      "sha256": "d1637e1de646cf8a2775d75b86f80d40dd705174920a4587914b8ce23056b3cf",
+      "role": "baseline_instance_table_json"
+    },
+    {
+      "path": "spec/prototypes_manifest.json",
+      "bytes": 7462,
+      "sha256": "c869a381e86bcfc14c8f09acabe790d919a6ec31418cec73f355dff1e6e0e52e",
+      "role": "glb_prototypes_manifest_json"
+    },
+    {
+      "path": "spec/textures_manifest.json",
+      "bytes": 7063,
+      "sha256": "d41dfb3a93247e25499d886a9333048f69e229155403ddf9f51ae86c3c04bbb6",
+      "role": "pbr_textures_manifest_json"
+    },
+    {
+      "path": "tools/build_elevator_boards_and_freeze.py",
+      "bytes": 104907,
+      "sha256": "722ca44614efd21281be70c4b70b68491b5022bcf9f8c3c0a191f4a3b7585d0f",
+      "role": "reproducible_pipeline_or_verification_script"
+    },
+    {
+      "path": "tools/capture_elevator_videos.py",
+      "bytes": 42219,
+      "sha256": "34af90d118300b7f832f499df7fce65c5a2fded07f9c3554bd2468db6b4bc4d5",
+      "role": "reproducible_pipeline_or_verification_script"
+    },
+    {
+      "path": "tools/draw_interface_blueprint.py",
+      "bytes": 16484,
+      "sha256": "8289f061f03d3ef036346c897aec5a7098326f9e135760da72a81ff1a25a7574",
+      "role": "reproducible_pipeline_or_verification_script"
+    },
+    {
+      "path": "tools/generate_elevator_assets.py",
+      "bytes": 113725,
+      "sha256": "f23ce11d3204142a9d59913d39973619851436ecce9a9af2f755beb7ca04c6eb",
+      "role": "reproducible_pipeline_or_verification_script"
+    },
+    {
+      "path": "tools/run_elevator_qa.py",
+      "bytes": 103688,
+      "sha256": "748d138f58744f4d58bcd3744973b503c5ce3d6297ef25b752209d013c69a2bf",
+      "role": "reproducible_pipeline_or_verification_script"
+    },
+    {
+      "path": "tools/verify_elevator_geometry.py",
+      "bytes": 91631,
+      "sha256": "090408f8baaeb478721289cf0b8ae8c50039dc6dcac60cab617373f99f295bd5",
+      "role": "reproducible_pipeline_or_verification_script"
+    }
+  ]
+}

@@ -1,0 +1,614 @@
+{
+  "schema_version": "1.0.0",
+  "experiment_id": "H4_SPACE_ELEVATOR_T8",
+  "configuration": "baseline_2_segments",
+  "num_segments": 2,
+  "instance_count": 19,
+  "instances": [
+    {
+      "instance_id": "tether_main",
+      "prototype_id": "tether_core",
+      "glb_path": "./assets/meshes/tether_core.glb",
+      "parent_id": null,
+      "translation_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_euler_rad": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "motion_type": "static",
+      "part_group": "tether",
+      "notes": "Continuous off-screen carbon-nanotube primary tether y in [-900, +900] m"
+    },
+    {
+      "instance_id": "seg_0",
+      "prototype_id": "standard_segment_core",
+      "glb_path": "./assets/meshes/standard_segment_core.glb",
+      "parent_id": null,
+      "translation_m": [
+        0.0,
+        -48.0,
+        0.0
+      ],
+      "rotation_euler_rad": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "motion_type": "static",
+      "part_group": "segment_core",
+      "y_world_range_m": [
+        -48.0,
+        0.0
+      ],
+      "notes": "Lower baseline segment [-48, 0] m; socket_top joins ring_0 at y=0"
+    },
+    {
+      "instance_id": "clad_seg_0",
+      "prototype_id": "cladding_bone_ceramic_v1",
+      "glb_path": "./assets/meshes/cladding_bone_ceramic_v1.glb",
+      "parent_id": "seg_0",
+      "translation_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_euler_rad": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "motion_type": "static",
+      "part_group": "cladding",
+      "notes": "Mounted on seg_0 4 cladding sockets"
+    },
+    {
+      "instance_id": "seg_1",
+      "prototype_id": "standard_segment_core",
+      "glb_path": "./assets/meshes/standard_segment_core.glb",
+      "parent_id": null,
+      "translation_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_euler_rad": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "motion_type": "static",
+      "part_group": "segment_core",
+      "y_world_range_m": [
+        0.0,
+        48.0
+      ],
+      "notes": "Upper baseline segment [0, +48] m; shares identical prototype with seg_0"
+    },
+    {
+      "instance_id": "clad_seg_1",
+      "prototype_id": "cladding_bone_ceramic_v1",
+      "glb_path": "./assets/meshes/cladding_bone_ceramic_v1.glb",
+      "parent_id": "seg_1",
+      "translation_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_euler_rad": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "motion_type": "static",
+      "part_group": "cladding",
+      "notes": "Change-2 target: swaps cleanly to cladding_ochre_service_v1"
+    },
+    {
+      "instance_id": "ring_0",
+      "prototype_id": "coupling_ring",
+      "glb_path": "./assets/meshes/coupling_ring.glb",
+      "parent_id": null,
+      "translation_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_euler_rad": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "motion_type": "static",
+      "part_group": "coupling_ring",
+      "notes": "Joins seg_0.socket_top and seg_1.socket_bottom at y=0.0 m; true open bore R_bore=6.20 m"
+    },
+    {
+      "instance_id": "climber_01",
+      "prototype_id": "climber_body",
+      "glb_path": "./assets/meshes/climber_body.glb",
+      "parent_id": null,
+      "translation_m": [
+        0.0,
+        -28.0,
+        0.0
+      ],
+      "rotation_euler_rad": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "motion_type": "kinematic_rail_climber",
+      "part_group": "climber",
+      "notes": "Baseline start dock y=-28.0 m -> stop dock y=+28.0 m"
+    },
+    {
+      "instance_id": "roller_negX_lower",
+      "prototype_id": "climber_roller_wheel",
+      "glb_path": "./assets/meshes/climber_roller_wheel.glb",
+      "parent_id": "climber_01",
+      "translation_m": [
+        -3.1,
+        -4.2,
+        0.0
+      ],
+      "rotation_euler_rad": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "motion_type": "kinematic_zero_slip_wheel",
+      "spin_axis_local": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "spin_sign": 1.0,
+      "wheel_radius_m": 0.7,
+      "part_group": "climber_roller",
+      "notes": "Tread tangent at x=-3.800 m; theta = (+1.0) * s / 0.70"
+    },
+    {
+      "instance_id": "roller_negX_upper",
+      "prototype_id": "climber_roller_wheel",
+      "glb_path": "./assets/meshes/climber_roller_wheel.glb",
+      "parent_id": "climber_01",
+      "translation_m": [
+        -3.1,
+        4.2,
+        0.0
+      ],
+      "rotation_euler_rad": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "motion_type": "kinematic_zero_slip_wheel",
+      "spin_axis_local": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "spin_sign": 1.0,
+      "wheel_radius_m": 0.7,
+      "part_group": "climber_roller",
+      "notes": "Tread tangent at x=-3.800 m; theta = (+1.0) * s / 0.70"
+    },
+    {
+      "instance_id": "roller_posX_lower",
+      "prototype_id": "climber_roller_wheel",
+      "glb_path": "./assets/meshes/climber_roller_wheel.glb",
+      "parent_id": "climber_01",
+      "translation_m": [
+        3.1,
+        -4.2,
+        0.0
+      ],
+      "rotation_euler_rad": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "motion_type": "kinematic_zero_slip_wheel",
+      "spin_axis_local": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "spin_sign": -1.0,
+      "wheel_radius_m": 0.7,
+      "part_group": "climber_roller",
+      "notes": "Tread tangent at x=+3.800 m; theta = (-1.0) * s / 0.70"
+    },
+    {
+      "instance_id": "roller_posX_upper",
+      "prototype_id": "climber_roller_wheel",
+      "glb_path": "./assets/meshes/climber_roller_wheel.glb",
+      "parent_id": "climber_01",
+      "translation_m": [
+        3.1,
+        4.2,
+        0.0
+      ],
+      "rotation_euler_rad": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "motion_type": "kinematic_zero_slip_wheel",
+      "spin_axis_local": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "spin_sign": -1.0,
+      "wheel_radius_m": 0.7,
+      "part_group": "climber_roller",
+      "notes": "Tread tangent at x=+3.800 m; theta = (-1.0) * s / 0.70"
+    },
+    {
+      "instance_id": "brake_negX_lower_posZ",
+      "prototype_id": "climber_brake_pad",
+      "glb_path": "./assets/meshes/climber_brake_pad.glb",
+      "parent_id": "climber_01",
+      "translation_m": [
+        -4.15,
+        -1.6,
+        0.85
+      ],
+      "rotation_euler_rad": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "motion_type": "kinematic_brake_caliper",
+      "z_clamped_m": 0.85,
+      "z_open_m": 1.07,
+      "part_group": "climber_brake",
+      "notes": "Inner friction face sits at z=+0.850 m clamped, z=+1.070 m open"
+    },
+    {
+      "instance_id": "brake_negX_lower_negZ",
+      "prototype_id": "climber_brake_pad",
+      "glb_path": "./assets/meshes/climber_brake_pad.glb",
+      "parent_id": "climber_01",
+      "translation_m": [
+        -4.15,
+        -1.6,
+        -0.85
+      ],
+      "rotation_euler_rad": [
+        0.0,
+        3.141592653589793,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "motion_type": "kinematic_brake_caliper",
+      "z_clamped_m": -0.85,
+      "z_open_m": -1.07,
+      "part_group": "climber_brake",
+      "notes": "Inner friction face sits at z=-0.850 m clamped, z=-1.070 m open"
+    },
+    {
+      "instance_id": "brake_negX_upper_posZ",
+      "prototype_id": "climber_brake_pad",
+      "glb_path": "./assets/meshes/climber_brake_pad.glb",
+      "parent_id": "climber_01",
+      "translation_m": [
+        -4.15,
+        1.6,
+        0.85
+      ],
+      "rotation_euler_rad": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "motion_type": "kinematic_brake_caliper",
+      "z_clamped_m": 0.85,
+      "z_open_m": 1.07,
+      "part_group": "climber_brake",
+      "notes": "Inner friction face sits at z=+0.850 m clamped, z=+1.070 m open"
+    },
+    {
+      "instance_id": "brake_negX_upper_negZ",
+      "prototype_id": "climber_brake_pad",
+      "glb_path": "./assets/meshes/climber_brake_pad.glb",
+      "parent_id": "climber_01",
+      "translation_m": [
+        -4.15,
+        1.6,
+        -0.85
+      ],
+      "rotation_euler_rad": [
+        0.0,
+        3.141592653589793,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "motion_type": "kinematic_brake_caliper",
+      "z_clamped_m": -0.85,
+      "z_open_m": -1.07,
+      "part_group": "climber_brake",
+      "notes": "Inner friction face sits at z=-0.850 m clamped, z=-1.070 m open"
+    },
+    {
+      "instance_id": "brake_posX_lower_posZ",
+      "prototype_id": "climber_brake_pad",
+      "glb_path": "./assets/meshes/climber_brake_pad.glb",
+      "parent_id": "climber_01",
+      "translation_m": [
+        4.15,
+        -1.6,
+        0.85
+      ],
+      "rotation_euler_rad": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "motion_type": "kinematic_brake_caliper",
+      "z_clamped_m": 0.85,
+      "z_open_m": 1.07,
+      "part_group": "climber_brake",
+      "notes": "Inner friction face sits at z=+0.850 m clamped, z=+1.070 m open"
+    },
+    {
+      "instance_id": "brake_posX_lower_negZ",
+      "prototype_id": "climber_brake_pad",
+      "glb_path": "./assets/meshes/climber_brake_pad.glb",
+      "parent_id": "climber_01",
+      "translation_m": [
+        4.15,
+        -1.6,
+        -0.85
+      ],
+      "rotation_euler_rad": [
+        0.0,
+        3.141592653589793,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "motion_type": "kinematic_brake_caliper",
+      "z_clamped_m": -0.85,
+      "z_open_m": -1.07,
+      "part_group": "climber_brake",
+      "notes": "Inner friction face sits at z=-0.850 m clamped, z=-1.070 m open"
+    },
+    {
+      "instance_id": "brake_posX_upper_posZ",
+      "prototype_id": "climber_brake_pad",
+      "glb_path": "./assets/meshes/climber_brake_pad.glb",
+      "parent_id": "climber_01",
+      "translation_m": [
+        4.15,
+        1.6,
+        0.85
+      ],
+      "rotation_euler_rad": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "motion_type": "kinematic_brake_caliper",
+      "z_clamped_m": 0.85,
+      "z_open_m": 1.07,
+      "part_group": "climber_brake",
+      "notes": "Inner friction face sits at z=+0.850 m clamped, z=+1.070 m open"
+    },
+    {
+      "instance_id": "brake_posX_upper_negZ",
+      "prototype_id": "climber_brake_pad",
+      "glb_path": "./assets/meshes/climber_brake_pad.glb",
+      "parent_id": "climber_01",
+      "translation_m": [
+        4.15,
+        1.6,
+        -0.85
+      ],
+      "rotation_euler_rad": [
+        0.0,
+        3.141592653589793,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "motion_type": "kinematic_brake_caliper",
+      "z_clamped_m": -0.85,
+      "z_open_m": -1.07,
+      "part_group": "climber_brake",
+      "notes": "Inner friction face sits at z=-0.850 m clamped, z=-1.070 m open"
+    }
+  ],
+  "change_deltas": {
+    "change_1_extend_segment": {
+      "append_instances": [
+        {
+          "instance_id": "seg_2",
+          "prototype_id": "standard_segment_core",
+          "glb_path": "./assets/meshes/standard_segment_core.glb",
+          "parent_id": null,
+          "translation_m": [
+            0.0,
+            48.0,
+            0.0
+          ],
+          "rotation_euler_rad": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "motion_type": "static",
+          "part_group": "segment_core",
+          "y_world_range_m": [
+            48.0,
+            96.0
+          ]
+        },
+        {
+          "instance_id": "clad_seg_2",
+          "prototype_id": "cladding_bone_ceramic_v1",
+          "glb_path": "./assets/meshes/cladding_bone_ceramic_v1.glb",
+          "parent_id": "seg_2",
+          "translation_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_euler_rad": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "motion_type": "static",
+          "part_group": "cladding"
+        },
+        {
+          "instance_id": "ring_1",
+          "prototype_id": "coupling_ring",
+          "glb_path": "./assets/meshes/coupling_ring.glb",
+          "parent_id": null,
+          "translation_m": [
+            0.0,
+            48.0,
+            0.0
+          ],
+          "rotation_euler_rad": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "motion_type": "static",
+          "part_group": "coupling_ring"
+        }
+      ],
+      "trip_override": {
+        "start_y_m": 28.0,
+        "stop_y_m": 72.0
+      }
+    },
+    "change_2_swap_cladding": {
+      "replace_prototype": {
+        "instance_id": "clad_seg_1",
+        "from_prototype_id": "cladding_bone_ceramic_v1",
+        "to_prototype_id": "cladding_ochre_service_v1",
+        "to_glb_path": "./assets/meshes/cladding_ochre_service_v1.glb"
+      }
+    },
+    "change_3_relocate_stop": {
+      "trip_override": {
+        "start_y_m": -28.0,
+        "stop_y_m": 14.0
+      }
+    }
+  }
+}
