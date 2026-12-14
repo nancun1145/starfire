@@ -1,0 +1,20 @@
+# M1b Part 3 Localized Inpaint Prompt (Single-Shot Attempt #1)
+# Input Order:
+#   Image 1: exp_harbor_work_art/exchange/plate_v1/plate.png (locked lossless Cam_E0_Work oil plate)
+#   Image 2: exp_harbor_m1b/layers/e0_inpaint_pack/e0_bridge_inpaint_guide.png (exact 3D white-model silhouette embedded in Cam_E0_Work)
+#   Image 3: exp_harbor_m1/exchange/lookback_m1_v1/m1_static/m1_plate.png (canonical M1 lookback oil painting material/light reference)
+# Post-Composite Protection:
+#   Composite strictly via exp_harbor_m1b/layers/e0_inpaint_pack/e0_bridge_edit_mask_feathered.png over lossless Image 1 (0 LSB outside mask).
+
+Localized painterly inpainting edit of Image 1 (the close-up Mediterranean harbor oil painting), strictly locked to the exact camera framing, pixel alignment, perspective, lighting, and impasto oil brushwork of Image 1. Replace ONLY the grey 3D clay geometry surfaces and upper water shadow zone shown in Image 2, leaving the wooden jetty, all six wooden piles, the right cobblestone quay, stone bollard, lantern post, wooden awning, two terracotta amphorae, and the entire lower and midground turquoise river water pixel-for-pixel identical to Image 1.
+
+Paint strictly inside the exact silhouettes of the grey clay volumes in Image 2 using the exact weathered limestone masonry, warm late-afternoon southeast sunlight, deep shaded arch undersides, wet waterline staining, and impasto oil brushstroke texture of Image 3:
+1. Three-Arch Stone Bridge Lower Piers & Arch Haunches (left abutment at far left edge, massive Left Pier 1, massive Right Pier 2, and right abutment emerging cleanly behind the right cobblestone quay): paint as monumental hand-laid weathered warm buff-ochre ashlar limestone blocks with subtle chiselled courses, warm sunlit southeast stone faces, deep cool shadowed curved arch intrados (undersides) curving smoothly out past the top edge of the frame, and darkened damp moss-stained stone courses right at the turquoise river waterline.
+2. Inner-Harbor Stone Quay Platform behind Central Arch (the flat grey polygonal edge at the top center under the central arch in Image 2): paint strictly within its silhouette as the sunlit front corner and low weathered limestone masonry retaining edge of the flat inner-harbor quay platform sitting directly on the river water, matching the low stone inner-harbor quay seen through the central arch of Image 3, with subtle dark water contact along its base.
+3. Far-Right Bank Sliver under Right Arch (the tiny grey edge inside the right arch in Image 2): paint as a warm sunlit sandy-pebble riverbank matching the right arch opening of Image 3.
+4. Water Contact, Shadows & Reflections: paint a natural cool deep slate-teal cast shadow band across the upper river water matching the shadow overlay in Image 2, and soft painterly downward rippling stone reflections directly beneath the waterline bases of the left abutment, Left Pier 1, and Right Pier 2, blending seamlessly into Image 1's impasto turquoise river water.
+
+STRICT CONSTRAINTS:
+- NEVER move, zoom, tilt, crop, or shift the camera from Image 1. Every unchanged object (wooden jetty, piles, right stone quay, awning, lantern, amphorae, foreground river water) must stay in its exact original pixel location.
+- NEVER shrink or squeeze the bridge top parapet, central arch crown, fire braziers, sky, mountains, Citadel, or Sun Temple into this frame — they sit strictly above the top border of this close-up shot; the bridge arch haunches must exit cleanly off the top edge exactly as shown in Image 2.
+- NEVER add any ships, boats, people, workers, crates, barrels, birds, or extra props. Keep the scene completely empty of characters and vessels.

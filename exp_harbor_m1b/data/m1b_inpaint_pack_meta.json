@@ -1,0 +1,16 @@
+{
+  "schema": "starfire_m1b_inpaint_pack_v1",
+  "edit_support_px": 380345,
+  "edit_support_pct": 37.43,
+  "missing_structure_core_px": 193342,
+  "missing_structure_core_pct": 19.03,
+  "overlap_with_e4_water_roi_px": 0,
+  "overlap_with_e6_deck_roi_px": 0,
+  "overlap_with_fg_quay_jetty_awning_px": 0,
+  "files": {
+    "input1_original_plate": "/home/antigravity/starfire_harbor_work_art/exp_harbor_work_art/exchange/plate_v1/plate.png",
+    "input2_same_cam_white_model_embedded_guide": "/home/antigravity/starfire_harbor_m1b/exp_harbor_m1b/layers/e0_inpaint_pack/e0_bridge_inpaint_guide.png",
+    "edit_mask_feathered": "/home/antigravity/starfire_harbor_m1b/exp_harbor_m1b/layers/e0_inpaint_pack/e0_bridge_edit_mask_feathered.png",
+    "edit_mask_binary": "/home/antigravity/starfire_harbor_m1b/exp_harbor_m1b/layers/e0_inpaint_pack/e0_bridge_edit_mask_binary.png"
+  }
+}

@@ -1,0 +1,869 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>星火 M1b · 作业镜头三拱桥局部补绘与双镜统一离线审片台</title>
+<style>
+  :root {
+    --bg: #0f1318;
+    --panel: #171d26;
+    --border: #2a3444;
+    --accent: #e8b85a;
+    --good: #4cd98c;
+    --bad: #f06565;
+    --cyan: #48d6f0;
+    --text: #e6edf5;
+    --muted: #93a4b8;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; background: var(--bg); color: var(--text);
+    font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    font-size: 13px; overflow-x: hidden;
+  }
+  body.pure-mode .chrome { display: none !important; }
+  body.pure-mode #stageWrap { padding: 0; height: 100vh; display: flex; align-items: center; justify-content: center; }
+  body.pure-mode #mainCanvas, body.pure-mode #reviewVideo { max-height: 100vh; max-width: 100vw; border: none; border-radius: 0; }
+
+  .topbar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 10px; padding: 10px 16px; background: var(--panel); border-bottom: 1px solid var(--border);
+  }
+  .title-box h1 { margin: 0; font-size: 16px; color: var(--accent); letter-spacing: 0.3px; }
+  .title-box .sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+  .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+  .btn {
+    background: #212a36; color: var(--text); border: 1px solid var(--border);
+    padding: 5px 11px; border-radius: 6px; cursor: pointer; font-size: 12.5px;
+    transition: background .12s, border-color .12s;
+  }
+  .btn:hover { background: #2a3545; }
+  .btn.active { background: #362c18; border-color: var(--accent); color: #ffd98a; font-weight: 600; }
+  .btn.good.active { background: #163325; border-color: var(--good); color: #9cf2be; }
+  .btn.warn.active { background: #3b1c1c; border-color: var(--bad); color: #ffa3a3; }
+
+  .toolbar {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+    padding: 8px 16px; background: #131820; border-bottom: 1px solid var(--border);
+  }
+  .group {
+    display: flex; align-items: center; gap: 6px; padding-right: 10px;
+    border-right: 1px solid var(--border); flex-wrap: wrap;
+  }
+  .group:last-child { border-right: none; }
+  .group label { color: var(--muted); font-size: 12px; display: inline-flex; align-items: center; gap: 4px; cursor: pointer; }
+  select, input[type="range"] { accent-color: var(--accent); }
+  select {
+    background: #1d2530; color: var(--text); border: 1px solid var(--border);
+    padding: 4px 8px; border-radius: 5px; font-size: 12px;
+  }
+
+  #stageWrap {
+    display: flex; flex-direction: column; align-items: center; padding: 12px 16px 8px;
+  }
+  .canvas-frame {
+    position: relative; width: 100%; max-width: 1344px; aspect-ratio: 16 / 9;
+    background: #0a0d12; border: 1px solid var(--border); border-radius: 8px; overflow: hidden;
+  }
+  #mainCanvas, #reviewVideo {
+    width: 100%; height: 100%; display: block; object-fit: contain; background: #0a0d12;
+  }
+  #reviewVideo { display: none; }
+
+  .statusbar {
+    width: 100%; max-width: 1344px; margin-top: 8px; padding: 8px 12px;
+    background: var(--panel); border: 1px solid var(--border); border-radius: 6px;
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px;
+    font-size: 12px;
+  }
+  .kv .k { color: var(--muted); margin-right: 6px; }
+  .kv .v { color: var(--text); font-weight: 600; font-family: ui-monospace, SFMono-Regular, monospace; }
+  .kv .v.good { color: var(--good); }
+  .kv .v.bad { color: var(--bad); }
+  .kv .v.accent { color: var(--accent); }
+
+  .hint-bar {
+    width: 100%; max-width: 1344px; margin-top: 6px; color: var(--muted); font-size: 11.5px;
+    display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+  }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<div class="topbar chrome">
+  <div class="title-box">
+    <h1>星火 M1b · 作业镜头三拱桥局部补绘与双镜统一离线审片台</h1>
+    <div class="sub">单一真值源 Cam_M1=(-36.5,75.5,14.8) · Cam_E0_Work 1344×756 35mm · E6 成片 B 兼容核验 · 只读态门控 simDispatch=0</div>
+  </div>
+  <div class="tabs">
+    <button class="btn active" id="tabE6" data-tab="e6_compat">① E6 成片 B 修前/修后抽帧</button>
+    <button class="btn" id="tabRT" data-tab="roundtrip_old_motion">② 双镜往返同步（M1 同版旧动作）</button>
+    <button class="btn" id="tabVid" data-tab="movies">③ 1.0× 无标记离线视频审片</button>
+    <button class="btn" id="btnPure" title="快捷键 F">纯画面 (F)</button>
+  </div>
+</div>
+
+<div class="toolbar chrome" id="ctrlBar">
+  <!-- State Gate -->
+  <div class="group">
+    <span style="color:var(--muted)">建造态门控:</span>
+    <select id="selState">
+      <option value="C13_wonder_100pct_complete">C13 满建终态（允许）</option>
+      <option value="C01_river_locked_s0">C01 未建态 S0（阻断清画）</option>
+    </select>
+  </div>
+
+  <!-- Plate toggle (works on Tab 1 & Tab 2 when Cam_E0_Work) -->
+  <div class="group" id="grpPlate">
+    <span style="color:var(--muted)">作业清底:</span>
+    <button class="btn good active" id="btnPlatePatched">补绘候选 (work_bridge)</button>
+    <button class="btn" id="btnPlateOrig">原作业清底 (plate.png)</button>
+    <label><input type="checkbox" id="chkDiffMask" />差异掩膜</label>
+    <label><input type="checkbox" id="chkProtectRoi" />保护区(水/甲板)</label>
+    <label><input type="checkbox" id="chkAnchors" />15锚点</label>
+  </div>
+
+  <!-- Tab 1 specific: E6 B keyframes + catchable bug demo -->
+  <div class="group" id="grpE6">
+    <span style="color:var(--muted)">E6 B 抽帧:</span>
+    <select id="selE6Frame">
+      <option value="60">f060 入港推进</option>
+      <option value="111">f111 起吊预备</option>
+      <option value="120">f120 离舷飞行</option>
+      <option value="130">f130 过桩遮挡关键帧</option>
+      <option value="136" selected>f136 货箱落地触发帧</option>
+      <option value="156">f156 空手折返</option>
+      <option value="204">f204 回岸复位</option>
+    </select>
+    <button class="btn warn" id="btnWaterBug" title="模拟漏更 water.png 时上游水波爬上石墩的反例">反例：漏更 water.png</button>
+  </div>
+
+  <!-- Tab 2 specific: Camera switch + frame slider (M1 matched old motion!) -->
+  <div class="group hidden" id="grpRT">
+    <span style="color:var(--muted)">机位(同版旧动作):</span>
+    <button class="btn active" id="btnCamE0">Cam_E0_Work 作业近景</button>
+    <button class="btn" id="btnCamM1">Cam_M1_Lookback 回望中远景</button>
+    <button class="btn" id="btnPlayRT">播放 / 暂停</button>
+    <input type="range" id="rngRT" min="60" max="164" value="136" style="width:130px" />
+    <span id="lblRTFrame" style="font-family:monospace;color:var(--accent)">f136</span>
+  </div>
+
+  <!-- Dynamic layers toggle (Tab 1 & Tab 2) -->
+  <div class="group" id="grpLayers">
+    <span style="color:var(--muted)">动层:</span>
+    <label><input type="checkbox" id="layShip" checked />船</label>
+    <label><input type="checkbox" id="layWorker" checked />工人</label>
+    <label><input type="checkbox" id="layCrate" checked />木箱</label>
+    <label><input type="checkbox" id="layDeck" checked />甲板影</label>
+    <label><input type="checkbox" id="layWater" checked />水面接触</label>
+  </div>
+
+  <!-- Tab 3 specific: Video selector -->
+  <div class="group hidden" id="grpVid">
+    <span style="color:var(--muted)">无标记 1.0× 成片:</span>
+    <button class="btn active" id="btnVidRT1080">往返切镜短片 1080p (M1同版旧动作)</button>
+    <button class="btn" id="btnVidRT720">往返切镜短片 720p</button>
+    <button class="btn" id="btnVidE61080">E6 成片 B 接回补绘清底 1080p</button>
+  </div>
+</div>
+
+<div id="stageWrap">
+  <div class="canvas-frame">
+    <canvas id="mainCanvas" width="1344" height="756"></canvas>
+    <video id="reviewVideo" controls playsinline preload="metadata"></video>
+  </div>
+
+  <div class="statusbar chrome" id="statusBar">
+    <div class="kv"><span class="k">当前模式:</span><span class="v accent" id="stMode">E6 成片 B 抽帧兼容</span></div>
+    <div class="kv"><span class="k">清底 / 机位:</span><span class="v good" id="stPlate">work_bridge_plate.png · Cam_E0_Work</span></div>
+    <div class="kv"><span class="k">帧号 / 门控:</span><span class="v" id="stFrame">f136 · C13 允许 (simDispatch=0)</span></div>
+    <div class="kv"><span class="k">f136 落地事件:</span><span class="v good" id="stEvent">count=1 (单次触发，切镜保持)</span></div>
+    <div class="kv"><span class="k">实测合成耗时 (软件Canvas2D):</span><span class="v" id="stPerf">-- ms</span></div>
+    <div class="kv"><span class="k">真机 GPU 帧率:</span><span class="v" id="stGpu">未测 (当前为离线浏览器软合成)</span></div>
+  </div>
+
+  <div class="hint-bar chrome">
+    <span>快捷键：<code>T</code> 瞬切原画/补绘 · <code>C</code> 切机位(往返模式) · <code>F</code> 纯画面无字模式 · 严禁混拼 E6 与旧 E2 动作</span>
+    <span id="stBackend">渲染后端：Canvas2D + WebGL straight-alpha PNG 解码</span>
+  </div>
+</div>
+
+<script src="./state_gate_e2.js"></script>
+<script>
+(() => {
+  const W = 1344, H = 756;
+  const canvas = document.getElementById("mainCanvas");
+  const ctx = canvas.getContext("2d", { willReadFrequently: true });
+  const videoEl = document.getElementById("reviewVideo");
+
+  // sRGB <-> Linear Rec.709 LUT matching Team 01 E6 replay/index.html
+  const U8_TO_LIN = new Float32Array(256);
+  for (let i = 0; i < 256; i++) {
+    const c = i / 255.0;
+    U8_TO_LIN[i] = c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+  }
+  const LIN_N = 4096;
+  const LIN_TO_U8 = new Uint8Array(LIN_N + 1);
+  for (let i = 0; i <= LIN_N; i++) {
+    const c = i / LIN_N;
+    const s = c <= 0.0031308 ? c * 12.92 : 1.055 * Math.pow(Math.max(c, 1e-12), 1.0 / 2.4) - 0.055;
+    LIN_TO_U8[i] = Math.max(0, Math.min(255, Math.round(s * 255.0)));
+  }
+  function linToU8(v) {
+    if (v <= 0) return 0;
+    if (v >= 1) return 255;
+    return LIN_TO_U8[(v * LIN_N + 0.5) | 0];
+  }
+  const pad3 = (n) => String(n).padStart(3, "0");
+
+  // WebGL straight-alpha PNG pixel reader (zero premultiplied quantization error!)
+  const offC = document.createElement("canvas");
+  const offCtx = offC.getContext("2d", { willReadFrequently: true });
+  let gl = null, glTex = null, glFbo = null, glRenderer = "Canvas2D fallback";
+  try {
+    const glc = document.createElement("canvas");
+    gl = glc.getContext("webgl2", { premultipliedAlpha: false }) || glc.getContext("webgl", { premultipliedAlpha: false });
+    if (gl) {
+      glTex = gl.createTexture();
+      glFbo = gl.createFramebuffer();
+      const dbg = gl.getExtension("WEBGL_debug_renderer_info");
+      glRenderer = dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER);
+    }
+  } catch (e) { gl = null; }
+  document.getElementById("stBackend").textContent = `渲染后端：Canvas2D 软合成 + WebGL straight-alpha (${glRenderer})`;
+
+  const imgCache = new Map();
+  async function loadPixels(url) {
+    if (imgCache.has(url)) return imgCache.get(url);
+    const p = new Promise((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => {
+        const w = img.naturalWidth, h = img.naturalHeight;
+        if (gl) {
+          gl.bindTexture(gl.TEXTURE_2D, glTex);
+          gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+          gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+          gl.bindFramebuffer(gl.FRAMEBUFFER, glFbo);
+          gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, glTex, 0);
+          const data = new Uint8Array(w * h * 4);
+          gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, data);
+          gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+          resolve({ w, h, data });
+        } else {
+          offC.width = w; offC.height = h;
+          offCtx.clearRect(0, 0, w, h);
+          offCtx.drawImage(img, 0, 0);
+          const id = offCtx.getImageData(0, 0, w, h);
+          resolve({ w, h, data: id.data });
+        }
+      };
+      img.onerror = () => reject(new Error("Failed to load " + url));
+      img.src = url;
+    });
+    imgCache.set(url, p);
+    return p;
+  }
+
+  const depthFillCache = new Map();
+  function getFilledDepthM(key, rg16, rgba, depthScale) {
+    if (depthFillCache.has(key)) return depthFillCache.get(key);
+    const w = rg16.w, h = rg16.h, zd = rg16.data, cd = rgba.data;
+    const out = new Float32Array(w * h);
+    for (let i = 0; i < w * h; i++) {
+      const o = i * 4;
+      const u16 = (zd[o] << 8) | zd[o + 1];
+      out[i] = u16 > 0 ? u16 * depthScale : 1e9;
+    }
+    const copy = new Float32Array(out);
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        const i = y * w + x;
+        if (cd[i * 4 + 3] > 0 && copy[i] > 1e8) {
+          let best = 1e9;
+          for (let dy = -1; dy <= 1; dy++) {
+            const yy = y + dy;
+            if (yy < 0 || yy >= h) continue;
+            for (let dx = -1; dx <= 1; dx++) {
+              const xx = x + dx;
+              if (xx < 0 || xx >= w) continue;
+              const v = copy[yy * w + xx];
+              if (v < best) best = v;
+            }
+          }
+          if (best < 1e8) out[i] = best;
+        }
+      }
+    }
+    depthFillCache.set(key, out);
+    return out;
+  }
+
+  const state = {
+    tab: "e6_compat",             // e6_compat | roundtrip_old_motion | movies
+    buildState: "C13_wonder_100pct_complete",
+    plateMode: "patched",         // patched | orig
+    camera: "Cam_E0_Work",        // Cam_E0_Work | Cam_M1_Lookback (Tab 2 only)
+    e6Frame: 136,
+    rtFrame: 136,
+    rtPlaying: false,
+    layers: { ship: true, worker: true, crate: true, deck: true, water: true },
+    overlays: { diffMask: false, protectRoi: false, anchors: false },
+    waterBugDemo: false,
+    pureMode: false,
+    videoKey: "rt1080",
+    // Event tracking: single-trigger at f136, preserved across camera switch!
+    shipmentFired: true,
+    shipmentFireCount: 1,
+    lastCompositeMs: 0,
+    ready: false,
+    renderSeq: 0,
+  };
+
+  let e6Manifest = null, m1WorkMan = null, m1DynMan = null, anchorsData = null;
+  let staticPacks = {};
+  let rtAvailable = false;
+
+  async function loadJson(url) {
+    const r = await fetch(url);
+    if (!r.ok) throw new Error(`HTTP ${r.status} on ${url}`);
+    return r.json();
+  }
+
+  async function buildStaticPack(key, plateUrl, rg16Url, deckUrl, shdUrl, waterUrl, depthScale) {
+    const [pl, rg, dk, sh, wt] = await Promise.all([
+      loadPixels(plateUrl), loadPixels(rg16Url), loadPixels(deckUrl), loadPixels(shdUrl), loadPixels(waterUrl)
+    ]);
+    const n = W * H;
+    const plateLin = new Float32Array(n * 3);
+    const depthM = new Float32Array(n);
+    const deckAllowed = new Uint8Array(n);
+    const waterMask = new Uint8Array(n);
+    const pd = pl.data, zd = rg.data, dd = dk.data, sd = sh.data, wd = wt.data;
+    for (let i = 0; i < n; i++) {
+      const o = i * 4, o3 = i * 3;
+      plateLin[o3] = U8_TO_LIN[pd[o]];
+      plateLin[o3 + 1] = U8_TO_LIN[pd[o + 1]];
+      plateLin[o3 + 2] = U8_TO_LIN[pd[o + 2]];
+      const u16 = (zd[o] << 8) | zd[o + 1];
+      depthM[i] = u16 > 0 ? u16 * depthScale : 1e9;
+      deckAllowed[i] = (dd[o] > 127 && sd[o] <= 127) ? 1 : 0;
+      waterMask[i] = wd[o] > 127 ? 1 : 0;
+    }
+    staticPacks[key] = { plateU8: pd, plateLin, depthM, deckAllowed, waterMask };
+  }
+
+  let rtLoadPromise = null;
+  async function ensureRoundTripLoaded() {
+    if (rtAvailable) return true;
+    if (rtLoadPromise) return rtLoadPromise;
+    rtLoadPromise = (async () => {
+      try {
+        const ds = e6Manifest.depthScaleM;
+        [m1WorkMan, m1DynMan] = await Promise.all([
+          loadJson("../../exp_harbor_m1/replay/work_e0_layers/work_e0_manifest.json"),
+          loadJson("../../exp_harbor_m1/data/m1_dynamic_manifest.json"),
+        ]);
+        await buildStaticPack("m1_lookback",
+          "../../exp_harbor_m1/exchange/lookback_m1_v1/m1_static/m1_plate.png",
+          "../../exp_harbor_m1/exchange/lookback_m1_v1/m1_static/static_rg16_id.png",
+          "../../exp_harbor_m1/exchange/lookback_m1_v1/m1_static/receiver_deck.png",
+          "../../exp_harbor_m1/exchange/lookback_m1_v1/m1_static/static_shadow_mask.png",
+          "../../exp_harbor_m1/exchange/lookback_m1_v1/m1_static/water.png", ds);
+        rtAvailable = true;
+      } catch (e) {
+        rtAvailable = false;
+      }
+      return rtAvailable;
+    })();
+    return rtLoadPromise;
+  }
+
+  let diffMaskPx = null, paintedStonePx = null;
+  async function initAll() {
+    e6Manifest = await loadJson("./e6_b_spotcheck/e6_b_spotcheck_manifest.json");
+    anchorsData = await loadJson("../data/m1b_unified_anchors_audit.json");
+    const ds = e6Manifest.depthScaleM;
+
+    await Promise.all([
+      buildStaticPack("e0_patched",
+        "../layers/e0_patched_static/work_bridge_plate.png",
+        "../layers/e0_patched_static/static_rg16_id.png",
+        "./static_refs/receiver_deck.png",
+        "../layers/e0_patched_static/static_shadow_mask.png",
+        "../layers/e0_patched_static/water.png", ds),
+      buildStaticPack("e0_orig",
+        "./static_refs/orig_plate.png",
+        "./static_refs/orig_static_rg16_id.png",
+        "./static_refs/receiver_deck.png",
+        "./static_refs/orig_static_shadow_mask.png",
+        "./static_refs/orig_water.png", ds),
+      loadPixels("../layers/e0_patched_static/edit_diff_mask.png").then((x) => { diffMaskPx = x.data; }),
+      loadPixels("../layers/e0_inpaint_pack/e0_bridge_painted_stone_mask.png").then((x) => { paintedStonePx = x.data; }),
+    ]);
+
+    state.ready = true;
+    await render();
+  }
+
+  const outImg = ctx.createImageData(W, H);
+  const outBuf = outImg.data;
+
+  function drawBlockedScreen(gateInfo) {
+    ctx.fillStyle = "#0e1218";
+    ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = "#f06565";
+    ctx.lineWidth = 4;
+    ctx.strokeRect(18, 18, W - 36, H - 36);
+    ctx.fillStyle = "#f06565";
+    ctx.font = "bold 30px sans-serif";
+    ctx.fillText("建造态门控阻断：" + gateInfo.label, 64, 130);
+    ctx.fillStyle = "#dce6f2";
+    ctx.font = "20px sans-serif";
+    ctx.fillText(gateInfo.reason, 64, 185);
+    ctx.fillStyle = "#93a4b8";
+    ctx.font = "16px monospace";
+    ctx.fillText(`stateId=${gateInfo.id} | allowed=${gateInfo.allowed} | simDispatch=${gateInfo.simDispatch} | builtContentPixels=0`, 64, 232);
+  }
+
+  function compositeIntoOutBuf(sp, rois, deckPx, watPx, actors, shdFloor, zTol, useWaterBug) {
+    // 1. Exact bit-copy of static plate (guarantees 0 LSB diff when all dynamic layers are OFF!)
+    outBuf.set(sp.plateU8);
+
+    const anyDyn = state.layers.deck || state.layers.water || state.layers.ship || state.layers.worker || state.layers.crate;
+    if (!anyDyn && !useWaterBug) return;
+
+    const [sr, sg, sb] = shdFloor;
+    // 2. Deck shadow
+    if (state.layers.deck && deckPx && rois.deck) {
+      const [dx, dy, dw, dh] = rois.deck;
+      const ad = deckPx.data;
+      for (let py = 0; py < dh; py++) {
+        const y = dy + py;
+        for (let px = 0; px < dw; px++) {
+          const x = dx + px, gi = y * W + x;
+          if (!sp.deckAllowed[gi]) continue;
+          const aU8 = ad[(py * dw + px) * 4];
+          if (aU8 === 0) continue;
+          const a = aU8 / 255.0, inv = 1.0 - a, b3 = gi * 3, oi = gi * 4;
+          outBuf[oi]     = linToU8(sp.plateLin[b3]     * inv + sr * a);
+          outBuf[oi + 1] = linToU8(sp.plateLin[b3 + 1] * inv + sg * a);
+          outBuf[oi + 2] = linToU8(sp.plateLin[b3 + 2] * inv + sb * a);
+        }
+      }
+    }
+
+    // 3. Water contact layer (synced OFF if ship OFF)
+    if (state.layers.water && state.layers.ship && watPx && rois.water) {
+      const [wx, wy, ww, wh] = rois.water;
+      const wd = watPx.data;
+      for (let py = 0; py < wh; py++) {
+        const y = wy + py;
+        for (let px = 0; px < ww; px++) {
+          const x = wx + px, gi = y * W + x;
+          if (!sp.waterMask[gi]) continue;
+          const pi = (py * ww + px) * 4;
+          const aU8 = wd[pi + 3];
+          if (aU8 === 0) continue;
+          const a = aU8 / 255.0, inv = 1.0 - a, oi = gi * 4;
+          outBuf[oi]     = linToU8(U8_TO_LIN[wd[pi]]     * a + U8_TO_LIN[outBuf[oi]]     * inv);
+          outBuf[oi + 1] = linToU8(U8_TO_LIN[wd[pi + 1]] * a + U8_TO_LIN[outBuf[oi + 1]] * inv);
+          outBuf[oi + 2] = linToU8(U8_TO_LIN[wd[pi + 2]] * a + U8_TO_LIN[outBuf[oi + 2]] * inv);
+        }
+      }
+    }
+
+    // 3b. Optional Catchable Water-on-Pier Bug Demo (simulates upper-river shimmer using legacy orig_water vs patched water)
+    if (useWaterBug) {
+      const activeWaterMask = (state.plateMode === "patched") ? staticPacks.e0_orig.waterMask : sp.waterMask;
+      for (let y = 235; y < 345; y++) {
+        for (let x = 0; x < W; x++) {
+          const gi = y * W + x;
+          if (!activeWaterMask[gi]) continue;
+          const rip = (0.5 + 0.5 * Math.sin(y * 0.45 + Math.sin(x * 0.08) * 1.6)) * 0.42;
+          const inv = 1.0 - rip, oi = gi * 4;
+          outBuf[oi]     = Math.round(outBuf[oi] * inv + 110 * rip);
+          outBuf[oi + 1] = Math.round(outBuf[oi + 1] * inv + 215 * rip);
+          outBuf[oi + 2] = Math.round(outBuf[oi + 2] * inv + 225 * rip);
+        }
+      }
+    }
+
+    // 4. Front-to-back linear Rec.709 per-pixel depth compositing
+    if (!actors.length) return;
+    let ux0 = W, uy0 = H, ux1 = 0, uy1 = 0;
+    for (const a of actors) {
+      const [rx, ry, rw, rh] = a.roi;
+      if (rx < ux0) ux0 = rx; if (ry < uy0) uy0 = ry;
+      if (rx + rw > ux1) ux1 = rx + rw; if (ry + rh > uy1) uy1 = ry + rh;
+    }
+    const nAct = actors.length;
+    const hZ = [0, 0, 0], hP = [0, 0, 0], hR = [0, 0, 0], hG = [0, 0, 0], hB = [0, 0, 0], hA = [0, 0, 0];
+    for (let y = uy0; y < uy1; y++) {
+      const row = y * W;
+      for (let x = ux0; x < ux1; x++) {
+        const gi = row + x;
+        const zS = sp.depthM[gi];
+        let nh = 0;
+        for (let k = 0; k < nAct; k++) {
+          const lay = actors[k];
+          const [rx, ry, rw, rh] = lay.roi;
+          if (x < rx || x >= rx + rw || y < ry || y >= ry + rh) continue;
+          const li = (y - ry) * rw + (x - rx), l4 = li * 4;
+          const aU8 = lay.rgba[l4 + 3];
+          if (aU8 === 0) continue;
+          const zL = lay.zM[li];
+          if (zL > zS + zTol) continue;
+          hZ[nh] = zL; hP[nh] = lay.prio;
+          hR[nh] = U8_TO_LIN[lay.rgba[l4]];
+          hG[nh] = U8_TO_LIN[lay.rgba[l4 + 1]];
+          hB[nh] = U8_TO_LIN[lay.rgba[l4 + 2]];
+          hA[nh] = aU8 / 255.0;
+          nh++;
+        }
+        if (nh === 0) continue;
+        for (let i = 1; i < nh; i++) {
+          const kz = hZ[i], kp = hP[i], kr = hR[i], kg = hG[i], kb = hB[i], ka = hA[i];
+          let j = i - 1;
+          while (j >= 0 && (kz < hZ[j] || (kz === hZ[j] && kp < hP[j]))) {
+            hZ[j + 1] = hZ[j]; hP[j + 1] = hP[j]; hR[j + 1] = hR[j]; hG[j + 1] = hG[j]; hB[j + 1] = hB[j]; hA[j + 1] = hA[j];
+            j--;
+          }
+          hZ[j + 1] = kz; hP[j + 1] = kp; hR[j + 1] = kr; hG[j + 1] = kg; hB[j + 1] = kb; hA[j + 1] = ka;
+        }
+        let fr = 0, fg = 0, fb = 0, tr = 1.0;
+        for (let i = 0; i < nh; i++) {
+          const w = tr * hA[i];
+          fr += w * hR[i]; fg += w * hG[i]; fb += w * hB[i];
+          tr *= (1.0 - hA[i]);
+        }
+        const oi = gi * 4;
+        outBuf[oi]     = linToU8(fr + tr * U8_TO_LIN[outBuf[oi]]);
+        outBuf[oi + 1] = linToU8(fg + tr * U8_TO_LIN[outBuf[oi + 1]]);
+        outBuf[oi + 2] = linToU8(fb + tr * U8_TO_LIN[outBuf[oi + 2]]);
+      }
+    }
+  }
+
+  function drawOverlays(activeCam) {
+    if (state.pureMode) return;
+    if (state.overlays.diffMask && activeCam === "Cam_E0_Work" && diffMaskPx) {
+      const ov = ctx.createImageData(W, H);
+      const od = ov.data;
+      for (let i = 0; i < W * H; i++) {
+        const a = diffMaskPx[i * 4];
+        if (a > 0) {
+          od[i * 4] = 245; od[i * 4 + 1] = 75; od[i * 4 + 2] = 130; od[i * 4 + 3] = Math.round(a * 0.42);
+        }
+      }
+      const tmp = document.createElement("canvas");
+      tmp.width = W; tmp.height = H;
+      tmp.getContext("2d").putImageData(ov, 0, 0);
+      ctx.drawImage(tmp, 0, 0);
+    }
+    if (state.overlays.protectRoi && activeCam === "Cam_E0_Work") {
+      ctx.save();
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = "#48d6f0";
+      ctx.strokeRect(210, 320, 520, 420);
+      ctx.fillStyle = "#48d6f0";
+      ctx.font = "bold 14px sans-serif";
+      ctx.fillText("E4/E6 waterRoi [210,320,520,420] · 0 LSB", 218, 338);
+      ctx.strokeStyle = "#4cd98c";
+      ctx.strokeRect(595, 347, 477, 133);
+      ctx.fillStyle = "#4cd98c";
+      ctx.fillText("E6 deckRoi [595,347,477,133] · 0 LSB", 603, 365);
+      ctx.restore();
+    }
+    if (state.overlays.anchors && anchorsData) {
+      ctx.save();
+      ctx.font = "bold 12px monospace";
+      for (const a of anchorsData.anchors) {
+        const p = a.projections && a.projections[activeCam];
+        if (!p || !p.in_frame) continue;
+        const x = p.u, y = p.v;
+        const code = a.id.slice(0, 3);
+        ctx.beginPath();
+        ctx.arc(x, y, 5.5, 0, Math.PI * 2);
+        ctx.fillStyle = (code === "A10" || code === "A15") ? "#ffd24c" : "#48d6f0";
+        ctx.fill();
+        ctx.strokeStyle = "#0a0d12";
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+        const txt = `${code} (${Math.round(x)},${Math.round(y)})`;
+        const tw = ctx.measureText(txt).width + 8;
+        const lx = x + 8 + tw > W ? x - tw - 8 : x + 8;
+        const ly = y - 10 < 4 ? y + 6 : y - 10;
+        ctx.fillStyle = "rgba(10,13,18,0.82)";
+        ctx.fillRect(lx, ly, tw, 16);
+        ctx.fillStyle = (code === "A10" || code === "A15") ? "#ffe596" : "#b8f2ff";
+        ctx.fillText(txt, lx + 4, ly + 12);
+      }
+      ctx.restore();
+    }
+  }
+
+  function updateUI() {
+    document.body.classList.toggle("pure-mode", state.pureMode);
+    document.getElementById("tabE6").classList.toggle("active", state.tab === "e6_compat");
+    document.getElementById("tabRT").classList.toggle("active", state.tab === "roundtrip_old_motion");
+    document.getElementById("tabVid").classList.toggle("active", state.tab === "movies");
+
+    const isVid = state.tab === "movies";
+    canvas.style.display = isVid ? "none" : "block";
+    videoEl.style.display = isVid ? "block" : "none";
+
+    document.getElementById("grpPlate").classList.toggle("hidden", isVid);
+    document.getElementById("grpLayers").classList.toggle("hidden", isVid);
+    document.getElementById("grpE6").classList.toggle("hidden", state.tab !== "e6_compat");
+    document.getElementById("grpRT").classList.toggle("hidden", state.tab !== "roundtrip_old_motion");
+    document.getElementById("grpVid").classList.toggle("hidden", !isVid);
+
+    document.getElementById("btnPlatePatched").classList.toggle("active", state.plateMode === "patched");
+    document.getElementById("btnPlateOrig").classList.toggle("active", state.plateMode === "orig");
+    document.getElementById("btnCamE0").classList.toggle("active", state.camera === "Cam_E0_Work");
+    document.getElementById("btnCamM1").classList.toggle("active", state.camera === "Cam_M1_Lookback");
+    document.getElementById("btnWaterBug").classList.toggle("active", state.waterBugDemo);
+    document.getElementById("btnVidRT1080").classList.toggle("active", state.videoKey === "rt1080");
+    document.getElementById("btnVidRT720").classList.toggle("active", state.videoKey === "rt720");
+    document.getElementById("btnVidE61080").classList.toggle("active", state.videoKey === "e61080");
+
+    const gate = window.M1bStateGate.evaluate(state.buildState);
+    const activeCam = state.tab === "roundtrip_old_motion" ? state.camera : "Cam_E0_Work";
+    const activeF = state.tab === "roundtrip_old_motion" ? state.rtFrame : state.e6Frame;
+    document.getElementById("stMode").textContent =
+      state.tab === "e6_compat" ? "E6 成片 B 抽帧兼容核验" :
+      state.tab === "roundtrip_old_motion" ? "双镜往返同步 (M1 同版旧动作)" : "1.0× 无标记离线视频审片";
+    document.getElementById("stPlate").textContent =
+      activeCam === "Cam_M1_Lookback" ? "m1_plate.png · Cam_M1_Lookback" :
+      (state.plateMode === "patched" ? "work_bridge_plate.png · Cam_E0_Work" : "orig plate.png · Cam_E0_Work");
+    const stF = document.getElementById("stFrame");
+    stF.textContent = `f${pad3(activeF)} · ${gate.allowed ? "C13 允许" : "C01 阻断清画"} (simDispatch=${gate.simDispatch})`;
+    stF.className = "v " + (gate.allowed ? "good" : "bad");
+    document.getElementById("stEvent").textContent = `count=${state.shipmentFireCount} (${state.shipmentFired ? "f136 已单次触发" : "未触发"})`;
+    document.getElementById("stPerf").textContent = `${state.lastCompositeMs.toFixed(2)} ms/帧`;
+    document.getElementById("lblRTFrame").textContent = `f${pad3(state.rtFrame)}`;
+    document.getElementById("rngRT").value = state.rtFrame;
+  }
+
+  function setVideoSrc(key) {
+    state.videoKey = key;
+    const map = {
+      rt1080: "../movies/m1b_roundtrip_old_motion_1080p.mp4",
+      rt720: "../movies/m1b_roundtrip_old_motion_720p.mp4",
+      e61080: "../movies/m1b_e6_B_patched_work_1080p.mp4",
+    };
+    if (!videoEl.src.endsWith(map[key].slice(2))) {
+      videoEl.src = map[key];
+      videoEl.load();
+    }
+    updateUI();
+  }
+
+  async function render() {
+    updateUI();
+    if (!state.ready) return;
+    if (state.tab === "movies") {
+      setVideoSrc(state.videoKey);
+      return;
+    }
+
+    const gate = window.M1bStateGate.evaluate(state.buildState);
+    if (!gate.allowed) {
+      drawBlockedScreen(gate);
+      return;
+    }
+
+    const seq = ++state.renderSeq;
+    const t0 = performance.now();
+    const ds = e6Manifest.depthScaleM;
+    const zTol = e6Manifest.depthEpsM;
+    const shdFloor = e6Manifest.shadowFloorLin;
+
+    if (state.tab === "e6_compat") {
+      const fk = `f${pad3(state.e6Frame)}`;
+      const fm = e6Manifest.frames[fk];
+      const sp = state.plateMode === "patched" ? staticPacks.e0_patched : staticPacks.e0_orig;
+      const base = "./e6_b_spotcheck";
+      const [deckPx, watPx, sRgba, sRg16, wRgba, wRg16, cRgba, cRg16] = await Promise.all([
+        state.layers.deck ? loadPixels(`${base}/deck_A_T3_alpha_e6/${fk}.png`) : null,
+        (state.layers.water && state.layers.ship) ? loadPixels(`${base}/water_V2_rgba/${fk}.png`) : null,
+        state.layers.ship ? loadPixels(`${base}/ship_rgba/${fk}.png`) : null,
+        state.layers.ship ? loadPixels(`${base}/ship_rg16/${fk}.png`) : null,
+        state.layers.worker ? loadPixels(`${base}/worker_rgba/${fk}.png`) : null,
+        state.layers.worker ? loadPixels(`${base}/worker_rg16/${fk}.png`) : null,
+        state.layers.crate ? loadPixels(`${base}/crate_rgba/${fk}.png`) : null,
+        state.layers.crate ? loadPixels(`${base}/crate_rg16/${fk}.png`) : null,
+      ]);
+      if (seq !== state.renderSeq) return;
+      const actors = [];
+      if (sRgba && sRg16) actors.push({ prio: 2, roi: fm.rois.ship, rgba: sRgba.data, zM: getFilledDepthM(`e6s_${fk}`, sRg16, sRgba, ds) });
+      if (wRgba && wRg16) actors.push({ prio: 1, roi: fm.rois.worker, rgba: wRgba.data, zM: getFilledDepthM(`e6w_${fk}`, wRg16, wRgba, ds) });
+      if (cRgba && cRg16) actors.push({ prio: 0, roi: fm.rois.crate, rgba: cRgba.data, zM: getFilledDepthM(`e6c_${fk}`, cRg16, cRgba, ds) });
+      compositeIntoOutBuf(sp, fm.rois, deckPx, watPx, actors, shdFloor, zTol, state.waterBugDemo);
+      ctx.putImageData(outImg, 0, 0);
+      drawOverlays("Cam_E0_Work");
+    } else if (state.tab === "roundtrip_old_motion") {
+      await ensureRoundTripLoaded();
+      if (!rtAvailable) {
+        ctx.fillStyle = "#121720"; ctx.fillRect(0, 0, W, H);
+        ctx.fillStyle = "#ffd24c"; ctx.font = "22px sans-serif";
+        ctx.fillText("未检测到同级 exp_harbor_m1 目录：请切至「③ 1.0× 无标记离线视频审片」观看完整往返短片", 60, 140);
+        return;
+      }
+      const fk = `f${pad3(state.rtFrame)}`;
+      if (state.rtFrame >= 136 && !state.shipmentFired) {
+        state.shipmentFired = true;
+        state.shipmentFireCount += 1;
+      }
+      if (state.camera === "Cam_E0_Work") {
+        const sp = state.plateMode === "patched" ? staticPacks.e0_patched : staticPacks.e0_orig;
+        const fw = m1WorkMan.frames[fk];
+        const base = "../../exp_harbor_m1/replay/work_e0_layers";
+        const sf = pad3(fw.shipAssetFrame), wf = pad3(fw.workerAssetFrame), cf = pad3(fw.crateAssetFrame);
+        const [deckPx, watPx, sRgba, sRg16, wRgba, wRg16, cRgba, cRg16] = await Promise.all([
+          state.layers.deck ? loadPixels(`${base}/deck_A_T3_alpha/${fk}.png`) : null,
+          (state.layers.water && state.layers.ship) ? loadPixels(`${base}/water_V2_rgba/${fk}.png`) : null,
+          state.layers.ship ? loadPixels(`${base}/ship_rgba/f${sf}.png`) : null,
+          state.layers.ship ? loadPixels(`${base}/ship_rg16/f${sf}.png`) : null,
+          state.layers.worker ? loadPixels(`${base}/worker_rgba/f${wf}.png`) : null,
+          state.layers.worker ? loadPixels(`${base}/worker_rg16/f${wf}.png`) : null,
+          state.layers.crate ? loadPixels(`${base}/crate_rgba/f${cf}.png`) : null,
+          state.layers.crate ? loadPixels(`${base}/crate_rg16/f${cf}.png`) : null,
+        ]);
+        if (seq !== state.renderSeq) return;
+        const actors = [];
+        if (sRgba && sRg16) actors.push({ prio: 2, roi: fw.rois.ship, rgba: sRgba.data, zM: getFilledDepthM(`rts_${sf}`, sRg16, sRgba, ds) });
+        if (wRgba && wRg16) actors.push({ prio: 1, roi: fw.rois.worker, rgba: wRgba.data, zM: getFilledDepthM(`rtw_${wf}`, wRg16, wRgba, ds) });
+        if (cRgba && cRg16) actors.push({ prio: 0, roi: fw.rois.crate, rgba: cRgba.data, zM: getFilledDepthM(`rtc_${cf}`, cRg16, cRgba, ds) });
+        compositeIntoOutBuf(sp, fw.rois, deckPx, watPx, actors, shdFloor, zTol, false);
+        ctx.putImageData(outImg, 0, 0);
+        drawOverlays("Cam_E0_Work");
+      } else {
+        const sp = staticPacks.m1_lookback;
+        const fd = m1DynMan.frames[fk];
+        const rois = m1DynMan.roisTopLeftXYWH;
+        const base = "../../exp_harbor_m1/layers/m1_dynamic";
+        const sf = pad3(fd.shipAssetFrame), wf = pad3(fd.workerAssetFrame), cf = pad3(fd.crateAssetFrame);
+        const df = pad3(fd.deckShadowAssetFrame), waf = pad3(fd.waterAssetFrame);
+        const [deckPx, watPx, sRgba, sRg16, wRgba, wRg16, cRgba, cRg16] = await Promise.all([
+          state.layers.deck ? loadPixels(`${base}/deck_A_T3_alpha/f${df}.png`) : null,
+          (state.layers.water && state.layers.ship) ? loadPixels(`${base}/water_V2_rgba/f${waf}.png`) : null,
+          state.layers.ship ? loadPixels(`${base}/ship_rgba/f${sf}.png`) : null,
+          state.layers.ship ? loadPixels(`${base}/ship_rg16/f${sf}.png`) : null,
+          state.layers.worker ? loadPixels(`${base}/worker_rgba/f${wf}.png`) : null,
+          state.layers.worker ? loadPixels(`${base}/worker_rg16/f${wf}.png`) : null,
+          state.layers.crate ? loadPixels(`${base}/crate_rgba/f${cf}.png`) : null,
+          state.layers.crate ? loadPixels(`${base}/crate_rg16/f${cf}.png`) : null,
+        ]);
+        if (seq !== state.renderSeq) return;
+        const actors = [];
+        if (sRgba && sRg16) actors.push({ prio: 2, roi: rois.ship, rgba: sRgba.data, zM: getFilledDepthM(`m1s_${sf}`, sRg16, sRgba, ds) });
+        if (wRgba && wRg16) actors.push({ prio: 1, roi: rois.worker, rgba: wRgba.data, zM: getFilledDepthM(`m1w_${wf}`, wRg16, wRgba, ds) });
+        if (cRgba && cRg16) actors.push({ prio: 0, roi: rois.crate, rgba: cRgba.data, zM: getFilledDepthM(`m1c_${cf}`, cRg16, cRgba, ds) });
+        compositeIntoOutBuf(sp, rois, deckPx, watPx, actors, shdFloor, zTol, false);
+        ctx.putImageData(outImg, 0, 0);
+        drawOverlays("Cam_M1_Lookback");
+      }
+    }
+    state.lastCompositeMs = performance.now() - t0;
+    updateUI();
+  }
+
+  // Event bindings
+  document.getElementById("tabE6").onclick = () => { state.tab = "e6_compat"; state.rtPlaying = false; render(); };
+  document.getElementById("tabRT").onclick = () => { state.tab = "roundtrip_old_motion"; render(); };
+  document.getElementById("tabVid").onclick = () => { state.tab = "movies"; state.rtPlaying = false; render(); };
+  document.getElementById("btnPure").onclick = () => { state.pureMode = !state.pureMode; render(); };
+  document.getElementById("selState").onchange = (e) => { state.buildState = e.target.value; render(); };
+  document.getElementById("btnPlatePatched").onclick = () => { state.plateMode = "patched"; render(); };
+  document.getElementById("btnPlateOrig").onclick = () => { state.plateMode = "orig"; render(); };
+  document.getElementById("selE6Frame").onchange = (e) => { state.e6Frame = Number(e.target.value); render(); };
+  document.getElementById("btnWaterBug").onclick = () => { state.waterBugDemo = !state.waterBugDemo; render(); };
+  document.getElementById("btnCamE0").onclick = () => { state.camera = "Cam_E0_Work"; render(); };
+  document.getElementById("btnCamM1").onclick = () => { state.camera = "Cam_M1_Lookback"; render(); };
+  document.getElementById("rngRT").oninput = (e) => { state.rtFrame = Number(e.target.value); render(); };
+  document.getElementById("btnPlayRT").onclick = () => {
+    state.rtPlaying = !state.rtPlaying;
+    if (state.rtPlaying) tickRT();
+  };
+  document.getElementById("chkDiffMask").onchange = (e) => { state.overlays.diffMask = e.target.checked; render(); };
+  document.getElementById("chkProtectRoi").onchange = (e) => { state.overlays.protectRoi = e.target.checked; render(); };
+  document.getElementById("chkAnchors").onchange = (e) => { state.overlays.anchors = e.target.checked; render(); };
+  for (const [id, k] of [["layShip","ship"],["layWorker","worker"],["layCrate","crate"],["layDeck","deck"],["layWater","water"]]) {
+    document.getElementById(id).onchange = (e) => { state.layers[k] = e.target.checked; render(); };
+  }
+  document.getElementById("btnVidRT1080").onclick = () => setVideoSrc("rt1080");
+  document.getElementById("btnVidRT720").onclick = () => setVideoSrc("rt720");
+  document.getElementById("btnVidE61080").onclick = () => setVideoSrc("e61080");
+
+  let lastTick = 0;
+  function tickRT(ts) {
+    if (!state.rtPlaying || state.tab !== "roundtrip_old_motion") return;
+    if (!lastTick || ts - lastTick >= 41.67) {
+      lastTick = ts;
+      state.rtFrame = state.rtFrame >= 164 ? 60 : state.rtFrame + 1;
+      if (state.rtFrame === 60) state.shipmentFired = false;
+      render();
+    }
+    requestAnimationFrame(tickRT);
+  }
+
+  window.addEventListener("keydown", (e) => {
+    if (e.key === "f" || e.key === "F") { state.pureMode = !state.pureMode; render(); }
+    else if (e.key === "t" || e.key === "T") { state.plateMode = state.plateMode === "patched" ? "orig" : "patched"; render(); }
+    else if ((e.key === "c" || e.key === "C") && state.tab === "roundtrip_old_motion") {
+      state.camera = state.camera === "Cam_E0_Work" ? "Cam_M1_Lookback" : "Cam_E0_Work"; render();
+    }
+  });
+
+  // Automated QA bridge for Headless Chromium verification
+  window.__M1B_BENCH__ = {
+    getState: () => ({ ...state, rtAvailable, canvasSize: [canvas.width, canvas.height], glRenderer }),
+    setTab: async (tab) => { state.tab = tab; state.rtPlaying = false; await render(); },
+    setPlateMode: async (m) => { state.plateMode = m; await render(); },
+    setCamera: async (cam) => { state.camera = cam; await render(); },
+    setE6Frame: async (f) => { state.e6Frame = f; document.getElementById("selE6Frame").value = String(f); await render(); },
+    setRTFrame: async (f) => { state.rtFrame = f; await render(); },
+    setBuildState: async (s) => { state.buildState = s; document.getElementById("selState").value = s; await render(); },
+    setLayers: async (obj) => { Object.assign(state.layers, obj); await render(); },
+    setOverlays: async (obj) => { Object.assign(state.overlays, obj); await render(); },
+    setWaterBug: async (b) => { state.waterBugDemo = !!b; await render(); },
+    setPureMode: async (b) => { state.pureMode = !!b; await render(); },
+    setVideo: (k) => setVideoSrc(k),
+    getVideoMetrics: () => {
+      const q = videoEl.getVideoPlaybackQuality ? videoEl.getVideoPlaybackQuality() : {};
+      return {
+        src: videoEl.currentSrc,
+        readyState: videoEl.readyState,
+        width: videoEl.videoWidth,
+        height: videoEl.videoHeight,
+        duration: videoEl.duration,
+        currentTime: videoEl.currentTime,
+        totalVideoFrames: q.totalVideoFrames || 0,
+        droppedVideoFrames: q.droppedVideoFrames || 0,
+      };
+    },
+    getCanvasRgbaSample: () => {
+      const id = ctx.getImageData(0, 0, W, H).data;
+      // Return compact summary & checksum of key regions (waterRoi, deckRoi, Pier2, jetty)
+      let sumAll = 0, sumPier2 = 0, sumJetty = 0;
+      for (let i = 0; i < id.length; i += 16) sumAll += id[i];
+      for (let y = 120; y < 260; y += 2) for (let x = 860; x < 1100; x += 2) {
+        const o = (y * W + x) * 4; sumPier2 += id[o] + id[o + 1] + id[o + 2];
+      }
+      for (let y = 380; y < 480; y += 2) for (let x = 660; x < 1000; x += 2) {
+        const o = (y * W + x) * 4; sumJetty += id[o] + id[o + 1] + id[o + 2];
+      }
+      return { sumAll, sumPier2, sumJetty };
+    },
+    getCanvasDataUrl: () => canvas.toDataURL("image/png"),
+  };
+
+  initAll();
+})();
+</script>
+</body>
+</html>

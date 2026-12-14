@@ -1,0 +1,345 @@
+{
+  "schema": "starfire_m1b_e6_compat_audit_v1",
+  "e6_commit": "221eaa2eb2c922604f6b8ea26715df07c496b0e1",
+  "e6_mode": "B_E6",
+  "depth_scale_m": 0.003,
+  "depth_eps_m": 0.008,
+  "shadow_floor_lin": [
+    0.022,
+    0.017,
+    0.012
+  ],
+  "unchanged_upstream_channels": {
+    "receiver_deck.png": {
+      "source": "exp_harbor_work_art/exchange/plate_v1/receiver_deck.png",
+      "sha256": "45a9b79c0922cb181745de9cb790d9c16ed9bf44965b9efad5c44e727c109b7c",
+      "changed_px": 0
+    },
+    "fg_static_occluder_mask.png": {
+      "source": "exp_harbor_work_art/exchange/plate_v1/occlusion/fg_static_occluder_mask.png",
+      "sha256": "82a522c0f26051a66db745724c3a9c82c002cd94e41ec048db378a37149c8105",
+      "changed_px": 0
+    }
+  },
+  "updated_static_channels": {
+    "work_bridge_plate.png": "8c664d320cd928d97b67428025f27f2a62d7197bc6b3a8483bf0ceea01f106b7",
+    "edit_diff_mask.png": "45015645e07f7de76d6d37e15e2e7bb8832aff005a39d4d671f3d723ffad62ac",
+    "static_rg16_id.png": "47e1aad1fb44c69746ddee0a7b154387cf8fab7c176b235ebda4b27b50515170",
+    "water.png": "6f2c83a48bc345e593325bec6f570252a1760dcc2db5480a072a8020ca3bcea1",
+    "static_shadow_mask.png": "e2cd2ec3fbc58c7f250e1aa8ab9819b7897643dfadd196208289a571617f647c",
+    "id.png": "268b4eb9254b62f5ef3cb9b657769f7200f9ee9c3267fb742aafedd939f2c3cd",
+    "depth_m.exr": "9a1f70da8d4a83b00a34737be6c8f69c6a079688dafc4ebb1123826ea4d0886b"
+  },
+  "e6_b_layer_reuse_matrix": {
+    "worker_e6_f1_rgba_and_rg16": "DIRECT_REUSE_ZERO_RERENDER (0 px worker alpha overlap with painted_stone across all 240f; 785 px empty bbox padding only)",
+    "crate_e6_f1_and_e3_crate": "DIRECT_REUSE_ZERO_RERENDER (0 px overlap with painted_stone across all 240f)",
+    "ship_f1_rgba_and_rg16": "DIRECT_REUSE_ZERO_RERENDER (0 px overlap with painted_stone across all 93 poses; min 3D BVH clearance 9.72 m)",
+    "deck_A_T3_alpha_e6": "DIRECT_REUSE_ZERO_REBAKE (0 LSB diff in deckRoi; receiver_deck & ~static_shadow_mask byte-identical)",
+    "water_V2_rgba": "DIRECT_REUSE_ZERO_REBAKE_WITH_UPDATED_WATER_MASK (0 LSB diff in waterRoi [210,320,520,420]; updated water.png prevents any upper-river water layer from climbing onto limestone piers)"
+  },
+  "full_240f_bounds_audit": {
+    "max_worker_roi_bbox_overlap_with_painted_stone_px": 785,
+    "max_worker_alpha_overlap_with_painted_stone_px": 0,
+    "max_worker_roi_bbox_overlap_with_edit_diff_px": 3458,
+    "max_crate_roi_bbox_overlap_with_painted_stone_px": 0,
+    "max_crate_alpha_overlap_with_painted_stone_px": 0,
+    "max_ship_alpha_overlap_with_painted_stone_px": 0
+  },
+  "catchable_error_and_fix_demo": {
+    "error_name": "stale_water_mask_climbing_onto_bridge_piers",
+    "legacy_water_mask_overlap_with_painted_stone_px": 198874,
+    "synthetic_waterline_ripple_bleed_with_legacy_water_px": 27178,
+    "patched_water_mask_overlap_with_painted_stone_px": 0,
+    "synthetic_waterline_ripple_bleed_with_patched_water_px": 0,
+    "status_before_fix": "FAIL",
+    "status_after_fix": "PASS"
+  },
+  "e6_b_11_keyframe_checks": [
+    {
+      "frame": 0,
+      "phaseE6": "carry_outbound",
+      "crateUseE6B": true,
+      "fg_solid_max_diff_lsb": 0,
+      "deck_roi_max_diff_lsb": 0,
+      "water_roi_max_diff_lsb": 0,
+      "ship_opaque_max_diff_lsb": 0,
+      "worker_opaque_max_diff_lsb": 0,
+      "crate_opaque_max_diff_lsb": 0,
+      "static_occlusion_before_px": {
+        "ship": 462,
+        "worker": 1,
+        "crate": 0
+      },
+      "static_occlusion_after_px": {
+        "ship": 462,
+        "worker": 1,
+        "crate": 0
+      },
+      "static_occlusion_delta_px": {
+        "ship": 0,
+        "worker": 0,
+        "crate": 0
+      }
+    },
+    {
+      "frame": 30,
+      "phaseE6": "carry_outbound",
+      "crateUseE6B": true,
+      "fg_solid_max_diff_lsb": 0,
+      "deck_roi_max_diff_lsb": 0,
+      "water_roi_max_diff_lsb": 0,
+      "ship_opaque_max_diff_lsb": 0,
+      "worker_opaque_max_diff_lsb": 0,
+      "crate_opaque_max_diff_lsb": 0,
+      "static_occlusion_before_px": {
+        "ship": 1032,
+        "worker": 1,
+        "crate": 0
+      },
+      "static_occlusion_after_px": {
+        "ship": 1032,
+        "worker": 1,
+        "crate": 0
+      },
+      "static_occlusion_delta_px": {
+        "ship": 0,
+        "worker": 0,
+        "crate": 0
+      }
+    },
+    {
+      "frame": 60,
+      "phaseE6": "carry_outbound",
+      "crateUseE6B": true,
+      "fg_solid_max_diff_lsb": 0,
+      "deck_roi_max_diff_lsb": 0,
+      "water_roi_max_diff_lsb": 0,
+      "ship_opaque_max_diff_lsb": 0,
+      "worker_opaque_max_diff_lsb": 0,
+      "crate_opaque_max_diff_lsb": 0,
+      "static_occlusion_before_px": {
+        "ship": 1404,
+        "worker": 1,
+        "crate": 0
+      },
+      "static_occlusion_after_px": {
+        "ship": 1404,
+        "worker": 1,
+        "crate": 0
+      },
+      "static_occlusion_delta_px": {
+        "ship": 0,
+        "worker": 0,
+        "crate": 0
+      }
+    },
+    {
+      "frame": 92,
+      "phaseE6": "carry_outbound",
+      "crateUseE6B": true,
+      "fg_solid_max_diff_lsb": 0,
+      "deck_roi_max_diff_lsb": 0,
+      "water_roi_max_diff_lsb": 0,
+      "ship_opaque_max_diff_lsb": 0,
+      "worker_opaque_max_diff_lsb": 0,
+      "crate_opaque_max_diff_lsb": 0,
+      "static_occlusion_before_px": {
+        "ship": 1554,
+        "worker": 0,
+        "crate": 0
+      },
+      "static_occlusion_after_px": {
+        "ship": 1554,
+        "worker": 0,
+        "crate": 0
+      },
+      "static_occlusion_delta_px": {
+        "ship": 0,
+        "worker": 0,
+        "crate": 0
+      }
+    },
+    {
+      "frame": 111,
+      "phaseE6": "anticipation_dip",
+      "crateUseE6B": true,
+      "fg_solid_max_diff_lsb": 0,
+      "deck_roi_max_diff_lsb": 0,
+      "water_roi_max_diff_lsb": 0,
+      "ship_opaque_max_diff_lsb": 0,
+      "worker_opaque_max_diff_lsb": 0,
+      "crate_opaque_max_diff_lsb": 0,
+      "static_occlusion_before_px": {
+        "ship": 1554,
+        "worker": 3,
+        "crate": 0
+      },
+      "static_occlusion_after_px": {
+        "ship": 1554,
+        "worker": 3,
+        "crate": 0
+      },
+      "static_occlusion_delta_px": {
+        "ship": 0,
+        "worker": 0,
+        "crate": 0
+      }
+    },
+    {
+      "frame": 120,
+      "phaseE6": "over_gunwale_flight",
+      "crateUseE6B": false,
+      "fg_solid_max_diff_lsb": 0,
+      "deck_roi_max_diff_lsb": 0,
+      "water_roi_max_diff_lsb": 0,
+      "ship_opaque_max_diff_lsb": 0,
+      "worker_opaque_max_diff_lsb": 0,
+      "crate_opaque_max_diff_lsb": 0,
+      "static_occlusion_before_px": {
+        "ship": 1554,
+        "worker": 1,
+        "crate": 0
+      },
+      "static_occlusion_after_px": {
+        "ship": 1554,
+        "worker": 1,
+        "crate": 0
+      },
+      "static_occlusion_delta_px": {
+        "ship": 0,
+        "worker": 0,
+        "crate": 0
+      }
+    },
+    {
+      "frame": 130,
+      "phaseE6": "over_gunwale_flight",
+      "crateUseE6B": false,
+      "fg_solid_max_diff_lsb": 0,
+      "deck_roi_max_diff_lsb": 0,
+      "water_roi_max_diff_lsb": 0,
+      "ship_opaque_max_diff_lsb": 0,
+      "worker_opaque_max_diff_lsb": 0,
+      "crate_opaque_max_diff_lsb": 0,
+      "static_occlusion_before_px": {
+        "ship": 1554,
+        "worker": 1,
+        "crate": 0
+      },
+      "static_occlusion_after_px": {
+        "ship": 1554,
+        "worker": 1,
+        "crate": 0
+      },
+      "static_occlusion_delta_px": {
+        "ship": 0,
+        "worker": 0,
+        "crate": 0
+      }
+    },
+    {
+      "frame": 136,
+      "phaseE6": "landed_followthrough",
+      "crateUseE6B": false,
+      "fg_solid_max_diff_lsb": 0,
+      "deck_roi_max_diff_lsb": 0,
+      "water_roi_max_diff_lsb": 0,
+      "ship_opaque_max_diff_lsb": 0,
+      "worker_opaque_max_diff_lsb": 0,
+      "crate_opaque_max_diff_lsb": 0,
+      "static_occlusion_before_px": {
+        "ship": 1554,
+        "worker": 3,
+        "crate": 43
+      },
+      "static_occlusion_after_px": {
+        "ship": 1554,
+        "worker": 3,
+        "crate": 43
+      },
+      "static_occlusion_delta_px": {
+        "ship": 0,
+        "worker": 0,
+        "crate": 0
+      }
+    },
+    {
+      "frame": 156,
+      "phaseE6": "empty_return",
+      "crateUseE6B": false,
+      "fg_solid_max_diff_lsb": 0,
+      "deck_roi_max_diff_lsb": 0,
+      "water_roi_max_diff_lsb": 0,
+      "ship_opaque_max_diff_lsb": 0,
+      "worker_opaque_max_diff_lsb": 0,
+      "crate_opaque_max_diff_lsb": 0,
+      "static_occlusion_before_px": {
+        "ship": 1554,
+        "worker": 3,
+        "crate": 43
+      },
+      "static_occlusion_after_px": {
+        "ship": 1554,
+        "worker": 3,
+        "crate": 43
+      },
+      "static_occlusion_delta_px": {
+        "ship": 0,
+        "worker": 0,
+        "crate": 0
+      }
+    },
+    {
+      "frame": 204,
+      "phaseE6": "empty_return",
+      "crateUseE6B": false,
+      "fg_solid_max_diff_lsb": 0,
+      "deck_roi_max_diff_lsb": 0,
+      "water_roi_max_diff_lsb": 0,
+      "ship_opaque_max_diff_lsb": 0,
+      "worker_opaque_max_diff_lsb": 0,
+      "crate_opaque_max_diff_lsb": 0,
+      "static_occlusion_before_px": {
+        "ship": 1554,
+        "worker": 1,
+        "crate": 43
+      },
+      "static_occlusion_after_px": {
+        "ship": 1554,
+        "worker": 1,
+        "crate": 43
+      },
+      "static_occlusion_delta_px": {
+        "ship": 0,
+        "worker": 0,
+        "crate": 0
+      }
+    },
+    {
+      "frame": 239,
+      "phaseE6": "return_settle",
+      "crateUseE6B": false,
+      "fg_solid_max_diff_lsb": 0,
+      "deck_roi_max_diff_lsb": 0,
+      "water_roi_max_diff_lsb": 0,
+      "ship_opaque_max_diff_lsb": 0,
+      "worker_opaque_max_diff_lsb": 0,
+      "crate_opaque_max_diff_lsb": 0,
+      "static_occlusion_before_px": {
+        "ship": 1554,
+        "worker": 0,
+        "crate": 43
+      },
+      "static_occlusion_after_px": {
+        "ship": 1554,
+        "worker": 0,
+        "crate": 43
+      },
+      "static_occlusion_delta_px": {
+        "ship": 0,
+        "worker": 0,
+        "crate": 0
+      }
+    }
+  ]
+}

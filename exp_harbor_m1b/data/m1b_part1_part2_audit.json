@@ -1,0 +1,1190 @@
+{
+  "schema": "starfire_m1b_part1_part2_forensic_audit_v1",
+  "generated_at_utc": "2026-12-14T15:09:37.430520+00:00",
+  "elapsed_s": 135.11,
+  "part1_camera_verification": {
+    "blend_Cam_M1_loc": [
+      -36.5,
+      75.5,
+      14.8
+    ],
+    "frozen_json_Cam_M1_loc": [
+      -36.5,
+      75.5,
+      14.8
+    ],
+    "loc_diff_m": 0.0,
+    "matrix_max_diff": 0.0,
+    "m1_live_vs_frozen_depth_exr_max_diff_m": 0.0,
+    "m1_live_vs_frozen_id_mismatch_px": 0,
+    "blend_Cam_E0_loc": [
+      -24.5,
+      90.0,
+      10.8
+    ],
+    "plate_v1_Cam_E0_loc": [
+      -24.5,
+      90.0,
+      10.8
+    ],
+    "e0_loc_diff_m": 0.0,
+    "conclusion": "All frozen M1 lookback_m1_v1 JSONs, static channels (depth_m.exr/id.png/m1_plate.png), and 109f dynamic layers were rendered with (-36.5, 75.5, 14.8). ONLY M1's step1_topdown_map_and_anchors.py hardcoded label strings [-34.5,81.5,12.7] and M1's hand-copied REPORT.md table rows A05-A15 contained stale numbers."
+  },
+  "part1_refined_brazier_peaks_world": [
+    {
+      "name": "B1_LeftFront_Refined",
+      "top_xyz": [
+        -19.21,
+        131.759,
+        15.18
+      ],
+      "n_top_verts": 7
+    },
+    {
+      "name": "B2_LeftBack_Refined",
+      "top_xyz": [
+        -17.383,
+        137.827,
+        15.08
+      ],
+      "n_top_verts": 3
+    },
+    {
+      "name": "B3_RightFront_Refined",
+      "top_xyz": [
+        0.537,
+        125.216,
+        14.824
+      ],
+      "n_top_verts": 11
+    },
+    {
+      "name": "B4_RightBack_Refined",
+      "top_xyz": [
+        -0.582,
+        126.623,
+        13.487
+      ],
+      "n_top_verts": 1
+    }
+  ],
+  "part1_a15_forensic": {
+    "frozen_json_xyz": [
+      -8.31,
+      311.0,
+      18.25
+    ],
+    "frozen_dist_to_citadel_m": 1.6519,
+    "frozen_nearest_citadel_xyz": [
+      -8.31,
+      311.0,
+      19.902
+    ],
+    "old_report_typo_xyz": [
+      -19.5,
+      285.0,
+      20.5
+    ],
+    "old_report_dist_to_citadel_m": 4.7523,
+    "old_report_nearest_citadel_xyz": [
+      -19.5,
+      285.0,
+      15.748
+    ],
+    "proj_frozen_in_Cam_L2": {
+      "u": 629.59,
+      "v": 238.53,
+      "z_cam_m": 310.93,
+      "in_frame": true
+    },
+    "proj_frozen_in_Cam_M1": {
+      "u": 212.16,
+      "v": 182.63,
+      "z_cam_m": 221.599,
+      "in_frame": true
+    },
+    "proj_typo_in_Cam_L2": {
+      "u": 564.19,
+      "v": 238.46,
+      "z_cam_m": 284.933,
+      "in_frame": true
+    },
+    "proj_typo_in_Cam_M1": {
+      "u": 153.91,
+      "v": 164.28,
+      "z_cam_m": 193.276,
+      "in_frame": true
+    }
+  },
+  "part1_anchors_3d_audit": [
+    {
+      "id": "A01_P0_Top",
+      "name": "近岸靠泊桩 #0 桩顶",
+      "role": "primary",
+      "world_xyz": [
+        -15.8004,
+        112.634,
+        2.0758
+      ],
+      "nearest_mesh": "E0_Near_Piles",
+      "nearest_mesh_id": 25,
+      "dist_to_nearest_mesh_m": 0.0,
+      "nearest_surface_xyz": [
+        -15.8,
+        112.634,
+        2.076
+      ],
+      "proj_Cam_M1_Lookback": {
+        "u": 740.96,
+        "v": 586.46,
+        "z_cam_m": 43.76,
+        "in_frame": true
+      },
+      "m1_zbuf_at_uv_m": 43.813,
+      "m1_id_at_uv": 25,
+      "m1_z_proj_minus_zbuf_m": -0.053,
+      "proj_Cam_E0_Work": {
+        "u": 615.57,
+        "v": 370.69,
+        "z_cam_m": 25.75,
+        "in_frame": true
+      }
+    },
+    {
+      "id": "A02_P0_Water",
+      "name": "近岸靠泊桩 #0 入水点",
+      "role": "primary",
+      "world_xyz": [
+        -15.8004,
+        112.634,
+        0.0
+      ],
+      "nearest_mesh": "M1_Water_Plane",
+      "nearest_mesh_id": 2,
+      "dist_to_nearest_mesh_m": 0.0,
+      "nearest_surface_xyz": [
+        -15.8,
+        112.634,
+        0.0
+      ],
+      "proj_Cam_M1_Lookback": {
+        "u": 740.53,
+        "v": 646.22,
+        "z_cam_m": 44.03,
+        "in_frame": true
+      },
+      "m1_zbuf_at_uv_m": 43.829,
+      "m1_id_at_uv": 25,
+      "m1_z_proj_minus_zbuf_m": 0.201,
+      "proj_Cam_E0_Work": {
+        "u": 617.08,
+        "v": 467.14,
+        "z_cam_m": 26.46,
+        "in_frame": true
+      }
+    },
+    {
+      "id": "A03_Jetty_NW",
+      "name": "栈桥外端近角 (NW)",
+      "role": "primary",
+      "world_xyz": [
+        -16.1424,
+        112.9734,
+        1.5
+      ],
+      "nearest_mesh": "E0_Jetty_Fascia",
+      "nearest_mesh_id": 24,
+      "dist_to_nearest_mesh_m": 0.015,
+      "nearest_surface_xyz": [
+        -16.142,
+        112.973,
+        1.485
+      ],
+      "proj_Cam_M1_Lookback": {
+        "u": 727.05,
+        "v": 601.72,
+        "z_cam_m": 43.99,
+        "in_frame": true
+      },
+      "m1_zbuf_at_uv_m": 48.916,
+      "m1_id_at_uv": 2,
+      "m1_z_proj_minus_zbuf_m": -4.926,
+      "proj_Cam_E0_Work": {
+        "u": 593.86,
+        "v": 394.86,
+        "z_cam_m": 26.11,
+        "in_frame": true
+      }
+    },
+    {
+      "id": "A04_Jetty_NE",
+      "name": "栈桥外端远角 (NE)",
+      "role": "primary",
+      "world_xyz": [
+        -13.6878,
+        114.6248,
+        1.5
+      ],
+      "nearest_mesh": "E0_Jetty_Fascia",
+      "nearest_mesh_id": 24,
+      "dist_to_nearest_mesh_m": 0.015,
+      "nearest_surface_xyz": [
+        -13.688,
+        114.625,
+        1.485
+      ],
+      "proj_Cam_M1_Lookback": {
+        "u": 765.64,
+        "v": 579.98,
+        "z_cam_m": 46.53,
+        "in_frame": true
+      },
+      "m1_zbuf_at_uv_m": 46.242,
+      "m1_id_at_uv": 26,
+      "m1_z_proj_minus_zbuf_m": 0.288,
+      "proj_Cam_E0_Work": {
+        "u": 673.13,
+        "v": 354.01,
+        "z_cam_m": 28.45,
+        "in_frame": true
+      }
+    },
+    {
+      "id": "A05_P2_Water_Holdout",
+      "name": "【核验点】近桩 #2 入水点",
+      "role": "held_out_validation",
+      "world_xyz": [
+        -12.4161,
+        109.1023,
+        0.0
+      ],
+      "nearest_mesh": "M1_Water_Plane",
+      "nearest_mesh_id": 2,
+      "dist_to_nearest_mesh_m": 0.0,
+      "nearest_surface_xyz": [
+        -12.416,
+        109.102,
+        0.0
+      ],
+      "proj_Cam_M1_Lookback": {
+        "u": 884.85,
+        "v": 663.75,
+        "z_cam_m": 42.36,
+        "in_frame": true
+      },
+      "m1_zbuf_at_uv_m": 42.169,
+      "m1_id_at_uv": 25,
+      "m1_z_proj_minus_zbuf_m": 0.191,
+      "proj_Cam_E0_Work": {
+        "u": 852.15,
+        "v": 507.72,
+        "z_cam_m": 24.7,
+        "in_frame": true
+      }
+    },
+    {
+      "id": "A06_Lamp_Base",
+      "name": "岸边灯柱底座",
+      "role": "primary",
+      "world_xyz": [
+        -7.5148,
+        105.8885,
+        1.5
+      ],
+      "nearest_mesh": "M1_Shore_Quay",
+      "nearest_mesh_id": 21,
+      "dist_to_nearest_mesh_m": 0.035,
+      "nearest_surface_xyz": [
+        -7.515,
+        105.888,
+        1.465
+      ],
+      "proj_Cam_M1_Lookback": {
+        "u": 1073.03,
+        "v": 626.37,
+        "z_cam_m": 41.43,
+        "in_frame": true
+      },
+      "m1_zbuf_at_uv_m": 41.345,
+      "m1_id_at_uv": 27,
+      "m1_z_proj_minus_zbuf_m": 0.085,
+      "proj_Cam_E0_Work": {
+        "u": 1187.93,
+        "v": 455.55,
+        "z_cam_m": 23.26,
+        "in_frame": true
+      }
+    },
+    {
+      "id": "A07_Arch1_Crown",
+      "name": "三拱桥·左孔 (Arch 1) 拱顶",
+      "role": "primary",
+      "world_xyz": [
+        -24.63,
+        135.14,
+        8.35
+      ],
+      "nearest_mesh": "M1_Bridge_Body_Arches",
+      "nearest_mesh_id": 7,
+      "dist_to_nearest_mesh_m": 0.2591,
+      "nearest_surface_xyz": [
+        -24.713,
+        135.164,
+        8.594
+      ],
+      "proj_Cam_M1_Lookback": {
+        "u": 329.59,
+        "v": 346.92,
+        "z_cam_m": 59.14,
+        "in_frame": true
+      },
+      "m1_zbuf_at_uv_m": 135.632,
+      "m1_id_at_uv": 2,
+      "m1_z_proj_minus_zbuf_m": -76.492,
+      "proj_Cam_E0_Work": {
+        "u": 70.99,
+        "v": -14.79,
+        "z_cam_m": 39.63,
+        "in_frame": false
+      }
+    },
+    {
+      "id": "A08_Arch2_Crown",
+      "name": "三拱桥·主孔 (Arch 2) 拱顶",
+      "role": "primary",
+      "world_xyz": [
+        -10.67,
+        127.56,
+        9.8
+      ],
+      "nearest_mesh": "M1_Bridge_Body_Arches",
+      "nearest_mesh_id": 7,
+      "dist_to_nearest_mesh_m": 0.605,
+      "nearest_surface_xyz": [
+        -10.827,
+        127.606,
+        10.383
+      ],
+      "proj_Cam_M1_Lookback": {
+        "u": 680.34,
+        "v": 316.28,
+        "z_cam_m": 58.27,
+        "in_frame": true
+      },
+      "m1_zbuf_at_uv_m": 103.536,
+      "m1_id_at_uv": 11,
+      "m1_z_proj_minus_zbuf_m": -45.266,
+      "proj_Cam_E0_Work": {
+        "u": 589.22,
+        "v": -64.06,
+        "z_cam_m": 37.86,
+        "in_frame": false
+      }
+    },
+    {
+      "id": "A09_Arch3_Crown",
+      "name": "三拱桥·右孔 (Arch 3) 拱顶",
+      "role": "primary",
+      "world_xyz": [
+        4.4,
+        116.16,
+        7.77
+      ],
+      "nearest_mesh": "M1_Bridge_Body_Arches",
+      "nearest_mesh_id": 7,
+      "dist_to_nearest_mesh_m": 0.4078,
+      "nearest_surface_xyz": [
+        4.316,
+        116.184,
+        8.168
+      ],
+      "proj_Cam_M1_Lookback": {
+        "u": 1122.0,
+        "v": 371.88,
+        "z_cam_m": 54.93,
+        "in_frame": true
+      },
+      "m1_zbuf_at_uv_m": 115.549,
+      "m1_id_at_uv": 2,
+      "m1_z_proj_minus_zbuf_m": -60.619,
+      "proj_Cam_E0_Work": {
+        "u": 1278.48,
+        "v": 21.66,
+        "z_cam_m": 34.43,
+        "in_frame": true
+      }
+    },
+    {
+      "id": "A10_Pier2_Water",
+      "name": "三拱桥·右主墩 (Pier 2) 迎水脚",
+      "role": "primary",
+      "world_xyz": [
+        -1.5,
+        121.3,
+        0.0
+      ],
+      "nearest_mesh": "M1_Water_Plane",
+      "nearest_mesh_id": 2,
+      "dist_to_nearest_mesh_m": 0.0,
+      "nearest_surface_xyz": [
+        -1.5,
+        121.3,
+        0.0
+      ],
+      "proj_Cam_M1_Lookback": {
+        "u": 928.02,
+        "v": 539.71,
+        "z_cam_m": 57.97,
+        "in_frame": true
+      },
+      "m1_zbuf_at_uv_m": 55.991,
+      "m1_id_at_uv": 7,
+      "m1_z_proj_minus_zbuf_m": 1.979,
+      "proj_Cam_E0_Work": {
+        "u": 954.99,
+        "v": 281.6,
+        "z_cam_m": 39.3,
+        "in_frame": true
+      }
+    },
+    {
+      "id": "A11_Brazier_B3",
+      "name": "三拱桥·前右火盆 (B3) 盆顶",
+      "role": "primary",
+      "world_xyz": [
+        -1.25,
+        124.02,
+        12.01
+      ],
+      "nearest_mesh": "M1_Bridge_Body_Arches",
+      "nearest_mesh_id": 7,
+      "dist_to_nearest_mesh_m": 0.3477,
+      "nearest_surface_xyz": [
+        -1.22,
+        124.011,
+        12.356
+      ],
+      "proj_Cam_M1_Lookback": {
+        "u": 902.45,
+        "v": 265.58,
+        "z_cam_m": 58.91,
+        "in_frame": true
+      },
+      "m1_zbuf_at_uv_m": 54.654,
+      "m1_id_at_uv": 7,
+      "m1_z_proj_minus_zbuf_m": 4.256,
+      "proj_Cam_E0_Work": {
+        "u": 937.84,
+        "v": -145.59,
+        "z_cam_m": 37.6,
+        "in_frame": false
+      }
+    },
+    {
+      "id": "A12_Brazier_B1_Holdout",
+      "name": "【核验点】三拱桥·前左火盆 (B1) 盆顶",
+      "role": "held_out_validation",
+      "world_xyz": [
+        -20.08,
+        135.38,
+        12.61
+      ],
+      "nearest_mesh": "L2_Bridge_Parapet_Braziers",
+      "nearest_mesh_id": 9,
+      "dist_to_nearest_mesh_m": 0.0896,
+      "nearest_surface_xyz": [
+        -20.08,
+        135.29,
+        12.61
+      ],
+      "proj_Cam_M1_Lookback": {
+        "u": 424.42,
+        "v": 250.66,
+        "z_cam_m": 60.77,
+        "in_frame": true
+      },
+      "m1_zbuf_at_uv_m": 57.276,
+      "m1_id_at_uv": 9,
+      "m1_z_proj_minus_zbuf_m": 3.494,
+      "proj_Cam_E0_Work": {
+        "u": 210.56,
+        "v": -163.64,
+        "z_cam_m": 40.08,
+        "in_frame": false
+      }
+    },
+    {
+      "id": "A13_SunTemple_Apex",
+      "name": "山顶太阳神殿金顶顶点",
+      "role": "primary",
+      "world_xyz": [
+        -5.29,
+        369.5,
+        53.03
+      ],
+      "nearest_mesh": "L2_Wonder_SunTemple",
+      "nearest_mesh_id": 8,
+      "dist_to_nearest_mesh_m": 0.0021,
+      "nearest_surface_xyz": [
+        -5.29,
+        369.5,
+        53.032
+      ],
+      "proj_Cam_M1_Lookback": {
+        "u": 184.31,
+        "v": 16.8,
+        "z_cam_m": 270.43,
+        "in_frame": true
+      },
+      "m1_zbuf_at_uv_m": 269.266,
+      "m1_id_at_uv": 8,
+      "m1_z_proj_minus_zbuf_m": 1.164,
+      "proj_Cam_E0_Work": {
+        "u": 142.34,
+        "v": -352.82,
+        "z_cam_m": 233.18,
+        "in_frame": false
+      }
+    },
+    {
+      "id": "A14_Beacon_Top",
+      "name": "右岸烽火塔顶角",
+      "role": "primary",
+      "world_xyz": [
+        54.6,
+        205.5,
+        17.17
+      ],
+      "nearest_mesh": "M1_Beacon_Watchtower",
+      "nearest_mesh_id": 10,
+      "dist_to_nearest_mesh_m": 1.192,
+      "nearest_surface_xyz": [
+        54.6,
+        205.5,
+        15.978
+      ],
+      "proj_Cam_M1_Lookback": {
+        "u": 881.22,
+        "v": 183.01,
+        "z_cam_m": 155.09,
+        "in_frame": true
+      },
+      "m1_zbuf_at_uv_m": 10000000000.0,
+      "m1_id_at_uv": 0,
+      "m1_z_proj_minus_zbuf_m": -9999999844.91,
+      "proj_Cam_E0_Work": {
+        "u": 940.89,
+        "v": -170.63,
+        "z_cam_m": 126.95,
+        "in_frame": false
+      }
+    },
+    {
+      "id": "A15_Citadel_Gate_Holdout",
+      "name": "【核验点】卫城中门过梁中心",
+      "role": "held_out_validation",
+      "world_xyz": [
+        -8.31,
+        311.0,
+        18.25
+      ],
+      "nearest_mesh": "L2_Citadel_Acropolis",
+      "nearest_mesh_id": 5,
+      "dist_to_nearest_mesh_m": 1.6519,
+      "nearest_surface_xyz": [
+        -8.31,
+        311.0,
+        19.902
+      ],
+      "proj_Cam_M1_Lookback": {
+        "u": 212.16,
+        "v": 182.63,
+        "z_cam_m": 221.6,
+        "in_frame": true
+      },
+      "m1_zbuf_at_uv_m": 216.89,
+      "m1_id_at_uv": 5,
+      "m1_z_proj_minus_zbuf_m": 4.71,
+      "proj_Cam_E0_Work": {
+        "u": 173.92,
+        "v": -154.34,
+        "z_cam_m": 193.67,
+        "in_frame": false
+      }
+    }
+  ],
+  "part2_e0_visibility_breakdown": {
+    "id_counts_Cam_E0_Work": {
+      "1": 4466,
+      "2": 596521,
+      "6": 868,
+      "7": 175924,
+      "11": 21446,
+      "21": 167273,
+      "23": 23981,
+      "24": 5776,
+      "25": 5651,
+      "26": 1530,
+      "27": 12628
+    },
+    "bridge_raw_in_frame": {
+      "px": 185339,
+      "pct_frame": 18.241,
+      "bbox_xyxy": [
+        0,
+        0,
+        1343,
+        323
+      ],
+      "world_x_range": [
+        -27.95,
+        9.72
+      ],
+      "world_y_range": [
+        106.8,
+        142.79
+      ],
+      "world_z_range": [
+        -0.0,
+        8.39
+      ]
+    },
+    "bridge_visible_total": {
+      "px": 175924,
+      "pct_frame": 17.314,
+      "bbox_xyxy": [
+        0,
+        0,
+        1343,
+        307
+      ],
+      "world_x_range": [
+        -27.95,
+        9.72
+      ],
+      "world_y_range": [
+        114.76,
+        142.79
+      ],
+      "world_z_range": [
+        0.0,
+        8.39
+      ]
+    },
+    "bridge_occluded_by_fg": {
+      "px": 9415,
+      "pct_frame": 0.927,
+      "bbox_xyxy": [
+        0,
+        208,
+        1343,
+        323
+      ],
+      "world_x_range": [
+        -27.94,
+        9.68
+      ],
+      "world_y_range": [
+        106.8,
+        142.67
+      ],
+      "world_z_range": [
+        -0.0,
+        3.76
+      ]
+    },
+    "bridge_pier1_left_vis": {
+      "px": 67497,
+      "pct_frame": 6.643,
+      "bbox_xyxy": [
+        0,
+        0,
+        448,
+        272
+      ],
+      "world_x_range": [
+        -27.95,
+        -14.77
+      ],
+      "world_y_range": [
+        127.77,
+        142.79
+      ],
+      "world_z_range": [
+        0.0,
+        8.12
+      ]
+    },
+    "bridge_pier2_right_vis": {
+      "px": 92970,
+      "pct_frame": 9.15,
+      "bbox_xyxy": [
+        815,
+        0,
+        1343,
+        307
+      ],
+      "world_x_range": [
+        -5.12,
+        5.99
+      ],
+      "world_y_range": [
+        114.76,
+        127.94
+      ],
+      "world_z_range": [
+        0.0,
+        8.39
+      ]
+    },
+    "bridge_right_abutment_vis": {
+      "px": 15457,
+      "pct_frame": 1.521,
+      "bbox_xyxy": [
+        1268,
+        5,
+        1343,
+        277
+      ],
+      "world_x_range": [
+        6.0,
+        9.72
+      ],
+      "world_y_range": [
+        115.65,
+        120.42
+      ],
+      "world_z_range": [
+        0.0,
+        8.15
+      ]
+    },
+    "inner_harbor_behind_arch2_vis": {
+      "px": 21446,
+      "pct_frame": 2.111,
+      "bbox_xyxy": [
+        542,
+        0,
+        845,
+        101
+      ],
+      "world_x_range": [
+        2.3,
+        21.3
+      ],
+      "world_y_range": [
+        153.49,
+        174.63
+      ],
+      "world_z_range": [
+        0.0,
+        5.56
+      ]
+    },
+    "left_cliff_and_far_terrain_vis": {
+      "px": 4466,
+      "pct_frame": 0.44,
+      "bbox_xyxy": [
+        79,
+        0,
+        1291,
+        178
+      ],
+      "world_x_range": [
+        -24.55,
+        74.25
+      ],
+      "world_y_range": [
+        128.78,
+        241.72
+      ],
+      "world_z_range": [
+        0.0,
+        1.63
+      ]
+    },
+    "all_missing_from_plate_vis": {
+      "px": 201836,
+      "pct_frame": 19.864,
+      "bbox_xyxy": [
+        0,
+        0,
+        1343,
+        307
+      ],
+      "world_x_range": [
+        -27.95,
+        74.25
+      ],
+      "world_y_range": [
+        114.76,
+        241.72
+      ],
+      "world_z_range": [
+        0.0,
+        8.39
+      ]
+    },
+    "bridge_cast_shadow_on_water": {
+      "px": 69315,
+      "pct_frame": 6.822,
+      "bbox_xyxy": [
+        32,
+        11,
+        1296,
+        399
+      ],
+      "world_x_range": [
+        -27.02,
+        62.75
+      ],
+      "world_y_range": [
+        112.04,
+        240.59
+      ],
+      "world_z_range": [
+        -0.0,
+        -0.0
+      ]
+    },
+    "e0_water_remaining": {
+      "px": 596521,
+      "pct_frame": 58.709,
+      "bbox_xyxy": [
+        0,
+        11,
+        1296,
+        755
+      ],
+      "world_x_range": [
+        -27.94,
+        73.08
+      ],
+      "world_y_range": [
+        103.04,
+        240.59
+      ],
+      "world_z_range": [
+        -0.0,
+        0.0
+      ]
+    },
+    "e0_water_lost_to_missing_structures_px": 201836
+  },
+  "part2_ship_3d_clearance_f000_f092": {
+    "aabb_pruning_min_dist_by_object_m": {
+      "E0_Far_Piles": 0.0,
+      "E0_Jetty_Deck": 0.0,
+      "E0_Jetty_Fascia": 0.0,
+      "E0_Near_Piles": 0.0,
+      "L2_Terrain_Wild": 0.0,
+      "M1_Bridge_Body_Arches": 0.0,
+      "M1_Shore_Quay": 0.0,
+      "L2_Bridge_Parapet_Braziers": 0.859,
+      "E0_Occluder_Props": 2.044,
+      "M1_LeftBank_AbutmentCliff": 8.975,
+      "M1_Inner_Peninsula_Harbor": 35.973,
+      "M1_RightBank_Village": 39.579,
+      "L2_Foundry_Furnaces": 43.733,
+      "L2_Farm_Terraces": 84.498,
+      "M1_Beacon_Watchtower": 100.439,
+      "L2_Citadel_Acropolis": 147.559,
+      "L2_Quarry_Cliff": 164.391,
+      "L2_Wonder_SunTemple": 214.859
+    },
+    "exact_bvh_ship_vs_bridge_worst_f000_f092": {
+      "min_dist_m": 9.7171,
+      "worst_frame": 0,
+      "ship_vertex_xyz": [
+        -13.284,
+        118.417,
+        1.468
+      ],
+      "bridge_surface_xyz": [
+        -3.795,
+        120.505,
+        1.597
+      ],
+      "any_3d_overlap_pairs": 0
+    },
+    "keyframe_clearances": [
+      {
+        "frame": 0,
+        "min_dist_hull_to_bridge_m": 9.717,
+        "min_dist_mast_to_bridge_m": 9.87,
+        "min_dist_overall_m": 9.717,
+        "overlap_triangle_pairs": 0,
+        "closest_ship_xyz": [
+          -13.284,
+          118.417,
+          1.468
+        ],
+        "closest_bridge_xyz": [
+          -3.795,
+          120.505,
+          1.597
+        ]
+      },
+      {
+        "frame": 30,
+        "min_dist_hull_to_bridge_m": 10.313,
+        "min_dist_mast_to_bridge_m": 10.472,
+        "min_dist_overall_m": 10.313,
+        "overlap_triangle_pairs": 0,
+        "closest_ship_xyz": [
+          -13.596,
+          117.312,
+          1.146
+        ],
+        "closest_bridge_xyz": [
+          -3.79,
+          120.501,
+          1.268
+        ]
+      },
+      {
+        "frame": 60,
+        "min_dist_hull_to_bridge_m": 10.718,
+        "min_dist_mast_to_bridge_m": 10.88,
+        "min_dist_overall_m": 10.718,
+        "overlap_triangle_pairs": 0,
+        "closest_ship_xyz": [
+          -13.787,
+          116.641,
+          1.146
+        ],
+        "closest_bridge_xyz": [
+          -3.79,
+          120.501,
+          1.264
+        ]
+      },
+      {
+        "frame": 75,
+        "min_dist_hull_to_bridge_m": 10.826,
+        "min_dist_mast_to_bridge_m": 10.99,
+        "min_dist_overall_m": 10.826,
+        "overlap_triangle_pairs": 0,
+        "closest_ship_xyz": [
+          -13.837,
+          116.469,
+          1.146
+        ],
+        "closest_bridge_xyz": [
+          -3.79,
+          120.501,
+          1.262
+        ]
+      },
+      {
+        "frame": 92,
+        "min_dist_hull_to_bridge_m": 10.867,
+        "min_dist_mast_to_bridge_m": 11.031,
+        "min_dist_overall_m": 10.867,
+        "overlap_triangle_pairs": 0,
+        "closest_ship_xyz": [
+          -13.855,
+          116.405,
+          1.146
+        ],
+        "closest_bridge_xyz": [
+          -3.79,
+          120.501,
+          1.262
+        ]
+      }
+    ],
+    "physical_collision_detected": false
+  },
+  "part2_screen_depth_ordering_Cam_E0_Work": {
+    "f000": {
+      "ship_total_px": 30563,
+      "ship_vs_bridge": {
+        "screen_overlap_px": 0,
+        "actor_in_front_px": 0,
+        "static_in_front_px": 0,
+        "min_z_gap_m": null
+      },
+      "ship_vs_all_missing_bg": {
+        "screen_overlap_px": 0,
+        "actor_in_front_px": 0,
+        "static_in_front_px": 0,
+        "min_z_gap_m": null
+      },
+      "worker_vs_all_missing_bg": {
+        "screen_overlap_px": 0,
+        "actor_in_front_px": 0,
+        "static_in_front_px": 0,
+        "min_z_gap_m": null
+      },
+      "crate_vs_all_missing_bg": {
+        "screen_overlap_px": 0,
+        "actor_in_front_px": 0,
+        "static_in_front_px": 0,
+        "min_z_gap_m": null
+      }
+    },
+    "f030": {
+      "ship_total_px": 33349,
+      "ship_vs_bridge": {
+        "screen_overlap_px": 0,
+        "actor_in_front_px": 0,
+        "static_in_front_px": 0,
+        "min_z_gap_m": null
+      },
+      "ship_vs_all_missing_bg": {
+        "screen_overlap_px": 0,
+        "actor_in_front_px": 0,
+        "static_in_front_px": 0,
+        "min_z_gap_m": null
+      },
+      "worker_vs_all_missing_bg": {
+        "screen_overlap_px": 0,
+        "actor_in_front_px": 0,
+        "static_in_front_px": 0,
+        "min_z_gap_m": null
+      },
+      "crate_vs_all_missing_bg": {
+        "screen_overlap_px": 0,
+        "actor_in_front_px": 0,
+        "static_in_front_px": 0,
+        "min_z_gap_m": null
+      }
+    },
+    "f060": {
+      "ship_total_px": 35165,
+      "ship_vs_bridge": {
+        "screen_overlap_px": 0,
+        "actor_in_front_px": 0,
+        "static_in_front_px": 0,
+        "min_z_gap_m": null
+      },
+      "ship_vs_all_missing_bg": {
+        "screen_overlap_px": 0,
+        "actor_in_front_px": 0,
+        "static_in_front_px": 0,
+        "min_z_gap_m": null
+      },
+      "worker_vs_all_missing_bg": {
+        "screen_overlap_px": 0,
+        "actor_in_front_px": 0,
+        "static_in_front_px": 0,
+        "min_z_gap_m": null
+      },
+      "crate_vs_all_missing_bg": {
+        "screen_overlap_px": 0,
+        "actor_in_front_px": 0,
+        "static_in_front_px": 0,
+        "min_z_gap_m": null
+      }
+    },
+    "f092": {
+      "ship_total_px": 35908,
+      "ship_vs_bridge": {
+        "screen_overlap_px": 0,
+        "actor_in_front_px": 0,
+        "static_in_front_px": 0,
+        "min_z_gap_m": null
+      },
+      "ship_vs_all_missing_bg": {
+        "screen_overlap_px": 0,
+        "actor_in_front_px": 0,
+        "static_in_front_px": 0,
+        "min_z_gap_m": null
+      },
+      "worker_vs_all_missing_bg": {
+        "screen_overlap_px": 0,
+        "actor_in_front_px": 0,
+        "static_in_front_px": 0,
+        "min_z_gap_m": null
+      },
+      "crate_vs_all_missing_bg": {
+        "screen_overlap_px": 0,
+        "actor_in_front_px": 0,
+        "static_in_front_px": 0,
+        "min_z_gap_m": null
+      }
+    },
+    "f120": {
+      "ship_total_px": 35609,
+      "ship_vs_bridge": {
+        "screen_overlap_px": 0,
+        "actor_in_front_px": 0,
+        "static_in_front_px": 0,
+        "min_z_gap_m": null
+      },
+      "ship_vs_all_missing_bg": {
+        "screen_overlap_px": 0,
+        "actor_in_front_px": 0,
+        "static_in_front_px": 0,
+        "min_z_gap_m": null
+      },
+      "worker_vs_all_missing_bg": {
+        "screen_overlap_px": 0,
+        "actor_in_front_px": 0,
+        "static_in_front_px": 0,
+        "min_z_gap_m": null
+      },
+      "crate_vs_all_missing_bg": {
+        "screen_overlap_px": 0,
+        "actor_in_front_px": 0,
+        "static_in_front_px": 0,
+        "min_z_gap_m": null
+      }
+    },
+    "f130": {
+      "ship_total_px": 35696,
+      "ship_vs_bridge": {
+        "screen_overlap_px": 0,
+        "actor_in_front_px": 0,
+        "static_in_front_px": 0,
+        "min_z_gap_m": null
+      },
+      "ship_vs_all_missing_bg": {
+        "screen_overlap_px": 0,
+        "actor_in_front_px": 0,
+        "static_in_front_px": 0,
+        "min_z_gap_m": null
+      },
+      "worker_vs_all_missing_bg": {
+        "screen_overlap_px": 0,
+        "actor_in_front_px": 0,
+        "static_in_front_px": 0,
+        "min_z_gap_m": null
+      },
+      "crate_vs_all_missing_bg": {
+        "screen_overlap_px": 0,
+        "actor_in_front_px": 0,
+        "static_in_front_px": 0,
+        "min_z_gap_m": null
+      }
+    },
+    "f136": {
+      "ship_total_px": 35277,
+      "ship_vs_bridge": {
+        "screen_overlap_px": 0,
+        "actor_in_front_px": 0,
+        "static_in_front_px": 0,
+        "min_z_gap_m": null
+      },
+      "ship_vs_all_missing_bg": {
+        "screen_overlap_px": 0,
+        "actor_in_front_px": 0,
+        "static_in_front_px": 0,
+        "min_z_gap_m": null
+      },
+      "worker_vs_all_missing_bg": {
+        "screen_overlap_px": 0,
+        "actor_in_front_px": 0,
+        "static_in_front_px": 0,
+        "min_z_gap_m": null
+      },
+      "crate_vs_all_missing_bg": {
+        "screen_overlap_px": 0,
+        "actor_in_front_px": 0,
+        "static_in_front_px": 0,
+        "min_z_gap_m": null
+      }
+    }
+  }
+}

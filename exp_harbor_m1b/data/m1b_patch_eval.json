@@ -1,0 +1,48 @@
+{
+  "schema": "starfire_m1b_patch_eval_v1",
+  "attempts_total": 1,
+  "attempts_failed": 0,
+  "raw_patch_size": [
+    1344,
+    756
+  ],
+  "target_size": [
+    1344,
+    756
+  ],
+  "raw_registration_jetty_quay_dx_dy": [
+    0,
+    0
+  ],
+  "raw_registration_jetty_quay_mae_u8": 0.91,
+  "post_mask_max_abs_diff_outside_edit_mask_lsb": 0,
+  "post_mask_max_abs_diff_water_roi_lsb": 0,
+  "post_mask_max_abs_diff_deck_roi_lsb": 0,
+  "post_mask_max_abs_diff_fg_solid_lsb": 0,
+  "edit_mask_support_px": 380345,
+  "edit_mask_support_pct": 37.43,
+  "changed_pixels_px": 335263,
+  "changed_pixels_pct": 33.0,
+  "painted_stone_px": 198874,
+  "painted_stone_pct": 19.57,
+  "cutwater_extension_px": 5532,
+  "cutwater_extension_note": "Painter matched M1's chamfered stone cutwaters (~16-18 px lower at Pier 1 & Pier 2 waterlines than flat proxy box); still >=28 px clear of waterRoi and >=20 px clear of deckRoi; reflected in updated water.png & static_rg16_id.png.",
+  "nearest_edge_silhouette_dist_px_all_proxy_boundary": {
+    "median": 1.41,
+    "p90": 5.83,
+    "arch_and_pier_sides_median": 1.41,
+    "caveat": "Nearest-edge Sobel chamfer distance measures local silhouette adherence only; NEVER equate to cross-camera named-point accuracy."
+  },
+  "water_feather_seam_smoothness": {
+    "outer_ring_sobel_delta_median": 0.0,
+    "outer_ring_sobel_delta_p95": 7.37,
+    "adjacent_untouched_water_sobel_median": 20.88
+  },
+  "e6_ship_93_frames_overlap_vs_3d_proxy_px": 0,
+  "e6_ship_93_frames_overlap_vs_painted_stone_px": 0,
+  "sha256": {
+    "original_plate_png": "42f62933fa336d2147a976fc8428f71311ee354b55c40ee1385cf85736f65bfb",
+    "work_bridge_plate_png": "8c664d320cd928d97b67428025f27f2a62d7197bc6b3a8483bf0ceea01f106b7",
+    "edit_diff_mask_png": "45015645e07f7de76d6d37e15e2e7bb8832aff005a39d4d671f3d723ffad62ac"
+  }
+}

@@ -1,0 +1,308 @@
+{
+  "schema": "starfire_harbor_work_bridge_m1b_freeze_v1",
+  "version": "work_bridge_m1b_v1",
+  "generated_at_utc": "2026-12-14T15:45:58.752230+00:00",
+  "verdict": "采纳局部补绘 (adopt_localized_bridge_patch)",
+  "supported_scope": {
+    "allowed_build_states": [
+      "C13_wonder_100pct_complete"
+    ],
+    "blocked_build_states": [
+      "C01_river_locked_s0",
+      "any_unbuilt_or_unknown_state"
+    ],
+    "rule": "只展示 C13 满建终态；C01 河港未建态严格阻断并清空全部建成桥墩与动态层（simDispatch=0）。",
+    "toggle_to_original_plate": "提供 static/orig_plate.png 与审片台一键瞬切开关（T 键），可随时无损切回原清底。"
+  },
+  "coordinate_and_color_conventions": {
+    "resolution_px": [
+      1344,
+      756
+    ],
+    "fps": 24,
+    "focal_length_mm": 35.0,
+    "world_axis": "Right-handed metric Z-up (water Z=0.000 m, jetty deck Z=1.500 m)",
+    "color_space_plates": "sRGB 8-bit PNG (composite in Linear Rec.709 matching Team 01 E6 shader)",
+    "depth_encoding_rg16_id": {
+      "formula": "depth_m = ((R << 8) | G) * 0.003",
+      "depth_scale_m": 0.003,
+      "depth_eps_m": 0.008,
+      "channel_b_ids": {
+        "1..7": "Preserved 100% byte-identical from locked E6 static_rg16_id.png outside painted stone",
+        "17": "Bridge_3Arch (including chamfered cutwater base extension)",
+        "11": "Inner_Harbor_Quay (visible through Arch 2)",
+        "12": "Far_Bank_Sliver (visible through Arch 3)"
+      }
+    },
+    "shadow_floor_lin_rec709": [
+      0.022,
+      0.017,
+      0.012
+    ]
+  },
+  "locked_upstream_inputs": {
+    "exp_harbor_m1": {
+      "branch": "exp/harbor-m1",
+      "commit": "c3b2e9cfd71e12c2d0e51cb7bc777380d84d6431",
+      "camera_m1_lookback_sha256": "0543c500cc11aaf9dfb9b5cc28e77b6740e89229b880c778ee06b63782e3c697",
+      "m1_plate_sha256": "a2b16b07b4d183516949a690103e0c9f0979d408e913533e87a4c1b0d8b2e299",
+      "m1_freeze_sha256": "f8cf019f11e5c66acfa5c440789199475b1272c0a442635e2cc1e9aa79f83870"
+    },
+    "exp_harbor_e6": {
+      "branch": "exp/harbor-e6",
+      "commit": "221eaa2eb2c922604f6b8ea26715df07c496b0e1",
+      "mode": "B_E6",
+      "e6_freeze_sha256": "266ab0b94a84548fec6c921b5f603fab3a5614e1a17e8d3bc66b64a57545d85d",
+      "e6_static_rg16_id_sha256": "b2488ae2a1460ebd7dfc80dddf00eb23f0449539a9e8cd52ab829f49efe760f6"
+    },
+    "exp_harbor_work_art": {
+      "branch": "exp/harbor-work-art",
+      "commit": "a042c28a0f746ebb1b6ecced053f133c31269795",
+      "plate_png_sha256": "42f62933fa336d2147a976fc8428f71311ee354b55c40ee1385cf85736f65bfb",
+      "camera_json_sha256": "2c56ba2f975908587f78d2d898d6c08973f3adbc57abab22034ad2774ee34215"
+    }
+  },
+  "unchanged_upstream_channel_refs": {
+    "receiver_deck.png": {
+      "source_repo_path": "exp_harbor_work_art/exchange/plate_v1/receiver_deck.png",
+      "commit": "a042c28a0f746ebb1b6ecced053f133c31269795",
+      "bytes": 2395,
+      "sha256": "45a9b79c0922cb181745de9cb790d9c16ed9bf44965b9efad5c44e727c109b7c",
+      "status": "UNCHANGED_REUSE_DIRECTLY"
+    },
+    "fg_static_occluder_mask.png": {
+      "source_repo_path": "exp_harbor_work_art/exchange/plate_v1/occlusion/fg_static_occluder_mask.png",
+      "commit": "a042c28a0f746ebb1b6ecced053f133c31269795",
+      "bytes": 2649,
+      "sha256": "82a522c0f26051a66db745724c3a9c82c002cd94e41ec048db378a37149c8105",
+      "status": "UNCHANGED_REUSE_DIRECTLY"
+    }
+  },
+  "e6_b_integration_summary": {
+    "swap_static_files": [
+      "static/work_bridge_plate.png (replaces plate.png; keep orig_plate.png if exposing toggle)",
+      "static/static_rg16_id.png",
+      "static/water.png",
+      "static/static_shadow_mask.png"
+    ],
+    "keep_unchanged_static_files": [
+      "receiver_deck.png",
+      "fg_static_occluder_mask.png"
+    ],
+    "reuse_e6_b_dynamic_layers_verbatim": [
+      "layers/worker_e6_f1_rgba + worker_e6_f1_rg16_id",
+      "layers/crate_e6_f1_rgba + crate_e6_f1_rg16_id (f000..f119) & replay_assets/e3/crate_painterly_rgba (f120..f239)",
+      "layers/deck_A_T3_alpha_e6",
+      "layers/replay_assets/e3/ship_f1_rgba + rg16_depth/ship",
+      "layers/replay_assets/e4/water_V2_rgba"
+    ]
+  },
+  "file_count": 34,
+  "total_bytes_excluding_freeze_json": 8663451,
+  "files": [
+    {
+      "path": "static/work_bridge_plate.png",
+      "bytes": 1660164,
+      "sha256": "8c664d320cd928d97b67428025f27f2a62d7197bc6b3a8483bf0ceea01f106b7",
+      "purpose": "补绘候选作业清底（1344×756 sRGB PNG，掩膜外与原画 0 LSB 逐像素一致）"
+    },
+    {
+      "path": "static/orig_plate.png",
+      "bytes": 1574628,
+      "sha256": "42f62933fa336d2147a976fc8428f71311ee354b55c40ee1385cf85736f65bfb",
+      "purpose": "原始锁定作业清底副本（来自 plate_v1/plate.png，供 01 切回原画开关使用）"
+    },
+    {
+      "path": "static/edit_diff_mask.png",
+      "bytes": 38085,
+      "sha256": "45015645e07f7de76d6d37e15e2e7bb8832aff005a39d4d671f3d723ffad62ac",
+      "purpose": "羽化局部编辑权重遮罩（L8，0=原画不变，255=完全补绘）"
+    },
+    {
+      "path": "static/edit_diff_binary.png",
+      "bytes": 13016,
+      "sha256": "0f2c30ff9fb6a2840ce32e904e972dc2601934af5649a944b88ed588df7efbd1",
+      "purpose": "实际发生像素改动的二值区域遮罩（335,263 px = 33.00%）"
+    },
+    {
+      "path": "static/e0_bridge_painted_stone_mask.png",
+      "bytes": 3271,
+      "sha256": "1360bba3096f9c8af6b7bebff73f3e12282d3db267b02edb3cf8682e5982433f",
+      "purpose": "补绘实心石材占据区（三拱桥墩/拱脚/切水尖+内河港石台+远岸，198,874 px）"
+    },
+    {
+      "path": "static/static_rg16_id.png",
+      "bytes": 98402,
+      "sha256": "47e1aad1fb44c69746ddee0a7b154387cf8fab7c176b235ebda4b27b50515170",
+      "purpose": "更新后 16-bit 线性深度+ID 通道（depthScaleM=0.003m；石材外与 E6 原件逐字节一致，石材内写入统一代理深度与 B=17/11/12）"
+    },
+    {
+      "path": "static/water.png",
+      "bytes": 4985,
+      "sha256": "6f2c83a48bc345e593325bec6f570252a1760dcc2db5480a072a8020ca3bcea1",
+      "purpose": "更新后静态水域掩膜（扣除 198,874 px 补绘石材，阻止水波/倒影爬石）"
+    },
+    {
+      "path": "static/static_shadow_mask.png",
+      "bytes": 17092,
+      "sha256": "e2cd2ec3fbc58c7f250e1aa8ab9819b7897643dfadd196208289a571617f647c",
+      "purpose": "更新后静态阴影掩膜（补充上游河面桥影，receiver_deck & ~static_shadow_mask 保持 100% 不变）"
+    },
+    {
+      "path": "static/id.png",
+      "bytes": 7433,
+      "sha256": "268b4eb9254b62f5ef3cb9b657769f7200f9ee9c3267fb742aafedd939f2c3cd",
+      "purpose": "统一空间 Cam_E0_Work 语义 ID 图（含切水尖，ID=7 三拱桥 / ID=11 内河港 / ID=1 远岸）"
+    },
+    {
+      "path": "static/depth_m.exr",
+      "bytes": 1650891,
+      "sha256": "9a1f70da8d4a83b00a34737be6c8f69c6a079688dafc4ebb1123826ea4d0886b",
+      "purpose": "统一空间 Cam_E0_Work 32-bit 浮点线性深度图（米）"
+    },
+    {
+      "path": "static/e0_unified_white_model.png",
+      "bytes": 1600422,
+      "sha256": "e5f8e74e71bcb31fa38d1b2d7b7a63da2a554e5b144f469848ebbf8bb32caea4",
+      "purpose": "同机位 Cam_E0_Work 无演员统一白模参考渲染"
+    },
+    {
+      "path": "static/bridge_visible_mask.png",
+      "bytes": 2740,
+      "sha256": "4289abf1cf67a3cce361d994b3552c8ff8b642c47468e43f8c2b892fa8e6f0be",
+      "purpose": "3D 代理实裁 Cam_E0_Work 可见三拱桥掩膜（175,924 px = 17.31%）"
+    },
+    {
+      "path": "inpaint_pack/e0_bridge_inpaint_guide.png",
+      "bytes": 1678845,
+      "sha256": "823e6bcb7cfe4baa2473a0e377e199f6703055667c14fdf9ff76cd107c804d80",
+      "purpose": "单次局部补绘输入引导图（原画+同机位白模直嵌）"
+    },
+    {
+      "path": "inpaint_pack/e0_bridge_edit_mask_feathered.png",
+      "bytes": 38085,
+      "sha256": "45015645e07f7de76d6d37e15e2e7bb8832aff005a39d4d671f3d723ffad62ac",
+      "purpose": "局部编辑羽化保护掩膜（水区/甲板影区/前景石岸 0 px 侵入）"
+    },
+    {
+      "path": "inpaint_pack/e0_bridge_edit_mask_binary.png",
+      "bytes": 2741,
+      "sha256": "7ebc76fa56df8253e1d2f9b8e1cbfb2d0fa6abe6a84a16a249d248d8c4caa712",
+      "purpose": "局部编辑支撑域二值掩膜（380,345 px = 37.43%）"
+    },
+    {
+      "path": "inpaint_pack/prompt_v1.txt",
+      "bytes": 3699,
+      "sha256": "66f00ad93f3a165860c087cd81ff23b0e09625741828d7e92476e4a3280c1f63",
+      "purpose": "单次局部定点编辑完整提示词与输入图顺序说明"
+    },
+    {
+      "path": "meta/camera_e0_work.json",
+      "bytes": 4380,
+      "sha256": "2c56ba2f975908587f78d2d898d6c08973f3adbc57abab22034ad2774ee34215",
+      "purpose": "锁定原作业近景 Cam_E0_Work 内外参（来自 plate_v1）"
+    },
+    {
+      "path": "meta/camera_m1_lookback.json",
+      "bytes": 2449,
+      "sha256": "0543c500cc11aaf9dfb9b5cc28e77b6740e89229b880c778ee06b63782e3c697",
+      "purpose": "正式回望机位 Cam_M1_Lookback (-36.5,75.5,14.8) 单一真值源"
+    },
+    {
+      "path": "meta/m1b_unified_anchors_audit.json",
+      "bytes": 36723,
+      "sha256": "b2fc5006c0336caf98c7012df162fa2b88c18ba602b072ce6e7877392401d965",
+      "purpose": "统一 15 锚点单一真值源及 M1 旧报告/俯视图错配溯源"
+    },
+    {
+      "path": "meta/m1b_part1_part2_audit.json",
+      "bytes": 26231,
+      "sha256": "8222cd766b56ffb124e79738591f8438a9d9f79a13693cb975ca4a047deb5610",
+      "purpose": "Part 1 渲染相机 EXR/ID 零误差核验 + Part 2 实裁面积与 93 帧 3D BVH 净空"
+    },
+    {
+      "path": "meta/m1b_patch_eval.json",
+      "bytes": 1821,
+      "sha256": "7dfc501f9e125fe6dbed16bce861f8d198329da616c53b7c0700d915f83ca6f2",
+      "purpose": "Part 3 单次补绘质量、掩膜外 0 LSB、轮廓边缘距与 93 帧船重叠评测"
+    },
+    {
+      "path": "meta/m1b_e6_compat_audit.json",
+      "bytes": 10022,
+      "sha256": "efeac75c97b5bce131afcb8eba89da6e5c12fdb71ffc3515b3fa1eab6ce6d518",
+      "purpose": "Part 4 E6 成片 B 11 帧对照、240 帧边界与可检水波爬石错误反例"
+    },
+    {
+      "path": "meta/m1b_browser_qa_report.json",
+      "bytes": 4414,
+      "sha256": "d075b92f26ba1c3a5f10a66848b27091f33adb0bf1eb0ef5047504b35b5c35e3",
+      "purpose": "Part 5 Headless Chromium 720p/1080p 交互审片实测报告"
+    },
+    {
+      "path": "meta/m1b_storage_and_cost.json",
+      "bytes": 2849,
+      "sha256": "0759fcb9776f5fa08c80bed65ba7663472dfc68b03cf1da601c2af1a9ea17e19",
+      "purpose": "运行时增量字节、复用成本与工作量账单"
+    },
+    {
+      "path": "scripts/encode_movies_pyav.py",
+      "bytes": 3790,
+      "sha256": "784083a403c2d81bc638441df9d4f63376ffe9df20913d9bcbbdef2cf24b5ec8",
+      "purpose": "可复跑脚本：encode_movies_pyav.py"
+    },
+    {
+      "path": "scripts/serve_replay.py",
+      "bytes": 3625,
+      "sha256": "8d7a4a32fc18999599e17726d16221104179ff0471f65edc14c84ac45d6cf18f",
+      "purpose": "可复跑脚本：serve_replay.py"
+    },
+    {
+      "path": "scripts/step1_audit_cameras_anchors_and_e0_clip.py",
+      "bytes": 33383,
+      "sha256": "9ce05c00d8ea75b4f03af40edc9ca93ab154662a504dcf6cb2e5308fd52bd5be",
+      "purpose": "可复跑脚本：step1_audit_cameras_anchors_and_e0_clip.py"
+    },
+    {
+      "path": "scripts/step1b_build_unified_anchors_and_maps.py",
+      "bytes": 27850,
+      "sha256": "18f8870345c0b5313c0fc989c3569ea91da7745e2c8d9d802f7af1c714cc0c38",
+      "purpose": "可复跑脚本：step1b_build_unified_anchors_and_maps.py"
+    },
+    {
+      "path": "scripts/step2_build_e0_bridge_diagnostic_board.py",
+      "bytes": 9945,
+      "sha256": "e196b99fe359c60926f633f0181a139eeee1a906384e8d674723b6db8f04389a",
+      "purpose": "可复跑脚本：step2_build_e0_bridge_diagnostic_board.py"
+    },
+    {
+      "path": "scripts/step3_prepare_bridge_inpaint_pack.py",
+      "bytes": 9788,
+      "sha256": "4d32d8fa9bbfecff50079670febcd65248801055210544601e382523eca6268a",
+      "purpose": "可复跑脚本：step3_prepare_bridge_inpaint_pack.py"
+    },
+    {
+      "path": "scripts/step3b_apply_mask_and_eval_patch.py",
+      "bytes": 15868,
+      "sha256": "c4d96c58da74d1ffac5a57161da87dcea5bcac30924b0830d486efca8a5367df",
+      "purpose": "可复跑脚本：step3b_apply_mask_and_eval_patch.py"
+    },
+    {
+      "path": "scripts/step4_verify_e6_and_build_movies.py",
+      "bytes": 41062,
+      "sha256": "3a7e14f3dabd514e7f6c20df67d06bcc1f0ae777e768bd9e58a9f24ca8dde7d7",
+      "purpose": "可复跑脚本：step4_verify_e6_and_build_movies.py"
+    },
+    {
+      "path": "scripts/step6_freeze_and_audit_cost.py",
+      "bytes": 17899,
+      "sha256": "4e60fe095f12ac0348858b21d1e69a8f10be316fd8b209a229c34d738a76ee45",
+      "purpose": "可复跑脚本：step6_freeze_and_audit_cost.py"
+    },
+    {
+      "path": "scripts/verify_m1b_replay_browser.py",
+      "bytes": 16853,
+      "sha256": "212708716f6023ae476de73395d72da21e7e6325444345c41960f1ce4a07111e",
+      "purpose": "可复跑脚本：verify_m1b_replay_browser.py"
+    }
+  ]
+}

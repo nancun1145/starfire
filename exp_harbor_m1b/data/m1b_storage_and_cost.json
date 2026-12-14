@@ -1,0 +1,69 @@
+{
+  "schema": "starfire_m1b_storage_and_cost_v1",
+  "evidence_tags": {
+    "measured_bytes_and_attempts": "实测",
+    "estimated_manual_and_machine_minutes": "估算（按本轮实际工作流记录整理）",
+    "real_device_gpu_cost": "未测"
+  },
+  "ai_generation": {
+    "attempts_total": 1,
+    "attempts_failed": 0,
+    "attempts_adopted": 1,
+    "output_resolution": [
+      1344,
+      756
+    ],
+    "external_paid_api_cost_usd": 0.0,
+    "note": "严格遵守单次局部精绘约束（精绘只试一处）；单次命中，掩膜外 0 LSB 逐像素回贴原清底。"
+  },
+  "runtime_static_package_bytes": {
+    "e6_original_5_static_files_bytes": 1658556,
+    "m1b_patched_5_static_files_bytes": 1783038,
+    "net_delta_if_replacing_plate_bytes": 124482,
+    "net_delta_if_keeping_orig_plate_for_instant_toggle_bytes": 1699110,
+    "per_file_bytes": {
+      "orig_plate.png": 1574628,
+      "work_bridge_plate.png": 1660164,
+      "orig_static_rg16_id.png": 61212,
+      "patched_static_rg16_id.png": 98402,
+      "orig_water.png": 4834,
+      "patched_water.png": 4985,
+      "orig_static_shadow_mask.png": 15487,
+      "patched_static_shadow_mask.png": 17092,
+      "receiver_deck.png_unchanged": 2395
+    },
+    "e6_dynamic_layers_rerender_cost": {
+      "worker_e6_f1_frames_to_rerender": 0,
+      "crate_frames_to_rerender": 0,
+      "ship_f1_frames_to_rerender": 0,
+      "deck_A_T3_alpha_e6_frames_to_rebake": 0,
+      "water_V2_rgba_frames_to_rebake": 0,
+      "summary": "100% E6 成片 B 动层零重渲、零重烘；仅替换 4 个静态贴图（plate / static_rg16_id / water / static_shadow_mask）并沿用原 receiver_deck.png。"
+    }
+  },
+  "workflow_effort_log": {
+    "manual_adjustments": [
+      "修复 step1 俯视图右侧裁切与 M1 旧写死标签溯源",
+      "修正 step1 脚本中 ship ID uint8 溢出（301->45）为 int32 复验",
+      "微调 step3 羽化掩膜：在水面边缘加入 14px 余弦衰减消除 y=320/347 硬切缝，并为切水尖补足 1.0 不透明石材支撑",
+      "修正 step4 静态遮罩路径（plate_v1/occlusion/）并补充 240f 工人像素级 alpha 重叠检验",
+      "修正 replay/index.html 15 锚点叠加字段读取（projections[activeCam].{u,v}）并重跑 Chromium QA"
+    ],
+    "script_runs_failed_and_fixed": 4,
+    "machine_wait_wallclock_summary_sec_est": {
+      "blender_part1_part2_static_and_bvh_s": 42,
+      "single_shot_localized_inpaint_s": 134,
+      "step4_e6_11kf_plus_210f_composite_and_pyav_mp4_s": 212,
+      "step5_headless_chromium_720p_1080p_qa_s": 24
+    },
+    "manual_intervention_minutes_est": 25
+  },
+  "directory_sizes_bytes": {
+    "layers_e0_patched_static": 3490068,
+    "layers_e0_inpaint_pack": 3369463,
+    "layers_e0_unified_static": 3427061,
+    "movies": 4460934,
+    "qa": 27165192,
+    "replay": 4792147
+  }
+}

@@ -1,0 +1,167 @@
+{
+  "schema": "starfire_m1b_browser_qa_v1",
+  "url": "http://127.0.0.1:8793/exp_harbor_m1b/replay/index.html",
+  "http_206_range_checks": {
+    "m1b_roundtrip_old_motion_1080p.mp4": {
+      "status": 206,
+      "content_range": "bytes 0-1023/2265476",
+      "bytes_read": 1024
+    },
+    "m1b_e6_B_patched_work_1080p.mp4": {
+      "status": 206,
+      "content_range": "bytes 0-1023/987546",
+      "bytes_read": 1024
+    }
+  },
+  "viewports": {
+    "720p": {
+      "viewport": [
+        1280,
+        720
+      ],
+      "canvas_backing_size": [
+        1344,
+        756
+      ],
+      "canvas_css_rect": [
+        1246,
+        700
+      ],
+      "gl_renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "console_errors": 0,
+      "page_errors": 0,
+      "network_failures": 0,
+      "clean_plate_layer_off_max_diff_lsb": {
+        "patched": 0,
+        "orig": 0
+      },
+      "e6_B_f136_before_after_diff_lsb": {
+        "water_roi_max": 0,
+        "deck_roi_max": 0,
+        "pier2_max": 155
+      },
+      "roundtrip_sync_preserved": {
+        "frame_before_after": [
+          136,
+          136,
+          136
+        ],
+        "f136_event_count": [
+          1,
+          1,
+          1
+        ]
+      },
+      "c01_blocked_cleared_rgb": [
+        14,
+        18,
+        24
+      ],
+      "pure_mode_chrome_hidden": true,
+      "software_canvas2d_composite_ms": {
+        "median": 110.1,
+        "min": 17.3,
+        "max": 156.2,
+        "note": "Measured in Headless Chromium software Canvas2D composite loop (NOT real GPU frame rate)."
+      },
+      "html5_video_decode_1x": {
+        "rt1080": {
+          "src": "http://127.0.0.1:8793/exp_harbor_m1b/movies/m1b_roundtrip_old_motion_1080p.mp4",
+          "readyState": 4,
+          "width": 1920,
+          "height": 1080,
+          "duration": 4.375,
+          "currentTime": 0.3536,
+          "totalVideoFrames": 12,
+          "droppedVideoFrames": 2
+        },
+        "e61080": {
+          "src": "http://127.0.0.1:8793/exp_harbor_m1b/movies/m1b_e6_B_patched_work_1080p.mp4",
+          "readyState": 4,
+          "width": 1920,
+          "height": 1080,
+          "duration": 4.375,
+          "currentTime": 0.4758,
+          "totalVideoFrames": 16,
+          "droppedVideoFrames": 1
+        }
+      },
+      "real_device_gpu_fps": "未测 (headless software VM only)"
+    },
+    "1080p": {
+      "viewport": [
+        1920,
+        1080
+      ],
+      "canvas_backing_size": [
+        1344,
+        756
+      ],
+      "canvas_css_rect": [
+        1342,
+        754
+      ],
+      "gl_renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "console_errors": 0,
+      "page_errors": 0,
+      "network_failures": 0,
+      "clean_plate_layer_off_max_diff_lsb": {
+        "patched": 0,
+        "orig": 0
+      },
+      "e6_B_f136_before_after_diff_lsb": {
+        "water_roi_max": 0,
+        "deck_roi_max": 0,
+        "pier2_max": 155
+      },
+      "roundtrip_sync_preserved": {
+        "frame_before_after": [
+          136,
+          136,
+          136
+        ],
+        "f136_event_count": [
+          1,
+          1,
+          1
+        ]
+      },
+      "c01_blocked_cleared_rgb": [
+        14,
+        18,
+        24
+      ],
+      "pure_mode_chrome_hidden": true,
+      "software_canvas2d_composite_ms": {
+        "median": 93.9,
+        "min": 26.8,
+        "max": 117.8,
+        "note": "Measured in Headless Chromium software Canvas2D composite loop (NOT real GPU frame rate)."
+      },
+      "html5_video_decode_1x": {
+        "rt1080": {
+          "src": "http://127.0.0.1:8793/exp_harbor_m1b/movies/m1b_roundtrip_old_motion_1080p.mp4",
+          "readyState": 4,
+          "width": 1920,
+          "height": 1080,
+          "duration": 4.375,
+          "currentTime": 0.4525,
+          "totalVideoFrames": 15,
+          "droppedVideoFrames": 3
+        },
+        "e61080": {
+          "src": "http://127.0.0.1:8793/exp_harbor_m1b/movies/m1b_e6_B_patched_work_1080p.mp4",
+          "readyState": 4,
+          "width": 1920,
+          "height": 1080,
+          "duration": 4.375,
+          "currentTime": 0.4831,
+          "totalVideoFrames": 16,
+          "droppedVideoFrames": 1
+        }
+      },
+      "real_device_gpu_fps": "未测 (headless software VM only)"
+    }
+  },
+  "browser_version": "159.0.8154.6"
+}
