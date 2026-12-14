@@ -1,0 +1,106 @@
+{
+  "schema": "starfire_e5_240f_kinematics_occlusion_audit_v1",
+  "generated_at_utc": "2026-12-14T10:06:08.525900+00:00",
+  "frames_audited": 240,
+  "rest_height_m": 1.74,
+  "vertex_count": 5371,
+  "face_count": 5750,
+  "skeleton_bones": 26,
+  "deck_floor_contact_z_m": {
+    "min_world_z_across_240f": 1.49815,
+    "e2_original_min_world_z_across_240f": 1.49815,
+    "max_world_z_min_across_240f": 1.50001,
+    "deck_nominal_z_m": 1.5,
+    "zero_regression_vs_e2_pass": true
+  },
+  "hand_crate_clearance_f0_to_f120": {
+    "evaluated_carry_frames_count": 9,
+    "min_signed_gap_mm": 1.727,
+    "min_gap_frame": 119,
+    "min_gap_hand": "R",
+    "zero_interpenetration_pass": true,
+    "f120_release_gap_mm": {
+      "L": 6.178,
+      "R": 6.176
+    },
+    "f121_separated_gap_mm": {
+      "L": 139.661,
+      "R": 143.344
+    },
+    "f123_separated_gap_mm": {
+      "L": 372.795,
+      "R": 375.815
+    }
+  },
+  "foot_sole_id_and_lock_audit": {
+    "frames_with_0aa_sole_ids_102_105": 240,
+    "planted_stance_pairs_measured": 406,
+    "planted_sole_centroid_drift_px_p50": 0.0,
+    "planted_sole_centroid_drift_px_p95": 1.052,
+    "planted_sole_centroid_drift_px_max": 1.551
+  },
+  "non_scaling_and_non_brightening_proof": {
+    "e5_mean_opaque_px": 1254.0,
+    "e3_mean_opaque_px": 1347.6,
+    "opaque_px_ratio_e5_over_e3": 0.9306,
+    "e5_mean_srgb_luma": 98.4,
+    "e5_p90_srgb_luma": 154.6,
+    "e3_ref_mean_srgb_luma": 132.73,
+    "e3_ref_p90_srgb_luma": 195.53,
+    "plate_deck_mean_srgb_luma": 134.79
+  },
+  "temporal_stability_zero_flicker": {
+    "frame_to_frame_luma_delta_p50": 0.636,
+    "frame_to_frame_luma_delta_p95": 4.306,
+    "frame_to_frame_luma_delta_max": 7.815,
+    "max_delta_frame": 142
+  },
+  "milestones": {
+    "f120": {
+      "frame": 120,
+      "workerAlphaPx": 1503,
+      "workerVisibleOpaquePx": 1205,
+      "deckShadowPx": 627,
+      "hand_L_crate_2d_overlap_px": 25,
+      "hand_R_crate_2d_overlap_px": 11,
+      "hand_crate_3d_gap_mm": {
+        "L": 6.178,
+        "R": 6.176
+      }
+    },
+    "f121": {
+      "frame": 121,
+      "workerAlphaPx": 1484,
+      "workerVisibleOpaquePx": 1185,
+      "deckShadowPx": 627,
+      "hand_L_crate_2d_overlap_px": 17,
+      "hand_R_crate_2d_overlap_px": 0,
+      "hand_crate_3d_gap_mm": {
+        "L": 139.661,
+        "R": 143.344
+      }
+    },
+    "f130": {
+      "frame": 130,
+      "workerAlphaPx": 1412,
+      "workerVisibleOpaquePx": 1155,
+      "deckShadowPx": 627,
+      "f130_crate_raw_px": 666,
+      "f130_ship_rigging_occluding_crate_px": 59,
+      "f130_worker_occluding_crate_px": 0,
+      "f130_crate_visible_px": 607
+    },
+    "f136": {
+      "frame": 136,
+      "workerAlphaPx": 1339,
+      "workerVisibleOpaquePx": 1118,
+      "deckShadowPx": 627,
+      "crate_raw_px": 641,
+      "crate_static_occluded_px": 35,
+      "crate_ship_occluded_px": 10,
+      "crate_visible_px": 596
+    },
+    "layer_off_max_channel_diff_vs_plate": 0
+  },
+  "all_invariants_pass": true
+}

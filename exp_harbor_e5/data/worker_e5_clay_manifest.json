@@ -1,0 +1,209 @@
+{
+  "schema": "starfire_e5_worker_layer_manifest_v1",
+  "generated_at_utc": "2026-12-14T09:41:17.052826+00:00",
+  "tag": "e5_clay",
+  "shading_mode": "silhouette_clay",
+  "keep_e2_mesh": false,
+  "disabled_modules": [],
+  "samples_beauty": 4,
+  "depth_step_m": 0.003,
+  "frame_count": 8,
+  "frames_rendered": [
+    30,
+    118,
+    120,
+    121,
+    130,
+    136,
+    156,
+    204
+  ],
+  "render_wall_secs": 2.567,
+  "frames": {
+    "030": {
+      "frame": 30,
+      "workerRoi": [
+        916,
+        309,
+        72,
+        125
+      ],
+      "alphaPx": 1545,
+      "validDepthPx": 1423,
+      "worldZMinM": 1.5,
+      "worldZMaxM": 3.21373,
+      "handCrateSignedGapMm": null,
+      "footPx": {
+        "L_heel": 29,
+        "L_fore": 26,
+        "R_heel": 30,
+        "R_fore": 24,
+        "L_hand": 30,
+        "R_hand": 28
+      }
+    },
+    "118": {
+      "frame": 118,
+      "workerRoi": [
+        605,
+        277,
+        78,
+        118
+      ],
+      "alphaPx": 1483,
+      "validDepthPx": 1348,
+      "worldZMinM": 1.5,
+      "worldZMaxM": 3.18557,
+      "handCrateSignedGapMm": {
+        "L": 1.83,
+        "R": 1.845
+      },
+      "footPx": {
+        "L_heel": 25,
+        "L_fore": 17,
+        "R_heel": 27,
+        "R_fore": 17,
+        "L_hand": 19,
+        "R_hand": 16
+      }
+    },
+    "120": {
+      "frame": 120,
+      "workerRoi": [
+        601,
+        278,
+        82,
+        117
+      ],
+      "alphaPx": 1503,
+      "validDepthPx": 1363,
+      "worldZMinM": 1.5,
+      "worldZMaxM": 3.1518,
+      "handCrateSignedGapMm": {
+        "L": 6.178,
+        "R": 6.176
+      },
+      "footPx": {
+        "L_heel": 25,
+        "L_fore": 17,
+        "R_heel": 27,
+        "R_fore": 17,
+        "L_hand": 25,
+        "R_hand": 11
+      }
+    },
+    "121": {
+      "frame": 121,
+      "workerRoi": [
+        607,
+        278,
+        76,
+        117
+      ],
+      "alphaPx": 1484,
+      "validDepthPx": 1343,
+      "worldZMinM": 1.5,
+      "worldZMaxM": 3.15305,
+      "handCrateSignedGapMm": {
+        "L": 139.661,
+        "R": 143.344
+      },
+      "footPx": {
+        "L_heel": 25,
+        "L_fore": 17,
+        "R_heel": 27,
+        "R_fore": 17,
+        "L_hand": 28,
+        "R_hand": 4
+      }
+    },
+    "130": {
+      "frame": 130,
+      "workerRoi": [
+        617,
+        277,
+        65,
+        118
+      ],
+      "alphaPx": 1412,
+      "validDepthPx": 1287,
+      "worldZMinM": 1.5,
+      "worldZMaxM": 3.20912,
+      "handCrateSignedGapMm": null,
+      "footPx": {
+        "L_heel": 25,
+        "L_fore": 17,
+        "R_heel": 26,
+        "R_fore": 17,
+        "L_hand": 30,
+        "R_hand": 0
+      }
+    },
+    "136": {
+      "frame": 136,
+      "workerRoi": [
+        621,
+        276,
+        61,
+        119
+      ],
+      "alphaPx": 1339,
+      "validDepthPx": 1222,
+      "worldZMinM": 1.5,
+      "worldZMaxM": 3.22601,
+      "handCrateSignedGapMm": null,
+      "footPx": {
+        "L_heel": 25,
+        "L_fore": 17,
+        "R_heel": 26,
+        "R_fore": 17,
+        "L_hand": 19,
+        "R_hand": 0
+      }
+    },
+    "156": {
+      "frame": 156,
+      "workerRoi": [
+        628,
+        280,
+        75,
+        116
+      ],
+      "alphaPx": 1438,
+      "validDepthPx": 1309,
+      "worldZMinM": 1.49999,
+      "worldZMaxM": 3.1825,
+      "handCrateSignedGapMm": null,
+      "footPx": {
+        "L_heel": 21,
+        "L_fore": 25,
+        "R_heel": 20,
+        "R_fore": 26,
+        "L_hand": 24,
+        "R_hand": 29
+      }
+    },
+    "204": {
+      "frame": 204,
+      "workerRoi": [
+        851,
+        305,
+        99,
+        124
+      ],
+      "alphaPx": 1738,
+      "validDepthPx": 1566,
+      "worldZMinM": 1.5,
+      "worldZMaxM": 3.16952,
+      "handCrateSignedGapMm": null,
+      "footPx": {
+        "L_heel": 26,
+        "L_fore": 28,
+        "R_heel": 26,
+        "R_fore": 28,
+        "L_hand": 26,
+        "R_hand": 26
+      }
+    }
+  }
+}

@@ -1,0 +1,5557 @@
+{
+  "schema": "starfire_e5_worker_handoff_manifest_v1",
+  "version": "worker_e5_v1",
+  "generatedAtUtc": "2026-12-14T10:06:08.908173+00:00",
+  "frameCount": 240,
+  "fps": 24,
+  "resolution": [
+    1344,
+    756
+  ],
+  "depthStepM": 0.003,
+  "depthEpsM": 0.008,
+  "alphaConvention": "straight_8bit_srgb_rgba",
+  "shadowFormula": "deck_lin = plate_lin * (1 - shd_a) + [0.022, 0.017, 0.012] * shd_a (strictly inside receiver_deck & ~static_shadow_mask)",
+  "replacesInE3": {
+    "worker_draped_rgba": "worker_rgba/f{000..239}.png",
+    "rg16_depth/worker": "worker_rg16_id/f{000..239}.png",
+    "deck_A_T3": "deck_A_T3_alpha/f{000..239}.png (or regenerate RGB patches via scripts/composite_e5_A_T3.py)",
+    "workerRoi": "frames[k].workerRoi (MUST update ROI per frame from E3 workerRoi to E5 workerRoi!)"
+  },
+  "modularAssets": {
+    "glb": "scene/worker_e5_modular.glb",
+    "blendInParentDir": "../../scene/scene_e5_worker.blend",
+    "baseMeshes17": "E5_Base_* (watertight 1.7400 m body, sandals, split soles ID 102..105, palms ID 106/107)",
+    "swappableGarments7": [
+      "E5_Mod_TunicUpper",
+      "E5_Mod_SleeveCuffs_L",
+      "E5_Mod_SleeveCuffs_R",
+      "E5_Mod_ShoulderCloth",
+      "E5_Mod_TunicHem",
+      "E5_Mod_WorkApron",
+      "E5_Mod_BeltAndPouch"
+    ]
+  },
+  "frames": {
+    "000": {
+      "frame": 0,
+      "timeSec": 0.0,
+      "workerRoi": [
+        1040,
+        323,
+        72,
+        126
+      ],
+      "rgbaPath": "worker_rgba/f000.png",
+      "rg16IdPath": "worker_rg16_id/f000.png",
+      "depthU16Path": "worker_depth_m_u16/f000.png",
+      "idPath": "worker_id/f000.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f000.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1669,
+      "validDepthPx": 1535
+    },
+    "001": {
+      "frame": 1,
+      "timeSec": 0.041667,
+      "workerRoi": [
+        1035,
+        323,
+        72,
+        126
+      ],
+      "rgbaPath": "worker_rgba/f001.png",
+      "rg16IdPath": "worker_rg16_id/f001.png",
+      "depthU16Path": "worker_depth_m_u16/f001.png",
+      "idPath": "worker_id/f001.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f001.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1587,
+      "validDepthPx": 1462
+    },
+    "002": {
+      "frame": 2,
+      "timeSec": 0.083333,
+      "workerRoi": [
+        1030,
+        323,
+        72,
+        126
+      ],
+      "rgbaPath": "worker_rgba/f002.png",
+      "rg16IdPath": "worker_rg16_id/f002.png",
+      "depthU16Path": "worker_depth_m_u16/f002.png",
+      "idPath": "worker_id/f002.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f002.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1747,
+      "validDepthPx": 1606
+    },
+    "003": {
+      "frame": 3,
+      "timeSec": 0.125,
+      "workerRoi": [
+        1020,
+        323,
+        79,
+        126
+      ],
+      "rgbaPath": "worker_rgba/f003.png",
+      "rg16IdPath": "worker_rg16_id/f003.png",
+      "depthU16Path": "worker_depth_m_u16/f003.png",
+      "idPath": "worker_id/f003.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f003.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1760,
+      "validDepthPx": 1610
+    },
+    "004": {
+      "frame": 4,
+      "timeSec": 0.166667,
+      "workerRoi": [
+        1019,
+        322,
+        80,
+        126
+      ],
+      "rgbaPath": "worker_rgba/f004.png",
+      "rg16IdPath": "worker_rg16_id/f004.png",
+      "depthU16Path": "worker_depth_m_u16/f004.png",
+      "idPath": "worker_id/f004.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f004.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1747,
+      "validDepthPx": 1600
+    },
+    "005": {
+      "frame": 5,
+      "timeSec": 0.208333,
+      "workerRoi": [
+        1019,
+        321,
+        80,
+        127
+      ],
+      "rgbaPath": "worker_rgba/f005.png",
+      "rg16IdPath": "worker_rg16_id/f005.png",
+      "depthU16Path": "worker_depth_m_u16/f005.png",
+      "idPath": "worker_id/f005.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f005.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1743,
+      "validDepthPx": 1583
+    },
+    "006": {
+      "frame": 6,
+      "timeSec": 0.25,
+      "workerRoi": [
+        1017,
+        320,
+        80,
+        127
+      ],
+      "rgbaPath": "worker_rgba/f006.png",
+      "rg16IdPath": "worker_rg16_id/f006.png",
+      "depthU16Path": "worker_depth_m_u16/f006.png",
+      "idPath": "worker_id/f006.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f006.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1739,
+      "validDepthPx": 1584
+    },
+    "007": {
+      "frame": 7,
+      "timeSec": 0.291667,
+      "workerRoi": [
+        1013,
+        319,
+        74,
+        124
+      ],
+      "rgbaPath": "worker_rgba/f007.png",
+      "rg16IdPath": "worker_rg16_id/f007.png",
+      "depthU16Path": "worker_depth_m_u16/f007.png",
+      "idPath": "worker_id/f007.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f007.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1661,
+      "validDepthPx": 1517
+    },
+    "008": {
+      "frame": 8,
+      "timeSec": 0.333333,
+      "workerRoi": [
+        1008,
+        319,
+        72,
+        122
+      ],
+      "rgbaPath": "worker_rgba/f008.png",
+      "rg16IdPath": "worker_rg16_id/f008.png",
+      "depthU16Path": "worker_depth_m_u16/f008.png",
+      "idPath": "worker_id/f008.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f008.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1564,
+      "validDepthPx": 1462
+    },
+    "009": {
+      "frame": 9,
+      "timeSec": 0.375,
+      "workerRoi": [
+        1003,
+        320,
+        72,
+        121
+      ],
+      "rgbaPath": "worker_rgba/f009.png",
+      "rg16IdPath": "worker_rg16_id/f009.png",
+      "depthU16Path": "worker_depth_m_u16/f009.png",
+      "idPath": "worker_id/f009.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f009.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1704,
+      "validDepthPx": 1561
+    },
+    "010": {
+      "frame": 10,
+      "timeSec": 0.416667,
+      "workerRoi": [
+        992,
+        320,
+        79,
+        121
+      ],
+      "rgbaPath": "worker_rgba/f010.png",
+      "rg16IdPath": "worker_rg16_id/f010.png",
+      "depthU16Path": "worker_depth_m_u16/f010.png",
+      "idPath": "worker_id/f010.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f010.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1708,
+      "validDepthPx": 1576
+    },
+    "011": {
+      "frame": 11,
+      "timeSec": 0.458333,
+      "workerRoi": [
+        988,
+        320,
+        83,
+        122
+      ],
+      "rgbaPath": "worker_rgba/f011.png",
+      "rg16IdPath": "worker_rg16_id/f011.png",
+      "depthU16Path": "worker_depth_m_u16/f011.png",
+      "idPath": "worker_id/f011.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f011.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1708,
+      "validDepthPx": 1572
+    },
+    "012": {
+      "frame": 12,
+      "timeSec": 0.5,
+      "workerRoi": [
+        987,
+        319,
+        83,
+        123
+      ],
+      "rgbaPath": "worker_rgba/f012.png",
+      "rg16IdPath": "worker_rg16_id/f012.png",
+      "depthU16Path": "worker_depth_m_u16/f012.png",
+      "idPath": "worker_id/f012.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f012.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1735,
+      "validDepthPx": 1563
+    },
+    "013": {
+      "frame": 13,
+      "timeSec": 0.541667,
+      "workerRoi": [
+        987,
+        318,
+        83,
+        124
+      ],
+      "rgbaPath": "worker_rgba/f013.png",
+      "rg16IdPath": "worker_rg16_id/f013.png",
+      "depthU16Path": "worker_depth_m_u16/f013.png",
+      "idPath": "worker_id/f013.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f013.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1736,
+      "validDepthPx": 1579
+    },
+    "014": {
+      "frame": 14,
+      "timeSec": 0.583333,
+      "workerRoi": [
+        985,
+        316,
+        80,
+        126
+      ],
+      "rgbaPath": "worker_rgba/f014.png",
+      "rg16IdPath": "worker_rg16_id/f014.png",
+      "depthU16Path": "worker_depth_m_u16/f014.png",
+      "idPath": "worker_id/f014.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f014.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1700,
+      "validDepthPx": 1540
+    },
+    "015": {
+      "frame": 15,
+      "timeSec": 0.625,
+      "workerRoi": [
+        980,
+        316,
+        72,
+        126
+      ],
+      "rgbaPath": "worker_rgba/f015.png",
+      "rg16IdPath": "worker_rg16_id/f015.png",
+      "depthU16Path": "worker_depth_m_u16/f015.png",
+      "idPath": "worker_id/f015.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f015.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1610,
+      "validDepthPx": 1489
+    },
+    "016": {
+      "frame": 16,
+      "timeSec": 0.666667,
+      "workerRoi": [
+        975,
+        316,
+        71,
+        126
+      ],
+      "rgbaPath": "worker_rgba/f016.png",
+      "rg16IdPath": "worker_rg16_id/f016.png",
+      "depthU16Path": "worker_depth_m_u16/f016.png",
+      "idPath": "worker_id/f016.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f016.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1546,
+      "validDepthPx": 1415
+    },
+    "017": {
+      "frame": 17,
+      "timeSec": 0.708333,
+      "workerRoi": [
+        969,
+        316,
+        72,
+        126
+      ],
+      "rgbaPath": "worker_rgba/f017.png",
+      "rg16IdPath": "worker_rg16_id/f017.png",
+      "depthU16Path": "worker_depth_m_u16/f017.png",
+      "idPath": "worker_id/f017.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f017.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1678,
+      "validDepthPx": 1548
+    },
+    "018": {
+      "frame": 18,
+      "timeSec": 0.75,
+      "workerRoi": [
+        960,
+        316,
+        79,
+        126
+      ],
+      "rgbaPath": "worker_rgba/f018.png",
+      "rg16IdPath": "worker_rg16_id/f018.png",
+      "depthU16Path": "worker_depth_m_u16/f018.png",
+      "idPath": "worker_id/f018.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f018.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1686,
+      "validDepthPx": 1547
+    },
+    "019": {
+      "frame": 19,
+      "timeSec": 0.791667,
+      "workerRoi": [
+        958,
+        316,
+        81,
+        125
+      ],
+      "rgbaPath": "worker_rgba/f019.png",
+      "rg16IdPath": "worker_rg16_id/f019.png",
+      "depthU16Path": "worker_depth_m_u16/f019.png",
+      "idPath": "worker_id/f019.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f019.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1677,
+      "validDepthPx": 1542
+    },
+    "020": {
+      "frame": 20,
+      "timeSec": 0.833333,
+      "workerRoi": [
+        958,
+        315,
+        81,
+        126
+      ],
+      "rgbaPath": "worker_rgba/f020.png",
+      "rg16IdPath": "worker_rg16_id/f020.png",
+      "depthU16Path": "worker_depth_m_u16/f020.png",
+      "idPath": "worker_id/f020.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f020.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1678,
+      "validDepthPx": 1539
+    },
+    "021": {
+      "frame": 21,
+      "timeSec": 0.875,
+      "workerRoi": [
+        955,
+        314,
+        83,
+        126
+      ],
+      "rgbaPath": "worker_rgba/f021.png",
+      "rg16IdPath": "worker_rg16_id/f021.png",
+      "depthU16Path": "worker_depth_m_u16/f021.png",
+      "idPath": "worker_id/f021.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f021.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1683,
+      "validDepthPx": 1523
+    },
+    "022": {
+      "frame": 22,
+      "timeSec": 0.916667,
+      "workerRoi": [
+        951,
+        313,
+        76,
+        122
+      ],
+      "rgbaPath": "worker_rgba/f022.png",
+      "rg16IdPath": "worker_rg16_id/f022.png",
+      "depthU16Path": "worker_depth_m_u16/f022.png",
+      "idPath": "worker_id/f022.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f022.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1598,
+      "validDepthPx": 1457
+    },
+    "023": {
+      "frame": 23,
+      "timeSec": 0.958333,
+      "workerRoi": [
+        945,
+        312,
+        73,
+        122
+      ],
+      "rgbaPath": "worker_rgba/f023.png",
+      "rg16IdPath": "worker_rg16_id/f023.png",
+      "depthU16Path": "worker_depth_m_u16/f023.png",
+      "idPath": "worker_id/f023.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f023.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1542,
+      "validDepthPx": 1423
+    },
+    "024": {
+      "frame": 24,
+      "timeSec": 1.0,
+      "workerRoi": [
+        940,
+        312,
+        72,
+        122
+      ],
+      "rgbaPath": "worker_rgba/f024.png",
+      "rg16IdPath": "worker_rg16_id/f024.png",
+      "depthU16Path": "worker_depth_m_u16/f024.png",
+      "idPath": "worker_id/f024.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f024.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1667,
+      "validDepthPx": 1527
+    },
+    "025": {
+      "frame": 25,
+      "timeSec": 1.041667,
+      "workerRoi": [
+        928,
+        313,
+        81,
+        121
+      ],
+      "rgbaPath": "worker_rgba/f025.png",
+      "rg16IdPath": "worker_rg16_id/f025.png",
+      "depthU16Path": "worker_depth_m_u16/f025.png",
+      "idPath": "worker_id/f025.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f025.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1682,
+      "validDepthPx": 1535
+    },
+    "026": {
+      "frame": 26,
+      "timeSec": 1.083333,
+      "workerRoi": [
+        925,
+        313,
+        84,
+        121
+      ],
+      "rgbaPath": "worker_rgba/f026.png",
+      "rg16IdPath": "worker_rg16_id/f026.png",
+      "depthU16Path": "worker_depth_m_u16/f026.png",
+      "idPath": "worker_id/f026.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f026.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1665,
+      "validDepthPx": 1518
+    },
+    "027": {
+      "frame": 27,
+      "timeSec": 1.125,
+      "workerRoi": [
+        925,
+        312,
+        84,
+        122
+      ],
+      "rgbaPath": "worker_rgba/f027.png",
+      "rg16IdPath": "worker_rg16_id/f027.png",
+      "depthU16Path": "worker_depth_m_u16/f027.png",
+      "idPath": "worker_id/f027.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f027.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1677,
+      "validDepthPx": 1526
+    },
+    "028": {
+      "frame": 28,
+      "timeSec": 1.166667,
+      "workerRoi": [
+        925,
+        312,
+        84,
+        122
+      ],
+      "rgbaPath": "worker_rgba/f028.png",
+      "rg16IdPath": "worker_rg16_id/f028.png",
+      "depthU16Path": "worker_depth_m_u16/f028.png",
+      "idPath": "worker_id/f028.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f028.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1684,
+      "validDepthPx": 1530
+    },
+    "029": {
+      "frame": 29,
+      "timeSec": 1.208333,
+      "workerRoi": [
+        921,
+        310,
+        81,
+        124
+      ],
+      "rgbaPath": "worker_rgba/f029.png",
+      "rg16IdPath": "worker_rg16_id/f029.png",
+      "depthU16Path": "worker_depth_m_u16/f029.png",
+      "idPath": "worker_id/f029.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f029.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1656,
+      "validDepthPx": 1479
+    },
+    "030": {
+      "frame": 30,
+      "timeSec": 1.25,
+      "workerRoi": [
+        916,
+        309,
+        72,
+        125
+      ],
+      "rgbaPath": "worker_rgba/f030.png",
+      "rg16IdPath": "worker_rg16_id/f030.png",
+      "depthU16Path": "worker_depth_m_u16/f030.png",
+      "idPath": "worker_id/f030.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f030.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1545,
+      "validDepthPx": 1423
+    },
+    "031": {
+      "frame": 31,
+      "timeSec": 1.291667,
+      "workerRoi": [
+        911,
+        309,
+        71,
+        125
+      ],
+      "rgbaPath": "worker_rgba/f031.png",
+      "rg16IdPath": "worker_rg16_id/f031.png",
+      "depthU16Path": "worker_depth_m_u16/f031.png",
+      "idPath": "worker_id/f031.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f031.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1516,
+      "validDepthPx": 1396
+    },
+    "032": {
+      "frame": 32,
+      "timeSec": 1.333333,
+      "workerRoi": [
+        904,
+        309,
+        72,
+        125
+      ],
+      "rgbaPath": "worker_rgba/f032.png",
+      "rg16IdPath": "worker_rg16_id/f032.png",
+      "depthU16Path": "worker_depth_m_u16/f032.png",
+      "idPath": "worker_id/f032.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f032.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1633,
+      "validDepthPx": 1496
+    },
+    "033": {
+      "frame": 33,
+      "timeSec": 1.375,
+      "workerRoi": [
+        895,
+        309,
+        81,
+        125
+      ],
+      "rgbaPath": "worker_rgba/f033.png",
+      "rg16IdPath": "worker_rg16_id/f033.png",
+      "depthU16Path": "worker_depth_m_u16/f033.png",
+      "idPath": "worker_id/f033.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f033.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1637,
+      "validDepthPx": 1490
+    },
+    "034": {
+      "frame": 34,
+      "timeSec": 1.416667,
+      "workerRoi": [
+        894,
+        309,
+        82,
+        124
+      ],
+      "rgbaPath": "worker_rgba/f034.png",
+      "rg16IdPath": "worker_rg16_id/f034.png",
+      "depthU16Path": "worker_depth_m_u16/f034.png",
+      "idPath": "worker_id/f034.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f034.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1634,
+      "validDepthPx": 1484
+    },
+    "035": {
+      "frame": 35,
+      "timeSec": 1.458333,
+      "workerRoi": [
+        894,
+        309,
+        82,
+        124
+      ],
+      "rgbaPath": "worker_rgba/f035.png",
+      "rg16IdPath": "worker_rg16_id/f035.png",
+      "depthU16Path": "worker_depth_m_u16/f035.png",
+      "idPath": "worker_id/f035.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f035.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1621,
+      "validDepthPx": 1469
+    },
+    "036": {
+      "frame": 36,
+      "timeSec": 1.5,
+      "workerRoi": [
+        891,
+        308,
+        83,
+        123
+      ],
+      "rgbaPath": "worker_rgba/f036.png",
+      "rg16IdPath": "worker_rg16_id/f036.png",
+      "depthU16Path": "worker_depth_m_u16/f036.png",
+      "idPath": "worker_id/f036.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f036.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1615,
+      "validDepthPx": 1475
+    },
+    "037": {
+      "frame": 37,
+      "timeSec": 1.541667,
+      "workerRoi": [
+        886,
+        306,
+        77,
+        121
+      ],
+      "rgbaPath": "worker_rgba/f037.png",
+      "rg16IdPath": "worker_rg16_id/f037.png",
+      "depthU16Path": "worker_depth_m_u16/f037.png",
+      "idPath": "worker_id/f037.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f037.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1538,
+      "validDepthPx": 1407
+    },
+    "038": {
+      "frame": 38,
+      "timeSec": 1.583333,
+      "workerRoi": [
+        881,
+        306,
+        72,
+        120
+      ],
+      "rgbaPath": "worker_rgba/f038.png",
+      "rg16IdPath": "worker_rg16_id/f038.png",
+      "depthU16Path": "worker_depth_m_u16/f038.png",
+      "idPath": "worker_id/f038.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f038.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1482,
+      "validDepthPx": 1358
+    },
+    "039": {
+      "frame": 39,
+      "timeSec": 1.625,
+      "workerRoi": [
+        875,
+        306,
+        72,
+        120
+      ],
+      "rgbaPath": "worker_rgba/f039.png",
+      "rg16IdPath": "worker_rg16_id/f039.png",
+      "depthU16Path": "worker_depth_m_u16/f039.png",
+      "idPath": "worker_id/f039.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f039.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1598,
+      "validDepthPx": 1475
+    },
+    "040": {
+      "frame": 40,
+      "timeSec": 1.666667,
+      "workerRoi": [
+        865,
+        306,
+        80,
+        120
+      ],
+      "rgbaPath": "worker_rgba/f040.png",
+      "rg16IdPath": "worker_rg16_id/f040.png",
+      "depthU16Path": "worker_depth_m_u16/f040.png",
+      "idPath": "worker_id/f040.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f040.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1611,
+      "validDepthPx": 1477
+    },
+    "041": {
+      "frame": 41,
+      "timeSec": 1.708333,
+      "workerRoi": [
+        860,
+        306,
+        85,
+        120
+      ],
+      "rgbaPath": "worker_rgba/f041.png",
+      "rg16IdPath": "worker_rg16_id/f041.png",
+      "depthU16Path": "worker_depth_m_u16/f041.png",
+      "idPath": "worker_id/f041.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f041.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1622,
+      "validDepthPx": 1479
+    },
+    "042": {
+      "frame": 42,
+      "timeSec": 1.75,
+      "workerRoi": [
+        859,
+        305,
+        86,
+        121
+      ],
+      "rgbaPath": "worker_rgba/f042.png",
+      "rg16IdPath": "worker_rg16_id/f042.png",
+      "depthU16Path": "worker_depth_m_u16/f042.png",
+      "idPath": "worker_id/f042.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f042.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1618,
+      "validDepthPx": 1481
+    },
+    "043": {
+      "frame": 43,
+      "timeSec": 1.791667,
+      "workerRoi": [
+        859,
+        306,
+        86,
+        120
+      ],
+      "rgbaPath": "worker_rgba/f043.png",
+      "rg16IdPath": "worker_rg16_id/f043.png",
+      "depthU16Path": "worker_depth_m_u16/f043.png",
+      "idPath": "worker_id/f043.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f043.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1622,
+      "validDepthPx": 1469
+    },
+    "044": {
+      "frame": 44,
+      "timeSec": 1.833333,
+      "workerRoi": [
+        856,
+        303,
+        84,
+        123
+      ],
+      "rgbaPath": "worker_rgba/f044.png",
+      "rg16IdPath": "worker_rg16_id/f044.png",
+      "depthU16Path": "worker_depth_m_u16/f044.png",
+      "idPath": "worker_id/f044.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f044.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1607,
+      "validDepthPx": 1469
+    },
+    "045": {
+      "frame": 45,
+      "timeSec": 1.875,
+      "workerRoi": [
+        851,
+        302,
+        75,
+        124
+      ],
+      "rgbaPath": "worker_rgba/f045.png",
+      "rg16IdPath": "worker_rg16_id/f045.png",
+      "depthU16Path": "worker_depth_m_u16/f045.png",
+      "idPath": "worker_id/f045.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f045.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1525,
+      "validDepthPx": 1385
+    },
+    "046": {
+      "frame": 46,
+      "timeSec": 1.916667,
+      "workerRoi": [
+        845,
+        302,
+        71,
+        124
+      ],
+      "rgbaPath": "worker_rgba/f046.png",
+      "rg16IdPath": "worker_rg16_id/f046.png",
+      "depthU16Path": "worker_depth_m_u16/f046.png",
+      "idPath": "worker_id/f046.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f046.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1400,
+      "validDepthPx": 1294
+    },
+    "047": {
+      "frame": 47,
+      "timeSec": 1.958333,
+      "workerRoi": [
+        840,
+        303,
+        71,
+        123
+      ],
+      "rgbaPath": "worker_rgba/f047.png",
+      "rg16IdPath": "worker_rg16_id/f047.png",
+      "depthU16Path": "worker_depth_m_u16/f047.png",
+      "idPath": "worker_id/f047.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f047.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1556,
+      "validDepthPx": 1423
+    },
+    "048": {
+      "frame": 48,
+      "timeSec": 2.0,
+      "workerRoi": [
+        831,
+        303,
+        79,
+        123
+      ],
+      "rgbaPath": "worker_rgba/f048.png",
+      "rg16IdPath": "worker_rg16_id/f048.png",
+      "depthU16Path": "worker_depth_m_u16/f048.png",
+      "idPath": "worker_id/f048.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f048.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1565,
+      "validDepthPx": 1421
+    },
+    "049": {
+      "frame": 49,
+      "timeSec": 2.041667,
+      "workerRoi": [
+        830,
+        302,
+        80,
+        123
+      ],
+      "rgbaPath": "worker_rgba/f049.png",
+      "rg16IdPath": "worker_rg16_id/f049.png",
+      "depthU16Path": "worker_depth_m_u16/f049.png",
+      "idPath": "worker_id/f049.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f049.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1544,
+      "validDepthPx": 1414
+    },
+    "050": {
+      "frame": 50,
+      "timeSec": 2.083333,
+      "workerRoi": [
+        829,
+        302,
+        81,
+        122
+      ],
+      "rgbaPath": "worker_rgba/f050.png",
+      "rg16IdPath": "worker_rg16_id/f050.png",
+      "depthU16Path": "worker_depth_m_u16/f050.png",
+      "idPath": "worker_id/f050.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f050.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1549,
+      "validDepthPx": 1409
+    },
+    "051": {
+      "frame": 51,
+      "timeSec": 2.125,
+      "workerRoi": [
+        826,
+        302,
+        83,
+        122
+      ],
+      "rgbaPath": "worker_rgba/f051.png",
+      "rg16IdPath": "worker_rg16_id/f051.png",
+      "depthU16Path": "worker_depth_m_u16/f051.png",
+      "idPath": "worker_id/f051.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f051.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1556,
+      "validDepthPx": 1402
+    },
+    "052": {
+      "frame": 52,
+      "timeSec": 2.166667,
+      "workerRoi": [
+        821,
+        299,
+        78,
+        120
+      ],
+      "rgbaPath": "worker_rgba/f052.png",
+      "rg16IdPath": "worker_rg16_id/f052.png",
+      "depthU16Path": "worker_depth_m_u16/f052.png",
+      "idPath": "worker_id/f052.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f052.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1483,
+      "validDepthPx": 1357
+    },
+    "053": {
+      "frame": 53,
+      "timeSec": 2.208333,
+      "workerRoi": [
+        816,
+        299,
+        72,
+        119
+      ],
+      "rgbaPath": "worker_rgba/f053.png",
+      "rg16IdPath": "worker_rg16_id/f053.png",
+      "depthU16Path": "worker_depth_m_u16/f053.png",
+      "idPath": "worker_id/f053.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f053.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1408,
+      "validDepthPx": 1290
+    },
+    "054": {
+      "frame": 54,
+      "timeSec": 2.25,
+      "workerRoi": [
+        810,
+        300,
+        72,
+        118
+      ],
+      "rgbaPath": "worker_rgba/f054.png",
+      "rg16IdPath": "worker_rg16_id/f054.png",
+      "depthU16Path": "worker_depth_m_u16/f054.png",
+      "idPath": "worker_id/f054.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f054.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1534,
+      "validDepthPx": 1399
+    },
+    "055": {
+      "frame": 55,
+      "timeSec": 2.291667,
+      "workerRoi": [
+        801,
+        299,
+        79,
+        119
+      ],
+      "rgbaPath": "worker_rgba/f055.png",
+      "rg16IdPath": "worker_rg16_id/f055.png",
+      "depthU16Path": "worker_depth_m_u16/f055.png",
+      "idPath": "worker_id/f055.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f055.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1567,
+      "validDepthPx": 1414
+    },
+    "056": {
+      "frame": 56,
+      "timeSec": 2.333333,
+      "workerRoi": [
+        795,
+        299,
+        85,
+        119
+      ],
+      "rgbaPath": "worker_rgba/f056.png",
+      "rg16IdPath": "worker_rg16_id/f056.png",
+      "depthU16Path": "worker_depth_m_u16/f056.png",
+      "idPath": "worker_id/f056.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f056.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1553,
+      "validDepthPx": 1416
+    },
+    "057": {
+      "frame": 57,
+      "timeSec": 2.375,
+      "workerRoi": [
+        795,
+        298,
+        85,
+        120
+      ],
+      "rgbaPath": "worker_rgba/f057.png",
+      "rg16IdPath": "worker_rg16_id/f057.png",
+      "depthU16Path": "worker_depth_m_u16/f057.png",
+      "idPath": "worker_id/f057.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f057.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1564,
+      "validDepthPx": 1416
+    },
+    "058": {
+      "frame": 58,
+      "timeSec": 2.416667,
+      "workerRoi": [
+        795,
+        299,
+        85,
+        119
+      ],
+      "rgbaPath": "worker_rgba/f058.png",
+      "rg16IdPath": "worker_rg16_id/f058.png",
+      "depthU16Path": "worker_depth_m_u16/f058.png",
+      "idPath": "worker_id/f058.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f058.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1565,
+      "validDepthPx": 1438
+    },
+    "059": {
+      "frame": 59,
+      "timeSec": 2.458333,
+      "workerRoi": [
+        791,
+        297,
+        85,
+        121
+      ],
+      "rgbaPath": "worker_rgba/f059.png",
+      "rg16IdPath": "worker_rg16_id/f059.png",
+      "depthU16Path": "worker_depth_m_u16/f059.png",
+      "idPath": "worker_id/f059.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f059.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1560,
+      "validDepthPx": 1416
+    },
+    "060": {
+      "frame": 60,
+      "timeSec": 2.5,
+      "workerRoi": [
+        787,
+        296,
+        76,
+        122
+      ],
+      "rgbaPath": "worker_rgba/f060.png",
+      "rg16IdPath": "worker_rg16_id/f060.png",
+      "depthU16Path": "worker_depth_m_u16/f060.png",
+      "idPath": "worker_id/f060.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f060.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1483,
+      "validDepthPx": 1353
+    },
+    "061": {
+      "frame": 61,
+      "timeSec": 2.541667,
+      "workerRoi": [
+        781,
+        296,
+        71,
+        122
+      ],
+      "rgbaPath": "worker_rgba/f061.png",
+      "rg16IdPath": "worker_rg16_id/f061.png",
+      "depthU16Path": "worker_depth_m_u16/f061.png",
+      "idPath": "worker_id/f061.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f061.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1358,
+      "validDepthPx": 1252
+    },
+    "062": {
+      "frame": 62,
+      "timeSec": 2.583333,
+      "workerRoi": [
+        776,
+        296,
+        71,
+        122
+      ],
+      "rgbaPath": "worker_rgba/f062.png",
+      "rg16IdPath": "worker_rg16_id/f062.png",
+      "depthU16Path": "worker_depth_m_u16/f062.png",
+      "idPath": "worker_id/f062.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f062.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1492,
+      "validDepthPx": 1354
+    },
+    "063": {
+      "frame": 63,
+      "timeSec": 2.625,
+      "workerRoi": [
+        769,
+        296,
+        77,
+        122
+      ],
+      "rgbaPath": "worker_rgba/f063.png",
+      "rg16IdPath": "worker_rg16_id/f063.png",
+      "depthU16Path": "worker_depth_m_u16/f063.png",
+      "idPath": "worker_id/f063.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f063.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1489,
+      "validDepthPx": 1367
+    },
+    "064": {
+      "frame": 64,
+      "timeSec": 2.666667,
+      "workerRoi": [
+        767,
+        295,
+        79,
+        122
+      ],
+      "rgbaPath": "worker_rgba/f064.png",
+      "rg16IdPath": "worker_rg16_id/f064.png",
+      "depthU16Path": "worker_depth_m_u16/f064.png",
+      "idPath": "worker_id/f064.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f064.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1493,
+      "validDepthPx": 1351
+    },
+    "065": {
+      "frame": 65,
+      "timeSec": 2.708333,
+      "workerRoi": [
+        765,
+        295,
+        80,
+        121
+      ],
+      "rgbaPath": "worker_rgba/f065.png",
+      "rg16IdPath": "worker_rg16_id/f065.png",
+      "depthU16Path": "worker_depth_m_u16/f065.png",
+      "idPath": "worker_id/f065.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f065.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1492,
+      "validDepthPx": 1348
+    },
+    "066": {
+      "frame": 66,
+      "timeSec": 2.75,
+      "workerRoi": [
+        762,
+        295,
+        83,
+        121
+      ],
+      "rgbaPath": "worker_rgba/f066.png",
+      "rg16IdPath": "worker_rg16_id/f066.png",
+      "depthU16Path": "worker_depth_m_u16/f066.png",
+      "idPath": "worker_id/f066.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f066.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1481,
+      "validDepthPx": 1359
+    },
+    "067": {
+      "frame": 67,
+      "timeSec": 2.791667,
+      "workerRoi": [
+        758,
+        293,
+        79,
+        119
+      ],
+      "rgbaPath": "worker_rgba/f067.png",
+      "rg16IdPath": "worker_rg16_id/f067.png",
+      "depthU16Path": "worker_depth_m_u16/f067.png",
+      "idPath": "worker_id/f067.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f067.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1448,
+      "validDepthPx": 1315
+    },
+    "068": {
+      "frame": 68,
+      "timeSec": 2.833333,
+      "workerRoi": [
+        753,
+        293,
+        71,
+        117
+      ],
+      "rgbaPath": "worker_rgba/f068.png",
+      "rg16IdPath": "worker_rg16_id/f068.png",
+      "depthU16Path": "worker_depth_m_u16/f068.png",
+      "idPath": "worker_id/f068.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f068.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1357,
+      "validDepthPx": 1246
+    },
+    "069": {
+      "frame": 69,
+      "timeSec": 2.875,
+      "workerRoi": [
+        748,
+        293,
+        71,
+        117
+      ],
+      "rgbaPath": "worker_rgba/f069.png",
+      "rg16IdPath": "worker_rg16_id/f069.png",
+      "depthU16Path": "worker_depth_m_u16/f069.png",
+      "idPath": "worker_id/f069.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f069.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1480,
+      "validDepthPx": 1350
+    },
+    "070": {
+      "frame": 70,
+      "timeSec": 2.916667,
+      "workerRoi": [
+        741,
+        293,
+        76,
+        117
+      ],
+      "rgbaPath": "worker_rgba/f070.png",
+      "rg16IdPath": "worker_rg16_id/f070.png",
+      "depthU16Path": "worker_depth_m_u16/f070.png",
+      "idPath": "worker_id/f070.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f070.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1517,
+      "validDepthPx": 1378
+    },
+    "071": {
+      "frame": 71,
+      "timeSec": 2.958333,
+      "workerRoi": [
+        734,
+        292,
+        83,
+        118
+      ],
+      "rgbaPath": "worker_rgba/f071.png",
+      "rg16IdPath": "worker_rg16_id/f071.png",
+      "depthU16Path": "worker_depth_m_u16/f071.png",
+      "idPath": "worker_id/f071.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f071.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1508,
+      "validDepthPx": 1375
+    },
+    "072": {
+      "frame": 72,
+      "timeSec": 3.0,
+      "workerRoi": [
+        733,
+        292,
+        84,
+        118
+      ],
+      "rgbaPath": "worker_rgba/f072.png",
+      "rg16IdPath": "worker_rg16_id/f072.png",
+      "depthU16Path": "worker_depth_m_u16/f072.png",
+      "idPath": "worker_id/f072.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f072.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1512,
+      "validDepthPx": 1377
+    },
+    "073": {
+      "frame": 73,
+      "timeSec": 3.041667,
+      "workerRoi": [
+        733,
+        292,
+        84,
+        118
+      ],
+      "rgbaPath": "worker_rgba/f073.png",
+      "rg16IdPath": "worker_rg16_id/f073.png",
+      "depthU16Path": "worker_depth_m_u16/f073.png",
+      "idPath": "worker_id/f073.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f073.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1527,
+      "validDepthPx": 1383
+    },
+    "074": {
+      "frame": 74,
+      "timeSec": 3.083333,
+      "workerRoi": [
+        730,
+        290,
+        84,
+        120
+      ],
+      "rgbaPath": "worker_rgba/f074.png",
+      "rg16IdPath": "worker_rg16_id/f074.png",
+      "depthU16Path": "worker_depth_m_u16/f074.png",
+      "idPath": "worker_id/f074.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f074.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1527,
+      "validDepthPx": 1384
+    },
+    "075": {
+      "frame": 75,
+      "timeSec": 3.125,
+      "workerRoi": [
+        725,
+        290,
+        78,
+        120
+      ],
+      "rgbaPath": "worker_rgba/f075.png",
+      "rg16IdPath": "worker_rg16_id/f075.png",
+      "depthU16Path": "worker_depth_m_u16/f075.png",
+      "idPath": "worker_id/f075.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f075.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1443,
+      "validDepthPx": 1324
+    },
+    "076": {
+      "frame": 76,
+      "timeSec": 3.166667,
+      "workerRoi": [
+        720,
+        290,
+        71,
+        120
+      ],
+      "rgbaPath": "worker_rgba/f076.png",
+      "rg16IdPath": "worker_rg16_id/f076.png",
+      "depthU16Path": "worker_depth_m_u16/f076.png",
+      "idPath": "worker_id/f076.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f076.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1351,
+      "validDepthPx": 1233
+    },
+    "077": {
+      "frame": 77,
+      "timeSec": 3.208333,
+      "workerRoi": [
+        715,
+        290,
+        71,
+        120
+      ],
+      "rgbaPath": "worker_rgba/f077.png",
+      "rg16IdPath": "worker_rg16_id/f077.png",
+      "depthU16Path": "worker_depth_m_u16/f077.png",
+      "idPath": "worker_id/f077.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f077.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1414,
+      "validDepthPx": 1278
+    },
+    "078": {
+      "frame": 78,
+      "timeSec": 3.25,
+      "workerRoi": [
+        711,
+        289,
+        73,
+        121
+      ],
+      "rgbaPath": "worker_rgba/f078.png",
+      "rg16IdPath": "worker_rg16_id/f078.png",
+      "depthU16Path": "worker_depth_m_u16/f078.png",
+      "idPath": "worker_id/f078.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f078.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1456,
+      "validDepthPx": 1319
+    },
+    "079": {
+      "frame": 79,
+      "timeSec": 3.291667,
+      "workerRoi": [
+        708,
+        289,
+        76,
+        120
+      ],
+      "rgbaPath": "worker_rgba/f079.png",
+      "rg16IdPath": "worker_rg16_id/f079.png",
+      "depthU16Path": "worker_depth_m_u16/f079.png",
+      "idPath": "worker_id/f079.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f079.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1435,
+      "validDepthPx": 1293
+    },
+    "080": {
+      "frame": 80,
+      "timeSec": 3.333333,
+      "workerRoi": [
+        705,
+        288,
+        79,
+        121
+      ],
+      "rgbaPath": "worker_rgba/f080.png",
+      "rg16IdPath": "worker_rg16_id/f080.png",
+      "depthU16Path": "worker_depth_m_u16/f080.png",
+      "idPath": "worker_id/f080.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f080.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1442,
+      "validDepthPx": 1288
+    },
+    "081": {
+      "frame": 81,
+      "timeSec": 3.375,
+      "workerRoi": [
+        702,
+        289,
+        82,
+        119
+      ],
+      "rgbaPath": "worker_rgba/f081.png",
+      "rg16IdPath": "worker_rg16_id/f081.png",
+      "depthU16Path": "worker_depth_m_u16/f081.png",
+      "idPath": "worker_id/f081.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f081.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1438,
+      "validDepthPx": 1293
+    },
+    "082": {
+      "frame": 82,
+      "timeSec": 3.416667,
+      "workerRoi": [
+        698,
+        287,
+        79,
+        118
+      ],
+      "rgbaPath": "worker_rgba/f082.png",
+      "rg16IdPath": "worker_rg16_id/f082.png",
+      "depthU16Path": "worker_depth_m_u16/f082.png",
+      "idPath": "worker_id/f082.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f082.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1407,
+      "validDepthPx": 1269
+    },
+    "083": {
+      "frame": 83,
+      "timeSec": 3.458333,
+      "workerRoi": [
+        694,
+        287,
+        71,
+        115
+      ],
+      "rgbaPath": "worker_rgba/f083.png",
+      "rg16IdPath": "worker_rg16_id/f083.png",
+      "depthU16Path": "worker_depth_m_u16/f083.png",
+      "idPath": "worker_id/f083.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f083.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1316,
+      "validDepthPx": 1210
+    },
+    "084": {
+      "frame": 84,
+      "timeSec": 3.5,
+      "workerRoi": [
+        689,
+        287,
+        71,
+        115
+      ],
+      "rgbaPath": "worker_rgba/f084.png",
+      "rg16IdPath": "worker_rg16_id/f084.png",
+      "depthU16Path": "worker_depth_m_u16/f084.png",
+      "idPath": "worker_id/f084.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f084.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1422,
+      "validDepthPx": 1306
+    },
+    "085": {
+      "frame": 85,
+      "timeSec": 3.541667,
+      "workerRoi": [
+        685,
+        286,
+        73,
+        116
+      ],
+      "rgbaPath": "worker_rgba/f085.png",
+      "rg16IdPath": "worker_rg16_id/f085.png",
+      "depthU16Path": "worker_depth_m_u16/f085.png",
+      "idPath": "worker_id/f085.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f085.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1478,
+      "validDepthPx": 1345
+    },
+    "086": {
+      "frame": 86,
+      "timeSec": 3.583333,
+      "workerRoi": [
+        678,
+        286,
+        80,
+        116
+      ],
+      "rgbaPath": "worker_rgba/f086.png",
+      "rg16IdPath": "worker_rg16_id/f086.png",
+      "depthU16Path": "worker_depth_m_u16/f086.png",
+      "idPath": "worker_id/f086.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f086.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1474,
+      "validDepthPx": 1334
+    },
+    "087": {
+      "frame": 87,
+      "timeSec": 3.625,
+      "workerRoi": [
+        677,
+        285,
+        81,
+        118
+      ],
+      "rgbaPath": "worker_rgba/f087.png",
+      "rg16IdPath": "worker_rg16_id/f087.png",
+      "depthU16Path": "worker_depth_m_u16/f087.png",
+      "idPath": "worker_id/f087.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f087.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1471,
+      "validDepthPx": 1341
+    },
+    "088": {
+      "frame": 88,
+      "timeSec": 3.666667,
+      "workerRoi": [
+        675,
+        285,
+        83,
+        118
+      ],
+      "rgbaPath": "worker_rgba/f088.png",
+      "rg16IdPath": "worker_rg16_id/f088.png",
+      "depthU16Path": "worker_depth_m_u16/f088.png",
+      "idPath": "worker_id/f088.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f088.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1481,
+      "validDepthPx": 1347
+    },
+    "089": {
+      "frame": 89,
+      "timeSec": 3.708333,
+      "workerRoi": [
+        672,
+        284,
+        84,
+        119
+      ],
+      "rgbaPath": "worker_rgba/f089.png",
+      "rg16IdPath": "worker_rg16_id/f089.png",
+      "depthU16Path": "worker_depth_m_u16/f089.png",
+      "idPath": "worker_id/f089.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f089.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1486,
+      "validDepthPx": 1334
+    },
+    "090": {
+      "frame": 90,
+      "timeSec": 3.75,
+      "workerRoi": [
+        669,
+        284,
+        78,
+        119
+      ],
+      "rgbaPath": "worker_rgba/f090.png",
+      "rg16IdPath": "worker_rg16_id/f090.png",
+      "depthU16Path": "worker_depth_m_u16/f090.png",
+      "idPath": "worker_id/f090.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f090.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1424,
+      "validDepthPx": 1295
+    },
+    "091": {
+      "frame": 91,
+      "timeSec": 3.791667,
+      "workerRoi": [
+        664,
+        284,
+        70,
+        119
+      ],
+      "rgbaPath": "worker_rgba/f091.png",
+      "rg16IdPath": "worker_rg16_id/f091.png",
+      "depthU16Path": "worker_depth_m_u16/f091.png",
+      "idPath": "worker_id/f091.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f091.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1320,
+      "validDepthPx": 1214
+    },
+    "092": {
+      "frame": 92,
+      "timeSec": 3.833333,
+      "workerRoi": [
+        660,
+        284,
+        70,
+        119
+      ],
+      "rgbaPath": "worker_rgba/f092.png",
+      "rg16IdPath": "worker_rg16_id/f092.png",
+      "depthU16Path": "worker_depth_m_u16/f092.png",
+      "idPath": "worker_id/f092.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f092.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1295,
+      "validDepthPx": 1184
+    },
+    "093": {
+      "frame": 93,
+      "timeSec": 3.875,
+      "workerRoi": [
+        656,
+        283,
+        71,
+        120
+      ],
+      "rgbaPath": "worker_rgba/f093.png",
+      "rg16IdPath": "worker_rg16_id/f093.png",
+      "depthU16Path": "worker_depth_m_u16/f093.png",
+      "idPath": "worker_id/f093.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f093.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1398,
+      "validDepthPx": 1262
+    },
+    "094": {
+      "frame": 94,
+      "timeSec": 3.916667,
+      "workerRoi": [
+        653,
+        282,
+        74,
+        120
+      ],
+      "rgbaPath": "worker_rgba/f094.png",
+      "rg16IdPath": "worker_rg16_id/f094.png",
+      "depthU16Path": "worker_depth_m_u16/f094.png",
+      "idPath": "worker_id/f094.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f094.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1377,
+      "validDepthPx": 1260
+    },
+    "095": {
+      "frame": 95,
+      "timeSec": 3.958333,
+      "workerRoi": [
+        650,
+        282,
+        77,
+        120
+      ],
+      "rgbaPath": "worker_rgba/f095.png",
+      "rg16IdPath": "worker_rg16_id/f095.png",
+      "depthU16Path": "worker_depth_m_u16/f095.png",
+      "idPath": "worker_id/f095.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f095.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1380,
+      "validDepthPx": 1260
+    },
+    "096": {
+      "frame": 96,
+      "timeSec": 4.0,
+      "workerRoi": [
+        647,
+        282,
+        80,
+        120
+      ],
+      "rgbaPath": "worker_rgba/f096.png",
+      "rg16IdPath": "worker_rg16_id/f096.png",
+      "depthU16Path": "worker_depth_m_u16/f096.png",
+      "idPath": "worker_id/f096.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f096.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1389,
+      "validDepthPx": 1243
+    },
+    "097": {
+      "frame": 97,
+      "timeSec": 4.041667,
+      "workerRoi": [
+        644,
+        281,
+        77,
+        117
+      ],
+      "rgbaPath": "worker_rgba/f097.png",
+      "rg16IdPath": "worker_rg16_id/f097.png",
+      "depthU16Path": "worker_depth_m_u16/f097.png",
+      "idPath": "worker_id/f097.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f097.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1347,
+      "validDepthPx": 1227
+    },
+    "098": {
+      "frame": 98,
+      "timeSec": 4.083333,
+      "workerRoi": [
+        640,
+        281,
+        71,
+        115
+      ],
+      "rgbaPath": "worker_rgba/f098.png",
+      "rg16IdPath": "worker_rg16_id/f098.png",
+      "depthU16Path": "worker_depth_m_u16/f098.png",
+      "idPath": "worker_id/f098.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f098.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1321,
+      "validDepthPx": 1214
+    },
+    "099": {
+      "frame": 99,
+      "timeSec": 4.125,
+      "workerRoi": [
+        635,
+        281,
+        72,
+        115
+      ],
+      "rgbaPath": "worker_rgba/f099.png",
+      "rg16IdPath": "worker_rg16_id/f099.png",
+      "depthU16Path": "worker_depth_m_u16/f099.png",
+      "idPath": "worker_id/f099.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f099.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1443,
+      "validDepthPx": 1312
+    },
+    "100": {
+      "frame": 100,
+      "timeSec": 4.166667,
+      "workerRoi": [
+        627,
+        281,
+        79,
+        115
+      ],
+      "rgbaPath": "worker_rgba/f100.png",
+      "rg16IdPath": "worker_rg16_id/f100.png",
+      "depthU16Path": "worker_depth_m_u16/f100.png",
+      "idPath": "worker_id/f100.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f100.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1461,
+      "validDepthPx": 1341
+    },
+    "101": {
+      "frame": 101,
+      "timeSec": 4.208333,
+      "workerRoi": [
+        621,
+        283,
+        85,
+        113
+      ],
+      "rgbaPath": "worker_rgba/f101.png",
+      "rg16IdPath": "worker_rg16_id/f101.png",
+      "depthU16Path": "worker_depth_m_u16/f101.png",
+      "idPath": "worker_id/f101.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f101.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1450,
+      "validDepthPx": 1308
+    },
+    "102": {
+      "frame": 102,
+      "timeSec": 4.25,
+      "workerRoi": [
+        621,
+        282,
+        84,
+        113
+      ],
+      "rgbaPath": "worker_rgba/f102.png",
+      "rg16IdPath": "worker_rg16_id/f102.png",
+      "depthU16Path": "worker_depth_m_u16/f102.png",
+      "idPath": "worker_id/f102.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f102.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1456,
+      "validDepthPx": 1322
+    },
+    "103": {
+      "frame": 103,
+      "timeSec": 4.291667,
+      "workerRoi": [
+        621,
+        280,
+        84,
+        115
+      ],
+      "rgbaPath": "worker_rgba/f103.png",
+      "rg16IdPath": "worker_rg16_id/f103.png",
+      "depthU16Path": "worker_depth_m_u16/f103.png",
+      "idPath": "worker_id/f103.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f103.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1471,
+      "validDepthPx": 1333
+    },
+    "104": {
+      "frame": 104,
+      "timeSec": 4.333333,
+      "workerRoi": [
+        620,
+        279,
+        81,
+        116
+      ],
+      "rgbaPath": "worker_rgba/f104.png",
+      "rg16IdPath": "worker_rg16_id/f104.png",
+      "depthU16Path": "worker_depth_m_u16/f104.png",
+      "idPath": "worker_id/f104.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f104.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1468,
+      "validDepthPx": 1319
+    },
+    "105": {
+      "frame": 105,
+      "timeSec": 4.375,
+      "workerRoi": [
+        617,
+        278,
+        74,
+        117
+      ],
+      "rgbaPath": "worker_rgba/f105.png",
+      "rg16IdPath": "worker_rg16_id/f105.png",
+      "depthU16Path": "worker_depth_m_u16/f105.png",
+      "idPath": "worker_id/f105.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f105.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1412,
+      "validDepthPx": 1275
+    },
+    "106": {
+      "frame": 106,
+      "timeSec": 4.416667,
+      "workerRoi": [
+        613,
+        278,
+        71,
+        117
+      ],
+      "rgbaPath": "worker_rgba/f106.png",
+      "rg16IdPath": "worker_rg16_id/f106.png",
+      "depthU16Path": "worker_depth_m_u16/f106.png",
+      "idPath": "worker_id/f106.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f106.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1403,
+      "validDepthPx": 1272
+    },
+    "107": {
+      "frame": 107,
+      "timeSec": 4.458333,
+      "workerRoi": [
+        611,
+        276,
+        72,
+        119
+      ],
+      "rgbaPath": "worker_rgba/f107.png",
+      "rg16IdPath": "worker_rg16_id/f107.png",
+      "depthU16Path": "worker_depth_m_u16/f107.png",
+      "idPath": "worker_id/f107.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f107.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1416,
+      "validDepthPx": 1296
+    },
+    "108": {
+      "frame": 108,
+      "timeSec": 4.5,
+      "workerRoi": [
+        611,
+        276,
+        72,
+        119
+      ],
+      "rgbaPath": "worker_rgba/f108.png",
+      "rg16IdPath": "worker_rg16_id/f108.png",
+      "depthU16Path": "worker_depth_m_u16/f108.png",
+      "idPath": "worker_id/f108.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f108.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1416,
+      "validDepthPx": 1296
+    },
+    "109": {
+      "frame": 109,
+      "timeSec": 4.541667,
+      "workerRoi": [
+        611,
+        276,
+        72,
+        119
+      ],
+      "rgbaPath": "worker_rgba/f109.png",
+      "rg16IdPath": "worker_rg16_id/f109.png",
+      "depthU16Path": "worker_depth_m_u16/f109.png",
+      "idPath": "worker_id/f109.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f109.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1416,
+      "validDepthPx": 1296
+    },
+    "110": {
+      "frame": 110,
+      "timeSec": 4.583333,
+      "workerRoi": [
+        611,
+        276,
+        72,
+        119
+      ],
+      "rgbaPath": "worker_rgba/f110.png",
+      "rg16IdPath": "worker_rg16_id/f110.png",
+      "depthU16Path": "worker_depth_m_u16/f110.png",
+      "idPath": "worker_id/f110.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f110.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1416,
+      "validDepthPx": 1296
+    },
+    "111": {
+      "frame": 111,
+      "timeSec": 4.625,
+      "workerRoi": [
+        611,
+        276,
+        72,
+        119
+      ],
+      "rgbaPath": "worker_rgba/f111.png",
+      "rg16IdPath": "worker_rg16_id/f111.png",
+      "depthU16Path": "worker_depth_m_u16/f111.png",
+      "idPath": "worker_id/f111.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f111.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1416,
+      "validDepthPx": 1296
+    },
+    "112": {
+      "frame": 112,
+      "timeSec": 4.666667,
+      "workerRoi": [
+        611,
+        276,
+        72,
+        119
+      ],
+      "rgbaPath": "worker_rgba/f112.png",
+      "rg16IdPath": "worker_rg16_id/f112.png",
+      "depthU16Path": "worker_depth_m_u16/f112.png",
+      "idPath": "worker_id/f112.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f112.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1416,
+      "validDepthPx": 1296
+    },
+    "113": {
+      "frame": 113,
+      "timeSec": 4.708333,
+      "workerRoi": [
+        611,
+        276,
+        72,
+        119
+      ],
+      "rgbaPath": "worker_rgba/f113.png",
+      "rg16IdPath": "worker_rg16_id/f113.png",
+      "depthU16Path": "worker_depth_m_u16/f113.png",
+      "idPath": "worker_id/f113.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f113.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1416,
+      "validDepthPx": 1296
+    },
+    "114": {
+      "frame": 114,
+      "timeSec": 4.75,
+      "workerRoi": [
+        611,
+        276,
+        72,
+        119
+      ],
+      "rgbaPath": "worker_rgba/f114.png",
+      "rg16IdPath": "worker_rg16_id/f114.png",
+      "depthU16Path": "worker_depth_m_u16/f114.png",
+      "idPath": "worker_id/f114.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f114.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1416,
+      "validDepthPx": 1296
+    },
+    "115": {
+      "frame": 115,
+      "timeSec": 4.791667,
+      "workerRoi": [
+        611,
+        276,
+        72,
+        119
+      ],
+      "rgbaPath": "worker_rgba/f115.png",
+      "rg16IdPath": "worker_rg16_id/f115.png",
+      "depthU16Path": "worker_depth_m_u16/f115.png",
+      "idPath": "worker_id/f115.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f115.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1416,
+      "validDepthPx": 1296
+    },
+    "116": {
+      "frame": 116,
+      "timeSec": 4.833333,
+      "workerRoi": [
+        611,
+        276,
+        72,
+        119
+      ],
+      "rgbaPath": "worker_rgba/f116.png",
+      "rg16IdPath": "worker_rg16_id/f116.png",
+      "depthU16Path": "worker_depth_m_u16/f116.png",
+      "idPath": "worker_id/f116.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f116.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1428,
+      "validDepthPx": 1301
+    },
+    "117": {
+      "frame": 117,
+      "timeSec": 4.875,
+      "workerRoi": [
+        608,
+        276,
+        75,
+        119
+      ],
+      "rgbaPath": "worker_rgba/f117.png",
+      "rg16IdPath": "worker_rg16_id/f117.png",
+      "depthU16Path": "worker_depth_m_u16/f117.png",
+      "idPath": "worker_id/f117.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f117.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1466,
+      "validDepthPx": 1337
+    },
+    "118": {
+      "frame": 118,
+      "timeSec": 4.916667,
+      "workerRoi": [
+        605,
+        277,
+        78,
+        118
+      ],
+      "rgbaPath": "worker_rgba/f118.png",
+      "rg16IdPath": "worker_rg16_id/f118.png",
+      "depthU16Path": "worker_depth_m_u16/f118.png",
+      "idPath": "worker_id/f118.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f118.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1483,
+      "validDepthPx": 1348
+    },
+    "119": {
+      "frame": 119,
+      "timeSec": 4.958333,
+      "workerRoi": [
+        602,
+        278,
+        81,
+        117
+      ],
+      "rgbaPath": "worker_rgba/f119.png",
+      "rg16IdPath": "worker_rg16_id/f119.png",
+      "depthU16Path": "worker_depth_m_u16/f119.png",
+      "idPath": "worker_id/f119.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f119.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1495,
+      "validDepthPx": 1356
+    },
+    "120": {
+      "frame": 120,
+      "timeSec": 5.0,
+      "workerRoi": [
+        601,
+        278,
+        82,
+        117
+      ],
+      "rgbaPath": "worker_rgba/f120.png",
+      "rg16IdPath": "worker_rg16_id/f120.png",
+      "depthU16Path": "worker_depth_m_u16/f120.png",
+      "idPath": "worker_id/f120.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f120.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1503,
+      "validDepthPx": 1363
+    },
+    "121": {
+      "frame": 121,
+      "timeSec": 5.041667,
+      "workerRoi": [
+        607,
+        278,
+        76,
+        117
+      ],
+      "rgbaPath": "worker_rgba/f121.png",
+      "rg16IdPath": "worker_rg16_id/f121.png",
+      "depthU16Path": "worker_depth_m_u16/f121.png",
+      "idPath": "worker_id/f121.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f121.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1484,
+      "validDepthPx": 1343
+    },
+    "122": {
+      "frame": 122,
+      "timeSec": 5.083333,
+      "workerRoi": [
+        611,
+        278,
+        72,
+        117
+      ],
+      "rgbaPath": "worker_rgba/f122.png",
+      "rg16IdPath": "worker_rg16_id/f122.png",
+      "depthU16Path": "worker_depth_m_u16/f122.png",
+      "idPath": "worker_id/f122.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f122.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1474,
+      "validDepthPx": 1329
+    },
+    "123": {
+      "frame": 123,
+      "timeSec": 5.125,
+      "workerRoi": [
+        612,
+        278,
+        71,
+        117
+      ],
+      "rgbaPath": "worker_rgba/f123.png",
+      "rg16IdPath": "worker_rg16_id/f123.png",
+      "depthU16Path": "worker_depth_m_u16/f123.png",
+      "idPath": "worker_id/f123.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f123.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1473,
+      "validDepthPx": 1326
+    },
+    "124": {
+      "frame": 124,
+      "timeSec": 5.166667,
+      "workerRoi": [
+        613,
+        278,
+        70,
+        117
+      ],
+      "rgbaPath": "worker_rgba/f124.png",
+      "rg16IdPath": "worker_rg16_id/f124.png",
+      "depthU16Path": "worker_depth_m_u16/f124.png",
+      "idPath": "worker_id/f124.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f124.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1461,
+      "validDepthPx": 1321
+    },
+    "125": {
+      "frame": 125,
+      "timeSec": 5.208333,
+      "workerRoi": [
+        614,
+        278,
+        69,
+        117
+      ],
+      "rgbaPath": "worker_rgba/f125.png",
+      "rg16IdPath": "worker_rg16_id/f125.png",
+      "depthU16Path": "worker_depth_m_u16/f125.png",
+      "idPath": "worker_id/f125.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f125.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1451,
+      "validDepthPx": 1318
+    },
+    "126": {
+      "frame": 126,
+      "timeSec": 5.25,
+      "workerRoi": [
+        614,
+        278,
+        69,
+        117
+      ],
+      "rgbaPath": "worker_rgba/f126.png",
+      "rg16IdPath": "worker_rg16_id/f126.png",
+      "depthU16Path": "worker_depth_m_u16/f126.png",
+      "idPath": "worker_id/f126.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f126.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1443,
+      "validDepthPx": 1316
+    },
+    "127": {
+      "frame": 127,
+      "timeSec": 5.291667,
+      "workerRoi": [
+        615,
+        277,
+        68,
+        118
+      ],
+      "rgbaPath": "worker_rgba/f127.png",
+      "rg16IdPath": "worker_rg16_id/f127.png",
+      "depthU16Path": "worker_depth_m_u16/f127.png",
+      "idPath": "worker_id/f127.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f127.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1445,
+      "validDepthPx": 1311
+    },
+    "128": {
+      "frame": 128,
+      "timeSec": 5.333333,
+      "workerRoi": [
+        615,
+        277,
+        68,
+        118
+      ],
+      "rgbaPath": "worker_rgba/f128.png",
+      "rg16IdPath": "worker_rg16_id/f128.png",
+      "depthU16Path": "worker_depth_m_u16/f128.png",
+      "idPath": "worker_id/f128.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f128.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1433,
+      "validDepthPx": 1296
+    },
+    "129": {
+      "frame": 129,
+      "timeSec": 5.375,
+      "workerRoi": [
+        616,
+        277,
+        67,
+        118
+      ],
+      "rgbaPath": "worker_rgba/f129.png",
+      "rg16IdPath": "worker_rg16_id/f129.png",
+      "depthU16Path": "worker_depth_m_u16/f129.png",
+      "idPath": "worker_id/f129.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f129.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1426,
+      "validDepthPx": 1292
+    },
+    "130": {
+      "frame": 130,
+      "timeSec": 5.416667,
+      "workerRoi": [
+        617,
+        277,
+        65,
+        118
+      ],
+      "rgbaPath": "worker_rgba/f130.png",
+      "rg16IdPath": "worker_rg16_id/f130.png",
+      "depthU16Path": "worker_depth_m_u16/f130.png",
+      "idPath": "worker_id/f130.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f130.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1412,
+      "validDepthPx": 1287
+    },
+    "131": {
+      "frame": 131,
+      "timeSec": 5.458333,
+      "workerRoi": [
+        618,
+        277,
+        64,
+        118
+      ],
+      "rgbaPath": "worker_rgba/f131.png",
+      "rg16IdPath": "worker_rg16_id/f131.png",
+      "depthU16Path": "worker_depth_m_u16/f131.png",
+      "idPath": "worker_id/f131.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f131.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1403,
+      "validDepthPx": 1277
+    },
+    "132": {
+      "frame": 132,
+      "timeSec": 5.5,
+      "workerRoi": [
+        618,
+        277,
+        64,
+        118
+      ],
+      "rgbaPath": "worker_rgba/f132.png",
+      "rg16IdPath": "worker_rg16_id/f132.png",
+      "depthU16Path": "worker_depth_m_u16/f132.png",
+      "idPath": "worker_id/f132.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f132.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1389,
+      "validDepthPx": 1277
+    },
+    "133": {
+      "frame": 133,
+      "timeSec": 5.541667,
+      "workerRoi": [
+        619,
+        276,
+        63,
+        119
+      ],
+      "rgbaPath": "worker_rgba/f133.png",
+      "rg16IdPath": "worker_rg16_id/f133.png",
+      "depthU16Path": "worker_depth_m_u16/f133.png",
+      "idPath": "worker_id/f133.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f133.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1384,
+      "validDepthPx": 1262
+    },
+    "134": {
+      "frame": 134,
+      "timeSec": 5.583333,
+      "workerRoi": [
+        621,
+        276,
+        61,
+        119
+      ],
+      "rgbaPath": "worker_rgba/f134.png",
+      "rg16IdPath": "worker_rg16_id/f134.png",
+      "depthU16Path": "worker_depth_m_u16/f134.png",
+      "idPath": "worker_id/f134.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f134.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1358,
+      "validDepthPx": 1248
+    },
+    "135": {
+      "frame": 135,
+      "timeSec": 5.625,
+      "workerRoi": [
+        621,
+        276,
+        61,
+        119
+      ],
+      "rgbaPath": "worker_rgba/f135.png",
+      "rg16IdPath": "worker_rg16_id/f135.png",
+      "depthU16Path": "worker_depth_m_u16/f135.png",
+      "idPath": "worker_id/f135.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f135.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1354,
+      "validDepthPx": 1231
+    },
+    "136": {
+      "frame": 136,
+      "timeSec": 5.666667,
+      "workerRoi": [
+        621,
+        276,
+        61,
+        119
+      ],
+      "rgbaPath": "worker_rgba/f136.png",
+      "rg16IdPath": "worker_rg16_id/f136.png",
+      "depthU16Path": "worker_depth_m_u16/f136.png",
+      "idPath": "worker_id/f136.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f136.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1339,
+      "validDepthPx": 1222
+    },
+    "137": {
+      "frame": 137,
+      "timeSec": 5.708333,
+      "workerRoi": [
+        621,
+        276,
+        61,
+        119
+      ],
+      "rgbaPath": "worker_rgba/f137.png",
+      "rg16IdPath": "worker_rg16_id/f137.png",
+      "depthU16Path": "worker_depth_m_u16/f137.png",
+      "idPath": "worker_id/f137.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f137.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1343,
+      "validDepthPx": 1227
+    },
+    "138": {
+      "frame": 138,
+      "timeSec": 5.75,
+      "workerRoi": [
+        621,
+        276,
+        61,
+        119
+      ],
+      "rgbaPath": "worker_rgba/f138.png",
+      "rg16IdPath": "worker_rg16_id/f138.png",
+      "depthU16Path": "worker_depth_m_u16/f138.png",
+      "idPath": "worker_id/f138.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f138.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1339,
+      "validDepthPx": 1222
+    },
+    "139": {
+      "frame": 139,
+      "timeSec": 5.791667,
+      "workerRoi": [
+        621,
+        276,
+        61,
+        118
+      ],
+      "rgbaPath": "worker_rgba/f139.png",
+      "rg16IdPath": "worker_rg16_id/f139.png",
+      "depthU16Path": "worker_depth_m_u16/f139.png",
+      "idPath": "worker_id/f139.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f139.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1320,
+      "validDepthPx": 1210
+    },
+    "140": {
+      "frame": 140,
+      "timeSec": 5.833333,
+      "workerRoi": [
+        620,
+        276,
+        62,
+        117
+      ],
+      "rgbaPath": "worker_rgba/f140.png",
+      "rg16IdPath": "worker_rg16_id/f140.png",
+      "depthU16Path": "worker_depth_m_u16/f140.png",
+      "idPath": "worker_id/f140.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f140.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1284,
+      "validDepthPx": 1176
+    },
+    "141": {
+      "frame": 141,
+      "timeSec": 5.875,
+      "workerRoi": [
+        621,
+        276,
+        60,
+        117
+      ],
+      "rgbaPath": "worker_rgba/f141.png",
+      "rg16IdPath": "worker_rg16_id/f141.png",
+      "depthU16Path": "worker_depth_m_u16/f141.png",
+      "idPath": "worker_id/f141.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f141.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1240,
+      "validDepthPx": 1134
+    },
+    "142": {
+      "frame": 142,
+      "timeSec": 5.916667,
+      "workerRoi": [
+        622,
+        277,
+        59,
+        117
+      ],
+      "rgbaPath": "worker_rgba/f142.png",
+      "rg16IdPath": "worker_rg16_id/f142.png",
+      "depthU16Path": "worker_depth_m_u16/f142.png",
+      "idPath": "worker_id/f142.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f142.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1143,
+      "validDepthPx": 1052
+    },
+    "143": {
+      "frame": 143,
+      "timeSec": 5.958333,
+      "workerRoi": [
+        623,
+        277,
+        58,
+        119
+      ],
+      "rgbaPath": "worker_rgba/f143.png",
+      "rg16IdPath": "worker_rg16_id/f143.png",
+      "depthU16Path": "worker_depth_m_u16/f143.png",
+      "idPath": "worker_id/f143.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f143.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1129,
+      "validDepthPx": 1030
+    },
+    "144": {
+      "frame": 144,
+      "timeSec": 6.0,
+      "workerRoi": [
+        621,
+        277,
+        62,
+        120
+      ],
+      "rgbaPath": "worker_rgba/f144.png",
+      "rg16IdPath": "worker_rg16_id/f144.png",
+      "depthU16Path": "worker_depth_m_u16/f144.png",
+      "idPath": "worker_id/f144.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f144.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1289,
+      "validDepthPx": 1200
+    },
+    "145": {
+      "frame": 145,
+      "timeSec": 6.041667,
+      "workerRoi": [
+        619,
+        277,
+        66,
+        120
+      ],
+      "rgbaPath": "worker_rgba/f145.png",
+      "rg16IdPath": "worker_rg16_id/f145.png",
+      "depthU16Path": "worker_depth_m_u16/f145.png",
+      "idPath": "worker_id/f145.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f145.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1461,
+      "validDepthPx": 1357
+    },
+    "146": {
+      "frame": 146,
+      "timeSec": 6.083333,
+      "workerRoi": [
+        619,
+        277,
+        68,
+        120
+      ],
+      "rgbaPath": "worker_rgba/f146.png",
+      "rg16IdPath": "worker_rg16_id/f146.png",
+      "depthU16Path": "worker_depth_m_u16/f146.png",
+      "idPath": "worker_id/f146.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f146.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1544,
+      "validDepthPx": 1420
+    },
+    "147": {
+      "frame": 147,
+      "timeSec": 6.125,
+      "workerRoi": [
+        620,
+        277,
+        67,
+        120
+      ],
+      "rgbaPath": "worker_rgba/f147.png",
+      "rg16IdPath": "worker_rg16_id/f147.png",
+      "depthU16Path": "worker_depth_m_u16/f147.png",
+      "idPath": "worker_id/f147.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f147.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1518,
+      "validDepthPx": 1399
+    },
+    "148": {
+      "frame": 148,
+      "timeSec": 6.166667,
+      "workerRoi": [
+        621,
+        277,
+        66,
+        120
+      ],
+      "rgbaPath": "worker_rgba/f148.png",
+      "rg16IdPath": "worker_rg16_id/f148.png",
+      "depthU16Path": "worker_depth_m_u16/f148.png",
+      "idPath": "worker_id/f148.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f148.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1459,
+      "validDepthPx": 1355
+    },
+    "149": {
+      "frame": 149,
+      "timeSec": 6.208333,
+      "workerRoi": [
+        623,
+        277,
+        63,
+        120
+      ],
+      "rgbaPath": "worker_rgba/f149.png",
+      "rg16IdPath": "worker_rg16_id/f149.png",
+      "depthU16Path": "worker_depth_m_u16/f149.png",
+      "idPath": "worker_id/f149.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f149.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1369,
+      "validDepthPx": 1265
+    },
+    "150": {
+      "frame": 150,
+      "timeSec": 6.25,
+      "workerRoi": [
+        623,
+        277,
+        61,
+        120
+      ],
+      "rgbaPath": "worker_rgba/f150.png",
+      "rg16IdPath": "worker_rg16_id/f150.png",
+      "depthU16Path": "worker_depth_m_u16/f150.png",
+      "idPath": "worker_id/f150.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f150.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1287,
+      "validDepthPx": 1179
+    },
+    "151": {
+      "frame": 151,
+      "timeSec": 6.291667,
+      "workerRoi": [
+        624,
+        277,
+        59,
+        120
+      ],
+      "rgbaPath": "worker_rgba/f151.png",
+      "rg16IdPath": "worker_rg16_id/f151.png",
+      "depthU16Path": "worker_depth_m_u16/f151.png",
+      "idPath": "worker_id/f151.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f151.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1195,
+      "validDepthPx": 1093
+    },
+    "152": {
+      "frame": 152,
+      "timeSec": 6.333333,
+      "workerRoi": [
+        625,
+        276,
+        57,
+        120
+      ],
+      "rgbaPath": "worker_rgba/f152.png",
+      "rg16IdPath": "worker_rg16_id/f152.png",
+      "depthU16Path": "worker_depth_m_u16/f152.png",
+      "idPath": "worker_id/f152.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f152.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1212,
+      "validDepthPx": 1110
+    },
+    "153": {
+      "frame": 153,
+      "timeSec": 6.375,
+      "workerRoi": [
+        625,
+        276,
+        64,
+        120
+      ],
+      "rgbaPath": "worker_rgba/f153.png",
+      "rg16IdPath": "worker_rg16_id/f153.png",
+      "depthU16Path": "worker_depth_m_u16/f153.png",
+      "idPath": "worker_id/f153.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f153.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1272,
+      "validDepthPx": 1155
+    },
+    "154": {
+      "frame": 154,
+      "timeSec": 6.416667,
+      "workerRoi": [
+        626,
+        278,
+        73,
+        118
+      ],
+      "rgbaPath": "worker_rgba/f154.png",
+      "rg16IdPath": "worker_rg16_id/f154.png",
+      "depthU16Path": "worker_depth_m_u16/f154.png",
+      "idPath": "worker_id/f154.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f154.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1390,
+      "validDepthPx": 1259
+    },
+    "155": {
+      "frame": 155,
+      "timeSec": 6.458333,
+      "workerRoi": [
+        627,
+        279,
+        75,
+        117
+      ],
+      "rgbaPath": "worker_rgba/f155.png",
+      "rg16IdPath": "worker_rg16_id/f155.png",
+      "depthU16Path": "worker_depth_m_u16/f155.png",
+      "idPath": "worker_id/f155.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f155.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1410,
+      "validDepthPx": 1283
+    },
+    "156": {
+      "frame": 156,
+      "timeSec": 6.5,
+      "workerRoi": [
+        628,
+        280,
+        75,
+        116
+      ],
+      "rgbaPath": "worker_rgba/f156.png",
+      "rg16IdPath": "worker_rg16_id/f156.png",
+      "depthU16Path": "worker_depth_m_u16/f156.png",
+      "idPath": "worker_id/f156.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f156.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1438,
+      "validDepthPx": 1309
+    },
+    "157": {
+      "frame": 157,
+      "timeSec": 6.541667,
+      "workerRoi": [
+        628,
+        281,
+        78,
+        115
+      ],
+      "rgbaPath": "worker_rgba/f157.png",
+      "rg16IdPath": "worker_rg16_id/f157.png",
+      "depthU16Path": "worker_depth_m_u16/f157.png",
+      "idPath": "worker_id/f157.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f157.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1457,
+      "validDepthPx": 1317
+    },
+    "158": {
+      "frame": 158,
+      "timeSec": 6.583333,
+      "workerRoi": [
+        628,
+        282,
+        82,
+        114
+      ],
+      "rgbaPath": "worker_rgba/f158.png",
+      "rg16IdPath": "worker_rg16_id/f158.png",
+      "depthU16Path": "worker_depth_m_u16/f158.png",
+      "idPath": "worker_id/f158.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f158.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1460,
+      "validDepthPx": 1321
+    },
+    "159": {
+      "frame": 159,
+      "timeSec": 6.625,
+      "workerRoi": [
+        628,
+        282,
+        84,
+        114
+      ],
+      "rgbaPath": "worker_rgba/f159.png",
+      "rg16IdPath": "worker_rg16_id/f159.png",
+      "depthU16Path": "worker_depth_m_u16/f159.png",
+      "idPath": "worker_id/f159.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f159.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1446,
+      "validDepthPx": 1323
+    },
+    "160": {
+      "frame": 160,
+      "timeSec": 6.666667,
+      "workerRoi": [
+        629,
+        282,
+        86,
+        113
+      ],
+      "rgbaPath": "worker_rgba/f160.png",
+      "rg16IdPath": "worker_rg16_id/f160.png",
+      "depthU16Path": "worker_depth_m_u16/f160.png",
+      "idPath": "worker_id/f160.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f160.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1426,
+      "validDepthPx": 1290
+    },
+    "161": {
+      "frame": 161,
+      "timeSec": 6.708333,
+      "workerRoi": [
+        644,
+        281,
+        85,
+        114
+      ],
+      "rgbaPath": "worker_rgba/f161.png",
+      "rg16IdPath": "worker_rg16_id/f161.png",
+      "depthU16Path": "worker_depth_m_u16/f161.png",
+      "idPath": "worker_id/f161.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f161.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1463,
+      "validDepthPx": 1332
+    },
+    "162": {
+      "frame": 162,
+      "timeSec": 6.75,
+      "workerRoi": [
+        643,
+        282,
+        95,
+        119
+      ],
+      "rgbaPath": "worker_rgba/f162.png",
+      "rg16IdPath": "worker_rg16_id/f162.png",
+      "depthU16Path": "worker_depth_m_u16/f162.png",
+      "idPath": "worker_id/f162.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f162.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1527,
+      "validDepthPx": 1381
+    },
+    "163": {
+      "frame": 163,
+      "timeSec": 6.791667,
+      "workerRoi": [
+        647,
+        283,
+        95,
+        120
+      ],
+      "rgbaPath": "worker_rgba/f163.png",
+      "rg16IdPath": "worker_rg16_id/f163.png",
+      "depthU16Path": "worker_depth_m_u16/f163.png",
+      "idPath": "worker_id/f163.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f163.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1538,
+      "validDepthPx": 1382
+    },
+    "164": {
+      "frame": 164,
+      "timeSec": 6.833333,
+      "workerRoi": [
+        653,
+        283,
+        92,
+        120
+      ],
+      "rgbaPath": "worker_rgba/f164.png",
+      "rg16IdPath": "worker_rg16_id/f164.png",
+      "depthU16Path": "worker_depth_m_u16/f164.png",
+      "idPath": "worker_id/f164.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f164.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1512,
+      "validDepthPx": 1370
+    },
+    "165": {
+      "frame": 165,
+      "timeSec": 6.875,
+      "workerRoi": [
+        671,
+        282,
+        65,
+        121
+      ],
+      "rgbaPath": "worker_rgba/f165.png",
+      "rg16IdPath": "worker_rg16_id/f165.png",
+      "depthU16Path": "worker_depth_m_u16/f165.png",
+      "idPath": "worker_id/f165.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f165.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1335,
+      "validDepthPx": 1233
+    },
+    "166": {
+      "frame": 166,
+      "timeSec": 6.916667,
+      "workerRoi": [
+        677,
+        282,
+        65,
+        121
+      ],
+      "rgbaPath": "worker_rgba/f166.png",
+      "rg16IdPath": "worker_rg16_id/f166.png",
+      "depthU16Path": "worker_depth_m_u16/f166.png",
+      "idPath": "worker_id/f166.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f166.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1360,
+      "validDepthPx": 1238
+    },
+    "167": {
+      "frame": 167,
+      "timeSec": 6.958333,
+      "workerRoi": [
+        676,
+        284,
+        76,
+        119
+      ],
+      "rgbaPath": "worker_rgba/f167.png",
+      "rg16IdPath": "worker_rg16_id/f167.png",
+      "depthU16Path": "worker_depth_m_u16/f167.png",
+      "idPath": "worker_id/f167.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f167.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1519,
+      "validDepthPx": 1367
+    },
+    "168": {
+      "frame": 168,
+      "timeSec": 7.0,
+      "workerRoi": [
+        677,
+        285,
+        84,
+        118
+      ],
+      "rgbaPath": "worker_rgba/f168.png",
+      "rg16IdPath": "worker_rg16_id/f168.png",
+      "depthU16Path": "worker_depth_m_u16/f168.png",
+      "idPath": "worker_id/f168.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f168.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1500,
+      "validDepthPx": 1364
+    },
+    "169": {
+      "frame": 169,
+      "timeSec": 7.041667,
+      "workerRoi": [
+        677,
+        286,
+        85,
+        117
+      ],
+      "rgbaPath": "worker_rgba/f169.png",
+      "rg16IdPath": "worker_rg16_id/f169.png",
+      "depthU16Path": "worker_depth_m_u16/f169.png",
+      "idPath": "worker_id/f169.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f169.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1508,
+      "validDepthPx": 1351
+    },
+    "170": {
+      "frame": 170,
+      "timeSec": 7.083333,
+      "workerRoi": [
+        679,
+        286,
+        86,
+        117
+      ],
+      "rgbaPath": "worker_rgba/f170.png",
+      "rg16IdPath": "worker_rg16_id/f170.png",
+      "depthU16Path": "worker_depth_m_u16/f170.png",
+      "idPath": "worker_id/f170.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f170.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1513,
+      "validDepthPx": 1375
+    },
+    "171": {
+      "frame": 171,
+      "timeSec": 7.125,
+      "workerRoi": [
+        689,
+        286,
+        79,
+        117
+      ],
+      "rgbaPath": "worker_rgba/f171.png",
+      "rg16IdPath": "worker_rg16_id/f171.png",
+      "depthU16Path": "worker_depth_m_u16/f171.png",
+      "idPath": "worker_id/f171.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f171.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1461,
+      "validDepthPx": 1318
+    },
+    "172": {
+      "frame": 172,
+      "timeSec": 7.166667,
+      "workerRoi": [
+        704,
+        285,
+        58,
+        118
+      ],
+      "rgbaPath": "worker_rgba/f172.png",
+      "rg16IdPath": "worker_rg16_id/f172.png",
+      "depthU16Path": "worker_depth_m_u16/f172.png",
+      "idPath": "worker_id/f172.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f172.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1196,
+      "validDepthPx": 1086
+    },
+    "173": {
+      "frame": 173,
+      "timeSec": 7.208333,
+      "workerRoi": [
+        704,
+        286,
+        76,
+        117
+      ],
+      "rgbaPath": "worker_rgba/f173.png",
+      "rg16IdPath": "worker_rg16_id/f173.png",
+      "depthU16Path": "worker_depth_m_u16/f173.png",
+      "idPath": "worker_id/f173.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f173.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1470,
+      "validDepthPx": 1342
+    },
+    "174": {
+      "frame": 174,
+      "timeSec": 7.25,
+      "workerRoi": [
+        699,
+        287,
+        95,
+        118
+      ],
+      "rgbaPath": "worker_rgba/f174.png",
+      "rg16IdPath": "worker_rg16_id/f174.png",
+      "depthU16Path": "worker_depth_m_u16/f174.png",
+      "idPath": "worker_id/f174.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f174.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1574,
+      "validDepthPx": 1397
+    },
+    "175": {
+      "frame": 175,
+      "timeSec": 7.291667,
+      "workerRoi": [
+        703,
+        289,
+        96,
+        120
+      ],
+      "rgbaPath": "worker_rgba/f175.png",
+      "rg16IdPath": "worker_rg16_id/f175.png",
+      "depthU16Path": "worker_depth_m_u16/f175.png",
+      "idPath": "worker_id/f175.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f175.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1569,
+      "validDepthPx": 1427
+    },
+    "176": {
+      "frame": 176,
+      "timeSec": 7.333333,
+      "workerRoi": [
+        707,
+        289,
+        96,
+        121
+      ],
+      "rgbaPath": "worker_rgba/f176.png",
+      "rg16IdPath": "worker_rg16_id/f176.png",
+      "depthU16Path": "worker_depth_m_u16/f176.png",
+      "idPath": "worker_id/f176.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f176.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1588,
+      "validDepthPx": 1420
+    },
+    "177": {
+      "frame": 177,
+      "timeSec": 7.375,
+      "workerRoi": [
+        711,
+        289,
+        96,
+        122
+      ],
+      "rgbaPath": "worker_rgba/f177.png",
+      "rg16IdPath": "worker_rg16_id/f177.png",
+      "depthU16Path": "worker_depth_m_u16/f177.png",
+      "idPath": "worker_id/f177.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f177.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1590,
+      "validDepthPx": 1422
+    },
+    "178": {
+      "frame": 178,
+      "timeSec": 7.416667,
+      "workerRoi": [
+        721,
+        289,
+        87,
+        122
+      ],
+      "rgbaPath": "worker_rgba/f178.png",
+      "rg16IdPath": "worker_rg16_id/f178.png",
+      "depthU16Path": "worker_depth_m_u16/f178.png",
+      "idPath": "worker_id/f178.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f178.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1534,
+      "validDepthPx": 1397
+    },
+    "179": {
+      "frame": 179,
+      "timeSec": 7.458333,
+      "workerRoi": [
+        738,
+        288,
+        62,
+        123
+      ],
+      "rgbaPath": "worker_rgba/f179.png",
+      "rg16IdPath": "worker_rg16_id/f179.png",
+      "depthU16Path": "worker_depth_m_u16/f179.png",
+      "idPath": "worker_id/f179.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f179.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1266,
+      "validDepthPx": 1176
+    },
+    "180": {
+      "frame": 180,
+      "timeSec": 7.5,
+      "workerRoi": [
+        741,
+        290,
+        69,
+        121
+      ],
+      "rgbaPath": "worker_rgba/f180.png",
+      "rg16IdPath": "worker_rg16_id/f180.png",
+      "depthU16Path": "worker_depth_m_u16/f180.png",
+      "idPath": "worker_id/f180.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f180.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1437,
+      "validDepthPx": 1311
+    },
+    "181": {
+      "frame": 181,
+      "timeSec": 7.541667,
+      "workerRoi": [
+        741,
+        292,
+        81,
+        119
+      ],
+      "rgbaPath": "worker_rgba/f181.png",
+      "rg16IdPath": "worker_rg16_id/f181.png",
+      "depthU16Path": "worker_depth_m_u16/f181.png",
+      "idPath": "worker_id/f181.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f181.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1583,
+      "validDepthPx": 1431
+    },
+    "182": {
+      "frame": 182,
+      "timeSec": 7.583333,
+      "workerRoi": [
+        741,
+        293,
+        87,
+        118
+      ],
+      "rgbaPath": "worker_rgba/f182.png",
+      "rg16IdPath": "worker_rg16_id/f182.png",
+      "depthU16Path": "worker_depth_m_u16/f182.png",
+      "idPath": "worker_id/f182.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f182.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1577,
+      "validDepthPx": 1415
+    },
+    "183": {
+      "frame": 183,
+      "timeSec": 7.625,
+      "workerRoi": [
+        741,
+        294,
+        89,
+        117
+      ],
+      "rgbaPath": "worker_rgba/f183.png",
+      "rg16IdPath": "worker_rg16_id/f183.png",
+      "depthU16Path": "worker_depth_m_u16/f183.png",
+      "idPath": "worker_id/f183.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f183.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1588,
+      "validDepthPx": 1427
+    },
+    "184": {
+      "frame": 184,
+      "timeSec": 7.666667,
+      "workerRoi": [
+        746,
+        293,
+        89,
+        118
+      ],
+      "rgbaPath": "worker_rgba/f184.png",
+      "rg16IdPath": "worker_rg16_id/f184.png",
+      "depthU16Path": "worker_depth_m_u16/f184.png",
+      "idPath": "worker_id/f184.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f184.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1578,
+      "validDepthPx": 1441
+    },
+    "185": {
+      "frame": 185,
+      "timeSec": 7.708333,
+      "workerRoi": [
+        760,
+        292,
+        75,
+        119
+      ],
+      "rgbaPath": "worker_rgba/f185.png",
+      "rg16IdPath": "worker_rg16_id/f185.png",
+      "depthU16Path": "worker_depth_m_u16/f185.png",
+      "idPath": "worker_id/f185.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f185.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1424,
+      "validDepthPx": 1291
+    },
+    "186": {
+      "frame": 186,
+      "timeSec": 7.75,
+      "workerRoi": [
+        774,
+        292,
+        59,
+        119
+      ],
+      "rgbaPath": "worker_rgba/f186.png",
+      "rg16IdPath": "worker_rg16_id/f186.png",
+      "depthU16Path": "worker_depth_m_u16/f186.png",
+      "idPath": "worker_id/f186.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f186.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1201,
+      "validDepthPx": 1116
+    },
+    "187": {
+      "frame": 187,
+      "timeSec": 7.791667,
+      "workerRoi": [
+        768,
+        294,
+        88,
+        118
+      ],
+      "rgbaPath": "worker_rgba/f187.png",
+      "rg16IdPath": "worker_rg16_id/f187.png",
+      "depthU16Path": "worker_depth_m_u16/f187.png",
+      "idPath": "worker_id/f187.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f187.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1581,
+      "validDepthPx": 1426
+    },
+    "188": {
+      "frame": 188,
+      "timeSec": 7.833333,
+      "workerRoi": [
+        769,
+        296,
+        96,
+        119
+      ],
+      "rgbaPath": "worker_rgba/f188.png",
+      "rg16IdPath": "worker_rg16_id/f188.png",
+      "depthU16Path": "worker_depth_m_u16/f188.png",
+      "idPath": "worker_id/f188.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f188.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1625,
+      "validDepthPx": 1454
+    },
+    "189": {
+      "frame": 189,
+      "timeSec": 7.875,
+      "workerRoi": [
+        774,
+        297,
+        96,
+        121
+      ],
+      "rgbaPath": "worker_rgba/f189.png",
+      "rg16IdPath": "worker_rg16_id/f189.png",
+      "depthU16Path": "worker_depth_m_u16/f189.png",
+      "idPath": "worker_id/f189.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f189.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1621,
+      "validDepthPx": 1471
+    },
+    "190": {
+      "frame": 190,
+      "timeSec": 7.916667,
+      "workerRoi": [
+        777,
+        298,
+        97,
+        121
+      ],
+      "rgbaPath": "worker_rgba/f190.png",
+      "rg16IdPath": "worker_rg16_id/f190.png",
+      "depthU16Path": "worker_depth_m_u16/f190.png",
+      "idPath": "worker_id/f190.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f190.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1650,
+      "validDepthPx": 1486
+    },
+    "191": {
+      "frame": 191,
+      "timeSec": 7.958333,
+      "workerRoi": [
+        782,
+        296,
+        97,
+        123
+      ],
+      "rgbaPath": "worker_rgba/f191.png",
+      "rg16IdPath": "worker_rg16_id/f191.png",
+      "depthU16Path": "worker_depth_m_u16/f191.png",
+      "idPath": "worker_id/f191.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f191.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1658,
+      "validDepthPx": 1477
+    },
+    "192": {
+      "frame": 192,
+      "timeSec": 8.0,
+      "workerRoi": [
+        798,
+        295,
+        78,
+        124
+      ],
+      "rgbaPath": "worker_rgba/f192.png",
+      "rg16IdPath": "worker_rg16_id/f192.png",
+      "depthU16Path": "worker_depth_m_u16/f192.png",
+      "idPath": "worker_id/f192.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f192.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1531,
+      "validDepthPx": 1393
+    },
+    "193": {
+      "frame": 193,
+      "timeSec": 8.041667,
+      "workerRoi": [
+        810,
+        296,
+        64,
+        123
+      ],
+      "rgbaPath": "worker_rgba/f193.png",
+      "rg16IdPath": "worker_rg16_id/f193.png",
+      "depthU16Path": "worker_depth_m_u16/f193.png",
+      "idPath": "worker_id/f193.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f193.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1379,
+      "validDepthPx": 1281
+    },
+    "194": {
+      "frame": 194,
+      "timeSec": 8.083333,
+      "workerRoi": [
+        810,
+        298,
+        79,
+        121
+      ],
+      "rgbaPath": "worker_rgba/f194.png",
+      "rg16IdPath": "worker_rg16_id/f194.png",
+      "depthU16Path": "worker_depth_m_u16/f194.png",
+      "idPath": "worker_id/f194.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f194.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1616,
+      "validDepthPx": 1474
+    },
+    "195": {
+      "frame": 195,
+      "timeSec": 8.125,
+      "workerRoi": [
+        810,
+        300,
+        87,
+        119
+      ],
+      "rgbaPath": "worker_rgba/f195.png",
+      "rg16IdPath": "worker_rg16_id/f195.png",
+      "depthU16Path": "worker_depth_m_u16/f195.png",
+      "idPath": "worker_id/f195.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f195.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1646,
+      "validDepthPx": 1490
+    },
+    "196": {
+      "frame": 196,
+      "timeSec": 8.166667,
+      "workerRoi": [
+        811,
+        301,
+        90,
+        119
+      ],
+      "rgbaPath": "worker_rgba/f196.png",
+      "rg16IdPath": "worker_rg16_id/f196.png",
+      "depthU16Path": "worker_depth_m_u16/f196.png",
+      "idPath": "worker_id/f196.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f196.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1658,
+      "validDepthPx": 1503
+    },
+    "197": {
+      "frame": 197,
+      "timeSec": 8.208333,
+      "workerRoi": [
+        812,
+        301,
+        94,
+        119
+      ],
+      "rgbaPath": "worker_rgba/f197.png",
+      "rg16IdPath": "worker_rg16_id/f197.png",
+      "depthU16Path": "worker_depth_m_u16/f197.png",
+      "idPath": "worker_id/f197.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f197.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1682,
+      "validDepthPx": 1530
+    },
+    "198": {
+      "frame": 198,
+      "timeSec": 8.25,
+      "workerRoi": [
+        821,
+        299,
+        91,
+        121
+      ],
+      "rgbaPath": "worker_rgba/f198.png",
+      "rg16IdPath": "worker_rg16_id/f198.png",
+      "depthU16Path": "worker_depth_m_u16/f198.png",
+      "idPath": "worker_id/f198.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f198.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1651,
+      "validDepthPx": 1489
+    },
+    "199": {
+      "frame": 199,
+      "timeSec": 8.291667,
+      "workerRoi": [
+        836,
+        299,
+        68,
+        121
+      ],
+      "rgbaPath": "worker_rgba/f199.png",
+      "rg16IdPath": "worker_rg16_id/f199.png",
+      "depthU16Path": "worker_depth_m_u16/f199.png",
+      "idPath": "worker_id/f199.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f199.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1325,
+      "validDepthPx": 1236
+    },
+    "200": {
+      "frame": 200,
+      "timeSec": 8.333333,
+      "workerRoi": [
+        848,
+        300,
+        65,
+        120
+      ],
+      "rgbaPath": "worker_rgba/f200.png",
+      "rg16IdPath": "worker_rg16_id/f200.png",
+      "depthU16Path": "worker_depth_m_u16/f200.png",
+      "idPath": "worker_id/f200.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f200.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1435,
+      "validDepthPx": 1324
+    },
+    "201": {
+      "frame": 201,
+      "timeSec": 8.375,
+      "workerRoi": [
+        838,
+        302,
+        97,
+        120
+      ],
+      "rgbaPath": "worker_rgba/f201.png",
+      "rg16IdPath": "worker_rg16_id/f201.png",
+      "depthU16Path": "worker_depth_m_u16/f201.png",
+      "idPath": "worker_id/f201.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f201.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1663,
+      "validDepthPx": 1514
+    },
+    "202": {
+      "frame": 202,
+      "timeSec": 8.416667,
+      "workerRoi": [
+        844,
+        304,
+        97,
+        122
+      ],
+      "rgbaPath": "worker_rgba/f202.png",
+      "rg16IdPath": "worker_rg16_id/f202.png",
+      "depthU16Path": "worker_depth_m_u16/f202.png",
+      "idPath": "worker_id/f202.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f202.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1687,
+      "validDepthPx": 1522
+    },
+    "203": {
+      "frame": 203,
+      "timeSec": 8.458333,
+      "workerRoi": [
+        848,
+        304,
+        97,
+        123
+      ],
+      "rgbaPath": "worker_rgba/f203.png",
+      "rg16IdPath": "worker_rg16_id/f203.png",
+      "depthU16Path": "worker_depth_m_u16/f203.png",
+      "idPath": "worker_id/f203.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f203.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1705,
+      "validDepthPx": 1548
+    },
+    "204": {
+      "frame": 204,
+      "timeSec": 8.5,
+      "workerRoi": [
+        851,
+        305,
+        99,
+        124
+      ],
+      "rgbaPath": "worker_rgba/f204.png",
+      "rg16IdPath": "worker_rg16_id/f204.png",
+      "depthU16Path": "worker_depth_m_u16/f204.png",
+      "idPath": "worker_id/f204.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f204.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1738,
+      "validDepthPx": 1566
+    },
+    "205": {
+      "frame": 205,
+      "timeSec": 8.541667,
+      "workerRoi": [
+        858,
+        303,
+        97,
+        126
+      ],
+      "rgbaPath": "worker_rgba/f205.png",
+      "rg16IdPath": "worker_rg16_id/f205.png",
+      "depthU16Path": "worker_depth_m_u16/f205.png",
+      "idPath": "worker_id/f205.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f205.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1690,
+      "validDepthPx": 1538
+    },
+    "206": {
+      "frame": 206,
+      "timeSec": 8.583333,
+      "workerRoi": [
+        878,
+        304,
+        66,
+        125
+      ],
+      "rgbaPath": "worker_rgba/f206.png",
+      "rg16IdPath": "worker_rg16_id/f206.png",
+      "depthU16Path": "worker_depth_m_u16/f206.png",
+      "idPath": "worker_id/f206.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f206.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1424,
+      "validDepthPx": 1304
+    },
+    "207": {
+      "frame": 207,
+      "timeSec": 8.625,
+      "workerRoi": [
+        883,
+        305,
+        69,
+        124
+      ],
+      "rgbaPath": "worker_rgba/f207.png",
+      "rg16IdPath": "worker_rg16_id/f207.png",
+      "depthU16Path": "worker_depth_m_u16/f207.png",
+      "idPath": "worker_id/f207.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f207.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1461,
+      "validDepthPx": 1340
+    },
+    "208": {
+      "frame": 208,
+      "timeSec": 8.666667,
+      "workerRoi": [
+        882,
+        307,
+        87,
+        122
+      ],
+      "rgbaPath": "worker_rgba/f208.png",
+      "rg16IdPath": "worker_rg16_id/f208.png",
+      "depthU16Path": "worker_depth_m_u16/f208.png",
+      "idPath": "worker_id/f208.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f208.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1743,
+      "validDepthPx": 1558
+    },
+    "209": {
+      "frame": 209,
+      "timeSec": 8.708333,
+      "workerRoi": [
+        884,
+        308,
+        91,
+        121
+      ],
+      "rgbaPath": "worker_rgba/f209.png",
+      "rg16IdPath": "worker_rg16_id/f209.png",
+      "depthU16Path": "worker_depth_m_u16/f209.png",
+      "idPath": "worker_id/f209.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f209.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1741,
+      "validDepthPx": 1579
+    },
+    "210": {
+      "frame": 210,
+      "timeSec": 8.75,
+      "workerRoi": [
+        884,
+        308,
+        95,
+        121
+      ],
+      "rgbaPath": "worker_rgba/f210.png",
+      "rg16IdPath": "worker_rg16_id/f210.png",
+      "depthU16Path": "worker_depth_m_u16/f210.png",
+      "idPath": "worker_id/f210.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f210.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1757,
+      "validDepthPx": 1600
+    },
+    "211": {
+      "frame": 211,
+      "timeSec": 8.791667,
+      "workerRoi": [
+        887,
+        308,
+        97,
+        121
+      ],
+      "rgbaPath": "worker_rgba/f211.png",
+      "rg16IdPath": "worker_rg16_id/f211.png",
+      "depthU16Path": "worker_depth_m_u16/f211.png",
+      "idPath": "worker_id/f211.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f211.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1778,
+      "validDepthPx": 1596
+    },
+    "212": {
+      "frame": 212,
+      "timeSec": 8.833333,
+      "workerRoi": [
+        899,
+        307,
+        88,
+        122
+      ],
+      "rgbaPath": "worker_rgba/f212.png",
+      "rg16IdPath": "worker_rg16_id/f212.png",
+      "depthU16Path": "worker_depth_m_u16/f212.png",
+      "idPath": "worker_id/f212.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f212.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1695,
+      "validDepthPx": 1538
+    },
+    "213": {
+      "frame": 213,
+      "timeSec": 8.875,
+      "workerRoi": [
+        916,
+        308,
+        62,
+        121
+      ],
+      "rgbaPath": "worker_rgba/f213.png",
+      "rg16IdPath": "worker_rg16_id/f213.png",
+      "depthU16Path": "worker_depth_m_u16/f213.png",
+      "idPath": "worker_id/f213.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f213.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1311,
+      "validDepthPx": 1201
+    },
+    "214": {
+      "frame": 214,
+      "timeSec": 8.916667,
+      "workerRoi": [
+        919,
+        310,
+        77,
+        119
+      ],
+      "rgbaPath": "worker_rgba/f214.png",
+      "rg16IdPath": "worker_rg16_id/f214.png",
+      "depthU16Path": "worker_depth_m_u16/f214.png",
+      "idPath": "worker_id/f214.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f214.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1614,
+      "validDepthPx": 1486
+    },
+    "215": {
+      "frame": 215,
+      "timeSec": 8.958333,
+      "workerRoi": [
+        914,
+        311,
+        98,
+        122
+      ],
+      "rgbaPath": "worker_rgba/f215.png",
+      "rg16IdPath": "worker_rg16_id/f215.png",
+      "depthU16Path": "worker_depth_m_u16/f215.png",
+      "idPath": "worker_id/f215.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f215.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1761,
+      "validDepthPx": 1582
+    },
+    "216": {
+      "frame": 216,
+      "timeSec": 9.0,
+      "workerRoi": [
+        919,
+        312,
+        98,
+        124
+      ],
+      "rgbaPath": "worker_rgba/f216.png",
+      "rg16IdPath": "worker_rg16_id/f216.png",
+      "depthU16Path": "worker_depth_m_u16/f216.png",
+      "idPath": "worker_id/f216.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f216.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1769,
+      "validDepthPx": 1603
+    },
+    "217": {
+      "frame": 217,
+      "timeSec": 9.041667,
+      "workerRoi": [
+        923,
+        312,
+        99,
+        125
+      ],
+      "rgbaPath": "worker_rgba/f217.png",
+      "rg16IdPath": "worker_rg16_id/f217.png",
+      "depthU16Path": "worker_depth_m_u16/f217.png",
+      "idPath": "worker_id/f217.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f217.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1797,
+      "validDepthPx": 1626
+    },
+    "218": {
+      "frame": 218,
+      "timeSec": 9.083333,
+      "workerRoi": [
+        927,
+        311,
+        100,
+        127
+      ],
+      "rgbaPath": "worker_rgba/f218.png",
+      "rg16IdPath": "worker_rg16_id/f218.png",
+      "depthU16Path": "worker_depth_m_u16/f218.png",
+      "idPath": "worker_id/f218.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f218.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1797,
+      "validDepthPx": 1637
+    },
+    "219": {
+      "frame": 219,
+      "timeSec": 9.125,
+      "workerRoi": [
+        940,
+        311,
+        86,
+        127
+      ],
+      "rgbaPath": "worker_rgba/f219.png",
+      "rg16IdPath": "worker_rg16_id/f219.png",
+      "depthU16Path": "worker_depth_m_u16/f219.png",
+      "idPath": "worker_id/f219.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f219.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1699,
+      "validDepthPx": 1540
+    },
+    "220": {
+      "frame": 220,
+      "timeSec": 9.166667,
+      "workerRoi": [
+        957,
+        313,
+        62,
+        125
+      ],
+      "rgbaPath": "worker_rgba/f220.png",
+      "rg16IdPath": "worker_rg16_id/f220.png",
+      "depthU16Path": "worker_depth_m_u16/f220.png",
+      "idPath": "worker_id/f220.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f220.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1354,
+      "validDepthPx": 1264
+    },
+    "221": {
+      "frame": 221,
+      "timeSec": 9.208333,
+      "workerRoi": [
+        957,
+        314,
+        76,
+        124
+      ],
+      "rgbaPath": "worker_rgba/f221.png",
+      "rg16IdPath": "worker_rg16_id/f221.png",
+      "depthU16Path": "worker_depth_m_u16/f221.png",
+      "idPath": "worker_id/f221.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f221.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1689,
+      "validDepthPx": 1546
+    },
+    "222": {
+      "frame": 222,
+      "timeSec": 9.25,
+      "workerRoi": [
+        956,
+        315,
+        91,
+        123
+      ],
+      "rgbaPath": "worker_rgba/f222.png",
+      "rg16IdPath": "worker_rg16_id/f222.png",
+      "depthU16Path": "worker_depth_m_u16/f222.png",
+      "idPath": "worker_id/f222.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f222.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1835,
+      "validDepthPx": 1655
+    },
+    "223": {
+      "frame": 223,
+      "timeSec": 9.291667,
+      "workerRoi": [
+        957,
+        316,
+        95,
+        122
+      ],
+      "rgbaPath": "worker_rgba/f223.png",
+      "rg16IdPath": "worker_rg16_id/f223.png",
+      "depthU16Path": "worker_depth_m_u16/f223.png",
+      "idPath": "worker_id/f223.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f223.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1834,
+      "validDepthPx": 1655
+    },
+    "224": {
+      "frame": 224,
+      "timeSec": 9.333333,
+      "workerRoi": [
+        958,
+        316,
+        99,
+        122
+      ],
+      "rgbaPath": "worker_rgba/f224.png",
+      "rg16IdPath": "worker_rg16_id/f224.png",
+      "depthU16Path": "worker_depth_m_u16/f224.png",
+      "idPath": "worker_id/f224.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f224.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1846,
+      "validDepthPx": 1677
+    },
+    "225": {
+      "frame": 225,
+      "timeSec": 9.375,
+      "workerRoi": [
+        964,
+        315,
+        98,
+        123
+      ],
+      "rgbaPath": "worker_rgba/f225.png",
+      "rg16IdPath": "worker_rg16_id/f225.png",
+      "depthU16Path": "worker_depth_m_u16/f225.png",
+      "idPath": "worker_id/f225.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f225.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1825,
+      "validDepthPx": 1659
+    },
+    "226": {
+      "frame": 226,
+      "timeSec": 9.416667,
+      "workerRoi": [
+        978,
+        315,
+        79,
+        123
+      ],
+      "rgbaPath": "worker_rgba/f226.png",
+      "rg16IdPath": "worker_rg16_id/f226.png",
+      "depthU16Path": "worker_depth_m_u16/f226.png",
+      "idPath": "worker_id/f226.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f226.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1634,
+      "validDepthPx": 1495
+    },
+    "227": {
+      "frame": 227,
+      "timeSec": 9.458333,
+      "workerRoi": [
+        994,
+        317,
+        62,
+        121
+      ],
+      "rgbaPath": "worker_rgba/f227.png",
+      "rg16IdPath": "worker_rg16_id/f227.png",
+      "depthU16Path": "worker_depth_m_u16/f227.png",
+      "idPath": "worker_id/f227.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f227.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1376,
+      "validDepthPx": 1272
+    },
+    "228": {
+      "frame": 228,
+      "timeSec": 9.5,
+      "workerRoi": [
+        989,
+        318,
+        87,
+        122
+      ],
+      "rgbaPath": "worker_rgba/f228.png",
+      "rg16IdPath": "worker_rg16_id/f228.png",
+      "depthU16Path": "worker_depth_m_u16/f228.png",
+      "idPath": "worker_id/f228.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f228.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1751,
+      "validDepthPx": 1603
+    },
+    "229": {
+      "frame": 229,
+      "timeSec": 9.541667,
+      "workerRoi": [
+        989,
+        319,
+        98,
+        125
+      ],
+      "rgbaPath": "worker_rgba/f229.png",
+      "rg16IdPath": "worker_rg16_id/f229.png",
+      "depthU16Path": "worker_depth_m_u16/f229.png",
+      "idPath": "worker_id/f229.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f229.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1819,
+      "validDepthPx": 1653
+    },
+    "230": {
+      "frame": 230,
+      "timeSec": 9.583333,
+      "workerRoi": [
+        993,
+        320,
+        99,
+        127
+      ],
+      "rgbaPath": "worker_rgba/f230.png",
+      "rg16IdPath": "worker_rg16_id/f230.png",
+      "depthU16Path": "worker_depth_m_u16/f230.png",
+      "idPath": "worker_id/f230.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f230.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1842,
+      "validDepthPx": 1676
+    },
+    "231": {
+      "frame": 231,
+      "timeSec": 9.625,
+      "workerRoi": [
+        995,
+        319,
+        101,
+        128
+      ],
+      "rgbaPath": "worker_rgba/f231.png",
+      "rg16IdPath": "worker_rg16_id/f231.png",
+      "depthU16Path": "worker_depth_m_u16/f231.png",
+      "idPath": "worker_id/f231.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f231.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1870,
+      "validDepthPx": 1694
+    },
+    "232": {
+      "frame": 232,
+      "timeSec": 9.666667,
+      "workerRoi": [
+        1001,
+        318,
+        100,
+        129
+      ],
+      "rgbaPath": "worker_rgba/f232.png",
+      "rg16IdPath": "worker_rg16_id/f232.png",
+      "depthU16Path": "worker_depth_m_u16/f232.png",
+      "idPath": "worker_id/f232.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f232.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1850,
+      "validDepthPx": 1679
+    },
+    "233": {
+      "frame": 233,
+      "timeSec": 9.708333,
+      "workerRoi": [
+        1016,
+        319,
+        78,
+        128
+      ],
+      "rgbaPath": "worker_rgba/f233.png",
+      "rg16IdPath": "worker_rg16_id/f233.png",
+      "depthU16Path": "worker_depth_m_u16/f233.png",
+      "idPath": "worker_id/f233.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f233.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1676,
+      "validDepthPx": 1550
+    },
+    "234": {
+      "frame": 234,
+      "timeSec": 9.75,
+      "workerRoi": [
+        1028,
+        320,
+        64,
+        127
+      ],
+      "rgbaPath": "worker_rgba/f234.png",
+      "rg16IdPath": "worker_rg16_id/f234.png",
+      "depthU16Path": "worker_depth_m_u16/f234.png",
+      "idPath": "worker_id/f234.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f234.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1418,
+      "validDepthPx": 1311
+    },
+    "235": {
+      "frame": 235,
+      "timeSec": 9.791667,
+      "workerRoi": [
+        1028,
+        321,
+        78,
+        126
+      ],
+      "rgbaPath": "worker_rgba/f235.png",
+      "rg16IdPath": "worker_rg16_id/f235.png",
+      "depthU16Path": "worker_depth_m_u16/f235.png",
+      "idPath": "worker_id/f235.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f235.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1774,
+      "validDepthPx": 1619
+    },
+    "236": {
+      "frame": 236,
+      "timeSec": 9.833333,
+      "workerRoi": [
+        1027,
+        322,
+        93,
+        125
+      ],
+      "rgbaPath": "worker_rgba/f236.png",
+      "rg16IdPath": "worker_rg16_id/f236.png",
+      "depthU16Path": "worker_depth_m_u16/f236.png",
+      "idPath": "worker_id/f236.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f236.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1899,
+      "validDepthPx": 1726
+    },
+    "237": {
+      "frame": 237,
+      "timeSec": 9.875,
+      "workerRoi": [
+        1028,
+        324,
+        97,
+        123
+      ],
+      "rgbaPath": "worker_rgba/f237.png",
+      "rg16IdPath": "worker_rg16_id/f237.png",
+      "depthU16Path": "worker_depth_m_u16/f237.png",
+      "idPath": "worker_id/f237.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f237.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1918,
+      "validDepthPx": 1738
+    },
+    "238": {
+      "frame": 238,
+      "timeSec": 9.916667,
+      "workerRoi": [
+        1028,
+        325,
+        83,
+        122
+      ],
+      "rgbaPath": "worker_rgba/f238.png",
+      "rg16IdPath": "worker_rg16_id/f238.png",
+      "depthU16Path": "worker_depth_m_u16/f238.png",
+      "idPath": "worker_id/f238.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f238.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1641,
+      "validDepthPx": 1511
+    },
+    "239": {
+      "frame": 239,
+      "timeSec": 9.958333,
+      "workerRoi": [
+        1028,
+        330,
+        89,
+        117
+      ],
+      "rgbaPath": "worker_rgba/f239.png",
+      "rg16IdPath": "worker_rg16_id/f239.png",
+      "depthU16Path": "worker_depth_m_u16/f239.png",
+      "idPath": "worker_id/f239.png",
+      "deckShadowAlphaPath": "deck_A_T3_alpha/f239.png",
+      "deckShadowRoi": [
+        595,
+        347,
+        477,
+        133
+      ],
+      "alphaPx": 1643,
+      "validDepthPx": 1510
+    }
+  }
+}

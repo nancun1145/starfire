@@ -1,0 +1,20 @@
+{
+  "e5_3segments_unmarked_720p": {
+    "path": "/home/antigravity/starfire_harbor_e5/exp_harbor_e5/movies/e5_3segments_unmarked_720p.mp4",
+    "width": 1280,
+    "height": 720,
+    "frames": 119,
+    "fps": 24,
+    "bytes": 670787,
+    "encode_s": 13.327
+  },
+  "e5_vs_e3_3segments_compare_720p": {
+    "path": "/home/antigravity/starfire_harbor_e5/exp_harbor_e5/movies/e5_vs_e3_3segments_compare_720p.mp4",
+    "width": 1280,
+    "height": 720,
+    "frames": 119,
+    "fps": 24,
+    "bytes": 1652626,
+    "encode_s": 16.76
+  }
+}

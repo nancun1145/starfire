@@ -1,0 +1,38 @@
+{
+  "e5_A_T3_720p_unmarked": {
+    "path": "/home/antigravity/starfire_harbor_e5/exp_harbor_e5/movies/e5_A_T3_720p_unmarked.mp4",
+    "width": 1280,
+    "height": 720,
+    "frames": 240,
+    "fps": 24,
+    "bytes": 1018367,
+    "encode_s": 26.597
+  },
+  "e5_A_T3_1080p_unmarked": {
+    "path": "/home/antigravity/starfire_harbor_e5/exp_harbor_e5/movies/e5_A_T3_1080p_unmarked.mp4",
+    "width": 1920,
+    "height": 1080,
+    "frames": 240,
+    "fps": 24,
+    "bytes": 1795828,
+    "encode_s": 39.635
+  },
+  "e5_A_T3_native1344_unmarked": {
+    "path": "/home/antigravity/starfire_harbor_e5/exp_harbor_e5/movies/e5_A_T3_native1344_unmarked.mp4",
+    "width": 1344,
+    "height": 756,
+    "frames": 240,
+    "fps": 24,
+    "bytes": 1280388,
+    "encode_s": 18.113
+  },
+  "e5_vs_e3_A_T3_compare_1080p": {
+    "path": "/home/antigravity/starfire_harbor_e5/exp_harbor_e5/movies/e5_vs_e3_A_T3_compare_1080p.mp4",
+    "width": 1920,
+    "height": 1080,
+    "frames": 240,
+    "fps": 24,
+    "bytes": 5332339,
+    "encode_s": 50.318
+  }
+}

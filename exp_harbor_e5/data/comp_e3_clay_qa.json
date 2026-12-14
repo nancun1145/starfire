@@ -1,0 +1,160 @@
+{
+  "schema": "starfire_e5_composite_qa_v1",
+  "generated_at_utc": "2026-12-14T09:42:46.041086+00:00",
+  "tag": "e3_clay",
+  "stale_depth_shadow_fault": false,
+  "frame_count": 8,
+  "composite_wall_secs": 9.047,
+  "layer_off_max_channel_diff_vs_plate": 0,
+  "plate_deck_mean_srgb_luma": 134.79,
+  "e5_worker_mean_srgb_luma": 157.27,
+  "e5_worker_p90_srgb_luma": 196.04,
+  "e3_worker_mean_srgb_luma_ref": 131.63,
+  "e3_worker_p90_srgb_luma_ref": 195.7,
+  "milestones": {
+    "f120": {
+      "frame": 120,
+      "workerAlphaPx": 1552,
+      "workerVisibleOpaquePx": 1284,
+      "deckShadowPx": 629,
+      "hand_L_crate_2d_overlap_px": 21,
+      "hand_R_crate_2d_overlap_px": 10,
+      "hand_crate_3d_gap_mm": {
+        "L": 6.793,
+        "R": 6.796
+      }
+    },
+    "f121": {
+      "frame": 121,
+      "workerAlphaPx": 1527,
+      "workerVisibleOpaquePx": 1264,
+      "deckShadowPx": 629,
+      "hand_L_crate_2d_overlap_px": 17,
+      "hand_R_crate_2d_overlap_px": 0,
+      "hand_crate_3d_gap_mm": {
+        "L": 140.761,
+        "R": 144.366
+      }
+    },
+    "f122": null,
+    "f123": null,
+    "f130": {
+      "frame": 130,
+      "workerAlphaPx": 1469,
+      "workerVisibleOpaquePx": 1239,
+      "deckShadowPx": 628,
+      "f130_crate_raw_px": 666,
+      "f130_ship_rigging_occluding_crate_px": 59,
+      "f130_worker_occluding_crate_px": 0,
+      "f130_crate_visible_px": 607
+    },
+    "f136": {
+      "frame": 136,
+      "workerAlphaPx": 1428,
+      "workerVisibleOpaquePx": 1198,
+      "deckShadowPx": 627,
+      "crate_raw_px": 641,
+      "crate_static_occluded_px": 35,
+      "crate_ship_occluded_px": 10,
+      "crate_visible_px": 596
+    },
+    "f156": {
+      "frame": 156,
+      "workerAlphaPx": 1536,
+      "workerVisibleOpaquePx": 1256,
+      "deckShadowPx": 1007,
+      "crate_raw_px": 641,
+      "crate_static_occluded_px": 35,
+      "crate_ship_occluded_px": 10,
+      "crate_visible_px": 596
+    },
+    "f204": {
+      "frame": 204,
+      "workerAlphaPx": 1855,
+      "workerVisibleOpaquePx": 1506,
+      "deckShadowPx": 3330,
+      "crate_raw_px": 641,
+      "crate_static_occluded_px": 35,
+      "crate_ship_occluded_px": 10,
+      "crate_visible_px": 596
+    }
+  },
+  "frames": {
+    "030": {
+      "frame": 30,
+      "workerAlphaPx": 1659,
+      "workerVisibleOpaquePx": 1383,
+      "deckShadowPx": 3309
+    },
+    "118": {
+      "frame": 118,
+      "workerAlphaPx": 1555,
+      "workerVisibleOpaquePx": 1267,
+      "deckShadowPx": 628
+    },
+    "120": {
+      "frame": 120,
+      "workerAlphaPx": 1552,
+      "workerVisibleOpaquePx": 1284,
+      "deckShadowPx": 629,
+      "hand_L_crate_2d_overlap_px": 21,
+      "hand_R_crate_2d_overlap_px": 10,
+      "hand_crate_3d_gap_mm": {
+        "L": 6.793,
+        "R": 6.796
+      }
+    },
+    "121": {
+      "frame": 121,
+      "workerAlphaPx": 1527,
+      "workerVisibleOpaquePx": 1264,
+      "deckShadowPx": 629,
+      "hand_L_crate_2d_overlap_px": 17,
+      "hand_R_crate_2d_overlap_px": 0,
+      "hand_crate_3d_gap_mm": {
+        "L": 140.761,
+        "R": 144.366
+      }
+    },
+    "130": {
+      "frame": 130,
+      "workerAlphaPx": 1469,
+      "workerVisibleOpaquePx": 1239,
+      "deckShadowPx": 628,
+      "f130_crate_raw_px": 666,
+      "f130_ship_rigging_occluding_crate_px": 59,
+      "f130_worker_occluding_crate_px": 0,
+      "f130_crate_visible_px": 607
+    },
+    "136": {
+      "frame": 136,
+      "workerAlphaPx": 1428,
+      "workerVisibleOpaquePx": 1198,
+      "deckShadowPx": 627,
+      "crate_raw_px": 641,
+      "crate_static_occluded_px": 35,
+      "crate_ship_occluded_px": 10,
+      "crate_visible_px": 596
+    },
+    "156": {
+      "frame": 156,
+      "workerAlphaPx": 1536,
+      "workerVisibleOpaquePx": 1256,
+      "deckShadowPx": 1007,
+      "crate_raw_px": 641,
+      "crate_static_occluded_px": 35,
+      "crate_ship_occluded_px": 10,
+      "crate_visible_px": 596
+    },
+    "204": {
+      "frame": 204,
+      "workerAlphaPx": 1855,
+      "workerVisibleOpaquePx": 1506,
+      "deckShadowPx": 3330,
+      "crate_raw_px": 641,
+      "crate_static_occluded_px": 35,
+      "crate_ship_occluded_px": 10,
+      "crate_visible_px": 596
+    }
+  }
+}

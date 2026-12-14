@@ -1,0 +1,146 @@
+{
+  "schema": "starfire_e5_browser_qa_v1",
+  "generated_at_utc": "2026-12-14T10:12:36.743668+00:00",
+  "environment": {
+    "os": "Linux 6.18.65",
+    "cpu": "Intel(R) Xeon(R) CPU @ 2.30GHz",
+    "cpu_count": 2,
+    "chromium_version": "159.0.8154.6",
+    "rendering_backend": "Headless Chromium Software Canvas2D (no discrete GPU tested)",
+    "real_gpu_tested": false,
+    "canvas_native_resolution": [
+      1344,
+      756
+    ],
+    "viewports_verified": [
+      [
+        1280,
+        720
+      ],
+      [
+        1920,
+        1080
+      ]
+    ],
+    "delivery_url_tested": "exp_harbor_e5/replay/index.html (served from repo root via HTTP 206 Range server)"
+  },
+  "errors": {
+    "console_errors": [],
+    "page_errors": [],
+    "failed_requests": [],
+    "zero_errors_pass": true
+  },
+  "keyframe_pixel_exact_vs_offline": {
+    "f030": {
+      "diffGt0": 2934,
+      "diffGt1": 0,
+      "diffGt4": 0,
+      "maxChannelDiff": 1
+    },
+    "f120": {
+      "diffGt0": 2361,
+      "diffGt1": 1,
+      "diffGt4": 0,
+      "maxChannelDiff": 2
+    },
+    "f130": {
+      "diffGt0": 2387,
+      "diffGt1": 1,
+      "diffGt4": 0,
+      "maxChannelDiff": 2
+    },
+    "f136": {
+      "diffGt0": 2360,
+      "diffGt1": 1,
+      "diffGt4": 0,
+      "maxChannelDiff": 2
+    },
+    "f156": {
+      "diffGt0": 2478,
+      "diffGt1": 1,
+      "diffGt4": 0,
+      "maxChannelDiff": 2
+    },
+    "f204": {
+      "diffGt0": 3070,
+      "diffGt1": 1,
+      "diffGt4": 0,
+      "maxChannelDiff": 2
+    }
+  },
+  "keyframe_exact_pass_le_2lsb": true,
+  "layer_off_purity_vs_plate": {
+    "diffPx": 0,
+    "maxChannelDiff": 0
+  },
+  "layer_off_zero_diff_pass": true,
+  "state_gate": {
+    "c13_can_play": true,
+    "c13_sim_dispatch": 0,
+    "c13_snapshot_unchanged": true,
+    "c01_sample_tested": "C01_river_locked_s0",
+    "c01_can_play": false,
+    "c01_verdict": "BLOCKED_RIVER_LOCKED_S0",
+    "c01_canvas_non_blocked_px": 0,
+    "gate_pass": true
+  },
+  "video_1x_playback_http206": {
+    "e5_A_T3_720p_unmarked": {
+      "ok": true,
+      "canH264": "probably",
+      "videoWidth": 1280,
+      "videoHeight": 720,
+      "duration": 10,
+      "readyState": 4,
+      "playbackRate": 1,
+      "t0": 0,
+      "t1": 0.9,
+      "advanced": 0.9
+    },
+    "e5_A_T3_1080p_unmarked": {
+      "ok": true,
+      "canH264": "probably",
+      "videoWidth": 1920,
+      "videoHeight": 1080,
+      "duration": 10,
+      "readyState": 4,
+      "playbackRate": 1,
+      "t0": 0,
+      "t1": 0.867,
+      "advanced": 0.867
+    },
+    "e5_A_T3_native1344_unmarked": {
+      "ok": true,
+      "canH264": "probably",
+      "videoWidth": 1344,
+      "videoHeight": 756,
+      "duration": 10,
+      "readyState": 4,
+      "playbackRate": 1,
+      "t0": 0,
+      "t1": 0.899,
+      "advanced": 0.899
+    }
+  },
+  "video_1x_pass": true,
+  "software_frame_time_benchmark_96f": {
+    "frames_sampled_per_pass": 96,
+    "cold_decode_pass_wall_s": 9.012,
+    "cold_decode_stats": {
+      "count": 110,
+      "p50Ms": 83,
+      "p95Ms": 143.5,
+      "p99Ms": 160,
+      "maxMs": 219.5
+    },
+    "warm_cache_compositor_pass_wall_s": 1.933,
+    "warm_cache_compositor_stats": {
+      "count": 96,
+      "p50Ms": 16.9,
+      "p95Ms": 19.4,
+      "p99Ms": 21,
+      "maxMs": 21
+    }
+  },
+  "overall_browser_qa_pass": true
+}
