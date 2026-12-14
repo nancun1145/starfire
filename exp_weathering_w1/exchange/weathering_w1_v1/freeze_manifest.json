@@ -1,0 +1,98 @@
+{
+  "package": "weathering_w1_v1",
+  "upstream_plate_commit": "0c307a743ea1f672ce8543a44f3c9740e5f10c5a",
+  "upstream_proxy_commit": "0061284fb0228e5b521bb60feac5420ca502f799",
+  "base_plate": {
+    "repo_rel_path": "exp_d_35mm_foundry/assets_ro/l3/l3_coherent_nb3.png",
+    "sha256": "450455226e03425f2413b771cb4ea950bde31931f573c6314630bbc737d1f8cb",
+    "bundled_in_exchange": false,
+    "reason": "External read-only base plate; not modified or duplicated."
+  },
+  "camera_id": "Cam_L3",
+  "roi_xywh": [
+    548,
+    356,
+    192,
+    256
+  ],
+  "game_runtime_incremental_bytes": 96975,
+  "files": [
+    {
+      "path": "CHANNEL_SPEC.md",
+      "bytes": 4657,
+      "sha256": "1aa414ba03ae5c3ac57196d322b05a1481182b4e73cad9d859e7d02d6a03009a",
+      "scope": "transferable_rule_or_tool",
+      "game_runtime_required": false
+    },
+    {
+      "path": "REPLAY.md",
+      "bytes": 3554,
+      "sha256": "abdf5eb327d8d9fc33d75a9012da58f7b00f5c9b5c3328ca8cad40bee7f4bc4e",
+      "scope": "transferable_rule_or_tool",
+      "game_runtime_required": false
+    },
+    {
+      "path": "TRANSFER_GUIDE.md",
+      "bytes": 4679,
+      "sha256": "cb51b0322daa6b80bc333d9b7bcfa0ee3277b0c2a9be03835e0f5f0b4e6d344b",
+      "scope": "transferable_rule_or_tool",
+      "game_runtime_required": false
+    },
+    {
+      "path": "arch_void_mask_roi.png",
+      "bytes": 580,
+      "sha256": "a8af863fcd5878f93dfd9e4fb8a4c0fbed8a03570c9b330720ab0fa02641465c",
+      "scope": "shot_specific_pixel_asset",
+      "game_runtime_required": false
+    },
+    {
+      "path": "generate_weathering_masks.py",
+      "bytes": 35374,
+      "sha256": "c27ad4e9884067faf3230bb4d14149e2331c71ff42e03bbfd636de28cb76abaa",
+      "scope": "transferable_rule_or_tool",
+      "game_runtime_required": false
+    },
+    {
+      "path": "pier_surface_v1.json",
+      "bytes": 15863,
+      "sha256": "0ec5c9f3156fe4227acb1d0188ebca5136f997f04a9af2865be625f040a589e6",
+      "scope": "shot_specific_pixel_asset",
+      "game_runtime_required": false
+    },
+    {
+      "path": "presets.json",
+      "bytes": 3680,
+      "sha256": "59c060c3becb57d5f5e626b0cd6342eba9e85d9b94cd90d2f5d99ff777a057d4",
+      "scope": "transferable_rule_or_tool",
+      "game_runtime_required": true
+    },
+    {
+      "path": "protected_mask_roi.png",
+      "bytes": 743,
+      "sha256": "a94e57ee1cdccfdf0d8072fd52dc5336bc152b022459b46f8ed0bf8e0811c8ef",
+      "scope": "shot_specific_pixel_asset",
+      "game_runtime_required": false
+    },
+    {
+      "path": "verify_weathering_w1.py",
+      "bytes": 21072,
+      "sha256": "bf3a12dfd5ba2dc0515035221aaf0dd1dc8c41436c6511c212fd0e0fe76745a8",
+      "scope": "transferable_rule_or_tool",
+      "game_runtime_required": false
+    },
+    {
+      "path": "weathering_aux_rgba.png",
+      "bytes": 44815,
+      "sha256": "f94a35e205519ee4fb286db43faf945a14f5704d3a90cc3d19f6ce435c0c298c",
+      "scope": "shot_specific_pixel_asset",
+      "game_runtime_required": true
+    },
+    {
+      "path": "weathering_mask_rgba.png",
+      "bytes": 48480,
+      "sha256": "ac0c6aa050495e555dc61cf5f1c2e0184eae0ecf7fa2f1da729fba5950a0a9f0",
+      "scope": "shot_specific_pixel_asset",
+      "game_runtime_required": true
+    }
+  ]
+}

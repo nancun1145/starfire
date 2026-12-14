@@ -1,0 +1,108 @@
+{
+  "overall_pass": true,
+  "console_errors": [],
+  "page_errors": [],
+  "order_identical_in_browser": true,
+  "s0_all_off_identical_in_browser": true,
+  "max_b_vs_c_luma_err_255": 0.0101,
+  "max_protected_changed_px": 0,
+  "max_arch_void_leak_px": 0,
+  "browser_fault_mode_arch_leak_caught_px": 1516,
+  "browser_roi_compositing_ms": {
+    "median": 5,
+    "max": 5.7
+  },
+  "captures": {
+    "qa_720p_full_S2_rain_C.png": {
+      "viewport": [
+        1280,
+        720
+      ],
+      "bytes": 990994,
+      "telemetry": {
+        "meanDeltaC": -20.461759589287418,
+        "meanDeltaB": -20.451706472569334,
+        "errBC": 0.010053116718083288,
+        "protChanged": 0,
+        "archLeaked": 0,
+        "frameMs": 10.400000002235174
+      }
+    },
+    "qa_720p_full_S3_drying_C.png": {
+      "viewport": [
+        1280,
+        720
+      ],
+      "bytes": 991903,
+      "telemetry": {
+        "meanDeltaC": -10.068461784034412,
+        "meanDeltaB": -10.073176003846115,
+        "errBC": 0.004714219811702947,
+        "protChanged": 0,
+        "archLeaked": 0,
+        "frameMs": 10.599999997764826
+      }
+    },
+    "qa_1080p_full_S3_drying_B.png": {
+      "viewport": [
+        1920,
+        1080
+      ],
+      "bytes": 1843659,
+      "telemetry": {
+        "meanDeltaC": -10.068461784034412,
+        "meanDeltaB": -10.073176003846115,
+        "errBC": 0.004714219811702947,
+        "protChanged": 0,
+        "archLeaked": 0,
+        "frameMs": 5.199999999254942
+      }
+    },
+    "qa_1080p_full_S3_drying_C.png": {
+      "viewport": [
+        1920,
+        1080
+      ],
+      "bytes": 1845013,
+      "telemetry": {
+        "meanDeltaC": -10.068461784034412,
+        "meanDeltaB": -10.073176003846115,
+        "errBC": 0.004714219811702947,
+        "protChanged": 0,
+        "archLeaked": 0,
+        "frameMs": 5.099999997764826
+      }
+    },
+    "qa_1080p_closeup_S3_drying_C.png": {
+      "viewport": [
+        1920,
+        1080
+      ],
+      "bytes": 255858,
+      "telemetry": {
+        "meanDeltaC": -10.068461784034412,
+        "meanDeltaB": -10.073176003846115,
+        "errBC": 0.004714219811702947,
+        "protChanged": 0,
+        "archLeaked": 0,
+        "frameMs": 5.199999999254942
+      }
+    },
+    "qa_1080p_fault_arch_leak.png": {
+      "viewport": [
+        1920,
+        1080
+      ],
+      "bytes": 236385,
+      "telemetry": {
+        "meanDeltaC": -20.32075787885438,
+        "meanDeltaB": -20.32075787885438,
+        "errBC": 0,
+        "protChanged": 1612,
+        "archLeaked": 1516,
+        "frameMs": 5.099999997764826
+      }
+    }
+  },
+  "qa_elapsed_ms": 5443.35
+}

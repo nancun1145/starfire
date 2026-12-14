@@ -1,0 +1,13 @@
+{
+  "render_elapsed_ms": 49109.11,
+  "video_frames": 384,
+  "video_fps": 24,
+  "video_duration_sec": 16.0,
+  "outputs": {
+    "board1_mask_decomposition.png": 366123,
+    "board2_abc_four_states_closeup.png": 943496,
+    "board3_failure_and_fault_audit.png": 271930,
+    "w1_four_states_clean.mp4": 927900,
+    "w1_four_states_closeup_clean.mp4": 563199
+  }
+}

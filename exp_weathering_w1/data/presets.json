@@ -1,0 +1,72 @@
+{
+  "schema_version": "w1-presets-v1",
+  "description": "Five deterministic, order-independent weathering states (S0 all-off + four weathering states) for the Bronze Harbor bridge pier.",
+  "presets": [
+    {
+      "id": "S0_off",
+      "label_zh": "0 · 全关（原画无损）",
+      "label_en": "0 · All Off (Exact Original)",
+      "enabled": false,
+      "rain": 0.0,
+      "dry_time_min": 0.0,
+      "grime": 0.0,
+      "maintenance": 0.0,
+      "intent": "Complete bypass returning bit-identical l3_coherent_nb3.png (0 max abs diff)."
+    },
+    {
+      "id": "S1_dry_aged",
+      "label_zh": "1 · 干燥有旧垢",
+      "label_en": "1 · Dry + Aged Grime",
+      "enabled": true,
+      "rain": 0.0,
+      "dry_time_min": 0.0,
+      "grime": 0.85,
+      "maintenance": 0.0,
+      "intent": "Dry masonry showing long-term soot/dust in mortar joints, recessed corners, under-coping drip scars, and river-splash waterline band; zero active rain wetness."
+    },
+    {
+      "id": "S2_rain",
+      "label_zh": "2 · 降雨中",
+      "label_en": "2 · Active Rain",
+      "enabled": true,
+      "rain": 1.0,
+      "dry_time_min": 0.0,
+      "grime": 0.85,
+      "maintenance": 0.0,
+      "intent": "Exposed coping, glacis, and lower wall darken via linear-light wet-stone absorption; crisp dry rain-shadow band remains directly beneath protruding coping, pierced by corner drip streaks; waterline base saturates."
+    },
+    {
+      "id": "S3_drying",
+      "label_zh": "3 · 雨停渐干（48 min）",
+      "label_en": "3 · Post-Rain Drying (48 min)",
+      "enabled": true,
+      "rain": 1.0,
+      "dry_time_min": 48.0,
+      "grime": 0.85,
+      "maintenance": 0.0,
+      "intent": "Differential evaporation: sunlit exposed upper stonework dries first while sheltered right-return corner, mortar crevices, gravity drip tracks, glacis trough, and water-wicking base remain visibly damp; aged grime persists."
+    },
+    {
+      "id": "S4_maintained",
+      "label_zh": "4 · 清洁维护",
+      "label_en": "4 · Maintained / Scrubbed",
+      "enabled": true,
+      "rain": 0.0,
+      "dry_time_min": 0.0,
+      "grime": 0.85,
+      "maintenance": 0.88,
+      "intent": "Targeted restoration: reachable front ashlar shaft and quay-side plinth scrub clean, while deep mortar grooves, high inaccessible under-coping recesses, and submerged waterline tide crust retain realistic patina."
+    }
+  ],
+  "demo_timeline": [
+    {"t_sec": 0.0,  "label": "S1 干燥有旧垢", "enabled": true, "rain": 0.0, "dry_time_min": 0.0,  "grime": 0.85, "maintenance": 0.0},
+    {"t_sec": 1.8,  "label": "S1 干燥有旧垢", "enabled": true, "rain": 0.0, "dry_time_min": 0.0,  "grime": 0.85, "maintenance": 0.0},
+    {"t_sec": 3.4,  "label": "S2 降雨中",     "enabled": true, "rain": 1.0, "dry_time_min": 0.0,  "grime": 0.85, "maintenance": 0.0},
+    {"t_sec": 5.4,  "label": "S2 降雨中",     "enabled": true, "rain": 1.0, "dry_time_min": 0.0,  "grime": 0.85, "maintenance": 0.0},
+    {"t_sec": 8.4,  "label": "S3 雨停渐干",   "enabled": true, "rain": 1.0, "dry_time_min": 48.0, "grime": 0.85, "maintenance": 0.0},
+    {"t_sec": 10.6, "label": "S3 雨停渐干",   "enabled": true, "rain": 1.0, "dry_time_min": 48.0, "grime": 0.85, "maintenance": 0.0},
+    {"t_sec": 12.2, "label": "雨后干透",      "enabled": true, "rain": 0.0, "dry_time_min": 0.0,  "grime": 0.85, "maintenance": 0.0},
+    {"t_sec": 14.0, "label": "S4 清洁维护",   "enabled": true, "rain": 0.0, "dry_time_min": 0.0,  "grime": 0.85, "maintenance": 0.88},
+    {"t_sec": 16.0, "label": "S4 清洁维护",   "enabled": true, "rain": 0.0, "dry_time_min": 0.0,  "grime": 0.85, "maintenance": 0.88}
+  ]
+}

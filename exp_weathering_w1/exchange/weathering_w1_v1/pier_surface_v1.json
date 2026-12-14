@@ -1,0 +1,321 @@
+{
+  "schema_version": "w1-surface-v1",
+  "target_name": "Bronze Harbor Stone Bridge Pier (Main-to-Right-Arch Pier below Brazier #3)",
+  "source_plate": {
+    "repo_rel_path": "exp_d_35mm_foundry/assets_ro/l3/l3_coherent_nb3.png",
+    "upstream_commit": "0c307a743ea1f672ce8543a44f3c9740e5f10c5a",
+    "sha256": "450455226e03425f2413b771cb4ea950bde31931f573c6314630bbc737d1f8cb",
+    "resolution": [1344, 756],
+    "origin": "top-left",
+    "search_window_xyxy": [560, 350, 730, 610],
+    "roi_crop_xywh": [548, 356, 192, 256],
+    "brazier_center_px": [636, 375]
+  },
+  "layer_1_actual_depth_and_proxy": {
+    "description": "Verbatim upstream 35mm Cam_L3 parameters, decoded uint16 log-disparity depth, object-ID/water masks, and build_bridge 3D proxy projection from pinned commits.",
+    "upstream_proxy_commit": "0061284fb0228e5b521bb60feac5420ca502f799",
+    "upstream_proxy_script": "exp_ai_pipeline/tools/run_exp1_l2_to_l3.py::build_bridge",
+    "upstream_metrics_json": "exp_ai_pipeline/exp1_l2_to_l3/exp1_metrics.json",
+    "cam_l3": {
+      "lens_mm": 35.0,
+      "sensor_w": 36.0,
+      "sensor_h": 20.25,
+      "cam_loc": [-6.0, 50.0, 17.5],
+      "pitch_down_deg": 4.6,
+      "pitch_down_rad": 0.08028514559173916,
+      "yaw_deg": -5.5,
+      "yaw_rad": -0.09599310885968812,
+      "rot_euler_xyz": [1.4905111812031575, 0.0, -0.09599310885968812]
+    },
+    "depth_encoding": {
+      "file": "exp_d_35mm_foundry/assets_ro/l3/l3_depth_3d.png",
+      "min_m": 42.7,
+      "max_m": 468.76,
+      "formula": "z_m = exp(ln(42.7) + (1 - u16/65535) * (ln(468.76) - ln(42.7))), sky=0",
+      "sampled_pier_depth_m": {
+        "left_spandrel_580_440": 73.50,
+        "pier_mid_front_620_440": 71.98,
+        "pier_right_return_652_440": 71.04,
+        "pier_base_620_560": 72.54,
+        "right_spandrel_685_440": 70.10,
+        "left_arch_water_565_530": 89.05,
+        "right_arch_inner_700_520": 92.64
+      }
+    },
+    "build_bridge_pier_span": {
+      "l2_x_range": [626, 684],
+      "bridge_tf": {"dx": -1.95, "dy": 3.0, "sx": 1.0, "sy": 1.0, "pivot": [610.0, 545.0]},
+      "world_span_width_m": 5.67,
+      "world_height_m_left_to_right": [11.01, 9.81, 9.03],
+      "bridge_tangent_world": [0.8249, -0.5653, 0.0],
+      "front_normal_world": [-0.5653, -0.8249, 0.0],
+      "approx_px_per_meter_at_pier": {"vertical": 18.2, "horizontal_front": 16.0},
+      "known_proxy_limitations": [
+        "build_bridge models the entire bridge body as a flat extruded slab (ID 7) without the protruding pilaster buttress (~1.1m relief), overhanging coping cap (~0.4m), 90-degree shadowed right-return side face, or stepped cutwater plinth.",
+        "l3_object_id ID 7 merges the bridge with unrelated harbor buildings and extends ~4-10 px into the painted right small-arch void and barrel area while stopping ~12 px short of the painted cutwater base waterline (y=586 vs y=598).",
+        "Foreground occluders (mooring rope, roped crate bundle, wooden barrel) are absent from the bridge proxy."
+      ]
+    },
+    "existing_plate_traces": {
+      "dark_mortar_joints": "8 distinct horizontal ashlar courses on main pilaster shaft (y=414..516, ~13px course pitch) plus radial arch voussoirs around both arches and rougher cyclopean blocks on the lower plinth.",
+      "under_brazier_stain": "Subtle pre-painted soot/shadow band directly below coping lip (y=411..418) and faint warm-brown darkening along x=622..640; treated strictly as base albedo.",
+      "metal_oxidation_evidence": "NONE. Bronze brazier bowl sits atop coping without visible wall brackets, clamps, or drainage spouts; quantitative pixel check under brazier (x=605..644, y=408..480) yields 0/2808 verdigris pixels (mean RGB 0.420, 0.327, 0.222). Therefore B=0 strictly.",
+      "waterline_and_bank_transition": "River water contacts the left cutwater flank along (586,584)-(598,595)-(603,597); stone quay bank slopes slightly up-right along (603,597)-(629,587) behind foreground crates/barrel."
+    }
+  },
+  "layer_2_inferred_3d_structure": {
+    "description": "Inferred architectural sub-surfaces (front faces, 90-deg side return faces, top-sloped ledges) derived by refining build_bridge's flat slab with visible architectural relief, coping overhang, gravity directions, and local (u, v) meter coordinates.",
+    "inferred_relief_meters": {
+      "pilaster_projection_m": 1.15,
+      "coping_overhang_m": 0.38,
+      "plinth_glacis_projection_m": 0.95,
+      "waterline_capillary_reach_m": 1.75
+    },
+    "face_groups": {
+      "front_pilaster": {"normal_world": [-0.5653, -0.8249, 0.0], "sun_exposure": 0.78, "rain_exposure_base": 0.82},
+      "side_right_return": {"normal_world": [0.8249, -0.5653, 0.0], "sun_exposure": 0.16, "rain_exposure_base": 0.46},
+      "front_spandrel": {"normal_world": [-0.5653, -0.8249, 0.0], "sun_exposure": 0.70, "rain_exposure_base": 0.80},
+      "ledge_top": {"normal_world": [-0.22, -0.32, 0.92], "sun_exposure": 0.95, "rain_exposure_base": 1.00},
+      "side_left_flank": {"normal_world": [-0.88, -0.47, 0.0], "sun_exposure": 0.42, "rain_exposure_base": 0.68}
+    },
+    "drip_points_px": [
+      {"id": "dp_left_spandrel_1", "xy": [573, 389], "face": "spandrel_left_wall", "strength": 0.62, "spread_px": 2.8, "length_m": 2.4},
+      {"id": "dp_left_spandrel_corner", "xy": [595, 396], "face": "spandrel_left_wall", "strength": 0.92, "spread_px": 3.8, "length_m": 4.9},
+      {"id": "dp_pilaster_left_corner", "xy": [602, 411], "face": "shaft_front", "strength": 0.92, "spread_px": 3.0, "length_m": 5.2},
+      {"id": "dp_pilaster_hairline", "xy": [613, 412], "face": "shaft_front", "strength": 0.42, "spread_px": 2.0, "length_m": 2.8},
+      {"id": "dp_pilaster_brazier_plume", "xy": [632, 414], "face": "shaft_front", "strength": 0.96, "spread_px": 5.2, "length_m": 5.9},
+      {"id": "dp_pilaster_right_corner", "xy": [644, 415], "face": "shaft_front", "strength": 1.00, "spread_px": 3.4, "length_m": 5.7},
+      {"id": "dp_side_return_crease", "xy": [656, 407], "face": "shaft_side", "strength": 0.98, "spread_px": 3.4, "length_m": 6.4},
+      {"id": "dp_right_spandrel_crease", "xy": [663, 406], "face": "spandrel_right_wall", "strength": 0.98, "spread_px": 4.2, "length_m": 7.8},
+      {"id": "dp_right_spandrel_mid", "xy": [686, 413], "face": "spandrel_right_wall", "strength": 0.68, "spread_px": 3.2, "length_m": 3.8},
+      {"id": "dp_right_spandrel_arch", "xy": [709, 419], "face": "spandrel_right_wall", "strength": 0.56, "spread_px": 2.8, "length_m": 2.1},
+      {"id": "dp_glacis_spill_left", "xy": [601, 528], "face": "plinth_front", "strength": 0.88, "spread_px": 4.2, "length_m": 3.7},
+      {"id": "dp_glacis_spill_mid", "xy": [626, 529], "face": "plinth_front", "strength": 0.94, "spread_px": 4.6, "length_m": 3.4},
+      {"id": "dp_glacis_spill_right", "xy": [645, 533], "face": "plinth_front", "strength": 0.82, "spread_px": 3.4, "length_m": 2.4}
+    ]
+  },
+  "layer_3_manual_calibration": {
+    "description": "Pixel-calibrated masonry polygons, coping drip lines, arch stop curves, river waterline, and strict protected cutouts snapped to visible brushwork at 5x zoom on l3_coherent_nb3.png.",
+    "calibration_method": "5x nearest-neighbor pixel-grid tracing on l3_coherent_nb3.png with visual overlay verification.",
+    "estimated_accuracy_px": 1.0,
+    "faces": [
+      {
+        "id": "coping_top_ledge",
+        "face_id_code": 1,
+        "group": "ledge_top",
+        "is_side_face": false,
+        "sheltered_by_coping": false,
+        "polygon": [[599,393],[600,382],[615,382],[618,389],[625,392],[644,392],[651,388],[655,385],[659,388],[656,391],[646,396],[599,393]],
+        "uv_quad": [[600,382],[659,388],[646,395],[600,392]],
+        "gravity_px": [0.05, 1.0],
+        "course_spacing_px": 0.0,
+        "cleanability_base": 0.35,
+        "retention_base": 0.32
+      },
+      {
+        "id": "coping_front",
+        "face_id_code": 2,
+        "group": "front_pilaster",
+        "is_side_face": false,
+        "sheltered_by_coping": false,
+        "polygon": [[599,391],[647,394],[647,415],[599,412]],
+        "uv_quad": [[600,392],[646,395],[646,414],[600,411]],
+        "gravity_px": [0.0, 1.0],
+        "course_spacing_px": 11.0,
+        "cleanability_base": 0.45,
+        "retention_base": 0.25
+      },
+      {
+        "id": "coping_side",
+        "face_id_code": 3,
+        "group": "side_right_return",
+        "is_side_face": true,
+        "sheltered_by_coping": false,
+        "polygon": [[646,394],[660,388],[660,406],[646,415]],
+        "uv_quad": [[646,395],[660,388],[660,405],[646,414]],
+        "gravity_px": [0.0, 1.0],
+        "course_spacing_px": 11.0,
+        "cleanability_base": 0.30,
+        "retention_base": 0.56
+      },
+      {
+        "id": "shaft_front",
+        "face_id_code": 4,
+        "group": "front_pilaster",
+        "is_side_face": false,
+        "sheltered_by_coping": true,
+        "coping_drip_line": [[600,411],[646,415]],
+        "overhang_shadow_px": 22.0,
+        "polygon": [[599,410],[647,414],[647,523],[639,519],[631,512],[624,506],[609,505],[599,508]],
+        "uv_quad": [[600,411],[646,415],[646,522],[600,507]],
+        "gravity_px": [0.0, 1.0],
+        "course_spacing_px": 13.0,
+        "cleanability_base": 0.84,
+        "retention_base": 0.26
+      },
+      {
+        "id": "shaft_side",
+        "face_id_code": 5,
+        "group": "side_right_return",
+        "is_side_face": true,
+        "sheltered_by_coping": true,
+        "coping_drip_line": [[646,415],[660,405]],
+        "overhang_shadow_px": 19.0,
+        "polygon": [[646,414],[660,404],[660,523],[654,524],[646,523]],
+        "uv_quad": [[646,415],[660,405],[659,521],[646,522]],
+        "gravity_px": [-0.02, 1.0],
+        "course_spacing_px": 13.0,
+        "cleanability_base": 0.52,
+        "retention_base": 0.68
+      },
+      {
+        "id": "plinth_glacis",
+        "face_id_code": 6,
+        "group": "ledge_top",
+        "is_side_face": false,
+        "sheltered_by_coping": false,
+        "polygon": [[593,522],[600,506],[609,503],[624,504],[631,510],[639,517],[646,521],[659,521],[659,533],[640,534],[628,528],[618,532],[597,527]],
+        "uv_quad": [[600,505],[648,520],[657,532],[594,523]],
+        "gravity_px": [-0.14, 1.0],
+        "course_spacing_px": 0.0,
+        "cleanability_base": 0.72,
+        "retention_base": 0.54
+      },
+      {
+        "id": "plinth_left_flank",
+        "face_id_code": 7,
+        "group": "side_left_flank",
+        "is_side_face": true,
+        "sheltered_by_coping": false,
+        "polygon": [[594,521],[599,525],[599,595],[591,591],[586,584],[586,552],[588,530]],
+        "uv_quad": [[588,526],[598,526],[598,595],[586,584]],
+        "gravity_px": [-0.03, 1.0],
+        "course_spacing_px": 15.0,
+        "cleanability_base": 0.42,
+        "retention_base": 0.72
+      },
+      {
+        "id": "plinth_front",
+        "face_id_code": 8,
+        "group": "front_pilaster",
+        "is_side_face": false,
+        "sheltered_by_coping": true,
+        "coping_drip_line": [[598,526],[618,531],[628,527],[640,533],[657,532]],
+        "overhang_shadow_px": 7.0,
+        "polygon": [[598,525],[618,530],[628,526],[640,532],[658,531],[660,520],[661,574],[654,574],[643,577],[631,580],[629,587],[615,593],[603,597],[598,595]],
+        "uv_quad": [[598,526],[659,528],[659,578],[598,596]],
+        "gravity_px": [0.0, 1.0],
+        "course_spacing_px": 15.0,
+        "cleanability_base": 0.92,
+        "retention_base": 0.48
+      },
+      {
+        "id": "spandrel_left_coping",
+        "face_id_code": 9,
+        "group": "front_spandrel",
+        "is_side_face": false,
+        "sheltered_by_coping": false,
+        "continuous_wall_fade_left_x": 562,
+        "polygon": [[561,372],[601,382],[601,398],[561,386]],
+        "uv_quad": [[561,372],[600,382],[600,397],[561,385]],
+        "gravity_px": [0.0, 1.0],
+        "course_spacing_px": 10.0,
+        "cleanability_base": 0.40,
+        "retention_base": 0.28
+      },
+      {
+        "id": "spandrel_left_wall",
+        "face_id_code": 10,
+        "group": "front_spandrel",
+        "is_side_face": false,
+        "sheltered_by_coping": true,
+        "continuous_wall_fade_left_x": 562,
+        "coping_drip_line": [[561,385],[600,397]],
+        "overhang_shadow_px": 14.0,
+        "polygon": [[561,384],[601,396],[601,508],[595,522],[592,527],[589,517],[586,503],[582,488],[577,473],[572,460],[566,449],[561,441]],
+        "uv_quad": [[561,385],[600,397],[600,526],[561,514]],
+        "gravity_px": [0.0, 1.0],
+        "course_spacing_px": 12.5,
+        "cleanability_base": 0.72,
+        "retention_base": 0.34
+      },
+      {
+        "id": "spandrel_right_coping",
+        "face_id_code": 11,
+        "group": "front_spandrel",
+        "is_side_face": false,
+        "sheltered_by_coping": false,
+        "continuous_wall_fade_right_x": 727,
+        "polygon": [[659,390],[728,412],[728,425],[659,406]],
+        "uv_quad": [[660,391],[728,412],[728,424],[660,405]],
+        "gravity_px": [0.0, 1.0],
+        "course_spacing_px": 10.0,
+        "cleanability_base": 0.40,
+        "retention_base": 0.30
+      },
+      {
+        "id": "spandrel_right_wall",
+        "face_id_code": 12,
+        "group": "front_spandrel",
+        "is_side_face": false,
+        "sheltered_by_coping": true,
+        "continuous_wall_fade_right_x": 727,
+        "coping_drip_line": [[660,405],[728,424]],
+        "overhang_shadow_px": 15.0,
+        "polygon": [[659,404],[728,423],[728,456],[716,461],[705,468],[695,478],[686,490],[678,506],[672,524],[669,540],[668,554],[666,572],[659,574],[658,520]],
+        "uv_quad": [[660,405],[728,424],[728,574],[660,574]],
+        "gravity_px": [0.0, 1.0],
+        "course_spacing_px": 12.5,
+        "cleanability_base": 0.78,
+        "retention_base": 0.42
+      }
+    ],
+    "waterline_polyline_px": [[584,580],[586,584],[591,591],[598,595],[603,597],[615,594]],
+    "bank_quay_polyline_px": [[603,597],[615,593],[629,587],[643,577],[660,574]],
+    "left_arch_intrados_px": [[555,433],[561,441],[566,449],[572,460],[577,473],[582,488],[586,503],[589,517],[592,526]],
+    "right_arch_intrados_px": [[732,455],[728,456],[716,461],[705,468],[695,478],[686,490],[678,506],[672,524],[669,540],[668,554]],
+    "protected_cutouts": [
+      {
+        "id": "brazier_3_bowl_and_flame",
+        "category": "brazier_flame",
+        "polygon": [[612,338],[658,338],[658,384],[652,389],[644,392],[624,392],[616,389],[612,382]]
+      },
+      {
+        "id": "brazier_4_bowl_and_flame",
+        "category": "brazier_flame",
+        "polygon": [[678,340],[722,340],[722,388],[678,388]]
+      },
+      {
+        "id": "mooring_rope_diagonal",
+        "category": "rope",
+        "polyline": [[657,553],[649,560],[641,568],[635,577],[631,588]],
+        "half_width_px": 2.6
+      },
+      {
+        "id": "crates_bale_and_sack",
+        "category": "crates_rope",
+        "polygon": [[628,586],[630,578],[640,575],[642,566],[654,566],[657,572],[667,572],[669,604],[628,604]]
+      },
+      {
+        "id": "right_wooden_barrel",
+        "category": "barrels",
+        "polygon": [[667,553],[687,553],[687,596],[666,596]]
+      },
+      {
+        "id": "left_arch_opening_and_river",
+        "category": "arch_void_and_water",
+        "polygon": [[548,434],[560,441],[565,450],[571,461],[576,474],[581,489],[585,504],[588,518],[591,527],[587,531],[585,552],[585,585],[590,592],[597,596],[603,598],[603,612],[548,612]]
+      },
+      {
+        "id": "right_arch_opening_and_vault",
+        "category": "arch_void_and_vault",
+        "polygon": [[740,454],[728,457],[716,462],[705,469],[695,479],[686,491],[678,507],[672,525],[669,541],[668,554],[687,554],[687,612],[740,612]]
+      },
+      {
+        "id": "quay_ground_and_walker",
+        "category": "quay_and_figure",
+        "polygon": [[584,598],[603,598],[615,594],[630,588],[668,595],[740,595],[740,630],[584,630]]
+      }
+    ]
+  }
+}

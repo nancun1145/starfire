@@ -1,0 +1,164 @@
+{
+  "base_plate_sha256": "450455226e03425f2413b771cb4ea950bde31931f573c6314630bbc737d1f8cb",
+  "base_plate_verified": true,
+  "roi_xywh": [
+    548,
+    356,
+    192,
+    256
+  ],
+  "generation_time_ms": 773.93,
+  "writable_pixels": 22793,
+  "writable_pct_of_frame": 2.243,
+  "protected_overlap_pixels": 0,
+  "oxidation_B_max": 0,
+  "edge_dilation_iterations": 8,
+  "file_sizes_bytes": {
+    "weathering_mask_rgba.png": 48480,
+    "weathering_aux_rgba.png": 44815
+  },
+  "under_coping_contrast": {
+    "under_coping_sheltered_mean_G": 0.1384,
+    "exposed_lower_shaft_mean_G": 0.8144,
+    "wet_contrast_ratio": 5.886
+  },
+  "naive_id7_vs_calibrated_audit": {
+    "search_window_xyxy": [
+      560,
+      350,
+      730,
+      610
+    ],
+    "naive_id7_pixels_in_window": 23545,
+    "calibrated_writable_pixels": 22877,
+    "iou": 0.7481,
+    "naive_leak_into_all_protected_px": 3541,
+    "naive_leak_left_arch_water_px": 437,
+    "naive_leak_right_arch_vault_px": 2126,
+    "naive_leak_crates_barrels_rope_px": 1027,
+    "naive_missed_real_masonry_px": 3010
+  },
+  "fault_arch_leak_injected_pixels": 1516,
+  "per_face_stats": {
+    "coping_top_ledge": {
+      "group": "ledge_top",
+      "is_side_face": false,
+      "pixels": 334,
+      "mean_R_grime": 0.5271,
+      "mean_G_wet": 0.8523,
+      "mean_capillary": 0.0,
+      "mean_retention": 0.3032,
+      "mean_cleanability": 0.282
+    },
+    "coping_front": {
+      "group": "front_pilaster",
+      "is_side_face": false,
+      "pixels": 930,
+      "mean_R_grime": 0.2035,
+      "mean_G_wet": 0.7506,
+      "mean_capillary": 0.0,
+      "mean_retention": 0.2538,
+      "mean_cleanability": 0.3672
+    },
+    "coping_side": {
+      "group": "side_right_return",
+      "is_side_face": true,
+      "pixels": 237,
+      "mean_R_grime": 0.2574,
+      "mean_G_wet": 0.4511,
+      "mean_capillary": 0.0,
+      "mean_retention": 0.6494,
+      "mean_cleanability": 0.2089
+    },
+    "shaft_front": {
+      "group": "front_pilaster",
+      "is_side_face": false,
+      "pixels": 4651,
+      "mean_R_grime": 0.3499,
+      "mean_G_wet": 0.6899,
+      "mean_capillary": 0.0001,
+      "mean_retention": 0.3009,
+      "mean_cleanability": 0.7652
+    },
+    "shaft_side": {
+      "group": "side_right_return",
+      "is_side_face": true,
+      "pixels": 1433,
+      "mean_R_grime": 0.4888,
+      "mean_G_wet": 0.5745,
+      "mean_capillary": 0.0005,
+      "mean_retention": 0.8703,
+      "mean_cleanability": 0.27
+    },
+    "plinth_glacis": {
+      "group": "ledge_top",
+      "is_side_face": false,
+      "pixels": 1312,
+      "mean_R_grime": 0.6161,
+      "mean_G_wet": 0.8495,
+      "mean_capillary": 0.0335,
+      "mean_retention": 0.6281,
+      "mean_cleanability": 0.6362
+    },
+    "plinth_left_flank": {
+      "group": "side_left_flank",
+      "is_side_face": true,
+      "pixels": 875,
+      "mean_R_grime": 0.5009,
+      "mean_G_wet": 0.6334,
+      "mean_capillary": 0.4414,
+      "mean_retention": 0.9309,
+      "mean_cleanability": 0.164
+    },
+    "plinth_front": {
+      "group": "front_pilaster",
+      "is_side_face": false,
+      "pixels": 2925,
+      "mean_R_grime": 0.4967,
+      "mean_G_wet": 0.7237,
+      "mean_capillary": 0.2768,
+      "mean_retention": 0.6532,
+      "mean_cleanability": 0.7597
+    },
+    "spandrel_left_coping": {
+      "group": "front_spandrel",
+      "is_side_face": false,
+      "pixels": 581,
+      "mean_R_grime": 0.2371,
+      "mean_G_wet": 0.7629,
+      "mean_capillary": 0.0,
+      "mean_retention": 0.3177,
+      "mean_cleanability": 0.2834
+    },
+    "spandrel_left_wall": {
+      "group": "front_spandrel",
+      "is_side_face": false,
+      "pixels": 3454,
+      "mean_R_grime": 0.3945,
+      "mean_G_wet": 0.6854,
+      "mean_capillary": 0.0005,
+      "mean_retention": 0.3761,
+      "mean_cleanability": 0.6127
+    },
+    "spandrel_right_coping": {
+      "group": "front_spandrel",
+      "is_side_face": false,
+      "pixels": 990,
+      "mean_R_grime": 0.2058,
+      "mean_G_wet": 0.7391,
+      "mean_capillary": 0.0,
+      "mean_retention": 0.3113,
+      "mean_cleanability": 0.3029
+    },
+    "spandrel_right_wall": {
+      "group": "front_spandrel",
+      "is_side_face": false,
+      "pixels": 5071,
+      "mean_R_grime": 0.4291,
+      "mean_G_wet": 0.6635,
+      "mean_capillary": 0.0056,
+      "mean_retention": 0.4714,
+      "mean_cleanability": 0.6525
+    }
+  }
+}
