@@ -1,0 +1,368 @@
+{
+  "bundle_version": "h3b_hub_v1",
+  "experiment": "05-H3b-Hub (Fore-Hub Real-Time Material Bake Add-on to 07 H3)",
+  "generated_utc": "2026-12-14T16:02:16Z",
+  "base_parent_commit": "d038e3a0a41a059a11b6ce3049193d21c999c9f2",
+  "target_branch": "exp/orbit-h3b",
+  "pinned_inputs": {
+    "h1_baseline": {
+      "commit": "ffa143041e01e9a947411b73df37603da393df59",
+      "station_spec_sha256": "6ed289413f5c29c13e3946ac4b74f0609c3b20eee0f1cf3f37892d5b52dd9a4b",
+      "concept_art_hero_sha256": "336dd0e5e05181120fab0561eb7436dea759a5407ce42e955b685a7c96f557c8"
+    },
+    "h2a_03_geometry": {
+      "commit": "443d8d039347bc47b483b5efac0e88765240a850",
+      "station_v1_freeze_sha256": "c1dc5880db964c17e4d398329b90a51412e6893952f9fbfd0e3c9034f780d382",
+      "cowl_v1_freeze_sha256": "6ea252907e514a5f05ca0e9c7557e25bbc7b36322a757868168fe39400971397",
+      "cowl_P_glb_sha256": "af4f6fc204e9a0fdd6b6dac0f7602fa11288a4d5090876bb40fa76c5f578b9b3"
+    },
+    "h2_compare_04_v2": {
+      "commit": "d038e3a0a41a059a11b6ce3049193d21c999c9f2",
+      "h2_eval_v2_freeze_sha256": "ea73228cc2210ce0d3a69ee3cea0121daa1ba84e91afd0bf3be37271ce310805",
+      "P_v2_video": "exp_orbit_h2_compare/exchange/h2_eval_v2/media/videos/P_10s_720p_clean_v2.mp4",
+      "P_v2_video_sha256": "435fc47cc2dceb7ba2ba0a22f70d79626e97711c55b3f88791c6715b855e45f6"
+    },
+    "h3_offline_05_v1": {
+      "commit": "51071c104312ddd06ef3cbc891cfa801a1393735",
+      "h3_eval_v1_freeze_sha256": "68b69b243f809eb6059433963639c780ef8b8423d7f30dedd5878d725b528131",
+      "O_video": "exp_orbit_h3/exchange/h3_eval_v1/deliverables/full_O_10s_720p.mp4",
+      "O_video_sha256": "e6202676282c509b5e7d8c906ceb539c552fddea936f90a2c9d0c9c91a967f66",
+      "K_video": "exp_orbit_h3/exchange/h3_eval_v1/deliverables/full_K_10s_720p.mp4",
+      "K_video_sha256": "87f188ab30013e3260aaee11b6f4bcd5c4bfd948f13071a6cef8e8c688484a6f",
+      "old_P_fail_example_only": "exp_orbit_h3/exchange/h3_eval_v1/deliverables/full_P_10s_720p.mp4",
+      "old_P_fail_video_sha256": "db1a33e231b36c440587978a14c2e61da160718d1fa4da95307dcecee1325cf8",
+      "untouched_guarantee": "H3 v1 is strictly read-only and never modified."
+    },
+    "excluded_by_spec": [
+      "R_manual, R_transfer, G_cleaned (H2B candidates — excluded; H3b evaluates P only)",
+      "01 E6 & 03 M1 in-progress workspaces",
+      "04 H4 (not waited for and not modified)"
+    ]
+  },
+  "coordinate_and_color_conventions": {
+    "coordinate_system": "Right-handed meters, +Y up, docking axis +Z",
+    "color_pipeline": "Linear RGB shading -> ACES filmic tonemap (exposure=1.00) -> sRGB transfer",
+    "baseline_shader": "04 H2 v2 F3 (f3Mode=0, strokeStrength=0.90, strokeScale=0.026, normalStrength=1.35, legacyShuttleFade=false)",
+    "sample_zone_scope": "Fore-Hub octagonal cowl (PID 101 ceramic, PID 102 graphite) + adjacent collar & inner bore liner (PID 22) ONLY; lamps PID 103/23 and all other station/ring/shuttle/pod/planet parts strictly untouched"
+  },
+  "supported_scope": {
+    "dynamic_cameras": [
+      "camera_A",
+      "camera_B",
+      "arbitrary orbital camera (view-independent B & C)"
+    ],
+    "dynamic_lighting": [
+      "sun_default",
+      "sun_relight_stress",
+      "arbitrary sun direction (no baked direct shadows/specular)"
+    ],
+    "dynamic_actors": [
+      "rotating habitat ring",
+      "approaching/fading cargo shuttle",
+      "optional cargo_pod_01"
+    ],
+    "excluded_candidates": [
+      "R_manual",
+      "R_transfer",
+      "G_cleaned (never loaded; P-only minimal pipeline)"
+    ]
+  },
+  "external_dependencies_verified": {
+    "in_repo_same_commit_d038e3a0": [
+      "exp_orbit_station_h1/station_spec.json",
+      "exp_orbit_station_h1/js/station_math.js",
+      "exp_orbit_h2_compare/web/js/h2_compare_loader.js",
+      "exp_orbit_h2_compare/web/shaders/station_common.vert.glsl",
+      "exp_orbit_h2_compare/web/shaders/planet_ray_sphere.frag.glsl",
+      "exp_orbit_h2_compare/exchange/h2_eval_v2/media/videos/P_10s_720p_clean_v2.mp4",
+      "assets/maps/planet_albedo_land.webp",
+      "assets/maps/planet_albedo_ocean.webp"
+    ],
+    "fetched_deterministically_by_fetch_h3b_inputs_py": [
+      ".pinned_inputs/exp_orbit_h2a/exchange/station_v1/assets/meshes/*.glb (commit 443d8d0393)",
+      ".pinned_inputs/exp_orbit_h2a/exchange/cowl_v1/cowl.glb (commit 443d8d0393)",
+      ".pinned_inputs/exp_orbit_h3/exchange/h3_eval_v1/deliverables/full_{O,K,P}_10s_720p.mp4 (commit 51071c1043)"
+    ],
+    "live_chromium_verification": {
+      "root_index": {
+        "url": "exp_orbit_h3b/index.html",
+        "http_errors": [],
+        "console_errors": [],
+        "ready": true,
+        "resource_stats": {
+          "disposed": false,
+          "programs": 6,
+          "vaos": 20,
+          "buffers": 133,
+          "textures": 91,
+          "fbos": 2,
+          "totalHandles": 252,
+          "geometryGpuMB": 5.76,
+          "baseMeshTextureVramMB": 230.78,
+          "h3bStructBVramMB": 4,
+          "h3bPaintCVramMB": 5.31,
+          "h3bFailVramMB": 4,
+          "h3bStructBFileBytes": 303010,
+          "h3bPaintCFileBytes": 1101992
+        },
+        "pass": true
+      },
+      "exchange_index": {
+        "url": "exp_orbit_h3b/exchange/h3b_hub_v1/interactive/index.html",
+        "http_errors": [],
+        "console_errors": [],
+        "ready": true,
+        "resource_stats": {
+          "disposed": false,
+          "programs": 6,
+          "vaos": 20,
+          "buffers": 133,
+          "textures": 91,
+          "fbos": 2,
+          "totalHandles": 252,
+          "geometryGpuMB": 5.76,
+          "baseMeshTextureVramMB": 230.78,
+          "h3bStructBVramMB": 4,
+          "h3bPaintCVramMB": 5.31,
+          "h3bFailVramMB": 4,
+          "h3bStructBFileBytes": 303010,
+          "h3bPaintCFileBytes": 1101992
+        },
+        "pass": true
+      }
+    }
+  },
+  "manifest_rule": "Lists every file in exchange/h3b_hub_v1/ strictly excluding freeze.json itself.",
+  "file_count": 38,
+  "total_bytes": 25553285,
+  "files": [
+    {
+      "relative_path": "HANDOFF.md",
+      "bytes": 3426,
+      "sha256": "1b5314ceafa79ba5002c461996429978fa9868c87355ae8b45fc47e9a950e0f1",
+      "purpose": "Reproducibility commands, interactive entry, offline assets, and unpushed handoff notice"
+    },
+    {
+      "relative_path": "PAIRING_ERRATA.md",
+      "bytes": 6377,
+      "sha256": "994679baf41fbf0b574e98e124f816559371c36ee4f8bed1d7b3a9a8b4a7eba7",
+      "purpose": "1-page pairing errata separating 04 P v2 vs 05 O/K vs 05 Old P coverage columns"
+    },
+    {
+      "relative_path": "REPORT.md",
+      "bytes": 27510,
+      "sha256": "b7c012b4cca81ca0a85a4fe1db54f06d27d8f44cef94a5904dc9a02c8e4da26c",
+      "purpose": "Full Chinese visual decision & technical report (verdict first, cost/perf deltas, H4 reuse)"
+    },
+    {
+      "relative_path": "baked_textures/bake_manifest.json",
+      "bytes": 2018,
+      "sha256": "7328de094ab8f7f7607c69e7e7eb4302bba955940b3f3563d9114837464eb0c9",
+      "purpose": "Exact offline bake timing, BVH ray count, band stats, and file hashes"
+    },
+    {
+      "relative_path": "baked_textures/hub_fail_baked_sun_spec_1024.png",
+      "bytes": 35008,
+      "sha256": "cb9dfc58811fc2ef698d7aa871a10e69ca5306c159618f072a2400d85efd0998",
+      "purpose": "Deliberate failure counterexample map: fixed sun_default direct illumination & Cam A specular baked in"
+    },
+    {
+      "relative_path": "baked_textures/hub_paint_C_1024.png",
+      "bytes": 1101992,
+      "sha256": "5ec7d42e75f5064c270b00071b7b9c7d8c003bba59429069ec1aa0aa42634e02",
+      "purpose": "Tier C 1024x1024 RGBA8 4-band object-space transferable painterly delta & bristle roughness from K sources"
+    },
+    {
+      "relative_path": "baked_textures/hub_struct_B_1024.png",
+      "bytes": 303010,
+      "sha256": "f431abfbbeb6fda9c5a980ce5611f5519153a91f1ff18078cbc032a456884f77",
+      "purpose": "Tier B 1024x1024 RGBA8 4-band object-space structural map (BVH AO, convex bevel, concave crease)"
+    },
+    {
+      "relative_path": "interactive/f3_h3b_hub.frag.glsl",
+      "bytes": 22130,
+      "sha256": "a0c0fb1d851aa481e46528f8fac9baff59ac2c6203455738d6db012b65837316",
+      "purpose": "Strictly gated Fore-Hub fragment shader (all-OFF restores A bit-identically)"
+    },
+    {
+      "relative_path": "interactive/h3b_renderer.js",
+      "bytes": 41199,
+      "sha256": "ae930b9492c8a1d77fc3ab25527dd09929d7e94a1c61502737934ac2e249db69",
+      "purpose": "Minimal P-only WebGL2 renderer preserving 04 v2 pipeline without H2B candidates"
+    },
+    {
+      "relative_path": "interactive/index.html",
+      "bytes": 26250,
+      "sha256": "1553ae40530f0444638c6731ef53b289cc59e0f0395cc669bc11a4b9de08c530",
+      "purpose": "Minimal P-only interactive viewer (synchronized P v2/O/K/OldP video comparator + live WebGL2 A/B/C/C0/Fail)"
+    },
+    {
+      "relative_path": "media/board_abc_crops_1to1_t3p5_t8p0.png",
+      "bytes": 1155442,
+      "sha256": "eba711c3fd784c57379a6fee4549c8e0d9ab86fba40f3bf80ca6715cd3b9cfc9",
+      "purpose": "Exact 1:1 native pixel fore-hub crops (1080p & 720p) comparing A/B/C/C0/O/K/Concept"
+    },
+    {
+      "relative_path": "media/board_abc_fullframe_t3p5_t8p0.png",
+      "bytes": 990925,
+      "sha256": "9cbad5a1dc1235ae49d85faec33adc61504ba676ffec47aeceba51f47921e488",
+      "purpose": "Normal viewing-distance full-frame A/B/C/K comparison at t=3.5s and t=8.0s"
+    },
+    {
+      "relative_path": "media/board_baked_maps_B_C_Fail.png",
+      "bytes": 537452,
+      "sha256": "828431879d0aef6b84b52e9b715ee9766f3304ed9214248837871ab3c937b65e",
+      "purpose": "Diagnostic sheet of Tier B structural channels, Tier C paint delta, and Fail CE map"
+    },
+    {
+      "relative_path": "media/board_errata_Pv2_vs_OK_and_oldP.png",
+      "bytes": 1460010,
+      "sha256": "c3315746a533233015e0f2d2452de8ccdd78c847ea29d769e519e04150e9b47d",
+      "purpose": "Same-timestamp comparison board: 04 P v2 vs 05 O vs 05 K vs 05 Old P (Fail)"
+    },
+    {
+      "relative_path": "media/board_h3b_stress_tests_and_failure.png",
+      "bytes": 659667,
+      "sha256": "ee11303ff515a81580c4648f204c1f115713d312f1ce54e6a1d9bd5bbef1cd09",
+      "purpose": "4-way stress test board (Cam B, Reverse Sun, Cargo Pod, Combined) + caught Fail CE"
+    },
+    {
+      "relative_path": "media/clip_A_6p5_9p2_720p.mp4",
+      "bytes": 1038577,
+      "sha256": "2b988694a5f28d3b75755bf095cb07dce19427ba341891b131e2ff0d15a3197c",
+      "purpose": "Native-speed 720p 30fps short clip (t=6.5-9.2s) for Tier A baseline"
+    },
+    {
+      "relative_path": "media/clip_B_6p5_9p2_720p.mp4",
+      "bytes": 1039949,
+      "sha256": "13a0452dd5508a772a423bd1abb562256bcd2ee9ffaf41537c302c277ebf6b02",
+      "purpose": "Native-speed 720p 30fps short clip (t=6.5-9.2s) for Tier B structural bake"
+    },
+    {
+      "relative_path": "media/clip_C_6p5_9p2_720p.mp4",
+      "bytes": 1040082,
+      "sha256": "5ed3dda55002d7c32b5a8adc09d95c36ddde451b2f5ac56c44516bfd0eea827e",
+      "purpose": "Native-speed 720p 30fps short clip (t=6.5-9.2s) for Tier C structural + brushwork"
+    },
+    {
+      "relative_path": "media/clip_compare_ABC_6p5_9p2_720p.mp4",
+      "bytes": 1255070,
+      "sha256": "e7d91813f0c2b2eb756dee9dcfd6f99746086e941a14dc99641529fa3e304b34",
+      "purpose": "Synchronized 3-way A/B/C comparison clip with 2x fore-hub zoom (t=6.5-9.2s)"
+    },
+    {
+      "relative_path": "media/rep_1080p/h3b_A_1080p_camA_t3p5.png",
+      "bytes": 2312720,
+      "sha256": "1bd73f5820a27108c6eeda9a3ab4f32e52826a029b5a5b86affb29f83594f220",
+      "purpose": "1080p representative still frame (h3b_A_1080p_camA_t3p5)"
+    },
+    {
+      "relative_path": "media/rep_1080p/h3b_A_1080p_camA_t8p0.png",
+      "bytes": 2300506,
+      "sha256": "0fe96f8804f8388ea9c9445b81e8f9d02170e1dd2a793986926b20a6a029c597",
+      "purpose": "1080p representative still frame (h3b_A_1080p_camA_t8p0)"
+    },
+    {
+      "relative_path": "media/rep_1080p/h3b_B_1080p_camA_t3p5.png",
+      "bytes": 2314218,
+      "sha256": "eda35a63a16a4d9416b6c9ddd7a1529fe83f5f362b3798f44580ed192f6c829d",
+      "purpose": "1080p representative still frame (h3b_B_1080p_camA_t3p5)"
+    },
+    {
+      "relative_path": "media/rep_1080p/h3b_B_1080p_camA_t8p0.png",
+      "bytes": 2303152,
+      "sha256": "cadae94ef0933b726dd28006fb8cb977e73bb9526e0cc8d6284b0dbd42298505",
+      "purpose": "1080p representative still frame (h3b_B_1080p_camA_t8p0)"
+    },
+    {
+      "relative_path": "media/rep_1080p/h3b_C_1080p_camA_t3p5.png",
+      "bytes": 2314283,
+      "sha256": "de8efcfa6a4841a3fa49ee1a36a66e9a673a3280e7b165a3c31ed0aebbbfcee8",
+      "purpose": "1080p representative still frame (h3b_C_1080p_camA_t3p5)"
+    },
+    {
+      "relative_path": "media/rep_1080p/h3b_C_1080p_camA_t8p0.png",
+      "bytes": 2302992,
+      "sha256": "2e404b6cea00aa7ff5e42d3a537c1b22615b7add996f8c5d66658984e1cbc8f1",
+      "purpose": "1080p representative still frame (h3b_C_1080p_camA_t8p0)"
+    },
+    {
+      "relative_path": "metrics/h3b_eval_summary.json",
+      "bytes": 19323,
+      "sha256": "fa64a0f22b5b2c4f90a16059144d8e49ae97bd80a692bd47cbc4f056cd071a45",
+      "purpose": "Short-clip temporal metrics, 4-way stress relight audit, SwiftShader P50/P95 & CPU video decode benchmarks"
+    },
+    {
+      "relative_path": "metrics/h3b_gate_metrics.json",
+      "bytes": 25559,
+      "sha256": "ab41f202aaa2f1c360b9538541a1c01909d09fab608d06a240460a322860bd6e",
+      "purpose": "A/B/C/C0 bleed audit, luminance/contrast stats, and all-OFF restore check"
+    },
+    {
+      "relative_path": "metrics/pairing_errata_check.json",
+      "bytes": 1609,
+      "sha256": "77d14368e7afd45799ac27d895f99f77a503659e56263d8f5ca9be0d54990597",
+      "purpose": "Exact FFprobe metadata and lossless PNG diff check for pairing errata"
+    },
+    {
+      "relative_path": "paired_input.json",
+      "bytes": 3877,
+      "sha256": "3da1f81f977890f5073ef61d723efba13d6eecc51f78be98468573498cebf24d",
+      "purpose": "Pinned upstream input commits, SHA-256 hashes, and exact baseline runtime contract"
+    },
+    {
+      "relative_path": "sample_zone/board_sample_zone_mask_landmarks.png",
+      "bytes": 754871,
+      "sha256": "c55645cef7244a22e733631877f3a8c01e00322f2e313aa9f2cb0b0e6d51ab6f",
+      "purpose": "GPU depth-tested sample-zone mask overlay and 4 landmarks (lit face, bevels, collar groove, protected lamps)"
+    },
+    {
+      "relative_path": "sample_zone/board_sample_zone_uv_overlap.png",
+      "bytes": 23703,
+      "sha256": "b082e9eb18f0ecaa43b02b30e15dac9138d271fcb867c8436ad76a0630392056",
+      "purpose": "UV0 overlap heatmaps for cowl (19.9%/12.0%) and hub collar (100% tiled)"
+    },
+    {
+      "relative_path": "sample_zone/sample_zone_uv_audit.json",
+      "bytes": 7611,
+      "sha256": "ce26877c43228619dd56b5dd023c84f717673d0893457e7b869872e00e0d3fec",
+      "purpose": "Fore-hub PID 101/102/22 mask coverage, UV0 overlap audit, and 4-band disambiguation"
+    },
+    {
+      "relative_path": "scripts/bake_hub_h3b.py",
+      "bytes": 45148,
+      "sha256": "d28c3601d19935a095442b421829fc1ff230f9e2079f2602b3628b7fe9ef0546",
+      "purpose": "Blender 4.0.2 C++ BVH offline baker for Tier B structure, Tier C K-sourced paint, and Fail CE"
+    },
+    {
+      "relative_path": "scripts/build_pairing_errata.py",
+      "bytes": 7797,
+      "sha256": "d4c6f2b955960c81bac368b51ca579cbe9109bfdbfed26f0d67a1fde4ee30143",
+      "purpose": "Generates P v2 vs O/K vs Old P errata board and lossless PNG verification"
+    },
+    {
+      "relative_path": "scripts/fetch_h3b_inputs.py",
+      "bytes": 6898,
+      "sha256": "79ae91d49192bf948ba04afad80e33ef9ca8e41ad8a1cbd89cfb267e70469027",
+      "purpose": "Deterministic read-only fetcher & SHA-256 verifier for pinned H2A and H3 v1 inputs"
+    },
+    {
+      "relative_path": "scripts/inspect_sample_zone.py",
+      "bytes": 12395,
+      "sha256": "3bfcf2eacaa2f59a896bbb5520f28d8da4679b8542ba44fe72970ff9d1fc2da6",
+      "purpose": "Audits cowl and hub collar UV0 overlap and geometry bounds"
+    },
+    {
+      "relative_path": "scripts/render_sample_zone_mask_board.py",
+      "bytes": 15996,
+      "sha256": "ebcc870c3d1a5e9f7a1e0a1afaa52778ebc21c91c28f2b522903f181a3e30e3e",
+      "purpose": "Verifies bit-identical A == 04 P v2 and renders 4-landmark mask board"
+    },
+    {
+      "relative_path": "scripts/run_h3b_eval.py",
+      "bytes": 34533,
+      "sha256": "adcf2571d24da4b22fdb0cae625f197bdbba4a709b136312df48d3b74c1fe26e",
+      "purpose": "Automated A/B/C/C0 gate, 6.5-9.2s short clips, 4-way stress + relight failure audit, sync benchmarks"
+    }
+  ]
+}

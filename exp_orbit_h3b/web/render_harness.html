@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<title>H3b Render Harness (P-Only)</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #000; overflow: hidden; }
+  canvas { display: block; }
+</style>
+</head>
+<body>
+<canvas id="glCanvas" width="1280" height="720"></canvas>
+<script src="../../exp_orbit_station_h1/js/station_math.js"></script>
+<script src="../../exp_orbit_h2_compare/web/js/h2_compare_loader.js"></script>
+<script src="./js/h3b_renderer.js"></script>
+<script>
+(async function () {
+  const canvas = document.getElementById('glCanvas');
+  const params = new URLSearchParams(location.search);
+  const w = parseInt(params.get('w') || '1280', 10);
+  const h = parseInt(params.get('h') || '720', 10);
+  canvas.width = w;
+  canvas.height = h;
+  const renderer = new window.H3bHubRenderer(canvas, {
+    h3bShaderUrl: './shaders/f3_h3b_hub.frag.glsl',
+    v2ShaderBaseUrl: '../../exp_orbit_h2_compare/web/shaders',
+    h1BaseUrl: '../../exp_orbit_station_h1',
+    repoBaseUrl: '../..',
+    h2aBaseUrl: '../.pinned_inputs/exp_orbit_h2a',
+    bakedBaseUrl: '../assets/baked',
+  });
+  await renderer.init();
+  window.__H3B_RENDERER__ = renderer;
+  window.__H3B_READY__ = true;
+})();
+</script>
+</body>
+</html>

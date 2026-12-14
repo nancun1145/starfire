@@ -1,0 +1,670 @@
+{
+  "clips": {
+    "A": {
+      "path": "deliverables/clip_A_6p5_9p2_720p.mp4",
+      "frames": 82,
+      "t_range_s": [
+        6.5,
+        9.2
+      ],
+      "fps": 30,
+      "resolution": [
+        1280,
+        720
+      ],
+      "bytes": 1038577,
+      "reused_cached_frames": 82,
+      "fore_hub_roi_temporal_mae_mean": 2.736,
+      "fore_hub_roi_temporal_mae_max": 4.798
+    },
+    "B": {
+      "path": "deliverables/clip_B_6p5_9p2_720p.mp4",
+      "frames": 82,
+      "t_range_s": [
+        6.5,
+        9.2
+      ],
+      "fps": 30,
+      "resolution": [
+        1280,
+        720
+      ],
+      "bytes": 1039949,
+      "reused_cached_frames": 82,
+      "fore_hub_roi_temporal_mae_mean": 2.795,
+      "fore_hub_roi_temporal_mae_max": 4.832
+    },
+    "C": {
+      "path": "deliverables/clip_C_6p5_9p2_720p.mp4",
+      "frames": 82,
+      "t_range_s": [
+        6.5,
+        9.2
+      ],
+      "fps": 30,
+      "resolution": [
+        1280,
+        720
+      ],
+      "bytes": 1040082,
+      "reused_cached_frames": 82,
+      "fore_hub_roi_temporal_mae_mean": 2.796,
+      "fore_hub_roi_temporal_mae_max": 4.833
+    },
+    "compare_ABC": {
+      "path": "deliverables/clip_compare_ABC_6p5_9p2_720p.mp4",
+      "frames": 82,
+      "resolution": [
+        1280,
+        720
+      ],
+      "bytes": 1255070
+    }
+  },
+  "stress_tests": {
+    "S0_baseline": {
+      "config": {
+        "cameraId": "camera_A",
+        "sunPreset": "sun_default",
+        "cargoInstalled": false
+      },
+      "canvas": [
+        1280,
+        720
+      ],
+      "visible_sample_zone_px": 7659,
+      "p101_px": 2850,
+      "p102_px": 1644,
+      "p22_px": 3165,
+      "protected_lamps_px": 69,
+      "sample_zone_bbox_xyxy": [
+        741,
+        319,
+        851,
+        411
+      ],
+      "tiers": {
+        "A": {
+          "zone_luma_mean": 87.24,
+          "p101_luma_mean": 109.57,
+          "p101_left_luma": 100.08,
+          "p101_right_luma": 119.04,
+          "p101_left_minus_right": -18.96
+        },
+        "B": {
+          "zone_luma_mean": 64.04,
+          "p101_luma_mean": 97.46,
+          "p101_left_luma": 87.1,
+          "p101_right_luma": 107.8,
+          "p101_left_minus_right": -20.69
+        },
+        "C": {
+          "zone_luma_mean": 59.55,
+          "p101_luma_mean": 89.86,
+          "p101_left_luma": 79.1,
+          "p101_right_luma": 100.6,
+          "p101_left_minus_right": -21.5
+        },
+        "FAIL": {
+          "zone_luma_mean": 79.67,
+          "p101_luma_mean": 93.05,
+          "p101_left_luma": 83.9,
+          "p101_right_luma": 102.18,
+          "p101_left_minus_right": -18.27
+        }
+      }
+    },
+    "S4_camB": {
+      "config": {
+        "cameraId": "camera_B",
+        "sunPreset": "sun_default",
+        "cargoInstalled": false
+      },
+      "canvas": [
+        1280,
+        720
+      ],
+      "visible_sample_zone_px": 6878,
+      "p101_px": 3088,
+      "p102_px": 1466,
+      "p22_px": 2324,
+      "protected_lamps_px": 29,
+      "sample_zone_bbox_xyxy": [
+        797,
+        310,
+        896,
+        395
+      ],
+      "tiers": {
+        "A": {
+          "zone_luma_mean": 93.22,
+          "p101_luma_mean": 107.07,
+          "p101_left_luma": 104.87,
+          "p101_right_luma": 109.17,
+          "p101_left_minus_right": -4.3
+        },
+        "B": {
+          "zone_luma_mean": 75.76,
+          "p101_luma_mean": 94.6,
+          "p101_left_luma": 91.79,
+          "p101_right_luma": 97.29,
+          "p101_left_minus_right": -5.5
+        },
+        "C": {
+          "zone_luma_mean": 70.29,
+          "p101_luma_mean": 86.59,
+          "p101_left_luma": 83.53,
+          "p101_right_luma": 89.52,
+          "p101_left_minus_right": -5.99
+        },
+        "FAIL": {
+          "zone_luma_mean": 76.7,
+          "p101_luma_mean": 89.56,
+          "p101_left_luma": 86.33,
+          "p101_right_luma": 92.64,
+          "p101_left_minus_right": -6.3
+        }
+      }
+    },
+    "S2_relight": {
+      "config": {
+        "cameraId": "camera_A",
+        "sunPreset": "sun_relight_stress",
+        "cargoInstalled": false
+      },
+      "canvas": [
+        1280,
+        720
+      ],
+      "visible_sample_zone_px": 7659,
+      "p101_px": 2850,
+      "p102_px": 1644,
+      "p22_px": 3165,
+      "protected_lamps_px": 69,
+      "sample_zone_bbox_xyxy": [
+        741,
+        319,
+        851,
+        411
+      ],
+      "tiers": {
+        "A": {
+          "zone_luma_mean": 134.74,
+          "p101_luma_mean": 213.29,
+          "p101_left_luma": 217.56,
+          "p101_right_luma": 209.03,
+          "p101_left_minus_right": 8.53
+        },
+        "B": {
+          "zone_luma_mean": 113.78,
+          "p101_luma_mean": 209.52,
+          "p101_left_luma": 214.1,
+          "p101_right_luma": 204.93,
+          "p101_left_minus_right": 9.17
+        },
+        "C": {
+          "zone_luma_mean": 110.14,
+          "p101_luma_mean": 203.66,
+          "p101_left_luma": 208.43,
+          "p101_right_luma": 198.9,
+          "p101_left_minus_right": 9.53
+        },
+        "FAIL": {
+          "zone_luma_mean": 96.07,
+          "p101_luma_mean": 125.07,
+          "p101_left_luma": 121.19,
+          "p101_right_luma": 128.94,
+          "p101_left_minus_right": -7.74
+        }
+      }
+    },
+    "S1_cargoPod": {
+      "config": {
+        "cameraId": "camera_A",
+        "sunPreset": "sun_default",
+        "cargoInstalled": true
+      },
+      "canvas": [
+        1280,
+        720
+      ],
+      "visible_sample_zone_px": 7659,
+      "p101_px": 2850,
+      "p102_px": 1644,
+      "p22_px": 3165,
+      "protected_lamps_px": 69,
+      "sample_zone_bbox_xyxy": [
+        741,
+        319,
+        851,
+        411
+      ],
+      "tiers": {
+        "A": {
+          "zone_luma_mean": 87.24,
+          "p101_luma_mean": 109.57,
+          "p101_left_luma": 100.08,
+          "p101_right_luma": 119.04,
+          "p101_left_minus_right": -18.96
+        },
+        "B": {
+          "zone_luma_mean": 64.04,
+          "p101_luma_mean": 97.46,
+          "p101_left_luma": 87.1,
+          "p101_right_luma": 107.8,
+          "p101_left_minus_right": -20.69
+        },
+        "C": {
+          "zone_luma_mean": 59.55,
+          "p101_luma_mean": 89.86,
+          "p101_left_luma": 79.1,
+          "p101_right_luma": 100.6,
+          "p101_left_minus_right": -21.5
+        },
+        "FAIL": {
+          "zone_luma_mean": 79.67,
+          "p101_luma_mean": 93.05,
+          "p101_left_luma": 83.9,
+          "p101_right_luma": 102.18,
+          "p101_left_minus_right": -18.27
+        }
+      }
+    },
+    "S7_combined": {
+      "config": {
+        "cameraId": "camera_B",
+        "sunPreset": "sun_relight_stress",
+        "cargoInstalled": true
+      },
+      "canvas": [
+        1280,
+        720
+      ],
+      "visible_sample_zone_px": 6878,
+      "p101_px": 3088,
+      "p102_px": 1466,
+      "p22_px": 2324,
+      "protected_lamps_px": 29,
+      "sample_zone_bbox_xyxy": [
+        797,
+        310,
+        896,
+        395
+      ],
+      "tiers": {
+        "A": {
+          "zone_luma_mean": 155.98,
+          "p101_luma_mean": 218.62,
+          "p101_left_luma": 220.69,
+          "p101_right_luma": 216.65,
+          "p101_left_minus_right": 4.05
+        },
+        "B": {
+          "zone_luma_mean": 144.23,
+          "p101_luma_mean": 215.7,
+          "p101_left_luma": 217.83,
+          "p101_right_luma": 213.67,
+          "p101_left_minus_right": 4.15
+        },
+        "C": {
+          "zone_luma_mean": 139.42,
+          "p101_luma_mean": 209.69,
+          "p101_left_luma": 211.93,
+          "p101_right_luma": 207.55,
+          "p101_left_minus_right": 4.38
+        },
+        "FAIL": {
+          "zone_luma_mean": 98.89,
+          "p101_luma_mean": 124.01,
+          "p101_left_luma": 123.44,
+          "p101_right_luma": 124.55,
+          "p101_left_minus_right": -1.11
+        }
+      }
+    }
+  },
+  "failure_counterexample": {
+    "description": "Deliberate failure counterexample: fixed sun_default direct illumination, hard BVH shadow, and Cam A specular highlight wrongly baked into fore-hub texture (hub_fail_baked_sun_spec_1024.png).",
+    "automated_relight_audit": {
+      "A": {
+        "sun_default_p101_L_minus_R": -18.96,
+        "sun_relight_p101_L_minus_R": 8.53,
+        "relight_L_minus_R_shift": 27.49,
+        "sun_default_p101_mean": 109.57,
+        "sun_relight_p101_mean": 213.29,
+        "relight_mean_gain": 103.72,
+        "relight_polarity_pass": true,
+        "verdict": "PASS_DYNAMIC_RELIGHT"
+      },
+      "B": {
+        "sun_default_p101_L_minus_R": -20.69,
+        "sun_relight_p101_L_minus_R": 9.17,
+        "relight_L_minus_R_shift": 29.86,
+        "sun_default_p101_mean": 97.46,
+        "sun_relight_p101_mean": 209.52,
+        "relight_mean_gain": 112.06,
+        "relight_polarity_pass": true,
+        "verdict": "PASS_DYNAMIC_RELIGHT"
+      },
+      "C": {
+        "sun_default_p101_L_minus_R": -21.5,
+        "sun_relight_p101_L_minus_R": 9.53,
+        "relight_L_minus_R_shift": 31.03,
+        "sun_default_p101_mean": 89.86,
+        "sun_relight_p101_mean": 203.66,
+        "relight_mean_gain": 113.8,
+        "relight_polarity_pass": true,
+        "verdict": "PASS_DYNAMIC_RELIGHT"
+      },
+      "FAIL": {
+        "sun_default_p101_L_minus_R": -18.27,
+        "sun_relight_p101_L_minus_R": -7.74,
+        "relight_L_minus_R_shift": 10.53,
+        "sun_default_p101_mean": 93.05,
+        "sun_relight_p101_mean": 125.07,
+        "relight_mean_gain": 32.02,
+        "relight_polarity_pass": false,
+        "verdict": "FAIL_CAUGHT_FROZEN_BAKED_LIGHT"
+      }
+    },
+    "caught_by_automated_check": true,
+    "fixed_in_B_and_C": true
+  },
+  "benchmarks": {
+    "720p": {
+      "A": {
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "vendor": "Google Inc. (Google)",
+        "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+        "canvasWidth": 1280,
+        "canvasHeight": 720,
+        "hasTimerQuery": true,
+        "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
+        "frames": 15,
+        "sampleDurationMs": 14409,
+        "syncMethod": "1x1 gl.readPixels barrier",
+        "p50Ms": 959,
+        "p95Ms": 995.7,
+        "meanMs": 960.59,
+        "minMs": 929.4,
+        "maxMs": 1006.5,
+        "estFpsP50": 1.04,
+        "lastFrameStats": {
+          "draws": 32,
+          "shadowDraws": 15,
+          "mainDraws": 17,
+          "shuttleFadeMode": "opaque",
+          "effShuttleAlpha": 1,
+          "tris": 28080,
+          "width": 1280,
+          "height": 720
+        }
+      },
+      "B": {
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "vendor": "Google Inc. (Google)",
+        "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+        "canvasWidth": 1280,
+        "canvasHeight": 720,
+        "hasTimerQuery": true,
+        "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
+        "frames": 15,
+        "sampleDurationMs": 15665.4,
+        "syncMethod": "1x1 gl.readPixels barrier",
+        "p50Ms": 967.9,
+        "p95Ms": 1412.6,
+        "meanMs": 1044.34,
+        "minMs": 935.5,
+        "maxMs": 1641.6,
+        "estFpsP50": 1.03,
+        "lastFrameStats": {
+          "draws": 32,
+          "shadowDraws": 15,
+          "mainDraws": 17,
+          "shuttleFadeMode": "opaque",
+          "effShuttleAlpha": 1,
+          "tris": 28080,
+          "width": 1280,
+          "height": 720
+        }
+      },
+      "C": {
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "vendor": "Google Inc. (Google)",
+        "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+        "canvasWidth": 1280,
+        "canvasHeight": 720,
+        "hasTimerQuery": true,
+        "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
+        "frames": 15,
+        "sampleDurationMs": 16489.9,
+        "syncMethod": "1x1 gl.readPixels barrier",
+        "p50Ms": 1009,
+        "p95Ms": 1296.1,
+        "meanMs": 1099.31,
+        "minMs": 932.1,
+        "maxMs": 1536.9,
+        "estFpsP50": 0.99,
+        "lastFrameStats": {
+          "draws": 32,
+          "shadowDraws": 15,
+          "mainDraws": 17,
+          "shuttleFadeMode": "opaque",
+          "effShuttleAlpha": 1,
+          "tris": 28080,
+          "width": 1280,
+          "height": 720
+        }
+      },
+      "C0": {
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "vendor": "Google Inc. (Google)",
+        "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+        "canvasWidth": 1280,
+        "canvasHeight": 720,
+        "hasTimerQuery": true,
+        "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
+        "frames": 15,
+        "sampleDurationMs": 14184.5,
+        "syncMethod": "1x1 gl.readPixels barrier",
+        "p50Ms": 925.3,
+        "p95Ms": 1000.6,
+        "meanMs": 945.63,
+        "minMs": 904.8,
+        "maxMs": 1005.7,
+        "estFpsP50": 1.08,
+        "lastFrameStats": {
+          "draws": 32,
+          "shadowDraws": 15,
+          "mainDraws": 17,
+          "shuttleFadeMode": "opaque",
+          "effShuttleAlpha": 1,
+          "tris": 28080,
+          "width": 1280,
+          "height": 720
+        }
+      }
+    },
+    "1080p": {
+      "A": {
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "vendor": "Google Inc. (Google)",
+        "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+        "canvasWidth": 1920,
+        "canvasHeight": 1080,
+        "hasTimerQuery": true,
+        "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
+        "frames": 10,
+        "sampleDurationMs": 15678.2,
+        "syncMethod": "1x1 gl.readPixels barrier",
+        "p50Ms": 1546.6,
+        "p95Ms": 1610,
+        "meanMs": 1567.81,
+        "minMs": 1530,
+        "maxMs": 1659,
+        "estFpsP50": 0.65,
+        "lastFrameStats": {
+          "draws": 32,
+          "shadowDraws": 15,
+          "mainDraws": 17,
+          "shuttleFadeMode": "opaque",
+          "effShuttleAlpha": 1,
+          "tris": 28080,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      "B": {
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "vendor": "Google Inc. (Google)",
+        "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+        "canvasWidth": 1920,
+        "canvasHeight": 1080,
+        "hasTimerQuery": true,
+        "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
+        "frames": 10,
+        "sampleDurationMs": 15943,
+        "syncMethod": "1x1 gl.readPixels barrier",
+        "p50Ms": 1592.4,
+        "p95Ms": 1627.9,
+        "meanMs": 1594.29,
+        "minMs": 1561.4,
+        "maxMs": 1637.5,
+        "estFpsP50": 0.63,
+        "lastFrameStats": {
+          "draws": 32,
+          "shadowDraws": 15,
+          "mainDraws": 17,
+          "shuttleFadeMode": "opaque",
+          "effShuttleAlpha": 1,
+          "tris": 28080,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      "C": {
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "vendor": "Google Inc. (Google)",
+        "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+        "canvasWidth": 1920,
+        "canvasHeight": 1080,
+        "hasTimerQuery": true,
+        "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
+        "frames": 10,
+        "sampleDurationMs": 15712.5,
+        "syncMethod": "1x1 gl.readPixels barrier",
+        "p50Ms": 1565,
+        "p95Ms": 1601.1,
+        "meanMs": 1571.25,
+        "minMs": 1537.8,
+        "maxMs": 1613.4,
+        "estFpsP50": 0.64,
+        "lastFrameStats": {
+          "draws": 32,
+          "shadowDraws": 15,
+          "mainDraws": 17,
+          "shuttleFadeMode": "opaque",
+          "effShuttleAlpha": 1,
+          "tris": 28080,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      "C0": {
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "vendor": "Google Inc. (Google)",
+        "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+        "canvasWidth": 1920,
+        "canvasHeight": 1080,
+        "hasTimerQuery": true,
+        "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
+        "frames": 10,
+        "sampleDurationMs": 15386.6,
+        "syncMethod": "1x1 gl.readPixels barrier",
+        "p50Ms": 1533.9,
+        "p95Ms": 1555.4,
+        "meanMs": 1538.65,
+        "minMs": 1525.9,
+        "maxMs": 1559.9,
+        "estFpsP50": 0.65,
+        "lastFrameStats": {
+          "draws": 32,
+          "shadowDraws": 15,
+          "mainDraws": 17,
+          "shuttleFadeMode": "opaque",
+          "effShuttleAlpha": 1,
+          "tris": 28080,
+          "width": 1920,
+          "height": 1080
+        }
+      }
+    }
+  },
+  "video_decode_cpu": {
+    "04_P_v2_10s_720p": {
+      "total_decode_ms": 786.2,
+      "frames": 300,
+      "ms_per_frame": 2.621,
+      "est_decode_fps": 381.6
+    },
+    "05_O_10s_720p": {
+      "total_decode_ms": 946.14,
+      "frames": 300,
+      "ms_per_frame": 3.154,
+      "est_decode_fps": 317.1
+    },
+    "05_K_10s_720p": {
+      "total_decode_ms": 1012.28,
+      "frames": 300,
+      "ms_per_frame": 3.374,
+      "est_decode_fps": 296.4
+    },
+    "H3b_B_clip_6p5_9p2_720p": {
+      "total_decode_ms": 327.57,
+      "frames": 82,
+      "ms_per_frame": 3.995,
+      "est_decode_fps": 250.3
+    },
+    "H3b_C_clip_6p5_9p2_720p": {
+      "total_decode_ms": 321.1,
+      "frames": 82,
+      "ms_per_frame": 3.916,
+      "est_decode_fps": 255.4
+    }
+  },
+  "resource_lifecycle": {
+    "before_dispose": {
+      "disposed": false,
+      "programs": 6,
+      "vaos": 20,
+      "buffers": 133,
+      "textures": 91,
+      "fbos": 2,
+      "totalHandles": 252,
+      "geometryGpuMB": 5.76,
+      "baseMeshTextureVramMB": 230.78,
+      "h3bStructBVramMB": 4,
+      "h3bPaintCVramMB": 5.31,
+      "h3bFailVramMB": 4,
+      "h3bStructBFileBytes": 303010,
+      "h3bPaintCFileBytes": 1101992
+    },
+    "after_dispose": {
+      "disposed": true,
+      "programs": 0,
+      "vaos": 0,
+      "buffers": 0,
+      "textures": 0,
+      "fbos": 0,
+      "totalHandles": 0,
+      "geometryGpuMB": 0,
+      "baseMeshTextureVramMB": 0,
+      "h3bStructBVramMB": 0,
+      "h3bPaintCVramMB": 0,
+      "h3bFailVramMB": 0,
+      "h3bStructBFileBytes": 0,
+      "h3bPaintCFileBytes": 0
+    }
+  },
+  "physical_gpu_fps": "未测 (Remote Ubuntu VM headless SwiftShader CPU WebGL2 only)"
+}

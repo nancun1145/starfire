@@ -1,0 +1,4 @@
+.pinned_inputs/
+renders_tmp/
+__pycache__/
+*.pyc

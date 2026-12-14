@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>星火 05 · H3b 前轴实时烘焙审片台与原片勘误对照</title>
+<style>
+  :root {
+    --bg: #080c14;
+    --panel: #101724;
+    --panel2: #151f30;
+    --border: rgba(130, 165, 215, 0.24);
+    --text: #e6ecf5;
+    --muted: #93a6c2;
+    --accent: #e5aa4e;
+    --cyan: #38d6f0;
+    --danger: #f06078;
+    --ok: #46d688;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%; background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans SC", sans-serif;
+    font-size: 13px; overflow: hidden;
+  }
+  header {
+    height: 46px; display: flex; align-items: center; justify-content: space-between;
+    padding: 0 16px; background: var(--panel); border-bottom: 1px solid var(--border);
+  }
+  .brand { font-weight: 700; color: var(--accent); font-size: 14px; letter-spacing: 0.3px; }
+  .tabs { display: flex; gap: 8px; }
+  .tab-btn {
+    padding: 6px 14px; border-radius: 6px; border: 1px solid var(--border);
+    background: var(--panel2); color: var(--muted); cursor: pointer; font-weight: 600;
+  }
+  .tab-btn.active { background: #223454; color: #fff; border-color: var(--accent); }
+  main { position: relative; height: calc(100vh - 46px); width: 100%; }
+  .view { position: absolute; inset: 0; display: none; }
+  .view.active { display: flex; }
+
+  /* Tab 1: Synchronized Original Video Errata Comparator */
+  #viewVideo { flex-direction: column; padding: 12px 16px; gap: 10px; overflow-y: auto; }
+  .vid-bar {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+    background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px;
+  }
+  .vid-bar button, .ctrl-btn {
+    padding: 5px 10px; border-radius: 5px; border: 1px solid var(--border);
+    background: #1a2740; color: var(--text); cursor: pointer; font-size: 12px;
+  }
+  .vid-bar button:hover, .ctrl-btn:hover { background: #263a5e; }
+  .vid-bar button.active, .ctrl-btn.active { background: #2d4973; border-color: var(--accent); color: #fff; }
+  .vid-bar button.danger.active, .ctrl-btn.danger.active { background: #5a1f2d; border-color: var(--danger); }
+  .vid-stage {
+    flex: 1; min-height: 360px; display: flex; align-items: center; justify-content: center;
+    background: #04070d; border: 1px solid var(--border); border-radius: 8px; position: relative; overflow: hidden;
+  }
+  .vid-single { position: relative; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
+  .vid-single video { max-width: 100%; max-height: 100%; display: none; }
+  .vid-single video.shown { display: block; }
+  .vid-quad {
+    display: none; width: 100%; height: 100%;
+    grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 4px; padding: 4px;
+  }
+  .vid-quad.active { display: grid; }
+  .vid-cell { position: relative; background: #000; border: 1px solid #24334d; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+  .vid-cell video { width: 100%; height: 100%; object-fit: contain; }
+  .vid-tag {
+    position: absolute; top: 8px; left: 8px; z-index: 5;
+    background: rgba(8, 12, 20, 0.86); border: 1px solid var(--border);
+    padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: 600;
+  }
+  .vid-tag.fail { border-color: var(--danger); color: #ff98a8; }
+  .vid-meta { font-family: ui-monospace, monospace; font-size: 11px; color: var(--muted); }
+
+  /* Tab 2: Live WebGL2 Fore-Hub A/B/C Inspector */
+  #viewGl { flex-direction: row; }
+  .gl-stage {
+    flex: 1; position: relative; display: flex; align-items: center; justify-content: center;
+    background: #03060b; overflow: hidden;
+  }
+  canvas#glCanvas { max-width: 100%; max-height: 100%; display: block; box-shadow: 0 0 32px rgba(0,0,0,0.65); }
+  .gl-badge {
+    position: absolute; top: 10px; left: 12px; z-index: 10;
+    background: rgba(10, 16, 26, 0.88); border: 1px solid var(--border);
+    border-radius: 6px; padding: 5px 10px; font-size: 12px; font-family: ui-monospace, monospace;
+  }
+  aside.sidebar {
+    width: 336px; background: var(--panel); border-left: 1px solid var(--border);
+    padding: 12px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px;
+  }
+  .card {
+    background: var(--panel2); border: 1px solid var(--border); border-radius: 8px; padding: 10px;
+  }
+  .card h3 { font-size: 12px; color: var(--accent); margin-bottom: 8px; }
+  .btn-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+  .btn-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+  .row { margin-bottom: 6px; }
+  .row label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 3px; }
+  select, input[type="range"] {
+    width: 100%; background: #0d1522; color: var(--text);
+    border: 1px solid var(--border); border-radius: 5px; padding: 4px 6px; font-size: 12px;
+  }
+  .chk { display: flex; align-items: center; gap: 6px; margin-bottom: 5px; cursor: pointer; font-size: 12px; }
+  pre#telemetry {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px;
+    color: #b7c8e0; white-space: pre-wrap; line-height: 1.42;
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">星火 05 · H3b ｜ 前轴离线材质烘焙（实时 P v2 最小入口 &amp; 原片同帧勘误台）</div>
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="viewGl">1. 前轴实时 A / B / C 交互审片</button>
+    <button class="tab-btn" data-tab="viewVideo">2. 原片同时间勘误对照 (P v2 / O / K / 旧P)</button>
+  </div>
+</header>
+
+<main>
+  <!-- TAB 2 (DEFAULT): LIVE WEBGL2 P-ONLY A / B / C -->
+  <section id="viewGl" class="view active">
+    <div class="gl-stage">
+      <div class="gl-badge" id="glBadge">初始化 WebGL2 (仅加载 P v2)...</div>
+      <canvas id="glCanvas" width="1280" height="720"></canvas>
+    </div>
+    <aside class="sidebar">
+      <div class="card">
+        <h3>档位快切（仅作用于前轴外罩+套环 PID 101/102/22）</h3>
+        <div class="btn-grid">
+          <button class="ctrl-btn active" data-tier="A">A 原样</button>
+          <button class="ctrl-btn" data-tier="B">B 结构</button>
+          <button class="ctrl-btn" data-tier="C">C 结构+笔触</button>
+          <button class="ctrl-btn" data-tier="C0">C₀ 仅笔触</button>
+          <button class="ctrl-btn danger" data-tier="FAIL">反例 烘死光</button>
+          <button class="ctrl-btn" id="btnResetA">重置基准</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>独立层开关（全关即逐像素还原 A）</h3>
+        <label class="chk"><input type="checkbox" id="chkB" /> 启用 B 层：96-spp BVH 遮蔽 / 3D 倒角 / 套环凹槽</label>
+        <label class="chk"><input type="checkbox" id="chkC" /> 启用 C 层：物体空间暖灰 / 干笔 / 小尺度色块</label>
+        <label class="chk"><input type="checkbox" id="chkFail" /> 反例开关：烘死固定太阳与高光 (sun_default)</label>
+        <div class="row">
+          <label>B 结构强度: <span id="valB">1.00</span></label>
+          <input type="range" id="rngB" min="0" max="1.4" step="0.05" value="1.0" />
+        </div>
+        <div class="row">
+          <label>C 笔触强度: <span id="valC">1.00</span></label>
+          <input type="range" id="rngC" min="0" max="1.4" step="0.05" value="1.0" />
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>机位 / 光照 / 货舱压力测试</h3>
+        <div class="row">
+          <label>机位视角</label>
+          <select id="selCam">
+            <option value="camera_A|spec">Camera A（基准英雄位）</option>
+            <option value="camera_B|spec">Camera B（压力机位 -20°）</option>
+            <option value="camera_A|cowl_hero">前轴外罩特写 (cowl_hero)</option>
+            <option value="camera_A|fore_hub">前轴近景 (fore_hub)</option>
+          </select>
+        </div>
+        <div class="row">
+          <label>世界光照（动态验证 B/C 是否随光翻转）</label>
+          <select id="selSun">
+            <option value="sun_default">sun_default（默认恒星光）</option>
+            <option value="sun_relight_stress">sun_relight_stress（反向压力光）</option>
+          </select>
+        </div>
+        <div class="row">
+          <label>画布分辨率</label>
+          <select id="selRes">
+            <option value="1280x720">1280 × 720 (720p)</option>
+            <option value="1920x1080">1920 × 1080 (1080p)</option>
+          </select>
+        </div>
+        <label class="chk"><input type="checkbox" id="chkCargo" /> 安装侧货舱 cargo_pod_01（无烘焙残影）</label>
+        <label class="chk"><input type="checkbox" id="chkMask" /> 诊断：样区 ID 遮罩 (101/102/22 + 保护灯 103/23)</label>
+        <label class="chk"><input type="checkbox" id="chkLegacyFade" /> 反例：开启 05 旧飞船淡出 (legacyShuttleFade)</label>
+      </div>
+
+      <div class="card">
+        <h3>原时钟 t = <span id="valT">3.50</span> s（帧 <span id="valF">105</span> / 300）</h3>
+        <input type="range" id="rngT" min="0" max="10" step="0.033333" value="3.5" />
+        <div class="btn-grid" style="margin-top:6px;">
+          <button class="ctrl-btn" data-t="0.3">0.3s 淡入</button>
+          <button class="ctrl-btn" data-t="3.5">3.5s 基准</button>
+          <button class="ctrl-btn" data-t="6.5">6.5s 短片起</button>
+          <button class="ctrl-btn" data-t="8.0">8.0s 飞船</button>
+          <button class="ctrl-btn" data-t="8.4">8.4s 淡出</button>
+          <button class="ctrl-btn" data-t="9.2">9.2s 短片止</button>
+        </div>
+        <div class="btn-grid-2" style="margin-top:6px;">
+          <button class="ctrl-btn" id="btnPlayGl">播放 6.5–9.2s</button>
+          <button class="ctrl-btn" id="btnPlayAll">播放 0–10s</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>实时遥测与资源状态</h3>
+        <pre id="telemetry">加载中...</pre>
+      </div>
+    </aside>
+  </section>
+
+  <!-- TAB 1: SYNCHRONIZED ORIGINAL VIDEO ERRATA COMPARATOR -->
+  <section id="viewVideo" class="view">
+    <div class="vid-bar">
+      <button id="vPlay">播放 / 暂停</button>
+      <button id="vPrev">-1 帧</button>
+      <button id="vNext">+1 帧</button>
+      <button class="v-jump" data-vt="0.3">0.3s (f9 淡入)</button>
+      <button class="v-jump" data-vt="3.5">3.5s (f105 基准)</button>
+      <button class="v-jump" data-vt="7.8">7.8s (f234)</button>
+      <button class="v-jump" data-vt="8.0">8.0s (f240)</button>
+      <button class="v-jump" data-vt="8.4">8.4s (f252)</button>
+      <button class="v-jump" data-vt="8.8">8.8s (f264)</button>
+      <span style="margin-left:auto;" class="vid-meta">
+        t = <strong id="vTime">8.00</strong>s | 帧 <strong id="vFrame">240</strong> / 300 | 30 fps · Cam A · sun_default · 曝光 1.00
+      </span>
+    </div>
+    <div class="vid-bar">
+      <button class="v-mode active" data-vmode="quad">四格同帧对照</button>
+      <button class="v-mode" data-vmode="pv2">单画：04 P v2（修正实时）</button>
+      <button class="v-mode" data-vmode="o">单画：05 O（Cycles 离线）</button>
+      <button class="v-mode" data-vmode="k">单画：05 K（离线绘稿）</button>
+      <button class="v-mode danger" data-vmode="oldp">单画：05 旧 P（失败反例）</button>
+      <input type="range" id="vScrub" min="0" max="10" step="0.033333" value="8.0" style="flex:1; min-width:180px;" />
+    </div>
+    <div class="vid-stage">
+      <div class="vid-quad active" id="vidQuad">
+        <div class="vid-cell">
+          <div class="vid-tag">04 P v2（修正实时基准，无隔板穿透）</div>
+          <video id="vq_pv2" muted playsinline preload="auto"></video>
+        </div>
+        <div class="vid-cell">
+          <div class="vid-tag">05 O（Cycles 128-spp 离线基线，720p）</div>
+          <video id="vq_o" muted playsinline preload="auto"></video>
+        </div>
+        <div class="vid-cell">
+          <div class="vid-tag">05 K（离线油画定调，720p 限 A 默认光）</div>
+          <video id="vq_k" muted playsinline preload="auto"></video>
+        </div>
+        <div class="vid-cell">
+          <div class="vid-tag fail">05 旧 P（失败反例：depthMask=false 金色隔板穿透）</div>
+          <video id="vq_oldp" muted playsinline preload="auto"></video>
+        </div>
+      </div>
+      <div class="vid-single" id="vidSingle" style="display:none;">
+        <div class="vid-tag" id="vSingleTag">04 P v2</div>
+        <video id="vs_player" muted playsinline preload="auto" class="shown"></video>
+      </div>
+    </div>
+    <div class="vid-meta" id="vStatus">
+      注：原片均来自固定提交（04: d038e3a0a4, 05: 51071c1043），不复制整库视频。视频仅作同时间目视对照，精确遮挡验证请看 PAIRING_ERRATA.md 无损 PNG 数据。
+    </div>
+  </section>
+</main>
+
+<script src="../../../../exp_orbit_station_h1/js/station_math.js"></script>
+<script src="../../../../exp_orbit_h2_compare/web/js/h2_compare_loader.js"></script>
+<script src="./h3b_renderer.js"></script>
+<script>
+(async function () {
+  // Tab switching
+  document.querySelectorAll('.tab-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+      document.querySelectorAll('.view').forEach((v) => v.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById(btn.dataset.tab).classList.add('active');
+    });
+  });
+
+  // ------------------------------------------------------------------
+  // TAB 2: Live WebGL2 Fore-Hub A / B / C Renderer (Minimal P-Only)
+  // ------------------------------------------------------------------
+  const canvas = document.getElementById('glCanvas');
+  const glBadge = document.getElementById('glBadge');
+  const telemetry = document.getElementById('telemetry');
+
+  // Support running either from exp_orbit_h3b/index.html OR exchange/h3b_hub_v1/interactive/index.html
+  const isExchange = location.pathname.includes('/exchange/h3b_hub_v1/');
+  const repoRel = isExchange ? '../../../..' : '..';
+  const h3bRel = isExchange ? '../../..' : '.';
+
+  const renderer = new window.H3bHubRenderer(canvas, {
+    h3bShaderUrl: isExchange ? './f3_h3b_hub.frag.glsl' : './web/shaders/f3_h3b_hub.frag.glsl',
+    v2ShaderBaseUrl: `${repoRel}/exp_orbit_h2_compare/web/shaders`,
+    h1BaseUrl: `${repoRel}/exp_orbit_station_h1`,
+    repoBaseUrl: repoRel,
+    h2aBaseUrl: `${h3bRel}/.pinned_inputs/exp_orbit_h2a`,
+    bakedBaseUrl: isExchange ? '../baked_textures' : './assets/baked',
+  });
+
+  const chkB = document.getElementById('chkB');
+  const chkC = document.getElementById('chkC');
+  const chkFail = document.getElementById('chkFail');
+  const rngB = document.getElementById('rngB');
+  const rngC = document.getElementById('rngC');
+  const selCam = document.getElementById('selCam');
+  const selSun = document.getElementById('selSun');
+  const selRes = document.getElementById('selRes');
+  const chkCargo = document.getElementById('chkCargo');
+  const chkMask = document.getElementById('chkMask');
+  const chkLegacyFade = document.getElementById('chkLegacyFade');
+  const rngT = document.getElementById('rngT');
+
+  let playMode = 'paused'; // 'paused' | 'clip' | 'all'
+  let lastTs = 0;
+
+  function currentTierLabel() {
+    const s = renderer.state;
+    if (s.diagMode === 7) return 'DIAG: PID 101/102/22 样区遮罩';
+    if (s.failBakedSunSpec) return 'FAIL 反例: 烘死 sun_default 太阳与高光';
+    if (s.enableB && s.enableC) return 'C 档: B 结构 + C 物体空间笔触';
+    if (s.enableB) return 'B 档: 96-spp BVH 遮蔽/倒角/凹槽';
+    if (s.enableC) return 'C₀ 消融: 仅 C 物体空间笔触';
+    return 'A 档: 04 P v2 基准原样 (新层全关)';
+  }
+
+  function syncUiFromState() {
+    const s = renderer.state;
+    chkB.checked = !!s.enableB;
+    chkC.checked = !!s.enableC;
+    chkFail.checked = !!s.failBakedSunSpec;
+    rngB.value = s.hubBStrength;
+    rngC.value = s.hubCStrength;
+    document.getElementById('valB').textContent = Number(s.hubBStrength).toFixed(2);
+    document.getElementById('valC').textContent = Number(s.hubCStrength).toFixed(2);
+    chkCargo.checked = !!s.cargoInstalled;
+    chkMask.checked = s.diagMode === 7;
+    chkLegacyFade.checked = !!s.legacyShuttleFade;
+    rngT.value = s.timeSec;
+    document.getElementById('valT').textContent = s.timeSec.toFixed(2);
+    document.getElementById('valF').textContent = Math.round(s.timeSec * 30);
+
+    document.querySelectorAll('[data-tier]').forEach((b) => {
+      const t = b.dataset.tier;
+      const on = (t === 'A' && !s.enableB && !s.enableC && !s.failBakedSunSpec)
+        || (t === 'B' && s.enableB && !s.enableC && !s.failBakedSunSpec)
+        || (t === 'C' && s.enableB && s.enableC && !s.failBakedSunSpec)
+        || (t === 'C0' && !s.enableB && s.enableC && !s.failBakedSunSpec)
+        || (t === 'FAIL' && s.failBakedSunSpec);
+      b.classList.toggle('active', on);
+    });
+  }
+
+  function redraw() {
+    if (!renderer.ready) return;
+    renderer.render();
+    const st = renderer.lastFrameStats;
+    const res = renderer.getResourceStats();
+    const env = renderer.getTelemetryEnv();
+    glBadge.textContent = `${currentTierLabel()} | ${renderer.state.cameraId} · ${renderer.state.sunPreset} · t=${renderer.state.timeSec.toFixed(2)}s`;
+    telemetry.textContent =
+      `Backend: ${env.renderer}\n` +
+      `Canvas : ${st.width}x${st.height} | Draws: ${st.draws} (Shad ${st.shadowDraws} + Main ${st.mainDraws})\n` +
+      `Tris   : ${st.tris.toLocaleString()} | ShuttleFade: ${st.shuttleFadeMode}\n` +
+      `H3b ΔVRAM: B=${res.h3bStructBVramMB} MB, C=${res.h3bPaintCVramMB} MB\n` +
+      `H3b ΔDisk: B=${(res.h3bStructBFileBytes/1024).toFixed(1)} KB, C=${(res.h3bPaintCFileBytes/1024).toFixed(1)} KB\n` +
+      `Handles: ${res.totalHandles} (P-only, ZERO H2B candidates loaded)`;
+  }
+
+  await renderer.init();
+  window.__H3B_RENDERER__ = renderer;
+  window.__H3B_READY__ = true;
+  syncUiFromState();
+  redraw();
+
+  document.querySelectorAll('[data-tier]').forEach((b) => {
+    b.addEventListener('click', () => {
+      renderer.setTier(b.dataset.tier);
+      renderer.setState({ diagMode: 0 });
+      syncUiFromState();
+      redraw();
+    });
+  });
+  document.getElementById('btnResetA').addEventListener('click', () => {
+    renderer.resetBaseline();
+    selCam.value = 'camera_A|spec';
+    selSun.value = 'sun_default';
+    selRes.value = '1280x720';
+    renderer.resize(1280, 720);
+    syncUiFromState();
+    redraw();
+  });
+
+  chkB.addEventListener('change', () => { renderer.setState({ enableB: chkB.checked, failBakedSunSpec: false }); syncUiFromState(); redraw(); });
+  chkC.addEventListener('change', () => { renderer.setState({ enableC: chkC.checked, failBakedSunSpec: false }); syncUiFromState(); redraw(); });
+  chkFail.addEventListener('change', () => {
+    renderer.setState({ failBakedSunSpec: chkFail.checked, enableB: chkFail.checked ? false : chkB.checked, enableC: chkFail.checked ? false : chkC.checked });
+    syncUiFromState(); redraw();
+  });
+  rngB.addEventListener('input', () => { renderer.setState({ hubBStrength: parseFloat(rngB.value) }); syncUiFromState(); redraw(); });
+  rngC.addEventListener('input', () => { renderer.setState({ hubCStrength: parseFloat(rngC.value) }); syncUiFromState(); redraw(); });
+  selCam.addEventListener('change', () => {
+    const [cam, insp] = selCam.value.split('|');
+    renderer.setState({ cameraId: cam, inspectView: insp });
+    redraw();
+  });
+  selSun.addEventListener('change', () => { renderer.setState({ sunPreset: selSun.value }); redraw(); });
+  selRes.addEventListener('change', () => {
+    const [w, h] = selRes.value.split('x').map(Number);
+    renderer.resize(w, h);
+    redraw();
+  });
+  chkCargo.addEventListener('change', () => { renderer.setState({ cargoInstalled: chkCargo.checked }); redraw(); });
+  chkMask.addEventListener('change', () => { renderer.setState({ diagMode: chkMask.checked ? 7 : 0 }); redraw(); });
+  chkLegacyFade.addEventListener('change', () => { renderer.setState({ legacyShuttleFade: chkLegacyFade.checked }); redraw(); });
+  rngT.addEventListener('input', () => {
+    playMode = 'paused';
+    renderer.setState({ timeSec: parseFloat(rngT.value) });
+    syncUiFromState();
+    redraw();
+  });
+  document.querySelectorAll('[data-t]').forEach((b) => {
+    b.addEventListener('click', () => {
+      playMode = 'paused';
+      renderer.setState({ timeSec: parseFloat(b.dataset.t) });
+      syncUiFromState();
+      redraw();
+    });
+  });
+  document.getElementById('btnPlayGl').addEventListener('click', () => {
+    playMode = (playMode === 'clip') ? 'paused' : 'clip';
+    if (playMode === 'clip') renderer.setState({ timeSec: 6.5 });
+    lastTs = performance.now();
+  });
+  document.getElementById('btnPlayAll').addEventListener('click', () => {
+    playMode = (playMode === 'all') ? 'paused' : 'all';
+    lastTs = performance.now();
+  });
+
+  function animLoop(ts) {
+    if (playMode !== 'paused' && renderer.ready) {
+      const dt = Math.min(0.1, (ts - lastTs) / 1000.0);
+      lastTs = ts;
+      let t = renderer.state.timeSec + dt;
+      if (playMode === 'clip') {
+        if (t > 9.2 || t < 6.5) t = 6.5;
+      } else {
+        if (t >= 10.0) t -= 10.0;
+      }
+      renderer.setState({ timeSec: t });
+      syncUiFromState();
+      redraw();
+    }
+    requestAnimationFrame(animLoop);
+  }
+  requestAnimationFrame(animLoop);
+
+  // ------------------------------------------------------------------
+  // TAB 1: Synchronized Original Videos Comparator (04 P v2 vs O vs K vs Old P)
+  // ------------------------------------------------------------------
+  const videoSources = {
+    pv2:  `${repoRel}/exp_orbit_h2_compare/exchange/h2_eval_v2/media/videos/P_10s_720p_clean_v2.mp4`,
+    o:    `${h3bRel}/.pinned_inputs/exp_orbit_h3/exchange/h3_eval_v1/deliverables/full_O_10s_720p.mp4`,
+    k:    `${h3bRel}/.pinned_inputs/exp_orbit_h3/exchange/h3_eval_v1/deliverables/full_K_10s_720p.mp4`,
+    oldp: `${h3bRel}/.pinned_inputs/exp_orbit_h3/exchange/h3_eval_v1/deliverables/full_P_10s_720p.mp4`,
+  };
+  const vLabels = {
+    pv2: '04 P v2（修正实时基准）',
+    o: '05 O（Cycles 离线基线）',
+    k: '05 K（离线油画定调）',
+    oldp: '05 旧 P（失败反例：隔板穿透）',
+  };
+  const vQuadEls = {
+    pv2: document.getElementById('vq_pv2'),
+    o: document.getElementById('vq_o'),
+    k: document.getElementById('vq_k'),
+    oldp: document.getElementById('vq_oldp'),
+  };
+  const vSingleEl = document.getElementById('vs_player');
+  const vScrub = document.getElementById('vScrub');
+  let vMode = 'quad';
+  let vPlaying = false;
+
+  Object.keys(videoSources).forEach((k) => {
+    vQuadEls[k].src = videoSources[k];
+    vQuadEls[k].addEventListener('loadedmetadata', () => { vQuadEls[k].currentTime = 8.0; });
+  });
+  vSingleEl.src = videoSources.pv2;
+
+  function setVideoTime(t) {
+    const tc = Math.max(0, Math.min(9.967, t));
+    vScrub.value = tc;
+    document.getElementById('vTime').textContent = tc.toFixed(2);
+    document.getElementById('vFrame').textContent = Math.round(tc * 30);
+    Object.values(vQuadEls).forEach((el) => { try { el.currentTime = tc; } catch (e) {} });
+    try { vSingleEl.currentTime = tc; } catch (e) {}
+  }
+
+  function pauseVideos() {
+    vPlaying = false;
+    Object.values(vQuadEls).forEach((el) => el.pause());
+    vSingleEl.pause();
+  }
+
+  document.getElementById('vPlay').addEventListener('click', () => {
+    if (vPlaying) {
+      pauseVideos();
+    } else {
+      vPlaying = true;
+      if (vMode === 'quad') Object.values(vQuadEls).forEach((el) => el.play().catch(() => {}));
+      else vSingleEl.play().catch(() => {});
+    }
+  });
+  document.getElementById('vPrev').addEventListener('click', () => { pauseVideos(); setVideoTime(parseFloat(vScrub.value) - 1 / 30); });
+  document.getElementById('vNext').addEventListener('click', () => { pauseVideos(); setVideoTime(parseFloat(vScrub.value) + 1 / 30); });
+  vScrub.addEventListener('input', () => { pauseVideos(); setVideoTime(parseFloat(vScrub.value)); });
+  document.querySelectorAll('.v-jump').forEach((b) => {
+    b.addEventListener('click', () => { pauseVideos(); setVideoTime(parseFloat(b.dataset.vt)); });
+  });
+  document.querySelectorAll('.v-mode').forEach((b) => {
+    b.addEventListener('click', () => {
+      pauseVideos();
+      document.querySelectorAll('.v-mode').forEach((x) => x.classList.remove('active'));
+      b.classList.add('active');
+      vMode = b.dataset.vmode;
+      const curT = parseFloat(vScrub.value);
+      if (vMode === 'quad') {
+        document.getElementById('vidQuad').classList.add('active');
+        document.getElementById('vidSingle').style.display = 'none';
+      } else {
+        document.getElementById('vidQuad').classList.remove('active');
+        document.getElementById('vidSingle').style.display = 'flex';
+        document.getElementById('vSingleTag').textContent = vLabels[vMode];
+        document.getElementById('vSingleTag').classList.toggle('fail', vMode === 'oldp');
+        vSingleEl.src = videoSources[vMode];
+        vSingleEl.addEventListener('loadedmetadata', () => { vSingleEl.currentTime = curT; }, { once: true });
+      }
+      setVideoTime(curT);
+    });
+  });
+
+  vQuadEls.pv2.addEventListener('timeupdate', () => {
+    if (vPlaying && vMode === 'quad') {
+      vScrub.value = vQuadEls.pv2.currentTime;
+      document.getElementById('vTime').textContent = vQuadEls.pv2.currentTime.toFixed(2);
+      document.getElementById('vFrame').textContent = Math.round(vQuadEls.pv2.currentTime * 30);
+    }
+  });
+  vSingleEl.addEventListener('timeupdate', () => {
+    if (vPlaying && vMode !== 'quad') {
+      vScrub.value = vSingleEl.currentTime;
+      document.getElementById('vTime').textContent = vSingleEl.currentTime.toFixed(2);
+      document.getElementById('vFrame').textContent = Math.round(vSingleEl.currentTime * 30);
+    }
+  });
+})();
+</script>
+</body>
+</html>

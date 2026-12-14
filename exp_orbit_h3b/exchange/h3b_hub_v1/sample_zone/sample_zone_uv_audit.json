@@ -1,0 +1,266 @@
+{
+  "sample_zone_definition": {
+    "zone_name": "fore_hub_cowl_plus_adjacent_collar",
+    "included_meshes_and_part_ids": [
+      {
+        "mesh": "cowl_v1/cowl.glb",
+        "material": "mat_cowl_ceramic",
+        "_PART_ID": 101,
+        "z_span_m": [
+          128.4,
+          154.0
+        ],
+        "role": "Octagonal cowl ceramic armor panels & bevels"
+      },
+      {
+        "mesh": "cowl_v1/cowl.glb",
+        "material": "mat_cowl_graphite",
+        "_PART_ID": 102,
+        "z_span_m": [
+          126.0,
+          158.0
+        ],
+        "role": "Octagonal cowl graphite ribs, flanges & front rim"
+      },
+      {
+        "mesh": "hub_fixed_body_formal.glb",
+        "material": "mat_hub_ceramic",
+        "_PART_ID": 22,
+        "z_span_m": [
+          115.0,
+          126.0
+        ],
+        "role": "Immediately adjacent fore-hub collar ceramic ring"
+      },
+      {
+        "mesh": "hub_fixed_body_formal.glb",
+        "material": "mat_hub_graphite",
+        "_PART_ID": 22,
+        "z_span_m": [
+          115.0,
+          157.4
+        ],
+        "role": "Immediately adjacent fore-hub collar groove & inner octagonal bore liner"
+      }
+    ],
+    "explicitly_protected_and_excluded": [
+      {
+        "mesh": "cowl.glb",
+        "_PART_ID": 103,
+        "material": "mat_cowl_beacon",
+        "reason": "Docking bore front rim lamps — protected 100%"
+      },
+      {
+        "mesh": "hub_fixed_body_formal.glb",
+        "_PART_ID": 23,
+        "material": "mat_hub_emissive",
+        "reason": "Interior bore golden guide lamps — protected 100%"
+      },
+      {
+        "mesh": "hub_fixed_body_formal.glb",
+        "_PART_IDs": [
+          20,
+          21,
+          24,
+          25,
+          26,
+          27
+        ],
+        "reason": "Aft/mid hub, docking ring pod mount, radiators — outside sample zone (0 px change)"
+      },
+      {
+        "meshes": [
+          "habitat_ring_formal.glb",
+          "cargo_shuttle_formal.glb",
+          "cargo_pod_formal.glb",
+          "planet/sky"
+        ],
+        "reason": "Strictly untouched by spec (0 px change)"
+      }
+    ]
+  },
+  "uv_overlap_checks": {
+    "cowl_mat_cowl_ceramic_pid101": {
+      "triangles": 224,
+      "oob_uv_triangles": 0,
+      "covered_texels": 316522,
+      "overlapped_texels_ge2": 62954,
+      "overlap_pct_of_covered": 19.889,
+      "max_overlap_stack": 12,
+      "uv_min": [
+        0.02,
+        0.071
+      ],
+      "uv_max": [
+        0.98,
+        0.967
+      ]
+    },
+    "cowl_mat_cowl_graphite_pid102": {
+      "triangles": 320,
+      "oob_uv_triangles": 0,
+      "covered_texels": 432610,
+      "overlapped_texels_ge2": 51986,
+      "overlap_pct_of_covered": 12.017,
+      "max_overlap_stack": 12,
+      "uv_min": [
+        0.02,
+        0.04
+      ],
+      "uv_max": [
+        0.98,
+        0.962
+      ]
+    },
+    "hub_ceramic_all_parts_wrapped_uv0": {
+      "triangles": 984,
+      "oob_uv_triangles": 0,
+      "covered_texels": 1048576,
+      "overlapped_texels_ge2": 1048576,
+      "overlap_pct_of_covered": 100.0,
+      "max_overlap_stack": 567,
+      "uv_min": [
+        -0.5726,
+        -0.5726
+      ],
+      "uv_max": [
+        8.5878,
+        8.5878
+      ]
+    },
+    "hub_ceramic_collar_pid22_wrapped_uv0": {
+      "triangles": 16,
+      "oob_uv_triangles": 0,
+      "covered_texels": 461824,
+      "overlapped_texels_ge2": 461824,
+      "overlap_pct_of_covered": 100.0,
+      "max_overlap_stack": 9,
+      "uv_min": [
+        0.0,
+        0.0
+      ],
+      "uv_max": [
+        5.2076,
+        0.44
+      ]
+    },
+    "hub_graphite_all_parts_wrapped_uv0": {
+      "triangles": 3884,
+      "oob_uv_triangles": 0,
+      "covered_texels": 1048576,
+      "overlapped_texels_ge2": 1048576,
+      "overlap_pct_of_covered": 100.0,
+      "max_overlap_stack": 2684,
+      "uv_min": [
+        -0.743,
+        -0.743
+      ],
+      "uv_max": [
+        8.5878,
+        8.5878
+      ]
+    },
+    "hub_graphite_collar_pid22_wrapped_uv0": {
+      "triangles": 144,
+      "oob_uv_triangles": 0,
+      "covered_texels": 1048576,
+      "overlapped_texels_ge2": 1048489,
+      "overlap_pct_of_covered": 99.992,
+      "max_overlap_stack": 50,
+      "uv_min": [
+        -0.6918,
+        -0.6918
+      ],
+      "uv_max": [
+        6.9113,
+        1.6918
+      ]
+    }
+  },
+  "disambiguation_strategy": {
+    "finding": "BOTH cowl.glb UV0 (19.889% overlap on PID 101, 12.017% on PID 102, max 12x stack on pocket/bevel side walls) AND hub_fixed_body_formal.glb UV0 (100% tiled overlap across all 8 hub parts, max 2684x stack) contain UV0 collisions.",
+    "solution": "Unified 4-band object-space cylindrical+axial atlas (1024x1024, four 1024x256 strips with 16px dilated band gutters) gated strictly by uAllowSampleZone (hub/cowl_P only) && _PART_ID in {101, 102, 22} && length(emissive) < 0.15. Uses continuous world-space footprint LOD (dFdx/dFdy of vWorldPos) to prevent atan wrap & band-seam mip spikes. ZERO geometry edits, ZERO UV0 edits, ZERO extra draw calls.",
+    "bands": [
+      "Band 0 (v in [0.00, 0.25)): Outer Shell & Bevels (|nz|<0.78, r>=18.5m, nr>0.12) -> (theta, z_norm), outermost visible surface wins",
+      "Band 1 (v in [0.25, 0.50)): Inner Docking Bore (|nz|<0.78, r<18.5m) -> (theta, z_norm), innermost visible bore wall wins",
+      "Band 2 (v in [0.50, 0.75)): Forward/Rearward Axial Flanges (|nz|>=0.78) -> split nz>=0 / nz<0 with radial-skewed z",
+      "Band 3 (v in [0.75, 1.00)): Tangential Pocket Side Walls (|nz|<0.78, r>=18.5m, nr<=0.12) -> (theta, z_norm)"
+    ]
+  },
+  "baseline_A_exact_match_vs_04_P_v2": {
+    "reference_png": "exp_orbit_h2_compare/deliverables/fix_v2/renders/fix_hero_P_720p_fixed_t8_0.png",
+    "mae_rgb_255": 0.0,
+    "max_abs_diff": 0,
+    "pixels_changed_gt0": 0,
+    "verdict": "PASS_BIT_IDENTICAL"
+  },
+  "live_gpu_mask_coverage": {
+    "cam_A_720p_t3_5": {
+      "p101_cowl_ceramic_px": 2850,
+      "p102_cowl_graphite_px": 1644,
+      "p22_hub_collar_bore_px": 3165,
+      "total_sample_zone_px": 7659,
+      "protected_lamps_103_23_px": 69,
+      "sample_zone_bbox_xyxy": [
+        741,
+        319,
+        851,
+        411
+      ]
+    },
+    "cam_B_720p_t3_5": {
+      "p101_cowl_ceramic_px": 3088,
+      "p102_cowl_graphite_px": 1466,
+      "p22_hub_collar_bore_px": 2324,
+      "total_sample_zone_px": 6878,
+      "protected_lamps_103_23_px": 29,
+      "sample_zone_bbox_xyxy": [
+        797,
+        310,
+        896,
+        395
+      ]
+    },
+    "cam_A_1080p_t3_5": {
+      "p101_cowl_ceramic_px": 6475,
+      "p102_cowl_graphite_px": 3862,
+      "p22_hub_collar_bore_px": 7257,
+      "total_sample_zone_px": 17594,
+      "protected_lamps_103_23_px": 189,
+      "sample_zone_bbox_xyxy": [
+        1111,
+        479,
+        1277,
+        617
+      ]
+    },
+    "landmarks_1080p_camA_xy": {
+      "lit_face": [
+        1214.2418279965855,
+        486.86525238034386
+      ],
+      "bevel": [
+        1191.6682514938047,
+        520.5424102790035
+      ],
+      "collar_groove": [
+        1145.032566579291,
+        514.6281644978556
+      ],
+      "bore_lamps": [
+        1249.8163860465713,
+        600.6929082940595
+      ]
+    }
+  },
+  "renderer_telemetry": {
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "vendor": "Google Inc. (Google)",
+    "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+    "canvasWidth": 1920,
+    "canvasHeight": 1080,
+    "hasTimerQuery": true,
+    "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36"
+  },
+  "console_errors": []
+}

@@ -1,0 +1,69 @@
+{
+  "schema_version": "3.0.0",
+  "experiment": "05-H3b-Hub",
+  "purpose": "Corrected 04(H2 v2) <-> 05(H3 v1) pairing contract + strictly controlled Fore-Hub sample-zone A/B/C real-time material bake study.",
+  "git_lineage": {
+    "repository": "nancun1145/starfire",
+    "branch": "exp/orbit-h3b",
+    "parent_commit": "d038e3a0a41a059a11b6ce3049193d21c999c9f2",
+    "parent_branch": "exp/orbit-h2-compare (04 · H2 v2)",
+    "added_directory_only": "exp_orbit_h3b/"
+  },
+  "pinned_read_only_sources": {
+    "h1_baseline": {
+      "commit": "ffa143041e01e9a947411b73df37603da393df59",
+      "station_spec_sha256": "6ed289413f5c29c13e3946ac4b74f0609c3b20eee0f1cf3f37892d5b52dd9a4b",
+      "concept_art_hero_sha256": "336dd0e5e05181120fab0561eb7436dea759a5407ce42e955b685a7c96f557c8"
+    },
+    "h2a_03_geometry": {
+      "commit": "443d8d039347bc47b483b5efac0e88765240a850",
+      "station_v1_freeze_sha256": "c1dc5880db964c17e4d398329b90a51412e6893952f9fbfd0e3c9034f780d382",
+      "cowl_v1_freeze_sha256": "6ea252907e514a5f05ca0e9c7557e25bbc7b36322a757868168fe39400971397",
+      "cowl_P_glb_sha256": "af4f6fc204e9a0fdd6b6dac0f7602fa11288a4d5090876bb40fa76c5f578b9b3"
+    },
+    "h2_compare_04_v2": {
+      "commit": "d038e3a0a41a059a11b6ce3049193d21c999c9f2",
+      "h2_eval_v2_freeze_sha256": "ea73228cc2210ce0d3a69ee3cea0121daa1ba84e91afd0bf3be37271ce310805",
+      "P_v2_video": "exp_orbit_h2_compare/exchange/h2_eval_v2/media/videos/P_10s_720p_clean_v2.mp4",
+      "P_v2_video_sha256": "435fc47cc2dceb7ba2ba0a22f70d79626e97711c55b3f88791c6715b855e45f6"
+    },
+    "h3_offline_05_v1": {
+      "commit": "51071c104312ddd06ef3cbc891cfa801a1393735",
+      "h3_eval_v1_freeze_sha256": "68b69b243f809eb6059433963639c780ef8b8423d7f30dedd5878d725b528131",
+      "O_video": "exp_orbit_h3/exchange/h3_eval_v1/deliverables/full_O_10s_720p.mp4",
+      "O_video_sha256": "e6202676282c509b5e7d8c906ceb539c552fddea936f90a2c9d0c9c91a967f66",
+      "K_video": "exp_orbit_h3/exchange/h3_eval_v1/deliverables/full_K_10s_720p.mp4",
+      "K_video_sha256": "87f188ab30013e3260aaee11b6f4bcd5c4bfd948f13071a6cef8e8c688484a6f",
+      "old_P_fail_example_only": "exp_orbit_h3/exchange/h3_eval_v1/deliverables/full_P_10s_720p.mp4",
+      "old_P_fail_video_sha256": "db1a33e231b36c440587978a14c2e61da160718d1fa4da95307dcecee1325cf8",
+      "untouched_guarantee": "H3 v1 is strictly read-only and never modified."
+    },
+    "excluded_by_spec": [
+      "R_manual, R_transfer, G_cleaned (H2B candidates — excluded; H3b evaluates P only)",
+      "01 E6 & 03 M1 in-progress workspaces",
+      "04 H4 (not waited for and not modified)"
+    ]
+  },
+  "locked_realtime_baseline_A": {
+    "renderer_base": "04 H2 v2 (exp_orbit_h2_compare/web/js/h2_compare_renderer.js, P-only minimal entry)",
+    "legacyShuttleFade": false,
+    "coordinate_system": "right-handed, meters, +Y up, +Z forward docking",
+    "camera_default": "camera_A",
+    "sun_default": "sun_default",
+    "cargoInstalled": false,
+    "exposure_main": 1.00,
+    "exposure_fixed_only": 1.12,
+    "shaderMode": "f3",
+    "f3Mode": 0,
+    "strokeStrength": 0.90,
+    "strokeScale": 0.026,
+    "normalStrength": 1.35,
+    "clock": { "duration_s": 10.0, "fps": 30, "frames": 300 },
+    "disabled_one_sided_hacks": ["T5", "T9", "one-sided post color grading"]
+  },
+  "tiers": {
+    "A": "04 P v2 untouched baseline (locks reference visuals & frame cost)",
+    "B": "Fore-hub sample zone ONLY: view/light-independent offline Cycles 3D structural bake (local cavity AO + convex bevel curvature + concave crease weight); AO modulates indirect/ambient/planet-bounce light first to avoid double-darkening",
+    "C": "Additive on B (sample zone ONLY): transferable object/UV-space warm-gray ceramic shift, directional dry-brush & small tonal blocks derived from K's paint sources (zero baked sun/specular/shadows, zero screen-locked strokes)"
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "video_streams": {
+    "P_v2_04": {
+      "file": "P_10s_720p_clean_v2.mp4",
+      "bytes": 2870752,
+      "codec": "h264",
+      "width": 1280,
+      "height": 720,
+      "r_frame_rate": "30/1",
+      "frames": 300,
+      "duration_s": 10.0
+    },
+    "O_05": {
+      "file": "full_O_10s_720p.mp4",
+      "bytes": 5055018,
+      "codec": "h264",
+      "width": 1280,
+      "height": 720,
+      "r_frame_rate": "30/1",
+      "frames": 300,
+      "duration_s": 10.0
+    },
+    "K_05": {
+      "file": "full_K_10s_720p.mp4",
+      "bytes": 5866152,
+      "codec": "h264",
+      "width": 1280,
+      "height": 720,
+      "r_frame_rate": "30/1",
+      "frames": 300,
+      "duration_s": 10.0
+    },
+    "P_old_05_fail": {
+      "file": "full_P_10s_720p.mp4",
+      "bytes": 3744986,
+      "codec": "h264",
+      "width": 1280,
+      "height": 720,
+      "r_frame_rate": "30/1",
+      "frames": 300,
+      "duration_s": 10.0
+    }
+  },
+  "lossless_png_checks_04_fixed_vs_legacy": {
+    "P_v2_fixed_vs_legacy_t0_3_720p": {
+      "changed_gt0_px": 977,
+      "changed_gt12_px": 873,
+      "max_abs": 127,
+      "mae_full_frame": 0.0391
+    },
+    "P_v2_fixed_vs_legacy_t8_0_720p": {
+      "changed_gt0_px": 1316,
+      "changed_gt12_px": 1030,
+      "max_abs": 190,
+      "mae_full_frame": 0.0663
+    },
+    "P_v2_fixed_vs_legacy_t8_4_720p": {
+      "changed_gt0_px": 1139,
+      "changed_gt12_px": 859,
+      "max_abs": 166,
+      "mae_full_frame": 0.0497
+    }
+  },
+  "note": "Video frames are for visual playback review only; exact occlusion deltas use lossless PNGs and 04's shuttle_fade_fix_report.json."
+}

@@ -1,0 +1,79 @@
+{
+  "tool": "Blender 4.0.2 C++ BVHTree + K Paint Sources",
+  "atlas_resolution": [
+    1024,
+    1024
+  ],
+  "bands": 4,
+  "gutter_px": 16,
+  "bvh_stationary_geometry_only": [
+    "hub_fixed_body_formal.glb",
+    "cowl_v1/cowl.glb (z=+126m)"
+  ],
+  "excluded_from_bake": [
+    "habitat_ring_formal.glb",
+    "cargo_shuttle_formal.glb",
+    "cargo_pod_formal.glb",
+    "sun_direction",
+    "camera_view"
+  ],
+  "ao_spp": 96,
+  "convex_edges_count": 320,
+  "concave_edges_count": 288,
+  "band_stats": {
+    "band0_outer_shell": {
+      "valid_texels": 225280,
+      "ao_mean": 0.8931,
+      "ao_min": 0.1269,
+      "bevel_mean": 0.1756,
+      "crease_mean": 0.1481
+    },
+    "band1_inner_bore": {
+      "valid_texels": 229376,
+      "ao_mean": 0.1647,
+      "ao_min": 0.0,
+      "bevel_mean": 0.0101,
+      "crease_mean": 0.1057
+    },
+    "band2_axial_flanges": {
+      "valid_texels": 34640,
+      "ao_mean": 0.3181,
+      "ao_min": 0.0,
+      "bevel_mean": 0.1721,
+      "crease_mean": 0.4649
+    },
+    "band3_pocket_walls": {
+      "valid_texels": 2544,
+      "ao_mean": 0.3523,
+      "ao_min": 0.0,
+      "bevel_mean": 0.0094,
+      "crease_mean": 0.6051
+    }
+  },
+  "timing_sec": {
+    "tier_B_bvh_struct_sec": 95.68,
+    "tier_B_bvh_struct_min": 1.595,
+    "tier_C_paint_delta_sec": 5.15,
+    "tier_C_paint_delta_min": 0.086,
+    "tier_B_plus_C_total_sec": 100.83,
+    "tier_B_plus_C_total_min": 1.681,
+    "fail_ce_bake_sec": 27.2,
+    "script_wall_sec": 131.28
+  },
+  "outputs": {
+    "hub_struct_B_1024.png": {
+      "bytes": 303010,
+      "vram_rgba8_nomip_bytes": 4194304,
+      "sha256": "f431abfbbeb6fda9c5a980ce5611f5519153a91f1ff18078cbc032a456884f77"
+    },
+    "hub_paint_C_1024.png": {
+      "bytes": 1101992,
+      "vram_rgba8_mip3_bytes": 5570560,
+      "sha256": "5ec7d42e75f5064c270b00071b7b9c7d8c003bba59429069ec1aa0aa42634e02"
+    },
+    "hub_fail_baked_sun_spec_1024.png": {
+      "bytes": 35008,
+      "sha256": "cb9dfc58811fc2ef698d7aa871a10e69ca5306c159618f072a2400d85efd0998"
+    }
+  }
+}
