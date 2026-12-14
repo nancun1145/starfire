@@ -523,7 +523,10 @@ void main() {
       this.state = {
         candidateKey: 'debug_cowl_proxy',
         candidateUrl: '../preflight/debug_proxy/debug_cowl_proxy.glb',
+        candidateBindMatrix: null, // optional 16-float column-major mat4 applied ONCE (e.g. fit.json T(0,0,126))
+        stationContext: 'preflight', // 'preflight' (Phase-1 H1/debug) | 'formal_03' (Phase-2 03 formal station PBR)
         renderMode: 'pbr_npr', // pbr_npr | probe_checkerboard | probe_mr_swap | probe_normal_off | probe_h1_legacy | neutral_clay
+        clayCandidateOnly: false,
         cameraPreset: 'hero_cowl',
         sunPreset: 'sun_default',
         bgMode: 'planet', // planet | studio_dark | studio_light
@@ -567,7 +570,7 @@ void main() {
         console.warn('Planet albedo load fallback:', e);
       }
 
-      // Preload default assets: debug proxy cowl, local core, H1 cargo shuttle
+      // Preload default Phase-1 debug assets (kept for Phase-1 backward compatibility)
       await Promise.all([
         this.loadModel('debug_cowl_proxy', '../preflight/debug_proxy/debug_cowl_proxy.glb'),
         this.loadModel('debug_local_core', '../preflight/debug_proxy/debug_local_core.glb'),
@@ -595,27 +598,75 @@ void main() {
         const url = this.state.candidateUrl;
         await this.loadModel(key, url, this.state.overrideTextures || null);
       }
-      if (this.state.showRing && !this.models['habitat_ring_dynamic']) {
-        await this.loadModel('habitat_ring_dynamic', '../../exp_orbit_station_h1/assets/meshes/habitat_ring_dynamic.glb');
+      if (this.state.stationContext === 'formal_03') {
+        const loads = [];
+        if (this.state.showCore && !this.models['formal_hub_fixed']) {
+          loads.push(this.loadModel('formal_hub_fixed', '../../exp_orbit_h2a/exchange/station_v1/assets/meshes/hub_fixed_body_formal.glb'));
+        }
+        if (this.state.showShuttle && !this.models['formal_shuttle']) {
+          loads.push(this.loadModel('formal_shuttle', '../../exp_orbit_h2a/exchange/cowl_v1/shuttle_collision_ref.glb'));
+        }
+        if (this.state.showRing && !this.models['formal_ring']) {
+          loads.push(this.loadModel('formal_ring', '../../exp_orbit_h2a/exchange/station_v1/assets/meshes/habitat_ring_formal.glb'));
+        }
+        if (loads.length) await Promise.all(loads);
+      } else {
+        if (this.state.showRing && !this.models['habitat_ring_dynamic']) {
+          await this.loadModel('habitat_ring_dynamic', '../../exp_orbit_station_h1/assets/meshes/habitat_ring_dynamic.glb');
+        }
       }
+    }
+
+    _pchipEval(ts, ys, t) {
+      const n = ts.length;
+      if (t <= ts[0]) return ys[0];
+      if (t >= ts[n - 1]) return ys[n - 1];
+      const h = [], d = [];
+      for (let i = 0; i < n - 1; i++) {
+        h.push(ts[i + 1] - ts[i]);
+        d.push((ys[i + 1] - ys[i]) / Math.max(1e-9, ts[i + 1] - ts[i]));
+      }
+      const m = new Array(n).fill(0);
+      for (let i = 1; i < n - 1; i++) {
+        if (d[i - 1] * d[i] > 0) {
+          const w1 = 2 * h[i] + h[i - 1], w2 = h[i] + 2 * h[i - 1];
+          m[i] = (w1 + w2) / (w1 / d[i - 1] + w2 / d[i]);
+        }
+      }
+      let m0 = ((2 * h[0] + h[1]) * d[0] - h[0] * d[1]) / Math.max(1e-9, h[0] + h[1]);
+      if (m0 * d[0] <= 0) m0 = 0; else if (Math.abs(m0) > 3 * Math.abs(d[0])) m0 = 3 * d[0];
+      m[0] = m0;
+      let mn = ((2 * h[n - 2] + h[n - 3]) * d[n - 2] - h[n - 2] * d[n - 3]) / Math.max(1e-9, h[n - 2] + h[n - 3]);
+      if (mn * d[n - 2] <= 0) mn = 0; else if (Math.abs(mn) > 3 * Math.abs(d[n - 2])) mn = 3 * d[n - 2];
+      m[n - 1] = mn;
+      let idx = 0;
+      for (let i = 0; i < n - 1; i++) { if (t >= ts[i] && t <= ts[i + 1]) { idx = i; break; } }
+      const s = (t - ts[idx]) / Math.max(1e-9, h[idx]);
+      const s2 = s * s, s3 = s2 * s;
+      return (2 * s3 - 3 * s2 + 1) * ys[idx] + (s3 - 2 * s2 + s) * h[idx] * m[idx] + (-2 * s3 + 3 * s2) * ys[idx + 1] + (s3 - s2) * h[idx] * m[idx + 1];
     }
 
     evalShuttleTransform(t) {
       const kfs = this.spec.playback.shuttle_keyframes;
+      const active = (kfs[kfs.length - 1].phase === 'loop_reset') ? kfs.slice(0, -1) : kfs;
       const tc = ((t % 10.0) + 10.0) % 10.0;
-      for (let i = 0; i < kfs.length - 1; i++) {
-        if (kfs[i].t <= tc && tc <= kfs[i + 1].t) {
-          const f = (tc - kfs[i].t) / Math.max(1e-6, kfs[i + 1].t - kfs[i].t);
-          const p0 = kfs[i].pos_m, p1 = kfs[i + 1].pos_m;
-          const pos = [p0[0] + (p1[0] - p0[0]) * f, p0[1] + (p1[1] - p0[1]) * f, p0[2] + (p1[2] - p0[2]) * f];
-          const yaw = kfs[i].yaw_deg + (kfs[i + 1].yaw_deg - kfs[i].yaw_deg) * f;
-          const pitch = kfs[i].pitch_deg + (kfs[i + 1].pitch_deg - kfs[i].pitch_deg) * f;
-          const roll = kfs[i].roll_deg + (kfs[i + 1].roll_deg - kfs[i].roll_deg) * f;
-          return mat4FromEulerYXZ(pos, yaw, pitch, roll);
-        }
+      const ts = active.map(k => k.t);
+      if (tc > ts[ts.length - 1] && kfs.length > active.length) {
+        const ka = kfs[kfs.length - 2], kb = kfs[kfs.length - 1];
+        const u = Math.max(0, Math.min(1, (tc - ka.t) / Math.max(1e-6, kb.t - ka.t)));
+        const s = u * u * (3 - 2 * u);
+        return mat4FromEulerYXZ(
+          [ka.pos_m[0] + (kb.pos_m[0] - ka.pos_m[0]) * s, ka.pos_m[1] + (kb.pos_m[1] - ka.pos_m[1]) * s, ka.pos_m[2] + (kb.pos_m[2] - ka.pos_m[2]) * s],
+          ka.yaw_deg + (kb.yaw_deg - ka.yaw_deg) * s,
+          ka.pitch_deg + (kb.pitch_deg - ka.pitch_deg) * s,
+          ka.roll_deg + (kb.roll_deg - ka.roll_deg) * s,
+        );
       }
-      const last = kfs[kfs.length - 1];
-      return mat4FromEulerYXZ(last.pos_m, last.yaw_deg, last.pitch_deg, last.roll_deg);
+      const ev = (fn) => this._pchipEval(ts, active.map(fn), tc);
+      return mat4FromEulerYXZ(
+        [ev(k => k.pos_m[0]), ev(k => k.pos_m[1]), ev(k => k.pos_m[2])],
+        ev(k => k.yaw_deg), ev(k => k.pitch_deg), ev(k => k.roll_deg),
+      );
     }
 
     getCameraSpec() {
@@ -631,8 +682,15 @@ void main() {
       if (p === 'hero_cowl') {
         return { eye: [-44.0, 22.0, 208.0], target: [0.0, 0.0, 142.0], vfov: vfovDefault };
       }
+      if (p === 'hero_cowl_lit') {
+        // Sunlit +X/+Y/+Z 3/4 view matching sun_default so ceramic/ochre surface relief is crystal clear
+        return { eye: [46.0, 24.0, 208.0], target: [0.0, 0.0, 142.0], vfov: vfovDefault };
+      }
       if (p === 'closeup_crop') {
         return { eye: [-30.0, 15.0, 180.0], target: [-5.0, 3.0, 144.0], vfov: 32.0 };
+      }
+      if (p === 'closeup_lit') {
+        return { eye: [32.0, 16.0, 178.0], target: [4.0, 3.0, 144.0], vfov: 32.0 };
       }
       if (p === 'front_view') {
         return { eye: [0.0, 3.0, 214.0], target: [0.0, 0.0, 140.0], vfov: vfovDefault };
@@ -693,7 +751,10 @@ void main() {
       gl.uniform1f(gl.getUniformLocation(this.bgProg, 'uTanHalfFov'), Math.tan(cam.vfov * DEG2RAD * 0.5));
       gl.uniform3fv(gl.getUniformLocation(this.bgProg, 'uPlanetCenter'), pl.center_world_m);
       gl.uniform1f(gl.getUniformLocation(this.bgProg, 'uPlanetRadius'), pl.radius_world_m);
-      gl.uniform1f(gl.getUniformLocation(this.bgProg, 'uRotY'), pl.rot_y_fixed_rad + pl.rot_speed_rad_s * this.state.timeSec);
+      const rotY = (this.state.stationContext === 'formal_03')
+        ? pl.rot_y_fixed_rad
+        : (pl.rot_y_fixed_rad + pl.rot_speed_rad_s * this.state.timeSec);
+      gl.uniform1f(gl.getUniformLocation(this.bgProg, 'uRotY'), rotY);
       gl.uniform1f(gl.getUniformLocation(this.bgProg, 'uTilt'), pl.axial_tilt_rad);
       gl.uniform3fv(gl.getUniformLocation(this.bgProg, 'uSunDirWorld'), sun.sun_dir_world);
       gl.uniform3fv(gl.getUniformLocation(this.bgProg, 'uAtmoHaloRgb'), pl.land_mode_color_constraints.atmo_halo_rgb);
@@ -725,10 +786,11 @@ void main() {
       gl.uniform3fv(gl.getUniformLocation(this.meshProg, 'uPlanetBounceColor'), pl.land_mode_color_constraints.planet_shine_bounce_rgb);
       gl.uniform3fv(gl.getUniformLocation(this.meshProg, 'uAmbientSpace'), sun.ambient_space_rgb);
 
-      const drawModel = (model, worldMat, forceLegacy, allowCutaway) => {
+      const drawModel = (model, worldMat, forceLegacy, allowCutaway, modeOverride = null) => {
         if (!model) return;
         const cutOn = allowCutaway && this.state.cutawayX;
-        gl.uniform1i(gl.getUniformLocation(this.meshProg, 'uRenderMode'), renderModeInt);
+        const effRenderMode = modeOverride !== null ? modeOverride : renderModeInt;
+        gl.uniform1i(gl.getUniformLocation(this.meshProg, 'uRenderMode'), effRenderMode);
         gl.uniform1i(gl.getUniformLocation(this.meshProg, 'uForceH1Legacy'), forceLegacy ? 1 : 0);
         gl.uniform1f(gl.getUniformLocation(this.meshProg, 'uCutawayX'), cutOn ? 1.0 : 0.0);
 
@@ -758,7 +820,7 @@ void main() {
 
           // Bind textures (swap baseColor for UV checkerboard in probe_checkerboard mode!)
           gl.activeTexture(gl.TEXTURE0);
-          gl.bindTexture(gl.TEXTURE_2D, (!forceLegacy && renderModeInt === 1) ? this.defaults.checkerboardSrgb : mat.baseColorTex);
+          gl.bindTexture(gl.TEXTURE_2D, (!forceLegacy && effRenderMode === 1) ? this.defaults.checkerboardSrgb : mat.baseColorTex);
           gl.uniform1i(gl.getUniformLocation(this.meshProg, 'uBaseColorTex'), 0);
 
           gl.activeTexture(gl.TEXTURE1);
@@ -783,24 +845,42 @@ void main() {
       };
 
       const ident = window.H2BGlbPbrLoader.mat4Identity();
-      // 1. Candidate Cowl (real PBR read path unless user selects probe_h1_legacy)
-      drawModel(this.models[this.state.candidateKey], ident, false, true);
+      const candMat = this.state.candidateBindMatrix
+        ? new Float32Array(this.state.candidateBindMatrix)
+        : ident;
+      const ctxMode = (this.state.clayCandidateOnly && renderModeInt === 5) ? 0 : (renderModeInt === 5 ? 5 : 0);
 
-      // 2. Local H1 core (z=62..126 + guide rails & lamps)
-      if (this.state.showCore) {
-        drawModel(this.models['debug_local_core'], ident, true, true);
-      }
+      // 1. Candidate Cowl (bind matrix applied ONCE; never double-translated!)
+      drawModel(this.models[this.state.candidateKey], candMat, false, true, renderModeInt);
 
-      // 3. H1 Cargo Shuttle (animated along H1 keyframes; NOT clipped in cutaway so shuttle clearance is 100% clear!)
-      if (this.state.showShuttle) {
-        const shMat = this.evalShuttleTransform(this.state.timeSec);
-        drawModel(this.models['cargo_shuttle_01'], shMat, true, false);
-      }
-
-      // 4. Optional H1 rotating Habitat Ring (for full-station Camera A / Camera B context)
-      if (this.state.showRing && this.models['habitat_ring_dynamic']) {
-        const ringMat = mat4RotZ(this.state.timeSec * (2.0 * Math.PI / 10.0));
-        drawModel(this.models['habitat_ring_dynamic'], ringMat, true, false);
+      if (this.state.stationContext === 'formal_03') {
+        // 2. Formal 03 Fixed Hub Spine (cowl excluded, real PBR, hollow to z=115m, r_face>=14.53m)
+        if (this.state.showCore) {
+          drawModel(this.models['formal_hub_fixed'], ident, false, true, ctxMode);
+        }
+        // 3. Formal 03 Cargo Shuttle (real PBR, forced opaque for bore inspection!)
+        if (this.state.showShuttle) {
+          const shMat = this.evalShuttleTransform(this.state.timeSec);
+          drawModel(this.models['formal_shuttle'], shMat, false, false, ctxMode);
+        }
+        // 4. Formal 03 Rotating Habitat Ring (real PBR, 36 deg/s)
+        if (this.state.showRing && this.models['formal_ring']) {
+          const ringMat = mat4RotZ(this.state.timeSec * (2.0 * Math.PI / 10.0));
+          drawModel(this.models['formal_ring'], ringMat, false, false, ctxMode);
+        }
+      } else {
+        // Phase-1 Preflight context (H1 legacy vertex-colored reference assets)
+        if (this.state.showCore) {
+          drawModel(this.models['debug_local_core'], ident, true, true, renderModeInt);
+        }
+        if (this.state.showShuttle) {
+          const shMat = this.evalShuttleTransform(this.state.timeSec);
+          drawModel(this.models['cargo_shuttle_01'], shMat, true, false, renderModeInt);
+        }
+        if (this.state.showRing && this.models['habitat_ring_dynamic']) {
+          const ringMat = mat4RotZ(this.state.timeSec * (2.0 * Math.PI / 10.0));
+          drawModel(this.models['habitat_ring_dynamic'], ringMat, true, false, renderModeInt);
+        }
       }
 
       gl.bindVertexArray(null);

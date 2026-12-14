@@ -287,23 +287,38 @@
 
     // Optional external texture overrides (for Phase-2 Group R: exact P mesh + swapped PBR maps)
     const extOv = {};
+    const extOvByMat = {};
+    const uploadedOvTextures = [];
+    async function loadOvGroup(ovObj) {
+      const res = {};
+      if (ovObj.baseColor) { res.baseColor = await loadImageUrlToTexture(gl, ovObj.baseColor, true); uploadedOvTextures.push(res.baseColor.tex); }
+      if (ovObj.emissive) { res.emissive = await loadImageUrlToTexture(gl, ovObj.emissive, true); uploadedOvTextures.push(res.emissive.tex); }
+      if (ovObj.metallicRoughness) { res.metallicRoughness = await loadImageUrlToTexture(gl, ovObj.metallicRoughness, false); uploadedOvTextures.push(res.metallicRoughness.tex); }
+      if (ovObj.normal) { res.normal = await loadImageUrlToTexture(gl, ovObj.normal, false); uploadedOvTextures.push(res.normal.tex); }
+      return res;
+    }
     if (overrideTextures) {
-      if (overrideTextures.baseColor) extOv.baseColor = await loadImageUrlToTexture(gl, overrideTextures.baseColor, true);
-      if (overrideTextures.emissive) extOv.emissive = await loadImageUrlToTexture(gl, overrideTextures.emissive, true);
-      if (overrideTextures.metallicRoughness) extOv.metallicRoughness = await loadImageUrlToTexture(gl, overrideTextures.metallicRoughness, false);
-      if (overrideTextures.normal) extOv.normal = await loadImageUrlToTexture(gl, overrideTextures.normal, false);
+      if (overrideTextures.byMaterial) {
+        for (const [mName, ovDef] of Object.entries(overrideTextures.byMaterial)) {
+          extOvByMat[mName] = await loadOvGroup(ovDef);
+        }
+      } else {
+        Object.assign(extOv, await loadOvGroup(overrideTextures));
+      }
     }
 
     // Build material table
     const materials = (json.materials || [{}]).map((m, mi) => {
+      const mName = m.name || `mat_${mi}`;
+      const mOv = extOvByMat[mName] || extOv;
       const pbr = m.pbrMetallicRoughness || {};
-      const bcTex = extOv.baseColor ? { tex: extOv.baseColor.tex, width: extOv.baseColor.dims[0], height: extOv.baseColor.dims[1], colorspace: 'SRGB8_ALPHA8' } : getGlTex(pbr.baseColorTexture?.index, true);
-      const mrTex = extOv.metallicRoughness ? { tex: extOv.metallicRoughness.tex, width: extOv.metallicRoughness.dims[0], height: extOv.metallicRoughness.dims[1], colorspace: 'RGBA8_LINEAR' } : getGlTex(pbr.metallicRoughnessTexture?.index, false);
-      const nrmTex = extOv.normal ? { tex: extOv.normal.tex, width: extOv.normal.dims[0], height: extOv.normal.dims[1], colorspace: 'RGBA8_LINEAR' } : getGlTex(m.normalTexture?.index, false);
-      const emTex = extOv.emissive ? { tex: extOv.emissive.tex, width: extOv.emissive.dims[0], height: extOv.emissive.dims[1], colorspace: 'SRGB8_ALPHA8' } : getGlTex(m.emissiveTexture?.index, true);
+      const bcTex = mOv.baseColor ? { tex: mOv.baseColor.tex, width: mOv.baseColor.dims[0], height: mOv.baseColor.dims[1], colorspace: 'SRGB8_ALPHA8' } : getGlTex(pbr.baseColorTexture?.index, true);
+      const mrTex = mOv.metallicRoughness ? { tex: mOv.metallicRoughness.tex, width: mOv.metallicRoughness.dims[0], height: mOv.metallicRoughness.dims[1], colorspace: 'RGBA8_LINEAR' } : getGlTex(pbr.metallicRoughnessTexture?.index, false);
+      const nrmTex = mOv.normal ? { tex: mOv.normal.tex, width: mOv.normal.dims[0], height: mOv.normal.dims[1], colorspace: 'RGBA8_LINEAR' } : getGlTex(m.normalTexture?.index, false);
+      const emTex = mOv.emissive ? { tex: mOv.emissive.tex, width: mOv.emissive.dims[0], height: mOv.emissive.dims[1], colorspace: 'SRGB8_ALPHA8' } : getGlTex(m.emissiveTexture?.index, true);
 
       return {
-        name: m.name || `mat_${mi}`,
+        name: mName,
         baseColorFactor: pbr.baseColorFactor || [1, 1, 1, 1],
         metallicFactor: pbr.metallicFactor !== undefined ? pbr.metallicFactor : 1.0,
         roughnessFactor: pbr.roughnessFactor !== undefined ? pbr.roughnessFactor : 1.0,
@@ -479,7 +494,7 @@
           if (item.idxBuf) gl.deleteBuffer(item.idxBuf);
         }
         for (const entry of uploadedTexCache.values()) gl.deleteTexture(entry.tex);
-        for (const k of Object.keys(extOv)) gl.deleteTexture(extOv[k].tex);
+        for (const t of uploadedOvTextures) gl.deleteTexture(t);
       },
     };
   }

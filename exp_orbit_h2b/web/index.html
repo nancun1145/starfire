@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8" />
-  <title>星火 04 H2B — 前向对接罩 PBR 读写探针与装配试装台</title>
+  <title>星火 04 H2B — 第二阶段正式对照与 PBR 探针试装台（P / R / G）</title>
   <style>
     :root {
       --bg: #0c1018;
@@ -33,14 +33,14 @@
     #banner {
       position: fixed; top: 12px; left: 12px; z-index: 20;
       padding: 6px 12px; border-radius: 6px;
-      background: rgba(196, 86, 42, 0.92); color: #fff;
+      background: rgba(26, 118, 88, 0.92); color: #fff;
       font-weight: 600; letter-spacing: 0.3px;
       border: 1px solid rgba(255, 220, 180, 0.35);
       pointer-events: none;
     }
     #hud {
       position: fixed; top: 12px; right: 12px; z-index: 20;
-      width: 300px; max-height: calc(100vh - 24px); overflow-y: auto;
+      width: 316px; max-height: calc(100vh - 24px); overflow-y: auto;
       background: var(--panel); border: 1px solid var(--border);
       border-radius: 10px; padding: 12px; backdrop-filter: blur(8px);
     }
@@ -63,16 +63,28 @@
 </head>
 <body>
   <div id="stage"><canvas id="gl" width="1280" height="720"></canvas></div>
-  <div id="banner">PHASE-1 PREFLIGHT — DEBUG PROXY ONLY (非 P/R/G 正式实测)</div>
+  <div id="banner">PHASE-2 FORMAL — P / R / G 正式验装对照</div>
   <aside id="hud">
-    <h1>H2B PBR 读写探针与试装台</h1>
+    <h1>H2B 正式对照与 PBR 探针试装台</h1>
     <div class="row">
-      <label>试件 GLB（含注入故障反例）</label>
+      <label>候选试件 GLB（含正式 P / R / G 与失败反例）</label>
       <select id="selCandidate">
-        <option value="debug_cowl_proxy|../preflight/debug_proxy/debug_cowl_proxy.glb">[调试代理] debug_cowl_proxy.glb</option>
-        <option value="err_plugged_bore|../preflight/debug_proxy/err_plugged_bore.glb">[反例 1] err_plugged_bore.glb (封口)</option>
-        <option value="err_shifted_origin|../preflight/debug_proxy/err_shifted_origin.glb">[反例 2] err_shifted_origin.glb (坐标偏移)</option>
-        <option value="err_uv_misread|../preflight/debug_proxy/err_uv_misread.glb">[反例 3] err_uv_misread.glb (UV 错读)</option>
+        <option value="P_03_cowl_v1|../exchange/candidates_v1/P_cowl_v1.glb|local">[正式 P] 03 参数化原件 (592面, T(0,0,126))</option>
+        <option value="R_manual|../exchange/candidates_v1/R_manual.glb|local">[正式 R_manual] 同网格手绘厚涂升级 (可分发)</option>
+        <option value="R_transfer|../exchange/candidates_v1/R_transfer.glb|local">[正式 R_transfer] 同网格 G→P 烘焙贴图</option>
+        <option value="G_cleaned|../exchange/candidates_v1/G_cleaned.glb|local">[正式 G_cleaned] 混元修整减面壳 (QEM+净空修补)</option>
+        <option value="err_encroach_liner_15_8m|../formal/counterexamples/err_encroach_liner_15_8m.glb|local">[新增反例] 15.8m 侵占内衬 (通道畅通但破16.0m底线)</option>
+        <option value="debug_cowl_proxy|../preflight/debug_proxy/debug_cowl_proxy.glb|station">[预演代理] debug_cowl_proxy.glb (站体坐标)</option>
+        <option value="err_plugged_bore|../preflight/debug_proxy/err_plugged_bore.glb|station">[预演反例 1] err_plugged_bore.glb (封口)</option>
+        <option value="err_shifted_origin|../preflight/debug_proxy/err_shifted_origin.glb|station">[预演反例 2] err_shifted_origin.glb (坐标偏移)</option>
+        <option value="err_uv_misread|../preflight/debug_proxy/err_uv_misread.glb|station">[预演反例 3] err_uv_misread.glb (UV 错读)</option>
+      </select>
+    </div>
+    <div class="row">
+      <label>装配上下文（整站来源）</label>
+      <select id="selContext">
+        <option value="formal_03">正式 03 整站（只读 exp/orbit-h2a PBR 资产）</option>
+        <option value="preflight">Phase-1 预演代理（H1 顶点色基线）</option>
       </select>
     </div>
     <div class="row">
@@ -89,14 +101,16 @@
     <div class="row">
       <label>机位视角（严格沿用 H1 37.8° 投影）</label>
       <select id="selCam">
-        <option value="hero_cowl">外罩 3/4 主视 (Hero Cowl)</option>
-        <option value="closeup_crop">局部材质裁切特写 (Closeup Crop)</option>
+        <option value="hero_cowl_lit">外罩受光 3/4 主视 (Hero Lit)</option>
+        <option value="hero_cowl">外罩左舷 3/4 视 (Hero Port)</option>
+        <option value="closeup_lit">受光局部特写 (Closeup Lit)</option>
+        <option value="closeup_crop">左舷局部特写 (Closeup Port)</option>
         <option value="front_view">正视前口贯通检验 (Front Bore)</option>
         <option value="side_rear">侧后视接缝检验 (Side-Rear z=126)</option>
         <option value="cutaway_axial">穿口轴向剖切 (Axial Cutaway)</option>
         <option value="shuttle_entry">飞船进舱特写 (Shuttle Entry)</option>
-        <option value="camera_A">H1 整站机位 A (Camera A)</option>
-        <option value="camera_B">H1 整站机位 B (Camera B)</option>
+        <option value="camera_A">整站机位 A (Camera A)</option>
+        <option value="camera_B">整站机位 B (Camera B -20°)</option>
       </select>
     </div>
     <div class="row">
@@ -119,9 +133,9 @@
       <input id="rngTime" type="range" min="0" max="10" step="0.1" value="7.5" />
     </div>
     <div class="checks">
-      <label><input id="chkCore" type="checkbox" checked /> 局部核心</label>
+      <label><input id="chkCore" type="checkbox" checked /> 固定中轴核心</label>
       <label><input id="chkShuttle" type="checkbox" checked /> 货运飞船</label>
-      <label><input id="chkRing" type="checkbox" /> H1 旋转环</label>
+      <label><input id="chkRing" type="checkbox" /> 旋转居住环</label>
       <label><input id="chkCut" type="checkbox" /> X&lt;0 剖切面</label>
     </div>
     <div id="diag">初始化 WebGL2...</div>
@@ -141,6 +155,7 @@
       canvas.width = w;
       canvas.height = h;
 
+      const MAT_T126 = [1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,126.0,1];
       const viewer = new window.H2BViewer(canvas);
       await viewer.init();
       viewer.renderNow();
@@ -150,29 +165,30 @@
         const env = viewer.getTelemetryEnv();
         const banner = document.getElementById('banner');
         const key = viewer.state.candidateKey;
-        if (key.startsWith('err_')) {
-          banner.textContent = `INJECTED FAILURE SAMPLE: ${key}`;
+        if (key.startsWith('err_') || key.startsWith('FAIL_')) {
+          banner.textContent = `FAILURE COUNTEREXAMPLE: ${key}`;
           banner.style.background = 'rgba(180, 32, 32, 0.94)';
         } else if (key.startsWith('debug_')) {
           banner.textContent = 'PHASE-1 PREFLIGHT — DEBUG PROXY ONLY (非 P/R/G 正式实测)';
           banner.style.background = 'rgba(196, 86, 42, 0.92)';
         } else {
-          banner.textContent = `CANDIDATE: ${key}`;
+          banner.textContent = `PHASE-2 FORMAL CANDIDATE: ${key}`;
           banner.style.background = 'rgba(26, 118, 88, 0.92)';
         }
         document.getElementById('diag').textContent =
           `GPU/Backend: ${env.renderer}\n` +
-          `Canvas: ${env.canvasWidth}x${env.canvasHeight}\n` +
+          `Canvas: ${env.canvasWidth}x${env.canvasHeight} | Ctx: ${viewer.state.stationContext}\n` +
           `Candidate: ${key} (${d ? d.triangles : 0} tris, ${d ? d.bytes : 0} B)\n` +
+          `BindMat: ${viewer.state.candidateBindMatrix ? 'T(0,0,126)' : 'I4 (station)'}\n` +
           `Attrs: UV0=${d?.hasUv0} TAN=${d?.hasTangent} COL0=${d?.hasColor0}\n` +
           `PBR: BC=${d?.materials?.[0]?.textureMeta?.baseColor}\n` +
           `     MR=${d?.materials?.[0]?.textureMeta?.metallicRoughness}\n` +
-          `     NRM=${d?.materials?.[0]?.textureMeta?.normal}\n` +
-          `     EM=${d?.materials?.[0]?.textureMeta?.emissive}`;
+          `     NRM=${d?.materials?.[0]?.textureMeta?.normal}`;
       }
       updateHud();
 
       const selCandidate = document.getElementById('selCandidate');
+      const selContext = document.getElementById('selContext');
       const selMode = document.getElementById('selMode');
       const selCam = document.getElementById('selCam');
       const selSun = document.getElementById('selSun');
@@ -184,7 +200,7 @@
       const chkCut = document.getElementById('chkCut');
 
       async function syncFromUI() {
-        const [ck, cu] = selCandidate.value.split('|');
+        const [ck, cu, space] = selCandidate.value.split('|');
         const cam = selCam.value;
         if (cam === 'cutaway_axial') chkCut.checked = true;
         if (cam === 'camera_A' || cam === 'camera_B') chkRing.checked = true;
@@ -192,6 +208,8 @@
         await viewer.setState({
           candidateKey: ck,
           candidateUrl: cu,
+          candidateBindMatrix: space === 'local' ? MAT_T126 : null,
+          stationContext: selContext.value,
           renderMode: selMode.value,
           cameraPreset: cam,
           sunPreset: selSun.value,
@@ -205,12 +223,11 @@
         viewer.renderNow();
         updateHud();
       }
-      [selCandidate, selMode, selCam, selSun, selBg, rngTime, chkCore, chkShuttle, chkRing, chkCut].forEach(el => {
+      [selCandidate, selContext, selMode, selCam, selSun, selBg, rngTime, chkCore, chkShuttle, chkRing, chkCut].forEach(el => {
         el.addEventListener('change', syncFromUI);
         el.addEventListener('input', syncFromUI);
       });
 
-      // Deterministic Headless QA API
       window.__H2B__ = {
         ready: true,
         viewer,

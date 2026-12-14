@@ -1,0 +1,1195 @@
+{
+  "schema_version": "2.0.0",
+  "fit_json_path": "/home/antigravity/nancun1145/starfire/exp_orbit_h2a/exchange/cowl_v1/fit.json",
+  "fit_json_sha256": "f1c728528220f8eaa102d0b2e74ae2c97c812cd6facbe30a6abfcf0b4b03992b",
+  "shuttle_swept_envelope": {
+    "method": "Fritsch-Carlson PCHIP (matches station_math.js & verify_cowl_fit.py)",
+    "shuttle_local_max_r_xy_m": 9.9415,
+    "shuttle_local_z_span_m": [
+      -22.0,
+      22.0
+    ],
+    "swept_max_r_inside_bay_m": 9.9415,
+    "swept_max_r_at_mouth_m": 9.9415,
+    "swept_deepest_nose_z_m": 118.0,
+    "fit_json_prose_conservative_r_m": 10.52,
+    "prose_minus_measured_delta_m": 0.5785
+  },
+  "upstream_03_verify_cowl_fit": {
+    "verify_cowl_fit_py_sha256": "c09fced85fb2285ccfa8e3b3c657673ead5c20dccb7b39f70d4d3b3e28365282",
+    "self_test_returncode": 0,
+    "self_test_passed": true,
+    "err_15_8m_returncode": 1,
+    "err_15_8m_caught_by_03_validator": true
+  },
+  "audits": {
+    "FAIL_P_untransformed_local_empty_band": {
+      "file": "/home/antigravity/nancun1145/starfire/exp_orbit_h2a/exchange/cowl_v1/cowl.glb",
+      "file_bytes": 1997160,
+      "file_sha256": "af4f6fc204e9a0fdd6b6dac0f7602fa11288a4d5090876bb40fa76c5f578b9b3",
+      "applied_transform": {
+        "source": "identity_station_space",
+        "row_major": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      },
+      "triangles": 592,
+      "band_tri_count": 0,
+      "vertices": 1776,
+      "welded_vertices": 360,
+      "connected_components": 33,
+      "top_component_vertex_counts": [
+        104,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      "bbox_station_m": {
+        "min": [
+          -23.2731,
+          -23.2731,
+          0.0
+        ],
+        "max": [
+          23.2731,
+          23.2731,
+          32.0
+        ]
+      },
+      "max_outer_r_m": 24.2,
+      "center_xy_m": [
+        0.0,
+        0.0
+      ],
+      "fit_errors": {
+        "xy_center_offset_m": 0.0,
+        "aft_centroid_xy_err_m": 0.0,
+        "fore_centroid_xy_err_m": 0.0,
+        "axis_tilt_deg": 0.0,
+        "z_rear_err_m": 126.0,
+        "z_front_err_m": 126.0
+      },
+      "clearance_m": {
+        "nominal_bore_radius_m": 14.5,
+        "fixed_liner_outer_radius_m": 15.95,
+        "cowl_hard_floor_radius_m": 16.0,
+        "cowl_design_inner_radius_m": 16.2,
+        "min_vertex_radius_m": null,
+        "exact_min_face_to_axis_m": null,
+        "min_face_tri_idx": null,
+        "shuttle_swept_max_r_exact_m": 9.9415,
+        "shuttle_swept_max_r_prose_conservative_m": 10.52,
+        "shuttle_min_clearance_exact_m": null,
+        "shuttle_min_clearance_prose_conservative_m": null,
+        "axial_plug_hits_count": 0,
+        "axial_plug_hits_sample": []
+      },
+      "topology": {
+        "degenerate_tris": 0,
+        "non_manifold_edges": 0,
+        "open_boundary_edges": 0,
+        "signed_volume_m3": 15916.49
+      },
+      "uv_and_pbr": {
+        "has_uv0": true,
+        "has_tangent": true,
+        "has_color0": true,
+        "has_baseColorTexture": true,
+        "has_metallicRoughnessTexture": true,
+        "has_normalTexture": true,
+        "has_emissiveTexture": true,
+        "texture_count": 10,
+        "image_count": 10,
+        "material_names": [
+          "mat_cowl_ceramic",
+          "mat_cowl_graphite",
+          "mat_cowl_beacon"
+        ],
+        "uv_u_span": 0.96,
+        "uv_v_span": 0.927,
+        "uv_total_area": 1.178,
+        "uv_degenerate_tris": 0,
+        "uv_collapsed_ratio": 0.0,
+        "uv_flipped_ratio": 0.0541,
+        "uv_oob_verts": 0,
+        "missing_formal_material_slots": []
+      },
+      "geometry_hashes": {
+        "position_sha256": "c5b5227e54d7037489bfc6c218c2beff32c01a2fdfd277af7cbdeb593ee94fcf",
+        "index_sha256": "cda2eb643f4d7e76343990373b56ac7a6b439e6c0bb5adea703d79b9b832efbc",
+        "uv0_sha256": "34e9c712e872846a82a14b551030c6652f40e8843260f718ddbfff3474fdcd0c",
+        "node_matrices_sha256": "5998e9d1dd9bf48af6af87a1ef8c7783b818ac8329637ada08cc5fb329042376"
+      },
+      "pass": false,
+      "status": "UNTESTED_EMPTY_BAND",
+      "failures": [
+        "NO_TRIANGLES_IN_AXIAL_BAND: 0 triangles intersect station band [126.0, 158.0] m (mesh z=[0.00, 32.00] m; empty set reported as null/FAIL, never 1e9)",
+        "FIT_ALIGNMENT_FAIL: xy_bbox=0.000m, aft_xy=0.000m, fore_xy=0.000m (tol 0.5m), z_min_err=126.000m, z_max_err=126.000m (tol 0.4m)"
+      ],
+      "warnings": []
+    },
+    "P_03_cowl_v1_formal": {
+      "file": "/home/antigravity/nancun1145/starfire/exp_orbit_h2a/exchange/cowl_v1/cowl.glb",
+      "file_bytes": 1997160,
+      "file_sha256": "af4f6fc204e9a0fdd6b6dac0f7602fa11288a4d5090876bb40fa76c5f578b9b3",
+      "applied_transform": {
+        "source": "fit.json:transform.local_to_station_row_major",
+        "row_major": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            126.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      },
+      "triangles": 592,
+      "band_tri_count": 592,
+      "vertices": 1776,
+      "welded_vertices": 360,
+      "connected_components": 33,
+      "top_component_vertex_counts": [
+        104,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      "bbox_station_m": {
+        "min": [
+          -23.2731,
+          -23.2731,
+          126.0
+        ],
+        "max": [
+          23.2731,
+          23.2731,
+          158.0
+        ]
+      },
+      "max_outer_r_m": 24.2,
+      "center_xy_m": [
+        0.0,
+        0.0
+      ],
+      "fit_errors": {
+        "xy_center_offset_m": 0.0,
+        "aft_centroid_xy_err_m": 0.0,
+        "fore_centroid_xy_err_m": 0.0,
+        "axis_tilt_deg": 0.0,
+        "z_rear_err_m": 0.0,
+        "z_front_err_m": 0.0
+      },
+      "clearance_m": {
+        "nominal_bore_radius_m": 14.5,
+        "fixed_liner_outer_radius_m": 15.95,
+        "cowl_hard_floor_radius_m": 16.0,
+        "cowl_design_inner_radius_m": 16.2,
+        "min_vertex_radius_m": 17.0452,
+        "exact_min_face_to_axis_m": 16.2,
+        "min_face_tri_idx": 352,
+        "shuttle_swept_max_r_exact_m": 9.9415,
+        "shuttle_swept_max_r_prose_conservative_m": 10.52,
+        "shuttle_min_clearance_exact_m": 6.2585,
+        "shuttle_min_clearance_prose_conservative_m": 5.68,
+        "axial_plug_hits_count": 0,
+        "axial_plug_hits_sample": []
+      },
+      "topology": {
+        "degenerate_tris": 0,
+        "non_manifold_edges": 0,
+        "open_boundary_edges": 0,
+        "signed_volume_m3": 15916.49
+      },
+      "uv_and_pbr": {
+        "has_uv0": true,
+        "has_tangent": true,
+        "has_color0": true,
+        "has_baseColorTexture": true,
+        "has_metallicRoughnessTexture": true,
+        "has_normalTexture": true,
+        "has_emissiveTexture": true,
+        "texture_count": 10,
+        "image_count": 10,
+        "material_names": [
+          "mat_cowl_ceramic",
+          "mat_cowl_graphite",
+          "mat_cowl_beacon"
+        ],
+        "uv_u_span": 0.96,
+        "uv_v_span": 0.927,
+        "uv_total_area": 1.178,
+        "uv_degenerate_tris": 0,
+        "uv_collapsed_ratio": 0.0,
+        "uv_flipped_ratio": 0.0541,
+        "uv_oob_verts": 0,
+        "missing_formal_material_slots": []
+      },
+      "geometry_hashes": {
+        "position_sha256": "c5b5227e54d7037489bfc6c218c2beff32c01a2fdfd277af7cbdeb593ee94fcf",
+        "index_sha256": "cda2eb643f4d7e76343990373b56ac7a6b439e6c0bb5adea703d79b9b832efbc",
+        "uv0_sha256": "34e9c712e872846a82a14b551030c6652f40e8843260f718ddbfff3474fdcd0c",
+        "node_matrices_sha256": "5998e9d1dd9bf48af6af87a1ef8c7783b818ac8329637ada08cc5fb329042376"
+      },
+      "pass": true,
+      "status": "PASS",
+      "failures": [],
+      "warnings": []
+    },
+    "FAIL_err_encroach_liner_15_8m": {
+      "file": "/home/antigravity/starfire_h2b/exp_orbit_h2b/formal/counterexamples/err_encroach_liner_15_8m.glb",
+      "file_bytes": 5692,
+      "file_sha256": "424ebb198112e4a5c38c9f9784a87863db397305308bcdc48d6f95f12989851e",
+      "applied_transform": {
+        "source": "fit.json:transform.local_to_station_row_major",
+        "row_major": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            126.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      },
+      "triangles": 64,
+      "band_tri_count": 64,
+      "vertices": 128,
+      "welded_vertices": 32,
+      "connected_components": 1,
+      "top_component_vertex_counts": [
+        32
+      ],
+      "bbox_station_m": {
+        "min": [
+          -21.8036,
+          -21.8036,
+          126.0
+        ],
+        "max": [
+          21.8036,
+          21.8036,
+          158.0
+        ]
+      },
+      "max_outer_r_m": 23.6,
+      "center_xy_m": [
+        0.0,
+        0.0
+      ],
+      "fit_errors": {
+        "xy_center_offset_m": 0.0,
+        "aft_centroid_xy_err_m": 0.0,
+        "fore_centroid_xy_err_m": 0.0,
+        "axis_tilt_deg": 0.0,
+        "z_rear_err_m": 0.0,
+        "z_front_err_m": 0.0
+      },
+      "clearance_m": {
+        "nominal_bore_radius_m": 14.5,
+        "fixed_liner_outer_radius_m": 15.95,
+        "cowl_hard_floor_radius_m": 16.0,
+        "cowl_design_inner_radius_m": 16.2,
+        "min_vertex_radius_m": 17.1018,
+        "exact_min_face_to_axis_m": 15.8,
+        "min_face_tri_idx": 2,
+        "shuttle_swept_max_r_exact_m": 9.9415,
+        "shuttle_swept_max_r_prose_conservative_m": 10.52,
+        "shuttle_min_clearance_exact_m": 5.8585,
+        "shuttle_min_clearance_prose_conservative_m": 5.28,
+        "axial_plug_hits_count": 0,
+        "axial_plug_hits_sample": []
+      },
+      "topology": {
+        "degenerate_tris": 0,
+        "non_manifold_edges": 0,
+        "open_boundary_edges": 0,
+        "signed_volume_m3": 19385.53
+      },
+      "uv_and_pbr": {
+        "has_uv0": true,
+        "has_tangent": false,
+        "has_color0": false,
+        "has_baseColorTexture": false,
+        "has_metallicRoughnessTexture": false,
+        "has_normalTexture": false,
+        "has_emissiveTexture": false,
+        "texture_count": 0,
+        "image_count": 0,
+        "material_names": [
+          "mat_cowl_ceramic"
+        ],
+        "uv_u_span": 0.88,
+        "uv_v_span": 0.94,
+        "uv_total_area": 0.7568,
+        "uv_degenerate_tris": 0,
+        "uv_collapsed_ratio": 0.0,
+        "uv_flipped_ratio": 0.0,
+        "uv_oob_verts": 0,
+        "missing_formal_material_slots": [
+          "mat_cowl_graphite",
+          "mat_cowl_beacon"
+        ]
+      },
+      "geometry_hashes": {
+        "position_sha256": "e1e2d349a20ce6b2bc7f4fd725b82b9337e2dbf8bcff49bdc167c0ac099d90ad",
+        "index_sha256": "129e90755dbcc5bbdcaba7f9d869634e45b7675e0accb7b32c66cbe3b2e08879",
+        "uv0_sha256": "bca648c1d289d994e1c7aff70031fd3ce431ef75f256aea7ec46d191c3cebedb",
+        "node_matrices_sha256": "5998e9d1dd9bf48af6af87a1ef8c7783b818ac8329637ada08cc5fb329042376"
+      },
+      "pass": false,
+      "status": "FAIL",
+      "failures": [
+        "LINER_KEEPOUT_ENCROACHMENT: exact face-to-axis 15.8000 m < cowl hard floor 16.00 m (permanent liner outer r=15.95 m, encroachment=0.1500 m; vertex_r=17.1018 m)"
+      ],
+      "warnings": [
+        "MISSING_FORMAL_MATERIAL_SLOTS: ['mat_cowl_graphite', 'mat_cowl_beacon'] (present=['mat_cowl_ceramic'])"
+      ]
+    },
+    "preflight_debug_cowl_proxy_station": {
+      "file": "/home/antigravity/starfire_h2b/exp_orbit_h2b/preflight/debug_proxy/debug_cowl_proxy.glb",
+      "file_bytes": 27428,
+      "file_sha256": "e0374b4c0ea93234c438db29b967f269083e35eda53017d2f433acedefd17eb8",
+      "applied_transform": {
+        "source": "identity_station_space",
+        "row_major": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      },
+      "triangles": 128,
+      "band_tri_count": 128,
+      "vertices": 256,
+      "welded_vertices": 64,
+      "connected_components": 1,
+      "top_component_vertex_counts": [
+        64
+      ],
+      "bbox_station_m": {
+        "min": [
+          -21.9883,
+          -21.9883,
+          126.0
+        ],
+        "max": [
+          21.9883,
+          21.9883,
+          158.0
+        ]
+      },
+      "max_outer_r_m": 23.8,
+      "center_xy_m": [
+        0.0,
+        0.0
+      ],
+      "fit_errors": {
+        "xy_center_offset_m": 0.0,
+        "aft_centroid_xy_err_m": 0.0,
+        "fore_centroid_xy_err_m": 0.0,
+        "axis_tilt_deg": 0.0,
+        "z_rear_err_m": 0.0,
+        "z_front_err_m": 0.0
+      },
+      "clearance_m": {
+        "nominal_bore_radius_m": 14.5,
+        "fixed_liner_outer_radius_m": 15.95,
+        "cowl_hard_floor_radius_m": 16.0,
+        "cowl_design_inner_radius_m": 16.2,
+        "min_vertex_radius_m": 15.857,
+        "exact_min_face_to_axis_m": 14.65,
+        "min_face_tri_idx": 50,
+        "shuttle_swept_max_r_exact_m": 9.9415,
+        "shuttle_swept_max_r_prose_conservative_m": 10.52,
+        "shuttle_min_clearance_exact_m": 4.7085,
+        "shuttle_min_clearance_prose_conservative_m": 4.13,
+        "axial_plug_hits_count": 0,
+        "axial_plug_hits_sample": []
+      },
+      "topology": {
+        "degenerate_tris": 0,
+        "non_manifold_edges": 0,
+        "open_boundary_edges": 0,
+        "signed_volume_m3": 22070.85
+      },
+      "uv_and_pbr": {
+        "has_uv0": true,
+        "has_tangent": true,
+        "has_color0": true,
+        "has_baseColorTexture": true,
+        "has_metallicRoughnessTexture": true,
+        "has_normalTexture": true,
+        "has_emissiveTexture": true,
+        "texture_count": 4,
+        "image_count": 4,
+        "material_names": [
+          "debug_cowl_proxy_PBR"
+        ],
+        "uv_u_span": 1.0,
+        "uv_v_span": 0.99,
+        "uv_total_area": 1.06,
+        "uv_degenerate_tris": 0,
+        "uv_collapsed_ratio": 0.0,
+        "uv_flipped_ratio": 0.125,
+        "uv_oob_verts": 0,
+        "missing_formal_material_slots": [
+          "mat_cowl_ceramic",
+          "mat_cowl_graphite",
+          "mat_cowl_beacon"
+        ]
+      },
+      "geometry_hashes": {
+        "position_sha256": "323045a453924ad66e2757795be60eee1d4de9dfb7817de2eada8da6c968d2ca",
+        "index_sha256": "cc4ad6d63380174ce466eac1deca99ded46aec27c11775fff7bb115a161bd860",
+        "uv0_sha256": "b001ce83182888d1ed1a0e0f031b35f8dd359e652e60f1f3d898ae76901bf369",
+        "node_matrices_sha256": "5998e9d1dd9bf48af6af87a1ef8c7783b818ac8329637ada08cc5fb329042376"
+      },
+      "pass": true,
+      "status": "PASS",
+      "failures": [],
+      "warnings": []
+    },
+    "FAIL_preflight_err_plugged_bore": {
+      "file": "/home/antigravity/starfire_h2b/exp_orbit_h2b/preflight/debug_proxy/err_plugged_bore.glb",
+      "file_bytes": 30568,
+      "file_sha256": "ccf497e9799fd50c3f70b0350bf0d5fefa44931d46c9617d63f13f7bf4996b85",
+      "applied_transform": {
+        "source": "identity_station_space",
+        "row_major": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      },
+      "triangles": 144,
+      "band_tri_count": 144,
+      "vertices": 304,
+      "welded_vertices": 73,
+      "connected_components": 2,
+      "top_component_vertex_counts": [
+        64,
+        9
+      ],
+      "bbox_station_m": {
+        "min": [
+          -21.9883,
+          -21.9883,
+          126.0
+        ],
+        "max": [
+          21.9883,
+          21.9883,
+          158.0
+        ]
+      },
+      "max_outer_r_m": 23.8,
+      "center_xy_m": [
+        0.0,
+        0.0
+      ],
+      "fit_errors": {
+        "xy_center_offset_m": 0.0,
+        "aft_centroid_xy_err_m": 0.0,
+        "fore_centroid_xy_err_m": 0.0,
+        "axis_tilt_deg": 0.0,
+        "z_rear_err_m": 0.0,
+        "z_front_err_m": 0.0
+      },
+      "clearance_m": {
+        "nominal_bore_radius_m": 14.5,
+        "fixed_liner_outer_radius_m": 15.95,
+        "cowl_hard_floor_radius_m": 16.0,
+        "cowl_design_inner_radius_m": 16.2,
+        "min_vertex_radius_m": 0.0,
+        "exact_min_face_to_axis_m": 0.0,
+        "min_face_tri_idx": 128,
+        "shuttle_swept_max_r_exact_m": 9.9415,
+        "shuttle_swept_max_r_prose_conservative_m": 10.52,
+        "shuttle_min_clearance_exact_m": -9.9415,
+        "shuttle_min_clearance_prose_conservative_m": -10.52,
+        "axial_plug_hits_count": 16,
+        "axial_plug_hits_sample": [
+          {
+            "tri": 128,
+            "ray_xy": [
+              0.0,
+              0.0
+            ],
+            "hit_z": 152.0
+          },
+          {
+            "tri": 129,
+            "ray_xy": [
+              0.0,
+              0.0
+            ],
+            "hit_z": 152.0
+          },
+          {
+            "tri": 130,
+            "ray_xy": [
+              0.0,
+              0.0
+            ],
+            "hit_z": 152.0
+          },
+          {
+            "tri": 131,
+            "ray_xy": [
+              0.0,
+              0.0
+            ],
+            "hit_z": 152.0
+          },
+          {
+            "tri": 132,
+            "ray_xy": [
+              0.0,
+              0.0
+            ],
+            "hit_z": 152.0
+          }
+        ]
+      },
+      "topology": {
+        "degenerate_tris": 0,
+        "non_manifold_edges": 8,
+        "open_boundary_edges": 0,
+        "signed_volume_m3": 22070.85
+      },
+      "uv_and_pbr": {
+        "has_uv0": true,
+        "has_tangent": true,
+        "has_color0": true,
+        "has_baseColorTexture": true,
+        "has_metallicRoughnessTexture": true,
+        "has_normalTexture": true,
+        "has_emissiveTexture": true,
+        "texture_count": 4,
+        "image_count": 4,
+        "material_names": [
+          "err_plugged_bore_PBR"
+        ],
+        "uv_u_span": 1.0,
+        "uv_v_span": 0.99,
+        "uv_total_area": 1.14,
+        "uv_degenerate_tris": 0,
+        "uv_collapsed_ratio": 0.0,
+        "uv_flipped_ratio": 0.1111,
+        "uv_oob_verts": 0,
+        "missing_formal_material_slots": [
+          "mat_cowl_ceramic",
+          "mat_cowl_graphite",
+          "mat_cowl_beacon"
+        ]
+      },
+      "geometry_hashes": {
+        "position_sha256": "449ba2a7cb2e4a0c1b3992adf83aee46b508a81b17d16b32205366dc418dab74",
+        "index_sha256": "63bcb397390467ea831e4f8b35107b220793168a267ada5f85548ef0e099cad9",
+        "uv0_sha256": "2a83c69bc640a441229da0e3d65e3557e81d19a51a9a3d315f2bab405d5b59d3",
+        "node_matrices_sha256": "5998e9d1dd9bf48af6af87a1ef8c7783b818ac8329637ada08cc5fb329042376"
+      },
+      "pass": false,
+      "status": "FAIL",
+      "failures": [
+        "BORE_PLUGGED: 16 axial corridor ray hits (e.g. z=152.0 m)",
+        "BORE_UNDERSIZED: exact face-to-axis 0.0000 m < nominal bore 14.50 m",
+        "LINER_KEEPOUT_ENCROACHMENT: exact face-to-axis 0.0000 m < cowl hard floor 16.00 m (permanent liner outer r=15.95 m, encroachment=15.9500 m; vertex_r=0.0000 m)",
+        "SHUTTLE_CLEARANCE_FAIL: exact clearance -9.9415 m < required 4.50 m",
+        "NON_MANIFOLD_EDGES: 8"
+      ],
+      "warnings": [
+        "MISSING_FORMAL_MATERIAL_SLOTS: ['mat_cowl_ceramic', 'mat_cowl_graphite', 'mat_cowl_beacon'] (present=['err_plugged_bore_PBR'])"
+      ]
+    },
+    "FAIL_preflight_err_shifted_origin": {
+      "file": "/home/antigravity/starfire_h2b/exp_orbit_h2b/preflight/debug_proxy/err_shifted_origin.glb",
+      "file_bytes": 27452,
+      "file_sha256": "0948e567da4d5bdf6e4f3c2a3e9d8e253a6d7d943211f107f19669e25fb73e9f",
+      "applied_transform": {
+        "source": "identity_station_space",
+        "row_major": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      },
+      "triangles": 128,
+      "band_tri_count": 98,
+      "vertices": 256,
+      "welded_vertices": 64,
+      "connected_components": 1,
+      "top_component_vertex_counts": [
+        64
+      ],
+      "bbox_station_m": {
+        "min": [
+          -20.3403,
+          -23.7883,
+          128.2892
+        ],
+        "max": [
+          23.9906,
+          20.1883,
+          164.3052
+        ]
+      },
+      "max_outer_r_m": 26.1367,
+      "center_xy_m": [
+        1.8251,
+        -1.8
+      ],
+      "fit_errors": {
+        "xy_center_offset_m": 2.5634,
+        "aft_centroid_xy_err_m": 10.778,
+        "fore_centroid_xy_err_m": 1.8843,
+        "axis_tilt_deg": 18.5381,
+        "z_rear_err_m": 2.2892,
+        "z_front_err_m": 6.3052
+      },
+      "clearance_m": {
+        "nominal_bore_radius_m": 14.5,
+        "fixed_liner_outer_radius_m": 15.95,
+        "cowl_hard_floor_radius_m": 16.0,
+        "cowl_design_inner_radius_m": 16.2,
+        "min_vertex_radius_m": 10.979,
+        "exact_min_face_to_axis_m": 10.1154,
+        "min_face_tri_idx": 71,
+        "shuttle_swept_max_r_exact_m": 9.9415,
+        "shuttle_swept_max_r_prose_conservative_m": 10.52,
+        "shuttle_min_clearance_exact_m": 0.1739,
+        "shuttle_min_clearance_prose_conservative_m": -0.4046,
+        "axial_plug_hits_count": 6,
+        "axial_plug_hits_sample": [
+          {
+            "tri": 52,
+            "ray_xy": [
+              -8.49,
+              8.49
+            ],
+            "hit_z": 135.132
+          },
+          {
+            "tri": 54,
+            "ray_xy": [
+              -12.0,
+              0.0
+            ],
+            "hit_z": 142.035
+          },
+          {
+            "tri": 115,
+            "ray_xy": [
+              0.0,
+              13.8
+            ],
+            "hit_z": 130.748
+          },
+          {
+            "tri": 117,
+            "ray_xy": [
+              -9.76,
+              9.76
+            ],
+            "hit_z": 131.774
+          },
+          {
+            "tri": 119,
+            "ray_xy": [
+              -13.8,
+              0.0
+            ],
+            "hit_z": 132.199
+          }
+        ]
+      },
+      "topology": {
+        "degenerate_tris": 0,
+        "non_manifold_edges": 0,
+        "open_boundary_edges": 0,
+        "signed_volume_m3": 22070.85
+      },
+      "uv_and_pbr": {
+        "has_uv0": true,
+        "has_tangent": true,
+        "has_color0": true,
+        "has_baseColorTexture": true,
+        "has_metallicRoughnessTexture": true,
+        "has_normalTexture": true,
+        "has_emissiveTexture": true,
+        "texture_count": 4,
+        "image_count": 4,
+        "material_names": [
+          "err_shifted_origin_PBR"
+        ],
+        "uv_u_span": 1.0,
+        "uv_v_span": 0.99,
+        "uv_total_area": 1.06,
+        "uv_degenerate_tris": 0,
+        "uv_collapsed_ratio": 0.0,
+        "uv_flipped_ratio": 0.125,
+        "uv_oob_verts": 0,
+        "missing_formal_material_slots": [
+          "mat_cowl_ceramic",
+          "mat_cowl_graphite",
+          "mat_cowl_beacon"
+        ]
+      },
+      "geometry_hashes": {
+        "position_sha256": "b277268d5310c13b795053bc9b31dbce3363c7e0759e1ba3ad7de32a19fe82c0",
+        "index_sha256": "cc4ad6d63380174ce466eac1deca99ded46aec27c11775fff7bb115a161bd860",
+        "uv0_sha256": "b001ce83182888d1ed1a0e0f031b35f8dd359e652e60f1f3d898ae76901bf369",
+        "node_matrices_sha256": "5998e9d1dd9bf48af6af87a1ef8c7783b818ac8329637ada08cc5fb329042376"
+      },
+      "pass": false,
+      "status": "FAIL",
+      "failures": [
+        "BORE_PLUGGED: 6 axial corridor ray hits (e.g. z=135.132 m)",
+        "BORE_UNDERSIZED: exact face-to-axis 10.1154 m < nominal bore 14.50 m",
+        "LINER_KEEPOUT_ENCROACHMENT: exact face-to-axis 10.1154 m < cowl hard floor 16.00 m (permanent liner outer r=15.95 m, encroachment=5.8346 m; vertex_r=10.9790 m)",
+        "SHUTTLE_CLEARANCE_FAIL: exact clearance 0.1739 m < required 4.50 m",
+        "FIT_ALIGNMENT_FAIL: xy_bbox=2.563m, aft_xy=10.778m, fore_xy=1.884m (tol 0.5m), z_min_err=2.289m, z_max_err=6.305m (tol 0.4m)",
+        "AXIS_TILT_FAIL: tilt 18.538 deg > tol 0.50 deg"
+      ],
+      "warnings": [
+        "MISSING_FORMAL_MATERIAL_SLOTS: ['mat_cowl_ceramic', 'mat_cowl_graphite', 'mat_cowl_beacon'] (present=['err_shifted_origin_PBR'])"
+      ]
+    },
+    "FAIL_preflight_err_uv_misread": {
+      "file": "/home/antigravity/starfire_h2b/exp_orbit_h2b/preflight/debug_proxy/err_uv_misread.glb",
+      "file_bytes": 27412,
+      "file_sha256": "d086f8d399b4ea02949752b7fcf497d5d2005baf424b954823fc58e783b3efff",
+      "applied_transform": {
+        "source": "identity_station_space",
+        "row_major": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      },
+      "triangles": 128,
+      "band_tri_count": 128,
+      "vertices": 256,
+      "welded_vertices": 64,
+      "connected_components": 1,
+      "top_component_vertex_counts": [
+        64
+      ],
+      "bbox_station_m": {
+        "min": [
+          -21.9883,
+          -21.9883,
+          126.0
+        ],
+        "max": [
+          21.9883,
+          21.9883,
+          158.0
+        ]
+      },
+      "max_outer_r_m": 23.8,
+      "center_xy_m": [
+        0.0,
+        0.0
+      ],
+      "fit_errors": {
+        "xy_center_offset_m": 0.0,
+        "aft_centroid_xy_err_m": 0.0,
+        "fore_centroid_xy_err_m": 0.0,
+        "axis_tilt_deg": 0.0,
+        "z_rear_err_m": 0.0,
+        "z_front_err_m": 0.0
+      },
+      "clearance_m": {
+        "nominal_bore_radius_m": 14.5,
+        "fixed_liner_outer_radius_m": 15.95,
+        "cowl_hard_floor_radius_m": 16.0,
+        "cowl_design_inner_radius_m": 16.2,
+        "min_vertex_radius_m": 15.857,
+        "exact_min_face_to_axis_m": 14.65,
+        "min_face_tri_idx": 50,
+        "shuttle_swept_max_r_exact_m": 9.9415,
+        "shuttle_swept_max_r_prose_conservative_m": 10.52,
+        "shuttle_min_clearance_exact_m": 4.7085,
+        "shuttle_min_clearance_prose_conservative_m": 4.13,
+        "axial_plug_hits_count": 0,
+        "axial_plug_hits_sample": []
+      },
+      "topology": {
+        "degenerate_tris": 0,
+        "non_manifold_edges": 0,
+        "open_boundary_edges": 0,
+        "signed_volume_m3": 22070.85
+      },
+      "uv_and_pbr": {
+        "has_uv0": true,
+        "has_tangent": true,
+        "has_color0": true,
+        "has_baseColorTexture": true,
+        "has_metallicRoughnessTexture": true,
+        "has_normalTexture": true,
+        "has_emissiveTexture": true,
+        "texture_count": 4,
+        "image_count": 4,
+        "material_names": [
+          "err_uv_misread_PBR"
+        ],
+        "uv_u_span": 0.01,
+        "uv_v_span": 0.02,
+        "uv_total_area": 0.0128,
+        "uv_degenerate_tris": 0,
+        "uv_collapsed_ratio": 0.0,
+        "uv_flipped_ratio": 0.875,
+        "uv_oob_verts": 0,
+        "missing_formal_material_slots": [
+          "mat_cowl_ceramic",
+          "mat_cowl_graphite",
+          "mat_cowl_beacon"
+        ]
+      },
+      "geometry_hashes": {
+        "position_sha256": "323045a453924ad66e2757795be60eee1d4de9dfb7817de2eada8da6c968d2ca",
+        "index_sha256": "cc4ad6d63380174ce466eac1deca99ded46aec27c11775fff7bb115a161bd860",
+        "uv0_sha256": "3d51c04ed39820918bf0afb659cb6bf064cd374228418f3fc3a0cbd757b6bd94",
+        "node_matrices_sha256": "5998e9d1dd9bf48af6af87a1ef8c7783b818ac8329637ada08cc5fb329042376"
+      },
+      "pass": false,
+      "status": "FAIL",
+      "failures": [
+        "LINER_KEEPOUT_ENCROACHMENT: exact face-to-axis 14.6500 m < cowl hard floor 16.00 m (permanent liner outer r=15.95 m, encroachment=1.3000 m; vertex_r=15.8570 m)",
+        "UV_MISREAD_OR_COLLAPSE_FAIL: has_uv0=True, collapsed=0.0, u_span=0.010, v_span=0.020, uv_area=0.0128, flipped=0.875"
+      ],
+      "warnings": [
+        "MISSING_FORMAL_MATERIAL_SLOTS: ['mat_cowl_ceramic', 'mat_cowl_graphite', 'mat_cowl_beacon'] (present=['err_uv_misread_PBR'])"
+      ]
+    },
+    "audit_h1_fixed_occluder_z115_158": {
+      "file": "/home/antigravity/starfire_h2b/exp_orbit_station_h1/assets/meshes/fixed_occluder_proxy.glb",
+      "file_bytes": 546656,
+      "file_sha256": "a5c4007e968d4d3af6be6866ab9795cbc6f152331a13cd07c73b0a2572c6c8c9",
+      "applied_transform": {
+        "source": "identity_station_space",
+        "row_major": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      },
+      "triangles": 5196,
+      "band_tri_count": 416,
+      "vertices": 10708,
+      "welded_vertices": 3267,
+      "connected_components": 306,
+      "top_component_vertex_counts": [
+        320,
+        114,
+        61,
+        50,
+        43,
+        40,
+        26,
+        26
+      ],
+      "bbox_station_m": {
+        "min": [
+          -63.9026,
+          -109.4589,
+          -195.0
+        ],
+        "max": [
+          75.0795,
+          155.9741,
+          158.0
+        ]
+      },
+      "max_outer_r_m": 162.9523,
+      "center_xy_m": [
+        5.5885,
+        23.2576
+      ],
+      "fit_errors": {
+        "xy_center_offset_m": 23.9196,
+        "aft_centroid_xy_err_m": 0.0,
+        "fore_centroid_xy_err_m": 0.0,
+        "axis_tilt_deg": 0.0,
+        "z_rear_err_m": 310.2,
+        "z_front_err_m": 0.0
+      },
+      "clearance_m": {
+        "nominal_bore_radius_m": 14.5,
+        "fixed_liner_outer_radius_m": 15.95,
+        "cowl_hard_floor_radius_m": 16.0,
+        "cowl_design_inner_radius_m": 16.2,
+        "min_vertex_radius_m": 0.0,
+        "exact_min_face_to_axis_m": 0.0,
+        "min_face_tri_idx": 1120,
+        "shuttle_swept_max_r_exact_m": 9.9415,
+        "shuttle_swept_max_r_prose_conservative_m": 10.52,
+        "shuttle_min_clearance_exact_m": -9.9415,
+        "shuttle_min_clearance_prose_conservative_m": -10.52,
+        "axial_plug_hits_count": 16,
+        "axial_plug_hits_sample": [
+          {
+            "tri": 1120,
+            "ray_xy": [
+              0.0,
+              0.0
+            ],
+            "hit_z": 123.3
+          },
+          {
+            "tri": 1121,
+            "ray_xy": [
+              0.0,
+              0.0
+            ],
+            "hit_z": 123.3
+          },
+          {
+            "tri": 1122,
+            "ray_xy": [
+              0.0,
+              0.0
+            ],
+            "hit_z": 123.3
+          },
+          {
+            "tri": 1123,
+            "ray_xy": [
+              0.0,
+              0.0
+            ],
+            "hit_z": 123.3
+          },
+          {
+            "tri": 1124,
+            "ray_xy": [
+              0.0,
+              0.0
+            ],
+            "hit_z": 123.3
+          }
+        ]
+      },
+      "topology": {
+        "degenerate_tris": 0,
+        "non_manifold_edges": 16,
+        "open_boundary_edges": 164,
+        "signed_volume_m3": 475455.08
+      },
+      "uv_and_pbr": {
+        "has_uv0": true,
+        "has_tangent": false,
+        "has_color0": true,
+        "has_baseColorTexture": false,
+        "has_metallicRoughnessTexture": false,
+        "has_normalTexture": false,
+        "has_emissiveTexture": false,
+        "texture_count": 0,
+        "image_count": 0,
+        "material_names": [
+          "fixed_occluder_proxy_style_e_mat"
+        ],
+        "uv_u_span": 1.0,
+        "uv_v_span": 1.0,
+        "uv_total_area": 0.0,
+        "uv_degenerate_tris": 5196,
+        "uv_collapsed_ratio": 1.0,
+        "uv_flipped_ratio": 0.0,
+        "uv_oob_verts": 0,
+        "missing_formal_material_slots": [
+          "mat_cowl_ceramic",
+          "mat_cowl_graphite",
+          "mat_cowl_beacon"
+        ]
+      },
+      "geometry_hashes": {
+        "position_sha256": "d794ae93e45a4f32c20f80dece2aaa2384c98bf76b7c1372fd6913691ec64795",
+        "index_sha256": "b8500e8643a1eb358e8f936018586f3e5677d70e678d50ec17fa82598a2051fa",
+        "uv0_sha256": "eb31f924412ea1e6fd6fd3ab644186b597b64b167b2f71c9f82968a9564d747f",
+        "node_matrices_sha256": "5998e9d1dd9bf48af6af87a1ef8c7783b818ac8329637ada08cc5fb329042376"
+      },
+      "pass": false,
+      "status": "FAIL",
+      "failures": [
+        "BORE_PLUGGED: 16 axial corridor ray hits (e.g. z=123.3 m)",
+        "BORE_UNDERSIZED: exact face-to-axis 0.0000 m < nominal bore 14.50 m",
+        "SHUTTLE_CLEARANCE_FAIL: exact clearance -9.9415 m < required 4.50 m",
+        "FIT_ALIGNMENT_FAIL: xy_bbox=23.920m, aft_xy=0.000m, fore_xy=0.000m (tol 0.5m), z_min_err=310.200m, z_max_err=0.000m (tol 0.4m)",
+        "UV_MISREAD_OR_COLLAPSE_FAIL: has_uv0=True, collapsed=1.0, u_span=1.000, v_span=1.000, uv_area=0.0000, flipped=0.0",
+        "NON_MANIFOLD_EDGES: 16"
+      ],
+      "warnings": []
+    }
+  }
+}

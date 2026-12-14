@@ -1,0 +1,259 @@
+{
+  "provenance": {
+    "source_file": "manual/return/cowl_hunyuan.glb (local read-only; NOT pushed to git or exchange ZIP)",
+    "gdrive_original_name": "20261214114255_eb9cb08e.glb",
+    "gdrive_file_id": "1Zv_ix2ieMQcmO_f4OFp4o0tcobxVQzqp",
+    "bytes": 23291016,
+    "sha256": "edb69d377993e9ca45a3551787bee782679c937d8f1cd0482a701c7be90f5228",
+    "license_redistribution": "UNKNOWN — DO NOT REDISTRIBUTE RAW ORIGINAL"
+  },
+  "similarity_alignment": {
+    "uniform_scale": 49.044544,
+    "rotation_matrix": "identity (G_raw octagon phase 22.5 deg and +Z bore axis already align with 03 fit.json)",
+    "raw_extent": [
+      0.93223,
+      0.92992,
+      0.65247
+    ],
+    "raw_to_local_row_major": [
+      [
+        49.044544,
+        0.0,
+        0.0,
+        -0.893139
+      ],
+      [
+        0.0,
+        49.044544,
+        0.0,
+        -22.803764
+      ],
+      [
+        0.0,
+        0.0,
+        49.044544,
+        16.163955
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  "raw_to_station_row_major": [
+    [
+      49.044544,
+      0.0,
+      0.0,
+      -0.893139
+    ],
+    [
+      0.0,
+      49.044544,
+      0.0,
+      -22.803764
+    ],
+    [
+      0.0,
+      0.0,
+      49.044544,
+      142.163955
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "raw_to_station_col_major_webgl": [
+    49.044544,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    49.044544,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    49.044544,
+    0.0,
+    -0.893139,
+    -22.803764,
+    142.163955,
+    1.0
+  ],
+  "topology_euler_audit": {
+    "exact_f32_welded_verts": 187720,
+    "triangles": 396796,
+    "euler_characteristic_approx": -10678,
+    "estimated_topological_genus": 5340,
+    "direct_qem_failure_diagnosis": "Hunyuan 3D marching-cubes double-wall cavity exhibits genus ~5,032 internal pores/handles (29 connected components). Direct manifold-preserving QEM stalled at 67,296 tris (14.11 MB), with 996 non-manifold 1mm slivers, 255 degenerate tris, 1,372 zero-area UV tris, and 9.53 deg vertex-density centroid skew -> FAIL. Resolved via genus-1 outer-surface radial shrinkwrap retopology + high-to-low PBR bake."
+  },
+  "liner_encroachment_raw_verts": 2627,
+  "liner_encroachment_raw_pct": 0.566,
+  "inspect_cowl_before_repair": {
+    "file": "/home/antigravity/starfire_h2b/exp_orbit_h2b/manual/return/cowl_hunyuan.glb",
+    "file_bytes": 23291016,
+    "file_sha256": "edb69d377993e9ca45a3551787bee782679c937d8f1cd0482a701c7be90f5228",
+    "applied_transform": {
+      "source": "external_similarity_or_custom_mat4",
+      "row_major": [
+        [
+          49.044544,
+          0.0,
+          0.0,
+          -0.893139
+        ],
+        [
+          0.0,
+          49.044544,
+          0.0,
+          -22.803764
+        ],
+        [
+          0.0,
+          0.0,
+          49.044544,
+          142.163955
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    "triangles": 396796,
+    "band_tri_count": 396796,
+    "vertices": 463779,
+    "welded_vertices": 183494,
+    "connected_components": 29,
+    "top_component_vertex_counts": [
+      170420,
+      1219,
+      1104,
+      1072,
+      1067,
+      690,
+      661,
+      572
+    ],
+    "bbox_station_m": {
+      "min": [
+        -22.8603,
+        -22.8038,
+        126.0
+      ],
+      "max": [
+        22.8603,
+        22.8038,
+        158.0
+      ]
+    },
+    "max_outer_r_m": 24.7837,
+    "center_xy_m": [
+      0.0,
+      0.0
+    ],
+    "fit_errors": {
+      "xy_center_offset_m": 0.0,
+      "aft_centroid_xy_err_m": 1.5112,
+      "fore_centroid_xy_err_m": 2.0311,
+      "axis_tilt_deg": 5.313,
+      "z_rear_err_m": 0.0,
+      "z_front_err_m": 0.0
+    },
+    "clearance_m": {
+      "nominal_bore_radius_m": 14.5,
+      "fixed_liner_outer_radius_m": 15.95,
+      "cowl_hard_floor_radius_m": 16.0,
+      "cowl_design_inner_radius_m": 16.2,
+      "min_vertex_radius_m": 15.1319,
+      "exact_min_face_to_axis_m": 15.0944,
+      "min_face_tri_idx": 194809,
+      "shuttle_swept_max_r_exact_m": 9.9415,
+      "shuttle_swept_max_r_prose_conservative_m": 10.52,
+      "shuttle_min_clearance_exact_m": 5.1529,
+      "shuttle_min_clearance_prose_conservative_m": 4.5744,
+      "axial_plug_hits_count": 0,
+      "axial_plug_hits_sample": []
+    },
+    "topology": {
+      "degenerate_tris": 339,
+      "non_manifold_edges": 6298,
+      "open_boundary_edges": 6,
+      "signed_volume_m3": 21301.77
+    },
+    "uv_and_pbr": {
+      "has_uv0": true,
+      "has_tangent": false,
+      "has_color0": false,
+      "has_baseColorTexture": true,
+      "has_metallicRoughnessTexture": true,
+      "has_normalTexture": true,
+      "has_emissiveTexture": false,
+      "texture_count": 3,
+      "image_count": 3,
+      "material_names": [
+        "mat_0"
+      ],
+      "uv_u_span": 0.9997,
+      "uv_v_span": 0.9997,
+      "uv_total_area": 0.2704,
+      "uv_degenerate_tris": 20167,
+      "uv_collapsed_ratio": 0.0508,
+      "uv_flipped_ratio": 0.4748,
+      "uv_oob_verts": 0,
+      "missing_formal_material_slots": [
+        "mat_cowl_ceramic",
+        "mat_cowl_graphite",
+        "mat_cowl_beacon"
+      ]
+    },
+    "geometry_hashes": {
+      "position_sha256": "43f15015b66468f0bb282cfdbe37af1d46c328c07555b72010c10169e747ab8d",
+      "index_sha256": "16a2a6a4d8ce8cdd3ac35a1dfaaa6e00843bb5206b7ab1d6402ceffd91e66fde",
+      "uv0_sha256": "a15427329caf43fa3a5cca43d7e643bdde12a5102ac4d7943af7c66849280c3f",
+      "node_matrices_sha256": "5998e9d1dd9bf48af6af87a1ef8c7783b818ac8329637ada08cc5fb329042376"
+    },
+    "pass": false,
+    "status": "FAIL",
+    "failures": [
+      "LINER_KEEPOUT_ENCROACHMENT: exact face-to-axis 15.0944 m < cowl hard floor 16.00 m (permanent liner outer r=15.95 m, encroachment=0.8556 m; vertex_r=15.1319 m)",
+      "FIT_ALIGNMENT_FAIL: xy_bbox=0.000m, aft_xy=1.511m, fore_xy=2.031m (tol 0.5m), z_min_err=0.000m, z_max_err=0.000m (tol 0.4m)",
+      "AXIS_TILT_FAIL: tilt 5.313 deg > tol 0.50 deg",
+      "NON_MANIFOLD_EDGES: 6298"
+    ],
+    "warnings": [
+      "MISSING_FORMAL_MATERIAL_SLOTS: ['mat_cowl_ceramic', 'mat_cowl_graphite', 'mat_cowl_beacon'] (present=['mat_0'])"
+    ]
+  },
+  "delighting_octant_luma": {
+    "by_octant": {
+      "0_45deg": 0.8361,
+      "45_90deg": 0.8368,
+      "90_135deg": 0.8392,
+      "135_180deg": 0.8367,
+      "180_225deg": 0.8348,
+      "225_270deg": 0.8356,
+      "270_315deg": 0.8377,
+      "315_360deg": 0.8373
+    },
+    "min": 0.8348,
+    "max": 0.8392,
+    "delta_max_minus_min": 0.0044,
+    "verdict": "delighting_clean_exterior (delta=0.004); ochre band mirrored onto both upper facets (+45 & +135 deg) vs cowl_white.png single-side strip"
+  },
+  "surface_deviation_G_raw_to_P_m": {
+    "mean_m": 1.7603,
+    "p50_m": 1.7136,
+    "p95_m": 3.1866,
+    "max_m": 4.1843
+  },
+  "audit_elapsed_s": 10.095
+}

@@ -1,0 +1,64 @@
+{
+  "schema_version": "1.0.0",
+  "source": "exp_orbit_h2a/exchange/cowl_v1/fit.json -> transform",
+  "upstream_03_commit": "443d8d039347bc47b483b5efac0e88765240a850",
+  "coordinate_system": "right-handed, meters, +Y up, +Z forward docking axis",
+  "local_axial_range_m": [
+    0.0,
+    32.0
+  ],
+  "station_axial_range_m": [
+    126.0,
+    158.0
+  ],
+  "translation_m": [
+    0.0,
+    0.0,
+    126.0
+  ],
+  "local_to_station_row_major": [
+    [
+      1.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      1.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      1.0,
+      126.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "local_to_station_col_major": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    126.0,
+    1.0
+  ],
+  "single_application_rule": "Apply this matrix ONCE after glTF node transforms to mount P_cowl_v1.glb, R_manual.glb, R_transfer.glb, or G_cleaned.glb onto hub_fixed_spine. Do NOT double-translate if the scene loader already attaches the cowl to a z=+126m mount node."
+}

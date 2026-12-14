@@ -1,11 +1,12 @@
 {
-  "schema_version": "1.0.0",
+  "schema_version": "2.0.0",
   "experiment_id": "04_H2B_SINGLE_COWL_ASSET",
-  "phase": "phase1_preflight_complete_waiting_external_inputs",
-  "formal_exchange_dir": "exchange/candidates_v1 (UNOCCUPIED — reserved for Phase-2 freeze after 03 cowl_v1 arrives)",
-  "preflight_manifest": {
+  "phase": "phase2_formal_prg_comparison_complete",
+  "formal_exchange_dir": "exchange/candidates_v1",
+  "preflight_preserved": {
     "path": "preflight/freeze_preflight.json",
-    "sha256": "6c55f26be7dfca1e2c4a83a414bf850e034629dafa405a07a3fffe13dd429ea0"
+    "sha256": "6c55f26be7dfca1e2c4a83a414bf850e034629dafa405a07a3fffe13dd429ea0",
+    "status": "PHASE1_PREFLIGHT_PRESERVED_READ_ONLY (debug proxy only, not formal P/R/G)"
   },
   "upstream_inputs": {
     "h1_baseline": {
@@ -15,145 +16,636 @@
       "station_spec_sha256": "6ed289413f5c29c13e3946ac4b74f0609c3b20eee0f1cf3f37892d5b52dd9a4b",
       "verified": true
     },
+    "h2b_phase1_preflight": {
+      "branch": "exp/orbit-h2b",
+      "commit": "318393ae9d7348359e9940a7f781ff71a60ad069"
+    },
     "h2a_03_cowl_v1": {
-      "expected_branch": "exp/orbit-h2a",
-      "expected_path": "exp_orbit_h2a/exchange/cowl_v1/",
-      "status": "NOT_RECEIVED",
-      "commit": null,
-      "freeze_json_sha256": null,
-      "cowl_glb_sha256": null
-    }
-  },
-  "shared_concept_input": {
-    "control_clean": {
-      "path": "manual/send/cowl_control_clean.png",
-      "source": "Deterministic orthographic/3-4 math projection from H1 build_station_glbs.py (z=+126..+158m)",
-      "qa_pass": true
+      "branch": "exp/orbit-h2a",
+      "commit": "443d8d039347bc47b483b5efac0e88765240a850",
+      "freeze_json_sha256": "6ea252907e514a5f05ca0e9c7557e25bbc7b36322a757868168fe39400971397",
+      "cowl_glb_sha256": "af4f6fc204e9a0fdd6b6dac0f7602fa11288a4d5090876bb40fa76c5f578b9b3",
+      "all_10_files_verified": true
     },
-    "cowl_white_raw": {
-      "path": "manual/send/cowl_white_raw.jpg",
-      "bytes": 373366,
-      "sha256": "675fa15837ec196e482007c20816dfdec2de50c5ae0ba048ad37b123fe6ade9a",
-      "source": "In-session generate_image conditioned solely on locally drawn cowl_control_clean.png (zero private repo assets uploaded)"
-    },
-    "cowl_white_png": {
-      "path": "manual/send/cowl_white.png",
-      "bytes": 711122,
-      "sha256": "698994509072c638d1e90fdb75914ad6d62bf496f49ce2e24a8d037bae30ab0a",
-      "dimensions": [1024, 1024],
-      "qa_metrics": {
-        "border_purity_pct": 100.0,
-        "center_bore_white_pct": 100.0,
-        "qa_pass": true
-      },
-      "distributability": "internal_project_concept_ready_for_user_hunyuan_upload"
-    }
-  },
-  "candidates": {
-    "P": {
-      "label": "参数化对照 (03 原始外罩与原材质)",
-      "status": "UNTESTED_BLOCKED",
-      "verdict": "未测",
-      "source": "待上游 03 (exp/orbit-h2a -> exp_orbit_h2a/exchange/cowl_v1/cowl.glb + fit.json)",
-      "bind_matrix": [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1],
-      "mesh_path": null,
-      "material_paths": null,
-      "hashes": {
-        "glb_sha256": null,
-        "position_sha256": null,
-        "index_sha256": null,
-        "uv0_sha256": null,
-        "node_matrices_sha256": null
-      },
-      "distributability": "pending_03_upstream",
-      "cost": {
-        "external_cny": 0,
-        "manual_hours": 0,
-        "rework_rounds": 0
-      },
-      "blockers": [
-        "远端仓库尚未存在分支 exp/orbit-h2a 或 03 冻结交接包 exp_orbit_h2a/exchange/cowl_v1/。"
-      ]
-    },
-    "R": {
-      "label": "保形换材质 (P 的同一网格/索引/UV/接口/变换 + 替换经核实的表面贴图)",
-      "subtype_planned": "R_transfer_or_R_manual_TBD_in_phase2",
-      "status": "UNTESTED_BLOCKED",
-      "verdict": "未测",
-      "source": "待 03 原始网格 (P) 到达后在原 UV 上执行保形重贴图或从 G 烘焙转贴 (R_transfer) / 手绘 (R_manual)",
-      "bind_matrix": [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1],
-      "mesh_path": null,
-      "material_paths": null,
-      "hashes": {
-        "must_match_P_position_sha256": null,
-        "must_match_P_index_sha256": null,
-        "must_match_P_uv0_sha256": null,
-        "must_match_P_node_matrices_sha256": null,
-        "textures_sha256": null
-      },
-      "distributability": "depends_on_phase2_texture_source",
-      "cost": {
-        "external_cny": 0,
-        "manual_hours": 0,
-        "rework_rounds": 0
-      },
-      "blockers": [
-        "依赖 03 原始网格 P 的最终 UV 与拓扑；若采用 R_transfer 还依赖 G 的原始带材质 GLB。"
-      ]
-    },
-    "G": {
-      "label": "图生外壳 (混元 3D Studio 单图生三维 -> 仅截取并修整可换外甲，保留 03 核心)",
-      "status": "UNTESTED_BLOCKED_WAITING_MANUAL_RETURN",
-      "verdict": "未测",
-      "source": "待用户使用 manual/send/cowl_white.png 在混元 3D Studio（优先 V3.6，开启去光与 PBR）生成并返回 manual/return/cowl_hunyuan.glb",
-      "raw_return_expected_path": "manual/return/cowl_hunyuan.glb",
-      "raw_return_local_sha256": null,
-      "cleaned_shell_path": null,
-      "bind_matrix": null,
-      "material_paths": null,
-      "hashes": {
-        "raw_glb_sha256": null,
-        "cleaned_glb_sha256": null
-      },
-      "distributability": "RAW_EXTERNAL_ASSET_READ_ONLY_NON_REDISTRIBUTABLE_BY_DEFAULT (未经明确分发授权不得推入公共仓库或分发包)",
-      "cost": {
-        "external_cny": "unknown_pending_user_run",
-        "manual_hours": "unknown_pending_user_run",
-        "rework_rounds": 0
-      },
-      "blockers": [
-        "等待用户一次手工操作：上传 manual/send/cowl_white.png 至混元 3D Studio 并回传原始 GLB 至 manual/return/cowl_hunyuan.glb（及模型/选项/耗时/费用/许可记录）。",
-        "正式装配与最终接口裁决还依赖 03 的 fit.json 与局部核心。"
-      ]
-    }
-  },
-  "preflight_debug_only": {
-    "warning": "仅用于第一阶段工具链自检与材质读写探针验证，绝对不是 P/R/G 正式实测或 AI 产出。",
-    "debug_cowl_proxy": {
-      "path": "preflight/debug_proxy/debug_cowl_proxy.glb",
-      "bytes": 27428,
-      "sha256": "e0374b4c0ea93234c438db29b967f269083e35eda53017d2f433acedefd17eb8",
-      "geometry_gate_pass": true,
-      "pbr_probe_pass": true,
-      "exact_min_face_to_axis_m": 14.65,
-      "shuttle_min_clearance_m": 4.7085
-    },
-    "injected_error_counterexamples": {
-      "err_plugged_bore": {
-        "path": "preflight/debug_proxy/err_plugged_bore.glb",
-        "caught_by_geometry_gate": true,
-        "caught_by_visual_probe": true
-      },
-      "err_shifted_origin": {
-        "path": "preflight/debug_proxy/err_shifted_origin.glb",
-        "caught_by_geometry_gate": true,
-        "caught_by_visual_probe": true
-      },
-      "err_uv_misread": {
-        "path": "preflight/debug_proxy/err_uv_misread.glb",
-        "caught_by_geometry_gate": true,
-        "caught_by_visual_probe": true
+    "manual_hunyuan_raw_local_only": {
+      "local_path_gitignored": "manual/return/cowl_hunyuan.glb",
+      "gdrive_original_name": "20261214114255_eb9cb08e.glb",
+      "gdrive_file_id": "1Zv_ix2ieMQcmO_f4OFp4o0tcobxVQzqp",
+      "bytes": 23291016,
+      "sha256": "edb69d377993e9ca45a3551787bee782679c937d8f1cd0482a701c7be90f5228",
+      "bundled_in_exchange_or_zip": false,
+      "license": "UNKNOWN (user-provided external AI output; raw original strictly excluded from git/ZIP redistribution)",
+      "generation_metadata": {
+        "model_version": "未知（待用户补充实际混元版本）",
+        "delight_pbr_flags": "实测含 3 张 2048x2048 PBR 贴图，外壁 8 象限白陶瓷亮度差 0.004（去光良好）；实际界面选项待用户补充",
+        "generation_time": "未知（待用户补充）",
+        "external_cost_cny": "未知（待用户补充）"
       }
+    }
+  },
+  "candidates_formal": {
+    "P": {
+      "label": "组别 P：03 参数化原件（基准对照，592 面）",
+      "subtype": "parametric_03_baseline",
+      "status": "FORMAL_VERIFIED",
+      "verdict": "通过",
+      "ready_for_06": "READY_FOR_06_BASELINE (可直接装回 06 整站)",
+      "mesh_path_in_candidates_v1": "P_cowl_v1.glb",
+      "mesh_path_from_h2b_root": "exchange/candidates_v1/P_cowl_v1.glb",
+      "bytes": 1997160,
+      "triangles": 592,
+      "connected_components": 33,
+      "bind_matrix_source": "local_to_station_matrix.json (T(0,0,126 m), apply ONCE)",
+      "local_to_station_row_major": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          126.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "local_to_station_col_major": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        126.0,
+        1.0
+      ],
+      "material_slots": [
+        "mat_cowl_ceramic",
+        "mat_cowl_graphite",
+        "mat_cowl_beacon"
+      ],
+      "standalone_textures": null,
+      "hashes": {
+        "glb_sha256": "af4f6fc204e9a0fdd6b6dac0f7602fa11288a4d5090876bb40fa76c5f578b9b3",
+        "position_sha256": "c5b5227e54d7037489bfc6c218c2beff32c01a2fdfd277af7cbdeb593ee94fcf",
+        "index_sha256": "cda2eb643f4d7e76343990373b56ac7a6b439e6c0bb5adea703d79b9b832efbc",
+        "uv0_sha256": "34e9c712e872846a82a14b551030c6652f40e8843260f718ddbfff3474fdcd0c",
+        "node_matrices_sha256": "5998e9d1dd9bf48af6af87a1ef8c7783b818ac8329637ada08cc5fb329042376"
+      },
+      "fit_verification": {
+        "inspect_and_fit_pass": true,
+        "upstream_03_verify_cowl_fit_pass": true,
+        "exact_min_face_to_axis_m": 16.2,
+        "min_vertex_radius_m": 17.0452,
+        "shuttle_clearance_exact_pchip_m": 6.2585,
+        "shuttle_clearance_fit_prose_conservative_m": 5.68,
+        "axial_plug_hits": 0,
+        "non_manifold_edges": 0,
+        "signed_volume_m3": 15916.49,
+        "axis_tilt_deg": 0.0,
+        "max_outer_r_m": 24.2
+      },
+      "distributability": "distributable_internal_project_asset",
+      "redistributable_in_public_repo": true,
+      "notes": [
+        "与 exp/orbit-h2a (443d8d03) exchange/cowl_v1/cowl.glb 逐字节一致。",
+        "经 inspect_and_fit.py 与 03 verify_cowl_fit.py 双重验证：face_r=16.2000m, vert_r=17.0452m, 飞船净空 +6.2585m（保守口径 10.52m 下 +5.6800m）。",
+        "真实 PBR 4/4 探针全部通过（UV0 棋盘、M/R 线性对调、法线开关、相对 H1 旧读法分离）。"
+      ]
+    },
+    "R_manual": {
+      "label": "组别 R_manual：P 精确同网格/UV + 100% 自研可分发 Style-E 手绘升质贴图（592 面）",
+      "subtype": "R_manual_style_e_procedural_handpainted_not_dedicated_ai_retexture",
+      "status": "FORMAL_VERIFIED",
+      "verdict": "通过",
+      "ready_for_06": "READY_FOR_06_RECOMMENDED_CLEAN_LICENSE (推荐直接装回 06；零许可风险、零面数增量)",
+      "mesh_path_in_candidates_v1": "R_manual.glb",
+      "mesh_path_from_h2b_root": "exchange/candidates_v1/R_manual.glb",
+      "bytes": 2905372,
+      "triangles": 592,
+      "connected_components": 33,
+      "bind_matrix_source": "local_to_station_matrix.json (T(0,0,126 m), apply ONCE)",
+      "local_to_station_row_major": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          126.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "local_to_station_col_major": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        126.0,
+        1.0
+      ],
+      "material_slots": [
+        "mat_cowl_ceramic",
+        "mat_cowl_graphite",
+        "mat_cowl_beacon"
+      ],
+      "standalone_textures": {
+        "r_manual_ceramic_baseColor.png": {
+          "path": "r_manual_textures/r_manual_ceramic_baseColor.png",
+          "bytes": 402720,
+          "sha256": "f6bce3990ee4cd9c3d8ca4e57616d38c37e442fed130b7d92955f2fa051a0ce0"
+        },
+        "r_manual_ceramic_metallicRoughness.png": {
+          "path": "r_manual_textures/r_manual_ceramic_metallicRoughness.png",
+          "bytes": 355614,
+          "sha256": "4d350676975d225693f8e0eb722a3c76921ee24c20eb3e2015fc920dd9eac1f2"
+        },
+        "r_manual_ceramic_normal.png": {
+          "path": "r_manual_textures/r_manual_ceramic_normal.png",
+          "bytes": 561853,
+          "sha256": "76c677ca9786c112a8f6d7d96925e3e9a0c831135965105dffd3551c2cc1c98e"
+        },
+        "r_manual_graphite_baseColor.png": {
+          "path": "r_manual_textures/r_manual_graphite_baseColor.png",
+          "bytes": 421272,
+          "sha256": "5ad861e32c4d5e79ab4db252886ed07b5e0fc996c92a2061c238ae8a33fd3e8c"
+        },
+        "r_manual_graphite_metallicRoughness.png": {
+          "path": "r_manual_textures/r_manual_graphite_metallicRoughness.png",
+          "bytes": 491453,
+          "sha256": "db8a9a0df408a6ee6ced098b8a10008d52636f0438cc91c7a759169f2247202a"
+        },
+        "r_manual_graphite_normal.png": {
+          "path": "r_manual_textures/r_manual_graphite_normal.png",
+          "bytes": 510311,
+          "sha256": "81331f463669b955ddadb75f587f6634f6c68ec5a991f699993b2cb15fbe8265"
+        }
+      },
+      "hashes": {
+        "glb_sha256": "0fd5dfeedd0ac865119105fca3d889914c197cf1caffccb45a8f385365eb6678",
+        "position_sha256": "c5b5227e54d7037489bfc6c218c2beff32c01a2fdfd277af7cbdeb593ee94fcf",
+        "index_sha256": "cda2eb643f4d7e76343990373b56ac7a6b439e6c0bb5adea703d79b9b832efbc",
+        "uv0_sha256": "34e9c712e872846a82a14b551030c6652f40e8843260f718ddbfff3474fdcd0c",
+        "node_matrices_sha256": "5998e9d1dd9bf48af6af87a1ef8c7783b818ac8329637ada08cc5fb329042376"
+      },
+      "fit_verification": {
+        "inspect_and_fit_pass": true,
+        "upstream_03_verify_cowl_fit_pass": true,
+        "exact_min_face_to_axis_m": 16.2,
+        "min_vertex_radius_m": 17.0452,
+        "shuttle_clearance_exact_pchip_m": 6.2585,
+        "shuttle_clearance_fit_prose_conservative_m": 5.68,
+        "axial_plug_hits": 0,
+        "non_manifold_edges": 0,
+        "signed_volume_m3": 15916.49,
+        "axis_tilt_deg": 0.0,
+        "max_outer_r_m": 24.2
+      },
+      "distributability": "distributable_internal_project_asset",
+      "redistributable_in_public_repo": true,
+      "notes": [
+        "POSITION / INDEX / UV0 / NODE_MATRIX 哈希与 P 100% 逐字节一致，严格保形。",
+        "忠实还原 cowl_white.png 的单侧不对称赭金检修板、暖褐面板拼缝、边缘磨损与双段金属度/粗糙度分离。",
+        "明确标注为 R_manual，非专用保形 AI 重贴图服务产出。"
+      ]
+    },
+    "R_transfer": {
+      "label": "组别 R_transfer：P 精确同网格/UV + 从真实混元 G_raw 烘焙转贴 PBR（592 面）",
+      "subtype": "R_transfer_baked_from_real_hunyuan_G_raw_not_dedicated_ai_retexture",
+      "status": "FORMAL_VERIFIED",
+      "verdict": "通过（许可待确认）",
+      "ready_for_06": "TECH_READY_FOR_06_PENDING_HUNYUAN_LICENSE (技术完全合格；公开发布前需确认混元回件派生许可)",
+      "mesh_path_in_candidates_v1": "R_transfer.glb",
+      "mesh_path_from_h2b_root": "exchange/candidates_v1/R_transfer.glb",
+      "bytes": 2438036,
+      "triangles": 592,
+      "connected_components": 33,
+      "bind_matrix_source": "local_to_station_matrix.json (T(0,0,126 m), apply ONCE)",
+      "local_to_station_row_major": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          126.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "local_to_station_col_major": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        126.0,
+        1.0
+      ],
+      "material_slots": [
+        "mat_cowl_ceramic",
+        "mat_cowl_graphite",
+        "mat_cowl_beacon"
+      ],
+      "standalone_textures": {
+        "r_transfer_ceramic_baseColor.png": {
+          "path": "r_transfer_textures/r_transfer_ceramic_baseColor.png",
+          "bytes": 357991,
+          "sha256": "bd2b3f022a5f5ee5be4cdc4537d7b9638d39eb6b7095058273b2d7bb09d3618f"
+        },
+        "r_transfer_ceramic_metallicRoughness.png": {
+          "path": "r_transfer_textures/r_transfer_ceramic_metallicRoughness.png",
+          "bytes": 175673,
+          "sha256": "c2e7054be51484ca753a9388402124ce4016ffdb2ea6586d86a0eb933b77b41c"
+        },
+        "r_transfer_ceramic_normal.png": {
+          "path": "r_transfer_textures/r_transfer_ceramic_normal.png",
+          "bytes": 280028,
+          "sha256": "04c455899349f6e9ceeb1745636830d5bd54a031b086400e6e14a078ba054230"
+        },
+        "r_transfer_graphite_baseColor.png": {
+          "path": "r_transfer_textures/r_transfer_graphite_baseColor.png",
+          "bytes": 639360,
+          "sha256": "f9ab174e8acfccf71802f6894e449de6ddfcf22d14e99a620d50a3c3fb55c4bc"
+        },
+        "r_transfer_graphite_metallicRoughness.png": {
+          "path": "r_transfer_textures/r_transfer_graphite_metallicRoughness.png",
+          "bytes": 221137,
+          "sha256": "0d973c74d7288dc22313d62ce8e4915c1f1fefb32fcefdecbc290b248cc285ff"
+        },
+        "r_transfer_graphite_normal.png": {
+          "path": "r_transfer_textures/r_transfer_graphite_normal.png",
+          "bytes": 601711,
+          "sha256": "f64b23e4b5c7b43042cdd4f06103d973ef3903bf6f93c3f5858de3c4fb74da56"
+        }
+      },
+      "hashes": {
+        "glb_sha256": "49933bff17a33c1496f9cf3007f94ae4db958315e3b73303779c825ed1599802",
+        "position_sha256": "c5b5227e54d7037489bfc6c218c2beff32c01a2fdfd277af7cbdeb593ee94fcf",
+        "index_sha256": "cda2eb643f4d7e76343990373b56ac7a6b439e6c0bb5adea703d79b9b832efbc",
+        "uv0_sha256": "34e9c712e872846a82a14b551030c6652f40e8843260f718ddbfff3474fdcd0c",
+        "node_matrices_sha256": "5998e9d1dd9bf48af6af87a1ef8c7783b818ac8329637ada08cc5fb329042376"
+      },
+      "fit_verification": {
+        "inspect_and_fit_pass": true,
+        "upstream_03_verify_cowl_fit_pass": true,
+        "exact_min_face_to_axis_m": 16.2,
+        "min_vertex_radius_m": 17.0452,
+        "shuttle_clearance_exact_pchip_m": 6.2585,
+        "shuttle_clearance_fit_prose_conservative_m": 5.68,
+        "axial_plug_hits": 0,
+        "non_manifold_edges": 0,
+        "signed_volume_m3": 15916.49,
+        "axis_tilt_deg": 0.0,
+        "max_outer_r_m": 24.2
+      },
+      "distributability": "derived_from_hunyuan_glb_raw_license_unknown",
+      "redistributable_in_public_repo": false,
+      "notes": [
+        "POSITION / INDEX / UV0 / NODE_MATRIX 哈希与 P 100% 逐字节一致，完整保留 03 轻量化拓扑与所有接口。",
+        "直接从 396,796 面真实混元 G_raw 烘焙 baseColor/metallicRoughness/normal 至 P 的原始 UV0，保留混元细节与零面数膨胀。",
+        "明确标注为 R_transfer（G->P 烘焙），非专用保形 AI 重贴图服务。"
+      ]
+    },
+    "G_cleaned": {
+      "label": "组别 G_cleaned：真实混元外表面径向包覆重拓扑 + 高烘低 PBR（8,448 面，亏格 1 闭合流形）",
+      "subtype": "G_cleaned_shrinkwrap_retopo_plus_high_to_low_bake",
+      "status": "FORMAL_VERIFIED",
+      "verdict": "限用（几何通过，但修模成本接近重拓扑重建且原件许可未知）",
+      "ready_for_06": "CONDITIONAL_LIMITED_FOR_06 (几何/净空双门禁全通过，但 8,448 面为 P 的 14.3x、修模成本接近重建、原件许可未知；06 主装推荐 P 或 R_manual)",
+      "mesh_path_in_candidates_v1": "G_cleaned.glb",
+      "mesh_path_from_h2b_root": "exchange/candidates_v1/G_cleaned.glb",
+      "bytes": 2584224,
+      "triangles": 8448,
+      "connected_components": 1,
+      "bind_matrix_source": "local_to_station_matrix.json (T(0,0,126 m), apply ONCE)",
+      "local_to_station_row_major": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          126.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "local_to_station_col_major": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        126.0,
+        1.0
+      ],
+      "material_slots": [
+        "mat_cowl_ceramic",
+        "mat_cowl_graphite",
+        "mat_cowl_beacon"
+      ],
+      "standalone_textures": {
+        "g_cleaned_baseColor.png": {
+          "path": "g_cleaned_textures/g_cleaned_baseColor.png",
+          "bytes": 973525,
+          "sha256": "e4805cbe98a6b2f8bbc6037fc182e87f6acc59438642523f413b5cc18ab2b632"
+        },
+        "g_cleaned_metallicRoughness.png": {
+          "path": "g_cleaned_textures/g_cleaned_metallicRoughness.png",
+          "bytes": 369971,
+          "sha256": "7c55ad073e32e3fe3ae01df09c2f38b28f78a09767b8385b25b5b9e31ea53e7d"
+        },
+        "g_cleaned_normal.png": {
+          "path": "g_cleaned_textures/g_cleaned_normal.png",
+          "bytes": 849223,
+          "sha256": "b8e3133201e885e61a5f694258124893104ee0982c8171d86755e54dc5ed1ab9"
+        }
+      },
+      "hashes": {
+        "glb_sha256": "70fad8b59fd51c55cf58159e4cc463ad9ebef7424823a12734707e2df83f29d5",
+        "position_sha256": "ca1536a718d6eb24d33390b3d133bc1969febfa30bd84bf89b47c50551b54d40",
+        "index_sha256": "3de8a45a7cd13fb201c233f4edffe9be12e2228cf421caa1c2362b4b724b947f",
+        "uv0_sha256": "054a4d5f3f3f98b195f56bb819e5f75be6fbdbb48f9184bffd2bbc5eec0f7271",
+        "node_matrices_sha256": "5998e9d1dd9bf48af6af87a1ef8c7783b818ac8329637ada08cc5fb329042376"
+      },
+      "fit_verification": {
+        "inspect_and_fit_pass": true,
+        "upstream_03_verify_cowl_fit_pass": true,
+        "exact_min_face_to_axis_m": 16.2,
+        "min_vertex_radius_m": 16.2,
+        "shuttle_clearance_exact_pchip_m": 6.2585,
+        "shuttle_clearance_fit_prose_conservative_m": 5.68,
+        "axial_plug_hits": 0,
+        "non_manifold_edges": 0,
+        "signed_volume_m3": 23789.23,
+        "axis_tilt_deg": 0.2391,
+        "max_outer_r_m": 24.735
+      },
+      "distributability": "derived_from_hunyuan_glb_raw_license_unknown",
+      "redistributable_in_public_repo": false,
+      "notes": [
+        "从 396,796 面 (23.29 MB, 29 组件, 亏格~5,340 内腔多孔, 前口 15.0944 m 侵占内衬) 经径向包覆重拓扑 + 高烘低恢复为 8,448 面 (2.58 MB, 1 组件闭合流形, 16.2000 m 净空)。",
+        "直接保拓扑 QEM 减面因内部亏格~5,340 蜂窝空腔停滞于 67,296 面 (14.11 MB, 996 非流形边, 9.53 deg 倾斜) 判定失败；完整重拓扑+展UV+烘焙工程成本已接近人工重拓扑重建，在 REPORT/COST 中如实登记。",
+        "原始混元 GLB 仅作本地只读参考，绝不随本目录或 ZIP 向外分发。"
+      ]
+    }
+  },
+  "failure_group_preserved": {
+    "G_raw_before_repair": {
+      "label": "真实混元原件 G_raw（修前，仅本地只读，不分发）",
+      "verdict": "失败（原始直用不可装回）",
+      "local_sha256": "edb69d377993e9ca45a3551787bee782679c937d8f1cd0482a701c7be90f5228",
+      "triangles": 396796,
+      "bytes": 23291016,
+      "exact_min_face_to_axis_m": 15.0944,
+      "non_manifold_edges_1mm": 6298,
+      "connected_components": 29,
+      "estimated_genus": 5340,
+      "failures": [
+        "LINER_KEEPOUT_ENCROACHMENT: exact face-to-axis 15.0944 m < cowl hard floor 16.00 m (permanent liner outer r=15.95 m, encroachment=0.8556 m; vertex_r=15.1319 m)",
+        "FIT_ALIGNMENT_FAIL: xy_bbox=0.000m, aft_xy=1.511m, fore_xy=2.031m (tol 0.5m), z_min_err=0.000m, z_max_err=0.000m (tol 0.4m)",
+        "AXIS_TILT_FAIL: tilt 5.313 deg > tol 0.50 deg",
+        "NON_MANIFOLD_EDGES: 6298"
+      ]
+    },
+    "G_direct_qem_failed_attempt": {
+      "stalled_triangles": 67296,
+      "stalled_bytes": 14114476,
+      "non_manifold_1mm": 996,
+      "degenerate_tris": 255,
+      "zero_area_uv_tris": 1372,
+      "axis_tilt_deg": 9.527,
+      "passed": false,
+      "reason": "Hunyuan double-wall internal Swiss-cheese cavity (~5,032 topological handles) blocks topology-preserving QEM below 67k tris and skews unweighted vertex centroids."
+    },
+    "FAIL_P_untransformed_local_empty_band": {
+      "label": "旧脚本口径反例：未施加 T(0,0,126) 变换直接按站体坐标验局部件 P",
+      "verdict": "失败 / 未测（空集合报 null，绝不误报 1e9）",
+      "band_tri_count": 0,
+      "exact_min_face_to_axis_m": null,
+      "z_rear_err_m": 126.0,
+      "status": "UNTESTED_EMPTY_BAND",
+      "failures": [
+        "NO_TRIANGLES_IN_AXIAL_BAND: 0 triangles intersect station band [126.0, 158.0] m (mesh z=[0.00, 32.00] m; empty set reported as null/FAIL, never 1e9)",
+        "FIT_ALIGNMENT_FAIL: xy_bbox=0.000m, aft_xy=0.000m, fore_xy=0.000m (tol 0.5m), z_min_err=126.000m, z_max_err=126.000m (tol 0.4m)"
+      ]
+    },
+    "FAIL_err_encroach_liner_15_8m": {
+      "label": "新增反例：通道畅通但外甲内面 15.80 m 侵占 15.95 m 固定内衬（顶点半径 17.10 m > 16.0 m！）",
+      "verdict": "失败（已被 inspect_and_fit.py 与 03 verify_cowl_fit.py 双重拦截）",
+      "path_in_candidates_v1": "counterexamples/err_encroach_liner_15_8m.glb",
+      "exact_min_face_to_axis_m": 15.8,
+      "min_vertex_radius_m": 17.1018,
+      "shuttle_min_clearance_exact_m": 5.8585,
+      "axial_plug_hits": 0,
+      "caught_by_inspect_and_fit": true,
+      "caught_by_03_verify_cowl_fit": true,
+      "failures": [
+        "LINER_KEEPOUT_ENCROACHMENT: exact face-to-axis 15.8000 m < cowl hard floor 16.00 m (permanent liner outer r=15.95 m, encroachment=0.1500 m; vertex_r=17.1018 m)"
+      ]
+    },
+    "preflight_debug_counterexamples_preserved": {
+      "err_plugged_bore": "preflight/debug_proxy/err_plugged_bore.glb (CAUGHT)",
+      "err_shifted_origin": "preflight/debug_proxy/err_shifted_origin.glb (CAUGHT)",
+      "err_uv_misread": "preflight/debug_proxy/err_uv_misread.glb (CAUGHT)"
+    }
+  },
+  "untested_group": {
+    "real_physical_gpu_runtime": "未测（云端 2-vCPU Xeon VM 无物理 GPU，仅测 ANGLE Vulkan SwiftShader 软件渲染）",
+    "human_visual_signoff": "待真人审片（所有自评结论与真人审美/工业设计反馈严格分开标注）",
+    "dedicated_conformal_ai_retexture_service": "未测（无可用免付费专用保形 AI 重贴图服务；当前 R 明确拆分为 R_manual 与 R_transfer，不混称）",
+    "hunyuan_external_billing_and_license": "未知（用户手工经 Google Drive 回传原件，实际模型版本、生成耗时、费用与许可条款待用户补充）",
+    "video_10s_decode_benchmark": "未测（单件对照阶段按静态多机位与剖切帧输出）"
+  },
+  "p_geometry_anchor_hashes": {
+    "position_sha256": "c5b5227e54d7037489bfc6c218c2beff32c01a2fdfd277af7cbdeb593ee94fcf",
+    "index_sha256": "cda2eb643f4d7e76343990373b56ac7a6b439e6c0bb5adea703d79b9b832efbc",
+    "uv0_sha256": "34e9c712e872846a82a14b551030c6652f40e8843260f718ddbfff3474fdcd0c",
+    "node_matrices_sha256": "5998e9d1dd9bf48af6af87a1ef8c7783b818ac8329637ada08cc5fb329042376"
+  },
+  "benchmarks_software_swiftshader_summary": {
+    "720p_full_station_P": {
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "vendor": "Google Inc. (Google)",
+      "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+      "canvasWidth": 1280,
+      "canvasHeight": 720,
+      "hasTimerQuery": true,
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
+      "frames": 16,
+      "sampleDurationMs": 6151.2,
+      "syncMethod": "1x1 gl.readPixels barrier (honest software/GPU frame completion)",
+      "p50Ms": 384.6,
+      "p95Ms": 388.7,
+      "meanMs": 384.44,
+      "minMs": 378.5,
+      "maxMs": 388.9,
+      "estFpsP50": 2.6
+    },
+    "720p_full_station_G_cleaned": {
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "vendor": "Google Inc. (Google)",
+      "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+      "canvasWidth": 1280,
+      "canvasHeight": 720,
+      "hasTimerQuery": true,
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
+      "frames": 16,
+      "sampleDurationMs": 6468.2,
+      "syncMethod": "1x1 gl.readPixels barrier (honest software/GPU frame completion)",
+      "p50Ms": 402.6,
+      "p95Ms": 414.8,
+      "meanMs": 404.26,
+      "minMs": 397.5,
+      "maxMs": 420.8,
+      "estFpsP50": 2.48
+    },
+    "720p_full_station_G_raw": {
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "vendor": "Google Inc. (Google)",
+      "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+      "canvasWidth": 1280,
+      "canvasHeight": 720,
+      "hasTimerQuery": true,
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
+      "frames": 6,
+      "sampleDurationMs": 6755.5,
+      "syncMethod": "1x1 gl.readPixels barrier (honest software/GPU frame completion)",
+      "p50Ms": 1105.7,
+      "p95Ms": 1118.8,
+      "meanMs": 1125.9,
+      "minMs": 1081.9,
+      "maxMs": 1236.2,
+      "estFpsP50": 0.9
+    },
+    "1080p_full_station_P": {
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "vendor": "Google Inc. (Google)",
+      "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+      "canvasWidth": 1920,
+      "canvasHeight": 1080,
+      "hasTimerQuery": true,
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
+      "frames": 12,
+      "sampleDurationMs": 8506.9,
+      "syncMethod": "1x1 gl.readPixels barrier (honest software/GPU frame completion)",
+      "p50Ms": 709.1,
+      "p95Ms": 722,
+      "meanMs": 708.88,
+      "minMs": 691,
+      "maxMs": 734,
+      "estFpsP50": 1.41
+    },
+    "1080p_full_station_G_cleaned": {
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "vendor": "Google Inc. (Google)",
+      "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+      "canvasWidth": 1920,
+      "canvasHeight": 1080,
+      "hasTimerQuery": true,
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
+      "frames": 12,
+      "sampleDurationMs": 8851.5,
+      "syncMethod": "1x1 gl.readPixels barrier (honest software/GPU frame completion)",
+      "p50Ms": 729.1,
+      "p95Ms": 770.7,
+      "meanMs": 737.62,
+      "minMs": 706.2,
+      "maxMs": 780.5,
+      "estFpsP50": 1.37
     }
   }
 }
