@@ -1,0 +1,150 @@
+{
+  "version": "weathering_w2_v1",
+  "status": "FROZEN_FOR_HANDOFF",
+  "inputs": {
+    "repository": "https://github.com/nancun1145/starfire",
+    "parent_commit_plate_v1": "a042c28a0f746ebb1b6ecced053f133c31269795",
+    "reused_w1_commit": "9ec050f551b360ee30b1efaf32c5ddd48cbb5925",
+    "base_plate": {
+      "repo_rel_path": "exp_harbor_work_art/exchange/plate_v1/plate.png",
+      "sha256": "42f62933fa336d2147a976fc8428f71311ee354b55c40ee1385cf85736f65bfb",
+      "bundled_in_exchange": false,
+      "retrieval_note": "Read-only upstream plate at commit a042c28a0f746ebb1b6ecced053f133c31269795; verify SHA-256 before use."
+    }
+  },
+  "conventions": {
+    "camera": "Cam_E0_Work, 35mm lens, 36x20.25mm sensor, 1344x756, top-left pixel origin (0,0)",
+    "world_coordinates": "Blender Z-up right-handed meters; water plane Z = 0.0 m; stone quay & wood deck top Z = 1.50 m",
+    "color_space": "plate.png is sRGB IEC 61966-2-1; weathering compositing runs in Linear Rec.709; masks are Linear Non-sRGB straight-alpha RGBA8 with 8px RGB edge dilation into A==0",
+    "layer_order_slot": "Layer 0: plate.png (static) -> Layer 1: W2 Weathering Surface Layer -> Layer 2: [Reserved Dynamic Slot for E4/E5/E6, not composited here]",
+    "post_rain_vs_grime_separation": "Post-rain state (rain_wetness, dry_time_min) is strictly decoupled from W1 long_term_grime (fixed at 0.0 here); S0_off, S1_dry, and S4_dried all restore bit-identical plate.png"
+  },
+  "supported_scope": {
+    "included_surfaces": [
+      "stone_quay (135,522 px / 13.34%)",
+      "wood_jetty (22,085 px / 2.17%)"
+    ],
+    "lighting_context": "Post-rain clearing afternoon sun matching plate_v1/light.json",
+    "explicitly_excluded": [
+      "River water, reflections, ripples, and shoreline immersion (0 px modified)",
+      "Ships, workers, crates, dynamic cast shadows, E4/E5/E6 compositing",
+      "Full-screen rain streaks, fake mirror speculars, global weather relighting",
+      "Mooring bollard, lamp post, barrel, awning, amphorae, jetty piles, ropes, fascia, and grass tufts"
+    ]
+  },
+  "game_runtime_incremental_bytes": 242725,
+  "files_excluding_self": [
+    {
+      "path": "CHANNEL_SPEC.md",
+      "bytes": 3146,
+      "sha256": "4a9c83d26f66d1928bbc73f485dd445389bab204cec01da1469f4019ff574d88",
+      "scope": "transferable_rule_or_tool",
+      "game_runtime_required": false,
+      "purpose": "最少运行图通道表、色彩空间、预留图层槽位与图集零 Alpha/防串色规范"
+    },
+    {
+      "path": "REUSE_GUIDE.md",
+      "bytes": 3212,
+      "sha256": "c105f897c79ea66e5595223a54f65f77a5c9caa34d44342e65c29ac74187fa54",
+      "scope": "transferable_rule_or_tool",
+      "game_runtime_required": false,
+      "purpose": "石岸/木板最终建议、跨表面零代码复用清单与下一块地重标指南"
+    },
+    {
+      "path": "board2_w2_abc_stone_quay.png",
+      "bytes": 1179893,
+      "sha256": "82dfa2c49a05fd96343b37927a05318089b15dd0b8b525409bb01a4e42371d0a",
+      "scope": "review_comparison",
+      "game_runtime_required": false,
+      "purpose": "石岸同帧 A/B/C 等均值公平对照图"
+    },
+    {
+      "path": "board3_w2_abc_wood_jetty.png",
+      "bytes": 500831,
+      "sha256": "b7bc5ef5f60283be19e98dc1c5894ce20b36885d82c107bb0bf06842ee991a1a",
+      "scope": "review_comparison",
+      "game_runtime_required": false,
+      "purpose": "木栈桥同帧 A/B/C 等均值公平对照图"
+    },
+    {
+      "path": "exr_reader.py",
+      "bytes": 2535,
+      "sha256": "a0843ff622a95685d1dac90bed5656da742a5ca264efef4113d3671e54cd0db6",
+      "scope": "transferable_rule_or_tool",
+      "game_runtime_required": false,
+      "purpose": "零外部依赖纯 Python ZIP-EXR 浮点读取器（读取 depth_m.exr / normal_world.exr）"
+    },
+    {
+      "path": "generate_w2_surfaces.py",
+      "bytes": 22678,
+      "sha256": "858a47b8975d67ca1728f461f2d6e89a30ff4a9b4347f948b3144ae4445d49ee",
+      "scope": "transferable_rule_or_tool",
+      "game_runtime_required": false,
+      "purpose": "通用水平表面风化遮罩生成器（石岸与木栈桥共用，0 行材质特化分支）"
+    },
+    {
+      "path": "presets.json",
+      "bytes": 3167,
+      "sha256": "0900c0ed706ba7fe3ca58b0fc4f0b1e94cc49b20ffcf8f912bab4c8e1b141a5a",
+      "scope": "transferable_rule_or_tool",
+      "game_runtime_required": true,
+      "purpose": "5 组顺序无关确定性状态参数（全关/干燥/刚停雨/局部残湿/干透，长期沉积固定 0）"
+    },
+    {
+      "path": "stone_quay_mask_rgba.png",
+      "bytes": 187012,
+      "sha256": "5db569b5b939f3e9ea3a1c9427d59d3f2e1ee13d0565bf18c2cf987782baac0a",
+      "scope": "shot_specific_pixel_asset",
+      "game_runtime_required": true,
+      "purpose": "石岸最少单张线性 RGBA8 运行图（R积水/G排水距/B日照暴露/A可写，含 8px 扩边）"
+    },
+    {
+      "path": "stone_quay_protected_roi.png",
+      "bytes": 1708,
+      "sha256": "c2ddc5af8e08bc283170ab743a13de78a43d3f71538b1d97cbe5de78ae590aaf",
+      "scope": "shot_specific_pixel_asset",
+      "game_runtime_required": false,
+      "purpose": "石岸保护区二值真值图（水/柱/棚/罐/草，用于无损自动化回归）"
+    },
+    {
+      "path": "stone_quay_v1.json",
+      "bytes": 6711,
+      "sha256": "cedd197c8b1b3cbbb8ebb4f4906e4ec066790bb38c3af17200b64d3a398d3008",
+      "scope": "shot_specific_annotation",
+      "game_runtime_required": false,
+      "purpose": "前景石板岸路三层表面标注（石缝、低点、排水边、斜向阴影、草/道具保护与石材干燥参数）"
+    },
+    {
+      "path": "verify_w2_weathering.py",
+      "bytes": 21421,
+      "sha256": "ccee52bcccf0ff7a8aef1e6e42a9cf832cae60de171c467fd704b719cb32bda0",
+      "scope": "transferable_rule_or_tool",
+      "game_runtime_required": false,
+      "purpose": "线性光参考合成器与全套无损/分材质等均值/越界故障自动化测试"
+    },
+    {
+      "path": "wood_jetty_mask_rgba.png",
+      "bytes": 52546,
+      "sha256": "b7d59909b0c495af84da41be2ca72bec5dc931a436b95e6a5721c971da7eddbd",
+      "scope": "shot_specific_pixel_asset",
+      "game_runtime_required": true,
+      "purpose": "木栈桥最少单张线性 RGBA8 运行图（R积水/G排水距/B日照暴露/A可写，含 8px 扩边）"
+    },
+    {
+      "path": "wood_jetty_protected_roi.png",
+      "bytes": 1063,
+      "sha256": "ccd73f453642ed52a1292aa3cc52478aa3738b5fcf2074672ea9b3ed45f45d87",
+      "scope": "shot_specific_pixel_asset",
+      "game_runtime_required": false,
+      "purpose": "木栈桥保护区二值真值图（水/近远桩/桩绳/侧挡板，用于无损自动化回归）"
+    },
+    {
+      "path": "wood_jetty_v1.json",
+      "bytes": 4864,
+      "sha256": "0a010851cb9e1712b08329c24ab6efb6f9bcc4a7906a833a9cdfc64ec3075a9c",
+      "scope": "shot_specific_annotation",
+      "game_runtime_required": false,
+      "purpose": "木栈桥板面表面标注（复用同生成器零代码改动；板向缝、低点、排水边、桩影与木材干燥参数）"
+    }
+  ]
+}

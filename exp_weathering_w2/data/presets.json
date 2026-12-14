@@ -1,0 +1,67 @@
+{
+  "schema_version": "w2-presets-v1",
+  "description": "Order-independent deterministic post-rain presets for W2 foreground quay & jetty. Long-term deposition is cleanly separated from post-rain state and fixed at 0.0 here so S0_off, S1_dry, and S4_dried all return bit-identical plate.png.",
+  "long_term_grime_fixed": 0.0,
+  "presets": [
+    {
+      "id": "S0_off",
+      "label_zh": "0 · 全关（原画复原）",
+      "label_en": "0 · All Off (Bypass)",
+      "enabled": false,
+      "rain_wetness": 0.0,
+      "dry_time_min": 0.0,
+      "long_term_grime": 0.0,
+      "intent": "Complete bypass returning bit-identical plate.png (verified separately from A and S4_dried)."
+    },
+    {
+      "id": "S1_dry",
+      "label_zh": "1 · 干燥（雨前）",
+      "label_en": "1 · Dry (Pre-Rain)",
+      "enabled": true,
+      "rain_wetness": 0.0,
+      "dry_time_min": 0.0,
+      "long_term_grime": 0.0,
+      "intent": "Active shader with zero post-rain wetness and fixed grime=0; returns bit-identical plate.png."
+    },
+    {
+      "id": "S2_just_stopped",
+      "label_zh": "2 · 刚停雨（0 min）",
+      "label_en": "2 · Just Stopped (0 min)",
+      "enabled": true,
+      "rain_wetness": 1.0,
+      "dry_time_min": 0.0,
+      "long_term_grime": 0.0,
+      "intent": "Freshly rained stone quay & timber deck: full moisture across surfaces with deeper pooling in seams/depressions and faster shedding at curb/plank drainage edges."
+    },
+    {
+      "id": "S3_partial_damp",
+      "label_zh": "3 · 局部残湿（28 min）",
+      "label_en": "3 · Partial Damp (28 min)",
+      "enabled": true,
+      "rain_wetness": 1.0,
+      "dry_time_min": 28.0,
+      "long_term_grime": 0.0,
+      "intent": "Hero comparison state: sunlit raised flagstone crowns & sunlit plank centers have dried back to warm ochre, while stone seams, low-point puddles, oblique shaded slabs, and plank grooves stay distinctly damp."
+    },
+    {
+      "id": "S4_dried",
+      "label_zh": "4 · 干透（90 min）",
+      "label_en": "4 · Fully Dried (90 min)",
+      "enabled": true,
+      "rain_wetness": 1.0,
+      "dry_time_min": 90.0,
+      "long_term_grime": 0.0,
+      "intent": "Complete evaporation with fixed long_term_grime=0; returns bit-identical plate.png (0 max abs diff)."
+    }
+  ],
+  "demo_timeline": [
+    {"t_sec": 0.0,  "label": "1 干燥",     "enabled": true, "rain_wetness": 0.0, "dry_time_min": 0.0},
+    {"t_sec": 1.6,  "label": "1 干燥",     "enabled": true, "rain_wetness": 0.0, "dry_time_min": 0.0},
+    {"t_sec": 3.0,  "label": "2 刚停雨",   "enabled": true, "rain_wetness": 1.0, "dry_time_min": 0.0},
+    {"t_sec": 5.2,  "label": "2 刚停雨",   "enabled": true, "rain_wetness": 1.0, "dry_time_min": 0.0},
+    {"t_sec": 8.4,  "label": "3 局部残湿", "enabled": true, "rain_wetness": 1.0, "dry_time_min": 28.0},
+    {"t_sec": 11.4, "label": "3 局部残湿", "enabled": true, "rain_wetness": 1.0, "dry_time_min": 28.0},
+    {"t_sec": 14.4, "label": "4 干透",     "enabled": true, "rain_wetness": 1.0, "dry_time_min": 90.0},
+    {"t_sec": 16.0, "label": "4 干透",     "enabled": true, "rain_wetness": 1.0, "dry_time_min": 90.0}
+  ]
+}

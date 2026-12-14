@@ -1,0 +1,21 @@
+{
+  "state": "S3_partial_damp (28 min)",
+  "note": "No labels or overlays are drawn on blind_S3_01..03.png; do not treat author self-review as human blind test.",
+  "items": [
+    {
+      "file": "shots/blind_S3_01.png",
+      "version": "C",
+      "description": "Structural Wetting (Stone Quay + Wood Jetty, S3 28 min)"
+    },
+    {
+      "file": "shots/blind_S3_02.png",
+      "version": "A",
+      "description": "Original Static Base Plate (Unmodified plate.png)"
+    },
+    {
+      "file": "shots/blind_S3_03.png",
+      "version": "B",
+      "description": "Per-Material Equal-Mean-Luma Uniform Wetting (S3 28 min)"
+    }
+  ]
+}

@@ -1,0 +1,100 @@
+{
+  "schema_version": "w2-surface-v1",
+  "surface_id": "wood_jetty",
+  "label_zh": "临岸木栈桥板面（复用同套生成器）",
+  "material_type": "wood",
+  "source_plate": {
+    "repo_rel_path": "exp_harbor_work_art/exchange/plate_v1/plate.png",
+    "upstream_commit": "a042c28a0f746ebb1b6ecced053f133c31269795",
+    "sha256": "42f62933fa336d2147a976fc8428f71311ee354b55c40ee1385cf85736f65bfb",
+    "resolution": [1344, 756],
+    "camera_name": "Cam_E0_Work",
+    "w1_reused_commit": "9ec050f551b360ee30b1efaf32c5ddd48cbb5925"
+  },
+  "roi_xywh": [596, 350, 472, 128],
+  "layer_1_proxy_measurements": {
+    "base_id_codes": [3],
+    "exr_plane_normal_world": [0.0158, -0.0587, 0.9167],
+    "exr_plane_normal_std": [0.20429, 0.19468, 0.27638],
+    "depth_range_m": [22.63, 28.41],
+    "proxy_limitation_note": "E0_Jetty_Deck (id==3 / receiver_deck.png) models plank-level top facets at Z=1.50m, but lacks surface cup/wear sag, grain moisture retention, and subtle brushwork variance around ropes & plank butts."
+  },
+  "layer_2_inferred_micro_topography": {
+    "status": "INFERRED_FROM_PAINTING_AND_REUSED_GENERATOR",
+    "description": "Reuses generate_w2_surfaces.py with 0 code edits: 6 sparse transverse plank-direction corridors locked to painted plank gaps (seam_crevice_lock=0.78), 3 worn deck depressions, perimeter plank-end drainage edges, and pile/shore cast shadows.",
+    "seam_crevice_lock": 0.78,
+    "seam_polylines_px": [
+      {"id": "W_plank_1", "width_px": 14.0, "strength": 0.92, "points": [[690,358],[642,402]]},
+      {"id": "W_plank_2", "width_px": 15.0, "strength": 0.95, "points": [[750,365],[702,412]]},
+      {"id": "W_plank_3", "width_px": 15.0, "strength": 0.94, "points": [[814,373],[770,424]]},
+      {"id": "W_plank_4", "width_px": 15.0, "strength": 0.96, "points": [[882,381],[842,436]]},
+      {"id": "W_plank_5", "width_px": 15.0, "strength": 0.94, "points": [[952,390],[916,448]]},
+      {"id": "W_plank_6", "width_px": 14.0, "strength": 0.95, "points": [[1018,399],[988,460]]}
+    ],
+    "low_point_depressions": [
+      {"id": "wp_berth_landing", "xy": [682, 386], "rx": 38, "ry": 15, "angle_deg": 10, "strength": 0.90},
+      {"id": "wp_mid_plank_sag", "xy": [826, 405], "rx": 48, "ry": 17, "angle_deg": 10, "strength": 0.95},
+      {"id": "wp_shore_ramp",    "xy": [978, 430], "rx": 46, "ry": 17, "angle_deg": 11, "strength": 0.94}
+    ],
+    "drainage_edges_px": [
+      {"id": "berth_outer_edge", "drain_width_px": 10.0, "points": [[602,395],[673,355]]},
+      {"id": "far_water_edge",   "drain_width_px": 11.0, "points": [[673,355],[860,377],[1058,401]]},
+      {"id": "near_water_edge",  "drain_width_px": 11.0, "points": [[602,395],[790,424],[1050,471]]}
+    ],
+    "shadow_zones": [
+      {
+        "id": "shore_lamp_shadow_on_deck",
+        "source": "painted_cast_shadow_in_plate_png",
+        "penumbra_px": 6.0,
+        "exposure_floor": 0.18,
+        "polygon": [[974,418],[1054,432],[1050,470],[966,454]]
+      },
+      {
+        "id": "pile_shadows_on_deck",
+        "source": "painted_pile_cast_shadows",
+        "penumbra_px": 4.0,
+        "exposure_floor": 0.24,
+        "polygon": [[734,360],[782,366],[776,384],[730,378]]
+      },
+      {
+        "id": "pile5_shadow_on_deck",
+        "source": "painted_pile_cast_shadows",
+        "penumbra_px": 4.0,
+        "exposure_floor": 0.24,
+        "polygon": [[866,376],[916,382],[910,398],[862,392]]
+      }
+    ],
+    "use_upstream_static_shadow_mask": true,
+    "plate_crevice_weight": 0.78,
+    "edge_noise_amp": 0.14
+  },
+  "layer_3_manual_calibration": {
+    "calibration_method": "2x precision grid on plate.png intersected strictly with receiver_deck.png (id==3) and excluding water, near/far piles, rope coils, and side fascia.",
+    "bounds_polygon_px": [[599,394],[672,353],[1062,400],[1052,473]],
+    "use_proxy_id_intersection": true,
+    "proxy_id_expand_px": 0,
+    "exclude_upstream_masks": [
+      {"file": "water.png", "dilate_px": 1},
+      {"file": "occlusion/near_piles_mask.png", "dilate_px": 1},
+      {"file": "occlusion/far_piles_mask.png", "dilate_px": 1},
+      {"file": "occlusion/side_planks_fascia_mask.png", "dilate_px": 1},
+      {"file": "occlusion/occluder_props_mask.png", "dilate_px": 1}
+    ],
+    "protected_cutouts": [
+      {"id": "p0_rope_collar_safety", "category": "rope", "polygon": [[601,388],[625,388],[625,404],[601,404]]}
+    ]
+  },
+  "material_params": {
+    "description": "Weathered timber plank moisture optical & faster sunlit-plank drying curve (distinct from thick thermal-mass stone quay).",
+    "capacity_base": 0.20,
+    "capacity_retain_scale": 0.84,
+    "front_width": 0.24,
+    "evap_rate": 1.32,
+    "wet_darken_max": 0.56,
+    "puddle_extra_darken": 0.13,
+    "sat_boost": 0.34,
+    "capillary_rim_darken": 0.07,
+    "cool_sky_tint": [0.92, 0.94, 0.98],
+    "shadow_floor_guard": 0.58
+  }
+}

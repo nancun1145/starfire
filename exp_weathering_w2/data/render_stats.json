@@ -1,0 +1,14 @@
+{
+  "render_elapsed_ms": 134753.06,
+  "video_frames": 384,
+  "video_fps": 24,
+  "video_duration_sec": 16.0,
+  "outputs": {
+    "board1_w2_masks_stone_and_wood.png": 192888,
+    "board2_w2_abc_stone_quay.png": 1179893,
+    "board3_w2_abc_wood_jetty.png": 500831,
+    "board4_w2_water_fault_and_fix.png": 428927,
+    "w2_four_moments_clean_full.mp4": 1409109,
+    "w2_four_moments_BC_split.mp4": 1396624
+  }
+}

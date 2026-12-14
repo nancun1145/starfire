@@ -1,0 +1,345 @@
+{
+  "overall_pass": true,
+  "environment_and_backend": {
+    "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
+    "canvasIntrinsic": [
+      1344,
+      756
+    ],
+    "workbenchRenderingBackend": "HTML5 Canvas2D (CPU linear-light LUT compositing, headless SwiftShader/software display)",
+    "probeWebGLVendor": "Google Inc. (Google)",
+    "probeWebGLRenderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "realDeviceGpuFps": "UNTESTED (headless Linux VM without interactive client GPU)",
+    "browserVersion": "159.0.8154.6"
+  },
+  "performance_separated": {
+    "software_canvas2d_compositing_ms_median": 70.2,
+    "software_canvas2d_compositing_ms_max": 73.5,
+    "software_canvas2d_equiv_fps": 14.2,
+    "video_decode_cpu_ffmpeg": {
+      "w2_four_moments_clean_full.mp4": {
+        "exists": true,
+        "decode_ok": true,
+        "width": 1344,
+        "height": 756,
+        "frames": 384,
+        "duration_s": 16.0,
+        "total_decode_ms": 835.88,
+        "decode_fps_cpu": 459.4
+      },
+      "w2_four_moments_BC_split.mp4": {
+        "exists": true,
+        "decode_ok": true,
+        "width": 1488,
+        "height": 408,
+        "frames": 384,
+        "duration_s": 16.0,
+        "total_decode_ms": 708.02,
+        "decode_fps_cpu": 542.4
+      }
+    },
+    "real_device_gpu_fps": "UNTESTED (no client GPU/mobile device attached)"
+  },
+  "console_errors": [],
+  "page_errors": [],
+  "browser_checks": {
+    "order_identical": true,
+    "s0_off_identical_to_A": true,
+    "s1_dry_identical_to_A": true,
+    "s4_dried_identical_to_A": true,
+    "max_stone_b_vs_c_err_255": 0.0095,
+    "max_wood_b_vs_c_err_255": 0.0105,
+    "max_protected_changed_px": 0,
+    "max_water_changed_px": 0,
+    "fault_mode_water_leak_caught_px": 3146
+  },
+  "captures": {
+    "qa_720p_full_S3_B.png": {
+      "viewport": [
+        1280,
+        720
+      ],
+      "bytes": 942172,
+      "telemetry": {
+        "stone": {
+          "deltaC": -18.21625188732945,
+          "deltaB": -18.221692970156795,
+          "errBC": 0.005441082827346122,
+          "protChanged": 0,
+          "waterChanged": 0
+        },
+        "wood": {
+          "deltaC": -15.28024202852255,
+          "deltaB": -15.275675743709101,
+          "errBC": 0.0045662848134497835,
+          "protChanged": 0,
+          "waterChanged": 0
+        },
+        "fault": null,
+        "totalProtChanged": 0,
+        "totalWaterChanged": 0,
+        "frameMs": 146.10000000149012,
+        "layerPipeline": {
+          "layer0_static_plate": "exp_harbor_work_art/exchange/plate_v1/plate.png",
+          "layer1_weathering_surfaces": [
+            "stone_quay",
+            "wood_jetty"
+          ],
+          "layer2_dynamic_slot_reserved": null
+        }
+      }
+    },
+    "qa_720p_full_S3_C.png": {
+      "viewport": [
+        1280,
+        720
+      ],
+      "bytes": 954446,
+      "telemetry": {
+        "stone": {
+          "deltaC": -18.21625188732945,
+          "deltaB": -18.221692970156795,
+          "errBC": 0.005441082827346122,
+          "protChanged": 0,
+          "waterChanged": 0
+        },
+        "wood": {
+          "deltaC": -15.28024202852255,
+          "deltaB": -15.275675743709101,
+          "errBC": 0.0045662848134497835,
+          "protChanged": 0,
+          "waterChanged": 0
+        },
+        "fault": null,
+        "totalProtChanged": 0,
+        "totalWaterChanged": 0,
+        "frameMs": 196.70000000298023,
+        "layerPipeline": {
+          "layer0_static_plate": "exp_harbor_work_art/exchange/plate_v1/plate.png",
+          "layer1_weathering_surfaces": [
+            "stone_quay",
+            "wood_jetty"
+          ],
+          "layer2_dynamic_slot_reserved": null
+        }
+      }
+    },
+    "qa_native_1344x756_S3_C.png": {
+      "viewport": [
+        1344,
+        756
+      ],
+      "bytes": 1594463,
+      "telemetry": {
+        "stone": {
+          "deltaC": -18.21625188732945,
+          "deltaB": -18.221692970156795,
+          "errBC": 0.005441082827346122,
+          "protChanged": 0,
+          "waterChanged": 0
+        },
+        "wood": {
+          "deltaC": -15.28024202852255,
+          "deltaB": -15.275675743709101,
+          "errBC": 0.0045662848134497835,
+          "protChanged": 0,
+          "waterChanged": 0
+        },
+        "fault": null,
+        "totalProtChanged": 0,
+        "totalWaterChanged": 0,
+        "frameMs": 131.69999999925494,
+        "layerPipeline": {
+          "layer0_static_plate": "exp_harbor_work_art/exchange/plate_v1/plate.png",
+          "layer1_weathering_surfaces": [
+            "stone_quay",
+            "wood_jetty"
+          ],
+          "layer2_dynamic_slot_reserved": null
+        }
+      }
+    },
+    "qa_1080p_full_S3_B.png": {
+      "viewport": [
+        1920,
+        1080
+      ],
+      "bytes": 1778266,
+      "telemetry": {
+        "stone": {
+          "deltaC": -18.21625188732945,
+          "deltaB": -18.221692970156795,
+          "errBC": 0.005441082827346122,
+          "protChanged": 0,
+          "waterChanged": 0
+        },
+        "wood": {
+          "deltaC": -15.28024202852255,
+          "deltaB": -15.275675743709101,
+          "errBC": 0.0045662848134497835,
+          "protChanged": 0,
+          "waterChanged": 0
+        },
+        "fault": null,
+        "totalProtChanged": 0,
+        "totalWaterChanged": 0,
+        "frameMs": 118.69999999925494,
+        "layerPipeline": {
+          "layer0_static_plate": "exp_harbor_work_art/exchange/plate_v1/plate.png",
+          "layer1_weathering_surfaces": [
+            "stone_quay",
+            "wood_jetty"
+          ],
+          "layer2_dynamic_slot_reserved": null
+        }
+      }
+    },
+    "qa_1080p_full_S3_C.png": {
+      "viewport": [
+        1920,
+        1080
+      ],
+      "bytes": 1804452,
+      "telemetry": {
+        "stone": {
+          "deltaC": -18.21625188732945,
+          "deltaB": -18.221692970156795,
+          "errBC": 0.005441082827346122,
+          "protChanged": 0,
+          "waterChanged": 0
+        },
+        "wood": {
+          "deltaC": -15.28024202852255,
+          "deltaB": -15.275675743709101,
+          "errBC": 0.0045662848134497835,
+          "protChanged": 0,
+          "waterChanged": 0
+        },
+        "fault": null,
+        "totalProtChanged": 0,
+        "totalWaterChanged": 0,
+        "frameMs": 120.69999999925494,
+        "layerPipeline": {
+          "layer0_static_plate": "exp_harbor_work_art/exchange/plate_v1/plate.png",
+          "layer1_weathering_surfaces": [
+            "stone_quay",
+            "wood_jetty"
+          ],
+          "layer2_dynamic_slot_reserved": null
+        }
+      }
+    },
+    "qa_1080p_stone_zoom_S3_C.png": {
+      "viewport": [
+        1920,
+        1080
+      ],
+      "bytes": 556948,
+      "telemetry": {
+        "stone": {
+          "deltaC": -18.21625188732945,
+          "deltaB": -18.221692970156795,
+          "errBC": 0.005441082827346122,
+          "protChanged": 0,
+          "waterChanged": 0
+        },
+        "wood": {
+          "deltaC": -15.28024202852255,
+          "deltaB": -15.275675743709101,
+          "errBC": 0.0045662848134497835,
+          "protChanged": 0,
+          "waterChanged": 0
+        },
+        "fault": null,
+        "totalProtChanged": 0,
+        "totalWaterChanged": 0,
+        "frameMs": 134.80000000074506,
+        "layerPipeline": {
+          "layer0_static_plate": "exp_harbor_work_art/exchange/plate_v1/plate.png",
+          "layer1_weathering_surfaces": [
+            "stone_quay",
+            "wood_jetty"
+          ],
+          "layer2_dynamic_slot_reserved": null
+        }
+      }
+    },
+    "qa_1080p_wood_zoom_S3_C.png": {
+      "viewport": [
+        1920,
+        1080
+      ],
+      "bytes": 297428,
+      "telemetry": {
+        "stone": {
+          "deltaC": -18.21625188732945,
+          "deltaB": -18.221692970156795,
+          "errBC": 0.005441082827346122,
+          "protChanged": 0,
+          "waterChanged": 0
+        },
+        "wood": {
+          "deltaC": -15.28024202852255,
+          "deltaB": -15.275675743709101,
+          "errBC": 0.0045662848134497835,
+          "protChanged": 0,
+          "waterChanged": 0
+        },
+        "fault": null,
+        "totalProtChanged": 0,
+        "totalWaterChanged": 0,
+        "frameMs": 61,
+        "layerPipeline": {
+          "layer0_static_plate": "exp_harbor_work_art/exchange/plate_v1/plate.png",
+          "layer1_weathering_surfaces": [
+            "stone_quay",
+            "wood_jetty"
+          ],
+          "layer2_dynamic_slot_reserved": null
+        }
+      }
+    },
+    "qa_1080p_fault_water_leak.png": {
+      "viewport": [
+        1920,
+        1080
+      ],
+      "bytes": 503433,
+      "telemetry": {
+        "stone": {
+          "deltaC": -28.51697184922439,
+          "deltaB": -28.507487157835087,
+          "errBC": 0.009484691389303634,
+          "protChanged": 0,
+          "waterChanged": 0
+        },
+        "wood": {
+          "deltaC": 0,
+          "deltaB": 0,
+          "errBC": 0,
+          "protChanged": 0,
+          "waterChanged": 0
+        },
+        "fault": {
+          "deltaC": -28.703836140586304,
+          "deltaB": -28.703836140586304,
+          "errBC": 0,
+          "protChanged": 3225,
+          "waterChanged": 3146
+        },
+        "totalProtChanged": 3225,
+        "totalWaterChanged": 3146,
+        "frameMs": 120.09999999776483,
+        "layerPipeline": {
+          "layer0_static_plate": "exp_harbor_work_art/exchange/plate_v1/plate.png",
+          "layer1_weathering_surfaces": [
+            "stone_quay",
+            "wood_jetty"
+          ],
+          "layer2_dynamic_slot_reserved": null
+        }
+      }
+    }
+  },
+  "qa_elapsed_ms": 15594.53
+}

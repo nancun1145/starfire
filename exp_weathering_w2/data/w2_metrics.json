@@ -1,0 +1,329 @@
+{
+  "overall_pass": true,
+  "active_surfaces": [
+    "stone_quay",
+    "wood_jetty"
+  ],
+  "total_writable_pixels": 157607,
+  "total_writable_pct_of_frame": 15.512,
+  "gates": {
+    "s0_all_off_lossless_exact": true,
+    "s1_dry_lossless_exact": true,
+    "s4_dried_lossless_exact": true,
+    "protected_and_water_zero_diff_all_states": true,
+    "order_independence_bit_exact": true,
+    "per_material_B_vs_C_mean_luma_err_lt_0_05": true,
+    "sunlit_crowns_dry_faster_than_seams_and_shadows": true,
+    "intentional_water_leak_fault_detected": true
+  },
+  "zero_diff_restoration_checks": {
+    "S0_off": {
+      "max_abs_diff_vs_A": 0,
+      "changed_px_vs_A": 0
+    },
+    "S1_dry": {
+      "max_abs_diff_vs_A": 0,
+      "changed_px_vs_A": 0
+    },
+    "S4_dried": {
+      "max_abs_diff_vs_A": 0,
+      "changed_px_vs_A": 0
+    }
+  },
+  "order_independence_max_diff": 0,
+  "max_per_material_b_vs_c_luma_err_255": 0.0145,
+  "full_frame_compositing_ms_python": {
+    "mean": 55.38,
+    "max": 114.5
+  },
+  "physics_per_surface": {
+    "stone_quay": {
+      "s3_sunlit_crown_darkening_255": 0.452,
+      "s3_sunlit_seam_puddle_darkening_255": 40.492,
+      "s3_shaded_zone_darkening_255": 22.181,
+      "seam_to_crown_contrast_ratio": 89.64,
+      "shade_to_crown_contrast_ratio": 49.1
+    },
+    "wood_jetty": {
+      "s3_sunlit_crown_darkening_255": 0.001,
+      "s3_sunlit_seam_puddle_darkening_255": 38.535,
+      "s3_shaded_zone_darkening_255": 28.819,
+      "seam_to_crown_contrast_ratio": 770.71,
+      "shade_to_crown_contrast_ratio": 576.38
+    }
+  },
+  "intentional_water_leak_fault": {
+    "fault_mask_file": "layers/fault_water_leak_stone_quay_rgba.png",
+    "detected": true,
+    "leaked_river_water_pixels": 3146,
+    "max_rgb_diff_in_river_255": 85,
+    "leak_bbox_full_xyxy": [
+      808,
+      574,
+      910,
+      624
+    ]
+  },
+  "per_state": {
+    "S0_off": {
+      "telemetry_C": {
+        "stone_quay": {
+          "mean_luma_srgb_writable": 117.0829,
+          "mean_delta_luma_255": 0.0,
+          "mean_W": 0.0,
+          "b_vs_c_mean_luma_err_255": 0.0
+        },
+        "wood_jetty": {
+          "mean_luma_srgb_writable": 137.5689,
+          "mean_delta_luma_255": 0.0,
+          "mean_W": 0.0,
+          "b_vs_c_mean_luma_err_255": 0.0
+        }
+      },
+      "telemetry_B": {
+        "stone_quay": {
+          "mean_luma_srgb_writable": 117.0829,
+          "mean_delta_luma_255": 0.0,
+          "mean_W": 0.0,
+          "b_vs_c_mean_luma_err_255": 0.0
+        },
+        "wood_jetty": {
+          "mean_luma_srgb_writable": 137.5689,
+          "mean_delta_luma_255": 0.0,
+          "mean_W": 0.0,
+          "b_vs_c_mean_luma_err_255": 0.0
+        }
+      },
+      "protected_changed_px_C": 0,
+      "protected_changed_px_B": 0,
+      "water_changed_px_C": 0,
+      "per_surface_diffs": {
+        "stone_quay": {
+          "mean_abs_C_vs_A_255": 0.0,
+          "p95_abs_C_vs_A_255": 0.0,
+          "mean_abs_C_vs_B_255": 0.0,
+          "p95_abs_C_vs_B_255": 0.0
+        },
+        "wood_jetty": {
+          "mean_abs_C_vs_A_255": 0.0,
+          "p95_abs_C_vs_A_255": 0.0,
+          "mean_abs_C_vs_B_255": 0.0,
+          "p95_abs_C_vs_B_255": 0.0
+        }
+      }
+    },
+    "S1_dry": {
+      "telemetry_C": {
+        "stone_quay": {
+          "mean_luma_srgb_writable": 117.0829,
+          "mean_delta_luma_255": 0.0,
+          "mean_W": 0.0,
+          "b_vs_c_mean_luma_err_255": 0.0
+        },
+        "wood_jetty": {
+          "mean_luma_srgb_writable": 137.5689,
+          "mean_delta_luma_255": 0.0,
+          "mean_W": 0.0,
+          "b_vs_c_mean_luma_err_255": 0.0
+        }
+      },
+      "telemetry_B": {
+        "stone_quay": {
+          "mean_luma_srgb_writable": 117.0829,
+          "mean_delta_luma_255": 0.0,
+          "mean_W": 0.0,
+          "b_vs_c_mean_luma_err_255": 0.0
+        },
+        "wood_jetty": {
+          "mean_luma_srgb_writable": 137.5689,
+          "mean_delta_luma_255": 0.0,
+          "mean_W": 0.0,
+          "b_vs_c_mean_luma_err_255": 0.0
+        }
+      },
+      "protected_changed_px_C": 0,
+      "protected_changed_px_B": 0,
+      "water_changed_px_C": 0,
+      "per_surface_diffs": {
+        "stone_quay": {
+          "mean_abs_C_vs_A_255": 0.0,
+          "p95_abs_C_vs_A_255": 0.0,
+          "mean_abs_C_vs_B_255": 0.0,
+          "p95_abs_C_vs_B_255": 0.0
+        },
+        "wood_jetty": {
+          "mean_abs_C_vs_A_255": 0.0,
+          "p95_abs_C_vs_A_255": 0.0,
+          "mean_abs_C_vs_B_255": 0.0,
+          "p95_abs_C_vs_B_255": 0.0
+        }
+      }
+    },
+    "S2_just_stopped": {
+      "telemetry_C": {
+        "stone_quay": {
+          "mean_luma_srgb_writable": 88.5704,
+          "mean_delta_luma_255": -28.5125,
+          "mean_W": 0.6576,
+          "dry_pct_of_writable": 0.0,
+          "damp_pct_of_writable": 22.49,
+          "puddle_pct_of_writable": 77.51
+        },
+        "wood_jetty": {
+          "mean_luma_srgb_writable": 105.6192,
+          "mean_delta_luma_255": -31.9496,
+          "mean_W": 0.6491,
+          "dry_pct_of_writable": 0.0,
+          "damp_pct_of_writable": 21.2,
+          "puddle_pct_of_writable": 78.8
+        }
+      },
+      "telemetry_B": {
+        "stone_quay": {
+          "mean_luma_srgb_writable": 88.5754,
+          "mean_delta_luma_255": -28.5075,
+          "b_vs_c_mean_luma_err_255": 0.005,
+          "uniform_rgb_ratio": [
+            0.5823,
+            0.55,
+            0.4198
+          ]
+        },
+        "wood_jetty": {
+          "mean_luma_srgb_writable": 105.6338,
+          "mean_delta_luma_255": -31.9351,
+          "b_vs_c_mean_luma_err_255": 0.0145,
+          "uniform_rgb_ratio": [
+            0.6221,
+            0.5622,
+            0.3469
+          ]
+        }
+      },
+      "protected_changed_px_C": 0,
+      "protected_changed_px_B": 0,
+      "water_changed_px_C": 0,
+      "per_surface_diffs": {
+        "stone_quay": {
+          "mean_abs_C_vs_A_255": 28.446,
+          "p95_abs_C_vs_A_255": 47.0,
+          "mean_abs_C_vs_B_255": 5.506,
+          "p95_abs_C_vs_B_255": 15.667
+        },
+        "wood_jetty": {
+          "mean_abs_C_vs_A_255": 33.538,
+          "p95_abs_C_vs_A_255": 48.667,
+          "mean_abs_C_vs_B_255": 6.902,
+          "p95_abs_C_vs_B_255": 16.333
+        }
+      }
+    },
+    "S3_partial_damp": {
+      "telemetry_C": {
+        "stone_quay": {
+          "mean_luma_srgb_writable": 98.8707,
+          "mean_delta_luma_255": -18.2122,
+          "mean_W": 0.4659,
+          "dry_pct_of_writable": 29.81,
+          "damp_pct_of_writable": 14.69,
+          "puddle_pct_of_writable": 55.5
+        },
+        "wood_jetty": {
+          "mean_luma_srgb_writable": 122.2895,
+          "mean_delta_luma_255": -15.2794,
+          "mean_W": 0.3102,
+          "dry_pct_of_writable": 47.84,
+          "damp_pct_of_writable": 19.81,
+          "puddle_pct_of_writable": 32.35
+        }
+      },
+      "telemetry_B": {
+        "stone_quay": {
+          "mean_luma_srgb_writable": 98.8716,
+          "mean_delta_luma_255": -18.2113,
+          "b_vs_c_mean_luma_err_255": 0.0009,
+          "uniform_rgb_ratio": [
+            0.7082,
+            0.6959,
+            0.6312
+          ]
+        },
+        "wood_jetty": {
+          "mean_luma_srgb_writable": 122.2859,
+          "mean_delta_luma_255": -15.283,
+          "b_vs_c_mean_luma_err_255": 0.0036,
+          "uniform_rgb_ratio": [
+            0.7911,
+            0.7736,
+            0.7016
+          ]
+        }
+      },
+      "protected_changed_px_C": 0,
+      "protected_changed_px_B": 0,
+      "water_changed_px_C": 0,
+      "per_surface_diffs": {
+        "stone_quay": {
+          "mean_abs_C_vs_A_255": 18.02,
+          "p95_abs_C_vs_A_255": 47.0,
+          "mean_abs_C_vs_B_255": 14.069,
+          "p95_abs_C_vs_B_255": 28.333
+        },
+        "wood_jetty": {
+          "mean_abs_C_vs_A_255": 15.786,
+          "p95_abs_C_vs_A_255": 48.333,
+          "mean_abs_C_vs_B_255": 17.023,
+          "p95_abs_C_vs_B_255": 33.0
+        }
+      }
+    },
+    "S4_dried": {
+      "telemetry_C": {
+        "stone_quay": {
+          "mean_luma_srgb_writable": 117.0829,
+          "mean_delta_luma_255": 0.0,
+          "mean_W": 0.0,
+          "b_vs_c_mean_luma_err_255": 0.0
+        },
+        "wood_jetty": {
+          "mean_luma_srgb_writable": 137.5689,
+          "mean_delta_luma_255": 0.0,
+          "mean_W": 0.0,
+          "b_vs_c_mean_luma_err_255": 0.0
+        }
+      },
+      "telemetry_B": {
+        "stone_quay": {
+          "mean_luma_srgb_writable": 117.0829,
+          "mean_delta_luma_255": 0.0,
+          "mean_W": 0.0,
+          "b_vs_c_mean_luma_err_255": 0.0
+        },
+        "wood_jetty": {
+          "mean_luma_srgb_writable": 137.5689,
+          "mean_delta_luma_255": 0.0,
+          "mean_W": 0.0,
+          "b_vs_c_mean_luma_err_255": 0.0
+        }
+      },
+      "protected_changed_px_C": 0,
+      "protected_changed_px_B": 0,
+      "water_changed_px_C": 0,
+      "per_surface_diffs": {
+        "stone_quay": {
+          "mean_abs_C_vs_A_255": 0.0,
+          "p95_abs_C_vs_A_255": 0.0,
+          "mean_abs_C_vs_B_255": 0.0,
+          "p95_abs_C_vs_B_255": 0.0
+        },
+        "wood_jetty": {
+          "mean_abs_C_vs_A_255": 0.0,
+          "p95_abs_C_vs_A_255": 0.0,
+          "mean_abs_C_vs_B_255": 0.0,
+          "p95_abs_C_vs_B_255": 0.0
+        }
+      }
+    }
+  },
+  "verify_elapsed_ms": 5204.26
+}

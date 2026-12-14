@@ -1,0 +1,86 @@
+{
+  "stone_quay": {
+    "surface_id": "stone_quay",
+    "material_type": "stone",
+    "base_plate_sha256": "42f62933fa336d2147a976fc8428f71311ee354b55c40ee1385cf85736f65bfb",
+    "roi_xywh": [
+      760,
+      404,
+      584,
+      352
+    ],
+    "writable_pixels": 135522,
+    "writable_pct_of_frame": 13.338,
+    "protected_overlap_pixels": 0,
+    "water_overlap_pixels": 0,
+    "naive_proxy_in_bounds_leaked_protected_px": 2323,
+    "mask_file": "layers/stone_quay_mask_rgba.png",
+    "mask_bytes": 187012,
+    "edge_dilation_iterations": 8,
+    "exr_verified_depth_m": [
+      15.18,
+      25.23
+    ],
+    "exr_verified_normal_z_std": 0.0,
+    "channel_means_writable": {
+      "R_ponding": 0.3691,
+      "G_edge_drainage": 0.969,
+      "B_sun_exposure": 0.6481
+    },
+    "annotation_counts": {
+      "bounds_vertices": 16,
+      "seam_polylines": 7,
+      "seam_vertices": 43,
+      "low_point_depressions": 4,
+      "drainage_vertices": 11,
+      "shadow_polygons": 3,
+      "manual_protected_cutouts": 7
+    },
+    "fault_injection": {
+      "file": "layers/fault_water_leak_stone_quay_rgba.png",
+      "injected_water_pixels": 3146,
+      "injected_total_protected_pixels": 3225
+    },
+    "generation_time_ms": 2566.47
+  },
+  "wood_jetty": {
+    "surface_id": "wood_jetty",
+    "material_type": "wood",
+    "base_plate_sha256": "42f62933fa336d2147a976fc8428f71311ee354b55c40ee1385cf85736f65bfb",
+    "roi_xywh": [
+      596,
+      350,
+      472,
+      128
+    ],
+    "writable_pixels": 22085,
+    "writable_pct_of_frame": 2.174,
+    "protected_overlap_pixels": 0,
+    "water_overlap_pixels": 0,
+    "naive_proxy_in_bounds_leaked_protected_px": 1475,
+    "mask_file": "layers/wood_jetty_mask_rgba.png",
+    "mask_bytes": 52546,
+    "edge_dilation_iterations": 8,
+    "exr_verified_depth_m": [
+      22.67,
+      28.33
+    ],
+    "exr_verified_normal_z_std": 0.23857,
+    "channel_means_writable": {
+      "R_ponding": 0.4431,
+      "G_edge_drainage": 0.8478,
+      "B_sun_exposure": 0.8295
+    },
+    "annotation_counts": {
+      "bounds_vertices": 4,
+      "seam_polylines": 6,
+      "seam_vertices": 12,
+      "low_point_depressions": 3,
+      "drainage_vertices": 8,
+      "shadow_polygons": 3,
+      "manual_protected_cutouts": 1
+    },
+    "fault_injection": null,
+    "generation_time_ms": 630.71
+  }
+}
