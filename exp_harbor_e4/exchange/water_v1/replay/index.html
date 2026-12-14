@@ -1,0 +1,1083 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>《星火》E4 河港船体与水面接触审片页（单层线性合成 · 可独立关层）</title>
+<style>
+  :root {
+    --bg: #0c1118;
+    --panel: #131b26;
+    --panel2: #182332;
+    --border: #2a3a4f;
+    --text: #e6eef8;
+    --muted: #93a7be;
+    --accent: #4ec6ff;
+    --ok: #3ad189;
+    --warn: #f5b841;
+    --bad: #f05a5a;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; background: var(--bg); color: var(--text);
+    font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    font-size: 13px; overflow-x: hidden;
+  }
+  body.pure-mode .chrome { display: none !important; }
+  body.pure-mode .layout { grid-template-columns: 1fr; padding: 0; max-width: 100vw; }
+  body.pure-mode #stageWrap { max-width: 100vw; height: 100vh; padding: 0; border: none; border-radius: 0; background: #000; }
+  body.pure-mode #stageInner { max-width: 100vw; max-height: 100vh; }
+
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 8px 14px; background: var(--panel); border-bottom: 1px solid var(--border);
+    flex-wrap: wrap;
+  }
+  .title-block { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .title-block h1 { margin: 0; font-size: 15px; font-weight: 700; letter-spacing: 0.2px; }
+  .badge {
+    display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px;
+    border-radius: 999px; font-size: 11px; font-weight: 600;
+    background: #1d2b3e; color: #b7d3f2; border: 1px solid #304764;
+  }
+  .badge.ok { background: #123626; color: #7ef2ba; border-color: #216e4b; }
+  .badge.warn { background: #3b2d10; color: #ffd97d; border-color: #7c5c17; }
+  .badge.bad { background: #3e1518; color: #ff9c9c; border-color: #842930; }
+
+  .layout {
+    display: grid; grid-template-columns: minmax(0, 1fr) 348px; gap: 10px;
+    padding: 10px 14px 16px; max-width: 1780px; margin: 0 auto;
+  }
+  @media (max-width: 1180px) {
+    .layout { grid-template-columns: 1fr; }
+  }
+
+  #stageWrap {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    background: #080c12; border: 1px solid var(--border); border-radius: 8px; padding: 8px;
+  }
+  #stageInner {
+    position: relative; width: 100%; max-width: 1344px; aspect-ratio: 16 / 9;
+    background: #06090e; border-radius: 4px; overflow: hidden; user-select: none;
+  }
+  canvas#mainCanvas { width: 100%; height: 100%; display: block; image-rendering: auto; }
+
+  #wipeLine {
+    position: absolute; top: 0; bottom: 0; width: 2px; background: #4ec6ff;
+    box-shadow: 0 0 8px rgba(78, 198, 255, 0.85); cursor: ew-resize;
+    display: none; z-index: 12;
+  }
+  #wipeHandle {
+    position: absolute; top: 50%; left: -14px; width: 30px; height: 30px;
+    margin-top: -15px; border-radius: 50%; background: #0e1a28;
+    border: 2px solid #4ec6ff; color: #e6f4ff; display: flex;
+    align-items: center; justify-content: center; font-size: 11px; font-weight: 700;
+  }
+  .wipe-tag {
+    position: absolute; top: 10px; padding: 3px 8px; border-radius: 4px;
+    background: rgba(8, 14, 22, 0.84); color: #e9f2ff; font-size: 11px; font-weight: 600;
+    pointer-events: none; display: none; z-index: 11; border: 1px solid rgba(78, 198, 255, 0.45);
+  }
+  #wipeTagL { left: 10px; }
+  #wipeTagR { right: 10px; }
+
+  #blockedOverlay {
+    position: absolute; inset: 0; background: rgba(11, 15, 22, 0.96);
+    display: none; flex-direction: column; align-items: center; justify-content: center;
+    padding: 28px; text-align: center; z-index: 20;
+  }
+  #blockedOverlay h2 { margin: 0 0 8px; color: #ff8e8e; font-size: 18px; }
+  #blockedOverlay p { margin: 4px 0; max-width: 660px; color: #d7e2f0; line-height: 1.55; }
+  #blockedOverlay .code-box {
+    margin-top: 10px; padding: 8px 12px; border-radius: 6px; background: #141c28;
+    border: 1px solid #3c2a30; color: #ffc6c6; font-family: monospace; font-size: 12px;
+  }
+
+  .timeline-bar {
+    width: 100%; max-width: 1344px; margin-top: 8px; padding: 8px 10px;
+    background: var(--panel); border: 1px solid var(--border); border-radius: 6px;
+    display: flex; flex-direction: column; gap: 7px;
+  }
+  .row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  button, select {
+    background: var(--panel2); color: var(--text); border: 1px solid var(--border);
+    border-radius: 5px; padding: 4px 8px; font-size: 12px; cursor: pointer;
+  }
+  button:hover, select:hover { border-color: var(--accent); }
+  button.active { background: #1d4466; border-color: var(--accent); color: #fff; font-weight: 600; }
+  button.ok-btn.active { background: #175237; border-color: var(--ok); color: #eafff4; }
+  button.danger.active { background: #5c1c24; border-color: #f05a5a; color: #ffdede; }
+  input[type="range"] { flex: 1; min-width: 150px; accent-color: var(--accent); }
+
+  .sidebar { display: flex; flex-direction: column; gap: 8px; }
+  .card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 9px 11px;
+  }
+  .card h3 {
+    margin: 0 0 7px; font-size: 12px; letter-spacing: 0.3px;
+    color: var(--accent); display: flex; justify-content: space-between; align-items: center;
+  }
+  .toggle-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+  .chk {
+    display: flex; align-items: center; gap: 6px; padding: 4px 6px;
+    background: var(--panel2); border: 1px solid #263549; border-radius: 4px; cursor: pointer;
+    font-size: 12px;
+  }
+  .chk input { margin: 0; accent-color: var(--accent); }
+  .kv { display: grid; grid-template-columns: 118px 1fr; gap: 4px 6px; font-size: 11.5px; }
+  .kv .k { color: var(--muted); }
+  .kv .v { color: var(--text); font-family: ui-monospace, SFMono-Regular, monospace; word-break: break-all; }
+  .notice {
+    padding: 6px 8px; border-radius: 5px; font-size: 11.5px; line-height: 1.45;
+    background: #142233; border: 1px solid #26425f; color: #cfe6ff; margin-top: 6px;
+  }
+  .notice.warn { background: #2c210e; border-color: #6b4e18; color: #ffe29f; }
+  .notice.bad { background: #301317; border-color: #7d252e; color: #ffc1c1; }
+</style>
+</head>
+<body>
+<div class="topbar chrome">
+  <div class="title-block">
+    <h1>《星火》E4 船体与水面接触审片台 · 基线 E3 A_T3 + 单层独立水接触 RGBA</h1>
+    <span id="badgeGate" class="badge ok">初始化中...</span>
+    <span id="badgeMode" class="badge ok">推荐: V2 反射+吃水暗化 (仅增1层)</span>
+    <span id="badgeReadonly" class="badge ok">只读门控 · simDispatch=0</span>
+  </div>
+  <div class="row">
+    <button id="btnPure" title="按 F 切换纯净全屏视图">纯净视图 (F)</button>
+    <button id="btnReset">复位 f036</button>
+  </div>
+</div>
+
+<div class="layout">
+  <div id="stageCol">
+    <div id="stageWrap">
+      <div id="stageInner">
+        <canvas id="mainCanvas" width="1344" height="756"></canvas>
+        <div id="wipeTagL" class="wipe-tag">左: V0 (E3 A_T3 原版)</div>
+        <div id="wipeTagR" class="wipe-tag">右: V2 (反射+吃水暗化)</div>
+        <div id="wipeLine"><div id="wipeHandle">⇄</div></div>
+        <div id="blockedOverlay">
+          <h2 id="blkTitle">禁止装卸 / 样本被拒</h2>
+          <p id="blkReason"></p>
+          <div id="blkMeta" class="code-box"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="timeline-bar chrome">
+      <div class="row">
+        <button id="btnPlay">暂停 (Space)</button>
+        <button id="btnPrev">◀ -1f</button>
+        <button id="btnNext">+1f ▶</button>
+        <input id="sliderFrame" type="range" min="0" max="239" value="91" />
+        <span id="lblFrame" style="min-width:165px;font-family:monospace;font-size:12px;">f091 / 239 (3.79s)</span>
+      </div>
+      <div class="row">
+        <span style="color:var(--muted);font-size:11.5px;">播放区间:</span>
+        <button class="range-btn" data-range="clip1">短段1·靠岸减速 (f036–095)</button>
+        <button class="range-btn" data-range="clip2">短段2·泊定装卸 (f115–174)</button>
+        <button class="range-btn active" data-range="full">全10秒 (f000–239)</button>
+      </div>
+      <div class="row">
+        <span style="color:var(--muted);font-size:11.5px;">关键帧:</span>
+        <button class="kf-btn" data-f="0">f000 进港</button>
+        <button class="kf-btn" data-f="36">f036 0.67m/s</button>
+        <button class="kf-btn" data-f="60">f060 减速</button>
+        <button class="kf-btn" data-f="80">f080 近桩</button>
+        <button class="kf-btn" data-f="91">f091 将停</button>
+        <button class="kf-btn" data-f="92">f092 泊定0m/s</button>
+        <button class="kf-btn" data-f="120">f120 离手</button>
+        <button class="kf-btn" data-f="130">f130 索具59px</button>
+        <button class="kf-btn" data-f="136">f136 落凳</button>
+        <button class="kf-btn" data-f="156">f156 窄缝近桩</button>
+        <button class="kf-btn" data-f="239">f239 终帧</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="sidebar chrome">
+    <!-- 1. Water Contact Version Switcher -->
+    <div class="card">
+      <h3>1. 水面接触方案切换（同基线 E3 A_T3）</h3>
+      <div class="row" style="margin-bottom:6px;">
+        <button class="mode-btn" data-mode="V0">V0 原版(无水层)</button>
+        <button class="mode-btn" data-mode="V1">V1 仅3D反射</button>
+        <button class="mode-btn ok-btn active" data-mode="V2">V2 反射+吃水暗化</button>
+        <button class="mode-btn" data-mode="V2_ao_only">仅暗化对照</button>
+        <button class="mode-btn" data-mode="V3_wake">V3 速度尾流对照</button>
+      </div>
+      <div class="row" style="margin-bottom:6px;">
+        <button id="btnSplitToggle">同帧卷帘对比: 关</button>
+      </div>
+      <div id="splitSelectors" class="row" style="display:none;margin-bottom:6px;">
+        <label>左:</label>
+        <select id="selSplitL">
+          <option value="V0" selected>V0 (E3 A_T3 原版)</option>
+          <option value="V1">V1 (仅反射)</option>
+          <option value="V2">V2 (反射+暗化)</option>
+          <option value="V2_ao_only">仅吃水暗化</option>
+          <option value="V3_wake">V3 (速度尾流)</option>
+        </select>
+        <label>右:</label>
+        <select id="selSplitR">
+          <option value="V2" selected>V2 (反射+暗化)</option>
+          <option value="V1">V1 (仅反射)</option>
+          <option value="V0">V0 (原版)</option>
+          <option value="V2_ao_only">仅吃水暗化</option>
+          <option value="V3_wake">V3 (速度尾流)</option>
+        </select>
+      </div>
+      <div class="kv">
+        <div class="k">当前船速</div><div class="v" id="kvSpeed">-</div>
+        <div class="k">尾流包络(V3)</div><div class="v" id="kvWake">-</div>
+        <div class="k">非水域/木板改写</div><div class="v">0 px (water.png 硬裁)</div>
+        <div class="k">单帧软件耗时</div><div class="v" id="kvRenderMs">-</div>
+      </div>
+    </div>
+
+    <!-- 2. Independent Layer Shutoff & Synchronous Ship Removal -->
+    <div class="card">
+      <h3>2. 独立关层与「船移走同步清除」</h3>
+      <div class="toggle-grid" style="margin-bottom:6px;">
+        <label class="chk"><input type="checkbox" id="chkBg" checked />静态油画 (plate)</label>
+        <label class="chk"><input type="checkbox" id="chkDeck" checked />E3 木板 A_T3 影</label>
+        <label class="chk"><input type="checkbox" id="chkWater" checked />E4 水面单层</label>
+        <label class="chk"><input type="checkbox" id="chkShip" checked />真船 (F1 含索具)</label>
+        <label class="chk"><input type="checkbox" id="chkWorker" checked />工人 (E3 垂褶)</label>
+        <label class="chk"><input type="checkbox" id="chkCrate" checked />货箱 (落凳)</label>
+      </div>
+      <div class="row">
+        <button id="btnShipAway">模拟船移走（船+水层同步清零）</button>
+        <button id="btnAllOff">全关动态层（归零回原画）</button>
+        <button id="btnAllOn">恢复全部层</button>
+      </div>
+      <div class="notice" id="syncNotice">
+        <strong>同步机制：</strong>勾选关闭「真船」或点击「模拟船移走」时，E4 水面接触层同步停止叠加（0 残影）；关闭「E4 水面单层」则逐像素回退至 E3 A_T3。
+      </div>
+    </div>
+
+    <!-- 3. Future E5 4-State Readiness & Anti-Double-Shadow Contract -->
+    <div class="card">
+      <h3>3. 后续 E5 四态合片槽位（防双影预留）</h3>
+      <div class="row" style="margin-bottom:6px;">
+        <button class="e5-btn" data-slot="E3">E3 基线</button>
+        <button class="e5-btn ok-btn active" data-slot="E4_ONLY">仅 E4 水面</button>
+        <button class="e5-btn" data-slot="E5_ONLY">仅 E5 角色(待接)</button>
+        <button class="e5-btn" data-slot="E4_E5">E4+E5 合用(待接)</button>
+      </div>
+      <div class="notice warn" id="e5Notice">
+        E4 仅作用在 <code>water.png</code>，与木板接收面 <code>receiver_deck.png</code> 交集为 <strong>0 px</strong>；待接收 E5 角色后接入独立合片目录，可四态无冲突切换且绝不叠加双影。当前尚未收到 E5，先行交付 E4。
+      </div>
+    </div>
+
+    <!-- 4. Necessary Failure Case Diagnostics -->
+    <div class="card">
+      <h3>4. 必要失败例反证演练（f091 / 实时）</h3>
+      <div class="row">
+        <select id="selFailDiag" style="width:100%;">
+          <option value="none">关闭演练（显示正常 E4 合成）</option>
+          <option value="fail1">失败例1（f091）：未按水域裁剪反射爬上近桩与码头</option>
+          <option value="fail2">失败例2（f091）：未低频化硬镜面破坏油画笔触</option>
+          <option value="fail3_live">失败例3（实时）：船移走但未同步关水层 → 残留鬼影</option>
+        </select>
+      </div>
+      <div id="failNotice" class="notice bad" style="display:none;"></div>
+    </div>
+
+    <!-- 5. Hardened Read-Only State Gate -->
+    <div class="card">
+      <h3>5. 只读状态门控（复核不写回）</h3>
+      <div class="row" style="margin-bottom:6px;">
+        <select id="selGateSample" style="flex:1;"></select>
+        <button id="btnApplyGate">切换样本</button>
+      </div>
+      <div class="kv">
+        <div class="k">样本 / 裁决</div><div class="v" id="kvGateStatus">-</div>
+        <div class="k">simDispatch</div><div class="v" id="kvSimDispatch">0</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="state_gate_e2.js"></script>
+<script src="e4_replay_bundle.js"></script>
+<script>
+(() => {
+  'use strict';
+  const BUNDLE = window.__E4_BUNDLE__;
+  const GATE = window.STARFIRE_E2_STATE_GATE;
+  if (!BUNDLE || !GATE) {
+    document.body.innerHTML = '<pre style="color:#ff8e8e;padding:24px;">缺少 e4_replay_bundle.js 或 state_gate_e2.js，请从 exp_harbor_e4/ 根目录经本地静态服务打开 replay/index.html。</pre>';
+    return;
+  }
+
+  const W = BUNDLE.width;
+  const H = BUNDLE.height;
+  const DEPTH_SCALE = BUNDLE.depthScaleM;
+  const [DX0, DY0, DRW, DRH] = BUNDLE.deckRoi;
+  const [WX0, WY0, WRW, WRH] = BUNDLE.waterRoi;
+
+  // Exact IEC 61966-2-1 sRGB <-> Linear Rec.709 LUTs (identical to offline Python step2!)
+  const U8_TO_LIN = new Float32Array(256);
+  for (let i = 0; i < 256; i++) {
+    const s = i / 255.0;
+    U8_TO_LIN[i] = s <= 0.04045 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+  }
+  const LIN_LUT_N = 65536;
+  const LIN_TO_U8 = new Uint8Array(LIN_LUT_N + 1);
+  for (let i = 0; i <= LIN_LUT_N; i++) {
+    const x = i / LIN_LUT_N;
+    const s = x <= 0.0031308 ? 12.92 * x : 1.055 * Math.pow(x, 1.0 / 2.4) - 0.055;
+    LIN_TO_U8[i] = Math.max(0, Math.min(255, Math.round(s * 255.0)));
+  }
+  function linToU8(x) {
+    if (x <= 0.0) return 0;
+    if (x >= 1.0) return 255;
+    return LIN_TO_U8[(x * LIN_LUT_N + 0.5) | 0];
+  }
+
+  const pad3 = (n) => String(n).padStart(3, '0');
+  const MODE_LABELS = {
+    V0: 'V0 (E3 A_T3 原版)',
+    V1: 'V1 (仅3D反射)',
+    V2: 'V2 (反射+吃水暗化)',
+    V2_ao_only: '仅吃水暗化对照',
+    V3_wake: 'V3 (速度尾流)',
+  };
+  const RANGES = {
+    clip1: [36, 95],
+    clip2: [115, 174],
+    full: [0, 239],
+  };
+
+  const params = new URLSearchParams(window.location.search);
+  const autoplayParam = params.get('autoplay');
+  const initFrameParam = params.get('frame');
+  const initModeParam = params.get('mode');
+
+  const state = {
+    frame: initFrameParam !== null ? Math.max(0, Math.min(239, parseInt(initFrameParam, 10) || 0)) : 91,
+    playing: autoplayParam === '0' ? false : true,
+    rangeKey: 'full',
+    mode: (initModeParam && MODE_LABELS[initModeParam]) ? initModeParam : (BUNDLE.selectedWinner || 'V2'),
+    splitEnabled: false,
+    splitLeft: 'V0',
+    splitRight: BUNDLE.selectedWinner || 'V2',
+    splitFrac: 0.50,
+    e5Slot: 'E4_ONLY',
+    failDiag: 'none',
+    layers: { bg: true, deck: true, water: true, ship: true, worker: true, crate: true },
+    staticReady: false,
+    renderSeq: 0,
+    lastRenderFrame: -1,
+    lastFrameRenderMs: 0,
+    frameTimesMs: [],
+  };
+
+  // Offscreen image cache & 2-pass AA fringe depth cache
+  const imgDataCache = new Map();
+  const filledDepthCache = new Map();
+  const offCanvas = document.createElement('canvas');
+  const offCtx = offCanvas.getContext('2d', { willReadFrequently: true });
+
+  async function loadPixelData(url) {
+    if (imgDataCache.has(url)) return imgDataCache.get(url);
+    const prom = new Promise((resolve, reject) => {
+      const im = new Image();
+      im.crossOrigin = 'anonymous';
+      im.onload = () => {
+        offCanvas.width = im.naturalWidth;
+        offCanvas.height = im.naturalHeight;
+        offCtx.clearRect(0, 0, im.naturalWidth, im.naturalHeight);
+        offCtx.drawImage(im, 0, 0);
+        resolve(offCtx.getImageData(0, 0, im.naturalWidth, im.naturalHeight));
+      };
+      im.onerror = () => reject(new Error('Failed to load ' + url));
+      im.src = url;
+    });
+    imgDataCache.set(url, prom);
+    return prom;
+  }
+
+  function getFilledDepthM(cacheKey, rg16Data, rgbaData) {
+    let arr = filledDepthCache.get(cacheKey);
+    if (arr) return arr;
+    const rw = rg16Data.width, rh = rg16Data.height, n = rw * rh;
+    const dRg = rg16Data.data, dCol = rgbaData.data;
+    arr = new Float32Array(n);
+    const valid = new Uint8Array(n);
+    for (let i = 0; i < n; i++) {
+      const i4 = i * 4;
+      const u16 = (dRg[i4] << 8) | dRg[i4 + 1];
+      if (u16 > 0) { arr[i] = u16 * DEPTH_SCALE; valid[i] = 1; }
+      else { arr[i] = 1e9; }
+    }
+    const tmpZ = new Float32Array(n);
+    const tmpV = new Uint8Array(n);
+    for (let pass = 0; pass < 2; pass++) {
+      tmpZ.set(arr); tmpV.set(valid);
+      for (let y = 0; y < rh; y++) {
+        for (let x = 0; x < rw; x++) {
+          const i = y * rw + x;
+          if (valid[i] || dCol[i * 4 + 3] === 0) continue;
+          let best = 1e9;
+          for (let dy = -1; dy <= 1; dy++) {
+            const ny = y + dy;
+            if (ny < 0 || ny >= rh) continue;
+            for (let dx = -1; dx <= 1; dx++) {
+              const nx = x + dx;
+              if (nx < 0 || nx >= rw) continue;
+              const ni = ny * rw + nx;
+              if (valid[ni] && arr[ni] < best) best = arr[ni];
+            }
+          }
+          if (best < 1e8) { tmpZ[i] = best; tmpV[i] = 1; }
+        }
+      }
+      arr.set(tmpZ); valid.set(tmpV);
+    }
+    filledDepthCache.set(cacheKey, arr);
+    return arr;
+  }
+
+  let staticPlate = null;
+  let staticPlateLin = null;
+  let staticDeckMask = null;
+  let staticWaterMask = null;
+  let staticDepthM = null;
+  let staticId = null;
+
+  async function initStaticAssets() {
+    if (state.staticReady) return;
+    const base = '../layers/e4_replay/upstream_e3/static';
+    const [pPlate, pDeck, pWater, pRg16] = await Promise.all([
+      loadPixelData(`${base}/plate.png`),
+      loadPixelData(`${base}/receiver_deck.png`),
+      loadPixelData(`${base}/water.png`),
+      loadPixelData(`${base}/static_rg16_id.png`),
+    ]);
+    staticPlate = pPlate;
+    staticDeckMask = new Uint8Array(W * H);
+    staticWaterMask = new Uint8Array(W * H);
+    staticDepthM = new Float32Array(W * H);
+    staticId = new Uint8Array(W * H);
+    staticPlateLin = new Float32Array(W * H * 3);
+
+    const dPl = pPlate.data, dDk = pDeck.data, dWa = pWater.data, dRg = pRg16.data;
+    for (let i = 0; i < W * H; i++) {
+      const i4 = i * 4;
+      staticDeckMask[i] = dDk[i4] > 127 ? 1 : 0;
+      staticWaterMask[i] = dWa[i4] > 127 ? 1 : 0;
+      const u16 = (dRg[i4] << 8) | dRg[i4 + 1];
+      staticDepthM[i] = u16 > 0 ? (u16 * DEPTH_SCALE) : 1e9;
+      staticId[i] = dRg[i4 + 2];
+      const i3 = i * 3;
+      staticPlateLin[i3] = U8_TO_LIN[dPl[i4]];
+      staticPlateLin[i3 + 1] = U8_TO_LIN[dPl[i4 + 1]];
+      staticPlateLin[i3 + 2] = U8_TO_LIN[dPl[i4 + 2]];
+    }
+    state.staticReady = true;
+  }
+
+  const canvas = document.getElementById('mainCanvas');
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  const outImgData = ctx.createImageData(W, H);
+  const outBuf = outImgData.data;
+
+  function fillBg() {
+    if (!state.layers.bg) {
+      for (let y = 0; y < H; y++) {
+        const cy = (y >> 4) & 1;
+        for (let x = 0; x < W; x++) {
+          const v = (((x >> 4) & 1) ^ cy) ? 28 : 18;
+          const o = (y * W + x) * 4;
+          outBuf[o] = v; outBuf[o + 1] = v + 2; outBuf[o + 2] = v + 6; outBuf[o + 3] = 255;
+        }
+      }
+      return;
+    }
+    outBuf.set(staticPlate.data);
+  }
+
+  function applyDeckA_T3(deckData) {
+    if (!deckData || !state.layers.deck || !state.layers.bg) return;
+    const pDat = deckData.data;
+    for (let y = DY0; y < DY0 + DRH; y++) {
+      const py = y - DY0;
+      for (let x = DX0; x < DX0 + DRW; x++) {
+        const gi = y * W + x;
+        if (!staticDeckMask[gi]) continue;
+        const pi = (py * DRW + (x - DX0)) * 4;
+        const oi = gi * 4;
+        outBuf[oi] = pDat[pi];
+        outBuf[oi + 1] = pDat[pi + 1];
+        outBuf[oi + 2] = pDat[pi + 2];
+        outBuf[oi + 3] = 255;
+      }
+    }
+  }
+
+  // Exact Linear Rec.709 Single-Layer Straight-Alpha Water Contact Composite!
+  // Strictly clipped to staticWaterMask (0 px outside water.png) AND synchronously disabled when ship is OFF
+  // (unless diagnostic fail3_live deliberately demonstrates stale-water ghosting!).
+  function applyWaterContactRGBA(waterRgbaData, xMin, xMax) {
+    if (!waterRgbaData || !state.layers.bg) return;
+    const forceGhost = (state.failDiag === 'fail3_live');
+    if (!forceGhost && (!state.layers.water || !state.layers.ship)) return;
+    const wDat = waterRgbaData.data;
+    const lx0 = Math.max(WX0, xMin);
+    const lx1 = Math.min(WX0 + WRW, xMax);
+    for (let y = WY0; y < WY0 + WRH; y++) {
+      const py = y - WY0;
+      for (let x = lx0; x < lx1; x++) {
+        const gi = y * W + x;
+        if (!staticWaterMask[gi]) continue; // HARD 0-DIFF OUTSIDE water.png!
+        const pi = (py * WRW + (x - WX0)) * 4;
+        const aU8 = wDat[pi + 3];
+        if (aU8 === 0) continue;
+        const a = aU8 / 255.0;
+        const inv = 1.0 - a;
+        const b3 = gi * 3;
+        const oi = gi * 4;
+        outBuf[oi] = linToU8(U8_TO_LIN[wDat[pi]] * a + staticPlateLin[b3] * inv);
+        outBuf[oi + 1] = linToU8(U8_TO_LIN[wDat[pi + 1]] * a + staticPlateLin[b3 + 1] * inv);
+        outBuf[oi + 2] = linToU8(U8_TO_LIN[wDat[pi + 2]] * a + staticPlateLin[b3 + 2] * inv);
+        outBuf[oi + 3] = 255;
+      }
+    }
+  }
+
+  function compositeDynamicDepthSorted(fm, shipRGBA, shipRG16, workerRGBA, workerRG16, crateRGBA, crateRG16) {
+    const active = [];
+    const showShip = state.layers.ship && state.failDiag !== 'fail3_live';
+    if (showShip && shipRGBA && shipRG16) {
+      active.push({ prio: 2, roi: fm.shipRoi, rgba: shipRGBA.data, zM: getFilledDepthM(`ship_${fm.shipAssetF}`, shipRG16, shipRGBA) });
+    }
+    if (state.layers.worker && workerRGBA && workerRG16) {
+      active.push({ prio: 1, roi: fm.workerRoi, rgba: workerRGBA.data, zM: getFilledDepthM(`worker_${fm.f}`, workerRG16, workerRGBA) });
+    }
+    if (state.layers.crate && crateRGBA && crateRG16) {
+      active.push({ prio: 0, roi: fm.crateRoi, rgba: crateRGBA.data, zM: getFilledDepthM(`crate_${fm.crateAssetF}`, crateRG16, crateRGBA) });
+    }
+    if (active.length === 0) return;
+
+    let ux0 = W, uy0 = H, ux1 = 0, uy1 = 0;
+    for (let k = 0; k < active.length; k++) {
+      const [rx, ry, rw, rh] = active[k].roi;
+      if (rx < ux0) ux0 = rx;
+      if (ry < uy0) uy0 = ry;
+      if (rx + rw > ux1) ux1 = rx + rw;
+      if (ry + rh > uy1) uy1 = ry + rh;
+    }
+    ux0 = Math.max(0, ux0); uy0 = Math.max(0, uy0);
+    ux1 = Math.min(W, ux1); uy1 = Math.min(H, uy1);
+
+    const nAct = active.length;
+    const zTol = 0.008;
+    const hitZ = [0, 0, 0], hitP = [0, 0, 0], hitR = [0, 0, 0], hitG = [0, 0, 0], hitB = [0, 0, 0], hitA = [0, 0, 0];
+
+    for (let y = uy0; y < uy1; y++) {
+      const rowOff = y * W;
+      for (let x = ux0; x < ux1; x++) {
+        const gi = rowOff + x;
+        const zStatic = state.layers.bg ? staticDepthM[gi] : 1e9;
+        let nh = 0;
+        for (let k = 0; k < nAct; k++) {
+          const lay = active[k];
+          const [rx, ry, rw, rh] = lay.roi;
+          if (x < rx || x >= rx + rw || y < ry || y >= ry + rh) continue;
+          const lIdx = (y - ry) * rw + (x - rx);
+          const li = lIdx * 4;
+          const aU8 = lay.rgba[li + 3];
+          if (aU8 === 0) continue;
+          const zLay = lay.zM[lIdx];
+          if (zLay > zStatic + zTol) continue;
+          hitZ[nh] = zLay; hitP[nh] = lay.prio;
+          hitR[nh] = U8_TO_LIN[lay.rgba[li]];
+          hitG[nh] = U8_TO_LIN[lay.rgba[li + 1]];
+          hitB[nh] = U8_TO_LIN[lay.rgba[li + 2]];
+          hitA[nh] = aU8 / 255.0;
+          nh++;
+        }
+        if (nh === 0) continue;
+        if (nh === 2) {
+          if (hitZ[1] < hitZ[0] || (hitZ[1] === hitZ[0] && hitP[1] < hitP[0])) {
+            let t;
+            t = hitZ[0]; hitZ[0] = hitZ[1]; hitZ[1] = t;
+            t = hitP[0]; hitP[0] = hitP[1]; hitP[1] = t;
+            t = hitR[0]; hitR[0] = hitR[1]; hitR[1] = t;
+            t = hitG[0]; hitG[0] = hitG[1]; hitG[1] = t;
+            t = hitB[0]; hitB[0] = hitB[1]; hitB[1] = t;
+            t = hitA[0]; hitA[0] = hitA[1]; hitA[1] = t;
+          }
+        } else if (nh === 3) {
+          for (let i = 1; i < 3; i++) {
+            const kz = hitZ[i], kp = hitP[i], kr = hitR[i], kg = hitG[i], kb = hitB[i], ka = hitA[i];
+            let j = i - 1;
+            while (j >= 0 && (kz < hitZ[j] || (kz === hitZ[j] && kp < hitP[j]))) {
+              hitZ[j + 1] = hitZ[j]; hitP[j + 1] = hitP[j];
+              hitR[j + 1] = hitR[j]; hitG[j + 1] = hitG[j]; hitB[j + 1] = hitB[j]; hitA[j + 1] = hitA[j];
+              j--;
+            }
+            hitZ[j + 1] = kz; hitP[j + 1] = kp;
+            hitR[j + 1] = kr; hitG[j + 1] = kg; hitB[j + 1] = kb; hitA[j + 1] = ka;
+          }
+        }
+        let fr = 0, fg = 0, fb = 0, trans = 1.0;
+        for (let i = 0; i < nh; i++) {
+          const w = trans * hitA[i];
+          fr += w * hitR[i]; fg += w * hitG[i]; fb += w * hitB[i];
+          trans *= (1.0 - hitA[i]);
+        }
+        const oi = gi * 4;
+        const br = U8_TO_LIN[outBuf[oi]], bg = U8_TO_LIN[outBuf[oi + 1]], bb = U8_TO_LIN[outBuf[oi + 2]];
+        outBuf[oi] = linToU8(fr + trans * br);
+        outBuf[oi + 1] = linToU8(fg + trans * bg);
+        outBuf[oi + 2] = linToU8(fb + trans * bb);
+        outBuf[oi + 3] = 255;
+      }
+    }
+  }
+
+  function waterUrlForMode(mode, f) {
+    if (mode === 'V0') return null;
+    return `../layers/e4_replay/water_${mode}_rgba/f${pad3(f)}.png`;
+  }
+
+  async function renderFrame(f) {
+    if (!state.staticReady) await initStaticAssets();
+    const gState = ctrl.getState();
+    if (!gState.canPlayHarborDemo) {
+      clearCanvasBlocked(gState.lastClearedReason || '门控拒绝播放');
+      return;
+    }
+
+    const seq = ++state.renderSeq;
+    const t0 = performance.now();
+
+    // Static failure showcase images (fail1 / fail2 at f091)
+    if (state.failDiag === 'fail1' || state.failDiag === 'fail2') {
+      const fUrl = state.failDiag === 'fail1'
+        ? '../qa/failure_examples/fail1_unclipped_reflection_on_pier_f091.png'
+        : '../qa/failure_examples/fail2_hard_cg_mirror_f091.png';
+      const fDat = await loadPixelData(fUrl);
+      if (seq !== state.renderSeq || !ctrl.getState().canPlayHarborDemo) return;
+      ctx.putImageData(fDat, 0, 0);
+      updateFrameUI(91, BUNDLE.frames[91]);
+      return;
+    }
+
+    const fm = BUNDLE.frames[f];
+    const up = '../layers/e4_replay/upstream_e3';
+    const showShip = state.layers.ship && state.failDiag !== 'fail3_live';
+    const modeL = state.splitEnabled ? state.splitLeft : state.mode;
+    const modeR = state.splitEnabled ? state.splitRight : state.mode;
+
+    const urlWL = (state.failDiag === 'fail3_live') ? waterUrlForMode('V2', f) : waterUrlForMode(modeL, f);
+    const urlWR = (state.failDiag === 'fail3_live') ? waterUrlForMode('V2', f) : waterUrlForMode(modeR, f);
+
+    const pDeck = state.layers.deck ? loadPixelData(`${up}/deck_A_T3/f${pad3(f)}.png`) : Promise.resolve(null);
+    const pShipRGBA = showShip ? loadPixelData(`${up}/foreground_e3/ship_f1_rgba/f${pad3(fm.shipAssetF)}.png`) : Promise.resolve(null);
+    const pShipRG16 = showShip ? loadPixelData(`${up}/rg16_depth/ship/f${pad3(fm.shipAssetF)}.png`) : Promise.resolve(null);
+    const pWorkRGBA = state.layers.worker ? loadPixelData(`${up}/foreground_e3/worker_draped_rgba/f${pad3(f)}.png`) : Promise.resolve(null);
+    const pWorkRG16 = state.layers.worker ? loadPixelData(`${up}/rg16_depth/worker/f${pad3(f)}.png`) : Promise.resolve(null);
+    const pCratRGBA = state.layers.crate ? loadPixelData(`${up}/foreground_e3/crate_painterly_rgba/f${pad3(fm.crateAssetF)}.png`) : Promise.resolve(null);
+    const pCratRG16 = state.layers.crate ? loadPixelData(`${up}/rg16_depth/crate/f${pad3(fm.crateAssetF)}.png`) : Promise.resolve(null);
+    const pWatL = (urlWL && (state.layers.water || state.failDiag === 'fail3_live')) ? loadPixelData(urlWL) : Promise.resolve(null);
+    const pWatR = (urlWR && urlWR !== urlWL && (state.layers.water || state.failDiag === 'fail3_live')) ? loadPixelData(urlWR) : pWatL;
+
+    const [deckDat, shipRGBA, shipRG16, workerRGBA, workerRG16, crateRGBA, crateRG16, watL, watR] = await Promise.all([
+      pDeck, pShipRGBA, pShipRG16, pWorkRGBA, pWorkRG16, pCratRGBA, pCratRG16, pWatL, pWatR
+    ]);
+    if (seq !== state.renderSeq || !ctrl.getState().canPlayHarborDemo) return;
+
+    fillBg();
+    applyDeckA_T3(deckDat);
+
+    const splitX = state.splitEnabled ? Math.round(W * state.splitFrac) : W;
+    applyWaterContactRGBA(watL, 0, splitX);
+    if (state.splitEnabled) applyWaterContactRGBA(watR, splitX, W);
+
+    compositeDynamicDepthSorted(fm, shipRGBA, shipRG16, workerRGBA, workerRG16, crateRGBA, crateRG16);
+
+    ctx.putImageData(outImgData, 0, 0);
+    const dt = performance.now() - t0;
+    state.lastFrameRenderMs = dt;
+    state.frameTimesMs.push(dt);
+    if (state.frameTimesMs.length > 480) state.frameTimesMs.shift();
+    state.lastRenderFrame = f;
+    updateFrameUI(f, fm);
+  }
+
+  function clearCanvasBlocked(reason) {
+    state.renderSeq++;
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = '#070a10';
+    ctx.fillRect(0, 0, W, H);
+    const ov = document.getElementById('blockedOverlay');
+    ov.style.display = 'flex';
+    const gs = ctrl.getState();
+    document.getElementById('blkTitle').textContent = `已停播并清空旧画面 · ${gs.verdict || 'BLOCKED'}`;
+    document.getElementById('blkReason').textContent = reason || gs.lastClearedReason || '状态门控拒绝加载。';
+    document.getElementById('blkMeta').textContent =
+      `sample=${gs.requestedParam || '<none>'} | verdict=${gs.verdict} | canvasHasFrame=${gs.canvasHasFrame} | simDispatch=${gs.simDispatchCount}`;
+  }
+
+  function hideBlockedOverlay() {
+    document.getElementById('blockedOverlay').style.display = 'none';
+  }
+
+  const ctrl = GATE.createE2HarborPlaybackController({
+    samplesPayload: BUNDLE.samplesPayload,
+    totalFrames: BUNDLE.totalFrames,
+    landingFrame: 136,
+    onClearCanvas: (reason) => clearCanvasBlocked(reason),
+  });
+
+  function applySampleFromQueryOrId(paramValue) {
+    const res = paramValue === undefined
+      ? ctrl.selectSync({ hasParam: false, rawParam: null })
+      : ctrl.selectSync({ hasParam: true, rawParam: String(paramValue) });
+    const gs = ctrl.getState();
+    updateGateUI();
+    if (!gs.canPlayHarborDemo) {
+      clearCanvasBlocked(gs.lastClearedReason || res.reason);
+      return gs;
+    }
+    hideBlockedOverlay();
+    renderFrame(state.frame);
+    return gs;
+  }
+
+  function updateGateUI() {
+    const gs = ctrl.getState();
+    const bg = document.getElementById('badgeGate');
+    if (gs.canPlayHarborDemo) {
+      bg.className = gs.isHandcrafted ? 'badge warn' : 'badge ok';
+      bg.textContent = gs.isHandcrafted
+        ? `手填演示 · ${gs.resolvedSampleId}`
+        : `门控放行 · ${gs.resolvedSampleId}`;
+    } else {
+      bg.className = 'badge bad';
+      bg.textContent = `门控拦截 · ${gs.verdict}`;
+    }
+    document.getElementById('kvGateStatus').textContent = `${gs.resolvedSampleId || gs.requestedParam || '<empty>'} / ${gs.verdict}`;
+    document.getElementById('kvSimDispatch').textContent = String(gs.simDispatchCount);
+  }
+
+  function updateFrameUI(f, fm) {
+    document.getElementById('sliderFrame').value = String(f);
+    document.getElementById('lblFrame').textContent = `f${pad3(f)} / 239 (${fm.t.toFixed(2)}s)`;
+    document.getElementById('kvSpeed').textContent = `${fm.shipSpeedMS.toFixed(3)} m/s (${fm.docked ? '已泊定' : '靠岸减速'})`;
+    document.getElementById('kvWake').textContent = `${fm.wakeAmp.toFixed(3)} (${fm.wakeAmp === 0 ? '已完全消散' : '随速衰减'})`;
+    document.getElementById('kvRenderMs').textContent = `${state.lastFrameRenderMs.toFixed(2)} ms`;
+  }
+
+  function syncControlsUI() {
+    document.querySelectorAll('.mode-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === state.mode));
+    document.querySelectorAll('.range-btn').forEach(b => b.classList.toggle('active', b.dataset.range === state.rangeKey));
+    document.querySelectorAll('.e5-btn').forEach(b => b.classList.toggle('active', b.dataset.slot === state.e5Slot));
+    document.getElementById('chkBg').checked = state.layers.bg;
+    document.getElementById('chkDeck').checked = state.layers.deck;
+    document.getElementById('chkWater').checked = state.layers.water;
+    document.getElementById('chkShip').checked = state.layers.ship;
+    document.getElementById('chkWorker').checked = state.layers.worker;
+    document.getElementById('chkCrate').checked = state.layers.crate;
+    document.getElementById('btnPlay').textContent = state.playing ? '暂停 (Space)' : '播放 (Space)';
+    document.getElementById('btnSplitToggle').textContent = `同帧卷帘对比: ${state.splitEnabled ? '开' : '关'}`;
+    document.getElementById('btnSplitToggle').classList.toggle('active', state.splitEnabled);
+    document.getElementById('splitSelectors').style.display = state.splitEnabled ? 'flex' : 'none';
+    const wl = document.getElementById('wipeLine');
+    const tl = document.getElementById('wipeTagL');
+    const tr = document.getElementById('wipeTagR');
+    wl.style.display = tl.style.display = tr.style.display = state.splitEnabled ? 'block' : 'none';
+    wl.style.left = `${(state.splitFrac * 100).toFixed(2)}%`;
+    tl.textContent = `左: ${MODE_LABELS[state.splitLeft] || state.splitLeft}`;
+    tr.textContent = `右: ${MODE_LABELS[state.splitRight] || state.splitRight}`;
+    document.getElementById('selSplitL').value = state.splitLeft;
+    document.getElementById('selSplitR').value = state.splitRight;
+    document.getElementById('selFailDiag').value = state.failDiag;
+    const fn = document.getElementById('failNotice');
+    if (state.failDiag === 'none') {
+      fn.style.display = 'none';
+    } else {
+      fn.style.display = 'block';
+      fn.textContent = state.failDiag === 'fail1'
+        ? '失败例1（f091）：未按 water.png 裁剪导致船体倒影爬上近侧木桩与码头栈桥。'
+        : state.failDiag === 'fail2'
+        ? '失败例2（f091）：未做低频油画软化且高不透明镜面反射破坏水面油画笔触。'
+        : '失败例3（实时）：故意隐藏真船但未同步关闭水面层，可见水面残留孤立船影鬼影（正常关船会自动清零）。';
+    }
+  }
+
+  // Wire UI Events
+  document.querySelectorAll('.mode-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.mode = btn.dataset.mode;
+      state.failDiag = 'none';
+      if (state.mode !== 'V0') state.layers.water = true;
+      syncControlsUI();
+      renderFrame(state.frame);
+    });
+  });
+
+  document.querySelectorAll('.range-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.rangeKey = btn.dataset.range;
+      const [lo, hi] = RANGES[state.rangeKey];
+      if (state.frame < lo || state.frame > hi) state.frame = lo;
+      syncControlsUI();
+      renderFrame(state.frame);
+    });
+  });
+
+  document.querySelectorAll('.kf-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.playing = false;
+      state.frame = parseInt(btn.dataset.f, 10);
+      syncControlsUI();
+      renderFrame(state.frame);
+    });
+  });
+
+  document.querySelectorAll('.e5-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.e5Slot = btn.dataset.slot;
+      const e5n = document.getElementById('e5Notice');
+      if (state.e5Slot === 'E3') {
+        state.layers.water = false;
+        e5n.textContent = '当前状态：E3 基线（E4 水面关，E5 未接，仅保留 E3 A_T3 木板影）。';
+      } else if (state.e5Slot === 'E4_ONLY') {
+        state.layers.water = true;
+        e5n.textContent = '当前状态：仅 E4 水面（木板影保持 E3 A_T3，water.png 新增单层船体水接触，与木板区 0 px 交集）。';
+      } else if (state.e5Slot === 'E5_ONLY') {
+        state.layers.water = false;
+        e5n.textContent = '预留槽位：仅 E5 角色（待接 E5 后替换工人层并由 E5 接管木板影；当前未收到 E5，暂示 E3 占位且不叠双影）。';
+      } else {
+        state.layers.water = true;
+        e5n.textContent = '预留槽位：E4+E5 合用（E4 严格限制在 water.png，E5 人物与木板影限制在前景/receiver_deck.png，域完全不交，0 双影冲突）。';
+      }
+      syncControlsUI();
+      renderFrame(state.frame);
+    });
+  });
+
+  ['Bg', 'Deck', 'Water', 'Ship', 'Worker', 'Crate'].forEach(k => {
+    const lk = k.toLowerCase();
+    document.getElementById('chk' + k).addEventListener('change', (e) => {
+      state.layers[lk] = e.target.checked;
+      state.failDiag = 'none';
+      syncControlsUI();
+      renderFrame(state.frame);
+    });
+  });
+
+  document.getElementById('btnShipAway').addEventListener('click', () => {
+    state.failDiag = 'none';
+    state.layers.ship = false;
+    // Notice: water checkbox can stay checked, yet water contribution is SYNCHRONOUSLY zeroed because ship=false!
+    syncControlsUI();
+    renderFrame(state.frame);
+  });
+  document.getElementById('btnAllOff').addEventListener('click', () => {
+    state.failDiag = 'none';
+    state.layers = { bg: true, deck: false, water: false, ship: false, worker: false, crate: false };
+    syncControlsUI();
+    renderFrame(state.frame);
+  });
+  document.getElementById('btnAllOn').addEventListener('click', () => {
+    state.failDiag = 'none';
+    state.layers = { bg: true, deck: true, water: true, ship: true, worker: true, crate: true };
+    syncControlsUI();
+    renderFrame(state.frame);
+  });
+
+  document.getElementById('btnSplitToggle').addEventListener('click', () => {
+    state.splitEnabled = !state.splitEnabled;
+    syncControlsUI();
+    renderFrame(state.frame);
+  });
+  document.getElementById('selSplitL').addEventListener('change', (e) => {
+    state.splitLeft = e.target.value; syncControlsUI(); renderFrame(state.frame);
+  });
+  document.getElementById('selSplitR').addEventListener('change', (e) => {
+    state.splitRight = e.target.value; syncControlsUI(); renderFrame(state.frame);
+  });
+  document.getElementById('selFailDiag').addEventListener('change', (e) => {
+    state.failDiag = e.target.value;
+    syncControlsUI();
+    renderFrame(state.frame);
+  });
+
+  document.getElementById('btnPlay').addEventListener('click', () => {
+    state.playing = !state.playing; syncControlsUI();
+  });
+  document.getElementById('btnPrev').addEventListener('click', () => {
+    state.playing = false;
+    const [lo, hi] = RANGES[state.rangeKey];
+    state.frame = state.frame <= lo ? hi : state.frame - 1;
+    syncControlsUI(); renderFrame(state.frame);
+  });
+  document.getElementById('btnNext').addEventListener('click', () => {
+    state.playing = false;
+    const [lo, hi] = RANGES[state.rangeKey];
+    state.frame = state.frame >= hi ? lo : state.frame + 1;
+    syncControlsUI(); renderFrame(state.frame);
+  });
+  document.getElementById('sliderFrame').addEventListener('input', (e) => {
+    state.playing = false;
+    state.frame = parseInt(e.target.value, 10);
+    syncControlsUI(); renderFrame(state.frame);
+  });
+  document.getElementById('btnPure').addEventListener('click', () => document.body.classList.toggle('pure-mode'));
+  document.getElementById('btnReset').addEventListener('click', () => {
+    state.frame = 36; state.failDiag = 'none'; state.splitEnabled = false;
+    state.layers = { bg: true, deck: true, water: true, ship: true, worker: true, crate: true };
+    syncControlsUI(); renderFrame(state.frame);
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (e.target && ['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName)) return;
+    if (e.key === 'f' || e.key === 'F') document.body.classList.toggle('pure-mode');
+    else if (e.key === ' ') { e.preventDefault(); state.playing = !state.playing; syncControlsUI(); }
+    else if (e.key === 'ArrowLeft') document.getElementById('btnPrev').click();
+    else if (e.key === 'ArrowRight') document.getElementById('btnNext').click();
+  });
+
+  // Draggable Split-Wipe pointer events
+  let draggingWipe = false;
+  const stageInner = document.getElementById('stageInner');
+  document.getElementById('wipeLine').addEventListener('pointerdown', (e) => { draggingWipe = true; e.preventDefault(); });
+  window.addEventListener('pointerup', () => { draggingWipe = false; });
+  window.addEventListener('pointermove', (e) => {
+    if (!draggingWipe || !state.splitEnabled) return;
+    const rect = stageInner.getBoundingClientRect();
+    state.splitFrac = Math.max(0.05, Math.min(0.95, (e.clientX - rect.left) / rect.width));
+    syncControlsUI(); renderFrame(state.frame);
+  });
+
+  // Populate state gate selector
+  const selGate = document.getElementById('selGateSample');
+  for (const s of (BUNDLE.samplesPayload.samples || [])) {
+    const opt = document.createElement('option');
+    opt.value = s.id; opt.textContent = `${s.id} (${s.e2Role || s.category || ''})`;
+    selGate.appendChild(opt);
+  }
+  ['', 'missing-id'].forEach(id => {
+    const opt = document.createElement('option');
+    opt.value = id; opt.textContent = id === '' ? '<显式空值 ?sample=>' : 'missing-id (拒绝)';
+    selGate.appendChild(opt);
+  });
+  document.getElementById('btnApplyGate').addEventListener('click', () => applySampleFromQueryOrId(selGate.value));
+
+  // Playback loop (24 fps)
+  let lastTick = performance.now();
+  let accum = 0;
+  function rafLoop(now) {
+    const dt = Math.min(100, now - lastTick);
+    lastTick = now;
+    if (state.playing && state.staticReady && ctrl.getState().canPlayHarborDemo && state.failDiag === 'none') {
+      accum += dt;
+      const stepMs = 1000.0 / 24.0;
+      if (accum >= stepMs) {
+        accum %= stepMs;
+        const [lo, hi] = RANGES[state.rangeKey];
+        state.frame = state.frame >= hi ? lo : state.frame + 1;
+        renderFrame(state.frame);
+      }
+    }
+    requestAnimationFrame(rafLoop);
+  }
+
+  // Programmatic QA debug hook for Chromium Playwright verification
+  let readyResolve;
+  const readyPromise = new Promise(r => { readyResolve = r; });
+
+  window.__E4_DEBUG__ = {
+    bundle: BUNDLE,
+    waitReady: () => readyPromise,
+    getState: () => ({ ...state, layers: { ...state.layers }, gateState: ctrl.getState() }),
+    selectSample: (v) => applySampleFromQueryOrId(v),
+    setConfig: async (cfg) => {
+      if (cfg.mode !== undefined) state.mode = cfg.mode;
+      if (cfg.rangeKey !== undefined) state.rangeKey = cfg.rangeKey;
+      if (cfg.splitEnabled !== undefined) state.splitEnabled = cfg.splitEnabled;
+      if (cfg.splitLeft !== undefined) state.splitLeft = cfg.splitLeft;
+      if (cfg.splitRight !== undefined) state.splitRight = cfg.splitRight;
+      if (cfg.splitFrac !== undefined) state.splitFrac = cfg.splitFrac;
+      if (cfg.failDiag !== undefined) state.failDiag = cfg.failDiag;
+      if (cfg.playing !== undefined) state.playing = cfg.playing;
+      if (cfg.layers) Object.assign(state.layers, cfg.layers);
+      if (cfg.frame !== undefined) state.frame = cfg.frame;
+      syncControlsUI();
+      await renderFrame(state.frame);
+    },
+    getPerfStats: () => {
+      const a = state.frameTimesMs.slice().sort((x, y) => x - y);
+      const q = (p) => a.length ? +a[Math.min(a.length - 1, Math.floor(a.length * p))].toFixed(2) : 0;
+      return { count: a.length, p50: q(0.5), p95: q(0.95), p99: q(0.99) };
+    },
+    resetPerfStats: () => { state.frameTimesMs = []; },
+    compareCanvasWithPlate: () => {
+      const cur = ctx.getImageData(0, 0, W, H).data;
+      const ref = staticPlate.data;
+      let diffPx = 0, maxD = 0;
+      for (let i = 0; i < cur.length; i += 4) {
+        const d = Math.max(Math.abs(cur[i] - ref[i]), Math.abs(cur[i + 1] - ref[i + 1]), Math.abs(cur[i + 2] - ref[i + 2]));
+        if (d > 0) diffPx++;
+        if (d > maxD) maxD = d;
+      }
+      return { diffPx, maxDiff: maxD };
+    },
+    compareCanvasWithUrl: async (url, roiBox = null) => {
+      const refDat = await loadPixelData(url);
+      const cur = ctx.getImageData(0, 0, W, H).data;
+      const ref = refDat.data;
+      const [x0, y0, x1, y1] = roiBox ? [roiBox[0], roiBox[1], roiBox[0] + roiBox[2], roiBox[1] + roiBox[3]] : [0, 0, W, H];
+      let diffPx = 0, gt2 = 0, gt4 = 0, maxD = 0;
+      for (let y = y0; y < y1; y++) {
+        for (let x = x0; x < x1; x++) {
+          const i = (y * W + x) * 4;
+          const d = Math.max(Math.abs(cur[i] - ref[i]), Math.abs(cur[i + 1] - ref[i + 1]), Math.abs(cur[i + 2] - ref[i + 2]));
+          if (d > 0) diffPx++;
+          if (d > 2) gt2++;
+          if (d > 4) gt4++;
+          if (d > maxD) maxD = d;
+        }
+      }
+      return { diffPx, gt2, gt4, maxDiff: maxD };
+    },
+    diffTwoCanvasStates: async (cfgA, cfgB, maskType = 'all') => {
+      await window.__E4_DEBUG__.setConfig(cfgA);
+      const a = new Uint8ClampedArray(ctx.getImageData(0, 0, W, H).data);
+      await window.__E4_DEBUG__.setConfig(cfgB);
+      const b = new Uint8ClampedArray(ctx.getImageData(0, 0, W, H).data);
+      let diffPx = 0, maxD = 0;
+      for (let i = 0; i < W * H; i++) {
+        if (maskType === 'non_water' && staticWaterMask[i]) continue;
+        if (maskType === 'water_only' && !staticWaterMask[i]) continue;
+        if (maskType === 'deck_only' && !staticDeckMask[i]) continue;
+        const i4 = i * 4;
+        const d = Math.max(Math.abs(a[i4] - b[i4]), Math.abs(a[i4 + 1] - b[i4 + 1]), Math.abs(a[i4 + 2] - b[i4 + 2]));
+        if (d > 0) diffPx++;
+        if (d > maxD) maxD = d;
+      }
+      return { diffPx, maxDiff: maxD };
+    },
+  };
+
+  // Boot
+  (async () => {
+    await initStaticAssets();
+    syncControlsUI();
+    const rawSample = params.has('sample') ? params.get('sample') : undefined;
+    const res = applySampleFromQueryOrId(rawSample);
+    if (res.resolvedSampleId) selGate.value = res.resolvedSampleId;
+    readyResolve();
+    requestAnimationFrame(rafLoop);
+  })();
+})();
+</script>
+</body>
+</html>

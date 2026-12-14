@@ -1,0 +1,381 @@
+{
+  "version": "water_v1",
+  "status": "FROZEN",
+  "inputs": {
+    "e2_v1_commit": "9dfab1551e51749aeabc5e1f9d73c162f7ff27f9",
+    "e2_v1_freeze_sha256": "13d8002fc56e7499ec86f624cf051377e70d03e6146f4d69cca42a1661af255b",
+    "plate_v1_commit": "a042c28a0f746ebb1b6ecced053f133c31269795",
+    "plate_v1_freeze_sha256": "404087b3c666ee4fda851cbd90a9da7ccbc768862dc8ff73da150ed91f65c6aa",
+    "e3_harbor_final_v1_commit": "9901620953a02327b86d47400652cd495a568bad",
+    "e3_harbor_final_v1_freeze_sha256": "7a630885ed1393beb8f8c9aff4136577570f3a590a7657c5891207c091eeca4a"
+  },
+  "conventions": {
+    "camera": "Cam_E0_Work (35mm, 1344x756, meters, Z-up, 24fps, f0..239)",
+    "formalBaseline": "E3 A_T3 (plate.png + deck_A_T3 inside receiver_deck.png + F1 ship + draped worker + painterly crate)",
+    "selectedWaterVariant": "V2",
+    "addedRuntimeLayerCount": 1,
+    "waterRoiTopLeftXYWH": [
+      210,
+      320,
+      520,
+      420
+    ],
+    "reflectionGeometry": "Exact 3D planar mirror camera Cam_E0_Mirror across Z=0.000m (det=+1, vertical flip, <0.001 px waterline error) clipped to Z>=0 & static plate_v1/water.png",
+    "alphaPremultiplication": "Standalone water layer saved as straight-alpha RGBA8 PNG; composited in linear Rec.709 via C_lin * a + P_plate_lin * (1 - a) strictly inside water.png; dynamic foregrounds composited on top via E3 front-to-back premultiplied linear depth sort (RG16+ID, 0.003m scale, zTol=0.008m)",
+    "colorSpace": "IEC 61966-2-1 inverse sRGB -> linear Rec.709 working space (display-referred 8-bit sRGB plate.png approximation) -> single final sRGB encode",
+    "synchronousShipRemovedRule": "When ship layer is disabled or moved away, dynamic water contact layer is synchronously suppressed (0 diff px back to clean plate / E3 A_T3)",
+    "e5AntiDoubleShadowBoundary": "E4 strictly confined to water.png (791,615 px); wooden deck shadow strictly confined to receiver_deck.png (24,001 px); intersection = 0 px",
+    "scalingNote": "Native 1344x756; 720p MP4 scaled 0.9524x (1280x720 Lanczos); 1080p MP4 scaled 1.4286x (1920x1080 Lanczos)",
+    "gitPushPolicy": "UNPUSHED by default; local exp_harbor_e4/ and exp_harbor_e4_v1.zip delivered pending explicit user push authorization to exp/harbor-e4"
+  },
+  "files": [
+    {
+      "path": "deps_lock.json",
+      "sha256": "fd5ec14c7f5d6f75cace6dda0fbc3eab9e74fd8518f904ec185a5d65080bb9e6",
+      "bytes": 260,
+      "role": "Locked toolchain & library versions for E4 reproduction"
+    },
+    {
+      "path": "qa/step0_upstream_water_audit.json",
+      "sha256": "1e30ed217866e5f294bfbb2947e39d812f737882a75e94822f496d8894ce5e0c",
+      "bytes": 4482,
+      "role": "Upstream SHA-256 lock verification & static water/shore/pile mask audit"
+    },
+    {
+      "path": "qa/step1_water_passes_meta.json",
+      "sha256": "f61c87e81cf1b4788d1bf6e814187d0c6639ba0928452694830b1d0be676f1eb",
+      "bytes": 1540,
+      "role": "Blender 3D mirror reflection, height, contact AO & sunvis render metadata"
+    },
+    {
+      "path": "qa/e4_clips_eval_qa.json",
+      "sha256": "4ff43c59854eef7b39da40ad270c41ab95ffd291c42996aac6591bcca91d8c0f",
+      "bytes": 33985,
+      "role": "Short-clip V0/V1/V2/V2_ao_only/V3_wake quantitative evaluation & zero-leak audit"
+    },
+    {
+      "path": "qa/e4_full10s_eval_qa.json",
+      "sha256": "9f5827b7a286236b9e539765d5c96b623036f384320b8ce01016a9ab61faefce",
+      "bytes": 66539,
+      "role": "Full 240-frame 10s evaluation & zero-leak invariants"
+    },
+    {
+      "path": "qa/videos_manifest.json",
+      "sha256": "42ee24a639f507c0b9025c31e4a69630096b78932c6479a8d8d13bdf12412a11",
+      "bytes": 8793,
+      "role": "Unmarked MP4 deliverable manifest with scaling ratios & SHA-256"
+    },
+    {
+      "path": "qa/e4_browser_qa.json",
+      "sha256": "8245a88dfb5f663c915da272b5b3fcad4da47182405cd0dde3c33d6b91e5fd2a",
+      "bytes": 6507,
+      "role": "Real Chromium 720p/1080p standalone delivery-dir QA, zero-leak, sync-ship-off & perf"
+    },
+    {
+      "path": "qa/runtime_download_budget.json",
+      "sha256": "8dd6583f0e8d7a3b7e077633d5dcdafa0bbf3cd331798d250c5f8d09ee3d801d",
+      "bytes": 1475,
+      "role": "Exact measured raw production storage vs extra game runtime download size"
+    },
+    {
+      "path": "replay/index.html",
+      "sha256": "d3cb6200dabd5b5b1229bdcf48b951055ea71e2434d007913d39c3a1fe170bc0",
+      "bytes": 48165,
+      "role": "Offline linear Rec.709 E4 review page with V0/V1/V2/AO/Wake wipe & E5 4-state slot"
+    },
+    {
+      "path": "replay/state_gate_e2.js",
+      "sha256": "380313990afe5289b0d09268e19bc6d5ded020671de3d3c9db75b9110a2fe4de",
+      "bytes": 47798,
+      "role": "Hardened read-only visual-state gate & async race controller"
+    },
+    {
+      "path": "replay/e2_samples.json",
+      "sha256": "ef34ea87e967ad1272aa1e216d394353daf080d97884d50a00aebfab6f6d64ad",
+      "bytes": 55610,
+      "role": "Locked read-only state gate samples"
+    },
+    {
+      "path": "water_layer_samples/water_V2_rgba_f000.png",
+      "sha256": "26449f7aec44587e47c7b0e3b5b456f8a61c16e6e94a5d6aa6f6a8a0e3d0c329",
+      "bytes": 123064,
+      "role": "Standalone straight-alpha RGBA water-contact layer (V2) at f000"
+    },
+    {
+      "path": "water_layer_samples/water_V2_rgba_f036.png",
+      "sha256": "e04b386b6ed43d198fb628ed343a2ca9260c5e4178a670886dc88c7d378717ed",
+      "bytes": 138067,
+      "role": "Standalone straight-alpha RGBA water-contact layer (V2) at f036"
+    },
+    {
+      "path": "water_layer_samples/water_V2_rgba_f060.png",
+      "sha256": "e39e1ac2b5e250db8ac4c234dba80a96dca1ca04255e034bfb4581c7781a04cc",
+      "bytes": 145035,
+      "role": "Standalone straight-alpha RGBA water-contact layer (V2) at f060"
+    },
+    {
+      "path": "water_layer_samples/water_V2_rgba_f080.png",
+      "sha256": "08f3699acaed7f5e868b32cd40d84a2eaf025b64e11d4b9c7ed1bc69729da0a3",
+      "bytes": 147752,
+      "role": "Standalone straight-alpha RGBA water-contact layer (V2) at f080"
+    },
+    {
+      "path": "water_layer_samples/water_V2_rgba_f091.png",
+      "sha256": "e07cbd766180ba58be828e314a33e65a40b85aa86edf4881e0d03fecf7a1047c",
+      "bytes": 147961,
+      "role": "Standalone straight-alpha RGBA water-contact layer (V2) at f091"
+    },
+    {
+      "path": "water_layer_samples/water_V2_rgba_f092.png",
+      "sha256": "f367352e6de13a81c718fe70d74da4ec1c143fdb3359508b7cd5ce6ccf86d2b4",
+      "bytes": 147909,
+      "role": "Standalone straight-alpha RGBA water-contact layer (V2) at f092"
+    },
+    {
+      "path": "water_layer_samples/water_V2_rgba_f120.png",
+      "sha256": "ddc70285e742991008f6d044349684606b25c6a5bfa1284881cedf19fc02ef32",
+      "bytes": 148047,
+      "role": "Standalone straight-alpha RGBA water-contact layer (V2) at f120"
+    },
+    {
+      "path": "water_layer_samples/water_V2_rgba_f156.png",
+      "sha256": "4039c876d6c8fcccd0a4f4f108b0770b309ddfe7d566e355040e8611f6ed09b8",
+      "bytes": 148038,
+      "role": "Standalone straight-alpha RGBA water-contact layer (V2) at f156"
+    },
+    {
+      "path": "water_layer_samples/water_V2_rgba_f239.png",
+      "sha256": "de292d25b8117878417d5954aa41c561a1ad2852bc90eac6e51c88f0e43866a3",
+      "bytes": 147971,
+      "role": "Standalone straight-alpha RGBA water-contact layer (V2) at f239"
+    },
+    {
+      "path": "raw_passes_samples/ship_mirror_rgba_f060.png",
+      "sha256": "03207212ded1a7d7126ae214a4845061f0b6a73c6d1bee3c18b6a346984dd1c3",
+      "bytes": 209127,
+      "role": "Raw 3D Blender source pass ship_mirror_rgba at f060"
+    },
+    {
+      "path": "raw_passes_samples/ship_mirror_rgba_f091.png",
+      "sha256": "ad2fbc0799c3d847fd8eb86d6df0ba3f5c98e7a441229785760722d7a529005a",
+      "bytes": 210554,
+      "role": "Raw 3D Blender source pass ship_mirror_rgba at f091"
+    },
+    {
+      "path": "raw_passes_samples/ship_mirror_height_f060.png",
+      "sha256": "379b755e2b3e43d8ae28a9dbd0983b16f4f1381d3a53fccda99f548fcd9927b7",
+      "bytes": 118816,
+      "role": "Raw 3D Blender source pass ship_mirror_height at f060"
+    },
+    {
+      "path": "raw_passes_samples/ship_mirror_height_f091.png",
+      "sha256": "77a9d836cd0cff5111d9099bb5d642aec7aac4e98f67260d6dbf652b0ae2dbc2",
+      "bytes": 118929,
+      "role": "Raw 3D Blender source pass ship_mirror_height at f091"
+    },
+    {
+      "path": "raw_passes_samples/ship_water_contact_ao_f060.png",
+      "sha256": "38ada399ff3ccde4b07feefac9cce18d40acb02050fef98ef7a7ea052a482248",
+      "bytes": 93199,
+      "role": "Raw 3D Blender source pass ship_water_contact_ao at f060"
+    },
+    {
+      "path": "raw_passes_samples/ship_water_contact_ao_f091.png",
+      "sha256": "ad7c401d989bf254c5142c12cfc925d077bf662dafd8135a51210ad86128bae3",
+      "bytes": 95228,
+      "role": "Raw 3D Blender source pass ship_water_contact_ao at f091"
+    },
+    {
+      "path": "raw_passes_samples/ship_water_sunvis_f060.png",
+      "sha256": "5b9d947ade4b5612b207c4ae30208374fe698e39c997e7aeb90dbfe89c400bcf",
+      "bytes": 26163,
+      "role": "Raw 3D Blender source pass ship_water_sunvis at f060"
+    },
+    {
+      "path": "raw_passes_samples/ship_water_sunvis_f091.png",
+      "sha256": "e995705c329e36e085fd69eab4428cfe160185861126fc6446c2074ca71587e7",
+      "bytes": 26520,
+      "role": "Raw 3D Blender source pass ship_water_sunvis at f091"
+    },
+    {
+      "path": "scripts/build_e4_exchange_and_zip.py",
+      "sha256": "4f145e930372048333b9c9449a3f01cade3cd208099d3a948e9e92697fc72838",
+      "bytes": 14062,
+      "role": "Deterministic E4 pipeline/QA script (build_e4_exchange_and_zip.py)"
+    },
+    {
+      "path": "scripts/build_e4_replay_assets.py",
+      "sha256": "574597956a8f0f902426995fa5bd963eb3cf77c5a8994b12e59195c2a682a3cf",
+      "bytes": 10216,
+      "role": "Deterministic E4 pipeline/QA script (build_e4_replay_assets.py)"
+    },
+    {
+      "path": "scripts/step0_audit_inputs_and_water.py",
+      "sha256": "2e0f04ef3eb5b651163fcd51dc49256ac06d0a6e2c370f18dd4cfac4a3374d1b",
+      "bytes": 8677,
+      "role": "Deterministic E4 pipeline/QA script (step0_audit_inputs_and_water.py)"
+    },
+    {
+      "path": "scripts/step1_render_water_passes.py",
+      "sha256": "7632684a9cc7bf0104a99a9156c92a9686a5031a73b3e5d19270f490333f68c7",
+      "bytes": 21500,
+      "role": "Deterministic E4 pipeline/QA script (step1_render_water_passes.py)"
+    },
+    {
+      "path": "scripts/step2_composite_water_and_eval.py",
+      "sha256": "5d3773184ee2ef255a5a650e3c924604b943ed67e235521a91c8f12f9fd85a92",
+      "bytes": 33757,
+      "role": "Deterministic E4 pipeline/QA script (step2_composite_water_and_eval.py)"
+    },
+    {
+      "path": "scripts/step3_encode_videos_and_boards.py",
+      "sha256": "89b7b4b2e1cc0759bbe88c125a0c324c22044ae5d40c3d378d84c39560f22b69",
+      "bytes": 19356,
+      "role": "Deterministic E4 pipeline/QA script (step3_encode_videos_and_boards.py)"
+    },
+    {
+      "path": "scripts/verify_e4_replay_browser.py",
+      "sha256": "20673e1c2be136cc880f3a71af013cf41fd153d46b7ddbfcddd08be4ad673807",
+      "bytes": 18589,
+      "role": "Deterministic E4 pipeline/QA script (verify_e4_replay_browser.py)"
+    },
+    {
+      "path": "movies/e4_candidate_V2_1080p_unmarked.mp4",
+      "sha256": "2c25212c6b00180e3b2ceefa7c1a2ffc0d9440e269a5340819fe80caebae4481",
+      "bytes": 1868588,
+      "role": "Unmarked 10s 24fps real-time video deliverable (e4_candidate_V2_1080p_unmarked.mp4)"
+    },
+    {
+      "path": "movies/e4_candidate_V2_1344p_unmarked.mp4",
+      "sha256": "4ff8d79ca0c92f7ae33cea92f0162ed6a6c0e7a301ce0dbf7d85c3fc3f62830d",
+      "bytes": 1195798,
+      "role": "Unmarked 10s 24fps real-time video deliverable (e4_candidate_V2_1344p_unmarked.mp4)"
+    },
+    {
+      "path": "movies/e4_candidate_V2_720p_unmarked.mp4",
+      "sha256": "9de3b9a070c57f491f559e9e51960d4db1064b77822c8b3883f36cf72f49b0c9",
+      "bytes": 1054373,
+      "role": "Unmarked 10s 24fps real-time video deliverable (e4_candidate_V2_720p_unmarked.mp4)"
+    },
+    {
+      "path": "movies/e4_old_V0_A_T3_1080p_unmarked.mp4",
+      "sha256": "7ea7edf0d24afdf75caf176d4d3485690f78293e93f25307fd184ec21652551f",
+      "bytes": 1793348,
+      "role": "Unmarked 10s 24fps real-time video deliverable (e4_old_V0_A_T3_1080p_unmarked.mp4)"
+    },
+    {
+      "path": "movies/e4_old_V0_A_T3_720p_unmarked.mp4",
+      "sha256": "38392e32fd780bbc32e8147ed5b2c98040a467177f9d720df7edc368c92fd2e4",
+      "bytes": 1016518,
+      "role": "Unmarked 10s 24fps real-time video deliverable (e4_old_V0_A_T3_720p_unmarked.mp4)"
+    },
+    {
+      "path": "movies/clips/e4_clip1_approach_V0_1080p_unmarked.mp4",
+      "sha256": "3e575862733be0d801f427f56108097febf17ce36e29babf231efff4c3cd972f",
+      "bytes": 1119144,
+      "role": "Unmarked 2.50s short-clip 1080p comparison (e4_clip1_approach_V0_1080p_unmarked.mp4)"
+    },
+    {
+      "path": "movies/clips/e4_clip1_approach_V1_1080p_unmarked.mp4",
+      "sha256": "9052da77a403b211c6f06c2ec8788cee66f5fc42799c1f22346832fc934f3690",
+      "bytes": 1138916,
+      "role": "Unmarked 2.50s short-clip 1080p comparison (e4_clip1_approach_V1_1080p_unmarked.mp4)"
+    },
+    {
+      "path": "movies/clips/e4_clip1_approach_V2_1080p_unmarked.mp4",
+      "sha256": "b645a314f7de3f322f3e758ed7aef4dcc212df92491682440056e646aa5f7b06",
+      "bytes": 1139548,
+      "role": "Unmarked 2.50s short-clip 1080p comparison (e4_clip1_approach_V2_1080p_unmarked.mp4)"
+    },
+    {
+      "path": "movies/clips/e4_clip1_approach_V3_wake_1080p_unmarked.mp4",
+      "sha256": "327e2891eca8d10144ecd585f3830a5367a0f9cf49aae309907f20603f88b927",
+      "bytes": 1142493,
+      "role": "Unmarked 2.50s short-clip 1080p comparison (e4_clip1_approach_V3_wake_1080p_unmarked.mp4)"
+    },
+    {
+      "path": "movies/clips/e4_clip2_berthed_V0_1080p_unmarked.mp4",
+      "sha256": "17a6e6cb2a4d3b18b0d1bc1dc8cf81be83c9356c091cee6ee660a824a99474f0",
+      "bytes": 666144,
+      "role": "Unmarked 2.50s short-clip 1080p comparison (e4_clip2_berthed_V0_1080p_unmarked.mp4)"
+    },
+    {
+      "path": "movies/clips/e4_clip2_berthed_V1_1080p_unmarked.mp4",
+      "sha256": "af198fa564b86605c1667426f9eb208572b6dbcce041807019e38260e0083ad0",
+      "bytes": 674640,
+      "role": "Unmarked 2.50s short-clip 1080p comparison (e4_clip2_berthed_V1_1080p_unmarked.mp4)"
+    },
+    {
+      "path": "movies/clips/e4_clip2_berthed_V2_1080p_unmarked.mp4",
+      "sha256": "5211e73f49f7a931450504ff7e5d8f5895b0ad4f7878bfe2b3d9b9875e722c07",
+      "bytes": 674142,
+      "role": "Unmarked 2.50s short-clip 1080p comparison (e4_clip2_berthed_V2_1080p_unmarked.mp4)"
+    },
+    {
+      "path": "qa/boards/e4_board1_fullview_v0_v1_v2.png",
+      "sha256": "bc51f89d516e09f0731d6737842b36f94f9b2dc1e490fbc77281d61553355ef1",
+      "bytes": 1062249,
+      "role": "E4 visual comparison & diagnostic board (e4_board1_fullview_v0_v1_v2.png)"
+    },
+    {
+      "path": "qa/boards/e4_board2_waterline_pile_gap_crops.png",
+      "sha256": "a3fc1bb087ae16943c0ca1010af5c9444f999e831c0e00e095d5a43cacde7597",
+      "bytes": 553087,
+      "role": "E4 visual comparison & diagnostic board (e4_board2_waterline_pile_gap_crops.png)"
+    },
+    {
+      "path": "qa/boards/e4_board3_wake_velocity_test.png",
+      "sha256": "3e152b605fde42352c35a7bf3a2227f26fc9b761881fb7424f50b91ea587df10",
+      "bytes": 669852,
+      "role": "E4 visual comparison & diagnostic board (e4_board3_wake_velocity_test.png)"
+    },
+    {
+      "path": "qa/boards/e4_board4_failure_and_ablation.png",
+      "sha256": "e3aa6c9b5346d477e2e7d9c0f7756d84d9c73707254c49aa68aff7f59cbec7f8",
+      "bytes": 374369,
+      "role": "E4 visual comparison & diagnostic board (e4_board4_failure_and_ablation.png)"
+    },
+    {
+      "path": "qa/failure_examples/fail1_unclipped_reflection_on_pier_f091.png",
+      "sha256": "d7f126d374d2aa0296401e2ff006c1b284cd422ed4d2fc9ea91ad55bfdd75367",
+      "bytes": 1650693,
+      "role": "Necessary E4 negative failure case (fail1_unclipped_reflection_on_pier_f091.png)"
+    },
+    {
+      "path": "qa/failure_examples/fail2_hard_cg_mirror_f091.png",
+      "sha256": "189ffc47193b2d27b43c550e118c7de37aaae081ac758f968b3f102aa933313f",
+      "bytes": 1653398,
+      "role": "Necessary E4 negative failure case (fail2_hard_cg_mirror_f091.png)"
+    },
+    {
+      "path": "qa/failure_examples/fail3_ghost_water_after_ship_removed_f091.png",
+      "sha256": "8d4e0f29cb799fb38e064cd33a15ebcdb52ccd57834ecbad8d8556a1680144c0",
+      "bytes": 1577060,
+      "role": "Necessary E4 negative failure case (fail3_ghost_water_after_ship_removed_f091.png)"
+    },
+    {
+      "path": "qa/browser_screenshots/e4_pure_1080p_V2_f060.png",
+      "sha256": "954126bf39ff64a6c362b4e4f8fe49369e248a63e3906b8d5a926993d50224c4",
+      "bytes": 2654657,
+      "role": "Real Chromium standalone review screenshot (e4_pure_1080p_V2_f060.png)"
+    },
+    {
+      "path": "qa/browser_screenshots/e4_ui_720p_V2_f091.png",
+      "sha256": "e3418553335f85919f68317a24e21ad57e27e2b2e8db118ca2a8691084385125",
+      "bytes": 927779,
+      "role": "Real Chromium standalone review screenshot (e4_ui_720p_V2_f091.png)"
+    },
+    {
+      "path": "qa/browser_screenshots/e4_ui_720p_ship_removed_sync_clean.png",
+      "sha256": "743c010c931c2b911d0fc82999fa9f7340d37a443006a02ad9fa31dabe33581f",
+      "bytes": 910193,
+      "role": "Real Chromium standalone review screenshot (e4_ui_720p_ship_removed_sync_clean.png)"
+    },
+    {
+      "path": "qa/browser_screenshots/e4_ui_720p_split_V0_vs_V2_f091.png",
+      "sha256": "75dd5ac0398a5af08d81469f4418f104a7d377c23b89c1555a86f4b48f5af0f9",
+      "bytes": 932188,
+      "role": "Real Chromium standalone review screenshot (e4_ui_720p_split_V0_vs_V2_f091.png)"
+    }
+  ]
+}

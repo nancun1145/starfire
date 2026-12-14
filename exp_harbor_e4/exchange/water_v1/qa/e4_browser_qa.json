@@ -1,0 +1,297 @@
+{
+  "schema": "starfire.e4_browser_qa.v1",
+  "status": "PASS",
+  "elapsedSec": 17.59,
+  "standaloneDeliveryDirServed": true,
+  "environment": {
+    "platform": "Linux-6.18.65-x86_64-with-glibc2.39",
+    "chromiumVersion": "159.0.8154.6",
+    "isHeadlessSoftwareStack": true,
+    "realUserGpuMeasured": false,
+    "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
+    "webglVendor": "Google Inc. (Google)",
+    "webglRenderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "canvasInternalPx": [
+      1344,
+      756
+    ],
+    "canvasCssPx_720p": [
+      876,
+      493
+    ],
+    "devicePixelRatio": 1,
+    "canvasCssPx_1080p": [
+      1344,
+      756
+    ]
+  },
+  "errors": {
+    "consoleErrors": [],
+    "pageErrors": [],
+    "failedRequests": []
+  },
+  "parityVsOfflineLinear": {
+    "f91_v0": {
+      "diffPx": 1050,
+      "gt2": 0,
+      "gt4": 0,
+      "maxDiff": 2
+    },
+    "f91_win": {
+      "diffPx": 12871,
+      "gt2": 51,
+      "gt4": 7,
+      "maxDiff": 5
+    },
+    "f60_win": {
+      "diffPx": 12222,
+      "gt2": 53,
+      "gt4": 3,
+      "maxDiff": 5
+    },
+    "f156_win": {
+      "diffPx": 12789,
+      "gt2": 55,
+      "gt4": 9,
+      "maxDiff": 5
+    }
+  },
+  "browserZeroLeak": {
+    "nonWater": {
+      "diffPx": 0,
+      "maxDiff": 0
+    },
+    "deckOnly": {
+      "diffPx": 0,
+      "maxDiff": 0
+    },
+    "waterOnly": {
+      "diffPx": 21870,
+      "maxDiff": 68
+    }
+  },
+  "shutoffAndSyncShipRemoval": {
+    "waterOffVsV0": {
+      "diffPx": 0,
+      "maxDiff": 0
+    },
+    "shipOffSyncVsNoWater": {
+      "diffPx": 0,
+      "maxDiff": 0
+    },
+    "fail3Ghost": {
+      "diffPx": 42278,
+      "maxDiff": 74
+    },
+    "allOffVsPlate": {
+      "diffPx": 0,
+      "maxDiff": 0
+    }
+  },
+  "stateGateMatrix": [
+    {
+      "input": "C13_wonder_100pct_complete",
+      "verdict": "ALLOWED",
+      "canPlay": true,
+      "handcrafted": false,
+      "simDispatch": 0
+    },
+    {
+      "input": "F08_fresh_era2_wonder_complete",
+      "verdict": "ALLOWED",
+      "canPlay": true,
+      "handcrafted": false,
+      "simDispatch": 0
+    },
+    {
+      "input": "H04_c_art_all_s2_demo",
+      "verdict": "ALLOWED_HANDCRAFTED_DEMO_ONLY",
+      "canPlay": true,
+      "handcrafted": true,
+      "simDispatch": 0
+    },
+    {
+      "input": "C01_river_locked_s0",
+      "verdict": "BLOCKED_RIVER_LOCKED_S0",
+      "canPlay": false,
+      "handcrafted": false,
+      "simDispatch": 0
+    },
+    {
+      "input": "F05_fresh_era2_bronze_harbor_no_wonder",
+      "verdict": "L2_SAFE_FALLBACK",
+      "canPlay": false,
+      "handcrafted": false,
+      "simDispatch": 0
+    },
+    {
+      "input": "",
+      "verdict": "REJECT_EXPLICIT_EMPTY_INPUT",
+      "canPlay": false,
+      "handcrafted": false,
+      "simDispatch": 0
+    },
+    {
+      "input": "missing-id",
+      "verdict": "REJECT_UNKNOWN_SAMPLE_ID",
+      "canPlay": false,
+      "handcrafted": false,
+      "simDispatch": 0
+    }
+  ],
+  "softwarePerfMs": {
+    "viewport_1280x720": {
+      "count": 30,
+      "p50": 30.2,
+      "p95": 166.5,
+      "p99": 176.3
+    },
+    "viewport_1920x1080": {
+      "count": 27,
+      "p50": 27.1,
+      "p95": 165.6,
+      "p99": 218.7
+    }
+  },
+  "html5VideoDecodeChecks": [
+    {
+      "file": "movies/e4_candidate_V2_1080p_unmarked.mp4",
+      "ok": true,
+      "w": 1920,
+      "h": 1080,
+      "duration": 10
+    },
+    {
+      "file": "movies/e4_candidate_V2_1344p_unmarked.mp4",
+      "ok": true,
+      "w": 1344,
+      "h": 756,
+      "duration": 10
+    },
+    {
+      "file": "movies/e4_candidate_V2_720p_unmarked.mp4",
+      "ok": true,
+      "w": 1280,
+      "h": 720,
+      "duration": 10
+    },
+    {
+      "file": "movies/e4_old_V0_A_T3_1080p_unmarked.mp4",
+      "ok": true,
+      "w": 1920,
+      "h": 1080,
+      "duration": 10
+    },
+    {
+      "file": "movies/e4_old_V0_A_T3_720p_unmarked.mp4",
+      "ok": true,
+      "w": 1280,
+      "h": 720,
+      "duration": 10
+    },
+    {
+      "file": "movies/clips/e4_clip1_approach_V0_1080p_unmarked.mp4",
+      "ok": true,
+      "w": 1920,
+      "h": 1080,
+      "duration": 2.5
+    },
+    {
+      "file": "movies/clips/e4_clip1_approach_V0_720p_unmarked.mp4",
+      "ok": true,
+      "w": 1280,
+      "h": 720,
+      "duration": 2.5
+    },
+    {
+      "file": "movies/clips/e4_clip1_approach_V1_1080p_unmarked.mp4",
+      "ok": true,
+      "w": 1920,
+      "h": 1080,
+      "duration": 2.5
+    },
+    {
+      "file": "movies/clips/e4_clip1_approach_V1_720p_unmarked.mp4",
+      "ok": true,
+      "w": 1280,
+      "h": 720,
+      "duration": 2.5
+    },
+    {
+      "file": "movies/clips/e4_clip1_approach_V2_1080p_unmarked.mp4",
+      "ok": true,
+      "w": 1920,
+      "h": 1080,
+      "duration": 2.5
+    },
+    {
+      "file": "movies/clips/e4_clip1_approach_V2_720p_unmarked.mp4",
+      "ok": true,
+      "w": 1280,
+      "h": 720,
+      "duration": 2.5
+    },
+    {
+      "file": "movies/clips/e4_clip1_approach_V3_wake_1080p_unmarked.mp4",
+      "ok": true,
+      "w": 1920,
+      "h": 1080,
+      "duration": 2.5
+    },
+    {
+      "file": "movies/clips/e4_clip1_approach_V3_wake_720p_unmarked.mp4",
+      "ok": true,
+      "w": 1280,
+      "h": 720,
+      "duration": 2.5
+    },
+    {
+      "file": "movies/clips/e4_clip2_berthed_V0_1080p_unmarked.mp4",
+      "ok": true,
+      "w": 1920,
+      "h": 1080,
+      "duration": 2.5
+    },
+    {
+      "file": "movies/clips/e4_clip2_berthed_V0_720p_unmarked.mp4",
+      "ok": true,
+      "w": 1280,
+      "h": 720,
+      "duration": 2.5
+    },
+    {
+      "file": "movies/clips/e4_clip2_berthed_V1_1080p_unmarked.mp4",
+      "ok": true,
+      "w": 1920,
+      "h": 1080,
+      "duration": 2.5
+    },
+    {
+      "file": "movies/clips/e4_clip2_berthed_V1_720p_unmarked.mp4",
+      "ok": true,
+      "w": 1280,
+      "h": 720,
+      "duration": 2.5
+    },
+    {
+      "file": "movies/clips/e4_clip2_berthed_V2_1080p_unmarked.mp4",
+      "ok": true,
+      "w": 1920,
+      "h": 1080,
+      "duration": 2.5
+    },
+    {
+      "file": "movies/clips/e4_clip2_berthed_V2_720p_unmarked.mp4",
+      "ok": true,
+      "w": 1280,
+      "h": 720,
+      "duration": 2.5
+    }
+  ],
+  "screenshots": [
+    "qa/browser_screenshots/e4_pure_1080p_V2_f060.png",
+    "qa/browser_screenshots/e4_ui_720p_V2_f091.png",
+    "qa/browser_screenshots/e4_ui_720p_ship_removed_sync_clean.png",
+    "qa/browser_screenshots/e4_ui_720p_split_V0_vs_V2_f091.png"
+  ]
+}

@@ -1,0 +1,290 @@
+{
+  "schema": "starfire.e4_videos.v1",
+  "videos": {
+    "clip1_approach_V0_720p": {
+      "path": "movies/clips/e4_clip1_approach_V0_720p_unmarked.mp4",
+      "resolution": [
+        1280,
+        720
+      ],
+      "scalingFromNative1344x756": "0.9524x Lanczos from native 1344x756",
+      "fps": 24,
+      "frames": 60,
+      "durationSec": 2.5,
+      "bytes": 632483,
+      "sha256": "574498c1c3fda2b1b7158759eb5af35b39e49bf537709131386359acdf2189d5",
+      "encodeTimeSec": 11.23,
+      "marked": false
+    },
+    "clip1_approach_V0_1080p": {
+      "path": "movies/clips/e4_clip1_approach_V0_1080p_unmarked.mp4",
+      "resolution": [
+        1920,
+        1080
+      ],
+      "scalingFromNative1344x756": "1.4286x Lanczos from native 1344x756",
+      "fps": 24,
+      "frames": 60,
+      "durationSec": 2.5,
+      "bytes": 1119144,
+      "sha256": "3e575862733be0d801f427f56108097febf17ce36e29babf231efff4c3cd972f",
+      "encodeTimeSec": 22.13,
+      "marked": false
+    },
+    "clip1_approach_V1_720p": {
+      "path": "movies/clips/e4_clip1_approach_V1_720p_unmarked.mp4",
+      "resolution": [
+        1280,
+        720
+      ],
+      "scalingFromNative1344x756": "0.9524x Lanczos from native 1344x756",
+      "fps": 24,
+      "frames": 60,
+      "durationSec": 2.5,
+      "bytes": 643055,
+      "sha256": "3898c67eda27c63e7882a3c82eef9b42daf5e7f1161e6939d014305015c7a96e",
+      "encodeTimeSec": 10.35,
+      "marked": false
+    },
+    "clip1_approach_V1_1080p": {
+      "path": "movies/clips/e4_clip1_approach_V1_1080p_unmarked.mp4",
+      "resolution": [
+        1920,
+        1080
+      ],
+      "scalingFromNative1344x756": "1.4286x Lanczos from native 1344x756",
+      "fps": 24,
+      "frames": 60,
+      "durationSec": 2.5,
+      "bytes": 1138916,
+      "sha256": "9052da77a403b211c6f06c2ec8788cee66f5fc42799c1f22346832fc934f3690",
+      "encodeTimeSec": 21.89,
+      "marked": false
+    },
+    "clip1_approach_V2_720p": {
+      "path": "movies/clips/e4_clip1_approach_V2_720p_unmarked.mp4",
+      "resolution": [
+        1280,
+        720
+      ],
+      "scalingFromNative1344x756": "0.9524x Lanczos from native 1344x756",
+      "fps": 24,
+      "frames": 60,
+      "durationSec": 2.5,
+      "bytes": 642947,
+      "sha256": "e881e5171f29d24389de992b59d2400f6a65ab6f7df001d58d2131e2d10a5adb",
+      "encodeTimeSec": 10.26,
+      "marked": false
+    },
+    "clip1_approach_V2_1080p": {
+      "path": "movies/clips/e4_clip1_approach_V2_1080p_unmarked.mp4",
+      "resolution": [
+        1920,
+        1080
+      ],
+      "scalingFromNative1344x756": "1.4286x Lanczos from native 1344x756",
+      "fps": 24,
+      "frames": 60,
+      "durationSec": 2.5,
+      "bytes": 1139548,
+      "sha256": "b645a314f7de3f322f3e758ed7aef4dcc212df92491682440056e646aa5f7b06",
+      "encodeTimeSec": 19.36,
+      "marked": false
+    },
+    "clip1_approach_V3_wake_720p": {
+      "path": "movies/clips/e4_clip1_approach_V3_wake_720p_unmarked.mp4",
+      "resolution": [
+        1280,
+        720
+      ],
+      "scalingFromNative1344x756": "0.9524x Lanczos from native 1344x756",
+      "fps": 24,
+      "frames": 60,
+      "durationSec": 2.5,
+      "bytes": 644425,
+      "sha256": "a91b62f90069727a3648ee209ff159a3d5a29384f69cf0d8838f532dcdb95a4d",
+      "encodeTimeSec": 10.42,
+      "marked": false
+    },
+    "clip1_approach_V3_wake_1080p": {
+      "path": "movies/clips/e4_clip1_approach_V3_wake_1080p_unmarked.mp4",
+      "resolution": [
+        1920,
+        1080
+      ],
+      "scalingFromNative1344x756": "1.4286x Lanczos from native 1344x756",
+      "fps": 24,
+      "frames": 60,
+      "durationSec": 2.5,
+      "bytes": 1142493,
+      "sha256": "327e2891eca8d10144ecd585f3830a5367a0f9cf49aae309907f20603f88b927",
+      "encodeTimeSec": 18.07,
+      "marked": false
+    },
+    "clip2_berthed_V0_720p": {
+      "path": "movies/clips/e4_clip2_berthed_V0_720p_unmarked.mp4",
+      "resolution": [
+        1280,
+        720
+      ],
+      "scalingFromNative1344x756": "0.9524x Lanczos from native 1344x756",
+      "fps": 24,
+      "frames": 60,
+      "durationSec": 2.5,
+      "bytes": 389545,
+      "sha256": "21147c8948712a8dd071e24fe237277a7069dc2a26f173f581fa56546d0239bd",
+      "encodeTimeSec": 9.01,
+      "marked": false
+    },
+    "clip2_berthed_V0_1080p": {
+      "path": "movies/clips/e4_clip2_berthed_V0_1080p_unmarked.mp4",
+      "resolution": [
+        1920,
+        1080
+      ],
+      "scalingFromNative1344x756": "1.4286x Lanczos from native 1344x756",
+      "fps": 24,
+      "frames": 60,
+      "durationSec": 2.5,
+      "bytes": 666144,
+      "sha256": "17a6e6cb2a4d3b18b0d1bc1dc8cf81be83c9356c091cee6ee660a824a99474f0",
+      "encodeTimeSec": 17.33,
+      "marked": false
+    },
+    "clip2_berthed_V1_720p": {
+      "path": "movies/clips/e4_clip2_berthed_V1_720p_unmarked.mp4",
+      "resolution": [
+        1280,
+        720
+      ],
+      "scalingFromNative1344x756": "0.9524x Lanczos from native 1344x756",
+      "fps": 24,
+      "frames": 60,
+      "durationSec": 2.5,
+      "bytes": 393734,
+      "sha256": "02a136f4694fca8b3451a88e74f6652171f09a61aeb4f3f6105116da3e015d2d",
+      "encodeTimeSec": 8.99,
+      "marked": false
+    },
+    "clip2_berthed_V1_1080p": {
+      "path": "movies/clips/e4_clip2_berthed_V1_1080p_unmarked.mp4",
+      "resolution": [
+        1920,
+        1080
+      ],
+      "scalingFromNative1344x756": "1.4286x Lanczos from native 1344x756",
+      "fps": 24,
+      "frames": 60,
+      "durationSec": 2.5,
+      "bytes": 674640,
+      "sha256": "af198fa564b86605c1667426f9eb208572b6dbcce041807019e38260e0083ad0",
+      "encodeTimeSec": 16.8,
+      "marked": false
+    },
+    "clip2_berthed_V2_720p": {
+      "path": "movies/clips/e4_clip2_berthed_V2_720p_unmarked.mp4",
+      "resolution": [
+        1280,
+        720
+      ],
+      "scalingFromNative1344x756": "0.9524x Lanczos from native 1344x756",
+      "fps": 24,
+      "frames": 60,
+      "durationSec": 2.5,
+      "bytes": 393291,
+      "sha256": "9f537f0e73fdf2a4319c890b83bd0c86d14625db1a568531be74b0327de5122e",
+      "encodeTimeSec": 8.9,
+      "marked": false
+    },
+    "clip2_berthed_V2_1080p": {
+      "path": "movies/clips/e4_clip2_berthed_V2_1080p_unmarked.mp4",
+      "resolution": [
+        1920,
+        1080
+      ],
+      "scalingFromNative1344x756": "1.4286x Lanczos from native 1344x756",
+      "fps": 24,
+      "frames": 60,
+      "durationSec": 2.5,
+      "bytes": 674142,
+      "sha256": "5211e73f49f7a931450504ff7e5d8f5895b0ad4f7878bfe2b3d9b9875e722c07",
+      "encodeTimeSec": 16.76,
+      "marked": false
+    },
+    "full10s_V0_A_T3_720p": {
+      "path": "movies/e4_old_V0_A_T3_720p_unmarked.mp4",
+      "resolution": [
+        1280,
+        720
+      ],
+      "scalingFromNative1344x756": "0.9524x Lanczos from native 1344x756",
+      "fps": 24,
+      "frames": 240,
+      "durationSec": 10.0,
+      "bytes": 1016518,
+      "sha256": "38392e32fd780bbc32e8147ed5b2c98040a467177f9d720df7edc368c92fd2e4",
+      "encodeTimeSec": 17.43,
+      "marked": false
+    },
+    "full10s_V0_A_T3_1080p": {
+      "path": "movies/e4_old_V0_A_T3_1080p_unmarked.mp4",
+      "resolution": [
+        1920,
+        1080
+      ],
+      "scalingFromNative1344x756": "1.4286x Lanczos from native 1344x756",
+      "fps": 24,
+      "frames": 240,
+      "durationSec": 10.0,
+      "bytes": 1793348,
+      "sha256": "7ea7edf0d24afdf75caf176d4d3485690f78293e93f25307fd184ec21652551f",
+      "encodeTimeSec": 28.18,
+      "marked": false
+    },
+    "full10s_V2_1344p": {
+      "path": "movies/e4_candidate_V2_1344p_unmarked.mp4",
+      "resolution": [
+        1344,
+        756
+      ],
+      "scalingFromNative1344x756": "1.0000x native (unscaled)",
+      "fps": 24,
+      "frames": 240,
+      "durationSec": 10.0,
+      "bytes": 1195798,
+      "sha256": "4ff8d79ca0c92f7ae33cea92f0162ed6a6c0e7a301ce0dbf7d85c3fc3f62830d",
+      "encodeTimeSec": 6.81,
+      "marked": false
+    },
+    "full10s_V2_720p": {
+      "path": "movies/e4_candidate_V2_720p_unmarked.mp4",
+      "resolution": [
+        1280,
+        720
+      ],
+      "scalingFromNative1344x756": "0.9524x Lanczos from native 1344x756",
+      "fps": 24,
+      "frames": 240,
+      "durationSec": 10.0,
+      "bytes": 1054373,
+      "sha256": "9de3b9a070c57f491f559e9e51960d4db1064b77822c8b3883f36cf72f49b0c9",
+      "encodeTimeSec": 14.79,
+      "marked": false
+    },
+    "full10s_V2_1080p": {
+      "path": "movies/e4_candidate_V2_1080p_unmarked.mp4",
+      "resolution": [
+        1920,
+        1080
+      ],
+      "scalingFromNative1344x756": "1.4286x Lanczos from native 1344x756",
+      "fps": 24,
+      "frames": 240,
+      "durationSec": 10.0,
+      "bytes": 1868588,
+      "sha256": "2c25212c6b00180e3b2ceefa7c1a2ffc0d9440e269a5340819fe80caebae4481",
+      "encodeTimeSec": 28.64,
+      "marked": false
+    }
+  }
+}

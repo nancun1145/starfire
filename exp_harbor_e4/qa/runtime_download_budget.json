@@ -1,0 +1,33 @@
+{
+  "schema": "starfire.e4_runtime_download_budget.v1",
+  "selectedWinner": "V2",
+  "addedRuntimeLayerCount": 1,
+  "addedRuntimeLayerFormat": "Straight-Alpha RGBA8 ROI [210,320,520,420], Linear Rec.709 over plate.png inside water.png",
+  "rawProductionStorageBytes": {
+    "rawBlender3DPasses_93poses_4passes": 40979946,
+    "staticWaterCache": 11177344,
+    "all4VariantReplayRgba_240f_each": 117173544,
+    "keyframesCompare_50png": 83458826,
+    "selfContainedUpstreamE3Copies": 68822354,
+    "unmarkedMoviesAll": 17223132,
+    "qaBoardsAndFailures": 13088899
+  },
+  "extraGameRuntimeDownloadBytes": {
+    "full240Frames_LosslessPNG": 34857804,
+    "dedup93ApproachPoses_LosslessPNG": 13078242,
+    "dedup93ApproachPoses_WebPLossless": 8415802,
+    "dedup93ApproachPoses_WebPQ88": 2681538,
+    "dockedStaticPosePlusShaderRipple_1frame_PNG": 147909,
+    "dockedStaticPosePlusShaderRipple_1frame_WebPQ88": 30666,
+    "note": "Ship moves only f000..f092 (93 unique poses); f092..f239 berthed frames reuse f092 + lightweight shader micro-ripple."
+  },
+  "externalDependenciesWhenOpenedFromDeliveryDir": {
+    "standaloneFromExpHarborE4": true,
+    "requiredRuntimeExternalFiles": [],
+    "offlineRegenerationUpstreamInputs": [
+      "exp_harbor_e2 (9dfab1551e51749aeabc5e1f9d73c162f7ff27f9, e2_v1)",
+      "exp_harbor_work_art (a042c28a0f746ebb1b6ecced053f133c31269795, plate_v1)",
+      "exp_harbor_e3 (9901620953a02327b86d47400652cd495a568bad, harbor_final_v1)"
+    ]
+  }
+}

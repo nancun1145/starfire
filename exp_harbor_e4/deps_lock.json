@@ -1,0 +1,11 @@
+{
+  "schema": "starfire.e4_deps_lock.v1",
+  "blender": "Blender 4.0.2",
+  "systemPython": "Python 3.12.3",
+  "systemNumpy": "1.26.4",
+  "pyenvPython": "Python 3.12.16",
+  "pillow": "13.0.0",
+  "pyav": "19.0.2",
+  "playwright": "1.65.2",
+  "node": "v22.23.5"
+}
