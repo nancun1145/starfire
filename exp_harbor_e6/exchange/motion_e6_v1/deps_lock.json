@@ -1,0 +1,9 @@
+{
+  "os": "Linux 6.18.65 (x86_64)",
+  "blender": "Blender 4.0.2",
+  "python": "3.12.16",
+  "numpy": "1.26.4",
+  "Pillow": "13.0.0",
+  "av": "19.0.2",
+  "playwright": "1.65.2"
+}

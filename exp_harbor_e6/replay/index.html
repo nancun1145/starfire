@@ -1,0 +1,1019 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>《星火》E6 搬运工负重、松手与收步 · 独立 A/B 动作审片台</title>
+<style>
+  :root {
+    --bg: #0c1018;
+    --panel: #141b27;
+    --border: #263348;
+    --text: #eaf0fa;
+    --muted: #93a7c4;
+    --accent: #3edda9;
+    --accent-dim: #14543f;
+    --warn: #f0b84c;
+    --bad: #ec5d54;
+    --a-col: #d96459;
+    --b-col: #3edda9;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; height: 100%; background: var(--bg); color: var(--text);
+    font-family: "Noto Sans CJK SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+    font-size: 13px; overflow: hidden;
+  }
+  .app { display: flex; flex-direction: column; height: 100vh; width: 100vw; }
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 7px 14px; background: var(--panel); border-bottom: 1px solid var(--border);
+    flex-shrink: 0; flex-wrap: wrap;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand h1 { font-size: 15px; margin: 0; font-weight: 600; letter-spacing: 0.2px; }
+  .badge {
+    padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 600;
+    background: #1d293c; color: #c7d9f3; border: 1px solid #30425f;
+  }
+  .badge.ok { background: #123e2e; color: #76f2c7; border-color: #217052; }
+  .badge.warn { background: #433214; color: #f6ce74; border-color: #7c5c20; }
+  .badge.bad { background: #4a1c1a; color: #ffaba5; border-color: #8b312b; }
+
+  .main { display: flex; flex: 1; min-height: 0; }
+  .stage-wrap {
+    flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    background: #070a10; position: relative; min-width: 0; overflow: hidden; padding: 8px;
+  }
+  .canvas-box {
+    position: relative; width: 100%; height: 100%; max-width: 1344px; max-height: 756px;
+    aspect-ratio: 16 / 9; display: flex; align-items: center; justify-content: center;
+  }
+  canvas#stage {
+    width: 100%; height: 100%; object-fit: contain; display: block;
+    background: #070a10; image-rendering: auto;
+  }
+  .wipe-line {
+    position: absolute; top: 0; bottom: 0; width: 2px; background: #fff;
+    box-shadow: 0 0 8px rgba(0,0,0,0.85); pointer-events: none; display: none; z-index: 6;
+  }
+  .wipe-handle {
+    position: absolute; top: 50%; left: -12px; width: 26px; height: 26px; margin-top: -13px;
+    border-radius: 50%; background: #0f1724; border: 2px solid #fff; color: #fff;
+    display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700;
+  }
+  .wipe-tag {
+    position: absolute; top: 10px; padding: 3px 9px; border-radius: 4px; font-size: 12px;
+    font-weight: 600; background: rgba(12, 18, 28, 0.86); border: 1px solid rgba(255,255,255,0.2);
+    pointer-events: none; display: none; z-index: 6;
+  }
+  .wipe-tag.left { left: 12px; color: #ffbbb4; border-color: rgba(217,100,89,0.65); }
+  .wipe-tag.right { right: 12px; color: #8af7cf; border-color: rgba(62,221,169,0.65); }
+  .blocked-overlay {
+    position: absolute; inset: 0; background: rgba(7, 10, 16, 0.94); display: none;
+    flex-direction: column; align-items: center; justify-content: center; text-align: center;
+    padding: 24px; z-index: 20;
+  }
+  .blocked-overlay h2 { color: var(--bad); margin: 0 0 8px; font-size: 18px; }
+  .blocked-overlay p { color: var(--muted); max-width: 560px; margin: 4px 0; }
+  .blocked-overlay code { color: #d8e6ff; background: #141c2a; padding: 3px 8px; border-radius: 4px; }
+
+  .sidebar {
+    width: 336px; background: var(--panel); border-left: 1px solid var(--border);
+    overflow-y: auto; padding: 10px 12px; display: flex; flex-direction: column; gap: 10px;
+    flex-shrink: 0;
+  }
+  .sec {
+    background: #101622; border: 1px solid var(--border); border-radius: 6px; padding: 8px 10px;
+  }
+  .sec-title {
+    font-size: 12px; font-weight: 600; color: #b7cae6; margin: 0 0 6px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .btn-row { display: flex; gap: 6px; flex-wrap: wrap; }
+  button, select {
+    background: #1b2537; color: var(--text); border: 1px solid #30425f; border-radius: 5px;
+    padding: 5px 8px; font-size: 12px; cursor: pointer; font-family: inherit;
+  }
+  button:hover { background: #24334a; border-color: #4a658f; }
+  button.active { background: var(--accent-dim); border-color: var(--accent); color: #eafff6; font-weight: 600; }
+  button.active-a { background: #5a221d; border-color: var(--a-col); color: #ffebe9; font-weight: 600; }
+  button.warn-btn.active { background: #543710; border-color: var(--warn); color: #fff2d6; }
+  .kf-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+  .kf-btn { padding: 4px 4px; font-size: 11px; text-align: center; }
+
+  .chk-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 8px; }
+  .chk-grid label { display: flex; align-items: center; gap: 5px; cursor: pointer; color: #d5e2f5; }
+  .kv { display: flex; justify-content: space-between; font-size: 11.5px; padding: 2px 0; border-bottom: 1px dashed #1f2b3e; }
+  .kv:last-child { border-bottom: none; }
+  .kv span:first-child { color: var(--muted); }
+  .kv span:last-child { color: #e2ecfb; font-family: ui-monospace, monospace; text-align: right; }
+
+  .timeline {
+    background: var(--panel); border-top: 1px solid var(--border); padding: 7px 14px;
+    display: flex; align-items: center; gap: 10px; flex-shrink: 0;
+  }
+  .timeline input[type="range"] { flex: 1; accent-color: var(--accent); cursor: pointer; }
+  .frame-lbl { font-family: ui-monospace, monospace; min-width: 158px; text-align: right; color: #dbe7fa; }
+  .note-box {
+    font-size: 11.5px; color: #cfe6ff; background: #152336; border: 1px solid #2b476b;
+    border-radius: 5px; padding: 6px 8px; line-height: 1.45;
+  }
+  .note-box.fault { background: #3b1c1a; border-color: #8b312b; color: #ffd7d4; }
+
+  body.pure-mode .topbar, body.pure-mode .sidebar, body.pure-mode .timeline { display: none !important; }
+  body.pure-mode .stage-wrap { padding: 0; }
+  body.pure-mode .canvas-box { max-width: 100vw; max-height: 100vh; width: 100vw; height: 100vh; }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div class="brand">
+      <h1>《星火》E6 搬运工动作重做 · 独立离线 A/B 审片台</h1>
+      <span id="badgeMode" class="badge ok">候选 B：E6 新动作</span>
+      <span id="badgeEvent" class="badge">装运事件: 未触发 (0)</span>
+      <span id="badgeGate" class="badge ok">门控放行</span>
+    </div>
+    <div class="btn-row">
+      <button id="btnSplitToggle">同帧卷帘对比 (A|B): 关</button>
+      <button id="btnPure">纯净审片 (F)</button>
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="stage-wrap" id="stageWrap">
+      <div class="canvas-box" id="canvasBox">
+        <canvas id="stage" width="1344" height="756"></canvas>
+        <div id="wipeLine" class="wipe-line"><div class="wipe-handle">⇄</div></div>
+        <div id="wipeTagL" class="wipe-tag left">左: A 基线 (E4+E5 旧动作)</div>
+        <div id="wipeTagR" class="wipe-tag right">右: B 候选 (E6 新动作)</div>
+        <div id="blockedOverlay" class="blocked-overlay">
+          <h2 id="blkTitle">门控拦截</h2>
+          <p id="blkReason"></p>
+          <p><code id="blkMeta"></code></p>
+        </div>
+      </div>
+    </div>
+
+    <div class="sidebar">
+      <div class="sec">
+        <div class="sec-title"><span>1. A/B 动作切换（仅换动作，同人/同水/同船）</span></div>
+        <div class="btn-grid">
+          <button class="mode-btn" data-mode="A_OLD">A · E4+E5 旧动作</button>
+          <button class="mode-btn active" data-mode="B_E6">B · E6 新动作</button>
+        </div>
+        <div style="margin-top:6px;">
+          <button id="btnFaultStale" class="warn-btn" style="width:100%;">反例预览：新动作套旧持箱与旧木板影 (关)</button>
+        </div>
+      </div>
+
+      <div class="sec">
+        <div class="sec-title"><span>2. 三段试拍与完整十秒区间</span></div>
+        <div class="btn-grid" id="segBtns"></div>
+      </div>
+
+      <div class="sec">
+        <div class="sec-title"><span>3. 验收关键帧（点击直达）</span></div>
+        <div class="kf-grid">
+          <button class="kf-btn" data-f="111">f111 蓄力</button>
+          <button class="kf-btn" data-f="120">f120 离手</button>
+          <button class="kf-btn" data-f="121">f121 分离</button>
+          <button class="kf-btn" data-f="123">f123 间隙</button>
+          <button class="kf-btn" data-f="130">f130 索具</button>
+          <button class="kf-btn" data-f="136">f136 落凳</button>
+          <button class="kf-btn" data-f="156">f156 稳落</button>
+          <button class="kf-btn" data-f="161">f161 空返</button>
+          <button class="kf-btn" data-f="204">f204 归途</button>
+          <button class="kf-btn" data-f="238">f238 收腕</button>
+          <button class="kf-btn" data-f="239">f239 站定</button>
+          <button class="kf-btn" data-f="0">f000 起点</button>
+        </div>
+      </div>
+
+      <div class="sec">
+        <div class="sec-title"><span>4. 独立分层开关（全关 0 残影还原底图）</span></div>
+        <div class="chk-grid">
+          <label><input type="checkbox" id="chkBg" checked /> 底图 plate.png</label>
+          <label><input type="checkbox" id="chkDeck" checked /> 木板 T3 影</label>
+          <label><input type="checkbox" id="chkWater" checked /> E4 V2 水面</label>
+          <label><input type="checkbox" id="chkShip" checked /> E3 F1 船体</label>
+          <label><input type="checkbox" id="chkWorker" checked /> E5 搬运工</label>
+          <label><input type="checkbox" id="chkCrate" checked /> 货箱 crate</label>
+        </div>
+        <div class="btn-row" style="margin-top:6px;">
+          <button id="btnAllOn" style="flex:1;">全开</button>
+          <button id="btnAllDynamicOff" style="flex:1;">关全部动态层</button>
+        </div>
+      </div>
+
+      <div class="sec">
+        <div class="sec-title"><span>5. 只读状态门控（零存档改写）</span></div>
+        <select id="selSample" style="width:100%;"></select>
+        <div style="margin-top:5px;">
+          <div class="kv"><span>门控状态</span><span id="kvGateStatus">-</span></div>
+          <div class="kv"><span>simDispatch</span><span id="kvSimDispatch">0</span></div>
+        </div>
+      </div>
+
+      <div class="sec">
+        <div class="sec-title"><span>6. 实时合成与一次性装运事件</span></div>
+        <div class="kv"><span>当前阶段</span><span id="kvPhase">-</span></div>
+        <div class="kv"><span>货箱数据源</span><span id="kvCrateSrc">-</span></div>
+        <div class="kv"><span>水面同步规则</span><span id="kvWaterRule">-</span></div>
+        <div class="kv"><span>一次性装运计数</span><span id="kvShipEvent">0（播完停住，重播复位）</span></div>
+        <div class="kv"><span>单帧合成耗时</span><span id="kvRenderMs">-</span></div>
+        <div id="motionNote" class="note-box" style="margin-top:6px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="timeline">
+    <button id="btnPlay">播放 (Space)</button>
+    <button id="btnReplay">重播并复位事件 (R)</button>
+    <button id="btnPrev">上一帧</button>
+    <button id="btnNext">下一帧</button>
+    <input type="range" id="sliderFrame" min="0" max="239" value="111" />
+    <span id="lblFrame" class="frame-lbl">f111 / 239 (4.63s)</span>
+  </div>
+</div>
+
+<script src="./state_gate_e2.js"></script>
+<script src="./e6_replay_bundle.js"></script>
+<script>
+(() => {
+  const BUNDLE = window.__E6_BUNDLE__;
+  const GATE = window.STARFIRE_E2_STATE_GATE;
+  const W = BUNDLE.width, H = BUNDLE.height, FPS = BUNDLE.fps;
+  const DEPTH_SCALE = BUNDLE.depthScaleM;
+  const Z_TOL = BUNDLE.depthEpsM;
+  const [DX0, DY0, DRW, DRH] = BUNDLE.deckRoi;
+  const [WX0, WY0, WRW, WRH] = BUNDLE.waterRoi;
+  const [SHD_R, SHD_G, SHD_B] = BUNDLE.shadowFloorLin;
+  const LANDING_F = BUNDLE.landingFrame;
+
+  const U8_TO_LIN = new Float32Array(256);
+  for (let i = 0; i < 256; i++) {
+    const c = i / 255.0;
+    U8_TO_LIN[i] = c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+  }
+  const LIN_LUT_N = 4096;
+  const LIN_TO_U8 = new Uint8Array(LIN_LUT_N + 1);
+  for (let i = 0; i <= LIN_LUT_N; i++) {
+    const c = i / LIN_LUT_N;
+    const s = c <= 0.0031308 ? c * 12.92 : 1.055 * Math.pow(Math.max(c, 1e-12), 1.0 / 2.4) - 0.055;
+    LIN_TO_U8[i] = Math.max(0, Math.min(255, Math.round(s * 255.0)));
+  }
+  function linToU8(v) {
+    if (v <= 0) return 0;
+    if (v >= 1) return 255;
+    return LIN_TO_U8[(v * LIN_LUT_N + 0.5) | 0];
+  }
+  function pad3(n) { return String(n).padStart(3, '0'); }
+
+  // Exact straight-alpha PNG pixel reader via WebGL UNPACK_PREMULTIPLY_ALPHA_WEBGL=false
+  // (avoids HTML5 Canvas2D premultiply/unpremultiply quantization error on soft fringes!)
+  const offCanvas = document.createElement('canvas');
+  const offCtx = offCanvas.getContext('2d', { willReadFrequently: true });
+  let gl = null, glTex = null, glFbo = null;
+  try {
+    const glc = document.createElement('canvas');
+    gl = glc.getContext('webgl2', { premultipliedAlpha: false, preserveDrawingBuffer: false }) ||
+         glc.getContext('webgl', { premultipliedAlpha: false, preserveDrawingBuffer: false });
+    if (gl) {
+      glTex = gl.createTexture();
+      glFbo = gl.createFramebuffer();
+    }
+  } catch (_) { gl = null; }
+
+  function readStraightImageData(im) {
+    const iw = im.naturalWidth || im.width;
+    const ih = im.naturalHeight || im.height;
+    if (gl && glTex && glFbo) {
+      gl.bindTexture(gl.TEXTURE_2D, glTex);
+      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+      gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, glFbo);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, glTex, 0);
+      if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE) {
+        const pixels = new Uint8Array(iw * ih * 4);
+        gl.readPixels(0, 0, iw, ih, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+        return new ImageData(new Uint8ClampedArray(pixels.buffer), iw, ih);
+      }
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    }
+    offCanvas.width = iw;
+    offCanvas.height = ih;
+    offCtx.clearRect(0, 0, iw, ih);
+    offCtx.drawImage(im, 0, 0);
+    return offCtx.getImageData(0, 0, iw, ih);
+  }
+
+  const imgCache = new Map();
+  const filledDepthCache = new Map();
+  async function loadPixelData(url) {
+    if (imgCache.has(url)) return imgCache.get(url);
+    const p = new Promise((resolve, reject) => {
+      const im = new Image();
+      im.crossOrigin = 'anonymous';
+      im.onload = () => resolve(readStraightImageData(im));
+      im.onerror = () => reject(new Error('Failed to load ' + url));
+      im.src = url;
+    });
+    imgCache.set(url, p);
+    return p;
+  }
+
+  function getFilledDepthM(cacheKey, rg16Data, rgbaData) {
+    let arr = filledDepthCache.get(cacheKey);
+    if (arr) return arr;
+    const rw = rg16Data.width, rh = rg16Data.height, n = rw * rh;
+    const dRg = rg16Data.data, dCol = rgbaData.data;
+    arr = new Float32Array(n);
+    const valid = new Uint8Array(n);
+    for (let i = 0; i < n; i++) {
+      const i4 = i * 4;
+      const u16 = (dRg[i4] << 8) | dRg[i4 + 1];
+      if (u16 > 0) { arr[i] = u16 * DEPTH_SCALE; valid[i] = 1; }
+      else { arr[i] = 1e9; }
+    }
+    const tmpZ = new Float32Array(n);
+    const tmpV = new Uint8Array(n);
+    for (let pass = 0; pass < 2; pass++) {
+      tmpZ.set(arr); tmpV.set(valid);
+      for (let y = 0; y < rh; y++) {
+        for (let x = 0; x < rw; x++) {
+          const i = y * rw + x;
+          if (valid[i] || dCol[i * 4 + 3] === 0) continue;
+          let best = 1e9;
+          for (let dy = -1; dy <= 1; dy++) {
+            const ny = y + dy;
+            if (ny < 0 || ny >= rh) continue;
+            for (let dx = -1; dx <= 1; dx++) {
+              const nx = x + dx;
+              if (nx < 0 || nx >= rw) continue;
+              const ni = ny * rw + nx;
+              if (valid[ni] && arr[ni] < best) best = arr[ni];
+            }
+          }
+          if (best < 1e8) { tmpZ[i] = best; tmpV[i] = 1; }
+        }
+      }
+      arr.set(tmpZ); valid.set(tmpV);
+    }
+    filledDepthCache.set(cacheKey, arr);
+    return arr;
+  }
+
+  const canvas = document.getElementById('stage');
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  const outImgData = ctx.createImageData(W, H);
+  const outBuf = outImgData.data;
+
+  const state = {
+    mode: 'B_E6',            // 'A_OLD' | 'B_E6'
+    faultStale: false,       // Failure case preview: E6 worker with stale E2 pre-release crate + E5 deck shadow!
+    splitEnabled: false,
+    splitFrac: 0.5,
+    activeSeg: 'full',
+    segF0: 0,
+    segF1: 239,
+    frame: 111,
+    playing: false,
+    pureMode: false,
+    layers: { bg: true, deck: true, water: true, ship: true, worker: true, crate: true },
+    staticReady: false,
+    renderSeq: 0,
+    lastRenderMs: 0,
+    frameTimesMs: [],
+    // Single-fire shipment event state: fires ONCE when crossing/reaching f136; NEVER repeats on scrub; resets ONLY on Replay!
+    shipmentFired: false,
+    shipmentFireCount: 0,
+    shipmentFiredAtFrame: null,
+  };
+
+  let staticPlate = null, staticPlateLin = null, staticDeckAllowed = null, staticWaterMask = null, staticDepthM = null;
+
+  async function initStaticAssets() {
+    if (state.staticReady) return;
+    const st = '../layers/replay_assets/static';
+    const [pPlate, pDeck, pStatSh, pWater, pRg16] = await Promise.all([
+      loadPixelData(`${st}/plate.png`),
+      loadPixelData(`${st}/receiver_deck.png`),
+      loadPixelData(`${st}/static_shadow_mask.png`),
+      loadPixelData(`${st}/water.png`),
+      loadPixelData(`${st}/static_rg16_id.png`),
+    ]);
+    staticPlate = pPlate;
+    staticPlateLin = new Float32Array(W * H * 3);
+    staticDeckAllowed = new Uint8Array(W * H);
+    staticWaterMask = new Uint8Array(W * H);
+    staticDepthM = new Float32Array(W * H);
+    const pd = pPlate.data, dd = pDeck.data, sd = pStatSh.data, wd = pWater.data, zd = pRg16.data;
+    for (let i = 0; i < W * H; i++) {
+      const i4 = i * 4, i3 = i * 3;
+      staticPlateLin[i3]     = U8_TO_LIN[pd[i4]];
+      staticPlateLin[i3 + 1] = U8_TO_LIN[pd[i4 + 1]];
+      staticPlateLin[i3 + 2] = U8_TO_LIN[pd[i4 + 2]];
+      staticDeckAllowed[i] = (dd[i4] > 127 && sd[i4] <= 127) ? 1 : 0;
+      staticWaterMask[i] = wd[i4] > 127 ? 1 : 0;
+      const u16 = (zd[i4] << 8) | zd[i4 + 1];
+      staticDepthM[i] = u16 > 0 ? u16 * DEPTH_SCALE : 1e9;
+    }
+    state.staticReady = true;
+  }
+
+  function renderModeIntoBuf(targetBuf, modeKey, faultStale, fm, assets, xMin, xMax) {
+    const isB = (modeKey === 'B_E6');
+    const useWater = state.layers.water && state.layers.ship;
+
+    // 1. Static plate background
+    if (!state.layers.bg) {
+      for (let y = 0; y < H; y++) {
+        const cy = (y >> 4) & 1;
+        for (let x = xMin; x < xMax; x++) {
+          const v = (((x >> 4) & 1) ^ cy) ? 28 : 18;
+          const o = (y * W + x) * 4;
+          targetBuf[o] = v; targetBuf[o + 1] = v + 2; targetBuf[o + 2] = v + 6; targetBuf[o + 3] = 255;
+        }
+      }
+    } else if (xMin === 0 && xMax === W) {
+      targetBuf.set(staticPlate.data);
+    } else {
+      const sp = staticPlate.data;
+      for (let y = 0; y < H; y++) {
+        const start = (y * W + xMin) * 4;
+        targetBuf.set(sp.subarray(start, (y * W + xMax) * 4), start);
+      }
+    }
+
+    // 2. Exclusive T3 Deck Shadow strictly inside receiver_deck & ~static_shadow_mask
+    if (state.layers.bg && state.layers.deck) {
+      const shdData = (isB && !faultStale) ? assets.deckB : assets.deckA;
+      if (shdData) {
+        const aDat = shdData.data;
+        const lx0 = Math.max(DX0, xMin), lx1 = Math.min(DX0 + DRW, xMax);
+        for (let y = DY0; y < DY0 + DRH; y++) {
+          const py = y - DY0;
+          for (let x = lx0; x < lx1; x++) {
+            const gi = y * W + x;
+            if (!staticDeckAllowed[gi]) continue;
+            const aU8 = aDat[(py * DRW + (x - DX0)) * 4];
+            if (aU8 === 0) continue;
+            const a = aU8 / 255.0, inv = 1.0 - a, b3 = gi * 3, oi = gi * 4;
+            targetBuf[oi]     = linToU8(staticPlateLin[b3]     * inv + SHD_R * a);
+            targetBuf[oi + 1] = linToU8(staticPlateLin[b3 + 1] * inv + SHD_G * a);
+            targetBuf[oi + 2] = linToU8(staticPlateLin[b3 + 2] * inv + SHD_B * a);
+            targetBuf[oi + 3] = 255;
+          }
+        }
+      }
+    }
+
+    // 3. Immutable E4 V2 Water Contact Layer strictly inside water.png > 127 (synced OFF if ship OFF!)
+    if (state.layers.bg && useWater && assets.waterRGBA) {
+      const wDat = assets.waterRGBA.data;
+      const lx0 = Math.max(WX0, xMin), lx1 = Math.min(WX0 + WRW, xMax);
+      for (let y = WY0; y < WY0 + WRH; y++) {
+        const py = y - WY0;
+        for (let x = lx0; x < lx1; x++) {
+          const gi = y * W + x;
+          if (!staticWaterMask[gi]) continue;
+          const pi = (py * WRW + (x - WX0)) * 4;
+          const aU8 = wDat[pi + 3];
+          if (aU8 === 0) continue;
+          const a = aU8 / 255.0, inv = 1.0 - a, b3 = gi * 3, oi = gi * 4;
+          targetBuf[oi]     = linToU8(U8_TO_LIN[wDat[pi]]     * a + staticPlateLin[b3]     * inv);
+          targetBuf[oi + 1] = linToU8(U8_TO_LIN[wDat[pi + 1]] * a + staticPlateLin[b3 + 1] * inv);
+          targetBuf[oi + 2] = linToU8(U8_TO_LIN[wDat[pi + 2]] * a + staticPlateLin[b3 + 2] * inv);
+          targetBuf[oi + 3] = 255;
+        }
+      }
+    }
+
+    // 4. Linear Rec.709 front-to-back per-pixel depth compositing
+    const active = [];
+    if (state.layers.ship && assets.shipRGBA && assets.shipRG16) {
+      active.push({ prio: 2, roi: fm.shipRoi, rgba: assets.shipRGBA.data, zM: getFilledDepthM(`ship_${fm.shipAssetF}`, assets.shipRG16, assets.shipRGBA) });
+    }
+    if (state.layers.worker) {
+      if (isB && assets.wBRGBA && assets.wBRG16) {
+        active.push({ prio: 1, roi: fm.workerRoiB, rgba: assets.wBRGBA.data, zM: getFilledDepthM(`wB_${fm.f}`, assets.wBRG16, assets.wBRGBA) });
+      } else if (!isB && assets.wARGBA && assets.wARG16) {
+        active.push({ prio: 1, roi: fm.workerRoiA, rgba: assets.wARGBA.data, zM: getFilledDepthM(`wA_${fm.f}`, assets.wARG16, assets.wARGBA) });
+      }
+    }
+    if (state.layers.crate) {
+      const useCrateE6 = isB && !faultStale && fm.crateUseE6B;
+      if (useCrateE6 && assets.cBRGBA && assets.cBRG16) {
+        active.push({ prio: 0, roi: fm.crateRoiB, rgba: assets.cBRGBA.data, zM: getFilledDepthM(`cB_${fm.f}`, assets.cBRG16, assets.cBRGBA) });
+      } else if (assets.cARGBA && assets.cARG16) {
+        active.push({ prio: 0, roi: fm.crateRoiA, rgba: assets.cARGBA.data, zM: getFilledDepthM(`cA_${fm.crateAssetFA}`, assets.cARG16, assets.cARGBA) });
+      }
+    }
+    if (active.length === 0) return;
+
+    let ux0 = W, uy0 = H, ux1 = 0, uy1 = 0;
+    for (let k = 0; k < active.length; k++) {
+      const [rx, ry, rw, rh] = active[k].roi;
+      if (rx < ux0) ux0 = rx; if (ry < uy0) uy0 = ry;
+      if (rx + rw > ux1) ux1 = rx + rw; if (ry + rh > uy1) uy1 = ry + rh;
+    }
+    ux0 = Math.max(xMin, ux0); ux1 = Math.min(xMax, ux1);
+    uy0 = Math.max(0, uy0); uy1 = Math.min(H, uy1);
+    if (ux0 >= ux1 || uy0 >= uy1) return;
+
+    const nAct = active.length;
+    const hitZ = [0, 0, 0], hitP = [0, 0, 0], hitR = [0, 0, 0], hitG = [0, 0, 0], hitB = [0, 0, 0], hitA = [0, 0, 0];
+    for (let y = uy0; y < uy1; y++) {
+      const rowOff = y * W;
+      for (let x = ux0; x < ux1; x++) {
+        const gi = rowOff + x;
+        const zStatic = state.layers.bg ? staticDepthM[gi] : 1e9;
+        let nh = 0;
+        for (let k = 0; k < nAct; k++) {
+          const lay = active[k];
+          const [rx, ry, rw, rh] = lay.roi;
+          if (x < rx || x >= rx + rw || y < ry || y >= ry + rh) continue;
+          const lIdx = (y - ry) * rw + (x - rx);
+          const li = lIdx * 4;
+          const aU8 = lay.rgba[li + 3];
+          if (aU8 === 0) continue;
+          const zLay = lay.zM[lIdx];
+          if (zLay > zStatic + Z_TOL) continue;
+          hitZ[nh] = zLay; hitP[nh] = lay.prio;
+          hitR[nh] = U8_TO_LIN[lay.rgba[li]];
+          hitG[nh] = U8_TO_LIN[lay.rgba[li + 1]];
+          hitB[nh] = U8_TO_LIN[lay.rgba[li + 2]];
+          hitA[nh] = aU8 / 255.0;
+          nh++;
+        }
+        if (nh === 0) continue;
+        if (nh === 2 && (hitZ[1] < hitZ[0] || (hitZ[1] === hitZ[0] && hitP[1] < hitP[0]))) {
+          let t;
+          t = hitZ[0]; hitZ[0] = hitZ[1]; hitZ[1] = t;
+          t = hitP[0]; hitP[0] = hitP[1]; hitP[1] = t;
+          t = hitR[0]; hitR[0] = hitR[1]; hitR[1] = t;
+          t = hitG[0]; hitG[0] = hitG[1]; hitG[1] = t;
+          t = hitB[0]; hitB[0] = hitB[1]; hitB[1] = t;
+          t = hitA[0]; hitA[0] = hitA[1]; hitA[1] = t;
+        } else if (nh === 3) {
+          for (let i = 1; i < 3; i++) {
+            const kz = hitZ[i], kp = hitP[i], kr = hitR[i], kg = hitG[i], kb = hitB[i], ka = hitA[i];
+            let j = i - 1;
+            while (j >= 0 && (kz < hitZ[j] || (kz === hitZ[j] && kp < hitP[j]))) {
+              hitZ[j + 1] = hitZ[j]; hitP[j + 1] = hitP[j];
+              hitR[j + 1] = hitR[j]; hitG[j + 1] = hitG[j]; hitB[j + 1] = hitB[j]; hitA[j + 1] = hitA[j];
+              j--;
+            }
+            hitZ[j + 1] = kz; hitP[j + 1] = kp;
+            hitR[j + 1] = kr; hitG[j + 1] = kg; hitB[j + 1] = kb; hitA[j + 1] = ka;
+          }
+        }
+        let fr = 0, fg = 0, fb = 0, trans = 1.0;
+        for (let i = 0; i < nh; i++) {
+          const w = trans * hitA[i];
+          fr += w * hitR[i]; fg += w * hitG[i]; fb += w * hitB[i];
+          trans *= (1.0 - hitA[i]);
+        }
+        const oi = gi * 4;
+        const br = U8_TO_LIN[targetBuf[oi]], bg = U8_TO_LIN[targetBuf[oi + 1]], bb = U8_TO_LIN[targetBuf[oi + 2]];
+        targetBuf[oi]     = linToU8(fr + trans * br);
+        targetBuf[oi + 1] = linToU8(fg + trans * bg);
+        targetBuf[oi + 2] = linToU8(fb + trans * bb);
+        targetBuf[oi + 3] = 255;
+      }
+    }
+  }
+
+  function maybeFireShipmentEvent(f) {
+    if (!state.shipmentFired && f >= LANDING_F) {
+      state.shipmentFired = true;
+      state.shipmentFireCount += 1;
+      state.shipmentFiredAtFrame = f;
+    }
+  }
+
+  function resetShipmentEventForReplay() {
+    state.shipmentFired = false;
+    state.shipmentFiredAtFrame = null;
+  }
+
+  async function renderFrame(f) {
+    if (!state.staticReady) await initStaticAssets();
+    const gs = ctrl.getState();
+    if (!gs.canPlayHarborDemo) {
+      clearCanvasBlocked(gs.lastClearedReason || '门控拒绝播放');
+      return;
+    }
+    maybeFireShipmentEvent(f);
+
+    const seq = ++state.renderSeq;
+    const t0 = performance.now();
+    const fm = BUNDLE.frames[f];
+    const ra = '../layers/replay_assets';
+    const e6 = '../layers';
+
+    const needA = state.splitEnabled || state.mode === 'A_OLD' || state.faultStale;
+    const needB = state.splitEnabled || state.mode === 'B_E6';
+    const needWater = state.layers.water && state.layers.ship;
+    const needCrateA = state.layers.crate && (needA || !fm.crateUseE6B);
+    const needCrateB = state.layers.crate && needB && !state.faultStale && fm.crateUseE6B;
+
+    const [deckA, deckB, waterRGBA, shipRGBA, shipRG16, cARGBA, cARG16, cBRGBA, cBRG16, wARGBA, wARG16, wBRGBA, wBRG16] = await Promise.all([
+      (state.layers.deck && needA) ? loadPixelData(`${ra}/e5_baseline_a/deck_A_T3_alpha/f${pad3(f)}.png`) : Promise.resolve(null),
+      (state.layers.deck && needB && !state.faultStale) ? loadPixelData(`${e6}/deck_A_T3_alpha_e6/f${pad3(f)}.png`) : Promise.resolve(null),
+      needWater ? loadPixelData(`${ra}/e4/water_V2_rgba/f${pad3(f)}.png`) : Promise.resolve(null),
+      state.layers.ship ? loadPixelData(`${ra}/e3/ship_f1_rgba/f${pad3(fm.shipAssetF)}.png`) : Promise.resolve(null),
+      state.layers.ship ? loadPixelData(`${ra}/e3/rg16_depth/ship/f${pad3(fm.shipAssetF)}.png`) : Promise.resolve(null),
+      needCrateA ? loadPixelData(`${ra}/e3/crate_painterly_rgba/f${pad3(fm.crateAssetFA)}.png`) : Promise.resolve(null),
+      needCrateA ? loadPixelData(`${ra}/e3/rg16_depth/crate/f${pad3(fm.crateAssetFA)}.png`) : Promise.resolve(null),
+      needCrateB ? loadPixelData(`${e6}/crate_e6_f1_rgba/f${pad3(f)}.png`) : Promise.resolve(null),
+      needCrateB ? loadPixelData(`${e6}/crate_e6_f1_rg16_id/f${pad3(f)}.png`) : Promise.resolve(null),
+      (state.layers.worker && needA) ? loadPixelData(`${ra}/e5_baseline_a/worker_rgba/f${pad3(f)}.png`) : Promise.resolve(null),
+      (state.layers.worker && needA) ? loadPixelData(`${ra}/e5_baseline_a/worker_rg16_id/f${pad3(f)}.png`) : Promise.resolve(null),
+      (state.layers.worker && needB) ? loadPixelData(`${e6}/worker_e6_f1_rgba/f${pad3(f)}.png`) : Promise.resolve(null),
+      (state.layers.worker && needB) ? loadPixelData(`${e6}/worker_e6_f1_rg16_id/f${pad3(f)}.png`) : Promise.resolve(null),
+    ]);
+    if (seq !== state.renderSeq || !ctrl.getState().canPlayHarborDemo) return;
+
+    const assets = { deckA, deckB, waterRGBA, shipRGBA, shipRG16, cARGBA, cARG16, cBRGBA, cBRG16, wARGBA, wARG16, wBRGBA, wBRG16 };
+    if (!state.splitEnabled) {
+      renderModeIntoBuf(outBuf, state.mode, state.faultStale, fm, assets, 0, W);
+    } else {
+      const splitX = Math.round(W * state.splitFrac);
+      renderModeIntoBuf(outBuf, 'A_OLD', false, fm, assets, 0, splitX);
+      renderModeIntoBuf(outBuf, 'B_E6', state.faultStale, fm, assets, splitX, W);
+    }
+
+    ctx.putImageData(outImgData, 0, 0);
+    const dt = performance.now() - t0;
+    state.lastRenderMs = dt;
+    state.frameTimesMs.push(dt);
+    if (state.frameTimesMs.length > 480) state.frameTimesMs.shift();
+    updateUI(f, fm);
+  }
+
+  function clearCanvasBlocked(reason) {
+    state.renderSeq++;
+    state.playing = false;
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = '#070a10';
+    ctx.fillRect(0, 0, W, H);
+    const ov = document.getElementById('blockedOverlay');
+    ov.style.display = 'flex';
+    const gs = ctrl.getState();
+    document.getElementById('blkTitle').textContent = `已停播并清空旧画面 · ${gs.verdict || 'BLOCKED'}`;
+    document.getElementById('blkReason').textContent = reason || gs.lastClearedReason || '状态门控拒绝加载。';
+    document.getElementById('blkMeta').textContent =
+      `sample=${gs.requestedParam || '<none>'} | verdict=${gs.verdict} | canvasHasFrame=${gs.canvasHasFrame} | simDispatch=${gs.simDispatchCount}`;
+  }
+  function hideBlockedOverlay() { document.getElementById('blockedOverlay').style.display = 'none'; }
+
+  const ctrl = GATE.createE2HarborPlaybackController({
+    samplesPayload: BUNDLE.samplesPayload,
+    totalFrames: BUNDLE.totalFrames,
+    landingFrame: LANDING_F,
+    onClearCanvas: (reason) => clearCanvasBlocked(reason),
+  });
+
+  function applySample(paramValue) {
+    const res = paramValue === undefined
+      ? ctrl.selectSync({ hasParam: false, rawParam: null })
+      : ctrl.selectSync({ hasParam: true, rawParam: String(paramValue) });
+    const gs = ctrl.getState();
+    updateGateUI();
+    if (!gs.canPlayHarborDemo) {
+      clearCanvasBlocked(gs.lastClearedReason || res.reason);
+      return gs;
+    }
+    hideBlockedOverlay();
+    renderFrame(state.frame);
+    return gs;
+  }
+
+  function updateGateUI() {
+    const gs = ctrl.getState();
+    const bg = document.getElementById('badgeGate');
+    if (gs.canPlayHarborDemo) {
+      bg.className = gs.isHandcrafted ? 'badge warn' : 'badge ok';
+      bg.textContent = gs.isHandcrafted ? `手填演示 · ${gs.resolvedSampleId}` : `门控放行 · ${gs.resolvedSampleId}`;
+    } else {
+      bg.className = 'badge bad';
+      bg.textContent = `门控拦截 · ${gs.verdict}`;
+    }
+    document.getElementById('kvGateStatus').textContent = `${gs.resolvedSampleId || gs.requestedParam || '<empty>'} / ${gs.verdict}`;
+    document.getElementById('kvSimDispatch').textContent = String(gs.simDispatchCount);
+  }
+
+  function updateUI(f, fm) {
+    document.getElementById('sliderFrame').value = String(f);
+    document.getElementById('lblFrame').textContent = `f${pad3(f)} / 239 (${fm.t.toFixed(2)}s)`;
+    document.getElementById('kvPhase').textContent = fm.phaseE6;
+    document.getElementById('kvRenderMs').textContent = `${state.lastRenderMs.toFixed(2)} ms`;
+    const bm = document.getElementById('badgeMode');
+    if (state.splitEnabled) {
+      bm.className = 'badge ok';
+      bm.textContent = `卷帘对比 A|B (${Math.round(state.splitFrac * 100)}%)`;
+    } else if (state.mode === 'B_E6') {
+      bm.className = state.faultStale ? 'badge bad' : 'badge ok';
+      bm.textContent = state.faultStale ? '反例：B人物+旧箱旧影' : '候选 B：E6 新动作';
+    } else {
+      bm.className = 'badge warn';
+      bm.textContent = '基线 A：E4+E5 旧动作';
+    }
+    const be = document.getElementById('badgeEvent');
+    be.className = state.shipmentFired ? 'badge ok' : 'badge';
+    be.textContent = state.shipmentFired
+      ? `装运事件: 已触发 (${state.shipmentFireCount}次 @f${pad3(state.shipmentFiredAtFrame)})`
+      : `装运事件: 未触发 (${state.shipmentFireCount})`;
+    document.getElementById('kvShipEvent').textContent = `${state.shipmentFireCount}次 (locked=${state.shipmentFired})`;
+    document.getElementById('kvCrateSrc').textContent =
+      (state.mode === 'B_E6' && !state.faultStale && fm.crateUseE6B)
+        ? `E6 离手前重渲 (f${pad3(f)})`
+        : `E3 锁定轨迹 (asset f${pad3(fm.crateAssetFA)})`;
+    document.getElementById('kvWaterRule').textContent =
+      (state.layers.water && state.layers.ship) ? 'E4 V2 开 (water.png)' : (!state.layers.ship ? '关（船移走同步清零）' : '关');
+
+    const mn = document.getElementById('motionNote');
+    if (state.faultStale) {
+      mn.className = 'note-box fault';
+      mn.textContent = '反例模式已开启：新动作人物直接复用旧 E3 持箱层与旧 E5 木板影，可见 f111 手箱脱离与 f161 脚下旧影错位。';
+    } else {
+      mn.className = 'note-box';
+      if (f >= 90 && f <= 140) {
+        mn.textContent = '段1 (f090–140)：刹步缓冲 → f111 屈膝下蹲蓄力 → 蹬腿重心前移平滑上送（f120 精确接 +0.870 m/s）→ f121 物理分离与自然跟随，无锁直臂。';
+      } else if (f >= 138 && f <= 177) {
+        mn.textContent = '段2 (f138–177)：以落地脚为支点两步转身，消除旧版 f160→161 踝(17.4m/s)/腕(19.2m/s)抽鞭，呈现卸重后轻快空返步幅与摆臂。';
+      } else if (f >= 220) {
+        mn.textContent = '段3 (f220–239)：提前减速，骨盆→双脚→手腕级联收势，消除旧版 f238 腕部瞬移与 f239 骨盆骤降 7.1cm；播完停住，仅重播复位事件。';
+      } else {
+        mn.textContent = '前段持箱行进 (f000–089)：脊柱微后仰代偿重物重心，屈肘低托箱体侧下方（全程零穿模），支撑脚零滑步锁地。';
+      }
+    }
+  }
+
+  function syncControls() {
+    document.querySelectorAll('.mode-btn').forEach(b => {
+      b.classList.remove('active', 'active-a');
+      if (b.dataset.mode === state.mode) b.classList.add(state.mode === 'A_OLD' ? 'active-a' : 'active');
+    });
+    document.querySelectorAll('.seg-btn').forEach(b => b.classList.toggle('active', b.dataset.seg === state.activeSeg));
+    const bf = document.getElementById('btnFaultStale');
+    bf.classList.toggle('active', state.faultStale);
+    bf.textContent = `反例预览：新动作套旧持箱与旧木板影 (${state.faultStale ? '开' : '关'})`;
+    document.getElementById('btnSplitToggle').textContent = `同帧卷帘对比 (A|B): ${state.splitEnabled ? '开' : '关'}`;
+    document.getElementById('btnSplitToggle').classList.toggle('active', state.splitEnabled);
+    const wl = document.getElementById('wipeLine'), tl = document.getElementById('wipeTagL'), tr = document.getElementById('wipeTagR');
+    wl.style.display = tl.style.display = tr.style.display = state.splitEnabled ? 'block' : 'none';
+    wl.style.left = `${(state.splitFrac * 100).toFixed(2)}%`;
+    document.getElementById('btnPlay').textContent = state.playing ? '暂停 (Space)' : '播放 (Space)';
+    document.getElementById('chkBg').checked = state.layers.bg;
+    document.getElementById('chkDeck').checked = state.layers.deck;
+    document.getElementById('chkWater').checked = state.layers.water;
+    document.getElementById('chkShip').checked = state.layers.ship;
+    document.getElementById('chkWorker').checked = state.layers.worker;
+    document.getElementById('chkCrate').checked = state.layers.crate;
+  }
+
+  // Build segment buttons
+  const segWrap = document.getElementById('segBtns');
+  BUNDLE.shortSegments.forEach(sg => {
+    const b = document.createElement('button');
+    b.className = 'seg-btn';
+    b.dataset.seg = sg.id;
+    b.textContent = sg.label;
+    b.addEventListener('click', () => {
+      state.activeSeg = sg.id;
+      state.segF0 = sg.f0;
+      state.segF1 = sg.f1;
+      state.frame = sg.f0;
+      syncControls();
+      renderFrame(state.frame);
+    });
+    segWrap.appendChild(b);
+  });
+
+  // Populate state-gate selector
+  const selSample = document.getElementById('selSample');
+  (BUNDLE.samplesPayload.samples || []).forEach(s => {
+    const opt = document.createElement('option');
+    opt.value = s.id;
+    opt.textContent = `${s.id} (${s.expectedVerdict || s.verdict || ''})`;
+    selSample.appendChild(opt);
+  });
+  selSample.addEventListener('change', () => applySample(selSample.value));
+
+  document.querySelectorAll('.mode-btn').forEach(b => {
+    b.addEventListener('click', () => {
+      state.mode = b.dataset.mode;
+      syncControls();
+      renderFrame(state.frame);
+    });
+  });
+  document.getElementById('btnFaultStale').addEventListener('click', () => {
+    state.faultStale = !state.faultStale;
+    if (state.faultStale) state.mode = 'B_E6';
+    syncControls();
+    renderFrame(state.frame);
+  });
+  document.getElementById('btnSplitToggle').addEventListener('click', () => {
+    state.splitEnabled = !state.splitEnabled;
+    syncControls();
+    renderFrame(state.frame);
+  });
+  document.getElementById('btnPure').addEventListener('click', () => {
+    state.pureMode = !state.pureMode;
+    document.body.classList.toggle('pure-mode', state.pureMode);
+  });
+
+  document.querySelectorAll('.kf-btn').forEach(b => {
+    b.addEventListener('click', () => {
+      state.playing = false;
+      state.frame = Number(b.dataset.f);
+      syncControls();
+      renderFrame(state.frame);
+    });
+  });
+
+  ['Bg', 'Deck', 'Water', 'Ship', 'Worker', 'Crate'].forEach(k => {
+    const lk = k.toLowerCase();
+    document.getElementById(`chk${k}`).addEventListener('change', (e) => {
+      state.layers[lk] = e.target.checked;
+      syncControls();
+      renderFrame(state.frame);
+    });
+  });
+  document.getElementById('btnAllOn').addEventListener('click', () => {
+    Object.keys(state.layers).forEach(k => state.layers[k] = true);
+    syncControls();
+    renderFrame(state.frame);
+  });
+  document.getElementById('btnAllDynamicOff').addEventListener('click', () => {
+    state.layers = { bg: true, deck: false, water: false, ship: false, worker: false, crate: false };
+    syncControls();
+    renderFrame(state.frame);
+  });
+
+  // Playback loop: plays through active segment (or full 0..239), STOPS cleanly at f239 (crate stays landed on T7; replay resets event!)
+  let lastTick = 0;
+  function tick(ts) {
+    if (!state.playing) return;
+    if (!lastTick) lastTick = ts;
+    if (ts - lastTick >= 1000 / FPS) {
+      lastTick = ts;
+      if (state.frame < state.segF1) {
+        state.frame += 1;
+        renderFrame(state.frame);
+      } else if (state.activeSeg === 'full') {
+        // Spec: "播完停住，重播才复位"
+        state.playing = false;
+        syncControls();
+        return;
+      } else {
+        // Short segment review loops cleanly without re-firing shipment event!
+        state.frame = state.segF0;
+        renderFrame(state.frame);
+      }
+    }
+    requestAnimationFrame(tick);
+  }
+
+  document.getElementById('btnPlay').addEventListener('click', () => {
+    state.playing = !state.playing;
+    if (state.playing) {
+      if (state.frame >= state.segF1) state.frame = state.segF0;
+      lastTick = 0;
+      requestAnimationFrame(tick);
+    }
+    syncControls();
+  });
+  document.getElementById('btnReplay').addEventListener('click', () => {
+    resetShipmentEventForReplay();
+    state.frame = state.segF0;
+    state.playing = true;
+    lastTick = 0;
+    syncControls();
+    renderFrame(state.frame);
+    requestAnimationFrame(tick);
+  });
+  document.getElementById('btnPrev').addEventListener('click', () => {
+    state.playing = false;
+    state.frame = Math.max(0, state.frame - 1);
+    syncControls();
+    renderFrame(state.frame);
+  });
+  document.getElementById('btnNext').addEventListener('click', () => {
+    state.playing = false;
+    state.frame = Math.min(239, state.frame + 1);
+    syncControls();
+    renderFrame(state.frame);
+  });
+  document.getElementById('sliderFrame').addEventListener('input', (e) => {
+    state.playing = false;
+    state.frame = Number(e.target.value);
+    syncControls();
+    renderFrame(state.frame);
+  });
+
+  // Draggable split wipe
+  const cbox = document.getElementById('canvasBox');
+  let dragging = false;
+  function updateWipeFromEvent(e) {
+    const r = cbox.getBoundingClientRect();
+    state.splitFrac = Math.max(0.04, Math.min(0.96, (e.clientX - r.left) / r.width));
+    syncControls();
+    renderFrame(state.frame);
+  }
+  cbox.addEventListener('pointerdown', (e) => { if (state.splitEnabled) { dragging = true; updateWipeFromEvent(e); } });
+  window.addEventListener('pointermove', (e) => { if (dragging && state.splitEnabled) updateWipeFromEvent(e); });
+  window.addEventListener('pointerup', () => { dragging = false; });
+
+  window.addEventListener('keydown', (e) => {
+    if (e.target.tagName === 'SELECT' || e.target.tagName === 'INPUT') return;
+    if (e.code === 'Space') { e.preventDefault(); document.getElementById('btnPlay').click(); }
+    else if (e.key === 'f' || e.key === 'F') { document.getElementById('btnPure').click(); }
+    else if (e.key === 'r' || e.key === 'R') { document.getElementById('btnReplay').click(); }
+    else if (e.key === 'ArrowLeft') { document.getElementById('btnPrev').click(); }
+    else if (e.key === 'ArrowRight') { document.getElementById('btnNext').click(); }
+  });
+
+  // Programmatic QA API for real headless Chromium verification
+  window.__E6_QA__ = {
+    async setConfig(cfg) {
+      if (cfg.mode !== undefined) state.mode = cfg.mode;
+      if (cfg.faultStale !== undefined) state.faultStale = Boolean(cfg.faultStale);
+      if (cfg.splitEnabled !== undefined) state.splitEnabled = Boolean(cfg.splitEnabled);
+      if (cfg.splitFrac !== undefined) state.splitFrac = Number(cfg.splitFrac);
+      if (cfg.pureMode !== undefined) {
+        state.pureMode = Boolean(cfg.pureMode);
+        document.body.classList.toggle('pure-mode', state.pureMode);
+      }
+      if (cfg.layers) Object.assign(state.layers, cfg.layers);
+      if (cfg.resetShipmentEvent) resetShipmentEventForReplay();
+      if (cfg.sample !== undefined) {
+        selSample.value = cfg.sample;
+        applySample(cfg.sample);
+      }
+      if (cfg.frame !== undefined) state.frame = Number(cfg.frame);
+      syncControls();
+      await renderFrame(state.frame);
+      return this.getStatus();
+    },
+    getCanvasRgbaSample() {
+      return Array.from(ctx.getImageData(0, 0, W, H).data);
+    },
+    getStatus() {
+      const gs = ctrl.getState();
+      return {
+        mode: state.mode,
+        faultStale: state.faultStale,
+        splitEnabled: state.splitEnabled,
+        frame: state.frame,
+        layers: { ...state.layers },
+        shipmentFired: state.shipmentFired,
+        shipmentFireCount: state.shipmentFireCount,
+        shipmentFiredAtFrame: state.shipmentFiredAtFrame,
+        lastRenderMs: state.lastRenderMs,
+        gate: {
+          canPlayHarborDemo: gs.canPlayHarborDemo,
+          verdict: gs.verdict,
+          resolvedSampleId: gs.resolvedSampleId,
+          simDispatchCount: gs.simDispatchCount,
+        },
+        usingWebGLStraightReader: Boolean(gl && glTex && glFbo),
+      };
+    },
+    async benchmarkWarmFrames(startF = 100, count = 40) {
+      const times = [];
+      for (let i = 0; i < count; i++) {
+        const f = (startF + i) % 240;
+        await renderFrame(f);
+      }
+      // Second pass = warm cache pure linear composite timing
+      for (let i = 0; i < count; i++) {
+        const f = (startF + i) % 240;
+        const t0 = performance.now();
+        await renderFrame(f);
+        times.push(performance.now() - t0);
+      }
+      times.sort((a, b) => a - b);
+      const p = (q) => times[Math.min(times.length - 1, Math.floor(q * (times.length - 1)))];
+      return { count, p50Ms: +p(0.50).toFixed(2), p95Ms: +p(0.95).toFixed(2), maxMs: +times[times.length - 1].toFixed(2) };
+    },
+  };
+
+  // Init from URL ?sample=... (defaults to C13_wonder_100pct_complete)
+  const sp = new URLSearchParams(window.location.search);
+  const initSample = sp.has('sample') ? sp.get('sample') : 'C13_wonder_100pct_complete';
+  selSample.value = initSample;
+  syncControls();
+  applySample(initSample);
+})();
+</script>
+</body>
+</html>

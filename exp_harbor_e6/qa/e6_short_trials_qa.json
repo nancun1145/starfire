@@ -1,0 +1,329 @@
+{
+  "schema": "starfire_e6_short_trials_qa_v1",
+  "generatedAtUtc": "2026-12-14T13:33:59.305763+00:00",
+  "crateF120ShaderParityVsE3": {
+    "diffPx": 0,
+    "gt2Px": 0,
+    "gt4Px": 0,
+    "maxDiff": 0,
+    "e3AlphaPx": 719,
+    "e6AlphaPx": 719
+  },
+  "firstVisible2dGapFrameAtOrAfterF120": 123,
+  "releaseVisualGapWindow": {
+    "f119": {
+      "min2dHandCrateDistPx": 0.0,
+      "min2dLHandCrateDistPx": 0.0,
+      "min2dRHandCrateDistPx": 0.0,
+      "overlapHandCratePx": 36,
+      "eval3dHandCrateGapMm": {
+        "L": 5.4,
+        "R": 5.392
+      }
+    },
+    "f120": {
+      "min2dHandCrateDistPx": 0.0,
+      "min2dLHandCrateDistPx": 0.0,
+      "min2dRHandCrateDistPx": 0.0,
+      "overlapHandCratePx": 38,
+      "eval3dHandCrateGapMm": {
+        "L": 7.748,
+        "R": 7.749
+      }
+    },
+    "f121": {
+      "min2dHandCrateDistPx": 0.0,
+      "min2dLHandCrateDistPx": 0.0,
+      "min2dRHandCrateDistPx": 0.0,
+      "overlapHandCratePx": 31,
+      "eval3dHandCrateGapMm": {
+        "L": 20.106,
+        "R": 34.206
+      }
+    },
+    "f122": {
+      "min2dHandCrateDistPx": 0.0,
+      "min2dLHandCrateDistPx": 0.0,
+      "min2dRHandCrateDistPx": 3.0,
+      "overlapHandCratePx": 5,
+      "eval3dHandCrateGapMm": {
+        "L": 45.147,
+        "R": 70.567
+      }
+    },
+    "f123": {
+      "min2dHandCrateDistPx": 1.0,
+      "min2dLHandCrateDistPx": 1.0,
+      "min2dRHandCrateDistPx": 7.0,
+      "overlapHandCratePx": 0,
+      "eval3dHandCrateGapMm": {
+        "L": 104.002,
+        "R": 131.625
+      }
+    },
+    "f124": {
+      "min2dHandCrateDistPx": 2.0,
+      "min2dLHandCrateDistPx": 2.0,
+      "min2dRHandCrateDistPx": null,
+      "overlapHandCratePx": 0,
+      "eval3dHandCrateGapMm": {
+        "L": 174.471,
+        "R": 198.79
+      }
+    },
+    "f125": {
+      "min2dHandCrateDistPx": 2.0,
+      "min2dLHandCrateDistPx": 2.0,
+      "min2dRHandCrateDistPx": null,
+      "overlapHandCratePx": 0,
+      "eval3dHandCrateGapMm": {
+        "L": 260.922,
+        "R": 279.787
+      }
+    },
+    "f126": {
+      "min2dHandCrateDistPx": 3.162,
+      "min2dLHandCrateDistPx": 3.162,
+      "min2dRHandCrateDistPx": null,
+      "overlapHandCratePx": 0,
+      "eval3dHandCrateGapMm": {
+        "L": 357.196,
+        "R": 371.853
+      }
+    }
+  },
+  "shortSegmentVideos": {
+    "seg1_heave_f090_140": {
+      "clay_A_native": {
+        "path": "seg1_heave_f090_140_clay_A_old_unmarked.mp4",
+        "resolution": [
+          1344,
+          756
+        ],
+        "scalingFromNative1344x756": "1.0000x native (unscaled)",
+        "fps": 24,
+        "frames": 51,
+        "durationSec": 2.125,
+        "bytes": 54460,
+        "sha256": "a14d9b1e43fa0c4a0b4c2beff0f883b876a135ce0e88d90f70fefc8a4c446d3d",
+        "encodeTimeSec": 0.97,
+        "marked": false
+      },
+      "clay_B_native": {
+        "path": "seg1_heave_f090_140_clay_B_e6_unmarked.mp4",
+        "resolution": [
+          1344,
+          756
+        ],
+        "scalingFromNative1344x756": "1.0000x native (unscaled)",
+        "fps": 24,
+        "frames": 51,
+        "durationSec": 2.125,
+        "bytes": 58203,
+        "sha256": "1a4f71ed4562dd6238cee2ec6adbe9ee08538e7d9ab1565bea92183fcdf000db",
+        "encodeTimeSec": 0.98,
+        "marked": false
+      },
+      "oil_A_720p": {
+        "path": "seg1_heave_f090_140_oil_A_old_720p_unmarked.mp4",
+        "resolution": [
+          1280,
+          720
+        ],
+        "scalingFromNative1344x756": "0.9524x Lanczos from native 1344x756",
+        "fps": 24,
+        "frames": 51,
+        "durationSec": 2.125,
+        "bytes": 416197,
+        "sha256": "5757c98ef441af885518fdf860ccbf46753d22742ceee734ee1bff70315fe1cf",
+        "encodeTimeSec": 2.98,
+        "marked": false
+      },
+      "oil_B_720p": {
+        "path": "seg1_heave_f090_140_oil_B_e6_720p_unmarked.mp4",
+        "resolution": [
+          1280,
+          720
+        ],
+        "scalingFromNative1344x756": "0.9524x Lanczos from native 1344x756",
+        "fps": 24,
+        "frames": 51,
+        "durationSec": 2.125,
+        "bytes": 417411,
+        "sha256": "172b2af952eba28d1f0a2fd4da06483d859bdcd01247068757048513fec6dc3a",
+        "encodeTimeSec": 3.05,
+        "marked": false
+      },
+      "oil_B_1080p": {
+        "path": "seg1_heave_f090_140_oil_B_e6_1080p_unmarked.mp4",
+        "resolution": [
+          1920,
+          1080
+        ],
+        "scalingFromNative1344x756": "1.4286x Lanczos from native 1344x756",
+        "fps": 24,
+        "frames": 51,
+        "durationSec": 2.125,
+        "bytes": 725018,
+        "sha256": "6ff7f6b2e6b1f6eee414c0d9915fea023fa5604aadf14d2853698d39db27661a",
+        "encodeTimeSec": 5.77,
+        "marked": false
+      }
+    },
+    "seg2_turn_f138_177": {
+      "clay_A_native": {
+        "path": "seg2_turn_f138_177_clay_A_old_unmarked.mp4",
+        "resolution": [
+          1344,
+          756
+        ],
+        "scalingFromNative1344x756": "1.0000x native (unscaled)",
+        "fps": 24,
+        "frames": 40,
+        "durationSec": 1.667,
+        "bytes": 52820,
+        "sha256": "fcd3b3118ea41c710a1de1104d1f25f672b48e337acb7787061aecc35998e0b0",
+        "encodeTimeSec": 1.8,
+        "marked": false
+      },
+      "clay_B_native": {
+        "path": "seg2_turn_f138_177_clay_B_e6_unmarked.mp4",
+        "resolution": [
+          1344,
+          756
+        ],
+        "scalingFromNative1344x756": "1.0000x native (unscaled)",
+        "fps": 24,
+        "frames": 40,
+        "durationSec": 1.667,
+        "bytes": 53081,
+        "sha256": "0de7ab2abd22b41812fa638345702cb10538ea112671078375a144ef6e1a20fd",
+        "encodeTimeSec": 0.87,
+        "marked": false
+      },
+      "oil_A_720p": {
+        "path": "seg2_turn_f138_177_oil_A_old_720p_unmarked.mp4",
+        "resolution": [
+          1280,
+          720
+        ],
+        "scalingFromNative1344x756": "0.9524x Lanczos from native 1344x756",
+        "fps": 24,
+        "frames": 40,
+        "durationSec": 1.667,
+        "bytes": 412377,
+        "sha256": "82f7b4d03d5d60c92029a24b4144b63e72c3c55eee7f7d151301ba97729c622c",
+        "encodeTimeSec": 2.97,
+        "marked": false
+      },
+      "oil_B_720p": {
+        "path": "seg2_turn_f138_177_oil_B_e6_720p_unmarked.mp4",
+        "resolution": [
+          1280,
+          720
+        ],
+        "scalingFromNative1344x756": "0.9524x Lanczos from native 1344x756",
+        "fps": 24,
+        "frames": 40,
+        "durationSec": 1.667,
+        "bytes": 414170,
+        "sha256": "d09e5dc7b9c4fb8b623f6219f5c4398f32d26041fd31739582b1a4b92f07c811",
+        "encodeTimeSec": 2.49,
+        "marked": false
+      },
+      "oil_B_1080p": {
+        "path": "seg2_turn_f138_177_oil_B_e6_1080p_unmarked.mp4",
+        "resolution": [
+          1920,
+          1080
+        ],
+        "scalingFromNative1344x756": "1.4286x Lanczos from native 1344x756",
+        "fps": 24,
+        "frames": 40,
+        "durationSec": 1.667,
+        "bytes": 714847,
+        "sha256": "24e3646fd6317ab8ecb96a10d5170c549bf94c01b69a70c3b6b267d6f5d4b576",
+        "encodeTimeSec": 5.81,
+        "marked": false
+      }
+    },
+    "seg3_settle_f220_239": {
+      "clay_A_native": {
+        "path": "seg3_settle_f220_239_clay_A_old_unmarked.mp4",
+        "resolution": [
+          1344,
+          756
+        ],
+        "scalingFromNative1344x756": "1.0000x native (unscaled)",
+        "fps": 24,
+        "frames": 20,
+        "durationSec": 0.833,
+        "bytes": 41111,
+        "sha256": "7e47608539b2a6898991f2868331370fbef3d70e874c07968ba6e9e8ea6ce915",
+        "encodeTimeSec": 0.8,
+        "marked": false
+      },
+      "clay_B_native": {
+        "path": "seg3_settle_f220_239_clay_B_e6_unmarked.mp4",
+        "resolution": [
+          1344,
+          756
+        ],
+        "scalingFromNative1344x756": "1.0000x native (unscaled)",
+        "fps": 24,
+        "frames": 20,
+        "durationSec": 0.833,
+        "bytes": 36701,
+        "sha256": "cc817a0448c25bae6a46a2ca766a11ec50764289e2ca1009d049ea48bcac26cd",
+        "encodeTimeSec": 0.45,
+        "marked": false
+      },
+      "oil_A_720p": {
+        "path": "seg3_settle_f220_239_oil_A_old_720p_unmarked.mp4",
+        "resolution": [
+          1280,
+          720
+        ],
+        "scalingFromNative1344x756": "0.9524x Lanczos from native 1344x756",
+        "fps": 24,
+        "frames": 20,
+        "durationSec": 0.833,
+        "bytes": 348520,
+        "sha256": "ba47365d64142d7da0df1f836fd798e00610fa5892484c541d6fb32c1a4cc54a",
+        "encodeTimeSec": 1.32,
+        "marked": false
+      },
+      "oil_B_720p": {
+        "path": "seg3_settle_f220_239_oil_B_e6_720p_unmarked.mp4",
+        "resolution": [
+          1280,
+          720
+        ],
+        "scalingFromNative1344x756": "0.9524x Lanczos from native 1344x756",
+        "fps": 24,
+        "frames": 20,
+        "durationSec": 0.833,
+        "bytes": 340241,
+        "sha256": "0a1b18c16287a13c943a9142e0000ff50b40a862f000dc8a43c637af8369dc82",
+        "encodeTimeSec": 1.51,
+        "marked": false
+      },
+      "oil_B_1080p": {
+        "path": "seg3_settle_f220_239_oil_B_e6_1080p_unmarked.mp4",
+        "resolution": [
+          1920,
+          1080
+        ],
+        "scalingFromNative1344x756": "1.4286x Lanczos from native 1344x756",
+        "fps": 24,
+        "frames": 20,
+        "durationSec": 0.833,
+        "bytes": 576086,
+        "sha256": "a23d1c9a012feaf7a9f122ce222ab89faf2cd7c8d1b5d15c560a0cfd581f0f20",
+        "encodeTimeSec": 2.66,
+        "marked": false
+      }
+    }
+  },
+  "elapsedSec": 124.33
+}

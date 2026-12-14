@@ -1,0 +1,2312 @@
+{
+  "schema": "starfire_e6_crate_layer_manifest_v1",
+  "generated_at_utc": "2026-12-14T13:29:49.053377+00:00",
+  "tag": "e6_f1",
+  "shading_mode": "f1_painterly",
+  "policy": "ONLY f000..f119 pre-release crate used in oil composite; f120..f239 locked to E3!",
+  "frame_count": 121,
+  "frames_rendered": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39,
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51,
+    52,
+    53,
+    54,
+    55,
+    56,
+    57,
+    58,
+    59,
+    60,
+    61,
+    62,
+    63,
+    64,
+    65,
+    66,
+    67,
+    68,
+    69,
+    70,
+    71,
+    72,
+    73,
+    74,
+    75,
+    76,
+    77,
+    78,
+    79,
+    80,
+    81,
+    82,
+    83,
+    84,
+    85,
+    86,
+    87,
+    88,
+    89,
+    90,
+    91,
+    92,
+    93,
+    94,
+    95,
+    96,
+    97,
+    98,
+    99,
+    100,
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108,
+    109,
+    110,
+    111,
+    112,
+    113,
+    114,
+    115,
+    116,
+    117,
+    118,
+    119,
+    120
+  ],
+  "render_wall_secs": 4.64,
+  "frames": {
+    "000": {
+      "frame": 0,
+      "crateRoi": [
+        1032,
+        350,
+        63,
+        57
+      ],
+      "alphaPx": 835,
+      "validDepthPx": 786,
+      "worldZMinM": 2.25927,
+      "worldZMaxM": 2.61927,
+      "crateCenterWorld": [
+        -8.69813,
+        107.96313,
+        2.43927
+      ]
+    },
+    "001": {
+      "frame": 1,
+      "crateRoi": [
+        1026,
+        349,
+        63,
+        58
+      ],
+      "alphaPx": 830,
+      "validDepthPx": 785,
+      "worldZMinM": 2.25927,
+      "worldZMaxM": 2.61927,
+      "crateCenterWorld": [
+        -8.76713,
+        108.02891,
+        2.43927
+      ]
+    },
+    "002": {
+      "frame": 2,
+      "crateRoi": [
+        1021,
+        349,
+        63,
+        57
+      ],
+      "alphaPx": 830,
+      "validDepthPx": 783,
+      "worldZMinM": 2.25424,
+      "worldZMaxM": 2.61424,
+      "crateCenterWorld": [
+        -8.83675,
+        108.09528,
+        2.43424
+      ]
+    },
+    "003": {
+      "frame": 3,
+      "crateRoi": [
+        1016,
+        349,
+        63,
+        57
+      ],
+      "alphaPx": 832,
+      "validDepthPx": 783,
+      "worldZMinM": 2.24531,
+      "worldZMaxM": 2.60531,
+      "crateCenterWorld": [
+        -8.90387,
+        108.15926,
+        2.42531
+      ]
+    },
+    "004": {
+      "frame": 4,
+      "crateRoi": [
+        1011,
+        348,
+        63,
+        58
+      ],
+      "alphaPx": 830,
+      "validDepthPx": 782,
+      "worldZMinM": 2.24341,
+      "worldZMaxM": 2.60341,
+      "crateCenterWorld": [
+        -8.96484,
+        108.21738,
+        2.42341
+      ]
+    },
+    "005": {
+      "frame": 5,
+      "crateRoi": [
+        1007,
+        348,
+        63,
+        57
+      ],
+      "alphaPx": 827,
+      "validDepthPx": 778,
+      "worldZMinM": 2.25008,
+      "worldZMaxM": 2.61008,
+      "crateCenterWorld": [
+        -9.01992,
+        108.26988,
+        2.43008
+      ]
+    },
+    "006": {
+      "frame": 6,
+      "crateRoi": [
+        1003,
+        347,
+        62,
+        57
+      ],
+      "alphaPx": 826,
+      "validDepthPx": 781,
+      "worldZMinM": 2.25992,
+      "worldZMaxM": 2.61992,
+      "crateCenterWorld": [
+        -9.0807,
+        108.32782,
+        2.43992
+      ]
+    },
+    "007": {
+      "frame": 7,
+      "crateRoi": [
+        997,
+        346,
+        63,
+        57
+      ],
+      "alphaPx": 826,
+      "validDepthPx": 778,
+      "worldZMinM": 2.26497,
+      "worldZMaxM": 2.62497,
+      "crateCenterWorld": [
+        -9.14945,
+        108.39335,
+        2.44497
+      ]
+    },
+    "008": {
+      "frame": 8,
+      "crateRoi": [
+        992,
+        345,
+        62,
+        58
+      ],
+      "alphaPx": 828,
+      "validDepthPx": 775,
+      "worldZMinM": 2.26114,
+      "worldZMaxM": 2.62114,
+      "crateCenterWorld": [
+        -9.22196,
+        108.46247,
+        2.44114
+      ]
+    },
+    "009": {
+      "frame": 9,
+      "crateRoi": [
+        986,
+        345,
+        63,
+        57
+      ],
+      "alphaPx": 826,
+      "validDepthPx": 774,
+      "worldZMinM": 2.25153,
+      "worldZMaxM": 2.61153,
+      "crateCenterWorld": [
+        -9.29499,
+        108.53209,
+        2.43153
+      ]
+    },
+    "010": {
+      "frame": 10,
+      "crateRoi": [
+        981,
+        345,
+        63,
+        57
+      ],
+      "alphaPx": 821,
+      "validDepthPx": 774,
+      "worldZMinM": 2.24392,
+      "worldZMaxM": 2.60392,
+      "crateCenterWorld": [
+        -9.3653,
+        108.59911,
+        2.42392
+      ]
+    },
+    "011": {
+      "frame": 11,
+      "crateRoi": [
+        976,
+        344,
+        63,
+        58
+      ],
+      "alphaPx": 824,
+      "validDepthPx": 774,
+      "worldZMinM": 2.24446,
+      "worldZMaxM": 2.60446,
+      "crateCenterWorld": [
+        -9.42964,
+        108.66044,
+        2.42446
+      ]
+    },
+    "012": {
+      "frame": 12,
+      "crateRoi": [
+        972,
+        344,
+        63,
+        57
+      ],
+      "alphaPx": 816,
+      "validDepthPx": 770,
+      "worldZMinM": 2.25272,
+      "worldZMaxM": 2.61273,
+      "crateCenterWorld": [
+        -9.48491,
+        108.71313,
+        2.43272
+      ]
+    },
+    "013": {
+      "frame": 13,
+      "crateRoi": [
+        968,
+        343,
+        63,
+        57
+      ],
+      "alphaPx": 820,
+      "validDepthPx": 768,
+      "worldZMinM": 2.26202,
+      "worldZMaxM": 2.62202,
+      "crateCenterWorld": [
+        -9.54019,
+        108.76582,
+        2.44202
+      ]
+    },
+    "014": {
+      "frame": 14,
+      "crateRoi": [
+        963,
+        342,
+        63,
+        57
+      ],
+      "alphaPx": 811,
+      "validDepthPx": 770,
+      "worldZMinM": 2.26482,
+      "worldZMaxM": 2.62482,
+      "crateCenterWorld": [
+        -9.60437,
+        108.827,
+        2.44482
+      ]
+    },
+    "015": {
+      "frame": 15,
+      "crateRoi": [
+        958,
+        342,
+        62,
+        57
+      ],
+      "alphaPx": 819,
+      "validDepthPx": 766,
+      "worldZMinM": 2.25887,
+      "worldZMaxM": 2.61887,
+      "crateCenterWorld": [
+        -9.67441,
+        108.89377,
+        2.43887
+      ]
+    },
+    "016": {
+      "frame": 16,
+      "crateRoi": [
+        953,
+        342,
+        62,
+        56
+      ],
+      "alphaPx": 813,
+      "validDepthPx": 768,
+      "worldZMinM": 2.24897,
+      "worldZMaxM": 2.60897,
+      "crateCenterWorld": [
+        -9.74713,
+        108.96309,
+        2.42897
+      ]
+    },
+    "017": {
+      "frame": 17,
+      "crateRoi": [
+        947,
+        341,
+        63,
+        57
+      ],
+      "alphaPx": 813,
+      "validDepthPx": 767,
+      "worldZMinM": 2.24315,
+      "worldZMaxM": 2.60315,
+      "crateCenterWorld": [
+        -9.81934,
+        109.03192,
+        2.42315
+      ]
+    },
+    "018": {
+      "frame": 18,
+      "crateRoi": [
+        942,
+        341,
+        63,
+        56
+      ],
+      "alphaPx": 810,
+      "validDepthPx": 761,
+      "worldZMinM": 2.2461,
+      "worldZMaxM": 2.6061,
+      "crateCenterWorld": [
+        -9.88785,
+        109.09723,
+        2.4261
+      ]
+    },
+    "019": {
+      "frame": 19,
+      "crateRoi": [
+        938,
+        340,
+        62,
+        56
+      ],
+      "alphaPx": 804,
+      "validDepthPx": 761,
+      "worldZMinM": 2.25545,
+      "worldZMaxM": 2.61545,
+      "crateCenterWorld": [
+        -9.94852,
+        109.15507,
+        2.43545
+      ]
+    },
+    "020": {
+      "frame": 20,
+      "crateRoi": [
+        934,
+        339,
+        62,
+        57
+      ],
+      "alphaPx": 807,
+      "validDepthPx": 762,
+      "worldZMinM": 2.26362,
+      "worldZMaxM": 2.62362,
+      "crateCenterWorld": [
+        -10.0036,
+        109.20757,
+        2.44362
+      ]
+    },
+    "021": {
+      "frame": 21,
+      "crateRoi": [
+        929,
+        338,
+        63,
+        57
+      ],
+      "alphaPx": 800,
+      "validDepthPx": 760,
+      "worldZMinM": 2.26401,
+      "worldZMaxM": 2.62401,
+      "crateCenterWorld": [
+        -10.06559,
+        109.26665,
+        2.44401
+      ]
+    },
+    "022": {
+      "frame": 22,
+      "crateRoi": [
+        924,
+        338,
+        62,
+        57
+      ],
+      "alphaPx": 806,
+      "validDepthPx": 759,
+      "worldZMinM": 2.25629,
+      "worldZMaxM": 2.61629,
+      "crateCenterWorld": [
+        -10.13471,
+        109.33255,
+        2.43629
+      ]
+    },
+    "023": {
+      "frame": 23,
+      "crateRoi": [
+        919,
+        338,
+        62,
+        57
+      ],
+      "alphaPx": 798,
+      "validDepthPx": 758,
+      "worldZMinM": 2.24672,
+      "worldZMaxM": 2.60672,
+      "crateCenterWorld": [
+        -10.20715,
+        109.4016,
+        2.42672
+      ]
+    },
+    "024": {
+      "frame": 24,
+      "crateRoi": [
+        914,
+        338,
+        62,
+        56
+      ],
+      "alphaPx": 803,
+      "validDepthPx": 756,
+      "worldZMinM": 2.24304,
+      "worldZMaxM": 2.60304,
+      "crateCenterWorld": [
+        -10.27971,
+        109.47077,
+        2.42304
+      ]
+    },
+    "025": {
+      "frame": 25,
+      "crateRoi": [
+        909,
+        337,
+        62,
+        56
+      ],
+      "alphaPx": 807,
+      "validDepthPx": 753,
+      "worldZMinM": 2.24823,
+      "worldZMaxM": 2.60823,
+      "crateCenterWorld": [
+        -10.34922,
+        109.53703,
+        2.42823
+      ]
+    },
+    "026": {
+      "frame": 26,
+      "crateRoi": [
+        904,
+        336,
+        62,
+        56
+      ],
+      "alphaPx": 802,
+      "validDepthPx": 753,
+      "worldZMinM": 2.25809,
+      "worldZMaxM": 2.61809,
+      "crateCenterWorld": [
+        -10.41213,
+        109.59699,
+        2.43809
+      ]
+    },
+    "027": {
+      "frame": 27,
+      "crateRoi": [
+        900,
+        335,
+        62,
+        56
+      ],
+      "alphaPx": 805,
+      "validDepthPx": 752,
+      "worldZMinM": 2.26464,
+      "worldZMaxM": 2.62464,
+      "crateCenterWorld": [
+        -10.46721,
+        109.6495,
+        2.44464
+      ]
+    },
+    "028": {
+      "frame": 28,
+      "crateRoi": [
+        896,
+        335,
+        62,
+        56
+      ],
+      "alphaPx": 801,
+      "validDepthPx": 752,
+      "worldZMinM": 2.26258,
+      "worldZMaxM": 2.62258,
+      "crateCenterWorld": [
+        -10.52316,
+        109.70284,
+        2.44258
+      ]
+    },
+    "029": {
+      "frame": 29,
+      "crateRoi": [
+        891,
+        335,
+        62,
+        56
+      ],
+      "alphaPx": 795,
+      "validDepthPx": 749,
+      "worldZMinM": 2.25358,
+      "worldZMaxM": 2.61358,
+      "crateCenterWorld": [
+        -10.58821,
+        109.76485,
+        2.43358
+      ]
+    },
+    "030": {
+      "frame": 30,
+      "crateRoi": [
+        886,
+        334,
+        62,
+        57
+      ],
+      "alphaPx": 800,
+      "validDepthPx": 753,
+      "worldZMinM": 2.24492,
+      "worldZMaxM": 2.60492,
+      "crateCenterWorld": [
+        -10.65874,
+        109.83208,
+        2.42492
+      ]
+    },
+    "031": {
+      "frame": 31,
+      "crateRoi": [
+        881,
+        334,
+        62,
+        56
+      ],
+      "alphaPx": 799,
+      "validDepthPx": 748,
+      "worldZMinM": 2.24361,
+      "worldZMaxM": 2.60361,
+      "crateCenterWorld": [
+        -10.73157,
+        109.9015,
+        2.42361
+      ]
+    },
+    "032": {
+      "frame": 32,
+      "crateRoi": [
+        876,
+        333,
+        62,
+        56
+      ],
+      "alphaPx": 790,
+      "validDepthPx": 747,
+      "worldZMinM": 2.25071,
+      "worldZMaxM": 2.61071,
+      "crateCenterWorld": [
+        -10.8035,
+        109.97006,
+        2.43071
+      ]
+    },
+    "033": {
+      "frame": 33,
+      "crateRoi": [
+        871,
+        332,
+        62,
+        56
+      ],
+      "alphaPx": 793,
+      "validDepthPx": 744,
+      "worldZMinM": 2.26047,
+      "worldZMaxM": 2.62047,
+      "crateCenterWorld": [
+        -10.87135,
+        110.03474,
+        2.44047
+      ]
+    },
+    "034": {
+      "frame": 34,
+      "crateRoi": [
+        867,
+        331,
+        62,
+        57
+      ],
+      "alphaPx": 792,
+      "validDepthPx": 746,
+      "worldZMinM": 2.265,
+      "worldZMaxM": 2.625,
+      "crateCenterWorld": [
+        -10.93081,
+        110.09143,
+        2.445
+      ]
+    },
+    "035": {
+      "frame": 35,
+      "crateRoi": [
+        863,
+        331,
+        62,
+        56
+      ],
+      "alphaPx": 792,
+      "validDepthPx": 743,
+      "worldZMinM": 2.26063,
+      "worldZMaxM": 2.62063,
+      "crateCenterWorld": [
+        -10.98589,
+        110.14394,
+        2.44063
+      ]
+    },
+    "036": {
+      "frame": 36,
+      "crateRoi": [
+        859,
+        331,
+        61,
+        56
+      ],
+      "alphaPx": 790,
+      "validDepthPx": 740,
+      "worldZMinM": 2.25089,
+      "worldZMaxM": 2.61089,
+      "crateCenterWorld": [
+        -11.04928,
+        110.20436,
+        2.43089
+      ]
+    },
+    "037": {
+      "frame": 37,
+      "crateRoi": [
+        854,
+        331,
+        61,
+        56
+      ],
+      "alphaPx": 788,
+      "validDepthPx": 740,
+      "worldZMinM": 2.24367,
+      "worldZMaxM": 2.60367,
+      "crateCenterWorld": [
+        -11.11897,
+        110.27079,
+        2.42367
+      ]
+    },
+    "038": {
+      "frame": 38,
+      "crateRoi": [
+        849,
+        330,
+        61,
+        56
+      ],
+      "alphaPx": 790,
+      "validDepthPx": 739,
+      "worldZMinM": 2.24481,
+      "worldZMaxM": 2.60481,
+      "crateCenterWorld": [
+        -11.19159,
+        110.34001,
+        2.42481
+      ]
+    },
+    "039": {
+      "frame": 39,
+      "crateRoi": [
+        844,
+        329,
+        61,
+        56
+      ],
+      "alphaPx": 784,
+      "validDepthPx": 738,
+      "worldZMinM": 2.25339,
+      "worldZMaxM": 2.61339,
+      "crateCenterWorld": [
+        -11.26396,
+        110.409,
+        2.43339
+      ]
+    },
+    "040": {
+      "frame": 40,
+      "crateRoi": [
+        839,
+        328,
+        61,
+        56
+      ],
+      "alphaPx": 786,
+      "validDepthPx": 738,
+      "worldZMinM": 2.26246,
+      "worldZMaxM": 2.62246,
+      "crateCenterWorld": [
+        -11.33288,
+        110.4747,
+        2.44246
+      ]
+    },
+    "041": {
+      "frame": 41,
+      "crateRoi": [
+        834,
+        328,
+        62,
+        56
+      ],
+      "alphaPx": 790,
+      "validDepthPx": 735,
+      "worldZMinM": 2.26469,
+      "worldZMaxM": 2.62469,
+      "crateCenterWorld": [
+        -11.39442,
+        110.53336,
+        2.44469
+      ]
+    },
+    "042": {
+      "frame": 42,
+      "crateRoi": [
+        831,
+        328,
+        61,
+        56
+      ],
+      "alphaPx": 774,
+      "validDepthPx": 734,
+      "worldZMinM": 2.25826,
+      "worldZMaxM": 2.61826,
+      "crateCenterWorld": [
+        -11.4495,
+        110.58586,
+        2.43826
+      ]
+    },
+    "043": {
+      "frame": 43,
+      "crateRoi": [
+        827,
+        328,
+        61,
+        56
+      ],
+      "alphaPx": 780,
+      "validDepthPx": 736,
+      "worldZMinM": 2.24839,
+      "worldZMaxM": 2.60839,
+      "crateCenterWorld": [
+        -11.50625,
+        110.63996,
+        2.42839
+      ]
+    },
+    "044": {
+      "frame": 44,
+      "crateRoi": [
+        822,
+        327,
+        62,
+        56
+      ],
+      "alphaPx": 773,
+      "validDepthPx": 733,
+      "worldZMinM": 2.24306,
+      "worldZMaxM": 2.60306,
+      "crateCenterWorld": [
+        -11.57213,
+        110.70276,
+        2.42306
+      ]
+    },
+    "045": {
+      "frame": 45,
+      "crateRoi": [
+        817,
+        327,
+        62,
+        56
+      ],
+      "alphaPx": 781,
+      "validDepthPx": 730,
+      "worldZMinM": 2.24658,
+      "worldZMaxM": 2.60658,
+      "crateCenterWorld": [
+        -11.6431,
+        110.77042,
+        2.42658
+      ]
+    },
+    "046": {
+      "frame": 46,
+      "crateRoi": [
+        812,
+        326,
+        62,
+        55
+      ],
+      "alphaPx": 772,
+      "validDepthPx": 729,
+      "worldZMinM": 2.25611,
+      "worldZMaxM": 2.61611,
+      "crateCenterWorld": [
+        -11.71599,
+        110.8399,
+        2.43611
+      ]
+    },
+    "047": {
+      "frame": 47,
+      "crateRoi": [
+        807,
+        325,
+        62,
+        56
+      ],
+      "alphaPx": 769,
+      "validDepthPx": 729,
+      "worldZMinM": 2.26393,
+      "worldZMaxM": 2.62393,
+      "crateCenterWorld": [
+        -11.7876,
+        110.90816,
+        2.44393
+      ]
+    },
+    "048": {
+      "frame": 48,
+      "crateRoi": [
+        803,
+        324,
+        61,
+        56
+      ],
+      "alphaPx": 768,
+      "validDepthPx": 727,
+      "worldZMinM": 2.26372,
+      "worldZMaxM": 2.62372,
+      "crateCenterWorld": [
+        -11.85475,
+        110.97217,
+        2.44372
+      ]
+    },
+    "049": {
+      "frame": 49,
+      "crateRoi": [
+        799,
+        324,
+        61,
+        56
+      ],
+      "alphaPx": 774,
+      "validDepthPx": 725,
+      "worldZMinM": 2.25564,
+      "worldZMaxM": 2.61564,
+      "crateCenterWorld": [
+        -11.91311,
+        111.02779,
+        2.43564
+      ]
+    },
+    "050": {
+      "frame": 50,
+      "crateRoi": [
+        795,
+        324,
+        61,
+        56
+      ],
+      "alphaPx": 768,
+      "validDepthPx": 729,
+      "worldZMinM": 2.24624,
+      "worldZMaxM": 2.60624,
+      "crateCenterWorld": [
+        -11.96859,
+        111.08069,
+        2.42624
+      ]
+    },
+    "051": {
+      "frame": 51,
+      "crateRoi": [
+        790,
+        324,
+        62,
+        56
+      ],
+      "alphaPx": 773,
+      "validDepthPx": 724,
+      "worldZMinM": 2.24312,
+      "worldZMaxM": 2.60312,
+      "crateCenterWorld": [
+        -12.03307,
+        111.14214,
+        2.42312
+      ]
+    },
+    "052": {
+      "frame": 52,
+      "crateRoi": [
+        786,
+        323,
+        61,
+        56
+      ],
+      "alphaPx": 769,
+      "validDepthPx": 720,
+      "worldZMinM": 2.24881,
+      "worldZMaxM": 2.60881,
+      "crateCenterWorld": [
+        -12.10328,
+        111.20908,
+        2.42881
+      ]
+    },
+    "053": {
+      "frame": 53,
+      "crateRoi": [
+        781,
+        322,
+        61,
+        56
+      ],
+      "alphaPx": 770,
+      "validDepthPx": 720,
+      "worldZMinM": 2.2587,
+      "worldZMaxM": 2.6187,
+      "crateCenterWorld": [
+        -12.17603,
+        111.27843,
+        2.4387
+      ]
+    },
+    "054": {
+      "frame": 54,
+      "crateRoi": [
+        776,
+        321,
+        61,
+        56
+      ],
+      "alphaPx": 767,
+      "validDepthPx": 722,
+      "worldZMinM": 2.26479,
+      "worldZMaxM": 2.62479,
+      "crateCenterWorld": [
+        -12.24816,
+        111.34718,
+        2.44479
+      ]
+    },
+    "055": {
+      "frame": 55,
+      "crateRoi": [
+        771,
+        321,
+        61,
+        55
+      ],
+      "alphaPx": 761,
+      "validDepthPx": 722,
+      "worldZMinM": 2.26215,
+      "worldZMaxM": 2.62215,
+      "crateCenterWorld": [
+        -12.31645,
+        111.41228,
+        2.44215
+      ]
+    },
+    "056": {
+      "frame": 56,
+      "crateRoi": [
+        767,
+        321,
+        61,
+        55
+      ],
+      "alphaPx": 767,
+      "validDepthPx": 724,
+      "worldZMinM": 2.25291,
+      "worldZMaxM": 2.61291,
+      "crateCenterWorld": [
+        -12.37671,
+        111.46973,
+        2.43291
+      ]
+    },
+    "057": {
+      "frame": 57,
+      "crateRoi": [
+        763,
+        321,
+        61,
+        55
+      ],
+      "alphaPx": 764,
+      "validDepthPx": 714,
+      "worldZMinM": 2.24456,
+      "worldZMaxM": 2.60456,
+      "crateCenterWorld": [
+        -12.43179,
+        111.52222,
+        2.42456
+      ]
+    },
+    "058": {
+      "frame": 58,
+      "crateRoi": [
+        759,
+        321,
+        62,
+        55
+      ],
+      "alphaPx": 766,
+      "validDepthPx": 712,
+      "worldZMinM": 2.24384,
+      "worldZMaxM": 2.60384,
+      "crateCenterWorld": [
+        -12.48947,
+        111.57721,
+        2.42384
+      ]
+    },
+    "059": {
+      "frame": 59,
+      "crateRoi": [
+        755,
+        320,
+        61,
+        55
+      ],
+      "alphaPx": 758,
+      "validDepthPx": 724,
+      "worldZMinM": 2.25135,
+      "worldZMaxM": 2.61135,
+      "crateCenterWorld": [
+        -12.55612,
+        111.64075,
+        2.43135
+      ]
+    },
+    "060": {
+      "frame": 60,
+      "crateRoi": [
+        750,
+        319,
+        61,
+        55
+      ],
+      "alphaPx": 761,
+      "validDepthPx": 716,
+      "worldZMinM": 2.261,
+      "worldZMaxM": 2.621,
+      "crateCenterWorld": [
+        -12.62749,
+        111.70878,
+        2.441
+      ]
+    },
+    "061": {
+      "frame": 61,
+      "crateRoi": [
+        745,
+        318,
+        61,
+        55
+      ],
+      "alphaPx": 763,
+      "validDepthPx": 712,
+      "worldZMinM": 2.26499,
+      "worldZMaxM": 2.62499,
+      "crateCenterWorld": [
+        -12.7004,
+        111.77827,
+        2.44499
+      ]
+    },
+    "062": {
+      "frame": 62,
+      "crateRoi": [
+        741,
+        318,
+        61,
+        55
+      ],
+      "alphaPx": 756,
+      "validDepthPx": 708,
+      "worldZMinM": 2.26008,
+      "worldZMaxM": 2.62008,
+      "crateCenterWorld": [
+        -12.77164,
+        111.84618,
+        2.44008
+      ]
+    },
+    "063": {
+      "frame": 63,
+      "crateRoi": [
+        736,
+        318,
+        61,
+        55
+      ],
+      "alphaPx": 752,
+      "validDepthPx": 715,
+      "worldZMinM": 2.25026,
+      "worldZMaxM": 2.61026,
+      "crateCenterWorld": [
+        -12.83804,
+        111.90948,
+        2.43026
+      ]
+    },
+    "064": {
+      "frame": 64,
+      "crateRoi": [
+        732,
+        318,
+        61,
+        55
+      ],
+      "alphaPx": 752,
+      "validDepthPx": 707,
+      "worldZMinM": 2.24346,
+      "worldZMaxM": 2.60346,
+      "crateCenterWorld": [
+        -12.8954,
+        111.96416,
+        2.42346
+      ]
+    },
+    "065": {
+      "frame": 65,
+      "crateRoi": [
+        729,
+        317,
+        61,
+        55
+      ],
+      "alphaPx": 757,
+      "validDepthPx": 706,
+      "worldZMinM": 2.24519,
+      "worldZMaxM": 2.60519,
+      "crateCenterWorld": [
+        -12.9516,
+        112.01774,
+        2.42519
+      ]
+    },
+    "066": {
+      "frame": 66,
+      "crateRoi": [
+        724,
+        316,
+        61,
+        55
+      ],
+      "alphaPx": 755,
+      "validDepthPx": 710,
+      "worldZMinM": 2.25405,
+      "worldZMaxM": 2.61405,
+      "crateCenterWorld": [
+        -13.01694,
+        112.08001,
+        2.43405
+      ]
+    },
+    "067": {
+      "frame": 67,
+      "crateRoi": [
+        720,
+        315,
+        61,
+        55
+      ],
+      "alphaPx": 749,
+      "validDepthPx": 700,
+      "worldZMinM": 2.26287,
+      "worldZMaxM": 2.62287,
+      "crateCenterWorld": [
+        -13.08762,
+        112.14739,
+        2.44287
+      ]
+    },
+    "068": {
+      "frame": 68,
+      "crateRoi": [
+        715,
+        315,
+        61,
+        55
+      ],
+      "alphaPx": 751,
+      "validDepthPx": 709,
+      "worldZMinM": 2.26451,
+      "worldZMaxM": 2.62451,
+      "crateCenterWorld": [
+        -13.16047,
+        112.21684,
+        2.44451
+      ]
+    },
+    "069": {
+      "frame": 69,
+      "crateRoi": [
+        710,
+        314,
+        61,
+        55
+      ],
+      "alphaPx": 749,
+      "validDepthPx": 714,
+      "worldZMinM": 2.25764,
+      "worldZMaxM": 2.61764,
+      "crateCenterWorld": [
+        -13.2323,
+        112.28531,
+        2.43764
+      ]
+    },
+    "070": {
+      "frame": 70,
+      "crateRoi": [
+        706,
+        314,
+        61,
+        55
+      ],
+      "alphaPx": 754,
+      "validDepthPx": 695,
+      "worldZMinM": 2.24783,
+      "worldZMaxM": 2.60783,
+      "crateCenterWorld": [
+        -13.29992,
+        112.34977,
+        2.42783
+      ]
+    },
+    "071": {
+      "frame": 71,
+      "crateRoi": [
+        702,
+        314,
+        61,
+        55
+      ],
+      "alphaPx": 749,
+      "validDepthPx": 700,
+      "worldZMinM": 2.24301,
+      "worldZMaxM": 2.60301,
+      "crateCenterWorld": [
+        -13.359,
+        112.40609,
+        2.42301
+      ]
+    },
+    "072": {
+      "frame": 72,
+      "crateRoi": [
+        698,
+        314,
+        61,
+        54
+      ],
+      "alphaPx": 741,
+      "validDepthPx": 710,
+      "worldZMinM": 2.24709,
+      "worldZMaxM": 2.60709,
+      "crateCenterWorld": [
+        -13.41404,
+        112.45863,
+        2.42709
+      ]
+    },
+    "073": {
+      "frame": 73,
+      "crateRoi": [
+        694,
+        313,
+        61,
+        55
+      ],
+      "alphaPx": 746,
+      "validDepthPx": 694,
+      "worldZMinM": 2.25676,
+      "worldZMaxM": 2.61676,
+      "crateCenterWorld": [
+        -13.47214,
+        112.51524,
+        2.43676
+      ]
+    },
+    "074": {
+      "frame": 74,
+      "crateRoi": [
+        690,
+        312,
+        61,
+        55
+      ],
+      "alphaPx": 743,
+      "validDepthPx": 709,
+      "worldZMinM": 2.2642,
+      "worldZMaxM": 2.6242,
+      "crateCenterWorld": [
+        -13.53825,
+        112.58081,
+        2.4442
+      ]
+    },
+    "075": {
+      "frame": 75,
+      "crateRoi": [
+        685,
+        311,
+        61,
+        55
+      ],
+      "alphaPx": 749,
+      "validDepthPx": 691,
+      "worldZMinM": 2.26338,
+      "worldZMaxM": 2.62338,
+      "crateCenterWorld": [
+        -13.60809,
+        112.65111,
+        2.44338
+      ]
+    },
+    "076": {
+      "frame": 76,
+      "crateRoi": [
+        681,
+        311,
+        61,
+        55
+      ],
+      "alphaPx": 744,
+      "validDepthPx": 701,
+      "worldZMinM": 2.25498,
+      "worldZMaxM": 2.61498,
+      "crateCenterWorld": [
+        -13.67853,
+        112.72302,
+        2.43498
+      ]
+    },
+    "077": {
+      "frame": 77,
+      "crateRoi": [
+        676,
+        311,
+        61,
+        55
+      ],
+      "alphaPx": 742,
+      "validDepthPx": 703,
+      "worldZMinM": 2.24578,
+      "worldZMaxM": 2.60578,
+      "crateCenterWorld": [
+        -13.74645,
+        112.79341,
+        2.42578
+      ]
+    },
+    "078": {
+      "frame": 78,
+      "crateRoi": [
+        672,
+        311,
+        61,
+        54
+      ],
+      "alphaPx": 737,
+      "validDepthPx": 702,
+      "worldZMinM": 2.24323,
+      "worldZMaxM": 2.60323,
+      "crateCenterWorld": [
+        -13.80873,
+        112.85915,
+        2.42323
+      ]
+    },
+    "079": {
+      "frame": 79,
+      "crateRoi": [
+        668,
+        310,
+        62,
+        55
+      ],
+      "alphaPx": 747,
+      "validDepthPx": 701,
+      "worldZMinM": 2.2494,
+      "worldZMaxM": 2.6094,
+      "crateCenterWorld": [
+        -13.86153,
+        112.91643,
+        2.4294
+      ]
+    },
+    "080": {
+      "frame": 80,
+      "crateRoi": [
+        665,
+        309,
+        61,
+        55
+      ],
+      "alphaPx": 749,
+      "validDepthPx": 702,
+      "worldZMinM": 2.25929,
+      "worldZMaxM": 2.61929,
+      "crateCenterWorld": [
+        -13.91455,
+        112.97435,
+        2.43929
+      ]
+    },
+    "081": {
+      "frame": 81,
+      "crateRoi": [
+        661,
+        308,
+        61,
+        55
+      ],
+      "alphaPx": 742,
+      "validDepthPx": 699,
+      "worldZMinM": 2.2649,
+      "worldZMaxM": 2.6249,
+      "crateCenterWorld": [
+        -13.97618,
+        113.04074,
+        2.4449
+      ]
+    },
+    "082": {
+      "frame": 82,
+      "crateRoi": [
+        656,
+        308,
+        62,
+        54
+      ],
+      "alphaPx": 746,
+      "validDepthPx": 714,
+      "worldZMinM": 2.26169,
+      "worldZMaxM": 2.62169,
+      "crateCenterWorld": [
+        -14.04249,
+        113.11171,
+        2.44169
+      ]
+    },
+    "083": {
+      "frame": 83,
+      "crateRoi": [
+        652,
+        307,
+        61,
+        55
+      ],
+      "alphaPx": 752,
+      "validDepthPx": 697,
+      "worldZMinM": 2.25225,
+      "worldZMaxM": 2.61225,
+      "crateCenterWorld": [
+        -14.11048,
+        113.18425,
+        2.43225
+      ]
+    },
+    "084": {
+      "frame": 84,
+      "crateRoi": [
+        647,
+        307,
+        62,
+        55
+      ],
+      "alphaPx": 746,
+      "validDepthPx": 712,
+      "worldZMinM": 2.24423,
+      "worldZMaxM": 2.60423,
+      "crateCenterWorld": [
+        -14.17711,
+        113.25531,
+        2.42423
+      ]
+    },
+    "085": {
+      "frame": 85,
+      "crateRoi": [
+        643,
+        307,
+        62,
+        55
+      ],
+      "alphaPx": 749,
+      "validDepthPx": 711,
+      "worldZMinM": 2.24412,
+      "worldZMaxM": 2.60412,
+      "crateCenterWorld": [
+        -14.23898,
+        113.32143,
+        2.42412
+      ]
+    },
+    "086": {
+      "frame": 86,
+      "crateRoi": [
+        640,
+        306,
+        61,
+        55
+      ],
+      "alphaPx": 745,
+      "validDepthPx": 695,
+      "worldZMinM": 2.25196,
+      "worldZMaxM": 2.61196,
+      "crateCenterWorld": [
+        -14.29136,
+        113.37792,
+        2.43196
+      ]
+    },
+    "087": {
+      "frame": 87,
+      "crateRoi": [
+        637,
+        305,
+        61,
+        55
+      ],
+      "alphaPx": 749,
+      "validDepthPx": 692,
+      "worldZMinM": 2.26133,
+      "worldZMaxM": 2.62133,
+      "crateCenterWorld": [
+        -14.33955,
+        113.42963,
+        2.44133
+      ]
+    },
+    "088": {
+      "frame": 88,
+      "crateRoi": [
+        633,
+        304,
+        62,
+        55
+      ],
+      "alphaPx": 750,
+      "validDepthPx": 700,
+      "worldZMinM": 2.26499,
+      "worldZMaxM": 2.62499,
+      "crateCenterWorld": [
+        -14.38892,
+        113.48135,
+        2.44499
+      ]
+    },
+    "089": {
+      "frame": 89,
+      "crateRoi": [
+        630,
+        304,
+        62,
+        55
+      ],
+      "alphaPx": 735,
+      "validDepthPx": 710,
+      "worldZMinM": 2.2608,
+      "worldZMaxM": 2.6208,
+      "crateCenterWorld": [
+        -14.44121,
+        113.53452,
+        2.4408
+      ]
+    },
+    "090": {
+      "frame": 90,
+      "crateRoi": [
+        627,
+        304,
+        61,
+        55
+      ],
+      "alphaPx": 746,
+      "validDepthPx": 690,
+      "worldZMinM": 2.2524,
+      "worldZMaxM": 2.6124,
+      "crateCenterWorld": [
+        -14.49338,
+        113.58645,
+        2.4324
+      ]
+    },
+    "091": {
+      "frame": 91,
+      "crateRoi": [
+        624,
+        304,
+        61,
+        55
+      ],
+      "alphaPx": 749,
+      "validDepthPx": 690,
+      "worldZMinM": 2.24533,
+      "worldZMaxM": 2.60533,
+      "crateCenterWorld": [
+        -14.54369,
+        113.6357,
+        2.42533
+      ]
+    },
+    "092": {
+      "frame": 92,
+      "crateRoi": [
+        621,
+        304,
+        61,
+        55
+      ],
+      "alphaPx": 743,
+      "validDepthPx": 687,
+      "worldZMinM": 2.24301,
+      "worldZMaxM": 2.60301,
+      "crateCenterWorld": [
+        -14.59146,
+        113.68181,
+        2.42301
+      ]
+    },
+    "093": {
+      "frame": 93,
+      "crateRoi": [
+        618,
+        303,
+        62,
+        55
+      ],
+      "alphaPx": 743,
+      "validDepthPx": 692,
+      "worldZMinM": 2.24551,
+      "worldZMaxM": 2.60551,
+      "crateCenterWorld": [
+        -14.6341,
+        113.72256,
+        2.42551
+      ]
+    },
+    "094": {
+      "frame": 94,
+      "crateRoi": [
+        616,
+        303,
+        61,
+        55
+      ],
+      "alphaPx": 749,
+      "validDepthPx": 691,
+      "worldZMinM": 2.25075,
+      "worldZMaxM": 2.61075,
+      "crateCenterWorld": [
+        -14.66835,
+        113.7551,
+        2.43075
+      ]
+    },
+    "095": {
+      "frame": 95,
+      "crateRoi": [
+        614,
+        302,
+        61,
+        55
+      ],
+      "alphaPx": 743,
+      "validDepthPx": 686,
+      "worldZMinM": 2.25642,
+      "worldZMaxM": 2.61642,
+      "crateCenterWorld": [
+        -14.69867,
+        113.78355,
+        2.43642
+      ]
+    },
+    "096": {
+      "frame": 96,
+      "crateRoi": [
+        612,
+        302,
+        62,
+        55
+      ],
+      "alphaPx": 736,
+      "validDepthPx": 701,
+      "worldZMinM": 2.25956,
+      "worldZMaxM": 2.61956,
+      "crateCenterWorld": [
+        -14.72659,
+        113.81034,
+        2.43956
+      ]
+    },
+    "097": {
+      "frame": 97,
+      "crateRoi": [
+        611,
+        302,
+        61,
+        55
+      ],
+      "alphaPx": 743,
+      "validDepthPx": 686,
+      "worldZMinM": 2.25855,
+      "worldZMaxM": 2.61855,
+      "crateCenterWorld": [
+        -14.75024,
+        113.83405,
+        2.43855
+      ]
+    },
+    "098": {
+      "frame": 98,
+      "crateRoi": [
+        610,
+        302,
+        61,
+        55
+      ],
+      "alphaPx": 732,
+      "validDepthPx": 685,
+      "worldZMinM": 2.25466,
+      "worldZMaxM": 2.61466,
+      "crateCenterWorld": [
+        -14.76777,
+        113.85238,
+        2.43466
+      ]
+    },
+    "099": {
+      "frame": 99,
+      "crateRoi": [
+        609,
+        302,
+        61,
+        55
+      ],
+      "alphaPx": 739,
+      "validDepthPx": 688,
+      "worldZMinM": 2.24966,
+      "worldZMaxM": 2.60966,
+      "crateCenterWorld": [
+        -14.77887,
+        113.86454,
+        2.42966
+      ]
+    },
+    "100": {
+      "frame": 100,
+      "crateRoi": [
+        608,
+        302,
+        62,
+        55
+      ],
+      "alphaPx": 736,
+      "validDepthPx": 689,
+      "worldZMinM": 2.24525,
+      "worldZMaxM": 2.60525,
+      "crateCenterWorld": [
+        -14.78443,
+        113.87098,
+        2.42525
+      ]
+    },
+    "101": {
+      "frame": 101,
+      "crateRoi": [
+        608,
+        302,
+        62,
+        55
+      ],
+      "alphaPx": 733,
+      "validDepthPx": 691,
+      "worldZMinM": 2.24288,
+      "worldZMaxM": 2.60288,
+      "crateCenterWorld": [
+        -14.78576,
+        113.87257,
+        2.42288
+      ]
+    },
+    "102": {
+      "frame": 102,
+      "crateRoi": [
+        608,
+        302,
+        62,
+        55
+      ],
+      "alphaPx": 736,
+      "validDepthPx": 686,
+      "worldZMinM": 2.24272,
+      "worldZMaxM": 2.60272,
+      "crateCenterWorld": [
+        -14.78489,
+        113.87128,
+        2.42272
+      ]
+    },
+    "103": {
+      "frame": 103,
+      "crateRoi": [
+        608,
+        303,
+        62,
+        55
+      ],
+      "alphaPx": 739,
+      "validDepthPx": 689,
+      "worldZMinM": 2.23693,
+      "worldZMaxM": 2.59693,
+      "crateCenterWorld": [
+        -14.78467,
+        113.87095,
+        2.41693
+      ]
+    },
+    "104": {
+      "frame": 104,
+      "crateRoi": [
+        608,
+        304,
+        62,
+        55
+      ],
+      "alphaPx": 729,
+      "validDepthPx": 694,
+      "worldZMinM": 2.2133,
+      "worldZMaxM": 2.5733,
+      "crateCenterWorld": [
+        -14.7864,
+        113.87326,
+        2.3933
+      ]
+    },
+    "105": {
+      "frame": 105,
+      "crateRoi": [
+        608,
+        306,
+        62,
+        55
+      ],
+      "alphaPx": 729,
+      "validDepthPx": 705,
+      "worldZMinM": 2.16669,
+      "worldZMaxM": 2.52669,
+      "crateCenterWorld": [
+        -14.79013,
+        113.87808,
+        2.34669
+      ]
+    },
+    "106": {
+      "frame": 106,
+      "crateRoi": [
+        608,
+        309,
+        61,
+        55
+      ],
+      "alphaPx": 730,
+      "validDepthPx": 686,
+      "worldZMinM": 2.1013,
+      "worldZMaxM": 2.4613,
+      "crateCenterWorld": [
+        -14.79785,
+        113.88862,
+        2.2813
+      ]
+    },
+    "107": {
+      "frame": 107,
+      "crateRoi": [
+        607,
+        312,
+        61,
+        55
+      ],
+      "alphaPx": 733,
+      "validDepthPx": 683,
+      "worldZMinM": 2.02808,
+      "worldZMaxM": 2.38808,
+      "crateCenterWorld": [
+        -14.80997,
+        113.90581,
+        2.20808
+      ]
+    },
+    "108": {
+      "frame": 108,
+      "crateRoi": [
+        606,
+        315,
+        61,
+        55
+      ],
+      "alphaPx": 727,
+      "validDepthPx": 683,
+      "worldZMinM": 1.9612,
+      "worldZMaxM": 2.3212,
+      "crateCenterWorld": [
+        -14.8244,
+        113.92677,
+        2.1412
+      ]
+    },
+    "109": {
+      "frame": 109,
+      "crateRoi": [
+        605,
+        317,
+        61,
+        55
+      ],
+      "alphaPx": 734,
+      "validDepthPx": 682,
+      "worldZMinM": 1.91356,
+      "worldZMaxM": 2.27356,
+      "crateCenterWorld": [
+        -14.83663,
+        113.94478,
+        2.09356
+      ]
+    },
+    "110": {
+      "frame": 110,
+      "crateRoi": [
+        605,
+        318,
+        61,
+        55
+      ],
+      "alphaPx": 727,
+      "validDepthPx": 686,
+      "worldZMinM": 1.89061,
+      "worldZMaxM": 2.25061,
+      "crateCenterWorld": [
+        -14.84302,
+        113.95426,
+        2.07061
+      ]
+    },
+    "111": {
+      "frame": 111,
+      "crateRoi": [
+        605,
+        318,
+        61,
+        55
+      ],
+      "alphaPx": 724,
+      "validDepthPx": 685,
+      "worldZMinM": 1.88656,
+      "worldZMaxM": 2.24656,
+      "crateCenterWorld": [
+        -14.84419,
+        113.95599,
+        2.06656
+      ]
+    },
+    "112": {
+      "frame": 112,
+      "crateRoi": [
+        604,
+        318,
+        62,
+        55
+      ],
+      "alphaPx": 727,
+      "validDepthPx": 686,
+      "worldZMinM": 1.88709,
+      "worldZMaxM": 2.24709,
+      "crateCenterWorld": [
+        -14.84463,
+        113.95666,
+        2.06709
+      ]
+    },
+    "113": {
+      "frame": 113,
+      "crateRoi": [
+        604,
+        318,
+        62,
+        55
+      ],
+      "alphaPx": 729,
+      "validDepthPx": 696,
+      "worldZMinM": 1.89049,
+      "worldZMaxM": 2.25049,
+      "crateCenterWorld": [
+        -14.84756,
+        113.961,
+        2.07049
+      ]
+    },
+    "114": {
+      "frame": 114,
+      "crateRoi": [
+        604,
+        317,
+        61,
+        55
+      ],
+      "alphaPx": 723,
+      "validDepthPx": 685,
+      "worldZMinM": 1.89889,
+      "worldZMaxM": 2.25889,
+      "crateCenterWorld": [
+        -14.85485,
+        113.97184,
+        2.07889
+      ]
+    },
+    "115": {
+      "frame": 115,
+      "crateRoi": [
+        603,
+        316,
+        61,
+        55
+      ],
+      "alphaPx": 727,
+      "validDepthPx": 683,
+      "worldZMinM": 1.91359,
+      "worldZMaxM": 2.2736,
+      "crateCenterWorld": [
+        -14.86777,
+        113.99105,
+        2.0936
+      ]
+    },
+    "116": {
+      "frame": 116,
+      "crateRoi": [
+        601,
+        315,
+        62,
+        55
+      ],
+      "alphaPx": 731,
+      "validDepthPx": 686,
+      "worldZMinM": 1.93509,
+      "worldZMaxM": 2.29509,
+      "crateCenterWorld": [
+        -14.88696,
+        114.01957,
+        2.11509
+      ]
+    },
+    "117": {
+      "frame": 117,
+      "crateRoi": [
+        600,
+        313,
+        61,
+        55
+      ],
+      "alphaPx": 725,
+      "validDepthPx": 680,
+      "worldZMinM": 1.96304,
+      "worldZMaxM": 2.32304,
+      "crateCenterWorld": [
+        -14.91241,
+        114.0574,
+        2.14304
+      ]
+    },
+    "118": {
+      "frame": 118,
+      "crateRoi": [
+        597,
+        311,
+        62,
+        55
+      ],
+      "alphaPx": 732,
+      "validDepthPx": 688,
+      "worldZMinM": 1.9963,
+      "worldZMaxM": 2.3563,
+      "crateCenterWorld": [
+        -14.94349,
+        114.10361,
+        2.1763
+      ]
+    },
+    "119": {
+      "frame": 119,
+      "crateRoi": [
+        595,
+        309,
+        61,
+        55
+      ],
+      "alphaPx": 726,
+      "validDepthPx": 681,
+      "worldZMinM": 2.03288,
+      "worldZMaxM": 2.39288,
+      "crateCenterWorld": [
+        -14.97895,
+        114.1563,
+        2.21288
+      ]
+    },
+    "120": {
+      "frame": 120,
+      "crateRoi": [
+        592,
+        307,
+        62,
+        55
+      ],
+      "alphaPx": 719,
+      "validDepthPx": 680,
+      "worldZMinM": 2.07,
+      "worldZMaxM": 2.43,
+      "crateCenterWorld": [
+        -15.01688,
+        114.21268,
+        2.25
+      ]
+    }
+  }
+}

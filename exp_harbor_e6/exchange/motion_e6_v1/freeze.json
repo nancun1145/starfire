@@ -1,0 +1,268 @@
+{
+  "version": "motion_e6_v1",
+  "status": "FROZEN_LOCAL_UNPUSHED",
+  "generatedAtUtc": "2026-12-14T13:41:37.442485+00:00",
+  "baselineSnapshot": {
+    "baselineDeliveryType": "LOCAL_UNPUSHED_E4_E5_COMBINED",
+    "baselineArchiveSha256": "049ac66587d8aeec934edee9f44e6cafd548b0cc6d2c6822f3ba4fbcfd04d8a0",
+    "baselineFreezeSha256": "bb4242f5daa4aa49274a6a76efcf8ee702ba746ffcdcdac8c8cb67fc92fe977e",
+    "recommendedSwitches": {
+      "preset": "E4_E5",
+      "e4WaterV2": true,
+      "e5SculptedF1Worker": true,
+      "e5ExclusiveDeckShadow": true,
+      "e3F1Ship": true,
+      "e3PainterlyCrate": true,
+      "staticPlate": "plate_v1/plate.png"
+    }
+  },
+  "upstreamFrozenInputs": {
+    "e2_v1_commit": "9dfab1551e51749aeabc5e1f9d73c162f7ff27f9",
+    "e2_v1_freeze_sha256": "13d8002fc56e7499ec86f624cf051377e70d03e6146f4d69cca42a1661af255b",
+    "plate_v1_commit": "a042c28a0f746ebb1b6ecced053f133c31269795",
+    "plate_v1_freeze_sha256": "404087b3c666ee4fda851cbd90a9da7ccbc768862dc8ff73da150ed91f65c6aa",
+    "e3_harbor_final_v1_commit": "9901620953a02327b86d47400652cd495a568bad",
+    "e3_harbor_final_v1_freeze_sha256": "7a630885ed1393beb8f8c9aff4136577570f3a590a7657c5891207c091eeca4a",
+    "e4_water_v1_commit": "14c41cef36c703a18ac28b4341dcab21c4096641",
+    "e4_water_v1_freeze_sha256": "f34ac6f8d4c95a43dd59e5b0066b54cf02f25616f0da0ce9c0a6d71479d0d14c",
+    "e5_worker_e5_v1_commit": "41dbe3a21f3f94d7215de690f44ecbf0f21b7f07",
+    "e5_worker_e5_v1_freeze_sha256": "793b5b849f1da15fb8f0ba77d4083f8a26cae8a6c855713eef078bf682a8cc4d"
+  },
+  "conventions": {
+    "camera": "Cam_E0_Work (35mm, 1344x756, meters, Z-up, water Z=0, deck Z=1.50m, 24fps, f000..f239)",
+    "cameraAgnosticMotionData": [
+      "motion_e6_rig_tracks.json",
+      "scene/scene_e6_motion.blend",
+      "data/motion_e6.json"
+    ],
+    "workerRig": "E2_WorkerRig (26 bones, exact original pivots) + E5 sculpted modular rig (1.7400m, 17 base + 7 garments, F1 painterly)",
+    "cratePolicy": "Pre-release f000..f119 updated to match E6 heave; post-release f120..f239 100% LOCKED to E2/E3 (f120 Z=2.25m, vz=+0.870 m/s, vn=+1.650 m/s, f136..239 T7 Z=0.65m)",
+    "immutableUpstreamLayers": "E3 F1 ship (not rebaked), E4 V2 water (not rebaked), plate_v1 (unchanged)",
+    "deckShadowRule": "Recomputed exclusively from E6 worker + f000..119 held crate UNION alpha (no double shadow with crate), strictly inside receiver_deck & ~static_shadow_mask",
+    "m1HandoffNote": "Swap ONLY E2_WorkerRig action (E6_WorkerAction) and E0_Wooden_Crate f000..f119 keyframes (or open scene/scene_e6_motion.blend / apply motion_e6_rig_tracks.json) and re-render from any M1 camera.",
+    "gitPushPolicy": "UNPUSHED by default; local exp_harbor_e6/ and exp_harbor_e6_v1.zip delivered pending explicit push authorization to exp/harbor-e6"
+  },
+  "verifiedMilestones": {
+    "boneMatrixProofVerified": true,
+    "firstVisible2dGapFrame": 123,
+    "plantedFootSlip1344Px": {
+      "count": 30,
+      "median": 0.6457,
+      "p95": 0.9742,
+      "max": 1.167,
+      "mean": 0.5926
+    },
+    "plantedFootVert1344Px": {
+      "count": 300,
+      "median": 0.6241,
+      "p95": 0.8163,
+      "max": 0.995,
+      "mean": 0.5622
+    },
+    "f130ShipRiggingInFrontPx": 86,
+    "f130CrateVisiblePx": 614,
+    "f156CrateVisiblePx": 622
+  },
+  "files": [
+    {
+      "path": "data/crate_e6_f1_manifest.json",
+      "sha256": "f56583c417eb07515a6074b8857142b553926cb2b65542f82ad7ed53b95da4fa",
+      "bytes": 39240
+    },
+    {
+      "path": "data/motion_e6.json",
+      "sha256": "b69df2d0558dd4ba8c65b8b060f0a9bcb6728a053bf44268bc50a06dbda03ac8",
+      "bytes": 1180937
+    },
+    {
+      "path": "data/worker_e6_f1_manifest.json",
+      "sha256": "93a1c265f1bf3fb7756ef96028d57541e1c69890e5575a94f9bbd9394bd6ecba",
+      "bytes": 208112
+    },
+    {
+      "path": "deps_lock.json",
+      "sha256": "8bf7507fa513c8fa873fca2d91629aabcc3c72a69ef571f04bbb4680902b08b9",
+      "bytes": 177
+    },
+    {
+      "path": "motion_e6_rig_tracks.json",
+      "sha256": "c87082609e58fe6d70efea6424cbba1b2f1575e4a76da7a05955f6f85e607074",
+      "bytes": 1260928
+    },
+    {
+      "path": "movies/harbor_e6_A_baseline_e4e5_1080p_unmarked.mp4",
+      "sha256": "77312eabe6bf9f9d7187273c32052c9b45cf112df50f33e73b587bd3e8146273",
+      "bytes": 2093112
+    },
+    {
+      "path": "movies/harbor_e6_A_baseline_e4e5_720p_unmarked.mp4",
+      "sha256": "345a176c5e6b1b11850df02bffb8d86e6d76775b33d06e49f9a43028f72381a4",
+      "bytes": 1173679
+    },
+    {
+      "path": "movies/harbor_e6_B_motion_1080p_unmarked.mp4",
+      "sha256": "ab7df58347eff9bbbfc74100e2c810fbe2c0de1e17441699bc74e242699fd447",
+      "bytes": 2078149
+    },
+    {
+      "path": "movies/harbor_e6_B_motion_1344p_native_unmarked.mp4",
+      "sha256": "e21635fb98aa7c6bfcbf932b41fcdb7915264bb6976d4ef920c2bcbef6d71ed5",
+      "bytes": 1323586
+    },
+    {
+      "path": "movies/harbor_e6_B_motion_720p_unmarked.mp4",
+      "sha256": "fed64e693f703c0284f0792de4336a4b9a3873eef637e76bc87cb559de8c9fbb",
+      "bytes": 1161678
+    },
+    {
+      "path": "qa/baseline_e4_e5_snapshot.json",
+      "sha256": "f1df87f654e25cdfd98615ebad5d0a435e4b84b4d30492359e4f1e776a98adc0",
+      "bytes": 3155
+    },
+    {
+      "path": "qa/boards/e6_board_7keyframes_audit.png",
+      "sha256": "10700aa98494ee137d32a26694d908e4538d6c081bef26b4b1e8f2ef20b14f5f",
+      "bytes": 1118504
+    },
+    {
+      "path": "qa/boards/e6_board_curves_before_after.png",
+      "sha256": "21feef58bb3b00ad578f22b74436e20cc789f4237003f83a9245db15a1dff4e6",
+      "bytes": 118951
+    },
+    {
+      "path": "qa/boards/e6_board_failure_cases.png",
+      "sha256": "820cc13fb322c47b6e0922d7262f64b89cde28e53976b80c527eca5ccde4594a",
+      "bytes": 526973
+    },
+    {
+      "path": "qa/boards/e6_board_short_segments_clay_ab.png",
+      "sha256": "1b55facff9867d116ac418f5bfb04462d1d3b4553bb7d0e61e4094bd06c46286",
+      "bytes": 357829
+    },
+    {
+      "path": "qa/boards/e6_board_short_segments_fullview_ab.png",
+      "sha256": "08ec8b656956848a4bbd47d71c40e460e71456db30fc2ce6c5e128ee69443858",
+      "bytes": 1675612
+    },
+    {
+      "path": "qa/boards/e6_board_short_segments_oil_ab.png",
+      "sha256": "33ec202d754baf77325191d1ba8a5690de0cccd4913e15a24f3105e0e66205f7",
+      "bytes": 1446250
+    },
+    {
+      "path": "qa/browser_screenshots/e6_pure_1080p_B_release_f121.png",
+      "sha256": "a05c8bc34e393947f4974e97d02cc0d5bb685f8740645c960f76c53bfd700300",
+      "bytes": 2655314
+    },
+    {
+      "path": "qa/browser_screenshots/e6_pure_1080p_B_settle_f239.png",
+      "sha256": "97d8e6a6dc4324c20b578838d029b89b1638575b91d6baef8bfe61321421f62b",
+      "bytes": 2654784
+    },
+    {
+      "path": "qa/browser_screenshots/e6_ui_720p_B_crouch_f111.png",
+      "sha256": "e45402f0b91589dabcc2d65e581f65f4196c3ef06dc8a63faa9ad65055342044",
+      "bytes": 966338
+    },
+    {
+      "path": "qa/browser_screenshots/e6_ui_720p_failure_stale_f111.png",
+      "sha256": "f5bf8f34375536f43e7d081fdba38b1aae440f0c165b8428a7f3f93848ee4dcf",
+      "bytes": 967330
+    },
+    {
+      "path": "qa/browser_screenshots/e6_ui_720p_split_AB_f111.png",
+      "sha256": "2172054f830e31c290bda96e29d7d59d727f787321899d8bbffdecc5d33856d9",
+      "bytes": 978723
+    },
+    {
+      "path": "qa/browser_screenshots/e6_ui_720p_split_AB_f121.png",
+      "sha256": "9b61eab26cc1906815b7fc711bfc09844d370de56cf84e51ef884d7740bda15c",
+      "bytes": 978901
+    },
+    {
+      "path": "qa/diagnosis_baseline_a_e2.json",
+      "sha256": "8a7c8c4ccffc756cfa469084cd4875d2864f6c04b8b97238a1caa481dd34281b",
+      "bytes": 83166
+    },
+    {
+      "path": "qa/diagnosis_candidate_b_e6.json",
+      "sha256": "3150c0a0d2780eef2f995bb5a1c043b1641f8f7f6f08595576a62005da8c5089",
+      "bytes": 83571
+    },
+    {
+      "path": "qa/e6_browser_qa.json",
+      "sha256": "cb1d0f39f83aaf73f067bb4b9a6d2b5ddf3d9d3b6ea3f6282b517985c071d431",
+      "bytes": 5185
+    },
+    {
+      "path": "qa/e6_full10s_audit.json",
+      "sha256": "c3798a65ea8ef20551d4d56c1c1484bee4e6dec05438fd1bc83171d23664f73c",
+      "bytes": 32531
+    },
+    {
+      "path": "qa/e6_short_trials_qa.json",
+      "sha256": "0c448e6e305ca4601645bd156ec1fad7b7f64188be6efbd8c273479f4ad37526",
+      "bytes": 9498
+    },
+    {
+      "path": "replay/e2_samples.json",
+      "sha256": "ef34ea87e967ad1272aa1e216d394353daf080d97884d50a00aebfab6f6d64ad",
+      "bytes": 55610
+    },
+    {
+      "path": "replay/e6_replay_bundle.js",
+      "sha256": "58e08cc5de113a4b0d29b2784eb2196b75d7dc84aba2f4ead671b914c008a03d",
+      "bytes": 92238
+    },
+    {
+      "path": "replay/index.html",
+      "sha256": "0424fddb1f51ad055938a5598348d80ea0f191fc177eae089843391eae1b9e7a",
+      "bytes": 45636
+    },
+    {
+      "path": "replay/state_gate_e2.js",
+      "sha256": "380313990afe5289b0d09268e19bc6d5ded020671de3d3c9db75b9110a2fe4de",
+      "bytes": 47798
+    },
+    {
+      "path": "scene/scene_e6_motion.blend",
+      "sha256": "eac910d6c4edcd10bfaa9e40fd17c2d647e372e1f368afdc17a51dbf4b5418e8",
+      "bytes": 16139045
+    },
+    {
+      "path": "scripts/step0_snapshot_and_diagnose_e2.py",
+      "sha256": "7a65dd304be2f95a1f938f4153017ab0ffeb41f943b41750da44971e4ab441ad",
+      "bytes": 31719
+    },
+    {
+      "path": "scripts/step1_build_e6_motion.py",
+      "sha256": "5fce5045781e0f5c22fd00870444d1222a8f9f7abb40b116a4417c0e3effd783",
+      "bytes": 66144
+    },
+    {
+      "path": "scripts/step2_render_e6_layers.py",
+      "sha256": "440ecb58ba9779efd6774ade9aa60641c61b3907f333c7ed7045170237882588",
+      "bytes": 22614
+    },
+    {
+      "path": "scripts/step3_composite_e6_and_audit.py",
+      "sha256": "b684864ed48d5b2aada67db6c5b3aee662e90922d016aa6476a418900ee127cf",
+      "bytes": 57922
+    },
+    {
+      "path": "scripts/step4_build_e6_replay_assets.py",
+      "sha256": "e2065f6eb675274ec6e0ad17341a6c7ca5d507ee82963f8ca05049d3f89c6e1b",
+      "bytes": 7036
+    },
+    {
+      "path": "scripts/step5_verify_e6_replay_browser.py",
+      "sha256": "f7192d79c29691941017877fb17676c3532ef7d4fb601ccf82b2e0ed784189a4",
+      "bytes": 14798
+    },
+    {
+      "path": "scripts/step6_freeze_e6_handoff_and_zip.py",
+      "sha256": "7612b87a22e0cda965bda5e45a402990980dc22d39aa8046ab959d0a56d542fd",
+      "bytes": 10025
+    }
+  ]
+}

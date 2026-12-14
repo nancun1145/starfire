@@ -1,0 +1,56 @@
+{
+  "schema": "starfire_e6_baseline_e4_e5_snapshot_v1",
+  "capturedAtUtc": "2026-12-14T13:06:29.966513+00:00",
+  "baselineRole": "Baseline A (Unchanged E4+E5 Combined Composite: E4 V2 Water + E5 Sculpted F1 Worker + Legacy E2 Motion)",
+  "baselineDeliveryType": "LOCAL_UNPUSHED_E4_E5_COMBINED",
+  "baselineLocalArchive": {
+    "filename": "exp_harbor_e4_e5_v1.zip",
+    "bytes": 190902066,
+    "sha256": "049ac66587d8aeec934edee9f44e6cafd548b0cc6d2c6822f3ba4fbcfd04d8a0"
+  },
+  "baselineFreezeJson": {
+    "relativePath": "exp_harbor_e4_e5/exchange/harbor_e4_e5_v1/freeze.json",
+    "sha256": "bb4242f5daa4aa49274a6a76efcf8ee702ba746ffcdcdac8c8cb67fc92fe977e",
+    "version": "harbor_e4_e5_v1",
+    "status": "FROZEN"
+  },
+  "upstreamFrozenInputs": {
+    "e2_v1_commit": "9dfab1551e51749aeabc5e1f9d73c162f7ff27f9",
+    "e2_v1_freeze_sha256": "13d8002fc56e7499ec86f624cf051377e70d03e6146f4d69cca42a1661af255b",
+    "plate_v1_commit": "a042c28a0f746ebb1b6ecced053f133c31269795",
+    "plate_v1_freeze_sha256": "404087b3c666ee4fda851cbd90a9da7ccbc768862dc8ff73da150ed91f65c6aa",
+    "e3_harbor_final_v1_commit": "9901620953a02327b86d47400652cd495a568bad",
+    "e3_harbor_final_v1_freeze_sha256": "7a630885ed1393beb8f8c9aff4136577570f3a590a7657c5891207c091eeca4a",
+    "e4_water_v1_commit": "14c41cef36c703a18ac28b4341dcab21c4096641",
+    "e4_water_v1_freeze_sha256": "f34ac6f8d4c95a43dd59e5b0066b54cf02f25616f0da0ce9c0a6d71479d0d14c",
+    "e5_worker_e5_v1_commit": "41dbe3a21f3f94d7215de690f44ecbf0f21b7f07",
+    "e5_worker_e5_v1_freeze_sha256": "793b5b849f1da15fb8f0ba77d4083f8a26cae8a6c855713eef078bf682a8cc4d"
+  },
+  "recommendedSwitches": {
+    "preset": "E4_E5",
+    "e4WaterV2": true,
+    "e5SculptedF1Worker": true,
+    "e5ExclusiveDeckShadow": true,
+    "e3F1Ship": true,
+    "e3PainterlyCrate": true,
+    "staticPlate": "plate_v1/plate.png"
+  },
+  "sourceFrameMapping": {
+    "totalFrames": 240,
+    "fps": 24,
+    "range": "f000..f239",
+    "shipAssetF": "min(f, 92) [docked at f092..239]",
+    "crateAssetF_baselineA": "min(f, 136) [held f000..119, free_flight f120..135, landed T7 f136..239]",
+    "crateAssetF_candidateB_policy": "ONLY f000..119 re-rendered to match E6 pre-release heave; f120..239 100% LOCKED from E3!",
+    "workerAssetF": "f (f000..239)",
+    "waterAssetF": "f (f000..239, unchanged E4 V2 water_V2_rgba)",
+    "deckShadowAssetF": "f (f000..239, recomputed exclusively from active worker+pre-release crate union alpha)"
+  },
+  "knownIssuesInBaselineA": [
+    "f000..115: Carried crate pinched high on side panels (Z=2.40m) with +6.9 deg forward spine lean; f107..115 9-frame frozen statue pause after fast 1.91 m/s carry.",
+    "f116..120: Pre-release crate drops downward (-1.11 -> -0.40 m/s) then kinks instantaneously to +0.870 m/s upward release at f120.",
+    "f117..137: 21 consecutive frames of locked-straight IK arms (extension 0.996, elbow 169.7 deg) plus 4.15 m/s violent wrist snap-back at f120->121.",
+    "f160..161: Empty-return launch whip spike (R ankle 17.40 m/s, L wrist 19.22 m/s).",
+    "f237..239: Final settle wrist teleport (11.85 m/s at f238) and sudden 7.1 cm single-frame pelvis drop at f239."
+  ]
+}
