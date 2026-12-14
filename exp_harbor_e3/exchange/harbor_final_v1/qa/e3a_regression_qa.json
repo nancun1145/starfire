@@ -1,0 +1,192 @@
+{
+  "schema": "starfire.e3a_dry_run_regression.v1",
+  "status": "PASS",
+  "elapsedSec": 21.2,
+  "renderConfig": {
+    "engine": "CYCLES_CPU",
+    "samples": 32,
+    "fixedSeed": 202603,
+    "format": "32-bit float OpenEXR Linear Rec.709",
+    "deckRoiTopLeftXYWH": [
+      595,
+      347,
+      477,
+      133
+    ],
+    "deckMaskPixels": 24001
+  },
+  "zeroCasterVerification": {
+    "deterministicRepeatMaxAbsDiff": 0.0,
+    "deterministicExactZeroPass": true,
+    "stochasticDifferentSeedNoise": {
+      "seedA": 202603,
+      "seedB": 202604,
+      "rmsLinear": 0.008466,
+      "p99Linear": 0.036508,
+      "maxLinear": 0.084678,
+      "preDeclaredRmsTolerance": 0.012,
+      "preDeclaredP99Tolerance": 0.05,
+      "note": "Independent Sobol sub-pixel AA jitter across geometric plank seams; correlated seed yields exact 0.000000",
+      "pass": true
+    }
+  },
+  "frames": {
+    "f030": {
+      "frame": 30,
+      "shadowPixelsInDeckM": 1008,
+      "maxLinearRadianceDrop": 0.2803,
+      "cleanOutsideMaskMaxFloatDiff": 0.0,
+      "cleanOutsideMaskDiffPx_u8": 0,
+      "cleanFootShadowOnsetPx": 0.19,
+      "allFiveDiagnosticFaultsCaught": true,
+      "faults": {
+        "fault1_misaligned_6px": {
+          "injected": "+6 px horizontal shadow offset",
+          "detected": true,
+          "code": "DIAG_FAIL_SHADOW_MISALIGNMENT",
+          "cleanCentroidX": 309.47,
+          "faultCentroidX": 315.47,
+          "measuredShiftPx": 6.0,
+          "footAnchorDeltaPx": 0.0,
+          "outsideMaskLeakPx": 0
+        },
+        "fault2_stale_old_shadow": {
+          "injected": "Stale baked dynamic shadow present in base P before differential pass",
+          "detected": true,
+          "code": "DIAG_FAIL_STALE_DYNAMIC_SHADOW",
+          "physicalR1OverR0Ratio": 0.4759,
+          "cleanShadowRatio": 0.4759,
+          "doubleDarkenedRatio": 0.0148,
+          "excessDarkeningDrop": 0.4612
+        },
+        "fault3_wrong_colorspace_srgb_diff": {
+          "injected": "Subtraction performed in 8-bit gamma-encoded sRGB instead of linear float32",
+          "detected": true,
+          "code": "DIAG_FAIL_WRONG_COLOR_SPACE_SRGB",
+          "maxChannelErrInShadow_u8": 15,
+          "p95ChannelErrInShadow_u8": 14.0
+        },
+        "fault4_near_zero_dark_blowup": {
+          "injected": "Relative differential (R1-R0)/R0 on near-zero dark plank (R0=0.001) without epsilon floor",
+          "detected": true,
+          "code": "DIAG_FAIL_DARK_DIVIDE_BLOWUP",
+          "unprotectedMaxRelDelta": 358.01,
+          "protectedMaxRelDelta": 0.85
+        },
+        "fault5_wrong_alpha_double_premult": {
+          "injected": "Double-premultiplied straight alpha edge (F*alpha + (1-alpha)*P_B) causing fringe halo",
+          "detected": true,
+          "code": "DIAG_FAIL_ALPHA_EDGE_HALO",
+          "semiTransparentEdgePx": 241,
+          "maxEdgeChannelErr_u8": 44,
+          "meanEdgeChannelErr_u8": 14.37
+        }
+      }
+    },
+    "f107": {
+      "frame": 107,
+      "shadowPixelsInDeckM": 101,
+      "maxLinearRadianceDrop": 0.3175,
+      "cleanOutsideMaskMaxFloatDiff": 0.0,
+      "cleanOutsideMaskDiffPx_u8": 0,
+      "cleanFootShadowOnsetPx": 0.57,
+      "allFiveDiagnosticFaultsCaught": true,
+      "faults": {
+        "fault1_misaligned_6px": {
+          "injected": "+6 px horizontal shadow offset",
+          "detected": true,
+          "code": "DIAG_FAIL_SHADOW_MISALIGNMENT",
+          "cleanCentroidX": 53.59,
+          "faultCentroidX": 59.97,
+          "measuredShiftPx": 6.38,
+          "footAnchorDeltaPx": 0.0,
+          "outsideMaskLeakPx": 20
+        },
+        "fault2_stale_old_shadow": {
+          "injected": "Stale baked dynamic shadow present in base P before differential pass",
+          "detected": true,
+          "code": "DIAG_FAIL_STALE_DYNAMIC_SHADOW",
+          "physicalR1OverR0Ratio": 0.6465,
+          "cleanShadowRatio": 0.6465,
+          "doubleDarkenedRatio": 0.2931,
+          "excessDarkeningDrop": 0.3535
+        },
+        "fault3_wrong_colorspace_srgb_diff": {
+          "injected": "Subtraction performed in 8-bit gamma-encoded sRGB instead of linear float32",
+          "detected": true,
+          "code": "DIAG_FAIL_WRONG_COLOR_SPACE_SRGB",
+          "maxChannelErrInShadow_u8": 19,
+          "p95ChannelErrInShadow_u8": 17.0
+        },
+        "fault4_near_zero_dark_blowup": {
+          "injected": "Relative differential (R1-R0)/R0 on near-zero dark plank (R0=0.001) without epsilon floor",
+          "detected": true,
+          "code": "DIAG_FAIL_DARK_DIVIDE_BLOWUP",
+          "unprotectedMaxRelDelta": 413.35,
+          "protectedMaxRelDelta": 0.85
+        },
+        "fault5_wrong_alpha_double_premult": {
+          "injected": "Double-premultiplied straight alpha edge (F*alpha + (1-alpha)*P_B) causing fringe halo",
+          "detected": true,
+          "code": "DIAG_FAIL_ALPHA_EDGE_HALO",
+          "semiTransparentEdgePx": 112,
+          "maxEdgeChannelErr_u8": 31,
+          "meanEdgeChannelErr_u8": 13.11
+        }
+      }
+    },
+    "f120": {
+      "frame": 120,
+      "shadowPixelsInDeckM": 102,
+      "maxLinearRadianceDrop": 0.3175,
+      "cleanOutsideMaskMaxFloatDiff": 0.0,
+      "cleanOutsideMaskDiffPx_u8": 0,
+      "cleanFootShadowOnsetPx": 0.57,
+      "allFiveDiagnosticFaultsCaught": true,
+      "faults": {
+        "fault1_misaligned_6px": {
+          "injected": "+6 px horizontal shadow offset",
+          "detected": true,
+          "code": "DIAG_FAIL_SHADOW_MISALIGNMENT",
+          "cleanCentroidX": 53.68,
+          "faultCentroidX": 60.02,
+          "measuredShiftPx": 6.34,
+          "footAnchorDeltaPx": 0.0,
+          "outsideMaskLeakPx": 23
+        },
+        "fault2_stale_old_shadow": {
+          "injected": "Stale baked dynamic shadow present in base P before differential pass",
+          "detected": true,
+          "code": "DIAG_FAIL_STALE_DYNAMIC_SHADOW",
+          "physicalR1OverR0Ratio": 0.6464,
+          "cleanShadowRatio": 0.6464,
+          "doubleDarkenedRatio": 0.2927,
+          "excessDarkeningDrop": 0.3536
+        },
+        "fault3_wrong_colorspace_srgb_diff": {
+          "injected": "Subtraction performed in 8-bit gamma-encoded sRGB instead of linear float32",
+          "detected": true,
+          "code": "DIAG_FAIL_WRONG_COLOR_SPACE_SRGB",
+          "maxChannelErrInShadow_u8": 19,
+          "p95ChannelErrInShadow_u8": 17.0
+        },
+        "fault4_near_zero_dark_blowup": {
+          "injected": "Relative differential (R1-R0)/R0 on near-zero dark plank (R0=0.001) without epsilon floor",
+          "detected": true,
+          "code": "DIAG_FAIL_DARK_DIVIDE_BLOWUP",
+          "unprotectedMaxRelDelta": 413.35,
+          "protectedMaxRelDelta": 0.85
+        },
+        "fault5_wrong_alpha_double_premult": {
+          "injected": "Double-premultiplied straight alpha edge (F*alpha + (1-alpha)*P_B) causing fringe halo",
+          "detected": true,
+          "code": "DIAG_FAIL_ALPHA_EDGE_HALO",
+          "semiTransparentEdgePx": 113,
+          "maxEdgeChannelErr_u8": 42,
+          "meanEdgeChannelErr_u8": 13.01
+        }
+      }
+    }
+  },
+  "overallPass": true
+}

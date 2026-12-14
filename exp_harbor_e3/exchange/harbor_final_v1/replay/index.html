@@ -1,0 +1,1187 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>《星火》E3 河港实景与差分受光审片页（线性逐像素深度合成）</title>
+<style>
+  :root {
+    --bg: #0c1118;
+    --panel: #131b26;
+    --panel2: #182332;
+    --border: #2a3a4f;
+    --text: #e6eef8;
+    --muted: #93a7be;
+    --accent: #4ec6ff;
+    --ok: #3ad189;
+    --warn: #f5b841;
+    --bad: #f05a5a;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; background: var(--bg); color: var(--text);
+    font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    font-size: 13px; overflow-x: hidden;
+  }
+  body.pure-mode .chrome { display: none !important; }
+  body.pure-mode .layout { grid-template-columns: 1fr; padding: 0; max-width: 100vw; }
+  body.pure-mode #stageWrap { max-width: 100vw; height: 100vh; padding: 0; border: none; border-radius: 0; background: #000; }
+  body.pure-mode #stageInner { max-width: 100vw; max-height: 100vh; }
+
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 8px 14px; background: var(--panel); border-bottom: 1px solid var(--border);
+    flex-wrap: wrap;
+  }
+  .title-block { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .title-block h1 { margin: 0; font-size: 15px; font-weight: 700; letter-spacing: 0.2px; }
+  .badge {
+    display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px;
+    border-radius: 999px; font-size: 11px; font-weight: 600;
+    background: #1d2b3e; color: #b7d3f2; border: 1px solid #304764;
+  }
+  .badge.ok { background: #123626; color: #7ef2ba; border-color: #216e4b; }
+  .badge.warn { background: #3b2d10; color: #ffd97d; border-color: #7c5c17; }
+  .badge.bad { background: #3e1518; color: #ff9c9c; border-color: #842930; }
+
+  .layout {
+    display: grid; grid-template-columns: minmax(0, 1fr) 336px; gap: 10px;
+    padding: 10px 14px 16px; max-width: 1760px; margin: 0 auto;
+  }
+  @media (max-width: 1160px) {
+    .layout { grid-template-columns: 1fr; }
+  }
+
+  #stageWrap {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    background: #080c12; border: 1px solid var(--border); border-radius: 8px; padding: 8px;
+  }
+  #stageInner {
+    position: relative; width: 100%; max-width: 1344px; aspect-ratio: 16 / 9;
+    background: #06090e; border-radius: 4px; overflow: hidden; user-select: none;
+  }
+  canvas#mainCanvas {
+    width: 100%; height: 100%; display: block; image-rendering: auto;
+  }
+
+  /* Draggable Split-Wipe Curtain */
+  #wipeLine {
+    position: absolute; top: 0; bottom: 0; width: 2px; background: #4ec6ff;
+    box-shadow: 0 0 8px rgba(78, 198, 255, 0.8); cursor: ew-resize;
+    display: none; z-index: 12;
+  }
+  #wipeHandle {
+    position: absolute; top: 50%; left: -14px; width: 30px; height: 30px;
+    margin-top: -15px; border-radius: 50%; background: #0e1a28;
+    border: 2px solid #4ec6ff; color: #e6f4ff; display: flex;
+    align-items: center; justify-content: center; font-size: 11px; font-weight: 700;
+  }
+  .wipe-tag {
+    position: absolute; top: 10px; padding: 3px 8px; border-radius: 4px;
+    background: rgba(8, 14, 22, 0.82); color: #e9f2ff; font-size: 11px; font-weight: 600;
+    pointer-events: none; display: none; z-index: 11; border: 1px solid rgba(78, 198, 255, 0.45);
+  }
+  #wipeTagL { left: 10px; }
+  #wipeTagR { right: 10px; }
+
+  /* Blocked / Rejected Gate Overlay (covers cleared canvas) */
+  #blockedOverlay {
+    position: absolute; inset: 0; background: rgba(11, 15, 22, 0.96);
+    display: none; flex-direction: column; align-items: center; justify-content: center;
+    padding: 28px; text-align: center; z-index: 20;
+  }
+  #blockedOverlay h2 { margin: 0 0 8px; color: #ff8e8e; font-size: 18px; }
+  #blockedOverlay p { margin: 4px 0; max-width: 660px; color: #d7e2f0; line-height: 1.55; }
+  #blockedOverlay .code-box {
+    margin-top: 10px; padding: 8px 12px; border-radius: 6px; background: #141c28;
+    border: 1px solid #3c2a30; color: #ffc6c6; font-family: monospace; font-size: 12px;
+  }
+
+  /* Timeline bar */
+  .timeline-bar {
+    width: 100%; max-width: 1344px; margin-top: 8px; padding: 8px 10px;
+    background: var(--panel); border: 1px solid var(--border); border-radius: 6px;
+    display: flex; flex-direction: column; gap: 7px;
+  }
+  .row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  button, select {
+    background: var(--panel2); color: var(--text); border: 1px solid var(--border);
+    border-radius: 5px; padding: 4px 9px; font-size: 12px; cursor: pointer;
+  }
+  button:hover, select:hover { border-color: var(--accent); }
+  button.active { background: #1d4466; border-color: var(--accent); color: #fff; font-weight: 600; }
+  button.danger.active { background: #5c1c24; border-color: #f05a5a; }
+  input[type="range"] { flex: 1; min-width: 160px; accent-color: var(--accent); }
+
+  /* Side inspector panel */
+  .sidebar {
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 9px 11px;
+  }
+  .card h3 {
+    margin: 0 0 7px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.4px;
+    color: var(--accent); display: flex; justify-content: space-between; align-items: center;
+  }
+  .toggle-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+  .chk {
+    display: flex; align-items: center; gap: 6px; padding: 4px 6px;
+    background: var(--panel2); border: 1px solid #263549; border-radius: 4px; cursor: pointer;
+  }
+  .chk input { margin: 0; accent-color: var(--accent); }
+  .kv { display: grid; grid-template-columns: 112px 1fr; gap: 4px 6px; font-size: 11.5px; }
+  .kv .k { color: var(--muted); }
+  .kv .v { color: var(--text); font-family: ui-monospace, SFMono-Regular, monospace; word-break: break-all; }
+  .notice {
+    padding: 6px 8px; border-radius: 5px; font-size: 11.5px; line-height: 1.45;
+    background: #142233; border: 1px solid #26425f; color: #cfe6ff; margin-top: 6px;
+  }
+  .notice.warn { background: #2c210e; border-color: #6b4e18; color: #ffe29f; }
+  .notice.bad { background: #301317; border-color: #7d252e; color: #ffc1c1; }
+</style>
+</head>
+<body>
+<div class="topbar chrome">
+  <div class="title-block">
+    <h1>《星火》E3 河港审片台 · 线性逐像素深度合成 + 单太阳单接收面差分对比</h1>
+    <span id="badgeGate" class="badge ok">初始化中...</span>
+    <span id="badgeMode" class="badge">RG16+ID 线性深度合成</span>
+    <span id="badgeReadonly" class="badge ok">只读门控 · simDispatch=0</span>
+  </div>
+  <div class="row">
+    <button id="btnPure" title="按 F 切换纯净视图（隐藏全部 UI）">纯净视图 (F)</button>
+    <button id="btnResetDemo">复位至 f000</button>
+  </div>
+</div>
+
+<div class="layout">
+  <div id="stageCol">
+    <div id="stageWrap">
+      <div id="stageInner">
+        <canvas id="mainCanvas" width="1344" height="756"></canvas>
+        <div id="wipeTagL" class="wipe-tag">左: A (T3)</div>
+        <div id="wipeTagR" class="wipe-tag">右: B_rel (差分)</div>
+        <div id="wipeLine"><div id="wipeHandle">⇄</div></div>
+        <div id="blockedOverlay">
+          <h2 id="blkTitle">禁止装卸 / 样本被拒</h2>
+          <p id="blkReason"></p>
+          <div id="blkMeta" class="code-box"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="timeline-bar chrome">
+      <div class="row">
+        <button id="btnPlay">暂停 (Space)</button>
+        <button id="btnPrev">◀ -1f</button>
+        <button id="btnNext">+1f ▶</button>
+        <input id="sliderFrame" type="range" min="0" max="239" value="0" />
+        <span id="lblFrame" style="min-width:132px;font-family:monospace;font-size:12px;">f000 / 239 (0.00s)</span>
+      </div>
+      <div class="row">
+        <span style="color:var(--muted);font-size:11.5px;">关键帧跳转:</span>
+        <button class="kf-btn" data-f="0">f000 进港</button>
+        <button class="kf-btn" data-f="30">f030 足底/负例</button>
+        <button class="kf-btn" data-f="91">f091 靠泊遮桩</button>
+        <button class="kf-btn" data-f="107">f107 中段木板</button>
+        <button class="kf-btn" data-f="120">f120 离手</button>
+        <button class="kf-btn" data-f="130">f130 索具59px</button>
+        <button class="kf-btn" data-f="136">f136 落定T7</button>
+        <button class="kf-btn" data-f="156">f156 落箱45px</button>
+        <button class="kf-btn" data-f="204">f204 空手回岸</button>
+        <button class="kf-btn" data-f="239">f239 终帧</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="sidebar chrome">
+    <!-- 1. Shadow & Differential Comparison Mode -->
+    <div class="card">
+      <h3>1. 阴影与差分对比（同前景锁定）</h3>
+      <div class="row" style="margin-bottom:6px;">
+        <button class="mode-btn" data-mode="N">N 无影</button>
+        <button class="mode-btn" data-mode="A">A: T3 太阳影</button>
+        <button class="mode-btn" data-mode="B_add">B_add 加性</button>
+        <button class="mode-btn active" data-mode="B_rel">B_rel 相对差分</button>
+        <button class="mode-btn" data-mode="Baseline">基准全影</button>
+      </div>
+      <div class="row" style="margin-bottom:6px;">
+        <button class="mode-btn" data-mode="Blind_X">盲比 X</button>
+        <button class="mode-btn" data-mode="Blind_Y">盲比 Y</button>
+        <button id="btnSplitToggle">同帧拖动对比: 关</button>
+      </div>
+      <div id="splitSelectors" class="row" style="display:none;margin-bottom:6px;">
+        <label>左:</label>
+        <select id="selSplitL">
+          <option value="A">A (T3)</option>
+          <option value="N">N (无影)</option>
+          <option value="B_add">B_add</option>
+          <option value="B_rel">B_rel</option>
+          <option value="Blind_X">盲比 X</option>
+          <option value="Blind_Y">盲比 Y</option>
+        </select>
+        <label>右:</label>
+        <select id="selSplitR">
+          <option value="B_rel" selected>B_rel</option>
+          <option value="B_add">B_add</option>
+          <option value="A">A (T3)</option>
+          <option value="N">N (无影)</option>
+          <option value="Blind_Y">盲比 Y</option>
+          <option value="Blind_X">盲比 X</option>
+        </select>
+      </div>
+      <div class="kv" id="kvDiffMetrics">
+        <div class="k">木板区外差</div><div class="v">0 px (硬保证)</div>
+        <div class="k">A 足底起点误差</div><div class="v" id="mFootA">-</div>
+        <div class="k">B_rel 足底误差</div><div class="v" id="mFootBrel">-</div>
+        <div class="k">影内笔触保留</div><div class="v" id="mGrad">-</div>
+      </div>
+    </div>
+
+    <!-- 2. Depth Compositor & Independent Layer Shutoff -->
+    <div class="card">
+      <h3>2. 逐像素深度与独立关层（恢复后方）</h3>
+      <div class="toggle-grid" style="margin-bottom:6px;">
+        <label class="chk"><input type="checkbox" id="chkBg" checked />静态底图 (油画)</label>
+        <label class="chk"><input type="checkbox" id="chkShadow" checked />阴影 / 差分层</label>
+        <label class="chk"><input type="checkbox" id="chkShip" checked />真船 (含索具)</label>
+        <label class="chk"><input type="checkbox" id="chkWorker" checked />工人 (垂褶)</label>
+        <label class="chk"><input type="checkbox" id="chkCrate" checked />货箱 (落凳)</label>
+        <label class="chk"><input type="checkbox" id="chkOldE2" />复现旧 E2 错序</label>
+      </div>
+      <div class="row">
+        <label style="color:var(--muted);">真船着色:</label>
+        <select id="selShipShader">
+          <option value="f1">F1 线性三阶油画</option>
+          <option value="f3">F1+F3 物体空间笔触</option>
+        </select>
+        <select id="selBgSource">
+          <option value="oil">新油画 plate_v1</option>
+          <option value="e2_bg">旧 E2 背景 (复现用)</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- 3. 5 Negative Fault Diagnostic Switches -->
+    <div class="card">
+      <h3>3. 五项诊断故障注入开关（f030）</h3>
+      <select id="selNegFault" style="width:100%;">
+        <option value="none">关闭（正常线性受保护差分）</option>
+        <option value="neg1">负例 1：叠旧影双重压黑 (DIAG_STALE_SHADOW)</option>
+        <option value="neg2">负例 2：阴影错开 +6px (DIAG_MISALIGNED_6PX)</option>
+        <option value="neg3">负例 3：暗部 R0→0 无保护除爆 (DIAG_DARK_BLOWUP)</option>
+        <option value="neg4">负例 4：8 位 sRGB 域误减 (DIAG_SRGB_SUBTRACT)</option>
+        <option value="neg5">负例 5：错误双预乘 Alpha 边缘 (DIAG_ALPHA_HALO)</option>
+      </select>
+      <div id="negNotice" class="notice" style="display:none;"></div>
+    </div>
+
+    <!-- 4. Read-Only Visual-State Gate -->
+    <div class="card">
+      <h3>4. 视觉状态只读门控（零写入）</h3>
+      <select id="selSample" style="width:100%;margin-bottom:6px;"></select>
+      <div class="kv">
+        <div class="k">门控判定</div><div class="v" id="gVerdict">-</div>
+        <div class="k">输入前/后哈希</div><div class="v" id="gHashMatch">-</div>
+        <div class="k">模拟调用 / 经济</div><div class="v" id="gSimZero">sim=0, inv=0, gain=0</div>
+        <div class="k">落箱完成计数</div><div class="v" id="gComplete">0 (单次触发)</div>
+      </div>
+      <div id="gateNotice" class="notice" style="display:none;"></div>
+    </div>
+  </div>
+</div>
+
+<script src="./state_gate_e2.js"></script>
+<script src="./e3_replay_bundle.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  const BUNDLE = window.__E3_BUNDLE__;
+  const GATE = window.STARFIRE_E2_STATE_GATE;
+  const W = BUNDLE.width;   // 1344
+  const H = BUNDLE.height;  // 756
+  const FPS = BUNDLE.fps;   // 24
+  const DEPTH_SCALE = BUNDLE.depthScaleM; // 0.003 m
+  const [DX0, DY0, DRW, DRH] = BUNDLE.deckRoi;
+
+  // =========================================================================
+  // 1. EXACT IEC 61966-2-1 sRGB <-> LINEAR REC.709 LUTS (MATCHES OFFLINE STEP 5!)
+  // =========================================================================
+  const U8_TO_LIN = new Float32Array(256);
+  for (let i = 0; i < 256; i++) {
+    const c = i / 255.0;
+    U8_TO_LIN[i] = c <= 0.04045 ? (c / 12.92) : Math.pow((c + 0.055) / 1.055, 2.4);
+  }
+  const LIN_LUT_N = 65536;
+  const LIN_TO_U8 = new Uint8Array(LIN_LUT_N + 1);
+  for (let i = 0; i <= LIN_LUT_N; i++) {
+    const l = i / LIN_LUT_N;
+    const s = l <= 0.0031308 ? (12.92 * l) : (1.055 * Math.pow(l, 1.0 / 2.4) - 0.055);
+    LIN_TO_U8[i] = Math.max(0, Math.min(255, Math.round(s * 255.0)));
+  }
+  function linToU8(v) {
+    if (v <= 0) return 0;
+    if (v >= 1) return 255;
+    return LIN_TO_U8[(v * LIN_LUT_N + 0.5) | 0];
+  }
+
+  // Exact 2-pass 8-neighbor AA-fringe depth dilation (matches offline step1 fill_aa_edge_depth verbatim!)
+  const filledDepthCache = new Map();
+  function getFilledDepthM(cacheKey, rg16Rec, rgbaRec) {
+    if (filledDepthCache.has(cacheKey)) return filledDepthCache.get(cacheKey);
+    const w = rg16Rec.w, h = rg16Rec.h;
+    const dRg = rg16Rec.data, dA = rgbaRec.data;
+    const z = new Float32Array(w * h);
+    let hasNeed = false;
+    for (let i = 0; i < w * h; i++) {
+      const i4 = i * 4;
+      const u16 = (dRg[i4] << 8) | dRg[i4 + 1];
+      if (u16 > 0) {
+        z[i] = u16 * DEPTH_SCALE;
+      } else {
+        z[i] = 1e9;
+        if (dA[i4 + 3] > 0) hasNeed = true;
+      }
+    }
+    if (hasNeed) {
+      const nextZ = new Float32Array(w * h);
+      for (let pass = 0; pass < 2; pass++) {
+        nextZ.set(z);
+        for (let y = 0; y < h; y++) {
+          const y0 = y > 0 ? y - 1 : 0;
+          const y1 = y + 1 < h ? y + 1 : h - 1;
+          for (let x = 0; x < w; x++) {
+            const idx = y * w + x;
+            if (z[idx] < 1e8 || dA[idx * 4 + 3] === 0) continue;
+            const x0 = x > 0 ? x - 1 : 0;
+            const x1 = x + 1 < w ? x + 1 : w - 1;
+            let best = 1e9;
+            for (let ny = y0; ny <= y1; ny++) {
+              const nr = ny * w;
+              for (let nx = x0; nx <= x1; nx++) {
+                const zv = z[nr + nx];
+                if (zv < best) best = zv;
+              }
+            }
+            if (best < 1e8) nextZ[idx] = best;
+          }
+        }
+        z.set(nextZ);
+      }
+    }
+    filledDepthCache.set(cacheKey, z);
+    return z;
+  }
+
+  // =========================================================================
+  // 2. LOSSLESS IMAGE & PIXEL DATA CACHE (RG16+ID PNG -> ZERO 16-BIT TRUNCATION!)
+  // =========================================================================
+  const scratchCanvas = document.createElement('canvas');
+  const scratchCtx = scratchCanvas.getContext('2d', { willReadFrequently: true });
+  const imgDataCache = new Map();
+  const pendingLoads = new Map();
+
+  function loadPixelData(url) {
+    if (imgDataCache.has(url)) return Promise.resolve(imgDataCache.get(url));
+    if (pendingLoads.has(url)) return pendingLoads.get(url);
+    const p = new Promise((resolve, reject) => {
+      const im = new Image();
+      im.onload = () => {
+        scratchCanvas.width = im.naturalWidth;
+        scratchCanvas.height = im.naturalHeight;
+        scratchCtx.clearRect(0, 0, im.naturalWidth, im.naturalHeight);
+        scratchCtx.drawImage(im, 0, 0);
+        const idata = scratchCtx.getImageData(0, 0, im.naturalWidth, im.naturalHeight);
+        const rec = { w: im.naturalWidth, h: im.naturalHeight, data: idata.data };
+        imgDataCache.set(url, rec);
+        pendingLoads.delete(url);
+        resolve(rec);
+      };
+      im.onerror = (e) => {
+        pendingLoads.delete(url);
+        reject(new Error('Failed to load image: ' + url));
+      };
+      im.src = url;
+    });
+    pendingLoads.set(url, p);
+    return p;
+  }
+
+  function pad3(n) { return String(n).padStart(3, '0'); }
+
+  // =========================================================================
+  // 3. STATE & STATIC PRELOADS
+  // =========================================================================
+  const state = {
+    mode: BUNDLE.chosenDiffFormula === 'b_add' ? 'B_add' : 'B_rel',
+    splitEnabled: false,
+    splitLeft: 'A',
+    splitRight: BUNDLE.chosenDiffFormula === 'b_add' ? 'B_add' : 'B_rel',
+    splitFrac: 0.50,
+    shipShader: BUNDLE.selectedShipShader || 'f3',
+    bgSource: 'oil',
+    oldE2FixedOrder: false,
+    negFault: 'none',
+    layers: { bg: true, shadow: true, ship: true, worker: true, crate: true },
+    pureMode: false,
+    staticReady: false,
+    renderSeq: 0,
+    lastFrameRenderMs: 0,
+    frameTimesMs: [],
+    lastRenderFrame: -1,
+  };
+
+  let staticPlate = null;
+  let staticE2Bg = null;
+  let staticE2FgOcc = null;
+  let staticDeckMask = null;   // Uint8Array (W*H), 1 where M is true
+  let staticShadowMask = null; // Uint8Array (W*H), 1 where static shadow is true
+  let staticDepthM = null;     // Float32Array (W*H) decoded losslessly from RG16+ID PNG!
+  let staticId = null;         // Uint8Array (W*H)
+  let staticPlateLin = null;   // Float32Array (W*H*3)
+  let staticE2BgLin = null;    // Float32Array (W*H*3)
+
+  const NEG_FAULT_URLS = {
+    neg1: '../qa/negative_fault_renders/f030_neg1_double_old_shadow.png',
+    neg2: '../qa/negative_fault_renders/f030_neg2_shift_6px.png',
+    neg3: '../qa/negative_fault_renders/f030_neg3_dark_unprotected.png',
+    neg4: '../qa/negative_fault_renders/f030_neg4_srgb_subtraction.png',
+    neg5: '../qa/negative_fault_renders/f030_neg5_wrong_alpha_edge.png',
+  };
+
+  async function initStaticAssets() {
+    const [pOil, pE2, pFgOcc, pDeck, pSh, pRg16] = await Promise.all([
+      loadPixelData('../layers/e3_replay/static/plate.png'),
+      loadPixelData('../layers/e3_replay/static/e2_bg_clean.png'),
+      loadPixelData('../layers/e3_replay/static/e2_bg_fg_occluders.png'),
+      loadPixelData('../layers/e3_replay/static/receiver_deck.png'),
+      loadPixelData('../layers/e3_replay/static/static_shadow_mask.png'),
+      loadPixelData('../layers/e3_replay/static/static_rg16_id.png'),
+    ]);
+    staticPlate = pOil;
+    staticE2Bg = pE2;
+    staticE2FgOcc = pFgOcc;
+    staticDeckMask = new Uint8Array(W * H);
+    staticShadowMask = new Uint8Array(W * H);
+    staticDepthM = new Float32Array(W * H);
+    staticId = new Uint8Array(W * H);
+    staticPlateLin = new Float32Array(W * H * 3);
+    staticE2BgLin = new Float32Array(W * H * 3);
+
+    const dDeck = pDeck.data, dSh = pSh.data, dRg = pRg16.data;
+    const dOil = pOil.data, dE2 = pE2.data;
+    for (let i = 0; i < W * H; i++) {
+      const i4 = i * 4;
+      staticDeckMask[i] = dDeck[i4] > 127 ? 1 : 0;
+      staticShadowMask[i] = dSh[i4] > 127 ? 1 : 0;
+      const u16 = (dRg[i4] << 8) | dRg[i4 + 1];
+      staticDepthM[i] = u16 > 0 ? (u16 * DEPTH_SCALE) : 1e9;
+      staticId[i] = dRg[i4 + 2];
+
+      const i3 = i * 3;
+      staticPlateLin[i3] = U8_TO_LIN[dOil[i4]];
+      staticPlateLin[i3 + 1] = U8_TO_LIN[dOil[i4 + 1]];
+      staticPlateLin[i3 + 2] = U8_TO_LIN[dOil[i4 + 2]];
+      staticE2BgLin[i3] = U8_TO_LIN[dE2[i4]];
+      staticE2BgLin[i3 + 1] = U8_TO_LIN[dE2[i4 + 1]];
+      staticE2BgLin[i3 + 2] = U8_TO_LIN[dE2[i4 + 2]];
+    }
+    state.staticReady = true;
+  }
+
+  function resolveEffectiveMode(m) {
+    if (m === 'Blind_X') {
+      const target = BUNDLE.blindAssignment.X;
+      return target === 'A_T3' ? 'A' : (target.includes('b_add') ? 'B_add' : 'B_rel');
+    }
+    if (m === 'Blind_Y') {
+      const target = BUNDLE.blindAssignment.Y;
+      return target === 'A_T3' ? 'A' : (target.includes('b_add') ? 'B_add' : 'B_rel');
+    }
+    return m;
+  }
+
+  function deckPatchUrlForMode(mode, f) {
+    const eff = resolveEffectiveMode(mode);
+    if (eff === 'A') return `../layers/e3_replay/deck_A_T3/f${pad3(f)}.png`;
+    if (eff === 'B_add') return `../layers/e3_replay/deck_B_add/f${pad3(f)}.png`;
+    if (eff === 'B_rel') return `../layers/e3_replay/deck_B_rel/f${pad3(f)}.png`;
+    if (eff === 'Baseline') return `../layers/e3_replay/baseline_shadow/f${pad3(f)}.png`;
+    return null;
+  }
+
+  // =========================================================================
+  // 4. REAL LINEAR PER-PIXEL DEPTH COMPOSITOR (NO FIXED LAYER ORDER!)
+  // =========================================================================
+  const canvas = document.getElementById('mainCanvas');
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  const outImgData = ctx.createImageData(W, H);
+  const outBuf = outImgData.data;
+
+  // Scratch linear deck patch buffers for left & right modes
+  const patchLinA = new Float32Array(DRW * DRH * 3);
+  const patchLinB = new Float32Array(DRW * DRH * 3);
+
+  function fillBgIntoOutBuf(useOil) {
+    if (!state.layers.bg) {
+      // Dark checkerboard when background is toggled OFF
+      for (let y = 0; y < H; y++) {
+        const cy = (y >> 4) & 1;
+        for (let x = 0; x < W; x++) {
+          const v = (((x >> 4) & 1) ^ cy) ? 28 : 18;
+          const o = (y * W + x) * 4;
+          outBuf[o] = v; outBuf[o + 1] = v + 2; outBuf[o + 2] = v + 6; outBuf[o + 3] = 255;
+        }
+      }
+      return;
+    }
+    outBuf.set(useOil ? staticPlate.data : staticE2Bg.data);
+  }
+
+  function applyDeckPatchLinear(outU8, patchData, modeEff, xMin, xMax, baseLin) {
+    if (!patchData || !state.layers.shadow || !state.layers.bg) return;
+    const isBase = (modeEff === 'Baseline');
+    if (isBase) return; // Baseline shadow handled separately over shadowRoi
+    const pDat = patchData.data;
+    const lx0 = Math.max(DX0, xMin);
+    const lx1 = Math.min(DX0 + DRW, xMax);
+    for (let y = DY0; y < DY0 + DRH; y++) {
+      const py = y - DY0;
+      for (let x = lx0; x < lx1; x++) {
+        const gi = y * W + x;
+        if (!staticDeckMask[gi]) continue; // STRICT 0-DIFF OUTSIDE M!
+        const pi = (py * DRW + (x - DX0)) * 4;
+        const oi = gi * 4;
+        outU8[oi] = pDat[pi];
+        outU8[oi + 1] = pDat[pi + 1];
+        outU8[oi + 2] = pDat[pi + 2];
+        outU8[oi + 3] = 255;
+      }
+    }
+  }
+
+  function applyBaselineShadow(outU8, shData, shRoi, xMin, xMax, baseLin) {
+    if (!shData || !state.layers.shadow || !state.layers.bg) return;
+    const [sx0, sy0, srw, srh] = shRoi;
+    const sDat = shData.data;
+    const lx0 = Math.max(sx0, xMin);
+    const lx1 = Math.min(sx0 + srw, xMax);
+    const tintR = 0.022, tintG = 0.017, tintB = 0.012;
+    for (let y = sy0; y < sy0 + srh; y++) {
+      const py = y - sy0;
+      for (let x = lx0; x < lx1; x++) {
+        const gi = y * W + x;
+        if (staticShadowMask[gi]) continue;
+        const saU8 = sDat[(py * srw + (x - sx0)) * 4 + 3];
+        if (saU8 === 0) continue;
+        const sa = (saU8 / 255.0) * 0.62;
+        const inv = 1.0 - sa;
+        const b3 = gi * 3;
+        const oi = gi * 4;
+        outU8[oi] = linToU8(baseLin[b3] * inv + tintR * sa);
+        outU8[oi + 1] = linToU8(baseLin[b3 + 1] * inv + tintG * sa);
+        outU8[oi + 2] = linToU8(baseLin[b3 + 2] * inv + tintB * sa);
+      }
+    }
+  }
+
+  // Exact linear per-pixel depth-sorted composite over union of enabled dynamic layer ROIs!
+  function compositeDynamicDepthSorted(fm, shipRGBA, shipRG16, workerRGBA, workerRG16, crateRGBA, crateRG16) {
+    const active = [];
+    if (state.layers.ship && shipRGBA && shipRG16) {
+      active.push({ prio: 2, roi: fm.shipRoi, rgba: shipRGBA.data, zM: getFilledDepthM(`ship_${state.shipShader}_${fm.shipAssetF}`, shipRG16, shipRGBA) });
+    }
+    if (state.layers.worker && workerRGBA && workerRG16) {
+      active.push({ prio: 1, roi: fm.workerRoi, rgba: workerRGBA.data, zM: getFilledDepthM(`worker_${fm.f}`, workerRG16, workerRGBA) });
+    }
+    if (state.layers.crate && crateRGBA && crateRG16) {
+      active.push({ prio: 0, roi: fm.crateRoi, rgba: crateRGBA.data, zM: getFilledDepthM(`crate_${fm.crateAssetF}`, crateRG16, crateRGBA) });
+    }
+    if (active.length === 0) return;
+
+    // Tight union bounding box of active dynamic ROIs (only ~15% of pixels!)
+    let ux0 = W, uy0 = H, ux1 = 0, uy1 = 0;
+    for (let k = 0; k < active.length; k++) {
+      const [rx, ry, rw, rh] = active[k].roi;
+      if (rx < ux0) ux0 = rx;
+      if (ry < uy0) uy0 = ry;
+      if (rx + rw > ux1) ux1 = rx + rw;
+      if (ry + rh > uy1) uy1 = ry + rh;
+    }
+    ux0 = Math.max(0, ux0); uy0 = Math.max(0, uy0);
+    ux1 = Math.min(W, ux1); uy1 = Math.min(H, uy1);
+
+    const nAct = active.length;
+    const zTol = 0.008; // Matches offline Step 1 & Step 5 tolerance!
+
+    // Small fixed stack arrays (zero per-pixel heap allocations!)
+    const hitZ = [0, 0, 0];
+    const hitP = [0, 0, 0];
+    const hitR = [0, 0, 0];
+    const hitG = [0, 0, 0];
+    const hitB = [0, 0, 0];
+    const hitA = [0, 0, 0];
+
+    for (let y = uy0; y < uy1; y++) {
+      const rowOff = y * W;
+      for (let x = ux0; x < ux1; x++) {
+        const gi = rowOff + x;
+        const zStatic = state.layers.bg ? staticDepthM[gi] : 1e9;
+        let nh = 0;
+
+        for (let k = 0; k < nAct; k++) {
+          const lay = active[k];
+          const [rx, ry, rw, rh] = lay.roi;
+          if (x < rx || x >= rx + rw || y < ry || y >= ry + rh) continue;
+          const lIdx = (y - ry) * rw + (x - rx);
+          const li = lIdx * 4;
+          const aU8 = lay.rgba[li + 3];
+          if (aU8 === 0) continue;
+          const zLay = lay.zM[lIdx];
+          // Static foreground geometry (near piles, fascia, planks) occludes strictly!
+          if (zLay > zStatic + zTol) continue;
+
+          hitZ[nh] = zLay;
+          hitP[nh] = lay.prio;
+          hitR[nh] = U8_TO_LIN[lay.rgba[li]];
+          hitG[nh] = U8_TO_LIN[lay.rgba[li + 1]];
+          hitB[nh] = U8_TO_LIN[lay.rgba[li + 2]];
+          hitA[nh] = aU8 / 255.0;
+          nh++;
+        }
+
+        if (nh === 0) continue;
+
+        // Sort front-to-back (nearest z first; tie-break crate(0) < worker(1) < ship(2))
+        if (nh === 2) {
+          if (hitZ[1] < hitZ[0] || (hitZ[1] === hitZ[0] && hitP[1] < hitP[0])) {
+            let t;
+            t = hitZ[0]; hitZ[0] = hitZ[1]; hitZ[1] = t;
+            t = hitP[0]; hitP[0] = hitP[1]; hitP[1] = t;
+            t = hitR[0]; hitR[0] = hitR[1]; hitR[1] = t;
+            t = hitG[0]; hitG[0] = hitG[1]; hitG[1] = t;
+            t = hitB[0]; hitB[0] = hitB[1]; hitB[1] = t;
+            t = hitA[0]; hitA[0] = hitA[1]; hitA[1] = t;
+          }
+        } else if (nh === 3) {
+          // 3-element insertion sort
+          for (let i = 1; i < 3; i++) {
+            const kz = hitZ[i], kp = hitP[i], kr = hitR[i], kg = hitG[i], kb = hitB[i], ka = hitA[i];
+            let j = i - 1;
+            while (j >= 0 && (kz < hitZ[j] || (kz === hitZ[j] && kp < hitP[j]))) {
+              hitZ[j + 1] = hitZ[j]; hitP[j + 1] = hitP[j];
+              hitR[j + 1] = hitR[j]; hitG[j + 1] = hitG[j]; hitB[j + 1] = hitB[j]; hitA[j + 1] = hitA[j];
+              j--;
+            }
+            hitZ[j + 1] = kz; hitP[j + 1] = kp;
+            hitR[j + 1] = kr; hitG[j + 1] = kg; hitB[j + 1] = kb; hitA[j + 1] = ka;
+          }
+        }
+
+        // Front-to-back linear Rec.709 premultiplied over: F + (1 - alpha) * P_B
+        let fr = 0, fg = 0, fb = 0, trans = 1.0;
+        for (let i = 0; i < nh; i++) {
+          const w = trans * hitA[i];
+          fr += w * hitR[i];
+          fg += w * hitG[i];
+          fb += w * hitB[i];
+          trans *= (1.0 - hitA[i]);
+        }
+        const oi = gi * 4;
+        const br = U8_TO_LIN[outBuf[oi]];
+        const bg = U8_TO_LIN[outBuf[oi + 1]];
+        const bb = U8_TO_LIN[outBuf[oi + 2]];
+        outBuf[oi] = linToU8(fr + trans * br);
+        outBuf[oi + 1] = linToU8(fg + trans * bg);
+        outBuf[oi + 2] = linToU8(fb + trans * bb);
+        outBuf[oi + 3] = 255;
+      }
+    }
+  }
+
+  // Verbatim Old E2 Fixed-Order Bug Reproducer (bg -> shadow -> ship -> fgOcc -> crate -> worker)
+  function compositeOldE2FixedOrder(fm, shipRGBA, workerRGBA, crateRGBA) {
+    function blendSrgbRoi(rgbaDat, roi) {
+      if (!rgbaDat) return;
+      const [rx, ry, rw, rh] = roi;
+      const d = rgbaDat.data;
+      for (let y = 0; y < rh; y++) {
+        for (let x = 0; x < rw; x++) {
+          const si = (y * rw + x) * 4;
+          const a = d[si + 3] / 255.0;
+          if (a === 0) continue;
+          const oi = ((ry + y) * W + (rx + x)) * 4;
+          const inv = 1.0 - a;
+          outBuf[oi] = Math.round(d[si] * a + outBuf[oi] * inv);
+          outBuf[oi + 1] = Math.round(d[si + 1] * a + outBuf[oi + 1] * inv);
+          outBuf[oi + 2] = Math.round(d[si + 2] * a + outBuf[oi + 2] * inv);
+        }
+      }
+    }
+    if (state.layers.ship) blendSrgbRoi(shipRGBA, fm.shipRoi);
+    if (state.layers.bg) blendSrgbRoi(staticE2FgOcc, [0, 0, W, H]);
+    if (state.layers.crate) blendSrgbRoi(crateRGBA, fm.crateRoi);
+    if (state.layers.worker) blendSrgbRoi(workerRGBA, fm.workerRoi);
+  }
+
+  async function renderFrame(f) {
+    if (!state.staticReady) await initStaticAssets();
+    const gState = ctrl.getState();
+    if (!gState.canPlayHarborDemo) {
+      clearCanvasBlocked(gState.lastClearedReason || '门控拒绝播放');
+      return;
+    }
+
+    const seq = ++state.renderSeq;
+    const t0 = performance.now();
+    const fm = BUNDLE.frames[f];
+    const shipDir = state.shipShader === 'f1' ? 'ship_f1_rgba' : 'ship_f3_rgba';
+
+    const modeL = state.splitEnabled ? state.splitLeft : state.mode;
+    const modeR = state.splitEnabled ? state.splitRight : state.mode;
+    const effL = resolveEffectiveMode(modeL);
+    const effR = resolveEffectiveMode(modeR);
+
+    const pShipRGBA = state.layers.ship ? loadPixelData(`../layers/foreground_e3/${shipDir}/f${pad3(fm.shipAssetF)}.png`) : Promise.resolve(null);
+    const pShipRG16 = state.layers.ship ? loadPixelData(`../data/rg16_depth/ship/f${pad3(fm.shipAssetF)}.png`) : Promise.resolve(null);
+    const pWorkRGBA = state.layers.worker ? loadPixelData(`../layers/foreground_e3/worker_draped_rgba/f${pad3(f)}.png`) : Promise.resolve(null);
+    const pWorkRG16 = state.layers.worker ? loadPixelData(`../data/rg16_depth/worker/f${pad3(f)}.png`) : Promise.resolve(null);
+    const pCratRGBA = state.layers.crate ? loadPixelData(`../layers/foreground_e3/crate_painterly_rgba/f${pad3(fm.crateAssetF)}.png`) : Promise.resolve(null);
+    const pCratRG16 = state.layers.crate ? loadPixelData(`../data/rg16_depth/crate/f${pad3(fm.crateAssetF)}.png`) : Promise.resolve(null);
+
+    const urlL = state.negFault !== 'none' ? NEG_FAULT_URLS[state.negFault] : deckPatchUrlForMode(modeL, f);
+    const urlR = state.negFault !== 'none' ? NEG_FAULT_URLS[state.negFault] : deckPatchUrlForMode(modeR, f);
+    const pPatchL = urlL ? loadPixelData(urlL) : Promise.resolve(null);
+    const pPatchR = (urlR && urlR !== urlL) ? loadPixelData(urlR) : pPatchL;
+
+    const [shipRGBA, shipRG16, workerRGBA, workerRG16, crateRGBA, crateRG16, patchL, patchR] = await Promise.all([
+      pShipRGBA, pShipRG16, pWorkRGBA, pWorkRG16, pCratRGBA, pCratRG16, pPatchL, pPatchR
+    ]);
+    if (seq !== state.renderSeq || !ctrl.getState().canPlayHarborDemo) return;
+
+    const useOil = (state.bgSource === 'oil');
+    const baseLin = useOil ? staticPlateLin : staticE2BgLin;
+    fillBgIntoOutBuf(useOil);
+
+    const splitX = state.splitEnabled ? Math.round(W * state.splitFrac) : W;
+    if (state.negFault !== 'none') {
+      // Diagnostic negative fault patch covers deck ROI
+      applyDeckPatchLinear(outBuf, patchL, 'B_rel', 0, W, baseLin);
+    } else {
+      if (effL === 'Baseline') applyBaselineShadow(outBuf, patchL, fm.shadowRoi, 0, splitX, baseLin);
+      else applyDeckPatchLinear(outBuf, patchL, effL, 0, splitX, baseLin);
+      if (state.splitEnabled) {
+        if (effR === 'Baseline') applyBaselineShadow(outBuf, patchR, fm.shadowRoi, splitX, W, baseLin);
+        else applyDeckPatchLinear(outBuf, patchR, effR, splitX, W, baseLin);
+      }
+    }
+
+    if (state.oldE2FixedOrder) {
+      compositeOldE2FixedOrder(fm, shipRGBA, workerRGBA, crateRGBA);
+    } else {
+      compositeDynamicDepthSorted(fm, shipRGBA, shipRG16, workerRGBA, workerRG16, crateRGBA, crateRG16);
+    }
+
+    ctx.putImageData(outImgData, 0, 0);
+    const dt = performance.now() - t0;
+    state.lastFrameRenderMs = dt;
+    state.frameTimesMs.push(dt);
+    if (state.frameTimesMs.length > 480) state.frameTimesMs.shift();
+    state.lastRenderFrame = f;
+
+    updateFrameUI(f, fm);
+  }
+
+  function clearCanvasBlocked(reason) {
+    state.renderSeq++;
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = '#070a10';
+    ctx.fillRect(0, 0, W, H);
+    const ov = document.getElementById('blockedOverlay');
+    ov.style.display = 'flex';
+    const gs = ctrl.getState();
+    document.getElementById('blkTitle').textContent = `已停播并清空旧画面 · ${gs.verdict || 'BLOCKED'}`;
+    document.getElementById('blkReason').textContent = reason || gs.lastClearedReason || '状态门控拒绝加载。';
+    document.getElementById('blkMeta').textContent =
+      `sample=${gs.requestedParam || '<none>'} | verdict=${gs.verdict} | canvasHasFrame=${gs.canvasHasFrame} | simDispatch=${gs.simDispatchCount}`;
+  }
+
+  function hideBlockedOverlay() {
+    document.getElementById('blockedOverlay').style.display = 'none';
+  }
+
+  // =========================================================================
+  // 5. HARDENED READ-ONLY STATE GATE & PLAYBACK LOOP
+  // =========================================================================
+  const ctrl = GATE.createE2HarborPlaybackController({
+    samplesPayload: BUNDLE.samplesPayload,
+    totalFrames: BUNDLE.totalFrames,
+    landingFrame: 136,
+    onClearCanvas: (reason) => { clearCanvasBlocked(reason); },
+    onRenderFrame: (frameIdx) => { hideBlockedOverlay(); renderFrame(frameIdx); },
+    onStateChange: (gs) => { syncGateUI(gs); },
+  });
+
+  function updateFrameUI(f, fm) {
+    document.getElementById('sliderFrame').value = String(f);
+    document.getElementById('lblFrame').textContent = `f${pad3(f)} / 239 (${(f / FPS).toFixed(2)}s)`;
+    const mA = fm.metrics.A, mBr = fm.metrics.B_rel;
+    document.getElementById('mFootA').textContent = mA.shadowPx > 20 ? `${mA.footAnchorErrPx} px` : '无影';
+    document.getElementById('mFootBrel').textContent = mBr.shadowPx > 20 ? `${mBr.footAnchorErrPx} px` : '无影';
+    document.getElementById('mGrad').textContent = mBr.shadowPx > 20
+      ? `B_rel=${mBr.brushstrokeGradRetention} vs B_add=${fm.metrics.B_add.brushstrokeGradRetention}`
+      : '无影';
+  }
+
+  function syncGateUI(gs) {
+    const bGate = document.getElementById('badgeGate');
+    bGate.className = 'badge ' + (gs.canPlayHarborDemo ? (gs.isHandcrafted ? 'warn' : 'ok') : 'bad');
+    bGate.textContent = gs.canPlayHarborDemo
+      ? `${gs.displayBadge} · ${gs.resolvedSampleId}`
+      : `${gs.displayBadge} · ${gs.verdict}`;
+
+    document.getElementById('gVerdict').textContent = `${gs.verdict} (${gs.displayBadge})`;
+    document.getElementById('gHashMatch').textContent = gs.snapshotSha256VerifiedUnchanged
+      ? `一致 (${(gs.snapshotSha256Before || '').slice(0, 10)}…)` : 'MISMATCH!';
+    document.getElementById('gSimZero').textContent = `sim=${gs.simDispatchCount}, inv=${gs.inventoryDelta}, gain=${gs.economicGain}`;
+    document.getElementById('gComplete').textContent = `${gs.completionEventCount} (单次触发)`;
+    document.getElementById('btnPlay').textContent = gs.playing ? '暂停 (Space)' : '播放 (Space)';
+
+    const gn = document.getElementById('gateNotice');
+    if (gs.isDefaultNoParam) {
+      gn.style.display = 'block';
+      gn.className = 'notice';
+      gn.textContent = '无 ?sample 参数：明确默认加载 C13_wonder_100pct_complete（动作演示 · 只读）。';
+    } else if (gs.isHandcrafted && gs.canPlayHarborDemo) {
+      gn.style.display = 'block';
+      gn.className = 'notice warn';
+      gn.textContent = 'H04 手填演示（Art-Only）：仅作美术对照，非引擎模拟产出。';
+    } else if (!gs.canPlayHarborDemo) {
+      gn.style.display = 'block';
+      gn.className = 'notice bad';
+      gn.textContent = gs.lastClearedReason || '已停播并清空旧画面。';
+    } else {
+      gn.style.display = 'none';
+    }
+  }
+
+  // Populate sample selector
+  const selSample = document.getElementById('selSample');
+  for (const s of BUNDLE.samplesPayload.samples) {
+    const opt = document.createElement('option');
+    opt.value = s.id;
+    opt.textContent = `${s.id} (${s.e2Role || s.category})`;
+    selSample.appendChild(opt);
+  }
+  for (const [val, lbl] of [
+    ['__EMPTY__', '显式空值 (?sample="") -> 必须拒播'],
+    ['missing-id', '陌生 ID (missing-id) -> 必须拒播'],
+    ['__BAD_SCHEMA__', '协议版本错误 (schema=2.0.0) -> 必须拒播'],
+    ['__BAD_STYLE__', '非法风格 (zoneEraStyle={}) -> 必须拒播'],
+    ['__MISSING_FIELDS__', '缺失字段快照 -> 必须拒播'],
+  ]) {
+    const opt = document.createElement('option');
+    opt.value = val;
+    opt.textContent = lbl;
+    selSample.appendChild(opt);
+  }
+
+  selSample.addEventListener('change', () => {
+    const v = selSample.value;
+    if (v === '__EMPTY__') ctrl.selectSync({ hasParam: true, rawParam: '' });
+    else if (v === '__BAD_SCHEMA__') ctrl.selectSync({ inlineSnapshot: Object.assign({}, BUNDLE.samplesPayload.samples[0].snapshot, { schemaVersion: '2.0.0' }), sampleMeta: { id: 'bad_schema' } });
+    else if (v === '__BAD_STYLE__') ctrl.selectSync({ inlineSnapshot: Object.assign({}, BUNDLE.samplesPayload.samples[0].snapshot, { zoneEraStyle: {} }), sampleMeta: { id: 'bad_style' } });
+    else if (v === '__MISSING_FIELDS__') ctrl.selectSync({ inlineSnapshot: { schemaVersion: '3.0.0', era: 2 }, sampleMeta: { id: 'missing_fields' } });
+    else ctrl.selectSync({ hasParam: true, rawParam: v });
+  });
+
+  // 24 fps real-time rAF clock
+  let lastTickTs = 0;
+  let accMs = 0;
+  function rafLoop(ts) {
+    if (lastTickTs === 0) lastTickTs = ts;
+    const dt = Math.min(100, ts - lastTickTs);
+    lastTickTs = ts;
+    const gs = ctrl.getState();
+    if (gs.canPlayHarborDemo && gs.playing) {
+      accMs += dt;
+      const stepMs = 1000 / FPS;
+      if (accMs >= stepMs) {
+        accMs %= stepMs;
+        ctrl.stepFrame(1);
+      }
+    }
+    requestAnimationFrame(rafLoop);
+  }
+
+  // UI bindings
+  let localPlayLoop = false;
+  function startPlaybackFlag() { localPlayLoop = true; document.getElementById('btnPlay').textContent = '暂停 (Space)'; }
+  function stopPlaybackFlag() { localPlayLoop = false; document.getElementById('btnPlay').textContent = '播放 (Space)'; }
+
+  document.getElementById('btnPlay').addEventListener('click', () => {
+    const gs = ctrl.getState();
+    if (!gs.canPlayHarborDemo) return;
+    if (localPlayLoop) {
+      stopPlaybackFlag();
+    } else {
+      if (gs.currentFrame >= BUNDLE.totalFrames - 1) ctrl.resetDemo();
+      startPlaybackFlag();
+    }
+  });
+
+  function rafLoop2(ts) {
+    if (lastTickTs === 0) lastTickTs = ts;
+    const dt = Math.min(100, ts - lastTickTs);
+    lastTickTs = ts;
+    const gs = ctrl.getState();
+    if (gs.canPlayHarborDemo && localPlayLoop) {
+      accMs += dt;
+      const stepMs = 1000 / FPS;
+      if (accMs >= stepMs) {
+        accMs %= stepMs;
+        const r = ctrl.stepFrame(1);
+        if (r && r.reachedEndStopped) stopPlaybackFlag();
+      }
+    }
+    requestAnimationFrame(rafLoop2);
+  }
+
+  document.getElementById('btnPrev').addEventListener('click', () => { localPlayLoop = false; ctrl.seekFrame(Math.max(0, ctrl.getState().currentFrame - 1)); });
+  document.getElementById('btnNext').addEventListener('click', () => { localPlayLoop = false; ctrl.seekFrame(Math.min(239, ctrl.getState().currentFrame + 1)); });
+  document.getElementById('sliderFrame').addEventListener('input', (e) => { localPlayLoop = false; ctrl.seekFrame(Number(e.target.value)); });
+  document.getElementById('btnResetDemo').addEventListener('click', () => { localPlayLoop = false; ctrl.resetDemo(); });
+  document.getElementById('btnPure').addEventListener('click', () => { state.pureMode = !state.pureMode; document.body.classList.toggle('pure-mode', state.pureMode); });
+
+  document.querySelectorAll('.kf-btn').forEach((btn) => {
+    btn.addEventListener('click', () => { localPlayLoop = false; ctrl.seekFrame(Number(btn.dataset.f)); });
+  });
+
+  document.querySelectorAll('.mode-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.mode = btn.dataset.mode;
+      state.negFault = 'none';
+      document.getElementById('selNegFault').value = 'none';
+      document.getElementById('negNotice').style.display = 'none';
+      document.querySelectorAll('.mode-btn').forEach((b) => b.classList.toggle('active', b === btn));
+      renderFrame(ctrl.getState().currentFrame);
+    });
+  });
+
+  // Split-wipe curtain controls
+  const wipeLine = document.getElementById('wipeLine');
+  const wipeTagL = document.getElementById('wipeTagL');
+  const wipeTagR = document.getElementById('wipeTagR');
+  function updateSplitUI() {
+    document.getElementById('btnSplitToggle').textContent = '同帧拖动对比: ' + (state.splitEnabled ? '开' : '关');
+    document.getElementById('btnSplitToggle').classList.toggle('active', state.splitEnabled);
+    document.getElementById('splitSelectors').style.display = state.splitEnabled ? 'flex' : 'none';
+    wipeLine.style.display = state.splitEnabled ? 'block' : 'none';
+    wipeTagL.style.display = state.splitEnabled ? 'block' : 'none';
+    wipeTagR.style.display = state.splitEnabled ? 'block' : 'none';
+    wipeLine.style.left = (state.splitFrac * 100).toFixed(2) + '%';
+    wipeTagL.textContent = '左: ' + state.splitLeft;
+    wipeTagR.textContent = '右: ' + state.splitRight;
+  }
+  document.getElementById('btnSplitToggle').addEventListener('click', () => {
+    state.splitEnabled = !state.splitEnabled;
+    updateSplitUI();
+    renderFrame(ctrl.getState().currentFrame);
+  });
+  document.getElementById('selSplitL').addEventListener('change', (e) => { state.splitLeft = e.target.value; updateSplitUI(); renderFrame(ctrl.getState().currentFrame); });
+  document.getElementById('selSplitR').addEventListener('change', (e) => { state.splitRight = e.target.value; updateSplitUI(); renderFrame(ctrl.getState().currentFrame); });
+
+  let draggingWipe = false;
+  const stageInner = document.getElementById('stageInner');
+  wipeLine.addEventListener('pointerdown', (e) => { draggingWipe = true; e.preventDefault(); });
+  window.addEventListener('pointermove', (e) => {
+    if (!draggingWipe) return;
+    const r = stageInner.getBoundingClientRect();
+    state.splitFrac = Math.max(0.05, Math.min(0.95, (e.clientX - r.left) / r.width));
+    updateSplitUI();
+    renderFrame(ctrl.getState().currentFrame);
+  });
+  window.addEventListener('pointerup', () => { draggingWipe = false; });
+
+  // Layer checkboxes & ship shader / bg switches
+  for (const [id, key] of [['chkBg', 'bg'], ['chkShadow', 'shadow'], ['chkShip', 'ship'], ['chkWorker', 'worker'], ['chkCrate', 'crate']]) {
+    document.getElementById(id).addEventListener('change', (e) => {
+      state.layers[key] = e.target.checked;
+      renderFrame(ctrl.getState().currentFrame);
+    });
+  }
+  document.getElementById('chkOldE2').addEventListener('change', (e) => {
+    state.oldE2FixedOrder = e.target.checked;
+    document.getElementById('badgeMode').textContent = state.oldE2FixedOrder ? '旧 E2 固定层序 (复现穿帮)' : 'RG16+ID 线性深度合成';
+    document.getElementById('badgeMode').className = 'badge ' + (state.oldE2FixedOrder ? 'bad' : '');
+    renderFrame(ctrl.getState().currentFrame);
+  });
+  document.getElementById('selShipShader').value = state.shipShader;
+  document.getElementById('selShipShader').addEventListener('change', (e) => { state.shipShader = e.target.value; renderFrame(ctrl.getState().currentFrame); });
+  document.getElementById('selBgSource').addEventListener('change', (e) => { state.bgSource = e.target.value; renderFrame(ctrl.getState().currentFrame); });
+
+  const NEG_DESCS = {
+    neg1: '故障命中：旧影叠加在油画中导致双重压黑，诊断脚本拦截！',
+    neg2: '故障命中：阴影向右错开 +6 px，足底脱离实影，诊断脚本拦截！',
+    neg3: '故障命中：暗部 R0→0 无保护相对差分除爆，必须加 ε=0.04 与暗部权重！',
+    neg4: '故障命中：8 位 sRGB 字节直接相减引入严重伽马非线性误差，诊断脚本拦截！',
+    neg5: '故障命中：动态前景边缘重复预乘 Alpha 导致发黑描边，诊断脚本拦截！',
+  };
+  document.getElementById('selNegFault').addEventListener('change', (e) => {
+    state.negFault = e.target.value;
+    const nn = document.getElementById('negNotice');
+    if (state.negFault !== 'none') {
+      nn.style.display = 'block';
+      nn.className = 'notice bad';
+      nn.textContent = NEG_DESCS[state.negFault];
+      localPlayLoop = false;
+      ctrl.seekFrame(30);
+    } else {
+      nn.style.display = 'none';
+      renderFrame(ctrl.getState().currentFrame);
+    }
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'f' || e.key === 'F') {
+      state.pureMode = !state.pureMode;
+      document.body.classList.toggle('pure-mode', state.pureMode);
+    } else if (e.code === 'Space') {
+      e.preventDefault();
+      document.getElementById('btnPlay').click();
+    } else if (e.key === 'ArrowLeft') {
+      document.getElementById('btnPrev').click();
+    } else if (e.key === 'ArrowRight') {
+      document.getElementById('btnNext').click();
+    }
+  });
+
+  // =========================================================================
+  // 6. PROGRAMMATIC QA API (window.__E3_DEBUG__) FOR REAL CHROMIUM VERIFICATION
+  // =========================================================================
+  window.__E3_DEBUG__ = {
+    bundle: BUNDLE,
+    gate: GATE,
+    controller: ctrl,
+    getState: () => ({ ...state, gateState: ctrl.getState() }),
+    async waitReady() {
+      if (!state.staticReady) await initStaticAssets();
+      return true;
+    },
+    async setConfig(cfg) {
+      if (cfg.mode !== undefined) state.mode = cfg.mode;
+      if (cfg.splitEnabled !== undefined) state.splitEnabled = Boolean(cfg.splitEnabled);
+      if (cfg.splitLeft !== undefined) state.splitLeft = cfg.splitLeft;
+      if (cfg.splitRight !== undefined) state.splitRight = cfg.splitRight;
+      if (cfg.splitFrac !== undefined) state.splitFrac = Number(cfg.splitFrac);
+      if (cfg.shipShader !== undefined) state.shipShader = cfg.shipShader;
+      if (cfg.bgSource !== undefined) state.bgSource = cfg.bgSource;
+      if (cfg.oldE2FixedOrder !== undefined) state.oldE2FixedOrder = Boolean(cfg.oldE2FixedOrder);
+      if (cfg.negFault !== undefined) state.negFault = cfg.negFault;
+      if (cfg.layers) Object.assign(state.layers, cfg.layers);
+      if (cfg.pureMode !== undefined) {
+        state.pureMode = Boolean(cfg.pureMode);
+        document.body.classList.toggle('pure-mode', state.pureMode);
+      }
+      updateSplitUI();
+      if (cfg.frame !== undefined) {
+        localPlayLoop = false;
+        ctrl.seekFrame(cfg.frame);
+      }
+      await renderFrame(ctrl.getState().currentFrame);
+      return { ok: true, frame: ctrl.getState().currentFrame, renderMs: state.lastFrameRenderMs };
+    },
+    async renderNow(f) {
+      localPlayLoop = false;
+      ctrl.seekFrame(f);
+      await renderFrame(f);
+      return { frame: f, renderMs: state.lastFrameRenderMs };
+    },
+    getCanvasHashAndStats() {
+      const d = ctx.getImageData(0, 0, W, H).data;
+      let nonBg = 0, sum = 0;
+      for (let i = 0; i < d.length; i += 4) {
+        const v = d[i] + d[i + 1] + d[i + 2];
+        sum += v;
+        if (d[i] !== 7 || d[i + 1] !== 10 || d[i + 2] !== 16) nonBg++;
+      }
+      return { nonBlockedPx: nonBg, rgbSum: sum, width: W, height: H };
+    },
+    compareCanvasWithPlate() {
+      const d = ctx.getImageData(0, 0, W, H).data;
+      const p = staticPlate.data;
+      let diffPx = 0, maxCh = 0;
+      for (let i = 0; i < W * H; i++) {
+        const o = i * 4;
+        const m = Math.max(Math.abs(d[o] - p[o]), Math.abs(d[o + 1] - p[o + 1]), Math.abs(d[o + 2] - p[o + 2]));
+        if (m > 0) diffPx++;
+        if (m > maxCh) maxCh = m;
+      }
+      return { diffPx, maxChannelDiff: maxCh };
+    },
+    async compareCanvasWithUrl(refUrl) {
+      const ref = await loadPixelData(refUrl);
+      const d = ctx.getImageData(0, 0, W, H).data;
+      const r = ref.data;
+      let diffGt0 = 0, diffGt1 = 0, diffGt4 = 0, maxCh = 0, outMDiff = 0;
+      for (let i = 0; i < W * H; i++) {
+        const o = i * 4;
+        const m = Math.max(Math.abs(d[o] - r[o]), Math.abs(d[o + 1] - r[o + 1]), Math.abs(d[o + 2] - r[o + 2]));
+        if (m > 0) diffGt0++;
+        if (m > 1) diffGt1++;
+        if (m > 4) diffGt4++;
+        if (m > maxCh) maxCh = m;
+        if (!staticDeckMask[i] && m > 0) outMDiff++;
+      }
+      return { diffGt0, diffGt1, diffGt4, maxChannelDiff: maxCh, outsideDeckMaskDiffGt0: outMDiff };
+    },
+    sampleStaticDepthMeters(x, y) {
+      return { depthM: staticDepthM[y * W + x], id: staticId[y * W + x] };
+    },
+    getFrameTimeStats() {
+      const arr = state.frameTimesMs.slice().sort((a, b) => a - b);
+      if (!arr.length) return { count: 0 };
+      const q = (p) => arr[Math.min(arr.length - 1, Math.floor(p * arr.length))];
+      return { count: arr.length, p50Ms: +q(0.5).toFixed(2), p95Ms: +q(0.95).toFixed(2), p99Ms: +q(0.99).toFixed(2), maxMs: +arr[arr.length - 1].toFixed(2) };
+    },
+    setPlaying(flag) {
+      localPlayLoop = Boolean(flag);
+      if (localPlayLoop && ctrl.getState().canPlayHarborDemo) {
+        // Trigger playback
+        document.getElementById('btnPlay').textContent = '暂停 (Space)';
+      }
+    },
+    getCanvasDataUrl() { return canvas.toDataURL('image/png'); },
+    getRegionRgbDigest(x0, y0, rw, rh) {
+      const d = ctx.getImageData(x0, y0, rw, rh).data;
+      let s = 0;
+      for (let i = 0; i < d.length; i += 4) s += d[i] + d[i + 1] + d[i + 2];
+      return s;
+    }
+  };
+
+  // Boot from URL ?sample= (STRICT: only NO param defaults to C13; ?sample= empty rejects!)
+  async function boot() {
+    await initStaticAssets();
+    const params = new URLSearchParams(window.location.search);
+    const hasParam = params.has('sample');
+    const rawParam = params.get('sample');
+    if (params.get('pure') === '1') {
+      state.pureMode = true;
+      document.body.classList.add('pure-mode');
+    }
+    const res = ctrl.selectSync(hasParam ? { hasParam: true, rawParam } : { hasParam: false });
+    if (res.state.canPlayHarborDemo) {
+      localPlayLoop = (params.get('autoplay') !== '0');
+      if (res.state.resolvedSampleId) selSample.value = res.state.resolvedSampleId;
+      await renderFrame(0);
+    }
+    requestAnimationFrame(rafLoop2);
+  }
+  boot();
+})();
+</script>
+</body>
+</html>

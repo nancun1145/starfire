@@ -1,0 +1,23 @@
+{
+  "schema": "starfire.e3_step3_foreground_render.v1",
+  "mode": "worker",
+  "samples": 4,
+  "sunDirectionWorldUnit_ReceiverToSun": [
+    0.55127,
+    -0.5212,
+    0.6515
+  ],
+  "timingsSec": {
+    "ship_f1": 0.22,
+    "ship_f3": 0.44,
+    "worker_draped": 12.38,
+    "crate_painterly": 0.0,
+    "total": 14.86
+  },
+  "frameCounts": {
+    "ship_f1": 0,
+    "ship_f3": 0,
+    "worker_draped": 240,
+    "crate_painterly": 0
+  }
+}

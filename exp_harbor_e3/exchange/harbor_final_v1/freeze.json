@@ -1,0 +1,634 @@
+{
+  "version": "harbor_final_v1",
+  "status": "frozen_formal_e3_delivery",
+  "inputs": {
+    "e1_baseline": {
+      "repo": "nancun1145/starfire",
+      "branch": "exp/harbor-e1",
+      "commit": "527d246b96fbe31cb5b63cf31165407db6607922",
+      "coreFileSha256": {
+        "data/camera.json": "2c56ba2f975908587f78d2d898d6c08973f3adbc57abab22034ad2774ee34215",
+        "data/surfaces.json": "0a236feb23ffc53d5e6b112b0f448f7c7b2e8f5bb8153289c485b28a7ddc2632",
+        "data/motion.json": "559efa2814c60cce83cac9ed0d377f0b633d214c778e51fd262792518fa966a2"
+      }
+    },
+    "e2_motion_and_layers": {
+      "repo": "nancun1145/starfire",
+      "branch": "exp/harbor-e2",
+      "commit": "9dfab1551e51749aeabc5e1f9d73c162f7ff27f9",
+      "exchangeFreezePath": "exp_harbor_e2/exchange/e2_v1/freeze.json",
+      "exchangeFreezeSha256": "13d8002fc56e7499ec86f624cf051377e70d03e6146f4d69cca42a1661af255b"
+    },
+    "plate_v1_oil_art": {
+      "repo": "nancun1145/starfire",
+      "branch": "exp/harbor-work-art",
+      "commit": "a042c28a0f746ebb1b6ecced053f133c31269795",
+      "exchangeFreezePath": "exp_harbor_work_art/exchange/plate_v1/freeze.json",
+      "exchangeFreezeSha256": "404087b3c666ee4fda851cbd90a9da7ccbc768862dc8ff73da150ed91f65c6aa"
+    },
+    "f_ship_npr_reference": {
+      "repo": "nancun1145/starfire",
+      "branch": "exp/f-ship-npr",
+      "commit": "feb35f8dfa5db649a8402b25a6bc08c353e6e18b"
+    },
+    "t3_render_lab_reference": {
+      "repo": "nancun1145/starfire",
+      "commit": "6076a9732e3e5227a8b30eeec51e8ff2930deb84",
+      "file": "exp_render_lab/modules/t3_depth_raymarch.js"
+    }
+  },
+  "conventions": {
+    "camera": "Cam_E0_Work, 35mm, 36x20.25mm sensor, 1344x756, top-left origin, meters, world Z-up, water=0.00m, test_deck_z=1.50m",
+    "timebase": "10.0s, 24fps, 240 frames (f0..f239); crate release f120, landing f136, landed f136..f239 (104 frames)",
+    "depthConvention": "Positive camera-axis depth in meters; EXR float32 (R==G==B, A=1, invalid=inf/0); browser lossless 8-bit RGBA RG16+ID PNG (u16=(R<<8)|G, step=0.003m, 0=invalid/inf, B=objectID)",
+    "lightDirectionConvention": "World unit vector receiver->sun: [+0.551270, -0.521200, +0.651500] (exact 0.0000 deg parity with plate_v1/light.json)",
+    "colorDomain": "Unified linear Rec.709 float32 working space (IEC 61966-2-1 linearization); plate.png is display-referred 8-bit sRGB (explicitly declared approximation); straight RGBA foreground layers premultiplied linearly before over-compositing; single final sRGB encode",
+    "casterContract": {
+      "singleReceiver": "E0_Jetty_Deck visible mask receiver_deck.png (24,001 px, already clipped by static near piles & fascia)",
+      "singleSun": "E0_KeySun (receiver->sun [+0.55127, -0.52120, +0.65150], angular diameter 1.0 deg)",
+      "dynamicCasters": "Worker_E2 (f0..239) + held Crate_01 (f0..119 only); ship and released crate excluded from deck caster group",
+      "cameraVisibilityOfDynamicCasters": false,
+      "staticOcclusionInBothR0AndR1": true
+    },
+    "selectedShipShader": "f1",
+    "chosenDifferentialFormula": "b_rel"
+  },
+  "files": [
+    {
+      "path": "boards/e3_board1_overview_real_scene.png",
+      "bytes": 780491,
+      "sha256": "380c90b25d3289291a83fb79028656401e188070c092b7f311d07eeb89c4143b",
+      "role": "Visual QA review board (e3_board1_overview_real_scene.png)"
+    },
+    {
+      "path": "boards/e3_board2_occlusion_bug_and_fix.png",
+      "bytes": 345900,
+      "sha256": "7aeb29b5e4e04ac010823fbcf7e03ffc34825c89a252824f65466f40a4bec860",
+      "role": "Visual QA review board (e3_board2_occlusion_bug_and_fix.png)"
+    },
+    {
+      "path": "boards/e3_board3_f1_vs_f3_and_worker.png",
+      "bytes": 723017,
+      "sha256": "b873d9a122a1baacbbfbbd7d2e8d89ce888a66e404dff0a27d0b91efc7e0321e",
+      "role": "Visual QA review board (e3_board3_f1_vs_f3_and_worker.png)"
+    },
+    {
+      "path": "boards/e3_board4_step1_5crops.png",
+      "bytes": 595197,
+      "sha256": "e59a1eacb52517df2da604db31b5aad6095825986de7560440255834ca1f40f1",
+      "role": "Visual QA review board (e3_board4_step1_5crops.png)"
+    },
+    {
+      "path": "boards/e3_board5_nab_differential_compare.png",
+      "bytes": 517281,
+      "sha256": "c2ab69771139a6213b9d5e22f436e93095e47df225c6605f8c0a8cad86955d7b",
+      "role": "Visual QA review board (e3_board5_nab_differential_compare.png)"
+    },
+    {
+      "path": "boards/e3_board6_five_negative_faults.png",
+      "bytes": 472449,
+      "sha256": "3a901445fd740d24b5b28ac2c385796d75fd74bd50afdd490415b562aa7f115e",
+      "role": "Visual QA review board (e3_board6_five_negative_faults.png)"
+    },
+    {
+      "path": "boards/e3_board7_per_frame_curves.png",
+      "bytes": 63048,
+      "sha256": "ac4253dd8995e72d59506027a05876f87521d3d82e76e57d0c2292576506710a",
+      "role": "Visual QA review board (e3_board7_per_frame_curves.png)"
+    },
+    {
+      "path": "browser_screenshots/ss1_720p_split_A_vs_Brel_f030.png",
+      "bytes": 925310,
+      "sha256": "5828851d4f5e1f1de94733c074d4dac1f93f476147da747ecf68f313e85e6c30",
+      "role": "Real Chromium browser QA screenshot (ss1_720p_split_A_vs_Brel_f030.png)"
+    },
+    {
+      "path": "browser_screenshots/ss2_720p_pure_mode_f156.png",
+      "bytes": 1392489,
+      "sha256": "01a6ac166e86e6849e9077fbeefb3b910f15d1fb5abbfcedf7c59a2eb534b511",
+      "role": "Real Chromium browser QA screenshot (ss2_720p_pure_mode_f156.png)"
+    },
+    {
+      "path": "browser_screenshots/ss3_720p_diag_fault_neg2_f030.png",
+      "bytes": 925580,
+      "sha256": "510fd5b01682f5fa1d75dcdf8cd21f850ae1be1570258c2ed360de6ee54dcd9d",
+      "role": "Real Chromium browser QA screenshot (ss3_720p_diag_fault_neg2_f030.png)"
+    },
+    {
+      "path": "browser_screenshots/ss4_720p_blocked_C01_cleared.png",
+      "bytes": 201135,
+      "sha256": "5ef7490fce6d4d0fd76fe9d43ea6ec81cd4883f2ca2288bfd76e0ff08017834d",
+      "role": "Real Chromium browser QA screenshot (ss4_720p_blocked_C01_cleared.png)"
+    },
+    {
+      "path": "browser_screenshots/ss5_1080p_depth_fixed_f130.png",
+      "bytes": 1875486,
+      "sha256": "38ecaad1d4fb3d0a9cb2e1d946cb0c6b2cf5d0e831470d90be630e0ddf91c6df",
+      "role": "Real Chromium browser QA screenshot (ss5_1080p_depth_fixed_f130.png)"
+    },
+    {
+      "path": "data/f3_brush_512_seed1337.png",
+      "bytes": 963049,
+      "sha256": "0d5a60fa2ef88aae3f20ecfe60c9c1298aed90988a2c7411942151d77ec03fd2",
+      "role": "Deterministic seed=1337 512x512 RGBA8 F3 impasto brush texture"
+    },
+    {
+      "path": "data/static_rg16_id.png",
+      "bytes": 61212,
+      "sha256": "b2488ae2a1460ebd7dfc80dddf00eb23f0449539a9e8cd52ab829f49efe760f6",
+      "role": "Lossless 8-bit RGBA RG16+ID static depth+ID map (zero 16-bit Canvas2D truncation)"
+    },
+    {
+      "path": "deps_lock.json",
+      "bytes": 393,
+      "sha256": "37b34112025f3ae17377ed0e615bc6ef009ea9f7a0f583bfaf2863b82a0c00fc",
+      "role": "Locked toolchain & library versions for deterministic reproduction"
+    },
+    {
+      "path": "differential_exr/M_visible_deck_full_1344x756.png",
+      "bytes": 2395,
+      "sha256": "45a9b79c0922cb181745de9cb790d9c16ed9bf44965b9efad5c44e727c109b7c",
+      "role": "Full-frame 1344x756 visible wooden plank receiver mask M (exact copy of plate_v1/receiver_deck.png)"
+    },
+    {
+      "path": "differential_exr/M_visible_deck_roi_mask.png",
+      "bytes": 1333,
+      "sha256": "bbd4cdd854282a1fea82fb36eccfae2f44b2e0296ab2724e50b3a6269bffc2ed",
+      "role": "Visible wooden plank receiver mask M inside deck ROI [595,347,477,133]"
+    },
+    {
+      "path": "differential_exr/R0_static_deck_roi_f32.exr",
+      "bytes": 742617,
+      "sha256": "ff3eab4b042a53564a9c294e94a2c043c1e18a92a6e4911a2a357d4969df7f2d",
+      "role": "Lossless 32-bit float linear Rec.709 R0 (no dynamic caster) inside visible deck ROI"
+    },
+    {
+      "path": "differential_exr/R1_f000_deck_roi_f32.exr",
+      "bytes": 742562,
+      "sha256": "02ce03cda49062b5d8e1319d8c5d06fb2a9fde7d5b897230df9e321a6c17121e",
+      "role": "Representative lossless 32-bit float linear R1 (worker+held crate shadow) at f000"
+    },
+    {
+      "path": "differential_exr/R1_f030_deck_roi_f32.exr",
+      "bytes": 742715,
+      "sha256": "61580f3230aa13b53da281e3f3c65be97dc090cdbfcb29a59d095d38a128867b",
+      "role": "Representative lossless 32-bit float linear R1 at f030"
+    },
+    {
+      "path": "differential_exr/R1_f107_deck_roi_f32.exr",
+      "bytes": 742706,
+      "sha256": "f7d35d2a42649c003f54335df08a9ee6d1b0ab6d1467616f80d6723fb675a277",
+      "role": "Representative lossless 32-bit float linear R1 at f107"
+    },
+    {
+      "path": "differential_exr/R1_f120_deck_roi_f32.exr",
+      "bytes": 742758,
+      "sha256": "379d96a135aa10bcb79d4fac307e883b6f74507c977174b853275b8a77b3cdd8",
+      "role": "Representative lossless 32-bit float linear R1 (release frame) at f120"
+    },
+    {
+      "path": "differential_exr/R1_f136_deck_roi_f32.exr",
+      "bytes": 742603,
+      "sha256": "340ae2af93b6c7feeaf18a9690c6174266332619d91a671cdaf4ad42b4399ce6",
+      "role": "Representative lossless 32-bit float linear R1 (crate landing frame) at f136"
+    },
+    {
+      "path": "differential_exr/R1_f156_deck_roi_f32.exr",
+      "bytes": 742743,
+      "sha256": "f637e20945c76a8defa7716d72bfb56119192dd2007dbc5682e2f5917a4d621f",
+      "role": "Representative lossless 32-bit float linear R1 (post-landing) at f156"
+    },
+    {
+      "path": "differential_exr/R1_f204_deck_roi_f32.exr",
+      "bytes": 742520,
+      "sha256": "c8fb81cc04ed7f6e86ccf6b506036326d7fba9cc1f20bddd51f7de3d0161d888",
+      "role": "Representative lossless 32-bit float linear R1 (worker return) at f204"
+    },
+    {
+      "path": "differential_exr/R1_f239_deck_roi_f32.exr",
+      "bytes": 742716,
+      "sha256": "74cbf3e651a230506b970a4f472ac34f72a57c5ec3276ffb6d0c93e0a03b3feb",
+      "role": "Representative lossless 32-bit float linear R1 (final frame) at f239"
+    },
+    {
+      "path": "foreground_lock.json",
+      "bytes": 2332,
+      "sha256": "e4fa8d00f59ea64756f1d322a92d33fc9ae1e9b3022035b03af3e9bb4c1320ba",
+      "role": "Frozen E3b Step 1 foreground & calibration lock hashes"
+    },
+    {
+      "path": "keyframes/keyframes_A_f030.png",
+      "bytes": 2228017,
+      "sha256": "1b6d28e69fc488e78fc74d88e2bc70c5eccbffb828c1f55fc151b5c77dad58a6",
+      "role": "Representative lossless keyframe (keyframes_A f030)"
+    },
+    {
+      "path": "keyframes/keyframes_A_f091.png",
+      "bytes": 2230629,
+      "sha256": "f03c53f5248732962fc65afd3224c70677873c3934255306baa2edfe34e84013",
+      "role": "Representative lossless keyframe (keyframes_A f091)"
+    },
+    {
+      "path": "keyframes/keyframes_A_f107.png",
+      "bytes": 2230378,
+      "sha256": "df562178747b9f26d2215f00de903e717f0a337f2676bc30b74d0108d97978f7",
+      "role": "Representative lossless keyframe (keyframes_A f107)"
+    },
+    {
+      "path": "keyframes/keyframes_A_f130.png",
+      "bytes": 2230595,
+      "sha256": "2b2be9df993e057674c8f6ccb4128a2c6945fe78c045800bbcc9b7528e816065",
+      "role": "Representative lossless keyframe (keyframes_A f130)"
+    },
+    {
+      "path": "keyframes/keyframes_A_f156.png",
+      "bytes": 2229650,
+      "sha256": "2f047bfeb2518c4f8cda7b4506758736122c66f24c7df4d837217c3f8bd2837d",
+      "role": "Representative lossless keyframe (keyframes_A f156)"
+    },
+    {
+      "path": "keyframes/keyframes_A_f204.png",
+      "bytes": 2230094,
+      "sha256": "244576ec89047b93c8d0dfb5d8eb05ddeaee22c2f38b6a714a60ebd0a785a23c",
+      "role": "Representative lossless keyframe (keyframes_A f204)"
+    },
+    {
+      "path": "keyframes/keyframes_B_add_f030.png",
+      "bytes": 2227933,
+      "sha256": "ba56ff729ef2cf39fb61333cf5e748a76d9810f8f3565047bce8e9aa516307db",
+      "role": "Representative lossless keyframe (keyframes_B_add f030)"
+    },
+    {
+      "path": "keyframes/keyframes_B_add_f091.png",
+      "bytes": 2230763,
+      "sha256": "5fbe1bbc6e309ebae77b011c3efbdb4fec2de1d2beb0491a51da9081b5ea27e9",
+      "role": "Representative lossless keyframe (keyframes_B_add f091)"
+    },
+    {
+      "path": "keyframes/keyframes_B_add_f107.png",
+      "bytes": 2230333,
+      "sha256": "397faa4731f1e2d5c566803c3523726f7789894aa26a6c1cf3e8e75ad41bc6c2",
+      "role": "Representative lossless keyframe (keyframes_B_add f107)"
+    },
+    {
+      "path": "keyframes/keyframes_B_add_f130.png",
+      "bytes": 2230538,
+      "sha256": "71339d92f845733f7e241542205e9b3bbacc21289f8587b67760e07f4e38068f",
+      "role": "Representative lossless keyframe (keyframes_B_add f130)"
+    },
+    {
+      "path": "keyframes/keyframes_B_add_f156.png",
+      "bytes": 2229639,
+      "sha256": "951f0959087389d2c0b7e41f41934dbff6fc7e8ceb47ca40650339431897e809",
+      "role": "Representative lossless keyframe (keyframes_B_add f156)"
+    },
+    {
+      "path": "keyframes/keyframes_B_add_f204.png",
+      "bytes": 2229949,
+      "sha256": "c107e045b787eff43db86150f8f698b4371ed7320ef3621143f0d28eea6449de",
+      "role": "Representative lossless keyframe (keyframes_B_add f204)"
+    },
+    {
+      "path": "keyframes/keyframes_B_rel_f030.png",
+      "bytes": 2227828,
+      "sha256": "050367f55a5cb11934001f07e39fffef99c0e12d3bff5c1ce659e26d6b10ec9c",
+      "role": "Representative lossless keyframe (keyframes_B_rel f030)"
+    },
+    {
+      "path": "keyframes/keyframes_B_rel_f091.png",
+      "bytes": 2230658,
+      "sha256": "01a12fb36b17a0e9a9393c2aa6be1668b31df43fa9cd2f2ea586638cd5313b0b",
+      "role": "Representative lossless keyframe (keyframes_B_rel f091)"
+    },
+    {
+      "path": "keyframes/keyframes_B_rel_f107.png",
+      "bytes": 2230320,
+      "sha256": "aa97732b3e9ebb4fa36ad9cd7b697464a7ad4c70befa4722e99b62abdb75a257",
+      "role": "Representative lossless keyframe (keyframes_B_rel f107)"
+    },
+    {
+      "path": "keyframes/keyframes_B_rel_f130.png",
+      "bytes": 2230521,
+      "sha256": "92d26f23e6de62b9964a135524266f11a13b22306bbbdaaf811aeb62f99cc999",
+      "role": "Representative lossless keyframe (keyframes_B_rel f130)"
+    },
+    {
+      "path": "keyframes/keyframes_B_rel_f156.png",
+      "bytes": 2229590,
+      "sha256": "a02d94913ece17d35d866ddb6c4900371d5076b5841d4f3861bc293511ed1705",
+      "role": "Representative lossless keyframe (keyframes_B_rel f156)"
+    },
+    {
+      "path": "keyframes/keyframes_B_rel_f204.png",
+      "bytes": 2229879,
+      "sha256": "5f50a23be35feb5c9728678352d261169bafacbfd144893ed01675cd5d4a3d87",
+      "role": "Representative lossless keyframe (keyframes_B_rel f204)"
+    },
+    {
+      "path": "keyframes/keyframes_N_f030.png",
+      "bytes": 2227480,
+      "sha256": "26710816191ee79f3abbec7c64dd6b33276d7cce229a62fa029cb1622f13a3ee",
+      "role": "Representative lossless keyframe (keyframes_N f030)"
+    },
+    {
+      "path": "keyframes/keyframes_N_f091.png",
+      "bytes": 2230512,
+      "sha256": "0e84d69f2686c97bfa85432580c4607a13ef9f7a992516d401a119f91cd795be",
+      "role": "Representative lossless keyframe (keyframes_N f091)"
+    },
+    {
+      "path": "keyframes/keyframes_N_f107.png",
+      "bytes": 2230211,
+      "sha256": "62130e2f0163a1582a08859b599e35c0771de86917efc4ff5110a060c045c66f",
+      "role": "Representative lossless keyframe (keyframes_N f107)"
+    },
+    {
+      "path": "keyframes/keyframes_N_f130.png",
+      "bytes": 2230429,
+      "sha256": "69a41a2eeaf0c3d448231aab138bce0bef1394049ed6d2cd9cb1d650440816fc",
+      "role": "Representative lossless keyframe (keyframes_N f130)"
+    },
+    {
+      "path": "keyframes/keyframes_N_f156.png",
+      "bytes": 2229497,
+      "sha256": "081f07c941804be1bf17d88fd9d49ff268d21bbcfee0c494f75468290150cb8f",
+      "role": "Representative lossless keyframe (keyframes_N f156)"
+    },
+    {
+      "path": "keyframes/keyframes_N_f204.png",
+      "bytes": 2229574,
+      "sha256": "2a5dcff50c27e82a7feb0f029a493244a77b45a73ef7b0cd2c34d40a86584236",
+      "role": "Representative lossless keyframe (keyframes_N f204)"
+    },
+    {
+      "path": "keyframes/keyframes_baseline_f030.png",
+      "bytes": 2236863,
+      "sha256": "b86fdf980782f35e709101836f92da6a6a8445894b2989a55da4e3c6b5c2f4e9",
+      "role": "Representative lossless keyframe (keyframes_baseline f030)"
+    },
+    {
+      "path": "keyframes/keyframes_baseline_f091.png",
+      "bytes": 2239843,
+      "sha256": "5f392b7126fd12d3e38e7398bb17c7e86ef18812aed7a827f767197e0973127a",
+      "role": "Representative lossless keyframe (keyframes_baseline f091)"
+    },
+    {
+      "path": "keyframes/keyframes_baseline_f107.png",
+      "bytes": 2238875,
+      "sha256": "8f9a55c6caa6cd9e9898f45ad600bbff9d2b035173018a83071ab7f1a835981e",
+      "role": "Representative lossless keyframe (keyframes_baseline f107)"
+    },
+    {
+      "path": "keyframes/keyframes_baseline_f130.png",
+      "bytes": 2239053,
+      "sha256": "47af9c7234a3c97031b64098d063a68307ab019c72b66fff3a986df17f95c7f7",
+      "role": "Representative lossless keyframe (keyframes_baseline f130)"
+    },
+    {
+      "path": "keyframes/keyframes_baseline_f156.png",
+      "bytes": 2238202,
+      "sha256": "02d79088e09f829e97778d22b54ec312e7c3a4f63e5f28021492b497424d9b05",
+      "role": "Representative lossless keyframe (keyframes_baseline f156)"
+    },
+    {
+      "path": "keyframes/keyframes_baseline_f204.png",
+      "bytes": 2238518,
+      "sha256": "e75225c574a3d59035436b801e5f1af8f9275fb2d9203278eb8d5d4d94039b26",
+      "role": "Representative lossless keyframe (keyframes_baseline f204)"
+    },
+    {
+      "path": "keyframes/ship_npr_f092_F1.png",
+      "bytes": 2239051,
+      "sha256": "8e019dc2567ce625b94ae37c63c338e63cc8202e335e37a1f75d9eeafdb86870",
+      "role": "Representative ship NPR comparison (f092_F1.png)"
+    },
+    {
+      "path": "keyframes/ship_npr_f092_F3.png",
+      "bytes": 2239749,
+      "sha256": "09f2b24f0ef8ffa9951e50901b633809d8dcd5d72b9ad5aa9d69c922ae6228fe",
+      "role": "Representative ship NPR comparison (f092_F3.png)"
+    },
+    {
+      "path": "keyframes/worker_cmp_f030_worker_draped.png",
+      "bytes": 2236863,
+      "sha256": "b86fdf980782f35e709101836f92da6a6a8445894b2989a55da4e3c6b5c2f4e9",
+      "role": "Worker control vs draped comparison (f030_worker_draped.png)"
+    },
+    {
+      "path": "keyframes/worker_cmp_f030_worker_orig.png",
+      "bytes": 2236941,
+      "sha256": "799d4297bb1ebde4331db10505d9fc11c17b27ea191c5edee7ce4d4fc9761239",
+      "role": "Worker control vs draped comparison (f030_worker_orig.png)"
+    },
+    {
+      "path": "keyframes/worker_cmp_f120_worker_draped.png",
+      "bytes": 2238912,
+      "sha256": "e0e0c24256bc9cf63f1027c21662fcf44f80eccb22bc95729acc0f3f798bf467",
+      "role": "Worker control vs draped comparison (f120_worker_draped.png)"
+    },
+    {
+      "path": "keyframes/worker_cmp_f120_worker_orig.png",
+      "bytes": 2239011,
+      "sha256": "b3f4a29e449ea8c7dc5136dba82b2d7e38ea94b982ce105d8e0dcf8651560691",
+      "role": "Worker control vs draped comparison (f120_worker_orig.png)"
+    },
+    {
+      "path": "movies/e3_A_T3_1080p_unmarked.mp4",
+      "bytes": 1794118,
+      "sha256": "095fe82d520cbefa9e8e4b3215d60c4694c2cb7f6d5e5064b75b23ee7826b5b1",
+      "role": "Unmarked 10s 24fps real-time video deliverable (e3_A_T3_1080p_unmarked.mp4)"
+    },
+    {
+      "path": "movies/e3_A_T3_720p_unmarked.mp4",
+      "bytes": 1016165,
+      "sha256": "16d937456726bb5efa9b60fbdc168e73f1684e20bb944358fef01b15b0765b58",
+      "role": "Unmarked 10s 24fps real-time video deliverable (e3_A_T3_720p_unmarked.mp4)"
+    },
+    {
+      "path": "movies/e3_B_diff_1080p_unmarked.mp4",
+      "bytes": 1766326,
+      "sha256": "f5abd481310bd65282b760791210847ea96203061cca7f161c3d481686cea533",
+      "role": "Unmarked 10s 24fps real-time video deliverable (e3_B_diff_1080p_unmarked.mp4)"
+    },
+    {
+      "path": "movies/e3_B_diff_720p_unmarked.mp4",
+      "bytes": 998736,
+      "sha256": "7a60dc29aa5fa8cad45433683b3b10468311892ccabcfad8c0ce17bd52facf96",
+      "role": "Unmarked 10s 24fps real-time video deliverable (e3_B_diff_720p_unmarked.mp4)"
+    },
+    {
+      "path": "movies/e3_N_1080p_unmarked.mp4",
+      "bytes": 1722028,
+      "sha256": "109ffba579827153f1cd54a33960c08bb5a4c3120c6e3a2e5e079785f3d90f23",
+      "role": "Unmarked 10s 24fps real-time video deliverable (e3_N_1080p_unmarked.mp4)"
+    },
+    {
+      "path": "movies/e3_N_720p_unmarked.mp4",
+      "bytes": 973922,
+      "sha256": "501e597e5e4f4c6bab17d6fc2663a6557ed7fc2f34b8ea24421d9e6d68a07124",
+      "role": "Unmarked 10s 24fps real-time video deliverable (e3_N_720p_unmarked.mp4)"
+    },
+    {
+      "path": "movies/e3_baseline_occluded_shadow_unmarked.mp4",
+      "bytes": 1169844,
+      "sha256": "a3bdd4feeec6deb4f1f3ac72993a8b79da3fc5d3971e7755d279f43fac257b51",
+      "role": "Unmarked 10s 24fps real-time video deliverable (e3_baseline_occluded_shadow_unmarked.mp4)"
+    },
+    {
+      "path": "movies/e3_blind_X_1080p_unmarked.mp4",
+      "bytes": 1794118,
+      "sha256": "095fe82d520cbefa9e8e4b3215d60c4694c2cb7f6d5e5064b75b23ee7826b5b1",
+      "role": "Unmarked 10s 24fps real-time video deliverable (e3_blind_X_1080p_unmarked.mp4)"
+    },
+    {
+      "path": "movies/e3_blind_X_720p_unmarked.mp4",
+      "bytes": 1016165,
+      "sha256": "16d937456726bb5efa9b60fbdc168e73f1684e20bb944358fef01b15b0765b58",
+      "role": "Unmarked 10s 24fps real-time video deliverable (e3_blind_X_720p_unmarked.mp4)"
+    },
+    {
+      "path": "movies/e3_blind_Y_1080p_unmarked.mp4",
+      "bytes": 1766326,
+      "sha256": "f5abd481310bd65282b760791210847ea96203061cca7f161c3d481686cea533",
+      "role": "Unmarked 10s 24fps real-time video deliverable (e3_blind_Y_1080p_unmarked.mp4)"
+    },
+    {
+      "path": "movies/e3_blind_Y_720p_unmarked.mp4",
+      "bytes": 998736,
+      "sha256": "7a60dc29aa5fa8cad45433683b3b10468311892ccabcfad8c0ce17bd52facf96",
+      "role": "Unmarked 10s 24fps real-time video deliverable (e3_blind_Y_720p_unmarked.mp4)"
+    },
+    {
+      "path": "qa/blind_xy_mapping.json",
+      "bytes": 301,
+      "sha256": "205c92d486156928c955bfba83798c115c949dee6a1ef55ed66e8c50197eacd2",
+      "role": "Separate key file mapping randomized blind X/Y to A(T3) vs B(differential)"
+    },
+    {
+      "path": "qa/e3_browser_qa.json",
+      "bytes": 8665,
+      "sha256": "e691ccef83de48db885aa40977b96a9001b8aa96fcc661cfc9a5441edd104b13",
+      "role": "Real Chromium 720p/1080p browser verification, state gate & software perf metrics"
+    },
+    {
+      "path": "qa/e3a_regression_qa.json",
+      "bytes": 7096,
+      "sha256": "5798f7d0aceb9725e60966d7f49cbbd94360af4a26167290848d8f35245e61bf",
+      "role": "E3a dry-run zero-caster exactness, stochastic noise tolerance & 5 fault diagnostics"
+    },
+    {
+      "path": "qa/e3b_evaluation_qa.json",
+      "bytes": 199165,
+      "sha256": "8b69d64d2a3d4064ff0a5eca8cb2df32bfc4e2b29695916d1bf87cd9a4afe775",
+      "role": "Full 240-frame F1 vs F1+F3, N/A/B_add/B_rel evaluation & 5 real-plate negative tests"
+    },
+    {
+      "path": "qa/empty_dir_repro.json",
+      "bytes": 2250,
+      "sha256": "f1ffcda4fb9e2399eb400443e51dd2e4a9c7465f2f1445fe23564db8f3da8706",
+      "role": "Empty-directory deterministic reproduction pixel-level SHA-256 verification log"
+    },
+    {
+      "path": "qa/step1_occlusion_fix_qa.json",
+      "bytes": 8607,
+      "sha256": "78d9d745469bfe10a34a4bbd0c4d05a7698b07e6cd04c4d6132d519e4f51730a",
+      "role": "Step 1 E2 occlusion bug reproduction (f130 59px, f156 45px) & linear depth fix QA"
+    },
+    {
+      "path": "qa/upstream_audit.json",
+      "bytes": 2180,
+      "sha256": "c21f7118397f93400b91bdc9cc990ca71619d7942e0dca88ee4c818f513a81a9",
+      "role": "Byte-level SHA-256 verification of all upstream frozen inputs"
+    },
+    {
+      "path": "qa/videos_manifest.json",
+      "bytes": 3746,
+      "sha256": "a04af3d4c7b5850dc0f780cc7f43a4e569cd38b943b1b479858e825ee9bad0fe",
+      "role": "SHA-256 & encoding metadata for all unmarked MP4 deliverables"
+    },
+    {
+      "path": "replay/e2_samples.json",
+      "bytes": 55610,
+      "sha256": "ef34ea87e967ad1272aa1e216d394353daf080d97884d50a00aebfab6f6d64ad",
+      "role": "Locked read-only state samples (C13/F08/H04/C01/F05/C07/F06/F07)"
+    },
+    {
+      "path": "replay/index.html",
+      "bytes": 52686,
+      "sha256": "98c809065449215c2aff7cbb8a8afcd1d17fc26d878031bf409083f66e74d8c5",
+      "role": "Offline linear per-pixel depth-sorted review page with N/A/B wipe & diagnostics"
+    },
+    {
+      "path": "replay/state_gate_e2.js",
+      "bytes": 47798,
+      "sha256": "380313990afe5289b0d09268e19bc6d5ded020671de3d3c9db75b9110a2fe4de",
+      "role": "Hardened read-only visual-state gate & async race controller"
+    },
+    {
+      "path": "scripts/build_e3_exchange_and_zip.py",
+      "bytes": 26018,
+      "sha256": "228a5952332c9ba7f3edf53d1fc514f6eab2e1e8c4c52bc7cded1942e3a66a10",
+      "role": "Deterministic E3 pipeline/QA script (build_e3_exchange_and_zip.py)"
+    },
+    {
+      "path": "scripts/build_e3_replay_assets.py",
+      "bytes": 5233,
+      "sha256": "c9c9dbb5a9f19f446c9d52444a834f0b71dee04d639f0e2f71d7d3a4efe081fd",
+      "role": "Deterministic E3 pipeline/QA script (build_e3_replay_assets.py)"
+    },
+    {
+      "path": "scripts/export_f3_brush_png.mjs",
+      "bytes": 2558,
+      "sha256": "a759aa22117cecba1c59cc8732144abf0792e2ded45fd48158a9a6ece171c5b5",
+      "role": "Deterministic E3 pipeline/QA script (export_f3_brush_png.mjs)"
+    },
+    {
+      "path": "scripts/extract_exr_and_audit_inputs.py",
+      "bytes": 8365,
+      "sha256": "4b721c0a31d1bb99d75e78925fa6c3027e5c6f2fd44984e492df2828b75e34f5",
+      "role": "Deterministic E3 pipeline/QA script (extract_exr_and_audit_inputs.py)"
+    },
+    {
+      "path": "scripts/step1_occlusion_repro_and_fix.py",
+      "bytes": 30821,
+      "sha256": "66ec4bcbe9843ea31db1afd16286173a0519139c5bf33fcbeacbbb8bc89c998d",
+      "role": "Deterministic E3 pipeline/QA script (step1_occlusion_repro_and_fix.py)"
+    },
+    {
+      "path": "scripts/step2_e3a_dry_run.py",
+      "bytes": 22721,
+      "sha256": "607913be4206c809e8f2a13964038049d7f5240934034c4d9368db7f95cb502d",
+      "role": "Deterministic E3 pipeline/QA script (step2_e3a_dry_run.py)"
+    },
+    {
+      "path": "scripts/step3_render_f1_f3_and_worker.py",
+      "bytes": 38056,
+      "sha256": "a651805ae44571b7267eec5faf7362dd37084421491dec1838cf4f33a2c2c287",
+      "role": "Deterministic E3 pipeline/QA script (step3_render_f1_f3_and_worker.py)"
+    },
+    {
+      "path": "scripts/step4_render_differential_r0_r1.py",
+      "bytes": 11341,
+      "sha256": "380490e26c8f5032ca3b90e6c0c01a4e0e52b19af166e3d4571974269fe55841",
+      "role": "Deterministic E3 pipeline/QA script (step4_render_differential_r0_r1.py)"
+    },
+    {
+      "path": "scripts/step5_composite_and_evaluate.py",
+      "bytes": 49505,
+      "sha256": "a7ceac57d6b50bc46260ce53d315e58d85d25d76cb3a8019cec180f7ce0d135f",
+      "role": "Deterministic E3 pipeline/QA script (step5_composite_and_evaluate.py)"
+    },
+    {
+      "path": "scripts/step6_videos_and_boards.py",
+      "bytes": 22786,
+      "sha256": "d8f6938d2c720e04007b27017b23d179e5f7255228c7a7cf6a5b9f387d61d728",
+      "role": "Deterministic E3 pipeline/QA script (step6_videos_and_boards.py)"
+    },
+    {
+      "path": "scripts/verify_e3_replay_browser.py",
+      "bytes": 30136,
+      "sha256": "da43c051c8fb11b6f029090447dbcfd4fffcf13e5d70d6a3e890012f18dfcbab",
+      "role": "Deterministic E3 pipeline/QA script (verify_e3_replay_browser.py)"
+    }
+  ]
+}

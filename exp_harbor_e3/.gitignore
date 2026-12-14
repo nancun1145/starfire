@@ -1,0 +1,5 @@
+# Regenerable scratch caches & Blender autosave backups
+data/static_cache/
+data/raw_video_tmp/
+data/differential_tmp/
+scene/*.blend1

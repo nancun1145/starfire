@@ -1,0 +1,8 @@
+{
+  "schema": "starfire.e3_blind_xy_mapping.v1",
+  "warning": "SEPARATE KEY FILE — Inspect blind X and Y videos BEFORE opening this mapping!",
+  "chosenDifferentialVariant": "b_rel",
+  "X": "A_T3",
+  "Y": "B_diff_b_rel",
+  "derivation": "Deterministic parity bit from SHA-256 of locked plate.png"
+}

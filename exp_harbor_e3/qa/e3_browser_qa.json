@@ -1,0 +1,329 @@
+{
+  "schema": "starfire.e3_browser_qa.v1",
+  "status": "PASS",
+  "elapsedSec": 17.02,
+  "environment": {
+    "os": "Linux-6.18.65-x86_64-with-glibc2.39",
+    "cpuArch": "x86_64",
+    "browser": "Headless Chromium 159.0.8154.6",
+    "renderTier": "Software Canvas2D / SwiftShader Headless VM (NOT real user GPU — real-device GPU marked UNTESTED)",
+    "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
+    "webglVendor": "Google Inc. (Google)",
+    "webglRenderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "canvasInternalPx": [
+      1344,
+      756
+    ],
+    "canvasCssPx_720p": [
+      888,
+      500
+    ],
+    "devicePixelRatio": 1,
+    "canvasCssPx_1080p": [
+      1344,
+      756
+    ]
+  },
+  "errors": {
+    "consoleErrors": [],
+    "pageErrors": [],
+    "failedRequests": []
+  },
+  "defaultNoParamBoot": {
+    "isDefaultNoParam": true,
+    "resolvedSampleId": "C13_wonder_100pct_complete",
+    "verdict": "ALLOWED",
+    "canPlayHarborDemo": true,
+    "simDispatchCount": 0,
+    "deckCenterDepthM": 25.089,
+    "deckCenterId": 3
+  },
+  "browserVsOfflineLinearParity": {
+    "f130_fixedDepthVsOfflineRef": {
+      "diffGt0": 2202,
+      "diffGt1": 3,
+      "diffGt4": 2,
+      "maxChannelDiff": 73,
+      "outsideDeckMaskDiffGt0": 2175,
+      "occlusionRoiDiffGt4": 0
+    },
+    "f156_fixedDepthVsOfflineRef": {
+      "diffGt0": 2239,
+      "diffGt1": 3,
+      "diffGt4": 2,
+      "maxChannelDiff": 73,
+      "outsideDeckMaskDiffGt0": 2201,
+      "occlusionRoiDiffGt4": 0
+    },
+    "f130_oldE2BugVsOfflineRef": {
+      "diffGt0": 7148,
+      "diffGt1": 7127,
+      "diffGt4": 6841,
+      "maxChannelDiff": 187,
+      "outsideDeckMaskDiffGt0": 6973
+    },
+    "depthParityPass": true
+  },
+  "independentShutoffRestoration": {
+    "allOffVsPlate": {
+      "diffPx": 0,
+      "maxChannelDiff": 0
+    },
+    "crateShutoffChangedRegion": true,
+    "shipShutoffChangedRegion": true,
+    "digAll": 2061817,
+    "digNoCrate": 2023490,
+    "digNoShip": 11474327,
+    "digWithShip": 11516714
+  },
+  "outsideDeckMaskZeroDiff": {
+    "browser_A_vs_N_outsideDeckMaskDiffGt0": 0,
+    "browser_Brel_vs_N_outsideDeckMaskDiffGt0": 0,
+    "browser_A_vs_Brel_outsideDeckMaskDiffGt0": 0,
+    "browser_Brel_vs_offline_diffGt1": 3,
+    "browser_Brel_vs_offline_maxCh": 73
+  },
+  "stateGateMatrix": {
+    "C13_wonder_100pct_complete": {
+      "verdict": "ALLOWED",
+      "displayBadge": "动作演示",
+      "canPlay": true,
+      "isHandcrafted": false,
+      "completionEventCount": 1,
+      "simDispatch": 0,
+      "hashUnchanged": true
+    },
+    "F08_fresh_era2_wonder_complete": {
+      "verdict": "ALLOWED",
+      "displayBadge": "动作演示",
+      "canPlay": true,
+      "isHandcrafted": false,
+      "completionEventCount": 1,
+      "simDispatch": 0,
+      "hashUnchanged": true
+    },
+    "H04_c_art_all_s2_demo": {
+      "verdict": "ALLOWED_HANDCRAFTED_DEMO_ONLY",
+      "displayBadge": "手填演示",
+      "canPlay": true,
+      "isHandcrafted": true,
+      "completionEventCount": 1,
+      "simDispatch": 0,
+      "hashUnchanged": true
+    },
+    "explicit_empty": {
+      "verdict": "REJECT_EXPLICIT_EMPTY_INPUT",
+      "canPlay": false,
+      "playing": false,
+      "canvasHasFrame": false,
+      "beforeNonBlockedPx": 1016064,
+      "afterNonBlockedPx": 0,
+      "simDispatch": 0,
+      "allHashesIntact": true
+    },
+    "missing_id": {
+      "verdict": "REJECT_UNKNOWN_SAMPLE_ID",
+      "canPlay": false,
+      "playing": false,
+      "canvasHasFrame": false,
+      "beforeNonBlockedPx": 1016064,
+      "afterNonBlockedPx": 0,
+      "simDispatch": 0,
+      "allHashesIntact": true
+    },
+    "C01_river_locked_s0": {
+      "verdict": "BLOCKED_RIVER_LOCKED_S0",
+      "canPlay": false,
+      "playing": false,
+      "canvasHasFrame": false,
+      "beforeNonBlockedPx": 1016064,
+      "afterNonBlockedPx": 0,
+      "simDispatch": 0,
+      "allHashesIntact": true
+    },
+    "F05_era1_no_stone": {
+      "verdict": "L2_SAFE_FALLBACK",
+      "canPlay": false,
+      "playing": false,
+      "canvasHasFrame": false,
+      "beforeNonBlockedPx": 1016064,
+      "afterNonBlockedPx": 0,
+      "simDispatch": 0,
+      "allHashesIntact": true
+    },
+    "C07_mid_bronze": {
+      "verdict": "L2_SAFE_FALLBACK",
+      "canPlay": false,
+      "playing": false,
+      "canvasHasFrame": false,
+      "beforeNonBlockedPx": 1016064,
+      "afterNonBlockedPx": 0,
+      "simDispatch": 0,
+      "allHashesIntact": true
+    },
+    "F06_watermill_no_wharf": {
+      "verdict": "L2_SAFE_FALLBACK",
+      "canPlay": false,
+      "playing": false,
+      "canvasHasFrame": false,
+      "beforeNonBlockedPx": 1016064,
+      "afterNonBlockedPx": 0,
+      "simDispatch": 0,
+      "allHashesIntact": true
+    },
+    "F07_wonder_building": {
+      "verdict": "L2_SAFE_FALLBACK",
+      "canPlay": false,
+      "playing": false,
+      "canvasHasFrame": false,
+      "beforeNonBlockedPx": 1016064,
+      "afterNonBlockedPx": 0,
+      "simDispatch": 0,
+      "allHashesIntact": true
+    },
+    "bad_schema": {
+      "verdict": "REJECT_UNSUPPORTED_SCHEMA",
+      "canPlay": false,
+      "playing": false,
+      "canvasHasFrame": false,
+      "beforeNonBlockedPx": 1016064,
+      "afterNonBlockedPx": 0,
+      "simDispatch": 0,
+      "allHashesIntact": true
+    },
+    "bad_style_empty": {
+      "verdict": "REJECT_INVALID_ZONE_ERA_STYLE",
+      "canPlay": false,
+      "playing": false,
+      "canvasHasFrame": false,
+      "beforeNonBlockedPx": 1016064,
+      "afterNonBlockedPx": 0,
+      "simDispatch": 0,
+      "allHashesIntact": true
+    },
+    "missing_fields": {
+      "verdict": "REJECT_INVALID_ZONE_ERA_STYLE",
+      "canPlay": false,
+      "playing": false,
+      "canvasHasFrame": false,
+      "beforeNonBlockedPx": 1016064,
+      "afterNonBlockedPx": 0,
+      "simDispatch": 0,
+      "allHashesIntact": true
+    },
+    "asyncRace_slowValid_vs_fastInvalid": {
+      "slowApplied": false,
+      "slowStale": true,
+      "fastApplied": true,
+      "finalVerdict": "REJECT_UNKNOWN_SAMPLE_ID",
+      "finalCanPlay": false,
+      "finalCanvasCleared": true,
+      "staleDiscardedCount": 1
+    },
+    "reloadImmutability": {
+      "resolvedSampleId": "C13_wonder_100pct_complete",
+      "simDispatchCount": 0,
+      "inventoryDelta": 0,
+      "constructionDelta": 0,
+      "allRegistryHashesIntact": true
+    }
+  },
+  "allStateGateChecksPassed": true,
+  "playbackPerfSoftwareVm": {
+    "viewport720p": {
+      "viewport": [
+        1280,
+        720
+      ],
+      "sampleDurationSec": 4.5,
+      "reachedFrame": 101,
+      "frameTimes": {
+        "count": 70,
+        "p50Ms": 60.7,
+        "p95Ms": 109,
+        "p99Ms": 222.9,
+        "maxMs": 222.9
+      }
+    },
+    "viewport1080p": {
+      "viewport": [
+        1920,
+        1080
+      ],
+      "sampleDurationSec": 4.5,
+      "reachedFrame": 98,
+      "frameTimes": {
+        "count": 41,
+        "p50Ms": 75.1,
+        "p95Ms": 133,
+        "p99Ms": 223.6,
+        "maxMs": 223.6
+      }
+    }
+  },
+  "html5VideoDecodeChecks": [
+    {
+      "url": "../movies/e3_baseline_occluded_shadow_unmarked.mp4",
+      "ok": true,
+      "width": 1344,
+      "height": 756,
+      "durationSec": 10
+    },
+    {
+      "url": "../movies/e3_N_720p_unmarked.mp4",
+      "ok": true,
+      "width": 1280,
+      "height": 720,
+      "durationSec": 10
+    },
+    {
+      "url": "../movies/e3_A_T3_720p_unmarked.mp4",
+      "ok": true,
+      "width": 1280,
+      "height": 720,
+      "durationSec": 10
+    },
+    {
+      "url": "../movies/e3_B_diff_720p_unmarked.mp4",
+      "ok": true,
+      "width": 1280,
+      "height": 720,
+      "durationSec": 10
+    },
+    {
+      "url": "../movies/e3_blind_X_720p_unmarked.mp4",
+      "ok": true,
+      "width": 1280,
+      "height": 720,
+      "durationSec": 10
+    },
+    {
+      "url": "../movies/e3_blind_Y_720p_unmarked.mp4",
+      "ok": true,
+      "width": 1280,
+      "height": 720,
+      "durationSec": 10
+    },
+    {
+      "url": "../movies/e3_A_T3_1080p_unmarked.mp4",
+      "ok": true,
+      "width": 1920,
+      "height": 1080,
+      "durationSec": 10
+    },
+    {
+      "url": "../movies/e3_B_diff_1080p_unmarked.mp4",
+      "ok": true,
+      "width": 1920,
+      "height": 1080,
+      "durationSec": 10
+    }
+  ],
+  "screenshots": [
+    "qa/browser_screenshots/ss1_720p_split_A_vs_Brel_f030.png",
+    "qa/browser_screenshots/ss2_720p_pure_mode_f156.png",
+    "qa/browser_screenshots/ss3_720p_diag_fault_neg2_f030.png",
+    "qa/browser_screenshots/ss4_720p_blocked_C01_cleared.png",
+    "qa/browser_screenshots/ss5_1080p_depth_fixed_f130.png"
+  ]
+}

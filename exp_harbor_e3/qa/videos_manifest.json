@@ -1,0 +1,148 @@
+{
+  "schema": "starfire.e3_videos.v1",
+  "videos": {
+    "baseline_1344p": {
+      "path": "movies/e3_baseline_occluded_shadow_unmarked.mp4",
+      "resolution": [
+        1344,
+        756
+      ],
+      "fps": 24,
+      "frames": 240,
+      "bytes": 1169844,
+      "sha256": "a3bdd4feeec6deb4f1f3ac72993a8b79da3fc5d3971e7755d279f43fac257b51",
+      "encodeTimeSec": 7.31,
+      "marked": false
+    },
+    "N_720p": {
+      "path": "movies/e3_N_720p_unmarked.mp4",
+      "resolution": [
+        1280,
+        720
+      ],
+      "fps": 24,
+      "frames": 240,
+      "bytes": 973922,
+      "sha256": "501e597e5e4f4c6bab17d6fc2663a6557ed7fc2f34b8ea24421d9e6d68a07124",
+      "encodeTimeSec": 14.43,
+      "marked": false
+    },
+    "N_1080p": {
+      "path": "movies/e3_N_1080p_unmarked.mp4",
+      "resolution": [
+        1920,
+        1080
+      ],
+      "fps": 24,
+      "frames": 240,
+      "bytes": 1722028,
+      "sha256": "109ffba579827153f1cd54a33960c08bb5a4c3120c6e3a2e5e079785f3d90f23",
+      "encodeTimeSec": 29.58,
+      "marked": false
+    },
+    "A_T3_720p": {
+      "path": "movies/e3_A_T3_720p_unmarked.mp4",
+      "resolution": [
+        1280,
+        720
+      ],
+      "fps": 24,
+      "frames": 240,
+      "bytes": 1016165,
+      "sha256": "16d937456726bb5efa9b60fbdc168e73f1684e20bb944358fef01b15b0765b58",
+      "encodeTimeSec": 14.19,
+      "marked": false
+    },
+    "A_T3_1080p": {
+      "path": "movies/e3_A_T3_1080p_unmarked.mp4",
+      "resolution": [
+        1920,
+        1080
+      ],
+      "fps": 24,
+      "frames": 240,
+      "bytes": 1794118,
+      "sha256": "095fe82d520cbefa9e8e4b3215d60c4694c2cb7f6d5e5064b75b23ee7826b5b1",
+      "encodeTimeSec": 26.75,
+      "marked": false
+    },
+    "B_diff_720p": {
+      "path": "movies/e3_B_diff_720p_unmarked.mp4",
+      "resolution": [
+        1280,
+        720
+      ],
+      "fps": 24,
+      "frames": 240,
+      "bytes": 998736,
+      "sha256": "7a60dc29aa5fa8cad45433683b3b10468311892ccabcfad8c0ce17bd52facf96",
+      "encodeTimeSec": 14.41,
+      "marked": false
+    },
+    "B_diff_1080p": {
+      "path": "movies/e3_B_diff_1080p_unmarked.mp4",
+      "resolution": [
+        1920,
+        1080
+      ],
+      "fps": 24,
+      "frames": 240,
+      "bytes": 1766326,
+      "sha256": "f5abd481310bd65282b760791210847ea96203061cca7f161c3d481686cea533",
+      "encodeTimeSec": 26.93,
+      "marked": false
+    },
+    "blind_X_720p": {
+      "path": "movies/e3_blind_X_720p_unmarked.mp4",
+      "resolution": [
+        1280,
+        720
+      ],
+      "fps": 24,
+      "frames": 240,
+      "bytes": 1016165,
+      "sha256": "16d937456726bb5efa9b60fbdc168e73f1684e20bb944358fef01b15b0765b58",
+      "marked": false,
+      "blindAssigned": true
+    },
+    "blind_Y_720p": {
+      "path": "movies/e3_blind_Y_720p_unmarked.mp4",
+      "resolution": [
+        1280,
+        720
+      ],
+      "fps": 24,
+      "frames": 240,
+      "bytes": 998736,
+      "sha256": "7a60dc29aa5fa8cad45433683b3b10468311892ccabcfad8c0ce17bd52facf96",
+      "marked": false,
+      "blindAssigned": true
+    },
+    "blind_X_1080p": {
+      "path": "movies/e3_blind_X_1080p_unmarked.mp4",
+      "resolution": [
+        1920,
+        1080
+      ],
+      "fps": 24,
+      "frames": 240,
+      "bytes": 1794118,
+      "sha256": "095fe82d520cbefa9e8e4b3215d60c4694c2cb7f6d5e5064b75b23ee7826b5b1",
+      "marked": false,
+      "blindAssigned": true
+    },
+    "blind_Y_1080p": {
+      "path": "movies/e3_blind_Y_1080p_unmarked.mp4",
+      "resolution": [
+        1920,
+        1080
+      ],
+      "fps": 24,
+      "frames": 240,
+      "bytes": 1766326,
+      "sha256": "f5abd481310bd65282b760791210847ea96203061cca7f161c3d481686cea533",
+      "marked": false,
+      "blindAssigned": true
+    }
+  }
+}

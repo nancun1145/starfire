@@ -1,0 +1,54 @@
+{
+  "schema": "starfire.e3_empty_dir_repro.v1",
+  "status": "PASS",
+  "elapsedSec": 36.58,
+  "note": "Verified exact decoded RGBA/float32 pixel-array SHA-256 parity (0.0 diff; container Date/RenderTime stamps ignored)",
+  "checks": [
+    {
+      "label": "ship_f1_f092",
+      "path": "layers/foreground_e3/ship_f1_rgba/f092.png",
+      "mainPixelSha256": "02f7b9ea5eb1ce70d44266260157c9153e26cf4980218311a08e52f54e220898",
+      "emptyDirPixelSha256": "02f7b9ea5eb1ce70d44266260157c9153e26cf4980218311a08e52f54e220898",
+      "maxAbsPixelDiff": 0,
+      "pixelIdentical": true
+    },
+    {
+      "label": "ship_f3_f092",
+      "path": "layers/foreground_e3/ship_f3_rgba/f092.png",
+      "mainPixelSha256": "e5f3cd02cc79d1cba572c6de71825eac7507125f5f89eb5b874dcde477a14169",
+      "emptyDirPixelSha256": "e5f3cd02cc79d1cba572c6de71825eac7507125f5f89eb5b874dcde477a14169",
+      "maxAbsPixelDiff": 0,
+      "pixelIdentical": true
+    },
+    {
+      "label": "worker_draped_f120",
+      "path": "layers/foreground_e3/worker_draped_rgba/f120.png",
+      "mainPixelSha256": "997c8969511e4315718fe7148561f6d158e94b14a6dd44ac9f995d194cbf484e",
+      "emptyDirPixelSha256": "997c8969511e4315718fe7148561f6d158e94b14a6dd44ac9f995d194cbf484e",
+      "maxAbsPixelDiff": 0,
+      "pixelIdentical": true
+    },
+    {
+      "label": "crate_painterly_f136",
+      "path": "layers/foreground_e3/crate_painterly_rgba/f136.png",
+      "mainPixelSha256": "fdc78fa57c4856991b8a31ac870aa257c9b4208a79c90ddb5bf03e8bf02a14b2",
+      "emptyDirPixelSha256": "fdc78fa57c4856991b8a31ac870aa257c9b4208a79c90ddb5bf03e8bf02a14b2",
+      "maxAbsPixelDiff": 0,
+      "pixelIdentical": true
+    },
+    {
+      "label": "R0_exr",
+      "mainPixelSha256": "d06af9ab9d6c71c41c10762f7f30408e2efd4a7b5c6efe9416989ce32ab2accc",
+      "emptyDirPixelSha256": "d06af9ab9d6c71c41c10762f7f30408e2efd4a7b5c6efe9416989ce32ab2accc",
+      "maxAbsFloatDiff": 0.0,
+      "pixelIdentical": true
+    },
+    {
+      "label": "R1_f107_exr",
+      "mainPixelSha256": "b4d90db86b3f2e520fb00d7c3c7cf5e971b2cbc84d484b622ce0ad6d9e065d08",
+      "emptyDirPixelSha256": "b4d90db86b3f2e520fb00d7c3c7cf5e971b2cbc84d484b622ce0ad6d9e065d08",
+      "maxAbsFloatDiff": 0.0,
+      "pixelIdentical": true
+    }
+  ]
+}

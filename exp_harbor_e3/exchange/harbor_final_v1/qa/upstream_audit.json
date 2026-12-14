@@ -1,0 +1,72 @@
+{
+  "schema": "starfire.e3_upstream_lock_and_exr_audit.v1",
+  "locks": {
+    "e1_camera": {
+      "sha256": "2c56ba2f975908587f78d2d898d6c08973f3adbc57abab22034ad2774ee34215",
+      "pass": true
+    },
+    "e1_surfaces": {
+      "sha256": "0a236feb23ffc53d5e6b112b0f448f7c7b2e8f5bb8153289c485b28a7ddc2632",
+      "pass": true
+    },
+    "e1_motion": {
+      "sha256": "559efa2814c60cce83cac9ed0d377f0b633d214c778e51fd262792518fa966a2",
+      "pass": true
+    },
+    "e2_v1": {
+      "version": "e2_v1",
+      "status": "FROZEN_FOR_E3_HANDOFF",
+      "freezeSha256": "13d8002fc56e7499ec86f624cf051377e70d03e6146f4d69cca42a1661af255b",
+      "verifiedFilesCount": 194,
+      "allPass": true
+    },
+    "plate_v1": {
+      "version": "plate_v1",
+      "status": "FROZEN_FOR_HANDOFF",
+      "freezeSha256": "404087b3c666ee4fda851cbd90a9da7ccbc768862dc8ff73da150ed91f65c6aa",
+      "verifiedFilesCount": 24,
+      "allPass": true
+    }
+  },
+  "cameraParity": {
+    "e1CameraSha256": "2c56ba2f975908587f78d2d898d6c08973f3adbc57abab22034ad2774ee34215",
+    "e2CameraSha256": "2c56ba2f975908587f78d2d898d6c08973f3adbc57abab22034ad2774ee34215",
+    "plateCameraSha256": "2c56ba2f975908587f78d2d898d6c08973f3adbc57abab22034ad2774ee34215",
+    "allThreeIdentical": true
+  },
+  "sunDirectionParity": {
+    "e2_receiverToSun": [
+      0.55127,
+      -0.5212,
+      0.6515
+    ],
+    "plate_receiverToSun": [
+      0.55127,
+      -0.5212,
+      0.6515
+    ],
+    "angularDiffDeg": 0.0,
+    "pass": true
+  },
+  "plateDepthExrAudit": {
+    "shape": [
+      756,
+      1344
+    ],
+    "rgbChannelsIdentical": true,
+    "alphaRange": [
+      1.0,
+      1.0
+    ],
+    "depthMinM": 15.177733,
+    "depthMaxM": 149.070282,
+    "allFinite": true,
+    "invalidOrZeroCount": 0
+  },
+  "plateColorDomainDeclaration": {
+    "plateFormat": "8-bit RGB PNG (display-referred sRGB IEC 61966-2-1 assumed, untagged, 1:1 from JPEG)",
+    "sceneReferredExrPlateAvailable": false,
+    "workingDomainPolicy": "Convert display-referred plate.png to linear Rec.709 via exact IEC 61966-2-1 inverse EOTF; document as display-referred approximation per 01-E3.md"
+  },
+  "e3bProceedDecision": "PROCEED_FULL_E3A_AND_E3B"
+}
