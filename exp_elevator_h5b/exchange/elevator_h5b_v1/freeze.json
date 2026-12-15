@@ -1,0 +1,810 @@
+{
+  "schema_version": "1.0.0",
+  "version": "elevator_h5b_v1",
+  "experiment_id": "H5B_ORBIT_TO_RING_REALTIME_PLAYER",
+  "task_id": "04-H5b-OrbitPlayer",
+  "status": "frozen_verified_pass_swiftshader_hw_gpu_untested_pending_human_review",
+  "generated_at_utc": "2026-12-15T13:52:23Z",
+  "pinned_inputs": {
+    "repository": "nancun1145/starfire",
+    "zero_binary_duplication_policy": true,
+    "forbidden_fault_maps": [
+      "exp_elevator_h4c/assets/baked/coupling_ring_fail_climber_shadow_1024.png"
+    ],
+    "pinned_commit_shas": {
+      "exp_elevator_h4d": "e248d8eeb1046095da2cfc28f8657a604e52fd97",
+      "exp_elevator_h5": "f2287c4c03595564b7e9e4a31e2e83c40dddcf3d",
+      "exp_elevator_h4b": "cf17f76a196b02902dd302636d5f070f745d43f7",
+      "exp_elevator_h4c": "c73b071fcded3661580b9f635198a4b949b66d66",
+      "exp_elevator_h4": "d9bd17eeecd9cb7d17a48611d119a113ccb64d72"
+    },
+    "total_pinned_files": 37,
+    "verified_live_count": 37,
+    "all_verified_live": true,
+    "groups": {
+      "exp_elevator_h4d": {
+        "pinned_commit_sha": "e248d8eeb1046095da2cfc28f8657a604e52fd97",
+        "file_count": 7,
+        "files": [
+          {
+            "repo_rel_path": "exp_elevator_h4d/elevator_h4d_spec.json",
+            "bytes": 20272,
+            "sha256": "3edc24b39fe7685c688640b693ff46de6649034dac5967c8a71f513eddc05fc8",
+            "verified_live": true,
+            "role": "Pinned H4d 10-segment tracking + per-ring RingAuto specification"
+          },
+          {
+            "repo_rel_path": "exp_elevator_h4d/exchange/elevator_h4d_v1/freeze.json",
+            "bytes": 25745,
+            "sha256": "fd7e8883a4138f4dce5a61ab8e859b96204367a1efa9e291649fc9383f835f83",
+            "verified_live": true,
+            "role": "Pinned H4d frozen verification manifest (elevator_h4d_v1)"
+          },
+          {
+            "repo_rel_path": "exp_elevator_h4d/web/js/elevator_h4d_app.js",
+            "bytes": 34258,
+            "sha256": "8a31909e49bf0031528d1f3316b688aa60e09115c3583e76bd92e842730f91ef",
+            "verified_live": true,
+            "role": "H4d standalone application controller & fallback reference"
+          },
+          {
+            "repo_rel_path": "exp_elevator_h4d/web/js/elevator_h4d_renderer.js",
+            "bytes": 71424,
+            "sha256": "c23c32450fbfca32edf9c580ba63bae6ba143ef3732d7f9b7a7e6457d2630c2f",
+            "verified_live": true,
+            "role": "H4d WebGL2 renderer with Mode C local shadow + per-ring Tier B uRingStructMap (unit 8)"
+          },
+          {
+            "repo_rel_path": "exp_elevator_h4d/web/shaders/elevator_h4d_common.vert.glsl",
+            "bytes": 3284,
+            "sha256": "0f03c71044e87e0d48252833fc982572c01afc72dbd2b7d419bc055d5f3621d2",
+            "verified_live": true,
+            "role": "H4d common instanced vertex shader unpacking per-ring ringStructWeight"
+          },
+          {
+            "repo_rel_path": "exp_elevator_h4d/web/shaders/f1_elevator_h4d_ring.frag.glsl",
+            "bytes": 18043,
+            "sha256": "15ca66114e6ba5be5f635f7d6659329f38377e6e89ebeab1285b7c9b6a7ab4bb",
+            "verified_live": true,
+            "role": "H4d F1 painterly fragment shader with dual-cascade shadow + Tier B ring modulation"
+          },
+          {
+            "repo_rel_path": "exp_elevator_h4d/web/shaders/f3_elevator_h4d_ring.frag.glsl",
+            "bytes": 22005,
+            "sha256": "7121c054241079af06da6c0f181d79dbf94aeba6f5bc26a7f0b1cb483db639f0",
+            "verified_live": true,
+            "role": "H4d F3 brushstroke fragment shader with dual-cascade shadow + Tier B ring modulation"
+          }
+        ]
+      },
+      "exp_elevator_h5": {
+        "pinned_commit_sha": "f2287c4c03595564b7e9e4a31e2e83c40dddcf3d",
+        "file_count": 11,
+        "files": [
+          {
+            "repo_rel_path": "exp_elevator_h5/deliverables/frames/cut_boundaries/cut1_after_s2_f084.png",
+            "bytes": 189165,
+            "sha256": "46f746ec24c2c36608a2ffb7ef66b285bcf0f2422ff8a0235e83c87a20177eeb",
+            "verified_live": true,
+            "role": "H5 Cut 1 post-transition frame (start of Shot 2, f084) comparison reference"
+          },
+          {
+            "repo_rel_path": "exp_elevator_h5/deliverables/frames/cut_boundaries/cut1_before_s1_f083.png",
+            "bytes": 237157,
+            "sha256": "a7fc287b195a83bea1d7abae67aa123fa98dc3b49601bdaccdbe8dba7dfa186d",
+            "verified_live": true,
+            "role": "H5 Cut 1 pre-transition frame (end of Shot 1, f083) comparison reference"
+          },
+          {
+            "repo_rel_path": "exp_elevator_h5/deliverables/frames/cut_boundaries/cut2_after_s3_h4b_f156.png",
+            "bytes": 369370,
+            "sha256": "d4ce6f9431bd20864e8e2405504230d66b5ae371ad3936e61ed71bc56b0c0838",
+            "verified_live": true,
+            "role": "H5 Cut 2 post-transition frame (entry into H4b t=1.0s, f156) comparison reference"
+          },
+          {
+            "repo_rel_path": "exp_elevator_h5/deliverables/frames/cut_boundaries/cut2_before_s2_f155.png",
+            "bytes": 217139,
+            "sha256": "fafa4411368a5bebc51d737dcc7c90993532d26d4342f9482bea015d4c76e07d",
+            "verified_live": true,
+            "role": "H5 Cut 2 pre-transition frame (end of Shot 2 @ 840.7m, f155) comparison reference"
+          },
+          {
+            "repo_rel_path": "exp_elevator_h5/deliverables/frames/shot1_global_display_720p.png",
+            "bytes": 160278,
+            "sha256": "2a546080364c15487aad8b969d5efeb80df46ca39c3ebbe226fe5ca430815f85",
+            "verified_live": true,
+            "role": "H5 Shot 1 Global L0 Display-Enhanced 720p comparison reference frame"
+          },
+          {
+            "repo_rel_path": "exp_elevator_h5/deliverables/frames/shot2_mid_display_720p.png",
+            "bytes": 190995,
+            "sha256": "f744fe0b8e134002c28385a38382ccbdab2be08974c10423636cfe7d6bc6a291",
+            "verified_live": true,
+            "role": "H5 Shot 2 Mid-Orbit 1800m Display-Enhanced 720p comparison reference frame"
+          },
+          {
+            "repo_rel_path": "exp_elevator_h5/deliverables/reports/h5_continuity_audit.json",
+            "bytes": 6221,
+            "sha256": "259122013a196f239c79095cac229068e9aa0628fcca1763c48ec807918ec323",
+            "verified_live": true,
+            "role": "Pinned H5 horizon/sun/scale continuity audit baseline"
+          },
+          {
+            "repo_rel_path": "exp_elevator_h5/deliverables/videos/h5_orbit_to_elevator_9p4s_720p30.mp4",
+            "bytes": 3291198,
+            "sha256": "0ce6e78729d41c5afff9fbd1656cc32336e31d3ba4823d5619def226907a36c7",
+            "verified_live": true,
+            "role": "Pinned H5 offline 9.4s 720p30 visual comparison reference reel"
+          },
+          {
+            "repo_rel_path": "exp_elevator_h5/h5_orbit_spec.json",
+            "bytes": 15376,
+            "sha256": "a697b52ceb77a814bf49670bfd487f6415b432504c3ee76c888e59d64a8cad6c",
+            "verified_live": true,
+            "role": "Pinned H5 3-tier offline orbit-to-elevator specification and camera authority"
+          },
+          {
+            "repo_rel_path": "exp_elevator_h5/tools/build_and_render_h5.py",
+            "bytes": 57138,
+            "sha256": "0d49b3ae3614b2eeb3f1319506af2be949b460a10d05a8c30f7325e42bcaf7bd",
+            "verified_live": true,
+            "role": "Pinned H5 Shot 1/Shot 2 trajectory and rendering reference"
+          },
+          {
+            "repo_rel_path": "exp_elevator_h5/tools/planet_ray_sphere_f64.py",
+            "bytes": 24100,
+            "sha256": "815d604898b5885c9e7dc474d62ef493f4139b0637196442a5112d7d05cb0512",
+            "verified_live": true,
+            "role": "Pinned H5 float64 ray-sphere planet reference math & basis construction"
+          }
+        ]
+      },
+      "exp_elevator_h4b": {
+        "pinned_commit_sha": "cf17f76a196b02902dd302636d5f070f745d43f7",
+        "file_count": 5,
+        "files": [
+          {
+            "repo_rel_path": "exp_elevator_h4b/assets/instance_table_10seg.json",
+            "bytes": 29033,
+            "sha256": "716e301257f08a72c1743a89122e6f723c5b7e95986c6c1008022ad1f7848b62",
+            "verified_live": true,
+            "role": "Canonical 10-segment (43 instances, 9 coupling rings) deterministic instance table"
+          },
+          {
+            "repo_rel_path": "exp_elevator_h4b/elevator_h4b_spec.json",
+            "bytes": 37017,
+            "sha256": "5de5c3cb1f38514cab094827d214dadd5535bb796f2196a54f2ba834e121a381",
+            "verified_live": true,
+            "role": "Pinned H4b 10-segment scale, instancing, local shadow cascade & 10s rail specification"
+          },
+          {
+            "repo_rel_path": "exp_elevator_h4b/web/js/elevator_h4b_loader.js",
+            "bytes": 33839,
+            "sha256": "0ab395038ba7534feea9cdb75412d772c49f32b04004502a34152655b42779d0",
+            "verified_live": true,
+            "role": "H4b read-only GLB and texture asset loader"
+          },
+          {
+            "repo_rel_path": "exp_elevator_h4b/web/js/elevator_h4b_math.js",
+            "bytes": 84289,
+            "sha256": "2962ed0a00a7dd59b2499ce53889f6475626a6b1711c2030a1d22c4650d4394a",
+            "verified_live": true,
+            "role": "H4b math, frustum culling, Mode C local shadow cascade, PCHIP 10s camera rail, and kinematics"
+          },
+          {
+            "repo_rel_path": "exp_elevator_h4b/web/js/elevator_h4b_renderer.js",
+            "bytes": 104306,
+            "sha256": "30d7e97873c3e8eb54b55d933de5e47ff17e0a771fe860f01d509df1b401b822",
+            "verified_live": true,
+            "role": "H4b WebGL2 instanced renderer baseline"
+          }
+        ]
+      },
+      "exp_elevator_h4c": {
+        "pinned_commit_sha": "c73b071fcded3661580b9f635198a4b949b66d66",
+        "file_count": 2,
+        "files": [
+          {
+            "repo_rel_path": "exp_elevator_h4c/RING_STRUCT_SPEC.md",
+            "bytes": 6170,
+            "sha256": "92cd33c0b5879a45f5f1a263ebd21c8526e98c993c2099f0279a636d65e37c94",
+            "verified_live": true,
+            "role": "H4c Tier B coupling_ring local structure integration contract"
+          },
+          {
+            "repo_rel_path": "exp_elevator_h4c/assets/baked/coupling_ring_struct_B_1024.png",
+            "bytes": 322516,
+            "sha256": "112873dd1d7ab0f0a3846ed50958971b631d6a077c147757871857b75d0a6d99",
+            "verified_live": true,
+            "role": "Single shared 1024x1024 RGBA8 linear local structure atlas (Stage 3 RingAuto lazy)"
+          }
+        ]
+      },
+      "exp_elevator_h4": {
+        "pinned_commit_sha": "d9bd17eeecd9cb7d17a48611d119a113ccb64d72",
+        "file_count": 12,
+        "files": [
+          {
+            "repo_rel_path": "exp_elevator_h4/assets/meshes/ce_coupling_ring_shrunk_bore.glb",
+            "bytes": 715460,
+            "sha256": "ecd1833c3d216faddd750bc87abdc575902dba5b0af637bca825b0f4f9309313",
+            "verified_live": true,
+            "role": "Retained H4/H4d counterexample shrunk-bore ring (excluded from Tier B structure map)"
+          },
+          {
+            "repo_rel_path": "exp_elevator_h4/assets/meshes/cladding_bone_ceramic_v1.glb",
+            "bytes": 765408,
+            "sha256": "6256a0822494bcd6141dc1f85dcaabd6128c1f6175d1f921788a8438beb3f7f3",
+            "verified_live": true,
+            "role": "Default bone-white ceramic side cladding prototype (Stage 2 Approach)"
+          },
+          {
+            "repo_rel_path": "exp_elevator_h4/assets/meshes/cladding_ochre_service_v1.glb",
+            "bytes": 1176552,
+            "sha256": "3a73add6a6fb2fd00df53d037597ea38fab4a395949cd43ae2299ad2db6ec836",
+            "verified_live": true,
+            "role": "On-demand ochre-gold service cladding prototype for seg_5 mid-segment swap"
+          },
+          {
+            "repo_rel_path": "exp_elevator_h4/assets/meshes/climber_body.glb",
+            "bytes": 1400288,
+            "sha256": "d755405a8a0579d319eb3d482411aac5795fc9c202946521fd702806b6a4c560",
+            "verified_live": true,
+            "role": "14.0 m rail climber chassis, bridge pods, and bogie yokes (Stage 3 Local)"
+          },
+          {
+            "repo_rel_path": "exp_elevator_h4/assets/meshes/climber_brake_pad.glb",
+            "bytes": 654000,
+            "sha256": "e520346acb125812fbc04f9aeb01e98bce9adae73ec0f0450c88b2072b3efaf8",
+            "verified_live": true,
+            "role": "Opposing friction brake caliper pad, 8 instances (Stage 3 Local)"
+          },
+          {
+            "repo_rel_path": "exp_elevator_h4/assets/meshes/climber_roller_wheel.glb",
+            "bytes": 1063532,
+            "sha256": "7eb87a52e1eda938ffedc6f494558647664c57e4971acfa79408159c3e9c0504",
+            "verified_live": true,
+            "role": "6-spoked guide roller wheel R_wheel=0.70 m, 4 instances (Stage 3 Local)"
+          },
+          {
+            "repo_rel_path": "exp_elevator_h4/assets/meshes/coupling_ring.glb",
+            "bytes": 796040,
+            "sha256": "6e1ed4848b196b42c923347baca0a5ef07515abae48886a28e70c31b21630b65",
+            "verified_live": true,
+            "role": "Octagonal coupling ring prototype R_outer=12.40 m, R_bore=6.20 m (Stage 2 Approach)"
+          },
+          {
+            "repo_rel_path": "exp_elevator_h4/assets/meshes/standard_segment_core.glb",
+            "bytes": 1501288,
+            "sha256": "52565bf6056e2a9823a7424d24bd127f706c44c661ab5db42b468acb95ce1aa4",
+            "verified_live": true,
+            "role": "Reusable 48.0 m open X-truss standard segment with dual guide rails (Stage 2 Approach)"
+          },
+          {
+            "repo_rel_path": "exp_elevator_h4/assets/meshes/tether_core.glb",
+            "bytes": 1073572,
+            "sha256": "795685b70361fce6fc770c99925b84d78b6e6d586e0c0d594d186b2371ed3eff",
+            "verified_live": true,
+            "role": "Continuous carbon-nanotube tether ribbon y in [-900, +900] m (Stage 2 Approach)"
+          },
+          {
+            "repo_rel_path": "exp_elevator_h4/assets/textures/diag_uv_checker_1024.png",
+            "bytes": 82593,
+            "sha256": "fdb73b071547039f5e3a9febfa39f1ad3f23b13a3cc4e02a37063839889c8eaf",
+            "verified_live": true,
+            "role": "Diagnostic UV checker texture for shader inspection (Stage 2 Approach)"
+          },
+          {
+            "repo_rel_path": "exp_elevator_h4/assets/textures/f3_impasto_brush_512.png",
+            "bytes": 519576,
+            "sha256": "0889ebdfa0c6913a058a253856e5d82bb7d0f477a5453b567f88939d30683abe",
+            "verified_live": true,
+            "role": "F3 object-space painterly impasto brushstroke texture (Stage 2 Approach)"
+          },
+          {
+            "repo_rel_path": "exp_elevator_h4/assets/textures/planet_albedo_land.webp",
+            "bytes": 141356,
+            "sha256": "853558a5a23e9205862c66d1acd9cd68d2772dbdc81f42492dc427d93e6a3d51",
+            "verified_live": true,
+            "role": "Equirectangular L0 homeworld planet land albedo texture (Stage 1 Global)"
+          }
+        ]
+      }
+    }
+  },
+  "upstream_restore_instructions": {
+    "zero_binary_duplication": true,
+    "in_repo_read_only_dirs": [
+      "exp_elevator_h4",
+      "exp_elevator_h4b",
+      "exp_elevator_h4d"
+    ],
+    "external_read_only_git_archive_commands": {
+      "exp_elevator_h4c": "mkdir -p ../upstream_refs/h4c_c73b071 && git archive c73b071fcded3661580b9f635198a4b949b66d66 exp_elevator_h4c | tar -x -C ../upstream_refs/h4c_c73b071",
+      "exp_elevator_h5": "mkdir -p ../upstream_refs/h5_f2287c4 && git archive f2287c4c03595564b7e9e4a31e2e83c40dddcf3d exp_elevator_h5 | tar -x -C ../upstream_refs/h5_f2287c4"
+    },
+    "verify_inputs_command": "python3 exp_elevator_h5b/tools/verify_h5b_inputs.py",
+    "live_server_command": "python3 exp_elevator_h5b/web/serve.py --port 8160",
+    "forbidden_fault_map_guard": "exp_elevator_h4c/assets/baked/coupling_ring_fail_climber_shadow_1024.png is strictly blocked with HTTP 403 by exp_elevator_h5b/web/serve.py and never copied into exp_elevator_h5b/."
+  },
+  "entries_distinction": {
+    "standalone_offline_review_entry": {
+      "path": "exchange/elevator_h5b_v1/review_page.html",
+      "requires_http_server": false,
+      "requires_upstream_repos": false,
+      "clean_dir_portable": true,
+      "description": "Self-contained offline review bundle (boards/, clips/, frames/, reports/, review_page.html); works via file:// in any isolated directory with zero external dependencies."
+    },
+    "repo_root_live_player_entry": {
+      "path": "exp_elevator_h5b/web/index.html",
+      "server_command": "python3 exp_elevator_h5b/web/serve.py --port 8160",
+      "url": "http://127.0.0.1:8160/exp_elevator_h5b/web/index.html",
+      "requires_http_server": true,
+      "requires_upstream_repos": true,
+      "required_read_only_upstreams": [
+        "exp_elevator_h4",
+        "exp_elevator_h4b",
+        "exp_elevator_h4c (restored via git archive)",
+        "exp_elevator_h4d",
+        "exp_elevator_h5 (restored via git archive)"
+      ],
+      "fallback_h4d_entry_url": "/exp_elevator_h4d/web/index.html"
+    }
+  },
+  "frame_coordinate_color_conventions": {
+    "handedness": "right-handed (+X guide-rail symmetry, +Y radial outbound tether, +Z viewing bay)",
+    "tier1_global_frame": "Normalized planet radii (1.0 R_p = 6,378 km, non-canon engineering test layout), planet center [0, -1, 0], equatorial_l0 basis (spin_axis=[-0.906308,0,-0.422618]), float64-derived O(1) shader uniforms",
+    "tier2_approach_frame": "Meters anchored at sf_orbital_elevator_10seg ring_0 [0,0,0], true physical planet R=6,378,000 m @ [0,-7,220,000,0] (h=842 km LEO, d/R=1.1320163), camera endpoint eye_end=[351,455,764] (ignoring legacy 440.5 m advice), single outer-halo calibration (outerHaloGain=min(gainH,1.0), haloDecayScale=0.48x)",
+    "tier3_local_frame": "Untouched H4d/H4b local terminal (480 m, 10 segments, 9 coupling rings, R=3,600 m framing sphere @ [0,-3720,-240] strictly Tier 3 only), Mode C dual-cascade shadow (unit 7) + RingAuto Tier-B atlas (unit 8)",
+    "lighting_locked": "sun_dir_world = [0.780146, 0.340064, 0.525098] (Upper-Right Front +X/+Y/+Z) across all 3 tiers; ACES filmic tonemapping",
+    "clock_decoupling": "Auto-Demo 14.2 s (T1 0-2.8s, T2 2.8-5.2s, T3 5.2-14.2s -> localT 1.0-10.0s) vs H5 offline 9.4 s (undocked localT=5.20s) vs decoupled climber task trip_h4b_seg0_to_seg1_local56m (10.0 s, 9.2-10.0s clamped dock)",
+    "hardware_gpu_status": "未测 (Chromium ANGLE SwiftShader CPU WebGL2 only)",
+    "human_visual_review_status": "待真人反馈 (Pending Human Visual Sign-off)"
+  },
+  "summary_gates": {
+    "inputs_audit_overall_pass": true,
+    "stage1_pass": true,
+    "stage2_pass": true,
+    "eval_overall_pass": true,
+    "clips_all_gates_passed": true,
+    "zero_leak_dispose_pass": true,
+    "review_page_links_verified": {
+      "total_links_checked": 30,
+      "unique_targets_verified": 28,
+      "broken_links": 0,
+      "external_links": 0,
+      "pass": true
+    },
+    "total_exp_h5b_files_hashed": 70,
+    "exchange_bundle_files_hashed": 29,
+    "total_exp_h5b_bytes": 28138368,
+    "partial_missing_inputs": []
+  },
+  "excluded_self": [
+    "exchange/elevator_h5b_v1/freeze.json",
+    "exchange/elevator_h5b_v1/freeze.json.sha256"
+  ],
+  "files": [
+    {
+      "rel_path": "HANDOFF.md",
+      "role": "experiment_h5b_handoff_guide_md",
+      "bytes": 8196,
+      "sha256": "30bf10628d655b8a538827c70de8ada5a934c4299f95b39048695f7a85112e88"
+    },
+    {
+      "rel_path": "REPORT.md",
+      "role": "experiment_h5b_final_report_md",
+      "bytes": 25242,
+      "sha256": "524e9b7a29c2113a0a4de5c68e081e94a4a2e9e2d1c870aa4ca931579de8b1d5"
+    },
+    {
+      "rel_path": "deliverables/boards/board_01_stage1_3frames_vs_h5_ref.png",
+      "role": "deliverable_visual_review_board_png",
+      "bytes": 909584,
+      "sha256": "b4f7c43772a916312d73d6b4422f52c5d0ca19f4f0728d7b4652738ad3711846"
+    },
+    {
+      "rel_path": "deliverables/boards/board_02_cut1_cut2_sameframe_and_true_vs_display.png",
+      "role": "deliverable_visual_review_board_png",
+      "bytes": 1213287,
+      "sha256": "6e981c6c3304f238ef983179fbb3a2c4c8c009ee26b0f908e8c4de3a992ad454"
+    },
+    {
+      "rel_path": "deliverables/boards/board_03_crossing_docking_and_decoupled_clock.png",
+      "role": "deliverable_visual_review_board_png",
+      "bytes": 2348465,
+      "sha256": "ab4f0e6e23f0c0ed34e5221af38901b137c85df0cacbf602c6ba96db3ef8aca9"
+    },
+    {
+      "rel_path": "deliverables/boards/board_04_loading_lifecycle_slownet_and_ce.png",
+      "role": "deliverable_visual_review_board_png",
+      "bytes": 1060347,
+      "sha256": "10f8d474f21cab6c9104bafbd3ea858ff46274dc4222a9ea613b3e31d3af7302"
+    },
+    {
+      "rel_path": "deliverables/clips/clip_manifest.json",
+      "role": "deliverable_clip_capture_and_pyav_manifest_json",
+      "bytes": 31640,
+      "sha256": "d4374863b0a7669473046fa699f44507d39180c1f6d14f5696042ed2b0adf954"
+    },
+    {
+      "rel_path": "deliverables/clips/h5b_cut1_cut2_relay_720p30.mp4",
+      "role": "deliverable_h264_verification_clip_mp4",
+      "bytes": 704054,
+      "sha256": "c09b9eb2efda5bd64bf61445ef998e215264bee7e65969211d3b059dbe573ffd"
+    },
+    {
+      "rel_path": "deliverables/clips/h5b_local_crossing_4p4_5p6_720p30.mp4",
+      "role": "deliverable_h264_verification_clip_mp4",
+      "bytes": 910461,
+      "sha256": "1d4882fce550b8ab6a8a94ef125a2a13a01135e0b8c3ef5cf132d84cf4cad19e"
+    },
+    {
+      "rel_path": "deliverables/clips/h5b_local_docking_7p8_10p0_720p30.mp4",
+      "role": "deliverable_h264_verification_clip_mp4",
+      "bytes": 757535,
+      "sha256": "0fb8f12c28968375394454fab8a59232b62762db684be3f6828f6d81b8d8331e"
+    },
+    {
+      "rel_path": "deliverables/frames/stage1_cut1_after_t2_start.png",
+      "role": "deliverable_h5b_live_capture_frame_png",
+      "bytes": 199239,
+      "sha256": "502b5484ca2b212cdc48aa54420da56f9ef6a182088a20e91fcd9bf55a9d5ebc"
+    },
+    {
+      "rel_path": "deliverables/frames/stage1_cut1_before_t1_end.png",
+      "role": "deliverable_h5b_live_capture_frame_png",
+      "bytes": 254132,
+      "sha256": "4ef639ea179c44bc74292703a2b9dace1dbdca79267df62d48eef78dca957c3d"
+    },
+    {
+      "rel_path": "deliverables/frames/stage1_cut2_after_t3_local1p0.png",
+      "role": "deliverable_h5b_live_capture_frame_png",
+      "bytes": 271256,
+      "sha256": "4626623a9be6e0183bd782ff4669cb79944cd75daf336aa40f9bcae4eb507255"
+    },
+    {
+      "rel_path": "deliverables/frames/stage1_cut2_before_t2_end.png",
+      "role": "deliverable_h5b_live_capture_frame_png",
+      "bytes": 226832,
+      "sha256": "83d50818ed5b557ef26198ab289591f6e7ae1811fbecafe319f9986c95458b07"
+    },
+    {
+      "rel_path": "deliverables/frames/stage1_t1_key_display.png",
+      "role": "deliverable_h5b_live_capture_frame_png",
+      "bytes": 173916,
+      "sha256": "eeebe1641f384fc02db1844d40d0e0c92d875aeb5617c828dc11c4ee00dffc8d"
+    },
+    {
+      "rel_path": "deliverables/frames/stage1_t1_key_true.png",
+      "role": "deliverable_h5b_live_capture_frame_png",
+      "bytes": 164576,
+      "sha256": "ab78536345c76f31ca37ac7ae4e1c8ff1c9124a0d8b12efaefdf99710a37cc8d"
+    },
+    {
+      "rel_path": "deliverables/frames/stage1_t2_key_display.png",
+      "role": "deliverable_h5b_live_capture_frame_png",
+      "bytes": 201317,
+      "sha256": "2a27554a79a576f83a713a4db9c70bde4f56b2002813442ea401d71da498ae78"
+    },
+    {
+      "rel_path": "deliverables/frames/stage1_t2_key_true.png",
+      "role": "deliverable_h5b_live_capture_frame_png",
+      "bytes": 199743,
+      "sha256": "b5de2fe19f10d6f83d634d2bf250ca240f7165e22194111fff9fd683df58ee32"
+    },
+    {
+      "rel_path": "deliverables/frames/stage1_t3_cross_t46.png",
+      "role": "deliverable_h5b_live_capture_frame_png",
+      "bytes": 767819,
+      "sha256": "0198a7cb47b3d0c7c4dd5d8d293e3afb98d8b233bcab76956b427ea64786d7b2"
+    },
+    {
+      "rel_path": "deliverables/frames/stage1_t3_cross_t48.png",
+      "role": "deliverable_h5b_live_capture_frame_png",
+      "bytes": 793802,
+      "sha256": "74b3ce3be2b0e94855c2d294136f4d4b972523103d1cd8ad8526a4db5b4af0b9"
+    },
+    {
+      "rel_path": "deliverables/frames/stage1_t3_dock_t96.png",
+      "role": "deliverable_h5b_live_capture_frame_png",
+      "bytes": 497893,
+      "sha256": "0398e0244a299d769db7304f182a4ce40d040b0e6ab0a1aadbb35a5a1486d69b"
+    },
+    {
+      "rel_path": "deliverables/frames/stage2_ce_h5b1_hijacked.png",
+      "role": "deliverable_h5b_live_capture_frame_png",
+      "bytes": 272070,
+      "sha256": "34b1308f992973820f5342c6f218f430878077928361bae9ff15b920978c94b1"
+    },
+    {
+      "rel_path": "deliverables/frames/stage2_midcross_after.png",
+      "role": "deliverable_h5b_live_capture_frame_png",
+      "bytes": 767819,
+      "sha256": "0198a7cb47b3d0c7c4dd5d8d293e3afb98d8b233bcab76956b427ea64786d7b2"
+    },
+    {
+      "rel_path": "deliverables/frames/stage2_midcross_before.png",
+      "role": "deliverable_h5b_live_capture_frame_png",
+      "bytes": 767819,
+      "sha256": "0198a7cb47b3d0c7c4dd5d8d293e3afb98d8b233bcab76956b427ea64786d7b2"
+    },
+    {
+      "rel_path": "deliverables/frames/stage2_slownet_holding_prev.png",
+      "role": "deliverable_h5b_live_capture_frame_png",
+      "bytes": 173916,
+      "sha256": "eeebe1641f384fc02db1844d40d0e0c92d875aeb5617c828dc11c4ee00dffc8d"
+    },
+    {
+      "rel_path": "deliverables/frames/stage2_slownet_landed_t2.png",
+      "role": "deliverable_h5b_live_capture_frame_png",
+      "bytes": 201317,
+      "sha256": "2a27554a79a576f83a713a4db9c70bde4f56b2002813442ea401d71da498ae78"
+    },
+    {
+      "rel_path": "deliverables/frames/stage2_ui_hud_h5b.png",
+      "role": "deliverable_h5b_live_capture_frame_png",
+      "bytes": 706266,
+      "sha256": "cd3a958e85d3cc323b9bcacb942ef00bdd76b464daa6b2bdfb051150121df2aa"
+    },
+    {
+      "rel_path": "deliverables/h5b_eval_report.json",
+      "role": "deliverable_stage2_qa_and_benchmark_report_json",
+      "bytes": 49431,
+      "sha256": "8301b481d25031c08d005361d51871c01f6682caf64e90605e50efda83be672d"
+    },
+    {
+      "rel_path": "deliverables/h5b_inputs_audit.json",
+      "role": "deliverable_upstream_inputs_and_math_audit_json",
+      "bytes": 44286,
+      "sha256": "9ce46adf0d9d8855c63c9d4e073c6889a8778beb59c88a58a87409932f3b4ba3"
+    },
+    {
+      "rel_path": "deliverables/h5b_stage1_report.json",
+      "role": "deliverable_stage1_alignment_report_json",
+      "bytes": 165539,
+      "sha256": "d3ab0891a1b0a4015a4638d9b87f08ebcd7d13dcce6276d2d0222580abdf62dd"
+    },
+    {
+      "rel_path": "exchange/elevator_h5b_v1/boards/board_01_stage1_3frames_vs_h5_ref.png",
+      "role": "frozen_visual_review_board_png",
+      "bytes": 909584,
+      "sha256": "b4f7c43772a916312d73d6b4422f52c5d0ca19f4f0728d7b4652738ad3711846"
+    },
+    {
+      "rel_path": "exchange/elevator_h5b_v1/boards/board_02_cut1_cut2_sameframe_and_true_vs_display.png",
+      "role": "frozen_visual_review_board_png",
+      "bytes": 1213287,
+      "sha256": "6e981c6c3304f238ef983179fbb3a2c4c8c009ee26b0f908e8c4de3a992ad454"
+    },
+    {
+      "rel_path": "exchange/elevator_h5b_v1/boards/board_03_crossing_docking_and_decoupled_clock.png",
+      "role": "frozen_visual_review_board_png",
+      "bytes": 2348465,
+      "sha256": "ab4f0e6e23f0c0ed34e5221af38901b137c85df0cacbf602c6ba96db3ef8aca9"
+    },
+    {
+      "rel_path": "exchange/elevator_h5b_v1/boards/board_04_loading_lifecycle_slownet_and_ce.png",
+      "role": "frozen_visual_review_board_png",
+      "bytes": 1060347,
+      "sha256": "10f8d474f21cab6c9104bafbd3ea858ff46274dc4222a9ea613b3e31d3af7302"
+    },
+    {
+      "rel_path": "exchange/elevator_h5b_v1/clips/clip_manifest.json",
+      "role": "frozen_clip_manifest_json",
+      "bytes": 31640,
+      "sha256": "d4374863b0a7669473046fa699f44507d39180c1f6d14f5696042ed2b0adf954"
+    },
+    {
+      "rel_path": "exchange/elevator_h5b_v1/clips/h5b_cut1_cut2_relay_720p30.mp4",
+      "role": "frozen_h264_verification_clip_mp4",
+      "bytes": 704054,
+      "sha256": "c09b9eb2efda5bd64bf61445ef998e215264bee7e65969211d3b059dbe573ffd"
+    },
+    {
+      "rel_path": "exchange/elevator_h5b_v1/clips/h5b_local_crossing_4p4_5p6_720p30.mp4",
+      "role": "frozen_h264_verification_clip_mp4",
+      "bytes": 910461,
+      "sha256": "1d4882fce550b8ab6a8a94ef125a2a13a01135e0b8c3ef5cf132d84cf4cad19e"
+    },
+    {
+      "rel_path": "exchange/elevator_h5b_v1/clips/h5b_local_docking_7p8_10p0_720p30.mp4",
+      "role": "frozen_h264_verification_clip_mp4",
+      "bytes": 757535,
+      "sha256": "0fb8f12c28968375394454fab8a59232b62762db684be3f6828f6d81b8d8331e"
+    },
+    {
+      "rel_path": "exchange/elevator_h5b_v1/frames/stage1_cut1_after_t2_start.png",
+      "role": "frozen_interactive_slider_keyframe_png",
+      "bytes": 199239,
+      "sha256": "502b5484ca2b212cdc48aa54420da56f9ef6a182088a20e91fcd9bf55a9d5ebc"
+    },
+    {
+      "rel_path": "exchange/elevator_h5b_v1/frames/stage1_cut1_before_t1_end.png",
+      "role": "frozen_interactive_slider_keyframe_png",
+      "bytes": 254132,
+      "sha256": "4ef639ea179c44bc74292703a2b9dace1dbdca79267df62d48eef78dca957c3d"
+    },
+    {
+      "rel_path": "exchange/elevator_h5b_v1/frames/stage1_cut2_after_t3_local1p0.png",
+      "role": "frozen_interactive_slider_keyframe_png",
+      "bytes": 271256,
+      "sha256": "4626623a9be6e0183bd782ff4669cb79944cd75daf336aa40f9bcae4eb507255"
+    },
+    {
+      "rel_path": "exchange/elevator_h5b_v1/frames/stage1_cut2_before_t2_end.png",
+      "role": "frozen_interactive_slider_keyframe_png",
+      "bytes": 226832,
+      "sha256": "83d50818ed5b557ef26198ab289591f6e7ae1811fbecafe319f9986c95458b07"
+    },
+    {
+      "rel_path": "exchange/elevator_h5b_v1/frames/stage1_t1_key_display.png",
+      "role": "frozen_interactive_slider_keyframe_png",
+      "bytes": 173916,
+      "sha256": "eeebe1641f384fc02db1844d40d0e0c92d875aeb5617c828dc11c4ee00dffc8d"
+    },
+    {
+      "rel_path": "exchange/elevator_h5b_v1/frames/stage1_t1_key_true.png",
+      "role": "frozen_interactive_slider_keyframe_png",
+      "bytes": 164576,
+      "sha256": "ab78536345c76f31ca37ac7ae4e1c8ff1c9124a0d8b12efaefdf99710a37cc8d"
+    },
+    {
+      "rel_path": "exchange/elevator_h5b_v1/frames/stage1_t2_key_display.png",
+      "role": "frozen_interactive_slider_keyframe_png",
+      "bytes": 201317,
+      "sha256": "2a27554a79a576f83a713a4db9c70bde4f56b2002813442ea401d71da498ae78"
+    },
+    {
+      "rel_path": "exchange/elevator_h5b_v1/frames/stage1_t2_key_true.png",
+      "role": "frozen_interactive_slider_keyframe_png",
+      "bytes": 199743,
+      "sha256": "b5de2fe19f10d6f83d634d2bf250ca240f7165e22194111fff9fd683df58ee32"
+    },
+    {
+      "rel_path": "exchange/elevator_h5b_v1/frames/stage1_t3_cross_t48.png",
+      "role": "frozen_interactive_slider_keyframe_png",
+      "bytes": 793802,
+      "sha256": "74b3ce3be2b0e94855c2d294136f4d4b972523103d1cd8ad8526a4db5b4af0b9"
+    },
+    {
+      "rel_path": "exchange/elevator_h5b_v1/frames/stage1_t3_dock_t96.png",
+      "role": "frozen_interactive_slider_keyframe_png",
+      "bytes": 497893,
+      "sha256": "0398e0244a299d769db7304f182a4ce40d040b0e6ab0a1aadbb35a5a1486d69b"
+    },
+    {
+      "rel_path": "exchange/elevator_h5b_v1/frames/stage2_ce_h5b1_hijacked.png",
+      "role": "frozen_interactive_slider_keyframe_png",
+      "bytes": 272070,
+      "sha256": "34b1308f992973820f5342c6f218f430878077928361bae9ff15b920978c94b1"
+    },
+    {
+      "rel_path": "exchange/elevator_h5b_v1/frames/stage2_slownet_holding_prev.png",
+      "role": "frozen_interactive_slider_keyframe_png",
+      "bytes": 173916,
+      "sha256": "eeebe1641f384fc02db1844d40d0e0c92d875aeb5617c828dc11c4ee00dffc8d"
+    },
+    {
+      "rel_path": "exchange/elevator_h5b_v1/frames/stage2_slownet_landed_t2.png",
+      "role": "frozen_interactive_slider_keyframe_png",
+      "bytes": 201317,
+      "sha256": "2a27554a79a576f83a713a4db9c70bde4f56b2002813442ea401d71da498ae78"
+    },
+    {
+      "rel_path": "exchange/elevator_h5b_v1/frames/stage2_ui_hud_h5b.png",
+      "role": "frozen_interactive_slider_keyframe_png",
+      "bytes": 706266,
+      "sha256": "cd3a958e85d3cc323b9bcacb942ef00bdd76b464daa6b2bdfb051150121df2aa"
+    },
+    {
+      "rel_path": "exchange/elevator_h5b_v1/reports/HANDOFF.md",
+      "role": "frozen_spec_report_or_doc",
+      "bytes": 8196,
+      "sha256": "30bf10628d655b8a538827c70de8ada5a934c4299f95b39048695f7a85112e88"
+    },
+    {
+      "rel_path": "exchange/elevator_h5b_v1/reports/REPORT.md",
+      "role": "frozen_spec_report_or_doc",
+      "bytes": 25242,
+      "sha256": "524e9b7a29c2113a0a4de5c68e081e94a4a2e9e2d1c870aa4ca931579de8b1d5"
+    },
+    {
+      "rel_path": "exchange/elevator_h5b_v1/reports/h5b_eval_report.json",
+      "role": "frozen_spec_report_or_doc",
+      "bytes": 49431,
+      "sha256": "8301b481d25031c08d005361d51871c01f6682caf64e90605e50efda83be672d"
+    },
+    {
+      "rel_path": "exchange/elevator_h5b_v1/reports/h5b_inputs_audit.json",
+      "role": "frozen_spec_report_or_doc",
+      "bytes": 44286,
+      "sha256": "9ce46adf0d9d8855c63c9d4e073c6889a8778beb59c88a58a87409932f3b4ba3"
+    },
+    {
+      "rel_path": "exchange/elevator_h5b_v1/reports/h5b_orbit_player_spec.json",
+      "role": "frozen_spec_report_or_doc",
+      "bytes": 28537,
+      "sha256": "1f7f4f52bc16e038dce5b155b3d2c13a513651e6a0e93b7be6ea234eb62ccad1"
+    },
+    {
+      "rel_path": "exchange/elevator_h5b_v1/reports/h5b_stage1_report.json",
+      "role": "frozen_spec_report_or_doc",
+      "bytes": 165539,
+      "sha256": "d3ab0891a1b0a4015a4638d9b87f08ebcd7d13dcce6276d2d0222580abdf62dd"
+    },
+    {
+      "rel_path": "exchange/elevator_h5b_v1/review_page.html",
+      "role": "standalone_offline_review_page_html",
+      "bytes": 44261,
+      "sha256": "be466402871c069f886672bfc6ff31b839364aa990e1a0268494ab9a868696b6"
+    },
+    {
+      "rel_path": "h5b_orbit_player_spec.json",
+      "role": "canonical_h5b_orbit_player_spec_json",
+      "bytes": 28537,
+      "sha256": "1f7f4f52bc16e038dce5b155b3d2c13a513651e6a0e93b7be6ea234eb62ccad1"
+    },
+    {
+      "rel_path": "tools/build_h5b_boards_and_freeze.py",
+      "role": "reproducible_audit_eval_capture_or_freeze_script_py",
+      "bytes": 172737,
+      "sha256": "607f06e3bb747aefe0452122b0a901f8aff51a2d8cea92a150903aec8b6b62d9"
+    },
+    {
+      "rel_path": "tools/capture_h5b_clips.py",
+      "role": "reproducible_audit_eval_capture_or_freeze_script_py",
+      "bytes": 49360,
+      "sha256": "c79284a8d032ea2299561db58904ab110ff1ecd7342ca467526953c8ceb528dd"
+    },
+    {
+      "rel_path": "tools/run_h5b_eval.py",
+      "role": "reproducible_audit_eval_capture_or_freeze_script_py",
+      "bytes": 125482,
+      "sha256": "61e8fcac1e8087b1fd75e98cf7ecd4f4e0ad8cd1f4a52d2bf5a2a8f540d329a8"
+    },
+    {
+      "rel_path": "tools/verify_h5b_inputs.py",
+      "role": "reproducible_audit_eval_capture_or_freeze_script_py",
+      "bytes": 49807,
+      "sha256": "5c14f3dab1bce1a8d9ec2a11f99babacc2c5a0bb8c8d058d55acfd24313922c9"
+    },
+    {
+      "rel_path": "web/index.html",
+      "role": "live_interactive_player_entry_html",
+      "bytes": 23524,
+      "sha256": "c0152d0e2819da0e0c12b528914c6478be1e2773acc00cb069a10257c06048e7"
+    },
+    {
+      "rel_path": "web/js/h5b_orbit_app.js",
+      "role": "h5b_realtime_player_javascript_module",
+      "bytes": 29712,
+      "sha256": "9c6142d511af1c81948d7564f7beed8df7b18d0a5886a9c16a065489393bcf32"
+    },
+    {
+      "rel_path": "web/js/h5b_orbit_math.js",
+      "role": "h5b_realtime_player_javascript_module",
+      "bytes": 26614,
+      "sha256": "1309fc9d4563506d5c75aef78ece821b1d68a5599fd182f2df4598d549d5ff02"
+    },
+    {
+      "rel_path": "web/js/h5b_orbit_player.js",
+      "role": "h5b_realtime_player_javascript_module",
+      "bytes": 90431,
+      "sha256": "c5ae688f13f6cf9dd40ad49f3b3b743d33bec4307fc62391693674b49c905ca0"
+    },
+    {
+      "rel_path": "web/serve.py",
+      "role": "multi_mount_static_server_with_fault_block_and_delay_py",
+      "bytes": 17894,
+      "sha256": "d3fe0e50522806e48b8ca412d05679ac82765f5323bcfc1cbe6af3c26a5d9410"
+    },
+    {
+      "rel_path": "web/shaders/planet_orbit_h5b.frag.glsl",
+      "role": "h5b_webgl2_glsl_shader",
+      "bytes": 19331,
+      "sha256": "4ba10ae0fce681fb5ecd60454be8b9a39d364b0dc5c6d5c0944d5adbce4d7ae3"
+    }
+  ]
+}

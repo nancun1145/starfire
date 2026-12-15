@@ -1,0 +1,6047 @@
+{
+  "schema_version": "1.0.0",
+  "experiment_id": "H5B_ORBIT_TO_RING_REALTIME_PLAYER",
+  "phase": "stage1",
+  "port": 8164,
+  "h4c_dir": "/home/antigravity/upstream_refs/h4c_c73b071/exp_elevator_h4c",
+  "h5_dir": "/home/antigravity/upstream_refs/h5_f2287c4/exp_elevator_h5",
+  "atmo_gain_override": null,
+  "elapsed_s": 54.24,
+  "stage1_pass": true,
+  "gates": {
+    "stage1_boot_minimal_141kb_0glb": true,
+    "all_11_frames_nonblack": true,
+    "horizon_convex_downward_all_full_arc_frames": true,
+    "tier1_key_honest_wing_unknown_and_disk_convex": true,
+    "sun_side_right_plus_x_consistent_all_tiers": true,
+    "cut2_horizon_apex_continuous_le_12px": true,
+    "cut2_vertical_axis_aligned_le_3px": true,
+    "tether_vertical_tilt_le_1p5deg_tier2_tier3": true,
+    "true_vs_display_no_tower_inflation": true,
+    "tier3_lazy_ring_auto_t1p0_unloaded_t48_active": true,
+    "zero_leak_dispose": true,
+    "zero_unexpected_errors": true
+  },
+  "environment": {
+    "timestamp_utc": "2026-12-15T13:24:48.769271+00:00",
+    "platform": "Linux-6.18.65-x86_64-with-glibc2.39",
+    "python_version": "3.12.16",
+    "playwright_version": "1.65.2",
+    "pillow_version": "13.0.0",
+    "user_agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
+    "webgl_renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "webgl_vendor": "Google Inc. (Google)",
+    "webgl_version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+    "backend_class": "software_webgl2_swiftshader_only",
+    "hardware_gpu_fps": null,
+    "hardware_gpu_fps_note": "\u672a\u6d4b",
+    "cold_boot_stage1_ms": 727.73
+  },
+  "boot_stage1_loading": {
+    "initialBootDownloadBytes": 141356,
+    "totalDownloadBytes": 141356,
+    "gpuHandles": {
+      "vaos": 1,
+      "baseVaos": 1,
+      "instancedVaos": 0,
+      "buffers": 0,
+      "rendererBuffers": 0,
+      "meshBuffers": 0,
+      "textures": 1,
+      "programs": 2,
+      "framebuffers": 0,
+      "renderbuffers": 0,
+      "totalHandles": 4,
+      "livePrototypes": 0,
+      "livePrototypeIds": [],
+      "totalGpuBytes": 2797601,
+      "prototypeGpuBytes": 0,
+      "sharedTextureVramBytes": 2797601,
+      "instanceVboBytes": 0,
+      "liveInstanceCount": 43,
+      "activeRafCount": 0,
+      "disposed": false,
+      "ringStructLoaded": false,
+      "ringStructVramBytes": 0,
+      "ringStructTexHandleId": 0,
+      "loadedStages": {
+        "tier1_global": true,
+        "tier2_approach": false,
+        "tier3_local": false,
+        "tier3_ring_struct": false
+      },
+      "activeTier": "tier1_global"
+    }
+  },
+  "final_loading_after_stage1": {
+    "totalDownloadBytes": 8320169,
+    "loadedStages": {
+      "tier1_global": true,
+      "tier2_approach": true,
+      "tier3_local": true,
+      "tier3_ring_struct": true
+    },
+    "gpuHandles": {
+      "vaos": 41,
+      "baseVaos": 21,
+      "instancedVaos": 20,
+      "buffers": 141,
+      "rendererBuffers": 1,
+      "meshBuffers": 140,
+      "textures": 100,
+      "programs": 9,
+      "framebuffers": 3,
+      "renderbuffers": 0,
+      "totalHandles": 294,
+      "livePrototypes": 7,
+      "livePrototypeIds": [
+        "cladding_bone_ceramic_v1",
+        "climber_body",
+        "climber_brake_pad",
+        "climber_roller_wheel",
+        "coupling_ring",
+        "standard_segment_core",
+        "tether_core"
+      ],
+      "totalGpuBytes": 90644564,
+      "prototypeGpuBytes": 75240072,
+      "sharedTextureVramBytes": 15384012,
+      "instanceVboBytes": 20480,
+      "liveInstanceCount": 43,
+      "activeRafCount": 0,
+      "disposed": false,
+      "ringStructLoaded": true,
+      "ringStructVramBytes": 5592405,
+      "ringStructTexHandleId": 1,
+      "loadedStages": {
+        "tier1_global": true,
+        "tier2_approach": true,
+        "tier3_local": true,
+        "tier3_ring_struct": true
+      },
+      "activeTier": "tier3_local"
+    }
+  },
+  "paired_vs_h5_reference": {
+    "t1_key_display": {
+      "h5_ref_file": "shot1_global_display_720p.png",
+      "h5b_live_file": "stage1_t1_key_display.png",
+      "h5_ref": {
+        "resolution": [
+          1280,
+          720
+        ],
+        "mean_luma": 6.65,
+        "multi_column_arc": {
+          "sampled_column_count": 25,
+          "central_arc": {
+            "total_columns": 8,
+            "valid_columns": 4,
+            "missing_columns": 4,
+            "status": "measured",
+            "y_median_px": 532.0,
+            "y_min_px": 517,
+            "y_max_px": 552,
+            "blue_edge_rgb": [
+              70.5,
+              126.0,
+              149.8
+            ],
+            "blue_edge_luma": 113.1
+          },
+          "left_wing_arc": {
+            "total_columns": 8,
+            "valid_columns": 0,
+            "missing_columns": 8,
+            "status": "unknown",
+            "y_median_px": null,
+            "y_min_px": null,
+            "y_max_px": null,
+            "blue_edge_rgb": null,
+            "blue_edge_luma": null
+          },
+          "right_wing_arc": {
+            "total_columns": 8,
+            "valid_columns": 0,
+            "missing_columns": 8,
+            "status": "unknown",
+            "y_median_px": null,
+            "y_min_px": null,
+            "y_max_px": null,
+            "blue_edge_rgb": null,
+            "blue_edge_luma": null
+          },
+          "convex_downward": "unknown_wing_out_of_frame",
+          "per_column": [
+            {
+              "x_pct": 5.0,
+              "x_px": 64,
+              "band": "left_wing_arc",
+              "status": "unknown",
+              "y_edge_px": null,
+              "blue_edge_rgb": null,
+              "blue_edge_luma": null
+            },
+            {
+              "x_pct": 9.714,
+              "x_px": 124,
+              "band": "left_wing_arc",
+              "status": "unknown",
+              "y_edge_px": null,
+              "blue_edge_rgb": null,
+              "blue_edge_luma": null
+            },
+            {
+              "x_pct": 14.429,
+              "x_px": 185,
+              "band": "left_wing_arc",
+              "status": "unknown",
+              "y_edge_px": null,
+              "blue_edge_rgb": null,
+              "blue_edge_luma": null
+            },
+            {
+              "x_pct": 19.143,
+              "x_px": 245,
+              "band": "left_wing_arc",
+              "status": "unknown",
+              "y_edge_px": null,
+              "blue_edge_rgb": null,
+              "blue_edge_luma": null
+            },
+            {
+              "x_pct": 23.857,
+              "x_px": 305,
+              "band": "left_wing_arc",
+              "status": "unknown",
+              "y_edge_px": null,
+              "blue_edge_rgb": null,
+              "blue_edge_luma": null
+            },
+            {
+              "x_pct": 28.571,
+              "x_px": 365,
+              "band": "left_wing_arc",
+              "status": "unknown",
+              "y_edge_px": null,
+              "blue_edge_rgb": null,
+              "blue_edge_luma": null
+            },
+            {
+              "x_pct": 33.286,
+              "x_px": 426,
+              "band": "left_wing_arc",
+              "status": "unknown",
+              "y_edge_px": null,
+              "blue_edge_rgb": null,
+              "blue_edge_luma": null
+            },
+            {
+              "x_pct": 38.0,
+              "x_px": 486,
+              "band": "left_wing_arc",
+              "status": "unknown",
+              "y_edge_px": null,
+              "blue_edge_rgb": null,
+              "blue_edge_luma": null
+            },
+            {
+              "x_pct": 40.0,
+              "x_px": 512,
+              "band": "central_arc",
+              "status": "unknown",
+              "y_edge_px": null,
+              "blue_edge_rgb": null,
+              "blue_edge_luma": null
+            },
+            {
+              "x_pct": 42.333,
+              "x_px": 541,
+              "band": "central_arc",
+              "status": "unknown",
+              "y_edge_px": null,
+              "blue_edge_rgb": null,
+              "blue_edge_luma": null
+            },
+            {
+              "x_pct": 44.667,
+              "x_px": 571,
+              "band": "central_arc",
+              "status": "measured",
+              "y_edge_px": 552,
+              "blue_edge_rgb": [
+                24.2,
+                41.2,
+                53.8
+              ],
+              "blue_edge_luma": 37.55
+            },
+            {
+              "x_pct": 47.0,
+              "x_px": 601,
+              "band": "central_arc",
+              "status": "measured",
+              "y_edge_px": 518,
+              "blue_edge_rgb": [
+                68.2,
+                100.0,
+                111.4
+              ],
+              "blue_edge_luma": 91.79
+            },
+            {
+              "x_pct": 50.0,
+              "x_px": 640,
+              "band": "center_axis_excluded",
+              "status": "excluded_central_tether_axis",
+              "y_edge_px": null,
+              "blue_edge_rgb": null,
+              "blue_edge_luma": null
+            },
+            {
+              "x_pct": 53.0,
+              "x_px": 678,
+              "band": "central_arc",
+              "status": "measured",
+              "y_edge_px": 517,
+              "blue_edge_rgb": [
+                79.4,
+                152.0,
+                188.2
+              ],
+              "blue_edge_luma": 134.42
+            },
+            {
+              "x_pct": 55.333,
+              "x_px": 708,
+              "band": "central_arc",
+              "status": "measured",
+              "y_edge_px": 546,
+              "blue_edge_rgb": [
+                72.8,
+                161.8,
+                212.0
+              ],
+              "blue_edge_luma": 140.91
+            },
+            {
+              "x_pct": 57.667,
+              "x_px": 738,
+              "band": "central_arc",
+              "status": "unknown",
+              "y_edge_px": null,
+              "blue_edge_rgb": null,
+              "blue_edge_luma": null
+            },
+            {
+              "x_pct": 60.0,
+              "x_px": 767,
+              "band": "central_arc",
+              "status": "unknown",
+              "y_edge_px": null,
+              "blue_edge_rgb": null,
+              "blue_edge_luma": null
+            },
+            {
+              "x_pct": 62.0,
+              "x_px": 793,
+              "band": "right_wing_arc",
+              "status": "unknown",
+              "y_edge_px": null,
+              "blue_edge_rgb": null,
+              "blue_edge_luma": null
+            },
+            {
+              "x_pct": 66.714,
+              "x_px": 853,
+              "band": "right_wing_arc",
+              "status": "unknown",
+              "y_edge_px": null,
+              "blue_edge_rgb": null,
+              "blue_edge_luma": null
+            },
+            {
+              "x_pct": 71.429,
+              "x_px": 914,
+              "band": "right_wing_arc",
+              "status": "unknown",
+              "y_edge_px": null,
+              "blue_edge_rgb": null,
+              "blue_edge_luma": null
+            },
+            {
+              "x_pct": 76.143,
+              "x_px": 974,
+              "band": "right_wing_arc",
+              "status": "unknown",
+              "y_edge_px": null,
+              "blue_edge_rgb": null,
+              "blue_edge_luma": null
+            },
+            {
+              "x_pct": 80.857,
+              "x_px": 1034,
+              "band": "right_wing_arc",
+              "status": "unknown",
+              "y_edge_px": null,
+              "blue_edge_rgb": null,
+              "blue_edge_luma": null
+            },
+            {
+              "x_pct": 85.571,
+              "x_px": 1094,
+              "band": "right_wing_arc",
+              "status": "unknown",
+              "y_edge_px": null,
+              "blue_edge_rgb": null,
+              "blue_edge_luma": null
+            },
+            {
+              "x_pct": 90.286,
+              "x_px": 1155,
+              "band": "right_wing_arc",
+              "status": "unknown",
+              "y_edge_px": null,
+              "blue_edge_rgb": null,
+              "blue_edge_luma": null
+            },
+            {
+              "x_pct": 95.0,
+              "x_px": 1215,
+              "band": "right_wing_arc",
+              "status": "unknown",
+              "y_edge_px": null,
+              "blue_edge_rgb": null,
+              "blue_edge_luma": null
+            }
+          ]
+        },
+        "planet_disk_scan": {
+          "detected": true,
+          "x_disk_left": 561,
+          "x_disk_right": 718,
+          "y_disk_top": 509,
+          "y_disk_bot": 671,
+          "disk_width_px": 158,
+          "disk_height_px": 163,
+          "disk_center_x_px": 639.5,
+          "disk_interior_arc": {
+            "left_y_px": 528.5,
+            "center_apex_y_px": 509.5,
+            "right_y_px": 527.0,
+            "convex_downward": true,
+            "samples": [
+              {
+                "disk_x_frac": 0.12,
+                "x_px": 580,
+                "y_edge_px": 536,
+                "blue_edge_luma": 53.34
+              },
+              {
+                "disk_x_frac": 0.22,
+                "x_px": 596,
+                "y_edge_px": 521,
+                "blue_edge_luma": 73.54
+              },
+              {
+                "disk_x_frac": 0.35,
+                "x_px": 616,
+                "y_edge_px": 511,
+                "blue_edge_luma": 95.32
+              },
+              {
+                "disk_x_frac": 0.44,
+                "x_px": 630,
+                "y_edge_px": 508,
+                "blue_edge_luma": 113.74
+              },
+              {
+                "disk_x_frac": 0.56,
+                "x_px": 649,
+                "y_edge_px": 508,
+                "blue_edge_luma": 135.59
+              },
+              {
+                "disk_x_frac": 0.65,
+                "x_px": 663,
+                "y_edge_px": 511,
+                "blue_edge_luma": 136.9
+              },
+              {
+                "disk_x_frac": 0.78,
+                "x_px": 683,
+                "y_edge_px": 520,
+                "blue_edge_luma": 128.18
+              },
+              {
+                "disk_x_frac": 0.88,
+                "x_px": 699,
+                "y_edge_px": 534,
+                "blue_edge_luma": 132.55
+              }
+            ]
+          },
+          "planet_sun_side": {
+            "left_mean_luma": 39.1,
+            "right_mean_luma": 90.15,
+            "right_minus_left": 51.04,
+            "sunlit_side": "RIGHT (+X)"
+          }
+        },
+        "tether_axis_x_px": 640.0
+      },
+      "h5b_live": {
+        "resolution": [
+          1280,
+          720
+        ],
+        "mean_luma": 6.74,
+        "multi_column_arc": {
+          "sampled_column_count": 25,
+          "central_arc": {
+            "total_columns": 8,
+            "valid_columns": 4,
+            "missing_columns": 4,
+            "status": "measured",
+            "y_median_px": 526.0,
+            "y_min_px": 512,
+            "y_max_px": 551,
+            "blue_edge_rgb": [
+              45.6,
+              85.0,
+              114.9
+            ],
+            "blue_edge_luma": 76.62
+          },
+          "left_wing_arc": {
+            "total_columns": 8,
+            "valid_columns": 0,
+            "missing_columns": 8,
+            "status": "unknown",
+            "y_median_px": null,
+            "y_min_px": null,
+            "y_max_px": null,
+            "blue_edge_rgb": null,
+            "blue_edge_luma": null
+          },
+          "right_wing_arc": {
+            "total_columns": 8,
+            "valid_columns": 0,
+            "missing_columns": 8,
+            "status": "unknown",
+            "y_median_px": null,
+            "y_min_px": null,
+            "y_max_px": null,
+            "blue_edge_rgb": null,
+            "blue_edge_luma": null
+          },
+          "convex_downward": "unknown_wing_out_of_frame",
+          "per_column": [
+            {
+              "x_pct": 5.0,
+              "x_px": 64,
+              "band": "left_wing_arc",
+              "status": "unknown",
+              "y_edge_px": null,
+              "blue_edge_rgb": null,
+              "blue_edge_luma": null
+            },
+            {
+              "x_pct": 9.714,
+              "x_px": 124,
+              "band": "left_wing_arc",
+              "status": "unknown",
+              "y_edge_px": null,
+              "blue_edge_rgb": null,
+              "blue_edge_luma": null
+            },
+            {
+              "x_pct": 14.429,
+              "x_px": 185,
+              "band": "left_wing_arc",
+              "status": "unknown",
+              "y_edge_px": null,
+              "blue_edge_rgb": null,
+              "blue_edge_luma": null
+            },
+            {
+              "x_pct": 19.143,
+              "x_px": 245,
+              "band": "left_wing_arc",
+              "status": "unknown",
+              "y_edge_px": null,
+              "blue_edge_rgb": null,
+              "blue_edge_luma": null
+            },
+            {
+              "x_pct": 23.857,
+              "x_px": 305,
+              "band": "left_wing_arc",
+              "status": "unknown",
+              "y_edge_px": null,
+              "blue_edge_rgb": null,
+              "blue_edge_luma": null
+            },
+            {
+              "x_pct": 28.571,
+              "x_px": 365,
+              "band": "left_wing_arc",
+              "status": "unknown",
+              "y_edge_px": null,
+              "blue_edge_rgb": null,
+              "blue_edge_luma": null
+            },
+            {
+              "x_pct": 33.286,
+              "x_px": 426,
+              "band": "left_wing_arc",
+              "status": "unknown",
+              "y_edge_px": null,
+              "blue_edge_rgb": null,
+              "blue_edge_luma": null
+            },
+            {
+              "x_pct": 38.0,
+              "x_px": 486,
+              "band": "left_wing_arc",
+              "status": "unknown",
+              "y_edge_px": null,
+              "blue_edge_rgb": null,
+              "blue_edge_luma": null
+            },
+            {
+              "x_pct": 40.0,
+              "x_px": 512,
+              "band": "central_arc",
+              "status": "unknown",
+              "y_edge_px": null,
+              "blue_edge_rgb": null,
+              "blue_edge_luma": null
+            },
+            {
+              "x_pct": 42.333,
+              "x_px": 541,
+              "band": "central_arc",
+              "status": "unknown",
+              "y_edge_px": null,
+              "blue_edge_rgb": null,
+              "blue_edge_luma": null
+            },
+            {
+              "x_pct": 44.667,
+              "x_px": 571,
+              "band": "central_arc",
+              "status": "measured",
+              "y_edge_px": 551,
+              "blue_edge_rgb": [
+                24.0,
+                41.0,
+                53.4
+              ],
+              "blue_edge_luma": 37.33
+            },
+            {
+              "x_pct": 47.0,
+              "x_px": 601,
+              "band": "central_arc",
+              "status": "measured",
+              "y_edge_px": 515,
+              "blue_edge_rgb": [
+                49.0,
+                88.0,
+                104.0
+              ],
+              "blue_edge_luma": 78.16
+            },
+            {
+              "x_pct": 50.0,
+              "x_px": 640,
+              "band": "center_axis_excluded",
+              "status": "excluded_central_tether_axis",
+              "y_edge_px": null,
+              "blue_edge_rgb": null,
+              "blue_edge_luma": null
+            },
+            {
+              "x_pct": 53.0,
+              "x_px": 678,
+              "band": "central_arc",
+              "status": "measured",
+              "y_edge_px": 512,
+              "blue_edge_rgb": [
+                75.6,
+                149.0,
+                186.6
+              ],
+              "blue_edge_luma": 131.34
+            },
+            {
+              "x_pct": 55.333,
+              "x_px": 708,
+              "band": "central_arc",
+              "status": "measured",
+              "y_edge_px": 537,
+              "blue_edge_rgb": [
+                42.2,
+                82.0,
+                125.8
+              ],
+              "blue_edge_luma": 75.09
+            },
+            {
+              "x_pct": 57.667,
+              "x_px": 738,
+              "band": "central_arc",
+              "status": "unknown",
+              "y_edge_px": null,
+              "blue_edge_rgb": null,
+              "blue_edge_luma": null
+            },
+            {
+              "x_pct": 60.0,
+              "x_px": 767,
+              "band": "central_arc",
+              "status": "unknown",
+              "y_edge_px": null,
+              "blue_edge_rgb": null,
+              "blue_edge_luma": null
+            },
+            {
+              "x_pct": 62.0,
+              "x_px": 793,
+              "band": "right_wing_arc",
+              "status": "unknown",
+              "y_edge_px": null,
+              "blue_edge_rgb": null,
+              "blue_edge_luma": null
+            },
+            {
+              "x_pct": 66.714,
+              "x_px": 853,
+              "band": "right_wing_arc",
+              "status": "unknown",
+              "y_edge_px": null,
+              "blue_edge_rgb": null,
+              "blue_edge_luma": null
+            },
+            {
+              "x_pct": 71.429,
+              "x_px": 914,
+              "band": "right_wing_arc",
+              "status": "unknown",
+              "y_edge_px": null,
+              "blue_edge_rgb": null,
+              "blue_edge_luma": null
+            },
+            {
+              "x_pct": 76.143,
+              "x_px": 974,
+              "band": "right_wing_arc",
+              "status": "unknown",
+              "y_edge_px": null,
+              "blue_edge_rgb": null,
+              "blue_edge_luma": null
+            },
+            {
+              "x_pct": 80.857,
+              "x_px": 1034,
+              "band": "right_wing_arc",
+              "status": "unknown",
+              "y_edge_px": null,
+              "blue_edge_rgb": null,
+              "blue_edge_luma": null
+            },
+            {
+              "x_pct": 85.571,
+              "x_px": 1094,
+              "band": "right_wing_arc",
+              "status": "unknown",
+              "y_edge_px": null,
+              "blue_edge_rgb": null,
+              "blue_edge_luma": null
+            },
+            {
+              "x_pct": 90.286,
+              "x_px": 1155,
+              "band": "right_wing_arc",
+              "status": "unknown",
+              "y_edge_px": null,
+              "blue_edge_rgb": null,
+              "blue_edge_luma": null
+            },
+            {
+              "x_pct": 95.0,
+              "x_px": 1215,
+              "band": "right_wing_arc",
+              "status": "unknown",
+              "y_edge_px": null,
+              "blue_edge_rgb": null,
+              "blue_edge_luma": null
+            }
+          ]
+        },
+        "planet_disk_scan": {
+          "detected": true,
+          "x_disk_left": 559,
+          "x_disk_right": 728,
+          "y_disk_top": 501,
+          "y_disk_bot": 677,
+          "disk_width_px": 170,
+          "disk_height_px": 177,
+          "disk_center_x_px": 643.5,
+          "disk_interior_arc": {
+            "left_y_px": 526.5,
+            "center_apex_y_px": 505.5,
+            "right_y_px": 528.5,
+            "convex_downward": true,
+            "samples": [
+              {
+                "disk_x_frac": 0.12,
+                "x_px": 579,
+                "y_edge_px": 535,
+                "blue_edge_luma": 49.2
+              },
+              {
+                "disk_x_frac": 0.22,
+                "x_px": 596,
+                "y_edge_px": 518,
+                "blue_edge_luma": 67.2
+              },
+              {
+                "disk_x_frac": 0.35,
+                "x_px": 618,
+                "y_edge_px": 507,
+                "blue_edge_luma": 95.83
+              },
+              {
+                "disk_x_frac": 0.44,
+                "x_px": 633,
+                "y_edge_px": 503,
+                "blue_edge_luma": 117.36
+              },
+              {
+                "disk_x_frac": 0.56,
+                "x_px": 654,
+                "y_edge_px": 504,
+                "blue_edge_luma": 132.48
+              },
+              {
+                "disk_x_frac": 0.65,
+                "x_px": 669,
+                "y_edge_px": 508,
+                "blue_edge_luma": 138.82
+              },
+              {
+                "disk_x_frac": 0.78,
+                "x_px": 691,
+                "y_edge_px": 520,
+                "blue_edge_luma": 104.18
+              },
+              {
+                "disk_x_frac": 0.88,
+                "x_px": 708,
+                "y_edge_px": 537,
+                "blue_edge_luma": 75.09
+              }
+            ]
+          },
+          "planet_sun_side": {
+            "left_mean_luma": 34.84,
+            "right_mean_luma": 81.27,
+            "right_minus_left": 46.43,
+            "sunlit_side": "RIGHT (+X)"
+          }
+        },
+        "tether_axis_x_px": 640.0
+      },
+      "h5b_vs_h5_deltas": {
+        "central_y_median_delta_px": -6.0,
+        "left_wing_y_median_delta_px": null,
+        "right_wing_y_median_delta_px": null,
+        "central_blue_edge_rgb_delta": [
+          -24.9,
+          -41.0,
+          -34.9
+        ],
+        "central_blue_edge_luma_delta": -36.48,
+        "convex_downward_ref": "unknown_wing_out_of_frame",
+        "convex_downward_live": "unknown_wing_out_of_frame",
+        "full_frame_diff": {
+          "width": 1280,
+          "height": 720,
+          "total_pixels": 921600,
+          "mae": 1.170514,
+          "max_rgb_diff": 195,
+          "diff_px_gt0": 787151,
+          "diff_px_gt2": 24046,
+          "diff_px_gt10": 11430,
+          "diff_px_gt20": 7090
+        },
+        "disk_width_delta_px": 12.0,
+        "disk_top_y_delta_px": -8.0,
+        "sunlit_side_ref": "RIGHT (+X)",
+        "sunlit_side_live": "RIGHT (+X)",
+        "sunlit_side_match": true
+      }
+    },
+    "cut1_before": {
+      "h5_ref_file": "cut_boundaries/cut1_before_s1_f083.png",
+      "h5b_live_file": "stage1_cut1_before_t1_end.png",
+      "h5_ref": {
+        "resolution": [
+          1280,
+          720
+        ],
+        "mean_luma": 11.4,
+        "multi_column_arc": {
+          "sampled_column_count": 25,
+          "central_arc": {
+            "total_columns": 8,
+            "valid_columns": 8,
+            "missing_columns": 0,
+            "status": "measured",
+            "y_median_px": 511.0,
+            "y_min_px": 500,
+            "y_max_px": 531,
+            "blue_edge_rgb": [
+              83.6,
+              160.0,
+              205.0
+            ],
+            "blue_edge_luma": 145.66
+          },
+          "left_wing_arc": {
+            "total_columns": 8,
+            "valid_columns": 2,
+            "missing_columns": 6,
+            "status": "measured",
+            "y_median_px": 577.5,
+            "y_min_px": 547,
+            "y_max_px": 608,
+            "blue_edge_rgb": [
+              49.6,
+              74.0,
+              85.7
+            ],
+            "blue_edge_luma": 68.04
+          },
+          "right_wing_arc": {
+            "total_columns": 8,
+            "valid_columns": 2,
+            "missing_columns": 6,
+            "status": "measured",
+            "y_median_px": 575.0,
+            "y_min_px": 546,
+            "y_max_px": 604,
+            "blue_edge_rgb": [
+              83.2,
+              165.0,
+              196.1
+            ],
+            "blue_edge_luma": 144.08
+          },
+          "convex_downward": true,
+          "per_column": [
+            {
+              "x_pct": 5.0,
+              "x_px": 64,
+              "band": "left_wing_arc",
+              "status": "unknown",
+              "y_edge_px": null,
+              "blue_edge_rgb": null,
+              "blue_edge_luma": null
+            },
+            {
+              "x_pct": 9.714,
+              "x_px": 124,
+              "band": "left_wing_arc",
+              "status": "unknown",
+              "y_edge_px": null,
+              "blue_edge_rgb": null,
+              "blue_edge_luma": null
+            },
+            {
+              "x_pct": 14.429,
+              "x_px": 185,
+              "band": "left_wing_arc",
+              "status": "unknown",
+              "y_edge_px": null,
+              "blue_edge_rgb": null,
+              "blue_edge_luma": null
+            },
+            {
+              "x_pct": 19.143,
+              "x_px": 245,
+              "band": "left_wing_arc",
+              "status": "unknown",
+              "y_edge_px": null,
+              "blue_edge_rgb": null,
+              "blue_edge_luma": null
+            },
+            {
+              "x_pct": 23.857,
+              "x_px": 305,
+              "band": "left_wing_arc",
+              "status": "unknown",
+              "y_edge_px": null,
+              "blue_edge_rgb": null,
+              "blue_edge_luma": null
+            },
+            {
+              "x_pct": 28.571,
+              "x_px": 365,
+              "band": "left_wing_arc",
+              "status": "unknown",
+              "y_edge_px": null,
+              "blue_edge_rgb": null,
+              "blue_edge_luma": null
+            },
+            {
+              "x_pct": 33.286,
+              "x_px": 426,
+              "band": "left_wing_arc",
+              "status": "measured",
+              "y_edge_px": 608,
+              "blue_edge_rgb": [
+                60.6,
+                73.8,
+                76.8
+              ],
+              "blue_edge_luma": 70.2
+            },
+            {
+              "x_pct": 38.0,
+              "x_px": 486,
+              "band": "left_wing_arc",
+              "status": "measured",
+              "y_edge_px": 547,
+              "blue_edge_rgb": [
+                38.6,
+                74.2,
+                94.6
+              ],
+              "blue_edge_luma": 65.88
+            },
+            {
+              "x_pct": 40.0,
+              "x_px": 512,
+              "band": "central_arc",
+              "status": "measured",
+              "y_edge_px": 531,
+              "blue_edge_rgb": [
+                75.2,
+                103.4,
+                111.0
+              ],
+              "blue_edge_luma": 95.83
+            },
+            {
+              "x_pct": 42.333,
+              "x_px": 541,
+              "band": "central_arc",
+              "status": "measured",
+              "y_edge_px": 516,
+              "blue_edge_rgb": [
+                93.8,
+                116.8,
+                124.2
+              ],
+              "blue_edge_luma": 110.77
+            },
+            {
+              "x_pct": 44.667,
+              "x_px": 571,
+              "band": "central_arc",
+              "status": "measured",
+              "y_edge_px": 506,
+              "blue_edge_rgb": [
+                126.6,
+                151.4,
+                157.2
+              ],
+              "blue_edge_luma": 144.65
+            },
+            {
+              "x_pct": 47.0,
+              "x_px": 601,
+              "band": "central_arc",
+              "status": "measured",
+              "y_edge_px": 500,
+              "blue_edge_rgb": [
+                82.8,
+                150.4,
+                186.8
+              ],
+              "blue_edge_luma": 134.34
+            },
+            {
+              "x_pct": 50.0,
+              "x_px": 640,
+              "band": "center_axis_excluded",
+              "status": "excluded_central_tether_axis",
+              "y_edge_px": null,
+              "blue_edge_rgb": null,
+              "blue_edge_luma": null
+            },
+            {
+              "x_pct": 53.0,
+              "x_px": 678,
+              "band": "central_arc",
+              "status": "measured",
+              "y_edge_px": 500,
+              "blue_edge_rgb": [
+                74.4,
+                168.6,
+                223.2
+              ],
+              "blue_edge_luma": 146.66
+            },
+            {
+              "x_pct": 55.333,
+              "x_px": 708,
+              "band": "central_arc",
+              "status": "measured",
+              "y_edge_px": 506,
+              "blue_edge_rgb": [
+                72.6,
+                173.4,
+                234.0
+              ],
+              "blue_edge_luma": 150.17
+            },
+            {
+              "x_pct": 57.667,
+              "x_px": 738,
+              "band": "central_arc",
+              "status": "measured",
+              "y_edge_px": 516,
+              "blue_edge_rgb": [
+                84.4,
+                192.8,
+                251.2
+              ],
+              "blue_edge_luma": 167.05
+            },
+            {
+              "x_pct": 60.0,
+              "x_px": 767,
+              "band": "central_arc",
+              "status": "measured",
+              "y_edge_px": 530,
+              "blue_edge_rgb": [
+                91.6,
+                182.4,
+                228.6
+              ],
+              "blue_edge_luma": 160.52
+            },
+            {
+              "x_pct": 62.0,
+              "x_px": 793,
+              "band": "right_wing_arc",
+              "status": "measured",
+              "y_edge_px": 546,
+              "blue_edge_rgb": [
+                83.8,
+                163.6,
+                194.4
+              ],
+              "blue_edge_luma": 143.25
+            },
+            {
+              "x_pct": 66.714,
+              "x_px": 853,
+              "band": "right_wing_arc",
+              "status": "measured",
+              "y_edge_px": 604,
+              "blue_edge_rgb": [
+                82.6,
+                166.4,
+                197.8
+              ],
+              "blue_edge_luma": 144.92
+            },
+            {
+              "x_pct": 71.429,
+              "x_px": 914,
+              "band": "right_wing_arc",
+              "status": "unknown",
+              "y_edge_px": null,
+              "blue_edge_rgb": null,
+              "blue_edge_luma": null
+            },
+            {
+              "x_pct": 76.143,
+              "x_px": 974,
+              "band": "right_wing_arc",
+              "status": "unknown",
+              "y_edge_px": null,
+              "blue_edge_rgb": null,
+              "blue_edge_luma": null
+            },
+            {
+              "x_pct": 80.857,
+              "x_px": 1034,
+              "band": "right_wing_arc",
+              "status": "unknown",
+              "y_edge_px": null,
+              "blue_edge_rgb": null,
+              "blue_edge_luma": null
+            },
+            {
+              "x_pct": 85.571,
+              "x_px": 1094,
+              "band": "right_wing_arc",
+              "status": "unknown",
+              "y_edge_px": null,
+              "blue_edge_rgb": null,
+              "blue_edge_luma": null
+            },
+            {
+              "x_pct": 90.286,
+              "x_px": 1155,
+              "band": "right_wing_arc",
+              "status": "unknown",
+              "y_edge_px": null,
+              "blue_edge_rgb": null,
+              "blue_edge_luma": null
+            },
+            {
+              "x_pct": 95.0,
+              "x_px": 1215,
+              "band": "right_wing_arc",
+              "status": "unknown",
+              "y_edge_px": null,
+              "blue_edge_rgb": null,
+              "blue_edge_luma": null
+            }
+          ]
+        },
+        "planet_disk_scan": {
+          "detected": true,
+          "x_disk_left": 371,
+          "x_disk_right": 908,
+          "y_disk_top": 497,
+          "y_disk_bot": 719,
+          "disk_width_px": 538,
+          "disk_height_px": 223,
+          "disk_center_x_px": 639.5,
+          "disk_interior_arc": {
+            "left_y_px": 570.0,
+            "center_apex_y_px": 504.5,
+            "right_y_px": 568.5,
+            "convex_downward": true,
+            "samples": [
+              {
+                "disk_x_frac": 0.12,
+                "x_px": 435,
+                "y_edge_px": 595,
+                "blue_edge_luma": 41.66
+              },
+              {
+                "disk_x_frac": 0.22,
+                "x_px": 489,
+                "y_edge_px": 545,
+                "blue_edge_luma": 70.57
+              },
+              {
+                "disk_x_frac": 0.35,
+                "x_px": 559,
+                "y_edge_px": 510,
+                "blue_edge_luma": 111.06
+              },
+              {
+                "disk_x_frac": 0.44,
+                "x_px": 607,
+                "y_edge_px": 499,
+                "blue_edge_luma": 118.21
+              },
+              {
+                "disk_x_frac": 0.56,
+                "x_px": 672,
+                "y_edge_px": 499,
+                "blue_edge_luma": 196.74
+              },
+              {
+                "disk_x_frac": 0.65,
+                "x_px": 720,
+                "y_edge_px": 510,
+                "blue_edge_luma": 162.23
+              },
+              {
+                "disk_x_frac": 0.78,
+                "x_px": 790,
+                "y_edge_px": 544,
+                "blue_edge_luma": 132.05
+              },
+              {
+                "disk_x_frac": 0.88,
+                "x_px": 844,
+                "y_edge_px": 593,
+                "blue_edge_luma": 166.71
+              }
+            ]
+          },
+          "planet_sun_side": {
+            "left_mean_luma": 38.33,
+            "right_mean_luma": 70.71,
+            "right_minus_left": 32.38,
+            "sunlit_side": "RIGHT (+X)"
+          }
+        },
+        "tether_axis_x_px": 640.0
+      },
+      "h5b_live": {
+        "resolution": [
+          1280,
+          720
+        ],
+        "mean_luma": 11.4,
+        "multi_column_arc": {
+          "sampled_column_count": 25,
+          "central_arc": {
+            "total_columns": 8,
+            "valid_columns": 8,
+            "missing_columns": 0,
+            "status": "measured",
+            "y_median_px": 506.0,
+            "y_min_px": 494,
+            "y_max_px": 527,
+            "blue_edge_rgb": [
+              71.6,
+              128.4,
+              175.5
+            ],
+            "blue_edge_luma": 115.22
+          },
+          "left_wing_arc": {
+            "total_columns": 8,
+            "valid_columns": 2,
+            "missing_columns": 6,
+            "status": "measured",
+            "y_median_px": 574.0,
+            "y_min_px": 544,
+            "y_max_px": 604,
+            "blue_edge_rgb": [
+              33.0,
+              57.5,
+              76.6
+            ],
+            "blue_edge_luma": 52.35
+          },
+          "right_wing_arc": {
+            "total_columns": 8,
+            "valid_columns": 3,
+            "missing_columns": 5,
+            "status": "measured",
+            "y_median_px": 593.0,
+            "y_min_px": 539,
+            "y_max_px": 706,
+            "blue_edge_rgb": [
+              40.6,
+              79.6,
+              122.2
+            ],
+            "blue_edge_luma": 72.8
+          },
+          "convex_downward": true,
+          "per_column": [
+            {
+              "x_pct": 5.0,
+              "x_px": 64,
+              "band": "left_wing_arc",
+              "status": "unknown",
+              "y_edge_px": null,
+              "blue_edge_rgb": null,
+              "blue_edge_luma": null
+            },
+            {
+              "x_pct": 9.714,
+              "x_px": 124,
+              "band": "left_wing_arc",
+              "status": "unknown",
+              "y_edge_px": null,
+              "blue_edge_rgb": null,
+              "blue_edge_luma": null
+            },
+            {
+              "x_pct": 14.429,
+              "x_px": 185,
+              "band": "left_wing_arc",
+              "status": "unknown",
+              "y_edge_px": null,
+              "blue_edge_rgb": null,
+              "blue_edge_luma": null
+            },
+            {
+              "x_pct": 19.143,
+              "x_px": 245,
+              "band": "left_wing_arc",
+              "status": "unknown",
+              "y_edge_px": null,
+              "blue_edge_rgb": null,
+              "blue_edge_luma": null
+            },
+            {
+              "x_pct": 23.857,
+              "x_px": 305,
+              "band": "left_wing_arc",
+              "status": "unknown",
+              "y_edge_px": null,
+              "blue_edge_rgb": null,
+              "blue_edge_luma": null
+            },
+            {
+              "x_pct": 28.571,
+              "x_px": 365,
+              "band": "left_wing_arc",
+              "status": "unknown",
+              "y_edge_px": null,
+              "blue_edge_rgb": null,
+              "blue_edge_luma": null
+            },
+            {
+              "x_pct": 33.286,
+              "x_px": 426,
+              "band": "left_wing_arc",
+              "status": "measured",
+              "y_edge_px": 604,
+              "blue_edge_rgb": [
+                25.6,
+                43.4,
+                61.2
+              ],
+              "blue_edge_luma": 40.11
+            },
+            {
+              "x_pct": 38.0,
+              "x_px": 486,
+              "band": "left_wing_arc",
+              "status": "measured",
+              "y_edge_px": 544,
+              "blue_edge_rgb": [
+                40.4,
+                71.6,
+                92.0
+              ],
+              "blue_edge_luma": 64.6
+            },
+            {
+              "x_pct": 40.0,
+              "x_px": 512,
+              "band": "central_arc",
+              "status": "measured",
+              "y_edge_px": 527,
+              "blue_edge_rgb": [
+                61.0,
+                89.8,
+                108.0
+              ],
+              "blue_edge_luma": 83.26
+            },
+            {
+              "x_pct": 42.333,
+              "x_px": 541,
+              "band": "central_arc",
+              "status": "measured",
+              "y_edge_px": 513,
+              "blue_edge_rgb": [
+                77.2,
+                104.0,
+                117.2
+              ],
+              "blue_edge_luma": 97.49
+            },
+            {
+              "x_pct": 44.667,
+              "x_px": 571,
+              "band": "central_arc",
+              "status": "measured",
+              "y_edge_px": 502,
+              "blue_edge_rgb": [
+                85.4,
+                117.8,
+                137.0
+              ],
+              "blue_edge_luma": 110.3
+            },
+            {
+              "x_pct": 47.0,
+              "x_px": 601,
+              "band": "central_arc",
+              "status": "measured",
+              "y_edge_px": 495,
+              "blue_edge_rgb": [
+                67.4,
+                136.8,
+                172.6
+              ],
+              "blue_edge_luma": 120.13
+            },
+            {
+              "x_pct": 50.0,
+              "x_px": 640,
+              "band": "center_axis_excluded",
+              "status": "excluded_central_tether_axis",
+              "y_edge_px": null,
+              "blue_edge_rgb": null,
+              "blue_edge_luma": null
+            },
+            {
+              "x_pct": 53.0,
+              "x_px": 678,
+              "band": "central_arc",
+              "status": "measured",
+              "y_edge_px": 494,
+              "blue_edge_rgb": [
+                93.4,
+                148.8,
+                181.0
+              ],
+              "blue_edge_luma": 135.91
+            },
+            {
+              "x_pct": 55.333,
+              "x_px": 708,
+              "band": "central_arc",
+              "status": "measured",
+              "y_edge_px": 500,
+              "blue_edge_rgb": [
+                75.8,
+                159.2,
+                218.0
+              ],
+              "blue_edge_luma": 140.97
+            },
+            {
+              "x_pct": 57.667,
+              "x_px": 738,
+              "band": "central_arc",
+              "status": "measured",
+              "y_edge_px": 510,
+              "blue_edge_rgb": [
+                67.0,
+                142.8,
+                206.4
+              ],
+              "blue_edge_luma": 127.39
+            },
+            {
+              "x_pct": 60.0,
+              "x_px": 767,
+              "band": "central_arc",
+              "status": "measured",
+              "y_edge_px": 523,
+              "blue_edge_rgb": [
+                59.8,
+                120.0,
+                178.4
+              ],
+              "blue_edge_luma": 108.66
+            },
+            {
+              "x_pct": 62.0,
+              "x_px": 793,
+              "band": "right_wing_arc",
+              "status": "measured",
+              "y_edge_px": 539,
+              "blue_edge_rgb": [
+                57.2,
+                111.4,
+                166.6
+              ],
+              "blue_edge_luma": 101.49
+            },
+            {
+              "x_pct": 66.714,
+              "x_px": 853,
+              "band": "right_wing_arc",
+              "status": "measured",
+              "y_edge_px": 593,
+              "blue_edge_rgb": [
+                40.6,
+                79.6,
+                122.2
+              ],
+              "blue_edge_luma": 72.8
+            },
+            {
+              "x_pct": 71.429,
+              "x_px": 914,
+              "band": "right_wing_arc",
+              "status": "measured",
+              "y_edge_px": 706,
+              "blue_edge_rgb": [
+                25.2,
+                49.8,
+                77.4
+              ],
+              "blue_edge_luma": 45.59
+            },
+            {
+              "x_pct": 76.143,
+              "x_px": 974,
+              "band": "right_wing_arc",
+              "status": "unknown",
+              "y_edge_px": null,
+              "blue_edge_rgb": null,
+              "blue_edge_luma": null
+            },
+            {
+              "x_pct": 80.857,
+              "x_px": 1034,
+              "band": "right_wing_arc",
+              "status": "unknown",
+              "y_edge_px": null,
+              "blue_edge_rgb": null,
+              "blue_edge_luma": null
+            },
+            {
+              "x_pct": 85.571,
+              "x_px": 1094,
+              "band": "right_wing_arc",
+              "status": "unknown",
+              "y_edge_px": null,
+              "blue_edge_rgb": null,
+              "blue_edge_luma": null
+            },
+            {
+              "x_pct": 90.286,
+              "x_px": 1155,
+              "band": "right_wing_arc",
+              "status": "unknown",
+              "y_edge_px": null,
+              "blue_edge_rgb": null,
+              "blue_edge_luma": null
+            },
+            {
+              "x_pct": 95.0,
+              "x_px": 1215,
+              "band": "right_wing_arc",
+              "status": "unknown",
+              "y_edge_px": null,
+              "blue_edge_rgb": null,
+              "blue_edge_luma": null
+            }
+          ]
+        },
+        "planet_disk_scan": {
+          "detected": true,
+          "x_disk_left": 367,
+          "x_disk_right": 921,
+          "y_disk_top": 489,
+          "y_disk_bot": 719,
+          "disk_width_px": 555,
+          "disk_height_px": 231,
+          "disk_center_x_px": 644.0,
+          "disk_interior_arc": {
+            "left_y_px": 568.5,
+            "center_apex_y_px": 499.5,
+            "right_y_px": 569.5,
+            "convex_downward": true,
+            "samples": [
+              {
+                "disk_x_frac": 0.12,
+                "x_px": 433,
+                "y_edge_px": 595,
+                "blue_edge_luma": 44.5
+              },
+              {
+                "disk_x_frac": 0.22,
+                "x_px": 489,
+                "y_edge_px": 542,
+                "blue_edge_luma": 62.68
+              },
+              {
+                "disk_x_frac": 0.35,
+                "x_px": 561,
+                "y_edge_px": 505,
+                "blue_edge_luma": 103.2
+              },
+              {
+                "disk_x_frac": 0.44,
+                "x_px": 611,
+                "y_edge_px": 494,
+                "blue_edge_luma": 126.6
+              },
+              {
+                "disk_x_frac": 0.56,
+                "x_px": 677,
+                "y_edge_px": 494,
+                "blue_edge_luma": 138.62
+              },
+              {
+                "disk_x_frac": 0.65,
+                "x_px": 727,
+                "y_edge_px": 506,
+                "blue_edge_luma": 129.25
+              },
+              {
+                "disk_x_frac": 0.78,
+                "x_px": 799,
+                "y_edge_px": 543,
+                "blue_edge_luma": 95.59
+              },
+              {
+                "disk_x_frac": 0.88,
+                "x_px": 855,
+                "y_edge_px": 596,
+                "blue_edge_luma": 76.51
+              }
+            ]
+          },
+          "planet_sun_side": {
+            "left_mean_luma": 33.28,
+            "right_mean_luma": 69.58,
+            "right_minus_left": 36.31,
+            "sunlit_side": "RIGHT (+X)"
+          }
+        },
+        "tether_axis_x_px": 640.0
+      },
+      "h5b_vs_h5_deltas": {
+        "central_y_median_delta_px": -5.0,
+        "left_wing_y_median_delta_px": -3.5,
+        "right_wing_y_median_delta_px": 18.0,
+        "central_blue_edge_rgb_delta": [
+          -12.0,
+          -31.6,
+          -29.5
+        ],
+        "central_blue_edge_luma_delta": -30.44,
+        "convex_downward_ref": true,
+        "convex_downward_live": true,
+        "full_frame_diff": {
+          "width": 1280,
+          "height": 720,
+          "total_pixels": 921600,
+          "mae": 1.980635,
+          "max_rgb_diff": 215,
+          "diff_px_gt0": 789819,
+          "diff_px_gt2": 57181,
+          "diff_px_gt10": 31833,
+          "diff_px_gt20": 21514
+        },
+        "disk_width_delta_px": 17.0,
+        "disk_top_y_delta_px": -8.0,
+        "sunlit_side_ref": "RIGHT (+X)",
+        "sunlit_side_live": "RIGHT (+X)",
+        "sunlit_side_match": true
+      }
+    },
+    "cut1_after": {
+      "h5_ref_file": "cut_boundaries/cut1_after_s2_f084.png",
+      "h5b_live_file": "stage1_cut1_after_t2_start.png",
+      "h5_ref": {
+        "resolution": [
+          1280,
+          720
+        ],
+        "mean_luma": 21.79,
+        "multi_column_arc": {
+          "sampled_column_count": 25,
+          "central_arc": {
+            "total_columns": 8,
+            "valid_columns": 8,
+            "missing_columns": 0,
+            "status": "measured",
+            "y_median_px": 541.5,
+            "y_min_px": 540,
+            "y_max_px": 544,
+            "blue_edge_rgb": [
+              53.7,
+              94.0,
+              129.0
+            ],
+            "blue_edge_luma": 85.94
+          },
+          "left_wing_arc": {
+            "total_columns": 8,
+            "valid_columns": 8,
+            "missing_columns": 0,
+            "status": "measured",
+            "y_median_px": 575.5,
+            "y_min_px": 546,
+            "y_max_px": 625,
+            "blue_edge_rgb": [
+              38.0,
+              73.6,
+              108.7
+            ],
+            "blue_edge_luma": 67.24
+          },
+          "right_wing_arc": {
+            "total_columns": 8,
+            "valid_columns": 8,
+            "missing_columns": 0,
+            "status": "measured",
+            "y_median_px": 575.0,
+            "y_min_px": 546,
+            "y_max_px": 625,
+            "blue_edge_rgb": [
+              92.1,
+              155.1,
+              211.4
+            ],
+            "blue_edge_luma": 142.69
+          },
+          "convex_downward": true,
+          "per_column": [
+            {
+              "x_pct": 5.0,
+              "x_px": 64,
+              "band": "left_wing_arc",
+              "status": "measured",
+              "y_edge_px": 625,
+              "blue_edge_rgb": [
+                43.6,
+                75.4,
+                103.6
+              ],
+              "blue_edge_luma": 69.11
+            },
+            {
+              "x_pct": 9.714,
+              "x_px": 124,
+              "band": "left_wing_arc",
+              "status": "measured",
+              "y_edge_px": 609,
+              "blue_edge_rgb": [
+                37.0,
+                71.2,
+                108.2
+              ],
+              "blue_edge_luma": 65.19
+            },
+            {
+              "x_pct": 14.429,
+              "x_px": 185,
+              "band": "left_wing_arc",
+              "status": "measured",
+              "y_edge_px": 594,
+              "blue_edge_rgb": [
+                43.0,
+                75.2,
+                103.2
+              ],
+              "blue_edge_luma": 68.76
+            },
+            {
+              "x_pct": 19.143,
+              "x_px": 245,
+              "band": "left_wing_arc",
+              "status": "measured",
+              "y_edge_px": 581,
+              "blue_edge_rgb": [
+                37.0,
+                71.6,
+                109.2
+              ],
+              "blue_edge_luma": 65.54
+            },
+            {
+              "x_pct": 23.857,
+              "x_px": 305,
+              "band": "left_wing_arc",
+              "status": "measured",
+              "y_edge_px": 570,
+              "blue_edge_rgb": [
+                37.4,
+                71.6,
+                107.0
+              ],
+              "blue_edge_luma": 65.41
+            },
+            {
+              "x_pct": 28.571,
+              "x_px": 365,
+              "band": "left_wing_arc",
+              "status": "measured",
+              "y_edge_px": 560,
+              "blue_edge_rgb": [
+                37.6,
+                72.8,
+                110.4
+              ],
+              "blue_edge_luma": 66.56
+            },
+            {
+              "x_pct": 33.286,
+              "x_px": 426,
+              "band": "left_wing_arc",
+              "status": "measured",
+              "y_edge_px": 552,
+              "blue_edge_rgb": [
+                38.4,
+                74.4,
+                112.0
+              ],
+              "blue_edge_luma": 67.92
+            },
+            {
+              "x_pct": 38.0,
+              "x_px": 486,
+              "band": "left_wing_arc",
+              "status": "measured",
+              "y_edge_px": 546,
+              "blue_edge_rgb": [
+                39.6,
+                76.6,
+                115.2
+              ],
+              "blue_edge_luma": 69.94
+            },
+            {
+              "x_pct": 40.0,
+              "x_px": 512,
+              "band": "central_arc",
+              "status": "measured",
+              "y_edge_px": 544,
+              "blue_edge_rgb": [
+                49.4,
+                85.6,
+                116.8
+              ],
+              "blue_edge_luma": 78.33
+            },
+            {
+              "x_pct": 42.333,
+              "x_px": 541,
+              "band": "central_arc",
+              "status": "measured",
+              "y_edge_px": 542,
+              "blue_edge_rgb": [
+                40.6,
+                78.6,
+                119.4
+              ],
+              "blue_edge_luma": 71.89
+            },
+            {
+              "x_pct": 44.667,
+              "x_px": 571,
+              "band": "central_arc",
+              "status": "measured",
+              "y_edge_px": 541,
+              "blue_edge_rgb": [
+                50.6,
+                88.6,
+                121.4
+              ],
+              "blue_edge_luma": 80.98
+            },
+            {
+              "x_pct": 47.0,
+              "x_px": 601,
+              "band": "central_arc",
+              "status": "measured",
+              "y_edge_px": 540,
+              "blue_edge_rgb": [
+                52.2,
+                90.8,
+                124.4
+              ],
+              "blue_edge_luma": 83.09
+            },
+            {
+              "x_pct": 50.0,
+              "x_px": 640,
+              "band": "center_axis_excluded",
+              "status": "excluded_central_tether_axis",
+              "y_edge_px": null,
+              "blue_edge_rgb": null,
+              "blue_edge_luma": null
+            },
+            {
+              "x_pct": 53.0,
+              "x_px": 678,
+              "band": "central_arc",
+              "status": "measured",
+              "y_edge_px": 540,
+              "blue_edge_rgb": [
+                55.2,
+                97.2,
+                133.6
+              ],
+              "blue_edge_luma": 88.79
+            },
+            {
+              "x_pct": 55.333,
+              "x_px": 708,
+              "band": "central_arc",
+              "status": "measured",
+              "y_edge_px": 541,
+              "blue_edge_rgb": [
+                56.2,
+                99.6,
+                137.4
+              ],
+              "blue_edge_luma": 90.93
+            },
+            {
+              "x_pct": 57.667,
+              "x_px": 738,
+              "band": "central_arc",
+              "status": "measured",
+              "y_edge_px": 542,
+              "blue_edge_rgb": [
+                57.4,
+                102.4,
+                141.8
+              ],
+              "blue_edge_luma": 93.44
+            },
+            {
+              "x_pct": 60.0,
+              "x_px": 767,
+              "band": "central_arc",
+              "status": "measured",
+              "y_edge_px": 544,
+              "blue_edge_rgb": [
+                58.4,
+                105.4,
+                146.4
+              ],
+              "blue_edge_luma": 96.02
+            },
+            {
+              "x_pct": 62.0,
+              "x_px": 793,
+              "band": "right_wing_arc",
+              "status": "measured",
+              "y_edge_px": 546,
+              "blue_edge_rgb": [
+                59.4,
+                107.8,
+                150.6
+              ],
+              "blue_edge_luma": 98.21
+            },
+            {
+              "x_pct": 66.714,
+              "x_px": 853,
+              "band": "right_wing_arc",
+              "status": "measured",
+              "y_edge_px": 552,
+              "blue_edge_rgb": [
+                62.4,
+                114.6,
+                161.4
+              ],
+              "blue_edge_luma": 104.33
+            },
+            {
+              "x_pct": 71.429,
+              "x_px": 914,
+              "band": "right_wing_arc",
+              "status": "measured",
+              "y_edge_px": 560,
+              "blue_edge_rgb": [
+                69.2,
+                125.4,
+                174.6
+              ],
+              "blue_edge_luma": 114.2
+            },
+            {
+              "x_pct": 76.143,
+              "x_px": 974,
+              "band": "right_wing_arc",
+              "status": "measured",
+              "y_edge_px": 569,
+              "blue_edge_rgb": [
+                80.0,
+                141.0,
+                195.0
+              ],
+              "blue_edge_luma": 128.92
+            },
+            {
+              "x_pct": 80.857,
+              "x_px": 1034,
+              "band": "right_wing_arc",
+              "status": "measured",
+              "y_edge_px": 581,
+              "blue_edge_rgb": [
+                104.2,
+                169.2,
+                227.8
+              ],
+              "blue_edge_luma": 156.45
+            },
+            {
+              "x_pct": 85.571,
+              "x_px": 1094,
+              "band": "right_wing_arc",
+              "status": "measured",
+              "y_edge_px": 594,
+              "blue_edge_rgb": [
+                120.6,
+                191.4,
+                254.0
+              ],
+              "blue_edge_luma": 177.37
+            },
+            {
+              "x_pct": 90.286,
+              "x_px": 1155,
+              "band": "right_wing_arc",
+              "status": "measured",
+              "y_edge_px": 609,
+              "blue_edge_rgb": [
+                122.4,
+                198.2,
+                255.0
+              ],
+              "blue_edge_luma": 182.01
+            },
+            {
+              "x_pct": 95.0,
+              "x_px": 1215,
+              "band": "right_wing_arc",
+              "status": "measured",
+              "y_edge_px": 625,
+              "blue_edge_rgb": [
+                117.6,
+                197.6,
+                255.0
+              ],
+              "blue_edge_luma": 180.22
+            }
+          ]
+        },
+        "tower_projection": {
+          "detected": true,
+          "y_top_px": 270,
+          "y_bot_px": 459,
+          "height_px": 190,
+          "center_x_px": 639.47,
+          "tether_vertical_tilt_deg": -0.115,
+          "tower_left_p92_luma": 43.26,
+          "tower_right_p92_luma": 201.6,
+          "right_minus_left": 158.34,
+          "sunlit_side": "RIGHT (+X)"
+        }
+      },
+      "h5b_live": {
+        "resolution": [
+          1280,
+          720
+        ],
+        "mean_luma": 21.15,
+        "multi_column_arc": {
+          "sampled_column_count": 25,
+          "central_arc": {
+            "total_columns": 8,
+            "valid_columns": 8,
+            "missing_columns": 0,
+            "status": "measured",
+            "y_median_px": 538.0,
+            "y_min_px": 536,
+            "y_max_px": 541,
+            "blue_edge_rgb": [
+              59.5,
+              98.8,
+              133.1
+            ],
+            "blue_edge_luma": 91.58
+          },
+          "left_wing_arc": {
+            "total_columns": 8,
+            "valid_columns": 8,
+            "missing_columns": 0,
+            "status": "measured",
+            "y_median_px": 573.0,
+            "y_min_px": 543,
+            "y_max_px": 622,
+            "blue_edge_rgb": [
+              44.2,
+              76.4,
+              105.0
+            ],
+            "blue_edge_luma": 70.03
+          },
+          "right_wing_arc": {
+            "total_columns": 8,
+            "valid_columns": 8,
+            "missing_columns": 0,
+            "status": "measured",
+            "y_median_px": 569.5,
+            "y_min_px": 542,
+            "y_max_px": 617,
+            "blue_edge_rgb": [
+              60.3,
+              111.0,
+              154.0
+            ],
+            "blue_edge_luma": 101.01
+          },
+          "convex_downward": true,
+          "per_column": [
+            {
+              "x_pct": 5.0,
+              "x_px": 64,
+              "band": "left_wing_arc",
+              "status": "measured",
+              "y_edge_px": 622,
+              "blue_edge_rgb": [
+                41.0,
+                72.6,
+                100.0
+              ],
+              "blue_edge_luma": 66.28
+            },
+            {
+              "x_pct": 9.714,
+              "x_px": 124,
+              "band": "left_wing_arc",
+              "status": "measured",
+              "y_edge_px": 606,
+              "blue_edge_rgb": [
+                40.8,
+                72.6,
+                100.0
+              ],
+              "blue_edge_luma": 66.22
+            },
+            {
+              "x_pct": 14.429,
+              "x_px": 185,
+              "band": "left_wing_arc",
+              "status": "measured",
+              "y_edge_px": 592,
+              "blue_edge_rgb": [
+                41.6,
+                73.6,
+                101.4
+              ],
+              "blue_edge_luma": 67.2
+            },
+            {
+              "x_pct": 19.143,
+              "x_px": 245,
+              "band": "left_wing_arc",
+              "status": "measured",
+              "y_edge_px": 579,
+              "blue_edge_rgb": [
+                42.4,
+                74.6,
+                102.8
+              ],
+              "blue_edge_luma": 68.19
+            },
+            {
+              "x_pct": 23.857,
+              "x_px": 305,
+              "band": "left_wing_arc",
+              "status": "measured",
+              "y_edge_px": 567,
+              "blue_edge_rgb": [
+                46.0,
+                78.2,
+                107.2
+              ],
+              "blue_edge_luma": 71.88
+            },
+            {
+              "x_pct": 28.571,
+              "x_px": 365,
+              "band": "left_wing_arc",
+              "status": "measured",
+              "y_edge_px": 558,
+              "blue_edge_rgb": [
+                54.0,
+                85.8,
+                116.4
+              ],
+              "blue_edge_luma": 79.78
+            },
+            {
+              "x_pct": 33.286,
+              "x_px": 426,
+              "band": "left_wing_arc",
+              "status": "measured",
+              "y_edge_px": 550,
+              "blue_edge_rgb": [
+                59.4,
+                91.6,
+                123.0
+              ],
+              "blue_edge_luma": 85.55
+            },
+            {
+              "x_pct": 38.0,
+              "x_px": 486,
+              "band": "left_wing_arc",
+              "status": "measured",
+              "y_edge_px": 543,
+              "blue_edge_rgb": [
+                62.2,
+                95.4,
+                128.0
+              ],
+              "blue_edge_luma": 89.19
+            },
+            {
+              "x_pct": 40.0,
+              "x_px": 512,
+              "band": "central_arc",
+              "status": "measured",
+              "y_edge_px": 541,
+              "blue_edge_rgb": [
+                64.0,
+                97.6,
+                130.6
+              ],
+              "blue_edge_luma": 91.32
+            },
+            {
+              "x_pct": 42.333,
+              "x_px": 541,
+              "band": "central_arc",
+              "status": "measured",
+              "y_edge_px": 539,
+              "blue_edge_rgb": [
+                64.4,
+                99.0,
+                132.6
+              ],
+              "blue_edge_luma": 92.48
+            },
+            {
+              "x_pct": 44.667,
+              "x_px": 571,
+              "band": "central_arc",
+              "status": "measured",
+              "y_edge_px": 538,
+              "blue_edge_rgb": [
+                63.6,
+                99.6,
+                133.6
+              ],
+              "blue_edge_luma": 92.71
+            },
+            {
+              "x_pct": 47.0,
+              "x_px": 601,
+              "band": "central_arc",
+              "status": "measured",
+              "y_edge_px": 537,
+              "blue_edge_rgb": [
+                60.4,
+                98.0,
+                132.0
+              ],
+              "blue_edge_luma": 90.63
+            },
+            {
+              "x_pct": 50.0,
+              "x_px": 640,
+              "band": "center_axis_excluded",
+              "status": "excluded_central_tether_axis",
+              "y_edge_px": null,
+              "blue_edge_rgb": null,
+              "blue_edge_luma": null
+            },
+            {
+              "x_pct": 53.0,
+              "x_px": 678,
+              "band": "central_arc",
+              "status": "measured",
+              "y_edge_px": 536,
+              "blue_edge_rgb": [
+                54.2,
+                95.4,
+                131.0
+              ],
+              "blue_edge_luma": 87.14
+            },
+            {
+              "x_pct": 55.333,
+              "x_px": 708,
+              "band": "central_arc",
+              "status": "measured",
+              "y_edge_px": 537,
+              "blue_edge_rgb": [
+                55.8,
+                98.6,
+                135.4
+              ],
+              "blue_edge_luma": 90.0
+            },
+            {
+              "x_pct": 57.667,
+              "x_px": 738,
+              "band": "central_arc",
+              "status": "measured",
+              "y_edge_px": 538,
+              "blue_edge_rgb": [
+                56.8,
+                100.6,
+                138.6
+              ],
+              "blue_edge_luma": 91.84
+            },
+            {
+              "x_pct": 60.0,
+              "x_px": 767,
+              "band": "central_arc",
+              "status": "measured",
+              "y_edge_px": 540,
+              "blue_edge_rgb": [
+                58.6,
+                104.2,
+                143.6
+              ],
+              "blue_edge_luma": 95.06
+            },
+            {
+              "x_pct": 62.0,
+              "x_px": 793,
+              "band": "right_wing_arc",
+              "status": "measured",
+              "y_edge_px": 542,
+              "blue_edge_rgb": [
+                59.6,
+                107.6,
+                148.6
+              ],
+              "blue_edge_luma": 97.92
+            },
+            {
+              "x_pct": 66.714,
+              "x_px": 853,
+              "band": "right_wing_arc",
+              "status": "measured",
+              "y_edge_px": 547,
+              "blue_edge_rgb": [
+                62.8,
+                114.4,
+                159.4
+              ],
+              "blue_edge_luma": 104.1
+            },
+            {
+              "x_pct": 71.429,
+              "x_px": 914,
+              "band": "right_wing_arc",
+              "status": "measured",
+              "y_edge_px": 555,
+              "blue_edge_rgb": [
+                65.8,
+                122.4,
+                171.8
+              ],
+              "blue_edge_luma": 111.11
+            },
+            {
+              "x_pct": 76.143,
+              "x_px": 974,
+              "band": "right_wing_arc",
+              "status": "measured",
+              "y_edge_px": 564,
+              "blue_edge_rgb": [
+                65.8,
+                124.6,
+                177.0
+              ],
+              "blue_edge_luma": 112.99
+            },
+            {
+              "x_pct": 80.857,
+              "x_px": 1034,
+              "band": "right_wing_arc",
+              "status": "measured",
+              "y_edge_px": 575,
+              "blue_edge_rgb": [
+                61.0,
+                117.4,
+                169.4
+              ],
+              "blue_edge_luma": 106.46
+            },
+            {
+              "x_pct": 85.571,
+              "x_px": 1094,
+              "band": "right_wing_arc",
+              "status": "measured",
+              "y_edge_px": 587,
+              "blue_edge_rgb": [
+                40.8,
+                79.2,
+                119.6
+              ],
+              "blue_edge_luma": 72.32
+            },
+            {
+              "x_pct": 90.286,
+              "x_px": 1155,
+              "band": "right_wing_arc",
+              "status": "measured",
+              "y_edge_px": 601,
+              "blue_edge_rgb": [
+                35.6,
+                69.8,
+                107.2
+              ],
+              "blue_edge_luma": 63.84
+            },
+            {
+              "x_pct": 95.0,
+              "x_px": 1215,
+              "band": "right_wing_arc",
+              "status": "measured",
+              "y_edge_px": 617,
+              "blue_edge_rgb": [
+                36.8,
+                72.2,
+                111.0
+              ],
+              "blue_edge_luma": 66.04
+            }
+          ]
+        },
+        "tower_projection": {
+          "detected": true,
+          "y_top_px": 270,
+          "y_bot_px": 459,
+          "height_px": 190,
+          "center_x_px": 639.38,
+          "tether_vertical_tilt_deg": -0.119,
+          "tower_left_p92_luma": 36.26,
+          "tower_right_p92_luma": 186.4,
+          "right_minus_left": 150.14,
+          "sunlit_side": "RIGHT (+X)"
+        }
+      },
+      "h5b_vs_h5_deltas": {
+        "central_y_median_delta_px": -3.5,
+        "left_wing_y_median_delta_px": -2.5,
+        "right_wing_y_median_delta_px": -5.5,
+        "central_blue_edge_rgb_delta": [
+          5.8,
+          4.8,
+          4.1
+        ],
+        "central_blue_edge_luma_delta": 5.64,
+        "convex_downward_ref": true,
+        "convex_downward_live": true,
+        "full_frame_diff": {
+          "width": 1280,
+          "height": 720,
+          "total_pixels": 921600,
+          "mae": 3.04617,
+          "max_rgb_diff": 204,
+          "diff_px_gt0": 809553,
+          "diff_px_gt2": 164604,
+          "diff_px_gt10": 74518,
+          "diff_px_gt20": 36421
+        },
+        "tower_y_top_delta_px": 0.0,
+        "tower_y_bot_delta_px": 0.0,
+        "tower_height_delta_px": 0.0,
+        "tower_center_x_delta_px": -0.09,
+        "sunlit_side_ref": "RIGHT (+X)",
+        "sunlit_side_live": "RIGHT (+X)",
+        "sunlit_side_match": true
+      }
+    },
+    "t2_key_display": {
+      "h5_ref_file": "shot2_mid_display_720p.png",
+      "h5b_live_file": "stage1_t2_key_display.png",
+      "h5_ref": {
+        "resolution": [
+          1280,
+          720
+        ],
+        "mean_luma": 21.91,
+        "multi_column_arc": {
+          "sampled_column_count": 25,
+          "central_arc": {
+            "total_columns": 8,
+            "valid_columns": 8,
+            "missing_columns": 0,
+            "status": "measured",
+            "y_median_px": 541.5,
+            "y_min_px": 540,
+            "y_max_px": 544,
+            "blue_edge_rgb": [
+              53.6,
+              94.0,
+              129.0
+            ],
+            "blue_edge_luma": 85.91
+          },
+          "left_wing_arc": {
+            "total_columns": 8,
+            "valid_columns": 8,
+            "missing_columns": 0,
+            "status": "measured",
+            "y_median_px": 575.5,
+            "y_min_px": 546,
+            "y_max_px": 625,
+            "blue_edge_rgb": [
+              37.5,
+              72.3,
+              109.0
+            ],
+            "blue_edge_luma": 66.15
+          },
+          "right_wing_arc": {
+            "total_columns": 8,
+            "valid_columns": 8,
+            "missing_columns": 0,
+            "status": "measured",
+            "y_median_px": 575.0,
+            "y_min_px": 546,
+            "y_max_px": 625,
+            "blue_edge_rgb": [
+              92.1,
+              155.0,
+              211.3
+            ],
+            "blue_edge_luma": 142.62
+          },
+          "convex_downward": true,
+          "per_column": [
+            {
+              "x_pct": 5.0,
+              "x_px": 64,
+              "band": "left_wing_arc",
+              "status": "measured",
+              "y_edge_px": 625,
+              "blue_edge_rgb": [
+                37.4,
+                71.8,
+                108.8
+              ],
+              "blue_edge_luma": 65.73
+            },
+            {
+              "x_pct": 9.714,
+              "x_px": 124,
+              "band": "left_wing_arc",
+              "status": "measured",
+              "y_edge_px": 609,
+              "blue_edge_rgb": [
+                36.8,
+                71.2,
+                108.2
+              ],
+              "blue_edge_luma": 65.13
+            },
+            {
+              "x_pct": 14.429,
+              "x_px": 185,
+              "band": "left_wing_arc",
+              "status": "measured",
+              "y_edge_px": 594,
+              "blue_edge_rgb": [
+                43.0,
+                75.2,
+                103.2
+              ],
+              "blue_edge_luma": 68.76
+            },
+            {
+              "x_pct": 19.143,
+              "x_px": 245,
+              "band": "left_wing_arc",
+              "status": "measured",
+              "y_edge_px": 581,
+              "blue_edge_rgb": [
+                37.0,
+                71.6,
+                109.2
+              ],
+              "blue_edge_luma": 65.54
+            },
+            {
+              "x_pct": 23.857,
+              "x_px": 305,
+              "band": "left_wing_arc",
+              "status": "measured",
+              "y_edge_px": 570,
+              "blue_edge_rgb": [
+                37.4,
+                71.6,
+                107.0
+              ],
+              "blue_edge_luma": 65.41
+            },
+            {
+              "x_pct": 28.571,
+              "x_px": 365,
+              "band": "left_wing_arc",
+              "status": "measured",
+              "y_edge_px": 560,
+              "blue_edge_rgb": [
+                37.6,
+                72.8,
+                110.4
+              ],
+              "blue_edge_luma": 66.56
+            },
+            {
+              "x_pct": 33.286,
+              "x_px": 426,
+              "band": "left_wing_arc",
+              "status": "measured",
+              "y_edge_px": 552,
+              "blue_edge_rgb": [
+                38.4,
+                74.4,
+                112.0
+              ],
+              "blue_edge_luma": 67.92
+            },
+            {
+              "x_pct": 38.0,
+              "x_px": 486,
+              "band": "left_wing_arc",
+              "status": "measured",
+              "y_edge_px": 546,
+              "blue_edge_rgb": [
+                39.6,
+                76.4,
+                115.2
+              ],
+              "blue_edge_luma": 69.82
+            },
+            {
+              "x_pct": 40.0,
+              "x_px": 512,
+              "band": "central_arc",
+              "status": "measured",
+              "y_edge_px": 544,
+              "blue_edge_rgb": [
+                49.4,
+                85.6,
+                116.8
+              ],
+              "blue_edge_luma": 78.33
+            },
+            {
+              "x_pct": 42.333,
+              "x_px": 541,
+              "band": "central_arc",
+              "status": "measured",
+              "y_edge_px": 542,
+              "blue_edge_rgb": [
+                40.6,
+                78.6,
+                119.4
+              ],
+              "blue_edge_luma": 71.89
+            },
+            {
+              "x_pct": 44.667,
+              "x_px": 571,
+              "band": "central_arc",
+              "status": "measured",
+              "y_edge_px": 541,
+              "blue_edge_rgb": [
+                50.6,
+                88.6,
+                121.4
+              ],
+              "blue_edge_luma": 80.98
+            },
+            {
+              "x_pct": 47.0,
+              "x_px": 601,
+              "band": "central_arc",
+              "status": "measured",
+              "y_edge_px": 540,
+              "blue_edge_rgb": [
+                52.2,
+                90.8,
+                124.4
+              ],
+              "blue_edge_luma": 83.09
+            },
+            {
+              "x_pct": 50.0,
+              "x_px": 640,
+              "band": "center_axis_excluded",
+              "status": "excluded_central_tether_axis",
+              "y_edge_px": null,
+              "blue_edge_rgb": null,
+              "blue_edge_luma": null
+            },
+            {
+              "x_pct": 53.0,
+              "x_px": 678,
+              "band": "central_arc",
+              "status": "measured",
+              "y_edge_px": 540,
+              "blue_edge_rgb": [
+                55.0,
+                97.2,
+                133.6
+              ],
+              "blue_edge_luma": 88.73
+            },
+            {
+              "x_pct": 55.333,
+              "x_px": 708,
+              "band": "central_arc",
+              "status": "measured",
+              "y_edge_px": 541,
+              "blue_edge_rgb": [
+                56.2,
+                99.6,
+                137.4
+              ],
+              "blue_edge_luma": 90.93
+            },
+            {
+              "x_pct": 57.667,
+              "x_px": 738,
+              "band": "central_arc",
+              "status": "measured",
+              "y_edge_px": 542,
+              "blue_edge_rgb": [
+                57.4,
+                102.4,
+                141.8
+              ],
+              "blue_edge_luma": 93.44
+            },
+            {
+              "x_pct": 60.0,
+              "x_px": 767,
+              "band": "central_arc",
+              "status": "measured",
+              "y_edge_px": 544,
+              "blue_edge_rgb": [
+                58.4,
+                105.4,
+                146.4
+              ],
+              "blue_edge_luma": 96.02
+            },
+            {
+              "x_pct": 62.0,
+              "x_px": 793,
+              "band": "right_wing_arc",
+              "status": "measured",
+              "y_edge_px": 546,
+              "blue_edge_rgb": [
+                59.4,
+                107.6,
+                150.6
+              ],
+              "blue_edge_luma": 98.09
+            },
+            {
+              "x_pct": 66.714,
+              "x_px": 853,
+              "band": "right_wing_arc",
+              "status": "measured",
+              "y_edge_px": 552,
+              "blue_edge_rgb": [
+                62.4,
+                114.6,
+                161.4
+              ],
+              "blue_edge_luma": 104.33
+            },
+            {
+              "x_pct": 71.429,
+              "x_px": 914,
+              "band": "right_wing_arc",
+              "status": "measured",
+              "y_edge_px": 560,
+              "blue_edge_rgb": [
+                69.2,
+                125.2,
+                174.6
+              ],
+              "blue_edge_luma": 114.09
+            },
+            {
+              "x_pct": 76.143,
+              "x_px": 974,
+              "band": "right_wing_arc",
+              "status": "measured",
+              "y_edge_px": 569,
+              "blue_edge_rgb": [
+                80.0,
+                140.8,
+                194.8
+              ],
+              "blue_edge_luma": 128.78
+            },
+            {
+              "x_pct": 80.857,
+              "x_px": 1034,
+              "band": "right_wing_arc",
+              "status": "measured",
+              "y_edge_px": 581,
+              "blue_edge_rgb": [
+                104.2,
+                169.2,
+                227.8
+              ],
+              "blue_edge_luma": 156.45
+            },
+            {
+              "x_pct": 85.571,
+              "x_px": 1094,
+              "band": "right_wing_arc",
+              "status": "measured",
+              "y_edge_px": 594,
+              "blue_edge_rgb": [
+                120.6,
+                191.4,
+                253.6
+              ],
+              "blue_edge_luma": 177.32
+            },
+            {
+              "x_pct": 90.286,
+              "x_px": 1155,
+              "band": "right_wing_arc",
+              "status": "measured",
+              "y_edge_px": 609,
+              "blue_edge_rgb": [
+                122.4,
+                198.2,
+                255.0
+              ],
+              "blue_edge_luma": 182.01
+            },
+            {
+              "x_pct": 95.0,
+              "x_px": 1215,
+              "band": "right_wing_arc",
+              "status": "measured",
+              "y_edge_px": 625,
+              "blue_edge_rgb": [
+                117.6,
+                197.6,
+                255.0
+              ],
+              "blue_edge_luma": 180.22
+            }
+          ]
+        },
+        "tower_projection": {
+          "detected": true,
+          "y_top_px": 236,
+          "y_bot_px": 483,
+          "height_px": 248,
+          "center_x_px": 639.42,
+          "tether_vertical_tilt_deg": -0.154,
+          "tower_left_p92_luma": 59.05,
+          "tower_right_p92_luma": 211.28,
+          "right_minus_left": 152.24,
+          "sunlit_side": "RIGHT (+X)"
+        }
+      },
+      "h5b_live": {
+        "resolution": [
+          1280,
+          720
+        ],
+        "mean_luma": 21.26,
+        "multi_column_arc": {
+          "sampled_column_count": 25,
+          "central_arc": {
+            "total_columns": 8,
+            "valid_columns": 8,
+            "missing_columns": 0,
+            "status": "measured",
+            "y_median_px": 538.0,
+            "y_min_px": 536,
+            "y_max_px": 541,
+            "blue_edge_rgb": [
+              59.5,
+              98.7,
+              133.0
+            ],
+            "blue_edge_luma": 91.51
+          },
+          "left_wing_arc": {
+            "total_columns": 8,
+            "valid_columns": 8,
+            "missing_columns": 0,
+            "status": "measured",
+            "y_median_px": 573.0,
+            "y_min_px": 543,
+            "y_max_px": 622,
+            "blue_edge_rgb": [
+              44.2,
+              76.3,
+              105.0
+            ],
+            "blue_edge_luma": 69.97
+          },
+          "right_wing_arc": {
+            "total_columns": 8,
+            "valid_columns": 8,
+            "missing_columns": 0,
+            "status": "measured",
+            "y_median_px": 569.5,
+            "y_min_px": 542,
+            "y_max_px": 617,
+            "blue_edge_rgb": [
+              60.0,
+              111.0,
+              153.9
+            ],
+            "blue_edge_luma": 101.0
+          },
+          "convex_downward": true,
+          "per_column": [
+            {
+              "x_pct": 5.0,
+              "x_px": 64,
+              "band": "left_wing_arc",
+              "status": "measured",
+              "y_edge_px": 622,
+              "blue_edge_rgb": [
+                41.0,
+                72.6,
+                100.0
+              ],
+              "blue_edge_luma": 66.28
+            },
+            {
+              "x_pct": 9.714,
+              "x_px": 124,
+              "band": "left_wing_arc",
+              "status": "measured",
+              "y_edge_px": 606,
+              "blue_edge_rgb": [
+                40.6,
+                72.6,
+                100.0
+              ],
+              "blue_edge_luma": 66.16
+            },
+            {
+              "x_pct": 14.429,
+              "x_px": 185,
+              "band": "left_wing_arc",
+              "status": "measured",
+              "y_edge_px": 592,
+              "blue_edge_rgb": [
+                41.6,
+                73.6,
+                101.4
+              ],
+              "blue_edge_luma": 67.2
+            },
+            {
+              "x_pct": 19.143,
+              "x_px": 245,
+              "band": "left_wing_arc",
+              "status": "measured",
+              "y_edge_px": 579,
+              "blue_edge_rgb": [
+                42.4,
+                74.6,
+                102.8
+              ],
+              "blue_edge_luma": 68.19
+            },
+            {
+              "x_pct": 23.857,
+              "x_px": 305,
+              "band": "left_wing_arc",
+              "status": "measured",
+              "y_edge_px": 567,
+              "blue_edge_rgb": [
+                46.0,
+                78.0,
+                107.2
+              ],
+              "blue_edge_luma": 71.76
+            },
+            {
+              "x_pct": 28.571,
+              "x_px": 365,
+              "band": "left_wing_arc",
+              "status": "measured",
+              "y_edge_px": 558,
+              "blue_edge_rgb": [
+                54.0,
+                85.8,
+                116.4
+              ],
+              "blue_edge_luma": 79.78
+            },
+            {
+              "x_pct": 33.286,
+              "x_px": 426,
+              "band": "left_wing_arc",
+              "status": "measured",
+              "y_edge_px": 550,
+              "blue_edge_rgb": [
+                59.0,
+                91.6,
+                123.0
+              ],
+              "blue_edge_luma": 85.43
+            },
+            {
+              "x_pct": 38.0,
+              "x_px": 486,
+              "band": "left_wing_arc",
+              "status": "measured",
+              "y_edge_px": 543,
+              "blue_edge_rgb": [
+                62.2,
+                95.2,
+                128.0
+              ],
+              "blue_edge_luma": 89.07
+            },
+            {
+              "x_pct": 40.0,
+              "x_px": 512,
+              "band": "central_arc",
+              "status": "measured",
+              "y_edge_px": 541,
+              "blue_edge_rgb": [
+                64.0,
+                97.4,
+                130.4
+              ],
+              "blue_edge_luma": 91.18
+            },
+            {
+              "x_pct": 42.333,
+              "x_px": 541,
+              "band": "central_arc",
+              "status": "measured",
+              "y_edge_px": 539,
+              "blue_edge_rgb": [
+                64.4,
+                98.8,
+                132.4
+              ],
+              "blue_edge_luma": 92.34
+            },
+            {
+              "x_pct": 44.667,
+              "x_px": 571,
+              "band": "central_arc",
+              "status": "measured",
+              "y_edge_px": 538,
+              "blue_edge_rgb": [
+                63.6,
+                99.6,
+                133.6
+              ],
+              "blue_edge_luma": 92.71
+            },
+            {
+              "x_pct": 47.0,
+              "x_px": 601,
+              "band": "central_arc",
+              "status": "measured",
+              "y_edge_px": 537,
+              "blue_edge_rgb": [
+                60.4,
+                97.6,
+                131.6
+              ],
+              "blue_edge_luma": 90.35
+            },
+            {
+              "x_pct": 50.0,
+              "x_px": 640,
+              "band": "center_axis_excluded",
+              "status": "excluded_central_tether_axis",
+              "y_edge_px": null,
+              "blue_edge_rgb": null,
+              "blue_edge_luma": null
+            },
+            {
+              "x_pct": 53.0,
+              "x_px": 678,
+              "band": "central_arc",
+              "status": "measured",
+              "y_edge_px": 536,
+              "blue_edge_rgb": [
+                54.2,
+                95.4,
+                131.0
+              ],
+              "blue_edge_luma": 87.14
+            },
+            {
+              "x_pct": 55.333,
+              "x_px": 708,
+              "band": "central_arc",
+              "status": "measured",
+              "y_edge_px": 537,
+              "blue_edge_rgb": [
+                55.8,
+                98.6,
+                135.4
+              ],
+              "blue_edge_luma": 90.0
+            },
+            {
+              "x_pct": 57.667,
+              "x_px": 738,
+              "band": "central_arc",
+              "status": "measured",
+              "y_edge_px": 538,
+              "blue_edge_rgb": [
+                56.8,
+                100.6,
+                138.6
+              ],
+              "blue_edge_luma": 91.84
+            },
+            {
+              "x_pct": 60.0,
+              "x_px": 767,
+              "band": "central_arc",
+              "status": "measured",
+              "y_edge_px": 540,
+              "blue_edge_rgb": [
+                58.6,
+                104.2,
+                143.6
+              ],
+              "blue_edge_luma": 95.06
+            },
+            {
+              "x_pct": 62.0,
+              "x_px": 793,
+              "band": "right_wing_arc",
+              "status": "measured",
+              "y_edge_px": 542,
+              "blue_edge_rgb": [
+                59.6,
+                107.6,
+                148.6
+              ],
+              "blue_edge_luma": 97.92
+            },
+            {
+              "x_pct": 66.714,
+              "x_px": 853,
+              "band": "right_wing_arc",
+              "status": "measured",
+              "y_edge_px": 547,
+              "blue_edge_rgb": [
+                62.8,
+                114.4,
+                159.2
+              ],
+              "blue_edge_luma": 104.08
+            },
+            {
+              "x_pct": 71.429,
+              "x_px": 914,
+              "band": "right_wing_arc",
+              "status": "measured",
+              "y_edge_px": 555,
+              "blue_edge_rgb": [
+                65.8,
+                122.4,
+                171.6
+              ],
+              "blue_edge_luma": 111.09
+            },
+            {
+              "x_pct": 76.143,
+              "x_px": 974,
+              "band": "right_wing_arc",
+              "status": "measured",
+              "y_edge_px": 564,
+              "blue_edge_rgb": [
+                65.2,
+                123.6,
+                176.0
+              ],
+              "blue_edge_luma": 112.11
+            },
+            {
+              "x_pct": 80.857,
+              "x_px": 1034,
+              "band": "right_wing_arc",
+              "status": "measured",
+              "y_edge_px": 575,
+              "blue_edge_rgb": [
+                60.4,
+                115.8,
+                167.4
+              ],
+              "blue_edge_luma": 105.12
+            },
+            {
+              "x_pct": 85.571,
+              "x_px": 1094,
+              "band": "right_wing_arc",
+              "status": "measured",
+              "y_edge_px": 587,
+              "blue_edge_rgb": [
+                40.2,
+                78.6,
+                118.6
+              ],
+              "blue_edge_luma": 71.68
+            },
+            {
+              "x_pct": 90.286,
+              "x_px": 1155,
+              "band": "right_wing_arc",
+              "status": "measured",
+              "y_edge_px": 601,
+              "blue_edge_rgb": [
+                35.6,
+                69.6,
+                107.0
+              ],
+              "blue_edge_luma": 63.7
+            },
+            {
+              "x_pct": 95.0,
+              "x_px": 1215,
+              "band": "right_wing_arc",
+              "status": "measured",
+              "y_edge_px": 617,
+              "blue_edge_rgb": [
+                36.8,
+                72.0,
+                110.6
+              ],
+              "blue_edge_luma": 65.88
+            }
+          ]
+        },
+        "tower_projection": {
+          "detected": true,
+          "y_top_px": 239,
+          "y_bot_px": 472,
+          "height_px": 234,
+          "center_x_px": 639.36,
+          "tether_vertical_tilt_deg": -0.112,
+          "tower_left_p92_luma": 49.41,
+          "tower_right_p92_luma": 233.99,
+          "right_minus_left": 184.58,
+          "sunlit_side": "RIGHT (+X)"
+        }
+      },
+      "h5b_vs_h5_deltas": {
+        "central_y_median_delta_px": -3.5,
+        "left_wing_y_median_delta_px": -2.5,
+        "right_wing_y_median_delta_px": -5.5,
+        "central_blue_edge_rgb_delta": [
+          5.9,
+          4.7,
+          4.0
+        ],
+        "central_blue_edge_luma_delta": 5.6,
+        "convex_downward_ref": true,
+        "convex_downward_live": true,
+        "full_frame_diff": {
+          "width": 1280,
+          "height": 720,
+          "total_pixels": 921600,
+          "mae": 3.083313,
+          "max_rgb_diff": 192,
+          "diff_px_gt0": 809877,
+          "diff_px_gt2": 166335,
+          "diff_px_gt10": 75785,
+          "diff_px_gt20": 37144
+        },
+        "tower_y_top_delta_px": 3.0,
+        "tower_y_bot_delta_px": -11.0,
+        "tower_height_delta_px": -14.0,
+        "tower_center_x_delta_px": -0.06,
+        "sunlit_side_ref": "RIGHT (+X)",
+        "sunlit_side_live": "RIGHT (+X)",
+        "sunlit_side_match": true
+      }
+    },
+    "cut2_before": {
+      "h5_ref_file": "cut_boundaries/cut2_before_s2_f155.png",
+      "h5b_live_file": "stage1_cut2_before_t2_end.png",
+      "h5_ref": {
+        "resolution": [
+          1280,
+          720
+        ],
+        "mean_luma": 22.82,
+        "multi_column_arc": {
+          "sampled_column_count": 25,
+          "central_arc": {
+            "total_columns": 8,
+            "valid_columns": 8,
+            "missing_columns": 0,
+            "status": "measured",
+            "y_median_px": 541.5,
+            "y_min_px": 540,
+            "y_max_px": 544,
+            "blue_edge_rgb": [
+              53.6,
+              94.0,
+              129.0
+            ],
+            "blue_edge_luma": 85.91
+          },
+          "left_wing_arc": {
+            "total_columns": 8,
+            "valid_columns": 8,
+            "missing_columns": 0,
+            "status": "measured",
+            "y_median_px": 575.5,
+            "y_min_px": 546,
+            "y_max_px": 625,
+            "blue_edge_rgb": [
+              41.2,
+              75.0,
+              105.7
+            ],
+            "blue_edge_luma": 68.56
+          },
+          "right_wing_arc": {
+            "total_columns": 8,
+            "valid_columns": 8,
+            "missing_columns": 0,
+            "status": "measured",
+            "y_median_px": 575.5,
+            "y_min_px": 546,
+            "y_max_px": 625,
+            "blue_edge_rgb": [
+              92.1,
+              155.1,
+              211.2
+            ],
+            "blue_edge_luma": 142.66
+          },
+          "convex_downward": true,
+          "per_column": [
+            {
+              "x_pct": 5.0,
+              "x_px": 64,
+              "band": "left_wing_arc",
+              "status": "measured",
+              "y_edge_px": 625,
+              "blue_edge_rgb": [
+                43.4,
+                75.4,
+                103.6
+              ],
+              "blue_edge_luma": 69.05
+            },
+            {
+              "x_pct": 9.714,
+              "x_px": 124,
+              "band": "left_wing_arc",
+              "status": "measured",
+              "y_edge_px": 609,
+              "blue_edge_rgb": [
+                42.8,
+                74.8,
+                102.8
+              ],
+              "blue_edge_luma": 68.42
+            },
+            {
+              "x_pct": 14.429,
+              "x_px": 185,
+              "band": "left_wing_arc",
+              "status": "measured",
+              "y_edge_px": 594,
+              "blue_edge_rgb": [
+                42.8,
+                75.2,
+                103.2
+              ],
+              "blue_edge_luma": 68.7
+            },
+            {
+              "x_pct": 19.143,
+              "x_px": 245,
+              "band": "left_wing_arc",
+              "status": "measured",
+              "y_edge_px": 581,
+              "blue_edge_rgb": [
+                43.0,
+                75.6,
+                104.0
+              ],
+              "blue_edge_luma": 69.09
+            },
+            {
+              "x_pct": 23.857,
+              "x_px": 305,
+              "band": "left_wing_arc",
+              "status": "measured",
+              "y_edge_px": 570,
+              "blue_edge_rgb": [
+                37.4,
+                71.8,
+                107.4
+              ],
+              "blue_edge_luma": 65.57
+            },
+            {
+              "x_pct": 28.571,
+              "x_px": 365,
+              "band": "left_wing_arc",
+              "status": "measured",
+              "y_edge_px": 560,
+              "blue_edge_rgb": [
+                37.6,
+                72.8,
+                110.6
+              ],
+              "blue_edge_luma": 66.58
+            },
+            {
+              "x_pct": 33.286,
+              "x_px": 426,
+              "band": "left_wing_arc",
+              "status": "measured",
+              "y_edge_px": 552,
+              "blue_edge_rgb": [
+                38.2,
+                74.4,
+                112.6
+              ],
+              "blue_edge_luma": 67.93
+            },
+            {
+              "x_pct": 38.0,
+              "x_px": 486,
+              "band": "left_wing_arc",
+              "status": "measured",
+              "y_edge_px": 546,
+              "blue_edge_rgb": [
+                39.6,
+                76.4,
+                115.2
+              ],
+              "blue_edge_luma": 69.82
+            },
+            {
+              "x_pct": 40.0,
+              "x_px": 512,
+              "band": "central_arc",
+              "status": "measured",
+              "y_edge_px": 544,
+              "blue_edge_rgb": [
+                40.0,
+                77.4,
+                116.8
+              ],
+              "blue_edge_luma": 70.71
+            },
+            {
+              "x_pct": 42.333,
+              "x_px": 541,
+              "band": "central_arc",
+              "status": "measured",
+              "y_edge_px": 542,
+              "blue_edge_rgb": [
+                40.4,
+                78.6,
+                119.8
+              ],
+              "blue_edge_luma": 71.88
+            },
+            {
+              "x_pct": 44.667,
+              "x_px": 571,
+              "band": "central_arc",
+              "status": "measured",
+              "y_edge_px": 541,
+              "blue_edge_rgb": [
+                50.6,
+                88.6,
+                121.4
+              ],
+              "blue_edge_luma": 80.98
+            },
+            {
+              "x_pct": 47.0,
+              "x_px": 601,
+              "band": "central_arc",
+              "status": "measured",
+              "y_edge_px": 540,
+              "blue_edge_rgb": [
+                52.2,
+                90.8,
+                124.4
+              ],
+              "blue_edge_luma": 83.09
+            },
+            {
+              "x_pct": 50.0,
+              "x_px": 640,
+              "band": "center_axis_excluded",
+              "status": "excluded_central_tether_axis",
+              "y_edge_px": null,
+              "blue_edge_rgb": null,
+              "blue_edge_luma": null
+            },
+            {
+              "x_pct": 53.0,
+              "x_px": 678,
+              "band": "central_arc",
+              "status": "measured",
+              "y_edge_px": 540,
+              "blue_edge_rgb": [
+                55.0,
+                97.2,
+                133.6
+              ],
+              "blue_edge_luma": 88.73
+            },
+            {
+              "x_pct": 55.333,
+              "x_px": 708,
+              "band": "central_arc",
+              "status": "measured",
+              "y_edge_px": 541,
+              "blue_edge_rgb": [
+                56.2,
+                99.6,
+                137.2
+              ],
+              "blue_edge_luma": 90.91
+            },
+            {
+              "x_pct": 57.667,
+              "x_px": 738,
+              "band": "central_arc",
+              "status": "measured",
+              "y_edge_px": 542,
+              "blue_edge_rgb": [
+                57.4,
+                102.4,
+                141.8
+              ],
+              "blue_edge_luma": 93.44
+            },
+            {
+              "x_pct": 60.0,
+              "x_px": 767,
+              "band": "central_arc",
+              "status": "measured",
+              "y_edge_px": 544,
+              "blue_edge_rgb": [
+                58.4,
+                105.4,
+                146.4
+              ],
+              "blue_edge_luma": 96.02
+            },
+            {
+              "x_pct": 62.0,
+              "x_px": 793,
+              "band": "right_wing_arc",
+              "status": "measured",
+              "y_edge_px": 546,
+              "blue_edge_rgb": [
+                59.4,
+                107.6,
+                150.6
+              ],
+              "blue_edge_luma": 98.09
+            },
+            {
+              "x_pct": 66.714,
+              "x_px": 853,
+              "band": "right_wing_arc",
+              "status": "measured",
+              "y_edge_px": 552,
+              "blue_edge_rgb": [
+                62.4,
+                114.6,
+                161.2
+              ],
+              "blue_edge_luma": 104.3
+            },
+            {
+              "x_pct": 71.429,
+              "x_px": 914,
+              "band": "right_wing_arc",
+              "status": "measured",
+              "y_edge_px": 560,
+              "blue_edge_rgb": [
+                69.4,
+                125.4,
+                174.6
+              ],
+              "blue_edge_luma": 114.26
+            },
+            {
+              "x_pct": 76.143,
+              "x_px": 974,
+              "band": "right_wing_arc",
+              "status": "measured",
+              "y_edge_px": 570,
+              "blue_edge_rgb": [
+                80.2,
+                141.0,
+                195.0
+              ],
+              "blue_edge_luma": 128.98
+            },
+            {
+              "x_pct": 80.857,
+              "x_px": 1034,
+              "band": "right_wing_arc",
+              "status": "measured",
+              "y_edge_px": 581,
+              "blue_edge_rgb": [
+                104.0,
+                169.2,
+                227.4
+              ],
+              "blue_edge_luma": 156.34
+            },
+            {
+              "x_pct": 85.571,
+              "x_px": 1094,
+              "band": "right_wing_arc",
+              "status": "measured",
+              "y_edge_px": 594,
+              "blue_edge_rgb": [
+                120.8,
+                191.4,
+                254.2
+              ],
+              "blue_edge_luma": 177.45
+            },
+            {
+              "x_pct": 90.286,
+              "x_px": 1155,
+              "band": "right_wing_arc",
+              "status": "measured",
+              "y_edge_px": 609,
+              "blue_edge_rgb": [
+                122.2,
+                197.8,
+                255.0
+              ],
+              "blue_edge_luma": 181.72
+            },
+            {
+              "x_pct": 95.0,
+              "x_px": 1215,
+              "band": "right_wing_arc",
+              "status": "measured",
+              "y_edge_px": 625,
+              "blue_edge_rgb": [
+                117.2,
+                197.4,
+                255.0
+              ],
+              "blue_edge_luma": 179.99
+            }
+          ]
+        },
+        "tower_projection": {
+          "detected": true,
+          "y_top_px": 80,
+          "y_bot_px": 594,
+          "height_px": 515,
+          "center_x_px": 639.52,
+          "tether_vertical_tilt_deg": -0.055,
+          "tower_left_p92_luma": 135.51,
+          "tower_right_p92_luma": 217.98,
+          "right_minus_left": 82.47,
+          "sunlit_side": "RIGHT (+X)"
+        }
+      },
+      "h5b_live": {
+        "resolution": [
+          1280,
+          720
+        ],
+        "mean_luma": 22.14,
+        "multi_column_arc": {
+          "sampled_column_count": 25,
+          "central_arc": {
+            "total_columns": 8,
+            "valid_columns": 8,
+            "missing_columns": 0,
+            "status": "measured",
+            "y_median_px": 538.0,
+            "y_min_px": 536,
+            "y_max_px": 541,
+            "blue_edge_rgb": [
+              59.4,
+              98.6,
+              132.8
+            ],
+            "blue_edge_luma": 91.45
+          },
+          "left_wing_arc": {
+            "total_columns": 8,
+            "valid_columns": 8,
+            "missing_columns": 0,
+            "status": "measured",
+            "y_median_px": 573.5,
+            "y_min_px": 543,
+            "y_max_px": 622,
+            "blue_edge_rgb": [
+              44.7,
+              76.8,
+              105.3
+            ],
+            "blue_edge_luma": 70.45
+          },
+          "right_wing_arc": {
+            "total_columns": 8,
+            "valid_columns": 8,
+            "missing_columns": 0,
+            "status": "measured",
+            "y_median_px": 569.5,
+            "y_min_px": 542,
+            "y_max_px": 617,
+            "blue_edge_rgb": [
+              59.4,
+              110.7,
+              153.9
+            ],
+            "blue_edge_luma": 100.62
+          },
+          "convex_downward": true,
+          "per_column": [
+            {
+              "x_pct": 5.0,
+              "x_px": 64,
+              "band": "left_wing_arc",
+              "status": "measured",
+              "y_edge_px": 622,
+              "blue_edge_rgb": [
+                41.0,
+                72.6,
+                100.0
+              ],
+              "blue_edge_luma": 66.28
+            },
+            {
+              "x_pct": 9.714,
+              "x_px": 124,
+              "band": "left_wing_arc",
+              "status": "measured",
+              "y_edge_px": 607,
+              "blue_edge_rgb": [
+                41.8,
+                73.8,
+                101.4
+              ],
+              "blue_edge_luma": 67.38
+            },
+            {
+              "x_pct": 14.429,
+              "x_px": 185,
+              "band": "left_wing_arc",
+              "status": "measured",
+              "y_edge_px": 592,
+              "blue_edge_rgb": [
+                41.6,
+                73.6,
+                101.2
+              ],
+              "blue_edge_luma": 67.18
+            },
+            {
+              "x_pct": 19.143,
+              "x_px": 245,
+              "band": "left_wing_arc",
+              "status": "measured",
+              "y_edge_px": 579,
+              "blue_edge_rgb": [
+                42.4,
+                74.6,
+                102.6
+              ],
+              "blue_edge_luma": 68.16
+            },
+            {
+              "x_pct": 23.857,
+              "x_px": 305,
+              "band": "left_wing_arc",
+              "status": "measured",
+              "y_edge_px": 568,
+              "blue_edge_rgb": [
+                47.0,
+                79.0,
+                108.0
+              ],
+              "blue_edge_luma": 72.74
+            },
+            {
+              "x_pct": 28.571,
+              "x_px": 365,
+              "band": "left_wing_arc",
+              "status": "measured",
+              "y_edge_px": 558,
+              "blue_edge_rgb": [
+                54.0,
+                85.6,
+                116.4
+              ],
+              "blue_edge_luma": 79.66
+            },
+            {
+              "x_pct": 33.286,
+              "x_px": 426,
+              "band": "left_wing_arc",
+              "status": "measured",
+              "y_edge_px": 550,
+              "blue_edge_rgb": [
+                59.0,
+                91.6,
+                123.0
+              ],
+              "blue_edge_luma": 85.43
+            },
+            {
+              "x_pct": 38.0,
+              "x_px": 486,
+              "band": "left_wing_arc",
+              "status": "measured",
+              "y_edge_px": 543,
+              "blue_edge_rgb": [
+                62.0,
+                95.2,
+                127.8
+              ],
+              "blue_edge_luma": 88.99
+            },
+            {
+              "x_pct": 40.0,
+              "x_px": 512,
+              "band": "central_arc",
+              "status": "measured",
+              "y_edge_px": 541,
+              "blue_edge_rgb": [
+                63.8,
+                97.4,
+                130.4
+              ],
+              "blue_edge_luma": 91.12
+            },
+            {
+              "x_pct": 42.333,
+              "x_px": 541,
+              "band": "central_arc",
+              "status": "measured",
+              "y_edge_px": 539,
+              "blue_edge_rgb": [
+                64.4,
+                98.6,
+                132.2
+              ],
+              "blue_edge_luma": 92.2
+            },
+            {
+              "x_pct": 44.667,
+              "x_px": 571,
+              "band": "central_arc",
+              "status": "measured",
+              "y_edge_px": 538,
+              "blue_edge_rgb": [
+                63.6,
+                99.6,
+                133.4
+              ],
+              "blue_edge_luma": 92.69
+            },
+            {
+              "x_pct": 47.0,
+              "x_px": 601,
+              "band": "central_arc",
+              "status": "measured",
+              "y_edge_px": 537,
+              "blue_edge_rgb": [
+                60.4,
+                97.4,
+                131.4
+              ],
+              "blue_edge_luma": 90.21
+            },
+            {
+              "x_pct": 50.0,
+              "x_px": 640,
+              "band": "center_axis_excluded",
+              "status": "excluded_central_tether_axis",
+              "y_edge_px": null,
+              "blue_edge_rgb": null,
+              "blue_edge_luma": null
+            },
+            {
+              "x_pct": 53.0,
+              "x_px": 678,
+              "band": "central_arc",
+              "status": "measured",
+              "y_edge_px": 536,
+              "blue_edge_rgb": [
+                54.0,
+                95.4,
+                130.8
+              ],
+              "blue_edge_luma": 87.06
+            },
+            {
+              "x_pct": 55.333,
+              "x_px": 708,
+              "band": "central_arc",
+              "status": "measured",
+              "y_edge_px": 537,
+              "blue_edge_rgb": [
+                55.8,
+                98.6,
+                135.4
+              ],
+              "blue_edge_luma": 90.0
+            },
+            {
+              "x_pct": 57.667,
+              "x_px": 738,
+              "band": "central_arc",
+              "status": "measured",
+              "y_edge_px": 538,
+              "blue_edge_rgb": [
+                56.6,
+                100.6,
+                138.6
+              ],
+              "blue_edge_luma": 91.78
+            },
+            {
+              "x_pct": 60.0,
+              "x_px": 767,
+              "band": "central_arc",
+              "status": "measured",
+              "y_edge_px": 540,
+              "blue_edge_rgb": [
+                58.4,
+                104.0,
+                143.6
+              ],
+              "blue_edge_luma": 94.88
+            },
+            {
+              "x_pct": 62.0,
+              "x_px": 793,
+              "band": "right_wing_arc",
+              "status": "measured",
+              "y_edge_px": 542,
+              "blue_edge_rgb": [
+                59.6,
+                107.4,
+                148.6
+              ],
+              "blue_edge_luma": 97.8
+            },
+            {
+              "x_pct": 66.714,
+              "x_px": 853,
+              "band": "right_wing_arc",
+              "status": "measured",
+              "y_edge_px": 547,
+              "blue_edge_rgb": [
+                62.6,
+                114.4,
+                159.2
+              ],
+              "blue_edge_luma": 104.02
+            },
+            {
+              "x_pct": 71.429,
+              "x_px": 914,
+              "band": "right_wing_arc",
+              "status": "measured",
+              "y_edge_px": 555,
+              "blue_edge_rgb": [
+                65.8,
+                122.4,
+                171.6
+              ],
+              "blue_edge_luma": 111.09
+            },
+            {
+              "x_pct": 76.143,
+              "x_px": 974,
+              "band": "right_wing_arc",
+              "status": "measured",
+              "y_edge_px": 564,
+              "blue_edge_rgb": [
+                64.6,
+                122.4,
+                174.4
+              ],
+              "blue_edge_luma": 111.05
+            },
+            {
+              "x_pct": 80.857,
+              "x_px": 1034,
+              "band": "right_wing_arc",
+              "status": "measured",
+              "y_edge_px": 575,
+              "blue_edge_rgb": [
+                59.2,
+                114.0,
+                165.0
+              ],
+              "blue_edge_luma": 103.43
+            },
+            {
+              "x_pct": 85.571,
+              "x_px": 1094,
+              "band": "right_wing_arc",
+              "status": "measured",
+              "y_edge_px": 587,
+              "blue_edge_rgb": [
+                39.8,
+                77.2,
+                117.4
+              ],
+              "blue_edge_luma": 70.6
+            },
+            {
+              "x_pct": 90.286,
+              "x_px": 1155,
+              "band": "right_wing_arc",
+              "status": "measured",
+              "y_edge_px": 601,
+              "blue_edge_rgb": [
+                35.6,
+                69.2,
+                106.6
+              ],
+              "blue_edge_luma": 63.42
+            },
+            {
+              "x_pct": 95.0,
+              "x_px": 1215,
+              "band": "right_wing_arc",
+              "status": "measured",
+              "y_edge_px": 617,
+              "blue_edge_rgb": [
+                36.6,
+                71.8,
+                110.2
+              ],
+              "blue_edge_luma": 65.65
+            }
+          ]
+        },
+        "tower_projection": {
+          "detected": true,
+          "y_top_px": 90,
+          "y_bot_px": 594,
+          "height_px": 505,
+          "center_x_px": 639.57,
+          "tether_vertical_tilt_deg": -0.064,
+          "tower_left_p92_luma": 103.18,
+          "tower_right_p92_luma": 237.1,
+          "right_minus_left": 133.92,
+          "sunlit_side": "RIGHT (+X)"
+        }
+      },
+      "h5b_vs_h5_deltas": {
+        "central_y_median_delta_px": -3.5,
+        "left_wing_y_median_delta_px": -2.0,
+        "right_wing_y_median_delta_px": -6.0,
+        "central_blue_edge_rgb_delta": [
+          5.8,
+          4.6,
+          3.8
+        ],
+        "central_blue_edge_luma_delta": 5.54,
+        "convex_downward_ref": true,
+        "convex_downward_live": true,
+        "full_frame_diff": {
+          "width": 1280,
+          "height": 720,
+          "total_pixels": 921600,
+          "mae": 3.22328,
+          "max_rgb_diff": 198,
+          "diff_px_gt0": 810749,
+          "diff_px_gt2": 172234,
+          "diff_px_gt10": 81380,
+          "diff_px_gt20": 40025
+        },
+        "tower_y_top_delta_px": 10.0,
+        "tower_y_bot_delta_px": 0.0,
+        "tower_height_delta_px": -10.0,
+        "tower_center_x_delta_px": 0.05,
+        "sunlit_side_ref": "RIGHT (+X)",
+        "sunlit_side_live": "RIGHT (+X)",
+        "sunlit_side_match": true
+      }
+    },
+    "cut2_after": {
+      "h5_ref_file": "cut_boundaries/cut2_after_s3_h4b_f156.png",
+      "h5b_live_file": "stage1_cut2_after_t3_local1p0.png",
+      "h5_ref": {
+        "resolution": [
+          1280,
+          720
+        ],
+        "mean_luma": 29.09,
+        "multi_column_arc": {
+          "sampled_column_count": 25,
+          "central_arc": {
+            "total_columns": 8,
+            "valid_columns": 8,
+            "missing_columns": 0,
+            "status": "measured",
+            "y_median_px": 540.0,
+            "y_min_px": 538,
+            "y_max_px": 546,
+            "blue_edge_rgb": [
+              27.0,
+              54.0,
+              83.2
+            ],
+            "blue_edge_luma": 49.25
+          },
+          "left_wing_arc": {
+            "total_columns": 8,
+            "valid_columns": 8,
+            "missing_columns": 0,
+            "status": "measured",
+            "y_median_px": 585.0,
+            "y_min_px": 550,
+            "y_max_px": 638,
+            "blue_edge_rgb": [
+              26.3,
+              52.7,
+              82.3
+            ],
+            "blue_edge_luma": 48.31
+          },
+          "right_wing_arc": {
+            "total_columns": 8,
+            "valid_columns": 8,
+            "missing_columns": 0,
+            "status": "measured",
+            "y_median_px": 560.0,
+            "y_min_px": 540,
+            "y_max_px": 600,
+            "blue_edge_rgb": [
+              25.9,
+              51.2,
+              81.0
+            ],
+            "blue_edge_luma": 47.28
+          },
+          "convex_downward": true,
+          "per_column": [
+            {
+              "x_pct": 5.0,
+              "x_px": 64,
+              "band": "left_wing_arc",
+              "status": "measured",
+              "y_edge_px": 638,
+              "blue_edge_rgb": [
+                25.2,
+                48.0,
+                75.6
+              ],
+              "blue_edge_luma": 44.33
+            },
+            {
+              "x_pct": 9.714,
+              "x_px": 124,
+              "band": "left_wing_arc",
+              "status": "measured",
+              "y_edge_px": 622,
+              "blue_edge_rgb": [
+                23.8,
+                50.8,
+                80.8
+              ],
+              "blue_edge_luma": 46.15
+            },
+            {
+              "x_pct": 14.429,
+              "x_px": 185,
+              "band": "left_wing_arc",
+              "status": "measured",
+              "y_edge_px": 606,
+              "blue_edge_rgb": [
+                26.2,
+                52.6,
+                80.8
+              ],
+              "blue_edge_luma": 47.92
+            },
+            {
+              "x_pct": 19.143,
+              "x_px": 245,
+              "band": "left_wing_arc",
+              "status": "measured",
+              "y_edge_px": 591,
+              "blue_edge_rgb": [
+                25.8,
+                51.0,
+                81.6
+              ],
+              "blue_edge_luma": 46.95
+            },
+            {
+              "x_pct": 23.857,
+              "x_px": 305,
+              "band": "left_wing_arc",
+              "status": "measured",
+              "y_edge_px": 579,
+              "blue_edge_rgb": [
+                26.4,
+                53.4,
+                83.0
+              ],
+              "blue_edge_luma": 48.7
+            },
+            {
+              "x_pct": 28.571,
+              "x_px": 365,
+              "band": "left_wing_arc",
+              "status": "measured",
+              "y_edge_px": 568,
+              "blue_edge_rgb": [
+                29.6,
+                53.6,
+                83.8
+              ],
+              "blue_edge_luma": 49.87
+            },
+            {
+              "x_pct": 33.286,
+              "x_px": 426,
+              "band": "left_wing_arc",
+              "status": "measured",
+              "y_edge_px": 558,
+              "blue_edge_rgb": [
+                28.8,
+                52.8,
+                83.0
+              ],
+              "blue_edge_luma": 49.07
+            },
+            {
+              "x_pct": 38.0,
+              "x_px": 486,
+              "band": "left_wing_arc",
+              "status": "measured",
+              "y_edge_px": 550,
+              "blue_edge_rgb": [
+                27.2,
+                54.2,
+                84.2
+              ],
+              "blue_edge_luma": 49.55
+            },
+            {
+              "x_pct": 40.0,
+              "x_px": 512,
+              "band": "central_arc",
+              "status": "measured",
+              "y_edge_px": 546,
+              "blue_edge_rgb": [
+                24.4,
+                50.2,
+                78.6
+              ],
+              "blue_edge_luma": 45.72
+            },
+            {
+              "x_pct": 42.333,
+              "x_px": 541,
+              "band": "central_arc",
+              "status": "measured",
+              "y_edge_px": 545,
+              "blue_edge_rgb": [
+                28.0,
+                54.0,
+                88.6
+              ],
+              "blue_edge_luma": 50.17
+            },
+            {
+              "x_pct": 44.667,
+              "x_px": 571,
+              "band": "central_arc",
+              "status": "measured",
+              "y_edge_px": 542,
+              "blue_edge_rgb": [
+                25.4,
+                52.4,
+                80.4
+              ],
+              "blue_edge_luma": 47.52
+            },
+            {
+              "x_pct": 47.0,
+              "x_px": 601,
+              "band": "central_arc",
+              "status": "measured",
+              "y_edge_px": 541,
+              "blue_edge_rgb": [
+                28.4,
+                56.4,
+                88.4
+              ],
+              "blue_edge_luma": 51.68
+            },
+            {
+              "x_pct": 50.0,
+              "x_px": 640,
+              "band": "center_axis_excluded",
+              "status": "excluded_central_tether_axis",
+              "y_edge_px": null,
+              "blue_edge_rgb": null,
+              "blue_edge_luma": null
+            },
+            {
+              "x_pct": 53.0,
+              "x_px": 678,
+              "band": "central_arc",
+              "status": "measured",
+              "y_edge_px": 538,
+              "blue_edge_rgb": [
+                27.0,
+                54.0,
+                84.0
+              ],
+              "blue_edge_luma": 49.35
+            },
+            {
+              "x_pct": 55.333,
+              "x_px": 708,
+              "band": "central_arc",
+              "status": "measured",
+              "y_edge_px": 538,
+              "blue_edge_rgb": [
+                27.0,
+                54.0,
+                82.4
+              ],
+              "blue_edge_luma": 49.16
+            },
+            {
+              "x_pct": 57.667,
+              "x_px": 738,
+              "band": "central_arc",
+              "status": "measured",
+              "y_edge_px": 538,
+              "blue_edge_rgb": [
+                25.4,
+                52.4,
+                80.4
+              ],
+              "blue_edge_luma": 47.52
+            },
+            {
+              "x_pct": 60.0,
+              "x_px": 767,
+              "band": "central_arc",
+              "status": "measured",
+              "y_edge_px": 539,
+              "blue_edge_rgb": [
+                27.0,
+                55.0,
+                87.0
+              ],
+              "blue_edge_luma": 50.28
+            },
+            {
+              "x_pct": 62.0,
+              "x_px": 793,
+              "band": "right_wing_arc",
+              "status": "measured",
+              "y_edge_px": 540,
+              "blue_edge_rgb": [
+                27.0,
+                54.4,
+                82.2
+              ],
+              "blue_edge_luma": 49.38
+            },
+            {
+              "x_pct": 66.714,
+              "x_px": 853,
+              "band": "right_wing_arc",
+              "status": "measured",
+              "y_edge_px": 543,
+              "blue_edge_rgb": [
+                25.8,
+                51.6,
+                82.0
+              ],
+              "blue_edge_luma": 47.35
+            },
+            {
+              "x_pct": 71.429,
+              "x_px": 914,
+              "band": "right_wing_arc",
+              "status": "measured",
+              "y_edge_px": 549,
+              "blue_edge_rgb": [
+                26.0,
+                54.0,
+                86.0
+              ],
+              "blue_edge_luma": 49.28
+            },
+            {
+              "x_pct": 76.143,
+              "x_px": 974,
+              "band": "right_wing_arc",
+              "status": "measured",
+              "y_edge_px": 556,
+              "blue_edge_rgb": [
+                24.4,
+                53.0,
+                81.8
+              ],
+              "blue_edge_luma": 47.73
+            },
+            {
+              "x_pct": 80.857,
+              "x_px": 1034,
+              "band": "right_wing_arc",
+              "status": "measured",
+              "y_edge_px": 564,
+              "blue_edge_rgb": [
+                25.4,
+                49.4,
+                78.4
+              ],
+              "blue_edge_luma": 45.53
+            },
+            {
+              "x_pct": 85.571,
+              "x_px": 1094,
+              "band": "right_wing_arc",
+              "status": "measured",
+              "y_edge_px": 574,
+              "blue_edge_rgb": [
+                25.6,
+                49.4,
+                78.8
+              ],
+              "blue_edge_luma": 45.64
+            },
+            {
+              "x_pct": 90.286,
+              "x_px": 1155,
+              "band": "right_wing_arc",
+              "status": "measured",
+              "y_edge_px": 586,
+              "blue_edge_rgb": [
+                26.0,
+                49.0,
+                76.0
+              ],
+              "blue_edge_luma": 45.2
+            },
+            {
+              "x_pct": 95.0,
+              "x_px": 1215,
+              "band": "right_wing_arc",
+              "status": "measured",
+              "y_edge_px": 600,
+              "blue_edge_rgb": [
+                27.6,
+                50.8,
+                80.2
+              ],
+              "blue_edge_luma": 47.21
+            }
+          ]
+        },
+        "tower_projection": {
+          "detected": true,
+          "y_top_px": 77,
+          "y_bot_px": 637,
+          "height_px": 561,
+          "center_x_px": 639.69,
+          "tether_vertical_tilt_deg": 0.036,
+          "tower_left_p92_luma": 108.57,
+          "tower_right_p92_luma": 235.66,
+          "right_minus_left": 127.09,
+          "sunlit_side": "RIGHT (+X)"
+        }
+      },
+      "h5b_live": {
+        "resolution": [
+          1280,
+          720
+        ],
+        "mean_luma": 30.76,
+        "multi_column_arc": {
+          "sampled_column_count": 25,
+          "central_arc": {
+            "total_columns": 8,
+            "valid_columns": 8,
+            "missing_columns": 0,
+            "status": "measured",
+            "y_median_px": 539.0,
+            "y_min_px": 537,
+            "y_max_px": 546,
+            "blue_edge_rgb": [
+              26.9,
+              52.6,
+              81.8
+            ],
+            "blue_edge_luma": 48.25
+          },
+          "left_wing_arc": {
+            "total_columns": 8,
+            "valid_columns": 8,
+            "missing_columns": 0,
+            "status": "measured",
+            "y_median_px": 584.0,
+            "y_min_px": 549,
+            "y_max_px": 638,
+            "blue_edge_rgb": [
+              25.5,
+              49.9,
+              77.8
+            ],
+            "blue_edge_luma": 45.78
+          },
+          "right_wing_arc": {
+            "total_columns": 8,
+            "valid_columns": 8,
+            "missing_columns": 0,
+            "status": "measured",
+            "y_median_px": 559.5,
+            "y_min_px": 539,
+            "y_max_px": 598,
+            "blue_edge_rgb": [
+              26.0,
+              51.1,
+              79.4
+            ],
+            "blue_edge_luma": 46.84
+          },
+          "convex_downward": true,
+          "per_column": [
+            {
+              "x_pct": 5.0,
+              "x_px": 64,
+              "band": "left_wing_arc",
+              "status": "measured",
+              "y_edge_px": 638,
+              "blue_edge_rgb": [
+                25.0,
+                49.2,
+                76.8
+              ],
+              "blue_edge_luma": 45.11
+            },
+            {
+              "x_pct": 9.714,
+              "x_px": 124,
+              "band": "left_wing_arc",
+              "status": "measured",
+              "y_edge_px": 620,
+              "blue_edge_rgb": [
+                24.6,
+                48.0,
+                75.0
+              ],
+              "blue_edge_luma": 44.08
+            },
+            {
+              "x_pct": 14.429,
+              "x_px": 185,
+              "band": "left_wing_arc",
+              "status": "measured",
+              "y_edge_px": 604,
+              "blue_edge_rgb": [
+                25.0,
+                48.6,
+                75.8
+              ],
+              "blue_edge_luma": 44.64
+            },
+            {
+              "x_pct": 19.143,
+              "x_px": 245,
+              "band": "left_wing_arc",
+              "status": "measured",
+              "y_edge_px": 590,
+              "blue_edge_rgb": [
+                25.4,
+                49.6,
+                77.4
+              ],
+              "blue_edge_luma": 45.53
+            },
+            {
+              "x_pct": 23.857,
+              "x_px": 305,
+              "band": "left_wing_arc",
+              "status": "measured",
+              "y_edge_px": 578,
+              "blue_edge_rgb": [
+                26.4,
+                51.8,
+                80.4
+              ],
+              "blue_edge_luma": 47.47
+            },
+            {
+              "x_pct": 28.571,
+              "x_px": 365,
+              "band": "left_wing_arc",
+              "status": "measured",
+              "y_edge_px": 566,
+              "blue_edge_rgb": [
+                25.6,
+                50.2,
+                78.2
+              ],
+              "blue_edge_luma": 46.04
+            },
+            {
+              "x_pct": 33.286,
+              "x_px": 426,
+              "band": "left_wing_arc",
+              "status": "measured",
+              "y_edge_px": 557,
+              "blue_edge_rgb": [
+                27.0,
+                52.2,
+                81.2
+              ],
+              "blue_edge_luma": 47.97
+            },
+            {
+              "x_pct": 38.0,
+              "x_px": 486,
+              "band": "left_wing_arc",
+              "status": "measured",
+              "y_edge_px": 549,
+              "blue_edge_rgb": [
+                26.6,
+                51.8,
+                80.6
+              ],
+              "blue_edge_luma": 47.55
+            },
+            {
+              "x_pct": 40.0,
+              "x_px": 512,
+              "band": "central_arc",
+              "status": "measured",
+              "y_edge_px": 546,
+              "blue_edge_rgb": [
+                26.0,
+                51.0,
+                79.0
+              ],
+              "blue_edge_luma": 46.72
+            },
+            {
+              "x_pct": 42.333,
+              "x_px": 541,
+              "band": "central_arc",
+              "status": "measured",
+              "y_edge_px": 544,
+              "blue_edge_rgb": [
+                26.8,
+                52.6,
+                82.0
+              ],
+              "blue_edge_luma": 48.24
+            },
+            {
+              "x_pct": 44.667,
+              "x_px": 571,
+              "band": "central_arc",
+              "status": "measured",
+              "y_edge_px": 542,
+              "blue_edge_rgb": [
+                27.6,
+                53.6,
+                83.0
+              ],
+              "blue_edge_luma": 49.18
+            },
+            {
+              "x_pct": 47.0,
+              "x_px": 601,
+              "band": "central_arc",
+              "status": "measured",
+              "y_edge_px": 540,
+              "blue_edge_rgb": [
+                27.2,
+                53.0,
+                82.6
+              ],
+              "blue_edge_luma": 48.66
+            },
+            {
+              "x_pct": 50.0,
+              "x_px": 640,
+              "band": "center_axis_excluded",
+              "status": "excluded_central_tether_axis",
+              "y_edge_px": null,
+              "blue_edge_rgb": null,
+              "blue_edge_luma": null
+            },
+            {
+              "x_pct": 53.0,
+              "x_px": 678,
+              "band": "central_arc",
+              "status": "measured",
+              "y_edge_px": 537,
+              "blue_edge_rgb": [
+                27.0,
+                52.6,
+                81.6
+              ],
+              "blue_edge_luma": 48.25
+            },
+            {
+              "x_pct": 55.333,
+              "x_px": 708,
+              "band": "central_arc",
+              "status": "measured",
+              "y_edge_px": 537,
+              "blue_edge_rgb": [
+                27.2,
+                52.8,
+                82.2
+              ],
+              "blue_edge_luma": 48.5
+            },
+            {
+              "x_pct": 57.667,
+              "x_px": 738,
+              "band": "central_arc",
+              "status": "measured",
+              "y_edge_px": 537,
+              "blue_edge_rgb": [
+                26.8,
+                52.4,
+                81.0
+              ],
+              "blue_edge_luma": 48.01
+            },
+            {
+              "x_pct": 60.0,
+              "x_px": 767,
+              "band": "central_arc",
+              "status": "measured",
+              "y_edge_px": 538,
+              "blue_edge_rgb": [
+                26.6,
+                52.6,
+                81.6
+              ],
+              "blue_edge_luma": 48.13
+            },
+            {
+              "x_pct": 62.0,
+              "x_px": 793,
+              "band": "right_wing_arc",
+              "status": "measured",
+              "y_edge_px": 539,
+              "blue_edge_rgb": [
+                27.0,
+                52.6,
+                81.6
+              ],
+              "blue_edge_luma": 48.25
+            },
+            {
+              "x_pct": 66.714,
+              "x_px": 853,
+              "band": "right_wing_arc",
+              "status": "measured",
+              "y_edge_px": 542,
+              "blue_edge_rgb": [
+                25.8,
+                50.8,
+                78.8
+              ],
+              "blue_edge_luma": 46.52
+            },
+            {
+              "x_pct": 71.429,
+              "x_px": 914,
+              "band": "right_wing_arc",
+              "status": "measured",
+              "y_edge_px": 548,
+              "blue_edge_rgb": [
+                26.4,
+                51.6,
+                80.0
+              ],
+              "blue_edge_luma": 47.3
+            },
+            {
+              "x_pct": 76.143,
+              "x_px": 974,
+              "band": "right_wing_arc",
+              "status": "measured",
+              "y_edge_px": 555,
+              "blue_edge_rgb": [
+                26.4,
+                51.4,
+                79.8
+              ],
+              "blue_edge_luma": 47.16
+            },
+            {
+              "x_pct": 80.857,
+              "x_px": 1034,
+              "band": "right_wing_arc",
+              "status": "measured",
+              "y_edge_px": 564,
+              "blue_edge_rgb": [
+                26.0,
+                51.4,
+                80.0
+              ],
+              "blue_edge_luma": 47.07
+            },
+            {
+              "x_pct": 85.571,
+              "x_px": 1094,
+              "band": "right_wing_arc",
+              "status": "measured",
+              "y_edge_px": 574,
+              "blue_edge_rgb": [
+                25.8,
+                50.8,
+                78.8
+              ],
+              "blue_edge_luma": 46.52
+            },
+            {
+              "x_pct": 90.286,
+              "x_px": 1155,
+              "band": "right_wing_arc",
+              "status": "measured",
+              "y_edge_px": 586,
+              "blue_edge_rgb": [
+                26.0,
+                50.8,
+                79.0
+              ],
+              "blue_edge_luma": 46.6
+            },
+            {
+              "x_pct": 95.0,
+              "x_px": 1215,
+              "band": "right_wing_arc",
+              "status": "measured",
+              "y_edge_px": 598,
+              "blue_edge_rgb": [
+                24.8,
+                48.6,
+                75.6
+              ],
+              "blue_edge_luma": 44.56
+            }
+          ]
+        },
+        "tower_projection": {
+          "detected": true,
+          "y_top_px": 77,
+          "y_bot_px": 636,
+          "height_px": 560,
+          "center_x_px": 639.58,
+          "tether_vertical_tilt_deg": 0.025,
+          "tower_left_p92_luma": 109.65,
+          "tower_right_p92_luma": 237.1,
+          "right_minus_left": 127.45,
+          "sunlit_side": "RIGHT (+X)"
+        }
+      },
+      "h5b_vs_h5_deltas": {
+        "central_y_median_delta_px": -1.0,
+        "left_wing_y_median_delta_px": -1.0,
+        "right_wing_y_median_delta_px": -0.5,
+        "central_blue_edge_rgb_delta": [
+          -0.1,
+          -1.4,
+          -1.4
+        ],
+        "central_blue_edge_luma_delta": -1.0,
+        "convex_downward_ref": true,
+        "convex_downward_live": true,
+        "full_frame_diff": {
+          "width": 1280,
+          "height": 720,
+          "total_pixels": 921600,
+          "mae": 1.540654,
+          "max_rgb_diff": 59,
+          "diff_px_gt0": 914815,
+          "diff_px_gt2": 364004,
+          "diff_px_gt10": 4278,
+          "diff_px_gt20": 556
+        },
+        "tower_y_top_delta_px": 0.0,
+        "tower_y_bot_delta_px": -1.0,
+        "tower_height_delta_px": -1.0,
+        "tower_center_x_delta_px": -0.11,
+        "sunlit_side_ref": "RIGHT (+X)",
+        "sunlit_side_live": "RIGHT (+X)",
+        "sunlit_side_match": true
+      }
+    }
+  },
+  "true_vs_display_diff": {
+    "tier1_key": {
+      "tier": "tier1_global",
+      "width": 1280,
+      "height": 720,
+      "total_pixels": 921600,
+      "mae": 0.312118,
+      "max_rgb_diff": 253,
+      "diff_px_gt0": 8367,
+      "diff_px_gt2": 6231,
+      "diff_px_gt10": 4182,
+      "diff_px_gt20": 3161,
+      "changed_px_gt10": 4182,
+      "changed_px_gt20": 3161,
+      "diff_bbox_w_px": 18,
+      "diff_bbox_h_px": 513,
+      "max_dx_from_center_gt15_px": 9,
+      "tether_band_mean_width_px": 6.0,
+      "changed_px_outside_tether_glint_band": 0,
+      "no_tower_inflation_verified": true
+    },
+    "tier2_key": {
+      "tier": "tier2_approach",
+      "width": 1280,
+      "height": 720,
+      "total_pixels": 921600,
+      "mae": 0.032494,
+      "max_rgb_diff": 85,
+      "diff_px_gt0": 1591,
+      "diff_px_gt2": 1586,
+      "diff_px_gt10": 1406,
+      "diff_px_gt20": 1043,
+      "changed_px_gt10": 1406,
+      "changed_px_gt20": 1043,
+      "diff_bbox_w_px": 5,
+      "diff_bbox_h_px": 720,
+      "max_dx_from_center_gt15_px": 4,
+      "tether_band_mean_width_px": 1.33,
+      "changed_px_outside_tether_glint_band": 0,
+      "no_tower_inflation_verified": true
+    }
+  },
+  "cut_continuity": {
+    "h5b_live_cut1_2p80s": {
+      "cut_label": "Cut 1 (2.80s: Tier 1 End -> Tier 2 2400m)",
+      "central_apex_before_px": 506.0,
+      "central_apex_after_px": 538.0,
+      "central_apex_delta_px": 32.0,
+      "blue_edge_rgb_before": [
+        71.6,
+        128.4,
+        175.5
+      ],
+      "blue_edge_rgb_after": [
+        59.5,
+        98.8,
+        133.1
+      ],
+      "blue_edge_rgb_delta": [
+        -12.1,
+        -29.6,
+        -42.4
+      ],
+      "blue_edge_luma_before": 115.22,
+      "blue_edge_luma_after": 91.58,
+      "blue_edge_luma_delta": -23.64,
+      "sunlit_side_before": "RIGHT (+X)",
+      "sunlit_side_after": "RIGHT (+X)",
+      "sunlit_side_consistent": true,
+      "vertical_axis_x_before_px": 640.0,
+      "vertical_axis_x_after_px": 639.38,
+      "vertical_axis_delta_px": 0.62
+    },
+    "h5b_live_cut2_5p20s": {
+      "cut_label": "Cut 2 (5.20s: Tier 2 841m -> Tier 3 t=1.0s)",
+      "central_apex_before_px": 538.0,
+      "central_apex_after_px": 539.0,
+      "central_apex_delta_px": 1.0,
+      "blue_edge_rgb_before": [
+        59.4,
+        98.6,
+        132.8
+      ],
+      "blue_edge_rgb_after": [
+        26.9,
+        52.6,
+        81.8
+      ],
+      "blue_edge_rgb_delta": [
+        -32.5,
+        -46.0,
+        -51.0
+      ],
+      "blue_edge_luma_before": 91.45,
+      "blue_edge_luma_after": 48.25,
+      "blue_edge_luma_delta": -43.2,
+      "sunlit_side_before": "RIGHT (+X)",
+      "sunlit_side_after": "RIGHT (+X)",
+      "sunlit_side_consistent": true,
+      "vertical_axis_x_before_px": 639.57,
+      "vertical_axis_x_after_px": 639.58,
+      "vertical_axis_delta_px": 0.01
+    },
+    "h5_ref_cut1_2p80s": {
+      "cut_label": "H5 Ref Cut 1 (f083 -> f084)",
+      "central_apex_before_px": 511.0,
+      "central_apex_after_px": 541.5,
+      "central_apex_delta_px": 30.5,
+      "blue_edge_rgb_before": [
+        83.6,
+        160.0,
+        205.0
+      ],
+      "blue_edge_rgb_after": [
+        53.7,
+        94.0,
+        129.0
+      ],
+      "blue_edge_rgb_delta": [
+        -29.9,
+        -66.0,
+        -76.0
+      ],
+      "blue_edge_luma_before": 145.66,
+      "blue_edge_luma_after": 85.94,
+      "blue_edge_luma_delta": -59.72,
+      "sunlit_side_before": "RIGHT (+X)",
+      "sunlit_side_after": "RIGHT (+X)",
+      "sunlit_side_consistent": true,
+      "vertical_axis_x_before_px": 640.0,
+      "vertical_axis_x_after_px": 639.47,
+      "vertical_axis_delta_px": 0.53
+    },
+    "h5_ref_cut2_5p20s": {
+      "cut_label": "H5 Ref Cut 2 (f155 -> f156)",
+      "central_apex_before_px": 541.5,
+      "central_apex_after_px": 540.0,
+      "central_apex_delta_px": 1.5,
+      "blue_edge_rgb_before": [
+        53.6,
+        94.0,
+        129.0
+      ],
+      "blue_edge_rgb_after": [
+        27.0,
+        54.0,
+        83.2
+      ],
+      "blue_edge_rgb_delta": [
+        -26.6,
+        -40.0,
+        -45.8
+      ],
+      "blue_edge_luma_before": 85.91,
+      "blue_edge_luma_after": 49.25,
+      "blue_edge_luma_delta": -36.66,
+      "sunlit_side_before": "RIGHT (+X)",
+      "sunlit_side_after": "RIGHT (+X)",
+      "sunlit_side_consistent": true,
+      "vertical_axis_x_before_px": 639.52,
+      "vertical_axis_x_after_px": 639.69,
+      "vertical_axis_delta_px": 0.17
+    }
+  },
+  "tier3_closeup_telemetry": {
+    "t3_cross_t46": {
+      "activeTier": "tier3_local",
+      "displayMode": "display_enhanced",
+      "tier1U": 1,
+      "tier2U": 1,
+      "tier2Preset": "end_841m",
+      "tLocal": 4.6,
+      "y": -1.8064516129032242,
+      "phase": "cruise",
+      "drawCalls": 22,
+      "mainDraws": 20,
+      "globalShadowDraws": 0,
+      "localShadowDraws": 0,
+      "planetDraws": 2,
+      "ringStructMode": "RingAuto",
+      "ringStructStatus": "ready",
+      "ringStructLoaded": true,
+      "camPos": [
+        -17.43949405688855,
+        2.0134857275783604,
+        24.48688092741815
+      ],
+      "camTgt": [
+        0,
+        0.14441652020642054,
+        0
+      ],
+      "fovDeg": 38,
+      "tetherScaleXZ": 1,
+      "effectiveTetherPx": null,
+      "perRingWeights": {
+        "ring_0": {
+          "effectiveWeight": 1.0,
+          "diamFracH": 1.1952,
+          "isHealthyRing": true
+        },
+        "ring_1": {
+          "effectiveWeight": 1.0,
+          "diamFracH": 0.6555,
+          "isHealthyRing": true
+        },
+        "ring_2": {
+          "effectiveWeight": 0.1034,
+          "diamFracH": 0.3649,
+          "isHealthyRing": true
+        },
+        "ring_3": {
+          "effectiveWeight": 0.0,
+          "diamFracH": 0.2481,
+          "isHealthyRing": true
+        },
+        "ring_4": {
+          "effectiveWeight": 0.0,
+          "diamFracH": 0.1872,
+          "isHealthyRing": true
+        },
+        "ring_5": {
+          "effectiveWeight": 0.0,
+          "diamFracH": 0.1501,
+          "isHealthyRing": true
+        },
+        "ring_6": {
+          "effectiveWeight": 0.0,
+          "diamFracH": 0.1252,
+          "isHealthyRing": true
+        },
+        "ring_7": {
+          "effectiveWeight": 0.0,
+          "diamFracH": 0.1074,
+          "isHealthyRing": true
+        },
+        "ring_8": {
+          "effectiveWeight": 0.0,
+          "diamFracH": 0.094,
+          "isHealthyRing": true
+        }
+      }
+    },
+    "t3_cross_t48": {
+      "activeTier": "tier3_local",
+      "displayMode": "display_enhanced",
+      "tier1U": 1,
+      "tier2U": 1,
+      "tier2Preset": "end_841m",
+      "tLocal": 4.8,
+      "y": 0,
+      "phase": "cruise",
+      "drawCalls": 22,
+      "mainDraws": 20,
+      "globalShadowDraws": 0,
+      "localShadowDraws": 0,
+      "planetDraws": 2,
+      "ringStructMode": "RingAuto",
+      "ringStructStatus": "ready",
+      "ringStructLoaded": true,
+      "camPos": [
+        -16.964018935854114,
+        6.1037136469021815,
+        24.31509361232869
+      ],
+      "camTgt": [
+        0,
+        0.8444505401580671,
+        0
+      ],
+      "fovDeg": 38,
+      "tetherScaleXZ": 1,
+      "effectiveTetherPx": null,
+      "perRingWeights": {
+        "ring_0": {
+          "effectiveWeight": 1.0,
+          "diamFracH": 1.1897,
+          "isHealthyRing": true
+        },
+        "ring_1": {
+          "effectiveWeight": 1.0,
+          "diamFracH": 0.7016,
+          "isHealthyRing": true
+        },
+        "ring_2": {
+          "effectiveWeight": 0.1571,
+          "diamFracH": 0.3804,
+          "isHealthyRing": true
+        },
+        "ring_3": {
+          "effectiveWeight": 0.0,
+          "diamFracH": 0.2553,
+          "isHealthyRing": true
+        },
+        "ring_4": {
+          "effectiveWeight": 0.0,
+          "diamFracH": 0.1913,
+          "isHealthyRing": true
+        },
+        "ring_5": {
+          "effectiveWeight": 0.0,
+          "diamFracH": 0.1527,
+          "isHealthyRing": true
+        },
+        "ring_6": {
+          "effectiveWeight": 0.0,
+          "diamFracH": 0.127,
+          "isHealthyRing": true
+        },
+        "ring_7": {
+          "effectiveWeight": 0.0,
+          "diamFracH": 0.1087,
+          "isHealthyRing": true
+        },
+        "ring_8": {
+          "effectiveWeight": 0.0,
+          "diamFracH": 0.095,
+          "isHealthyRing": true
+        }
+      }
+    },
+    "t3_dock_t96": {
+      "activeTier": "tier3_local",
+      "displayMode": "display_enhanced",
+      "tier1U": 1,
+      "tier2U": 1,
+      "tier2Preset": "end_841m",
+      "tLocal": 9.6,
+      "y": 28,
+      "phase": "arrived_hold",
+      "drawCalls": 22,
+      "mainDraws": 20,
+      "globalShadowDraws": 0,
+      "localShadowDraws": 0,
+      "planetDraws": 2,
+      "ringStructMode": "RingAuto",
+      "ringStructStatus": "ready",
+      "ringStructLoaded": true,
+      "camPos": [
+        32.000582994383535,
+        32,
+        72.00974023019089
+      ],
+      "camTgt": [
+        0,
+        24,
+        0
+      ],
+      "fovDeg": 42,
+      "tetherScaleXZ": 1,
+      "effectiveTetherPx": null,
+      "perRingWeights": {
+        "ring_0": {
+          "effectiveWeight": 0.1547,
+          "diamFracH": 0.3798,
+          "isHealthyRing": true
+        },
+        "ring_1": {
+          "effectiveWeight": 0.2478,
+          "diamFracH": 0.4017,
+          "isHealthyRing": true
+        },
+        "ring_2": {
+          "effectiveWeight": 0.0119,
+          "diamFracH": 0.3182,
+          "isHealthyRing": true
+        },
+        "ring_3": {
+          "effectiveWeight": 0.0,
+          "diamFracH": 0.2359,
+          "isHealthyRing": true
+        },
+        "ring_4": {
+          "effectiveWeight": 0.0,
+          "diamFracH": 0.1811,
+          "isHealthyRing": true
+        },
+        "ring_5": {
+          "effectiveWeight": 0.0,
+          "diamFracH": 0.1452,
+          "isHealthyRing": true
+        },
+        "ring_6": {
+          "effectiveWeight": 0.0,
+          "diamFracH": 0.1206,
+          "isHealthyRing": true
+        },
+        "ring_7": {
+          "effectiveWeight": 0.0,
+          "diamFracH": 0.1029,
+          "isHealthyRing": true
+        },
+        "ring_8": {
+          "effectiveWeight": 0.0,
+          "diamFracH": 0.0896,
+          "isHealthyRing": true
+        }
+      }
+    }
+  },
+  "all_frame_telemetry": {
+    "t1_key_display": {
+      "activeTier": "tier1_global",
+      "displayMode": "display_enhanced",
+      "tier1U": 0,
+      "tier2U": 0.34448,
+      "tier2Preset": "key_1800m",
+      "tLocal": 0,
+      "y": -28,
+      "phase": "start_hold",
+      "drawCalls": 1,
+      "mainDraws": 0,
+      "globalShadowDraws": 0,
+      "localShadowDraws": 0,
+      "planetDraws": 1,
+      "ringStructMode": "RingAuto",
+      "ringStructStatus": "fallback_proto_hash_mismatch",
+      "ringStructLoaded": false,
+      "camPos": [
+        5.250000000000001,
+        1.95,
+        8.750000000000002
+      ],
+      "camTgt": [
+        0,
+        1.88,
+        0
+      ],
+      "fovDeg": 48,
+      "tetherScaleXZ": 1,
+      "effectiveTetherPx": 2,
+      "perRingWeights": {}
+    },
+    "t1_key_true": {
+      "activeTier": "tier1_global",
+      "displayMode": "true_geometric",
+      "tier1U": 0,
+      "tier2U": 0.34448,
+      "tier2Preset": "key_1800m",
+      "tLocal": 0,
+      "y": -28,
+      "phase": "start_hold",
+      "drawCalls": 1,
+      "mainDraws": 0,
+      "globalShadowDraws": 0,
+      "localShadowDraws": 0,
+      "planetDraws": 1,
+      "ringStructMode": "RingAuto",
+      "ringStructStatus": "fallback_proto_hash_mismatch",
+      "ringStructLoaded": false,
+      "camPos": [
+        5.250000000000001,
+        1.95,
+        8.750000000000002
+      ],
+      "camTgt": [
+        0,
+        1.88,
+        0
+      ],
+      "fovDeg": 48,
+      "tetherScaleXZ": 1,
+      "effectiveTetherPx": 0,
+      "perRingWeights": {}
+    },
+    "cut1_before": {
+      "activeTier": "tier1_global",
+      "displayMode": "display_enhanced",
+      "tier1U": 1,
+      "tier2U": 0.34448,
+      "tier2Preset": "key_1800m",
+      "tLocal": 0,
+      "y": -28,
+      "phase": "start_hold",
+      "drawCalls": 1,
+      "mainDraws": 0,
+      "globalShadowDraws": 0,
+      "localShadowDraws": 0,
+      "planetDraws": 1,
+      "ringStructMode": "RingAuto",
+      "ringStructStatus": "fallback_proto_hash_mismatch",
+      "ringStructLoaded": false,
+      "camPos": [
+        1.4500000000000002,
+        0.55,
+        3.1600000000000006
+      ],
+      "camTgt": [
+        0,
+        0.52,
+        0
+      ],
+      "fovDeg": 42,
+      "tetherScaleXZ": 1,
+      "effectiveTetherPx": 2,
+      "perRingWeights": {}
+    },
+    "cut1_after": {
+      "activeTier": "tier2_approach",
+      "displayMode": "display_enhanced",
+      "tier1U": 1,
+      "tier2U": 0,
+      "tier2Preset": "start_2400m",
+      "tLocal": 0,
+      "y": -28,
+      "phase": "start_hold",
+      "drawCalls": 20,
+      "mainDraws": 9,
+      "globalShadowDraws": 9,
+      "localShadowDraws": 0,
+      "planetDraws": 2,
+      "ringStructMode": "RingAuto",
+      "ringStructStatus": "idle_not_loaded",
+      "ringStructLoaded": false,
+      "camPos": [
+        1001.7391746554985,
+        940.9762980192819,
+        2180.944434404628
+      ],
+      "camTgt": [
+        0,
+        193,
+        0
+      ],
+      "fovDeg": 41.3,
+      "tetherScaleXZ": 3.7687,
+      "effectiveTetherPx": 1.95,
+      "perRingWeights": {}
+    },
+    "t2_key_display": {
+      "activeTier": "tier2_approach",
+      "displayMode": "display_enhanced",
+      "tier1U": 1,
+      "tier2U": 0.34448,
+      "tier2Preset": "key_1800m",
+      "tLocal": 0,
+      "y": -28,
+      "phase": "start_hold",
+      "drawCalls": 20,
+      "mainDraws": 9,
+      "globalShadowDraws": 9,
+      "localShadowDraws": 0,
+      "planetDraws": 2,
+      "ringStructMode": "RingAuto",
+      "ringStructStatus": "idle_not_loaded",
+      "ringStructLoaded": false,
+      "camPos": [
+        751.3043809916239,
+        753.9822235144615,
+        1635.708325803471
+      ],
+      "camTgt": [
+        0,
+        193,
+        0
+      ],
+      "fovDeg": 41.3,
+      "tetherScaleXZ": 2.8265,
+      "effectiveTetherPx": 1.95,
+      "perRingWeights": {}
+    },
+    "t2_key_true": {
+      "activeTier": "tier2_approach",
+      "displayMode": "true_geometric",
+      "tier1U": 1,
+      "tier2U": 0.34448,
+      "tier2Preset": "key_1800m",
+      "tLocal": 0,
+      "y": -28,
+      "phase": "start_hold",
+      "drawCalls": 20,
+      "mainDraws": 9,
+      "globalShadowDraws": 9,
+      "localShadowDraws": 0,
+      "planetDraws": 2,
+      "ringStructMode": "RingAuto",
+      "ringStructStatus": "idle_not_loaded",
+      "ringStructLoaded": false,
+      "camPos": [
+        751.3043809916239,
+        753.9822235144615,
+        1635.708325803471
+      ],
+      "camTgt": [
+        0,
+        193,
+        0
+      ],
+      "fovDeg": 41.3,
+      "tetherScaleXZ": 1,
+      "effectiveTetherPx": 0.6899,
+      "perRingWeights": {}
+    },
+    "cut2_before": {
+      "activeTier": "tier2_approach",
+      "displayMode": "display_enhanced",
+      "tier1U": 1,
+      "tier2U": 1,
+      "tier2Preset": "end_841m",
+      "tLocal": 0,
+      "y": -28,
+      "phase": "start_hold",
+      "drawCalls": 11,
+      "mainDraws": 9,
+      "globalShadowDraws": 0,
+      "localShadowDraws": 0,
+      "planetDraws": 2,
+      "ringStructMode": "RingAuto",
+      "ringStructStatus": "idle_not_loaded",
+      "ringStructLoaded": false,
+      "camPos": [
+        350.90088505536556,
+        455.0098640603375,
+        763.9666608349876
+      ],
+      "camTgt": [
+        0,
+        193,
+        0
+      ],
+      "fovDeg": 41.3,
+      "tetherScaleXZ": 1,
+      "effectiveTetherPx": 1.4771,
+      "perRingWeights": {}
+    },
+    "cut2_after": {
+      "activeTier": "tier3_local",
+      "displayMode": "display_enhanced",
+      "tier1U": 1,
+      "tier2U": 1,
+      "tier2Preset": "end_841m",
+      "tLocal": 1,
+      "y": -27.87605893024403,
+      "phase": "accel",
+      "drawCalls": 43,
+      "mainDraws": 20,
+      "globalShadowDraws": 20,
+      "localShadowDraws": 0,
+      "planetDraws": 3,
+      "ringStructMode": "RingAuto",
+      "ringStructStatus": "idle_not_loaded",
+      "ringStructLoaded": false,
+      "camPos": [
+        327.81362941868974,
+        211.10055781189436,
+        760.0513063526536
+      ],
+      "camTgt": [
+        0,
+        190.59150652378224,
+        0
+      ],
+      "fovDeg": 41.3,
+      "tetherScaleXZ": 1,
+      "effectiveTetherPx": null,
+      "perRingWeights": {
+        "ring_0": {
+          "effectiveWeight": 0.0,
+          "diamFracH": 0.0385,
+          "isHealthyRing": true
+        },
+        "ring_1": {
+          "effectiveWeight": 0.0,
+          "diamFracH": 0.039,
+          "isHealthyRing": true
+        },
+        "ring_2": {
+          "effectiveWeight": 0.0,
+          "diamFracH": 0.0394,
+          "isHealthyRing": true
+        },
+        "ring_3": {
+          "effectiveWeight": 0.0,
+          "diamFracH": 0.0396,
+          "isHealthyRing": true
+        },
+        "ring_4": {
+          "effectiveWeight": 0.0,
+          "diamFracH": 0.0397,
+          "isHealthyRing": true
+        },
+        "ring_5": {
+          "effectiveWeight": 0.0,
+          "diamFracH": 0.0397,
+          "isHealthyRing": true
+        },
+        "ring_6": {
+          "effectiveWeight": 0.0,
+          "diamFracH": 0.0396,
+          "isHealthyRing": true
+        },
+        "ring_7": {
+          "effectiveWeight": 0.0,
+          "diamFracH": 0.0393,
+          "isHealthyRing": true
+        },
+        "ring_8": {
+          "effectiveWeight": 0.0,
+          "diamFracH": 0.0389,
+          "isHealthyRing": true
+        }
+      }
+    },
+    "t3_cross_t46": {
+      "activeTier": "tier3_local",
+      "displayMode": "display_enhanced",
+      "tier1U": 1,
+      "tier2U": 1,
+      "tier2Preset": "end_841m",
+      "tLocal": 4.6,
+      "y": -1.8064516129032242,
+      "phase": "cruise",
+      "drawCalls": 22,
+      "mainDraws": 20,
+      "globalShadowDraws": 0,
+      "localShadowDraws": 0,
+      "planetDraws": 2,
+      "ringStructMode": "RingAuto",
+      "ringStructStatus": "ready",
+      "ringStructLoaded": true,
+      "camPos": [
+        -17.43949405688855,
+        2.0134857275783604,
+        24.48688092741815
+      ],
+      "camTgt": [
+        0,
+        0.14441652020642054,
+        0
+      ],
+      "fovDeg": 38,
+      "tetherScaleXZ": 1,
+      "effectiveTetherPx": null,
+      "perRingWeights": {
+        "ring_0": {
+          "effectiveWeight": 1.0,
+          "diamFracH": 1.1952,
+          "isHealthyRing": true
+        },
+        "ring_1": {
+          "effectiveWeight": 1.0,
+          "diamFracH": 0.6555,
+          "isHealthyRing": true
+        },
+        "ring_2": {
+          "effectiveWeight": 0.1034,
+          "diamFracH": 0.3649,
+          "isHealthyRing": true
+        },
+        "ring_3": {
+          "effectiveWeight": 0.0,
+          "diamFracH": 0.2481,
+          "isHealthyRing": true
+        },
+        "ring_4": {
+          "effectiveWeight": 0.0,
+          "diamFracH": 0.1872,
+          "isHealthyRing": true
+        },
+        "ring_5": {
+          "effectiveWeight": 0.0,
+          "diamFracH": 0.1501,
+          "isHealthyRing": true
+        },
+        "ring_6": {
+          "effectiveWeight": 0.0,
+          "diamFracH": 0.1252,
+          "isHealthyRing": true
+        },
+        "ring_7": {
+          "effectiveWeight": 0.0,
+          "diamFracH": 0.1074,
+          "isHealthyRing": true
+        },
+        "ring_8": {
+          "effectiveWeight": 0.0,
+          "diamFracH": 0.094,
+          "isHealthyRing": true
+        }
+      }
+    },
+    "t3_cross_t48": {
+      "activeTier": "tier3_local",
+      "displayMode": "display_enhanced",
+      "tier1U": 1,
+      "tier2U": 1,
+      "tier2Preset": "end_841m",
+      "tLocal": 4.8,
+      "y": 0,
+      "phase": "cruise",
+      "drawCalls": 22,
+      "mainDraws": 20,
+      "globalShadowDraws": 0,
+      "localShadowDraws": 0,
+      "planetDraws": 2,
+      "ringStructMode": "RingAuto",
+      "ringStructStatus": "ready",
+      "ringStructLoaded": true,
+      "camPos": [
+        -16.964018935854114,
+        6.1037136469021815,
+        24.31509361232869
+      ],
+      "camTgt": [
+        0,
+        0.8444505401580671,
+        0
+      ],
+      "fovDeg": 38,
+      "tetherScaleXZ": 1,
+      "effectiveTetherPx": null,
+      "perRingWeights": {
+        "ring_0": {
+          "effectiveWeight": 1.0,
+          "diamFracH": 1.1897,
+          "isHealthyRing": true
+        },
+        "ring_1": {
+          "effectiveWeight": 1.0,
+          "diamFracH": 0.7016,
+          "isHealthyRing": true
+        },
+        "ring_2": {
+          "effectiveWeight": 0.1571,
+          "diamFracH": 0.3804,
+          "isHealthyRing": true
+        },
+        "ring_3": {
+          "effectiveWeight": 0.0,
+          "diamFracH": 0.2553,
+          "isHealthyRing": true
+        },
+        "ring_4": {
+          "effectiveWeight": 0.0,
+          "diamFracH": 0.1913,
+          "isHealthyRing": true
+        },
+        "ring_5": {
+          "effectiveWeight": 0.0,
+          "diamFracH": 0.1527,
+          "isHealthyRing": true
+        },
+        "ring_6": {
+          "effectiveWeight": 0.0,
+          "diamFracH": 0.127,
+          "isHealthyRing": true
+        },
+        "ring_7": {
+          "effectiveWeight": 0.0,
+          "diamFracH": 0.1087,
+          "isHealthyRing": true
+        },
+        "ring_8": {
+          "effectiveWeight": 0.0,
+          "diamFracH": 0.095,
+          "isHealthyRing": true
+        }
+      }
+    },
+    "t3_dock_t96": {
+      "activeTier": "tier3_local",
+      "displayMode": "display_enhanced",
+      "tier1U": 1,
+      "tier2U": 1,
+      "tier2Preset": "end_841m",
+      "tLocal": 9.6,
+      "y": 28,
+      "phase": "arrived_hold",
+      "drawCalls": 22,
+      "mainDraws": 20,
+      "globalShadowDraws": 0,
+      "localShadowDraws": 0,
+      "planetDraws": 2,
+      "ringStructMode": "RingAuto",
+      "ringStructStatus": "ready",
+      "ringStructLoaded": true,
+      "camPos": [
+        32.000582994383535,
+        32,
+        72.00974023019089
+      ],
+      "camTgt": [
+        0,
+        24,
+        0
+      ],
+      "fovDeg": 42,
+      "tetherScaleXZ": 1,
+      "effectiveTetherPx": null,
+      "perRingWeights": {
+        "ring_0": {
+          "effectiveWeight": 0.1547,
+          "diamFracH": 0.3798,
+          "isHealthyRing": true
+        },
+        "ring_1": {
+          "effectiveWeight": 0.2478,
+          "diamFracH": 0.4017,
+          "isHealthyRing": true
+        },
+        "ring_2": {
+          "effectiveWeight": 0.0119,
+          "diamFracH": 0.3182,
+          "isHealthyRing": true
+        },
+        "ring_3": {
+          "effectiveWeight": 0.0,
+          "diamFracH": 0.2359,
+          "isHealthyRing": true
+        },
+        "ring_4": {
+          "effectiveWeight": 0.0,
+          "diamFracH": 0.1811,
+          "isHealthyRing": true
+        },
+        "ring_5": {
+          "effectiveWeight": 0.0,
+          "diamFracH": 0.1452,
+          "isHealthyRing": true
+        },
+        "ring_6": {
+          "effectiveWeight": 0.0,
+          "diamFracH": 0.1206,
+          "isHealthyRing": true
+        },
+        "ring_7": {
+          "effectiveWeight": 0.0,
+          "diamFracH": 0.1029,
+          "isHealthyRing": true
+        },
+        "ring_8": {
+          "effectiveWeight": 0.0,
+          "diamFracH": 0.0896,
+          "isHealthyRing": true
+        }
+      }
+    }
+  },
+  "saved_frames": {
+    "t1_key_display": "/home/antigravity/work_elevator_h5b/exp_elevator_h5b/deliverables/frames/stage1_t1_key_display.png",
+    "t1_key_true": "/home/antigravity/work_elevator_h5b/exp_elevator_h5b/deliverables/frames/stage1_t1_key_true.png",
+    "cut1_before": "/home/antigravity/work_elevator_h5b/exp_elevator_h5b/deliverables/frames/stage1_cut1_before_t1_end.png",
+    "cut1_after": "/home/antigravity/work_elevator_h5b/exp_elevator_h5b/deliverables/frames/stage1_cut1_after_t2_start.png",
+    "t2_key_display": "/home/antigravity/work_elevator_h5b/exp_elevator_h5b/deliverables/frames/stage1_t2_key_display.png",
+    "t2_key_true": "/home/antigravity/work_elevator_h5b/exp_elevator_h5b/deliverables/frames/stage1_t2_key_true.png",
+    "cut2_before": "/home/antigravity/work_elevator_h5b/exp_elevator_h5b/deliverables/frames/stage1_cut2_before_t2_end.png",
+    "cut2_after": "/home/antigravity/work_elevator_h5b/exp_elevator_h5b/deliverables/frames/stage1_cut2_after_t3_local1p0.png",
+    "t3_cross_t46": "/home/antigravity/work_elevator_h5b/exp_elevator_h5b/deliverables/frames/stage1_t3_cross_t46.png",
+    "t3_cross_t48": "/home/antigravity/work_elevator_h5b/exp_elevator_h5b/deliverables/frames/stage1_t3_cross_t48.png",
+    "t3_dock_t96": "/home/antigravity/work_elevator_h5b/exp_elevator_h5b/deliverables/frames/stage1_t3_dock_t96.png"
+  },
+  "preview_collage_path": "/tmp/h5b_stage1_vs_h5_preview.png",
+  "dispose": {
+    "before": {
+      "vaos": 41,
+      "baseVaos": 21,
+      "instancedVaos": 20,
+      "buffers": 141,
+      "rendererBuffers": 1,
+      "meshBuffers": 140,
+      "textures": 100,
+      "programs": 9,
+      "framebuffers": 3,
+      "renderbuffers": 0,
+      "totalHandles": 294,
+      "livePrototypes": 7,
+      "livePrototypeIds": [
+        "cladding_bone_ceramic_v1",
+        "climber_body",
+        "climber_brake_pad",
+        "climber_roller_wheel",
+        "coupling_ring",
+        "standard_segment_core",
+        "tether_core"
+      ],
+      "totalGpuBytes": 90644564,
+      "prototypeGpuBytes": 75240072,
+      "sharedTextureVramBytes": 15384012,
+      "instanceVboBytes": 20480,
+      "liveInstanceCount": 43,
+      "activeRafCount": 0,
+      "disposed": false,
+      "ringStructLoaded": true,
+      "ringStructVramBytes": 5592405,
+      "ringStructTexHandleId": 1,
+      "loadedStages": {
+        "tier1_global": true,
+        "tier2_approach": true,
+        "tier3_local": true,
+        "tier3_ring_struct": true
+      },
+      "activeTier": "tier3_local"
+    },
+    "after": {
+      "vaos": 0,
+      "baseVaos": 0,
+      "instancedVaos": 0,
+      "buffers": 0,
+      "rendererBuffers": 0,
+      "meshBuffers": 0,
+      "textures": 0,
+      "programs": 0,
+      "framebuffers": 0,
+      "renderbuffers": 0,
+      "totalHandles": 0,
+      "livePrototypes": 0,
+      "livePrototypeIds": [],
+      "totalGpuBytes": 0,
+      "prototypeGpuBytes": 0,
+      "sharedTextureVramBytes": 0,
+      "instanceVboBytes": 0,
+      "liveInstanceCount": 0,
+      "activeRafCount": 0,
+      "disposed": true,
+      "ringStructLoaded": false,
+      "ringStructVramBytes": 0,
+      "ringStructTexHandleId": 0,
+      "loadedStages": {
+        "tier1_global": true,
+        "tier2_approach": true,
+        "tier3_local": true,
+        "tier3_ring_struct": true
+      },
+      "activeTier": "tier3_local"
+    },
+    "remainingHandles": {
+      "vaos": 0,
+      "buffers": 0,
+      "textures": 0,
+      "programs": 0,
+      "framebuffers": 0,
+      "renderbuffers": 0
+    },
+    "totalRemainingHandles": 0,
+    "activeRafCount": 0,
+    "zeroLeak": true
+  },
+  "errors": {
+    "console_errors": [],
+    "page_errors": [],
+    "failed_requests": [],
+    "http_errors": [],
+    "gl_errors": [],
+    "expected_404_events": [],
+    "zero_unexpected_errors": true
+  }
+}

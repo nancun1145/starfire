@@ -1,0 +1,1673 @@
+{
+  "schema_version": "1.0.0",
+  "experiment_id": "H5B_ORBIT_TO_RING_REALTIME_PLAYER",
+  "task_id": "04-H5b-OrbitPlayer",
+  "port": 8164,
+  "h4c_dir": "/home/antigravity/upstream_refs/h4c_c73b071/exp_elevator_h4c",
+  "h5_dir": "/home/antigravity/upstream_refs/h5_f2287c4/exp_elevator_h5",
+  "atmo_gain_override": null,
+  "stage2_elapsed_s": 516.5,
+  "stage2_checks_elapsed_s": 316.27,
+  "stage2_bench_elapsed_s": 200.23,
+  "stage2_pass": true,
+  "overall_pass": true,
+  "stage2_gates": {
+    "progressive_4step_loading_and_3round_reuse": true,
+    "mid_crossing_roundtrip_and_live_clock": true,
+    "post_docking_hold_lock_and_reverse_scrub": true,
+    "ring_auto_safe_fallbacks_and_fault_map_403": true,
+    "cold_start_direct_to_tier3_closeup": true,
+    "slownet_hold_rapid_abort_and_ce_h5b1_caught": true,
+    "interactive_hud_and_h4d_fallback_link": true,
+    "zero_leak_dispose_all_pages": true,
+    "zero_unexpected_console_http_gl_errors": true,
+    "serial_benchmarks_matched_draws": true
+  },
+  "environment": {
+    "timestamp_utc": "2026-12-15T13:26:36.563540+00:00",
+    "platform": "Linux-6.18.65-x86_64-with-glibc2.39",
+    "python_version": "3.12.16",
+    "playwright_version": "1.65.2",
+    "pillow_version": "13.0.0",
+    "user_agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
+    "webgl_renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "webgl_vendor": "Google Inc. (Google)",
+    "webgl_version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+    "backend_class": "software_webgl2_swiftshader_only",
+    "hardware_gpu_fps": null,
+    "hardware_gpu_fps_note": "\u672a\u6d4b",
+    "cold_boot_stage1_ms": 644.63
+  },
+  "stage1_summary": {
+    "present": true,
+    "stage1_pass": true,
+    "gates": {
+      "stage1_boot_minimal_141kb_0glb": true,
+      "all_11_frames_nonblack": true,
+      "horizon_convex_downward_all_full_arc_frames": true,
+      "tier1_key_honest_wing_unknown_and_disk_convex": true,
+      "sun_side_right_plus_x_consistent_all_tiers": true,
+      "cut2_horizon_apex_continuous_le_12px": true,
+      "cut2_vertical_axis_aligned_le_3px": true,
+      "tether_vertical_tilt_le_1p5deg_tier2_tier3": true,
+      "true_vs_display_no_tower_inflation": true,
+      "tier3_lazy_ring_auto_t1p0_unloaded_t48_active": true,
+      "zero_leak_dispose": true,
+      "zero_unexpected_errors": true
+    },
+    "cut_continuity": {
+      "h5b_live_cut1_2p80s": {
+        "cut_label": "Cut 1 (2.80s: Tier 1 End -> Tier 2 2400m)",
+        "central_apex_before_px": 506.0,
+        "central_apex_after_px": 538.0,
+        "central_apex_delta_px": 32.0,
+        "blue_edge_rgb_before": [
+          71.6,
+          128.4,
+          175.5
+        ],
+        "blue_edge_rgb_after": [
+          59.5,
+          98.8,
+          133.1
+        ],
+        "blue_edge_rgb_delta": [
+          -12.1,
+          -29.6,
+          -42.4
+        ],
+        "blue_edge_luma_before": 115.22,
+        "blue_edge_luma_after": 91.58,
+        "blue_edge_luma_delta": -23.64,
+        "sunlit_side_before": "RIGHT (+X)",
+        "sunlit_side_after": "RIGHT (+X)",
+        "sunlit_side_consistent": true,
+        "vertical_axis_x_before_px": 640.0,
+        "vertical_axis_x_after_px": 639.38,
+        "vertical_axis_delta_px": 0.62
+      },
+      "h5b_live_cut2_5p20s": {
+        "cut_label": "Cut 2 (5.20s: Tier 2 841m -> Tier 3 t=1.0s)",
+        "central_apex_before_px": 538.0,
+        "central_apex_after_px": 539.0,
+        "central_apex_delta_px": 1.0,
+        "blue_edge_rgb_before": [
+          59.4,
+          98.6,
+          132.8
+        ],
+        "blue_edge_rgb_after": [
+          26.9,
+          52.6,
+          81.8
+        ],
+        "blue_edge_rgb_delta": [
+          -32.5,
+          -46.0,
+          -51.0
+        ],
+        "blue_edge_luma_before": 91.45,
+        "blue_edge_luma_after": 48.25,
+        "blue_edge_luma_delta": -43.2,
+        "sunlit_side_before": "RIGHT (+X)",
+        "sunlit_side_after": "RIGHT (+X)",
+        "sunlit_side_consistent": true,
+        "vertical_axis_x_before_px": 639.57,
+        "vertical_axis_x_after_px": 639.58,
+        "vertical_axis_delta_px": 0.01
+      },
+      "h5_ref_cut1_2p80s": {
+        "cut_label": "H5 Ref Cut 1 (f083 -> f084)",
+        "central_apex_before_px": 511.0,
+        "central_apex_after_px": 541.5,
+        "central_apex_delta_px": 30.5,
+        "blue_edge_rgb_before": [
+          83.6,
+          160.0,
+          205.0
+        ],
+        "blue_edge_rgb_after": [
+          53.7,
+          94.0,
+          129.0
+        ],
+        "blue_edge_rgb_delta": [
+          -29.9,
+          -66.0,
+          -76.0
+        ],
+        "blue_edge_luma_before": 145.66,
+        "blue_edge_luma_after": 85.94,
+        "blue_edge_luma_delta": -59.72,
+        "sunlit_side_before": "RIGHT (+X)",
+        "sunlit_side_after": "RIGHT (+X)",
+        "sunlit_side_consistent": true,
+        "vertical_axis_x_before_px": 640.0,
+        "vertical_axis_x_after_px": 639.47,
+        "vertical_axis_delta_px": 0.53
+      },
+      "h5_ref_cut2_5p20s": {
+        "cut_label": "H5 Ref Cut 2 (f155 -> f156)",
+        "central_apex_before_px": 541.5,
+        "central_apex_after_px": 540.0,
+        "central_apex_delta_px": 1.5,
+        "blue_edge_rgb_before": [
+          53.6,
+          94.0,
+          129.0
+        ],
+        "blue_edge_rgb_after": [
+          27.0,
+          54.0,
+          83.2
+        ],
+        "blue_edge_rgb_delta": [
+          -26.6,
+          -40.0,
+          -45.8
+        ],
+        "blue_edge_luma_before": 85.91,
+        "blue_edge_luma_after": 49.25,
+        "blue_edge_luma_delta": -36.66,
+        "sunlit_side_before": "RIGHT (+X)",
+        "sunlit_side_after": "RIGHT (+X)",
+        "sunlit_side_consistent": true,
+        "vertical_axis_x_before_px": 639.52,
+        "vertical_axis_x_after_px": 639.69,
+        "vertical_axis_delta_px": 0.17
+      }
+    },
+    "true_vs_display_diff": {
+      "tier1_key": {
+        "tier": "tier1_global",
+        "width": 1280,
+        "height": 720,
+        "total_pixels": 921600,
+        "mae": 0.312118,
+        "max_rgb_diff": 253,
+        "diff_px_gt0": 8367,
+        "diff_px_gt2": 6231,
+        "diff_px_gt10": 4182,
+        "diff_px_gt20": 3161,
+        "changed_px_gt10": 4182,
+        "changed_px_gt20": 3161,
+        "diff_bbox_w_px": 18,
+        "diff_bbox_h_px": 513,
+        "max_dx_from_center_gt15_px": 9,
+        "tether_band_mean_width_px": 6.0,
+        "changed_px_outside_tether_glint_band": 0,
+        "no_tower_inflation_verified": true
+      },
+      "tier2_key": {
+        "tier": "tier2_approach",
+        "width": 1280,
+        "height": 720,
+        "total_pixels": 921600,
+        "mae": 0.032494,
+        "max_rgb_diff": 85,
+        "diff_px_gt0": 1591,
+        "diff_px_gt2": 1586,
+        "diff_px_gt10": 1406,
+        "diff_px_gt20": 1043,
+        "changed_px_gt10": 1406,
+        "changed_px_gt20": 1043,
+        "diff_bbox_w_px": 5,
+        "diff_bbox_h_px": 720,
+        "max_dx_from_center_gt15_px": 4,
+        "tether_band_mean_width_px": 1.33,
+        "changed_px_outside_tether_glint_band": 0,
+        "no_tower_inflation_verified": true
+      }
+    },
+    "report_path": "/home/antigravity/work_elevator_h5b/exp_elevator_h5b/deliverables/h5b_stage1_report.json"
+  },
+  "progressive_4step_and_3round_reuse": {
+    "step1_tier1_global_boot": {
+      "activeTier": "tier1_global",
+      "downloadBytes": 141356,
+      "totalDownloadBytes": 141356,
+      "glbNetworkRequests": 0,
+      "ringTexNetworkRequests": 0,
+      "draws": 1,
+      "gpuHandles": 4,
+      "gpuBytes": 2797601,
+      "livePrototypes": 0,
+      "ringStructLoaded": false
+    },
+    "step2_tier2_approach": {
+      "activeTier": "tier2_approach",
+      "incrementalDownloadBytes": 4738477,
+      "stage2DownloadBytes": 4738477,
+      "totalDownloadBytes": 4879833,
+      "firstValidFrameWaitMs": 584.2,
+      "draws": 20,
+      "mainDraws": 9,
+      "globalShadowDraws": 9,
+      "gpuHandles": 144,
+      "gpuBytes": 46436951,
+      "livePrototypes": 4,
+      "ringStructLoaded": false,
+      "stage3Loaded": false
+    },
+    "step3_tier3_local_overview_t1p0": {
+      "activeTier": "tier3_local",
+      "tLocal": 1,
+      "incrementalDownloadBytes": 3117820,
+      "stage3DownloadBytes": 3117820,
+      "totalDownloadBytes": 7997653,
+      "firstValidFrameWaitMs": 728,
+      "draws": 43,
+      "mainDraws": 20,
+      "gpuHandles": 293,
+      "gpuBytes": 85052159,
+      "livePrototypes": 7,
+      "ringStructLoaded": false,
+      "ringStructDownloadBytes": 0,
+      "ringTexNetworkRequests": 0
+    },
+    "step4_tier3_ring_auto_lazy_t4p8": {
+      "tLocal": 4.8,
+      "ringStructLoaded": true,
+      "ringStructStatus": "ready",
+      "downloadBytes": 322516,
+      "vramBytes": 5592405,
+      "totalDownloadBytes": 8320169,
+      "texSha256Match": true,
+      "protoSha256Match": true,
+      "ring0_effectiveWeight": 1.0,
+      "ringAuto_mainDraws": 20,
+      "ringOff_mainDraws": 20,
+      "zeroExtraDraws": true,
+      "ringOn_activeRingCount": 9,
+      "ringOn_uniqueRingTexHandles": 1,
+      "shared9Rings1Handle": true,
+      "gpuHandles": 294,
+      "gpuBytes": 90644564
+    },
+    "round_trips_3x": {
+      "baseline_handles": 294,
+      "baseline_gpu_bytes": 90644564,
+      "peak_handles": 294,
+      "peak_gpu_bytes": 90644564,
+      "post_3round_resident_handles": 294,
+      "post_3round_resident_gpu_bytes": 90644564,
+      "all_reused": true,
+      "zero_extra_download": true,
+      "zero_handle_leak": true,
+      "rounds": [
+        {
+          "round": 1,
+          "steps": [
+            {
+              "target": "tier2_approach",
+              "reused": true,
+              "downloadDeltaBytes": 0,
+              "gpuHandles": 294,
+              "gpuBytes": 90644564
+            },
+            {
+              "target": "tier3_local",
+              "reused": true,
+              "downloadDeltaBytes": 0,
+              "gpuHandles": 294,
+              "gpuBytes": 90644564
+            },
+            {
+              "target": "tier1_global",
+              "reused": true,
+              "downloadDeltaBytes": 0,
+              "gpuHandles": 294,
+              "gpuBytes": 90644564
+            }
+          ]
+        },
+        {
+          "round": 2,
+          "steps": [
+            {
+              "target": "tier2_approach",
+              "reused": true,
+              "downloadDeltaBytes": 0,
+              "gpuHandles": 294,
+              "gpuBytes": 90644564
+            },
+            {
+              "target": "tier3_local",
+              "reused": true,
+              "downloadDeltaBytes": 0,
+              "gpuHandles": 294,
+              "gpuBytes": 90644564
+            },
+            {
+              "target": "tier1_global",
+              "reused": true,
+              "downloadDeltaBytes": 0,
+              "gpuHandles": 294,
+              "gpuBytes": 90644564
+            }
+          ]
+        },
+        {
+          "round": 3,
+          "steps": [
+            {
+              "target": "tier2_approach",
+              "reused": true,
+              "downloadDeltaBytes": 0,
+              "gpuHandles": 294,
+              "gpuBytes": 90644564
+            },
+            {
+              "target": "tier3_local",
+              "reused": true,
+              "downloadDeltaBytes": 0,
+              "gpuHandles": 294,
+              "gpuBytes": 90644564
+            },
+            {
+              "target": "tier1_global",
+              "reused": true,
+              "downloadDeltaBytes": 0,
+              "gpuHandles": 294,
+              "gpuBytes": 90644564
+            }
+          ]
+        }
+      ]
+    },
+    "pass": true
+  },
+  "cold_start_direct_to_tier3_closeup": {
+    "load_ms": 2725.24,
+    "activeTier": "tier3_local",
+    "tLocal": 4.8,
+    "ringStructLoaded": true,
+    "ring0_effectiveWeight": 1.0,
+    "mean_luma": 88.12,
+    "pass": true
+  },
+  "mid_crossing_roundtrip": {
+    "before_t": 4.6,
+    "before_y": -1.8064516129032242,
+    "during_tier1_taskId": "trip_h4b_seg0_to_seg1_local56m",
+    "during_tier1_t": 4.6,
+    "during_tier1_y": -1.8064516129032242,
+    "after_t": 4.6,
+    "after_y": -1.8064516129032242,
+    "before_vs_after_diff": {
+      "width": 1280,
+      "height": 720,
+      "total_pixels": 921600,
+      "mae": 0.0,
+      "max_rgb_diff": 0,
+      "diff_px_gt0": 0,
+      "diff_px_gt2": 0,
+      "diff_px_gt10": 0,
+      "diff_px_gt20": 0
+    },
+    "liveClimberBodyCount_after": {
+      "inCurrentInstances": 1,
+      "inEvalClimberInstances": 1,
+      "totalCurrentInstances": 43
+    },
+    "live_transport_clock_across_tier1": {
+      "start_t": 4.6,
+      "start_y": -1.8064516129032242,
+      "during_tier1_after_360ms_t": 5.000000000000005,
+      "returned_tier3_t": 5.0333000000000085,
+      "returned_tier3_y": 2.1072258064516944,
+      "liveClimberBodyCount": {
+        "inCurrentInstances": 1,
+        "inEvalClimberInstances": 1,
+        "totalCurrentInstances": 43
+      }
+    },
+    "pass": true
+  },
+  "post_docking_reverse_scrub": {
+    "docked_hold_lock": {
+      "t9p2_vs_t9p6_max_rgb_diff": 0,
+      "t9p6_vs_t10p0_max_rgb_diff": 0,
+      "t9p6_y": 28,
+      "t9p6_v": 0,
+      "t9p6_brakeGapM": 0,
+      "t9p6_phase": "arrived_hold",
+      "pass": true
+    },
+    "reverse_scrub_sequence": {
+      "t_7.6": {
+        "max_rgb_diff_vs_forward": 0,
+        "weights_identical": true,
+        "brakeGapM": 0.22,
+        "y": 24.5225,
+        "phase": "decel",
+        "pass": true
+      },
+      "t_5.6": {
+        "max_rgb_diff_vs_forward": 0,
+        "weights_identical": true,
+        "brakeGapM": 0.22,
+        "y": 7.2258,
+        "phase": "cruise",
+        "pass": true
+      },
+      "t_4.8": {
+        "max_rgb_diff_vs_forward": 0,
+        "weights_identical": true,
+        "brakeGapM": 0.22,
+        "y": 0.0,
+        "phase": "cruise",
+        "pass": true
+      },
+      "t_4.6": {
+        "max_rgb_diff_vs_forward": 0,
+        "weights_identical": true,
+        "brakeGapM": 0.22,
+        "y": -1.8065,
+        "phase": "cruise",
+        "pass": true
+      },
+      "t_2.9": {
+        "max_rgb_diff_vs_forward": 0,
+        "weights_identical": true,
+        "brakeGapM": 0.22,
+        "y": -17.1612,
+        "phase": "accel",
+        "pass": true
+      },
+      "t_1.0": {
+        "max_rgb_diff_vs_forward": 0,
+        "weights_identical": true,
+        "brakeGapM": 0.22,
+        "y": -27.8761,
+        "phase": "accel",
+        "pass": true
+      }
+    },
+    "pass": true
+  },
+  "slow_network_and_ce_h5b1": {
+    "slownet_hold_previous_frame": {
+      "simulatedDelayMs": 900,
+      "mid_pending_active": true,
+      "mid_activeTier": "tier1_global",
+      "mid_vs_preclick_max_rgb_diff": 0,
+      "landed_activeTier": "tier2_approach",
+      "landed_firstValidFrameWaitMs": 1286.6,
+      "landed_mean_luma": 21.26,
+      "pass": true
+    },
+    "rapid_back_and_forth_abort": {
+      "abort_return_tier": "tier1_global",
+      "late_tier3_abortedStale": true,
+      "late_tier3_switched": false,
+      "final_activeTier": "tier1_global",
+      "abortedStaleSwitches": 1,
+      "staleHijackOccurred": false,
+      "final_vs_t1_max_rgb_diff": 0,
+      "pass": true
+    },
+    "ce_h5b_1_stale_load_hijack": {
+      "ce_t3_staleHijack": true,
+      "staleHijackOccurred": true,
+      "staleHijackCount": 1,
+      "hijacked_final_activeTier": "tier3_local",
+      "caught_automatically": true,
+      "pass": true
+    },
+    "pass": true
+  },
+  "ring_auto_safe_fallbacks": {
+    "forbidden_fault_map_403": {
+      "url": "http://127.0.0.1:8164/exp_elevator_h4c/assets/baked/coupling_ring_fail_climber_shadow_1024.png",
+      "status": 403,
+      "blocked_403": true
+    },
+    "proto_hash_mismatch": {
+      "status": "fallback_proto_hash_mismatch",
+      "max_rgb_diff_vs_RingOff": 0,
+      "recovered_status": "ready",
+      "pass": true
+    },
+    "missing_ring_tex_404": {
+      "status": "fallback_missing",
+      "loaded": false,
+      "max_rgb_diff_vs_RingOff": 0,
+      "uncaught_page_errors_delta": 0,
+      "recovered_status": "ready",
+      "pass": true
+    },
+    "pass": true
+  },
+  "interactive_hud_and_fallback": {
+    "hud_screenshot": "/home/antigravity/work_elevator_h5b/exp_elevator_h5b/deliverables/frames/stage2_ui_hud_h5b.png",
+    "fallback_h4d_href": "/exp_elevator_h4d/web/index.html",
+    "fallback_h4d_http": {
+      "url": "http://127.0.0.1:8164/exp_elevator_h4d/web/index.html",
+      "status": 200,
+      "ok": true
+    },
+    "pass": true
+  },
+  "strict_matched_serial_benchmarks": {
+    "backend_class": "software_webgl2_swiftshader_only",
+    "hardware_gpu_fps": null,
+    "hardware_gpu_fps_note": "\u672a\u6d4b",
+    "rows": [
+      {
+        "row_id": "tier1_global_u0_display_vs_true",
+        "label": "Tier 1 Global L0 (u=0.0, Display-Enhanced vs True Geometric)",
+        "resolution": "1280x720",
+        "warmupFrames": 2,
+        "rounds": 2,
+        "sampleFramesPerRound": 5,
+        "forceShadowRedraw": true,
+        "syncMethod": "1x1 gl.readPixels barrier",
+        "display_enhanced": {
+          "activeTier": "tier1_global",
+          "displayMode": "display_enhanced",
+          "ringStructMode": "RingAuto",
+          "ring0Weight": 0,
+          "totalDraws": 1,
+          "mainDraws": 0,
+          "globalShadowDraws": 0,
+          "localShadowDraws": 0,
+          "planetDraws": 1,
+          "triangles": 2,
+          "medianMs": 691.45,
+          "p95Ms": 742.7,
+          "meanMs": 692.6,
+          "estFpsMedian": 1.45,
+          "roundMediansMs": [
+            700.2,
+            683.4
+          ],
+          "samplesMs": [
+            655.3,
+            708.8,
+            700.2,
+            661.1,
+            744.9,
+            742.7,
+            683.4,
+            699.5,
+            678.2,
+            651.9
+          ],
+          "totalTimedFrames": 10,
+          "avgTotalDraws": 1,
+          "avgMainDraws": 0,
+          "avgGlobalShadowDraws": 0,
+          "avgLocalShadowDraws": 0,
+          "avgPlanetDraws": 1,
+          "hardware_gpu_fps": null,
+          "hardware_gpu_fps_note": "\u672a\u6d4b"
+        },
+        "true_geometric": {
+          "activeTier": "tier1_global",
+          "displayMode": "true_geometric",
+          "ringStructMode": "RingAuto",
+          "ring0Weight": 0,
+          "totalDraws": 1,
+          "mainDraws": 0,
+          "globalShadowDraws": 0,
+          "localShadowDraws": 0,
+          "planetDraws": 1,
+          "triangles": 2,
+          "medianMs": 655.65,
+          "p95Ms": 695.2,
+          "meanMs": 666.63,
+          "estFpsMedian": 1.53,
+          "roundMediansMs": [
+            658.5,
+            651.4
+          ],
+          "samplesMs": [
+            656.7,
+            669.3,
+            695.2,
+            658.5,
+            650.7,
+            648.6,
+            651.4,
+            732.2,
+            654.6,
+            649.1
+          ],
+          "totalTimedFrames": 10,
+          "avgTotalDraws": 1,
+          "avgMainDraws": 0,
+          "avgGlobalShadowDraws": 0,
+          "avgLocalShadowDraws": 0,
+          "avgPlanetDraws": 1,
+          "hardware_gpu_fps": null,
+          "hardware_gpu_fps_note": "\u672a\u6d4b"
+        },
+        "delta_display_vs_true_ms": 35.8,
+        "hardware_gpu_fps": null,
+        "hardware_gpu_fps_note": "\u672a\u6d4b"
+      },
+      {
+        "row_id": "tier2_mid_1800m_display_vs_true",
+        "label": "Tier 2 Mid-Orbit (D=1800m, Display-Enhanced vs True Geometric)",
+        "resolution": "1280x720",
+        "warmupFrames": 2,
+        "rounds": 2,
+        "sampleFramesPerRound": 5,
+        "forceShadowRedraw": true,
+        "syncMethod": "1x1 gl.readPixels barrier",
+        "display_enhanced": {
+          "activeTier": "tier2_approach",
+          "displayMode": "display_enhanced",
+          "ringStructMode": "RingAuto",
+          "ring0Weight": 0,
+          "totalDraws": 20,
+          "mainDraws": 9,
+          "globalShadowDraws": 9,
+          "localShadowDraws": 0,
+          "planetDraws": 2,
+          "triangles": 72184,
+          "medianMs": 1288.65,
+          "p95Ms": 1314.3,
+          "meanMs": 1293.99,
+          "estFpsMedian": 0.78,
+          "roundMediansMs": [
+            1284.4,
+            1310.7
+          ],
+          "samplesMs": [
+            1291.5,
+            1285.8,
+            1277.5,
+            1284.4,
+            1283,
+            1273.5,
+            1324.5,
+            1294.7,
+            1314.3,
+            1310.7
+          ],
+          "totalTimedFrames": 10,
+          "avgTotalDraws": 20,
+          "avgMainDraws": 9,
+          "avgGlobalShadowDraws": 9,
+          "avgLocalShadowDraws": 0,
+          "avgPlanetDraws": 2,
+          "hardware_gpu_fps": null,
+          "hardware_gpu_fps_note": "\u672a\u6d4b"
+        },
+        "true_geometric": {
+          "activeTier": "tier2_approach",
+          "displayMode": "true_geometric",
+          "ringStructMode": "RingAuto",
+          "ring0Weight": 0,
+          "totalDraws": 20,
+          "mainDraws": 9,
+          "globalShadowDraws": 9,
+          "localShadowDraws": 0,
+          "planetDraws": 2,
+          "triangles": 72184,
+          "medianMs": 1305.65,
+          "p95Ms": 1319,
+          "meanMs": 1304.6,
+          "estFpsMedian": 0.77,
+          "roundMediansMs": [
+            1307.7,
+            1303.6
+          ],
+          "samplesMs": [
+            1307.7,
+            1298,
+            1279.5,
+            1312.1,
+            1331.2,
+            1303.6,
+            1299.8,
+            1281.1,
+            1314,
+            1319
+          ],
+          "totalTimedFrames": 10,
+          "avgTotalDraws": 20,
+          "avgMainDraws": 9,
+          "avgGlobalShadowDraws": 9,
+          "avgLocalShadowDraws": 0,
+          "avgPlanetDraws": 2,
+          "hardware_gpu_fps": null,
+          "hardware_gpu_fps_note": "\u672a\u6d4b"
+        },
+        "delta_display_vs_true_ms": -17.0,
+        "hardware_gpu_fps": null,
+        "hardware_gpu_fps_note": "\u672a\u6d4b"
+      },
+      {
+        "row_id": "tier2_end_841m",
+        "label": "Tier 2 Mid-Orbit Endpoint (D=841m)",
+        "resolution": "1280x720",
+        "warmupFrames": 2,
+        "rounds": 2,
+        "sampleFramesPerRound": 5,
+        "forceShadowRedraw": true,
+        "syncMethod": "1x1 gl.readPixels barrier",
+        "result": {
+          "activeTier": "tier2_approach",
+          "displayMode": "display_enhanced",
+          "ringStructMode": "RingAuto",
+          "ring0Weight": 0,
+          "totalDraws": 20,
+          "mainDraws": 9,
+          "globalShadowDraws": 9,
+          "localShadowDraws": 0,
+          "planetDraws": 2,
+          "triangles": 72184,
+          "medianMs": 1464.1,
+          "p95Ms": 1481.5,
+          "meanMs": 1463.53,
+          "estFpsMedian": 0.68,
+          "roundMediansMs": [
+            1465.8,
+            1457.2
+          ],
+          "samplesMs": [
+            1488.5,
+            1465.8,
+            1481.5,
+            1462.4,
+            1447.5,
+            1469.3,
+            1441.7,
+            1474.5,
+            1446.9,
+            1457.2
+          ],
+          "totalTimedFrames": 10,
+          "avgTotalDraws": 20,
+          "avgMainDraws": 9,
+          "avgGlobalShadowDraws": 9,
+          "avgLocalShadowDraws": 0,
+          "avgPlanetDraws": 2,
+          "hardware_gpu_fps": null,
+          "hardware_gpu_fps_note": "\u672a\u6d4b"
+        },
+        "hardware_gpu_fps": null,
+        "hardware_gpu_fps_note": "\u672a\u6d4b"
+      },
+      {
+        "row_id": "tier3_overview_t1p0_ringauto",
+        "label": "Tier 3 Local Overview (t=1.0s, RingAuto, w=0)",
+        "resolution": "1280x720",
+        "warmupFrames": 2,
+        "rounds": 2,
+        "sampleFramesPerRound": 5,
+        "forceShadowRedraw": true,
+        "syncMethod": "1x1 gl.readPixels barrier",
+        "result": {
+          "activeTier": "tier3_local",
+          "displayMode": "display_enhanced",
+          "ringStructMode": "RingAuto",
+          "ring0Weight": 0,
+          "totalDraws": 42,
+          "mainDraws": 20,
+          "globalShadowDraws": 20,
+          "localShadowDraws": 0,
+          "planetDraws": 2,
+          "triangles": 81496,
+          "medianMs": 640.2,
+          "p95Ms": 653,
+          "meanMs": 642.55,
+          "estFpsMedian": 1.56,
+          "roundMediansMs": [
+            631.3,
+            643.7
+          ],
+          "samplesMs": [
+            653,
+            622.3,
+            631.3,
+            625.9,
+            637.2,
+            697.9,
+            626.4,
+            644.6,
+            643.7,
+            643.2
+          ],
+          "totalTimedFrames": 10,
+          "avgTotalDraws": 42,
+          "avgMainDraws": 20,
+          "avgGlobalShadowDraws": 20,
+          "avgLocalShadowDraws": 0,
+          "avgPlanetDraws": 2,
+          "hardware_gpu_fps": null,
+          "hardware_gpu_fps_note": "\u672a\u6d4b"
+        },
+        "hardware_gpu_fps": null,
+        "hardware_gpu_fps_note": "\u672a\u6d4b"
+      },
+      {
+        "row_id": "tier3_crossing_t4p8_ringoff_vs_ringauto",
+        "label": "Tier 3 Local Crossing (t=4.8s, RingOff vs RingAuto w=1.0)",
+        "resolution": "1280x720",
+        "warmupFrames": 2,
+        "rounds": 2,
+        "sampleFramesPerRound": 5,
+        "forceShadowRedraw": true,
+        "syncMethod": "1x1 gl.readPixels barrier",
+        "RingOff": {
+          "activeTier": "tier3_local",
+          "displayMode": "display_enhanced",
+          "ringStructMode": "RingOff",
+          "ring0Weight": 0,
+          "totalDraws": 62,
+          "mainDraws": 20,
+          "globalShadowDraws": 20,
+          "localShadowDraws": 20,
+          "planetDraws": 2,
+          "triangles": 23256,
+          "medianMs": 3153.45,
+          "p95Ms": 3229.9,
+          "meanMs": 3193.38,
+          "estFpsMedian": 0.32,
+          "roundMediansMs": [
+            3142.1,
+            3164.8
+          ],
+          "samplesMs": [
+            3139.4,
+            3142.1,
+            3102.4,
+            3533.3,
+            3178.8,
+            3164.8,
+            3229.9,
+            3128.3,
+            3183.2,
+            3131.6
+          ],
+          "totalTimedFrames": 10,
+          "avgTotalDraws": 62,
+          "avgMainDraws": 20,
+          "avgGlobalShadowDraws": 20,
+          "avgLocalShadowDraws": 20,
+          "avgPlanetDraws": 2,
+          "hardware_gpu_fps": null,
+          "hardware_gpu_fps_note": "\u672a\u6d4b"
+        },
+        "RingAuto": {
+          "activeTier": "tier3_local",
+          "displayMode": "display_enhanced",
+          "ringStructMode": "RingAuto",
+          "ring0Weight": 1,
+          "totalDraws": 62,
+          "mainDraws": 20,
+          "globalShadowDraws": 20,
+          "localShadowDraws": 20,
+          "planetDraws": 2,
+          "triangles": 23256,
+          "medianMs": 3222.05,
+          "p95Ms": 3295.7,
+          "meanMs": 3231.1,
+          "estFpsMedian": 0.31,
+          "roundMediansMs": [
+            3200.8,
+            3229.7
+          ],
+          "samplesMs": [
+            3182.6,
+            3162.9,
+            3200.8,
+            3358.1,
+            3295.7,
+            3229.7,
+            3214.4,
+            3247.1,
+            3247.7,
+            3172
+          ],
+          "totalTimedFrames": 10,
+          "avgTotalDraws": 62,
+          "avgMainDraws": 20,
+          "avgGlobalShadowDraws": 20,
+          "avgLocalShadowDraws": 20,
+          "avgPlanetDraws": 2,
+          "hardware_gpu_fps": null,
+          "hardware_gpu_fps_note": "\u672a\u6d4b"
+        },
+        "delta_auto_vs_off_ms": 68.6,
+        "delta_auto_vs_off_pct": 2.18,
+        "hardware_gpu_fps": null,
+        "hardware_gpu_fps_note": "\u672a\u6d4b"
+      },
+      {
+        "row_id": "tier3_docked_t9p6_ringauto",
+        "label": "Tier 3 Local Docked (t=9.6s, RingAuto)",
+        "resolution": "1280x720",
+        "warmupFrames": 2,
+        "rounds": 2,
+        "sampleFramesPerRound": 5,
+        "forceShadowRedraw": true,
+        "syncMethod": "1x1 gl.readPixels barrier",
+        "result": {
+          "activeTier": "tier3_local",
+          "displayMode": "display_enhanced",
+          "ringStructMode": "RingAuto",
+          "ring0Weight": 0.1547,
+          "totalDraws": 62,
+          "mainDraws": 20,
+          "globalShadowDraws": 20,
+          "localShadowDraws": 20,
+          "planetDraws": 2,
+          "triangles": 30536,
+          "medianMs": 1272.5,
+          "p95Ms": 1282.8,
+          "meanMs": 1272.03,
+          "estFpsMedian": 0.79,
+          "roundMediansMs": [
+            1261.6,
+            1280.9
+          ],
+          "samplesMs": [
+            1259.6,
+            1261.6,
+            1253.6,
+            1269.1,
+            1276.6,
+            1280.9,
+            1282.8,
+            1263.3,
+            1275.9,
+            1296.9
+          ],
+          "totalTimedFrames": 10,
+          "avgTotalDraws": 62,
+          "avgMainDraws": 20,
+          "avgGlobalShadowDraws": 20,
+          "avgLocalShadowDraws": 20,
+          "avgPlanetDraws": 2,
+          "hardware_gpu_fps": null,
+          "hardware_gpu_fps_note": "\u672a\u6d4b"
+        },
+        "hardware_gpu_fps": null,
+        "hardware_gpu_fps_note": "\u672a\u6d4b"
+      }
+    ],
+    "matched_draws_pass": true
+  },
+  "zero_leak_dispose": {
+    "pages": {
+      "main_progressive": {
+        "before": {
+          "vaos": 41,
+          "baseVaos": 21,
+          "instancedVaos": 20,
+          "buffers": 141,
+          "rendererBuffers": 1,
+          "meshBuffers": 140,
+          "textures": 100,
+          "programs": 9,
+          "framebuffers": 3,
+          "renderbuffers": 0,
+          "totalHandles": 294,
+          "livePrototypes": 7,
+          "livePrototypeIds": [
+            "cladding_bone_ceramic_v1",
+            "climber_body",
+            "climber_brake_pad",
+            "climber_roller_wheel",
+            "coupling_ring",
+            "standard_segment_core",
+            "tether_core"
+          ],
+          "totalGpuBytes": 90644564,
+          "prototypeGpuBytes": 75240072,
+          "sharedTextureVramBytes": 15384012,
+          "instanceVboBytes": 20480,
+          "liveInstanceCount": 43,
+          "activeRafCount": 0,
+          "disposed": false,
+          "ringStructLoaded": true,
+          "ringStructVramBytes": 5592405,
+          "ringStructTexHandleId": 2,
+          "loadedStages": {
+            "tier1_global": true,
+            "tier2_approach": true,
+            "tier3_local": true,
+            "tier3_ring_struct": true
+          },
+          "activeTier": "tier3_local"
+        },
+        "after": {
+          "vaos": 0,
+          "baseVaos": 0,
+          "instancedVaos": 0,
+          "buffers": 0,
+          "rendererBuffers": 0,
+          "meshBuffers": 0,
+          "textures": 0,
+          "programs": 0,
+          "framebuffers": 0,
+          "renderbuffers": 0,
+          "totalHandles": 0,
+          "livePrototypes": 0,
+          "livePrototypeIds": [],
+          "totalGpuBytes": 0,
+          "prototypeGpuBytes": 0,
+          "sharedTextureVramBytes": 0,
+          "instanceVboBytes": 0,
+          "liveInstanceCount": 0,
+          "activeRafCount": 0,
+          "disposed": true,
+          "ringStructLoaded": false,
+          "ringStructVramBytes": 0,
+          "ringStructTexHandleId": 0,
+          "loadedStages": {
+            "tier1_global": true,
+            "tier2_approach": true,
+            "tier3_local": true,
+            "tier3_ring_struct": true
+          },
+          "activeTier": "tier3_local"
+        },
+        "remainingHandles": {
+          "vaos": 0,
+          "buffers": 0,
+          "textures": 0,
+          "programs": 0,
+          "framebuffers": 0,
+          "renderbuffers": 0
+        },
+        "totalRemainingHandles": 0,
+        "activeRafCount": 0,
+        "zeroLeak": true
+      },
+      "coldstart_tier3": {
+        "before": {
+          "vaos": 41,
+          "baseVaos": 21,
+          "instancedVaos": 20,
+          "buffers": 141,
+          "rendererBuffers": 1,
+          "meshBuffers": 140,
+          "textures": 100,
+          "programs": 9,
+          "framebuffers": 3,
+          "renderbuffers": 0,
+          "totalHandles": 294,
+          "livePrototypes": 7,
+          "livePrototypeIds": [
+            "cladding_bone_ceramic_v1",
+            "climber_body",
+            "climber_brake_pad",
+            "climber_roller_wheel",
+            "coupling_ring",
+            "standard_segment_core",
+            "tether_core"
+          ],
+          "totalGpuBytes": 90644564,
+          "prototypeGpuBytes": 75240072,
+          "sharedTextureVramBytes": 15384012,
+          "instanceVboBytes": 20480,
+          "liveInstanceCount": 43,
+          "activeRafCount": 0,
+          "disposed": false,
+          "ringStructLoaded": true,
+          "ringStructVramBytes": 5592405,
+          "ringStructTexHandleId": 1,
+          "loadedStages": {
+            "tier1_global": true,
+            "tier2_approach": true,
+            "tier3_local": true,
+            "tier3_ring_struct": true
+          },
+          "activeTier": "tier3_local"
+        },
+        "after": {
+          "vaos": 0,
+          "baseVaos": 0,
+          "instancedVaos": 0,
+          "buffers": 0,
+          "rendererBuffers": 0,
+          "meshBuffers": 0,
+          "textures": 0,
+          "programs": 0,
+          "framebuffers": 0,
+          "renderbuffers": 0,
+          "totalHandles": 0,
+          "livePrototypes": 0,
+          "livePrototypeIds": [],
+          "totalGpuBytes": 0,
+          "prototypeGpuBytes": 0,
+          "sharedTextureVramBytes": 0,
+          "instanceVboBytes": 0,
+          "liveInstanceCount": 0,
+          "activeRafCount": 0,
+          "disposed": true,
+          "ringStructLoaded": false,
+          "ringStructVramBytes": 0,
+          "ringStructTexHandleId": 0,
+          "loadedStages": {
+            "tier1_global": true,
+            "tier2_approach": true,
+            "tier3_local": true,
+            "tier3_ring_struct": true
+          },
+          "activeTier": "tier3_local"
+        },
+        "remainingHandles": {
+          "vaos": 0,
+          "buffers": 0,
+          "textures": 0,
+          "programs": 0,
+          "framebuffers": 0,
+          "renderbuffers": 0
+        },
+        "totalRemainingHandles": 0,
+        "activeRafCount": 0,
+        "zeroLeak": true
+      },
+      "slownet_hold": {
+        "before": {
+          "vaos": 19,
+          "baseVaos": 10,
+          "instancedVaos": 9,
+          "buffers": 64,
+          "rendererBuffers": 1,
+          "meshBuffers": 63,
+          "textures": 50,
+          "programs": 9,
+          "framebuffers": 2,
+          "renderbuffers": 0,
+          "totalHandles": 144,
+          "livePrototypes": 4,
+          "livePrototypeIds": [
+            "cladding_bone_ceramic_v1",
+            "coupling_ring",
+            "standard_segment_core",
+            "tether_core"
+          ],
+          "totalGpuBytes": 46436951,
+          "prototypeGpuBytes": 36624864,
+          "sharedTextureVramBytes": 9791607,
+          "instanceVboBytes": 20480,
+          "liveInstanceCount": 30,
+          "activeRafCount": 0,
+          "disposed": false,
+          "ringStructLoaded": false,
+          "ringStructVramBytes": 0,
+          "ringStructTexHandleId": 0,
+          "loadedStages": {
+            "tier1_global": true,
+            "tier2_approach": true,
+            "tier3_local": false,
+            "tier3_ring_struct": false
+          },
+          "activeTier": "tier2_approach"
+        },
+        "after": {
+          "vaos": 0,
+          "baseVaos": 0,
+          "instancedVaos": 0,
+          "buffers": 0,
+          "rendererBuffers": 0,
+          "meshBuffers": 0,
+          "textures": 0,
+          "programs": 0,
+          "framebuffers": 0,
+          "renderbuffers": 0,
+          "totalHandles": 0,
+          "livePrototypes": 0,
+          "livePrototypeIds": [],
+          "totalGpuBytes": 0,
+          "prototypeGpuBytes": 0,
+          "sharedTextureVramBytes": 0,
+          "instanceVboBytes": 0,
+          "liveInstanceCount": 0,
+          "activeRafCount": 0,
+          "disposed": true,
+          "ringStructLoaded": false,
+          "ringStructVramBytes": 0,
+          "ringStructTexHandleId": 0,
+          "loadedStages": {
+            "tier1_global": true,
+            "tier2_approach": true,
+            "tier3_local": false,
+            "tier3_ring_struct": false
+          },
+          "activeTier": "tier2_approach"
+        },
+        "remainingHandles": {
+          "vaos": 0,
+          "buffers": 0,
+          "textures": 0,
+          "programs": 0,
+          "framebuffers": 0,
+          "renderbuffers": 0
+        },
+        "totalRemainingHandles": 0,
+        "activeRafCount": 0,
+        "zeroLeak": true
+      },
+      "rapid_abort": {
+        "before": {
+          "vaos": 41,
+          "baseVaos": 21,
+          "instancedVaos": 20,
+          "buffers": 141,
+          "rendererBuffers": 1,
+          "meshBuffers": 140,
+          "textures": 98,
+          "programs": 9,
+          "framebuffers": 2,
+          "renderbuffers": 0,
+          "totalHandles": 291,
+          "livePrototypes": 7,
+          "livePrototypeIds": [
+            "cladding_bone_ceramic_v1",
+            "climber_body",
+            "climber_brake_pad",
+            "climber_roller_wheel",
+            "coupling_ring",
+            "standard_segment_core",
+            "tether_core"
+          ],
+          "totalGpuBytes": 85052159,
+          "prototypeGpuBytes": 75240072,
+          "sharedTextureVramBytes": 9791607,
+          "instanceVboBytes": 20480,
+          "liveInstanceCount": 43,
+          "activeRafCount": 0,
+          "disposed": false,
+          "ringStructLoaded": false,
+          "ringStructVramBytes": 0,
+          "ringStructTexHandleId": 0,
+          "loadedStages": {
+            "tier1_global": true,
+            "tier2_approach": true,
+            "tier3_local": true,
+            "tier3_ring_struct": false
+          },
+          "activeTier": "tier1_global"
+        },
+        "after": {
+          "vaos": 0,
+          "baseVaos": 0,
+          "instancedVaos": 0,
+          "buffers": 0,
+          "rendererBuffers": 0,
+          "meshBuffers": 0,
+          "textures": 0,
+          "programs": 0,
+          "framebuffers": 0,
+          "renderbuffers": 0,
+          "totalHandles": 0,
+          "livePrototypes": 0,
+          "livePrototypeIds": [],
+          "totalGpuBytes": 0,
+          "prototypeGpuBytes": 0,
+          "sharedTextureVramBytes": 0,
+          "instanceVboBytes": 0,
+          "liveInstanceCount": 0,
+          "activeRafCount": 0,
+          "disposed": true,
+          "ringStructLoaded": false,
+          "ringStructVramBytes": 0,
+          "ringStructTexHandleId": 0,
+          "loadedStages": {
+            "tier1_global": true,
+            "tier2_approach": true,
+            "tier3_local": true,
+            "tier3_ring_struct": false
+          },
+          "activeTier": "tier1_global"
+        },
+        "remainingHandles": {
+          "vaos": 0,
+          "buffers": 0,
+          "textures": 0,
+          "programs": 0,
+          "framebuffers": 0,
+          "renderbuffers": 0
+        },
+        "totalRemainingHandles": 0,
+        "activeRafCount": 0,
+        "zeroLeak": true
+      },
+      "ce_h5b1": {
+        "before": {
+          "vaos": 41,
+          "baseVaos": 21,
+          "instancedVaos": 20,
+          "buffers": 141,
+          "rendererBuffers": 1,
+          "meshBuffers": 140,
+          "textures": 99,
+          "programs": 9,
+          "framebuffers": 3,
+          "renderbuffers": 0,
+          "totalHandles": 293,
+          "livePrototypes": 7,
+          "livePrototypeIds": [
+            "cladding_bone_ceramic_v1",
+            "climber_body",
+            "climber_brake_pad",
+            "climber_roller_wheel",
+            "coupling_ring",
+            "standard_segment_core",
+            "tether_core"
+          ],
+          "totalGpuBytes": 85052159,
+          "prototypeGpuBytes": 75240072,
+          "sharedTextureVramBytes": 9791607,
+          "instanceVboBytes": 20480,
+          "liveInstanceCount": 43,
+          "activeRafCount": 0,
+          "disposed": false,
+          "ringStructLoaded": false,
+          "ringStructVramBytes": 0,
+          "ringStructTexHandleId": 0,
+          "loadedStages": {
+            "tier1_global": true,
+            "tier2_approach": true,
+            "tier3_local": true,
+            "tier3_ring_struct": false
+          },
+          "activeTier": "tier3_local"
+        },
+        "after": {
+          "vaos": 0,
+          "baseVaos": 0,
+          "instancedVaos": 0,
+          "buffers": 0,
+          "rendererBuffers": 0,
+          "meshBuffers": 0,
+          "textures": 0,
+          "programs": 0,
+          "framebuffers": 0,
+          "renderbuffers": 0,
+          "totalHandles": 0,
+          "livePrototypes": 0,
+          "livePrototypeIds": [],
+          "totalGpuBytes": 0,
+          "prototypeGpuBytes": 0,
+          "sharedTextureVramBytes": 0,
+          "instanceVboBytes": 0,
+          "liveInstanceCount": 0,
+          "activeRafCount": 0,
+          "disposed": true,
+          "ringStructLoaded": false,
+          "ringStructVramBytes": 0,
+          "ringStructTexHandleId": 0,
+          "loadedStages": {
+            "tier1_global": true,
+            "tier2_approach": true,
+            "tier3_local": true,
+            "tier3_ring_struct": false
+          },
+          "activeTier": "tier3_local"
+        },
+        "remainingHandles": {
+          "vaos": 0,
+          "buffers": 0,
+          "textures": 0,
+          "programs": 0,
+          "framebuffers": 0,
+          "renderbuffers": 0
+        },
+        "totalRemainingHandles": 0,
+        "activeRafCount": 0,
+        "zeroLeak": true
+      },
+      "interactive_hud": {
+        "before": {
+          "vaos": 41,
+          "baseVaos": 21,
+          "instancedVaos": 20,
+          "buffers": 141,
+          "rendererBuffers": 1,
+          "meshBuffers": 140,
+          "textures": 100,
+          "programs": 9,
+          "framebuffers": 3,
+          "renderbuffers": 0,
+          "totalHandles": 294,
+          "livePrototypes": 7,
+          "livePrototypeIds": [
+            "cladding_bone_ceramic_v1",
+            "climber_body",
+            "climber_brake_pad",
+            "climber_roller_wheel",
+            "coupling_ring",
+            "standard_segment_core",
+            "tether_core"
+          ],
+          "totalGpuBytes": 90644564,
+          "prototypeGpuBytes": 75240072,
+          "sharedTextureVramBytes": 15384012,
+          "instanceVboBytes": 20480,
+          "liveInstanceCount": 43,
+          "activeRafCount": 0,
+          "disposed": false,
+          "ringStructLoaded": true,
+          "ringStructVramBytes": 5592405,
+          "ringStructTexHandleId": 1,
+          "loadedStages": {
+            "tier1_global": true,
+            "tier2_approach": true,
+            "tier3_local": true,
+            "tier3_ring_struct": true
+          },
+          "activeTier": "tier3_local"
+        },
+        "after": {
+          "vaos": 0,
+          "baseVaos": 0,
+          "instancedVaos": 0,
+          "buffers": 0,
+          "rendererBuffers": 0,
+          "meshBuffers": 0,
+          "textures": 0,
+          "programs": 0,
+          "framebuffers": 0,
+          "renderbuffers": 0,
+          "totalHandles": 0,
+          "livePrototypes": 0,
+          "livePrototypeIds": [],
+          "totalGpuBytes": 0,
+          "prototypeGpuBytes": 0,
+          "sharedTextureVramBytes": 0,
+          "instanceVboBytes": 0,
+          "liveInstanceCount": 0,
+          "activeRafCount": 0,
+          "disposed": true,
+          "ringStructLoaded": false,
+          "ringStructVramBytes": 0,
+          "ringStructTexHandleId": 0,
+          "loadedStages": {
+            "tier1_global": true,
+            "tier2_approach": true,
+            "tier3_local": true,
+            "tier3_ring_struct": true
+          },
+          "activeTier": "tier3_local"
+        },
+        "remainingHandles": {
+          "vaos": 0,
+          "buffers": 0,
+          "textures": 0,
+          "programs": 0,
+          "framebuffers": 0,
+          "renderbuffers": 0
+        },
+        "totalRemainingHandles": 0,
+        "activeRafCount": 0,
+        "zeroLeak": true,
+        "hud_load_ms": 2751.62
+      },
+      "stage2_bench": {
+        "before": {
+          "vaos": 41,
+          "baseVaos": 21,
+          "instancedVaos": 20,
+          "buffers": 141,
+          "rendererBuffers": 1,
+          "meshBuffers": 140,
+          "textures": 100,
+          "programs": 9,
+          "framebuffers": 3,
+          "renderbuffers": 0,
+          "totalHandles": 294,
+          "livePrototypes": 7,
+          "livePrototypeIds": [
+            "cladding_bone_ceramic_v1",
+            "climber_body",
+            "climber_brake_pad",
+            "climber_roller_wheel",
+            "coupling_ring",
+            "standard_segment_core",
+            "tether_core"
+          ],
+          "totalGpuBytes": 90644564,
+          "prototypeGpuBytes": 75240072,
+          "sharedTextureVramBytes": 15384012,
+          "instanceVboBytes": 20480,
+          "liveInstanceCount": 43,
+          "activeRafCount": 0,
+          "disposed": false,
+          "ringStructLoaded": true,
+          "ringStructVramBytes": 5592405,
+          "ringStructTexHandleId": 1,
+          "loadedStages": {
+            "tier1_global": true,
+            "tier2_approach": true,
+            "tier3_local": true,
+            "tier3_ring_struct": true
+          },
+          "activeTier": "tier3_local"
+        },
+        "after": {
+          "vaos": 0,
+          "baseVaos": 0,
+          "instancedVaos": 0,
+          "buffers": 0,
+          "rendererBuffers": 0,
+          "meshBuffers": 0,
+          "textures": 0,
+          "programs": 0,
+          "framebuffers": 0,
+          "renderbuffers": 0,
+          "totalHandles": 0,
+          "livePrototypes": 0,
+          "livePrototypeIds": [],
+          "totalGpuBytes": 0,
+          "prototypeGpuBytes": 0,
+          "sharedTextureVramBytes": 0,
+          "instanceVboBytes": 0,
+          "liveInstanceCount": 0,
+          "activeRafCount": 0,
+          "disposed": true,
+          "ringStructLoaded": false,
+          "ringStructVramBytes": 0,
+          "ringStructTexHandleId": 0,
+          "loadedStages": {
+            "tier1_global": true,
+            "tier2_approach": true,
+            "tier3_local": true,
+            "tier3_ring_struct": true
+          },
+          "activeTier": "tier3_local"
+        },
+        "remainingHandles": {
+          "vaos": 0,
+          "buffers": 0,
+          "textures": 0,
+          "programs": 0,
+          "framebuffers": 0,
+          "renderbuffers": 0
+        },
+        "totalRemainingHandles": 0,
+        "activeRafCount": 0,
+        "zeroLeak": true
+      }
+    },
+    "pass": true
+  },
+  "errors": {
+    "pages": {
+      "main_progressive": {
+        "console_errors": [],
+        "page_errors": [],
+        "failed_requests": [],
+        "http_errors": [],
+        "gl_errors": [],
+        "expected_404_events": [
+          "HTTP 404 http://127.0.0.1:8164/exp_elevator_h4c/assets/baked/__missing_ring_struct_test__.png",
+          "console: Failed to load resource: the server responded with a status of 404 (File not found)"
+        ],
+        "zero_unexpected_errors": true
+      },
+      "coldstart_tier3": {
+        "console_errors": [],
+        "page_errors": [],
+        "failed_requests": [],
+        "http_errors": [],
+        "gl_errors": [],
+        "expected_404_events": [],
+        "zero_unexpected_errors": true
+      },
+      "slownet_hold": {
+        "console_errors": [],
+        "page_errors": [],
+        "failed_requests": [],
+        "http_errors": [],
+        "gl_errors": [],
+        "expected_404_events": [],
+        "zero_unexpected_errors": true
+      },
+      "rapid_abort": {
+        "console_errors": [],
+        "page_errors": [],
+        "failed_requests": [],
+        "http_errors": [],
+        "gl_errors": [],
+        "expected_404_events": [],
+        "zero_unexpected_errors": true
+      },
+      "ce_h5b1": {
+        "console_errors": [],
+        "page_errors": [],
+        "failed_requests": [],
+        "http_errors": [],
+        "gl_errors": [],
+        "expected_404_events": [],
+        "zero_unexpected_errors": true
+      },
+      "interactive_hud": {
+        "console_errors": [],
+        "page_errors": [],
+        "failed_requests": [],
+        "http_errors": [],
+        "gl_errors": [],
+        "expected_404_events": [],
+        "zero_unexpected_errors": true
+      },
+      "stage2_bench": {
+        "console_errors": [],
+        "page_errors": [],
+        "failed_requests": [],
+        "http_errors": [],
+        "gl_errors": [],
+        "expected_404_events": [],
+        "zero_unexpected_errors": true
+      }
+    },
+    "pass": true
+  },
+  "saved_stage2_frames": [
+    "/home/antigravity/work_elevator_h5b/exp_elevator_h5b/deliverables/frames/stage2_midcross_before.png",
+    "/home/antigravity/work_elevator_h5b/exp_elevator_h5b/deliverables/frames/stage2_midcross_after.png",
+    "/home/antigravity/work_elevator_h5b/exp_elevator_h5b/deliverables/frames/stage2_slownet_holding_prev.png",
+    "/home/antigravity/work_elevator_h5b/exp_elevator_h5b/deliverables/frames/stage2_slownet_landed_t2.png",
+    "/home/antigravity/work_elevator_h5b/exp_elevator_h5b/deliverables/frames/stage2_ce_h5b1_hijacked.png",
+    "/home/antigravity/work_elevator_h5b/exp_elevator_h5b/deliverables/frames/stage2_ui_hud_h5b.png"
+  ]
+}

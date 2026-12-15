@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Starfire H5b — Multi-Scale Orbit-to-Elevator Interactive WebGL2 Player</title>
+  <style>
+    :root {
+      --bg: #040812;
+      --panel: rgba(10, 15, 26, 0.91);
+      --panel-card: rgba(18, 26, 42, 0.84);
+      --border: rgba(145, 174, 214, 0.22);
+      --border-strong: rgba(201, 146, 53, 0.58);
+      --text: #e9eef6;
+      --muted: #8ea1bd;
+      --bone: #ddd7c8;
+      --ochre: #c99235;
+      --ochre-bright: #e7b55c;
+      --cyan: #59a9e6;
+      --ok: #59c98a;
+      --warn: #e5a849;
+      --danger: #e26356;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans SC", Roboto, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 12px;
+      line-height: 1.35;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    #stage {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 50% 45%, #091122 0%, #040812 72%);
+    }
+
+    canvas#glCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      max-width: 100vw;
+      max-height: 100vh;
+      object-fit: contain;
+      cursor: grab;
+      touch-action: none;
+    }
+
+    canvas#glCanvas:active {
+      cursor: grabbing;
+    }
+
+    #brandTag {
+      position: fixed;
+      top: 12px;
+      left: 14px;
+      z-index: 15;
+      pointer-events: none;
+      background: rgba(9, 14, 24, 0.78);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 11px;
+      backdrop-filter: blur(8px);
+      max-width: calc(100vw - 420px);
+    }
+
+    #brandTag .title {
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--bone);
+    }
+
+    #brandTag .sub {
+      font-size: 10px;
+      color: var(--muted);
+      font-family: var(--mono);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    #loadingHoldPill {
+      position: fixed;
+      top: 66px;
+      left: 14px;
+      z-index: 26;
+      pointer-events: none;
+      display: none;
+      align-items: center;
+      gap: 7px;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: #ffe3a8;
+      background: rgba(24, 18, 8, 0.90);
+      border: 1px solid rgba(231, 181, 92, 0.72);
+      border-radius: 999px;
+      padding: 5px 12px;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.45);
+    }
+
+    #loadingHoldPill.visible {
+      display: inline-flex;
+    }
+
+    #loadingHoldPill::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--ochre-bright);
+      box-shadow: 0 0 8px var(--ochre-bright);
+      animation: h5bPulse 0.9s ease-in-out infinite;
+    }
+
+    @keyframes h5bPulse {
+      0%, 100% { opacity: 0.35; transform: scale(0.85); }
+      50% { opacity: 1.0; transform: scale(1.15); }
+    }
+
+    #bootStatus {
+      position: fixed;
+      bottom: 14px;
+      left: 14px;
+      z-index: 30;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--ochre-bright);
+      background: rgba(10, 15, 25, 0.88);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 5px 9px;
+      pointer-events: none;
+    }
+
+    #bootStatus:empty {
+      display: none;
+    }
+
+    #bootStatus.error {
+      color: var(--danger);
+      border-color: rgba(226, 99, 86, 0.6);
+    }
+
+    #hudToggleBar {
+      position: fixed;
+      top: 12px;
+      right: 12px;
+      z-index: 25;
+    }
+
+    #btnToggleHud {
+      background: var(--panel);
+      color: var(--bone);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 6px 10px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      backdrop-filter: blur(10px);
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    #btnToggleHud:hover {
+      border-color: var(--border-strong);
+      background: rgba(23, 33, 52, 0.94);
+    }
+
+    #hud {
+      position: fixed;
+      top: 46px;
+      right: 12px;
+      bottom: 12px;
+      width: 380px;
+      z-index: 20;
+      overflow-y: auto;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.52);
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+
+    #hud.collapsed {
+      transform: translateX(410px);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    #hud::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    #hud::-webkit-scrollbar-thumb {
+      background: rgba(145, 174, 214, 0.25);
+      border-radius: 3px;
+    }
+
+    .section {
+      background: var(--panel-card);
+      border: 1px solid rgba(145, 174, 214, 0.15);
+      border-radius: 8px;
+      padding: 8.5px 9.5px;
+      margin-bottom: 8px;
+    }
+
+    .section:last-child {
+      margin-bottom: 0;
+    }
+
+    .sec-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+
+    .sec-title {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ochre-bright);
+    }
+
+    .sec-hint {
+      font-size: 10px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .honest-note {
+      font-family: var(--mono);
+      font-size: 9.5px;
+      color: #a4c3e0;
+      background: rgba(89, 169, 230, 0.10);
+      border: 1px solid rgba(89, 169, 230, 0.24);
+      border-radius: 5px;
+      padding: 4px 6px;
+      margin-top: 5px;
+    }
+
+    .phase-badge {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      padding: 2px 7px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .badge-hold { color: var(--bone); background: rgba(142, 161, 189, 0.18); border-color: rgba(142, 161, 189, 0.35); }
+    .badge-active { color: #8ee2ff; background: rgba(89, 169, 230, 0.18); border-color: rgba(89, 169, 230, 0.45); }
+    .badge-cruise { color: #7ee7af; background: rgba(89, 201, 138, 0.18); border-color: rgba(89, 201, 138, 0.45); }
+    .badge-warn { color: #ffd07b; background: rgba(229, 168, 73, 0.18); border-color: rgba(229, 168, 73, 0.45); }
+    .badge-brake { color: #ff9c8e; background: rgba(226, 99, 86, 0.22); border-color: rgba(226, 99, 86, 0.55); }
+    .badge-arrived { color: #ffe3a8; background: rgba(201, 146, 53, 0.25); border-color: rgba(231, 181, 92, 0.60); }
+
+    .btn-row {
+      display: flex;
+      gap: 5px;
+      margin-bottom: 5px;
+    }
+
+    .btn-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+    .btn-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+    .btn-grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+    .btn-grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
+
+    .tier-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-bottom: 6px;
+    }
+
+    button.ctrl-btn {
+      appearance: none;
+      width: 100%;
+      padding: 5.5px 6px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: rgba(24, 35, 56, 0.92);
+      color: var(--text);
+      font-size: 11px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+      text-align: center;
+    }
+
+    button.ctrl-btn.tier-btn {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6.5px 9px;
+      text-align: left;
+    }
+
+    button.ctrl-btn.tier-btn .tier-tag {
+      font-family: var(--mono);
+      font-size: 9.5px;
+      color: var(--muted);
+    }
+
+    button.ctrl-btn.tier-btn.active .tier-tag {
+      color: #ffe2a6;
+    }
+
+    button.ctrl-btn.compact {
+      padding: 4px 3px;
+      font-size: 9.5px;
+      font-family: var(--mono);
+    }
+
+    button.ctrl-btn:hover:not(:disabled) {
+      background: rgba(36, 52, 82, 0.96);
+      border-color: rgba(170, 198, 236, 0.45);
+    }
+
+    button.ctrl-btn.active {
+      background: rgba(201, 146, 53, 0.25);
+      border-color: var(--ochre-bright);
+      color: #fff3da;
+      font-weight: 600;
+    }
+
+    button.ctrl-btn.primary {
+      background: rgba(89, 169, 230, 0.20);
+      border-color: rgba(89, 169, 230, 0.55);
+      color: #e6f5ff;
+      font-weight: 600;
+    }
+
+    button.ctrl-btn.primary:hover:not(:disabled) {
+      background: rgba(89, 169, 230, 0.32);
+    }
+
+    button.ctrl-btn:disabled {
+      opacity: 0.42;
+      cursor: default;
+    }
+
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 10.5px;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+
+    .slider-head .mono {
+      font-family: var(--mono);
+      color: var(--bone);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--ochre-bright);
+      cursor: pointer;
+    }
+
+    .route-markers {
+      position: relative;
+      height: 16px;
+      margin: 1px 0 5px;
+      font-family: var(--mono);
+      font-size: 8.5px;
+      color: var(--muted);
+    }
+
+    .route-markers .mk {
+      position: absolute;
+      top: 0;
+      transform: translateX(-50%);
+      white-space: nowrap;
+      border-top: 2px solid rgba(231, 181, 92, 0.55);
+      padding-top: 2px;
+    }
+
+    .sub-box {
+      margin-top: 5px;
+      padding: 6px 7px;
+      border-radius: 6px;
+      background: rgba(10, 16, 28, 0.62);
+      border: 1px solid rgba(145, 174, 214, 0.14);
+    }
+
+    .field-label {
+      display: block;
+      font-size: 10px;
+      color: var(--muted);
+      margin-top: 5px;
+      margin-bottom: 3px;
+    }
+
+    .toggle-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-top: 5px;
+    }
+
+    .toggle-item {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 11px;
+      color: var(--text);
+      cursor: pointer;
+      padding: 4px 6px;
+      border-radius: 5px;
+      background: rgba(12, 18, 30, 0.58);
+      border: 1px solid rgba(145, 174, 214, 0.12);
+    }
+
+    .toggle-item:hover {
+      border-color: rgba(145, 174, 214, 0.30);
+    }
+
+    .toggle-item input[type="checkbox"] {
+      accent-color: var(--ochre-bright);
+      cursor: pointer;
+    }
+
+    .toggle-item.fault {
+      border-color: rgba(226, 99, 86, 0.30);
+    }
+
+    .toggle-item.fault input[type="checkbox"] {
+      accent-color: var(--danger);
+    }
+
+    a.fallback-link {
+      display: block;
+      margin-top: 6px;
+      padding: 5.5px 8px;
+      border-radius: 6px;
+      border: 1px solid rgba(89, 169, 230, 0.35);
+      background: rgba(89, 169, 230, 0.10);
+      color: #a9dbff;
+      text-decoration: none;
+      text-align: center;
+      font-size: 10.5px;
+      font-weight: 600;
+      transition: background 0.14s ease, border-color 0.14s ease;
+    }
+
+    a.fallback-link:hover {
+      background: rgba(89, 169, 230, 0.22);
+      border-color: rgba(89, 169, 230, 0.65);
+    }
+
+    .stage-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      margin-bottom: 6px;
+    }
+
+    .stage-card {
+      background: rgba(9, 14, 24, 0.72);
+      border: 1px solid rgba(145, 174, 214, 0.16);
+      border-radius: 5px;
+      padding: 4px 6px;
+      font-family: var(--mono);
+    }
+
+    .stage-card .stage-name {
+      font-size: 9px;
+      color: var(--muted);
+    }
+
+    .stage-card .stage-val {
+      font-size: 10px;
+      font-weight: 700;
+      margin-top: 1px;
+    }
+
+    .stage-card .stage-val.loaded { color: var(--ok); }
+    .stage-card .stage-val.lazy { color: #8ee2ff; }
+
+    .tel-grid {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 3px 8px;
+      font-family: var(--mono);
+      font-size: 10px;
+    }
+
+    .tel-grid .lbl {
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .tel-grid .val {
+      color: var(--bone);
+      text-align: right;
+      word-break: break-word;
+    }
+
+    .tel-grid .val-ok { color: var(--ok); font-weight: 600; }
+    .tel-grid .val-fail { color: var(--danger); font-weight: 700; }
+
+    /* Headless clean-capture mode: zero HUD chrome */
+    body.headless #hud,
+    body.headless #hudToggleBar,
+    body.headless #brandTag,
+    body.headless #loadingHoldPill,
+    body.headless #bootStatus {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage">
+    <canvas id="glCanvas" width="1280" height="720"></canvas>
+  </div>
+
+  <div id="brandTag">
+    <div class="title">STARFIRE H5b · MULTI-SCALE ORBIT-TO-ELEVATOR PLAYER</div>
+    <div id="brandSub" class="sub">Tier 1 · Global L0 (R=6,378 km) · Display-Enhanced · sf_orbital_elevator_eq01</div>
+  </div>
+
+  <div id="loadingHoldPill" role="status" aria-live="polite"></div>
+
+  <div id="hudToggleBar">
+    <button id="btnToggleHud" type="button" aria-expanded="true">Hide HUD</button>
+  </div>
+
+  <div id="bootStatus"></div>
+
+  <aside id="hud" aria-label="H5b Multi-Scale Orbit Elevator Controls">
+    <!-- Section 1: Direct Tier Jump Navigation -->
+    <section class="section">
+      <div class="sec-head">
+        <span class="sec-title">1 · Direct Tier Navigation</span>
+        <button id="btnResetOrbit" class="ctrl-btn compact" type="button" style="width:auto; padding:3px 7px;" disabled>Reset Orbit</button>
+      </div>
+      <div class="tier-stack">
+        <button class="ctrl-btn tier-btn active" type="button" data-tier="tier1_global">
+          <span>1 · Global L0</span>
+          <span class="tier-tag">R=6,378 km · 141 KB</span>
+        </button>
+        <button class="ctrl-btn tier-btn" type="button" data-tier="tier2_approach">
+          <span>2 · Approach (2.4→0.84 km)</span>
+          <span class="tier-tag">4 Tower GLBs · h=842 km</span>
+        </button>
+        <button class="ctrl-btn tier-btn" type="button" data-tier="tier3_local">
+          <span>3 · Local Ring-0 (H4d)</span>
+          <span class="tier-tag">+3 Climber · RingAuto</span>
+        </button>
+      </div>
+
+      <div id="tier1Controls" class="sub-box">
+        <div class="slider-head">
+          <span>Global L0 Orbital Push-In Arc</span>
+          <span id="lblTier1U" class="mono">0%</span>
+        </div>
+        <input id="rngTier1U" type="range" min="0" max="1" step="0.005" value="0" />
+      </div>
+
+      <div id="tier2Controls" class="sub-box" style="display:none;">
+        <div class="slider-head">
+          <span>Mid-Orbit Approach Distance</span>
+          <span id="lblTier2Dist" class="mono">D = 1800 m</span>
+        </div>
+        <input id="rngTier2U" type="range" min="0" max="1" step="0.005" value="0.345" />
+        <div class="btn-grid-3" style="margin-top:5px;">
+          <button class="ctrl-btn compact" type="button" data-tier2-preset="start_2400m">2400 m</button>
+          <button class="ctrl-btn compact active" type="button" data-tier2-preset="key_1800m">1800 m</button>
+          <button class="ctrl-btn compact" type="button" data-tier2-preset="end_841m">841 m</button>
+        </div>
+      </div>
+
+      <div id="tier3Controls" class="sub-box" style="display:none;">
+        <span class="field-label" style="margin-top:0;">H4d Local Camera Presets</span>
+        <div class="btn-grid-2">
+          <button class="ctrl-btn compact active" type="button" data-t3-cam="cam_scale_tracking_10s">Scale Rail 10s</button>
+          <button class="ctrl-btn compact" type="button" data-t3-cam="cam_diag_closeup">Ring Close-up</button>
+          <button class="ctrl-btn compact" type="button" data-t3-cam="cam_multiring_oblique">Multi-Ring Obl</button>
+          <button class="ctrl-btn compact" type="button" data-t3-cam="cam_overview_10seg">10-Seg Overview</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: Auto-Demo Route (0.0 - 14.2 s) -->
+    <section class="section">
+      <div class="sec-head">
+        <span class="sec-title">2 · Auto-Demo Route (0.0–14.2 s)</span>
+        <span id="lblDemoT" class="mono" style="font-size:10px; color:var(--bone);">0.00s / 14.20s</span>
+      </div>
+      <div class="btn-row">
+        <button id="btnDemoPlay" class="ctrl-btn primary" type="button">Play 14.2s Route</button>
+        <button id="btnDemoReset" class="ctrl-btn" type="button" style="width:auto; padding:5px 10px;">Reset</button>
+      </div>
+      <input id="rngDemoT" type="range" min="0" max="14.2" step="0.02" value="0" />
+      <div class="route-markers" aria-hidden="true">
+        <span class="mk" style="left:19.7%;">Cut1 2.8s</span>
+        <span class="mk" style="left:36.6%;">Cut2 5.2s</span>
+        <span class="mk" style="left:66.2%;">H5 9.4s</span>
+        <span class="mk" style="left:94.4%;">Dock</span>
+      </div>
+      <div class="btn-grid-5">
+        <button class="ctrl-btn compact" type="button" data-demo-jump="0.0">0.0s</button>
+        <button class="ctrl-btn compact" type="button" data-demo-jump="2.8">Cut1</button>
+        <button class="ctrl-btn compact" type="button" data-demo-jump="5.2">Cut2</button>
+        <button class="ctrl-btn compact" type="button" data-demo-jump="9.4">9.4s</button>
+        <button class="ctrl-btn compact" type="button" data-demo-jump="13.4">13.4s</button>
+      </div>
+    </section>
+
+    <!-- Section 3: Decoupled Transport Clock (0.0 - 10.0 s) -->
+    <section class="section">
+      <div class="sec-head">
+        <span class="sec-title">3 · Decoupled Transport Clock</span>
+        <span id="phaseBadge" class="phase-badge badge-hold">START HOLD</span>
+      </div>
+      <div class="btn-row">
+        <button id="btnTransportPlay" class="ctrl-btn primary" type="button">Play Local Trip</button>
+        <button id="btnTransportReset" class="ctrl-btn" type="button" style="width:auto; padding:5px 10px;">Reset (t=0)</button>
+      </div>
+      <div class="slider-head">
+        <span>trip_h4b_seg0_to_seg1_local56m</span>
+        <span id="lblTransportT" class="mono">0.00s / 10.00s</span>
+      </div>
+      <input id="rngTransportT" type="range" min="0" max="10" step="0.01" value="0" />
+      <div class="btn-grid-4" style="margin-top:5px;">
+        <button class="ctrl-btn compact" type="button" data-local-jump="1.0">1.0s</button>
+        <button class="ctrl-btn compact" type="button" data-local-jump="4.6">4.6s Cross</button>
+        <button class="ctrl-btn compact" type="button" data-local-jump="4.8">4.8s Peak</button>
+        <button class="ctrl-btn compact" type="button" data-local-jump="9.6">9.6s Dock</button>
+      </div>
+      <div id="telTransportLive" class="honest-note">y = -28.00 m · v = 0.00 m/s · START HOLD</div>
+      <div class="sec-hint">56 m = 11.7% of 480 m terminal (0.00016% of GEO) · Tier switches NEVER reset clock.</div>
+    </section>
+
+    <!-- Section 4: Scale, Material & Diagnostic Controls -->
+    <section class="section">
+      <div class="sec-head">
+        <span class="sec-title">4 · Scale, Material &amp; Diagnostics</span>
+      </div>
+      <span class="field-label" style="margin-top:0;">Tether Readability Policy</span>
+      <div class="btn-grid-2" style="margin-bottom:5px;">
+        <button class="ctrl-btn active" type="button" data-display-mode="display_enhanced">Display-Enhanced</button>
+        <button class="ctrl-btn" type="button" data-display-mode="true_geometric">True Geometric</button>
+      </div>
+      <span class="field-label">H4d Tier-B Ring Structure (Unit 8)</span>
+      <div class="btn-grid-3" style="margin-bottom:5px;">
+        <button class="ctrl-btn active" type="button" data-ring-mode="RingAuto">RingAuto 1.0×</button>
+        <button class="ctrl-btn" type="button" data-ring-mode="RingOn">RingOn</button>
+        <button class="ctrl-btn" type="button" data-ring-mode="RingOff">RingOff</button>
+      </div>
+      <span class="field-label">Orbital Sun Direction</span>
+      <div class="btn-grid-2">
+        <button class="ctrl-btn active" type="button" data-sun="sun_default">Default Sun (+X)</button>
+        <button class="ctrl-btn" type="button" data-sun="sun_relight_stress">Relight Stress (-X)</button>
+      </div>
+      <div class="toggle-list">
+        <label class="toggle-item">
+          <input id="chkSeg5Ochre" type="checkbox" />
+          <span>seg_5 Ochre Cladding Swap (Tier 2 &amp; Tier 3)</span>
+        </label>
+        <label class="toggle-item">
+          <input id="chkSlowNet" type="checkbox" />
+          <span>Slow-Net 1200ms Test (Hold-Previous-Frame)</span>
+        </label>
+        <label class="toggle-item fault">
+          <input id="chkCeHijack" type="checkbox" />
+          <span>CE-H5B-1: Stale Load Hijack Diagnostic</span>
+        </label>
+      </div>
+      <a class="fallback-link" href="/exp_elevator_h4d/web/index.html" target="_blank" rel="noopener">
+        Open Standalone H4d Fallback (/exp_elevator_h4d/web/index.html) ↗
+      </a>
+    </section>
+
+    <!-- Section 5: Live Staged Loading & Handle Telemetry -->
+    <section class="section">
+      <div class="sec-head">
+        <span class="sec-title">5 · Staged Loading &amp; GPU Telemetry</span>
+      </div>
+      <div class="stage-grid">
+        <div class="stage-card">
+          <div class="stage-name">S1 · Global L0</div>
+          <div id="st1Bytes" class="stage-val loaded">138.0 KB</div>
+        </div>
+        <div class="stage-card">
+          <div class="stage-name">S2 · Tower (4 GLB)</div>
+          <div id="st2Bytes" class="stage-val lazy">LAZY · 0 B</div>
+        </div>
+        <div class="stage-card">
+          <div class="stage-name">S3 · Climber (3 GLB)</div>
+          <div id="st3Bytes" class="stage-val lazy">LAZY · 0 B</div>
+        </div>
+        <div class="stage-card">
+          <div class="stage-name">S4 · RingAuto (H4c)</div>
+          <div id="st4Bytes" class="stage-val lazy">LAZY · 0 B</div>
+        </div>
+      </div>
+      <div class="tel-grid">
+        <span class="lbl">Downloads</span><span id="telTotalBytes" class="val">-</span>
+        <span class="lbl">GPU Handles</span><span id="telGpuHandles" class="val">-</span>
+        <span class="lbl">Draws</span><span id="telDraws" class="val">-</span>
+        <span class="lbl">Ring Weights</span><span id="telRingWeights" class="val">-</span>
+        <span class="lbl">Nav Token Guard</span><span id="telNavGuard" class="val val-ok">OK</span>
+      </div>
+    </section>
+  </aside>
+
+  <!-- Unmodified upstream H4b + H4d scripts (strictly read-only) -->
+  <script src="/exp_elevator_h4b/web/js/elevator_h4b_math.js"></script>
+  <script src="/exp_elevator_h4b/web/js/elevator_h4b_loader.js"></script>
+  <script src="/exp_elevator_h4b/web/js/elevator_h4b_renderer.js"></script>
+  <script src="/exp_elevator_h4d/web/js/elevator_h4d_renderer.js"></script>
+  <!-- H5b Multi-Scale Engine & App -->
+  <script src="./js/h5b_orbit_math.js"></script>
+  <script src="./js/h5b_orbit_player.js"></script>
+  <script src="./js/h5b_orbit_app.js"></script>
+</body>
+</html>
