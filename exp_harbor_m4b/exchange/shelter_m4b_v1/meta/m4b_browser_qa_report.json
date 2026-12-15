@@ -1,0 +1,136 @@
+{
+  "schema": "starfire_m4b_browser_qa_v1",
+  "url": "http://127.0.0.1:8797/exp_harbor_m4b/replay/index.html",
+  "backend": "Headless Chromium + HTML5 Canvas 2D live linear Rec.709 compositor (software)",
+  "real_gpu_fps": "未测",
+  "viewports": {
+    "720p": {
+      "viewport": [
+        1280,
+        720
+      ],
+      "console_errors": [],
+      "page_errors": [],
+      "http_errors": [],
+      "layer_off_diff_lsb": 0,
+      "live_vs_offline_parity": {
+        "f111": {
+          "tier_b": {
+            "maxDiffLsb": 1,
+            "gt1LsbPx": 0
+          },
+          "tier_c": {
+            "maxDiffLsb": 1,
+            "gt1LsbPx": 0
+          }
+        },
+        "f136": {
+          "tier_b": {
+            "maxDiffLsb": 1,
+            "gt1LsbPx": 0
+          },
+          "tier_c": {
+            "maxDiffLsb": 1,
+            "gt1LsbPx": 0
+          }
+        },
+        "f161": {
+          "tier_b": {
+            "maxDiffLsb": 1,
+            "gt1LsbPx": 0
+          },
+          "tier_c": {
+            "maxDiffLsb": 1,
+            "gt1LsbPx": 0
+          }
+        }
+      },
+      "mp4_decode_check": {
+        "tierB": {
+          "w": 1344,
+          "h": 756,
+          "dur": 2.125,
+          "ready": 4
+        },
+        "tierC": {
+          "w": 1344,
+          "h": 756,
+          "dur": 2.125,
+          "ready": 4
+        }
+      },
+      "c01_gate_allowed": false,
+      "c01_sim_dispatch": 0,
+      "c01_canvas_mean_rgb": 13.78,
+      "pure_mode_active": true,
+      "pure_mode_chrome_display": "none",
+      "software_composite_median_ms": 78.5,
+      "passed": true
+    },
+    "1080p": {
+      "viewport": [
+        1920,
+        1080
+      ],
+      "console_errors": [],
+      "page_errors": [],
+      "http_errors": [],
+      "layer_off_diff_lsb": 0,
+      "live_vs_offline_parity": {
+        "f111": {
+          "tier_b": {
+            "maxDiffLsb": 1,
+            "gt1LsbPx": 0
+          },
+          "tier_c": {
+            "maxDiffLsb": 1,
+            "gt1LsbPx": 0
+          }
+        },
+        "f136": {
+          "tier_b": {
+            "maxDiffLsb": 1,
+            "gt1LsbPx": 0
+          },
+          "tier_c": {
+            "maxDiffLsb": 1,
+            "gt1LsbPx": 0
+          }
+        },
+        "f161": {
+          "tier_b": {
+            "maxDiffLsb": 1,
+            "gt1LsbPx": 0
+          },
+          "tier_c": {
+            "maxDiffLsb": 1,
+            "gt1LsbPx": 0
+          }
+        }
+      },
+      "mp4_decode_check": {
+        "tierB": {
+          "w": 1344,
+          "h": 756,
+          "dur": 2.125,
+          "ready": 4
+        },
+        "tierC": {
+          "w": 1344,
+          "h": 756,
+          "dur": 2.125,
+          "ready": 4
+        }
+      },
+      "c01_gate_allowed": false,
+      "c01_sim_dispatch": 0,
+      "c01_canvas_mean_rgb": 13.78,
+      "pure_mode_active": true,
+      "pure_mode_chrome_display": "none",
+      "software_composite_median_ms": 31.7,
+      "passed": true
+    }
+  },
+  "all_passed": true,
+  "browser_version": "159.0.8154.6"
+}

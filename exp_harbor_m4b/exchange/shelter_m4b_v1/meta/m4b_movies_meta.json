@@ -1,0 +1,36 @@
+{
+  "schema": "starfire_m4b_movies_meta_v1",
+  "world_frame_range": [
+    111,
+    161
+  ],
+  "fps": 24,
+  "clips": {
+    "tier_b": {
+      "file": "m4b_tierB_ship_water_f111_161_unmarked.mp4",
+      "resolution": [
+        1344,
+        756
+      ],
+      "fps": 24,
+      "frames": 51,
+      "duration_sec": 2.125,
+      "bytes": 422059,
+      "sha256": "7acc3c7f12615809908af8563e5499450e3189a9990726ab00e111255b7205dc",
+      "unmarked": true
+    },
+    "tier_c": {
+      "file": "m4b_tierC_ship_water_worker_f111_161_unmarked.mp4",
+      "resolution": [
+        1344,
+        756
+      ],
+      "fps": 24,
+      "frames": 51,
+      "duration_sec": 2.125,
+      "bytes": 463684,
+      "sha256": "32aa62d8133ee761f275e610b43941e3db157156a57b7fd895f5f645242d16ae",
+      "unmarked": true
+    }
+  }
+}

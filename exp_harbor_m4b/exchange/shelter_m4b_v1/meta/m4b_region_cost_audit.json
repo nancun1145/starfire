@@ -1,0 +1,87 @@
+{
+  "schema": "starfire_m4b_region_cost_audit_v1",
+  "world_frame_range": [
+    111,
+    161
+  ],
+  "frame_count": 51,
+  "regions": {
+    "ship_and_water_tier_B": {
+      "ship_cached_unique_poses": 1,
+      "water_animated_frames": 51,
+      "ship_cached_storage": {
+        "files": 2,
+        "bytes": 300034,
+        "kib": 293.0,
+        "mib": 0.29
+      },
+      "water_51f_storage": {
+        "files": 51,
+        "bytes": 2275885,
+        "kib": 2222.5,
+        "mib": 2.17
+      },
+      "combined_runtime_storage": {
+        "files": 53,
+        "bytes": 2575919,
+        "kib": 2515.5,
+        "mib": 2.46
+      },
+      "unmarked_mp4_bytes": 422059,
+      "blender_static_render_sec": 47.78
+    },
+    "worker_and_crate_tier_C": {
+      "worker_unique_poses": 51,
+      "crate_unique_poses": 26,
+      "crate_cached_from_f136_frames": 25,
+      "worker_51f_storage": {
+        "files": 102,
+        "bytes": 1944251,
+        "kib": 1898.7,
+        "mib": 1.85
+      },
+      "crate_26f_storage": {
+        "files": 52,
+        "bytes": 657365,
+        "kib": 642.0,
+        "mib": 0.63
+      },
+      "combined_actor_storage": {
+        "files": 154,
+        "bytes": 2601616,
+        "kib": 2540.6,
+        "mib": 2.48
+      },
+      "unmarked_mp4_bytes": 463684
+    },
+    "deck_contact_shadow_tier_C": {
+      "shadow_unique_frames": 51,
+      "shadow_51f_storage": {
+        "files": 51,
+        "bytes": 1777620,
+        "kib": 1736.0,
+        "mib": 1.7
+      }
+    }
+  },
+  "total_dynamic_runtime_layers_tier_C": {
+    "files": 258,
+    "bytes": 6955155,
+    "kib": 6792.1,
+    "mib": 6.63
+  },
+  "timing_measured": {
+    "blender_static_ship_water_sec": 47.78,
+    "blender_51f_dynamic_sec": 189.49,
+    "python_51f_composite_sec": 168.49,
+    "browser_software_composite_median_ms_720p": 78.5,
+    "browser_software_composite_median_ms_1080p": 31.7,
+    "real_gpu_fps": "未测"
+  },
+  "iterations_and_manual_tuning_recorded": [
+    "Trial 1 (eval3 on f111/136/161): upgraded raw E2 ship shader to calibrated F1 painterly + Z<0 clip + wet keel + Cycles crevice AO; verified jetty-holdout mirror reflection yields 0 px bleed under wooden jetty.",
+    "Adjustment 1: fixed f111 worker hide_viewport ordering before depsgraph update so foot_l/r_min_z_m accurately records 1.500 m across all 51 frames.",
+    "Adjustment 2: tuned Tier B waterline reflection (0.48->0.56) & seam draft AO (0.58->0.68) and Tier C directional jetty cast shadow (0.50->0.64) after inspecting Board 1 & Board 2 at 1x and 2x.",
+    "Full 51-frame run (f111..f161): 0 failed frames, 0 non-water leaks, 0 px > 1 LSB browser parity."
+  ]
+}

@@ -1,0 +1,1858 @@
+{
+  "schema": "starfire_harbor_m4b_freeze_v1",
+  "version": "shelter_m4b_v1",
+  "created_utc": "2026-12-15T09:44:22Z",
+  "experiment": "exp_harbor_m4b",
+  "camera_name": "Cam_M4_Shelter",
+  "world_frame_range": [
+    111,
+    161
+  ],
+  "fps": 24,
+  "scope_and_usage_verdict": {
+    "supported_build_state": "C13_wonder_100pct_complete",
+    "blocked_states_verified": [
+      "C01_river_locked_s0"
+    ],
+    "tier_b_usage": "空闲观景（无作业状态）：船体吃水暗部、栈桥防穿帮有限倒影与水线轻波，单姿态船缓存；严禁在同一趟运输切镜中隐藏搬运工。",
+    "tier_c_usage": "搬运工返程（f138–161）与同趟多镜回放（f111–161）：人物与货箱本机位 3D 重投、脚底接触与日光投射影均成立；但 f120–136 落箱细节仍由 Cam_E0_Work / Cam_M1_Lookback 交代。",
+    "upstream_full_tree_copied": false,
+    "runtime_repo_root_reads_required": [
+      "exp_harbor_m4/exchange/shelter_m4_v1/static/m4_plate.png",
+      "exp_harbor_m4/exchange/shelter_m4_v1/static/static_rg16_id.png",
+      "exp_harbor_m4/exchange/shelter_m4_v1/occupancy_check/m4_occupancy_comp_f111.png",
+      "exp_harbor_m4/exchange/shelter_m4_v1/occupancy_check/m4_occupancy_comp_f136.png"
+    ]
+  },
+  "conventions": {
+    "resolution": [
+      1344,
+      756
+    ],
+    "coordinate_system": "Right-handed metric Z-up (water Z=0.000m, quay Z=1.465m, jetty Z=1.500m, Cam_M4_Shelter eye Z=3.065m = floor + 1.600m).",
+    "color_space": "sRGB 8-bit Straight-Alpha PNG composited in IEC 61966-2-1 linear Rec.709.",
+    "depth_and_occlusion": {
+      "depth_scale_m": 0.003,
+      "z_tol_m": 0.008,
+      "tie_break_m": 0.0001,
+      "aa_depth_dilation": "2-pass 8-neighbor min depth",
+      "rois_xywh": {
+        "ship_cached": [
+          150,
+          120,
+          740,
+          480
+        ],
+        "water_b": [
+          150,
+          380,
+          760,
+          290
+        ],
+        "worker_crate_shadow": [
+          400,
+          260,
+          320,
+          290
+        ]
+      },
+      "compositing_order": [
+        "m4_plate (static)",
+        "water_b_rgba (water.png & z>=13.0m)",
+        "deck_shadow_c_rgba (ID=23 deck, pile-shadow damped)",
+        "depth-sorted actors (crate prio=0, worker prio=1, ship prio=2) vs static_rg16_id"
+      ]
+    }
+  },
+  "locked_upstream_dependencies_ref_only": [
+    {
+      "source_experiment": "M4",
+      "commit": "63673a19e58f0bb990455313e4ea4c377ebdd79e",
+      "repo_relative_path": "exp_harbor_m4/exchange/shelter_m4_v1/freeze.json",
+      "restore_command": "git worktree add --detach ../wt_m4 63673a19e58f0bb990455313e4ea4c377ebdd79e",
+      "bytes": 16403,
+      "sha256": "862e9a67fdacaf535ee9def206b35da44b308ca2c53c43f270184d3b55d628c1",
+      "usage": "Locked M4 freeze manifest (branch parent); static base read directly via repo-root relative path"
+    },
+    {
+      "source_experiment": "M4",
+      "commit": "63673a19e58f0bb990455313e4ea4c377ebdd79e",
+      "repo_relative_path": "exp_harbor_m4/exchange/shelter_m4_v1/static/m4_plate.png",
+      "restore_command": "git worktree add --detach ../wt_m4 63673a19e58f0bb990455313e4ea4c377ebdd79e",
+      "bytes": 1739916,
+      "sha256": "4a82f1e44c8533e237e4239e5c579f58f4228874bcc46f3010be456f86ae00b7",
+      "usage": "Locked M4 unmarked clean plate (read at runtime by replay/index.html from ../../exp_harbor_m4/...)"
+    },
+    {
+      "source_experiment": "M4",
+      "commit": "63673a19e58f0bb990455313e4ea4c377ebdd79e",
+      "repo_relative_path": "exp_harbor_m4/exchange/shelter_m4_v1/static/static_rg16_id.png",
+      "restore_command": "git worktree add --detach ../wt_m4 63673a19e58f0bb990455313e4ea4c377ebdd79e",
+      "bytes": 108621,
+      "sha256": "cd06d6e109fb71d0d7b1d0e7ed0a337df7aff0fb8cfd856d72fb9c4f5ee08cf0",
+      "usage": "Locked M4 aligned static RG16+ID depth (read at runtime by replay/index.html)"
+    },
+    {
+      "source_experiment": "M4",
+      "commit": "63673a19e58f0bb990455313e4ea4c377ebdd79e",
+      "repo_relative_path": "exp_harbor_m4/exchange/shelter_m4_v1/static/water.png",
+      "restore_command": "git worktree add --detach ../wt_m4 63673a19e58f0bb990455313e4ea4c377ebdd79e",
+      "bytes": 2170,
+      "sha256": "e2faa3c4a6135093e87024052d8113d3d41c4edb4ce34619488e9533028d15c9",
+      "usage": "Locked M4 aligned water mask constraining Tier B ripples & reflections"
+    },
+    {
+      "source_experiment": "M4",
+      "commit": "63673a19e58f0bb990455313e4ea4c377ebdd79e",
+      "repo_relative_path": "exp_harbor_m4/exchange/shelter_m4_v1/meta/camera_m4_shelter.json",
+      "restore_command": "git worktree add --detach ../wt_m4 63673a19e58f0bb990455313e4ea4c377ebdd79e",
+      "bytes": 1585,
+      "sha256": "a04fe9f59e9038437b5fbf0aa1beaef7c36360812165593f37693abd1da858ab",
+      "usage": "Locked Cam_M4_Shelter camera intrinsics & extrinsics"
+    },
+    {
+      "source_experiment": "E6",
+      "commit": "221eaa2eb2c922604f6b8ea26715df07c496b0e1",
+      "repo_relative_path": "exp_harbor_e6/scene/scene_e6_motion.blend",
+      "restore_command": "git worktree add --detach ../wt_e6 221eaa2eb2c922604f6b8ea26715df07c496b0e1",
+      "bytes": 16139045,
+      "sha256": "eac910d6c4edcd10bfaa9e40fd17c2d647e372e1f368afdc17a51dbf4b5418e8",
+      "usage": "Locked E6 Version B 3D poses for ship, worker & crate across f111-161"
+    },
+    {
+      "source_experiment": "M3",
+      "commit": "55e01c79e48a570c1396add3c42a07bddcfd76d3",
+      "repo_relative_path": "exp_harbor_m3/exchange/harbor_m3_v1/freeze.json",
+      "restore_command": "git worktree add --detach ../wt_m3 55e01c79e48a570c1396add3c42a07bddcfd76d3",
+      "bytes": 17327,
+      "sha256": "b6b29c9f622ed6720f84eed3e5d9fff945c9e6caeff7c1177c21ed0c6cfd1516",
+      "usage": "Locked M3 dual-camera handoff reference for lighting, scale & world-frame alignment"
+    },
+    {
+      "source_experiment": "M3",
+      "commit": "55e01c79e48a570c1396add3c42a07bddcfd76d3",
+      "repo_relative_path": "exp_harbor_m3/data/m3_frame_index.json",
+      "restore_command": "git worktree add --detach ../wt_m3 55e01c79e48a570c1396add3c42a07bddcfd76d3",
+      "bytes": 56775,
+      "sha256": "43419bcbbb5afe89d2730d01ca707b02108ba74d5bc827d317749c3d766d3cfb",
+      "usage": "Locked M3 world-frame schedule reference for f111-161 correspondence"
+    }
+  ],
+  "summary": {
+    "total_files_excluding_freeze_json": 285,
+    "total_bytes_excluding_freeze_json": 44650789,
+    "total_mib_excluding_freeze_json": 42.58
+  },
+  "files": [
+    {
+      "path": "layers/crate_c/crate_f111_rg16_id.png",
+      "bytes": 961,
+      "sha256": "02128f904a650221e8eb2c1f9a7e3c1e66884c32ddc3a3ae41dbf844a73398a9",
+      "purpose": "Tier C crate 0-AA RG16+ID depth f111 (depthScaleM=0.003, ID=201)"
+    },
+    {
+      "path": "layers/crate_c/crate_f111_rgba.png",
+      "bytes": 24486,
+      "sha256": "f60a60e1f69c78dda8b33cc0df1ef17fc125d8126341bc725c3cc4814d1863fa",
+      "purpose": "Tier C calibrated E6 crate Straight-RGBA8 f111 (ROI [400,260,320,290]; f136 cached for f136-161)"
+    },
+    {
+      "path": "layers/crate_c/crate_f112_rg16_id.png",
+      "bytes": 965,
+      "sha256": "3d3ff36fe908462851fb588b6d9f9d746284bee189950f61d404c5144b904b10",
+      "purpose": "Tier C crate 0-AA RG16+ID depth f112 (depthScaleM=0.003, ID=201)"
+    },
+    {
+      "path": "layers/crate_c/crate_f112_rgba.png",
+      "bytes": 24479,
+      "sha256": "52b3686e9e83622af0597d0e34b8fdaac037f48936107d6252498a9e594358dc",
+      "purpose": "Tier C calibrated E6 crate Straight-RGBA8 f112 (ROI [400,260,320,290]; f136 cached for f136-161)"
+    },
+    {
+      "path": "layers/crate_c/crate_f113_rg16_id.png",
+      "bytes": 985,
+      "sha256": "42d219f6c2f75761498f78c2a25413448032dbb95017742f1ddfb1738d9f90f3",
+      "purpose": "Tier C crate 0-AA RG16+ID depth f113 (depthScaleM=0.003, ID=201)"
+    },
+    {
+      "path": "layers/crate_c/crate_f113_rgba.png",
+      "bytes": 24407,
+      "sha256": "d2f2108b2d9058611b6948f56e583d1db244e1adcc286572fcfb362682986e70",
+      "purpose": "Tier C calibrated E6 crate Straight-RGBA8 f113 (ROI [400,260,320,290]; f136 cached for f136-161)"
+    },
+    {
+      "path": "layers/crate_c/crate_f114_rg16_id.png",
+      "bytes": 955,
+      "sha256": "4aae05a5ac732acfde88bc9434a63b8a37656a7bb19ecf6f88252ba0b9af3986",
+      "purpose": "Tier C crate 0-AA RG16+ID depth f114 (depthScaleM=0.003, ID=201)"
+    },
+    {
+      "path": "layers/crate_c/crate_f114_rgba.png",
+      "bytes": 24495,
+      "sha256": "b78d1d3fac771a37f940ee80fdce70e88e00ca3bddb1f60d2ff2cbb0ba74aa2f",
+      "purpose": "Tier C calibrated E6 crate Straight-RGBA8 f114 (ROI [400,260,320,290]; f136 cached for f136-161)"
+    },
+    {
+      "path": "layers/crate_c/crate_f115_rg16_id.png",
+      "bytes": 934,
+      "sha256": "8910070497a79b082765dbc6be2126e6a62f9de86aa126feb6e0d363f4291110",
+      "purpose": "Tier C crate 0-AA RG16+ID depth f115 (depthScaleM=0.003, ID=201)"
+    },
+    {
+      "path": "layers/crate_c/crate_f115_rgba.png",
+      "bytes": 24432,
+      "sha256": "1fb5aef04902ce95cf0e4d78cab850322083df97adec77d0fdec834d4fbaef02",
+      "purpose": "Tier C calibrated E6 crate Straight-RGBA8 f115 (ROI [400,260,320,290]; f136 cached for f136-161)"
+    },
+    {
+      "path": "layers/crate_c/crate_f116_rg16_id.png",
+      "bytes": 948,
+      "sha256": "708ad55d8b0e03a700ea4b968f1e665ae5e2a702f20d4f786476ca71ef9dd2f3",
+      "purpose": "Tier C crate 0-AA RG16+ID depth f116 (depthScaleM=0.003, ID=201)"
+    },
+    {
+      "path": "layers/crate_c/crate_f116_rgba.png",
+      "bytes": 24463,
+      "sha256": "807d89b718f6a6514c351079ebc74532bd8502894d5579c51bf916a8d497df31",
+      "purpose": "Tier C calibrated E6 crate Straight-RGBA8 f116 (ROI [400,260,320,290]; f136 cached for f136-161)"
+    },
+    {
+      "path": "layers/crate_c/crate_f117_rg16_id.png",
+      "bytes": 935,
+      "sha256": "42b4e148c9ab0a3e3f9640b7bd451e68ca2de28f40e921e42e9cb6a5042a0954",
+      "purpose": "Tier C crate 0-AA RG16+ID depth f117 (depthScaleM=0.003, ID=201)"
+    },
+    {
+      "path": "layers/crate_c/crate_f117_rgba.png",
+      "bytes": 24387,
+      "sha256": "cd418fecd95059edf3b89dc760a647030ef0003abfaae89e5be8fc5f3a6d8912",
+      "purpose": "Tier C calibrated E6 crate Straight-RGBA8 f117 (ROI [400,260,320,290]; f136 cached for f136-161)"
+    },
+    {
+      "path": "layers/crate_c/crate_f118_rg16_id.png",
+      "bytes": 966,
+      "sha256": "ebd437910664728bd909859ae5421cc6de8b3f8afad4486ec7a4d47fe44c7db2",
+      "purpose": "Tier C crate 0-AA RG16+ID depth f118 (depthScaleM=0.003, ID=201)"
+    },
+    {
+      "path": "layers/crate_c/crate_f118_rgba.png",
+      "bytes": 24449,
+      "sha256": "4abcf85397ddfb6df2a5de6e3f1c2b40371fdab9f194890fb696b3d9b79918ce",
+      "purpose": "Tier C calibrated E6 crate Straight-RGBA8 f118 (ROI [400,260,320,290]; f136 cached for f136-161)"
+    },
+    {
+      "path": "layers/crate_c/crate_f119_rg16_id.png",
+      "bytes": 926,
+      "sha256": "4414faf1ce385029af6d1d554fc4b71cf51a50c6ff11eaf8fda3844638ed13df",
+      "purpose": "Tier C crate 0-AA RG16+ID depth f119 (depthScaleM=0.003, ID=201)"
+    },
+    {
+      "path": "layers/crate_c/crate_f119_rgba.png",
+      "bytes": 24362,
+      "sha256": "aac68633071726e645332d886ed727fccb2c47c4107775d099f5492d071640ee",
+      "purpose": "Tier C calibrated E6 crate Straight-RGBA8 f119 (ROI [400,260,320,290]; f136 cached for f136-161)"
+    },
+    {
+      "path": "layers/crate_c/crate_f120_rg16_id.png",
+      "bytes": 916,
+      "sha256": "b7ef518cd74ff26e707101bd25defb511007288bc5f09521247de43379210b0d",
+      "purpose": "Tier C crate 0-AA RG16+ID depth f120 (depthScaleM=0.003, ID=201)"
+    },
+    {
+      "path": "layers/crate_c/crate_f120_rgba.png",
+      "bytes": 24317,
+      "sha256": "fda5d61664312b5f44d0ace1b2a23284efe6adfccbaece3ffc68284594052282",
+      "purpose": "Tier C calibrated E6 crate Straight-RGBA8 f120 (ROI [400,260,320,290]; f136 cached for f136-161)"
+    },
+    {
+      "path": "layers/crate_c/crate_f121_rg16_id.png",
+      "bytes": 913,
+      "sha256": "ed1b87b12ab51e042fea55c66c93a85cb133ee47e79eb25bd975d72bda099ce9",
+      "purpose": "Tier C crate 0-AA RG16+ID depth f121 (depthScaleM=0.003, ID=201)"
+    },
+    {
+      "path": "layers/crate_c/crate_f121_rgba.png",
+      "bytes": 24222,
+      "sha256": "dddd5802cc2b772710ed193bbf96069af6378e824ec0361775e103fb67e6e3ac",
+      "purpose": "Tier C calibrated E6 crate Straight-RGBA8 f121 (ROI [400,260,320,290]; f136 cached for f136-161)"
+    },
+    {
+      "path": "layers/crate_c/crate_f122_rg16_id.png",
+      "bytes": 951,
+      "sha256": "ebe883135bda7a11848cbcbccb1aa81ab7054122ff64e8edb741cf00c2f6b913",
+      "purpose": "Tier C crate 0-AA RG16+ID depth f122 (depthScaleM=0.003, ID=201)"
+    },
+    {
+      "path": "layers/crate_c/crate_f122_rgba.png",
+      "bytes": 24117,
+      "sha256": "215aae2ee7d310008e3d6c38bbaba788672381a84da70637df772ef3aff340d3",
+      "purpose": "Tier C calibrated E6 crate Straight-RGBA8 f122 (ROI [400,260,320,290]; f136 cached for f136-161)"
+    },
+    {
+      "path": "layers/crate_c/crate_f123_rg16_id.png",
+      "bytes": 968,
+      "sha256": "498265169215bb26b66ad8eff4840b84b0048a73caae141ba4616a59481aa2de",
+      "purpose": "Tier C crate 0-AA RG16+ID depth f123 (depthScaleM=0.003, ID=201)"
+    },
+    {
+      "path": "layers/crate_c/crate_f123_rgba.png",
+      "bytes": 24268,
+      "sha256": "bae11559e8f719e7b02a406d00ad9fe298b8bc4bcea3789085d1ce505e44d7d5",
+      "purpose": "Tier C calibrated E6 crate Straight-RGBA8 f123 (ROI [400,260,320,290]; f136 cached for f136-161)"
+    },
+    {
+      "path": "layers/crate_c/crate_f124_rg16_id.png",
+      "bytes": 945,
+      "sha256": "32b402a73e19083802a139450901d4197e9461a1e896136607d1677ef63ec464",
+      "purpose": "Tier C crate 0-AA RG16+ID depth f124 (depthScaleM=0.003, ID=201)"
+    },
+    {
+      "path": "layers/crate_c/crate_f124_rgba.png",
+      "bytes": 24159,
+      "sha256": "143a2acc5733fc1f6d8596936f4b9ba62073940f5801f360b74748331dff69d6",
+      "purpose": "Tier C calibrated E6 crate Straight-RGBA8 f124 (ROI [400,260,320,290]; f136 cached for f136-161)"
+    },
+    {
+      "path": "layers/crate_c/crate_f125_rg16_id.png",
+      "bytes": 950,
+      "sha256": "e558c77e2860d935b1c3adc9ef9ea9b91acaffbb7d29e8c39a18f53959fa2a1c",
+      "purpose": "Tier C crate 0-AA RG16+ID depth f125 (depthScaleM=0.003, ID=201)"
+    },
+    {
+      "path": "layers/crate_c/crate_f125_rgba.png",
+      "bytes": 24231,
+      "sha256": "49992fe8b78f43a978a26d036928b9372404a2163cffaaa6c792bef62a0e3580",
+      "purpose": "Tier C calibrated E6 crate Straight-RGBA8 f125 (ROI [400,260,320,290]; f136 cached for f136-161)"
+    },
+    {
+      "path": "layers/crate_c/crate_f126_rg16_id.png",
+      "bytes": 936,
+      "sha256": "d149eede08037fb4b5d13e71a5fd17bfd26f6912f19b9c44e83571ad15944893",
+      "purpose": "Tier C crate 0-AA RG16+ID depth f126 (depthScaleM=0.003, ID=201)"
+    },
+    {
+      "path": "layers/crate_c/crate_f126_rgba.png",
+      "bytes": 24215,
+      "sha256": "fde0d09411acf90c57bf34b2fa90165ab3650be1271472c0adb00843d8f463da",
+      "purpose": "Tier C calibrated E6 crate Straight-RGBA8 f126 (ROI [400,260,320,290]; f136 cached for f136-161)"
+    },
+    {
+      "path": "layers/crate_c/crate_f127_rg16_id.png",
+      "bytes": 964,
+      "sha256": "3d112a49c71d779fb59b98c0df74ec8813434cc202742fba2d0ac222c420ffaa",
+      "purpose": "Tier C crate 0-AA RG16+ID depth f127 (depthScaleM=0.003, ID=201)"
+    },
+    {
+      "path": "layers/crate_c/crate_f127_rgba.png",
+      "bytes": 24245,
+      "sha256": "3f53a44d509d54fbe9ec243d9dc9f039796db8c277d0523ff1baf21d44adf7a8",
+      "purpose": "Tier C calibrated E6 crate Straight-RGBA8 f127 (ROI [400,260,320,290]; f136 cached for f136-161)"
+    },
+    {
+      "path": "layers/crate_c/crate_f128_rg16_id.png",
+      "bytes": 940,
+      "sha256": "2397bbbbf7e37187b7adb1b3ac2369ba74b329e056679d67b882d89923956014",
+      "purpose": "Tier C crate 0-AA RG16+ID depth f128 (depthScaleM=0.003, ID=201)"
+    },
+    {
+      "path": "layers/crate_c/crate_f128_rgba.png",
+      "bytes": 24222,
+      "sha256": "b5b3fbdc165a2f73984ccc7568a93d15eed09703ab314d842a88b0664dd7b1ff",
+      "purpose": "Tier C calibrated E6 crate Straight-RGBA8 f128 (ROI [400,260,320,290]; f136 cached for f136-161)"
+    },
+    {
+      "path": "layers/crate_c/crate_f129_rg16_id.png",
+      "bytes": 941,
+      "sha256": "0b45461ecee1a858200a2dc813407142b45b749dff6513919d1e7ba989379a82",
+      "purpose": "Tier C crate 0-AA RG16+ID depth f129 (depthScaleM=0.003, ID=201)"
+    },
+    {
+      "path": "layers/crate_c/crate_f129_rgba.png",
+      "bytes": 24242,
+      "sha256": "ec293f3c8492541329c2aedb903578a0a2b083a2c19c25723afe8c2ff17b1bb5",
+      "purpose": "Tier C calibrated E6 crate Straight-RGBA8 f129 (ROI [400,260,320,290]; f136 cached for f136-161)"
+    },
+    {
+      "path": "layers/crate_c/crate_f130_rg16_id.png",
+      "bytes": 945,
+      "sha256": "225d900e1435067b78e583c4094af6980fefaba3c6b372f8ec5c88af28df8fa3",
+      "purpose": "Tier C crate 0-AA RG16+ID depth f130 (depthScaleM=0.003, ID=201)"
+    },
+    {
+      "path": "layers/crate_c/crate_f130_rgba.png",
+      "bytes": 24178,
+      "sha256": "4d7e198b373a0196878daa83a8a1dc843fa1826b4c8bdba199fffaca9a683793",
+      "purpose": "Tier C calibrated E6 crate Straight-RGBA8 f130 (ROI [400,260,320,290]; f136 cached for f136-161)"
+    },
+    {
+      "path": "layers/crate_c/crate_f131_rg16_id.png",
+      "bytes": 988,
+      "sha256": "4417be93e45ea30bf8e6109a36ab45c8ff516ad30b8b3c5990be01aa2b953681",
+      "purpose": "Tier C crate 0-AA RG16+ID depth f131 (depthScaleM=0.003, ID=201)"
+    },
+    {
+      "path": "layers/crate_c/crate_f131_rgba.png",
+      "bytes": 24261,
+      "sha256": "36a1a882f86a849f9bcd07812d372f93e743e1a6fab94e0311622abb404114d3",
+      "purpose": "Tier C calibrated E6 crate Straight-RGBA8 f131 (ROI [400,260,320,290]; f136 cached for f136-161)"
+    },
+    {
+      "path": "layers/crate_c/crate_f132_rg16_id.png",
+      "bytes": 996,
+      "sha256": "a44d6241168fbda4d69b3fb60ac5e9f3a6609eb01246c356f5040ab0e2984206",
+      "purpose": "Tier C crate 0-AA RG16+ID depth f132 (depthScaleM=0.003, ID=201)"
+    },
+    {
+      "path": "layers/crate_c/crate_f132_rgba.png",
+      "bytes": 24242,
+      "sha256": "c13794f2125007ffae629aa279c76be1206a7f5f574f1c37d4996bfa294620f2",
+      "purpose": "Tier C calibrated E6 crate Straight-RGBA8 f132 (ROI [400,260,320,290]; f136 cached for f136-161)"
+    },
+    {
+      "path": "layers/crate_c/crate_f133_rg16_id.png",
+      "bytes": 1006,
+      "sha256": "f4602208c5ee3789f9ef54ddfe12a635d9a4929555816b6f7ec6dde41b90231f",
+      "purpose": "Tier C crate 0-AA RG16+ID depth f133 (depthScaleM=0.003, ID=201)"
+    },
+    {
+      "path": "layers/crate_c/crate_f133_rgba.png",
+      "bytes": 24261,
+      "sha256": "e8a5b3e438094b320f0f8e171601dc07ab877e207b11c8e401f538ba8e9a42e5",
+      "purpose": "Tier C calibrated E6 crate Straight-RGBA8 f133 (ROI [400,260,320,290]; f136 cached for f136-161)"
+    },
+    {
+      "path": "layers/crate_c/crate_f134_rg16_id.png",
+      "bytes": 1042,
+      "sha256": "c007faf9e48fc7245674e6e0433ad5d39dfc62d4e5928dfa3eb62c2c3058c98e",
+      "purpose": "Tier C crate 0-AA RG16+ID depth f134 (depthScaleM=0.003, ID=201)"
+    },
+    {
+      "path": "layers/crate_c/crate_f134_rgba.png",
+      "bytes": 24290,
+      "sha256": "371fbccc90b0b3ff4f7e75809eb589f55a1eff8e7e2b91b3a2e5ace256c0686a",
+      "purpose": "Tier C calibrated E6 crate Straight-RGBA8 f134 (ROI [400,260,320,290]; f136 cached for f136-161)"
+    },
+    {
+      "path": "layers/crate_c/crate_f135_rg16_id.png",
+      "bytes": 1092,
+      "sha256": "e24e41de5294fa2c4e11a30b0147c457cdf0f2544c08ba54e7be4fbf0968a64d",
+      "purpose": "Tier C crate 0-AA RG16+ID depth f135 (depthScaleM=0.003, ID=201)"
+    },
+    {
+      "path": "layers/crate_c/crate_f135_rgba.png",
+      "bytes": 24369,
+      "sha256": "ceec26d86c1213c5e212744f16687dab6955b153e3b59ca2846f92073691f5d7",
+      "purpose": "Tier C calibrated E6 crate Straight-RGBA8 f135 (ROI [400,260,320,290]; f136 cached for f136-161)"
+    },
+    {
+      "path": "layers/crate_c/crate_f136_rg16_id.png",
+      "bytes": 1105,
+      "sha256": "84c9e41d37571b32cdbe5c6aee9764080653081f115f87192df1a8ba614b1cfe",
+      "purpose": "Tier C crate 0-AA RG16+ID depth f136 (depthScaleM=0.003, ID=201)"
+    },
+    {
+      "path": "layers/crate_c/crate_f136_rgba.png",
+      "bytes": 24393,
+      "sha256": "75f4560734e843c2a436ddbc12f2090fdb457bc544d925fc5f1ef2a011515031",
+      "purpose": "Tier C calibrated E6 crate Straight-RGBA8 f136 (ROI [400,260,320,290]; f136 cached for f136-161)"
+    },
+    {
+      "path": "layers/deck_shadow_c/deck_shadow_f111_rgba.png",
+      "bytes": 33608,
+      "sha256": "0e4054d3658743f2b2c62d513a653ddd75f9eeef40e964d0411d1bf23f4bd1c8",
+      "purpose": "Tier C raytraced jetty contact AO & sun cast shadow Straight-RGBA8 f111 (ROI [400,260,320,290])"
+    },
+    {
+      "path": "layers/deck_shadow_c/deck_shadow_f112_rgba.png",
+      "bytes": 33591,
+      "sha256": "b2ff5a3c9f82f3c945eb8571f967a03b43d8f5b12865039025d482951d1a9f6d",
+      "purpose": "Tier C raytraced jetty contact AO & sun cast shadow Straight-RGBA8 f112 (ROI [400,260,320,290])"
+    },
+    {
+      "path": "layers/deck_shadow_c/deck_shadow_f113_rgba.png",
+      "bytes": 33635,
+      "sha256": "2763e0bd2bb2930651da0ec4c98c1ed5e289fedc1f98d1b93d045164b8ffdb0e",
+      "purpose": "Tier C raytraced jetty contact AO & sun cast shadow Straight-RGBA8 f113 (ROI [400,260,320,290])"
+    },
+    {
+      "path": "layers/deck_shadow_c/deck_shadow_f114_rgba.png",
+      "bytes": 33733,
+      "sha256": "64b01a489b33b496ab84ac5638fabc3dccb9da6fc69293d2748ff0356431800d",
+      "purpose": "Tier C raytraced jetty contact AO & sun cast shadow Straight-RGBA8 f114 (ROI [400,260,320,290])"
+    },
+    {
+      "path": "layers/deck_shadow_c/deck_shadow_f115_rgba.png",
+      "bytes": 33718,
+      "sha256": "6bf9c1649591b3f26919e34488fe201fb673f3eede7bf06e96e913de78686ad9",
+      "purpose": "Tier C raytraced jetty contact AO & sun cast shadow Straight-RGBA8 f115 (ROI [400,260,320,290])"
+    },
+    {
+      "path": "layers/deck_shadow_c/deck_shadow_f116_rgba.png",
+      "bytes": 33740,
+      "sha256": "be1c7fc6b1e59f1b006c93a47cdbec0527194d75124ff7a0be293cd1e99ef49d",
+      "purpose": "Tier C raytraced jetty contact AO & sun cast shadow Straight-RGBA8 f116 (ROI [400,260,320,290])"
+    },
+    {
+      "path": "layers/deck_shadow_c/deck_shadow_f117_rgba.png",
+      "bytes": 33530,
+      "sha256": "68cc7eb7bf4871a310bd559fc62bb2df8a0f616a23a2d4a43d2324b878c93528",
+      "purpose": "Tier C raytraced jetty contact AO & sun cast shadow Straight-RGBA8 f117 (ROI [400,260,320,290])"
+    },
+    {
+      "path": "layers/deck_shadow_c/deck_shadow_f118_rgba.png",
+      "bytes": 33592,
+      "sha256": "ca8bd2005fc2a703209843df7b945cdc95551f45b7b35f6cf9d6984171b8e936",
+      "purpose": "Tier C raytraced jetty contact AO & sun cast shadow Straight-RGBA8 f118 (ROI [400,260,320,290])"
+    },
+    {
+      "path": "layers/deck_shadow_c/deck_shadow_f119_rgba.png",
+      "bytes": 33569,
+      "sha256": "e90f50147f52c9fdb3a5cb803a52668329aacbb33e9eadf2c806982209d4f391",
+      "purpose": "Tier C raytraced jetty contact AO & sun cast shadow Straight-RGBA8 f119 (ROI [400,260,320,290])"
+    },
+    {
+      "path": "layers/deck_shadow_c/deck_shadow_f120_rgba.png",
+      "bytes": 33431,
+      "sha256": "bef1d8c0371ce9de7940aee7e61d916f7a4c6bd9d0ba2580b9f438deef7c717b",
+      "purpose": "Tier C raytraced jetty contact AO & sun cast shadow Straight-RGBA8 f120 (ROI [400,260,320,290])"
+    },
+    {
+      "path": "layers/deck_shadow_c/deck_shadow_f121_rgba.png",
+      "bytes": 33527,
+      "sha256": "ccc756292fd4cbc1c8632710b2d2dea66ee3d76a1f8bea04edfeae9c8aa3c5ec",
+      "purpose": "Tier C raytraced jetty contact AO & sun cast shadow Straight-RGBA8 f121 (ROI [400,260,320,290])"
+    },
+    {
+      "path": "layers/deck_shadow_c/deck_shadow_f122_rgba.png",
+      "bytes": 33550,
+      "sha256": "fba3ee7a899c4293fd16946ab191f372cace26fbac1b8e2f4fc709d00c621a7e",
+      "purpose": "Tier C raytraced jetty contact AO & sun cast shadow Straight-RGBA8 f122 (ROI [400,260,320,290])"
+    },
+    {
+      "path": "layers/deck_shadow_c/deck_shadow_f123_rgba.png",
+      "bytes": 33536,
+      "sha256": "a83161dbaf79cda5eb655b1475ccaafbdc3174a42a373dbb7ab2edcf3a215d81",
+      "purpose": "Tier C raytraced jetty contact AO & sun cast shadow Straight-RGBA8 f123 (ROI [400,260,320,290])"
+    },
+    {
+      "path": "layers/deck_shadow_c/deck_shadow_f124_rgba.png",
+      "bytes": 33536,
+      "sha256": "6255b9b328beb5e716f8ea7f17a97e0848f9124928ad55827ea82e97a2983694",
+      "purpose": "Tier C raytraced jetty contact AO & sun cast shadow Straight-RGBA8 f124 (ROI [400,260,320,290])"
+    },
+    {
+      "path": "layers/deck_shadow_c/deck_shadow_f125_rgba.png",
+      "bytes": 33607,
+      "sha256": "937df92b4e3b3d0cb86fc9d2ae55786147a5df6c2f78928db419f07614ca0a72",
+      "purpose": "Tier C raytraced jetty contact AO & sun cast shadow Straight-RGBA8 f125 (ROI [400,260,320,290])"
+    },
+    {
+      "path": "layers/deck_shadow_c/deck_shadow_f126_rgba.png",
+      "bytes": 33723,
+      "sha256": "fccc84a760b2e4064326dd9b278894fc56d4cfeccf5aa93eb4bd7c8f06c1be3e",
+      "purpose": "Tier C raytraced jetty contact AO & sun cast shadow Straight-RGBA8 f126 (ROI [400,260,320,290])"
+    },
+    {
+      "path": "layers/deck_shadow_c/deck_shadow_f127_rgba.png",
+      "bytes": 33862,
+      "sha256": "8893848d6640a2b711fc959db4959df9c21329042084ed5a4c47763b248039a2",
+      "purpose": "Tier C raytraced jetty contact AO & sun cast shadow Straight-RGBA8 f127 (ROI [400,260,320,290])"
+    },
+    {
+      "path": "layers/deck_shadow_c/deck_shadow_f128_rgba.png",
+      "bytes": 33958,
+      "sha256": "a5bc4f8bf34979c682181f8f496b5730738034c8d8ed05eaf0215506fb65d134",
+      "purpose": "Tier C raytraced jetty contact AO & sun cast shadow Straight-RGBA8 f128 (ROI [400,260,320,290])"
+    },
+    {
+      "path": "layers/deck_shadow_c/deck_shadow_f129_rgba.png",
+      "bytes": 33867,
+      "sha256": "8af33c391a54dc0e7e1538530285b32ac6d8d7809e3b42a46a5aacfde033d6ce",
+      "purpose": "Tier C raytraced jetty contact AO & sun cast shadow Straight-RGBA8 f129 (ROI [400,260,320,290])"
+    },
+    {
+      "path": "layers/deck_shadow_c/deck_shadow_f130_rgba.png",
+      "bytes": 33951,
+      "sha256": "ef25b2e99dc49e1f5165132f9b09b01f81ac1971b2e4a2ba4f84274be056330b",
+      "purpose": "Tier C raytraced jetty contact AO & sun cast shadow Straight-RGBA8 f130 (ROI [400,260,320,290])"
+    },
+    {
+      "path": "layers/deck_shadow_c/deck_shadow_f131_rgba.png",
+      "bytes": 34122,
+      "sha256": "c71bff31b5c4b81bc2f5600eea02b881269780f9c72479633764b5fb3aa78356",
+      "purpose": "Tier C raytraced jetty contact AO & sun cast shadow Straight-RGBA8 f131 (ROI [400,260,320,290])"
+    },
+    {
+      "path": "layers/deck_shadow_c/deck_shadow_f132_rgba.png",
+      "bytes": 34338,
+      "sha256": "87cef9eedee87053ac02e244aebe2b25cf8e05c7de2e99378774b60455dae97e",
+      "purpose": "Tier C raytraced jetty contact AO & sun cast shadow Straight-RGBA8 f132 (ROI [400,260,320,290])"
+    },
+    {
+      "path": "layers/deck_shadow_c/deck_shadow_f133_rgba.png",
+      "bytes": 34351,
+      "sha256": "7326dbb41c811650bacf9cd6a3d0fd2ed6dc5b2cfac7442f13f0b6a54e74bf27",
+      "purpose": "Tier C raytraced jetty contact AO & sun cast shadow Straight-RGBA8 f133 (ROI [400,260,320,290])"
+    },
+    {
+      "path": "layers/deck_shadow_c/deck_shadow_f134_rgba.png",
+      "bytes": 34355,
+      "sha256": "105884aaccaed14a3ecd82371ac3d72ad7b0d82d0421d7f3fa89d9dff216c9eb",
+      "purpose": "Tier C raytraced jetty contact AO & sun cast shadow Straight-RGBA8 f134 (ROI [400,260,320,290])"
+    },
+    {
+      "path": "layers/deck_shadow_c/deck_shadow_f135_rgba.png",
+      "bytes": 34363,
+      "sha256": "f3e62316785ccc2cfca10cf7fd3f6e352c1b51d2e78995b99ac4c8b6be88f205",
+      "purpose": "Tier C raytraced jetty contact AO & sun cast shadow Straight-RGBA8 f135 (ROI [400,260,320,290])"
+    },
+    {
+      "path": "layers/deck_shadow_c/deck_shadow_f136_rgba.png",
+      "bytes": 34390,
+      "sha256": "fc02e4de5d64bc579b56533b8da7ac5c448541ee925a0b96f30041292c887d0b",
+      "purpose": "Tier C raytraced jetty contact AO & sun cast shadow Straight-RGBA8 f136 (ROI [400,260,320,290])"
+    },
+    {
+      "path": "layers/deck_shadow_c/deck_shadow_f137_rgba.png",
+      "bytes": 34375,
+      "sha256": "ac06e07d3726753675b0f4177a7aa13a1b6f468f23f568608432a3176566e470",
+      "purpose": "Tier C raytraced jetty contact AO & sun cast shadow Straight-RGBA8 f137 (ROI [400,260,320,290])"
+    },
+    {
+      "path": "layers/deck_shadow_c/deck_shadow_f138_rgba.png",
+      "bytes": 34446,
+      "sha256": "6dbff985b69aba7f1e7930cfc1142ebe665d1f018e72767112c108fe607ecc6c",
+      "purpose": "Tier C raytraced jetty contact AO & sun cast shadow Straight-RGBA8 f138 (ROI [400,260,320,290])"
+    },
+    {
+      "path": "layers/deck_shadow_c/deck_shadow_f139_rgba.png",
+      "bytes": 34507,
+      "sha256": "b8b74ea7f1aa584c5f75f0e59be5953285cf5355a9a10844ac6ddb77a67adc9d",
+      "purpose": "Tier C raytraced jetty contact AO & sun cast shadow Straight-RGBA8 f139 (ROI [400,260,320,290])"
+    },
+    {
+      "path": "layers/deck_shadow_c/deck_shadow_f140_rgba.png",
+      "bytes": 34377,
+      "sha256": "0558315f2753e560ec3ddd7f2c52353d65bb1058554d71c349a203d93c84de22",
+      "purpose": "Tier C raytraced jetty contact AO & sun cast shadow Straight-RGBA8 f140 (ROI [400,260,320,290])"
+    },
+    {
+      "path": "layers/deck_shadow_c/deck_shadow_f141_rgba.png",
+      "bytes": 34456,
+      "sha256": "09569962f55b0403cf9a63ce417509b93259799150c3106420efd3348505b8a7",
+      "purpose": "Tier C raytraced jetty contact AO & sun cast shadow Straight-RGBA8 f141 (ROI [400,260,320,290])"
+    },
+    {
+      "path": "layers/deck_shadow_c/deck_shadow_f142_rgba.png",
+      "bytes": 34631,
+      "sha256": "c75bda8c37858f060c3de480ae4a3f062bb6516b52782f764d195ecf1971e2a7",
+      "purpose": "Tier C raytraced jetty contact AO & sun cast shadow Straight-RGBA8 f142 (ROI [400,260,320,290])"
+    },
+    {
+      "path": "layers/deck_shadow_c/deck_shadow_f143_rgba.png",
+      "bytes": 34486,
+      "sha256": "9630e71719053fa118fe8f3a5afb38abd379af44514e3eae236c9b7007ac4e24",
+      "purpose": "Tier C raytraced jetty contact AO & sun cast shadow Straight-RGBA8 f143 (ROI [400,260,320,290])"
+    },
+    {
+      "path": "layers/deck_shadow_c/deck_shadow_f144_rgba.png",
+      "bytes": 34556,
+      "sha256": "f82fe30cab9f3668558c64fc8d203c8716c2180324b39f47efbb69bb42122668",
+      "purpose": "Tier C raytraced jetty contact AO & sun cast shadow Straight-RGBA8 f144 (ROI [400,260,320,290])"
+    },
+    {
+      "path": "layers/deck_shadow_c/deck_shadow_f145_rgba.png",
+      "bytes": 34488,
+      "sha256": "0683df6d25a8313ec001a58543fd77d59259b5f676b73527013544e95cca1519",
+      "purpose": "Tier C raytraced jetty contact AO & sun cast shadow Straight-RGBA8 f145 (ROI [400,260,320,290])"
+    },
+    {
+      "path": "layers/deck_shadow_c/deck_shadow_f146_rgba.png",
+      "bytes": 34571,
+      "sha256": "0ee4b0780fa36640dc5d0c6cb31fdc6823eb93f454609f77878999c48dae082f",
+      "purpose": "Tier C raytraced jetty contact AO & sun cast shadow Straight-RGBA8 f146 (ROI [400,260,320,290])"
+    },
+    {
+      "path": "layers/deck_shadow_c/deck_shadow_f147_rgba.png",
+      "bytes": 35071,
+      "sha256": "c906a2479476722a1b6c3396ffe24d8329a7e6a6d659ad2e57b98be8ad30727a",
+      "purpose": "Tier C raytraced jetty contact AO & sun cast shadow Straight-RGBA8 f147 (ROI [400,260,320,290])"
+    },
+    {
+      "path": "layers/deck_shadow_c/deck_shadow_f148_rgba.png",
+      "bytes": 34826,
+      "sha256": "5e91b8dddd46a6772a8d09f69eb86522eaceeee62f02dd300e58acdeb42aa127",
+      "purpose": "Tier C raytraced jetty contact AO & sun cast shadow Straight-RGBA8 f148 (ROI [400,260,320,290])"
+    },
+    {
+      "path": "layers/deck_shadow_c/deck_shadow_f149_rgba.png",
+      "bytes": 34937,
+      "sha256": "c9b754809745b7214644d53717abb118947e7d3d76f5441a51bc0dfec62369e7",
+      "purpose": "Tier C raytraced jetty contact AO & sun cast shadow Straight-RGBA8 f149 (ROI [400,260,320,290])"
+    },
+    {
+      "path": "layers/deck_shadow_c/deck_shadow_f150_rgba.png",
+      "bytes": 35534,
+      "sha256": "b690209c7781034214e71f0e79ae4c1f94cd13697e3cf8634cf541bb39e0c38d",
+      "purpose": "Tier C raytraced jetty contact AO & sun cast shadow Straight-RGBA8 f150 (ROI [400,260,320,290])"
+    },
+    {
+      "path": "layers/deck_shadow_c/deck_shadow_f151_rgba.png",
+      "bytes": 35752,
+      "sha256": "d008026b1aaf5f717aac9ee90051adbe6afbf999bb93d1a3388260804c2e6204",
+      "purpose": "Tier C raytraced jetty contact AO & sun cast shadow Straight-RGBA8 f151 (ROI [400,260,320,290])"
+    },
+    {
+      "path": "layers/deck_shadow_c/deck_shadow_f152_rgba.png",
+      "bytes": 36217,
+      "sha256": "b264c4e3478d292b2a9e72212fd7abcd7dcc3d87536fb25845d2812d093d65b6",
+      "purpose": "Tier C raytraced jetty contact AO & sun cast shadow Straight-RGBA8 f152 (ROI [400,260,320,290])"
+    },
+    {
+      "path": "layers/deck_shadow_c/deck_shadow_f153_rgba.png",
+      "bytes": 36478,
+      "sha256": "8aa32a862617edf66e62c10cca90ac2ffd157e7ae795da611cd8c425f38c024d",
+      "purpose": "Tier C raytraced jetty contact AO & sun cast shadow Straight-RGBA8 f153 (ROI [400,260,320,290])"
+    },
+    {
+      "path": "layers/deck_shadow_c/deck_shadow_f154_rgba.png",
+      "bytes": 36834,
+      "sha256": "03964eceb69cbf8d2276881d1d3ac471a47d8a9fdb7dfdb2dbf94a1f44875e2f",
+      "purpose": "Tier C raytraced jetty contact AO & sun cast shadow Straight-RGBA8 f154 (ROI [400,260,320,290])"
+    },
+    {
+      "path": "layers/deck_shadow_c/deck_shadow_f155_rgba.png",
+      "bytes": 37066,
+      "sha256": "0a2179aa5af3c3f10543a54a6635692d2afd213237352d53e42c618bb7b2ed47",
+      "purpose": "Tier C raytraced jetty contact AO & sun cast shadow Straight-RGBA8 f155 (ROI [400,260,320,290])"
+    },
+    {
+      "path": "layers/deck_shadow_c/deck_shadow_f156_rgba.png",
+      "bytes": 37614,
+      "sha256": "1e7f0e03f5c07c531502e5dd3dde39d6d136dba371881507b7fcc9692a923bf3",
+      "purpose": "Tier C raytraced jetty contact AO & sun cast shadow Straight-RGBA8 f156 (ROI [400,260,320,290])"
+    },
+    {
+      "path": "layers/deck_shadow_c/deck_shadow_f157_rgba.png",
+      "bytes": 38143,
+      "sha256": "52af039ca33b6e3b213d5e07ab92fd4749d5612127df2cad462807d6227c10d3",
+      "purpose": "Tier C raytraced jetty contact AO & sun cast shadow Straight-RGBA8 f157 (ROI [400,260,320,290])"
+    },
+    {
+      "path": "layers/deck_shadow_c/deck_shadow_f158_rgba.png",
+      "bytes": 38290,
+      "sha256": "4b458456b24e91552fd5d468fbab6dac65bf0f701d9e23fb37cd31b2b606535e",
+      "purpose": "Tier C raytraced jetty contact AO & sun cast shadow Straight-RGBA8 f158 (ROI [400,260,320,290])"
+    },
+    {
+      "path": "layers/deck_shadow_c/deck_shadow_f159_rgba.png",
+      "bytes": 38678,
+      "sha256": "047cac26af7b9535c8d7b542141ff01e62661469409646623f7beac1c99226c2",
+      "purpose": "Tier C raytraced jetty contact AO & sun cast shadow Straight-RGBA8 f159 (ROI [400,260,320,290])"
+    },
+    {
+      "path": "layers/deck_shadow_c/deck_shadow_f160_rgba.png",
+      "bytes": 39011,
+      "sha256": "3fb57db5924a9a229ef7029fec835cf9abcb636d8dd5c7d849f0324a9b70a1eb",
+      "purpose": "Tier C raytraced jetty contact AO & sun cast shadow Straight-RGBA8 f160 (ROI [400,260,320,290])"
+    },
+    {
+      "path": "layers/deck_shadow_c/deck_shadow_f161_rgba.png",
+      "bytes": 39093,
+      "sha256": "d369ee1e8ae427c5cfb6206bbd58b6f0f95c035ce6dc435a9570c97c6ea2497e",
+      "purpose": "Tier C raytraced jetty contact AO & sun cast shadow Straight-RGBA8 f161 (ROI [400,260,320,290])"
+    },
+    {
+      "path": "layers/ship_cached/ship_f1_roi_rg16_id.png",
+      "bytes": 48124,
+      "sha256": "d4472da5ffb4372666b3f001c13a63e501cb9e230f6395612e42f56d3ce45a34",
+      "purpose": "Single docked ship pose 0-AA RG16+ID depth (depthScaleM=0.003, ID=301)"
+    },
+    {
+      "path": "layers/ship_cached/ship_f1_roi_rgba.png",
+      "bytes": 251910,
+      "sha256": "5a31e66460a6430c999e18fbe3a8eec4b030f380257993c8b41898240d36254b",
+      "purpose": "Single docked ship pose F1 painterly Straight-RGBA8 (ROI [150,120,740,480], Z<0 clipped, reused f111-161)"
+    },
+    {
+      "path": "layers/stills_and_faults/fault1_wrong_water_mask_f111.png",
+      "bytes": 1767417,
+      "sha256": "ab57148c2267a8d5e39a53117004f0507bb54b3b364039617d93a62afa2bbbd1",
+      "purpose": "Catchable Error Trap 1: wrong water mask leaking ripples/AO onto jetty & piles"
+    },
+    {
+      "path": "layers/stills_and_faults/fault2_missing_pile_depth_f111.png",
+      "bytes": 1772280,
+      "sha256": "c5c32eeb99fccaf82b7b7649218c416dabce3f3aecbff8c96540a8d49f322e23",
+      "purpose": "Catchable Error Trap 2: missing static pile/jetty depth letting ship bleed forward"
+    },
+    {
+      "path": "layers/stills_and_faults/m4b_tierA_ship_only.png",
+      "bytes": 1767441,
+      "sha256": "54d3e192c00ad516d1c2a06c4c5400deef32c13198a8c0da0d68f576b4dda108",
+      "purpose": "Tier A baseline still: m4_plate + docked F1 ship only"
+    },
+    {
+      "path": "layers/stills_and_faults/m4b_tierB_f111.png",
+      "bytes": 1767712,
+      "sha256": "2a779e6c99c6950fd26d1ba814f6c91e65a19f1b2e68f089f116f869133e3d10",
+      "purpose": "Tier B lossless keyframe f111"
+    },
+    {
+      "path": "layers/stills_and_faults/m4b_tierB_f136.png",
+      "bytes": 1767707,
+      "sha256": "88f83eee77378275b1beb7ddba62fb3cabd71a0cd1dc96c55875dd60369f0591",
+      "purpose": "Tier B lossless keyframe f136"
+    },
+    {
+      "path": "layers/stills_and_faults/m4b_tierB_f161.png",
+      "bytes": 1767684,
+      "sha256": "26c41c256099a418491e6f06f72897de8a53cb8a390e3812c99814f122bdc8c6",
+      "purpose": "Tier B lossless keyframe f161"
+    },
+    {
+      "path": "layers/stills_and_faults/m4b_tierC_f111.png",
+      "bytes": 1768420,
+      "sha256": "d84ed5fbb9f57c76501666d288e1eaeef61b1a53ff4999fa73ec99fbd57c4412",
+      "purpose": "Tier C lossless keyframe f111 (crate lift ~44.5% visible)"
+    },
+    {
+      "path": "layers/stills_and_faults/m4b_tierC_f136.png",
+      "bytes": 1768327,
+      "sha256": "1c4e6a24f105f90cfda7f14a351d53273a9a2883f864a6efacb8ca1f39cc1123",
+      "purpose": "Tier C lossless keyframe f136 (crate settled 0.0% occluded)"
+    },
+    {
+      "path": "layers/stills_and_faults/m4b_tierC_f161.png",
+      "bytes": 1768657,
+      "sha256": "576344b75aaa450814a985f456e91155a67e082b3e29b01c2d9050ca42d6a9f1",
+      "purpose": "Tier C lossless keyframe f161 (worker empty return walk)"
+    },
+    {
+      "path": "layers/water_b/water_b_f111_rgba.png",
+      "bytes": 44660,
+      "sha256": "467b632fb8eb323e8687bc4b67e2f3fae71b9e4be8ef1b3971f2929d47e7304c",
+      "purpose": "Tier B ship waterline draft AO + bounded reflection + ripple Straight-RGBA8 f111 (ROI [150,380,760,290])"
+    },
+    {
+      "path": "layers/water_b/water_b_f112_rgba.png",
+      "bytes": 44673,
+      "sha256": "ca8b51f4ec1bbdc5969d3e1f46831af789354f984e2b938fc80dbb221d90f05a",
+      "purpose": "Tier B ship waterline draft AO + bounded reflection + ripple Straight-RGBA8 f112 (ROI [150,380,760,290])"
+    },
+    {
+      "path": "layers/water_b/water_b_f113_rgba.png",
+      "bytes": 44683,
+      "sha256": "e6073f9b79828e6465de61562f31289364550fb8b5e002aa820f8e096bb9200a",
+      "purpose": "Tier B ship waterline draft AO + bounded reflection + ripple Straight-RGBA8 f113 (ROI [150,380,760,290])"
+    },
+    {
+      "path": "layers/water_b/water_b_f114_rgba.png",
+      "bytes": 44649,
+      "sha256": "a239a82a73c7811efefcdf06074129d7759ee9f64bbe8fecbd90a496dd258027",
+      "purpose": "Tier B ship waterline draft AO + bounded reflection + ripple Straight-RGBA8 f114 (ROI [150,380,760,290])"
+    },
+    {
+      "path": "layers/water_b/water_b_f115_rgba.png",
+      "bytes": 44693,
+      "sha256": "34c7802e310e443a2b8dc1d0c259693c2c497c7fb5f62b48beaf0aedbcebe442",
+      "purpose": "Tier B ship waterline draft AO + bounded reflection + ripple Straight-RGBA8 f115 (ROI [150,380,760,290])"
+    },
+    {
+      "path": "layers/water_b/water_b_f116_rgba.png",
+      "bytes": 44676,
+      "sha256": "6f102a11ce310495dfd612fb8545acf642d241a968360a9ca0d96d022ab4583d",
+      "purpose": "Tier B ship waterline draft AO + bounded reflection + ripple Straight-RGBA8 f116 (ROI [150,380,760,290])"
+    },
+    {
+      "path": "layers/water_b/water_b_f117_rgba.png",
+      "bytes": 44674,
+      "sha256": "7f8d6c591e182928fc1b568a7948a5bde6be8f86f41fa6a499e03f89851116db",
+      "purpose": "Tier B ship waterline draft AO + bounded reflection + ripple Straight-RGBA8 f117 (ROI [150,380,760,290])"
+    },
+    {
+      "path": "layers/water_b/water_b_f118_rgba.png",
+      "bytes": 44660,
+      "sha256": "f909c70f3c7e877e75284c371c4d037037fa0eb2efb7149c03f41eb203da41c2",
+      "purpose": "Tier B ship waterline draft AO + bounded reflection + ripple Straight-RGBA8 f118 (ROI [150,380,760,290])"
+    },
+    {
+      "path": "layers/water_b/water_b_f119_rgba.png",
+      "bytes": 44659,
+      "sha256": "47b34daa93cb5a4520777458396942e4f2bbb7c587f85fb32b09e8bd4baba7a4",
+      "purpose": "Tier B ship waterline draft AO + bounded reflection + ripple Straight-RGBA8 f119 (ROI [150,380,760,290])"
+    },
+    {
+      "path": "layers/water_b/water_b_f120_rgba.png",
+      "bytes": 44636,
+      "sha256": "3758b1958dd8d67fd9297a34b106549602b073011f0e024a762b581e82ebfc17",
+      "purpose": "Tier B ship waterline draft AO + bounded reflection + ripple Straight-RGBA8 f120 (ROI [150,380,760,290])"
+    },
+    {
+      "path": "layers/water_b/water_b_f121_rgba.png",
+      "bytes": 44654,
+      "sha256": "192ee6c363d44b4919c1567fe3a7510158d9a2aa5e6e41073e4c42471002d5b9",
+      "purpose": "Tier B ship waterline draft AO + bounded reflection + ripple Straight-RGBA8 f121 (ROI [150,380,760,290])"
+    },
+    {
+      "path": "layers/water_b/water_b_f122_rgba.png",
+      "bytes": 44670,
+      "sha256": "1d9f4e3fcae23da148d19bd29ac3a03a84d4e896716db1bd7c2cc84f5baa15fa",
+      "purpose": "Tier B ship waterline draft AO + bounded reflection + ripple Straight-RGBA8 f122 (ROI [150,380,760,290])"
+    },
+    {
+      "path": "layers/water_b/water_b_f123_rgba.png",
+      "bytes": 44628,
+      "sha256": "5bd0f8a50818050ff8a6f4e8826eccd0917db8a1b8523c33a6c06209c57de8fb",
+      "purpose": "Tier B ship waterline draft AO + bounded reflection + ripple Straight-RGBA8 f123 (ROI [150,380,760,290])"
+    },
+    {
+      "path": "layers/water_b/water_b_f124_rgba.png",
+      "bytes": 44652,
+      "sha256": "095e2c97636960ce6b6ce0607e688228903f1c25bbb6cc67d9601cca85fe6e0a",
+      "purpose": "Tier B ship waterline draft AO + bounded reflection + ripple Straight-RGBA8 f124 (ROI [150,380,760,290])"
+    },
+    {
+      "path": "layers/water_b/water_b_f125_rgba.png",
+      "bytes": 44614,
+      "sha256": "e6375a4da847efa11ac6c27ff95baf708525ca34952995febe933cf364efb14f",
+      "purpose": "Tier B ship waterline draft AO + bounded reflection + ripple Straight-RGBA8 f125 (ROI [150,380,760,290])"
+    },
+    {
+      "path": "layers/water_b/water_b_f126_rgba.png",
+      "bytes": 44644,
+      "sha256": "5d67916b2092a3af63f195dadfdc28ef0e1df9af861f273db52291b61a3c733d",
+      "purpose": "Tier B ship waterline draft AO + bounded reflection + ripple Straight-RGBA8 f126 (ROI [150,380,760,290])"
+    },
+    {
+      "path": "layers/water_b/water_b_f127_rgba.png",
+      "bytes": 44629,
+      "sha256": "c77afece0a4f19d3e11c16dbec6bd462f5bf7bb832b6ece8810de3e037d5af6b",
+      "purpose": "Tier B ship waterline draft AO + bounded reflection + ripple Straight-RGBA8 f127 (ROI [150,380,760,290])"
+    },
+    {
+      "path": "layers/water_b/water_b_f128_rgba.png",
+      "bytes": 44662,
+      "sha256": "f8378631a23d2fc86f15f9bc5c28175ffc778a6421e7a40bdd92cb45bffa4fd0",
+      "purpose": "Tier B ship waterline draft AO + bounded reflection + ripple Straight-RGBA8 f128 (ROI [150,380,760,290])"
+    },
+    {
+      "path": "layers/water_b/water_b_f129_rgba.png",
+      "bytes": 44618,
+      "sha256": "6d8561290988dd5a1b3b300fd5271a38767ccf1dbea8db2110afda4326a769f7",
+      "purpose": "Tier B ship waterline draft AO + bounded reflection + ripple Straight-RGBA8 f129 (ROI [150,380,760,290])"
+    },
+    {
+      "path": "layers/water_b/water_b_f130_rgba.png",
+      "bytes": 44615,
+      "sha256": "7b156db60175bdcbc2696c57eefb8e689a637182dc6220e1b43493bda2d14b99",
+      "purpose": "Tier B ship waterline draft AO + bounded reflection + ripple Straight-RGBA8 f130 (ROI [150,380,760,290])"
+    },
+    {
+      "path": "layers/water_b/water_b_f131_rgba.png",
+      "bytes": 44614,
+      "sha256": "100fd5935ff1be9efb5eb778d651ef3578e941d099f7ac8bf885bd6fef60bf6f",
+      "purpose": "Tier B ship waterline draft AO + bounded reflection + ripple Straight-RGBA8 f131 (ROI [150,380,760,290])"
+    },
+    {
+      "path": "layers/water_b/water_b_f132_rgba.png",
+      "bytes": 44578,
+      "sha256": "01e7d8383448543a445c9c0ceb91f4145d9877828ade366f55dde235a4c312f4",
+      "purpose": "Tier B ship waterline draft AO + bounded reflection + ripple Straight-RGBA8 f132 (ROI [150,380,760,290])"
+    },
+    {
+      "path": "layers/water_b/water_b_f133_rgba.png",
+      "bytes": 44596,
+      "sha256": "1b178d5e09bffa276c74be7b89462d2ec89458cced1525b71e08e38e8362279e",
+      "purpose": "Tier B ship waterline draft AO + bounded reflection + ripple Straight-RGBA8 f133 (ROI [150,380,760,290])"
+    },
+    {
+      "path": "layers/water_b/water_b_f134_rgba.png",
+      "bytes": 44599,
+      "sha256": "0523713ef3026b7ccc226ed12703f99368d4b041ca83609b78fbab55275f5029",
+      "purpose": "Tier B ship waterline draft AO + bounded reflection + ripple Straight-RGBA8 f134 (ROI [150,380,760,290])"
+    },
+    {
+      "path": "layers/water_b/water_b_f135_rgba.png",
+      "bytes": 44613,
+      "sha256": "f60dfdcdddc93dfbb76aa7631600e39f711aff4d64a31e1fc30f23ad326c5fba",
+      "purpose": "Tier B ship waterline draft AO + bounded reflection + ripple Straight-RGBA8 f135 (ROI [150,380,760,290])"
+    },
+    {
+      "path": "layers/water_b/water_b_f136_rgba.png",
+      "bytes": 44600,
+      "sha256": "b1e1fe1f3d075269559c93ca70a6c1aa985d35232ab9ebaa6af6c71ac1a49486",
+      "purpose": "Tier B ship waterline draft AO + bounded reflection + ripple Straight-RGBA8 f136 (ROI [150,380,760,290])"
+    },
+    {
+      "path": "layers/water_b/water_b_f137_rgba.png",
+      "bytes": 44606,
+      "sha256": "7ecf4bd39c8bd76c7c08caec4d1ddc87c6731284ba28b6a9703ecfaca18b0e14",
+      "purpose": "Tier B ship waterline draft AO + bounded reflection + ripple Straight-RGBA8 f137 (ROI [150,380,760,290])"
+    },
+    {
+      "path": "layers/water_b/water_b_f138_rgba.png",
+      "bytes": 44583,
+      "sha256": "1a98cc00db909f6caba952c00b6dc04a179bec7fac4ae4697d3772ea56df9af8",
+      "purpose": "Tier B ship waterline draft AO + bounded reflection + ripple Straight-RGBA8 f138 (ROI [150,380,760,290])"
+    },
+    {
+      "path": "layers/water_b/water_b_f139_rgba.png",
+      "bytes": 44578,
+      "sha256": "29fa4ae573640e09c8d2cbe288daf8d4f331b25fcae5fcd76400b040b99f2eb1",
+      "purpose": "Tier B ship waterline draft AO + bounded reflection + ripple Straight-RGBA8 f139 (ROI [150,380,760,290])"
+    },
+    {
+      "path": "layers/water_b/water_b_f140_rgba.png",
+      "bytes": 44568,
+      "sha256": "0c73c5677c1e174547076aa0b9234e135412b7aab46b885376a293e8301eaa2d",
+      "purpose": "Tier B ship waterline draft AO + bounded reflection + ripple Straight-RGBA8 f140 (ROI [150,380,760,290])"
+    },
+    {
+      "path": "layers/water_b/water_b_f141_rgba.png",
+      "bytes": 44613,
+      "sha256": "0761fd11357ec7166af6e57f6e3b0e9537a05816df75e5a5b9160c2e9a1847ef",
+      "purpose": "Tier B ship waterline draft AO + bounded reflection + ripple Straight-RGBA8 f141 (ROI [150,380,760,290])"
+    },
+    {
+      "path": "layers/water_b/water_b_f142_rgba.png",
+      "bytes": 44605,
+      "sha256": "063c3eb3c7623ceb7ef6fa0ac6d29ab6e5e214bd214a6bbf5d6cd1dc0374ef95",
+      "purpose": "Tier B ship waterline draft AO + bounded reflection + ripple Straight-RGBA8 f142 (ROI [150,380,760,290])"
+    },
+    {
+      "path": "layers/water_b/water_b_f143_rgba.png",
+      "bytes": 44587,
+      "sha256": "df351c84af911b976419ec326f20aeea564f6909e569d21ad65ccd9ea59b4ec1",
+      "purpose": "Tier B ship waterline draft AO + bounded reflection + ripple Straight-RGBA8 f143 (ROI [150,380,760,290])"
+    },
+    {
+      "path": "layers/water_b/water_b_f144_rgba.png",
+      "bytes": 44589,
+      "sha256": "096aa41d5e90af095e2d7ee6948e8fb647d954b6335dd22abf9bb1234bf682a8",
+      "purpose": "Tier B ship waterline draft AO + bounded reflection + ripple Straight-RGBA8 f144 (ROI [150,380,760,290])"
+    },
+    {
+      "path": "layers/water_b/water_b_f145_rgba.png",
+      "bytes": 44603,
+      "sha256": "5bb37c58a5f575b3fe14a3983a2eb6e0a14b9beced7123db688e4dab935df365",
+      "purpose": "Tier B ship waterline draft AO + bounded reflection + ripple Straight-RGBA8 f145 (ROI [150,380,760,290])"
+    },
+    {
+      "path": "layers/water_b/water_b_f146_rgba.png",
+      "bytes": 44629,
+      "sha256": "060d2758e769cf4e1b310816f574bd851d11a8ea05d70263da629ed0e630a6df",
+      "purpose": "Tier B ship waterline draft AO + bounded reflection + ripple Straight-RGBA8 f146 (ROI [150,380,760,290])"
+    },
+    {
+      "path": "layers/water_b/water_b_f147_rgba.png",
+      "bytes": 44622,
+      "sha256": "5e4eb5c269fe24bac063494b4a8e4c259c0b5fa60dccd3a2ce3bda060213471b",
+      "purpose": "Tier B ship waterline draft AO + bounded reflection + ripple Straight-RGBA8 f147 (ROI [150,380,760,290])"
+    },
+    {
+      "path": "layers/water_b/water_b_f148_rgba.png",
+      "bytes": 44584,
+      "sha256": "7c3a6137d3450eb4ad346e621b16cefacf625bf16e2a84714aab4fd5d8f44f4a",
+      "purpose": "Tier B ship waterline draft AO + bounded reflection + ripple Straight-RGBA8 f148 (ROI [150,380,760,290])"
+    },
+    {
+      "path": "layers/water_b/water_b_f149_rgba.png",
+      "bytes": 44586,
+      "sha256": "7f087f099bca2b151c5d8e921d8f7fb35b9e339b92b2f0553447ffaa6a2b40bb",
+      "purpose": "Tier B ship waterline draft AO + bounded reflection + ripple Straight-RGBA8 f149 (ROI [150,380,760,290])"
+    },
+    {
+      "path": "layers/water_b/water_b_f150_rgba.png",
+      "bytes": 44613,
+      "sha256": "da6671915e4211daf717bfbea78a878800983ec0db76726835c76b6458c7f3b0",
+      "purpose": "Tier B ship waterline draft AO + bounded reflection + ripple Straight-RGBA8 f150 (ROI [150,380,760,290])"
+    },
+    {
+      "path": "layers/water_b/water_b_f151_rgba.png",
+      "bytes": 44632,
+      "sha256": "04a7dfdee0ea26736b697a53d0ca4bcdb9167ac0db5f394d9d6edabc3f1db7b5",
+      "purpose": "Tier B ship waterline draft AO + bounded reflection + ripple Straight-RGBA8 f151 (ROI [150,380,760,290])"
+    },
+    {
+      "path": "layers/water_b/water_b_f152_rgba.png",
+      "bytes": 44632,
+      "sha256": "bd4502cc8b2bfddbef8484011a8dd53f5563ec53d8cfabde8a61df266d8f8801",
+      "purpose": "Tier B ship waterline draft AO + bounded reflection + ripple Straight-RGBA8 f152 (ROI [150,380,760,290])"
+    },
+    {
+      "path": "layers/water_b/water_b_f153_rgba.png",
+      "bytes": 44638,
+      "sha256": "74d8241868fd6a0b5b764fe588a22867a2afa3139f45c7393ed5f4bb94585acd",
+      "purpose": "Tier B ship waterline draft AO + bounded reflection + ripple Straight-RGBA8 f153 (ROI [150,380,760,290])"
+    },
+    {
+      "path": "layers/water_b/water_b_f154_rgba.png",
+      "bytes": 44632,
+      "sha256": "3908de209edd566f30e57db8c00b9029353f33e7e4d4d1e4dcd87e013afe191c",
+      "purpose": "Tier B ship waterline draft AO + bounded reflection + ripple Straight-RGBA8 f154 (ROI [150,380,760,290])"
+    },
+    {
+      "path": "layers/water_b/water_b_f155_rgba.png",
+      "bytes": 44653,
+      "sha256": "03f308772c4ce628f8f3d0af76e8b401a44720e7c820d7d68222577bfa9e3ade",
+      "purpose": "Tier B ship waterline draft AO + bounded reflection + ripple Straight-RGBA8 f155 (ROI [150,380,760,290])"
+    },
+    {
+      "path": "layers/water_b/water_b_f156_rgba.png",
+      "bytes": 44648,
+      "sha256": "942eb8d507de4878540098382067f846354c38fd64d1409f6ed05e60b8a49c14",
+      "purpose": "Tier B ship waterline draft AO + bounded reflection + ripple Straight-RGBA8 f156 (ROI [150,380,760,290])"
+    },
+    {
+      "path": "layers/water_b/water_b_f157_rgba.png",
+      "bytes": 44632,
+      "sha256": "1653879f8be0af3224c19b8cdc18341937568b6355f3aec4405c11b5fb90556c",
+      "purpose": "Tier B ship waterline draft AO + bounded reflection + ripple Straight-RGBA8 f157 (ROI [150,380,760,290])"
+    },
+    {
+      "path": "layers/water_b/water_b_f158_rgba.png",
+      "bytes": 44668,
+      "sha256": "ecbfef295214423062fdd2557d5ca435d94c1954736c21927a7c205d4e59abcf",
+      "purpose": "Tier B ship waterline draft AO + bounded reflection + ripple Straight-RGBA8 f158 (ROI [150,380,760,290])"
+    },
+    {
+      "path": "layers/water_b/water_b_f159_rgba.png",
+      "bytes": 44579,
+      "sha256": "cab3837bd0e726d8ba84c13a60781f86f707a67911da7d6bf7878304827e9ff1",
+      "purpose": "Tier B ship waterline draft AO + bounded reflection + ripple Straight-RGBA8 f159 (ROI [150,380,760,290])"
+    },
+    {
+      "path": "layers/water_b/water_b_f160_rgba.png",
+      "bytes": 44587,
+      "sha256": "3d58ed8fedd6d526f0ca36735ec23b442db6252cc381e5b6fb07da68d503d128",
+      "purpose": "Tier B ship waterline draft AO + bounded reflection + ripple Straight-RGBA8 f160 (ROI [150,380,760,290])"
+    },
+    {
+      "path": "layers/water_b/water_b_f161_rgba.png",
+      "bytes": 44569,
+      "sha256": "83b28e1165e25dfac921c583b9f2c79e7b9a16e4a4a82770c7f12bd1f8efbda4",
+      "purpose": "Tier B ship waterline draft AO + bounded reflection + ripple Straight-RGBA8 f161 (ROI [150,380,760,290])"
+    },
+    {
+      "path": "layers/worker_c/worker_f111_rg16_id.png",
+      "bytes": 4159,
+      "sha256": "ba6da448b5cdd11f0a8adb9a8e719fd09ace34e1c78b6f341250be5a0bbac4eb",
+      "purpose": "Tier C worker 0-AA RG16+ID depth f111 (depthScaleM=0.003, ID=101)"
+    },
+    {
+      "path": "layers/worker_c/worker_f111_rgba.png",
+      "bytes": 32696,
+      "sha256": "2790c14a441a6a860fba91343d17e4e4264a5fc7fc9367f5b7563d98e0d313d7",
+      "purpose": "Tier C calibrated E6 Version B worker Straight-RGBA8 f111 (ROI [400,260,320,290])"
+    },
+    {
+      "path": "layers/worker_c/worker_f112_rg16_id.png",
+      "bytes": 4074,
+      "sha256": "61cc29957fad7624ede544a91532796168d5fab005b737cc06852bbc7d89a8b9",
+      "purpose": "Tier C worker 0-AA RG16+ID depth f112 (depthScaleM=0.003, ID=101)"
+    },
+    {
+      "path": "layers/worker_c/worker_f112_rgba.png",
+      "bytes": 32627,
+      "sha256": "4205cbcfb77411b76fda54afe673d0e62e1fbc6b69d39c3a3ee2962061ddd73b",
+      "purpose": "Tier C calibrated E6 Version B worker Straight-RGBA8 f112 (ROI [400,260,320,290])"
+    },
+    {
+      "path": "layers/worker_c/worker_f113_rg16_id.png",
+      "bytes": 4117,
+      "sha256": "9dc2d4f653fec9b69d3e6cf9056585649915ebb8f892baa67c72db88b2681d28",
+      "purpose": "Tier C worker 0-AA RG16+ID depth f113 (depthScaleM=0.003, ID=101)"
+    },
+    {
+      "path": "layers/worker_c/worker_f113_rgba.png",
+      "bytes": 32640,
+      "sha256": "207eb6c9218acf1e0dc573b43cb617b3b1b9f96e458d8932de14b84b5cb4e95d",
+      "purpose": "Tier C calibrated E6 Version B worker Straight-RGBA8 f113 (ROI [400,260,320,290])"
+    },
+    {
+      "path": "layers/worker_c/worker_f114_rg16_id.png",
+      "bytes": 4161,
+      "sha256": "cae409fd2c66ffdf5b7a691ebb2cd4e971802e685c62affd29841e387ba851cf",
+      "purpose": "Tier C worker 0-AA RG16+ID depth f114 (depthScaleM=0.003, ID=101)"
+    },
+    {
+      "path": "layers/worker_c/worker_f114_rgba.png",
+      "bytes": 32614,
+      "sha256": "57a61e0f86e81c62e7bd7cc8b122bcc6ef81c00a9caa946297fb58786cc207de",
+      "purpose": "Tier C calibrated E6 Version B worker Straight-RGBA8 f114 (ROI [400,260,320,290])"
+    },
+    {
+      "path": "layers/worker_c/worker_f115_rg16_id.png",
+      "bytes": 4096,
+      "sha256": "d1956c33fe0b2ea7291352e1d9915aa19608a0a0398233d9f8187fe537f567af",
+      "purpose": "Tier C worker 0-AA RG16+ID depth f115 (depthScaleM=0.003, ID=101)"
+    },
+    {
+      "path": "layers/worker_c/worker_f115_rgba.png",
+      "bytes": 32773,
+      "sha256": "03479eb9624af9f039d0d8d4304c6fef25045b0e27ff71b182c3f01c5da4aace",
+      "purpose": "Tier C calibrated E6 Version B worker Straight-RGBA8 f115 (ROI [400,260,320,290])"
+    },
+    {
+      "path": "layers/worker_c/worker_f116_rg16_id.png",
+      "bytes": 4139,
+      "sha256": "43bf98373f72a18d368324f844cb331767d56014f9f8d05c6d99319caa613a7b",
+      "purpose": "Tier C worker 0-AA RG16+ID depth f116 (depthScaleM=0.003, ID=101)"
+    },
+    {
+      "path": "layers/worker_c/worker_f116_rgba.png",
+      "bytes": 32727,
+      "sha256": "76ca896d0ac7f2fe1620c34fc9169439ca5cc9b7dd12e0498315470e5686d7f5",
+      "purpose": "Tier C calibrated E6 Version B worker Straight-RGBA8 f116 (ROI [400,260,320,290])"
+    },
+    {
+      "path": "layers/worker_c/worker_f117_rg16_id.png",
+      "bytes": 4112,
+      "sha256": "f5e6565628ea12694bdeb23d1f3cf6659648f074a63ff3d926f7236ebea9f081",
+      "purpose": "Tier C worker 0-AA RG16+ID depth f117 (depthScaleM=0.003, ID=101)"
+    },
+    {
+      "path": "layers/worker_c/worker_f117_rgba.png",
+      "bytes": 32957,
+      "sha256": "88e3265189c5632289008e3c09b91bd240643a48669e760c85f9cd41956592e1",
+      "purpose": "Tier C calibrated E6 Version B worker Straight-RGBA8 f117 (ROI [400,260,320,290])"
+    },
+    {
+      "path": "layers/worker_c/worker_f118_rg16_id.png",
+      "bytes": 4083,
+      "sha256": "df991465cff45639d61df27464c36721fea394a042b67ff73958a5ed32842d11",
+      "purpose": "Tier C worker 0-AA RG16+ID depth f118 (depthScaleM=0.003, ID=101)"
+    },
+    {
+      "path": "layers/worker_c/worker_f118_rgba.png",
+      "bytes": 32963,
+      "sha256": "b2307ab69978e29c5d03197ef797955a207107c720a109be679d2daf1b19fc7d",
+      "purpose": "Tier C calibrated E6 Version B worker Straight-RGBA8 f118 (ROI [400,260,320,290])"
+    },
+    {
+      "path": "layers/worker_c/worker_f119_rg16_id.png",
+      "bytes": 4211,
+      "sha256": "5e2833f75c992687c383777f920b900985248106eec8bd4e10433b8bc843fa52",
+      "purpose": "Tier C worker 0-AA RG16+ID depth f119 (depthScaleM=0.003, ID=101)"
+    },
+    {
+      "path": "layers/worker_c/worker_f119_rgba.png",
+      "bytes": 33106,
+      "sha256": "2827006c678af17d5df420132817c3e4c70ae80cd1d1fcc8f0bf9612dee8f6be",
+      "purpose": "Tier C calibrated E6 Version B worker Straight-RGBA8 f119 (ROI [400,260,320,290])"
+    },
+    {
+      "path": "layers/worker_c/worker_f120_rg16_id.png",
+      "bytes": 4120,
+      "sha256": "5f4c819a339550145ebf0fa4d66a4a63c58668ad97dbe440f2617642fb1b154f",
+      "purpose": "Tier C worker 0-AA RG16+ID depth f120 (depthScaleM=0.003, ID=101)"
+    },
+    {
+      "path": "layers/worker_c/worker_f120_rgba.png",
+      "bytes": 33073,
+      "sha256": "37df814bdd9a43d8aad7b4ab7b0f09dd91335a0d1d88345a3f8b89ff28687b35",
+      "purpose": "Tier C calibrated E6 Version B worker Straight-RGBA8 f120 (ROI [400,260,320,290])"
+    },
+    {
+      "path": "layers/worker_c/worker_f121_rg16_id.png",
+      "bytes": 4153,
+      "sha256": "47e5c623fcee0b735cd676d728bdf82a0e6025dd341393fb8b8bf984d55fbd8c",
+      "purpose": "Tier C worker 0-AA RG16+ID depth f121 (depthScaleM=0.003, ID=101)"
+    },
+    {
+      "path": "layers/worker_c/worker_f121_rgba.png",
+      "bytes": 33192,
+      "sha256": "de366f8f443df610a071994afc8d4c498ff222868378c98b2a4c083f39b70934",
+      "purpose": "Tier C calibrated E6 Version B worker Straight-RGBA8 f121 (ROI [400,260,320,290])"
+    },
+    {
+      "path": "layers/worker_c/worker_f122_rg16_id.png",
+      "bytes": 4269,
+      "sha256": "7981a0d5dbf200ea1928ddafc47ad73290d6a796237ec564a62fd6a963fee9a4",
+      "purpose": "Tier C worker 0-AA RG16+ID depth f122 (depthScaleM=0.003, ID=101)"
+    },
+    {
+      "path": "layers/worker_c/worker_f122_rgba.png",
+      "bytes": 33175,
+      "sha256": "1bce9807dec3e7ce5eb40f70fcef0585b2167f614049b79bcbfd8b5bed541451",
+      "purpose": "Tier C calibrated E6 Version B worker Straight-RGBA8 f122 (ROI [400,260,320,290])"
+    },
+    {
+      "path": "layers/worker_c/worker_f123_rg16_id.png",
+      "bytes": 4170,
+      "sha256": "e4499f2f54e6cbbfc4775b41464a328d9f97016a13299875d51d6f4cca54a4a3",
+      "purpose": "Tier C worker 0-AA RG16+ID depth f123 (depthScaleM=0.003, ID=101)"
+    },
+    {
+      "path": "layers/worker_c/worker_f123_rgba.png",
+      "bytes": 33286,
+      "sha256": "9cf2ef4282febaecb9383420a7be37c2c414cbba9bdb7d56c20a22e974fdfede",
+      "purpose": "Tier C calibrated E6 Version B worker Straight-RGBA8 f123 (ROI [400,260,320,290])"
+    },
+    {
+      "path": "layers/worker_c/worker_f124_rg16_id.png",
+      "bytes": 4202,
+      "sha256": "030b6e21e91167c5bf8093b2a10e0d47d1f43741f034c8c291c74088fa98fdf3",
+      "purpose": "Tier C worker 0-AA RG16+ID depth f124 (depthScaleM=0.003, ID=101)"
+    },
+    {
+      "path": "layers/worker_c/worker_f124_rgba.png",
+      "bytes": 33299,
+      "sha256": "6c38593cf797b7b11e6869319ac6761da3a5fab9651e77913c4ccf6243576b47",
+      "purpose": "Tier C calibrated E6 Version B worker Straight-RGBA8 f124 (ROI [400,260,320,290])"
+    },
+    {
+      "path": "layers/worker_c/worker_f125_rg16_id.png",
+      "bytes": 4189,
+      "sha256": "b08486f7c23d4dbcf192982159c625e1505cddda97062872cef7f4afb74a60fa",
+      "purpose": "Tier C worker 0-AA RG16+ID depth f125 (depthScaleM=0.003, ID=101)"
+    },
+    {
+      "path": "layers/worker_c/worker_f125_rgba.png",
+      "bytes": 33215,
+      "sha256": "f215f3579f8e6dbc221dc0f95251906139a1e1d824079c66a86e29412abae3f9",
+      "purpose": "Tier C calibrated E6 Version B worker Straight-RGBA8 f125 (ROI [400,260,320,290])"
+    },
+    {
+      "path": "layers/worker_c/worker_f126_rg16_id.png",
+      "bytes": 4185,
+      "sha256": "820e1840ee128915ae536aea8eaf6f13d539c8c4b131b2c6a7719a271d85ecb3",
+      "purpose": "Tier C worker 0-AA RG16+ID depth f126 (depthScaleM=0.003, ID=101)"
+    },
+    {
+      "path": "layers/worker_c/worker_f126_rgba.png",
+      "bytes": 33385,
+      "sha256": "ebb4136cd3cbf703e18c1ff7a8b0d5f0cdd24982c39de99c6438865f95cfe27a",
+      "purpose": "Tier C calibrated E6 Version B worker Straight-RGBA8 f126 (ROI [400,260,320,290])"
+    },
+    {
+      "path": "layers/worker_c/worker_f127_rg16_id.png",
+      "bytes": 4188,
+      "sha256": "572550a9f8e5a6fe42d5258ca5a5d6dfb61dab05234deabdbf2082b7d213c1b4",
+      "purpose": "Tier C worker 0-AA RG16+ID depth f127 (depthScaleM=0.003, ID=101)"
+    },
+    {
+      "path": "layers/worker_c/worker_f127_rgba.png",
+      "bytes": 33327,
+      "sha256": "23c2479aabdc45ad49bfa167885d0f17ba133123bf4398e7e562bc7124197eef",
+      "purpose": "Tier C calibrated E6 Version B worker Straight-RGBA8 f127 (ROI [400,260,320,290])"
+    },
+    {
+      "path": "layers/worker_c/worker_f128_rg16_id.png",
+      "bytes": 4091,
+      "sha256": "285a0f9acf9913b5c162056131106a3ce50f8dd68e1545aa6197030369bf86aa",
+      "purpose": "Tier C worker 0-AA RG16+ID depth f128 (depthScaleM=0.003, ID=101)"
+    },
+    {
+      "path": "layers/worker_c/worker_f128_rgba.png",
+      "bytes": 33423,
+      "sha256": "94173db556447af01bd782f9ccfe1945283ff26e23ca9afd9b62eb0948184cc4",
+      "purpose": "Tier C calibrated E6 Version B worker Straight-RGBA8 f128 (ROI [400,260,320,290])"
+    },
+    {
+      "path": "layers/worker_c/worker_f129_rg16_id.png",
+      "bytes": 4067,
+      "sha256": "bba5ff5ef55bcb325db0535f533e8f1427dd01ccaafc6671c7d1bd50abc6784d",
+      "purpose": "Tier C worker 0-AA RG16+ID depth f129 (depthScaleM=0.003, ID=101)"
+    },
+    {
+      "path": "layers/worker_c/worker_f129_rgba.png",
+      "bytes": 33595,
+      "sha256": "5ce5fdb73d3fce43568e9abdcb92a57404304330a6d3f5b8b41dbc466fbb49b8",
+      "purpose": "Tier C calibrated E6 Version B worker Straight-RGBA8 f129 (ROI [400,260,320,290])"
+    },
+    {
+      "path": "layers/worker_c/worker_f130_rg16_id.png",
+      "bytes": 4133,
+      "sha256": "3e92d8340f6aec31b63d936737d11ae7ae49e9dad59030027ffd2d5e1c8f6904",
+      "purpose": "Tier C worker 0-AA RG16+ID depth f130 (depthScaleM=0.003, ID=101)"
+    },
+    {
+      "path": "layers/worker_c/worker_f130_rgba.png",
+      "bytes": 33687,
+      "sha256": "09d375777bd3b3105325daeb0dc236366308a22295073699e0685b2211290220",
+      "purpose": "Tier C calibrated E6 Version B worker Straight-RGBA8 f130 (ROI [400,260,320,290])"
+    },
+    {
+      "path": "layers/worker_c/worker_f131_rg16_id.png",
+      "bytes": 4009,
+      "sha256": "1f5996fc0237b9b3c09ce3ca139bd9769ee85572ecb39a013eee1d625564e21e",
+      "purpose": "Tier C worker 0-AA RG16+ID depth f131 (depthScaleM=0.003, ID=101)"
+    },
+    {
+      "path": "layers/worker_c/worker_f131_rgba.png",
+      "bytes": 33634,
+      "sha256": "1cbba200b80c08e05d4e4112933849953c5c3aa51ab9b7247d93dc236d2bdae2",
+      "purpose": "Tier C calibrated E6 Version B worker Straight-RGBA8 f131 (ROI [400,260,320,290])"
+    },
+    {
+      "path": "layers/worker_c/worker_f132_rg16_id.png",
+      "bytes": 4015,
+      "sha256": "091b3e87478697e161a3812ad7ad1bcb660f0d9a57983338344b2f37df3825e6",
+      "purpose": "Tier C worker 0-AA RG16+ID depth f132 (depthScaleM=0.003, ID=101)"
+    },
+    {
+      "path": "layers/worker_c/worker_f132_rgba.png",
+      "bytes": 33619,
+      "sha256": "affd8763326115878df1c0711cb3eb594b97c437cf4efe43810c95cce0e0158a",
+      "purpose": "Tier C calibrated E6 Version B worker Straight-RGBA8 f132 (ROI [400,260,320,290])"
+    },
+    {
+      "path": "layers/worker_c/worker_f133_rg16_id.png",
+      "bytes": 4033,
+      "sha256": "4f591448971ea6b76cb9da33f9d529550469da995df018d9227575549f7c2371",
+      "purpose": "Tier C worker 0-AA RG16+ID depth f133 (depthScaleM=0.003, ID=101)"
+    },
+    {
+      "path": "layers/worker_c/worker_f133_rgba.png",
+      "bytes": 33766,
+      "sha256": "dae4da149e95424eabec0fe09985cd4530d601270ca1d38dcc3f24aaef4fe480",
+      "purpose": "Tier C calibrated E6 Version B worker Straight-RGBA8 f133 (ROI [400,260,320,290])"
+    },
+    {
+      "path": "layers/worker_c/worker_f134_rg16_id.png",
+      "bytes": 3944,
+      "sha256": "2275ec8bae82bf00a055eec314fa994ef8dd71e603415df288d2a1a182e366a4",
+      "purpose": "Tier C worker 0-AA RG16+ID depth f134 (depthScaleM=0.003, ID=101)"
+    },
+    {
+      "path": "layers/worker_c/worker_f134_rgba.png",
+      "bytes": 33815,
+      "sha256": "fea3d613029fdf705c71c4d76abae96bf81d170b29dfabab7f8a3792702eed20",
+      "purpose": "Tier C calibrated E6 Version B worker Straight-RGBA8 f134 (ROI [400,260,320,290])"
+    },
+    {
+      "path": "layers/worker_c/worker_f135_rg16_id.png",
+      "bytes": 4016,
+      "sha256": "92eafaee8eebdd478d83e52e4fba86d6af9dc85ccbc31e12238533773a169266",
+      "purpose": "Tier C worker 0-AA RG16+ID depth f135 (depthScaleM=0.003, ID=101)"
+    },
+    {
+      "path": "layers/worker_c/worker_f135_rgba.png",
+      "bytes": 33840,
+      "sha256": "97776baebd2ea7fafca44772638dfcae56bddab47748808f72fb96947ddb3b0d",
+      "purpose": "Tier C calibrated E6 Version B worker Straight-RGBA8 f135 (ROI [400,260,320,290])"
+    },
+    {
+      "path": "layers/worker_c/worker_f136_rg16_id.png",
+      "bytes": 3997,
+      "sha256": "00d7bfabe1ffee37798f2cab6684a26ba46866a3b7c3d1932a5f49ca40185c11",
+      "purpose": "Tier C worker 0-AA RG16+ID depth f136 (depthScaleM=0.003, ID=101)"
+    },
+    {
+      "path": "layers/worker_c/worker_f136_rgba.png",
+      "bytes": 33853,
+      "sha256": "397a9b34b0dba1e7cdb8f7b86a2f04d38cee910cd6d055be0fb6d04d0b80dfc9",
+      "purpose": "Tier C calibrated E6 Version B worker Straight-RGBA8 f136 (ROI [400,260,320,290])"
+    },
+    {
+      "path": "layers/worker_c/worker_f137_rg16_id.png",
+      "bytes": 3892,
+      "sha256": "3963df33699cd4f45e581d784fffc6c70357d5dd35b246dd07230ab510a313c4",
+      "purpose": "Tier C worker 0-AA RG16+ID depth f137 (depthScaleM=0.003, ID=101)"
+    },
+    {
+      "path": "layers/worker_c/worker_f137_rgba.png",
+      "bytes": 33541,
+      "sha256": "bce774fbf685711f6d7ff7aa7985c9ec70f9c8780180ca3b0db53768b8cc5427",
+      "purpose": "Tier C calibrated E6 Version B worker Straight-RGBA8 f137 (ROI [400,260,320,290])"
+    },
+    {
+      "path": "layers/worker_c/worker_f138_rg16_id.png",
+      "bytes": 3890,
+      "sha256": "513920e3c528a10b46d191b4f0554fddb077db01e75fdcb6059173c33d8b8946",
+      "purpose": "Tier C worker 0-AA RG16+ID depth f138 (depthScaleM=0.003, ID=101)"
+    },
+    {
+      "path": "layers/worker_c/worker_f138_rgba.png",
+      "bytes": 33651,
+      "sha256": "9425492e4a8c0488f2a00c70b0519776fd98da35cb0b7594a8a25763058d3bc8",
+      "purpose": "Tier C calibrated E6 Version B worker Straight-RGBA8 f138 (ROI [400,260,320,290])"
+    },
+    {
+      "path": "layers/worker_c/worker_f139_rg16_id.png",
+      "bytes": 4032,
+      "sha256": "1d3f311fdc40a13fd9481444f5ca1ed06ed16c89f1dbac91399baf91a6ec69b7",
+      "purpose": "Tier C worker 0-AA RG16+ID depth f139 (depthScaleM=0.003, ID=101)"
+    },
+    {
+      "path": "layers/worker_c/worker_f139_rgba.png",
+      "bytes": 34093,
+      "sha256": "efcb4898c20cd7d0ade22e725b365d220f7e8c09ba4b1479abb914b496cc4a82",
+      "purpose": "Tier C calibrated E6 Version B worker Straight-RGBA8 f139 (ROI [400,260,320,290])"
+    },
+    {
+      "path": "layers/worker_c/worker_f140_rg16_id.png",
+      "bytes": 4245,
+      "sha256": "bd2b12fd3c21e0ba36302e7d238896b5efe78d3e6934253106951b418e81bfc3",
+      "purpose": "Tier C worker 0-AA RG16+ID depth f140 (depthScaleM=0.003, ID=101)"
+    },
+    {
+      "path": "layers/worker_c/worker_f140_rgba.png",
+      "bytes": 34789,
+      "sha256": "0775dcd7cc8660197a038af3c4030a7ab08d82d1d391ff1648633cc0552917cb",
+      "purpose": "Tier C calibrated E6 Version B worker Straight-RGBA8 f140 (ROI [400,260,320,290])"
+    },
+    {
+      "path": "layers/worker_c/worker_f141_rg16_id.png",
+      "bytes": 4411,
+      "sha256": "d3c05ef0180c2863bb3ab1eef794a656fbc4bef998185fa673089cfa1c2aab39",
+      "purpose": "Tier C worker 0-AA RG16+ID depth f141 (depthScaleM=0.003, ID=101)"
+    },
+    {
+      "path": "layers/worker_c/worker_f141_rgba.png",
+      "bytes": 35178,
+      "sha256": "4aec8eb1f507bc6dfb6dee2f1678159bb6256e5da19080791a929b02fc2ed1b5",
+      "purpose": "Tier C calibrated E6 Version B worker Straight-RGBA8 f141 (ROI [400,260,320,290])"
+    },
+    {
+      "path": "layers/worker_c/worker_f142_rg16_id.png",
+      "bytes": 4209,
+      "sha256": "0e555ff4e72e4a1bed462dc3693a3f9de8a3c3a3b09270a2ba72b1699ff8ce80",
+      "purpose": "Tier C worker 0-AA RG16+ID depth f142 (depthScaleM=0.003, ID=101)"
+    },
+    {
+      "path": "layers/worker_c/worker_f142_rgba.png",
+      "bytes": 34828,
+      "sha256": "f71ef0f0d905ecb1236c62a12f9ee52f80ce088765693f79c3d9e81df85952d8",
+      "purpose": "Tier C calibrated E6 Version B worker Straight-RGBA8 f142 (ROI [400,260,320,290])"
+    },
+    {
+      "path": "layers/worker_c/worker_f143_rg16_id.png",
+      "bytes": 3982,
+      "sha256": "50ce94a50e18b34bf702b1e8771262c25ce636a65f5fb61b455f9090e9056b18",
+      "purpose": "Tier C worker 0-AA RG16+ID depth f143 (depthScaleM=0.003, ID=101)"
+    },
+    {
+      "path": "layers/worker_c/worker_f143_rgba.png",
+      "bytes": 34181,
+      "sha256": "d2f1db96c8a47b79473fe00794ddc11f9981d5c5370765ec2696045b6ef79252",
+      "purpose": "Tier C calibrated E6 Version B worker Straight-RGBA8 f143 (ROI [400,260,320,290])"
+    },
+    {
+      "path": "layers/worker_c/worker_f144_rg16_id.png",
+      "bytes": 3916,
+      "sha256": "65737b090210b7757291c1c57061bd997eaff9b0fb716c9e9a2fc6ce47e0ec18",
+      "purpose": "Tier C worker 0-AA RG16+ID depth f144 (depthScaleM=0.003, ID=101)"
+    },
+    {
+      "path": "layers/worker_c/worker_f144_rgba.png",
+      "bytes": 33316,
+      "sha256": "09af247f4b3094e514779b78af2452ef3284ea2386908205c31f5b644c70b84a",
+      "purpose": "Tier C calibrated E6 Version B worker Straight-RGBA8 f144 (ROI [400,260,320,290])"
+    },
+    {
+      "path": "layers/worker_c/worker_f145_rg16_id.png",
+      "bytes": 3833,
+      "sha256": "e65b43e4c422b98ca959624fed3d7b323c789dabcd0a7aab9ea40c6ebbc1fae8",
+      "purpose": "Tier C worker 0-AA RG16+ID depth f145 (depthScaleM=0.003, ID=101)"
+    },
+    {
+      "path": "layers/worker_c/worker_f145_rgba.png",
+      "bytes": 32913,
+      "sha256": "870966787e71c368abc68721d91e41723530937a6aae9b37afdd5a6c0c19c16b",
+      "purpose": "Tier C calibrated E6 Version B worker Straight-RGBA8 f145 (ROI [400,260,320,290])"
+    },
+    {
+      "path": "layers/worker_c/worker_f146_rg16_id.png",
+      "bytes": 3924,
+      "sha256": "0afc2dd3d4aa4c24bd83db7fe936fbf9c2ca188e555293a8a43e198047e479d7",
+      "purpose": "Tier C worker 0-AA RG16+ID depth f146 (depthScaleM=0.003, ID=101)"
+    },
+    {
+      "path": "layers/worker_c/worker_f146_rgba.png",
+      "bytes": 33351,
+      "sha256": "3d627806e888bac5f9fb5125cdb3bdff0a1534d085303088957e53761631fa9c",
+      "purpose": "Tier C calibrated E6 Version B worker Straight-RGBA8 f146 (ROI [400,260,320,290])"
+    },
+    {
+      "path": "layers/worker_c/worker_f147_rg16_id.png",
+      "bytes": 3967,
+      "sha256": "8c33e183d6882875a3ab7051d65ef844cc584aec69eae6f9f8d57f4dc0cefdd3",
+      "purpose": "Tier C worker 0-AA RG16+ID depth f147 (depthScaleM=0.003, ID=101)"
+    },
+    {
+      "path": "layers/worker_c/worker_f147_rgba.png",
+      "bytes": 33919,
+      "sha256": "fdf4b269a102a1df6840dfa07986cfcd395da83d564c1a6df3ad5491803e4ca6",
+      "purpose": "Tier C calibrated E6 Version B worker Straight-RGBA8 f147 (ROI [400,260,320,290])"
+    },
+    {
+      "path": "layers/worker_c/worker_f148_rg16_id.png",
+      "bytes": 4097,
+      "sha256": "87a9c033fe52a9b301b86543d96d24ccdce6ba7f23a4d1794388f64a5b43c976",
+      "purpose": "Tier C worker 0-AA RG16+ID depth f148 (depthScaleM=0.003, ID=101)"
+    },
+    {
+      "path": "layers/worker_c/worker_f148_rgba.png",
+      "bytes": 34516,
+      "sha256": "fd5ad3939178af576f5b8a32e3474e42a47539ae2aa154aa93176d61bca4347b",
+      "purpose": "Tier C calibrated E6 Version B worker Straight-RGBA8 f148 (ROI [400,260,320,290])"
+    },
+    {
+      "path": "layers/worker_c/worker_f149_rg16_id.png",
+      "bytes": 4227,
+      "sha256": "96e562fffeccffc25fd4cbbf0ecfcc6b1592a7b1cd36532bb55090a0e65d11f0",
+      "purpose": "Tier C worker 0-AA RG16+ID depth f149 (depthScaleM=0.003, ID=101)"
+    },
+    {
+      "path": "layers/worker_c/worker_f149_rgba.png",
+      "bytes": 34914,
+      "sha256": "ab72d8f80a01ff190644ad7ebbbf8124451ebccf61f859ffd9e74a19ae1a6731",
+      "purpose": "Tier C calibrated E6 Version B worker Straight-RGBA8 f149 (ROI [400,260,320,290])"
+    },
+    {
+      "path": "layers/worker_c/worker_f150_rg16_id.png",
+      "bytes": 4343,
+      "sha256": "b360ece78f284e0b56f68d0c2e04ff49078d5d8c895903c8bd1e75b9db94874e",
+      "purpose": "Tier C worker 0-AA RG16+ID depth f150 (depthScaleM=0.003, ID=101)"
+    },
+    {
+      "path": "layers/worker_c/worker_f150_rgba.png",
+      "bytes": 35284,
+      "sha256": "5e3eaf2d558847551c7630d680828a6f9e84dd29ead61f1af9b1d3fdf11d8867",
+      "purpose": "Tier C calibrated E6 Version B worker Straight-RGBA8 f150 (ROI [400,260,320,290])"
+    },
+    {
+      "path": "layers/worker_c/worker_f151_rg16_id.png",
+      "bytes": 4350,
+      "sha256": "c708e2c7c45827998481bfbb1150ec3bfeefd158f4edf888482f5f20862316c2",
+      "purpose": "Tier C worker 0-AA RG16+ID depth f151 (depthScaleM=0.003, ID=101)"
+    },
+    {
+      "path": "layers/worker_c/worker_f151_rgba.png",
+      "bytes": 35458,
+      "sha256": "2cf5145e73e07e7dfb5142ab5451a9282b125dfae4bd97b5d52f5c74a83a3765",
+      "purpose": "Tier C calibrated E6 Version B worker Straight-RGBA8 f151 (ROI [400,260,320,290])"
+    },
+    {
+      "path": "layers/worker_c/worker_f152_rg16_id.png",
+      "bytes": 4362,
+      "sha256": "8f2527f837c222217e0f9cc680f71899a6d52816dea4f1ba3a81cd335ba5b06b",
+      "purpose": "Tier C worker 0-AA RG16+ID depth f152 (depthScaleM=0.003, ID=101)"
+    },
+    {
+      "path": "layers/worker_c/worker_f152_rgba.png",
+      "bytes": 35632,
+      "sha256": "103eceb1e5461b80a746115157d0a14f98e9b056e25279284721b98dc9f3aa3c",
+      "purpose": "Tier C calibrated E6 Version B worker Straight-RGBA8 f152 (ROI [400,260,320,290])"
+    },
+    {
+      "path": "layers/worker_c/worker_f153_rg16_id.png",
+      "bytes": 4336,
+      "sha256": "8e5599e768deddedf9a71b9b9c6859194bdb955da5adbb137a7058cdb088adba",
+      "purpose": "Tier C worker 0-AA RG16+ID depth f153 (depthScaleM=0.003, ID=101)"
+    },
+    {
+      "path": "layers/worker_c/worker_f153_rgba.png",
+      "bytes": 35455,
+      "sha256": "2ed339a09e981cc581a3a7f591bf7b340a0ca12f389ca9ed93261d2f44eb8d4e",
+      "purpose": "Tier C calibrated E6 Version B worker Straight-RGBA8 f153 (ROI [400,260,320,290])"
+    },
+    {
+      "path": "layers/worker_c/worker_f154_rg16_id.png",
+      "bytes": 4342,
+      "sha256": "b30732ff6111cef89a132bbfdafa77cc55e4b6ca4ec86c6cb05f48e51f3dcb21",
+      "purpose": "Tier C worker 0-AA RG16+ID depth f154 (depthScaleM=0.003, ID=101)"
+    },
+    {
+      "path": "layers/worker_c/worker_f154_rgba.png",
+      "bytes": 35130,
+      "sha256": "2c8bf176763ab66972b5db4342d105d235a6536be44129d4c7b936759d8b11bf",
+      "purpose": "Tier C calibrated E6 Version B worker Straight-RGBA8 f154 (ROI [400,260,320,290])"
+    },
+    {
+      "path": "layers/worker_c/worker_f155_rg16_id.png",
+      "bytes": 4395,
+      "sha256": "daa9e2b34f64fd30da7c80e888f2feea076f74d2999e937db41b548e5ce64049",
+      "purpose": "Tier C worker 0-AA RG16+ID depth f155 (depthScaleM=0.003, ID=101)"
+    },
+    {
+      "path": "layers/worker_c/worker_f155_rgba.png",
+      "bytes": 34698,
+      "sha256": "91dd0ed5d33d1d78c7c794e494976a35c10a286580f378b1ab81d76b6d791726",
+      "purpose": "Tier C calibrated E6 Version B worker Straight-RGBA8 f155 (ROI [400,260,320,290])"
+    },
+    {
+      "path": "layers/worker_c/worker_f156_rg16_id.png",
+      "bytes": 4148,
+      "sha256": "6aab9a4147dc4aed21136c62b104b1b20c03314958009c4043a774d9106ce561",
+      "purpose": "Tier C worker 0-AA RG16+ID depth f156 (depthScaleM=0.003, ID=101)"
+    },
+    {
+      "path": "layers/worker_c/worker_f156_rgba.png",
+      "bytes": 34326,
+      "sha256": "c171b40f634af636c46fedccfa0be8c723be813a96c575c4c4d1bbc6185cc747",
+      "purpose": "Tier C calibrated E6 Version B worker Straight-RGBA8 f156 (ROI [400,260,320,290])"
+    },
+    {
+      "path": "layers/worker_c/worker_f157_rg16_id.png",
+      "bytes": 4211,
+      "sha256": "0b36d0303169adc0011eb2e3c2f557f4a0332bcfb9d9bbd3e3406f4f7f327742",
+      "purpose": "Tier C worker 0-AA RG16+ID depth f157 (depthScaleM=0.003, ID=101)"
+    },
+    {
+      "path": "layers/worker_c/worker_f157_rgba.png",
+      "bytes": 34491,
+      "sha256": "67e82468efd1c9c4cd010f46a810fc820dc0233532616c3b28e8a8ffe23f3fc5",
+      "purpose": "Tier C calibrated E6 Version B worker Straight-RGBA8 f157 (ROI [400,260,320,290])"
+    },
+    {
+      "path": "layers/worker_c/worker_f158_rg16_id.png",
+      "bytes": 4225,
+      "sha256": "33c1091487d762e1fc965b1e1f5ec1badb5cc8edf3c3e078f45830deaa31a3ad",
+      "purpose": "Tier C worker 0-AA RG16+ID depth f158 (depthScaleM=0.003, ID=101)"
+    },
+    {
+      "path": "layers/worker_c/worker_f158_rgba.png",
+      "bytes": 34985,
+      "sha256": "6fd2bc658cd5706c108de74f499c77939054a014090dc244eed7cdae70d5f66e",
+      "purpose": "Tier C calibrated E6 Version B worker Straight-RGBA8 f158 (ROI [400,260,320,290])"
+    },
+    {
+      "path": "layers/worker_c/worker_f159_rg16_id.png",
+      "bytes": 4324,
+      "sha256": "5dfc24d6709b4983f0c893c8c16a4b6a6c7fd8d56e50c7ea139506f7ec7854be",
+      "purpose": "Tier C worker 0-AA RG16+ID depth f159 (depthScaleM=0.003, ID=101)"
+    },
+    {
+      "path": "layers/worker_c/worker_f159_rgba.png",
+      "bytes": 35454,
+      "sha256": "308658daeb769ae1397d6833b2c60a1a60611d85f3de3a9cf8d05ab741be3ebe",
+      "purpose": "Tier C calibrated E6 Version B worker Straight-RGBA8 f159 (ROI [400,260,320,290])"
+    },
+    {
+      "path": "layers/worker_c/worker_f160_rg16_id.png",
+      "bytes": 4809,
+      "sha256": "c5b021f66b2495f270b80cc72e886cf5515c616e4a50c516a80e9993f3bf7a4f",
+      "purpose": "Tier C worker 0-AA RG16+ID depth f160 (depthScaleM=0.003, ID=101)"
+    },
+    {
+      "path": "layers/worker_c/worker_f160_rgba.png",
+      "bytes": 36524,
+      "sha256": "8b167f5bd74c5f0c31010e46201c91c6f3243e18c2b64c450b29c47cd498bd74",
+      "purpose": "Tier C calibrated E6 Version B worker Straight-RGBA8 f160 (ROI [400,260,320,290])"
+    },
+    {
+      "path": "layers/worker_c/worker_f161_rg16_id.png",
+      "bytes": 5049,
+      "sha256": "43a3da10b981368b22f09a4d5a9861e1a8423261f67199ae9946a3480fb7fc6b",
+      "purpose": "Tier C worker 0-AA RG16+ID depth f161 (depthScaleM=0.003, ID=101)"
+    },
+    {
+      "path": "layers/worker_c/worker_f161_rgba.png",
+      "bytes": 36885,
+      "sha256": "fce8b4fee77aa0881c853974c18a88ef2bd00e197eb164e859d8b0a0ce9558fc",
+      "purpose": "Tier C calibrated E6 Version B worker Straight-RGBA8 f161 (ROI [400,260,320,290])"
+    },
+    {
+      "path": "meta/m4b_blender_render_meta.json",
+      "bytes": 17702,
+      "sha256": "40f6204bb1466318ec8584f3ccde296af0b56f1c6ced790356e1f05acab8c2ab",
+      "purpose": "Blender 4.0.2 render parameters, ROI bounds, per-frame shoe Z clearance & timing"
+    },
+    {
+      "path": "meta/m4b_browser_qa_report.json",
+      "bytes": 3028,
+      "sha256": "1b1f3662df93329e556a261516b34991f7d7c018336e1d8eb7ac1812097dea51",
+      "purpose": "Headless Chromium 720p/1080p live compositor parity, MP4 & state-gate QA report"
+    },
+    {
+      "path": "meta/m4b_eval_and_world_table.json",
+      "bytes": 57405,
+      "sha256": "447f290cf340b0d6c22bf56b0cdf021b1666e22edc0b1945ebeed1907bb113a2",
+      "purpose": "M3-aligned world-frame table (f111-161), per-frame occlusion stats & error trap metrics"
+    },
+    {
+      "path": "meta/m4b_movies_meta.json",
+      "bytes": 802,
+      "sha256": "621e90f385837dda22d9c9ebc1eb53bd6c46b59c40dfb3d3eff1e6ca7cda2536",
+      "purpose": "PyAV H.264 24fps unmarked short-clip metadata & SHA-256"
+    },
+    {
+      "path": "meta/m4b_region_cost_audit.json",
+      "bytes": 2632,
+      "sha256": "428f69fd383449fde24527094e644b04921ede7324e84cbbb2d0ccee25e6b56e",
+      "purpose": "Region-by-region byte/pose/time breakdown (ship+water, worker+crate, contact_shadow)"
+    },
+    {
+      "path": "movies/m4b_tierB_ship_water_f111_161_unmarked.mp4",
+      "bytes": 422059,
+      "sha256": "7acc3c7f12615809908af8563e5499450e3189a9990726ab00e111255b7205dc",
+      "purpose": "Unmarked original-speed 24fps 2.125s H.264 clip: Tier B (ship + waterline/reflection/ripple, idle scenic view)"
+    },
+    {
+      "path": "movies/m4b_tierC_ship_water_worker_f111_161_unmarked.mp4",
+      "bytes": 463684,
+      "sha256": "32aa62d8133ee761f275e610b43941e3db157156a57b7fd895f5f645242d16ae",
+      "purpose": "Unmarked original-speed 24fps 2.125s H.264 clip: Tier C (ship + water + calibrated worker/crate/contact shadow)"
+    },
+    {
+      "path": "qa_boards/m4b_board1_3frames_tiers_ABC.png",
+      "bytes": 791303,
+      "sha256": "f859740a073101ade68894706a5e75c51a0233513853e72f45975c5fabbbb6a2",
+      "purpose": "3-frame (f111/136/161) Tier A/B/C comparison board + occlusion hierarchy"
+    },
+    {
+      "path": "qa_boards/m4b_board2_2x_details_water_feet_occlusion.png",
+      "bytes": 1701407,
+      "sha256": "93fb9d99afdc51ff5b7de1b9e7630a965ed62440a74b2dc9e325f2ceab2b9795",
+      "purpose": "2x detail board: waterline draft/reflection, crate/rigging occlusion, f161 foot contact & shadow"
+    },
+    {
+      "path": "qa_boards/m4b_board3_catchable_error_traps.png",
+      "bytes": 582471,
+      "sha256": "d074639e2c3c7694155a62f22e7f97118ebb05f38de18b3dc398d093667ffc12",
+      "purpose": "Catchable error traps board: wrong water mask & missing pile/jetty depth"
+    },
+    {
+      "path": "qa_boards/m4b_board4_browser_qa_proof.png",
+      "bytes": 632256,
+      "sha256": "1262066603021ff19d6c07c07e4b5673af0034d9cd1b5dab0ed3fbbb39c741fd",
+      "purpose": "Headless Chromium 720p/1080p automated review-bench verification proof board"
+    },
+    {
+      "path": "scene/scene_m4b_shelter_motion.blend",
+      "bytes": 16982796,
+      "sha256": "83d0736220b7ca9df78fec303858ea38f292a3c3fa46ebd80c1f1c098a86a224",
+      "purpose": "Editable Blender 4.0.2 source file with Cam_M4_Shelter, upgraded F1 ship shader & calibrated worker/crate"
+    },
+    {
+      "path": "scripts/serve_replay.py",
+      "bytes": 3601,
+      "sha256": "c1c5fa0790c823e6e4c3278e156f934071259620a3083d742b3b68fcae6a4723",
+      "purpose": "Zero-dependency HTTP/1.1 Byte-Range (206) server for offline review bench"
+    },
+    {
+      "path": "scripts/step1_render_m4b_layers.py",
+      "bytes": 44264,
+      "sha256": "38c4e17a5ea8074a29e5e0181a95b77c37b77263e2ae33aaeb23397b44ad0bd3",
+      "purpose": "Blender 4.0.2 renderer for cached ship/waterline & per-frame worker/crate/deck shadow"
+    },
+    {
+      "path": "scripts/step2_composite_and_audit_m4b.py",
+      "bytes": 38769,
+      "sha256": "2a8318a3da93600f2366f4a17b0c6364906c0bb372fcc24af82f47c94507e069",
+      "purpose": "Linear Rec.709 Tier A/B/C compositor, occlusion/error-trap auditor & QA boards"
+    },
+    {
+      "path": "scripts/step3_encode_unmarked_clips.py",
+      "bytes": 3141,
+      "sha256": "c6fff1c0024e4d989134c49d25437692568ccf5ecd1158a5bd44f365b45bde47",
+      "purpose": "PyAV H.264 24fps unmarked short-clip encoder & decoder validator"
+    },
+    {
+      "path": "scripts/step5_freeze_m4b_handoff.py",
+      "bytes": 18925,
+      "sha256": "7a2850a6e48e0666eb01bb7ea442f521fc7c7c8bf8874752c2856f9cc0a8a8e4",
+      "purpose": "Freezes exchange/shelter_m4b_v1, region cost audit & freeze.json"
+    },
+    {
+      "path": "scripts/verify_m4b_replay_browser.py",
+      "bytes": 13744,
+      "sha256": "dba5ab7221320ee9b03183cb4ebe8766b1dde39ce939fc2504386713a4dd7fa2",
+      "purpose": "Headless Chromium 720p/1080p parity, MP4 & state-gate QA script"
+    }
+  ]
+}

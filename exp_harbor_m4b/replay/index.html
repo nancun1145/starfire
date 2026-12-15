@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>M4b 棚下看船与搬运工返程 · 离线审片台 (shelter_m4b_v1)</title>
+<style>
+  :root {
+    --bg: #0c1016; --panel: #131922; --border: #253141;
+    --text: #e6ecf3; --muted: #93a7be; --gold: #f0d08a;
+    --cyan: #5ed4f0; --green: #64e396; --red: #f26b6b;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%;
+    background: var(--bg); color: var(--text);
+    font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    font-size: 13px;
+  }
+  body.pure-mode .chrome { display: none !important; }
+  body.pure-mode .stage-wrap {
+    position: fixed; inset: 0; padding: 0; margin: 0; background: #000;
+    display: flex; align-items: center; justify-content: center;
+  }
+  body.pure-mode #mainCanvas, body.pure-mode #clipVideo {
+    max-width: 100vw; max-height: 100vh; border: none; border-radius: 0;
+  }
+  .app { display: flex; flex-direction: column; min-height: 100vh; }
+  header.chrome {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 10px 16px; background: var(--panel); border-bottom: 1px solid var(--border);
+  }
+  .title-block { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .title-block h1 { margin: 0; font-size: 16px; color: var(--gold); font-weight: 600; }
+  .badge {
+    padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 600;
+    border: 1px solid var(--border); background: #1a2330; color: var(--cyan);
+  }
+  .badge.ok { color: var(--green); border-color: #255a3b; background: #10261a; }
+  .badge.fail { color: var(--red); border-color: #6b2525; background: #2b1212; }
+  .badge.warn { color: #ffcf86; border-color: #5b4827; background: #261e12; }
+  .top-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  select, button {
+    background: #1a2330; color: var(--text); border: 1px solid #324359;
+    border-radius: 5px; padding: 5px 10px; font-size: 12px; cursor: pointer;
+  }
+  button:hover, select:hover { border-color: var(--cyan); }
+  button.active { background: #1e354a; border-color: var(--cyan); color: #fff; font-weight: 600; }
+  button.danger.active { background: #4a1c1c; border-color: var(--red); color: #ffd4d4; }
+  .tabs.chrome {
+    display: flex; gap: 6px; padding: 8px 16px; background: #0f141c;
+    border-bottom: 1px solid var(--border); flex-wrap: wrap; align-items: center;
+  }
+  .main-grid {
+    display: grid; grid-template-columns: minmax(0, 1fr) 355px; gap: 12px;
+    padding: 12px 16px; flex: 1; align-items: start;
+  }
+  @media (max-width: 1100px) { .main-grid { grid-template-columns: 1fr; } }
+  .stage-wrap { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 100%; }
+  #mainCanvas, #clipVideo {
+    width: 100%; max-width: 1344px; height: auto; aspect-ratio: 16 / 9;
+    background: #080b0f; border: 1px solid var(--border); border-radius: 6px; display: block;
+  }
+  .timeline-bar.chrome {
+    width: 100%; max-width: 1344px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    background: var(--panel); border: 1px solid var(--border); border-radius: 6px; padding: 8px 12px;
+  }
+  .timeline-bar input[type="range"] { flex: 1; min-width: 160px; accent-color: var(--cyan); }
+  .side-panel.chrome {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 6px;
+    padding: 12px; display: flex; flex-direction: column; gap: 10px;
+  }
+  .section-title {
+    font-size: 12px; font-weight: 700; color: var(--gold); letter-spacing: 0.3px;
+    border-bottom: 1px solid var(--border); padding-bottom: 5px; margin: 0;
+  }
+  .btn-row { display: flex; gap: 6px; flex-wrap: wrap; }
+  .toggle-list { display: flex; flex-direction: column; gap: 5px; }
+  .toggle-item {
+    display: flex; align-items: center; gap: 7px; padding: 4px 6px;
+    border-radius: 4px; background: #0f151e; border: 1px solid #1f2b3a; cursor: pointer;
+  }
+  .toggle-item input { margin: 0; accent-color: var(--cyan); }
+  .kv-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .kv-table th, .kv-table td { text-align: left; padding: 4px 5px; border-bottom: 1px solid #1e2836; }
+  .kv-table th { color: var(--muted); font-weight: 500; }
+  .kv-table td { color: var(--text); font-variant-numeric: tabular-nums; }
+  .note { color: var(--muted); font-size: 11px; line-height: 1.5; margin: 0; }
+  .boards-strip.chrome {
+    padding: 8px 16px 14px; border-top: 1px solid var(--border); background: #0e131b;
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  }
+  .boards-strip a {
+    color: var(--cyan); text-decoration: none; font-size: 12px;
+    padding: 3px 8px; border: 1px solid #243448; border-radius: 4px; background: #141d29;
+  }
+  .boards-strip a:hover { border-color: var(--gold); color: var(--gold); }
+  footer.chrome {
+    padding: 7px 16px; background: #0a0e13; border-top: 1px solid var(--border);
+    color: var(--muted); font-size: 11px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="chrome">
+    <div class="title-block">
+      <h1>M4b 棚下看船与搬运工返程 · 离线审片台</h1>
+      <span class="badge">Cam_M4_Shelter · f111–f161 (51f · 24fps)</span>
+      <span id="gateBadge" class="badge ok">C13 允许展示 · simDispatch=0</span>
+    </div>
+    <div class="top-controls">
+      <label for="stateSelect" style="color:var(--muted)">建造态门控:</label>
+      <select id="stateSelect">
+        <option value="C13_wonder_100pct_complete">C13 满建终态（允许展示）</option>
+        <option value="C01_river_locked_s0">C01 未建态 S0（阻断清画）</option>
+      </select>
+      <button id="btnPure" title="快捷键 F 切换纯画面无字模式">纯画面无字模式 (F)</button>
+    </div>
+  </header>
+
+  <nav class="tabs chrome">
+    <button class="tab-btn active" data-tab="layers">1. 同帧分档与透明图层实时合成（f111–f161）</button>
+    <button class="tab-btn" data-tab="movies">2. 24fps 原速无字两秒短片（B 档 vs C 档）</button>
+  </nav>
+
+  <main class="main-grid">
+    <div class="stage-wrap">
+      <canvas id="mainCanvas" width="1344" height="756"></canvas>
+      <video id="clipVideo" controls loop muted playsinline style="display:none"></video>
+      <div class="timeline-bar chrome" id="timelineBar">
+        <button id="btnPlay">播放 (Space)</button>
+        <button id="btnPrev">◀ 上一帧</button>
+        <button id="btnNext">下一帧 ▶</button>
+        <input type="range" id="frameSlider" min="111" max="161" value="111" step="1" />
+        <span id="frameLabel" style="min-width:110px;font-variant-numeric:tabular-nums;color:var(--gold)">f111 (4.63s)</span>
+        <button class="jump-btn" data-f="111">f111 起吊</button>
+        <button class="jump-btn" data-f="136">f136 落舱</button>
+        <button class="jump-btn" data-f="161">f161 返程</button>
+      </div>
+    </div>
+
+    <aside class="side-panel chrome">
+      <div id="panelLayers">
+        <h3 class="section-title">快速切档（同帧实时线性 Rec.709 合成）</h3>
+        <div class="btn-row" style="margin-top:8px">
+          <button class="tier-btn" data-tier="off">关层还原净底 (0 LSB)</button>
+          <button class="tier-btn" data-tier="A">A 静船</button>
+          <button class="tier-btn" data-tier="B">B +船水吃水倒影</button>
+          <button class="tier-btn active" data-tier="C">C +人物箱与脚底影</button>
+        </div>
+        <div class="btn-row" style="margin-top:6px">
+          <button class="tier-btn" data-tier="m4_raw">M4 原占位参照 (f111/136)</button>
+          <button class="tier-btn danger" data-tier="fault1">反例1: 错水域掩膜</button>
+          <button class="tier-btn danger" data-tier="fault2">反例2: 漏静态桩深度</button>
+        </div>
+
+        <h3 class="section-title" style="margin-top:10px">独立透明图层开关（全关 = 0 LSB 净底）</h3>
+        <div class="toggle-list" style="margin-top:6px">
+          <label class="toggle-item"><input type="checkbox" id="chkShip" checked /> 靠泊船 F1（单姿态缓存 · 3D深度）</label>
+          <label class="toggle-item"><input type="checkbox" id="chkWater" checked /> 船水吃水暗部 / 防穿帮倒影 / 轻波 (water_b)</label>
+          <label class="toggle-item"><input type="checkbox" id="chkShadow" checked /> 栈桥脚底接触 AO 与日光投射影 (deck_shadow_c)</label>
+          <label class="toggle-item"><input type="checkbox" id="chkWorker" checked /> 搬运工与货箱（本机位 3D 深度排序）</label>
+        </div>
+      </div>
+
+      <div id="panelMovies" style="display:none">
+        <h3 class="section-title">24 fps 原速无字短片（51 帧 · 2.125 s）</h3>
+        <div class="btn-row" style="margin-top:8px">
+          <button class="mov-btn" data-mov="tierB">B 档：船+吃水倒影轻波（安静观景）</button>
+          <button class="mov-btn active" data-mov="tierC">C 档：船水+搬运工起吊落舱返程</button>
+        </div>
+        <p class="note" style="margin-top:8px" id="movieNote">
+          两段 MP4 均为原生 1344×756、24 fps、无字幕无水印直出。用于以原速判断：B 档适合无作业安静观景；C 档在 f138–161 返程与同趟多镜回放中人物支撑与步态均成立。
+        </p>
+      </div>
+
+      <div style="border-top:1px solid var(--border); padding-top:8px">
+        <h3 class="section-title">与 M3 对齐的世界帧表与遮挡实测</h3>
+        <table class="kv-table" style="margin-top:6px">
+          <tr><th>世界帧 / 时刻</th><td id="mWorldF">f111 / 4.625s</td></tr>
+          <tr><th>M3 同步主镜</th><td id="mM3Cam">Cam_E0_Work</td></tr>
+          <tr><th>E6 动作阶段</th><td id="mPhase">anticipation_dip</td></tr>
+          <tr><th>船 / 工人 / 箱可见度</th><td id="mVis">—</td></tr>
+          <tr><th>鞋底距甲板 (Z=1.5m)</th><td id="mShoe">—</td></tr>
+          <tr><th>软件线性合成耗时</th><td id="mDrawMs">—</td></tr>
+          <tr><th>真机 GPU 帧率</th><td>未测（软件 Canvas 2D）</td></tr>
+        </table>
+      </div>
+    </aside>
+  </main>
+
+  <section class="boards-strip chrome">
+    <span style="color:var(--gold);font-weight:600">审图板直达:</span>
+    <a href="../qa/boards/m4b_board1_3frames_tiers_ABC.png" target="_blank">1 三帧 A/B/C 分档总览</a>
+    <a href="../qa/boards/m4b_board2_2x_details_water_feet_occlusion.png" target="_blank">2 2× 细节（吃水/遮挡/鞋底影）</a>
+    <a href="../qa/boards/m4b_board3_catchable_error_traps.png" target="_blank">3 双反例自动拦检</a>
+    <a href="../qa/boards/m4b_board4_browser_qa_proof.png" target="_blank">4 无头浏览器验收</a>
+  </section>
+
+  <footer class="chrome">
+    <span>版本: <code>shelter_m4b_v1</code> | 上游 M4 静态底按仓库相对路径只读读取（无整树复制） | <code>simDispatch=0</code></span>
+    <span id="footerInfo">加载中…</span>
+  </footer>
+</div>
+
+<script src="./state_gate_e2.js"></script>
+<script>
+(() => {
+  const W = 1344, H = 756;
+  const DEPTH_STEP = 0.003, Z_TOL = 0.008, TIE_BREAK = 1e-4;
+  const SHIP_ROI = [150, 120, 740, 480];
+  const WATER_ROI = [150, 380, 760, 290];
+  const DYN_ROI = [400, 260, 320, 290];
+  const UNION_ROI = [150, 120, 760, 550]; // Covers all dynamic layers; outside is 0-LSB untouched m4_plate!
+
+  const U8_TO_LIN = new Float32Array(256);
+  for (let i = 0; i < 256; i++) {
+    const c = i / 255.0;
+    U8_TO_LIN[i] = c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+  }
+  const LIN_LUT_N = 16384;
+  const LIN_TO_U8 = new Uint8Array(LIN_LUT_N + 1);
+  for (let i = 0; i <= LIN_LUT_N; i++) {
+    const c = i / LIN_LUT_N;
+    const s = c <= 0.0031308 ? c * 12.92 : 1.055 * Math.pow(c, 1.0 / 2.4) - 0.055;
+    LIN_TO_U8[i] = Math.max(0, Math.min(255, Math.round(s * 255.0)));
+  }
+  function lin2u8(v) {
+    if (v <= 0) return 0;
+    if (v >= 1) return 255;
+    return LIN_TO_U8[(v * LIN_LUT_N + 0.5) | 0];
+  }
+
+  const canvas = document.getElementById("mainCanvas");
+  const ctx = canvas.getContext("2d", { willReadFrequently: true });
+  const video = document.getElementById("clipVideo");
+
+  const scratch = document.createElement("canvas");
+  const sCtx = scratch.getContext("2d", { willReadFrequently: true });
+
+  // Exact straight-alpha PNG reader via WebGL UNPACK_PREMULTIPLY_ALPHA_WEBGL=false (fallback to Canvas 2D)
+  const glCanvas = document.createElement("canvas");
+  const gl = glCanvas.getContext("webgl2") || glCanvas.getContext("webgl");
+  let glTex = null, glFbo = null;
+  if (gl) {
+    glTex = gl.createTexture();
+    glFbo = gl.createFramebuffer();
+  }
+
+  function imgToData(im, w, h) {
+    if (gl && glTex && glFbo) {
+      gl.bindTexture(gl.TEXTURE_2D, glTex);
+      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+      gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, glFbo);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, glTex, 0);
+      if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE) {
+        const out = new Uint8ClampedArray(w * h * 4);
+        gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, out);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+        return out;
+      }
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    }
+    scratch.width = w; scratch.height = h;
+    sCtx.clearRect(0, 0, w, h);
+    sCtx.drawImage(im, 0, 0, w, h);
+    return sCtx.getImageData(0, 0, w, h).data;
+  }
+
+  function decodeDepthDilated2(rg16Data, rgbaData, w, h) {
+    const n = w * h;
+    let z = new Float32Array(n);
+    for (let i = 0; i < n; i++) {
+      const u16 = (rg16Data[i * 4] << 8) | rg16Data[i * 4 + 1];
+      z[i] = u16 > 0 ? u16 * DEPTH_STEP : 1e9;
+    }
+    if (!rgbaData) return z;
+    // 2-pass 8-neighbor AA fringe depth dilation matching offline Python compositor
+    for (let pass = 0; pass < 2; pass++) {
+      const next = new Float32Array(z);
+      for (let y = 1; y < h - 1; y++) {
+        const row = y * w;
+        for (let x = 1; x < w - 1; x++) {
+          const i = row + x;
+          if (rgbaData[i * 4 + 3] > 2 && z[i] > 1e6) {
+            let mn = 1e9;
+            for (let dy = -1; dy <= 1; dy++) {
+              const rr = (y + dy) * w + x;
+              for (let dx = -1; dx <= 1; dx++) {
+                const zv = z[rr + dx];
+                if (zv < mn) mn = zv;
+              }
+            }
+            if (mn < 1e6) next[i] = mn;
+          }
+        }
+      }
+      z = next;
+    }
+    return z;
+  }
+
+  function loadImg(url) {
+    return new Promise((res, rej) => {
+      const im = new Image();
+      im.onload = () => res(im);
+      im.onerror = () => rej(new Error("Failed to load " + url));
+      im.src = url;
+    });
+  }
+
+  const state = {
+    ready: false,
+    buildState: "C13_wonder_100pct_complete",
+    tab: "layers",
+    tier: "C",
+    movieTier: "tierC",
+    frame: 111,
+    playing: false,
+    pure: false,
+    lastDrawMs: 0,
+    layers: { ship: true, water: true, shadow: true, worker: true },
+    plateImg: null,
+    plateU8: null,
+    plateLinUnion: null,
+    zStatFull: null,
+    shipRgba: null,
+    shipZ: null,
+    refs: {},
+    frameCache: {},
+    evalMeta: null,
+    playTimer: null,
+  };
+
+  async function ensureFrameLoaded(f) {
+    if (state.frameCache[f]) return state.frameCache[f];
+    const fStr = String(f).padStart(3, "0");
+    const cTag = f >= 136 ? "136" : fStr;
+    const base = "../layers/runtime_m4b";
+    const [wIm, shIm, wkIm, wkZIm, crIm, crZIm] = await Promise.all([
+      loadImg(`${base}/water_b/water_b_f${fStr}_rgba.png`),
+      loadImg(`${base}/deck_shadow_c/deck_shadow_f${fStr}_rgba.png`),
+      loadImg(`${base}/worker_c/worker_f${fStr}_rgba.png`),
+      loadImg(`${base}/worker_c/worker_f${fStr}_rg16_id.png`),
+      loadImg(`${base}/crate_c/crate_f${cTag}_rgba.png`),
+      loadImg(`${base}/crate_c/crate_f${cTag}_rg16_id.png`),
+    ]);
+    const wData = imgToData(wIm, WATER_ROI[2], WATER_ROI[3]);
+    const shData = imgToData(shIm, DYN_ROI[2], DYN_ROI[3]);
+    const wkData = imgToData(wkIm, DYN_ROI[2], DYN_ROI[3]);
+    const wkZ = decodeDepthDilated2(imgToData(wkZIm, DYN_ROI[2], DYN_ROI[3]), wkData, DYN_ROI[2], DYN_ROI[3]);
+    const crData = imgToData(crIm, DYN_ROI[2], DYN_ROI[3]);
+    const crZ = decodeDepthDilated2(imgToData(crZIm, DYN_ROI[2], DYN_ROI[3]), crData, DYN_ROI[2], DYN_ROI[3]);
+    const entry = { wData, shData, wkData, wkZ, crData, crZ };
+    state.frameCache[f] = entry;
+    return entry;
+  }
+
+  function updateMetadataPanel() {
+    const f = state.frame;
+    document.getElementById("frameSlider").value = f;
+    document.getElementById("frameLabel").textContent = `f${f} (${(f / 24).toFixed(2)}s)`;
+    const fm = state.evalMeta && state.evalMeta.frames ? state.evalMeta.frames[`f${f}`] : null;
+    if (fm) {
+      document.getElementById("mWorldF").textContent = `f${fm.worldFrame} / ${fm.timeSec.toFixed(3)}s`;
+      document.getElementById("mM3Cam").textContent = fm.m3_roundtrip_cam || "—";
+      document.getElementById("mPhase").textContent = `${fm.phaseE6 || "—"} (${fm.cratePhase || "—"})`;
+      const o = fm.tier_c_occlusion;
+      document.getElementById("mVis").textContent = o
+        ? `${o.ship.final_visibility_pct}% / ${o.worker.final_visibility_pct}% / ${o.crate.final_visibility_pct}%`
+        : "—";
+      document.getElementById("mShoe").textContent = fm.shoe_min_clearance_above_deck_m !== null && fm.shoe_min_clearance_above_deck_m !== undefined
+        ? `${fm.shoe_min_clearance_above_deck_m >= 0 ? "+" : ""}${fm.shoe_min_clearance_above_deck_m.toFixed(4)} m`
+        : "—";
+    }
+  }
+
+  function compositeLayersLive(fData) {
+    // Copy exact m4_plate.png first (guarantees 0 LSB outside dynamic ROI and 0 LSB when all layers off!)
+    ctx.drawImage(state.plateImg, 0, 0, W, H);
+    const useShip = state.layers.ship;
+    const useWater = state.layers.water && useShip;
+    const useShadow = state.layers.shadow && state.layers.worker;
+    const useWorker = state.layers.worker;
+    if (!useShip && !useWater && !useShadow && !useWorker) return;
+
+    const [ux, uy, uw, uh] = UNION_ROI;
+    const outImg = ctx.createImageData(uw, uh);
+    const out = outImg.data;
+    const bgLin = new Float32Array(state.plateLinUnion); // clone union base linear
+
+    // 1. Apply Tier B water patch inside UNION_ROI
+    if (useWater) {
+      const [wx, wy, ww, wh] = WATER_ROI;
+      const ox = wx - ux, oy = wy - uy;
+      const wd = fData.wData;
+      for (let y = 0; y < wh; y++) {
+        const dstRow = (oy + y) * uw + ox;
+        const srcRow = y * ww;
+        for (let x = 0; x < ww; x++) {
+          const si = (srcRow + x) * 4;
+          const a8 = wd[si + 3];
+          if (a8 === 0) continue;
+          const a = a8 / 255.0;
+          const inv = 1.0 - a;
+          const di = (dstRow + x) * 3;
+          bgLin[di] = bgLin[di] * inv + U8_TO_LIN[wd[si]] * a;
+          bgLin[di + 1] = bgLin[di + 1] * inv + U8_TO_LIN[wd[si + 1]] * a;
+          bgLin[di + 2] = bgLin[di + 2] * inv + U8_TO_LIN[wd[si + 2]] * a;
+        }
+      }
+    }
+
+    // 2. Apply Tier C deck shadow patch inside UNION_ROI
+    if (useShadow) {
+      const [dx, dy, dw, dh] = DYN_ROI;
+      const ox = dx - ux, oy = dy - uy;
+      const sd = fData.shData;
+      for (let y = 0; y < dh; y++) {
+        const dstRow = (oy + y) * uw + ox;
+        const srcRow = y * dw;
+        for (let x = 0; x < dw; x++) {
+          const si = (srcRow + x) * 4;
+          const a8 = sd[si + 3];
+          if (a8 === 0) continue;
+          const a = a8 / 255.0;
+          const inv = 1.0 - a;
+          const di = (dstRow + x) * 3;
+          bgLin[di] = bgLin[di] * inv + U8_TO_LIN[sd[si]] * a;
+          bgLin[di + 1] = bgLin[di + 1] * inv + U8_TO_LIN[sd[si + 1]] * a;
+          bgLin[di + 2] = bgLin[di + 2] * inv + U8_TO_LIN[sd[si + 2]] * a;
+        }
+      }
+    }
+
+    // 3. Per-pixel front-to-back 3D depth sort against static_rg16_id.png (crate prio=0, worker prio=1, ship prio=2)
+    const [sx0, sy0, sw, sh] = SHIP_ROI;
+    const [dx0, dy0, dw, dh] = DYN_ROI;
+    const zStat = state.zStatFull;
+    const shipD = state.shipRgba, shipZ = state.shipZ;
+    const wkD = fData.wkData, wkZ = fData.wkZ;
+    const crD = fData.crData, crZ = fData.crZ;
+
+    for (let ly = 0; ly < uh; ly++) {
+      const gy = uy + ly;
+      const gRow = gy * W;
+      const uRow = ly * uw;
+      const inShipY = useShip && gy >= sy0 && gy < sy0 + sh;
+      const inDynY = useWorker && gy >= dy0 && gy < dy0 + dh;
+      const sRow = (gy - sy0) * sw;
+      const dRow = (gy - dy0) * dw;
+      for (let lx = 0; lx < uw; lx++) {
+        const gx = ux + lx;
+        const ui = uRow + lx;
+        const oi = ui * 4;
+        const bi = ui * 3;
+        const zs = zStat[gRow + gx] + Z_TOL;
+
+        // Gather up to 3 visible actors at this pixel
+        let c0 = 0, c1 = 0, c2 = 0, a0 = 0, z0 = 1e9;
+        let k0 = 0, k1 = 0, k2 = 0, ak = 0, zk = 1e9;
+        let s0 = 0, s1 = 0, s2 = 0, as = 0, zsA = 1e9;
+
+        if (inShipY && gx >= sx0 && gx < sx0 + sw) {
+          const si = sRow + (gx - sx0);
+          const a8 = shipD[si * 4 + 3];
+          if (a8 > 0 && shipZ[si] <= zs) {
+            as = a8 / 255.0; zsA = shipZ[si] + 2 * TIE_BREAK;
+            s0 = U8_TO_LIN[shipD[si * 4]]; s1 = U8_TO_LIN[shipD[si * 4 + 1]]; s2 = U8_TO_LIN[shipD[si * 4 + 2]];
+          }
+        }
+        if (inDynY && gx >= dx0 && gx < dx0 + dw) {
+          const di = dRow + (gx - dx0);
+          const wa8 = wkD[di * 4 + 3];
+          if (wa8 > 0 && wkZ[di] <= zs) {
+            ak = wa8 / 255.0; zk = wkZ[di] + 1 * TIE_BREAK;
+            k0 = U8_TO_LIN[wkD[di * 4]]; k1 = U8_TO_LIN[wkD[di * 4 + 1]]; k2 = U8_TO_LIN[wkD[di * 4 + 2]];
+          }
+          const ca8 = crD[di * 4 + 3];
+          if (ca8 > 0 && crZ[di] <= zs) {
+            a0 = ca8 / 255.0; z0 = crZ[di];
+            c0 = U8_TO_LIN[crD[di * 4]]; c1 = U8_TO_LIN[crD[di * 4 + 1]]; c2 = U8_TO_LIN[crD[di * 4 + 2]];
+          }
+        }
+
+        if (as === 0 && ak === 0 && a0 === 0) {
+          out[oi] = lin2u8(bgLin[bi]);
+          out[oi + 1] = lin2u8(bgLin[bi + 1]);
+          out[oi + 2] = lin2u8(bgLin[bi + 2]);
+          out[oi + 3] = 255;
+          continue;
+        }
+
+        // Front-to-back blend of up to 3 sorted layers
+        let fr = 0, fg = 0, fb = 0, tr = 1.0;
+        const items = [];
+        if (a0 > 0) items.push([z0, a0, c0, c1, c2]);
+        if (ak > 0) items.push([zk, ak, k0, k1, k2]);
+        if (as > 0) items.push([zsA, as, s0, s1, s2]);
+        if (items.length > 1) items.sort((p, q) => p[0] - q[0]);
+        for (let m = 0; m < items.length; m++) {
+          const it = items[m];
+          const w = tr * it[1];
+          fr += w * it[2]; fg += w * it[3]; fb += w * it[4];
+          tr *= (1.0 - it[1]);
+        }
+        out[oi] = lin2u8(fr + tr * bgLin[bi]);
+        out[oi + 1] = lin2u8(fg + tr * bgLin[bi + 1]);
+        out[oi + 2] = lin2u8(fb + tr * bgLin[bi + 2]);
+        out[oi + 3] = 255;
+      }
+    }
+    ctx.putImageData(outImg, ux, uy);
+  }
+
+  async function render() {
+    if (!state.ready) return;
+    const t0 = performance.now();
+    const gate = window.M4bStateGate.evaluate(state.buildState);
+    const badge = document.getElementById("gateBadge");
+
+    if (!gate.allowed) {
+      stopPlay();
+      video.pause();
+      video.style.display = "none";
+      canvas.style.display = "block";
+      badge.className = "badge fail";
+      badge.textContent = `已阻断清画 · ${gate.id} · simDispatch=0`;
+      ctx.fillStyle = "#090c10";
+      ctx.fillRect(0, 0, W, H);
+      if (!state.pure) {
+        ctx.fillStyle = "#f26b6b"; ctx.font = "700 26px sans-serif";
+        ctx.fillText("STATE GATE BLOCKED · 未建态已阻断清画", 60, 340);
+        ctx.fillStyle = "#c8d5e3"; ctx.font = "18px sans-serif";
+        ctx.fillText(gate.reason, 60, 385);
+      }
+      state.lastDrawMs = +(performance.now() - t0).toFixed(2);
+      document.getElementById("mDrawMs").textContent = `${state.lastDrawMs} ms`;
+      return;
+    }
+
+    badge.className = "badge ok";
+    badge.textContent = `C13 允许展示 · simDispatch=${gate.simDispatch}`;
+
+    if (state.tab === "movies") {
+      stopPlay();
+      canvas.style.display = "none";
+      video.style.display = "block";
+      const src = state.movieTier === "tierB"
+        ? "../movies/m4b_tierB_ship_water_f111_161_unmarked.mp4"
+        : "../movies/m4b_tierC_ship_water_worker_f111_161_unmarked.mp4";
+      if (!video.getAttribute("data-src") || video.getAttribute("data-src") !== src) {
+        video.setAttribute("data-src", src);
+        video.src = src;
+        video.load();
+      }
+      return;
+    }
+
+    video.pause();
+    video.style.display = "none";
+    canvas.style.display = "block";
+
+    if (state.tier === "m4_raw") {
+      const ref = state.frame >= 130 ? state.refs.m4Raw136 : state.refs.m4Raw111;
+      ctx.drawImage(ref, 0, 0, W, H);
+    } else if (state.tier === "fault1") {
+      ctx.drawImage(state.refs.fault1, 0, 0, W, H);
+    } else if (state.tier === "fault2") {
+      ctx.drawImage(state.refs.fault2, 0, 0, W, H);
+    } else {
+      const fData = await ensureFrameLoaded(state.frame);
+      compositeLayersLive(fData);
+    }
+    updateMetadataPanel();
+    state.lastDrawMs = +(performance.now() - t0).toFixed(2);
+    document.getElementById("mDrawMs").textContent = `${state.lastDrawMs} ms`;
+  }
+
+  function applyTierPreset(tier) {
+    state.tier = tier;
+    document.querySelectorAll(".tier-btn").forEach(b => b.classList.toggle("active", b.dataset.tier === tier));
+    if (tier === "off") state.layers = { ship: false, water: false, shadow: false, worker: false };
+    else if (tier === "A") state.layers = { ship: true, water: false, shadow: false, worker: false };
+    else if (tier === "B") state.layers = { ship: true, water: true, shadow: false, worker: false };
+    else if (tier === "C") state.layers = { ship: true, water: true, shadow: true, worker: true };
+    document.getElementById("chkShip").checked = state.layers.ship;
+    document.getElementById("chkWater").checked = state.layers.water;
+    document.getElementById("chkShadow").checked = state.layers.shadow;
+    document.getElementById("chkWorker").checked = state.layers.worker;
+    return render();
+  }
+
+  function stopPlay() {
+    state.playing = false;
+    if (state.playTimer) { clearInterval(state.playTimer); state.playTimer = null; }
+    document.getElementById("btnPlay").textContent = "播放 (Space)";
+  }
+
+  function togglePlay() {
+    if (state.playing) { stopPlay(); return; }
+    state.playing = true;
+    document.getElementById("btnPlay").textContent = "暂停 (Space)";
+    state.playTimer = setInterval(async () => {
+      if (!state.playing) return;
+      state.frame = state.frame >= 161 ? 111 : state.frame + 1;
+      await render();
+    }, Math.round(1000 / 24));
+  }
+
+  function setTab(tab) {
+    state.tab = tab;
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+    document.getElementById("panelLayers").style.display = tab === "layers" ? "" : "none";
+    document.getElementById("timelineBar").style.display = tab === "layers" ? "" : "none";
+    document.getElementById("panelMovies").style.display = tab === "movies" ? "" : "none";
+    return render();
+  }
+
+  function setPure(flag) {
+    state.pure = !!flag;
+    document.body.classList.toggle("pure-mode", state.pure);
+    document.getElementById("btnPure").classList.toggle("active", state.pure);
+    return render();
+  }
+
+  function wireUI() {
+    document.getElementById("stateSelect").addEventListener("change", e => { state.buildState = e.target.value; render(); });
+    document.getElementById("btnPure").addEventListener("click", () => setPure(!state.pure));
+    window.addEventListener("keydown", e => {
+      if (e.key === "f" || e.key === "F") setPure(!state.pure);
+      else if (e.code === "Space" && state.tab === "layers") { e.preventDefault(); togglePlay(); }
+      else if (e.key === "ArrowLeft" && state.tab === "layers") { stopPlay(); state.frame = Math.max(111, state.frame - 1); render(); }
+      else if (e.key === "ArrowRight" && state.tab === "layers") { stopPlay(); state.frame = Math.min(161, state.frame + 1); render(); }
+    });
+    document.querySelectorAll(".tab-btn").forEach(b => b.addEventListener("click", () => setTab(b.dataset.tab)));
+    document.querySelectorAll(".tier-btn").forEach(b => b.addEventListener("click", () => applyTierPreset(b.dataset.tier)));
+    document.querySelectorAll(".mov-btn").forEach(b => b.addEventListener("click", () => {
+      state.movieTier = b.dataset.mov;
+      document.querySelectorAll(".mov-btn").forEach(x => x.classList.toggle("active", x === b));
+      render();
+    }));
+    document.querySelectorAll(".jump-btn").forEach(b => b.addEventListener("click", () => {
+      stopPlay(); state.frame = parseInt(b.dataset.f, 10); render();
+    }));
+    document.getElementById("btnPlay").addEventListener("click", togglePlay);
+    document.getElementById("btnPrev").addEventListener("click", () => { stopPlay(); state.frame = Math.max(111, state.frame - 1); render(); });
+    document.getElementById("btnNext").addEventListener("click", () => { stopPlay(); state.frame = Math.min(161, state.frame + 1); render(); });
+    document.getElementById("frameSlider").addEventListener("input", e => { stopPlay(); state.frame = parseInt(e.target.value, 10); render(); });
+    for (const [id, key] of [["chkShip", "ship"], ["chkWater", "water"], ["chkShadow", "shadow"], ["chkWorker", "worker"]]) {
+      document.getElementById(id).addEventListener("change", e => {
+        state.tier = "custom";
+        document.querySelectorAll(".tier-btn").forEach(b => b.classList.remove("active"));
+        state.layers[key] = e.target.checked;
+        render();
+      });
+    }
+  }
+
+  async function init() {
+    wireUI();
+    // Upstream M4 locked static assets read directly from repo root (ZERO full-tree copy!)
+    const m4Base = "../../exp_harbor_m4/exchange/shelter_m4_v1";
+    const rtBase = "../layers/runtime_m4b";
+    const [plateImg, statRg16Im, shipIm, shipZIm, m4Raw111, m4Raw136, fault1, fault2, evalMeta] = await Promise.all([
+      loadImg(`${m4Base}/static/m4_plate.png`),
+      loadImg(`${m4Base}/static/static_rg16_id.png`),
+      loadImg(`${rtBase}/ship_f1_roi_rgba.png`),
+      loadImg(`${rtBase}/ship_f1_roi_rg16_id.png`),
+      loadImg(`${m4Base}/occupancy_check/m4_occupancy_comp_f111.png`),
+      loadImg(`${m4Base}/occupancy_check/m4_occupancy_comp_f136.png`),
+      loadImg(`${rtBase}/tier_a_stills/fault1_wrong_water_mask_f111.png`),
+      loadImg(`${rtBase}/tier_a_stills/fault2_missing_pile_depth_f111.png`),
+      fetch("../data/m4b_eval_and_world_table.json").then(r => r.json()),
+    ]);
+    state.plateImg = plateImg;
+    state.plateU8 = imgToData(plateImg, W, H);
+    const [ux, uy, uw, uh] = UNION_ROI;
+    const pLinU = new Float32Array(uw * uh * 3);
+    for (let y = 0; y < uh; y++) {
+      for (let x = 0; x < uw; x++) {
+        const gi = ((uy + y) * W + (ux + x)) * 4;
+        const ui = (y * uw + x) * 3;
+        pLinU[ui] = U8_TO_LIN[state.plateU8[gi]];
+        pLinU[ui + 1] = U8_TO_LIN[state.plateU8[gi + 1]];
+        pLinU[ui + 2] = U8_TO_LIN[state.plateU8[gi + 2]];
+      }
+    }
+    state.plateLinUnion = pLinU;
+    state.zStatFull = decodeDepthDilated2(imgToData(statRg16Im, W, H), null, W, H);
+    state.shipRgba = imgToData(shipIm, SHIP_ROI[2], SHIP_ROI[3]);
+    state.shipZ = decodeDepthDilated2(imgToData(shipZIm, SHIP_ROI[2], SHIP_ROI[3]), state.shipRgba, SHIP_ROI[2], SHIP_ROI[3]);
+    state.refs = { m4Raw111, m4Raw136, fault1, fault2 };
+    state.evalMeta = evalMeta;
+
+    await ensureFrameLoaded(111);
+    state.ready = true;
+    await render();
+    document.getElementById("footerInfo").textContent = "已加载 M4 静底与 M4b 透明分层（按帧按需加载 f111–f161）";
+  }
+
+  window.M4bBench = {
+    getState: () => ({
+      ready: state.ready, buildState: state.buildState, tab: state.tab,
+      tier: state.tier, movieTier: state.movieTier, frame: state.frame,
+      pure: state.pure, lastDrawMs: state.lastDrawMs,
+      gate: window.M4bStateGate.evaluate(state.buildState),
+    }),
+    setState: async (s) => { document.getElementById("stateSelect").value = s; state.buildState = s; await render(); },
+    setTab,
+    setPure,
+    setFrame: async (f) => { stopPlay(); state.frame = f; await render(); },
+    setTier: (t) => applyTierPreset(t),
+    setMovieTier: async (m) => {
+      state.movieTier = m;
+      document.querySelectorAll(".mov-btn").forEach(x => x.classList.toggle("active", x.dataset.mov === m));
+      await render();
+    },
+    computeMaxDiffVsPlate: () => {
+      const cur = ctx.getImageData(0, 0, W, H).data;
+      const ref = state.plateU8;
+      let md = 0;
+      for (let i = 0; i < ref.length; i += 4) {
+        const d = Math.max(Math.abs(cur[i] - ref[i]), Math.abs(cur[i + 1] - ref[i + 1]), Math.abs(cur[i + 2] - ref[i + 2]));
+        if (d > md) md = d;
+      }
+      return md;
+    },
+    computeMaxDiffVsImgUrl: async (url) => {
+      const im = await loadImg(url);
+      const ref = imgToData(im, W, H);
+      const cur = ctx.getImageData(0, 0, W, H).data;
+      let md = 0, gt1 = 0;
+      for (let i = 0; i < ref.length; i += 4) {
+        const d = Math.max(Math.abs(cur[i] - ref[i]), Math.abs(cur[i + 1] - ref[i + 1]), Math.abs(cur[i + 2] - ref[i + 2]));
+        if (d > md) md = d;
+        if (d > 1) gt1++;
+      }
+      return { maxDiffLsb: md, gt1LsbPx: gt1 };
+    },
+    canvasMeanRgb: () => {
+      const d = ctx.getImageData(0, 0, W, H).data;
+      let s = 0;
+      for (let i = 0; i < d.length; i += 16) s += d[i] + d[i + 1] + d[i + 2];
+      return +(s / (d.length / 16 * 3)).toFixed(2);
+    },
+  };
+
+  init().catch(err => {
+    console.error(err);
+    document.getElementById("footerInfo").textContent = "加载错误: " + err.message;
+  });
+})();
+</script>
+</body>
+</html>

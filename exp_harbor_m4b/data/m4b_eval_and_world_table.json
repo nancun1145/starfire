@@ -1,0 +1,1907 @@
+{
+  "schema": "starfire_m4b_eval_and_world_table_v1",
+  "mode": "full51",
+  "camera": "Cam_M4_Shelter",
+  "resolution": [
+    1344,
+    756
+  ],
+  "fps": 24,
+  "rois": {
+    "ship": [
+      150,
+      120,
+      740,
+      480
+    ],
+    "water_b": [
+      150,
+      380,
+      760,
+      290
+    ],
+    "dyn_worker_crate_shadow": [
+      400,
+      260,
+      320,
+      290
+    ]
+  },
+  "depth_and_blend_conventions": {
+    "depth_step_m": 0.003,
+    "z_tol_m": 0.008,
+    "tie_break_m": 0.0001,
+    "aa_depth_dilation": "2-pass 8-neighbor min depth",
+    "color_pipeline": "IEC 61966-2-1 sRGB <-> Linear Rec.709, Straight Alpha",
+    "compositing_order": [
+      "m4_plate",
+      "water_b_rgba",
+      "deck_shadow_c_rgba",
+      "depth_sorted(crate prio=0, worker prio=1, ship prio=2) vs static_rg16_id"
+    ]
+  },
+  "layer_off_restoration_max_diff_lsb": 0,
+  "tier_a_static_ship_stats": {
+    "raw_in_frame_px": 57785,
+    "occluded_by_static_px": 26717,
+    "final_visible_px": 28913,
+    "final_visibility_pct": 50.0
+  },
+  "error_traps": {
+    "fault1_wrong_water_mask": {
+      "leaked_non_water_px": 34891,
+      "under_jetty_bleed_px": 4208,
+      "status": "FAIL_REJECT"
+    },
+    "fault2_missing_pile_jetty_depth": {
+      "ship_bleed_over_jetty_piles_px": 26717,
+      "status": "FAIL_REJECT"
+    },
+    "pass_reference": {
+      "non_water_leak_px": 0,
+      "under_jetty_bleed_px": 0,
+      "rigid_bg_max_diff_lsb": 0,
+      "layer_off_max_diff_lsb": 0,
+      "status": "PASS"
+    }
+  },
+  "elapsed_sec": 168.49,
+  "frames": {
+    "f111": {
+      "worldFrame": 111,
+      "timeSec": 4.625,
+      "clipFrameIndex_f111_base": 0,
+      "m3_roundtrip_cam": "Cam_E0_Work",
+      "phaseE6": "anticipation_dip",
+      "cratePhase": "held",
+      "shipAssetFrame": 111,
+      "crateAssetFrame": 111,
+      "water_b_active_px": 16805,
+      "water_b_non_water_leak_px": 0,
+      "water_b_under_jetty_bleed_px": 0,
+      "tier_b_rigid_bg_max_diff_lsb": 0,
+      "deck_shadow_active_px": 6817,
+      "shoe_min_clearance_above_deck_m": 0.0,
+      "tier_c_occlusion": {
+        "ship": {
+          "raw_in_frame_px": 57785,
+          "occluded_by_static_px": 26717,
+          "final_visible_px": 28535,
+          "final_visibility_pct": 49.4
+        },
+        "worker": {
+          "raw_in_frame_px": 3326,
+          "occluded_by_static_px": 37,
+          "final_visible_px": 3184,
+          "final_visibility_pct": 95.7
+        },
+        "crate": {
+          "raw_in_frame_px": 1410,
+          "occluded_by_static_px": 0,
+          "final_visible_px": 628,
+          "final_visibility_pct": 44.5
+        }
+      }
+    },
+    "f112": {
+      "worldFrame": 112,
+      "timeSec": 4.6667,
+      "clipFrameIndex_f111_base": 1,
+      "m3_roundtrip_cam": "Cam_E0_Work",
+      "phaseE6": "loaded_heave_drive",
+      "cratePhase": "held",
+      "shipAssetFrame": 111,
+      "crateAssetFrame": 112,
+      "water_b_active_px": 16806,
+      "water_b_non_water_leak_px": 0,
+      "water_b_under_jetty_bleed_px": 0,
+      "tier_b_rigid_bg_max_diff_lsb": 0,
+      "deck_shadow_active_px": 6814,
+      "shoe_min_clearance_above_deck_m": 0.0,
+      "tier_c_occlusion": {
+        "ship": {
+          "raw_in_frame_px": 57785,
+          "occluded_by_static_px": 26717,
+          "final_visible_px": 28534,
+          "final_visibility_pct": 49.4
+        },
+        "worker": {
+          "raw_in_frame_px": 3326,
+          "occluded_by_static_px": 37,
+          "final_visible_px": 3182,
+          "final_visibility_pct": 95.7
+        },
+        "crate": {
+          "raw_in_frame_px": 1409,
+          "occluded_by_static_px": 0,
+          "final_visible_px": 627,
+          "final_visibility_pct": 44.5
+        }
+      }
+    },
+    "f113": {
+      "worldFrame": 113,
+      "timeSec": 4.7083,
+      "clipFrameIndex_f111_base": 2,
+      "m3_roundtrip_cam": "Cam_E0_Work",
+      "phaseE6": "loaded_heave_drive",
+      "cratePhase": "held",
+      "shipAssetFrame": 111,
+      "crateAssetFrame": 113,
+      "water_b_active_px": 16806,
+      "water_b_non_water_leak_px": 0,
+      "water_b_under_jetty_bleed_px": 0,
+      "tier_b_rigid_bg_max_diff_lsb": 0,
+      "deck_shadow_active_px": 6814,
+      "shoe_min_clearance_above_deck_m": -0.0001,
+      "tier_c_occlusion": {
+        "ship": {
+          "raw_in_frame_px": 57785,
+          "occluded_by_static_px": 26717,
+          "final_visible_px": 28535,
+          "final_visibility_pct": 49.4
+        },
+        "worker": {
+          "raw_in_frame_px": 3334,
+          "occluded_by_static_px": 35,
+          "final_visible_px": 3196,
+          "final_visibility_pct": 95.9
+        },
+        "crate": {
+          "raw_in_frame_px": 1405,
+          "occluded_by_static_px": 0,
+          "final_visible_px": 617,
+          "final_visibility_pct": 43.9
+        }
+      }
+    },
+    "f114": {
+      "worldFrame": 114,
+      "timeSec": 4.75,
+      "clipFrameIndex_f111_base": 3,
+      "m3_roundtrip_cam": "Cam_E0_Work",
+      "phaseE6": "loaded_heave_drive",
+      "cratePhase": "held",
+      "shipAssetFrame": 111,
+      "crateAssetFrame": 114,
+      "water_b_active_px": 16807,
+      "water_b_non_water_leak_px": 0,
+      "water_b_under_jetty_bleed_px": 0,
+      "tier_b_rigid_bg_max_diff_lsb": 0,
+      "deck_shadow_active_px": 6803,
+      "shoe_min_clearance_above_deck_m": -0.0001,
+      "tier_c_occlusion": {
+        "ship": {
+          "raw_in_frame_px": 57785,
+          "occluded_by_static_px": 26717,
+          "final_visible_px": 28532,
+          "final_visibility_pct": 49.4
+        },
+        "worker": {
+          "raw_in_frame_px": 3350,
+          "occluded_by_static_px": 29,
+          "final_visible_px": 3210,
+          "final_visibility_pct": 95.8
+        },
+        "crate": {
+          "raw_in_frame_px": 1426,
+          "occluded_by_static_px": 0,
+          "final_visible_px": 581,
+          "final_visibility_pct": 40.7
+        }
+      }
+    },
+    "f115": {
+      "worldFrame": 115,
+      "timeSec": 4.7917,
+      "clipFrameIndex_f111_base": 4,
+      "m3_roundtrip_cam": "Cam_E0_Work",
+      "phaseE6": "loaded_heave_drive",
+      "cratePhase": "held",
+      "shipAssetFrame": 111,
+      "crateAssetFrame": 115,
+      "water_b_active_px": 16807,
+      "water_b_non_water_leak_px": 0,
+      "water_b_under_jetty_bleed_px": 0,
+      "tier_b_rigid_bg_max_diff_lsb": 0,
+      "deck_shadow_active_px": 6772,
+      "shoe_min_clearance_above_deck_m": -0.0002,
+      "tier_c_occlusion": {
+        "ship": {
+          "raw_in_frame_px": 57785,
+          "occluded_by_static_px": 26717,
+          "final_visible_px": 28527,
+          "final_visibility_pct": 49.4
+        },
+        "worker": {
+          "raw_in_frame_px": 3376,
+          "occluded_by_static_px": 25,
+          "final_visible_px": 3228,
+          "final_visibility_pct": 95.6
+        },
+        "crate": {
+          "raw_in_frame_px": 1405,
+          "occluded_by_static_px": 0,
+          "final_visible_px": 558,
+          "final_visibility_pct": 39.7
+        }
+      }
+    },
+    "f116": {
+      "worldFrame": 116,
+      "timeSec": 4.8333,
+      "clipFrameIndex_f111_base": 5,
+      "m3_roundtrip_cam": "Cam_M1_Lookback",
+      "phaseE6": "loaded_heave_drive",
+      "cratePhase": "held",
+      "shipAssetFrame": 111,
+      "crateAssetFrame": 116,
+      "water_b_active_px": 16806,
+      "water_b_non_water_leak_px": 0,
+      "water_b_under_jetty_bleed_px": 0,
+      "tier_b_rigid_bg_max_diff_lsb": 0,
+      "deck_shadow_active_px": 6756,
+      "shoe_min_clearance_above_deck_m": -0.0004,
+      "tier_c_occlusion": {
+        "ship": {
+          "raw_in_frame_px": 57785,
+          "occluded_by_static_px": 26717,
+          "final_visible_px": 28532,
+          "final_visibility_pct": 49.4
+        },
+        "worker": {
+          "raw_in_frame_px": 3408,
+          "occluded_by_static_px": 21,
+          "final_visible_px": 3259,
+          "final_visibility_pct": 95.6
+        },
+        "crate": {
+          "raw_in_frame_px": 1400,
+          "occluded_by_static_px": 0,
+          "final_visible_px": 533,
+          "final_visibility_pct": 38.1
+        }
+      }
+    },
+    "f117": {
+      "worldFrame": 117,
+      "timeSec": 4.875,
+      "clipFrameIndex_f111_base": 6,
+      "m3_roundtrip_cam": "Cam_M1_Lookback",
+      "phaseE6": "loaded_heave_drive",
+      "cratePhase": "held",
+      "shipAssetFrame": 111,
+      "crateAssetFrame": 117,
+      "water_b_active_px": 16806,
+      "water_b_non_water_leak_px": 0,
+      "water_b_under_jetty_bleed_px": 0,
+      "tier_b_rigid_bg_max_diff_lsb": 0,
+      "deck_shadow_active_px": 6731,
+      "shoe_min_clearance_above_deck_m": -0.0005,
+      "tier_c_occlusion": {
+        "ship": {
+          "raw_in_frame_px": 57785,
+          "occluded_by_static_px": 26717,
+          "final_visible_px": 28571,
+          "final_visibility_pct": 49.4
+        },
+        "worker": {
+          "raw_in_frame_px": 3417,
+          "occluded_by_static_px": 11,
+          "final_visible_px": 3302,
+          "final_visibility_pct": 96.6
+        },
+        "crate": {
+          "raw_in_frame_px": 1384,
+          "occluded_by_static_px": 0,
+          "final_visible_px": 537,
+          "final_visibility_pct": 38.8
+        }
+      }
+    },
+    "f118": {
+      "worldFrame": 118,
+      "timeSec": 4.9167,
+      "clipFrameIndex_f111_base": 7,
+      "m3_roundtrip_cam": "Cam_M1_Lookback",
+      "phaseE6": "loaded_heave_drive",
+      "cratePhase": "held",
+      "shipAssetFrame": 111,
+      "crateAssetFrame": 118,
+      "water_b_active_px": 16805,
+      "water_b_non_water_leak_px": 0,
+      "water_b_under_jetty_bleed_px": 0,
+      "tier_b_rigid_bg_max_diff_lsb": 0,
+      "deck_shadow_active_px": 6715,
+      "shoe_min_clearance_above_deck_m": -0.0006,
+      "tier_c_occlusion": {
+        "ship": {
+          "raw_in_frame_px": 57785,
+          "occluded_by_static_px": 26717,
+          "final_visible_px": 28598,
+          "final_visibility_pct": 49.5
+        },
+        "worker": {
+          "raw_in_frame_px": 3430,
+          "occluded_by_static_px": 2,
+          "final_visible_px": 3316,
+          "final_visibility_pct": 96.7
+        },
+        "crate": {
+          "raw_in_frame_px": 1358,
+          "occluded_by_static_px": 0,
+          "final_visible_px": 569,
+          "final_visibility_pct": 41.9
+        }
+      }
+    },
+    "f119": {
+      "worldFrame": 119,
+      "timeSec": 4.9583,
+      "clipFrameIndex_f111_base": 8,
+      "m3_roundtrip_cam": "Cam_M1_Lookback",
+      "phaseE6": "loaded_heave_drive",
+      "cratePhase": "held",
+      "shipAssetFrame": 111,
+      "crateAssetFrame": 119,
+      "water_b_active_px": 16805,
+      "water_b_non_water_leak_px": 0,
+      "water_b_under_jetty_bleed_px": 0,
+      "tier_b_rigid_bg_max_diff_lsb": 0,
+      "deck_shadow_active_px": 6699,
+      "shoe_min_clearance_above_deck_m": -0.0006,
+      "tier_c_occlusion": {
+        "ship": {
+          "raw_in_frame_px": 57785,
+          "occluded_by_static_px": 26717,
+          "final_visible_px": 28607,
+          "final_visibility_pct": 49.5
+        },
+        "worker": {
+          "raw_in_frame_px": 3432,
+          "occluded_by_static_px": 2,
+          "final_visible_px": 3313,
+          "final_visibility_pct": 96.5
+        },
+        "crate": {
+          "raw_in_frame_px": 1368,
+          "occluded_by_static_px": 0,
+          "final_visible_px": 614,
+          "final_visibility_pct": 44.9
+        }
+      }
+    },
+    "f120": {
+      "worldFrame": 120,
+      "timeSec": 5.0,
+      "clipFrameIndex_f111_base": 9,
+      "m3_roundtrip_cam": "Cam_M1_Lookback",
+      "phaseE6": "over_gunwale_flight",
+      "cratePhase": "free_flight",
+      "shipAssetFrame": 111,
+      "crateAssetFrame": 120,
+      "water_b_active_px": 16804,
+      "water_b_non_water_leak_px": 0,
+      "water_b_under_jetty_bleed_px": 0,
+      "tier_b_rigid_bg_max_diff_lsb": 0,
+      "deck_shadow_active_px": 6676,
+      "shoe_min_clearance_above_deck_m": -0.0008,
+      "tier_c_occlusion": {
+        "ship": {
+          "raw_in_frame_px": 57785,
+          "occluded_by_static_px": 26717,
+          "final_visible_px": 28608,
+          "final_visibility_pct": 49.5
+        },
+        "worker": {
+          "raw_in_frame_px": 3431,
+          "occluded_by_static_px": 2,
+          "final_visible_px": 3305,
+          "final_visibility_pct": 96.3
+        },
+        "crate": {
+          "raw_in_frame_px": 1337,
+          "occluded_by_static_px": 0,
+          "final_visible_px": 689,
+          "final_visibility_pct": 51.5
+        }
+      }
+    },
+    "f121": {
+      "worldFrame": 121,
+      "timeSec": 5.0417,
+      "clipFrameIndex_f111_base": 10,
+      "m3_roundtrip_cam": "Cam_M1_Lookback",
+      "phaseE6": "over_gunwale_flight",
+      "cratePhase": "free_flight",
+      "shipAssetFrame": 111,
+      "crateAssetFrame": 121,
+      "water_b_active_px": 16804,
+      "water_b_non_water_leak_px": 0,
+      "water_b_under_jetty_bleed_px": 0,
+      "tier_b_rigid_bg_max_diff_lsb": 0,
+      "deck_shadow_active_px": 6694,
+      "shoe_min_clearance_above_deck_m": -0.0008,
+      "tier_c_occlusion": {
+        "ship": {
+          "raw_in_frame_px": 57785,
+          "occluded_by_static_px": 26717,
+          "final_visible_px": 28588,
+          "final_visibility_pct": 49.5
+        },
+        "worker": {
+          "raw_in_frame_px": 3470,
+          "occluded_by_static_px": 2,
+          "final_visible_px": 3325,
+          "final_visibility_pct": 95.8
+        },
+        "crate": {
+          "raw_in_frame_px": 1323,
+          "occluded_by_static_px": 0,
+          "final_visible_px": 687,
+          "final_visibility_pct": 51.9
+        }
+      }
+    },
+    "f122": {
+      "worldFrame": 122,
+      "timeSec": 5.0833,
+      "clipFrameIndex_f111_base": 11,
+      "m3_roundtrip_cam": "Cam_M1_Lookback",
+      "phaseE6": "over_gunwale_flight",
+      "cratePhase": "free_flight",
+      "shipAssetFrame": 111,
+      "crateAssetFrame": 122,
+      "water_b_active_px": 16805,
+      "water_b_non_water_leak_px": 0,
+      "water_b_under_jetty_bleed_px": 0,
+      "tier_b_rigid_bg_max_diff_lsb": 0,
+      "deck_shadow_active_px": 6683,
+      "shoe_min_clearance_above_deck_m": -0.0008,
+      "tier_c_occlusion": {
+        "ship": {
+          "raw_in_frame_px": 57785,
+          "occluded_by_static_px": 26717,
+          "final_visible_px": 28556,
+          "final_visibility_pct": 49.4
+        },
+        "worker": {
+          "raw_in_frame_px": 3463,
+          "occluded_by_static_px": 1,
+          "final_visible_px": 3346,
+          "final_visibility_pct": 96.6
+        },
+        "crate": {
+          "raw_in_frame_px": 1317,
+          "occluded_by_static_px": 0,
+          "final_visible_px": 749,
+          "final_visibility_pct": 56.9
+        }
+      }
+    },
+    "f123": {
+      "worldFrame": 123,
+      "timeSec": 5.125,
+      "clipFrameIndex_f111_base": 12,
+      "m3_roundtrip_cam": "Cam_M1_Lookback",
+      "phaseE6": "over_gunwale_flight",
+      "cratePhase": "free_flight",
+      "shipAssetFrame": 111,
+      "crateAssetFrame": 123,
+      "water_b_active_px": 16805,
+      "water_b_non_water_leak_px": 0,
+      "water_b_under_jetty_bleed_px": 0,
+      "tier_b_rigid_bg_max_diff_lsb": 0,
+      "deck_shadow_active_px": 6697,
+      "shoe_min_clearance_above_deck_m": -0.0008,
+      "tier_c_occlusion": {
+        "ship": {
+          "raw_in_frame_px": 57785,
+          "occluded_by_static_px": 26717,
+          "final_visible_px": 28539,
+          "final_visibility_pct": 49.4
+        },
+        "worker": {
+          "raw_in_frame_px": 3473,
+          "occluded_by_static_px": 1,
+          "final_visible_px": 3339,
+          "final_visibility_pct": 96.1
+        },
+        "crate": {
+          "raw_in_frame_px": 1298,
+          "occluded_by_static_px": 0,
+          "final_visible_px": 801,
+          "final_visibility_pct": 61.7
+        }
+      }
+    },
+    "f124": {
+      "worldFrame": 124,
+      "timeSec": 5.1667,
+      "clipFrameIndex_f111_base": 13,
+      "m3_roundtrip_cam": "Cam_M1_Lookback",
+      "phaseE6": "over_gunwale_flight",
+      "cratePhase": "free_flight",
+      "shipAssetFrame": 111,
+      "crateAssetFrame": 124,
+      "water_b_active_px": 16805,
+      "water_b_non_water_leak_px": 0,
+      "water_b_under_jetty_bleed_px": 0,
+      "tier_b_rigid_bg_max_diff_lsb": 0,
+      "deck_shadow_active_px": 6697,
+      "shoe_min_clearance_above_deck_m": -0.0006,
+      "tier_c_occlusion": {
+        "ship": {
+          "raw_in_frame_px": 57785,
+          "occluded_by_static_px": 26717,
+          "final_visible_px": 28517,
+          "final_visibility_pct": 49.4
+        },
+        "worker": {
+          "raw_in_frame_px": 3477,
+          "occluded_by_static_px": 1,
+          "final_visible_px": 3347,
+          "final_visibility_pct": 96.3
+        },
+        "crate": {
+          "raw_in_frame_px": 1296,
+          "occluded_by_static_px": 0,
+          "final_visible_px": 864,
+          "final_visibility_pct": 66.7
+        }
+      }
+    },
+    "f125": {
+      "worldFrame": 125,
+      "timeSec": 5.2083,
+      "clipFrameIndex_f111_base": 14,
+      "m3_roundtrip_cam": "Cam_M1_Lookback",
+      "phaseE6": "over_gunwale_flight",
+      "cratePhase": "free_flight",
+      "shipAssetFrame": 111,
+      "crateAssetFrame": 125,
+      "water_b_active_px": 16804,
+      "water_b_non_water_leak_px": 0,
+      "water_b_under_jetty_bleed_px": 0,
+      "tier_b_rigid_bg_max_diff_lsb": 0,
+      "deck_shadow_active_px": 6707,
+      "shoe_min_clearance_above_deck_m": -0.0006,
+      "tier_c_occlusion": {
+        "ship": {
+          "raw_in_frame_px": 57785,
+          "occluded_by_static_px": 26717,
+          "final_visible_px": 28506,
+          "final_visibility_pct": 49.3
+        },
+        "worker": {
+          "raw_in_frame_px": 3498,
+          "occluded_by_static_px": 0,
+          "final_visible_px": 3368,
+          "final_visibility_pct": 96.3
+        },
+        "crate": {
+          "raw_in_frame_px": 1274,
+          "occluded_by_static_px": 0,
+          "final_visible_px": 935,
+          "final_visibility_pct": 73.4
+        }
+      }
+    },
+    "f126": {
+      "worldFrame": 126,
+      "timeSec": 5.25,
+      "clipFrameIndex_f111_base": 15,
+      "m3_roundtrip_cam": "Cam_M1_Lookback",
+      "phaseE6": "over_gunwale_flight",
+      "cratePhase": "free_flight",
+      "shipAssetFrame": 111,
+      "crateAssetFrame": 126,
+      "water_b_active_px": 16804,
+      "water_b_non_water_leak_px": 0,
+      "water_b_under_jetty_bleed_px": 0,
+      "tier_b_rigid_bg_max_diff_lsb": 0,
+      "deck_shadow_active_px": 6719,
+      "shoe_min_clearance_above_deck_m": -0.0005,
+      "tier_c_occlusion": {
+        "ship": {
+          "raw_in_frame_px": 57785,
+          "occluded_by_static_px": 26717,
+          "final_visible_px": 28490,
+          "final_visibility_pct": 49.3
+        },
+        "worker": {
+          "raw_in_frame_px": 3529,
+          "occluded_by_static_px": 0,
+          "final_visible_px": 3400,
+          "final_visibility_pct": 96.3
+        },
+        "crate": {
+          "raw_in_frame_px": 1277,
+          "occluded_by_static_px": 0,
+          "final_visible_px": 1032,
+          "final_visibility_pct": 80.8
+        }
+      }
+    },
+    "f127": {
+      "worldFrame": 127,
+      "timeSec": 5.2917,
+      "clipFrameIndex_f111_base": 16,
+      "m3_roundtrip_cam": "Cam_M1_Lookback",
+      "phaseE6": "over_gunwale_flight",
+      "cratePhase": "free_flight",
+      "shipAssetFrame": 111,
+      "crateAssetFrame": 127,
+      "water_b_active_px": 16804,
+      "water_b_non_water_leak_px": 0,
+      "water_b_under_jetty_bleed_px": 0,
+      "tier_b_rigid_bg_max_diff_lsb": 0,
+      "deck_shadow_active_px": 6744,
+      "shoe_min_clearance_above_deck_m": -0.0004,
+      "tier_c_occlusion": {
+        "ship": {
+          "raw_in_frame_px": 57785,
+          "occluded_by_static_px": 26717,
+          "final_visible_px": 28468,
+          "final_visibility_pct": 49.3
+        },
+        "worker": {
+          "raw_in_frame_px": 3551,
+          "occluded_by_static_px": 0,
+          "final_visible_px": 3435,
+          "final_visibility_pct": 96.7
+        },
+        "crate": {
+          "raw_in_frame_px": 1260,
+          "occluded_by_static_px": 0,
+          "final_visible_px": 1106,
+          "final_visibility_pct": 87.8
+        }
+      }
+    },
+    "f128": {
+      "worldFrame": 128,
+      "timeSec": 5.3333,
+      "clipFrameIndex_f111_base": 17,
+      "m3_roundtrip_cam": "Cam_M1_Lookback",
+      "phaseE6": "over_gunwale_flight",
+      "cratePhase": "free_flight",
+      "shipAssetFrame": 111,
+      "crateAssetFrame": 128,
+      "water_b_active_px": 16804,
+      "water_b_non_water_leak_px": 0,
+      "water_b_under_jetty_bleed_px": 0,
+      "tier_b_rigid_bg_max_diff_lsb": 0,
+      "deck_shadow_active_px": 6762,
+      "shoe_min_clearance_above_deck_m": -0.0003,
+      "tier_c_occlusion": {
+        "ship": {
+          "raw_in_frame_px": 57785,
+          "occluded_by_static_px": 26717,
+          "final_visible_px": 28454,
+          "final_visibility_pct": 49.2
+        },
+        "worker": {
+          "raw_in_frame_px": 3591,
+          "occluded_by_static_px": 0,
+          "final_visible_px": 3462,
+          "final_visibility_pct": 96.4
+        },
+        "crate": {
+          "raw_in_frame_px": 1275,
+          "occluded_by_static_px": 0,
+          "final_visible_px": 1160,
+          "final_visibility_pct": 91.0
+        }
+      }
+    },
+    "f129": {
+      "worldFrame": 129,
+      "timeSec": 5.375,
+      "clipFrameIndex_f111_base": 18,
+      "m3_roundtrip_cam": "Cam_M1_Lookback",
+      "phaseE6": "over_gunwale_flight",
+      "cratePhase": "free_flight",
+      "shipAssetFrame": 111,
+      "crateAssetFrame": 129,
+      "water_b_active_px": 16804,
+      "water_b_non_water_leak_px": 0,
+      "water_b_under_jetty_bleed_px": 0,
+      "tier_b_rigid_bg_max_diff_lsb": 0,
+      "deck_shadow_active_px": 6770,
+      "shoe_min_clearance_above_deck_m": -0.0002,
+      "tier_c_occlusion": {
+        "ship": {
+          "raw_in_frame_px": 57785,
+          "occluded_by_static_px": 26717,
+          "final_visible_px": 28440,
+          "final_visibility_pct": 49.2
+        },
+        "worker": {
+          "raw_in_frame_px": 3619,
+          "occluded_by_static_px": 0,
+          "final_visible_px": 3503,
+          "final_visibility_pct": 96.8
+        },
+        "crate": {
+          "raw_in_frame_px": 1254,
+          "occluded_by_static_px": 26,
+          "final_visible_px": 1196,
+          "final_visibility_pct": 95.4
+        }
+      }
+    },
+    "f130": {
+      "worldFrame": 130,
+      "timeSec": 5.4167,
+      "clipFrameIndex_f111_base": 19,
+      "m3_roundtrip_cam": "Cam_M1_Lookback",
+      "phaseE6": "over_gunwale_flight",
+      "cratePhase": "free_flight",
+      "shipAssetFrame": 111,
+      "crateAssetFrame": 130,
+      "water_b_active_px": 16804,
+      "water_b_non_water_leak_px": 0,
+      "water_b_under_jetty_bleed_px": 0,
+      "tier_b_rigid_bg_max_diff_lsb": 0,
+      "deck_shadow_active_px": 6786,
+      "shoe_min_clearance_above_deck_m": -0.0001,
+      "tier_c_occlusion": {
+        "ship": {
+          "raw_in_frame_px": 57785,
+          "occluded_by_static_px": 26717,
+          "final_visible_px": 28443,
+          "final_visibility_pct": 49.2
+        },
+        "worker": {
+          "raw_in_frame_px": 3655,
+          "occluded_by_static_px": 0,
+          "final_visible_px": 3541,
+          "final_visibility_pct": 96.9
+        },
+        "crate": {
+          "raw_in_frame_px": 1248,
+          "occluded_by_static_px": 189,
+          "final_visible_px": 1023,
+          "final_visibility_pct": 82.0
+        }
+      }
+    },
+    "f131": {
+      "worldFrame": 131,
+      "timeSec": 5.4583,
+      "clipFrameIndex_f111_base": 20,
+      "m3_roundtrip_cam": "Cam_M1_Lookback",
+      "phaseE6": "over_gunwale_flight",
+      "cratePhase": "free_flight",
+      "shipAssetFrame": 111,
+      "crateAssetFrame": 131,
+      "water_b_active_px": 16804,
+      "water_b_non_water_leak_px": 0,
+      "water_b_under_jetty_bleed_px": 0,
+      "tier_b_rigid_bg_max_diff_lsb": 0,
+      "deck_shadow_active_px": 6804,
+      "shoe_min_clearance_above_deck_m": -0.0001,
+      "tier_c_occlusion": {
+        "ship": {
+          "raw_in_frame_px": 57785,
+          "occluded_by_static_px": 26717,
+          "final_visible_px": 28463,
+          "final_visibility_pct": 49.3
+        },
+        "worker": {
+          "raw_in_frame_px": 3677,
+          "occluded_by_static_px": 3,
+          "final_visible_px": 3562,
+          "final_visibility_pct": 96.9
+        },
+        "crate": {
+          "raw_in_frame_px": 1240,
+          "occluded_by_static_px": 334,
+          "final_visible_px": 878,
+          "final_visibility_pct": 70.8
+        }
+      }
+    },
+    "f132": {
+      "worldFrame": 132,
+      "timeSec": 5.5,
+      "clipFrameIndex_f111_base": 21,
+      "m3_roundtrip_cam": "Cam_M1_Lookback",
+      "phaseE6": "over_gunwale_flight",
+      "cratePhase": "free_flight",
+      "shipAssetFrame": 111,
+      "crateAssetFrame": 132,
+      "water_b_active_px": 16804,
+      "water_b_non_water_leak_px": 0,
+      "water_b_under_jetty_bleed_px": 0,
+      "tier_b_rigid_bg_max_diff_lsb": 0,
+      "deck_shadow_active_px": 6851,
+      "shoe_min_clearance_above_deck_m": -0.0,
+      "tier_c_occlusion": {
+        "ship": {
+          "raw_in_frame_px": 57785,
+          "occluded_by_static_px": 26717,
+          "final_visible_px": 28477,
+          "final_visibility_pct": 49.3
+        },
+        "worker": {
+          "raw_in_frame_px": 3715,
+          "occluded_by_static_px": 8,
+          "final_visible_px": 3587,
+          "final_visibility_pct": 96.6
+        },
+        "crate": {
+          "raw_in_frame_px": 1259,
+          "occluded_by_static_px": 577,
+          "final_visible_px": 656,
+          "final_visibility_pct": 52.1
+        }
+      }
+    },
+    "f133": {
+      "worldFrame": 133,
+      "timeSec": 5.5417,
+      "clipFrameIndex_f111_base": 22,
+      "m3_roundtrip_cam": "Cam_M1_Lookback",
+      "phaseE6": "over_gunwale_flight",
+      "cratePhase": "free_flight",
+      "shipAssetFrame": 111,
+      "crateAssetFrame": 133,
+      "water_b_active_px": 16804,
+      "water_b_non_water_leak_px": 0,
+      "water_b_under_jetty_bleed_px": 0,
+      "tier_b_rigid_bg_max_diff_lsb": 0,
+      "deck_shadow_active_px": 6871,
+      "shoe_min_clearance_above_deck_m": -0.0,
+      "tier_c_occlusion": {
+        "ship": {
+          "raw_in_frame_px": 57785,
+          "occluded_by_static_px": 26717,
+          "final_visible_px": 28473,
+          "final_visibility_pct": 49.3
+        },
+        "worker": {
+          "raw_in_frame_px": 3750,
+          "occluded_by_static_px": 10,
+          "final_visible_px": 3602,
+          "final_visibility_pct": 96.1
+        },
+        "crate": {
+          "raw_in_frame_px": 1241,
+          "occluded_by_static_px": 891,
+          "final_visible_px": 342,
+          "final_visibility_pct": 27.6
+        }
+      }
+    },
+    "f134": {
+      "worldFrame": 134,
+      "timeSec": 5.5833,
+      "clipFrameIndex_f111_base": 23,
+      "m3_roundtrip_cam": "Cam_M1_Lookback",
+      "phaseE6": "over_gunwale_flight",
+      "cratePhase": "free_flight",
+      "shipAssetFrame": 111,
+      "crateAssetFrame": 134,
+      "water_b_active_px": 16804,
+      "water_b_non_water_leak_px": 0,
+      "water_b_under_jetty_bleed_px": 0,
+      "tier_b_rigid_bg_max_diff_lsb": 0,
+      "deck_shadow_active_px": 6888,
+      "shoe_min_clearance_above_deck_m": -0.0,
+      "tier_c_occlusion": {
+        "ship": {
+          "raw_in_frame_px": 57785,
+          "occluded_by_static_px": 26717,
+          "final_visible_px": 28473,
+          "final_visibility_pct": 49.3
+        },
+        "worker": {
+          "raw_in_frame_px": 3755,
+          "occluded_by_static_px": 10,
+          "final_visible_px": 3616,
+          "final_visibility_pct": 96.3
+        },
+        "crate": {
+          "raw_in_frame_px": 1248,
+          "occluded_by_static_px": 1243,
+          "final_visible_px": 0,
+          "final_visibility_pct": 0.0
+        }
+      }
+    },
+    "f135": {
+      "worldFrame": 135,
+      "timeSec": 5.625,
+      "clipFrameIndex_f111_base": 24,
+      "m3_roundtrip_cam": "Cam_M1_Lookback",
+      "phaseE6": "over_gunwale_flight",
+      "cratePhase": "free_flight",
+      "shipAssetFrame": 111,
+      "crateAssetFrame": 135,
+      "water_b_active_px": 16803,
+      "water_b_non_water_leak_px": 0,
+      "water_b_under_jetty_bleed_px": 0,
+      "tier_b_rigid_bg_max_diff_lsb": 0,
+      "deck_shadow_active_px": 6911,
+      "shoe_min_clearance_above_deck_m": -0.0,
+      "tier_c_occlusion": {
+        "ship": {
+          "raw_in_frame_px": 57785,
+          "occluded_by_static_px": 26717,
+          "final_visible_px": 28472,
+          "final_visibility_pct": 49.3
+        },
+        "worker": {
+          "raw_in_frame_px": 3760,
+          "occluded_by_static_px": 10,
+          "final_visible_px": 3611,
+          "final_visibility_pct": 96.0
+        },
+        "crate": {
+          "raw_in_frame_px": 1243,
+          "occluded_by_static_px": 1241,
+          "final_visible_px": 0,
+          "final_visibility_pct": 0.0
+        }
+      }
+    },
+    "f136": {
+      "worldFrame": 136,
+      "timeSec": 5.6667,
+      "clipFrameIndex_f111_base": 25,
+      "m3_roundtrip_cam": "Cam_M1_Lookback",
+      "phaseE6": "landed_followthrough",
+      "cratePhase": "settled_on_T7",
+      "shipAssetFrame": 111,
+      "crateAssetFrame": 136,
+      "water_b_active_px": 16804,
+      "water_b_non_water_leak_px": 0,
+      "water_b_under_jetty_bleed_px": 0,
+      "tier_b_rigid_bg_max_diff_lsb": 0,
+      "deck_shadow_active_px": 6909,
+      "shoe_min_clearance_above_deck_m": -0.0,
+      "tier_c_occlusion": {
+        "ship": {
+          "raw_in_frame_px": 57785,
+          "occluded_by_static_px": 26717,
+          "final_visible_px": 28472,
+          "final_visibility_pct": 49.3
+        },
+        "worker": {
+          "raw_in_frame_px": 3759,
+          "occluded_by_static_px": 10,
+          "final_visible_px": 3612,
+          "final_visibility_pct": 96.1
+        },
+        "crate": {
+          "raw_in_frame_px": 1237,
+          "occluded_by_static_px": 948,
+          "final_visible_px": 0,
+          "final_visibility_pct": 0.0
+        }
+      }
+    },
+    "f137": {
+      "worldFrame": 137,
+      "timeSec": 5.7083,
+      "clipFrameIndex_f111_base": 26,
+      "m3_roundtrip_cam": "Cam_M1_Lookback",
+      "phaseE6": "landed_followthrough",
+      "cratePhase": "settled_on_T7",
+      "shipAssetFrame": 111,
+      "crateAssetFrame": 136,
+      "water_b_active_px": 16803,
+      "water_b_non_water_leak_px": 0,
+      "water_b_under_jetty_bleed_px": 0,
+      "tier_b_rigid_bg_max_diff_lsb": 0,
+      "deck_shadow_active_px": 6898,
+      "shoe_min_clearance_above_deck_m": 0.0,
+      "tier_c_occlusion": {
+        "ship": {
+          "raw_in_frame_px": 57785,
+          "occluded_by_static_px": 26717,
+          "final_visible_px": 28469,
+          "final_visibility_pct": 49.3
+        },
+        "worker": {
+          "raw_in_frame_px": 3686,
+          "occluded_by_static_px": 10,
+          "final_visible_px": 3564,
+          "final_visibility_pct": 96.7
+        },
+        "crate": {
+          "raw_in_frame_px": 1237,
+          "occluded_by_static_px": 948,
+          "final_visible_px": 0,
+          "final_visibility_pct": 0.0
+        }
+      }
+    },
+    "f138": {
+      "worldFrame": 138,
+      "timeSec": 5.75,
+      "clipFrameIndex_f111_base": 27,
+      "m3_roundtrip_cam": "Cam_E0_Work",
+      "phaseE6": "turn_180_pivot",
+      "cratePhase": "settled_on_T7",
+      "shipAssetFrame": 111,
+      "crateAssetFrame": 136,
+      "water_b_active_px": 16802,
+      "water_b_non_water_leak_px": 0,
+      "water_b_under_jetty_bleed_px": 0,
+      "tier_b_rigid_bg_max_diff_lsb": 0,
+      "deck_shadow_active_px": 6914,
+      "shoe_min_clearance_above_deck_m": -0.0,
+      "tier_c_occlusion": {
+        "ship": {
+          "raw_in_frame_px": 57785,
+          "occluded_by_static_px": 26717,
+          "final_visible_px": 28474,
+          "final_visibility_pct": 49.3
+        },
+        "worker": {
+          "raw_in_frame_px": 3727,
+          "occluded_by_static_px": 10,
+          "final_visible_px": 3592,
+          "final_visibility_pct": 96.4
+        },
+        "crate": {
+          "raw_in_frame_px": 1237,
+          "occluded_by_static_px": 948,
+          "final_visible_px": 0,
+          "final_visibility_pct": 0.0
+        }
+      }
+    },
+    "f139": {
+      "worldFrame": 139,
+      "timeSec": 5.7917,
+      "clipFrameIndex_f111_base": 28,
+      "m3_roundtrip_cam": "Cam_E0_Work",
+      "phaseE6": "turn_180_pivot",
+      "cratePhase": "settled_on_T7",
+      "shipAssetFrame": 111,
+      "crateAssetFrame": 136,
+      "water_b_active_px": 16802,
+      "water_b_non_water_leak_px": 0,
+      "water_b_under_jetty_bleed_px": 0,
+      "tier_b_rigid_bg_max_diff_lsb": 0,
+      "deck_shadow_active_px": 6949,
+      "shoe_min_clearance_above_deck_m": 0.0,
+      "tier_c_occlusion": {
+        "ship": {
+          "raw_in_frame_px": 57785,
+          "occluded_by_static_px": 26717,
+          "final_visible_px": 28506,
+          "final_visibility_pct": 49.3
+        },
+        "worker": {
+          "raw_in_frame_px": 3859,
+          "occluded_by_static_px": 10,
+          "final_visible_px": 3700,
+          "final_visibility_pct": 95.9
+        },
+        "crate": {
+          "raw_in_frame_px": 1237,
+          "occluded_by_static_px": 948,
+          "final_visible_px": 0,
+          "final_visibility_pct": 0.0
+        }
+      }
+    },
+    "f140": {
+      "worldFrame": 140,
+      "timeSec": 5.8333,
+      "clipFrameIndex_f111_base": 29,
+      "m3_roundtrip_cam": "Cam_E0_Work",
+      "phaseE6": "turn_180_pivot",
+      "cratePhase": "settled_on_T7",
+      "shipAssetFrame": 111,
+      "crateAssetFrame": 136,
+      "water_b_active_px": 16801,
+      "water_b_non_water_leak_px": 0,
+      "water_b_under_jetty_bleed_px": 0,
+      "tier_b_rigid_bg_max_diff_lsb": 0,
+      "deck_shadow_active_px": 6953,
+      "shoe_min_clearance_above_deck_m": 0.0,
+      "tier_c_occlusion": {
+        "ship": {
+          "raw_in_frame_px": 57785,
+          "occluded_by_static_px": 26717,
+          "final_visible_px": 28510,
+          "final_visibility_pct": 49.3
+        },
+        "worker": {
+          "raw_in_frame_px": 4048,
+          "occluded_by_static_px": 10,
+          "final_visible_px": 3881,
+          "final_visibility_pct": 95.9
+        },
+        "crate": {
+          "raw_in_frame_px": 1237,
+          "occluded_by_static_px": 948,
+          "final_visible_px": 0,
+          "final_visibility_pct": 0.0
+        }
+      }
+    },
+    "f141": {
+      "worldFrame": 141,
+      "timeSec": 5.875,
+      "clipFrameIndex_f111_base": 30,
+      "m3_roundtrip_cam": "Cam_E0_Work",
+      "phaseE6": "turn_180_pivot",
+      "cratePhase": "settled_on_T7",
+      "shipAssetFrame": 111,
+      "crateAssetFrame": 136,
+      "water_b_active_px": 16800,
+      "water_b_non_water_leak_px": 0,
+      "water_b_under_jetty_bleed_px": 0,
+      "tier_b_rigid_bg_max_diff_lsb": 0,
+      "deck_shadow_active_px": 6970,
+      "shoe_min_clearance_above_deck_m": -0.0,
+      "tier_c_occlusion": {
+        "ship": {
+          "raw_in_frame_px": 57785,
+          "occluded_by_static_px": 26717,
+          "final_visible_px": 28463,
+          "final_visibility_pct": 49.3
+        },
+        "worker": {
+          "raw_in_frame_px": 4161,
+          "occluded_by_static_px": 10,
+          "final_visible_px": 3986,
+          "final_visibility_pct": 95.8
+        },
+        "crate": {
+          "raw_in_frame_px": 1237,
+          "occluded_by_static_px": 948,
+          "final_visible_px": 0,
+          "final_visibility_pct": 0.0
+        }
+      }
+    },
+    "f142": {
+      "worldFrame": 142,
+      "timeSec": 5.9167,
+      "clipFrameIndex_f111_base": 31,
+      "m3_roundtrip_cam": "Cam_E0_Work",
+      "phaseE6": "turn_180_pivot",
+      "cratePhase": "settled_on_T7",
+      "shipAssetFrame": 111,
+      "crateAssetFrame": 136,
+      "water_b_active_px": 16799,
+      "water_b_non_water_leak_px": 0,
+      "water_b_under_jetty_bleed_px": 0,
+      "tier_b_rigid_bg_max_diff_lsb": 0,
+      "deck_shadow_active_px": 6996,
+      "shoe_min_clearance_above_deck_m": 0.0,
+      "tier_c_occlusion": {
+        "ship": {
+          "raw_in_frame_px": 57785,
+          "occluded_by_static_px": 26717,
+          "final_visible_px": 28453,
+          "final_visibility_pct": 49.2
+        },
+        "worker": {
+          "raw_in_frame_px": 4044,
+          "occluded_by_static_px": 10,
+          "final_visible_px": 3899,
+          "final_visibility_pct": 96.4
+        },
+        "crate": {
+          "raw_in_frame_px": 1237,
+          "occluded_by_static_px": 948,
+          "final_visible_px": 0,
+          "final_visibility_pct": 0.0
+        }
+      }
+    },
+    "f143": {
+      "worldFrame": 143,
+      "timeSec": 5.9583,
+      "clipFrameIndex_f111_base": 32,
+      "m3_roundtrip_cam": "Cam_E0_Work",
+      "phaseE6": "turn_180_pivot",
+      "cratePhase": "settled_on_T7",
+      "shipAssetFrame": 111,
+      "crateAssetFrame": 136,
+      "water_b_active_px": 16798,
+      "water_b_non_water_leak_px": 0,
+      "water_b_under_jetty_bleed_px": 0,
+      "tier_b_rigid_bg_max_diff_lsb": 0,
+      "deck_shadow_active_px": 7001,
+      "shoe_min_clearance_above_deck_m": -0.0,
+      "tier_c_occlusion": {
+        "ship": {
+          "raw_in_frame_px": 57785,
+          "occluded_by_static_px": 26717,
+          "final_visible_px": 28478,
+          "final_visibility_pct": 49.3
+        },
+        "worker": {
+          "raw_in_frame_px": 3705,
+          "occluded_by_static_px": 16,
+          "final_visible_px": 3554,
+          "final_visibility_pct": 95.9
+        },
+        "crate": {
+          "raw_in_frame_px": 1237,
+          "occluded_by_static_px": 948,
+          "final_visible_px": 0,
+          "final_visibility_pct": 0.0
+        }
+      }
+    },
+    "f144": {
+      "worldFrame": 144,
+      "timeSec": 6.0,
+      "clipFrameIndex_f111_base": 33,
+      "m3_roundtrip_cam": "Cam_E0_Work",
+      "phaseE6": "turn_180_pivot",
+      "cratePhase": "settled_on_T7",
+      "shipAssetFrame": 111,
+      "crateAssetFrame": 136,
+      "water_b_active_px": 16798,
+      "water_b_non_water_leak_px": 0,
+      "water_b_under_jetty_bleed_px": 0,
+      "tier_b_rigid_bg_max_diff_lsb": 0,
+      "deck_shadow_active_px": 7011,
+      "shoe_min_clearance_above_deck_m": -0.0,
+      "tier_c_occlusion": {
+        "ship": {
+          "raw_in_frame_px": 57785,
+          "occluded_by_static_px": 26717,
+          "final_visible_px": 28545,
+          "final_visibility_pct": 49.4
+        },
+        "worker": {
+          "raw_in_frame_px": 3224,
+          "occluded_by_static_px": 16,
+          "final_visible_px": 3112,
+          "final_visibility_pct": 96.5
+        },
+        "crate": {
+          "raw_in_frame_px": 1237,
+          "occluded_by_static_px": 948,
+          "final_visible_px": 0,
+          "final_visibility_pct": 0.0
+        }
+      }
+    },
+    "f145": {
+      "worldFrame": 145,
+      "timeSec": 6.0417,
+      "clipFrameIndex_f111_base": 34,
+      "m3_roundtrip_cam": "Cam_E0_Work",
+      "phaseE6": "turn_180_pivot",
+      "cratePhase": "settled_on_T7",
+      "shipAssetFrame": 111,
+      "crateAssetFrame": 136,
+      "water_b_active_px": 16798,
+      "water_b_non_water_leak_px": 0,
+      "water_b_under_jetty_bleed_px": 0,
+      "tier_b_rigid_bg_max_diff_lsb": 0,
+      "deck_shadow_active_px": 7000,
+      "shoe_min_clearance_above_deck_m": 0.0,
+      "tier_c_occlusion": {
+        "ship": {
+          "raw_in_frame_px": 57785,
+          "occluded_by_static_px": 26717,
+          "final_visible_px": 28545,
+          "final_visibility_pct": 49.4
+        },
+        "worker": {
+          "raw_in_frame_px": 2978,
+          "occluded_by_static_px": 5,
+          "final_visible_px": 2868,
+          "final_visibility_pct": 96.3
+        },
+        "crate": {
+          "raw_in_frame_px": 1237,
+          "occluded_by_static_px": 948,
+          "final_visible_px": 0,
+          "final_visibility_pct": 0.0
+        }
+      }
+    },
+    "f146": {
+      "worldFrame": 146,
+      "timeSec": 6.0833,
+      "clipFrameIndex_f111_base": 35,
+      "m3_roundtrip_cam": "Cam_E0_Work",
+      "phaseE6": "turn_180_pivot",
+      "cratePhase": "settled_on_T7",
+      "shipAssetFrame": 111,
+      "crateAssetFrame": 136,
+      "water_b_active_px": 16800,
+      "water_b_non_water_leak_px": 0,
+      "water_b_under_jetty_bleed_px": 0,
+      "tier_b_rigid_bg_max_diff_lsb": 0,
+      "deck_shadow_active_px": 7005,
+      "shoe_min_clearance_above_deck_m": 0.0,
+      "tier_c_occlusion": {
+        "ship": {
+          "raw_in_frame_px": 57785,
+          "occluded_by_static_px": 26717,
+          "final_visible_px": 28516,
+          "final_visibility_pct": 49.3
+        },
+        "worker": {
+          "raw_in_frame_px": 3155,
+          "occluded_by_static_px": 15,
+          "final_visible_px": 3030,
+          "final_visibility_pct": 96.0
+        },
+        "crate": {
+          "raw_in_frame_px": 1237,
+          "occluded_by_static_px": 948,
+          "final_visible_px": 0,
+          "final_visibility_pct": 0.0
+        }
+      }
+    },
+    "f147": {
+      "worldFrame": 147,
+      "timeSec": 6.125,
+      "clipFrameIndex_f111_base": 36,
+      "m3_roundtrip_cam": "Cam_E0_Work",
+      "phaseE6": "turn_180_pivot",
+      "cratePhase": "settled_on_T7",
+      "shipAssetFrame": 111,
+      "crateAssetFrame": 136,
+      "water_b_active_px": 16800,
+      "water_b_non_water_leak_px": 0,
+      "water_b_under_jetty_bleed_px": 0,
+      "tier_b_rigid_bg_max_diff_lsb": 0,
+      "deck_shadow_active_px": 7097,
+      "shoe_min_clearance_above_deck_m": -0.0,
+      "tier_c_occlusion": {
+        "ship": {
+          "raw_in_frame_px": 57785,
+          "occluded_by_static_px": 26717,
+          "final_visible_px": 28512,
+          "final_visibility_pct": 49.3
+        },
+        "worker": {
+          "raw_in_frame_px": 3463,
+          "occluded_by_static_px": 15,
+          "final_visible_px": 3329,
+          "final_visibility_pct": 96.1
+        },
+        "crate": {
+          "raw_in_frame_px": 1237,
+          "occluded_by_static_px": 948,
+          "final_visible_px": 0,
+          "final_visibility_pct": 0.0
+        }
+      }
+    },
+    "f148": {
+      "worldFrame": 148,
+      "timeSec": 6.1667,
+      "clipFrameIndex_f111_base": 37,
+      "m3_roundtrip_cam": "Cam_E0_Work",
+      "phaseE6": "turn_180_pivot",
+      "cratePhase": "settled_on_T7",
+      "shipAssetFrame": 111,
+      "crateAssetFrame": 136,
+      "water_b_active_px": 16800,
+      "water_b_non_water_leak_px": 0,
+      "water_b_under_jetty_bleed_px": 0,
+      "tier_b_rigid_bg_max_diff_lsb": 0,
+      "deck_shadow_active_px": 7080,
+      "shoe_min_clearance_above_deck_m": 0.0,
+      "tier_c_occlusion": {
+        "ship": {
+          "raw_in_frame_px": 57785,
+          "occluded_by_static_px": 26717,
+          "final_visible_px": 28521,
+          "final_visibility_pct": 49.4
+        },
+        "worker": {
+          "raw_in_frame_px": 3756,
+          "occluded_by_static_px": 15,
+          "final_visible_px": 3608,
+          "final_visibility_pct": 96.1
+        },
+        "crate": {
+          "raw_in_frame_px": 1237,
+          "occluded_by_static_px": 948,
+          "final_visible_px": 0,
+          "final_visibility_pct": 0.0
+        }
+      }
+    },
+    "f149": {
+      "worldFrame": 149,
+      "timeSec": 6.2083,
+      "clipFrameIndex_f111_base": 38,
+      "m3_roundtrip_cam": "Cam_E0_Work",
+      "phaseE6": "turn_180_pivot",
+      "cratePhase": "settled_on_T7",
+      "shipAssetFrame": 111,
+      "crateAssetFrame": 136,
+      "water_b_active_px": 16800,
+      "water_b_non_water_leak_px": 0,
+      "water_b_under_jetty_bleed_px": 0,
+      "tier_b_rigid_bg_max_diff_lsb": 0,
+      "deck_shadow_active_px": 7150,
+      "shoe_min_clearance_above_deck_m": -0.0,
+      "tier_c_occlusion": {
+        "ship": {
+          "raw_in_frame_px": 57785,
+          "occluded_by_static_px": 26717,
+          "final_visible_px": 28463,
+          "final_visibility_pct": 49.3
+        },
+        "worker": {
+          "raw_in_frame_px": 3928,
+          "occluded_by_static_px": 15,
+          "final_visible_px": 3757,
+          "final_visibility_pct": 95.6
+        },
+        "crate": {
+          "raw_in_frame_px": 1237,
+          "occluded_by_static_px": 948,
+          "final_visible_px": 0,
+          "final_visibility_pct": 0.0
+        }
+      }
+    },
+    "f150": {
+      "worldFrame": 150,
+      "timeSec": 6.25,
+      "clipFrameIndex_f111_base": 39,
+      "m3_roundtrip_cam": "Cam_E0_Work",
+      "phaseE6": "turn_180_pivot",
+      "cratePhase": "settled_on_T7",
+      "shipAssetFrame": 111,
+      "crateAssetFrame": 136,
+      "water_b_active_px": 16800,
+      "water_b_non_water_leak_px": 0,
+      "water_b_under_jetty_bleed_px": 0,
+      "tier_b_rigid_bg_max_diff_lsb": 0,
+      "deck_shadow_active_px": 7226,
+      "shoe_min_clearance_above_deck_m": 0.0,
+      "tier_c_occlusion": {
+        "ship": {
+          "raw_in_frame_px": 57785,
+          "occluded_by_static_px": 26717,
+          "final_visible_px": 28379,
+          "final_visibility_pct": 49.1
+        },
+        "worker": {
+          "raw_in_frame_px": 4053,
+          "occluded_by_static_px": 15,
+          "final_visible_px": 3885,
+          "final_visibility_pct": 95.9
+        },
+        "crate": {
+          "raw_in_frame_px": 1237,
+          "occluded_by_static_px": 948,
+          "final_visible_px": 0,
+          "final_visibility_pct": 0.0
+        }
+      }
+    },
+    "f151": {
+      "worldFrame": 151,
+      "timeSec": 6.2917,
+      "clipFrameIndex_f111_base": 40,
+      "m3_roundtrip_cam": "Cam_E0_Work",
+      "phaseE6": "turn_180_pivot",
+      "cratePhase": "settled_on_T7",
+      "shipAssetFrame": 111,
+      "crateAssetFrame": 136,
+      "water_b_active_px": 16800,
+      "water_b_non_water_leak_px": 0,
+      "water_b_under_jetty_bleed_px": 0,
+      "tier_b_rigid_bg_max_diff_lsb": 0,
+      "deck_shadow_active_px": 7296,
+      "shoe_min_clearance_above_deck_m": -0.0009,
+      "tier_c_occlusion": {
+        "ship": {
+          "raw_in_frame_px": 57785,
+          "occluded_by_static_px": 26717,
+          "final_visible_px": 28346,
+          "final_visibility_pct": 49.1
+        },
+        "worker": {
+          "raw_in_frame_px": 4137,
+          "occluded_by_static_px": 15,
+          "final_visible_px": 3969,
+          "final_visibility_pct": 95.9
+        },
+        "crate": {
+          "raw_in_frame_px": 1237,
+          "occluded_by_static_px": 948,
+          "final_visible_px": 0,
+          "final_visibility_pct": 0.0
+        }
+      }
+    },
+    "f152": {
+      "worldFrame": 152,
+      "timeSec": 6.3333,
+      "clipFrameIndex_f111_base": 41,
+      "m3_roundtrip_cam": "Cam_E0_Work",
+      "phaseE6": "turn_180_pivot",
+      "cratePhase": "settled_on_T7",
+      "shipAssetFrame": 111,
+      "crateAssetFrame": 136,
+      "water_b_active_px": 16800,
+      "water_b_non_water_leak_px": 0,
+      "water_b_under_jetty_bleed_px": 0,
+      "tier_b_rigid_bg_max_diff_lsb": 0,
+      "deck_shadow_active_px": 7406,
+      "shoe_min_clearance_above_deck_m": 0.0,
+      "tier_c_occlusion": {
+        "ship": {
+          "raw_in_frame_px": 57785,
+          "occluded_by_static_px": 26717,
+          "final_visible_px": 28245,
+          "final_visibility_pct": 48.9
+        },
+        "worker": {
+          "raw_in_frame_px": 4174,
+          "occluded_by_static_px": 1,
+          "final_visible_px": 4030,
+          "final_visibility_pct": 96.6
+        },
+        "crate": {
+          "raw_in_frame_px": 1237,
+          "occluded_by_static_px": 948,
+          "final_visible_px": 0,
+          "final_visibility_pct": 0.0
+        }
+      }
+    },
+    "f153": {
+      "worldFrame": 153,
+      "timeSec": 6.375,
+      "clipFrameIndex_f111_base": 42,
+      "m3_roundtrip_cam": "Cam_E0_Work",
+      "phaseE6": "turn_180_pivot",
+      "cratePhase": "settled_on_T7",
+      "shipAssetFrame": 111,
+      "crateAssetFrame": 136,
+      "water_b_active_px": 16800,
+      "water_b_non_water_leak_px": 0,
+      "water_b_under_jetty_bleed_px": 0,
+      "tier_b_rigid_bg_max_diff_lsb": 0,
+      "deck_shadow_active_px": 7474,
+      "shoe_min_clearance_above_deck_m": 0.0,
+      "tier_c_occlusion": {
+        "ship": {
+          "raw_in_frame_px": 57785,
+          "occluded_by_static_px": 26717,
+          "final_visible_px": 28110,
+          "final_visibility_pct": 48.6
+        },
+        "worker": {
+          "raw_in_frame_px": 4179,
+          "occluded_by_static_px": 1,
+          "final_visible_px": 4030,
+          "final_visibility_pct": 96.4
+        },
+        "crate": {
+          "raw_in_frame_px": 1237,
+          "occluded_by_static_px": 948,
+          "final_visible_px": 0,
+          "final_visibility_pct": 0.0
+        }
+      }
+    },
+    "f154": {
+      "worldFrame": 154,
+      "timeSec": 6.4167,
+      "clipFrameIndex_f111_base": 43,
+      "m3_roundtrip_cam": "Cam_E0_Work",
+      "phaseE6": "empty_return",
+      "cratePhase": "settled_on_T7",
+      "shipAssetFrame": 111,
+      "crateAssetFrame": 136,
+      "water_b_active_px": 16800,
+      "water_b_non_water_leak_px": 0,
+      "water_b_under_jetty_bleed_px": 0,
+      "tier_b_rigid_bg_max_diff_lsb": 0,
+      "deck_shadow_active_px": 7581,
+      "shoe_min_clearance_above_deck_m": -0.0,
+      "tier_c_occlusion": {
+        "ship": {
+          "raw_in_frame_px": 57785,
+          "occluded_by_static_px": 26717,
+          "final_visible_px": 28042,
+          "final_visibility_pct": 48.5
+        },
+        "worker": {
+          "raw_in_frame_px": 4111,
+          "occluded_by_static_px": 1,
+          "final_visible_px": 3967,
+          "final_visibility_pct": 96.5
+        },
+        "crate": {
+          "raw_in_frame_px": 1237,
+          "occluded_by_static_px": 948,
+          "final_visible_px": 0,
+          "final_visibility_pct": 0.0
+        }
+      }
+    },
+    "f155": {
+      "worldFrame": 155,
+      "timeSec": 6.4583,
+      "clipFrameIndex_f111_base": 44,
+      "m3_roundtrip_cam": "Cam_E0_Work",
+      "phaseE6": "empty_return",
+      "cratePhase": "settled_on_T7",
+      "shipAssetFrame": 111,
+      "crateAssetFrame": 136,
+      "water_b_active_px": 16800,
+      "water_b_non_water_leak_px": 0,
+      "water_b_under_jetty_bleed_px": 0,
+      "tier_b_rigid_bg_max_diff_lsb": 0,
+      "deck_shadow_active_px": 7707,
+      "shoe_min_clearance_above_deck_m": 0.0,
+      "tier_c_occlusion": {
+        "ship": {
+          "raw_in_frame_px": 57785,
+          "occluded_by_static_px": 26717,
+          "final_visible_px": 27994,
+          "final_visibility_pct": 48.4
+        },
+        "worker": {
+          "raw_in_frame_px": 4058,
+          "occluded_by_static_px": 1,
+          "final_visible_px": 3931,
+          "final_visibility_pct": 96.9
+        },
+        "crate": {
+          "raw_in_frame_px": 1237,
+          "occluded_by_static_px": 948,
+          "final_visible_px": 0,
+          "final_visibility_pct": 0.0
+        }
+      }
+    },
+    "f156": {
+      "worldFrame": 156,
+      "timeSec": 6.5,
+      "clipFrameIndex_f111_base": 45,
+      "m3_roundtrip_cam": "Cam_E0_Work",
+      "phaseE6": "empty_return",
+      "cratePhase": "settled_on_T7",
+      "shipAssetFrame": 111,
+      "crateAssetFrame": 136,
+      "water_b_active_px": 16800,
+      "water_b_non_water_leak_px": 0,
+      "water_b_under_jetty_bleed_px": 0,
+      "tier_b_rigid_bg_max_diff_lsb": 0,
+      "deck_shadow_active_px": 7823,
+      "shoe_min_clearance_above_deck_m": -0.0,
+      "tier_c_occlusion": {
+        "ship": {
+          "raw_in_frame_px": 57785,
+          "occluded_by_static_px": 26717,
+          "final_visible_px": 28031,
+          "final_visibility_pct": 48.5
+        },
+        "worker": {
+          "raw_in_frame_px": 3986,
+          "occluded_by_static_px": 0,
+          "final_visible_px": 3869,
+          "final_visibility_pct": 97.1
+        },
+        "crate": {
+          "raw_in_frame_px": 1237,
+          "occluded_by_static_px": 948,
+          "final_visible_px": 0,
+          "final_visibility_pct": 0.0
+        }
+      }
+    },
+    "f157": {
+      "worldFrame": 157,
+      "timeSec": 6.5417,
+      "clipFrameIndex_f111_base": 46,
+      "m3_roundtrip_cam": "Cam_E0_Work",
+      "phaseE6": "empty_return",
+      "cratePhase": "settled_on_T7",
+      "shipAssetFrame": 111,
+      "crateAssetFrame": 136,
+      "water_b_active_px": 16800,
+      "water_b_non_water_leak_px": 0,
+      "water_b_under_jetty_bleed_px": 0,
+      "tier_b_rigid_bg_max_diff_lsb": 0,
+      "deck_shadow_active_px": 7931,
+      "shoe_min_clearance_above_deck_m": -0.0002,
+      "tier_c_occlusion": {
+        "ship": {
+          "raw_in_frame_px": 57785,
+          "occluded_by_static_px": 26717,
+          "final_visible_px": 27950,
+          "final_visibility_pct": 48.4
+        },
+        "worker": {
+          "raw_in_frame_px": 4059,
+          "occluded_by_static_px": 0,
+          "final_visible_px": 3926,
+          "final_visibility_pct": 96.7
+        },
+        "crate": {
+          "raw_in_frame_px": 1237,
+          "occluded_by_static_px": 948,
+          "final_visible_px": 0,
+          "final_visibility_pct": 0.0
+        }
+      }
+    },
+    "f158": {
+      "worldFrame": 158,
+      "timeSec": 6.5833,
+      "clipFrameIndex_f111_base": 47,
+      "m3_roundtrip_cam": "Cam_E0_Work",
+      "phaseE6": "empty_return",
+      "cratePhase": "settled_on_T7",
+      "shipAssetFrame": 111,
+      "crateAssetFrame": 136,
+      "water_b_active_px": 16802,
+      "water_b_non_water_leak_px": 0,
+      "water_b_under_jetty_bleed_px": 0,
+      "tier_b_rigid_bg_max_diff_lsb": 0,
+      "deck_shadow_active_px": 7949,
+      "shoe_min_clearance_above_deck_m": -0.0007,
+      "tier_c_occlusion": {
+        "ship": {
+          "raw_in_frame_px": 57785,
+          "occluded_by_static_px": 26717,
+          "final_visible_px": 27754,
+          "final_visibility_pct": 48.0
+        },
+        "worker": {
+          "raw_in_frame_px": 4163,
+          "occluded_by_static_px": 0,
+          "final_visible_px": 4040,
+          "final_visibility_pct": 97.0
+        },
+        "crate": {
+          "raw_in_frame_px": 1237,
+          "occluded_by_static_px": 948,
+          "final_visible_px": 0,
+          "final_visibility_pct": 0.0
+        }
+      }
+    },
+    "f159": {
+      "worldFrame": 159,
+      "timeSec": 6.625,
+      "clipFrameIndex_f111_base": 48,
+      "m3_roundtrip_cam": "Cam_E0_Work",
+      "phaseE6": "empty_return",
+      "cratePhase": "settled_on_T7",
+      "shipAssetFrame": 111,
+      "crateAssetFrame": 136,
+      "water_b_active_px": 16802,
+      "water_b_non_water_leak_px": 0,
+      "water_b_under_jetty_bleed_px": 0,
+      "tier_b_rigid_bg_max_diff_lsb": 0,
+      "deck_shadow_active_px": 8049,
+      "shoe_min_clearance_above_deck_m": -0.0,
+      "tier_c_occlusion": {
+        "ship": {
+          "raw_in_frame_px": 57785,
+          "occluded_by_static_px": 26717,
+          "final_visible_px": 27523,
+          "final_visibility_pct": 47.6
+        },
+        "worker": {
+          "raw_in_frame_px": 4365,
+          "occluded_by_static_px": 1,
+          "final_visible_px": 4220,
+          "final_visibility_pct": 96.7
+        },
+        "crate": {
+          "raw_in_frame_px": 1237,
+          "occluded_by_static_px": 948,
+          "final_visible_px": 0,
+          "final_visibility_pct": 0.0
+        }
+      }
+    },
+    "f160": {
+      "worldFrame": 160,
+      "timeSec": 6.6667,
+      "clipFrameIndex_f111_base": 49,
+      "m3_roundtrip_cam": "Cam_E0_Work",
+      "phaseE6": "empty_return",
+      "cratePhase": "settled_on_T7",
+      "shipAssetFrame": 111,
+      "crateAssetFrame": 136,
+      "water_b_active_px": 16802,
+      "water_b_non_water_leak_px": 0,
+      "water_b_under_jetty_bleed_px": 0,
+      "tier_b_rigid_bg_max_diff_lsb": 0,
+      "deck_shadow_active_px": 8133,
+      "shoe_min_clearance_above_deck_m": -0.0,
+      "tier_c_occlusion": {
+        "ship": {
+          "raw_in_frame_px": 57785,
+          "occluded_by_static_px": 26717,
+          "final_visible_px": 27229,
+          "final_visibility_pct": 47.1
+        },
+        "worker": {
+          "raw_in_frame_px": 4710,
+          "occluded_by_static_px": 1,
+          "final_visible_px": 4532,
+          "final_visibility_pct": 96.2
+        },
+        "crate": {
+          "raw_in_frame_px": 1237,
+          "occluded_by_static_px": 948,
+          "final_visible_px": 0,
+          "final_visibility_pct": 0.0
+        }
+      }
+    },
+    "f161": {
+      "worldFrame": 161,
+      "timeSec": 6.7083,
+      "clipFrameIndex_f111_base": 50,
+      "m3_roundtrip_cam": "Cam_E0_Work",
+      "phaseE6": "empty_return",
+      "cratePhase": "settled_on_T7",
+      "shipAssetFrame": 111,
+      "crateAssetFrame": 136,
+      "water_b_active_px": 16802,
+      "water_b_non_water_leak_px": 0,
+      "water_b_under_jetty_bleed_px": 0,
+      "tier_b_rigid_bg_max_diff_lsb": 0,
+      "deck_shadow_active_px": 8272,
+      "shoe_min_clearance_above_deck_m": 0.0,
+      "tier_c_occlusion": {
+        "ship": {
+          "raw_in_frame_px": 57785,
+          "occluded_by_static_px": 26717,
+          "final_visible_px": 26990,
+          "final_visibility_pct": 46.7
+        },
+        "worker": {
+          "raw_in_frame_px": 4882,
+          "occluded_by_static_px": 1,
+          "final_visible_px": 4673,
+          "final_visibility_pct": 95.7
+        },
+        "crate": {
+          "raw_in_frame_px": 1237,
+          "occluded_by_static_px": 948,
+          "final_visible_px": 0,
+          "final_visibility_pct": 0.0
+        }
+      }
+    }
+  }
+}
