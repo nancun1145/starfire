@@ -1,0 +1,80 @@
+{
+  "schema_version": "1.0.0",
+  "experiment_id": "H5_ORBIT_TO_ELEVATOR_RECOGNITION",
+  "fps": 30,
+  "resolution": [
+    1280,
+    720
+  ],
+  "total_frames": 282,
+  "total_duration_s": 9.4,
+  "timeline_breakdown": [
+    {
+      "segment": "shot1_global_l0",
+      "origin": "NEW",
+      "reel_s": [
+        0.0,
+        2.8
+      ],
+      "frames": [
+        0,
+        84
+      ],
+      "render_wall_s": 196.76
+    },
+    {
+      "segment": "shot2_mid_approach",
+      "origin": "NEW",
+      "reel_s": [
+        2.8,
+        5.2
+      ],
+      "frames": [
+        84,
+        156
+      ],
+      "render_wall_s": 644.22
+    },
+    {
+      "segment": "shot3_h4b_reused",
+      "origin": "REUSED_UNTOUCHED_H4B",
+      "reel_s": [
+        5.2,
+        9.4
+      ],
+      "frames": [
+        156,
+        282
+      ],
+      "h4b_source_s": [
+        1.0,
+        5.2
+      ],
+      "h4b_source_frames": [
+        30,
+        156
+      ]
+    }
+  ],
+  "total_video_pipeline_wall_s": 929.25,
+  "clips": {
+    "clean": {
+      "file": "h5_orbit_to_elevator_9p4s_720p30.mp4",
+      "bytes": 3291198,
+      "frames": 282,
+      "fps": 30,
+      "duration_s": 9.4,
+      "ffmpeg_null_decode_total_ms": 927.87,
+      "ffmpeg_null_decode_ms_per_frame": 3.29
+    },
+    "annotated": {
+      "file": "h5_orbit_to_elevator_annotated_9p4s_720p30.mp4",
+      "bytes": 3145979,
+      "frames": 282,
+      "fps": 30,
+      "duration_s": 9.4,
+      "ffmpeg_null_decode_total_ms": 914.41,
+      "ffmpeg_null_decode_ms_per_frame": 3.243
+    }
+  }
+}

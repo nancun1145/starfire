@@ -1,0 +1,199 @@
+{
+  "schema_version": "1.0.0",
+  "experiment_id": "H5_ORBIT_TO_ELEVATOR_RECOGNITION",
+  "overall_3shot_gate_pass": true,
+  "true_vs_display_audit": {
+    "shot1_display_vs_true_changed_px": 4186,
+    "shot1_measured_display_tether_width_px_720p": 6.0,
+    "shot1_no_fake_tower_verified": true,
+    "shot2_display_vs_true_changed_px": 2341,
+    "shot2_tether_tapers_to_1x_at_841m": true
+  },
+  "horizon_continuity_audit": {
+    "per_shot": {
+      "shot1_end_approach": {
+        "y_left_px": null,
+        "y_center_apex_px": 505.0,
+        "y_right_px": 675.0,
+        "convex_downward_no_flip": false
+      },
+      "shot2_mid_1800m": {
+        "y_left_px": 602.0,
+        "y_center_apex_px": 540.0,
+        "y_right_px": 601.0,
+        "convex_downward_no_flip": true
+      },
+      "shot2_end_841m": {
+        "y_left_px": 602.0,
+        "y_center_apex_px": 541.0,
+        "y_right_px": 602.0,
+        "convex_downward_no_flip": true
+      },
+      "shot3_h4b_t1p0": {
+        "y_left_px": 617.0,
+        "y_center_apex_px": 542.5,
+        "y_right_px": 583.0,
+        "convex_downward_no_flip": true
+      }
+    },
+    "shot2_end_vs_shot3_h4b_apex_delta_px": 1.5,
+    "all_horizons_convex_downward_no_flip": false
+  },
+  "sun_side_continuity_audit": {
+    "sun_dir_world_locked": [
+      0.780146,
+      0.340064,
+      0.525098
+    ],
+    "shot1_planet": {
+      "left_mean_lum": 24.67,
+      "right_mean_lum": 52.83,
+      "right_minus_left": 28.16,
+      "sunlit_side": "RIGHT (+X)"
+    },
+    "shot2_mid_1800m_tower": {
+      "left_p92_lum": 63.85,
+      "right_p92_lum": 210.91,
+      "right_minus_left": 147.06,
+      "sunlit_side": "RIGHT (+X)"
+    },
+    "shot2_end_841m_tower": {
+      "left_p92_lum": 142.44,
+      "right_p92_lum": 217.91,
+      "right_minus_left": 75.47,
+      "sunlit_side": "RIGHT (+X)"
+    },
+    "shot3_h4b_t1p0_tower": {
+      "left_p92_lum": 100.07,
+      "right_p92_lum": 235.66,
+      "right_minus_left": 135.59,
+      "sunlit_side": "RIGHT (+X)"
+    },
+    "zero_left_right_sun_jump_verified": true
+  },
+  "counterexamples_caught": {
+    "CE1_fake_giant_orbital_city_on_L0": {
+      "extra_changed_px_vs_clean_shot1": 763,
+      "fake_city_bbox_px": [
+        20,
+        47
+      ],
+      "inflation_factor_over_true_480m_projection": 7460.3,
+      "gate_threshold": "max_allowed_inflation <= 2.0x true 480m height",
+      "caught_status": "FAIL_CAUGHT"
+    },
+    "CE2_sun_flip_and_piercing_tether": {
+      "sun_dir_dot_vs_locked_h4b": -0.2173,
+      "tether_tilt_off_radial_deg": 28.0,
+      "measured_tower_sun_side_ce2": {
+        "left_p92_lum": 4.97,
+        "right_p92_lum": 53.43,
+        "right_minus_left": 48.46,
+        "sunlit_side": "RIGHT (+X)"
+      },
+      "gate_thresholds": "sun_dot >= 0.95 and abs(tether_tilt_deg) <= 3.0",
+      "caught_status": "FAIL_CAUGHT"
+    }
+  },
+  "perspective_scale_and_substitution_table": [
+    {
+      "stage": "Shot 1 Global Key (64,800 km)",
+      "distance_m": 64800000.0,
+      "fov_v_deg": 48.0,
+      "true_tether_1p3m_px_720p": 1.6e-05,
+      "true_tether_1p3m_px_1080p": 2.4e-05,
+      "true_tower_480m_px_720p": 0.006,
+      "true_ring_24p8m_px_720p": 0.0003,
+      "display_tether_px_720p": 2.0,
+      "graphic_substitution_active": true
+    },
+    {
+      "stage": "Shot 1 Global End (22,130 km)",
+      "distance_m": 22130000.0,
+      "fov_v_deg": 42.0,
+      "true_tether_1p3m_px_720p": 5.5e-05,
+      "true_tether_1p3m_px_1080p": 8.3e-05,
+      "true_tower_480m_px_720p": 0.0203,
+      "true_ring_24p8m_px_720p": 0.0011,
+      "display_tether_px_720p": 2.0,
+      "graphic_substitution_active": true
+    },
+    {
+      "stage": "Tower 480m 1-px Threshold (458 km)",
+      "distance_m": 458200.0,
+      "fov_v_deg": 41.3,
+      "true_tether_1p3m_px_720p": 0.00271,
+      "true_tether_1p3m_px_1080p": 0.004065,
+      "true_tower_480m_px_720p": 1.0007,
+      "true_ring_24p8m_px_720p": 0.0517,
+      "display_tether_px_720p": 1.85,
+      "graphic_substitution_active": true
+    },
+    {
+      "stage": "Shot 2 Mid Start (2,400 m)",
+      "distance_m": 2400.0,
+      "fov_v_deg": 41.3,
+      "true_tether_1p3m_px_720p": 0.517418,
+      "true_tether_1p3m_px_1080p": 0.776126,
+      "true_tower_480m_px_720p": 191.0465,
+      "true_ring_24p8m_px_720p": 9.8707,
+      "display_tether_px_720p": 1.85,
+      "graphic_substitution_active": true
+    },
+    {
+      "stage": "Shot 2 Mid Key (1,800 m)",
+      "distance_m": 1800.0,
+      "fov_v_deg": 41.3,
+      "true_tether_1p3m_px_720p": 0.68989,
+      "true_tether_1p3m_px_1080p": 1.034835,
+      "true_tower_480m_px_720p": 254.7287,
+      "true_ring_24p8m_px_720p": 13.161,
+      "display_tether_px_720p": 1.85,
+      "graphic_substitution_active": true
+    },
+    {
+      "stage": "Tether 1.30m 1-px Threshold (1,241 m)",
+      "distance_m": 1241.0,
+      "fov_v_deg": 41.3,
+      "true_tether_1p3m_px_720p": 1.000647,
+      "true_tether_1p3m_px_1080p": 1.50097,
+      "true_tower_480m_px_720p": 369.4695,
+      "true_ring_24p8m_px_720p": 19.0893,
+      "display_tether_px_720p": 1.0,
+      "graphic_substitution_active": false
+    },
+    {
+      "stage": "Shot 2 End / Shot 3 H4b Overview (841 m)",
+      "distance_m": 840.7,
+      "fov_v_deg": 41.3,
+      "true_tether_1p3m_px_720p": 1.477105,
+      "true_tether_1p3m_px_1080p": 2.215658,
+      "true_tower_480m_px_720p": 545.3927,
+      "true_ring_24p8m_px_720p": 28.1786,
+      "display_tether_px_720p": 1.48,
+      "graphic_substitution_active": false
+    },
+    {
+      "stage": "Shot 3 H4b Mid Follow (125 m)",
+      "distance_m": 125.0,
+      "fov_v_deg": 39.0,
+      "true_tether_1p3m_px_720p": 10.57273,
+      "true_tether_1p3m_px_1080p": 15.859095,
+      "true_tower_480m_px_720p": 3903.7772,
+      "true_ring_24p8m_px_720p": 201.6952,
+      "display_tether_px_720p": 10.57,
+      "graphic_substitution_active": false
+    },
+    {
+      "stage": "Shot 3 H4b Ring-0 Crossing (30.3 m)",
+      "distance_m": 30.3,
+      "fov_v_deg": 38.0,
+      "true_tether_1p3m_px_720p": 44.857119,
+      "true_tether_1p3m_px_1080p": 67.285678,
+      "true_tower_480m_px_720p": 16562.6284,
+      "true_ring_24p8m_px_720p": 855.7358,
+      "display_tether_px_720p": 44.86,
+      "graphic_substitution_active": false
+    }
+  ]
+}

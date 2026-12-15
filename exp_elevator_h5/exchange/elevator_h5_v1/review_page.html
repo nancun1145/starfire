@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>星火 05 · H5 从母星全景认出同一座电梯 — 交互式离线审片台</title>
+  <style>
+    :root {
+      --bg: #0b0f18;
+      --card: #121826;
+      --card2: #182134;
+      --border: #2a3a56;
+      --text: #e8eef6;
+      --muted: #98abc6;
+      --blue: #48a8f6;
+      --ochre: #e0a63e;
+      --green: #4ec686;
+      --red: #ec5656;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Noto Sans CJK SC", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    header {
+      padding: 24px 32px 18px;
+      border-bottom: 1px solid var(--border);
+      background: linear-gradient(180deg, #101728 0%, #0b0f18 100%);
+    }
+    header h1 { margin: 0 0 6px; font-size: 22px; font-weight: 700; }
+    header p { margin: 0; color: var(--muted); font-size: 13.5px; }
+    .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .badge {
+      font-size: 12px; padding: 3px 10px; border-radius: 999px;
+      background: var(--card2); border: 1px solid var(--border); color: var(--text);
+    }
+    .badge.pass { border-color: var(--green); color: var(--green); }
+    .badge.warn { border-color: var(--ochre); color: var(--ochre); }
+    .badge.blue { border-color: var(--blue); color: var(--blue); }
+    main { max-width: 1440px; margin: 0 auto; padding: 24px 28px 64px; }
+    section {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      padding: 20px 22px; margin-bottom: 24px;
+    }
+    h2 { margin: 0 0 8px; font-size: 17px; color: var(--text); }
+    .sub { margin: 0 0 14px; font-size: 13px; color: var(--muted); }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; align-items: center; }
+    button {
+      background: var(--card2); color: var(--text); border: 1px solid var(--border);
+      border-radius: 8px; padding: 7px 14px; font-size: 13px; cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    button:hover { border-color: var(--blue); }
+    button.active { background: #1c3557; border-color: var(--blue); color: #fff; font-weight: 600; }
+    button.ochre.active { background: #473517; border-color: var(--ochre); }
+    button.green.active { background: #163d2b; border-color: var(--green); }
+    video {
+      width: 100%; max-width: 1120px; display: block; margin: 0 auto;
+      border-radius: 8px; border: 1px solid var(--border); background: #000;
+    }
+    .media-frame {
+      width: 100%; max-width: 1120px; display: block; margin: 0 auto;
+      border-radius: 8px; border: 1px solid var(--border); background: #04070d;
+    }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(460px, 1fr)); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 14px; }
+    .panel {
+      background: var(--card2); border: 1px solid var(--border); border-radius: 8px; overflow: hidden;
+    }
+    .panel-hd {
+      padding: 8px 12px; font-size: 12.5px; font-weight: 600;
+      border-bottom: 1px solid var(--border); display: flex; justify-content: space-between;
+    }
+    .panel img { width: 100%; display: block; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; }
+    th, td { padding: 8px 10px; border: 1px solid var(--border); text-align: left; }
+    th { background: var(--card2); color: var(--blue); font-weight: 600; }
+    .callout {
+      padding: 12px 14px; border-radius: 8px; border-left: 4px solid var(--ochre);
+      background: rgba(224, 166, 62, 0.08); font-size: 13px; margin: 12px 0;
+    }
+    .tag-new { color: var(--blue); font-weight: 600; }
+    .tag-reuse { color: var(--green); font-weight: 600; }
+    .tag-fail { color: var(--red); font-weight: 700; }
+    code { background: #1a2438; padding: 2px 5px; border-radius: 4px; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>星火 05 · 离线渲染 ｜ H5 从母星全景认出同一座电梯（跨尺度审片台）</h1>
+    <p>设施 ID：<code>sf_orbital_elevator_eq01</code> → <code>sf_orbital_elevator_10seg (480 m)</code> → <code>ring_0</code> ｜ 任务 ID：<code>trip_h4b_seg0_to_seg1_local56m</code>（局部 56 m = 轨道端 11.67%，非地表到同步轨道）</p>
+    <div class="badges">
+      <span class="badge pass">三镜门禁 PASS（地平顶点偏差 1.5 px）</span>
+      <span class="badge blue">严格区分全球物理示意 vs H4b 3,600 m 局部构图球</span>
+      <span class="badge warn">展示加粗仅限系绳，绝不把 480 m 桁架放大成轨道城</span>
+      <span class="badge">上游只读：H4b cf17f76a / H4 d9bd17ee / H4c c73b071f</span>
+    </div>
+  </header>
+
+  <main>
+    <!-- 1. 9.4s Review Reel -->
+    <section>
+      <h2>1. 原速审片小样（9.40 s · 720p30 · 真实三维运镜 + 未改 H4b 原片复用）</h2>
+      <p class="sub">先审三图通过后剪辑。<span class="tag-new">[0.00–2.80 s 新制]</span> 全球 L0 真实 3D 轨道弧推近 → <span class="tag-new">[2.80–5.20 s 新制]</span> 中轨 2,400→841 m 真 H4 GLB 推近（物理 R=6,378 km @ h=842 km）→ <span class="tag-reuse">[5.20–9.40 s 复用未改 H4b]</span> 原片 1.00–5.20 s 十节总览至 <code>ring_0</code> 先遮后露。</p>
+      <div class="controls">
+        <button id="btnVidClean" class="active" onclick="setVideo('clean')">无字纯净版（推荐主审）</button>
+        <button id="btnVidAnnot" class="ochre" onclick="setVideo('annot')">带阶段/海拔/新旧标注版</button>
+        <span style="color:var(--muted);font-size:12px;margin-left:8px;">快速跳镜：</span>
+        <button onclick="seekVideo(0.0)">0.0s 全球 L0 [NEW]</button>
+        <button onclick="seekVideo(2.82)">2.8s 中轨推近 [NEW]</button>
+        <button onclick="seekVideo(5.22)">5.2s H4b 十节 [REUSED]</button>
+        <button onclick="seekVideo(8.60)">8.6s ring_0 穿环 [REUSED]</button>
+      </div>
+      <video id="reelPlayer" controls playsinline preload="metadata" poster="media/frames/shot1_global_display_720p.png">
+        <source id="reelSrc" src="media/videos/h5_orbit_to_elevator_9p4s_720p30.mp4" type="video/mp4" />
+      </video>
+      <div class="callout">
+        <strong>画幅诚实声明</strong>：短片禁止使用二维静帧拉伸假装飞越；两处切镜前/后帧已抽帧核验（见下方切镜连续性板图）。短片未测项：真人观影盲测反馈、实时引擎物理 GPU 帧率。
+      </div>
+    </section>
+
+    <!-- 2. Same-Camera True vs Display Switcher -->
+    <section>
+      <h2>2. 同机位切换：真实比例投影（True） vs 展示性加粗（Display）</h2>
+      <p class="sub">验证图形替代红线：<code>D &gt; 1,241 m</code> 时 1.30 m 真实系绳跌破 1 px（L0 仅 <code>0.000016 px</code>），展示版仅提升系绳光学线宽，480 m 桁架严格保持 <code>1.0×</code> 真实比例并在 <code>D ≤ 1,241 m</code> 自然归零回纯真实几何。</p>
+      <div class="controls">
+        <button id="btnS1True" onclick="setCompare('s1_true')">镜 1 · 全球 L0 真实比例（无标记）</button>
+        <button id="btnS1Disp" class="active" onclick="setCompare('s1_disp')">镜 1 · 全球 L0 展示加粗（仅线缆）</button>
+        <button id="btnS2True" onclick="setCompare('s2_true')">镜 2 · 中轨 1.8km 真实比例（0.69 px 缆）</button>
+        <button id="btnS2Disp" class="ochre" onclick="setCompare('s2_disp')">镜 2 · 中轨 1.8km 展示加粗（1.95 px 缆）</button>
+        <button id="btnS2Ochre" class="ochre" onclick="setCompare('s2_ochre')">镜 2 · seg_5 赭金检修带变体</button>
+        <button id="btnS3H4b" class="green" onclick="setCompare('s3_h4b')">镜 3 · H4b 原片十节（t=1.00s）</button>
+      </div>
+      <img id="compareImg" class="media-frame" src="media/frames/shot1_global_display_720p.png" alt="H5 True vs Display Comparison" />
+      <p id="compareCap" class="sub" style="text-align:center;margin-top:8px;">当前：镜 1 · 全球 L0 展示加粗版（720p 无字）— 仅将径向 +Y 系绳提至 ~2.0 px 光学细丝与针尖节点反光，480 m 塔身保持真实次像素未放大。</p>
+    </section>
+
+    <!-- 3. All Verification Boards -->
+    <section>
+      <h2>3. 审片板图全套（三图门禁 · 1080p 真/展对照 · 空间标注 · 切镜衔接 · 反例捕获）</h2>
+      <div class="grid-2">
+        <div class="panel">
+          <div class="panel-hd"><span>板图 1 · 三级跨尺度无字接力（720p 门禁主审）</span><span style="color:var(--green)">PASS</span></div>
+          <img src="media/boards/board_01_3shot_unmarked_720p.png" alt="Board 1 3-Shot Relay" />
+        </div>
+        <div class="panel">
+          <div class="panel-hd"><span>板图 2 · 同机位真实比例 vs 展示加粗（1080p 含 4× 局部）</span><span style="color:var(--blue)">HONEST SCALE</span></div>
+          <img src="media/boards/board_02_true_vs_display_1080p.png" alt="Board 2 True vs Display" />
+        </div>
+        <div class="panel">
+          <div class="panel-hd"><span>板图 3 · 标注版空间/海拔/56 m 局部行程对应图</span><span style="color:var(--ochre)">ANNOTATED</span></div>
+          <img src="media/boards/board_03_spatial_correspondence_annotated.png" alt="Board 3 Spatial Annotated" />
+        </div>
+        <div class="panel">
+          <div class="panel-hd"><span>板图 4 · 误导反例捕获（CE1 7,460× 假轨道城 / CE2 翻光穿球）</span><span style="color:var(--red)">CAUGHT FAIL</span></div>
+          <img src="media/boards/board_04_counterexamples_caught.png" alt="Board 4 Counterexamples" />
+        </div>
+        <div class="panel">
+          <div class="panel-hd"><span>板图 5 · 9.4 s 短片两处切镜前后帧连续性核验</span><span style="color:var(--green)">SEAMLESS CUTS</span></div>
+          <img src="media/boards/board_05_video_cut_continuity.png" alt="Board 5 Cut Continuity" />
+        </div>
+        <div class="panel">
+          <div class="panel-hd"><span>Concept-First · 渲染前快速三分镜构图稿</span><span style="color:var(--muted)">PRE-PROD SKETCH</span></div>
+          <img src="concept/h5_storyboard_concept.jpg" alt="Concept-First Storyboard" />
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Architecture Verdict & Parameter Summary -->
+    <section>
+      <h2>4. 镜头分级结论：几级镜头 / 哪一镜可二维绘片 / 哪一镜须留三维</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>层级</th>
+            <th>代表距离与比例</th>
+            <th>可否复用二维绘片（2D Matte）？</th>
+            <th>是否须保留真三维（3D）？</th>
+            <th>工程理由</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Tier 1 · 全球 L0 全景</strong></td>
+            <td><code>D ≈ 22,000–65,000 km</code><br>缆宽 <code>1.6×10⁻⁵ px</code></td>
+            <td><strong>静态定机位背景时可复用 2D 绘片/预烘球面图</strong>（需单独叠 2 px 矢量线缆与星点）</td>
+            <td><strong>有轨道弧推近/母星自转视差时须留轻量化 3D</strong>（双精度解析射线球仅 0.25 s/帧）</td>
+            <td>480 m 桁架仅 <code>0.006 px</code>，无需任何近景 GLB；若相机锁定，预渲染绘片零几何开销</td>
+          </tr>
+          <tr>
+            <td><strong>Tier 2 · 中轨接近（桥接层）</strong></td>
+            <td><code>D = 2,400 → 841 m</code><br>480 m 塔 <code>175 → 500 px</code></td>
+            <td><strong>不可用二维绘片替代塔体</strong>（可仅将 <code>R = 6,378 km</code> 远地平背景改为解析着色器/天球）</td>
+            <td><strong>必须保留真 3D 实例化塔体</strong>（直接复用 H4 既有 <code>.glb</code>，零新增几何采购）</td>
+            <td>推近中九环立体透视、左右向光面对比与地平弧交错随视角变化，二维拉伸会产生明显假飞越感</td>
+          </tr>
+          <tr>
+            <td><strong>Tier 3 · H4b 轨道端近景</strong></td>
+            <td><code>D = 841 → 30.3 m</code><br><code>ring_0</code> 穿环实拍</td>
+            <td><strong>严禁二维绘片</strong>（背景星球可保持解析射线球）</td>
+            <td><strong>必须真 3D</strong>（直接回用 H4b 既有 10 节实例化与双级联阴影）</td>
+            <td>攀爬器穿 <code>ring_0</code> 真三维先遮后露、轮轨贴合与动态阴影无法由二维绘片替代</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+
+  <script>
+    const VIDEO_URLS = {
+      clean: "media/videos/h5_orbit_to_elevator_9p4s_720p30.mp4",
+      annot: "media/videos/h5_orbit_to_elevator_annotated_9p4s_720p30.mp4",
+    };
+    function setVideo(mode) {
+      const v = document.getElementById("reelPlayer");
+      const s = document.getElementById("reelSrc");
+      const curT = v.currentTime || 0;
+      const wasPlaying = !v.paused;
+      s.src = VIDEO_URLS[mode];
+      v.load();
+      v.addEventListener("loadedmetadata", function onMeta() {
+        v.removeEventListener("loadedmetadata", onMeta);
+        v.currentTime = Math.min(curT, v.duration || curT);
+        if (wasPlaying) v.play().catch(() => {});
+      });
+      document.getElementById("btnVidClean").classList.toggle("active", mode === "clean");
+      document.getElementById("btnVidAnnot").classList.toggle("active", mode === "annot");
+    }
+    function seekVideo(t) {
+      const v = document.getElementById("reelPlayer");
+      v.currentTime = t;
+      v.play().catch(() => {});
+    }
+
+    const COMPARE_MAP = {
+      s1_true: ["media/frames/shot1_global_true_720p.png", "当前：镜 1 · 全球 L0 真实比例投影（720p 无字）— 1.30 m 系绳（0.000016 px）与 480 m 塔（0.006 px）诚实不可见。"],
+      s1_disp: ["media/frames/shot1_global_display_720p.png", "当前：镜 1 · 全球 L0 展示加粗版（720p 无字）— 仅将径向 +Y 系绳提至 ~2.0 px 光学细丝与针尖节点反光，480 m 塔身保持真实次像素未放大。"],
+      s2_true: ["media/frames/shot2_mid_true_720p.png", "当前：镜 2 · 中轨 D=1,800 m 真实比例（720p 无字）— 480 m 十节塔 255 px 真实可读，1.30 m 系绳 0.69 px 处于亚像素临界。"],
+      s2_disp: ["media/frames/shot2_mid_display_720p.png", "当前：镜 2 · 中轨 D=1,800 m 展示加粗版（720p 无字）— 仅将系绳提至 1.95 px 金属高光可读线，十节塔体严格保持 1.0× 真实比例。"],
+      s2_ochre: ["media/frames/shot2_mid_seg5_ochre_720p.png", "当前：镜 2 · seg_5 赭金检修带变体（720p 无字）— 直接复用 H4 cladding_ochre_service_v1.glb，对照 H4b seg5_swap_B_ochre.png。"],
+      s3_h4b: ["media/frames/shot3_h4b_reused_t1p0_720p.png", "当前：镜 3 · H4b 原片十节总览（720p 无字，t_h4b = 1.00 s）— 垂直居中、右前上方受光、蓝色母星弧线顶点与镜 2 终点偏差仅 1.5 px。"],
+    };
+    const BTN_IDS = { s1_true:"btnS1True", s1_disp:"btnS1Disp", s2_true:"btnS2True", s2_disp:"btnS2Disp", s2_ochre:"btnS2Ochre", s3_h4b:"btnS3H4b" };
+    function setCompare(key) {
+      const [src, cap] = COMPARE_MAP[key];
+      document.getElementById("compareImg").src = src;
+      document.getElementById("compareCap").textContent = cap;
+      Object.entries(BTN_IDS).forEach(([k, id]) => {
+        document.getElementById(id).classList.toggle("active", k === key);
+      });
+    }
+  </script>
+</body>
+</html>

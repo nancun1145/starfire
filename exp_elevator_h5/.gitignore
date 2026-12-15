@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+*.fg_tmp.png
+deliverables/videos/_tmp_frames_*/
+*.blend1
+.DS_Store

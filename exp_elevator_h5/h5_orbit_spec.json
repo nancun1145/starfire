@@ -1,0 +1,280 @@
+{
+  "schema_version": "1.0.0",
+  "experiment_id": "H5_ORBIT_TO_ELEVATOR_RECOGNITION",
+  "task_id": "05-H5-Orbit",
+  "title": "星火 05 · 离线渲染 ｜ H5 从母星全景认出同一座电梯",
+  "facility_mapping": {
+    "facility_id": "sf_orbital_elevator_eq01",
+    "facility_name": "Starfire Equatorial Space Elevator #01 (Homeworld L0 -> LEO Transfer -> GEO Hub)",
+    "child_orbital_terminal_id": "sf_orbital_elevator_10seg",
+    "local_reference_ring_id": "ring_0",
+    "local_reference_origin_m": [0.0, 0.0, 0.0],
+    "transport_task_id": "trip_h4b_seg0_to_seg1_local56m",
+    "transport_task_mapping": {
+      "local_trip_start_y_m": -28.0,
+      "local_trip_stop_y_m": 28.0,
+      "local_trip_distance_m": 56.0,
+      "local_terminal_span_m": 480.0,
+      "local_terminal_y_range_m": [-48.0, 432.0],
+      "local_ring0_crossing_y_m": 0.0,
+      "fraction_of_480m_terminal": 0.116667,
+      "fraction_of_0_to_leo842km": 0.00006651,
+      "fraction_of_0_to_geo35786km": 0.000001565,
+      "honesty_policy": "The 56 m local H4b trip (y = -28 -> +28 m across ring_0) represents ONLY 11.67% of the 480 m orbital guideway terminal (0.000156% of surface-to-GEO). Storyboard cuts compress space and time across tiers; NEVER claim a single 56 m motion spans ground-to-GEO."
+    }
+  },
+  "upstream_pinning": {
+    "repository": "nancun1145/starfire",
+    "parent_commit_h4b": "cf17f76a196b02902dd302636d5f070f745d43f7",
+    "pinned_h4_commit": "d9bd17eeecd9cb7d17a48611d119a113ccb64d72",
+    "reference_h4c_commit": "c73b071fcded3661580b9f635198a4b949b66d66",
+    "policy": "All upstream commits and directories are strictly read-only. Zero binary duplication of H4 GLB meshes or H4b raw videos into exchange/elevator_h5_v1/.",
+    "reused_h4b_video": {
+      "rel_path_from_repo_root": "exp_elevator_h4b/exchange/elevator_h4b_v1/media/videos/elevator_h4b_scale_10s_720p.mp4",
+      "bytes": 4799790,
+      "sha256": "06a774b17d6dea41f70b2f3c9bfe75dd74baa234674e6adb863571418203a7cf",
+      "reused_window_s": [1.0, 5.2],
+      "reused_frames_inclusive_exclusive": [30, 156],
+      "reused_duration_s": 4.2,
+      "reused_frame_count": 126
+    },
+    "reused_h4b_rep_frames": {
+      "far_10seg_1080p": {
+        "rel_path_from_repo_root": "exp_elevator_h4b/exchange/elevator_h4b_v1/media/frames/rep_1080p_far_t05.png",
+        "sha256": "aad41739f0b2bbe947d07e5ffe4a543bd8523a8aa8ea24e1189110b830369219"
+      },
+      "seg5_ochre_720p": {
+        "rel_path_from_repo_root": "exp_elevator_h4b/exchange/elevator_h4b_v1/media/frames/seg5_swap_B_ochre.png",
+        "sha256": "b4be95507d46cf35736c91c2c311d17e977269146ad3974d14e9e666e38c8c2a"
+      },
+      "mid_follow_1080p": {
+        "rel_path_from_repo_root": "exp_elevator_h4b/exchange/elevator_h4b_v1/media/frames/rep_1080p_mid_t29.png",
+        "sha256": "34c5e41639dea80c68733ca07b68b547fedc95e2f5109faf5e69eaa986ae1d9d"
+      },
+      "ring_occlude_1080p": {
+        "rel_path_from_repo_root": "exp_elevator_h4b/exchange/elevator_h4b_v1/media/frames/rep_1080p_occlude_t46.png",
+        "sha256": "91510ed2e567210cf383cd925e9b971fe7587e0623447a8f4b0b7e68376a00b1"
+      }
+    },
+    "reused_h4_assets": [
+      "exp_elevator_h4/assets/textures/planet_albedo_land.webp",
+      "exp_elevator_h4/assets/meshes/standard_segment_core.glb",
+      "exp_elevator_h4/assets/meshes/cladding_bone_ceramic_v1.glb",
+      "exp_elevator_h4/assets/meshes/cladding_ochre_service_v1.glb",
+      "exp_elevator_h4/assets/meshes/coupling_ring.glb",
+      "exp_elevator_h4/assets/meshes/tether_core.glb",
+      "exp_elevator_h4/assets/meshes/climber_body.glb",
+      "exp_elevator_h4/assets/meshes/climber_roller_wheel.glb",
+      "exp_elevator_h4/assets/meshes/climber_brake_pad.glb"
+    ]
+  },
+  "coordinate_system": {
+    "handedness": "right-handed",
+    "global_l0_units": "normalized planet radii (1.0 R_eq = 6,378.0 km), float64 evaluation; equatorial anchor at [0, 0, 0], planet center at [0, -1.0, 0]",
+    "local_mid_and_h4b_units": "meters, float64-derived local frame anchored at sf_orbital_elevator_10seg ring_0 [0, 0, 0]",
+    "axes_mapping": {
+      "+X": "Guide-rail symmetry axis (starboard +X / port -X), continuous across L0 -> Mid -> H4b",
+      "+Y": "Outbound radial zenith directly away from planet center along equatorial tether (0 -> LEO 842 km -> GEO 35,786 km -> Counterweight schematic 62,000 km)",
+      "+Z": "Open viewing bay facing primary cameras"
+    },
+    "blender_axis_conversion": "Starfire (X, Y, Z) -> Blender Z-up (X_bl = X_sf, Y_bl = -Z_sf, Z_bl = Y_sf); determinant = +1 (strictly right-handed)"
+  },
+  "scale_separation_contract": {
+    "global_physical_schematic": {
+      "status_disclaimer": "Earth-like engineering test parameters for visual layout ONLY; NOT verified structural force equilibrium, construction schedule, or final game-world canon.",
+      "planet_equatorial_radius_km": 6378.0,
+      "normalized_radius_rp": 1.0,
+      "sidereal_rotation_period_h": 23.9344696,
+      "angular_velocity_rad_s": 0.000072921159,
+      "spin_axis_unit_sf": [-0.906308, 0.0, -0.422618],
+      "equator_orthogonality_dot": 0.0,
+      "equator_anchor_lat_deg": 0.0,
+      "equator_anchor_lon_deg": 0.0,
+      "equator_anchor_note": "u=0.50, v=0.50 on planet_albedo_land.webp (sunlit equatorial coastal peninsula bordered by turquoise shallow sea)",
+      "nodes_along_plus_y": [
+        {
+          "id": "anchor_eq_coast_01",
+          "label": "Equatorial Surface Anchor",
+          "altitude_km": 0.0,
+          "radius_km": 6378.0,
+          "y_rp": 0.0,
+          "r_rp": 1.0,
+          "role": "Equatorial coastal tether mooring point"
+        },
+        {
+          "id": "node_leo_transfer_01",
+          "label": "LEO Orbital Transfer Terminal (H4b 10-Seg Anchor)",
+          "altitude_km": 842.0,
+          "radius_km": 7220.0,
+          "y_rp": 0.1320163,
+          "r_rp": 1.1320163,
+          "horizon_half_angle_deg": 62.05,
+          "role": "Exact physical curvature match (r/R_eq = 1.1320) to H4b's local framing horizon (4075.2 / 3600 = 1.1320); hosts sf_orbital_elevator_10seg (480 m)"
+        },
+        {
+          "id": "hub_geo_01",
+          "label": "Geosynchronous Orbital Hub (GEO)",
+          "altitude_km": 35786.0,
+          "radius_km": 42164.0,
+          "y_rp": 5.6108498,
+          "r_rp": 6.6108498,
+          "planet_full_angular_diam_deg": 17.40,
+          "role": "Synchronous orbital station altitude along the same continuous equatorial tether"
+        },
+        {
+          "id": "cw_schematic_01",
+          "label": "Outer Extension & Counterweight Schematic",
+          "altitude_km": 62000.0,
+          "radius_km": 68378.0,
+          "y_rp": 9.7209156,
+          "r_rp": 10.7209156,
+          "role": "Composition-only schematic endpoint indicating outward tether continuation beyond GEO; NOT verified dynamic tension balance"
+        }
+      ]
+    },
+    "h4b_local_framing_parameters": {
+      "strict_warning": "H4b planet.radius_world_m = 3600 m @ [0, -3720, -240] m is STRICTLY a local camera-framing composition sphere, NEVER the global physical planet!",
+      "planet_radius_world_m": 3600.0,
+      "planet_center_world_m": [0.0, -3720.0, -240.0],
+      "cam_overview_10seg_pos_m": [351.0, 214.0, 764.0],
+      "cam_overview_10seg_tgt_m": [0.0, 193.0, 0.0],
+      "cam_overview_10seg_dist_to_planet_center_m": 4075.20,
+      "visual_d_over_R_ratio": 1.1320,
+      "equivalent_physical_altitude_on_6378km_planet_km": 842.0,
+      "modeled_truss_length_m": 480.0,
+      "modeled_truss_y_span_m": [-48.0, 432.0],
+      "modeled_tether_width_m": 1.30,
+      "modeled_ring_outer_span_m": 24.80,
+      "modeled_climber_trip_m": 56.0,
+      "geo_placement_mismatch_advice": "Measured geometric finding: H4b's local R=3,600 m sphere @ [0, -3720, -240] m creates a 15.14 deg artificial nadir tilt toward cam_overview_10seg ([351, 214, 764], pitch=-1.43 deg), lifting the horizon apex to y=553.7 px (76.9%). On a TRUE physical R_eq=6,378 km planet directly below -Y, a horizontal -1.43 deg camera cannot see the horizon at h=842 km (-27.95 deg dip) or GEO 35,786 km (-81.30 deg dip). Minimal non-invasive adjustment advice (WITHOUT modifying H4b): (1) For LEO transfer placement (h=842 km, d/R=1.1320): replace the 3,600 m backdrop with physical R_eq=6,378 km @ [0, -7,220,000, 0] and pitch cam_overview_10seg down by -15.0 deg (raise eye_y from 214.0 m to 440.5 m, keeping tgt=[0, 193, 0]), reproducing the exact horizon apex (555.1 vs 553.7 px) and tower framing (seg_9 top 89.3 vs 86.7 px) honestly! (2) For GEO placement (h=35,786 km, 17.4 deg planet disk): either pitch camera steeply downward (-68 deg) along the shaft toward the small distant globe, or move planet.center_world_m to [0, -23800, -1500] m / drop horizon below frame while preserving blue planet-shine fill."
+    }
+  },
+  "lighting_and_palette": {
+    "sun_dir_world": [0.780146, 0.340064, 0.525098],
+    "sun_side_rule": "Upper-Right Front (+X/+Y/+Z) strictly locked across Shot 1 (Global L0), Shot 2 (Mid-Orbit), and Shot 3 (H4b Original). Right side of planet and tower is warmly sunlit; left side receives cool blue planet-shine shadow.",
+    "sun_color_linear": [1.0, 0.94, 0.84],
+    "planet_shine_color_linear": [0.34, 0.56, 0.82],
+    "atmo_halo_rgb": [0.24, 0.62, 1.0],
+    "rim_rgb": [0.28, 0.68, 1.0],
+    "night_city_tint_rgb": [1.0, 0.78, 0.36],
+    "h4_h4c_palette_reference": {
+      "bone_white_ceramic": "#ddd7c8",
+      "graphite_structural_metal": "#3d4249",
+      "ochre_gold_maintenance": "#c99235",
+      "carbon_tether_ribbon": "#2b3038",
+      "amber_signal_beacon": "#f6d594",
+      "h4c_scope_note": "Reference H4c's near-range color/contrast discipline only (ceramic chroma preserved, graphite shadow floor readable, zero beacon bleed); no runtime dependency on H4c baked textures."
+    }
+  },
+  "true_vs_display_readability_contract": {
+    "resolution_primary": [1280, 720],
+    "resolution_hq": [1920, 1080],
+    "tether_physical_width_m": 1.30,
+    "truss_physical_height_m": 480.0,
+    "subpixel_thresholds_720p_fov41p3": {
+      "tether_1px_distance_m": 1241.0,
+      "tether_0p5px_distance_m": 2482.0,
+      "tower_480m_1px_distance_km": 458.2,
+      "display_tether_min_width_px_720p": 1.8,
+      "display_tether_min_width_px_1080p": 2.4,
+      "rule": "For D > 1,241 m (tether < 1.0 px), Display-Enhanced mode elevates ONLY the continuous radial tether line to 1.8-2.2 px specular/optical readability (smoothly tapering back to 1.0x true geometry by D = 841 m where physical 1.30 m tether = 1.48 px). NEVER enlarge the 480 m truss into a giant visible orbital city at global scale."
+    }
+  },
+  "shots_and_timeline": {
+    "fps": 30,
+    "total_duration_s": 9.4,
+    "total_frames": 282,
+    "segments": [
+      {
+        "shot_id": "shot1_global_l0",
+        "tier": "Tier 1 - Global L0 Planet Panorama",
+        "source": "NEW (Blender 4.0.2 editable 3D scene + Float64 ray-sphere planet matching H4b shader)",
+        "reel_time_s": [0.0, 2.8],
+        "reel_frames": [0, 84],
+        "duration_s": 2.8,
+        "camera_start_rp": {
+          "pos": [5.25, 1.95, 8.75],
+          "tgt": [0.0, 1.88, 0.0],
+          "up": [0.0, 1.0, 0.0],
+          "fov_v_deg": 48.0
+        },
+        "camera_key_static_rp": {
+          "pos": [5.25, 1.95, 8.75],
+          "tgt": [0.0, 1.88, 0.0],
+          "up": [0.0, 1.0, 0.0],
+          "fov_v_deg": 48.0
+        },
+        "camera_end_rp": {
+          "pos": [1.45, 0.55, 3.16],
+          "tgt": [0.0, 0.52, 0.0],
+          "up": [0.0, 1.0, 0.0],
+          "fov_v_deg": 42.0
+        },
+        "spatial_change_verified": "3D orbital arc (azimuth 30.96 deg -> 24.65 deg) + radial approach (d = 10.62 -> 3.81 R_eq) expanding sunlit curved blue limb toward Shot 2 framing while keeping vertical +Y tether locked at x = 50%.",
+        "tether_display_mode": "Display-Enhanced (~2.0 px optical tether line + pinpoint glints at Anchor/LEO/GEO; True Geometric 1.3 m tether = 1.7e-5 px delivered separately on identical camera)"
+      },
+      {
+        "shot_id": "shot2_mid_approach",
+        "tier": "Tier 2 - Mid-Orbit Approach (h = 842 km LEO Transfer Terminal)",
+        "source": "NEW (Blender 4.0.2 Cycles 3D real imported H4 GLB 10-segment tower + Float64 physical R=6378 km @ h=842 km planet horizon)",
+        "reel_time_s": [2.8, 5.2],
+        "reel_frames": [84, 156],
+        "duration_s": 2.4,
+        "camera_start_m": {
+          "pos": [1002.0, 941.0, 2180.7],
+          "tgt": [0.0, 193.0, 0.0],
+          "up": [0.0, 1.0, 0.0],
+          "fov_v_deg": 41.3,
+          "radius_xz_m": 2400.0,
+          "azimuth_deg": 24.67,
+          "pitch_deg": -17.31
+        },
+        "camera_key_static_m": {
+          "pos": [751.5, 754.0, 1635.5],
+          "tgt": [0.0, 193.0, 0.0],
+          "up": [0.0, 1.0, 0.0],
+          "fov_v_deg": 41.3,
+          "radius_xz_m": 1800.0,
+          "azimuth_deg": 24.67,
+          "pitch_deg": -17.31
+        },
+        "camera_end_m": {
+          "pos": [351.0, 455.0, 764.0],
+          "tgt": [0.0, 193.0, 0.0],
+          "up": [0.0, 1.0, 0.0],
+          "fov_v_deg": 41.3,
+          "radius_xz_m": 840.7,
+          "azimuth_deg": 24.67,
+          "pitch_deg": -17.31
+        },
+        "spatial_change_verified": "Real 3D camera glide along constant azimuth 24.67 deg and physical pitch -17.31 deg from D = 2,400 m -> 840.7 m on TRUE R_eq = 6,378 km @ h = 842 km planet (horizon apex ~543 px matching H4b 542.5 px within 2 px); 480 m 10-segment tower grows continuously from 175 px -> 500 px tall.",
+        "tether_display_mode": "Display-Enhanced (~1.8 px at D=2400 m tapering smoothly to 1.0x true 1.30 m geometry = 1.48 px by D=841 m; pure True Geometric 0.69 px keyframe at D=1800 m delivered separately on identical camera)"
+      },
+      {
+        "shot_id": "shot3_h4b_reused",
+        "tier": "Tier 3 - Local Orbital Terminal & Ring Crossing (H4b Untouched Reuse)",
+        "source": "REUSED UNTOUCHED (exp_elevator_h4b/exchange/elevator_h4b_v1/media/videos/elevator_h4b_scale_10s_720p.mp4, t_h4b = 1.00..5.20 s)",
+        "reel_time_s": [5.2, 9.4],
+        "reel_frames": [156, 282],
+        "duration_s": 4.2,
+        "h4b_source_time_s": [1.0, 5.2],
+        "h4b_source_frames": [30, 156],
+        "spatial_change_verified": "Untouched H4b 10-segment overview (1.0-1.4 s) -> logarithmic glide (1.4-3.6 s, 814 m -> 44 m) -> real 3D ring_0 occlusion-then-reveal (3.6-5.2 s) of ochre-banded climber moving y = -28 -> +3.6 m."
+      }
+    ]
+  },
+  "counterexamples": {
+    "ce1_scale_inflation_orbital_city": {
+      "id": "CE1",
+      "name": "Global Scale Inflation (Fake Giant Orbital City)",
+      "violation": "Enlarging the 480 m 10-segment orbital terminal ~250x on Global L0 so it falsely reads as a ~120 km megacity visible from 60,000 km.",
+      "expected_audit_result": "FAIL (caught by tower_projected_height_ratio > 2.0x true geometric bound)"
+    },
+    "ce2_sun_flip_and_tether_tangent_break": {
+      "id": "CE2",
+      "name": "Sun Left-Right Flip + Piercing/Tilted Tether Tangent",
+      "violation": "Flipping sun_dir_world X to upper-left (-0.78) and tilting the radial tether 28 deg off-normal so it slices into the planet limb and contradicts Shot 3's sunlit right flank and vertical +Y tower.",
+      "expected_audit_result": "FAIL (caught by sun_dot_consistency < 0.5 and tether_tangent_angle_err_deg > 5.0)"
+    }
+  }
+}
