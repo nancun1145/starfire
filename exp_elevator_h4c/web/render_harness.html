@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>H4c Headless Render Harness</title>
+  <style>
+    html, body { margin: 0; padding: 0; overflow: hidden; background: #000; }
+    canvas { display: block; }
+  </style>
+</head>
+<body>
+  <canvas id="glCanvas" width="1280" height="720"></canvas>
+  <script src="../../exp_elevator_h4/web/js/elevator_math.js"></script>
+  <script src="../../exp_elevator_h4/web/js/elevator_loader.js"></script>
+  <script src="../../exp_elevator_h4/web/js/elevator_renderer.js"></script>
+  <script src="./js/h4c_ring_renderer.js"></script>
+  <script>
+    (async function () {
+      const qs = new URLSearchParams(window.location.search);
+      const w = parseInt(qs.get('w') || '1280', 10);
+      const h = parseInt(qs.get('h') || '720', 10);
+      const canvas = document.getElementById('glCanvas');
+      canvas.width = w;
+      canvas.height = h;
+      try {
+        const renderer = new window.H4cRingRenderer(canvas, {
+          specUrl: '../../exp_elevator_h4/elevator_spec.json',
+          shaderBaseUrl: '../../exp_elevator_h4/web/shaders',
+          assetBaseUrl: '../../exp_elevator_h4',
+          h4cShaderBaseUrl: './shaders',
+          ringStructUrl: '../assets/baked/coupling_ring_struct_B_1024.png',
+          ringFailUrl: '../assets/baked/coupling_ring_fail_climber_shadow_1024.png',
+        });
+        await renderer.init();
+        window.__H4C_RENDERER__ = renderer;
+        window.__H4C_READY__ = true;
+      } catch (err) {
+        console.error(err);
+        window.__H4C_ERROR__ = String(err && err.stack ? err.stack : err);
+        window.__H4C_READY__ = false;
+      }
+    })();
+  </script>
+</body>
+</html>

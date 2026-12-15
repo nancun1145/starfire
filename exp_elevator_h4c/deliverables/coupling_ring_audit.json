@@ -1,0 +1,519 @@
+{
+  "glb_path": "exp_elevator_h4/exchange/elevator_h4_v1/prototypes/coupling_ring.glb",
+  "sha256": "6e1ed4848b196b42c923347baca0a5ef07515abae48886a28e70c31b21630b65",
+  "bytes": 796040,
+  "total_vertices": 3648,
+  "total_triangles": 1216,
+  "total_area_m2": 2470.18,
+  "overall_bbox_min_m": [
+    -12.4,
+    -3.4,
+    -12.4
+  ],
+  "overall_bbox_max_m": [
+    12.4,
+    3.4,
+    12.4
+  ],
+  "outer_span_x_m": 24.8,
+  "thickness_y_m": 6.8,
+  "r_xz_range_m": [
+    4.8364,
+    13.2701
+  ],
+  "overall_uv0_overlap": {
+    "covered_cells": 262144,
+    "overlapped_cells": 262144,
+    "overlap_pct_of_covered": 100.0,
+    "max_stack_depth": 436,
+    "uv0_suitable_for_unique_bake": false
+  },
+  "recommended_local_bake_radii_m": {
+    "h3b_for_comparison_DO_NOT_COPY_m": 180.0,
+    "ring_outer_diameter_m": 24.8,
+    "ring_bore_diameter_m": 12.4,
+    "ring_axial_thickness_m": 6.8,
+    "ring_radial_wall_depth_m": 6.2,
+    "R_short_crevice_m": 1.6,
+    "R_local_bore_and_step_m": 11.5,
+    "rationale": "R_short=1.60m captures armor block steps, waist groove, saddle corners, and chamfer crevices; R_local=11.50m (~0.93x bore diameter, ~1.7x axial height) captures full octagonal inner bore cavity occlusion without over-darkening open outer armor."
+  },
+  "materials": [
+    {
+      "index": 0,
+      "name": "mat_ceramic",
+      "doubleSided": false,
+      "baseColorFactor": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "metallicFactor": 1.0,
+      "roughnessFactor": 1.0,
+      "emissiveFactor": [
+        0,
+        0,
+        0
+      ],
+      "hasEmissiveTex": false,
+      "baseColorTex": {
+        "image_index": 0,
+        "size": [
+          512,
+          512
+        ],
+        "rgb_mean": [
+          218.76,
+          212.36,
+          196.98
+        ],
+        "rgb_min": [
+          166,
+          152,
+          130
+        ],
+        "rgb_max": [
+          231,
+          224,
+          209
+        ],
+        "r_p05": 194.0,
+        "r_p50": 221.0,
+        "r_p95": 226.0
+      },
+      "metalRoughTex": {
+        "image_index": 1,
+        "size": [
+          512,
+          512
+        ],
+        "rgb_mean": [
+          234.17,
+          202.65,
+          14.22
+        ],
+        "rgb_min": [
+          115,
+          192,
+          14
+        ],
+        "rgb_max": [
+          242,
+          231,
+          19
+        ],
+        "r_p05": 170.0,
+        "r_p50": 240.0,
+        "r_p95": 242.0
+      },
+      "normalTex": {
+        "image_index": 2,
+        "size": [
+          512,
+          512
+        ],
+        "rgb_mean": [
+          127.7,
+          127.66,
+          254.37
+        ],
+        "rgb_min": [
+          74,
+          72,
+          242
+        ],
+        "rgb_max": [
+          181,
+          182,
+          255
+        ],
+        "r_p05": 125.0,
+        "r_p50": 128.0,
+        "r_p95": 130.0
+      },
+      "emissiveTex": null
+    },
+    {
+      "index": 1,
+      "name": "mat_graphite",
+      "doubleSided": false,
+      "baseColorFactor": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "metallicFactor": 1.0,
+      "roughnessFactor": 1.0,
+      "emissiveFactor": [
+        0,
+        0,
+        0
+      ],
+      "hasEmissiveTex": false,
+      "baseColorTex": {
+        "image_index": 3,
+        "size": [
+          512,
+          512
+        ],
+        "rgb_mean": [
+          58.14,
+          62.9,
+          69.74
+        ],
+        "rgb_min": [
+          25,
+          27,
+          32
+        ],
+        "rgb_max": [
+          82,
+          88,
+          97
+        ],
+        "r_p05": 30.0,
+        "r_p50": 60.0,
+        "r_p95": 65.0
+      },
+      "metalRoughTex": {
+        "image_index": 4,
+        "size": [
+          512,
+          512
+        ],
+        "rgb_mean": [
+          223.43,
+          114.85,
+          204.03
+        ],
+        "rgb_min": [
+          100,
+          87,
+          160
+        ],
+        "rgb_max": [
+          245,
+          166,
+          221
+        ],
+        "r_p05": 100.0,
+        "r_p50": 232.0,
+        "r_p95": 232.0
+      },
+      "normalTex": {
+        "image_index": 5,
+        "size": [
+          512,
+          512
+        ],
+        "rgb_mean": [
+          127.68,
+          127.53,
+          254.31
+        ],
+        "rgb_min": [
+          70,
+          65,
+          235
+        ],
+        "rgb_max": [
+          196,
+          189,
+          255
+        ],
+        "r_p05": 126.0,
+        "r_p50": 128.0,
+        "r_p95": 129.0
+      },
+      "emissiveTex": null
+    },
+    {
+      "index": 2,
+      "name": "mat_beacon",
+      "doubleSided": false,
+      "baseColorFactor": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "metallicFactor": 1.0,
+      "roughnessFactor": 1.0,
+      "emissiveFactor": [
+        1.5,
+        1.25,
+        0.72
+      ],
+      "hasEmissiveTex": true,
+      "baseColorTex": {
+        "image_index": 6,
+        "size": [
+          256,
+          256
+        ],
+        "rgb_mean": [
+          187.83,
+          172.89,
+          137.36
+        ],
+        "rgb_min": [
+          48,
+          52,
+          58
+        ],
+        "rgb_max": [
+          255,
+          238,
+          190
+        ],
+        "r_p05": 48.0,
+        "r_p50": 230.0,
+        "r_p95": 252.0
+      },
+      "metalRoughTex": {
+        "image_index": 7,
+        "size": [
+          256,
+          256
+        ],
+        "rgb_mean": [
+          243.23,
+          74.21,
+          71.33
+        ],
+        "rgb_min": [
+          210,
+          58,
+          24
+        ],
+        "rgb_max": [
+          255,
+          120,
+          205
+        ],
+        "r_p05": 210.0,
+        "r_p50": 255.0,
+        "r_p95": 255.0
+      },
+      "normalTex": {
+        "image_index": 8,
+        "size": [
+          256,
+          256
+        ],
+        "rgb_mean": [
+          127.8,
+          127.63,
+          254.84
+        ],
+        "rgb_min": [
+          82,
+          85,
+          246
+        ],
+        "rgb_max": [
+          173,
+          168,
+          255
+        ],
+        "r_p05": 127.0,
+        "r_p50": 128.0,
+        "r_p95": 128.0
+      },
+      "emissiveTex": {
+        "image_index": 9,
+        "size": [
+          256,
+          256
+        ],
+        "rgb_mean": [
+          165.15,
+          148.88,
+          112.39
+        ],
+        "rgb_min": [
+          0,
+          0,
+          0
+        ],
+        "rgb_max": [
+          255,
+          238,
+          190
+        ],
+        "r_p05": 0.0,
+        "r_p50": 217.0,
+        "r_p95": 246.0
+      }
+    }
+  ],
+  "primitives": [
+    {
+      "mesh_index": 0,
+      "mesh_name": "coupling_ring",
+      "prim_index": 0,
+      "material_index": 0,
+      "material_name": "mat_ceramic",
+      "is_emissive_beacon": false,
+      "vertices": 864,
+      "triangles": 288,
+      "total_area_m2": 1849.38,
+      "flipped_winding_tris": 0,
+      "unique_part_ids": [
+        5.0
+      ],
+      "bbox_min_m": [
+        -12.4,
+        -3.4,
+        -12.4
+      ],
+      "bbox_max_m": [
+        12.4,
+        3.4,
+        12.4
+      ],
+      "r_xz_min_m": 7.1654,
+      "r_xz_max_m": 13.2701,
+      "area_breakdown_m2": {
+        "top_facing_ny_gt_0p5": 388.18,
+        "bottom_facing_ny_lt_m0p5": 388.18,
+        "inward_bore_facing_radial_lt_m0p3": 331.3,
+        "outward_facing_radial_gt_0p3": 741.72,
+        "side_flange_other": 0.0
+      },
+      "uv0_audit": {
+        "grid": 512,
+        "covered_cells": 101376,
+        "overlapped_cells": 101376,
+        "overlap_pct_of_covered": 100.0,
+        "max_stack_depth": 132,
+        "mean_stack_depth_where_covered": 30.26,
+        "uv_min": [
+          0.0,
+          0.0
+        ],
+        "uv_max": [
+          6.0939,
+          0.387
+        ],
+        "max_tri_uv_span": [
+          0.7617,
+          0.387
+        ],
+        "verts_outside_0_1": 234
+      }
+    },
+    {
+      "mesh_index": 0,
+      "mesh_name": "coupling_ring",
+      "prim_index": 1,
+      "material_index": 1,
+      "material_name": "mat_graphite",
+      "is_emissive_beacon": false,
+      "vertices": 2496,
+      "triangles": 832,
+      "total_area_m2": 607.59,
+      "flipped_winding_tris": 0,
+      "unique_part_ids": [
+        5.0
+      ],
+      "bbox_min_m": [
+        -12.34,
+        -3.4,
+        -12.34
+      ],
+      "bbox_max_m": [
+        12.34,
+        3.4,
+        12.34
+      ],
+      "r_xz_min_m": 4.8364,
+      "r_xz_max_m": 13.2701,
+      "area_breakdown_m2": {
+        "top_facing_ny_gt_0p5": 90.71,
+        "bottom_facing_ny_lt_m0p5": 90.71,
+        "inward_bore_facing_radial_lt_m0p3": 270.79,
+        "outward_facing_radial_gt_0p3": 119.91,
+        "side_flange_other": 35.46
+      },
+      "uv0_audit": {
+        "grid": 512,
+        "covered_cells": 262144,
+        "overlapped_cells": 262144,
+        "overlap_pct_of_covered": 100.0,
+        "max_stack_depth": 208,
+        "mean_stack_depth_where_covered": 12.68,
+        "uv_min": [
+          0.0,
+          0.0
+        ],
+        "uv_max": [
+          6.0169,
+          1.1878
+        ],
+        "max_tri_uv_span": [
+          0.7521,
+          1.0164
+        ],
+        "verts_outside_0_1": 806
+      }
+    },
+    {
+      "mesh_index": 0,
+      "mesh_name": "coupling_ring",
+      "prim_index": 2,
+      "material_index": 2,
+      "material_name": "mat_beacon",
+      "is_emissive_beacon": true,
+      "vertices": 288,
+      "triangles": 96,
+      "total_area_m2": 13.21,
+      "flipped_winding_tris": 0,
+      "unique_part_ids": [
+        5.0
+      ],
+      "bbox_min_m": [
+        -12.34,
+        -0.24,
+        -12.34
+      ],
+      "bbox_max_m": [
+        12.34,
+        0.24,
+        12.34
+      ],
+      "r_xz_min_m": 12.2367,
+      "r_xz_max_m": 12.3566,
+      "area_breakdown_m2": {
+        "top_facing_ny_gt_0p5": 1.23,
+        "bottom_facing_ny_lt_m0p5": 1.23,
+        "inward_bore_facing_radial_lt_m0p3": 4.92,
+        "outward_facing_radial_gt_0p3": 4.92,
+        "side_flange_other": 0.92
+      },
+      "uv0_audit": {
+        "grid": 512,
+        "covered_cells": 262144,
+        "overlapped_cells": 262144,
+        "overlap_pct_of_covered": 100.0,
+        "max_stack_depth": 96,
+        "mean_stack_depth_where_covered": 48.09,
+        "uv_min": [
+          0.0,
+          0.0
+        ],
+        "uv_max": [
+          1.0,
+          1.0
+        ],
+        "max_tri_uv_span": [
+          1.0,
+          1.0
+        ],
+        "verts_outside_0_1": 0
+      }
+    }
+  ]
+}

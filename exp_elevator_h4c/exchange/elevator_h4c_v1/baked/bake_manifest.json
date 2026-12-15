@@ -1,0 +1,158 @@
+{
+  "schema_version": "1.0.0",
+  "experiment": "H4c_coupling_ring_local_bake",
+  "bake_revision": "v2_full_bore_span_16m",
+  "pinned_input_prototype": {
+    "path": "exp_elevator_h4/exchange/elevator_h4_v1/prototypes/coupling_ring.glb",
+    "sha256": "6e1ed4848b196b42c923347baca0a5ef07515abae48886a28e70c31b21630b65",
+    "bytes": 796040,
+    "geometry_or_uv_modified": false
+  },
+  "counterexample_climber_input_ONLY_for_fail_ce": {
+    "path": "exp_elevator_h4/exchange/elevator_h4_v1/prototypes/climber_body.glb",
+    "sha256": "d755405a8a0579d319eb3d482411aac5795fc9c202946521fd702806b6a4c560",
+    "note": "STRICTLY EXCLUDED from clean B bake; used ONLY to build deliberate climber-shadow failure counterexample!"
+  },
+  "atlas_spec": {
+    "width": 1024,
+    "height": 1024,
+    "format": "RGBA8 PNG (Linear data)",
+    "vram_bytes_rgba8_base": 4194304,
+    "vram_bytes_rgba8_with_mips": 5592405,
+    "num_bands": 8,
+    "strip_height_px": 128,
+    "gutter_px": 10,
+    "coordinate_space": "coupling_ring local object space (vObjPos, normalize(vObjNorm)); independent of world Y, instance count, and camera",
+    "channels": {
+      "R": "96-spp stratified Fibonacci cosine-weighted local BVH geometric AO (single-piece coupling_ring ONLY)",
+      "G": "3D mesh convex bevel / chamfer turn weight",
+      "B": "3D mesh concave groove / step crease weight",
+      "A": "Valid texel mask with 12px band-safe dilated gutters"
+    }
+  },
+  "occlusion_radii_m": {
+    "h3b_reference_NOT_copied_m": 180.0,
+    "ring_outer_diameter_m": 24.8,
+    "ring_bore_diameter_m": 12.4,
+    "ring_bore_diagonal_m": 13.42,
+    "ring_axial_thickness_m": 6.8,
+    "R_short_crevice_m": 1.8,
+    "R_local_bore_m": 16.0,
+    "blend_weights": {
+      "short": 0.35,
+      "local": 0.65
+    },
+    "ao_spp": 96,
+    "sigma_convex_m": 0.3,
+    "sigma_concave_m": 0.34
+  },
+  "timing": {
+    "clean_B_bake_sec": 123.85,
+    "clean_B_bake_min": 2.064,
+    "fail_ce_bake_sec": 103.65,
+    "total_script_sec": 248.13,
+    "total_script_min": 4.135
+  },
+  "outputs": {
+    "clean_B_struct_map": {
+      "rel_path": "assets/baked/coupling_ring_struct_B_1024.png",
+      "bytes": 322516,
+      "sha256": "112873dd1d7ab0f0a3846ed50958971b631d6a077c147757871857b75d0a6d99"
+    },
+    "fail_ce_climber_shadow_map": {
+      "rel_path": "assets/baked/coupling_ring_fail_climber_shadow_1024.png",
+      "bytes": 366924,
+      "sha256": "c8c7e367183a60129829946a764c02e52504791f7987bdb41f303e78c4434a80"
+    }
+  },
+  "band_stats": {
+    "0_top_deck_chamfer": {
+      "triangles": 64,
+      "valid_px": 108128,
+      "clean_ao_mean": 0.989,
+      "clean_ao_p05": 0.925,
+      "clean_ao_p95": 1.0,
+      "bevel_mean": 0.095,
+      "crease_mean": 0.043,
+      "fail_ce_ao_drop_max": 0.796,
+      "fail_ce_ghost_px_gt_0p15": 13333
+    },
+    "1_bottom_deck_chamfer": {
+      "triangles": 64,
+      "valid_px": 108128,
+      "clean_ao_mean": 0.989,
+      "clean_ao_p05": 0.925,
+      "clean_ao_p95": 1.0,
+      "bevel_mean": 0.095,
+      "crease_mean": 0.043,
+      "fail_ce_ao_drop_max": 0.19,
+      "fail_ce_ghost_px_gt_0p15": 2766
+    },
+    "2_inner_bore_and_recess": {
+      "triangles": 72,
+      "valid_px": 80384,
+      "clean_ao_mean": 0.713,
+      "clean_ao_p05": 0.376,
+      "clean_ao_p95": 0.824,
+      "bevel_mean": 0.093,
+      "crease_mean": 0.119,
+      "fail_ce_ao_drop_max": 0.743,
+      "fail_ce_ghost_px_gt_0p15": 74321
+    },
+    "3_outer_armor_and_waist": {
+      "triangles": 224,
+      "valid_px": 92160,
+      "clean_ao_mean": 0.922,
+      "clean_ao_p05": 0.576,
+      "clean_ao_p95": 1.0,
+      "bevel_mean": 0.152,
+      "crease_mean": 0.281,
+      "fail_ce_ao_drop_max": 0.0,
+      "fail_ce_ghost_px_gt_0p15": 0
+    },
+    "4_waist_floor_shelves": {
+      "triangles": 80,
+      "valid_px": 86272,
+      "clean_ao_mean": 0.33,
+      "clean_ao_p05": 0.016,
+      "clean_ao_p95": 0.541,
+      "bevel_mean": 0.285,
+      "crease_mean": 0.726,
+      "fail_ce_ao_drop_max": 0.0,
+      "fail_ce_ghost_px_gt_0p15": 0
+    },
+    "5_waist_ceiling_shelves": {
+      "triangles": 80,
+      "valid_px": 86272,
+      "clean_ao_mean": 0.33,
+      "clean_ao_p05": 0.016,
+      "clean_ao_p95": 0.541,
+      "bevel_mean": 0.285,
+      "crease_mean": 0.726,
+      "fail_ce_ao_drop_max": 0.0,
+      "fail_ce_ghost_px_gt_0p15": 0
+    },
+    "6_outer_tangential_returns": {
+      "triangles": 144,
+      "valid_px": 70400,
+      "clean_ao_mean": 0.438,
+      "clean_ao_p05": 0.345,
+      "clean_ao_p95": 0.478,
+      "bevel_mean": 0.12,
+      "crease_mean": 0.27,
+      "fail_ce_ao_drop_max": 0.0,
+      "fail_ce_ghost_px_gt_0p15": 0
+    },
+    "7_rail_anchor_saddles": {
+      "triangles": 392,
+      "valid_px": 78012,
+      "clean_ao_mean": 0.43,
+      "clean_ao_p05": 0.012,
+      "clean_ao_p95": 0.914,
+      "bevel_mean": 0.221,
+      "crease_mean": 0.207,
+      "fail_ce_ao_drop_max": 0.79,
+      "fail_ce_ghost_px_gt_0p15": 4902
+    }
+  }
+}

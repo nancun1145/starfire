@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>星火 05 · H4c 标准连接环结构层 &amp; H3b 飞船勘误 离线审片包 (elevator_h4c_v1)</title>
+  <style>
+    :root { --bg:#070b14; --card:#101829; --bd:#23324d; --txt:#e9eef6; --mut:#95a8c4; --acc:#64b5f6; --ok:#59c98a; --warn:#e6ad4c; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--txt); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans SC",sans-serif; padding:22px; line-height:1.55; max-width:1460px; margin:0 auto; }
+    h1 { font-size:22px; color:#f1ebe0; margin-bottom:6px; }
+    h2 { font-size:16px; color:var(--warn); margin:24px 0 10px; border-bottom:1px solid var(--bd); padding-bottom:5px; }
+    h4 { font-size:13px; color:#dce6f7; margin-bottom:8px; }
+    p, li { font-size:13px; color:#cbd6e8; }
+    .banner { background:linear-gradient(135deg,#122038,#101726); border:1px solid var(--bd); border-radius:10px; padding:14px 16px; margin-bottom:18px; }
+    .pills { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
+    .pill { background:#182640; border:1px solid #2e456e; border-radius:999px; padding:4px 11px; font-size:12px; font-family:monospace; color:#d7e5fb; }
+    .pill.ok { border-color:var(--ok); color:#9ef0bf; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(520px,1fr)); gap:16px; }
+    .card { background:var(--card); border:1px solid var(--bd); border-radius:10px; padding:12px; }
+    .card img, .card video { width:100%; border-radius:6px; border:1px solid #1e2d47; background:#000; display:block; }
+    .links a { color:var(--acc); margin-right:14px; text-decoration:none; font-size:13px; }
+    .links a:hover { text-decoration:underline; }
+    table { width:100%; border-collapse:collapse; margin-top:8px; font-size:12.5px; }
+    th, td { border:1px solid var(--bd); padding:6px 8px; text-align:left; }
+    th { background:#152036; color:#dbe6f8; }
+    code { background:#172236; padding:1px 5px; border-radius:4px; font-size:12px; }
+  </style>
+</head>
+<body>
+  <div class="banner">
+    <h1>星火 05 · H4c 标准连接环局部结构层（单件烘焙）&amp; H3b 飞船透底勘误</h1>
+    <p>冻结交接包 <code>elevator_h4c_v1</code>（独立只读复核视图；交互式实时 WebGL2 盲切入口位于仓库 <code>exp_elevator_h4c/index.html</code>）</p>
+    <div class="pills">
+      <span class="pill ok">最终结论：仅近景 B（cam_diag_closeup 等中近距）</span>
+      <span class="pill ok">H3b t=8.0s 越界：0 px (720p/1080p)</span>
+      <span class="pill ok">A===原H4 / 关B回A：MAE=0.0, max=0</span>
+      <span class="pill ok">3节 ring_0===ring_1 同句柄：+0 B / +0 MB / +0 draw</span>
+      <span class="pill">增量贴图：315.0 KB PNG / 4.00 MB VRAM</span>
+      <span class="pill">单件烘焙：2.06 min</span>
+      <span class="pill">物理 GPU：未测（仅 SwiftShader 软件渲染实测）</span>
+    </div>
+    <div class="links" style="margin-top:10px;">
+      <a href="./REPORT.md">REPORT.md</a>
+      <a href="./HANDOFF.md">HANDOFF.md</a>
+      <a href="./SHUTTLE_ATTRIBUTION_ERRATA.md">SHUTTLE_ATTRIBUTION_ERRATA.md</a>
+      <a href="./RING_STRUCT_SPEC.md">RING_STRUCT_SPEC.md</a>
+      <a href="./freeze.json">freeze.json</a>
+      <a href="./baked/bake_manifest.json">bake_manifest.json</a>
+    </div>
+  </div>
+
+  <h2>1. 先关闭 H3b t=8.0s 飞船透底疑点（零修改只读复核）</h2>
+  <div class="card">
+    <h4>720p/1080p 其余不透明场景 = 0 / 0 px (max=0) | 强制不透明 (α=1.0) 飞船内部 = 0 / 0 px (max=0)</h4>
+    <img src="./media/boards/board_h3b_t8_shuttle_attribution.png" alt="H3b t=8.0s 飞船透底归因分区图" />
+  </div>
+
+  <h2>2. 正常 720p 全幅三代表帧门禁 &amp; 1080p 局部裁剪（车未到 / 4.6s 穿环 / 离开）</h2>
+  <div class="grid">
+    <div class="card">
+      <h4>Gate Board 1 — 正常 720p 全幅对比（主斜视 + 近景穿环）</h4>
+      <img src="./media/boards/board_h4c_720p_fullframe_3moments.png" alt="H4c 720p 三帧门禁板" />
+    </div>
+    <div class="card">
+      <h4>Gate Board 2 — 1080p 局部裁剪（A vs B vs B_soft vs |B-A|×4）</h4>
+      <img src="./media/boards/board_h4c_1080p_crops_3moments.png" alt="H4c 1080p 局部裁剪板" />
+    </div>
+  </div>
+
+  <h2>3. 近景穿环原速短片（前缘遮车 → 重新露出，720p30）</h2>
+  <div class="grid">
+    
+        <div class="card">
+          <h4>h4c_cam_diag_closeup_B_pass_720p30.mp4 (3.2s @ 30fps, 359.1 KB, CPU解码 2.974 ms/帧)</h4>
+          <video controls loop muted playsinline preload="metadata" src="./media/clips/h4c_cam_diag_closeup_B_pass_720p30.mp4"></video>
+        </div>
+
+        <div class="card">
+          <h4>h4c_cam_diag_closeup_AB_split_pass_720p30.mp4 (3.2s @ 30fps, 356.9 KB, CPU解码 2.793 ms/帧)</h4>
+          <video controls loop muted playsinline preload="metadata" src="./media/clips/h4c_cam_diag_closeup_AB_split_pass_720p30.mp4"></video>
+        </div>
+  </div>
+
+  <h2>4. 三节扩建同句柄复用、换光/换甲/还原 &amp; 烘入车影反例抓错</h2>
+  <div class="card">
+    <h4>3节 ring_0===ring_1 同一句柄=True (+0 B / +0 tex) | 换光与换甲越界=0 px | Fail CE 抓错=True（车已离开仍留 max=112.0 残影）</h4>
+    <img src="./media/boards/board_h4c_3bay_stress_and_failce.png" alt="三节复用、换光换甲与反例对照板" />
+  </div>
+
+  <h2>5. 连接环 UV0 审计与单件局部 8 分带烘焙产物</h2>
+  <div class="grid">
+    <div class="card">
+      <h4>coupling_ring.glb 几何与 UV0 重叠审计（100% 重叠最高 436×）</h4>
+      <img src="./media/boards/board_coupling_ring_uv_audit.png" alt="coupling_ring UV0 审计图" />
+    </div>
+    <div class="card">
+      <h4>单件局部 8 分带烘焙贴图（R=AO, G=凸倒角, B=凹缝, Fail CE=红影）</h4>
+      <img src="./media/boards/board_coupling_ring_baked_maps.png" alt="coupling_ring 烘焙通道图" />
+    </div>
+  </div>
+
+  <h2>6. 关键成本与性能汇总（SwiftShader 同步 1×1 gl.readPixels 实测；物理 GPU 未测）</h2>
+  <table>
+    <tr><th>项目</th><th>实测值</th><th>备注</th></tr>
+    <tr><td>单件连接环纯结构烘焙耗时</td><td>2.06 min (123.85 s)</td><td>Blender 4.0.2 C++ BVH, 96 spp, R_short=1.8m / R_local=16.0m</td></tr>
+    <tr><td>增量下载 / 纹理显存分配</td><td>322,516 B (315.0 KB) / 4.00 MB base (5.33 MB mips)</td><td>仅 1 张 1024×1024 RGBA8 线性贴图，无几何/UV 改动</td></tr>
+    <tr><td>每多 1 枚连接环开销（2节→3节）</td><td>+0 B 下载 / +0 MB 显存 / +0 句柄 / +0 重烘</td><td>ring_0 与 ring_1 绑定同一 WebGLTexture 句柄</td></tr>
+    <tr><td>Draw Calls / 三角形增量</td><td>主通道 +0 draws / +0 tris</td><td>原 H4 与 B 同为 57 mainDraws / 116 稳态总 draws</td></tr>
+    <tr><td>720p 近景 SwiftShader 中位帧时（A → B）</td><td>2282.1 ms → 2278.35 ms (0.44 → 0.44 fps)</td><td>软件渲染实测；物理 GPU 帧率严格标注【未测】</td></tr>
+    <tr><td>关 B 回退 A &amp; dispose 零泄漏</td><td>MAE=0.0, max_abs=0 / 剩余 GPU 句柄=0</td><td>100% 比特级可逆、零句柄残留</td></tr>
+  </table>
+</body>
+</html>

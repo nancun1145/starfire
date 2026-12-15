@@ -1,0 +1,262 @@
+{
+  "version": "elevator_h4c_v1",
+  "status": "frozen_verified_closeup_only_B_swiftshader_hw_gpu_untested_unpushed",
+  "decision": "仅近景 B (closeup_only, tier=B 1.0x)",
+  "generated_at_utc": "2026-12-15T07:40:34Z",
+  "inputs": {
+    "repository": "nancun1145/starfire",
+    "pinned_commits": {
+      "h4_elevator": {
+        "sha": "d9bd17eeecd9cb7d17a48611d119a113ccb64d72",
+        "role": "Base commit & read-only H4 elevator assets, spec, renderer, cameras, clock"
+      },
+      "h3b_hub": {
+        "sha": "348adc5060071b2c1050f2f399ab8b07004d3143",
+        "role": "Read-only H3b fore-hub reference & t=8.0s shuttle attribution errata target"
+      },
+      "h2_compare_v2": {
+        "sha": "d038e3a0a41a059a11b6ce3049193d21c999c9f2",
+        "role": "Read-only H2 v2 pairing reference for H3b shuttle depth/stencil fade audit"
+      }
+    },
+    "external_readonly_dependencies_not_duplicated": [
+      {
+        "repo_rel_path": "exp_elevator_h4/exchange/elevator_h4_v1/prototypes/coupling_ring.glb",
+        "commit": "d9bd17eeecd9cb7d17a48611d119a113ccb64d72",
+        "bytes": 796040,
+        "sha256": "6e1ed4848b196b42c923347baca0a5ef07515abae48886a28e70c31b21630b65",
+        "role": "Pinned normal coupling_ring prototype (NEVER ce_coupling_ring_shrunk_bore.glb!)"
+      },
+      {
+        "repo_rel_path": "exp_elevator_h4/exchange/elevator_h4_v1/prototypes/climber_body.glb",
+        "commit": "d9bd17eeecd9cb7d17a48611d119a113ccb64d72",
+        "bytes": 1400288,
+        "sha256": "d755405a8a0579d319eb3d482411aac5795fc9c202946521fd702806b6a4c560",
+        "role": "Used ONLY for deliberate climber-shadow Fail CE; strictly excluded from clean B bake"
+      },
+      {
+        "repo_rel_path": "exp_elevator_h4/elevator_spec.json",
+        "commit": "d9bd17eeecd9cb7d17a48611d119a113ccb64d72",
+        "bytes": 23353,
+        "sha256": "c9ea7dfa16b90e9eb9c6b3b8da6274259b29078356ecf67fb0b3ca98532a14c1",
+        "role": "Pinned H4 scene, camera, lighting, and kinematics spec"
+      },
+      {
+        "repo_rel_path": "exp_elevator_h4/exchange/elevator_h4_v1/freeze.json",
+        "commit": "d9bd17eeecd9cb7d17a48611d119a113ccb64d72",
+        "bytes": 16205,
+        "sha256": "25080a2e858eb47beb043a739647cf8c17bbffa306637485225b5bea2c61918a",
+        "role": "Pinned upstream H4 frozen manifest"
+      }
+    ]
+  },
+  "conventions": {
+    "coordinate_space": "coupling_ring local object space (vObjPos, normalize(vObjNorm)), meters, right-handed (+X rail symmetry, +Y orbital zenith, +Z viewing bay); 8-band 1024x1024 atlas independent of world Y, instance count, and camera",
+    "color_space": "Baked struct map coupling_ring_struct_B_1024.png is strictly LINEAR RGBA8 (R=96-spp local BVH AO, G=convex bevel, B=concave groove, A=validity); zero sRGB decode; original H4 albedo hue preserved (chroma_shift <= 0.004); ACES filmic tonemap->sRGB at locked exposure 1.08",
+    "occlusion_radii_m": {
+      "R_short": 1.8,
+      "R_local": 16.0,
+      "weights": [
+        0.35,
+        0.65
+      ],
+      "h3b_180m_not_copied": true
+    },
+    "sampling_wrap": "WRAP_S=GL_REPEAT, WRAP_T=GL_CLAMP_TO_EDGE, LINEAR_MIPMAP_LINEAR with continuous world-footprint textureLod clamped <= 2.2"
+  },
+  "scope_and_limits": {
+    "decision": "仅近景 B (closeup_only): clear solid inner-bore wall, mid-bore groove, saddle, and outer armor step relief in cam_diag_closeup & close ring_1 inspection; cam_hero_oblique (251m, ring=0.34% pixels) shows no reliable normal-window gain (and zero harm/flicker).",
+    "h3b_errata_closed": true,
+    "zero_bleed_verified": true,
+    "three_bay_shared_handle_verified": true,
+    "relight_armor_restore_verified": true,
+    "fail_ce_caught": true,
+    "dispose_zero_leak": true,
+    "untested": {
+      "physical_gpu_fps": "未测 (all WebGL2 renders & sync benchmarks ran on Chromium ANGLE SwiftShader CPU software backend)",
+      "human_visual_signoff": "待真人审片反馈"
+    },
+    "not_in_scope": [
+      "H4b batching/camera",
+      "Station-wide material rollout",
+      "Tier C warm dry-brush expansion",
+      "Hunyuan image-to-3D",
+      "Game code or upstream branches"
+    ]
+  },
+  "summary_counts": {
+    "frozen_file_count": 28,
+    "frozen_total_bytes": 5323921,
+    "manifest_excludes_self": true
+  },
+  "files": [
+    {
+      "path": "HANDOFF.md",
+      "role": "experiment_h4c_handoff_guide_md",
+      "bytes": 4867,
+      "sha256": "5c1b0bb764754382603f0b5264f710f5aaaaef766412a3f58f6fe2e7adcafb42"
+    },
+    {
+      "path": "REPORT.md",
+      "role": "experiment_h4c_final_report_md",
+      "bytes": 15216,
+      "sha256": "74c4bcc9552ef743220554d94307ea25ce80cbe5306a39355e33afda70aac46f"
+    },
+    {
+      "path": "RING_STRUCT_SPEC.md",
+      "role": "h4_downstream_ring_struct_contract_md",
+      "bytes": 6170,
+      "sha256": "92cd33c0b5879a45f5f1a263ebd21c8526e98c993c2099f0279a636d65e37c94"
+    },
+    {
+      "path": "SHUTTLE_ATTRIBUTION_ERRATA.md",
+      "role": "h3b_t8_shuttle_attribution_errata_md",
+      "bytes": 5876,
+      "sha256": "98d7c6a4b5d1ae60e020061f953539f48d9882aa85bd004e1aa568d62ac6db7c"
+    },
+    {
+      "path": "baked/bake_manifest.json",
+      "role": "bake_manifest_json",
+      "bytes": 4917,
+      "sha256": "dede9e8e2e08c9f2ce448be05415ab671a3b75bac0df3a08215accce0e7e58b8"
+    },
+    {
+      "path": "baked/coupling_ring_fail_climber_shadow_1024.png",
+      "role": "counterexample_baked_climber_shadow_rgba8_png",
+      "bytes": 366924,
+      "sha256": "c8c7e367183a60129829946a764c02e52504791f7987bdb41f303e78c4434a80"
+    },
+    {
+      "path": "baked/coupling_ring_struct_B_1024.png",
+      "role": "single_piece_coupling_ring_struct_b_rgba8_png",
+      "bytes": 322516,
+      "sha256": "112873dd1d7ab0f0a3846ed50958971b631d6a077c147757871857b75d0a6d99"
+    },
+    {
+      "path": "media/boards/board_coupling_ring_baked_maps.png",
+      "role": "coupling_ring_baked_maps_board_png",
+      "bytes": 341835,
+      "sha256": "24cea8d61becf8f339ccfd0007ce4a29e973b03ced2d6e100a93048f6bd38a4f"
+    },
+    {
+      "path": "media/boards/board_coupling_ring_uv_audit.png",
+      "role": "coupling_ring_uv_audit_board_png",
+      "bytes": 51045,
+      "sha256": "8ed8efbc6ce551296724d842b1ceed6e2a76be044ada899f2ab1082bc390bbee"
+    },
+    {
+      "path": "media/boards/board_h3b_t8_shuttle_attribution.png",
+      "role": "h3b_t8_shuttle_attribution_board_png",
+      "bytes": 122977,
+      "sha256": "0ebaa48d30448d6ad43f589a13cc977db66eea9e86772ca085e14693bfcd951b"
+    },
+    {
+      "path": "media/boards/board_h4c_1080p_crops_3moments.png",
+      "role": "h4c_1080p_crops_3moments_gate_board_png",
+      "bytes": 1590898,
+      "sha256": "228074c220bf4f1c30b9ec2cc7a3a7d20cb5b04fefa5ee777fe24decf0c44757"
+    },
+    {
+      "path": "media/boards/board_h4c_3bay_stress_and_failce.png",
+      "role": "h4c_3bay_stress_and_failce_board_png",
+      "bytes": 756168,
+      "sha256": "44e2b5a46991947baac1602d58de3903ff868e3f86ac7d77f539e7bf95751578"
+    },
+    {
+      "path": "media/boards/board_h4c_720p_fullframe_3moments.png",
+      "role": "h4c_720p_fullframe_3moments_gate_board_png",
+      "bytes": 709351,
+      "sha256": "5cf835f9d3c7b25ea380314a431b0e55cc9b014be6d0c1b9b40671a0b24b85e0"
+    },
+    {
+      "path": "media/clips/h4c_cam_diag_closeup_AB_split_pass_720p30.mp4",
+      "role": "native_speed_720p30_h264_clip_mp4",
+      "bytes": 365454,
+      "sha256": "9c3ee4a6f50b81f81d78de2f46a2646044c259b64133ce8b38208a4048aefb5f"
+    },
+    {
+      "path": "media/clips/h4c_cam_diag_closeup_B_pass_720p30.mp4",
+      "role": "native_speed_720p30_h264_clip_mp4",
+      "bytes": 367767,
+      "sha256": "346a78c6b6b48fdd038b8d01e17b370d6936037edbb4d1df585908127cd764e0"
+    },
+    {
+      "path": "reports/coupling_ring_audit.json",
+      "role": "coupling_ring_geometry_uv_audit_json",
+      "bytes": 10405,
+      "sha256": "85704a0e85792d543edec3034eb62af95d901fa036fa30c4906bd7a0886ca5c5"
+    },
+    {
+      "path": "reports/h3b_t8_shuttle_attribution.json",
+      "role": "h3b_t8_shuttle_attribution_audit_json",
+      "bytes": 9735,
+      "sha256": "de5c8917fab1bdf77c97f67f0761b8fa2f58c3f41506e572f0a2aa96c9b6d87f"
+    },
+    {
+      "path": "reports/h4c_gate_metrics.json",
+      "role": "h4c_gate_metrics_json",
+      "bytes": 43319,
+      "sha256": "2a2cb78467dff424fdec180d36ee980aada76779dc1af8b33eef2ee6b8783fa1"
+    },
+    {
+      "path": "reports/h4c_verify_report.json",
+      "role": "h4c_full_verify_and_benchmarks_json",
+      "bytes": 10007,
+      "sha256": "b60919c789e52cc69bfdf6eb74abd29e7cfef67ace152f57ebaf4a2fd823a3de"
+    },
+    {
+      "path": "review_page.html",
+      "role": "standalone_offline_review_page_html",
+      "bytes": 7331,
+      "sha256": "86143b63abcc780eb9743f1a5b2616512125d2df89bfc7a8ab8ebf60ac016bad"
+    },
+    {
+      "path": "tools/audit_h3b_t8_shuttle_attribution.py",
+      "role": "reproducible_script_py",
+      "bytes": 25627,
+      "sha256": "7b562af2f8708ab8ae0e6f91c5a2c7563ef9d9f4586c2bc6744a055bf089b97e"
+    },
+    {
+      "path": "tools/bake_coupling_ring_h4c.py",
+      "role": "reproducible_script_py",
+      "bytes": 45777,
+      "sha256": "2f63b13131ebdcade691a1096df36d79e63ab968b60d247aeec62d712cb89d58"
+    },
+    {
+      "path": "tools/inspect_coupling_ring.py",
+      "role": "reproducible_script_py",
+      "bytes": 20116,
+      "sha256": "a5f174a19b0a8c0433d96ca6f4c62a311d5d296602364c1a51949b8c1492fb7d"
+    },
+    {
+      "path": "tools/package_h4c_v1.py",
+      "role": "reproducible_script_py",
+      "bytes": 29025,
+      "sha256": "85a511f1df50d519f5955fb6105e17b9e241e5dfda039c3ac8341befcc0f043c"
+    },
+    {
+      "path": "tools/run_h4c_eval.py",
+      "role": "reproducible_script_py",
+      "bytes": 35202,
+      "sha256": "4d40648d48a01343ea70f6eb951269cf8ed7ba17a3442b75bf58efb2013c21e9"
+    },
+    {
+      "path": "web/js/h4c_ring_renderer.js",
+      "role": "h4c_ring_renderer_js",
+      "bytes": 19368,
+      "sha256": "8d9af199eaf9eab30ceb0aee48d63f579cba085706977111737557190721d751"
+    },
+    {
+      "path": "web/shaders/f1_h4c_ring.frag.glsl",
+      "role": "h4c_f1_ring_fragment_shader_glsl",
+      "bytes": 16040,
+      "sha256": "a3daea9032350e574c323ae3edc16651877d81678b1742835ca94b2f1d005b89"
+    },
+    {
+      "path": "web/shaders/f3_h4c_ring.frag.glsl",
+      "role": "h4c_f3_ring_fragment_shader_glsl",
+      "bytes": 19988,
+      "sha256": "ec15455290a3118b7e8cd339286ba11c306b14b1c4af002cb69e6f430c4c7faf"
+    }
+  ]
+}
